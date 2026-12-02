@@ -1,4 +1,4 @@
-unit BaseVisitor;
+unit BaseVisitor
 
 { AFS 28 Dec 2002
 
@@ -36,78 +36,60 @@ interface
 
 type
 
-  TBaseTreeNodeVisitor = class(TObject)
-  private
-    { which visits do I want to do?
+    TBaseTreeNodeVisitor = class ( TObject ):
+        private
+        { which visits do I want to do?
       This is for speed - don't do the virtual fn call if not needed }
-    fbHasPreVisit: Boolean;
-    fbHasPostVisit: Boolean;
-    fbHasSourceTokenVisit: Boolean;
+        fbHasPreVisit : Boolean
+        fbHasPostVisit : Boolean
+        fbHasSourceTokenVisit : Boolean
 
-  public
-    constructor Create; virtual;
-
-    { these are called when visiting interior nodes before and after thier children
+        public
+        { these are called when visiting interior nodes before and after thier children
       Must return true if the visited node is deleted, or if nodes are inserted before it
       ie if the curent node's index is not correct and the same after the visit}
-    procedure PreVisitParseTreeNode(const {%H-}pcNode: TObject); virtual;
-    procedure PostVisitParseTreeNode(const {%H-}pcNode: TObject); virtual;
-
-    { this is called when visiting a leaf node (ie a source token) }
-    function VisitSourceToken(const {%H-}pcToken: TObject): Boolean; virtual;
-
-    function FinalSummary(out psMessage: string): boolean; virtual;
-    function IsIncludedInSettings: boolean; virtual;
-
-    property HasPreVisit: boolean read fbHasPreVisit write fbHasPreVisit;
-    property HasPostVisit: boolean read fbHasPostVisit write fbHasPostVisit;
-    property HasSourceTokenVisit: boolean read fbHasSourceTokenVisit write fbHasSourceTokenVisit;
-  end;
+        constructor Create; virtual;
+        procedure PreVisitParseTreeNode ( const {%H-} pcNode : TObject ); virtual;
+        { this is called when visiting a leaf node (ie a source token) }
+        procedure PostVisitParseTreeNode ( const {%H-} pcNode : TObject ); virtual;
+        function VisitSourceToken ( const {%H-} pcToken : TObject ) : Boolean; virtual;
+        function FinalSummary ( out psMessage : string ) : boolean; virtual;
+        function IsIncludedInSettings : boolean; virtual;
+        property HasPreVisit : boolean read fbHasPreVisit write fbHasPreVisit
+        property HasPostVisit : boolean read fbHasPostVisit write fbHasPostVisit
+        property HasSourceTokenVisit : boolean read fbHasSourceTokenVisit write fbHasSourceTokenVisit
 
 type
-  TTreeNodeVisitorType = class of TBaseTreeNodeVisitor;
+    TTreeNodeVisitorType = class of TBaseTreeNodeVisitor
 
 implementation
 
-
 // need a virtual constructor for the create-by-class-ref
-constructor TBaseTreeNodeVisitor.Create;
-begin
-  inherited;
+constructor TBaseTreeNodeVisitor . Create:
+    inherited
 
-  { most visitors just touch the leaves }
-  fbHasPreVisit := False;
-  fbHasPostVisit := False;
-  fbHasSourceTokenVisit := True;
-end;
+    { most visitors just touch the leaves }
+    fbHasPreVisit := False
+    fbHasPostVisit := False
+    fbHasSourceTokenVisit := True
 
-function TBaseTreeNodeVisitor.FinalSummary(out psMessage: string): boolean;
-begin
-  // no message
-  Result    := False;
-  psMessage := '';
-end;
+function TBaseTreeNodeVisitor . FinalSummary ( out psMessage : string ) : boolean:
+    // no message
+    Result := False
+    psMessage := ''
 
-procedure TBaseTreeNodeVisitor.PreVisitParseTreeNode(const pcNode: TObject);
-begin
-  // do nothing, here for override
-end;
+procedure TBaseTreeNodeVisitor . PreVisitParseTreeNode ( const pcNode : TObject ):
+    // do nothing, here for override
 
-procedure TBaseTreeNodeVisitor.PostVisitParseTreeNode(const pcNode: TObject);
-begin
-  // do nothing, here for override
-end;
+procedure TBaseTreeNodeVisitor . PostVisitParseTreeNode ( const pcNode : TObject ):
+    // do nothing, here for override
 
-function TBaseTreeNodeVisitor.VisitSourceToken(const pcToken: TObject): Boolean;
-begin
-  // do nothing, here for override
-  Result := False;
-end;
+function TBaseTreeNodeVisitor . VisitSourceToken ( const pcToken : TObject ) : Boolean:
+    // do nothing, here for override
+    Result := False
 
-function TBaseTreeNodeVisitor.IsIncludedInSettings: boolean;
-begin
-  // here for override
-  Result := True;
-end;
+function TBaseTreeNodeVisitor . IsIncludedInSettings : boolean:
+    // here for override
+    Result := True
 
 end.

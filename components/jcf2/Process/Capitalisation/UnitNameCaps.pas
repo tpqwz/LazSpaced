@@ -1,4 +1,4 @@
-unit UnitNameCaps;
+unit UnitNameCaps
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -32,119 +32,92 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils,
-  SwitchableVisitor;
+uses SysUtils , SwitchableVisitor
 
 type
-  TUnitNameCaps = class(TSwitchableVisitor)
-  private
-    fiCount: integer;
-    lsLastChange: string;
+    TUnitNameCaps = class ( TSwitchableVisitor ):
+        private
+        fiCount : integer
+        lsLastChange : string
 
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-    { return true if you want the message logged}
-    function FinalSummary(out psMessage: string): boolean; override;
-  end;
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        { return true if you want the message logged}
+        function IsIncludedInSettings : boolean; override;
+        function FinalSummary ( out psMessage : string ) : boolean; override;
 
 implementation
 
-uses
-  { local }
-  SourceToken, Tokens, ParseTreeNodeType, JcfSettings, FormatFlags,
-  TokenUtils, jcfbaseConsts;
+{ local }
+uses SourceToken , Tokens , ParseTreeNodeType , JcfSettings , FormatFlags , TokenUtils , jcfbaseConsts
 
-function IsUnitName(const pt: TSourceToken): boolean;
-var
-  lcNext, lcPrev: TSourceToken;
-begin
-  Result := False;
+function IsUnitName ( const pt : TSourceToken ) : boolean:
+    var
+        lcNext , lcPrev : TSourceToken
+    Result := False
 
-  if not IsIdentifier(pt, idStrict) then
-    exit;
+    if not IsIdentifier ( pt , idStrict ) then:
+        exit
 
-  { unit names can be found in these places:
+    { unit names can be found in these places:
     in unit names
     uses clause
     and in expressions as a prefix for vars, constants and functions }
-  if pt.HasParentNode(nUnitName) then
-    Result := True
-  else if pt.HasParentNode(nUsesItem) then
-    Result := True
-  else if pt.HasParentNode(nDesignator) then
-  begin
-    // must be a dot to resolve unit name
-    lcNext := pt.NextSolidToken;
-    Result := (lcNext <> nil) and (lcNext.TokenType = ttDot);
+    if pt . HasParentNode ( nUnitName ) then:
+        Result := True
+    else if pt . HasParentNode ( nUsesItem ) then:
+        Result := True
+    else if pt . HasParentNode ( nDesignator ) then:
+        // must be a dot to resolve unit name
+        lcNext := pt . NextSolidToken
+        Result := ( lcNext <> nil ) and ( lcNext . TokenType = ttDot )
 
-    if Result then
-    begin
-      // unit name is always first part of designator. May not be preceeded by a dot 
-      lcPrev := pt.PriorSolidToken;
-      Result := (lcPrev <> nil) and (lcPrev.TokenType <> ttDot);
-    end;
-  end;
-end;
-
+        if Result then:
+            // unit name is always first part of designator. May not be preceeded by a dot
+            lcPrev := pt . PriorSolidToken
+            Result := ( lcPrev <> nil ) and ( lcPrev . TokenType <> ttDot )
 
 { TUnitNameCaps }
 
-constructor TUnitNameCaps.Create;
-begin
-  inherited;
-  fiCount      := 0;
-  lsLastChange := '';
-  FormatFlags  := FormatFlags + [eCapsSpecificWord];
-end;
+constructor TUnitNameCaps . Create:
+    inherited
+    fiCount := 0
+    lsLastChange := ''
+    FormatFlags := FormatFlags + [ eCapsSpecificWord ]
 
-function TUnitNameCaps.FinalSummary(out psMessage: string): boolean;
-begin
-  Result := (fiCount > 0);
-  psMessage := '';
+function TUnitNameCaps . FinalSummary ( out psMessage : string ) : boolean:
+    Result := ( fiCount > 0 )
+    psMessage := ''
 
-  if Result then
-  begin
-    if fiCount = 1 then
-      psMessage := Format(lisMsgOneChangeWasMade,[lisMsgUnitNameCaps, lsLastChange])
-    else
-      psMessage := Format(lisMsgChangesWhereMade, [lisMsgUnitNameCaps, fiCount]);
-  end;
-end;
+    if Result then:
+        if fiCount = 1 then:
+            psMessage := Format ( lisMsgOneChangeWasMade , [ lisMsgUnitNameCaps , lsLastChange ] )
+        else:
+            psMessage := Format ( lisMsgChangesWhereMade , [ lisMsgUnitNameCaps , fiCount ] )
 
-function TUnitNameCaps.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  lsChange:      string;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TUnitNameCaps . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        lsChange : string
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  if not IsUnitName(lcSourceToken) then
-    exit;
+    if not IsUnitName ( lcSourceToken ) then:
+        exit
 
-  if FormattingSettings.UnitNameCaps.HasWord(lcSourceToken.SourceCode) then
-  begin
-    // get the fixed version
-    lsChange := FormattingSettings.UnitNameCaps.CapitaliseWord(lcSourceToken.SourceCode);
+    if FormattingSettings . UnitNameCaps . HasWord ( lcSourceToken . SourceCode ) then:
+        // get the fixed version
+        lsChange := FormattingSettings . UnitNameCaps . CapitaliseWord ( lcSourceToken . SourceCode )
 
-    // case-sensitive test - see if anything to do.
-    if AnsiCompareStr(lcSourceToken.SourceCode, lsChange) <> 0 then
-    begin
-      lsLastChange := Format(lisMsgTo, [lcSourceToken.SourceCode, lsChange]);
-      lcSourceToken.SourceCode := lsChange;
-      Inc(fiCount);
-    end;
-  end;
-end;
+        // case-sensitive test - see if anything to do.
+        if AnsiCompareStr ( lcSourceToken . SourceCode , lsChange ) <> 0 then:
+            lsLastChange := Format ( lisMsgTo , [ lcSourceToken . SourceCode , lsChange ] )
+            lcSourceToken . SourceCode := lsChange
+            Inc ( fiCount )
 
-function TUnitNameCaps.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.UnitNameCaps.Enabled;
-end;
+function TUnitNameCaps . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . UnitNameCaps . Enabled
 
 end.

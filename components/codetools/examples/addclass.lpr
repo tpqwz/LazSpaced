@@ -23,66 +23,57 @@
   Abstract:
     Demonstrating, how to add a method to a class and extending the uses section.
 }
-program AddClass;
+program AddClass:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils, CodeCache, CodeToolManager, BasicCodeTools, SourceChanger, CodeTree;
-  
-var
-  Filename: string;
-  Code: TCodeBuffer;
-  Tool: TCodeTool;
-  UsesSection: TCodeTreeNode;
-  InsertPos: LongInt;
-  Indent: LongInt;
-  ClassSrc: String;
-  SourceChangeCache: TSourceChangeCache;
-  i: Integer;
-begin
-  // load the file
-  Filename:=ExpandFileName(SetDirSeparators('scanexamples/simpleunit1.pas'));
-  Code:=CodeToolBoss.LoadFile(Filename,false,false);
-  if Code=nil then
-    raise Exception.Create('loading failed '+Filename);
+    uses SysUtils , CodeCache , CodeToolManager , BasicCodeTools , SourceChanger , CodeTree
 
-  // Example: add a new class right after the uses section.
-  ClassSrc:='type'+LineEnding
-           +'  TNewClass = class'+LineEnding
-           +'  end;';
-  // parse the unit
-  if not CodeToolBoss.Explore(Code,Tool,false,true) then begin
-    raise Exception.Create('parser error');
-  end;
-  SourceChangeCache:=CodeToolBoss.SourceChangeCache;
-  // find a nice insert position (behind the uses section)
-  UsesSection:=Tool.FindMainUsesNode(false);
-  InsertPos:=UsesSection.EndPos;
-  // use the same indentation as the start of the uses section
-  Indent:=GetLineIndent(Tool.Src,UsesSection.StartPos);
-  ClassSrc:=SourceChangeCache.BeautifyCodeOptions.BeautifyStatement(
-                                                               ClassSrc,Indent);
-  // init the SourceChangeCache
-  SourceChangeCache.MainScanner:=Tool.Scanner;
-  if not SourceChangeCache.Replace(gtEmptyLine,gtEmptyLine,InsertPos,InsertPos,
-                                   ClassSrc)
-  then
-    raise Exception.Create('unable to insert there (maybe the InsertPos does not exist?)');
+    var
+        Filename : string
+        Code : TCodeBuffer
+        Tool : TCodeTool
+        UsesSection : TCodeTreeNode
+        InsertPos : LongInt
+        Indent : LongInt
+        ClassSrc : String
+        SourceChangeCache : TSourceChangeCache
+        i : Integer
+    // load the file
+    Filename := ExpandFileName ( SetDirSeparators ( 'scanexamples/simpleunit1.pas' ) )
+    Code := CodeToolBoss . LoadFile ( Filename , false , false )
+    if Code = nil then:
+        raise Exception . Create ( 'loading failed ' + Filename )
 
-  // write the changed files
-  writeln('The following files will be modified:');
-  for i:=0 to SourceChangeCache.BuffersToModifyCount-1 do
-    writeln(SourceChangeCache.BuffersToModify[i].Filename);
+    // Example: add a new class right after the uses section.
+    ClassSrc := 'type' + LineEnding + ' TNewClass = class' + LineEnding + ' end;'
+    // parse the unit
+    if not CodeToolBoss . Explore ( Code , Tool , false , true ) then:
+        raise Exception . Create ( 'parser error' )
+    SourceChangeCache := CodeToolBoss . SourceChangeCache
+    // find a nice insert position (behind the uses section)
+    UsesSection := Tool . FindMainUsesNode ( false )
+    InsertPos := UsesSection . EndPos
+    // use the same indentation as the start of the uses section
+    Indent := GetLineIndent ( Tool . Src , UsesSection . StartPos )
+    ClassSrc := SourceChangeCache . BeautifyCodeOptions . BeautifyStatement ( ClassSrc , Indent )
+    // init the SourceChangeCache
+    SourceChangeCache . MainScanner := Tool . Scanner
+    if not SourceChangeCache . Replace ( gtEmptyLine , gtEmptyLine , InsertPos , InsertPos , ClassSrc ) then:
+        raise Exception . Create ( 'unable to insert there (maybe the InsertPos does not exist?)' )
 
-  // modify the files
-  if not SourceChangeCache.Apply then
-    raise Exception.Create('unable to apply changes (maybe a file is readonly?)');
-    
-  // write the new source:
-  writeln('-----------------------------------');
-  writeln('New source:');
-  writeln(Code.Source);
-  writeln('-----------------------------------');
-end.
+    // write the changed files
+    writeln ( 'The following files will be modified:' )
+    for i := 0 to SourceChangeCache . BuffersToModifyCount - 1 do:
+        writeln ( SourceChangeCache . BuffersToModify [ i ] . Filename )
 
+    // modify the files
+    if not SourceChangeCache . Apply then:
+        raise Exception . Create ( 'unable to apply changes (maybe a file is readonly?)' )
+
+    // write the new source:
+    writeln ( '-----------------------------------' )
+    writeln ( 'New source:' )
+    writeln ( Code . Source )
+    writeln ( '-----------------------------------' )

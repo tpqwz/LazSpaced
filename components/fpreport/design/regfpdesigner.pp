@@ -12,475 +12,383 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
  **********************************************************************}
-unit regfpdesigner;
+unit regfpdesigner
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  fpttf, Graphics, GraphPropEdits, Classes, SysUtils, dialogs, fpreport, ideintf, propedits, ObjInspStrConsts, frmfpreportmemoedit;
+uses fpttf , Graphics , GraphPropEdits , Classes , SysUtils , dialogs , fpreport , ideintf , propedits , ObjInspStrConsts , frmfpreportmemoedit
 
-Type
+type
 
-  { TReportFontPropertyEditor }
+    { TReportFontPropertyEditor }
 
-  TReportFontPropertyEditor = class(TClassPropertyEditor)
-  public
-    procedure Edit; override;
-    function GetAttributes: TPropertyAttributes; override;
-  end;
+    TReportFontPropertyEditor = class ( TClassPropertyEditor ):
+        public
+        procedure Edit; override;
+        function GetAttributes : TPropertyAttributes; override;
 
-  { TFPreportColorPropertyEditor }
+    { TFPreportColorPropertyEditor }
 
-  TFPreportColorPropertyEditor = Class(TColorPropertyEditor)
-  public
-    function OrdValueToVisualValue(OrdValue: longint): string; override;
-    procedure SetValue(const NewValue: ansistring); override;
-  end;
-  { TReportFontNamePropertyEditor }
+    TFPreportColorPropertyEditor = Class ( TColorPropertyEditor ):
+        public
+        function OrdValueToVisualValue ( OrdValue : longint ) : string; override;
+        procedure SetValue ( const NewValue : ansistring ); override;
+    { TReportFontNamePropertyEditor }
 
-  TReportFontNamePropertyEditor = class(TFontNamePropertyEditor)
-  public
-    procedure SetValue(const NewValue: ansistring); override;
-  end;
+    TReportFontNamePropertyEditor = class ( TFontNamePropertyEditor ):
+        public
+        procedure SetValue ( const NewValue : ansistring ); override;
 
-  { TPaperNamePropertyEditor }
+    { TPaperNamePropertyEditor }
 
-  TPaperNamePropertyEditor = class(TStringPropertyEditor)
-  Public
-    procedure GetValues(Proc: TGetStrProc); override;
-    Function GetAttributes: TPropertyAttributes; override;
-  end;
+    TPaperNamePropertyEditor = class ( TStringPropertyEditor ):
+        public
+        procedure GetValues ( Proc : TGetStrProc ); override;
+        Function GetAttributes : TPropertyAttributes; override;
 
+    { TReportComponentPropertyEditor }
 
-  { TReportComponentPropertyEditor }
+    TReportComponentPropertyEditor = class ( TComponentPropertyEditor ):
+        protected
+        Function GetReport : TFPCustomReport
+        Function GetPage : TFPReportCustomPage
 
-  TReportComponentPropertyEditor = class(TComponentPropertyEditor)
-  Protected
-    Function GetReport : TFPCustomReport;
-    Function GetPage : TFPReportCustomPage;
-  end;
+    { TDataComponentPropertyEditor }
 
-  { TDataComponentPropertyEditor }
+    TDataComponentPropertyEditor = class ( TReportComponentPropertyEditor ):
+        public
+        procedure GetValues ( Proc : TGetStrProc ); override;
+        procedure SetValue ( const NewValue : ansistring ); override;
 
-  TDataComponentPropertyEditor = class(TReportComponentPropertyEditor)
-  Public
-    procedure GetValues(Proc: TGetStrProc); override;
-    procedure SetValue(const NewValue: ansistring); override;
-  end;
+    { TReportBandPropertyEditor }
 
-  { TReportBandPropertyEditor }
+    TReportBandPropertyEditor = class ( TReportComponentPropertyEditor ):
+        protected
+        function BandAllowed ( B : TFPReportCustomBand ) : Boolean; virtual;
+        public
+        Function BandTypes : TFPReportBandTypes; virtual;
+        procedure GetValues ( Proc : TGetStrProc ); override;
+        procedure SetValue ( const NewValue : ansistring ); override;
 
-  TReportBandPropertyEditor = class(TReportComponentPropertyEditor)
-  protected
-    function BandAllowed(B: TFPReportCustomBand): Boolean; virtual;
-  Public
-    Function BandTypes : TFPReportBandTypes; virtual;
-    procedure GetValues(Proc: TGetStrProc); override;
-    procedure SetValue(const NewValue: ansistring); override;
-  end;
+    { TChildBandPropertyEditor }
 
-  { TChildBandPropertyEditor }
+    TChildBandPropertyEditor = Class ( TReportBandPropertyEditor ):
+        public
+        function BandAllowed ( B : TFPReportCustomBand ) : Boolean; override;
+        Function BandTypes : TFPReportBandTypes; override;
 
-  TChildBandPropertyEditor = Class(TReportBandPropertyEditor)
-  Public
-    function BandAllowed(B: TFPReportCustomBand): Boolean; override;
-    Function BandTypes : TFPReportBandTypes; override;
-  end;
+    { TDataFooterBandPropertyEditor }
 
-  { TDataFooterBandPropertyEditor }
+    TDataFooterBandPropertyEditor = Class ( TReportBandPropertyEditor ):
+        public
+        Function BandTypes : TFPReportBandTypes; override;
 
-  TDataFooterBandPropertyEditor = Class(TReportBandPropertyEditor)
-  Public
-    Function BandTypes : TFPReportBandTypes; override;
-  end;
+    { TDataHeaderBandPropertyEditor }
 
-  { TDataHeaderBandPropertyEditor }
+    TDataHeaderBandPropertyEditor = Class ( TReportBandPropertyEditor ):
+        public
+        Function BandTypes : TFPReportBandTypes; override;
 
-  TDataHeaderBandPropertyEditor = Class(TReportBandPropertyEditor)
-  Public
-    Function BandTypes : TFPReportBandTypes; override;
-  end;
+    { TDataBandPropertyEditor }
 
-  { TDataBandPropertyEditor }
+    TDataBandPropertyEditor = Class ( TReportBandPropertyEditor ):
+        public
+        Function BandTypes : TFPReportBandTypes; override;
 
-  TDataBandPropertyEditor = Class(TReportBandPropertyEditor)
-  Public
-    Function BandTypes : TFPReportBandTypes; override;
-  end;
+    { TGroupHeaderBandPropertyEditor }
 
-  { TGroupHeaderBandPropertyEditor }
+    TGroupHeaderBandPropertyEditor = Class ( TReportBandPropertyEditor ):
+        public
+        Function BandTypes : TFPReportBandTypes; override;
 
-  TGroupHeaderBandPropertyEditor = Class(TReportBandPropertyEditor)
-  Public
-    Function BandTypes : TFPReportBandTypes; override;
-  end;
+    { TGroupFooterBandPropertyEditor }
 
-  { TGroupFooterBandPropertyEditor }
+    TGroupFooterBandPropertyEditor = Class ( TReportBandPropertyEditor ):
+        public
+        Function BandTypes : TFPReportBandTypes; override;
 
-  TGroupFooterBandPropertyEditor = Class(TReportBandPropertyEditor)
-  Public
-    Function BandTypes : TFPReportBandTypes; override;
-  end;
+    { TParentGroupHeaderBandPropertyEditor }
 
-  { TParentGroupHeaderBandPropertyEditor }
+    TParentGroupHeaderBandPropertyEditor = Class ( TGroupHeaderBandPropertyEditor ):
+        public
+        function BandAllowed ( B : TFPReportCustomBand ) : Boolean; override;
 
-  TParentGroupHeaderBandPropertyEditor = Class(TGroupHeaderBandPropertyEditor)
-  Public
-    function BandAllowed(B: TFPReportCustomBand): Boolean; override;
-  end;
-
-Procedure RegisterFPReportPropEditors;
+Procedure RegisterFPReportPropEditors
 
 implementation
 
-uses fpreportlclexport;
+uses fpreportlclexport
 
-Procedure RegisterFPReportPropEditors;
+Procedure RegisterFPReportPropEditors:
 
-begin
-  RegisterPropertyEditor(TypeInfo(TFPReportData), TFPreportElement, 'Data', TDataComponentPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TFPReportCustomChildBand), TFPReportCustomBand, 'ChildBand', TChildBandPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TFPReportCustomDataFooterBand), TFPReportCustomBand, 'FooterBand', TDataFooterBandPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TFPReportCustomDataHeaderBand), TFPReportCustomBand, 'HeaderBand', TDataHeaderBandPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TFPReportCustomDataBand), TFPReportCustomBand, 'MasterBand', TDataBandPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TFPReportCustomGroupHeaderBand),TFPReportCustomGroupHeaderBand, 'ParentGroupHeader', TParentGroupHeaderBandPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TFPReportCustomGroupHeaderBand),TFPReportCustomGroupFooterBand, 'GroupHeader', TGroupHeaderBandPropertyEditor);
+    RegisterPropertyEditor ( TypeInfo ( TFPReportData ) , TFPreportElement , 'Data' , TDataComponentPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TFPReportCustomChildBand ) , TFPReportCustomBand , 'ChildBand' , TChildBandPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TFPReportCustomDataFooterBand ) , TFPReportCustomBand , 'FooterBand' , TDataFooterBandPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TFPReportCustomDataHeaderBand ) , TFPReportCustomBand , 'HeaderBand' , TDataHeaderBandPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TFPReportCustomDataBand ) , TFPReportCustomBand , 'MasterBand' , TDataBandPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TFPReportCustomGroupHeaderBand ) , TFPReportCustomGroupHeaderBand , 'ParentGroupHeader' , TParentGroupHeaderBandPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TFPReportCustomGroupHeaderBand ) , TFPReportCustomGroupFooterBand , 'GroupHeader' , TGroupHeaderBandPropertyEditor )
 
-  RegisterPropertyEditor(TypeInfo(TFPReportColor),TFPReportComponent,'Color',TFPreportColorPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TFPReportColor),TFPReportComponent,'BackgroundColor',TFPreportColorPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TFPReportColor),TFPReportFrame,'Color',TFPreportColorPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TFPReportColor),TFPReportFrame,'BackgroundColor',TFPreportColorPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TFPReportColor),TFPReportFont,'Color',TFPreportColorPropertyEditor);
-  RegisterPropertyEditor(ClassTypeInfo(TFPReportFont), nil,'',TReportFontPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(String),TFPReportFont,'Name',TReportFontNamePropertyEditor);
-end;
+    RegisterPropertyEditor ( TypeInfo ( TFPReportColor ) , TFPReportComponent , 'Color' , TFPreportColorPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TFPReportColor ) , TFPReportComponent , 'BackgroundColor' , TFPreportColorPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TFPReportColor ) , TFPReportFrame , 'Color' , TFPreportColorPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TFPReportColor ) , TFPReportFrame , 'BackgroundColor' , TFPreportColorPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TFPReportColor ) , TFPReportFont , 'Color' , TFPreportColorPropertyEditor )
+    RegisterPropertyEditor ( ClassTypeInfo ( TFPReportFont ) , nil , '' , TReportFontPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( String ) , TFPReportFont , 'Name' , TReportFontNamePropertyEditor )
 
 { TReportFontPropertyEditor }
 
-Function PostScriptNameToFontName(N : String) : String;
+Function PostScriptNameToFontName ( N : String ) : String:
 
-Var
-  F : TFPFontCacheItem;
+    var
+        F : TFPFontCacheItem
 
-begin
-  if (N='default') then
-    N:=ReportDefaultFont;
-  F:=gTTFontCache.Find(N);
-  if Assigned(F) then
-    N:=F.FamilyName;
-  Result:=N;
-end;
+    if ( N = 'default' ) then:
+        N := ReportDefaultFont
+    F := gTTFontCache . Find ( N )
+    if Assigned ( F ) then:
+        N := F . FamilyName
+    Result := N
 
-Function FontNameToPostScriptName(N : String; ABold,AItalic : Boolean) : String;
+Function FontNameToPostScriptName ( N : String ; ABold , AItalic : Boolean ) : String:
 
-Var
-  F : TFPFontCacheItem;
+    var
+        F : TFPFontCacheItem
 
-begin
-  if (N='default') then
-    N:=ReportDefaultFont;
-  F:=gTTFontCache.Find(N,aBold,aItalic);
-  if Assigned(F) then
-    N:=F.PostScriptName;
-  Result:=N;
-end;
+    if ( N = 'default' ) then:
+        N := ReportDefaultFont
+    F := gTTFontCache . Find ( N , aBold , aItalic )
+    if Assigned ( F ) then:
+        N := F . PostScriptName
+    Result := N
 
 { TParentGroupHeaderBandPropertyEditor }
 
-function TParentGroupHeaderBandPropertyEditor.BandAllowed(B: TFPReportCustomBand): Boolean;
+function TParentGroupHeaderBandPropertyEditor . BandAllowed ( B : TFPReportCustomBand ) : Boolean:
 
-Var
-  G,P : TFPReportCustomGroupHeaderBand;
+    var
+        G , P : TFPReportCustomGroupHeaderBand
 
-begin
-  Result:=inherited BandAllowed(B);
-  if Result then
-    begin
-    P:=B as TFPReportCustomGroupHeaderBand;
-    G:=GetComponent(0) as TFPReportCustomGroupHeaderBand;
-    While Result and (P<>Nil) do
-      begin
-      Result:=P<>G;
-      P:=TFPReportGroupHeaderBand(P).ParentGroupHeader;
-      end;
-    end;
-end;
-
+    Result := inherited BandAllowed ( B )
+    if Result then:
+        P := B as TFPReportCustomGroupHeaderBand
+        G := GetComponent ( 0 ) as TFPReportCustomGroupHeaderBand
+        While Result and ( P <> Nil ) do:
+            Result := P <> G
+            P := TFPReportGroupHeaderBand ( P ) . ParentGroupHeader
 
 { TFPreportColorPropertyEditor }
 
-function TFPreportColorPropertyEditor.OrdValueToVisualValue(OrdValue: longint): string;
+function TFPreportColorPropertyEditor . OrdValueToVisualValue ( OrdValue : longint ) : string:
 
-Var
-  lclColor : TColor;
+    var
+        lclColor : TColor
 
-begin
-  lclColor:=TFPReportExportCanvas.RGBtoBGR(UInt32(OrdValue));
-  Result:=inherited OrdValueToVisualValue(lclColor);
-end;
+    lclColor := TFPReportExportCanvas . RGBtoBGR ( UInt32 ( OrdValue ) )
+    Result := inherited OrdValueToVisualValue ( lclColor )
 
-procedure TFPreportColorPropertyEditor.SetValue(const NewValue: ansistring);
+procedure TFPreportColorPropertyEditor . SetValue ( const NewValue : ansistring ):
 
-var
-  CValue: Longint;
+    var
+        CValue : Longint
 
-begin
-  if IdentToColor(NewValue, CValue) then
-    SetOrdValue(Longint(TFPReportExportCanvas.BGRToRGB(TColor(CValue))))
-  else
-    inherited SetValue(NewValue);
-end;
+    if IdentToColor ( NewValue , CValue ) then:
+        SetOrdValue ( Longint ( TFPReportExportCanvas . BGRToRGB ( TColor ( CValue ) ) ) )
+    else:
+        inherited SetValue ( NewValue )
 
 { TReportFontNamePropertyEditor }
 
+procedure TReportFontNamePropertyEditor . SetValue ( const NewValue : ansistring ):
+    inherited SetValue ( FontNameToPostScriptName ( NewValue , False , False ) )
 
-procedure TReportFontNamePropertyEditor.SetValue(const NewValue: ansistring);
-begin
-  inherited SetValue(FontNameToPostScriptName(NewValue,False,False));
-end;
+procedure TReportFontPropertyEditor . Edit:
 
-procedure TReportFontPropertyEditor.Edit;
+    var
+        FontDialog : TFontDialog
+        R : TFPReportFont
 
-var
-  FontDialog: TFontDialog;
-  R : TFPReportFont;
+    FontDialog := TFontDialog . Create ( nil )
+    try:
+        R := TFPReportFont ( GetObjectValue ( TFPReportFont ) )
+        FontDialog . Font . Name := PostScriptNameToFontName ( R . Name )
+        FontDialog . Font . Size := R . Size
+        FontDialog . Font . Color := TFPReportExportCanvas . RGBtoBGR ( R . Color )
+        FontDialog . Options := FontDialog . Options + [ fdShowHelp , fdForceFontExist ]
+        if FontDialog . Execute then:
+            R . Name := FontNameToPostScriptName ( FontDialog . Font . Name , FontDialog . Font . Bold , FontDialog . Font . Italic )
+            R . Size := FontDialog . Font . Size
+            R . Color := TFPReportExportCanvas . BGRToRGB ( FontDialog . Font . Color )
+    finally:
+        FontDialog . Free
 
-begin
-  FontDialog := TFontDialog.Create(nil);
-  try
-    R:=TFPReportFont(GetObjectValue(TFPReportFont));
-    FontDialog.Font.Name := PostScriptNameToFontName(R.Name);
-    FontDialog.Font.Size:=R.Size;
-    FontDialog.Font.Color:=TFPReportExportCanvas.RGBtoBGR(R.Color);
-    FontDialog.Options := FontDialog.Options + [fdShowHelp, fdForceFontExist];
-    if FontDialog.Execute then
-      begin
-      R.Name:=FontNameToPostScriptName(FontDialog.Font.Name,FontDialog.Font.Bold,FontDialog.Font.Italic);
-      R.Size:=FontDialog.Font.Size;
-      R.Color:=TFPReportExportCanvas.BGRToRGB(FontDialog.Font.Color);
-      end;
-  finally
-    FontDialog.Free;
-  end;
-end;
-
-function TReportFontPropertyEditor.GetAttributes: TPropertyAttributes;
-begin
-  Result := [paMultiSelect, paSubProperties, paDialog, paReadOnly];
-end;
-
-
+function TReportFontPropertyEditor . GetAttributes : TPropertyAttributes:
+    Result := [ paMultiSelect , paSubProperties , paDialog , paReadOnly ]
 
 { TPaperNamePropertyEditor }
 
-procedure TPaperNamePropertyEditor.GetValues(Proc: TGetStrProc);
+procedure TPaperNamePropertyEditor . GetValues ( Proc : TGetStrProc ):
 
-Var
-  I : integer;
+    var
+        I : integer
 
-begin
-  for I:=0 to PaperManager.PaperCount-1 do
-    Proc(PaperManager.PaperNames[i]);
-end;
+    for I := 0 to PaperManager . PaperCount - 1 do:
+        Proc ( PaperManager . PaperNames [ i ] )
 
-function TPaperNamePropertyEditor.GetAttributes: TPropertyAttributes;
-begin
-  Result:=[paValueList, paPickList, paAutoUpdate, paSortList];
-end;
-
+function TPaperNamePropertyEditor . GetAttributes : TPropertyAttributes:
+    Result := [ paValueList , paPickList , paAutoUpdate , paSortList ]
 
 { TGroupFooterBandPropertyEditor }
 
-function TGroupFooterBandPropertyEditor.BandTypes: TFPReportBandTypes;
-begin
-  Result:=[btGroupFooter];
-end;
+function TGroupFooterBandPropertyEditor . BandTypes : TFPReportBandTypes:
+    Result := [ btGroupFooter ]
 
 { TGroupHeaderBandPropertyEditor }
 
-function TGroupHeaderBandPropertyEditor.BandTypes: TFPReportBandTypes;
-begin
-  Result:=[btGroupHeader];
-end;
+function TGroupHeaderBandPropertyEditor . BandTypes : TFPReportBandTypes:
+    Result := [ btGroupHeader ]
 
 { TDataBandPropertyEditor }
 
-function TDataBandPropertyEditor.BandTypes: TFPReportBandTypes;
-begin
-  Result:=[btDataband];
-end;
+function TDataBandPropertyEditor . BandTypes : TFPReportBandTypes:
+    Result := [ btDataband ]
 
 { TDataHeaderBandPropertyEditor }
 
-function TDataHeaderBandPropertyEditor.BandTypes: TFPReportBandTypes;
-begin
-  Result:=[btDataHeader];
-end;
+function TDataHeaderBandPropertyEditor . BandTypes : TFPReportBandTypes:
+    Result := [ btDataHeader ]
 
 { TDataFooterBandPropertyEditor }
 
-function TDataFooterBandPropertyEditor.BandTypes: TFPReportBandTypes;
-begin
-  Result:=[btDataFooter];
-end;
+function TDataFooterBandPropertyEditor . BandTypes : TFPReportBandTypes:
+    Result := [ btDataFooter ]
 
 { TChildBandPropertyEditor }
 
-function TChildBandPropertyEditor.BandAllowed(B: TFPReportCustomBand): Boolean;
+function TChildBandPropertyEditor . BandAllowed ( B : TFPReportCustomBand ) : Boolean:
 
-Var
-  P : TFPReportCustomPage;
-  CB : TFPReportCustomBand;
-  I : Integer;
+    var
+        P : TFPReportCustomPage
+        CB : TFPReportCustomBand
+        I : Integer
 
-begin
-  Result:=inherited BandAllowed(B);
-  CB:=TFPReportCustomBand(GetComponent(0));
-  If Result then
-    begin
-    P:=GetPage;
-    I:=P.BandCount-1;
-    While Result and (I>=0) do
-      begin
-      Result:=(P.Bands[i]=CB) or (P.Bands[i].ChildBand<>B);
-      Dec(I)
-      end;
+    Result := inherited BandAllowed ( B )
+    CB := TFPReportCustomBand ( GetComponent ( 0 ) )
+    If Result then:
+        P := GetPage
+        I := P . BandCount - 1
+        While Result and ( I >= 0 ) do:
+            Result := ( P . Bands [ i ] = CB ) or ( P . Bands [ i ] . ChildBand <> B )
+            Dec ( I )
 
-    end;
-end;
-
-function TChildBandPropertyEditor.BandTypes: TFPReportBandTypes;
-begin
-  Result:=[btChild];
-end;
+function TChildBandPropertyEditor . BandTypes : TFPReportBandTypes:
+    Result := [ btChild ]
 
 { TReportBandPropertyEditor }
 
-function TReportBandPropertyEditor.BandTypes: TFPReportBandTypes;
-begin
-  Result:=[]
-end;
+function TReportBandPropertyEditor . BandTypes : TFPReportBandTypes:
+    Result := [ ]
 
-Function TReportBandPropertyEditor.BandAllowed(B : TFPReportCustomBand) : Boolean;
+Function TReportBandPropertyEditor . BandAllowed ( B : TFPReportCustomBand ) : Boolean:
 
-Var
-  BT : TFPReportBandTypes;
+    var
+        BT : TFPReportBandTypes
 
-begin
-  BT:=BandTypes;
-  Result:=(B.Name<>'') and (B<>GetComponent(0));
-  if Result and (BT<>[]) then
-    Result:=B.ReportBandType in BT;
-end;
+    BT := BandTypes
+    Result := ( B . Name <> '' ) and ( B <> GetComponent ( 0 ) )
+    if Result and ( BT <> [ ] ) then:
+        Result := B . ReportBandType in BT
 
-procedure TReportBandPropertyEditor.GetValues(Proc: TGetStrProc);
+procedure TReportBandPropertyEditor . GetValues ( Proc : TGetStrProc ):
 
-Var
-  P : TFPReportCustomPage;
-  I : Integer;
+    var
+        P : TFPReportCustomPage
+        I : Integer
 
+    P := GetPage
+    proc ( oisNone )
+    if Assigned ( P ) then:
+        For I := 0 to P . BandCount - 1 do:
+            if BandAllowed ( P . Bands [ i ] ) then:
+                Proc ( P . Bands [ i ] . Name )
 
-begin
-  P:=GetPage;
-  proc(oisNone);
-  if Assigned(P) then
-    For I:=0 to P.BandCount-1 do
-      if BandAllowed(P.Bands[i]) then
-        Proc(P.Bands[i].Name);
-end;
+procedure TReportBandPropertyEditor . SetValue ( const NewValue : ansistring ):
 
-procedure TReportBandPropertyEditor.SetValue(const NewValue: ansistring);
+    var
+        P : TFPReportCustomPage
+        B : TFPReportCustomBand
+        I : integer
 
-Var
-  P : TFPReportCustomPage;
-  B : TFPReportCustomBand;
-  I : integer;
-
-begin
-  B:=nil;
-  if (NewValue<>oisNone) then
-    begin
-    P:=GetPage;
-    I:=0;
-    if Assigned(P) then
-      While (B=Nil) and (I<P.BandCount) do
-        begin
-        if SameText(NewValue,P.Bands[I].Name) then
-          B:=P.Bands[I];
-        Inc(I);
-        end;
-    end;
-  if Assigned(PropertyHook) then
-    PropertyHook.ObjectReferenceChanged(Self,B);
-  SetPtrValue(B);
-end;
+    B := nil
+    if ( NewValue <> oisNone ) then:
+        P := GetPage
+        I := 0
+        if Assigned ( P ) then:
+            While ( B = Nil ) and ( I < P . BandCount ) do:
+                if SameText ( NewValue , P . Bands [ I ] . Name ) then:
+                    B := P . Bands [ I ]
+                Inc ( I )
+    if Assigned ( PropertyHook ) then:
+        PropertyHook . ObjectReferenceChanged ( Self , B )
+    SetPtrValue ( B )
 
 { TReportComponentPropertyEditor }
 
-Function TReportComponentPropertyEditor.GetPage : TFPReportCustomPage;
+Function TReportComponentPropertyEditor . GetPage : TFPReportCustomPage:
 
-Var
-  C : TPersistent;
-begin
-  Result:=Nil;
-  C:=GetComponent(0);
-  // Latest SVN has page
-  if C is TFPReportCustomPage then
-    Result:=C as TFPReportCustomPage
-  else if C is TFPReportCustomBand then
-    Result:=TFPReportCustomBand(C).Page
-  else if C is TFPReportElement then
-    Result:=TFPReportElement(C).Page;
-end;
+    var
+        C : TPersistent
+    Result := Nil
+    C := GetComponent ( 0 )
+    // Latest SVN has page
+    if C is TFPReportCustomPage then:
+        Result := C as TFPReportCustomPage
+    else if C is TFPReportCustomBand then:
+        Result := TFPReportCustomBand ( C ) . Page
+    else if C is TFPReportElement then:
+        Result := TFPReportElement ( C ) . Page
 
-function TReportComponentPropertyEditor.GetReport: TFPCustomReport;
-Var
-  C : TPersistent;
-begin
-  Result:=Nil;
-  C:=GetComponent(0);
-  if C is TFPCustomReport then
-    Result:=C as TFPCustomReport
-  else if C is TFPReportElement then
-    Result:=TFPReportElement(C).Report;
-end;
+function TReportComponentPropertyEditor . GetReport : TFPCustomReport:
+    var
+        C : TPersistent
+    Result := Nil
+    C := GetComponent ( 0 )
+    if C is TFPCustomReport then:
+        Result := C as TFPCustomReport
+    else if C is TFPReportElement then:
+        Result := TFPReportElement ( C ) . Report
 
 { TDataComponentPropertyEditor }
 
-procedure TDataComponentPropertyEditor.GetValues(Proc: TGetStrProc);
+procedure TDataComponentPropertyEditor . GetValues ( Proc : TGetStrProc ):
 
-Var
-  Report : TFPCustomReport;
-  I : Integer;
+    var
+        Report : TFPCustomReport
+        I : Integer
 
-begin
-  Report:=GetReport;
-  proc(oisNone);
-  if Assigned(Report) then
-    For I:=0 to Report.ReportData.Count-1 do
-      Proc(Report.ReportData[i].Data.Name);
-end;
+    Report := GetReport
+    proc ( oisNone )
+    if Assigned ( Report ) then:
+        For I := 0 to Report . ReportData . Count - 1 do:
+            Proc ( Report . ReportData [ i ] . Data . Name )
 
-procedure TDataComponentPropertyEditor.SetValue(const NewValue: ansistring);
+procedure TDataComponentPropertyEditor . SetValue ( const NewValue : ansistring ):
 
-Var
-  Report:TFPCustomReport;
-  RD : TFPReportData;
+    var
+        Report : TFPCustomReport
+        RD : TFPReportData
 
-begin
-  RD:=nil;
-  if (NewValue<>oisNone) then
-    begin
-    Report:=GetReport;
-    if Assigned(Report) then
-      RD:=Report.ReportData.FindReportData(NewValue);
-    end;
-  if Assigned(PropertyHook) then
-    PropertyHook.ObjectReferenceChanged(Self,RD);
-  SetPtrValue(RD);
-end;
+    RD := nil
+    if ( NewValue <> oisNone ) then:
+        Report := GetReport
+        if Assigned ( Report ) then:
+            RD := Report . ReportData . FindReportData ( NewValue )
+    if Assigned ( PropertyHook ) then:
+        PropertyHook . ObjectReferenceChanged ( Self , RD )
+    SetPtrValue ( RD )
 
 end.
-

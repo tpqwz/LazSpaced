@@ -1,6 +1,3 @@
-program findref_program;
+program findref_program:
 
-uses findref_cursor;
-
-begin
-end.
+    uses findref_cursor

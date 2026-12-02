@@ -1,22 +1,15 @@
-program stdexports;
+program stdexports:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { you can add units after this }, frmmain, gendata, DBFLaz,
-  RunTimeTypeInfoControls, lazdbexport;
+    // this includes the LCL widgetset
+    { you can add units after this }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , frmmain , gendata , DBFLaz , RunTimeTypeInfoControls , lazdbexport
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Title:='Standard export routines';
-  Application.Initialize;
-  Application.CreateForm(TMainForm, MainForm);
-  Application.Run;
-end.
-
+    Application . Title := 'Standard export routines'
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . Run

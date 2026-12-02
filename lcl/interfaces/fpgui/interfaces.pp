@@ -16,25 +16,22 @@
  *****************************************************************************
 }
 
+unit interfaces
 
-unit interfaces;
- 
-{$mode objfpc} 
+{$mode objfpc}
 
 interface
 
-uses 
-  InterfaceBase;
+uses InterfaceBase
 
 implementation
 
-uses 
-  fpguiint, Forms;
+uses fpguiint , Forms
 
 initialization
-  CreateWidgetset(TFpGuiWidgetSet);
+CreateWidgetset ( TFpGuiWidgetSet )
 
 finalization
-  FreeWidgetset;
+FreeWidgetset
 
 end.

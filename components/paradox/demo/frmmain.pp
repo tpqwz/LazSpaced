@@ -1,34 +1,32 @@
-unit frmmain;
+unit frmmain
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, EditBtn,
-  StdCtrls, DbCtrls, DBGrids, db, paradox, ExtCtrls;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , EditBtn , StdCtrls , DbCtrls , DBGrids , db , paradox , ExtCtrls
 
 type
 
-  { TMainForm }
+    { TMainForm }
 
-  TMainForm = class(TForm)
-    Button1: TButton;
-    DSPDX: TDatasource;
-    DBGrid1: TDBGrid;
-    DBNavigator1: TDBNavigator;
-    FEPX: TFileNameEdit;
-    Label1: TLabel;
-    PDX: TParadox;
-    procedure Button1Click(Sender: TObject);
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end;
+    TMainForm = class ( TForm ):
+        Button1 : TButton
+        DSPDX : TDatasource
+        DBGrid1 : TDBGrid
+        DBNavigator1 : TDBNavigator
+        FEPX : TFileNameEdit
+        Label1 : TLabel
+        PDX : TParadox
+        procedure Button1Click ( Sender : TObject )
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  MainForm: TMainForm;
+    MainForm : TMainForm
 
 implementation
 
@@ -36,12 +34,9 @@ implementation
 
 { TMainForm }
 
-procedure TMainForm.Button1Click(Sender: TObject);
-begin
-  PDX.Close;
-  PDX.FileName:=FEPX.FileName;
-  PDX.Open;
-end;
+procedure TMainForm . Button1Click ( Sender : TObject ):
+    PDX . Close
+    PDX . FileName := FEPX . FileName
+    PDX . Open
 
 end.
-

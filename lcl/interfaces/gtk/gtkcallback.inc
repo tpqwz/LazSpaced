@@ -21,125 +21,99 @@
 
 {$ENDIF}
 
-function DoDeliverPaintMessage(const Target: TObject; var PaintMsg: TLMPaint): PtrInt;
-{$ifndef gtk1}
-var
-  WidgetInfo: PWidgetInfo;
-{$endif}
-begin
-  {
+function DoDeliverPaintMessage ( const Target : TObject ; var PaintMsg : TLMPaint ) : PtrInt:
+    {$ifndef gtk1}
+    var
+        WidgetInfo : PWidgetInfo
+        {$endif}
+    {
     erase backgound of custom controls
     use only for real custom controls for gtk1 - that are GTKAPIWidget
   }
 
-  if (TObject(Target) is TCustomControl)
-  {$ifdef gtk1}
-     and GtkWidgetIsA(PGtkWidget(TCustomControl(Target).Handle), GTKAPIWidget_Type)
-     and not (wwiNoEraseBkgnd in GetWidgetInfo(PGtkWidget(TCustomControl(Target).Handle))^.Flags)
-  {$endif}
-  then begin
-    Include(TWinControlAccess(Target).FWinControlFlags, wcfEraseBackground);
-    TWinControl(Target).Perform(LM_ERASEBKGND, PaintMsg.DC, 0);
-    Exclude(TWinControlAccess(Target).FWinControlFlags, wcfEraseBackground);
-  end;
+    if ( TObject ( Target ) is TCustomControl ) {$ifdef gtk1} and GtkWidgetIsA ( PGtkWidget ( TCustomControl ( Target ) . Handle ) , GTKAPIWidget_Type ) and not ( wwiNoEraseBkgnd in GetWidgetInfo ( PGtkWidget ( TCustomControl ( Target ) . Handle ) ) ^ . Flags ) {$endif} then:
+        Include ( TWinControlAccess ( Target ) . FWinControlFlags , wcfEraseBackground )
+        TWinControl ( Target ) . Perform ( LM_ERASEBKGND , PaintMsg . DC , 0 )
+        Exclude ( TWinControlAccess ( Target ) . FWinControlFlags , wcfEraseBackground )
 
-  Result := DeliverMessage(Target, PaintMsg);
+    Result := DeliverMessage ( Target , PaintMsg )
 
-  {$ifndef gtk1}
-  if (TObject(Target) is TCustomControl) then begin
-    WidgetInfo := GetWidgetInfo(PGtkWidget(TCustomControl(Target).Handle), False);
-    if WidgetInfo <> nil then
-      WidgetInfo^.UpdateRect := Rect(0,0,0,0);
-  end;
-  {$endif}
-end;
+    {$ifndef gtk1}
+    if ( TObject ( Target ) is TCustomControl ) then:
+        WidgetInfo := GetWidgetInfo ( PGtkWidget ( TCustomControl ( Target ) . Handle ) , False )
+        if WidgetInfo <> nil then:
+            WidgetInfo ^ . UpdateRect := Rect ( 0 , 0 , 0 , 0 )
+    {$endif}
 
-function DeliverPaintMessage(const Target: Pointer; var TheMessage): GBoolean;
-var
-  PaintMsg: TLMPaint;
-begin
-  if TLMessage(TheMessage).Msg = LM_GTKPAINT then
-    PaintMsg := GtkPaintMessageToPaintMessage(TLMGtkPaint(TheMessage), True)
-  else
-    PaintMsg := TLMPaint(TheMessage);
+function DeliverPaintMessage ( const Target : Pointer ; var TheMessage ) : GBoolean:
+    var
+        PaintMsg : TLMPaint
+    if TLMessage ( TheMessage ) . Msg = LM_GTKPAINT then:
+        PaintMsg := GtkPaintMessageToPaintMessage ( TLMGtkPaint ( TheMessage ) , True )
+    else:
+        PaintMsg := TLMPaint ( TheMessage )
 
-  Result := DoDeliverPaintMessage(TObject(Target), PaintMsg) = 0;
-  
-  FinalizePaintMessage(PLMessage(@PaintMsg));
-end;
+    Result := DoDeliverPaintMessage ( TObject ( Target ) , PaintMsg ) = 0
+
+    FinalizePaintMessage ( PLMessage ( @ PaintMsg ) )
 
 {-------------------------------------------------------------------------------
   function DeliverPostMessage(const Target: Pointer; var TheMessage): GBoolean;
 
   'TheMessage' is in TLMessage format. Don't confuse this with tagMsg.
 --------------------------------------------------------------------------------}
-function DeliverPostMessage(const Target: Pointer; var TheMessage): GBoolean;
-begin
-  if TObject(Target) is TWinControl then
-  begin
-    // convert TLMessage into a tagMsg and push on the message queue
-    Result := PostMessage(TWinControl(Target).Handle,
-                          TLMessage(TheMessage).Msg,
-                          TLMessage(TheMessage).WParam,
-                          TLMessage(TheMessage).LParam
-                          );
-  end
-  else
-  begin
-    if TLMessage(TheMessage).Msg <> LM_GTKPAINT then
-      Result := DeliverMessage(Target, TheMessage) = 0
-    else
-      Result := DeliverPaintMessage(Target, TheMessage);
-  end;
-end;
+function DeliverPostMessage ( const Target : Pointer ; var TheMessage ) : GBoolean:
+    if TObject ( Target ) is TWinControl then:
+        // convert TLMessage into a tagMsg and push on the message queue
+        Result := PostMessage ( TWinControl ( Target ) . Handle , TLMessage ( TheMessage ) . Msg , TLMessage ( TheMessage ) . WParam , TLMessage ( TheMessage ) . LParam )
+    else:
+        if TLMessage ( TheMessage ) . Msg <> LM_GTKPAINT then:
+            Result := DeliverMessage ( Target , TheMessage ) = 0
+        else:
+            Result := DeliverPaintMessage ( Target , TheMessage )
 
-function DeliverGtkPaintMessage(Target: Pointer; Widget: PGtkWidget;
-  Area: PGDKRectangle; RepaintAll, IsAfterGtk: boolean): GBoolean;
-{$IFDEF Gtk2}
-// the gtk2 has a working double buffering and expose event area
-{$DEFINE DirectPaintMsg}
-{$ENDIF}
-var
-  Msg: TLMGtkPaint;
-begin
-  //DebugLn(['DeliverGtkPaintMessage ',DbgSName(TObject(Target)),' Widget=',GetWidgetDebugReport(Widget),' RepaintAll=',RepaintAll,' AfterGtk=',IsAfterGtk,' Area=',dbgs(Area)]);
-  {$IFDEF Gtk2}
-  // default is, that a control receives the paint message after gtk (including the child paints)
-  // In case of TCustomControl, there is no gtk painting only the
-  // child paintings. Let the TCustomControl paint the background.
-  // ToDo: Eventually there must be a 'before paint message'.
-  if IsAfterGtk then
-  begin
-    if TObject(Target) is TCustomControl then exit(false);
-  end else
-  begin
-    if not (TObject(Target) is TCustomControl) then exit(false);
-  end;
-  {$ENDIF}
-  
-  if (not RepaintAll) and ((Area^.Width<1) or (Area^.Height<1)) then exit(false);
+function DeliverGtkPaintMessage ( Target : Pointer ; Widget : PGtkWidget ; Area : PGDKRectangle ; RepaintAll , IsAfterGtk : boolean ) : GBoolean:
+    {$IFDEF Gtk2}
+    // the gtk2 has a working double buffering and expose event area
+    {$DEFINE DirectPaintMsg}
+    {$ENDIF}
+    var
+        Msg : TLMGtkPaint
+    //DebugLn(['DeliverGtkPaintMessage ',DbgSName(TObject(Target)),' Widget=',GetWidgetDebugReport(Widget),' RepaintAll=',RepaintAll,' AfterGtk=',IsAfterGtk,' Area=',dbgs(Area)]);
+    {$IFDEF Gtk2}
+    // default is, that a control receives the paint message after gtk (including the child paints)
+    // In case of TCustomControl, there is no gtk painting only the
+    // child paintings. Let the TCustomControl paint the background.
+    // ToDo: Eventually there must be a 'before paint message'.
+    if IsAfterGtk then:
+        if TObject ( Target ) is TCustomControl then:
+            exit ( false )
+    else:
+        if not ( TObject ( Target ) is TCustomControl ) then:
+            exit ( false )
+    {$ENDIF}
 
-  Msg.Msg := LM_GTKPAINT;
-  Msg.Data := TLMGtkPaintData.Create;
-  Msg.Data.Widget := Widget;
-  Msg.Data.State := GtkPaint_LCLWidget;
-  Msg.Data.Rect := Bounds(Area^.x, Area^.y, Area^.Width, Area^.Height);
-  Msg.Data.RepaintAll := RepaintAll;
+    if ( not RepaintAll ) and ( ( Area ^ . Width < 1 ) or ( Area ^ . Height < 1 ) ) then:
+        exit ( false )
 
-  {$IFDEF DirectPaintMsg}
-  Result := DeliverPaintMessage(Target, Msg);
-  {$ELSE}
-  Result := DeliverPostMessage(Target, Msg);
-  {$ENDIF}
-end;
+    Msg . Msg := LM_GTKPAINT
+    Msg . Data := TLMGtkPaintData . Create
+    Msg . Data . Widget := Widget
+    Msg . Data . State := GtkPaint_LCLWidget
+    Msg . Data . Rect := Bounds ( Area ^ . x , Area ^ . y , Area ^ . Width , Area ^ . Height )
+    Msg . Data . RepaintAll := RepaintAll
 
-procedure EventTrace(const TheMessage : string; data : pointer);
-begin
-//  if Data = nil then
+    {$IFDEF DirectPaintMsg}
+    Result := DeliverPaintMessage ( Target , Msg )
+    {$ELSE}
+    Result := DeliverPostMessage ( Target , Msg )
+    {$ENDIF}
+
+procedure EventTrace ( const TheMessage : string ; data : pointer ):
+    //  if Data = nil then
     //DebugLn(Format('Trace:Event [%s] fired',[Themessage]))
-//  else
+    //  else
     //DebugLn(Format('Trace:Event [%s] fired for %s', [TheMessage, TObject(data).Classname]));
-end;
 
 {*************************************************************}
 {            callback routines                                }
@@ -153,34 +127,26 @@ end;
   gtkNoteBookCloseBtnClicked is called by the gtk, whenever a close button in
   the tab of a notebook page is clicked.
 -------------------------------------------------------------------------------}
-function gtkNoteBookCloseBtnClicked(Widget: PGtkWidget;
-  Data: Pointer): GBoolean; cdecl;
-var APage: TCustomPage;
-begin
-  Result:=true; // handled = true
-  if Widget=nil then ;
-  if ComponentIsDestroyingHandle(TWinControl(Data)) then exit;
-  APage:=TCustomPage(Data);
-  TCustomTabControl(APage.Parent).DoCloseTabClicked(APage);
-end;
+function gtkNoteBookCloseBtnClicked ( Widget : PGtkWidget ; Data : Pointer ) : GBoolean; cdecl:
+    var
+        APage : TCustomPage
+    Result := true
+    // handled = true
+    if Widget = nil then:
+    if ComponentIsDestroyingHandle ( TWinControl ( Data ) ) then:
+        exit
+    APage := TCustomPage ( Data )
+    TCustomTabControl ( APage . Parent ) . DoCloseTabClicked ( APage )
 
-function FilterFuc(xevent: PGdkXEvent; event: PGdkEvent; data: gpointer): TGdkFilterReturn; cdecl;
-var
-  AForm: TCustomForm absolute data;
-begin
-  Result := GDK_FILTER_CONTINUE;
-  {$ifdef windows}
-  if (PMSG(xevent)^.message = WM_NCLBUTTONDOWN) and
-     (PMSG(xevent)^.wParam = HTCAPTION) and
-     not (csDesigning in AForm.ComponentState) and
-     (TWinControlAccess(TWinControl(AForm)).DragKind = dkDock) and
-     (TWinControlAccess(TWinControl(AForm)).DragMode = dmAutomatic) then
-  begin
-    AForm.BeginDrag(True);
-    Result := GDK_FILTER_REMOVE;
-  end;
-  {$endif}
-end;
+function FilterFuc ( xevent : PGdkXEvent ; event : PGdkEvent ; data : gpointer ) : TGdkFilterReturn; cdecl:
+    var
+        AForm : TCustomForm absolute data
+    Result := GDK_FILTER_CONTINUE
+    {$ifdef windows}
+    if ( PMSG ( xevent ) ^ . message = WM_NCLBUTTONDOWN ) and ( PMSG ( xevent ) ^ . wParam = HTCAPTION ) and not ( csDesigning in AForm . ComponentState ) and ( TWinControlAccess ( TWinControl ( AForm ) ) . DragKind = dkDock ) and ( TWinControlAccess ( TWinControl ( AForm ) ) . DragMode = dmAutomatic ) then:
+        AForm . BeginDrag ( True )
+        Result := GDK_FILTER_REMOVE
+    {$endif}
 
 {-------------------------------------------------------------------------------
   function GTKRealizeCB
@@ -191,46 +157,41 @@ end;
   but before the widget itself gets the realize signal.
   That means that the gdk window on the xserver has been created.
 -------------------------------------------------------------------------------}
-function gtkRealizeCB(Widget: PGtkWidget; Data: Pointer): GBoolean; cdecl;
-var
-  decor,Func : Longint;
-  TheWindow: PGdkWindow;
-  TheForm: TCustomForm;
-begin
-  Result := CallBackDefaultReturn;
+function gtkRealizeCB ( Widget : PGtkWidget ; Data : Pointer ) : GBoolean; cdecl:
+    var
+        decor , Func : Longint
+        TheWindow : PGdkWindow
+        TheForm : TCustomForm
+    Result := CallBackDefaultReturn
 
-  {$IFDEF EventTrace}
-  EventTrace('realize', nil);
-  {$ENDIF}
+    {$IFDEF EventTrace}
+    EventTrace ( 'realize' , nil )
+    {$ENDIF}
 
-  if (Data<>nil) then begin
-    if TObject(Data) is TCustomForm then begin
-      TheForm:=TCustomForm(Data);
-      if TheForm.Parent=nil then begin
-        TheWindow:=gtk_widget_get_toplevel(Widget)^.window;
+    if ( Data <> nil ) then:
+        if TObject ( Data ) is TCustomForm then:
+            TheForm := TCustomForm ( Data )
+            if TheForm . Parent = nil then:
+                TheWindow := gtk_widget_get_toplevel ( Widget ) ^ . window
 
-        //apart from none and sizeable, this will
-        //only work if WM supports motif flags
-        //properly, which very few actually do.
+                //apart from none and sizeable, this will
+                //only work if WM supports motif flags
+                //properly, which very few actually do.
 
-        Decor := GetWindowDecorations(TheForm);
-        Func := GetWindowFunction(TheForm);
+                Decor := GetWindowDecorations ( TheForm )
+                Func := GetWindowFunction ( TheForm )
 
-        gdk_window_set_decorations(TheWindow, decor);
-        gdk_window_set_functions(TheWindow, func);
-        {$ifdef windows} // for drag/dock
-        gdk_window_add_filter(TheWindow, @FilterFuc, TheForm)
-        {$endif}
-      end;
-    end;
+                gdk_window_set_decorations ( TheWindow , decor )
+                gdk_window_set_functions ( TheWindow , func )
+                {$ifdef windows}
+                // for drag/dock
+                gdk_window_add_filter ( TheWindow , @ FilterFuc , TheForm )
+                {$endif}
 
-    if (csDesigning in TComponent(Data).ComponentState) then begin
-      //DebugLn(['gtkRealizeCB ',dbgsName(TComponent(Data)),' ',GetWidgetDebugReport(Widget)]);
-    end else begin
-      RealizeAccelerator(TComponent(Data),Widget);
-    end;
-  end;
-end;
+        if ( csDesigning in TComponent ( Data ) . ComponentState ) then:
+            //DebugLn(['gtkRealizeCB ',dbgsName(TComponent(Data)),' ',GetWidgetDebugReport(Widget)]);
+        else:
+            RealizeAccelerator ( TComponent ( Data ) , Widget )
 
 {-------------------------------------------------------------------------------
   function GTKRealizeAfterCB
@@ -244,215 +205,198 @@ end;
   the initialization of a widget.
 
 -------------------------------------------------------------------------------}
-function gtkRealizeAfterCB(Widget: PGtkWidget; Data: Pointer): GBoolean; cdecl;
-var
-  WinWidgetInfo: PWinWidgetInfo;
-  HiddenLCLObject, LCLObject: TObject;
-  NewEventMask: TGdkEventMask;
-  TheWinControl: TWinControl;
-  ClientWidget: PGtkWidget;
-  MainWidget: PGtkWidget;
-begin
-  Result := CallBackDefaultReturn;
-  //DebugLn(['gtkRealizeAfterCB ',GetWidgetDebugReport(Widget)]);
+function gtkRealizeAfterCB ( Widget : PGtkWidget ; Data : Pointer ) : GBoolean; cdecl:
+    var
+        WinWidgetInfo : PWinWidgetInfo
+        HiddenLCLObject , LCLObject : TObject
+        NewEventMask : TGdkEventMask
+        TheWinControl : TWinControl
+        ClientWidget : PGtkWidget
+        MainWidget : PGtkWidget
+    Result := CallBackDefaultReturn
+    //DebugLn(['gtkRealizeAfterCB ',GetWidgetDebugReport(Widget)]);
 
-  if Data=nil then ;
-  {$IFDEF EventTrace}
-  EventTrace('realizeafter', nil);
-  {$ENDIF}
+    if Data = nil then:
+    {$IFDEF EventTrace}
+    EventTrace ( 'realizeafter' , nil )
+    {$ENDIF}
 
-  HiddenLCLObject:=GetHiddenLCLObject(Widget);
-  if HiddenLCLObject=nil then begin
-    // this is a normal lcl wigdet
+    HiddenLCLObject := GetHiddenLCLObject ( Widget )
+    if HiddenLCLObject = nil then:
+        // this is a normal lcl wigdet
 
-    MainWidget:=GetMainWidget(Widget);
-    if MainWidget=nil then
-      MainWidget:=Widget;
-    WinWidgetInfo:=GetWidgetInfo(MainWidget,true);
-    LCLObject:=GetLCLObject(MainWidget);
-    if (LCLObject<>nil) and (WinWidgetInfo<>nil) then begin
-      ClientWidget:=GetFixedWidget(Widget);
-      if (LCLObject is TWinControl) then
-        TheWinControl:=TWinControl(LCLObject)
-      else
-        TheWinControl:=nil;
+        MainWidget := GetMainWidget ( Widget )
+        if MainWidget = nil then:
+            MainWidget := Widget
+        WinWidgetInfo := GetWidgetInfo ( MainWidget , true )
+        LCLObject := GetLCLObject ( MainWidget )
+        if ( LCLObject <> nil ) and ( WinWidgetInfo <> nil ) then:
+            ClientWidget := GetFixedWidget ( Widget )
+            if ( LCLObject is TWinControl ) then:
+                TheWinControl := TWinControl ( LCLObject )
+            else:
+                TheWinControl := nil
 
-      // set extra signal masks after the widget window is created
-      // define extra events we're interrested in
-      //write('GTKRealizeAfterCB ');
-      //if TheWinControl<>nil then DbgOut(' ',TheWinControl.Name,':',TheWinControl.ClassName,' ',DbgS(TheWinControl.Handle));
-      //DebugLn(' Widget=',DbgS(Widget),' Fixed=',DbgS(GetFixedWidget(Widget)),' Main=',DbgS(GetMainWidget(Widget)));
-      if (TheWinControl<>nil) then begin
-        //DebugLn(['gtkRealizeAfterCB ',GetWidgetDebugReport(Widget)]);
-        {$IFDEF DebugGDK}BeginGDKErrorTrap;{$ENDIF}
+            // set extra signal masks after the widget window is created
+            // define extra events we're interrested in
+            //write('GTKRealizeAfterCB ');
+            //if TheWinControl<>nil then DbgOut(' ',TheWinControl.Name,':',TheWinControl.ClassName,' ',DbgS(TheWinControl.Handle));
+            //DebugLn(' Widget=',DbgS(Widget),' Fixed=',DbgS(GetFixedWidget(Widget)),' Main=',DbgS(GetMainWidget(Widget)));
+            if ( TheWinControl <> nil ) then:
+                //DebugLn(['gtkRealizeAfterCB ',GetWidgetDebugReport(Widget)]);
+                {$IFDEF DebugGDK}
+                BeginGDKErrorTrap
+                {$ENDIF}
 
-        NewEventMask:=gdk_window_get_events(GetControlWindow(Widget))
-                      or WinWidgetInfo^.EventMask;
-        {$IFNDEF Gtk1}
-        gtk_widget_add_events(Widget,NewEventMask);
-        {$ENDIF}
-        gdk_window_set_events(GetControlWindow(Widget),NewEventMask);
+                NewEventMask := gdk_window_get_events ( GetControlWindow ( Widget ) ) or WinWidgetInfo ^ . EventMask
+                {$IFNDEF Gtk1}
+                gtk_widget_add_events ( Widget , NewEventMask )
+                {$ENDIF}
+                gdk_window_set_events ( GetControlWindow ( Widget ) , NewEventMask )
 
-        if (ClientWidget<>nil) and (GetControlWindow(ClientWidget)<>nil)
-        and (GetControlWindow(ClientWidget)<>GetControlWindow(Widget)) then begin
-          //DebugLn(['gtkRealizeAfterCB ClientWindow<>Window']);
-          NewEventMask:=gdk_window_get_events(GetControlWindow(ClientWidget))
-                        or WinWidgetInfo^.EventMask;
-          {$IFNDEF Gtk1}
-          gtk_widget_add_events(ClientWidget,WinWidgetInfo^.EventMask);
-          {$ENDIF}
-          gdk_window_set_events(GetControlWindow(ClientWidget),NewEventMask);
-        end;
-        //DebugLn('BBB1 ',DbgS(NewEventMask),8),' ',DbgS(Cardinal(gdk_window_get_events(Widget^.Window)));
-        {$IFDEF DebugGDK}EndGDKErrorTrap;{$ENDIF}
-      end;
+                if ( ClientWidget <> nil ) and ( GetControlWindow ( ClientWidget ) <> nil ) and ( GetControlWindow ( ClientWidget ) <> GetControlWindow ( Widget ) ) then:
+                    //DebugLn(['gtkRealizeAfterCB ClientWindow<>Window']);
+                    NewEventMask := gdk_window_get_events ( GetControlWindow ( ClientWidget ) ) or WinWidgetInfo ^ . EventMask
+                    {$IFNDEF Gtk1}
+                    gtk_widget_add_events ( ClientWidget , WinWidgetInfo ^ . EventMask )
+                    {$ENDIF}
+                    gdk_window_set_events ( GetControlWindow ( ClientWidget ) , NewEventMask )
+                //DebugLn('BBB1 ',DbgS(NewEventMask),8),' ',DbgS(Cardinal(gdk_window_get_events(Widget^.Window)));
+                {$IFDEF DebugGDK}
+                EndGDKErrorTrap
+                {$ENDIF}
 
-      if TheWinControl<>nil then 
-      begin
-        TheWinControl.CNPreferredSizeChanged;
-        TGtkPrivateWidgetClass(TheWinControl.WidgetSetClass.WSPrivate).UpdateCursor(WinWidgetInfo);
-        ConnectInternalWidgetsSignals(MainWidget,TheWinControl);
+            if TheWinControl <> nil then:
+                TheWinControl . CNPreferredSizeChanged
+                TGtkPrivateWidgetClass ( TheWinControl . WidgetSetClass . WSPrivate ) . UpdateCursor ( WinWidgetInfo )
+                ConnectInternalWidgetsSignals ( MainWidget , TheWinControl )
 
-        if TheWinControl is TCustomPage then
-          UpdateNotebookPageTab(nil,TheWinControl);
- 
-        if TheWinControl is TCustomForm then
-          SetFormShowInTaskbar(TCustomForm(TheWinControl),
-                               TCustomForm(TheWinControl).ShowInTaskbar);
-      end;
+                if TheWinControl is TCustomPage then:
+                    UpdateNotebookPageTab ( nil , TheWinControl )
 
-    end;
-  end else begin
-    // this is a hidden child widget of a lcl widget
-    if HiddenLCLObject is TWinControl then
-      ConnectInternalWidgetsSignals(Widget,TWinControl(HiddenLCLObject));
-  end;
-end;
+                if TheWinControl is TCustomForm then:
+                    SetFormShowInTaskbar ( TCustomForm ( TheWinControl ) , TCustomForm ( TheWinControl ) . ShowInTaskbar )
 
-function gtkshowCB( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-   Mess : TLMShowWindow;
-begin
-  Result := True;
+    else:
+        // this is a hidden child widget of a lcl widget
+        if HiddenLCLObject is TWinControl then:
+            ConnectInternalWidgetsSignals ( Widget , TWinControl ( HiddenLCLObject ) )
 
-  {$IFDEF EventTrace}
-  EventTrace('show', data);
-  {$ENDIF}
-  if Widget=nil then ;
-  FillChar(Mess,SizeOf(Mess),0);
-  Mess.Msg := LM_SHOWWINDOW;
-  Mess.Show := True;
+function gtkshowCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMShowWindow
+    Result := True
 
-  Result := DeliverMessage(Data, Mess) = 0;
-end;
+    {$IFDEF EventTrace}
+    EventTrace ( 'show' , data )
+    {$ENDIF}
+    if Widget = nil then:
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . Msg := LM_SHOWWINDOW
+    Mess . Show := True
 
-function gtkHideCB( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMShowWindow;
-begin
-  Result := True;
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-  {$IFDEF EventTrace}
-  EventTrace('hide', data);
-  {$ENDIF}
-  if Widget=nil then ;
-  FillChar(Mess,SizeOf(Mess),0);
-  Mess.Msg := LM_SHOWWINDOW;
-  Mess.Show := False;
-  Result := DeliverMessage(Data, Mess) = 0;
-end;
+function gtkHideCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMShowWindow
+    Result := True
 
-function gtkactivateCB(widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess: TLMActivate;
-begin
-  Result:= True;
-  {$IFDEF EventTrace}
-  EventTrace('activate', data);
-  {$ENDIF}
-  
-  ResetDefaultIMContext;
-  
-  if LockOnChange(PgtkObject(Widget),0) > 0 then Exit;
+    {$IFDEF EventTrace}
+    EventTrace ( 'hide' , data )
+    {$ENDIF}
+    if Widget = nil then:
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . Msg := LM_SHOWWINDOW
+    Mess . Show := False
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-  FillChar(Mess, SizeOf(Mess), #0);
-  Mess.Msg := LM_ACTIVATE;
-  Mess.Active := WA_ACTIVE;
-  Mess.Minimized := False;
-  if GtkWidgetIsA(Widget, gtk_window_get_type) then
-    Mess.ActiveWindow:=HWnd(PtrUInt(PGTKWindow(Widget)^.focus_widget))
-  else
-    Mess.ActiveWindow := 0;
-  Mess.Result := 0;
-  //DebugLn('gtkactivateCB ',DbgSName(TObject(Data)));
-  DeliverMessage(Data, Mess);
+function gtkactivateCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMActivate
+    Result := True
+    {$IFDEF EventTrace}
+    EventTrace ( 'activate' , data )
+    {$ENDIF}
 
-  Result := CallBackDefaultReturn;
-end;
+    ResetDefaultIMContext
 
-function GTKCheckMenuToggeledCB(AMenuItem: PGTKCheckMenuItem; AData: gPointer): GBoolean; cdecl;
+    if LockOnChange ( PgtkObject ( Widget ) , 0 ) > 0 then:
+        Exit
+
+    FillChar ( Mess , SizeOf ( Mess ) , #0 )
+    Mess . Msg := LM_ACTIVATE
+    Mess . Active := WA_ACTIVE
+    Mess . Minimized := False
+    if GtkWidgetIsA ( Widget , gtk_window_get_type ) then:
+        Mess . ActiveWindow := HWnd ( PtrUInt ( PGTKWindow ( Widget ) ^ . focus_widget ) )
+    else:
+        Mess . ActiveWindow := 0
+    Mess . Result := 0
+    //DebugLn('gtkactivateCB ',DbgSName(TObject(Data)));
+    DeliverMessage ( Data , Mess )
+
+    Result := CallBackDefaultReturn
+
 // AData --> LCLMenuItem
-var
-  LCLMenuItem: TMenuItem;
-begin
-  Result := CallBackDefaultReturn;
-  {$IFDEF EventTrace}
-  EventTrace('toggled', AData);
-  {$ENDIF}
+function GTKCheckMenuToggeledCB ( AMenuItem : PGTKCheckMenuItem ; AData : gPointer ) : GBoolean; cdecl:
+    var
+        LCLMenuItem : TMenuItem
+    Result := CallBackDefaultReturn
+    {$IFDEF EventTrace}
+    EventTrace ( 'toggled' , AData )
+    {$ENDIF}
 
-  LCLMenuItem := TMenuItem(AData);
-  // some sanity checks
-  if LCLMenuItem = nil then Exit;
+    LCLMenuItem := TMenuItem ( AData )
+    // some sanity checks
+    if LCLMenuItem = nil then:
+        Exit
 
-  // the gtk always toggles the check flag
-  // -> restore 'checked' flag if needed
-  if gtk_check_menu_item_get_active(AMenuItem) = LCLMenuItem.Checked then Exit;
-  if LCLMenuItem.AutoCheck then Exit;
+    // the gtk always toggles the check flag
+    // -> restore 'checked' flag if needed
+    if gtk_check_menu_item_get_active ( AMenuItem ) = LCLMenuItem . Checked then:
+        Exit
+    if LCLMenuItem . AutoCheck then:
+        Exit
 
-  // restore it
-  LockOnChange(PgtkObject(AMenuItem), +1);
-  gtk_check_menu_item_set_active(AMenuItem, LCLMenuItem.Checked);
-  LockOnChange(PgtkObject(AMenuItem), -1);
-end;
+    // restore it
+    LockOnChange ( PgtkObject ( AMenuItem ) , + 1 )
+    gtk_check_menu_item_set_active ( AMenuItem , LCLMenuItem . Checked )
+    LockOnChange ( PgtkObject ( AMenuItem ) , - 1 )
 
-function gtkchangedCB( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  Result := CallBackDefaultReturn;
+function gtkchangedCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    Result := CallBackDefaultReturn
 
-  if ComponentIsDestroyingHandle(TWinControl(Data))
-  or (LockOnChange(PgtkObject(Widget),0)>0) then exit;
-  
-  {$IFDEF EventTrace}
-  EventTrace('changed', data);
-  {$ENDIF}
-  FillChar(Mess, SizeOf(Mess), 0);
-  Mess.Msg := LM_CHANGED;
-  DeliverMessage(Data, Mess);
-end;
+    if ComponentIsDestroyingHandle ( TWinControl ( Data ) ) or ( LockOnChange ( PgtkObject ( Widget ) , 0 ) > 0 ) then:
+        exit
 
-function gtkchanged_editbox( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-  {$IFDEF GTK2}
-  GStart, GEnd: gint;
-  Info: PWidgetInfo;
-  EntryText: PgChar;
-  {$ENDIF}
-begin
-  Result := CallBackDefaultReturn;
+    {$IFDEF EventTrace}
+    EventTrace ( 'changed' , data )
+    {$ENDIF}
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . Msg := LM_CHANGED
+    DeliverMessage ( Data , Mess )
 
-  if LockOnChange(PgtkObject(Widget),0)>0 then exit;
-  {$IFDEF EventTrace}
-  EventTrace('changed_editbox', data);
-  {$ENDIF}
+function gtkchanged_editbox ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+        {$IFDEF GTK2}
+        GStart , GEnd : gint ; Info : PWidgetInfo ; EntryText : PgChar
+        {$ENDIF}
+    Result := CallBackDefaultReturn
 
-  if GTK_IS_ENTRY(Widget) then
-  begin
-    {cheat GtkEditable to update cursor pos in gtkEntry. issue #7243}
-    {$IFDEF GTK1}
-    {under gtk1 we have not text_width & backspace signal
+    if LockOnChange ( PgtkObject ( Widget ) , 0 ) > 0 then:
+        exit
+    {$IFDEF EventTrace}
+    EventTrace ( 'changed_editbox' , data )
+    {$ENDIF}
+
+    if GTK_IS_ENTRY ( Widget ) then:
+        {cheat GtkEditable to update cursor pos in gtkEntry. issue #7243}
+        {$IFDEF GTK1}
+        {under gtk1 we have not text_width & backspace signal
      so we cannot reach our goal like in gtk2 case.
      IMHO, better to leave as bug than as partial bug
      since pressing bkspace or delete always move
@@ -464,233 +408,195 @@ begin
     if (GStart = GEnd) then
       gtk_editable_set_position(PGtkEditable(Widget), -1);
       }
-    {$ELSE}
-    gtk_editable_get_selection_bounds(PGtkEditable(Widget), @GStart, @GEnd);
-    EntryText := gtk_entry_get_text(PGtkEntry(Widget));
-    if (GStart = GEnd) and
-      (UTF8Length(EntryText) >= PGtkEntry(Widget)^.text_length) then
-    begin
-      Info := GetWidgetInfo(Widget, False);
-      {do not update position if backspace or delete pressed}
-      if wwiInvalidEvent in Info^.Flags then
-        exclude(Info^.Flags, wwiInvalidEvent)
-      else
-        gtk_editable_set_position(PGtkEditable(Widget), GStart + 1);
-    end;
+        {$ELSE}
+        gtk_editable_get_selection_bounds ( PGtkEditable ( Widget ) , @ GStart , @ GEnd )
+        EntryText := gtk_entry_get_text ( PGtkEntry ( Widget ) )
+        if ( GStart = GEnd ) and ( UTF8Length ( EntryText ) >= PGtkEntry ( Widget ) ^ . text_length ) then:
+            Info := GetWidgetInfo ( Widget , False )
+            {do not update position if backspace or delete pressed}
+            if wwiInvalidEvent in Info ^ . Flags then:
+                exclude ( Info ^ . Flags , wwiInvalidEvent )
+            else:
+                gtk_editable_set_position ( PGtkEditable ( Widget ) , GStart + 1 )
+        {$ENDIF}
+    FillByte ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . Msg := CM_TEXTCHANGED
+    DeliverMessage ( Data , Mess )
+
+function gtkdaychanged ( Widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        MSG : TLMessage
+    Result := CallBackDefaultReturn
+
+    if LockOnChange ( PgtkObject ( Widget ) , 0 ) > 0 then:
+        exit
+    EventTrace ( 'day changed' , data )
+    MSG . Msg := LM_DAYCHANGED
+    DeliverPostMessage ( Data , MSG )
+
+    Result := CallBackDefaultReturn
+
+function gtktoggledCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+
+    procedure ChangeCheckbox ( AGrayed , AChecked : boolean ):
+        LockOnChange ( PgtkObject ( Widget ) , 1 )
+        {$IFDEF GTK1}
+        if AGrayed then:
+            gtk_object_set_data ( PgtkObject ( Widget ) , 'Grayed' , Widget )
+        else:
+            gtk_object_set_data ( PgtkObject ( Widget ) , 'Grayed' , nil )
+        {$ENDIF}
+        {$IFDEF GTK2}
+        gtk_toggle_button_set_Inconsistent ( PGtkToggleButton ( Widget ) , AGrayed )
+        {$ENDIF}
+        gtk_toggle_button_set_active ( PGtkToggleButton ( Widget ) , AChecked )
+        LockOnChange ( PgtkObject ( Widget ) , - 1 )
+
+    //DebugLn('gtktoggledCB ',DbgSName(TObject(Data)));
+    Result := CallBackDefaultReturn
+    {$IFDEF EventTrace}
+    EventTrace ( 'toggled' , data )
     {$ENDIF}
-  end;
-  FillByte(Mess,SizeOf(Mess),0);
-  Mess.Msg := CM_TEXTCHANGED;
-  DeliverMessage(Data, Mess);
-end;
+    if LockOnChange ( PgtkObject ( Widget ) , 0 ) > 0 then:
+        Exit
 
-function gtkdaychanged(Widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  MSG: TLMessage;
-begin
-  Result := CallBackDefaultReturn;
+    if GtkWidgetIsA ( Widget , gtk_toggle_button_get_type ) then:
 
-  if LockOnChange(PgtkObject(Widget),0)>0 then exit;
-  EventTrace('day changed', data);
-  MSG.Msg := LM_DAYCHANGED;
-  DeliverPostMessage(Data, MSG);
+        if TObject ( Data ) is TCustomCheckbox then:
+            {$IFDEF GTK1}
+            if gtk_object_get_data ( PgtkObject ( Widget ) , 'Grayed' ) <> nil then:
+                ChangeCheckbox ( false , true )
+            else if TCustomCheckbox ( Data ) . AllowGrayed and gtk_toggle_button_get_active ( PGtkToggleButton ( Widget ) ) then:
+                ChangeCheckbox ( true , false )
+            {$ENDIF}
+            {$IFDEF GTK2}
+            if gtk_toggle_button_get_inconsistent ( PGtkToggleButton ( Widget ) ) then:
+                ChangeCheckbox ( false , true )
+            else if TCustomCheckbox ( Data ) . AllowGrayed and gtk_toggle_button_get_active ( PGtkToggleButton ( Widget ) ) then:
+                ChangeCheckbox ( true , false )
+            {$ENDIF}
 
-  Result := CallBackDefaultReturn;
-end;
-
-function gtktoggledCB( widget: PGtkWidget; data: gPointer): GBoolean; cdecl;
-var
-  Mess : TLMessage;
-
-  procedure ChangeCheckbox(AGrayed,AChecked: boolean);
-  begin
-    LockOnChange(PgtkObject(Widget),1);
-    {$IFDEF GTK1}
-    if AGrayed then
-      gtk_object_set_data(PgtkObject(Widget), 'Grayed', Widget)
-    else
-      gtk_object_set_data(PgtkObject(Widget), 'Grayed', nil);
-    {$ENDIF}
-    {$IFDEF GTK2}
-    gtk_toggle_button_set_Inconsistent(PGtkToggleButton(Widget), AGrayed);
-    {$ENDIF}
-    gtk_toggle_button_set_active(PGtkToggleButton(Widget), AChecked);
-    LockOnChange(PgtkObject(Widget),-1);
-  end;
-
-begin
-  //DebugLn('gtktoggledCB ',DbgSName(TObject(Data)));
-  Result := CallBackDefaultReturn;
-  {$IFDEF EventTrace}
-  EventTrace('toggled', data);
-  {$ENDIF}
-  if LockOnChange(PgtkObject(Widget),0) > 0 then Exit;
-
-  if GtkWidgetIsA(Widget,gtk_toggle_button_get_type) then begin
-
-    if TObject(Data) is TCustomCheckbox then begin
-    {$IFDEF GTK1}
-      if gtk_object_get_data(PgtkObject(Widget), 'Grayed')<>nil then
-        ChangeCheckbox(false, true)
-      else
-      if TCustomCheckbox(Data).AllowGrayed and
-         gtk_toggle_button_get_active(PGtkToggleButton(Widget)) then
-        ChangeCheckbox(true, false);
-    {$ENDIF}
-    {$IFDEF GTK2}
-      if gtk_toggle_button_get_inconsistent(PGtkToggleButton(Widget)) then
-        ChangeCheckbox(false, true)
-      else
-      if TCustomCheckbox(Data).AllowGrayed and
-         gtk_toggle_button_get_active(PGtkToggleButton(Widget)) then
-        ChangeCheckbox(true, false);
-    {$ENDIF}
-    end;
-
-  end;
-
-  Mess.Msg := LM_CHANGED;
-  Mess.Result := 0;
-  DeliverMessage(Data, Mess);
-  //DebugLn('gtktoggledCB END ',DbgSName(TObject(Data)));
-end;
+    Mess . Msg := LM_CHANGED
+    Mess . Result := 0
+    DeliverMessage ( Data , Mess )
+    //DebugLn('gtktoggledCB END ',DbgSName(TObject(Data)));
 
 {$Ifdef GTK1}
-function gtkDrawCB(Widget: PGtkWidget; area: PGDKRectangle;
-  data: gPointer): GBoolean; cdecl;
-begin
-  Result := CallBackDefaultReturn;
-  //DebugLn(['gtkDrawCB ',GetWidgetDebugReport(Widget),' area=',dbgs(area)]);
-  {$IFDEF EventTrace}
-  EventTrace('DrawAfter', data);
-  {$ENDIF}
-end;
-
-function gtkDrawAfterCB(Widget: PGtkWidget; area: PGDKRectangle;
-  data: gPointer) : GBoolean; cdecl;
-  
-  function WidgetHasDrawAllBug: boolean;
-  {$IFDEF Gtk1}
-  var
-    WidgetStyle: PGtkStyle;
-  {$ENDIF}
-  begin
-    Result:=false;
-    {$IFDEF Gtk1}
-    WidgetStyle := gtk_widget_get_style(Widget);
-    if (WidgetStyle=nil) then exit;
-    if (WidgetStyle^.engine=nil) then exit;
-    Result:=true;
+function gtkDrawCB ( Widget : PGtkWidget ; area : PGDKRectangle ; data : gPointer ) : GBoolean; cdecl:
+    Result := CallBackDefaultReturn
+    //DebugLn(['gtkDrawCB ',GetWidgetDebugReport(Widget),' area=',dbgs(area)]);
+    {$IFDEF EventTrace}
+    EventTrace ( 'DrawAfter' , data )
     {$ENDIF}
-    //DebugLn(['WidgetHasDrawAllBug ',dbgs(WidgetStyle^.engine)]);
-  end;
-  
-var
-  DesignOnlySignal: boolean;
-begin
-  Result := CallBackDefaultReturn;
-  //DebugLn(['gtkDrawAfterCB ',GetWidgetDebugReport(Widget),' area=',dbgs(area)]);
-  {$IFDEF EventTrace}
-  EventTrace('DrawAfter', data);
-  {$ENDIF}
 
-  if not (csDesigning in TComponent(Data).ComponentState) then begin
-    DesignOnlySignal:=GetDesignOnlySignalFlag(Widget,dstDrawAfter);
-    if DesignOnlySignal then exit;
-  end else begin
-    {$IFDEF VerboseDesignerDraw}
-    DebugLn('gtkDrawAfterCB',
-      ' Widget=',DbgS(Widget),'=',GetWidgetClassName(Widget),
-      ' ',TComponent(Data).Name,
-      ' ',area^.x,',',area^.y,',',area^.width,',',area^.height,
-      '');
+function gtkDrawAfterCB ( Widget : PGtkWidget ; area : PGDKRectangle ; data : gPointer ) : GBoolean; cdecl:
+    function WidgetHasDrawAllBug : boolean:
+        {$IFDEF Gtk1}
+        var
+            WidgetStyle : PGtkStyle
+            {$ENDIF}
+        Result := false
+        {$IFDEF Gtk1}
+        WidgetStyle := gtk_widget_get_style ( Widget )
+        if ( WidgetStyle = nil ) then:
+            exit
+        if ( WidgetStyle ^ . engine = nil ) then:
+            exit
+        Result := true
+        {$ENDIF}
+        //DebugLn(['WidgetHasDrawAllBug ',dbgs(WidgetStyle^.engine)]);
+
+    var
+        DesignOnlySignal : boolean
+    Result := CallBackDefaultReturn
+    //DebugLn(['gtkDrawAfterCB ',GetWidgetDebugReport(Widget),' area=',dbgs(area)]);
+    {$IFDEF EventTrace}
+    EventTrace ( 'DrawAfter' , data )
     {$ENDIF}
-  end;
-  
-  // some gtk1 theme engines show a bug: they ignore the area and repaint all
-  // In this case the LCL must repaint all too.
-  DeliverGtkPaintMessage(Data,Widget,Area,WidgetHasDrawAllBug,true);
-end;
+
+    if not ( csDesigning in TComponent ( Data ) . ComponentState ) then:
+        DesignOnlySignal := GetDesignOnlySignalFlag ( Widget , dstDrawAfter )
+        if DesignOnlySignal then:
+            exit
+    else:
+        {$IFDEF VerboseDesignerDraw}
+        DebugLn ( 'gtkDrawAfterCB' , ' Widget=' , DbgS ( Widget ) , '=' , GetWidgetClassName ( Widget ) , ' ' , TComponent ( Data ) . Name , ' ' , area ^ . x , ',' , area ^ . y , ',' , area ^ . width , ',' , area ^ . height , '' )
+        {$ENDIF}
+
+    // some gtk1 theme engines show a bug: they ignore the area and repaint all
+    // In this case the LCL must repaint all too.
+    DeliverGtkPaintMessage ( Data , Widget , Area , WidgetHasDrawAllBug , true )
 {$ENDIF}
 
-function gtkExposeEvent(Widget: PGtkWidget; Event : PGDKEventExpose;
-  Data: gPointer): GBoolean; cdecl;
-var
-  DesignOnlySignal: boolean;
-begin
-  Result := CallBackDefaultReturn;
-  {$IFDEF EventTrace}
-  EventTrace('ExposeAfter', data);
-  {$ENDIF}
-  //DebugLn(['gtkExposeEvent ',GetWidgetDebugReport(Widget),' Event^.Count=',Event^.Count]);
-  if (Event^.Count > 0) then exit;
-
-  if not (csDesigning in TComponent(Data).ComponentState) then begin
-    DesignOnlySignal:=GetDesignOnlySignalFlag(Widget,dstExposeAfter);
-    if DesignOnlySignal then exit;
-  end else begin
-    {$IFDEF VerboseDesignerDraw}
-    DebugLn('gtkExpose',
-      ' Widget=',DbgS(Widget),'=',GetWidgetClassName(Widget),
-      ' ',TComponent(Data).Name,
-      ' ',dbgs(Event^.area.x),',',dbgs(Event^.area.y),',',dbgs(Event^.area.width),',',dbgs(Event^.area.height),
-      '');
+function gtkExposeEvent ( Widget : PGtkWidget ; Event : PGDKEventExpose ; Data : gPointer ) : GBoolean; cdecl:
+    var
+        DesignOnlySignal : boolean
+    Result := CallBackDefaultReturn
+    {$IFDEF EventTrace}
+    EventTrace ( 'ExposeAfter' , data )
     {$ENDIF}
-  end;
+    //DebugLn(['gtkExposeEvent ',GetWidgetDebugReport(Widget),' Event^.Count=',Event^.Count]);
+    if ( Event ^ . Count > 0 ) then:
+        exit
 
-  //DebugLn(['gtkExposeEvent ',GetWidgetDebugReport(Widget),' ',dbgGRect(@Event^.Area)]);
+    if not ( csDesigning in TComponent ( Data ) . ComponentState ) then:
+        DesignOnlySignal := GetDesignOnlySignalFlag ( Widget , dstExposeAfter )
+        if DesignOnlySignal then:
+            exit
+    else:
+        {$IFDEF VerboseDesignerDraw}
+        DebugLn ( 'gtkExpose' , ' Widget=' , DbgS ( Widget ) , '=' , GetWidgetClassName ( Widget ) , ' ' , TComponent ( Data ) . Name , ' ' , dbgs ( Event ^ . area . x ) , ',' , dbgs ( Event ^ . area . y ) , ',' , dbgs ( Event ^ . area . width ) , ',' , dbgs ( Event ^ . area . height ) , '' )
+        {$ENDIF}
 
-  {$IFDEF Gtk1}
-  // the expose area is ok, but some gtk widgets repaint everything on expose
-  // -> maximize the area
-  DeliverGtkPaintMessage(Data, Widget, @Event^.Area, True, False);
-  {$ELSE}
-  DeliverGtkPaintMessage(Data, Widget, @Event^.Area, False, False);
-  {$ENDIF}
-end;
+    //DebugLn(['gtkExposeEvent ',GetWidgetDebugReport(Widget),' ',dbgGRect(@Event^.Area)]);
 
-function gtkExposeEventAfter(Widget: PGtkWidget; Event : PGDKEventExpose;
-  Data: gPointer): GBoolean; cdecl;
-var
-  DesignOnlySignal: boolean;
-  {$IFDEF GTK2}
-  //children: PGList;
-  {$ENDIF}
-begin
-  Result := CallBackDefaultReturn;
-  {$IFDEF EventTrace}
-  EventTrace('ExposeAfter', data);
-  {$ENDIF}
-  //DebugLn(['gtkExposeEventAfter ',GetWidgetDebugReport(Widget),' Event^.Count=',Event^.Count]);
-  if (Event^.Count > 0) then exit;
-
-  if not (csDesigning in TComponent(Data).ComponentState) then begin
-    DesignOnlySignal:=GetDesignOnlySignalFlag(Widget,dstExposeAfter);
-    if DesignOnlySignal then exit;
-  end else begin
-    {$IFDEF VerboseDesignerDraw}
-    DebugLn('gtkExposeAfter',
-      ' Widget=',DbgS(Widget),'=',GetWidgetClassName(Widget),
-      ' ',TComponent(Data).Name,
-      ' ',dbgs(Event^.area.x),',',dbgs(Event^.area.y),',',dbgs(Event^.area.width),',',dbgs(Event^.area.height),
-      '');
+    {$IFDEF Gtk1}
+    // the expose area is ok, but some gtk widgets repaint everything on expose
+    // -> maximize the area
+    DeliverGtkPaintMessage ( Data , Widget , @ Event ^ . Area , True , False )
+    {$ELSE}
+    DeliverGtkPaintMessage ( Data , Widget , @ Event ^ . Area , False , False )
     {$ENDIF}
-  end;
 
-  //DebugLn(['gtkExposeEventAfter ',GetWidgetDebugReport(Widget),' ',dbgGRect(@Event^.Area)]);
+function gtkExposeEventAfter ( Widget : PGtkWidget ; Event : PGDKEventExpose ; Data : gPointer ) : GBoolean; cdecl:
+    var
+        DesignOnlySignal : boolean
+        {$IFDEF GTK2}
+        //children: PGList;
+        {$ENDIF}
+    Result := CallBackDefaultReturn
+    {$IFDEF EventTrace}
+    EventTrace ( 'ExposeAfter' , data )
+    {$ENDIF}
+    //DebugLn(['gtkExposeEventAfter ',GetWidgetDebugReport(Widget),' Event^.Count=',Event^.Count]);
+    if ( Event ^ . Count > 0 ) then:
+        exit
 
-  {$IFDEF Gtk1}
-  // the expose area is ok, but some gtk widgets repaints everything on expose
-  // -> maximize the area
-  DeliverGtkPaintMessage(Data,Widget,@Event^.Area,true,true);
-  {$ELSE}
-  DeliverGtkPaintMessage(Data,Widget,@Event^.Area,false,true);
+    if not ( csDesigning in TComponent ( Data ) . ComponentState ) then:
+        DesignOnlySignal := GetDesignOnlySignalFlag ( Widget , dstExposeAfter )
+        if DesignOnlySignal then:
+            exit
+    else:
+        {$IFDEF VerboseDesignerDraw}
+        DebugLn ( 'gtkExposeAfter' , ' Widget=' , DbgS ( Widget ) , '=' , GetWidgetClassName ( Widget ) , ' ' , TComponent ( Data ) . Name , ' ' , dbgs ( Event ^ . area . x ) , ',' , dbgs ( Event ^ . area . y ) , ',' , dbgs ( Event ^ . area . width ) , ',' , dbgs ( Event ^ . area . height ) , '' )
+        {$ENDIF}
 
-  // Some widgets in gtk2 don't have their own exclusive "windows" so a synthetic event must be sent
-  // MG: That is already done by the gtk2. For which widgets does this not work?
-  //     Enabling this results in double painting, which is slower and
-  //     wrong for anitaliased text.
-  {if GTK_IS_FIXED(Widget) then begin
+    //DebugLn(['gtkExposeEventAfter ',GetWidgetDebugReport(Widget),' ',dbgGRect(@Event^.Area)]);
+
+    {$IFDEF Gtk1}
+    // the expose area is ok, but some gtk widgets repaints everything on expose
+    // -> maximize the area
+    DeliverGtkPaintMessage ( Data , Widget , @ Event ^ . Area , true , true )
+    {$ELSE}
+    DeliverGtkPaintMessage ( Data , Widget , @ Event ^ . Area , false , true )
+
+    // Some widgets in gtk2 don't have their own exclusive "windows" so a synthetic event must be sent
+    // MG: That is already done by the gtk2. For which widgets does this not work?
+    //     Enabling this results in double painting, which is slower and
+    //     wrong for anitaliased text.
+    {if GTK_IS_FIXED(Widget) then begin
     children := gtk_container_get_children(PGtkContainer(Widget));
     while children <> nil do begin
       if (children^.data <> nil) then begin
@@ -702,447 +608,393 @@ begin
     end;
     g_list_free(children);
   end;}
-  {$ENDIF}
-end;
+    {$ENDIF}
 
-function gtkfrmactivateAfter(widget: PGtkWidget; Event : PgdkEventFocus;
-  data: gPointer) : GBoolean; cdecl;
-var
-  Mess: TLMActivate;
-  Info: PWidgetInfo;
-{$IFDEF VerboseFocus}
-  LCLObject: TObject;
-  CurFocusWidget: PGtkWidget;
-{$ENDIF}
-begin
-  {$IFDEF EventTrace}
-  EventTrace('activate after', data);
-  {$ENDIF}
-  if (Widget=nil) or (Event=nil) then ;
+function gtkfrmactivateAfter ( widget : PGtkWidget ; Event : PgdkEventFocus ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMActivate
+        Info : PWidgetInfo
+        {$IFDEF VerboseFocus}
+        LCLObject : TObject ; CurFocusWidget : PGtkWidget
+        {$ENDIF}
+    {$IFDEF EventTrace}
+    EventTrace ( 'activate after' , data )
+    {$ENDIF}
+    if ( Widget = nil ) or ( Event = nil ) then:
 
-  ResetDefaultIMContext;
-  UpdateMouseCaptureControl;
+    ResetDefaultIMContext
+    UpdateMouseCaptureControl
 
-  FillChar(Mess,SizeOf(Mess),#0);
-  {$IFDEF VerboseFocus}
-  write('gtkfrmactivateAfter Widget=',DbgS(Widget),' Event^.theIn=',Event^.{$ifdef gtk1}thein{$else}_in{$endif});
-  LCLObject:=TObject(data);
-  if LCLObject<>nil then begin
-    if LCLObject is TComponent then begin
-      write(' LCLObject=',TComponent(LCLObject).Name,':',LCLObject.ClassName)
-    end else begin
-      write(' LCLObject=',LCLObject.ClassName)
-    end;
-  end else
-    write(' LCLObject=nil');
-  DebugLn(''); DbgOut('    ');
-  CurFocusWidget:=PGtkWidget(GetFocus);
-  if CurFocusWidget<>nil then begin
-    write(' GetFocus=',DbgS(CurFocusWidget));
-    LCLObject:=GetNearestLCLObject(CurFocusWidget);
-    if LCLObject<>nil then begin
-      if LCLObject is TComponent then begin
-        DbgOut(' ParentLCLFocus=',TComponent(LCLObject).Name,':',LCLObject.ClassName)
-      end else begin
-        DbgOut(' ParentLCLFocus=',LCLObject.ClassName)
-      end;
-    end else
-      DbgOut(' LCLObject=nil');
-  end else begin
-    DbgOut(' GetFocus=nil');
-  end;
-  DebugLn('');
-  {$ENDIF}
+    FillChar ( Mess , SizeOf ( Mess ) , #0 )
+    {$IFDEF VerboseFocus}
+    write ( 'gtkfrmactivateAfter Widget=' , DbgS ( Widget ) , ' Event^.theIn=' , Event ^ . {$ifdef gtk1} thein {$else} _in {$endif} )
+    LCLObject := TObject ( data )
+    if LCLObject <> nil then:
+        if LCLObject is TComponent then:
+            write ( ' LCLObject=' , TComponent ( LCLObject ) . Name , ':' , LCLObject . ClassName )
+        else:
+            write ( ' LCLObject=' , LCLObject . ClassName )
+    else:
+        write ( ' LCLObject=nil' )
+    DebugLn ( '' )
+    DbgOut ( ' ' )
+    CurFocusWidget := PGtkWidget ( GetFocus )
+    if CurFocusWidget <> nil then:
+        write ( ' GetFocus=' , DbgS ( CurFocusWidget ) )
+        LCLObject := GetNearestLCLObject ( CurFocusWidget )
+        if LCLObject <> nil then:
+            if LCLObject is TComponent then:
+                DbgOut ( ' ParentLCLFocus=' , TComponent ( LCLObject ) . Name , ':' , LCLObject . ClassName )
+            else:
+                DbgOut ( ' ParentLCLFocus=' , LCLObject . ClassName )
+        else:
+            DbgOut ( ' LCLObject=nil' )
+    else:
+        DbgOut ( ' GetFocus=nil' )
+    DebugLn ( '' )
+    {$ENDIF}
 
-  Info := GetWidgetInfo(Widget, false);
-  try
-    if (Info <> nil) then
-      Include(Info^.Flags, wwiActivating);
-    FillChar(Mess, SizeOf(Mess), #0);
-    Mess.Msg := LM_ACTIVATE;
-    Mess.Active := WA_ACTIVE;
-    Mess.Minimized := False;
-    if GtkWidgetIsA(Widget, gtk_window_get_type) then
-      Mess.ActiveWindow := HWnd(PtrUInt(PGTKWindow(Widget)^.focus_widget))
-    else
-      Mess.ActiveWindow := 0;
-    Mess.Result := 0;
-    DeliverMessage(Data, Mess); // send message directly (not Post)
-  finally
-    if Info <> nil then
-      Exclude(Info^.Flags, wwiActivating);
-  end;
+    Info := GetWidgetInfo ( Widget , false )
+    try:
+        if ( Info <> nil ) then:
+            Include ( Info ^ . Flags , wwiActivating )
+        FillChar ( Mess , SizeOf ( Mess ) , #0 )
+        Mess . Msg := LM_ACTIVATE
+        Mess . Active := WA_ACTIVE
+        Mess . Minimized := False
+        if GtkWidgetIsA ( Widget , gtk_window_get_type ) then:
+            Mess . ActiveWindow := HWnd ( PtrUInt ( PGTKWindow ( Widget ) ^ . focus_widget ) )
+        else:
+            Mess . ActiveWindow := 0
+        Mess . Result := 0
+        DeliverMessage ( Data , Mess )
+    // send message directly (not Post)
+    finally:
+        if Info <> nil then:
+            Exclude ( Info ^ . Flags , wwiActivating )
 
-  Result := CallBackDefaultReturn;
-end;
+    Result := CallBackDefaultReturn
 
-function gtkfrmdeactivateAfter( widget: PGtkWidget; Event : PgdkEventFocus;
-  data: gPointer) : GBoolean; cdecl;
-var
-  Mess: TLMActivate;
-  Info: PWidgetInfo;
-{$IFDEF VerboseFocus}
-  LCLObject: TControl;
-{$ENDIF}
-begin
-  {$IFDEF EventTrace}
-  EventTrace('deactivate after', data);
-  {$ENDIF}
-  if (Widget=nil) or (Event=nil) then ;
-  {$IFDEF VerboseFocus}
-  write('gtkfrmdeactivate Widget=',DbgS(Widget),' ',Event^.{$ifdef gtk1}thein{$else}_in{$endif},
-        ' GetFocus=',DbgS(Widget));
-  LCLObject:=TControl(GetLCLObject(Widget));
-  if LCLObject<>nil then
-    DebugLn(' LCLObject=',LCLObject.Name,':',LCLObject.ClassName)
-  else
-    DebugLn(' LCLObject=nil');
-  {$ENDIF}
-  ResetDefaultIMContext;
-  UpdateMouseCaptureControl;
+function gtkfrmdeactivateAfter ( widget : PGtkWidget ; Event : PgdkEventFocus ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMActivate
+        Info : PWidgetInfo
+        {$IFDEF VerboseFocus}
+        LCLObject : TControl
+        {$ENDIF}
+    {$IFDEF EventTrace}
+    EventTrace ( 'deactivate after' , data )
+    {$ENDIF}
+    if ( Widget = nil ) or ( Event = nil ) then:
+    {$IFDEF VerboseFocus}
+    write ( 'gtkfrmdeactivate Widget=' , DbgS ( Widget ) , ' ' , Event ^ . {$ifdef gtk1} thein {$else} _in {$endif} , ' GetFocus=' , DbgS ( Widget ) )
+    LCLObject := TControl ( GetLCLObject ( Widget ) )
+    if LCLObject <> nil then:
+        DebugLn ( ' LCLObject=' , LCLObject . Name , ':' , LCLObject . ClassName )
+    else:
+        DebugLn ( ' LCLObject=nil' )
+    {$ENDIF}
+    ResetDefaultIMContext
+    UpdateMouseCaptureControl
 
-  Info:=GetWidgetInfo(Widget,false);
-  try
-    if (Info<>nil) then
-      Include(Info^.Flags,wwiDeactivating);
-    FillChar(Mess, SizeOf(Mess), #0);
-    Mess.Msg := LM_ACTIVATE;
-    Mess.Active := WA_INACTIVE;
-    Mess.Minimized := False;
-    Mess.ActiveWindow := 0;
-    Mess.Result := 0;
-    DeliverMessage(Data, Mess);
-  finally
-    if Info<>nil then
-      Exclude(Info^.Flags,wwiDeactivating);
-  end;
+    Info := GetWidgetInfo ( Widget , false )
+    try:
+        if ( Info <> nil ) then:
+            Include ( Info ^ . Flags , wwiDeactivating )
+        FillChar ( Mess , SizeOf ( Mess ) , #0 )
+        Mess . Msg := LM_ACTIVATE
+        Mess . Active := WA_INACTIVE
+        Mess . Minimized := False
+        Mess . ActiveWindow := 0
+        Mess . Result := 0
+        DeliverMessage ( Data , Mess )
+    finally:
+        if Info <> nil then:
+            Exclude ( Info ^ . Flags , wwiDeactivating )
 
-  Result := CallBackDefaultReturn;
-end;
+    Result := CallBackDefaultReturn
 
-function GTKMap(Widget: PGTKWidget; Data: gPointer): GBoolean; cdecl;
-begin
-  Result := CallBackDefaultReturn;
-  if (Widget=nil) then ;
-  EventTrace('map', data);
-end;
+function GTKMap ( Widget : PGTKWidget ; Data : gPointer ) : GBoolean; cdecl:
+    Result := CallBackDefaultReturn
+    if ( Widget = nil ) then:
+    EventTrace ( 'map' , data )
 
-function GTKKeyPress(Widget: PGtkWidget; Event: PGdkEventKey; Data: gPointer) : GBoolean; cdecl;
-begin
-  Result := HandleGtkKeyUpDown(Widget,Event,Data,true,True,'key-press-event');
-end;
+function GTKKeyPress ( Widget : PGtkWidget ; Event : PGdkEventKey ; Data : gPointer ) : GBoolean; cdecl:
+    Result := HandleGtkKeyUpDown ( Widget , Event , Data , true , True , 'key-press-event' )
 
-function GTKKeyPressAfter(Widget: PGtkWidget; Event: pgdkeventkey; Data: gPointer): GBoolean; cdecl;
-begin
-  Result := HandleGtkKeyUpDown(Widget,Event,Data,false,True,'key-press-event');
-end;
+function GTKKeyPressAfter ( Widget : PGtkWidget ; Event : pgdkeventkey ; Data : gPointer ) : GBoolean; cdecl:
+    Result := HandleGtkKeyUpDown ( Widget , Event , Data , false , True , 'key-press-event' )
 
-function GTKKeyRelease(Widget: PGtkWidget; Event: PGdkEventKey; Data: gPointer) : GBoolean; cdecl;
-begin
-  Result := HandleGtkKeyUpDown(Widget,Event,Data,true,False,'key-release-event');
-end;
+function GTKKeyRelease ( Widget : PGtkWidget ; Event : PGdkEventKey ; Data : gPointer ) : GBoolean; cdecl:
+    Result := HandleGtkKeyUpDown ( Widget , Event , Data , true , False , 'key-release-event' )
 
-function GTKKeyReleaseAfter(Widget: PGtkWidget; Event: pgdkeventkey; Data: gPointer): GBoolean; cdecl;
-begin
-  Result := HandleGtkKeyUpDown(Widget,Event,Data,false,False,'key-release-event');
-end;
+function GTKKeyReleaseAfter ( Widget : PGtkWidget ; Event : pgdkeventkey ; Data : gPointer ) : GBoolean; cdecl:
+    Result := HandleGtkKeyUpDown ( Widget , Event , Data , false , False , 'key-release-event' )
 
-function GTKFocusCB( widget: PGtkWidget; event:PGdkEventFocus;
-  data: gPointer) : GBoolean; cdecl;
-{$IFDEF VerboseFocus}
-var
-  LCLObject: TObject;
-  CurFocusWidget: PGtkWidget;
-{$ENDIF}
-begin
-  {$IFDEF EventTrace}
-  EventTrace('focus', data);
-  {$ENDIF}
-  if (Widget=nil) or (Event=nil) then ;
-  //DebugLn('GTKFocusCB ',DbgSName(TObject(Data)),' ',GetWidgetDebugReport(Widget));
-  {$IFDEF VerboseFocus}
-  write('GTKFocusCB Widget=',DbgS(Widget),' Event^.theIn=',Event^.{$ifdef gtk1}thein{$else}_in{$endif});
-  LCLObject:=TObject(data);
-  if LCLObject<>nil then begin
-    if LCLObject is TComponent then begin
-      write(' LCLObject=',TComponent(LCLObject).Name,':',LCLObject.ClassName)
-    end else begin
-      write(' LCLObject=',LCLObject.ClassName)
-    end;
-  end else
-    write(' LCLObject=nil');
-  DebugLn(''); DbgOut('    ');
-  CurFocusWidget:=PGtkWidget(GetFocus);
-  if CurFocusWidget<>nil then begin
-    write(' GetFocus=',DbgS(CurFocusWidget));
-    LCLObject:=GetNearestLCLObject(CurFocusWidget);
-    if LCLObject<>nil then begin
-      if LCLObject is TComponent then begin
-        write(' ParentLCLFocus=',TComponent(LCLObject).Name,':',LCLObject.ClassName)
-      end else begin
-        write(' ParentLCLFocus=',LCLObject.ClassName)
-      end;
-    end else
-      write(' LCLObject=nil');
-  end else begin
-    write(' GetFocus=nil');
-  end;
-  DebugLn('');
-  {$ENDIF}
+function GTKFocusCB ( widget : PGtkWidget ; event : PGdkEventFocus ; data : gPointer ) : GBoolean; cdecl:
+    {$IFDEF VerboseFocus}
+    var
+        LCLObject : TObject
+        CurFocusWidget : PGtkWidget
+        {$ENDIF}
+    {$IFDEF EventTrace}
+    EventTrace ( 'focus' , data )
+    {$ENDIF}
+    if ( Widget = nil ) or ( Event = nil ) then:
+    //DebugLn('GTKFocusCB ',DbgSName(TObject(Data)),' ',GetWidgetDebugReport(Widget));
+    {$IFDEF VerboseFocus}
+    write ( 'GTKFocusCB Widget=' , DbgS ( Widget ) , ' Event^.theIn=' , Event ^ . {$ifdef gtk1} thein {$else} _in {$endif} )
+    LCLObject := TObject ( data )
+    if LCLObject <> nil then:
+        if LCLObject is TComponent then:
+            write ( ' LCLObject=' , TComponent ( LCLObject ) . Name , ':' , LCLObject . ClassName )
+        else:
+            write ( ' LCLObject=' , LCLObject . ClassName )
+    else:
+        write ( ' LCLObject=nil' )
+    DebugLn ( '' )
+    DbgOut ( ' ' )
+    CurFocusWidget := PGtkWidget ( GetFocus )
+    if CurFocusWidget <> nil then:
+        write ( ' GetFocus=' , DbgS ( CurFocusWidget ) )
+        LCLObject := GetNearestLCLObject ( CurFocusWidget )
+        if LCLObject <> nil then:
+            if LCLObject is TComponent then:
+                write ( ' ParentLCLFocus=' , TComponent ( LCLObject ) . Name , ':' , LCLObject . ClassName )
+            else:
+                write ( ' ParentLCLFocus=' , LCLObject . ClassName )
+        else:
+            write ( ' LCLObject=nil' )
+    else:
+        write ( ' GetFocus=nil' )
+    DebugLn ( '' )
+    {$ENDIF}
 
-  Result:=CallBackDefaultReturn;
-end;
+    Result := CallBackDefaultReturn
 
-function GTKFocusCBAfter(widget: PGtkWidget; event:PGdkEventFocus;
-  data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-{$IFDEF VerboseFocus}
-  LCLObject: TObject;
-  CurFocusWidget: PGtkWidget;
-{$ENDIF}
-begin
-  {$IFDEF EventTrace}
-  EventTrace('focus', data);
-  {$ENDIF}
-  if (Widget=nil) or (Event=nil) then ;
-  //DebugLn('GTKFocusCBAfter ',DbgSName(TObject(Data)),' ',GetWidgetDebugReport(Widget));
-  {$IFDEF VerboseFocus}
-  write('GTKFocusCBAfter Widget=',DbgS(Widget),' Event^.theIn=',Event^.{$ifdef gtk1}thein{$else}_in{$endif});
-  LCLObject:=TObject(data);
-  if LCLObject<>nil then begin
-    if LCLObject is TComponent then begin
-      write(' LCLObject=',TComponent(LCLObject).Name,':',LCLObject.ClassName)
-    end else begin
-      write(' LCLObject=',LCLObject.ClassName)
-    end;
-  end else
-    write(' LCLObject=nil');
-  DebugLn(''); DbgOut('    ');
-  CurFocusWidget:=PGtkWidget(GetFocus);
-  if CurFocusWidget<>nil then begin
-    write(' GetFocus=',DbgS(CurFocusWidget));
-    LCLObject:=GetNearestLCLObject(CurFocusWidget);
-    if LCLObject<>nil then begin
-      if LCLObject is TComponent then begin
-        write(' ParentLCLFocus=',TComponent(LCLObject).Name,':',LCLObject.ClassName)
-      end else begin
-        write(' ParentLCLFocus=',LCLObject.ClassName)
-      end;
-    end else
-      write(' LCLObject=nil');
-  end else begin
-    write(' GetFocus=nil');
-  end;
-  DebugLn('');
-  {$ENDIF}
+function GTKFocusCBAfter ( widget : PGtkWidget ; event : PGdkEventFocus ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+        {$IFDEF VerboseFocus}
+        LCLObject : TObject ; CurFocusWidget : PGtkWidget
+        {$ENDIF}
+    {$IFDEF EventTrace}
+    EventTrace ( 'focus' , data )
+    {$ENDIF}
+    if ( Widget = nil ) or ( Event = nil ) then:
+    //DebugLn('GTKFocusCBAfter ',DbgSName(TObject(Data)),' ',GetWidgetDebugReport(Widget));
+    {$IFDEF VerboseFocus}
+    write ( 'GTKFocusCBAfter Widget=' , DbgS ( Widget ) , ' Event^.theIn=' , Event ^ . {$ifdef gtk1} thein {$else} _in {$endif} )
+    LCLObject := TObject ( data )
+    if LCLObject <> nil then:
+        if LCLObject is TComponent then:
+            write ( ' LCLObject=' , TComponent ( LCLObject ) . Name , ':' , LCLObject . ClassName )
+        else:
+            write ( ' LCLObject=' , LCLObject . ClassName )
+    else:
+        write ( ' LCLObject=nil' )
+    DebugLn ( '' )
+    DbgOut ( ' ' )
+    CurFocusWidget := PGtkWidget ( GetFocus )
+    if CurFocusWidget <> nil then:
+        write ( ' GetFocus=' , DbgS ( CurFocusWidget ) )
+        LCLObject := GetNearestLCLObject ( CurFocusWidget )
+        if LCLObject <> nil then:
+            if LCLObject is TComponent then:
+                write ( ' ParentLCLFocus=' , TComponent ( LCLObject ) . Name , ':' , LCLObject . ClassName )
+            else:
+                write ( ' ParentLCLFocus=' , LCLObject . ClassName )
+        else:
+            write ( ' LCLObject=nil' )
+    else:
+        write ( ' GetFocus=nil' )
+    DebugLn ( '' )
+    {$ENDIF}
 
-  ResetDefaultIMContext;
-  UpdateMouseCaptureControl;
+    ResetDefaultIMContext
+    UpdateMouseCaptureControl
 
-  //TODO: fill in old focus
-  FillChar(Mess,SizeOf(Mess),0);
-  Mess.msg := LM_SETFOCUS;
-  DeliverMessage(Data,  Mess);
-  Result:=true;
-end;
+    //TODO: fill in old focus
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . msg := LM_SETFOCUS
+    DeliverMessage ( Data , Mess )
+    Result := true
 
-function GTKKillFocusCB(widget: PGtkWidget; event:PGdkEventFocus;
-  data: gPointer) : GBoolean; cdecl;
-{$IFDEF VerboseFocus}
-var
-  LCLObject: TObject;
-  CurFocusWidget: PGtkWidget;
-{$ENDIF}
-begin
-  {$IFDEF EventTrace}
-  EventTrace('killfocusCB', data);
-  {$ENDIF}
-  if (Widget=nil) or (Event=nil) then ;
-  //DebugLn('GTKKillFocusCB ',DbgSName(TObject(Data)),' ',GetWidgetDebugReport(Widget));
-  {$IFDEF VerboseFocus}
-  write('GTKillFocusCB Widget=',DbgS(Widget),' Event^.theIn=',Event^.{$ifdef gtk1}thein{$else}_in{$endif});
-  LCLObject:=TObject(data);
-  if LCLObject<>nil then begin
-    if LCLObject is TComponent then begin
-      write(' LCLObject=',TComponent(LCLObject).Name,':',LCLObject.ClassName)
-    end else begin
-      write(' LCLObject=',LCLObject.ClassName)
-    end;
-  end else
-    write(' LCLObject=nil');
-  DebugLn(''); DbgOut('    ');
-  CurFocusWidget:=PGtkWidget(GetFocus);
-  if CurFocusWidget<>nil then begin
-    write(' GetFocus=',DbgS(CurFocusWidget));
-    LCLObject:=GetNearestLCLObject(CurFocusWidget);
-    if LCLObject<>nil then begin
-      if LCLObject is TComponent then begin
-        write(' ParentLCLFocus=',TComponent(LCLObject).Name,':',LCLObject.ClassName)
-      end else begin
-        write(' ParentLCLFocus=',LCLObject.ClassName)
-      end;
-    end else
-      write(' LCLObject=nil');
-  end else begin
-    write(' GetFocus=nil');
-  end;
-  DebugLn('');
-  {$ENDIF}
+function GTKKillFocusCB ( widget : PGtkWidget ; event : PGdkEventFocus ; data : gPointer ) : GBoolean; cdecl:
+    {$IFDEF VerboseFocus}
+    var
+        LCLObject : TObject
+        CurFocusWidget : PGtkWidget
+        {$ENDIF}
+    {$IFDEF EventTrace}
+    EventTrace ( 'killfocusCB' , data )
+    {$ENDIF}
+    if ( Widget = nil ) or ( Event = nil ) then:
+    //DebugLn('GTKKillFocusCB ',DbgSName(TObject(Data)),' ',GetWidgetDebugReport(Widget));
+    {$IFDEF VerboseFocus}
+    write ( 'GTKillFocusCB Widget=' , DbgS ( Widget ) , ' Event^.theIn=' , Event ^ . {$ifdef gtk1} thein {$else} _in {$endif} )
+    LCLObject := TObject ( data )
+    if LCLObject <> nil then:
+        if LCLObject is TComponent then:
+            write ( ' LCLObject=' , TComponent ( LCLObject ) . Name , ':' , LCLObject . ClassName )
+        else:
+            write ( ' LCLObject=' , LCLObject . ClassName )
+    else:
+        write ( ' LCLObject=nil' )
+    DebugLn ( '' )
+    DbgOut ( ' ' )
+    CurFocusWidget := PGtkWidget ( GetFocus )
+    if CurFocusWidget <> nil then:
+        write ( ' GetFocus=' , DbgS ( CurFocusWidget ) )
+        LCLObject := GetNearestLCLObject ( CurFocusWidget )
+        if LCLObject <> nil then:
+            if LCLObject is TComponent then:
+                write ( ' ParentLCLFocus=' , TComponent ( LCLObject ) . Name , ':' , LCLObject . ClassName )
+            else:
+                write ( ' ParentLCLFocus=' , LCLObject . ClassName )
+        else:
+            write ( ' LCLObject=nil' )
+    else:
+        write ( ' GetFocus=nil' )
+    DebugLn ( '' )
+    {$ENDIF}
 
-  // do not release capture widget here, as this will interfere
-  //ReleaseCaptureWidget(Widget);
+    // do not release capture widget here, as this will interfere
+    //ReleaseCaptureWidget(Widget);
 
-  Result:=CallBackDefaultReturn;
-end;
+    Result := CallBackDefaultReturn
 
-function GTKKillFocusCBAfter(widget: PGtkWidget; event:PGdkEventFocus;
-  data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-{$IFDEF VerboseFocus}
-  LCLObject: TObject;
-  CurFocusWidget: PGtkWidget;
-{$ENDIF}
-begin
-  if (Widget=nil) or (Event=nil) then ;
-  {$IFDEF EventTrace}
-  EventTrace('killfocusCBAfter', data);
-  {$ENDIF}
-  //DebugLn('GTKKillFocusCBAfter ',DbgSName(TObject(Data)),' ',GetWidgetDebugReport(Widget));
-  {$IFDEF VerboseFocus}
-  write('GTKillFocusCBAfter Widget=',DbgS(Widget),' Event^.theIn=',Event^.{$ifdef gtk1}thein{$else}_in{$endif});
-  LCLObject:=TObject(data);
-  if LCLObject<>nil then begin
-    if LCLObject is TComponent then begin
-      write(' LCLObject=',TComponent(LCLObject).Name,':',LCLObject.ClassName)
-    end else begin
-      write(' LCLObject=',LCLObject.ClassName)
-    end;
-  end else
-    write(' LCLObject=nil');
-  DebugLn(''); DbgOut('    ');
-  CurFocusWidget:=PGtkWidget(GetFocus);
-  if CurFocusWidget<>nil then begin
-    write(' GetFocus=',DbgS(CurFocusWidget));
-    LCLObject:=GetNearestLCLObject(CurFocusWidget);
-    if LCLObject<>nil then begin
-      if LCLObject is TComponent then begin
-        write(' ParentLCLFocus=',TComponent(LCLObject).Name,':',LCLObject.ClassName)
-      end else begin
-        write(' ParentLCLFocus=',LCLObject.ClassName)
-      end;
-    end else
-      write(' LCLObject=nil');
-  end else begin
-    write(' GetFocus=nil');
-  end;
-  DebugLn('');
-  {$ENDIF}
+function GTKKillFocusCBAfter ( widget : PGtkWidget ; event : PGdkEventFocus ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+        {$IFDEF VerboseFocus}
+        LCLObject : TObject ; CurFocusWidget : PGtkWidget
+        {$ENDIF}
+    if ( Widget = nil ) or ( Event = nil ) then:
+    {$IFDEF EventTrace}
+    EventTrace ( 'killfocusCBAfter' , data )
+    {$ENDIF}
+    //DebugLn('GTKKillFocusCBAfter ',DbgSName(TObject(Data)),' ',GetWidgetDebugReport(Widget));
+    {$IFDEF VerboseFocus}
+    write ( 'GTKillFocusCBAfter Widget=' , DbgS ( Widget ) , ' Event^.theIn=' , Event ^ . {$ifdef gtk1} thein {$else} _in {$endif} )
+    LCLObject := TObject ( data )
+    if LCLObject <> nil then:
+        if LCLObject is TComponent then:
+            write ( ' LCLObject=' , TComponent ( LCLObject ) . Name , ':' , LCLObject . ClassName )
+        else:
+            write ( ' LCLObject=' , LCLObject . ClassName )
+    else:
+        write ( ' LCLObject=nil' )
+    DebugLn ( '' )
+    DbgOut ( ' ' )
+    CurFocusWidget := PGtkWidget ( GetFocus )
+    if CurFocusWidget <> nil then:
+        write ( ' GetFocus=' , DbgS ( CurFocusWidget ) )
+        LCLObject := GetNearestLCLObject ( CurFocusWidget )
+        if LCLObject <> nil then:
+            if LCLObject is TComponent then:
+                write ( ' ParentLCLFocus=' , TComponent ( LCLObject ) . Name , ':' , LCLObject . ClassName )
+            else:
+                write ( ' ParentLCLFocus=' , LCLObject . ClassName )
+        else:
+            write ( ' LCLObject=nil' )
+    else:
+        write ( ' GetFocus=nil' )
+    DebugLn ( '' )
+    {$ENDIF}
 
-  ResetDefaultIMContext;
-  UpdateMouseCaptureControl;
+    ResetDefaultIMContext
+    UpdateMouseCaptureControl
 
-  FillChar(Mess,SizeOf(Mess),0);
-  Mess.msg := LM_KILLFOCUS;
-  // do not release the capture widget here
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . msg := LM_KILLFOCUS
+    // do not release the capture widget here
 
-  //TODO: fill in new focus
-  //DebugLn(Format('Trace:TODO: [gtkkillfocusCB] %s  finish', [TObject(Data).ClassName]));
-  
-  DeliverMessage(Data,  Mess);
+    //TODO: fill in new focus
+    //DebugLn(Format('Trace:TODO: [gtkkillfocusCB] %s  finish', [TObject(Data).ClassName]));
 
-  Result:=true;
-end;
+    DeliverMessage ( Data , Mess )
 
-function gtkdestroyCB(widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess: TLMessage;
-  Info: PWidgetInfo;
-begin
-  Result := CallBackDefaultReturn;
-  //DebugLn(['gtkdestroyCB ',GetWidgetDebugReport(Widget)]);
-  
-  Info:=GetWidgetInfo(Widget,false);
-  if Info = nil then // this widget is already destroyed
-    Exit;
+    Result := true
 
-  if (Data = nil) or (Info^.LCLObject <> TObject(Data)) then // this LCLObject does not use this widget anymore
-    Exit;
+function gtkdestroyCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+        Info : PWidgetInfo
+    Result := CallBackDefaultReturn
+    //DebugLn(['gtkdestroyCB ',GetWidgetDebugReport(Widget)]);
 
-  if (TObject(Data) is TWinControl) then
-  begin
-    if (not TWinControl(Data).HandleAllocated) then
-    begin
-      FreeWidgetInfo(Widget);
-      Exit;
-    end else
-    if (PGtkWidget(TWinControl(Data).Handle) <> Widget) then // the TWinControl does not use this widget anymore.
-      Exit;
-  end;
+    Info := GetWidgetInfo ( Widget , false )
+    if Info = nil then:
+        // this widget is already destroyed
+        Exit
 
-  {$IFDEF EventTrace}
-  EventTrace('destroyCB', data);
-  {$ENDIF}
-  //DebugLn('gtkdestroyCB Data="',DbgSName(TObject(Data)),'" LCLObject="',DbgSName(Info^.LCLObject),'" ',GetWidgetDebugReport(Widget));
-  FillChar(Mess, SizeOf(Mess), 0);
-  Mess.msg := LM_DESTROY;
-  DeliverMessage(Data, Mess);
+    if ( Data = nil ) or ( Info ^ . LCLObject <> TObject ( Data ) ) then:
+        // this LCLObject does not use this widget anymore
+        Exit
 
-  // NOTE: if the destroy message is posted
-  // we should post an info destroy message as well
+    if ( TObject ( Data ) is TWinControl ) then:
+        if ( not TWinControl ( Data ) . HandleAllocated ) then:
+            FreeWidgetInfo ( Widget )
+            Exit
+        else if ( PGtkWidget ( TWinControl ( Data ) . Handle ) <> Widget ) then:
+            // the TWinControl does not use this widget anymore.
+            Exit
 
-  FreeWidgetInfo(Widget);
-end;
+    {$IFDEF EventTrace}
+    EventTrace ( 'destroyCB' , data )
+    {$ENDIF}
+    //DebugLn('gtkdestroyCB Data="',DbgSName(TObject(Data)),'" LCLObject="',DbgSName(Info^.LCLObject),'" ',GetWidgetDebugReport(Widget));
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . msg := LM_DESTROY
+    DeliverMessage ( Data , Mess )
 
-procedure DestroyWindowFromPointCB(Widget: PGtkWidget; data: gPointer); cdecl;
-begin
-  if PGtkWidget(LastWFPResult) <> Widget then Exit;
-  LastWFPResult := 0;
-  LastWFPMousePos := Point(High(Integer), High(Integer));
-end;
+    // NOTE: if the destroy message is posted
+    // we should post an info destroy message as well
 
-function gtkdeleteCB( widget : PGtkWidget; event : PGdkEvent;
-  data : gPointer) : GBoolean; cdecl;
-var Mess : TLMessage;
-begin
-  FillChar(Mess,SizeOf(Mess),0);
-  if (Widget=nil) or (Event=nil) then ;
-  Mess.Msg:= LM_CLOSEQUERY;
-  { Message results : True - do nothing, False - destroy or hide window }
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+    FreeWidgetInfo ( Widget )
 
-function gtkresizeCB( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
+procedure DestroyWindowFromPointCB ( Widget : PGtkWidget ; data : gPointer ); cdecl:
+    if PGtkWidget ( LastWFPResult ) <> Widget then:
+        Exit
+    LastWFPResult := 0
+    LastWFPMousePos := Point ( High ( Integer ) , High ( Integer ) )
+
+function gtkdeleteCB ( widget : PGtkWidget ; event : PGdkEvent ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    if ( Widget = nil ) or ( Event = nil ) then:
+    Mess . Msg := LM_CLOSEQUERY
+    { Message results : True - do nothing, False - destroy or hide window }
+    Result := DeliverMessage ( Data , Mess ) = 0
+
 //var
 //   Mess : TLMessage;
-begin
-  Result := CallBackDefaultReturn;
-  if (Widget=nil) then ;
-  {$IFDEF EventTrace}
-  EventTrace('resize', data);
-  {$ENDIF}
-//   Mess.msg := LM_RESIZE;
-//   TControl(data).WindowProc(TLMessage(Mess));
-  //DebugLn('Trace:TODO: [gtkresizeCB] fix (or remove) to new LM_SIZE');
-//TObject(data).Dispatch(Mess);
-end;
+function gtkresizeCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    Result := CallBackDefaultReturn
+    if ( Widget = nil ) then:
+    {$IFDEF EventTrace}
+    EventTrace ( 'resize' , data )
+    {$ENDIF}
+    //   Mess.msg := LM_RESIZE;
+    //   TControl(data).WindowProc(TLMessage(Mess));
+    //DebugLn('Trace:TODO: [gtkresizeCB] fix (or remove) to new LM_SIZE');
+    //TObject(data).Dispatch(Mess);
 
-function gtkMonthChanged(Widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess: TLMessage;
-begin
-  Result := CallBackDefaultReturn;
-  if (Widget=nil) then ;
-  {$IFDEF EventTrace}
-  EventTrace('month changed', data);
-  {$ENDIF}
-  FillChar(Mess,SizeOf(Mess),0);
-  Mess.Msg := LM_MONTHCHANGED;
-  DeliverPostMessage(Data, Mess);
+function gtkMonthChanged ( Widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    Result := CallBackDefaultReturn
+    if ( Widget = nil ) then:
+    {$IFDEF EventTrace}
+    EventTrace ( 'month changed' , data )
+    {$ENDIF}
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . Msg := LM_MONTHCHANGED
+    DeliverPostMessage ( Data , Mess )
 
-  Result := CallBackDefaultReturn;
-end;
+    Result := CallBackDefaultReturn
 
 {-------------------------------------------------------------------------------
   procedure DeliverMouseMoveMessage(Widget:PGTKWidget; Event: PGDKEventMotion;
@@ -1167,40 +1019,33 @@ end;
   If the mouse is on the top-left pixel of the container widget then the
   coordinates can be negative, if there is frame around the client area.
 -------------------------------------------------------------------------------}
-procedure DeliverMouseMoveMessage(Widget: PGTKWidget; Event: PGDKEventMotion;
-  AWinControl: TWinControl);
-var
-  Msg: TLMMouseMove;
-  ShiftState: TShiftState;
-  MappedXY: TPoint;
-begin
-  MappedXY := TranslateGdkPointToClientArea(Event^.Window,
-                               Point(TruncToInt(Event^.X), TruncToInt(Event^.Y)),
-                               PGtkWidget(AWinControl.Handle));
-  {$ifndef gtk1}
-  MappedXY := SubtractScoll(PGtkWidget(AWinControl.Handle), MappedXY);
-  {$endif}
+procedure DeliverMouseMoveMessage ( Widget : PGTKWidget ; Event : PGDKEventMotion ; AWinControl : TWinControl ):
+    var
+        Msg : TLMMouseMove
+        ShiftState : TShiftState
+        MappedXY : TPoint
+    MappedXY := TranslateGdkPointToClientArea ( Event ^ . Window , Point ( TruncToInt ( Event ^ . X ) , TruncToInt ( Event ^ . Y ) ) , PGtkWidget ( AWinControl . Handle ) )
+    {$ifndef gtk1}
+    MappedXY := SubtractScoll ( PGtkWidget ( AWinControl . Handle ) , MappedXY )
+    {$endif}
 
-  ShiftState := GTKEventStateToShiftState(Event^.State);
-  with Msg do
-  begin
-    Msg := LM_MouseMove;
+    ShiftState := GTKEventStateToShiftState ( Event ^ . State )
+    with Msg do:
+        Msg := LM_MouseMove
 
-    XPos := MappedXY.X;
-    YPos := MappedXY.Y;
+        XPos := MappedXY . X
+        YPos := MappedXY . Y
 
-    Keys := ShiftStateToKeys(ShiftState);
+        Keys := ShiftStateToKeys ( ShiftState )
 
-    Result := 0;
-  end;
+        Result := 0
 
-  // send the message directly to the LCL
-  // (Posting the message via queue
-  //  has the risk of getting out of sync with the gtk)
-  NotifyApplicationUserInput(AWinControl, PLMessage(@Msg)^);
-  //DebugLn(['DeliverMouseMoveMessage ',dbgsName(AWinControl)]);
-  DeliverMessage(AWinControl, Msg);
-end;
+    // send the message directly to the LCL
+    // (Posting the message via queue
+    //  has the risk of getting out of sync with the gtk)
+    NotifyApplicationUserInput ( AWinControl , PLMessage ( @ Msg ) ^ )
+    //DebugLn(['DeliverMouseMoveMessage ',dbgsName(AWinControl)]);
+    DeliverMessage ( AWinControl , Msg )
 
 {-------------------------------------------------------------------------------
   function ControlGetsMouseMoveBefore(AControl: TControl): boolean;
@@ -1208,12 +1053,10 @@ end;
   Returns true, if mouse move event should be sent before the widget istelf
   reacts.
 -------------------------------------------------------------------------------}
-function ControlGetsMouseMoveBefore(AControl: TControl): boolean;
-begin
-  if (AControl=nil) then ;
-  // currently there are no controls, that need after events.
-  Result:=true;
-end;
+function ControlGetsMouseMoveBefore ( AControl : TControl ) : boolean:
+    if ( AControl = nil ) then:
+    // currently there are no controls, that need after events.
+    Result := true
 
 {-------------------------------------------------------------------------------
   GTKMotionNotify
@@ -1224,68 +1067,55 @@ end;
   The gtk event is translated into a lcl MouseMove message.
 
 -------------------------------------------------------------------------------}
-function gtkMotionNotify(Widget:PGTKWidget; Event: PGDKEventMotion;
-  Data: gPointer): GBoolean; cdecl;
-var
-  DesignOnlySignal: boolean;
-  ShiftState: TShiftState;
-begin
-  Result := CallBackDefaultReturn;
+function gtkMotionNotify ( Widget : PGTKWidget ; Event : PGDKEventMotion ; Data : gPointer ) : GBoolean; cdecl:
+    var
+        DesignOnlySignal : boolean
+        ShiftState : TShiftState
+    Result := CallBackDefaultReturn
 
-  MousePositionValid:=false;
+    MousePositionValid := false
 
-  {$IFDEF VerboseMouseBugfix}
-  DesignOnlySignal:=GetDesignOnlySignalFlag(Widget,dstMouseMotion);
-  DebugLn('[GTKMotionNotify] ',
-    DbgSName(TControl(Data)),
-    ' Widget=',DbgS(Widget),
-    ' DSO=',dbgs(DesignOnlySignal),
-    ' Event^.X=',dbgs(TruncToInt(Event^.X)),' Event^.Y=',dbgs(TruncToInt(Event^.Y))
-    );
-  {$ENDIF}
-
-  UpdateMouseCaptureControl;
-  
-  ShiftState := GTKEventStateToShiftState(Event^.State);
-  if (MouseCaptureWidget=Widget)
-  and (MouseCaptureType=mctGTK)
-  and ([ssLeft,ssRight,ssMiddle]*ShiftState=[]) then begin
-    {$IFDEF VerboseMouseCapture}
-    DebugLn(['gtkMotionNotify gtk capture without mouse down: ',GetWidgetDebugReport(Widget)]);
+    {$IFDEF VerboseMouseBugfix}
+    DesignOnlySignal := GetDesignOnlySignalFlag ( Widget , dstMouseMotion )
+    DebugLn ( '[GTKMotionNotify] ' , DbgSName ( TControl ( Data ) ) , ' Widget=' , DbgS ( Widget ) , ' DSO=' , dbgs ( DesignOnlySignal ) , ' Event^.X=' , dbgs ( TruncToInt ( Event ^ . X ) ) , ' Event^.Y=' , dbgs ( TruncToInt ( Event ^ . Y ) ) )
     {$ENDIF}
-    {$IFDEF Gtk1}
-    // workaround for buggy gtk1: release capture and clean up editable
-    // (happens when popupmenu of TEdit/TComboBox closes)
-    gtk_grab_remove(MouseCaptureWidget);
-    if GtkWidgetIsA(MouseCaptureWidget,GTK_TYPE_ENTRY) then begin
-      PGtkEntry(MouseCaptureWidget)^.button:=0;
-    end;
-    if GtkWidgetIsA(MouseCaptureWidget,gtk_editable_get_type) then begin
-      PGtkEditable(MouseCaptureWidget)^.flag0:=
-        PGtkEditable(MouseCaptureWidget)^.flag0 and not bm_TGtkEditable_has_selection;
-    end;
-    UpdateMouseCaptureControl;
+
+    UpdateMouseCaptureControl
+
+    ShiftState := GTKEventStateToShiftState ( Event ^ . State )
+    if ( MouseCaptureWidget = Widget ) and ( MouseCaptureType = mctGTK ) and ( [ ssLeft , ssRight , ssMiddle ] * ShiftState = [ ] ) then:
+        {$IFDEF VerboseMouseCapture}
+        DebugLn ( [ 'gtkMotionNotify gtk capture without mouse down: ' , GetWidgetDebugReport ( Widget ) ] )
+        {$ENDIF}
+        {$IFDEF Gtk1}
+        // workaround for buggy gtk1: release capture and clean up editable
+        // (happens when popupmenu of TEdit/TComboBox closes)
+        gtk_grab_remove ( MouseCaptureWidget )
+        if GtkWidgetIsA ( MouseCaptureWidget , GTK_TYPE_ENTRY ) then:
+            PGtkEntry ( MouseCaptureWidget ) ^ . button := 0
+        if GtkWidgetIsA ( MouseCaptureWidget , gtk_editable_get_type ) then:
+            PGtkEditable ( MouseCaptureWidget ) ^ . flag0 := PGtkEditable ( MouseCaptureWidget ) ^ . flag0 and not bm_TGtkEditable_has_selection
+        UpdateMouseCaptureControl
+        {$ENDIF}
+
+    if not ( csDesigning in TComponent ( Data ) . ComponentState ) then:
+        DesignOnlySignal := GetDesignOnlySignalFlag ( Widget , dstMouseMotion )
+        if DesignOnlySignal then:
+            exit
+        if not ControlGetsMouseMoveBefore ( TControl ( Data ) ) then:
+            exit
+    else:
+        // stop the signal, so that the widget does not auto react
+        g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'motion-notify-event' )
+        Result := CallBackDefaultReturn
+        // why not True if we want to stop it?
+
+    DeliverMouseMoveMessage ( Widget , Event , TWinControl ( Data ) )
+    {$IFDEF gtk2}
+    if TControl ( Data ) . FCompStyle = csWinControl then:
+        Result := True
+    // stop signal
     {$ENDIF}
-  end;
-
-  if not (csDesigning in TComponent(Data).ComponentState) then
-  begin
-    DesignOnlySignal := GetDesignOnlySignalFlag(Widget, dstMouseMotion);
-    if DesignOnlySignal then exit;
-    if not ControlGetsMouseMoveBefore(TControl(Data)) then exit;
-  end else
-  begin
-    // stop the signal, so that the widget does not auto react
-    g_signal_stop_emission_by_name(PGTKObject(Widget), 'motion-notify-event');
-    Result := CallBackDefaultReturn; // why not True if we want to stop it?
-  end;
-
-  DeliverMouseMoveMessage(Widget,Event,TWinControl(Data));
-  {$IFDEF gtk2}
-  if TControl(Data).FCompStyle = csWinControl then
-    Result := True; // stop signal
-  {$ENDIF}
-end;
 
 {-------------------------------------------------------------------------------
   GTKMotionNotifyAfter
@@ -1294,27 +1124,26 @@ end;
 
   Called whenever the mouse is moved over a widget as last handler.
 -------------------------------------------------------------------------------}
-function GTKMotionNotifyAfter(widget:PGTKWidget; event: PGDKEventMotion;
-  data: gPointer): GBoolean; cdecl;
-begin
-  Result := true; // stop event propagation
-  MousePositionValid := False;
+function GTKMotionNotifyAfter ( widget : PGTKWidget ; event : PGDKEventMotion ; data : gPointer ) : GBoolean; cdecl:
+    Result := true
+    // stop event propagation
+    MousePositionValid := False
 
-  {$IFDEF VerboseMouseBugfix}
-  DebugLn('[GTKMotionNotifyAfter] ',
-    DbgSName(TControl(Data)));
-  {$ENDIF}
+    {$IFDEF VerboseMouseBugfix}
+    DebugLn ( '[GTKMotionNotifyAfter] ' , DbgSName ( TControl ( Data ) ) )
+    {$ENDIF}
 
-  // stop the signal, so that it is not sent to the parent widgets
-  g_signal_stop_emission_by_name(PGTKObject(Widget),'motion-notify-event');
+    // stop the signal, so that it is not sent to the parent widgets
+    g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'motion-notify-event' )
 
-  UpdateMouseCaptureControl;
+    UpdateMouseCaptureControl
 
-  if (csDesigning in TComponent(Data).ComponentState) then exit;
-  if ControlGetsMouseMoveBefore(TControl(Data)) then exit;
+    if ( csDesigning in TComponent ( Data ) . ComponentState ) then:
+        exit
+    if ControlGetsMouseMoveBefore ( TControl ( Data ) ) then:
+        exit
 
-  DeliverMouseMoveMessage(Widget,Event, TWinControl(Data));
-end;
+    DeliverMouseMoveMessage ( Widget , Event , TWinControl ( Data ) )
 
 {-------------------------------------------------------------------------------
   function ControlGetsMouseDownBefore(AControl: TControl): boolean;
@@ -1322,17 +1151,14 @@ end;
   Returns true, if mouse down event should be sent before the widget istelf
   reacts.
 -------------------------------------------------------------------------------}
-function ControlGetsMouseDownBefore(AControl: TControl;
-  AWidget: PGtkWidget): boolean;
-begin
-  Result:=true;
-  if AControl=nil then exit;
-  if GtkWidgetIsA(AWidget,gtk_toggle_button_get_type) then begin
-    {$IFDEF Gtk1}
-    Result:=false;
-    {$ENDIF}
-  end;
-end;
+function ControlGetsMouseDownBefore ( AControl : TControl ; AWidget : PGtkWidget ) : boolean:
+    Result := true
+    if AControl = nil then:
+        exit
+    if GtkWidgetIsA ( AWidget , gtk_toggle_button_get_type ) then:
+        {$IFDEF Gtk1}
+        Result := false
+        {$ENDIF}
 
 {-------------------------------------------------------------------------------
   procedure DeliverMouseDownMessage(widget: PGtkWidget; event : pgdkEventButton;
@@ -1340,203 +1166,163 @@ end;
 
   Translate a gdk mouse press event into a LCL mouse down message and send it.
 -------------------------------------------------------------------------------}
-procedure DeliverMouseDownMessage(widget: PGtkWidget; event : pgdkEventButton;
-  AWinControl: TWinControl);
-const
-  WHEEL_DELTA : array[Boolean] of Integer = (-120, 120);
-var
-  MessI : TLMMouse;
-  MessE : TLMMouseEvent;
-  ShiftState: TShiftState;
-  MappedXY: TPoint;
-  EventXY: TPoint;
+procedure DeliverMouseDownMessage ( widget : PGtkWidget ; event : pgdkEventButton ; AWinControl : TWinControl ):
+    const
+        WHEEL_DELTA : array [ Boolean ] of Integer = ( - 120 , 120 )
+    var
+        MessI : TLMMouse
+        MessE : TLMMouseEvent
+        ShiftState : TShiftState
+        MappedXY : TPoint
+        EventXY : TPoint
 
-{off $DEFINE VerboseMouseBugfix}
+        {off $DEFINE VerboseMouseBugfix}
 
-  function CheckMouseButtonDown(var LastMouse: TLastMouseClick;
-    BtnKey, MsgNormal, MsgDouble, MsgTriple, MsgQuad: longint): boolean;
+    function CheckMouseButtonDown ( var LastMouse : TLastMouseClick ; BtnKey , MsgNormal , MsgDouble , MsgTriple , MsgQuad : longint ) : boolean:
 
-    function LastClickInSameGdkWindow: boolean;
-    begin
-      Result:=(LastMouse.Window<>nil) and (LastMouse.Window=Event^.Window);
-    end;
+        function LastClickInSameGdkWindow : boolean:
+            Result := ( LastMouse . Window <> nil ) and ( LastMouse . Window = Event ^ . Window )
 
-    function LastClickAtSamePosition: boolean;
-    begin
-      Result:= (Abs(EventXY.X-LastMouse.WindowPoint.X)<=DblClickThreshold)
-           and (Abs(EventXY.Y-LastMouse.WindowPoint.Y)<=DblClickThreshold);
-    end;
+        function LastClickAtSamePosition : boolean:
+            Result := ( Abs ( EventXY . X - LastMouse . WindowPoint . X ) <= DblClickThreshold ) and ( Abs ( EventXY . Y - LastMouse . WindowPoint . Y ) <= DblClickThreshold )
 
-    function LastClickInTime: boolean;
-    begin
-      Result := ((now - LastMouse.TheTime) <= ((1/86400)*(DblClickTime/1000)));
-    end;
+        function LastClickInTime : boolean:
+            Result := ( ( now - LastMouse . TheTime ) <= ( ( 1 / 86400 ) * ( DblClickTime / 1000 ) ) )
 
-    function TestIfMultiClick: boolean;
-    begin
-      Result:=LastClickInSameGdkWindow
-          and LastClickAtSamePosition
-          and LastClickInTime;
-    end;
+        function TestIfMultiClick : boolean:
+            Result := LastClickInSameGdkWindow and LastClickAtSamePosition and LastClickInTime
 
-  var
-    IsMultiClick: boolean;
-  begin
-    Result := False;
+        var
+            IsMultiClick : boolean
+        Result := False
 
-    if (LastMouse.Down) and
-      (not (gdk_event_get_type(Event) in [gdk_2button_press, gdk_3button_press]))
-    then begin
-      {$IFDEF VerboseMouseBugfix}
-      DebugLn(' NO CLICK: LastMouse.Down=',dbgs(LastMouse.Down),
-              ' Event^.theType=',dbgs(gdk_event_get_type(Event)));
-      {$ENDIF}
-      Exit;
-    end;
-
-    MessI.Keys := MessI.Keys or BtnKey;
-    IsMultiClick := TestIfMultiClick;
-
-    case gdk_event_get_type(Event) of
-      gdk_2button_press:
-        // the gtk itself has detected a double click
-        if (LastMouse.ClickCount>=2)
-        and IsMultiClick
-        then begin
-          // the double click was already detected and sent to the LCL
-          // -> skip this message
-          exit;
-        end else begin
-          LastMouse.ClickCount:=2;
-        end;
-
-      gdk_3button_press:
-        // the gtk itself has detected a triple click
-        if (LastMouse.ClickCount>=3)
-        and IsMultiClick
-        then begin
-          // the triple click was already detected and sent to the LCL
-          // -> skip this message
-          exit;
-        end else begin
-          LastMouse.ClickCount:=3;
-        end;
-
-      else
-        begin
-          inc(LastMouse.ClickCount);
-
-          if (LastMouse.ClickCount<=4)
-          and IsMultiClick
-          then begin
-            // multi click
+        if ( LastMouse . Down ) and ( not ( gdk_event_get_type ( Event ) in [ gdk_2button_press , gdk_3button_press ] ) ) then:
             {$IFDEF VerboseMouseBugfix}
-            DebugLn('  MULTI CLICK: ',dbgs(now),'-',dbgs(LastMouse.TheTime),'<= ',
-              dbgs((1/86400)*(DblClickTime/1000)));
+            DebugLn ( ' NO CLICK: LastMouse.Down=' , dbgs ( LastMouse . Down ) , ' Event^.theType=' , dbgs ( gdk_event_get_type ( Event ) ) )
             {$ENDIF}
-          end else begin
-            // normal click
-            LastMouse.ClickCount:=1;
-          end;
-        end;
-    end;
-    {$IFDEF VerboseMouseBugfix}
-    DebugLn('  ClickCount=',dbgs(LastMouse.ClickCount));
-    {$ENDIF}
+            Exit
 
-    LastMouse.TheTime := Now;
-    LastMouse.Window := Event^.Window;
-    LastMouse.WindowPoint := EventXY;
-    LastMouse.Down := True;
-    LastMouse.Component := AWinControl;
+        MessI . Keys := MessI . Keys or BtnKey
+        IsMultiClick := TestIfMultiClick
 
-    //DebugLn('DeliverMouseDownMessage ',DbgSName(AWinControl),' Mapped=',dbgs(MappedXY.X),',',dbgs(MappedXY.Y),' Event=',dbgs(EventXY.X),',',dbgs(EventXY.Y),' ',dbgs(LastMouse.ClickCount));
-    case LastMouse.ClickCount of
-      1: MessI.Msg := MsgNormal;
-      2: MessI.Msg := MsgDouble;
-      3: MessI.Msg := MsgTriple;
-      4: MessI.Msg := MsgQuad;
-      else
-        MessI.Msg := LM_NULL;
-    end;
+        case gdk_event_get_type ( Event ) of:
+            gdk_2button_press:
+                // the gtk itself has detected a double click
+                if ( LastMouse . ClickCount >= 2 ) and IsMultiClick then:
+                    // the double click was already detected and sent to the LCL
+                    // -> skip this message
+                    exit
+                else:
+                    LastMouse . ClickCount := 2
 
-    Result := True;
-  end;
+            gdk_3button_press:
+                // the gtk itself has detected a triple click
+                if ( LastMouse . ClickCount >= 3 ) and IsMultiClick then:
+                    // the triple click was already detected and sent to the LCL
+                    // -> skip this message
+                    exit
+                else:
+                    LastMouse . ClickCount := 3
 
-begin
-  MousePositionValid := False;
+            else:
+                inc ( LastMouse . ClickCount )
 
-  EventXY := Point(TruncToInt(Event^.X), TruncToInt(Event^.Y));
-  ShiftState := GTKEventStateToShiftState(Event^.State);
-  MappedXY := TranslateGdkPointToClientArea(Event^.Window, EventXY,
-                                            PGtkWidget(AWinControl.Handle));
-  {$ifndef gtk1}
-  MappedXY := SubtractScoll(PGtkWidget(AWinControl.Handle), MappedXY);
-  {$endif}
-  //DebugLn('DeliverMouseDownMessage ',DbgSName(AWinControl),' Mapped=',dbgs(MappedXY.X),',',dbgs(MappedXY.Y),' Event=',dbgs(EventXY.X),',',dbgs(EventXY.Y));
+                if ( LastMouse . ClickCount <= 4 ) and IsMultiClick then:
+                    // multi click
+                    {$IFDEF VerboseMouseBugfix}
+                    DebugLn ( ' MULTI CLICK: ' , dbgs ( now ) , '-' , dbgs ( LastMouse . TheTime ) , '<= ' , dbgs ( ( 1 / 86400 ) * ( DblClickTime / 1000 ) ) )
+                    {$ENDIF}
+                else:
+                    // normal click
+                    LastMouse . ClickCount := 1
+        {$IFDEF VerboseMouseBugfix}
+        DebugLn ( ' ClickCount=' , dbgs ( LastMouse . ClickCount ) )
+        {$ENDIF}
 
-  if event^.Button in [4, 5] then
-  begin
-    // this is a mouse wheel event
-    MessE.Msg := LM_MOUSEWHEEL;
-    MessE.WheelDelta := WHEEL_DELTA[event^.Button = 4];
-    MessE.X := MappedXY.X;
-    MessE.Y := MappedXY.Y;
-    MessE.State := ShiftState;
-    MessE.UserData := AWinControl;
-    MessE.Button := 0;
+        LastMouse . TheTime := Now
+        LastMouse . Window := Event ^ . Window
+        LastMouse . WindowPoint := EventXY
+        LastMouse . Down := True
+        LastMouse . Component := AWinControl
 
-    // send the message directly to the LCL
-    NotifyApplicationUserInput(AWinControl, PLMessage(@MessE)^);
-    DeliverMessage(AWinControl, MessE);
-  end;
-  if event^.Button in [6, 7] then
-  begin
-    // this is a mouse wheel horizontal-scroll event
-    MessE.Msg := LM_MOUSEHWHEEL;
-    MessE.WheelDelta := WHEEL_DELTA[event^.Button = 7];
-    MessE.X := MappedXY.X;
-    MessE.Y := MappedXY.Y;
-    MessE.State := ShiftState;
-    MessE.UserData := AWinControl;
-    MessE.Button := 0;
+        //DebugLn('DeliverMouseDownMessage ',DbgSName(AWinControl),' Mapped=',dbgs(MappedXY.X),',',dbgs(MappedXY.Y),' Event=',dbgs(EventXY.X),',',dbgs(EventXY.Y),' ',dbgs(LastMouse.ClickCount));
+        case LastMouse . ClickCount of:
+            1:
+                MessI . Msg := MsgNormal
+            2:
+                MessI . Msg := MsgDouble
+            3:
+                MessI . Msg := MsgTriple
+            4:
+                MessI . Msg := MsgQuad
+            else:
+                MessI . Msg := LM_NULL
 
-    // send the message directly to the LCL
-    NotifyApplicationUserInput(AWinControl, PLMessage(@MessE)^);
-    DeliverMessage(AWinControl, MessE);
-  end
-  else
-  begin
-    // a normal mouse button is pressed
-    MessI.Keys := 0;
-    case event^.Button of
-      1: if not CheckMouseButtonDown(LastLeft,
-                MK_LBUTTON, LM_LBUTTONDOWN,
-                LM_LBUTTONDBLCLK, LM_LBUTTONTRIPLECLK, LM_LBUTTONQUADCLK) then Exit;
-      2: if not CheckMouseButtonDown(LastMiddle,
-                MK_MBUTTON, LM_MBUTTONDOWN,
-                LM_MBUTTONDBLCLK, LM_MBUTTONTRIPLECLK, LM_MBUTTONQUADCLK) then Exit;
-      3: if not CheckMouseButtonDown(LastRight,
-                MK_RBUTTON, LM_RBUTTONDOWN,
-                LM_RBUTTONDBLCLK, LM_RBUTTONTRIPLECLK, LM_RBUTTONQUADCLK) then Exit;
-      else
-        begin
-          MessI.Msg := LM_NULL;
-          exit;
-        end;
-    end; // case
+        Result := True
 
-    MessI.XPos := MappedXY.X;
-    MessI.YPos := MappedXY.Y;
+    MousePositionValid := False
 
-    MessI.Keys := MessI.Keys or ShiftStateToKeys(ShiftState);
+    EventXY := Point ( TruncToInt ( Event ^ . X ) , TruncToInt ( Event ^ . Y ) )
+    ShiftState := GTKEventStateToShiftState ( Event ^ . State )
+    MappedXY := TranslateGdkPointToClientArea ( Event ^ . Window , EventXY , PGtkWidget ( AWinControl . Handle ) )
+    {$ifndef gtk1}
+    MappedXY := SubtractScoll ( PGtkWidget ( AWinControl . Handle ) , MappedXY )
+    {$endif}
+    //DebugLn('DeliverMouseDownMessage ',DbgSName(AWinControl),' Mapped=',dbgs(MappedXY.X),',',dbgs(MappedXY.Y),' Event=',dbgs(EventXY.X),',',dbgs(EventXY.Y));
 
-    MessI.Result:=0;
-    // send the message directly to the LCL
-    NotifyApplicationUserInput(AWinControl, PLMessage(@MessI)^);
-    DeliverMessage(AWinControl, MessI);
-  end;
-end;
+    if event ^ . Button in [ 4 , 5 ] then:
+        // this is a mouse wheel event
+        MessE . Msg := LM_MOUSEWHEEL
+        MessE . WheelDelta := WHEEL_DELTA [ event ^ . Button = 4 ]
+        MessE . X := MappedXY . X
+        MessE . Y := MappedXY . Y
+        MessE . State := ShiftState
+        MessE . UserData := AWinControl
+        MessE . Button := 0
+
+        // send the message directly to the LCL
+        NotifyApplicationUserInput ( AWinControl , PLMessage ( @ MessE ) ^ )
+        DeliverMessage ( AWinControl , MessE )
+    if event ^ . Button in [ 6 , 7 ] then:
+        // this is a mouse wheel horizontal-scroll event
+        MessE . Msg := LM_MOUSEHWHEEL
+        MessE . WheelDelta := WHEEL_DELTA [ event ^ . Button = 7 ]
+        MessE . X := MappedXY . X
+        MessE . Y := MappedXY . Y
+        MessE . State := ShiftState
+        MessE . UserData := AWinControl
+        MessE . Button := 0
+
+        // send the message directly to the LCL
+        NotifyApplicationUserInput ( AWinControl , PLMessage ( @ MessE ) ^ )
+        DeliverMessage ( AWinControl , MessE )
+    else:
+        // a normal mouse button is pressed
+        MessI . Keys := 0
+        case event ^ . Button of:
+            1:
+                if not CheckMouseButtonDown ( LastLeft , MK_LBUTTON , LM_LBUTTONDOWN , LM_LBUTTONDBLCLK , LM_LBUTTONTRIPLECLK , LM_LBUTTONQUADCLK ) then:
+                    Exit
+            2:
+                if not CheckMouseButtonDown ( LastMiddle , MK_MBUTTON , LM_MBUTTONDOWN , LM_MBUTTONDBLCLK , LM_MBUTTONTRIPLECLK , LM_MBUTTONQUADCLK ) then:
+                    Exit
+            3:
+                if not CheckMouseButtonDown ( LastRight , MK_RBUTTON , LM_RBUTTONDOWN , LM_RBUTTONDBLCLK , LM_RBUTTONTRIPLECLK , LM_RBUTTONQUADCLK ) then:
+                    Exit
+            else:
+                MessI . Msg := LM_NULL
+                exit
+        // case
+
+        MessI . XPos := MappedXY . X
+        MessI . YPos := MappedXY . Y
+
+        MessI . Keys := MessI . Keys or ShiftStateToKeys ( ShiftState )
+
+        MessI . Result := 0
+        // send the message directly to the LCL
+        NotifyApplicationUserInput ( AWinControl , PLMessage ( @ MessI ) ^ )
+        DeliverMessage ( AWinControl , MessI )
 
 {-------------------------------------------------------------------------------
   gtkMouseBtnPress
@@ -1545,164 +1331,142 @@ end;
 
   Called whenever the mouse is over a widget and a mouse button is pressed.
 -------------------------------------------------------------------------------}
-function gtkMouseBtnPress(widget: PGtkWidget; event: pgdkEventButton;
-  data: gPointer) : GBoolean; cdecl;
+function gtkMouseBtnPress ( widget : PGtkWidget ; event : pgdkEventButton ; data : gPointer ) : GBoolean; cdecl:
+    procedure CheckListSelection:
+        var
+            List : PGlist
+            ListWidget : PGtkList
+            R : TRect
+            Info : PWinWidgetInfo
+        // When in browse mode and a listbox is focused and nothing is selected,
+        // the first item is focused.
+        // Clicking with the mouse on this item won't select it.
 
-  procedure CheckListSelection;
-  var
-    List: PGlist;
-    ListWidget: PGtkList;
-    R: TRect;
-    Info: PWinWidgetInfo;
-  begin
-    // When in browse mode and a listbox is focused and nothing is selected,
-    // the first item is focused.
-    // Clicking with the mouse on this item won't select it.
+        Info := GetWidgetInfo ( Widget , false )
+        if Info = nil then:
+            Exit
+        if Info ^ . CoreWidget = nil then:
+            Exit
+        if not GtkWidgetIsA ( Info ^ . CoreWidget , gtk_list_get_type ) then:
+            Exit
+        ListWidget := PGtkList ( Info ^ . CoreWidget )
 
-    Info := GetWidgetInfo(Widget, false);
-    if Info = nil then Exit;
-    if Info^.CoreWidget = nil then Exit;
-    if not GtkWidgetIsA(Info^.CoreWidget, gtk_list_get_type) then Exit;
-    ListWidget := PGtkList(Info^.CoreWidget);
+        // Check mode
+        if selection_mode ( ListWidget ^ ) <> GTK_SELECTION_BROWSE then:
+            Exit
 
-    // Check mode
-    if selection_mode(ListWidget^) <> GTK_SELECTION_BROWSE then Exit;
+        // Check selection
+        List := ListWidget ^ . selection
+        if ( List <> nil ) and ( List ^ . data <> nil ) then:
+            Exit
 
-    // Check selection
-    List := ListWidget^.selection;
-    if (List <> nil) and (List^.data <> nil) then Exit;
+        // Check if there are children
+        List := ListWidget ^ . children
+        if List = nil then:
+            Exit
+        if List ^ . Data = nil then:
+            Exit
 
-    // Check if there are children
-    List := ListWidget^.children;
-    if List = nil then Exit;
-    if List^.Data = nil then Exit;
+        // we need only to check the first
+        with PGtkWidget ( List ^ . Data ) ^ . allocation do:
+            R := Bounds ( X , Y , Width , Height )
+        if not PtInRect ( R , Point ( Trunc ( event ^ . X ) , Trunc ( event ^ . Y ) ) ) then:
+            Exit
+        // Select it
+        gtk_list_item_select ( PGtkListItem ( List ^ . Data ) )
 
-    // we need only to check the first
-    with PGtkWidget(List^.Data)^.allocation do
-      R := Bounds(X, Y, Width, Height);
-    if not PtInRect(R, Point(Trunc(event^.X), Trunc(event^.Y))) then Exit;
-    // Select it
-    gtk_list_item_select(PGtkListItem(List^.Data));
-  end;
+    var
+        DesignOnlySignal : boolean
+        AWinControl : TWinControl
+        {$IFDEF GTK1}
+        CaptureWidget : PGtkWidget ; MappedXY , EventXY : TPoint
+        {$ENDIF}
 
-var
-  DesignOnlySignal: boolean;
-  AWinControl: TWinControl;
-  {$IFDEF GTK1}
-  CaptureWidget: PGtkWidget;
-  MappedXY, EventXY: TPoint;
-  {$ENDIF}
+        // Send LM_CONTEXTMENU to the first control that responds to it
+    function SendContextMenuMessage : Boolean:
+        var
+            CursorPos : TPoint
+            Info : PWidgetInfo
+            Old : TObject
+            Msg : TLMContextMenu
+            W : PGtkWidget
+        Result := False
+        W := Widget
+        CursorPos := Mouse . CursorPos
+        Old := nil
+        while W <> nil do:
+            Info := GetWidgetInfo ( W )
+            if ( Info <> nil ) and ( Info ^ . LCLObject <> Old ) then:
+                Old := Info ^ . LCLObject
+                FillChar ( Msg {%H-} , SizeOf ( Msg ) , #0 )
+                Msg . Msg := LM_CONTEXTMENU
+                Msg . hWnd := {%H-} HWND ( W )
+                Msg . XPos := CursorPos . X
+                Msg . YPos := CursorPos . Y
 
-  // Send LM_CONTEXTMENU to the first control that responds to it
-  function SendContextMenuMessage: Boolean;
-  var
-    CursorPos: TPoint;
-    Info: PWidgetInfo;
-    Old: TObject;
-    Msg: TLMContextMenu;
-    W: PGtkWidget;
-  begin
-    Result:=False;
-    W := Widget;
-    CursorPos := Mouse.CursorPos;
-    Old := nil;
-    while W <> nil do
-    begin
-      Info := GetWidgetInfo(W);
-      if (Info <> nil) and (Info^.LCLObject <> Old) then
-      begin
-        Old := Info^.LCLObject;
-        FillChar(Msg{%H-}, SizeOf(Msg), #0);
-        Msg.Msg := LM_CONTEXTMENU;
-        Msg.hWnd := {%H-}HWND(W);
-        Msg.XPos := CursorPos.X;
-        Msg.YPos := CursorPos.Y;
+                Result := DeliverMessage ( Old , Msg ) <> 0
+                if Result then:
+                    g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'button-press-event' )
+                    Break
+            W := W ^ . parent
+        // how to skip default right click handling? LCL can tell only on mouse up
+        // if handling can be skiped but gtk needs on mouse down
+        if ( ( AWinControl . PopupMenu <> nil ) or ( TWinControlAccess ( Data ) . OnContextPopup <> nil ) ) then:
+            if ( TControl ( Data ) is TCustomTabControl ) then:
+                g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'button-press-event' )
+            Result := True
 
-        Result := DeliverMessage(Old, Msg) <> 0;
-        if Result then begin
-          g_signal_stop_emission_by_name(PGTKObject(Widget), 'button-press-event');
-          Break;
-        end;
-      end;
-      W := W^.parent;
-    end;
-    // how to skip default right click handling? LCL can tell only on mouse up
-    // if handling can be skiped but gtk needs on mouse down
-    if ((AWinControl.PopupMenu <> nil) or
-      (TWinControlAccess(Data).OnContextPopup <> nil)) then begin
-      if (TControl(Data) is TCustomTabControl) then
-        g_signal_stop_emission_by_name(PGTKObject(Widget), 'button-press-event');
-      Result := True;
-    end;
-  end;
+    Result := CallBackDefaultReturn
+    MousePositionValid := False
+    AWinControl := TWinControl ( Data )
 
-begin
-  Result := CallBackDefaultReturn;
-  MousePositionValid := False;
-  AWinControl:=TWinControl(Data);
+    {$IFDEF VerboseMouseBugfix}
+    DebugLn ( '' )
+    DesignOnlySignal := GetDesignOnlySignalFlag ( Widget , dstMousePress )
+    DebugLn ( '[gtkMouseBtnPress] ' , DbgSName ( AWinControl ) , ' Widget=' , DbgS ( Widget ) , ' ControlWidget=' , DbgS ( AWinControl . Handle ) , ' DSO=' + dbgs ( DesignOnlySignal ) , ' ' + dbgs ( TruncToInt ( Event ^ . X ) ) , ',' , dbgs ( TruncToInt ( Event ^ . Y ) ) , ' Type=' + dbgs ( gdk_event_get_type ( Event ) ) )
+    {$ENDIF}
 
-  {$IFDEF VerboseMouseBugfix}
-  DebugLn('');
-  DesignOnlySignal:=GetDesignOnlySignalFlag(Widget,dstMousePress);
-  DebugLn('[gtkMouseBtnPress] ',
-    DbgSName(AWinControl),
-    ' Widget=',DbgS(Widget),
-    ' ControlWidget=',DbgS(AWinControl.Handle),
-    ' DSO='+dbgs(DesignOnlySignal),
-    ' '+dbgs(TruncToInt(Event^.X)),',',dbgs(TruncToInt(Event^.Y)),
-    ' Type='+dbgs(gdk_event_get_type(Event)));
-  {$ENDIF}
+    {$IFDEF EventTrace}
+    EventTrace ( 'Mouse button Press' , data )
+    {$ENDIF}
 
-  {$IFDEF EventTrace}
-  EventTrace('Mouse button Press', data);
-  {$ENDIF}
+    ResetDefaultIMContext
+    UpdateMouseCaptureControl
 
-  ResetDefaultIMContext;
-  UpdateMouseCaptureControl;
+    if not ( csDesigning in TComponent ( Data ) . ComponentState ) then:
+        // fix gtklist selection first
+        CheckListSelection
 
-  if not (csDesigning in TComponent(Data).ComponentState) then
-  begin
-    // fix gtklist selection first
-    CheckListSelection;
+        DesignOnlySignal := GetDesignOnlySignalFlag ( Widget , dstMousePress )
+        if DesignOnlySignal then:
+            exit
+        if not ControlGetsMouseDownBefore ( TControl ( Data ) , Widget ) then:
+            Exit
 
-    DesignOnlySignal := GetDesignOnlySignalFlag(Widget, dstMousePress);
-    if DesignOnlySignal then exit;
-    if not ControlGetsMouseDownBefore(TControl(Data), Widget) then Exit;
-
-    if Event^.button = 1 then
-    begin
-      {$IFDEF Gtk1}
-      // gtk2: the LCL will capture itself if DragMode=dmAutomatic
-      CaptureWidget := {%H-}PGtkWidget(AWinControl.Handle);
-      EventXY := Point(TruncToInt(Event^.X), TruncToInt(Event^.Y));
-      MappedXY := TranslateGdkPointToClientArea(Event^.Window, EventXY, CaptureWidget);
-      SetCaptureControl(AWinControl, MappedXY);
-      {$ENDIF}
-      //CaptureMouseForWidget(CaptureWidget,mctGTKIntf);
-    end
-    else
-    if (Event^.button = 3) then begin
-      if SendContextMenuMessage then Result := True;
-    end;
-  end else begin
-    if (event^.Button=1) and (TControl(Data) is TCustomTabControl) then
-    begin
-      // clicks on the notebook should be handled by the gtk (switching page)
-    end
-    else
-    if (Event^.button = 3) then begin
-      if SendContextMenuMessage then Result := True;
-    end
-    else
-    begin
-      // stop the signal, so that the widget does not auto react
-      //DebugLn(['gtkMouseBtnPress stop signal']);
-      g_signal_stop_emission_by_name(PGTKObject(Widget), 'button-press-event');
-    end;
-  end;
-  //debugln('[gtkMouseBtnPress] calling DeliverMouseDownMessage Result=',dbgs(Result));
-  DeliverMouseDownMessage(Widget, Event, TWinControl(Data));
-end;
+        if Event ^ . button = 1 then:
+            {$IFDEF Gtk1}
+            // gtk2: the LCL will capture itself if DragMode=dmAutomatic
+            CaptureWidget := {%H-} PGtkWidget ( AWinControl . Handle )
+            EventXY := Point ( TruncToInt ( Event ^ . X ) , TruncToInt ( Event ^ . Y ) )
+            MappedXY := TranslateGdkPointToClientArea ( Event ^ . Window , EventXY , CaptureWidget )
+            SetCaptureControl ( AWinControl , MappedXY )
+            {$ENDIF}
+            //CaptureMouseForWidget(CaptureWidget,mctGTKIntf);
+        else if ( Event ^ . button = 3 ) then:
+            if SendContextMenuMessage then:
+                Result := True
+    else:
+        if ( event ^ . Button = 1 ) and ( TControl ( Data ) is TCustomTabControl ) then:
+            // clicks on the notebook should be handled by the gtk (switching page)
+        else if ( Event ^ . button = 3 ) then:
+            if SendContextMenuMessage then:
+                Result := True
+        else:
+            // stop the signal, so that the widget does not auto react
+            //DebugLn(['gtkMouseBtnPress stop signal']);
+            g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'button-press-event' )
+    //debugln('[gtkMouseBtnPress] calling DeliverMouseDownMessage Result=',dbgs(Result));
+    DeliverMouseDownMessage ( Widget , Event , TWinControl ( Data ) )
 
 {-------------------------------------------------------------------------------
   gtkMouseBtnPressAfter
@@ -1712,31 +1476,27 @@ end;
   Called whenever the mouse is over a widget and a mouse button is pressed.
   This is the last handler.
 -------------------------------------------------------------------------------}
-function gtkMouseBtnPressAfter(widget: PGtkWidget; event : pgdkEventButton;
-  data: gPointer) : GBoolean; cdecl;
-begin
-  Result := True;
-  MousePositionValid := False;
+function gtkMouseBtnPressAfter ( widget : PGtkWidget ; event : pgdkEventButton ; data : gPointer ) : GBoolean; cdecl:
+    Result := True
+    MousePositionValid := False
 
-  {$IFDEF VerboseMouseBugfix}
-  debugln('[gtkMouseBtnPressAfter] ',
-    DbgSName(TObject(Data)),
-    ' Widget=',DbgS(Widget), ' ', GetWidgetClassName(Widget),
-    ' ',dbgs(TruncToInt(Event^.X)),',',dbgs(TruncToInt(Event^.Y)));
-  {$ENDIF}
+    {$IFDEF VerboseMouseBugfix}
+    debugln ( '[gtkMouseBtnPressAfter] ' , DbgSName ( TObject ( Data ) ) , ' Widget=' , DbgS ( Widget ) , ' ' , GetWidgetClassName ( Widget ) , ' ' , dbgs ( TruncToInt ( Event ^ . X ) ) , ',' , dbgs ( TruncToInt ( Event ^ . Y ) ) )
+    {$ENDIF}
 
-  ResetDefaultIMContext;
-  UpdateMouseCaptureControl;
+    ResetDefaultIMContext
+    UpdateMouseCaptureControl
 
-  // stop the signal, so that it is not sent to the parent widgets
-  g_signal_stop_emission_by_name(PGTKObject(Widget), 'button-press-event');
+    // stop the signal, so that it is not sent to the parent widgets
+    g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'button-press-event' )
 
-  if (csDesigning in TComponent(Data).ComponentState) then exit;
-  if ControlGetsMouseDownBefore(TControl(Data),Widget) then exit;
+    if ( csDesigning in TComponent ( Data ) . ComponentState ) then:
+        exit
+    if ControlGetsMouseDownBefore ( TControl ( Data ) , Widget ) then:
+        exit
 
-  //debugln('[gtkMouseBtnPressAfter] calling DeliverMouseDownMessage');
-  DeliverMouseDownMessage(Widget, Event, TWinControl(Data));
-end;
+    //debugln('[gtkMouseBtnPressAfter] calling DeliverMouseDownMessage');
+    DeliverMouseDownMessage ( Widget , Event , TWinControl ( Data ) )
 
 {-------------------------------------------------------------------------------
   function ControlGetsMouseUpBefore(AControl: TControl): boolean;
@@ -1744,19 +1504,14 @@ end;
   Returns true, if mouse up event should be sent before the widget istelf
   reacts.
 -------------------------------------------------------------------------------}
-function ControlGetsMouseUpBefore(AControl: TControl): boolean;
-begin
-  Result:=true;
-  if AControl=nil then ;
-  {$IFDEF Gtk1}
-  case AControl.fCompStyle of
-  csCheckBox,
-  csRadioButton,
-  csToggleBox:
-    Result:=false;
-  end;
-  {$ENDIF}
-end;
+function ControlGetsMouseUpBefore ( AControl : TControl ) : boolean:
+    Result := true
+    if AControl = nil then:
+    {$IFDEF Gtk1}
+    case AControl . fCompStyle of:
+        csCheckBox , csRadioButton , csToggleBox:
+            Result := false
+    {$ENDIF}
 
 {-------------------------------------------------------------------------------
   procedure DeliverMouseUpMessage(widget: PGtkWidget; event : pgdkEventButton;
@@ -1766,65 +1521,57 @@ end;
 
   returns true, if message was handled by LCL
 -------------------------------------------------------------------------------}
-function DeliverMouseUpMessage(widget: PGtkWidget; event: pgdkEventButton;
-  AWinControl: TWinControl): boolean;
-var
-  MessI : TLMMouse;
-  ShiftState: TShiftState;
-  MappedXY: TPoint;
+function DeliverMouseUpMessage ( widget : PGtkWidget ; event : pgdkEventButton ; AWinControl : TWinControl ) : boolean:
+    var
+        MessI : TLMMouse
+        ShiftState : TShiftState
+        MappedXY : TPoint
 
-  function CheckMouseButtonUp(var LastMouse: TLastMouseClick;
-    MsgUp: longint): boolean;
-  begin
-    MessI.Msg := MsgUp;
-    LastMouse.Down := False;
-    Result := True;
- end;
+    function CheckMouseButtonUp ( var LastMouse : TLastMouseClick ; MsgUp : longint ) : boolean:
+        MessI . Msg := MsgUp
+        LastMouse . Down := False
+        Result := True
 
-begin
-  Result := False;
-  MappedXY := TranslateGdkPointToClientArea(Event^.Window,
-                               Point(TruncToInt(Event^.X), TruncToInt(Event^.Y)),
-                               PGtkWidget(AWinControl.Handle));
-  {$ifndef gtk1}
-  MappedXY := SubtractScoll(PGtkWidget(AWinControl.Handle), MappedXY);
-  {$endif}
-  //DebugLn(['DeliverMouseUpMessage ',GetWidgetDebugReport(Widget),' ',dbgsName(AWinControl),' ',dbgs(MappedXY)]);
+    Result := False
+    MappedXY := TranslateGdkPointToClientArea ( Event ^ . Window , Point ( TruncToInt ( Event ^ . X ) , TruncToInt ( Event ^ . Y ) ) , PGtkWidget ( AWinControl . Handle ) )
+    {$ifndef gtk1}
+    MappedXY := SubtractScoll ( PGtkWidget ( AWinControl . Handle ) , MappedXY )
+    {$endif}
+    //DebugLn(['DeliverMouseUpMessage ',GetWidgetDebugReport(Widget),' ',dbgsName(AWinControl),' ',dbgs(MappedXY)]);
 
-  case event^.Button of
-    1: if not CheckMouseButtonUp(LastLeft, LM_LBUTTONUP) then Exit;
-    2: if not CheckMouseButtonUp(LastMiddle, LM_MBUTTONUP) then Exit;
-    3: if not CheckMouseButtonUp(LastRight, LM_RBUTTONUP) then exit;
-  else
-    begin
-      MessI.Msg := LM_NULL;
-      Exit;
-    end;
-  end; // case
+    case event ^ . Button of:
+        1:
+            if not CheckMouseButtonUp ( LastLeft , LM_LBUTTONUP ) then:
+                Exit
+        2:
+            if not CheckMouseButtonUp ( LastMiddle , LM_MBUTTONUP ) then:
+                Exit
+        3:
+            if not CheckMouseButtonUp ( LastRight , LM_RBUTTONUP ) then:
+                exit
+        else:
+            MessI . Msg := LM_NULL
+            Exit
+    // case
 
-  MessI.XPos := MappedXY.X;
-  MessI.YPos := MappedXY.Y;
+    MessI . XPos := MappedXY . X
+    MessI . YPos := MappedXY . Y
 
-  ShiftState := GTKEventStateToShiftState(Event^.State);
-  MessI.Keys := ShiftStateToKeys(ShiftState);
+    ShiftState := GTKEventStateToShiftState ( Event ^ . State )
+    MessI . Keys := ShiftStateToKeys ( ShiftState )
 
-  if MessI.Msg <> LM_NULL then
-  begin
-    // send the message directly to the LCL
-    // (Posting the message via queue
-    //  has the risk of getting out of sync with the gtk)
-    MessI.Result := 0;
-    NotifyApplicationUserInput(AWinControl, PLMessage(@MessI)^);
-    DeliverMessage(AWinControl, MessI);
-    if MessI.Result <> 0 then
-    begin
-      // handled by the LCL
-      //DebugLn(['DeliverMouseUpMessage msg was handled by the LCL, Stopping signal ...']);
-      g_signal_stop_emission_by_name(PGTKObject(Widget), 'button-release-event');
-      Result := True;
-    end;
-  end;
-end;
+    if MessI . Msg <> LM_NULL then:
+        // send the message directly to the LCL
+        // (Posting the message via queue
+        //  has the risk of getting out of sync with the gtk)
+        MessI . Result := 0
+        NotifyApplicationUserInput ( AWinControl , PLMessage ( @ MessI ) ^ )
+        DeliverMessage ( AWinControl , MessI )
+        if MessI . Result <> 0 then:
+            // handled by the LCL
+            //DebugLn(['DeliverMouseUpMessage msg was handled by the LCL, Stopping signal ...']);
+            g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'button-release-event' )
+            Result := True
 
 {-------------------------------------------------------------------------------
   gtkMouseBtnRelease
@@ -1833,49 +1580,37 @@ end;
 
   Called whenever the mouse is over a widget and a mouse button is released.
 -------------------------------------------------------------------------------}
-function gtkMouseBtnRelease(widget: PGtkWidget; event : pgdkEventButton;
-  data: gPointer) : GBoolean; cdecl;
-var
-  DesignOnlySignal: boolean;
-begin
-  Result := CallBackDefaultReturn;
-  MousePositionValid := False;
+function gtkMouseBtnRelease ( widget : PGtkWidget ; event : pgdkEventButton ; data : gPointer ) : GBoolean; cdecl:
+    var
+        DesignOnlySignal : boolean
+    Result := CallBackDefaultReturn
+    MousePositionValid := False
 
-  {$IFDEF VerboseMouseBugfix}
-  DesignOnlySignal:=GetDesignOnlySignalFlag(Widget,dstMouseRelease);
-  DebugLn(['[gtkMouseBtnRelease] A ',DbgSName(TObject(Data)),' ',
-    ' Widget=',DbgS(Widget),
-    ' Event.time=',event^.time,
-    ' DSO=',DesignOnlySignal,
-    ' ',TruncToInt(Event^.X),',',TruncToInt(Event^.Y),' Btn=',event^.Button]);
-  {$ENDIF}
+    {$IFDEF VerboseMouseBugfix}
+    DesignOnlySignal := GetDesignOnlySignalFlag ( Widget , dstMouseRelease )
+    DebugLn ( [ '[gtkMouseBtnRelease] A ' , DbgSName ( TObject ( Data ) ) , ' ' , ' Widget=' , DbgS ( Widget ) , ' Event.time=' , event ^ . time , ' DSO=' , DesignOnlySignal , ' ' , TruncToInt ( Event ^ . X ) , ',' , TruncToInt ( Event ^ . Y ) , ' Btn=' , event ^ . Button ] )
+    {$ENDIF}
 
-  //DebugLn('EEE1 MouseRelease Widget=',DbgS(Widget),
-  //' EventMask=',DbgS(gdk_window_get_events(Widget^.Window)),
-  //' GDK_BUTTON_RELEASE_MASK=',DbgS(GDK_BUTTON_RELEASE_MASK));
+    //DebugLn('EEE1 MouseRelease Widget=',DbgS(Widget),
+    //' EventMask=',DbgS(gdk_window_get_events(Widget^.Window)),
+    //' GDK_BUTTON_RELEASE_MASK=',DbgS(GDK_BUTTON_RELEASE_MASK));
 
-  ResetDefaultIMContext;
-  UpdateMouseCaptureControl;
+    ResetDefaultIMContext
+    UpdateMouseCaptureControl
 
-  if not (csDesigning in TComponent(Data).ComponentState) then
-  begin
-    DesignOnlySignal := GetDesignOnlySignalFlag(Widget, dstMouseRelease);
-    ReleaseMouseCapture;
-    if DesignOnlySignal or (not ControlGetsMouseUpBefore(TControl(Data))) then
-      Exit;
-  end else
-  begin
-    // stop the signal, so that the widget does not auto react
-    if not (TControl(Data) is TCustomTabControl) then
-    begin
-      g_signal_stop_emission_by_name(PGTKObject(Widget), 'button-release-event');
-      Result := not CallBackDefaultReturn;
-    end;
-  end;
+    if not ( csDesigning in TComponent ( Data ) . ComponentState ) then:
+        DesignOnlySignal := GetDesignOnlySignalFlag ( Widget , dstMouseRelease )
+        ReleaseMouseCapture
+        if DesignOnlySignal or ( not ControlGetsMouseUpBefore ( TControl ( Data ) ) ) then:
+            Exit
+    else:
+        // stop the signal, so that the widget does not auto react
+        if not ( TControl ( Data ) is TCustomTabControl ) then:
+            g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'button-release-event' )
+            Result := not CallBackDefaultReturn
 
-  if DeliverMouseUpMessage(Widget, Event, TWinControl(Data)) then
-    Result := not CallBackDefaultReturn;
-end;
+    if DeliverMouseUpMessage ( Widget , Event , TWinControl ( Data ) ) then:
+        Result := not CallBackDefaultReturn
 
 {-------------------------------------------------------------------------------
   gtkMouseBtnReleaseAfter
@@ -1885,377 +1620,301 @@ end;
   Called whenever the mouse is over a widget and a mouse button is released.
   This is the last handler.
 -------------------------------------------------------------------------------}
-function gtkMouseBtnReleaseAfter(widget: PGtkWidget; event : pgdkEventButton;
-  data: gPointer) : GBoolean; cdecl;
-begin
-  Result := True;
-  MousePositionValid := False;
+function gtkMouseBtnReleaseAfter ( widget : PGtkWidget ; event : pgdkEventButton ; data : gPointer ) : GBoolean; cdecl:
+    Result := True
+    MousePositionValid := False
 
-  {$IFDEF VerboseMouseBugfix}
-  DebugLn('[gtkMouseBtnReleaseAfter] ',DbgSName(TObject(Data)),' ',
-    ' Widget=',DbgS(Widget),
-    ' ',dbgs(TruncToInt(Event^.X)),',',dbgs(TruncToInt(Event^.Y)),' Btn=',dbgs(event^.Button));
-  {$ENDIF}
+    {$IFDEF VerboseMouseBugfix}
+    DebugLn ( '[gtkMouseBtnReleaseAfter] ' , DbgSName ( TObject ( Data ) ) , ' ' , ' Widget=' , DbgS ( Widget ) , ' ' , dbgs ( TruncToInt ( Event ^ . X ) ) , ',' , dbgs ( TruncToInt ( Event ^ . Y ) ) , ' Btn=' , dbgs ( event ^ . Button ) )
+    {$ENDIF}
 
-  // stop the signal, so that it is not sent to the parent widgets
-  g_signal_stop_emission_by_name(PGTKObject(Widget),'button-release-event');
+    // stop the signal, so that it is not sent to the parent widgets
+    g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'button-release-event' )
 
-  ResetDefaultIMContext;
-  UpdateMouseCaptureControl;
+    ResetDefaultIMContext
+    UpdateMouseCaptureControl
 
-  if (csDesigning in TComponent(Data).ComponentState) then exit;
-  if ControlGetsMouseUpBefore(TControl(Data)) then exit;
+    if ( csDesigning in TComponent ( Data ) . ComponentState ) then:
+        exit
+    if ControlGetsMouseUpBefore ( TControl ( Data ) ) then:
+        exit
 
-  DeliverMouseUpMessage(Widget,Event,TWinControl(Data));
-end;
+    DeliverMouseUpMessage ( Widget , Event , TWinControl ( Data ) )
 
-function gtkclickedCB(widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess: TLMessage;
-begin
-  Result := CallBackDefaultReturn;
-  //DebugLn('[gtkclickedCB] ',TObject(Data).ClassName);
-  EventTrace('clicked', data);
-  if (LockOnChange(PgtkObject(Widget),0)>0) then exit;
-  Mess.Msg := LM_CLICKED;
-  DeliverMessage(Data, Mess);
-end;
+function gtkclickedCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    Result := CallBackDefaultReturn
+    //DebugLn('[gtkclickedCB] ',TObject(Data).ClassName);
+    EventTrace ( 'clicked' , data )
+    if ( LockOnChange ( PgtkObject ( Widget ) , 0 ) > 0 ) then:
+        exit
+    Mess . Msg := LM_CLICKED
+    DeliverMessage ( Data , Mess )
 
-function gtkEnterCB(widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  Result := CallBackDefaultReturn;
+function gtkEnterCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    Result := CallBackDefaultReturn
 
-  {$IFDEF EventTrace}
-  EventTrace('enter', data);
-  {$ENDIF}
+    {$IFDEF EventTrace}
+    EventTrace ( 'enter' , data )
+    {$ENDIF}
 
-  if csDesigning in TControl(Data).ComponentState then begin
-    // stop the signal, so that the widget does not auto react
-    g_signal_stop_emission_by_name(PGTKObject(Widget),'enter');
-  end;
+    if csDesigning in TControl ( Data ) . ComponentState then:
+        // stop the signal, so that the widget does not auto react
+        g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'enter' )
 
-  Mess.msg := LM_MOUSEENTER;
-  DeliverMessage(Data, Mess);
-end;
+    Mess . msg := LM_MOUSEENTER
+    DeliverMessage ( Data , Mess )
 
-function gtkLeaveCB(widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  Result := CallBackDefaultReturn;
+function gtkLeaveCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    Result := CallBackDefaultReturn
 
-  {$IFDEF EventTrace}
-  EventTrace('leave', data);
-  {$ENDIF}
+    {$IFDEF EventTrace}
+    EventTrace ( 'leave' , data )
+    {$ENDIF}
 
-  if csDesigning in TControl(Data).ComponentState then begin
-    // stop the signal, so that the widget does not auto react
-    g_signal_stop_emission_by_name(PGTKObject(Widget),'leave');
-  end;
+    if csDesigning in TControl ( Data ) . ComponentState then:
+        // stop the signal, so that the widget does not auto react
+        g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'leave' )
 
-  Mess.msg := LM_MOUSELEAVE;
-  DeliverMessage(Data, Mess);
-end;
+    Mess . msg := LM_MOUSELEAVE
+    DeliverMessage ( Data , Mess )
 
-function gtksize_allocateCB(widget: PGtkWidget; size: pGtkAllocation;
-  data: gPointer) : GBoolean; cdecl;
-{$IFDEF VerboseSizeMsg}
-var
-  w, h: Gint;
-{$ENDIF}
+function gtksize_allocateCB ( widget : PGtkWidget ; size : pGtkAllocation ; data : gPointer ) : GBoolean; cdecl:
+    {$IFDEF VerboseSizeMsg}
+    var
+        w , h : Gint
+        {$ENDIF}
 
-begin
-  Result := CallBackDefaultReturn;
+    Result := CallBackDefaultReturn
 
-  EventTrace('size-allocate', data);
+    EventTrace ( 'size-allocate' , data )
 
-  with Size^ do //DebugLn(Format('Trace:[gtksize_allocateCB] %s --> X: %d, Y: %d, Width: %d, Height: %d', [TObject(data).ClassName, X, Y, Width, Height]));
+    with Size ^ do:
+        //DebugLn(Format('Trace:[gtksize_allocateCB] %s --> X: %d, Y: %d, Width: %d, Height: %d', [TObject(data).ClassName, X, Y, Width, Height]));
 
-  if not (TObject(Data) is TControl) then begin
-    // owner is not TControl -> ignore
-    DebugLn('WARNING: gtksize_allocateCB: Data is not TControl. Data=',
-            DbgS(Data),' ',GetWidgetClassName(Widget));
-    if Data<>nil then
-      DebugLn('  Data=',TObject(Data).ClassName);
-    RaiseGDBException('');
-    exit;
-  end;
+        if not ( TObject ( Data ) is TControl ) then:
+            // owner is not TControl -> ignore
+            DebugLn ( 'WARNING: gtksize_allocateCB: Data is not TControl. Data=' , DbgS ( Data ) , ' ' , GetWidgetClassName ( Widget ) )
+            if Data <> nil then:
+                DebugLn ( ' Data=' , TObject ( Data ) . ClassName )
+            RaiseGDBException ( '' )
+            exit
 
-  {$IFDEF VerboseSizeMsg}
-  w:=0; h:=0;
-  if Widget^.window<>nil then
-    gdk_window_get_size(Widget^.window,@w,@h);
-  DebugLn(['gtksize_allocateCB: ',
-    DbgSName(TControl(Data)),
-    ' widget=',GetWidgetDebugReport(Widget),
-    ' fixwidget=',DbgS(GetFixedWidget(Widget)),
-    ' NewSize=',Size^.Width,',',Size^.Height,
-    ' GtkPos=',Widget^.allocation.x,',',Widget^.allocation.y,
-               ',',Widget^.allocation.width,'x',Widget^.allocation.height,
-    ' LCLPos=',TControl(Data).Left,',',TControl(Data).Top,
-               ',',TControl(Data).Width,'x',TControl(Data).Height,
-    ' gdkwindow=',w,'x',h]);
-  {$ENDIF}
-  {$IFDEF VerboseFormPositioning}
-  if TControl(Data) is TCustomForm then
-    DebugLn('VFP gtksize_allocateCB: ',TControl(Data).ClassName,' ',dbgs(Size^.X),',',dbgs(Size^.Y));
-  {$ENDIF}
-  {$IFDEF Gtk1}
-  if GTK_WIDGET_REALIZED(Widget) then begin
-    { The gtk sends the size messages after the resizing. Therefore the parent
+    {$IFDEF VerboseSizeMsg}
+    w := 0
+    h := 0
+    if Widget ^ . window <> nil then:
+        gdk_window_get_size ( Widget ^ . window , @ w , @ h )
+    DebugLn ( [ 'gtksize_allocateCB: ' , DbgSName ( TControl ( Data ) ) , ' widget=' , GetWidgetDebugReport ( Widget ) , ' fixwidget=' , DbgS ( GetFixedWidget ( Widget ) ) , ' NewSize=' , Size ^ . Width , ',' , Size ^ . Height , ' GtkPos=' , Widget ^ . allocation . x , ',' , Widget ^ . allocation . y , ',' , Widget ^ . allocation . width , 'x' , Widget ^ . allocation . height , ' LCLPos=' , TControl ( Data ) . Left , ',' , TControl ( Data ) . Top , ',' , TControl ( Data ) . Width , 'x' , TControl ( Data ) . Height , ' gdkwindow=' , w , 'x' , h ] )
+    {$ENDIF}
+    {$IFDEF VerboseFormPositioning}
+    if TControl ( Data ) is TCustomForm then:
+        DebugLn ( 'VFP gtksize_allocateCB: ' , TControl ( Data ) . ClassName , ' ' , dbgs ( Size ^ . X ) , ',' , dbgs ( Size ^ . Y ) )
+    {$ENDIF}
+    {$IFDEF Gtk1}
+    if GTK_WIDGET_REALIZED ( Widget ) then:
+        { The gtk sends the size messages after the resizing. Therefore the parent
       widget is already resized, but the parent resize message will be emitted
       after all its children. So, the gtk resizes in top-bottom order, just like the
       LCL. But it sends size messages in bottom-top order, which can result in
       many resizes in the LCL.
     }
-    // All resize messages between lcl and gtk1 are cached.
-    SaveSizeNotification(Widget);
-  end;
-  {$ELSE}
-    SendSizeNotificationToLCL(Widget);
-  {$ENDIF}
-end;
-
-function gtksize_allocate_client(widget: PGtkWidget; size: pGtkAllocation;
-  data: gPointer): GBoolean; cdecl;
-var
-  MainWidget: PGtkWidget;
-  ClientWidget: PGtkWidget;
-begin
-  Result := CallBackDefaultReturn;
-
-  if (Widget=nil) or (Size=nil) then ;
-  if (TObject(Data) is TWinControl) then
-  begin
-    {$IFDEF VerboseSizeMsg}
-    DebugLn('gtksize_allocate_client: ',
-      TControl(Data).Name,':',TControl(Data).ClassName,
-      ' widget=',DbgS(Widget),
-      ' NewSize=',dbgs(Size^.Width),',',dbgs(Size^.Height),
-      ' Allocation='+dbgs(widget^.Allocation.Width)+'x'+dbgs(Widget^.Allocation.Height),
-      ' Requisiton='+dbgs(widget^.Requisition.Width)+'x'+dbgs(Widget^.Requisition.Height)
-      );
+        // All resize messages between lcl and gtk1 are cached.
+        SaveSizeNotification ( Widget )
+    {$ELSE}
+    SendSizeNotificationToLCL ( Widget )
     {$ENDIF}
-    if not TWinControl(Data).HandleAllocated then begin
-      exit;
-    end;
-    MainWidget:=PGtkWidget(TWinControl(Data).Handle);
-    ClientWidget:=GetFixedWidget(MainWidget);
-    if GTK_WIDGET_REALIZED(ClientWidget) then begin
-      // the gtk resizes bottom to top, that means the
-      // inner widget (client area) is resized before the outer widget
-      // is resized. Because the LCL reads both sizes, keep this message back.
-      SaveClientSizeNotification(ClientWidget);
-    end;
-  end else begin
-    // owner is not TWinControl -> ignore
-    DebugLn('WARNING: gtksize_allocate_client: Data is not TWinControl. Data=',
-            DbgS(Data));
-    exit;
-  end;
-end;
 
-function gtkconfigureevent( widget: PGtkWidget; event : PgdkEventConfigure;
-  data: gPointer) : GBoolean; cdecl;
-var
-  Allocation : TGtkAllocation;
-begin
+function gtksize_allocate_client ( widget : PGtkWidget ; size : pGtkAllocation ; data : gPointer ) : GBoolean; cdecl:
+    var
+        MainWidget : PGtkWidget
+        ClientWidget : PGtkWidget
+    Result := CallBackDefaultReturn
 
-  { This signal is emitted for top level controls only, i.e. only controls
+    if ( Widget = nil ) or ( Size = nil ) then:
+    if ( TObject ( Data ) is TWinControl ) then:
+        {$IFDEF VerboseSizeMsg}
+        DebugLn ( 'gtksize_allocate_client: ' , TControl ( Data ) . Name , ':' , TControl ( Data ) . ClassName , ' widget=' , DbgS ( Widget ) , ' NewSize=' , dbgs ( Size ^ . Width ) , ',' , dbgs ( Size ^ . Height ) , ' Allocation=' + dbgs ( widget ^ . Allocation . Width ) + 'x' + dbgs ( Widget ^ . Allocation . Height ) , ' Requisiton=' + dbgs ( widget ^ . Requisition . Width ) + 'x' + dbgs ( Widget ^ . Requisition . Height ) )
+        {$ENDIF}
+        if not TWinControl ( Data ) . HandleAllocated then:
+            exit
+        MainWidget := PGtkWidget ( TWinControl ( Data ) . Handle )
+        ClientWidget := GetFixedWidget ( MainWidget )
+        if GTK_WIDGET_REALIZED ( ClientWidget ) then:
+            // the gtk resizes bottom to top, that means the
+            // inner widget (client area) is resized before the outer widget
+            // is resized. Because the LCL reads both sizes, keep this message back.
+            SaveClientSizeNotification ( ClientWidget )
+    else:
+        // owner is not TWinControl -> ignore
+        DebugLn ( 'WARNING: gtksize_allocate_client: Data is not TWinControl. Data=' , DbgS ( Data ) )
+        exit
+
+function gtkconfigureevent ( widget : PGtkWidget ; event : PgdkEventConfigure ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Allocation : TGtkAllocation
+
+    { This signal is emitted for top level controls only, i.e. only controls
     that are not children. Thus, we register this event only for forms.
     This event is fired when the form is sized, moved or changes Z order.
   }
 
-  FillChar(Allocation,SizeOf(TGtkAllocation),0);
-  with Allocation do begin
-    X:= Event^.X;
-    Y:= Event^.Y;
-    Width:= Event^.Width;
-    Height:= Event^.Height;
-  end;
-  Result:= gtksize_allocateCB( Widget, @Allocation, Data);
-end;
+    FillChar ( Allocation , SizeOf ( TGtkAllocation ) , 0 )
+    with Allocation do:
+        X := Event ^ . X
+        Y := Event ^ . Y
+        Width := Event ^ . Width
+        Height := Event ^ . Height
+    Result := gtksize_allocateCB ( Widget , @ Allocation , Data )
 
-function gtkInsertText(widget: PGtkWidget; char : pChar;
-  NewTextLength : Integer; Position : pgint; data: gPointer) : GBoolean; cdecl;
-var
-  Memo: TCustomMemo;
-  CurrLength, CutLength: integer;
-begin
-  Result := CallBackDefaultReturn;
+function gtkInsertText ( widget : PGtkWidget ; char : pChar ; NewTextLength : Integer ; Position : pgint ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Memo : TCustomMemo
+        CurrLength , CutLength : integer
+    Result := CallBackDefaultReturn
 
-  { GTK does not provide its own max. length for memos
+    { GTK does not provide its own max. length for memos
     we have to do our own. }
 
-  if TObject(Data) is TCustomMemo then begin
-    if (NewTextLength = 1) and (char^ = #13) and (LineEnding = #10) then
-      char^ := #10;
-    Memo:= TCustomMemo(Data);
-    if Memo.MaxLength <= 0 then Exit;
+    if TObject ( Data ) is TCustomMemo then:
+        if ( NewTextLength = 1 ) and ( char ^ = #13 ) and ( LineEnding = #10 ) then:
+            char ^ := #10
+        Memo := TCustomMemo ( Data )
+        if Memo . MaxLength <= 0 then:
+            Exit
 
-    CurrLength:= gtk_text_get_length(PGtkText(widget));
-    if CurrLength + NewTextLength <= Memo.MaxLength then Exit;
+        CurrLength := gtk_text_get_length ( PGtkText ( widget ) )
+        if CurrLength + NewTextLength <= Memo . MaxLength then:
+            Exit
 
-    CutLength:= CurrLength + NewTextLength - Memo.MaxLength;
+        CutLength := CurrLength + NewTextLength - Memo . MaxLength
 
-    if NewTextLength - CutLength > 0 then
-      gtk_editable_insert_text(PGtkEditable(widget), char,
-                               NewTextLength - CutLength, Position);
+        if NewTextLength - CutLength > 0 then:
+            gtk_editable_insert_text ( PGtkEditable ( widget ) , char , NewTextLength - CutLength , Position )
 
-    g_signal_stop_emission_by_name(PGtkObject(widget), 'insert_text');
-  end;
-  if TObject(Data) is TCustomEdit then
-    if (NewTextLength = 1) and (char^ = #13) then
-      g_signal_stop_emission_by_name(PGtkObject(widget), 'insert_text');
-end;
+        g_signal_stop_emission_by_name ( PGtkObject ( widget ) , 'insert_text' )
+    if TObject ( Data ) is TCustomEdit then:
+        if ( NewTextLength = 1 ) and ( char ^ = #13 ) then:
+            g_signal_stop_emission_by_name ( PGtkObject ( widget ) , 'insert_text' )
 
-function gtkSetEditable( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  EventTrace('Set Editable', data);
-  if (Widget=nil) then ;
-  Mess.msg := LM_SETEDITABLE;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkSetEditable ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    EventTrace ( 'Set Editable' , data )
+    if ( Widget = nil ) then:
+    Mess . msg := LM_SETEDITABLE
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkMoveWord( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-   Mess : TLMessage;
-begin
-  EventTrace('Move Word', data);
-  if (Widget=nil) then ;
-  Mess.msg := LM_MOVEWORD;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkMoveWord ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    EventTrace ( 'Move Word' , data )
+    if ( Widget = nil ) then:
+    Mess . msg := LM_MOVEWORD
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkMovePage( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  EventTrace('Move Page', data);
-  if (Widget=nil) then ;
-  Mess.msg := LM_MOVEPAGE;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkMovePage ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    EventTrace ( 'Move Page' , data )
+    if ( Widget = nil ) then:
+    Mess . msg := LM_MOVEPAGE
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkMoveToRow( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  EventTrace('Move To Row!!', data);
-  if (Widget=nil) then ;
-  Mess.msg := LM_MOVETOROW;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkMoveToRow ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    EventTrace ( 'Move To Row!!' , data )
+    if ( Widget = nil ) then:
+    Mess . msg := LM_MOVETOROW
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkMoveToColumn( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  EventTrace('MoveToColumn', data);
-  if (Widget=nil) then ;
-  Mess.msg := LM_MOVETOCOLUMN;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkMoveToColumn ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    EventTrace ( 'MoveToColumn' , data )
+    if ( Widget = nil ) then:
+    Mess . msg := LM_MOVETOCOLUMN
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkKillChar( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  EventTrace('Kill Char', data);
-  if (Widget=nil) then ;
-  Mess.msg := LM_KILLCHAR;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkKillChar ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    EventTrace ( 'Kill Char' , data )
+    if ( Widget = nil ) then:
+    Mess . msg := LM_KILLCHAR
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkKillWord( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  EventTrace('Kill Word', data);
-  if (Widget=nil) then ;
-  Mess.msg := LM_KILLWORD;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkKillWord ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    EventTrace ( 'Kill Word' , data )
+    if ( Widget = nil ) then:
+    Mess . msg := LM_KILLWORD
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkKillLine( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  EventTrace('Kill Line', data);
-  if (Widget=nil) then ;
-  Mess.msg := LM_KILLLINE;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkKillLine ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    EventTrace ( 'Kill Line' , data )
+    if ( Widget = nil ) then:
+    Mess . msg := LM_KILLLINE
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkCutToClip( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-  {$IFDEF GTK2}
-  Info: PWidgetInfo;
-  {$ENDIF}
-begin
-  EventTrace('Cut to clip', data);
-  if (Widget=nil) then ;
-  {$IFDEF GTK2}
-  if (gtk_major_version = 2) and (gtk_minor_version < 17) then
-  begin
-    if (Widget <> nil) and (GTK_IS_ENTRY(Widget)) then
-    begin
-      Info := GetWidgetInfo(Widget, False);
-      include(Info^.Flags, wwiInvalidEvent);
-    end;
-  end;
-  {$ENDIF}
-  Mess.msg := LM_CUT;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkCutToClip ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+        {$IFDEF GTK2}
+        Info : PWidgetInfo
+        {$ENDIF}
+    EventTrace ( 'Cut to clip' , data )
+    if ( Widget = nil ) then:
+    {$IFDEF GTK2}
+    if ( gtk_major_version = 2 ) and ( gtk_minor_version < 17 ) then:
+        if ( Widget <> nil ) and ( GTK_IS_ENTRY ( Widget ) ) then:
+            Info := GetWidgetInfo ( Widget , False )
+            include ( Info ^ . Flags , wwiInvalidEvent )
+    {$ENDIF}
+    Mess . msg := LM_CUT
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkCopyToClip( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  EventTrace('Copy to Clip', data);
-  if (Widget=nil) then ;
-  Mess.msg := LM_COPY;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkCopyToClip ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    EventTrace ( 'Copy to Clip' , data )
+    if ( Widget = nil ) then:
+    Mess . msg := LM_COPY
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkPasteFromClip( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-  {$IFDEF GTK2}
-  Info: PWidgetInfo;
-  {$ENDIF}
-begin
-  EventTrace('Paste from clip', data);
-  if (Widget=nil) then ;
-  {$IFDEF GTK2}
-  if (gtk_major_version = 2) and (gtk_minor_version < 17) then
-  begin
-    if (Widget <> nil) and (GTK_IS_ENTRY(Widget)) then
-    begin
-      Info := GetWidgetInfo(Widget, False);
-      include(Info^.Flags, wwiInvalidEvent);
-    end;
-  end;
-  {$ENDIF}
-  Mess.msg := LM_PASTE;
-  Result:= DeliverMessage(Data, Mess) = 0;
-end;
+function gtkPasteFromClip ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+        {$IFDEF GTK2}
+        Info : PWidgetInfo
+        {$ENDIF}
+    EventTrace ( 'Paste from clip' , data )
+    if ( Widget = nil ) then:
+    {$IFDEF GTK2}
+    if ( gtk_major_version = 2 ) and ( gtk_minor_version < 17 ) then:
+        if ( Widget <> nil ) and ( GTK_IS_ENTRY ( Widget ) ) then:
+            Info := GetWidgetInfo ( Widget , False )
+            include ( Info ^ . Flags , wwiInvalidEvent )
+    {$ENDIF}
+    Mess . msg := LM_PASTE
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-function gtkValueChanged(widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  Mess : TLMessage;
-begin
-  Result := CallBackDefaultReturn;
-  EventTrace('Value changed', data);
-  Mess.msg := LM_CHANGED;
-  DeliverMessage(Data, Mess);
-end;
+function gtkValueChanged ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+    Result := CallBackDefaultReturn
+    EventTrace ( 'Value changed' , data )
+    Mess . msg := LM_CHANGED
+    DeliverMessage ( Data , Mess )
 
 {------------------------------------------------------------------------------
   Method: gtkTimerCB
@@ -2269,319 +1928,291 @@ end;
            gtk_timeout_remove so we have to dispose data here & return 0
            (s.a. KillTimer).
  ------------------------------------------------------------------------------}
-function gtkTimerCB(Data: gPointer): {$IFDEF Gtk2}gBoolean{$ELSE}gint{$ENDIF}; cdecl;
-var
-  TimerInfo: PGtkITimerinfo;
-begin
-  EventTrace ('TimerCB', nil);
-  Result := GdkFalse;  // assume: timer will stop
+function gtkTimerCB ( Data : gPointer ) : {$IFDEF Gtk2} gBoolean {$ELSE} gint {$ENDIF}; cdecl:
+    var
+        TimerInfo : PGtkITimerinfo
+    EventTrace ( 'TimerCB' , nil )
+    Result := GdkFalse
+    // assume: timer will stop
 
-  TimerInfo:=PGtkITimerinfo(Data);
+    TimerInfo := PGtkITimerinfo ( Data )
 
-  if (FTimerData=nil) or (FTimerData.IndexOf(Data)<0) then begin
-    {$IFDEF VerboseTimer}
-    DebugLn('gtkTimerCB Timer was killed: TimerInfo=',DbgS(TimerInfo));
+    if ( FTimerData = nil ) or ( FTimerData . IndexOf ( Data ) < 0 ) then:
+        {$IFDEF VerboseTimer}
+        DebugLn ( 'gtkTimerCB Timer was killed: TimerInfo=' , DbgS ( TimerInfo ) )
+        {$ENDIF}
+        // timer was killed
+        Result := GdkFalse
+        // stop timer
+    else:
+        {$IFDEF VerboseTimer}
+        DebugLn ( 'gtkTimerCB Timer Event: TimerInfo=' , DbgS ( TimerInfo ) )
+        {$ENDIF}
+        if TimerInfo ^ . TimerFunc <> nil then:
+            // Call users timer function
+            //DebugLn(['gtkTimerCB ']);
+            TimerInfo ^ . TimerFunc
+            Result := GdkTrue
+            // timer will go on
+        else:
+            Result := GdkFalse
+            // stop timer
+
+    if ( Result <> GdkFalse ) and ( FTimerData . IndexOf ( Data ) < 0 ) then:
+        // timer was killed
+        // -> stop timer
+        Result := GdkFalse
+
+    if Result = GdkFalse then:
+        {$IFDEF VerboseTimer}
+        DebugLn ( 'gtkTimerCB Timer was STOPPED: TimerInfo=' , DbgS ( TimerInfo ) )
+        {$ENDIF}
+        // timer will be stopped
+        // -> free timer data, if not already done
+        if ( FTimerData <> nil ) and ( FTimerData . IndexOf ( Data ) >= 0 ) then:
+            FTimerData . Remove ( Data )
+            Dispose ( TimerInfo )
+            // free memory with timer data
+
+function gtkFocusInNotifyCB ( widget : PGtkWidget ; event : PGdkEvent ; data : gpointer ) : GBoolean; cdecl:
+    var
+        MessI : TLMEnter
+    Result := CallBackDefaultReturn
+    //DebugLn('[gtkFocusInNotifyCB] ',TControl(data).Name,':',TObject(data).ClassName);
+    {$IFDEF EventTrace}
+    EventTrace ( 'FocusInNotify (alias Enter)' , data )
     {$ENDIF}
-    // timer was killed
-    Result:=GdkFalse; // stop timer
-  end else begin
-    {$IFDEF VerboseTimer}
-    DebugLn('gtkTimerCB Timer Event: TimerInfo=',DbgS(TimerInfo));
+
+    if ( Event = nil ) then:
+    if csDesigning in TControl ( Data ) . ComponentState then:
+        // stop the signal, so that the widget does not auto react
+        g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'focus-in-event' )
+
+    MessI . msg := LM_Enter
+    DeliverMessage ( Data , MessI )
+
+function gtkFocusOutNotifyCB ( widget : PGtkWidget ; event : PGdkEvent ; data : gpointer ) : GBoolean; cdecl:
+    var
+        MessI : TLMExit
+    Result := CallBackDefaultReturn
+    //DebugLn('[gtkFocusOutNotifyCB] ',TControl(data).Name,':',TObject(data).ClassName);
+    {$IFDEF EventTrace}
+    EventTrace ( 'FocusOutNotify (alias Exit)' , data )
     {$ENDIF}
-    if TimerInfo^.TimerFunc <> nil
-    then begin
-      // Call users timer function
-      //DebugLn(['gtkTimerCB ']);
-      TimerInfo^.TimerFunc;
-      Result:=GdkTrue; // timer will go on
-    end
-    else begin
-      Result := GdkFalse; // stop timer
-    end;
-  end;
 
-  if (Result<>GdkFalse) and (FTimerData.IndexOf(Data)<0) then begin
-    // timer was killed
-    // -> stop timer
-    Result:=GdkFalse;
-  end;
+    if ( Event = nil ) then:
+    if csDesigning in TControl ( Data ) . ComponentState then:
+        // stop the signal, so that the widget does not auto react
+        g_signal_stop_emission_by_name ( PGTKObject ( Widget ) , 'focus-out-event' )
 
-  if Result=GdkFalse then begin
-    {$IFDEF VerboseTimer}
-    DebugLn('gtkTimerCB Timer was STOPPED: TimerInfo=',DbgS(TimerInfo));
-    {$ENDIF}
-    // timer will be stopped
-    // -> free timer data, if not already done
-    if (FTimerData<>nil) and (FTimerData.IndexOf(Data)>=0) then begin
-      FTimerData.Remove(Data);
-      Dispose (TimerInfo);     // free memory with timer data
-    end;
-  end;
-end;
-
-function gtkFocusInNotifyCB (widget : PGtkWidget; event : PGdkEvent;
-  data : gpointer) : GBoolean; cdecl;
-var
-  MessI : TLMEnter;
-begin
-  Result := CallBackDefaultReturn;
-  //DebugLn('[gtkFocusInNotifyCB] ',TControl(data).Name,':',TObject(data).ClassName);
-  {$IFDEF EventTrace}
-  EventTrace ('FocusInNotify (alias Enter)', data);
-  {$ENDIF}
-
-  if (Event=nil) then ;
-  if csDesigning in TControl(Data).ComponentState then begin
-    // stop the signal, so that the widget does not auto react
-    g_signal_stop_emission_by_name(PGTKObject(Widget),'focus-in-event');
-  end;
-
-  MessI.msg := LM_Enter;
-  DeliverMessage(Data, MessI);
-end;
-
-function gtkFocusOutNotifyCB (widget : PGtkWidget; event : PGdkEvent;
-  data : gpointer) : GBoolean; cdecl;
-var
-  MessI : TLMExit;
-begin
-  Result := CallBackDefaultReturn;
-  //DebugLn('[gtkFocusOutNotifyCB] ',TControl(data).Name,':',TObject(data).ClassName);
-  {$IFDEF EventTrace}
-  EventTrace ('FocusOutNotify (alias Exit)', data);
-  {$ENDIF}
-
-  if (Event=nil) then ;
-  if csDesigning in TControl(Data).ComponentState then begin
-    // stop the signal, so that the widget does not auto react
-    g_signal_stop_emission_by_name(PGTKObject(Widget),'focus-out-event');
-  end;
-
-  MessI.msg := LM_Exit;
-  DeliverMessage(Data, MessI);
-end;
+    MessI . msg := LM_Exit
+    DeliverMessage ( Data , MessI )
 
 {$IFDEF gtk1}
-function gtk_range_get_update_policy(range: PGTKRange): TGtkUpdateType;
-begin
-  result := policy(Range^);
-end;
+function gtk_range_get_update_policy ( range : PGTKRange ) : TGtkUpdateType:
+    result := policy ( Range ^ )
 {$ENDIF}
 
-function get_gtk_scroll_type(range: PGTKRange): TGtkScrollType;
-{$IFNDEF gtk1}
-type
-  TUnOpaqueTimer=record
-    timeout_id: guint;
-    ScrollType: TGTkScrollType;
-  end;
-  PUnOpaqueTimer=^TUnopaqueTimer;
-{$ENDIF}
-begin
-{$IFDEF gtk1}
-  Result := Scroll_type(Range^);
-{$ELSE}
-  if (gtk_major_version=2) and (gtk_minor_version<6) and
-     (Range^.Timer<>nil) then
-    { gtk2 pre gtk2.6 ONLY, tested gtk2.0.
+function get_gtk_scroll_type ( range : PGTKRange ) : TGtkScrollType:
+    {$IFNDEF gtk1}
+    type
+        TUnOpaqueTimer = record:
+            timeout_id : guint
+            ScrollType : TGTkScrollType
+        PUnOpaqueTimer = ^ TUnopaqueTimer
+        {$ENDIF}
+    {$IFDEF gtk1}
+    Result := Scroll_type ( Range ^ )
+    {$ELSE}
+    if ( gtk_major_version = 2 ) and ( gtk_minor_version < 6 ) and ( Range ^ . Timer <> nil ) then:
+        { gtk2 pre gtk2.6 ONLY, tested gtk2.0.
       Later versions (gtk2.6+) have a change-value signal that includes scrolltype anyways }
 
-    Result := PUnOpaqueTimer(Range^.Timer)^.ScrollType
-  else
-    Result := GTK_SCROLL_NONE;
-{$ENDIF}
-end;
+        Result := PUnOpaqueTimer ( Range ^ . Timer ) ^ . ScrollType
+    else:
+        Result := GTK_SCROLL_NONE
+    {$ENDIF}
 
 {$IFDEF VerboseGtkScrollbars}
-procedure DebugScrollStyle(Scroll: LongInt);
-begin
-  DbgOut('TYPE=');
-  case Scroll of
-    GTK_SCROLL_NONE: DbgOut('GTK_SCROLL_NONE ');
-    GTK_SCROLL_STEP_BACKWARD: DbgOut('GTK_SCROLL_STEP_BACKWARD ');
-    GTK_SCROLL_STEP_FORWARD: DbgOut('GTK_SCROLL_STEP_FORWARD ');
-    GTK_SCROLL_PAGE_BACKWARD: DbgOut('GTK_SCROLL_PAGE_BACKWARD ');
-    GTK_SCROLL_PAGE_FORWARD: DbgOut('GTK_SCROLL_PAGE_FORWARD ');
-    GTK_SCROLL_JUMP: DbgOut('GTK_SCROLL_JUMP ');
-    {$ifdef gtk2}
-    GTK_SCROLL_STEP_UP: DbgOut('GTK_SCROLL_STEP_UP');
-    GTK_SCROLL_STEP_DOWN: DbgOut('GTK_SCROLL_STEP_DOWN');
-    GTK_SCROLL_PAGE_UP: DbgOut('GTK_SCROLL_PAGE_UP');
-    GTK_SCROLL_PAGE_DOWN: DbgOut('GTK_SCROLL_PAGE_DOWN');
-    GTK_SCROLL_STEP_LEFT: DbgOut('GTK_SCROLL_STEP_LEFT');
-    GTK_SCROLL_STEP_RIGHT: DbgOut('GTK_SCROLL_STEP_RIGHT');
-    GTK_SCROLL_PAGE_LEFT: DbgOut('GTK_SCROLL_PAGE_LEFT');
-    GTK_SCROLL_PAGE_RIGHT: DbgOut('GTK_SCROLL_PAGE_RIGHT');
-    GTK_SCROLL_START: DbgOut('GTK_SCROLL_START');
-    GTK_SCROLL_END: DbgOut('GTK_SCROLL_END');
-    {$endif}
-    else
-      DbgOut(IntToStr(Scroll), '->?');
-  end;
-end;
+procedure DebugScrollStyle ( Scroll : LongInt ):
+    DbgOut ( 'TYPE=' )
+    case Scroll of:
+        GTK_SCROLL_NONE:
+            DbgOut ( 'GTK_SCROLL_NONE ' )
+        GTK_SCROLL_STEP_BACKWARD:
+            DbgOut ( 'GTK_SCROLL_STEP_BACKWARD ' )
+        GTK_SCROLL_STEP_FORWARD:
+            DbgOut ( 'GTK_SCROLL_STEP_FORWARD ' )
+        GTK_SCROLL_PAGE_BACKWARD:
+            DbgOut ( 'GTK_SCROLL_PAGE_BACKWARD ' )
+        GTK_SCROLL_PAGE_FORWARD:
+            DbgOut ( 'GTK_SCROLL_PAGE_FORWARD ' )
+        GTK_SCROLL_JUMP:
+            DbgOut ( 'GTK_SCROLL_JUMP ' )
+        {$ifdef gtk2}
+        GTK_SCROLL_STEP_UP:
+            DbgOut ( 'GTK_SCROLL_STEP_UP' )
+        GTK_SCROLL_STEP_DOWN:
+            DbgOut ( 'GTK_SCROLL_STEP_DOWN' )
+        GTK_SCROLL_PAGE_UP:
+            DbgOut ( 'GTK_SCROLL_PAGE_UP' )
+        GTK_SCROLL_PAGE_DOWN:
+            DbgOut ( 'GTK_SCROLL_PAGE_DOWN' )
+        GTK_SCROLL_STEP_LEFT:
+            DbgOut ( 'GTK_SCROLL_STEP_LEFT' )
+        GTK_SCROLL_STEP_RIGHT:
+            DbgOut ( 'GTK_SCROLL_STEP_RIGHT' )
+        GTK_SCROLL_PAGE_LEFT:
+            DbgOut ( 'GTK_SCROLL_PAGE_LEFT' )
+        GTK_SCROLL_PAGE_RIGHT:
+            DbgOut ( 'GTK_SCROLL_PAGE_RIGHT' )
+        GTK_SCROLL_START:
+            DbgOut ( 'GTK_SCROLL_START' )
+        GTK_SCROLL_END:
+            DbgOut ( 'GTK_SCROLL_END' )
+        {$endif}
+        else:
+            DbgOut ( IntToStr ( Scroll ) , '->?' )
 {$ENDIF VerboseGtkScrollbars}
 
-function ScrollTypeToSbCode(IsVertSB: boolean; ScrollType: TGtkScrollType;
-                            UpdatePolicy: TGtkUpdateType): Integer;
-begin
-  case ScrollType of
-    GTK_SCROLL_STEP_BACKWARD:
-      if IsVertSB then
-        Result := SB_LINEUP
-      else
-        Result := SB_LINELEFT;
-    GTK_SCROLL_STEP_FORWARD:
-      if IsVertSB then
-        Result := SB_LINEDOWN
-      else
-        Result := SB_LINERIGHT;
-    GTK_SCROLL_PAGE_BACKWARD:
-      if IsVertSB then
-        Result := SB_PAGEUP
-      else
-        Result := SB_PAGELEFT;
-    GTK_SCROLL_PAGE_FORWARD:
-      if IsVertSB then
-        Result := SB_PAGEDOWN
-      else
-        Result := SB_PAGERIGHT;
-    {$ifdef GTK2}
-    GTK_SCROLL_STEP_UP:
-      Result := SB_LINEUP;
-    GTK_SCROLL_STEP_DOWN:
-      Result := SB_LINEDOWN;
-    GTK_SCROLL_PAGE_UP:
-      Result := SB_PAGEUP;
-    GTK_SCROLL_PAGE_DOWN:
-      Result := SB_PAGEDOWN;
-    GTK_SCROLL_STEP_LEFT:
-      Result := SB_LINELEFT;
-    GTK_SCROLL_STEP_RIGHT:
-      Result := SB_LINERIGHT;
-    GTK_SCROLL_PAGE_LEFT:
-      Result := SB_PAGELEFT;
-    GTK_SCROLL_PAGE_RIGHT:
-      Result := SB_PAGERIGHT;
-    GTK_SCROLL_START:
-      if IsVertSB then
-        Result := SB_TOP
-      else
-        Result := SB_LEFT;
-    GTK_SCROLL_END:
-      if IsVertSB then
-        Result := SB_BOTTOM
-      else
-        Result := SB_RIGHT;
-    {$endif}
-    else
-      begin
-        {$IFDEF VerboseGtkScrollbars}
-        debugln('ScrollTypeToSbCode: Scroll_type=', IntToStr(ScrollType));
-        {$Endif}
-        if UpdatePolicy=GTK_UPDATE_CONTINUOUS then
-          Result := SB_THUMBTRACK
-        else
-          Result := SB_THUMBPOSITION;
-      end;
-  end;
-end;
+function ScrollTypeToSbCode ( IsVertSB : boolean ; ScrollType : TGtkScrollType ; UpdatePolicy : TGtkUpdateType ) : Integer:
+    case ScrollType of:
+        GTK_SCROLL_STEP_BACKWARD:
+            if IsVertSB then:
+                Result := SB_LINEUP
+            else:
+                Result := SB_LINELEFT
+        GTK_SCROLL_STEP_FORWARD:
+            if IsVertSB then:
+                Result := SB_LINEDOWN
+            else:
+                Result := SB_LINERIGHT
+        GTK_SCROLL_PAGE_BACKWARD:
+            if IsVertSB then:
+                Result := SB_PAGEUP
+            else:
+                Result := SB_PAGELEFT
+        GTK_SCROLL_PAGE_FORWARD:
+            if IsVertSB then:
+                Result := SB_PAGEDOWN
+            else:
+                Result := SB_PAGERIGHT
+        {$ifdef GTK2}
+        GTK_SCROLL_STEP_UP:
+            Result := SB_LINEUP
+        GTK_SCROLL_STEP_DOWN:
+            Result := SB_LINEDOWN
+        GTK_SCROLL_PAGE_UP:
+            Result := SB_PAGEUP
+        GTK_SCROLL_PAGE_DOWN:
+            Result := SB_PAGEDOWN
+        GTK_SCROLL_STEP_LEFT:
+            Result := SB_LINELEFT
+        GTK_SCROLL_STEP_RIGHT:
+            Result := SB_LINERIGHT
+        GTK_SCROLL_PAGE_LEFT:
+            Result := SB_PAGELEFT
+        GTK_SCROLL_PAGE_RIGHT:
+            Result := SB_PAGERIGHT
+        GTK_SCROLL_START:
+            if IsVertSB then:
+                Result := SB_TOP
+            else:
+                Result := SB_LEFT
+        GTK_SCROLL_END:
+            if IsVertSB then:
+                Result := SB_BOTTOM
+            else:
+                Result := SB_RIGHT
+        {$endif}
+        else:
+            {$IFDEF VerboseGtkScrollbars}
+            debugln ( 'ScrollTypeToSbCode: Scroll_type=' , IntToStr ( ScrollType ) )
+            {$Endif}
+            if UpdatePolicy = GTK_UPDATE_CONTINUOUS then:
+                Result := SB_THUMBTRACK
+            else:
+                Result := SB_THUMBPOSITION
 
-function GTKHScrollCB(Adjustment: PGTKAdjustment; data: GPointer): GBoolean; cdecl;
-var
-  Msg: TLMHScroll;
-  Scroll: PGtkRange;
-  ScrollType: TGtkScrollType;
-begin
-  Result := CallBackDefaultReturn;
-  //DebugLn(Format('Trace:[GTKHScrollCB] Value: %d', [RoundToInt(Adjustment^.Value)]));
-  Scroll := PgtkRange(gtk_object_get_data(PGTKObject(Adjustment), odnScrollBar));
-  if Scroll<>nil then begin
-    Msg.Msg := LM_HSCROLL;
-    with Msg do begin
-      Pos := Round(Adjustment^.Value);
-      if Pos < High(SmallPos)
-      then SmallPos := Pos
-      else SmallPos := High(SmallPos);
-      ScrollBar := HWND(PtrUInt(Scroll));
-      ScrollType := get_gtk_scroll_type(Scroll);
-      ScrollCode := ScrollTypeToSbCode(False, ScrollType,
-                                       gtk_range_get_update_policy(Scroll));
-    end;
-    DeliverMessage(Data, Msg);
-  end;
-end;
+function GTKHScrollCB ( Adjustment : PGTKAdjustment ; data : GPointer ) : GBoolean; cdecl:
+    var
+        Msg : TLMHScroll
+        Scroll : PGtkRange
+        ScrollType : TGtkScrollType
+    Result := CallBackDefaultReturn
+    //DebugLn(Format('Trace:[GTKHScrollCB] Value: %d', [RoundToInt(Adjustment^.Value)]));
+    Scroll := PgtkRange ( gtk_object_get_data ( PGTKObject ( Adjustment ) , odnScrollBar ) )
+    if Scroll <> nil then:
+        Msg . Msg := LM_HSCROLL
+        with Msg do:
+            Pos := Round ( Adjustment ^ . Value )
+            if Pos < High ( SmallPos ) then:
+                SmallPos := Pos
+            else:
+                SmallPos := High ( SmallPos )
+            ScrollBar := HWND ( PtrUInt ( Scroll ) )
+            ScrollType := get_gtk_scroll_type ( Scroll )
+            ScrollCode := ScrollTypeToSbCode ( False , ScrollType , gtk_range_get_update_policy ( Scroll ) )
+        DeliverMessage ( Data , Msg )
 
-function GTKVScrollCB(Adjustment: PGTKAdjustment; data: GPointer): GBoolean; cdecl;
-var
-  Msg: TLMVScroll;
-  Scroll: PGtkRange;
-  ScrollType: TGtkScrollType;
-begin
-  //TODO: implement SB_THUMBPOSITION message after track is finished
+function GTKVScrollCB ( Adjustment : PGTKAdjustment ; data : GPointer ) : GBoolean; cdecl:
+    var
+        Msg : TLMVScroll
+        Scroll : PGtkRange
+        ScrollType : TGtkScrollType
+    //TODO: implement SB_THUMBPOSITION message after track is finished
 
-  Result := CallBackDefaultReturn;
-  //DebugLn(Format('Trace:[GTKVScrollCB] Value: %d', [RoundToInt(Adjustment^.Value)]));
-  Scroll := PgtkRange(gtk_object_get_data(PGTKObject(Adjustment), odnScrollBar));
-  if Scroll<>nil then begin
-    Msg.Msg := LM_VSCROLL;
-    with Msg do begin
-      Pos := Round(Adjustment^.Value);
-      if Pos < High(SmallPos)
-      then SmallPos := Pos
-      else SmallPos := High(SmallPos);
-      //DebugLn('GTKVScrollCB A Adjustment^.Value=',dbgs(Adjustment^.Value),' SmallPos=',dbgs(SmallPos));
-      ScrollBar := HWND(PtrUInt(Scroll));
-      ScrollType := get_gtk_scroll_type(Scroll);
-      // GTK1 has a bug with wheel mouse. It sometimes gives the wrong direction.
-      ScrollCode := ScrollTypeToSbCode(True, ScrollType,
-                                       gtk_range_get_update_policy(Scroll));
-      //DebugLn('GTKVScrollCB B Adjustment^.Value=',dbgs(Adjustment^.Value),' ScrollCode=',dbgs(ScrollCode),' ScrollType=',dbgs(ScrollType));
-    end;
-    DeliverMessage(Data, Msg);
-  end;
-end;
+    Result := CallBackDefaultReturn
+    //DebugLn(Format('Trace:[GTKVScrollCB] Value: %d', [RoundToInt(Adjustment^.Value)]));
+    Scroll := PgtkRange ( gtk_object_get_data ( PGTKObject ( Adjustment ) , odnScrollBar ) )
+    if Scroll <> nil then:
+        Msg . Msg := LM_VSCROLL
+        with Msg do:
+            Pos := Round ( Adjustment ^ . Value )
+            if Pos < High ( SmallPos ) then:
+                SmallPos := Pos
+            else:
+                SmallPos := High ( SmallPos )
+            //DebugLn('GTKVScrollCB A Adjustment^.Value=',dbgs(Adjustment^.Value),' SmallPos=',dbgs(SmallPos));
+            ScrollBar := HWND ( PtrUInt ( Scroll ) )
+            ScrollType := get_gtk_scroll_type ( Scroll )
+            // GTK1 has a bug with wheel mouse. It sometimes gives the wrong direction.
+            ScrollCode := ScrollTypeToSbCode ( True , ScrollType , gtk_range_get_update_policy ( Scroll ) )
+            //DebugLn('GTKVScrollCB B Adjustment^.Value=',dbgs(Adjustment^.Value),' ScrollCode=',dbgs(ScrollCode),' ScrollType=',dbgs(ScrollType));
+        DeliverMessage ( Data , Msg )
 
 {$ifdef gtk2}
-function Gtk2RangeScrollCB(ARange: PGtkRange; AScrollType: TGtkScrollType;
-                  AValue: gdouble; AWidgetInfo: PWidgetInfo): gboolean; cdecl;
-var
-  Msg: TLMVScroll;
-  MaxValue: gdouble;
-begin
-  Result := CallBackDefaultReturn;
+function Gtk2RangeScrollCB ( ARange : PGtkRange ; AScrollType : TGtkScrollType ; AValue : gdouble ; AWidgetInfo : PWidgetInfo ) : gboolean; cdecl:
+    var
+        Msg : TLMVScroll
+        MaxValue : gdouble
+    Result := CallBackDefaultReturn
 
-  //DebugLn(Format('Trace:[Gtk2RangeScrollCB] Value: %d', [RoundToInt(AValue)]));
-  if G_OBJECT_TYPE(ARange) = gtk_hscrollbar_get_type then
-    Msg.Msg := LM_HSCROLL
-  else
-    Msg.Msg := LM_VSCROLL;
+    //DebugLn(Format('Trace:[Gtk2RangeScrollCB] Value: %d', [RoundToInt(AValue)]));
+    if G_OBJECT_TYPE ( ARange ) = gtk_hscrollbar_get_type then:
+        Msg . Msg := LM_HSCROLL
+    else:
+        Msg . Msg := LM_VSCROLL
 
-  if (AWidgetInfo^.LCLObject is TScrollingWinControl) then
-  begin
-    if ARange^.adjustment^.page_size > 0 then
-      MaxValue := ARange^.adjustment^.upper - ARange^.adjustment^.page_size
-    else
-      MaxValue := ARange^.adjustment^.upper;
-    if (AValue > MaxValue) or (AValue < ARange^.adjustment^.lower) then
-    begin
-      Result := not Result;
-      AValue := MaxValue;
-    end;
-  end;
+    if ( AWidgetInfo ^ . LCLObject is TScrollingWinControl ) then:
+        if ARange ^ . adjustment ^ . page_size > 0 then:
+            MaxValue := ARange ^ . adjustment ^ . upper - ARange ^ . adjustment ^ . page_size
+        else:
+            MaxValue := ARange ^ . adjustment ^ . upper
+        if ( AValue > MaxValue ) or ( AValue < ARange ^ . adjustment ^ . lower ) then:
+            Result := not Result
+            AValue := MaxValue
 
-  with Msg do
-  begin
-    Pos := Round(AValue);
-    if Pos < High(SmallPos) then
-      SmallPos := Pos
-    else
-      SmallPos := High(SmallPos);
+    with Msg do:
+        Pos := Round ( AValue )
+        if Pos < High ( SmallPos ) then:
+            SmallPos := Pos
+        else:
+            SmallPos := High ( SmallPos )
 
-    ScrollBar := HWND(PtrUInt(ARange));
-    ScrollCode := GtkScrollTypeToScrollCode(AScrollType);
-  end;
-  Result := DeliverMessage(AWidgetInfo^.LCLObject, Msg) <> 0;
-end;
+        ScrollBar := HWND ( PtrUInt ( ARange ) )
+        ScrollCode := GtkScrollTypeToScrollCode ( AScrollType )
+    Result := DeliverMessage ( AWidgetInfo ^ . LCLObject , Msg ) <> 0
 {$endif}
 
 {------------------------------------------------------------------------------
@@ -2594,224 +2225,188 @@ end;
   Keeps track of which keys are pressed. The keycode is casted to a pointer and
   if it exists in the KeyStateList, it is pressed.
  ------------------------------------------------------------------------------}
-function GTKKeySnooper(Widget: PGtkWidget; Event: PGdkEventKey;
-  FuncData: gPointer): gInt; cdecl;
-var
-  KeyStateList: TFPList;
+function GTKKeySnooper ( Widget : PGtkWidget ; Event : PGdkEventKey ; FuncData : gPointer ) : gInt; cdecl:
+    var
+        KeyStateList : TFPList
 
-  procedure UpdateToggleList(const AVKeyCode: Integer);
-  begin
-    // Check for a toggle
-    // If the remove was successfull, the key was on
-    // else it was off so we should set the toggle flag
-    if KeyStateList.Remove(Pointer(PtrInt(AVKeyCode or KEYMAP_TOGGLE))) < 0
-    then KeyStateList.Add(Pointer(PtrInt(AVKeyCode or KEYMAP_TOGGLE)));
-  end;
+    procedure UpdateToggleList ( const AVKeyCode : Integer ):
+        // Check for a toggle
+        // If the remove was successfull, the key was on
+        // else it was off so we should set the toggle flag
+        if KeyStateList . Remove ( Pointer ( PtrInt ( AVKeyCode or KEYMAP_TOGGLE ) ) ) < 0 then:
+            KeyStateList . Add ( Pointer ( PtrInt ( AVKeyCode or KEYMAP_TOGGLE ) ) )
 
-  procedure UpdateList(const AVKeyCode: Integer; const APressed: Boolean);
-  begin
-    if AVKeyCode = 0 then Exit;
-    if APressed
-    then begin
-      if KeyStateList.IndexOf(Pointer(PtrInt(AVKeyCode))) < 0
-      then KeyStateList.Add(Pointer(PtrInt(AVKeyCode)));
-    end
-    else begin
-      KeyStateList.Remove(Pointer(PtrInt(AVKeyCode)));
-    end;
-  end;
+    procedure UpdateList ( const AVKeyCode : Integer ; const APressed : Boolean ):
+        if AVKeyCode = 0 then:
+            Exit
+        if APressed then:
+            if KeyStateList . IndexOf ( Pointer ( PtrInt ( AVKeyCode ) ) ) < 0 then:
+                KeyStateList . Add ( Pointer ( PtrInt ( AVKeyCode ) ) )
+        else:
+            KeyStateList . Remove ( Pointer ( PtrInt ( AVKeyCode ) ) )
 
-const
-  STATE_MAP: array[0..3] of TShiftStateEnum = (
-    ssShift,
-    ssCtrl,
-    ssAlt,
-    ssSuper
-  );
-  VK_MAP: array[0..3] of array[0..2] of Byte = (
-    // (Main key, alt key 1, alt key 2) to check
-    (VK_SHIFT, VK_LSHIFT, VK_RSHIFT),
-    (VK_CONTROL, VK_LCONTROL, VK_RCONTROL),
-    (VK_MENU, VK_LMENU, VK_RMENU),
-    (VK_LWIN, VK_RWIN, 0)
-  );
-var
-  KeyCode: Word;
-  KCInfo: TKeyCodeInfo;
-  VKey: Byte;
-  Pressed, InState: Boolean;
+    const
+        STATE_MAP : array [ 0 .. 3 ] of TShiftStateEnum = ( ssShift , ssCtrl , ssAlt , ssSuper )
+        // (Main key, alt key 1, alt key 2) to check
+        VK_MAP : array [ 0 .. 3 ] of array [ 0 .. 2 ] of Byte = ( ( VK_SHIFT , VK_LSHIFT , VK_RSHIFT ) , ( VK_CONTROL , VK_LCONTROL , VK_RCONTROL ) , ( VK_MENU , VK_LMENU , VK_RMENU ) , ( VK_LWIN , VK_RWIN , 0 ) )
+    var
+        KeyCode : Word
+        KCInfo : TKeyCodeInfo
+        VKey : Byte
+        Pressed , InState : Boolean
 
-  n: Integer;
-  ShiftState: TShiftState;
+        n : Integer
+        ShiftState : TShiftState
 
-begin
-  Result := 0;
+    Result := 0
 
-  // TODO: Remove when KeyStateList is obsolete
+    // TODO: Remove when KeyStateList is obsolete
 
-  case gdk_event_get_type(Event) of
-    GDK_KEY_PRESS: Pressed := True;
-    GDK_KEY_RELEASE: Pressed := False;
-  else
-    // not interested
-    Exit;
-  end;
+    case gdk_event_get_type ( Event ) of:
+        GDK_KEY_PRESS:
+            Pressed := True
+        GDK_KEY_RELEASE:
+            Pressed := False
+        else:
+            // not interested
+            Exit
 
-  {$ifdef gtk1}
-    KeyCode := XKeysymToKeycode(gdk_display, Event^.keyval);
-  {$else}
-    KeyCode := Event^.hardware_keycode;
-  {$endif}
-  //DebugLn('GTKKeySnooper: KeyCode=%u -> %s', [KeyCode, {$IFDEF GTK2} Event^._String {$ELSE} Event^.theString {$ENDIF}]);
-  
-  if KeyCode > High(MKeyCodeInfo)
-  then begin
-    if Pressed
-    then DebugLn('[WARNING] Key pressed with keycode (%u) larger than expected: K=0x%x S="%s"', [
-      KeyCode,
-      Event^.KeyVal,
-      {$IFDEF GTK2} Event^._String {$ELSE} Event^.theString {$ENDIF}
-    ]);
-    Exit;
-  end;
-  
-  KCInfo := MKeyCodeInfo[KeyCode];
-  if KCInfo.VKey1 = 0
-  then begin
-    if Pressed
-    then DebugLn('[WARNING] Key pressed without VKey: K=0x%x S="%s"', [
-      Event^.KeyVal,
-      {$IFDEF GTK2} Event^._String {$ELSE} Event^.theString {$ENDIF}
-    ]);
-    Exit;
-  end;
+    {$ifdef gtk1}
+    KeyCode := XKeysymToKeycode ( gdk_display , Event ^ . keyval )
+    {$else}
+    KeyCode := Event ^ . hardware_keycode
+    {$endif}
+    //DebugLn('GTKKeySnooper: KeyCode=%u -> %s', [KeyCode, {$IFDEF GTK2} Event^._String {$ELSE} Event^.theString {$ENDIF}]);
 
-  if FuncData = nil then exit;
-  KeyStateList := TObject(FuncData) as TFPList;
-  
-  ShiftState := GTKEventStateToShiftState(Event^.State);
-  
-  if (KCInfo.Flags and KCINFO_FLAG_SHIFT_XOR_NUM <> 0)
-  and ((ssShift in ShiftState) xor (ssNum in ShiftState))
-  then VKey := KCInfo.VKey2
-  else VKey := KCInfo.VKey1;
+    if KeyCode > High ( MKeyCodeInfo ) then:
+        if Pressed then:
+            DebugLn ( '[WARNING] Key pressed with keycode (%u) larger than expected: K=0x%x S="%s"' , [ KeyCode , Event ^ . KeyVal , {$IFDEF GTK2} Event ^ . _String {$ELSE} Event ^ . theString {$ENDIF} ] )
+        Exit
 
-  UpdateList(VKey, Pressed);
-  if Pressed then
-    UpdateToggleList(VKey);
+    KCInfo := MKeyCodeInfo [ KeyCode ]
+    if KCInfo . VKey1 = 0 then:
+        if Pressed then:
+            DebugLn ( '[WARNING] Key pressed without VKey: K=0x%x S="%s"' , [ Event ^ . KeyVal , {$IFDEF GTK2} Event ^ . _String {$ELSE} Event ^ . theString {$ENDIF} ] )
+        Exit
 
-  // Add special left and right codes
-  case Event^.KeyVal of
-    GDK_Key_Shift_L:   UpdateList(VK_LSHIFT,   Pressed);
-    GDK_Key_Shift_R:   UpdateList(VK_RSHIFT,   Pressed);
-    GDK_Key_Control_L: UpdateList(VK_LCONTROL, Pressed);
-    GDK_Key_Control_R: UpdateList(VK_RCONTROL, Pressed);
-    GDK_Key_Alt_L:     UpdateList(VK_LMENU,    Pressed);
-    GDK_Key_Alt_R:     UpdateList(VK_RMENU,    Pressed);
-  end;
+    if FuncData = nil then:
+        exit
+    KeyStateList := TObject ( FuncData ) as TFPList
 
-  // Recheck the list against the modifiers
-  for n := 0 to High(STATE_MAP) do
-  begin
-    // Skip our current key, since the state is updated after the event
-    if VKey = VK_MAP[n][0] then Continue;
-    if VKey = VK_MAP[n][1] then Continue;
-    if VKey = VK_MAP[n][2] then Continue;
+    ShiftState := GTKEventStateToShiftState ( Event ^ . State )
 
-    InState := STATE_MAP[n] in ShiftState;
-    UpdateList(VK_MAP[n][0], InState);
-    UpdateList(VK_MAP[n][1], InState);
-    UpdateList(VK_MAP[n][2], InState);
-  end;
+    if ( KCInfo . Flags and KCINFO_FLAG_SHIFT_XOR_NUM <> 0 ) and ( ( ssShift in ShiftState ) xor ( ssNum in ShiftState ) ) then:
+        VKey := KCInfo . VKey2
+    else:
+        VKey := KCInfo . VKey1
 
-  // if the VKey has multiple VK_codes then SHIFT distinguishes between them
-  // In that case SHIFT is not pressed
-  // On the next event the shift flag will be restored based on modifiers
-  if Pressed and ((KCInfo.Flags and KCINFO_FLAG_SHIFT_XOR_NUM) <> 0)
-  then begin
-    UpdateList(VK_SHIFT,  False);
-    UpdateList(VK_LSHIFT, False);
-    UpdateList(VK_RSHIFT, False);
-  end;
-end;
+    UpdateList ( VKey , Pressed )
+    if Pressed then:
+        UpdateToggleList ( VKey )
 
-function gtkYearChanged(Widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  MSG: TLMessage;
-begin
-  Result := CallBackDefaultReturn;
+    // Add special left and right codes
+    case Event ^ . KeyVal of:
+        GDK_Key_Shift_L:
+            UpdateList ( VK_LSHIFT , Pressed )
+        GDK_Key_Shift_R:
+            UpdateList ( VK_RSHIFT , Pressed )
+        GDK_Key_Control_L:
+            UpdateList ( VK_LCONTROL , Pressed )
+        GDK_Key_Control_R:
+            UpdateList ( VK_RCONTROL , Pressed )
+        GDK_Key_Alt_L:
+            UpdateList ( VK_LMENU , Pressed )
+        GDK_Key_Alt_R:
+            UpdateList ( VK_RMENU , Pressed )
 
-  if (Widget=nil) then ;
-  EventTrace('year changed', data);
-  MSG.Msg := LM_YEARCHANGED;
-  DeliverPostMessage(Data, MSG);
-end;
+    // Recheck the list against the modifiers
+    for n := 0 to High ( STATE_MAP ) do:
+        // Skip our current key, since the state is updated after the event
+        if VKey = VK_MAP [ n ] [ 0 ] then:
+            Continue
+        if VKey = VK_MAP [ n ] [ 1 ] then:
+            Continue
+        if VKey = VK_MAP [ n ] [ 2 ] then:
+            Continue
 
-procedure GtkDragDataReceived(widget:PGtkWidget; context:PGdkDragContext;
-  x:gint; y:gint; selection_data:PGtkSelectionData; info:guint; time:guint; Data: gPointer);cdecl;
-var
-  S: TStringList;
-  I: Integer;
-  FileName, DecodedFileName: String;
-  Files: Array of String;
-  Form: TControl;
-  Result: Boolean;
-  U: TURI;
-begin
-  //DebugLn('GtkDragDataReceived ' + PChar(selection_data^.data));
-  Result := False;
-  
-  if selection_data^.data <> nil then // data is list of uri
-  begin
-    SetLength(Files, 0);
-    S := TStringList.Create;
-    try
-      S.Text := PChar(selection_data^.data);
+        InState := STATE_MAP [ n ] in ShiftState
+        UpdateList ( VK_MAP [ n ] [ 0 ] , InState )
+        UpdateList ( VK_MAP [ n ] [ 1 ] , InState )
+        UpdateList ( VK_MAP [ n ] [ 2 ] , InState )
 
-      for I := 0 to S.Count - 1 do
-      begin
-        FileName := S[I];
+    // if the VKey has multiple VK_codes then SHIFT distinguishes between them
+    // In that case SHIFT is not pressed
+    // On the next event the shift flag will be restored based on modifiers
+    if Pressed and ( ( KCInfo . Flags and KCINFO_FLAG_SHIFT_XOR_NUM ) <> 0 ) then:
+        UpdateList ( VK_SHIFT , False )
+        UpdateList ( VK_LSHIFT , False )
+        UpdateList ( VK_RSHIFT , False )
 
-        if FileName = '' then Continue;
-        // uri = protocol://hostname/file name
-        U := ParseURI(FileName);
-        if (SameText(U.Host, 'localhost') or (U.Host = '')) and SameText(U.Protocol, 'file')
-          and URIToFileName(FileName, DecodedFileName) then // convert uri of local files to file name
-        begin
-          FileName := DecodedFileName;
-        end;
-        // otherwise: protocol and hostname are preserved!
+function gtkYearChanged ( Widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        MSG : TLMessage
+    Result := CallBackDefaultReturn
 
-        if FileName = '' then Continue;
-        SetLength(Files, Length(Files) + 1);
-        Files[High(Files)] := FileName;
-        //DebugLn('GtkDragDataReceived ' + DbgS(I) + ': ' + PChar(FileName));
-      end;
-    finally
-      S.Free;
-    end;
-    
-    if Length(Files) > 0 then
-    begin
-      Form := nil;
-      if (TObject(Data) is TWinControl) then
-        Form := (TObject(Data) as TWinControl).IntfGetDropFilesTarget;
-        
-      if Form is TCustomForm then
-        (Form as TCustomForm).IntfDropFiles(Files)
-      else
-        if (Application <> nil) and (Application.MainForm <> nil) then
-          Application.MainForm.IntfDropFiles(Files);
+    if ( Widget = nil ) then:
+    EventTrace ( 'year changed' , data )
+    MSG . Msg := LM_YEARCHANGED
+    DeliverPostMessage ( Data , MSG )
 
-      if Application <> nil then
-        Application.IntfDropFiles(Files);
-        
-      Result := True;
-    end;
-  end;
-  
-  gtk_drag_finish(Context, Result, false, time);
-end;
+procedure GtkDragDataReceived ( widget : PGtkWidget ; context : PGdkDragContext ; x : gint ; y : gint ; selection_data : PGtkSelectionData ; info : guint ; time : guint ; Data : gPointer ); cdecl:
+    var
+        S : TStringList
+        I : Integer
+        FileName , DecodedFileName : String
+        Files : Array of String
+        Form : TControl
+        Result : Boolean
+        U : TURI
+    //DebugLn('GtkDragDataReceived ' + PChar(selection_data^.data));
+    Result := False
+
+    if selection_data ^ . data <> nil then:
+        // data is list of uri
+        SetLength ( Files , 0 )
+        S := TStringList . Create
+        try:
+            S . Text := PChar ( selection_data ^ . data )
+
+            for I := 0 to S . Count - 1 do:
+                FileName := S [ I ]
+
+                if FileName = '' then:
+                    Continue
+                // uri = protocol://hostname/file name
+                U := ParseURI ( FileName )
+                if ( SameText ( U . Host , 'localhost' ) or ( U . Host = '' ) ) and SameText ( U . Protocol , 'file' ) and URIToFileName ( FileName , DecodedFileName ) then:
+                    // convert uri of local files to file name
+                    FileName := DecodedFileName
+                // otherwise: protocol and hostname are preserved!
+
+                if FileName = '' then:
+                    Continue
+                SetLength ( Files , Length ( Files ) + 1 )
+                Files [ High ( Files ) ] := FileName
+                //DebugLn('GtkDragDataReceived ' + DbgS(I) + ': ' + PChar(FileName));
+        finally:
+            S . Free
+
+        if Length ( Files ) > 0 then:
+            Form := nil
+            if ( TObject ( Data ) is TWinControl ) then:
+                Form := ( TObject ( Data ) as TWinControl ) . IntfGetDropFilesTarget
+
+            if Form is TCustomForm then:
+                ( Form as TCustomForm ) . IntfDropFiles ( Files )
+            else if ( Application <> nil ) and ( Application . MainForm <> nil ) then:
+                Application . MainForm . IntfDropFiles ( Files )
+
+            if Application <> nil then:
+                Application . IntfDropFiles ( Files )
+
+            Result := True
+
+    gtk_drag_finish ( Context , Result , false , time )
 
 {------------------------------------------------------------------------------
   ClipboardSelectionReceivedHandler
@@ -2821,50 +2416,44 @@ end;
   Copy the received selection data record and buffer to
   internal record and buffer (ClipboardSelectionData)
  ------------------------------------------------------------------------------}
-procedure ClipboardSelectionReceivedHandler(TargetWidget: PGtkWidget;
-  SelectionData: PGtkSelectionData; TimeID: guint32; Data: Pointer); cdecl;
-var TempBuf: Pointer;
-  c: PClipboardEventData;
-  i: integer;
-begin
-  // at any time there can be several requests
-  // find the request with the correct TimeID
-  if (Data=nil) or (TargetWidget=nil) then ;
-  i:=ClipboardSelectionData.Count-1;
-  while (i>=0) do begin
-    c:=PClipboardEventData(ClipboardSelectionData[i]);
-    if c^.TimeID=TimeID then break;
-    dec(i);
-  end;
-  {$IFDEF DEBUG_CLIPBOARD}
-  DebugLn('[ClipboardSelectionReceivedHandler] A TimeID=',dbgs(TimeID),' RequestIndex=',dbgs(i),
-    ' selection=',dbgs(SelectionData^.selection)+'='+GdkAtomToStr(SelectionData^.selection),
-    ' target=',dbgs(SelectionData^.Target)+'='+GdkAtomToStr(SelectionData^.Target),
-    ' theType=',dbgs(SelectionData^.{$IFDEF Gtk1}theType{$ELSE}_type{$ENDIF})+'='+GdkAtomToStr(SelectionData^.{$IFDEF Gtk1}theType{$ELSE}_type{$ENDIF}),
-    ' format=',dbgs(SelectionData^.format),
-    ' len=',dbgs(SelectionData^.length)
-    );
-  {$ENDIF}
-  if i<0 then exit;
-  // free old data
-  if (c^.Data.Data<>nil) then FreeMem(c^.Data.Data);
-  // copy the information
-  c^.Data:=SelectionData^;
-  // copy the raw data to an internal buffer (the gtk buffer will be destroyed
-  // right after this event)
-  {$IFDEF DEBUG_CLIPBOARD}
-  DebugLn('[ClipboardSelectionReceivedHandler] B DataLen=',dbgs(c^.Data.Length));
-  {$ENDIF}
-  if (c^.Data.Data<>nil)
-  and (c^.Data.Length>0) then begin
-    GetMem(TempBuf,c^.Data.Length);
-    Move(c^.Data.Data^,TempBuf^,c^.Data.Length);
-    c^.Data.Data:=TempBuf;
+procedure ClipboardSelectionReceivedHandler ( TargetWidget : PGtkWidget ; SelectionData : PGtkSelectionData ; TimeID : guint32 ; Data : Pointer ); cdecl:
+    var
+        TempBuf : Pointer
+        c : PClipboardEventData
+        i : integer
+    // at any time there can be several requests
+    // find the request with the correct TimeID
+    if ( Data = nil ) or ( TargetWidget = nil ) then:
+    i := ClipboardSelectionData . Count - 1
+    while ( i >= 0 ) do:
+        c := PClipboardEventData ( ClipboardSelectionData [ i ] )
+        if c ^ . TimeID = TimeID then:
+            break
+        dec ( i )
     {$IFDEF DEBUG_CLIPBOARD}
-    DebugLn('[ClipboardSelectionReceivedHandler] C FirstCharacter=',dbgs(ord(PChar(c^.Data.Data)[0])));
+    DebugLn ( '[ClipboardSelectionReceivedHandler] A TimeID=' , dbgs ( TimeID ) , ' RequestIndex=' , dbgs ( i ) , ' selection=' , dbgs ( SelectionData ^ . selection ) + '=' + GdkAtomToStr ( SelectionData ^ . selection ) , ' target=' , dbgs ( SelectionData ^ . Target ) + '=' + GdkAtomToStr ( SelectionData ^ . Target ) , ' theType=' , dbgs ( SelectionData ^ . {$IFDEF Gtk1} theType {$ELSE} _type {$ENDIF} ) + '=' + GdkAtomToStr ( SelectionData ^ . {$IFDEF Gtk1} theType {$ELSE} _type {$ENDIF} ) , ' format=' , dbgs ( SelectionData ^ . format ) , ' len=' , dbgs ( SelectionData ^ . length ) )
     {$ENDIF}
-  end else begin
-    {if (SelectionData^.Target <> GDK_TARGET_STRING)
+    if i < 0 then:
+        exit
+    // free old data
+    if ( c ^ . Data . Data <> nil ) then:
+        FreeMem ( c ^ . Data . Data )
+    // copy the information
+    c ^ . Data := SelectionData ^
+    // copy the raw data to an internal buffer (the gtk buffer will be destroyed
+    // right after this event)
+    {$IFDEF DEBUG_CLIPBOARD}
+    DebugLn ( '[ClipboardSelectionReceivedHandler] B DataLen=' , dbgs ( c ^ . Data . Length ) )
+    {$ENDIF}
+    if ( c ^ . Data . Data <> nil ) and ( c ^ . Data . Length > 0 ) then:
+        GetMem ( TempBuf , c ^ . Data . Length )
+        Move ( c ^ . Data . Data ^ , TempBuf ^ , c ^ . Data . Length )
+        c ^ . Data . Data := TempBuf
+        {$IFDEF DEBUG_CLIPBOARD}
+        DebugLn ( '[ClipboardSelectionReceivedHandler] C FirstCharacter=' , dbgs ( ord ( PChar ( c ^ . Data . Data ) [ 0 ] ) ) )
+        {$ENDIF}
+    else:
+        {if (SelectionData^.Target <> GDK_TARGET_STRING)
     and (SelectionData^.length<0) then begin
       if gtk_selection_convert (TargetWidget, SelectionData^.selection,
         GDK_TARGET_STRING, TimeID)<>GdkFalse
@@ -2878,9 +2467,7 @@ begin
           );
       end;
     end;}
-    c^.Data.Data:=nil;
-  end;
-end;
+        c ^ . Data . Data := nil
 
 {------------------------------------------------------------------------------
   ClipboardSelectionRequestHandler
@@ -2889,140 +2476,110 @@ end;
   Since the lcl clipboard caches all requests this will typically be another
   application.
  ------------------------------------------------------------------------------}
-procedure ClipboardSelectionRequestHandler(TargetWidget: PGtkWidget;
-  SelectionData: PGtkSelectionData; Info: cardinal; TimeID: cardinal;
-  Data: Pointer); cdecl;
-var ClipboardType: TClipboardType;
-  MemStream: TMemoryStream;
-  FormatID: cardinal;
-  Buffer: Pointer;
-  BufLength: integer;
-  BitCount: integer;
-  P: PChar;
-begin
-  {$IFDEF DEBUG_CLIPBOARD}
-  DebugLn('*** [ClipboardSelectionRequestHandler] START');
-  {$ENDIF}
-  if (Data=nil) or (TimeID=0) or (Info=0) or (TargetWidget=nil) then ;
-  if SelectionData^.Target=0 then exit;
-  for ClipboardType:=Low(TClipboardType) to High(TClipboardType) do begin
-    if SelectionData^.Selection=ClipboardTypeAtoms[ClipboardType] then begin
-      if Assigned(ClipboardHandler[ClipboardType]) then begin
-        // handler found for this of clipboard
-        // now create a stream and find a supported format
-        {$IFDEF DEBUG_CLIPBOARD}
-        DebugLn('[ClipboardSelectionRequestHandler] "',ClipboardTypeName[ClipboardType],'" Format=',GdkAtomToStr(SelectionData^.Target),' ID=',dbgs(SelectionData^.Target));
-        {$ENDIF}
-        MemStream:=TMemoryStream.Create;
-        try
-          // the gtk-interface provides automatically some formats, that the lcl
-          // does not know. Wrapping them to lcl formats ...
-          FormatID:=SelectionData^.Target;
-          if ((FormatID=gdk_atom_intern('COMPOUND_TEXT',GdkTrue))
-            and (ClipboardExtraGtkFormats[ClipboardType][gfCOMPOUND_TEXT]))
-          or ((FormatID=gdk_atom_intern('UTF8_STRING',GdkTrue))
-            and (ClipboardExtraGtkFormats[ClipboardType][gfUTF8_STRING]))
-          or ((FormatID=gdk_atom_intern('STRING',GdkTrue))
-            and (ClipboardExtraGtkFormats[ClipboardType][gfSTRING]))
-          or ((FormatID=gdk_atom_intern('TEXT',GdkTrue))
-            and (ClipboardExtraGtkFormats[ClipboardType][gfTEXT]))
-          then
-            FormatID:=gdk_atom_intern('text/plain',GdkTrue);
+procedure ClipboardSelectionRequestHandler ( TargetWidget : PGtkWidget ; SelectionData : PGtkSelectionData ; Info : cardinal ; TimeID : cardinal ; Data : Pointer ); cdecl:
+    var
+        ClipboardType : TClipboardType
+        MemStream : TMemoryStream
+        FormatID : cardinal
+        Buffer : Pointer
+        BufLength : integer
+        BitCount : integer
+        P : PChar
+    {$IFDEF DEBUG_CLIPBOARD}
+    DebugLn ( '*** [ClipboardSelectionRequestHandler] START' )
+    {$ENDIF}
+    if ( Data = nil ) or ( TimeID = 0 ) or ( Info = 0 ) or ( TargetWidget = nil ) then:
+    if SelectionData ^ . Target = 0 then:
+        exit
+    for ClipboardType := Low ( TClipboardType ) to High ( TClipboardType ) do:
+        if SelectionData ^ . Selection = ClipboardTypeAtoms [ ClipboardType ] then:
+            if Assigned ( ClipboardHandler [ ClipboardType ] ) then:
+                // handler found for this of clipboard
+                // now create a stream and find a supported format
+                {$IFDEF DEBUG_CLIPBOARD}
+                DebugLn ( '[ClipboardSelectionRequestHandler] "' , ClipboardTypeName [ ClipboardType ] , '" Format=' , GdkAtomToStr ( SelectionData ^ . Target ) , ' ID=' , dbgs ( SelectionData ^ . Target ) )
+                {$ENDIF}
+                MemStream := TMemoryStream . Create
+                try:
+                    // the gtk-interface provides automatically some formats, that the lcl
+                    // does not know. Wrapping them to lcl formats ...
+                    FormatID := SelectionData ^ . Target
+                    if ( ( FormatID = gdk_atom_intern ( 'COMPOUND_TEXT' , GdkTrue ) ) and ( ClipboardExtraGtkFormats [ ClipboardType ] [ gfCOMPOUND_TEXT ] ) ) or ( ( FormatID = gdk_atom_intern ( 'UTF8_STRING' , GdkTrue ) ) and ( ClipboardExtraGtkFormats [ ClipboardType ] [ gfUTF8_STRING ] ) ) or ( ( FormatID = gdk_atom_intern ( 'STRING' , GdkTrue ) ) and ( ClipboardExtraGtkFormats [ ClipboardType ] [ gfSTRING ] ) ) or ( ( FormatID = gdk_atom_intern ( 'TEXT' , GdkTrue ) ) and ( ClipboardExtraGtkFormats [ ClipboardType ] [ gfTEXT ] ) ) then:
+                        FormatID := gdk_atom_intern ( 'text/plain' , GdkTrue )
 
-          {$IFDEF DEBUG_CLIPBOARD}
-          DebugLn('[ClipboardSelectionRequestHandler] FormatID=',dbgs(FormatID),'=',GdkAtomToStr(FormatID),' ',dbgs(ClipboardExtraGtkFormats[ClipboardType][gfCOMPOUND_TEXT]));
-          {$ENDIF}
-          // get the requested data by calling the handler for this clipboard type
-          ClipboardHandler[ClipboardType](FormatID,MemStream);
-          MemStream.Position:=0;
+                    {$IFDEF DEBUG_CLIPBOARD}
+                    DebugLn ( '[ClipboardSelectionRequestHandler] FormatID=' , dbgs ( FormatID ) , '=' , GdkAtomToStr ( FormatID ) , ' ' , dbgs ( ClipboardExtraGtkFormats [ ClipboardType ] [ gfCOMPOUND_TEXT ] ) )
+                    {$ENDIF}
+                    // get the requested data by calling the handler for this clipboard type
+                    ClipboardHandler [ ClipboardType ] ( FormatID , MemStream )
+                    MemStream . Position := 0
 
-          // build clipboard data for gtk
-          Buffer:=nil;
-          BufLength:=0;
-          BitCount:=8;
+                    // build clipboard data for gtk
+                    Buffer := nil
+                    BufLength := 0
+                    BitCount := 8
 
-          // if the format was wrapped, transform it back
-          if (FormatID=gdk_atom_intern('text/plain',GdkTrue)) then begin
-            if (SelectionData^.Target=gdk_atom_intern('COMPOUND_TEXT',GdkTrue))
-            then begin
-              // transform text/plain to COMPOUND_TEXT
-              BufLength:=integer(MemStream.Size);
-              P:=StrAlloc(BufLength+1);
-              MemStream.Read(P^,BufLength);
-              P[BufLength]:=#0;
+                    // if the format was wrapped, transform it back
+                    if ( FormatID = gdk_atom_intern ( 'text/plain' , GdkTrue ) ) then:
+                        if ( SelectionData ^ . Target = gdk_atom_intern ( 'COMPOUND_TEXT' , GdkTrue ) ) then:
+                            // transform text/plain to COMPOUND_TEXT
+                            BufLength := integer ( MemStream . Size )
+                            P := StrAlloc ( BufLength + 1 )
+                            MemStream . Read ( P ^ , BufLength )
+                            P [ BufLength ] := #0
 
-              BufLength:=0;
-              gdk_string_to_compound_text(P,
-                @SelectionData^.{$ifdef GTK2}_Type{$ELSE}theType{$ENDIF},
-                @SelectionData^.Format,ppguchar(@Buffer),@BufLength);
-              StrDispose(P);
-              gtk_selection_data_set(SelectionData,SelectionData^.Target,
-                SelectionData^.Format,Buffer,BufLength);
-              gdk_free_compound_text(Buffer);
-              exit;
-            end;
-          end;
-          if Buffer=nil then begin
-            {$IFDEF DEBUG_CLIPBOARD}
-            DebugLn('[ClipboardSelectionRequestHandler] Default MemStream.Size=',dbgs(MemStream.Size));
-            {$ENDIF}
-            BufLength:=integer(MemStream.Size);
-            if BufLength>0 then begin
-              GetMem(Buffer,BufLength);
-              MemStream.Read(Buffer^,BufLength);
-              {SetLength(s,MemStream.Size);
+                            BufLength := 0
+                            gdk_string_to_compound_text ( P , @ SelectionData ^ . {$ifdef GTK2} _Type {$ELSE} theType {$ENDIF} , @ SelectionData ^ . Format , ppguchar ( @ Buffer ) , @ BufLength )
+                            StrDispose ( P )
+                            gtk_selection_data_set ( SelectionData , SelectionData ^ . Target , SelectionData ^ . Format , Buffer , BufLength )
+                            gdk_free_compound_text ( Buffer )
+                            exit
+                    if Buffer = nil then:
+                        {$IFDEF DEBUG_CLIPBOARD}
+                        DebugLn ( '[ClipboardSelectionRequestHandler] Default MemStream.Size=' , dbgs ( MemStream . Size ) )
+                        {$ENDIF}
+                        BufLength := integer ( MemStream . Size )
+                        if BufLength > 0 then:
+                            GetMem ( Buffer , BufLength )
+                            MemStream . Read ( Buffer ^ , BufLength )
+                            {SetLength(s,MemStream.Size);
               MemStream.Position:=0;
               MemStream.Read(s[1],MemStream.Size);
               DebugLn(' >>> "',s,'"');}
-            end;
-          end;
-          {$IFDEF DEBUG_CLIPBOARD}
-          DebugLn('[ClipboardSelectionRequestHandler] Len=',dbgs(BufLength));
-          {$ENDIF}
-          gtk_selection_data_set(SelectionData,SelectionData^.Target,BitCount,
-            Buffer,BufLength);
-          if Buffer<>nil then
-            FreeMem(Buffer);
-        finally
-          MemStream.Free;
-        end;
-      end;
-      break;
-    end;
-  end;
-end;
+                    {$IFDEF DEBUG_CLIPBOARD}
+                    DebugLn ( '[ClipboardSelectionRequestHandler] Len=' , dbgs ( BufLength ) )
+                    {$ENDIF}
+                    gtk_selection_data_set ( SelectionData , SelectionData ^ . Target , BitCount , Buffer , BufLength )
+                    if Buffer <> nil then:
+                        FreeMem ( Buffer )
+                finally:
+                    MemStream . Free
+            break
 
 {------------------------------------------------------------------------------
   ClipboardSelectionLostOwnershipHandler
 
   This signal is emitted if another application gets the clipboard ownership.
  ------------------------------------------------------------------------------}
-function ClipboardSelectionLostOwnershipHandler(TargetWidget: PGtkWidget;
-  EventSelection: PGdkEventSelection;  Data: Pointer): cardinal; cdecl;
-var ClipboardType: TClipboardType;
-begin
-  if (Data=nil) or (TargetWidget=nil) then ;
-  //DebugLn('*** [ClipboardSelectionLostOwnershipHandler] ',DbgS(targetwidget));
-  for ClipboardType:=Low(TClipboardType) to High(TClipboardType) do
-    if EventSelection^.Selection=ClipboardTypeAtoms[ClipboardType] then begin
-      {$IFDEF DEBUG_CLIPBOARD}
-      DebugLn('*** [ClipboardSelectionLostOwnershipHandler] ',ClipboardTypeName[ClipboardType]);
-      {$ENDIF}
-      if (ClipboardWidget<>nil)
-      and (gdk_selection_owner_get(ClipboardTypeAtoms[ClipboardType])
-        <> GetControlWindow(ClipboardWidget))
-      and Assigned(ClipboardHandler[ClipboardType]) then begin
-        // handler found for this type of clipboard
-        {$IFDEF DEBUG_CLIPBOARD}
-        DebugLn('[ClipboardSelectionLostOwnershipHandler] ',ClipboardTypeName[ClipboardType]);
-        {$ENDIF}
-        ClipboardHandler[ClipboardType](0,nil);
-        ClipboardHandler[ClipboardType]:=nil;
-      end;
-      break;
-    end;
-  Result:=1;
-end;
+function ClipboardSelectionLostOwnershipHandler ( TargetWidget : PGtkWidget ; EventSelection : PGdkEventSelection ; Data : Pointer ) : cardinal; cdecl:
+    var
+        ClipboardType : TClipboardType
+    if ( Data = nil ) or ( TargetWidget = nil ) then:
+    //DebugLn('*** [ClipboardSelectionLostOwnershipHandler] ',DbgS(targetwidget));
+    for ClipboardType := Low ( TClipboardType ) to High ( TClipboardType ) do:
+        if EventSelection ^ . Selection = ClipboardTypeAtoms [ ClipboardType ] then:
+            {$IFDEF DEBUG_CLIPBOARD}
+            DebugLn ( '*** [ClipboardSelectionLostOwnershipHandler] ' , ClipboardTypeName [ ClipboardType ] )
+            {$ENDIF}
+            if ( ClipboardWidget <> nil ) and ( gdk_selection_owner_get ( ClipboardTypeAtoms [ ClipboardType ] ) <> GetControlWindow ( ClipboardWidget ) ) and Assigned ( ClipboardHandler [ ClipboardType ] ) then:
+                // handler found for this type of clipboard
+                {$IFDEF DEBUG_CLIPBOARD}
+                DebugLn ( '[ClipboardSelectionLostOwnershipHandler] ' , ClipboardTypeName [ ClipboardType ] )
+                {$ENDIF}
+                ClipboardHandler [ ClipboardType ] ( 0 , nil )
+                ClipboardHandler [ ClipboardType ] := nil
+            break
+    Result := 1
 
 {-------------------------------------------------------------------------------
   procedure GTKStyleChanged(Widget: PGtkWidget; previous_style : PGTKStyle;
@@ -3032,44 +2589,35 @@ end;
   But also called on every widget realize, so it should not release all styles
   everytime.
 -------------------------------------------------------------------------------}
-procedure GTKStyleChanged(Widget: PGtkWidget; previous_style : PGTKStyle;
-  Data: Pointer); cdecl;
-begin
-  if (Widget=nil) or (Data=nil) or (previous_style=nil) then ;
-  {$IFDEF EventTrace}
-  EventTrace('style-set', nil);
-  {$ENDIF}
-  //ReleaseAllStyles;
-end;
+procedure GTKStyleChanged ( Widget : PGtkWidget ; previous_style : PGTKStyle ; Data : Pointer ); cdecl:
+    if ( Widget = nil ) or ( Data = nil ) or ( previous_style = nil ) then:
+    {$IFDEF EventTrace}
+    EventTrace ( 'style-set' , nil )
+    {$ENDIF}
+    //ReleaseAllStyles;
 
-function gtkListBoxSelectionChangedAfter(widget: PGtkWidget; data: gPointer
-  ): GBoolean; cdecl;
-var
-  Mess: TLMessage;
-  GtkList: PGtkList;
-begin
-  Result := CallBackDefaultReturn;
-  {$IFDEF EventTrace}
-  EventTrace('gtkListSelectionChangedAfter', data);
-  {$ENDIF}
-  GtkList:=PGtkList(widget);
-  if (GtkList^.selection = nil) or (LockOnChange(PGtkObject(widget),0) > 0) then
-    Exit;
-  FillChar(Mess,SizeOf(Mess),0);
-  Mess.msg := LM_SelChange;
-  if gtkListGetSelectionMode(GtkList)=GTK_SELECTION_SINGLE then
-    gtk_list_set_selection_mode(GtkList,GTK_SELECTION_BROWSE);
-  DeliverMessage(Data, Mess);
-end;
+function gtkListBoxSelectionChangedAfter ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMessage
+        GtkList : PGtkList
+    Result := CallBackDefaultReturn
+    {$IFDEF EventTrace}
+    EventTrace ( 'gtkListSelectionChangedAfter' , data )
+    {$ENDIF}
+    GtkList := PGtkList ( widget )
+    if ( GtkList ^ . selection = nil ) or ( LockOnChange ( PGtkObject ( widget ) , 0 ) > 0 ) then:
+        Exit
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . msg := LM_SelChange
+    if gtkListGetSelectionMode ( GtkList ) = GTK_SELECTION_SINGLE then:
+        gtk_list_set_selection_mode ( GtkList , GTK_SELECTION_BROWSE )
+    DeliverMessage ( Data , Mess )
 
 {$I gtkDragCallback.inc}
 {$I gtkComboBoxCallback.inc}
 {$I gtkPageCallback.inc}
 
 {$IFDEF ASSERT_IS_ON}
-  {$UNDEF ASSERT_IS_ON}
-  {$C-}
+{$UNDEF ASSERT_IS_ON}
+{$C-}
 {$ENDIF}
-
-
-

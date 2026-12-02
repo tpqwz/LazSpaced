@@ -13,128 +13,101 @@
   for details about the license.
  *****************************************************************************
 }
-unit customdrawnwsbuttons;
+unit customdrawnwsbuttons
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$I customdrawndefines.inc}
 
-uses
-  // RTL
-  SysUtils, Types,
-  // LCL
-  Controls, LCLType, Forms, InterfaceBase, Buttons, Graphics, GraphType,
-  customdrawncontrols, StdCtrls,
-  // Widgetset
-  WSProc, WSButtons, WSLCLClasses, CustomDrawnWsControls, customdrawnproc,
-  customdrawnprivate;
+// RTL
+// LCL
+// Widgetset
+uses SysUtils , Types , Controls , LCLType , Forms , InterfaceBase , Buttons , Graphics , GraphType , customdrawncontrols , StdCtrls , WSProc , WSButtons , WSLCLClasses , CustomDrawnWsControls , customdrawnproc , customdrawnprivate
 
 type
 
-  { TCDWSBitBtn }
+    { TCDWSBitBtn }
 
-  TCDWSBitBtn = class(TWSBitBtn)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-    class procedure SetGlyph(const ABitBtn: TCustomBitBtn; const AValue: TButtonGlyph); override;
-    class procedure SetLayout(const ABitBtn: TCustomBitBtn; const AValue: TButtonLayout); override;
-  end;
+    TCDWSBitBtn = class ( TWSBitBtn ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class procedure SetGlyph ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonGlyph ); override;
+        class procedure SetLayout ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonLayout ); override;
 
-  { TCDWSSpeedButton }
+    { TCDWSSpeedButton }
 
-  TCDWSSpeedButton = class(TWSSpeedButton)
-  published
-  end;
-
+    TCDWSSpeedButton = class ( TWSSpeedButton ):
+        published
 
 implementation
 
 { TCDWSBitBtn }
 
-class procedure TCDWSBitBtn.InjectCDControl(const AWinControl: TWinControl;
-  var ACDControlField: TCDControl);
-begin
-  TCDIntfButton(ACDControlField).LCLControl := TCustomButton(AWinControl);
-  ACDControlField.Caption := AWinControl.Caption;
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Align := alClient;
-end;
+class procedure TCDWSBitBtn . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    TCDIntfButton ( ACDControlField ) . LCLControl := TCustomButton ( AWinControl )
+    ACDControlField . Caption := AWinControl . Caption
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Align := alClient
 
-class function TCDWSBitBtn.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-  lCDWinControl.CDControl := TCDIntfButton.Create(AWinControl);
-end;
+class function TCDWSBitBtn . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
+    lCDWinControl . CDControl := TCDIntfButton . Create ( AWinControl )
 
-class procedure TCDWSBitBtn.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSBitBtn . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSBitBtn.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSBitBtn . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
 {------------------------------------------------------------------------------
   Function: TCDWSBitBtn.SetGlyph
   Params:  None
   Returns: Nothing
  ------------------------------------------------------------------------------}
-class procedure TCDWSBitBtn.SetGlyph(const ABitBtn: TCustomBitBtn; const AValue: TButtonGlyph);
-var
-  lCDWinControl: TCDWinControl;
-  lCDControl: TCDIntfButton;
-begin
-  //  if not WSCheckHandleAllocated(ABitBtn, 'SetGlyph') then
-  //    Exit;
+class procedure TCDWSBitBtn . SetGlyph ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonGlyph ):
+    var
+        lCDWinControl : TCDWinControl
+        lCDControl : TCDIntfButton
+    //  if not WSCheckHandleAllocated(ABitBtn, 'SetGlyph') then
+    //    Exit;
 
-  lCDWinControl := TCDWinControl(ABitBtn.Handle);
-  lCDControl := TCDIntfButton(lCDWinControl.CDControl);
+    lCDWinControl := TCDWinControl ( ABitBtn . Handle )
+    lCDControl := TCDIntfButton ( lCDWinControl . CDControl )
 
-  if (ABitBtn.Kind <> bkCustom) and AValue.Glyph.Empty then
-  begin
-    lCDControl.Kind := ABitBtn.Kind;
-    lCDControl.Caption := ABitBtn.Caption;
-    lCDControl.ModalResult := ABitBtn.ModalResult;
-  end
-  else
-    lCDControl.Glyph.Assign(AValue.Glyph);
-end;
+    if ( ABitBtn . Kind <> bkCustom ) and AValue . Glyph . Empty then:
+        lCDControl . Kind := ABitBtn . Kind
+        lCDControl . Caption := ABitBtn . Caption
+        lCDControl . ModalResult := ABitBtn . ModalResult
+    else:
+        lCDControl . Glyph . Assign ( AValue . Glyph )
 
-class procedure TCDWSBitBtn.SetLayout(const ABitBtn: TCustomBitBtn;
-  const AValue: TButtonLayout);
-begin
-{  if not WSCheckHandleAllocated(ABitBtn, 'SetLayout') then
+class procedure TCDWSBitBtn . SetLayout ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonLayout ):
+    {  if not WSCheckHandleAllocated(ABitBtn, 'SetLayout') then
     Exit;
   TQtBitBtn(ABitBtn.Handle).GlyphLayout := Ord(ABitBtn.Layout);
   if TQtBitBtn(ABitBtn.Handle).getVisible then
     TQtBitBtn(ABitBtn.Handle).Update(nil);}
-end;
 
 end.

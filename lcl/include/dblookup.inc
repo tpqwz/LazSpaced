@@ -15,7 +15,6 @@
 
 // included by dbctrls.pp
 
-
 { TDBLookup }
 
 {
@@ -54,393 +53,303 @@ fields:
 
 type
 
-  { TDBLookupDataLink }
+    { TDBLookupDataLink }
 
-  TDBLookupDataLink = class(TDataLink)
-  private
-    FLookup: TDBLookup;
-    FRecordUpdated: Boolean;
-  protected
-    procedure ActiveChanged; override;
-    procedure DataEvent(Event: TDataEvent; Info: Ptrint); override;
-  public
-    constructor Create(Lookup: TDBLookup);
-  end;
+    TDBLookupDataLink = class ( TDataLink ):
+        private
+        FLookup : TDBLookup
+        FRecordUpdated : Boolean
+        protected
+        procedure ActiveChanged; override;
+        procedure DataEvent ( Event : TDataEvent ; Info : Ptrint ); override;
+        public
+        constructor Create ( Lookup : TDBLookup )
 
-{ TDBLookupDataLink }
+    { TDBLookupDataLink }
 
-procedure TDBLookupDataLink.ActiveChanged;
-begin
-  inherited ActiveChanged;
-  FLookup.ActiveChange(Self);
-end;
+procedure TDBLookupDataLink . ActiveChanged:
+    inherited ActiveChanged
+    FLookup . ActiveChange ( Self )
 
-procedure TDBLookupDataLink.DataEvent(Event: TDataEvent; Info: Ptrint);
-var
-  I: Integer;
-  S: TDataSetState;
-begin
-  inherited DataEvent(Event, Info);
-  if Event = deDataSetChange then
-  begin
-    I := DataSet.RecordCount;
-    S := DataSet.State;
-    if FRecordUpdated or ((FLookup.ControlItems <> nil) and (FLookup.ControlItems.Count <> DataSet.RecordCount)) then
-    begin
-      FRecordUpdated := False;
-      FLookup.DatasetChange(Self);
-    end;
-  end else if Event = deUpdateRecord then
-    FRecordUpdated := True;
-end;
+procedure TDBLookupDataLink . DataEvent ( Event : TDataEvent ; Info : Ptrint ):
+    var
+        I : Integer
+        S : TDataSetState
+    inherited DataEvent ( Event , Info )
+    if Event = deDataSetChange then:
+        I := DataSet . RecordCount
+        S := DataSet . State
+        if FRecordUpdated or ( ( FLookup . ControlItems <> nil ) and ( FLookup . ControlItems . Count <> DataSet . RecordCount ) ) then:
+            FRecordUpdated := False
+            FLookup . DatasetChange ( Self )
+    else if Event = deUpdateRecord then:
+        FRecordUpdated := True
 
-constructor TDBLookupDataLink.Create(Lookup: TDBLookup);
-begin
-  inherited Create;
-  FLookup := Lookup;
-end;
+constructor TDBLookupDataLink . Create ( Lookup : TDBLookup ):
+    inherited Create
+    FLookup := Lookup
 
-constructor TDBLookup.Create(AOwner: TComponent);
-begin
-  inherited;
-  FDataFields := TList.Create;
-  FKeyFields := TList.Create;
-  FListLink := TDBLookupDataLink.Create(Self);
-  FDisplayEmpty := '';
-  FEmptyValue := '';
-  //FHasLookUpField := False;
-  //FLookupCache := False;
-end;
+constructor TDBLookup . Create ( AOwner : TComponent ):
+    inherited
+    FDataFields := TList . Create
+    FKeyFields := TList . Create
+    FListLink := TDBLookupDataLink . Create ( Self )
+    FDisplayEmpty := ''
+    FEmptyValue := ''
+    //FHasLookUpField := False;
+    //FLookupCache := False;
 
-destructor TDBLookup.Destroy;
-begin
-  FDataFields.Destroy;
-  FKeyFields.Destroy;
-  FListLink.Destroy;
-  inherited Destroy;
-end;
+destructor TDBLookup . Destroy:
+    FDataFields . Destroy
+    FKeyFields . Destroy
+    FListLink . Destroy
+    inherited Destroy
 
-procedure TDBLookup.Initialize(AControlDataLink: TFieldDataLink;
-  AControlItems: TStrings);
-begin
-  if FInitializing then
-    Exit;
-  FInitializing := True;
-  try
-    FControlLink := AControlDataLink;
-    FControlItems := AControlItems;
-    DoInitialize;
-    if FScrollListDataset
-    and Assigned(FListLink) and Assigned(FListLink.DataSet) and FListLink.DataSet.Active
-    and Assigned(FControlLink) and Assigned(FControlLink.DataSet) and FControlLink.DataSet.Active
-    then
-      FListLink.DataSet.Locate(FKeyFieldNames, FControlLink.DataSet.FieldValues[FDataFieldNames], []);
-  finally
-    FInitializing := False;
-  end;
-end;
+procedure TDBLookup . Initialize ( AControlDataLink : TFieldDataLink ; AControlItems : TStrings ):
+    if FInitializing then:
+        Exit
+    FInitializing := True
+    try:
+        FControlLink := AControlDataLink
+        FControlItems := AControlItems
+        DoInitialize
+        if FScrollListDataset and Assigned ( FListLink ) and Assigned ( FListLink . DataSet ) and FListLink . DataSet . Active and Assigned ( FControlLink ) and Assigned ( FControlLink . DataSet ) and FControlLink . DataSet . Active then:
+            FListLink . DataSet . Locate ( FKeyFieldNames , FControlLink . DataSet . FieldValues [ FDataFieldNames ] , [ ] )
+    finally:
+        FInitializing := False
 
-procedure TDBLookup.ActiveChange(Sender: TObject);
-begin
-  if (csDestroying in ComponentState) then
-    Exit;
-  if FListLink.Active then
-    Initialize(FControlLink, FControlItems)
-  else
-  begin
-    SetLength(FListKeys, 0);
-    FControlItems.Clear;
-  end;
-  if Assigned(FControlLink) and FControlLink.Active then
-    FControlLink.Reset;
-end;
+procedure TDBLookup . ActiveChange ( Sender : TObject ):
+    if ( csDestroying in ComponentState ) then:
+        Exit
+    if FListLink . Active then:
+        Initialize ( FControlLink , FControlItems )
+    else:
+        SetLength ( FListKeys , 0 )
+        FControlItems . Clear
+    if Assigned ( FControlLink ) and FControlLink . Active then:
+        FControlLink . Reset
 
-procedure TDBLookup.DatasetChange(Sender: TObject);
-begin
-  if FListLink.Active and not FListLink.Editing then
-  begin
-    FetchLookupData;
-    if Assigned(FControlLink) and FControlLink.Active then
-      FControlLink.Reset;
-  end;
-end;
+procedure TDBLookup . DatasetChange ( Sender : TObject ):
+    if FListLink . Active and not FListLink . Editing then:
+        FetchLookupData
+        if Assigned ( FControlLink ) and FControlLink . Active then:
+            FControlLink . Reset
 
 // do not show in property inspector if FHasLookUpField
-function TDBLookup.GetKeyFieldName: string;
-begin
-  if FHasLookUpField then
-    Result:= ''
-  else
-    Result := FKeyFieldNames;
-end;
+function TDBLookup . GetKeyFieldName : string:
+    if FHasLookUpField then:
+        Result := ''
+    else:
+        Result := FKeyFieldNames
 
-function TDBLookup.GetListSource: TDataSource;
-begin
-  if FHasLookUpField then
-    Result:= nil
-  else
-    Result:= FListSource;
-end;
+function TDBLookup . GetListSource : TDataSource:
+    if FHasLookUpField then:
+        Result := nil
+    else:
+        Result := FListSource
 
-procedure TDBLookup.SetKeyFieldName(const Value: string);
-begin
-  FKeyFieldNames := Value;
-end;
+procedure TDBLookup . SetKeyFieldName ( const Value : string ):
+    FKeyFieldNames := Value
 
-procedure TDBLookup.SetListFieldName(const Value: string);
-begin
-  FListFieldName := Value;
-end;
+procedure TDBLookup . SetListFieldName ( const Value : string ):
+    FListFieldName := Value
 
-procedure TDBLookup.SetListSource(Value: TDataSource);
-begin
-  if FListSource = Value then
-    Exit;
-  if Assigned(FListSource) then
-    FListSource.RemoveFreeNotification(Self);
-  FListSource:= Value;
-  if Assigned(FListSource) then
-    FListSource.FreeNotification(Self);
-end;
+procedure TDBLookup . SetListSource ( Value : TDataSource ):
+    if FListSource = Value then:
+        Exit
+    if Assigned ( FListSource ) then:
+        FListSource . RemoveFreeNotification ( Self )
+    FListSource := Value
+    if Assigned ( FListSource ) then:
+        FListSource . FreeNotification ( Self )
 
-procedure TDBLookup.SetLookupCache(const Value: boolean);
-begin
-  FLookupCache := Value;
-end;
+procedure TDBLookup . SetLookupCache ( const Value : boolean ):
+    FLookupCache := Value
 
 {
 Returns True if selection must be cleared
 If NullKey is detected set Key to VK_UNKNOWN
 }
 
-function TDBLookup.HandleNullKey(var Key: Word; Shift: TShiftState): Boolean;
-var
-  i: Integer;
-begin
-  Result:=False;
-  if FNullValueKey=KeyToShortCut(Key, Shift) then
-  begin
-    // null associated field
-    if Assigned(FControlLink) and (FDataFieldNames<>'') and FControlLink.Active then
-    begin
-      FControlLink.DataSet.Edit;
-      for i:=0 to FDataFields.Count-1 do
-        TField(FDataFields[i]).Clear;
-    end else
-      Result:=Assigned(FListLink.DataSet) and FListLink.DataSet.Active and Assigned(FListField);
-    Key:=VK_UNKNOWN;
-  end;
-end;
+function TDBLookup . HandleNullKey ( var Key : Word ; Shift : TShiftState ) : Boolean:
+    var
+        i : Integer
+    Result := False
+    if FNullValueKey = KeyToShortCut ( Key , Shift ) then:
+        // null associated field
+        if Assigned ( FControlLink ) and ( FDataFieldNames <> '' ) and FControlLink . Active then:
+            FControlLink . DataSet . Edit
+            for i := 0 to FDataFields . Count - 1 do:
+                TField ( FDataFields [ i ] ) . Clear
+        else:
+            Result := Assigned ( FListLink . DataSet ) and FListLink . DataSet . Active and Assigned ( FListField )
+        Key := VK_UNKNOWN
 
-procedure TDBLookup.Notification(AComponent: TComponent; Operation: TOperation);
-begin
-  inherited Notification(AComponent, Operation);
-  if (Operation=opRemove) and (AComponent = FListSource) then
-    FListSource := nil;
-end;
+procedure TDBLookup . Notification ( AComponent : TComponent ; Operation : TOperation ):
+    inherited Notification ( AComponent , Operation )
+    if ( Operation = opRemove ) and ( AComponent = FListSource ) then:
+        FListSource := nil
 
-procedure SlideKeyList(var KeyList: array of Variant; Index, ListCount: Integer);
-var
-  i: Integer;
-begin
-  for i := ListCount - 1 downto Index do
-    KeyList[i + 1] := KeyList[i];
-end;
+procedure SlideKeyList ( var KeyList : array of Variant ; Index , ListCount : Integer ):
+    var
+        i : Integer
+    for i := ListCount - 1 downto Index do:
+        KeyList [ i + 1 ] := KeyList [ i ]
 
-procedure TDBLookup.FetchLookupData;
-var
-  KeyIndex, KeyListCount: Integer;
-  ListLinkDataSet: TDataSet;
-  Bookmark: TBookmark;
-begin
-  if not Assigned(FControlItems) then
-    Exit;
-  FControlItems.Clear;
-  ListLinkDataSet := FListLink.DataSet;
-  if not (Assigned(ListLinkDataSet) and Assigned(FListField)) then
-    Exit;
+procedure TDBLookup . FetchLookupData:
+    var
+        KeyIndex , KeyListCount : Integer
+        ListLinkDataSet : TDataSet
+        Bookmark : TBookmark
+    if not Assigned ( FControlItems ) then:
+        Exit
+    FControlItems . Clear
+    ListLinkDataSet := FListLink . DataSet
+    if not ( Assigned ( ListLinkDataSet ) and Assigned ( FListField ) ) then:
+        Exit
 
-  if ListLinkDataSet.IsEmpty then begin
-    // Add Empty value if no recs into dataset
-    if FEmptyValue<>'' then begin
-      FControlItems.BeginUpdate;
-      try
-        KeyIndex := FControlItems.Add(FDisplayEmpty);
-        SetLength(FListKeys, 1);
-        FListKeys[KeyIndex] := FEmptyValue;
-        KeyListCount := 1;
-      finally
-        FControlItems.EndUpdate;
-      end;
-    end;
-    Exit;
-  end;
-  Bookmark := ListLinkDataSet.GetBookmark;
-  //in fpc 2.6.4, TMemDataset does not supports BlockRead. Issues 26356, 27959
-  ListLinkDataSet.BlockReadSize := 1;
-  FControlItems.BeginUpdate;
-  try
-    //needed to handle sqldb.TSQLQuery that does not has a reliable recordcount after Open
-    ListLinkDataSet.Last;
-    ListLinkDataSet.First;
-    KeyListCount := 0;
-    SetLength(FListKeys, ListLinkDataSet.RecordCount);
-    // Handle Empty Value and Empty Display
-    if FEmptyValue<>'' then begin
-      KeyIndex := FControlItems.Add(FDisplayEmpty);
-      SetLength(FListKeys, ListLinkDataSet.RecordCount+1); // Add one more
-      FListKeys[KeyIndex] := FEmptyValue;
-      KeyListCount := 1;
-    end;
+    if ListLinkDataSet . IsEmpty then:
+        // Add Empty value if no recs into dataset
+        if FEmptyValue <> '' then:
+            FControlItems . BeginUpdate
+            try:
+                KeyIndex := FControlItems . Add ( FDisplayEmpty )
+                SetLength ( FListKeys , 1 )
+                FListKeys [ KeyIndex ] := FEmptyValue
+                KeyListCount := 1
+            finally:
+                FControlItems . EndUpdate
+        Exit
+    Bookmark := ListLinkDataSet . GetBookmark
+    //in fpc 2.6.4, TMemDataset does not supports BlockRead. Issues 26356, 27959
+    ListLinkDataSet . BlockReadSize := 1
+    FControlItems . BeginUpdate
+    try:
+        //needed to handle sqldb.TSQLQuery that does not has a reliable recordcount after Open
+        ListLinkDataSet . Last
+        ListLinkDataSet . First
+        KeyListCount := 0
+        SetLength ( FListKeys , ListLinkDataSet . RecordCount )
+        // Handle Empty Value and Empty Display
+        if FEmptyValue <> '' then:
+            KeyIndex := FControlItems . Add ( FDisplayEmpty )
+            SetLength ( FListKeys , ListLinkDataSet . RecordCount + 1 )
+            // Add one more
+            FListKeys [ KeyIndex ] := FEmptyValue
+            KeyListCount := 1
 
-    while not ListLinkDataSet.EOF do
-    begin
-      KeyIndex := FControlItems.Add(FListField.DisplayText);
-      //check if item was really added (in sorted list duplicate values are not added)
-      if FControlItems.Count > KeyListCount then
-      begin
-        if KeyIndex < KeyListCount then
-          SlideKeyList(FListKeys, KeyIndex, KeyListCount);
-        FListKeys[KeyIndex] := ListLinkDataSet.FieldValues[FKeyFieldNames];
-        Inc(KeyListCount);
-      end;
-      ListLinkDataSet.Next;
-    end;
-    SetLength(FListKeys, KeyListCount);
-  finally
-    FControlItems.EndUpdate;
-    ListLinkDataSet.GotoBookmark(Bookmark);
-    ListLinkDataSet.FreeBookmark(Bookmark);
-    ListLinkDataSet.BlockReadSize := 0;
-  end;
-end;
+        while not ListLinkDataSet . EOF do:
+            KeyIndex := FControlItems . Add ( FListField . DisplayText )
+            //check if item was really added (in sorted list duplicate values are not added)
+            if FControlItems . Count > KeyListCount then:
+                if KeyIndex < KeyListCount then:
+                    SlideKeyList ( FListKeys , KeyIndex , KeyListCount )
+                FListKeys [ KeyIndex ] := ListLinkDataSet . FieldValues [ FKeyFieldNames ]
+                Inc ( KeyListCount )
+            ListLinkDataSet . Next
+        SetLength ( FListKeys , KeyListCount )
+    finally:
+        FControlItems . EndUpdate
+        ListLinkDataSet . GotoBookmark ( Bookmark )
+        ListLinkDataSet . FreeBookmark ( Bookmark )
+        ListLinkDataSet . BlockReadSize := 0
 
-procedure TDBLookup.DoInitialize;
-var
-  ListFields: TList;
-  ListLinkDataset: TDataSet;
-begin
-  FDataFields.Clear;
-  FKeyFields.Clear;
-  FListField := nil;
-  FHasLookUpField := False;
-  FLookUpFieldIsCached := False;
-  if Assigned(FControlLink) and Assigned(FControlLink.DataSet)
-    and FControlLink.DataSet.Active then
-  begin
-    if Assigned(FControlLink.Field) then
-    begin
-      FHasLookUpField := (FControlLink.Field.FieldKind = fkLookup);
-      FLookUpFieldIsCached := (FHasLookupField and FControlLink.Field.LookupCache);
-      if FHasLookUpField then
-      begin
-        if FLookupSource = nil then
-          FLookupSource := TDataSource.Create(Self);
-        if (FLookupSource.DataSet <> FControlLink.Field.LookupDataSet) then
-          FLookupSource.DataSet:= FControlLink.Field.LookupDataSet;
-        FListLink.DataSource := FLookupSource;
-        FDataFieldNames := FControlLink.Field.KeyFields;
-        FKeyFieldNames := FControlLink.Field.LookupKeyFields;
-      end else
-        FDataFieldNames := FControlLink.Field.FieldName;
-      FControlLink.DataSet.GetFieldList(FDataFields, FDataFieldNames);
-    end;
-  end;
-  if not FHasLookUpField then
-    FListLink.DataSource := FListSource;
+procedure TDBLookup . DoInitialize:
+    var
+        ListFields : TList
+        ListLinkDataset : TDataSet
+    FDataFields . Clear
+    FKeyFields . Clear
+    FListField := nil
+    FHasLookUpField := False
+    FLookUpFieldIsCached := False
+    if Assigned ( FControlLink ) and Assigned ( FControlLink . DataSet ) and FControlLink . DataSet . Active then:
+        if Assigned ( FControlLink . Field ) then:
+            FHasLookUpField := ( FControlLink . Field . FieldKind = fkLookup )
+            FLookUpFieldIsCached := ( FHasLookupField and FControlLink . Field . LookupCache )
+            if FHasLookUpField then:
+                if FLookupSource = nil then:
+                    FLookupSource := TDataSource . Create ( Self )
+                if ( FLookupSource . DataSet <> FControlLink . Field . LookupDataSet ) then:
+                    FLookupSource . DataSet := FControlLink . Field . LookupDataSet
+                FListLink . DataSource := FLookupSource
+                FDataFieldNames := FControlLink . Field . KeyFields
+                FKeyFieldNames := FControlLink . Field . LookupKeyFields
+            else:
+                FDataFieldNames := FControlLink . Field . FieldName
+            FControlLink . DataSet . GetFieldList ( FDataFields , FDataFieldNames )
+    if not FHasLookUpField then:
+        FListLink . DataSource := FListSource
 
-  if (FKeyFieldNames > '') and FListLink.Active then
-  begin
-    ListLinkDataset := FListLink.DataSet;
-    ListFields := TList.Create;
-    try
-      ListLinkDataset.GetFieldList(ListFields, FListFieldName);
-      ListLinkDataset.GetFieldList(FKeyFields, FKeyFieldNames);
-      if FHasLookUpField then
-      begin
-        FListField := ListLinkDataset.FindField(FControlLink.Field.LookupResultField);
-        if (Assigned(FListField) and (ListFields.IndexOf(FListField) < 0)) then
-          ListFields.Insert(0, FListField);
-        if (ListFields.Count > 0) then
-          FListField := TField(ListFields[0]);
-      end else
-      begin
-        if ((FKeyFields.Count > 0) and (ListFields.Count = 0)) then
-          ListFields.Add(FKeyFields[0]);
-        if ((FListFieldIndex > -1) and (FListFieldIndex < ListFields.Count)) then
-          FListField := TField(ListFields[FListFieldIndex])
-        else
-          FListField := TField(ListFields[0]);
-      end;
-    finally
-      ListFields.Free;
-    end;
-    FetchLookupData;
-  end;
-end;
+    if ( FKeyFieldNames > '' ) and FListLink . Active then:
+        ListLinkDataset := FListLink . DataSet
+        ListFields := TList . Create
+        try:
+            ListLinkDataset . GetFieldList ( ListFields , FListFieldName )
+            ListLinkDataset . GetFieldList ( FKeyFields , FKeyFieldNames )
+            if FHasLookUpField then:
+                FListField := ListLinkDataset . FindField ( FControlLink . Field . LookupResultField )
+                if ( Assigned ( FListField ) and ( ListFields . IndexOf ( FListField ) < 0 ) ) then:
+                    ListFields . Insert ( 0 , FListField )
+                if ( ListFields . Count > 0 ) then:
+                    FListField := TField ( ListFields [ 0 ] )
+            else:
+                if ( ( FKeyFields . Count > 0 ) and ( ListFields . Count = 0 ) ) then:
+                    ListFields . Add ( FKeyFields [ 0 ] )
+                if ( ( FListFieldIndex > - 1 ) and ( FListFieldIndex < ListFields . Count ) ) then:
+                    FListField := TField ( ListFields [ FListFieldIndex ] )
+                else:
+                    FListField := TField ( ListFields [ 0 ] )
+        finally:
+            ListFields . Free
+        FetchLookupData
 
-function TDBLookup.KeyFieldValue: Variant;
-begin
-  if Assigned(FControlLink) and FControlLink.Active and (FDataFieldNames <> '') then
-    Result := FControlLink.DataSet.FieldValues[FDataFieldNames]
-  else
-    Result := Null;
-end;
+function TDBLookup . KeyFieldValue : Variant:
+    if Assigned ( FControlLink ) and FControlLink . Active and ( FDataFieldNames <> '' ) then:
+        Result := FControlLink . DataSet . FieldValues [ FDataFieldNames ]
+    else:
+        Result := Null
 
-procedure TDBLookup.UpdateData(ValueIndex: Integer);
-var
-  I: Integer;
-  Key: Variant;
-  SavedEvent: TNotifyEvent;
-begin
-  if (ValueIndex < 0) or (ValueIndex >= Length(FListKeys)) then
-    Exit;
-  Key := FListKeys[ValueIndex];
-  if FScrollListDataset then
-    FListLink.DataSet.Locate(FKeyFieldNames, Key, []);
-  if Assigned(FControlLink) and FControlLink.Active then
-  begin
-    if VarSameValue(Key, FControlLink.DataSet.FieldValues[FDataFieldNames]) then
-      Exit;
-    SavedEvent := FControlLink.OnDataChange;
-    FControlLink.OnDataChange := nil;
-    FControlLink.Modified;
-    FControlLink.Edit;
-    FControlLink.OnDataChange := SavedEvent;
-    if FDataFields.Count = 1 then
-      TField(FDataFields[0]).Value := Key
-    else
-    begin
-      for I := 0 to FDataFields.Count -1 do
-        TField(FDataFields[I]).Value := Key[I];
-    end;
-  end;
-end;
+procedure TDBLookup . UpdateData ( ValueIndex : Integer ):
+    var
+        I : Integer
+        Key : Variant
+        SavedEvent : TNotifyEvent
+    if ( ValueIndex < 0 ) or ( ValueIndex >= Length ( FListKeys ) ) then:
+        Exit
+    Key := FListKeys [ ValueIndex ]
+    if FScrollListDataset then:
+        FListLink . DataSet . Locate ( FKeyFieldNames , Key , [ ] )
+    if Assigned ( FControlLink ) and FControlLink . Active then:
+        if VarSameValue ( Key , FControlLink . DataSet . FieldValues [ FDataFieldNames ] ) then:
+            Exit
+        SavedEvent := FControlLink . OnDataChange
+        FControlLink . OnDataChange := nil
+        FControlLink . Modified
+        FControlLink . Edit
+        FControlLink . OnDataChange := SavedEvent
+        if FDataFields . Count = 1 then:
+            TField ( FDataFields [ 0 ] ) . Value := Key
+        else:
+            for I := 0 to FDataFields . Count - 1 do:
+                TField ( FDataFields [ I ] ) . Value := Key [ I ]
 
-function TDBLookup.GetKeyValue(ValueIndex: Integer): Variant;
-begin
-  if (ValueIndex < 0) or (ValueIndex >= Length(FListKeys)) then
-    Result := Null
-  else
-    Result := FListKeys[ValueIndex];
-end;
+function TDBLookup . GetKeyValue ( ValueIndex : Integer ) : Variant:
+    if ( ValueIndex < 0 ) or ( ValueIndex >= Length ( FListKeys ) ) then:
+        Result := Null
+    else:
+        Result := FListKeys [ ValueIndex ]
 
-function TDBLookup.GetKeyIndex: Integer;
-begin
-  if Assigned(FControlLink) and FControlLink.Active and (FDataFieldNames <> '') then
-    Result := GetKeyIndex(FControlLink.DataSet.FieldValues[FDataFieldNames])
-  else
-    Result := -1;
-end;
+function TDBLookup . GetKeyIndex : Integer:
+    if Assigned ( FControlLink ) and FControlLink . Active and ( FDataFieldNames <> '' ) then:
+        Result := GetKeyIndex ( FControlLink . DataSet . FieldValues [ FDataFieldNames ] )
+    else:
+        Result := - 1
 
-function TDBLookup.GetKeyIndex(const AKeyValue: Variant): Integer;
-begin
-  Result := 0;
-  while Result < Length(FListKeys) do
-  begin
-    if VarSameValue(AKeyValue, FListKeys[Result]) then
-      Exit;
-    Inc(Result);
-  end;
-  Result := -1;
-end;
+function TDBLookup . GetKeyIndex ( const AKeyValue : Variant ) : Integer:
+    Result := 0
+    while Result < Length ( FListKeys ) do:
+        if VarSameValue ( AKeyValue , FListKeys [ Result ] ) then:
+            Exit
+        Inc ( Result )
+    Result := - 1

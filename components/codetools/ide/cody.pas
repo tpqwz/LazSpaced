@@ -2,25 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit Cody;
+unit Cody
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  PPUListDlg, CodyStrConsts, AddAssignMethodDlg, CodyCtrls, CodyFrm, 
-  CodyRegistration, DeclareVarDlg, CodyUtils, CodyNodeInfoDlg, 
-  CodyCopyDeclaration, AddWithBlockDlg, CodyIdentifiersDlg, CodyMiscOptsFrame, 
-  CodyOpts, TemplateIDEDockableWindow, NewIDEWndDlg, CodyFindOverloads, 
-  LazarusPackageIntf;
+uses PPUListDlg , CodyStrConsts , AddAssignMethodDlg , CodyCtrls , CodyFrm , CodyRegistration , DeclareVarDlg , CodyUtils , CodyNodeInfoDlg , CodyCopyDeclaration , AddWithBlockDlg , CodyIdentifiersDlg , CodyMiscOptsFrame , CodyOpts , TemplateIDEDockableWindow , NewIDEWndDlg , CodyFindOverloads , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('CodyRegistration', @CodyRegistration.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'CodyRegistration' , @ CodyRegistration . Register )
 
 initialization
-  RegisterPackage('Cody', @Register);
+RegisterPackage ( 'Cody' , @ Register )
 end.

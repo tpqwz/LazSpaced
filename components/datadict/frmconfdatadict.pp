@@ -1,100 +1,79 @@
-unit frmconfdatadict;
+unit frmconfdatadict
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, LazFileUtils, Forms, Controls,
-  EditBtn, StdCtrls, idedatadict, ButtonPanel, ldd_consts;
+uses SysUtils , LazFileUtils , Forms , Controls , EditBtn , StdCtrls , idedatadict , ButtonPanel , ldd_consts
 
 type
 
-  { TConfigIDEDataDictForm }
+    { TConfigIDEDataDictForm }
 
-  TConfigIDEDataDictForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    DEDD: TDirectoryEdit;
-    FEDD: TFileNameEdit;
-    Label1: TLabel;
-    Label2: TLabel;
-    procedure BOKClick(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-  private
-    { private declarations }
-    procedure CheckData;
-    procedure DataDictToForm;
-    procedure FormToDataDict;
-  public
-    { public declarations }
-  end; 
+    TConfigIDEDataDictForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        DEDD : TDirectoryEdit
+        FEDD : TFileNameEdit
+        Label1 : TLabel
+        Label2 : TLabel
+        procedure BOKClick ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        private
+        { private declarations }
+        procedure CheckData
+        procedure DataDictToForm
+        procedure FormToDataDict
+        public
+        { public declarations }
 
 var
-  ConfigIDEDataDictForm: TConfigIDEDataDictForm;
+    ConfigIDEDataDictForm : TConfigIDEDataDictForm
 
-Function ShowConfigIDEDataDictDialog : Boolean;
+Function ShowConfigIDEDataDictDialog : Boolean
 
 implementation
 
 {$R *.lfm}
 
-Function ShowConfigIDEDataDictDialog : Boolean;
+Function ShowConfigIDEDataDictDialog : Boolean:
 
-begin
-  With TConfigIDEDataDictForm.Create(Application) do
-    try
-      Result:=(ShowModal=MROK)
-    finally
-      Free;
-    end;
-end;
-
+    With TConfigIDEDataDictForm . Create ( Application ) do:
+        try:
+            Result := ( ShowModal = MROK )
+        finally:
+            Free
 
 { TConfigIDEDataDictForm }
 
+procedure TConfigIDEDataDictForm . BOKClick ( Sender : TObject ):
+    CheckData
+    FormToDataDict
 
-procedure TConfigIDEDataDictForm.BOKClick(Sender: TObject);
-begin
-  CheckData;
-  FormToDataDict;
-end;
+procedure TConfigIDEDataDictForm . CheckData:
 
-procedure TConfigIDEDataDictForm.CheckData;
+    If ( FEDD . FileName = '' ) or not ( FileExistsUTF8 ( FEDD . FileName ) ) then:
+        Raise Exception . Create ( SErrSelectExe )
+    If ( DEDD . Text = '' ) or not ( DirectoryExistsUTF8 ( DEDD . Text ) ) then:
+        Raise Exception . Create ( SErrSelectDir )
 
-begin
-  If (FEDD.FileName='') or not (FileExistsUTF8(FEDD.FileName)) then
-    Raise Exception.Create(SErrSelectExe);
-  If (DEDD.Text='') or not (DirectoryExistsUTF8(DEDD.Text)) then
-    Raise Exception.Create(SErrSelectDir)
-end;
+procedure TConfigIDEDataDictForm . FormCreate ( Sender : TObject ):
+    //
+    Caption := ldd_Configuredatadictionary
+    Label1 . Caption := ldd_Databasedesktopapplication
+    FEDD . Filter := ldd_Filenameapplicationsfilter
+    Label2 . Caption := ldd_Defaultdatadictdirectory
+    InitDDSettings
+    DataDictToForm
 
+procedure TConfigIDEDataDictForm . FormToDataDict:
 
-procedure TConfigIDEDataDictForm.FormCreate(Sender: TObject);
-begin
-  //
-  Caption := ldd_Configuredatadictionary;
-  Label1.Caption:= ldd_Databasedesktopapplication;
-  FEDD.Filter:= ldd_Filenameapplicationsfilter;
-  Label2.Caption:= ldd_Defaultdatadictdirectory;
-  InitDDSettings;
-  DataDictToForm;
-end;
+    DataDesktopBinary := FEDD . FileName
+    DefaultDictionaryDir := DEDD . Text
 
+procedure TConfigIDEDataDictForm . DataDictToForm:
 
-procedure TConfigIDEDataDictForm.FormToDataDict;
-
-begin
-  DataDesktopBinary:=FEDD.FileName;
-  DefaultDictionaryDir:=DEDD.Text;
-end;
-
-
-procedure TConfigIDEDataDictForm.DataDictToForm;
-
-begin
-  FEDD.FileName:=DataDesktopBinary;
-  DEDD.Text:=DefaultDictionaryDir;
-end;
+    FEDD . FileName := DataDesktopBinary
+    DEDD . Text := DefaultDictionaryDir
 
 end.
-

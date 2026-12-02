@@ -1,17 +1,16 @@
 {$warnings off}
 {$hints off}
-function TBaseVirtualTree.GetTreeFromDataObject(const DataObject: IDataObject): TBaseVirtualTree;
+function TBaseVirtualTree . GetTreeFromDataObject ( const DataObject : IDataObject ) : TBaseVirtualTree:
 
-// Returns the owner/sender of the given data object by means of a special clipboard format
-// or nil if the sender is in another process or no virtual tree at all.
+    // Returns the owner/sender of the given data object by means of a special clipboard format
+    // or nil if the sender is in another process or no virtual tree at all.
 
-var
-  Medium: TStgMedium;
-  Data: PVTReference;
+    var
+        Medium : TStgMedium
+        Data : PVTReference
 
-begin
-  Result := nil;
-  {
+    Result := nil
+    {
   if Assigned(DataObject) then
   begin
     StandardOLEFormat.cfFormat := CF_VTREFERENCE;
@@ -28,23 +27,21 @@ begin
     end;
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TBaseVirtualTree.RenderOLEData(const FormatEtcIn: TFormatEtc; out Medium: TStgMedium;
-  ForClipboard: Boolean): HResult;
+function TBaseVirtualTree . RenderOLEData ( const FormatEtcIn : TFormatEtc ; out Medium : TStgMedium ; ForClipboard : Boolean ) : HResult:
 
-// Returns a memory expression of all currently selected nodes in the Medium structure.
-// Note: The memory requirement of this method might be very high. This depends however on the requested storage format.
-//       For HGlobal (a global memory block) we need to render first all nodes to local memory and copy this then to
-//       the global memory in Medium. This is necessary because we have first to determine how much
-//       memory is needed before we can allocate it. Hence for a short moment we need twice the space as used by the
-//       nodes alone (plus the amount the nodes need in the tree anyway)!
-//       With IStream this does not happen. We directly stream out the nodes and pass the constructed stream along.
+    // Returns a memory expression of all currently selected nodes in the Medium structure.
+    // Note: The memory requirement of this method might be very high. This depends however on the requested storage format.
+    //       For HGlobal (a global memory block) we need to render first all nodes to local memory and copy this then to
+    //       the global memory in Medium. This is necessary because we have first to determine how much
+    //       memory is needed before we can allocate it. Hence for a short moment we need twice the space as used by the
+    //       nodes alone (plus the amount the nodes need in the tree anyway)!
+    //       With IStream this does not happen. We directly stream out the nodes and pass the constructed stream along.
 
-  //--------------- local function --------------------------------------------
-{
+    //--------------- local function --------------------------------------------
+    {
   procedure WriteNodes(Stream: TStream);
 
   var
@@ -69,8 +66,7 @@ var
   OLEStream: IStream;
   VCLStream: TStream;
 }
-begin
-  {
+    {
   FillChar(Medium, SizeOf(Medium), 0);
   // We can render the native clipboard format in two different storage media.
   if (FormatEtcIn.cfFormat = CF_VIRTUALTREE) and (FormatEtcIn.tymed and (TYMED_HGLOBAL or TYMED_ISTREAM) <> 0) then
@@ -127,53 +123,46 @@ begin
   else // Ask application descendants to render self defined formats.
     Result := DoRenderOLEData(FormatEtcIn, Medium, ForClipboard);
   }
-end;
-
 
 //----------------------------------------------------------------------------------------------------------------------
 
 type
-  // needed to handle OLE global memory objects
-  TOLEMemoryStream = class(TCustomMemoryStream)
-  public
-    function Write(const Buffer; Count: Integer): Longint; override;
-  end;
+    // needed to handle OLE global memory objects
+    TOLEMemoryStream = class ( TCustomMemoryStream ):
+        public
+        function Write ( const Buffer ; Count : Integer ) : Longint; override;
+
+    //----------------------------------------------------------------------------------------------------------------------
+
+function TOLEMemoryStream . Write ( const Buffer ; Count : Integer ) : Integer:
+
+    //raise EStreamError.CreateRes(PResStringRec(@SCantWriteResourceStreamError));
+    raise EStreamError . Create ( SCantWriteResourceStreamError )
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TOLEMemoryStream.Write(const Buffer; Count: Integer): Integer;
+function TBaseVirtualTree . ProcessOLEData ( Source : TBaseVirtualTree ; DataObject : IDataObject ; TargetNode : PVirtualNode ; Mode : TVTNodeAttachMode ; Optimized : Boolean ) : Boolean:
 
-begin
-  //raise EStreamError.CreateRes(PResStringRec(@SCantWriteResourceStreamError));
-  raise EStreamError.Create(SCantWriteResourceStreamError);
-end;
+    // Recreates the (sub) tree structure serialized into memory and provided by DataObject. The new nodes are attached to
+    // the passed node or FRoot if TargetNode is nil according to Mode. Optimized can be set to True if the entire operation
+    // happens within the same process (i.e. sender and receiver of the OLE operation are located in the same process).
+    // Optimize = True makes only sense if the operation to carry out is a move hence it is also the indication of the
+    // operation to be done here. Source is the source of the OLE data and only of use (and usually assigned) when
+    // an OLE operation takes place in the same application.
+    // Returns True on success, i.e. the CF_VIRTUALTREE format is supported by the data object and the structure could be
+    // recreated, otherwise False.
 
-//----------------------------------------------------------------------------------------------------------------------
+    var
+        Medium : TStgMedium
+        Stream : TStream
+        Data : Pointer
+        Node : PVirtualNode
+        Nodes : TNodeArray
+        I : Integer
+        Res : HRESULT
+        ChangeReason : TChangeReason
 
-function TBaseVirtualTree.ProcessOLEData(Source: TBaseVirtualTree; DataObject: IDataObject; TargetNode: PVirtualNode;
-  Mode: TVTNodeAttachMode; Optimized: Boolean): Boolean;
-
-// Recreates the (sub) tree structure serialized into memory and provided by DataObject. The new nodes are attached to
-// the passed node or FRoot if TargetNode is nil according to Mode. Optimized can be set to True if the entire operation
-// happens within the same process (i.e. sender and receiver of the OLE operation are located in the same process).
-// Optimize = True makes only sense if the operation to carry out is a move hence it is also the indication of the
-// operation to be done here. Source is the source of the OLE data and only of use (and usually assigned) when
-// an OLE operation takes place in the same application.
-// Returns True on success, i.e. the CF_VIRTUALTREE format is supported by the data object and the structure could be
-// recreated, otherwise False.
-
-var
-  Medium: TStgMedium;
-  Stream: TStream;
-  Data: Pointer;
-  Node: PVirtualNode;
-  Nodes: TNodeArray;
-  I: Integer;
-  Res: HRESULT;
-  ChangeReason: TChangeReason;
-
-begin
-  {
+    {
   Nodes := nil;
   // Check the data format available by the data object.
   with StandardOLEFormat do
@@ -287,25 +276,24 @@ begin
     end;
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TCustomVirtualStringTree.ContentToClipboard(Format: TClipboardFormat; Source: TVSTTextSourceType): HGLOBAL;
+function TCustomVirtualStringTree . ContentToClipboard ( Format : TClipboardFormat ; Source : TVSTTextSourceType ) : HGLOBAL:
 
-// This method constructs a shareable memory object filled with string data in the required format. Supported are:
-// CF_TEXT - plain ANSI text (Unicode text is converted using the user's current locale)
-// CF_UNICODETEXT - plain Unicode text
-// CF_CSV - comma separated plain ANSI text
-// CF_VRTF + CF_RTFNOOBS - rich text (plain ANSI)
-// CF_HTML - HTML text encoded using UTF-8
-//
-// Result is the handle to a globally allocated memory block which can directly be used for clipboard and drag'n drop
-// transfers. The caller is responsible for freeing the memory. If for some reason the content could not be rendered
-// the Result is 0.
+    // This method constructs a shareable memory object filled with string data in the required format. Supported are:
+    // CF_TEXT - plain ANSI text (Unicode text is converted using the user's current locale)
+    // CF_UNICODETEXT - plain Unicode text
+    // CF_CSV - comma separated plain ANSI text
+    // CF_VRTF + CF_RTFNOOBS - rich text (plain ANSI)
+    // CF_HTML - HTML text encoded using UTF-8
+    //
+    // Result is the handle to a globally allocated memory block which can directly be used for clipboard and drag'n drop
+    // transfers. The caller is responsible for freeing the memory. If for some reason the content could not be rendered
+    // the Result is 0.
 
-  //--------------- local function --------------------------------------------
-{
+    //--------------- local function --------------------------------------------
+    {
   procedure MakeFragment(var HTML: string);
 
   // Helper routine to build a properly-formatted HTML fragment.
@@ -352,18 +340,17 @@ function TCustomVirtualStringTree.ContentToClipboard(Format: TClipboardFormat; S
     HTML := Description + DocType + HTMLIntro + HTML + HTMLExtro;
   end;
  }
-  //--------------- end local function ----------------------------------------
+    //--------------- end local function ----------------------------------------
 
-var
-  Data: Pointer;
-  DataSize: Cardinal;
-  S: string;
-  WS: WideString;
-  P: Pointer;
+    var
+        Data : Pointer
+        DataSize : Cardinal
+        S : string
+        WS : WideString
+        P : Pointer
 
-begin
-  Result := 0;
-  {
+    Result := 0
+    {
   case Format of
     CF_TEXT:
       begin
@@ -403,4 +390,3 @@ begin
     GlobalUnlock(Result);
   end;
   }
-end;

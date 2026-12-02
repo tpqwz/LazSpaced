@@ -37,242 +37,172 @@
 // 18.11.2005-Milano: Unit port establishment
 //
 { agg_scanline_p.pas }
-unit
- agg_scanline_p ;
+unit agg_scanline_p
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_scanline ;
+uses agg_basics , agg_scanline
 
 { TYPES DEFINITION }
 type
- span_p8_ptr = ^span_p8;
- span_p8 = record
-   x   ,
-   len : int16; // If negative, it's a solid span, covers is valid
+    span_p8_ptr = ^ span_p8
+    span_p8 = record:
+        x , len : int16
+        // If negative, it's a solid span, covers is valid
 
-   covers : int8u_ptr;
+        covers : int8u_ptr
 
-  end;
+    scanline_p8_ptr = ^ scanline_p8
+    scanline_p8 = object ( scanline ):
+        m_max_len : unsigned
+        m_last_x , m_y : int
 
- scanline_p8_ptr = ^scanline_p8;
- scanline_p8 = object(scanline )
-   m_max_len : unsigned;
-   m_last_x  ,
-   m_y       : int;
+        m_covers , m_cover_ptr : int8u_ptr
 
-   m_covers    ,
-   m_cover_ptr : int8u_ptr;
+        m_spans , m_cur_span : span_p8_ptr
 
-   m_spans    ,
-   m_cur_span : span_p8_ptr;
+        constructor Construct
+        destructor Destruct
 
-   constructor Construct;
-   destructor  Destruct;
+        procedure reset ( min_x , max_x : int ); virtual;
+        procedure reset_spans; virtual;
+        procedure finalize ( y_ : int ); virtual;
+        procedure add_cell ( x : int ; cover : unsigned ); virtual;
+        procedure add_cells ( x : int ; len : unsigned ; covers : int8u_ptr ); virtual;
+        procedure add_span ( x : int ; len , cover : unsigned ); virtual;
+        function y : int; virtual;
+        function num_spans : unsigned; virtual;
+        function begin_ : pointer; virtual;
+        function sz_of_span : unsigned; virtual;
 
-   procedure reset(min_x ,max_x : int ); virtual;
-   procedure reset_spans; virtual;
+    { GLOBAL PROCEDURES }
 
-   procedure finalize (y_ : int ); virtual;
-   procedure add_cell (x : int; cover : unsigned ); virtual;
-   procedure add_cells(x : int; len : unsigned; covers : int8u_ptr ); virtual;
-   procedure add_span (x : int; len ,cover : unsigned ); virtual;
-
-   function  y : int; virtual;
-   function  num_spans : unsigned; virtual;
-   function  begin_ : pointer; virtual;
-
-   function  sz_of_span : unsigned; virtual;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor scanline_p8.Construct;
-begin
- m_max_len:=0;
- m_last_x :=$7FFFFFF0;
+constructor scanline_p8 . Construct:
+    m_max_len := 0
+    m_last_x := $7FFFFFF0
 
- m_y:=0;
+    m_y := 0
 
- m_covers   :=NIL;
- m_cover_ptr:=NIL;
+    m_covers := NIL
+    m_cover_ptr := NIL
 
- m_spans   :=NIL;
- m_cur_span:=NIL;
-
-end;
+    m_spans := NIL
+    m_cur_span := NIL
 
 { DESTRUCT }
-destructor scanline_p8.Destruct;
-begin
- agg_freemem(pointer(m_spans ) ,m_max_len * sizeof(span_p8 ) );
- agg_freemem(pointer(m_covers ) ,m_max_len * sizeof(int8u ) );
-
-end;
+destructor scanline_p8 . Destruct:
+    agg_freemem ( pointer ( m_spans ) , m_max_len * sizeof ( span_p8 ) )
+    agg_freemem ( pointer ( m_covers ) , m_max_len * sizeof ( int8u ) )
 
 { RESET }
-procedure scanline_p8.reset;
-var
- max_len : unsigned;
+procedure scanline_p8 . reset:
+    var
+        max_len : unsigned
 
-begin
- max_len:=max_x - min_x + 3;
+    max_len := max_x - min_x + 3
 
- if max_len > m_max_len then
-  begin
-   agg_freemem(pointer(m_covers ) ,m_max_len * sizeof(int8u ) );
-   agg_freemem(pointer(m_spans ) ,m_max_len * sizeof(span_p8 ) );
+    if max_len > m_max_len then:
+        agg_freemem ( pointer ( m_covers ) , m_max_len * sizeof ( int8u ) )
+        agg_freemem ( pointer ( m_spans ) , m_max_len * sizeof ( span_p8 ) )
 
-   agg_getmem(pointer(m_covers ) ,max_len * sizeof(int8u ) );
-   agg_getmem(pointer(m_spans ) ,max_len * sizeof(span_p8 ) );
+        agg_getmem ( pointer ( m_covers ) , max_len * sizeof ( int8u ) )
+        agg_getmem ( pointer ( m_spans ) , max_len * sizeof ( span_p8 ) )
 
-   m_max_len:=max_len;
+        m_max_len := max_len
 
-  end;
+    m_last_x := $7FFFFFF0
 
- m_last_x:=$7FFFFFF0;
+    m_cover_ptr := m_covers
+    m_cur_span := m_spans
 
- m_cover_ptr:=m_covers;
- m_cur_span :=m_spans;
-
- m_cur_span.len:=0;
-
-end;
+    m_cur_span . len := 0
 
 { RESET_SPANS }
-procedure scanline_p8.reset_spans;
-begin
- m_last_x:=$7FFFFFF0;
+procedure scanline_p8 . reset_spans:
+    m_last_x := $7FFFFFF0
 
- m_cover_ptr:=m_covers;
- m_cur_span :=m_spans;
+    m_cover_ptr := m_covers
+    m_cur_span := m_spans
 
- m_cur_span.len:=0;
-
-end;
+    m_cur_span . len := 0
 
 { FINALIZE }
-procedure scanline_p8.finalize;
-begin
- m_y:=y_; 
-
-end;
+procedure scanline_p8 . finalize:
+    m_y := y_
 
 { ADD_CELL }
-procedure scanline_p8.add_cell;
-begin
- m_cover_ptr^:=int8u(cover );
+procedure scanline_p8 . add_cell:
+    m_cover_ptr ^ := int8u ( cover )
 
- if (x = m_last_x + 1 ) and
-    (m_cur_span.len > 0 ) then
-  inc(m_cur_span.len )
+    if ( x = m_last_x + 1 ) and ( m_cur_span . len > 0 ) then:
+        inc ( m_cur_span . len )
+    else:
+        inc ( ptrcomp ( m_cur_span ) , sizeof ( span_p8 ) )
 
- else
-  begin
-   inc(ptrcomp(m_cur_span ) ,sizeof(span_p8 ) );
+        m_cur_span . covers := m_cover_ptr
 
-   m_cur_span.covers:=m_cover_ptr;
+        m_cur_span . x := int16 ( x )
+        m_cur_span . len := 1
 
-   m_cur_span.x  :=int16(x );
-   m_cur_span.len:=1;
+    m_last_x := x
 
-  end;
-
- m_last_x:=x;
-
- inc(ptrcomp(m_cover_ptr ) ,sizeof(int8u ) );
-
-end;
+    inc ( ptrcomp ( m_cover_ptr ) , sizeof ( int8u ) )
 
 { ADD_CELLS }
-procedure scanline_p8.add_cells;
-begin
- move(covers^ ,m_cover_ptr^ ,len * sizeof(int8u ) );
+procedure scanline_p8 . add_cells:
+    move ( covers ^ , m_cover_ptr ^ , len * sizeof ( int8u ) )
 
- if (x = m_last_x + 1 ) and
-    (m_cur_span.len > 0 ) then
-  inc(m_cur_span.len ,int16(len ) )
+    if ( x = m_last_x + 1 ) and ( m_cur_span . len > 0 ) then:
+        inc ( m_cur_span . len , int16 ( len ) )
+    else:
+        inc ( ptrcomp ( m_cur_span ) , sizeof ( span_p8 ) )
 
- else
-  begin
-   inc(ptrcomp(m_cur_span ) ,sizeof(span_p8 ) );
+        m_cur_span . covers := m_cover_ptr
+        m_cur_span . x := int16 ( x )
+        m_cur_span . len := int16 ( len )
 
-   m_cur_span.covers:=m_cover_ptr;
-   m_cur_span.x     :=int16(x );
-   m_cur_span.len   :=int16(len );
+    inc ( ptrcomp ( m_cover_ptr ) , len * sizeof ( int8u ) )
 
-  end;
-
- inc(ptrcomp(m_cover_ptr ) ,len * sizeof(int8u ) );
-
- m_last_x:=x + len - 1;
-
-end;
+    m_last_x := x + len - 1
 
 { ADD_SPAN }
-procedure scanline_p8.add_span;
-begin
- if (x = m_last_x + 1 ) and
-    (m_cur_span.len < 0 ) and
-    (cover = m_cur_span.covers^ ) then
-  dec(m_cur_span.len ,int16(len ) )
+procedure scanline_p8 . add_span:
+    if ( x = m_last_x + 1 ) and ( m_cur_span . len < 0 ) and ( cover = m_cur_span . covers ^ ) then:
+        dec ( m_cur_span . len , int16 ( len ) )
+    else:
+        m_cover_ptr ^ := int8u ( cover )
 
- else
-  begin
-   m_cover_ptr^:=int8u(cover );
+        inc ( ptrcomp ( m_cur_span ) , sizeof ( span_p8 ) )
 
-   inc(ptrcomp(m_cur_span ) ,sizeof(span_p8 ) );
+        m_cur_span . covers := m_cover_ptr
+        m_cur_span . x := int16 ( x )
+        m_cur_span . len := int16 ( len )
+        m_cur_span . len := - m_cur_span . len
 
-   m_cur_span.covers:=m_cover_ptr;
-   m_cur_span.x     :=int16(x );
-   m_cur_span.len   :=int16(len );
-   m_cur_span.len   :=-m_cur_span.len;
+        inc ( ptrcomp ( m_cover_ptr ) , sizeof ( int8u ) )
 
-   inc(ptrcomp(m_cover_ptr ) ,sizeof(int8u ) );
-
-  end;
-
- m_last_x:=x + len - 1; 
-
-end;
+    m_last_x := x + len - 1
 
 { Y }
-function scanline_p8.y;
-begin
- result:=m_y;
-
-end;
+function scanline_p8 . y:
+    result := m_y
 
 { NUM_SPANS }
-function scanline_p8.num_spans;
-begin
- result:=(ptrcomp(m_cur_span ) - ptrcomp(m_spans ) ) div sizeof(span_p8 );
-
-end;
+function scanline_p8 . num_spans:
+    result := ( ptrcomp ( m_cur_span ) - ptrcomp ( m_spans ) ) div sizeof ( span_p8 )
 
 { BEGIN_ }
-function scanline_p8.begin_;
-begin
- result:=span_p8_ptr(ptrcomp(m_spans ) + sizeof(span_p8 ) );
-
-end;
+function scanline_p8 . begin_:
+    result := span_p8_ptr ( ptrcomp ( m_spans ) + sizeof ( span_p8 ) )
 
 { SZ_OF_SPAN }
-function scanline_p8.sz_of_span;
-begin
- result:=sizeof(span_p8 );
+function scanline_p8 . sz_of_span:
+    result := sizeof ( span_p8 )
 
-end;
-
-END.
-
+end.

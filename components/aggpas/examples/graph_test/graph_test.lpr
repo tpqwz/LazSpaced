@@ -4,235 +4,157 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program graph_test ;
-{$mode Delphi}
+program graph_test:
+    {$mode Delphi}
 
-uses
- SysUtils ,
+    uses SysUtils , agg_basics , agg_platform_support , agg_color , agg_pixfmt , agg_pixfmt_rgb , agg_ctrl , agg_slider_ctrl , agg_cbox_ctrl , agg_rbox_ctrl , agg_renderer_base , agg_renderer_scanline , agg_renderer_primitives , agg_rasterizer_scanline_aa , agg_rasterizer_outline , agg_scanline , agg_scanline_p , agg_scanline_u , agg_render_scanlines , agg_array , agg_curves , agg_ellipse , agg_vertex_source , agg_conv_stroke , agg_conv_dash , agg_conv_curve , agg_conv_contour , agg_conv_marker , agg_conv_shorten_path , agg_conv_marker_adaptor , agg_conv_concat , agg_arrowhead , agg_vcgen_markers_term , agg_span_allocator , agg_span_gradient , agg_span_interpolator_linear , agg_gamma_functions , agg_trans_affine
 
- agg_basics ,
- agg_platform_support ,
+    {$I agg_mode.inc }
+    {$I- }
+    const
+        flip_y = true
 
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
+    type
+        base_renderer = renderer_base
+        primitives_renderer = renderer_primitives
+        solid_renderer = renderer_scanline_aa_solid
+        draft_renderer = renderer_scanline_bin_solid
+        gradient_function = gradient_radial_d
+        interpolator = span_interpolator_linear
+        gradient_span_gen = span_gradient
+        gradient_span_alloc = span_allocator
+        gradient_renderer = renderer_scanline_aa
+        scanline_rasterizer = rasterizer_scanline_aa
+        outline_rasterizer = rasterizer_outline
 
- agg_ctrl ,
- agg_slider_ctrl ,
- agg_cbox_ctrl ,
- agg_rbox_ctrl ,
+        node_ptr = ^ node
+        node = object:
+            x , y : double
 
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_renderer_primitives ,
- agg_rasterizer_scanline_aa ,
- agg_rasterizer_outline ,
- agg_scanline ,
- agg_scanline_p ,
- agg_scanline_u ,
- agg_render_scanlines ,
+            constructor Construct; overload;
+            constructor Construct ( x_ , y_ : double ); overload;
 
- agg_array ,
- agg_curves ,
- agg_ellipse ,
- agg_vertex_source ,
- agg_conv_stroke ,
- agg_conv_dash ,
- agg_conv_curve ,
- agg_conv_contour ,
- agg_conv_marker ,
- agg_conv_shorten_path ,
- agg_conv_marker_adaptor ,
- agg_conv_concat ,
- agg_arrowhead ,
- agg_vcgen_markers_term ,
- agg_span_allocator ,
- agg_span_gradient ,
- agg_span_interpolator_linear ,
- agg_gamma_functions ,
- agg_trans_affine ;
+        edge_ptr = ^ edge
+        edge = object:
+            node1 , node2 : int
 
-{$I agg_mode.inc }
-{$I- }
-const
- flip_y = true;
+            constructor Construct; overload;
+            constructor Construct ( n1 , n2 : int ); overload;
 
-type
- base_renderer       = renderer_base;
- primitives_renderer = renderer_primitives;
- solid_renderer      = renderer_scanline_aa_solid;
- draft_renderer      = renderer_scanline_bin_solid;
- gradient_function   = gradient_radial_d;
- interpolator        = span_interpolator_linear;
- gradient_span_gen   = span_gradient;
- gradient_span_alloc = span_allocator;
- gradient_renderer   = renderer_scanline_aa;
- scanline_rasterizer = rasterizer_scanline_aa;
- outline_rasterizer  = rasterizer_outline;
+        graph = object:
+            m_num_nodes , m_num_edges : int
 
- node_ptr = ^node;
- node = object
-   x ,y : double;
+            m_nodes : node_ptr
+            m_edges : edge_ptr
 
-   constructor Construct; overload;
-   constructor Construct(x_ ,y_ : double ); overload;
+            constructor Construct ( num_nodes , num_edges : int )
+            destructor Destruct
 
-  end;
+            function get_num_nodes : int
+            function get_num_edges : int
 
- edge_ptr = ^edge;
- edge = object
-   node1 ,node2 : int;
+            function get_node ( idx : int ; w , h : double ) : node
+            function get_edge ( idx : int ) : edge
 
-   constructor Construct; overload;
-   constructor Construct(n1 ,n2 : int ); overload;
+        line = object ( vertex_source ):
+            x1 , y1 , x2 , y2 : double
 
-  end;
+            f : int
 
- graph = object
-   m_num_nodes ,
-   m_num_edges : int;
+            constructor Construct ( x1_ , y1_ , x2_ , y2_ : double )
 
-   m_nodes : node_ptr;
-   m_edges : edge_ptr;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-   constructor Construct(num_nodes ,num_edges : int );
-   destructor  Destruct;
+        curve = object ( vertex_source ):
+            c : curve4
 
-   function get_num_nodes : int;
-   function get_num_edges : int;
+            constructor Construct ( x1 , y1 , x2 , y2 : double ; k : double = 0.5 )
+            destructor Destruct; virtual;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-   function get_node(idx : int; w ,h : double ) : node;
-   function get_edge(idx : int ) : edge;
+        stroke_draft_simple = object ( vertex_source ):
+            s : vertex_source_ptr
 
-  end;
+            constructor Construct ( src : vertex_source_ptr )
 
- line = object(vertex_source )
-   x1 ,y1 ,x2 ,y2 : double;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-   f : int;
+        stroke_draft_arrow = object ( vertex_source ):
+            s : conv_marker_adaptor
+            ah : arrowhead
+            m : conv_marker
+            ma : vcgen_markers_term
+            c : conv_concat
 
-   constructor Construct(x1_ ,y1_ ,x2_ ,y2_ : double );
+            constructor Construct ( src : vertex_source_ptr ; w : double )
+            destructor Destruct; virtual;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+        stroke_fine_simple = object ( vertex_source ):
+            s : conv_stroke
 
-  end;
+            constructor Construct ( src : vertex_source_ptr ; w : double )
+            destructor Destruct; virtual;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
- curve = object(vertex_source )
-   c : curve4;
+        stroke_fine_arrow = object ( vertex_source ):
+            s : conv_stroke
+            ah : arrowhead
+            m : conv_marker
+            ma : vcgen_markers_term
+            c : conv_concat
 
-   constructor Construct(x1 ,y1 ,x2 ,y2 : double; k : double = 0.5 );
-   destructor  Destruct; virtual;
+            constructor Construct ( src : vertex_source_ptr ; w : double )
+            destructor Destruct; virtual;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+        dash_stroke_draft_simple = object ( vertex_source ):
+            d : conv_dash
 
-  end;
+            constructor Construct ( src : vertex_source_ptr ; dash_len , gap_len , w : double )
+            destructor Destruct; virtual;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
- stroke_draft_simple = object(vertex_source )
-   s : vertex_source_ptr;
+        dash_stroke_draft_arrow = object ( vertex_source ):
+            d : conv_dash
+            ah : arrowhead
+            m : conv_marker
+            ma : vcgen_markers_term
+            c : conv_concat
 
-   constructor Construct(src : vertex_source_ptr );
+            constructor Construct ( src : vertex_source_ptr ; dash_len , gap_len , w : double )
+            destructor Destruct; virtual;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+        dash_stroke_fine_simple = object ( vertex_source ):
+            d : conv_dash
+            s : conv_stroke
 
-  end;
+            constructor Construct ( src : vertex_source_ptr ; dash_len , gap_len , w : double )
+            destructor Destruct; virtual;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
- stroke_draft_arrow = object(vertex_source )
-   s  : conv_marker_adaptor;
-   ah : arrowhead;
-   m  : conv_marker;
-   ma : vcgen_markers_term;
-   c  : conv_concat;
+        dash_stroke_fine_arrow = object ( vertex_source ):
+            d : conv_dash
+            s : conv_stroke
+            ah : arrowhead
+            m : conv_marker
+            ma : vcgen_markers_term
+            c : conv_concat
 
-   constructor Construct(src : vertex_source_ptr; w : double );
-   destructor  Destruct; virtual;
-
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-  end;
-
- stroke_fine_simple = object(vertex_source )
-   s : conv_stroke;
-
-   constructor Construct(src : vertex_source_ptr; w : double );
-   destructor  Destruct; virtual;
-
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-  end;
-
- stroke_fine_arrow = object(vertex_source )
-   s  : conv_stroke;
-   ah : arrowhead;
-   m  : conv_marker;
-   ma : vcgen_markers_term;
-   c  : conv_concat;
-
-   constructor Construct(src : vertex_source_ptr; w : double );
-   destructor  Destruct; virtual;
-
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-  end;
-
- dash_stroke_draft_simple = object(vertex_source )
-   d : conv_dash;
-
-   constructor Construct(src : vertex_source_ptr; dash_len ,gap_len ,w : double );
-   destructor  Destruct; virtual;
-
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-  end;
-
- dash_stroke_draft_arrow = object(vertex_source )
-   d  : conv_dash;
-   ah : arrowhead;
-   m  : conv_marker;
-   ma : vcgen_markers_term;
-   c  : conv_concat;
-
-   constructor Construct(src : vertex_source_ptr; dash_len ,gap_len ,w : double );
-   destructor  Destruct; virtual;
-
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-  end;
-
- dash_stroke_fine_simple = object(vertex_source )
-   d : conv_dash;
-   s : conv_stroke;
-
-   constructor Construct(src : vertex_source_ptr; dash_len ,gap_len ,w : double );
-   destructor  Destruct; virtual;
-
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-  end;
-
- dash_stroke_fine_arrow = object(vertex_source )
-   d  : conv_dash;
-   s  : conv_stroke;
-   ah : arrowhead;
-   m  : conv_marker;
-   ma : vcgen_markers_term;
-   c  : conv_concat;
-
-   constructor Construct(src : vertex_source_ptr; dash_len ,gap_len ,w : double );
-   destructor  Destruct; virtual;
-
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-  end;
+            constructor Construct ( src : vertex_source_ptr ; dash_len , gap_len , w : double )
+            destructor Destruct; virtual;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
 { stroke_draft      = stroke_draft_simple;
  dash_stroke_draft = dash_stroke_draft_simple;

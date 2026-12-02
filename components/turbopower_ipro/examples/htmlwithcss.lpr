@@ -1,17 +1,13 @@
-program htmlwithcss;
+program htmlwithcss:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces,
-  Forms, htmlwithcssfrm;
+    uses Interfaces , Forms , htmlwithcssfrm
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Scaled:=True;
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Scaled := True
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

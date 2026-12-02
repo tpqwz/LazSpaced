@@ -26,47 +26,33 @@
  *                                                                         *
  ***************************************************************************
 }
-program StartLazarus;
+program StartLazarus:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IF defined(HASAMIGA)}
-  athreads,
-  {$ENDIF}
-  {$IF defined(UNIX)}
-  cthreads,
-  {$ENDIF}
-  redirect_stderr,
-  Interfaces, SysUtils,
-  Forms,
-  IDEInstances,
-  LazarusManager;
-  
-{$R *.res}
+    uses {$IF defined(HASAMIGA)} athreads , {$ENDIF} {$IF defined(UNIX)} cthreads , {$ENDIF} redirect_stderr , Interfaces , SysUtils , Forms , IDEInstances , LazarusManager
 
-var
-  ALazarusManager: TLazarusManager;
-  
-begin
-  redirect_stderr.DoShowWindow := False;
-  Application.Initialize;
-  ALazarusManager := TLazarusManager.Create(nil);
-  try
-    // parse params
-    ALazarusManager.Initialize;
-    // if started by lazarus, wait for it to exit
-    ALazarusManager.WaitForLazarus;
+    {$R *.res}
 
-    // if there is a lazarus instance accepting files, pass files to that
-    LazIDEInstances.PerformCheck;
-    if not LazIDEInstances.StartIDE then
-      Exit;
+    var
+        ALazarusManager : TLazarusManager
 
-    // start lazarus
-    ALazarusManager.Run;
-  finally
-    FreeAndNil(ALazarusManager);
-  end;
-end.
+    redirect_stderr . DoShowWindow := False
+    Application . Initialize
+    ALazarusManager := TLazarusManager . Create ( nil )
+    try:
+        // parse params
+        ALazarusManager . Initialize
+        // if started by lazarus, wait for it to exit
+        ALazarusManager . WaitForLazarus
 
+        // if there is a lazarus instance accepting files, pass files to that
+        LazIDEInstances . PerformCheck
+        if not LazIDEInstances . StartIDE then:
+            Exit
+
+        // start lazarus
+        ALazarusManager . Run
+    finally:
+        FreeAndNil ( ALazarusManager )

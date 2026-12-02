@@ -11,9 +11,12 @@
   for details about the license.
  *****************************************************************************
 }
-unit glgrab;
+unit glgrab
 
-{$ifdef fpc}{$mode objfpc}{$H+}{$endif}
+{$ifdef fpc}
+{$mode objfpc}
+{$H+}
+{$endif}
 
 interface
 
@@ -21,19 +24,17 @@ interface
 #import <ApplicationServices/ApplicationServices.h>
 #import <OpenGL/OpenGL.h>
 #import <OpenGL/gl.h>}
-uses
-  MacOSAll,
-  GL, OpenGL;
-  
-function grabViaOpenGL(display: CGDirectDisplayID; srcRect: CGRect): CGImageRef;
+uses MacOSAll , GL , OpenGL
+
+function grabViaOpenGL ( display : CGDirectDisplayID ; srcRect : CGRect ) : CGImageRef
 
 implementation
 
 { Missing constants from FPCMacOSAll }
 const
-  kCGNullDirectDisplay = CGDirectDisplayID(0);
+    kCGNullDirectDisplay = CGDirectDisplayID ( 0 )
 
-{
+    {
  * perform an in-place swap from Quadrant 1 to Quadrant III format
  * (upside-down PostScript/GL to right side up QD/CG raster format)
  * We do this in-place, which requires more copying, but will touch
@@ -41,23 +42,21 @@ const
  *
  * Pixel reformatting may optionally be done here if needed.
  }
-procedure swizzleBitmap(data: Pointer; rowBytes, height: Integer);
-var
-  top, bottom: Integer;
-  buffer: Pointer;
-  topP: Pointer;
-  bottomP: Pointer;
-  base: Pointer;
-begin
-  top := 0;
-  bottom := height - 1;
-  base := data;
-  buffer := System.GetMem(rowBytes);
+procedure swizzleBitmap ( data : Pointer ; rowBytes , height : Integer ):
+    var
+        top , bottom : Integer
+        buffer : Pointer
+        topP : Pointer
+        bottomP : Pointer
+        base : Pointer
+    top := 0
+    bottom := height - 1
+    base := data
+    buffer := System . GetMem ( rowBytes )
 
-  while ( top < bottom ) do
-  begin
-        topP := {%H-}Pointer((top * rowBytes) + {%H-}PtrInt(base));
-        bottomP := {%H-}Pointer((bottom * rowBytes) + {%H-}PtrInt(base));
+    while ( top < bottom ) do:
+        topP := {%H-} Pointer ( ( top * rowBytes ) + {%H-} PtrInt ( base ) )
+        bottomP := {%H-} Pointer ( ( bottom * rowBytes ) + {%H-} PtrInt ( base ) )
 
         {
          * Save and swap scanlines.
@@ -66,15 +65,13 @@ begin
          * If you need to reformat the pixels, replace the first two bcopy()
          * calls with your own custom pixel reformatter.
          }
-        System.Move(topP^, buffer^, rowBytes );
-        System.Move(bottomP^, topP^, rowBytes );
-        System.Move(buffer^, bottomP^, rowBytes );
+        System . Move ( topP ^ , buffer ^ , rowBytes )
+        System . Move ( bottomP ^ , topP ^ , rowBytes )
+        System . Move ( buffer ^ , bottomP ^ , rowBytes )
 
-        Inc(top);
-        Dec(bottom);
-    end;
-    System.FreeMem( buffer );
-end;
+        Inc ( top )
+        Dec ( bottom )
+    System . FreeMem ( buffer )
 
 {
  * Given a display ID and a rectangle on that display, generate a CGImageRef
@@ -92,116 +89,106 @@ end;
  * using CFRelease().
  * Returns NULL on an error.
  }
-function grabViaOpenGL(display: CGDirectDisplayID; srcRect: CGRect): CGImageRef;
-var
-  bitmap: CGContextRef;
-  image: CGImageRef;
-  data: Pointer;
-  bytewidth: Longint;
-  width, height: GLint;
-  cSpace: CGColorSpaceRef;
+function grabViaOpenGL ( display : CGDirectDisplayID ; srcRect : CGRect ) : CGImageRef:
+    var
+        bitmap : CGContextRef
+        image : CGImageRef
+        data : Pointer
+        bytewidth : Longint
+        width , height : GLint
+        cSpace : CGColorSpaceRef
 
-  glContextObj: CGLContextObj;
-  pixelFormatObj: CGLPixelFormatObj;
-  numPixelFormats: Longint;
-  attribs: array[0..3] of CGLPixelFormatAttribute =
-  (
-      kCGLPFAFullScreen,
-      kCGLPFADisplayMask,
-      CGLPixelFormatAttribute(kCGLPFAAllRenderers),    { Display mask bit goes here }
-      CGLPixelFormatAttribute(1) // dummy value, workaround for fpc
-  );
-begin
-  cSpace := CGColorSpaceCreateWithName (kCGColorSpaceGenericRGB);
+        glContextObj : CGLContextObj
+        pixelFormatObj : CGLPixelFormatObj
+        numPixelFormats : Longint
+        { Display mask bit goes here }
+        // dummy value, workaround for fpc
+        attribs : array [ 0 .. 3 ] of CGLPixelFormatAttribute = ( kCGLPFAFullScreen , kCGLPFADisplayMask , CGLPixelFormatAttribute ( kCGLPFAAllRenderers ) , CGLPixelFormatAttribute ( 1 ) )
+    cSpace := CGColorSpaceCreateWithName ( kCGColorSpaceGenericRGB )
 
-  if ( display = kCGNullDirectDisplay ) then
-        display := CGMainDisplayID();
-  attribs[2] := CGLPixelFormatAttribute(CGDisplayIDToOpenGLDisplayMask(display));
-  // last value must be 0
-  PLongint(@attribs[3])^ := 0;
+    if ( display = kCGNullDirectDisplay ) then:
+        display := CGMainDisplayID ( )
+    attribs [ 2 ] := CGLPixelFormatAttribute ( CGDisplayIDToOpenGLDisplayMask ( display ) )
+    // last value must be 0
+    PLongint ( @ attribs [ 3 ] ) ^ := 0
 
     { Build a full-screen GL context }
-    CGLChoosePixelFormat( attribs, @pixelFormatObj, @numPixelFormats );
-    if ( pixelFormatObj = nil ) then   // No full screen context support
-        Exit(nil);
-    CGLCreateContext( pixelFormatObj, nil, @glContextObj ) ;
-    CGLDestroyPixelFormat( pixelFormatObj ) ;
-    if ( glContextObj = nil ) then
-        Exit(nil);
+    CGLChoosePixelFormat ( attribs , @ pixelFormatObj , @ numPixelFormats )
+    if ( pixelFormatObj = nil ) then:
+        // No full screen context support
+        Exit ( nil )
+    CGLCreateContext ( pixelFormatObj , nil , @ glContextObj )
+    CGLDestroyPixelFormat ( pixelFormatObj )
+    if ( glContextObj = nil ) then:
+        Exit ( nil )
 
+    CGLSetCurrentContext ( glContextObj )
+    CGLSetFullScreen ( glContextObj )
 
-    CGLSetCurrentContext( glContextObj ) ;
-    CGLSetFullScreen( glContextObj ) ;
+    glReadBuffer ( GL_FRONT )
 
+    width := Round ( srcRect . size . width )
+    height := Round ( srcRect . size . height )
 
-    glReadBuffer(GL_FRONT);
-
-
-    width := Round(srcRect.size.width);
-    height := Round(srcRect.size.height);
-
-
-    bytewidth := width * 4; // Assume 4 bytes/pixel for now
-    bytewidth := (bytewidth + 3) and (not 3); // Align to 4 bytes
+    bytewidth := width * 4
+    // Assume 4 bytes/pixel for now
+    bytewidth := ( bytewidth + 3 ) and ( not 3 )
+    // Align to 4 bytes
     //bytes := bytewidth * height; // width * height
 
     { Build bitmap context }
-    data := System.GetMem(height * bytewidth);
-    if ( data = nil ) then
-    begin
-        CGLSetCurrentContext( nil );
-        CGLClearDrawable( glContextObj ); // disassociate from full screen
-        CGLDestroyContext( glContextObj ); // and destroy the context
-        Result := nil;
-        Exit;
-    end;
-    bitmap := CGBitmapContextCreate(data, width, height, 8, bytewidth,
-                                   cSpace, kCGImageAlphaNoneSkipFirst { XRGB });
-    CFRelease(cSpace);
-
+    data := System . GetMem ( height * bytewidth )
+    if ( data = nil ) then:
+        CGLSetCurrentContext ( nil )
+        CGLClearDrawable ( glContextObj )
+        // disassociate from full screen
+        CGLDestroyContext ( glContextObj )
+        // and destroy the context
+        Result := nil
+        Exit
+    { XRGB }
+    bitmap := CGBitmapContextCreate ( data , width , height , 8 , bytewidth , cSpace , kCGImageAlphaNoneSkipFirst )
+    CFRelease ( cSpace )
 
     { Read framebuffer into our bitmap }
-    glFinish(); { Finish all OpenGL commands }
-    glPixelStorei(GL_PACK_ALIGNMENT, 4); { Force 4-byte alignment }
-    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
-    glPixelStorei(GL_PACK_SKIP_ROWS, 0);
-    glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+    glFinish ( )
+    { Finish all OpenGL commands }
+    glPixelStorei ( GL_PACK_ALIGNMENT , 4 )
+    { Force 4-byte alignment }
+    glPixelStorei ( GL_PACK_ROW_LENGTH , 0 )
+    glPixelStorei ( GL_PACK_SKIP_ROWS , 0 )
+    glPixelStorei ( GL_PACK_SKIP_PIXELS , 0 )
 
     {
      * Fetch the data in XRGB format, matching the bitmap context.
      }
-    glReadPixels(Round(srcRect.origin.x), Round(srcRect.origin.y), width, height,
-                 GL_BGRA,
-{$ifdef __BIG_ENDIAN__}
-                 GL_UNSIGNED_INT_8_8_8_8_REV, // for PPC
-{$else}
-                 GL_UNSIGNED_INT_8_8_8_8, // for Intel! http://lists.apple.com/archives/quartz-dev/2006/May/msg00100.html
-{$endif}
-                 data);
-  {
+    // for PPC
+    // for Intel! http://lists.apple.com/archives/quartz-dev/2006/May/msg00100.html
+    glReadPixels ( Round ( srcRect . origin . x ) , Round ( srcRect . origin . y ) , width , height , GL_BGRA , {$ifdef __BIG_ENDIAN__} GL_UNSIGNED_INT_8_8_8_8_REV , {$else} GL_UNSIGNED_INT_8_8_8_8 , {$endif} data )
+    {
    * glReadPixels generates a quadrant I raster, with origin in the lower left
    * This isn't a problem for signal processing routines such as compressors,
    * as they can simply use a negative 'advance' to move between scanlines.
    * CGImageRef and CGBitmapContext assume a quadrant III raster, though, so we need to
    * invert it. Pixel reformatting can also be done here.
    }
-  swizzleBitmap(data, bytewidth, height);
+    swizzleBitmap ( data , bytewidth , height )
 
-  { Make an image out of our bitmap; does a cheap vm_copy of the bitmap }
-  image := CGBitmapContextCreateImage(bitmap);
+    { Make an image out of our bitmap; does a cheap vm_copy of the bitmap }
+    image := CGBitmapContextCreateImage ( bitmap )
 
-  { Get rid of bitmap }
-  CFRelease(bitmap);
-  System.FreeMem(data);
+    { Get rid of bitmap }
+    CFRelease ( bitmap )
+    System . FreeMem ( data )
 
-  { Get rid of GL context }
-  CGLSetCurrentContext( nil );
-  CGLClearDrawable( glContextObj ); // disassociate from full screen
-  CGLDestroyContext( glContextObj ); // and destroy the context
+    { Get rid of GL context }
+    CGLSetCurrentContext ( nil )
+    CGLClearDrawable ( glContextObj )
+    // disassociate from full screen
+    CGLDestroyContext ( glContextObj )
+    // and destroy the context
 
-  { Returned image has a reference count of 1 }
-  Result := image;
-end;
+    { Returned image has a reference count of 1 }
+    Result := image
 
 end.
-

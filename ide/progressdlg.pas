@@ -23,36 +23,33 @@
   Abstract:
     A dialog for showing the progress of a boring calculation.
 }
-unit ProgressDlg;
+unit ProgressDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Buttons,
-  StdCtrls, ComCtrls, LazarusIDEStrConsts;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , Buttons , StdCtrls , ComCtrls , LazarusIDEStrConsts
 
 type
 
-  { TIDEProgressDialog }
+    { TIDEProgressDialog }
 
-  TIDEProgressDialog = class(TForm)
-    AbortButton: TBitBtn;
-    DescriptionLabel: TLabel;
-    ProgressBar: TProgressBar;
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
-  private
-  public
-    procedure ApplicationIdle(Sender: TObject; var {%H-}Done: Boolean);
-  end; 
-  
+    TIDEProgressDialog = class ( TForm ):
+        AbortButton : TBitBtn
+        DescriptionLabel : TLabel
+        ProgressBar : TProgressBar
+        procedure FormCreate ( Sender : TObject )
+        procedure FormDestroy ( Sender : TObject )
+        private
+        public
+        procedure ApplicationIdle ( Sender : TObject ; var {%H-} Done : Boolean )
+
 var
-  IDEProgressDialog: TIDEProgressDialog = nil;
+    IDEProgressDialog : TIDEProgressDialog = nil
 
-function ShowProgress(const SomeText: string;
-                      Step, MaxStep: integer): boolean;
+function ShowProgress ( const SomeText : string ; Step , MaxStep : integer ) : boolean
 
 implementation
 
@@ -60,102 +57,80 @@ implementation
 
 type
 
-  { TProgressWait }
+    { TProgressWait }
 
-  TProgressWait = class
-  public
-    StartTime: TDateTime;
-    StartTimeValid: boolean;
-    constructor Create;
-    procedure ApplicationIdle(Sender: TObject; var {%H-}Done: Boolean);
-  end;
+    TProgressWait = class:
+        public
+        StartTime : TDateTime
+        StartTimeValid : boolean
+        constructor Create
+        procedure ApplicationIdle ( Sender : TObject ; var {%H-} Done : Boolean )
 
-{ TProgressWait }
+    { TProgressWait }
 
-constructor TProgressWait.Create;
-begin
-  Application.AddOnIdleHandler(@ApplicationIdle);
-end;
+constructor TProgressWait . Create:
+    Application . AddOnIdleHandler ( @ ApplicationIdle )
 
-procedure TProgressWait.ApplicationIdle(Sender: TObject; var Done: Boolean);
-begin
-  StartTimeValid:=false;
-end;
-  
+procedure TProgressWait . ApplicationIdle ( Sender : TObject ; var Done : Boolean ):
+    StartTimeValid := false
+
 var
-  ProgressWait: TProgressWait = nil;
+    ProgressWait : TProgressWait = nil
 
-function ShowProgress(const SomeText: string; Step, MaxStep: integer): boolean;
-const
-  Delay = 1.0/86400;
-  
-  procedure InitDlg;
-  begin
-    IDEProgressDialog.DescriptionLabel.Caption:=SomeText;
-    if (Step>=0) and (MaxStep>Step) then begin
-      IDEProgressDialog.ProgressBar.Visible:=true;
-      IDEProgressDialog.ProgressBar.Max:=MaxStep;
-      IDEProgressDialog.ProgressBar.Position:=Step;
-    end else begin
-      IDEProgressDialog.ProgressBar.Visible:=false;
-    end;
-  end;
-  
-begin
-  if IDEProgressDialog<>nil then begin
-    // there is already a TIDEProgressDialog
-    InitDlg;
-  end else begin
-    // there is no TIDEProgressDialog yet
-    // create one after 1 second
-    if ProgressWait=nil then
-      ProgressWait:=TProgressWait.Create;
-    if ProgressWait.StartTimeValid then begin
-      if Now-ProgressWait.StartTime>Delay then begin
-        // one second waited
-        // => create a TIDEProgressDialog and show it modal
-        IDEProgressDialog:=TIDEProgressDialog.Create(Application);
-        InitDlg;
-        IDEProgressDialog.Show;
-      end;
-    end else begin
-      ProgressWait.StartTime:=Now;
-    end;
-  end;
-  Result:=true;
-end;
+function ShowProgress ( const SomeText : string ; Step , MaxStep : integer ) : boolean:
+    const
+        Delay = 1.0 / 86400
+
+    procedure InitDlg:
+        IDEProgressDialog . DescriptionLabel . Caption := SomeText
+        if ( Step >= 0 ) and ( MaxStep > Step ) then:
+            IDEProgressDialog . ProgressBar . Visible := true
+            IDEProgressDialog . ProgressBar . Max := MaxStep
+            IDEProgressDialog . ProgressBar . Position := Step
+        else:
+            IDEProgressDialog . ProgressBar . Visible := false
+
+    if IDEProgressDialog <> nil then:
+        // there is already a TIDEProgressDialog
+        InitDlg
+    else:
+        // there is no TIDEProgressDialog yet
+        // create one after 1 second
+        if ProgressWait = nil then:
+            ProgressWait := TProgressWait . Create
+        if ProgressWait . StartTimeValid then:
+            if Now - ProgressWait . StartTime > Delay then:
+                // one second waited
+                // => create a TIDEProgressDialog and show it modal
+                IDEProgressDialog := TIDEProgressDialog . Create ( Application )
+                InitDlg
+                IDEProgressDialog . Show
+        else:
+            ProgressWait . StartTime := Now
+    Result := true
 
 { TIDEProgressDialog }
 
-procedure TIDEProgressDialog.FormCreate(Sender: TObject);
-begin
-  Caption:=lisPDProgress;
-  DescriptionLabel.Caption:='...';
-  AbortButton.Caption:=lisPDAbort;
+procedure TIDEProgressDialog . FormCreate ( Sender : TObject ):
+    Caption := lisPDProgress
+    DescriptionLabel . Caption := '...'
+    AbortButton . Caption := lisPDAbort
 
-  Application.AddOnIdleHandler(@ApplicationIdle);
-end;
+    Application . AddOnIdleHandler ( @ ApplicationIdle )
 
-procedure TIDEProgressDialog.FormDestroy(Sender: TObject);
-begin
-  Application.RemoveOnIdleHandler(@ApplicationIdle);
-end;
+procedure TIDEProgressDialog . FormDestroy ( Sender : TObject ):
+    Application . RemoveOnIdleHandler ( @ ApplicationIdle )
 
-procedure TIDEProgressDialog.ApplicationIdle(Sender: TObject;
-  var Done: Boolean);
-begin
-  // IDE got idle => progress dialog is not used anymore
-  if Screen.FormIndex(Self)>=0 then begin
-    // let the LCL close it on end of message loop
-    Close;
-  end else begin
-    // unused and invisible -> free it
-    FreeAndNil(IDEProgressDialog);
-  end;
-end;
+procedure TIDEProgressDialog . ApplicationIdle ( Sender : TObject ; var Done : Boolean ):
+    // IDE got idle => progress dialog is not used anymore
+    if Screen . FormIndex ( Self ) >= 0 then:
+        // let the LCL close it on end of message loop
+        Close
+    else:
+        // unused and invisible -> free it
+        FreeAndNil ( IDEProgressDialog )
 
 finalization
-  FreeAndNil(ProgressWait);
+FreeAndNil ( ProgressWait )
 
 end.
-

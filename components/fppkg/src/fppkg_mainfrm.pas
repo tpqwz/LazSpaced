@@ -27,9 +27,10 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit fppkg_mainfrm;
+unit fppkg_mainfrm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 {$ifndef ver3}
 {$error This packagemanager only works with fpc 3.1.1 or higher.}
@@ -37,362 +38,315 @@ unit fppkg_mainfrm;
 
 interface
 
-uses
-  Classes, SysUtils,
-  lazCollections,
-  Forms, Controls, StdCtrls, ComCtrls, ExtCtrls, Buttons,
-  Menus, CheckLst, Dialogs, fppkg_const, LCLIntf, LMessages,
-  fppkg_optionsfrm, fppkg_details,
-  pkgFppkg,
-  //IDE interface
-  {$IFDEF LazarusIDEPackage}
-    PackageIntf, IDECommands, contnrs, fppkg_lpk, IDEOptionsIntf,
-  {$ENDIF}
-  // Repository handler objects
-  fprepos,
-  pkgmessages, pkgglobals, pkgoptions, pkgrepos, laz_pkgrepos,
-  // Package Handler components
-  pkghandler, pkgcommands,
-  //downloader
-  pkgfphttp,
-  FppkgWorkerThread;
+//IDE interface
+// Repository handler objects
+// Package Handler components
+//downloader
+uses Classes , SysUtils , lazCollections , Forms , Controls , StdCtrls , ComCtrls , ExtCtrls , Buttons , Menus , CheckLst , Dialogs , fppkg_const , LCLIntf , LMessages , fppkg_optionsfrm , fppkg_details , pkgFppkg , {$IFDEF LazarusIDEPackage} PackageIntf , IDECommands , contnrs , fppkg_lpk , IDEOptionsIntf , {$ENDIF} fprepos , pkgmessages , pkgglobals , pkgoptions , pkgrepos , laz_pkgrepos , pkghandler , pkgcommands , pkgfphttp , FppkgWorkerThread
 
 type
 
-  { TFppkgForm }
+    { TFppkgForm }
 
-  TFppkgForm = class(TForm)
-    CategoriesLabel: TLabel;
-    CategoryCheckListBox: TCheckListBox;
-    FilterPanel: TPanel;
-    MenuItem5: TMenuItem;
-    miCleanMessages: TMenuItem;
-    OutputMemo: TMemo;
-    MenuItem3: TMenuItem;
-    MenuItem4: TMenuItem;
-    miShowDetails: TMenuItem;
-    miSeparator: TMenuItem;
-    PackageListView: TListView;
-    PackageSupportImages: TImageList;
-    MainMenu: TMainMenu;
-    MenuItem1: TMenuItem;
-    MenuItem2: TMenuItem;
-    miExit: TMenuItem;
-    miSelect: TMenuItem;
-    miUnselect: TMenuItem;
-    miFile: TMenuItem;
-    PackagePopupMenu: TPopupMenu;
-    Panel: TPanel;
-    SearchEdit: TEdit;
-    Splitter1: TSplitter;
-    StatusBar1: TStatusBar;
-    SupportCheckGroup: TCheckGroup;
-    ToolbarImages: TImageList;
-    SearchLabel: TLabel;
-    SearchPanel: TPanel;
-    SearchButton: TSpeedButton;
-    ToolBar: TToolBar;
-    BuildButton: TToolButton;
-    CompileButton: TToolButton;
-    FixBrokenButton: TToolButton;
-    UpdateButton: TToolButton;
-    InstallButton: TToolButton;
-    CleanButton: TToolButton;
-    ArchiveButton: TToolButton;
-    DownloadButton: TToolButton;
-    UninstallButton: TToolButton;
-    VertSplitter: TSplitter;
-    procedure ArchiveButtonClick(Sender: TObject);
-    procedure BuildButtonClick(Sender: TObject);
-    procedure CategoryCheckListBoxClickCheck(Sender: TObject);
-    procedure CleanButtonClick(Sender: TObject);
-    procedure CompileButtonClick(Sender: TObject);
-    procedure DownloadButtonClick(Sender: TObject);
-    procedure FixBrokenButtonClick(Sender: TObject);
-    procedure FormCloseQuery(Sender: TObject; var CanClose: boolean);
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
-    procedure InstallButtonClick(Sender: TObject);
-    procedure MenuItem4Click(Sender: TObject);
-    procedure miClearMemoClick(Sender: TObject);
-    procedure miCleanMessagesClick(Sender: TObject);
-    procedure PackageListViewDblClick(Sender: TObject);
-    procedure MenuItem2Click(Sender: TObject);
-    procedure miExitClick(Sender: TObject);
-    procedure miSelectClick(Sender: TObject);
-    procedure miUnselectClick(Sender: TObject);
-    procedure SearchButtonClick(Sender: TObject);
-    procedure SearchEditKeyUp(Sender: TObject; var Key: word; Shift: TShiftState);
-    procedure SupportCheckGroupItemClick(Sender: TObject; Index: integer);
-    procedure UninstallButtonClick(Sender: TObject);
-    procedure UpdateButtonClick(Sender: TObject);
-    procedure HandleLog(var Msg: TLMessage); message WM_LogMessageWaiting;
-    procedure HandleWorkerThreadDone(var Msg: TLMessage); message WM_WorkerThreadDone;
-  private
-    SearchPhrases: TStrings;
+    TFppkgForm = class ( TForm ):
+        CategoriesLabel : TLabel
+        CategoryCheckListBox : TCheckListBox
+        FilterPanel : TPanel
+        MenuItem5 : TMenuItem
+        miCleanMessages : TMenuItem
+        OutputMemo : TMemo
+        MenuItem3 : TMenuItem
+        MenuItem4 : TMenuItem
+        miShowDetails : TMenuItem
+        miSeparator : TMenuItem
+        PackageListView : TListView
+        PackageSupportImages : TImageList
+        MainMenu : TMainMenu
+        MenuItem1 : TMenuItem
+        MenuItem2 : TMenuItem
+        miExit : TMenuItem
+        miSelect : TMenuItem
+        miUnselect : TMenuItem
+        miFile : TMenuItem
+        PackagePopupMenu : TPopupMenu
+        Panel : TPanel
+        SearchEdit : TEdit
+        Splitter1 : TSplitter
+        StatusBar1 : TStatusBar
+        SupportCheckGroup : TCheckGroup
+        ToolbarImages : TImageList
+        SearchLabel : TLabel
+        SearchPanel : TPanel
+        SearchButton : TSpeedButton
+        ToolBar : TToolBar
+        BuildButton : TToolButton
+        CompileButton : TToolButton
+        FixBrokenButton : TToolButton
+        UpdateButton : TToolButton
+        InstallButton : TToolButton
+        CleanButton : TToolButton
+        ArchiveButton : TToolButton
+        DownloadButton : TToolButton
+        UninstallButton : TToolButton
+        VertSplitter : TSplitter
+        procedure ArchiveButtonClick ( Sender : TObject )
+        procedure BuildButtonClick ( Sender : TObject )
+        procedure CategoryCheckListBoxClickCheck ( Sender : TObject )
+        procedure CleanButtonClick ( Sender : TObject )
+        procedure CompileButtonClick ( Sender : TObject )
+        procedure DownloadButtonClick ( Sender : TObject )
+        procedure FixBrokenButtonClick ( Sender : TObject )
+        procedure FormCloseQuery ( Sender : TObject ; var CanClose : boolean )
+        procedure FormCreate ( Sender : TObject )
+        procedure FormDestroy ( Sender : TObject )
+        procedure InstallButtonClick ( Sender : TObject )
+        procedure MenuItem4Click ( Sender : TObject )
+        procedure miClearMemoClick ( Sender : TObject )
+        procedure miCleanMessagesClick ( Sender : TObject )
+        procedure PackageListViewDblClick ( Sender : TObject )
+        procedure MenuItem2Click ( Sender : TObject )
+        procedure miExitClick ( Sender : TObject )
+        procedure miSelectClick ( Sender : TObject )
+        procedure miUnselectClick ( Sender : TObject )
+        procedure SearchButtonClick ( Sender : TObject )
+        procedure SearchEditKeyUp ( Sender : TObject ; var Key : word ; Shift : TShiftState )
+        procedure SupportCheckGroupItemClick ( Sender : TObject ; Index : integer )
+        procedure UninstallButtonClick ( Sender : TObject )
+        procedure UpdateButtonClick ( Sender : TObject )
+        procedure HandleLog ( var Msg : TLMessage ); message WM_LogMessageWaiting;
+        procedure HandleWorkerThreadDone ( var Msg : TLMessage ); message WM_WorkerThreadDone;
+        private
+        SearchPhrases : TStrings
 
-    FBufferLogLines: TStrings;
-    FLogMonitor: TLazMonitor;
-    FMainThreadTriggered: Boolean;
+        FBufferLogLines : TStrings
+        FLogMonitor : TLazMonitor
+        FMainThreadTriggered : Boolean
 
-    FFPpkg: TpkgFPpkg;
-    FLazPackages: TLazPackages;
-    FErrors: TStringList;
-    FCurrentlyRunningTaskDescription: string;
+        FFPpkg : TpkgFPpkg
+        FLazPackages : TLazPackages
+        FErrors : TStringList
+        FCurrentlyRunningTaskDescription : string
 
-    FWorkerThread: TFppkgWorkerThread;
+        FWorkerThread : TFppkgWorkerThread
 
-    function PkgColumnValue(AName: string; pkg: TLazPackage): string;
+        function PkgColumnValue ( AName : string ; pkg : TLazPackage ) : string
 
-    function FindSearchPhrase(pkg: TLazPackage): boolean;
-    function FindCategory(pkg: TLazPackage): boolean;
-    function FindSupport(pkg: TLazPackage): boolean;
-    procedure GetSelectedPackages(var s: TStrings);
+        function FindSearchPhrase ( pkg : TLazPackage ) : boolean
+        function FindCategory ( pkg : TLazPackage ) : boolean
+        function FindSupport ( pkg : TLazPackage ) : boolean
+        procedure GetSelectedPackages ( var s : TStrings )
 
-    procedure MaybeCreateLocalDirs;
-    procedure DoRun(cfg: TFppkgConfigOptions; ParaAction: string; ParaPackages: TStrings; Description: string);
+        procedure MaybeCreateLocalDirs
+        procedure DoRun ( cfg : TFppkgConfigOptions ; ParaAction : string ; ParaPackages : TStrings ; Description : string )
 
-    procedure UpdatePackageListView;
-    procedure ListPackages;
+        procedure UpdatePackageListView
+        procedure ListPackages
 
-    procedure LoadFppkgConfiguration;
-    procedure RescanPackages;
-    procedure SetupColumns;
+        procedure LoadFppkgConfiguration
+        procedure RescanPackages
+        procedure SetupColumns
 
-    procedure ShowError(const Description, Error: String);
-  public
-    procedure OnErrorThreadSafe(const Msg: String);
-    procedure OnLogThreadSafe(const Msg: String);
-  end;
+        procedure ShowError ( const Description , Error : String )
+        public
+        procedure OnErrorThreadSafe ( const Msg : String )
+        procedure OnLogThreadSafe ( const Msg : String )
 
 var
-  FppkgForm: TFppkgForm;
-  FppkgCfg: TFppkgConfigOptions;
+    FppkgForm : TFppkgForm
+    FppkgCfg : TFppkgConfigOptions
 
 implementation
 
 {$R *.lfm}
 
-uses
-  Masks, fppkg_aboutfrm, fppkg_initializeoptionsfrm;
+uses Masks , fppkg_aboutfrm , fppkg_initializeoptionsfrm
 
-procedure LazLog(Level: TLogLevel; const Msg: string);
-var
-  Prefix : string;
-begin
-  if not(Level in LogLevels) then
-    exit;
-  case Level of
-    llWarning :
-      Prefix:=SWarning;
-    llError :
-      Prefix:=SError;
-    llInfo :
-      Prefix:=SInfo;
-    llCommands :
-      Prefix:=SCommand;
-    llDebug :
-      Prefix:=SDebug;
-    llProgress :
-      Prefix:=SProgress
-  else
-    Prefix := '';
-  end;
+procedure LazLog ( Level : TLogLevel ; const Msg : string ):
+    var
+        Prefix : string
+    if not ( Level in LogLevels ) then:
+        exit
+    case Level of:
+        llWarning:
+            Prefix := SWarning
+        llError:
+            Prefix := SError
+        llInfo:
+            Prefix := SInfo
+        llCommands:
+            Prefix := SCommand
+        llDebug:
+            Prefix := SDebug
+        llProgress:
+            Prefix := SProgress
+        else:
+            Prefix := ''
 
-  if Assigned(FppkgForm) then
-    FppkgForm.OnLogThreadSafe(DateTimeToStr(Now) + ' ' + Prefix + ' ' + Msg);
-end;
+    if Assigned ( FppkgForm ) then:
+        FppkgForm . OnLogThreadSafe ( DateTimeToStr ( Now ) + ' ' + Prefix + ' ' + Msg )
 
-procedure LazError(const Msg: String);
-begin
-  LazLog(llError, Msg);
-  if Assigned(FppkgForm) then
-    FppkgForm.OnErrorThreadSafe(Msg)
-  else
-    ShowMessage(Msg);
-end;
+procedure LazError ( const Msg : String ):
+    LazLog ( llError , Msg )
+    if Assigned ( FppkgForm ) then:
+        FppkgForm . OnErrorThreadSafe ( Msg )
+    else:
+        ShowMessage ( Msg )
 
 { TFppkgForm }
 
-procedure TFppkgForm.FixBrokenButtonClick(Sender: TObject);
-var
-  s: TStrings;
-begin
-  s := TStringList.Create;
-  DoRun(FppkgCfg, 'fixbroken', s, SActFixBroken);
-  ListPackages;
-  UpdatePackageListView;
-  s.Free;
-end;
+procedure TFppkgForm . FixBrokenButtonClick ( Sender : TObject ):
+    var
+        s : TStrings
+    s := TStringList . Create
+    DoRun ( FppkgCfg , 'fixbroken' , s , SActFixBroken )
+    ListPackages
+    UpdatePackageListView
+    s . Free
 
-procedure TFppkgForm.FormCloseQuery(Sender: TObject; var CanClose: boolean);
-begin
-  if Assigned(FWorkerThread) and not FWorkerThread.Finished then
-    begin
-      ShowMessage(SMsgFppkgRunning);
-      CanClose := False;
-    end;
-end;
+procedure TFppkgForm . FormCloseQuery ( Sender : TObject ; var CanClose : boolean ):
+    if Assigned ( FWorkerThread ) and not FWorkerThread . Finished then:
+        ShowMessage ( SMsgFppkgRunning )
+        CanClose := False
 
-procedure TFppkgForm.CleanButtonClick(Sender: TObject);
-var
-  s: TStrings;
-begin
-  s := TStringList.Create;
+procedure TFppkgForm . CleanButtonClick ( Sender : TObject ):
+    var
+        s : TStrings
+    s := TStringList . Create
 
-  GetSelectedPackages(s);
+    GetSelectedPackages ( s )
 
-  if s.Count = 0 then
-    ShowError(SActCleanPackages, SErrNoPackageSpecified)
-  else
-    DoRun(FppkgCfg, 'clean', S, SActCleanPackages);
+    if s . Count = 0 then:
+        ShowError ( SActCleanPackages , SErrNoPackageSpecified )
+    else:
+        DoRun ( FppkgCfg , 'clean' , S , SActCleanPackages )
 
-  s.Free;
-end;
+    s . Free
 
-procedure TFppkgForm.CompileButtonClick(Sender: TObject);
-var
-  s: TStrings;
-begin
-  s := TStringList.Create;
+procedure TFppkgForm . CompileButtonClick ( Sender : TObject ):
+    var
+        s : TStrings
+    s := TStringList . Create
 
-  GetSelectedPackages(s);
+    GetSelectedPackages ( s )
 
-  if s.Count = 0 then
-    ShowError(SActCompilePackages, SErrNoPackageSpecified)
-  else
-    DoRun(FppkgCfg, 'compile', s, SActCompilePackages);
+    if s . Count = 0 then:
+        ShowError ( SActCompilePackages , SErrNoPackageSpecified )
+    else:
+        DoRun ( FppkgCfg , 'compile' , s , SActCompilePackages )
 
-  s.Free;
-end;
+    s . Free
 
-procedure TFppkgForm.DownloadButtonClick(Sender: TObject);
-var
-  s: TStrings;
-begin
-  s := TStringList.Create;
+procedure TFppkgForm . DownloadButtonClick ( Sender : TObject ):
+    var
+        s : TStrings
+    s := TStringList . Create
 
-  GetSelectedPackages(s);
+    GetSelectedPackages ( s )
 
-  if s.Count = 0 then
-    ShowError(SActDownloadPackages, SErrNoPackageSpecified)
-  else
-    DoRun(FppkgCfg, 'download', s, SActDownloadPackages);
+    if s . Count = 0 then:
+        ShowError ( SActDownloadPackages , SErrNoPackageSpecified )
+    else:
+        DoRun ( FppkgCfg , 'download' , s , SActDownloadPackages )
 
-  s.Free;
-end;
+    s . Free
 
-procedure TFppkgForm.ArchiveButtonClick(Sender: TObject);
-var
-  s: TStrings;
-begin
-  s := TStringList.Create;
+procedure TFppkgForm . ArchiveButtonClick ( Sender : TObject ):
+    var
+        s : TStrings
+    s := TStringList . Create
 
-  GetSelectedPackages(s);
+    GetSelectedPackages ( s )
 
-  if s.Count = 0 then
-    ShowError(SActArchivePackages, SErrNoPackageSpecified)
-  else
-    DoRun(FppkgCfg, 'archive', s, SActArchivePackages);
+    if s . Count = 0 then:
+        ShowError ( SActArchivePackages , SErrNoPackageSpecified )
+    else:
+        DoRun ( FppkgCfg , 'archive' , s , SActArchivePackages )
 
-  s.Free;
-end;
+    s . Free
 
-procedure TFppkgForm.BuildButtonClick(Sender: TObject);
-var
-  s: TStrings;
-begin
-  s := TStringList.Create;
+procedure TFppkgForm . BuildButtonClick ( Sender : TObject ):
+    var
+        s : TStrings
+    s := TStringList . Create
 
-  GetSelectedPackages(s);
+    GetSelectedPackages ( s )
 
-  if s.Count = 0 then
-    ShowError(SActBuildPackages, SErrNoPackageSpecified)
-  else
-    DoRun(FppkgCfg, 'build', s, SActBuildPackages);
+    if s . Count = 0 then:
+        ShowError ( SActBuildPackages , SErrNoPackageSpecified )
+    else:
+        DoRun ( FppkgCfg , 'build' , s , SActBuildPackages )
 
-  s.Free;
-end;
+    s . Free
 
-procedure TFppkgForm.CategoryCheckListBoxClickCheck(Sender: TObject);
-begin
-  UpdatePackageListView;
-end;
+procedure TFppkgForm . CategoryCheckListBoxClickCheck ( Sender : TObject ):
+    UpdatePackageListView
 
-procedure TFppkgForm.FormCreate(Sender: TObject);
-begin
-  //setup log callback function
+procedure TFppkgForm . FormCreate ( Sender : TObject ):
+    //setup log callback function
 
-  // This is a strange hack. When a message is send to this form while it
-  // is being created, the checkboxes in the PackageListView are not visible
-  // afterwards.
-  FMainThreadTriggered := True;
+    // This is a strange hack. When a message is send to this form while it
+    // is being created, the checkboxes in the PackageListView are not visible
+    // afterwards.
+    FMainThreadTriggered := True
 
-  FLogMonitor := TLazMonitor.Create;
-  FBufferLogLines := TStringList.Create;
-  LogLevels := AllLogLevels;
-  LogHandler := @LazLog;
+    FLogMonitor := TLazMonitor . Create
+    FBufferLogLines := TStringList . Create
+    LogLevels := AllLogLevels
+    LogHandler := @ LazLog
 
-  //setup error callback function
-  ErrorHandler := @LazError;
+    //setup error callback function
+    ErrorHandler := @ LazError
 
-  if not TInitializeOptionsForm.CheckInitialConfiguration then
-    begin
-    Application.Terminate;
-    Exit;
-    end;
-  // Setting up the Lazarus directory for fppkg was part of an earlier attempt
-  // to compile Lazarus with fppkg. This is done in a different manner now,
-  // but it could be that we need this again, so keep the code for now.
-  //TInitializeOptionsForm.CheckLazarusConfiguration;
+    if not TInitializeOptionsForm . CheckInitialConfiguration then:
+        Application . Terminate
+        Exit
+    // Setting up the Lazarus directory for fppkg was part of an earlier attempt
+    // to compile Lazarus with fppkg. This is done in a different manner now,
+    // but it could be that we need this again, so keep the code for now.
+    //TInitializeOptionsForm.CheckLazarusConfiguration;
 
-  FFPpkg := TpkgFPpkg.Create(Self);
+    FFPpkg := TpkgFPpkg . Create ( Self )
 
-  LoadFppkgConfiguration;
+    LoadFppkgConfiguration
 
-  Caption := rsFreePascalPackageManagerForLazarus;
+    Caption := rsFreePascalPackageManagerForLazarus
 
-  SupportCheckGroup.Checked[0] := True;
-  SupportCheckGroup.Checked[1] := True;
-  SupportCheckGroup.Checked[2] := True;
+    SupportCheckGroup . Checked [ 0 ] := True
+    SupportCheckGroup . Checked [ 1 ] := True
+    SupportCheckGroup . Checked [ 2 ] := True
 
-  SearchPhrases := TStringList.Create;
-  SearchPhrases.Delimiter := ' ';
+    SearchPhrases := TStringList . Create
+    SearchPhrases . Delimiter := ' '
 
-  FLazPackages := TLazPackages.Create(Self);
-  FLazPackages.PackageManager := FFPpkg;
+    FLazPackages := TLazPackages . Create ( Self )
+    FLazPackages . PackageManager := FFPpkg
 
-  SetupColumns;
+    SetupColumns
 
-  RescanPackages;
+    RescanPackages
 
-  FLogMonitor.Enter;
-  // Hack, see the earlier comment.
-  FMainThreadTriggered := false;
-  FErrors := TStringList.Create;
-  FLogMonitor.Release;
-end;
+    FLogMonitor . Enter
+    // Hack, see the earlier comment.
+    FMainThreadTriggered := false
+    FErrors := TStringList . Create
+    FLogMonitor . Release
 
-procedure TFppkgForm.FormDestroy(Sender: TObject);
-begin
-  if Assigned(FWorkerThread) then
-    begin
-      FWorkerThread.Terminate;
-      FWorkerThread.WaitFor;
-      FWorkerThread.Free;
-    end;
+procedure TFppkgForm . FormDestroy ( Sender : TObject ):
+    if Assigned ( FWorkerThread ) then:
+        FWorkerThread . Terminate
+        FWorkerThread . WaitFor
+        FWorkerThread . Free
 
-  FLogMonitor.Free;
-  FreeAndNil(FErrors);
-  FBufferLogLines.Free;
-  SearchPhrases.Free;
-end;
+    FLogMonitor . Free
+    FreeAndNil ( FErrors )
+    FBufferLogLines . Free
+    SearchPhrases . Free
 
-procedure TFppkgForm.InstallButtonClick(Sender: TObject);
-var
-  s: TStrings;
-  {$IFDEF LazarusIDEPackage}
-(*
+procedure TFppkgForm . InstallButtonClick ( Sender : TObject ):
+    var
+        s : TStrings
+        {$IFDEF LazarusIDEPackage}
+        (*
     P: TLazFPPackage;
     RebuildLazarus: boolean;
     PkgFlags: TPkgInstallInIDEFlags;
@@ -401,22 +355,20 @@ var
     i, j, k: integer;
     LPKFile: string;
 *)
-  {$ENDIF}
-begin
-  s := TStringList.Create;
+        {$ENDIF}
+    s := TStringList . Create
 
-  GetSelectedPackages(s);
+    GetSelectedPackages ( s )
 
-  if s.Count = 0 then
-    ShowError(SActInstallPackages, SErrNoPackageSpecified)
-  else
-  begin
-    DoRun(FppkgCfg, 'install', s, SActInstallPackages);
-    ListPackages;
-    UpdatePackageListView;
+    if s . Count = 0 then:
+        ShowError ( SActInstallPackages , SErrNoPackageSpecified )
+    else:
+        DoRun ( FppkgCfg , 'install' , s , SActInstallPackages )
+        ListPackages
+        UpdatePackageListView
 
-    {$IFDEF LazarusIDEPackage}
-(*
+        {$IFDEF LazarusIDEPackage}
+        (*
     RebuildLazarus := False;
     InstPackages:=TObjectList.create;
     try
@@ -461,404 +413,312 @@ begin
     if RebuildLazarus then
       ExecuteIDECommand(Self, ecBuildLazarus);
 *)
-    {$ENDIF}
-  end;
-  s.Free;
-end;
+        {$ENDIF}
+    s . Free
 
-procedure TFppkgForm.MenuItem4Click(Sender: TObject);
-begin
-  if not Assigned(FppkgAboutForm) then
-    FppkgAboutForm := TFppkgAboutForm.Create(Self);
+procedure TFppkgForm . MenuItem4Click ( Sender : TObject ):
+    if not Assigned ( FppkgAboutForm ) then:
+        FppkgAboutForm := TFppkgAboutForm . Create ( Self )
 
-  FppkgAboutForm.ShowModal;
-  FreeAndNil(FppkgAboutForm);
-end;
+    FppkgAboutForm . ShowModal
+    FreeAndNil ( FppkgAboutForm )
 
-procedure TFppkgForm.miClearMemoClick(Sender: TObject);
-begin
-  OutputMemo.Clear;
-end;
+procedure TFppkgForm . miClearMemoClick ( Sender : TObject ):
+    OutputMemo . Clear
 
-procedure TFppkgForm.miCleanMessagesClick(Sender: TObject);
-begin
-  OutputMemo.Clear;
-end;
+procedure TFppkgForm . miCleanMessagesClick ( Sender : TObject ):
+    OutputMemo . Clear
 
-procedure TFppkgForm.PackageListViewDblClick(Sender: TObject);
-begin
-  //only for selected items show details
-  if not Assigned(PackageListView.Selected) then
-    exit;
+procedure TFppkgForm . PackageListViewDblClick ( Sender : TObject ):
+    //only for selected items show details
+    if not Assigned ( PackageListView . Selected ) then:
+        exit
 
-  if not Assigned(PkgDetailsForm) then
-    PkgDetailsForm := TPkgDetailsForm.Create(Self);
+    if not Assigned ( PkgDetailsForm ) then:
+        PkgDetailsForm := TPkgDetailsForm . Create ( Self )
 
-  PkgDetailsForm.PackageName := PackageListView.Selected.Caption;
-  PkgDetailsForm.LazPackages := FLazPackages;
-  PkgDetailsForm.ShowModal;
+    PkgDetailsForm . PackageName := PackageListView . Selected . Caption
+    PkgDetailsForm . LazPackages := FLazPackages
+    PkgDetailsForm . ShowModal
 
-  FreeAndNil(PkgDetailsForm);
-end;
+    FreeAndNil ( PkgDetailsForm )
 
-procedure TFppkgForm.MenuItem2Click(Sender: TObject);
-begin
-  if not Assigned(OptionsForm) then
-    OptionsForm := TOptionsForm.Create(Self);
+procedure TFppkgForm . MenuItem2Click ( Sender : TObject ):
+    if not Assigned ( OptionsForm ) then:
+        OptionsForm := TOptionsForm . Create ( Self )
 
-  OptionsForm.ShowModal;
+    OptionsForm . ShowModal
 
-  //to be sure setup the view again
-  SetupColumns;
-  UpdatePackageListView;
-end;
+    //to be sure setup the view again
+    SetupColumns
+    UpdatePackageListView
 
-procedure TFppkgForm.miExitClick(Sender: TObject);
-begin
-  Close;
-end;
+procedure TFppkgForm . miExitClick ( Sender : TObject ):
+    Close
 
-procedure TFppkgForm.miSelectClick(Sender: TObject);
-var
-  i: integer;
-begin
-  for i := 0 to PackageListView.Items.Count - 1 do
-    if PackageListView.Items[i].Selected then
-      PackageListView.Items[i].Checked := True;
-end;
+procedure TFppkgForm . miSelectClick ( Sender : TObject ):
+    var
+        i : integer
+    for i := 0 to PackageListView . Items . Count - 1 do:
+        if PackageListView . Items [ i ] . Selected then:
+            PackageListView . Items [ i ] . Checked := True
 
-procedure TFppkgForm.miUnselectClick(Sender: TObject);
-var
-  i: integer;
-begin
-  for i := 0 to PackageListView.Items.Count - 1 do
-    if PackageListView.Items[i].Selected then
-      PackageListView.Items[i].Checked := False;
-end;
+procedure TFppkgForm . miUnselectClick ( Sender : TObject ):
+    var
+        i : integer
+    for i := 0 to PackageListView . Items . Count - 1 do:
+        if PackageListView . Items [ i ] . Selected then:
+            PackageListView . Items [ i ] . Checked := False
 
-procedure TFppkgForm.SearchButtonClick(Sender: TObject);
-begin
-  SearchPhrases.DelimitedText := SearchEdit.Text;
-  UpdatePackageListView;
-end;
+procedure TFppkgForm . SearchButtonClick ( Sender : TObject ):
+    SearchPhrases . DelimitedText := SearchEdit . Text
+    UpdatePackageListView
 
-procedure TFppkgForm.SearchEditKeyUp(Sender: TObject; var Key: word;
-  Shift: TShiftState);
-begin
-  if Key = 13 then
-  begin
-    SearchPhrases.DelimitedText := SearchEdit.Text;
-    UpdatePackageListView;
-  end;
-end;
+procedure TFppkgForm . SearchEditKeyUp ( Sender : TObject ; var Key : word ; Shift : TShiftState ):
+    if Key = 13 then:
+        SearchPhrases . DelimitedText := SearchEdit . Text
+        UpdatePackageListView
 
-procedure TFppkgForm.SupportCheckGroupItemClick(Sender: TObject; Index: integer);
-begin
-  UpdatePackageListView;
-end;
+procedure TFppkgForm . SupportCheckGroupItemClick ( Sender : TObject ; Index : integer ):
+    UpdatePackageListView
 
-procedure TFppkgForm.UninstallButtonClick(Sender: TObject);
-var
-  s: TStrings;
-begin
-  s := TStringList.Create;
+procedure TFppkgForm . UninstallButtonClick ( Sender : TObject ):
+    var
+        s : TStrings
+    s := TStringList . Create
 
-  GetSelectedPackages(s);
+    GetSelectedPackages ( s )
 
-  if s.Count = 0 then
-    ShowError(SActUnInstPackages, SErrNoPackageSpecified)
-  else
-  begin
-    DoRun(FppkgCfg, 'uninstall', s, SActUnInstPackages);
-    ListPackages;
-    UpdatePackageListView;
-  end;
-  s.Free;
-end;
+    if s . Count = 0 then:
+        ShowError ( SActUnInstPackages , SErrNoPackageSpecified )
+    else:
+        DoRun ( FppkgCfg , 'uninstall' , s , SActUnInstPackages )
+        ListPackages
+        UpdatePackageListView
+    s . Free
 
-procedure TFppkgForm.UpdateButtonClick(Sender: TObject);
-var
-  s: TStrings;
-begin
-  s := TStringList.Create;
-  DoRun(FppkgCfg, 'update', s, SActUpdate);
-  UpdatePackageListView;
-  s.Free;
-end;
+procedure TFppkgForm . UpdateButtonClick ( Sender : TObject ):
+    var
+        s : TStrings
+    s := TStringList . Create
+    DoRun ( FppkgCfg , 'update' , s , SActUpdate )
+    UpdatePackageListView
+    s . Free
 
-procedure TFppkgForm.HandleLog(var Msg: TLMessage);
-var
-  SB: TMemoScrollbar;
-begin
-  FLogMonitor.Enter;
-  try
-    OutputMemo.Lines.AddStrings(FBufferLogLines);
-    FBufferLogLines.Clear;
-    FMainThreadTriggered := false;
-    SB := OutputMemo.VertScrollBar;
-    SB.Position := SB.Range - SB.Page;
-  finally
-    FLogMonitor.Leave;
-  end;
-end;
+procedure TFppkgForm . HandleLog ( var Msg : TLMessage ):
+    var
+        SB : TMemoScrollbar
+    FLogMonitor . Enter
+    try:
+        OutputMemo . Lines . AddStrings ( FBufferLogLines )
+        FBufferLogLines . Clear
+        FMainThreadTriggered := false
+        SB := OutputMemo . VertScrollBar
+        SB . Position := SB . Range - SB . Page
+    finally:
+        FLogMonitor . Leave
 
-procedure TFppkgForm.HandleWorkerThreadDone(var Msg: TLMessage);
-var
-  s: String;
-begin
-  FLogMonitor.Enter;
-  try
-    if FErrors.Count>0 then
-      ShowError(FCurrentlyRunningTaskDescription, FErrors[0])
-    else
-      begin
-        s := Format(SMsgActionSucceeded, [FCurrentlyRunningTaskDescription]);
-        s[1] := upCase(s[1]);
-        ShowMessage(s);
-      end;
-  finally
-    FLogMonitor.Leave;
-  end;
-  FreeAndNil(FWorkerThread);
-  RescanPackages;
-end;
+procedure TFppkgForm . HandleWorkerThreadDone ( var Msg : TLMessage ):
+    var
+        s : String
+    FLogMonitor . Enter
+    try:
+        if FErrors . Count > 0 then:
+            ShowError ( FCurrentlyRunningTaskDescription , FErrors [ 0 ] )
+        else:
+            s := Format ( SMsgActionSucceeded , [ FCurrentlyRunningTaskDescription ] )
+            s [ 1 ] := upCase ( s [ 1 ] )
+            ShowMessage ( s )
+    finally:
+        FLogMonitor . Leave
+    FreeAndNil ( FWorkerThread )
+    RescanPackages
 
-procedure TFppkgForm.MaybeCreateLocalDirs;
-begin
-  ForceDirectories(FFPpkg.Options.GlobalSection.BuildDir);
-  ForceDirectories(FFPpkg.Options.GlobalSection.ArchivesDir);
-  ForceDirectories(FFPpkg.Options.GlobalSection.CompilerConfigDir);
-end;
+procedure TFppkgForm . MaybeCreateLocalDirs:
+    ForceDirectories ( FFPpkg . Options . GlobalSection . BuildDir )
+    ForceDirectories ( FFPpkg . Options . GlobalSection . ArchivesDir )
+    ForceDirectories ( FFPpkg . Options . GlobalSection . CompilerConfigDir )
 
-function TFppkgForm.FindSearchPhrase(pkg: TLazPackage): boolean;
-var
-  i: integer;
-  searchmask: string;
-begin
-  Result := False;
+function TFppkgForm . FindSearchPhrase ( pkg : TLazPackage ) : boolean:
+    var
+        i : integer
+        searchmask : string
+    Result := False
 
-  if SearchPhrases.Count = 0 then
-    Result := True;
+    if SearchPhrases . Count = 0 then:
+        Result := True
 
-  for i := 0 to SearchPhrases.Count - 1 do
-  begin
-    searchmask := LowerCase('*' + SearchPhrases[i] + '*');
+    for i := 0 to SearchPhrases . Count - 1 do:
+        searchmask := LowerCase ( '*' + SearchPhrases [ i ] + '*' )
 
-    if MatchesMask(LowerCase(pkg.Description), searchmask) or
-      MatchesMask(LowerCase(pkg.Category), searchmask) or
-      MatchesMask(LowerCase(pkg.Keywords), searchmask) or
-      MatchesMask(LowerCase(pkg.Name), searchmask) then
-    begin
-      Result := True;
-      exit;
-    end;
-  end;
-end;
+        if MatchesMask ( LowerCase ( pkg . Description ) , searchmask ) or MatchesMask ( LowerCase ( pkg . Category ) , searchmask ) or MatchesMask ( LowerCase ( pkg . Keywords ) , searchmask ) or MatchesMask ( LowerCase ( pkg . Name ) , searchmask ) then:
+            Result := True
+            exit
 
-function TFppkgForm.FindCategory(pkg: TLazPackage): boolean;
-var
-  i: integer;
-  searchmask: string;
-begin
-  Result := False;
+function TFppkgForm . FindCategory ( pkg : TLazPackage ) : boolean:
+    var
+        i : integer
+        searchmask : string
+    Result := False
 
-  for i := 0 to CategoryCheckListBox.Count - 1 do
-  begin
-    if CategoryCheckListBox.Checked[i] then
-    begin
-      //determine the searchmask
-      if CategoryCheckListBox.Items[i] = 'All' then
-        searchmask := '*'
-      else
-      if CategoryCheckListBox.Items[i] = 'Unknown' then
-        searchmask := ''
-      else
-        searchmask := CategoryCheckListBox.Items[i];
+    for i := 0 to CategoryCheckListBox . Count - 1 do:
+        if CategoryCheckListBox . Checked [ i ] then:
+            //determine the searchmask
+            if CategoryCheckListBox . Items [ i ] = 'All' then:
+                searchmask := '*'
+            else if CategoryCheckListBox . Items [ i ] = 'Unknown' then:
+                searchmask := ''
+            else:
+                searchmask := CategoryCheckListBox . Items [ i ]
 
-      if MatchesMask(pkg.Category, searchmask) then
-      begin
-        Result := True;
-        exit;
-      end;
-    end;
-  end;
-end;
+            if MatchesMask ( pkg . Category , searchmask ) then:
+                Result := True
+                exit
 
-function TFppkgForm.FindSupport(pkg: TLazPackage): boolean;
-begin
-  Result := False;
+function TFppkgForm . FindSupport ( pkg : TLazPackage ) : boolean:
+    Result := False
 
-  //FPC
-  Result := Result or (SupportCheckGroup.Checked[0] and (pkg.Support = 'FPC'));
+    //FPC
+    Result := Result or ( SupportCheckGroup . Checked [ 0 ] and ( pkg . Support = 'FPC' ) )
 
-  //Lazarus
-  Result := Result or (SupportCheckGroup.Checked[1] and (pkg.Support = 'Lazarus'));
+    //Lazarus
+    Result := Result or ( SupportCheckGroup . Checked [ 1 ] and ( pkg . Support = 'Lazarus' ) )
 
-  //Rest
-  Result := Result or (SupportCheckGroup.Checked[2] and
-    ((pkg.Support <> 'FPC') and (pkg.Support <> 'Lazarus')));
-end;
+    //Rest
+    Result := Result or ( SupportCheckGroup . Checked [ 2 ] and ( ( pkg . Support <> 'FPC' ) and ( pkg . Support <> 'Lazarus' ) ) )
 
-procedure TFppkgForm.GetSelectedPackages(var s: TStrings);
-var
-  i: integer;
-begin
-  for i := 0 to PackageListView.Items.Count - 1 do
-    if PackageListView.Items[i].Checked then
-      s.Add(PackageListView.Items[i].Caption);
-end;
+procedure TFppkgForm . GetSelectedPackages ( var s : TStrings ):
+    var
+        i : integer
+    for i := 0 to PackageListView . Items . Count - 1 do:
+        if PackageListView . Items [ i ] . Checked then:
+            s . Add ( PackageListView . Items [ i ] . Caption )
 
-procedure TFppkgForm.DoRun(cfg: TFppkgConfigOptions; ParaAction: string; ParaPackages: TStrings;
-  Description: string);
-begin
-  if Assigned(FWorkerThread) then
-    begin
-      if not FWorkerThread.Finished then
-        begin
-          ShowMessage(SMsgFppkgRunning);
-          Exit;
-        end;
-      FWorkerThread.WaitFor;
-      FWorkerThread.Free;
-    end;
-  FErrors.Clear;
-  FCurrentlyRunningTaskDescription := Description;
-  FWorkerThread := TFppkgWorkerThread.Create(ParaAction, ParaPackages, Description, Handle);
-end;
+procedure TFppkgForm . DoRun ( cfg : TFppkgConfigOptions ; ParaAction : string ; ParaPackages : TStrings ; Description : string ):
+    if Assigned ( FWorkerThread ) then:
+        if not FWorkerThread . Finished then:
+            ShowMessage ( SMsgFppkgRunning )
+            Exit
+        FWorkerThread . WaitFor
+        FWorkerThread . Free
+    FErrors . Clear
+    FCurrentlyRunningTaskDescription := Description
+    FWorkerThread := TFppkgWorkerThread . Create ( ParaAction , ParaPackages , Description , Handle )
 
-function TFppkgForm.PkgColumnValue(AName: string; pkg: TLazPackage): string;
-begin
-  case AName of
-    'Name'    : Result := pkg.Name;
-    'State'   : Result := SLazPackageInstallStateString[pkg.State];
-    'Version' : Result := pkg.Version;
-    'Info'    : Result := pkg.GetInfo(FFPpkg);
-    'Description' : Result := pkg.Description;
-    'Keywords': Result := pkg.Keywords;
-    'Category': Result := pkg.Category;
-  end;
-end;
+function TFppkgForm . PkgColumnValue ( AName : string ; pkg : TLazPackage ) : string:
+    case AName of:
+        'Name':
+            Result := pkg . Name
+        'State':
+            Result := SLazPackageInstallStateString [ pkg . State ]
+        'Version':
+            Result := pkg . Version
+        'Info':
+            Result := pkg . GetInfo ( FFPpkg )
+        'Description':
+            Result := pkg . Description
+        'Keywords':
+            Result := pkg . Keywords
+        'Category':
+            Result := pkg . Category
 
-procedure TFppkgForm.UpdatePackageListView;
-var
-  i, c: integer;
-  li: TListItem;
-  pkg: TLazPackage;
-  f: boolean;
-begin
-  //setup the package listview
-  PackageListView.BeginUpdate;
+procedure TFppkgForm . UpdatePackageListView:
+    var
+        i , c : integer
+        li : TListItem
+        pkg : TLazPackage
+        f : boolean
+    //setup the package listview
+    PackageListView . BeginUpdate
 
-  PackageListView.Clear;
+    PackageListView . Clear
 
-  for i := 0 to FLazPackages.Count - 1 do
-  begin
-    pkg := FLazPackages.PkgData[i];
+    for i := 0 to FLazPackages . Count - 1 do:
+        pkg := FLazPackages . PkgData [ i ]
 
-    if FindSearchPhrase(pkg) and FindCategory(pkg) and FindSupport(pkg) then
-    begin
-      li := PackageListView.Items.Add;
+        if FindSearchPhrase ( pkg ) and FindCategory ( pkg ) and FindSupport ( pkg ) then:
+            li := PackageListView . Items . Add
 
-      f := False;
-      for c := 0 to LazPkgOptions.PkgColumnCount - 1 do
-      begin
-        if LazPkgOptions.PkgColumns[c].Visible then
-          if not f then
-          begin
-            li.Caption := PkgColumnValue(LazPkgOptions.PkgColumns[c].Name, pkg);
-            f := True;
-          end
-          else
-            li.SubItems.Add(PkgColumnValue(LazPkgOptions.PkgColumns[c].Name, pkg));
-      end;
+            f := False
+            for c := 0 to LazPkgOptions . PkgColumnCount - 1 do:
+                if LazPkgOptions . PkgColumns [ c ] . Visible then:
+                    if not f then:
+                        li . Caption := PkgColumnValue ( LazPkgOptions . PkgColumns [ c ] . Name , pkg )
+                        f := True
+                    else:
+                        li . SubItems . Add ( PkgColumnValue ( LazPkgOptions . PkgColumns [ c ] . Name , pkg ) )
 
-      //add images to supported packages
-      if CompareText(pkg.Support, 'fpc') = 0 then
-        li.ImageIndex := FPC_SUPPORTED
-      else
-      if CompareText(pkg.Support, 'lazarus') = 0 then
-        li.ImageIndex := LAZARUS_SUPPORTED
-      else
-        li.ImageIndex := COMMUNITY_SUPPORTED;
-    end;
-  end;
+            //add images to supported packages
+            if CompareText ( pkg . Support , 'fpc' ) = 0 then:
+                li . ImageIndex := FPC_SUPPORTED
+            else if CompareText ( pkg . Support , 'lazarus' ) = 0 then:
+                li . ImageIndex := LAZARUS_SUPPORTED
+            else:
+                li . ImageIndex := COMMUNITY_SUPPORTED
 
-  PackageListView.EndUpdate;
-end;
+    PackageListView . EndUpdate
 
-procedure TFppkgForm.ListPackages;
-var
-  i, RepoIndex: integer;
-  cat: string;
-  Repository: TFPRepository;
-  Package: TFPPackage;
-  pkg: TLazPackage;
-begin
-  //update the package list
-  FLazPackages.Clear;
+procedure TFppkgForm . ListPackages:
+    var
+        i , RepoIndex : integer
+        cat : string
+        Repository : TFPRepository
+        Package : TFPPackage
+        pkg : TLazPackage
+    //update the package list
+    FLazPackages . Clear
 
-  for RepoIndex := 0 to FFPpkg.RepositoryList.Count -1 do
-  begin
-    Repository := FFPpkg.RepositoryList.Items[RepoIndex] as TFPRepository;
-    for i := 0 to Repository.PackageCount -1 do
-    begin
-      Package := Repository.Packages[i];
-      FLazPackages.AddFPPackage(Package);
-    end;
-  end;
+    for RepoIndex := 0 to FFPpkg . RepositoryList . Count - 1 do:
+        Repository := FFPpkg . RepositoryList . Items [ RepoIndex ] as TFPRepository
+        for i := 0 to Repository . PackageCount - 1 do:
+            Package := Repository . Packages [ i ]
+            FLazPackages . AddFPPackage ( Package )
 
-  //setup the categories listview
-  CategoryCheckListBox.Clear;
-  CategoryCheckListBox.Items.Add('All');
-  for i := 0 to FLazPackages.Count - 1 do
-  begin
-    pkg := FLazPackages.PkgData[i];
+    //setup the categories listview
+    CategoryCheckListBox . Clear
+    CategoryCheckListBox . Items . Add ( 'All' )
+    for i := 0 to FLazPackages . Count - 1 do:
+        pkg := FLazPackages . PkgData [ i ]
 
-    if pkg.Category = '' then
-      cat := 'Unknown'
-    else
-      cat := pkg.Category;
+        if pkg . Category = '' then:
+            cat := 'Unknown'
+        else:
+            cat := pkg . Category
 
-    if CategoryCheckListBox.Items.IndexOf(cat) = -1 then
-      CategoryCheckListBox.Items.Add(cat);
-  end;
+        if CategoryCheckListBox . Items . IndexOf ( cat ) = - 1 then:
+            CategoryCheckListBox . Items . Add ( cat )
 
-  //check all the items
-  for i := 0 to CategoryCheckListBox.Count - 1 do
-    CategoryCheckListBox.Checked[i] := True;
-end;
+    //check all the items
+    for i := 0 to CategoryCheckListBox . Count - 1 do:
+        CategoryCheckListBox . Checked [ i ] := True
 
-procedure TFppkgForm.LoadFppkgConfiguration;
-var
-  i: Integer;
-begin
-  FFPpkg.InitializeGlobalOptions(IDEEnvironmentOptions.GetParsedFppkgConfig);
+procedure TFppkgForm . LoadFppkgConfiguration:
+    var
+        i : Integer
+    FFPpkg . InitializeGlobalOptions ( IDEEnvironmentOptions . GetParsedFppkgConfig )
 
-  FFPpkg.Options.GlobalSection.Downloader := 'FPC';
+    FFPpkg . Options . GlobalSection . Downloader := 'FPC'
 
-  SetLength(FPMKUnitDeps,FPMKUnitDepDefaultCount);
-  for i := 0 to FPMKUnitDepDefaultCount-1 do
-    FPMKUnitDeps[i]:=FPMKUnitDepsDefaults[i];
+    SetLength ( FPMKUnitDeps , FPMKUnitDepDefaultCount )
+    for i := 0 to FPMKUnitDepDefaultCount - 1 do:
+        FPMKUnitDeps [ i ] := FPMKUnitDepsDefaults [ i ]
 
-  FFPpkg.InitializeCompilerOptions;
+    FFPpkg . InitializeCompilerOptions
 
-  FFPpkg.CompilerOptions.CheckCompilerValues;
-  FFPpkg.FpmakeCompilerOptions.CheckCompilerValues;
+    FFPpkg . CompilerOptions . CheckCompilerValues
+    FFPpkg . FpmakeCompilerOptions . CheckCompilerValues
 
-  FFPpkg.ScanPackages;
+    FFPpkg . ScanPackages
 
-  if not Assigned(FFPpkg.FindPackage('rtl', pkgpkInstalled)) then
-    begin
-      ShowMessage('Fppkg seems to be configured, but the RTL could not be found. Please fix the Fppkg-configuration with the wizard or manualy.');
-      if TInitializeOptionsForm.RecreateFppkgConfiguration then
-        begin
-          LoadFppkgConfiguration;
-        end;
-    end
-  // Setting up the Lazarus directory for fppkg was part of an earlier attempt
-  // to compile Lazarus with fppkg. This is done in a different manner now,
-  // but it could be that we need this again, so keep the code for now.
-{  else if not Assigned(FFPpkg.FindPackage('lcl', pkgpkInstalled)) then
+    if not Assigned ( FFPpkg . FindPackage ( 'rtl' , pkgpkInstalled ) ) then:
+        ShowMessage ( 'Fppkg seems to be configured, but the RTL could not be found. Please fix the Fppkg-configuration with the wizard or manualy.' )
+        if TInitializeOptionsForm . RecreateFppkgConfiguration then:
+            LoadFppkgConfiguration
+    else:
+        // Setting up the Lazarus directory for fppkg was part of an earlier attempt
+        // to compile Lazarus with fppkg. This is done in a different manner now,
+        // but it could be that we need this again, so keep the code for now.
+        {  else if not Assigned(FFPpkg.FindPackage('lcl', pkgpkInstalled)) then
     begin
       ShowMessage('Fppkg seems to be configured for using Lazarus-packages, but the LCL could not be found. Please fix the Fppkg-configuration for Lazarus with the wizard or manualy.');
       if TInitializeOptionsForm.RecreateLazarusConfiguration then
@@ -866,77 +726,54 @@ begin
           LoadFppkgConfiguration;
         end;
     end}
-  else
-    FFPpkg.LoadLocalAvailableMirrors;
-end;
+        FFPpkg . LoadLocalAvailableMirrors
 
-procedure TFppkgForm.RescanPackages;
-begin
-  FFPpkg.ScanAvailablePackages;
-  FFPpkg.ScanPackages;
-  ListPackages;
-  UpdatePackageListView;
-end;
+procedure TFppkgForm . RescanPackages:
+    FFPpkg . ScanAvailablePackages
+    FFPpkg . ScanPackages
+    ListPackages
+    UpdatePackageListView
 
-procedure TFppkgForm.SetupColumns;
-var
-  c: Integer;
-  col: TListColumn;
-begin
-  PackageListView.BeginUpdate;
-  //setup columns
-  PackageListView.Columns.Clear;
-  for c := 0 to LazPkgOptions.PkgColumnCount - 1 do
-    if LazPkgOptions.PkgColumns[c].Visible then
-    begin
-      col := PackageListView.Columns.Add;
-      col.Caption := LazPkgOptions.PkgColumns[c].Name;
-      col.AutoSize := True;
-    end;
-  PackageListView.EndUpdate;
-end;
+procedure TFppkgForm . SetupColumns:
+    var
+        c : Integer
+        col : TListColumn
+    PackageListView . BeginUpdate
+    //setup columns
+    PackageListView . Columns . Clear
+    for c := 0 to LazPkgOptions . PkgColumnCount - 1 do:
+        if LazPkgOptions . PkgColumns [ c ] . Visible then:
+            col := PackageListView . Columns . Add
+            col . Caption := LazPkgOptions . PkgColumns [ c ] . Name
+            col . AutoSize := True
+    PackageListView . EndUpdate
 
-procedure TFppkgForm.ShowError(const Description, Error: String);
-begin
-  ShowMessage(Format(SErrActionFailed, [Description, Error]))
-end;
+procedure TFppkgForm . ShowError ( const Description , Error : String ):
+    ShowMessage ( Format ( SErrActionFailed , [ Description , Error ] ) )
 
-procedure TFppkgForm.OnErrorThreadSafe(const Msg: String);
-begin
-  // Cache all errors and show the them after a command has been finished
-  // completely. This because most problems lead to multiple errors, which is
-  // annoying in a GUI-environment
-  FLogMonitor.Enter;
-  try
-    if Assigned(FErrors) then
-      begin
-        FErrors.Add(Msg);
-        Exit;
-      end;
-  finally
-    FLogMonitor.Leave;
-  end;
-  ShowError(SActInitializeFppkg, Msg);
-end;
+procedure TFppkgForm . OnErrorThreadSafe ( const Msg : String ):
+    // Cache all errors and show the them after a command has been finished
+    // completely. This because most problems lead to multiple errors, which is
+    // annoying in a GUI-environment
+    FLogMonitor . Enter
+    try:
+        if Assigned ( FErrors ) then:
+            FErrors . Add ( Msg )
+            Exit
+    finally:
+        FLogMonitor . Leave
+    ShowError ( SActInitializeFppkg , Msg )
 
-procedure TFppkgForm.OnLogThreadSafe(const Msg: String);
-begin
-  FLogMonitor.Enter;
-  try
-    FBufferLogLines.Add(Msg);
-    if not FMainThreadTriggered then
-    begin
-      FMainThreadTriggered := true;
-      PostMessage(Handle, WM_LogMessageWaiting, 0, 0);
-    end
-    else
-    begin
-      FMainThreadTriggered := True;
-    end;
-  finally
-    FLogMonitor.Leave;
-  end;
-end;
+procedure TFppkgForm . OnLogThreadSafe ( const Msg : String ):
+    FLogMonitor . Enter
+    try:
+        FBufferLogLines . Add ( Msg )
+        if not FMainThreadTriggered then:
+            FMainThreadTriggered := true
+            PostMessage ( Handle , WM_LogMessageWaiting , 0 , 0 )
+        else:
+            FMainThreadTriggered := True
+    finally:
+        FLogMonitor . Leave
 
 end.
-

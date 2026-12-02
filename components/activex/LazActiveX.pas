@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit LazActiveX;
+unit LazActiveX
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  activexcontainer, lazactivexreg, ImportTypelib, activexstrconsts, 
-  LazarusPackageIntf;
+uses activexcontainer , lazactivexreg , ImportTypelib , activexstrconsts , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('lazactivexreg', @lazactivexreg.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'lazactivexreg' , @ lazactivexreg . Register )
 
 initialization
-  RegisterPackage('LazActiveX', @Register);
+RegisterPackage ( 'LazActiveX' , @ Register )
 end.

@@ -1,140 +1,108 @@
-unit FileContentProvider;
+unit FileContentProvider
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, Controls, SysUtils,
-  LazLoggerBase,
-  BaseContentProvider;
-  
+uses Classes , Controls , SysUtils , LazLoggerBase , BaseContentProvider
+
 type
 
-  { TFileContentProvider }
-  TFileContentProviderClass = Class of TFileContentProvider;
+    { TFileContentProvider }
+    TFileContentProviderClass = Class of TFileContentProvider
 
-  TFileContentProvider = class(TBaseContentProvider)
-  private
+    TFileContentProvider = class ( TBaseContentProvider ):
+        private
 
-  public
-    function CanGoBack: Boolean; override;
-    function CanGoForward: Boolean; override;
-    function GetHistory: TStrings; override;
-    function LoadURL(const {%H-}AURL: String; const {%H-}AContext: THelpContext=-1): Boolean; override;
-    procedure GoHome; override;
-    procedure GoBack; override;
-    procedure GoForward; override;
-    class function GetProperContentProvider(const AURL: String): TBaseContentProviderClass; override;
-    class function GetRegisteredFileTypes(): TStringList;
+        public
+        function CanGoBack : Boolean; override;
+        function CanGoForward : Boolean; override;
+        function GetHistory : TStrings; override;
+        function LoadURL ( const {%H-} AURL : String ; const {%H-} AContext : THelpContext = - 1 ) : Boolean; override;
+        procedure GoHome; override;
+        procedure GoBack; override;
+        procedure GoForward; override;
+        class function GetProperContentProvider ( const AURL : String ) : TBaseContentProviderClass; override;
+        class function GetRegisteredFileTypes ( ) : TStringList
 
-    constructor Create(AParent: TWinControl; AImageList: TImageList; AUpdateCount: Integer); override;
-  end;
+        constructor Create ( AParent : TWinControl ; AImageList : TImageList ; AUpdateCount : Integer ); override;
 
-  function RegisterFileType(const AFileType: String; ContentProvider: TBaseContentProviderClass): Boolean;
+function RegisterFileType ( const AFileType : String ; ContentProvider : TBaseContentProviderClass ) : Boolean
 
 implementation
 
 var
-  FileContentProviders: TStringList;
+    FileContentProviders : TStringList
 
-function RegisteredFileTypes( ) : TStringList;
-begin
-  if FileContentProviders = nil Then // Singleton
-  begin
-    FileContentProviders := TStringList.Create;
-    FileContentProviders.UseLocale := false;
-  end;
-  Result := FileContentProviders;
-end;
+function RegisteredFileTypes ( ) : TStringList:
+    if FileContentProviders = nil Then:
+        // Singleton
+        FileContentProviders := TStringList . Create
+        FileContentProviders . UseLocale := false
+    Result := FileContentProviders
 
-function RegisterFileType(const AFileType: String;
-  ContentProvider: TBaseContentProviderClass): Boolean;
-begin
-  Result := False;
-  //DebugLn(['RegisterFileType: ', AFileType, ', ProviderClass=', ContentProvider]);
-  if RegisteredFileTypes.IndexOf(AFileType) > -1 then Exit;
-  RegisteredFileTypes.AddObject(AFileType, TObject(ContentProvider));
-end;
+function RegisterFileType ( const AFileType : String ; ContentProvider : TBaseContentProviderClass ) : Boolean:
+    Result := False
+    //DebugLn(['RegisterFileType: ', AFileType, ', ProviderClass=', ContentProvider]);
+    if RegisteredFileTypes . IndexOf ( AFileType ) > - 1 then:
+        Exit
+    RegisteredFileTypes . AddObject ( AFileType , TObject ( ContentProvider ) )
 
-function GetRegisteredFileType (
-  const AProviderClass: TBaseContentProviderClass ) : String;
-var
-  fIndex: Integer;
-begin
-  Result := '';
-  fIndex := RegisteredFileTypes.IndexOfObject(TObject(AProviderClass));
-  if fIndex = -1 then Exit;
-  Result := RegisteredFileTypes[fIndex];
-end;
+function GetRegisteredFileType ( const AProviderClass : TBaseContentProviderClass ) : String:
+    var
+        fIndex : Integer
+    Result := ''
+    fIndex := RegisteredFileTypes . IndexOfObject ( TObject ( AProviderClass ) )
+    if fIndex = - 1 then:
+        Exit
+    Result := RegisteredFileTypes [ fIndex ]
 
 { TFileContentProvider }
 
-function TFileContentProvider.CanGoBack: Boolean;
-begin
-  Result := False;
-end;
+function TFileContentProvider . CanGoBack : Boolean:
+    Result := False
 
-function TFileContentProvider.CanGoForward: Boolean;
-begin
-  Result := False;
-end;
+function TFileContentProvider . CanGoForward : Boolean:
+    Result := False
 
-function TFileContentProvider.GetHistory: TStrings;
-begin
-  Result:= nil;
-end;
+function TFileContentProvider . GetHistory : TStrings:
+    Result := nil
 
-function TFileContentProvider.LoadURL(const AURL: String; const AContext: THelpContext=-1): Boolean;
-begin
-  Result := False;
-end;
+function TFileContentProvider . LoadURL ( const AURL : String ; const AContext : THelpContext = - 1 ) : Boolean:
+    Result := False
 
-procedure TFileContentProvider.GoHome;
-begin
-end;
+procedure TFileContentProvider . GoHome:
 
-procedure TFileContentProvider.GoBack;
-begin
-end;
+procedure TFileContentProvider . GoBack:
 
-procedure TFileContentProvider.GoForward;
-begin
-end;
+procedure TFileContentProvider . GoForward:
 
-class function TFileContentProvider.GetProperContentProvider(const AURL: String
-  ): TBaseContentProviderClass;
-var
-  fIndex: Integer;
-  fExt: String;
-begin
-  Result := nil;
-  fExt := ExtractFileExt(GetUrlFilePath(AURL));
+class function TFileContentProvider . GetProperContentProvider ( const AURL : String ) : TBaseContentProviderClass:
+    var
+        fIndex : Integer
+        fExt : String
+    Result := nil
+    fExt := ExtractFileExt ( GetUrlFilePath ( AURL ) )
 
-  //WriteLn(fExt);
-  fIndex := RegisteredFileTypes.IndexOf(fExt);
-  if fIndex = -1 then exit;
-  Result := TBaseContentProviderClass(RegisteredFileTypes.Objects[fIndex]);
-end;
+    //WriteLn(fExt);
+    fIndex := RegisteredFileTypes . IndexOf ( fExt )
+    if fIndex = - 1 then:
+        exit
+    Result := TBaseContentProviderClass ( RegisteredFileTypes . Objects [ fIndex ] )
 
-class function TFileContentProvider.GetRegisteredFileTypes ( ) : TStringList;
-begin
-  Result:=RegisteredFileTypes();
-end;
+class function TFileContentProvider . GetRegisteredFileTypes ( ) : TStringList:
+    Result := RegisteredFileTypes ( )
 
-constructor TFileContentProvider.Create(AParent: TWinControl;
-    AImageList: TImageList; AUpdateCount: Integer);
-begin
-  inherited Create(AParent, AImageList, AUpdateCount);
-end;
+constructor TFileContentProvider . Create ( AParent : TWinControl ; AImageList : TImageList ; AUpdateCount : Integer ):
+    inherited Create ( AParent , AImageList , AUpdateCount )
 
 initialization
 
-  RegisterContentProviderClass('file://', TFileContentProvider);
-  
+RegisterContentProviderClass ( 'file://' , TFileContentProvider )
+
 finalization
 
- FileContentProviders.Free;
+FileContentProviders . Free
 
 end.
-

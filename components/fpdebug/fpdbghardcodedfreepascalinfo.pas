@@ -27,552 +27,438 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit FpDbgHardcodedFreepascalInfo;
+unit FpDbgHardcodedFreepascalInfo
 
 { Debug-information for some basic types and variables, hardcoded based on
   knowledge about the Free Pascal Compiler. So it is possible to obtain some
   debug-information when the proper debug-information is not available. }
 
-{$mode objfpc}{$H+}
-{$IFDEF INLINE_OFF}{$INLINE OFF}{$ENDIF}
+{$mode objfpc}
+{$H+}
+{$IFDEF INLINE_OFF}
+{$INLINE OFF}
+{$ENDIF}
 
 interface
 
-uses
-  SysUtils,
-  generics.collections,
-  DbgIntfBaseTypes,
-  fpDbgSymTable,
-  FpdMemoryTools,
-  FpDbgInfo;
+uses SysUtils , generics . collections , DbgIntfBaseTypes , fpDbgSymTable , FpdMemoryTools , FpDbgInfo
 
 type
-  TDbgHardcodedFPCClassMember = class;
-  TDbgHardcodedVariableValue = class;
-  TDbgHardcodedFPCClassMemberCollection = specialize TObjectDictionary<string, TDbgHardcodedFPCClassMember>;
+    TDbgHardcodedFPCClassMember = class
+    TDbgHardcodedVariableValue = class
+    TDbgHardcodedFPCClassMemberCollection = specialize TObjectDictionary < string , TDbgHardcodedFPCClassMember >
 
-  { TDbgTypeSymbol }
+    { TDbgTypeSymbol }
 
-  // Base class for stType symbols
-  TDbgTypeSymbol = class(TFpSymbol)
-  protected
-    procedure SymbolTypeNeeded; override;
-  public
-    function GetValueObject: TFpValue; override;
-    // Given the Address of the variable, return the Address with the effective
-    // data according to the type-information.
-    // Take for example an AnsiString, where the real data is not at the
-    // location of the AnsiString itself. (Which is a pointer) Same holds for
-    // classes but maybe also others.
-    function GetDataAddress(AValueObj: TDbgHardcodedVariableValue; var AnAddress: TFpDbgMemLocation): Boolean; virtual;
-  end;
+    // Base class for stType symbols
+    TDbgTypeSymbol = class ( TFpSymbol ):
+        protected
+        procedure SymbolTypeNeeded; override;
+        public
+        // Given the Address of the variable, return the Address with the effective
+        // data according to the type-information.
+        // Take for example an AnsiString, where the real data is not at the
+        // location of the AnsiString itself. (Which is a pointer) Same holds for
+        // classes but maybe also others.
+        function GetValueObject : TFpValue; override;
+        function GetDataAddress ( AValueObj : TDbgHardcodedVariableValue ; var AnAddress : TFpDbgMemLocation ) : Boolean; virtual;
 
-  { TDbgValueSymbol }
+    { TDbgValueSymbol }
 
-  // Base class for stValue symbols
-  TDbgValueSymbol = class(TFpSymbol)
-  protected
-    procedure SymbolTypeNeeded; override;
-  public
-    // In principle a TFpSymbol (stValue) does not contain the address of the
-    // variable. But in some cases it does. Like when the location of the variable
-    // is defined within the debug-info.
-    // This function must be used by a TFpValue to obtain the corresponding
-    // address.
-    function DoReadDataAddress(const AValueObj: TDbgHardcodedVariableValue; out AnAddress: TFpDbgMemLocation): Boolean; virtual;
-  end;
+    // Base class for stValue symbols
+    TDbgValueSymbol = class ( TFpSymbol ):
+        protected
+        procedure SymbolTypeNeeded; override;
+        public
+        // In principle a TFpSymbol (stValue) does not contain the address of the
+        // variable. But in some cases it does. Like when the location of the variable
+        // is defined within the debug-info.
+        // This function must be used by a TFpValue to obtain the corresponding
+        // address.
+        function DoReadDataAddress ( const AValueObj : TDbgHardcodedVariableValue ; out AnAddress : TFpDbgMemLocation ) : Boolean; virtual;
 
-  { TDbgHardcodedFPCClassTypeSymbol }
+    { TDbgHardcodedFPCClassTypeSymbol }
 
-  // Base class for the type-symbol debuginformation for classes
-  TDbgHardcodedFPCClassTypeSymbol = class(TDbgTypeSymbol)
-  private
-    FFields: TDbgHardcodedFPCClassMemberCollection;
-  protected
-    // Override this function to set the members of the class.
-    procedure FillFields; virtual;
-    function GetFields: TDbgHardcodedFPCClassMemberCollection;
-    function GetNestedSymbolCount: Integer; override;
-    function GetNestedSymbolByName(const AIndex: string): TFpSymbol; override;
-    function GetNestedSymbol(AIndex: Int64): TFpSymbol; override;
-  public
-    function GetDataAddress(AValueObj: TDbgHardcodedVariableValue; var AnAddress: TFpDbgMemLocation): Boolean; override;
-  public
-    destructor Destroy; override;
-  end;
+    // Base class for the type-symbol debuginformation for classes
+    TDbgHardcodedFPCClassTypeSymbol = class ( TDbgTypeSymbol ):
+        private
+        FFields : TDbgHardcodedFPCClassMemberCollection
+        protected
+        // Override this function to set the members of the class.
+        procedure FillFields; virtual;
+        function GetFields : TDbgHardcodedFPCClassMemberCollection
+        function GetNestedSymbolCount : Integer; override;
+        function GetNestedSymbolByName ( const AIndex : string ) : TFpSymbol; override;
+        function GetNestedSymbol ( AIndex : Int64 ) : TFpSymbol; override;
+        public
+        function GetDataAddress ( AValueObj : TDbgHardcodedVariableValue ; var AnAddress : TFpDbgMemLocation ) : Boolean; override;
+        public
+        destructor Destroy; override;
 
-  { TDbgHardcodedFPCExceptionTypeSymbol }
+    { TDbgHardcodedFPCExceptionTypeSymbol }
 
-  // Type-symbol information for the Exception-class
-  TDbgHardcodedFPCExceptionTypeSymbol = class(TDbgHardcodedFPCClassTypeSymbol)
-  protected
-    procedure FillFields; override;
-  end;
+    // Type-symbol information for the Exception-class
+    TDbgHardcodedFPCExceptionTypeSymbol = class ( TDbgHardcodedFPCClassTypeSymbol ):
+        protected
+        procedure FillFields; override;
 
-  { TDbgHardcodedFPCShortstringTypeSymbol }
+    { TDbgHardcodedFPCShortstringTypeSymbol }
 
-  // Type-symbol information for shortstrings
-  TDbgHardcodedFPCShortstringTypeSymbol = class(TDbgTypeSymbol)
-  protected
-    function DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-    procedure KindNeeded; override;
-  public
-    function GetDataAddress(AValueObj: TDbgHardcodedVariableValue; var AnAddress: TFpDbgMemLocation): Boolean; override;
-  end;
+    // Type-symbol information for shortstrings
+    TDbgHardcodedFPCShortstringTypeSymbol = class ( TDbgTypeSymbol ):
+        protected
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        procedure KindNeeded; override;
+        public
+        function GetDataAddress ( AValueObj : TDbgHardcodedVariableValue ; var AnAddress : TFpDbgMemLocation ) : Boolean; override;
 
-  { TDbgHardcodedFPCAnsistringTypeSymbol }
+    { TDbgHardcodedFPCAnsistringTypeSymbol }
 
-  // Type-symbol information for ansistrings
-  TDbgHardcodedFPCAnsistringTypeSymbol = class(TDbgTypeSymbol)
-  protected
-    function DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-    procedure KindNeeded; override;
-  public
-    function GetDataAddress(AValueObj: TDbgHardcodedVariableValue; var AnAddress: TFpDbgMemLocation): Boolean; override;
-  end;
+    // Type-symbol information for ansistrings
+    TDbgHardcodedFPCAnsistringTypeSymbol = class ( TDbgTypeSymbol ):
+        protected
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        procedure KindNeeded; override;
+        public
+        function GetDataAddress ( AValueObj : TDbgHardcodedVariableValue ; var AnAddress : TFpDbgMemLocation ) : Boolean; override;
 
-  { TDbgHardcodedVariableAtMemLocation }
+    { TDbgHardcodedVariableAtMemLocation }
 
-  // Value-symbol information for a variable at a given location
-  TDbgHardcodedVariableAtMemLocation = class(TDbgValueSymbol)
-  protected
-    function GetValueObject: TFpValue; override;
-  public
-    constructor Create(const AName: String; AKind: TDbgSymbolKind; ATypeSymbol: TFpSymbol; const AMemLocation: TFpDbgMemLocation);
-  end;
+    // Value-symbol information for a variable at a given location
+    TDbgHardcodedVariableAtMemLocation = class ( TDbgValueSymbol ):
+        protected
+        function GetValueObject : TFpValue; override;
+        public
+        constructor Create ( const AName : String ; AKind : TDbgSymbolKind ; ATypeSymbol : TFpSymbol ; const AMemLocation : TFpDbgMemLocation )
 
-  { TDbgHardcodedFPCClassMember }
+    { TDbgHardcodedFPCClassMember }
 
-  // Value-symbol information for member of a class
-  TDbgHardcodedFPCClassMember = class(TDbgValueSymbol)
-  private
-    FFieldIndex: Int64;
-  protected
-    function GetValueObject: TFpValue; override;
-  public
-    constructor Create(const AName: String; AKind: TDbgSymbolKind; ATypeSymbol: TDbgTypeSymbol; AFieldIndex: Integer);
-    function DoReadDataAddress(const AValueObj: TDbgHardcodedVariableValue; out AnAddress: TFpDbgMemLocation): Boolean; override;
-    property FieldIndex: Int64 read FFieldIndex;
-  end;
+    // Value-symbol information for member of a class
+    TDbgHardcodedFPCClassMember = class ( TDbgValueSymbol ):
+        private
+        FFieldIndex : Int64
+        protected
+        function GetValueObject : TFpValue; override;
+        public
+        constructor Create ( const AName : String ; AKind : TDbgSymbolKind ; ATypeSymbol : TDbgTypeSymbol ; AFieldIndex : Integer )
+        function DoReadDataAddress ( const AValueObj : TDbgHardcodedVariableValue ; out AnAddress : TFpDbgMemLocation ) : Boolean; override;
+        property FieldIndex : Int64 read FFieldIndex
 
-  { TDbgHardcodedVariableValue }
+    { TDbgHardcodedVariableValue }
 
-  // Value of a variable
-  TDbgHardcodedVariableValue = class(TFpValue)
-  private
-    FTypeSymbol: TFpSymbol;
-    FDataSymbol: TFpSymbol;
-    FContext: TFpDbgLocationContext;
+    // Value of a variable
+    TDbgHardcodedVariableValue = class ( TFpValue ):
+        private
+        FTypeSymbol : TFpSymbol
+        FDataSymbol : TFpSymbol
+        FContext : TFpDbgLocationContext
 
-    // Cached:
-    FDataAddress: TFpDbgMemLocation;
-    FStructureValue: TDbgHardcodedVariableValue;
-    procedure SetStructureValue(AValue: TDbgHardcodedVariableValue);
-    procedure SetContext(AValue: TFpDbgLocationContext);
-  protected
-    function GetAsString: AnsiString; override;
-    function GetAddress: TFpDbgMemLocation; override;
-    function GetDataAddress: TFpDbgMemLocation; override;
-  public
-    constructor Create(ATypeSymbol: TFpSymbol);
-    destructor Destroy; override;
-    procedure SetDataSymbol(AValueSymbol: TFpSymbol);
+        // Cached:
+        FDataAddress : TFpDbgMemLocation
+        FStructureValue : TDbgHardcodedVariableValue
+        procedure SetStructureValue ( AValue : TDbgHardcodedVariableValue )
+        procedure SetContext ( AValue : TFpDbgLocationContext )
+        protected
+        function GetAsString : AnsiString; override;
+        function GetAddress : TFpDbgMemLocation; override;
+        function GetDataAddress : TFpDbgMemLocation; override;
+        public
+        constructor Create ( ATypeSymbol : TFpSymbol )
+        destructor Destroy; override;
+        procedure SetDataSymbol ( AValueSymbol : TFpSymbol )
 
-    property Context: TFpDbgLocationContext read FContext write SetContext;
-  end;
+        property Context : TFpDbgLocationContext read FContext write SetContext
 
-  { TDbgHardcodedFPCClassValue }
+    { TDbgHardcodedFPCClassValue }
 
-  // Value of class-instance
-  TDbgHardcodedFPCClassValue = class(TDbgHardcodedVariableValue)
-  protected
-    function GetMemberByName(const AIndex: string): TFpValue; override;
-  public
-    function GetClassName: string;
-  end;
+    // Value of class-instance
+    TDbgHardcodedFPCClassValue = class ( TDbgHardcodedVariableValue ):
+        protected
+        function GetMemberByName ( const AIndex : string ) : TFpValue; override;
+        public
+        function GetClassName : string
 
-  { TFpDbgHardcodedScope }
+    { TFpDbgHardcodedScope }
 
-  // Just a hack to simulate a real scope, when FindSymbolScope does not return
-  // a scope.
-  TFpDbgHardcodedScope = class(TFpDbgSymbolScope)
-  public
-    constructor Create(AMemManager: TFpDbgMemManager; AnAdressSize: Integer; AThreadId: Integer);
-  end;
+    // Just a hack to simulate a real scope, when FindSymbolScope does not return
+    // a scope.
+    TFpDbgHardcodedScope = class ( TFpDbgSymbolScope ):
+        public
+        constructor Create ( AMemManager : TFpDbgMemManager ; AnAdressSize : Integer ; AThreadId : Integer )
 
 implementation
 
 { TDbgValueSymbol }
 
-function TDbgValueSymbol.DoReadDataAddress(const AValueObj: TDbgHardcodedVariableValue; out AnAddress: TFpDbgMemLocation): Boolean;
-begin
-  Result := True;
-  AnAddress := Address;
-end;
+function TDbgValueSymbol . DoReadDataAddress ( const AValueObj : TDbgHardcodedVariableValue ; out AnAddress : TFpDbgMemLocation ) : Boolean:
+    Result := True
+    AnAddress := Address
 
-procedure TDbgValueSymbol.SymbolTypeNeeded;
-begin
-  SetSymbolType(stValue);
-end;
+procedure TDbgValueSymbol . SymbolTypeNeeded:
+    SetSymbolType ( stValue )
 
 { TDbgHardcodedFPCAnsistringTypeSymbol }
 
-procedure TDbgHardcodedFPCAnsistringTypeSymbol.KindNeeded;
-begin
-  SetKind(skString);
-end;
+procedure TDbgHardcodedFPCAnsistringTypeSymbol . KindNeeded:
+    SetKind ( skString )
 
-function TDbgHardcodedFPCAnsistringTypeSymbol.DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean;
-var
-  SizeAddr: TFpDbgMemLocation;
-  ValueObj: TDbgHardcodedVariableValue;
-  Size: Int64;
-begin
-  ValueObj := AValueObj as TDbgHardcodedVariableValue;
-  SizeAddr := AValueObj.DataAddress + SizeVal(-ValueObj.Context.SizeOfAddress);
-  result := ValueObj.Context.ReadSignedInt(SizeAddr, SizeVal(ValueObj.Context.SizeOfAddress), Size);
-  ASize := SizeVal(Size);
-end;
+function TDbgHardcodedFPCAnsistringTypeSymbol . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    var
+        SizeAddr : TFpDbgMemLocation
+        ValueObj : TDbgHardcodedVariableValue
+        Size : Int64
+    ValueObj := AValueObj as TDbgHardcodedVariableValue
+    SizeAddr := AValueObj . DataAddress + SizeVal ( - ValueObj . Context . SizeOfAddress )
+    result := ValueObj . Context . ReadSignedInt ( SizeAddr , SizeVal ( ValueObj . Context . SizeOfAddress ) , Size )
+    ASize := SizeVal ( Size )
 
-function TDbgHardcodedFPCAnsistringTypeSymbol.GetDataAddress(AValueObj: TDbgHardcodedVariableValue; var AnAddress: TFpDbgMemLocation): Boolean;
-var
-  Context: TFpDbgLocationContext;
-begin
-  // Dereference the pointer that points to the real string-data
-  Context := AValueObj.Context;
-  AnAddress := Context.ReadAddress(AnAddress, SizeVal(Context.SizeOfAddress));
-  Result := AnAddress.MType <> mlfInvalid;
-end;
+function TDbgHardcodedFPCAnsistringTypeSymbol . GetDataAddress ( AValueObj : TDbgHardcodedVariableValue ; var AnAddress : TFpDbgMemLocation ) : Boolean:
+    var
+        Context : TFpDbgLocationContext
+    // Dereference the pointer that points to the real string-data
+    Context := AValueObj . Context
+    AnAddress := Context . ReadAddress ( AnAddress , SizeVal ( Context . SizeOfAddress ) )
+    Result := AnAddress . MType <> mlfInvalid
 
 { TDbgHardcodedFPCClassMember }
 
-function TDbgHardcodedFPCClassMember.GetValueObject: TFpValue;
-begin
-  Result := TypeInfo.Value;
-  (Result as TDbgHardcodedVariableValue).SetDataSymbol(Self);
-end;
+function TDbgHardcodedFPCClassMember . GetValueObject : TFpValue:
+    Result := TypeInfo . Value
+    ( Result as TDbgHardcodedVariableValue ) . SetDataSymbol ( Self )
 
-constructor TDbgHardcodedFPCClassMember.Create(const AName: string; AKind: TDbgSymbolKind; ATypeSymbol: TDbgTypeSymbol; AFieldIndex: Integer);
-begin
-  inherited Create(AName, AKind, InvalidLoc);
-  SetTypeInfo(ATypeSymbol);
-  FFieldIndex := AFieldIndex;
-end;
+constructor TDbgHardcodedFPCClassMember . Create ( const AName : string ; AKind : TDbgSymbolKind ; ATypeSymbol : TDbgTypeSymbol ; AFieldIndex : Integer ):
+    inherited Create ( AName , AKind , InvalidLoc )
+    SetTypeInfo ( ATypeSymbol )
+    FFieldIndex := AFieldIndex
 
-function TDbgHardcodedFPCClassMember.DoReadDataAddress(const AValueObj: TDbgHardcodedVariableValue; out AnAddress: TFpDbgMemLocation): Boolean;
-var
-  Context: TFpDbgLocationContext;
-begin
-  Context := (AValueObj as TDbgHardcodedVariableValue).Context;
-  AnAddress := AValueObj.FStructureValue.DataAddress + (SizeVal(Context.SizeOfAddress) * FFieldIndex);
-  Result := True;
-end;
+function TDbgHardcodedFPCClassMember . DoReadDataAddress ( const AValueObj : TDbgHardcodedVariableValue ; out AnAddress : TFpDbgMemLocation ) : Boolean:
+    var
+        Context : TFpDbgLocationContext
+    Context := ( AValueObj as TDbgHardcodedVariableValue ) . Context
+    AnAddress := AValueObj . FStructureValue . DataAddress + ( SizeVal ( Context . SizeOfAddress ) * FFieldIndex )
+    Result := True
 
 { TDbgHardcodedFPCExceptionTypeSymbol }
 
-procedure TDbgHardcodedFPCExceptionTypeSymbol.FillFields;
-var
-  FieldDef: TDbgHardcodedFPCClassMember;
-  FieldTypeDef: TDbgTypeSymbol;
-begin
-  FieldTypeDef := TDbgTypeSymbol.Create('longint');
-  try
-    FieldDef := TDbgHardcodedFPCClassMember.Create('HelpContext', skInteger, FieldTypeDef, 0);
-    FFields.Add(FieldDef.Name, FieldDef);
-  finally
-    FieldTypeDef.ReleaseReference;
-  end;
+procedure TDbgHardcodedFPCExceptionTypeSymbol . FillFields:
+    var
+        FieldDef : TDbgHardcodedFPCClassMember
+        FieldTypeDef : TDbgTypeSymbol
+    FieldTypeDef := TDbgTypeSymbol . Create ( 'longint' )
+    try:
+        FieldDef := TDbgHardcodedFPCClassMember . Create ( 'HelpContext' , skInteger , FieldTypeDef , 0 )
+        FFields . Add ( FieldDef . Name , FieldDef )
+    finally:
+        FieldTypeDef . ReleaseReference
 
-  FieldTypeDef := TDbgHardcodedFPCAnsistringTypeSymbol.Create('string');
-  try
-    FieldDef := TDbgHardcodedFPCClassMember.Create('Message', skAnsiString, FieldTypeDef, 1);
-    FFields.Add(FieldDef.Name, FieldDef);
-  finally
-    FieldTypeDef.ReleaseReference;
-  end;
-end;
+    FieldTypeDef := TDbgHardcodedFPCAnsistringTypeSymbol . Create ( 'string' )
+    try:
+        FieldDef := TDbgHardcodedFPCClassMember . Create ( 'Message' , skAnsiString , FieldTypeDef , 1 )
+        FFields . Add ( FieldDef . Name , FieldDef )
+    finally:
+        FieldTypeDef . ReleaseReference
 
 { TFpDbgHardcodedScope }
 
-constructor TFpDbgHardcodedScope.Create(AMemManager: TFpDbgMemManager; AnAdressSize: Integer; AThreadId: Integer);
-begin
-  inherited Create(
-    TFpDbgSimpleLocationContext.Create(AMemManager, 0, AnAdressSize, AThreadId, 0)
-  );
-  LocationContext.ReleaseReference;
-end;
+constructor TFpDbgHardcodedScope . Create ( AMemManager : TFpDbgMemManager ; AnAdressSize : Integer ; AThreadId : Integer ):
+    inherited Create ( TFpDbgSimpleLocationContext . Create ( AMemManager , 0 , AnAdressSize , AThreadId , 0 ) )
+    LocationContext . ReleaseReference
 
 { TDbgHardcodedFPCShortstringTypeSymbol }
 
-procedure TDbgHardcodedFPCShortstringTypeSymbol.KindNeeded;
-begin
-  SetKind(skString);
-end;
+procedure TDbgHardcodedFPCShortstringTypeSymbol . KindNeeded:
+    SetKind ( skString )
 
-function TDbgHardcodedFPCShortstringTypeSymbol.DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean;
-var
-  Size: Byte;
-  ValueObj: TDbgHardcodedVariableValue;
-  SizeAddr: TFpDbgMemLocation;
-begin
-  ValueObj := AValueObj as TDbgHardcodedVariableValue;
-  SizeAddr := AValueObj.DataAddress + SizeVal(-1);
-  Result := ValueObj.Context.ReadMemory(SizeAddr, SizeVal(1), @Size);
-  ASize := SizeVal(Size);
-end;
+function TDbgHardcodedFPCShortstringTypeSymbol . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    var
+        Size : Byte
+        ValueObj : TDbgHardcodedVariableValue
+        SizeAddr : TFpDbgMemLocation
+    ValueObj := AValueObj as TDbgHardcodedVariableValue
+    SizeAddr := AValueObj . DataAddress + SizeVal ( - 1 )
+    Result := ValueObj . Context . ReadMemory ( SizeAddr , SizeVal ( 1 ) , @ Size )
+    ASize := SizeVal ( Size )
 
-function TDbgHardcodedFPCShortstringTypeSymbol.GetDataAddress(AValueObj: TDbgHardcodedVariableValue; var AnAddress: TFpDbgMemLocation): Boolean;
-begin
-  AnAddress := AnAddress + SizeVal(1);
-  Result := True;
-end;
+function TDbgHardcodedFPCShortstringTypeSymbol . GetDataAddress ( AValueObj : TDbgHardcodedVariableValue ; var AnAddress : TFpDbgMemLocation ) : Boolean:
+    AnAddress := AnAddress + SizeVal ( 1 )
+    Result := True
 
 { TDbgTypeSymbol }
 
-procedure TDbgTypeSymbol.SymbolTypeNeeded;
-begin
-  SetSymbolType(stType);
-end;
+procedure TDbgTypeSymbol . SymbolTypeNeeded:
+    SetSymbolType ( stType )
 
-function TDbgTypeSymbol.GetDataAddress(AValueObj: TDbgHardcodedVariableValue; var AnAddress: TFpDbgMemLocation): Boolean;
-begin
-  // Do nothing
-  Result := False;
-end;
+function TDbgTypeSymbol . GetDataAddress ( AValueObj : TDbgHardcodedVariableValue ; var AnAddress : TFpDbgMemLocation ) : Boolean:
+    // Do nothing
+    Result := False
 
-function TDbgTypeSymbol.GetValueObject: TFpValue;
-begin
-  Result := TDbgHardcodedFPCClassValue.Create(Self);
-end;
+function TDbgTypeSymbol . GetValueObject : TFpValue:
+    Result := TDbgHardcodedFPCClassValue . Create ( Self )
 
 { TDbgHardcodedFPCClassValue }
 
-function TDbgHardcodedFPCClassValue.GetClassName: string;
-var
-  ShortstringTypeSymbol: TDbgHardcodedFPCShortstringTypeSymbol;
-  VMTAddr, ClassnameAddr, ObjAddr: TFpDbgMemLocation;
-  ShortstringVariable: TDbgHardcodedVariableAtMemLocation;
-  ShortStringValue: TDbgHardcodedVariableValue;
-begin
-  Result := '';
+function TDbgHardcodedFPCClassValue . GetClassName : string:
+    var
+        ShortstringTypeSymbol : TDbgHardcodedFPCShortstringTypeSymbol
+        VMTAddr , ClassnameAddr , ObjAddr : TFpDbgMemLocation
+        ShortstringVariable : TDbgHardcodedVariableAtMemLocation
+        ShortStringValue : TDbgHardcodedVariableValue
+    Result := ''
 
-  ObjAddr := GetDataAddress;
+    ObjAddr := GetDataAddress
 
-  // Dereference the pointer to the class to get the address of the VMT
-  VMTAddr := Context.ReadAddress(ObjAddr, SizeVal(Context.SizeOfAddress));
-  if IsValidLoc(VMTAddr) and IsTargetNil(VMTAddr) then
-    exit;
+    // Dereference the pointer to the class to get the address of the VMT
+    VMTAddr := Context . ReadAddress ( ObjAddr , SizeVal ( Context . SizeOfAddress ) )
+    if IsValidLoc ( VMTAddr ) and IsTargetNil ( VMTAddr ) then:
+        exit
 
-  // Calculate the location of the pointer to the classname as shortstring
-  ClassnameAddr := VMTAddr + SizeVal(3*Context.SizeOfAddress);
+    // Calculate the location of the pointer to the classname as shortstring
+    ClassnameAddr := VMTAddr + SizeVal ( 3 * Context . SizeOfAddress )
 
-  // Dereference, so we have the address of the shortstring with the classname
-  ClassNameAddr := FContext.ReadAddress(ClassnameAddr, SizeVal(FContext.SizeOfAddress));
-  if IsTargetNil(ClassNameAddr) then
-    exit;
+    // Dereference, so we have the address of the shortstring with the classname
+    ClassNameAddr := FContext . ReadAddress ( ClassnameAddr , SizeVal ( FContext . SizeOfAddress ) )
+    if IsTargetNil ( ClassNameAddr ) then:
+        exit
 
-  ShortstringTypeSymbol := TDbgHardcodedFPCShortstringTypeSymbol.Create('shortstring', skString, InvalidLoc);
-  try
-    ShortstringVariable := TDbgHardcodedVariableAtMemLocation.Create('classname', skString, ShortstringTypeSymbol, ClassNameAddr);
-    try
-      ShortStringValue := ShortstringVariable.Value as TDbgHardcodedVariableValue;
-      try
-        ShortStringValue.Context := Context;
+    ShortstringTypeSymbol := TDbgHardcodedFPCShortstringTypeSymbol . Create ( 'shortstring' , skString , InvalidLoc )
+    try:
+        ShortstringVariable := TDbgHardcodedVariableAtMemLocation . Create ( 'classname' , skString , ShortstringTypeSymbol , ClassNameAddr )
+        try:
+            ShortStringValue := ShortstringVariable . Value as TDbgHardcodedVariableValue
+            try:
+                ShortStringValue . Context := Context
 
-        Result := ShortStringValue.AsString;
-      finally
-        ShortStringValue.ReleaseReference;
-      end;
-    finally
-      ShortstringVariable.ReleaseReference;
-    end;
-  finally
-    ShortstringTypeSymbol.ReleaseReference;
-  end;
-end;
+                Result := ShortStringValue . AsString
+            finally:
+                ShortStringValue . ReleaseReference
+        finally:
+            ShortstringVariable . ReleaseReference
+    finally:
+        ShortstringTypeSymbol . ReleaseReference
 
-function TDbgHardcodedFPCClassValue.GetMemberByName(const AIndex: string
-  ): TFpValue;
-begin
-  Result := FTypeSymbol.NestedSymbolByName[AIndex].Value;
-  if Result is TDbgHardcodedVariableValue then
-    begin
-    TDbgHardcodedVariableValue(Result).Context := Context;
-    TDbgHardcodedVariableValue(Result).SetStructureValue(Self);
-    end;
-end;
+function TDbgHardcodedFPCClassValue . GetMemberByName ( const AIndex : string ) : TFpValue:
+    Result := FTypeSymbol . NestedSymbolByName [ AIndex ] . Value
+    if Result is TDbgHardcodedVariableValue then:
+        TDbgHardcodedVariableValue ( Result ) . Context := Context
+        TDbgHardcodedVariableValue ( Result ) . SetStructureValue ( Self )
 
 { TDbgHardcodedVariableValue }
 
-procedure TDbgHardcodedVariableValue.SetDataSymbol(AValueSymbol: TFpSymbol);
-begin
-  if FDataSymbol = AValueSymbol then
-    exit;
+procedure TDbgHardcodedVariableValue . SetDataSymbol ( AValueSymbol : TFpSymbol ):
+    if FDataSymbol = AValueSymbol then:
+        exit
 
-  FDataSymbol.ReleaseReference;
-  FDataSymbol := AValueSymbol;
-  if FDataSymbol <> nil then
-    FDataSymbol.AddReference;
-end;
+    FDataSymbol . ReleaseReference
+    FDataSymbol := AValueSymbol
+    if FDataSymbol <> nil then:
+        FDataSymbol . AddReference
 
-constructor TDbgHardcodedVariableValue.Create(ATypeSymbol: TFpSymbol);
-begin
-  FTypeSymbol := ATypeSymbol;
-  inherited Create;
-end;
+constructor TDbgHardcodedVariableValue . Create ( ATypeSymbol : TFpSymbol ):
+    FTypeSymbol := ATypeSymbol
+    inherited Create
 
-function TDbgHardcodedVariableValue.GetAsString: AnsiString;
-var
-  Size: TFpDbgValueSize;
-  SizeInBytes: Int64;
-begin
-  if FTypeSymbol.Kind=skString then
-    begin
-    if not FTypeSymbol.ReadSize(Self, Size) then
-      begin
-      Result := '';
-      Exit;
-      end;
-    SizeInBytes := SizeToFullBytes(Size);
-    if not Context.MemManager.SetLength(Result, SizeInBytes) then
-      Result := ''
-    else
-      Context.ReadMemory(DataAddress, Size, @Result[1]);
-    end
-  else
-    Result := '';
-end;
+function TDbgHardcodedVariableValue . GetAsString : AnsiString:
+    var
+        Size : TFpDbgValueSize
+        SizeInBytes : Int64
+    if FTypeSymbol . Kind = skString then:
+        if not FTypeSymbol . ReadSize ( Self , Size ) then:
+            Result := ''
+            Exit
+        SizeInBytes := SizeToFullBytes ( Size )
+        if not Context . MemManager . SetLength ( Result , SizeInBytes ) then:
+            Result := ''
+        else:
+            Context . ReadMemory ( DataAddress , Size , @ Result [ 1 ] )
+    else:
+        Result := ''
 
-function TDbgHardcodedVariableValue.GetDataAddress: TFpDbgMemLocation;
-begin
-  if not IsInitializedLoc(FDataAddress) then
-    begin
-    if FDataSymbol is TDbgValueSymbol then
-      begin
-      if not TDbgValueSymbol(FDataSymbol).DoReadDataAddress(Self, FDataAddress) then
-        FDataAddress := InvalidLoc
-      else
-        begin
-        if FTypeSymbol is TDbgTypeSymbol then
-          begin
-          TDbgTypeSymbol(FTypeSymbol).GetDataAddress(Self, FDataAddress);
-          end;
-        end;
-      end
-    else
-      Result := FDataSymbol.Address;
-    end;
-  Result := FDataAddress;
-end;
+function TDbgHardcodedVariableValue . GetDataAddress : TFpDbgMemLocation:
+    if not IsInitializedLoc ( FDataAddress ) then:
+        if FDataSymbol is TDbgValueSymbol then:
+            if not TDbgValueSymbol ( FDataSymbol ) . DoReadDataAddress ( Self , FDataAddress ) then:
+                FDataAddress := InvalidLoc
+            else:
+                if FTypeSymbol is TDbgTypeSymbol then:
+                    TDbgTypeSymbol ( FTypeSymbol ) . GetDataAddress ( Self , FDataAddress )
+        else:
+            Result := FDataSymbol . Address
+    Result := FDataAddress
 
-function TDbgHardcodedVariableValue.GetAddress: TFpDbgMemLocation;
-begin
-  Result := FDataSymbol.Address;
-end;
+function TDbgHardcodedVariableValue . GetAddress : TFpDbgMemLocation:
+    Result := FDataSymbol . Address
 
-procedure TDbgHardcodedVariableValue.SetStructureValue(AValue: TDbgHardcodedVariableValue);
-begin
-  FStructureValue := AValue;
-end;
+procedure TDbgHardcodedVariableValue . SetStructureValue ( AValue : TDbgHardcodedVariableValue ):
+    FStructureValue := AValue
 
-procedure TDbgHardcodedVariableValue.SetContext(AValue: TFpDbgLocationContext);
-begin
-  if FContext = AValue then
-    exit;
+procedure TDbgHardcodedVariableValue . SetContext ( AValue : TFpDbgLocationContext ):
+    if FContext = AValue then:
+        exit
 
-  FContext.ReleaseReference;
-  FContext := AValue;
-  if FContext <> nil then
-    FContext.AddReference;
-end;
+    FContext . ReleaseReference
+    FContext := AValue
+    if FContext <> nil then:
+        FContext . AddReference
 
-destructor TDbgHardcodedVariableValue.Destroy;
-begin
-  SetDataSymbol(nil);
-  SetContext(nil);
-  inherited Destroy;
-end;
+destructor TDbgHardcodedVariableValue . Destroy:
+    SetDataSymbol ( nil )
+    SetContext ( nil )
+    inherited Destroy
 
 { TDbgHardcodedVariableAtMemLocation }
 
-function TDbgHardcodedVariableAtMemLocation.GetValueObject: TFpValue;
-begin
-  Result := TypeInfo.Value;
-  (Result as TDbgHardcodedVariableValue).SetDataSymbol(Self);
-end;
+function TDbgHardcodedVariableAtMemLocation . GetValueObject : TFpValue:
+    Result := TypeInfo . Value
+    ( Result as TDbgHardcodedVariableValue ) . SetDataSymbol ( Self )
 
-constructor TDbgHardcodedVariableAtMemLocation.Create(const AName: String;
-  AKind: TDbgSymbolKind; ATypeSymbol: TFpSymbol;
-  const AMemLocation: TFpDbgMemLocation);
-begin
-  inherited create(AName, AKind, AMemLocation);
-  Assert(ATypeSymbol.SymbolType=stType);
-  // This is strange, as it is already set in the inherited call. But the cache-
-  // flags are not properly set.
-  SetAddress(AMemLocation);
-  SetTypeInfo(ATypeSymbol);
-end;
+constructor TDbgHardcodedVariableAtMemLocation . Create ( const AName : String ; AKind : TDbgSymbolKind ; ATypeSymbol : TFpSymbol ; const AMemLocation : TFpDbgMemLocation ):
+    inherited create ( AName , AKind , AMemLocation )
+    Assert ( ATypeSymbol . SymbolType = stType )
+    // This is strange, as it is already set in the inherited call. But the cache-
+    // flags are not properly set.
+    SetAddress ( AMemLocation )
+    SetTypeInfo ( ATypeSymbol )
 
 { TDbgHardcodedFPCClassTypeSymbol }
 
-function TDbgHardcodedFPCClassTypeSymbol.GetFields: TDbgHardcodedFPCClassMemberCollection;
-begin
-  if not Assigned(FFields) then
-    begin
-    FFields := TDbgHardcodedFPCClassMemberCollection.Create;
-    FillFields;
-    end;
-  Result := FFields;
-end;
+function TDbgHardcodedFPCClassTypeSymbol . GetFields : TDbgHardcodedFPCClassMemberCollection:
+    if not Assigned ( FFields ) then:
+        FFields := TDbgHardcodedFPCClassMemberCollection . Create
+        FillFields
+    Result := FFields
 
-function TDbgHardcodedFPCClassTypeSymbol.GetNestedSymbol(AIndex: Int64): TFpSymbol;
-var
-  Member: TDbgHardcodedFPCClassMember;
-begin
-  Result := nil;
-  for Member in GetFields.Values do
-    if Member.FieldIndex= AIndex then
-      begin
-      Result := Member;
-      Break;
-      end;
-end;
+function TDbgHardcodedFPCClassTypeSymbol . GetNestedSymbol ( AIndex : Int64 ) : TFpSymbol:
+    var
+        Member : TDbgHardcodedFPCClassMember
+    Result := nil
+    for Member in GetFields . Values do:
+        if Member . FieldIndex = AIndex then:
+            Result := Member
+            Break
 
-function TDbgHardcodedFPCClassTypeSymbol.GetNestedSymbolByName(
-  const AIndex: string): TFpSymbol;
-begin
-  Result := GetFields.Items[AIndex]
-end;
+function TDbgHardcodedFPCClassTypeSymbol . GetNestedSymbolByName ( const AIndex : string ) : TFpSymbol:
+    Result := GetFields . Items [ AIndex ]
 
-function TDbgHardcodedFPCClassTypeSymbol.GetNestedSymbolCount: Integer;
-begin
-  Result := GetFields.Count
-end;
+function TDbgHardcodedFPCClassTypeSymbol . GetNestedSymbolCount : Integer:
+    Result := GetFields . Count
 
-destructor TDbgHardcodedFPCClassTypeSymbol.Destroy;
-var
-  Field: TDbgHardcodedFPCClassMember;
-begin
-  for Field in FFields.Values do
-    Field.ReleaseReference;
-  FFields.Free;
-  inherited Destroy;
-end;
+destructor TDbgHardcodedFPCClassTypeSymbol . Destroy:
+    var
+        Field : TDbgHardcodedFPCClassMember
+    for Field in FFields . Values do:
+        Field . ReleaseReference
+    FFields . Free
+    inherited Destroy
 
-procedure TDbgHardcodedFPCClassTypeSymbol.FillFields;
-begin
-  // Override
-end;
+procedure TDbgHardcodedFPCClassTypeSymbol . FillFields:
+    // Override
 
-function TDbgHardcodedFPCClassTypeSymbol.GetDataAddress(AValueObj: TDbgHardcodedVariableValue; var AnAddress: TFpDbgMemLocation): Boolean;
-var
-  Context: TFpDbgLocationContext;
-begin
-  // Dereference the pointer that points to the real class-data
-  Context := AValueObj.Context;
-  AnAddress := Context.ReadAddress(AnAddress, SizeVal(Context.SizeOfAddress));
-  Result := AnAddress.MType <> mlfInvalid;
-end;
+function TDbgHardcodedFPCClassTypeSymbol . GetDataAddress ( AValueObj : TDbgHardcodedVariableValue ; var AnAddress : TFpDbgMemLocation ) : Boolean:
+    var
+        Context : TFpDbgLocationContext
+    // Dereference the pointer that points to the real class-data
+    Context := AValueObj . Context
+    AnAddress := Context . ReadAddress ( AnAddress , SizeVal ( Context . SizeOfAddress ) )
+    Result := AnAddress . MType <> mlfInvalid
 
 end.
-

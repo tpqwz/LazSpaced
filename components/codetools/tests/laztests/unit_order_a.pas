@@ -1,14 +1,13 @@
-unit unit_order_a;
+unit unit_order_a
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 var
-  v: char;
-
+    v : char
 
 implementation
 
 end.
-

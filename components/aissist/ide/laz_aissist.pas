@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit laz_aissist;
+unit laz_aissist
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  FrmAissistChat, RegLazAIssist, AIssistController, StrAIssist, fraAIssistConfig, FrmAixplain, 
-  FrmAissistFPDocEdit, LazarusPackageIntf;
+uses FrmAissistChat , RegLazAIssist , AIssistController , StrAIssist , fraAIssistConfig , FrmAixplain , FrmAissistFPDocEdit , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('RegLazAIssist', @RegLazAIssist.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RegLazAIssist' , @ RegLazAIssist . Register )
 
 initialization
-  RegisterPackage('laz_aissist', @Register);
+RegisterPackage ( 'laz_aissist' , @ Register )
 end.

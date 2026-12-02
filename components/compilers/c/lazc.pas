@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit LazC;
+unit LazC
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  LazCUtil, LazCStrConsts, LazarusPackageIntf;
+uses LazCUtil , LazCStrConsts , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('LazCUtil', @LazCUtil.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'LazCUtil' , @ LazCUtil . Register )
 
 initialization
-  RegisterPackage('LazC', @Register);
+RegisterPackage ( 'LazC' , @ Register )
 end.

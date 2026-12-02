@@ -1,22 +1,19 @@
-unit reglazvlc;
+unit reglazvlc
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, vlc, lclvlc, lresources;
+uses Classes , SysUtils , vlc , lclvlc , lresources
 
-Procedure register;
+Procedure register
 
 implementation
 
-Procedure register;
-begin
-  RegisterComponents('Multimedia',[TLCLVLCPlayer,TVLCMediaListPlayer]);
-end;
+Procedure register:
+    RegisterComponents ( 'Multimedia' , [ TLCLVLCPlayer , TVLCMediaListPlayer ] )
 
 initialization
 {$i lazvlc.res}
 end.
-

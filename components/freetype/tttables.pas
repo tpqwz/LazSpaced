@@ -25,11 +25,11 @@
  *
  ******************************************************************)
 
-Unit TTTables;
+Unit TTTables
 
 interface
 
-uses TTTypes;
+uses TTTypes
 
 (***************************************************************************)
 (*                                                                         *)
@@ -38,111 +38,95 @@ uses TTTypes;
 (***************************************************************************)
 
 type
-  (* TrueType collection header *)
-  PTTCHeader = ^TTTCHeader;
-  TTTCHeader = record
-                 Tag            : Long;
-                 version        : TT_Fixed;
-                 DirCount       : ULong;
-                 TableDirectory : PStorage;
-               end;
+    (* TrueType collection header *)
+    PTTCHeader = ^ TTTCHeader
+    TTTCHeader = record:
+        Tag : Long
+        version : TT_Fixed
+        DirCount : ULong
+        TableDirectory : PStorage
 
-  (* TrueType Table Directory type *)
-  PTableDir = ^TTableDir;
-  TTableDir = Record
-                version        : TT_Fixed;  (* should be $10000 *)
-                numTables      : UShort;    (* Tables number    *)
+    (* TrueType Table Directory type *)
+    PTableDir = ^ TTableDir
+    TTableDir = Record:
+        version : TT_Fixed
+        (* should be $10000 *)
+        numTables : UShort
+        (* Tables number    *)
 
-                searchRange,             (* These parameters are only used  *)
-                entrySelector,           (* for a dichotomy search in the   *)
-                rangeShift     : UShort; (* directory. We ignore them       *)
-               end;
+        (* These parameters are only used  *)
+        (* for a dichotomy search in the   *)
+        searchRange , entrySelector , rangeShift : UShort
+        (* directory. We ignore them       *)
 
-  (* The 'TableDir' is followed by 'numTables' TableDirEntries *)
+    (* The 'TableDir' is followed by 'numTables' TableDirEntries *)
 
-  TTableDirEntry = Record
-                     Tag      : Long;   (*        table type *)
-                     CheckSum : Long;   (*    table Checksum *)
-                     Offset   : Long;   (* Table file offset *)
-                     Length   : Long;   (*      Table length *)
-                    end;
+    TTableDirEntry = Record:
+        Tag : Long
+        (*        table type *)
+        CheckSum : Long
+        (*    table Checksum *)
+        Offset : Long
+        (* Table file offset *)
+        Length : Long
+        (*      Table length *)
 
-  TTableDirEntries = array[0..100] of TTableDirEntry;
-  PTableDirEntries = ^TTableDirEntries;
+    TTableDirEntries = array [ 0 .. 100 ] of TTableDirEntry
+    PTableDirEntries = ^ TTableDirEntries
 
-  (* 'cmap' tables *)
+    (* 'cmap' tables *)
 
-  TCMapDir = record
-               tableVersionNumber : UShort;
-               numCMaps           : UShort;
-             end;
+    TCMapDir = record:
+        tableVersionNumber : UShort
+        numCMaps : UShort
 
-  TCMapDirEntry = record
-                    platformID         : UShort;
-                    platformEncodingID : UShort;
-                    offset             : Long;
-                  end;
+    TCMapDirEntry = record:
+        platformID : UShort
+        platformEncodingID : UShort
+        offset : Long
 
-  TCMapDirEntries = array[0..10] of TCMapDirEntry;
-  PCMapDirEntries = ^TCMapDirEntries;
+    TCMapDirEntries = array [ 0 .. 10 ] of TCMapDirEntry
+    PCMapDirEntries = ^ TCMapDirEntries
 
-  (* table "maxp" of Maximum Profiles' *)
+    (* table "maxp" of Maximum Profiles' *)
 
-  TMaxProfile = Record
-                  Version                 : TT_Fixed;
-                  numGlyphs,
-                  maxPoints,
-                  maxContours,
-                  maxCompositePoints,
-                  maxCompositeContours,
-                  maxZones,
-                  maxTwilightPoints,
-                  maxStorage,
-                  maxFunctionDefs,
-                  maxInstructionDefs,
-                  maxStackElements,
+    TMaxProfile = Record:
+        Version : TT_Fixed
+        numGlyphs , maxPoints , maxContours , maxCompositePoints , maxCompositeContours , maxZones , maxTwilightPoints , maxStorage , maxFunctionDefs , maxInstructionDefs , maxStackElements , maxSizeOfInstructions , maxComponentElements , maxComponentDepth : UShort
 
-                  maxSizeOfInstructions,
-                  maxComponentElements,
-                  maxComponentDepth       : UShort;
-                end;
-
-  (* table "gasp" *)
+    (* table "gasp" *)
 
 const
-  Gasp_GridFit = 1;
-  Gasp_DoGray  = 2;
+    Gasp_GridFit = 1
+    Gasp_DoGray = 2
 
 type
-  TGaspRange = record
-                 maxPPEM  : UShort;
-                 gaspFlag : UShort;
-               end;
+    TGaspRange = record:
+        maxPPEM : UShort
+        gaspFlag : UShort
 
-  TGaspRanges = array[0..9] of TGaspRange;
-  PGaspRanges = ^TGaspRanges;
+    TGaspRanges = array [ 0 .. 9 ] of TGaspRange
+    PGaspRanges = ^ TGaspRanges
 
-  TGasp = record
-            version    : UShort;
-            numRanges  : UShort;
-            gaspRanges : PGaspRanges;
-          end;
+    TGasp = record:
+        version : UShort
+        numRanges : UShort
+        gaspRanges : PGaspRanges
 
-  (* table "HMTX" *)
+    (* table "HMTX" *)
 
-  TLongMetrics = record
-                  advance : UShort;
-                  bearing : Short;
-                 end;
+    TLongMetrics = record:
+        advance : UShort
+        bearing : Short
 
-  TTableLongMetrics = array[0..255] of TLongMetrics;
-  PTableLongMetrics = ^TTableLongMetrics;
+    TTableLongMetrics = array [ 0 .. 255 ] of TLongMetrics
+    PTableLongMetrics = ^ TTableLongMetrics
 
-  TShortMetrics = Short;
-  TTableShortMetrics = array[0..255] of TShortMetrics;
-  PTableShortMetrics = ^TTableShortMetrics;
+    TShortMetrics = Short
+    TTableShortMetrics = array [ 0 .. 255 ] of TShortMetrics
+    PTableShortMetrics = ^ TTableShortMetrics
 
-{
+    {
   (* table "OS/2" *)
 
   TOS2_Table = record
@@ -196,52 +180,43 @@ type
                   maxMemType1        : ULong;
                 end;
 }
-  (* table "name" *)
+    (* table "name" *)
 
-  (* table "name" *)
+    (* table "name" *)
 
-  TName_Record  = record
+    TName_Record = record:
+        platformID : UShort
+        encodingID : UShort
+        languageID : UShort
+        nameID : UShort
+        length : UShort
+        offset : UShort
+    PName_Record = ^ TName_Record
+    TName_Records = array [ 0 .. 0 ] of TName_Record
+    PName_Records = ^ TName_Records
 
-    platformID : UShort;
-    encodingID : UShort;
-    languageID : UShort;
-    nameID     : UShort;
-    length     : UShort;
-    offset     : UShort;
-  end;
-  PName_Record  = ^TName_Record;
-  TName_Records = array[0..0] of TName_Record;
-  PName_Records = ^TName_Records;
+    PName_Table = ^ TName_Table
+    TName_Table = record:
+        format : UShort
+        numNameRecords : UShort
+        storageOffset : UShort
+        names : PName_Records
+        storage : PByte
 
+    PHdmx_Record = ^ THdmx_Record
+    THdmx_Record = record:
+        ppem : Byte
+        max_width : Byte
+        widths : PByte
 
-  PName_Table = ^TName_Table;
-  TName_Table = record
+    THdmx_Records = array [ 0 .. 19 ] of THdmx_Record
+    PHdmx_Records = ^ THdmx_Records
 
-    format         : UShort;
-    numNameRecords : UShort;
-    storageOffset  : UShort;
-    names          : PName_Records;
-    storage        : PByte;
-  end;
-
-
-  PHdmx_Record = ^THdmx_Record;
-  THdmx_Record = record
-                   ppem      : Byte;
-                   max_width : Byte;
-                   widths    : PByte;
-                 end;
-
-  THdmx_Records = array[0..19] of THdmx_Record;
-  PHdmx_Records = ^THdmx_Records;
-
-  THdmx = record
-            version     : UShort;
-            num_records : Short;
-            records     : PHdmx_Records;
-          end;
+    THdmx = record:
+        version : UShort
+        num_records : Short
+        records : PHdmx_Records
 
 implementation
 
 end.
-

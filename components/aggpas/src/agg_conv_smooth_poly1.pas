@@ -23,113 +23,75 @@
 // 25.02.2006-Milano: Unit port establishment
 //
 { agg_conv_smooth_poly1.pas }
-unit
- agg_conv_smooth_poly1 ;
+unit agg_conv_smooth_poly1
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_vcgen_smooth_poly1 ,
- agg_conv_adaptor_vcgen ,
- agg_conv_curve ,
- agg_vertex_source ;
+uses agg_basics , agg_vcgen_smooth_poly1 , agg_conv_adaptor_vcgen , agg_conv_curve , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- conv_smooth_poly1 = object(conv_adaptor_vcgen )
-   the_generator : vcgen_smooth_poly1;
+    conv_smooth_poly1 = object ( conv_adaptor_vcgen ):
+        the_generator : vcgen_smooth_poly1
 
-   constructor Construct(vs : vertex_source_ptr );
-   destructor  Destruct; virtual;
+        constructor Construct ( vs : vertex_source_ptr )
+        destructor Destruct; virtual;
+        procedure smooth_value_ ( v : double )
+        function _smooth_value : double
 
-   procedure smooth_value_(v : double );
-   function  _smooth_value : double;
+    conv_smooth_poly1_curve = object ( conv_curve ):
+        m_smooth : conv_smooth_poly1
 
-  end;
+        constructor Construct ( vs : vertex_source_ptr )
+        destructor Destruct; virtual;
+        procedure smooth_value_ ( v : double )
+        function _smooth_value : double
 
- conv_smooth_poly1_curve = object(conv_curve )
-   m_smooth : conv_smooth_poly1;
+    { GLOBAL PROCEDURES }
 
-   constructor Construct(vs : vertex_source_ptr );
-   destructor  Destruct; virtual;
-
-   procedure smooth_value_(v : double );
-   function  _smooth_value : double;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor conv_smooth_poly1.Construct;
-begin
- the_generator.Construct;
+constructor conv_smooth_poly1 . Construct:
+    the_generator . Construct
 
- inherited Construct(vs ,@the_generator );
-
-end;
+    inherited Construct ( vs , @ the_generator )
 
 { DESTRUCT }
-destructor conv_smooth_poly1.Destruct;
-begin
- inherited Destruct;
+destructor conv_smooth_poly1 . Destruct:
+    inherited Destruct
 
- the_generator.Destruct;
-
-end;
+    the_generator . Destruct
 
 { SMOOTH_VALUE_ }
-procedure conv_smooth_poly1.smooth_value_;
-begin
- vcgen_smooth_poly1_ptr(generator ).smooth_value_(v );
-
-end;
+procedure conv_smooth_poly1 . smooth_value_:
+    vcgen_smooth_poly1_ptr ( generator ) . smooth_value_ ( v )
 
 { _SMOOTH_VALUE }
-function conv_smooth_poly1._smooth_value;
-begin
- result:=vcgen_smooth_poly1_ptr(generator )._smooth_value;
-
-end;
+function conv_smooth_poly1 . _smooth_value:
+    result := vcgen_smooth_poly1_ptr ( generator ) . _smooth_value
 
 { CONSTRUCT }
-constructor conv_smooth_poly1_curve.Construct;
-begin
- m_smooth.Construct(vs );
+constructor conv_smooth_poly1_curve . Construct:
+    m_smooth . Construct ( vs )
 
- inherited Construct(@m_smooth );
-
-end;
+    inherited Construct ( @ m_smooth )
 
 { DESTRUCT }
-destructor conv_smooth_poly1_curve.Destruct;
-begin
- inherited Destruct;
+destructor conv_smooth_poly1_curve . Destruct:
+    inherited Destruct
 
- m_smooth.Destruct;
-
-end;
+    m_smooth . Destruct
 
 { SMOOTH_VALUE_ }
-procedure conv_smooth_poly1_curve.smooth_value_;
-begin
- vcgen_smooth_poly1_ptr(m_smooth.generator ).smooth_value_(v );
-
-end;
+procedure conv_smooth_poly1_curve . smooth_value_:
+    vcgen_smooth_poly1_ptr ( m_smooth . generator ) . smooth_value_ ( v )
 
 { _SMOOTH_VALUE }
-function conv_smooth_poly1_curve._smooth_value;
-begin
- result:=vcgen_smooth_poly1_ptr(m_smooth.generator )._smooth_value;
+function conv_smooth_poly1_curve . _smooth_value:
+    result := vcgen_smooth_poly1_ptr ( m_smooth . generator ) . _smooth_value
 
-end;
-
-END.
-
+end.

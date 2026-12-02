@@ -1,16 +1,13 @@
-program delphi_autodereference1;
+program delphi_autodereference1:
 
-{$mode Delphi}
+    {$mode Delphi}
 
-type
-  TRec = record
-    v: char;
-  end;
-  PRec = ^TRec;
+    type
+        TRec = record:
+            v : char
+        PRec = ^ TRec
 
-var
-  p: PRec;
-begin
-  p.v{declaration:TRec.v};
-end.
-
+    var
+        p : PRec
+    {declaration:TRec.v}
+    p . v

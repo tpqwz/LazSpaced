@@ -748,7 +748,9 @@ msgid "Packager Units Directory"
 msgstr "תיקיית היחידות של אורז החבילות"
 
 #: codetoolsstrconsts.ctspointhintprocstartat
-msgid ".  Hint: proc start at "
+#, fuzzy
+#| msgid ".  Hint: proc start at "
+msgid ". Hint: proc start at "
 msgstr "טיפ: הפרוצדורה מתחילה ב"
 
 #: codetoolsstrconsts.ctspointstartat

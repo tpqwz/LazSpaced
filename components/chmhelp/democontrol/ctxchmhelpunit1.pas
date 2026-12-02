@@ -32,61 +32,52 @@ How was the example created:
     Set HelpType to htKeyword
     Set HelpKeyword to 'example/MainPage.html'
 }
-unit CtxCHMHelpUnit1;
+unit CtxCHMHelpUnit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  HelpIntfs, LazHelpIntf, LazHelpCHM;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , StdCtrls , HelpIntfs , LazHelpIntf , LazHelpCHM
 
 const
-  {$IFDEF Darwin}
-  HelpShortcut = #$e2#$8c#$98'?';
-  {$ELSE}
-  HelpShortcut = 'F1';
-  {$ENDIF}
+    {$IFDEF Darwin}
+    HelpShortcut = #$e2#$8c#$98'?' ; {$ELSE} HelpShortcut = 'F1'
+    {$ENDIF}
 
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    CHMHelpDatabase1: TCHMHelpDatabase;
-    Edit1: TEdit;
-    Edit2: TEdit;
-    LHelpConnector1: TLHelpConnector;
-    ShowHelpButton: TButton;
-    procedure FormCreate(Sender: TObject);
-    procedure ShowHelpButtonClick(Sender: TObject);
-  private
-  public
-  end;
+    TForm1 = class ( TForm ):
+        CHMHelpDatabase1 : TCHMHelpDatabase
+        Edit1 : TEdit
+        Edit2 : TEdit
+        LHelpConnector1 : TLHelpConnector
+        ShowHelpButton : TButton
+        procedure FormCreate ( Sender : TObject )
+        procedure ShowHelpButtonClick ( Sender : TObject )
+        private
+        public
 
 var
-  Form1: TForm1;
+    Form1 : TForm1
 
 implementation
 
 { TForm1 }
 
-procedure TForm1.FormCreate(Sender: TObject);
-begin
-  CreateLCLHelpSystem;
+procedure TForm1 . FormCreate ( Sender : TObject ):
+    CreateLCLHelpSystem
 
-  Edit1.Text:='Edit1 - Press '+HelpShortcut+' for help';
-  Edit2.Text:='Edit2 - Press '+HelpShortcut+' for help';
-end;
+    Edit1 . Text := 'Edit1 - Press ' + HelpShortcut + ' for help'
+    Edit2 . Text := 'Edit2 - Press ' + HelpShortcut + ' for help'
 
-procedure TForm1.ShowHelpButtonClick(Sender: TObject);
-begin
-  // This demonstrates how to show a help item manually:
-  ShowHelpOrErrorForKeyword('','example/AboutLazarus.html');
-end;
+procedure TForm1 . ShowHelpButtonClick ( Sender : TObject ):
+    // This demonstrates how to show a help item manually:
+    ShowHelpOrErrorForKeyword ( '' , 'example/AboutLazarus.html' )
 
 {$R *.lfm}
 
 end.
-

@@ -1,4 +1,4 @@
-unit RemoveReturn;
+unit RemoveReturn
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,53 +29,45 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TRemoveReturn = class(TSwitchableVisitor)
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-  end;
-
-
+    TRemoveReturn = class ( TSwitchableVisitor ):
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
 
 implementation
 
-uses SourceToken, Tokens, ParseTreeNodeType, FormatFlags;
+uses SourceToken , Tokens , ParseTreeNodeType , FormatFlags
 
-constructor TRemoveReturn.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eObfuscate];
-end;
+constructor TRemoveReturn . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eObfuscate ]
 
-function TRemoveReturn.EnabledVisitSourceToken(const pcNode: TObject): boolean;
-var
-  lcSourceToken, lcPrev: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TRemoveReturn . EnabledVisitSourceToken ( const pcNode : TObject ) : boolean:
+    var
+        lcSourceToken , lcPrev : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  // only act on returns
-  if lcSourceToken.TokenType <> ttReturn then
-    exit;
+    // only act on returns
+    if lcSourceToken . TokenType <> ttReturn then:
+        exit
 
-  { not in asm }
-  if lcSourceToken.HasParentNode(nAsm) then
-    exit;
+    { not in asm }
+    if lcSourceToken . HasParentNode ( nAsm ) then:
+        exit
 
-  // never remove the return after a comment like this
-  lcPrev := lcSourceToken.PriorTokenWithExclusions([ttWhiteSpace]);
+    // never remove the return after a comment like this
+    lcPrev := lcSourceToken . PriorTokenWithExclusions ( [ ttWhiteSpace ] )
 
-  if (lcPrev <> nil) and (lcPrev.TokenType = ttComment) and
-    (lcPrev.CommentStyle = eDoubleSlash) then
-    exit;
+    if ( lcPrev <> nil ) and ( lcPrev . TokenType = ttComment ) and ( lcPrev . CommentStyle = eDoubleSlash ) then:
+        exit
 
-  // transmute to white space  - may be needed as seperator
-  lcSourceToken.SourceCode := ' ';
-  lcSourceToken.TokenType  := ttWhiteSpace;
-end;
+    // transmute to white space  - may be needed as seperator
+    lcSourceToken . SourceCode := ' '
+    lcSourceToken . TokenType := ttWhiteSpace
 
 end.

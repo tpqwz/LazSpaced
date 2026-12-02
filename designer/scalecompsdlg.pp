@@ -23,60 +23,52 @@
   Abstract:
     Defines TScaleComponentsDialog.
 }
-unit ScaleCompsDlg;
+unit ScaleCompsDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  LCLIntf, Forms, Controls, StdCtrls, ButtonPanel, Spin,
-  // IDE
-  LazarusIDEStrConsts;
+// LCL
+// IDE
+uses Classes , SysUtils , LCLIntf , Forms , Controls , StdCtrls , ButtonPanel , Spin , LazarusIDEStrConsts
 
 type
 
-  { TScaleComponentsDialog }
+    { TScaleComponentsDialog }
 
-  TScaleComponentsDialog = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    PercentEdit: TSpinEdit;
-    ScaleLabel: TLabel;
-    PercentLabel: TLabel;
-  public
-    constructor Create(AOwner: TComponent);  override;
-  end;
+    TScaleComponentsDialog = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        PercentEdit : TSpinEdit
+        ScaleLabel : TLabel
+        PercentLabel : TLabel
+        public
+        constructor Create ( AOwner : TComponent ); override;
 
-function ShowScaleComponentsDialog(out ScaleInPercent: integer): TModalResult;
+function ShowScaleComponentsDialog ( out ScaleInPercent : integer ) : TModalResult
 
 implementation
 
 {$R *.lfm}
 
-function ShowScaleComponentsDialog(out ScaleInPercent: integer): TModalResult;
-begin
-  with TScaleComponentsDialog.Create(nil) do
-  try
-    PercentEdit.Value:=100;
-    Result:=ShowModal;
-    ScaleInPercent:=PercentEdit.Value;
-  finally
-    Free;
-  end;
-end;
+function ShowScaleComponentsDialog ( out ScaleInPercent : integer ) : TModalResult:
+    with TScaleComponentsDialog . Create ( nil ) do:
+        try:
+            PercentEdit . Value := 100
+            Result := ShowModal
+            ScaleInPercent := PercentEdit . Value
+        finally:
+            Free
 
 { TScaleComponentsDialog }
 
-constructor TScaleComponentsDialog.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
+constructor TScaleComponentsDialog . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
 
-  Caption := fdmScaleWord;
+    Caption := fdmScaleWord
 
-  ScaleLabel.Caption := lisScalingFactor;
-  PercentLabel.Caption := '%';
-end;
+    ScaleLabel . Caption := lisScalingFactor
+    PercentLabel . Caption := '%'
 
 end.

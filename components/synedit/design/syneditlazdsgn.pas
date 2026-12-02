@@ -25,27 +25,16 @@
  *                                                                         *
  ***************************************************************************
 }
-unit SynEditLazDsgn;
+unit SynEditLazDsgn
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  SynGutter, SynGutterCodeFolding, SynGutterChanges, SynGutterLineNumber,
-  SynGutterMarks, SynGutterBase, SynEditMouseCmds, SynEditTypes,
-  {$IFDEF DesignSynGutterLineOverview} SynGutterLineOverview, {$ENDIF}
-  SynEditKeyCmds, SynEdit, SynCompletion, SynExportHTML, SynMacroRecorder, SynMemo,
-  SynHighlighterPas, SynHighlighterCPP, SynHighlighterJava, SynHighlighterPerl, SynHighlighterHTML,
-  SynHighlighterXML, SynHighlighterLFM, SynHighlighterMulti, SynHighlighterUNIXShellScript,
-  SynHighlighterCss, SynHighlighterPHP, SynHighlighterTeX, SynHighlighterSQL, SynHighlighterPython,
-  SynHighlighterVB, SynHighlighterAny, SynHighlighterDiff, SynHighlighterBat, SynHighlighterIni,
-  SynHighlighterPo, SynPluginSyncroEdit, SynPopupMenu, SynPropertyEditObjectList, SynHighlighterMarkdown,
-  SynDesignStringConstants, SynHighlighterJScript, SynPluginExternalLink, LazarusPackageIntf,
-  PropEdits, ComponentEditors;
+uses Classes , SysUtils , SynGutter , SynGutterCodeFolding , SynGutterChanges , SynGutterLineNumber , SynGutterMarks , SynGutterBase , SynEditMouseCmds , SynEditTypes , {$IFDEF DesignSynGutterLineOverview} SynGutterLineOverview , {$ENDIF} SynEditKeyCmds , SynEdit , SynCompletion , SynExportHTML , SynMacroRecorder , SynMemo , SynHighlighterPas , SynHighlighterCPP , SynHighlighterJava , SynHighlighterPerl , SynHighlighterHTML , SynHighlighterXML , SynHighlighterLFM , SynHighlighterMulti , SynHighlighterUNIXShellScript , SynHighlighterCss , SynHighlighterPHP , SynHighlighterTeX , SynHighlighterSQL , SynHighlighterPython , SynHighlighterVB , SynHighlighterAny , SynHighlighterDiff , SynHighlighterBat , SynHighlighterIni , SynHighlighterPo , SynPluginSyncroEdit , SynPopupMenu , SynPropertyEditObjectList , SynHighlighterMarkdown , SynDesignStringConstants , SynHighlighterJScript , SynPluginExternalLink , LazarusPackageIntf , PropEdits , ComponentEditors
 
-procedure Register;
+procedure Register
 
 implementation
 
@@ -53,316 +42,224 @@ implementation
 
 type
 
-  { TKeyStrokesPropertyEditor }
+    { TKeyStrokesPropertyEditor }
 
-  TKeyStrokesPropertyEditor = class(TCollectionClassPropertyEditor)
-  public
-    function GetVerbCount: Integer; override;
-    function GetVerb(Index: Integer): string; override;
-    procedure ExecuteVerb(Index: Integer); override;
-  end;
+    TKeyStrokesPropertyEditor = class ( TCollectionClassPropertyEditor ):
+        public
+        function GetVerbCount : Integer; override;
+        function GetVerb ( Index : Integer ) : string; override;
+        procedure ExecuteVerb ( Index : Integer ); override;
 
+procedure RegisterSynCompletion:
+    RegisterComponents ( 'SynEdit' , [ TSynCompletion ] )
+    RegisterComponents ( 'SynEdit' , [ TSynAutoComplete ] )
 
-procedure RegisterSynCompletion;
-begin
-  RegisterComponents('SynEdit',[TSynCompletion]);
-  RegisterComponents('SynEdit',[TSynAutoComplete]);
-end;
+procedure RegisterSynEdit:
+    RegisterComponents ( 'SynEdit' , [ TSynEdit ] )
 
-procedure RegisterSynEdit;
-begin
-  RegisterComponents('SynEdit',[TSynEdit]);
-end;
+procedure RegisterSynSyncroEdit:
+    RegisterComponents ( 'SynEdit' , [ TSynPluginSyncroEdit ] )
 
-procedure RegisterSynSyncroEdit;
-begin
-  RegisterComponents('SynEdit',[TSynPluginSyncroEdit]);
-end;
+procedure RegisterSynExportHTML:
+    RegisterComponents ( 'SynEdit' , [ TSynExporterHTML ] )
 
-procedure RegisterSynExportHTML;
-begin
-  RegisterComponents('SynEdit',[TSynExporterHTML]);
-end;
+procedure RegisterSynMacroRecorder:
+    RegisterComponents ( 'SynEdit' , [ TSynMacroRecorder ] )
 
-procedure RegisterSynMacroRecorder;
-begin
-  RegisterComponents('SynEdit',[TSynMacroRecorder]);
-end;
+procedure RegisterSynMemo:
+    {$IfDef WithSynMemo}
+    RegisterComponents ( 'SynEdit' , [ TSynMemo ] )
+    {$Else}
+    RegisterNoIcon ( [ TSynMemo ] )
+    {$EndIF}
 
-procedure RegisterSynMemo;
-begin
-  {$IfDef WithSynMemo}
-  RegisterComponents('SynEdit',[TSynMemo]);
-  {$Else}
-  RegisterNoIcon([TSynMemo]);
-  {$EndIF}
-end;
+procedure RegisterSynPopupMenu:
+    RegisterComponents ( 'SynEdit' , [ TSynPopupMenu ] )
 
-procedure RegisterSynPopupMenu;
-begin
-  RegisterComponents('SynEdit',[TSynPopupMenu]);
-end;
+procedure RegisterSynHighlighterPas:
+    RegisterComponents ( 'SynEdit' , [ TSynPasSyn , TSynFreePascalSyn ] )
 
-procedure RegisterSynHighlighterPas;
-begin
-  RegisterComponents('SynEdit',[TSynPasSyn, TSynFreePascalSyn]);
-end;
+procedure RegisterSynHighlighterJava:
+    RegisterComponents ( 'SynEdit' , [ TSynJavaSyn ] )
 
-procedure RegisterSynHighlighterJava;
-begin
-  RegisterComponents('SynEdit',[TSynJavaSyn]);
-end;
+procedure RegisterSynHighlighterJScript:
+    RegisterComponents ( 'SynEdit' , [ TSynJScriptSyn ] )
 
-procedure RegisterSynHighlighterJScript;
-begin
-  RegisterComponents('SynEdit',[TSynJScriptSyn]);
-end;
+procedure RegisterSynHighlighterCPP:
+    RegisterComponents ( 'SynEdit' , [ TSynCPPSyn ] )
 
-procedure RegisterSynHighlighterCPP;
-begin
-  RegisterComponents('SynEdit',[TSynCPPSyn]);
-end;
+procedure RegisterSynHighlighterPerl:
+    RegisterComponents ( 'SynEdit' , [ TSynPerlSyn ] )
 
-procedure RegisterSynHighlighterPerl;
-begin
-  RegisterComponents('SynEdit',[TSynPerlSyn]);
-end;
+procedure RegisterSynHighlighterHTML:
+    RegisterComponents ( 'SynEdit' , [ TSynHTMLSyn ] )
 
-procedure RegisterSynHighlighterHTML;
-begin
-  RegisterComponents('SynEdit',[TSynHTMLSyn]);
-end;
+procedure RegisterSynHighlighterXML:
+    RegisterComponents ( 'SynEdit' , [ TSynXMLSyn ] )
 
-procedure RegisterSynHighlighterXML;
-begin
-  RegisterComponents('SynEdit',[TSynXMLSyn]);
-end;
+procedure RegisterSynHighlighterLFM:
+    RegisterComponents ( 'SynEdit' , [ TSynLFMSyn ] )
 
-procedure RegisterSynHighlighterLFM;
-begin
-  RegisterComponents('SynEdit',[TSynLFMSyn]);
-end;
+procedure RegisterSynHighlighterDiff:
+    RegisterComponents ( 'SynEdit' , [ TSynDiffSyn ] )
 
-procedure RegisterSynHighlighterDiff;
-begin
-  RegisterComponents('SynEdit',[TSynDiffSyn]);
-end;
+procedure RegisterSynHighlighterUNIXShellScript:
+    RegisterComponents ( 'SynEdit' , [ TSynUNIXShellScriptSyn ] )
 
-procedure RegisterSynHighlighterUNIXShellScript;
-begin
-  RegisterComponents('SynEdit',[TSynUNIXShellScriptSyn]);
-end;
+procedure RegisterSynHighlighterMarkdown:
+    RegisterComponents ( 'SynEdit' , [ TSynMarkDownSyn ] )
 
-procedure RegisterSynHighlighterMarkdown;
-begin
-  RegisterComponents('SynEdit',[TSynMarkDownSyn]);
-end;
+procedure RegisterSynHighlighterCSS:
+    RegisterComponents ( 'SynEdit' , [ TSynCssSyn ] )
 
+procedure RegisterSynHighlighterPHP:
+    RegisterComponents ( 'SynEdit' , [ TSynPHPSyn ] )
 
-procedure RegisterSynHighlighterCSS;
-begin
-  RegisterComponents('SynEdit',[TSynCssSyn]);
-end;
+procedure RegisterSynHighlighterTeX:
+    RegisterComponents ( 'SynEdit' , [ TSynTeXSyn ] )
 
-procedure RegisterSynHighlighterPHP;
-begin
-  RegisterComponents('SynEdit',[TSynPHPSyn]);
-end;
+procedure RegisterSynHighlighterSQL:
+    RegisterComponents ( 'SynEdit' , [ TSynSQLSyn ] )
 
-procedure RegisterSynHighlighterTeX;
-begin
-  RegisterComponents('SynEdit',[TSynTeXSyn]);
-end;
+procedure RegisterSynHighlighterPython:
+    RegisterComponents ( 'SynEdit' , [ TSynPythonSyn ] )
 
-procedure RegisterSynHighlighterSQL;
-begin
-  RegisterComponents('SynEdit',[TSynSQLSyn]);
-end;
+procedure RegisterSynHighlighterAny:
+    RegisterComponents ( 'SynEdit' , [ TSynAnySyn ] )
 
-procedure RegisterSynHighlighterPython;
-begin
-  RegisterComponents('SynEdit',[TSynPythonSyn]);
-end;
+procedure RegisterSynHighlighterMulti:
+    RegisterComponents ( 'SynEdit' , [ TSynMultiSyn ] )
 
-procedure RegisterSynHighlighterAny;
-begin
-  RegisterComponents('SynEdit',[TSynAnySyn]);
-end;
+procedure RegisterSynHighlighterBat:
+    RegisterComponents ( 'SynEdit' , [ TSynBatSyn ] )
 
-procedure RegisterSynHighlighterMulti;
-begin
-  RegisterComponents('SynEdit',[TSynMultiSyn]);
-end;
+procedure RegisterSynHighlighterIni:
+    RegisterComponents ( 'SynEdit' , [ TSynIniSyn ] )
 
-procedure RegisterSynHighlighterBat;
-begin
-  RegisterComponents('SynEdit',[TSynBatSyn]);
-end;
+procedure RegisterSynHighlighterPo:
+    RegisterComponents ( 'SynEdit' , [ TSynPoSyn ] )
 
-procedure RegisterSynHighlighterIni;
-begin
-  RegisterComponents('SynEdit',[TSynIniSyn]);
-end;
+procedure RegisterSynHighlighterVB:
+    RegisterComponents ( 'SynEdit' , [ TSynVBSyn ] )
 
-procedure RegisterSynHighlighterPo;
-begin
-  RegisterComponents('SynEdit',[TSynPoSyn]);
-end;
+procedure RegisterSynGutter:
+    RegisterNoIcon ( [ TSynGutterPartList , TSynGutterSeparator ] )
 
-procedure RegisterSynHighlighterVB;
-begin
-  RegisterComponents('SynEdit',[TSynVBSyn]);
-end;
+procedure RegisterSynGutterCodeFolding:
+    RegisterNoIcon ( [ TSynGutterCodeFolding ] )
 
-procedure RegisterSynGutter;
-begin
-  RegisterNoIcon([TSynGutterPartList, TSynGutterSeparator]);
-end;
+procedure RegisterSynGutterChanges:
+    RegisterNoIcon ( [ TSynGutterChanges ] )
 
-procedure RegisterSynGutterCodeFolding;
-begin
-  RegisterNoIcon([TSynGutterCodeFolding]);
-end;
+procedure RegisterSynGutterLineNumber:
+    RegisterNoIcon ( [ TSynGutterLineNumber ] )
 
-procedure RegisterSynGutterChanges;
-begin
-  RegisterNoIcon([TSynGutterChanges]);
-end;
+procedure RegisterSynGutterMarks:
+    RegisterNoIcon ( [ TSynGutterMarks ] )
 
-procedure RegisterSynGutterLineNumber;
-begin
-  RegisterNoIcon([TSynGutterLineNumber]);
-end;
+procedure Register:
+    RegisterSynGutter
+    RegisterSynGutterCodeFolding
+    RegisterSynGutterLineNumber
+    RegisterSynGutterChanges
+    RegisterSynGutterMarks
 
-procedure RegisterSynGutterMarks;
-begin
-  RegisterNoIcon([TSynGutterMarks]);
-end;
+    RegisterSynEdit
+    RegisterSynMemo
 
-procedure Register;
-begin
-  RegisterSynGutter;
-  RegisterSynGutterCodeFolding;
-  RegisterSynGutterLineNumber;
-  RegisterSynGutterChanges;
-  RegisterSynGutterMarks;
+    RegisterSynCompletion
+    RegisterSynMacroRecorder
+    RegisterSynExportHTML
+    RegisterSynSyncroEdit
+    RegisterSynPopupMenu
 
-  RegisterSynEdit;
-  RegisterSynMemo;
+    RegisterSynHighlighterPas
+    RegisterSynHighlighterCPP
+    RegisterSynHighlighterJava
+    RegisterSynHighlighterJScript
+    RegisterSynHighlighterPerl
+    RegisterSynHighlighterHTML
+    RegisterSynHighlighterXML
+    RegisterSynHighlighterLFM
+    RegisterSynHighlighterDiff
+    RegisterSynHighlighterUNIXShellScript
+    RegisterSynHighlighterCSS
+    RegisterSynHighlighterPHP
+    RegisterSynHighlighterTeX
+    RegisterSynHighlighterSQL
+    RegisterSynHighlighterPython
+    RegisterSynHighlighterVB
 
-  RegisterSynCompletion;
-  RegisterSynMacroRecorder;
-  RegisterSynExportHTML;
-  RegisterSynSyncroEdit;
-  RegisterSynPopupMenu;
+    RegisterSynHighlighterAny
+    RegisterSynHighlighterMulti
+    RegisterSynHighlighterBat
+    RegisterSynHighlighterIni
+    RegisterSynHighlighterPo
+    RegisterSynHighlighterMarkDown
 
-  RegisterSynHighlighterPas;
-  RegisterSynHighlighterCPP;
-  RegisterSynHighlighterJava;
-  RegisterSynHighlighterJScript;
-  RegisterSynHighlighterPerl;
-  RegisterSynHighlighterHTML;
-  RegisterSynHighlighterXML;
-  RegisterSynHighlighterLFM;
-  RegisterSynHighlighterDiff;
-  RegisterSynHighlighterUNIXShellScript;
-  RegisterSynHighlighterCSS;
-  RegisterSynHighlighterPHP;
-  RegisterSynHighlighterTeX;
-  RegisterSynHighlighterSQL;
-  RegisterSynHighlighterPython;
-  RegisterSynHighlighterVB;
+    RegisterClasses ( [ TSynGutterPartList , TSynGutterSeparator , TSynGutterCodeFolding , TSynGutterLineNumber , TSynGutterChanges , TSynGutterMarks ] )
 
-  RegisterSynHighlighterAny;
-  RegisterSynHighlighterMulti;
-  RegisterSynHighlighterBat;
-  RegisterSynHighlighterIni;
-  RegisterSynHighlighterPo;
-  RegisterSynHighlighterMarkDown;
+    RegisterComponentEditor ( TCustomSynEdit , TSynEditComponentEditor )
 
-  RegisterClasses([TSynGutterPartList, TSynGutterSeparator, TSynGutterCodeFolding,
-                  TSynGutterLineNumber, TSynGutterChanges, TSynGutterMarks]);
+    // property editor, with filter for deprecated values
+    RegisterPropertyEditor ( TypeInfo ( TSynEditorOptions ) , nil , '' , TSynEdOptionsPropertyEditor )
 
-  RegisterComponentEditor(TCustomSynEdit, TSynEditComponentEditor);
+    RegisterPropertyEditor ( ClassTypeInfo ( TSynGutterPartListBase ) , nil , '' , TSynPropertyEditGutterPartList )
+    RegisterPropertyEditor ( TypeInfo ( TSynEditorMouseCommand ) , nil , '' , TSynMouseCommandPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TSynEditorCommand ) , nil , '' , TSynKeyCommandPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( TSynEditMainKeyStrokes ) , nil , '' , TKeyStrokesPropertyEditor )
 
-  // property editor, with filter for deprecated values
-  RegisterPropertyEditor(TypeInfo(TSynEditorOptions), nil,
-    '', TSynEdOptionsPropertyEditor);
+    RegisterGutterPartClass ( TSynGutterLineNumber , syndsLineNumbers )
+    RegisterGutterPartClass ( TSynGutterCodeFolding , syndsCodeFolding )
+    RegisterGutterPartClass ( TSynGutterChanges , syndsChangeMarker )
+    RegisterGutterPartClass ( TSynGutterMarks , syndsBookmarks )
+    RegisterGutterPartClass ( TSynGutterSeparator , syndsSeparator )
+    {$IFDEF DesignSynGutterLineOverview}
+    RegisterGutterPartClass ( TSynGutterLineOverview , syndsLineOverview )
+    {$ENDIF}
 
-  RegisterPropertyEditor(ClassTypeInfo(TSynGutterPartListBase), nil,
-    '', TSynPropertyEditGutterPartList);
-  RegisterPropertyEditor(TypeInfo(TSynEditorMouseCommand), nil,
-    '', TSynMouseCommandPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TSynEditorCommand), nil,
-    '', TSynKeyCommandPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(TSynEditMainKeyStrokes), nil,
-    '', TKeyStrokesPropertyEditor);
-
-  RegisterGutterPartClass(TSynGutterLineNumber, syndsLineNumbers);
-  RegisterGutterPartClass(TSynGutterCodeFolding, syndsCodeFolding);
-  RegisterGutterPartClass(TSynGutterChanges, syndsChangeMarker);
-  RegisterGutterPartClass(TSynGutterMarks, syndsBookmarks);
-  RegisterGutterPartClass(TSynGutterSeparator, syndsSeparator);
-  {$IFDEF DesignSynGutterLineOverview}
-  RegisterGutterPartClass(TSynGutterLineOverview, syndsLineOverview);
-  {$ENDIF}
-
-  SynPluginExternalLink.Register;
-end;
+    SynPluginExternalLink . Register
 
 { TKeyStrokesPropertyEditor }
 
-function TKeyStrokesPropertyEditor.GetVerbCount: Integer;
-begin
-  Result := inherited GetVerbCount;
-  Result := Result + 2;
-end;
+function TKeyStrokesPropertyEditor . GetVerbCount : Integer:
+    Result := inherited GetVerbCount
+    Result := Result + 2
 
-function TKeyStrokesPropertyEditor.GetVerb(Index: Integer): string;
-begin
-  case Index - (inherited GetVerbCount) of
-    0: Result := syndsResetKeyStrokes;
-    1: Result := syndsClearKeyStrokes;
-    else
-      Result := inherited GetVerb(Index);
-  end;
-end;
+function TKeyStrokesPropertyEditor . GetVerb ( Index : Integer ) : string:
+    case Index - ( inherited GetVerbCount ) of:
+        0:
+            Result := syndsResetKeyStrokes
+        1:
+            Result := syndsClearKeyStrokes
+        else:
+            Result := inherited GetVerb ( Index )
 
-procedure TKeyStrokesPropertyEditor.ExecuteVerb(Index: Integer);
-var
-  KeyStrokes: TObject;
-begin
-  case Index - (inherited GetVerbCount) of
-    0: begin
-        KeyStrokes := GetObjectValue;
-        if KeyStrokes is TSynEditKeyStrokes then begin
-          TSynEditKeyStrokes(KeyStrokes).ResetDefaults;
-          if (GlobalDesignHook<>nil) then begin
-            GlobalDesignHook.CallCollectionChangedHandlers(Self, TSynEditKeyStrokes(KeyStrokes));
-            GlobalDesignHook.RefreshPropertyValues;
-          end;
-          UpdateListPropertyEditors(KeyStrokes);
-          UpdateListPropertyEditors(GetComponent(0));
-          Modified;
-        end;
-      end;
-    1: begin
-        KeyStrokes := GetObjectValue;
-        if KeyStrokes is TSynEditKeyStrokes then begin
-          TSynEditKeyStrokes(KeyStrokes).Clear;
-          if (GlobalDesignHook<>nil) then begin
-            GlobalDesignHook.CallCollectionChangedHandlers(Self, TSynEditKeyStrokes(KeyStrokes));
-            GlobalDesignHook.RefreshPropertyValues;
-          end;
-          UpdateListPropertyEditors(KeyStrokes);
-          UpdateListPropertyEditors(GetComponent(0));
-          Modified;
-        end;
-      end;
-    else
-      inherited ExecuteVerb(Index);
-  end;
-end;
+procedure TKeyStrokesPropertyEditor . ExecuteVerb ( Index : Integer ):
+    var
+        KeyStrokes : TObject
+    case Index - ( inherited GetVerbCount ) of:
+        0:
+            KeyStrokes := GetObjectValue
+            if KeyStrokes is TSynEditKeyStrokes then:
+                TSynEditKeyStrokes ( KeyStrokes ) . ResetDefaults
+                if ( GlobalDesignHook <> nil ) then:
+                    GlobalDesignHook . CallCollectionChangedHandlers ( Self , TSynEditKeyStrokes ( KeyStrokes ) )
+                    GlobalDesignHook . RefreshPropertyValues
+                UpdateListPropertyEditors ( KeyStrokes )
+                UpdateListPropertyEditors ( GetComponent ( 0 ) )
+                Modified
+        1:
+            KeyStrokes := GetObjectValue
+            if KeyStrokes is TSynEditKeyStrokes then:
+                TSynEditKeyStrokes ( KeyStrokes ) . Clear
+                if ( GlobalDesignHook <> nil ) then:
+                    GlobalDesignHook . CallCollectionChangedHandlers ( Self , TSynEditKeyStrokes ( KeyStrokes ) )
+                    GlobalDesignHook . RefreshPropertyValues
+                UpdateListPropertyEditors ( KeyStrokes )
+                UpdateListPropertyEditors ( GetComponent ( 0 ) )
+                Modified
+        else:
+            inherited ExecuteVerb ( Index )
 
 end.
-

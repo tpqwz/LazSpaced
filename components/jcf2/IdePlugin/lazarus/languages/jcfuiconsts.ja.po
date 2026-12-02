@@ -69,7 +69,9 @@ msgid "Find more information on the web at: %s"
 msgstr "詳細な情報は以下のウェブで： %s"
 
 #: jcfuiconsts.lisaboutthisprogramisopensource
-msgid "This program is open source software. It is released under the Mozilla Public Licence (MPL).  http://www.mozilla.org/MPL"
+#, fuzzy
+#| msgid "This program is open source software. It is released under the Mozilla Public Licence (MPL).  http://www.mozilla.org/MPL"
+msgid "This program is open source software. It is released under the Mozilla Public Licence (MPL). http://www.mozilla.org/MPL"
 msgstr "このプログラムオープンソースソフトウェアです。Mozilla Public Licence (MPL) の下に公開されています。 http://www.mozilla.org/MPL"
 
 #: jcfuiconsts.lisaboutthisprogramisstillunderdevelopment

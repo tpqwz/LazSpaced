@@ -1,10 +1,7 @@
-unit fpvectbuildunit;
+unit fpvectbuildunit
 
 interface
-Uses
-   avisocncgcodereader,avisocncgcodewriter,avisozlib,fpvectorial,
-   fpvtocanvas,
-   svgvectorialwriter,cdrvectorialreader,epsvectorialreader;
+Uses avisocncgcodereader , avisocncgcodewriter , avisozlib , fpvectorial , fpvtocanvas , svgvectorialwriter , cdrvectorialreader , epsvectorialreader
 
 implementation
 end.

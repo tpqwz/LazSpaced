@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lazminimap;
+unit lazminimap
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  reglazminimap, pnlminimap, framinimapconfig, strminimap, ctrlminimap, 
-  LazarusPackageIntf;
+uses reglazminimap , pnlminimap , framinimapconfig , strminimap , ctrlminimap , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('reglazminimap', @reglazminimap.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'reglazminimap' , @ reglazminimap . Register )
 
 initialization
-  RegisterPackage('lazminimap', @Register);
+RegisterPackage ( 'lazminimap' , @ Register )
 end.

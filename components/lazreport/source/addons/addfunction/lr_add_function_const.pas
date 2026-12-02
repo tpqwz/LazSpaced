@@ -1,197 +1,111 @@
-unit lr_add_function_const;
+unit lr_add_function_const
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
+uses Classes , SysUtils
 
 resourcestring
-  SDescriptionISWORDPRESENT = 'ISWORDPRESENT(<Word>,<String>,<Delimiters>)/'+
-    'Determines if word <Word> is present in the string <String>.'+
-    '<Delimiters> is the list of word delimiters.';
+    SDescriptionISWORDPRESENT = 'ISWORDPRESENT(<Word>,<String>,<Delimiters>)/' + 'Determines if word <Word> is present in the string <String>.' + '<Delimiters> is the list of word delimiters.'
 
-  SDescriptionWORDPOSITION = 'WORDPOSITION(<WordNo>,<String>,<Delimiters>)/'+
-    'Returns position of word number <WordNo> in the string <String>.'+
-    '<Delimiters> is the list of word delimiters.';
+    SDescriptionWORDPOSITION = 'WORDPOSITION(<WordNo>,<String>,<Delimiters>)/' + 'Returns position of word number <WordNo> in the string <String>.' + '<Delimiters> is the list of word delimiters.'
 
-  SDescriptionEXTRACTWORD = 'EXTRACTWORD(<WordNo>,<String>,<Delimiters>)/'+
-    'Returns word number <WordNo> from the string <String>.'+
-    '<Delimiters> is the list of word delimiters.';
+    SDescriptionEXTRACTWORD = 'EXTRACTWORD(<WordNo>,<String>,<Delimiters>)/' + 'Returns word number <WordNo> from the string <String>.' + '<Delimiters> is the list of word delimiters.'
 
-  SDescriptionWORDCOUNT = 'WORDCOUNT(<String>,<Delimiters>)/'+
-    'Returns number of words in the string <String>.'+
-    '<Delimiters> is the list of word delimiters.';
+    SDescriptionWORDCOUNT = 'WORDCOUNT(<String>,<Delimiters>)/' + 'Returns number of words in the string <String>.' + '<Delimiters> is the list of word delimiters.'
 
-  SDescriptionNPOS = 'NPOS(<SubStr>,<String>,<SubStrNo>)/'+
-    'Returns position of <SubStrNo>-th substring <SubStr> inclusion in '+
-    'the string <String>.';
+    SDescriptionNPOS = 'NPOS(<SubStr>,<String>,<SubStrNo>)/' + 'Returns position of <SubStrNo>-th substring <SubStr> inclusion in ' + 'the string <String>.'
 
-  SDescriptionREPLACESTR = 'REPLACESTR(<String>,<SubStr1>,<SubStr2>)/'+
-    'Replaces all inclusions of <SubStr1> string to the <SubStr2> string '+
-    'in the string <String> and returns the result.';
+    SDescriptionREPLACESTR = 'REPLACESTR(<String>,<SubStr1>,<SubStr2>)/' + 'Replaces all inclusions of <SubStr1> string to the <SubStr2> string ' + 'in the string <String> and returns the result.'
 
-  SDescriptionTRIMRIGHT = 'TRIMRIGHT(<String>)/'+
-    'Trims all right spaces from the string <String> and returns the result.';
+    SDescriptionTRIMRIGHT = 'TRIMRIGHT(<String>)/' + 'Trims all right spaces from the string <String> and returns the result.'
 
-  SDescriptionTRIMLEFT = 'TRIMLEFT(<String>)/'+
-    'Trims all left spaces from the string <String> and returns the result.';
+    SDescriptionTRIMLEFT = 'TRIMLEFT(<String>)/' + 'Trims all left spaces from the string <String> and returns the result.'
 
-  SDescriptionDELETE = 'DELETE(<String>,<DelFrom>,<DelCount>)/'+
-    'Deletes <DelCount> symbols starting at position <DelFrom> in the '+
-    'given string <String> and returns the result.';
+    SDescriptionDELETE = 'DELETE(<String>,<DelFrom>,<DelCount>)/' + 'Deletes <DelCount> symbols starting at position <DelFrom> in the ' + 'given string <String> and returns the result.'
 
-  SDescriptionINSERT = 'INSERT(<SubStr>,<String>,<InsertFrom>)/'+
-    'Inserts <SubStr> substring into <String> string starting at position '+
-    '<InsertFrom> and returns the result.';
+    SDescriptionINSERT = 'INSERT(<SubStr>,<String>,<InsertFrom>)/' + 'Inserts <SubStr> substring into <String> string starting at position ' + '<InsertFrom> and returns the result.'
 
-  SDescriptionDATETOSTR = 'DATETOSTR(<Date>)/'+
-    'Converts date <Date> to string and returns the result.';
+    SDescriptionDATETOSTR = 'DATETOSTR(<Date>)/' + 'Converts date <Date> to string and returns the result.'
 
-  SDescriptionTIMETOSTR = 'TIMETOSTR(<Time>)/'+
-    'Converts time <Time> to string and returns the result.';
+    SDescriptionTIMETOSTR = 'TIMETOSTR(<Time>)/' + 'Converts time <Time> to string and returns the result.'
 
-  SDescriptionREPLICATE = 'REPLICATE(<Symbol>,<Length>)/'+
-    'Returns the string with length <Length> that consists of symbols <Symbol>.';
+    SDescriptionREPLICATE = 'REPLICATE(<Symbol>,<Length>)/' + 'Returns the string with length <Length> that consists of symbols <Symbol>.'
 
-  SDescriptionPADLEFT = 'PADLEFT(<String>,<Length>,<Symbol>)/'+
-    'Adds symbols <Symbol> to begin of the string <String> to make it as long '+
-    'as stated in the <Length> parameter and returns result string.';
+    SDescriptionPADLEFT = 'PADLEFT(<String>,<Length>,<Symbol>)/' + 'Adds symbols <Symbol> to begin of the string <String> to make it as long ' + 'as stated in the <Length> parameter and returns result string.'
 
-  SDescriptionPADRIGHT = 'PADRIGHT(<String>,<Length>,<Symbol>)/'+
-    'Adds symbols <Symbol> to end of the string <String> to make it as long '+
-    'as stated in the <Length> parameter and returns result string.';
+    SDescriptionPADRIGHT = 'PADRIGHT(<String>,<Length>,<Symbol>)/' + 'Adds symbols <Symbol> to end of the string <String> to make it as long ' + 'as stated in the <Length> parameter and returns result string.'
 
-  SDescriptionPADCENTER = 'PADCENTER(<String>,<Length>,<Symbol>)/'+
-    'Adds symbols <Symbol> to begin and end of the string <String> to make it as long '+
-    'as stated in the <Length> parameter and returns result string.';
+    SDescriptionPADCENTER = 'PADCENTER(<String>,<Length>,<Symbol>)/' + 'Adds symbols <Symbol> to begin and end of the string <String> to make it as long ' + 'as stated in the <Length> parameter and returns result string.'
 
-  SDescriptionENDPOS = 'ENDPOS(<String>,<SubStr>)/'+
-    'Returns position of substring <SubStr> in the string <String> starting '+
-    'at the end of the string.';
+    SDescriptionENDPOS = 'ENDPOS(<String>,<SubStr>)/' + 'Returns position of substring <SubStr> in the string <String> starting ' + 'at the end of the string.'
 
-  SDescriptionLEFTCOPY = 'LEFTCOPY(<String>,<Count>)/'+
-    'Copies number of symbols <Count> from the string <String> starting '+
-    'at the begin of the string.';
+    SDescriptionLEFTCOPY = 'LEFTCOPY(<String>,<Count>)/' + 'Copies number of symbols <Count> from the string <String> starting ' + 'at the begin of the string.'
 
-  SDescriptionRIGHTCOPY = 'RIGHTCOPY(<String>,<Count>)/'+
-    'Copies number of symbols <Count> from the string <String> starting '+
-    'at the end of the string.';
+    SDescriptionRIGHTCOPY = 'RIGHTCOPY(<String>,<Count>)/' + 'Copies number of symbols <Count> from the string <String> starting ' + 'at the end of the string.'
 
-  SDescriptionCOMPARESTR = 'COMPARESTR(<String1>,<String2>)/'+
-    'Compares two strings. Returns the position where begins the difference '+
-    'between the strings or 0 if strings are equivalent.';
+    SDescriptionCOMPARESTR = 'COMPARESTR(<String1>,<String2>)/' + 'Compares two strings. Returns the position where begins the difference ' + 'between the strings or 0 if strings are equivalent.'
 
-  SDescriptionCHR = 'CHR(<Code>)/'+
-    'Returns symbol of ASCII code <Code>.';
+    SDescriptionCHR = 'CHR(<Code>)/' + 'Returns symbol of ASCII code <Code>.'
 
+    SDescriptionVALIDINT = 'VALIDINT(<String>)/' + 'Returns True if <String> is valid integer value.'
 
+    SDescriptionVALIDFLOAT = 'VALIDFLOAT(<String>)/' + 'Returns True if <String> is valid float value.'
 
-  SDescriptionVALIDINT = 'VALIDINT(<String>)/'+
-    'Returns True if <String> is valid integer value.';
+    SDescriptionISRANGENUM = 'ISRANGENUM(<Number1>,<Number2>,<Number3>)/' + 'Returns True if <Number3> is between <Number1> and <Number2>.'
 
-  SDescriptionVALIDFLOAT = 'VALIDFLOAT(<String>)/'+
-    'Returns True if <String> is valid float value.';
+    SDescriptionSTRTOFLOATDEF = 'STRTOFLOATDEF(<String>,<DefValue>)/' + 'Converts <String> string to float value. If conversion fails, returns ' + 'default value <DefValue>.'
 
-  SDescriptionISRANGENUM = 'ISRANGENUM(<Number1>,<Number2>,<Number3>)/'+
-    'Returns True if <Number3> is between <Number1> and <Number2>.';
+    SDescriptionSTRTOINTDEF = 'STRTOINTDEF(<String>,<DefValue>)/' + 'Converts <String> string to integer value. If conversion fails, returns ' + 'default value <DefValue>.'
 
-  SDescriptionSTRTOFLOATDEF = 'STRTOFLOATDEF(<String>,<DefValue>)/'+
-    'Converts <String> string to float value. If conversion fails, returns '+
-    'default value <DefValue>.';
+    SDescriptionSTRTOINT = 'STRTOINT(<String>)/' + 'Converts <String> string to the integer value.'
 
-  SDescriptionSTRTOINTDEF = 'STRTOINTDEF(<String>,<DefValue>)/'+
-    'Converts <String> string to integer value. If conversion fails, returns '+
-    'default value <DefValue>.';
+    SDescriptionSTRTOFLOAT = 'STRTOFLOAT(<String>)/' + 'Converts <String> string to the float value.'
 
-  SDescriptionSTRTOINT = 'STRTOINT(<String>)/'+
-    'Converts <String> string to the integer value.';
+    SDescriptionDATEDIFF = 'DATEDIFF(<Date1>,<Date2>,<var String>)/' + 'Returns the difference between two dates <Date1> and <Date2>. ' + 'Result is in the string <String> in format "days;months;years".'
 
-  SDescriptionSTRTOFLOAT = 'STRTOFLOAT(<String>)/'+
-    'Converts <String> string to the float value.';
+    SDescriptionINCDATE = 'INCDATE(<Date>,<String>)/' + 'Increments the date <Date> by given number of days, months and years ' + 'passed in the <String> parameter in format "days;months;years". ' + 'Returns the result date.'
 
+    SDescriptionINCTIME = 'INCTIME(<Time>,<String>)/' + 'Increments the time <Time> by given number of hours, minutes, seconds ' + 'and milliseconds passed in the <String> parameter in format "h;min;sec;msec". ' + 'Returns the result time.'
 
-  SDescriptionDATEDIFF = 'DATEDIFF(<Date1>,<Date2>,<var String>)/'+
-    'Returns the difference between two dates <Date1> and <Date2>. '+
-    'Result is in the string <String> in format "days;months;years".';
+    SDescriptionDAYSPERMONTH = 'DAYSPERMONTH(<Year>,<Month>)/' + 'Returns days in the given month <Month> of the year <Year>.'
 
-  SDescriptionINCDATE = 'INCDATE(<Date>,<String>)/'+
-    'Increments the date <Date> by given number of days, months and years '+
-    'passed in the <String> parameter in format "days;months;years". '+
-    'Returns the result date.';
+    SDescriptionFIRSTDAYOFNEXTMONTH = 'FIRSTDAYOFNEXTMONTH(<Date>)/' + 'Returns the date of first day of the next month of date <Date>.'
 
-  SDescriptionINCTIME = 'INCTIME(<Time>,<String>)/'+
-    'Increments the time <Time> by given number of hours, minutes, seconds '+
-    'and milliseconds passed in the <String> parameter in format "h;min;sec;msec". '+
-    'Returns the result time.';
+    SDescriptionFIRSTDAYOFPREVMONTH = 'FIRSTDAYOFPREVMONTH(<Date>)/' + 'Returns the date of first day of the previous month of date <Date>.'
 
-  SDescriptionDAYSPERMONTH = 'DAYSPERMONTH(<Year>,<Month>)/'+
-    'Returns days in the given month <Month> of the year <Year>.';
+    SDescriptionLASTDAYOFPREVMONTH = 'LASTDAYOFPREVMONTH(<Date>)/' + 'Returns the date of last day of the previous month of date <Date>.'
 
-  SDescriptionFIRSTDAYOFNEXTMONTH = 'FIRSTDAYOFNEXTMONTH(<Date>)/'+
-    'Returns the date of first day of the next month of date <Date>.';
+    SDescriptionINCDAY = 'INCDAY(<Date>,<Number>)/' + 'Increments the date <Date> by given number of days <Number> and returns ' + 'the result date.'
 
-  SDescriptionFIRSTDAYOFPREVMONTH = 'FIRSTDAYOFPREVMONTH(<Date>)/'+
-    'Returns the date of first day of the previous month of date <Date>.';
+    SDescriptionINCYEAR = 'INCYEAR(<Date>,<Number>)/' + 'Increments the date <Date> by given number of years <Number> and returns ' + 'the result date.'
 
-  SDescriptionLASTDAYOFPREVMONTH = 'LASTDAYOFPREVMONTH(<Date>)/'+
-    'Returns the date of last day of the previous month of date <Date>.';
+    SDescriptionISRANGEDATE = 'ISRANGEDATE(<Date1>,<Date2>,<Date3>)/' + 'Returns True if date <Date3> is between <Date1> and <Date2>.'
 
-  SDescriptionINCDAY = 'INCDAY(<Date>,<Number>)/'+
-    'Increments the date <Date> by given number of days <Number> and returns '+
-    'the result date.';
+    SDescriptionSTRTODATEDEF = 'STRTODATEDEF(<String>,<DefDate>)/' + 'Converts <String> string to date. If conversion fails, returns ' + 'default value <DefDate>.'
 
-  SDescriptionINCYEAR = 'INCYEAR(<Date>,<Number>)/'+
-    'Increments the date <Date> by given number of years <Number> and returns '+
-    'the result date.';
+    SDescriptionVALIDDATE = 'VALIDDATE(<String>)/' + 'Returns True if <String> string is valid date.'
 
-  SDescriptionISRANGEDATE = 'ISRANGEDATE(<Date1>,<Date2>,<Date3>)/'+
-    'Returns True if date <Date3> is between <Date1> and <Date2>.';
+    SDescriptionINCMONTH = 'INCMONTH(<Date>,<Number>)/' + 'Increments the date <Date> by given number of months <Number> and returns ' + 'the result date.'
 
-  SDescriptionSTRTODATEDEF = 'STRTODATEDEF(<String>,<DefDate>)/'+
-    'Converts <String> string to date. If conversion fails, returns '+
-    'default value <DefDate>.';
+    SDescriptionISLEAPYEAR = 'ISLEAPYEAR(<Year>)/' + 'Returns True if <Year> year is leap year.'
 
-  SDescriptionVALIDDATE = 'VALIDDATE(<String>)/'+
-    'Returns True if <String> string is valid date.';
+    SDescriptionCREATEDATE = 'CREATEDATE(<String>)/' + 'Converts <String> string to string that contains date to use it in SQL ' + 'clause. To use this function put the string with desired date format ' + 'to TfrAddFunctionLibrary.FormatDate property.'
 
-  SDescriptionINCMONTH = 'INCMONTH(<Date>,<Number>)/'+
-    'Increments the date <Date> by given number of months <Number> and returns '+
-    'the result date.';
+    SDescriptionCREATESTR = 'CREATESTR(<String>)/' + 'Adds quotes to the <String> string to use it in SQL clause.'
 
-  SDescriptionISLEAPYEAR = 'ISLEAPYEAR(<Year>)/'+
-    'Returns True if <Year> year is leap year.';
+    SDescriptionCREATENUM = 'CREATENUM(<String>)/' + 'Converts <String> string to string that contains numeric value to use ' + 'it in SQL clause.'
 
+    SDescriptionSWAP = 'SWAP(<var var1>,<var var2>)/' + 'Swaps the variables var1 and var2.'
 
-  SDescriptionCREATEDATE = 'CREATEDATE(<String>)/'+
-    'Converts <String> string to string that contains date to use it in SQL '+
-    'clause. To use this function put the string with desired date format '+
-    'to TfrAddFunctionLibrary.FormatDate property.';
+    SDescriptionABS = 'ABS(<Number>)/' + 'Returns absolute value <Number>'
 
-  SDescriptionCREATESTR = 'CREATESTR(<String>)/'+
-    'Adds quotes to the <String> string to use it in SQL clause.';
-
-  SDescriptionCREATENUM = 'CREATENUM(<String>)/'+
-    'Converts <String> string to string that contains numeric value to use '+
-    'it in SQL clause.';
-
-
-
-  SDescriptionSWAP = 'SWAP(<var var1>,<var var2>)/'+
-    'Swaps the variables var1 and var2.';
-
-
-
-  SDescriptionABS = 'ABS(<Number>)/'+
-    'Returns absolute value <Number>';
-
-
-  SStringCategory = 'String';
-  SMathCategory   = 'Math';
-  sDateCategory   = 'Date';
-  SOtherCategory  = 'Other';
+    SStringCategory = 'String'
+    SMathCategory = 'Math'
+    sDateCategory = 'Date'
+    SOtherCategory = 'Other'
 implementation
 
 end.
-

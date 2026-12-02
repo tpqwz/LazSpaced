@@ -13,112 +13,90 @@
   for details about the license.
  *****************************************************************************
 }
-unit CocoaWSCheckLst;
+unit CocoaWSCheckLst
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$modeswitch objectivec1}
 {$modeswitch objectivec2}
 
 interface
 
-uses
-  // Libs
-  MacOSAll, CocoaAll, Classes, sysutils,
-  // LCL
-  Controls, StdCtrls, CheckLst, LCLType, LCLMessageGlue,
-  // Widgetset
-  WSCheckLst, WSLCLClasses,
-  // LCL Cocoa
-  CocoaPrivate, CocoaConfig, CocoaGDIObjects,
-  CocoaWSListBox, CocoaListControl, CocoaTables, CocoaScrolling,
-  CocoaWSListView, CocoaWSScrolling;
+// Libs
+// LCL
+// Widgetset
+// LCL Cocoa
+uses MacOSAll , CocoaAll , Classes , sysutils , Controls , StdCtrls , CheckLst , LCLType , LCLMessageGlue , WSCheckLst , WSLCLClasses , CocoaPrivate , CocoaConfig , CocoaGDIObjects , CocoaWSListBox , CocoaListControl , CocoaTables , CocoaScrolling , CocoaWSListView , CocoaWSScrolling
 
 type
 
-  { TLCLCheckboxListCallback }
+    { TLCLCheckboxListCallback }
 
-  TLCLCheckboxListCallback = class(TLCLListBoxCallback)
-  protected
-    function AllocStrings(ATable: NSTableView): TCocoaListControlStringList; override;
-  public
-    checklist: TCustomCheckListBox;
-    constructor Create(AOwner: NSObject; ATarget: TWinControl; AHandleView: NSView); override;
-    procedure SetItemCheckedAt( row: Integer; CheckState: Integer); override;
-    function drawItem(row: Integer; ctx: TCocoaContext; const r: TRect;
-      state: TOwnerDrawState): Boolean; override;
-  end;
+    TLCLCheckboxListCallback = class ( TLCLListBoxCallback ):
+        protected
+        function AllocStrings ( ATable : NSTableView ) : TCocoaListControlStringList; override;
+        public
+        checklist : TCustomCheckListBox
+        constructor Create ( AOwner : NSObject ; ATarget : TWinControl ; AHandleView : NSView ); override;
+        procedure SetItemCheckedAt ( row : Integer ; CheckState : Integer ); override;
+        function drawItem ( row : Integer ; ctx : TCocoaContext ; const r : TRect ; state : TOwnerDrawState ) : Boolean; override;
 
-  { TCocoaTableCheckListBoxProcessor }
+    { TCocoaTableCheckListBoxProcessor }
 
-  TCocoaTableCheckListBoxProcessor = class( TCocoaTableListBoxProcessor )
-    procedure onOwnerDrawItem(rowView: NSView); override;
-  end;
+    TCocoaTableCheckListBoxProcessor = class ( TCocoaTableListBoxProcessor ):
+        procedure onOwnerDrawItem ( rowView : NSView ); override;
 
-  { TCocoaWSCustomCheckListBox }
+    { TCocoaWSCustomCheckListBox }
 
-  TCocoaWSCustomCheckListBox = class(TWSCustomCheckListBox)
-  published
-    class function CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class function GetState(const ACheckListBox: TCustomCheckListBox; const AIndex: integer): TCheckBoxState; override;
-    class procedure SetState(const ACheckListBox: TCustomCheckListBox; const AIndex: integer; const AState: TCheckBoxState); override;
-    class function GetCheckWidth(const ACheckListBox: TCustomCheckListBox): integer; override;
-    class procedure SetStyle(const ACustomListBox: TCustomListBox); override;
-  end;
+    TCocoaWSCustomCheckListBox = class ( TWSCustomCheckListBox ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class function GetState ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ) : TCheckBoxState; override;
+        class procedure SetState ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ; const AState : TCheckBoxState ); override;
+        class function GetCheckWidth ( const ACheckListBox : TCustomCheckListBox ) : integer; override;
+        class procedure SetStyle ( const ACustomListBox : TCustomListBox ); override;
 
 implementation
 
 { TLCLCheckboxListCallback }
 
-function TLCLCheckboxListCallback.AllocStrings(ATable: NSTableView): TCocoaListControlStringList;
-begin
-  Result:=TCocoaListBoxStringList.Create(ATable);
-end;
+function TLCLCheckboxListCallback . AllocStrings ( ATable : NSTableView ) : TCocoaListControlStringList:
+    Result := TCocoaListBoxStringList . Create ( ATable )
 
-constructor TLCLCheckboxListCallback.Create(AOwner: NSObject; ATarget: TWinControl; AHandleView: NSView);
-begin
-  inherited Create(AOwner, ATarget, AHandleView);
-  if ATarget is TCustomCheckListBox then
-    checklist := TCustomCheckListBox(ATarget);
-end;
+constructor TLCLCheckboxListCallback . Create ( AOwner : NSObject ; ATarget : TWinControl ; AHandleView : NSView ):
+    inherited Create ( AOwner , ATarget , AHandleView )
+    if ATarget is TCustomCheckListBox then:
+        checklist := TCustomCheckListBox ( ATarget )
 
-procedure TLCLCheckboxListCallback.SetItemCheckedAt( row: Integer;
-  CheckState: Integer);
-begin
-  Inherited;
-  LCLSendChangedMsg( self.Target, row );
-end;
+procedure TLCLCheckboxListCallback . SetItemCheckedAt ( row : Integer ; CheckState : Integer ):
+    Inherited
+    LCLSendChangedMsg ( self . Target , row )
 
-function TLCLCheckboxListCallback.drawItem(row: Integer; ctx: TCocoaContext;
-  const r: TRect; state: TOwnerDrawState): Boolean;
-var
-  rectReducedLeftSpacing: TRect;
-  lv: TCocoaTableListView;
-  itemView: NSView;
-begin
-  rectReducedLeftSpacing:= r;
-  lv:= TCocoaTableListView( self.Owner );
-  if Assigned(lv) then begin
-    itemView:= lv.viewAtColumn_row_makeIfNecessary( 0, row, false );
-    if Assigned(itemView) then
-      rectReducedLeftSpacing.Left:= Round( itemView.frame.origin.x );
-  end;
-  Result:= inherited drawItem(row, ctx, rectReducedLeftSpacing, state);
-end;
+function TLCLCheckboxListCallback . drawItem ( row : Integer ; ctx : TCocoaContext ; const r : TRect ; state : TOwnerDrawState ) : Boolean:
+    var
+        rectReducedLeftSpacing : TRect
+        lv : TCocoaTableListView
+        itemView : NSView
+    rectReducedLeftSpacing := r
+    lv := TCocoaTableListView ( self . Owner )
+    if Assigned ( lv ) then:
+        itemView := lv . viewAtColumn_row_makeIfNecessary ( 0 , row , false )
+        if Assigned ( itemView ) then:
+            rectReducedLeftSpacing . Left := Round ( itemView . frame . origin . x )
+    Result := inherited drawItem ( row , ctx , rectReducedLeftSpacing , state )
 
 { TCocoaTableCheckListBoxProcessor }
 
-procedure TCocoaTableCheckListBoxProcessor.onOwnerDrawItem(rowView: NSView);
-var
-  itemView: TCocoaTableListItem;
-begin
-  itemView:= TCocoaTableListItem( rowView.subviews.objectAtIndex(0) );
-  if NOT Assigned(itemView) then
-    Exit;
-  if Assigned(itemView.imageView) then
-    itemView.imageView.setHidden( True );
-  if Assigned(itemView.textField) then
-    itemView.textField.setHidden( True );
-end;
+procedure TCocoaTableCheckListBoxProcessor . onOwnerDrawItem ( rowView : NSView ):
+    var
+        itemView : TCocoaTableListItem
+    itemView := TCocoaTableListItem ( rowView . subviews . objectAtIndex ( 0 ) )
+    if NOT Assigned ( itemView ) then:
+        Exit
+    if Assigned ( itemView . imageView ) then:
+        itemView . imageView . setHidden ( True )
+    if Assigned ( itemView . textField ) then:
+        itemView . textField . setHidden ( True )
 
 { TCocoaWSCustomCheckListBox }
 
@@ -130,54 +108,47 @@ end;
 
   Creates new check list box in Cocoa interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCocoaWSCustomCheckListBox.CreateHandle(
-  const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-var
-  list: TCocoaTableListView;
-  scroll: TCocoaScrollView;
-  processor: TCocoaTableViewProcessor;
-  lclCheckListBox: TCustomCheckListBox absolute AWinControl;
-begin
-  list := TCocoaWSListViewUtil.createTableView.lclInitWithCreateParams(AParams);
-  if not Assigned(list) then
-  begin
-    Result := 0;
-    Exit;
-  end;
-  processor:= TCocoaTableCheckListBoxProcessor.Create;
-  list.lclSetProcessor( processor );
-  list.callback := TLCLCheckboxListCallback.CreateWithView(list, AWinControl);
-  list.lclSetCheckboxes(true);
-  list.lclSetCheckBoxAllowsMixed( lclCheckListBox.AllowGrayed );
-  //list.list := TCocoaStringList.Create(list);
-  list.addTableColumn(NSTableColumn.alloc.init.autorelease);
-  list.setHeaderView(nil);
-  list.setDataSource(list);
-  list.setDelegate(list);
-  list.setAllowsMultipleSelection(lclCheckListBox.MultiSelect);
-  list.CustomRowHeight:= lclCheckListBox.ItemHeight;
-  list.readOnly := true;
-  //todo:
-  //list.AllowMixedState := TCustomCheckListBox(AWinControl).AllowGrayed;
-  list.isOwnerDraw := lclCheckListBox.Style in [lbOwnerDrawFixed, lbOwnerDrawVariable];
+class function TCocoaWSCustomCheckListBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        list : TCocoaTableListView
+        scroll : TCocoaScrollView
+        processor : TCocoaTableViewProcessor
+        lclCheckListBox : TCustomCheckListBox absolute AWinControl
+    list := TCocoaWSListViewUtil . createTableView . lclInitWithCreateParams ( AParams )
+    if not Assigned ( list ) then:
+        Result := 0
+        Exit
+    processor := TCocoaTableCheckListBoxProcessor . Create
+    list . lclSetProcessor ( processor )
+    list . callback := TLCLCheckboxListCallback . CreateWithView ( list , AWinControl )
+    list . lclSetCheckboxes ( true )
+    list . lclSetCheckBoxAllowsMixed ( lclCheckListBox . AllowGrayed )
+    //list.list := TCocoaStringList.Create(list);
+    list . addTableColumn ( NSTableColumn . alloc . init . autorelease )
+    list . setHeaderView ( nil )
+    list . setDataSource ( list )
+    list . setDelegate ( list )
+    list . setAllowsMultipleSelection ( lclCheckListBox . MultiSelect )
+    list . CustomRowHeight := lclCheckListBox . ItemHeight
+    list . readOnly := true
+    //todo:
+    //list.AllowMixedState := TCustomCheckListBox(AWinControl).AllowGrayed;
+    list . isOwnerDraw := lclCheckListBox . Style in [ lbOwnerDrawFixed , lbOwnerDrawVariable ]
 
-  TCocoaWSListBoxUtil.setStyle(list, TCustomListBox(AWinControl).Style);
+    TCocoaWSListBoxUtil . setStyle ( list , TCustomListBox ( AWinControl ) . Style )
 
-  scroll := TCocoaWSScrollingUtil.embedInScrollView(list);
-  if not Assigned(scroll) then
-  begin
-    Result := 0;
-    Exit;
-  end;
-  scroll.callback := list.callback;
-  scroll.setHasVerticalScroller(true);
-  scroll.setAutohidesScrollers(true);
+    scroll := TCocoaWSScrollingUtil . embedInScrollView ( list )
+    if not Assigned ( scroll ) then:
+        Result := 0
+        Exit
+    scroll . callback := list . callback
+    scroll . setHasVerticalScroller ( true )
+    scroll . setAutohidesScrollers ( true )
 
-  TCocoaScrollingUtil.setBorderStyle(scroll, lclCheckListBox.BorderStyle);
-  TCocoaViewUtil.updateFocusRing(list, AWinControl);
+    TCocoaScrollingUtil . setBorderStyle ( scroll , lclCheckListBox . BorderStyle )
+    TCocoaViewUtil . updateFocusRing ( list , AWinControl )
 
-  Result := TLCLHandle(scroll);
-end;
+    Result := TLCLHandle ( scroll )
 
 {------------------------------------------------------------------------------
   Method:  TCocoaWSCustomCheckListBox.GetState
@@ -186,24 +157,20 @@ end;
   Returns: If the specified item in check list box in Cocoa interface is
            checked, grayed or unchecked
  ------------------------------------------------------------------------------}
-class function TCocoaWSCustomCheckListBox.GetState(
-  const ACheckListBox: TCustomCheckListBox; const AIndex: integer): TCheckBoxState;
-const
-  checkStateArray: Array [NSMixedState..NSOnState] of TCheckBoxState =
-    ( cbGrayed, cbUnchecked, cbChecked );
-var
-  lclcb : TLCLCheckboxListCallback;
-  checkState: Integer;
-begin
-  Result:= cbUnchecked;
+class function TCocoaWSCustomCheckListBox . GetState ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ) : TCheckBoxState:
+    const
+        checkStateArray : Array [ NSMixedState .. NSOnState ] of TCheckBoxState = ( cbGrayed , cbUnchecked , cbChecked )
+    var
+        lclcb : TLCLCheckboxListCallback
+        checkState : Integer
+    Result := cbUnchecked
 
-  lclcb:= TLCLCheckboxListCallback( TCocoaWSListBoxUtil.getCallback(ACheckListBox) );
-  if NOT Assigned(lclcb) then
-    Exit;
+    lclcb := TLCLCheckboxListCallback ( TCocoaWSListBoxUtil . getCallback ( ACheckListBox ) )
+    if NOT Assigned ( lclcb ) then:
+        Exit
 
-  if lclcb.GetItemCheckedAt(AIndex, checkState) then
-    Result:= checkStateArray[checkState];
-end;
+    if lclcb . GetItemCheckedAt ( AIndex , checkState ) then:
+        Result := checkStateArray [ checkState ]
 
 {------------------------------------------------------------------------------
   Method:  TCocoaWSCustomCheckListBox.SetState
@@ -214,38 +181,27 @@ end;
   Changes checked value of item with the specified index of check list box in
   Cocoa interface
  ------------------------------------------------------------------------------}
-class procedure TCocoaWSCustomCheckListBox.SetState(
-  const ACheckListBox: TCustomCheckListBox; const AIndex: integer;
-  const AState: TCheckBoxState);
-const
-  checkStateArray: Array [TCheckBoxState] of Integer =
-    ( NSOffState, NSOnState, NSMixedState );
-var
-  cocoaTLV: TCocoaTableListView;
-  lclcb : TLCLCheckboxListCallback;
-  checkState: Integer;
-begin
-  lclcb:= TLCLCheckboxListCallback( TCocoaWSListBoxUtil.getCallback(ACheckListBox) );
-  if NOT Assigned(lclcb) then
-    Exit;
+class procedure TCocoaWSCustomCheckListBox . SetState ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ; const AState : TCheckBoxState ):
+    const
+        checkStateArray : Array [ TCheckBoxState ] of Integer = ( NSOffState , NSOnState , NSMixedState )
+    var
+        cocoaTLV : TCocoaTableListView
+        lclcb : TLCLCheckboxListCallback
+        checkState : Integer
+    lclcb := TLCLCheckboxListCallback ( TCocoaWSListBoxUtil . getCallback ( ACheckListBox ) )
+    if NOT Assigned ( lclcb ) then:
+        Exit
 
-  checkState:= checkStateArray[AState];
-  lclcb.setInternalCheckState( AIndex, checkState );
+    checkState := checkStateArray [ AState ]
+    lclcb . setInternalCheckState ( AIndex , checkState )
 
-  cocoaTLV:= TCocoaWSListBoxUtil.getTableListView( ACheckListBox );
-  cocoaTLV.reloadDataForRow_column( AIndex, 0 );
-end;
+    cocoaTLV := TCocoaWSListBoxUtil . getTableListView ( ACheckListBox )
+    cocoaTLV . reloadDataForRow_column ( AIndex , 0 )
 
-class function TCocoaWSCustomCheckListBox.GetCheckWidth(
-  const ACheckListBox: TCustomCheckListBox): integer;
-begin
-  Result:= Round( CocoaConfigListView.vsList.item.checkBoxOccupiedWidth );
-end;
+class function TCocoaWSCustomCheckListBox . GetCheckWidth ( const ACheckListBox : TCustomCheckListBox ) : integer:
+    Result := Round ( CocoaConfigListView . vsList . item . checkBoxOccupiedWidth )
 
-class procedure TCocoaWSCustomCheckListBox.SetStyle(
-  const ACustomListBox: TCustomListBox);
-begin
-  TCocoaWSCustomListBox.SetStyle( ACustomListBox );
-end;
+class procedure TCocoaWSCustomCheckListBox . SetStyle ( const ACustomListBox : TCustomListBox ):
+    TCocoaWSCustomListBox . SetStyle ( ACustomListBox )
 
 end.

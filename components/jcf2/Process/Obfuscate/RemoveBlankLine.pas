@@ -1,4 +1,4 @@
-unit RemoveBlankLine;
+unit RemoveBlankLine
 
 { AFS 17 Jan 2003
   Obfuscate - remove blank lines }
@@ -32,52 +32,42 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TRemoveBlankLine = class(TSwitchableVisitor)
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-  end;
+    TRemoveBlankLine = class ( TSwitchableVisitor ):
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
 
 implementation
 
-uses
-  SourceToken, Tokens,
-  FormatFlags, TokenUtils;
+uses SourceToken , Tokens , FormatFlags , TokenUtils
 
+constructor TRemoveBlankLine . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eObfuscate ]
 
-constructor TRemoveBlankLine.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eObfuscate];
-end;
+function TRemoveBlankLine . EnabledVisitSourceToken ( const pcNode : TObject ) : boolean:
+    var
+        lcSourceToken , lcNext : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-function TRemoveBlankLine.EnabledVisitSourceToken(const pcNode: TObject): boolean;
-var
-  lcSourceToken, lcNext: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+    if lcSourceToken . TokenType <> ttReturn then:
+        exit
 
-  if lcSourceToken.TokenType <> ttReturn then
-    exit;
+    { find next, excluding spaces and comments, except '//' comment }
+    lcNext := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace ] )
+    while ( lcNext <> nil ) and ( lcNext . TokenType = ttComment ) and ( lcNext . CommentStyle <> eDoubleSlash ) do:
+        lcNext := lcNext . NextTokenWithExclusions ( [ ttWhiteSpace ] )
 
-  { find next, excluding spaces and comments, except '//' comment }
-  lcNext := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace]);
-  while (lcNext <> nil) and (lcNext.TokenType = ttComment) and
-    (lcNext.CommentStyle <> eDoubleSlash) do
-    lcNext := lcNext.NextTokenWithExclusions([ttWhiteSpace]);
-
-  {
+    {
     A return, followed by another return (with nothing of substance between them)
     is a blank line, so kill one of them
     this applies even in Asm blocks  }
-  if (lcNext <> nil) and (lcNext.TokenType = ttReturn) then
-    BlankToken(lcSourceToken);
-
-end;
+    if ( lcNext <> nil ) and ( lcNext . TokenType = ttReturn ) then:
+        BlankToken ( lcSourceToken )
 
 end.

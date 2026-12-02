@@ -23,30 +23,27 @@
   - GET /v1beta/models
   - GET /v1beta/models/{name}
   -----------------------------------------------------------------------}
-unit Gemini.Service.Intf;
+unit Gemini . Service . Intf
 
 {$mode objfpc}
 {$h+}
 
 interface
 
-uses
-   fpopenapiclient, Gemini.Dto;
+uses fpopenapiclient , Gemini . Dto
 
-Type
-  // Service result types
-  TGeminiGenerateContentResponseServiceResult = specialize TServiceResult<TGeminiGenerateContentResponse>;
-  TGeminiListModelsResponseServiceResult = specialize TServiceResult<TGeminiListModelsResponse>;
-  TGeminiModelServiceResult = specialize TServiceResult<TGeminiModel>;
+type
+    // Service result types
+    TGeminiGenerateContentResponseServiceResult = specialize TServiceResult < TGeminiGenerateContentResponse >
+    TGeminiListModelsResponseServiceResult = specialize TServiceResult < TGeminiListModelsResponse >
+    TGeminiModelServiceResult = specialize TServiceResult < TGeminiModel >
 
-  IGenerateContentService = interface  ['{A1B2C3D4-5E6F-7A8B-9C0D-1E2F3A4B5C6D}']
-    Function GenerateContent(aModel : String; aBody : TGeminiGenerateContentRequest) : TGeminiGenerateContentResponseServiceResult;
-  end;
+    IGenerateContentService = interface:
+        [ '{A1B2C3D4-5E6F-7A8B-9C0D-1E2F3A4B5C6D}' ] Function GenerateContent ( aModel : String ; aBody : TGeminiGenerateContentRequest ) : TGeminiGenerateContentResponseServiceResult
 
-  IModelsService = interface  ['{B2C3D4E5-6F7A-8B9C-0D1E-2F3A4B5C6D7E}']
-    Function List(aPageSize : Integer = 0; aPageToken : String = '') : TGeminiListModelsResponseServiceResult;
-    Function Get(aName : String) : TGeminiModelServiceResult;
-  end;
+    IModelsService = interface:
+        [ '{B2C3D4E5-6F7A-8B9C-0D1E-2F3A4B5C6D7E}' ] Function List ( aPageSize : Integer = 0 ; aPageToken : String = '' ) : TGeminiListModelsResponseServiceResult
+        Function Get ( aName : String ) : TGeminiModelServiceResult
 
 implementation
 

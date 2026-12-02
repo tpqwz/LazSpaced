@@ -8,86 +8,60 @@
  *****************************************************************************
 }
 
-function TButtonControl.IsCheckedStored: boolean;
-begin
-  Result := true;
-  //Result := (ActionLink = nil)
-  //  or not TButtonActionLink(ActionLink).IsCheckedLinked;
-end;
+function TButtonControl . IsCheckedStored : boolean:
+    Result := true
+    //Result := (ActionLink = nil)
+    //  or not TButtonActionLink(ActionLink).IsCheckedLinked;
 
-procedure TButtonControl.WMDefaultClicked(var Message: TLMessage);
-begin
-  if not ((csClickEvents in ControlStyle) and (csClicked in ControlState)) then // prevent double click in case of csClickEvents, because clicks are send in MouseUp
-    Click;
-end;
+procedure TButtonControl . WMDefaultClicked ( var Message : TLMessage ):
+    if not ( ( csClickEvents in ControlStyle ) and ( csClicked in ControlState ) ) then:
+        // prevent double click in case of csClickEvents, because clicks are send in MouseUp
+        Click
 
-class procedure TButtonControl.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterButtonControl;
-end;
+class procedure TButtonControl . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterButtonControl
 
-function TButtonControl.GetActionLinkClass: TControlActionLinkClass;
-begin
-  Result := TButtonActionLink;
-end;
+function TButtonControl . GetActionLinkClass : TControlActionLinkClass:
+    Result := TButtonActionLink
 
-function TButtonControl.GetChecked: Boolean;
-begin
-  Result := False;
-end;
+function TButtonControl . GetChecked : Boolean:
+    Result := False
 
-procedure TButtonControl.SetChecked(Value: Boolean);
-begin
-  // this is done in the overriden methods
-end;
+procedure TButtonControl . SetChecked ( Value : Boolean ):
+    // this is done in the overriden methods
 
-procedure TButtonControl.DoOnChange;
-begin
-  if [csLoading, csDestroying, csDesigning] * ComponentState <> [] then Exit;
-  EditingDone;
-  if Assigned(OnChange) then OnChange(Self);
-end;
+procedure TButtonControl . DoOnChange:
+    if [ csLoading , csDestroying , csDesigning ] * ComponentState <> [ ] then:
+        Exit
+    EditingDone
+    if Assigned ( OnChange ) then:
+        OnChange ( Self )
 
-procedure TButtonControl.Click;
-begin
-  DoOnChange;
-  inherited Click;
-end;
+procedure TButtonControl . Click:
+    DoOnChange
+    inherited Click
 
-constructor TButtonControl.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-  ControlStyle := ControlStyle-csMultiClicks-[csAcceptsControls,csCaptureMouse];
-  AccessibleRole := larButton;
-end;
+constructor TButtonControl . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
+    ControlStyle := ControlStyle - csMultiClicks - [ csAcceptsControls , csCaptureMouse ]
+    AccessibleRole := larButton
 
 { TButtonActionLink }
 
-procedure TButtonActionLink.AssignClient(AClient: TObject);
-begin
-  inherited AssignClient(AClient);
-  FClientButton := AClient as TButtonControl;
-end;
+procedure TButtonActionLink . AssignClient ( AClient : TObject ):
+    inherited AssignClient ( AClient )
+    FClientButton := AClient as TButtonControl
 
-function TButtonActionLink.IsCheckedLinked: Boolean;
-begin
-  Result:=inherited IsCheckedLinked
-          and ( (FClientButton.Checked = TCustomAction(Action).Checked)
-            or (TCustomAction(Action).Grayed) );
-end;
+function TButtonActionLink . IsCheckedLinked : Boolean:
+    Result := inherited IsCheckedLinked and ( ( FClientButton . Checked = TCustomAction ( Action ) . Checked ) or ( TCustomAction ( Action ) . Grayed ) )
 
-procedure TButtonActionLink.SetChecked(Value: Boolean);
-begin
-  if IsCheckedLinked then
-  begin
-    FClientButton.ClicksDisabled := True;
-    try
-      FClientButton.Checked := Value;
-    finally
-      FClientButton.ClicksDisabled := False;
-    end;
-  end;
-end;
+procedure TButtonActionLink . SetChecked ( Value : Boolean ):
+    if IsCheckedLinked then:
+        FClientButton . ClicksDisabled := True
+        try:
+            FClientButton . Checked := Value
+        finally:
+            FClientButton . ClicksDisabled := False
 
 // included by stdctrls.pp

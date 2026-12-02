@@ -12,51 +12,43 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
  **********************************************************************}
-unit perplexity.Service.Impl;
+unit perplexity . Service . Impl
 
 {$mode objfpc}
 {$h+}
 
 interface
 
-uses
-  classes, fpopenapiclient
-  , perplexity.Service.Intf                     // Service definition
-  , perplexity.Dto;
+// Service definition
+uses classes , fpopenapiclient , perplexity . Service . Intf , perplexity . Dto
 
-Type
-  // Service ICompletionsService
-  
-  TCompletionsServiceProxy = Class (TFPOpenAPIServiceClient,ICompletionsService)
-    Function Post_completions(aRequest : TCompletionRequest) : TCompletionResponseServiceResult;
-  end;
-  
+type
+    // Service ICompletionsService
+
+    TCompletionsServiceProxy = Class ( TFPOpenAPIServiceClient , ICompletionsService ):
+        Function Post_completions ( aRequest : TCompletionRequest ) : TCompletionResponseServiceResult
+
 implementation
 
-uses
-  SysUtils
-  , perplexity.Serializer;
+uses SysUtils , perplexity . Serializer
 
-Function TCompletionsServiceProxy.Post_completions(aRequest : TCompletionRequest) : TCompletionResponseServiceResult;
+Function TCompletionsServiceProxy . Post_completions ( aRequest : TCompletionRequest ) : TCompletionResponseServiceResult:
 
-const
-  lMethodURL = '/chat/completions';
+    const
+        lMethodURL = '/chat/completions'
 
-var
-  lURL : String;
-  lBody: String;
-  lResponse : TServiceResponse;
-begin
-  Result:=Default(TCompletionResponseServiceResult);
-  lURL:=BuildEndPointURL(lMethodURL);
-  lBody:= aRequest.Serialize;
-  //WriteLn('lBody:', lBody);
-  lResponse:=ExecuteRequest('post',lURL,lBody);
-  //WriteLn('lResponse:', lResponse.Content);
-  Result:=TCompletionResponseServiceResult.Create(lResponse);
-  if Result.Success then
-    Result.Value:=TCompletionResponse.Deserialize(lResponse.Content);
-end;
-
+    var
+        lURL : String
+        lBody : String
+        lResponse : TServiceResponse
+    Result := Default ( TCompletionResponseServiceResult )
+    lURL := BuildEndPointURL ( lMethodURL )
+    lBody := aRequest . Serialize
+    //WriteLn('lBody:', lBody);
+    lResponse := ExecuteRequest ( 'post' , lURL , lBody )
+    //WriteLn('lResponse:', lResponse.Content);
+    Result := TCompletionResponseServiceResult . Create ( lResponse )
+    if Result . Success then:
+        Result . Value := TCompletionResponse . Deserialize ( lResponse . Content )
 
 end.

@@ -20,45 +20,43 @@
 
   Author: Michael Van Canneyt
 }
-unit FrmLink;
+unit FrmLink
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  Forms, Controls, Dialogs, StdCtrls, ButtonPanel;
+uses Classes , SysUtils , Forms , Controls , Dialogs , StdCtrls , ButtonPanel
 
 type
-  { TLinkForm }
+    { TLinkForm }
 
-  TLinkForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    CBTarget: TComboBox;
-    ELinkText: TEdit;
-    LLinkTarget: TLabel;
-    LELinkText: TLabel;
-  private
-    function GetELT: Boolean;
-    function GetL: TStrings;
-    function GetLL: String;
-    function GetLT: String;
-    procedure SetELT(const AValue: Boolean);
-    procedure SetL(const AValue: TStrings);
-    procedure SetLL(const AValue: String);
-    procedure SetLT(const AValue: String);
-    { private declarations }
-  public
-    { public declarations }
-    Property Links : TStrings Read GetL Write SetL;
-    property Link : String Read GetLL Write SetLL;
-    Property LinkText :  String Read GetLT Write SetLT;
-    Property EnableLinkText : Boolean Read GetELT Write SetELT;
-  end; 
+    TLinkForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        CBTarget : TComboBox
+        ELinkText : TEdit
+        LLinkTarget : TLabel
+        LELinkText : TLabel
+        private
+        function GetELT : Boolean
+        function GetL : TStrings
+        function GetLL : String
+        function GetLT : String
+        procedure SetELT ( const AValue : Boolean )
+        procedure SetL ( const AValue : TStrings )
+        procedure SetLL ( const AValue : String )
+        procedure SetLT ( const AValue : String )
+        { private declarations }
+        public
+        { public declarations }
+        Property Links : TStrings Read GetL Write SetL
+        property Link : String Read GetLL Write SetLL
+        Property LinkText : String Read GetLT Write SetLT
+        Property EnableLinkText : Boolean Read GetELT Write SetELT
 
 var
-  LinkForm: TLinkForm;
+    LinkForm : TLinkForm
 
 implementation
 
@@ -66,45 +64,28 @@ implementation
 
 { TLinkForm }
 
-function TLinkForm.GetELT: Boolean;
-begin
-  Result:=ELinkText.Enabled;
-end;
+function TLinkForm . GetELT : Boolean:
+    Result := ELinkText . Enabled
 
-function TLinkForm.GetL: TStrings;
-begin
-  Result:=CBTarget.Items;
-end;
+function TLinkForm . GetL : TStrings:
+    Result := CBTarget . Items
 
-function TLinkForm.GetLL: String;
-begin
-  Result:=CBTarget.Text;
-end;
+function TLinkForm . GetLL : String:
+    Result := CBTarget . Text
 
-function TLinkForm.GetLT: String;
-begin
-  Result:=ELinkText.Text;
-end;
+function TLinkForm . GetLT : String:
+    Result := ELinkText . Text
 
-procedure TLinkForm.SetELT(const AValue: Boolean);
-begin
-  ELinkText.Enabled:=AValue
-end;
+procedure TLinkForm . SetELT ( const AValue : Boolean ):
+    ELinkText . Enabled := AValue
 
-procedure TLinkForm.SetL(const AValue: TStrings);
-begin
-  CBTarget.Items.Assign(AValue);
-end;
+procedure TLinkForm . SetL ( const AValue : TStrings ):
+    CBTarget . Items . Assign ( AValue )
 
-procedure TLinkForm.SetLL(const AValue: String);
-begin
-  CBTarget.Text:=AValue;
-end;
+procedure TLinkForm . SetLL ( const AValue : String ):
+    CBTarget . Text := AValue
 
-procedure TLinkForm.SetLT(const AValue: String);
-begin
-  ELinkText.Text:=AValue;
-end;
+procedure TLinkForm . SetLT ( const AValue : String ):
+    ELinkText . Text := AValue
 
 end.
-

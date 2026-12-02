@@ -1,4 +1,4 @@
-unit frCompilerDirectReturns;
+unit frCompilerDirectReturns
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,130 +29,106 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , Graphics , Controls , Forms , StdCtrls , ExtCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfCompilerDirectReturns }
+    { TfCompilerDirectReturns }
 
-  TfCompilerDirectReturns = class(TAbstractIDEOptionsEditor)
-    Label1: TLabel;
-    rgBeforeUses: TRadioGroup;
-    rgBeforeStatements: TRadioGroup;
-    rgBeforeGeneral: TRadioGroup;
-    rgAfterGeneral: TRadioGroup;
-    rgAfterStatements: TRadioGroup;
-    rgAfterUses: TRadioGroup;
-    Label2: TLabel;
-    procedure FrameResize(Sender:TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfCompilerDirectReturns = class ( TAbstractIDEOptionsEditor ):
+        Label1 : TLabel
+        rgBeforeUses : TRadioGroup
+        rgBeforeStatements : TRadioGroup
+        rgBeforeGeneral : TRadioGroup
+        rgAfterGeneral : TRadioGroup
+        rgAfterStatements : TRadioGroup
+        rgAfterUses : TRadioGroup
+        Label2 : TLabel
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, SettingsTypes, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , SettingsTypes , JcfUIConsts , JcfIdeRegister
 
-procedure TfCompilerDirectReturns.FrameResize(Sender:TObject);
-begin
-  rgBeforeGeneral.Width := (Width-24) div 3;
-  rgBeforeStatements.Width := rgBeforeGeneral.Width;
-  rgAfterGeneral.Width := rgBeforeGeneral.Width;
-  rgAfterStatements.Width := rgBeforeGeneral.Width;
-end;
+procedure TfCompilerDirectReturns . FrameResize ( Sender : TObject ):
+    rgBeforeGeneral . Width := ( Width - 24 ) div 3
+    rgBeforeStatements . Width := rgBeforeGeneral . Width
+    rgAfterGeneral . Width := rgBeforeGeneral . Width
+    rgAfterStatements . Width := rgBeforeGeneral . Width
 
-constructor TfCompilerDirectReturns.Create(AOwner: TComponent);
-begin
-  inherited;
-  //  fiHelpContext := ?? ;
-end;
+constructor TfCompilerDirectReturns . Create ( AOwner : TComponent ):
+    inherited
+    //  fiHelpContext := ?? ;
 
-function TfCompilerDirectReturns.GetTitle: String;
-begin
-  Result := lisCDCompilerDirectives;
-end;
+function TfCompilerDirectReturns . GetTitle : String:
+    Result := lisCDCompilerDirectives
 
-procedure TfCompilerDirectReturns.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  Label1.Caption := lisCDUseANewLineBeforeCompilerDirectives;
-  rgBeforeUses.Caption := lisCDUsesClause;
-  rgBeforeUses.Items[0] := lisCaseBlocksAlways;
-  rgBeforeUses.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgBeforeUses.Items[2] := lisCaseBlocksNever;
+procedure TfCompilerDirectReturns . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    Label1 . Caption := lisCDUseANewLineBeforeCompilerDirectives
+    rgBeforeUses . Caption := lisCDUsesClause
+    rgBeforeUses . Items [ 0 ] := lisCaseBlocksAlways
+    rgBeforeUses . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgBeforeUses . Items [ 2 ] := lisCaseBlocksNever
 
-  rgBeforeStatements.Caption := lisCDStatements;
-  rgBeforeStatements.Items[0] := lisCaseBlocksAlways;
-  rgBeforeStatements.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgBeforeStatements.Items[2] := lisCaseBlocksNever;
+    rgBeforeStatements . Caption := lisCDStatements
+    rgBeforeStatements . Items [ 0 ] := lisCaseBlocksAlways
+    rgBeforeStatements . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgBeforeStatements . Items [ 2 ] := lisCaseBlocksNever
 
-  rgBeforeGeneral.Caption := lisCDOtherPlaces;
-  rgBeforeGeneral.Items[0] := lisCaseBlocksAlways;
-  rgBeforeGeneral.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgBeforeGeneral.Items[2] := lisCaseBlocksNever;
+    rgBeforeGeneral . Caption := lisCDOtherPlaces
+    rgBeforeGeneral . Items [ 0 ] := lisCaseBlocksAlways
+    rgBeforeGeneral . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgBeforeGeneral . Items [ 2 ] := lisCaseBlocksNever
 
-  Label2.Caption := lisCDUseANewLineAfterCompilerDirectives;
-  rgAfterUses.Caption := lisCDUsesClause;
-  rgAfterUses.Items[0] := lisCaseBlocksAlways;
-  rgAfterUses.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgAfterUses.Items[2] := lisCaseBlocksNever;
+    Label2 . Caption := lisCDUseANewLineAfterCompilerDirectives
+    rgAfterUses . Caption := lisCDUsesClause
+    rgAfterUses . Items [ 0 ] := lisCaseBlocksAlways
+    rgAfterUses . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgAfterUses . Items [ 2 ] := lisCaseBlocksNever
 
-  rgAfterStatements.Caption := lisCDStatements;
-  rgAfterStatements.Items[0] := lisCaseBlocksAlways;
-  rgAfterStatements.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgAfterStatements.Items[2] := lisCaseBlocksNever;
+    rgAfterStatements . Caption := lisCDStatements
+    rgAfterStatements . Items [ 0 ] := lisCaseBlocksAlways
+    rgAfterStatements . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgAfterStatements . Items [ 2 ] := lisCaseBlocksNever
 
-  rgAfterGeneral.Caption := lisCDOtherPlaces;
-  rgAfterGeneral.Items[0] := lisCaseBlocksAlways;
-  rgAfterGeneral.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgAfterGeneral.Items[2] := lisCaseBlocksNever;
-  JCFOptionsFrameDialogs[JCFOptionCompilerDirectives] := Self;
-end;
+    rgAfterGeneral . Caption := lisCDOtherPlaces
+    rgAfterGeneral . Items [ 0 ] := lisCaseBlocksAlways
+    rgAfterGeneral . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgAfterGeneral . Items [ 2 ] := lisCaseBlocksNever
+    JCFOptionsFrameDialogs [ JCFOptionCompilerDirectives ] := Self
 
-procedure TfCompilerDirectReturns.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    rgBeforeUses.ItemIndex := Ord(BeforeCompilerDirectUses);
-    rgBeforeStatements.ItemIndex := Ord(BeforeCompilerDirectStatements);
-    rgBeforeGeneral.ItemIndex := Ord(BeforeCompilerDirectGeneral);
+procedure TfCompilerDirectReturns . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        rgBeforeUses . ItemIndex := Ord ( BeforeCompilerDirectUses )
+        rgBeforeStatements . ItemIndex := Ord ( BeforeCompilerDirectStatements )
+        rgBeforeGeneral . ItemIndex := Ord ( BeforeCompilerDirectGeneral )
 
-    rgAfterUses.ItemIndex := Ord(AfterCompilerDirectUses);
-    rgAfterStatements.ItemIndex := Ord(AfterCompilerDirectStatements);
-    rgAfterGeneral.ItemIndex := Ord(AfterCompilerDirectGeneral);
-  end;
-end;
+        rgAfterUses . ItemIndex := Ord ( AfterCompilerDirectUses )
+        rgAfterStatements . ItemIndex := Ord ( AfterCompilerDirectStatements )
+        rgAfterGeneral . ItemIndex := Ord ( AfterCompilerDirectGeneral )
 
-procedure TfCompilerDirectReturns.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    BeforeCompilerDirectUses := TTriOptionStyle(rgBeforeUses.ItemIndex);
-    BeforeCompilerDirectStatements := TTriOptionStyle(rgBeforeStatements.ItemIndex);
-    BeforeCompilerDirectGeneral := TTriOptionStyle(rgBeforeGeneral.ItemIndex);
+procedure TfCompilerDirectReturns . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        BeforeCompilerDirectUses := TTriOptionStyle ( rgBeforeUses . ItemIndex )
+        BeforeCompilerDirectStatements := TTriOptionStyle ( rgBeforeStatements . ItemIndex )
+        BeforeCompilerDirectGeneral := TTriOptionStyle ( rgBeforeGeneral . ItemIndex )
 
-    AfterCompilerDirectUses := TTriOptionStyle(rgAfterUses.ItemIndex);
-    AfterCompilerDirectStatements := TTriOptionStyle(rgAfterStatements.ItemIndex);
-    AfterCompilerDirectGeneral := TTriOptionStyle(rgAfterGeneral.ItemIndex);
+        AfterCompilerDirectUses := TTriOptionStyle ( rgAfterUses . ItemIndex )
+        AfterCompilerDirectStatements := TTriOptionStyle ( rgAfterStatements . ItemIndex )
+        AfterCompilerDirectGeneral := TTriOptionStyle ( rgAfterGeneral . ItemIndex )
 
-  end;
-end;
-
-class function TfCompilerDirectReturns.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfCompilerDirectReturns . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfCompilerDirectReturns, JCFOptionCompilerDirectives, JCFOptionLongLines);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfCompilerDirectReturns , JCFOptionCompilerDirectives , JCFOptionLongLines )
 end.

@@ -12,27 +12,24 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
  **********************************************************************}
-unit perplexity.Service.Intf;
+unit perplexity . Service . Intf
 
 {$mode objfpc}
 {$h+}
 
 interface
 
-uses
-   classes, fpopenapiclient, perplexity.Dto;
+uses classes , fpopenapiclient , perplexity . Dto
 
-Type
-  // Service result types
-  stringServiceResult = specialize TServiceResult<string>;
-  TCompletionResponseServiceResult = specialize TServiceResult<TCompletionResponse>;
+type
+    // Service result types
+    stringServiceResult = specialize TServiceResult < string >
+    TCompletionResponseServiceResult = specialize TServiceResult < TCompletionResponse >
 
-  // Service ICompletionsService
-  
-  ICompletionsService = interface  ['{027C8810-5828-476A-B9D0-CBBCDC500AD0}']
-    Function Post_completions(aRequest : TCompletionRequest) : TCompletionResponseServiceResult;
-  end;
-  
+    // Service ICompletionsService
+
+    ICompletionsService = interface:
+        [ '{027C8810-5828-476A-B9D0-CBBCDC500AD0}' ] Function Post_completions ( aRequest : TCompletionRequest ) : TCompletionResponseServiceResult
 
 implementation
 

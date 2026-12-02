@@ -21,188 +21,157 @@
  Abstract:
    Frame for editortoolbar options.
 }
-unit editortoolbar_options;
+unit editortoolbar_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  ExtCtrls, Buttons, Controls, StdCtrls,
-  // LazUtils
-  LazLoggerBase,
-  // LazControls
-  DividerBevel,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf, IDEImagesIntf,
-  // IdeConfig
-  EnvironmentOpts, EditorToolBarOptions,
-  // IDE
-  LazarusIDEStrConsts, EnvGuiOptions, ToolbarConfig;
+// LCL
+// LazUtils
+// LazControls
+// IdeIntf
+// IdeConfig
+// IDE
+uses Classes , SysUtils , ExtCtrls , Buttons , Controls , StdCtrls , LazLoggerBase , DividerBevel , IDEOptionsIntf , IDEOptEditorIntf , IDEImagesIntf , EnvironmentOpts , EditorToolBarOptions , LazarusIDEStrConsts , EnvGuiOptions , ToolbarConfig
 
 type
 
-  { TEditorToolbarOptionsFrame }
+    { TEditorToolbarOptionsFrame }
 
-  TEditorToolbarOptionsFrame = class(TAbstractIDEOptionsEditor)
-    bConfig: TBitBtn;
-    bDefaultToolbar: TBitBtn;
-    cbCoolBarVisible: TCheckBox;
-    cbPos: TComboBox;
-    imButtons: TImageList;
-    dbGeneralSettings: TDividerBevel;
-    lblNoAutoSaveActiveDesktop: TLabel;
-    lblpos: TLabel;
-    pnTopCenterLabel: TLabel;
-    pnTop: TPanel;
-    procedure bConfigClick(Sender: TObject);
-    procedure bDefaultToolbarClick(Sender: TObject);
-    procedure cbCoolBarVisibleClick(Sender: TObject);
-    procedure cbPosChange(Sender: TObject);
-  private
-    FLocalOptions: TEditorToolBarOptions;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-    function GetTitle: string; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TEditorToolbarOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        bConfig : TBitBtn
+        bDefaultToolbar : TBitBtn
+        cbCoolBarVisible : TCheckBox
+        cbPos : TComboBox
+        imButtons : TImageList
+        dbGeneralSettings : TDividerBevel
+        lblNoAutoSaveActiveDesktop : TLabel
+        lblpos : TLabel
+        pnTopCenterLabel : TLabel
+        pnTop : TPanel
+        procedure bConfigClick ( Sender : TObject )
+        procedure bDefaultToolbarClick ( Sender : TObject )
+        procedure cbCoolBarVisibleClick ( Sender : TObject )
+        procedure cbPosChange ( Sender : TObject )
+        private
+        FLocalOptions : TEditorToolBarOptions
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        function GetTitle : string; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 var
-  sPosValues: array[0..3] of string = ('Top','Bottom','Right','Left');
-  sLocalizedPosValues: array[0..3] of string;
-
+    sPosValues : array [ 0 .. 3 ] of string = ( 'Top' , 'Bottom' , 'Right' , 'Left' )
+    sLocalizedPosValues : array [ 0 .. 3 ] of string
 
 implementation
 
 {$R *.lfm}
 
-function IndexFromEnglish (AValue: string): Integer;
-var
-  i: Integer;
-begin
-  for i := 0 to 3 do
-    if AValue = sPosValues[i] then
-      exit(i);
-  Result := 0; // default is Top
-end;
+function IndexFromEnglish ( AValue : string ) : Integer:
+    var
+        i : Integer
+    for i := 0 to 3 do:
+        if AValue = sPosValues [ i ] then:
+            exit ( i )
+    Result := 0
+    // default is Top
 
 { TEditorToolbarOptionsFrame }
 
-function TEditorToolbarOptionsFrame.GetTitle: string;
-begin
-  Result := lisEditorToolbar;
-end;
+function TEditorToolbarOptionsFrame . GetTitle : string:
+    Result := lisEditorToolbar
 
-procedure TEditorToolbarOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-var
-  i: Integer;
-begin
-  sLocalizedPosValues[0] := lisTop;
-  sLocalizedPosValues[1] := lisBottom;
-  sLocalizedPosValues[2] := lisRight;
-  sLocalizedPosValues[3] := lisLeft;
-  for i := 0 to high(sLocalizedPosValues) do
-    cbPos.Items[i] := sLocalizedPosValues[i]; // localized
-  cbPos.Caption := cbPos.Items[cbPos.ItemIndex];
-  lblNoAutoSaveActiveDesktop.Caption := lisNoAutoSaveActiveDesktop;
+procedure TEditorToolbarOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    var
+        i : Integer
+    sLocalizedPosValues [ 0 ] := lisTop
+    sLocalizedPosValues [ 1 ] := lisBottom
+    sLocalizedPosValues [ 2 ] := lisRight
+    sLocalizedPosValues [ 3 ] := lisLeft
+    for i := 0 to high ( sLocalizedPosValues ) do:
+        cbPos . Items [ i ] := sLocalizedPosValues [ i ]
+    // localized
+    cbPos . Caption := cbPos . Items [ cbPos . ItemIndex ]
+    lblNoAutoSaveActiveDesktop . Caption := lisNoAutoSaveActiveDesktop
 
-  dbGeneralSettings.Caption := lisEditorToolbarSettings; // ToDo: Will be removed ...
-  cbCoolBarVisible.Caption := lisEditorToolbarVisible;
-  lblpos.Caption := lisPosition;
-  bDefaultToolbar.Caption := lisCmpRestoreDefaults;
-  IDEImages.AssignImage(bDefaultToolbar, 'restore_defaults');
-  bConfig.Caption := lisCoolbarConfigure;
-  IDEImages.AssignImage(bConfig, 'preferences');
-end;
+    dbGeneralSettings . Caption := lisEditorToolbarSettings
+    // ToDo: Will be removed ...
+    cbCoolBarVisible . Caption := lisEditorToolbarVisible
+    lblpos . Caption := lisPosition
+    bDefaultToolbar . Caption := lisCmpRestoreDefaults
+    IDEImages . AssignImage ( bDefaultToolbar , 'restore_defaults' )
+    bConfig . Caption := lisCoolbarConfigure
+    IDEImages . AssignImage ( bConfig , 'preferences' )
 
-procedure TEditorToolbarOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-var
-  EnvOpt: TEnvironmentOptions;
-  EnvGui: TIDESubOptions;
-  Opts: TEditorToolBarOptions;
-begin
-  EnvOpt := AOptions as TEnvironmentOptions;
-  EnvGui := EnvOpt.GetSubConfigObj(TEnvGuiOptions);
-  Opts := (EnvGui as TEnvGuiOptions).Desktop.EditorToolBarOptions;
-  cbCoolBarVisible.Checked := Opts.Visible;
-  cbPos.ItemIndex := IndexFromEnglish(Opts.Position);
-  lblNoAutoSaveActiveDesktop.Visible := not EnvironmentGuiOpts.AutoSaveActiveDesktop;
-  // Disable controls when toolbar is hidden.
-  cbPos.Enabled := Opts.Visible;
-  bConfig.Enabled := Opts.Visible;
-  bDefaultToolbar.Enabled := Opts.Visible;
-  // Copy from environment options to local options.
-  FLocalOptions.Assign(Opts);
-end;
+procedure TEditorToolbarOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        EnvOpt : TEnvironmentOptions
+        EnvGui : TIDESubOptions
+        Opts : TEditorToolBarOptions
+    EnvOpt := AOptions as TEnvironmentOptions
+    EnvGui := EnvOpt . GetSubConfigObj ( TEnvGuiOptions )
+    Opts := ( EnvGui as TEnvGuiOptions ) . Desktop . EditorToolBarOptions
+    cbCoolBarVisible . Checked := Opts . Visible
+    cbPos . ItemIndex := IndexFromEnglish ( Opts . Position )
+    lblNoAutoSaveActiveDesktop . Visible := not EnvironmentGuiOpts . AutoSaveActiveDesktop
+    // Disable controls when toolbar is hidden.
+    cbPos . Enabled := Opts . Visible
+    bConfig . Enabled := Opts . Visible
+    bDefaultToolbar . Enabled := Opts . Visible
+    // Copy from environment options to local options.
+    FLocalOptions . Assign ( Opts )
 
-procedure TEditorToolbarOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-var
-  EnvOpt: TEnvironmentOptions;
-  EnvGui: TIDESubOptions;
-  Opts: TEditorToolBarOptions;
-begin
-  EnvOpt := AOptions as TEnvironmentOptions;
-  EnvGui := EnvOpt.GetSubConfigObj(TEnvGuiOptions);
-  Opts := (EnvGui as TEnvGuiOptions).Desktop.EditorToolBarOptions;
-  Opts.Assign(FLocalOptions);
-end;
+procedure TEditorToolbarOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        EnvOpt : TEnvironmentOptions
+        EnvGui : TIDESubOptions
+        Opts : TEditorToolBarOptions
+    EnvOpt := AOptions as TEnvironmentOptions
+    EnvGui := EnvOpt . GetSubConfigObj ( TEnvGuiOptions )
+    Opts := ( EnvGui as TEnvGuiOptions ) . Desktop . EditorToolBarOptions
+    Opts . Assign ( FLocalOptions )
 
-class function TEditorToolbarOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TEnvironmentOptions;
-end;
+class function TEditorToolbarOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TEnvironmentOptions
 
-procedure TEditorToolbarOptionsFrame.cbCoolBarVisibleClick(Sender: TObject);
-var
-  chk: Boolean;
-begin
-  chk := (Sender as TCheckBox).Checked;
-  FLocalOptions.Visible := chk;
-  // Disable controls when toolbar is hidden.
-  cbPos.Enabled := chk;
-  bConfig.Enabled := chk;
-  bDefaultToolbar.Enabled := chk;
-end;
+procedure TEditorToolbarOptionsFrame . cbCoolBarVisibleClick ( Sender : TObject ):
+    var
+        chk : Boolean
+    chk := ( Sender as TCheckBox ) . Checked
+    FLocalOptions . Visible := chk
+    // Disable controls when toolbar is hidden.
+    cbPos . Enabled := chk
+    bConfig . Enabled := chk
+    bDefaultToolbar . Enabled := chk
 
-procedure TEditorToolbarOptionsFrame.cbPosChange(Sender: TObject);
-begin
-  DebugLn(['TEditorToolbarOptionsFrame.cbPosChange: cbPos.ItemIndex=', cbPos.ItemIndex]);
-  if cbPos.ItemIndex >= 0 then
-    FLocalOptions.Position := sPosValues[cbPos.ItemIndex];
-end;
+procedure TEditorToolbarOptionsFrame . cbPosChange ( Sender : TObject ):
+    DebugLn ( [ 'TEditorToolbarOptionsFrame.cbPosChange: cbPos.ItemIndex=' , cbPos . ItemIndex ] )
+    if cbPos . ItemIndex >= 0 then:
+        FLocalOptions . Position := sPosValues [ cbPos . ItemIndex ]
 
-constructor TEditorToolbarOptionsFrame.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FLocalOptions := TEditorToolBarOptions.Create;
-end;
+constructor TEditorToolbarOptionsFrame . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FLocalOptions := TEditorToolBarOptions . Create
 
-destructor TEditorToolbarOptionsFrame.Destroy;
-begin
-  FreeAndNil(FLocalOptions);
-  inherited Destroy;
-end;
+destructor TEditorToolbarOptionsFrame . Destroy:
+    FreeAndNil ( FLocalOptions )
+    inherited Destroy
 
-procedure TEditorToolbarOptionsFrame.bConfigClick(Sender: TObject);
-begin
-  if ShowToolBarConfig(FLocalOptions.ButtonNames) = mrOK then
-    ;  // Do Nothing, changed options were copied.
-end;
+procedure TEditorToolbarOptionsFrame . bConfigClick ( Sender : TObject ):
+    if ShowToolBarConfig ( FLocalOptions . ButtonNames ) = mrOK then:
+    // Do Nothing, changed options were copied.
 
-procedure TEditorToolbarOptionsFrame.bDefaultToolbarClick(Sender: TObject);
-begin
-  FLocalOptions.CreateDefaults;
-end;
-
+procedure TEditorToolbarOptionsFrame . bDefaultToolbarClick ( Sender : TObject ):
+    FLocalOptions . CreateDefaults
 
 initialization
-  RegisterIDEOptionsEditor(GroupEnvironment, TEditorToolbarOptionsFrame, EnvOptionsEditorToolbar);
+RegisterIDEOptionsEditor ( GroupEnvironment , TEditorToolbarOptionsFrame , EnvOptionsEditorToolbar )
 
 end.
-

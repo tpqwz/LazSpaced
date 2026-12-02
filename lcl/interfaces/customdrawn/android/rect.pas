@@ -14,22 +14,20 @@
  * limitations under the License.
  *}
 
-unit rect;
+unit rect
 
 interface
 
-uses ctypes;
+uses ctypes
 
 type
-  PARect = ^ARect;
-  ARect = packed record
-    left : cint32;
-    top : cint32;
-    right : cint32;
-    bottom : cint32;
-  end;
+    PARect = ^ ARect
+    ARect = packed record:
+        left : cint32
+        top : cint32
+        right : cint32
+        bottom : cint32
 
 implementation
 
 end.
-

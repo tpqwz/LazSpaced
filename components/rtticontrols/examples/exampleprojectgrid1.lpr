@@ -1,15 +1,12 @@
-program ExampleProjectGrid1;
+program ExampleProjectGrid1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { add your units here }, ExampleGrid1;
+    // this includes the LCL widgetset
+    { add your units here }
+    uses Interfaces , Forms , ExampleGrid1
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

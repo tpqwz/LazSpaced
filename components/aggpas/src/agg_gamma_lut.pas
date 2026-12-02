@@ -24,255 +24,188 @@
 // 16.01.2006-Milano: Unit port establishment
 //
 { agg_gamma_lut.pas }
-unit
- agg_gamma_lut ;
+unit agg_gamma_lut
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- Math ,
- agg_basics ,
- agg_pixfmt ;
+uses Math , agg_basics , agg_pixfmt
 
 { TYPES DEFINITION }
 type
- gamma_lut = object(gamma )
-   gamma_shift ,
-   gamma_size  ,
-   gamma_mask  ,
+    gamma_lut = object ( gamma ):
+        gamma_shift , gamma_size , gamma_mask , hi_res_shift , hi_res_size , hi_res_mask , HiResT , LoResT : unsigned
 
-   hi_res_shift ,
-   hi_res_size  ,
-   hi_res_mask  ,
+        m_gamma : double
 
-   HiResT ,
-   LoResT : unsigned;
+        m_dir_gamma , m_inv_gamma : int8u_ptr
 
-   m_gamma : double;
+        constructor Construct_ ( GammaShift : unsigned = 8 ; HiResShift : unsigned = 8 )
+        constructor Construct ( g : double ; GammaShift : unsigned = 8 ; HiResShift : unsigned = 8 )
+        destructor Destruct
 
-   m_dir_gamma ,
-   m_inv_gamma : int8u_ptr;
+        procedure gamma_ ( g : double )
+        function _gamma : double
 
-   constructor Construct_(GammaShift : unsigned = 8; HiResShift : unsigned = 8 );
-   constructor Construct (g : double; GammaShift : unsigned = 8; HiResShift : unsigned = 8 );
-   destructor  Destruct;
+        function dir ( v : unsigned ) : unsigned; virtual;
+        function inv ( v : unsigned ) : unsigned; virtual;
 
-   procedure gamma_(g : double );
-   function  _gamma : double;
+    { GLOBAL PROCEDURES }
 
-   function dir(v : unsigned ) : unsigned; virtual;
-   function inv(v : unsigned ) : unsigned; virtual;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor gamma_lut.Construct_;
-var
- i : unsigned;
+constructor gamma_lut . Construct_:
+    var
+        i : unsigned
 
-begin
- gamma_shift:=GammaShift;
- gamma_size :=1 shl gamma_shift;
- gamma_mask :=gamma_size - 1;
+    gamma_shift := GammaShift
+    gamma_size := 1 shl gamma_shift
+    gamma_mask := gamma_size - 1
 
- hi_res_shift:=HiResShift;
- hi_res_size :=1 shl hi_res_shift;
- hi_res_mask :=hi_res_size - 1;
+    hi_res_shift := HiResShift
+    hi_res_size := 1 shl hi_res_shift
+    hi_res_mask := hi_res_size - 1
 
- HiResT:=hi_res_shift div 8;
- LoResT:=gamma_shift div 8;
+    HiResT := hi_res_shift div 8
+    LoResT := gamma_shift div 8
 
- agg_getmem(pointer(m_dir_gamma ) ,gamma_size * HiResT );
- agg_getmem(pointer(m_inv_gamma ) ,hi_res_size * LoResT );
- 
-// dir_gamma
- for i:=0 to gamma_size - 1 do
-  try
-   case HiResT of
-    1 :
-     int8u_ptr(ptrcomp(m_dir_gamma ) + i * HiResT )^:=
-      int8u(i shl (hi_res_shift - gamma_shift ) );
+    agg_getmem ( pointer ( m_dir_gamma ) , gamma_size * HiResT )
+    agg_getmem ( pointer ( m_inv_gamma ) , hi_res_size * LoResT )
 
-    2 :
-     int16u_ptr(ptrcomp(m_dir_gamma ) + i * HiResT )^:=
-      int16u(i shl (hi_res_shift - gamma_shift ) );
+    // dir_gamma
+    for i := 0 to gamma_size - 1 do:
+        try:
+            case HiResT of:
+                1:
+                    int8u_ptr ( ptrcomp ( m_dir_gamma ) + i * HiResT ) ^ := int8u ( i shl ( hi_res_shift - gamma_shift ) )
 
-    4 :
-     int32u_ptr(ptrcomp(m_dir_gamma ) + i * HiResT )^:=
-      int32u(i shl (hi_res_shift - gamma_shift ) );
+                2:
+                    int16u_ptr ( ptrcomp ( m_dir_gamma ) + i * HiResT ) ^ := int16u ( i shl ( hi_res_shift - gamma_shift ) )
 
-   end;
-  except
-  end;
+                4:
+                    int32u_ptr ( ptrcomp ( m_dir_gamma ) + i * HiResT ) ^ := int32u ( i shl ( hi_res_shift - gamma_shift ) )
 
-// inv_gamma
- for i:=0 to hi_res_size - 1 do
-  try
-   case LoResT of
-    1 :
-     int8u_ptr(ptrcomp(m_inv_gamma ) + i * LoResT )^:=
-      int8u(i shr (hi_res_shift - gamma_shift ) );
+        except:
 
-    2 :
-     int16u_ptr(ptrcomp(m_inv_gamma ) + i * LoResT )^:=
-      int16u(i shr (hi_res_shift - gamma_shift ) );
+    // inv_gamma
+    for i := 0 to hi_res_size - 1 do:
+        try:
+            case LoResT of:
+                1:
+                    int8u_ptr ( ptrcomp ( m_inv_gamma ) + i * LoResT ) ^ := int8u ( i shr ( hi_res_shift - gamma_shift ) )
 
-    4 :
-     int32u_ptr(ptrcomp(m_inv_gamma ) + i * LoResT )^:=
-      int32u(i shr (hi_res_shift - gamma_shift ) );
+                2:
+                    int16u_ptr ( ptrcomp ( m_inv_gamma ) + i * LoResT ) ^ := int16u ( i shr ( hi_res_shift - gamma_shift ) )
 
-   end;
-  except
-  end;
+                4:
+                    int32u_ptr ( ptrcomp ( m_inv_gamma ) + i * LoResT ) ^ := int32u ( i shr ( hi_res_shift - gamma_shift ) )
 
-end;
+        except:
 
 { CONSTRUCT }
-constructor gamma_lut.Construct;
-begin
- gamma_shift:=GammaShift;
- gamma_size :=1 shl gamma_shift;
- gamma_mask :=gamma_size - 1;
+constructor gamma_lut . Construct:
+    gamma_shift := GammaShift
+    gamma_size := 1 shl gamma_shift
+    gamma_mask := gamma_size - 1
 
- hi_res_shift:=HiResShift;
- hi_res_size :=1 shl hi_res_shift;
- hi_res_mask :=hi_res_size - 1;
+    hi_res_shift := HiResShift
+    hi_res_size := 1 shl hi_res_shift
+    hi_res_mask := hi_res_size - 1
 
- HiResT:=hi_res_shift div 8;
- LoResT:=gamma_shift div 8;
+    HiResT := hi_res_shift div 8
+    LoResT := gamma_shift div 8
 
- m_gamma:=1;
+    m_gamma := 1
 
- agg_getmem(pointer(m_dir_gamma ) ,gamma_size * HiResT );
- agg_getmem(pointer(m_inv_gamma ) ,hi_res_size * LoResT );
+    agg_getmem ( pointer ( m_dir_gamma ) , gamma_size * HiResT )
+    agg_getmem ( pointer ( m_inv_gamma ) , hi_res_size * LoResT )
 
- gamma_(g );
-
-end;
+    gamma_ ( g )
 
 { DESTRUCT }
-destructor gamma_lut.Destruct;
-begin
- agg_freemem(pointer(m_dir_gamma ) ,gamma_size * HiResT );
- agg_freemem(pointer(m_inv_gamma ) ,hi_res_size * LoResT );
-
-end;
+destructor gamma_lut . Destruct:
+    agg_freemem ( pointer ( m_dir_gamma ) , gamma_size * HiResT )
+    agg_freemem ( pointer ( m_inv_gamma ) , hi_res_size * LoResT )
 
 { GAMMA_ }
-procedure gamma_lut.gamma_;
-var
- i : unsigned;
+procedure gamma_lut . gamma_:
+    var
+        i : unsigned
 
- inv_g : double;
+        inv_g : double
 
-begin
- m_gamma:=g;
+    m_gamma := g
 
-// dir_gamma
- for i:=0 to gamma_size - 1 do
-  try
-   case HiResT of
-    1 :
-     int8u_ptr(ptrcomp(m_dir_gamma ) + i * HiResT )^:=
-      int8u(trunc(Power(i / gamma_mask ,m_gamma ) * hi_res_mask + 0.5 ) );
+    // dir_gamma
+    for i := 0 to gamma_size - 1 do:
+        try:
+            case HiResT of:
+                1:
+                    int8u_ptr ( ptrcomp ( m_dir_gamma ) + i * HiResT ) ^ := int8u ( trunc ( Power ( i / gamma_mask , m_gamma ) * hi_res_mask + 0.5 ) )
 
-    2 :
-     int16u_ptr(ptrcomp(m_dir_gamma ) + i * HiResT )^:=
-      int16u(trunc(Power(i / gamma_mask ,m_gamma ) * hi_res_mask + 0.5 ) );
+                2:
+                    int16u_ptr ( ptrcomp ( m_dir_gamma ) + i * HiResT ) ^ := int16u ( trunc ( Power ( i / gamma_mask , m_gamma ) * hi_res_mask + 0.5 ) )
 
-    4 :
-     int32u_ptr(ptrcomp(m_dir_gamma ) + i * HiResT )^:=
-      int32u(trunc(Power(i / gamma_mask ,m_gamma ) * hi_res_mask + 0.5 ) );
+                4:
+                    int32u_ptr ( ptrcomp ( m_dir_gamma ) + i * HiResT ) ^ := int32u ( trunc ( Power ( i / gamma_mask , m_gamma ) * hi_res_mask + 0.5 ) )
 
-   end;
-  except
-  end;
+        except:
 
-// inv_gamma
- if g = 0 then
-  fillchar(m_inv_gamma^ ,hi_res_size * LoResT ,0 )
+    // inv_gamma
+    if g = 0 then:
+        fillchar ( m_inv_gamma ^ , hi_res_size * LoResT , 0 )
+    else:
+        inv_g := 1 / g
 
- else
-  begin
-   inv_g:=1 / g;
+        for i := 0 to hi_res_size - 1 do:
+            try:
+                case LoResT of:
+                    1:
+                        int8u_ptr ( ptrcomp ( m_inv_gamma ) + i * LoResT ) ^ := int8u ( trunc ( Power ( i / hi_res_mask , inv_g ) * gamma_mask + 0.5 ) )
 
-   for i:=0 to hi_res_size - 1 do
-    try
-     case LoResT of
-      1 :
-       int8u_ptr(ptrcomp(m_inv_gamma ) + i * LoResT )^:=
-        int8u(trunc(Power(i / hi_res_mask ,inv_g ) * gamma_mask + 0.5 ) );
+                    2:
+                        int16u_ptr ( ptrcomp ( m_inv_gamma ) + i * LoResT ) ^ := int16u ( trunc ( Power ( i / hi_res_mask , inv_g ) * gamma_mask + 0.5 ) )
 
-      2 :
-       int16u_ptr(ptrcomp(m_inv_gamma ) + i * LoResT )^:=
-        int16u(trunc(Power(i / hi_res_mask ,inv_g ) * gamma_mask + 0.5 ) );
+                    4:
+                        int32u_ptr ( ptrcomp ( m_inv_gamma ) + i * LoResT ) ^ := int32u ( trunc ( Power ( i / hi_res_mask , inv_g ) * gamma_mask + 0.5 ) )
 
-      4 :
-       int32u_ptr(ptrcomp(m_inv_gamma ) + i * LoResT )^:=
-        int32u(trunc(Power(i / hi_res_mask ,inv_g ) * gamma_mask + 0.5 ) );
-
-     end;
-    except
-    end;
-
-  end;
-
-end;
+            except:
 
 { _GAMMA }
-function gamma_lut._gamma : double;
-begin
- result:=m_gamma;
-
-end;
+function gamma_lut . _gamma : double:
+    result := m_gamma
 
 { DIR }
-function gamma_lut.dir;
-begin
- case HiResT of
-  1 :
-   result:=int8u_ptr(ptrcomp(m_dir_gamma ) + v * HiResT )^;
+function gamma_lut . dir:
+    case HiResT of:
+        1:
+            result := int8u_ptr ( ptrcomp ( m_dir_gamma ) + v * HiResT ) ^
 
-  2 :
-   result:=int16u_ptr(ptrcomp(m_dir_gamma ) + v * HiResT )^;
+        2:
+            result := int16u_ptr ( ptrcomp ( m_dir_gamma ) + v * HiResT ) ^
 
-  4 :
-   result:=int32u_ptr(ptrcomp(m_dir_gamma ) + v * HiResT )^;
+        4:
+            result := int32u_ptr ( ptrcomp ( m_dir_gamma ) + v * HiResT ) ^
 
-  else
-   result:=0;
-
- end;
-
-end;
+        else:
+            result := 0
 
 { INV }
-function gamma_lut.inv;
-begin
- case LoResT of
-  1 :
-   result:=int8u_ptr(ptrcomp(m_inv_gamma ) + v * LoResT )^;
+function gamma_lut . inv:
+    case LoResT of:
+        1:
+            result := int8u_ptr ( ptrcomp ( m_inv_gamma ) + v * LoResT ) ^
 
-  2 :
-   result:=int16u_ptr(ptrcomp(m_inv_gamma ) + v * LoResT )^;
+        2:
+            result := int16u_ptr ( ptrcomp ( m_inv_gamma ) + v * LoResT ) ^
 
-  4 :
-   result:=int32u_ptr(ptrcomp(m_inv_gamma ) + v * LoResT )^;
+        4:
+            result := int32u_ptr ( ptrcomp ( m_inv_gamma ) + v * LoResT ) ^
 
-  else
-   result:=0;
+        else:
+            result := 0
 
- end;
-
-end;
-
-END.
-
+end.

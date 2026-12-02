@@ -23,61 +23,50 @@
   Abstract:
     Demonstrates how to change the types of the variables of a class.
 }
-program retypepublishedvars;
+program retypepublishedvars:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils,
-  // LazUtils
-  AvgLvlTree,
-  // CodeTools
-  CodeCache, CodeToolManager, CodeToolsStructs;
+    // LazUtils
+    // CodeTools
+    uses SysUtils , AvgLvlTree , CodeCache , CodeToolManager , CodeToolsStructs
 
-const
-  ConfigFilename = 'codetools.config';
-var
-  Code: TCodeBuffer;
-  Filename: String;
-  ListOfTypes: TStringToStringTree;
-begin
-  if (ParamCount>=1) and (Paramcount<>3) then begin
-    writeln('Usage:');
-    writeln('  ',ParamStr(0));
-    writeln('  ',ParamStr(0),' <filename.pas>');
-  end;
+    const
+        ConfigFilename = 'codetools.config'
+    var
+        Code : TCodeBuffer
+        Filename : String
+        ListOfTypes : TStringToStringTree
+    if ( ParamCount >= 1 ) and ( Paramcount <> 3 ) then:
+        writeln ( 'Usage:' )
+        writeln ( ' ' , ParamStr ( 0 ) )
+        writeln ( ' ' , ParamStr ( 0 ) , ' <filename.pas>' )
 
-  try
-    CodeToolBoss.SimpleInit(ConfigFilename);
-    
-    Filename:=ExpandFileName('scanexamples'+PathDelim+'publishedvars.pas');
-    
-    if (ParamCount>=3) then begin
-      Filename:=ExpandFileName(ParamStr(1));
-    end;
+    try:
+        CodeToolBoss . SimpleInit ( ConfigFilename )
 
-    // Step 1: load the file
-    Code:=CodeToolBoss.LoadFile(Filename,false,false);
-    if Code=nil then
-      raise Exception.Create('loading failed '+Filename);
+        Filename := ExpandFileName ( 'scanexamples' + PathDelim + 'publishedvars.pas' )
 
-    // complete code
-    ListOfTypes:=TStringToStringTree.Create(false);
-    ListOfTypes['TExButton']:='TButton';
-    ListOfTypes['TExEdit']:='TEdit';
-    if CodeToolBoss.RetypeClassVariables(Code,'TForm1',ListOfTypes,true)
-    then begin
-      writeln('Sucess:');
-      writeln('=========================');
-      writeln(Code.Source);
-      writeln('=========================');
-    end else begin
-      writeln('RetypeClassVariables failed: ',CodeToolBoss.ErrorMessage);
-    end;
-  except
-    on E: Exception do begin
-      writeln('EXCEPTION: '+E.Message);
-    end;
-  end;
-end.
+        if ( ParamCount >= 3 ) then:
+            Filename := ExpandFileName ( ParamStr ( 1 ) )
 
+        // Step 1: load the file
+        Code := CodeToolBoss . LoadFile ( Filename , false , false )
+        if Code = nil then:
+            raise Exception . Create ( 'loading failed ' + Filename )
+
+        // complete code
+        ListOfTypes := TStringToStringTree . Create ( false )
+        ListOfTypes [ 'TExButton' ] := 'TButton'
+        ListOfTypes [ 'TExEdit' ] := 'TEdit'
+        if CodeToolBoss . RetypeClassVariables ( Code , 'TForm1' , ListOfTypes , true ) then:
+            writeln ( 'Sucess:' )
+            writeln ( '=========================' )
+            writeln ( Code . Source )
+            writeln ( '=========================' )
+        else:
+            writeln ( 'RetypeClassVariables failed: ' , CodeToolBoss . ErrorMessage )
+    except:
+        on E : Exception do:
+            writeln ( 'EXCEPTION: ' + E . Message )

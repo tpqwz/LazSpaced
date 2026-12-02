@@ -22,7 +22,7 @@ the GNU General Public License Version 2 or later (the "GPL")
 See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
-unit Tokens;
+unit Tokens
 
 {
   Enumerates the kinds of words and symbols found in a delphi program
@@ -49,497 +49,204 @@ unit Tokens;
 
 interface
 
-uses
-  SysUtils;
+uses SysUtils
 
 type
-  TWordType = (wtNotAWord,
-    wtReservedWord, wtReservedWordDirective, wtBuiltInConstant, wtBuiltInType,
-    wtIdentifier, wtOperator);
+    TWordType = ( wtNotAWord , wtReservedWord , wtReservedWordDirective , wtBuiltInConstant , wtBuiltInType , wtIdentifier , wtOperator )
 
-  TWordTypeSet = set of TWordType;
+    TWordTypeSet = set of TWordType
 
-  TTokenType =
-    (
     // errors -  should only occur when input is bad, or parser is in error
-    ttPunctuation, // non-aphanum characters - a catch-all category for other symbols
-    ttUnknown, // default category used for unrecognised input
-
+    // non-aphanum characters - a catch-all category for other symbols
+    // default category used for unrecognised input
     // spacing
-    ttReturn,     // CR & LF chars
-    ttWhiteSpace, // spaces & tabs
-    ttComment,    // one of these
-    ttConditionalCompilationRemoved,
-
-
-    ttNumber,        // a numeric constant
-    ttQuotedLiteralString, // 'This is a string'
-    ttSemicolon,     // ;
-    ttColon,         // :
-    ttComma,         // ,
-    ttOpenBracket,       // (
-    ttCloseBracket,      // )
-    ttOpenSquareBracket, // [
-    ttCloseSquareBracket,// ]
-    ttDot,       // .
-    ttHash,      // #
-    ttDoubleDot, // '..' as in '[1 .. 2]'
-    ttAssign,    // :=
-    ttAmpersand, // '&' is used in Asm
-
-    ttIdentifier, // a user-defined name for a var, type, unit, etc
-
+    // CR & LF chars
+    // spaces & tabs
+    // one of these
+    // a numeric constant
+    // 'This is a string'
+    // ;
+    // :
+    // ,
+    // (
+    // )
+    // [
+    // ]
+    // .
+    // #
+    // '..' as in '[1 .. 2]'
+    // :=
+    // '&' is used in Asm
+    // a user-defined name for a var, type, unit, etc
     { built-in keywords }
-    ttArray,
-    ttAsm,
-    ttAsync,
-    ttBegin,
-    ttCase,
-    ttClass,
-    ttConst,
-    ttConstref,
-    ttContains,
-    ttConstructor,
-    ttDestructor,
-    ttDispinterface,
-    ttDo,
-    ttDownto,
-    ttElse,
-    ttEnd,
-    ttEnumerator,
-    ttExcept,
-    ttExports,
-    ttFile,
-    ttFinalization,
-    ttFinally,
-    ttFor,
-    ttFunction,
-    ttGoto,
-    ttIf,
-    ttImplementation,
-    ttInherited,
-    ttInitialization,
-    ttInline,
-    ttInterface,
-    ttLabel,
-    ttLibrary,
-    ttObject,
-    ttOf,
-    ttOperator,
-    ttOut,
-    ttOtherwise,
-    ttPackage,
-    ttPacked,
-    ttProcedure,
-    ttProgram,
-    ttProperty,
-    ttRaise,
-    ttRecord,
-    ttRepeat,
-    ttRequires,
-    ttResourcestring,
-    ttSet,
-    ttSpecialize,
-    ttThen,
-    ttThreadvar,
-    ttTo,
-    ttTry,
-    ttType,
-    ttUnit,
-    ttUntil,
-    ttUses,
-    ttVar,
-    ttWhile,
-    ttWith,
-    ttAt,
-    ttOn,
-
     { reserved words that are directives }
-    ttAbsolute,
-    ttAlign,
-    ttExternal,
-    ttPascal,
-    ttSafecall,
-    ttAbstract,
-    ttFar,
-    ttPrivate,
-    ttStrict,
-    ttStdcall,
-    ttAssembler,
-    ttCompilerproc,
-    ttrtlproc,
-    ttForward,
-    ttProtected,
-    ttStored,
-    ttAutomated,
-    ttIndex,
-    ttPublic,
-    ttVirtual,
-    ttCdecl,
-    ttMessage,
-    ttPublished,
-    ttWrite,
-    ttDefault,
-    ttName,
-    ttRead,
-    ttWriteOnly,
-    ttDispId,
-    ttNear,
-    ttHuge,
-    ttReadOnly,
-    ttDynamic,
-    ttNodefault,
-    ttRegister,
-    ttExport,
-    ttOverride,
-    ttOverload,
-    ttResident,
-    ttLocal,
-    ttImplements,
-    ttReintroduce,
-    ttGeneric,
-    ttCVar,
-    ttNostackframe,
-    ttNoreturn,
-    ttNested,
-    ttVectorcall,
     // used in asm
-    ttOffset,
-    ttPtr,
-    ttVmtOffset,
-    ttDmtOffset,
-
     { Delphi 6 directives }
-    ttDeprecated,
-    ttPlatform,
-
     { delphi.net keywords and directives }
-    ttHelper,
-    ttStatic,
-    ttSealed,
-    ttFinal,
-    ttAdd,
-    ttRemove,
-    ttUnsafe,
-    ttVarArgs,
-
     { delphi 2009 }
-    ttReference,
-
     { Additional Free Pascal directives }
-    ttExperimental,
-    ttUnimplemented,
-    ttInterrupt,
-    ttAlias,
-
     { built-in constants }
-    ttNil,
-    ttTrue,
-    ttFalse,
-
     { built in types }
-    ttBoolean,
-    ttByteBool,
-    ttWordBool,
-    ttLongBool,
-    ttInteger,
-    ttCardinal,
-    ttShortint,
-    ttSmallint,
-    ttLongint,
-    ttInt64,
-    ttByte,
-    ttWord,
-    ttLongword,
-    ttChar,
-    ttWidechar,
-    ttString,
-    ttAnsiString,
-    ttWidestring,
-    ttPchar,
-    ttShortString,
-    ttPShortString,
-    ttAnsiChar,
-    ttPAnsiChar,
-    ttPWideChar,
-    ttUnicodeChar,
-    ttUnicodeString,
-    ttPUnicodeChar,
-    ttUtf8String,
-    ttUtf16String,
-    ttRawByteString,
-    ttPByte,
-    ttSingle,
-    ttDouble,
-    ttExtended,
-    ttReal,
-    ttReal48,
-    ttComp,
-    ttCurrency,
-    ttNativeInt,
-    ttNativeUInt,
-    ttInt8,
-    ttInt16,
-    ttInt32,
-    ttUInt8,
-    ttUInt16,
-    ttUInt32,
-    ttUInt64,
-
-    ttVariant,
-    ttOleVariant,
-
     { operators that are words not symbols }
-    ttAnd,
-    ttAs,
-    ttDiv,
-    ttIn,       // "in" and "not in".
-    ttIs,       // "is" and "is not".
-    ttMod,
-    ttNot,
-    ttOr,
-    ttShl,
-    ttShr,
-    ttXor,
-
+    // "in" and "not in".
+    // "is" and "is not".
     // symbol operators
-    ttAtSign,
-    ttHat,
-    ttTimes,
-    ttFloatDiv,
-    ttExponent,
-    ttPlus,
-    ttMinus,
-    ttEquals,
-    ttGreaterThan,
-    ttLessThan,
-    ttGreaterThanOrEqual,
-    ttLessThanOrEqual,
-    ttNotEqual,
     // FreePascal c-style operators
-    ttPlusAssign,     // +=
-    ttMinusAssign,    // -=
-    ttTimesAssign,    // *=
-    ttFloatDivAssign, // /=
-    ttShl_ll,         // <<
-    ttShr_gg,         // >>
-    ttSetSymDif,
-    ttBackSlash, { legal in char literals }
-
+    // +=
+    // -=
+    // *=
+    // /=
+    // <<
+    // >>
+    { legal in char literals }
     // If, Then, Else, ... in expressions have different formatting rules.
     // to not waste token type slots (we are near the 256 limit) put all in one token type.
     // type assigned on parsing, changing ttIf, ttThen, ttElse, ... to ttMultiWordOperator.
-    ttMultiWordOperator    // ternary operator. if then else,...
-    );
+    // ternary operator. if then else,...
+    TTokenType = ( ttPunctuation , ttUnknown , ttReturn , ttWhiteSpace , ttComment , ttConditionalCompilationRemoved , ttNumber , ttQuotedLiteralString , ttSemicolon , ttColon , ttComma , ttOpenBracket , ttCloseBracket , ttOpenSquareBracket , ttCloseSquareBracket , ttDot , ttHash , ttDoubleDot , ttAssign , ttAmpersand , ttIdentifier , ttArray , ttAsm , ttAsync , ttBegin , ttCase , ttClass , ttConst , ttConstref , ttContains , ttConstructor , ttDestructor , ttDispinterface , ttDo , ttDownto , ttElse , ttEnd , ttEnumerator , ttExcept , ttExports , ttFile , ttFinalization , ttFinally , ttFor , ttFunction , ttGoto , ttIf , ttImplementation , ttInherited , ttInitialization , ttInline , ttInterface , ttLabel , ttLibrary , ttObject , ttOf , ttOperator , ttOut , ttOtherwise , ttPackage , ttPacked , ttProcedure , ttProgram , ttProperty , ttRaise , ttRecord , ttRepeat , ttRequires , ttResourcestring , ttSet , ttSpecialize , ttThen , ttThreadvar , ttTo , ttTry , ttType , ttUnit , ttUntil , ttUses , ttVar , ttWhile , ttWith , ttAt , ttOn , ttAbsolute , ttAlign , ttExternal , ttPascal , ttSafecall , ttAbstract , ttFar , ttPrivate , ttStrict , ttStdcall , ttAssembler , ttCompilerproc , ttrtlproc , ttForward , ttProtected , ttStored , ttAutomated , ttIndex , ttPublic , ttVirtual , ttCdecl , ttMessage , ttPublished , ttWrite , ttDefault , ttName , ttRead , ttWriteOnly , ttDispId , ttNear , ttHuge , ttReadOnly , ttDynamic , ttNodefault , ttRegister , ttExport , ttOverride , ttOverload , ttResident , ttLocal , ttImplements , ttReintroduce , ttGeneric , ttCVar , ttNostackframe , ttNoreturn , ttNested , ttVectorcall , ttOffset , ttPtr , ttVmtOffset , ttDmtOffset , ttDeprecated , ttPlatform , ttHelper , ttStatic , ttSealed , ttFinal , ttAdd , ttRemove , ttUnsafe , ttVarArgs , ttReference , ttExperimental , ttUnimplemented , ttInterrupt , ttAlias , ttNil , ttTrue , ttFalse , ttBoolean , ttByteBool , ttWordBool , ttLongBool , ttInteger , ttCardinal , ttShortint , ttSmallint , ttLongint , ttInt64 , ttByte , ttWord , ttLongword , ttChar , ttWidechar , ttString , ttAnsiString , ttWidestring , ttPchar , ttShortString , ttPShortString , ttAnsiChar , ttPAnsiChar , ttPWideChar , ttUnicodeChar , ttUnicodeString , ttPUnicodeChar , ttUtf8String , ttUtf16String , ttRawByteString , ttPByte , ttSingle , ttDouble , ttExtended , ttReal , ttReal48 , ttComp , ttCurrency , ttNativeInt , ttNativeUInt , ttInt8 , ttInt16 , ttInt32 , ttUInt8 , ttUInt16 , ttUInt32 , ttUInt64 , ttVariant , ttOleVariant , ttAnd , ttAs , ttDiv , ttIn , ttIs , ttMod , ttNot , ttOr , ttShl , ttShr , ttXor , ttAtSign , ttHat , ttTimes , ttFloatDiv , ttExponent , ttPlus , ttMinus , ttEquals , ttGreaterThan , ttLessThan , ttGreaterThanOrEqual , ttLessThanOrEqual , ttNotEqual , ttPlusAssign , ttMinusAssign , ttTimesAssign , ttFloatDivAssign , ttShl_ll , ttShr_gg , ttSetSymDif , ttBackSlash , ttMultiWordOperator )
 
-  TTokenTypeSet = set of TTokenType;
+    TTokenTypeSet = set of TTokenType
 
 const
-  TextualWordTypes: TWordTypeSet =
-    [wtReservedWord, wtReservedWordDirective,
-    wtBuiltInConstant, wtOperator, wtBuiltInType, wtIdentifier];
+    TextualWordTypes : TWordTypeSet = [ wtReservedWord , wtReservedWordDirective , wtBuiltInConstant , wtOperator , wtBuiltInType , wtIdentifier ]
 
-  // identifiers can use these word categories
-  IdentifierTypes: TWordTypeSet = [wtReservedWordDirective,
-    wtBuiltInType, wtBuiltInConstant, wtIdentifier];
+    // identifiers can use these word categories
+    IdentifierTypes : TWordTypeSet = [ wtReservedWordDirective , wtBuiltInType , wtBuiltInConstant , wtIdentifier ]
 
-  // a literal string must start with ', # or ^
-  LiteralStringStarters: TTokenTypeSet = [ttQuotedLiteralString, ttHat, ttHash];
+    // a literal string must start with ', # or ^
+    LiteralStringStarters : TTokenTypeSet = [ ttQuotedLiteralString , ttHat , ttHash ]
 
-  { all tokens spelled with a-z }
-  TextualTokens: TTokenTypeSet   = [ttIdentifier .. ttXor];
-  IdentiferTokens: TTokenTypeSet = [ttIdentifier .. ttXor];
+    { all tokens spelled with a-z }
+    TextualTokens : TTokenTypeSet = [ ttIdentifier .. ttXor ]
+    IdentiferTokens : TTokenTypeSet = [ ttIdentifier .. ttXor ]
 
-  { same as above, with numbers added }
-  TextOrNumberTokens: TTokenTypeSet = [ttNumber, ttIdentifier .. ttXor];
+    { same as above, with numbers added }
+    TextOrNumberTokens : TTokenTypeSet = [ ttNumber , ttIdentifier .. ttXor ]
 
-  BracketTokens: TTokenTypeSet =
-    [ttOpenBracket, ttCloseBracket, ttOpenSquareBracket, ttCloseSquareBracket];
-  OpenBrackets: TTokenTypeSet  = [ttOpenBracket, ttOpenSquareBracket];
-  CloseBrackets: TTokenTypeSet = [ttCloseBracket, ttCloseSquareBracket];
+    BracketTokens : TTokenTypeSet = [ ttOpenBracket , ttCloseBracket , ttOpenSquareBracket , ttCloseSquareBracket ]
+    OpenBrackets : TTokenTypeSet = [ ttOpenBracket , ttOpenSquareBracket ]
+    CloseBrackets : TTokenTypeSet = [ ttCloseBracket , ttCloseSquareBracket ]
 
+    NotSolidTokens : TTokenTypeSet = [ ttWhiteSpace , ttComment , ttReturn , ttConditionalCompilationRemoved ]
 
-  NotSolidTokens: TTokenTypeSet =
-    [ttWhiteSpace, ttComment, ttReturn, ttConditionalCompilationRemoved];
+    { procedure can have local declarations of vars, const and yes, types }
+    Declarations : TTokenTypeSet = [ ttConst , ttResourceString , ttVar , ttThreadVar , ttType , ttLabel , ttExports ]
 
-  { procedure can have local declarations of vars, const and yes, types }
-  Declarations: TTokenTypeSet =
-    [ttConst, ttResourceString, ttVar, ttThreadVar, ttType, ttLabel, ttExports];
+    ParamTypes : TTokenTypeSet = [ ttVar , ttConst , ttConstref , ttOut ]
 
-  ParamTypes: TTokenTypeSet = [ttVar, ttConst, ttConstref, ttOut];
+    BlockOutdentWords : TTokenTypeSet = [ ttVar , ttThreadVar , ttConst , ttResourceString , ttType , ttLabel , ttBegin , ttEnd , ttTry , ttFinally , ttExcept , ttWhile , ttFor , ttRepeat , ttUntil , ttWith , ttAsm , ttCase , ttInitialization , ttFinalization ]
 
-  BlockOutdentWords: TTokenTypeSet =
-    [ttVar, ttThreadVar, ttConst, ttResourceString, ttType, ttLabel,
-    ttBegin, ttEnd, ttTry, ttFinally, ttExcept,
-    ttWhile, ttFor, ttRepeat, ttUntil, ttWith,
-    ttAsm, ttCase, ttInitialization, ttFinalization];
+    { prior statement don't need ';' }
+    BlockExitWords : TTokenTypeSet = [ ttTo , ttThen , ttElse , ttEnd , ttDo , ttUntil , ttFinally , ttExcept , ttOtherwise ]
 
-  { prior statement don't need ';' }
-  BlockExitWords: TTokenTypeSet = [ttTo, ttThen, ttElse, ttEnd, ttDo, ttUntil,
-    ttFinally, ttExcept, ttOtherwise];
-
-  PropertyDirectives: TTokenTypeSet =
     { the basics }
-    [ttRead, ttWrite,
     { the advanced stuff  }
-    ttStored, ttDefault, ttNoDefault, ttImplements,
     { for COM interface properties }
-    ttReadOnly, ttWriteOnly, ttDispId,
     // hints
-    ttDeprecated, ttLibrary, ttPlatform,
     // free pascal hints
-    ttExperimental, ttUnimplemented,
-
     // Delphi.Net
-    ttAdd, ttRemove
-    ];
+    PropertyDirectives : TTokenTypeSet = [ ttRead , ttWrite , ttStored , ttDefault , ttNoDefault , ttImplements , ttReadOnly , ttWriteOnly , ttDispId , ttDeprecated , ttLibrary , ttPlatform , ttExperimental , ttUnimplemented , ttAdd , ttRemove ]
 
-  ExportDirectives: TTokenTypeSet = [ttIndex, ttName];
+    ExportDirectives : TTokenTypeSet = [ ttIndex , ttName ]
 
-  VariableDirectives: TTokenTypeSet = [ttAbsolute, ttDeprecated, ttLibrary, ttPlatform,
-                                       ttExperimental, ttUnimplemented, ttCVar];
+    VariableDirectives : TTokenTypeSet = [ ttAbsolute , ttDeprecated , ttLibrary , ttPlatform , ttExperimental , ttUnimplemented , ttCVar ]
 
-  ClassVisibility: TTokenTypeSet =
-    [ttPrivate, ttProtected, ttPublic, ttPublished, ttAutomated];
+    ClassVisibility : TTokenTypeSet = [ ttPrivate , ttProtected , ttPublic , ttPublished , ttAutomated ]
 
-  ProcedureDirectives: TTokenTypeSet = [ttExternal, ttPascal, ttSafecall, ttAbstract,
-    ttFar, ttStdcall, ttAssembler, ttInline, ttCompilerproc, ttrtlproc, ttForward,
-    ttVirtual, ttCdecl, ttMessage, ttName, ttRegister, ttDispId,
-    ttNear, ttDynamic, ttExport, ttOverride, ttResident, ttLocal,
-    ttOverload, ttReintroduce,
-    ttDeprecated, ttLibrary, ttPlatform, ttExperimental, ttUnimplemented,
-    ttStatic, ttFinal, ttVarArgs, ttUnsafe, ttEnumerator, ttNostackframe, ttInterrupt,
-    ttPublic, ttVectorcall, ttHuge, ttNoreturn, ttAsync, ttCVar];
+    ProcedureDirectives : TTokenTypeSet = [ ttExternal , ttPascal , ttSafecall , ttAbstract , ttFar , ttStdcall , ttAssembler , ttInline , ttCompilerproc , ttrtlproc , ttForward , ttVirtual , ttCdecl , ttMessage , ttName , ttRegister , ttDispId , ttNear , ttDynamic , ttExport , ttOverride , ttResident , ttLocal , ttOverload , ttReintroduce , ttDeprecated , ttLibrary , ttPlatform , ttExperimental , ttUnimplemented , ttStatic , ttFinal , ttVarArgs , ttUnsafe , ttEnumerator , ttNostackframe , ttInterrupt , ttPublic , ttVectorcall , ttHuge , ttNoreturn , ttAsync , ttCVar ]
 
-  ClassDirectives: TTokenTypeSet =
-    [ttPrivate, ttProtected, ttPublic, ttPublished, ttAutomated, ttStrict];
-  HintDirectives: TTokenTypeSet  = [ttDeprecated, ttLibrary, ttPlatform, ttCVar,
-                                    ttExperimental, ttUnimplemented, ttStatic];
+    ClassDirectives : TTokenTypeSet = [ ttPrivate , ttProtected , ttPublic , ttPublished , ttAutomated , ttStrict ]
+    HintDirectives : TTokenTypeSet = [ ttDeprecated , ttLibrary , ttPlatform , ttCVar , ttExperimental , ttUnimplemented , ttStatic ]
 
-  AllProcDirectives: TTokenTypeSet = [];
+    AllProcDirectives : TTokenTypeSet = [ ]
 
-  AllDirectives: TTokenTypeSet =
-  [ttAbsolute, ttExternal, ttPascal, ttSafecall,
-    ttAbstract, ttFar, ttPrivate, ttStdcall, ttAssembler, ttForward,
-    ttProtected, ttStored, ttAutomated, ttIndex, ttPublic,
-    ttVirtual, ttCdecl, ttMessage, ttPublished, ttWrite,
-    ttDefault, ttName, ttRead, ttWriteOnly, ttDispId,
-    ttNear, ttReadOnly, ttDynamic, ttNoDefault, ttRegister,
-    ttExport, ttOverride, ttOverload, ttResident, ttLocal,
-    ttImplements, ttReintroduce,
-    ttLibrary, ttPlatform, ttStatic, ttFinal, ttVarArgs, ttCVar, ttVectorcall,ttHuge];
+    AllDirectives : TTokenTypeSet = [ ttAbsolute , ttExternal , ttPascal , ttSafecall , ttAbstract , ttFar , ttPrivate , ttStdcall , ttAssembler , ttForward , ttProtected , ttStored , ttAutomated , ttIndex , ttPublic , ttVirtual , ttCdecl , ttMessage , ttPublished , ttWrite , ttDefault , ttName , ttRead , ttWriteOnly , ttDispId , ttNear , ttReadOnly , ttDynamic , ttNoDefault , ttRegister , ttExport , ttOverride , ttOverload , ttResident , ttLocal , ttImplements , ttReintroduce , ttLibrary , ttPlatform , ttStatic , ttFinal , ttVarArgs , ttCVar , ttVectorcall , ttHuge ]
 
-  ProcedureWords: TTokenTypeSet = [ttProcedure, ttFunction, ttConstructor, ttDestructor, ttOperator];
+    ProcedureWords : TTokenTypeSet = [ ttProcedure , ttFunction , ttConstructor , ttDestructor , ttOperator ]
 
-  StructuredTypeWords: TTokenTypeSet =
-    [ttClass, ttObject, ttInterface, ttDispinterface, ttRecord];
-  ObjectTypeWords: TTokenTypeSet     = [ttClass, ttObject, ttInterface, ttDispinterface];
+    StructuredTypeWords : TTokenTypeSet = [ ttClass , ttObject , ttInterface , ttDispinterface , ttRecord ]
+    ObjectTypeWords : TTokenTypeSet = [ ttClass , ttObject , ttInterface , ttDispinterface ]
 
-  InterfaceWords: TTokenTypeSet = [ttInterface, ttDispinterface];
+    InterfaceWords : TTokenTypeSet = [ ttInterface , ttDispinterface ]
 
-  ConstWords: TTokenTypeSet = [ttConst, ttResourceString];
+    ConstWords : TTokenTypeSet = [ ttConst , ttResourceString ]
 
-  StructStatementWords: TTokenTypeSet = [ttBegin, ttAsm,
-    ttIf, ttCase, ttRepeat, ttWhile, ttFor, ttWith, ttTry];
+    StructStatementWords : TTokenTypeSet = [ ttBegin , ttAsm , ttIf , ttCase , ttRepeat , ttWhile , ttFor , ttWith , ttTry ]
 
-  VariantTypes: TTokenTypeSet = [ttVariant, ttOleVariant];
+    VariantTypes : TTokenTypeSet = [ ttVariant , ttOleVariant ]
 
-  Operators: TTokenTypeSet = [ttAnd .. ttSetSymDif, ttEnumerator];
+    Operators : TTokenTypeSet = [ ttAnd .. ttSetSymDif , ttEnumerator ]
 
-  { these words are
+    { these words are
   - operators
   - can be unary
   - have no alphabet chars in them }
-  PossiblyUnarySymbolOperators: TTokenTypeSet = [ttAtSign, ttHat, ttPlus, ttMinus];
+    PossiblyUnarySymbolOperators : TTokenTypeSet = [ ttAtSign , ttHat , ttPlus , ttMinus ]
 
-  RelationalOperators: TTokenTypeSet = [
-    ttIn, ttIs, ttAs, ttGreaterThan,
-    ttLessThan, ttGreaterThanOrEqual, ttLessThanOrEqual, ttEquals,
-    ttNotEqual, ttSetSymDif];
+    RelationalOperators : TTokenTypeSet = [ ttIn , ttIs , ttAs , ttGreaterThan , ttLessThan , ttGreaterThanOrEqual , ttLessThanOrEqual , ttEquals , ttNotEqual , ttSetSymDif ]
 
-  AddOperators: TTokenTypeSet = [ttPlus, ttMinus, ttOr, ttXor];
+    AddOperators : TTokenTypeSet = [ ttPlus , ttMinus , ttOr , ttXor ]
 
-  MulOperators: TTokenTypeSet = [ttTimes, ttFloatDiv, ttDiv, ttMod, ttAnd, ttShl, ttShr, ttExponent, ttShl_ll,ttShr_gg];
+    MulOperators : TTokenTypeSet = [ ttTimes , ttFloatDiv , ttDiv , ttMod , ttAnd , ttShl , ttShr , ttExponent , ttShl_ll , ttShr_gg ]
 
-  SingleSpaceOperators = [
     // some unary operators
-    ttNot,
     // all operators that are always binary
-    ttAnd, ttAs, ttDiv, ttIn, ttIs, ttMod, ttOr, ttShl, ttShr, ttXor,
-    ttTimes, ttFloatDiv, ttExponent, ttEquals, ttGreaterThan, ttLessThan,
-    ttGreaterThanOrEqual, ttLessThanOrEqual, ttNotEqual, ttSetSymDif, ttShl_ll, ttShr_gg];
+    SingleSpaceOperators = [ ttNot , ttAnd , ttAs , ttDiv , ttIn , ttIs , ttMod , ttOr , ttShl , ttShr , ttXor , ttTimes , ttFloatDiv , ttExponent , ttEquals , ttGreaterThan , ttLessThan , ttGreaterThanOrEqual , ttLessThanOrEqual , ttNotEqual , ttSetSymDif , ttShl_ll , ttShr_gg ]
 
-  StringWords: TTokenTypeSet = [ttString, ttAnsiString, ttWideString, ttShortString,
-    ttUnicodeString, ttUtf8String, ttUtf16String, ttRawByteString];
+    StringWords : TTokenTypeSet = [ ttString , ttAnsiString , ttWideString , ttShortString , ttUnicodeString , ttUtf8String , ttUtf16String , ttRawByteString ]
 
-  RealTypes: TTokenTypeSet =
-    [ttReal48, ttReal, ttSingle, ttDouble, ttExtended, ttCurrency, ttComp];
+    RealTypes : TTokenTypeSet = [ ttReal48 , ttReal , ttSingle , ttDouble , ttExtended , ttCurrency , ttComp ]
 
-  OrdTypes: TTokenTypeSet =
-    [ttShortInt, ttSmallInt, ttInteger, ttByte,
-    ttLongInt, ttInt64, ttWord,
-    ttBoolean, ttByteBool, ttWordBool, ttLongBool,
-    ttChar, ttWideChar, ttLongWord, ttPChar, ttCardinal, ttNativeInt, ttNativeUInt,
-    ttInt8, ttInt16, ttInt32, ttUInt8, ttUInt16, ttUInt32, ttUInt64, ttAnsiChar,
-    ttUnicodeChar, ttPAnsiChar, ttPUnicodeChar, ttPWideChar, ttPByte, ttPShortString];
+    OrdTypes : TTokenTypeSet = [ ttShortInt , ttSmallInt , ttInteger , ttByte , ttLongInt , ttInt64 , ttWord , ttBoolean , ttByteBool , ttWordBool , ttLongBool , ttChar , ttWideChar , ttLongWord , ttPChar , ttCardinal , ttNativeInt , ttNativeUInt , ttInt8 , ttInt16 , ttInt32 , ttUInt8 , ttUInt16 , ttUInt32 , ttUInt64 , ttAnsiChar , ttUnicodeChar , ttPAnsiChar , ttPUnicodeChar , ttPWideChar , ttPByte , ttPShortString ]
 
-  UsesWords: TTokenTypeSet = [ttUses, ttRequires, ttContains];
+    UsesWords : TTokenTypeSet = [ ttUses , ttRequires , ttContains ]
 
-  BuiltInConstants: TTokenTypeSet = [ttNil, ttTrue, ttFalse];
-  BuiltInTypes: TTokenTypeSet     = [ttBoolean .. ttOleVariant];
+    BuiltInConstants : TTokenTypeSet = [ ttNil , ttTrue , ttFalse ]
+    BuiltInTypes : TTokenTypeSet = [ ttBoolean .. ttOleVariant ]
 
-  AsmOffsets: TTokenTypeSet = [ttVmtOffset, ttDmtOffset];
+    AsmOffsets : TTokenTypeSet = [ ttVmtOffset , ttDmtOffset ]
 
-  AssignmentDirectives: TTokenTypeSet = [ttAssign, ttPlusAssign, ttMinusAssign, ttTimesAssign, ttFloatDivAssign];
+    AssignmentDirectives : TTokenTypeSet = [ ttAssign , ttPlusAssign , ttMinusAssign , ttTimesAssign , ttFloatDivAssign ]
 
-{ interpret a string as a token }
-procedure TypeOfToken(const psWord: string; out peWordType: TWordType;
-  out peToken: TTokenType); overload;
-function TypeOfToken(const psWord: string): TTokenType; overload;
-function WordTypeOfToken(const peTokenType: TTokenType): TWordType; overload;
-
+    { interpret a string as a token }
+procedure TypeOfToken ( const psWord : string ; out peWordType : TWordType ; out peToken : TTokenType ); overload;
+function TypeOfToken ( const psWord : string ) : TTokenType; overload;
 { back to the string for error message }
-function TokenTypeToString(const peToken: TTokenType): string;
+function WordTypeOfToken ( const peTokenType : TTokenType ) : TWordType; overload;
+function TokenTypeToString ( const peToken : TTokenType ) : string
 
 { similarly for a token set }
-function TokenTypesToString(const peTokens: TTokenTypeSet): string;
-
+function TokenTypesToString ( const peTokens : TTokenTypeSet ) : string
 
 { chars used to make the comment }
-{ these} (* or these *) // or these
+{ these}
+(* or these *)
+// or these
 type
-  TCommentStyle    = (eNotAComment, eDoubleSlash, eBracketStar,
-    eCurlyBrace, eCompilerDirective);
-  TCommentStyleSet = set of TCommentStyle;
+    TCommentStyle = ( eNotAComment , eDoubleSlash , eBracketStar , eCurlyBrace , eCompilerDirective )
+    TCommentStyleSet = set of TCommentStyle
 
 const
-  CURLY_COMMENTS: TCommentStyleSet = [eCurlyBrace, eCompilerDirective];
+    CURLY_COMMENTS : TCommentStyleSet = [ eCurlyBrace , eCompilerDirective ]
 
-
-{ preprocessor symbols }
+    { preprocessor symbols }
 type
-  TPreProcessorSymbolType = (ppNone,
-    ppDefine, ppUndef,
-    ppIfDef, ppIfNotDef, ppIfOpt, ppIfExpr, ppElseIf,
-    ppElse, ppEndIf, ppIfEnd,ppI,ppInclude);
+    TPreProcessorSymbolType = ( ppNone , ppDefine , ppUndef , ppIfDef , ppIfNotDef , ppIfOpt , ppIfExpr , ppElseIf , ppElse , ppEndIf , ppIfEnd , ppI , ppInclude )
 
-  TPreProcessorSymbolTypeSet = set of TPreProcessorSymbolType;
+    TPreProcessorSymbolTypeSet = set of TPreProcessorSymbolType
 
 const
-  PREPROC_BLOCK_END = [ppElseIf, ppElse, ppEndIf, ppIfEnd];
+    PREPROC_BLOCK_END = [ ppElseIf , ppElse , ppEndIf , ppIfEnd ]
 
-procedure GetPreprocessorSymbolData(const psSourceCode: String;
-  var peSymbolType: TPreProcessorSymbolType; var psText: String);
+procedure GetPreprocessorSymbolData ( const psSourceCode : String ; var peSymbolType : TPreProcessorSymbolType ; var psText : String )
 
-function PreProcSymbolTypeToString(const peSymbolType: TPreProcessorSymbolType): string;
-function PreProcSymbolTypeSetToString(
-  const peSymbolTypes: TPreProcessorSymbolTypeSet): string;
+function PreProcSymbolTypeToString ( const peSymbolType : TPreProcessorSymbolType ) : string
+function PreProcSymbolTypeSetToString ( const peSymbolTypes : TPreProcessorSymbolTypeSet ) : string
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils;
+{ local }
+uses JcfStringUtils
 
 { the majority of these tokens have a fixed textual representation
   e.g. ':=', 'if'.
@@ -548,722 +255,604 @@ uses
 }
 
 type
-  TRTokenTextMap = record
-    sToken: string;
-    iLength: integer; // length of string above
-    eWordType: TWordType;
-    eToken: TTokenType;
-  end;
+    TRTokenTextMap = record:
+        sToken : string
+        iLength : integer
+        // length of string above
+        eWordType : TWordType
+        eToken : TTokenType
 
 const
-  { the longest token 'sysv_abi_default' = 16 chars  }
-  LONGEST_KEYWORD_LEN = 16;
+    { the longest token 'sysv_abi_default' = 16 chars  }
+    LONGEST_KEYWORD_LEN = 16
 
-  { a value larger than the number of keywords,
+    { a value larger than the number of keywords,
     used as an initial size for the dynamic array }
-  INITIAL_MAX_KEYWORDS = 240;
+    INITIAL_MAX_KEYWORDS = 240
 
 var
-  { final number of keywords added }
-  miKeyWordCount: integer;
+    { final number of keywords added }
+    miKeyWordCount : integer
 
-  { the keyword data }
-  mrKeywordTextMap: array of TRTokenTextMap;
+    { the keyword data }
+    mrKeywordTextMap : array of TRTokenTextMap
 
-  { Array is sorted by length -
+    { Array is sorted by length -
     this indexes where in the array tokens of a particular length start }
-  miKeywordLengthIndexes: array[1 .. LONGEST_KEYWORD_LEN + 1] of integer;
+    miKeywordLengthIndexes : array [ 1 .. LONGEST_KEYWORD_LEN + 1 ] of integer
 
-procedure AddKeyWord(psToken: string; const peWordType: TWordType;
-  const peToken: TTokenType);
-var
-  liLength: integer;
-begin
-  { the UpperCase fn seems to be safe from locale -
+procedure AddKeyWord ( psToken : string ; const peWordType : TWordType ; const peToken : TTokenType ):
+    var
+        liLength : integer
+    { the UpperCase fn seems to be safe from locale -
     it works on chars a..z and we are not feeding it any accented chars   }
-  psToken := Trim(UpperCase(psToken));
+    psToken := Trim ( UpperCase ( psToken ) )
 
-  liLength := Length(psToken);
-  Assert(liLength <= LONGEST_KEYWORD_LEN,
-    'Found a longer token: ' + psToken + ' length ' + IntToStr(liLength));
+    liLength := Length ( psToken )
+    Assert ( liLength <= LONGEST_KEYWORD_LEN , 'Found a longer token: ' + psToken + ' length ' + IntToStr ( liLength ) )
 
-  mrKeywordTextMap[miKeyWordCount].sToken  := psToken;
-  mrKeywordTextMap[miKeyWordCount].iLength := liLength;
+    mrKeywordTextMap [ miKeyWordCount ] . sToken := psToken
+    mrKeywordTextMap [ miKeyWordCount ] . iLength := liLength
 
-  mrKeywordTextMap[miKeyWordCount].eWordType := peWordType;
-  mrKeywordTextMap[miKeyWordCount].eToken    := peToken;
+    mrKeywordTextMap [ miKeyWordCount ] . eWordType := peWordType
+    mrKeywordTextMap [ miKeyWordCount ] . eToken := peToken
 
-  Inc(miKeyWordCount);
-  Assert(miKeyWordCount < INITIAL_MAX_KEYWORDS);
-end;
+    Inc ( miKeyWordCount )
+    Assert ( miKeyWordCount < INITIAL_MAX_KEYWORDS )
 
-procedure AddKeyWords;
-begin
-  {NOTES: Adding the keywords to a dynamic array adds negligible overhead but
+procedure AddKeyWords:
+    {NOTES: Adding the keywords to a dynamic array adds negligible overhead but
   it is quite flexible as we can add stuff later. Array size is not fixed
 
   Plus, we will sort it so that all the searches will be faster. }
 
+    SetLength ( mrKeywordTextMap , INITIAL_MAX_KEYWORDS )
+    {Something sufficiently large}
+    miKeyWordCount := 0
 
-  SetLength(mrKeywordTextMap, INITIAL_MAX_KEYWORDS); {Something sufficiently large}
-  miKeyWordCount := 0;
+    // add all the data into the array
 
-  // add all the data into the array
+    AddKeyword ( ';' , wtNotAWord , ttSemicolon )
+    AddKeyword ( ':' , wtNotAWord , ttColon )
+    AddKeyword ( ',' , wtNotAWord , ttComma )
+    AddKeyword ( '(' , wtNotAWord , ttOpenBracket )
+    AddKeyword ( ')' , wtNotAWord , ttCloseBracket )
+    AddKeyword ( '[' , wtNotAWord , ttOpenSquareBracket )
+    AddKeyword ( ']' , wtNotAWord , ttCloseSquareBracket )
+    AddKeyword ( '..' , wtNotAWord , ttDoubleDot )
+    AddKeyword ( '.' , wtNotAWord , ttDot )
+    AddKeyword ( '#' , wtNotAWord , ttHash )
+    AddKeyword ( ':=' , wtNotAWord , ttAssign )
+    AddKeyword ( '&' , wtNotAWord , ttAmpersand )
 
-  AddKeyword(';', wtNotAWord, ttSemicolon);
-  AddKeyword(':', wtNotAWord, ttColon);
-  AddKeyword(',', wtNotAWord, ttComma);
-  AddKeyword('(', wtNotAWord, ttOpenBracket);
-  AddKeyword(')', wtNotAWord, ttCloseBracket);
-  AddKeyword('[', wtNotAWord, ttOpenSquareBracket);
-  AddKeyword(']', wtNotAWord, ttCloseSquareBracket);
-  AddKeyword('..', wtNotAWord, ttDoubleDot);
-  AddKeyword('.', wtNotAWord, ttDot);
-  AddKeyword('#', wtNotAWord, ttHash);
-  AddKeyword(':=', wtNotAWord, ttAssign);
-  AddKeyword('&', wtNotAWord, ttAmpersand);
+    { reserved words }
+    AddKeyword ( 'array' , wtReservedWord , ttArray )
+    AddKeyword ( 'asm' , wtReservedWord , ttAsm )
+    AddKeyword ( 'begin' , wtReservedWord , ttBegin )
+    AddKeyword ( 'bitpacked' , wtReservedWord , ttPacked )
+    AddKeyword ( 'case' , wtReservedWord , ttCase )
+    AddKeyword ( 'class' , wtReservedWord , ttClass )
+    AddKeyword ( 'const' , wtReservedWord , ttConst )
+    AddKeyword ( 'constref' , wtReservedWordDirective , ttConstref )
+    AddKeyword ( 'constructor' , wtReservedWord , ttConstructor )
 
-  { reserved words }
-  AddKeyword('array', wtReservedWord, ttArray);
-  AddKeyword('asm', wtReservedWord, ttAsm);
-  AddKeyword('begin', wtReservedWord, ttBegin);
-  AddKeyword('bitpacked', wtReservedWord, ttPacked);
-  AddKeyword('case', wtReservedWord, ttCase);
-  AddKeyword('class', wtReservedWord, ttClass);
-  AddKeyword('const', wtReservedWord, ttConst);
-  AddKeyword('constref', wtReservedWordDirective, ttConstref);
-  AddKeyword('constructor', wtReservedWord, ttConstructor);
+    AddKeyword ( 'destructor' , wtReservedWord , ttDestructor )
+    AddKeyword ( 'dispinterface' , wtReservedWord , ttDispinterface )
+    AddKeyword ( 'do' , wtReservedWord , ttDo )
+    AddKeyword ( 'downto' , wtReservedWord , ttDownTo )
+    AddKeyword ( 'else' , wtReservedWord , ttElse )
+    AddKeyword ( 'end' , wtReservedWord , ttEnd )
+    // 'enumerator' can be a valid identifier.
+    //AddKeyword('enumerator', wtReservedWord, ttEnumerator);
+    AddKeyword ( 'except' , wtReservedWord , ttExcept )
+    AddKeyword ( 'exports' , wtReservedWord , ttExports )
+    AddKeyword ( 'file' , wtReservedWord , ttFile )
+    AddKeyword ( 'finalization' , wtReservedWord , ttFinalization )
+    AddKeyword ( 'finally' , wtReservedWord , ttFinally )
+    AddKeyword ( 'for' , wtReservedWord , ttFor )
+    AddKeyword ( 'function' , wtReservedWord , ttFunction )
+    AddKeyword ( 'goto' , wtReservedWord , ttGoto )
+    AddKeyword ( 'if' , wtReservedWord , ttIf )
+    AddKeyword ( 'implementation' , wtReservedWord , ttImplementation )
+    AddKeyword ( 'inherited' , wtReservedWord , ttInherited )
+    AddKeyword ( 'initialization' , wtReservedWord , ttInitialization )
+    AddKeyword ( 'inline' , wtReservedWord , ttInline )
+    AddKeyword ( 'noinline' , wtReservedWord , ttInline )
+    AddKeyword ( 'interface' , wtReservedWord , ttInterface )
+    AddKeyword ( 'label' , wtReservedWord , ttLabel )
+    AddKeyword ( 'library' , wtReservedWord , ttLibrary )
+    AddKeyword ( 'object' , wtReservedWord , ttObject )
+    AddKeyword ( 'of' , wtReservedWord , ttOf )
+    AddKeyword ( 'operator' , wtReservedWord , ttOperator )
+    AddKeyword ( 'out' , wtReservedWordDirective , ttOut )
+    AddKeyword ( 'otherwise' , wtReservedWord , ttOtherwise )
+    AddKeyword ( 'packed' , wtReservedWord , ttPacked )
+    AddKeyword ( 'procedure' , wtReservedWord , ttProcedure )
+    AddKeyword ( 'program' , wtReservedWord , ttProgram )
+    AddKeyword ( 'property' , wtReservedWord , ttProperty )
+    AddKeyword ( 'raise' , wtReservedWord , ttRaise )
+    AddKeyword ( 'record' , wtReservedWord , ttRecord )
+    AddKeyword ( 'repeat' , wtReservedWord , ttRepeat )
+    AddKeyword ( 'resourcestring' , wtReservedWord , ttResourceString )
+    AddKeyword ( 'set' , wtReservedWord , ttSet )
+    AddKeyword ( 'specialize' , wtReservedWord , ttSpecialize )
+    AddKeyword ( 'then' , wtReservedWord , ttThen )
+    AddKeyword ( 'threadvar' , wtReservedWord , ttThreadvar )
+    AddKeyword ( 'to' , wtReservedWord , ttTo )
+    AddKeyword ( 'try' , wtReservedWord , ttTry )
+    AddKeyword ( 'type' , wtReservedWord , ttType )
+    AddKeyword ( 'unit' , wtReservedWord , ttUnit )
+    AddKeyword ( 'until' , wtReservedWord , ttUntil )
+    AddKeyword ( 'uses' , wtReservedWord , ttUses )
+    AddKeyword ( 'var' , wtReservedWord , ttVar )
+    AddKeyword ( 'while' , wtReservedWord , ttWhile )
+    AddKeyword ( 'with' , wtReservedWord , ttWith )
 
-  AddKeyword('destructor', wtReservedWord, ttDestructor);
-  AddKeyword('dispinterface', wtReservedWord, ttDispinterface);
-  AddKeyword('do', wtReservedWord, ttDo);
-  AddKeyword('downto', wtReservedWord, ttDownTo);
-  AddKeyword('else', wtReservedWord, ttElse);
-  AddKeyword('end', wtReservedWord, ttEnd);
-  // 'enumerator' can be a valid identifier.
-  //AddKeyword('enumerator', wtReservedWord, ttEnumerator);
-  AddKeyword('except', wtReservedWord, ttExcept);
-  AddKeyword('exports', wtReservedWord, ttExports);
-  AddKeyword('file', wtReservedWord, ttFile);
-  AddKeyword('finalization', wtReservedWord, ttFinalization);
-  AddKeyword('finally', wtReservedWord, ttFinally);
-  AddKeyword('for', wtReservedWord, ttFor);
-  AddKeyword('function', wtReservedWord, ttFunction);
-  AddKeyword('goto', wtReservedWord, ttGoto);
-  AddKeyword('if', wtReservedWord, ttIf);
-  AddKeyword('implementation', wtReservedWord, ttImplementation);
-  AddKeyword('inherited', wtReservedWord, ttInherited);
-  AddKeyword('initialization', wtReservedWord, ttInitialization);
-  AddKeyword('inline', wtReservedWord, ttInline);
-  AddKeyword('noinline', wtReservedWord, ttInline);
-  AddKeyword('interface', wtReservedWord, ttInterface);
-  AddKeyword('label', wtReservedWord, ttLabel);
-  AddKeyword('library', wtReservedWord, ttLibrary);
-  AddKeyword('object', wtReservedWord, ttObject);
-  AddKeyword('of', wtReservedWord, ttOf);
-  AddKeyword('operator', wtReservedWord, ttOperator);
-  AddKeyword('out', wtReservedWordDirective, ttOut);
-  AddKeyword('otherwise', wtReservedWord, ttOtherwise);
-  AddKeyword('packed', wtReservedWord, ttPacked);
-  AddKeyword('procedure', wtReservedWord, ttProcedure);
-  AddKeyword('program', wtReservedWord, ttProgram);
-  AddKeyword('property', wtReservedWord, ttProperty);
-  AddKeyword('raise', wtReservedWord, ttRaise);
-  AddKeyword('record', wtReservedWord, ttRecord);
-  AddKeyword('repeat', wtReservedWord, ttRepeat);
-  AddKeyword('resourcestring', wtReservedWord, ttResourceString);
-  AddKeyword('set', wtReservedWord, ttSet);
-  AddKeyword('specialize', wtReservedWord, ttSpecialize);
-  AddKeyword('then', wtReservedWord, ttThen);
-  AddKeyword('threadvar', wtReservedWord, ttThreadvar);
-  AddKeyword('to', wtReservedWord, ttTo);
-  AddKeyword('try', wtReservedWord, ttTry);
-  AddKeyword('type', wtReservedWord, ttType);
-  AddKeyword('unit', wtReservedWord, ttUnit);
-  AddKeyword('until', wtReservedWord, ttUntil);
-  AddKeyword('uses', wtReservedWord, ttUses);
-  AddKeyword('var', wtReservedWord, ttVar);
-  AddKeyword('while', wtReservedWord, ttWhile);
-  AddKeyword('with', wtReservedWord, ttWith);
+    { reseved words that must be parsed as directives because they can be identifier names }
+    AddKeyword ( 'at' , wtReservedWordDirective , ttAt )
+    AddKeyword ( 'on' , wtReservedWordDirective , ttOn )
+    AddKeyword ( 'package' , wtReservedWordDirective , ttPackage )
+    AddKeyword ( 'contains' , wtReservedWordDirective , ttContains )
+    AddKeyword ( 'requires' , wtReservedWordDirective , ttRequires )
+    AddKeyword ( 'align' , wtReservedWordDirective , ttAlign )
 
-  { reseved words that must be parsed as directives because they can be identifier names }
-  AddKeyword('at', wtReservedWordDirective, ttAt);
-  AddKeyword('on', wtReservedWordDirective, ttOn);
-  AddKeyword('package', wtReservedWordDirective, ttPackage);
-  AddKeyword('contains', wtReservedWordDirective, ttContains);
-  AddKeyword('requires', wtReservedWordDirective, ttRequires);
-  AddKeyword('align', wtReservedWordDirective, ttAlign);
+    { reseved words that are directives }
+    AddKeyword ( 'absolute' , wtReservedWordDirective , ttAbsolute )
+    AddKeyword ( 'async' , wtReservedWordDirective , ttAsync )
+    AddKeyword ( 'external' , wtReservedWordDirective , ttExternal )
+    AddKeyword ( 'pascal' , wtReservedWordDirective , ttPascal )
+    AddKeyword ( 'safecall' , wtReservedWordDirective , ttSafecall )
+    AddKeyword ( 'abstract' , wtReservedWordDirective , ttAbstract )
+    AddKeyword ( 'far' , wtReservedWordDirective , ttFar )
+    AddKeyword ( 'private' , wtReservedWordDirective , ttPrivate )
+    AddKeyword ( 'strict' , wtReservedWordDirective , ttStrict )
+    AddKeyword ( 'stdcall' , wtReservedWordDirective , ttStdCall )
+    AddKeyword ( 'assembler' , wtReservedWordDirective , ttAssembler )
+    AddKeyword ( 'forward' , wtReservedWordDirective , ttForward )
+    AddKeyword ( 'protected' , wtReservedWordDirective , ttProtected )
+    AddKeyword ( 'stored' , wtReservedWordDirective , ttStored )
+    AddKeyword ( 'automated' , wtReservedWordDirective , ttAutomated )
+    AddKeyword ( 'index' , wtReservedWordDirective , ttIndex )
+    AddKeyword ( 'public' , wtReservedWordDirective , ttPublic )
+    AddKeyword ( 'virtual' , wtReservedWordDirective , ttVirtual )
+    AddKeyword ( 'cdecl' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'compilerproc' , wtReservedWordDirective , ttCompilerproc )
+    AddKeyword ( 'rtlproc' , wtReservedWordDirective , ttrtlproc )
+    AddKeyword ( 'ms_abi_default' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'ms_abi_cdecl' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'sysv_abi_default' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'sysv_abi_cdecl' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'cppdecl' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'hardfloat' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'softfloat' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'mwpascal' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'winapi' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'iocheck' , wtReservedWordDirective , ttCdecl )
+    AddKeyword ( 'message' , wtReservedWordDirective , ttMessage )
+    AddKeyword ( 'published' , wtReservedWordDirective , ttPublished )
+    AddKeyword ( 'write' , wtReservedWordDirective , ttWrite )
+    AddKeyword ( 'default' , wtReservedWordDirective , ttDefault )
+    AddKeyword ( 'name' , wtReservedWordDirective , ttName )
+    AddKeyword ( 'read' , wtReservedWordDirective , ttRead )
+    AddKeyword ( 'writeonly' , wtReservedWordDirective , ttWriteOnly )
+    AddKeyword ( 'dispid' , wtReservedWordDirective , ttDispId )
+    AddKeyword ( 'near' , wtReservedWordDirective , ttNear )
+    AddKeyword ( 'readonly' , wtReservedWordDirective , ttReadOnly )
+    AddKeyword ( 'dynamic' , wtReservedWordDirective , ttDynamic )
+    AddKeyword ( 'nodefault' , wtReservedWordDirective , ttNoDefault )
+    AddKeyword ( 'register' , wtReservedWordDirective , ttRegister )
+    AddKeyword ( 'export' , wtReservedWordDirective , ttExport )
+    AddKeyword ( 'override' , wtReservedWordDirective , ttOverride )
+    AddKeyword ( 'overload' , wtReservedWordDirective , ttOverload )
+    AddKeyword ( 'resident' , wtReservedWordDirective , ttResident )
+    AddKeyword ( 'local' , wtReservedWordDirective , ttLocal )
+    AddKeyword ( 'generic' , wtReservedWordDirective , ttGeneric )
+    AddKeyword ( 'vectorcall' , wtReservedWordDirective , ttVectorcall )
 
-  { reseved words that are directives }
-  AddKeyword('absolute', wtReservedWordDirective, ttAbsolute);
-  AddKeyword('async', wtReservedWordDirective, ttAsync);
-  AddKeyword('external', wtReservedWordDirective, ttExternal);
-  AddKeyword('pascal', wtReservedWordDirective, ttPascal);
-  AddKeyword('safecall', wtReservedWordDirective, ttSafecall);
-  AddKeyword('abstract', wtReservedWordDirective, ttAbstract);
-  AddKeyword('far', wtReservedWordDirective, ttFar);
-  AddKeyword('private', wtReservedWordDirective, ttPrivate);
-  AddKeyword('strict', wtReservedWordDirective, ttStrict);
-  AddKeyword('stdcall', wtReservedWordDirective, ttStdCall);
-  AddKeyword('assembler', wtReservedWordDirective, ttAssembler);
-  AddKeyword('forward', wtReservedWordDirective, ttForward);
-  AddKeyword('protected', wtReservedWordDirective, ttProtected);
-  AddKeyword('stored', wtReservedWordDirective, ttStored);
-  AddKeyword('automated', wtReservedWordDirective, ttAutomated);
-  AddKeyword('index', wtReservedWordDirective, ttIndex);
-  AddKeyword('public', wtReservedWordDirective, ttPublic);
-  AddKeyword('virtual', wtReservedWordDirective, ttVirtual);
-  AddKeyword('cdecl', wtReservedWordDirective, ttCdecl);
-  AddKeyword('compilerproc', wtReservedWordDirective, ttCompilerproc);
-  AddKeyword('rtlproc', wtReservedWordDirective, ttrtlproc);
-  AddKeyword('ms_abi_default', wtReservedWordDirective, ttCdecl);
-  AddKeyword('ms_abi_cdecl', wtReservedWordDirective, ttCdecl);
-  AddKeyword('sysv_abi_default', wtReservedWordDirective, ttCdecl);
-  AddKeyword('sysv_abi_cdecl', wtReservedWordDirective, ttCdecl);
-  AddKeyword('cppdecl', wtReservedWordDirective, ttCdecl);
-  AddKeyword('hardfloat', wtReservedWordDirective, ttCdecl);
-  AddKeyword('softfloat', wtReservedWordDirective, ttCdecl);
-  AddKeyword('mwpascal', wtReservedWordDirective, ttCdecl);
-  AddKeyword('winapi', wtReservedWordDirective, ttCdecl);
-  AddKeyword('iocheck', wtReservedWordDirective, ttCdecl);
-  AddKeyword('message', wtReservedWordDirective, ttMessage);
-  AddKeyword('published', wtReservedWordDirective, ttPublished);
-  AddKeyword('write', wtReservedWordDirective, ttWrite);
-  AddKeyword('default', wtReservedWordDirective, ttDefault);
-  AddKeyword('name', wtReservedWordDirective, ttName);
-  AddKeyword('read', wtReservedWordDirective, ttRead);
-  AddKeyword('writeonly', wtReservedWordDirective, ttWriteOnly);
-  AddKeyword('dispid', wtReservedWordDirective, ttDispId);
-  AddKeyword('near', wtReservedWordDirective, ttNear);
-  AddKeyword('readonly', wtReservedWordDirective, ttReadOnly);
-  AddKeyword('dynamic', wtReservedWordDirective, ttDynamic);
-  AddKeyword('nodefault', wtReservedWordDirective, ttNoDefault);
-  AddKeyword('register', wtReservedWordDirective, ttRegister);
-  AddKeyword('export', wtReservedWordDirective, ttExport);
-  AddKeyword('override', wtReservedWordDirective, ttOverride);
-  AddKeyword('overload', wtReservedWordDirective, ttOverload);
-  AddKeyword('resident', wtReservedWordDirective, ttResident);
-  AddKeyword('local', wtReservedWordDirective, ttLocal);
-  AddKeyword('generic', wtReservedWordDirective, ttGeneric);
-  AddKeyword('vectorcall', wtReservedWordDirective, ttVectorcall);
+    AddKeyword ( 'implements' , wtReservedWordDirective , ttImplements )
+    AddKeyword ( 'reintroduce' , wtReservedWordDirective , ttReintroduce )
 
-  AddKeyword('implements', wtReservedWordDirective, ttImplements);
-  AddKeyword('reintroduce', wtReservedWordDirective, ttReintroduce);
+    AddKeyword ( 'cvar' , wtReservedWordDirective , ttCVar )
+    AddKeyword ( 'noreturn' , wtReservedWordDirective , ttNoReturn )
+    AddKeyword ( 'nostackframe' , wtReservedWordDirective , ttNostackframe )
+    AddKeyword ( 'nested' , wtReservedWordDirective , ttNested )
 
-  AddKeyword('cvar', wtReservedWordDirective, ttCVar);
-  AddKeyword('noreturn', wtReservedWordDirective, ttNoReturn);
-  AddKeyword('nostackframe', wtReservedWordDirective, ttNostackframe);
-  AddKeyword('nested', wtReservedWordDirective, ttNested);
+    // asm
+    AddKeyword ( 'offset' , wtReservedWordDirective , ttOffset )
+    AddKeyword ( 'ptr' , wtReservedWordDirective , ttPtr )
+    AddKeyword ( 'vmtoffset' , wtReservedWordDirective , ttVmtOffset )
+    AddKeyword ( 'dmtoffset' , wtReservedWordDirective , ttDmtOffset )
 
-  // asm
-  AddKeyword('offset', wtReservedWordDirective, ttOffset);
-  AddKeyword('ptr', wtReservedWordDirective, ttPtr);
-  AddKeyword('vmtoffset', wtReservedWordDirective, ttVmtOffset);
-  AddKeyword('dmtoffset', wtReservedWordDirective, ttDmtOffset);
+    { D6 directives }
+    AddKeyword ( 'deprecated' , wtReservedWordDirective , ttDeprecated )
+    AddKeyword ( 'platform' , wtReservedWordDirective , ttPlatform )
 
-  { D6 directives }
-  AddKeyword('deprecated', wtReservedWordDirective, ttDeprecated);
-  AddKeyword('platform', wtReservedWordDirective, ttPlatform);
+    { delphi.net directives}
+    AddKeyword ( 'helper' , wtReservedWordDirective , ttHelper )
+    AddKeyword ( 'sealed' , wtReservedWordDirective , ttSealed )
+    AddKeyword ( 'static' , wtReservedWordDirective , ttStatic )
+    AddKeyword ( 'final' , wtReservedWordDirective , ttFinal )
 
-  { delphi.net directives}
-  AddKeyword('helper', wtReservedWordDirective, ttHelper);
-  AddKeyword('sealed', wtReservedWordDirective, ttSealed);
-  AddKeyword('static', wtReservedWordDirective, ttStatic);
-  AddKeyword('final', wtReservedWordDirective, ttFinal);
-  
-  AddKeyword('add', wtReservedWordDirective, ttAdd);
-  AddKeyword('remove', wtReservedWordDirective, ttRemove);
-  AddKeyword('unsafe', wtReservedWordDirective, ttUnsafe);
-  AddKeyword('varargs', wtReservedWordDirective, ttVarArgs);
+    AddKeyword ( 'add' , wtReservedWordDirective , ttAdd )
+    AddKeyword ( 'remove' , wtReservedWordDirective , ttRemove )
+    AddKeyword ( 'unsafe' , wtReservedWordDirective , ttUnsafe )
+    AddKeyword ( 'varargs' , wtReservedWordDirective , ttVarArgs )
 
-  { delphi 2009 }
-    AddKeyword('reference', wtReservedWordDirective, ttReference);
+    { delphi 2009 }
+    AddKeyword ( 'reference' , wtReservedWordDirective , ttReference )
 
-  { Additional Free Pascal directives }
-  AddKeyword('experimental', wtReservedWordDirective, ttExperimental);
-  AddKeyword('unimplemented', wtReservedWordDirective, ttUnimplemented);
-  AddKeyword('interrupt', wtReservedWordDirective, ttInterrupt);
-  AddKeyword('alias', wtReservedWordDirective, ttAlias);
+    { Additional Free Pascal directives }
+    AddKeyword ( 'experimental' , wtReservedWordDirective , ttExperimental )
+    AddKeyword ( 'unimplemented' , wtReservedWordDirective , ttUnimplemented )
+    AddKeyword ( 'interrupt' , wtReservedWordDirective , ttInterrupt )
+    AddKeyword ( 'alias' , wtReservedWordDirective , ttAlias )
 
-  { operators that are words not symbols }
-  AddKeyword('and', wtOperator, ttAnd);
-  AddKeyword('as', wtOperator, ttAs);
-  AddKeyword('div', wtOperator, ttDiv);
-  AddKeyword('in', wtOperator, ttIn);
-  AddKeyword('is', wtOperator, ttIs);
-  AddKeyword('mod', wtOperator, ttMod);
-  AddKeyword('not', wtOperator, ttNot);
-  AddKeyword('or', wtOperator, ttOr);
-  AddKeyword('shl', wtOperator, ttShl);
-  AddKeyword('shr', wtOperator, ttShr);
-  AddKeyword('xor', wtOperator, ttXor);
+    { operators that are words not symbols }
+    AddKeyword ( 'and' , wtOperator , ttAnd )
+    AddKeyword ( 'as' , wtOperator , ttAs )
+    AddKeyword ( 'div' , wtOperator , ttDiv )
+    AddKeyword ( 'in' , wtOperator , ttIn )
+    AddKeyword ( 'is' , wtOperator , ttIs )
+    AddKeyword ( 'mod' , wtOperator , ttMod )
+    AddKeyword ( 'not' , wtOperator , ttNot )
+    AddKeyword ( 'or' , wtOperator , ttOr )
+    AddKeyword ( 'shl' , wtOperator , ttShl )
+    AddKeyword ( 'shr' , wtOperator , ttShr )
+    AddKeyword ( 'xor' , wtOperator , ttXor )
 
-  { built-in constants }
-  AddKeyword('nil', wtBuiltInConstant, ttNil);
-  AddKeyword('true', wtBuiltInConstant, ttTrue);
-  AddKeyword('false', wtBuiltInConstant, ttFalse);
+    { built-in constants }
+    AddKeyword ( 'nil' , wtBuiltInConstant , ttNil )
+    AddKeyword ( 'true' , wtBuiltInConstant , ttTrue )
+    AddKeyword ( 'false' , wtBuiltInConstant , ttFalse )
 
-  { built-in types }
-  AddKeyword('boolean', wtBuiltInType, ttBoolean);
-  AddKeyword('ByteBool', wtBuiltInType, ttByteBool);
-  AddKeyword('WordBool', wtBuiltInType, ttWordBool);
-  AddKeyword('LongBool', wtBuiltInType, ttLongBool);
+    { built-in types }
+    AddKeyword ( 'boolean' , wtBuiltInType , ttBoolean )
+    AddKeyword ( 'ByteBool' , wtBuiltInType , ttByteBool )
+    AddKeyword ( 'WordBool' , wtBuiltInType , ttWordBool )
+    AddKeyword ( 'LongBool' , wtBuiltInType , ttLongBool )
 
-  AddKeyword('integer', wtBuiltInType, ttInteger);
-  AddKeyword('cardinal', wtBuiltInType, ttCardinal);
-  AddKeyword('shortint', wtBuiltInType, ttShortInt);
-  AddKeyword('smallint', wtBuiltInType, ttSmallInt);
-  AddKeyword('longint', wtBuiltInType, ttLongInt);
-  AddKeyword('int64', wtBuiltInType, ttInt64);
-  AddKeyword('byte', wtBuiltInType, ttByte);
-  AddKeyword('word', wtBuiltInType, ttWord);
-  AddKeyword('longword', wtBuiltInType, ttLongWord);
+    AddKeyword ( 'integer' , wtBuiltInType , ttInteger )
+    AddKeyword ( 'cardinal' , wtBuiltInType , ttCardinal )
+    AddKeyword ( 'shortint' , wtBuiltInType , ttShortInt )
+    AddKeyword ( 'smallint' , wtBuiltInType , ttSmallInt )
+    AddKeyword ( 'longint' , wtBuiltInType , ttLongInt )
+    AddKeyword ( 'int64' , wtBuiltInType , ttInt64 )
+    AddKeyword ( 'byte' , wtBuiltInType , ttByte )
+    AddKeyword ( 'word' , wtBuiltInType , ttWord )
+    AddKeyword ( 'longword' , wtBuiltInType , ttLongWord )
 
-  AddKeyword('char', wtBuiltInType, ttChar);
-  AddKeyword('widechar', wtBuiltInType, ttWideChar);
-  AddKeyword('string', wtBuiltInType, ttString);
-  AddKeyword('ansistring', wtBuiltInType, ttAnsiString);
-  AddKeyword('widestring', wtBuiltInType, ttWideString);
-  AddKeyword('pChar', wtBuiltInType, ttPchar);
+    AddKeyword ( 'char' , wtBuiltInType , ttChar )
+    AddKeyword ( 'widechar' , wtBuiltInType , ttWideChar )
+    AddKeyword ( 'string' , wtBuiltInType , ttString )
+    AddKeyword ( 'ansistring' , wtBuiltInType , ttAnsiString )
+    AddKeyword ( 'widestring' , wtBuiltInType , ttWideString )
+    AddKeyword ( 'pChar' , wtBuiltInType , ttPchar )
 
-  AddKeyword('single', wtBuiltInType, ttSingle);
-  AddKeyword('double', wtBuiltInType, ttDouble);
-  AddKeyword('extended', wtBuiltInType, ttExtended);
-  AddKeyword('real', wtBuiltInType, ttReal);
-  AddKeyword('real48', wtBuiltInType, ttReal48);
-  AddKeyword('comp', wtBuiltInType, ttComp);
-  AddKeyword('currency', wtBuiltInType, ttCurrency);
+    AddKeyword ( 'single' , wtBuiltInType , ttSingle )
+    AddKeyword ( 'double' , wtBuiltInType , ttDouble )
+    AddKeyword ( 'extended' , wtBuiltInType , ttExtended )
+    AddKeyword ( 'real' , wtBuiltInType , ttReal )
+    AddKeyword ( 'real48' , wtBuiltInType , ttReal48 )
+    AddKeyword ( 'comp' , wtBuiltInType , ttComp )
+    AddKeyword ( 'currency' , wtBuiltInType , ttCurrency )
 
-  AddKeyword('variant', wtBuiltInType, ttVariant);
-  AddKeyword('OleVariant', wtBuiltInType, ttOleVariant);
+    AddKeyword ( 'variant' , wtBuiltInType , ttVariant )
+    AddKeyword ( 'OleVariant' , wtBuiltInType , ttOleVariant )
 
-  { operators that are symbols }
-  AddKeyword('@', wtOperator, ttAtSign);
-  AddKeyword('^', wtOperator, ttHat);
-  AddKeyword('*', wtOperator, ttTimes);
-  AddKeyword('**', wtOperator, ttExponent); // in FreePascal
-  AddKeyword('/', wtOperator, ttFloatDiv);
-  AddKeyword('+', wtOperator, ttPlus);
-  AddKeyword('-', wtOperator, ttMinus);
-  AddKeyword('=', wtOperator, ttEquals);
-  AddKeyword('>=', wtOperator, ttGreaterThanOrEqual);
-  AddKeyword('<=', wtOperator, ttLessThanOrEqual);
-  AddKeyword('<>', wtOperator, ttNotEqual);
-  AddKeyword('><', wtOperator, ttSetSymDif);
-  AddKeyword('<<', wtOperator, ttShl_ll);  // in FreePascal
-  AddKeyword('>>', wtOperator, ttShr_gg);  // in FreePascal
-  // these must come after the above as they are shorter
-  AddKeyword('>', wtOperator, ttGreaterThan);
-  AddKeyword('<', wtOperator, ttLessThan);
-  AddKeyword('\', wtOperator, ttBackSlash);
+    { operators that are symbols }
+    AddKeyword ( '@' , wtOperator , ttAtSign )
+    AddKeyword ( '^' , wtOperator , ttHat )
+    AddKeyword ( '*' , wtOperator , ttTimes )
+    AddKeyword ( '**' , wtOperator , ttExponent )
+    // in FreePascal
+    AddKeyword ( '/' , wtOperator , ttFloatDiv )
+    AddKeyword ( '+' , wtOperator , ttPlus )
+    AddKeyword ( '-' , wtOperator , ttMinus )
+    AddKeyword ( '=' , wtOperator , ttEquals )
+    AddKeyword ( '>=' , wtOperator , ttGreaterThanOrEqual )
+    AddKeyword ( '<=' , wtOperator , ttLessThanOrEqual )
+    AddKeyword ( '<>' , wtOperator , ttNotEqual )
+    AddKeyword ( '><' , wtOperator , ttSetSymDif )
+    AddKeyword ( '<<' , wtOperator , ttShl_ll )
+    // in FreePascal
+    AddKeyword ( '>>' , wtOperator , ttShr_gg )
+    // in FreePascal
+    // these must come after the above as they are shorter
+    AddKeyword ( '>' , wtOperator , ttGreaterThan )
+    AddKeyword ( '<' , wtOperator , ttLessThan )
+    AddKeyword ( '\' , wtOperator , ttBackSlash )
 
-  // FreePascal c-style operators
-  AddKeyword('+=', wtNotAWord, ttPlusAssign);
-  AddKeyword('-=', wtNotAWord, ttMinusAssign);
-  AddKeyword('*=', wtNotAWord, ttTimesAssign);
-  AddKeyword('/=', wtNotAWord, ttFloatDivAssign);
+    // FreePascal c-style operators
+    AddKeyword ( '+=' , wtNotAWord , ttPlusAssign )
+    AddKeyword ( '-=' , wtNotAWord , ttMinusAssign )
+    AddKeyword ( '*=' , wtNotAWord , ttTimesAssign )
+    AddKeyword ( '/=' , wtNotAWord , ttFloatDivAssign )
 
-  AddKeyword('nativeint', wtBuiltInType, ttNativeInt);
-  AddKeyword('nativeuint', wtBuiltInType, ttNativeUInt);
-  AddKeyword('int8', wtBuiltInType, ttInt8);
-  AddKeyword('int16', wtBuiltInType, ttInt16);
-  AddKeyword('int32', wtBuiltInType, ttInt32);
-  AddKeyword('uint8', wtBuiltInType, ttUInt8);
-  AddKeyword('uint16', wtBuiltInType, ttUInt16);
-  AddKeyword('uint32', wtBuiltInType, ttUInt32);
-  AddKeyword('uint64', wtBuiltInType, ttUInt64);
-  AddKeyword('shortstring', wtBuiltInType, ttShortString);
-  AddKeyword('pshortstring', wtBuiltInType, ttPShortString);
-  AddKeyword('ansichar', wtBuiltInType, ttAnsiChar);
-  AddKeyword('pansichar', wtBuiltInType, ttPAnsiChar);
-  AddKeyword('pwidechar', wtBuiltInType, ttPWideChar);
-  AddKeyword('unicodechar', wtBuiltInType, ttUnicodeChar);
-  AddKeyword('unicodestring', wtBuiltInType, ttUnicodeString);
-  AddKeyword('punicodechar', wtBuiltInType, ttPUnicodeChar);
-  AddKeyword('utf8string', wtBuiltInType, ttUtf8String);
-  AddKeyword('utf16string', wtBuiltInType, ttUtf16String);
-  AddKeyword('rawbytestring', wtBuiltInType, ttRawByteString);
-  AddKeyword('pbyte', wtBuiltInType, ttPByte);
-  AddKeyword('huge', wtReservedWordDirective, ttHuge);
+    AddKeyword ( 'nativeint' , wtBuiltInType , ttNativeInt )
+    AddKeyword ( 'nativeuint' , wtBuiltInType , ttNativeUInt )
+    AddKeyword ( 'int8' , wtBuiltInType , ttInt8 )
+    AddKeyword ( 'int16' , wtBuiltInType , ttInt16 )
+    AddKeyword ( 'int32' , wtBuiltInType , ttInt32 )
+    AddKeyword ( 'uint8' , wtBuiltInType , ttUInt8 )
+    AddKeyword ( 'uint16' , wtBuiltInType , ttUInt16 )
+    AddKeyword ( 'uint32' , wtBuiltInType , ttUInt32 )
+    AddKeyword ( 'uint64' , wtBuiltInType , ttUInt64 )
+    AddKeyword ( 'shortstring' , wtBuiltInType , ttShortString )
+    AddKeyword ( 'pshortstring' , wtBuiltInType , ttPShortString )
+    AddKeyword ( 'ansichar' , wtBuiltInType , ttAnsiChar )
+    AddKeyword ( 'pansichar' , wtBuiltInType , ttPAnsiChar )
+    AddKeyword ( 'pwidechar' , wtBuiltInType , ttPWideChar )
+    AddKeyword ( 'unicodechar' , wtBuiltInType , ttUnicodeChar )
+    AddKeyword ( 'unicodestring' , wtBuiltInType , ttUnicodeString )
+    AddKeyword ( 'punicodechar' , wtBuiltInType , ttPUnicodeChar )
+    AddKeyword ( 'utf8string' , wtBuiltInType , ttUtf8String )
+    AddKeyword ( 'utf16string' , wtBuiltInType , ttUtf16String )
+    AddKeyword ( 'rawbytestring' , wtBuiltInType , ttRawByteString )
+    AddKeyword ( 'pbyte' , wtBuiltInType , ttPByte )
+    AddKeyword ( 'huge' , wtReservedWordDirective , ttHuge )
 
-  {Now that we know how many keywords were added,
+    {Now that we know how many keywords were added,
     we can set the actual size of the array }
-  SetLength(mrKeywordTextMap, miKeyWordCount);
-end;
+    SetLength ( mrKeywordTextMap , miKeyWordCount )
 
 { sort order for the keyword data array }
-function KeyWordCompare(const prMap1, prMap2: TRTokenTextMap): integer;
-var
-  liIndex: integer;
-begin
-  { first sort by length }
-  Result := prMap1.iLength - prMap2.iLength;
-  if Result <> 0 then
-    exit;
+function KeyWordCompare ( const prMap1 , prMap2 : TRTokenTextMap ) : integer:
+    var
+        liIndex : integer
+    { first sort by length }
+    Result := prMap1 . iLength - prMap2 . iLength
+    if Result <> 0 then:
+        exit
 
-  { then for tokensof the same length: alphabetic, not localised }
-  liIndex := 1;
-  while (Result = 0) and (liIndex <= prMap1.iLength) do
-  begin
-    Result := Ord(prMap1.sToken[liIndex]) - Ord(prMap2.sToken[liIndex]);
-    Inc(liIndex);
-  end;
-end;
+    { then for tokensof the same length: alphabetic, not localised }
+    liIndex := 1
+    while ( Result = 0 ) and ( liIndex <= prMap1 . iLength ) do:
+        Result := Ord ( prMap1 . sToken [ liIndex ] ) - Ord ( prMap2 . sToken [ liIndex ] )
+        Inc ( liIndex )
 
-procedure SortKeywords;
-var
-  liIndex:    integer;
-  lrSwap:     TRTokenTextMap;
-  lbDoneWork: boolean;
-begin
-  {We have a fairly small number of items, < 200.
+procedure SortKeywords:
+    var
+        liIndex : integer
+        lrSwap : TRTokenTextMap
+        lbDoneWork : boolean
+    {We have a fairly small number of items, < 200.
     Bubble sort is good enough, if not the best here }
 
-  lbDoneWork := True;
-  while lbDoneWork do
-  begin
-    lbDoneWork := False;
+    lbDoneWork := True
+    while lbDoneWork do:
+        lbDoneWork := False
 
-    for liIndex := 0 to (miKeyWordCount - 2) do
-    begin
-      if KeyWordCompare(mrKeywordTextMap[Succ(liIndex)],
-        mrKeywordTextMap[liIndex]) < 0 then
-      begin
-        { swap the items }
-        lrSwap := mrKeywordTextMap[Succ(liIndex)];
-        mrKeywordTextMap[Succ(liIndex)] := mrKeywordTextMap[liIndex];
-        mrKeywordTextMap[liIndex] := lrSwap;
+        for liIndex := 0 to ( miKeyWordCount - 2 ) do:
+            if KeyWordCompare ( mrKeywordTextMap [ Succ ( liIndex ) ] , mrKeywordTextMap [ liIndex ] ) < 0 then:
+                { swap the items }
+                lrSwap := mrKeywordTextMap [ Succ ( liIndex ) ]
+                mrKeywordTextMap [ Succ ( liIndex ) ] := mrKeywordTextMap [ liIndex ]
+                mrKeywordTextMap [ liIndex ] := lrSwap
 
-        // have made a swap. List was not sorted.
-        lbDoneWork := True;
-      end;
-    end;
-  end;
-end;
+                // have made a swap. List was not sorted.
+                lbDoneWork := True
 
-procedure InitLengthOffestIndexes;
-var
-  liLoop, liLen: integer;
-begin
-  { init all indexes to a dummy value  }
-  for liLoop := low(miKeywordLengthIndexes) to High(miKeywordLengthIndexes) do
-    miKeywordLengthIndexes[liLoop] := -1;
+procedure InitLengthOffestIndexes:
+    var
+        liLoop , liLen : integer
+    { init all indexes to a dummy value  }
+    for liLoop := low ( miKeywordLengthIndexes ) to High ( miKeywordLengthIndexes ) do:
+        miKeywordLengthIndexes [ liLoop ] := - 1
 
-  { the keywords are sorted firstly by length }
-  for liLoop := 0 to Pred(miKeyWordCount) do
-  begin
-    liLen := mrKeywordTextMap[liLoop].iLength;
+    { the keywords are sorted firstly by length }
+    for liLoop := 0 to Pred ( miKeyWordCount ) do:
+        liLen := mrKeywordTextMap [ liLoop ] . iLength
 
-    { keywords of length liLen are found at index liLoop onwards }
-    if miKeywordLengthIndexes[liLen] < 0 then
-      miKeywordLengthIndexes[liLen] := liLoop;
-  end;
+        { keywords of length liLen are found at index liLoop onwards }
+        if miKeywordLengthIndexes [ liLen ] < 0 then:
+            miKeywordLengthIndexes [ liLen ] := liLoop
 
-  { init all remaining to past the last item }
-  for liLoop := low(miKeywordLengthIndexes) to High(miKeywordLengthIndexes) do
-    if miKeywordLengthIndexes[liLoop] < 0 then
-      miKeywordLengthIndexes[liLoop] := miKeyWordCount;
-
-end;
-
+    { init all remaining to past the last item }
+    for liLoop := low ( miKeywordLengthIndexes ) to High ( miKeywordLengthIndexes ) do:
+        if miKeywordLengthIndexes [ liLoop ] < 0 then:
+            miKeywordLengthIndexes [ liLoop ] := miKeyWordCount
 
 { turn text to enum. Assumes data is sorted out and sorted }
-procedure TypeOfToken(const psWord: string; out peWordType: TWordType;
-  out peToken: TTokenType);
-var
-  liMapItemLoop:  integer;
-  liCharIndex:    integer;
-  liStart, liEnd: integer;
-  liTokenLength:  integer;
-  lbFoundItem:    boolean;
-begin
-  Assert(psWord <> '');
+procedure TypeOfToken ( const psWord : string ; out peWordType : TWordType ; out peToken : TTokenType ):
+    var
+        liMapItemLoop : integer
+        liCharIndex : integer
+        liStart , liEnd : integer
+        liTokenLength : integer
+        lbFoundItem : boolean
+    Assert ( psWord <> '' )
 
-  { if its not found in the list, it is unknown }
-  peWordType := wtNotAWord;
-  peToken    := ttUnknown;
+    { if its not found in the list, it is unknown }
+    peWordType := wtNotAWord
+    peToken := ttUnknown
 
-  // the token in should already be trimmed
-  liTokenLength := Length(psWord);
+    // the token in should already be trimmed
+    liTokenLength := Length ( psWord )
 
-  { pointless and dangerous to continue if the keyword is longer than any known }
-  if liTokenLength > LONGEST_KEYWORD_LEN then
-    exit;
+    { pointless and dangerous to continue if the keyword is longer than any known }
+    if liTokenLength > LONGEST_KEYWORD_LEN then:
+        exit
 
-  // where in the map do we find tokens of this length?
-  liStart := miKeywordLengthIndexes[liTokenLength];
-  // tokens of this length stop when the longer ones start :)
-  liEnd   := miKeywordLengthIndexes[liTokenLength + 1] - 1;
+    // where in the map do we find tokens of this length?
+    liStart := miKeywordLengthIndexes [ liTokenLength ]
+    // tokens of this length stop when the longer ones start :)
+    liEnd := miKeywordLengthIndexes [ liTokenLength + 1 ] - 1
 
-  { of course the ultimate would be binary search not for-loop
+    { of course the ultimate would be binary search not for-loop
     but it is questionable if that is needed
     seeing as the part of the list to be searched has already been greatly limited }
-  for liMapItemLoop := liStart to liEnd do
-  begin
-    { 'a simplified version of Boyer-Moore comparison technique' }
-    if (mrKeywordTextMap[liMapItemLoop].sToken[1] = UpCase(psWord[1])) and
-      (mrKeywordTextMap[liMapItemLoop].sToken[liTokenLength] =
-      UpCase(psWord[liTokenLength])) then
-    begin
-      lbFoundItem := True;
-      liCharIndex := 2;
-      {We have already checked the 2 ends of the string. Check the rest }
-      while lbFoundItem and (liCharIndex < liTokenLength) do
-      begin
-        lbFoundItem := lbFoundItem and
-          (mrKeywordTextMap[liMapItemLoop].sToken[liCharIndex] =
-          UpCase(psWord[liCharIndex]));
-        Inc(liCharIndex);
-      end;
+    for liMapItemLoop := liStart to liEnd do:
+        { 'a simplified version of Boyer-Moore comparison technique' }
+        if ( mrKeywordTextMap [ liMapItemLoop ] . sToken [ 1 ] = UpCase ( psWord [ 1 ] ) ) and ( mrKeywordTextMap [ liMapItemLoop ] . sToken [ liTokenLength ] = UpCase ( psWord [ liTokenLength ] ) ) then:
+            lbFoundItem := True
+            liCharIndex := 2
+            {We have already checked the 2 ends of the string. Check the rest }
+            while lbFoundItem and ( liCharIndex < liTokenLength ) do:
+                lbFoundItem := lbFoundItem and ( mrKeywordTextMap [ liMapItemLoop ] . sToken [ liCharIndex ] = UpCase ( psWord [ liCharIndex ] ) )
+                Inc ( liCharIndex )
 
-      if lbFoundItem then
-      begin
-        peWordType := mrKeywordTextMap[liMapItemLoop].eWordType;
-        peToken    := mrKeywordTextMap[liMapItemLoop].eToken;
-        break;
-      end;
+            if lbFoundItem then:
+                peWordType := mrKeywordTextMap [ liMapItemLoop ] . eWordType
+                peToken := mrKeywordTextMap [ liMapItemLoop ] . eToken
+                break
 
-    end; { matched first and last and uppercase }
+        { matched first and last and uppercase }
 
-  end; { for loop through the array }
-end;
+    { for loop through the array }
 
-function TypeOfToken(const psWord: string): TTokenType; overload;
-var
-  leWordType: TWordType;
-begin
-  TypeOfToken(psWord, leWordType, Result);
-end;
+function TypeOfToken ( const psWord : string ) : TTokenType; overload:
+    var
+        leWordType : TWordType
+    TypeOfToken ( psWord , leWordType , Result )
 
-function TokenTypeToString(const peToken: TTokenType): string;
-var
-  lbFound: boolean;
-  liLoop:  integer;
-begin
-  lbFound := False;
+function TokenTypeToString ( const peToken : TTokenType ) : string:
+    var
+        lbFound : boolean
+        liLoop : integer
+    lbFound := False
 
-  case peToken of
-    ttPunctuation:
-    begin
-      Result  := 'Unknown punctuation';
-      lbFound := True;
-    end;
-    ttUnknown:
-    begin
-      Result  := 'Unknown';
-      lbFound := True;
-    end;
-    ttReturn:
-    begin
-      Result  := 'Return';
-      lbFound := True;
-    end;
-    ttWhiteSpace:
-    begin
-      Result  := 'White space';
-      lbFound := True;
-    end;
-    ttIdentifier:
-    begin
-      // identifier not in the list as it has no fixed text
-      Result  := 'Identifier';
-      lbFound := True;
-    end;
-    ttNumber:
-    begin
-      Result  := 'Number';
-      lbFound := True;
-    end;
-    ttQuotedLiteralString:
-    begin
-      Result  := 'Quoted literal string';
-      lbFound := True;
-    end;
-    ttComment:
-    begin
-      Result  := 'Comment';
-      lbFound := True;
-    end;
-    ttConditionalCompilationRemoved:
-    begin
-      Result  := 'Cond compilation removed';
-      lbFound := True;
-    end
-    else
-    begin
-      for liLoop := Low(mrKeywordTextMap) to High(mrKeywordTextMap) do
-      begin
-        if peToken = mrKeywordTextMap[liLoop].eToken then
-        begin
-          Result  := mrKeywordTextMap[liLoop].sToken;
-          lbFound := True;
-          break;
-        end;
-      end;
-    end;
-  end;
+    case peToken of:
+        ttPunctuation:
+            Result := 'Unknown punctuation'
+            lbFound := True
+        ttUnknown:
+            Result := 'Unknown'
+            lbFound := True
+        ttReturn:
+            Result := 'Return'
+            lbFound := True
+        ttWhiteSpace:
+            Result := 'White space'
+            lbFound := True
+        ttIdentifier:
+            // identifier not in the list as it has no fixed text
+            Result := 'Identifier'
+            lbFound := True
+        ttNumber:
+            Result := 'Number'
+            lbFound := True
+        ttQuotedLiteralString:
+            Result := 'Quoted literal string'
+            lbFound := True
+        ttComment:
+            Result := 'Comment'
+            lbFound := True
+        ttConditionalCompilationRemoved:
+            Result := 'Cond compilation removed'
+            lbFound := True
+        else:
+            for liLoop := Low ( mrKeywordTextMap ) to High ( mrKeywordTextMap ) do:
+                if peToken = mrKeywordTextMap [ liLoop ] . eToken then:
+                    Result := mrKeywordTextMap [ liLoop ] . sToken
+                    lbFound := True
+                    break
 
-  if not lbFound then
-    Result := 'Token ' + IntToStr(Ord(peToken)) + ' not found';
-end;
+    if not lbFound then:
+        Result := 'Token ' + IntToStr ( Ord ( peToken ) ) + ' not found'
 
-function TokenTypesToString(const peTokens: TTokenTypeSet): string;
-var
-  liLoop: integer;
-begin
-  if peTokens = [] then
-    Result := '[]'
-  else
-  begin
-    Result := '';
+function TokenTypesToString ( const peTokens : TTokenTypeSet ) : string:
+    var
+        liLoop : integer
+    if peTokens = [ ] then:
+        Result := '[]'
+    else:
+        Result := ''
 
-    for liLoop := Low(mrKeywordTextMap) to High(mrKeywordTextMap) do
-    begin
-      if mrKeywordTextMap[liLoop].eToken in peTokens then
-      begin
-        if Result <> '' then
-          Result := Result + ' ';
-        Result := Result + mrKeywordTextMap[liLoop].sToken;
-      end;
-    end;
-  end;
-end;
+        for liLoop := Low ( mrKeywordTextMap ) to High ( mrKeywordTextMap ) do:
+            if mrKeywordTextMap [ liLoop ] . eToken in peTokens then:
+                if Result <> '' then:
+                    Result := Result + ' '
+                Result := Result + mrKeywordTextMap [ liLoop ] . sToken
 
-function WordTypeOfToken(const peTokenType: TTokenType): TWordType; overload;
-var
-  liLoop: integer;
-begin
-  Result := wtNotAWord;
+function WordTypeOfToken ( const peTokenType : TTokenType ) : TWordType; overload:
+    var
+        liLoop : integer
+    Result := wtNotAWord
 
-  if peTokenType = ttIdentifier then
-  begin
-    // identifier not in the list as it has no fixed text
-    Result := wtIdentifier;
-  end
-  else
-  begin
-    for liLoop := Low(mrKeywordTextMap) to High(mrKeywordTextMap) do
-    begin
-      if mrKeywordTextMap[liLoop].eToken = peTokenType then
-      begin
-        Result := mrKeywordTextMap[liLoop].eWordType;
-        break;
-      end;
-    end;
-  end;
-end;
+    if peTokenType = ttIdentifier then:
+        // identifier not in the list as it has no fixed text
+        Result := wtIdentifier
+    else:
+        for liLoop := Low ( mrKeywordTextMap ) to High ( mrKeywordTextMap ) do:
+            if mrKeywordTextMap [ liLoop ] . eToken = peTokenType then:
+                Result := mrKeywordTextMap [ liLoop ] . eWordType
+                break
 
 const
-  PreProcessorSymbolData: array[TPreProcessorSymbolType] of string = (
-    '$$$$$$$$$$',
-    '{$DEFINE',
-    '{$UNDEF',
-    '{$IFDEF',
-    '{$IFNDEF',
-    '{$IFOPT',
-    '{$IF',
-    '{$ELSEIF',
-    '{$ELSE',
-    '{$ENDIF',
-    '{$IFEND',
-    '{$I',
-    '{$INCLUDE'
-    );
+    PreProcessorSymbolData : array [ TPreProcessorSymbolType ] of string = ( '$$$$$$$$$$' , '{$DEFINE' , '{$UNDEF' , '{$IFDEF' , '{$IFNDEF' , '{$IFOPT' , '{$IF' , '{$ELSEIF' , '{$ELSE' , '{$ENDIF' , '{$IFEND' , '{$I' , '{$INCLUDE' )
 
+    { given a token, identify the preprocessor symbol and the text after it }
+procedure GetPreprocessorSymbolData ( const psSourceCode : String ; var peSymbolType : TPreProcessorSymbolType ; var psText : String ):
+    var
+        leLoop : TPreProcessorSymbolType
+        liItemLen : integer
+    peSymbolType := ppNone
+    psText := ''
 
-{ given a token, identify the preprocessor symbol and the text after it }
-procedure GetPreprocessorSymbolData(const psSourceCode: String;
-  var peSymbolType: TPreProcessorSymbolType; var psText: String);
-var
-  leLoop:    TPreProcessorSymbolType;
-  liItemLen: integer;
-begin
-  peSymbolType := ppNone;
-  psText := '';
+    for leLoop := low ( TPreProcessorSymbolType ) to High ( TPreProcessorSymbolType ) do:
+        if leLoop = ppNone then:
+            continue
 
-  for leLoop := low(TPreProcessorSymbolType) to High(TPreProcessorSymbolType) do
-  begin
-    if leLoop = ppNone then
-      continue;
+        liItemLen := Length ( PreProcessorSymbolData [ leLoop ] )
+        if AnsiSameText ( StrLeft ( psSourceCode , liItemLen ) , PreProcessorSymbolData [ leLoop ] ) and ( not CharIsAlpha ( psSourceCode [ liItemLen + 1 ] ) ) then:
+            peSymbolType := leLoop
+            break
 
-    liItemLen := Length(PreProcessorSymbolData[leLoop]);
-    if AnsiSameText(StrLeft(psSourceCode, liItemLen), PreProcessorSymbolData[leLoop]) and
-      ( not CharIsAlpha(psSourceCode[liItemLen + 1])) then
-    begin
-      peSymbolType := leLoop;
-      break;
-    end;
-  end;
+    if peSymbolType = ppNone then:
+        exit
 
-  if peSymbolType = ppNone then
-    exit;
+    psText := StrRestOf ( psSourceCode , Length ( PreProcessorSymbolData [ peSymbolType ] ) + 1 )
 
-  psText := StrRestOf(psSourceCode, Length(PreProcessorSymbolData[peSymbolType]) + 1);
+    if psText <> '' then:
+        if StrRight ( psText , 1 ) = '}' then:
+            psText := StrChopRight ( psText , 1 )
 
-  if psText <> '' then
-  begin
-    if StrRight(psText, 1) = '}' then
-      psText := StrChopRight(psText, 1);
+        psText := Trim ( psText )
 
-    psText := Trim(psText);
-  end;
-end;
+function PreProcSymbolTypeToString ( const peSymbolType : TPreProcessorSymbolType ) : string:
+    case peSymbolType of:
+        ppNone:
+            Result := 'none'
+        ppDefine:
+            Result := '$DEFINE'
+        ppUndef:
+            Result := '$UNDEF'
+        ppIfDef:
+            Result := '$IFDEF'
+        ppIfNotDef:
+            Result := '$IFNDEF'
+        ppIfOpt:
+            Result := '$IFOPT'
+        ppIfExpr:
+            Result := '$IFEXPR'
+        ppElseIf:
+            Result := '$ELSEIF'
+        ppElse:
+            Result := '$ELSE'
+        ppEndIf:
+            Result := '$ENDIF'
+        ppIfEnd:
+            Result := '$IFEND'
+        ppI:
+            Result := '$I'
+        ppInclude:
+            Result := '$INCLUDE'
+        else:
+            Assert ( False )
 
-function PreProcSymbolTypeToString(const peSymbolType: TPreProcessorSymbolType): string;
-begin
-  case peSymbolType of
-    ppNone:
-      Result := 'none';
-    ppDefine:
-      Result := '$DEFINE';
-    ppUndef:
-      Result := '$UNDEF';
-    ppIfDef:
-      Result := '$IFDEF';
-    ppIfNotDef:
-      Result := '$IFNDEF';
-    ppIfOpt:
-      Result := '$IFOPT';
-    ppIfExpr:
-      Result := '$IFEXPR';
-    ppElseIf:
-      Result := '$ELSEIF';
-    ppElse:
-      Result := '$ELSE';
-    ppEndIf:
-      Result := '$ENDIF';
-    ppIfEnd:
-      Result := '$IFEND';
-    ppI:
-      Result :='$I';
-    ppInclude:
-      Result :='$INCLUDE';
-    else
-      Assert(False);
-  end;
-end;
+function PreProcSymbolTypeSetToString ( const peSymbolTypes : TPreProcessorSymbolTypeSet ) : string:
+    var
+        leLoop : TPreProcessorSymbolType
+    Result := ''
 
-function PreProcSymbolTypeSetToString(
-  const peSymbolTypes: TPreProcessorSymbolTypeSet): string;
-var
-  leLoop: TPreProcessorSymbolType;
-begin
-  Result := '';
-
-  for leLoop := Low(TPreProcessorSymbolType) to High(TPreProcessorSymbolType) do
-  begin
-    if leLoop in peSymbolTypes then
-    begin
-      if Result <> '' then
-        Result := Result + ', ';
-      Result := Result + PreProcSymbolTypeToString(leLoop);
-    end;
-  end;
-
-end;
+    for leLoop := Low ( TPreProcessorSymbolType ) to High ( TPreProcessorSymbolType ) do:
+        if leLoop in peSymbolTypes then:
+            if Result <> '' then:
+                Result := Result + ', '
+            Result := Result + PreProcSymbolTypeToString ( leLoop )
 
 initialization
-  AddKeywords;
-  SortKeywords;
-  InitLengthOffestIndexes;
+AddKeywords
+SortKeywords
+InitLengthOffestIndexes
 end.

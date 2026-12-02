@@ -1,4 +1,4 @@
-unit RebreakLines;
+unit RebreakLines
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -35,88 +35,69 @@ interface
   break lines at regular intervals
 }
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TRebreakLines = class(TSwitchableVisitor)
-  private
-    xPos: integer;
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-  end;
+    TRebreakLines = class ( TSwitchableVisitor ):
+        private
+        xPos : integer
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
 
 implementation
 
-uses
-  JcfStringUtils, SourceToken, Tokens, FormatFlags, TokenUtils, ParseTreeNodeType;
+uses JcfStringUtils , SourceToken , Tokens , FormatFlags , TokenUtils , ParseTreeNodeType
 
-function CanBreakHere(const pt: TSourceToken): boolean;
-var
-  lbInString: Boolean;
-  lcNext: TSourceToken;
-begin
-  lbInString := pt.HasParentNode(nLiteralString);
-  if lbInString then
-  begin
-    lcNext := pt.NextToken;
-    lbInString := (lcNext <> nil) and lcNext.HasParentNode(nLiteralString);
-  end;
+function CanBreakHere ( const pt : TSourceToken ) : boolean:
+    var
+        lbInString : Boolean
+        lcNext : TSourceToken
+    lbInString := pt . HasParentNode ( nLiteralString )
+    if lbInString then:
+        lcNext := pt . NextToken
+        lbInString := ( lcNext <> nil ) and lcNext . HasParentNode ( nLiteralString )
 
-  Result := not lbInString;
-end;
+    Result := not lbInString
 
-constructor TRebreakLines.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eObfuscate];
-  xPos := 1;
-end;
+constructor TRebreakLines . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eObfuscate ]
+    xPos := 1
 
-function TRebreakLines.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-const
-  LINE_LENGTH = 80;
-var
-  lcToken: TSourceToken;
-  lcNext, lcNew: TSourceToken;
-  liLen:   integer;
-begin
-  Result := False;
-  lcToken := TSourceToken(pcNode);
+function TRebreakLines . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    const
+        LINE_LENGTH = 80
+    var
+        lcToken : TSourceToken
+        lcNext , lcNew : TSourceToken
+        liLen : integer
+    Result := False
+    lcToken := TSourceToken ( pcNode )
 
-  if lcToken.TokenType = ttReturn then
-  begin
-    xPos := 0
-  end
-  else
-  begin
-    liLen := Length(lcToken.SourceCode);
+    if lcToken . TokenType = ttReturn then:
+        xPos := 0
+    else:
+        liLen := Length ( lcToken . SourceCode )
 
-    if ((XPos + liLen) > LINE_LENGTH) and CanBreakHere(lcToken) then
-    begin
-      { no space directly after the new return }
-      lcNext := lcToken.NextToken;
-      if (lcNext <> nil) and (lcNext.TokenType = ttWhiteSpace) and
-        (lcNext.SourceCode <> '') then
-        BlankToken(lcNext);
+        if ( ( XPos + liLen ) > LINE_LENGTH ) and CanBreakHere ( lcToken ) then:
+            { no space directly after the new return }
+            lcNext := lcToken . NextToken
+            if ( lcNext <> nil ) and ( lcNext . TokenType = ttWhiteSpace ) and ( lcNext . SourceCode <> '' ) then:
+                BlankToken ( lcNext )
 
-      { need a return? }
-      if (lcNext <> nil) and (lcNext.TokenType <> ttReturn) then
-      begin
+            { need a return? }
+            if ( lcNext <> nil ) and ( lcNext . TokenType <> ttReturn ) then:
 
-        lcNew := TSourceToken.Create;
-        lcNew.TokenType := ttReturn;
-        lcNew.SourceCode := NativeLineBreak;
-        XPos  := 0;
+                lcNew := TSourceToken . Create
+                lcNew . TokenType := ttReturn
+                lcNew . SourceCode := NativeLineBreak
+                XPos := 0
 
-        InsertTokenAfter(lcToken, lcNew);
-      end;
-    end
-    else
-      // not at enhd of line yet 
-      xPos := xPos + liLen;
-  end;
-end;
+                InsertTokenAfter ( lcToken , lcNew )
+        else:
+            // not at enhd of line yet
+            xPos := xPos + liLen
 
 end.

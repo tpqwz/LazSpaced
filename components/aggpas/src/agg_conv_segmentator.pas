@@ -23,69 +23,47 @@
 // 25.01.2006-Milano: Unit port establishment
 //
 { agg_conv_segmentator.pas }
-unit
- agg_conv_segmentator ;
+unit agg_conv_segmentator
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_vertex_source ,
- agg_conv_adaptor_vpgen ,
- agg_vpgen_segmentator ;
+uses agg_basics , agg_vertex_source , agg_conv_adaptor_vpgen , agg_vpgen_segmentator
 
 { TYPES DEFINITION }
 type
- conv_segmentator = object(conv_adaptor_vpgen )
-   the_generator : vpgen_segmentator;
+    conv_segmentator = object ( conv_adaptor_vpgen ):
+        the_generator : vpgen_segmentator
 
-   constructor Construct(vs : vertex_source_ptr );
-   destructor  Destruct; virtual;
+        constructor Construct ( vs : vertex_source_ptr )
+        destructor Destruct; virtual;
+        procedure approximation_scale_ ( s : double )
+        function _approximation_scale : double
 
-   procedure approximation_scale_(s : double );
-   function  _approximation_scale : double;
+    { GLOBAL PROCEDURES }
 
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor conv_segmentator.Construct;
-begin
- the_generator.Construct;
+constructor conv_segmentator . Construct:
+    the_generator . Construct
 
- inherited Construct(vs ,@the_generator );
-
-end;
+    inherited Construct ( vs , @ the_generator )
 
 { DESTRUCT }
-destructor conv_segmentator.Destruct;
-begin
- inherited Destruct;
+destructor conv_segmentator . Destruct:
+    inherited Destruct
 
- the_generator.Destruct;
-
-end;
+    the_generator . Destruct
 
 { APPROXIMATION_SCALE_ }
-procedure conv_segmentator.approximation_scale_;
-begin
- vpgen.approximation_scale_(s );
-
-end;
+procedure conv_segmentator . approximation_scale_:
+    vpgen . approximation_scale_ ( s )
 
 { _APPROXIMATION_SCALE }
-function conv_segmentator._approximation_scale;
-begin
- result:=vpgen._approximation_scale;
+function conv_segmentator . _approximation_scale:
+    result := vpgen . _approximation_scale
 
-end;
-
-END.
-
+end.

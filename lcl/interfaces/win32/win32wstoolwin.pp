@@ -14,31 +14,29 @@
   for details about the license.
  *****************************************************************************
 }
-unit Win32WSToolwin;
+unit Win32WSToolwin
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  Toolwin,
 ////////////////////////////////////////////////////
-  WSToolwin, WSLCLClasses;
+uses WSToolwin , WSLCLClasses
 
 type
 
-  { TWin32WSToolWindow }
+    { TWin32WSToolWindow }
 
-  TWin32WSToolWindow = class(TWSToolWindow)
-  published
-  end;
-
+    TWin32WSToolWindow = class ( TWSToolWindow ):
+        published
 
 implementation
 

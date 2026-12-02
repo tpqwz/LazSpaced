@@ -1,4 +1,4 @@
-unit EditorWriter;
+unit EditorWriter
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -31,74 +31,65 @@ interface
 
 { writer class for use in IDE pluggin - writes to the editor interface }
 
-uses
-  { delphi design time }ToolsAPI,
-  { local }CodeWriter;
+{ delphi design time }
+{ local }
+uses ToolsAPI , CodeWriter
 
 type
 
-  TEditorWriter = class(TCodeWriter)
-  private
-    fciUnit: IOTASourceEditor;
-  protected
-  public
+    TEditorWriter = class ( TCodeWriter ):
+        private
+        fciUnit : IOTASourceEditor
+        protected
+        public
 
-    procedure Close; override;
-
-    constructor Create; override;
-    procedure SetEditorUnit(const pciUnit: IOTASourceEditor);
-
-  end;
+        procedure Close; override;
+        constructor Create; override;
+        procedure SetEditorUnit ( const pciUnit : IOTASourceEditor )
 
 implementation
 
-constructor TEditorWriter.Create;
-begin
-  inherited;
-  fciUnit := nil;
-end;
+constructor TEditorWriter . Create:
+    inherited
+    fciUnit := nil
 
-procedure TEditorWriter.SetEditorUnit(const pciUnit: IOTASourceEditor);
-begin
-  fciUnit := pciUnit;
-end;
+procedure TEditorWriter . SetEditorUnit ( const pciUnit : IOTASourceEditor ):
+    fciUnit := pciUnit
 
-procedure TEditorWriter.Close;
-var
-  lciEditorWriter: IOTAEditWriter;
-//  liEndPos: integer;
-begin
-  if fciUnit = nil then
-    exit;
+procedure TEditorWriter . Close:
+    var
+        lciEditorWriter : IOTAEditWriter
+        //  liEndPos: integer;
+    if fciUnit = nil then:
+        exit
 
-  lciEditorWriter := fciUnit.CreateUndoableWriter;
-  Assert(lciEditorWriter <> nil);
+    lciEditorWriter := fciUnit . CreateUndoableWriter
+    Assert ( lciEditorWriter <> nil )
 
-  if lciEditorWriter = nil then
-    exit;
+    if lciEditorWriter = nil then:
+        exit
 
-  BeforeWrite;
+    BeforeWrite
 
-  //debug ShowMessage(fsDestText);
+    //debug ShowMessage(fsDestText);
 
-  { these next 2 steps should rather be done in one operation
+    { these next 2 steps should rather be done in one operation
     so as to be unitary in the undo history
     but I don't know how to do that, or if it is possible }
 
-  { delete what's there }
-  lciEditorWriter.DeleteTo(High(integer));
-  { put the changed text in instead }
-  lciEditorWriter.Insert(pchar(fsDestText));
+    { delete what's there }
+    lciEditorWriter . DeleteTo ( High ( integer ) )
+    { put the changed text in instead }
+    lciEditorWriter . Insert ( pchar ( fsDestText ) )
 
-  { delete after the 'end.' }
-  //liEndPos := PosOfLastSolidText(fsDestText);
-  //lciEditorWriter.CurrentPos
+    { delete after the 'end.' }
+    //liEndPos := PosOfLastSolidText(fsDestText);
+    //lciEditorWriter.CurrentPos
 
-  // ditch the interfaces
-  lciEditorWriter := nil;
-  fciUnit := nil;
+    // ditch the interfaces
+    lciEditorWriter := nil
+    fciUnit := nil
 
-  fsDestText := '';
-end;
+    fsDestText := ''
 
 end.

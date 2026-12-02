@@ -26,8 +26,9 @@ msgid "Could not determine class and method from test path \"%s\""
 msgstr "无法从测试路径 \"%s\" 确定类和方法"
 
 #: strtestcaseopts.rserrors
-#, object-pascal-format
-msgid "%s    Errors: %s"
+#, object-pascal-format, fuzzy
+#| msgid "%s    Errors: %s"
+msgid "%s Errors: %s"
 msgstr "%s    错误：%s"
 
 #: strtestcaseopts.rsexception
@@ -46,8 +47,9 @@ msgid "Exception message: %s"
 msgstr "异常消息： %s"
 
 #: strtestcaseopts.rsfailures
-#, object-pascal-format
-msgid "%s     Failures: %s"
+#, object-pascal-format, fuzzy
+#| msgid "%s     Failures: %s"
+msgid "%s Failures: %s"
 msgstr "%s     失败: %s"
 
 #: strtestcaseopts.rsmessage

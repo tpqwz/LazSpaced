@@ -1,4 +1,4 @@
-unit LclExt;
+unit LclExt
 
 { LCL Extension Unit
 
@@ -32,7 +32,8 @@ unit LclExt;
 
 }
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
@@ -41,23 +42,20 @@ implementation
 end.
 {$ENDIF}
 
-uses
-  Classes, SysUtils, LCLType, Graphics;
+uses Classes , SysUtils , LCLType , Graphics
 
-function CreateBitmapMask({%H-}BitmapDC: HDC; {%H-}Width, {%H-}Height: Integer; {%H-}TransparentColor: TColor): HBITMAP;
+function CreateBitmapMask ( {%H-} BitmapDC : HDC ; {%H-} Width , {%H-} Height : Integer ; {%H-} TransparentColor : TColor ) : HBITMAP
 
-function DirectMaskBlt(DestDC: HDC; X, Y, Width, Height: Integer; SrcDC: HDC; XSrc, YSrc: Integer; Mask: HBITMAP): Boolean;
+function DirectMaskBlt ( DestDC : HDC ; X , Y , Width , Height : Integer ; SrcDC : HDC ; XSrc , YSrc : Integer ; Mask : HBITMAP ) : Boolean
 
-function OptimalPixelFormat: TPixelFormat;
+function OptimalPixelFormat : TPixelFormat
 
-function OSSupportsUTF16: Boolean;
+function OSSupportsUTF16 : Boolean
 
 implementation
 
 {$i uses_lclext.inc}
 
-
 {$i lclext.inc}
 
 end.
-

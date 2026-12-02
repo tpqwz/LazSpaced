@@ -14,19 +14,19 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit LazJPG;
+unit LazJPG
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Graphics;
+uses Graphics
 
 type
-  TJPGImage = TJPEGImage; // deprecated
+    TJPGImage = TJPEGImage
+    // deprecated
 
 implementation
 
 end.
-

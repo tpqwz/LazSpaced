@@ -1,4 +1,4 @@
-unit EditorConverter;
+unit EditorConverter
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -33,206 +33,159 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Classes, SysUtils,
-  SrcEditorIntf, IDEMsgIntf,
-  { local }
-  Converter, ConvertTypes;
+{ local }
+uses Classes , SysUtils , SrcEditorIntf , IDEMsgIntf , Converter , ConvertTypes
 
 type
 
-  TEditorConverter = class(TObject)
-  private
-    { the string -> string converter }
-    fcConverter: TConverter;
-    { state }
-    fOnStatusMessage: TStatusMessageProc;
-    fsCurrentUnitName: string;
-    fiConvertCount: integer;
-    fOnIncludeFile: TOnIncludeFile;
-    procedure SendStatusMessage(const psUnit, psMessage: string;
-      const peMessageType: TStatusMessageType;
-      const piY, piX: integer);
+    TEditorConverter = class ( TObject ):
+        private
+        { the string -> string converter }
+        fcConverter : TConverter
+        { state }
+        fOnStatusMessage : TStatusMessageProc
+        fsCurrentUnitName : string
+        fiConvertCount : integer
+        fOnIncludeFile : TOnIncludeFile
+        procedure SendStatusMessage ( const psUnit , psMessage : string ; const peMessageType : TStatusMessageType ; const piY , piX : integer )
 
-    function GetOnStatusMessage: TStatusMessageProc;
-    procedure SetOnStatusMessage(const Value: TStatusMessageProc);
+        function GetOnStatusMessage : TStatusMessageProc
+        procedure SetOnStatusMessage ( const Value : TStatusMessageProc )
 
-    function ReadFromIDE(const pcUnit: TSourceEditorInterface): string;
-    procedure WriteToIDE(const pcUnit: TSourceEditorInterface; const psText: string);
+        function ReadFromIDE ( const pcUnit : TSourceEditorInterface ) : string
+        procedure WriteToIDE ( const pcUnit : TSourceEditorInterface ; const psText : string )
 
-    procedure FinalSummary;
-    function OriginalFileName: string;
+        procedure FinalSummary
+        function OriginalFileName : string
 
-  protected
+        protected
 
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Convert(const pciUnit: TSourceEditorInterface);
-    procedure Clear;
-    function ConvertError: Boolean;
-    function TokenCount: integer;
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Convert ( const pciUnit : TSourceEditorInterface )
+        procedure Clear
+        function ConvertError : Boolean
+        function TokenCount : integer
 
-    procedure BeforeConvert;
-    procedure AfterConvert;
+        procedure BeforeConvert
+        procedure AfterConvert
 
-    property OnStatusMessage: TStatusMessageProc read GetOnStatusMessage write SetOnStatusMessage;
-    property OnIncludeFile: TOnIncludeFile Read fOnIncludeFile Write fOnIncludeFile;
-  end;
-
+        property OnStatusMessage : TStatusMessageProc read GetOnStatusMessage write SetOnStatusMessage
+        property OnIncludeFile : TOnIncludeFile Read fOnIncludeFile Write fOnIncludeFile
 
 implementation
 
-uses
-  { local }
-  JcfLog, JcfRegistrySettings, diffmerge, jcfbaseConsts, JcfIdeMain;
+{ local }
+uses JcfLog , JcfRegistrySettings , diffmerge , jcfbaseConsts , JcfIdeMain
 
-constructor TEditorConverter.Create;
-begin
-  inherited;
-  
-  fcConverter := TConverter.Create;
-  fcConverter.OnStatusMessage := SendStatusMessage;
-end;
+constructor TEditorConverter . Create:
+    inherited
 
-destructor TEditorConverter.Destroy;
-begin
-  FreeAndNil(fcConverter);
-  inherited;
-end;
+    fcConverter := TConverter . Create
+    fcConverter . OnStatusMessage := SendStatusMessage
 
-procedure TEditorConverter.Convert(const pciUnit: TSourceEditorInterface);
-begin
-  Assert(pciUnit <> nil);
+destructor TEditorConverter . Destroy:
+    FreeAndNil ( fcConverter )
+    inherited
 
-  if not GetRegSettings.HasRead then
-    GetRegSettings.ReadAll;
+procedure TEditorConverter . Convert ( const pciUnit : TSourceEditorInterface ):
+    Assert ( pciUnit <> nil )
 
-  { check for read-only  }
-  if pciUnit.ReadOnly then
-  begin
-    SendStatusMessage(pciUnit.FileName, 'Unit is read only. Cannot format ',
-      mtInputError, -1, -1);
-    exit;
-  end;
+    if not GetRegSettings . HasRead then:
+        GetRegSettings . ReadAll
 
-  fsCurrentUnitName := pciUnit.FileName;
-  fcConverter.InputCode := ReadFromIDE(pciUnit);
+    { check for read-only  }
+    if pciUnit . ReadOnly then:
+        SendStatusMessage ( pciUnit . FileName , 'Unit is read only. Cannot format ' , mtInputError , - 1 , - 1 )
+        exit
 
-  // now convert
-  fcConverter.FileName := fsCurrentUnitName;
-  fcConverter.OnIncludeFile := OnIncludeFile;
-  fcConverter.Convert;
-  fsCurrentUnitName := '';
-  if not ConvertError then
-  begin
-    WriteToIDE(pciUnit, fcConverter.OutputCode);
-    SendStatusMessage(pciUnit.FileName, 'Formatted unit', mtProgress, -1, -1);
-    Inc(fiConvertCount);
-  end
-  else
-    TJcfIdeMain.ShowIdeMessages;
-end;
+    fsCurrentUnitName := pciUnit . FileName
+    fcConverter . InputCode := ReadFromIDE ( pciUnit )
 
-function TEditorConverter.ReadFromIDE(const pcUnit: TSourceEditorInterface): string;
-begin
-  Result := pcUnit.Lines.Text;
-end;
+    // now convert
+    fcConverter . FileName := fsCurrentUnitName
+    fcConverter . OnIncludeFile := OnIncludeFile
+    fcConverter . Convert
+    fsCurrentUnitName := ''
+    if not ConvertError then:
+        WriteToIDE ( pciUnit , fcConverter . OutputCode )
+        SendStatusMessage ( pciUnit . FileName , 'Formatted unit' , mtProgress , - 1 , - 1 )
+        Inc ( fiConvertCount )
+    else:
+        TJcfIdeMain . ShowIdeMessages
 
-procedure TEditorConverter.WriteToIDE(const pcUnit: TSourceEditorInterface; const psText: string);
-begin
-  if pcUnit = nil then
-    exit;
-  if psText <> fcConverter.InputCode then
-    DiffMergeEditor(pcUnit, psText);
-end;
+function TEditorConverter . ReadFromIDE ( const pcUnit : TSourceEditorInterface ) : string:
+    Result := pcUnit . Lines . Text
 
-procedure TEditorConverter.AfterConvert;
-begin
-  FinalSummary;
-  Log.CloseLog;
+procedure TEditorConverter . WriteToIDE ( const pcUnit : TSourceEditorInterface ; const psText : string ):
+    if pcUnit = nil then:
+        exit
+    if psText <> fcConverter . InputCode then:
+        DiffMergeEditor ( pcUnit , psText )
 
-  if GetRegSettings.ViewLogAfterRun then
-    GetRegSettings.ViewLog;
-end;
+procedure TEditorConverter . AfterConvert:
+    FinalSummary
+    Log . CloseLog
 
-procedure TEditorConverter.Clear;
-begin
-  fcConverter.Clear;
-end;
+    if GetRegSettings . ViewLogAfterRun then:
+        GetRegSettings . ViewLog
 
-function TEditorConverter.ConvertError: Boolean;
-begin
-  Result := fcConverter.ConvertError;
-end;
+procedure TEditorConverter . Clear:
+    fcConverter . Clear
 
-function TEditorConverter.GetOnStatusMessage: TStatusMessageProc;
-begin
-  Result := fOnStatusMessage;
-end;
+function TEditorConverter . ConvertError : Boolean:
+    Result := fcConverter . ConvertError
 
-function TEditorConverter.OriginalFileName: string;
-begin
-  if fsCurrentUnitName <> '' then
-    Result := fsCurrentUnitName
-  else
-    Result := 'IDE';
-end;
+function TEditorConverter . GetOnStatusMessage : TStatusMessageProc:
+    Result := fOnStatusMessage
 
-procedure TEditorConverter.SendStatusMessage(const psUnit, psMessage: string;
-  const peMessageType: TStatusMessageType;
-  const piY, piX: integer);
-var
-  lsUnit: string;
-begin
-  lsUnit := psUnit;
-  if lsUnit = '' then
-    lsUnit := OriginalFileName;
+function TEditorConverter . OriginalFileName : string:
+    if fsCurrentUnitName <> '' then:
+        Result := fsCurrentUnitName
+    else:
+        Result := 'IDE'
 
-  if Assigned(fOnStatusMessage) then
-    fOnStatusMessage(lsUnit, psMessage, peMessageType, piY, piX);
-end;
+procedure TEditorConverter . SendStatusMessage ( const psUnit , psMessage : string ; const peMessageType : TStatusMessageType ; const piY , piX : integer ):
+    var
+        lsUnit : string
+    lsUnit := psUnit
+    if lsUnit = '' then:
+        lsUnit := OriginalFileName
 
-procedure TEditorConverter.SetOnStatusMessage(const Value: TStatusMessageProc);
-begin
-  fOnStatusMessage := Value;
-end;
+    if Assigned ( fOnStatusMessage ) then:
+        fOnStatusMessage ( lsUnit , psMessage , peMessageType , piY , piX )
 
-function TEditorConverter.TokenCount: integer;
-begin
-  Result := fcConverter.TokenCount;
-end;
+procedure TEditorConverter . SetOnStatusMessage ( const Value : TStatusMessageProc ):
+    fOnStatusMessage := Value
 
-procedure TEditorConverter.FinalSummary;
-var
-  lsMessage: string;
-begin
-  if fiConvertCount = 0 then
-  begin
-    if ConvertError then
-      lsMessage := lisMsgAbortedDueToError
-    else
-      lsMessage := lisMsgNothingDone;
-  end
-  {
+function TEditorConverter . TokenCount : integer:
+    Result := fcConverter . TokenCount
+
+procedure TEditorConverter . FinalSummary:
+    var
+        lsMessage : string
+    if fiConvertCount = 0 then:
+        if ConvertError then:
+            lsMessage := lisMsgAbortedDueToError
+        else:
+            lsMessage := lisMsgNothingDone
+    {
   else if fbAbort then
     lsMessage := Format(lisMsgAbortedAfter, [fiConvertCount])
   }
-  else if fiConvertCount > 1 then
-    lsMessage := Format(lisMsgFinishedProcessing, [fiConvertCount])
-  else
-    lsMessage := '';
+    else if fiConvertCount > 1 then:
+        lsMessage := Format ( lisMsgFinishedProcessing , [ fiConvertCount ] )
+    else:
+        lsMessage := ''
 
-  if lsMessage <> '' then
-    SendStatusMessage('', lsMessage, mtFinalSummary, -1, -1);
+    if lsMessage <> '' then:
+        SendStatusMessage ( '' , lsMessage , mtFinalSummary , - 1 , - 1 )
 
-  Log.EmptyLine;
-  Log.Write(lsMessage);
-end;
+    Log . EmptyLine
+    Log . Write ( lsMessage )
 
-procedure TEditorConverter.BeforeConvert;
-begin
-  fiConvertCount := 0;
-end;
+procedure TEditorConverter . BeforeConvert:
+    fiConvertCount := 0
 
 end.

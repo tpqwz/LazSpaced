@@ -1,20 +1,13 @@
-program bug39897;
-{$mode objfpc}{$H+}
-uses
-  Classes;
+program bug39897:
+    {$mode objfpc}
+    {$H+}
+    uses Classes
 
-const
-  b = $1;
-  a = ((b)+1);
-procedure foo(x,y: byte);
-begin
-end;
-procedure foo(x,y: word);
-begin
-end;
+    const
+        b = $1
+        a = ( ( b ) + 1 )
+    procedure foo ( x , y : byte ):
+    procedure foo ( x , y : word ):
 
-
-begin
-  foo{declaration:foo}(b, a);
-end.
-
+    {declaration:foo}
+    foo ( b , a )

@@ -23,100 +23,76 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frClarifyLongLineBreaker;
+unit frClarifyLongLineBreaker
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls, ExtCtrls, Spin,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , ExtCtrls , Spin , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfClarifyLongLineBreaker }
+    { TfClarifyLongLineBreaker }
 
-  TfClarifyLongLineBreaker = class(TAbstractIDEOptionsEditor)
-    edtMaxLineLength: TSpinEdit;
-    Label3: TLabel;
-    rgRebreakLongLines: TRadioGroup;
-    procedure cbRebreakLinesClick(Sender: TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfClarifyLongLineBreaker = class ( TAbstractIDEOptionsEditor ):
+        edtMaxLineLength : TSpinEdit
+        Label3 : TLabel
+        rgRebreakLongLines : TRadioGroup
+        procedure cbRebreakLinesClick ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses 
-  JcfSettings, SetReturns, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , SetReturns , JcfUIConsts , JcfIdeRegister
 
+constructor TfClarifyLongLineBreaker . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_LONG_LINES;
 
-constructor TfClarifyLongLineBreaker.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_LONG_LINES;
-end;
+function TfClarifyLongLineBreaker . GetTitle : String:
+    Result := lisLBLineBreaking
 
-function TfClarifyLongLineBreaker.GetTitle: String;
-begin
-  Result := lisLBLineBreaking;
-end;
-
-procedure TfClarifyLongLineBreaker.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  Label3.Caption := lisLBMaxLineLength;
-  rgRebreakLongLines.Caption := lisLBBreakLinesThatAreLongerThanMaxLineLength;
-  rgRebreakLongLines.Items[0] := lisLBNever;
-  rgRebreakLongLines.Items[1] := lisLBSometimesIfAGoodPlaceToBreakIsFound;
-  rgRebreakLongLines.Items[2] := lisLBUsuallyUnlessThereIsNoAcceptablePlaceToBreak;
-  JCFOptionsFrameDialogs[JCFOptionLongLines] := Self;
-end;
+procedure TfClarifyLongLineBreaker . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    Label3 . Caption := lisLBMaxLineLength
+    rgRebreakLongLines . Caption := lisLBBreakLinesThatAreLongerThanMaxLineLength
+    rgRebreakLongLines . Items [ 0 ] := lisLBNever
+    rgRebreakLongLines . Items [ 1 ] := lisLBSometimesIfAGoodPlaceToBreakIsFound
+    rgRebreakLongLines . Items [ 2 ] := lisLBUsuallyUnlessThereIsNoAcceptablePlaceToBreak
+    JCFOptionsFrameDialogs [ JCFOptionLongLines ] := Self
 
 {-------------------------------------------------------------------------------
   worker procs }
 
-procedure TfClarifyLongLineBreaker.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    { line breaking }
-    edtMaxLineLength.Value := MaxLineLength;
-    rgRebreakLongLines.ItemIndex := Ord(RebreakLines);
-  end;
-end;
+procedure TfClarifyLongLineBreaker . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        { line breaking }
+        edtMaxLineLength . Value := MaxLineLength
+        rgRebreakLongLines . ItemIndex := Ord ( RebreakLines )
 
-procedure TfClarifyLongLineBreaker.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    { line breaking }
-    MaxLineLength := edtMaxLineLength.Value;
-    RebreakLines  := TWhenToRebreakLines(rgRebreakLongLines.ItemIndex);
-  end;
-end;
+procedure TfClarifyLongLineBreaker . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        { line breaking }
+        MaxLineLength := edtMaxLineLength . Value
+        RebreakLines := TWhenToRebreakLines ( rgRebreakLongLines . ItemIndex )
 
-class function TfClarifyLongLineBreaker.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfClarifyLongLineBreaker . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 {-------------------------------------------------------------------------------
   event handlers }
 
-procedure TfClarifyLongLineBreaker.cbRebreakLinesClick(Sender: TObject);
-begin
-  edtMaxLineLength.Enabled := (rgRebreakLongLines.ItemIndex > 0);
-end;
+procedure TfClarifyLongLineBreaker . cbRebreakLinesClick ( Sender : TObject ):
+    edtMaxLineLength . Enabled := ( rgRebreakLongLines . ItemIndex > 0 )
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfClarifyLongLineBreaker, JCFOptionLongLines, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfClarifyLongLineBreaker , JCFOptionLongLines , JCFOptionClarify )
 end.

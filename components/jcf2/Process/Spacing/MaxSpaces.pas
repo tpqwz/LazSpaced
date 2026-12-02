@@ -1,4 +1,4 @@
-unit MaxSpaces;
+unit MaxSpaces
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -32,70 +32,55 @@ interface
 { AFS 4 Jan 2002
   convert spaces tabs }
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TMaxSpaces = class(TSwitchableVisitor)
-  private
-    fsSpaces: string;
+    TMaxSpaces = class ( TSwitchableVisitor ):
+        private
+        fsSpaces : string
 
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils,
-  JcfSettings, SourceToken, Tokens,
-  FormatFlags, ParseTreeNodeType;
+{ local }
+uses JcfStringUtils , JcfSettings , SourceToken , Tokens , FormatFlags , ParseTreeNodeType
 
-constructor TMaxSpaces.Create;
-begin
-  inherited;
-  fsSpaces    := StrRepeat(NativeSpace, FormattingSettings.Spaces.MaxSpacesInCode);
-  FormatFlags := FormatFlags + [eRemoveSpace];
-end;
+constructor TMaxSpaces . Create:
+    inherited
+    fsSpaces := StrRepeat ( NativeSpace , FormattingSettings . Spaces . MaxSpacesInCode )
+    FormatFlags := FormatFlags + [ eRemoveSpace ]
 
-function TMaxSpaces.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken, lcNext: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TMaxSpaces . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken , lcNext : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  { only look at white space }
-  if (lcSourceToken.TokenType <> ttWhiteSpace) then
-    exit;
+    { only look at white space }
+    if ( lcSourceToken . TokenType <> ttWhiteSpace ) then:
+        exit
 
-  { not in asm blocks }
-  if lcSourceToken.HasParentNode(nAsm) then
-    exit;
+    { not in asm blocks }
+    if lcSourceToken . HasParentNode ( nAsm ) then:
+        exit
 
-  { not before comments }
-  lcNext := lcSourceToken.NextToken;
-  if (lcNext <> nil) and (lcNext.TokenType = ttComment) then
-    exit;
+    { not before comments }
+    lcNext := lcSourceToken . NextToken
+    if ( lcNext <> nil ) and ( lcNext . TokenType = ttComment ) then:
+        exit
 
-  { don't truncate the indentation spaces }
-  if lcSourceToken.SolidTokenOnLineIndex > 0 then
-  begin
-    { if the token is too long, truncate it }
-    if Length(lcSourceToken.SourceCode) > FormattingSettings.Spaces.MaxSpacesInCode then
-    begin
-      lcSourceToken.SourceCode := fsSpaces;
-    end;
-  end;
-end;
+    { don't truncate the indentation spaces }
+    if lcSourceToken . SolidTokenOnLineIndex > 0 then:
+        { if the token is too long, truncate it }
+        if Length ( lcSourceToken . SourceCode ) > FormattingSettings . Spaces . MaxSpacesInCode then:
+            lcSourceToken . SourceCode := fsSpaces
 
-function TMaxSpaces.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Spaces.UseMaxSpacesInCode;
-end;
+function TMaxSpaces . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Spaces . UseMaxSpacesInCode
 
 end.

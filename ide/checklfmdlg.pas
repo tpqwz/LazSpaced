@@ -24,53 +24,45 @@
  *                                                                         *
  ***************************************************************************
 }
-unit CheckLFMDlg;
+unit CheckLFMDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // FCL
-  Classes,
-  // LCL
-  Forms, Controls, Buttons, StdCtrls, ExtCtrls,
-  // CodeTools
-  LFMTrees,
-  // SynEdit
-  SynHighlighterLFM, SynEdit, SynEditMiscClasses,
-  // IDEIntf
-  IdeIntfStrConsts, IDEWindowIntf, IDEImagesIntf,
-  // IDE
-  CheckerLFM, LazarusIDEStrConsts, EditorOptions, SourceMarks;
+// FCL
+// LCL
+// CodeTools
+// SynEdit
+// IDEIntf
+// IDE
+uses Classes , Forms , Controls , Buttons , StdCtrls , ExtCtrls , LFMTrees , SynHighlighterLFM , SynEdit , SynEditMiscClasses , IdeIntfStrConsts , IDEWindowIntf , IDEImagesIntf , CheckerLFM , LazarusIDEStrConsts , EditorOptions , SourceMarks
 
 type
-  { TCheckLFMDialog }
+    { TCheckLFMDialog }
 
-  TCheckLFMDialog = class(TForm)
-    CancelButton: TBitBtn;
-    ErrorsGroupBox: TGroupBox;
-    ErrorsListBox: TListBox;
-    NoteLabel: TLabel;
-    LFMGroupBox: TGroupBox;
-    LFMSynEdit: TSynEdit;
-    BtnPanel: TPanel;
-    RemoveAllButton: TBitBtn;
-    SynLFMSyn1: TSynLFMSyn;
-    procedure ErrorsListBoxClick(Sender: TObject);
-    procedure FormClose(Sender: TObject; var {%H-}CloseAction: TCloseAction);
-    procedure LFMSynEditSpecialLineMarkup(Sender: TObject; Line: integer;
-      var Special: boolean; AMarkup: TSynSelectedColor);
-    procedure RemoveAllButtonClick(Sender: TObject);
-    procedure CheckLFMDialogCREATE(Sender: TObject);
-  private
-    fLfmChecker: TLFMChecker;
-    procedure SetupComponents;
-  public
-    constructor Create(AOwner: TComponent; ALfmChecker: TLFMChecker); reintroduce;
-    destructor Destroy; override;
-  end;
-
+    TCheckLFMDialog = class ( TForm ):
+        CancelButton : TBitBtn
+        ErrorsGroupBox : TGroupBox
+        ErrorsListBox : TListBox
+        NoteLabel : TLabel
+        LFMGroupBox : TGroupBox
+        LFMSynEdit : TSynEdit
+        BtnPanel : TPanel
+        RemoveAllButton : TBitBtn
+        SynLFMSyn1 : TSynLFMSyn
+        procedure ErrorsListBoxClick ( Sender : TObject )
+        procedure FormClose ( Sender : TObject ; var {%H-} CloseAction : TCloseAction )
+        procedure LFMSynEditSpecialLineMarkup ( Sender : TObject ; Line : integer ; var Special : boolean ; AMarkup : TSynSelectedColor )
+        procedure RemoveAllButtonClick ( Sender : TObject )
+        procedure CheckLFMDialogCREATE ( Sender : TObject )
+        private
+        fLfmChecker : TLFMChecker
+        procedure SetupComponents
+        public
+        constructor Create ( AOwner : TComponent ; ALfmChecker : TLFMChecker ); reintroduce;
+        destructor Destroy; override;
 
 implementation
 
@@ -78,63 +70,45 @@ implementation
 
 { TCheckLFMDialog }
 
-constructor TCheckLFMDialog.Create(AOwner: TComponent; ALfmChecker: TLFMChecker);
-begin
-  inherited Create(AOwner);
-  fLfmChecker:=ALfmChecker;
-end;
+constructor TCheckLFMDialog . Create ( AOwner : TComponent ; ALfmChecker : TLFMChecker ):
+    inherited Create ( AOwner )
+    fLfmChecker := ALfmChecker
 
-destructor TCheckLFMDialog.Destroy;
-begin
-  inherited Destroy;
-end;
+destructor TCheckLFMDialog . Destroy:
+    inherited Destroy
 
-procedure TCheckLFMDialog.CheckLFMDialogCREATE(Sender: TObject);
-begin
-  Caption:=lisFixLFMFile;
-  Position:=poScreenCenter;
-  IDEDialogLayoutList.ApplyLayout(Self,600,400);
-  SetupComponents;
-end;
+procedure TCheckLFMDialog . CheckLFMDialogCREATE ( Sender : TObject ):
+    Caption := lisFixLFMFile
+    Position := poScreenCenter
+    IDEDialogLayoutList . ApplyLayout ( Self , 600 , 400 )
+    SetupComponents
 
-procedure TCheckLFMDialog.RemoveAllButtonClick(Sender: TObject);
-begin
-  ModalResult:=fLfmChecker.RemoveAll;
-end;
+procedure TCheckLFMDialog . RemoveAllButtonClick ( Sender : TObject ):
+    ModalResult := fLfmChecker . RemoveAll
 
-procedure TCheckLFMDialog.ErrorsListBoxClick(Sender: TObject);
-begin
-  fLfmChecker.JumpToError(fLfmChecker.FindListBoxError);
-end;
+procedure TCheckLFMDialog . ErrorsListBoxClick ( Sender : TObject ):
+    fLfmChecker . JumpToError ( fLfmChecker . FindListBoxError )
 
-procedure TCheckLFMDialog.FormClose(Sender: TObject; var CloseAction: TCloseAction);
-begin
-  IDEDialogLayoutList.SaveLayout(Self);
-end;
+procedure TCheckLFMDialog . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    IDEDialogLayoutList . SaveLayout ( Self )
 
-procedure TCheckLFMDialog.LFMSynEditSpecialLineMarkup(Sender: TObject;
-  Line: integer; var Special: boolean; AMarkup: TSynSelectedColor);
-var
-  CurError: TLFMError;
-begin
-  CurError:=fLfmChecker.LFMTree.FindErrorAtLine(Line);
-  if CurError = nil then Exit;
-  Special := True;
-  EditorOpts.SetMarkupColor(SynLFMSyn1, ahaErrorLine, AMarkup);
-end;
+procedure TCheckLFMDialog . LFMSynEditSpecialLineMarkup ( Sender : TObject ; Line : integer ; var Special : boolean ; AMarkup : TSynSelectedColor ):
+    var
+        CurError : TLFMError
+    CurError := fLfmChecker . LFMTree . FindErrorAtLine ( Line )
+    if CurError = nil then:
+        Exit
+    Special := True
+    EditorOpts . SetMarkupColor ( SynLFMSyn1 , ahaErrorLine , AMarkup )
 
-procedure TCheckLFMDialog.SetupComponents;
-begin
-  NoteLabel.Caption:=lisTheLFMLazarusFormFileContainsInvalidPropertiesThis;
-  ErrorsGroupBox.Caption:=lisErrors;
-  LFMGroupBox.Caption:=lisLFMFile;
-  RemoveAllButton.Caption:=lisRemoveAllInvalidProperties;
-  IDEImages.AssignImage(RemoveAllButton, 'laz_delete');
-  CancelButton.Caption:=lisCancel;
-  EditorOpts.GetHighlighterSettings(SynLFMSyn1);
-  EditorOpts.GetSynEditSettings(LFMSynEdit);
-end;
-
+procedure TCheckLFMDialog . SetupComponents:
+    NoteLabel . Caption := lisTheLFMLazarusFormFileContainsInvalidPropertiesThis
+    ErrorsGroupBox . Caption := lisErrors
+    LFMGroupBox . Caption := lisLFMFile
+    RemoveAllButton . Caption := lisRemoveAllInvalidProperties
+    IDEImages . AssignImage ( RemoveAllButton , 'laz_delete' )
+    CancelButton . Caption := lisCancel
+    EditorOpts . GetHighlighterSettings ( SynLFMSyn1 )
+    EditorOpts . GetSynEditSettings ( LFMSynEdit )
 
 end.
-

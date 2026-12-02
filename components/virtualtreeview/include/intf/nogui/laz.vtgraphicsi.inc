@@ -1,13 +1,7 @@
-procedure AlphaBlend(Source, Destination: HDC; const R: TRect; const Target: TPoint; Mode: TBlendMode; ConstantAlpha, Bias: Integer);
-begin
-end;
+procedure AlphaBlend ( Source , Destination : HDC ; const R : TRect ; const Target : TPoint ; Mode : TBlendMode ; ConstantAlpha , Bias : Integer ):
 
-function CalculateScanline(Bits: Pointer; Width, Height, Row: Integer): Pointer;
-begin
-  Result := nil;
-end;
+function CalculateScanline ( Bits : Pointer ; Width , Height , Row : Integer ) : Pointer:
+    Result := nil
 
-function GetBitmapBitsFromBitmap(Bitmap: HBITMAP): Pointer;
-begin
-  Result := nil;
-end;
+function GetBitmapBitsFromBitmap ( Bitmap : HBITMAP ) : Pointer:
+    Result := nil

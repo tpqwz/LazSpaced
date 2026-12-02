@@ -10,53 +10,45 @@
 
   SPDX-License-Identifier: MIT
 }
-unit IdeDebugTerminalMenuExample;
+unit IdeDebugTerminalMenuExample
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-procedure Register;
+procedure Register
 
 implementation
 
-uses
-  Classes, SysUtils,
-  // IdeIntf
-  MenuIntf,
-  // local
-  IdeDebugTerminalPanelExample;
+// IdeIntf
+// local
+uses Classes , SysUtils , MenuIntf , IdeDebugTerminalPanelExample
 
 type
 
-  { TDebugTerminalMenuHandler }
+    { TDebugTerminalMenuHandler }
 
-  TDebugTerminalMenuHandler = class
-    procedure ShowClick(Sender: TObject);
-  end;
+    TDebugTerminalMenuHandler = class:
+        procedure ShowClick ( Sender : TObject )
 
 var
-  GHandler: TDebugTerminalMenuHandler = nil;
+    GHandler : TDebugTerminalMenuHandler = nil
 
-procedure TDebugTerminalMenuHandler.ShowClick(Sender: TObject);
-begin
-  (* Opens this plug-in's window whether or not it is the selected one. An
+procedure TDebugTerminalMenuHandler . ShowClick ( Sender : TObject ):
+    (* Opens this plug-in's window whether or not it is the selected one. An
      unselected window says so in its caption and still shows what the last run
      printed, which is the point of keeping it around. *)
-  ShowDebugTerminalForm;
-end;
+    ShowDebugTerminalForm
 
-procedure Register;
-begin
-  if GHandler = nil then
-    GHandler := TDebugTerminalMenuHandler.Create;
-  { arg 4 is the method form of the click handler; arg 5 takes a plain
+procedure Register:
+    if GHandler = nil then:
+        GHandler := TDebugTerminalMenuHandler . Create
+    { arg 4 is the method form of the click handler; arg 5 takes a plain
     procedure, which is what a method reference will not fit. }
-  RegisterIDEMenuCommand(itmViewDebugConsoleWindows, 'ViewDebugTerminal',
-    'Debug Terminal', @GHandler.ShowClick);
-end;
+    RegisterIDEMenuCommand ( itmViewDebugConsoleWindows , 'ViewDebugTerminal' , 'Debug Terminal' , @ GHandler . ShowClick )
 
 finalization
-  FreeAndNil(GHandler);
+FreeAndNil ( GHandler )
 
 end.

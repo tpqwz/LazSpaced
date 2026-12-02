@@ -18,40 +18,36 @@
  *                                                                         *
  ***************************************************************************
 }
-unit naming_options;
+unit naming_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils,
-  // LCL
-  Forms, ExtCtrls, StdCtrls,
-  // IdeIntf
-  IdeIntfStrConsts, IDEOptionsIntf, IDEOptEditorIntf,
-  // IDE
-  EnvironmentOpts, LazarusIDEStrConsts;
+// LCL
+// IdeIntf
+// IDE
+uses SysUtils , Forms , ExtCtrls , StdCtrls , IdeIntfStrConsts , IDEOptionsIntf , IDEOptEditorIntf , EnvironmentOpts , LazarusIDEStrConsts
 
 type
 
-  { TNamingOptionsFrame }
+    { TNamingOptionsFrame }
 
-  TNamingOptionsFrame = class(TAbstractIDEOptionsEditor)
-    AmbiguousFileActionRadioGroup: TRadioGroup;
-    CharcaseFileActionRadioGroup: TRadioGroup;
-    AskForFilenameOnNewCheckBox: TCheckBox;
-    LowercaseDefaultFilenameCheckBox: TCheckBox;
-    PascalFileExtRadiogroup: TRadioGroup;
-    UnitReferencesRadioGroup: TRadioGroup;
-  private
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TNamingOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        AmbiguousFileActionRadioGroup : TRadioGroup
+        CharcaseFileActionRadioGroup : TRadioGroup
+        AskForFilenameOnNewCheckBox : TCheckBox
+        LowercaseDefaultFilenameCheckBox : TCheckBox
+        PascalFileExtRadiogroup : TRadioGroup
+        UnitReferencesRadioGroup : TRadioGroup
+        private
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -59,118 +55,85 @@ implementation
 
 { TNamingOptionsFrame }
 
-function TNamingOptionsFrame.GetTitle: String;
-begin
-  Result := dlgNaming;
-end;
+function TNamingOptionsFrame . GetTitle : String:
+    Result := dlgNaming
 
-procedure TNamingOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-var
-  pe: TPascalExtType;
-begin
-  with PascalFileExtRadiogroup do
-  begin
-    Caption:=dlgPasExt;
-    with Items do
-    begin
-      BeginUpdate;
-      for pe:=Low(TPascalExtType) to High(TPascalExtType) do
-        if pe<>petNone then
-          Add(PascalExtension[pe]);
-      EndUpdate;
-    end;
-    PascalFileExtRadiogroup.Columns:=PascalFileExtRadiogroup.Items.Count;
-  end;
+procedure TNamingOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    var
+        pe : TPascalExtType
+    with PascalFileExtRadiogroup do:
+        Caption := dlgPasExt
+        with Items do:
+            BeginUpdate
+            for pe := Low ( TPascalExtType ) to High ( TPascalExtType ) do:
+                if pe <> petNone then:
+                    Add ( PascalExtension [ pe ] )
+            EndUpdate
+        PascalFileExtRadiogroup . Columns := PascalFileExtRadiogroup . Items . Count
 
-  with AmbiguousFileActionRadioGroup do
-  begin
-    Caption:=dlgAmbigFileAct;
-    with Items do
-    begin
-      BeginUpdate;
-      Add(dlgEnvAsk);
-      Add(dlgAutoDel);
-      Add(dlgAutoRen);
-      Add(dlgAmbigWarn);
-      Add(lisIgnore);
-      EndUpdate;
-    end;
-  end;
+    with AmbiguousFileActionRadioGroup do:
+        Caption := dlgAmbigFileAct
+        with Items do:
+            BeginUpdate
+            Add ( dlgEnvAsk )
+            Add ( dlgAutoDel )
+            Add ( dlgAutoRen )
+            Add ( dlgAmbigWarn )
+            Add ( lisIgnore )
+            EndUpdate
 
-  with CharcaseFileActionRadioGroup do
-  begin
-    Caption:=dlgCharCaseFileAct;
-    with Items do
-    begin
-      BeginUpdate;
-      Add(dlgEnvAsk);
-      Add(dlgAutoRen);
-      Add(dlgnoAutomaticRenaming);
-      EndUpdate;
-    end;
-  end;
+    with CharcaseFileActionRadioGroup do:
+        Caption := dlgCharCaseFileAct
+        with Items do:
+            BeginUpdate
+            Add ( dlgEnvAsk )
+            Add ( dlgAutoRen )
+            Add ( dlgnoAutomaticRenaming )
+            EndUpdate
 
-  with UnitReferencesRadioGroup do
-  begin
-    Caption:=lisWhenAUnitIsRenamedUpdateReferences;
-    with Items do
-    begin
-      BeginUpdate;
-      Add(lisAlways);
-      Add(dlgEnvAsk);
-      Add(lisNever);
-      EndUpdate;
-    end;
-  end;
+    with UnitReferencesRadioGroup do:
+        Caption := lisWhenAUnitIsRenamedUpdateReferences
+        with Items do:
+            BeginUpdate
+            Add ( lisAlways )
+            Add ( dlgEnvAsk )
+            Add ( lisNever )
+            EndUpdate
 
-  AskForFilenameOnNewCheckBox.Caption:=lisAskForFileNameOnNewFile;
+    AskForFilenameOnNewCheckBox . Caption := lisAskForFileNameOnNewFile
 
-  LowercaseDefaultFilenameCheckBox.Caption:=
-    lisSuggestDefaultNameOfNewFileInLowercase;
-  LowercaseDefaultFilenameCheckBox.Hint:=
-    lisAlwaysConvertSuggestedDefaultFileNameToLowercase;
-end;
+    LowercaseDefaultFilenameCheckBox . Caption := lisSuggestDefaultNameOfNewFileInLowercase
+    LowercaseDefaultFilenameCheckBox . Hint := lisAlwaysConvertSuggestedDefaultFileNameToLowercase
 
-procedure TNamingOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-var
-  i: integer;
-begin
-  with AOptions as TEnvironmentOptions do
-  begin
-    for i := 0 to PascalFileExtRadiogroup.Items.Count-1 do
-      if PascalFileExtRadiogroup.Items[i] = PascalExtension[PascalFileExtension] then
-        PascalFileExtRadiogroup.ItemIndex := i;
+procedure TNamingOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        i : integer
+    with AOptions as TEnvironmentOptions do:
+        for i := 0 to PascalFileExtRadiogroup . Items . Count - 1 do:
+            if PascalFileExtRadiogroup . Items [ i ] = PascalExtension [ PascalFileExtension ] then:
+                PascalFileExtRadiogroup . ItemIndex := i
 
-    CharCaseFileActionRadioGroup.ItemIndex  := ord(CharCaseFileAction);
-    AmbiguousFileActionRadioGroup.ItemIndex := ord(AmbiguousFileAction);
-    UnitReferencesRadioGroup.ItemIndex := ord(UnitRenameReferencesAction);
-    AskForFilenameOnNewCheckBox.Checked := AskForFilenameOnNewFile;
-    LowercaseDefaultFilenameCheckBox.Checked := LowercaseDefaultFilename;
-  end;
-end;
+        CharCaseFileActionRadioGroup . ItemIndex := ord ( CharCaseFileAction )
+        AmbiguousFileActionRadioGroup . ItemIndex := ord ( AmbiguousFileAction )
+        UnitReferencesRadioGroup . ItemIndex := ord ( UnitRenameReferencesAction )
+        AskForFilenameOnNewCheckBox . Checked := AskForFilenameOnNewFile
+        LowercaseDefaultFilenameCheckBox . Checked := LowercaseDefaultFilename
 
-procedure TNamingOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TEnvironmentOptions do
-  begin
-    if PascalFileExtRadiogroup.ItemIndex >= 0 then
-      PascalFileExtension := PascalExtToType(PascalFileExtRadiogroup.Items[PascalFileExtRadiogroup.ItemIndex])
-    else
-      PascalFileExtension := petPAS;
-    CharcaseFileAction  := TCharCaseFileAction(CharcaseFileActionRadioGroup.ItemIndex);
-    AmbiguousFileAction := TAmbiguousFileAction(AmbiguousFileActionRadioGroup.ItemIndex);
-    UnitRenameReferencesAction := TUnitRenameReferencesAction(UnitReferencesRadioGroup.ItemIndex);
-    AskForFilenameOnNewFile := AskForFilenameOnNewCheckBox.Checked;
-    LowercaseDefaultFilename := LowercaseDefaultFilenameCheckBox.Checked;
-  end;
-end;
+procedure TNamingOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TEnvironmentOptions do:
+        if PascalFileExtRadiogroup . ItemIndex >= 0 then:
+            PascalFileExtension := PascalExtToType ( PascalFileExtRadiogroup . Items [ PascalFileExtRadiogroup . ItemIndex ] )
+        else:
+            PascalFileExtension := petPAS
+        CharcaseFileAction := TCharCaseFileAction ( CharcaseFileActionRadioGroup . ItemIndex )
+        AmbiguousFileAction := TAmbiguousFileAction ( AmbiguousFileActionRadioGroup . ItemIndex )
+        UnitRenameReferencesAction := TUnitRenameReferencesAction ( UnitReferencesRadioGroup . ItemIndex )
+        AskForFilenameOnNewFile := AskForFilenameOnNewCheckBox . Checked
+        LowercaseDefaultFilename := LowercaseDefaultFilenameCheckBox . Checked
 
-class function TNamingOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TEnvironmentOptions;
-end;
+class function TNamingOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TEnvironmentOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupEnvironment, TNamingOptionsFrame, EnvOptionsNaming);
+RegisterIDEOptionsEditor ( GroupEnvironment , TNamingOptionsFrame , EnvOptionsNaming )
 end.
-

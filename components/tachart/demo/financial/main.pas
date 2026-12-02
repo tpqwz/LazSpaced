@@ -1,174 +1,142 @@
-unit main;
+unit main
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, TAGraph, TAMultiSeries, TATools,
-  Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ColorBox, types;
+uses Classes , SysUtils , FileUtil , TAGraph , TAMultiSeries , TATools , Forms , Controls , Graphics , Dialogs , ExtCtrls , StdCtrls , ColorBox , types
 
 type
 
-  { TMainForm }
+    { TMainForm }
 
-  TMainForm = class(TForm)
-    cbCandleStickSameColor: TCheckBox;
-    cbSeriesType: TComboBox;
-    ChartToolset1: TChartToolset;
-    cbUpColor: TColorBox;
-    cbDownColor: TColorBox;
-    DataPointHintTool_Details: TDataPointHintTool;
-    DataPointHintTool_All: TDataPointHintTool;
-    FinancialChart: TChart;
-    Label1: TLabel;
-    LblDown: TLabel;
-    LblUp: TLabel;
-    ohlcSeries: TOpenHighLowCloseSeries;
-    BottomPanel: TPanel;
-    TopPanel: TPanel;
-    procedure cbCandleStickSameColorChange(Sender: TObject);
-    procedure cbSeriesTypeChange(Sender: TObject);
-    procedure cbColorChange(Sender: TObject);
-    procedure DataPointHintTool_AllHint(ATool: TDataPointHintTool;
-      const {%H-}APoint: TPoint; var AHint: String);
-    procedure DataPointHintToolHintLocation(ATool: TDataPointHintTool;
-      AHintSize: TSize; var APoint: TPoint);
-    procedure DataPointHintTool_DetailsHint(ATool: TDataPointHintTool;
-      const {%H-}APoint: TPoint; var AHint: String);
-    procedure FormCreate(Sender: TObject);
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end;
+    TMainForm = class ( TForm ):
+        cbCandleStickSameColor : TCheckBox
+        cbSeriesType : TComboBox
+        ChartToolset1 : TChartToolset
+        cbUpColor : TColorBox
+        cbDownColor : TColorBox
+        DataPointHintTool_Details : TDataPointHintTool
+        DataPointHintTool_All : TDataPointHintTool
+        FinancialChart : TChart
+        Label1 : TLabel
+        LblDown : TLabel
+        LblUp : TLabel
+        ohlcSeries : TOpenHighLowCloseSeries
+        BottomPanel : TPanel
+        TopPanel : TPanel
+        procedure cbCandleStickSameColorChange ( Sender : TObject )
+        procedure cbSeriesTypeChange ( Sender : TObject )
+        procedure cbColorChange ( Sender : TObject )
+        procedure DataPointHintTool_AllHint ( ATool : TDataPointHintTool ; const {%H-} APoint : TPoint ; var AHint : String )
+        procedure DataPointHintToolHintLocation ( ATool : TDataPointHintTool ; AHintSize : TSize ; var APoint : TPoint )
+        procedure DataPointHintTool_DetailsHint ( ATool : TDataPointHintTool ; const {%H-} APoint : TPoint ; var AHint : String )
+        procedure FormCreate ( Sender : TObject )
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  MainForm: TMainForm;
+    MainForm : TMainForm
 
 implementation
 
 {$R *.lfm}
 
-uses
-  DateUtils;
+uses DateUtils
 
 const
-  DATA_FILE = 'data.txt';
-  DATE_FORMAT = 'yyyy-mm-dd';
+    DATA_FILE = 'data.txt'
+    DATE_FORMAT = 'yyyy-mm-dd'
 
-{ TMainForm }
+    { TMainForm }
 
-procedure TMainForm.FormCreate(Sender: TObject);
-var
-  dataList: TStringList;
-  lines: TStringList;
-  fs: TFormatSettings;
-  i: Integer;
-  xDate: TDate;
-  yOpen, yClose, yHigh, yLow: Double;
-begin
-  fs := DefaultFormatSettings;
-  fs.DateSeparator := '-';
-  fs.ShortDateFormat := DATE_FORMAT;
-  fs.DecimalSeparator := '.';
-  dataList := TStringList.Create;
-  try
-    dataList.LoadFromFile(DATA_FILE);
-    lines := TStringList.Create;
-    try
-      for i:=1 to dataList.Count-1 do begin   // skip header line
-        lines.CommaText := dataList[i];
-        xDate := ScanDateTime(DATE_FORMAT, lines[0]);
-        yOpen := StrToFloat(lines[1], fs);
-        yHigh := StrToFloat(lines[2], fs);
-        yLow := StrToFloat(lines[3], fs);
-        yClose := StrToFloat(lines[4], fs);
-        // We don't use the date for x because we want to skip the weekends in the chart
-        // Therefore, we use the index and add the date as a label. Diplay of
-        // the data labels is activated by BottomAxis.Marks.Style = smsLabel.
-        ohlcSeries.AddXOHLC(i, yOpen, yHigh, yLow, yClose, DateToStr(xDate, fs));
-      end;
-    finally
-      lines.Free;
-    end;
-  finally
-    dataList.Free;
-  end;
+procedure TMainForm . FormCreate ( Sender : TObject ):
+    var
+        dataList : TStringList
+        lines : TStringList
+        fs : TFormatSettings
+        i : Integer
+        xDate : TDate
+        yOpen , yClose , yHigh , yLow : Double
+    fs := DefaultFormatSettings
+    fs . DateSeparator := '-'
+    fs . ShortDateFormat := DATE_FORMAT
+    fs . DecimalSeparator := '.'
+    dataList := TStringList . Create
+    try:
+        dataList . LoadFromFile ( DATA_FILE )
+        lines := TStringList . Create
+        try:
+            for i := 1 to dataList . Count - 1 do:
+                // skip header line
+                lines . CommaText := dataList [ i ]
+                xDate := ScanDateTime ( DATE_FORMAT , lines [ 0 ] )
+                yOpen := StrToFloat ( lines [ 1 ] , fs )
+                yHigh := StrToFloat ( lines [ 2 ] , fs )
+                yLow := StrToFloat ( lines [ 3 ] , fs )
+                yClose := StrToFloat ( lines [ 4 ] , fs )
+                // We don't use the date for x because we want to skip the weekends in the chart
+                // Therefore, we use the index and add the date as a label. Diplay of
+                // the data labels is activated by BottomAxis.Marks.Style = smsLabel.
+                ohlcSeries . AddXOHLC ( i , yOpen , yHigh , yLow , yClose , DateToStr ( xDate , fs ) )
+        finally:
+            lines . Free
+    finally:
+        dataList . Free
 
-  FinancialChart.BottomAxis.Marks.Source := ohlcSeries.ListSource;
-end;
+    FinancialChart . BottomAxis . Marks . Source := ohlcSeries . ListSource
 
 { The combobox switches between OHLC and candle stick display modes. }
-procedure TMainForm.cbSeriesTypeChange(Sender: TObject);
-begin
-  ohlcSeries.Mode := TOHLCMode(CbSeriesType.ItemIndex);
-  cbCandleStickSameColor.Visible := cbSeriesType.ItemIndex = 1;
-end;
+procedure TMainForm . cbSeriesTypeChange ( Sender : TObject ):
+    ohlcSeries . Mode := TOHLCMode ( CbSeriesType . ItemIndex )
+    cbCandleStickSameColor . Visible := cbSeriesType . ItemIndex = 1
 
-procedure TMainForm.cbColorChange(Sender: TObject);
-begin
-  ohlcSeries.LinePen.Color := cbUpColor.Selected;
-  ohlcSeries.DownLinePen.Color := cbDownColor.Selected;
-  ohlcSeries.CandlestickUpBrush.Color := cbUpColor.Selected;
-  ohlcSeries.CandleStickDownBrush.Color := cbDownColor.Selected;
-end;
+procedure TMainForm . cbColorChange ( Sender : TObject ):
+    ohlcSeries . LinePen . Color := cbUpColor . Selected
+    ohlcSeries . DownLinePen . Color := cbDownColor . Selected
+    ohlcSeries . CandlestickUpBrush . Color := cbUpColor . Selected
+    ohlcSeries . CandleStickDownBrush . Color := cbDownColor . Selected
 
-procedure TMainForm.cbCandleStickSameColorChange(Sender: TObject);
-begin
-  if cbCandleStickSameColor.Checked then
-    ohlcSeries.CandlestickLinePen.Color := clDefault
-  else
-    ohlcSeries.CandleStickLinePen.Color := clBlack;
-end;
+procedure TMainForm . cbCandleStickSameColorChange ( Sender : TObject ):
+    if cbCandleStickSameColor . Checked then:
+        ohlcSeries . CandlestickLinePen . Color := clDefault
+    else:
+        ohlcSeries . CandleStickLinePen . Color := clBlack
 
 { This event handler returns the text to be displayed as a mouse-over hint.
   We construct the text from the date, and the open, high, low, close values. }
-procedure TMainForm.DataPointHintTool_AllHint(ATool: TDataPointHintTool;
-  const APoint: TPoint; var AHint: String);
-var
-  ser: TOpenHighLowCloseSeries;
-  dt: TDateTime;
-begin
-  ser := ATool.Series as TOpenHighLowCloseSeries;
-  dt := ScanDateTime(DATE_FORMAT, ser.ListSource[ATool.PointIndex]^.Text);
-  AHint := AnsiToUTF8(Format('Date: %s'#13'  Open: %.2m'#13'  High: %.2m'#13'  Low: %.2m'#13'  Close: %.2m', [
-    DateToStr(dt),
-    ser.ListSource[ATool.PointIndex]^.GetY(ser.YIndexOpen),
-    ser.ListSource[ATool.PointIndex]^.GetY(ser.YIndexHigh),
-    ser.ListSource[ATool.PointIndex]^.GetY(ser.YIndexHigh),
-    ser.ListSource[ATool.PointIndex]^.GetY(ser.YIndexClose)
-  ]));
-end;
+procedure TMainForm . DataPointHintTool_AllHint ( ATool : TDataPointHintTool ; const APoint : TPoint ; var AHint : String ):
+    var
+        ser : TOpenHighLowCloseSeries
+        dt : TDateTime
+    ser := ATool . Series as TOpenHighLowCloseSeries
+    dt := ScanDateTime ( DATE_FORMAT , ser . ListSource [ ATool . PointIndex ] ^ . Text )
+    AHint := AnsiToUTF8 ( Format ( 'Date: %s'#13' Open: %.2m'#13' High: %.2m'#13' Low: %.2m'#13' Close: %.2m' , [ DateToStr ( dt ) , ser . ListSource [ ATool . PointIndex ] ^ . GetY ( ser . YIndexOpen ) , ser . ListSource [ ATool . PointIndex ] ^ . GetY ( ser . YIndexHigh ) , ser . ListSource [ ATool . PointIndex ] ^ . GetY ( ser . YIndexHigh ) , ser . ListSource [ ATool . PointIndex ] ^ . GetY ( ser . YIndexClose ) ] ) )
 
 { Similar to the method above. Displays only the date and the value clicked }
-procedure TMainForm.DataPointHintTool_DetailsHint(ATool: TDataPointHintTool;
-  const APoint: TPoint; var AHint: String);
-var
-  ser: TOpenHighLowCloseSeries;
-  idx: Integer;
-  yidx: Integer;
-  ohlcName: String;
-  dt: TDateTime;
-begin
-  ser := ATool.Series as TOpenHighLowCloseSeries;
-  idx := ATool.PointIndex;
-  yidx := ATool.YIndex;
-  if yidx = ohlcSeries.YIndexClose then
-    ohlcName := 'Close'
-  else if yidx = ohlcSeries.YIndexHigh then
-    ohlcName := 'High'
-  else if yidx = ohlcSeries.YIndexLow then
-    ohlcName := 'Low'
-  else if yidx = ohlcSeries.YIndexOpen then
-    ohlcName := 'Open';
-  dt := ScanDateTime(DATE_FORMAT, ser.ListSource[idx]^.Text);
-  AHint := AnsiToUTF8(Format('Date: %s'#13'  %s: %.2m', [
-    DateToStr(dt),
-    ohlcName,
-    ser.ListSource[idx]^.GetY(yidx)
-  ]));
-end;
+procedure TMainForm . DataPointHintTool_DetailsHint ( ATool : TDataPointHintTool ; const APoint : TPoint ; var AHint : String ):
+    var
+        ser : TOpenHighLowCloseSeries
+        idx : Integer
+        yidx : Integer
+        ohlcName : String
+        dt : TDateTime
+    ser := ATool . Series as TOpenHighLowCloseSeries
+    idx := ATool . PointIndex
+    yidx := ATool . YIndex
+    if yidx = ohlcSeries . YIndexClose then:
+        ohlcName := 'Close'
+    else if yidx = ohlcSeries . YIndexHigh then:
+        ohlcName := 'High'
+    else if yidx = ohlcSeries . YIndexLow then:
+        ohlcName := 'Low'
+    else if yidx = ohlcSeries . YIndexOpen then:
+        ohlcName := 'Open'
+    dt := ScanDateTime ( DATE_FORMAT , ser . ListSource [ idx ] ^ . Text )
+    AHint := AnsiToUTF8 ( Format ( 'Date: %s'#13' %s: %.2m' , [ DateToStr ( dt ) , ohlcName , ser . ListSource [ idx ] ^ . GetY ( yidx ) ] ) )
 
 { This event handler returns the location of the hint on the screen. To enhance
   the assosciation with the data point and to avoid covering of the data point
@@ -177,27 +145,23 @@ end;
 
   Note:
   The tool's UseApplicationHint must be set to FALSE for this even to fire. }
-procedure TMainForm.DataPointHintToolHintLocation(ATool: TDataPointHintTool;
-  AHintSize: TSize; var APoint: TPoint);
-var
-  ser: TOpenHighLowCloseSeries;
-  x, y: Integer;
-begin
-  { Calculate screen coordinates of the "high" point }
-  ser := ATool.Series as TOpenHighLowCloseSeries;
-  x := FinancialChart.XGraphToImage(ser.ListSource[ATool.PointIndex]^.X);
-  y := FinancialChart.YGraphToImage(ser.ListSource[ATool.PointIndex]^.YList[2]);
+procedure TMainForm . DataPointHintToolHintLocation ( ATool : TDataPointHintTool ; AHintSize : TSize ; var APoint : TPoint ):
+    var
+        ser : TOpenHighLowCloseSeries
+        x , y : Integer
+    { Calculate screen coordinates of the "high" point }
+    ser := ATool . Series as TOpenHighLowCloseSeries
+    x := FinancialChart . XGraphToImage ( ser . ListSource [ ATool . PointIndex ] ^ . X )
+    y := FinancialChart . YGraphToImage ( ser . ListSource [ ATool . PointIndex ] ^ . YList [ 2 ] )
     // "High" value, i.e. max of data point
 
-  // Center hint horizontally relative to data point
-  APoint.x := x - AHintSize.CX div 2;
+    // Center hint horizontally relative to data point
+    APoint . x := x - AHintSize . CX div 2
 
-  // Move hint 4 pixels above the "High" data point
-  APoint.y := y - AHintSize.CY - 4;
+    // Move hint 4 pixels above the "High" data point
+    APoint . y := y - AHintSize . CY - 4
 
-  // Hint coordinates are relative to screen
-  APoint := FinancialChart.ClientToScreen(APoint);
-end;
+    // Hint coordinates are relative to screen
+    APoint := FinancialChart . ClientToScreen ( APoint )
 
 end.
-

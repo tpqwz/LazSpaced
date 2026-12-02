@@ -1,15 +1,9 @@
-program PascalStream1;
+program PascalStream1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Classes, Unit1;
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Classes , Unit1
 
-begin
-  StreamAsPasForm:=TStreamAsPasForm.Create(nil);
-  StreamAsPasForm.Free;
-end.
-
+    StreamAsPasForm := TStreamAsPasForm . Create ( nil )
+    StreamAsPasForm . Free

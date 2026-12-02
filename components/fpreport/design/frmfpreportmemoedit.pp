@@ -12,42 +12,40 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
  **********************************************************************}
-unit frmfpreportmemoedit;
+unit frmfpreportmemoedit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel, StdCtrls, ExtCtrls, fpReport;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , StdCtrls , ExtCtrls , fpReport
 
 type
 
-  { TfpReportMemoEditForm }
+    { TfpReportMemoEditForm }
 
-  TfpReportMemoEditForm = class(TForm)
-    BPMemo: TButtonPanel;
-    MMemo: TMemo;
-    Pmemo: TPanel;
-    procedure FormCloseQuery(Sender: TObject; var CanClose: boolean);
-  private
-    FReportMemo: TFPReportCustomMemo;
-    procedure SetFPReportMemo(AValue: TFPReportCustomMemo);
-  public
-    Procedure MemoToForm;
-    Procedure FormToMemo;
-    Property ReportMemo : TFPReportCustomMemo Read FReportMemo Write SetFPReportMemo;
-  end;
+    TfpReportMemoEditForm = class ( TForm ):
+        BPMemo : TButtonPanel
+        MMemo : TMemo
+        Pmemo : TPanel
+        procedure FormCloseQuery ( Sender : TObject ; var CanClose : boolean )
+        private
+        FReportMemo : TFPReportCustomMemo
+        procedure SetFPReportMemo ( AValue : TFPReportCustomMemo )
+        public
+        Procedure MemoToForm
+        Procedure FormToMemo
+        Property ReportMemo : TFPReportCustomMemo Read FReportMemo Write SetFPReportMemo
 
-  { TDefaultReportMemoEditor }
+    { TDefaultReportMemoEditor }
 
-  TDefaultReportMemoEditor = Class(TFPReportElementEditor)
-    Class function DefaultClass: TFPReportElementClass; override;
-    Function Execute : Boolean; override;
-  end;
+    TDefaultReportMemoEditor = Class ( TFPReportElementEditor ):
+        Class function DefaultClass : TFPReportElementClass; override;
+        Function Execute : Boolean; override;
 
 var
-  fpReportMemoEditForm: TfpReportMemoEditForm;
+    fpReportMemoEditForm : TfpReportMemoEditForm
 
 implementation
 
@@ -55,52 +53,39 @@ implementation
 
 { TDefaultReportMemoEditor }
 
-class function TDefaultReportMemoEditor.DefaultClass: TFPReportElementClass;
-begin
-  Result:=TFPReportMemo;
-end;
+class function TDefaultReportMemoEditor . DefaultClass : TFPReportElementClass:
+    Result := TFPReportMemo
 
-Function TDefaultReportMemoEditor.Execute : Boolean;
+Function TDefaultReportMemoEditor . Execute : Boolean:
 
-Var
-  F : TfpReportMemoEditForm;
+    var
+        F : TfpReportMemoEditForm
 
-begin
-  F:=TfpReportMemoEditForm.Create(Self);
-  try
-    F.ReportMemo:=Self.Element as TFPReportCustomMemo;
-    Result:=F.ShowModal=mrOK;
-  finally
-    F.Free;
-  end;
-end;
+    F := TfpReportMemoEditForm . Create ( Self )
+    try:
+        F . ReportMemo := Self . Element as TFPReportCustomMemo
+        Result := F . ShowModal = mrOK
+    finally:
+        F . Free
 
 { TfpReportMemoEditForm }
 
-procedure TfpReportMemoEditForm.FormCloseQuery(Sender: TObject; var CanClose: boolean);
-begin
-  if ModalResult=mrOK then
-    FormToMemo;
-end;
+procedure TfpReportMemoEditForm . FormCloseQuery ( Sender : TObject ; var CanClose : boolean ):
+    if ModalResult = mrOK then:
+        FormToMemo
 
-procedure TfpReportMemoEditForm.SetFPReportMemo(AValue: TFPReportCustomMemo);
-begin
-  if FReportMemo=AValue then Exit;
-  FReportMemo:=AValue;
-  MemoToForm;
-end;
+procedure TfpReportMemoEditForm . SetFPReportMemo ( AValue : TFPReportCustomMemo ):
+    if FReportMemo = AValue then:
+        Exit
+    FReportMemo := AValue
+    MemoToForm
 
-procedure TfpReportMemoEditForm.MemoToForm;
-begin
-  MMemo.Lines.Text:=TFPReportMemo(FReportMemo).Text;
-end;
+procedure TfpReportMemoEditForm . MemoToForm:
+    MMemo . Lines . Text := TFPReportMemo ( FReportMemo ) . Text
 
-procedure TfpReportMemoEditForm.FormToMemo;
-begin
-  TFPReportMemo(FReportMemo).Text:=MMemo.Lines.Text
-end;
+procedure TfpReportMemoEditForm . FormToMemo:
+    TFPReportMemo ( FReportMemo ) . Text := MMemo . Lines . Text
 
-Initialization
-  TDefaultReportMemoEditor.RegisterEditor;
+initialization
+TDefaultReportMemoEditor . RegisterEditor
 end.
-

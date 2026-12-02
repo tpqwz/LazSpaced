@@ -13,836 +13,660 @@
 
  **********************************************************************}
 
-unit Markdown.HtmlRender;
+unit Markdown . HtmlRender
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-{$IFDEF FPC_DOTTEDUNITS}
-  System.Classes, System.SysUtils, System.StrUtils, System.Contnrs,
-{$ELSE}
-  Classes, SysUtils, strutils, contnrs,
-{$ENDIF}
-  Markdown.Elements,
-  Markdown.Render,
-  Markdown.Utils;
+uses {$IFDEF FPC_DOTTEDUNITS} System . Classes , System . SysUtils , System . StrUtils , System . Contnrs , {$ELSE} Classes , SysUtils , strutils , contnrs , {$ENDIF} Markdown . Elements , Markdown . Render , Markdown . Utils
 
 type
-  { TMarkdownHTMLRenderer }
-  THTMLOption = (hoEnvelope,hoHead);
-  THTMLOptions = set of THTMLOption;
+    { TMarkdownHTMLRenderer }
+    THTMLOption = ( hoEnvelope , hoHead )
+    THTMLOptions = set of THTMLOption
 
-  TMarkdownHTMLRenderer = class(TMarkdownRenderer)
-  private
-    FBuilder: TStringBuilder;
-    FHead: TStrings;
-    FHTML: String;
-    FOptions: THTMLOptions;
-    FTitle: String;
-    procedure SetHead(const aValue: TStrings);
-  Protected
-    Procedure Append(const aContent : String);
-    Procedure AppendNL(const aContent : String = '');
-    Property Builder : TStringBuilder Read FBuilder;
-  public
-    constructor Create(aOwner : TComponent); override;
-    destructor destroy; override;
-    Procedure RenderDocument(aDocument : TMarkdownDocument); override;overload;
-    Procedure RenderDocument(aDocument : TMarkdownDocument; aDest : TStrings); overload;
-    procedure RenderChildren(aBlock : TMarkdownContainerBlock; aAppendNewLine : Boolean); overload;
-    function RenderHTML(aDocument : TMarkdownDocument) : string;
-    procedure RenderHTMLToFile(aDocument : TMarkdownDocument; const aFileName : string);
-    class function FastRender(aDocument : TMarkdownDocument; aOptions : THTMLOptions; const aTitle : String = ''; aHead : TStrings = Nil) : String;
-    class procedure FastRenderToFile(aDocument : TMarkdownDocument; const aFileName : string; aOptions : THTMLOptions; const aTitle : String = ''; aHead : TStrings = Nil);
-    Property HTML : String Read FHTML;
-  published
-    Property Options : THTMLOptions Read FOptions Write FOptions;
-    property Title : String Read FTitle Write FTitle;
-    property Head : TStrings Read FHead Write SetHead;
-  end;
+    TMarkdownHTMLRenderer = class ( TMarkdownRenderer ):
+        private
+        FBuilder : TStringBuilder
+        FHead : TStrings
+        FHTML : String
+        FOptions : THTMLOptions
+        FTitle : String
+        procedure SetHead ( const aValue : TStrings )
+        protected
+        Procedure Append ( const aContent : String )
+        Procedure AppendNL ( const aContent : String = '' )
+        Property Builder : TStringBuilder Read FBuilder
+        public
+        constructor Create ( aOwner : TComponent ); override;
+        destructor destroy; override;
+        Procedure RenderDocument ( aDocument : TMarkdownDocument ); override; overload;
+        Procedure RenderDocument ( aDocument : TMarkdownDocument ; aDest : TStrings ); overload;
+        procedure RenderChildren ( aBlock : TMarkdownContainerBlock ; aAppendNewLine : Boolean ); overload;
+        function RenderHTML ( aDocument : TMarkdownDocument ) : string
+        procedure RenderHTMLToFile ( aDocument : TMarkdownDocument ; const aFileName : string )
+        class function FastRender ( aDocument : TMarkdownDocument ; aOptions : THTMLOptions ; const aTitle : String = '' ; aHead : TStrings = Nil ) : String
+        class procedure FastRenderToFile ( aDocument : TMarkdownDocument ; const aFileName : string ; aOptions : THTMLOptions ; const aTitle : String = '' ; aHead : TStrings = Nil )
+        Property HTML : String Read FHTML
+        published
+        Property Options : THTMLOptions Read FOptions Write FOptions
+        property Title : String Read FTitle Write FTitle
+        property Head : TStrings Read FHead Write SetHead
 
-  { THTMLMarkdownBlockRenderer }
+    { THTMLMarkdownBlockRenderer }
 
-  THTMLMarkdownBlockRenderer = Class (TMarkdownBlockRenderer)
-  Private
-    function GetHTMLRenderer: TMarkdownHTMLRenderer;
-  protected
-    procedure Append(const S : String); inline;
-    procedure AppendNl(const S : String = ''); inline;
-    function HasOption(aOption : THTMLOption) : Boolean;
-  public
-    property HTMLRenderer : TMarkdownHTMLRenderer Read GetHTMLRenderer;
-  end;
-  THTMLMarkdownBlockRendererClass = class of THTMLMarkdownBlockRenderer;
-  { THTMLMarkdownTextRenderer }
+    THTMLMarkdownBlockRenderer = Class ( TMarkdownBlockRenderer ):
+        private
+        function GetHTMLRenderer : TMarkdownHTMLRenderer
+        protected
+        procedure Append ( const S : String ); inline;
+        procedure AppendNl ( const S : String = '' ); inline;
+        function HasOption ( aOption : THTMLOption ) : Boolean
+        public
+        property HTMLRenderer : TMarkdownHTMLRenderer Read GetHTMLRenderer
+    THTMLMarkdownBlockRendererClass = class of THTMLMarkdownBlockRenderer
+    { THTMLMarkdownTextRenderer }
 
-  THTMLMarkdownTextRenderer = class(TMarkdownTextRenderer)
-  Private
-    FStyleStack: Array of TNodeStyle;
-    FStyleStackLen : Integer;
-    FLastStyles : TNodeStyles;
-    FKeys : Array of String;
-    FKeyCount : integer;
-    procedure DoKey(aItem: AnsiString; const aKey: AnsiString; var aContinue: Boolean);
-    procedure EmitStyleDiff(aStyles: TNodeStyles);
-    function GetHTMLRenderer: TMarkdownHTMLRenderer;
-    function GetNodeTag(aElement: TMarkdownTextNode): string;
-    function MustCloseNode(aElement: TMarkdownTextNode): boolean;
-  protected
-    procedure PushStyle(aStyle : TNodeStyle);
-    function PopStyles(aStyle: TNodeStyles): TNodeStyle;
-    procedure PopStyle(aStyle : TNodeStyle);
-    procedure Append(const S : String); inline;
-    procedure DoRender(aElement: TMarkdownTextNode); override;
-  Public
-    procedure BeginBlock; override;
-    procedure EndBlock; override;
-    property HTMLRenderer : TMarkdownHTMLRenderer Read GetHTMLRenderer;
-    function renderAttrs(aElement: TMarkdownTextNode): AnsiString;
-  end;
-  THTMLMarkdownTextRendererClass = class of THTMLMarkdownTextRenderer;
+    THTMLMarkdownTextRenderer = class ( TMarkdownTextRenderer ):
+        private
+        FStyleStack : Array of TNodeStyle
+        FStyleStackLen : Integer
+        FLastStyles : TNodeStyles
+        FKeys : Array of String
+        FKeyCount : integer
+        procedure DoKey ( aItem : AnsiString ; const aKey : AnsiString ; var aContinue : Boolean )
+        procedure EmitStyleDiff ( aStyles : TNodeStyles )
+        function GetHTMLRenderer : TMarkdownHTMLRenderer
+        function GetNodeTag ( aElement : TMarkdownTextNode ) : string
+        function MustCloseNode ( aElement : TMarkdownTextNode ) : boolean
+        protected
+        procedure PushStyle ( aStyle : TNodeStyle )
+        function PopStyles ( aStyle : TNodeStyles ) : TNodeStyle
+        procedure PopStyle ( aStyle : TNodeStyle )
+        procedure Append ( const S : String ); inline;
+        procedure DoRender ( aElement : TMarkdownTextNode ); override;
+        public
+        procedure BeginBlock; override;
+        procedure EndBlock; override;
+        property HTMLRenderer : TMarkdownHTMLRenderer Read GetHTMLRenderer
+        function renderAttrs ( aElement : TMarkdownTextNode ) : AnsiString
+    THTMLMarkdownTextRendererClass = class of THTMLMarkdownTextRenderer
 
-  { THTMLParagraphBlockRenderer }
+    { THTMLParagraphBlockRenderer }
 
-  THTMLParagraphBlockRenderer = class (THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLParagraphBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { THTMLMarkdownQuoteBlockRenderer }
+    { THTMLMarkdownQuoteBlockRenderer }
 
-  THTMLMarkdownQuoteBlockRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure dorender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLMarkdownQuoteBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure dorender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { THTMLMarkdownTextBlockRenderer }
+    { THTMLMarkdownTextBlockRenderer }
 
-  THTMLMarkdownTextBlockRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLMarkdownTextBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { THTMLMarkdownListBlockRenderer }
+    { THTMLMarkdownListBlockRenderer }
 
-  THTMLMarkdownListBlockRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLMarkdownListBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { THTMLMarkdownListItemBlockRenderer }
+    { THTMLMarkdownListItemBlockRenderer }
 
-  THTMLMarkdownListItemBlockRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLMarkdownListItemBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { THTMLMarkdownCodeBlockRenderer }
+    { THTMLMarkdownCodeBlockRenderer }
 
-  THTMLMarkdownCodeBlockRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLMarkdownCodeBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { THTMLMarkdownHeadingBlockRenderer }
+    { THTMLMarkdownHeadingBlockRenderer }
 
-  THTMLMarkdownHeadingBlockRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLMarkdownHeadingBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { THTMLMarkdownThematicBreakBlockRenderer }
+    { THTMLMarkdownThematicBreakBlockRenderer }
 
-  THTMLMarkdownThematicBreakBlockRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLMarkdownThematicBreakBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { THTMLMarkdownTableBlockRenderer }
+    { THTMLMarkdownTableBlockRenderer }
 
-  THTMLMarkdownTableBlockRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLMarkdownTableBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { TMarkdownTableRowBlockRenderer }
+    { TMarkdownTableRowBlockRenderer }
 
-  THTMLMarkdownTableRowBlockRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLMarkdownTableRowBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { THTMLMarkdownFrontmatterBlockRenderer }
+    { THTMLMarkdownFrontmatterBlockRenderer }
 
-  THTMLMarkdownFrontmatterBlockRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    THTMLMarkdownFrontmatterBlockRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { THTMLMarkdownDocumentRenderer }
+    { THTMLMarkdownDocumentRenderer }
 
-  THTMLMarkdownDocumentRenderer = class(THTMLMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aElement : TMarkdownBlock); override;
-  public
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
-
+    THTMLMarkdownDocumentRenderer = class ( THTMLMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownBlock ); override;
+        public
+        class function BlockClass : TMarkdownBlockClass; override;
 
 implementation
 
 type
 
-  { TStringBuilderHelper }
+    { TStringBuilderHelper }
 
-  TStringBuilderHelper = class helper for TAnsiStringBuilder
-    function Append(const aAnsiString : Ansistring) : TAnsiStringBuilder;
-  end;
+    TStringBuilderHelper = class helper for TAnsiStringBuilder:
+        function Append ( const aAnsiString : Ansistring ) : TAnsiStringBuilder
 
-
-function TStringBuilderHelper.Append(const aAnsiString: Ansistring): TAnsiStringBuilder;
-begin
-  Result:=Inherited Append(aAnsiString,0,System.Length(aAnsistring))
-end;
+function TStringBuilderHelper . Append ( const aAnsiString : Ansistring ) : TAnsiStringBuilder:
+    Result := Inherited Append ( aAnsiString , 0 , System . Length ( aAnsistring ) )
 
 { TMarkdownBlockRenderer }
 
-function THTMLMarkdownBlockRenderer.GetHTMLRenderer: TMarkdownHTMLRenderer;
-begin
-  if Renderer is TMarkdownHTMLRenderer then
-    Result:=TMarkdownHTMLRenderer(Renderer)
-  else
-    Result:=Nil;
-end;
+function THTMLMarkdownBlockRenderer . GetHTMLRenderer : TMarkdownHTMLRenderer:
+    if Renderer is TMarkdownHTMLRenderer then:
+        Result := TMarkdownHTMLRenderer ( Renderer )
+    else:
+        Result := Nil
 
-procedure THTMLMarkdownBlockRenderer.Append(const S: String);
-begin
-  HTMLRenderer.Append(S);
-end;
+procedure THTMLMarkdownBlockRenderer . Append ( const S : String ):
+    HTMLRenderer . Append ( S )
 
-procedure THTMLMarkdownBlockRenderer.AppendNl(const S: String);
-begin
-  HTMLRenderer.AppendNL(S);
-end;
+procedure THTMLMarkdownBlockRenderer . AppendNl ( const S : String ):
+    HTMLRenderer . AppendNL ( S )
 
-function THTMLMarkdownBlockRenderer.HasOption(aOption: THTMLOption): Boolean;
-begin
-  Result:=(Self.Renderer is TMarkdownHTMLRenderer);
-  if Result then
-    Result:=aOption in TMarkdownHTMLRenderer(Renderer).Options;
-end;
-
+function THTMLMarkdownBlockRenderer . HasOption ( aOption : THTMLOption ) : Boolean:
+    Result := ( Self . Renderer is TMarkdownHTMLRenderer )
+    if Result then:
+        Result := aOption in TMarkdownHTMLRenderer ( Renderer ) . Options
 
 { TMarkdownHTMLRenderer }
 
-procedure TMarkdownHTMLRenderer.SetHead(const aValue: TStrings);
-begin
-  if FHead=aValue then Exit;
-  FHead:=aValue;
-end;
+procedure TMarkdownHTMLRenderer . SetHead ( const aValue : TStrings ):
+    if FHead = aValue then:
+        Exit
+    FHead := aValue
 
-procedure TMarkdownHTMLRenderer.Append(const aContent: String);
-begin
-  FBuilder.Append(aContent);
-end;
+procedure TMarkdownHTMLRenderer . Append ( const aContent : String ):
+    FBuilder . Append ( aContent )
 
-procedure TMarkdownHTMLRenderer.AppendNL(const aContent: String);
-begin
-  if aContent<>'' then
-    FBuilder.Append(aContent);
-  FBuilder.Append(sLineBreak);
-end;
+procedure TMarkdownHTMLRenderer . AppendNL ( const aContent : String ):
+    if aContent <> '' then:
+        FBuilder . Append ( aContent )
+    FBuilder . Append ( sLineBreak )
 
-constructor TMarkdownHTMLRenderer.Create(aOwner: TComponent);
-begin
-  inherited Create(aOwner);
-  FHead:=TStringList.Create;
-end;
+constructor TMarkdownHTMLRenderer . Create ( aOwner : TComponent ):
+    inherited Create ( aOwner )
+    FHead := TStringList . Create
 
-destructor TMarkdownHTMLRenderer.destroy;
-begin
-  FreeAndNil(FHead);
-  inherited destroy;
-end;
+destructor TMarkdownHTMLRenderer . destroy:
+    FreeAndNil ( FHead )
+    inherited destroy
 
-procedure TMarkdownHTMLRenderer.RenderDocument(aDocument: TMarkdownDocument);
-begin
-  FBuilder:=TStringBuilder.Create;
-  try
-    RenderBlock(aDocument);
-    FHTML:=FBuilder.ToString;
-  finally
-    FreeAndNil(FBuilder);
-  end;
-end;
+procedure TMarkdownHTMLRenderer . RenderDocument ( aDocument : TMarkdownDocument ):
+    FBuilder := TStringBuilder . Create
+    try:
+        RenderBlock ( aDocument )
+        FHTML := FBuilder . ToString
+    finally:
+        FreeAndNil ( FBuilder )
 
-procedure TMarkdownHTMLRenderer.RenderDocument(aDocument: TMarkdownDocument; aDest: TStrings);
-begin
-  aDest.Text:=RenderHTML(aDocument);
-end;
+procedure TMarkdownHTMLRenderer . RenderDocument ( aDocument : TMarkdownDocument ; aDest : TStrings ):
+    aDest . Text := RenderHTML ( aDocument )
 
-procedure TMarkdownHTMLRenderer.RenderChildren(aBlock: TMarkdownContainerBlock; aAppendNewLine: Boolean);
-var
-  i,iMax : integer;
-begin
-  iMax:=aBlock.Blocks.Count-1;
-  for I:=0 to iMax do
-    begin
-    if aAppendNewLine and (I>0) then
-      AppendNl();
-    RenderBlock(aBlock.Blocks[I]);
-    end;
-end;
+procedure TMarkdownHTMLRenderer . RenderChildren ( aBlock : TMarkdownContainerBlock ; aAppendNewLine : Boolean ):
+    var
+        i , iMax : integer
+    iMax := aBlock . Blocks . Count - 1
+    for I := 0 to iMax do:
+        if aAppendNewLine and ( I > 0 ) then:
+            AppendNl ( )
+        RenderBlock ( aBlock . Blocks [ I ] )
 
-function TMarkdownHTMLRenderer.RenderHTML(aDocument: TMarkdownDocument): string;
-begin
-  RenderDocument(aDocument);
-  Result:=FHTML;
-  FHTML:='';
-end;
+function TMarkdownHTMLRenderer . RenderHTML ( aDocument : TMarkdownDocument ) : string:
+    RenderDocument ( aDocument )
+    Result := FHTML
+    FHTML := ''
 
-procedure TMarkdownHTMLRenderer.RenderHTMLToFile(aDocument: TMarkdownDocument; const aFileName: string);
-var
-  lHTML : String;
-  lFile : THandle;
-begin
-  lHTML:=RenderHTML(aDocument);
-  lFile:=FileCreate(aFileName);
-  try
-    if lHTML<>'' then
-      FileWrite(lFile,lHTML[1],Length(lHTML)*SizeOf(Char));
-  finally
-    FileClose(lFile);
-  end;
-end;
+procedure TMarkdownHTMLRenderer . RenderHTMLToFile ( aDocument : TMarkdownDocument ; const aFileName : string ):
+    var
+        lHTML : String
+        lFile : THandle
+    lHTML := RenderHTML ( aDocument )
+    lFile := FileCreate ( aFileName )
+    try:
+        if lHTML <> '' then:
+            FileWrite ( lFile , lHTML [ 1 ] , Length ( lHTML ) * SizeOf ( Char ) )
+    finally:
+        FileClose ( lFile )
 
-class function TMarkdownHTMLRenderer.FastRender(aDocument: TMarkdownDocument; aOptions: THTMLOptions; const aTitle: String;
-  aHead: TStrings): String;
-var
-  lRender : TMarkdownHTMLRenderer;
-begin
-  lRender:=TMarkdownHTMLRenderer.Create(Nil);
-  try
-    lRender.Options:=aOptions;
-    lRender.Title:=aTitle;
-    if assigned(aHead) then
-      lRender.Head.Assign(aHead);
-    Result:=lRender.RenderHTML(aDocument);
-  finally
-    lRender.Free;
-  end;
-end;
+class function TMarkdownHTMLRenderer . FastRender ( aDocument : TMarkdownDocument ; aOptions : THTMLOptions ; const aTitle : String ; aHead : TStrings ) : String:
+    var
+        lRender : TMarkdownHTMLRenderer
+    lRender := TMarkdownHTMLRenderer . Create ( Nil )
+    try:
+        lRender . Options := aOptions
+        lRender . Title := aTitle
+        if assigned ( aHead ) then:
+            lRender . Head . Assign ( aHead )
+        Result := lRender . RenderHTML ( aDocument )
+    finally:
+        lRender . Free
 
-class procedure TMarkdownHTMLRenderer.FastRenderToFile(aDocument: TMarkdownDocument; const aFileName: string;
-  aOptions: THTMLOptions; const aTitle: String; aHead: TStrings);
-var
-  lRender : TMarkdownHTMLRenderer;
-begin
-  lRender:=TMarkdownHTMLRenderer.Create(Nil);
-  try
-    lRender.Options:=aOptions;
-    lRender.Title:=aTitle;
-    if assigned(aHead) then
-      lRender.Head.Assign(aHead);
-    lRender.RenderHTMLToFile(aDocument,aFileName);
-  finally
-    lRender.Free;
-  end;
-end;
+class procedure TMarkdownHTMLRenderer . FastRenderToFile ( aDocument : TMarkdownDocument ; const aFileName : string ; aOptions : THTMLOptions ; const aTitle : String ; aHead : TStrings ):
+    var
+        lRender : TMarkdownHTMLRenderer
+    lRender := TMarkdownHTMLRenderer . Create ( Nil )
+    try:
+        lRender . Options := aOptions
+        lRender . Title := aTitle
+        if assigned ( aHead ) then:
+            lRender . Head . Assign ( aHead )
+        lRender . RenderHTMLToFile ( aDocument , aFileName )
+    finally:
+        lRender . Free
 
+procedure THTMLMarkdownTextRenderer . Append ( const S : String ):
+    HTMLRenderer . Append ( S )
 
-procedure THTMLMarkdownTextRenderer.Append(const S: String);
-begin
-  HTMLRenderer.Append(S);
-end;
+function THTMLMarkdownTextRenderer . MustCloseNode ( aElement : TMarkdownTextNode ) : boolean:
 
-function THTMLMarkdownTextRenderer.MustCloseNode(aElement: TMarkdownTextNode) : boolean;
-
-begin
-  Result:=aElement.kind<>nkImg;
-end;
+    Result := aElement . kind <> nkImg
 
 const
-  StyleNames : Array[TNodeStyle] of string = ('b','i','del');
+    StyleNames : Array [ TNodeStyle ] of string = ( 'b' , 'i' , 'del' )
 
-procedure THTMLMarkdownTextRenderer.PushStyle(aStyle: TNodeStyle);
+procedure THTMLMarkdownTextRenderer . PushStyle ( aStyle : TNodeStyle ):
 
-begin
-  HTMLRenderer.Append('<'+styleNames[aStyle]+'>');
-  if FStyleStackLen=Length(FStyleStack) then
-    SetLength(FStyleStack,FStyleStackLen+3);
-  FStyleStack[FStyleStackLen]:=aStyle;
-  Inc(FStyleStackLen);
-end;
+    HTMLRenderer . Append ( '<' + styleNames [ aStyle ] + '>' )
+    if FStyleStackLen = Length ( FStyleStack ) then:
+        SetLength ( FStyleStack , FStyleStackLen + 3 )
+    FStyleStack [ FStyleStackLen ] := aStyle
+    Inc ( FStyleStackLen )
 
-function THTMLMarkdownTextRenderer.Popstyles(aStyle: TNodeStyles) : TNodeStyle;
+function THTMLMarkdownTextRenderer . Popstyles ( aStyle : TNodeStyles ) : TNodeStyle:
 
-begin
-  if (FStyleStackLen>0) and (FStyleStack[FStyleStackLen-1] in aStyle) then
-    begin
-    Result:=FStyleStack[FStyleStackLen-1];
-    HTMLRenderer.Append('</'+StyleNames[Result]+'>');
-    Dec(FStyleStackLen);
-    end;
-end;
+    if ( FStyleStackLen > 0 ) and ( FStyleStack [ FStyleStackLen - 1 ] in aStyle ) then:
+        Result := FStyleStack [ FStyleStackLen - 1 ]
+        HTMLRenderer . Append ( '</' + StyleNames [ Result ] + '>' )
+        Dec ( FStyleStackLen )
 
-procedure THTMLMarkdownTextRenderer.PopStyle(aStyle: TNodeStyle);
-begin
-  if (FStyleStackLen>0) and (FStyleStack[FStyleStackLen-1]=aStyle) then
-    begin
-    HTMLRenderer.Append('</'+styleNames[aStyle]+'>');
-    Dec(FStyleStackLen);
-    end;
-end;
+procedure THTMLMarkdownTextRenderer . PopStyle ( aStyle : TNodeStyle ):
+    if ( FStyleStackLen > 0 ) and ( FStyleStack [ FStyleStackLen - 1 ] = aStyle ) then:
+        HTMLRenderer . Append ( '</' + styleNames [ aStyle ] + '>' )
+        Dec ( FStyleStackLen )
 
-function THTMLMarkdownTextRenderer.GetNodeTag(aElement: TMarkdownTextNode) : string;
-begin
-  case aElement.Kind of
-    nkCode: Result:='code';
-    nkImg : Result:='img';
-    nkURI,nkEmail : Result:='a'
-  end;
-end;
+function THTMLMarkdownTextRenderer . GetNodeTag ( aElement : TMarkdownTextNode ) : string:
+    case aElement . Kind of:
+        nkCode:
+            Result := 'code'
+        nkImg:
+            Result := 'img'
+        nkURI , nkEmail:
+            Result := 'a'
 
-function THTMLMarkdownTextRenderer.GetHTMLRenderer: TMarkdownHTMLRenderer;
-begin
-  if Renderer is TMarkdownHTMLRenderer then
-    Result:=TMarkdownHTMLRenderer(Renderer)
-  else
-    Result:=Nil;
-end;
+function THTMLMarkdownTextRenderer . GetHTMLRenderer : TMarkdownHTMLRenderer:
+    if Renderer is TMarkdownHTMLRenderer then:
+        Result := TMarkdownHTMLRenderer ( Renderer )
+    else:
+        Result := Nil
 
-procedure THTMLMarkdownTextRenderer.DoKey(aItem: AnsiString; const aKey: Ansistring; var aContinue: Boolean);
-begin
-  aContinue:=True;
-  FKeys[FKeyCount]:=aKey;
-  inc(FKeyCount);
-end;
+procedure THTMLMarkdownTextRenderer . DoKey ( aItem : AnsiString ; const aKey : Ansistring ; var aContinue : Boolean ):
+    aContinue := True
+    FKeys [ FKeyCount ] := aKey
+    inc ( FKeyCount )
 
-procedure THTMLMarkdownTextRenderer.EmitStyleDiff(aStyles : TNodeStyles);
+procedure THTMLMarkdownTextRenderer . EmitStyleDiff ( aStyles : TNodeStyles ):
 
-var
-  lRemove : TNodeStyles;
-  lAdd : TNodeStyles;
-  S : TNodeStyle;
+    var
+        lRemove : TNodeStyles
+        lAdd : TNodeStyles
+        S : TNodeStyle
 
-begin
-  lRemove:=[];
-  lAdd:=[];
-  For S in TNodeStyle do
-    begin
-    if (S in FLastStyles) and Not (S in aStyles) then
-      Include(lRemove,S);
-    if (S in aStyles) and Not (S in FLastStyles) then
-      Include(lAdd,S);
-    end;
-  While lRemove<>[] do
-    begin
-    S:=PopStyles(lRemove);
-    Exclude(lRemove,S);
-    end;
-  For S in TNodeStyle do
-    if S in lAdd then
-      PushStyle(S);
-  FLastStyles:=aStyles;
-end;
+    lRemove := [ ]
+    lAdd := [ ]
+    For S in TNodeStyle do:
+        if ( S in FLastStyles ) and Not ( S in aStyles ) then:
+            Include ( lRemove , S )
+        if ( S in aStyles ) and Not ( S in FLastStyles ) then:
+            Include ( lAdd , S )
+    While lRemove <> [ ] do:
+        S := PopStyles ( lRemove )
+        Exclude ( lRemove , S )
+    For S in TNodeStyle do:
+        if S in lAdd then:
+            PushStyle ( S )
+    FLastStyles := aStyles
 
-procedure THTMLMarkdownTextRenderer.DoRender(aElement: TMarkdownTextNode);
-var
-  lName : string;
-begin
-  EmitStyleDiff(aElement.Styles);
-  if aElement.Kind<>nkText then
-    begin
-    lName:=GetNodeTag(aElement);
-    Append('<');
-    Append(lName);
-    Append(renderAttrs(aElement));
-    Append('>');
-    end;
-  if aElement.NodeText<>'' then
-    Append(aElement.NodeText);
-  if (lName<>'') and MustCloseNode(aElement) then
-    begin
-    Append('</');
-    Append(lName);
-    Append('>');
-    end;
-  aElement.Active:=False;
-end;
+procedure THTMLMarkdownTextRenderer . DoRender ( aElement : TMarkdownTextNode ):
+    var
+        lName : string
+    EmitStyleDiff ( aElement . Styles )
+    if aElement . Kind <> nkText then:
+        lName := GetNodeTag ( aElement )
+        Append ( '<' )
+        Append ( lName )
+        Append ( renderAttrs ( aElement ) )
+        Append ( '>' )
+    if aElement . NodeText <> '' then:
+        Append ( aElement . NodeText )
+    if ( lName <> '' ) and MustCloseNode ( aElement ) then:
+        Append ( '</' )
+        Append ( lName )
+        Append ( '>' )
+    aElement . Active := False
 
-procedure THTMLMarkdownTextRenderer.BeginBlock;
-begin
-  inherited BeginBlock;
-  FStyleStackLen:=0;
-  FLastStyles:=[];
-end;
+procedure THTMLMarkdownTextRenderer . BeginBlock:
+    inherited BeginBlock
+    FStyleStackLen := 0
+    FLastStyles := [ ]
 
-procedure THTMLMarkdownTextRenderer.EndBlock;
-begin
-  While (FStyleStackLen>0) do
-    Popstyle(FStyleStack[FStyleStackLen-1]);
-  FLastStyles:=[];
-  inherited EndBlock;
-end;
+procedure THTMLMarkdownTextRenderer . EndBlock:
+    While ( FStyleStackLen > 0 ) do:
+        Popstyle ( FStyleStack [ FStyleStackLen - 1 ] )
+    FLastStyles := [ ]
+    inherited EndBlock
 
-function THTMLMarkdownTextRenderer.renderAttrs(aElement: TMarkdownTextNode): AnsiString;
+function THTMLMarkdownTextRenderer . renderAttrs ( aElement : TMarkdownTextNode ) : AnsiString:
 
-  procedure addKey(aKey,aValue : String);
-  begin
-    Result:=Result+' '+aKey+'="'+aValue+'"';
-  end;
+    procedure addKey ( aKey , aValue : String ):
+        Result := Result + ' ' + aKey + '="' + aValue + '"'
 
-var
-  lKey,lAttr : String;
-  lAttrs : THashTable;
-  lKeys : Array of string;
-begin
-  result := '';
-  if not Assigned(aElement.Attrs) then
-    exit;
-  lAttrs:=aElement.Attrs;
-  // First the known keys
-  lKeys:=['src','alt','href','title'];
-  for lKey in lKeys do
-    if lAttrs.TryGet(lKey,lAttr) then
-      AddKey(lKey,lAttr);
-  // Then the other keys
-  SetLength(FKeys,lAttrs.Count);
-  FKeyCount:=0;
-  lAttrs.Iterate(@DoKey);
-  for lKey in FKeys do
-    if IndexStr(lKey,['src','alt','href','title'])=-1 then
-      AddKey(lKey,lAttrs[lKey]);
-end;
+    var
+        lKey , lAttr : String
+        lAttrs : THashTable
+        lKeys : Array of string
+    result := ''
+    if not Assigned ( aElement . Attrs ) then:
+        exit
+    lAttrs := aElement . Attrs
+    // First the known keys
+    lKeys := [ 'src' , 'alt' , 'href' , 'title' ]
+    for lKey in lKeys do:
+        if lAttrs . TryGet ( lKey , lAttr ) then:
+            AddKey ( lKey , lAttr )
+    // Then the other keys
+    SetLength ( FKeys , lAttrs . Count )
+    FKeyCount := 0
+    lAttrs . Iterate ( @ DoKey )
+    for lKey in FKeys do:
+        if IndexStr ( lKey , [ 'src' , 'alt' , 'href' , 'title' ] ) = - 1 then:
+            AddKey ( lKey , lAttrs [ lKey ] )
 
-procedure THTMLParagraphBlockRenderer.DoRender(aElement: TMarkdownBlock);
-var
-  lNode : TMarkdownParagraphBlock absolute aElement;
-  c : TMarkdownBlock;
-  first : boolean;
-begin
-  if lNode.header=0 then
-    Append('<p>')
-  else
-    Append('<h'+IntToStr(lNode.Header)+'>');
-  first := true;
-  for c in lNode.Blocks do
-    begin
-    if first then
-      first := false
-    else
-      AppendNl;
-   Renderer.RenderChildren(lNode);
-    end;
-  if lNode.header=0 then
-    Append('</p>')
-  else
-    Append('</h'+IntToStr(lNode.Header)+'>');
-  AppendNl;
-end;
+procedure THTMLParagraphBlockRenderer . DoRender ( aElement : TMarkdownBlock ):
+    var
+        lNode : TMarkdownParagraphBlock absolute aElement
+        c : TMarkdownBlock
+        first : boolean
+    if lNode . header = 0 then:
+        Append ( '<p>' )
+    else:
+        Append ( '<h' + IntToStr ( lNode . Header ) + '>' )
+    first := true
+    for c in lNode . Blocks do:
+        if first then:
+            first := false
+        else:
+            AppendNl
+        Renderer . RenderChildren ( lNode )
+    if lNode . header = 0 then:
+        Append ( '</p>' )
+    else:
+        Append ( '</h' + IntToStr ( lNode . Header ) + '>' )
+    AppendNl
 
-class function THTMLParagraphBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownParagraphBlock;
-end;
+class function THTMLParagraphBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownParagraphBlock
 
-class function THTMLMarkdownTextBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownTextBlock;
-end;
+class function THTMLMarkdownTextBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownTextBlock
 
-procedure THTMLMarkdownTextBlockRenderer.DoRender(aElement: TMarkdownBlock);
-var
-  lNode : TMarkdownTextBlock absolute aElement;
-begin
-  if assigned(lNode) and assigned(lNode.Nodes) then
-    Renderer.RenderTextNodes(lNode.Nodes);
-end;
+procedure THTMLMarkdownTextBlockRenderer . DoRender ( aElement : TMarkdownBlock ):
+    var
+        lNode : TMarkdownTextBlock absolute aElement
+    if assigned ( lNode ) and assigned ( lNode . Nodes ) then:
+        Renderer . RenderTextNodes ( lNode . Nodes )
 
-procedure THTMLMarkdownQuoteBlockRenderer.dorender(aElement: TMarkdownBlock);
-var
-  lNode : TMarkdownQuoteBlock absolute aElement;
+procedure THTMLMarkdownQuoteBlockRenderer . dorender ( aElement : TMarkdownBlock ):
+    var
+        lNode : TMarkdownQuoteBlock absolute aElement
 
-begin
-  AppendNl('<blockquote>');
-  Renderer.RenderChildren(lNode);
-  AppendNl('</blockquote>');
-end;
+    AppendNl ( '<blockquote>' )
+    Renderer . RenderChildren ( lNode )
+    AppendNl ( '</blockquote>' )
 
-class function THTMLMarkdownQuoteBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownQuoteBlock;
-end;
+class function THTMLMarkdownQuoteBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownQuoteBlock
 
-procedure THTMLMarkdownListBlockRenderer.DoRender(aElement : TMarkdownBlock);
+procedure THTMLMarkdownListBlockRenderer . DoRender ( aElement : TMarkdownBlock ):
 
-var
-  lNode : TMarkdownListBlock absolute aElement;
+    var
+        lNode : TMarkdownListBlock absolute aElement
 
-begin
-  if not lNode.Ordered then
-    AppendNl('<ul>')
-  else if lNode.Start=1 then
-    AppendNL('<ol>')
-  else
-    AppendNl('<ol start="'+IntToStr(lNode.Start)+'">');
-  Renderer.RenderChildren(lNode);
-  if lNode.Ordered then
-    AppendNl('</ol>')
-  else
-    AppendNl('</ul>');
-end;
+    if not lNode . Ordered then:
+        AppendNl ( '<ul>' )
+    else if lNode . Start = 1 then:
+        AppendNL ( '<ol>' )
+    else:
+        AppendNl ( '<ol start="' + IntToStr ( lNode . Start ) + '">' )
+    Renderer . RenderChildren ( lNode )
+    if lNode . Ordered then:
+        AppendNl ( '</ol>' )
+    else:
+        AppendNl ( '</ul>' )
 
-class function THTMLMarkdownListBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownListBlock;
-end;
+class function THTMLMarkdownListBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownListBlock
 
+procedure THTMLMarkdownListItemBlockRenderer . DoRender ( aElement : TMarkdownBlock ):
+    var
+        lItemBlock : TMarkdownListItemBlock absolute aElement
+        lBlock : TMarkdownBlock
+        lPar : TMarkdownParagraphBlock absolute lBlock
+        lCount : Integer
 
-procedure THTMLMarkdownListItemBlockRenderer.DoRender(aElement : TMarkdownBlock);
-var
-  lItemBlock : TMarkdownListItemBlock absolute aElement;
-  lBlock : TMarkdownBlock;
-  lPar : TMarkdownParagraphBlock absolute lBlock;
-  lCount : Integer;
+    function IsPlainBlock ( aBlock : TMarkdownBlock ) : boolean:
+        Result := ( aBlock is TMarkdownParagraphBlock ) and ( aBlock as TMarkdownParagraphBlock ) . isPlainPara and not ( lItemblock . parent as TMarkdownListBlock ) . loose
 
-  function IsPlainBlock(aBlock : TMarkdownBlock) : boolean;
-  begin
-    Result:=(aBlock is TMarkdownParagraphBlock)
-             and (aBlock as TMarkdownParagraphBlock).isPlainPara
-             and not (lItemblock.parent as TMarkdownListBlock).loose
-  end;
+    Append ( '<li>' )
+    lCount := 0
+    For lBlock in lItemBlock . Blocks do:
+        if IsPlainBlock ( lBlock ) then:
+            HTMLRenderer . RenderChildren ( lPar , True )
+        else:
+            if lCount = 0 then:
+                AppendNl
+            Inc ( lCount )
+            Renderer . RenderBlock ( lBlock )
+    AppendNl ( '</li>' )
 
+class function THTMLMarkdownListItemBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownListItemBlock
 
-begin
-  Append('<li>');
-  lCount:=0;
-  For lBlock in lItemBlock.Blocks do
-    if IsPlainBlock(lBlock) then
-      HTMLRenderer.RenderChildren(lPar,True)
-    else
-      begin
-      if lCount=0 then
-        AppendNl;
-      Inc(lCount);
-      Renderer.RenderBlock(lBlock);
-      end;
-  AppendNl('</li>');
-end;
+procedure THTMLMarkdownCodeBlockRenderer . DoRender ( aElement : TMarkdownBlock ):
+    var
+        lNode : TMarkdownCodeBlock absolute aElement
+        lBlock : TMarkdownBlock
+        lLang : string
+    lLang := lNode . Lang
+    AppendNL ( '' )
+    if lLang <> '' then:
+        AppendNl ( '<pre><code class="language-' + lLang + '">' )
+    else:
+        AppendNl ( '<pre><code>' )
+    for lBlock in LNode . Blocks do:
+        Renderer . RenderCodeBlock ( LBlock , lLang )
+        AppendNl
+    Append ( '</code></pre>' )
+    AppendNl
 
-class function THTMLMarkdownListItemBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownListItemBlock;
-end;
+class function THTMLMarkdownCodeBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownCodeBlock
 
-procedure THTMLMarkdownCodeBlockRenderer.DoRender(aElement : TMarkdownBlock);
-var
-  lNode : TMarkdownCodeBlock absolute aElement;
-  lBlock : TMarkdownBlock;
-  lLang : string;
-begin
-  lLang:=lNode.Lang;
-  AppendNL('');
-  if lLang<> '' then
-    AppendNl('<pre><code class="language-'+lLang+'">')
-  else
-    AppendNl('<pre><code>');
-  for lBlock in LNode.Blocks do
-    begin
-    Renderer.RenderCodeBlock(LBlock,lLang);
-    AppendNl;
-    end;
-  Append('</code></pre>');
-  AppendNl;
-end;
+procedure THTMLMarkdownThematicBreakBlockRenderer . DoRender ( aElement : TMarkdownBlock ):
 
-class function THTMLMarkdownCodeBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownCodeBlock;
-end;
+    if Not Assigned ( aElement ) then:
+        exit
+    Append ( '<hr />' )
+    AppendNl
 
-procedure THTMLMarkdownThematicBreakBlockRenderer.DoRender(aElement : TMarkdownBlock);
-
-begin
-  if Not Assigned(aElement) then
-    exit;
-  Append('<hr />');
-  AppendNl;
-end;
-
-class function THTMLMarkdownThematicBreakBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownThematicBreakBlock;
-end;
+class function THTMLMarkdownThematicBreakBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownThematicBreakBlock
 
 { TMarkdownTableBlock }
 
-procedure THTMLMarkdownTableBlockRenderer.DoRender(aElement: TMarkdownBlock);
-var
-  lNode : TMarkdownTableBlock absolute aElement;
-  i : integer;
-begin
-  AppendNl('<table>');
-  AppendNl('<thead>');
-  Renderer.RenderBlock(lNode.blocks[0]);
-  AppendNl('</thead>');
-  if lNode.blocks.Count > 1 then
-  begin
-    AppendNl('<tbody>');
-    for i := 1 to lNode.blocks.Count -1  do
-      Renderer.RenderBlock(lnode.blocks[i]);
-    AppendNl('</tbody>');
-  end;
-  AppendNl('</table>');
-end;
+procedure THTMLMarkdownTableBlockRenderer . DoRender ( aElement : TMarkdownBlock ):
+    var
+        lNode : TMarkdownTableBlock absolute aElement
+        i : integer
+    AppendNl ( '<table>' )
+    AppendNl ( '<thead>' )
+    Renderer . RenderBlock ( lNode . blocks [ 0 ] )
+    AppendNl ( '</thead>' )
+    if lNode . blocks . Count > 1 then:
+        AppendNl ( '<tbody>' )
+        for i := 1 to lNode . blocks . Count - 1 do:
+            Renderer . RenderBlock ( lnode . blocks [ i ] )
+        AppendNl ( '</tbody>' )
+    AppendNl ( '</table>' )
 
-class function THTMLMarkdownTableBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownTableBlock;
-end;
+class function THTMLMarkdownTableBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownTableBlock
 
 { THTMLMarkdownFrontmatterBlockRenderer }
 
-procedure THTMLMarkdownFrontmatterBlockRenderer.DoRender(aElement: TMarkdownBlock);
-begin
-  // Frontmatter produces no visible output
-end;
+procedure THTMLMarkdownFrontmatterBlockRenderer . DoRender ( aElement : TMarkdownBlock ):
+    // Frontmatter produces no visible output
 
-class function THTMLMarkdownFrontmatterBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result := TMarkdownFrontmatterBlock;
-end;
+class function THTMLMarkdownFrontmatterBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownFrontmatterBlock
 
 { THTMLMarkdownDocumentRenderer }
 
-procedure THTMLMarkdownDocumentRenderer.DoRender(aElement: TMarkdownBlock);
-var
-  H : String;
-begin
-  if HasOption(hoEnvelope) then
-    begin
-    AppendNL('<!DOCTYPE html>');
-    AppendNL('<html>');
-    if HasOption(hoHead) then
-      begin
-      AppendNL('<head>');
-      if HTMLRenderer.Title<>'' then
-        begin
-        Append('<title>');
-        Append(HTMLRenderer.Title);
-        AppendNL('</title>');
-        end;
-      for H in HTMLRenderer.Head do
-        AppendNL(H);
-      AppendNL('</head>');
-      end;
-    AppendNL('<body>');
-    end;
-  Renderer.RenderChildren(aElement as TMarkdownDocument);
-  if HasOption(hoEnvelope) then
-    begin
-    AppendNL('</body>');
-    AppendNL('</html>');
-    end;
-end;
+procedure THTMLMarkdownDocumentRenderer . DoRender ( aElement : TMarkdownBlock ):
+    var
+        H : String
+    if HasOption ( hoEnvelope ) then:
+        AppendNL ( '<!DOCTYPE html>' )
+        AppendNL ( '<html>' )
+        if HasOption ( hoHead ) then:
+            AppendNL ( '<head>' )
+            if HTMLRenderer . Title <> '' then:
+                Append ( '<title>' )
+                Append ( HTMLRenderer . Title )
+                AppendNL ( '</title>' )
+            for H in HTMLRenderer . Head do:
+                AppendNL ( H )
+            AppendNL ( '</head>' )
+        AppendNL ( '<body>' )
+    Renderer . RenderChildren ( aElement as TMarkdownDocument )
+    if HasOption ( hoEnvelope ) then:
+        AppendNL ( '</body>' )
+        AppendNL ( '</html>' )
 
-class function THTMLMarkdownDocumentRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownDocument
-end;
+class function THTMLMarkdownDocumentRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownDocument
 
 { TMarkdownTableRowBlock }
 
-procedure THTMLMarkdownTableRowBlockRenderer.DoRender(aElement : TMarkdownBlock);
-const
-  CellTypes : Array[Boolean] of string = ('td','th'); //
-var
-  lNode : TMarkdownTableRowBlock absolute aElement;
-  lFirst : boolean;
-  i,lCount : integer;
-  lType,lAttr : String;
-  lAlign: TCellAlign;
-begin
-  lFirst:=(lNode.parent as TMarkdownContainerBlock).blocks.First = self;
-  lCount:=length((lNode.parent as TMarkdownTableBlock).Columns);
-  lType:=CellTypes[lFirst];
-  AppendNl('<tr>');
-  for i:=0 to lCount-1 do
-    begin
-    lAlign:=(lNode.parent as TMarkdownTableBlock).Columns[i];
-    case lAlign of
-      caLeft   : lAttr:='';
-      caCenter : lAttr:=' align="center"';
-      caRight  : lAttr:=' align="right"';
-    end;
-    Append('<'+lType+lAttr+'>');
-    if i<lNode.blocks.Count then
-      Renderer.RenderBlock(lNode.blocks[i]);
-    AppendNl('</'+lType+'>');
-    end;
-  AppendNl('</tr>');
-end;
+procedure THTMLMarkdownTableRowBlockRenderer . DoRender ( aElement : TMarkdownBlock ):
+    const
+        CellTypes : Array [ Boolean ] of string = ( 'td' , 'th' )
+        //
+    var
+        lNode : TMarkdownTableRowBlock absolute aElement
+        lFirst : boolean
+        i , lCount : integer
+        lType , lAttr : String
+        lAlign : TCellAlign
+    lFirst := ( lNode . parent as TMarkdownContainerBlock ) . blocks . First = self
+    lCount := length ( ( lNode . parent as TMarkdownTableBlock ) . Columns )
+    lType := CellTypes [ lFirst ]
+    AppendNl ( '<tr>' )
+    for i := 0 to lCount - 1 do:
+        lAlign := ( lNode . parent as TMarkdownTableBlock ) . Columns [ i ]
+        case lAlign of:
+            caLeft:
+                lAttr := ''
+            caCenter:
+                lAttr := ' align="center"'
+            caRight:
+                lAttr := ' align="right"'
+        Append ( '<' + lType + lAttr + '>' )
+        if i < lNode . blocks . Count then:
+            Renderer . RenderBlock ( lNode . blocks [ i ] )
+        AppendNl ( '</' + lType + '>' )
+    AppendNl ( '</tr>' )
 
-class function THTMLMarkdownTableRowBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownTableRowBlock;
-end;
+class function THTMLMarkdownTableRowBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownTableRowBlock
 
-procedure THTMLMarkdownHeadingBlockRenderer.DoRender(aElement : TMarkdownBlock);
+procedure THTMLMarkdownHeadingBlockRenderer . DoRender ( aElement : TMarkdownBlock ):
 
-var
-  lNode : TMarkdownHeadingBlock absolute aElement;
-begin
-  Append('<h'+inttostr(Lnode.Level)+'>');
-  Renderer.RenderChildren(lNode);
-  Append('</h'+inttostr(lNode.Level)+'>');
-  AppendNl;
-end;
+    var
+        lNode : TMarkdownHeadingBlock absolute aElement
+    Append ( '<h' + inttostr ( Lnode . Level ) + '>' )
+    Renderer . RenderChildren ( lNode )
+    Append ( '</h' + inttostr ( lNode . Level ) + '>' )
+    AppendNl
 
-class function THTMLMarkdownHeadingBlockRenderer.BlockClass: TMarkdownBlockClass;
-begin
-  Result:=TMarkdownHeadingBlock;
-end;
+class function THTMLMarkdownHeadingBlockRenderer . BlockClass : TMarkdownBlockClass:
+    Result := TMarkdownHeadingBlock
 
 initialization
-  THTMLMarkdownHeadingBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLParagraphBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownQuoteBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownTextBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownListBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownListItemBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownCodeBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownHeadingBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownThematicBreakBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownTableBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownTableRowBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownFrontmatterBlockRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownDocumentRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
-  THTMLMarkdownTextRenderer.RegisterRenderer(TMarkdownHTMLRenderer);
+THTMLMarkdownHeadingBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLParagraphBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownQuoteBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownTextBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownListBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownListItemBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownCodeBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownHeadingBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownThematicBreakBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownTableBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownTableRowBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownFrontmatterBlockRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownDocumentRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
+THTMLMarkdownTextRenderer . RegisterRenderer ( TMarkdownHTMLRenderer )
 end.
-

@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit Lazarus.FCL;
+unit Lazarus . FCL
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  LazarusPackageIntf, Data.Db, System.Process, System.SimpleIpc, Fcl.EventLog;
+uses LazarusPackageIntf , Data . Db , System . Process , System . SimpleIpc , Fcl . EventLog
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('FCL_UnicodeRTL', @Register);
+RegisterPackage ( 'FCL_UnicodeRTL' , @ Register )
 end.

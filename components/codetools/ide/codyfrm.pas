@@ -23,96 +23,80 @@
   Abstract:
     An IDE window for context sensitive codetools.
 }
-unit CodyFrm;
+unit CodyFrm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 {$R *.lfm}
 
 interface
 
-uses
-  Classes, SysUtils,
-  Forms, Controls, Dialogs, ComCtrls,
-  // codetools
-  //FileProcs, CodeToolManager, SourceLog, CodeCache, EventCodeTool,
-  //LinkScanner, PascalParserTool, CodeTree,
-  // LazUtils
-  LazLoggerBase,
-  // IDEIntf
-  LazIDEIntf, IDEWindowIntf,
-  // cody
-  CodyStrConsts;
+// codetools
+//FileProcs, CodeToolManager, SourceLog, CodeCache, EventCodeTool,
+//LinkScanner, PascalParserTool, CodeTree,
+// LazUtils
+// IDEIntf
+// cody
+uses Classes , SysUtils , Forms , Controls , Dialogs , ComCtrls , LazLoggerBase , LazIDEIntf , IDEWindowIntf , CodyStrConsts
 
 const
-  CodyWindowName = 'CodyWindow';
+    CodyWindowName = 'CodyWindow'
 type
 
-  { TCodyWindow }
+    { TCodyWindow }
 
-  TCodyWindow = class(TForm)
-    ImageList1: TImageList;
-    ToolBar1: TToolBar;
-    RefreshToolButton: TToolButton;
-    OptionsToolButton: TToolButton;
-    TreeView1: TTreeView;
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
-  private
-    ImgIDRefresh: Integer;
-    ImgIDOptions: Integer;
-  public
-  end;
+    TCodyWindow = class ( TForm ):
+        ImageList1 : TImageList
+        ToolBar1 : TToolBar
+        RefreshToolButton : TToolButton
+        OptionsToolButton : TToolButton
+        TreeView1 : TTreeView
+        procedure FormCreate ( Sender : TObject )
+        procedure FormDestroy ( Sender : TObject )
+        private
+        ImgIDRefresh : Integer
+        ImgIDOptions : Integer
+        public
 
 var
-  CodyWindow: TCodyWindow = nil;
-  CodyWindowCreator: TIDEWindowCreator; // set by CodyRegistration.Register
+    CodyWindow : TCodyWindow = nil
+    CodyWindowCreator : TIDEWindowCreator
+    // set by CodyRegistration.Register
 
-procedure ShowCodyWindow(Sender: TObject);
-procedure CreateCodyWindow(Sender: TObject; aFormName: string;
-                          var AForm: TCustomForm; DoDisableAutoSizing: boolean);
+procedure ShowCodyWindow ( Sender : TObject )
+procedure CreateCodyWindow ( Sender : TObject ; aFormName : string ; var AForm : TCustomForm ; DoDisableAutoSizing : boolean )
 
 implementation
 
-procedure ShowCodyWindow(Sender: TObject);
-begin
-  IDEWindowCreators.ShowForm(CodyWindowCreator.FormName,true);
-end;
+procedure ShowCodyWindow ( Sender : TObject ):
+    IDEWindowCreators . ShowForm ( CodyWindowCreator . FormName , true )
 
-procedure CreateCodyWindow(Sender: TObject; aFormName: string;
-  var AForm: TCustomForm; DoDisableAutoSizing: boolean);
-begin
-  if CompareText(aFormName,CodyWindowName)<>0 then begin
-    debugln(['ERROR: CreateCodyWindow: there is already a form with this name']);
-    exit;
-  end;
-  IDEWindowCreators.CreateForm(AForm,TCodyWindow,DoDisableAutoSizing,
-    LazarusIDE.OwningComponent);
-  AForm.Name:=aFormName;
-end;
+procedure CreateCodyWindow ( Sender : TObject ; aFormName : string ; var AForm : TCustomForm ; DoDisableAutoSizing : boolean ):
+    if CompareText ( aFormName , CodyWindowName ) <> 0 then:
+        debugln ( [ 'ERROR: CreateCodyWindow: there is already a form with this name' ] )
+        exit
+    IDEWindowCreators . CreateForm ( AForm , TCodyWindow , DoDisableAutoSizing , LazarusIDE . OwningComponent )
+    AForm . Name := aFormName
 
 { TCodyWindow }
 
-procedure TCodyWindow.FormCreate(Sender: TObject);
-begin
-  if CodyWindow=nil then CodyWindow:=Self;
-  Caption:='Cody';
+procedure TCodyWindow . FormCreate ( Sender : TObject ):
+    if CodyWindow = nil then:
+        CodyWindow := Self
+    Caption := 'Cody'
 
-  ImgIDRefresh := Imagelist1.AddResourceName(HInstance, 'laz_refresh');
-  ImgIDOptions := Imagelist1.AddResourceName(HInstance, 'menu_environment_options');
-  ToolBar1.Images:=ImageList1;
-  OptionsToolButton.Hint:=crsOptions;
-  OptionsToolButton.ImageIndex:=ImgIDOptions;
-  RefreshToolButton.Hint:=crsRefresh;
-  RefreshToolButton.ImageIndex:=ImgIDRefresh;
-end;
+    ImgIDRefresh := Imagelist1 . AddResourceName ( HInstance , 'laz_refresh' )
+    ImgIDOptions := Imagelist1 . AddResourceName ( HInstance , 'menu_environment_options' )
+    ToolBar1 . Images := ImageList1
+    OptionsToolButton . Hint := crsOptions
+    OptionsToolButton . ImageIndex := ImgIDOptions
+    RefreshToolButton . Hint := crsRefresh
+    RefreshToolButton . ImageIndex := ImgIDRefresh
 
-procedure TCodyWindow.FormDestroy(Sender: TObject);
-begin
+procedure TCodyWindow . FormDestroy ( Sender : TObject ):
 
-  if CodyWindow=Self then CodyWindow:=nil;
-end;
-
+    if CodyWindow = Self then:
+        CodyWindow := nil
 
 end.
-

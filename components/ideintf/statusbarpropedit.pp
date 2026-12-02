@@ -7,61 +7,50 @@
  Property editor for TStatusBar objects
 
 }
-unit StatusBarPropEdit;
+unit StatusBarPropEdit
 
-{$MODE OBJFPC}{$H+}
+{$MODE OBJFPC}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  // LCL
-  ComCtrls,
-  // IdeIntf
-  PropEdits, ComponentEditors, ObjInspStrConsts;
+// LCL
+// IdeIntf
+uses Classes , ComCtrls , PropEdits , ComponentEditors , ObjInspStrConsts
 
 type
-  { TStatusBarComponentEditor }
+    { TStatusBarComponentEditor }
 
-  TStatusBarComponentEditor = class(TComponentEditor)
-  public
-    procedure ExecuteVerb(Index: Integer); override;
-    function GetVerb(Index: Integer): string; override;
-    function GetVerbCount: Integer; override;
-  end;
- 
+    TStatusBarComponentEditor = class ( TComponentEditor ):
+        public
+        procedure ExecuteVerb ( Index : Integer ); override;
+        function GetVerb ( Index : Integer ) : string; override;
+        function GetVerbCount : Integer; override;
+
 implementation
-
 
 { TStatusBarComponentEditor }
 
-procedure TStatusBarComponentEditor.ExecuteVerb(Index: Integer);
-var
-  Hook: TPropertyEditorHook;
-  AStatusBar: TStatusBar;
-begin
-  if Index = 0 then
-  begin
-    GetHook(Hook);
-    AStatusBar := GetComponent as TStatusBar;
-    EditCollection(AStatusBar, AStatusBar.Panels, 'Panels');
-    if Assigned(Hook) then Hook.Modified(Self);
-  end;
-end;
+procedure TStatusBarComponentEditor . ExecuteVerb ( Index : Integer ):
+    var
+        Hook : TPropertyEditorHook
+        AStatusBar : TStatusBar
+    if Index = 0 then:
+        GetHook ( Hook )
+        AStatusBar := GetComponent as TStatusBar
+        EditCollection ( AStatusBar , AStatusBar . Panels , 'Panels' )
+        if Assigned ( Hook ) then:
+            Hook . Modified ( Self )
 
-function TStatusBarComponentEditor.GetVerb(Index: Integer): string;
-begin
-  Assert(Index = 0, 'TStatusBarComponentEditor.GetVerb');
-  Result := sccsSBEditPanels;
-end;
+function TStatusBarComponentEditor . GetVerb ( Index : Integer ) : string:
+    Assert ( Index = 0 , 'TStatusBarComponentEditor.GetVerb' )
+    Result := sccsSBEditPanels
 
-function TStatusBarComponentEditor.GetVerbCount: Integer;
-begin
-  Result := 1;
-end;
+function TStatusBarComponentEditor . GetVerbCount : Integer:
+    Result := 1
 
 initialization
-  //Register a component editor for TStatusBar
-  RegisterComponentEditor(TStatusBar, TStatusBarComponentEditor);
-  
+//Register a component editor for TStatusBar
+RegisterComponentEditor ( TStatusBar , TStatusBarComponentEditor )
+
 end.

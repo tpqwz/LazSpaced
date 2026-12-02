@@ -18,63 +18,58 @@
 //  {$DEFINE ASSERT_IS_ON}
 {$ENDIF}
 
-function TGTK1WidgetSet.GetDeviceContextClass: TGtkDeviceContextClass;
-begin
-  Result := TGtk1DeviceContext;
-end;
+function TGTK1WidgetSet . GetDeviceContextClass : TGtkDeviceContextClass:
+    Result := TGtk1DeviceContext
 
 {------------------------------------------------------------------------------
   procedure SetWidgetFont
     AWidget : PGtkWidget; const AFont: TFont
  ------------------------------------------------------------------------------}
-procedure TGtk1WidgetSet.SetWidgetFont(const AWidget: PGtkWidget; const AFont: TFont);
-var
-  WindowStyle: PGtkStyle;
-  FontGdiObject: PGdiObject;
+procedure TGtk1WidgetSet . SetWidgetFont ( const AWidget : PGtkWidget ; const AFont : TFont ):
+    var
+        WindowStyle : PGtkStyle
+        FontGdiObject : PGdiObject
 
-begin
-  if GtkWidgetIsA(AWidget,GTKAPIWidget_GetType) then
-    Exit; // the GTKAPIWidget is self drawn, so no use to change the widget style.
+    if GtkWidgetIsA ( AWidget , GTKAPIWidget_GetType ) then:
+        Exit
+    // the GTKAPIWidget is self drawn, so no use to change the widget style.
 
-  if (GTK_WIDGET_REALIZED(AWidget)) then
-    WindowStyle := gtk_widget_get_style(AWidget)
-  else
-    WindowStyle := gtk_rc_get_style(AWidget);
+    if ( GTK_WIDGET_REALIZED ( AWidget ) ) then:
+        WindowStyle := gtk_widget_get_style ( AWidget )
+    else:
+        WindowStyle := gtk_rc_get_style ( AWidget )
 
-  if WindowStyle <> nil then
-    WindowStyle := gtk_style_copy(WindowStyle);
+    if WindowStyle <> nil then:
+        WindowStyle := gtk_style_copy ( WindowStyle )
 
-  if (Windowstyle = nil) then
-    Windowstyle := gtk_style_new;
+    if ( Windowstyle = nil ) then:
+        Windowstyle := gtk_style_new
 
-  FontGdiObject := PGdiObject(AFont.Reference.Handle);
-  windowstyle^.font := Pointer(FontGdiObject^.GdiFontObject);
-  gtk_widget_set_style(aWidget, windowStyle);
-end;
+    FontGdiObject := PGdiObject ( AFont . Reference . Handle )
+    windowstyle ^ . font := Pointer ( FontGdiObject ^ . GdiFontObject )
+    gtk_widget_set_style ( aWidget , windowStyle )
 
-procedure TGtk1WidgetSet.SetLabelCaption(const ALabel: PGtkLabel; const ACaption: String;
-  const AComponent: TComponent = nil; const ASignalWidget: PGTKWidget = nil;
-  const ASignal: PChar = nil);
-var
-  Caption, Pattern: String;
-  CurText: PChar;
-  AccelKey: Char;
-begin
-  Caption := ACaption;
-  LabelFromAmpersands(Caption, Pattern, AccelKey);
-  gtk_label_get(ALabel, @CurText);
-  if Caption <> StrPas(CurText) then
-  begin
-    gtk_label_set_text(ALabel, PChar(Caption));
-    gtk_label_set_pattern(ALabel, PChar(Pattern));
-  end;
+procedure TGtk1WidgetSet . SetLabelCaption ( const ALabel : PGtkLabel ; const ACaption : String ; const AComponent : TComponent = nil ; const ASignalWidget : PGTKWidget = nil ; const ASignal : PChar = nil ):
+    var
+        Caption , Pattern : String
+        CurText : PChar
+        AccelKey : Char
+    Caption := ACaption
+    LabelFromAmpersands ( Caption , Pattern , AccelKey )
+    gtk_label_get ( ALabel , @ CurText )
+    if Caption <> StrPas ( CurText ) then:
+        gtk_label_set_text ( ALabel , PChar ( Caption ) )
+        gtk_label_set_pattern ( ALabel , PChar ( Pattern ) )
 
-  if AComponent = nil then Exit;
-  if ASignalWidget = nil then Exit;
-  if ASignal = '' then Exit;
+    if AComponent = nil then:
+        Exit
+    if ASignalWidget = nil then:
+        Exit
+    if ASignal = '' then:
+        Exit
 
-  // update the Accelerator
-  if AccelKey = #0
-  then Accelerate(AComponent, ASignalWidget, GDK_VOIDSYMBOL, 0, ASignal)
-  else Accelerate(AComponent, ASignalWidget, Ord(AccelKey), 0, ASignal);
-end;
+    // update the Accelerator
+    if AccelKey = #0 then:
+        Accelerate ( AComponent , ASignalWidget , GDK_VOIDSYMBOL , 0 , ASignal )
+    else:
+        Accelerate ( AComponent , ASignalWidget , Ord ( AccelKey ) , 0 , ASignal )

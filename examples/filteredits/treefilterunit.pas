@@ -18,33 +18,30 @@
  *                                                                         *
  ***************************************************************************
 }
-unit TreeFilterUnit;
+unit TreeFilterUnit
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls
 
 type
 
-  { TTreeFilterForm }
+    { TTreeFilterForm }
 
-  TTreeFilterForm = class(TForm)
-    Label1: TLabel;
-  private
+    TTreeFilterForm = class ( TForm ):
+        Label1 : TLabel
+        private
 
-  public
-
-  end;
+        public
 
 var
-  TreeFilterForm: TTreeFilterForm;
+    TreeFilterForm : TTreeFilterForm
 
 implementation
 
 {$R *.lfm}
 
 end.
-

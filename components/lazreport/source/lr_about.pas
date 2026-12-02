@@ -1,4 +1,3 @@
-
 {*****************************************}
 {                                         }
 {             FastReport v2.3             }
@@ -8,47 +7,41 @@
 {                                         }
 {*****************************************}
 
-unit LR_About;
+unit LR_About
 
 interface
 
 {$I LR_Vers.inc}
 
-uses
-  Forms, Dialogs, StdCtrls, ExtCtrls, ButtonPanel,
-  LR_Const;
+uses Forms , Dialogs , StdCtrls , ExtCtrls , ButtonPanel , LR_Const
 
 type
 
-  { TfrAboutForm }
+    { TfrAboutForm }
 
-  TfrAboutForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    Label1: TLabel;
-    Bevel1: TBevel;
-    Label2: TLabel;
-    Label3: TLabel;
-    Label4: TLabel;
-    Image1: TImage;
-    Bevel2: TBevel;
-    procedure FormCreate(Sender: TObject);
-  private
-    { Private declarations }
-  public
-    { Public declarations }
-  end;
+    TfrAboutForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        Label1 : TLabel
+        Bevel1 : TBevel
+        Label2 : TLabel
+        Label3 : TLabel
+        Label4 : TLabel
+        Image1 : TImage
+        Bevel2 : TBevel
+        procedure FormCreate ( Sender : TObject )
+        private
+        { Private declarations }
+        public
+        { Public declarations }
 
 var
-  frAboutForm: TfrAboutForm;
+    frAboutForm : TfrAboutForm
 
 implementation
 
 {$R *.lfm}
 
-procedure TfrAboutForm.FormCreate(Sender: TObject);
-begin
-  Caption := sAboutFormCapt;
-end;
+procedure TfrAboutForm . FormCreate ( Sender : TObject ):
+    Caption := sAboutFormCapt
 
 end.
-

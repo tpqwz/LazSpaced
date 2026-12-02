@@ -45,77 +45,70 @@
       the page 'html/edit1.html'.
 
 }
-unit Unit1;
+unit Unit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Forms, StdCtrls, LazHelpHTML, HelpIntfs;
+uses Forms , StdCtrls , LazHelpHTML , HelpIntfs
 
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    HelpButton: TButton;
-    Edit1: TEdit;
-    Edit2: TEdit;
-    HTMLBrowserHelpViewer1: THTMLBrowserHelpViewer;
-    HTMLHelpDatabase1: THTMLHelpDatabase;
-    procedure FormCreate(Sender: TObject);
-    procedure HelpButtonClick(Sender: TObject);
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TForm1 = class ( TForm ):
+        HelpButton : TButton
+        Edit1 : TEdit
+        Edit2 : TEdit
+        HTMLBrowserHelpViewer1 : THTMLBrowserHelpViewer
+        HTMLHelpDatabase1 : THTMLHelpDatabase
+        procedure FormCreate ( Sender : TObject )
+        procedure HelpButtonClick ( Sender : TObject )
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  Form1: TForm1; 
+    Form1 : TForm1
 
 implementation
 
 { TForm1 }
 
-procedure TForm1.HelpButtonClick(Sender: TObject);
-begin
-  // This demonstrates how to show a help item manually:
-  ShowHelpOrErrorForKeyword('','HTML/index.html');
-end;
+procedure TForm1 . HelpButtonClick ( Sender : TObject ):
+    // This demonstrates how to show a help item manually:
+    ShowHelpOrErrorForKeyword ( '' , 'HTML/index.html' )
 
-procedure TForm1.FormCreate(Sender: TObject);
-const
-  {$IFDEF Darwin}
-  HelpShortcut = #$e2#$8c#$98'?';
-  {$ELSE}
-  HelpShortcut = 'F1';
-  {$ENDIF}
-begin
-  // path relative to the application directory in BaseURL
-  HTMLHelpDatabase1.BaseURL:='file://html/'; // works
+procedure TForm1 . FormCreate ( Sender : TObject ):
+    const
+        {$IFDEF Darwin}
+        HelpShortcut = #$e2#$8c#$98'?' ; {$ELSE} HelpShortcut = 'F1'
+        {$ENDIF}
+    // path relative to the application directory in BaseURL
+    HTMLHelpDatabase1 . BaseURL := 'file://html/'
+    // works
 
-  // absolute path in BaseURL
-  // for Windows
-  //HTMLHelpDatabase1.BaseURL:='file://c:/lazarus/examples/helphtml/html/'; // works
-  //HTMLHelpDatabase1.BaseURL:='file://c:\temp\html\'; //works
-  //HTMLHelpDatabase1.BaseURL:='c:\temp\html\'; // works
-  //HTMLHelpDatabase1.BaseURL:='c:/temp/html\'; // works
-  //HTMLHelpDatabase1.BaseURL:='file://c|/temp/html/'; // fails - | not supported
-  //HTMLHelpDatabase1.BaseURL:='file://c|\temp\html\'; // fails - | not supported
-  //HTMLHelpDatabase1.BaseURL:='file:///temp/html/'; // fails - not absolute on Windows
+    // absolute path in BaseURL
+    // for Windows
+    //HTMLHelpDatabase1.BaseURL:='file://c:/lazarus/examples/helphtml/html/'; // works
+    //HTMLHelpDatabase1.BaseURL:='file://c:\temp\html\'; //works
+    //HTMLHelpDatabase1.BaseURL:='c:\temp\html\'; // works
+    //HTMLHelpDatabase1.BaseURL:='c:/temp/html\'; // works
+    //HTMLHelpDatabase1.BaseURL:='file://c|/temp/html/'; // fails - | not supported
+    //HTMLHelpDatabase1.BaseURL:='file://c|\temp\html\'; // fails - | not supported
+    //HTMLHelpDatabase1.BaseURL:='file:///temp/html/'; // fails - not absolute on Windows
 
-  // absolute paths in BaseURL
-  // for Linux
-  //HTMLHelpDatabase1.BaseURL:='file:///usr/temp/html/';
-  //HTMLHelpDatabase1.BaseURL:='file://~/html/';
+    // absolute paths in BaseURL
+    // for Linux
+    //HTMLHelpDatabase1.BaseURL:='file:///usr/temp/html/';
+    //HTMLHelpDatabase1.BaseURL:='file://~/html/';
 
-  Edit1.Text:='Edit1 - Press '+HelpShortcut+' for help';
-  Edit2.Text:='Edit2 - Press '+HelpShortcut+' for help';
-end;
+    Edit1 . Text := 'Edit1 - Press ' + HelpShortcut + ' for help'
+    Edit2 . Text := 'Edit2 - Press ' + HelpShortcut + ' for help'
 
 {$R *.lfm}
 
 end.
-

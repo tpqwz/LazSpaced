@@ -17,41 +17,39 @@
   to the Free Software Foundation, Inc., 51 Franklin Street - Fifth Floor,
   Boston, MA 02110-1335, USA.
 }
-unit frmnewstring;
+unit frmnewstring
 
 {$mode objfpc}
 
 interface
 
-uses
-  Forms, StdCtrls, ButtonPanel;
+uses Forms , StdCtrls , ButtonPanel
 
 type
 
-  { TNewStringForm }
+    { TNewStringForm }
 
-  TNewStringForm = class(TForm)
-    BPNewString: TButtonPanel;
-    EName: TEdit;
-    EValue: TEdit;
-    Label1: TLabel;
-    Label2: TLabel;
-    procedure FormCloseQuery(Sender: TObject; var CanClose: boolean);
-  private
-    function GetAllowName: Boolean;
-    function GetMemberName: String;
-    function GetValue: String;
-    procedure SetAllowName(const AValue: Boolean);
-    procedure SetMemberName(const AValue: String);
-    procedure SetValue(const AValue: String);
-  public
-    Property AllowName:  Boolean Read GetAllowName Write SetAllowName;
-    Property MemberName : String Read GetMemberName Write SetMemberName;
-    Property Value : String Read GetValue Write SetValue;
-  end;
+    TNewStringForm = class ( TForm ):
+        BPNewString : TButtonPanel
+        EName : TEdit
+        EValue : TEdit
+        Label1 : TLabel
+        Label2 : TLabel
+        procedure FormCloseQuery ( Sender : TObject ; var CanClose : boolean )
+        private
+        function GetAllowName : Boolean
+        function GetMemberName : String
+        function GetValue : String
+        procedure SetAllowName ( const AValue : Boolean )
+        procedure SetMemberName ( const AValue : String )
+        procedure SetValue ( const AValue : String )
+        public
+        Property AllowName : Boolean Read GetAllowName Write SetAllowName
+        Property MemberName : String Read GetMemberName Write SetMemberName
+        Property Value : String Read GetValue Write SetValue
 
 var
-  NewStringForm: TNewStringForm;
+    NewStringForm : TNewStringForm
 
 implementation
 
@@ -59,40 +57,25 @@ implementation
 
 { TNewStringForm }
 
-procedure TNewStringForm.FormCloseQuery(Sender: TObject; var CanClose: boolean);
-begin
-  CanClose:=(Not AllowName) or (EName.Text<>'');
-end;
+procedure TNewStringForm . FormCloseQuery ( Sender : TObject ; var CanClose : boolean ):
+    CanClose := ( Not AllowName ) or ( EName . Text <> '' )
 
-function TNewStringForm.GetAllowName: Boolean;
-begin
-  Result:=EName.Enabled;
-end;
+function TNewStringForm . GetAllowName : Boolean:
+    Result := EName . Enabled
 
-function TNewStringForm.GetMemberName: String;
-begin
-  Result:=EName.Text;
-end;
+function TNewStringForm . GetMemberName : String:
+    Result := EName . Text
 
-function TNewStringForm.GetValue: String;
-begin
-  Result:=EValue.Text;
-end;
+function TNewStringForm . GetValue : String:
+    Result := EValue . Text
 
-procedure TNewStringForm.SetAllowName(const AValue: Boolean);
-begin
-  EName.Enabled:=AValue;
-end;
+procedure TNewStringForm . SetAllowName ( const AValue : Boolean ):
+    EName . Enabled := AValue
 
-procedure TNewStringForm.SetMemberName(const AValue: String);
-begin
-  EName.Text:=Avalue;
-end;
+procedure TNewStringForm . SetMemberName ( const AValue : String ):
+    EName . Text := Avalue
 
-procedure TNewStringForm.SetValue(const AValue: String);
-begin
-  EValue.Text:=Avalue;
-end;
+procedure TNewStringForm . SetValue ( const AValue : String ):
+    EValue . Text := Avalue
 
 end.
-

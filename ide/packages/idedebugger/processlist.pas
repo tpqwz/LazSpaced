@@ -18,123 +18,104 @@
  *                                                                         *
  ***************************************************************************
 }
-unit ProcessList;
+unit ProcessList
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LazUtils
-  UTF8Process, LazLoggerBase, DbgIntfProcess;
-  
+// LazUtils
+uses Classes , SysUtils , UTF8Process , LazLoggerBase , DbgIntfProcess
+
 type
-  { The TProcessList is used by the IDE to store all running programs and
+    { The TProcessList is used by the IDE to store all running programs and
     external tools, that are not watched. From time to time the IDE checks,
     if the processes has terminated and will free them cleanly to avoid zombies. }
-  TProcessList = class
-  private
-    FItems: TList; // list of TProcessWithRedirect
-    FFreeing: Boolean; // set wehn freeing stopped processes
-    function GetCount: integer;
-    function GetItems(Index: integer): TProcessWithRedirect;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    function Add(NewProcess: TProcessWithRedirect): integer;
-    procedure Clear;
-    procedure FreeStoppedProcesses;
-  public
-    property Count: integer read GetCount;
-    property Items[Index: integer]: TProcessWithRedirect read GetItems; default;
-  end;
-  
-function GetDefaultProcessList: TProcessList;
+    TProcessList = class:
+        private
+        FItems : TList
+        // list of TProcessWithRedirect
+        FFreeing : Boolean
+        // set wehn freeing stopped processes
+        function GetCount : integer
+        function GetItems ( Index : integer ) : TProcessWithRedirect
+        public
+        constructor Create
+        destructor Destroy; override;
+        function Add ( NewProcess : TProcessWithRedirect ) : integer
+        procedure Clear
+        procedure FreeStoppedProcesses
+        public
+        property Count : integer read GetCount
+        property Items [ Index : integer ] : TProcessWithRedirect read GetItems
+        default
+
+function GetDefaultProcessList : TProcessList
 
 implementation
 
 var
-  DefaultProcessList: TProcessList;
+    DefaultProcessList : TProcessList
 
-function GetDefaultProcessList: TProcessList;
-begin
-  if DefaultProcessList=nil then
-    DefaultProcessList:=TProcessList.Create;
-  Result:=DefaultProcessList;
-end;
+function GetDefaultProcessList : TProcessList:
+    if DefaultProcessList = nil then:
+        DefaultProcessList := TProcessList . Create
+    Result := DefaultProcessList
 
 { TProcessList }
 
-function TProcessList.GetCount: integer;
-begin
-  Result:=FItems.Count;
-end;
+function TProcessList . GetCount : integer:
+    Result := FItems . Count
 
-function TProcessList.GetItems(Index: integer): TProcessWithRedirect;
-begin
-  Result:=TProcessWithRedirect(FItems[Index]);
-end;
+function TProcessList . GetItems ( Index : integer ) : TProcessWithRedirect:
+    Result := TProcessWithRedirect ( FItems [ Index ] )
 
-constructor TProcessList.Create;
-begin
-  FItems:=TList.Create;
-end;
+constructor TProcessList . Create:
+    FItems := TList . Create
 
-destructor TProcessList.Destroy;
-begin
-  FreeStoppedProcesses;
-  Clear;
-  FItems.Free;
-  inherited Destroy;
-end;
+destructor TProcessList . Destroy:
+    FreeStoppedProcesses
+    Clear
+    FItems . Free
+    inherited Destroy
 
-function TProcessList.Add(NewProcess: TProcessWithRedirect): integer;
-begin
-  Result:=FItems.Add(NewProcess);
-end;
+function TProcessList . Add ( NewProcess : TProcessWithRedirect ) : integer:
+    Result := FItems . Add ( NewProcess )
 
-procedure TProcessList.Clear;
-var
-  i: Integer;
-begin
-  for i:=0 to FItems.Count-1 do
-    Items[i].Free;
-  FItems.Clear;
-end;
+procedure TProcessList . Clear:
+    var
+        i : Integer
+    for i := 0 to FItems . Count - 1 do:
+        Items [ i ] . Free
+    FItems . Clear
 
-procedure TProcessList.FreeStoppedProcesses;
-var
-  AProcess: TProcessWithRedirect;
-  i: Integer;
-begin
-  // waitonexit or free may trigger another idle
-  if FFreeing then Exit;
-  FFreeing := True;
-  try
-    for i:=FItems.Count-1 downto 0 do begin
-      AProcess:=Items[i];
-      if AProcess.Running then continue;
-      try
-        try
-          AProcess.WaitOnExit;
-          AProcess.Free;
-        finally
-          FItems.Delete(i);
-        end;
-      except
-        on E: Exception do begin
-          DebugLn('Error freeing stopped process: ',E.Message);
-        end;
-      end;
-    end;
-  finally
-    FFreeing := False;
-  end;
-end;
+procedure TProcessList . FreeStoppedProcesses:
+    var
+        AProcess : TProcessWithRedirect
+        i : Integer
+    // waitonexit or free may trigger another idle
+    if FFreeing then:
+        Exit
+    FFreeing := True
+    try:
+        for i := FItems . Count - 1 downto 0 do:
+            AProcess := Items [ i ]
+            if AProcess . Running then:
+                continue
+            try:
+                try:
+                    AProcess . WaitOnExit
+                    AProcess . Free
+                finally:
+                    FItems . Delete ( i )
+            except:
+                on E : Exception do:
+                    DebugLn ( 'Error freeing stopped process: ' , E . Message )
+    finally:
+        FFreeing := False
 
 finalization
-  FreeAndNil(DefaultProcessList);
+FreeAndNil ( DefaultProcessList )
 
 end.
-

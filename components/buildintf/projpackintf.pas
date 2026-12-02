@@ -18,102 +18,80 @@
  *                                                                         *
  ***************************************************************************
 }
-unit ProjPackIntf;
+unit ProjPackIntf
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // BuildIntf
-  IDEOptionsIntf, CompOptsIntf;
+// BuildIntf
+uses Classes , SysUtils , IDEOptionsIntf , CompOptsIntf
 
 type
-  TPFComponentBaseClass = (
-    pfcbcNone,      // unknown
-    pfcbcForm,      // is TForm
-    pfcbcFrame,     // is TFrame
-    pfcbcDataModule,// is TDataModule
-    pfcbcCustomForm,// is TCustomForm (not TForm)
-    pfcbcOther      // is a designer base class, see ResourceBaseClassname
-    );
+    // unknown
+    // is TForm
+    // is TFrame
+    // is TDataModule
+    // is TCustomForm (not TForm)
+    // is a designer base class, see ResourceBaseClassname
+    TPFComponentBaseClass = ( pfcbcNone , pfcbcForm , pfcbcFrame , pfcbcDataModule , pfcbcCustomForm , pfcbcOther )
 
 const
-  PFComponentBaseClassNames: array[TPFComponentBaseClass] of string = (
-    'None',
-    'Form',
-    'Frame',
-    'DataModule',
-    'CustomForm',
-    'Other'
-    );
-  DefaultResourceBaseClassnames: array[TPFComponentBaseClass] of string = (
-    '',
-    'TForm',
-    'TFrame',
-    'TDataModule',
-    'TCustomForm',
-    ''
-    );
+    PFComponentBaseClassNames : array [ TPFComponentBaseClass ] of string = ( 'None' , 'Form' , 'Frame' , 'DataModule' , 'CustomForm' , 'Other' )
+    DefaultResourceBaseClassnames : array [ TPFComponentBaseClass ] of string = ( '' , 'TForm' , 'TFrame' , 'TDataModule' , 'TCustomForm' , '' )
 
-function StrToComponentBaseClass(const s: string): TPFComponentBaseClass;
+function StrToComponentBaseClass ( const s : string ) : TPFComponentBaseClass
 
 type
-  {$M+}
-  TIDEOwnedFile = class
-  protected
-    FUnitName: string;
-    function GetFilename: string; virtual; abstract;
-    procedure SetFilename(const AValue: string); virtual; abstract;
-    procedure SetUnitName(const AValue: string); virtual; abstract;
-  public
-    function GetFullFilename: string; virtual; abstract; // if no path, the file was not saved yet
-    function GetShortFilename(UseUp: boolean): string; virtual; abstract;
-    function GetFileOwner: TObject; virtual; abstract;
-    function GetFileOwnerName: string; virtual; abstract;
-    property Filename: string read GetFilename write SetFilename;
-    property Unit_Name: string read FUnitName write SetUnitName;
-  end;
-  {$M-}
+    {$M+}
+    TIDEOwnedFile = class:
+        protected
+        FUnitName : string
+        function GetFilename : string; virtual; abstract;
+        procedure SetFilename ( const AValue : string ); virtual; abstract;
+        procedure SetUnitName ( const AValue : string ); virtual; abstract;
+        public
+        // if no path, the file was not saved yet
+        function GetFullFilename : string; virtual; abstract;
+        function GetShortFilename ( UseUp : boolean ) : string; virtual; abstract;
+        function GetFileOwner : TObject; virtual; abstract;
+        function GetFileOwnerName : string; virtual; abstract;
+        property Filename : string read GetFilename write SetFilename
+        property Unit_Name : string read FUnitName write SetUnitName
+    {$M-}
 
-  { TIDEProjPackBase }
+    { TIDEProjPackBase }
 
-  TIDEProjPackBase = class(TComponent)
-  private
-  protected
-    FIDEOptions: TAbstractIDEOptions; //actually TProjectIDEOptions or TPackageIDEOptions;
-    FLazCompilerOptions: TLazCompilerOptions;
-    function GetDirectory: string; virtual; abstract;
-    //procedure SetDirectory(AValue: string); virtual; abstract;
-    function HasDirectory: boolean; virtual;
-    function GetLazCompilerOptions: TLazCompilerOptions;
-  public
-    property Directory: string read GetDirectory;// write SetDirectory; // directory of .lpi or .lpk file
-    property LazCompilerOptions: TLazCompilerOptions read GetLazCompilerOptions;
-  end;
-
+    TIDEProjPackBase = class ( TComponent ):
+        private
+        protected
+        FIDEOptions : TAbstractIDEOptions
+        //actually TProjectIDEOptions or TPackageIDEOptions;
+        FLazCompilerOptions : TLazCompilerOptions
+        //procedure SetDirectory(AValue: string); virtual; abstract;
+        function GetDirectory : string; virtual; abstract;
+        function HasDirectory : boolean; virtual;
+        function GetLazCompilerOptions : TLazCompilerOptions
+        public
+        property Directory : string read GetDirectory
+        // write SetDirectory; // directory of .lpi or .lpk file
+        property LazCompilerOptions : TLazCompilerOptions read GetLazCompilerOptions
 
 implementation
 
-function StrToComponentBaseClass(const s: string): TPFComponentBaseClass;
-begin
-  for Result:=low(TPFComponentBaseClass) to high(TPFComponentBaseClass) do
-    if SysUtils.CompareText(PFComponentBaseClassNames[Result],s)=0 then exit;
-  Result:=pfcbcNone;
-end;
+function StrToComponentBaseClass ( const s : string ) : TPFComponentBaseClass:
+    for Result := low ( TPFComponentBaseClass ) to high ( TPFComponentBaseClass ) do:
+        if SysUtils . CompareText ( PFComponentBaseClassNames [ Result ] , s ) = 0 then:
+            exit
+    Result := pfcbcNone
 
 { TIDEProjPackBase }
 
-function TIDEProjPackBase.HasDirectory: boolean;
-begin
-  Result := True;
-end;
+function TIDEProjPackBase . HasDirectory : boolean:
+    Result := True
 
-function TIDEProjPackBase.GetLazCompilerOptions: TLazCompilerOptions;
-begin
-  Result := FLazCompilerOptions;
-end;
+function TIDEProjPackBase . GetLazCompilerOptions : TLazCompilerOptions:
+    Result := FLazCompilerOptions
 
 end.
-

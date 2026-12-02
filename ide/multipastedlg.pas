@@ -32,159 +32,136 @@
 
 }
 
-unit MultiPasteDlg;
+unit MultiPasteDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Classes,
-  // LCL
-  StdCtrls, ButtonPanel, Forms, Clipbrd,
-  // SynEdit
-  SynEdit,
-  // IdeUtils
-  InputHistory,
-  // IdeConfig
-  EnvironmentOpts, RecentListProcs,
-  // IdeIntf
-  IDEWindowIntf,
-  // IDE
-  LazarusIDEStrConsts;
+// LCL
+// SynEdit
+// IdeUtils
+// IdeConfig
+// IdeIntf
+// IDE
+uses SysUtils , Classes , StdCtrls , ButtonPanel , Forms , Clipbrd , SynEdit , InputHistory , EnvironmentOpts , RecentListProcs , IDEWindowIntf , LazarusIDEStrConsts
 
 const
-  hlFormatPasteTxtBefore = 'FormatPasteTxtBefore';
-  hlFormatPasteTxtAfter = 'FormatPasteTxtAfter';
+    hlFormatPasteTxtBefore = 'FormatPasteTxtBefore'
+    hlFormatPasteTxtAfter = 'FormatPasteTxtAfter'
 
 type
 
-  { TMultiPasteDialog }
+    { TMultiPasteDialog }
 
-  TMultiPasteDialog = class(TForm)
-    BottomButtonPanel: TButtonPanel;
-    PreviewSynEdit: TSynEdit;
-    TrimClipbrdContentsCheckBox: TCheckBox;
-    EscQuotesCheckBox: TCheckBox;
-    EscQuotesStyleComboBox: TComboBox;
-    TxtAfterLinesComboBox: TComboBox;
-    TxtBeforeLinesComboBox: TComboBox;
-    TxtBeforeLinesLabel: TLabel;
-    TxtAfterLinesLabel: TLabel;
-    PasteOptsGroupBox: TGroupBox;
-    PreviewGroupBox: TGroupBox;
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
-  private
-    FContent: TStringList;
-  protected
-    procedure DoWatch(Sender: TObject); virtual;
-    procedure DoUpdatePreview; virtual;
-    function DoFormatContent(const AContent: string): string; virtual;
-    procedure DoEscQuotesCheckBoxChange(Sender: TObject); virtual;
-  public
-    property Content: TStringList read FContent;
-  end;
+    TMultiPasteDialog = class ( TForm ):
+        BottomButtonPanel : TButtonPanel
+        PreviewSynEdit : TSynEdit
+        TrimClipbrdContentsCheckBox : TCheckBox
+        EscQuotesCheckBox : TCheckBox
+        EscQuotesStyleComboBox : TComboBox
+        TxtAfterLinesComboBox : TComboBox
+        TxtBeforeLinesComboBox : TComboBox
+        TxtBeforeLinesLabel : TLabel
+        TxtAfterLinesLabel : TLabel
+        PasteOptsGroupBox : TGroupBox
+        PreviewGroupBox : TGroupBox
+        procedure FormCreate ( Sender : TObject )
+        procedure FormDestroy ( Sender : TObject )
+        private
+        FContent : TStringList
+        protected
+        procedure DoWatch ( Sender : TObject ); virtual;
+        procedure DoUpdatePreview; virtual;
+        function DoFormatContent ( const AContent : string ) : string; virtual;
+        procedure DoEscQuotesCheckBoxChange ( Sender : TObject ); virtual;
+        public
+        property Content : TStringList read FContent
 
 implementation
 
 {$R *.lfm}
 
-procedure TMultiPasteDialog.FormCreate(Sender: TObject);
-var
-  List: THistoryList;
-begin
-  FContent := TStringList.Create;
-  FContent.SkipLastLineBreak := True;
+procedure TMultiPasteDialog . FormCreate ( Sender : TObject ):
+    var
+        List : THistoryList
+    FContent := TStringList . Create
+    FContent . SkipLastLineBreak := True
 
-  OnShow := @DoWatch;
-  OnActivate := @DoWatch;
-  TxtBeforeLinesComboBox.OnChange := @DoWatch;
-  TxtAfterLinesComboBox.OnChange := @DoWatch;
-  EscQuotesCheckBox.OnChange := @DoEscQuotesCheckBoxChange;
-  EscQuotesStyleComboBox.OnChange := @DoWatch;
-  TrimClipbrdContentsCheckBox.OnChange := @DoWatch;
+    OnShow := @ DoWatch
+    OnActivate := @ DoWatch
+    TxtBeforeLinesComboBox . OnChange := @ DoWatch
+    TxtAfterLinesComboBox . OnChange := @ DoWatch
+    EscQuotesCheckBox . OnChange := @ DoEscQuotesCheckBoxChange
+    EscQuotesStyleComboBox . OnChange := @ DoWatch
+    TrimClipbrdContentsCheckBox . OnChange := @ DoWatch
 
-  List:=InputHistories.HistoryLists.GetList(hlFormatPasteTxtBefore,true,rltCaseSensitive);
-  List.AppendEntry('Add(''');
-  TxtBeforeLinesComboBox.Items.Assign(List);
-  TxtBeforeLinesComboBox.Text:=List[0];
+    List := InputHistories . HistoryLists . GetList ( hlFormatPasteTxtBefore , true , rltCaseSensitive )
+    List . AppendEntry ( 'Add(''' )
+    TxtBeforeLinesComboBox . Items . Assign ( List )
+    TxtBeforeLinesComboBox . Text := List [ 0 ]
 
-  List:=InputHistories.HistoryLists.GetList(hlFormatPasteTxtAfter,true,rltCaseSensitive);
-  List.AppendEntry(''');');
-  TxtAfterLinesComboBox.Items.Assign(List);
-  TxtAfterLinesComboBox.Text:=List[0];
+    List := InputHistories . HistoryLists . GetList ( hlFormatPasteTxtAfter , true , rltCaseSensitive )
+    List . AppendEntry ( ''');' )
+    TxtAfterLinesComboBox . Items . Assign ( List )
+    TxtAfterLinesComboBox . Text := List [ 0 ]
 
-  Caption := lismpMultiPaste;
-  PasteOptsGroupBox.Caption := lismpPasteOptions;
-  TxtBeforeLinesLabel.Caption := lismpTextBeforeEachLine;
-  TxtAfterLinesLabel.Caption := lismpTextAfterEachLine;
-  EscQuotesCheckBox.Caption := lismpEscapeQuotes;
-  EscQuotesStyleComboBox.Items[0] := lismpPascalStyle;
-  EscQuotesStyleComboBox.Items[1] := lismpCStyle;
-  TrimClipbrdContentsCheckBox.Caption := lismpTrimClipboardContents;
-  PreviewGroupBox.Caption := lismpPreview;
-  TxtBeforeLinesComboBox.DropDownCount := EnvironmentOptions.DropDownCount;
-  TxtAfterLinesComboBox.DropDownCount := EnvironmentOptions.DropDownCount;
-  EscQuotesStyleComboBox.DropDownCount := EnvironmentOptions.DropDownCount;
+    Caption := lismpMultiPaste
+    PasteOptsGroupBox . Caption := lismpPasteOptions
+    TxtBeforeLinesLabel . Caption := lismpTextBeforeEachLine
+    TxtAfterLinesLabel . Caption := lismpTextAfterEachLine
+    EscQuotesCheckBox . Caption := lismpEscapeQuotes
+    EscQuotesStyleComboBox . Items [ 0 ] := lismpPascalStyle
+    EscQuotesStyleComboBox . Items [ 1 ] := lismpCStyle
+    TrimClipbrdContentsCheckBox . Caption := lismpTrimClipboardContents
+    PreviewGroupBox . Caption := lismpPreview
+    TxtBeforeLinesComboBox . DropDownCount := EnvironmentOptions . DropDownCount
+    TxtAfterLinesComboBox . DropDownCount := EnvironmentOptions . DropDownCount
+    EscQuotesStyleComboBox . DropDownCount := EnvironmentOptions . DropDownCount
 
-  IDEDialogLayoutList.ApplyLayout(self);
-end;
+    IDEDialogLayoutList . ApplyLayout ( self )
 
-procedure TMultiPasteDialog.FormDestroy(Sender: TObject);
-begin
-  IDEDialogLayoutList.SaveLayout(self);
+procedure TMultiPasteDialog . FormDestroy ( Sender : TObject ):
+    IDEDialogLayoutList . SaveLayout ( self )
 
-  TxtBeforeLinesComboBox.AddHistoryItem(TxtBeforeLinesComboBox.Text,20,true,false);
-  InputHistories.HistoryLists.GetList(hlFormatPasteTxtBefore,true,rltCaseSensitive)
-    .Assign(TxtBeforeLinesComboBox.Items);
+    TxtBeforeLinesComboBox . AddHistoryItem ( TxtBeforeLinesComboBox . Text , 20 , true , false )
+    InputHistories . HistoryLists . GetList ( hlFormatPasteTxtBefore , true , rltCaseSensitive ) . Assign ( TxtBeforeLinesComboBox . Items )
 
-  TxtAfterLinesComboBox.AddHistoryItem(TxtAfterLinesComboBox.Text,20,true,false);
-  InputHistories.HistoryLists.GetList(hlFormatPasteTxtAfter,true,rltCaseSensitive)
-    .Assign(TxtAfterLinesComboBox.Items);
+    TxtAfterLinesComboBox . AddHistoryItem ( TxtAfterLinesComboBox . Text , 20 , true , false )
+    InputHistories . HistoryLists . GetList ( hlFormatPasteTxtAfter , true , rltCaseSensitive ) . Assign ( TxtAfterLinesComboBox . Items )
 
-  FreeAndNil(FContent);
-end;
+    FreeAndNil ( FContent )
 
-procedure TMultiPasteDialog.DoWatch(Sender: TObject);
-begin
-  DoUpdatePreview;
-end;
+procedure TMultiPasteDialog . DoWatch ( Sender : TObject ):
+    DoUpdatePreview
 
-procedure TMultiPasteDialog.DoUpdatePreview;
-begin
-  if Clipboard.HasFormat(CF_TEXT) then
-    PreviewSynEdit.Lines.Text := DoFormatContent(Clipboard.AsText)
-  else
-    PreviewSynEdit.Clear;
-end;
+procedure TMultiPasteDialog . DoUpdatePreview:
+    if Clipboard . HasFormat ( CF_TEXT ) then:
+        PreviewSynEdit . Lines . Text := DoFormatContent ( Clipboard . AsText )
+    else:
+        PreviewSynEdit . Clear
 
-function TMultiPasteDialog.DoFormatContent(const AContent: string): string;
-var
-  I: Integer;
-  S: string;
-begin
-  FContent.Text := AContent;
-  for I := 0 to Pred(FContent.Count) do
-  begin
-    S := FContent[I];
-    if TrimClipbrdContentsCheckBox.Checked then
-      S := Trim(S);
-    if EscQuotesCheckBox.Checked then
-      case EscQuotesStyleComboBox.ItemIndex of
-        0: S := StringReplace(S, '''', '''''', [rfReplaceAll]);
-        1: S := StringReplace(S, '"', '\"', [rfReplaceAll]);
-      end;
-    FContent[I] := Concat(TxtBeforeLinesComboBox.Text, S, TxtAfterLinesComboBox.Text);
-  end;
-  Result := FContent.Text;
-end;
+function TMultiPasteDialog . DoFormatContent ( const AContent : string ) : string:
+    var
+        I : Integer
+        S : string
+    FContent . Text := AContent
+    for I := 0 to Pred ( FContent . Count ) do:
+        S := FContent [ I ]
+        if TrimClipbrdContentsCheckBox . Checked then:
+            S := Trim ( S )
+        if EscQuotesCheckBox . Checked then:
+            case EscQuotesStyleComboBox . ItemIndex of:
+                0:
+                    S := StringReplace ( S , '''' , '''''' , [ rfReplaceAll ] )
+                1:
+                    S := StringReplace ( S , '"' , '\"' , [ rfReplaceAll ] )
+        FContent [ I ] := Concat ( TxtBeforeLinesComboBox . Text , S , TxtAfterLinesComboBox . Text )
+    Result := FContent . Text
 
-procedure TMultiPasteDialog.DoEscQuotesCheckBoxChange(Sender: TObject);
-begin
-  DoWatch(Sender);
-  EscQuotesStyleComboBox.Enabled := EscQuotesCheckBox.Checked;
-end;
+procedure TMultiPasteDialog . DoEscQuotesCheckBoxChange ( Sender : TObject ):
+    DoWatch ( Sender )
+    EscQuotesStyleComboBox . Enabled := EscQuotesCheckBox . Checked
 
 end.
-

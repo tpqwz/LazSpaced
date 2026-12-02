@@ -14,47 +14,41 @@
   for details about the license.
  *****************************************************************************
 }
-unit TestMockWSMenus;
-{$mode objfpc}{$H+}
+unit TestMockWSMenus
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  LCLType, Graphics, GraphType, ImgList, Menus, Forms,
-  WSMenus, WSLCLClasses, WSProc;
+uses LCLType , Graphics , GraphType , ImgList , Menus , Forms , WSMenus , WSLCLClasses , WSProc
 
 type
 
-  { TTestMockWSMenuItem }
+    { TTestMockWSMenuItem }
 
-  TTestMockWSMenuItem = class(TWSMenuItem)
-  published
-//    class function CreateHandle(const AMenuItem: TMenuItem): HMENU; override;
-//    class procedure DestroyHandle(const AMenuItem: TMenuItem); override;
-  end;
+    TTestMockWSMenuItem = class ( TWSMenuItem ):
+        published
+        //    class function CreateHandle(const AMenuItem: TMenuItem): HMENU; override;
+        //    class procedure DestroyHandle(const AMenuItem: TMenuItem); override;
 
-  { TTestMockWSMenu }
+    { TTestMockWSMenu }
 
-  TTestMockWSMenu = class(TWSMenu)
-  published
-//    class function CreateHandle(const AMenu: TMenu): HMENU; override;
-  end;
+    TTestMockWSMenu = class ( TWSMenu ):
+        published
+        //    class function CreateHandle(const AMenu: TMenu): HMENU; override;
 
-  { TTestMockWSMainMenu }
+    { TTestMockWSMainMenu }
 
-  TTestMockWSMainMenu = class(TWSMainMenu)
-  published
-  end;
+    TTestMockWSMainMenu = class ( TWSMainMenu ):
+        published
 
-  { TTestMockWSPopupMenu }
+    { TTestMockWSPopupMenu }
 
-  TTestMockWSPopupMenu = class(TWSPopupMenu)
-  published
-//    class function CreateHandle(const AMenu: TMenu): HMENU; override;
-//    class procedure Popup(const APopupMenu: TPopupMenu; const X, Y: integer); override;
-  end;
+    TTestMockWSPopupMenu = class ( TWSPopupMenu ):
+        published
+        //    class function CreateHandle(const AMenu: TMenu): HMENU; override;
+        //    class procedure Popup(const APopupMenu: TPopupMenu; const X, Y: integer); override;
 
 implementation
-
 
 end.

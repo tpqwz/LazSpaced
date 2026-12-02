@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit sqlite3laz;
+unit sqlite3laz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  registersqlite3, LazarusPackageIntf;
+uses registersqlite3 , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('registersqlite3', @registersqlite3.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'registersqlite3' , @ registersqlite3 . Register )
 
 initialization
-  RegisterPackage('sqlite3laz', @Register);
+RegisterPackage ( 'sqlite3laz' , @ Register )
 end.

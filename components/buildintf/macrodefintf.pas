@@ -9,68 +9,56 @@
     Interface to the IDE macros.
 }
 
-unit MacroDefIntf;
+unit MacroDefIntf
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes;
+uses Classes
 
-Type
-  TTransferMacro = class;
+type
+    TTransferMacro = class
 
-  TOnSubstitution = procedure(TheMacro: TTransferMacro; const MacroName: string;
-    var s:string; const Data: PtrInt; var Handled, Abort: boolean;
-    Depth: integer) of object;
+    TOnSubstitution = procedure ( TheMacro : TTransferMacro ; const MacroName : string ; var s : string ; const Data : PtrInt ; var Handled , Abort : boolean ; Depth : integer ) of object
 
-  TMacroFunction = function(const s: string; const Data: PtrInt;
-                            var Abort: boolean): string of object;
+    TMacroFunction = function ( const s : string ; const Data : PtrInt ; var Abort : boolean ) : string of object
 
-  TTransferMacroFlag = (
-    tmfInteractive,
-    tmfLazbuild // store value for lazbuild
-    );
-  TTransferMacroFlags = set of TTransferMacroFlag;
+    // store value for lazbuild
+    TTransferMacroFlag = ( tmfInteractive , tmfLazbuild )
+    TTransferMacroFlags = set of TTransferMacroFlag
 
-  { TTransferMacro }
+    { TTransferMacro }
 
-  TTransferMacro = class
-  private
-    FLazbuildValue: string;
-  protected
-    procedure SetLazbuildValue(const AValue: string); virtual;
-  public
-    Name: string;
-    Value: string;
-    Description: string;
-    MacroFunction: TMacroFunction;
-    Flags: TTransferMacroFlags;
-    property LazbuildValue: string read FLazbuildValue write SetLazbuildValue;
-    constructor Create(const AName, AValue, ADescription:string;
-      AMacroFunction: TMacroFunction; TheFlags: TTransferMacroFlags);
-  end;
-
+    TTransferMacro = class:
+        private
+        FLazbuildValue : string
+        protected
+        procedure SetLazbuildValue ( const AValue : string ); virtual;
+        public
+        Name : string
+        Value : string
+        Description : string
+        MacroFunction : TMacroFunction
+        Flags : TTransferMacroFlags
+        property LazbuildValue : string read FLazbuildValue write SetLazbuildValue
+        constructor Create ( const AName , AValue , ADescription : string ; AMacroFunction : TMacroFunction ; TheFlags : TTransferMacroFlags )
 
 implementation
 
 { TTransferMacro }
 
-procedure TTransferMacro.SetLazbuildValue(const AValue: string);
-begin
-  if FLazbuildValue=AValue then Exit;
-  FLazbuildValue:=AValue;
-end;
+procedure TTransferMacro . SetLazbuildValue ( const AValue : string ):
+    if FLazbuildValue = AValue then:
+        Exit
+    FLazbuildValue := AValue
 
-constructor TTransferMacro.Create(const AName, AValue, ADescription: string;
-  AMacroFunction: TMacroFunction; TheFlags: TTransferMacroFlags);
-begin
-  Name:=AName;
-  Value:=AValue;
-  Description:=ADescription;
-  MacroFunction:=AMacroFunction;
-  Flags:=TheFlags;
-end;
+constructor TTransferMacro . Create ( const AName , AValue , ADescription : string ; AMacroFunction : TMacroFunction ; TheFlags : TTransferMacroFlags ):
+    Name := AName
+    Value := AValue
+    Description := ADescription
+    MacroFunction := AMacroFunction
+    Flags := TheFlags
 
 end.

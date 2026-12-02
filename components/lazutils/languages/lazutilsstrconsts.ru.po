@@ -107,8 +107,10 @@ msgid "List must be empty"
 msgstr "Список должен быть пуст"
 
 #: lazutilsstrconsts.lrsmodified
+#, fuzzy
+#| msgid "  modified "
 msgctxt "lazutilsstrconsts.lrsmodified"
-msgid "  modified "
+msgid " modified "
 msgstr "  изменён "
 
 #: lazutilsstrconsts.lrsnodeset
@@ -178,8 +180,10 @@ msgid "String literal was not closed"
 msgstr "Строковый литерал не имеет закрывающего символа"
 
 #: lazutilsstrconsts.lrssize
+#, fuzzy
+#| msgid "  size "
 msgctxt "lazutilsstrconsts.lrssize"
-msgid "  size "
+msgid " size "
 msgstr "  размер "
 
 #: lazutilsstrconsts.lrsstring

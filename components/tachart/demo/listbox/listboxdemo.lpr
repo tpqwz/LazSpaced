@@ -1,21 +1,15 @@
-program listboxdemo;
+program listboxdemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, tachartlazaruspkg, Unit1;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , tachartlazaruspkg , Unit1
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  RequireDerivedFormResource := True;
-  Application.Scaled:=True;
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    RequireDerivedFormResource := True
+    Application . Scaled := True
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

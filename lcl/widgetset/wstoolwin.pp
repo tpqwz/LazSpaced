@@ -13,42 +13,40 @@
   for details about the license.
  *****************************************************************************
 }
-unit WSToolwin;
+unit WSToolwin
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$I lcl_defines.inc}
 
 interface
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // 1) Only class methods allowed
 // 2) Class methods have to be published and virtual
 // 3) To get as little as posible circles, the uses
-//    clause should contain only those LCL units 
+//    clause should contain only those LCL units
 //    needed for registration. WSxxx units are OK
-// 4) To improve speed, register only classes in the 
-//    initialization section which actually 
+// 4) To improve speed, register only classes in the
+//    initialization section which actually
 //    implement something
 // 5) To enable your XXX widgetset units, look at
 //    the uses clause of the XXXintf.pp
 ////////////////////////////////////////////////////
-uses
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  Toolwin,
 ////////////////////////////////////////////////////
-  WSLCLClasses, WSControls;
+uses WSLCLClasses , WSControls
 
 type
-  { TWSToolWindow }
+    { TWSToolWindow }
 
-  TWSToolWindow = class(TWSCustomControl)
-  published
-  end;
-
+    TWSToolWindow = class ( TWSCustomControl ):
+        published
 
 implementation
 

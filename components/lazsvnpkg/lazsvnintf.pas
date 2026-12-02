@@ -16,195 +16,155 @@
   Boston, MA 02110-1335, USA.
 }
 
-unit LazSVNIntf;
+unit LazSVNIntf
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils,
-  LazLoggerBase,
-  LCLtype, LResources;
+uses SysUtils , LazLoggerBase , LCLtype , LResources
 
-procedure ProcSVNLog(Sender: TObject);
-procedure ProcSVNCommit(Sender: TObject);
-procedure ProcSVNUpdate(Sender: TObject);
-procedure ProcSVNDiff(Sender: TObject);
-procedure ProcSVNDiffPrev(Sender: TObject);
-procedure ProcSVNDiffHead(Sender: TObject);
-procedure ProcSVNSettings(Sender: TObject);
-procedure Register;
+procedure ProcSVNLog ( Sender : TObject )
+procedure ProcSVNCommit ( Sender : TObject )
+procedure ProcSVNUpdate ( Sender : TObject )
+procedure ProcSVNDiff ( Sender : TObject )
+procedure ProcSVNDiffPrev ( Sender : TObject )
+procedure ProcSVNDiffHead ( Sender : TObject )
+procedure ProcSVNSettings ( Sender : TObject )
+procedure Register
 
 implementation
 
 {$R lazsvnpkg_images.res}
 
-uses
-  MenuIntf, IDECommands, Controls, Forms, Dialogs,
-  SVNLogForm, SVNUpdateForm, SVNDiffForm, SVNStatusForm, LazIDEIntf, SVNClasses,
-  SVNAddProjectForm, SrcEditorIntf;
+uses MenuIntf , IDECommands , Controls , Forms , Dialogs , SVNLogForm , SVNUpdateForm , SVNDiffForm , SVNStatusForm , LazIDEIntf , SVNClasses , SVNAddProjectForm , SrcEditorIntf
 
 var
-  CmdSVNLog : TIDECommand;
-  CmdSVNCommit : TIDECommand;
-  CmdSVNUpdate : TIDECommand;
-  CmdSVNDiff : TIDECommand;
-  CmdSVNDiffPrev : TIDECommand;
-  CmdSVNDiffHead : TIDECommand;
-  CmdSVNSettings : TIDECommand;
+    CmdSVNLog : TIDECommand
+    CmdSVNCommit : TIDECommand
+    CmdSVNUpdate : TIDECommand
+    CmdSVNDiff : TIDECommand
+    CmdSVNDiffPrev : TIDECommand
+    CmdSVNDiffHead : TIDECommand
+    CmdSVNSettings : TIDECommand
 
-procedure Register;
-var
-  Key: TIDEShortCut;
-  Cat: TIDECommandCategory;
-  mnuSVNSection : TIDEMenuSection;
-begin
-  Key:=IDEShortCut(VK_UNKNOWN,[],VK_UNKNOWN,[]);
+procedure Register:
+    var
+        Key : TIDEShortCut
+        Cat : TIDECommandCategory
+        mnuSVNSection : TIDEMenuSection
+    Key := IDEShortCut ( VK_UNKNOWN , [ ] , VK_UNKNOWN , [ ] )
 
-  {$ifndef USECustomCategory}
-    Cat:=IDECommandList.CreateCategory(nil, 'SVN', rsSVNTools, IDECmdScopeSrcEditOnly);
-  {$else}
-    Cat:=nil;
-  {$endif}
+    {$ifndef USECustomCategory}
+    Cat := IDECommandList . CreateCategory ( nil , 'SVN' , rsSVNTools , IDECmdScopeSrcEditOnly )
+    {$else}
+    Cat := nil
+    {$endif}
 
-  CmdSVNLog:=RegisterIDECommand(Cat, 'SVNLog', rsShowLog, Key, nil, @ProcSVNLog);
-  CmdSVNCommit:=RegisterIDECommand(Cat, 'SVNCommit', rsCommit, Key, nil, @ProcSVNCommit);
-  CmdSVNUpdate:=RegisterIDECommand(Cat, 'SVNUpdate', rsUpdate, Key, nil, @ProcSVNUpdate);
-  CmdSVNDiff:=RegisterIDECommand(Cat, 'SVNDiff', rsShowDiffBase, Key, nil, @ProcSVNDiff);
-  CmdSVNDiffPrev:=RegisterIDECommand(Cat, 'SVNDiffPrev', rsShowDiffPrev, Key, nil, @ProcSVNDiffPrev);
-  CmdSVNDiffHead:=RegisterIDECommand(Cat, 'SVNDiffHead', rsShowDiffHead, Key, nil, @ProcSVNDiffHead);
-  CmdSVNSettings:=RegisterIDECommand(Cat, 'SVNSettings', rsSVNSettings, Key, nil, @ProcSVNSettings);
+    CmdSVNLog := RegisterIDECommand ( Cat , 'SVNLog' , rsShowLog , Key , nil , @ ProcSVNLog )
+    CmdSVNCommit := RegisterIDECommand ( Cat , 'SVNCommit' , rsCommit , Key , nil , @ ProcSVNCommit )
+    CmdSVNUpdate := RegisterIDECommand ( Cat , 'SVNUpdate' , rsUpdate , Key , nil , @ ProcSVNUpdate )
+    CmdSVNDiff := RegisterIDECommand ( Cat , 'SVNDiff' , rsShowDiffBase , Key , nil , @ ProcSVNDiff )
+    CmdSVNDiffPrev := RegisterIDECommand ( Cat , 'SVNDiffPrev' , rsShowDiffPrev , Key , nil , @ ProcSVNDiffPrev )
+    CmdSVNDiffHead := RegisterIDECommand ( Cat , 'SVNDiffHead' , rsShowDiffHead , Key , nil , @ ProcSVNDiffHead )
+    CmdSVNSettings := RegisterIDECommand ( Cat , 'SVNSettings' , rsSVNSettings , Key , nil , @ ProcSVNSettings )
 
-  mnuSVNSection:=RegisterIDESubMenu(itmSecondaryTools, 'SVN', 'SVN', nil, nil, 'menu_svn');
-  RegisterIDEMenuCommand(mnuSVNSection, 'SVNLog', rsShowLog, nil, nil,
-    CmdSVNLog, 'menu_svn_log');
-  RegisterIDEMenuCommand(mnuSVNSection, 'SVNCommit', rsCommit, nil, nil,
-    CmdSVNCommit, 'menu_svn_commit');
-  RegisterIDEMenuCommand(mnuSVNSection, 'SVNUpdate', rsUpdate, nil, nil,
-    CmdSVNUpdate, 'menu_svn_update');
-  RegisterIDEMenuCommand(mnuSVNSection, 'SVNDiff', rsShowDiffBase, nil, nil,
-    CmdSVNDiff, 'menu_svn_diff');
-  RegisterIDEMenuCommand(mnuSVNSection, 'SVNDiffPrev', rsShowDiffPrev, nil, nil,
-    CmdSVNDiffPrev, 'menu_svn_diff');
-  RegisterIDEMenuCommand(mnuSVNSection, 'SVNDiffHead', rsShowDiffHead, nil, nil,
-    CmdSVNDiffHead, 'menu_svn_diff');
-  RegisterIDEMenuCommand(mnuSVNSection, 'SVNSettings', rsSettings, nil, nil,
-    CmdSVNSettings, 'menu_environment_options');
-end;
+    mnuSVNSection := RegisterIDESubMenu ( itmSecondaryTools , 'SVN' , 'SVN' , nil , nil , 'menu_svn' )
+    RegisterIDEMenuCommand ( mnuSVNSection , 'SVNLog' , rsShowLog , nil , nil , CmdSVNLog , 'menu_svn_log' )
+    RegisterIDEMenuCommand ( mnuSVNSection , 'SVNCommit' , rsCommit , nil , nil , CmdSVNCommit , 'menu_svn_commit' )
+    RegisterIDEMenuCommand ( mnuSVNSection , 'SVNUpdate' , rsUpdate , nil , nil , CmdSVNUpdate , 'menu_svn_update' )
+    RegisterIDEMenuCommand ( mnuSVNSection , 'SVNDiff' , rsShowDiffBase , nil , nil , CmdSVNDiff , 'menu_svn_diff' )
+    RegisterIDEMenuCommand ( mnuSVNSection , 'SVNDiffPrev' , rsShowDiffPrev , nil , nil , CmdSVNDiffPrev , 'menu_svn_diff' )
+    RegisterIDEMenuCommand ( mnuSVNSection , 'SVNDiffHead' , rsShowDiffHead , nil , nil , CmdSVNDiffHead , 'menu_svn_diff' )
+    RegisterIDEMenuCommand ( mnuSVNSection , 'SVNSettings' , rsSettings , nil , nil , CmdSVNSettings , 'menu_environment_options' )
 
-procedure ProcSVNLog(Sender: TObject);
-var
-  Repo: string;
-  IsActive: boolean;
-  sBool: string;
-begin
-  If Assigned(LazarusIDE) and Assigned(LazarusIDE.ActiveProject) then
-  begin
-    Repo := LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_REPOSITORY];
-    sBool := LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_ACTIVE];
-    if sBool <> '' then
-      IsActive := StrToBool(sBool)
-    else
-      IsActive := False;
+procedure ProcSVNLog ( Sender : TObject ):
+    var
+        Repo : string
+        IsActive : boolean
+        sBool : string
+    If Assigned ( LazarusIDE ) and Assigned ( LazarusIDE . ActiveProject ) then:
+        Repo := LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_REPOSITORY ]
+        sBool := LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_ACTIVE ]
+        if sBool <> '' then:
+            IsActive := StrToBool ( sBool )
+        else:
+            IsActive := False
 
-    if IsActive and (Repo <> '') then
-      ShowSVNLogFrm(Repo)
-    else
-      ShowMessage(rsProjectIsNotActiveInSVNSettingsPleaseActivateFirst);
-  end;
-end;
+        if IsActive and ( Repo <> '' ) then:
+            ShowSVNLogFrm ( Repo )
+        else:
+            ShowMessage ( rsProjectIsNotActiveInSVNSettingsPleaseActivateFirst )
 
-procedure ProcSVNCommit(Sender: TObject);
-var
-  Repo: string;
-  IsActive: boolean;
-  sBool: string;
-begin
-  If Assigned(LazarusIDE) and Assigned(LazarusIDE.ActiveProject) then
-  begin
-    Repo := LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_REPOSITORY];
-    sBool := LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_ACTIVE];
-    if sBool <> '' then
-      IsActive := StrToBool(sBool)
-    else
-      IsActive := False;
+procedure ProcSVNCommit ( Sender : TObject ):
+    var
+        Repo : string
+        IsActive : boolean
+        sBool : string
+    If Assigned ( LazarusIDE ) and Assigned ( LazarusIDE . ActiveProject ) then:
+        Repo := LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_REPOSITORY ]
+        sBool := LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_ACTIVE ]
+        if sBool <> '' then:
+            IsActive := StrToBool ( sBool )
+        else:
+            IsActive := False
 
-    if IsActive and (Repo <> '') then
-      ShowSVNStatusFrm(Repo)
-    else
-      ShowMessage(rsProjectIsNotActiveInSVNSettingsPleaseActivateFirst);
-  end;
-end;
+        if IsActive and ( Repo <> '' ) then:
+            ShowSVNStatusFrm ( Repo )
+        else:
+            ShowMessage ( rsProjectIsNotActiveInSVNSettingsPleaseActivateFirst )
 
-procedure ProcSVNUpdate(Sender: TObject);
-var
-  Repo: string;
-  IsActive: boolean;
-  sBool: string;
-begin
-  If Assigned(LazarusIDE) and Assigned(LazarusIDE.ActiveProject) then
-  begin
-    Repo := LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_REPOSITORY];
-    sBool := LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_ACTIVE];
-    if sBool <> '' then
-      IsActive := StrToBool(sBool)
-    else
-      IsActive := False;
+procedure ProcSVNUpdate ( Sender : TObject ):
+    var
+        Repo : string
+        IsActive : boolean
+        sBool : string
+    If Assigned ( LazarusIDE ) and Assigned ( LazarusIDE . ActiveProject ) then:
+        Repo := LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_REPOSITORY ]
+        sBool := LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_ACTIVE ]
+        if sBool <> '' then:
+            IsActive := StrToBool ( sBool )
+        else:
+            IsActive := False
 
-    debugln('ProcSVNUpdate repo='+Repo+' isactive='+sBool);
+        debugln ( 'ProcSVNUpdate repo=' + Repo + ' isactive=' + sBool )
 
-    if IsActive and (Repo <> '') then
-      ShowSVNUpdateFrm(Repo)
-    else
-      ShowMessage(rsProjectIsNotActiveInSVNSettingsPleaseActivateFirst);
-  end;
-end;
+        if IsActive and ( Repo <> '' ) then:
+            ShowSVNUpdateFrm ( Repo )
+        else:
+            ShowMessage ( rsProjectIsNotActiveInSVNSettingsPleaseActivateFirst )
 
-procedure DoSVNDiff(ASwitches: String);
-var
-  Repo: string;
-  IsActive: boolean;
-  SrcFile: string;
-  sBool: string;
-begin
-  If Assigned(LazarusIDE) and Assigned(LazarusIDE.ActiveProject) then
-  begin
-    Repo := LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_REPOSITORY];
-    sBool := LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_ACTIVE];
-    if sBool <> '' then
-      IsActive := StrToBool(sBool)
-    else
-      IsActive := False;
+procedure DoSVNDiff ( ASwitches : String ):
+    var
+        Repo : string
+        IsActive : boolean
+        SrcFile : string
+        sBool : string
+    If Assigned ( LazarusIDE ) and Assigned ( LazarusIDE . ActiveProject ) then:
+        Repo := LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_REPOSITORY ]
+        sBool := LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_ACTIVE ]
+        if sBool <> '' then:
+            IsActive := StrToBool ( sBool )
+        else:
+            IsActive := False
 
-    if IsActive and (Repo <> '') then
-    begin
-      SrcFile := SourceEditorManagerIntf.ActiveEditor.FileName;
-      ShowSVNDiffFrm(ASwitches, SrcFile);
-    end
-    else
-      ShowMessage(rsProjectIsNotActiveInSVNSettingsPleaseActivateFirst);
-  end;
-end;
+        if IsActive and ( Repo <> '' ) then:
+            SrcFile := SourceEditorManagerIntf . ActiveEditor . FileName
+            ShowSVNDiffFrm ( ASwitches , SrcFile )
+        else:
+            ShowMessage ( rsProjectIsNotActiveInSVNSettingsPleaseActivateFirst )
 
-procedure ProcSvnDiff(Sender: TObject);
-begin
-  DoSvnDiff('-r BASE');
-end;
+procedure ProcSvnDiff ( Sender : TObject ):
+    DoSvnDiff ( '-r BASE' )
 
-procedure ProcSvnDiffHead(Sender: TObject);
-begin
-  DoSvnDiff('-r HEAD');
-end;
+procedure ProcSvnDiffHead ( Sender : TObject ):
+    DoSvnDiff ( '-r HEAD' )
 
-procedure ProcSvnDiffPrev(Sender: TObject);
-begin
-  DoSvnDiff('-r PREV');
-end;
+procedure ProcSvnDiffPrev ( Sender : TObject ):
+    DoSvnDiff ( '-r PREV' )
 
-procedure ProcSVNSettings(Sender: TObject);
-begin
-  ShowSVNAddProjectFrm;
-end;
+procedure ProcSVNSettings ( Sender : TObject ):
+    ShowSVNAddProjectFrm
 
 end.

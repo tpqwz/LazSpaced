@@ -18,103 +18,72 @@
  *                                                                         *
  ***************************************************************************
 }
-unit atom_checkboxes_options;
+unit atom_checkboxes_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  // LCL
-  StdCtrls,
-  // CodeTools
-  SourceChanger,
-  // IdeIntf
-  IDEOptEditorIntf;
+// LCL
+// CodeTools
+// IdeIntf
+uses Classes , StdCtrls , SourceChanger , IDEOptEditorIntf
 
 type
-  { TCodetoolsAtomCheckboxesOptionsFrame }
+    { TCodetoolsAtomCheckboxesOptionsFrame }
 
-  TCodetoolsAtomCheckboxesOptionsFrame = class(TAbstractIDEOptionsEditor)
-  protected
-    procedure CreateAtomCheckBoxes(
-      ParentGroupBox: TGroupBox; AtomTypes: TAtomTypes; {%H-}Columns: integer;
-      AOnClick: TNotifyEvent);
-    function ReadAtomCheckBoxes(ParentGroupBox: TGroupBox): TAtomTypes;
-    procedure SetAtomCheckBoxes(AtomTypes: TAtomTypes; ParentGroupBox: TGroupBox);
-  end;
+    TCodetoolsAtomCheckboxesOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        protected
+        procedure CreateAtomCheckBoxes ( ParentGroupBox : TGroupBox ; AtomTypes : TAtomTypes ; {%H-} Columns : integer ; AOnClick : TNotifyEvent )
+        function ReadAtomCheckBoxes ( ParentGroupBox : TGroupBox ) : TAtomTypes
+        procedure SetAtomCheckBoxes ( AtomTypes : TAtomTypes ; ParentGroupBox : TGroupBox )
 
 implementation
 
-uses
-  CodeToolsOptions, SysUtils;
+uses CodeToolsOptions , SysUtils
 
 { TCodetoolsAtomCheckboxesOptionsFrame }
 
-procedure TCodetoolsAtomCheckboxesOptionsFrame.CreateAtomCheckBoxes(
-  ParentGroupBox: TGroupBox; AtomTypes: TAtomTypes; Columns: integer;
-  AOnClick: TNotifyEvent);
-var
-  a: TAtomType;
-  NewCheckBox: TCheckBox;
-  i: Integer;
-begin
-  i:=0;
-  for a := Low(TAtomTypes) to High(TAtomTypes) do
-  begin
-    if a in AtomTypes then
-    begin
-      inc(i);
-      NewCheckBox := TCheckBox.Create(ParentGroupBox);
-      with NewCheckBox do
-      begin
-        Name := ParentGroupBox.Name + 'CheckBox' + IntToStr(i + 1);
-        Parent := ParentGroupBox;
-        Caption := GetTranslatedAtomTypes(a);
-        OnClick := AOnClick;
-        Tag := ord(a);
-      end;
-    end;
-  end;
-end;
+procedure TCodetoolsAtomCheckboxesOptionsFrame . CreateAtomCheckBoxes ( ParentGroupBox : TGroupBox ; AtomTypes : TAtomTypes ; Columns : integer ; AOnClick : TNotifyEvent ):
+    var
+        a : TAtomType
+        NewCheckBox : TCheckBox
+        i : Integer
+    i := 0
+    for a := Low ( TAtomTypes ) to High ( TAtomTypes ) do:
+        if a in AtomTypes then:
+            inc ( i )
+            NewCheckBox := TCheckBox . Create ( ParentGroupBox )
+            with NewCheckBox do:
+                Name := ParentGroupBox . Name + 'CheckBox' + IntToStr ( i + 1 )
+                Parent := ParentGroupBox
+                Caption := GetTranslatedAtomTypes ( a )
+                OnClick := AOnClick
+                Tag := ord ( a )
 
-function TCodetoolsAtomCheckboxesOptionsFrame.ReadAtomCheckBoxes(
-  ParentGroupBox: TGroupBox): TAtomTypes;
-var
-  i: integer;
-  ACheckBox: TCheckBox;
-  a: TAtomType;
-begin
-  Result := [];
-  for i := 0 to ParentGroupBox.ComponentCount - 1 do
-  begin
-    if ParentGroupBox.Components[i] is TCheckBox then
-    begin
-      ACheckBox := TCheckBox(ParentGroupBox.Components[i]);
-      a := TAtomType(ACheckBox.Tag);
-      if (a <> atNone) and ACheckBox.Checked then
-        Include(Result, a);
-    end;
-  end;
-end;
+function TCodetoolsAtomCheckboxesOptionsFrame . ReadAtomCheckBoxes ( ParentGroupBox : TGroupBox ) : TAtomTypes:
+    var
+        i : integer
+        ACheckBox : TCheckBox
+        a : TAtomType
+    Result := [ ]
+    for i := 0 to ParentGroupBox . ComponentCount - 1 do:
+        if ParentGroupBox . Components [ i ] is TCheckBox then:
+            ACheckBox := TCheckBox ( ParentGroupBox . Components [ i ] )
+            a := TAtomType ( ACheckBox . Tag )
+            if ( a <> atNone ) and ACheckBox . Checked then:
+                Include ( Result , a )
 
-procedure TCodetoolsAtomCheckboxesOptionsFrame.SetAtomCheckBoxes(
-  AtomTypes: TAtomTypes; ParentGroupBox: TGroupBox);
-var
-  i: integer;
-  ACheckBox: TCheckBox;
-  a: TAtomType;
-begin
-  for i := 0 to ParentGroupBox.ComponentCount - 1 do
-  begin
-    if ParentGroupBox.Components[i] is TCheckBox then
-    begin
-      ACheckBox:=TCheckBox(ParentGroupBox.Components[i]);
-      a := TAtomType(ACheckBox.Tag);
-      ACheckBox.Checked := (a <> atNone) and (a in AtomTypes);
-    end;
-  end;
-end;
+procedure TCodetoolsAtomCheckboxesOptionsFrame . SetAtomCheckBoxes ( AtomTypes : TAtomTypes ; ParentGroupBox : TGroupBox ):
+    var
+        i : integer
+        ACheckBox : TCheckBox
+        a : TAtomType
+    for i := 0 to ParentGroupBox . ComponentCount - 1 do:
+        if ParentGroupBox . Components [ i ] is TCheckBox then:
+            ACheckBox := TCheckBox ( ParentGroupBox . Components [ i ] )
+            a := TAtomType ( ACheckBox . Tag )
+            ACheckBox . Checked := ( a <> atNone ) and ( a in AtomTypes )
 
 end.

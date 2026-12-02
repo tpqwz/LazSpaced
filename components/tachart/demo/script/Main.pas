@@ -1,113 +1,93 @@
-unit Main;
+unit Main
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, ExtCtrls, StdCtrls, SysUtils, FileUtil, Forms, Controls, Graphics,
-  Dialogs, TAFuncSeries, TAGraph;
+uses Classes , ExtCtrls , StdCtrls , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , TAFuncSeries , TAGraph
 
 type
-  TForm1 = class(TForm)
-    btnRefresh: TButton;
-    Chart1: TChart;
-    Chart1FuncSeries1: TFuncSeries;
-    edFormula: TEdit;
-    Panel1: TPanel;
-    procedure btnRefreshClick(Sender: TObject);
-    procedure Chart1FuncSeries1Calculate(const AX: Double; out AY: Double);
-  end;
+    TForm1 = class ( TForm ):
+        btnRefresh : TButton
+        Chart1 : TChart
+        Chart1FuncSeries1 : TFuncSeries
+        edFormula : TEdit
+        Panel1 : TPanel
+        procedure btnRefreshClick ( Sender : TObject )
+        procedure Chart1FuncSeries1Calculate ( const AX : Double ; out AY : Double )
 
 var
-  Form1: TForm1;
+    Form1 : TForm1
 
 implementation
 
 {$R *.lfm}
-uses
-  uPSCompiler, uPSRuntime, uPSUtils;
+uses uPSCompiler , uPSRuntime , uPSUtils
 
 type
-  TUserFunction = function (AX: Double): Double of object;
+    TUserFunction = function ( AX : Double ) : Double of object
 
 var
-  exec: TPSExec;
-  userFunc: TUserFunction;
+    exec : TPSExec
+    userFunc : TUserFunction
 
-function ScriptOnExportCheck(
-  ASender: TPSPascalCompiler; AProc: TPSInternalProcedure;
-  const {%H-}AProcDecl: string): Boolean;
-begin
-  if AProc.Name = 'FN' then
-    if not ExportCheck(ASender, AProc, [btDouble, btDouble], [pmIn]) then begin
-      ASender.MakeError('', ecTypeMismatch, '');
-      exit(false);
-    end;
-  Result := true;
-end;
+function ScriptOnExportCheck ( ASender : TPSPascalCompiler ; AProc : TPSInternalProcedure ; const {%H-} AProcDecl : string ) : Boolean:
+    if AProc . Name = 'FN' then:
+        if not ExportCheck ( ASender , AProc , [ btDouble , btDouble ] , [ pmIn ] ) then:
+            ASender . MakeError ( '' , ecTypeMismatch , '' )
+            exit ( false )
+    Result := true
 
-function ScriptOnUses({%H-}ASender: TPSPascalCompiler; const AName: string): Boolean;
-begin
-  Result := AName = 'SYSTEM';
-end;
+function ScriptOnUses ( {%H-} ASender : TPSPascalCompiler ; const AName : string ) : Boolean:
+    Result := AName = 'SYSTEM'
 
-procedure CompileScript(const AScript: string);
-var
-  data: string = '';
-begin
-  FreeAndNil(exec);
+procedure CompileScript ( const AScript : string ):
+    var
+        data : string = ''
+    FreeAndNil ( exec )
 
-  with TPSPascalCompiler.Create do
-    try
-      OnUses := @ScriptOnUses;
-      OnExportCheck := @ScriptOnExportCheck;
-      AllowNoBegin := true;
-      AllowNoEnd := true;
-      if not Compile(AScript) then exit;
-      GetOutput(data);
-    finally
-      Free;
-    end;
+    with TPSPascalCompiler . Create do:
+        try:
+            OnUses := @ ScriptOnUses
+            OnExportCheck := @ ScriptOnExportCheck
+            AllowNoBegin := true
+            AllowNoEnd := true
+            if not Compile ( AScript ) then:
+                exit
+            GetOutput ( data )
+        finally:
+            Free
 
-  exec := TPSExec.Create;
+    exec := TPSExec . Create
 
-  if not exec.LoadData(data) then begin
-    FreeAndNil(exec);
-    exit;
-  end;
+    if not exec . LoadData ( data ) then:
+        FreeAndNil ( exec )
+        exit
 
-  userFunc := TUserFunction(exec.GetProcAsMethodN('FN'));
-  if userFunc = nil then
-    FreeAndNil(exec);
-end;
+    userFunc := TUserFunction ( exec . GetProcAsMethodN ( 'FN' ) )
+    if userFunc = nil then:
+        FreeAndNil ( exec )
 
 { TForm1 }
 
-procedure TForm1.btnRefreshClick(Sender: TObject);
-begin
-  CompileScript(
-    'function fn(x: Double): Double; begin Result := ' + edFormula.Text +
-    '; end;');
-  with edFormula do
-    if exec = nil then
-      Color := clRed
-    else
-      Color := clDefault;
-  Chart1FuncSeries1.Active := true;
-  Chart1.Invalidate;
-end;
+procedure TForm1 . btnRefreshClick ( Sender : TObject ):
+    CompileScript ( 'function fn(x: Double): Double; begin Result := ' + edFormula . Text + '; end;' )
+    with edFormula do:
+        if exec = nil then:
+            Color := clRed
+        else:
+            Color := clDefault
+    Chart1FuncSeries1 . Active := true
+    Chart1 . Invalidate
 
-procedure TForm1.Chart1FuncSeries1Calculate(const AX: Double; out AY: Double);
-begin
-  if exec = nil then
-    AY := AX
-  else
-    AY := userFunc(AX);
-end;
+procedure TForm1 . Chart1FuncSeries1Calculate ( const AX : Double ; out AY : Double ):
+    if exec = nil then:
+        AY := AX
+    else:
+        AY := userFunc ( AX )
 
 finalization
-  FreeAndNil(exec);
+FreeAndNil ( exec )
 
 end.
-

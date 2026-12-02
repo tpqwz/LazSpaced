@@ -24,217 +24,151 @@
 // 06.02.2006-Milano: Unit port establishment
 //
 { agg_simul_eq.pas }
-unit
- agg_simul_eq ;
+unit agg_simul_eq
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ;
+uses agg_basics
 
 { GLOBAL PROCEDURES }
- procedure swap_arrays   (a1 ,a2 : double_ptr; n : unsigned );
- function  matrix_pivot  (m : double_ptr; row ,Rows ,Cols : unsigned ) : int;
- function  simul_eq_solve(left ,right ,result_ : double_ptr; Size ,RightCols : unsigned ) : boolean;
+procedure swap_arrays ( a1 , a2 : double_ptr ; n : unsigned )
+function matrix_pivot ( m : double_ptr ; row , Rows , Cols : unsigned ) : int
+function simul_eq_solve ( left , right , result_ : double_ptr ; Size , RightCols : unsigned ) : boolean
 
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { SWAP_ARRAYS }
-procedure swap_arrays;
-var
- i   : unsigned;
- tmp : double;
+procedure swap_arrays:
+    var
+        i : unsigned
+        tmp : double
 
-begin
- i:=0;
+    i := 0
 
- while i < n do
-  begin
-   tmp:=a1^;
-   a1^:=a2^;
-   a2^:=tmp;
+    while i < n do:
+        tmp := a1 ^
+        a1 ^ := a2 ^
+        a2 ^ := tmp
 
-   inc(ptrcomp(a1 ) ,sizeof(double ) );
-   inc(ptrcomp(a2 ) ,sizeof(double ) );
-   inc(i );
-
-  end;
-
-end;
+        inc ( ptrcomp ( a1 ) , sizeof ( double ) )
+        inc ( ptrcomp ( a2 ) , sizeof ( double ) )
+        inc ( i )
 
 { MATRIX_PIVOT }
-function matrix_pivot;
-var
- i : unsigned;
- k : int;
+function matrix_pivot:
+    var
+        i : unsigned
+        k : int
 
- max_val ,tmp : double;
+        max_val , tmp : double
 
-begin
- k:=row;
+    k := row
 
- max_val:=-1.0;
+    max_val := - 1.0
 
- i:=row;
+    i := row
 
- while i < Rows do
-  begin
-   tmp:=Abs(double_ptr(ptrcomp(m ) + (i * Cols + row ) * sizeof(double ) )^ );
+    while i < Rows do:
+        tmp := Abs ( double_ptr ( ptrcomp ( m ) + ( i * Cols + row ) * sizeof ( double ) ) ^ )
 
-   if (tmp > max_val ) and
-      (tmp <> 0.0 ) then
-    begin
-     max_val:=tmp;
+        if ( tmp > max_val ) and ( tmp <> 0.0 ) then:
+            max_val := tmp
 
-     k:=i;
+            k := i
 
-    end;
+        inc ( i )
 
-   inc(i );
+    if double_ptr ( ptrcomp ( m ) + ( k * Cols + row ) * sizeof ( double ) ) ^ = 0.0 then:
+        result := - 1
 
-  end;
+        exit
 
- if double_ptr(ptrcomp(m ) + (k * Cols + row ) * sizeof(double ) )^ = 0.0 then
-  begin
-   result:=-1;
+    if k <> row then:
+        swap_arrays ( double_ptr ( ptrcomp ( m ) + k * Cols * sizeof ( double ) ) , double_ptr ( ptrcomp ( m ) + row * Cols * sizeof ( double ) ) , Cols )
 
-   exit;
+        result := k
 
-  end;
+        exit
 
- if k <> row then
-  begin
-   swap_arrays(
-    double_ptr(ptrcomp(m ) + k * Cols * sizeof(double ) ) ,
-    double_ptr(ptrcomp(m ) + row * Cols * sizeof(double ) ) ,
-    Cols );
-
-   result:=k;
-
-   exit;
-
-  end;
-
- result:=0;
-
-end;
+    result := 0
 
 { SIMUL_EQ_SOLVE }
-function simul_eq_solve;
-var
- m : int;
+function simul_eq_solve:
+    var
+        m : int
 
- i , j , k ,adx : unsigned;
+        i , j , k , adx : unsigned
 
- a1  : double;
- tmp : double_ptr;
+        a1 : double
+        tmp : double_ptr
 
-label
- return_false ,free ;
+    label
+        return_false , free
 
-begin
-// Alloc
- adx:=Size + RightCols;
+    // Alloc
+    adx := Size + RightCols
 
- agg_getmem(pointer(tmp ) ,Size * adx * sizeof(double ) );
+    agg_getmem ( pointer ( tmp ) , Size * adx * sizeof ( double ) )
 
- for i:=0 to Size - 1 do
-  begin
-   for j:=0 to Size - 1 do
-    double_ptr(ptrcomp(tmp ) + (i * adx + j ) * sizeof(double ) )^:=
-     double_ptr(ptrcomp(left ) + (i * Size + j ) * sizeof(double ) )^;
+    for i := 0 to Size - 1 do:
+        for j := 0 to Size - 1 do:
+            double_ptr ( ptrcomp ( tmp ) + ( i * adx + j ) * sizeof ( double ) ) ^ := double_ptr ( ptrcomp ( left ) + ( i * Size + j ) * sizeof ( double ) ) ^
 
-   for j:=0 to RightCols - 1 do
-    double_ptr(ptrcomp(tmp ) + (i * adx + Size + j ) * sizeof(double ) )^:=
-     double_ptr(ptrcomp(right ) + (i * RightCols + j ) * sizeof(double ) )^;
+        for j := 0 to RightCols - 1 do:
+            double_ptr ( ptrcomp ( tmp ) + ( i * adx + Size + j ) * sizeof ( double ) ) ^ := double_ptr ( ptrcomp ( right ) + ( i * RightCols + j ) * sizeof ( double ) ) ^
 
-  end;
+    for k := 0 to Size - 1 do:
+        if matrix_pivot ( tmp , k , Size , Size + RightCols ) < 0 then:
+            goto return_false
+        // Singularity....
 
- for k:=0 to Size - 1 do
-  begin
-   if matrix_pivot(tmp ,k ,Size ,Size + RightCols ) < 0 then
-    goto return_false; // Singularity....
+        a1 := double_ptr ( ptrcomp ( tmp ) + ( k * adx + k ) * sizeof ( double ) ) ^
+        j := k
 
-   a1:=double_ptr(ptrcomp(tmp ) + (k * adx + k ) * sizeof(double ) )^;
-   j :=k;
+        while j < Size + RightCols do:
+            double_ptr ( ptrcomp ( tmp ) + ( k * adx + j ) * sizeof ( double ) ) ^ := double_ptr ( ptrcomp ( tmp ) + ( k * adx + j ) * sizeof ( double ) ) ^ / a1
 
-   while j < Size + RightCols do
-    begin
-     double_ptr(ptrcomp(tmp ) + (k * adx + j ) * sizeof(double ) )^:=
-      double_ptr(ptrcomp(tmp ) + (k * adx + j ) * sizeof(double ) )^ / a1;
+            inc ( j )
 
-     inc(j );
+        i := k + 1
 
-    end;
+        while i < Size do:
+            a1 := double_ptr ( ptrcomp ( tmp ) + ( i * adx + k ) * sizeof ( double ) ) ^
+            j := k
 
-   i:=k + 1;
+            while j < Size + RightCols do:
+                double_ptr ( ptrcomp ( tmp ) + ( i * adx + j ) * sizeof ( double ) ) ^ := double_ptr ( ptrcomp ( tmp ) + ( i * adx + j ) * sizeof ( double ) ) ^ - a1 * double_ptr ( ptrcomp ( tmp ) + ( k * adx + j ) * sizeof ( double ) ) ^
 
-   while i < Size do
-    begin
-     a1:=double_ptr(ptrcomp(tmp ) + (i * adx + k ) * sizeof(double ) )^;
-     j :=k;
+                inc ( j )
 
-     while j < Size + RightCols do
-      begin
-       double_ptr(ptrcomp(tmp ) + (i * adx + j ) * sizeof(double ) )^:=
-        double_ptr(ptrcomp(tmp ) + (i * adx + j ) * sizeof(double ) )^ -
-        a1 * double_ptr(ptrcomp(tmp ) + (k * adx + j ) * sizeof(double ) )^;
+            inc ( i )
 
-       inc(j );
+    for k := 0 to RightCols - 1 do:
+        m := int ( Size - 1 )
 
-      end;
+        while m >= 0 do:
+            double_ptr ( ptrcomp ( result_ ) + ( m * RightCols + k ) * sizeof ( double ) ) ^ := double_ptr ( ptrcomp ( tmp ) + ( m * adx + Size + k ) * sizeof ( double ) ) ^
 
-     inc(i );
+            j := m + 1
 
-    end;
+            while j < Size do:
+                double_ptr ( ptrcomp ( result_ ) + ( m * RightCols + k ) * sizeof ( double ) ) ^ := double_ptr ( ptrcomp ( result_ ) + ( m * RightCols + k ) * sizeof ( double ) ) ^ - ( double_ptr ( ptrcomp ( tmp ) + ( m * adx + j ) * sizeof ( double ) ) ^ * double_ptr ( ptrcomp ( result_ ) + ( j * RightCols + k ) * sizeof ( double ) ) ^ )
 
-  end;
+                inc ( j )
 
- for k:=0 to RightCols - 1 do
-  begin
-   m:=int(Size - 1 );
+            dec ( m )
 
-   while m >= 0 do
-    begin
-     double_ptr(ptrcomp(result_ ) + (m * RightCols + k ) * sizeof(double ) )^:=
-      double_ptr(ptrcomp(tmp ) + (m * adx + Size + k ) * sizeof(double ) )^;
+    // Done
+    result := true
 
-     j:=m + 1;
+    goto free
 
-     while j < Size do
-      begin
-       double_ptr(ptrcomp(result_ ) + (m * RightCols + k ) * sizeof(double ) )^:=
-        double_ptr(ptrcomp(result_ ) + (m * RightCols + k ) * sizeof(double ) )^ -
-        (double_ptr(ptrcomp(tmp ) + (m * adx + j ) * sizeof(double ) )^ *
-         double_ptr(ptrcomp(result_ ) + (j * RightCols + k ) * sizeof(double ) )^ );
+    return_false : result := false
 
-       inc(j );
+    // Free
+    free : agg_freemem ( pointer ( tmp ) , Size * adx * sizeof ( double ) )
 
-      end;
-
-     dec(m );
-
-    end;
-
-  end;
-
-// Done
- result:=true;
-
- goto free;
-
-return_false:
- result:=false;
-
-// Free
-free:
- agg_freemem(pointer(tmp ) ,Size * adx * sizeof(double ) );
-
-end;
-
-END.
-
+end.

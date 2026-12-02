@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit appforms;
+unit appforms
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  AppForm, dbappform, regappforms, LazarusPackageIntf;
+uses AppForm , dbappform , regappforms , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('regappforms', @regappforms.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'regappforms' , @ regappforms . Register )
 
 initialization
-  RegisterPackage('appforms', @Register);
+RegisterPackage ( 'appforms' , @ Register )
 end.

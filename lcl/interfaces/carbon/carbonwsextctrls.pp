@@ -13,7 +13,7 @@
   for details about the license.
  *****************************************************************************
 }
-unit CarbonWSExtCtrls;
+unit CarbonWSExtCtrls
 
 {$mode delphi}
 
@@ -22,144 +22,117 @@ interface
 // defines
 {$I carbondefines.inc}
 
-uses
-  // libs
-  MacOSAll,
-  // Cocoa
-  {$ifdef CarbonUseCocoa}
-  appkit, foundation, lobjc,
-  {$endif CarbonUseCocoa}
-  // LCL
-  Classes, Controls, ExtCtrls, LCLType, LCLProc, Graphics, SysUtils,
-  Menus,
-  // widgetset
-  WSExtCtrls, WSLCLClasses,
-  // LCL Carbon
-  carbongdiobjects;
+// libs
+// Cocoa
+// LCL
+// widgetset
+// LCL Carbon
+uses MacOSAll , {$ifdef CarbonUseCocoa} appkit , foundation , lobjc , {$endif CarbonUseCocoa} Classes , Controls , ExtCtrls , LCLType , LCLProc , Graphics , SysUtils , Menus , WSExtCtrls , WSLCLClasses , carbongdiobjects
 
 type
 
-  { TCarbonWSPage }
+    { TCarbonWSPage }
 
-  TCarbonWSPage = class(TWSPage)
-  published
-  end;
+    TCarbonWSPage = class ( TWSPage ):
+        published
 
-  { TCarbonWSNotebook }
+    { TCarbonWSNotebook }
 
-  TCarbonWSNotebook = class(TWSNotebook)
-  published
-  end;
+    TCarbonWSNotebook = class ( TWSNotebook ):
+        published
 
-  { TCarbonWSCustomShape }
+    { TCarbonWSCustomShape }
 
-  TCarbonWSCustomShape = class(TWSCustomShape)
-  published
-  end;
+    TCarbonWSCustomShape = class ( TWSCustomShape ):
+        published
 
-  { TCarbonWSCustomSplitter }
+    { TCarbonWSCustomSplitter }
 
-  TCarbonWSCustomSplitter = class(TWSCustomSplitter)
-  published
-  end;
+    TCarbonWSCustomSplitter = class ( TWSCustomSplitter ):
+        published
 
-  { TCarbonWSSplitter }
+    { TCarbonWSSplitter }
 
-  TCarbonWSSplitter = class(TWSSplitter)
-  published
-  end;
+    TCarbonWSSplitter = class ( TWSSplitter ):
+        published
 
-  { TCarbonWSPaintBox }
+    { TCarbonWSPaintBox }
 
-  TCarbonWSPaintBox = class(TWSPaintBox)
-  published
-  end;
+    TCarbonWSPaintBox = class ( TWSPaintBox ):
+        published
 
-  { TCarbonWSCustomImage }
+    { TCarbonWSCustomImage }
 
-  TCarbonWSCustomImage = class(TWSCustomImage)
-  published
-  end;
+    TCarbonWSCustomImage = class ( TWSCustomImage ):
+        published
 
-  { TCarbonWSImage }
+    { TCarbonWSImage }
 
-  TCarbonWSImage = class(TWSImage)
-  published
-  end;
+    TCarbonWSImage = class ( TWSImage ):
+        published
 
-  { TCarbonWSBevel }
+    { TCarbonWSBevel }
 
-  TCarbonWSBevel = class(TWSBevel)
-  published
-  end;
+    TCarbonWSBevel = class ( TWSBevel ):
+        published
 
-  { TCarbonWSCustomRadioGroup }
+    { TCarbonWSCustomRadioGroup }
 
-  TCarbonWSCustomRadioGroup = class(TWSCustomRadioGroup)
-  published
-  end;
+    TCarbonWSCustomRadioGroup = class ( TWSCustomRadioGroup ):
+        published
 
-  { TCarbonWSRadioGroup }
+    { TCarbonWSRadioGroup }
 
-  TCarbonWSRadioGroup = class(TWSRadioGroup)
-  published
-  end;
+    TCarbonWSRadioGroup = class ( TWSRadioGroup ):
+        published
 
-  { TCarbonWSCustomCheckGroup }
+    { TCarbonWSCustomCheckGroup }
 
-  TCarbonWSCustomCheckGroup = class(TWSCustomCheckGroup)
-  published
-  end;
+    TCarbonWSCustomCheckGroup = class ( TWSCustomCheckGroup ):
+        published
 
-  { TCarbonWSCheckGroup }
+    { TCarbonWSCheckGroup }
 
-  TCarbonWSCheckGroup = class(TWSCheckGroup)
-  published
-  end;
+    TCarbonWSCheckGroup = class ( TWSCheckGroup ):
+        published
 
-  { TCarbonWSCustomLabeledEdit }
+    { TCarbonWSCustomLabeledEdit }
 
-  TCarbonWSCustomLabeledEdit = class(TWSCustomLabeledEdit)
-  published
-  end;
+    TCarbonWSCustomLabeledEdit = class ( TWSCustomLabeledEdit ):
+        published
 
-  { TCarbonWSLabeledEdit }
+    { TCarbonWSLabeledEdit }
 
-  TCarbonWSLabeledEdit = class(TWSLabeledEdit)
-  published
-  end;
+    TCarbonWSLabeledEdit = class ( TWSLabeledEdit ):
+        published
 
-  { TCarbonWSCustomPanel }
+    { TCarbonWSCustomPanel }
 
-  TCarbonWSCustomPanel = class(TWSCustomPanel)
-  published
-    class procedure GetPreferredSize(const {%H-}AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer; {%H-}WithThemeSpace: Boolean); override;
-  end;
+    TCarbonWSCustomPanel = class ( TWSCustomPanel ):
+        published
+        class procedure GetPreferredSize ( const {%H-} AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; {%H-} WithThemeSpace : Boolean ); override;
 
-  { TCarbonWSPanel }
+    { TCarbonWSPanel }
 
-  TCarbonWSPanel = class(TWSPanel)
-  published
-  end;
+    TCarbonWSPanel = class ( TWSPanel ):
+        published
 
-  { TCarbonWSCustomTrayIcon }
+    { TCarbonWSCustomTrayIcon }
 
-  TCarbonWSCustomTrayIcon = class(TWSCustomTrayIcon)
-  published
-    {$ifdef CarbonUseCocoa}
-    class function Hide(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class function Show(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class procedure InternalUpdate(const ATrayIcon: TCustomTrayIcon); override;
-    class function ShowBalloonHint(const {%H-}ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class function GetPosition(const {%H-}ATrayIcon: TCustomTrayIcon): TPoint; override;
-    class function IsTrayIconMenuVisible(const ATrayIcon: TCustomTrayIcon): Boolean;
-    {$endif CarbonUseCocoa}
-  end;
+    TCarbonWSCustomTrayIcon = class ( TWSCustomTrayIcon ):
+        published
+        {$ifdef CarbonUseCocoa}
+        class function Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class function Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class procedure InternalUpdate ( const ATrayIcon : TCustomTrayIcon ); override;
+        class function ShowBalloonHint ( const {%H-} ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class function GetPosition ( const {%H-} ATrayIcon : TCustomTrayIcon ) : TPoint; override;
+        class function IsTrayIconMenuVisible ( const ATrayIcon : TCustomTrayIcon ) : Boolean
+        {$endif CarbonUseCocoa}
 
 implementation
 
-uses
-  CarbonProc;
+uses CarbonProc
 
 { TCarbonWSCustomPanel }
 
@@ -171,14 +144,10 @@ uses
   TCustomPanel should return preferred size (0,0)
   bugs #16337, and Mattias in comment 0036957 of #16323
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomPanel.GetPreferredSize(const AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean);
-begin
-  PreferredWidth:=0;
-  PreferredHeight:=0;
-end;
-
+class procedure TCarbonWSCustomPanel . GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ):
+    PreferredWidth := 0
+    PreferredHeight := 0
 
 {$include carbontrayicon.inc}
 
 end.
-

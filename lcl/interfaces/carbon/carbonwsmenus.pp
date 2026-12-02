@@ -13,71 +13,62 @@
   for details about the license.
  *****************************************************************************
 }
-unit CarbonWSMenus;
+unit CarbonWSMenus
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 // defines
 {$I carbondefines.inc}
 
-uses
-  // Libs
-  MacOSAll,
-  // LCL
-  Controls, Forms, Menus, Graphics, LCLType, LCLProc, Classes,
-  // Widgetset
-  WSMenus, WSLCLClasses, CarbonMenus;
+// Libs
+// LCL
+// Widgetset
+uses MacOSAll , Controls , Forms , Menus , Graphics , LCLType , LCLProc , Classes , WSMenus , WSLCLClasses , CarbonMenus
 
 type
 
-  { TCarbonWSMenuItem }
+    { TCarbonWSMenuItem }
 
-  TCarbonWSMenuItem = class(TWSMenuItem)
-  private
-  protected
-    class function CheckMenuItem(const AMenuItem: TMenuItem;
-      const AMethodName: String; AParamName: String = ''): Boolean;
-  published
-    class procedure AttachMenu(const AMenuItem: TMenuItem); override;
-    class function  CreateHandle(const AMenuItem: TMenuItem): HMENU; override;
-    class procedure DestroyHandle(const AMenuItem: TMenuItem); override;
-    class procedure SetCaption(const AMenuItem: TMenuItem; const ACaption: string); override;
-    class procedure SetShortCut(const AMenuItem: TMenuItem; const ShortCutK1, {%H-}ShortCutK2: TShortCut); override;
-    class procedure SetVisible(const AMenuItem: TMenuItem; const Visible: boolean); override;
-    class function SetCheck(const AMenuItem: TMenuItem; const Checked: boolean): boolean; override;
-    class function SetEnable(const AMenuItem: TMenuItem; const Enabled: boolean): boolean; override;
-    class function SetRadioItem(const AMenuItem: TMenuItem; const {%H-}RadioItem: boolean): boolean; override;
-    //class function SetRightJustify(const AMenuItem: TMenuItem; const Justified: boolean): boolean; override;
-    class procedure UpdateMenuIcon(const AMenuItem: TMenuItem; const {%H-}HasIcon: Boolean; const {%H-}AIcon: TBitmap); override;
-  end;
+    TCarbonWSMenuItem = class ( TWSMenuItem ):
+        private
+        protected
+        class function CheckMenuItem ( const AMenuItem : TMenuItem ; const AMethodName : String ; AParamName : String = '' ) : Boolean
+        published
+        class procedure AttachMenu ( const AMenuItem : TMenuItem ); override;
+        class function CreateHandle ( const AMenuItem : TMenuItem ) : HMENU; override;
+        class procedure DestroyHandle ( const AMenuItem : TMenuItem ); override;
+        class procedure SetCaption ( const AMenuItem : TMenuItem ; const ACaption : string ); override;
+        class procedure SetShortCut ( const AMenuItem : TMenuItem ; const ShortCutK1 , {%H-} ShortCutK2 : TShortCut ); override;
+        class procedure SetVisible ( const AMenuItem : TMenuItem ; const Visible : boolean ); override;
+        class function SetCheck ( const AMenuItem : TMenuItem ; const Checked : boolean ) : boolean; override;
+        class function SetEnable ( const AMenuItem : TMenuItem ; const Enabled : boolean ) : boolean; override;
+        //class function SetRightJustify(const AMenuItem: TMenuItem; const Justified: boolean): boolean; override;
+        class function SetRadioItem ( const AMenuItem : TMenuItem ; const {%H-} RadioItem : boolean ) : boolean; override;
+        class procedure UpdateMenuIcon ( const AMenuItem : TMenuItem ; const {%H-} HasIcon : Boolean ; const {%H-} AIcon : TBitmap ); override;
 
-  { TCarbonWSMenu }
+    { TCarbonWSMenu }
 
-  TCarbonWSMenu = class(TWSMenu)
-  published
-    class function  CreateHandle(const AMenu: TMenu): HMENU; override;
-  end;
+    TCarbonWSMenu = class ( TWSMenu ):
+        published
+        class function CreateHandle ( const AMenu : TMenu ) : HMENU; override;
 
-  { TCarbonWSMainMenu }
+    { TCarbonWSMainMenu }
 
-  TCarbonWSMainMenu = class(TWSMainMenu)
-  published
-  end;
+    TCarbonWSMainMenu = class ( TWSMainMenu ):
+        published
 
-  { TCarbonWSPopupMenu }
+    { TCarbonWSPopupMenu }
 
-  TCarbonWSPopupMenu = class(TWSPopupMenu)
-  published
-    class procedure Popup(const APopupMenu: TPopupMenu; const X, Y: Integer); override;
-  end;
-
+    TCarbonWSPopupMenu = class ( TWSPopupMenu ):
+        published
+        class procedure Popup ( const APopupMenu : TPopupMenu ; const X , Y : Integer ); override;
 
 implementation
 
-uses
-  CarbonProc;
+uses CarbonProc
 
 { TCarbonWSMenu }
 
@@ -88,10 +79,8 @@ uses
 
   Creates new menu in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSMenu.CreateHandle(const AMenu: TMenu): HMENU;
-begin
-  Result := HMENU(TCarbonMenu.Create(AMenu.Items, True));
-end;
+class function TCarbonWSMenu . CreateHandle ( const AMenu : TMenu ) : HMENU:
+    Result := HMENU ( TCarbonMenu . Create ( AMenu . Items , True ) )
 
 { TCarbonWSMenuItem }
 
@@ -102,34 +91,20 @@ end;
            AParamName  - Param name
   Returns: If the menu item is valid
  ------------------------------------------------------------------------------}
-class function TCarbonWSMenuItem.CheckMenuItem(const AMenuItem: TMenuItem;
-  const AMethodName: String; AParamName: String): Boolean;
-begin
-  if AMenuItem <> nil then
-  begin
-    if TObject(AMenuItem.Handle) is TCarbonMenu then
-    begin
-      {$IFDEF VerboseWSClass}
-        DebugLn(Self.ClassName + '.' + AMethodName + ' ' + AParamName + ' for ' + AMenuItem.Name);
-      {$ENDIF}
+class function TCarbonWSMenuItem . CheckMenuItem ( const AMenuItem : TMenuItem ; const AMethodName : String ; AParamName : String ) : Boolean:
+    if AMenuItem <> nil then:
+        if TObject ( AMenuItem . Handle ) is TCarbonMenu then:
+            {$IFDEF VerboseWSClass}
+            DebugLn ( Self . ClassName + '.' + AMethodName + ' ' + AParamName + ' for ' + AMenuItem . Name )
+            {$ENDIF}
 
-      Result := True;
-    end
-    else
-    begin
-      Result := False;
-      DebugLn(Self.ClassName + '.' + AMethodName + ' ' + AParamName + ' for ' +
-        AMenuItem.Name + ' failed: Handle ' +
-        DbgS(Integer(AMenuItem.Handle)) + ' is invalid!');
-    end;
-  end
-  else
-  begin
-    Result := False;
-    DebugLn(Self.ClassName + '.' + AMethodName + ' ' + AParamName + ' for ' +
-      AMenuItem.Name + ' failed: MenuItem is nil!');
-  end;
-end;
+            Result := True
+        else:
+            Result := False
+            DebugLn ( Self . ClassName + '.' + AMethodName + ' ' + AParamName + ' for ' + AMenuItem . Name + ' failed: Handle ' + DbgS ( Integer ( AMenuItem . Handle ) ) + ' is invalid!' )
+    else:
+        Result := False
+        DebugLn ( Self . ClassName + '.' + AMethodName + ' ' + AParamName + ' for ' + AMenuItem . Name + ' failed: MenuItem is nil!' )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSMenuItem.AttachMenu
@@ -137,13 +112,13 @@ end;
 
   Attaches menu item to its parent menu in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSMenuItem.AttachMenu(const AMenuItem: TMenuItem);
-begin
-  if not CheckMenuItem(AMenuItem, 'AttachMenu') then Exit;
-  if not CheckMenuItem(AMenuItem.Parent, 'AttachMenu', 'Parent') then Exit;
-  
-  TCarbonMenu(AMenuItem.Parent.Handle).Add(TCarbonMenu(AMenuItem.Handle));
-end;
+class procedure TCarbonWSMenuItem . AttachMenu ( const AMenuItem : TMenuItem ):
+    if not CheckMenuItem ( AMenuItem , 'AttachMenu' ) then:
+        Exit
+    if not CheckMenuItem ( AMenuItem . Parent , 'AttachMenu' , 'Parent' ) then:
+        Exit
+
+    TCarbonMenu ( AMenuItem . Parent . Handle ) . Add ( TCarbonMenu ( AMenuItem . Handle ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSMenuItem.CreateHandle
@@ -152,10 +127,8 @@ end;
 
   Creates new menu item in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSMenuItem.CreateHandle(const AMenuItem: TMenuItem): HMENU;
-begin
-  Result := HMENU(TCarbonMenu.Create(AMenuItem));
-end;
+class function TCarbonWSMenuItem . CreateHandle ( const AMenuItem : TMenuItem ) : HMENU:
+    Result := HMENU ( TCarbonMenu . Create ( AMenuItem ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSMenuItem.DestroyHandle
@@ -163,12 +136,11 @@ end;
 
   Destroys menu item in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSMenuItem.DestroyHandle(const AMenuItem: TMenuItem);
-begin
-  if not CheckMenuItem(AMenuItem, 'DestroyHandle') then Exit;
-  
-  TCarbonMenu(AMenuItem.Handle).Free;
-end;
+class procedure TCarbonWSMenuItem . DestroyHandle ( const AMenuItem : TMenuItem ):
+    if not CheckMenuItem ( AMenuItem , 'DestroyHandle' ) then:
+        Exit
+
+    TCarbonMenu ( AMenuItem . Handle ) . Free
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSMenuItem.SetCaption
@@ -177,14 +149,13 @@ end;
 
   Sets the caption of menu item in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSMenuItem.SetCaption(const AMenuItem: TMenuItem;
-  const ACaption: string);
-begin
-  if not CheckMenuItem(AMenuItem, 'SetCaption') then Exit;
-  if not CheckMenuItem(AMenuItem.Parent, 'SetCaption', 'Parent') then Exit;
+class procedure TCarbonWSMenuItem . SetCaption ( const AMenuItem : TMenuItem ; const ACaption : string ):
+    if not CheckMenuItem ( AMenuItem , 'SetCaption' ) then:
+        Exit
+    if not CheckMenuItem ( AMenuItem . Parent , 'SetCaption' , 'Parent' ) then:
+        Exit
 
-  TCarbonMenu(AMenuItem.Handle).SetCaption(ACaption);
-end;
+    TCarbonMenu ( AMenuItem . Handle ) . SetCaption ( ACaption )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSMenuItem.SetShortCut
@@ -193,18 +164,18 @@ end;
 
   Sets the shortcut of menu item in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSMenuItem.SetShortCut(const AMenuItem: TMenuItem;
-  const ShortCutK1, ShortCutK2: TShortCut);
-begin
-  if not CheckMenuItem(AMenuItem, 'SetShortCut') then Exit;
-  if not CheckMenuItem(AMenuItem.Parent, 'SetShortCut', 'Parent') then Exit;
+class procedure TCarbonWSMenuItem . SetShortCut ( const AMenuItem : TMenuItem ; const ShortCutK1 , ShortCutK2 : TShortCut ):
+    if not CheckMenuItem ( AMenuItem , 'SetShortCut' ) then:
+        Exit
+    if not CheckMenuItem ( AMenuItem . Parent , 'SetShortCut' , 'Parent' ) then:
+        Exit
 
-  // Cannot set 2 shortcuts for menuitem, clear all if two
-  if ShortCutK2 <> 0{scNone} then
-    TCarbonMenu(AMenuItem.Handle).SetShortCut(0)
-  else
-    TCarbonMenu(AMenuItem.Handle).SetShortCut(ShortCutK1);
-end;
+    // Cannot set 2 shortcuts for menuitem, clear all if two
+    {scNone}
+    if ShortCutK2 <> 0 then:
+        TCarbonMenu ( AMenuItem . Handle ) . SetShortCut ( 0 )
+    else:
+        TCarbonMenu ( AMenuItem . Handle ) . SetShortCut ( ShortCutK1 )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSMenuItem.SetVisible
@@ -213,14 +184,13 @@ end;
 
   Sets the visibility of menu item in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSMenuItem.SetVisible(const AMenuItem: TMenuItem;
-  const Visible: boolean);
-begin
-  if not CheckMenuItem(AMenuItem, 'SetVisible') then Exit;
-  if not CheckMenuItem(AMenuItem.Parent, 'SetVisible', 'Parent') then Exit;
+class procedure TCarbonWSMenuItem . SetVisible ( const AMenuItem : TMenuItem ; const Visible : boolean ):
+    if not CheckMenuItem ( AMenuItem , 'SetVisible' ) then:
+        Exit
+    if not CheckMenuItem ( AMenuItem . Parent , 'SetVisible' , 'Parent' ) then:
+        Exit
 
-  TCarbonMenu(AMenuItem.Handle).SetVisible(Visible);
-end;
+    TCarbonMenu ( AMenuItem . Handle ) . SetVisible ( Visible )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSMenuItem.SetCheck
@@ -230,18 +200,17 @@ end;
 
   Sets the check of menu item in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSMenuItem.SetCheck(const AMenuItem: TMenuItem;
-  const Checked: boolean): boolean;
-begin
-  Result := False;
+class function TCarbonWSMenuItem . SetCheck ( const AMenuItem : TMenuItem ; const Checked : boolean ) : boolean:
+    Result := False
 
-  if not CheckMenuItem(AMenuItem, 'SetCheck') then Exit;
-  if not CheckMenuItem(AMenuItem.Parent, 'SetCheck', 'Parent') then Exit;
+    if not CheckMenuItem ( AMenuItem , 'SetCheck' ) then:
+        Exit
+    if not CheckMenuItem ( AMenuItem . Parent , 'SetCheck' , 'Parent' ) then:
+        Exit
 
-  TCarbonMenu(AMenuItem.Handle).SetCheck(Checked);
+    TCarbonMenu ( AMenuItem . Handle ) . SetCheck ( Checked )
 
-  Result := True;
-end;
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSMenuItem.SetEnable
@@ -251,18 +220,17 @@ end;
 
   Sets the enabled of menu item in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSMenuItem.SetEnable(const AMenuItem: TMenuItem;
-  const Enabled: boolean): boolean;
-begin
-  Result := False;
+class function TCarbonWSMenuItem . SetEnable ( const AMenuItem : TMenuItem ; const Enabled : boolean ) : boolean:
+    Result := False
 
-  if not CheckMenuItem(AMenuItem, 'SetEnable') then Exit;
-  if not CheckMenuItem(AMenuItem.Parent, 'SetEnable', 'Parent') then Exit;
+    if not CheckMenuItem ( AMenuItem , 'SetEnable' ) then:
+        Exit
+    if not CheckMenuItem ( AMenuItem . Parent , 'SetEnable' , 'Parent' ) then:
+        Exit
 
-  TCarbonMenu(AMenuItem.Handle).SetEnable(Enabled);
-  
-  Result := True;
-end;
+    TCarbonMenu ( AMenuItem . Handle ) . SetEnable ( Enabled )
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSMenuItem.SetRadioItem
@@ -272,18 +240,13 @@ end;
 
   Sets the radio behaviour of menu item in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSMenuItem.SetRadioItem(const AMenuItem: TMenuItem;
-  const RadioItem: boolean): boolean;
-begin
-  Result := SetCheck(AMenuItem, AMenuItem.Checked);
-end;
+class function TCarbonWSMenuItem . SetRadioItem ( const AMenuItem : TMenuItem ; const RadioItem : boolean ) : boolean:
+    Result := SetCheck ( AMenuItem , AMenuItem . Checked )
 
-class procedure TCarbonWSMenuItem.UpdateMenuIcon(const AMenuItem: TMenuItem;
-  const HasIcon: Boolean; const AIcon: TBitmap);
-begin
-  if not CheckMenu(AMenuItem.Handle, 'UpdateMenuIcon') then Exit;
-  TCarbonMenu(AMenuItem.Handle).Update;
-end;
+class procedure TCarbonWSMenuItem . UpdateMenuIcon ( const AMenuItem : TMenuItem ; const HasIcon : Boolean ; const AIcon : TBitmap ):
+    if not CheckMenu ( AMenuItem . Handle , 'UpdateMenuIcon' ) then:
+        Exit
+    TCarbonMenu ( AMenuItem . Handle ) . Update
 
 { TCarbonWSPopupMenu }
 
@@ -294,14 +257,13 @@ end;
 
   Popups menu in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSPopupMenu.Popup(const APopupMenu: TPopupMenu; const X,
-  Y: integer);
-begin
-  if not CheckMenu(APopupMenu.Handle, 'TCarbonWSPopupMenu.Popup') then Exit;
-  
-  PopUpMenuSelect(TCarbonMenu(APopupMenu.Handle).Menu, Y, X, 0);
-                                             // ^- order top, left is correct!
-  APopupMenu.Close; // notify LCL popup menu
-end;
+class procedure TCarbonWSPopupMenu . Popup ( const APopupMenu : TPopupMenu ; const X , Y : integer ):
+    if not CheckMenu ( APopupMenu . Handle , 'TCarbonWSPopupMenu.Popup' ) then:
+        Exit
+
+    PopUpMenuSelect ( TCarbonMenu ( APopupMenu . Handle ) . Menu , Y , X , 0 )
+    // ^- order top, left is correct!
+    APopupMenu . Close
+    // notify LCL popup menu
 
 end.

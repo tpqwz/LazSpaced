@@ -2,229 +2,209 @@
 
 { TCDWSCustomForm }
 
-class procedure TCDWSCustomForm.UpdateMotifWMHints(const AWinControl: TWinControl; CanMaximize: Boolean);
-type
-  PMotifWmHints = ^TMotifWmHints;
-  TMotifWmHints = packed record
-    Flags, Functions, Decorations: LongWord;
-    InputMode: LongInt;
-    Status: LongWord;
-  end;
-const
-  MWM_HINTS_FUNCTIONS = 1;
-  MWM_HINTS_DECORATIONS = 2;
-  FuncAll = 1;
-  FuncResize = 2;
-  FuncMove = 4;
-  FuncMinimize = 8;
-  FuncMaximize = 16;
-  FuncClose = 32;
-  DecorAll = 1;
-  DecorBorder = 2;
-  DecorResizeH = 4;
-  DecorTitle = 8;
-  DecorMenu = 16;
-  DecorMinimize = 32;
-  DecorMaximize = 64;
-var
-  PropType: TAtom;
-  PropFormat: LongInt;
-  PropItemCount, PropBytesAfter: LongWord;
-  Hints: PMotifWmHints;
-  NewHints: TMotifWmHints;
-  lWindow: TWindow;
-  lWindowInfo: TX11WindowInfo;
-begin
-  lWindowInfo := TX11WindowInfo(AWinControl.Handle);
-  lWindow := lWindowInfo.Window;
+class procedure TCDWSCustomForm . UpdateMotifWMHints ( const AWinControl : TWinControl ; CanMaximize : Boolean ):
+    type
+        PMotifWmHints = ^ TMotifWmHints
+        TMotifWmHints = packed record:
+            Flags , Functions , Decorations : LongWord
+            InputMode : LongInt
+            Status : LongWord
+    const
+        MWM_HINTS_FUNCTIONS = 1
+        MWM_HINTS_DECORATIONS = 2
+        FuncAll = 1
+        FuncResize = 2
+        FuncMove = 4
+        FuncMinimize = 8
+        FuncMaximize = 16
+        FuncClose = 32
+        DecorAll = 1
+        DecorBorder = 2
+        DecorResizeH = 4
+        DecorTitle = 8
+        DecorMenu = 16
+        DecorMinimize = 32
+        DecorMaximize = 64
+    var
+        PropType : TAtom
+        PropFormat : LongInt
+        PropItemCount , PropBytesAfter : LongWord
+        Hints : PMotifWmHints
+        NewHints : TMotifWmHints
+        lWindow : TWindow
+        lWindowInfo : TX11WindowInfo
+    lWindowInfo := TX11WindowInfo ( AWinControl . Handle )
+    lWindow := lWindowInfo . Window
 
-  if CDWidgetSet.FWMHints = 0 then
-    CDWidgetSet.FWMHints :=
-      XInternAtom(CDWidgetSet.FDisplay, '_MOTIF_WM_HINTS', False);
+    if CDWidgetSet . FWMHints = 0 then:
+        CDWidgetSet . FWMHints := XInternAtom ( CDWidgetSet . FDisplay , '_MOTIF_WM_HINTS' , False )
 
-  XGetWindowProperty(CDWidgetSet.FDisplay, lWindow,
-    CDWidgetSet.FWMHints, 0, 5, False, AnyPropertyType, @PropType,
-    @PropFormat, @PropItemCount, @PropBytesAfter, @Hints);
+    XGetWindowProperty ( CDWidgetSet . FDisplay , lWindow , CDWidgetSet . FWMHints , 0 , 5 , False , AnyPropertyType , @ PropType , @ PropFormat , @ PropItemCount , @ PropBytesAfter , @ Hints )
 
-  NewHints.Flags := MWM_HINTS_FUNCTIONS or MWM_HINTS_DECORATIONS;
-  NewHints.Functions := FuncResize or FuncMove or FuncMinimize or FuncClose;
+    NewHints . Flags := MWM_HINTS_FUNCTIONS or MWM_HINTS_DECORATIONS
+    NewHints . Functions := FuncResize or FuncMove or FuncMinimize or FuncClose
 
-  if {(woToolWindow in WindowOptions) or (woWindow in WindowOptions) or
-   (woPopup in WindowOptions)}True then
-    NewHints.Decorations := DecorBorder or DecorTitle or DecorMenu or DecorMinimize
-  else
-    NewHints.Decorations := 0;
-  if CanMaximize then
-  begin
-    NewHints.Functions := NewHints.Functions or FuncMaximize;
-    NewHints.Decorations := NewHints.Decorations or DecorMaximize;
-  end;
+    {(woToolWindow in WindowOptions) or (woWindow in WindowOptions) or
+   (woPopup in WindowOptions)}
+    if True then:
+        NewHints . Decorations := DecorBorder or DecorTitle or DecorMenu or DecorMinimize
+    else:
+        NewHints . Decorations := 0
+    if CanMaximize then:
+        NewHints . Functions := NewHints . Functions or FuncMaximize
+        NewHints . Decorations := NewHints . Decorations or DecorMaximize
 
-  if Assigned(Hints) then
-  begin
-    Hints^.Flags := Hints^.Flags or NewHints.Flags;
-    Hints^.Decorations := NewHints.Decorations;
-    Hints^.Functions := NewHints.Functions;
-  end else
-    Hints := @NewHints;
+    if Assigned ( Hints ) then:
+        Hints ^ . Flags := Hints ^ . Flags or NewHints . Flags
+        Hints ^ . Decorations := NewHints . Decorations
+        Hints ^ . Functions := NewHints . Functions
+    else:
+        Hints := @ NewHints
 
-  XChangeProperty(CDWidgetSet.FDisplay, lWindow,
-    CDWidgetSet.FWMHints, CDWidgetSet.FWMHints,
-    32, PropModeReplace, Pointer(Hints), 5);
-  if Hints <> @NewHints then
-    XFree(Hints);
-end;
+    XChangeProperty ( CDWidgetSet . FDisplay , lWindow , CDWidgetSet . FWMHints , CDWidgetSet . FWMHints , 32 , PropModeReplace , Pointer ( Hints ) , 5 )
+    if Hints <> @ NewHints then:
+        XFree ( Hints )
 
-class procedure TCDWSCustomForm.SetPosition(const AWinControl: TWinControl; const APosition: TPoint);
-var
-  Supplied: PtrInt;
-  SizeHints: PXSizeHints;
+class procedure TCDWSCustomForm . SetPosition ( const AWinControl : TWinControl ; const APosition : TPoint ):
+    var
+        Supplied : PtrInt
+        SizeHints : PXSizeHints
 
-  dx, dy: integer;
-  lx, ly: integer;
-  cw : PWindow;
-  lWindow: TWindow;
-  lWindowInfo: TX11WindowInfo;
-begin
-  lWindowInfo := TX11WindowInfo(AWinControl.Handle);
-  lWindow := lWindowInfo.Window;
+        dx , dy : integer
+        lx , ly : integer
+        cw : PWindow
+        lWindow : TWindow
+        lWindowInfo : TX11WindowInfo
+    lWindowInfo := TX11WindowInfo ( AWinControl . Handle )
+    lWindow := lWindowInfo . Window
 
-  if AWinControl.Parent = nil then
-  begin
-    {$Note This doesn't work yet. I want to position a new window relative to
+    if AWinControl . Parent = nil then:
+        {$Note This doesn't work yet. I want to position a new window relative to
       another window. Used for popup windows, like the TComboBox dropdown. }
-    {$IFDEF DEBUG} writeln('SetPosition with no Parent'); {$ENDIF}
-    lx := APosition.x;
-    ly := APosition.y;
+        {$IFDEF DEBUG}
+        writeln ( 'SetPosition with no Parent' )
+        {$ENDIF}
+        lx := APosition . x
+        ly := APosition . y
 
-    {---------------------------------------------------------------------------
+        {---------------------------------------------------------------------------
     We must not call XTranslate:
     if applied to the root window, this makes X crazy, because it attempts
     to translate the coordinates to themselves.
     If applied to another window, it's wrong, because window position has already
     been determined by LCL
     ---------------------------------------------------------------------------}
-    {XTranslateCoordinates(CDWidgetSet.FDisplay, lWindow,
+        {XTranslateCoordinates(CDWidgetSet.FDisplay, lWindow,
         XDefaultRootWindow(CDWidgetSet.FDisplay),
         lx, ly, @dx, @dy, @cw);
     lx := dx;
     ly := dy;}
-  end
-  else
-  begin
-    {$IFDEF DEBUG} writeln('SetPosition inside parent'); {$ENDIF}
-    lx := APosition.x;
-    ly := APosition.y;
-  end;
-  {$IFDEF DEBUG} Writeln(Format('was (%d,%d) and is now (%d,%d)', [APosition.x, APosition.y, lx, ly])); {$ENDIF}
+    else:
+        {$IFDEF DEBUG}
+        writeln ( 'SetPosition inside parent' )
+        {$ENDIF}
+        lx := APosition . x
+        ly := APosition . y
+    {$IFDEF DEBUG}
+    Writeln ( Format ( 'was (%d,%d) and is now (%d,%d)' , [ APosition . x , APosition . y , lx , ly ] ) )
+    {$ENDIF}
 
-  SizeHints := XAllocSizeHints;
-  XGetWMNormalHints(CDWidgetSet.FDisplay, lWindow, SizeHints, @Supplied);
-  SizeHints^.flags := SizeHints^.flags or PPosition;
-  SizeHints^.x := lx;
-  SizeHints^.y := ly;
-  XSetWMNormalHints(CDWidgetSet.FDisplay, lWindow, SizeHints);
-  XFree(SizeHints);
-  XMoveWindow(CDWidgetSet.FDisplay, lWindow, lx, ly);
-end;
+    SizeHints := XAllocSizeHints
+    XGetWMNormalHints ( CDWidgetSet . FDisplay , lWindow , SizeHints , @ Supplied )
+    SizeHints ^ . flags := SizeHints ^ . flags or PPosition
+    SizeHints ^ . x := lx
+    SizeHints ^ . y := ly
+    XSetWMNormalHints ( CDWidgetSet . FDisplay , lWindow , SizeHints )
+    XFree ( SizeHints )
+    XMoveWindow ( CDWidgetSet . FDisplay , lWindow , lx , ly )
 
-class procedure TCDWSCustomForm.SetSize(const AWinControl: TWinControl; const ASize: TSize);
-var
-  ChangeMask: Cardinal;
-  Changes: TXWindowChanges;
-  lWindow: TWindow;
-  lWindowInfo: TX11WindowInfo;
-begin
-  lWindowInfo := TX11WindowInfo(AWinControl.Handle);
-  lWindow := lWindowInfo.Window;
+class procedure TCDWSCustomForm . SetSize ( const AWinControl : TWinControl ; const ASize : TSize ):
+    var
+        ChangeMask : Cardinal
+        Changes : TXWindowChanges
+        lWindow : TWindow
+        lWindowInfo : TX11WindowInfo
+    lWindowInfo := TX11WindowInfo ( AWinControl . Handle )
+    lWindow := lWindowInfo . Window
 
-  ChangeMask := CWWidth or CWHeight;
-  Changes.Width := ASize.cx;
-  Changes.Height := ASize.cy;
+    ChangeMask := CWWidth or CWHeight
+    Changes . Width := ASize . cx
+    Changes . Height := ASize . cy
 
-  if ChangeMask <> 0 then
-    XConfigureWindow(CDWidgetSet.FDisplay, lWindow, ChangeMask, @Changes);
-end;
+    if ChangeMask <> 0 then:
+        XConfigureWindow ( CDWidgetSet . FDisplay , lWindow , ChangeMask , @ Changes )
 
-class procedure TCDWSCustomForm.SetMinMaxSize(const AWinControl: TWinControl; const AMinSize, AMaxSize: TSize);
-var
-  Supplied: PtrInt;
-  SizeHints: PXSizeHints;
-  CanMaximize: Boolean;
-  lWindow: TWindow;
-  lWindowInfo: TX11WindowInfo;
-begin
-  lWindowInfo := TX11WindowInfo(AWinControl.Handle);
-  lWindow := lWindowInfo.Window;
+class procedure TCDWSCustomForm . SetMinMaxSize ( const AWinControl : TWinControl ; const AMinSize , AMaxSize : TSize ):
+    var
+        Supplied : PtrInt
+        SizeHints : PXSizeHints
+        CanMaximize : Boolean
+        lWindow : TWindow
+        lWindowInfo : TX11WindowInfo
+    lWindowInfo := TX11WindowInfo ( AWinControl . Handle )
+    lWindow := lWindowInfo . Window
 
-  CanMaximize := (AMaxSize.cx = 0) or (AMaxSize.cy = 0) or
-    (AMaxSize.cx > AMinSize.cx) or (AMaxSize.cy > AMinSize.cy);
-  UpdateMotifWMHints(AWinControl, CanMaximize);
+    CanMaximize := ( AMaxSize . cx = 0 ) or ( AMaxSize . cy = 0 ) or ( AMaxSize . cx > AMinSize . cx ) or ( AMaxSize . cy > AMinSize . cy )
+    UpdateMotifWMHints ( AWinControl , CanMaximize )
 
-  SizeHints := XAllocSizeHints;
-  XGetWMNormalHints(CDWidgetSet.FDisplay, lWindow, SizeHints, @Supplied);
-  with SizeHints^ do
-  begin
-    if (AMinSize.cx > 0) or (AMinSize.cy > 0) then
-    begin
-      flags := flags or PMinSize;
-      min_width := AMinSize.cx;
-      min_height := AMinSize.cy;
-    end else
-      flags := flags and not PMinSize;
+    SizeHints := XAllocSizeHints
+    XGetWMNormalHints ( CDWidgetSet . FDisplay , lWindow , SizeHints , @ Supplied )
+    with SizeHints ^ do:
+        if ( AMinSize . cx > 0 ) or ( AMinSize . cy > 0 ) then:
+            flags := flags or PMinSize
+            min_width := AMinSize . cx
+            min_height := AMinSize . cy
+        else:
+            flags := flags and not PMinSize
 
-    if (AMaxSize.cx > 0) or (AMaxSize.cy > 0) then
-    begin
-      flags := flags or PMaxSize;
-      if AMaxSize.cx > 0 then
-        max_width := AMaxSize.cx
-      else
-        max_width := 32767;
-      if AMaxSize.cy > 0 then
-        max_height := AMaxSize.cy
-      else
-        max_height := 32767;
-    end else
-      flags := flags and not PMaxSize;
-  end;
+        if ( AMaxSize . cx > 0 ) or ( AMaxSize . cy > 0 ) then:
+            flags := flags or PMaxSize
+            if AMaxSize . cx > 0 then:
+                max_width := AMaxSize . cx
+            else:
+                max_width := 32767
+            if AMaxSize . cy > 0 then:
+                max_height := AMaxSize . cy
+            else:
+                max_height := 32767
+        else:
+            flags := flags and not PMaxSize
 
-  XSetWMNormalHints(CDWidgetSet.FDisplay, lWindow, SizeHints);
-  XFree(SizeHints);
-end;
+    XSetWMNormalHints ( CDWidgetSet . FDisplay , lWindow , SizeHints )
+    XFree ( SizeHints )
 
-class procedure TCDWSCustomForm.CreateX11Canvas(AWindowInfo: TX11WindowInfo);
-var
-  DummyWnd: PWindow;
-  DummyInt: LongInt;
-  GCValues: XLib.TXGCValues;
-  FWidth, FHeight: Integer;
-begin
-  XGetGeometry(CDWidgetSet.FDisplay, AWindowInfo.Window, @DummyWnd, @DummyInt, @DummyInt,
-    @FWidth, @FHeight, @DummyInt, @DummyInt);
+class procedure TCDWSCustomForm . CreateX11Canvas ( AWindowInfo : TX11WindowInfo ):
+    var
+        DummyWnd : PWindow
+        DummyInt : LongInt
+        GCValues : XLib . TXGCValues
+        FWidth , FHeight : Integer
+    XGetGeometry ( CDWidgetSet . FDisplay , AWindowInfo . Window , @ DummyWnd , @ DummyInt , @ DummyInt , @ FWidth , @ FHeight , @ DummyInt , @ DummyInt )
 
-  GCValues.graphics_exposures := 0;
-  AWindowInfo.GC := XCreateGC(CDWidgetSet.FDisplay, AWindowInfo.Window, GCGraphicsExposures, @GCValues);
-  {$ifdef CD_X11_SmartPaint}
-  AWindowInfo.Valid:= False; // Need Paint
-  AWindowInfo.Moved:= False; // And not move
-  {$endif}
-//  if not Assigned(GC) then
-//    raise EX11Error.Create(SGCCreationFailed);
+    GCValues . graphics_exposures := 0
+    AWindowInfo . GC := XCreateGC ( CDWidgetSet . FDisplay , AWindowInfo . Window , GCGraphicsExposures , @ GCValues )
+    {$ifdef CD_X11_SmartPaint}
+    // Need Paint
+    AWindowInfo . Valid := False ; AWindowInfo . Moved := False
+    // And not move
+    {$endif}
+    //  if not Assigned(GC) then
+    //    raise EX11Error.Create(SGCCreationFailed);
 
-//  XSetLineAttributes(GFApplication.Handle, GC, 0,
-//    LineSolid, CapNotLast, JoinMiter);
+    //  XSetLineAttributes(GFApplication.Handle, GC, 0,
+    //    LineSolid, CapNotLast, JoinMiter);
 
-//  FFont := AFont;
-//  FXftDraw := XftDrawCreate(CDWidgetSet.FDisplay, AWindowInfo.Window,
-//    XDefaultVisual(CDWidgetSet.FDisplay, XDefaultScreen(CDWidgetSet.FDisplay)),
-//    XDefaultColormap(CDWidgetSet.FDisplay, XDefaultScreen(CDWidgetSet.FDisplay)));
+    //  FFont := AFont;
+    //  FXftDraw := XftDrawCreate(CDWidgetSet.FDisplay, AWindowInfo.Window,
+    //    XDefaultVisual(CDWidgetSet.FDisplay, XDefaultScreen(CDWidgetSet.FDisplay)),
+    //    XDefaultColormap(CDWidgetSet.FDisplay, XDefaultScreen(CDWidgetSet.FDisplay)));
 
-//  FRegion := XCreateRegion;
-//  Resized(Width, Height);	// Set up a proper clipping region
+    //  FRegion := XCreateRegion;
+    //  Resized(Width, Height);	// Set up a proper clipping region
 
-  //
+    //
 
-{  XGetWindowAttributes(CDWidgetSet.FDisplay, AWindowInfo.Window, @Attr);
+    {  XGetWindowAttributes(CDWidgetSet.FDisplay, AWindowInfo.Window, @Attr);
   FVisual := Attr.Visual;
 
   case Attr.Depth of
@@ -244,7 +224,6 @@ begin
     PixelFormat.GreenMask := Visual^.green_mask;
     PixelFormat.BlueMask  := Visual^.blue_mask;
   end;}
-end;
 
 (*
  * Error handling.
@@ -263,61 +242,54 @@ static int ErrorFlag = 0;
 
  Because XPutImage is so slow as to be unusable, we will always try to use XShmPutImage
 }
-class procedure TCDWSCustomForm.DrawRawImageToGC(ARawImage: TRawImage;
-  ADestWindowInfo: TX11WindowInfo; ADestX, ADestY, ADestWidth, ADestHeight: Integer);
-var
-  UsePutImage: Boolean = False;
-  major, minor, ignore: cint;
-  {$IFDEF VerboseCDPaintProfiler}
-  lTimeStart: TDateTime;
-  {$ENDIF}
-  pixmaps: cint;
-begin
-  {$IFDEF VerboseCDPaintProfiler}
-  lTimeStart := NowUTC();
-  {$ENDIF}
+class procedure TCDWSCustomForm . DrawRawImageToGC ( ARawImage : TRawImage ; ADestWindowInfo : TX11WindowInfo ; ADestX , ADestY , ADestWidth , ADestHeight : Integer ):
+    var
+        UsePutImage : Boolean = False
+        major , minor , ignore : cint
+        {$IFDEF VerboseCDPaintProfiler}
+        lTimeStart : TDateTime
+        {$ENDIF}
+        pixmaps : cint
+    {$IFDEF VerboseCDPaintProfiler}
+    lTimeStart := NowUTC ( )
+    {$ENDIF}
 
-  // First check if XShm is available
-  UsePutImage := True;
-{  if not XQueryExtension(CDWidgetSet.FDisplay, 'MIT-SHM', @ignore, @ignore, @ignore) then UsePutImage := True
+    // First check if XShm is available
+    UsePutImage := True
+    {  if not XQueryExtension(CDWidgetSet.FDisplay, 'MIT-SHM', @ignore, @ignore, @ignore) then UsePutImage := True
   else if not XShmQueryVersion(CDWidgetSet.FDisplay, @major, @minor, @pixmaps) then UsePutImage := True;
   if pixmaps <> 2 then UsePutImage := True;}
 
-  if UsePutImage then DrawRawImageToGC_XPutImage(ARawImage, ADestWindowInfo, ADestX, ADestY, ADestWidth, ADestHeight)
-  else DrawRawImageToGC_XShmPutImage(ARawImage, ADestWindowInfo, ADestX, ADestY, ADestWidth, ADestHeight);
+    if UsePutImage then:
+        DrawRawImageToGC_XPutImage ( ARawImage , ADestWindowInfo , ADestX , ADestY , ADestWidth , ADestHeight )
+    else:
+        DrawRawImageToGC_XShmPutImage ( ARawImage , ADestWindowInfo , ADestX , ADestY , ADestWidth , ADestHeight )
 
-  {$IFDEF VerboseCDPaintProfiler}
-  DebugLn(Format('[TCDWSCustomForm.DrawRawImageToGC] Paint duration: %d ms', [DateTimeToMilliseconds(NowUTC() - lTimeStart)]));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseCDPaintProfiler}
+    DebugLn ( Format ( '[TCDWSCustomForm.DrawRawImageToGC] Paint duration: %d ms' , [ DateTimeToMilliseconds ( NowUTC ( ) - lTimeStart ) ] ) )
+    {$ENDIF}
 
 // XShm tutorial:
 // http://personales.mundivia.es/jap/xshm.htm
-class function TCDWSCustomForm.alloc_xshm_image(dpy: PDisplay; vis: PVisual;
-  width, height, depth: Integer; out shminfo: TXShmSegmentInfo): PXImage;
-var
-  img: XLib.PXImage;
-  ctx: TGC;
-begin
-  Result := nil;
+class function TCDWSCustomForm . alloc_xshm_image ( dpy : PDisplay ; vis : PVisual ; width , height , depth : Integer ; out shminfo : TXShmSegmentInfo ) : PXImage:
+    var
+        img : XLib . PXImage
+        ctx : TGC
+    Result := nil
 
-  {
+    {
   * We have to do a _lot_ of error checking here to be sure we can
   * really use the XSHM extension.  It seems different servers trigger
   * errors at different points if the extension won't work.  Therefore
   * we have to be very careful...
   }
 
-  img := XShmCreateImage(dpy, vis, depth,
-                        ZPixmap, nil, @shminfo,
-                        width, height );
-  if (img = nil) then
-  begin
-   DebugLn('XShmCreateImage failed!');
-   Exit;
-  end;
+    img := XShmCreateImage ( dpy , vis , depth , ZPixmap , nil , @ shminfo , width , height )
+    if ( img = nil ) then:
+        DebugLn ( 'XShmCreateImage failed!' )
+        Exit
 
-(*  shminfo.shmid := shmget( IPC_PRIVATE, img^.bytes_per_line
+    (*  shminfo.shmid := shmget( IPC_PRIVATE, img^.bytes_per_line
   		       * img->height, IPC_CREAT or 0777 );
   if (shminfo.shmid < 0) then
   begin
@@ -356,7 +328,7 @@ begin
 
   shmctl( shminfo.shmid, IPC_RMID, 0 ); // nobody else needs it*)*)
 
-(*#ifdef OPTIONAL_PART
+    (*#ifdef OPTIONAL_PART
    /* An error may still occur upon the first XShmPutImage.  So it's a */
    /* good idea to test it here.  However, we need a window to put the */
    /* image into, etc.... */
@@ -376,66 +348,56 @@ begin
    }
 #endif*)
 
-  Result := img;
-end;
+    Result := img
 
-class procedure TCDWSCustomForm.destroy_xshm_image(img: PXImage; var shminfo: TXShmSegmentInfo);
-begin
-   XShmDetach(CDWidgetSet.FDisplay, @shminfo );
-   XDestroyImage( img );
-//   shmdt( shminfo.shmaddr );
-end;
+class procedure TCDWSCustomForm . destroy_xshm_image ( img : PXImage ; var shminfo : TXShmSegmentInfo ):
+    XShmDetach ( CDWidgetSet . FDisplay , @ shminfo )
+    XDestroyImage ( img )
+    //   shmdt( shminfo.shmaddr );
 
-class procedure TCDWSCustomForm.DrawRawImageToGC_XShmPutImage(ARawImage: TRawImage;
-  ADestWindowInfo: TX11WindowInfo; ADestX, ADestY, ADestWidth, ADestHeight: Integer);
-var
-  img: XLib.PXImage;
-  shminfo: TXShmSegmentInfo;
-begin
-  // make shared XImage
-  img := alloc_xshm_image(CDWidgetSet.FDisplay, ADestWindowInfo.Attr.visual, ADestWidth, ADestHeight, ADestWindowInfo.ColorDepth, shminfo);
-  if (img = nil) then
-  begin
-    DebugLn('[TCDWSCustomForm.DrawRawImageToGC_XShmPutImage] couldn''t allocate shared XImage');
-    Exit;
-  end;
+class procedure TCDWSCustomForm . DrawRawImageToGC_XShmPutImage ( ARawImage : TRawImage ; ADestWindowInfo : TX11WindowInfo ; ADestX , ADestY , ADestWidth , ADestHeight : Integer ):
+    var
+        img : XLib . PXImage
+        shminfo : TXShmSegmentInfo
+    // make shared XImage
+    img := alloc_xshm_image ( CDWidgetSet . FDisplay , ADestWindowInfo . Attr . visual , ADestWidth , ADestHeight , ADestWindowInfo . ColorDepth , shminfo )
+    if ( img = nil ) then:
+        DebugLn ( '[TCDWSCustomForm.DrawRawImageToGC_XShmPutImage] couldn''t allocate shared XImage' )
+        Exit
 
-  // Now you can render into the img->data buffer
-  // ???
+    // Now you can render into the img->data buffer
+    // ???
 
-  // Draw the image in the window
-  XShmPutImage(CDWidgetSet.FDisplay, ADestWindowInfo.Window, ADestWindowInfo.GC,
-    img, 0, 0, ADestX, ADestY, ADestWidth, ADestHeight, False);
+    // Draw the image in the window
+    XShmPutImage ( CDWidgetSet . FDisplay , ADestWindowInfo . Window , ADestWindowInfo . GC , img , 0 , 0 , ADestX , ADestY , ADestWidth , ADestHeight , False )
 
-  // Destroy image
-  destroy_xshm_image(img, shminfo);
-end;
+    // Destroy image
+    destroy_xshm_image ( img , shminfo )
 
-class procedure TCDWSCustomForm.DrawRawImageToGC_XPutImage(ARawImage: TRawImage;
-  ADestWindowInfo: TX11WindowInfo; ADestX, ADestY, ADestWidth, ADestHeight: Integer);
-var
-  Image: XLib.PXImage;
-  XImage: XLib.TXImage;
-  lScanlineSize: cint;
-  lScreen: cint;
-  lVisual: PVisual;
-  lDepth: cint;
-begin
-  lScanlineSize := (ADestWindowInfo.Canvas.Width*ADestWindowInfo.ColorDepth) div 8;
-  lScreen := DefaultScreen(CDWidgetSet.FDisplay);
-  lVisual := {DefaultVisual(CDWidgetSet.FDisplay, lScreen); //} ADestWindowInfo.Attr.Visual;
-  lDepth := ADestWindowInfo.ColorDepth;
+class procedure TCDWSCustomForm . DrawRawImageToGC_XPutImage ( ARawImage : TRawImage ; ADestWindowInfo : TX11WindowInfo ; ADestX , ADestY , ADestWidth , ADestHeight : Integer ):
+    var
+        Image : XLib . PXImage
+        XImage : XLib . TXImage
+        lScanlineSize : cint
+        lScreen : cint
+        lVisual : PVisual
+        lDepth : cint
+    lScanlineSize := ( ADestWindowInfo . Canvas . Width * ADestWindowInfo . ColorDepth ) div 8
+    lScreen := DefaultScreen ( CDWidgetSet . FDisplay )
+    {DefaultVisual(CDWidgetSet.FDisplay, lScreen); //}
+    lVisual := ADestWindowInfo . Attr . Visual
+    lDepth := ADestWindowInfo . ColorDepth
 
-  XImage.Width := ADestWidth;
-  XImage.Height := ADestHeight;
-  XImage.xoffset        := 0;
-  XImage.obdata         := #0;
-  XImage.byte_order     := LSBFirst;
-  XImage.bitmap_bit_order := MSBFirst;
-  XImage.bitmap_pad     := 32;
-  XImage.bytes_per_line := 0;
+    XImage . Width := ADestWidth
+    XImage . Height := ADestHeight
+    XImage . xoffset := 0
+    XImage . obdata := #0
+    XImage . byte_order := LSBFirst
+    XImage . bitmap_bit_order := MSBFirst
+    XImage . bitmap_pad := 32
+    XImage . bytes_per_line := 0
 
-  {     if acolordepth = 1 then
+    {     if acolordepth = 1 then
        begin
          format         := XYBitmap;
          bitmap_unit    := 8;
@@ -447,113 +409,91 @@ begin
        end
       else
     begin}
-  XImage.format      := ZPixmap;
-  XImage.bitmap_unit := 32;
+    XImage . format := ZPixmap
+    XImage . bitmap_unit := 32
 
-  // only truecolor 24/32 displays supported now, otherwise color conversion required!
-  // this must be match for the display !!!
-  XImage.depth := ADestWindowInfo.ColorDepth;
-  XImage.bits_per_pixel := 24;
+    // only truecolor 24/32 displays supported now, otherwise color conversion required!
+    // this must be match for the display !!!
+    XImage . depth := ADestWindowInfo . ColorDepth
+    XImage . bits_per_pixel := 24
 
-  // Pixel mask
-  XImage.red_mask   := lVisual^.red_mask;
-  XImage.green_mask := lVisual^.green_mask;
-  XImage.blue_mask  := lVisual^.blue_mask;
+    // Pixel mask
+    XImage . red_mask := lVisual ^ . red_mask
+    XImage . green_mask := lVisual ^ . green_mask
+    XImage . blue_mask := lVisual ^ . blue_mask
 
-  XImage.Data := PChar(ARawImage.Data);
+    XImage . Data := PChar ( ARawImage . Data )
 
-  XInitImage(@XImage);
+    XInitImage ( @ XImage )
 
-// Create a native Image
-// No idea why but using XCreateImage it ends up using a format which I have no idea which is,
-// and the missmatch criples the image, XInitImage works fine
-//  Image := XCreateImage(CDWidgetSet.FDisplay, lVisual,
-//    lDepth, ZPixmap, 0, PChar(ARawImage.Data),
-//    ADestWidth, ADestHeight, 8, 0);
+    // Create a native Image
+    // No idea why but using XCreateImage it ends up using a format which I have no idea which is,
+    // and the missmatch criples the image, XInitImage works fine
+    //  Image := XCreateImage(CDWidgetSet.FDisplay, lVisual,
+    //    lDepth, ZPixmap, 0, PChar(ARawImage.Data),
+    //    ADestWidth, ADestHeight, 8, 0);
 
-  {$IFDEF VerboseCDForms}
-    DebugLn(Format('[TCDWSCustomForm.DrawRawImageToGC_XPutImage] XImage=%x Data=%x'
-      + ' ColorDepth:%d Width=%d Height=%d ScanlineSize=%d'
-      + ' red_mask=%x green_mask=%x blue_mask=%x',
-      [PtrInt(Image), PtrInt(ARawImage.Data), lDepth,
-       ADestWidth, ADestHeight, lScanlineSize,
-       XImage.red_mask, XImage.green_mask, XImage.blue_mask]));
-  {$ENDIF}
+    {$IFDEF VerboseCDForms}
+    DebugLn ( Format ( '[TCDWSCustomForm.DrawRawImageToGC_XPutImage] XImage=%x Data=%x' + ' ColorDepth:%d Width=%d Height=%d ScanlineSize=%d' + ' red_mask=%x green_mask=%x blue_mask=%x' , [ PtrInt ( Image ) , PtrInt ( ARawImage . Data ) , lDepth , ADestWidth , ADestHeight , lScanlineSize , XImage . red_mask , XImage . green_mask , XImage . blue_mask ] ) )
+    {$ENDIF}
 
-  // Note that XPutImage is slow
-  XPutImage(CDWidgetSet.FDisplay, ADestWindowInfo.Window, ADestWindowInfo.GC,
-    @XImage, 0, 0, ADestX, ADestY, ADestWidth, ADestHeight);
+    // Note that XPutImage is slow
+    XPutImage ( CDWidgetSet . FDisplay , ADestWindowInfo . Window , ADestWindowInfo . GC , @ XImage , 0 , 0 , ADestX , ADestY , ADestWidth , ADestHeight )
 
-  // Free the native image -> Used only together with XCreateImage
-//  Image.data := nil;
-//  XDestroyImage(Image);
-end;
+    // Free the native image -> Used only together with XCreateImage
+    //  Image.data := nil;
+    //  XDestroyImage(Image);
 
-class procedure TCDWSCustomForm.EvKeyPressed(const AWinControl: TWinControl;
-  AWindowInfo: TX11WindowInfo; var Event: TXKeyEvent);
-var
-  lKey: Word;
-  lForm: TCDForm;
-  KeySym: TKeySym;
-  lCurString: String;
-  lCurChar: TUTF8Char;
-  i: Integer;
-  lEndComposing: Boolean;
-begin
-  lForm := TCDForm(AWinControl.Handle);
-  KeySym := StartComposing(Event);
-  lKey := X11KeyToLCLKey(KeySym);
-  CDWidgetset.LastKeySym := KeySym;
-  CDWidgetset.LastKey := lKey;
-  CDWidgetSet.ShiftState := CDWidgetSet.XStateToLCLState(Event.state);
+class procedure TCDWSCustomForm . EvKeyPressed ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ; var Event : TXKeyEvent ):
+    var
+        lKey : Word
+        lForm : TCDForm
+        KeySym : TKeySym
+        lCurString : String
+        lCurChar : TUTF8Char
+        i : Integer
+        lEndComposing : Boolean
+    lForm := TCDForm ( AWinControl . Handle )
+    KeySym := StartComposing ( Event )
+    lKey := X11KeyToLCLKey ( KeySym )
+    CDWidgetset . LastKeySym := KeySym
+    CDWidgetset . LastKey := lKey
+    CDWidgetSet . ShiftState := CDWidgetSet . XStateToLCLState ( Event . state )
 
-  CallbackKeyDown(lForm, lKey);
+    CallbackKeyDown ( lForm , lKey )
 
-  // EndComposing embedded here
-  lEndComposing := CDWidgetset.ComposeStatus <> XLookupNone;
-  lEndComposing := lEndComposing and ((Event.state and (ControlMask or Mod1Mask)) = 0);
-  if lEndComposing then
-  begin
-    for i := 1 to UTF8Length(CDWidgetset.ComposeBuffer) do
-    begin
-      lCurString := CDWidgetset.ComposeBuffer;
-      lCurString := UTF8Copy(lCurString, i, 1);
-      lCurChar := lCurString;
-      CallbackKeyChar(lForm, 0, lCurChar);
-    end;
-  end;
-end;
+    // EndComposing embedded here
+    lEndComposing := CDWidgetset . ComposeStatus <> XLookupNone
+    lEndComposing := lEndComposing and ( ( Event . state and ( ControlMask or Mod1Mask ) ) = 0 )
+    if lEndComposing then:
+        for i := 1 to UTF8Length ( CDWidgetset . ComposeBuffer ) do:
+            lCurString := CDWidgetset . ComposeBuffer
+            lCurString := UTF8Copy ( lCurString , i , 1 )
+            lCurChar := lCurString
+            CallbackKeyChar ( lForm , 0 , lCurChar )
 
-class procedure TCDWSCustomForm.EvKeyReleased(const AWinControl: TWinControl;
-  AWindowInfo: TX11WindowInfo; var Event: TXKeyEvent);
-var
-  lKey: Word;
-  lForm: TCDForm;
-begin
-  // Send back the last pressed key as a KeyUp event
-  lForm := TCDForm(AWinControl.Handle);
+class procedure TCDWSCustomForm . EvKeyReleased ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ; var Event : TXKeyEvent ):
+    var
+        lKey : Word
+        lForm : TCDForm
+    // Send back the last pressed key as a KeyUp event
+    lForm := TCDForm ( AWinControl . Handle )
 
-  lKey := CDWidgetset.LastKey;
-  CDWidgetSet.ShiftState := CDWidgetSet.XStateToLCLState(Event.state);
-  CallbackKeyUp(lForm, lKey);
+    lKey := CDWidgetset . LastKey
+    CDWidgetSet . ShiftState := CDWidgetSet . XStateToLCLState ( Event . state )
+    CallbackKeyUp ( lForm , lKey )
 
-  // Do not call EndComposing, as this would generate duplicate KeyChar events!}
-end;
+    // Do not call EndComposing, as this would generate duplicate KeyChar events!}
 
-class procedure TCDWSCustomForm.EvMousePressed(const AWinControl: TWinControl; AWindowInfo: TX11WindowInfo;
-  var Event: TXButtonEvent);
-var
-  lForm: TCDForm;
-  MouseButton: TMouseButton;
-begin
-  lForm := TCDForm(AWinControl.Handle);
-  if XButtonToMouseButton(Event.button, MouseButton) then
-  begin
-    CallbackMouseDown(lForm, Event.x, Event.y, MouseButton, []);
-  end
-  else
-  begin
-{   if Event.button = 4 then Sum := -1
+class procedure TCDWSCustomForm . EvMousePressed ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ; var Event : TXButtonEvent ):
+    var
+        lForm : TCDForm
+        MouseButton : TMouseButton
+    lForm := TCDForm ( AWinControl . Handle )
+    if XButtonToMouseButton ( Event . button , MouseButton ) then:
+        CallbackMouseDown ( lForm , Event . x , Event . y , MouseButton , [ ] )
+    else:
+        {   if Event.button = 4 then Sum := -1
    else Sum := 1;
 
    // Check for other mouse wheel messages in the queue
@@ -571,208 +511,170 @@ begin
 
    WindowEntry.EvMouseWheel(
     Sum, Point(XEvent.xbutton.x, XEvent.xbutton.y));}
-  end;
-end;
 
-class procedure TCDWSCustomForm.EvMouseReleased(const AWinControl: TWinControl; AWindowInfo: TX11WindowInfo;
-  var Event: TXButtonEvent);
-var
-  lForm: TCDForm;
-  MouseButton: TMouseButton;
-begin
-  lForm := TCDForm(AWinControl.Handle);
-  XButtonToMouseButton(Event.button, MouseButton);
+class procedure TCDWSCustomForm . EvMouseReleased ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ; var Event : TXButtonEvent ):
+    var
+        lForm : TCDForm
+        MouseButton : TMouseButton
+    lForm := TCDForm ( AWinControl . Handle )
+    XButtonToMouseButton ( Event . button , MouseButton )
 
-  { Release events are only for mouse buttons, and not mouse wheel moviments }
-  if (Event.button >= 1) and (Event.button <= 3) then
-  begin
-    CallbackMouseUp(lForm, Event.x, Event.y, MouseButton, []);
-  end;
-end;
+    { Release events are only for mouse buttons, and not mouse wheel moviments }
+    if ( Event . button >= 1 ) and ( Event . button <= 3 ) then:
+        CallbackMouseUp ( lForm , Event . x , Event . y , MouseButton , [ ] )
 
-class procedure TCDWSCustomForm.EvMouseEnter(const AWinControl: TWinControl; AWindowInfo: TX11WindowInfo);
-begin
-end;
+class procedure TCDWSCustomForm . EvMouseEnter ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ):
 
-class procedure TCDWSCustomForm.EvMouseLeave(const AWinControl: TWinControl; AWindowInfo: TX11WindowInfo);
-begin
-end;
+class procedure TCDWSCustomForm . EvMouseLeave ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ):
 
-class procedure TCDWSCustomForm.EvMouseMove(const AWinControl: TWinControl; AWindowInfo: TX11WindowInfo;
-  var Event: TXMotionEvent);
-var
-  lForm: TCDForm;
-{  lTarget: TWinControl;
+class procedure TCDWSCustomForm . EvMouseMove ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ; var Event : TXMotionEvent ):
+    var
+        lForm : TCDForm
+        {  lTarget: TWinControl;
   lEventPos: TPoint;}
-begin
-  lForm := TCDForm(AWinControl.Handle);
-  CallbackMouseMove(lForm, Event.x, Event.y, []);
-{  lTarget := FindControlWhichReceivedEvent(TCustomForm(AWinControl), AWindowInfo.Children, Event.x, Event.y);
+    lForm := TCDForm ( AWinControl . Handle )
+    CallbackMouseMove ( lForm , Event . x , Event . y , [ ] )
+    {  lTarget := FindControlWhichReceivedEvent(TCustomForm(AWinControl), AWindowInfo.Children, Event.x, Event.y);
 
   lEventPos := FormPosToControlPos(lTarget, Event.x, Event.y);
 
   LCLSendMouseMoveMsg(lTarget, lEventPos.x, lEventPos.y, []);}
-end;
 
 // Top-level windows receive LM_ACTIVATE while constrols receive LM_SETFOCUS
 // See http://blogs.msdn.com/b/jfoscoding/archive/2006/08/02/686141.aspx
 // Here we have 1 handle per window, so the X11 backend should only send LM_ACTIVATE
-class procedure TCDWSCustomForm.EvFocusIn(const AWinControl: TWinControl; AWindowInfo: TX11WindowInfo);
-begin
-  LCLSendActivateMsg(AWinControl, WA_ACTIVE, false);
-end;
+class procedure TCDWSCustomForm . EvFocusIn ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ):
+    LCLSendActivateMsg ( AWinControl , WA_ACTIVE , false )
 
-class procedure TCDWSCustomForm.EvFocusOut(const AWinControl: TWinControl; AWindowInfo: TX11WindowInfo);
-begin
-  LCLSendActivateMsg(AWinControl, WA_INACTIVE, false);
-end;
+class procedure TCDWSCustomForm . EvFocusOut ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ):
+    LCLSendActivateMsg ( AWinControl , WA_INACTIVE , false )
 
-class procedure TCDWSCustomForm.EvPaint(const AWinControl: TWinControl; AWindowInfo: TX11WindowInfo);
-var
-  lWidth, lHeight: Integer;
-  lBitmap, lMask: HBITMAP;
-  lRawImage: TRawImage;
-  Event: TXClientMessageEvent;
-  reslt: Integer;
-  {$IFDEF VerboseCDPaintProfiler}
-  lTimeStart, lCDTimeEnd, lNativeTimeStart: TDateTime;
-  lTimeSend: Integer;
-  {$ENDIF}
-begin
-  {$IFDEF VerboseCDPaintProfiler}
-  lTimeStart := NowUTC();
-  {$ENDIF}
-  {$IFDEF VerboseCDForms}
-    DebugLn(Format('[TCDWSCustomForm.EvPaint] AWindowInfo: %x', [PtrInt(AWindowInfo)]));
-  {$ENDIF}
-  if (AWinControl = nil) or (AWindowInfo = nil) then Exit;
+class procedure TCDWSCustomForm . EvPaint ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ):
+    var
+        lWidth , lHeight : Integer
+        lBitmap , lMask : HBITMAP
+        lRawImage : TRawImage
+        Event : TXClientMessageEvent
+        reslt : Integer
+        {$IFDEF VerboseCDPaintProfiler}
+        lTimeStart , lCDTimeEnd , lNativeTimeStart : TDateTime ; lTimeSend : Integer
+        {$ENDIF}
+    {$IFDEF VerboseCDPaintProfiler}
+    lTimeStart := NowUTC ( )
+    {$ENDIF}
+    {$IFDEF VerboseCDForms}
+    DebugLn ( Format ( '[TCDWSCustomForm.EvPaint] AWindowInfo: %x' , [ PtrInt ( AWindowInfo ) ] ) )
+    {$ENDIF}
+    if ( AWinControl = nil ) or ( AWindowInfo = nil ) then:
+        Exit
 
-  lWidth := Round(AWinControl.width);
-  lHeight := Round(AWinControl.height);
+    lWidth := Round ( AWinControl . width )
+    lHeight := Round ( AWinControl . height )
 
-  // Prepare the non-native image and canvas
-  {$IFDEF VerboseCDForms}
-    DebugLn(Format('[TCDWSCustomForm.EvPaint] Visual: Red-Mask: %x Green-Mask: %x Blue-Mask: %x'
-      + ' bits_per_rgb=%d c_class=%d',
-      [AWindowInfo.Attr.visual^.red_mask, AWindowInfo.Attr.visual^.green_mask, AWindowInfo.Attr.visual^.blue_mask,
-       AWindowInfo.Attr.Visual^.bits_per_rgb, AWindowInfo.Attr.Visual^.c_class]));
-   { c_class values:
+    // Prepare the non-native image and canvas
+    {$IFDEF VerboseCDForms}
+    DebugLn ( Format ( '[TCDWSCustomForm.EvPaint] Visual: Red-Mask: %x Green-Mask: %x Blue-Mask: %x' + ' bits_per_rgb=%d c_class=%d' , [ AWindowInfo . Attr . visual ^ . red_mask , AWindowInfo . Attr . visual ^ . green_mask , AWindowInfo . Attr . visual ^ . blue_mask , AWindowInfo . Attr . Visual ^ . bits_per_rgb , AWindowInfo . Attr . Visual ^ . c_class ] ) )
+    { c_class values:
    StaticGray = 0;
    GrayScale = 1;
    StaticColor = 2;
    PseudoColor = 3;
    TrueColor = 4;
    DirectColor = 5;}
-  {$ENDIF}
-
-  {$ifdef CD_X11_SmartPaint}
-  if AWindowInfo.InvalidateRequestedInAnyControl then AWindowInfo.Valid:= False;
-  if (not AWindowInfo.Moved) or (not AWindowInfo.Valid) then begin // we're here just because a Move. We don't need to repaint
-    UpdateControlLazImageAndCanvas(AWindowInfo.Image, AWindowInfo.Canvas, lWidth, lHeight, clfBGR24);
-    RenderForm(AWindowInfo.Image, AWindowInfo.Canvas, TCustomForm(AWinControl));
-  end;
-  {$else}
-  UpdateControlLazImageAndCanvas(AWindowInfo.Image, AWindowInfo.Canvas, lWidth, lHeight, clfBGR24);
-
-  RenderForm(AWindowInfo.Image, AWindowInfo.Canvas, TCustomForm(AWinControl));
-  {$endif}
-
-  {$IFDEF VerboseCDPaintProfiler}
-  lCDTimeEnd := NowUTC();
-  lNativeTimeStart := NowUTC();
-  {$ENDIF}
-
-  {$ifdef CD_X11_NewNativePaint}
-  // if not already done, send a message to X
-  if CDWidgetSet.CheckInvalidateWindowForX(AWindowInfo.Window) then
-  begin
-    FillChar(Event,sizeof(Event),0);
-    Event._type:= ClientMessage;
-    Event.display:=CDWidgetSet.FDisplay;
-    Event.window:=AWindowInfo.Window;
-    Event.message_type:= CDWidgetSet.FWMPaint;
-    Event.format:= 32; // Must hold a culong for TXID
-    Event.data.l[0]:= AWindowInfo.Window;
-    {$IFDEF VerboseCDPaintProfiler}
-    Event.data.l[1]:= DateTimeToMilliseconds(Now());
     {$ENDIF}
-    reslt := XSendEvent(CDWidgetSet.FDisplay,AWindowInfo.Window,{Propagate=}True,0,@Event);
-    // Painting will carried out from main event loop
-  end;
-  {$else}
-  // Now render it into the control
-  AWindowInfo.Image.GetRawImage(lRawImage);
-  DrawRawImageToGC(lRawImage, AWindowInfo, 0, 0, lWidth, lHeight);
-  {$endif}
 
-  {$IFDEF VerboseCDPaintProfiler}
-  DebugLn(Format('[TCDWSCustomForm.EvPaint] Total Paint duration: %d ms of this CustomDrawn: %d ms Native: %d',
-    [DateTimeToMilliseconds(NowUTC() - lTimeStart),
-     DateTimeToMilliseconds(lCDTimeEnd - lTimeStart),
-     DateTimeToMilliseconds(NowUTC() - lNativeTimeStart)
-    ]));
-  {$ENDIF}
-end;
-
-class procedure TCDWSCustomForm.EvPaintEx(const AWinControl: TWinControl;
-  AWindowInfo: TX11WindowInfo);
-var
-  lWidth, lHeight: Integer;
-  lRawImage: TRawImage;
-  reslt: integer;
-begin
-  lWidth := Round(AWinControl.width);
-  lHeight := Round(AWinControl.height);
-  AWindowInfo.Image.GetRawImage(lRawImage);
-  DrawRawImageToGC(lRawImage, AWindowInfo, 0, 0, lWidth, lHeight);
-end;
-
-class procedure TCDWSCustomForm.EvConfigureNotify(const AWinControl: TWinControl; AWindowInfo: TX11WindowInfo;
-  var Event: TXConfigureEvent);
-begin
-  // Without this while, it will get stuck in a loop resizing endlessly
-  while XCheckTypedWindowEvent(CDWidgetset.FDisplay, AWindowInfo.Window, X.ConfigureNotify, @Event) do;
-
-  {$ifdef VerboseCDEvents}
-  DebugLn(Format('LCL-CustomDrawn-X11: X11 event received: %s X=%d Y=%d', [GetXEventName(Event._type), Event.x, Event.y]));
-  {$endif}
-
-  // Move event
-  if (Event.x <> AWinControl.Left) or (Event.y <> AWinControl.Top) then
-  begin
     {$ifdef CD_X11_SmartPaint}
-    AWindowInfo.Moved:= True; // doesn't need full painting
-    {$endif}
-    LCLSendMoveMsg(AWinControl, Event.x, Event.y);
-  end;
-  // Size event
-  if (Event.Width <> AWinControl.Width) or (Event.Height <> AWinControl.Height) then
-  begin
-    {$ifdef CD_X11_SmartPaint}
-    AWindowInfo.Valid:= False; // Needs full Painting
-    {$endif}
-    //SIZENORMAL, SIZEICONIC, SIZEFULLSCREEN, SIZEZOOMSHOW, SIZEZOOMHIDE.
-    LCLSendSizeMsg(AWinControl, Event.Width, Event.Height, SIZENORMAL);
+    if AWindowInfo . InvalidateRequestedInAnyControl then:
+        AWindowInfo . Valid := False
+    if ( not AWindowInfo . Moved ) or ( not AWindowInfo . Valid ) then:
+        // we're here just because a Move. We don't need to repaint
+        UpdateControlLazImageAndCanvas ( AWindowInfo . Image , AWindowInfo . Canvas , lWidth , lHeight , clfBGR24 )
+        RenderForm ( AWindowInfo . Image , AWindowInfo . Canvas , TCustomForm ( AWinControl ) )
+    {$else}
+    UpdateControlLazImageAndCanvas ( AWindowInfo . Image , AWindowInfo . Canvas , lWidth , lHeight , clfBGR24 )
 
-    //    TX11Canvas(Canvas).Resized(ClientWidth, ClientHeight); seams unnecessary here
-  end;
-end;
+    RenderForm ( AWindowInfo . Image , AWindowInfo . Canvas , TCustomForm ( AWinControl ) )
+    {$endif}
 
-class procedure TCDWSCustomForm.EvClientMessage(const AWinControl: TWinControl;
-  AWindowInfo: TX11WindowInfo; var Event: TXClientMessageEvent);
-begin
-  if Event.message_type = CDWidgetset.FWMProtocols then
-  begin
-    if Event.Data.l[0] = CDWidgetset.FWMDeleteWindow then
-    begin
-      // Message results : 0 - do nothing, 1 - destroy window (felipe: is this comment correct? taken from lcl-cocoa)
-      {--------------------------------------------------------
+    {$IFDEF VerboseCDPaintProfiler}
+    lCDTimeEnd := NowUTC ( )
+    lNativeTimeStart := NowUTC ( )
+    {$ENDIF}
+
+    {$ifdef CD_X11_NewNativePaint}
+    // if not already done, send a message to X
+    if CDWidgetSet . CheckInvalidateWindowForX ( AWindowInfo . Window ) then:
+        FillChar ( Event , sizeof ( Event ) , 0 )
+        Event . _type := ClientMessage
+        Event . display := CDWidgetSet . FDisplay
+        Event . window := AWindowInfo . Window
+        Event . message_type := CDWidgetSet . FWMPaint
+        Event . format := 32
+        // Must hold a culong for TXID
+        Event . data . l [ 0 ] := AWindowInfo . Window
+        {$IFDEF VerboseCDPaintProfiler}
+        Event . data . l [ 1 ] := DateTimeToMilliseconds ( Now ( ) )
+        {$ENDIF}
+        {Propagate=}
+        reslt := XSendEvent ( CDWidgetSet . FDisplay , AWindowInfo . Window , True , 0 , @ Event )
+        // Painting will carried out from main event loop
+    {$else}
+    // Now render it into the control
+    AWindowInfo . Image . GetRawImage ( lRawImage )
+    DrawRawImageToGC ( lRawImage , AWindowInfo , 0 , 0 , lWidth , lHeight )
+    {$endif}
+
+    {$IFDEF VerboseCDPaintProfiler}
+    DebugLn ( Format ( '[TCDWSCustomForm.EvPaint] Total Paint duration: %d ms of this CustomDrawn: %d ms Native: %d' , [ DateTimeToMilliseconds ( NowUTC ( ) - lTimeStart ) , DateTimeToMilliseconds ( lCDTimeEnd - lTimeStart ) , DateTimeToMilliseconds ( NowUTC ( ) - lNativeTimeStart ) ] ) )
+    {$ENDIF}
+
+class procedure TCDWSCustomForm . EvPaintEx ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ):
+    var
+        lWidth , lHeight : Integer
+        lRawImage : TRawImage
+        reslt : integer
+    lWidth := Round ( AWinControl . width )
+    lHeight := Round ( AWinControl . height )
+    AWindowInfo . Image . GetRawImage ( lRawImage )
+    DrawRawImageToGC ( lRawImage , AWindowInfo , 0 , 0 , lWidth , lHeight )
+
+class procedure TCDWSCustomForm . EvConfigureNotify ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ; var Event : TXConfigureEvent ):
+    // Without this while, it will get stuck in a loop resizing endlessly
+    while XCheckTypedWindowEvent ( CDWidgetset . FDisplay , AWindowInfo . Window , X . ConfigureNotify , @ Event ) do:
+
+    {$ifdef VerboseCDEvents}
+    DebugLn ( Format ( 'LCL-CustomDrawn-X11: X11 event received: %s X=%d Y=%d' , [ GetXEventName ( Event . _type ) , Event . x , Event . y ] ) )
+    {$endif}
+
+    // Move event
+    if ( Event . x <> AWinControl . Left ) or ( Event . y <> AWinControl . Top ) then:
+        {$ifdef CD_X11_SmartPaint}
+        AWindowInfo . Moved := True
+        // doesn't need full painting
+        {$endif}
+        LCLSendMoveMsg ( AWinControl , Event . x , Event . y )
+    // Size event
+    if ( Event . Width <> AWinControl . Width ) or ( Event . Height <> AWinControl . Height ) then:
+        {$ifdef CD_X11_SmartPaint}
+        AWindowInfo . Valid := False
+        // Needs full Painting
+        {$endif}
+        //SIZENORMAL, SIZEICONIC, SIZEFULLSCREEN, SIZEZOOMSHOW, SIZEZOOMHIDE.
+        LCLSendSizeMsg ( AWinControl , Event . Width , Event . Height , SIZENORMAL )
+
+        //    TX11Canvas(Canvas).Resized(ClientWidth, ClientHeight); seams unnecessary here
+
+class procedure TCDWSCustomForm . EvClientMessage ( const AWinControl : TWinControl ; AWindowInfo : TX11WindowInfo ; var Event : TXClientMessageEvent ):
+    if Event . message_type = CDWidgetset . FWMProtocols then:
+        if Event . Data . l [ 0 ] = CDWidgetset . FWMDeleteWindow then:
+            // Message results : 0 - do nothing, 1 - destroy window (felipe: is this comment correct? taken from lcl-cocoa)
+            {--------------------------------------------------------
       LCLSendCloseQueryMsg sends the message to TCustomForm.WMCloseQuery which
       performs the close actions (query included) and always returns 0
       No way to know here if the close action will actually be performed.
       -----------------------------------------------------------------------}
-      LCLSendCloseQueryMsg(AWinControl);
-      {----------------------------------------------------------------------
+            LCLSendCloseQueryMsg ( AWinControl )
+            {----------------------------------------------------------------------
       No need to call LCLSendCloseUpMsg, because the form has already been closed,
       if allowed by CanClose.
       We can't ask X to destroy the window, because we don't know if CanClose was
@@ -781,52 +683,49 @@ begin
       to process. Either we implement AppTerminate, or we take yhe lazy
       path and let the window be destroyed by the WM when the application terminates.
       --------------------------------------------------------------------------}
-      (*if {CanClose} True then // CanClose is returning false -> ToDo: find out why
+            (*if {CanClose} True then // CanClose is returning false -> ToDo: find out why
       begin
         LCLSendCloseUpMsg(AWinControl);
         XDestroyWindow(CDWidgetset.FDisplay, AWinControl.Handle);
       end;*)
-    end
-    else
-      DebugLn(Format('LCL-CustomDrawn-X11: Unknown client protocol message: %d', [Event.Data.l[0]]));
-  end
-  else
-    DebugLn(Format('LCL-CustomDrawn-X11: Unknown client message: %d', [Event.message_type]));
-end;
+        else:
+            DebugLn ( Format ( 'LCL-CustomDrawn-X11: Unknown client protocol message: %d' , [ Event . Data . l [ 0 ] ] ) )
+    else:
+        DebugLn ( Format ( 'LCL-CustomDrawn-X11: Unknown client message: %d' , [ Event . message_type ] ) )
 
-class function TCDWSCustomForm.StartComposing(const Event: TXKeyEvent): TKeySym;
-var
-  len: integer;
-begin
-  SetLength(CDWidgetset.ComposeBuffer, 20);
-  // Xutf8LookupString returns the size of FComposeBuffer in bytes.
-  len := Xutf8LookupString(CDWidgetset.InputContext, @Event, @CDWidgetset.ComposeBuffer[1],
-      Length(CDWidgetset.ComposeBuffer), @Result, @CDWidgetset.ComposeStatus);
-  SetLength(CDWidgetset.ComposeBuffer, len);
+class function TCDWSCustomForm . StartComposing ( const Event : TXKeyEvent ) : TKeySym:
+    var
+        len : integer
+    SetLength ( CDWidgetset . ComposeBuffer , 20 )
+    // Xutf8LookupString returns the size of FComposeBuffer in bytes.
+    len := Xutf8LookupString ( CDWidgetset . InputContext , @ Event , @ CDWidgetset . ComposeBuffer [ 1 ] , Length ( CDWidgetset . ComposeBuffer ) , @ Result , @ CDWidgetset . ComposeStatus )
+    SetLength ( CDWidgetset . ComposeBuffer , len )
 
-  {$ifdef VerboseCDText}
-  case CDWidgetset.ComposeStatus of
-    XBufferOverflow: DebugLn('[TCDWSCustomForm.StartComposing] Status=XBufferOverflow');
-    XLookupNone: DebugLn('[TCDWSCustomForm.StartComposing] Status=XLookupNone');
-    XLookupChars: DebugLn('[TCDWSCustomForm.StartComposing] Status=XLookupChars');
-    XLookupKeySymVal: DebugLn('[TCDWSCustomForm.StartComposing] Status=XLookupKeySym');
-    XLookupBoth: DebugLn('[TCDWSCustomForm.StartComposing] Status=XLookupBoth');
-  end;
-  {$endif}
+    {$ifdef VerboseCDText}
+    case CDWidgetset . ComposeStatus of:
+        XBufferOverflow:
+            DebugLn ( '[TCDWSCustomForm.StartComposing] Status=XBufferOverflow' )
+        XLookupNone:
+            DebugLn ( '[TCDWSCustomForm.StartComposing] Status=XLookupNone' )
+        XLookupChars:
+            DebugLn ( '[TCDWSCustomForm.StartComposing] Status=XLookupChars' )
+        XLookupKeySymVal:
+            DebugLn ( '[TCDWSCustomForm.StartComposing] Status=XLookupKeySym' )
+        XLookupBoth:
+            DebugLn ( '[TCDWSCustomForm.StartComposing] Status=XLookupBoth' )
+    {$endif}
 
-  // if overflow occurred, then previous SetLength() would have fixed the buffer
-  // size, so run Xutf8LookupString again to read correct value.
-  if CDWidgetset.ComposeStatus = XBufferOverflow then
-    Xutf8LookupString(CDWidgetset.InputContext, @Event, @CDWidgetset.ComposeBuffer[1],
-      Length(CDWidgetset.ComposeBuffer), @Result, @CDWidgetset.ComposeStatus);
-end;
+    // if overflow occurred, then previous SetLength() would have fixed the buffer
+    // size, so run Xutf8LookupString again to read correct value.
+    if CDWidgetset . ComposeStatus = XBufferOverflow then:
+        Xutf8LookupString ( CDWidgetset . InputContext , @ Event , @ CDWidgetset . ComposeBuffer [ 1 ] , Length ( CDWidgetset . ComposeBuffer ) , @ Result , @ CDWidgetset . ComposeStatus )
 
 // The Key table is in http://www.cl.cam.ac.uk/~mgk25/ucs/keysyms.txt
-class function TCDWSCustomForm.X11KeyToLCLKey(AX11Key: TKeySym): Word;
-begin
-  case AX11Key of
-    $20: Result := VK_SPACE;
-{ 0x0021   U0021   .   # exclam
+class function TCDWSCustomForm . X11KeyToLCLKey ( AX11Key : TKeySym ) : Word:
+    case AX11Key of:
+        $20:
+            Result := VK_SPACE
+        { 0x0021   U0021   .   # exclam
  0x0022   U0022   .   # quotedbl
  0x0023   U0023   .   # numbersign
  0x0024   U0024   .   # dollar
@@ -842,83 +741,145 @@ begin
  0x002d   U002d   .   # minus
  0x002e   U002e   .   # period
  0x002f   U002f   .   # slash}
-    $0030: Result := VK_0;
-    $0031: Result := VK_1;
-    $0032: Result := VK_2;
-    $0033: Result := VK_3;
-    $0034: Result := VK_4;
-    $0035: Result := VK_5;
-    $0036: Result := VK_6;
-    $0037: Result := VK_7;
-    $0038: Result := VK_8;
-    $0039: Result := VK_9;
-{ 0x003a   U003a   .   # colon
+        $0030:
+            Result := VK_0
+        $0031:
+            Result := VK_1
+        $0032:
+            Result := VK_2
+        $0033:
+            Result := VK_3
+        $0034:
+            Result := VK_4
+        $0035:
+            Result := VK_5
+        $0036:
+            Result := VK_6
+        $0037:
+            Result := VK_7
+        $0038:
+            Result := VK_8
+        $0039:
+            Result := VK_9
+        { 0x003a   U003a   .   # colon
  0x003b   U003b   .   # semicolon
  0x003c   U003c   .   # less
  0x003d   U003d   .   # equal
  0x003e   U003e   .   # greater
  0x003f   U003f   .   # question
  0x0040   U0040   .   # at      }
-    $41: Result := VK_A;
-    $42: Result := VK_B;
-    $43: Result := VK_C;
-    $44: Result := VK_D;
-    $45: Result := VK_E;
-    $46: Result := VK_F;
-    $47: Result := VK_G;
-    $48: Result := VK_H;
-    $49: Result := VK_I;
-    $4A: Result := VK_J;
-    $4B: Result := VK_K;
-    $4C: Result := VK_L;
-    $4D: Result := VK_M;
-    $4E: Result := VK_N;
-    $4F: Result := VK_O;
-    $50: Result := VK_P;
-    $51: Result := VK_Q;
-    $52: Result := VK_R;
-    $53: Result := VK_S;
-    $54: Result := VK_T;
-    $55: Result := VK_U;
-    $56: Result := VK_V;
-    $57: Result := VK_W;
-    $58: Result := VK_X;
-    $59: Result := VK_Y;
-    $5A: Result := VK_Z;
-{ 0x005b   U005b   .   # bracketleft
+        $41:
+            Result := VK_A
+        $42:
+            Result := VK_B
+        $43:
+            Result := VK_C
+        $44:
+            Result := VK_D
+        $45:
+            Result := VK_E
+        $46:
+            Result := VK_F
+        $47:
+            Result := VK_G
+        $48:
+            Result := VK_H
+        $49:
+            Result := VK_I
+        $4A:
+            Result := VK_J
+        $4B:
+            Result := VK_K
+        $4C:
+            Result := VK_L
+        $4D:
+            Result := VK_M
+        $4E:
+            Result := VK_N
+        $4F:
+            Result := VK_O
+        $50:
+            Result := VK_P
+        $51:
+            Result := VK_Q
+        $52:
+            Result := VK_R
+        $53:
+            Result := VK_S
+        $54:
+            Result := VK_T
+        $55:
+            Result := VK_U
+        $56:
+            Result := VK_V
+        $57:
+            Result := VK_W
+        $58:
+            Result := VK_X
+        $59:
+            Result := VK_Y
+        $5A:
+            Result := VK_Z
+        { 0x005b   U005b   .   # bracketleft
  0x005c   U005c   .   # backslash
  0x005d   U005d   .   # bracketright
  0x005e   U005e   .   # asciicircum
  0x005f   U005f   .   # underscore
  0x0060   U0060   .   # grave
  0x0060   U0060   .   # quoteleft	/* deprecated */ }
-    $61: Result := VK_A;
-    $62: Result := VK_B;
-    $63: Result := VK_C;
-    $64: Result := VK_D;
-    $65: Result := VK_E;
-    $66: Result := VK_F;
-    $67: Result := VK_G;
-    $68: Result := VK_H;
-    $69: Result := VK_I;
-    $6A: Result := VK_J;
-    $6B: Result := VK_K;
-    $6C: Result := VK_L;
-    $6D: Result := VK_M;
-    $6E: Result := VK_N;
-    $6F: Result := VK_O;
-    $70: Result := VK_P;
-    $71: Result := VK_Q;
-    $72: Result := VK_R;
-    $73: Result := VK_S;
-    $74: Result := VK_T;
-    $75: Result := VK_U;
-    $76: Result := VK_V;
-    $77: Result := VK_W;
-    $78: Result := VK_X;
-    $79: Result := VK_Y;
-    $7A: Result := VK_Z;
-{    0x007b   U007b   .   # braceleft
+        $61:
+            Result := VK_A
+        $62:
+            Result := VK_B
+        $63:
+            Result := VK_C
+        $64:
+            Result := VK_D
+        $65:
+            Result := VK_E
+        $66:
+            Result := VK_F
+        $67:
+            Result := VK_G
+        $68:
+            Result := VK_H
+        $69:
+            Result := VK_I
+        $6A:
+            Result := VK_J
+        $6B:
+            Result := VK_K
+        $6C:
+            Result := VK_L
+        $6D:
+            Result := VK_M
+        $6E:
+            Result := VK_N
+        $6F:
+            Result := VK_O
+        $70:
+            Result := VK_P
+        $71:
+            Result := VK_Q
+        $72:
+            Result := VK_R
+        $73:
+            Result := VK_S
+        $74:
+            Result := VK_T
+        $75:
+            Result := VK_U
+        $76:
+            Result := VK_V
+        $77:
+            Result := VK_W
+        $78:
+            Result := VK_X
+        $79:
+            Result := VK_Y
+        $7A:
+            Result := VK_Z
+        {    0x007b   U007b   .   # braceleft
     0x007c   U007c   .   # bar
     0x007d   U007d   .   # braceright
     0x007e   U007e   .   # asciitilde
@@ -1848,8 +1809,10 @@ begin
     0xfd1e   U0000   f   # 3270_Enter
     0xfe01   U0000   f   # ISO_Lock
     0xfe02   U0000   f   # ISO_Level2_Latch}
-    $FE03: Result := VK_RMENU; // ISO_Level3_Shift
-    {0xfe04   U0000   f   # ISO_Level3_Latch
+        $FE03:
+            Result := VK_RMENU
+        // ISO_Level3_Shift
+        {0xfe04   U0000   f   # ISO_Level3_Latch
     0xfe05   U0000   f   # ISO_Level3_Lock
     0xfe06   U0000   f   # ISO_Group_Latch
     0xfe07   U0000   f   # ISO_Group_Lock
@@ -1944,16 +1907,23 @@ begin
     0xfefb   U0000   f   # Pointer_DfltBtnNext
     0xfefc   U0000   f   # Pointer_DfltBtnPrev
     0xfefd   U0000   f   # Pointer_Drag5}
-    $FF08: Result := VK_BACK; // BackSpace	/* back space, back char */
-    $FF09: Result := VK_TAB;
-//    0xff0a   U000a   f   # Linefeed	/* Linefeed, LF */
-    $FF0B: Result := VK_CLEAR;
-    $FF0D: Result := VK_RETURN; // Return, enter */
-{    0xff13   U0013   f   # Pause	/* Pause, hold */
+        $FF08:
+            Result := VK_BACK
+        // BackSpace	/* back space, back char */
+        $FF09:
+            Result := VK_TAB
+        //    0xff0a   U000a   f   # Linefeed	/* Linefeed, LF */
+        $FF0B:
+            Result := VK_CLEAR
+        $FF0D:
+            Result := VK_RETURN
+        // Return, enter */
+        {    0xff13   U0013   f   # Pause	/* Pause, hold */
     0xff14   U0014   f   # Scroll_Lock
     0xff15   U0015   f   # Sys_Req}
-    $FF1B: Result := VK_ESCAPE;
-{    0xff20   U0000   f   # Multi_key
+        $FF1B:
+            Result := VK_ESCAPE
+        {    0xff20   U0000   f   # Multi_key
     0xff21   U0000   f   # Kanji
     0xff22   U0000   f   # Muhenkan
     0xff23   U0000   f   # Henkan_Mode
@@ -1985,15 +1955,23 @@ begin
     0xff3d   U0000   f   # MultipleCandidate
     0xff3e   U0000   f   # PreviousCandidate
     0xff3f   U0000   f   # Hangul_Special}
-    $FF50: Result := VK_HOME;
-    $FF51: Result := VK_LEFT;
-    $FF52: Result := VK_UP;
-    $FF53: Result := VK_RIGHT;
-    $FF54: Result := VK_DOWN;
-    $FF55: Result := VK_PRIOR;
-    $FF56: Result := VK_NEXT;
-    $ff57: Result := VK_END;
-{    0xff58   U0000   f   # Begin
+        $FF50:
+            Result := VK_HOME
+        $FF51:
+            Result := VK_LEFT
+        $FF52:
+            Result := VK_UP
+        $FF53:
+            Result := VK_RIGHT
+        $FF54:
+            Result := VK_DOWN
+        $FF55:
+            Result := VK_PRIOR
+        $FF56:
+            Result := VK_NEXT
+        $ff57:
+            Result := VK_END
+        {    0xff58   U0000   f   # Begin
     0xff60   U0000   f   # Select
     0xff61   U0000   f   # Print
     0xff62   U0000   f   # Execute
@@ -2006,12 +1984,17 @@ begin
     0xff6a   U0000   f   # Help
     0xff6b   U0000   f   # Break
     0xff7e   U0000   f   # Mode_switch}
-    $FF7F: Result := VK_NUMLOCK;
-//    0xff7f   U0000   f   # Num_Lock
-    $FF80: Result := VK_SPACE;
-    $FF89: Result := VK_TAB;
-    $FF8D: Result := VK_RETURN; // KP_Enter	/* enter */
-{    0xff91   U0000   f   # KP_F1
+        $FF7F:
+            Result := VK_NUMLOCK
+        //    0xff7f   U0000   f   # Num_Lock
+        $FF80:
+            Result := VK_SPACE
+        $FF89:
+            Result := VK_TAB
+        $FF8D:
+            Result := VK_RETURN
+        // KP_Enter	/* enter */
+        {    0xff91   U0000   f   # KP_F1
     0xff92   U0000   f   # KP_F2
     0xff93   U0000   f   # KP_F3
     0xff94   U0000   f   # KP_F4
@@ -2043,19 +2026,31 @@ begin
     0xffb8   U0038   f   # KP_8
     0xffb9   U0039   f   # KP_9
     0xffbd   U003d   f   # KP_Equal	/* equals */}
-    $FFBE: Result := VK_F1;
-    $FFBF: Result := VK_F2;
-    $FFC0: Result := VK_F3;
-    $FFC1: Result := VK_F4;
-    $FFC2: Result := VK_F5;
-    $FFC3: Result := VK_F6;
-    $FFC4: Result := VK_F7;
-    $FFC5: Result := VK_F8;
-    $FFC6: Result := VK_F9;
-    $FFC7: Result := VK_F10;
-    $FFC8: Result := VK_F11;
-    $FFC9: Result := VK_F12;
-{    0xffca   U0000   f   # F13
+        $FFBE:
+            Result := VK_F1
+        $FFBF:
+            Result := VK_F2
+        $FFC0:
+            Result := VK_F3
+        $FFC1:
+            Result := VK_F4
+        $FFC2:
+            Result := VK_F5
+        $FFC3:
+            Result := VK_F6
+        $FFC4:
+            Result := VK_F7
+        $FFC5:
+            Result := VK_F8
+        $FFC6:
+            Result := VK_F9
+        $FFC7:
+            Result := VK_F10
+        $FFC8:
+            Result := VK_F11
+        $FFC9:
+            Result := VK_F12
+        {    0xffca   U0000   f   # F13
     0xffcb   U0000   f   # F14
     0xffcc   U0000   f   # F15
     0xffcd   U0000   f   # F16
@@ -2078,23 +2073,29 @@ begin
     0xffde   U0000   f   # F33
     0xffdf   U0000   f   # F34
     0xffe0   U0000   f   # F35}
-    $FFE1: Result := VK_LSHIFT;
-    $FFE2: Result := VK_RSHIFT;
-    $FFE3: Result := VK_LCONTROL;
-    $FFE4: Result := VK_RCONTROL;
-{    0xffe5   U0000   f   # Caps_Lock
+        $FFE1:
+            Result := VK_LSHIFT
+        $FFE2:
+            Result := VK_RSHIFT
+        $FFE3:
+            Result := VK_LCONTROL
+        $FFE4:
+            Result := VK_RCONTROL
+        {    0xffe5   U0000   f   # Caps_Lock
     0xffe6   U0000   f   # Shift_Lock
     0xffe7   U0000   f   # Meta_L
     0xffe8   U0000   f   # Meta_R}
-    $FFE9: Result := VK_LMENU;
-    {0xffea   U0000   f   # Alt_R
+        $FFE9:
+            Result := VK_LMENU
+        {0xffea   U0000   f   # Alt_R
     0xffeb   U0000   f   # Super_L
     0xffec   U0000   f   # Super_R
     0xffed   U0000   f   # Hyper_L
     0xffee   U0000   f   # Hyper_R
     0xffff   U0000   f   # Delete }
-    $FFFF: Result := VK_DELETE;
-{    0xffffff U0000   f   # VoidSymbol
+        $FFFF:
+            Result := VK_DELETE
+        {    0xffffff U0000   f   # VoidSymbol
 
     # Various XFree86 extensions since X11R6.4
     # http://cvsweb.xfree86.org/cvsweb/xc/include/keysymdef.h
@@ -2510,20 +2511,14 @@ begin
     0xfe60   U0323   f   # dead_belowdot
     0xfe61   U0309   f   # dead_hook
     0xfe62   U031b   f   # dead_horn}
-  else
-    Result := 0;
-  end;
-  if Result = 0 then DebugLn('[X11KeyToLCLKey] Unknown KeySym: $' + IntToHex(AX11Key, 4));
-end;
+        else:
+            Result := 0
+    if Result = 0 then:
+        DebugLn ( '[X11KeyToLCLKey] Unknown KeySym: $' + IntToHex ( AX11Key , 4 ) )
 
-class function TCDWSCustomForm.DoCreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-end;
+class function TCDWSCustomForm . DoCreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
 
-class procedure TCDWSCustomForm.DoShowHide(const AWinControl: TWinControl);
-begin
-end;
+class procedure TCDWSCustomForm . DoShowHide ( const AWinControl : TWinControl ):
 
 {------------------------------------------------------------------------------
   Method: TCDWSCustomForm.CreateHandle
@@ -2532,270 +2527,203 @@ end;
 
   Creates a Windows CE Form, initializes it according to it´s properties and shows it
  ------------------------------------------------------------------------------}
-class function TCDWSCustomForm.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-const
-  WindowHints: TXWMHints = (
-    flags: InputHint or StateHint or WindowGroupHint;
-    input: 1;
-    initial_state: NormalState;
-    icon_pixmap: 0;
-    icon_window: 0;
-    icon_x: 0;
-    icon_y: 0;
-    icon_mask: 0;
-    window_group: 0;
-  );
-var
-  Colormap: TColormap;
-  Attr: TXSetWindowAttributes;
-  SizeHints: TXSizeHints;
-  ClassHint: PXClassHint;
-  lParentHandle: X.TWindow;
-  mask: longword;
-  lWindowInfo: TX11WindowInfo;
-  lWindow: TWindow;
-  AForm: TCustomForm absolute AWinControl;
-begin
-  {$ifdef VerboseCDForms}
-  DebugLn(Format(':>[TCDWSCustomForm.CreateHandle] AWinControl=%x Name=%s: %s',
-    [PtrInt(AWinControl), AWinControl.Name, AWinControl.ClassName]));
-  {$endif}
-  Colormap := XDefaultColormap(CDWidgetSet.FDisplay, XDefaultScreen(CDWidgetSet.FDisplay));
-  Attr.Colormap := Colormap;
+class function TCDWSCustomForm . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    const
+        WindowHints : TXWMHints = ( flags : InputHint or StateHint or WindowGroupHint ; input : 1 ; initial_state : NormalState ; icon_pixmap : 0 ; icon_window : 0 ; icon_x : 0 ; icon_y : 0 ; icon_mask : 0 ; window_group : 0 ; )
+    var
+        Colormap : TColormap
+        Attr : TXSetWindowAttributes
+        SizeHints : TXSizeHints
+        ClassHint : PXClassHint
+        lParentHandle : X . TWindow
+        mask : longword
+        lWindowInfo : TX11WindowInfo
+        lWindow : TWindow
+        AForm : TCustomForm absolute AWinControl
+    {$ifdef VerboseCDForms}
+    DebugLn ( Format ( ':>[TCDWSCustomForm.CreateHandle] AWinControl=%x Name=%s: %s' , [ PtrInt ( AWinControl ) , AWinControl . Name , AWinControl . ClassName ] ) )
+    {$endif}
+    Colormap := XDefaultColormap ( CDWidgetSet . FDisplay , XDefaultScreen ( CDWidgetSet . FDisplay ) )
+    Attr . Colormap := Colormap
 
-  SizeHints.flags     := XUtil.PSize;
-  SizeHints.x         := 0; // If it doesnt start with zero, setting bounds later on fails, no idea why
-  SizeHints.y         := 0;
-  SizeHints.width     := 200;
-  SizeHints.height    := 200;
+    SizeHints . flags := XUtil . PSize
+    SizeHints . x := 0
+    // If it doesnt start with zero, setting bounds later on fails, no idea why
+    SizeHints . y := 0
+    SizeHints . width := 200
+    SizeHints . height := 200
 
-  { Make sure we use the correct parent handle }
-{  if FParent <> nil then
+    { Make sure we use the correct parent handle }
+    {  if FParent <> nil then
     lParentHandle := TX11Window(FParent).Handle
   else}
-    lParentHandle := XDefaultRootWindow(CDWidgetSet.FDisplay);
+    lParentHandle := XDefaultRootWindow ( CDWidgetSet . FDisplay )
 
-  { setup attributes and masks }
-  if (AForm.BorderStyle in [bsNone, bsToolWindow]) then
-  begin
-    Attr.Override_Redirect := 1;    // this removes window borders
-    mask := CWOverrideRedirect;// or CWColormap;
-  end
-{  else if (woPopup in WindowOptions) then
+    { setup attributes and masks }
+    if ( AForm . BorderStyle in [ bsNone , bsToolWindow ] ) then:
+        Attr . Override_Redirect := 1
+        // this removes window borders
+        mask := CWOverrideRedirect
+        // or CWColormap;
+    else:
+        {  else if (woPopup in WindowOptions) then
   begin
     Attr.Override_Redirect := True;    // this removes window borders
     Attr.save_under := True;
     mask := CWOverrideRedirect or CWSaveUnder;
   end}
-  else
-  begin
-    Attr.Override_Redirect := 0;
-    mask := CWColormap;
-  end;
+        Attr . Override_Redirect := 0
+        mask := CWColormap
 
-  lWindow := XCreateWindow(
-    CDWidgetSet.FDisplay,
-    lParentHandle,                      // parent
-    SizeHints.x, SizeHints.x,           // position (top, left)
-    SizeHints.width, SizeHints.height,  // default size (width, height)
-    0,                                  // border size
-    CopyFromParent,                     // depth
-    InputOutput,                        // class
-    XDefaultVisual(CDWidgetSet.FDisplay, XDefaultScreen(CDWidgetSet.FDisplay)),  // visual
-    mask,
-    @Attr);
+    // parent
+    // position (top, left)
+    // default size (width, height)
+    // border size
+    // depth
+    // class
+    // visual
+    lWindow := XCreateWindow ( CDWidgetSet . FDisplay , lParentHandle , SizeHints . x , SizeHints . x , SizeHints . width , SizeHints . height , 0 , CopyFromParent , InputOutput , XDefaultVisual ( CDWidgetSet . FDisplay , XDefaultScreen ( CDWidgetSet . FDisplay ) ) , mask , @ Attr )
 
-  if lWindow = 0 then
-    raise Exception.Create('[TCDWSCustomForm.CreateHandle] Window creation failed');
+    if lWindow = 0 then:
+        raise Exception . Create ( '[TCDWSCustomForm.CreateHandle] Window creation failed' )
 
-  XSelectInput(CDWidgetSet.FDisplay, lWindow, KeyPressMask or KeyReleaseMask
-    or ButtonPressMask or ButtonReleaseMask
-    or EnterWindowMask or LeaveWindowMask
-    or ButtonMotionMask or PointerMotionMask
-    or ExposureMask
-    or FocusChangeMask
-    or StructureNotifyMask
-//    or PropertyChangeMask
-    );
+    //    or PropertyChangeMask
+    XSelectInput ( CDWidgetSet . FDisplay , lWindow , KeyPressMask or KeyReleaseMask or ButtonPressMask or ButtonReleaseMask or EnterWindowMask or LeaveWindowMask or ButtonMotionMask or PointerMotionMask or ExposureMask or FocusChangeMask or StructureNotifyMask )
 
-//  if (not (woX11SkipWMHints in WindowOptions)) and (woWindow in WindowOptions) then
-//  begin
-    XSetStandardProperties(CDWidgetSet.FDisplay, lWindow, nil, nil, 0,
-     argv, argc, @SizeHints);
+    //  if (not (woX11SkipWMHints in WindowOptions)) and (woWindow in WindowOptions) then
+    //  begin
+    XSetStandardProperties ( CDWidgetSet . FDisplay , lWindow , nil , nil , 0 , argv , argc , @ SizeHints )
 
-    XSetWMNormalHints(CDWidgetSet.FDisplay, lWindow, @SizeHints);
+    XSetWMNormalHints ( CDWidgetSet . FDisplay , lWindow , @ SizeHints )
 
-    WindowHints.flags := WindowGroupHint;
-    WindowHints.window_group := CDWidgetSet.LeaderWindow;
-    XSetWMHints(CDWidgetSet.FDisplay, lWindow, @WindowHints);
+    WindowHints . flags := WindowGroupHint
+    WindowHints . window_group := CDWidgetSet . LeaderWindow
+    XSetWMHints ( CDWidgetSet . FDisplay , lWindow , @ WindowHints )
 
-    XChangeProperty(CDWidgetSet.FDisplay, lWindow, CDWidgetSet.ClientLeaderAtom, 33, 32,
-     PropModeReplace, @CDWidgetSet.LeaderWindow, 1);
+    XChangeProperty ( CDWidgetSet . FDisplay , lWindow , CDWidgetSet . ClientLeaderAtom , 33 , 32 , PropModeReplace , @ CDWidgetSet . LeaderWindow , 1 )
 
-     // We want to get a Client Message when the user tries to close this window
-    if CDWidgetSet.FWMProtocols = 0 then
-     CDWidgetSet.FWMProtocols := XInternAtom(CDWidgetSet.FDisplay, 'WM_PROTOCOLS', False);
-    if CDWidgetSet.FWMDeleteWindow = 0 then
-     CDWidgetSet.FWMDeleteWindow := XInternAtom(CDWidgetSet.FDisplay, 'WM_DELETE_WINDOW', False);
+    // We want to get a Client Message when the user tries to close this window
+    if CDWidgetSet . FWMProtocols = 0 then:
+        CDWidgetSet . FWMProtocols := XInternAtom ( CDWidgetSet . FDisplay , 'WM_PROTOCOLS' , False )
+    if CDWidgetSet . FWMDeleteWindow = 0 then:
+        CDWidgetSet . FWMDeleteWindow := XInternAtom ( CDWidgetSet . FDisplay , 'WM_DELETE_WINDOW' , False )
     {$ifdef CD_X11_NewNativePaint}
     // Client Message for Paint Event
-    if CDWidgetSet.FWMPaint = 0 then
-      CDWidgetSet.FWMPaint := XInternAtom(CDWidgetSet.FDisplay, 'WM_PAINT', False);
+    if CDWidgetSet . FWMPaint = 0 then:
+        CDWidgetSet . FWMPaint := XInternAtom ( CDWidgetSet . FDisplay , 'WM_PAINT' , False )
     {$endif}
 
-     // send close event instead of quitting the whole application...
-     XSetWMProtocols(CDWidgetSet.FDisplay, lWindow, @CDWidgetSet.FWMDeleteWindow, 1);
-//   end;
+    // send close event instead of quitting the whole application...
+    XSetWMProtocols ( CDWidgetSet . FDisplay , lWindow , @ CDWidgetSet . FWMDeleteWindow , 1 )
+    //   end;
 
-  { Child windows do not appear until parent (lParentHandle) is mapped }
-//  if FParent <> nil then
-//    XMapSubwindows(CDWidgetSet.FDisplay, lParentHandle);
+    { Child windows do not appear until parent (lParentHandle) is mapped }
+    //  if FParent <> nil then
+    //    XMapSubwindows(CDWidgetSet.FDisplay, lParentHandle);
 
-  // for modal windows, this is necessary
-//  if (woModal in WindowOptions) then
-//    XSetTransientForHint(GFApplication.Handle, Handle, Handle);
+    // for modal windows, this is necessary
+    //  if (woModal in WindowOptions) then
+    //    XSetTransientForHint(GFApplication.Handle, Handle, Handle);
 
-  // Add the window to the list of windows
-  lWindowInfo := TX11WindowInfo.Create;
-  lWindowInfo.Window := lWindow;
-  lWindowInfo.LCLForm := TCustomForm(AWinControl);
-  XGetWindowAttributes(CDWidgetSet.FDisplay, lWindow, @lWindowInfo.Attr);
-  lWindowInfo.Colormap := XDefaultColormap(CDWidgetSet.FDisplay, XDefaultScreen(CDWidgetSet.FDisplay));
-  lWindowInfo.ColorDepth := lWindowInfo.Attr.depth;
-  CreateX11Canvas(lWindowInfo);
-  Result := TLCLHandle(lWindowInfo);
+    // Add the window to the list of windows
+    lWindowInfo := TX11WindowInfo . Create
+    lWindowInfo . Window := lWindow
+    lWindowInfo . LCLForm := TCustomForm ( AWinControl )
+    XGetWindowAttributes ( CDWidgetSet . FDisplay , lWindow , @ lWindowInfo . Attr )
+    lWindowInfo . Colormap := XDefaultColormap ( CDWidgetSet . FDisplay , XDefaultScreen ( CDWidgetSet . FDisplay ) )
+    lWindowInfo . ColorDepth := lWindowInfo . Attr . depth
+    CreateX11Canvas ( lWindowInfo )
+    Result := TLCLHandle ( lWindowInfo )
 
-  {$ifdef CD_X11_NewNativePaint}
-  CDWidgetSet.XWindowList.AddObject('New',TObject(lWindowInfo));
-  {$endif}
+    {$ifdef CD_X11_NewNativePaint}
+    CDWidgetSet . XWindowList . AddObject ( 'New' , TObject ( lWindowInfo ) )
+    {$endif}
 
-  {$ifdef VerboseCDForms}
-  DebugLn(Format(':<[TCDWSCustomForm.CreateHandle] Result=%x',
-    [Result]));
-  {$endif}
-end;
-
-class procedure TCDWSCustomForm.DestroyHandle(const AWinControl: TWinControl);
-begin
-
-end;
-
-class procedure TCDWSCustomForm.SetBorderIcons(const AForm: TCustomForm;
- const ABorderIcons: TBorderIcons);
-begin
-end;
-
-class procedure TCDWSCustomForm.SetFormBorderStyle(const AForm: TCustomForm;
-          const AFormBorderStyle: TFormBorderStyle);
-begin
-  RecreateWnd(AForm);
-end;
-
-class procedure TCDWSCustomForm.SetBounds(const AWinControl: TWinControl;
-    const ALeft, ATop, AWidth, AHeight: Integer);
-begin
-  {$ifdef VerboseCDForms}
-  DebugLn(Format('[TCDWSCustomForm.SetBounds] AWinControl=%x ALeft=%d ATop=%d AWidth=%d AHeight=%d',
-    [PtrInt(AWinControl), ALeft, ATop, AWidth, AHeight]));
-  {$endif}
-  SetPosition(AWinControl, Point(ALeft, ATop));
-  SetSize(AWinControl, Size(AWidth, AHeight));
-end;
-
-class procedure TCDWSCustomForm.SetIcon(const AForm: TCustomForm; const Small, Big: HICON);
-begin
-end;
-
-class procedure TCDWSCustomForm.SetShowInTaskbar(const AForm: TCustomForm;
-  const AValue: TShowInTaskbar);
-begin
-end;
-
-class procedure TCDWSCustomForm.ShowModal(const ACustomForm: TCustomForm);
-begin
-end;
-
-class procedure TCDWSCustomForm.ShowHide(const AWinControl: TWinControl);
-var
-  lIndex: Integer;
-  lWindow: TWindow;
-  lWindowInfo: TX11WindowInfo;
-begin
-  lWindowInfo := TX11WindowInfo(AWinControl.Handle);
-  lWindow := lWindowInfo.Window;
-
-  if AWinControl.Visible then
-  begin
     {$ifdef VerboseCDForms}
-    DebugLn(Format('[TCDWSCustomForm.ShowHide] Visible=True AWinControl=%x Handle=%x',
-      [PtrInt(AWinControl), PtrInt(AWinControl.Handle)]));
+    DebugLn ( Format ( ':<[TCDWSCustomForm.CreateHandle] Result=%x' , [ Result ] ) )
     {$endif}
-    XMapRaised(CDWidgetSet.FDisplay, lWindow);
-  end
-  else
-  begin
+
+class procedure TCDWSCustomForm . DestroyHandle ( const AWinControl : TWinControl ):
+
+class procedure TCDWSCustomForm . SetBorderIcons ( const AForm : TCustomForm ; const ABorderIcons : TBorderIcons ):
+
+class procedure TCDWSCustomForm . SetFormBorderStyle ( const AForm : TCustomForm ; const AFormBorderStyle : TFormBorderStyle ):
+    RecreateWnd ( AForm )
+
+class procedure TCDWSCustomForm . SetBounds ( const AWinControl : TWinControl ; const ALeft , ATop , AWidth , AHeight : Integer ):
     {$ifdef VerboseCDForms}
-    DebugLn(Format('[TCDWSCustomForm.ShowHide] Visible=False AWinControl=%x', [PtrInt(AWinControl)]));
+    DebugLn ( Format ( '[TCDWSCustomForm.SetBounds] AWinControl=%x ALeft=%d ATop=%d AWidth=%d AHeight=%d' , [ PtrInt ( AWinControl ) , ALeft , ATop , AWidth , AHeight ] ) )
     {$endif}
-    XUnmapWindow(CDWidgetSet.FDisplay, lWindow);
-    // Don't remove it here, wait for a X11 Destroy event
-    {---------------------------------------------------------------------------
+    SetPosition ( AWinControl , Point ( ALeft , ATop ) )
+    SetSize ( AWinControl , Size ( AWidth , AHeight ) )
+
+class procedure TCDWSCustomForm . SetIcon ( const AForm : TCustomForm ; const Small , Big : HICON ):
+
+class procedure TCDWSCustomForm . SetShowInTaskbar ( const AForm : TCustomForm ; const AValue : TShowInTaskbar ):
+
+class procedure TCDWSCustomForm . ShowModal ( const ACustomForm : TCustomForm ):
+
+class procedure TCDWSCustomForm . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lIndex : Integer
+        lWindow : TWindow
+        lWindowInfo : TX11WindowInfo
+    lWindowInfo := TX11WindowInfo ( AWinControl . Handle )
+    lWindow := lWindowInfo . Window
+
+    if AWinControl . Visible then:
+        {$ifdef VerboseCDForms}
+        DebugLn ( Format ( '[TCDWSCustomForm.ShowHide] Visible=True AWinControl=%x Handle=%x' , [ PtrInt ( AWinControl ) , PtrInt ( AWinControl . Handle ) ] ) )
+        {$endif}
+        XMapRaised ( CDWidgetSet . FDisplay , lWindow )
+    else:
+        {$ifdef VerboseCDForms}
+        DebugLn ( Format ( '[TCDWSCustomForm.ShowHide] Visible=False AWinControl=%x' , [ PtrInt ( AWinControl ) ] ) )
+        {$endif}
+        XUnmapWindow ( CDWidgetSet . FDisplay , lWindow )
+        // Don't remove it here, wait for a X11 Destroy event
+        {---------------------------------------------------------------------------
     We will never get an X11 event, if we don't tell X11 to unmap the window!
     Even if the WM attempts to close the window, it's the application which
     triggers the actual operation. If CanClose is false, it doesn't do it.
     ---------------------------------------------------------------------------}
-  end;
-end;
 
-class function TCDWSCustomForm.GetText(const AWinControl: TWinControl; var AText: String): Boolean;
-var
-  s: PChar;
-  lWindow: TWindow;
-  lWindowInfo: TX11WindowInfo;
-begin
-  lWindowInfo := TX11WindowInfo(AWinControl.Handle);
-  lWindow := lWindowInfo.Window;
+class function TCDWSCustomForm . GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean:
+    var
+        s : PChar
+        lWindow : TWindow
+        lWindowInfo : TX11WindowInfo
+    lWindowInfo := TX11WindowInfo ( AWinControl . Handle )
+    lWindow := lWindowInfo . Window
 
-  XFetchName(CDWidgetSet.FDisplay, lWindow, @s);
-  AText := s;
-  XFree(s);
-end;
+    XFetchName ( CDWidgetSet . FDisplay , lWindow , @ s )
+    AText := s
+    XFree ( s )
 
-class function TCDWSCustomForm.GetTextLen(const AWinControl: TWinControl; var ALength: Integer): Boolean;
-var
-  lText: string;
-begin
-  Result := GetText(AWinControl, lText);
-  ALength := Length(lText);
-end;
+class function TCDWSCustomForm . GetTextLen ( const AWinControl : TWinControl ; var ALength : Integer ) : Boolean:
+    var
+        lText : string
+    Result := GetText ( AWinControl , lText )
+    ALength := Length ( lText )
 
-class procedure TCDWSCustomForm.SetText(const AWinControl: TWinControl; const AText: String);
-var
-  tp: TXTextProperty;
-  lWindow: TWindow;
-  lWindowInfo: TX11WindowInfo;
-begin
-  lWindowInfo := TX11WindowInfo(AWinControl.Handle);
-  lWindow := lWindowInfo.Window;
+class procedure TCDWSCustomForm . SetText ( const AWinControl : TWinControl ; const AText : String ):
+    var
+        tp : TXTextProperty
+        lWindow : TWindow
+        lWindowInfo : TX11WindowInfo
+    lWindowInfo := TX11WindowInfo ( AWinControl . Handle )
+    lWindow := lWindowInfo . Window
 
-  tp.value    := PCUChar(AText);
-  tp.encoding := XA_WM_NAME;
-  tp.format   := 8;
-  tp.nitems   := UTF8Length(AText);
+    tp . value := PCUChar ( AText )
+    tp . encoding := XA_WM_NAME
+    tp . format := 8
+    tp . nitems := UTF8Length ( AText )
 
-  XSetWMName(CDWidgetSet.FDisplay, lWindow, @tp);
-  XStoreName(CDWidgetSet.FDisplay, lWindow, PChar(AText));
-  XSetIconName(CDWidgetSet.FDisplay, lWindow, PChar(AText));
-  XSetWMIconName(CDWidgetSet.FDisplay, lWindow, @tp);
-end;
+    XSetWMName ( CDWidgetSet . FDisplay , lWindow , @ tp )
+    XStoreName ( CDWidgetSet . FDisplay , lWindow , PChar ( AText ) )
+    XSetIconName ( CDWidgetSet . FDisplay , lWindow , PChar ( AText ) )
+    XSetWMIconName ( CDWidgetSet . FDisplay , lWindow , @ tp )
 
-class function TCDWSCustomForm.GetClientBounds(const AWincontrol: TWinControl; var ARect: TRect): Boolean;
-begin
-end;
+class function TCDWSCustomForm . GetClientBounds ( const AWincontrol : TWinControl ; var ARect : TRect ) : Boolean:
 
-class function TCDWSCustomForm.GetClientRect(const AWincontrol: TWinControl; var ARect: TRect): Boolean;
-begin
-end;
-
-
+class function TCDWSCustomForm . GetClientRect ( const AWincontrol : TWinControl ; var ARect : TRect ) : Boolean:

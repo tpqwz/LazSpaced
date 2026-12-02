@@ -8,303 +8,273 @@
      ./runtests --format=plain --suite=TestIndexedAVLTreeAddsDeletes
      ./runtests --format=plain --suite=TestAVLTreeAddsDeletes
 }
-unit TestAvgLvlTree;
+unit TestAvgLvlTree
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 { $DEFINE VerboseTestSequence}
 
 interface
 
-uses
-  Classes, SysUtils, fpcunit, testglobals, LazLogger,
-  AVL_Tree, // the unit from FPC
-  AvgLvlTree // unit from LazUtils, an extended version
-  ;
+// the unit from FPC
+// unit from LazUtils, an extended version
+uses Classes , SysUtils , fpcunit , testglobals , LazLogger , AVL_Tree , AvgLvlTree
 
 type
-  { TTest_AvgLvlTree - the LazUtils extensions }
+    { TTest_AvgLvlTree - the LazUtils extensions }
 
-  TTest_AvgLvlTree = class(TTestCase)
-  private
-    fTreeClass: AvgLvlTree.TAvgLvlTreeClass;
-    function CreateTree(Args: array of const): AvgLvlTree.TAvgLvlTree;
-    procedure TestSequence(Args: array of const);
-    procedure TestAscendingSequence(InitArgs: array of const; AscSeq: array of const);
-    procedure TestAvgLvlTree;
-  published
-    procedure TestAvgLvlTreeAddsDeletes;
-    procedure TestIndexedAVLTreeAddsDeletes;
-  end;
+    TTest_AvgLvlTree = class ( TTestCase ):
+        private
+        fTreeClass : AvgLvlTree . TAvgLvlTreeClass
+        function CreateTree ( Args : array of const ) : AvgLvlTree . TAvgLvlTree
+        procedure TestSequence ( Args : array of const )
+        procedure TestAscendingSequence ( InitArgs : array of const ; AscSeq : array of const )
+        procedure TestAvgLvlTree
+        published
+        procedure TestAvgLvlTreeAddsDeletes
+        procedure TestIndexedAVLTreeAddsDeletes
 
-  { TTest_AVLTree - the FPC unit}
+    { TTest_AVLTree - the FPC unit}
 
-  TTest_AVLTree = class(TTestCase)
-  private
-    fTreeClass: TAVLTreeClass;
-    function CreateTree(Args: array of const): TAVLTree;
-    procedure TestSequence(Args: array of const);
-    procedure TestAscendingSequence(InitArgs: array of const; AscSeq: array of const);
-    procedure TestAVLTree;
-  published
-    procedure TestAVLTreeAddsDeletes;
-  end;
+    TTest_AVLTree = class ( TTestCase ):
+        private
+        fTreeClass : TAVLTreeClass
+        function CreateTree ( Args : array of const ) : TAVLTree
+        procedure TestSequence ( Args : array of const )
+        procedure TestAscendingSequence ( InitArgs : array of const ; AscSeq : array of const )
+        procedure TestAVLTree
+        published
+        procedure TestAVLTreeAddsDeletes
 
 implementation
 
 { TTest_AVLTree }
 
-function TTest_AVLTree.CreateTree(Args: array of const): TAVLTree;
-var
-  i: Integer;
-  Value: LongInt;
-begin
-  Result:=fTreeClass.Create;
-  //DebugLn(Result.ReportAsString);
-  Result.ConsistencyCheck;
+function TTest_AVLTree . CreateTree ( Args : array of const ) : TAVLTree:
+    var
+        i : Integer
+        Value : LongInt
+    Result := fTreeClass . Create
+    //DebugLn(Result.ReportAsString);
+    Result . ConsistencyCheck
 
-  for i:=Low(Args) to high(Args) do begin
-    if Args[i].VType<>vtInteger then continue;
-    Value:=Args[i].vinteger;
-    if Value>0 then begin
-      {$IFDEF VerboseTestSequence}
-      DebugLn(['  add value ',Value]);
-      {$ENDIF}
-      Result.Add({%H-}Pointer(Value));
-    end else begin
-      Value:=-Value;
-      {$IFDEF VerboseTestSequence}
-      debugln(['  remove value ',Value]);
-      {$ENDIF}
-      Result.Remove({%H-}Pointer(Value));
-    end;
-    {$IFDEF VerboseTestSequence}
-    DebugLn(Result.ReportAsString);
-    {$ENDIF}
-    Result.ConsistencyCheck;
-  end;
-end;
+    for i := Low ( Args ) to high ( Args ) do:
+        if Args [ i ] . VType <> vtInteger then:
+            continue
+        Value := Args [ i ] . vinteger
+        if Value > 0 then:
+            {$IFDEF VerboseTestSequence}
+            DebugLn ( [ ' add value ' , Value ] )
+            {$ENDIF}
+            Result . Add ( {%H-} Pointer ( Value ) )
+        else:
+            Value := - Value
+            {$IFDEF VerboseTestSequence}
+            debugln ( [ ' remove value ' , Value ] )
+            {$ENDIF}
+            Result . Remove ( {%H-} Pointer ( Value ) )
+        {$IFDEF VerboseTestSequence}
+        DebugLn ( Result . ReportAsString )
+        {$ENDIF}
+        Result . ConsistencyCheck
 
-procedure TTest_AVLTree.TestSequence(Args: array of const);
-var
-  Tree: AVL_Tree.TAVLTree;
-begin
-  Tree:=CreateTree(Args);
-  Tree.Clear;
-  //DebugLn(Tree.ReportAsString);
-  Tree.ConsistencyCheck;
-  Tree.Free;
-end;
+procedure TTest_AVLTree . TestSequence ( Args : array of const ):
+    var
+        Tree : AVL_Tree . TAVLTree
+    Tree := CreateTree ( Args )
+    Tree . Clear
+    //DebugLn(Tree.ReportAsString);
+    Tree . ConsistencyCheck
+    Tree . Free
 
-procedure TTest_AVLTree.TestAscendingSequence(InitArgs: array of const;
-  AscSeq: array of const);
-var
-  Tree: AVL_Tree.TAVLTree;
-  LastAdded, Succesor: AVL_Tree.TAVLTreeNode;
-  i: Integer;
-  Value: LongInt;
-begin
-  Tree:=CreateTree(InitArgs);
+procedure TTest_AVLTree . TestAscendingSequence ( InitArgs : array of const ; AscSeq : array of const ):
+    var
+        Tree : AVL_Tree . TAVLTree
+        LastAdded , Succesor : AVL_Tree . TAVLTreeNode
+        i : Integer
+        Value : LongInt
+    Tree := CreateTree ( InitArgs )
 
-  LastAdded:=nil;
-  Succesor:=nil;
-  for i:=Low(AscSeq) to high(AscSeq) do begin
-    if AscSeq[i].VType<>vtInteger then continue;
-    Value:=AscSeq[i].vinteger;
-    {$IFDEF VerboseTestSequence}
-    DebugLn(['  add ascending value ',Value]);
-    {$ENDIF}
-    LastAdded:=Tree.AddAscendingSequence({%H-}Pointer(Value),LastAdded,Succesor);
-    {$IFDEF VerboseTestSequence}
-    DebugLn(Tree.ReportAsString);
-    {$ENDIF}
-    Tree.ConsistencyCheck;
-  end;
+    LastAdded := nil
+    Succesor := nil
+    for i := Low ( AscSeq ) to high ( AscSeq ) do:
+        if AscSeq [ i ] . VType <> vtInteger then:
+            continue
+        Value := AscSeq [ i ] . vinteger
+        {$IFDEF VerboseTestSequence}
+        DebugLn ( [ ' add ascending value ' , Value ] )
+        {$ENDIF}
+        LastAdded := Tree . AddAscendingSequence ( {%H-} Pointer ( Value ) , LastAdded , Succesor )
+        {$IFDEF VerboseTestSequence}
+        DebugLn ( Tree . ReportAsString )
+        {$ENDIF}
+        Tree . ConsistencyCheck
 
-  Tree.Clear;
-  //DebugLn(Tree.ReportAsString);
-  Tree.ConsistencyCheck;
-  Tree.Free;
-end;
+    Tree . Clear
+    //DebugLn(Tree.ReportAsString);
+    Tree . ConsistencyCheck
+    Tree . Free
 
-procedure TTest_AVLTree.TestAVLTree;
-begin
-  // rotate left
-  TestSequence([]);
-  TestSequence([1]);
-  TestSequence([1,2]);
-  TestSequence([1,2,3]);
-  TestSequence([1,2,3,4]);
-  TestSequence([1,2,3,4,5]);
-  TestSequence([1,2,3,4,5,6]);
-  TestSequence([1,2,3,4,5,6,7,8,9,10]);
+procedure TTest_AVLTree . TestAVLTree:
+    // rotate left
+    TestSequence ( [ ] )
+    TestSequence ( [ 1 ] )
+    TestSequence ( [ 1 , 2 ] )
+    TestSequence ( [ 1 , 2 , 3 ] )
+    TestSequence ( [ 1 , 2 , 3 , 4 ] )
+    TestSequence ( [ 1 , 2 , 3 , 4 , 5 ] )
+    TestSequence ( [ 1 , 2 , 3 , 4 , 5 , 6 ] )
+    TestSequence ( [ 1 , 2 , 3 , 4 , 5 , 6 , 7 , 8 , 9 , 10 ] )
 
-  // rotate right
-  TestSequence([10,9,8,7,6,5,4,3,2,1]);
+    // rotate right
+    TestSequence ( [ 10 , 9 , 8 , 7 , 6 , 5 , 4 , 3 , 2 , 1 ] )
 
-  // double rotate right, left
-  TestSequence([5,7,6]);
+    // double rotate right, left
+    TestSequence ( [ 5 , 7 , 6 ] )
 
-  // double rotate left, right
-  TestSequence([5,3,4]);
+    // double rotate left, right
+    TestSequence ( [ 5 , 3 , 4 ] )
 
-  // test deletes
-  TestSequence([1,2,3,-1,-2,-3]);
-  TestSequence([1,2,3,-1,-3,-2]);
-  TestSequence([1,2,3,-2,-1,-3]);
-  TestSequence([1,2,3,-2,-3,-1]);
-  TestSequence([1,2,3,-3,-1,-2]);
-  TestSequence([1,2,3,-3,-2,-1]);
+    // test deletes
+    TestSequence ( [ 1 , 2 , 3 , - 1 , - 2 , - 3 ] )
+    TestSequence ( [ 1 , 2 , 3 , - 1 , - 3 , - 2 ] )
+    TestSequence ( [ 1 , 2 , 3 , - 2 , - 1 , - 3 ] )
+    TestSequence ( [ 1 , 2 , 3 , - 2 , - 3 , - 1 ] )
+    TestSequence ( [ 1 , 2 , 3 , - 3 , - 1 , - 2 ] )
+    TestSequence ( [ 1 , 2 , 3 , - 3 , - 2 , - 1 ] )
 
-  // test AddAscendingSequence
-  TestAscendingSequence([],[1]);
-  TestAscendingSequence([],[1,2]);
-  TestAscendingSequence([],[1,2,3]);
-  TestAscendingSequence([],[2,1]);
-  TestAscendingSequence([],[3,2,1]);
-  TestAscendingSequence([1],[2,3,4,5]);
-  TestAscendingSequence([2],[1,3,4,5]);
-  TestAscendingSequence([3],[1,2,4,5,6]);
-  TestAscendingSequence([3,4],[1,2,5,6,7]);
-end;
+    // test AddAscendingSequence
+    TestAscendingSequence ( [ ] , [ 1 ] )
+    TestAscendingSequence ( [ ] , [ 1 , 2 ] )
+    TestAscendingSequence ( [ ] , [ 1 , 2 , 3 ] )
+    TestAscendingSequence ( [ ] , [ 2 , 1 ] )
+    TestAscendingSequence ( [ ] , [ 3 , 2 , 1 ] )
+    TestAscendingSequence ( [ 1 ] , [ 2 , 3 , 4 , 5 ] )
+    TestAscendingSequence ( [ 2 ] , [ 1 , 3 , 4 , 5 ] )
+    TestAscendingSequence ( [ 3 ] , [ 1 , 2 , 4 , 5 , 6 ] )
+    TestAscendingSequence ( [ 3 , 4 ] , [ 1 , 2 , 5 , 6 , 7 ] )
 
-procedure TTest_AVLTree.TestAVLTreeAddsDeletes;
-begin
-  fTreeClass:=AVL_Tree.TAVLTree;
-  TestAVLTree;
-end;
+procedure TTest_AVLTree . TestAVLTreeAddsDeletes:
+    fTreeClass := AVL_Tree . TAVLTree
+    TestAVLTree
 
 { TTest_AvgLvlTree }
 
-function TTest_AvgLvlTree.CreateTree(Args: array of const): AvgLvlTree.TAvgLvlTree;
-var
-  i: Integer;
-  Value: LongInt;
-begin
-  Result:=fTreeClass.Create;
-  //DebugLn(Result.ReportAsString);
-  Result.ConsistencyCheck;
+function TTest_AvgLvlTree . CreateTree ( Args : array of const ) : AvgLvlTree . TAvgLvlTree:
+    var
+        i : Integer
+        Value : LongInt
+    Result := fTreeClass . Create
+    //DebugLn(Result.ReportAsString);
+    Result . ConsistencyCheck
 
-  for i:=Low(Args) to high(Args) do begin
-    if Args[i].VType<>vtInteger then continue;
-    Value:=Args[i].vinteger;
-    if Value>0 then begin
-      {$IFDEF VerboseTestSequence}
-      DebugLn(['  add value ',Value]);
-      {$ENDIF}
-      Result.Add({%H-}Pointer(Value));
-    end else begin
-      Value:=-Value;
-      {$IFDEF VerboseTestSequence}
-      debugln(['  remove value ',Value]);
-      {$ENDIF}
-      Result.Remove({%H-}Pointer(Value));
-    end;
-    {$IFDEF VerboseTestSequence}
-    DebugLn(Result.ReportAsString);
-    {$ENDIF}
-    Result.ConsistencyCheck;
-  end;
-end;
+    for i := Low ( Args ) to high ( Args ) do:
+        if Args [ i ] . VType <> vtInteger then:
+            continue
+        Value := Args [ i ] . vinteger
+        if Value > 0 then:
+            {$IFDEF VerboseTestSequence}
+            DebugLn ( [ ' add value ' , Value ] )
+            {$ENDIF}
+            Result . Add ( {%H-} Pointer ( Value ) )
+        else:
+            Value := - Value
+            {$IFDEF VerboseTestSequence}
+            debugln ( [ ' remove value ' , Value ] )
+            {$ENDIF}
+            Result . Remove ( {%H-} Pointer ( Value ) )
+        {$IFDEF VerboseTestSequence}
+        DebugLn ( Result . ReportAsString )
+        {$ENDIF}
+        Result . ConsistencyCheck
 
-procedure TTest_AvgLvlTree.TestSequence(Args: array of const);
-var
-  Tree: AvgLvlTree.TAvgLvlTree;
-begin
-  Tree:=CreateTree(Args);
-  Tree.Clear;
-  //DebugLn(Tree.ReportAsString);
-  Tree.ConsistencyCheck;
-  Tree.Free;
-end;
+procedure TTest_AvgLvlTree . TestSequence ( Args : array of const ):
+    var
+        Tree : AvgLvlTree . TAvgLvlTree
+    Tree := CreateTree ( Args )
+    Tree . Clear
+    //DebugLn(Tree.ReportAsString);
+    Tree . ConsistencyCheck
+    Tree . Free
 
-procedure TTest_AvgLvlTree.TestAscendingSequence(InitArgs: array of const;
-  AscSeq: array of const);
-var
-  Tree: AvgLvlTree.TAvgLvlTree;
-  LastAdded, Succesor: AvgLvlTree.TAvgLvlTreeNode;
-  i: Integer;
-  Value: LongInt;
-begin
-  Tree:=CreateTree(InitArgs);
+procedure TTest_AvgLvlTree . TestAscendingSequence ( InitArgs : array of const ; AscSeq : array of const ):
+    var
+        Tree : AvgLvlTree . TAvgLvlTree
+        LastAdded , Succesor : AvgLvlTree . TAvgLvlTreeNode
+        i : Integer
+        Value : LongInt
+    Tree := CreateTree ( InitArgs )
 
-  LastAdded:=nil;
-  Succesor:=nil;
-  for i:=Low(AscSeq) to high(AscSeq) do begin
-    if AscSeq[i].VType<>vtInteger then continue;
-    Value:=AscSeq[i].vinteger;
-    {$IFDEF VerboseTestSequence}
-    DebugLn(['  add ascending value ',Value]);
-    {$ENDIF}
-    LastAdded:=Tree.AddAscendingSequence({%H-}Pointer(Value),LastAdded,Succesor);
-    {$IFDEF VerboseTestSequence}
-    DebugLn(Tree.ReportAsString);
-    {$ENDIF}
-    Tree.ConsistencyCheck;
-  end;
+    LastAdded := nil
+    Succesor := nil
+    for i := Low ( AscSeq ) to high ( AscSeq ) do:
+        if AscSeq [ i ] . VType <> vtInteger then:
+            continue
+        Value := AscSeq [ i ] . vinteger
+        {$IFDEF VerboseTestSequence}
+        DebugLn ( [ ' add ascending value ' , Value ] )
+        {$ENDIF}
+        LastAdded := Tree . AddAscendingSequence ( {%H-} Pointer ( Value ) , LastAdded , Succesor )
+        {$IFDEF VerboseTestSequence}
+        DebugLn ( Tree . ReportAsString )
+        {$ENDIF}
+        Tree . ConsistencyCheck
 
-  Tree.Clear;
-  //DebugLn(Tree.ReportAsString);
-  Tree.ConsistencyCheck;
-  Tree.Free;
-end;
+    Tree . Clear
+    //DebugLn(Tree.ReportAsString);
+    Tree . ConsistencyCheck
+    Tree . Free
 
-procedure TTest_AvgLvlTree.TestAvgLvlTree;
-begin
-  // rotate left
-  TestSequence([]);
-  TestSequence([1]);
-  TestSequence([1,2]);
-  TestSequence([1,2,3]);
-  TestSequence([1,2,3,4]);
-  TestSequence([1,2,3,4,5]);
-  TestSequence([1,2,3,4,5,6]);
-  TestSequence([1,2,3,4,5,6,7,8,9,10]);
+procedure TTest_AvgLvlTree . TestAvgLvlTree:
+    // rotate left
+    TestSequence ( [ ] )
+    TestSequence ( [ 1 ] )
+    TestSequence ( [ 1 , 2 ] )
+    TestSequence ( [ 1 , 2 , 3 ] )
+    TestSequence ( [ 1 , 2 , 3 , 4 ] )
+    TestSequence ( [ 1 , 2 , 3 , 4 , 5 ] )
+    TestSequence ( [ 1 , 2 , 3 , 4 , 5 , 6 ] )
+    TestSequence ( [ 1 , 2 , 3 , 4 , 5 , 6 , 7 , 8 , 9 , 10 ] )
 
-  // rotate right
-  TestSequence([10,9,8,7,6,5,4,3,2,1]);
+    // rotate right
+    TestSequence ( [ 10 , 9 , 8 , 7 , 6 , 5 , 4 , 3 , 2 , 1 ] )
 
-  // double rotate right, left
-  TestSequence([5,7,6]);
+    // double rotate right, left
+    TestSequence ( [ 5 , 7 , 6 ] )
 
-  // double rotate left, right
-  TestSequence([5,3,4]);
+    // double rotate left, right
+    TestSequence ( [ 5 , 3 , 4 ] )
 
-  // test deletes
-  TestSequence([1,2,3,-1,-2,-3]);
-  TestSequence([1,2,3,-1,-3,-2]);
-  TestSequence([1,2,3,-2,-1,-3]);
-  TestSequence([1,2,3,-2,-3,-1]);
-  TestSequence([1,2,3,-3,-1,-2]);
-  TestSequence([1,2,3,-3,-2,-1]);
+    // test deletes
+    TestSequence ( [ 1 , 2 , 3 , - 1 , - 2 , - 3 ] )
+    TestSequence ( [ 1 , 2 , 3 , - 1 , - 3 , - 2 ] )
+    TestSequence ( [ 1 , 2 , 3 , - 2 , - 1 , - 3 ] )
+    TestSequence ( [ 1 , 2 , 3 , - 2 , - 3 , - 1 ] )
+    TestSequence ( [ 1 , 2 , 3 , - 3 , - 1 , - 2 ] )
+    TestSequence ( [ 1 , 2 , 3 , - 3 , - 2 , - 1 ] )
 
-  // test AddAscendingSequence
-  TestAscendingSequence([],[1]);
-  TestAscendingSequence([],[1,2]);
-  TestAscendingSequence([],[1,2,3]);
-  TestAscendingSequence([],[2,1]);
-  TestAscendingSequence([],[3,2,1]);
-  TestAscendingSequence([1],[2,3,4,5]);
-  TestAscendingSequence([2],[1,3,4,5]);
-  TestAscendingSequence([3],[1,2,4,5,6]);
-  TestAscendingSequence([3,4],[1,2,5,6,7]);
-end;
+    // test AddAscendingSequence
+    TestAscendingSequence ( [ ] , [ 1 ] )
+    TestAscendingSequence ( [ ] , [ 1 , 2 ] )
+    TestAscendingSequence ( [ ] , [ 1 , 2 , 3 ] )
+    TestAscendingSequence ( [ ] , [ 2 , 1 ] )
+    TestAscendingSequence ( [ ] , [ 3 , 2 , 1 ] )
+    TestAscendingSequence ( [ 1 ] , [ 2 , 3 , 4 , 5 ] )
+    TestAscendingSequence ( [ 2 ] , [ 1 , 3 , 4 , 5 ] )
+    TestAscendingSequence ( [ 3 ] , [ 1 , 2 , 4 , 5 , 6 ] )
+    TestAscendingSequence ( [ 3 , 4 ] , [ 1 , 2 , 5 , 6 , 7 ] )
 
-procedure TTest_AvgLvlTree.TestAvgLvlTreeAddsDeletes;
-begin
-  fTreeClass:=AvgLvlTree.TAvgLvlTree;
-  TestAvgLvlTree;
-end;
+procedure TTest_AvgLvlTree . TestAvgLvlTreeAddsDeletes:
+    fTreeClass := AvgLvlTree . TAvgLvlTree
+    TestAvgLvlTree
 
-procedure TTest_AvgLvlTree.TestIndexedAVLTreeAddsDeletes;
-begin
-  fTreeClass:=AvgLvlTree.TIndexedAVLTree;
-  TestAvgLvlTree;
-end;
+procedure TTest_AvgLvlTree . TestIndexedAVLTreeAddsDeletes:
+    fTreeClass := AvgLvlTree . TIndexedAVLTree
+    TestAvgLvlTree
 
 initialization
-  AddToLazUtilsTestSuite(TTest_AvgLvlTree);
-  AddToLazUtilsTestSuite(TTest_AVLTree);
+AddToLazUtilsTestSuite ( TTest_AvgLvlTree )
+AddToLazUtilsTestSuite ( TTest_AVLTree )
 
 end.
-

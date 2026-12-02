@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit lazdebuggerintfpackage;
@@ -8,9 +8,10 @@ unit lazdebuggerintfpackage;
 interface
 
 uses
-  LazDebuggerIntf, LazDebuggerTemplate, LazDebuggerIntfBaseTypes, LazDebuggerValueConverter, 
-  DbgUtilsTypePatternList, LazDebuggerUtils, LazDebuggerIntfFloatTypes, 
-  LazDebuggerIntfExcludedRoutines, LazDebuggerIntfSynchronizedList, LazDebuggerIntfExceptions;
+  LazDebuggerIntf, LazDebuggerTemplate, LazDebuggerIntfBaseTypes, 
+  LazDebuggerValueConverter, DbgUtilsTypePatternList, LazDebuggerUtils, 
+  LazDebuggerIntfFloatTypes, LazDebuggerIntfExcludedRoutines, 
+  LazDebuggerIntfSynchronizedList, LazDebuggerIntfExceptions;
 
 implementation
 

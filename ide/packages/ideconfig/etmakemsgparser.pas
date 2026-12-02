@@ -23,227 +23,194 @@
   Abstract:
     Parser for GNU 'make' output.
 }
-unit etMakeMsgParser;
+unit etMakeMsgParser
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // RTL
-  Classes, SysUtils,
-  // CodeTools
-  KeywordFuncLists,
-  // LazUtils
-  FileUtil, LazFileUtils, AvgLvlTree,
-  // BuildIntf
-  IDEExternToolIntf;
+// RTL
+// CodeTools
+// LazUtils
+// BuildIntf
+uses Classes , SysUtils , KeywordFuncLists , FileUtil , LazFileUtils , AvgLvlTree , IDEExternToolIntf
 
 const
-  MakeMsgIDEnteringDirectory = 1;
-  MakeMsgIDLeavingDirectory = 2;
+    MakeMsgIDEnteringDirectory = 1
+    MakeMsgIDLeavingDirectory = 2
 
 type
 
-  { TIDEMakeParser
+    { TIDEMakeParser
     Parse lines of 'make' tool. Finding the current directory is needed by other parsers. }
 
-  TIDEMakeParser = class(TMakeParser)
-  protected
-    fIsFileExecutable: TFilenameToPointerTree;
-    function IsFileExecutable(const Filename: string): boolean;
-  public
-    DirectoryStack: TStrings;
-    DefaultDirectory: string;
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-    procedure InitReading; override;
-    procedure ReadLine(Line: string; OutputIndex: integer; IsStdErr: boolean;
-      var Handled: boolean); override;
-    class function DefaultSubTool: string; override;
-    class function Priority: integer; override;
-  end;
+    TIDEMakeParser = class ( TMakeParser ):
+        protected
+        fIsFileExecutable : TFilenameToPointerTree
+        function IsFileExecutable ( const Filename : string ) : boolean
+        public
+        DirectoryStack : TStrings
+        DefaultDirectory : string
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        procedure InitReading; override;
+        procedure ReadLine ( Line : string ; OutputIndex : integer ; IsStdErr : boolean ; var Handled : boolean ); override;
+        class function DefaultSubTool : string; override;
+        class function Priority : integer; override;
 
-function CompStr(const SubStr: string; p: PChar): boolean;
-function CompStrI(const SubStr: string; p: PChar): boolean;
-function FindSubStrI(const SubStr: string; p: PChar): PChar;
-function GetString(p: PChar; MaxLen: integer): string;
-function Str2Integer(p: PChar; const Default: integer): integer;
-function ReadDecimal(var p: PChar): boolean;
-function ReadNumberWithThousandSep(var p: PChar): boolean;
-function ReadChar(var p: PChar; c: char): boolean; inline;
-function ReadString(var p: PChar; const Find: string): boolean; inline;
-
-procedure RegisterMakeParser;
+function CompStr ( const SubStr : string ; p : PChar ) : boolean
+function CompStrI ( const SubStr : string ; p : PChar ) : boolean
+function FindSubStrI ( const SubStr : string ; p : PChar ) : PChar
+function GetString ( p : PChar ; MaxLen : integer ) : string
+function Str2Integer ( p : PChar ; const Default : integer ) : integer
+function ReadDecimal ( var p : PChar ) : boolean
+function ReadNumberWithThousandSep ( var p : PChar ) : boolean
+function ReadChar ( var p : PChar ; c : char ) : boolean; inline;
+function ReadString ( var p : PChar ; const Find : string ) : boolean; inline;
+procedure RegisterMakeParser
 
 implementation
 
-function CompStr(const SubStr: string; p: PChar): boolean;
-var
-  s: PChar;
-begin
-  Result:=false;
-  if (SubStr='') or (p=nil) then exit;
-  s:=PChar(SubStr);
-  while (s^<>#0) and (p^=s^) do begin
-    inc(p);
-    inc(s);
-  end;
-  Result:=s^=#0;
-end;
+function CompStr ( const SubStr : string ; p : PChar ) : boolean:
+    var
+        s : PChar
+    Result := false
+    if ( SubStr = '' ) or ( p = nil ) then:
+        exit
+    s := PChar ( SubStr )
+    while ( s ^ <> #0 ) and ( p ^= s ^ ) do:
+        inc ( p )
+        inc ( s )
+    Result := s ^= #0
 
-function CompStrI(const SubStr: string; p: PChar): boolean;
-var
-  s: PChar;
-begin
-  Result:=false;
-  if (SubStr='') or (p=nil) then exit;
-  s:=PChar(SubStr);
-  while (s^<>#0) and (UpChars[p^]=UpChars[s^]) do begin
-    inc(p);
-    inc(s);
-  end;
-  Result:=s^=#0;
-end;
+function CompStrI ( const SubStr : string ; p : PChar ) : boolean:
+    var
+        s : PChar
+    Result := false
+    if ( SubStr = '' ) or ( p = nil ) then:
+        exit
+    s := PChar ( SubStr )
+    while ( s ^ <> #0 ) and ( UpChars [ p ^ ] = UpChars [ s ^ ] ) do:
+        inc ( p )
+        inc ( s )
+    Result := s ^= #0
 
-function FindSubStrI(const SubStr: string; p: PChar): PChar;
-var
-  s: PChar;
-begin
-  Result:=nil;
-  if (SubStr='') or (p=nil) then exit;
-  s:=PChar(SubStr);
-  while p^<>#0 do begin
-    if (UpChars[p^]=UpChars[s^]) and CompStrI(SubStr,p) then
-      exit(p);
-    inc(p);
-  end;
-end;
+function FindSubStrI ( const SubStr : string ; p : PChar ) : PChar:
+    var
+        s : PChar
+    Result := nil
+    if ( SubStr = '' ) or ( p = nil ) then:
+        exit
+    s := PChar ( SubStr )
+    while p ^ <> #0 do:
+        if ( UpChars [ p ^ ] = UpChars [ s ^ ] ) and CompStrI ( SubStr , p ) then:
+            exit ( p )
+        inc ( p )
 
-function GetString(p: PChar; MaxLen: integer): string;
-var
-  e: PChar;
-  len: Integer;
-begin
-  e:=p;
-  len:=0;
-  while (e^<>#0) and (len<MaxLen) do begin
-    inc(e);
-    inc(len);
-  end;
-  SetLength(Result{%H-},len);
-  if len>0 then
-    System.Move(p^,Result[1],len);
-end;
+function GetString ( p : PChar ; MaxLen : integer ) : string:
+    var
+        e : PChar
+        len : Integer
+    e := p
+    len := 0
+    while ( e ^ <> #0 ) and ( len < MaxLen ) do:
+        inc ( e )
+        inc ( len )
+    SetLength ( Result {%H-} , len )
+    if len > 0 then:
+        System . Move ( p ^ , Result [ 1 ] , len )
 
-function Str2Integer(p: PChar; const Default: integer): integer;
-var
-  Negated: Boolean;
-  i: int64;
-begin
-  i:=0;
-  if p^='-' then begin
-    Negated:=true;
-    inc(p);
-  end else
-    Negated:=false;
-  while p^ in ['0'..'9'] do begin
-    i:=i*10+ord(p^)-ord('0');
-    if (i>High(Result)) then
-      exit(Default);
-    inc(p);
-  end;
-  Result:=i;
-  if Negated then
-    Result:=-Result;
-end;
+function Str2Integer ( p : PChar ; const Default : integer ) : integer:
+    var
+        Negated : Boolean
+        i : int64
+    i := 0
+    if p ^= '-' then:
+        Negated := true
+        inc ( p )
+    else:
+        Negated := false
+    while p ^ in [ '0' .. '9' ] do:
+        i := i * 10 + ord ( p ^ ) - ord ( '0' )
+        if ( i > High ( Result ) ) then:
+            exit ( Default )
+        inc ( p )
+    Result := i
+    if Negated then:
+        Result := - Result
 
-function ReadDecimal(var p: PChar): boolean;
-var
-  OldP: PChar;
-begin
-  OldP:=p;
-  while p^ in ['0'..'9'] do inc(p);
-  Result:=(OldP<p) and (p-OldP<10);
-end;
+function ReadDecimal ( var p : PChar ) : boolean:
+    var
+        OldP : PChar
+    OldP := p
+    while p ^ in [ '0' .. '9' ] do:
+        inc ( p )
+    Result := ( OldP < p ) and ( p - OldP < 10 )
 
-function ReadNumberWithThousandSep(var p: PChar): boolean;
-var
-  OldP: PChar;
-begin
-  OldP:=p;
-  repeat
-    case p^ of
-    '0'..'9': ;
-    '.':
-      if p=OldP then exit(false)
-      else if p[1]='.' then exit(false);
-    else break;
-    end;
-    inc(p);
-  until false;
-  Result:=(OldP<p) and (p-OldP<20);
-end;
+function ReadNumberWithThousandSep ( var p : PChar ) : boolean:
+    var
+        OldP : PChar
+    OldP := p
+    repeat:
+        case p ^ of:
+            '0' .. '9':;
+            '.':
+                if p = OldP then:
+                    exit ( false )
+                else if p [ 1 ] = '.' then:
+                    exit ( false )
+            else:
+                break
+        inc ( p )
+    until false
+    Result := ( OldP < p ) and ( p - OldP < 20 )
 
-function ReadChar(var p: PChar; c: char): boolean;
-begin
-  Result:=p^=c;
-  if Result then inc(p);
-end;
+function ReadChar ( var p : PChar ; c : char ) : boolean:
+    Result := p ^= c
+    if Result then:
+        inc ( p )
 
-function ReadString(var p: PChar; const Find: string): boolean;
-begin
-  Result:=CompStr(Find,p);
-  if Result then inc(p,length(Find));
-end;
+function ReadString ( var p : PChar ; const Find : string ) : boolean:
+    Result := CompStr ( Find , p )
+    if Result then:
+        inc ( p , length ( Find ) )
 
-procedure RegisterMakeParser;
-begin
-  ExternalToolList.RegisterParser(TIDEMakeParser);
-end;
+procedure RegisterMakeParser:
+    ExternalToolList . RegisterParser ( TIDEMakeParser )
 
 { TIDEMakeParser }
 
-function TIDEMakeParser.IsFileExecutable(const Filename: string): boolean;
-var
-  p: Pointer;
-begin
-  p:=fIsFileExecutable[Filename];
-  if p=Pointer(Self) then
-    Result:=true
-  else if p=Pointer(fIsFileExecutable) then
-    Result:=false
-  else begin
-    Result:=FileIsExecutable(Filename);
-    if Result then
-      fIsFileExecutable[Filename]:=Pointer(Self)
-    else
-      fIsFileExecutable[Filename]:=Pointer(fIsFileExecutable);
-  end;
-end;
+function TIDEMakeParser . IsFileExecutable ( const Filename : string ) : boolean:
+    var
+        p : Pointer
+    p := fIsFileExecutable [ Filename ]
+    if p = Pointer ( Self ) then:
+        Result := true
+    else if p = Pointer ( fIsFileExecutable ) then:
+        Result := false
+    else:
+        Result := FileIsExecutable ( Filename )
+        if Result then:
+            fIsFileExecutable [ Filename ] := Pointer ( Self )
+        else:
+            fIsFileExecutable [ Filename ] := Pointer ( fIsFileExecutable )
 
-constructor TIDEMakeParser.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  fIsFileExecutable:=TFilenameToPointerTree.Create(false);
-end;
+constructor TIDEMakeParser . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    fIsFileExecutable := TFilenameToPointerTree . Create ( false )
 
-destructor TIDEMakeParser.Destroy;
-begin
-  FreeAndNil(fIsFileExecutable);
-  FreeAndNil(DirectoryStack);
-  inherited Destroy;
-end;
+destructor TIDEMakeParser . Destroy:
+    FreeAndNil ( fIsFileExecutable )
+    FreeAndNil ( DirectoryStack )
+    inherited Destroy
 
-procedure TIDEMakeParser.InitReading;
-begin
-  DefaultDirectory:=Tool.WorkerDirectory;
-  inherited InitReading;
-end;
+procedure TIDEMakeParser . InitReading:
+    DefaultDirectory := Tool . WorkerDirectory
+    inherited InitReading
 
-procedure TIDEMakeParser.ReadLine(Line: string; OutputIndex: integer;
-  IsStdErr: boolean; var Handled: boolean);
-{ returns true, if it is a make/gmake message
+procedure TIDEMakeParser . ReadLine ( Line : string ; OutputIndex : integer ; IsStdErr : boolean ; var Handled : boolean ):
+    { returns true, if it is a make/gmake message
    Examples for make messages:
      make[1]: Entering directory `<filename>'
      make[1]: Leaving directory `<filename>'
@@ -254,127 +221,111 @@ procedure TIDEMakeParser.ReadLine(Line: string; OutputIndex: integer;
      make: *** [ide] Error 2
      /bin/cp <options>
 }
-const
-  EnterDirPattern = ': Entering directory `';
-  LeavingDirPattern = ': Leaving directory `';
-  MakeMsgPattern = ': *** [';
-var
-  MsgLine: TMessageLine;
-  p: PChar;
-  Filename, Dir: string;
-  Run, OldP: PChar;
-begin
-  if Line='' then exit;
-  p:=PChar(Line);
-  OldP:=p;
-  if ReadString(p,'make.exe') then
-    inc(p,8)
-  else if ReadString(p,'make') then
-    inc(p,4)
-  else if ReadString(p,'gmake') then
-    inc(p,5);
+    const
+        EnterDirPattern = ': Entering directory `'
+        LeavingDirPattern = ': Leaving directory `'
+        MakeMsgPattern = ': *** ['
+    var
+        MsgLine : TMessageLine
+        p : PChar
+        Filename , Dir : string
+        Run , OldP : PChar
+    if Line = '' then:
+        exit
+    p := PChar ( Line )
+    OldP := p
+    if ReadString ( p , 'make.exe' ) then:
+        inc ( p , 8 )
+    else if ReadString ( p , 'make' ) then:
+        inc ( p , 4 )
+    else if ReadString ( p , 'gmake' ) then:
+        inc ( p , 5 )
 
-  if (p>OldP) and (p^ in ['[',':']) then begin
-    // e.g. make[2]: *** [lazarus] Error 1
-    Handled:=true;
+    if ( p > OldP ) and ( p ^ in [ '[' , ':' ] ) then:
+        // e.g. make[2]: *** [lazarus] Error 1
+        Handled := true
 
-    MsgLine:=CreateMsgLine(OutputIndex);
-    MsgLine.SubTool:=SubToolMake;
-    if IsStdErr then
-    begin
-      MsgLine.Urgency:=mluImportant;
-      MsgLine.Flags:=MsgLine.Flags+[mlfStdErr];
-    end else begin
-      MsgLine.Urgency:=mluVerbose;
-    end;
-    MsgLine.Msg:=Line;
+        MsgLine := CreateMsgLine ( OutputIndex )
+        MsgLine . SubTool := SubToolMake
+        if IsStdErr then:
+            MsgLine . Urgency := mluImportant
+            MsgLine . Flags := MsgLine . Flags + [ mlfStdErr ]
+        else:
+            MsgLine . Urgency := mluVerbose
+        MsgLine . Msg := Line
 
-    if p^='[' then
-    begin
-      while not (p^ in [']',#0]) do inc(p);
-      if p^=']' then inc(p);
-    end;
-    if ReadString(p,EnterDirPattern) then begin
-      // entering directory
-      MsgLine.MsgID:=MakeMsgIDEnteringDirectory;
-      if DefaultDirectory='' then DefaultDirectory:=Tool.WorkerDirectory;
-      if (Tool.WorkerDirectory<>'') then begin
-        if (DirectoryStack=nil) then DirectoryStack:=TStringList.Create;
-        DirectoryStack.Add(Tool.WorkerDirectory);
-      end;
-      Dir:=p;
-      if (Dir<>'') and (Dir[length(Dir)]='''') then
-        Dir:=copy(Dir,1,length(Dir)-1);
-      Tool.WorkerDirectory:=Dir;
-    end else if ReadString(p,LeavingDirPattern) then begin
-      // leaving directory
-      MsgLine.MsgID:=MakeMsgIDLeavingDirectory;
-      if (DirectoryStack<>nil) and (DirectoryStack.Count>0) then begin
-        Tool.WorkerDirectory:=DirectoryStack[DirectoryStack.Count-1];
-        DirectoryStack.Delete(DirectoryStack.Count-1);
-      end else begin
-        // leaving what directory?
-        Tool.WorkerDirectory:=DefaultDirectory;
-      end;
-    end else if ReadString(p,MakeMsgPattern) then begin
-      MsgLine.Msg:=p-1;
-    end;
-    AddMsgLine(MsgLine);
-    exit;
-  end else if (p>OldP) and (p^=' ') then begin
-    // e.g. make --assume-new=lazbuild.lpr lazbuild
-    Handled:=true;
+        if p ^= '[' then:
+            while not ( p ^ in [ ']' , #0 ] ) do:
+                inc ( p )
+            if p ^= ']' then:
+                inc ( p )
+        if ReadString ( p , EnterDirPattern ) then:
+            // entering directory
+            MsgLine . MsgID := MakeMsgIDEnteringDirectory
+            if DefaultDirectory = '' then:
+                DefaultDirectory := Tool . WorkerDirectory
+            if ( Tool . WorkerDirectory <> '' ) then:
+                if ( DirectoryStack = nil ) then:
+                    DirectoryStack := TStringList . Create
+                DirectoryStack . Add ( Tool . WorkerDirectory )
+            Dir := p
+            if ( Dir <> '' ) and ( Dir [ length ( Dir ) ] = '''' ) then:
+                Dir := copy ( Dir , 1 , length ( Dir ) - 1 )
+            Tool . WorkerDirectory := Dir
+        else if ReadString ( p , LeavingDirPattern ) then:
+            // leaving directory
+            MsgLine . MsgID := MakeMsgIDLeavingDirectory
+            if ( DirectoryStack <> nil ) and ( DirectoryStack . Count > 0 ) then:
+                Tool . WorkerDirectory := DirectoryStack [ DirectoryStack . Count - 1 ]
+                DirectoryStack . Delete ( DirectoryStack . Count - 1 )
+            else:
+                // leaving what directory?
+                Tool . WorkerDirectory := DefaultDirectory
+        else if ReadString ( p , MakeMsgPattern ) then:
+            MsgLine . Msg := p - 1
+        AddMsgLine ( MsgLine )
+        exit
+    else if ( p > OldP ) and ( p ^= ' ' ) then:
+        // e.g. make --assume-new=lazbuild.lpr lazbuild
+        Handled := true
 
-    MsgLine:=CreateMsgLine(OutputIndex);
-    MsgLine.SubTool:=SubToolMake;
-    if IsStdErr then begin
-      MsgLine.Urgency:=mluImportant;
-      MsgLine.Flags:=MsgLine.Flags+[mlfStdErr];
-    end else begin
-      MsgLine.Urgency:=mluVerbose;
-    end;
-    MsgLine.Msg:=Line;
-    AddMsgLine(MsgLine);
-    exit;
-  end;
+        MsgLine := CreateMsgLine ( OutputIndex )
+        MsgLine . SubTool := SubToolMake
+        if IsStdErr then:
+            MsgLine . Urgency := mluImportant
+            MsgLine . Flags := MsgLine . Flags + [ mlfStdErr ]
+        else:
+            MsgLine . Urgency := mluVerbose
+        MsgLine . Msg := Line
+        AddMsgLine ( MsgLine )
+        exit
 
-  p:=OldP;
-  if not (p^ in [#0,' ',#9]) then begin
-    // check for command <option>
-    Run:=p;
-    while not (Run^ in [' ',#9,#0]) do inc(Run);
-    if Run^<>#0 then begin
-      SetLength(Filename{%H-},Run-p);
-      System.Move(p^,Filename[1],length(Filename));
-      Filename:=TrimFilename(Filename);
-      if FilenameIsAbsolute(Filename)
-      and ( (GetExeExt='') or FilenameExtIs(Filename,GetExeExt) )
-      and IsFileExecutable(Filename) then begin
-        Handled:=true;
-        MsgLine:=CreateMsgLine(OutputIndex);
-        MsgLine.SubTool:=SubToolMake;
-        if IsStdErr then begin
-          MsgLine.Urgency:=mluImportant;
-          MsgLine.Flags:=MsgLine.Flags+[mlfStdErr];
-        end else begin
-          MsgLine.Urgency:=mluVerbose;
-        end;
-        MsgLine.Msg:=Line;
-        AddMsgLine(MsgLine);
-      end;
-    end;
-  end;
-end;
+    p := OldP
+    if not ( p ^ in [ #0 , ' ' , #9 ] ) then:
+        // check for command <option>
+        Run := p
+        while not ( Run ^ in [ ' ' , #9 , #0 ] ) do:
+            inc ( Run )
+        if Run ^ <> #0 then:
+            SetLength ( Filename {%H-} , Run - p )
+            System . Move ( p ^ , Filename [ 1 ] , length ( Filename ) )
+            Filename := TrimFilename ( Filename )
+            if FilenameIsAbsolute ( Filename ) and ( ( GetExeExt = '' ) or FilenameExtIs ( Filename , GetExeExt ) ) and IsFileExecutable ( Filename ) then:
+                Handled := true
+                MsgLine := CreateMsgLine ( OutputIndex )
+                MsgLine . SubTool := SubToolMake
+                if IsStdErr then:
+                    MsgLine . Urgency := mluImportant
+                    MsgLine . Flags := MsgLine . Flags + [ mlfStdErr ]
+                else:
+                    MsgLine . Urgency := mluVerbose
+                MsgLine . Msg := Line
+                AddMsgLine ( MsgLine )
 
-class function TIDEMakeParser.DefaultSubTool: string;
-begin
-  Result:=SubToolMake;
-end;
+class function TIDEMakeParser . DefaultSubTool : string:
+    Result := SubToolMake
 
-class function TIDEMakeParser.Priority: integer;
-begin
-  Result:=SubToolMakePriority;
-end;
+class function TIDEMakeParser . Priority : integer:
+    Result := SubToolMakePriority
 
 end.
-

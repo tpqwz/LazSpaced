@@ -1,4 +1,4 @@
-unit Unit1;
+unit Unit1
 (*
 
 This is an example how to write a highlighter from scratch.
@@ -12,36 +12,34 @@ Therefore this does not include:
 Those steps are the same as they would be for any other self written component.
 
 *)
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SynEdit, Forms, StdCtrls, SimpleHl, ContextHL, FoldHl;
+uses SynEdit , Forms , StdCtrls , SimpleHl , ContextHL , FoldHl
 
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    Button1: TButton;
-    Button2: TButton;
-    Button3: TButton;
-    SynEdit1: TSynEdit;
-    procedure Button1Click(Sender: TObject);
-    procedure Button2Click(Sender: TObject);
-    procedure Button3Click(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-  private
-    FSynDemoHl: TSynDemoHl;
-    FSynDemoHlContext: TSynDemoHlContext;
-    FSynDemoHlFold: TSynDemoHlFold;
-  public
-
-  end;
+    TForm1 = class ( TForm ):
+        Button1 : TButton
+        Button2 : TButton
+        Button3 : TButton
+        SynEdit1 : TSynEdit
+        procedure Button1Click ( Sender : TObject )
+        procedure Button2Click ( Sender : TObject )
+        procedure Button3Click ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        private
+        FSynDemoHl : TSynDemoHl
+        FSynDemoHlContext : TSynDemoHlContext
+        FSynDemoHlFold : TSynDemoHlFold
+        public
 
 var
-  Form1: TForm1;
+    Form1 : TForm1
 
 implementation
 
@@ -49,28 +47,19 @@ implementation
 
 { TForm1 }
 
-procedure TForm1.FormCreate(Sender: TObject);
-begin
-  FSynDemoHl := TSynDemoHl.Create(Self);
-  FSynDemoHlContext := TSynDemoHlContext.Create(Self);
-  FSynDemoHlFold := TSynDemoHlFold.Create(Self);
-  SynEdit1.Highlighter := FSynDemoHl;
-end;
+procedure TForm1 . FormCreate ( Sender : TObject ):
+    FSynDemoHl := TSynDemoHl . Create ( Self )
+    FSynDemoHlContext := TSynDemoHlContext . Create ( Self )
+    FSynDemoHlFold := TSynDemoHlFold . Create ( Self )
+    SynEdit1 . Highlighter := FSynDemoHl
 
-procedure TForm1.Button1Click(Sender: TObject);
-begin
-  SynEdit1.Highlighter := FSynDemoHl;
-end;
+procedure TForm1 . Button1Click ( Sender : TObject ):
+    SynEdit1 . Highlighter := FSynDemoHl
 
-procedure TForm1.Button2Click(Sender: TObject);
-begin
-  SynEdit1.Highlighter := FSynDemoHlContext;
-end;
+procedure TForm1 . Button2Click ( Sender : TObject ):
+    SynEdit1 . Highlighter := FSynDemoHlContext
 
-procedure TForm1.Button3Click(Sender: TObject);
-begin
-  SynEdit1.Highlighter := FSynDemoHlFold;
-end;
+procedure TForm1 . Button3Click ( Sender : TObject ):
+    SynEdit1 . Highlighter := FSynDemoHlFold
 
 end.
-

@@ -1,4 +1,4 @@
-unit IdentifierCaps;
+unit IdentifierCaps
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -32,90 +32,73 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils,
-  SwitchableVisitor, SourceToken, AvgLvlTree;
+uses SysUtils , SwitchableVisitor , SourceToken , AvgLvlTree
 
 type
-  TIdentifierCaps = class(TSwitchableVisitor)
-  private
-    fiIdentifierCount: integer;
-    fiNonIdentifierCount: integer;
-    lsLastChange: string;
-    TreeIdentifiers: TAvgLvlTree;
-    TreeNotIdentifiers: TAvgLvlTree;
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): boolean; override;
-    // use the first ocurrence (declaration) of the identifier in the source as normalized capitalisation.
-    function TreeGetNormalizedIdentifierCapitalisation(ATree:TAvgLvlTree; Aidentifier:string):string;
-    procedure UpdateToken(AToken: TSourceToken; AValue:string);
-  public
-    constructor Create; override;
-    destructor Destroy; override;
-
-    function IsIncludedInSettings: boolean; override;
-    { return true if you want the message logged}
-    function FinalSummary(out psMessage: string): boolean; override;
-  end;
+    TIdentifierCaps = class ( TSwitchableVisitor ):
+        private
+        fiIdentifierCount : integer
+        fiNonIdentifierCount : integer
+        lsLastChange : string
+        TreeIdentifiers : TAvgLvlTree
+        TreeNotIdentifiers : TAvgLvlTree
+        protected
+        // use the first ocurrence (declaration) of the identifier in the source as normalized capitalisation.
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : boolean; override;
+        function TreeGetNormalizedIdentifierCapitalisation ( ATree : TAvgLvlTree ; Aidentifier : string ) : string
+        procedure UpdateToken ( AToken : TSourceToken ; AValue : string )
+        public
+        constructor Create; override;
+        destructor Destroy; override;
+        { return true if you want the message logged}
+        function IsIncludedInSettings : boolean; override;
+        function FinalSummary ( out psMessage : string ) : boolean; override;
 
 implementation
 
-uses
-  { local }
-  Tokens, ParseTreeNodeType,
-  JcfSettings, FormatFlags, TokenUtils, jcfbaseConsts;
-
+{ local }
+uses Tokens , ParseTreeNodeType , JcfSettings , FormatFlags , TokenUtils , jcfbaseConsts
 
 type
-  TTreeNodeData = class
-    lsIdentifier: string;
-    lsIdentifierLowerCase: string;
-  end;
+    TTreeNodeData = class:
+        lsIdentifier : string
+        lsIdentifierLowerCase : string
 
-function CompareTreeNodesCaseSensitive(Data1, Data2: Pointer): integer;
-begin
-  Result:=CompareStr(TTreeNodeData(Data1).lsIdentifierLowerCase,TTreeNodeData(Data2).lsIdentifierLowerCase);
-end;
+function CompareTreeNodesCaseSensitive ( Data1 , Data2 : Pointer ) : integer:
+    Result := CompareStr ( TTreeNodeData ( Data1 ) . lsIdentifierLowerCase , TTreeNodeData ( Data2 ) . lsIdentifierLowerCase )
 
-function CompareIdentifierTreeNodeCaseSensitive(AIdentifier, AData: Pointer): integer;
-begin
-  Result:=CompareStr(string(AIdentifier),TTreeNodeData(AData).lsIdentifierLowerCase);
-end;
+function CompareIdentifierTreeNodeCaseSensitive ( AIdentifier , AData : Pointer ) : integer:
+    Result := CompareStr ( string ( AIdentifier ) , TTreeNodeData ( AData ) . lsIdentifierLowerCase )
 
-function TIdentifierCaps.TreeGetNormalizedIdentifierCapitalisation(ATree:TAvgLvlTree; AIdentifier:string):string;
-var
-  Node:TAvgLvlTreeNode;
-  NodeData: TTreeNodeData;
-  lsLower: string;
-begin
-  result := '';
-  lsLower := LowerCase(AIdentifier);
-  Node:=ATree.FindKey(Pointer(lsLower),@CompareIdentifierTreeNodeCaseSensitive);
-  if Node <> nil then
-    Result:= TTreeNodeData(Node.Data).lsIdentifier
-  else
-  begin
-    result := AIdentifier;
-    NodeData := TTreeNodeData.Create;
-    NodeData.lsIdentifier := AIdentifier;
-    NodeData.lsIdentifierLowerCase := lsLower;
-    ATree.Add(NodeData);
-  end;
-end;
+function TIdentifierCaps . TreeGetNormalizedIdentifierCapitalisation ( ATree : TAvgLvlTree ; AIdentifier : string ) : string:
+    var
+        Node : TAvgLvlTreeNode
+        NodeData : TTreeNodeData
+        lsLower : string
+    result := ''
+    lsLower := LowerCase ( AIdentifier )
+    Node := ATree . FindKey ( Pointer ( lsLower ) , @ CompareIdentifierTreeNodeCaseSensitive )
+    if Node <> nil then:
+        Result := TTreeNodeData ( Node . Data ) . lsIdentifier
+    else:
+        result := AIdentifier
+        NodeData := TTreeNodeData . Create
+        NodeData . lsIdentifier := AIdentifier
+        NodeData . lsIdentifierLowerCase := lsLower
+        ATree . Add ( NodeData )
 
-function Excluded(const pt: TSourceToken): boolean;
-begin
-  Result := False;
+function Excluded ( const pt : TSourceToken ) : boolean:
+    Result := False
 
-  { directives in context are excluded }
-  if IsDirectiveInContext(pt) then
-    exit(True);
+    { directives in context are excluded }
+    if IsDirectiveInContext ( pt ) then:
+        exit ( True )
 
-  // asm has other rules
-  if pt.HasParentNode(nAsm) then
-    exit(True);
+    // asm has other rules
+    if pt . HasParentNode ( nAsm ) then:
+        exit ( True )
 
-  { built in types that are actually being used as types are excluded
+    { built in types that are actually being used as types are excluded
     eg.
     // this use of 'integer' is definitly the type
     var li: integer;
@@ -128,142 +111,104 @@ begin
 
    user defined types are things that we often *want* to set a specific caps on
    so they are not excluded }
-   if (not FormattingSettings.Caps.NotIdentifiersNormalizeCapitalisation) and
-     (pt.TokenType in BuiltInTypes) and (pt.HasParentNode(nType)) then
-     exit(True);
-end;
-
+    if ( not FormattingSettings . Caps . NotIdentifiersNormalizeCapitalisation ) and ( pt . TokenType in BuiltInTypes ) and ( pt . HasParentNode ( nType ) ) then:
+        exit ( True )
 
 { TIdentifierCaps }
 
-constructor TIdentifierCaps.Create;
-begin
-  inherited;
-  fiIdentifierCount  := 0;
-  fiNonIdentifierCount := 0;
+constructor TIdentifierCaps . Create:
+    inherited
+    fiIdentifierCount := 0
+    fiNonIdentifierCount := 0
 
-  lsLastChange := '';
-  FormatFlags  := FormatFlags + [eCapsSpecificWord];
-  TreeIdentifiers := TAvgLvlTree.Create(@CompareTreeNodesCaseSensitive);
-  TreeNotIdentifiers := TAvgLvlTree.Create(@CompareTreeNodesCaseSensitive);
-end;
+    lsLastChange := ''
+    FormatFlags := FormatFlags + [ eCapsSpecificWord ]
+    TreeIdentifiers := TAvgLvlTree . Create ( @ CompareTreeNodesCaseSensitive )
+    TreeNotIdentifiers := TAvgLvlTree . Create ( @ CompareTreeNodesCaseSensitive )
 
-destructor TIdentifierCaps.Destroy;
-begin
-  TreeIdentifiers.FreeAndClear; // free nodes and objects
-  TreeIdentifiers.Free;
-  TreeNotIdentifiers.FreeAndClear; // free nodes and objects
-  TreeNotIdentifiers.Free;
-  inherited Destroy;
-end;
+destructor TIdentifierCaps . Destroy:
+    TreeIdentifiers . FreeAndClear
+    // free nodes and objects
+    TreeIdentifiers . Free
+    TreeNotIdentifiers . FreeAndClear
+    // free nodes and objects
+    TreeNotIdentifiers . Free
+    inherited Destroy
 
-function TIdentifierCaps.FinalSummary(out psMessage: string): boolean;
-begin
-  Result := False;
-  psMessage := '';
+function TIdentifierCaps . FinalSummary ( out psMessage : string ) : boolean:
+    Result := False
+    psMessage := ''
 
+    if ( fiIdentifierCount > 0 ) then:
+        Result := True
+        if fiIdentifierCount = 1 then:
+            psMessage := Format ( lisMsgOneChangeWasMade , [ lisMsgIdentifierCaps , lsLastChange ] )
+        else:
+            psMessage := Format ( lisMsgChangesWhereMade , [ lisMsgIdentifierCaps , fiIdentifierCount ] )
 
-  if (fiIdentifierCount > 0) then
-  begin
-    Result := True;
-    if fiIdentifierCount = 1 then
-      psMessage := Format(lisMsgOneChangeWasMade, [lisMsgIdentifierCaps, lsLastChange])
-    else
-      psMessage := Format(lisMsgChangesWhereMade, [lisMsgIdentifierCaps, fiIdentifierCount]);
-  end;
+    if ( fiNonIdentifierCount > 0 ) then:
+        Result := True
+        if psMessage <> '' then:
+            psMessage := psMessage + '. '
 
-  if (fiNonIdentifierCount > 0) then
-  begin
-    Result := True;
-    if psMessage <> '' then
-      psMessage := psMessage + '.   ';
+        if fiNonIdentifierCount = 1 then:
+            psMessage := psMessage + Format ( lisMsgOneChangeWasMade , [ lisMsgNonIdentifierCaps , lsLastChange ] )
+        else:
+            psMessage := psMessage + Format ( lisMsgChangesWhereMade , [ lisMsgNonIdentifierCaps , fiNonIdentifierCount ] )
 
-    if fiNonIdentifierCount = 1 then
-      psMessage := psMessage + Format(lisMsgOneChangeWasMade, [lisMsgNonIdentifierCaps, lsLastChange])
-    else
-      psMessage := psMessage + Format(lisMsgChangesWhereMade, [lisMsgNonIdentifierCaps, fiNonIdentifierCount]);
-  end;
+procedure TIdentifierCaps . UpdateToken ( AToken : TSourceToken ; AValue : string ):
+    if AnsiCompareStr ( AToken . SourceCode , AValue ) <> 0 then:
+        lsLastChange := Format ( lisMsgTo , [ AToken . SourceCode , AValue ] )
+        AToken . SourceCode := AValue
+        Inc ( fiNonIdentifierCount )
 
-end;
+function TIdentifierCaps . EnabledVisitSourceToken ( const pcNode : TObject ) : boolean:
+    const
+        NEITHER_NOR = [ ttReturn , ttComment , ttWhiteSpace , ttConditionalCompilationRemoved , ttNumber , ttQuotedLiteralString ]
+    var
+        lcSourceToken : TSourceToken
+        lcTreeNonIdentifiers : TAvgLvlTree
+    Result := False
 
-procedure TIdentifierCaps.UpdateToken(AToken: TSourceToken; AValue:string);
-begin
-  if AnsiCompareStr(AToken.SourceCode, AValue) <> 0 then
-  begin
-    lsLastChange := Format(lisMsgTo, [AToken.SourceCode, AValue]);
-    AToken.SourceCode := AValue;
-    Inc(fiNonIdentifierCount);
-  end;
-end;
+    lcSourceToken := TSourceToken ( pcNode )
 
-function TIdentifierCaps.EnabledVisitSourceToken(const pcNode: TObject): boolean;
-const
-  NEITHER_NOR = [ttReturn, ttComment, ttWhiteSpace, ttConditionalCompilationRemoved, ttNumber, ttQuotedLiteralString];
-var
-  lcSourceToken: TSourceToken;
-  lcTreeNonIdentifiers: TAvgLvlTree;
-begin
-  Result := False;
-
-  lcSourceToken := TSourceToken(pcNode);
-
-  { these tokens are common and/or long,
+    { these tokens are common and/or long,
    but are not capitalisable text at all, don't waste time on them }
-  if lcSourceToken.TokenType in NEITHER_NOR then
-    exit;
+    if lcSourceToken . TokenType in NEITHER_NOR then:
+        exit
 
-  if Excluded(lcSourceToken) then
-    exit;
+    if Excluded ( lcSourceToken ) then:
+        exit
 
-  if FormattingSettings.Caps.NormalizeCapitalisationOneNamespace then
-    lcTreeNonIdentifiers := TreeIdentifiers
-  else
-    lcTreeNonIdentifiers := TreeNotIdentifiers;
+    if FormattingSettings . Caps . NormalizeCapitalisationOneNamespace then:
+        lcTreeNonIdentifiers := TreeIdentifiers
+    else:
+        lcTreeNonIdentifiers := TreeNotIdentifiers
 
-  if lcSourceToken.HasParentNode(nIdentifier, 2) then
-  begin
-    // it's an identifier
-    if FormattingSettings.IdentifierCaps.Enabled then
-    begin
-      if FormattingSettings.IdentifierCaps.HasWord(lcSourceToken.SourceCode) then
-        UpdateToken(lcSourceToken, FormattingSettings.IdentifierCaps.CapitaliseWord(lcSourceToken.SourceCode))
-      else
-      begin
-        if FormattingSettings.Caps.Enabled and FormattingSettings.Caps.IdentifiersNormalizeCapitalisation then
-          UpdateToken(lcSourceToken, TreeGetNormalizedIdentifierCapitalisation(TreeIdentifiers, lcSourceToken.SourceCode));
-      end;
-    end
-    else
-    begin
-      if FormattingSettings.Caps.Enabled and FormattingSettings.Caps.IdentifiersNormalizeCapitalisation then
-        UpdateToken(lcSourceToken, TreeGetNormalizedIdentifierCapitalisation(TreeIdentifiers, lcSourceToken.SourceCode));
-    end;
-  end
-  else
-  begin
-    // it's not an identifier 
-    if FormattingSettings.NotIdentifierCaps.Enabled then
-    begin
-      if FormattingSettings.NotIdentifierCaps.HasWord(lcSourceToken.SourceCode) then
-        UpdateToken(lcSourceToken, FormattingSettings.NotIdentifierCaps.CapitaliseWord(lcSourceToken.SourceCode))
-      else
-      begin
-        if FormattingSettings.Caps.Enabled and FormattingSettings.Caps.NotIdentifiersNormalizeCapitalisation then
-          UpdateToken(lcSourceToken, TreeGetNormalizedIdentifierCapitalisation(lcTreeNonIdentifiers, lcSourceToken.SourceCode));
-      end;
-    end
-    else
-    begin
-      if FormattingSettings.Caps.Enabled and FormattingSettings.Caps.NotIdentifiersNormalizeCapitalisation then
-        UpdateToken(lcSourceToken, TreeGetNormalizedIdentifierCapitalisation(lcTreeNonIdentifiers, lcSourceToken.SourceCode));
-    end;
-  end;
-end;
+    if lcSourceToken . HasParentNode ( nIdentifier , 2 ) then:
+        // it's an identifier
+        if FormattingSettings . IdentifierCaps . Enabled then:
+            if FormattingSettings . IdentifierCaps . HasWord ( lcSourceToken . SourceCode ) then:
+                UpdateToken ( lcSourceToken , FormattingSettings . IdentifierCaps . CapitaliseWord ( lcSourceToken . SourceCode ) )
+            else:
+                if FormattingSettings . Caps . Enabled and FormattingSettings . Caps . IdentifiersNormalizeCapitalisation then:
+                    UpdateToken ( lcSourceToken , TreeGetNormalizedIdentifierCapitalisation ( TreeIdentifiers , lcSourceToken . SourceCode ) )
+        else:
+            if FormattingSettings . Caps . Enabled and FormattingSettings . Caps . IdentifiersNormalizeCapitalisation then:
+                UpdateToken ( lcSourceToken , TreeGetNormalizedIdentifierCapitalisation ( TreeIdentifiers , lcSourceToken . SourceCode ) )
+    else:
+        // it's not an identifier
+        if FormattingSettings . NotIdentifierCaps . Enabled then:
+            if FormattingSettings . NotIdentifierCaps . HasWord ( lcSourceToken . SourceCode ) then:
+                UpdateToken ( lcSourceToken , FormattingSettings . NotIdentifierCaps . CapitaliseWord ( lcSourceToken . SourceCode ) )
+            else:
+                if FormattingSettings . Caps . Enabled and FormattingSettings . Caps . NotIdentifiersNormalizeCapitalisation then:
+                    UpdateToken ( lcSourceToken , TreeGetNormalizedIdentifierCapitalisation ( lcTreeNonIdentifiers , lcSourceToken . SourceCode ) )
+        else:
+            if FormattingSettings . Caps . Enabled and FormattingSettings . Caps . NotIdentifiersNormalizeCapitalisation then:
+                UpdateToken ( lcSourceToken , TreeGetNormalizedIdentifierCapitalisation ( lcTreeNonIdentifiers , lcSourceToken . SourceCode ) )
 
-function TIdentifierCaps.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.IdentifierCaps.Enabled or FormattingSettings.NotIdentifierCaps.Enabled or
-    (FormattingSettings.Caps.Enabled and (FormattingSettings.Caps.IdentifiersNormalizeCapitalisation or FormattingSettings.Caps.NotIdentifiersNormalizeCapitalisation));
-end;
+function TIdentifierCaps . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . IdentifierCaps . Enabled or FormattingSettings . NotIdentifierCaps . Enabled or ( FormattingSettings . Caps . Enabled and ( FormattingSettings . Caps . IdentifiersNormalizeCapitalisation or FormattingSettings . Caps . NotIdentifiersNormalizeCapitalisation ) )
 
 end.

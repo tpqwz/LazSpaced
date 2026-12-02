@@ -1,13 +1,12 @@
-unit customdrawn_gnome; 
+unit customdrawn_gnome
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
+uses Classes , SysUtils
 
 implementation
 
 end.
-

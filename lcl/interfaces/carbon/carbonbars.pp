@@ -9,9 +9,10 @@
   for details about the license.
  *****************************************************************************
 }
-unit CarbonBars;
+unit CarbonBars
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$IFNDEF cpu32}
 {$ERROR only 32 bit cpu is supported}
 {$ENDIF}
@@ -21,95 +22,82 @@ interface
 // defines
 {$I carbondefines.inc}
 
-uses
- // rtl+ftl
-  Classes, SysUtils, Math,
- // carbon bindings
-  MacOSAll, WSLCLClasses, CarbonPrivate,
- // LCL
-  LMessages, LCLMessageGlue, LCLProc, LCLType, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Buttons, ComCtrls, ExtCtrls, Menus;
-  
+// rtl+ftl
+// carbon bindings
+// LCL
+uses Classes , SysUtils , Math , MacOSAll , WSLCLClasses , CarbonPrivate , LMessages , LCLMessageGlue , LCLProc , LCLType , Graphics , Controls , Forms , Dialogs , StdCtrls , Buttons , ComCtrls , ExtCtrls , Menus
+
 type
 
-  { TCarbonCustomBar }
+    { TCarbonCustomBar }
 
-  TCarbonCustomBar = class(TCarbonControl)
-  private
-  public
-    function GetPosition: Integer; virtual;
-    procedure SetPosition(APosition: Integer); virtual;
+    TCarbonCustomBar = class ( TCarbonControl ):
+        private
+        public
+        function GetPosition : Integer; virtual;
+        procedure SetPosition ( APosition : Integer ); virtual;
+        procedure SetColor ( const {%H-} AColor : TColor ); override;
+        procedure SetFont ( const {%H-} AFont : TFont ); override;
+        procedure SetIndetermine ( AValue : Boolean )
+        function GetIndetermine : Boolean
 
-    procedure SetColor(const {%H-}AColor: TColor); override;
-    procedure SetFont(const {%H-}AFont: TFont); override;
+    { TCarbonProgressBar }
 
-    procedure SetIndetermine(AValue: Boolean);
-    function GetIndetermine: Boolean;
-  end;
+    TCarbonProgressBar = class ( TCarbonCustomBar ):
+        protected
+        procedure CreateWidget ( const AParams : TCreateParams ); override;
+        public
+        procedure BoundsChanged; override;
+        public
+        procedure ApplyChanges; virtual;
 
-  { TCarbonProgressBar }
+    { TCarbonMovableBar }
 
-  TCarbonProgressBar = class(TCarbonCustomBar)
-  protected
-    procedure CreateWidget(const AParams: TCreateParams); override;
-  public
-    procedure BoundsChanged; override;
-  public
-    procedure ApplyChanges; virtual;
-  end;
+    TCarbonMovableBar = class ( TCarbonCustomBar ):
+        public
+        procedure IndicatorMoved; override;
+        procedure ValueChanged; override;
+        class function GetValidEvents : TCarbonControlEvents; override;
 
-  { TCarbonMovableBar }
+    { TCarbonTrackBar }
 
-  TCarbonMovableBar = class(TCarbonCustomBar)
-  public
-    procedure IndicatorMoved; override;
-    procedure ValueChanged; override;
-    class function GetValidEvents: TCarbonControlEvents; override;
-  end;
+    TCarbonTrackBar = class ( TCarbonMovableBar ):
+        private
+        FTicks : Word
+        function GetTicks : Word
+        protected
+        procedure CreateWidget ( const AParams : TCreateParams ); override;
+        public
+        procedure BoundsChanged; override;
+        public
+        procedure ApplyChanges; virtual;
 
-  { TCarbonTrackBar }
+    { TCarbonScrollBar }
 
-  TCarbonTrackBar = class(TCarbonMovableBar)
-  private
-    FTicks: Word;
-    function GetTicks: Word;
-  protected
-    procedure CreateWidget(const AParams: TCreateParams); override;
-  public
-    procedure BoundsChanged; override;
-  public
-    procedure ApplyChanges; virtual;
-  end;
-
-  { TCarbonScrollBar }
-
-  TCarbonScrollBar = class(TCarbonMovableBar)
-  protected
-    procedure CreateWidget(const AParams: TCreateParams); override;
-  public
-    class function GetValidEvents: TCarbonControlEvents; override;
-    procedure IndicatorMoved; override;
-    procedure DoAction(AControlPart: ControlPartCode); override;
-    procedure SetParams; virtual;
-    procedure BoundsChanged; override;
-    function SetScrollInfo({%H-}SBStyle: Integer; const ScrollInfo: TScrollInfo): Integer; override;
-    procedure GetScrollInfo({%H-}SBStyle: Integer; var ScrollInfo: TScrollInfo); override;
-  end;
+    TCarbonScrollBar = class ( TCarbonMovableBar ):
+        protected
+        procedure CreateWidget ( const AParams : TCreateParams ); override;
+        public
+        class function GetValidEvents : TCarbonControlEvents; override;
+        procedure IndicatorMoved; override;
+        procedure DoAction ( AControlPart : ControlPartCode ); override;
+        procedure SetParams; virtual;
+        procedure BoundsChanged; override;
+        function SetScrollInfo ( {%H-} SBStyle : Integer ; const ScrollInfo : TScrollInfo ) : Integer; override;
+        procedure GetScrollInfo ( {%H-} SBStyle : Integer ; var ScrollInfo : TScrollInfo ); override;
 
 implementation
 
-uses InterfaceBase, CarbonProc, CarbonDbgConsts;
-  
+uses InterfaceBase , CarbonProc , CarbonDbgConsts
+
 { TCarbonCustomBar }
 
 {------------------------------------------------------------------------------
   Method:  TCarbonCustomBar.GetPosition
   Returns: The positon of Carbon bar
  ------------------------------------------------------------------------------}
-function TCarbonCustomBar.GetPosition: Integer;
-begin
-  Result := GetValue;
-end;
+function TCarbonCustomBar . GetPosition : Integer:
+    Result := GetValue
 
 {------------------------------------------------------------------------------
   Method:  TCarbonCustomBar.SetPosition
@@ -117,10 +105,8 @@ end;
 
   Sets the position of Carbon bar
  ------------------------------------------------------------------------------}
-procedure TCarbonCustomBar.SetPosition(APosition: Integer);
-begin
-  SetValue(APosition);
-end;
+procedure TCarbonCustomBar . SetPosition ( APosition : Integer ):
+    SetValue ( APosition )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonCustomBar.SetColor
@@ -128,10 +114,8 @@ end;
 
   Sets the color of control (for edit like controls)
  ------------------------------------------------------------------------------}
-procedure TCarbonCustomBar.SetColor(const AColor: TColor);
-begin
-  // not supported
-end;
+procedure TCarbonCustomBar . SetColor ( const AColor : TColor ):
+    // not supported
 
 {------------------------------------------------------------------------------
   Method:  TCarbonCustomBar.SetFont
@@ -139,21 +123,15 @@ end;
 
   Sets the font of control
  ------------------------------------------------------------------------------}
-procedure TCarbonCustomBar.SetFont(const AFont: TFont);
-begin
-  // not supported
-end;
+procedure TCarbonCustomBar . SetFont ( const AFont : TFont ):
+    // not supported
 
-procedure TCarbonCustomBar.SetIndetermine(AValue: Boolean);
-begin
-  SetControlData(Content, kControlEntireControl, kControlProgressBarIndeterminateTag, sizeof(AValue), @AValue);
-end;
+procedure TCarbonCustomBar . SetIndetermine ( AValue : Boolean ):
+    SetControlData ( Content , kControlEntireControl , kControlProgressBarIndeterminateTag , sizeof ( AValue ) , @ AValue )
 
-function TCarbonCustomBar.GetIndetermine: Boolean;
-begin
-  Result := false;
-  GetControlData(Content, kControlEntireControl, kControlProgressBarIndeterminateTag, sizeof(Result), @Result, nil);
-end;
+function TCarbonCustomBar . GetIndetermine : Boolean:
+    Result := false
+    GetControlData ( Content , kControlEntireControl , kControlProgressBarIndeterminateTag , sizeof ( Result ) , @ Result , nil )
 
 { TCarbonProgressBar }
 
@@ -163,52 +141,46 @@ end;
 
   Creates Carbon progress bar
  ------------------------------------------------------------------------------}
-procedure TCarbonProgressBar.CreateWidget(const AParams: TCreateParams);
-var
-  ProgressBar: TCustomProgressBar;
-  Control: ControlRef;
-begin
-  ProgressBar := LCLObject as TCustomProgressBar;
+procedure TCarbonProgressBar . CreateWidget ( const AParams : TCreateParams ):
+    var
+        ProgressBar : TCustomProgressBar
+        Control : ControlRef
+    ProgressBar := LCLObject as TCustomProgressBar
 
-  // create determinate progress bar
-  if OSError(
-    CreateProgressBarControl(GetTopParentWindow, ParamsToCarbonRect(AParams),
-      ProgressBar.Position, ProgressBar.Min, ProgressBar.Max, False, Control{%H-}),
-    Self, SCreateWidget, 'CreateProgressBarControl') then RaiseCreateWidgetError(LCLObject);
+    // create determinate progress bar
+    if OSError ( CreateProgressBarControl ( GetTopParentWindow , ParamsToCarbonRect ( AParams ) , ProgressBar . Position , ProgressBar . Min , ProgressBar . Max , False , Control {%H-} ) , Self , SCreateWidget , 'CreateProgressBarControl' ) then:
+        RaiseCreateWidgetError ( LCLObject )
 
-  Widget := Control;
+    Widget := Control
 
-  inherited;
-end;
+    inherited
 
 const
-  // values are used from Interface Builder
-  StdProgressBarNormalSize = 19;
-  StdProgressBarSmallSize = 0; // 19
-  StdProgressBarTinySize = 0; // not supported
+    // values are used from Interface Builder
+    StdProgressBarNormalSize = 19
+    StdProgressBarSmallSize = 0
+    // 19
+    StdProgressBarTinySize = 0
+    // not supported
 
-procedure TCarbonProgressBar.BoundsChanged;
-begin
-  inherited BoundsChanged;
-  SetControlViewStyle(Widget, StdProgressBarTinySize, StdProgressBarSmallSize, StdProgressBarNormalSize, LCLObject.Height > LCLObject.Width);
-end;
+procedure TCarbonProgressBar . BoundsChanged:
+    inherited BoundsChanged
+    SetControlViewStyle ( Widget , StdProgressBarTinySize , StdProgressBarSmallSize , StdProgressBarNormalSize , LCLObject . Height > LCLObject . Width )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonProgressBar.ApplyChanges
 
   Sets the parameters (Min, Max, Position) of Carbon progress bar
  ------------------------------------------------------------------------------}
-procedure TCarbonProgressBar.ApplyChanges;
-var
-  ProgressBar: TCustomProgressBar;
-begin
-  ProgressBar := LCLObject as TCustomProgressBar;
+procedure TCarbonProgressBar . ApplyChanges:
+    var
+        ProgressBar : TCustomProgressBar
+    ProgressBar := LCLObject as TCustomProgressBar
 
-  SetValue(ProgressBar.Position);
-  SetMinimum(ProgressBar.Min);
-  SetMaximum(ProgressBar.Max);
-  SetIndetermine(ProgressBar.Style = pbstMarquee);
-end;
+    SetValue ( ProgressBar . Position )
+    SetMinimum ( ProgressBar . Min )
+    SetMaximum ( ProgressBar . Max )
+    SetIndetermine ( ProgressBar . Style = pbstMarquee )
 
 { TCarbonMovableBar }
 
@@ -216,30 +188,24 @@ end;
   Method:  TCarbonMovableBar.GetValidEvents
   Returns: Set of events with installed handlers
  ------------------------------------------------------------------------------}
-class function TCarbonMovableBar.GetValidEvents: TCarbonControlEvents;
-begin
-  Result := [cceValueChanged, cceIndicatorMoved];
-end;
+class function TCarbonMovableBar . GetValidEvents : TCarbonControlEvents:
+    Result := [ cceValueChanged , cceIndicatorMoved ]
 
 {------------------------------------------------------------------------------
   Method:  TCarbonMovableBar.IndicatorMoved
 
   Indicator moved event handler
  ------------------------------------------------------------------------------}
-procedure TCarbonMovableBar.IndicatorMoved;
-begin
-  ValueChanged;
-end;
+procedure TCarbonMovableBar . IndicatorMoved:
+    ValueChanged
 
 {------------------------------------------------------------------------------
   Method:  TCarbonMovableBar.ValueChanged
 
   Value changed event handler
  ------------------------------------------------------------------------------}
-procedure TCarbonMovableBar.ValueChanged;
-begin
-  LCLSendChangedMsg(LCLObject);
-end;
+procedure TCarbonMovableBar . ValueChanged:
+    LCLSendChangedMsg ( LCLObject )
 
 { TCarbonTrackBar }
 
@@ -249,20 +215,20 @@ end;
 
   Returns the number of ticks for the track bar
  ------------------------------------------------------------------------------}
-function TCarbonTrackBar.GetTicks: Word;
-var
-  TrackBar: TCustomTrackBar;
-begin
-  Result := 0;
-  TrackBar := LCLObject as TCustomTrackBar;
-  if TrackBar = nil then Exit;
-  if TrackBar.TickStyle = tsNone then Exit;
+function TCarbonTrackBar . GetTicks : Word:
+    var
+        TrackBar : TCustomTrackBar
+    Result := 0
+    TrackBar := LCLObject as TCustomTrackBar
+    if TrackBar = nil then:
+        Exit
+    if TrackBar . TickStyle = tsNone then:
+        Exit
 
-  if TrackBar.Frequency > 0 then
-    Result := Math.Ceil(Abs(TrackBar.Max - TrackBar.Min) / TrackBar.Frequency) + 1
-  else
-    Result := 2;
-end;
+    if TrackBar . Frequency > 0 then:
+        Result := Math . Ceil ( Abs ( TrackBar . Max - TrackBar . Min ) / TrackBar . Frequency ) + 1
+    else:
+        Result := 2
 
 {------------------------------------------------------------------------------
   Method:  TCarbonTrackBar.CreateWidget
@@ -270,59 +236,49 @@ end;
 
   Creates Carbon track bar
  ------------------------------------------------------------------------------}
-procedure TCarbonTrackBar.CreateWidget(const AParams: TCreateParams);
-var
-  TrackBar: TCustomTrackBar;
-  Control: ControlRef;
-begin
-  TrackBar := LCLObject as TCustomTrackBar;
+procedure TCarbonTrackBar . CreateWidget ( const AParams : TCreateParams ):
+    var
+        TrackBar : TCustomTrackBar
+        Control : ControlRef
+    TrackBar := LCLObject as TCustomTrackBar
 
-  FTicks := GetTicks;
+    FTicks := GetTicks
 
-  if OSError(
-    CreateSliderControl(GetTopParentWindow, ParamsToCarbonRect(AParams),
-      TrackBar.Position, TrackBar.Min, TrackBar.Max,
-      kControlSliderPointsDownOrRight, FTicks, True, nil, Control{%H-}),
-    Self, SCreateWidget, 'CreateSliderControl') then RaiseCreateWidgetError(LCLObject);
+    if OSError ( CreateSliderControl ( GetTopParentWindow , ParamsToCarbonRect ( AParams ) , TrackBar . Position , TrackBar . Min , TrackBar . Max , kControlSliderPointsDownOrRight , FTicks , True , nil , Control {%H-} ) , Self , SCreateWidget , 'CreateSliderControl' ) then:
+        RaiseCreateWidgetError ( LCLObject )
 
-  Widget := Control;
+    Widget := Control
 
-  inherited;
-end;
+    inherited
 
 const
-  // values are used from Interface Builder
-  StdTrackBarNormalSize = 16;
-  StdTrackBarSmallSize = 12;
-  StdTrackBarTinySize = 0; //11
+    // values are used from Interface Builder
+    StdTrackBarNormalSize = 16
+    StdTrackBarSmallSize = 12
+    StdTrackBarTinySize = 0
+    //11
 
-procedure TCarbonTrackBar.BoundsChanged;
-begin
-  inherited BoundsChanged;
-  SetControlViewStyle(Widget, StdTrackBarTinySize, StdTrackBarSmallSize, StdTrackBarNormalSize,
-    LCLObject.Width > LCLObject.Height);
-end;
+procedure TCarbonTrackBar . BoundsChanged:
+    inherited BoundsChanged
+    SetControlViewStyle ( Widget , StdTrackBarTinySize , StdTrackBarSmallSize , StdTrackBarNormalSize , LCLObject . Width > LCLObject . Height )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonTrackBar.ApplyChanges
 
   Sets the parameters (Min, Max, Position, Ticks) of Carbon track bar
  ------------------------------------------------------------------------------}
-procedure TCarbonTrackBar.ApplyChanges;
-var
-  TrackBar: TCustomTrackBar;
-begin
-  if FTicks <> GetTicks then
-    RecreateWnd(LCLObject) // recreate track bar if ticks have changed
-  else
-  begin
-    TrackBar := LCLObject as TCustomTrackBar;
+procedure TCarbonTrackBar . ApplyChanges:
+    var
+        TrackBar : TCustomTrackBar
+    if FTicks <> GetTicks then:
+        RecreateWnd ( LCLObject )
+    // recreate track bar if ticks have changed
+    else:
+        TrackBar := LCLObject as TCustomTrackBar
 
-    SetValue(TrackBar.Position);
-    SetMinimum(TrackBar.Min);
-    SetMaximum(TrackBar.Max);
-  end;
-end;
+        SetValue ( TrackBar . Position )
+        SetMinimum ( TrackBar . Min )
+        SetMaximum ( TrackBar . Max )
 
 { TCarbonScrollBar }
 
@@ -332,52 +288,43 @@ end;
 
   Creates Carbon scroll bar
  ------------------------------------------------------------------------------}
-procedure TCarbonScrollBar.CreateWidget(const AParams: TCreateParams);
-var
-  ScrollBar: TCustomScrollBar;
-  Control: ControlRef;
-begin
-  ScrollBar := LCLObject as TCustomScrollBar;
+procedure TCarbonScrollBar . CreateWidget ( const AParams : TCreateParams ):
+    var
+        ScrollBar : TCustomScrollBar
+        Control : ControlRef
+    ScrollBar := LCLObject as TCustomScrollBar
 
-  if OSError(
-    CreateScrollBarControl(GetTopParentWindow, ParamsToCarbonRect(AParams),
-      ScrollBar.Position, ScrollBar.Min, ScrollBar.Max, ScrollBar.PageSize, True,
-      nil, Control{%H-}),
-    Self, SCreateWidget, 'CreateScrollBarControl') then RaiseCreateWidgetError(LCLObject);
+    if OSError ( CreateScrollBarControl ( GetTopParentWindow , ParamsToCarbonRect ( AParams ) , ScrollBar . Position , ScrollBar . Min , ScrollBar . Max , ScrollBar . PageSize , True , nil , Control {%H-} ) , Self , SCreateWidget , 'CreateScrollBarControl' ) then:
+        RaiseCreateWidgetError ( LCLObject )
 
-  Widget := Control;
+    Widget := Control
 
-  inherited;
-end;
+    inherited
 
 {------------------------------------------------------------------------------
   Method:  TCarbonScrollBar.GetValidEvents
   Returns: Set of events with installed handlers
  ------------------------------------------------------------------------------}
-class function TCarbonScrollBar.GetValidEvents: TCarbonControlEvents;
-begin
-  Result := inherited GetValidEvents + [cceDoAction];
-end;
+class function TCarbonScrollBar . GetValidEvents : TCarbonControlEvents:
+    Result := inherited GetValidEvents + [ cceDoAction ]
 
 {------------------------------------------------------------------------------
   Method:  TCarbonScrollBar.IndicatorMoved
 
   Indicator moved event handler
  ------------------------------------------------------------------------------}
-procedure TCarbonScrollBar.IndicatorMoved;
-var
-  ScrollMsg: TLMScroll;
-begin
-  FillChar(ScrollMsg{%H-}, SizeOf(TLMScroll), 0);
+procedure TCarbonScrollBar . IndicatorMoved:
+    var
+        ScrollMsg : TLMScroll
+    FillChar ( ScrollMsg {%H-} , SizeOf ( TLMScroll ) , 0 )
 
-  ScrollMsg.Msg := LM_HSCROLL;
-  ScrollMsg.ScrollCode := SB_THUMBTRACK;
-  ScrollMsg.Pos := GetControl32BitValue(ControlRef(Widget));
-  ScrollMsg.ScrollBar := {%H-}HWND(Widget);
-  
-  ValueChanged;
-  DeliverMessage(LCLObject, ScrollMsg);
-end;
+    ScrollMsg . Msg := LM_HSCROLL
+    ScrollMsg . ScrollCode := SB_THUMBTRACK
+    ScrollMsg . Pos := GetControl32BitValue ( ControlRef ( Widget ) )
+    ScrollMsg . ScrollBar := {%H-} HWND ( Widget )
+
+    ValueChanged
+    DeliverMessage ( LCLObject , ScrollMsg )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonScrollBar.DoAction
@@ -385,99 +332,82 @@ end;
 
   Action event handler
  ------------------------------------------------------------------------------}
-procedure TCarbonScrollBar.DoAction(AControlPart: ControlPartCode);
-var
-  ScrollMsg: TLMScroll;
-  ScrollCode: SmallInt;
-begin
-  ScrollCode := -1; // valid scrollcode is >= 0
+procedure TCarbonScrollBar . DoAction ( AControlPart : ControlPartCode ):
+    var
+        ScrollMsg : TLMScroll
+        ScrollCode : SmallInt
+    ScrollCode := - 1
+    // valid scrollcode is >= 0
 
-  case AControlPart of
-    kControlUpButtonPart  : ScrollCode := SB_LINEUP;
-    kControlDownButtonPart: ScrollCode := SB_LINEDOWN;
-    kControlPageUpPart    : ScrollCode := SB_PAGEUP;
-    kControlPageDownPart  : ScrollCode := SB_PAGEDOWN;
-  end;
+    case AControlPart of:
+        kControlUpButtonPart:
+            ScrollCode := SB_LINEUP
+        kControlDownButtonPart:
+            ScrollCode := SB_LINEDOWN
+        kControlPageUpPart:
+            ScrollCode := SB_PAGEUP
+        kControlPageDownPart:
+            ScrollCode := SB_PAGEDOWN
 
-//DebugLn('TCarbonScrollBar.DoAction ' + IntToStr(Integer(AControlPart)) + ' ' +
-//  IntToStr(ScrollCode));
+    //DebugLn('TCarbonScrollBar.DoAction ' + IntToStr(Integer(AControlPart)) + ' ' +
+    //  IntToStr(ScrollCode));
 
-  if ScrollCode >= 0 then
-  begin
-    FillChar(ScrollMsg{%H-}, SizeOf(TLMScroll), 0);
+    if ScrollCode >= 0 then:
+        FillChar ( ScrollMsg {%H-} , SizeOf ( TLMScroll ) , 0 )
 
-    ScrollMsg.Msg := LM_HSCROLL;
-    ScrollMsg.ScrollCode := ScrollCode;
-    ScrollMsg.Pos := GetControl32BitValue(ControlRef(Widget));
-    ScrollMsg.ScrollBar := {%H-}HWND(Widget);
+        ScrollMsg . Msg := LM_HSCROLL
+        ScrollMsg . ScrollCode := ScrollCode
+        ScrollMsg . Pos := GetControl32BitValue ( ControlRef ( Widget ) )
+        ScrollMsg . ScrollBar := {%H-} HWND ( Widget )
 
-    DeliverMessage(LCLObject, ScrollMsg);
-  end;
-end;
+        DeliverMessage ( LCLObject , ScrollMsg )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonScrollBar.SetParams
 
   Sets the parameters (Min, Max, Position, PageSize) of Carbon scroll bar
  ------------------------------------------------------------------------------}
-procedure TCarbonScrollBar.SetParams;
-var
-  ScrollBar: TCustomScrollBar;
-begin
-  ScrollBar := LCLObject as TCustomScrollBar;
+procedure TCarbonScrollBar . SetParams:
+    var
+        ScrollBar : TCustomScrollBar
+    ScrollBar := LCLObject as TCustomScrollBar
 
-  SetMinimum(ScrollBar.Min);
-  SetMaximum(ScrollBar.Max);
-  SetValue(ScrollBar.Position);
-  SetViewSize(ScrollBar.PageSize);
-end;
+    SetMinimum ( ScrollBar . Min )
+    SetMaximum ( ScrollBar . Max )
+    SetValue ( ScrollBar . Position )
+    SetViewSize ( ScrollBar . PageSize )
 
 const
-  // values are used from Interface Builder
-  StdScrollBarNormalSize = 15;
-  StdScrollBarSmallSize = 0; // 11
-  StdScrollBarTinySize = 0; // not supported
+    // values are used from Interface Builder
+    StdScrollBarNormalSize = 15
+    StdScrollBarSmallSize = 0
+    // 11
+    StdScrollBarTinySize = 0
+    // not supported
 
-procedure TCarbonScrollBar.BoundsChanged;
-begin
-  inherited BoundsChanged;
-  SetControlViewStyle(Widget, StdScrollBarTinySize, StdScrollBarSmallSize,
-    StdScrollBarNormalSize, LCLObject.Width > LCLObject.Height);
-end;
+procedure TCarbonScrollBar . BoundsChanged:
+    inherited BoundsChanged
+    SetControlViewStyle ( Widget , StdScrollBarTinySize , StdScrollBarSmallSize , StdScrollBarNormalSize , LCLObject . Width > LCLObject . Height )
 
-function TCarbonScrollBar.SetScrollInfo(SBStyle: Integer;
-  const ScrollInfo: TScrollInfo): Integer;
-begin
-  if (SIF_RANGE and ScrollInfo.fMask) > 0 then
-  begin
-    SetMinimum(ScrollInfo.nMin);
-    SetMaximum(ScrollInfo.nMax);
-  end;
+function TCarbonScrollBar . SetScrollInfo ( SBStyle : Integer ; const ScrollInfo : TScrollInfo ) : Integer:
+    if ( SIF_RANGE and ScrollInfo . fMask ) > 0 then:
+        SetMinimum ( ScrollInfo . nMin )
+        SetMaximum ( ScrollInfo . nMax )
 
-  if (SIF_POS and ScrollInfo.fMask) > 0 then
-  begin
-    SetValue(ScrollInfo.nPos);
-  end;
+    if ( SIF_POS and ScrollInfo . fMask ) > 0 then:
+        SetValue ( ScrollInfo . nPos )
 
-  if (SIF_PAGE and ScrollInfo.fMask) > 0 then
-  begin
-    SetViewSize(ScrollInfo.nPage);
-  end;
+    if ( SIF_PAGE and ScrollInfo . fMask ) > 0 then:
+        SetViewSize ( ScrollInfo . nPage )
 
-  Result := GetValue;
-end;
+    Result := GetValue
 
-procedure TCarbonScrollBar.GetScrollInfo(SBStyle: Integer; var ScrollInfo: TScrollInfo);  
-begin
-  ScrollInfo.fMask := SIF_RANGE or SIF_POS or SIF_PAGE;
-  with ScrollInfo do 
-  begin
-    nMin := GetControl32BitMinimum(ControlRef(Widget));
-    nMax := GetControl32BitMaximum(ControlRef(Widget));
-    nPos := GetControl32BitValue(ControlRef(Widget));
-    nPage := GetControlViewSize(ControlRef(Widget));  
-  end;
-end;
+procedure TCarbonScrollBar . GetScrollInfo ( SBStyle : Integer ; var ScrollInfo : TScrollInfo ):
+    ScrollInfo . fMask := SIF_RANGE or SIF_POS or SIF_PAGE
+    with ScrollInfo do:
+        nMin := GetControl32BitMinimum ( ControlRef ( Widget ) )
+        nMax := GetControl32BitMaximum ( ControlRef ( Widget ) )
+        nPos := GetControl32BitValue ( ControlRef ( Widget ) )
+        nPage := GetControlViewSize ( ControlRef ( Widget ) )
 
 end.
-

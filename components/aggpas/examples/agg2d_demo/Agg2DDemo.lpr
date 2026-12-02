@@ -5,155 +5,128 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program Agg2DDemo ;
-{$mode DELPHI}
+program Agg2DDemo:
+    {$mode DELPHI}
 
-uses
- SysUtils ,
- agg_basics ,
- agg_platform_support ,
- file_utils_ ,
- agg_2D ;
+    uses SysUtils , agg_basics , agg_platform_support , file_utils_ , agg_2D
 
-{$I agg_mode.inc }
+    {$I agg_mode.inc }
 
-const
- flip_y     = true;
- angle_step = 5;
- gamma_step = 0.1;
+    const
+        flip_y = true
+        angle_step = 5
+        gamma_step = 0.1
 
-var
- FONT_TIMES : AnsiString = 'Times New Roman';
- FONT_ARIAL : AnsiString = 'Arial';
- FONT_VERDA : AnsiString = 'Verdana';
+    var
+        FONT_TIMES : AnsiString = 'Times New Roman'
+        FONT_ARIAL : AnsiString = 'Arial'
+        FONT_VERDA : AnsiString = 'Verdana'
 
-type
- the_application = object(platform_support )
-   m_graphics ,
-   m_timer    : Agg2D;
-   m_angle    ,
-   m_gamma    : double;
-   m_image    : int;
-   m_gmText   : AnsiString;
+    type
+        the_application = object ( platform_support ):
+            m_graphics , m_timer : Agg2D
+            m_angle , m_gamma : double
+            m_image : int
+            m_gmText : AnsiString
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_up ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
-   procedure on_mouse_move(x ,y : int; flags : unsigned ); virtual;
+        { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_up  (x ,y : int; flags : unsigned ); virtual;
+        m_graphics . Construct
+        m_timer . Construct
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+        m_angle := 0
+        m_gamma := 1.4
+        m_image := 6
 
-  end;
+        Str ( m_gamma : 0 : 2 , m_gmText )
+        m_gmText := 'Gamma: ' + m_gmText
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
- m_graphics.Construct;
- m_timer.Construct;
+        m_graphics . Destruct
+        m_timer . Destruct
 
- m_angle:=0;
- m_gamma:=1.4;
- m_image:=6;
+        Finalize ( m_gmText )
 
- Str(m_gamma:0:2 ,m_gmText ); m_gmText:='Gamma: ' + m_gmText;
+    { ON_INIT }
+    procedure the_application . on_init:
 
-end;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            xb1 , yb1 , xb2 , yb2 : double
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+            clr , c1 , c2 , c3 : Color
 
- m_graphics.Destruct;
- m_timer.Destruct;
+            img : Image
 
- Finalize(m_gmText );
+            parl : array [ 0 .. 5 ] of double
+            poly : array [ 0 .. 11 ] of double
 
-end;
+            tm : double
+            fps : int
 
-{ ON_INIT }
-procedure the_application.on_init;
-begin
-end;
+            timer , rate : AnsiString
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- xb1 ,yb1 ,xb2 ,yb2 : double;
+        start_timer
 
- clr ,c1 ,c2 ,c3 : Color;
+        m_graphics . attach ( rbuf_window . _buf , rbuf_window . _width , rbuf_window . _height , rbuf_window . _stride )
 
- img : Image;
+        m_graphics . clearAll ( 255 , 255 , 255 )
 
- parl : array[0..5 ] of double;
- poly : array[0..11 ] of double;
+        //m_graphics.clearAll(0 ,0 ,0 );
 
- tm  : double;
- fps : int;
+        //m_graphics.blendMode(BlendSub );
+        //m_graphics.blendMode(BlendAdd );
 
- timer ,rate : AnsiString;
+        m_graphics . antiAliasGamma ( m_gamma )
 
-begin
- start_timer;
+        // Set flipText(true) if you have the Y axis upside down.
+        m_graphics . flipText ( not flip_y )
 
- m_graphics.attach(
-  rbuf_window._buf ,
-  rbuf_window._width ,
-  rbuf_window._height ,
-  rbuf_window._stride );
+        // ClipBox.
+        //m_graphics.clipBox(50 ,50 ,rbuf_window._width - 50 ,rbuf_window._height - 50 );
 
- m_graphics.clearAll(255 ,255 ,255 );
+        // Transfornations - Rotate around (300,300) to 5 degree
+        m_graphics . translate ( - 300 , - 300 )
+        m_graphics . rotate ( deg2Rad ( m_angle ) )
+        m_graphics . translate ( 300 , 300 )
+        //m_graphics.skew     (0.1 ,0.1 );
 
- //m_graphics.clearAll(0 ,0 ,0 );
+        // Viewport - set 0,0,600,600 to the actual window size
+        // preserving aspect ratio and placing the viewport in the center.
+        // To ignore aspect ratio use Agg2D::Anisotropic
+        // Note that the viewport just adds transformations to the current
+        // affine matrix. So that, set the viewport *after* all transformations!
+        //Anisotropic );
+        m_graphics . viewport ( 0 , 0 , 600 , 600 , 0 , 0 , _width , _height , XMidYMid )
+        //XMinYMin );
+        //XMidYMin );
+        //XMaxYMin );
+        //XMinYMid );
+        //XMaxYMid );
+        //XMinYMax );
+        //XMidYMax );
+        //XMaxYMax );
 
- //m_graphics.blendMode(BlendSub );
- //m_graphics.blendMode(BlendAdd );
-
- m_graphics.antiAliasGamma(m_gamma );
-
-// Set flipText(true) if you have the Y axis upside down.
- m_graphics.flipText(not flip_y );
-
-// ClipBox.
- //m_graphics.clipBox(50 ,50 ,rbuf_window._width - 50 ,rbuf_window._height - 50 );
-
-// Transfornations - Rotate around (300,300) to 5 degree
- m_graphics.translate(-300 ,-300 );
- m_graphics.rotate   (deg2Rad(m_angle ) );
- m_graphics.translate(300 ,300 );
- //m_graphics.skew     (0.1 ,0.1 );
-
-// Viewport - set 0,0,600,600 to the actual window size
-// preserving aspect ratio and placing the viewport in the center.
-// To ignore aspect ratio use Agg2D::Anisotropic
-// Note that the viewport just adds transformations to the current
-// affine matrix. So that, set the viewport *after* all transformations!
- m_graphics.viewport(
-  0 ,0 ,600 ,600 ,
-  0 ,0 ,_width ,_height ,
-  //Anisotropic );
-  XMidYMid );
-  //XMinYMin );
-  //XMidYMin );
-  //XMaxYMin );
-  //XMinYMid );
-  //XMaxYMid );
-  //XMinYMax );
-  //XMidYMax );
-  //XMaxYMax );
-
-// Rounded Rect
- m_graphics.lineColor(0 ,0 ,0 );
- m_graphics.noFill;
- m_graphics.roundedRect(0.5 ,0.5 ,600 - 0.5 ,600 - 0.5 ,20.0 );
+        // Rounded Rect
+        m_graphics . lineColor ( 0 , 0 , 0 )
+        m_graphics . noFill
+        m_graphics . roundedRect ( 0.5 , 0.5 , 600 - 0.5 , 600 - 0.5 , 20.0 )
 
 // Regular Text
 { m_graphics.font(char_ptr(FONT_TIMES ) ,14.0 ,false ,false );

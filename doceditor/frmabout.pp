@@ -20,68 +20,60 @@
 
   Author: Michael Van Canneyt
 }
-unit FrmAbout;
+unit FrmAbout
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Forms, StdCtrls, ButtonPanel, LCLIntf, LazFileUtils;
+uses SysUtils , Forms , StdCtrls , ButtonPanel , LCLIntf , LazFileUtils
 
 const
-  LicenseFile = 'COPYING.GPL.txt';
+    LicenseFile = 'COPYING.GPL.txt'
 
 type
 
-  { TAboutForm }
+    { TAboutForm }
 
-  TAboutForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    LThisApplication: TLabel;
-    LCopyRight1: TLabel;
-    LCopyRight2: TLabel;
-    MCopyRight: TMemo;
-    procedure FormCreate(Sender: TObject);
-    procedure HelpButtonClick(Sender: TObject);
-  private
-    procedure LoadLicense;
-  public
-    { public declarations }
-  end; 
+    TAboutForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        LThisApplication : TLabel
+        LCopyRight1 : TLabel
+        LCopyRight2 : TLabel
+        MCopyRight : TMemo
+        procedure FormCreate ( Sender : TObject )
+        procedure HelpButtonClick ( Sender : TObject )
+        private
+        procedure LoadLicense
+        public
+        { public declarations }
 
 var
-  AboutForm: TAboutForm;
+    AboutForm : TAboutForm
 
 implementation
-uses LazDEMsg;
+uses LazDEMsg
 
 {$R *.lfm}
 
 { TAboutForm }
 
-procedure TAboutForm.FormCreate(Sender: TObject);
-begin
-  Caption:=SAboutFormCaption;
-  LThisApplication.Caption:=sLazDocEditor;
-  LCopyRight1.Caption:=sCopyRight1;
-  LCopyRight2.Caption:=sCopyRight2;
-  LoadLicense;
-end;
+procedure TAboutForm . FormCreate ( Sender : TObject ):
+    Caption := SAboutFormCaption
+    LThisApplication . Caption := sLazDocEditor
+    LCopyRight1 . Caption := sCopyRight1
+    LCopyRight2 . Caption := sCopyRight2
+    LoadLicense
 
-procedure TAboutForm.HelpButtonClick(Sender: TObject);
-begin
-  OpenURL('https://wiki.freepascal.org/Lazarus_Documentation_Editor');
-end;
+procedure TAboutForm . HelpButtonClick ( Sender : TObject ):
+    OpenURL ( 'https://wiki.freepascal.org/Lazarus_Documentation_Editor' )
 
-procedure TAboutForm.LoadLicense;
-var
-  GPLFileName:string;
-begin
-  GPLFileName:=AppendPathDelim(AppendPathDelim(ExtractFileDir(ParamStr(0))) + '..')+LicenseFile;
-  if FileExists(GPLFileName) then
-    MCopyRight.Lines.LoadFromFile(GPLFileName);
-end;
+procedure TAboutForm . LoadLicense:
+    var
+        GPLFileName : string
+    GPLFileName := AppendPathDelim ( AppendPathDelim ( ExtractFileDir ( ParamStr ( 0 ) ) ) + '..' ) + LicenseFile
+    if FileExists ( GPLFileName ) then:
+        MCopyRight . Lines . LoadFromFile ( GPLFileName )
 
 end.
-

@@ -32,19 +32,18 @@
  Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit le_e_spreadsheet_types;
+unit le_e_spreadsheet_types
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
-  TlreDataGrouping = (ldgLikeReport, ldgAllInOnePage, ldgChunks);
+    TlreDataGrouping = ( ldgLikeReport , ldgAllInOnePage , ldgChunks )
 
 implementation
 
 end.
-

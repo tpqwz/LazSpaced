@@ -1,14 +1,7 @@
-Program TestDaemon;
+Program TestDaemon:
 
-Uses
-{$IFDEF UNIX}{$IFDEF UseCThreads}
-  CThreads,
-{$ENDIF}{$ENDIF}
-  DaemonApp, lazdaemonapp, daemonmapperunit, DaemonUnit, DaemonWorkerThread,
-  DaemonSystemdInstallerUnit
-  { add your units here };
+    { add your units here }
+    Uses {$IFDEF UNIX} {$IFDEF UseCThreads} CThreads , {$ENDIF} {$ENDIF} DaemonApp , lazdaemonapp , daemonmapperunit , DaemonUnit , DaemonWorkerThread , DaemonSystemdInstallerUnit
 
-begin
-  Application.Initialize;
-  Application.Run;
-end.
+    Application . Initialize
+    Application . Run

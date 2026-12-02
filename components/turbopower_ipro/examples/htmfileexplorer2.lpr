@@ -1,19 +1,15 @@
-program HtmFileExplorer2;
+program HtmFileExplorer2:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  //MemCheck,
-  Interfaces,
-  Forms, HtmFileExp2;
+    //MemCheck,
+    uses Interfaces , Forms , HtmFileExp2
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Scaled:=True;
-  Application.Title:='HtmFileExplorer2';
-  Application.Initialize;
-  Application.CreateForm(TFHtmFileExp2, FHtmFileExp2);
-  Application.Run;
-end.
-
+    Application . Scaled := True
+    Application . Title := 'HtmFileExplorer2'
+    Application . Initialize
+    Application . CreateForm ( TFHtmFileExp2 , FHtmFileExp2 )
+    Application . Run

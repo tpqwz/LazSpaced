@@ -20,9 +20,10 @@
  *****************************************************************************
  }
 
-unit Gtk2Extra;
+unit Gtk2Extra
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 

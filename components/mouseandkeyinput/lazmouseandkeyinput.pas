@@ -2,13 +2,12 @@
   This source is only used to compile and install the package.
  }
 
-unit LazMouseAndKeyInput;
+unit LazMouseAndKeyInput
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  MouseAndKeyInput;
+uses MouseAndKeyInput
 
 implementation
 

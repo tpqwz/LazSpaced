@@ -14,114 +14,98 @@
   <http://www.gnu.org/copyleft/gpl.html>. You can also obtain it by writing to the Free Software
   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit WinMouseInput;
+unit WinMouseInput
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Controls, Forms,
-  Windows, JwaWinUser,
-  MouseInputIntf;
-  
+uses Classes , SysUtils , Controls , Forms , Windows , JwaWinUser , MouseInputIntf
+
 type
 
-  { TWinMouseInput }
+    { TWinMouseInput }
 
-  TWinMouseInput = class(TMouseInput)
-  protected
-    procedure DoDown(Button: TMouseButton); override;
-    procedure DoMove(ScreenX, ScreenY: Integer); override;
-    procedure DoUp(Button: TMouseButton); override;
-    procedure DoScrollUp; override;
-    procedure DoScrollDown; override;
-  end;
-  
-function InitializeMouseInput: TMouseInput;
+    TWinMouseInput = class ( TMouseInput ):
+        protected
+        procedure DoDown ( Button : TMouseButton ); override;
+        procedure DoMove ( ScreenX , ScreenY : Integer ); override;
+        procedure DoUp ( Button : TMouseButton ); override;
+        procedure DoScrollUp; override;
+        procedure DoScrollDown; override;
+
+function InitializeMouseInput : TMouseInput
 
 implementation
 
-function InitializeMouseInput: TMouseInput;
-begin
-  Result := TWinMouseInput.Create;
-end;
+function InitializeMouseInput : TMouseInput:
+    Result := TWinMouseInput . Create
 
-procedure SendMouseInput(Flag: DWORD; MouseData: DWORD = 0);
-var
-  Input: TInput;
-begin
-{$IFDEF VER2_6}
-  FillChar(Input, SizeOf(Input), 0);
-{$ELSE}
-  Input := Default(TInput);
-{$ENDIF}
-  Input.mi.mouseData := MouseData;
-  Input.type_ := INPUT_MOUSE;
-  Input.mi.dwFlags := Flag;
+procedure SendMouseInput ( Flag : DWORD ; MouseData : DWORD = 0 ):
+    var
+        Input : TInput
+    {$IFDEF VER2_6}
+    FillChar ( Input , SizeOf ( Input ) , 0 )
+    {$ELSE}
+    Input := Default ( TInput )
+    {$ENDIF}
+    Input . mi . mouseData := MouseData
+    Input . type_ := INPUT_MOUSE
+    Input . mi . dwFlags := Flag
 
-  SendInput(1, @Input, SizeOf(Input));
-end;
+    SendInput ( 1 , @ Input , SizeOf ( Input ) )
 
-procedure SendMouseInput(Flag: DWORD; X, Y: Integer);
-var
-  Input: TInput;
-begin
-{$IFDEF VER2_6}
-  FillChar(Input, SizeOf(Input), 0);
-{$ELSE}
-  Input := Default(TInput);
-{$ENDIF}
-  Input.type_ := INPUT_MOUSE;
-  Input.mi.dx := MulDiv(X, 65535, Screen.Width - 1); // screen horizontal coordinates: 0 - 65535
-  Input.mi.dy := MulDiv(Y, 65535, Screen.Height - 1); // screen vertical coordinates: 0 - 65535
-  Input.mi.dwFlags := Flag or MOUSEEVENTF_ABSOLUTE;
+procedure SendMouseInput ( Flag : DWORD ; X , Y : Integer ):
+    var
+        Input : TInput
+    {$IFDEF VER2_6}
+    FillChar ( Input , SizeOf ( Input ) , 0 )
+    {$ELSE}
+    Input := Default ( TInput )
+    {$ENDIF}
+    Input . type_ := INPUT_MOUSE
+    Input . mi . dx := MulDiv ( X , 65535 , Screen . Width - 1 )
+    // screen horizontal coordinates: 0 - 65535
+    Input . mi . dy := MulDiv ( Y , 65535 , Screen . Height - 1 )
+    // screen vertical coordinates: 0 - 65535
+    Input . mi . dwFlags := Flag or MOUSEEVENTF_ABSOLUTE
 
-  SendInput(1, @Input, SizeOf(Input));
-end;
+    SendInput ( 1 , @ Input , SizeOf ( Input ) )
 
 { TWinMouseInput }
 
-procedure TWinMouseInput.DoDown(Button: TMouseButton);
-var
-  Flag: DWORD;
-begin
-  case Button of
-    mbRight: Flag := MOUSEEVENTF_RIGHTDOWN;
-    mbMiddle: Flag := MOUSEEVENTF_MIDDLEDOWN;
-  else
-    Flag := MOUSEEVENTF_LEFTDOWN;
-  end;
-  SendMouseInput(Flag);
-end;
+procedure TWinMouseInput . DoDown ( Button : TMouseButton ):
+    var
+        Flag : DWORD
+    case Button of:
+        mbRight:
+            Flag := MOUSEEVENTF_RIGHTDOWN
+        mbMiddle:
+            Flag := MOUSEEVENTF_MIDDLEDOWN
+        else:
+            Flag := MOUSEEVENTF_LEFTDOWN
+    SendMouseInput ( Flag )
 
-procedure TWinMouseInput.DoMove(ScreenX, ScreenY: Integer);
-begin
-  SendMouseInput(MOUSEEVENTF_MOVE, ScreenX, ScreenY);
-end;
+procedure TWinMouseInput . DoMove ( ScreenX , ScreenY : Integer ):
+    SendMouseInput ( MOUSEEVENTF_MOVE , ScreenX , ScreenY )
 
-procedure TWinMouseInput.DoUp(Button: TMouseButton);
-var
-  Flag: DWORD;
-begin
-  case Button of
-    mbRight: Flag := MOUSEEVENTF_RIGHTUP;
-    mbMiddle: Flag := MOUSEEVENTF_MIDDLEUP;
-  else
-    Flag := MOUSEEVENTF_LEFTUP;
-  end;
-  SendMouseInput(Flag);
-end;
+procedure TWinMouseInput . DoUp ( Button : TMouseButton ):
+    var
+        Flag : DWORD
+    case Button of:
+        mbRight:
+            Flag := MOUSEEVENTF_RIGHTUP
+        mbMiddle:
+            Flag := MOUSEEVENTF_MIDDLEUP
+        else:
+            Flag := MOUSEEVENTF_LEFTUP
+    SendMouseInput ( Flag )
 
-procedure TWinMouseInput.DoScrollUp;
-begin
-  SendMouseInput(MOUSEEVENTF_WHEEL, WHEEL_DELTA);
-end;
+procedure TWinMouseInput . DoScrollUp:
+    SendMouseInput ( MOUSEEVENTF_WHEEL , WHEEL_DELTA )
 
-procedure TWinMouseInput.DoScrollDown;
-begin
-  SendMouseInput(MOUSEEVENTF_WHEEL, DWORD(-WHEEL_DELTA));
-end;
+procedure TWinMouseInput . DoScrollDown:
+    SendMouseInput ( MOUSEEVENTF_WHEEL , DWORD ( - WHEEL_DELTA ) )
 
 end.
-

@@ -1,6 +1,7 @@
-unit fpvtocanvas;
+unit fpvtocanvas
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
@@ -8,21 +9,13 @@ interface
 {.$define FPVECTORIAL_TOCANVAS_DEBUG}
 {$endif}
 
-uses
-  fpcanvas, fpvectorial;
+uses fpcanvas , fpvectorial
 
-procedure DrawFPVectorialToCanvas(ASource: TvVectorialPage;
-  ADest: TFPCustomCanvas;
-  ADestX: Integer = 0; ADestY: Integer = 0; AMulX: Double = 1.0; AMulY: Double = 1.0);
+procedure DrawFPVectorialToCanvas ( ASource : TvVectorialPage ; ADest : TFPCustomCanvas ; ADestX : Integer = 0 ; ADestY : Integer = 0 ; AMulX : Double = 1.0 ; AMulY : Double = 1.0 )
 
 implementation
 
-procedure DrawFPVectorialToCanvas(ASource: TvVectorialPage;
-  ADest: TFPCustomCanvas;
-  ADestX: Integer = 0; ADestY: Integer = 0; AMulX: Double = 1.0; AMulY: Double = 1.0);
-begin
-  ASource.Render(ADest, ADestX, ADestY, AMulX, AMulY);
-end;
+procedure DrawFPVectorialToCanvas ( ASource : TvVectorialPage ; ADest : TFPCustomCanvas ; ADestX : Integer = 0 ; ADestY : Integer = 0 ; AMulX : Double = 1.0 ; AMulY : Double = 1.0 ):
+    ASource . Render ( ADest , ADestX , ADestY , AMulX , AMulY )
 
 end.
-

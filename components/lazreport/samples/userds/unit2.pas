@@ -1,27 +1,26 @@
-unit Unit2; 
+unit Unit2
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, LResources, Forms, Controls, Graphics, Dialogs, StdCtrls;
+uses Classes , SysUtils , FileUtil , LResources , Forms , Controls , Graphics , Dialogs , StdCtrls
 
 type
 
-  { TForm2 }
+    { TForm2 }
 
-  TForm2 = class(TForm)
-    Memo1: TMemo;
-    procedure FormShow(Sender: TObject);
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TForm2 = class ( TForm ):
+        Memo1 : TMemo
+        procedure FormShow ( Sender : TObject )
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  Form2: TForm2; 
+    Form2 : TForm2
 
 implementation
 
@@ -29,10 +28,7 @@ implementation
 
 { TForm2 }
 
-procedure TForm2.FormShow(Sender: TObject);
-begin
-  memo1.lines.LoadFromFile('notes.txt');
-end;
+procedure TForm2 . FormShow ( Sender : TObject ):
+    memo1 . lines . LoadFromFile ( 'notes.txt' )
 
 end.
-

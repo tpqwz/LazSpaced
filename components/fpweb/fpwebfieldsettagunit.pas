@@ -28,37 +28,35 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit fpWebFieldSetTagUnit;
+unit fpWebFieldSetTagUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ComCtrls,
-  ButtonPanel, StdCtrls;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ComCtrls , ButtonPanel , StdCtrls
 
 type
 
-  { TfpWebFieldSetTagForm }
+    { TfpWebFieldSetTagForm }
 
-  TfpWebFieldSetTagForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    EdtLegend: TEdit;
-    Label1: TLabel;
-    Label2: TLabel;
-    PageControl1: TPageControl;
-    TabSheet1: TTabSheet;
-    TabSheet2: TTabSheet;
-    TabSheet3: TTabSheet;
-  private
+    TfpWebFieldSetTagForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        EdtLegend : TEdit
+        Label1 : TLabel
+        Label2 : TLabel
+        PageControl1 : TPageControl
+        TabSheet1 : TTabSheet
+        TabSheet2 : TTabSheet
+        TabSheet3 : TTabSheet
+        private
 
-  public
-    function HtmlText(const S:string):string;
-  end;
+        public
+        function HtmlText ( const S : string ) : string
 
 var
-  fpWebFieldSetTagForm: TfpWebFieldSetTagForm;
+    fpWebFieldSetTagForm : TfpWebFieldSetTagForm
 
 implementation
 
@@ -66,13 +64,10 @@ implementation
 
 { TfpWebFieldSetTagForm }
 
-function TfpWebFieldSetTagForm.HtmlText(const S: string): string;
-begin
-  Result:='<fieldset>'+LineEnding;
-  if EdtLegend.Text<>'' then
-    Result:=Result + '  <LEGEND >'+EdtLegend.Text+'</LEGEND>'+LineEnding;
-  Result:=Result + S+LineEnding + '</fieldset>';
-end;
+function TfpWebFieldSetTagForm . HtmlText ( const S : string ) : string:
+    Result := '<fieldset>' + LineEnding
+    if EdtLegend . Text <> '' then:
+        Result := Result + ' <LEGEND >' + EdtLegend . Text + '</LEGEND>' + LineEnding
+    Result := Result + S + LineEnding + '</fieldset>'
 
 end.
-

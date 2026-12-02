@@ -16,541 +16,413 @@
   Used units may have to be amended according to the choice.
  *****************************************************************************
 }
-unit LazEditLineItemLists;
+unit LazEditLineItemLists
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$WARN 5024 off : Parameter "$1" not used}
 
 interface
 
-uses
-  SysUtils, LazListClasses, LazListClassesBase;
+uses SysUtils , LazListClasses , LazListClassesBase
 
 type
-  TLazEditChildLineItemsList = class;
+    TLazEditChildLineItemsList = class
 
-  { TLazEditLineItems }
+    { TLazEditLineItems }
 
-  TLazEditLineItems = class
-  protected
-    function GetCount: Integer; virtual; abstract;
-    function GetCapacity: Integer; virtual; abstract;
-    procedure SetCapacity(const AValue: Integer); virtual;
+    TLazEditLineItems = class:
+        protected
+        function GetCount : Integer; virtual; abstract;
+        function GetCapacity : Integer; virtual; abstract;
+        procedure SetCapacity ( const AValue : Integer ); virtual;
+        // for children
+        procedure TextChanged ( AnIndex , ACount : Integer ); virtual;
+        public
+        procedure Insert ( AnIndex , ACount : Integer ); virtual;
+        procedure Delete ( AnIndex , ACount : Integer ); virtual;
+        procedure Move ( AFromIndex , AToIndex , ACount : Integer ); virtual;
+        property Capacity : Integer read GetCapacity write SetCapacity
+        property Count : Integer read GetCount
 
-    procedure TextChanged(AnIndex, ACount: Integer); virtual;  // for children
-  public
-    procedure Insert(AnIndex, ACount: Integer); virtual;
-    procedure Delete(AnIndex, ACount: Integer); virtual;
-    procedure Move(AFromIndex, AToIndex, ACount: Integer); virtual;
+    { TLazEditChildLineItemsList }
 
-    property Capacity: Integer read GetCapacity write SetCapacity;
-    property Count: Integer read GetCount;
-  end;
+    TLazEditChildLineItemsList = class:
+        private
+        type
+            TChildEntry = record:
+                ID : Pointer
+                Child : TLazEditLineItems
+            PChildEntry = ^ TChildEntry
+            TChildrenList = specialize TGenLazShiftListFixedSize < TChildEntry , TLazListConfigFixSize_0 >
+        private
+        FChildren : TChildrenList
+        function GetChildren ( AnIndex : Integer ) : TLazEditLineItems; inline;
+        function GetChildrenByID ( AnId : Pointer ) : TLazEditLineItems
+        procedure SetChildrenByID ( AnId : Pointer ; AValue : TLazEditLineItems )
+        public
+        constructor Create
+        (* During any Child operation there must be no calls to add/remove children from the list *)
+        destructor Destroy; override;
+        procedure ChildrenTextChanged ( AnIndex , ACount : Integer )
+        procedure ChildrenInsert ( AnIndex , ACount : Integer )
+        procedure ChildrenDelete ( AnIndex , ACount : Integer )
+        procedure ChildrenMove ( AFromIndex , AToIndex , ACount : Integer )
+        procedure ChildrenSetCapacity ( const AValue : Integer )
 
+        public
+        (* New Children are added by assigning them to a new ID *)
+        function Count : integer; inline;
+        property Children [ AnIndex : Integer ] : TLazEditLineItems read GetChildren
+        property ChildrenByID [ AnId : Pointer ] : TLazEditLineItems read GetChildrenByID write SetChildrenByID
+        default
 
-  { TLazEditChildLineItemsList }
+    TWrapGenBaseLazEditLineItems = class:
+        private
+        type
+            TBase = TLazEditLineItems
 
-  TLazEditChildLineItemsList = class
-  private type
-    TChildEntry = record
-        ID: Pointer;
-        Child: TLazEditLineItems;
-      end;
-    PChildEntry = ^TChildEntry;
-    TChildrenList = specialize TGenLazShiftListFixedSize<TChildEntry, TLazListConfigFixSize_0>;
-  private
-    FChildren: TChildrenList;
-    function GetChildren(AnIndex: Integer): TLazEditLineItems; inline;
-    function GetChildrenByID(AnId: Pointer): TLazEditLineItems;
-    procedure SetChildrenByID(AnId: Pointer; AValue: TLazEditLineItems);
-  public
-    constructor Create;
-    destructor Destroy; override;
-
-    (* During any Child operation there must be no calls to add/remove children from the list *)
-    procedure ChildrenTextChanged(AnIndex, ACount: Integer);
-    procedure ChildrenInsert(AnIndex, ACount: Integer);
-    procedure ChildrenDelete(AnIndex, ACount: Integer);
-    procedure ChildrenMove(AFromIndex, AToIndex, ACount: Integer);
-    procedure ChildrenSetCapacity(const AValue: Integer);
-
-  public
-    (* New Children are added by assigning them to a new ID *)
-    function Count: integer; inline;
-    property Children[AnIndex: Integer]: TLazEditLineItems read GetChildren;
-    property ChildrenByID[AnId: Pointer]: TLazEditLineItems read GetChildrenByID write SetChildrenByID; default;
-  end;
-
-
-  TWrapGenBaseLazEditLineItems = class
-  private type
-    TBase = TLazEditLineItems;
-  end;
-
-  (* TGenLazEditParentLineItems
+    (* TGenLazEditParentLineItems
      ***  Must be most outer wrapper ***
      ==>  Then "inherited Insert()" will have ManagerLock set
   *)
 
-  generic TGenLazEditParentLineItems<_B: TWrapGenBaseLazEditLineItems> = class(_B.TBase)
-  private
-    FManagerLockCount: integer;
-    FManagedList: TLazEditChildLineItemsList;
-    function GetManagerLocked: boolean; inline;
-  protected
-    procedure SetCapacity(const AValue: Integer); override;
-    procedure CallLineTextChanged(AnIndex: Integer; ACount: Integer = 1); inline;
+    generic TGenLazEditParentLineItems < _B : TWrapGenBaseLazEditLineItems > = class ( _B . TBase ):
+        private
+        FManagerLockCount : integer
+        FManagedList : TLazEditChildLineItemsList
+        function GetManagerLocked : boolean; inline;
+        protected
+        procedure SetCapacity ( const AValue : Integer ); override;
+        procedure CallLineTextChanged ( AnIndex : Integer ; ACount : Integer = 1 ); inline;
+        procedure IncManagerLock; inline;
+        procedure DecManagerLock; inline;
+        property ManagerLocked : boolean read GetManagerLocked
+        property ManagedList : TLazEditChildLineItemsList read FManagedList
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Insert ( AnIndex , ACount : Integer ); override;
+        procedure Delete ( AnIndex , ACount : Integer ); override;
+        procedure Move ( AFromIndex , AToIndex , ACount : Integer ); override;
 
-    procedure IncManagerLock; inline;
-    procedure DecManagerLock; inline;
-    property  ManagerLocked: boolean read GetManagerLocked;
-    property ManagedList: TLazEditChildLineItemsList read FManagedList;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Insert(AnIndex, ACount: Integer); override;
-    procedure Delete(AnIndex, ACount: Integer); override;
-    procedure Move(AFromIndex, AToIndex, ACount: Integer); override;
-  end;
+    { TGenLazEditLineItems }
 
-  { TGenLazEditLineItems }
+    generic TGenLazEditLineItems < _B : TWrapGenBaseLazEditLineItems ; _ListType > = class ( _B . TBase ):
+        private
+        type
+            __BASE = _B . TBase
+            TLineItemList = _ListType
+        private
+        FLineItems : TLineItemList
+        function GetItemPointer ( AnIndex : Integer ) : Pointer; inline;
+        protected
+        function GetCount : Integer; override;
+        function GetCapacity : Integer; override;
+        procedure SetCapacity ( const AValue : Integer ); override;
+        property ItemPointer [ AnIndex : Integer ] : Pointer read GetItemPointer
+        public
+        destructor Destroy; override;
+        procedure Insert ( AnIndex , ACount : Integer ); override;
+        procedure Delete ( AnIndex , ACount : Integer ); override;
+        procedure Move ( AFromIndex , AToIndex , ACount : Integer ); override;
 
-  generic TGenLazEditLineItems<_B: TWrapGenBaseLazEditLineItems; _ListType> = class(_B.TBase)
-  private type
-    __BASE = _B.TBase;
-    TLineItemList = _ListType;
-  private
-    FLineItems: TLineItemList;
-    function GetItemPointer(AnIndex: Integer): Pointer; inline;
-  protected
-    function GetCount: Integer; override;
-    function GetCapacity: Integer; override;
-    procedure SetCapacity(const AValue: Integer); override;
+    { TGenLazEditLineItemsVarSize }
 
-    property ItemPointer[AnIndex: Integer]: Pointer read GetItemPointer;
-  public
-    destructor Destroy; override;
-    procedure Insert(AnIndex, ACount: Integer); override;
-    procedure Delete(AnIndex, ACount: Integer); override;
-    procedure Move(AFromIndex, AToIndex, ACount: Integer); override;
-  end;
+    generic TGenLazEditLineItemsVarSize < _B : TWrapGenBaseLazEditLineItems ; _ListType > = class ( specialize TGenLazEditLineItems < _B , _ListType > ):
+        private
+        function GetItemSize : Integer; inline;
+        procedure SetItemSize ( AValue : Integer )
+        protected
+        property ItemSize : Integer read GetItemSize write SetItemSize
+        public
+        constructor Create
+        experimental
+        constructor Create ( const AnItemSize : Cardinal )
 
-  { TGenLazEditLineItemsVarSize }
+    generic TGenLazEditLineItemsVarSizeShiftList < _TInitMemT > = class ( specialize TGenLazEditLineItemsVarSize < TWrapGenBaseLazEditLineItems , specialize TGenLazShiftListVarSize < Pointer , {$IFDEF AssertSynMemIndex} specialize TGenListConfigVarSize_3 < _TInitMemT , TLazListAspectCapacityExp0x8000 , TLazListAspectRangeIndexCheckExcept > {$ELSE} specialize TGenListConfigVarSize_3 < _TInitMemT , TLazListAspectCapacityExp0x8000 , TLazListAspectRangeNoIndexCheck > {$ENDIF} > > ):
 
-  generic TGenLazEditLineItemsVarSize<_B: TWrapGenBaseLazEditLineItems; _ListType> = class(specialize TGenLazEditLineItems<_B, _ListType>)
-  private
-    function GetItemSize: Integer; inline;
-    procedure SetItemSize(AValue: Integer);
-  protected
-    property ItemSize: Integer read GetItemSize write SetItemSize;
-  public
-    constructor Create; experimental;
-    constructor Create(const AnItemSize: Cardinal);
-  end;
+    TLazEditLineItemsShiftList = class ( specialize TGenLazEditLineItemsVarSizeShiftList < TLazListAspectMemInitNone > ):
 
-  generic TGenLazEditLineItemsVarSizeShiftList<_TInitMemT> = class(
-    specialize TGenLazEditLineItemsVarSize<
-      TWrapGenBaseLazEditLineItems,
-      specialize TGenLazShiftListVarSize<
-        Pointer,
-        {$IFDEF AssertSynMemIndex}
-        specialize TGenListConfigVarSize_3<_TInitMemT, TLazListAspectCapacityExp0x8000, TLazListAspectRangeIndexCheckExcept>
-        {$ELSE}
-        specialize TGenListConfigVarSize_3<_TInitMemT, TLazListAspectCapacityExp0x8000, TLazListAspectRangeNoIndexCheck>
-        {$ENDIF}
-      >
-    >
-  )
-  end;
+    { TGenLazEditLineItemsFixSize }
 
-  TLazEditLineItemsShiftList = class(
-    specialize TGenLazEditLineItemsVarSizeShiftList<TLazListAspectMemInitNone>
-  )
-  end;
+    generic TGenLazEditLineItemsFixSize < _B : TWrapGenBaseLazEditLineItems ; _ListType > = class ( specialize TGenLazEditLineItems < _B , _ListType > ):
+        public
+        constructor Create
 
-  { TGenLazEditLineItemsFixSize }
+    { TGenLazEditLineItemsFixedShiftList }
 
-  generic TGenLazEditLineItemsFixSize<_B: TWrapGenBaseLazEditLineItems; _ListType> = class(specialize TGenLazEditLineItems<_B, _ListType>)
-  public
-    constructor Create;
-  end;
-
-  { TGenLazEditLineItemsFixedShiftList }
-
-  generic TGenLazEditLineItemsFixedShiftList<T, _TInitMemT> = class(
-    specialize TGenLazEditLineItemsFixSize<
-      TWrapGenBaseLazEditLineItems,
-      specialize TGenLazShiftListFixedSize<
-        T,
-        {$IFDEF AssertSynMemIndex}
-        specialize TGenListConfigFixSize_3<_TInitMemT, TLazListAspectCapacityExp0x8000, TLazListAspectRangeIndexCheckExcept>
-        {$ELSE}
-        specialize TGenListConfigFixSize_3<_TInitMemT, TLazListAspectCapacityExp0x8000, TLazListAspectRangeNoIndexCheck>
-        {$ENDIF}
-      >
-    >
-  )
-  protected type
-    PTItem = ^T;
-  private
-    function GetItemPointer(AnIndex: Integer): PTItem; inline;
-  public
-    property ItemPointer[AnIndex: Integer]: PTItem read GetItemPointer;
-  end;
+    generic TGenLazEditLineItemsFixedShiftList < T , _TInitMemT > = class ( specialize TGenLazEditLineItemsFixSize < TWrapGenBaseLazEditLineItems , specialize TGenLazShiftListFixedSize < T , {$IFDEF AssertSynMemIndex} specialize TGenListConfigFixSize_3 < _TInitMemT , TLazListAspectCapacityExp0x8000 , TLazListAspectRangeIndexCheckExcept > {$ELSE} specialize TGenListConfigFixSize_3 < _TInitMemT , TLazListAspectCapacityExp0x8000 , TLazListAspectRangeNoIndexCheck > {$ENDIF} > > ):
+        protected
+        type
+            PTItem = ^T
+        private
+        function GetItemPointer ( AnIndex : Integer ) : PTItem; inline;
+        public
+        property ItemPointer [ AnIndex : Integer ] : PTItem read GetItemPointer
 
 implementation
 
 { TLazEditChildLineItemsList }
 
-function TLazEditChildLineItemsList.GetChildren(AnIndex: Integer): TLazEditLineItems;
-begin
-  Result := FChildren.ItemPointer[AnIndex]^.Child;
-end;
+function TLazEditChildLineItemsList . GetChildren ( AnIndex : Integer ) : TLazEditLineItems:
+    Result := FChildren . ItemPointer [ AnIndex ] ^ . Child
 
-function TLazEditChildLineItemsList.GetChildrenByID(AnId: Pointer): TLazEditLineItems;
-var
-  c: Integer;
-  p: PChildEntry;
-begin
-  Result := nil;
-  c := Count;
-  if c = 0 then
-    exit;
+function TLazEditChildLineItemsList . GetChildrenByID ( AnId : Pointer ) : TLazEditLineItems:
+    var
+        c : Integer
+        p : PChildEntry
+    Result := nil
+    c := Count
+    if c = 0 then:
+        exit
 
-  p := FChildren.ItemPointer[0];
-  while c > 0 do begin
-    if p^.ID = AnId then begin
-      Result := p^.Child;
-      exit;
-    end;
+    p := FChildren . ItemPointer [ 0 ]
+    while c > 0 do:
+        if p ^ . ID = AnId then:
+            Result := p ^ . Child
+            exit
 
-    inc(p);
-    dec(c);
-  end;
-end;
+        inc ( p )
+        dec ( c )
 
-procedure TLazEditChildLineItemsList.SetChildrenByID(AnId: Pointer; AValue: TLazEditLineItems
-  );
-var
-  c: Integer;
-  p: PChildEntry;
-begin
-  c := Count;
-  if c > 0 then begin
-    p := FChildren.ItemPointer[0];
-    while c > 0 do begin
-      if p^.ID = AnId then begin
-        if AValue = nil then
-          FChildren.DeleteRows(Count - c, 1)
-        else
-          p^.Child := AValue;
-        exit;
-      end;
+procedure TLazEditChildLineItemsList . SetChildrenByID ( AnId : Pointer ; AValue : TLazEditLineItems ):
+    var
+        c : Integer
+        p : PChildEntry
+    c := Count
+    if c > 0 then:
+        p := FChildren . ItemPointer [ 0 ]
+        while c > 0 do:
+            if p ^ . ID = AnId then:
+                if AValue = nil then:
+                    FChildren . DeleteRows ( Count - c , 1 )
+                else:
+                    p ^ . Child := AValue
+                exit
 
-      inc(p);
-      dec(c);
-    end;
-  end;
+            inc ( p )
+            dec ( c )
 
-  if AValue = nil then // nothing to delete
-    exit;
+    if AValue = nil then:
+        // nothing to delete
+        exit
 
-  c := Count;
-  FChildren.InsertRows(c, 1);
-  p := FChildren.ItemPointer[c];
-  p^.ID    := AnId;
-  p^.Child := AValue;
-end;
+    c := Count
+    FChildren . InsertRows ( c , 1 )
+    p := FChildren . ItemPointer [ c ]
+    p ^ . ID := AnId
+    p ^ . Child := AValue
 
-constructor TLazEditChildLineItemsList.Create;
-begin
-  FChildren.Create;
-end;
+constructor TLazEditChildLineItemsList . Create:
+    FChildren . Create
 
-destructor TLazEditChildLineItemsList.Destroy;
-begin
-  inherited Destroy;
-  FChildren.Destroy;
-end;
+destructor TLazEditChildLineItemsList . Destroy:
+    inherited Destroy
+    FChildren . Destroy
 
-procedure TLazEditChildLineItemsList.ChildrenTextChanged(AnIndex, ACount: Integer);
-var
-  c: Integer;
-  p: PChildEntry;
-begin
-  c := Count;
-  if c = 0 then
-    exit;
+procedure TLazEditChildLineItemsList . ChildrenTextChanged ( AnIndex , ACount : Integer ):
+    var
+        c : Integer
+        p : PChildEntry
+    c := Count
+    if c = 0 then:
+        exit
 
-  p := FChildren.ItemPointer[0];
-  while c > 0 do begin
-    p^.Child.TextChanged(AnIndex, ACount);
-    inc(p);
-    dec(c);
-  end;
-end;
+    p := FChildren . ItemPointer [ 0 ]
+    while c > 0 do:
+        p ^ . Child . TextChanged ( AnIndex , ACount )
+        inc ( p )
+        dec ( c )
 
-procedure TLazEditChildLineItemsList.ChildrenInsert(AnIndex, ACount: Integer);
-var
-  c: Integer;
-  p: PChildEntry;
-begin
-  c := Count;
-  if c = 0 then
-    exit;
+procedure TLazEditChildLineItemsList . ChildrenInsert ( AnIndex , ACount : Integer ):
+    var
+        c : Integer
+        p : PChildEntry
+    c := Count
+    if c = 0 then:
+        exit
 
-  p := FChildren.ItemPointer[0];
-  while c > 0 do begin
-    p^.Child.Insert(AnIndex, ACount);
-    inc(p);
-    dec(c);
-  end;
-end;
+    p := FChildren . ItemPointer [ 0 ]
+    while c > 0 do:
+        p ^ . Child . Insert ( AnIndex , ACount )
+        inc ( p )
+        dec ( c )
 
-procedure TLazEditChildLineItemsList.ChildrenDelete(AnIndex, ACount: Integer);
-var
-  c: Integer;
-  p: PChildEntry;
-begin
-  c := Count;
-  if c = 0 then
-    exit;
+procedure TLazEditChildLineItemsList . ChildrenDelete ( AnIndex , ACount : Integer ):
+    var
+        c : Integer
+        p : PChildEntry
+    c := Count
+    if c = 0 then:
+        exit
 
-  p := FChildren.ItemPointer[0];
-  while c > 0 do begin
-    p^.Child.Delete(AnIndex, ACount);
-    inc(p);
-    dec(c);
-  end;
-end;
+    p := FChildren . ItemPointer [ 0 ]
+    while c > 0 do:
+        p ^ . Child . Delete ( AnIndex , ACount )
+        inc ( p )
+        dec ( c )
 
-procedure TLazEditChildLineItemsList.ChildrenMove(AFromIndex, AToIndex, ACount: Integer);
-var
-  c: Integer;
-  p: PChildEntry;
-begin
-  c := Count;
-  if c = 0 then
-    exit;
+procedure TLazEditChildLineItemsList . ChildrenMove ( AFromIndex , AToIndex , ACount : Integer ):
+    var
+        c : Integer
+        p : PChildEntry
+    c := Count
+    if c = 0 then:
+        exit
 
-  p := FChildren.ItemPointer[0];
-  while c > 0 do begin
-    p^.Child.Move(AFromIndex, AToIndex, ACount);
-    inc(p);
-    dec(c);
-  end;
-end;
+    p := FChildren . ItemPointer [ 0 ]
+    while c > 0 do:
+        p ^ . Child . Move ( AFromIndex , AToIndex , ACount )
+        inc ( p )
+        dec ( c )
 
-procedure TLazEditChildLineItemsList.ChildrenSetCapacity(const AValue: Integer);
-var
-  c: Integer;
-  p: PChildEntry;
-begin
-  c := Count;
-  if c = 0 then
-    exit;
+procedure TLazEditChildLineItemsList . ChildrenSetCapacity ( const AValue : Integer ):
+    var
+        c : Integer
+        p : PChildEntry
+    c := Count
+    if c = 0 then:
+        exit
 
-  p := FChildren.ItemPointer[0];
-  while c > 0 do begin
-    p^.Child.Capacity := AValue;
-    inc(p);
-    dec(c);
-  end;
-end;
+    p := FChildren . ItemPointer [ 0 ]
+    while c > 0 do:
+        p ^ . Child . Capacity := AValue
+        inc ( p )
+        dec ( c )
 
-function TLazEditChildLineItemsList.Count: integer;
-begin
-  Result := FChildren.Count;
-end;
+function TLazEditChildLineItemsList . Count : integer:
+    Result := FChildren . Count
 
 { TLazEditLineItems }
 
-procedure TLazEditLineItems.SetCapacity(const AValue: Integer);
-begin
-  // empty
-end;
+procedure TLazEditLineItems . SetCapacity ( const AValue : Integer ):
+    // empty
 
-procedure TLazEditLineItems.TextChanged(AnIndex, ACount: Integer);
-begin
-  // empty
-end;
+procedure TLazEditLineItems . TextChanged ( AnIndex , ACount : Integer ):
+    // empty
 
-procedure TLazEditLineItems.Insert(AnIndex, ACount: Integer);
-begin
-  // empty
-end;
+procedure TLazEditLineItems . Insert ( AnIndex , ACount : Integer ):
+    // empty
 
-procedure TLazEditLineItems.Delete(AnIndex, ACount: Integer);
-begin
-  // empty
-end;
+procedure TLazEditLineItems . Delete ( AnIndex , ACount : Integer ):
+    // empty
 
-procedure TLazEditLineItems.Move(AFromIndex, AToIndex, ACount: Integer);
-begin
-  // empty
-end;
+procedure TLazEditLineItems . Move ( AFromIndex , AToIndex , ACount : Integer ):
+    // empty
 
 { TGenLazEditParentLineItems }
 
-function TGenLazEditParentLineItems.GetManagerLocked: boolean;
-begin
-  Result := FManagerLockCount <> 0;
-end;
+function TGenLazEditParentLineItems . GetManagerLocked : boolean:
+    Result := FManagerLockCount <> 0
 
-procedure TGenLazEditParentLineItems.SetCapacity(const AValue: Integer);
-begin
-  IncManagerLock;
-  inherited SetCapacity(AValue);
-  DecManagerLock;
-  if not ManagerLocked then begin
-    FManagedList.ChildrenSetCapacity(AValue);
-  end;
-end;
+procedure TGenLazEditParentLineItems . SetCapacity ( const AValue : Integer ):
+    IncManagerLock
+    inherited SetCapacity ( AValue )
+    DecManagerLock
+    if not ManagerLocked then:
+        FManagedList . ChildrenSetCapacity ( AValue )
 
-procedure TGenLazEditParentLineItems.CallLineTextChanged(AnIndex: Integer; ACount: Integer);
-begin
-  if not ManagerLocked then
-    FManagedList.ChildrenTextChanged(AnIndex, ACount);
-end;
+procedure TGenLazEditParentLineItems . CallLineTextChanged ( AnIndex : Integer ; ACount : Integer ):
+    if not ManagerLocked then:
+        FManagedList . ChildrenTextChanged ( AnIndex , ACount )
 
-procedure TGenLazEditParentLineItems.IncManagerLock;
-begin
-  inc(FManagerLockCount);
-end;
+procedure TGenLazEditParentLineItems . IncManagerLock:
+    inc ( FManagerLockCount )
 
-procedure TGenLazEditParentLineItems.DecManagerLock;
-begin
-  dec(FManagerLockCount);
-end;
+procedure TGenLazEditParentLineItems . DecManagerLock:
+    dec ( FManagerLockCount )
 
-constructor TGenLazEditParentLineItems.Create;
-begin
-  FManagedList := TLazEditChildLineItemsList.Create;
-  inherited Create;
-end;
+constructor TGenLazEditParentLineItems . Create:
+    FManagedList := TLazEditChildLineItemsList . Create
+    inherited Create
 
-destructor TGenLazEditParentLineItems.Destroy;
-begin
-  inherited Destroy;
-  FManagedList.Free;
-end;
+destructor TGenLazEditParentLineItems . Destroy:
+    inherited Destroy
+    FManagedList . Free
 
-procedure TGenLazEditParentLineItems.Insert(AnIndex, ACount: Integer);
-begin
-  IncManagerLock;
-  inherited Insert(AnIndex, ACount);
-  DecManagerLock;
-  if not ManagerLocked then
-    FManagedList.ChildrenInsert(AnIndex, ACount);
-end;
+procedure TGenLazEditParentLineItems . Insert ( AnIndex , ACount : Integer ):
+    IncManagerLock
+    inherited Insert ( AnIndex , ACount )
+    DecManagerLock
+    if not ManagerLocked then:
+        FManagedList . ChildrenInsert ( AnIndex , ACount )
 
-procedure TGenLazEditParentLineItems.Delete(AnIndex, ACount: Integer);
-begin
-  IncManagerLock;
-  inherited Delete(AnIndex, ACount);
-  DecManagerLock;
-  if not ManagerLocked then
-    FManagedList.ChildrenDelete(AnIndex, ACount);
-end;
+procedure TGenLazEditParentLineItems . Delete ( AnIndex , ACount : Integer ):
+    IncManagerLock
+    inherited Delete ( AnIndex , ACount )
+    DecManagerLock
+    if not ManagerLocked then:
+        FManagedList . ChildrenDelete ( AnIndex , ACount )
 
-procedure TGenLazEditParentLineItems.Move(AFromIndex, AToIndex, ACount: Integer);
-begin
-  IncManagerLock;
-  inherited Move(AFromIndex, AToIndex, ACount);
-  DecManagerLock;
-  if not ManagerLocked then
-    FManagedList.ChildrenMove(AFromIndex, AToIndex, ACount);
-end;
+procedure TGenLazEditParentLineItems . Move ( AFromIndex , AToIndex , ACount : Integer ):
+    IncManagerLock
+    inherited Move ( AFromIndex , AToIndex , ACount )
+    DecManagerLock
+    if not ManagerLocked then:
+        FManagedList . ChildrenMove ( AFromIndex , AToIndex , ACount )
 
 { TGenLazEditLineItems }
 
-function TGenLazEditLineItems.GetItemPointer(AnIndex: Integer): Pointer;
-begin
-  Result := FLineItems.ItemPointer[AnIndex];
-end;
+function TGenLazEditLineItems . GetItemPointer ( AnIndex : Integer ) : Pointer:
+    Result := FLineItems . ItemPointer [ AnIndex ]
 
-function TGenLazEditLineItems.GetCount: Integer;
-begin
-  Result := FLineItems.Count;
-end;
+function TGenLazEditLineItems . GetCount : Integer:
+    Result := FLineItems . Count
 
-function TGenLazEditLineItems.GetCapacity: Integer;
-begin
-  Result := FLineItems.Capacity;
-end;
+function TGenLazEditLineItems . GetCapacity : Integer:
+    Result := FLineItems . Capacity
 
-procedure TGenLazEditLineItems.SetCapacity(const AValue: Integer);
-begin
-  FLineItems.Capacity := AValue;
-end;
+procedure TGenLazEditLineItems . SetCapacity ( const AValue : Integer ):
+    FLineItems . Capacity := AValue
 
-procedure TGenLazEditLineItems.Move(AFromIndex, AToIndex, ACount: Integer);
-begin
-  FLineItems.MoveRows(AFromIndex, AToIndex, ACount);
-  if @__BASE.Move <> @TLazEditLineItems.Move then
-    inherited Move(AFromIndex, AToIndex, ACount);
-end;
+procedure TGenLazEditLineItems . Move ( AFromIndex , AToIndex , ACount : Integer ):
+    FLineItems . MoveRows ( AFromIndex , AToIndex , ACount )
+    if @ __BASE . Move <> @ TLazEditLineItems . Move then:
+        inherited Move ( AFromIndex , AToIndex , ACount )
 
-destructor TGenLazEditLineItems.Destroy;
-begin
-  inherited Destroy;
-  FLineItems.Destroy;
-end;
+destructor TGenLazEditLineItems . Destroy:
+    inherited Destroy
+    FLineItems . Destroy
 
-procedure TGenLazEditLineItems.Insert(AnIndex, ACount: Integer);
-begin
-  FLineItems.InsertRows(AnIndex, ACount);
-  if @__BASE.Insert <> @TLazEditLineItems.Insert then
-    inherited Insert(AnIndex, ACount);
-end;
+procedure TGenLazEditLineItems . Insert ( AnIndex , ACount : Integer ):
+    FLineItems . InsertRows ( AnIndex , ACount )
+    if @ __BASE . Insert <> @ TLazEditLineItems . Insert then:
+        inherited Insert ( AnIndex , ACount )
 
-procedure TGenLazEditLineItems.Delete(AnIndex, ACount: Integer);
-begin
-  FLineItems.DeleteRows(AnIndex, ACount);
-  if @__BASE.Delete <> @TLazEditLineItems.Delete then
-    inherited Delete(AnIndex, ACount);
-end;
+procedure TGenLazEditLineItems . Delete ( AnIndex , ACount : Integer ):
+    FLineItems . DeleteRows ( AnIndex , ACount )
+    if @ __BASE . Delete <> @ TLazEditLineItems . Delete then:
+        inherited Delete ( AnIndex , ACount )
 
 { TGenLazEditLineItemsVarSize }
 
-function TGenLazEditLineItemsVarSize.GetItemSize: Integer;
-begin
-  Result := FLineItems.ItemSize;
-end;
+function TGenLazEditLineItemsVarSize . GetItemSize : Integer:
+    Result := FLineItems . ItemSize
 
-procedure TGenLazEditLineItemsVarSize.SetItemSize(AValue: Integer);
-begin
-  if (FLineItems.Capacity <> 0) then raise Exception.Create('Not allowe dto change ItemSize');
-  FLineItems.Destroy;
-  FLineItems.Create(AValue);
-end;
+procedure TGenLazEditLineItemsVarSize . SetItemSize ( AValue : Integer ):
+    if ( FLineItems . Capacity <> 0 ) then:
+        raise Exception . Create ( 'Not allowe dto change ItemSize' )
+    FLineItems . Destroy
+    FLineItems . Create ( AValue )
 
-constructor TGenLazEditLineItemsVarSize.Create;
-begin
-  FLineItems.Create(0);
-  inherited Create;
-end;
+constructor TGenLazEditLineItemsVarSize . Create:
+    FLineItems . Create ( 0 )
+    inherited Create
 
-constructor TGenLazEditLineItemsVarSize.Create(const AnItemSize: Cardinal);
-begin
-  FLineItems.Create(AnItemSize);
-  inherited Create;
-end;
+constructor TGenLazEditLineItemsVarSize . Create ( const AnItemSize : Cardinal ):
+    FLineItems . Create ( AnItemSize )
+    inherited Create
 
 { TGenLazEditLineItemsFixSize }
 
-constructor TGenLazEditLineItemsFixSize.Create;
-begin
-  FLineItems.Create;
-  inherited Create;
-end;
+constructor TGenLazEditLineItemsFixSize . Create:
+    FLineItems . Create
+    inherited Create
 
 { TGenLazEditLineItemsFixedShiftList }
 
-function TGenLazEditLineItemsFixedShiftList.GetItemPointer(AnIndex: Integer): PTItem;
-begin
-  Result := FLineItems.ItemPointer[AnIndex];
-end;
+function TGenLazEditLineItemsFixedShiftList . GetItemPointer ( AnIndex : Integer ) : PTItem:
+    Result := FLineItems . ItemPointer [ AnIndex ]
 
 end.
-

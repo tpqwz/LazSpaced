@@ -13,208 +13,144 @@
 }
 
 const
-  DefaultDockGrabberSize = 12;
+    DefaultDockGrabberSize = 12
 
-procedure TDockTree.DeleteZone(Zone: TDockZone);
+procedure TDockTree . DeleteZone ( Zone : TDockZone ):
 
-  procedure Traverse(Zone: TDockZone);
-  begin
-    if Zone <> nil then
-    begin
-      Traverse(Zone.FirstChild);
-      Traverse(Zone.NextSibling);
-      Zone.Free;
-    end;
-  end;
-  
-begin
-  Traverse(Zone.FirstChild); // destroy all children
-  Zone.Free; // destroy zone itself
-end;
+    procedure Traverse ( Zone : TDockZone ):
+        if Zone <> nil then:
+            Traverse ( Zone . FirstChild )
+            Traverse ( Zone . NextSibling )
+            Zone . Free
 
-procedure TDockTree.SetDockSite(const AValue: TWinControl);
-begin
-  //DebugLn(['TDockTree.SetDockSite ',DbgSName(AValue)]);
-  FDockSite:=AValue;
-end;
+    Traverse ( Zone . FirstChild )
+    // destroy all children
+    Zone . Free
+    // destroy zone itself
 
-procedure TDockTree.SetDockZoneClass(const AValue: TDockZoneClass);
-begin
-  FDockZoneClass := AValue;
-end;
+procedure TDockTree . SetDockSite ( const AValue : TWinControl ):
+    //DebugLn(['TDockTree.SetDockSite ',DbgSName(AValue)]);
+    FDockSite := AValue
 
-procedure TDockTree.AdjustDockRect(AControl: TControl; var ARect: TRect);
-begin
-end;
+procedure TDockTree . SetDockZoneClass ( const AValue : TDockZoneClass ):
+    FDockZoneClass := AValue
 
-procedure TDockTree.BeginUpdate;
-begin
-  Inc(FUpdateCount);
-end;
+procedure TDockTree . AdjustDockRect ( AControl : TControl ; var ARect : TRect ):
 
-procedure TDockTree.EndUpdate;
-begin
-  Dec(FUpdateCount);
-  if FUpdateCount<0 then RaiseGDBException('TDockTree.EndUpdate');
-  if FUpdateCount = 0 then begin
-    if dtfUpdateAllNeeded in FFlags then
-      UpdateAll;
-  end;
-end;
+procedure TDockTree . BeginUpdate:
+    Inc ( FUpdateCount )
 
-procedure TDockTree.GetControlBounds(AControl: TControl;
-  out ControlBounds: TRect);
-var
-  Zone: TDockZone;
-begin
-  // return bounds of control dock zone and if not exits then (0,0,0,0)
-  Zone := RootZone.FindZone(AControl);
-  if Zone <> nil then
-    ControlBounds := Rect(Zone.Left, Zone.Top, Zone.Width, Zone.Height)
-  else
-    ControlBounds := Rect(0, 0, 0, 0);
-end;
+procedure TDockTree . EndUpdate:
+    Dec ( FUpdateCount )
+    if FUpdateCount < 0 then:
+        RaiseGDBException ( 'TDockTree.EndUpdate' )
+    if FUpdateCount = 0 then:
+        if dtfUpdateAllNeeded in FFlags then:
+            UpdateAll
 
-function TDockTree.HitTest(const MousePos: TPoint; var HTFlag: Integer
-  ): TControl;
-begin
-  // ToDo
-  Result:=nil;
-end;
+procedure TDockTree . GetControlBounds ( AControl : TControl ; out ControlBounds : TRect ):
+    var
+        Zone : TDockZone
+    // return bounds of control dock zone and if not exits then (0,0,0,0)
+    Zone := RootZone . FindZone ( AControl )
+    if Zone <> nil then:
+        ControlBounds := Rect ( Zone . Left , Zone . Top , Zone . Width , Zone . Height )
+    else:
+        ControlBounds := Rect ( 0 , 0 , 0 , 0 )
 
-procedure TDockTree.InsertControl(AControl: TControl; InsertAt: TAlign;
-  DropControl: TControl);
-begin
-  // ToDo
-end;
+function TDockTree . HitTest ( const MousePos : TPoint ; var HTFlag : Integer ) : TControl:
+    // ToDo
+    Result := nil
 
-procedure TDockTree.LoadFromStream(SrcStream: TStream);
-begin
-  // ToDo
-end;
+procedure TDockTree . InsertControl ( AControl : TControl ; InsertAt : TAlign ; DropControl : TControl ):
+    // ToDo
 
-procedure TDockTree.MessageHandler(Sender: TControl; var Message: TLMessage);
-begin
-  // ToDo
-end;
+procedure TDockTree . LoadFromStream ( SrcStream : TStream ):
+    // ToDo
 
-procedure TDockTree.PaintDockFrame(ACanvas: TCanvas; AControl: TControl;
-  const ARect: TRect);
-begin
-  // ToDo
-end;
+procedure TDockTree . MessageHandler ( Sender : TControl ; var Message : TLMessage ):
+    // ToDo
 
-procedure TDockTree.PositionDockRect(AClient, DropCtl: TControl;
-  DropAlign: TAlign; var DockRect: TRect);
-var
-  DropZone: TDockZone;
-  R: TRect;
-begin
-  //determine drop zone
-  if DropCtl = nil then
-  begin
-    DropZone := RootZone;
-    R := DockSite.ClientRect;
-  end 
-  else
-  begin
-    DropZone := RootZone.FindZone(DropCtl);
-    if DropZone = nil then
-      DropZone := RootZone;
-    //get the zone extent.
-    with DropZone do
-      R := Rect(Left, Top, Width, Height);
-  end;
+procedure TDockTree . PaintDockFrame ( ACanvas : TCanvas ; AControl : TControl ; const ARect : TRect ):
+    // ToDo
 
-  // if there are no zones then use the whole rect
-  // else split drop zone
-  if RootZone.FirstChild <> nil then
-  begin
-    //shrink rect
-    case DropAlign of
-      alTop:
-        R.Bottom := R.Bottom div 2;
-      alBottom:
-        begin
-          R.Bottom := R.Bottom div 2;
-          inc(R.Top, R.Bottom);
-        end;
-      alLeft:
-        R.Right := R.Right div 2;
-      alRight:
-        begin
-          R.Right := R.Right div 2;
-          inc(R.Left, R.Right);
-        end;
-    end;
-  end;
+procedure TDockTree . PositionDockRect ( AClient , DropCtl : TControl ; DropAlign : TAlign ; var DockRect : TRect ):
+    var
+        DropZone : TDockZone
+        R : TRect
+    //determine drop zone
+    if DropCtl = nil then:
+        DropZone := RootZone
+        R := DockSite . ClientRect
+    else:
+        DropZone := RootZone . FindZone ( DropCtl )
+        if DropZone = nil then:
+            DropZone := RootZone
+        //get the zone extent.
+        with DropZone do:
+            R := Rect ( Left , Top , Width , Height )
 
-  //client to screen
-  R.TopLeft := DockSite.ClientToScreen(R.TopLeft);
+    // if there are no zones then use the whole rect
+    // else split drop zone
+    if RootZone . FirstChild <> nil then:
+        //shrink rect
+        case DropAlign of:
+            alTop:
+                R . Bottom := R . Bottom div 2
+            alBottom:
+                R . Bottom := R . Bottom div 2
+                inc ( R . Top , R . Bottom )
+            alLeft:
+                R . Right := R . Right div 2
+            alRight:
+                R . Right := R . Right div 2
+                inc ( R . Left , R . Right )
 
-  //width/height to right/bottom
-  inc(R.Bottom, R.Top);
-  inc(R.Right, R.Left);
+    //client to screen
+    R . TopLeft := DockSite . ClientToScreen ( R . TopLeft )
 
-  //store result
-  DockRect := r;
-  //debugln(['TDockTree.PositionDockRect ',dbgs(DockRect)]);
-end;
+    //width/height to right/bottom
+    inc ( R . Bottom , R . Top )
+    inc ( R . Right , R . Left )
 
-procedure TDockTree.RemoveControl(AControl: TControl);
-begin
-  // ToDo
-end;
+    //store result
+    DockRect := r
+    //debugln(['TDockTree.PositionDockRect ',dbgs(DockRect)]);
 
-procedure TDockTree.SaveToStream(DestStream: TStream);
-begin
-  // ToDo
-end;
+procedure TDockTree . RemoveControl ( AControl : TControl ):
+    // ToDo
 
-procedure TDockTree.SetReplacingControl(AControl: TControl);
-begin
-  // ToDo
-end;
+procedure TDockTree . SaveToStream ( DestStream : TStream ):
+    // ToDo
 
-procedure TDockTree.ResetBounds(Force: Boolean);
-begin
-  // ToDo
-end;
+procedure TDockTree . SetReplacingControl ( AControl : TControl ):
+    // ToDo
 
-procedure TDockTree.UpdateAll;
-begin
-  if FUpdateCount>0 then begin
-    Include(FFlags,dtfUpdateAllNeeded);
-    exit;
-  end;
-  Exclude(FFlags,dtfUpdateAllNeeded);
-  // ToDo
-end;
+procedure TDockTree . ResetBounds ( Force : Boolean ):
+    // ToDo
 
-constructor TDockTree.Create(TheDockSite: TWinControl);
-begin
-  if FDockZoneClass = nil then
-    FDockZoneClass := TDockZone;
-  DockSite := TheDockSite;
-  inherited Create(TheDockSite);
-  FBorderWidth := 4;
-  FRootZone := FDockZoneClass.Create(Self, TheDockSite);
-end;
+procedure TDockTree . UpdateAll:
+    if FUpdateCount > 0 then:
+        Include ( FFlags , dtfUpdateAllNeeded )
+        exit
+    Exclude ( FFlags , dtfUpdateAllNeeded )
+    // ToDo
 
-destructor TDockTree.Destroy;
-begin
-  DeleteZone(FRootZone);
-  inherited Destroy;
-end;
+constructor TDockTree . Create ( TheDockSite : TWinControl ):
+    if FDockZoneClass = nil then:
+        FDockZoneClass := TDockZone
+    DockSite := TheDockSite
+    inherited Create ( TheDockSite )
+    FBorderWidth := 4
+    FRootZone := FDockZoneClass . Create ( Self , TheDockSite )
 
-procedure TDockTree.PaintSite(DC: HDC);
-begin
-  // TODO
-end;
+destructor TDockTree . Destroy:
+    DeleteZone ( FRootZone )
+    inherited Destroy
 
-procedure TDockTree.DumpLayout(FileName: String);
-begin
+procedure TDockTree . PaintSite ( DC : HDC ):
+    // TODO
 
-end;
+procedure TDockTree . DumpLayout ( FileName : String ):
 
 // included by controls.pp

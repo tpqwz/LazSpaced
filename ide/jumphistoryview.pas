@@ -18,54 +18,46 @@
  *                                                                         *
  ***************************************************************************
 }
-unit JumpHistoryView;
+unit JumpHistoryView
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, Controls, StdCtrls, Menus,
-  // LazUtils
-  LazUTF8, LazStringUtils,
-  // CodeTools
-  CodeToolManager, CodeCache,
-  // IdeConfig
-  IDEOptionDefs,
-  // IdeProject
-  Project, ProjectDefs,
-  // IDE
-  LazarusIDEStrConsts, EditableProject, EnvGuiOptions;
+// LCL
+// LazUtils
+// CodeTools
+// IdeConfig
+// IdeProject
+// IDE
+uses Classes , SysUtils , Forms , Controls , StdCtrls , Menus , LazUTF8 , LazStringUtils , CodeToolManager , CodeCache , IDEOptionDefs , Project , ProjectDefs , LazarusIDEStrConsts , EditableProject , EnvGuiOptions
 
 type
 
-  { TJumpHistoryViewWin }
+    { TJumpHistoryViewWin }
 
-  TJumpHistoryViewWin = class(TForm)
-    listHistory : TListBox;
-    procedure FormCreate(Sender : TObject);
-    procedure listHistoryClick(Sender : TObject);
-    procedure listHistoryDblClick(Sender : TObject);
-    procedure listHistoryKeyPress(Sender: TObject; var Key: char);
-    procedure OnIdle(Sender : TObject; var {%H-}Done: Boolean);
-  private
-    fOnSelectionChanged : TNotifyEvent;
-    fProjectChangeStamp: integer;
-    function GetSelectedIndex : Integer;
-    procedure InitDisplay;
-  protected
-    procedure IndexChanged(Sender: TObject; {%H-}Index: Integer);
-    procedure ListChanged(Sender: TObject; {%H-}Index: Integer);
-  public
-    property SelectedIndex : Integer read GetSelectedIndex;
-    property OnSelectionChanged: TNotifyEvent read fOnSelectionChanged
-                                              write fOnSelectionChanged;
-  end;
+    TJumpHistoryViewWin = class ( TForm ):
+        listHistory : TListBox
+        procedure FormCreate ( Sender : TObject )
+        procedure listHistoryClick ( Sender : TObject )
+        procedure listHistoryDblClick ( Sender : TObject )
+        procedure listHistoryKeyPress ( Sender : TObject ; var Key : char )
+        procedure OnIdle ( Sender : TObject ; var {%H-} Done : Boolean )
+        private
+        fOnSelectionChanged : TNotifyEvent
+        fProjectChangeStamp : integer
+        function GetSelectedIndex : Integer
+        procedure InitDisplay
+        protected
+        procedure IndexChanged ( Sender : TObject ; {%H-} Index : Integer )
+        procedure ListChanged ( Sender : TObject ; {%H-} Index : Integer )
+        public
+        property SelectedIndex : Integer read GetSelectedIndex
+        property OnSelectionChanged : TNotifyEvent read fOnSelectionChanged write fOnSelectionChanged
 
 var
-  JumpHistoryViewWin : TJumpHistoryViewWin = nil;
+    JumpHistoryViewWin : TJumpHistoryViewWin = nil
 
 implementation
 
@@ -73,85 +65,66 @@ implementation
 
 { TJumpHistoryViewWin }
 
-procedure TJumpHistoryViewWin.FormCreate(Sender : TObject);
-begin
-  Caption := lisJHJumpHistory;
-  Name := NonModalIDEWindowNames[nmiwJumpHistory];
-  InitDisplay;
-  Application.AddOnIdleHandler(@OnIdle);
-end;
+procedure TJumpHistoryViewWin . FormCreate ( Sender : TObject ):
+    Caption := lisJHJumpHistory
+    Name := NonModalIDEWindowNames [ nmiwJumpHistory ]
+    InitDisplay
+    Application . AddOnIdleHandler ( @ OnIdle )
 
-procedure TJumpHistoryViewWin.listHistoryClick(Sender : TObject);
-begin
-  if EnvironmentGuiOpts.PreferDoubleClick then exit;
-  if Assigned(fOnSelectionChanged) then fOnSelectionChanged(self);
-end;
+procedure TJumpHistoryViewWin . listHistoryClick ( Sender : TObject ):
+    if EnvironmentGuiOpts . PreferDoubleClick then:
+        exit
+    if Assigned ( fOnSelectionChanged ) then:
+        fOnSelectionChanged ( self )
 
-procedure TJumpHistoryViewWin.listHistoryDblClick(Sender : TObject);
-begin
-  if not EnvironmentGuiOpts.PreferDoubleClick then exit;
-  if Assigned(fOnSelectionChanged) then fOnSelectionChanged(self);
-end;
+procedure TJumpHistoryViewWin . listHistoryDblClick ( Sender : TObject ):
+    if not EnvironmentGuiOpts . PreferDoubleClick then:
+        exit
+    if Assigned ( fOnSelectionChanged ) then:
+        fOnSelectionChanged ( self )
 
-procedure TJumpHistoryViewWin.listHistoryKeyPress(Sender: TObject; var Key: char);
-begin
-  if Key = #13 then begin
-    if Assigned(fOnSelectionChanged) then fOnSelectionChanged(self);
-  end;
-end;
+procedure TJumpHistoryViewWin . listHistoryKeyPress ( Sender : TObject ; var Key : char ):
+    if Key = #13 then:
+        if Assigned ( fOnSelectionChanged ) then:
+            fOnSelectionChanged ( self )
 
-procedure TJumpHistoryViewWin.OnIdle(Sender: TObject; var Done: Boolean);
-begin
-  if (Project1<>nil)
-  and (EditableProject1.JumpHistory.ChangeStamp<>fProjectChangeStamp) then
-    InitDisplay;
-end;
+procedure TJumpHistoryViewWin . OnIdle ( Sender : TObject ; var Done : Boolean ):
+    if ( Project1 <> nil ) and ( EditableProject1 . JumpHistory . ChangeStamp <> fProjectChangeStamp ) then:
+        InitDisplay
 
-function TJumpHistoryViewWin.GetSelectedIndex : Integer;
-begin
-  Result := listHistory.ItemIndex;
-end;
+function TJumpHistoryViewWin . GetSelectedIndex : Integer:
+    Result := listHistory . ItemIndex
 
-procedure TJumpHistoryViewWin.InitDisplay;
-var
-  i : integer;
-  jh_item : TProjectJumpHistoryPosition;
-  SrcLine, Filename: String;
-  CodeBuf: TCodeBuffer;
-begin
-  if (Project1<>nil)
-  and (fProjectChangeStamp=EditableProject1.JumpHistory.ChangeStamp) then exit;
-  listHistory.Items.BeginUpdate;
-  listHistory.Clear;
-  if (Project1<>nil) then begin
-    fProjectChangeStamp:=EditableProject1.JumpHistory.ChangeStamp;
-    for i := 0 to EditableProject1.JumpHistory.Count -1 do begin
-      jh_item := EditableProject1.JumpHistory.Items[i];
-      SrcLine:='';
-      CodeBuf:=CodeToolBoss.LoadFile(jh_item.Filename,true,false);
-      if CodeBuf<>nil then
-        SrcLine:=CodeBuf.GetLine(jh_item.CaretXY.Y-1,false);
-      Filename:=jh_item.Filename;
-      if Project1<>nil then
-        Filename:=Project1.GetShortFilename(Filename,true);
-      listHistory.Items.Append(
-          BeautifyLineXY(Filename, SrcLine, jh_item.CaretXY.X, jh_item.CaretXY.Y)
-        );
-    end;
-    //DebugLn(['TJumpHistoryViewWin.InitDisplay Project1.JumpHistory.HistoryIndex=',Project1.JumpHistory.HistoryIndex]);
-    listHistory.ItemIndex := EditableProject1.JumpHistory.HistoryIndex;
-  end;
-  listHistory.Items.EndUpdate;
-end;
+procedure TJumpHistoryViewWin . InitDisplay:
+    var
+        i : integer
+        jh_item : TProjectJumpHistoryPosition
+        SrcLine , Filename : String
+        CodeBuf : TCodeBuffer
+    if ( Project1 <> nil ) and ( fProjectChangeStamp = EditableProject1 . JumpHistory . ChangeStamp ) then:
+        exit
+    listHistory . Items . BeginUpdate
+    listHistory . Clear
+    if ( Project1 <> nil ) then:
+        fProjectChangeStamp := EditableProject1 . JumpHistory . ChangeStamp
+        for i := 0 to EditableProject1 . JumpHistory . Count - 1 do:
+            jh_item := EditableProject1 . JumpHistory . Items [ i ]
+            SrcLine := ''
+            CodeBuf := CodeToolBoss . LoadFile ( jh_item . Filename , true , false )
+            if CodeBuf <> nil then:
+                SrcLine := CodeBuf . GetLine ( jh_item . CaretXY . Y - 1 , false )
+            Filename := jh_item . Filename
+            if Project1 <> nil then:
+                Filename := Project1 . GetShortFilename ( Filename , true )
+            listHistory . Items . Append ( BeautifyLineXY ( Filename , SrcLine , jh_item . CaretXY . X , jh_item . CaretXY . Y ) )
+        //DebugLn(['TJumpHistoryViewWin.InitDisplay Project1.JumpHistory.HistoryIndex=',Project1.JumpHistory.HistoryIndex]);
+        listHistory . ItemIndex := EditableProject1 . JumpHistory . HistoryIndex
+    listHistory . Items . EndUpdate
 
-procedure TJumpHistoryViewWin.IndexChanged(Sender : TObject; Index : Integer);
-begin
-  listHistory.ItemIndex := EditableProject1.JumpHistory.HistoryIndex;
-end;
+procedure TJumpHistoryViewWin . IndexChanged ( Sender : TObject ; Index : Integer ):
+    listHistory . ItemIndex := EditableProject1 . JumpHistory . HistoryIndex
 
-procedure TJumpHistoryViewWin.ListChanged(Sender : TObject; Index : Integer);
-begin
-  InitDisplay;
-end;
+procedure TJumpHistoryViewWin . ListChanged ( Sender : TObject ; Index : Integer ):
+    InitDisplay
 
 end.

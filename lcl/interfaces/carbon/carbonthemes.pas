@@ -4,52 +4,46 @@
 
   See Themes.pas for licencing and other further information.
 }
-unit CarbonThemes;
+unit CarbonThemes
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // rtl
-  Types, Classes, SysUtils,
-  // carbon bindings
-  MacOSAll,
-  // lcl
-  LCLType, LCLProc, LCLIntf, Graphics, Themes, TmSchema,
-  // widgetset
-  CarbonProc, CarbonCanvas, CarbonGDIObjects;
-  
+// rtl
+// carbon bindings
+// lcl
+// widgetset
+uses Types , Classes , SysUtils , MacOSAll , LCLType , LCLProc , LCLIntf , Graphics , Themes , TmSchema , CarbonProc , CarbonCanvas , CarbonGDIObjects
+
 type
-  { TCarbonThemeServices }
+    { TCarbonThemeServices }
 
-  TCarbonThemeServices = class(TThemeServices)
-  private
-  protected
-    function InitThemes: Boolean; override;
-    function UseThemes: Boolean; override;
-    function ThemedControlsEnabled: Boolean; override;
-    procedure InternalDrawParentBackground({%H-}Window: HWND; {%H-}Target: HDC; {%H-}Bounds: PRect); override;
-
-    function GetDrawState(Details: TThemedElementDetails): ThemeDrawState;
-    function DrawButtonElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-    function DrawComboBoxElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-    function DrawHeaderElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-    function DrawRebarElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-    function DrawToolBarElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-    function DrawTreeviewElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-    function DrawWindowElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-  public
-    procedure DrawElement(DC: HDC; Details: TThemedElementDetails; const R: TRect; ClipRect: PRect); override;
-    procedure DrawEdge({%H-}DC: HDC; {%H-}Details: TThemedElementDetails; const {%H-}R: TRect; {%H-}Edge, {%H-}Flags: Cardinal; {%H-}AContentRect: PRect); override;
-    procedure DrawIcon({%H-}DC: HDC; {%H-}Details: TThemedElementDetails; const {%H-}R: TRect; {%H-}himl: HIMAGELIST; {%H-}Index: Integer); override;
-    procedure DrawText({%H-}DC: HDC; {%H-}Details: TThemedElementDetails; const {%H-}S: String; {%H-}R: TRect; {%H-}Flags, {%H-}Flags2: Cardinal); override;
-
-    function ContentRect({%H-}DC: HDC; Details: TThemedElementDetails; BoundingRect: TRect): TRect; override;
-    function HasTransparentParts({%H-}Details: TThemedElementDetails): Boolean; override;
-    function GetDetailSize(Details: TThemedElementDetails): TSize; override;
-    function GetOption(AOption: TThemeOption): Integer; override;
-  end;
+    TCarbonThemeServices = class ( TThemeServices ):
+        private
+        protected
+        function InitThemes : Boolean; override;
+        function UseThemes : Boolean; override;
+        function ThemedControlsEnabled : Boolean; override;
+        procedure InternalDrawParentBackground ( {%H-} Window : HWND ; {%H-} Target : HDC ; {%H-} Bounds : PRect ); override;
+        function GetDrawState ( Details : TThemedElementDetails ) : ThemeDrawState
+        function DrawButtonElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        function DrawComboBoxElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        function DrawHeaderElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        function DrawRebarElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        function DrawToolBarElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        function DrawTreeviewElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        function DrawWindowElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        public
+        procedure DrawElement ( DC : HDC ; Details : TThemedElementDetails ; const R : TRect ; ClipRect : PRect ); override;
+        procedure DrawEdge ( {%H-} DC : HDC ; {%H-} Details : TThemedElementDetails ; const {%H-} R : TRect ; {%H-} Edge , {%H-} Flags : Cardinal ; {%H-} AContentRect : PRect ); override;
+        procedure DrawIcon ( {%H-} DC : HDC ; {%H-} Details : TThemedElementDetails ; const {%H-} R : TRect ; {%H-} himl : HIMAGELIST ; {%H-} Index : Integer ); override;
+        procedure DrawText ( {%H-} DC : HDC ; {%H-} Details : TThemedElementDetails ; const {%H-} S : String ; {%H-} R : TRect ; {%H-} Flags , {%H-} Flags2 : Cardinal ); override;
+        function ContentRect ( {%H-} DC : HDC ; Details : TThemedElementDetails ; BoundingRect : TRect ) : TRect; override;
+        function HasTransparentParts ( {%H-} Details : TThemedElementDetails ) : Boolean; override;
+        function GetDetailSize ( Details : TThemedElementDetails ) : TSize; override;
+        function GetOption ( AOption : TThemeOption ) : Integer; override;
 
 implementation
 
@@ -60,8 +54,8 @@ implementation
   Params:  Details - Details for themed element
   Returns: Draw state of the themed element passed
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.GetDrawState(Details: TThemedElementDetails): ThemeDrawState;
-{
+function TCarbonThemeServices . GetDrawState ( Details : TThemedElementDetails ) : ThemeDrawState:
+    {
 	kThemeStateInactive = 0;
 	kThemeStateActive = 1;
 	kThemeStatePressed = 2;
@@ -73,18 +67,14 @@ function TCarbonThemeServices.GetDrawState(Details: TThemedElementDetails): Them
 	kThemeStatePressedDown = 3;      draw with down pressed (increment/decrement buttons)
 
 }
-begin
-  if IsDisabled(Details) then
-    Result := kThemeStateInactive
-  else
-  if IsPushed(Details) then
-    Result := kThemeStatePressed
-  else
-  if IsHot(Details) then
-    Result := kThemeStateRollover
-  else
-    Result := kThemeStateActive;
-end;
+    if IsDisabled ( Details ) then:
+        Result := kThemeStateInactive
+    else if IsPushed ( Details ) then:
+        Result := kThemeStatePressed
+    else if IsHot ( Details ) then:
+        Result := kThemeStateRollover
+    else:
+        Result := kThemeStateActive
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawComboBoxElement
@@ -96,44 +86,36 @@ end;
 
   Draws a ComboBox element with native Carbon look
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.DrawComboBoxElement(DC: TCarbonDeviceContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  ButtonDrawInfo: HIThemeButtonDrawInfo;
-  BoundsRect: HIRect;
-  NewHeight: Integer;
-  BtnWidth: Integer;
-begin
-  ButtonDrawInfo.version := 0;
-  ButtonDrawInfo.State := GetDrawState(Details);
-  ButtonDrawInfo.value := kThemeButtonOn;
-  ButtonDrawInfo.adornment := kThemeAdornmentNone;
+function TCarbonThemeServices . DrawComboBoxElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        ButtonDrawInfo : HIThemeButtonDrawInfo
+        BoundsRect : HIRect
+        NewHeight : Integer
+        BtnWidth : Integer
+    ButtonDrawInfo . version := 0
+    ButtonDrawInfo . State := GetDrawState ( Details )
+    ButtonDrawInfo . value := kThemeButtonOn
+    ButtonDrawInfo . adornment := kThemeAdornmentNone
 
-  BoundsRect := RectToCGRect(R);
+    BoundsRect := RectToCGRect ( R )
 
-  NewHeight := GetCarbonThemeMetric(kThemeMetricPopupButtonHeight);
-  BtnWidth := GetCarbonThemeMetric(kThemeMetricComboBoxLargeDisclosureWidth);
-  ButtonDrawInfo.kind := kThemeComboBox;
-  if BoundsRect.size.height < NewHeight then begin
-    NewHeight := GetCarbonThemeMetric(kThemeMetricSmallPopupButtonHeight);
-    BtnWidth := GetCarbonThemeMetric(kThemeMetricComboBoxSmallDisclosureWidth);
-    ButtonDrawInfo.kind := kThemeComboBoxSmall;
-    end;
-  if BoundsRect.size.height < NewHeight then begin
-    NewHeight := GetCarbonThemeMetric(kThemeMetricMiniPopupButtonHeight);
-    BtnWidth := GetCarbonThemeMetric(kThemeMetricComboBoxMiniDisclosureWidth);
-    ButtonDrawInfo.kind := kThemeComboBoxMini;
-    end;
+    NewHeight := GetCarbonThemeMetric ( kThemeMetricPopupButtonHeight )
+    BtnWidth := GetCarbonThemeMetric ( kThemeMetricComboBoxLargeDisclosureWidth )
+    ButtonDrawInfo . kind := kThemeComboBox
+    if BoundsRect . size . height < NewHeight then:
+        NewHeight := GetCarbonThemeMetric ( kThemeMetricSmallPopupButtonHeight )
+        BtnWidth := GetCarbonThemeMetric ( kThemeMetricComboBoxSmallDisclosureWidth )
+        ButtonDrawInfo . kind := kThemeComboBoxSmall
+    if BoundsRect . size . height < NewHeight then:
+        NewHeight := GetCarbonThemeMetric ( kThemeMetricMiniPopupButtonHeight )
+        BtnWidth := GetCarbonThemeMetric ( kThemeMetricComboBoxMiniDisclosureWidth )
+        ButtonDrawInfo . kind := kThemeComboBoxMini
 
-  OSError(
-    HIThemeDrawButton(BoundsRect, ButtonDrawInfo, DC.CGContext,
-      kHIThemeOrientationNormal, nil),
-    Self, 'DrawComboBoxElement', 'HIThemeDrawButton');
+    OSError ( HIThemeDrawButton ( BoundsRect , ButtonDrawInfo , DC . CGContext , kHIThemeOrientationNormal , nil ) , Self , 'DrawComboBoxElement' , 'HIThemeDrawButton' )
 
-  BoundsRect.size.height := NewHeight + 1;
-  BoundsRect.size.width := BoundsRect.size.width - BtnWidth;
-  Result := CGRectToRect(BoundsRect);
-end;
+    BoundsRect . size . height := NewHeight + 1
+    BoundsRect . size . width := BoundsRect . size . width - BtnWidth
+    Result := CGRectToRect ( BoundsRect )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawButtonElement
@@ -145,50 +127,39 @@ end;
 
   Draws a button element with native Carbon look
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.DrawButtonElement(DC: TCarbonDeviceContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-const
-  ButtonMap: array[BP_PUSHBUTTON..BP_USERBUTTON] of ThemeButtonKind =
-  (
-{BP_PUSHBUTTON } kThemeRoundedBevelButton,
-{BP_RADIOBUTTON} kThemeRadioButton,
-{BP_CHECKBOX   } kThemeCheckBox,
-{BP_GROUPBOX   } kHIThemeGroupBoxKindPrimary, // ??
-{BP_USERBUTTON } kThemeRoundedBevelButton
-  );
-var
-  ButtonDrawInfo: HIThemeButtonDrawInfo;
-  // we can do so because GroupDrawIndo have common fields with ButtonDrawInfo
-  GroupDrawInfo: HIThemeGroupBoxDrawInfo absolute ButtonDrawInfo; 
-  LabelRect: HIRect;
-begin
-  ButtonDrawInfo.version := 0;
-  ButtonDrawInfo.State := GetDrawState(Details);
-  ButtonDrawInfo.kind := ButtonMap[Details.Part];
-  if IsMixed(Details) then
-    ButtonDrawInfo.value := kThemeButtonMixed
-  else
-  if IsChecked(Details) then
-    ButtonDrawInfo.value := kThemeButtonOn
-  else
-    ButtonDrawInfo.value := kThemeButtonOff;
-  ButtonDrawInfo.adornment := kThemeAdornmentNone;
+function TCarbonThemeServices . DrawButtonElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    const
+        {BP_PUSHBUTTON }
+        {BP_RADIOBUTTON}
+        {BP_CHECKBOX   }
+        {BP_GROUPBOX   }
+        // ??
+        {BP_USERBUTTON }
+        ButtonMap : array [ BP_PUSHBUTTON .. BP_USERBUTTON ] of ThemeButtonKind = ( kThemeRoundedBevelButton , kThemeRadioButton , kThemeCheckBox , kHIThemeGroupBoxKindPrimary , kThemeRoundedBevelButton )
+    var
+        ButtonDrawInfo : HIThemeButtonDrawInfo
+        // we can do so because GroupDrawIndo have common fields with ButtonDrawInfo
+        GroupDrawInfo : HIThemeGroupBoxDrawInfo absolute ButtonDrawInfo
+        LabelRect : HIRect
+    ButtonDrawInfo . version := 0
+    ButtonDrawInfo . State := GetDrawState ( Details )
+    ButtonDrawInfo . kind := ButtonMap [ Details . Part ]
+    if IsMixed ( Details ) then:
+        ButtonDrawInfo . value := kThemeButtonMixed
+    else if IsChecked ( Details ) then:
+        ButtonDrawInfo . value := kThemeButtonOn
+    else:
+        ButtonDrawInfo . value := kThemeButtonOff
+    ButtonDrawInfo . adornment := kThemeAdornmentNone
 
-  LabelRect := RectToCGRect(R);
+    LabelRect := RectToCGRect ( R )
 
-  if Details.Part = BP_GROUPBOX then
-    OSError(
-      HIThemeDrawGroupBox(LabelRect, GroupDrawInfo, DC.CGContext,
-          kHIThemeOrientationNormal),
-      Self, 'DrawButtonElement', 'HIThemeDrawGroupBox')
-  else
-    OSError(
-      HIThemeDrawButton(LabelRect, ButtonDrawInfo, DC.CGContext,
-        kHIThemeOrientationNormal, @LabelRect),
-      Self, 'DrawButtonElement', 'HIThemeDrawButton');
-      
-  Result := CGRectToRect(LabelRect);
-end;
+    if Details . Part = BP_GROUPBOX then:
+        OSError ( HIThemeDrawGroupBox ( LabelRect , GroupDrawInfo , DC . CGContext , kHIThemeOrientationNormal ) , Self , 'DrawButtonElement' , 'HIThemeDrawGroupBox' )
+    else:
+        OSError ( HIThemeDrawButton ( LabelRect , ButtonDrawInfo , DC . CGContext , kHIThemeOrientationNormal , @ LabelRect ) , Self , 'DrawButtonElement' , 'HIThemeDrawButton' )
+
+    Result := CGRectToRect ( LabelRect )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawHeaderElement
@@ -200,26 +171,21 @@ end;
 
   Draws a header (THeaderControl same as ListView header) element with native Carbon look
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.DrawHeaderElement(DC: TCarbonDeviceContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  ButtonDrawInfo: HIThemeButtonDrawInfo;
-  PaintRect: HIRect;
-begin
-  ButtonDrawInfo.version := 0;
-  ButtonDrawInfo.State := GetDrawState(Details);
-  ButtonDrawInfo.kind := kThemeBevelButtonSmall;//kThemeListHeaderButton;
-  ButtonDrawInfo.adornment := kThemeAdornmentNone;
+function TCarbonThemeServices . DrawHeaderElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        ButtonDrawInfo : HIThemeButtonDrawInfo
+        PaintRect : HIRect
+    ButtonDrawInfo . version := 0
+    ButtonDrawInfo . State := GetDrawState ( Details )
+    ButtonDrawInfo . kind := kThemeBevelButtonSmall
+    //kThemeListHeaderButton;
+    ButtonDrawInfo . adornment := kThemeAdornmentNone
 
-  PaintRect := RectToCGRect(R);
+    PaintRect := RectToCGRect ( R )
 
-  OSError(
-    HIThemeDrawButton(PaintRect, ButtonDrawInfo, DC.CGContext,
-      kHIThemeOrientationNormal, @PaintRect),
-    Self, 'DrawButtonElement', 'HIThemeDrawButton');
+    OSError ( HIThemeDrawButton ( PaintRect , ButtonDrawInfo , DC . CGContext , kHIThemeOrientationNormal , @ PaintRect ) , Self , 'DrawButtonElement' , 'HIThemeDrawButton' )
 
-  Result := CGRectToRect(PaintRect);
-end;
+    Result := CGRectToRect ( PaintRect )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawRebarElement
@@ -231,39 +197,27 @@ end;
 
   Draws a rebar element (splitter) with native Carbon look
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.DrawRebarElement(DC: TCarbonDeviceContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  SplitterInfo: HIThemeSplitterDrawInfo;
-  PlacardInfo: HIThemePlacardDrawInfo;
-  ARect: HIRect;
-const
-  SName = 'DrawRebarElement';
-begin
-  ARect := RectToCGRect(R);
-  if Details.Part in [RP_GRIPPER, RP_GRIPPERVERT] then
-  begin
-    SplitterInfo.version := 0;
-    SplitterInfo.State := kThemeStateActive;
-    SplitterInfo.adornment := kHiThemeSplitterAdornmentNone;
-    
-    OSError(
-      HIThemeDrawPaneSplitter(ARect, SplitterInfo, DC.CGContext, kHIThemeOrientationNormal),
-      Self, SName, 'HIThemeDrawPaneSplitter');
-  end
-  else
-  if Details.Part = RP_BAND then
-  begin
-    PlacardInfo.version := 0;
-    PlacardInfo.State := GetDrawState(Details);
+function TCarbonThemeServices . DrawRebarElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        SplitterInfo : HIThemeSplitterDrawInfo
+        PlacardInfo : HIThemePlacardDrawInfo
+        ARect : HIRect
+    const
+        SName = 'DrawRebarElement'
+    ARect := RectToCGRect ( R )
+    if Details . Part in [ RP_GRIPPER , RP_GRIPPERVERT ] then:
+        SplitterInfo . version := 0
+        SplitterInfo . State := kThemeStateActive
+        SplitterInfo . adornment := kHiThemeSplitterAdornmentNone
 
-    OSError(
-      HIThemeDrawPlacard(ARect, PlacardInfo, DC.CGContext, kHIThemeOrientationNormal),
-      Self, SName, 'HIThemeDrawPlacard');
-  end;
-  
-  Result := CGRectToRect(ARect);
-end;
+        OSError ( HIThemeDrawPaneSplitter ( ARect , SplitterInfo , DC . CGContext , kHIThemeOrientationNormal ) , Self , SName , 'HIThemeDrawPaneSplitter' )
+    else if Details . Part = RP_BAND then:
+        PlacardInfo . version := 0
+        PlacardInfo . State := GetDrawState ( Details )
+
+        OSError ( HIThemeDrawPlacard ( ARect , PlacardInfo , DC . CGContext , kHIThemeOrientationNormal ) , Self , SName , 'HIThemeDrawPlacard' )
+
+    Result := CGRectToRect ( ARect )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawToolBarElement
@@ -275,195 +229,149 @@ end;
 
   Draws a tool bar element with native Carbon look
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.DrawToolBarElement(DC: TCarbonDeviceContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  ButtonDrawInfo: HIThemeButtonDrawInfo;
-  LabelRect: HIRect;
-begin
-  if Details.Part in [TP_BUTTON, TP_DROPDOWNBUTTON, TP_SPLITBUTTON, TP_SPLITBUTTONDROPDOWN] then
-  begin
-    ButtonDrawInfo.version := 0;
-    ButtonDrawInfo.State := GetDrawState(Details);
-    case Details.Part of
-      TP_BUTTON, TP_SPLITBUTTON: ButtonDrawInfo.kind := kThemeBevelButtonSmall;
-      TP_DROPDOWNBUTTON: ButtonDrawInfo.kind := kThemePopupButtonSmall;
-      TP_SPLITBUTTONDROPDOWN: ButtonDrawInfo.kind := kThemeDisclosureButton;
-    end;
+function TCarbonThemeServices . DrawToolBarElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        ButtonDrawInfo : HIThemeButtonDrawInfo
+        LabelRect : HIRect
+    if Details . Part in [ TP_BUTTON , TP_DROPDOWNBUTTON , TP_SPLITBUTTON , TP_SPLITBUTTONDROPDOWN ] then:
+        ButtonDrawInfo . version := 0
+        ButtonDrawInfo . State := GetDrawState ( Details )
+        case Details . Part of:
+            TP_BUTTON , TP_SPLITBUTTON:
+                ButtonDrawInfo . kind := kThemeBevelButtonSmall
+            TP_DROPDOWNBUTTON:
+                ButtonDrawInfo . kind := kThemePopupButtonSmall
+            TP_SPLITBUTTONDROPDOWN:
+                ButtonDrawInfo . kind := kThemeDisclosureButton
 
-    if Details.Part = TP_SPLITBUTTONDROPDOWN then
-    begin
-      ButtonDrawInfo.value := kThemeDisclosureDown;
-    end
-    else
-    begin
-      if IsChecked(Details) then
-        ButtonDrawInfo.value := kThemeButtonOn
-      else
-        ButtonDrawInfo.value := kThemeButtonOff;
-    end;
-    ButtonDrawInfo.adornment := kThemeAdornmentNone;
+        if Details . Part = TP_SPLITBUTTONDROPDOWN then:
+            ButtonDrawInfo . value := kThemeDisclosureDown
+        else:
+            if IsChecked ( Details ) then:
+                ButtonDrawInfo . value := kThemeButtonOn
+            else:
+                ButtonDrawInfo . value := kThemeButtonOff
+        ButtonDrawInfo . adornment := kThemeAdornmentNone
 
-    LabelRect := RectToCGRect(R);
+        LabelRect := RectToCGRect ( R )
 
-    // if button is normal or disabled, draw it to dummy context, to eliminate borders
-    if ((ButtonDrawInfo.State = kThemeStateActive) or
-      (ButtonDrawInfo.State = kThemeStateInActive)) and
-      (ButtonDrawInfo.value = kThemeButtonOff) then
-      OSError(
-        HIThemeDrawButton(LabelRect, ButtonDrawInfo, DefaultContext.CGContext,
-          kHIThemeOrientationNormal, @LabelRect),
-        Self, 'DrawButtonElement', 'HIThemeDrawButton')
-    else
-      OSError(
-        HIThemeDrawButton(LabelRect, ButtonDrawInfo, DC.CGContext,
-          kHIThemeOrientationNormal, @LabelRect),
-        Self, 'DrawButtonElement', 'HIThemeDrawButton');
-        
-    Result := CGRectToRect(LabelRect);
-  end;
-end;
+        // if button is normal or disabled, draw it to dummy context, to eliminate borders
+        if ( ( ButtonDrawInfo . State = kThemeStateActive ) or ( ButtonDrawInfo . State = kThemeStateInActive ) ) and ( ButtonDrawInfo . value = kThemeButtonOff ) then:
+            OSError ( HIThemeDrawButton ( LabelRect , ButtonDrawInfo , DefaultContext . CGContext , kHIThemeOrientationNormal , @ LabelRect ) , Self , 'DrawButtonElement' , 'HIThemeDrawButton' )
+        else:
+            OSError ( HIThemeDrawButton ( LabelRect , ButtonDrawInfo , DC . CGContext , kHIThemeOrientationNormal , @ LabelRect ) , Self , 'DrawButtonElement' , 'HIThemeDrawButton' )
 
-function TCarbonThemeServices.DrawTreeviewElement(DC: TCarbonDeviceContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  ButtonDrawInfo: HIThemeButtonDrawInfo;
-  LabelRect: HIRect;
-  b: TCarbonBrush;
-begin
-  case Details.Part of
-    TVP_TREEITEM:
-    begin
-      b:=TCarbonBrush.Create(False);
-      case Details.State of
-        TREIS_NORMAL: b.SetColor( ColorToRGB(clWindow), True);
-        TREIS_HOT: b.SetColor( ColorToRGB(clHotLight), True);
-        TREIS_SELECTED: b.SetColor( ColorToRGB(clHighlight), True);
-        TREIS_DISABLED: b.SetColor( ColorToRGB(clWindow), True);
-        TREIS_SELECTEDNOTFOCUS: b.SetColor( ColorToRGB(clBtnFace), True);
-        TREIS_HOTSELECTED: b.SetColor( ColorToRGB(clHighlight), True);
-      end;
-      DC.FillRect(R, b);
-      b.Free;
-    end;
-    TVP_GLYPH, TVP_HOTGLYPH:
-    begin
-      ButtonDrawInfo.version := 0;
-      ButtonDrawInfo.State := GetDrawState(Details);
-      ButtonDrawInfo.kind := kThemeDisclosureTriangle;
-      if Details.State = GLPS_CLOSED then
-        ButtonDrawInfo.value := kThemeDisclosureRight
-      else
-        ButtonDrawInfo.value := kThemeDisclosureDown;
+        Result := CGRectToRect ( LabelRect )
 
-      ButtonDrawInfo.adornment := kThemeAdornmentNone;
-      LabelRect := RectToCGRect(R);
+function TCarbonThemeServices . DrawTreeviewElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        ButtonDrawInfo : HIThemeButtonDrawInfo
+        LabelRect : HIRect
+        b : TCarbonBrush
+    case Details . Part of:
+        TVP_TREEITEM:
+            b := TCarbonBrush . Create ( False )
+            case Details . State of:
+                TREIS_NORMAL:
+                    b . SetColor ( ColorToRGB ( clWindow ) , True )
+                TREIS_HOT:
+                    b . SetColor ( ColorToRGB ( clHotLight ) , True )
+                TREIS_SELECTED:
+                    b . SetColor ( ColorToRGB ( clHighlight ) , True )
+                TREIS_DISABLED:
+                    b . SetColor ( ColorToRGB ( clWindow ) , True )
+                TREIS_SELECTEDNOTFOCUS:
+                    b . SetColor ( ColorToRGB ( clBtnFace ) , True )
+                TREIS_HOTSELECTED:
+                    b . SetColor ( ColorToRGB ( clHighlight ) , True )
+            DC . FillRect ( R , b )
+            b . Free
+        TVP_GLYPH , TVP_HOTGLYPH:
+            ButtonDrawInfo . version := 0
+            ButtonDrawInfo . State := GetDrawState ( Details )
+            ButtonDrawInfo . kind := kThemeDisclosureTriangle
+            if Details . State = GLPS_CLOSED then:
+                ButtonDrawInfo . value := kThemeDisclosureRight
+            else:
+                ButtonDrawInfo . value := kThemeDisclosureDown
 
-      OSError(
-        HIThemeDrawButton(LabelRect, ButtonDrawInfo, DC.CGContext,
-          kHIThemeOrientationNormal, @LabelRect),
-        Self, 'DrawTreeviewElement', 'HIThemeDrawButton');
+            ButtonDrawInfo . adornment := kThemeAdornmentNone
+            LabelRect := RectToCGRect ( R )
 
-      Result := CGRectToRect(LabelRect);
-    end;
-  end;
-end;
+            OSError ( HIThemeDrawButton ( LabelRect , ButtonDrawInfo , DC . CGContext , kHIThemeOrientationNormal , @ LabelRect ) , Self , 'DrawTreeviewElement' , 'HIThemeDrawButton' )
 
-function TCarbonThemeServices.DrawWindowElement(DC: TCarbonDeviceContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  WindowDrawInfo: HIThemeWindowDrawInfo;
-  WindowWidgetDrawInfo: HIThemeWindowWidgetDrawInfo;
-  BtnRect: HIRect;
-  WindowShape: HIShapeRef;
-  WindowRegion: WindowRegionCode;
-  Offset: TPoint;
-begin
-  WindowWidgetDrawInfo.version := 0;
-  WindowWidgetDrawInfo.windowState := kThemeStateActive;
-  WindowWidgetDrawInfo.windowType := kThemeDocumentWindow;
-  WindowWidgetDrawInfo.widgetState := GetDrawState(Details);
-  WindowWidgetDrawInfo.titleHeight := 0;
-  WindowWidgetDrawInfo.titleWidth := 0;
-  WindowWidgetDrawInfo.attributes := kThemeWindowHasFullZoom or kThemeWindowHasCloseBox or kThemeWindowHasCollapseBox;
-  case Details.Part of
-    WP_MINBUTTON,
-    WP_MDIMINBUTTON:
-      begin
-        WindowWidgetDrawInfo.widgetType := kThemeWidgetCollapseBox;
-        WindowRegion := kWindowCollapseBoxRgn;
-      end;
-    WP_MAXBUTTON:
-      begin
-        WindowWidgetDrawInfo.widgetType := kThemeWidgetZoomBox;
-        WindowRegion := kWindowZoomBoxRgn;
-      end;
-    WP_CLOSEBUTTON,
-    WP_SMALLCLOSEBUTTON,
-    WP_MDICLOSEBUTTON:
-      begin
-        WindowWidgetDrawInfo.widgetType := kThemeWidgetCloseBox;
-        WindowRegion := kWindowCloseBoxRgn;
-      end;
-    WP_RESTOREBUTTON,
-    WP_MDIRESTOREBUTTON:
-      begin
-        WindowWidgetDrawInfo.widgetType := kThemeWidgetZoomBox;
-        WindowRegion := kWindowZoomBoxRgn;
-      end;
-    else
-      Exit;
-  end;
-  // We have a button rectanle but carbon expects from us a titlebar rectangle,
-  // so we need to translate one coordinate to another
-  BtnRect := RectToCGRect(Types.Rect(0, 0, 100, 100));
-  WindowDrawInfo.version := 0;
-  WindowDrawInfo.windowType := WindowWidgetDrawInfo.windowType;
-  WindowDrawInfo.attributes := WindowWidgetDrawInfo.attributes;
-  WindowDrawInfo.state := WindowWidgetDrawInfo.windowState;
-  WindowDrawInfo.titleHeight := WindowWidgetDrawInfo.titleHeight;
-  WindowDrawInfo.titleWidth := WindowWidgetDrawInfo.titleWidth;
-  WindowShape:=nil;
-  HIThemeGetWindowShape(BtnRect, WindowDrawInfo, WindowRegion, WindowShape);
-  HIShapeGetBounds(WindowShape, BtnRect);
-  Offset := CGRectToRect(BtnRect).TopLeft;
-  Types.OffsetRect(R, -Offset.X, -Offset.Y);
-  BtnRect := RectToCGRect(R);
-  OSError(
-    HIThemeDrawTitleBarWidget(BtnRect, WindowWidgetDrawInfo, DC.CGContext,
-      kHIThemeOrientationNormal),
-    Self, 'DrawTreeviewElement', 'HIThemeDrawButton');
+            Result := CGRectToRect ( LabelRect )
 
-  Result := CGRectToRect(BtnRect);
-  Types.OffsetRect(Result, Offset.X, Offset.Y);
-end;
+function TCarbonThemeServices . DrawWindowElement ( DC : TCarbonDeviceContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        WindowDrawInfo : HIThemeWindowDrawInfo
+        WindowWidgetDrawInfo : HIThemeWindowWidgetDrawInfo
+        BtnRect : HIRect
+        WindowShape : HIShapeRef
+        WindowRegion : WindowRegionCode
+        Offset : TPoint
+    WindowWidgetDrawInfo . version := 0
+    WindowWidgetDrawInfo . windowState := kThemeStateActive
+    WindowWidgetDrawInfo . windowType := kThemeDocumentWindow
+    WindowWidgetDrawInfo . widgetState := GetDrawState ( Details )
+    WindowWidgetDrawInfo . titleHeight := 0
+    WindowWidgetDrawInfo . titleWidth := 0
+    WindowWidgetDrawInfo . attributes := kThemeWindowHasFullZoom or kThemeWindowHasCloseBox or kThemeWindowHasCollapseBox
+    case Details . Part of:
+        WP_MINBUTTON , WP_MDIMINBUTTON:
+            WindowWidgetDrawInfo . widgetType := kThemeWidgetCollapseBox
+            WindowRegion := kWindowCollapseBoxRgn
+        WP_MAXBUTTON:
+            WindowWidgetDrawInfo . widgetType := kThemeWidgetZoomBox
+            WindowRegion := kWindowZoomBoxRgn
+        WP_CLOSEBUTTON , WP_SMALLCLOSEBUTTON , WP_MDICLOSEBUTTON:
+            WindowWidgetDrawInfo . widgetType := kThemeWidgetCloseBox
+            WindowRegion := kWindowCloseBoxRgn
+        WP_RESTOREBUTTON , WP_MDIRESTOREBUTTON:
+            WindowWidgetDrawInfo . widgetType := kThemeWidgetZoomBox
+            WindowRegion := kWindowZoomBoxRgn
+        else:
+            Exit
+    // We have a button rectanle but carbon expects from us a titlebar rectangle,
+    // so we need to translate one coordinate to another
+    BtnRect := RectToCGRect ( Types . Rect ( 0 , 0 , 100 , 100 ) )
+    WindowDrawInfo . version := 0
+    WindowDrawInfo . windowType := WindowWidgetDrawInfo . windowType
+    WindowDrawInfo . attributes := WindowWidgetDrawInfo . attributes
+    WindowDrawInfo . state := WindowWidgetDrawInfo . windowState
+    WindowDrawInfo . titleHeight := WindowWidgetDrawInfo . titleHeight
+    WindowDrawInfo . titleWidth := WindowWidgetDrawInfo . titleWidth
+    WindowShape := nil
+    HIThemeGetWindowShape ( BtnRect , WindowDrawInfo , WindowRegion , WindowShape )
+    HIShapeGetBounds ( WindowShape , BtnRect )
+    Offset := CGRectToRect ( BtnRect ) . TopLeft
+    Types . OffsetRect ( R , - Offset . X , - Offset . Y )
+    BtnRect := RectToCGRect ( R )
+    OSError ( HIThemeDrawTitleBarWidget ( BtnRect , WindowWidgetDrawInfo , DC . CGContext , kHIThemeOrientationNormal ) , Self , 'DrawTreeviewElement' , 'HIThemeDrawButton' )
+
+    Result := CGRectToRect ( BtnRect )
+    Types . OffsetRect ( Result , Offset . X , Offset . Y )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.InitThemes
   Returns: If the themes are initialized
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.InitThemes: Boolean;
-begin
-  Result := True;
-end;
+function TCarbonThemeServices . InitThemes : Boolean:
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.InitThemes
   Returns: If the themes have to be used
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.UseThemes: Boolean;
-begin
-  Result := True;
-end;
+function TCarbonThemeServices . UseThemes : Boolean:
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.ThemedControlsEnabled
   Returns: If the themed controls are enabled
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.ThemedControlsEnabled: Boolean;
-begin
-  Result := True;
-end;
+function TCarbonThemeServices . ThemedControlsEnabled : Boolean:
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.ContentRect
@@ -472,18 +380,20 @@ end;
            BoundingRect - Bounding rectangle
   Returns: Content rectangle of the passed themed element
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.ContentRect(DC: HDC;
-  Details: TThemedElementDetails; BoundingRect: TRect): TRect;
-begin
-  case Details.Element of
-    teComboBox: Result := DrawComboBoxElement(DefaultContext, Details, BoundingRect, nil);
-    teHeader: Result := DrawHeaderElement(DefaultContext, Details, BoundingRect, nil);
-    teButton: Result := DrawButtonElement(DefaultContext, Details, BoundingRect, nil);
-    teRebar: Result := DrawRebarElement(DefaultContext, Details, BoundingRect, nil);
-    teToolBar: Result := DrawToolBarElement(DefaultContext, Details, BoundingRect, nil);
-    teWindow: Result := DrawWindowElement(DefaultContext, Details, BoundingRect, nil);
-  end;
-end;
+function TCarbonThemeServices . ContentRect ( DC : HDC ; Details : TThemedElementDetails ; BoundingRect : TRect ) : TRect:
+    case Details . Element of:
+        teComboBox:
+            Result := DrawComboBoxElement ( DefaultContext , Details , BoundingRect , nil )
+        teHeader:
+            Result := DrawHeaderElement ( DefaultContext , Details , BoundingRect , nil )
+        teButton:
+            Result := DrawButtonElement ( DefaultContext , Details , BoundingRect , nil )
+        teRebar:
+            Result := DrawRebarElement ( DefaultContext , Details , BoundingRect , nil )
+        teToolBar:
+            Result := DrawToolBarElement ( DefaultContext , Details , BoundingRect , nil )
+        teWindow:
+            Result := DrawWindowElement ( DefaultContext , Details , BoundingRect , nil )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawEdge
@@ -495,12 +405,7 @@ end;
 
   Draws an edge with native Carbon look
  ------------------------------------------------------------------------------}
-procedure TCarbonThemeServices.DrawEdge(DC: HDC;
-  Details: TThemedElementDetails; const R: TRect; Edge, Flags: Cardinal;
-  AContentRect: PRect);
-begin
-
-end;
+procedure TCarbonThemeServices . DrawEdge ( DC : HDC ; Details : TThemedElementDetails ; const R : TRect ; Edge , Flags : Cardinal ; AContentRect : PRect ):
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawElement
@@ -511,26 +416,27 @@ end;
 
   Draws an element with native Carbon look
  ------------------------------------------------------------------------------}
-procedure TCarbonThemeServices.DrawElement(DC: HDC;
-  Details: TThemedElementDetails; const R: TRect; ClipRect: PRect);
-var
-  Context: TCarbonDeviceContext absolute DC;
-begin
-  if CheckDC(DC, 'TCarbonThemeServices.DrawElement') then
-  begin
-    case Details.Element of
-      teComboBox: DrawComboBoxElement(Context, Details, R, ClipRect);
-      teButton: DrawButtonElement(Context, Details, R, ClipRect);
-      teHeader: DrawHeaderElement(Context, Details, R, ClipRect);
-      teRebar: DrawRebarElement(Context, Details, R, ClipRect);
-      teToolBar: DrawToolBarElement(Context, Details, R, ClipRect);
-      teTreeview: DrawTreeviewElement(Context, Details, R, ClipRect);
-      teWindow: DrawWindowElement(Context, Details, R, ClipRect);
-    else
-      inherited DrawElement(DC, Details, R, ClipRect);
-    end;
-  end;
-end;
+procedure TCarbonThemeServices . DrawElement ( DC : HDC ; Details : TThemedElementDetails ; const R : TRect ; ClipRect : PRect ):
+    var
+        Context : TCarbonDeviceContext absolute DC
+    if CheckDC ( DC , 'TCarbonThemeServices.DrawElement' ) then:
+        case Details . Element of:
+            teComboBox:
+                DrawComboBoxElement ( Context , Details , R , ClipRect )
+            teButton:
+                DrawButtonElement ( Context , Details , R , ClipRect )
+            teHeader:
+                DrawHeaderElement ( Context , Details , R , ClipRect )
+            teRebar:
+                DrawRebarElement ( Context , Details , R , ClipRect )
+            teToolBar:
+                DrawToolBarElement ( Context , Details , R , ClipRect )
+            teTreeview:
+                DrawTreeviewElement ( Context , Details , R , ClipRect )
+            teWindow:
+                DrawWindowElement ( Context , Details , R , ClipRect )
+            else:
+                inherited DrawElement ( DC , Details , R , ClipRect )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawIcon
@@ -542,90 +448,69 @@ end;
 
   Draws an icon with native Carbon look
  ------------------------------------------------------------------------------}
-procedure TCarbonThemeServices.DrawIcon(DC: HDC;
-  Details: TThemedElementDetails; const R: TRect; himl: HIMAGELIST;
-  Index: Integer);
-begin
-
-end;
+procedure TCarbonThemeServices . DrawIcon ( DC : HDC ; Details : TThemedElementDetails ; const R : TRect ; himl : HIMAGELIST ; Index : Integer ):
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.HasTransparentParts
   Params:  Details - Details for themed element
   Returns: If the themed element has transparent parts
  ------------------------------------------------------------------------------}
-function TCarbonThemeServices.HasTransparentParts(Details: TThemedElementDetails): Boolean;
-begin
-  Result := True;
-end;
+function TCarbonThemeServices . HasTransparentParts ( Details : TThemedElementDetails ) : Boolean:
+    Result := True
 
-function TCarbonThemeServices.GetDetailSize(Details: TThemedElementDetails): TSize;
-const
-  DefaultPushButtonWidth = 70;
-var
-  BtnRect: CGRect;
-  WindowDrawInfo: HIThemeWindowDrawInfo;
-  WindowShape: HIShapeRef;
-begin
-  case Details.Element of
-    teTreeView:
-      if (Details.Part in [TVP_GLYPH, TVP_HOTGLYPH]) then
-      begin
-        Result := Types.Size(
-          GetCarbonThemeMetric(kThemeMetricDisclosureTriangleWidth),
-          GetCarbonThemeMetric(kThemeMetricDisclosureTriangleHeight)
-        );
-      end
-      else
-        Result := inherited GetDetailSize(Details);
-    teButton:
-      if Details.Part = BP_PUSHBUTTON then
-      begin
-        Result := Types.Size(
-          DefaultPushButtonWidth,
-          GetCarbonThemeMetric(kThemeMetricPushButtonHeight)
-        );
-      end else
-        Result := inherited GetDetailSize(Details);
-    teWindow:
-      if (Details.Part in [WP_MINBUTTON, WP_MDIMINBUTTON, WP_MAXBUTTON, WP_CLOSEBUTTON, WP_SMALLCLOSEBUTTON, WP_MDICLOSEBUTTON, WP_RESTOREBUTTON, WP_MDIRESTOREBUTTON]) then
-      begin
-        BtnRect := RectToCGRect(Types.Rect(0, 0, 100, 100));
-        WindowDrawInfo.version := 0;
-        WindowDrawInfo.windowType := kThemeDocumentWindow;
-        WindowDrawInfo.attributes := kThemeWindowHasFullZoom or kThemeWindowHasCloseBox or kThemeWindowHasCollapseBox;
-        WindowDrawInfo.state := kThemeStateActive;
-        WindowDrawInfo.titleHeight := 0;
-        WindowDrawInfo.titleWidth := 0;
+function TCarbonThemeServices . GetDetailSize ( Details : TThemedElementDetails ) : TSize:
+    const
+        DefaultPushButtonWidth = 70
+    var
+        BtnRect : CGRect
+        WindowDrawInfo : HIThemeWindowDrawInfo
+        WindowShape : HIShapeRef
+    case Details . Element of:
+        teTreeView:
+            if ( Details . Part in [ TVP_GLYPH , TVP_HOTGLYPH ] ) then:
+                Result := Types . Size ( GetCarbonThemeMetric ( kThemeMetricDisclosureTriangleWidth ) , GetCarbonThemeMetric ( kThemeMetricDisclosureTriangleHeight ) )
+            else:
+                Result := inherited GetDetailSize ( Details )
+        teButton:
+            if Details . Part = BP_PUSHBUTTON then:
+                Result := Types . Size ( DefaultPushButtonWidth , GetCarbonThemeMetric ( kThemeMetricPushButtonHeight ) )
+            else:
+                Result := inherited GetDetailSize ( Details )
+        teWindow:
+            if ( Details . Part in [ WP_MINBUTTON , WP_MDIMINBUTTON , WP_MAXBUTTON , WP_CLOSEBUTTON , WP_SMALLCLOSEBUTTON , WP_MDICLOSEBUTTON , WP_RESTOREBUTTON , WP_MDIRESTOREBUTTON ] ) then:
+                BtnRect := RectToCGRect ( Types . Rect ( 0 , 0 , 100 , 100 ) )
+                WindowDrawInfo . version := 0
+                WindowDrawInfo . windowType := kThemeDocumentWindow
+                WindowDrawInfo . attributes := kThemeWindowHasFullZoom or kThemeWindowHasCloseBox or kThemeWindowHasCollapseBox
+                WindowDrawInfo . state := kThemeStateActive
+                WindowDrawInfo . titleHeight := 0
+                WindowDrawInfo . titleWidth := 0
 
-        WindowShape:=nil;
-        HIThemeGetWindowShape(BtnRect, WindowDrawInfo, kWindowCloseBoxRgn, WindowShape);
-        HIShapeGetBounds(WindowShape, BtnRect);
-        Result.cx := Round(BtnRect.size.width);
-        Result.cy := Round(BtnRect.size.height);
-      end else
-        Result := inherited GetDetailSize(Details);
-    teHeader:
-      if Details.Part=HP_HEADERSORTARROW then
-      begin
-        Result.cx:=-1; // not supported yet
-        Result.cy:=-1;
-      end else
-        Result := inherited GetDetailSize(Details);
-  else
-    Result := inherited GetDetailSize(Details);
-  end;
-end;
+                WindowShape := nil
+                HIThemeGetWindowShape ( BtnRect , WindowDrawInfo , kWindowCloseBoxRgn , WindowShape )
+                HIShapeGetBounds ( WindowShape , BtnRect )
+                Result . cx := Round ( BtnRect . size . width )
+                Result . cy := Round ( BtnRect . size . height )
+            else:
+                Result := inherited GetDetailSize ( Details )
+        teHeader:
+            if Details . Part = HP_HEADERSORTARROW then:
+                Result . cx := - 1
+                // not supported yet
+                Result . cy := - 1
+            else:
+                Result := inherited GetDetailSize ( Details )
+        else:
+            Result := inherited GetDetailSize ( Details )
 
-function TCarbonThemeServices.GetOption(AOption: TThemeOption): Integer;
-begin
-  case AOption of
-    toShowButtonImages: Result := 0;
-    toShowMenuImages: Result := 0;
-  else
-    Result := inherited GetOption(AOption);
-  end;
-end;
+function TCarbonThemeServices . GetOption ( AOption : TThemeOption ) : Integer:
+    case AOption of:
+        toShowButtonImages:
+            Result := 0
+        toShowMenuImages:
+            Result := 0
+        else:
+            Result := inherited GetOption ( AOption )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.InternalDrawParentBackground
@@ -635,11 +520,8 @@ end;
 
   Draws the parent background with native Carbon look
  ------------------------------------------------------------------------------}
-procedure TCarbonThemeServices.InternalDrawParentBackground(Window: HWND;
-  Target: HDC; Bounds: PRect);
-begin
-  // ?
-end;
+procedure TCarbonThemeServices . InternalDrawParentBackground ( Window : HWND ; Target : HDC ; Bounds : PRect ):
+    // ?
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawText
@@ -652,11 +534,7 @@ end;
 
   Draws the passed text with native Carbon look
  ------------------------------------------------------------------------------}
-procedure TCarbonThemeServices.DrawText(DC: HDC; Details: TThemedElementDetails;
-  const S: String; R: TRect; Flags, Flags2: Cardinal);
-begin
-  //
-end;
+procedure TCarbonThemeServices . DrawText ( DC : HDC ; Details : TThemedElementDetails ; const S : String ; R : TRect ; Flags , Flags2 : Cardinal ):
+    //
 
 end.
-

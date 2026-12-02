@@ -14,31 +14,29 @@
   for details about the license.
  *****************************************************************************
 }
-unit CarbonWSGrids;
+unit CarbonWSGrids
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  Grids,
 ////////////////////////////////////////////////////
-  WSGrids, WSLCLClasses;
+uses WSGrids , WSLCLClasses
 
 type
 
-  { TCarbonWSCustomGrid }
+    { TCarbonWSCustomGrid }
 
-  TCarbonWSCustomGrid = class(TWSCustomGrid)
-  published
-  end;
-
+    TCarbonWSCustomGrid = class ( TWSCustomGrid ):
+        published
 
 implementation
 

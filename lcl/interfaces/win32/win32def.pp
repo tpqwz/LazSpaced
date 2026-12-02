@@ -17,30 +17,32 @@
  *****************************************************************************
 }
 
-unit Win32Def;
+unit Win32Def
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Windows, Classes, LCLType, Interfacebase;
+uses Windows , Classes , LCLType , Interfacebase
 
 const
-  // it is not good to use WM_USER since many programs use it.
-  WM_LCL_SOCK_ASYNC = WM_USER + $500;
+    // it is not good to use WM_USER since many programs use it.
+    WM_LCL_SOCK_ASYNC = WM_USER + $500
 
 type
-  { lazarus win32 Interface definition for additional timer data needed to find the callback}
-  PWin32TimerInfo = ^TWin32Timerinfo;
-  TWin32TimerInfo = record
-    TimerID: UINT_PTR;       // the windows timer ID for this timer
-    TimerFunc: TWSTimerProc; // owner function to handle timer
-  end;
+    { lazarus win32 Interface definition for additional timer data needed to find the callback}
+    PWin32TimerInfo = ^ TWin32Timerinfo
+    TWin32TimerInfo = record:
+        TimerID : UINT_PTR
+        // the windows timer ID for this timer
+        TimerFunc : TWSTimerProc
+        // owner function to handle timer
 
 var
-  // FTimerData contains the currently running timers
-  FTimerData : TFpList;   // list of PWin32Timerinfo
+    // FTimerData contains the currently running timers
+    FTimerData : TFpList
+    // list of PWin32Timerinfo
 
 implementation
 

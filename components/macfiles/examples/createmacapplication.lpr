@@ -14,52 +14,43 @@
 
   Author: Mattias Gaertner
 }
-program CreateMacApplication;
+program CreateMacApplication:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils, CustApp, MacOSFiles, MacApplicationRes, LazFileUtils;
-  
-type
+    uses Classes , SysUtils , CustApp , MacOSFiles , MacApplicationRes , LazFileUtils
 
-  { TCreateMacAppFolderApplication }
+    type
 
-  TCreateMacAppFolderApplication = class(TCustomApplication)
-  public
-    procedure Run;
-    procedure WriteUsage;
-  end;
+        { TCreateMacAppFolderApplication }
 
-{ TCreateMacAppFolderApplication }
+        TCreateMacAppFolderApplication = class ( TCustomApplication ):
+            public
+            procedure Run
+            procedure WriteUsage
 
-procedure TCreateMacAppFolderApplication.Run;
-var
-  Filename: String;
-begin
-  if ParamCount<1 then
-    WriteUsage
-  else begin
-    Filename:=ExpandFileName(Params[1]);
-    CreateMacOSXApplicationResources(Filename,ExtractFileNameOnly(Filename),'');
-  end;
-end;
+        { TCreateMacAppFolderApplication }
 
-procedure TCreateMacAppFolderApplication.WriteUsage;
-begin
-  writeln('Creates a MacOSX application folder <filename.app>');
-  writeln('Author: Mattias Gaertner');
-  writeln('');
-  writeln('Usage:');
-  writeln('');
-  writeln('  '+ExeName+' <filename>');
-end;
+    procedure TCreateMacAppFolderApplication . Run:
+        var
+            Filename : String
+        if ParamCount < 1 then:
+            WriteUsage
+        else:
+            Filename := ExpandFileName ( Params [ 1 ] )
+            CreateMacOSXApplicationResources ( Filename , ExtractFileNameOnly ( Filename ) , '' )
 
-var
-  App: TCreateMacAppFolderApplication;
-begin
-  App:=TCreateMacAppFolderApplication.Create(nil);
-  App.Run;
-  App.Free;
-end.
+    procedure TCreateMacAppFolderApplication . WriteUsage:
+        writeln ( 'Creates a MacOSX application folder <filename.app>' )
+        writeln ( 'Author: Mattias Gaertner' )
+        writeln ( '' )
+        writeln ( 'Usage:' )
+        writeln ( '' )
+        writeln ( ' ' + ExeName + ' <filename>' )
 
+    var
+        App : TCreateMacAppFolderApplication
+    App := TCreateMacAppFolderApplication . Create ( nil )
+    App . Run
+    App . Free

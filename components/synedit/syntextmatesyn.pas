@@ -1,442 +1,325 @@
-unit SynTextMateSyn;
+unit SynTextMateSyn
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, fgl,
-  jsonparser, jsonscanner, fpjson,
-  // LazUtils
-  LazFileUtils,
-  Laz2_XMLRead, Laz2_DOM, LazStringUtils,
-  // LazEdit
-  TextMateGrammar, LazEditTextAttributes, LazEditHighlighterUtils, LazEditHighlighter,
-  LazEditFoldHighlighter, LazEditHighlighterFoldNodeHighlighter,
-  // SynEdit
-  SynEditHighlighter, SynEditHighlighterFoldBase, SynEditTypes, SynEditTextBase;
+// LazUtils
+// LazEdit
+// SynEdit
+uses Classes , SysUtils , fgl , jsonparser , jsonscanner , fpjson , LazFileUtils , Laz2_XMLRead , Laz2_DOM , LazStringUtils , TextMateGrammar , LazEditTextAttributes , LazEditHighlighterUtils , LazEditHighlighter , LazEditFoldHighlighter , LazEditHighlighterFoldNodeHighlighter , SynEditHighlighter , SynEditHighlighterFoldBase , SynEditTypes , SynEditTextBase
 
 type
 
-  TNameAttributesMap   = specialize TFPGMapObject<string, TLazEditHighlighterAttributes>;
-  TGrammarLoadEvent = procedure(AGrammarFile, AGrammarPath: String; out AGrammarDef: String);
+    TNameAttributesMap = specialize TFPGMapObject < string , TLazEditHighlighterAttributes >
+    TGrammarLoadEvent = procedure ( AGrammarFile , AGrammarPath : String ; out AGrammarDef : String )
 
- TSynTextMateRangeInfo = record
-    FoldLevel: Smallint;
-  end;
+    TSynTextMateRangeInfo = record:
+        FoldLevel : Smallint
 
- TSynTextMateFullRangeInfo = record
-   Rng: pointer;
-   Info: TSynTextMateRangeInfo;
- end;
+    TSynTextMateFullRangeInfo = record:
+        Rng : pointer
+        Info : TSynTextMateRangeInfo
 
-  { TSynHighlighterTextMateRangeList }
+    { TSynHighlighterTextMateRangeList }
 
-  TSynHighlighterTextMateRangeList = class(specialize TGenLazHighlighterLineRangeShiftList<TSynTextMateFullRangeInfo>)
-  private
-    function GetRangeInfo(Index: Integer): TSynTextMateRangeInfo;
-    procedure SetRangeInfo(Index: Integer; AValue: TSynTextMateRangeInfo);
-  public
-    property RangeInfo[Index: Integer]: TSynTextMateRangeInfo read GetRangeInfo write SetRangeInfo;
-  end;
+    TSynHighlighterTextMateRangeList = class ( specialize TGenLazHighlighterLineRangeShiftList < TSynTextMateFullRangeInfo > ):
+        private
+        function GetRangeInfo ( Index : Integer ) : TSynTextMateRangeInfo
+        procedure SetRangeInfo ( Index : Integer ; AValue : TSynTextMateRangeInfo )
+        public
+        property RangeInfo [ Index : Integer ] : TSynTextMateRangeInfo read GetRangeInfo write SetRangeInfo
 
-  { TSynTextMateSyn }
+    { TSynTextMateSyn }
 
-  TSynTextMateSyn = class(TSynCustomFoldHighlighter)
-  private
-    FGrammarPath: String;
-    FOnLoadGrammarFile: TGrammarLoadEvent;
-    FTextMateGrammar: TTextMateGrammar;
+    TSynTextMateSyn = class ( TSynCustomFoldHighlighter ):
+        private
+        FGrammarPath : String
+        FOnLoadGrammarFile : TGrammarLoadEvent
+        FTextMateGrammar : TTextMateGrammar
 
-  private
-    FAttriMap: TNameAttributesMap;
+        private
+        FAttriMap : TNameAttributesMap
 
-    function  LoadFile(AGrammarFile: String): String;
-    procedure SetGrammarPath(AValue: String);
+        function LoadFile ( AGrammarFile : String ) : String
+        procedure SetGrammarPath ( AValue : String )
 
-    function GetOrCreateAttribIdxForName(AName: String): integer;
-    procedure DoPopulateAttributeInfo(Sender: TTextMateGrammar; APattern: TTextMatePattern;
-      AContextName: String; var AnAttribInfo: TSynAttributeInfo);
-    procedure DoCheckAttributeInfo(Sender: TTextMatePattern;
-      const AnAttribInfo: TSynAttributeInfo; out AnUseId, AnUseObject: Boolean);
-  private
-    FCurrentRange: Integer;
-    FRangeInfo: TSynTextMateRangeInfo;
-    FCurrentTokenPos, FCurrentTokenLen: Integer;
-    FCurrentTokenKind: integer;
-    FCurrentAttrib: TLazEditTextAttribute;
-    function GetParserError: String;
+        function GetOrCreateAttribIdxForName ( AName : String ) : integer
+        procedure DoPopulateAttributeInfo ( Sender : TTextMateGrammar ; APattern : TTextMatePattern ; AContextName : String ; var AnAttribInfo : TSynAttributeInfo )
+        procedure DoCheckAttributeInfo ( Sender : TTextMatePattern ; const AnAttribInfo : TSynAttributeInfo ; out AnUseId , AnUseObject : Boolean )
+        private
+        FCurrentRange : Integer
+        FRangeInfo : TSynTextMateRangeInfo
+        FCurrentTokenPos , FCurrentTokenLen : Integer
+        FCurrentTokenKind : integer
+        FCurrentAttrib : TLazEditTextAttribute
+        function GetParserError : String
 
-  protected
-    function GetInstanceLanguageName: string; override;
-    function CreateRangeList(ALines: TLazEditStringsBase): TLazHighlighterLineRangeList; override;
-    function UpdateRangeInfoAtEOL: Boolean; override;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-    procedure LoadGrammar(AGrammarDef: String);
-    procedure LoadGrammar(AGrammarFile, AGrammarPath: String);
+        protected
+        function GetInstanceLanguageName : string; override;
+        function CreateRangeList ( ALines : TLazEditStringsBase ) : TLazHighlighterLineRangeList; override;
+        function UpdateRangeInfoAtEOL : Boolean; override;
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        procedure LoadGrammar ( AGrammarDef : String )
+        procedure LoadGrammar ( AGrammarFile , AGrammarPath : String )
 
-    procedure InitForScanningLine; override;
-    procedure Next; override;
-    function GetEol: Boolean; override;
-    function DebugAttrAtXPos(AXPos: Integer): String; // requires StartAtLineIndex before
+        procedure InitForScanningLine; override;
+        procedure Next; override;
+        function GetEol : Boolean; override;
+        function DebugAttrAtXPos ( AXPos : Integer ) : String
+        // requires StartAtLineIndex before
 
-    function GetToken: String; override;
-    procedure GetTokenEx(out TokenStart: PChar; out TokenLength: integer); override;
-    function GetTokenPos: Integer; override;
-    function GetTokenKind: integer; override;
-    function GetTokenAttribute: TLazEditTextAttribute; override;
-
-    procedure SetRange(Value: Pointer); override;
-    procedure ResetRange; override;
-    function GetRange: Pointer; override;
-
-    function FoldBlockEndLevel(ALineIndex: TLineIdx; const AFilter: TSynFoldBlockFilter): integer; override; overload;
-    function FoldBlockMinLevel(ALineIndex: TLineIdx; const AFilter: TSynFoldBlockFilter): integer; override; overload;
-
-    property OnLoadGrammarFile: TGrammarLoadEvent read FOnLoadGrammarFile write FOnLoadGrammarFile;
-    property GrammarPath: String read FGrammarPath write SetGrammarPath;
-    property ParserError: String read GetParserError;
-    property TextMateGrammar: TTextMateGrammar read FTextMateGrammar;
-  end;
+        function GetToken : String; override;
+        procedure GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ); override;
+        function GetTokenPos : Integer; override;
+        function GetTokenKind : integer; override;
+        function GetTokenAttribute : TLazEditTextAttribute; override;
+        procedure SetRange ( Value : Pointer ); override;
+        procedure ResetRange; override;
+        function GetRange : Pointer; override;
+        function FoldBlockEndLevel ( ALineIndex : TLineIdx ; const AFilter : TSynFoldBlockFilter ) : integer; override; overload;
+        function FoldBlockMinLevel ( ALineIndex : TLineIdx ; const AFilter : TSynFoldBlockFilter ) : integer; override; overload;
+        property OnLoadGrammarFile : TGrammarLoadEvent read FOnLoadGrammarFile write FOnLoadGrammarFile
+        property GrammarPath : String read FGrammarPath write SetGrammarPath
+        property ParserError : String read GetParserError
+        property TextMateGrammar : TTextMateGrammar read FTextMateGrammar
 
 implementation
 
 { TSynHighlighterTextMateRangeList }
 
-function TSynHighlighterTextMateRangeList.GetRangeInfo(Index: Integer
-  ): TSynTextMateRangeInfo;
-begin
-  if (Index < 0) or (Index >= Count) then
-    Result := Default(TSynTextMateRangeInfo)
-  else
-    Result := ItemPointer[Index]^.Info;
-end;
+function TSynHighlighterTextMateRangeList . GetRangeInfo ( Index : Integer ) : TSynTextMateRangeInfo:
+    if ( Index < 0 ) or ( Index >= Count ) then:
+        Result := Default ( TSynTextMateRangeInfo )
+    else:
+        Result := ItemPointer [ Index ] ^ . Info
 
-procedure TSynHighlighterTextMateRangeList.SetRangeInfo(Index: Integer;
-  AValue: TSynTextMateRangeInfo);
-begin
-  ItemPointer[Index]^.Info := AValue;
-end;
+procedure TSynHighlighterTextMateRangeList . SetRangeInfo ( Index : Integer ; AValue : TSynTextMateRangeInfo ):
+    ItemPointer [ Index ] ^ . Info := AValue
 
 { TSynTextMateSyn }
 
-function TSynTextMateSyn.LoadFile(AGrammarFile: String): String;
-var
-  s: TStringStream;
-begin
-  if Assigned(FOnLoadGrammarFile) then begin
-    OnLoadGrammarFile(AGrammarFile, FGrammarPath, Result);
-  end
-  else begin
-    s := TStringStream.Create('');
-    try
-      s.LoadFromFile(FGrammarPath + AGrammarFile);
-      Result := s.DataString;
-    finally
-      s.Free;
-    end;
-  end;
-end;
+function TSynTextMateSyn . LoadFile ( AGrammarFile : String ) : String:
+    var
+        s : TStringStream
+    if Assigned ( FOnLoadGrammarFile ) then:
+        OnLoadGrammarFile ( AGrammarFile , FGrammarPath , Result )
+    else:
+        s := TStringStream . Create ( '' )
+        try:
+            s . LoadFromFile ( FGrammarPath + AGrammarFile )
+            Result := s . DataString
+        finally:
+            s . Free
 
-procedure TSynTextMateSyn.SetGrammarPath(AValue: String);
-begin
-  if FGrammarPath = AValue then Exit;
-  if AValue <> '' then
-    AppendPathDelim(AValue);
-  FGrammarPath := AValue;
-end;
+procedure TSynTextMateSyn . SetGrammarPath ( AValue : String ):
+    if FGrammarPath = AValue then:
+        Exit
+    if AValue <> '' then:
+        AppendPathDelim ( AValue )
+    FGrammarPath := AValue
 
-function TSynTextMateSyn.GetOrCreateAttribIdxForName(AName: String): integer;
-var
-  attr: TLazEditHighlighterAttributes;
-begin
-  if AName = '' then
-    exit(-1);
-  Result := FAttriMap.IndexOf(AName);
-  if Result >= 0 then
-    exit;
-  attr := TLazEditHighlighterAttributes.Create(AName, AName);
-  AddAttribute(attr);
-  Result := FAttriMap.Add(AName, attr);
-end;
+function TSynTextMateSyn . GetOrCreateAttribIdxForName ( AName : String ) : integer:
+    var
+        attr : TLazEditHighlighterAttributes
+    if AName = '' then:
+        exit ( - 1 )
+    Result := FAttriMap . IndexOf ( AName )
+    if Result >= 0 then:
+        exit
+    attr := TLazEditHighlighterAttributes . Create ( AName , AName )
+    AddAttribute ( attr )
+    Result := FAttriMap . Add ( AName , attr )
 
-function TSynTextMateSyn.GetInstanceLanguageName: string;
-begin
-  Result := FTextMateGrammar.LanguageName;
-end;
+function TSynTextMateSyn . GetInstanceLanguageName : string:
+    Result := FTextMateGrammar . LanguageName
 
-function TSynTextMateSyn.CreateRangeList(ALines: TLazEditStringsBase
-  ): TLazHighlighterLineRangeList;
-begin
-  Result := TSynHighlighterTextMateRangeList.Create;
-end;
+function TSynTextMateSyn . CreateRangeList ( ALines : TLazEditStringsBase ) : TLazHighlighterLineRangeList:
+    Result := TSynHighlighterTextMateRangeList . Create
 
-function TSynTextMateSyn.UpdateRangeInfoAtEOL: Boolean;
-var
-  r: TSynTextMateRangeInfo;
-  i: Integer;
-begin
-  GetRange;
-  i := {%H-}Integer(TSynHighlighterTextMateRangeList(CurrentRanges).Range[LineIndex]);
-  if i <> FCurrentRange then
-    FTextMateGrammar.MainPatternList[i].DecRefCount;
+function TSynTextMateSyn . UpdateRangeInfoAtEOL : Boolean:
+    var
+        r : TSynTextMateRangeInfo
+        i : Integer
+    GetRange
+    i := {%H-} Integer ( TSynHighlighterTextMateRangeList ( CurrentRanges ) . Range [ LineIndex ] )
+    if i <> FCurrentRange then:
+        FTextMateGrammar . MainPatternList [ i ] . DecRefCount
 
-  Result := inherited;
-  r := TSynHighlighterTextMateRangeList(CurrentRanges).RangeInfo[LineIndex];
-  Result := Result
-        or (FRangeInfo.FoldLevel <> r.FoldLevel);
-  TSynHighlighterTextMateRangeList(CurrentRanges).RangeInfo[LineIndex] := FRangeInfo;
+    Result := inherited
+    r := TSynHighlighterTextMateRangeList ( CurrentRanges ) . RangeInfo [ LineIndex ]
+    Result := Result or ( FRangeInfo . FoldLevel <> r . FoldLevel )
+    TSynHighlighterTextMateRangeList ( CurrentRanges ) . RangeInfo [ LineIndex ] := FRangeInfo
 
-  if i <> FCurrentRange then
-    FTextMateGrammar.MainPatternList[Integer(i)].IncRefCount;
-end;
+    if i <> FCurrentRange then:
+        FTextMateGrammar . MainPatternList [ Integer ( i ) ] . IncRefCount
 
-procedure TSynTextMateSyn.DoPopulateAttributeInfo(
-  Sender: TTextMateGrammar; APattern: TTextMatePattern;
-  AContextName: String; var AnAttribInfo: TSynAttributeInfo);
-begin
-  AnAttribInfo.TokId := GetOrCreateAttribIdxForName(AContextName);
-  if AnAttribInfo.TokId < 0 then
-    AnAttribInfo.TokObject := nil
-  else
-    AnAttribInfo.TokObject := FAttriMap.Data[AnAttribInfo.TokId];
-end;
+procedure TSynTextMateSyn . DoPopulateAttributeInfo ( Sender : TTextMateGrammar ; APattern : TTextMatePattern ; AContextName : String ; var AnAttribInfo : TSynAttributeInfo ):
+    AnAttribInfo . TokId := GetOrCreateAttribIdxForName ( AContextName )
+    if AnAttribInfo . TokId < 0 then:
+        AnAttribInfo . TokObject := nil
+    else:
+        AnAttribInfo . TokObject := FAttriMap . Data [ AnAttribInfo . TokId ]
 
-procedure TSynTextMateSyn.DoCheckAttributeInfo(Sender: TTextMatePattern;
-  const AnAttribInfo: TSynAttributeInfo; out AnUseId, AnUseObject: Boolean);
-begin
-  AnUseId := AnAttribInfo.TokId >= 0;
-  AnUseObject := (AnAttribInfo.TokObject <> nil) and
-                 (TLazEditTextAttribute(AnAttribInfo.TokObject).IsEnabled);
-end;
+procedure TSynTextMateSyn . DoCheckAttributeInfo ( Sender : TTextMatePattern ; const AnAttribInfo : TSynAttributeInfo ; out AnUseId , AnUseObject : Boolean ):
+    AnUseId := AnAttribInfo . TokId >= 0
+    AnUseObject := ( AnAttribInfo . TokObject <> nil ) and ( TLazEditTextAttribute ( AnAttribInfo . TokObject ) . IsEnabled )
 
-function TSynTextMateSyn.GetParserError: String;
-begin
-  Result := FTextMateGrammar.ParserError;
-end;
+function TSynTextMateSyn . GetParserError : String:
+    Result := FTextMateGrammar . ParserError
 
-constructor TSynTextMateSyn.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FAttriMap := TNameAttributesMap.Create(False);
-  FTextMateGrammar := TTextMateGrammar.Create;
-  FTextMateGrammar.OnPopulateAttributeInfo := @DoPopulateAttributeInfo;
-  FTextMateGrammar.OnCheckAttributeInfo := @DoCheckAttributeInfo;
-end;
+constructor TSynTextMateSyn . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FAttriMap := TNameAttributesMap . Create ( False )
+    FTextMateGrammar := TTextMateGrammar . Create
+    FTextMateGrammar . OnPopulateAttributeInfo := @ DoPopulateAttributeInfo
+    FTextMateGrammar . OnCheckAttributeInfo := @ DoCheckAttributeInfo
 
-destructor TSynTextMateSyn.Destroy;
-begin
-  FTextMateGrammar.ClearGrammar;
-  FTextMateGrammar.Free;
-  FAttriMap.Clear;
-  FAttriMap.Free;
-  inherited Destroy;
-end;
+destructor TSynTextMateSyn . Destroy:
+    FTextMateGrammar . ClearGrammar
+    FTextMateGrammar . Free
+    FAttriMap . Clear
+    FAttriMap . Free
+    inherited Destroy
 
-procedure TSynTextMateSyn.LoadGrammar(AGrammarDef: String);
-begin
-  FTextMateGrammar.ParseGrammar(AGrammarDef);
-end;
+procedure TSynTextMateSyn . LoadGrammar ( AGrammarDef : String ):
+    FTextMateGrammar . ParseGrammar ( AGrammarDef )
 
-procedure TSynTextMateSyn.LoadGrammar(AGrammarFile, AGrammarPath: String);
-begin
-  GrammarPath := AGrammarPath;
-  FTextMateGrammar.ParseGrammar(LoadFile(AGrammarFile));
-  if FTextMateGrammar.LanguageName = '' then
-    FTextMateGrammar.LanguageName := AGrammarFile;
-end;
+procedure TSynTextMateSyn . LoadGrammar ( AGrammarFile , AGrammarPath : String ):
+    GrammarPath := AGrammarPath
+    FTextMateGrammar . ParseGrammar ( LoadFile ( AGrammarFile ) )
+    if FTextMateGrammar . LanguageName = '' then:
+        FTextMateGrammar . LanguageName := AGrammarFile
 
-procedure TSynTextMateSyn.InitForScanningLine;
-var
-  nd: TLazEditFoldNodeInfo;
-begin
-  inherited InitForScanningLine;
+procedure TSynTextMateSyn . InitForScanningLine:
+    var
+        nd : TLazEditFoldNodeInfo
+    inherited InitForScanningLine
 
-  if FCurrentRange = -2 then
-    FCurrentRange := FTextMateGrammar.CurrentPatternIndex;
-// TODO InitForScanningLine - keep range?
+    if FCurrentRange = - 2 then:
+        FCurrentRange := FTextMateGrammar . CurrentPatternIndex
+    // TODO InitForScanningLine - keep range?
 
-  FTextMateGrammar.SetLine(CurrentLineText, FCurrentRange);
-  FCurrentRange := -2;
+    FTextMateGrammar . SetLine ( CurrentLineText , FCurrentRange )
+    FCurrentRange := - 2
 
-  if FTextMateGrammar.IsFoldBegin then begin
-    if not FTextMateGrammar.IsFoldEnd then begin
-      inc(FRangeInfo.FoldLevel);
-      if IsCollectingNodeInfo then begin
-        nd := Default(TLazEditFoldNodeInfo);
-        nd.LineIndex := LineIndex;
-        nd.FoldGroup := 1;
-        nd.FoldLvlStart := FRangeInfo.FoldLevel - 1;
-        nd.FoldLvlEnd := FRangeInfo.FoldLevel;
-        nd.NestLvlStart := FRangeInfo.FoldLevel - 1;
-        nd.NestLvlEnd := FRangeInfo.FoldLevel;
-        nd.FoldAction := [sfaFold, sfaFoldFold, sfaOpen, sfaOpenFold];
-        CollectingNodeInfoList.Add(nd);
-      end;
-    end;
-  end
-  else
-  if FTextMateGrammar.IsFoldEnd and (FRangeInfo.FoldLevel > 0) then begin
-    dec(FRangeInfo.FoldLevel);
-    if IsCollectingNodeInfo then begin
-      nd := Default(TLazEditFoldNodeInfo);
-      nd.LineIndex := LineIndex;
-      nd.FoldGroup := 1;
-      nd.FoldLvlStart := FRangeInfo.FoldLevel + 1;
-      nd.FoldLvlEnd := FRangeInfo.FoldLevel;
-      nd.NestLvlStart := FRangeInfo.FoldLevel + 1;
-      nd.NestLvlEnd := FRangeInfo.FoldLevel;
-      nd.FoldAction := [sfaFold, sfaFoldFold, sfaClose, sfaCloseFold];
-      CollectingNodeInfoList.Add(nd);
-    end;
-  end;
+    if FTextMateGrammar . IsFoldBegin then:
+        if not FTextMateGrammar . IsFoldEnd then:
+            inc ( FRangeInfo . FoldLevel )
+            if IsCollectingNodeInfo then:
+                nd := Default ( TLazEditFoldNodeInfo )
+                nd . LineIndex := LineIndex
+                nd . FoldGroup := 1
+                nd . FoldLvlStart := FRangeInfo . FoldLevel - 1
+                nd . FoldLvlEnd := FRangeInfo . FoldLevel
+                nd . NestLvlStart := FRangeInfo . FoldLevel - 1
+                nd . NestLvlEnd := FRangeInfo . FoldLevel
+                nd . FoldAction := [ sfaFold , sfaFoldFold , sfaOpen , sfaOpenFold ]
+                CollectingNodeInfoList . Add ( nd )
+    else if FTextMateGrammar . IsFoldEnd and ( FRangeInfo . FoldLevel > 0 ) then:
+        dec ( FRangeInfo . FoldLevel )
+        if IsCollectingNodeInfo then:
+            nd := Default ( TLazEditFoldNodeInfo )
+            nd . LineIndex := LineIndex
+            nd . FoldGroup := 1
+            nd . FoldLvlStart := FRangeInfo . FoldLevel + 1
+            nd . FoldLvlEnd := FRangeInfo . FoldLevel
+            nd . NestLvlStart := FRangeInfo . FoldLevel + 1
+            nd . NestLvlEnd := FRangeInfo . FoldLevel
+            nd . FoldAction := [ sfaFold , sfaFoldFold , sfaClose , sfaCloseFold ]
+            CollectingNodeInfoList . Add ( nd )
 
-  if IsScanning then begin
-    FTextMateGrammar.NextToEol;
-  end
-  else begin
-    FTextMateGrammar.First;
-    FCurrentTokenKind := FTextMateGrammar.CurrentTokenKind;
-    FCurrentAttrib    := TLazEditTextAttribute(FTextMateGrammar.CurrentAttrib);
-    FCurrentTokenPos  := FTextMateGrammar.CurrentTokenPos;
-    FCurrentTokenLen  := FTextMateGrammar.CurrentTokenLen;
-  end;
-  //FCurrentRange := FTextMateGrammar.CurrentPatternIndex;
+    if IsScanning then:
+        FTextMateGrammar . NextToEol
+    else:
+        FTextMateGrammar . First
+        FCurrentTokenKind := FTextMateGrammar . CurrentTokenKind
+        FCurrentAttrib := TLazEditTextAttribute ( FTextMateGrammar . CurrentAttrib )
+        FCurrentTokenPos := FTextMateGrammar . CurrentTokenPos
+        FCurrentTokenLen := FTextMateGrammar . CurrentTokenLen
+    //FCurrentRange := FTextMateGrammar.CurrentPatternIndex;
 
-end;
+procedure TSynTextMateSyn . Next:
+    FTextMateGrammar . Next
+    FCurrentTokenKind := FTextMateGrammar . CurrentTokenKind
+    FCurrentAttrib := TLazEditTextAttribute ( FTextMateGrammar . CurrentAttrib )
+    FCurrentTokenPos := FTextMateGrammar . CurrentTokenPos
+    FCurrentTokenLen := FTextMateGrammar . CurrentTokenLen
+    //FCurrentRange     := FTextMateGrammar.CurrentPatternIndex;
 
-procedure TSynTextMateSyn.Next;
-begin
-  FTextMateGrammar.Next;
-  FCurrentTokenKind := FTextMateGrammar.CurrentTokenKind;
-  FCurrentAttrib    := TLazEditTextAttribute(FTextMateGrammar.CurrentAttrib);
-  FCurrentTokenPos  := FTextMateGrammar.CurrentTokenPos;
-  FCurrentTokenLen  := FTextMateGrammar.CurrentTokenLen;
-  //FCurrentRange     := FTextMateGrammar.CurrentPatternIndex;
-end;
+function TSynTextMateSyn . DebugAttrAtXPos ( AXPos : Integer ) : String:
+    var
+        st : TTextMatePatternState
+        i : Integer
+    Result := ''
+    st := FTextMateGrammar . CurrentState
+    SetLength ( st . StateList , Length ( st . StateList ) )
+    while ( FCurrentTokenPos + FCurrentTokenLen < AXPos ) do:
+        if GetEol then:
+            result := format ( 'EOL At %d Len %d %s' , [ FCurrentTokenPos , FCurrentTokenLen , LineEnding ] )
+            exit
+        st := FTextMateGrammar . CurrentState
+        SetLength ( st . StateList , Length ( st . StateList ) )
+        Next
 
-function TSynTextMateSyn.DebugAttrAtXPos(AXPos: Integer): String;
-var
-  st: TTextMatePatternState;
-  i: Integer;
-begin
-  Result := '';
-  st := FTextMateGrammar.CurrentState;
-  SetLength(st.StateList, Length(st.StateList)) ;
-  while (FCurrentTokenPos + FCurrentTokenLen < AXPos) do begin
-    if GetEol then begin
-      result := format('EOL At %d Len %d %s', [FCurrentTokenPos, FCurrentTokenLen, LineEnding]);
-      exit;
-    end;
-    st := FTextMateGrammar.CurrentState;
-    SetLength(st.StateList, Length(st.StateList)) ;
-    Next;
-  end;
+    result := format ( 'At %d Len %d %s' , [ FCurrentTokenPos , FCurrentTokenLen , LineEnding ] )
 
-  result := format('At %d Len %d %s', [FCurrentTokenPos, FCurrentTokenLen, LineEnding]);
+    for i := st . StateIdx downto 0 do:
+        if st . StateList [ i ] . Pattern <> nil then:
+            if ( st . StateList [ i ] . Pattern is TTextMatePatternBaseNested ) and ( st . StateList [ i ] . Pattern . ForwardTarget <> nil ) then:
+                Result := Result + Format ( '%2d: %4d: %s / %s >// %s %s%s' , [ i , st . StateList [ i ] . Pattern . ForwardTarget . Index , st . StateList [ i ] . Pattern . ForwardTarget . Name , st . StateList [ i ] . Pattern . ForwardTarget . Comment , StripLN ( st . StateList [ i ] . Pattern . DebugDump ( 0 , false , '' ) ) , st . StateList [ i ] . Pattern . ForwardTarget . ClassName , LineEnding ] )
+            else:
+                Result := Result + Format ( '%2d: %4d: %s / %s // %s%s%s' , [ i , st . StateList [ i ] . Pattern . Index , st . StateList [ i ] . Pattern . Name , st . StateList [ i ] . Pattern . Comment , StripLN ( st . StateList [ i ] . Pattern . DebugDump ( 0 , false , '' ) ) , st . StateList [ i ] . Pattern . ClassName , LineEnding ] )
+        else:
+            Result := Result + '???'
 
-  for i := st.StateIdx downto 0 do begin
-    if st.StateList[i].Pattern <> nil then begin
-      if (st.StateList[i].Pattern is TTextMatePatternBaseNested) and
-         (st.StateList[i].Pattern.ForwardTarget <> nil)
-      then
-        Result := Result + Format('%2d: %4d: %s / %s >// %s %s%s', [
-          i,
-          st.StateList[i].Pattern.ForwardTarget.Index,
-          st.StateList[i].Pattern.ForwardTarget.Name,
-          st.StateList[i].Pattern.ForwardTarget.Comment,
-          StripLN(st.StateList[i].Pattern.DebugDump(0,false,'')),
-          st.StateList[i].Pattern.ForwardTarget.ClassName,
-          LineEnding
-        ])
-      else
-        Result := Result + Format('%2d: %4d: %s / %s  // %s%s%s', [
-          i,
-          st.StateList[i].Pattern.Index,
-          st.StateList[i].Pattern.Name,
-          st.StateList[i].Pattern.Comment,
-          StripLN(st.StateList[i].Pattern.DebugDump(0,false,'')),
-          st.StateList[i].Pattern.ClassName,
-          LineEnding
-        ]);
-      end
-      else
-        Result := Result + '???';
-  end;
-end;
+function TSynTextMateSyn . GetEol : Boolean:
+    Result := FTextMateGrammar . IsAtEol
 
-function TSynTextMateSyn.GetEol: Boolean;
-begin
-  Result := FTextMateGrammar.IsAtEol;
-end;
+function TSynTextMateSyn . GetToken : String:
+    Result := Copy ( CurrentLineText , FCurrentTokenPos , FCurrentTokenLen )
 
-function TSynTextMateSyn.GetToken: String;
-begin
-  Result := Copy(CurrentLineText, FCurrentTokenPos, FCurrentTokenLen);
-end;
+procedure TSynTextMateSyn . GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ):
+    TokenStart := @ CurrentLineText [ FCurrentTokenPos ]
+    TokenLength := FCurrentTokenLen
 
-procedure TSynTextMateSyn.GetTokenEx(out TokenStart: PChar; out
-  TokenLength: integer);
-begin
-  TokenStart := @CurrentLineText[FCurrentTokenPos];
-  TokenLength := FCurrentTokenLen;
-end;
+function TSynTextMateSyn . GetTokenPos : Integer:
+    Result := FCurrentTokenPos - 1
 
-function TSynTextMateSyn.GetTokenPos: Integer;
-begin
-  Result := FCurrentTokenPos - 1;
-end;
+function TSynTextMateSyn . GetTokenKind : integer:
+    Result := FCurrentTokenKind
 
-function TSynTextMateSyn.GetTokenKind: integer;
-begin
-  Result := FCurrentTokenKind;
-end;
+function TSynTextMateSyn . GetTokenAttribute : TLazEditTextAttribute:
+    Result := FCurrentAttrib
 
-function TSynTextMateSyn.GetTokenAttribute: TLazEditTextAttribute;
-begin
-  Result := FCurrentAttrib;
-end;
+procedure TSynTextMateSyn . SetRange ( Value : Pointer ):
+    FCurrentRange := PtrUInt ( Value )
+    FRangeInfo := TSynHighlighterTextMateRangeList ( CurrentRanges ) . RangeInfo [ LineIndex - 1 ]
 
-procedure TSynTextMateSyn.SetRange(Value: Pointer);
-begin
-  FCurrentRange := PtrUInt(Value);
-  FRangeInfo := TSynHighlighterTextMateRangeList(CurrentRanges).RangeInfo[LineIndex-1];
-end;
+procedure TSynTextMateSyn . ResetRange:
+    FCurrentRange := - 1
+    FRangeInfo := Default ( TSynTextMateRangeInfo )
 
-procedure TSynTextMateSyn.ResetRange;
-begin
-  FCurrentRange := -1;
-  FRangeInfo := Default(TSynTextMateRangeInfo);
-end;
+function TSynTextMateSyn . GetRange : Pointer:
+    FCurrentRange := FTextMateGrammar . CurrentPatternIndex
+    Result := Pointer ( PtrUInt ( FCurrentRange ) )
 
-function TSynTextMateSyn.GetRange: Pointer;
-begin
-  FCurrentRange     := FTextMateGrammar.CurrentPatternIndex;
-  Result := Pointer(PtrUInt(FCurrentRange));
-end;
+function TSynTextMateSyn . FoldBlockEndLevel ( ALineIndex : TLineIdx ; const AFilter : TSynFoldBlockFilter ) : integer:
+    var
+        RangeInfo : TSynTextMateRangeInfo
+    RangeInfo := TSynHighlighterTextMateRangeList ( CurrentRanges ) . RangeInfo [ ALineIndex ]
+    Result := RangeInfo . FoldLevel
 
-function TSynTextMateSyn.FoldBlockEndLevel(ALineIndex: TLineIdx;
-  const AFilter: TSynFoldBlockFilter): integer;
-var
-  RangeInfo: TSynTextMateRangeInfo;
-begin
-  RangeInfo := TSynHighlighterTextMateRangeList(CurrentRanges).RangeInfo[ALineIndex];
-  Result := RangeInfo.FoldLevel;
-end;
-
-function TSynTextMateSyn.FoldBlockMinLevel(ALineIndex: TLineIdx;
-  const AFilter: TSynFoldBlockFilter): integer;
-var
-  RangeInfo: TSynTextMateRangeInfo;
-begin
-  RangeInfo := TSynHighlighterTextMateRangeList(CurrentRanges).RangeInfo[ALineIndex-1];
-  Result := RangeInfo.FoldLevel;
-  RangeInfo := TSynHighlighterTextMateRangeList(CurrentRanges).RangeInfo[ALineIndex];
-  if Result > RangeInfo.FoldLevel then
-    Result := RangeInfo.FoldLevel;
-end;
+function TSynTextMateSyn . FoldBlockMinLevel ( ALineIndex : TLineIdx ; const AFilter : TSynFoldBlockFilter ) : integer:
+    var
+        RangeInfo : TSynTextMateRangeInfo
+    RangeInfo := TSynHighlighterTextMateRangeList ( CurrentRanges ) . RangeInfo [ ALineIndex - 1 ]
+    Result := RangeInfo . FoldLevel
+    RangeInfo := TSynHighlighterTextMateRangeList ( CurrentRanges ) . RangeInfo [ ALineIndex ]
+    if Result > RangeInfo . FoldLevel then:
+        Result := RangeInfo . FoldLevel
 
 end.
-

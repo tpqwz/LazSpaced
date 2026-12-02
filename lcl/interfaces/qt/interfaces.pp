@@ -16,26 +16,22 @@
  *****************************************************************************
 }
 
+unit interfaces
 
-unit interfaces;
- 
-{$mode objfpc} 
+{$mode objfpc}
 
 interface
 
-uses 
-  {$IFDEF UNIX}{$IFNDEF DisableCWString}cwstring,{$ENDIF}{$ENDIF}
-  InterfaceBase;
+uses {$IFDEF UNIX} {$IFNDEF DisableCWString} cwstring , {$ENDIF} {$ENDIF} InterfaceBase
 
 implementation
 
-uses 
-  qtint, Forms;
+uses qtint , Forms
 
 initialization
-  CreateWidgetset(TQtWidgetSet);
+CreateWidgetset ( TQtWidgetSet )
 
 finalization
-  FreeWidgetset;
+FreeWidgetset
 
 end.

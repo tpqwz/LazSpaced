@@ -1,16 +1,15 @@
-unit findref_cursor;
+unit findref_cursor
 
 interface
 
-uses findref_declaration;
+uses findref_declaration
 
 type
-  TAliasInt = TMyInt;
+    TAliasInt = TMyInt
 
 var
-  VIPNumber: TMyInt;
+    VIPNumber : TMyInt
 
 implementation
 
 end.
-

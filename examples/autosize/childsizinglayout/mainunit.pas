@@ -18,37 +18,35 @@
   Abstract:
     Demonstrates LCL TWinControl.ChildSizing.Layout property.
 }
-unit MainUnit;
+unit MainUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  Buttons, RTTICtrls, ExtCtrls, RTTIGrids;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , Buttons , RTTICtrls , ExtCtrls , RTTIGrids
 
 type
 
-  { TChildsizingLayoutDemoForm }
+    { TChildsizingLayoutDemoForm }
 
-  TChildsizingLayoutDemoForm = class(TForm)
-    ChildSizingGroupBox: TGroupBox;
-    LayoutGroupBox: TGroupBox;
-    LayoutLabel: TLabel;
-    LayoutTIRadioGroup: TTIRadioGroup;
-    ButtonCountRadioGroup: TRadioGroup;
-    ControlsPerLineTIRadioGroup: TTIRadioGroup;
-    ChildSizingTIPropertyGrid: TTIPropertyGrid;
-    procedure ButtonCountRadioGroupClick(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-  private
-  public
-    procedure SetButtonCount(NewCount: integer);
-  end;
+    TChildsizingLayoutDemoForm = class ( TForm ):
+        ChildSizingGroupBox : TGroupBox
+        LayoutGroupBox : TGroupBox
+        LayoutLabel : TLabel
+        LayoutTIRadioGroup : TTIRadioGroup
+        ButtonCountRadioGroup : TRadioGroup
+        ControlsPerLineTIRadioGroup : TTIRadioGroup
+        ChildSizingTIPropertyGrid : TTIPropertyGrid
+        procedure ButtonCountRadioGroupClick ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        private
+        public
+        procedure SetButtonCount ( NewCount : integer )
 
 var
-  ChildsizingLayoutDemoForm: TChildsizingLayoutDemoForm;
+    ChildsizingLayoutDemoForm : TChildsizingLayoutDemoForm
 
 implementation
 
@@ -56,56 +54,43 @@ implementation
 
 { TChildsizingLayoutDemoForm }
 
-procedure TChildsizingLayoutDemoForm.FormCreate(Sender: TObject);
-begin
-  LayoutTIRadioGroup.Link.SetObjectAndProperty(LayoutGroupBox.ChildSizing,'Layout');
-  ControlsPerLineTIRadioGroup.Link.SetObjectAndProperty(LayoutGroupBox.ChildSizing,'ControlsPerLine');
-  ChildSizingTIPropertyGrid.TIObject:=LayoutGroupBox.ChildSizing;
+procedure TChildsizingLayoutDemoForm . FormCreate ( Sender : TObject ):
+    LayoutTIRadioGroup . Link . SetObjectAndProperty ( LayoutGroupBox . ChildSizing , 'Layout' )
+    ControlsPerLineTIRadioGroup . Link . SetObjectAndProperty ( LayoutGroupBox . ChildSizing , 'ControlsPerLine' )
+    ChildSizingTIPropertyGrid . TIObject := LayoutGroupBox . ChildSizing
 
-  SetButtonCount(3);
-end;
+    SetButtonCount ( 3 )
 
-procedure TChildsizingLayoutDemoForm.SetButtonCount(NewCount: integer);
-var
-  i: Integer;
-  x: Integer;
-begin
-  if NewCount=LayoutGroupBox.ControlCount then exit;
-  if ButtonCountRadioGroup.Items.IndexOf(IntToStr(NewCount))<0 then
-    NewCount:=StrToIntDef(ButtonCountRadioGroup.Items[2],3);
+procedure TChildsizingLayoutDemoForm . SetButtonCount ( NewCount : integer ):
+    var
+        i : Integer
+        x : Integer
+    if NewCount = LayoutGroupBox . ControlCount then:
+        exit
+    if ButtonCountRadioGroup . Items . IndexOf ( IntToStr ( NewCount ) ) < 0 then:
+        NewCount := StrToIntDef ( ButtonCountRadioGroup . Items [ 2 ] , 3 )
 
-  LayoutGroupBox.DisableAlign;
-  // create buttons
-  for i:=0 to NewCount-1 do begin
-    if LayoutGroupBox.ControlCount=i then begin
-      with TButton.Create(Self) do begin
-        if LayoutGroupBox.ChildSizing.Layout=cclNone then begin
-          x:=i*20;
-          SetBounds(x,x,Width,Height);
-        end;
-        Name:='Button'+IntToStr(i);
-        Parent:=LayoutGroupBox;
-      end;
-    end;
-    // set a caption of various length
-    LayoutGroupBox.Controls[i].Caption:=
-                            copy(LayoutGroupBox.Controls[i].Name,1,(i mod 5)+3);
-  end;
-  // free unneeded buttons
-  while LayoutGroupBox.ControlCount>NewCount do
-    LayoutGroupBox.Controls[LayoutGroupBox.ControlCount-1].Free;
-  LayoutGroupBox.EnableAlign;
+    LayoutGroupBox . DisableAlign
+    // create buttons
+    for i := 0 to NewCount - 1 do:
+        if LayoutGroupBox . ControlCount = i then:
+            with TButton . Create ( Self ) do:
+                if LayoutGroupBox . ChildSizing . Layout = cclNone then:
+                    x := i * 20
+                    SetBounds ( x , x , Width , Height )
+                Name := 'Button' + IntToStr ( i )
+                Parent := LayoutGroupBox
+        // set a caption of various length
+        LayoutGroupBox . Controls [ i ] . Caption := copy ( LayoutGroupBox . Controls [ i ] . Name , 1 , ( i mod 5 ) + 3 )
+    // free unneeded buttons
+    while LayoutGroupBox . ControlCount > NewCount do:
+        LayoutGroupBox . Controls [ LayoutGroupBox . ControlCount - 1 ] . Free
+    LayoutGroupBox . EnableAlign
 
-  // make sure ButtonCountRadioGroup shows the correct count
-  ButtonCountRadioGroup.ItemIndex:=
-                        ButtonCountRadioGroup.Items.IndexOf(IntToStr(NewCount));
-end;
+    // make sure ButtonCountRadioGroup shows the correct count
+    ButtonCountRadioGroup . ItemIndex := ButtonCountRadioGroup . Items . IndexOf ( IntToStr ( NewCount ) )
 
-procedure TChildsizingLayoutDemoForm.ButtonCountRadioGroupClick(Sender: TObject);
-begin
-  SetButtonCount(StrToIntDef(
-               ButtonCountRadioGroup.Items[ButtonCountRadioGroup.ItemIndex],3));
-end;
+procedure TChildsizingLayoutDemoForm . ButtonCountRadioGroupClick ( Sender : TObject ):
+    SetButtonCount ( StrToIntDef ( ButtonCountRadioGroup . Items [ ButtonCountRadioGroup . ItemIndex ] , 3 ) )
 
 end.
-

@@ -23,71 +23,52 @@
 // 23.02.2006-Milano: Unit port establishment
 //
 { agg_span_converter.pas }
-unit
- agg_span_converter ;
+unit agg_span_converter
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_color ,
- agg_span_generator ;
+uses agg_basics , agg_color , agg_span_generator
 
 { TYPES DEFINITION }
 type
- span_convertor_ptr = ^span_convertor;
- span_convertor = object
-   procedure convert(span : aggclr_ptr; x ,y : int; len : unsigned ); virtual; abstract;
+    span_convertor_ptr = ^ span_convertor
+    span_convertor = object:
+        procedure convert ( span : aggclr_ptr ; x , y : int ; len : unsigned ); virtual; abstract;
 
-  end;
+    span_converter = object ( span_generator ):
+        m_span_gen : span_generator_ptr
+        m_conv : span_convertor_ptr
 
- span_converter = object(span_generator )
-   m_span_gen : span_generator_ptr;
-   m_conv     : span_convertor_ptr;
+        constructor Construct ( span_gen : span_generator_ptr ; conv : span_convertor_ptr )
 
-   constructor Construct(span_gen : span_generator_ptr; conv : span_convertor_ptr );
+        procedure prepare ( max_span_len : unsigned ); virtual;
+        function generate ( x , y : int ; len : unsigned ) : aggclr_ptr; virtual;
 
-   procedure prepare (max_span_len : unsigned ); virtual;
-   function  generate(x ,y : int; len : unsigned ) : aggclr_ptr; virtual;
+    { GLOBAL PROCEDURES }
 
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor span_converter.Construct;
-begin
- m_span_gen:=span_gen;
- m_conv    :=conv;
-
-end;
+constructor span_converter . Construct:
+    m_span_gen := span_gen
+    m_conv := conv
 
 { PREPARE }
-procedure span_converter.prepare;
-begin
- m_span_gen.prepare(max_span_len );
-
-end;
+procedure span_converter . prepare:
+    m_span_gen . prepare ( max_span_len )
 
 { GENERATE }
-function span_converter.generate;
-var
- span : aggclr_ptr;
+function span_converter . generate:
+    var
+        span : aggclr_ptr
 
-begin
- span:=m_span_gen.generate(x ,y ,len );
+    span := m_span_gen . generate ( x , y , len )
 
- m_conv.convert(span ,x ,y ,len );
+    m_conv . convert ( span , x , y , len )
 
- result:=span;
+    result := span
 
-end;
-
-END.
-
+end.

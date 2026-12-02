@@ -1,14 +1,10 @@
-program checksnapshotsgui;
+program checksnapshotsgui:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, Forms, GuiTestRunner,
-  SnapshotsUptodate, ftplistertest, TestMonitorCfg;
+    uses Interfaces , Forms , GuiTestRunner , SnapshotsUptodate , ftplistertest , TestMonitorCfg
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

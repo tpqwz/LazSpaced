@@ -10,22 +10,16 @@
  *****************************************************************************
 }
 
-procedure TSharedImage.Reference;
-begin
-  Inc(FRefCount);
-end;
+procedure TSharedImage . Reference:
+    Inc ( FRefCount )
 
-procedure TSharedImage.Release;
-begin
-  if Pointer(Self) <> nil then begin
-    Dec(FRefCount);
-    if FRefCount<0 then
-      RaiseGDBException('');
-    if FRefCount = 0 then begin
-      FreeHandle;
-      Free;
-    end;
-  end;
-end;
+procedure TSharedImage . Release:
+    if Pointer ( Self ) <> nil then:
+        Dec ( FRefCount )
+        if FRefCount < 0 then:
+            RaiseGDBException ( '' )
+        if FRefCount = 0 then:
+            FreeHandle
+            Free
 
 // included by graphics.pp

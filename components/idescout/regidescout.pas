@@ -27,66 +27,50 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit RegIDEScout;
+unit RegIDEScout
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf, Classes, SysUtils;
+// IdeIntf
+uses IDEOptionsIntf , IDEOptEditorIntf , Classes , SysUtils
 
-Procedure Register;
+Procedure Register
 
 implementation
 
-uses IDEScoutOptions,forms, graphics,lcltype,idecommands,toolbarintf, idewindowintf, menuintf, frmscout, IDEScoutStrConsts;
+uses IDEScoutOptions , forms , graphics , lcltype , idecommands , toolbarintf , idewindowintf , menuintf , frmscout , IDEScoutStrConsts
 
-Procedure IdeMenuClicked(Sender : TObject);
+Procedure IdeMenuClicked ( Sender : TObject ):
 
-begin
-  ShowScoutForm;
-end;
+    ShowScoutForm
 
+Procedure Register:
 
-Procedure Register;
+    const
+        {$IFDEF DARWIN}
+        ShiftKeys = [ ssMeta , ssShift ] ; {$ELSE} ShiftKeys = [ ssAlt , ssShift ]
+        {$ENDIF}
 
-Const
-{$IFDEF DARWIN}
-  ShiftKeys = [ssMeta,ssShift];
-{$ELSE}
-  ShiftKeys = [ssAlt,ssShift];
-{$ENDIF}
+    var
+        IDEShortCutX : TIDEShortCut
+        IDECommandCategory : TIDECommandCategory
+        IDECommand : TIDECommand
+        IDEScoutOptionsFrameID : Integer = 2000
 
+    LoadScoutOptions
+    IDEShortCutX := IDEShortCut ( VK_P , ShiftKeys , VK_UNKNOWN , [ ] )
+    IDECommandCategory := IDECommandList . FindCategoryByName ( CommandCategoryViewName )
+    if IDECommandCategory <> nil then:
+        IDECommand := RegisterIDECommand ( IDECommandCategory , 'IDEScout' , isrsShowIDEScout , IDEShortCutX , nil , @ IDEMenuClicked )
+        if IDECommand <> nil then:
+            RegisterIDEButtonCommand ( IDECommand )
+    IDEScoutOptionsFrameID := RegisterIDEOptionsEditor ( GroupEnvironment , TIDEScoutOptionsFrame , IDEScoutOptionsFrameID ) ^ . Index
+    RegisterIDEMenuCommand ( itmViewIDEInternalsWindows , 'IDEScout' , isrsShowIDEScoutMenu , nil , @ IDEMenuClicked , IDECommand )
+    IDEWindowCreators . Add ( 'IDEScout' , @ CreateScoutWindow , nil , '40%' , '10%' , '+500' , '+240' )
 
-var
-  IDEShortCutX: TIDEShortCut;
-  IDECommandCategory: TIDECommandCategory;
-  IDECommand: TIDECommand;
-  IDEScoutOptionsFrameID: Integer = 2000;
-
-begin
-  LoadScoutOptions;
-  IDEShortCutX := IDEShortCut(VK_P, ShiftKeys, VK_UNKNOWN, []);
-  IDECommandCategory := IDECommandList.FindCategoryByName(CommandCategoryViewName);
-  if IDECommandCategory <> nil then
-  begin
-    IDECommand := RegisterIDECommand(IDECommandCategory, 'IDEScout',
-      isrsShowIDEScout,
-      IDEShortCutX, nil, @IDEMenuClicked);
-    if IDECommand <> nil then
-      RegisterIDEButtonCommand(IDECommand);
-  end;
-  IDEScoutOptionsFrameID:=RegisterIDEOptionsEditor(GroupEnvironment,TIDEScoutOptionsFrame,
-                                              IDEScoutOptionsFrameID)^.Index;
-  RegisterIDEMenuCommand(itmViewIDEInternalsWindows, 'IDEScout',
-    isrsShowIDEScoutMenu, nil,
-    @IDEMenuClicked,IDECommand);
-  IDEWindowCreators.Add('IDEScout',@CreateScoutWindow,nil,'40%','10%','+500','+240');
-end;
-
-Initialization
-  SettingsClass:=TIDEScoutOptionsFrame;
+initialization
+SettingsClass := TIDEScoutOptionsFrame
 end.
-

@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit LR_TDbf;
+unit LR_TDbf
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  lrTDbfData, LazarusPackageIntf;
+uses lrTDbfData , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('lrTDbfData', @lrTDbfData.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'lrTDbfData' , @ lrTDbfData . Register )
 
 initialization
-  RegisterPackage('LR_TDbf', @Register);
+RegisterPackage ( 'LR_TDbf' , @ Register )
 end.

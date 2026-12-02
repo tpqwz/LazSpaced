@@ -1,337 +1,249 @@
-unit fpddwrappers;
+unit fpddwrappers
 {
 This unit adds features available in 3.3.1 to the 3.2.2 version of sqldb dictionary engines.
 }
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 {$modeswitch typehelpers}
 
 interface
 
-uses
-  Classes, SysUtils,
-  db, sqldb,
-  fpdatadict,
-  fpddsqldb,
-  fpddfb,      // Firebird
-  fpddmysql40, // MySQL 4.0
-  fpddmysql41, // MySQL 4.1
-  fpddmysql50, // MySQL 5.0
-  fpddmysql51, // MySQL 5.1
-  fpddmysql55, // MySQL 5.5
-  fpddmysql56, // MySQL 5.6
-  fpddmysql57, // MySQL 5.7
-  fpddmysql80, // MySQL 8.0
-  fpddoracle,  // Oracle
-  fpddpq,      // PostgreSQL
-  fpddsqlite3, // SQLite 3
-  fpddodbc,    // Any ODBC supported
-  fpddmssql;
+// Firebird
+// MySQL 4.0
+// MySQL 4.1
+// MySQL 5.0
+// MySQL 5.1
+// MySQL 5.5
+// MySQL 5.6
+// MySQL 5.7
+// MySQL 8.0
+// Oracle
+// PostgreSQL
+// SQLite 3
+// Any ODBC supported
+uses Classes , SysUtils , db , sqldb , fpdatadict , fpddsqldb , fpddfb , fpddmysql40 , fpddmysql41 , fpddmysql50 , fpddmysql51 , fpddmysql55 , fpddmysql56 , fpddmysql57 , fpddmysql80 , fpddoracle , fpddpq , fpddsqlite3 , fpddodbc , fpddmssql
 
+type
 
-Type
+    { TSQLDBMySql40DDEngine }
 
+    TSQLDBMySql40DDEngine = Class ( fpddmysql40 . TSQLDBMySql40DDEngine ):
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  { TSQLDBMySql40DDEngine }
+    { TSQLDBMySql41DDEngine }
 
+    TSQLDBMySql41DDEngine = Class ( fpddmysql41 . TSQLDBMySql41DDEngine ):
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBMySql40DDEngine = Class(fpddmysql40.TSQLDBMySql40DDEngine)
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TSQLDBMySql5DDEngine }
 
-  { TSQLDBMySql41DDEngine }
+    TSQLDBMySql5DDEngine = Class ( fpddmysql50 . TSQLDBMySql5DDEngine ):
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBMySql41DDEngine = Class(fpddmysql41.TSQLDBMySql41DDEngine)
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TSQLDBMySql51DDEngine }
 
-  { TSQLDBMySql5DDEngine }
+    TSQLDBMySql51DDEngine = Class ( fpddmysql51 . TSQLDBMySql51DDEngine ):
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBMySql5DDEngine = Class(fpddmysql50.TSQLDBMySql5DDEngine)
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TSQLDBMySql55DDEngine }
 
-  { TSQLDBMySql51DDEngine }
+    TSQLDBMySql55DDEngine = Class ( fpddmysql55 . TSQLDBMySql55DDEngine ):
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBMySql51DDEngine = Class(fpddmysql51.TSQLDBMySql51DDEngine)
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TSQLDBMySql56DDEngine }
 
-  { TSQLDBMySql55DDEngine }
+    TSQLDBMySql56DDEngine = Class ( fpddmysql56 . TSQLDBMySql56DDEngine ):
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBMySql55DDEngine = Class(fpddmysql55.TSQLDBMySql55DDEngine)
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TSQLDBMySql56DDEngine }
 
-  { TSQLDBMySql56DDEngine }
+    { TSQLDBMySql57DDEngine }
 
-  TSQLDBMySql56DDEngine = Class(fpddmysql56.TSQLDBMySql56DDEngine)
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    TSQLDBMySql57DDEngine = Class ( fpddmysql57 . TSQLDBMySql57DDEngine ):
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  { TSQLDBMySql56DDEngine }
+    { TSQLDBMySql80DDEngine }
 
-  { TSQLDBMySql57DDEngine }
+    TSQLDBMySql80DDEngine = Class ( fpddmysql80 . TSQLDBMySql80DDEngine ):
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBMySql57DDEngine = Class(fpddmysql57.TSQLDBMySql57DDEngine)
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TSQLDBFBDDEngine }
 
-  { TSQLDBMySql80DDEngine }
+    TSQLDBFBDDEngine = Class ( fpddfb . TSQLDBFBDDEngine ):
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBMySql80DDEngine = Class(fpddmysql80.TSQLDBMySql80DDEngine)
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TSQLDBOracleDDEngine }
 
-  { TSQLDBFBDDEngine }
+    TSQLDBOracleDDEngine = Class ( fpddoracle . TSQLDBOracleDDEngine ):
+        public
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBFBDDEngine = Class(fpddfb.TSQLDBFBDDEngine)
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TSQLDBPostGreSQLDDEngine }
 
-  { TSQLDBOracleDDEngine }
+    TSQLDBPostGreSQLDDEngine = Class ( fpddpq . TSQLDBPostGreSQLDDEngine ):
+        public
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBOracleDDEngine = Class(fpddoracle.TSQLDBOracleDDEngine)
-  Public
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TSQLDBSQLite3DDEngine }
 
-  { TSQLDBPostGreSQLDDEngine }
+    TSQLDBSQLite3DDEngine = Class ( fpddsqlite3 . TSQLDBSQLite3DDEngine ):
+        public
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBPostGreSQLDDEngine = Class(fpddpq.TSQLDBPostGreSQLDDEngine)
-  Public
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TSQLDBODBCDDEngine }
 
-  { TSQLDBSQLite3DDEngine }
+    TSQLDBODBCDDEngine = Class ( fpddodbc . TSQLDBODBCDDEngine ):
+        public
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBSQLite3DDEngine = Class(fpddsqlite3.TSQLDBSQLite3DDEngine)
-  Public
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
+    { TFPDDMSSQLEngine }
 
-  { TSQLDBODBCDDEngine }
+    TFPDDMSSQLEngine = Class ( fpddmssql . TSQLDBMSSQLDDEngine ):
+        public
+        Class function EngineCapabilities : TFPDDEngineCapabilities; override;
 
-  TSQLDBODBCDDEngine = Class(fpddodbc.TSQLDBODBCDDEngine)
-  Public
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
-
-  { TFPDDMSSQLEngine }
-
-  TFPDDMSSQLEngine = Class(fpddmssql.TSQLDBMSSQLDDEngine)
-  Public
-    Class function EngineCapabilities : TFPDDEngineCapabilities; override;
-  end;
-
-
-
-
-Procedure RegisterMySQL40DDEngine;
-Procedure RegisterMySQL41DDEngine;
-Procedure RegisterMySQL50DDEngine;
-Procedure RegisterMySQL51DDEngine;
-Procedure RegisterMySQL55DDEngine;
-Procedure RegisterMySQL56DDEngine;
-Procedure RegisterMySQL57DDEngine;
-Procedure RegisterMySQL80DDEngine;
-Procedure RegisterFBDDEngine;
-Procedure RegisterOracleDDEngine;
-Procedure RegisterPostgreSQLDDengine;
-Procedure RegisterSQLite3DDEngine;
-Procedure RegisterODBCDDengine;
-Procedure RegisterMSSQLDDEngine;
+Procedure RegisterMySQL40DDEngine
+Procedure RegisterMySQL41DDEngine
+Procedure RegisterMySQL50DDEngine
+Procedure RegisterMySQL51DDEngine
+Procedure RegisterMySQL55DDEngine
+Procedure RegisterMySQL56DDEngine
+Procedure RegisterMySQL57DDEngine
+Procedure RegisterMySQL80DDEngine
+Procedure RegisterFBDDEngine
+Procedure RegisterOracleDDEngine
+Procedure RegisterPostgreSQLDDengine
+Procedure RegisterSQLite3DDEngine
+Procedure RegisterODBCDDengine
+Procedure RegisterMSSQLDDEngine
 
 implementation
 
-procedure RegisterMySQL40DDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBMySQL40DDEngine);
-end;
+procedure RegisterMySQL40DDEngine:
+    RegisterDictionaryEngine ( TSQLDBMySQL40DDEngine )
 
-procedure RegisterMySQL41DDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBMySQL41DDEngine);
-end;
+procedure RegisterMySQL41DDEngine:
+    RegisterDictionaryEngine ( TSQLDBMySQL41DDEngine )
 
-procedure RegisterMySQL50DDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBMySQL5DDEngine);
+procedure RegisterMySQL50DDEngine:
+    RegisterDictionaryEngine ( TSQLDBMySQL5DDEngine )
 
-end;
+procedure RegisterMySQL51DDEngine:
+    RegisterDictionaryEngine ( TSQLDBMySQL51DDEngine )
 
-procedure RegisterMySQL51DDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBMySQL51DDEngine);
+procedure RegisterMySQL55DDEngine:
+    RegisterDictionaryEngine ( TSQLDBMySQL55DDEngine )
 
-end;
+procedure RegisterMySQL56DDEngine:
+    RegisterDictionaryEngine ( TSQLDBMySQL56DDEngine )
 
-procedure RegisterMySQL55DDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBMySQL55DDEngine);
+procedure RegisterMySQL57DDEngine:
+    RegisterDictionaryEngine ( TSQLDBMySQL57DDEngine )
 
-end;
+procedure RegisterMySQL80DDEngine:
+    RegisterDictionaryEngine ( TSQLDBMySQL80DDEngine )
 
-procedure RegisterMySQL56DDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBMySQL56DDEngine);
+procedure RegisterFBDDEngine:
+    RegisterDictionaryEngine ( TSQLDBFBDDEngine )
 
-end;
+procedure RegisterOracleDDEngine:
+    RegisterDictionaryEngine ( TSQLDBOracleDDEngine )
 
-procedure RegisterMySQL57DDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBMySQL57DDEngine);
-end;
+procedure RegisterPostgreSQLDDengine:
+    RegisterDictionaryEngine ( TSQLDBPostGreSQLDDEngine )
 
-procedure RegisterMySQL80DDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBMySQL80DDEngine);
-end;
+procedure RegisterSQLite3DDEngine:
+    RegisterDictionaryEngine ( TSQLDBSQLite3DDEngine )
 
-procedure RegisterFBDDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBFBDDEngine);
-end;
+procedure RegisterODBCDDengine:
+    RegisterDictionaryEngine ( TSQLDBODBCDDEngine )
 
-procedure RegisterOracleDDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBOracleDDEngine);
-end;
-
-procedure RegisterPostgreSQLDDengine;
-begin
-  RegisterDictionaryEngine(TSQLDBPostGreSQLDDEngine);
-end;
-
-procedure RegisterSQLite3DDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBSQLite3DDEngine);
-end;
-
-procedure RegisterODBCDDengine;
-begin
-  RegisterDictionaryEngine(TSQLDBODBCDDEngine);
-end;
-
-procedure RegisterMSSQLDDEngine;
-begin
-  RegisterDictionaryEngine(TSQLDBMSSQLDDEngine);
-end;
-
+procedure RegisterMSSQLDDEngine:
+    RegisterDictionaryEngine ( TSQLDBMSSQLDDEngine )
 
 { TSQLDBMySql40DDEngine }
 
-class function TSQLDBMySql40DDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected]
-end;
-
+class function TSQLDBMySql40DDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected ]
 
 { TSQLDBMySql41DDEngine }
 
-class function TSQLDBMySql41DDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected]
-end;
+class function TSQLDBMySql41DDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected ]
 
 { TSQLDBMySql5DDEngine }
 
-class function TSQLDBMySql5DDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected]
-end;
+class function TSQLDBMySql5DDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected ]
 
 { TSQLDBMySql51DDEngine }
 
-class function TSQLDBMySql51DDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected]
-end;
+class function TSQLDBMySql51DDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected ]
 
 { TSQLDBMySql55DDEngine }
 
-class function TSQLDBMySql55DDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected]
-end;
+class function TSQLDBMySql55DDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected ]
 
 { TSQLDBMySql56DDEngine }
 
-class function TSQLDBMySql56DDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected]
-end;
+class function TSQLDBMySql56DDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected ]
 
 { TSQLDBMySql57DDEngine }
 
-class function TSQLDBMySql57DDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected]
-end;
+class function TSQLDBMySql57DDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected ]
 
 { TSQLDBMySql80DDEngine }
 
-class function TSQLDBMySql80DDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected]
-end;
+class function TSQLDBMySql80DDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected ]
 
 { TSQLDBFBDDEngine }
 
-class function TSQLDBFBDDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected,ecSequences];
-end;
+class function TSQLDBFBDDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected , ecSequences ]
 
 { TSQLDBOracleDDEngine }
 
-class function TSQLDBOracleDDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected,ecSequences];
-end;
+class function TSQLDBOracleDDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected , ecSequences ]
 
 { TSQLDBPostGreSQLDDEngine }
 
-class function TSQLDBPostGreSQLDDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected,ecSequences];
-end;
+class function TSQLDBPostGreSQLDDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected , ecSequences ]
 
 { TSQLDBSQLite3DDEngine }
 
-class function TSQLDBSQLite3DDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected];
-end;
+class function TSQLDBSQLite3DDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected ]
 
 { TSQLDBODBCDDEngine }
 
-class function TSQLDBODBCDDEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected];
-end;
+class function TSQLDBODBCDDEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected ]
 
 { TFPDDMSSQLEngine }
 
-class function TFPDDMSSQLEngine.EngineCapabilities: TFPDDEngineCapabilities;
-begin
-  Result:=inherited EngineCapabilities;
-  Result:=Result+[ecRowsAffected,ecSequences];
-end;
-
+class function TFPDDMSSQLEngine . EngineCapabilities : TFPDDEngineCapabilities:
+    Result := inherited EngineCapabilities
+    Result := Result + [ ecRowsAffected , ecSequences ]
 
 end.
-

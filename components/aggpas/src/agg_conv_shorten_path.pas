@@ -23,69 +23,47 @@
 // 26.02.2006-Milano: Unit port establishment
 //
 { agg_conv_shorten_path.pas }
-unit
- agg_conv_shorten_path ;
+unit agg_conv_shorten_path
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_conv_adaptor_vcgen ,
- agg_vcgen_vertex_sequence ,
- agg_vertex_source ;
+uses agg_basics , agg_conv_adaptor_vcgen , agg_vcgen_vertex_sequence , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- conv_shorten_path = object(conv_adaptor_vcgen )
-   the_generator : vcgen_vertex_sequence;
+    conv_shorten_path = object ( conv_adaptor_vcgen ):
+        the_generator : vcgen_vertex_sequence
 
-   constructor Construct(vs : vertex_source_ptr );
-   destructor  Destruct; virtual;
+        constructor Construct ( vs : vertex_source_ptr )
+        destructor Destruct; virtual;
+        procedure shorten_ ( s : double )
+        function _shorten : double
 
-   procedure shorten_(s : double );
-   function  _shorten : double;
+    { GLOBAL PROCEDURES }
 
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor conv_shorten_path.Construct;
-begin
- the_generator.Construct;
+constructor conv_shorten_path . Construct:
+    the_generator . Construct
 
- inherited Construct(vs ,@the_generator );
-
-end;
+    inherited Construct ( vs , @ the_generator )
 
 { DESTRUCT }
-destructor conv_shorten_path.Destruct;
-begin
- inherited Destruct;
+destructor conv_shorten_path . Destruct:
+    inherited Destruct
 
- the_generator.Destruct;
-
-end;
+    the_generator . Destruct
 
 { SHORTEN_ }
-procedure conv_shorten_path.shorten_;
-begin
- the_generator.shorten_(s );
-
-end;
+procedure conv_shorten_path . shorten_:
+    the_generator . shorten_ ( s )
 
 { _SHORTEN }
-function conv_shorten_path._shorten;
-begin
- result:=the_generator._shorten;
+function conv_shorten_path . _shorten:
+    result := the_generator . _shorten
 
-end;
-
-END.
-
+end.

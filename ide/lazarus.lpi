@@ -1310,6 +1310,11 @@
         <UnitName Value="ProjectDescriptorTypes"/>
       </Unit>
       <Unit>
+        <Filename Value="offsidepascal.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="OffsidePascal"/>
+      </Unit>
+      <Unit>
         <Filename Value="exttoolside.pas"/>
         <IsPartOfProject Value="True"/>
         <UnitName Value="ExtToolsIDE"/>

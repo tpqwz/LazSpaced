@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import offside_pascal
+
+root = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(
+    os.path.join(os.path.dirname(os.path.realpath(__file__)), "..")
+)
+raise SystemExit(offside_pascal.space_tree(root))

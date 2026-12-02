@@ -22,122 +22,98 @@ the GNU General Public License Version 2 or later (the "GPL")
 See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
-unit frBlankLines;
+unit frBlankLines
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, Math,
-  StdCtrls, Spin,
-  IDEOptionsIntf, IDEOptEditorIntf;
-
+uses Classes , Math , StdCtrls , Spin , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfBlankLines }
+    { TfBlankLines }
 
-  TfBlankLines = class(TAbstractIDEOptionsEditor)
-    Label1: TLabel;
-    eNumReturnsAfterFinalEnd: TSpinEdit;
-    cbRemoveConsecutiveBlankLines: TCheckBox;
-    edtMaxConsecutiveBlankLines: TSpinEdit;
-    Label2: TLabel;
-    gbRemoveBlankLines: TGroupBox;
-    cbRemoveBlockBlankLines: TCheckBox;
-    cbRemoveBlankLinesAfterProcHeader: TCheckBox;
-    cbRemoveVarBlankLines: TCheckBox;
-    edtLinesBeforeProcedure: TSpinEdit;
-    Label3: TLabel;
-    Label4: TLabel;
-    edtMaxBlankLinesInSection: TSpinEdit;
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfBlankLines = class ( TAbstractIDEOptionsEditor ):
+        Label1 : TLabel
+        eNumReturnsAfterFinalEnd : TSpinEdit
+        cbRemoveConsecutiveBlankLines : TCheckBox
+        edtMaxConsecutiveBlankLines : TSpinEdit
+        Label2 : TLabel
+        gbRemoveBlankLines : TGroupBox
+        cbRemoveBlockBlankLines : TCheckBox
+        cbRemoveBlankLinesAfterProcHeader : TCheckBox
+        cbRemoveVarBlankLines : TCheckBox
+        edtLinesBeforeProcedure : TSpinEdit
+        Label3 : TLabel
+        Label4 : TLabel
+        edtMaxBlankLinesInSection : TSpinEdit
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , JcfUIConsts , JcfIdeRegister
 
-constructor TfBlankLines.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_BLANK_LINES;
-end;
+constructor TfBlankLines . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_BLANK_LINES;
 
-function TfBlankLines.GetTitle: String;
-begin
-  Result := lisBLBlankLines;
-end;
+function TfBlankLines . GetTitle : String:
+    Result := lisBLBlankLines
 
-procedure TfBlankLines.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  gbRemoveBlankLines.Caption := lisBLRemoveBlankLines;
-  cbRemoveVarBlankLines.Caption := lisBLInProcedureVarSection;
-  cbRemoveBlankLinesAfterProcHeader.Caption := lisBLAfterProcedureHeader;
-  cbRemoveBlockBlankLines.Caption := lisBLAtStartAndEndOfBeginEndBlock;
-  Label4.Caption := lisBLMaxConsecutiveBlankLinesBeforeRemoval;
+procedure TfBlankLines . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    gbRemoveBlankLines . Caption := lisBLRemoveBlankLines
+    cbRemoveVarBlankLines . Caption := lisBLInProcedureVarSection
+    cbRemoveBlankLinesAfterProcHeader . Caption := lisBLAfterProcedureHeader
+    cbRemoveBlockBlankLines . Caption := lisBLAtStartAndEndOfBeginEndBlock
+    Label4 . Caption := lisBLMaxConsecutiveBlankLinesBeforeRemoval
 
-  Label1.Caption := lisBLNumberOfReturnsAfterTheUnitsFinalEnd;
-  cbRemoveConsecutiveBlankLines.Caption := lisBLRemoveConsecutiveBlankLines;
-  Label2.Caption := lisBLMaxConsecutiveBlankLinesAnywhere;
-  Label3.Caption := lisBLLinesBeforeProcedure;
-  JCFOptionsFrameDialogs[JCFOptionBlankLines] := Self;
-end;
+    Label1 . Caption := lisBLNumberOfReturnsAfterTheUnitsFinalEnd
+    cbRemoveConsecutiveBlankLines . Caption := lisBLRemoveConsecutiveBlankLines
+    Label2 . Caption := lisBLMaxConsecutiveBlankLinesAnywhere
+    Label3 . Caption := lisBLLinesBeforeProcedure
+    JCFOptionsFrameDialogs [ JCFOptionBlankLines ] := Self
 
-procedure TfBlankLines.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    cbRemoveVarBlankLines.Checked   := RemoveVarBlankLines;
-    cbRemoveBlankLinesAfterProcHeader.Checked := RemoveProcHeaderBlankLines;
-    cbRemoveBlockBlankLines.Checked := RemoveBlockBlankLines;
+procedure TfBlankLines . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        cbRemoveVarBlankLines . Checked := RemoveVarBlankLines
+        cbRemoveBlankLinesAfterProcHeader . Checked := RemoveProcHeaderBlankLines
+        cbRemoveBlockBlankLines . Checked := RemoveBlockBlankLines
 
-    eNumReturnsAfterFinalEnd.Value := NumReturnsAfterFinalEnd;
+        eNumReturnsAfterFinalEnd . Value := NumReturnsAfterFinalEnd
 
-    cbRemoveConsecutiveBlankLines.Checked := RemoveConsecutiveBlankLines;
-    edtMaxConsecutiveBlankLines.Value     := MaxConsecutiveBlankLines;
-    edtMaxBlankLinesInSection.Value := MaxBlankLinesInSection;
+        cbRemoveConsecutiveBlankLines . Checked := RemoveConsecutiveBlankLines
+        edtMaxConsecutiveBlankLines . Value := MaxConsecutiveBlankLines
+        edtMaxBlankLinesInSection . Value := MaxBlankLinesInSection
 
-    edtLinesBeforeProcedure.Value := LinesBeforeProcedure;
-  end;
-end;
+        edtLinesBeforeProcedure . Value := LinesBeforeProcedure
 
-procedure TfBlankLines.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    RemoveVarBlankLines   := cbRemoveVarBlankLines.Checked;
-    RemoveProcHeaderBlankLines := cbRemoveBlankLinesAfterProcHeader.Checked;
-    RemoveBlockBlankLines := cbRemoveBlockBlankLines.Checked;
+procedure TfBlankLines . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        RemoveVarBlankLines := cbRemoveVarBlankLines . Checked
+        RemoveProcHeaderBlankLines := cbRemoveBlankLinesAfterProcHeader . Checked
+        RemoveBlockBlankLines := cbRemoveBlockBlankLines . Checked
 
-    NumReturnsAfterFinalEnd := eNumReturnsAfterFinalEnd.Value;
+        NumReturnsAfterFinalEnd := eNumReturnsAfterFinalEnd . Value
 
-    RemoveConsecutiveBlankLines := cbRemoveConsecutiveBlankLines.Checked;
-    // this value is always at least 2
-    MaxConsecutiveBlankLines    := Max(edtMaxConsecutiveBlankLines.Value, 2);
-    MaxBlankLinesInSection := edtMaxBlankLinesInSection.Value;
+        RemoveConsecutiveBlankLines := cbRemoveConsecutiveBlankLines . Checked
+        // this value is always at least 2
+        MaxConsecutiveBlankLines := Max ( edtMaxConsecutiveBlankLines . Value , 2 )
+        MaxBlankLinesInSection := edtMaxBlankLinesInSection . Value
 
+        LinesBeforeProcedure := edtLinesBeforeProcedure . Value
 
-    LinesBeforeProcedure := edtLinesBeforeProcedure.Value;
-  end;
-end;
-
-class function TfBlankLines.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfBlankLines . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfBlankLines, JCFOptionBlankLines, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfBlankLines , JCFOptionBlankLines , JCFOptionClarify )
 end.

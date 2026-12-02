@@ -27,62 +27,57 @@
                But note that heaptrc does not work with cmem so comment it out
                while testing/debugging.
 }
-unit WaitForUnit1;
+unit WaitForUnit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Buttons,
-  StdCtrls, LCLProc;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , Buttons , StdCtrls , LCLProc
 
 type
 
-  { TBaseThread }
+    { TBaseThread }
 
-  TBaseThread = class(TThread)
-  public
-    procedure Log(const Msg: string; AppendLineEnd: boolean = true);
-  end;
+    TBaseThread = class ( TThread ):
+        public
+        procedure Log ( const Msg : string ; AppendLineEnd : boolean = true )
 
-  { TThreadA }
+    { TThreadA }
 
-  TThreadA = class(TBaseThread)
-  public
-    WaitForB: PRtlEvent;
-    procedure Execute; override;
-  end;
+    TThreadA = class ( TBaseThread ):
+        public
+        WaitForB : PRtlEvent
+        procedure Execute; override;
 
-  { TThreadB }
+    { TThreadB }
 
-  TThreadB = class(TBaseThread)
-  private
-    FCounter: integer;
-  public
-    procedure Execute; override;
-    property Counter: integer read FCounter write FCounter;
-  end;
+    TThreadB = class ( TBaseThread ):
+        private
+        FCounter : integer
+        public
+        procedure Execute; override;
+        property Counter : integer read FCounter write FCounter
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    Button1: TButton;
-    Memo1: TMemo;
-    procedure Button1Click(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
-  private
-    ACriticalSection: TRTLCriticalSection;
-    MsgText: string;
-    procedure AddMessage;
-  public
-    ThreadA: TThreadA;
-    ThreadB: TThreadB;
-  end;
+    TForm1 = class ( TForm ):
+        Button1 : TButton
+        Memo1 : TMemo
+        procedure Button1Click ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        procedure FormDestroy ( Sender : TObject )
+        private
+        ACriticalSection : TRTLCriticalSection
+        MsgText : string
+        procedure AddMessage
+        public
+        ThreadA : TThreadA
+        ThreadB : TThreadB
 
 var
-  Form1: TForm1; 
+    Form1 : TForm1
 
 implementation
 
@@ -90,78 +85,60 @@ implementation
 
 { TForm1 }
 
-procedure TForm1.Button1Click(Sender: TObject);
-begin
-  if ThreadA=nil then
-    ThreadA:=TThreadA.Create(false);
-end;
+procedure TForm1 . Button1Click ( Sender : TObject ):
+    if ThreadA = nil then:
+        ThreadA := TThreadA . Create ( false )
 
-procedure TForm1.FormCreate(Sender: TObject);
-begin
-  InitCriticalSection(ACriticalSection);
-end;
+procedure TForm1 . FormCreate ( Sender : TObject ):
+    InitCriticalSection ( ACriticalSection )
 
-procedure TForm1.FormDestroy(Sender: TObject);
-begin
-  DoneCriticalsection(ACriticalSection);
-end;
+procedure TForm1 . FormDestroy ( Sender : TObject ):
+    DoneCriticalsection ( ACriticalSection )
 
-procedure TForm1.AddMessage;
-begin
-  Memo1.Lines.Text:=MsgText;
-end;
+procedure TForm1 . AddMessage:
+    Memo1 . Lines . Text := MsgText
 
 { TThreadA }
 
-procedure TThreadA.Execute;
-begin
-  Form1.ThreadB:=TThreadB.Create(false);
-  // create event
-  WaitForB:=RTLEventCreate;
-  while not Application.Terminated do begin
-    Log('A: wait for B ...');
-    // wait infinitely (until B wakes A)
-    RtlEventWaitFor(WaitForB);
-    Log('A: ThreadB.Counter='+IntToStr(Form1.ThreadB.Counter));
-  end;
-end;
+procedure TThreadA . Execute:
+    Form1 . ThreadB := TThreadB . Create ( false )
+    // create event
+    WaitForB := RTLEventCreate
+    while not Application . Terminated do:
+        Log ( 'A: wait for B ...' )
+        // wait infinitely (until B wakes A)
+        RtlEventWaitFor ( WaitForB )
+        Log ( 'A: ThreadB.Counter=' + IntToStr ( Form1 . ThreadB . Counter ) )
 
 { TThreadB }
 
-procedure TThreadB.Execute;
-var
-  i: Integer;
-begin
-  Counter:=0;
-  while not Application.Terminated do begin
-    Log('B: Working ...');
-    for i:=1 to 5 do begin
-      Sleep(300);
-      Log('.....  ',false);
-    end;
-    Log('');
-    Counter := Counter + 1;
-    Log('B: Wake A');
-    // wake A
-    RtlEventSetEvent(Form1.ThreadA.WaitForB);
-  end;
-end;
+procedure TThreadB . Execute:
+    var
+        i : Integer
+    Counter := 0
+    while not Application . Terminated do:
+        Log ( 'B: Working ...' )
+        for i := 1 to 5 do:
+            Sleep ( 300 )
+            Log ( '..... ' , false )
+        Log ( '' )
+        Counter := Counter + 1
+        Log ( 'B: Wake A' )
+        // wake A
+        RtlEventSetEvent ( Form1 . ThreadA . WaitForB )
 
 { TBaseThread }
 
-procedure TBaseThread.Log(const Msg: string; AppendLineEnd: boolean);
-var
-  s: String;
-begin
-  EnterCriticalsection(Form1.ACriticalSection);
-  s:=Msg;
-  if AppendLineEnd then
-    s:=s+LineEnding;
-  dbgout(s);
-  Form1.MsgText:=Form1.MsgText+s;
-  Synchronize(@Form1.AddMessage);
-  LeaveCriticalsection(Form1.ACriticalSection);
-end;
+procedure TBaseThread . Log ( const Msg : string ; AppendLineEnd : boolean ):
+    var
+        s : String
+    EnterCriticalsection ( Form1 . ACriticalSection )
+    s := Msg
+    if AppendLineEnd then:
+        s := s + LineEnding
+    dbgout ( s )
+    Form1 . MsgText := Form1 . MsgText + s
+    Synchronize ( @ Form1 . AddMessage )
+    LeaveCriticalsection ( Form1 . ACriticalSection )
 
 end.
-

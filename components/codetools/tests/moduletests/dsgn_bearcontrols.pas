@@ -2,220 +2,179 @@
   Simple components for testing the RTTI capabilities of codetools
 
 }
-unit Dsgn_BearControls;
+unit Dsgn_BearControls
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
 
-  { TBearComponent }
+    { TBearComponent }
 
-  TBearComponent = class(TComponent)
+    TBearComponent = class ( TComponent ):
 
-  end;
+    TBearCaption = type string
 
-  TBearCaption = type string;
+    { TBearControl }
 
-  { TBearControl }
+    TBearControl = class ( TBearComponent ):
+        private
+        FCaption : TBearCaption
+        FControls : TFPList
+        // list of TBearControl
+        FHeight : integer
+        FLeft : integer
+        FParent : TBearControl
+        FTop : integer
+        FVisible : boolean
+        FWidth : integer
+        function GetControlCount : integer
+        function GetControls ( Index : integer ) : TBearControl
+        procedure SetParent ( const AValue : TBearControl )
+        procedure SetVisible ( const AValue : boolean )
+        protected
+        procedure GetChildren ( Proc : TGetChildProc ; Root : TComponent ); override;
+        procedure Notification ( AComponent : TComponent ; Operation : TOperation ); override;
+        procedure SetParentComponent ( Value : TComponent ); override;
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        function GetParentComponent : TComponent; override;
+        function IsParentOf ( AControl : TBearControl ) : boolean
+        function HasParent : Boolean; override;
+        property Caption : TBearCaption read FCaption write FCaption
+        property ControlCount : integer read GetControlCount
+        property Controls [ Index : integer ] : TBearControl read GetControls
+        property Height : integer read FHeight write FHeight
+        property Left : integer read FLeft write FLeft
+        property Parent : TBearControl read FParent write SetParent
+        property Top : integer read FTop write FTop
+        property Visible : boolean read FVisible write SetVisible
+        property Width : integer read FWidth write FWidth
 
-  TBearControl = class(TBearComponent)
-  private
-    FCaption: TBearCaption;
-    FControls: TFPList; // list of TBearControl
-    FHeight: integer;
-    FLeft: integer;
-    FParent: TBearControl;
-    FTop: integer;
-    FVisible: boolean;
-    FWidth: integer;
-    function GetControlCount: integer;
-    function GetControls(Index: integer): TBearControl;
-    procedure SetParent(const AValue: TBearControl);
-    procedure SetVisible(const AValue: boolean);
-  protected
-    procedure GetChildren(Proc: TGetChildProc; Root: TComponent); override;
-    procedure Notification(AComponent: TComponent; Operation: TOperation);
-      override;
-    procedure SetParentComponent(Value: TComponent); override;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-    function GetParentComponent: TComponent; override;
-    function IsParentOf(AControl: TBearControl): boolean;
-    function HasParent: Boolean; override;
-    property Caption: TBearCaption read FCaption write FCaption;
-    property ControlCount: integer read GetControlCount;
-    property Controls[Index: integer]: TBearControl read GetControls;
-    property Height: integer read FHeight write FHeight;
-    property Left: integer read FLeft write FLeft;
-    property Parent: TBearControl read FParent write SetParent;
-    property Top: integer read FTop write FTop;
-    property Visible: boolean read FVisible write SetVisible;
-    property Width: integer read FWidth write FWidth;
-  end;
+    { TBearCustomForm }
 
-  { TBearCustomForm }
+    TBearCustomForm = class ( TBearControl ):
 
-  TBearCustomForm = class(TBearControl)
+    { TBearForm }
 
-  end;
+    TBearForm = class ( TBearCustomForm ):
+        published
+        property Caption
+        property Height
+        property Left
+        property Top
+        property Visible
+        property Width
 
-  { TBearForm }
+    { TBearCustomLabel }
 
-  TBearForm = class(TBearCustomForm)
-  published
-    property Caption;
-    property Height;
-    property Left;
-    property Top;
-    property Visible;
-    property Width;
-  end;
+    TBearCustomLabel = class ( TBearControl ):
 
-  { TBearCustomLabel }
+    { TBearLabel }
 
-  TBearCustomLabel = class(TBearControl)
+    TBearLabel = class ( TBearCustomLabel ):
+        published
+        property Caption
+        property Height
+        property Left
+        property Top
+        property Visible
+        property Width
 
-  end;
+    { TBearCustomPanel }
 
-  { TBearLabel }
+    TBearCustomPanel = class ( TBearControl ):
+        private
+        FBevelWidth : word
+        public
+        property BevelWidth : word read FBevelWidth write FBevelWidth
 
-  TBearLabel = class(TBearCustomLabel)
-  published
-    property Caption;
-    property Height;
-    property Left;
-    property Top;
-    property Visible;
-    property Width;
-  end;
+    { TBearPanel }
 
-  { TBearCustomPanel }
-
-  TBearCustomPanel = class(TBearControl)
-  private
-    FBevelWidth: word;
-  public
-    property BevelWidth: word read FBevelWidth write FBevelWidth;
-  end;
-
-  { TBearPanel }
-
-  TBearPanel = class(TBearCustomPanel)
-  published
-    property BevelWidth;
-    property Height;
-    property Left;
-    property Top;
-    property Visible;
-    property Width;
-  end;
+    TBearPanel = class ( TBearCustomPanel ):
+        published
+        property BevelWidth
+        property Height
+        property Left
+        property Top
+        property Visible
+        property Width
 
 implementation
 
 { TBearControl }
 
-function TBearControl.GetControlCount: integer;
-begin
-  Result:=FControls.Count;
-end;
+function TBearControl . GetControlCount : integer:
+    Result := FControls . Count
 
-function TBearControl.GetControls(Index: integer): TBearControl;
-begin
-  Result:=TBearControl(FControls[Index]);
-end;
+function TBearControl . GetControls ( Index : integer ) : TBearControl:
+    Result := TBearControl ( FControls [ Index ] )
 
-procedure TBearControl.SetParent(const AValue: TBearControl);
-begin
-  if FParent=AValue then Exit;
-  if AValue=Self then
-    raise Exception.Create('TBearControl.SetParent Self');
-  if (AValue<>nil) and IsParentOf(AValue) then
-    raise Exception.Create('TBearControl.SetParent cycle');
-  if FParent<>nil then
-    FParent.FControls.Remove(Self);
-  FParent:=AValue;
-  if FParent<>nil then begin
-    FParent.FControls.Add(Self);
-    FreeNotification(FParent);
-  end;
-end;
+procedure TBearControl . SetParent ( const AValue : TBearControl ):
+    if FParent = AValue then:
+        Exit
+    if AValue = Self then:
+        raise Exception . Create ( 'TBearControl.SetParent Self' )
+    if ( AValue <> nil ) and IsParentOf ( AValue ) then:
+        raise Exception . Create ( 'TBearControl.SetParent cycle' )
+    if FParent <> nil then:
+        FParent . FControls . Remove ( Self )
+    FParent := AValue
+    if FParent <> nil then:
+        FParent . FControls . Add ( Self )
+        FreeNotification ( FParent )
 
-procedure TBearControl.SetVisible(const AValue: boolean);
-begin
-  if FVisible=AValue then Exit;
-  FVisible:=AValue;
-end;
+procedure TBearControl . SetVisible ( const AValue : boolean ):
+    if FVisible = AValue then:
+        Exit
+    FVisible := AValue
 
-procedure TBearControl.GetChildren(Proc: TGetChildProc; Root: TComponent);
-var
-  I: Integer;
-  Control: TBearControl;
-begin
-  for I := 0 to ControlCount-1 do
-  begin
-    Control := Controls[i];
-    if Control.Owner = Root then Proc(Control);
-  end;
-end;
+procedure TBearControl . GetChildren ( Proc : TGetChildProc ; Root : TComponent ):
+    var
+        I : Integer
+        Control : TBearControl
+    for I := 0 to ControlCount - 1 do:
+        Control := Controls [ i ]
+        if Control . Owner = Root then:
+            Proc ( Control )
 
-procedure TBearControl.SetParentComponent(Value: TComponent);
-begin
-  if Value is TBearControl then
-    Parent:=TBearControl(Value);
-end;
+procedure TBearControl . SetParentComponent ( Value : TComponent ):
+    if Value is TBearControl then:
+        Parent := TBearControl ( Value )
 
-procedure TBearControl.Notification(AComponent: TComponent;
-  Operation: TOperation);
-begin
-  inherited Notification(AComponent, Operation);
-  if Operation=opRemove then
-  begin
-    if AComponent=FParent then
-      FParent:=nil
-    else
-      FControls.Remove(AComponent);
-  end;
-end;
+procedure TBearControl . Notification ( AComponent : TComponent ; Operation : TOperation ):
+    inherited Notification ( AComponent , Operation )
+    if Operation = opRemove then:
+        if AComponent = FParent then:
+            FParent := nil
+        else:
+            FControls . Remove ( AComponent )
 
-constructor TBearControl.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FControls:=TFPList.Create;
-end;
+constructor TBearControl . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FControls := TFPList . Create
 
-destructor TBearControl.Destroy;
-begin
-  Parent:=nil;
-  FreeAndNil(FControls);
-  inherited Destroy;
-end;
+destructor TBearControl . Destroy:
+    Parent := nil
+    FreeAndNil ( FControls )
+    inherited Destroy
 
-function TBearControl.GetParentComponent: TComponent;
-begin
-  Result:=Parent;
-end;
+function TBearControl . GetParentComponent : TComponent:
+    Result := Parent
 
-function TBearControl.IsParentOf(AControl: TBearControl): boolean;
-begin
-  Result := False;
-  while Assigned(AControl) do
-  begin
-    AControl := AControl.Parent;
-    if Self = AControl then
-      Exit(True);
-  end;
-end;
+function TBearControl . IsParentOf ( AControl : TBearControl ) : boolean:
+    Result := False
+    while Assigned ( AControl ) do:
+        AControl := AControl . Parent
+        if Self = AControl then:
+            Exit ( True )
 
-function TBearControl.HasParent: Boolean;
-begin
-  Result:=Parent<>nil;
-end;
+function TBearControl . HasParent : Boolean:
+    Result := Parent <> nil
 
 end.
-

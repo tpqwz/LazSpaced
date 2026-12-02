@@ -1,4 +1,4 @@
-unit Delay;
+unit Delay
 
 { AFS 14 Jan 2K
  abstraction of timer mechanism
@@ -56,111 +56,95 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils,
-  ExtCtrls;
+uses SysUtils , ExtCtrls
 
 type
-  TProcedure = procedure(var pbTryAgain: boolean);
-  TObjectProcedure = procedure(var pbTryAgain: boolean) of object;
+    TProcedure = procedure ( var pbTryAgain : boolean )
+    TObjectProcedure = procedure ( var pbTryAgain : boolean ) of object
 
-  TDelay = class(TObject)
-  private
-    fiDelay: integer;
+    TDelay = class ( TObject ):
+        private
+        fiDelay : integer
 
-    // can call a proc, or a proc on an object (or both)
-    fcProc: TProcedure;
-    fcObjectProc: TObjectProcedure;
+        // can call a proc, or a proc on an object (or both)
+        fcProc : TProcedure
+        fcObjectProc : TObjectProcedure
 
-    fcTimer: TTimer;
-    fbDone: boolean;
+        fcTimer : TTimer
+        fbDone : boolean
 
-    procedure DoItNow(Sender: TObject);
-  public
-    constructor Create;
-    destructor Destroy; override;
+        procedure DoItNow ( Sender : TObject )
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure DoItSoon
 
-    procedure DoItSoon;
+        { how long to delay in Miliseconds}
+        property Delay : integer Read fiDelay Write fiDelay
 
-    { how long to delay in Miliseconds}
-    property Delay: integer Read fiDelay Write fiDelay;
+        { done yet? }
+        property Done : boolean Read fbDone
 
-    { done yet? }
-    property Done: boolean Read fbDone;
-
-    { proc to call }
-    property Proc: TProcedure Read fcProc Write fcProc;
-    property objectProc: TobjectProcedure Read fcObjectProc Write fcObjectProc;
-  end;
-
+        { proc to call }
+        property Proc : TProcedure Read fcProc Write fcProc
+        property objectProc : TobjectProcedure Read fcObjectProc Write fcObjectProc
 
 implementation
 
 const
-  // default of 100ms = 1/0 second
-  DEFAULT_DELAY = 100;
+    // default of 100ms = 1/0 second
+    DEFAULT_DELAY = 100
 
-{ TDelay }
-constructor TDelay.Create;
-begin
-  inherited;
+    { TDelay }
+constructor TDelay . Create:
+    inherited
 
-  fcTimer := nil; // create the timer when needed
-  fcProc  := nil;
-  fcObjectProc := nil;
+    fcTimer := nil
+    // create the timer when needed
+    fcProc := nil
+    fcObjectProc := nil
 
-  fiDelay := DEFAULT_DELAY; // default 1/2 sec
-  fbDone  := False;
-end;
+    fiDelay := DEFAULT_DELAY
+    // default 1/2 sec
+    fbDone := False
 
-destructor TDelay.Destroy;
-begin
-  FreeAndNil(fcTimer);
-  inherited;
-end;
+destructor TDelay . Destroy:
+    FreeAndNil ( fcTimer )
+    inherited
 
+procedure TDelay . DoItNow ( Sender : TObject ):
+    var
+        lbDoAgain : boolean
+    Assert ( fcTimer <> nil )
 
-procedure TDelay.DoItNow(Sender: TObject);
-var
-  lbDoAgain: boolean;
-begin
-  Assert(fcTimer <> nil);
+    lbDoAgain := False
+    // disable until finished
+    fcTimer . Enabled := False
 
-  lbDoAgain := False;
-  // disable until finished
-  fcTimer.Enabled := False;
+    if Assigned ( fcProc ) then:
+        fcProc ( lbDoAgain )
+    if assigned ( fcObjectProc ) then:
+        fcObjectProc ( lbDoAgain )
 
-  if Assigned(fcProc) then
-    fcProc(lbDoAgain);
-  if assigned(fcObjectProc) then
-    fcObjectProc(lbDoAgain);
+    //FreeAndNil(fcTimer); this causes problems in IDE plug-ins
 
-  //FreeAndNil(fcTimer); this causes problems in IDE plug-ins
+    // stop unless the proc called raised the falg
+    if lbDoAgain then:
+        // restart
+        fcTimer . Enabled := True
+    else:
+        fbDone := True
+        { no longer timing }
+        fcTimer . OnTimer := nil
 
-  // stop unless the proc called raised the falg
-  if lbDoAgain then
-  begin
-    // restart
-    fcTimer.Enabled := True;
-  end
-  else
-  begin
-    fbDone := True;
-      { no longer timing }
-    fcTimer.OnTimer := nil;
-  end;
-end;
+procedure TDelay . DoItSoon:
+    // need a timer now
+    if fcTimer = nil then:
+        fcTimer := TTimer . Create ( nil )
 
-procedure TDelay.DoItSoon;
-begin
-  // need a timer now 
-  if fcTimer = nil then
-    fcTimer := TTimer.Create(nil);
-
-  fcTimer.Interval := fiDelay;
-  fcTimer.OnTimer := DoItNow;
-  fcTimer.Enabled := True;
-  fbDone := False;
-end;
+    fcTimer . Interval := fiDelay
+    fcTimer . OnTimer := DoItNow
+    fcTimer . Enabled := True
+    fbDone := False
 
 end.

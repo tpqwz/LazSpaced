@@ -30,96 +30,70 @@
   Abstract:
     Registration of the FCL components used by the IDE.
 }
-unit PkgRegisterBase;
+unit PkgRegisterBase
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  LazarusPackageIntf,
-{$ifdef mswindows}
-  ServiceManager,
-{$endif}
-  Classes, SysUtils, Process, DB, BufDataset, csvdataset, fpjsondataset, SimpleIPC, XMLConf, EventLog,
-  UTF8Process, ComponentEditors;
+uses LazarusPackageIntf , {$ifdef mswindows} ServiceManager , {$endif} Classes , SysUtils , Process , DB , BufDataset , csvdataset , fpjsondataset , SimpleIPC , XMLConf , EventLog , UTF8Process , ComponentEditors
 
-procedure RegisterFCLBaseComponents;
-procedure RegisterLazUtilsComponents;
+procedure RegisterFCLBaseComponents
+procedure RegisterLazUtilsComponents
 
 implementation
 
 type
-  TDatasetRequirements = class(TComponentRequirements)
-    procedure RequiredUnits(Units: TStrings); override;
-  end;
+    TDatasetRequirements = class ( TComponentRequirements ):
+        procedure RequiredUnits ( Units : TStrings ); override;
 
-procedure TDatasetRequirements.RequiredUnits(Units: TStrings);
-begin
-  { the DB unit is nearly always required for working comfortably with datasets }
-  Units.Add('DB');
-end;
+procedure TDatasetRequirements . RequiredUnits ( Units : TStrings ):
+    { the DB unit is nearly always required for working comfortably with datasets }
+    Units . Add ( 'DB' )
 
-procedure RegisterDB;
-begin                                                   // this bites dbflaz
-  RegisterComponents('Data Access',[TDatasource, TBufDataset, TCSVDataset, TJSONDataset]);
-  RegisterComponentRequirements([TBufDataset, TCSVDataset], TDatasetRequirements);
-end;
+procedure RegisterDB:
+    // this bites dbflaz
+    RegisterComponents ( 'Data Access' , [ TDatasource , TBufDataset , TCSVDataset , TJSONDataset ] )
+    RegisterComponentRequirements ( [ TBufDataset , TCSVDataset ] , TDatasetRequirements )
 
-procedure RegisterSimpleIPC;
-begin
-  RegisterComponents('System',[TSimpleIPCClient, TSimpleIPCServer]);
-end;
+procedure RegisterSimpleIPC:
+    RegisterComponents ( 'System' , [ TSimpleIPCClient , TSimpleIPCServer ] )
 
-procedure RegisterXMLConf;
-begin
-  RegisterComponents('System',[TXMLConfig]);
-end;
+procedure RegisterXMLConf:
+    RegisterComponents ( 'System' , [ TXMLConfig ] )
 
-procedure RegisterEventLog;
-begin
-  RegisterComponents('System',[TEventLog]);
-end;
+procedure RegisterEventLog:
+    RegisterComponents ( 'System' , [ TEventLog ] )
 
 {$ifdef mswindows}
-procedure RegisterServiceManager;
-begin
-  RegisterComponents('System',[TServiceManager]);
-end;
+procedure RegisterServiceManager:
+    RegisterComponents ( 'System' , [ TServiceManager ] )
 {$endif mswindows}
 
-procedure RegisterProcess;
-begin
-  RegisterComponents('System',[TProcess]);
-end;
+procedure RegisterProcess:
+    RegisterComponents ( 'System' , [ TProcess ] )
 
-procedure RegisterFCLBaseComponents;
-begin
-  RegisterUnit('DB',@RegisterDB);
-  RegisterUnit('SimpleIPC', @RegisterSimpleIPC);
-  RegisterUnit('XMLConf',@RegisterXMLConf);
-  RegisterUnit('EventLog',@RegisterEventLog);
-{$ifdef mswindows}
-  RegisterUnit('ServiceManager',@RegisterServiceManager);
-{$endif mswindows}
-  RegisterUnit('Process',@RegisterProcess);
-end;
+procedure RegisterFCLBaseComponents:
+    RegisterUnit ( 'DB' , @ RegisterDB )
+    RegisterUnit ( 'SimpleIPC' , @ RegisterSimpleIPC )
+    RegisterUnit ( 'XMLConf' , @ RegisterXMLConf )
+    RegisterUnit ( 'EventLog' , @ RegisterEventLog )
+    {$ifdef mswindows}
+    RegisterUnit ( 'ServiceManager' , @ RegisterServiceManager )
+    {$endif mswindows}
+    RegisterUnit ( 'Process' , @ RegisterProcess )
 
-procedure RegisterUTF8Process;
-begin
-  RegisterComponents('System',[TProcessUTF8]);
-end;
+procedure RegisterUTF8Process:
+    RegisterComponents ( 'System' , [ TProcessUTF8 ] )
 
-procedure RegisterLazUtilsComponents;
-begin
-  RegisterUnit('UTF8Process',@RegisterUTF8Process);
-end;
+procedure RegisterLazUtilsComponents:
+    RegisterUnit ( 'UTF8Process' , @ RegisterUTF8Process )
 
 initialization
-  // register package FCL and LazUtils here to avoid pulling in all units
-  // and to keep those package clean of designtime code.
-  RegisterPackage('FCL', @RegisterFCLBaseComponents);
-  RegisterPackage('LazUtils', @RegisterLazUtilsComponents);
+// register package FCL and LazUtils here to avoid pulling in all units
+// and to keep those package clean of designtime code.
+RegisterPackage ( 'FCL' , @ RegisterFCLBaseComponents )
+RegisterPackage ( 'LazUtils' , @ RegisterLazUtilsComponents )
 
 end.
-

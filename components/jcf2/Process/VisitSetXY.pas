@@ -1,4 +1,4 @@
-unit VisitSetXY;
+unit VisitSetXY
 
 { A visitor to set the X and Y coordinates of each token
   based on keeping a running count of the text length and number of newlines }
@@ -32,74 +32,59 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses BaseVisitor;
+uses BaseVisitor
 
 type
-  TVisitSetXY = class(TBaseTreeNodeVisitor)
-  private
-    // running totals of x and Y pos, and count of solid tokens on the line
-    fiX, fiY, fiSolidTokenOnLineIndex: integer;
-    fsFileName: string;
-  public
-    constructor Create; override;
-
-    function VisitSourceToken(const pcToken: TObject): Boolean; override;
-  end;
+    TVisitSetXY = class ( TBaseTreeNodeVisitor ):
+        private
+        // running totals of x and Y pos, and count of solid tokens on the line
+        fiX , fiY , fiSolidTokenOnLineIndex : integer
+        fsFileName : string
+        public
+        constructor Create; override;
+        function VisitSourceToken ( const pcToken : TObject ) : Boolean; override;
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils,
-  JcfMiscFunctions, SourceToken, Tokens;
+{ local }
+uses JcfStringUtils , JcfMiscFunctions , SourceToken , Tokens
 
-constructor TVisitSetXY.Create;
-begin
-  inherited;
-  
-  // text coords start at 1,1
-  fiX := 1;
-  fiY := 1;
-  fiSolidTokenOnLineIndex := 0;
-  fsFileName := '';
-end;
+constructor TVisitSetXY . Create:
+    inherited
 
-function TVisitSetXY.VisitSourceToken(const pcToken: TObject): boolean;
-var
-  lcToken: TSourceToken;
-begin
-  Result := False;
-  lcToken := TSourceToken(pcToken);
+    // text coords start at 1,1
+    fiX := 1
+    fiY := 1
+    fiSolidTokenOnLineIndex := 0
+    fsFileName := ''
+
+function TVisitSetXY . VisitSourceToken ( const pcToken : TObject ) : boolean:
+    var
+        lcToken : TSourceToken
+    Result := False
+    lcToken := TSourceToken ( pcToken )
 
     // track the file name
-  if (fsFileName = '') and (lcToken.FileName <> '') then
-  begin
-    fsFileName := lcToken.FileName;
-  end;
+    if ( fsFileName = '' ) and ( lcToken . FileName <> '' ) then:
+        fsFileName := lcToken . FileName
 
-  // apply file name to all tokens that don't have it
-  if lcToken.FileName = '' then
-  begin
-    lcToken.FileName := fsFileName;
-  end;
-  
+    // apply file name to all tokens that don't have it
+    if lcToken . FileName = '' then:
+        lcToken . FileName := fsFileName
 
+    // track position
+    lcToken . XPosition := fiX
+    lcToken . YPosition := fiY
+    lcToken . SolidTokenOnLineIndex := fiSolidTokenOnLineIndex
 
-  // track position
-  lcToken.XPosition := fiX;
-  lcToken.YPosition := fiY;
-  lcToken.SolidTokenOnLineIndex := fiSolidTokenOnLineIndex;
+    if lcToken . TokenType = ttReturn then:
+        fiSolidTokenOnLineIndex := 0
+    else if ( lcToken . TokenType = ttComment ) and ( Pos ( NativeLineBreak , string ( lcToken . SourceCode ) ) > 0 ) then:
+        fiSolidTokenOnLineIndex := 0
+    else if lcToken . IsSolid then:
+        Inc ( fiSolidTokenOnLineIndex )
 
-  if lcToken.TokenType = ttReturn then
-    fiSolidTokenOnLineIndex := 0
-  else if (lcToken.TokenType = ttComment) and
-    (Pos(NativeLineBreak, string(lcToken.SourceCode)) > 0) then
-    fiSolidTokenOnLineIndex := 0
-  else if lcToken.IsSolid then
-    Inc(fiSolidTokenOnLineIndex);
-
-  // keep count
-  AdvanceTextPos(lcToken.SourceCode, fiX, fiY);
-end;
+    // keep count
+    AdvanceTextPos ( lcToken . SourceCode , fiX , fiY )
 
 end.

@@ -4,278 +4,214 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program perspective ;
-{$mode Delphi}
+program perspective:
+    {$mode Delphi}
+
+    {DEFINE AGG_GRAY8 }
+    {$DEFINE AGG_BGR24 }
+    {DEFINE AGG_RGB24 }
+    {DEFINE AGG_BGRA32 }
+    {DEFINE AGG_RGBA32 }
+    {DEFINE AGG_ARGB32 }
+    {DEFINE AGG_ABGR32 }
+    {DEFINE AGG_RGB565 }
+    {DEFINE AGG_RGB555 }
 
-{DEFINE AGG_GRAY8 }
-{$DEFINE AGG_BGR24 }
-{DEFINE AGG_RGB24 }
-{DEFINE AGG_BGRA32 }
-{DEFINE AGG_RGBA32 }
-{DEFINE AGG_ARGB32 }
-{DEFINE AGG_ABGR32 }
-{DEFINE AGG_RGB565 }
-{DEFINE AGG_RGB555 }
+    uses agg_basics , agg_platform_support , agg_ctrl , agg_rbox_ctrl , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_p , agg_renderer_base , agg_renderer_scanline , agg_render_scanlines , agg_path_storage , agg_bounding_rect , agg_trans_affine , agg_trans_bilinear , agg_trans_perspective , agg_conv_transform , agg_conv_stroke , agg_conv_clip_polygon , agg_ellipse , interactive_polygon_ , parse_lion_ {$I pixel_formats.inc } {$I agg_mode.inc } const flip_y = true
 
-uses
- agg_basics ,
- agg_platform_support ,
+    var
+        g_rasterizer : rasterizer_scanline_aa
+        g_scanline : scanline_p8
 
- agg_ctrl ,
- agg_rbox_ctrl ,
-
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_p ,
+        g_path : path_storage
+        g_colors : array [ 0 .. 99 ] of aggclr
+        g_path_idx : array [ 0 .. 99 ] of unsigned
 
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_render_scanlines ,
+        g_npaths : unsigned
 
- agg_path_storage ,
- agg_bounding_rect ,
- agg_trans_affine ,
- agg_trans_bilinear ,
- agg_trans_perspective , 
- agg_conv_transform ,
- agg_conv_stroke ,
- agg_conv_clip_polygon ,
- agg_ellipse ,
- interactive_polygon_ ,
- parse_lion_
+        g_x1 , g_y1 , g_x2 , g_y2 , g_base_dx , g_base_dy , g_angle , g_scale , g_skew_x , g_skew_y : double
 
-{$I pixel_formats.inc }
-{$I agg_mode.inc }
+        g_nclick : int
 
-const
- flip_y = true;
+    type
+        the_application = object ( platform_support ):
+            m_quad : interactive_polygon
+            m_trans_type : rbox_ctrl
 
-var
- g_rasterizer : rasterizer_scanline_aa;
- g_scanline   : scanline_p8;
-
- g_path     : path_storage;
- g_colors   : array[0..99 ] of aggclr;
- g_path_idx : array[0..99 ] of unsigned;
-
- g_npaths : unsigned;
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
- g_x1 ,g_y1 ,g_x2 ,g_y2 ,
- g_base_dx  ,g_base_dy  ,
- g_angle    ,g_scale    ,
- g_skew_x   ,g_skew_y   : double;
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_up ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
- g_nclick : int;
+        { _PARSE_LION_ }
+    procedure _parse_lion_:
+        g_npaths := parse_lion ( @ g_path , @ g_colors , @ g_path_idx )
 
-type
- the_application = object(platform_support )
-   m_quad       : interactive_polygon;
-   m_trans_type : rbox_ctrl;
+        bounding_rect ( @ g_path , @ g_path_idx , 0 , g_npaths , @ g_x1 , @ g_y1 , @ g_x2 , @ g_y2 )
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+        g_base_dx := ( g_x2 - g_x1 ) / 2.0
+        g_base_dy := ( g_y2 - g_y1 ) / 2.0
 
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
+        g_path . flip_x ( g_x1 , g_x2 )
+        g_path . flip_y ( g_y1 , g_y2 )
 
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_up  (x ,y : int; flags : unsigned ); virtual;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+        m_quad . Construct ( 4 , 5.0 )
+        m_trans_type . Construct ( 420 , 5.0 , 420 + 130.0 , 55.0 , not flip_y_ )
 
-  end;
+        _parse_lion_
 
-{ _PARSE_LION_ }
-procedure _parse_lion_;
-begin
- g_npaths:=parse_lion(@g_path ,@g_colors ,@g_path_idx );
+        m_quad . xn_ptr ( 0 ) ^ := g_x1
+        m_quad . yn_ptr ( 0 ) ^ := g_y1
+        m_quad . xn_ptr ( 1 ) ^ := g_x2
+        m_quad . yn_ptr ( 1 ) ^ := g_y1
+        m_quad . xn_ptr ( 2 ) ^ := g_x2
+        m_quad . yn_ptr ( 2 ) ^ := g_y2
+        m_quad . xn_ptr ( 3 ) ^ := g_x1
+        m_quad . yn_ptr ( 3 ) ^ := g_y2
 
- bounding_rect(@g_path ,@g_path_idx ,0 ,g_npaths ,@g_x1 ,@g_y1 ,@g_x2 ,@g_y2 );
+        m_trans_type . add_item ( 'Bilinear' )
+        m_trans_type . add_item ( 'Perspective' )
+        m_trans_type . cur_item_ ( 0 )
 
- g_base_dx:=(g_x2 - g_x1 ) / 2.0;
- g_base_dy:=(g_y2 - g_y1 ) / 2.0;
+        add_ctrl ( @ m_trans_type )
 
- g_path.flip_x(g_x1 ,g_x2 );
- g_path.flip_y(g_y1 ,g_y2 );
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-end;
+        m_quad . Destruct
+        m_trans_type . Destruct
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+    { ON_INIT }
+    procedure the_application . on_init:
+        var
+            dx , dy : double
 
- m_quad.Construct      (4 ,5.0 );
- m_trans_type.Construct(420 ,5.0 ,420 + 130.0 ,55.0 ,not flip_y_ );
+        dx := _width / 2.0 - ( m_quad . xn_ptr ( 1 ) ^ - m_quad . xn_ptr ( 0 ) ^ ) / 2.0
+        dy := _height / 2.0 - ( m_quad . yn_ptr ( 2 ) ^ - m_quad . yn_ptr ( 0 ) ^ ) / 2.0
 
- _parse_lion_;
+        m_quad . xn_ptr ( 0 ) ^ := m_quad . xn_ptr ( 0 ) ^ + dx
+        m_quad . yn_ptr ( 0 ) ^ := m_quad . yn_ptr ( 0 ) ^ + dy
+        m_quad . xn_ptr ( 1 ) ^ := m_quad . xn_ptr ( 1 ) ^ + dx
+        m_quad . yn_ptr ( 1 ) ^ := m_quad . yn_ptr ( 1 ) ^ + dy
+        m_quad . xn_ptr ( 2 ) ^ := m_quad . xn_ptr ( 2 ) ^ + dx
+        m_quad . yn_ptr ( 2 ) ^ := m_quad . yn_ptr ( 2 ) ^ + dy
+        m_quad . xn_ptr ( 3 ) ^ := m_quad . xn_ptr ( 3 ) ^ + dx
+        m_quad . yn_ptr ( 3 ) ^ := m_quad . yn_ptr ( 3 ) ^ + dy
 
- m_quad.xn_ptr(0 )^:=g_x1;
- m_quad.yn_ptr(0 )^:=g_y1;
- m_quad.xn_ptr(1 )^:=g_x2;
- m_quad.yn_ptr(1 )^:=g_y1;
- m_quad.xn_ptr(2 )^:=g_x2;
- m_quad.yn_ptr(2 )^:=g_y2;
- m_quad.xn_ptr(3 )^:=g_x1;
- m_quad.yn_ptr(3 )^:=g_y2;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pixf : pixel_formats
 
- m_trans_type.add_item ('Bilinear' );
- m_trans_type.add_item ('Perspective' );
- m_trans_type.cur_item_(0 );
+            rb : renderer_base
+            r : renderer_scanline_aa_solid
 
- add_ctrl(@m_trans_type );
+            rgba : aggclr
 
-end;
+            tr_bi : trans_bilinear
+            tr_pe , tr2 : trans_perspective23
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+            trans : conv_transform
 
- m_quad.Destruct;
- m_trans_type.Destruct;
+            ell : ellipse
+            ell_stroke : conv_stroke
+            trans_ell , trans_ell_stroke : conv_transform
 
-end;
+            x , y : double
 
-{ ON_INIT }
-procedure the_application.on_init;
-var
- dx ,dy : double;
+        // Initialize structures
+        pixfmt ( pixf , rbuf_window )
 
-begin
- dx:=_width / 2.0 - (m_quad.xn_ptr(1 )^ - m_quad.xn_ptr(0 )^ ) / 2.0;
- dy:=_height / 2.0 - (m_quad.yn_ptr(2 )^ - m_quad.yn_ptr(0 )^ ) / 2.0;
+        rb . Construct ( @ pixf )
+        r . Construct ( @ rb )
 
- m_quad.xn_ptr(0 )^:=m_quad.xn_ptr(0 )^ + dx;
- m_quad.yn_ptr(0 )^:=m_quad.yn_ptr(0 )^ + dy;
- m_quad.xn_ptr(1 )^:=m_quad.xn_ptr(1 )^ + dx;
- m_quad.yn_ptr(1 )^:=m_quad.yn_ptr(1 )^ + dy;
- m_quad.xn_ptr(2 )^:=m_quad.xn_ptr(2 )^ + dx;
- m_quad.yn_ptr(2 )^:=m_quad.yn_ptr(2 )^ + dy;
- m_quad.xn_ptr(3 )^:=m_quad.xn_ptr(3 )^ + dx;
- m_quad.yn_ptr(3 )^:=m_quad.yn_ptr(3 )^ + dy;
+        rgba . ConstrDbl ( 1 , 1 , 1 )
+        rb . clear ( @ rgba )
 
-end;
+        g_rasterizer . clip_box ( 0 , 0 , _width , _height )
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pixf : pixel_formats;
+        // Perspective rendering
+        if m_trans_type . _cur_item = 0 then:
+            tr_bi . Construct ( g_x1 , g_y1 , g_x2 , g_y2 , m_quad . polygon )
 
- rb : renderer_base;
- r  : renderer_scanline_aa_solid;
+            if tr_bi . is_valid then:
+                // Render transformed lion
+                trans . Construct ( @ g_path , @ tr_bi )
+                render_all_paths ( @ g_rasterizer , @ g_scanline , @ r , @ trans , @ g_colors , @ g_path_idx , g_npaths )
 
- rgba : aggclr;
+                // Render transformed ellipse
+                ell . Construct ( ( g_x1 + g_x2 ) * 0.5 , ( g_y1 + g_y2 ) * 0.5 , ( g_x2 - g_x1 ) * 0.5 , ( g_y2 - g_y1 ) * 0.5 , 200 )
 
- tr_bi : trans_bilinear;
- tr_pe ,
- tr2   : trans_perspective23;
+                ell_stroke . Construct ( @ ell )
+                ell_stroke . width_ ( 3.0 )
+                trans_ell . Construct ( @ ell , @ tr_bi )
 
- trans : conv_transform;
+                trans_ell_stroke . Construct ( @ ell_stroke , @ tr_bi )
 
- ell              : ellipse;
- ell_stroke       : conv_stroke;
- trans_ell        ,
- trans_ell_stroke : conv_transform;
+                g_rasterizer . add_path ( @ trans_ell )
 
- x ,y : double;
+                rgba . ConstrDbl ( 0.5 , 0.3 , 0.0 , 0.3 )
+                r . color_ ( @ rgba )
 
-begin
-// Initialize structures
- pixfmt(pixf ,rbuf_window );
+                render_scanlines ( @ g_rasterizer , @ g_scanline , @ r )
 
- rb.Construct(@pixf );
- r.Construct (@rb );
+                g_rasterizer . add_path ( @ trans_ell_stroke )
 
- rgba.ConstrDbl(1 ,1 ,1 );
- rb.clear      (@rgba );
+                rgba . ConstrDbl ( 0.0 , 0.3 , 0.2 , 1.0 )
+                r . color_ ( @ rgba )
 
- g_rasterizer.clip_box(0 ,0 ,_width ,_height );
+                render_scanlines ( @ g_rasterizer , @ g_scanline , @ r )
 
-// Perspective rendering
- if m_trans_type._cur_item = 0 then
-  begin
-   tr_bi.Construct(g_x1 ,g_y1 ,g_x2 ,g_y2 ,m_quad.polygon );
+                // Free
+                ell_stroke . Destruct
 
-   if tr_bi.is_valid then
-    begin
-    // Render transformed lion
-     trans.Construct (@g_path ,@tr_bi );
-     render_all_paths(@g_rasterizer ,@g_scanline ,@r ,@trans ,@g_colors ,@g_path_idx ,g_npaths );
+        else:
+            tr_pe . Construct ( g_x1 , g_y1 , g_x2 , g_y2 , m_quad . polygon )
 
-    // Render transformed ellipse
-     ell.Construct(
-      (g_x1 + g_x2 ) * 0.5 ,(g_y1 + g_y2 ) * 0.5 ,
-      (g_x2 - g_x1 ) * 0.5 ,(g_y2 - g_y1 ) * 0.5 ,200 );
+            if tr_pe . is_valid then:
+                // Render transformed lion
+                trans . Construct ( @ g_path , @ tr_pe )
 
-     ell_stroke.Construct(@ell );
-     ell_stroke.width_   (3.0 );
-     trans_ell.Construct (@ell ,@tr_bi );
+                render_all_paths ( @ g_rasterizer , @ g_scanline , @ r , @ trans , @ g_colors , @ g_path_idx , g_npaths )
 
-     trans_ell_stroke.Construct(@ell_stroke ,@tr_bi );
+                // Render transformed ellipse
+                ell . Construct ( ( g_x1 + g_x2 ) * 0.5 , ( g_y1 + g_y2 ) * 0.5 , ( g_x2 - g_x1 ) * 0.5 , ( g_y2 - g_y1 ) * 0.5 , 200 )
 
-     g_rasterizer.add_path(@trans_ell );
+                ell_stroke . Construct ( @ ell )
+                ell_stroke . width_ ( 3.0 )
 
-     rgba.ConstrDbl(0.5 ,0.3 ,0.0 ,0.3 );
-     r.color_      (@rgba );
+                trans_ell . Construct ( @ ell , @ tr_pe )
+                trans_ell_stroke . Construct ( @ ell_stroke , @ tr_pe )
 
-     render_scanlines(@g_rasterizer ,@g_scanline ,@r );
+                g_rasterizer . add_path ( @ trans_ell )
 
-     g_rasterizer.add_path(@trans_ell_stroke );
+                rgba . ConstrDbl ( 0.5 , 0.3 , 0.0 , 0.3 )
+                r . color_ ( @ rgba )
 
-     rgba.ConstrDbl(0.0 ,0.3 ,0.2 ,1.0 );
-     r.color_      (@rgba );
+                render_scanlines ( @ g_rasterizer , @ g_scanline , @ r )
 
-     render_scanlines(@g_rasterizer ,@g_scanline ,@r );
+                g_rasterizer . add_path ( @ trans_ell_stroke )
 
-    // Free
-     ell_stroke.Destruct;
+                rgba . ConstrDbl ( 0.0 , 0.3 , 0.2 , 1.0 )
+                r . color_ ( @ rgba )
 
-    end;
+                render_scanlines ( @ g_rasterizer , @ g_scanline , @ r )
 
-  end
- else
-  begin
-   tr_pe.Construct(g_x1 ,g_y1 ,g_x2 ,g_y2 ,m_quad.polygon );
+                // Free
+                ell_stroke . Destruct
 
-   if tr_pe.is_valid then
-    begin
-    // Render transformed lion
-     trans.Construct(@g_path ,@tr_pe );
-
-     render_all_paths(@g_rasterizer ,@g_scanline ,@r ,@trans ,@g_colors ,@g_path_idx ,g_npaths );
-
-    // Render transformed ellipse
-     ell.Construct(
-      (g_x1 + g_x2 ) * 0.5 ,(g_y1 + g_y2 ) * 0.5 ,
-      (g_x2 - g_x1 ) * 0.5 ,(g_y2 - g_y1 ) * 0.5 ,200 );
-
-     ell_stroke.Construct(@ell );
-     ell_stroke.width_   (3.0 );
-
-     trans_ell.Construct       (@ell ,@tr_pe );
-     trans_ell_stroke.Construct(@ell_stroke ,@tr_pe );
-
-     g_rasterizer.add_path(@trans_ell );
-
-     rgba.ConstrDbl(0.5 ,0.3 ,0.0 ,0.3 );
-     r.color_      (@rgba );
-
-     render_scanlines(@g_rasterizer ,@g_scanline ,@r );
-
-     g_rasterizer.add_path(@trans_ell_stroke );
-
-     rgba.ConstrDbl(0.0 ,0.3 ,0.2 ,1.0 );
-     r.color_      (@rgba );
-
-     render_scanlines(@g_rasterizer ,@g_scanline ,@r );
-
-    // Free
-     ell_stroke.Destruct;
-
-    // Testing the reverse transformations
-    { tr2.Construct(m_quad.polygon ,g_x1 ,g_y1 ,g_x2 ,g_y2 );
+// Testing the reverse transformations
+{ tr2.Construct(m_quad.polygon ,g_x1 ,g_y1 ,g_x2 ,g_y2 );
 
      if tr2.is_valid then
       begin

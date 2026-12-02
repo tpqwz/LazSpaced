@@ -27,62 +27,55 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit fpwebNewHtmlTagTRUnit;
+unit fpwebNewHtmlTagTRUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  ComCtrls, StdCtrls, ColorBox;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , ComCtrls , StdCtrls , ColorBox
 
 type
 
-  { TfpwebNewHtmlTagTRForm }
+    { TfpwebNewHtmlTagTRForm }
 
-  TfpwebNewHtmlTagTRForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    CBColor: TColorBox;
-    CBAlign: TComboBox;
-    CBValign: TComboBox;
-    CBId: TComboBox;
-    CBClass: TComboBox;
-    Label1: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    Label4: TLabel;
-    Label5: TLabel;
-    PageControl1: TPageControl;
-    TabSheet1: TTabSheet;
-    TabSheet2: TTabSheet;
-    TabSheet3: TTabSheet;
-    procedure FormCreate(Sender: TObject);
-  private
+    TfpwebNewHtmlTagTRForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        CBColor : TColorBox
+        CBAlign : TComboBox
+        CBValign : TComboBox
+        CBId : TComboBox
+        CBClass : TComboBox
+        Label1 : TLabel
+        Label2 : TLabel
+        Label3 : TLabel
+        Label4 : TLabel
+        Label5 : TLabel
+        PageControl1 : TPageControl
+        TabSheet1 : TTabSheet
+        TabSheet2 : TTabSheet
+        TabSheet3 : TTabSheet
+        procedure FormCreate ( Sender : TObject )
+        private
 
-  public
-    function HtmlText:string;
-  end; 
+        public
+        function HtmlText : string
 
 var
-  fpwebNewHtmlTagTRForm: TfpwebNewHtmlTagTRForm;
+    fpwebNewHtmlTagTRForm : TfpwebNewHtmlTagTRForm
 
 implementation
-uses fpWebStrConsts;
+uses fpWebStrConsts
 
 {$R *.lfm}
 
 { TfpwebNewHtmlTagTRForm }
 
-procedure TfpwebNewHtmlTagTRForm.FormCreate(Sender: TObject);
-begin
-  Caption:=Format(SHTMLTagProperty, ['TR']);
-end;
+procedure TfpwebNewHtmlTagTRForm . FormCreate ( Sender : TObject ):
+    Caption := Format ( SHTMLTagProperty , [ 'TR' ] )
 
-function TfpwebNewHtmlTagTRForm.HtmlText: string;
-begin
-  Result:='';
-end;
+function TfpwebNewHtmlTagTRForm . HtmlText : string:
+    Result := ''
 
 end.
-

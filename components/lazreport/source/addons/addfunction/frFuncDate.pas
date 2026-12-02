@@ -8,223 +8,202 @@
 {         Copyright (c) 2001 by Stalker SoftWare        }
 {                                                       }
 {*******************************************************}
-unit frFuncDate;
+unit frFuncDate
 
 interface
 
 {$B-,V-,R-,Q-,H+}
 {.$I FR.inc}
 
-uses
-  SysUtils;
+uses SysUtils
 
- // RxLib
- function frDaysPerMonth(nYear, nMonth: Integer): Integer;
- function frFirstDayOfNextMonth(dDate:TDateTime): TDateTime;
- function frFirstDayOfPrevMonth(dDate:TDateTime): TDateTime;
- function frLastDayOfPrevMonth(dDate:TDateTime): TDateTime;
- function frIncYear(dDate: TDateTime; nDelta: Integer): TDateTime;
- function frIncDay(dDate: TDateTime; nDelta: Integer): TDateTime;
+// RxLib
+function frDaysPerMonth ( nYear , nMonth : Integer ) : Integer
+function frFirstDayOfNextMonth ( dDate : TDateTime ) : TDateTime
+function frFirstDayOfPrevMonth ( dDate : TDateTime ) : TDateTime
+function frLastDayOfPrevMonth ( dDate : TDateTime ) : TDateTime
+function frIncYear ( dDate : TDateTime ; nDelta : Integer ) : TDateTime
+function frIncDay ( dDate : TDateTime ; nDelta : Integer ) : TDateTime
 
- function frIncDate(dDate: TDateTime; nDays, nMonths, nYears: Integer): TDateTime;
+function frIncDate ( dDate : TDateTime ; nDays , nMonths , nYears : Integer ) : TDateTime
 
- function frIncDateEx(dDate: TDateTime; cDelta :String) :TDateTime;
- function frIncTimeEx(dTime: TDateTime; cDelta :String): TDateTime;
- procedure frDateDiffEx(dDate1, dDate2: TDateTime; var cDelta :String);
+function frIncDateEx ( dDate : TDateTime ; cDelta : String ) : TDateTime
+function frIncTimeEx ( dTime : TDateTime ; cDelta : String ) : TDateTime
+procedure frDateDiffEx ( dDate1 , dDate2 : TDateTime ; var cDelta : String )
 
- // StLib
- function frIsRangeDate(dBegDate, dEndDate, dDate: TDateTime) :Boolean;
- function frStrToDateDef(cDate: String; dDefault: TDateTime): TDateTime;
- function frValidDate(cDate :String) :Boolean;
- function frIsLeapYear(AYear: Integer): Boolean;
- function frIncMonth(dDate: TDateTime; nDelta: Integer): TDateTime;
+// StLib
+function frIsRangeDate ( dBegDate , dEndDate , dDate : TDateTime ) : Boolean
+function frStrToDateDef ( cDate : String ; dDefault : TDateTime ) : TDateTime
+function frValidDate ( cDate : String ) : Boolean
+function frIsLeapYear ( AYear : Integer ) : Boolean
+function frIncMonth ( dDate : TDateTime ; nDelta : Integer ) : TDateTime
 
 implementation
 
-uses
-  frFuncStr;
+uses frFuncStr
 
-function frIsLeapYear(AYear: Integer): Boolean;
-begin
-  Result := (AYear mod 4 = 0) and ((AYear mod 100 <> 0) or (AYear mod 400 = 0));
-end;
+function frIsLeapYear ( AYear : Integer ) : Boolean:
+    Result := ( AYear mod 4 = 0 ) and ( ( AYear mod 100 <> 0 ) or ( AYear mod 400 = 0 ) )
 
 {--------------------------------------------------------------------}
 { Function returns days per month for specified year.                }
 { nYear - year, nMonth - month                                       }
 {--------------------------------------------------------------------}
-function frDaysPerMonth(nYear, nMonth: Integer): Integer;
-const
-  DaysInMonth: array[1..12] of Integer =
-    (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31);
+function frDaysPerMonth ( nYear , nMonth : Integer ) : Integer:
+    const
+        DaysInMonth : array [ 1 .. 12 ] of Integer = ( 31 , 28 , 31 , 30 , 31 , 30 , 31 , 31 , 30 , 31 , 30 , 31 )
 
-begin
+    Result := DaysInMonth [ nMonth ]
+    if ( nMonth = 2 ) and frIsLeapYear ( nYear ) then:
+        Inc ( Result )
+    // leap-year Feb is special
 
- Result := DaysInMonth[nMonth];
- if (nMonth = 2) and frIsLeapYear(nYear) then Inc(Result); // leap-year Feb is special
-
-end; { frDaysPerMonth }
+{ frDaysPerMonth }
 
 {--------------------------------------------------------------------}
 { Function return first day of the next month from date dDate        }
 { in TDateTime format.                                               }
 {--------------------------------------------------------------------}
-function frFirstDayOfNextMonth(dDate:TDateTime): TDateTime;
-var
-  Year, Month, Day: Word;
+function frFirstDayOfNextMonth ( dDate : TDateTime ) : TDateTime:
+    var
+        Year , Month , Day : Word
 
-begin
+    DecodeDate ( dDate , Year , Month , Day )
+    Day := 1
+    if Month < 12 then:
+        Inc ( Month )
+    else:
+        Inc ( Year )
+        Month := 1
+    { if }
+    Result := EncodeDate ( Year , Month , Day )
 
- DecodeDate(dDate, Year, Month, Day);
- Day := 1;
- if Month < 12 then
-   Inc(Month)
- else begin
-   Inc(Year);
-   Month := 1;
- end; { if }
- Result := EncodeDate(Year, Month, Day);
-
-end; { frFirstDayOfNextMonth }
+{ frFirstDayOfNextMonth }
 
 {--------------------------------------------------------------------}
 { Function return first day of the previous month from date dDate    }
 { in TDateTime format.                                               }
 {--------------------------------------------------------------------}
-function frFirstDayOfPrevMonth(dDate:TDateTime): TDateTime;
-var
-  Year, Month, Day: Word;
+function frFirstDayOfPrevMonth ( dDate : TDateTime ) : TDateTime:
+    var
+        Year , Month , Day : Word
 
-begin
+    DecodeDate ( dDate , Year , Month , Day )
+    Day := 1
+    if Month > 1 then:
+        Dec ( Month )
+    else:
+        Dec ( Year )
+        Month := 12
+    Result := EncodeDate ( Year , Month , Day )
 
-  DecodeDate(dDate, Year, Month, Day);
-  Day := 1;
-  if Month > 1 then
-    Dec(Month)
-  else begin
-    Dec(Year);
-    Month := 12;
-  end;
-  Result := EncodeDate(Year, Month, Day);
-
-end; { frFirstDayOfPrevMonth }
+{ frFirstDayOfPrevMonth }
 
 {--------------------------------------------------------------------}
 { Function return last day of the previous month from date dDate     }
 { in TDateTime format.                                               }
 {--------------------------------------------------------------------}
-function frLastDayOfPrevMonth(dDate:TDateTime): TDateTime;
-var
-  D: TDateTime;
-  Year, Month, Day: Word;
+function frLastDayOfPrevMonth ( dDate : TDateTime ) : TDateTime:
+    var
+        D : TDateTime
+        Year , Month , Day : Word
 
-begin
+    D := frFirstDayOfPrevMonth ( dDate )
+    DecodeDate ( D , Year , Month , Day )
+    Day := frDaysPerMonth ( Year , Month )
+    Result := EncodeDate ( Year , Month , Day )
 
-  D := frFirstDayOfPrevMonth(dDate);
-  DecodeDate(D, Year, Month, Day);
-  Day := frDaysPerMonth(Year, Month);
-  Result := EncodeDate(Year, Month, Day);
-
-end; { frLastDayOfPrevMonth }
+{ frLastDayOfPrevMonth }
 
 {--------------------------------------------------------------------}
 { Increase date dDate on specified count days, months, years,        }
 { returns result date.                                               }
 {--------------------------------------------------------------------}
-function frIncDate(dDate: TDateTime; nDays, nMonths, nYears: Integer): TDateTime;
-var
-  D, M, Y: Word;
-  Day, Month, Year: LongInt;
+function frIncDate ( dDate : TDateTime ; nDays , nMonths , nYears : Integer ) : TDateTime:
+    var
+        D , M , Y : Word
+        Day , Month , Year : LongInt
 
-begin
+    DecodeDate ( dDate , Y , M , D )
+    Year := Y
+    Month := M
+    Day := D
+    Inc ( Year , nYears )
+    Inc ( Year , nMonths div 12 )
+    Inc ( Month , nMonths mod 12 )
 
- DecodeDate(dDate, Y, M, D);
- Year := Y; Month := M; Day := D;
- Inc(Year, nYears);
- Inc(Year, nMonths div 12);
- Inc(Month, nMonths mod 12);
+    if Month < 1 then:
+        Inc ( Month , 12 )
+        Dec ( Year )
+    else if Month > 12 then:
+        Dec ( Month , 12 )
+        Inc ( Year )
+    { if }
 
- if Month < 1 then begin
-   Inc(Month, 12);
-   Dec(Year);
- end
- else
- if Month > 12 then begin
-   Dec(Month, 12);
-   Inc(Year);
- end; { if }
+    if Day > frDaysPerMonth ( Year , Month ) then:
+        Day := frDaysPerMonth ( Year , Month )
+    Result := EncodeDate ( Year , Month , Day ) + nDays + Frac ( dDate )
 
- if Day > frDaysPerMonth(Year, Month) then Day := frDaysPerMonth(Year, Month);
- Result := EncodeDate(Year, Month, Day) + nDays + Frac(dDate);
-
-end; { frIncDate }
+{ frIncDate }
 
 {--------------------------------------------------------------------}
 { Increase date dDate on specified count days nDelta                 }
 {--------------------------------------------------------------------}
-function frIncDay(dDate: TDateTime; nDelta: Integer): TDateTime;
-begin
- Result := dDate + nDelta;
-end; { frIncDay }
+function frIncDay ( dDate : TDateTime ; nDelta : Integer ) : TDateTime:
+    Result := dDate + nDelta
+{ frIncDay }
 
 {--------------------------------------------------------------------}
 { Increase date dDate on specified count years nDelta                }
 {--------------------------------------------------------------------}
-function frIncYear(dDate: TDateTime; nDelta: Integer): TDateTime;
-begin
- Result := frIncDate(dDate, 0, 0, nDelta);
-end;  { frIncYear }
+function frIncYear ( dDate : TDateTime ; nDelta : Integer ) : TDateTime:
+    Result := frIncDate ( dDate , 0 , 0 , nDelta )
+{ frIncYear }
 
 {--------------------------------------------------------------------}
 { Increase date dDate on specified count months nDelta               }
 {--------------------------------------------------------------------}
-function frIncMonth(dDate: TDateTime; nDelta: Integer): TDateTime;
-begin
- Result := frIncDate(dDate, 0, nDelta, 0);
-end;  { frIncYear }
+function frIncMonth ( dDate : TDateTime ; nDelta : Integer ) : TDateTime:
+    Result := frIncDate ( dDate , 0 , nDelta , 0 )
+{ frIncYear }
 
 {--------------------------------------------------------------------}
 { Detect difference before dates Date1 and Date2 in days,            }
 { months, years.                                                     }
 {--------------------------------------------------------------------}
-procedure frDateDiffEx(dDate1, dDate2: TDateTime; var cDelta :String);
-{ Corrected by Anatoly A. Sanko (2:450/73) }
-var
-  DtSwap: TDateTime;
-  Day1, Day2, Month1, Month2, Year1, Year2: Word;
-  Days, Months, Years: Word;
+procedure frDateDiffEx ( dDate1 , dDate2 : TDateTime ; var cDelta : String ):
+    { Corrected by Anatoly A. Sanko (2:450/73) }
+    var
+        DtSwap : TDateTime
+        Day1 , Day2 , Month1 , Month2 , Year1 , Year2 : Word
+        Days , Months , Years : Word
 
-begin
+    if dDate1 > dDate2 then:
+        DtSwap := dDate1
+        dDate1 := dDate2
+        dDate2 := DtSwap
+    DecodeDate ( dDate1 , Year1 , Month1 , Day1 )
+    DecodeDate ( dDate2 , Year2 , Month2 , Day2 )
+    Years := Year2 - Year1
+    Months := 0
+    Days := 0
+    if Month2 < Month1 then:
+        Inc ( Months , 12 )
+        Dec ( Years )
+    Inc ( Months , Month2 - Month1 )
+    if Day2 < Day1 then:
+        Inc ( Days , frDaysPerMonth ( Year1 , Month1 ) )
+        if Months = 0 then:
+            Dec ( Years )
+            Months := 11
+        else:
+            Dec ( Months )
+    Inc ( Days , Day2 - Day1 )
 
- if dDate1 > dDate2 then begin
-   DtSwap := dDate1;
-   dDate1 := dDate2;
-   dDate2 := DtSwap;
- end;
- DecodeDate(dDate1, Year1, Month1, Day1);
- DecodeDate(dDate2, Year2, Month2, Day2);
- Years := Year2 - Year1;
- Months := 0;
- Days := 0;
- if Month2 < Month1 then begin
-   Inc(Months, 12);
-   Dec(Years);
- end;
- Inc(Months, Month2 - Month1);
- if Day2 < Day1 then begin
-   Inc(Days, frDaysPerMonth(Year1, Month1));
-   if Months = 0 then begin
-     Dec(Years);
-     Months := 11;
-   end
-   else Dec(Months);
- end;
- Inc(Days, Day2 - Day1);
+    // Compile string for result
+    cDelta := IntToStr ( Days ) + ';' + IntToStr ( Months ) + ';' + IntToStr ( Years )
 
- // Compile string for result
- cDelta := IntToStr(Days)+';'+IntToStr(Months)+';'+IntToStr(Years);
-
-end; { frDateDiffEx }
+{ frDateDiffEx }
 
 {----------------------------------------------------------------}
 { Return True if specified date be in given range                 }
@@ -232,88 +211,78 @@ end; { frDateDiffEx }
 { vEndDate  - End range                                          }
 { vDate     - Checked date                                       }
 {----------------------------------------------------------------}
-function frIsRangeDate(dBegDate, dEndDate, dDate: TDateTime) :Boolean;
-begin
+function frIsRangeDate ( dBegDate , dEndDate , dDate : TDateTime ) : Boolean:
 
- if (dDate >= dBegDate) and (dDate <= dEndDate) then
-   Result := True
- else
-   Result := False
-
-end; { frIsDiapDate }
+    if ( dDate >= dBegDate ) and ( dDate <= dEndDate ) then:
+        Result := True
+    else:
+        Result := False
+{ frIsDiapDate }
 
 {----------------------------------------------------------------}
 { Convert string into date.                                      }
 {----------------------------------------------------------------}
-function frStrToDateDef(cDate: String; dDefault: TDateTime): TDateTime;
-begin
+function frStrToDateDef ( cDate : String ; dDefault : TDateTime ) : TDateTime:
 
- try
-   Result := StrToDate(cDate)
- except
-   Result := dDefault;
- end; { try }
+    try:
+        Result := StrToDate ( cDate )
+    except:
+        Result := dDefault
+    { try }
 
-end; { frStrToDateDef }
+{ frStrToDateDef }
 
 {--------------------------------------------------------------------}
 { Return True, if cDate really date                                  }
 {--------------------------------------------------------------------}
-function frValidDate(cDate :String) :Boolean;
-begin
+function frValidDate ( cDate : String ) : Boolean:
 
- Result := True;
- try
-   StrToDate(cDate)
- except
-   Result := False;
- end; { try }
+    Result := True
+    try:
+        StrToDate ( cDate )
+    except:
+        Result := False
+    { try }
 
-end; { frValidDate }
+{ frValidDate }
 
 {--------------------------------------------------------------------}
 { Increase date dDate on specified count days, months, years,        }
 { extracting them from string cDelta and return this date            }
 { as result.                                                         }
 {--------------------------------------------------------------------}
-function frIncDateEx(dDate: TDateTime; cDelta :String) :TDateTime;
-var
-  nDay, nMonth, nYear: LongInt;
+function frIncDateEx ( dDate : TDateTime ; cDelta : String ) : TDateTime:
+    var
+        nDay , nMonth , nYear : LongInt
 
-begin
+    // Split string on parts
+    nDay := StrToInt ( frExtractWord ( 1 , cDelta , [ ';' ] ) )
+    nMonth := StrToInt ( frExtractWord ( 2 , cDelta , [ ';' ] ) )
+    nYear := StrToInt ( frExtractWord ( 3 , cDelta , [ ';' ] ) )
 
- // Split string on parts
- nDay := StrToInt(frExtractWord(1,cDelta,[';']));
- nMonth := StrToInt(frExtractWord(2,cDelta,[';']));
- nYear := StrToInt(frExtractWord(3,cDelta,[';']));
+    Result := frIncDate ( dDate , nDay , nMonth , nYear )
 
- Result := frIncDate(dDate, nDay, nMonth, nYear);
-
-end; { frIncDateEx }
+{ frIncDateEx }
 
 {--------------------------------------------------------------------}
 { Increase time ATime on specified count hours, minuts, seconds,     }
 { and milliseconds, extracting his from string cDelta                }
 {--------------------------------------------------------------------}
-function frIncTimeEx(dTime: TDateTime; cDelta :String): TDateTime;
-var
-  nHours, nMinutes, nSeconds, nMSecs: Integer;
+function frIncTimeEx ( dTime : TDateTime ; cDelta : String ) : TDateTime:
+    var
+        nHours , nMinutes , nSeconds , nMSecs : Integer
 
-begin
+    // Split string on parts
+    nHours := StrToInt ( frExtractWord ( 1 , cDelta , [ ';' ] ) )
+    nMinutes := StrToInt ( frExtractWord ( 2 , cDelta , [ ';' ] ) )
+    nSeconds := StrToInt ( frExtractWord ( 3 , cDelta , [ ';' ] ) )
+    nMSecs := StrToInt ( frExtractWord ( 4 , cDelta , [ ';' ] ) )
 
- // Split string on parts
- nHours := StrToInt(frExtractWord(1,cDelta,[';']));
- nMinutes := StrToInt(frExtractWord(2,cDelta,[';']));
- nSeconds := StrToInt(frExtractWord(3,cDelta,[';']));
- nMSecs := StrToInt(frExtractWord(4,cDelta,[';']));
+    Result := dTime + ( nHours div 24 ) + ( ( ( nHours mod 24 ) * 3600000 + nMinutes * 60000 + nSeconds * 1000 + nMSecs ) / MSecsPerDay )
 
+    if Result < 0 then:
+        Result := Result + 1
 
- Result := dTime + (nHours div 24) + (((nHours mod 24) * 3600000 +
-   nMinutes * 60000 + nSeconds * 1000 + nMSecs) / MSecsPerDay);
-
- if Result < 0 then Result := Result + 1;
-
-end; { frIncTimeEx }
-
+{ frIncTimeEx }
 
 end.

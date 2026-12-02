@@ -20,7 +20,7 @@
 //
 //----------------------------------------------------------------------------
 //
-// Adaptation for high precision colors has been sponsored by 
+// Adaptation for high precision colors has been sponsored by
 // Liberty Technology Systems, Inc., visit http://lib-sys.com
 //
 // Liberty Technology Systems, Inc. is the provider of
@@ -32,134 +32,98 @@
 // 28.02.2006-Milano: Unit port establishment
 //
 { agg_span_pattern_rgba.pas }
-unit
- agg_span_pattern_rgba ;
+unit agg_span_pattern_rgba
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 {$Q- }
 {$R- }
-uses
- agg_basics ,
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgba ,
- agg_span_pattern ,
- agg_span_allocator ,
- agg_rendering_buffer ;
+uses agg_basics , agg_color , agg_pixfmt , agg_pixfmt_rgba , agg_span_pattern , agg_span_allocator , agg_rendering_buffer
 
 { TYPES DEFINITION }
 const
- base_shift = agg_color.base_shift;
- base_mask  = agg_color.base_mask;
+    base_shift = agg_color . base_shift
+    base_mask = agg_color . base_mask
 
 type
- span_pattern_rgba_ptr = ^span_pattern_rgba;
- span_pattern_rgba = object(span_pattern_base )
-   m_wrap_mode_x ,
-   m_wrap_mode_y : wrap_mode_ptr;
+    span_pattern_rgba_ptr = ^ span_pattern_rgba
+    span_pattern_rgba = object ( span_pattern_base ):
+        m_wrap_mode_x , m_wrap_mode_y : wrap_mode_ptr
 
-   m_order : order_type;
+        m_order : order_type
 
-   constructor Construct(alloc : span_allocator_ptr; WX ,WY : wrap_mode_ptr; order : order_type ); overload;
-   constructor Construct(
-                alloc : span_allocator_ptr;
-                src : rendering_buffer_ptr;
-                offset_x ,offset_y : unsigned;
-                WX ,WY : wrap_mode_ptr;
-                order : order_type ); overload;
+        constructor Construct ( alloc : span_allocator_ptr ; WX , WY : wrap_mode_ptr ; order : order_type ); overload;
+        constructor Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ; offset_x , offset_y : unsigned ; WX , WY : wrap_mode_ptr ; order : order_type ); overload;
+        procedure source_image_ ( src : rendering_buffer_ptr )
 
-   procedure source_image_(src : rendering_buffer_ptr );
+        function generate ( x , y : int ; len : unsigned ) : aggclr_ptr; virtual;
 
-   function  generate(x ,y : int; len : unsigned ) : aggclr_ptr; virtual;
+    { GLOBAL PROCEDURES }
 
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor span_pattern_rgba.Construct(alloc : span_allocator_ptr; WX ,WY : wrap_mode_ptr; order : order_type );
-begin
- inherited Construct(alloc );
+constructor span_pattern_rgba . Construct ( alloc : span_allocator_ptr ; WX , WY : wrap_mode_ptr ; order : order_type ):
+    inherited Construct ( alloc )
 
- m_order:=order;
+    m_order := order
 
- m_wrap_mode_x:=WX;
- m_wrap_mode_y:=WY;
+    m_wrap_mode_x := WX
+    m_wrap_mode_y := WY
 
- m_wrap_mode_x.init(1 );
- m_wrap_mode_y.init(1 );
-
-end;
+    m_wrap_mode_x . init ( 1 )
+    m_wrap_mode_y . init ( 1 )
 
 { CONSTRUCT }
-constructor span_pattern_rgba.Construct(
-             alloc : span_allocator_ptr;
-             src : rendering_buffer_ptr;
-             offset_x ,offset_y : unsigned;
-             WX ,WY : wrap_mode_ptr;
-             order : order_type );
-begin
- inherited Construct(alloc ,src ,offset_x ,offset_y ,0 );
+constructor span_pattern_rgba . Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ; offset_x , offset_y : unsigned ; WX , WY : wrap_mode_ptr ; order : order_type ):
+    inherited Construct ( alloc , src , offset_x , offset_y , 0 )
 
- m_order:=order;
+    m_order := order
 
- m_wrap_mode_x:=WX;
- m_wrap_mode_y:=WY;
+    m_wrap_mode_x := WX
+    m_wrap_mode_y := WY
 
- m_wrap_mode_x.init(src._width );
- m_wrap_mode_y.init(src._height );
-
-end;
+    m_wrap_mode_x . init ( src . _width )
+    m_wrap_mode_y . init ( src . _height )
 
 { SOURCE_IMAGE_ }
-procedure span_pattern_rgba.source_image_;
-begin
- inherited source_image_(src );
+procedure span_pattern_rgba . source_image_:
+    inherited source_image_ ( src )
 
- m_wrap_mode_x.init(src._width );
- m_wrap_mode_y.init(src._height );
-
-end;
+    m_wrap_mode_x . init ( src . _width )
+    m_wrap_mode_y . init ( src . _height )
 
 { GENERATE }
-function span_pattern_rgba.generate;
-var
- span : aggclr_ptr;
+function span_pattern_rgba . generate:
+    var
+        span : aggclr_ptr
 
- row_ptr ,p : int8u_ptr;
+        row_ptr , p : int8u_ptr
 
- sx : unsigned;
+        sx : unsigned
 
-begin
- span:=_allocator.span;
- sx  :=m_wrap_mode_x.func_operator(_offset_x + x );
+    span := _allocator . span
+    sx := m_wrap_mode_x . func_operator ( _offset_x + x )
 
- row_ptr:=_source_image.row(m_wrap_mode_y.func_operator(_offset_y + y ) );
+    row_ptr := _source_image . row ( m_wrap_mode_y . func_operator ( _offset_y + y ) )
 
- repeat
-  p:=int8u_ptr(ptrcomp(row_ptr ) + (sx shl 2 ) * sizeof(int8u ) );
+    repeat:
+        p := int8u_ptr ( ptrcomp ( row_ptr ) + ( sx shl 2 ) * sizeof ( int8u ) )
 
-  span.r:=int8u_ptr(ptrcomp(p ) + m_order.R * sizeof(int8u ) )^;
-  span.g:=int8u_ptr(ptrcomp(p ) + m_order.G * sizeof(int8u ) )^;
-  span.b:=int8u_ptr(ptrcomp(p ) + m_order.B * sizeof(int8u ) )^;
-  span.a:=int8u_ptr(ptrcomp(p ) + m_order.A * sizeof(int8u ) )^;
+        span . r := int8u_ptr ( ptrcomp ( p ) + m_order . R * sizeof ( int8u ) ) ^
+        span . g := int8u_ptr ( ptrcomp ( p ) + m_order . G * sizeof ( int8u ) ) ^
+        span . b := int8u_ptr ( ptrcomp ( p ) + m_order . B * sizeof ( int8u ) ) ^
+        span . a := int8u_ptr ( ptrcomp ( p ) + m_order . A * sizeof ( int8u ) ) ^
 
-  sx:=m_wrap_mode_x.inc_operator;
+        sx := m_wrap_mode_x . inc_operator
 
-  inc(ptrcomp(span ) ,sizeof(aggclr ) );
-  dec(len );
+        inc ( ptrcomp ( span ) , sizeof ( aggclr ) )
+        dec ( len )
 
- until len = 0;
+    until len = 0
 
- result:=_allocator.span;
+    result := _allocator . span
 
-end;
-
-END.
-
+end.

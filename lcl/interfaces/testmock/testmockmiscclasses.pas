@@ -1,292 +1,233 @@
-unit TestMockMiscClasses;
+unit TestMockMiscClasses
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, fgl, Controls, LCLType, Forms, LazLoggerBase;
+uses Classes , SysUtils , fgl , Controls , LCLType , Forms , LazLoggerBase
 
 type
 
-  { TTestMockHandle }
+    { TTestMockHandle }
 
-  TTestMockHandle = class
-  public
-    constructor Create;
-    destructor Destroy; override;
-    function IsAlive: boolean;
-  end;
-  TTestMockHandleClass = class of TTestMockHandle;
+    TTestMockHandle = class:
+        public
+        constructor Create
+        destructor Destroy; override;
+        function IsAlive : boolean
+    TTestMockHandleClass = class of TTestMockHandle
 
-  TTestMockHandleList = specialize TFPGList<TTestMockHandle>;
+    TTestMockHandleList = specialize TFPGList < TTestMockHandle >
 
-  { TTestMockWindowHandle }
+    { TTestMockWindowHandle }
 
-  TTestMockWindowHandle = class(TTestMockHandle)
-  private
-    FProps: TStringList;
-    FWinControl: TWinControl;
-    FMock_DC_Count: Integer;
-    FEnabled: boolean;
-    // clientrect offs
-  public type
-    TTestMockScrollBarBtn = (sbBtnUpLeft, sbBtnDownRight);
-    TTestMockScrollBarBtns = set of TTestMockScrollBarBtn;
-  public
-    MockScrollBars: array [TScrollBarKind] of record // sbHorizontal, sbVertical
-      ScrollInfo: TScrollInfo;
-      ScrollVisible: Boolean;
-      ScrollBtnDisabled: TTestMockScrollBarBtns;
-    end;
-    MockBounds: TRect; // TODO: clientrect, for a TForm outer bounds are bigger
-  public
-    constructor Create(AWinControl: TWinControl);
-    destructor Destroy; override;
+    TTestMockWindowHandle = class ( TTestMockHandle ):
+        private
+        FProps : TStringList
+        FWinControl : TWinControl
+        FMock_DC_Count : Integer
+        FEnabled : boolean
+        // clientrect offs
+        public
+        type
+            TTestMockScrollBarBtn = ( sbBtnUpLeft , sbBtnDownRight )
+            TTestMockScrollBarBtns = set of TTestMockScrollBarBtn
+        public
+        // sbHorizontal, sbVertical
+        MockScrollBars : array [ TScrollBarKind ] of record ScrollInfo : TScrollInfo ; ScrollVisible : Boolean ; ScrollBtnDisabled : TTestMockScrollBarBtns ; end
+        MockBounds : TRect
+        // TODO: clientrect, for a TForm outer bounds are bigger
+        public
+        constructor Create ( AWinControl : TWinControl )
+        destructor Destroy; override;
+        procedure SetProp ( AStr : String ; AData : Pointer )
+        function GetProp ( AStr : String ) : Pointer
+        function RemoveProp ( AStr : String ) : Pointer
 
-    procedure SetProp(AStr: String; AData: Pointer);
-    function  GetProp(AStr: String): Pointer;
-    function RemoveProp(AStr: String): Pointer;
+        property WinControl : TWinControl read FWinControl
+        property Enabled : boolean read FEnabled write FEnabled
 
-    property WinControl: TWinControl read FWinControl;
-    property Enabled: boolean read FEnabled write FEnabled;
-  end;
+    { TTestMockMonitor }
 
+    // (TTestMockHandle)
+    TTestMockMonitor = class:
+        private
+        FBounds : TRect
+        FDPI : Integer
+        public
+        constructor Create
+        procedure SetBounds ( ALeft , ATop , AWidth , AHeight : integer )
+        property Bounds : TRect read FBounds write FBounds
+        property DPI : Integer read FDPI write FDPI
 
-  { TTestMockMonitor }
+    { TTestMockMonitorList }
 
-  TTestMockMonitor = class // (TTestMockHandle)
-  private
-    FBounds: TRect;
-    FDPI: Integer;
-  public
-    constructor Create;
-    procedure SetBounds(ALeft, ATop, AWidth, AHeight: integer);
-    property Bounds: TRect read FBounds write FBounds;
-    property DPI: Integer read FDPI write FDPI;
-  end;
+    TTestMockMonitorList = class ( specialize TFPGObjectList < TTestMockMonitor > ):
+        public
+        constructor Create
 
-  { TTestMockMonitorList }
+    { TTestMockFontHandle }
 
-  TTestMockMonitorList = class(specialize TFPGObjectList<TTestMockMonitor>)
-  public
-    constructor Create;
-  end;
+    TTestMockFontHandle = class ( TTestMockHandle ):
+        public
+        FLogFont : TLogFont
+        FLongFontName : string
+        public
+        constructor Create ( const ALogFont : TLogFont ; const ALongFontName : string )
 
-  { TTestMockFontHandle }
+    { TTestMockDeviceContext }
 
-  TTestMockFontHandle = class(TTestMockHandle)
-  public
-    FLogFont: TLogFont;
-    FLongFontName: string;
-  public
-    constructor Create(const ALogFont: TLogFont; const ALongFontName: string);
-  end;
+    TTestMockDeviceContext = class ( TTestMockHandle ):
+        private
+        FMock_Font : TTestMockFontHandle
+        FMock_WinHandle : TTestMockWindowHandle
+        function GetHandle : HWND
+        public
+        constructor Create ( ACreateForHandle : TTestMockWindowHandle )
+        destructor Destroy; override;
+        property Mock_Font : TTestMockFontHandle read FMock_Font write FMock_Font
+        property Mock_WinHandle : TTestMockWindowHandle read FMock_WinHandle
+        property Handle : HWND read GetHandle
 
-  { TTestMockDeviceContext }
+function CheckNoLeaks : boolean
+function CheckAllHandlesFreed : boolean
 
-  TTestMockDeviceContext = class(TTestMockHandle)
-  private
-    FMock_Font: TTestMockFontHandle;
-    FMock_WinHandle: TTestMockWindowHandle;
-    function GetHandle: HWND;
-  public
-    constructor Create(ACreateForHandle: TTestMockWindowHandle);
-    destructor Destroy; override;
-    property  Mock_Font: TTestMockFontHandle read FMock_Font write FMock_Font;
-    property  Mock_WinHandle: TTestMockWindowHandle read FMock_WinHandle;
-    property  Handle: HWND read GetHandle;
-  end;
-
-  function CheckNoLeaks: boolean;
-  function CheckAllHandlesFreed: boolean;
-
-  function IsMockHandle(AHandle: THandle; AClass: TTestMockHandleClass): boolean;
-  function IsMockHandleOrNIl(AHandle: THandle; AClass: TTestMockHandleClass): boolean;
+function IsMockHandle ( AHandle : THandle ; AClass : TTestMockHandleClass ) : boolean
+function IsMockHandleOrNIl ( AHandle : THandle ; AClass : TTestMockHandleClass ) : boolean
 
 const
-  TestMockDefaultLogFontName = 'MyFont';
+    TestMockDefaultLogFontName = 'MyFont'
 var
-  TestMockHandleList: TTestMockHandleList;
-  TestMockMonitorList: TTestMockMonitorList;
-  TestMockRegisteredClipBoardFormats: TStringList;
+    TestMockHandleList : TTestMockHandleList
+    TestMockMonitorList : TTestMockMonitorList
+    TestMockRegisteredClipBoardFormats : TStringList
 
-  TestMockDefaultLogFont: TLogFont = // Captured on Win 10
-    ( lfHeight: -12;  lfWidth: 0;
-      lfEscapement: 0;  lfOrientation: 0;
-      lfWeight: 400;  lfItalic: 0;  lfUnderline: 0;  lfStrikeOut: 0;
-      lfCharSet: 1;  lfOutPrecision: 0;  lfClipPrecision: 0;  lfQuality: 0;
-      lfPitchAndFamily: 0;
-      lfFaceName: 'MyFont';
-    );
-
+    // Captured on Win 10
+    TestMockDefaultLogFont : TLogFont = ( lfHeight : - 12 ; lfWidth : 0 ; lfEscapement : 0 ; lfOrientation : 0 ; lfWeight : 400 ; lfItalic : 0 ; lfUnderline : 0 ; lfStrikeOut : 0 ; lfCharSet : 1 ; lfOutPrecision : 0 ; lfClipPrecision : 0 ; lfQuality : 0 ; lfPitchAndFamily : 0 ; lfFaceName : 'MyFont' ; )
 
 implementation
 
-function CheckNoLeaks: boolean;
-begin
-  Result := CheckAllHandlesFreed;
-end;
+function CheckNoLeaks : boolean:
+    Result := CheckAllHandlesFreed
 
-function CheckAllHandlesFreed: boolean;
-begin
-  Result := TestMockHandleList.Count = 0;
-end;
+function CheckAllHandlesFreed : boolean:
+    Result := TestMockHandleList . Count = 0
 
-function IsMockHandle(AHandle: THandle; AClass: TTestMockHandleClass): boolean;
-begin
-  Result := (TObject(AHandle) is AClass) and
-            (TTestMockHandle(AHandle).IsAlive);
-end;
+function IsMockHandle ( AHandle : THandle ; AClass : TTestMockHandleClass ) : boolean:
+    Result := ( TObject ( AHandle ) is AClass ) and ( TTestMockHandle ( AHandle ) . IsAlive )
 
-function IsMockHandleOrNIl(AHandle: THandle; AClass: TTestMockHandleClass): boolean;
-begin
-  Result := (AHandle = 0) or IsMockHandle(AHandle, AClass);
-end;
+function IsMockHandleOrNIl ( AHandle : THandle ; AClass : TTestMockHandleClass ) : boolean:
+    Result := ( AHandle = 0 ) or IsMockHandle ( AHandle , AClass )
 
 { TTestMockHandle }
 
-constructor TTestMockHandle.Create;
-begin
-  TestMockHandleList.Add(Self);
-end;
+constructor TTestMockHandle . Create:
+    TestMockHandleList . Add ( Self )
 
-destructor TTestMockHandle.Destroy;
-begin
-  assert(IsAlive, 'TTestMockHandle.Destroy: IsAlive');
-  TestMockHandleList.Remove(Self);
-  inherited Destroy;
-end;
+destructor TTestMockHandle . Destroy:
+    assert ( IsAlive , 'TTestMockHandle.Destroy: IsAlive' )
+    TestMockHandleList . Remove ( Self )
+    inherited Destroy
 
-function TTestMockHandle.IsAlive: boolean;
-begin
-  Result := (TestMockHandleList <> nil) and (TestMockHandleList.IndexOf(Self) >= 0);
-end;
+function TTestMockHandle . IsAlive : boolean:
+    Result := ( TestMockHandleList <> nil ) and ( TestMockHandleList . IndexOf ( Self ) >= 0 )
 
 { TTestMockWindowHandle }
 
-constructor TTestMockWindowHandle.Create(AWinControl: TWinControl);
-begin
-  inherited Create;
-  FProps := TStringList.Create;
-  FWinControl := AWinControl;
-end;
+constructor TTestMockWindowHandle . Create ( AWinControl : TWinControl ):
+    inherited Create
+    FProps := TStringList . Create
+    FWinControl := AWinControl
 
-destructor TTestMockWindowHandle.Destroy;
-begin
-  FProps.Free;
-  inherited Destroy;
-end;
+destructor TTestMockWindowHandle . Destroy:
+    FProps . Free
+    inherited Destroy
 
-procedure TTestMockWindowHandle.SetProp(AStr: String; AData: Pointer);
-var
-  i: Integer;
-begin
-  i := FProps.IndexOf(AStr);
-  if i >= 0 then
-    FProps.Objects[i] := TObject(AData)
-  else
-    FProps.AddObject(AStr, TObject(AData));
-end;
+procedure TTestMockWindowHandle . SetProp ( AStr : String ; AData : Pointer ):
+    var
+        i : Integer
+    i := FProps . IndexOf ( AStr )
+    if i >= 0 then:
+        FProps . Objects [ i ] := TObject ( AData )
+    else:
+        FProps . AddObject ( AStr , TObject ( AData ) )
 
-function TTestMockWindowHandle.GetProp(AStr: String): Pointer;
-var
-  i: Integer;
-begin
-  i := FProps.IndexOf(AStr);
-  if i >= 0 then
-    Result := Pointer(FProps.Objects[i])
-  else
-    Result := nil;
-end;
+function TTestMockWindowHandle . GetProp ( AStr : String ) : Pointer:
+    var
+        i : Integer
+    i := FProps . IndexOf ( AStr )
+    if i >= 0 then:
+        Result := Pointer ( FProps . Objects [ i ] )
+    else:
+        Result := nil
 
-function TTestMockWindowHandle.RemoveProp(AStr: String): Pointer;
-var
-  i: Integer;
-begin
-  i := FProps.IndexOf(AStr);
-  if i >= 0 then begin
-    Result := Pointer(FProps.Objects[i]);
-    FProps.Delete(i);
-  end
-  else
-    Result := nil;
-end;
+function TTestMockWindowHandle . RemoveProp ( AStr : String ) : Pointer:
+    var
+        i : Integer
+    i := FProps . IndexOf ( AStr )
+    if i >= 0 then:
+        Result := Pointer ( FProps . Objects [ i ] )
+        FProps . Delete ( i )
+    else:
+        Result := nil
 
 { TTestMockMonitor }
 
-constructor TTestMockMonitor.Create;
-begin
-  inherited Create;
-  SetBounds(0,0,1600,800);
-  FDPI := 96;
-end;
+constructor TTestMockMonitor . Create:
+    inherited Create
+    SetBounds ( 0 , 0 , 1600 , 800 )
+    FDPI := 96
 
-procedure TTestMockMonitor.SetBounds(ALeft, ATop, AWidth, AHeight: integer);
-begin
-  FBounds := Rect(ALeft, ATop, ALeft+AWidth, ATop+AHeight);
-end;
+procedure TTestMockMonitor . SetBounds ( ALeft , ATop , AWidth , AHeight : integer ):
+    FBounds := Rect ( ALeft , ATop , ALeft + AWidth , ATop + AHeight )
 
 { TTestMockMonitorList }
 
-constructor TTestMockMonitorList.Create;
-begin
-  inherited Create;
-  Add(TTestMockMonitor.Create);
-end;
+constructor TTestMockMonitorList . Create:
+    inherited Create
+    Add ( TTestMockMonitor . Create )
 
 { TTestMockFontHandle }
 
-constructor TTestMockFontHandle.Create(const ALogFont: TLogFont; const ALongFontName: string);
-begin
-  inherited Create;
-  FLogFont := ALogFont;
-  if ALogFont.lfFaceName[0] = #0 then begin
-    FLogFont := TestMockDefaultLogFont;
-    if ALogFont.lfHeight <> 0 then
-      FLogFont.lfHeight := ALogFont.lfHeight;
-  end;
+constructor TTestMockFontHandle . Create ( const ALogFont : TLogFont ; const ALongFontName : string ):
+    inherited Create
+    FLogFont := ALogFont
+    if ALogFont . lfFaceName [ 0 ] = #0 then:
+        FLogFont := TestMockDefaultLogFont
+        if ALogFont . lfHeight <> 0 then:
+            FLogFont . lfHeight := ALogFont . lfHeight
 
-  FLongFontName := ALongFontName;
-end;
+    FLongFontName := ALongFontName
 
 { TTestMockDeviceContext }
 
-function TTestMockDeviceContext.GetHandle: HWND;
-begin
-  Result := HWND(FMock_WinHandle);
-end;
+function TTestMockDeviceContext . GetHandle : HWND:
+    Result := HWND ( FMock_WinHandle )
 
-constructor TTestMockDeviceContext.Create(ACreateForHandle: TTestMockWindowHandle);
-begin
-  inherited Create;
-  FMock_WinHandle := ACreateForHandle;
-  if FMock_WinHandle <> nil then begin
-    if FMock_WinHandle.FMock_DC_Count  > 0 then DebugLn(['creating more than one DC for handle']);
-    FMock_WinHandle.FMock_DC_Count := FMock_WinHandle.FMock_DC_Count + 1;
-  end;
-end;
+constructor TTestMockDeviceContext . Create ( ACreateForHandle : TTestMockWindowHandle ):
+    inherited Create
+    FMock_WinHandle := ACreateForHandle
+    if FMock_WinHandle <> nil then:
+        if FMock_WinHandle . FMock_DC_Count > 0 then:
+            DebugLn ( [ 'creating more than one DC for handle' ] )
+        FMock_WinHandle . FMock_DC_Count := FMock_WinHandle . FMock_DC_Count + 1
 
-destructor TTestMockDeviceContext.Destroy;
-begin
-  if FMock_WinHandle <> nil then begin
-    assert(FMock_WinHandle.FMock_DC_Count  > 0, 'TTestMockDeviceContext.Destroy: FMock_WinHandle.FMock_DC_Count  > 0');
-    FMock_WinHandle.FMock_DC_Count := FMock_WinHandle.FMock_DC_Count - 1;
-  end;
-  inherited Destroy;
-end;
-
+destructor TTestMockDeviceContext . Destroy:
+    if FMock_WinHandle <> nil then:
+        assert ( FMock_WinHandle . FMock_DC_Count > 0 , 'TTestMockDeviceContext.Destroy: FMock_WinHandle.FMock_DC_Count > 0' )
+        FMock_WinHandle . FMock_DC_Count := FMock_WinHandle . FMock_DC_Count - 1
+    inherited Destroy
 
 initialization
-  TestMockHandleList := TTestMockHandleList.Create;
-  TestMockMonitorList := TTestMockMonitorList.Create;
-  TestMockRegisteredClipBoardFormats := TStringList.Create;
+TestMockHandleList := TTestMockHandleList . Create
+TestMockMonitorList := TTestMockMonitorList . Create
+TestMockRegisteredClipBoardFormats := TStringList . Create
 
 finalization
-  assert(CheckNoLeaks, 'no handles leaked');
-  TestMockHandleList.Free;
-  TestMockMonitorList.Free;
-  TestMockRegisteredClipBoardFormats.Free;
+assert ( CheckNoLeaks , 'no handles leaked' )
+TestMockHandleList . Free
+TestMockMonitorList . Free
+TestMockRegisteredClipBoardFormats . Free
 
 end.
-

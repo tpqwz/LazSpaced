@@ -23,49 +23,44 @@
   Abstract:
     Demonstrating the TExpressionEvaluator, used for FPC conditionals.
 }
-program TestExprEval;
+program TestExprEval:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  FileProcs, ExprEval;
-  
-var
-  e: TExpressionEvaluator;
+    uses FileProcs , ExprEval
 
-procedure Test(Expr, ExpectedResult: string);
-var
-  OldResult, NewResult: String;
-begin
-  DebugLn(['Test Expression="',expr,'"']);
-  OldResult:=e.EvalOld(Expr);
-  NewResult:=e.Eval(Expr);
-  DebugLn(['Test eval2 OldResult="',OldResult,'" NewResult="',NewResult,'"']);
-  if NewResult<>ExpectedResult then
-    DebugLn(['FATAL: Expression="',expr,'" ExpectedResult="',ExpectedResult,'" <> NewResult="',NewResult,'"']);
-end;
+    var
+        e : TExpressionEvaluator
 
-begin
-  e:=TExpressionEvaluator.Create;
-  e.Variables['A']:='123';
-  Test('defined A','1');
-  Test('defined(A)','1');
-  Test('undefined(A)','0');
-  Test('not undefined(A)','1');
-  Test('not defined A','0');
-  Test('A or B','1');
-  Test('defined(B)','0');
-  Test('B or A','1');
-  Test('defined(B) or defined(A)','1');
-  Test('defined(B) or not defined(A)','0');
-  Test('not defined(B) or not defined(A)','1');
-  Test('not defined(B) or defined(A)','1');
-  Test('1 << 2','4');
-  Test('4 >> 1','2');
-  Test('4 = ''4''','1');
-  Test('(1+1)=2','1');
-  Test('(1+(2+4))=7','1');
-  Test('(1+2*3)=7','1');
-  e.Free;
-end.
+    procedure Test ( Expr , ExpectedResult : string ):
+        var
+            OldResult , NewResult : String
+        DebugLn ( [ 'Test Expression="' , expr , '"' ] )
+        OldResult := e . EvalOld ( Expr )
+        NewResult := e . Eval ( Expr )
+        DebugLn ( [ 'Test eval2 OldResult="' , OldResult , '" NewResult="' , NewResult , '"' ] )
+        if NewResult <> ExpectedResult then:
+            DebugLn ( [ 'FATAL: Expression="' , expr , '" ExpectedResult="' , ExpectedResult , '" <> NewResult="' , NewResult , '"' ] )
 
+    e := TExpressionEvaluator . Create
+    e . Variables [ 'A' ] := '123'
+    Test ( 'defined A' , '1' )
+    Test ( 'defined(A)' , '1' )
+    Test ( 'undefined(A)' , '0' )
+    Test ( 'not undefined(A)' , '1' )
+    Test ( 'not defined A' , '0' )
+    Test ( 'A or B' , '1' )
+    Test ( 'defined(B)' , '0' )
+    Test ( 'B or A' , '1' )
+    Test ( 'defined(B) or defined(A)' , '1' )
+    Test ( 'defined(B) or not defined(A)' , '0' )
+    Test ( 'not defined(B) or not defined(A)' , '1' )
+    Test ( 'not defined(B) or defined(A)' , '1' )
+    Test ( '1 << 2' , '4' )
+    Test ( '4 >> 1' , '2' )
+    Test ( '4 = ''4''' , '1' )
+    Test ( '(1+1)=2' , '1' )
+    Test ( '(1+(2+4))=7' , '1' )
+    Test ( '(1+2*3)=7' , '1' )
+    e . Free

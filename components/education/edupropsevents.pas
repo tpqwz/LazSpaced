@@ -11,294 +11,231 @@
   Abstract:
     Frame to setup Properties and events
 }
-unit EduPropsEvents;
+unit EduPropsEvents
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  // LCL
-  LResources, Forms, StdCtrls, ExtCtrls,
-  // LazUtils
-  LazConfigStorage,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf,
-  // Education
-  EduOptions;
+// LCL
+// LazUtils
+// IdeIntf
+// Education
+uses Classes , LResources , Forms , StdCtrls , ExtCtrls , LazConfigStorage , IDEOptionsIntf , IDEOptEditorIntf , EduOptions
 
 type
 
-  { TEduPropsEventsOptions }
+    { TEduPropsEventsOptions }
 
-  TEduPropsEventsOptions = class(TEduOptionsNode)
-  private
+    TEduPropsEventsOptions = class ( TEduOptionsNode ):
+        private
 
-    FPropsMinimal: boolean;
-    FPropsExt: boolean;
-    FPropsFull: boolean;
+        FPropsMinimal : boolean
+        FPropsExt : boolean
+        FPropsFull : boolean
 
-    FEventsMinimal: boolean;
-    FEventsExt: boolean;
-    FEventsFull: boolean;
+        FEventsMinimal : boolean
+        FEventsExt : boolean
+        FEventsFull : boolean
 
-  public
-    constructor Create; override;
-    destructor Destroy; override;
-    function Load(Config: TConfigStorage): TModalResult; override;
-    function Save(Config: TConfigStorage): TModalResult; override;
-    procedure Apply(Enable: boolean); override;
+        public
+        constructor Create; override;
+        destructor Destroy; override;
+        function Load ( Config : TConfigStorage ) : TModalResult; override;
+        function Save ( Config : TConfigStorage ) : TModalResult; override;
+        procedure Apply ( Enable : boolean ); override;
+        property PropsMinimal : boolean read FPropsMinimal write FPropsMinimal
+        property PropsExt : boolean read FPropsExt write FPropsExt
+        property PropsFull : boolean read FPropsFull write FPropsFull
 
-    property PropsMinimal: boolean read FPropsMinimal write FPropsMinimal;
-    property PropsExt: boolean read FPropsExt write FPropsExt;
-    property PropsFull: boolean read FPropsFull write FPropsFull;
+        property EventsMinimal : boolean read FEventsMinimal write FEventsMinimal
+        property EventsExt : boolean read FEventsExt write FEventsExt
+        property EventsFull : boolean read FEventsFull write FEventsFull
 
-    property EventsMinimal: boolean read FEventsMinimal write FEventsMinimal;
-    property EventsExt: boolean read FEventsExt write FEventsExt;
-    property EventsFull: boolean read FEventsFull write FEventsFull;
+    { TEduPropsEventsFrame }
 
-  end;
+    TEduPropsEventsFrame = class ( TAbstractIDEOptionsEditor ):
+        grpBoxEvents : TGroupBox
+        grpBoxProps : TGroupBox
+        OptsPanel : TPanel
+        PropsMinRadioBtn : TRadioButton
+        PropsExtRadioBtn : TRadioButton
+        rdGrpProps : TRadioGroup
+        PropsFullRadioBtn : TRadioButton
+        EventsMinRadioBtn : TRadioButton
+        EventsExtRadioBtn : TRadioButton
+        EventsFullRadioBtn : TRadioButton
+        rdGrpEvents : TRadioGroup
+        stTextMinEvents : TStaticText
+        stTextExtProps : TStaticText
+        stTextMinProps : TStaticText
 
-  { TEduPropsEventsFrame }
+        procedure EventsExtRadioBtnClick ( Sender : TObject )
+        procedure EventsFullRadioBtnClick ( Sender : TObject )
+        procedure EventsMinRadioBtnClick ( Sender : TObject )
+        procedure PropsExtRadioBtnClick ( Sender : TObject )
+        procedure PropsFullRadioBtnClick ( Sender : TObject )
+        procedure PropsMinRadioBtnClick ( Sender : TObject )
+        procedure rdGrpPropsClick ( Sender : TObject )
 
-  TEduPropsEventsFrame = class(TAbstractIDEOptionsEditor)
-    grpBoxEvents: TGroupBox;
-    grpBoxProps: TGroupBox;
-    OptsPanel: TPanel;
-    PropsMinRadioBtn: TRadioButton;
-    PropsExtRadioBtn: TRadioButton;
-    rdGrpProps: TRadioGroup;
-    PropsFullRadioBtn: TRadioButton;
-    EventsMinRadioBtn: TRadioButton;
-    EventsExtRadioBtn: TRadioButton;
-    EventsFullRadioBtn: TRadioButton;
-    rdGrpEvents: TRadioGroup;
-    stTextMinEvents: TStaticText;
-    stTextExtProps: TStaticText;
-    stTextMinProps: TStaticText;
-
-    procedure EventsExtRadioBtnClick(Sender: TObject);
-    procedure EventsFullRadioBtnClick(Sender: TObject);
-    procedure EventsMinRadioBtnClick(Sender: TObject);
-    procedure PropsExtRadioBtnClick(Sender: TObject);
-    procedure PropsFullRadioBtnClick(Sender: TObject);
-    procedure PropsMinRadioBtnClick(Sender: TObject);
-    procedure rdGrpPropsClick(Sender: TObject);
-
-  private
-  public
-    function GetTitle: String; override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-  end;
+        private
+        public
+        function GetTitle : String; override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
 
 var
-  EduPropsEventsOptions: TEduPropsEventsOptions = nil;
+    EduPropsEventsOptions : TEduPropsEventsOptions = nil
 
-procedure Register;
+procedure Register
 
 implementation
 
-procedure Register;
-begin
-  EduPropsEventsOptions:=TEduPropsEventsOptions.Create;
-  EducationOptions.Root.Add(EduPropsEventsOptions);
-  EduPropsEventsOptionsID:=RegisterIDEOptionsEditor(EduOptionID,
-                           TEduPropsEventsFrame,EduPropsEventsOptionsID)^.Index;
-end;
+procedure Register:
+    EduPropsEventsOptions := TEduPropsEventsOptions . Create
+    EducationOptions . Root . Add ( EduPropsEventsOptions )
+    EduPropsEventsOptionsID := RegisterIDEOptionsEditor ( EduOptionID , TEduPropsEventsFrame , EduPropsEventsOptionsID ) ^ . Index
 
 { TEduPropsEventsOptions }
 
-constructor TEduPropsEventsOptions.Create;
+constructor TEduPropsEventsOptions . Create:
 
-begin
-  inherited Create;
-  Name:='PropsEvents';
+    inherited Create
+    Name := 'PropsEvents'
 
-  PropsMinimal:=true;
-  PropsExt:=false;
-  PropsFull:=false;
+    PropsMinimal := true
+    PropsExt := false
+    PropsFull := false
 
-  EventsMinimal:=true;
-  EventsExt:=false;
-  EventsFull:=false;
+    EventsMinimal := true
+    EventsExt := false
+    EventsFull := false
 
-end;
+destructor TEduPropsEventsOptions . Destroy:
+    inherited Destroy
 
-destructor TEduPropsEventsOptions.Destroy;
-begin
-  inherited Destroy;
-end;
+function TEduPropsEventsOptions . Load ( Config : TConfigStorage ) : TModalResult:
 
-function TEduPropsEventsOptions.Load(Config: TConfigStorage): TModalResult;
-begin
+    FPropsMinimal := Config . GetValue ( 'PropsMinimal' , true )
+    FPropsExt := Config . GetValue ( 'PropsExt' , true )
+    FPropsFull := Config . GetValue ( 'PropsFull' , true )
 
-  FPropsMinimal:=Config.GetValue('PropsMinimal',true);
-  FPropsExt:=Config.GetValue('PropsExt',true);
-  FPropsFull:=Config.GetValue('PropsFull',true);
+    FEventsMinimal := Config . GetValue ( 'EventsMinimal' , true )
+    FEventsExt := Config . GetValue ( 'EventsExt' , true )
+    FEventsFull := Config . GetValue ( 'EventsFull' , true )
 
-  FEventsMinimal:=Config.GetValue('EventsMinimal',true);
-  FEventsExt:=Config.GetValue('EventsExt',true);
-  FEventsFull:=Config.GetValue('EventsFull',true);
+    Result := inherited Load ( Config )
 
+function TEduPropsEventsOptions . Save ( Config : TConfigStorage ) : TModalResult:
 
-  Result:=inherited Load(Config);
-end;
+    Config . SetValue ( 'PropsMinimal' , FPropsMinimal )
+    Config . SetValue ( 'PropsExt' , FPropsExt )
+    Config . SetValue ( 'PropsFull' , FPropsFull )
 
-function TEduPropsEventsOptions.Save(Config: TConfigStorage): TModalResult;
-begin
+    Config . SetValue ( 'EventsMinimal' , FEventsMinimal )
+    Config . SetValue ( 'EventsExt' , FEventsExt )
+    Config . SetValue ( 'EventsFull' , FEventsFull )
 
-  Config.SetValue('PropsMinimal',FPropsMinimal);
-  Config.SetValue('PropsExt',FPropsExt);
-  Config.SetValue('PropsFull',FPropsFull);
+    Result := inherited Save ( Config )
 
-  Config.SetValue('EventsMinimal',FEventsMinimal);
-  Config.SetValue('EventsExt',FEventsExt);
-  Config.SetValue('EventsFull',FEventsFull);
-
-  Result:=inherited Save(Config);
-end;
-
-procedure TEduPropsEventsOptions.Apply(Enable: boolean);
-begin
-  inherited Apply(Enable);
-end;
+procedure TEduPropsEventsOptions . Apply ( Enable : boolean ):
+    inherited Apply ( Enable )
 
 { TEduPropsEventsFrame }
 
+procedure TEduPropsEventsFrame . PropsMinRadioBtnClick ( Sender : TObject ):
+    grpBoxProps . Caption := ersGrpBoxPropsMin
+    stTextMinProps . Caption := ersStTextPropsMin
+    stTextExtProps . Visible := false
 
-procedure TEduPropsEventsFrame.PropsMinRadioBtnClick(Sender: TObject);
-begin
-  grpBoxProps.Caption:=ersGrpBoxPropsMin;
-  stTextMinProps.Caption:=ersStTextPropsMin;
-  stTextExtProps.Visible:=false;
-end;
+procedure TEduPropsEventsFrame . rdGrpPropsClick ( Sender : TObject ):
 
-procedure TEduPropsEventsFrame.rdGrpPropsClick(Sender: TObject);
-begin
+procedure TEduPropsEventsFrame . PropsExtRadioBtnClick ( Sender : TObject ):
+    grpBoxProps . Caption := ersGrpBoxPropsExt
+    stTextMinProps . Caption := ersStTextPropsMin
+    stTextExtProps . Visible := true
 
-end;
+procedure TEduPropsEventsFrame . EventsMinRadioBtnClick ( Sender : TObject ):
+    grpBoxEvents . Caption := ersGrpBoxEventsMin
+    stTextMinEvents . Caption := ersStTextEventsMin
 
-procedure TEduPropsEventsFrame.PropsExtRadioBtnClick(Sender: TObject);
-begin
-  grpBoxProps.Caption:=ersGrpBoxPropsExt;
-  stTextMinProps.Caption:=ersStTextPropsMin;
-  stTextExtProps.Visible:=true;
-end;
+procedure TEduPropsEventsFrame . EventsExtRadioBtnClick ( Sender : TObject ):
+    grpBoxEvents . Caption := ersGrpBoxEventsExt
+    stTextMinEvents . Caption := ersStTextEventsExt
 
-procedure TEduPropsEventsFrame.EventsMinRadioBtnClick(Sender: TObject);
-begin
-  grpBoxEvents.Caption:=ersGrpBoxEventsMin;
-  stTextMinEvents.Caption:=ersStTextEventsMin;
-end;
+procedure TEduPropsEventsFrame . EventsFullRadioBtnClick ( Sender : TObject ):
+    grpBoxEvents . Caption := ersGrpBoxEventsFull
+    stTextMinEvents . Caption := ersStTextEventsFull
 
-procedure TEduPropsEventsFrame.EventsExtRadioBtnClick(Sender: TObject);
-begin
-   grpBoxEvents.Caption:=ersGrpBoxEventsExt;
-   stTextMinEvents.Caption:=ersStTextEventsExt;
-end;
+procedure TEduPropsEventsFrame . PropsFullRadioBtnClick ( Sender : TObject ):
+    grpBoxProps . Caption := ersGrpBoxPropsFull
+    stTextMinProps . Caption := ersStTextPropsFull
+    stTextExtProps . Visible := false
 
-procedure TEduPropsEventsFrame.EventsFullRadioBtnClick(Sender: TObject);
-begin
-  grpBoxEvents.Caption:=ersGrpBoxEventsFull;
-  stTextMinEvents.Caption:=ersStTextEventsFull;
-end;
+function TEduPropsEventsFrame . GetTitle : String:
+    Result := ersEduPropsEventsTitle
 
-procedure TEduPropsEventsFrame.PropsFullRadioBtnClick(Sender: TObject);
-begin
-  grpBoxProps.Caption:=ersGrpBoxPropsFull;
-  stTextMinProps.Caption:=ersStTextPropsFull;
-    stTextExtProps.Visible:=false;
-end;
+procedure TEduPropsEventsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    if AOptions = EducationOptions then:
+        PropsMinRadioBtn . Checked := EduPropsEventsOptions . PropsMinimal
+        PropsExtRadioBtn . Checked := EduPropsEventsOptions . PropsExt
+        PropsFullRadioBtn . Checked := EduPropsEventsOptions . PropsFull
 
+        EventsMinRadioBtn . Checked := EduPropsEventsOptions . EventsMinimal
+        EventsExtRadioBtn . Checked := EduPropsEventsOptions . EventsExt
+        EventsFullRadioBtn . Checked := EduPropsEventsOptions . EventsFull
 
+procedure TEduPropsEventsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
 
-function TEduPropsEventsFrame.GetTitle: String;
-begin
-  Result:=ersEduPropsEventsTitle;
-end;
+    rdGrpProps . Caption := ersRdGrpPropsCaption
+    rdGrpEvents . Caption := ersRdGrpEventsCaption
 
-procedure TEduPropsEventsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  if AOptions=EducationOptions then begin
-    PropsMinRadioBtn.Checked:=EduPropsEventsOptions.PropsMinimal;
-    PropsExtRadioBtn.Checked:=EduPropsEventsOptions.PropsExt;
-    PropsFullRadioBtn.Checked:=EduPropsEventsOptions.PropsFull;
+    PropsMinRadioBtn . Caption := ersShowMinimal
+    PropsExtRadioBtn . Caption := ersShowExtended
+    PropsFullRadioBtn . Caption := ersRdBtnFull
 
-    EventsMinRadioBtn.Checked:=EduPropsEventsOptions.EventsMinimal;
-    EventsExtRadioBtn.Checked:=EduPropsEventsOptions.EventsExt;
-    EventsFullRadioBtn.Checked:=EduPropsEventsOptions.EventsFull;
-  end;
-end;
+    EventsMinRadioBtn . Caption := ersShowMinimal
+    EventsExtRadioBtn . Caption := ersShowExtended
+    EventsFullRadioBtn . Caption := ersRdBtnFull
 
-procedure TEduPropsEventsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
+    stTextExtProps . Caption := ersStTextPropsExt
+    stTextExtProps . Visible := false
 
-  rdGrpProps.Caption:= ersRdGrpPropsCaption;
-  rdGrpEvents.Caption:= ersRdGrpEventsCaption;
+    if ( EduPropsEventsOptions . PropsMinimal ) then:
+        grpBoxProps . Caption := ersGrpBoxPropsMin
+        stTextMinProps . Caption := ersStTextPropsMin
+    else if ( EduPropsEventsOptions . PropsExt ) then:
+        grpBoxProps . Caption := ersGrpBoxPropsExt
+        stTextMinProps . Caption := ersStTextPropsMin
+        stTextExtProps . Visible := true
+    else:
+        grpBoxProps . Caption := ersGrpBoxPropsFull
+        stTextMinProps . Caption := ersStTextPropsFull
+    if ( EduPropsEventsOptions . EventsMinimal ) then:
+        grpBoxEvents . Caption := ersGrpBoxEventsMin
+        stTextMinEvents . Caption := ersStTextEventsMin
+    else if ( EduPropsEventsOptions . EventsExt ) then:
+        grpBoxEvents . Caption := ersGrpBoxEventsExt
+        stTextMinEvents . Caption := ersStTextEventsExt
+    else:
+        grpBoxEvents . Caption := ersGrpBoxEventsFull
+        stTextMinEvents . Caption := ersStTextEventsFull
 
-  PropsMinRadioBtn.Caption:= ersShowMinimal;
-  PropsExtRadioBtn.Caption:= ersShowExtended;
-  PropsFullRadioBtn.Caption:= ersRdBtnFull;
+class function TEduPropsEventsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := EducationIDEOptionsClass
 
-  EventsMinRadioBtn.Caption:= ersShowMinimal;
-  EventsExtRadioBtn.Caption:= ersShowExtended;
-  EventsFullRadioBtn.Caption:= ersRdBtnFull;
+procedure TEduPropsEventsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    if AOptions = EducationOptions then:
+        EduPropsEventsOptions . PropsMinimal := PropsMinRadioBtn . Checked
+        EduPropsEventsOptions . PropsExt := PropsExtRadioBtn . Checked
+        EduPropsEventsOptions . PropsFull := PropsFullRadioBtn . Checked
 
-  stTextExtProps.Caption:=ersStTextPropsExt;
-  stTextExtProps.Visible:=false;
-
-  if (EduPropsEventsOptions.PropsMinimal)
-   then begin
-    grpBoxProps.Caption:=ersGrpBoxPropsMin;
-    stTextMinProps.Caption:=ersStTextPropsMin
-   end else if (EduPropsEventsOptions.PropsExt)
-      then begin
-        grpBoxProps.Caption:=ersGrpBoxPropsExt;
-        stTextMinProps.Caption:=ersStTextPropsMin;
-        stTextExtProps.Visible:=true
-      end
-   else begin
-     grpBoxProps.Caption:=ersGrpBoxPropsFull;
-     stTextMinProps.Caption:=ersStTextPropsFull
-
-   end;
-   if (EduPropsEventsOptions.EventsMinimal)
-   then begin
-    grpBoxEvents.Caption:=ersGrpBoxEventsMin;
-    stTextMinEvents.Caption:=ersStTextEventsMin
-   end
-   else if (EduPropsEventsOptions.EventsExt)
-      then begin
-        grpBoxEvents.Caption:=ersGrpBoxEventsExt;
-        stTextMinEvents.Caption:=ersStTextEventsExt;
-      end
-   else begin
-     grpBoxEvents.Caption:=ersGrpBoxEventsFull;
-     stTextMinEvents.Caption:=ersStTextEventsFull;
-   end;
-end;
-
-class function TEduPropsEventsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result:=EducationIDEOptionsClass;
-end;
-
-procedure TEduPropsEventsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  if AOptions=EducationOptions then begin
-    EduPropsEventsOptions.PropsMinimal:=PropsMinRadioBtn.Checked;
-    EduPropsEventsOptions.PropsExt:=PropsExtRadioBtn.Checked;
-    EduPropsEventsOptions.PropsFull:=PropsFullRadioBtn.Checked;
-
-    EduPropsEventsOptions.EventsMinimal:=EventsMinRadioBtn.Checked;
-    EduPropsEventsOptions.EventsExt:=EventsExtRadioBtn.Checked;
-    EduPropsEventsOptions.EventsFull:=EventsFullRadioBtn.Checked;
-  end;
-end;
+        EduPropsEventsOptions . EventsMinimal := EventsMinRadioBtn . Checked
+        EduPropsEventsOptions . EventsExt := EventsExtRadioBtn . Checked
+        EduPropsEventsOptions . EventsFull := EventsFullRadioBtn . Checked
 
 {$R *.lfm}
 

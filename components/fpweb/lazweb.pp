@@ -17,24 +17,20 @@
 }
 {$mode objfpc}
 {$H+}
-unit lazweb;
+unit lazweb
 
-Interface
+interface
 
-uses Classes,lresources;
+uses Classes , lresources
 
-function InitResourceComponent(Instance: TComponent;
-  RootAncestor: TClass): Boolean;
+function InitResourceComponent ( Instance : TComponent ; RootAncestor : TClass ) : Boolean
 
-Implementation
+implementation
 
-function InitResourceComponent(Instance: TComponent;
-  RootAncestor: TClass): Boolean;
-begin
-  Result:=InitLazResourceComponent(Instance,RootAncestor);
-end;
+function InitResourceComponent ( Instance : TComponent ; RootAncestor : TClass ) : Boolean:
+    Result := InitLazResourceComponent ( Instance , RootAncestor )
 
 initialization
-  RegisterInitComponentHandler(TComponent,@InitResourceComponent);
-  
+RegisterInitComponentHandler ( TComponent , @ InitResourceComponent )
+
 end.

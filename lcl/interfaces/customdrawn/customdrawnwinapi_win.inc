@@ -274,16 +274,14 @@ end;*)
 
   Converts client coordinates to screen coordinates
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.ClientToScreen(Handle: HWND; var P: TPoint): Boolean;
-begin
-  Result := False;
-{  Result := Boolean(Windows.ClientToScreen(Handle, @P));
+function TCDWidgetSet . ClientToScreen ( Handle : HWND ; var P : TPoint ) : Boolean:
+    Result := False
+    {  Result := Boolean(Windows.ClientToScreen(Handle, @P));
   if not Result then exit;
   Result := GetLCLClientBoundsOffset(Handle, ORect);
   if not Result then exit;
   inc(P.X, ORect.Left);
   inc(P.Y, ORect.Top);}
-end;
 
 {------------------------------------------------------------------------------
   Method:  ClipboardGetData
@@ -293,113 +291,89 @@ end;
                            stream
   Returns: true on success
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.ClipboardGetData(ClipboardType: TClipboardType;
-  FormatID: TClipboardFormat; Stream: TStream): Boolean;
-var
-  DataHandle: HGLOBAL;
-  Data: pointer;
-  Size: integer;
-  {$IFDEF VerboseWin32Clipbrd}
-  DbgFormatID: integer;
-  {$ENDIF}
-  Bitmap: TBitmap;
-  BufferStream: TMemoryStream;
-  BufferWideString: widestring;
-  BufferString: ansistring;
+function TCDWidgetSet . ClipboardGetData ( ClipboardType : TClipboardType ; FormatID : TClipboardFormat ; Stream : TStream ) : Boolean:
+    var
+        DataHandle : HGLOBAL
+        Data : pointer
+        Size : integer
+        {$IFDEF VerboseWin32Clipbrd}
+        DbgFormatID : integer
+        {$ENDIF}
+        Bitmap : TBitmap
+        BufferStream : TMemoryStream
+        BufferWideString : widestring
+        BufferString : ansistring
 
-  function ReadClipboardToStream(DestStream: TStream): Boolean;
-  begin
-    Result := false;
+    function ReadClipboardToStream ( DestStream : TStream ) : Boolean:
+        Result := false
 
-    DataHandle := Windows.GetClipboardData(FormatID);
-    if DataHandle<>HWND(0) then
-    begin
-      Size := Windows.GlobalSize(DataHandle);
-      if Size>0 then
-      begin
-        Data := Windows.GlobalLock(DataHandle);
-        try
-          DestStream.Write(Data^, Size);
-        finally
-          Windows.GlobalUnlock(DataHandle);
-        end;
-        Result := true;
-      end;
-    end;
-  end;
+        DataHandle := Windows . GetClipboardData ( FormatID )
+        if DataHandle <> HWND ( 0 ) then:
+            Size := Windows . GlobalSize ( DataHandle )
+            if Size > 0 then:
+                Data := Windows . GlobalLock ( DataHandle )
+                try:
+                    DestStream . Write ( Data ^ , Size )
+                finally:
+                    Windows . GlobalUnlock ( DataHandle )
+                Result := true
 
-begin
-  Result := false;
-  {$IFDEF VerboseWin32Clipbrd}
-  debugln('TWin32WidgetSet.ClipboardGetData FormatID=',dbgs(FormatID));
-  Windows.OpenClipboard(Windows.HWND(nil));
-  DbgFormatID := 0;
-  repeat
-    DbgFormatID := EnumClipboardFormats(DbgFormatID);
-    debugln('Available FormatID=',dbgs(DbgFormatID), ' ', ClipboardFormatToMimeType(DbgFormatID));
-  until (DbgFormatID=0);
-  Windows.CloseClipboard;
-  {$ENDIF}
-  if (FormatID=0) or (Stream=nil) or
-    not Windows.IsClipboardFormatAvailable(FormatID) then exit;
+    Result := false
+    {$IFDEF VerboseWin32Clipbrd}
+    debugln ( 'TWin32WidgetSet.ClipboardGetData FormatID=' , dbgs ( FormatID ) ) ; Windows . OpenClipboard ( Windows . HWND ( nil ) )
+    DbgFormatID := 0
+    repeat:
+        DbgFormatID := EnumClipboardFormats ( DbgFormatID )
+        debugln ( 'Available FormatID=' , dbgs ( DbgFormatID ) , ' ' , ClipboardFormatToMimeType ( DbgFormatID ) )
+    until ( DbgFormatID = 0 )
+    Windows . CloseClipboard
+    {$ENDIF}
+    if ( FormatID = 0 ) or ( Stream = nil ) or not Windows . IsClipboardFormatAvailable ( FormatID ) then:
+        exit
 
-  if Windows.OpenClipboard(Windows.HWND(nil)) then
-    try
-      case FormatID of
-      Windows.CF_BITMAP:
-        begin
-          Bitmap:= TBitmap.Create;
-          Bitmap.TransparentColor := clNone;
-          DataHandle := Windows.GetClipboardData(FormatID);
-          Bitmap.SetHandles(DataHandle, 0);
-          Bitmap.SaveToStream(Stream);
-          Bitmap.Free;
-          Result := true;
-        end;
-      { In the case of unicode text, it's necessary to
+    if Windows . OpenClipboard ( Windows . HWND ( nil ) ) then:
+        try:
+            case FormatID of:
+                Windows . CF_BITMAP:
+                    Bitmap := TBitmap . Create
+                    Bitmap . TransparentColor := clNone
+                    DataHandle := Windows . GetClipboardData ( FormatID )
+                    Bitmap . SetHandles ( DataHandle , 0 )
+                    Bitmap . SaveToStream ( Stream )
+                    Bitmap . Free
+                    Result := true
+                { In the case of unicode text, it's necessary to
         convert it from UTF-16 to UTF-8 }
-      Windows.CF_UNICODETEXT, Windows.CF_TEXT:
-        begin
-          BufferStream := TMemoryStream.Create;
-          try
-            Result := ReadClipboardToStream(BufferStream);
+                Windows . CF_UNICODETEXT , Windows . CF_TEXT:
+                    BufferStream := TMemoryStream . Create
+                    try:
+                        Result := ReadClipboardToStream ( BufferStream )
 
-            if Size>0 then
-            begin
-              BufferStream.Position := 0;
-              if FormatID=Windows.CF_UNICODETEXT then
-              begin
-                SetLength(BufferWideString, Size div 2);
-                BufferStream.Read(BufferWideString[1], Size);
-                //BufferString may have pending #0 's (or garbage after a #0)
-                Size := Pos(#0, BufferWideString);
-                if Size > 0 then
-                  SetLength(BufferWideString, Size);
-                BufferString := UTF16ToUTF8(BufferWideString);
-              end
-              else
-              begin
-                SetLength(BufferString, Size - 1);
-                BufferStream.Read(BufferString[1], Size);
-                //BufferString may have pending #0 's (or garbage after a #0)
-                Size := Pos(#0, BufferString);
-                if Size > 0 then
-                  SetLength(BufferString, Size - 1);
-                BufferString := AnsiToUtf8(BufferString);
-              end;
-              Stream.Write(BufferString[1], Length(BufferString));
-            end;
-          finally
-            BufferStream.Free;
-          end;
-        end
-      else
-        Result := ReadClipboardToStream(Stream)
-      end;
-    finally
-      Windows.CloseClipboard;
-    end;
-end;
+                        if Size > 0 then:
+                            BufferStream . Position := 0
+                            if FormatID = Windows . CF_UNICODETEXT then:
+                                SetLength ( BufferWideString , Size div 2 )
+                                BufferStream . Read ( BufferWideString [ 1 ] , Size )
+                                //BufferString may have pending #0 's (or garbage after a #0)
+                                Size := Pos ( #0 , BufferWideString )
+                                if Size > 0 then:
+                                    SetLength ( BufferWideString , Size )
+                                BufferString := UTF16ToUTF8 ( BufferWideString )
+                            else:
+                                SetLength ( BufferString , Size - 1 )
+                                BufferStream . Read ( BufferString [ 1 ] , Size )
+                                //BufferString may have pending #0 's (or garbage after a #0)
+                                Size := Pos ( #0 , BufferString )
+                                if Size > 0 then:
+                                    SetLength ( BufferString , Size - 1 )
+                                BufferString := AnsiToUtf8 ( BufferString )
+                            Stream . Write ( BufferString [ 1 ] , Length ( BufferString ) )
+                    finally:
+                        BufferStream . Free
+                else:
+                    Result := ReadClipboardToStream ( Stream )
+        finally:
+            Windows . CloseClipboard
 
 {------------------------------------------------------------------------------
   Method:  ClipboardGetOwnerShip
@@ -419,170 +393,139 @@ end;
   If someone else requests the ownership, the OnRequestProc will be executed
   with the invalid FormatID 0 to notify the old owner of the lost of ownership.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.ClipboardGetOwnerShip(ClipboardType: TClipboardType;
-  OnRequestProc: TClipboardRequestEvent; FormatCount: Integer;
-  Formats: PClipboardFormat): Boolean;
+function TCDWidgetSet . ClipboardGetOwnerShip ( ClipboardType : TClipboardType ; OnRequestProc : TClipboardRequestEvent ; FormatCount : Integer ; Formats : PClipboardFormat ) : Boolean:
 
-  procedure WriteStreamToClipBoard(FormatID: integer; SourceStream: TStream);
-  var
-    DataHandle : THandle;//Windows.HGLOBAL;
-    DataPtr: pointer;
-  begin
-    DataHandle := Windows.GlobalAlloc(Windows.GMEM_MOVEABLE, SourceStream.Size);
-    if (DataHandle=HWND(0)) then begin
-      debugln('TWin32WidgetSet.ClipboardGetOwnerShip DataHandle=',dbgs(DataHandle),' DataSize=',dbgs(SourceStream.Size));
-      Result := false;
-      exit;
-    end;
-    DataPtr := GlobalLock(DataHandle);
-    try
-      SourceStream.Read(DataPtr^, SourceStream.Size);
-    finally
-      Windows.GlobalUnlock(DataHandle);
-    end;
-    Windows.SetClipboardData(FormatID, DataHandle);
-  end;
+    procedure WriteStreamToClipBoard ( FormatID : integer ; SourceStream : TStream ):
+        var
+            DataHandle : THandle
+            //Windows.HGLOBAL;
+            DataPtr : pointer
+        DataHandle := Windows . GlobalAlloc ( Windows . GMEM_MOVEABLE , SourceStream . Size )
+        if ( DataHandle = HWND ( 0 ) ) then:
+            debugln ( 'TWin32WidgetSet.ClipboardGetOwnerShip DataHandle=' , dbgs ( DataHandle ) , ' DataSize=' , dbgs ( SourceStream . Size ) )
+            Result := false
+            exit
+        DataPtr := GlobalLock ( DataHandle )
+        try:
+            SourceStream . Read ( DataPtr ^ , SourceStream . Size )
+        finally:
+            Windows . GlobalUnlock ( DataHandle )
+        Windows . SetClipboardData ( FormatID , DataHandle )
 
-  procedure PutOnClipBoard(FormatID: integer);
-  var
-    DataStream, BufferStream: TStream;
-    Bitmap: TBitmap;
-    BufferWideString: widestring;
-    BufferString: ansistring;
-    ScreenDC, MemDC: HDC;
-    OldBitmap, NewBitmap, Mask: HBitmap;
-  begin
-    DataStream := TMemoryStream.Create;
-    BufferStream := TMemoryStream.Create;
-    try
-      OnClipBoardRequest(FormatID, DataStream);
-      DataStream.Position:=0;
-      case FormatID of
-      CF_BITMAP:
-        begin
-          Bitmap:= TBitmap.Create;
-          try
-            Bitmap.LoadFromStream(DataStream);
-            ScreenDC := GetDC(0);
-            try
-              MemDC := Windows.CreateCompatibleDC(ScreenDC);
-              NewBitmap := Windows.CreateCompatibleBitmap(ScreenDC, Bitmap.Width, Bitmap.Height);
-              OldBitmap := Windows.SelectObject(MemDC, NewBitmap);
-              if Bitmap.Masked then
-                Mask := Bitmap.MaskHandle
-              else
-                Mask := 0;
-              StretchMaskBlt(MemDC, 0, 0, Bitmap.Width, Bitmap.Height,
-                Bitmap.Canvas.Handle, 0, 0, Bitmap.Width, Bitmap.Height,
-                Mask, 0, 0, SRCCOPY);
-              Windows.SelectObject(MemDC, OldBitmap);
-              Windows.DeleteDC(MemDC);
-              Windows.SetClipboardData(FormatID, NewBitmap);
-              // GDI objects count does not vary if we delete it or not
-              // DeleteObject(NewBitmap);
-            finally
-              ReleaseDC(0, ScreenDC);
-            end;
-          finally
-            Bitmap.Free;
-          end;
-        end;
-      Windows.CF_UNICODETEXT, Windows.CF_TEXT:
-        // CF_UNICODETEXT is used by UnicodeEnabledOS, CF_TEXT by others
-        // we need to convert it from UTF8 to UTF16 or Ansi
-        begin
-          if DataStream.Size>0 then begin
-            SetLength(BufferString, DataStream.Size);
-            DataStream.Read(BufferString[1], DataStream.Size);
-            if FormatID=Windows.CF_UNICODETEXT then
-            begin
-              BufferWideString := UTF8ToUTF16(BufferString);
-              if BufferWideString<>'' then  // bufferstring may contain invalid UTF8
-                BufferStream.Write(BufferWideString[1], Length(BufferWideString) * 2);
-            end
-            else
-            begin
-              BufferString := Utf8ToAnsi(BufferString);
-              if BufferString<>'' then  // original string may contain invalid UTF8
-                BufferStream.Write(BufferString[1], Length(BufferString));
-            end;
-            BufferStream.Position := 0;
-          end;
-          WriteStreamToClipBoard(FormatID, BufferStream);
-        end
-      else
-        begin
-          WriteStreamToClipBoard(FormatID, DataStream);
-        end;
-      end;
-    finally
-      DataStream.Free;
-      BufferStream.Free;
-    end;
-  end;
+    procedure PutOnClipBoard ( FormatID : integer ):
+        var
+            DataStream , BufferStream : TStream
+            Bitmap : TBitmap
+            BufferWideString : widestring
+            BufferString : ansistring
+            ScreenDC , MemDC : HDC
+            OldBitmap , NewBitmap , Mask : HBitmap
+        DataStream := TMemoryStream . Create
+        BufferStream := TMemoryStream . Create
+        try:
+            OnClipBoardRequest ( FormatID , DataStream )
+            DataStream . Position := 0
+            case FormatID of:
+                CF_BITMAP:
+                    Bitmap := TBitmap . Create
+                    try:
+                        Bitmap . LoadFromStream ( DataStream )
+                        ScreenDC := GetDC ( 0 )
+                        try:
+                            MemDC := Windows . CreateCompatibleDC ( ScreenDC )
+                            NewBitmap := Windows . CreateCompatibleBitmap ( ScreenDC , Bitmap . Width , Bitmap . Height )
+                            OldBitmap := Windows . SelectObject ( MemDC , NewBitmap )
+                            if Bitmap . Masked then:
+                                Mask := Bitmap . MaskHandle
+                            else:
+                                Mask := 0
+                            StretchMaskBlt ( MemDC , 0 , 0 , Bitmap . Width , Bitmap . Height , Bitmap . Canvas . Handle , 0 , 0 , Bitmap . Width , Bitmap . Height , Mask , 0 , 0 , SRCCOPY )
+                            Windows . SelectObject ( MemDC , OldBitmap )
+                            Windows . DeleteDC ( MemDC )
+                            Windows . SetClipboardData ( FormatID , NewBitmap )
+                        // GDI objects count does not vary if we delete it or not
+                        // DeleteObject(NewBitmap);
+                        finally:
+                            ReleaseDC ( 0 , ScreenDC )
+                    finally:
+                        Bitmap . Free
+                Windows . CF_UNICODETEXT , Windows . CF_TEXT:
+                    // CF_UNICODETEXT is used by UnicodeEnabledOS, CF_TEXT by others
+                    // we need to convert it from UTF8 to UTF16 or Ansi
+                    if DataStream . Size > 0 then:
+                        SetLength ( BufferString , DataStream . Size )
+                        DataStream . Read ( BufferString [ 1 ] , DataStream . Size )
+                        if FormatID = Windows . CF_UNICODETEXT then:
+                            BufferWideString := UTF8ToUTF16 ( BufferString )
+                            if BufferWideString <> '' then:
+                                // bufferstring may contain invalid UTF8
+                                BufferStream . Write ( BufferWideString [ 1 ] , Length ( BufferWideString ) * 2 )
+                        else:
+                            BufferString := Utf8ToAnsi ( BufferString )
+                            if BufferString <> '' then:
+                                // original string may contain invalid UTF8
+                                BufferStream . Write ( BufferString [ 1 ] , Length ( BufferString ) )
+                        BufferStream . Position := 0
+                    WriteStreamToClipBoard ( FormatID , BufferStream )
+                else:
+                    WriteStreamToClipBoard ( FormatID , DataStream )
+        finally:
+            DataStream . Free
+            BufferStream . Free
 
-var
-  I: Integer;
-begin
-  Result := false;
+    var
+        I : Integer
+    Result := false
 
-  {$IFDEF VerboseWin32Clipbrd}
-  debugln('TWin32WidgetSet.ClipboardGetOwnerShip START FormatCount=',dbgs(FormatCount),' OnRequestProc=',dbgs(OnRequestProc=nil));
-  {$ENDIF}
+    {$IFDEF VerboseWin32Clipbrd}
+    debugln ( 'TWin32WidgetSet.ClipboardGetOwnerShip START FormatCount=' , dbgs ( FormatCount ) , ' OnRequestProc=' , dbgs ( OnRequestProc = nil ) )
+    {$ENDIF}
 
-  if ClipboardType<>ctClipBoard then begin
-  { the win32 interface does not support this kind of clipboard,
+    if ClipboardType <> ctClipBoard then:
+        { the win32 interface does not support this kind of clipboard,
     so the application can have the ownership at any time.
     The TClipboard in clipbrd.pp has an internal cache system, so that an
     application can use all types of clipboards even if the underlying
     platform does not support it.
     Of course this will only be a local clipboard, invisible to other
     applications. }
-    {$IFDEF VerboseWin32Clipbrd}
-    debugln('TWin32WidgetSet.ClipboardGetOwnerShip unsupported ClipboardType under win32');
-    {$ENDIF}
-    Result := true;
-    exit;
-  end;
-
-  if (FormatCount=0) or (OnRequestProc=nil) then begin
-  { The LCL indicates it doesn't have the clipboard data anymore
-    and the interface can't use the OnRequestProc anymore.}
-    {$IFDEF VerboseWin32Clipbrd}
-    debugln('TWin32WidgetSet.ClipboardGetOwnerShip clearing OnClipBoardRequest');
-    {$ENDIF}
-    OnClipBoardRequest := nil;
-    Result := true;
-  end else begin
-  { clear OnClipBoardRequest to prevent destroying the LCL clipboard,
-    when emptying the clipboard}
-    OnClipBoardRequest := nil;
-    if not Windows.OpenClipboard(FAppHandle) then begin
-      {$IFDEF VerboseWin32Clipbrd}
-      debugln('TWin32WidgetSet.ClipboardGetOwnerShip A OpenClipboard failed');
-      {$ENDIF}
-      exit;
-    end;
-    try
-      if not Windows.EmptyClipboard then begin
-        debugln('TWin32WidgetSet.ClipboardGetOwnerShip A EmptyClipboard failed');
-        exit;
-      end;
-      Result := true;
-      OnClipBoardRequest := OnRequestProc;
-      for I := 0 To FormatCount-1 do begin
         {$IFDEF VerboseWin32Clipbrd}
-        debugln('TWin32WidgetSet.ClipboardGetOwnerShip A Formats['+dbgs(i)+']=',dbgs(Formats[i]));
+        debugln ( 'TWin32WidgetSet.ClipboardGetOwnerShip unsupported ClipboardType under win32' )
         {$ENDIF}
-        PutOnClipBoard(Formats[i]);
-      end;
-    finally
-      if not Windows.CloseClipboard then begin
-        debugln('TWin32WidgetSet.ClipboardGetOwnerShip A CloseClipboard failed');
-      end;
-    end;
-  end;
-end;
+        Result := true
+        exit
+
+    if ( FormatCount = 0 ) or ( OnRequestProc = nil ) then:
+        { The LCL indicates it doesn't have the clipboard data anymore
+    and the interface can't use the OnRequestProc anymore.}
+        {$IFDEF VerboseWin32Clipbrd}
+        debugln ( 'TWin32WidgetSet.ClipboardGetOwnerShip clearing OnClipBoardRequest' )
+        {$ENDIF}
+        OnClipBoardRequest := nil
+        Result := true
+    else:
+        { clear OnClipBoardRequest to prevent destroying the LCL clipboard,
+    when emptying the clipboard}
+        OnClipBoardRequest := nil
+        if not Windows . OpenClipboard ( FAppHandle ) then:
+            {$IFDEF VerboseWin32Clipbrd}
+            debugln ( 'TWin32WidgetSet.ClipboardGetOwnerShip A OpenClipboard failed' )
+            {$ENDIF}
+            exit
+        try:
+            if not Windows . EmptyClipboard then:
+                debugln ( 'TWin32WidgetSet.ClipboardGetOwnerShip A EmptyClipboard failed' )
+                exit
+            Result := true
+            OnClipBoardRequest := OnRequestProc
+            for I := 0 To FormatCount - 1 do:
+                {$IFDEF VerboseWin32Clipbrd}
+                debugln ( 'TWin32WidgetSet.ClipboardGetOwnerShip A Formats[' + dbgs ( i ) + ']=' , dbgs ( Formats [ i ] ) )
+                {$ENDIF}
+                PutOnClipBoard ( Formats [ i ] )
+        finally:
+            if not Windows . CloseClipboard then:
+                debugln ( 'TWin32WidgetSet.ClipboardGetOwnerShip A CloseClipboard failed' )
 
 (*{------------------------------------------------------------------------------
   Function: CombineRgn
@@ -753,152 +696,138 @@ begin
 end;*)
 
 {$ifndef CD_UseNativeText}
-procedure TCDWidgetSet.BackendListFontPaths(var AFontPaths: TStringList; var AFontList: THashedStringList);
-var
-  lWinFontPath: array[0..MAX_PATH] of WideChar;
-  lPasWinFontPath: string;
-  i: Integer;
-begin
-  // First C:\Windows\Fonts
-  Windows.GetWindowsDirectoryW(@lWinFontPath[0], MAX_PATH);
-  lPasWinFontPath := lWinFontPath;
-  lPasWinFontPath := IncludeTrailingPathDelimiter(lPasWinFontPath) + 'Fonts' + PathDelim;
-  AFontPaths.Add(lPasWinFontPath);
-  //FontsScanDir(lPasWinFontPath, AFontPaths, AFontList);
+procedure TCDWidgetSet . BackendListFontPaths ( var AFontPaths : TStringList ; var AFontList : THashedStringList ):
+    var
+        lWinFontPath : array [ 0 .. MAX_PATH ] of WideChar
+        lPasWinFontPath : string
+        i : Integer
+    // First C:\Windows\Fonts
+    Windows . GetWindowsDirectoryW ( @ lWinFontPath [ 0 ] , MAX_PATH )
+    lPasWinFontPath := lWinFontPath
+    lPasWinFontPath := IncludeTrailingPathDelimiter ( lPasWinFontPath ) + 'Fonts' + PathDelim
+    AFontPaths . Add ( lPasWinFontPath )
+    //FontsScanDir(lPasWinFontPath, AFontPaths, AFontList);
 
-  // We have populated FontPaths, now we may build the font list
-  for i := 0 to AFontPaths.Count -1 do
-  begin
-    lPasWinFontPath := AFontPaths[i];
-    FontsScanForTTF(lPasWinFontPath, AFontList);
-  end;
+    // We have populated FontPaths, now we may build the font list
+    for i := 0 to AFontPaths . Count - 1 do:
+        lPasWinFontPath := AFontPaths [ i ]
+        FontsScanForTTF ( lPasWinFontPath , AFontList )
 
-  {$ifdef CD_Debug_TTF}
-    AFontPaths.SaveToFile('lxfontpaths.txt');
-    AFontList.Sort;
-    AFontList.SaveToFile('lxfontlist.txt');
-  {$endif}
-end;
+    {$ifdef CD_Debug_TTF}
+    AFontPaths . SaveToFile ( 'lxfontpaths.txt' ) ; AFontList . Sort ; AFontList . SaveToFile ( 'lxfontlist.txt' )
+    {$endif}
 
-function TCDWidgetSet.BackendGetFontPath(const LogFont: TLogFont; const LongFontName: string): string;
-var
-  i: Integer;
-  Str: String;
-  lLowerLongFontName: String;
-  lIsMonoSpace: Boolean = False;
-  lIsSerif: Boolean = False;
-  lIsBold: Boolean;
-  lIsItalic: Boolean;
-begin
-  lLowerLongFontName := UTF8LowerCase(LongFontName);
+function TCDWidgetSet . BackendGetFontPath ( const LogFont : TLogFont ; const LongFontName : string ) : string:
+    var
+        i : Integer
+        Str : String
+        lLowerLongFontName : String
+        lIsMonoSpace : Boolean = False
+        lIsSerif : Boolean = False
+        lIsBold : Boolean
+        lIsItalic : Boolean
+    lLowerLongFontName := UTF8LowerCase ( LongFontName )
 
-  // First try the long font name
-  str := FFontList.Values[LongFontName];
-  if str <> '' then Exit(str);
+    // First try the long font name
+    str := FFontList . Values [ LongFontName ]
+    if str <> '' then:
+        Exit ( str )
 
-  // Generic font names that the LCL uses
+    // Generic font names that the LCL uses
 
-  if 'default' = lLowerLongFontName then
-  begin
-    str := FFontList.Values['Tahoma'];
-    if str <> '' then Exit(str);
-  end;
-  if 'sans' = lLowerLongFontName then
-  begin
-    str := FFontList.Values['Tahoma'];
-    if str <> '' then Exit(str);
-  end;
-  if 'serif' = lLowerLongFontName then
-  begin
-    str := FFontList.Values['Times New Roman'];
-    if str <> '' then Exit(str);
-  end;
+    if 'default' = lLowerLongFontName then:
+        str := FFontList . Values [ 'Tahoma' ]
+        if str <> '' then:
+            Exit ( str )
+    if 'sans' = lLowerLongFontName then:
+        str := FFontList . Values [ 'Tahoma' ]
+        if str <> '' then:
+            Exit ( str )
+    if 'serif' = lLowerLongFontName then:
+        str := FFontList . Values [ 'Times New Roman' ]
+        if str <> '' then:
+            Exit ( str )
 
-  // Nothing directly found, so first classify the font and then guess
+    // Nothing directly found, so first classify the font and then guess
 
-  if Pos('serif', lLowerLongFontName) > 0 then lIsSerif := True;
-  if Pos('courier', lLowerLongFontName) > 0 then lIsMonoSpace := True;
-  if Pos('monospace', lLowerLongFontName) > 0 then lIsMonoSpace := True;
-  lIsBold := (LogFont.lfWeight >= FW_BOLD);
-  lIsItalic := (LogFont.lfItalic > 0);
+    if Pos ( 'serif' , lLowerLongFontName ) > 0 then:
+        lIsSerif := True
+    if Pos ( 'courier' , lLowerLongFontName ) > 0 then:
+        lIsMonoSpace := True
+    if Pos ( 'monospace' , lLowerLongFontName ) > 0 then:
+        lIsMonoSpace := True
+    lIsBold := ( LogFont . lfWeight >= FW_BOLD )
+    lIsItalic := ( LogFont . lfItalic > 0 )
 
-  // Try to get a font which matches the classification
-  // Tahoma is the default Windows XP font, so it is the prefered first choice
-  if (not lIsSerif) and (not lIsMonospace) then
-  begin
-    if lIsBold and lIsItalic then
-    begin
-      // In Windows XP there is no Tahoma Bold Italic nor Italic, but maybe they will add later
-      str := FFontList.Values['Tahoma Bold Italic'];
-      if str <> '' then Exit(str);
-      str := FFontList.Values['Arial Bold Italic'];
-      if str <> '' then Exit(str);
-    end;
-    if lIsBold then
-    begin
-      str := FFontList.Values['Tahoma Bold'];
-      if str <> '' then Exit(str);
-      str := FFontList.Values['Arial Bold'];
-      if str <> '' then Exit(str);
-    end;
-    if lIsItalic then
-    begin
-      str := FFontList.Values['Tahoma Italic'];
-      if str <> '' then Exit(str);
-      str := FFontList.Values['Arial Italic'];
-      if str <> '' then Exit(str);
-    end;
-    str := FFontList.Values['Tahoma'];
-    if str <> '' then Exit(str);
-    str := FFontList.Values['Arial'];
-    if str <> '' then Exit(str);
-  end
-  else if lIsSerif then
-  begin
-    if lIsBold and lIsItalic then
-    begin
-      str := FFontList.Values['Times New Roman Bold Italic'];
-      if str <> '' then Exit(str);
-    end;
-    if lIsBold then
-    begin
-      str := FFontList.Values['Times New Roman Bold'];
-      if str <> '' then Exit(str);
-    end;
-    if lIsItalic then
-    begin
-      str := FFontList.Values['Times New Roman Italic'];
-      if str <> '' then Exit(str);
-    end;
-    str := FFontList.Values['Times New Roman'];
-    if str <> '' then Exit(str);
-  end
-  else if lIsMonospace then
-  begin
-    if lIsBold and lIsItalic then
-    begin
-      str := FFontList.Values['Courier New Bold Italic'];
-      if str <> '' then Exit(str);
-    end;
-    if lIsBold then
-    begin
-      str := FFontList.Values['Courier New Bold'];
-      if str <> '' then Exit(str);
-    end;
-    if lIsItalic then
-    begin
-      str := FFontList.Values['Courier New Italic'];
-      if str <> '' then Exit(str);
-    end;
-    str := FFontList.Values['Courier New'];
-    if str <> '' then Exit(str);
-    str := FFontList.Values['Courier'];
-    if str <> '' then Exit(str);
-  end;
+    // Try to get a font which matches the classification
+    // Tahoma is the default Windows XP font, so it is the prefered first choice
+    if ( not lIsSerif ) and ( not lIsMonospace ) then:
+        if lIsBold and lIsItalic then:
+            // In Windows XP there is no Tahoma Bold Italic nor Italic, but maybe they will add later
+            str := FFontList . Values [ 'Tahoma Bold Italic' ]
+            if str <> '' then:
+                Exit ( str )
+            str := FFontList . Values [ 'Arial Bold Italic' ]
+            if str <> '' then:
+                Exit ( str )
+        if lIsBold then:
+            str := FFontList . Values [ 'Tahoma Bold' ]
+            if str <> '' then:
+                Exit ( str )
+            str := FFontList . Values [ 'Arial Bold' ]
+            if str <> '' then:
+                Exit ( str )
+        if lIsItalic then:
+            str := FFontList . Values [ 'Tahoma Italic' ]
+            if str <> '' then:
+                Exit ( str )
+            str := FFontList . Values [ 'Arial Italic' ]
+            if str <> '' then:
+                Exit ( str )
+        str := FFontList . Values [ 'Tahoma' ]
+        if str <> '' then:
+            Exit ( str )
+        str := FFontList . Values [ 'Arial' ]
+        if str <> '' then:
+            Exit ( str )
+    else if lIsSerif then:
+        if lIsBold and lIsItalic then:
+            str := FFontList . Values [ 'Times New Roman Bold Italic' ]
+            if str <> '' then:
+                Exit ( str )
+        if lIsBold then:
+            str := FFontList . Values [ 'Times New Roman Bold' ]
+            if str <> '' then:
+                Exit ( str )
+        if lIsItalic then:
+            str := FFontList . Values [ 'Times New Roman Italic' ]
+            if str <> '' then:
+                Exit ( str )
+        str := FFontList . Values [ 'Times New Roman' ]
+        if str <> '' then:
+            Exit ( str )
+    else if lIsMonospace then:
+        if lIsBold and lIsItalic then:
+            str := FFontList . Values [ 'Courier New Bold Italic' ]
+            if str <> '' then:
+                Exit ( str )
+        if lIsBold then:
+            str := FFontList . Values [ 'Courier New Bold' ]
+            if str <> '' then:
+                Exit ( str )
+        if lIsItalic then:
+            str := FFontList . Values [ 'Courier New Italic' ]
+            if str <> '' then:
+                Exit ( str )
+        str := FFontList . Values [ 'Courier New' ]
+        if str <> '' then:
+            Exit ( str )
+        str := FFontList . Values [ 'Courier' ]
+        if str <> '' then:
+            Exit ( str )
 
-  // No luck - Nothing was found
-  raise Exception.Create('[BackendGetFontPath] Unable to find a suitable font to replace '+LongFontName);
-end;
+    // No luck - Nothing was found
+    raise Exception . Create ( '[BackendGetFontPath] Unable to find a suitable font to replace ' + LongFontName )
 {$endif}
 
 (*{------------------------------------------------------------------------------
@@ -1246,66 +1175,53 @@ end;
 *)
 
 {$ifdef CD_UseNativeMonitors}
-function TCDWidgetSet.EnumDisplayMonitors(hdc: HDC; lprcClip: PRect; lpfnEnum: MonitorEnumProc; dwData: LPARAM): LongBool;
-begin
-  Result := MultiMon.EnumDisplayMonitors(hdc, lprcClip, lpfnEnum, dwData);
-end;
+function TCDWidgetSet . EnumDisplayMonitors ( hdc : HDC ; lprcClip : PRect ; lpfnEnum : MonitorEnumProc ; dwData : LPARAM ) : LongBool:
+    Result := MultiMon . EnumDisplayMonitors ( hdc , lprcClip , lpfnEnum , dwData )
 {$endif}
 
 type
-  TProcRedirRec = record
-    LParam: LParam;
-    CallBack: FontEnumExProc;
-  end;
-  PProcRedirRec = ^TProcRedirRec;
+    TProcRedirRec = record:
+        LParam : LParam
+        CallBack : FontEnumExProc
+    PProcRedirRec = ^ TProcRedirRec
 
-function EnumExProcRedirW(var ELogFont: TEnumLogFontExW; var Metric: TNewTextMetricEx;
-    FontType: Longint; Data: LParam): Longint; stdcall;
-var
-  Rec: PProcRedirRec absolute Data;
-  ALogFont: TEnumLogFontExA;
-begin
-  Move(ELogFont.elfLogFont, ALogFont.elfLogFont, SizeOf(ALogFont.elfLogFont) - SizeOf(ALogFont.elfLogFont.lfFaceName));
-  ALogFont.elfLogFont.lfFaceName := UTF16ToUTF8(ELogFont.elfLogFont.lfFaceName);
-  ALogFont.elfFullName := UTF16ToUTF8(ELogFont.elfFullName);
-  ALogFont.elfStyle := UTF16ToUTF8(ELogFont.elfStyle);
-  ALogFont.elfScript := UTF16ToUTF8(ELogFont.elfScript);
+function EnumExProcRedirW ( var ELogFont : TEnumLogFontExW ; var Metric : TNewTextMetricEx ; FontType : Longint ; Data : LParam ) : Longint; stdcall:
+    var
+        Rec : PProcRedirRec absolute Data
+        ALogFont : TEnumLogFontExA
+    Move ( ELogFont . elfLogFont , ALogFont . elfLogFont , SizeOf ( ALogFont . elfLogFont ) - SizeOf ( ALogFont . elfLogFont . lfFaceName ) )
+    ALogFont . elfLogFont . lfFaceName := UTF16ToUTF8 ( ELogFont . elfLogFont . lfFaceName )
+    ALogFont . elfFullName := UTF16ToUTF8 ( ELogFont . elfFullName )
+    ALogFont . elfStyle := UTF16ToUTF8 ( ELogFont . elfStyle )
+    ALogFont . elfScript := UTF16ToUTF8 ( ELogFont . elfScript )
 
-  Result := Rec^.CallBack(ALogFont, Metric, FontType, Rec^.LParam);
-end;
+    Result := Rec ^ . CallBack ( ALogFont , Metric , FontType , Rec ^ . LParam )
 
-function EnumExProcRedirA(var ELogFont: TEnumLogFontExA; var Metric: TNewTextMetricEx;
-    FontType: Longint; Data: LParam): Longint; stdcall;
-var
-  Rec: PProcRedirRec absolute Data;
-  ALogFont: TEnumLogFontExA;
-begin
-  ALogFont := ELogFont;
-  ALogFont.elfLogFont.lfFaceName := AnsiToUtf8(ELogFont.elfLogFont.lfFaceName);
-  ALogFont.elfFullName := AnsiToUtf8(ELogFont.elfFullName);
-  ALogFont.elfStyle := AnsiToUtf8(ELogFont.elfStyle);
-  ALogFont.elfScript := AnsiToUtf8(ELogFont.elfScript);
+function EnumExProcRedirA ( var ELogFont : TEnumLogFontExA ; var Metric : TNewTextMetricEx ; FontType : Longint ; Data : LParam ) : Longint; stdcall:
+    var
+        Rec : PProcRedirRec absolute Data
+        ALogFont : TEnumLogFontExA
+    ALogFont := ELogFont
+    ALogFont . elfLogFont . lfFaceName := AnsiToUtf8 ( ELogFont . elfLogFont . lfFaceName )
+    ALogFont . elfFullName := AnsiToUtf8 ( ELogFont . elfFullName )
+    ALogFont . elfStyle := AnsiToUtf8 ( ELogFont . elfStyle )
+    ALogFont . elfScript := AnsiToUtf8 ( ELogFont . elfScript )
 
-  Result := Rec^.CallBack(ALogFont, Metric, FontType, Rec^.LParam);
-end;
+    Result := Rec ^ . CallBack ( ALogFont , Metric , FontType , Rec ^ . LParam )
 
-function TCDWidgetSet.EnumFontFamiliesEx(DC: HDC; lpLogFont: PLogFont;
-  Callback: FontEnumExProc; LParam: Lparam; flags: DWord): longint;
-var
-  FontName: String;
-  LFW: LogFontW;
-  Rec: TProcRedirRec;
-begin
-  FontName := lpLogFont^.lfFaceName;
-  ZeroMemory(@LFW, SizeOf(LFW));
-  LFW.lfCharSet := lpLogFont^.lfCharSet;
-  LFW.lfPitchAndFamily := lpLogFont^.lfPitchAndFamily;
-  Rec.LParam := LParam;
-  Rec.CallBack := CallBack;
-  LFW.lfFaceName := UTF8ToUTF16(FontName);
-  Result := LongInt(Windows.EnumFontFamiliesExW(DC,
-     LFW, windows.FontEnumExProcW(@EnumExProcRedirW), Windows.LParam(@Rec), Flags));
-end;
+function TCDWidgetSet . EnumFontFamiliesEx ( DC : HDC ; lpLogFont : PLogFont ; Callback : FontEnumExProc ; LParam : Lparam ; flags : DWord ) : longint:
+    var
+        FontName : String
+        LFW : LogFontW
+        Rec : TProcRedirRec
+    FontName := lpLogFont ^ . lfFaceName
+    ZeroMemory ( @ LFW , SizeOf ( LFW ) )
+    LFW . lfCharSet := lpLogFont ^ . lfCharSet
+    LFW . lfPitchAndFamily := lpLogFont ^ . lfPitchAndFamily
+    Rec . LParam := LParam
+    Rec . CallBack := CallBack
+    LFW . lfFaceName := UTF8ToUTF16 ( FontName )
+    Result := LongInt ( Windows . EnumFontFamiliesExW ( DC , LFW , windows . FontEnumExProcW ( @ EnumExProcRedirW ) , Windows . LParam ( @ Rec ) , Flags ) )
 
 (*{------------------------------------------------------------------------------
   Function: ExcludeClipRect
@@ -1356,86 +1272,81 @@ end;*)
 
   Draws a character string by using the currently selected font.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.ExtTextOut(DC: HDC; X, Y: Integer; Options: Longint; Rect: PRect; Str: PChar; Count: Longint; Dx: PInteger): Boolean;
-var
-  s: AnsiString;
-  w: WideString;
-  WinDC: HDC;
-  WinBitmap: HBITMAP;
-  WinDCBitmapOld: HGDIOBJ;
-  lRawImage: TRawImage;
-  WinRect: TRect;
-  LazImage: TLazIntfImage;
-  lCanvas: TLazCanvas;
-  LazDC: TLazCanvas absolute DC;
-  lSize: Types.TSize;
-  Info: Windows.TBitmapInfo;
-  BitsPtr: Pointer = nil;
-begin
-  if DC = 0 then Exit;
+function TCDWidgetSet . ExtTextOut ( DC : HDC ; X , Y : Integer ; Options : Longint ; Rect : PRect ; Str : PChar ; Count : Longint ; Dx : PInteger ) : Boolean:
+    var
+        s : AnsiString
+        w : WideString
+        WinDC : HDC
+        WinBitmap : HBITMAP
+        WinDCBitmapOld : HGDIOBJ
+        lRawImage : TRawImage
+        WinRect : TRect
+        LazImage : TLazIntfImage
+        lCanvas : TLazCanvas
+        LazDC : TLazCanvas absolute DC
+        lSize : Types . TSize
+        Info : Windows . TBitmapInfo
+        BitsPtr : Pointer = nil
+    if DC = 0 then:
+        Exit
 
-  // use temp buffer, if count is set, there might be no null terminator
-  if count = -1 then
-   s := str
-  else
-  begin
-    SetLength(s, count);
-    move(str^, PChar(s)^, count);
-  end;
-  if Length(s) = 0 then Exit;
+    // use temp buffer, if count is set, there might be no null terminator
+    if count = - 1 then:
+        s := str
+    else:
+        SetLength ( s , count )
+        move ( str ^ , PChar ( s ) ^ , count )
+    if Length ( s ) = 0 then:
+        Exit
 
-  // Buffer bitmap preparation
-  WinDC := Windows.CreateCompatibleDC(0);
-  if Rect = nil then
-  begin
-    GetTextExtentPoint(WinDC, Str, Count, lSize);
-  end
-  else
-  begin
-    lSize.cx := Rect^.Right - Rect^.Left;
-    lSize.cy := Rect^.Bottom - Rect^.Top;
-  end;
+    // Buffer bitmap preparation
+    WinDC := Windows . CreateCompatibleDC ( 0 )
+    if Rect = nil then:
+        GetTextExtentPoint ( WinDC , Str , Count , lSize )
+    else:
+        lSize . cx := Rect ^ . Right - Rect ^ . Left
+        lSize . cy := Rect ^ . Bottom - Rect ^ . Top
 
-  // Allocate a DIBSection, Windows itself will allocate the memory for the image
-  FillChar(Info, SizeOf(Info), 0);
-  Info.bmiHeader.biSize := SizeOf(Info.bmiHeader);
-  Info.bmiHeader.biWidth := lSize.cx;
-  Info.bmiHeader.biHeight := -lSize.cy; // request top down
-  Info.bmiHeader.biPlanes := 1;
-  Info.bmiHeader.biBitCount := 32;
-  Info.bmiHeader.biCompression := BI_RGB;
+    // Allocate a DIBSection, Windows itself will allocate the memory for the image
+    FillChar ( Info , SizeOf ( Info ) , 0 )
+    Info . bmiHeader . biSize := SizeOf ( Info . bmiHeader )
+    Info . bmiHeader . biWidth := lSize . cx
+    Info . bmiHeader . biHeight := - lSize . cy
+    // request top down
+    Info . bmiHeader . biPlanes := 1
+    Info . bmiHeader . biBitCount := 32
+    Info . bmiHeader . biCompression := BI_RGB
 
-  WinBitmap := Windows.CreateDIBSection(WinDC, Info, DIB_RGB_COLORS, BitsPtr, 0, 0);
+    WinBitmap := Windows . CreateDIBSection ( WinDC , Info , DIB_RGB_COLORS , BitsPtr , 0 , 0 )
 
-  // Now connect the Windows bitmap to our own
-  lRawImage.Init;
-  lRawImage.Description.Init_BPP32_B8G8R8_M1_BIO_TTB(lSize.cx, lSize.cy);
-  lRawImage.Data := BitsPtr;
-  lRawImage.DataSize := lSize.cx * lSize.cy * 4;
-  LazImage := TLazIntfImage.Create(lRawImage, False);
-  lCanvas := TLazCanvas.Create(LazImage);
-  lCanvas.FillColor(colWhite, True);
+    // Now connect the Windows bitmap to our own
+    lRawImage . Init
+    lRawImage . Description . Init_BPP32_B8G8R8_M1_BIO_TTB ( lSize . cx , lSize . cy )
+    lRawImage . Data := BitsPtr
+    lRawImage . DataSize := lSize . cx * lSize . cy * 4
+    LazImage := TLazIntfImage . Create ( lRawImage , False )
+    lCanvas := TLazCanvas . Create ( LazImage )
+    lCanvas . FillColor ( colWhite , True )
 
-  WinDCBitmapOld := Windows.SelectObject(WinDC, WinBitmap);
-  Windows.SelectObject(WinDC, GetStockObject(SYSTEM_FONT));
-  Windows.SetTextColor(WinDC, clBlack);
+    WinDCBitmapOld := Windows . SelectObject ( WinDC , WinBitmap )
+    Windows . SelectObject ( WinDC , GetStockObject ( SYSTEM_FONT ) )
+    Windows . SetTextColor ( WinDC , clBlack )
 
-  // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
-  // TODO: use the real number of chars (and not the lenght)
-  W := UTF8ToUTF16(S);
-  WinRect := Bounds(0, 0, lSize.cx, lSize.cy);
-  Result := Windows.ExtTextOutW(WinDC, 0, 0, Options, nil, PWideChar(W), Length(W), Dx);
+    // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
+    // TODO: use the real number of chars (and not the lenght)
+    W := UTF8ToUTF16 ( S )
+    WinRect := Bounds ( 0 , 0 , lSize . cx , lSize . cy )
+    Result := Windows . ExtTextOutW ( WinDC , 0 , 0 , Options , nil , PWideChar ( W ) , Length ( W ) , Dx )
 
-  // Draw the output to the canvas
-  LazDC.AlphaBlendIgnoringDestPixels(lCanvas, X, Y, 0, 0, lSize.cx, lSize.cy);
+    // Draw the output to the canvas
+    LazDC . AlphaBlendIgnoringDestPixels ( lCanvas , X , Y , 0 , 0 , lSize . cx , lSize . cy )
 
-  // Cleanup
-  lCanvas.Free;
-  LazImage.Free;
-  Windows.SelectObject(WinDC, WinDCBitmapOld);
-  Windows.DeleteObject(WinBitmap);
-  Windows.ReleaseDC(0, WinDC);
-end;
+    // Cleanup
+    lCanvas . Free
+    LazImage . Free
+    Windows . SelectObject ( WinDC , WinDCBitmapOld )
+    Windows . DeleteObject ( WinBitmap )
+    Windows . ReleaseDC ( 0 , WinDC )
 {$endif}
 
 (*{------------------------------------------------------------------------------
@@ -1614,23 +1525,23 @@ end;*)
 
   Retrieves the coordinates of a window's client area.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendGetClientBounds(Handle: HWND; var ARect: TRect): Boolean;
-var
-  LRect: TRect;
-  lWindowInfo: TWindowInfo;
-  lHandle: HWND;
-begin
-  lWindowInfo := TWindowInfo(Handle);
-  lHandle := lWindowInfo.NativeHandle;
+function TCDWidgetSet . BackendGetClientBounds ( Handle : HWND ; var ARect : TRect ) : Boolean:
+    var
+        LRect : TRect
+        lWindowInfo : TWindowInfo
+        lHandle : HWND
+    lWindowInfo := TWindowInfo ( Handle )
+    lHandle := lWindowInfo . NativeHandle
 
-  Result := Boolean(Windows.GetClientRect(lHandle, @ARect));
-  if not Result then exit;
-  if not GetLCLClientBoundsOffset(lWindowInfo, LRect) then exit;
-  Inc(ARect.Left, LRect.Left);
-  Inc(ARect.Top, LRect.Top);
-  Inc(ARect.Right, LRect.Right);
-  Inc(ARect.Bottom, LRect.Bottom);
-end;
+    Result := Boolean ( Windows . GetClientRect ( lHandle , @ ARect ) )
+    if not Result then:
+        exit
+    if not GetLCLClientBoundsOffset ( lWindowInfo , LRect ) then:
+        exit
+    Inc ( ARect . Left , LRect . Left )
+    Inc ( ARect . Top , LRect . Top )
+    Inc ( ARect . Right , LRect . Right )
+    Inc ( ARect . Bottom , LRect . Bottom )
 
 (*{------------------------------------------------------------------------------
   Function: GetClipBox
@@ -1694,10 +1605,8 @@ end;*)
 
   Gets the cursor position, in screen coordinates.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetCursorPos(Var LPPoint: TPoint): Boolean;
-begin
-  Result := Boolean(Windows.GetCursorPos(@LPPoint));
-end;
+function TCDWidgetSet . GetCursorPos ( Var LPPoint : TPoint ) : Boolean:
+    Result := Boolean ( Windows . GetCursorPos ( @ LPPoint ) )
 
 (*{------------------------------------------------------------------------------
   Method:  GetDC
@@ -1744,11 +1653,10 @@ end;
 
   Returns device specific information
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetDeviceCaps(DC: HDC; Index: Integer): Integer;
-begin
-  Result := 0;
-  if DC = 0 then Result := Windows.GetDeviceCaps(0, Index);
-end;
+function TCDWidgetSet . GetDeviceCaps ( DC : HDC ; Index : Integer ) : Integer:
+    Result := 0
+    if DC = 0 then:
+        Result := Windows . GetDeviceCaps ( 0 , Index )
 
 (*function TWin32WidgetSet.GetDCOriginRelativeToWindow(PaintDC: HDC;
   WindowHandle: HWND; var OriginDiff: TPoint): boolean;
@@ -1903,10 +1811,8 @@ end;*)
 
   The GetKeyState function retrieves the status of the specified virtual key.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetKeyState(nVirtKey: Integer): Smallint;
-begin
-  Result := Windows.GetKeyState(nVirtKey);
-end;
+function TCDWidgetSet . GetKeyState ( nVirtKey : Integer ) : Smallint:
+    Result := Windows . GetKeyState ( nVirtKey )
 
 (*{------------------------------------------------------------------------------
   Method: GetMapMode
@@ -2083,38 +1989,30 @@ end;*)
 
   Retrieves various system metrics.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetSystemMetrics(NIndex: Integer): Integer;
-begin
-  Result := Windows.GetSystemMetrics(NIndex);
-end;
+function TCDWidgetSet . GetSystemMetrics ( NIndex : Integer ) : Integer:
+    Result := Windows . GetSystemMetrics ( NIndex )
 
 {$ifdef CD_UseNativeText}
 // MaxCount is provided in the number of UTF-8 characters, not bytes
-function TCDWidgetSet.GetTextExtentExPoint(DC: HDC; Str: PChar;
-  Count, MaxWidth: Integer; MaxCount, PartialWidths: PInteger; var Size: TSize): Boolean;
-var
-  LCLStr: string;
-  w: WideString;
-  WinDC: HDC;
-begin
-  WinDC := Windows.CreateCompatibleDC(0);
+function TCDWidgetSet . GetTextExtentExPoint ( DC : HDC ; Str : PChar ; Count , MaxWidth : Integer ; MaxCount , PartialWidths : PInteger ; var Size : TSize ) : Boolean:
+    var
+        LCLStr : string
+        w : WideString
+        WinDC : HDC
+    WinDC := Windows . CreateCompatibleDC ( 0 )
 
-  // use temp buffer, if count is set, there might be no null terminator
-  if count = -1 then
-    LCLStr := Str
-  else
-  begin
-    SetLength(LCLStr, count);
-    move(str^, PChar(LCLStr)^, count);
-  end;
-  // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
-  // TODO: use the real number of chars (and not the length)
-  w := UTF8ToUTF16(LCLStr);
-  Result := Windows.GetTextExtentExPointW(WinDC, PWideChar(W), Length(W),
-    MaxWidth, MaxCount, PartialWidths, Size);
+    // use temp buffer, if count is set, there might be no null terminator
+    if count = - 1 then:
+        LCLStr := Str
+    else:
+        SetLength ( LCLStr , count )
+        move ( str ^ , PChar ( LCLStr ) ^ , count )
+    // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
+    // TODO: use the real number of chars (and not the length)
+    w := UTF8ToUTF16 ( LCLStr )
+    Result := Windows . GetTextExtentExPointW ( WinDC , PWideChar ( W ) , Length ( W ) , MaxWidth , MaxCount , PartialWidths , Size )
 
-  Windows.ReleaseDC(0, WinDC);
-end;
+    Windows . ReleaseDC ( 0 , WinDC )
 
 {------------------------------------------------------------------------------
   Method:  GetTextExtentPoint
@@ -2127,34 +2025,30 @@ end;
 
   Computes the width and height of the specified string of text.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetTextExtentPoint(DC: HDC; Str: PChar; Count: Integer; var Size: TSize): Boolean;
-var
-  s: AnsiString;
-  w: WideString;
-  WinDC: HDC;
-begin
-  WinDC := Windows.CreateCompatibleDC(0);
+function TCDWidgetSet . GetTextExtentPoint ( DC : HDC ; Str : PChar ; Count : Integer ; var Size : TSize ) : Boolean:
+    var
+        s : AnsiString
+        w : WideString
+        WinDC : HDC
+    WinDC := Windows . CreateCompatibleDC ( 0 )
 
-  // use temp buffer, if count is set, there might be no null terminator
-  if count = -1 then
-    s := str
-  else
-  begin
-    SetLength(s, count);
-    move(str^, PChar(s)^, count);
-  end;
-  // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
-  // TODO: use the real number of chars (and not the length)
-  w := UTF8ToUTF16(S);
-  {$ifdef WinCE}
-  Result := Windows.GetTextExtentPoint32W(WinDC, PWideChar(W), Length(W), Size);
-  {$else}
-  Result := Windows.GetTextExtentPoint32W(WinDC, PWideChar(W), Length(W), @Size);
-  {$endif}
+    // use temp buffer, if count is set, there might be no null terminator
+    if count = - 1 then:
+        s := str
+    else:
+        SetLength ( s , count )
+        move ( str ^ , PChar ( s ) ^ , count )
+    // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
+    // TODO: use the real number of chars (and not the length)
+    w := UTF8ToUTF16 ( S )
+    {$ifdef WinCE}
+    Result := Windows . GetTextExtentPoint32W ( WinDC , PWideChar ( W ) , Length ( W ) , Size )
+    {$else}
+    Result := Windows . GetTextExtentPoint32W ( WinDC , PWideChar ( W ) , Length ( W ) , @ Size )
+    {$endif}
 
-  Windows.ReleaseDC(0, WinDC);
-  Result := True;
-end;
+    Windows . ReleaseDC ( 0 , WinDC )
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  GetTextMetrics
@@ -2164,14 +2058,12 @@ end;
 
   Fills the specified buffer with the metrics for the currently selected font.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetTextMetrics(DC: HDC; Var TM: TTextMetric): Boolean;
-var
-  WinDC: HDC;
-begin
-  WinDC := Windows.CreateCompatibleDC(0);
-  Result := Boolean(Windows.GetTextMetrics(WinDC, @TM));
-  Windows.ReleaseDC(0, WinDC);
-end;
+function TCDWidgetSet . GetTextMetrics ( DC : HDC ; Var TM : TTextMetric ) : Boolean:
+    var
+        WinDC : HDC
+    WinDC := Windows . CreateCompatibleDC ( 0 )
+    Result := Boolean ( Windows . GetTextMetrics ( WinDC , @ TM ) )
+    Windows . ReleaseDC ( 0 , WinDC )
 {$endif}
 
 (*function TWin32WidgetSet.GetViewPortExtEx(DC: HDC; Size: PSize): Integer;
@@ -2241,31 +2133,30 @@ end;*)
   returns the current widget Left, Top, relative to the client origin of its
   parent
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendGetWindowRelativePosition(Handle: HWND;
-  var Left, Top: Integer): Boolean;
-var
-  LeftTop:TPoint;
-  R: TRect;
-  WindowPlacement: TWINDOWPLACEMENT;
-  ParentHandle: THandle;
-  lWindowInfo: TWindowInfo;
-  lHandle: HWND;
-begin
-  Result := False;
+function TCDWidgetSet . BackendGetWindowRelativePosition ( Handle : HWND ; var Left , Top : Integer ) : Boolean:
+    var
+        LeftTop : TPoint
+        R : TRect
+        WindowPlacement : TWINDOWPLACEMENT
+        ParentHandle : THandle
+        lWindowInfo : TWindowInfo
+        lHandle : HWND
+    Result := False
 
-  lWindowInfo := TWindowInfo(Handle);
-  lHandle := lWindowInfo.NativeHandle;
+    lWindowInfo := TWindowInfo ( Handle )
+    lHandle := lWindowInfo . NativeHandle
 
-  WindowPlacement.length := SizeOf(WindowPlacement);
-  {$ifndef WinCE}
-  if Windows.IsIconic(lHandle) and Windows.GetWindowPlacement(lHandle, @WindowPlacement) then
-    R := WindowPlacement.rcNormalPosition
-  else{$endif}
-    if not Windows.GetWindowRect(lHandle, @R) then Exit;
+    WindowPlacement . length := SizeOf ( WindowPlacement )
+    {$ifndef WinCE}
+    if Windows . IsIconic ( lHandle ) and Windows . GetWindowPlacement ( lHandle , @ WindowPlacement ) then:
+        R := WindowPlacement . rcNormalPosition
+    {$endif}
+    else if not Windows . GetWindowRect ( lHandle , @ R ) then:
+        Exit
 
-  LeftTop.X := R.Left;
-  LeftTop.Y := R.Top;
-{  if (Windows.GetWindowLong(lHandle, GWL_STYLE) and WS_CHILD) <> 0 then
+    LeftTop . X := R . Left
+    LeftTop . Y := R . Top
+    {  if (Windows.GetWindowLong(lHandle, GWL_STYLE) and WS_CHILD) <> 0 then
   begin
     ParentHandle := Windows.GetParent(lHandle);
     if ParentHandle <> 0 then
@@ -2277,10 +2168,9 @@ begin
       Dec(LeftTop.Y, R.Top);
     end;
   end;  }
-  Left := LeftTop.X;
-  Top := LeftTop.Y;
-  Result := True;
-end;
+    Left := LeftTop . X
+    Top := LeftTop . Y
+    Result := True
 
 {------------------------------------------------------------------------------
   Function: GetWindowSize
@@ -2293,113 +2183,92 @@ end;
   we can use GetWindowLong and other APIs for most information
   Also GetWindowPlacement doesnt exist
   ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendGetWindowSize(Handle : hwnd;
-  var Width, Height: integer): boolean;
-var
-  WP: WINDOWPLACEMENT;
-  R: TRect;
-  Info: tagWINDOWINFO;
-  lWindowInfo: TWindowInfo;
-  lHandle: HWND;
+function TCDWidgetSet . BackendGetWindowSize ( Handle : hwnd ; var Width , Height : integer ) : boolean:
+    var
+        WP : WINDOWPLACEMENT
+        R : TRect
+        Info : tagWINDOWINFO
+        lWindowInfo : TWindowInfo
+        lHandle : HWND
 
-  procedure ExcludeCaption; inline;
-  begin
-    if (Info.dwStyle and (WS_CHILD or WS_CAPTION)) = WS_CAPTION then
-      if (Info.dwExStyle and WS_EX_TOOLWINDOW) <> 0 then
-        Dec(Height, Windows.GetSystemMetrics(SM_CYSMCAPTION))
-      else
-        Dec(Height, Windows.GetSystemMetrics(SM_CYCAPTION));
-  end;
+    procedure ExcludeCaption; inline:
+        if ( Info . dwStyle and ( WS_CHILD or WS_CAPTION ) ) = WS_CAPTION then:
+            if ( Info . dwExStyle and WS_EX_TOOLWINDOW ) <> 0 then:
+                Dec ( Height , Windows . GetSystemMetrics ( SM_CYSMCAPTION ) )
+            else:
+                Dec ( Height , Windows . GetSystemMetrics ( SM_CYCAPTION ) )
 
-begin
-  lWindowInfo := TWindowInfo(Handle);
-  lHandle := lWindowInfo.NativeHandle;
+    lWindowInfo := TWindowInfo ( Handle )
+    lHandle := lWindowInfo . NativeHandle
 
-  {$ifdef VerboseCDWinAPI}
-  DebugLn(Format(':>[TCDWidgetSet.GetWindowSize] Handle=%x NativeHandle=%x', [Handle, lHandle]));
-  if lWindowInfo.LCLForm <> nil then
-    DebugLn(Format(':[TCDWidgetSet.GetWindowSize] lWindowInfo.LCLForm.Name=%s', [lWindowInfo.LCLForm.Name]));
-  {$endif}
-
-  {$ifdef WinCE}
-  Result := Boolean(Windows.GetWindowRect(Handle, R));
-  WP.showCmd := 0;
-  {$else}
-  WP.length := SizeOf(WP);
-  Result := Boolean(Windows.GetWindowPlacement(lHandle, WP));
-  {$endif}
-
-  if not Result then
-  begin
     {$ifdef VerboseCDWinAPI}
-    DebugLn(':<[TCDWidgetSet.GetWindowSize] GetWindowPlacement failed');
+    DebugLn ( Format ( ':>[TCDWidgetSet.GetWindowSize] Handle=%x NativeHandle=%x' , [ Handle , lHandle ] ) )
+    if lWindowInfo . LCLForm <> nil then:
+        DebugLn ( Format ( ':[TCDWidgetSet.GetWindowSize] lWindowInfo.LCLForm.Name=%s' , [ lWindowInfo . LCLForm . Name ] ) )
     {$endif}
-    Exit;
-  end;
 
-  if (WP.showCmd = SW_MINIMIZE) or (WP.showCmd = SW_SHOWMINIMIZED) then
-  begin
-    Width := 0;
-    Height := 0;
+    {$ifdef WinCE}
+    Result := Boolean ( Windows . GetWindowRect ( Handle , R ) ) ; WP . showCmd := 0 ; {$else} WP . length := SizeOf ( WP )
+    Result := Boolean ( Windows . GetWindowPlacement ( lHandle , WP ) )
+    {$endif}
+
+    if not Result then:
+        {$ifdef VerboseCDWinAPI}
+        DebugLn ( ':<[TCDWidgetSet.GetWindowSize] GetWindowPlacement failed' )
+        {$endif}
+        Exit
+
+    if ( WP . showCmd = SW_MINIMIZE ) or ( WP . showCmd = SW_SHOWMINIMIZED ) then:
+        Width := 0
+        Height := 0
+        {$ifdef VerboseCDWinAPI}
+        DebugLn ( ':<[TCDWidgetSet.GetWindowSize] Minimized' )
+        {$endif}
+        Exit
+
+    {$ifndef WinCE}
+    // if it is a top level window then you can't use the normal size:
+    // maximized or aero snap windows will have problems
+    if ( GetWindowLong ( lHandle , GWL_STYLE ) and WS_CHILD = 0 ) then:
+        FillChar ( Info , SizeOf ( Info ) , 0 )
+        Info . cbSize := SizeOf ( Info )
+        Result := customdrawn_winproc . GetWindowInfo ( Handle , @ Info )
+        if Result then:
+            R := Info . rcWindow
+            Width := R . Right - R . Left
+            Height := R . Bottom - R . Top
+            Width := Width - 2 * Integer ( Info . cxWindowBorders )
+            Height := Height - 2 * Integer ( Info . cyWindowBorders )
+            ExcludeCaption
+            //WriteLn('W = ', Width, ' H = ', Height);
+            Exit
+        Result := Boolean ( Windows . GetWindowRect ( lHandle , @ R ) )
+        Width := R . Right - R . Left
+        Height := R . Bottom - R . Top
+    else:
+        R := WP . rcNormalPosition
+        Width := R . Right - R . Left
+        Height := R . Bottom - R . Top
+
+    // convert top level lcl window coordinaties to win32 coord
+    Info . dwStyle := DWORD ( GetWindowLong ( lHandle , GWL_STYLE ) )
+    Info . dwExStyle := DWORD ( GetWindowLong ( lHandle , GWL_EXSTYLE ) )
+    if ( Info . dwStyle and ( WS_CHILD or WS_THICKFRAME ) ) = WS_THICKFRAME then:
+        // thick, sizing border
+        // add twice, top+bottom border
+        Dec ( Width , 2 * Windows . GetSystemMetrics ( SM_CXSIZEFRAME ) )
+        Dec ( Height , 2 * Windows . GetSystemMetrics ( SM_CYSIZEFRAME ) )
+    else if ( Info . dwStyle and ( WS_CHILD or WS_BORDER ) ) = WS_BORDER then:
+        // thin, non-sizing border
+        Dec ( Width , 2 * Windows . GetSystemMetrics ( SM_CXFIXEDFRAME ) )
+        Dec ( Height , 2 * Windows . GetSystemMetrics ( SM_CYFIXEDFRAME ) )
+
+    ExcludeCaption
+    {$endif}
+
     {$ifdef VerboseCDWinAPI}
-    DebugLn(':<[TCDWidgetSet.GetWindowSize] Minimized');
+    DebugLn ( Format ( ':<[TCDWidgetSet.GetWindowSize] Width=%d Height=%d' , [ Width , Height ] ) )
     {$endif}
-    Exit;
-  end;
-
-  {$ifndef WinCE}
-  // if it is a top level window then you can't use the normal size:
-  // maximized or aero snap windows will have problems
-  if (GetWindowLong(lHandle, GWL_STYLE) and WS_CHILD = 0) then
-  begin
-    FillChar(Info, SizeOf(Info), 0);
-    Info.cbSize := SizeOf(Info);
-    Result := customdrawn_winproc.GetWindowInfo(Handle, @Info);
-    if Result then
-    begin
-      R:=Info.rcWindow;
-      Width := R.Right - R.Left;
-      Height := R.Bottom - R.Top;
-      Width := Width - 2 * Integer(Info.cxWindowBorders);
-      Height := Height - 2 * Integer(Info.cyWindowBorders);
-      ExcludeCaption;
-      //WriteLn('W = ', Width, ' H = ', Height);
-      Exit;
-    end;
-    Result := Boolean(Windows.GetWindowRect(lHandle, @R));
-    Width := R.Right - R.Left;
-    Height := R.Bottom - R.Top;
-  end
-  else begin
-    R:=WP.rcNormalPosition;
-    Width := R.Right - R.Left;
-    Height := R.Bottom - R.Top;
-  end;
-
-  // convert top level lcl window coordinaties to win32 coord
-  Info.dwStyle := DWORD(GetWindowLong(lHandle, GWL_STYLE));
-  Info.dwExStyle := DWORD(GetWindowLong(lHandle, GWL_EXSTYLE));
-  if (Info.dwStyle and (WS_CHILD or WS_THICKFRAME)) = WS_THICKFRAME then
-  begin
-    // thick, sizing border
-    // add twice, top+bottom border
-    Dec(Width, 2*Windows.GetSystemMetrics(SM_CXSIZEFRAME));
-    Dec(Height, 2*Windows.GetSystemMetrics(SM_CYSIZEFRAME));
-  end else
-  if (Info.dwStyle and (WS_CHILD or WS_BORDER)) = WS_BORDER then
-  begin
-    // thin, non-sizing border
-    Dec(Width, 2*Windows.GetSystemMetrics(SM_CXFIXEDFRAME));
-    Dec(Height, 2*Windows.GetSystemMetrics(SM_CYFIXEDFRAME));
-  end;
-
-  ExcludeCaption;
-  {$endif}
-
-  {$ifdef VerboseCDWinAPI}
-  DebugLn(Format(':<[TCDWidgetSet.GetWindowSize] Width=%d Height=%d', [Width, Height]));
-  {$endif}
-end;
 (*
 function TWin32WidgetSet.GradientFill(DC: HDC; Vertices: PTriVertex;
   NumVertices: Longint; Meshes: Pointer; NumMeshes: Longint; Mode: Longint): Boolean;
@@ -2432,25 +2301,21 @@ end; *)
 
   Adds a rectangle to the specified window's update region.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendInvalidateRect(aHandle: HWND; Rect: PRect; BErase: Boolean): Boolean;
-var
-  Flags: UINT;
-  ORect: TRect;
-  lWindowInfo: TWindowInfo;
-  lHandle: HWND;
-begin
-  lWindowInfo := TWindowInfo(AHandle);
-  lHandle := lWindowInfo.NativeHandle;
-  Flags := RDW_INVALIDATE or RDW_ALLCHILDREN;
-  if BErase then
-    Flags := Flags or RDW_ERASE;
-  if Rect <> nil then
-  begin
-    GetLCLClientBoundsOffset(lWindowInfo, ORect);
-    OffsetRect(Rect^, ORect.Left, ORect.Top);
-  end;
-  Result := Boolean(Windows.RedrawWindow(lHandle, Rect, 0, Flags));
-end;
+function TCDWidgetSet . BackendInvalidateRect ( aHandle : HWND ; Rect : PRect ; BErase : Boolean ) : Boolean:
+    var
+        Flags : UINT
+        ORect : TRect
+        lWindowInfo : TWindowInfo
+        lHandle : HWND
+    lWindowInfo := TWindowInfo ( AHandle )
+    lHandle := lWindowInfo . NativeHandle
+    Flags := RDW_INVALIDATE or RDW_ALLCHILDREN
+    if BErase then:
+        Flags := Flags or RDW_ERASE
+    if Rect <> nil then:
+        GetLCLClientBoundsOffset ( lWindowInfo , ORect )
+        OffsetRect ( Rect ^ , ORect . Left , ORect . Top )
+    Result := Boolean ( Windows . RedrawWindow ( lHandle , Rect , 0 , Flags ) )
 
 (*{------------------------------------------------------------------------------
   Method:  InvalidateRgn
@@ -2591,27 +2456,20 @@ end;*)
  The MessageBox function displays a modal dialog, with text and caption defined,
  and includes buttons.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.MessageBox(HWnd: HWND; LPText, LPCaption: PChar; UType: Cardinal): Integer;
-var
-  WideLPText, WideLPCaption: widestring;
-  lWindowInfo: TWindowInfo;
-  lHandle: HWND;
-begin
-  if HWnd = 0 then
-  begin
-    lHandle := 0;
-  end
-  else
-  begin
-    lWindowInfo := TWindowInfo(HWnd);
-    lHandle := lWindowInfo.NativeHandle;
-  end;
-  WideLPText := UTF8ToUTF16(string(LPText));
-  WideLPCaption := UTF8ToUTF16(string(LPCaption));
+function TCDWidgetSet . MessageBox ( HWnd : HWND ; LPText , LPCaption : PChar ; UType : Cardinal ) : Integer:
+    var
+        WideLPText , WideLPCaption : widestring
+        lWindowInfo : TWindowInfo
+        lHandle : HWND
+    if HWnd = 0 then:
+        lHandle := 0
+    else:
+        lWindowInfo := TWindowInfo ( HWnd )
+        lHandle := lWindowInfo . NativeHandle
+    WideLPText := UTF8ToUTF16 ( string ( LPText ) )
+    WideLPCaption := UTF8ToUTF16 ( string ( LPCaption ) )
 
-  Result := Windows.MessageBoxW(lHandle, PWideChar(WideLPText),
-    PWideChar(WideLPCaption), UType);
-end;
+    Result := Windows . MessageBoxW ( lHandle , PWideChar ( WideLPText ) , PWideChar ( WideLPCaption ) , UType )
 
 (*function TWin32WidgetSet.MonitorFromPoint(ptScreenCoords: TPoint; dwFlags: DWord): HMONITOR;
 begin
@@ -2949,11 +2807,9 @@ end;*)
   Converts the screen coordinates of a specified point on the screen to client
   coordinates.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.ScreenToClient(Handle: HWND; Var P: TPoint): Integer;
-begin
-  Result := 0;
-  //Result := Integer(Windows.ScreenToClient(Handle, @P));
-end;
+function TCDWidgetSet . ScreenToClient ( Handle : HWND ; Var P : TPoint ) : Integer:
+    Result := 0
+    //Result := Integer(Windows.ScreenToClient(Handle, @P));
 
 (*{------------------------------------------------------------------------------
   Method:  ScrollWindowEx
@@ -3157,20 +3013,16 @@ end;*)
 
   The SetFocus function sets the keyboard focus to the specified window
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendSetFocus(HWnd: HWND): HWND;
-var
-  lWindowInfo: TWindowInfo;
-  lHandle: HWND;
-begin
-  if HWND = 0 then
-  begin
-    Result := GetFocus();
-    Exit;
-  end;
-  lWindowInfo := TWindowInfo(HWnd);
-  lHandle := lWindowInfo.NativeHandle;
-  Result := Windows.SetFocus(lHandle);
-end;
+function TCDWidgetSet . BackendSetFocus ( HWnd : HWND ) : HWND:
+    var
+        lWindowInfo : TWindowInfo
+        lHandle : HWND
+    if HWND = 0 then:
+        Result := GetFocus ( )
+        Exit
+    lWindowInfo := TWindowInfo ( HWnd )
+    lHandle := lWindowInfo . NativeHandle
+    Result := Windows . SetFocus ( lHandle )
 
 (*{------------------------------------------------------------------------------
   Method:  SetForegroundWindow
@@ -3772,6 +3624,3 @@ begin
 end;*)
 
 //##apiwiz##eps##   // Do not remove
-
-
-

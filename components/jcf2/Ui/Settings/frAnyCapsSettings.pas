@@ -23,96 +23,69 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frAnyCapsSettings;
+unit frAnyCapsSettings
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfrAnyCapsSettings }
+    { TfrAnyCapsSettings }
 
-  TfrAnyCapsSettings = class(TAbstractIDEOptionsEditor)
-    Label1: TLabel;
-    cbEnableAnyWords: TCheckBox;
-    mWords: TMemo;
-    procedure cbEnableAnyWordsClick(Sender: TObject);
-    procedure FrameResize(Sender: TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfrAnyCapsSettings = class ( TAbstractIDEOptionsEditor ):
+        Label1 : TLabel
+        cbEnableAnyWords : TCheckBox
+        mWords : TMemo
+        procedure cbEnableAnyWordsClick ( Sender : TObject )
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses 
-  JcfSettings, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , JcfUIConsts , JcfIdeRegister
 
-constructor TfrAnyCapsSettings.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_CAPITALISATION;
-end;
+constructor TfrAnyCapsSettings . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_CAPITALISATION;
 
-function TfrAnyCapsSettings.GetTitle: String;
-begin
-  Result := lisCapsAnyWordAnyWord;
-end;
+function TfrAnyCapsSettings . GetTitle : String:
+    Result := lisCapsAnyWordAnyWord
 
-procedure TfrAnyCapsSettings.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbEnableAnyWords.Caption := lisCapsAnyWordEnable;
-  Label1.Caption := lisCapsAnyWordSetCapitalisationOnTheseWords;
-  JCFOptionsFrameDialogs[JCFOptionAnyWord] := Self;
-end;
+procedure TfrAnyCapsSettings . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbEnableAnyWords . Caption := lisCapsAnyWordEnable
+    Label1 . Caption := lisCapsAnyWordSetCapitalisationOnTheseWords
+    JCFOptionsFrameDialogs [ JCFOptionAnyWord ] := Self
 
+procedure TfrAnyCapsSettings . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . SpecificWordCaps do:
+        cbEnableAnyWords . Checked := Enabled
+        mWords . Lines . Assign ( Words )
 
-procedure TfrAnyCapsSettings.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.SpecificWordCaps do
-  begin
-    cbEnableAnyWords.Checked := Enabled;
-    mWords.Lines.Assign(Words);
-  end;
-end;
+procedure TfrAnyCapsSettings . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . SpecificWordCaps do:
+        Enabled := cbEnableAnyWords . Checked
+        Words . Assign ( mWords . Lines )
 
-procedure TfrAnyCapsSettings.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.SpecificWordCaps do
-  begin
-    Enabled := cbEnableAnyWords.Checked;
-    Words.Assign(mWords.Lines);
-  end;
-end;
+class function TfrAnyCapsSettings . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
-class function TfrAnyCapsSettings.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+procedure TfrAnyCapsSettings . cbEnableAnyWordsClick ( Sender : TObject ):
+    mWords . Enabled := cbEnableAnyWords . Checked
 
-procedure TfrAnyCapsSettings.cbEnableAnyWordsClick(Sender: TObject);
-begin
-  mWords.Enabled := cbEnableAnyWords.Checked;
-end;
-
-procedure TfrAnyCapsSettings.FrameResize(Sender: TObject);
-begin
-  mWords.Height := ClientHeight -
-    (cbEnableAnyWords.Top + cbEnableAnyWords.Height + GUI_PAD);
-end;
+procedure TfrAnyCapsSettings . FrameResize ( Sender : TObject ):
+    mWords . Height := ClientHeight - ( cbEnableAnyWords . Top + cbEnableAnyWords . Height + GUI_PAD )
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfrAnyCapsSettings, JCFOptionAnyWord, JCFOptionObjectPascal);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfrAnyCapsSettings , JCFOptionAnyWord , JCFOptionObjectPascal )
 end.

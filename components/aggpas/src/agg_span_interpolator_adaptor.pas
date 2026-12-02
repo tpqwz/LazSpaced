@@ -23,101 +23,66 @@
 // 07.03.2006-Milano: Unit port establishment
 //
 { agg_span_interpolator_adaptor.pas }
-unit
- agg_span_interpolator_adaptor ;
+unit agg_span_interpolator_adaptor
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_span_interpolator_linear ,
- agg_trans_affine ;
+uses agg_basics , agg_span_interpolator_linear , agg_trans_affine
 
 { TYPES DEFINITION }
 type
- distortion_ptr = ^distortion;
- distortion = object
-   procedure calculate(x ,y : int_ptr ); virtual; abstract;
+    distortion_ptr = ^ distortion
+    distortion = object:
+        procedure calculate ( x , y : int_ptr ); virtual; abstract;
 
-  end;
+    span_interpolator_adaptor = object ( span_interpolator_linear ):
+        m_distortion : distortion_ptr
 
- span_interpolator_adaptor = object(span_interpolator_linear )
-   m_distortion : distortion_ptr;
+        constructor Construct; overload;
+        constructor Construct ( trans : trans_affine_ptr ; dist : distortion_ptr ); overload;
+        constructor Construct ( trans : trans_affine_ptr ; dist : distortion_ptr ; x , y : double ; len : unsigned ); overload;
+        function _distortion : distortion_ptr
+        procedure distortion_ ( dist : distortion_ptr )
 
-   constructor Construct; overload;
-   constructor Construct(trans : trans_affine_ptr; dist : distortion_ptr ); overload;
-   constructor Construct(
-                trans : trans_affine_ptr;
-                dist : distortion_ptr;
-                x ,y : double; len : unsigned ); overload;
+        procedure coordinates ( x , y : int_ptr ); virtual;
 
-   function  _distortion : distortion_ptr;
-   procedure distortion_(dist : distortion_ptr );
+    { GLOBAL PROCEDURES }
 
-   procedure coordinates(x ,y : int_ptr ); virtual;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor span_interpolator_adaptor.Construct;
-begin
- inherited Construct;
+constructor span_interpolator_adaptor . Construct:
+    inherited Construct
 
- m_distortion:=NIL;
-
-end;
+    m_distortion := NIL
 
 { CONSTRUCT }
-constructor span_interpolator_adaptor.Construct(trans : trans_affine_ptr; dist : distortion_ptr );
-begin
- inherited Construct(trans );
+constructor span_interpolator_adaptor . Construct ( trans : trans_affine_ptr ; dist : distortion_ptr ):
+    inherited Construct ( trans )
 
- m_distortion:=dist;
-
-end;
+    m_distortion := dist
 
 { CONSTRUCT }
-constructor span_interpolator_adaptor.Construct(
-                trans : trans_affine_ptr;
-                dist : distortion_ptr;
-                x ,y : double; len : unsigned );
-begin
- inherited Construct(trans ,x ,y ,len );
+constructor span_interpolator_adaptor . Construct ( trans : trans_affine_ptr ; dist : distortion_ptr ; x , y : double ; len : unsigned ):
+    inherited Construct ( trans , x , y , len )
 
- m_distortion:=dist;
-
-end;
+    m_distortion := dist
 
 { _DISTORTION }
-function span_interpolator_adaptor._distortion;
-begin
- result:=m_distortion;
-
-end;
+function span_interpolator_adaptor . _distortion:
+    result := m_distortion
 
 { DISTORTION_ }
-procedure span_interpolator_adaptor.distortion_;
-begin
- m_distortion:=dist;
-
-end;
+procedure span_interpolator_adaptor . distortion_:
+    m_distortion := dist
 
 { COORDINATES }
-procedure span_interpolator_adaptor.coordinates;
-begin
- inherited coordinates(x ,y );
+procedure span_interpolator_adaptor . coordinates:
+    inherited coordinates ( x , y )
 
- m_distortion.calculate(x ,y );
+    m_distortion . calculate ( x , y )
 
-end;
-
-END.
-
+end.

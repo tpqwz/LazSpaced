@@ -1,387 +1,278 @@
-unit reglazdatadict;
+unit reglazdatadict
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // General units
-  Classes, SysUtils, UTF8Process, DB, Typinfo,
-  // IDE interface
-  MenuIntf, propedits, lresources,
-  // Data dict units
-  idedatadict,
-  fpdatadict,
-  frmconfdatadict,
-  frmconfprojdatadict,
-  // Code generator units
-  fpddCodegen,
-  fpCodeGenerator,
-  LazFileUtils, LazUTF8
-{$IFNDEF NOSTDCODEGENS}
-  ,fpcgSQLConst
-  ,fpcgdbcoll
-  ,fpcgCreateDBF
-  ,fpcgtiOPF
-  ,fpcgfieldmap
-  ,fpcgtypesafedataset
-{$ENDIF NOSTDCODEGENS}
-  ;
+// General units
+// IDE interface
+// Data dict units
+// Code generator units
+uses Classes , SysUtils , UTF8Process , DB , Typinfo , MenuIntf , propedits , lresources , idedatadict , fpdatadict , frmconfdatadict , frmconfprojdatadict , fpddCodegen , fpCodeGenerator , LazFileUtils , LazUTF8 {$IFNDEF NOSTDCODEGENS} , fpcgSQLConst , fpcgdbcoll , fpcgCreateDBF , fpcgtiOPF , fpcgfieldmap , fpcgtypesafedataset {$ENDIF NOSTDCODEGENS}
 
-Type
-  // Object to handle commands and all events.
+type
+    // Object to handle commands and all events.
 
-  { TIDEDataDictCommandHandler }
+    { TIDEDataDictCommandHandler }
 
-  TIDEDataDictCommandHandler = Class(TComponent)
-  Private
-    FVerboseApply : Boolean;
-    mnuDDSection,
-    mnuCompDDSection : TIDEMenuSection;
-    CmdApplyDD,
-    //CmdEditFields,
-    CmdCreateCode,
-    CmdCreateSQL : TIDEMenuCommand;
-    procedure ApplyDDToField(Sender: TObject; FD: TDDFieldDef; F: TField; var Allow: Boolean);
-    function GetSQLProperty(P: TPersistent; var SQL: String): Boolean;
-  Protected
-    Procedure DoStartDD(Const AFileName : String); virtual;
-    Procedure CheckDataset(Sender : TObject); virtual;
-    Procedure CheckSQL(Sender : TObject); virtual;
-  Public
-    Function GetDataDesktopBinary : String;
-    Procedure ShowDDDialog(Sender : TObject);
-    Procedure ConfDD(Sender : TObject);
-    Procedure OpenDD(Sender : TObject);
-    Procedure OpenEmptyDD(Sender : TObject);
-    Procedure ApplyDD(Sender : TObject);
-    Procedure DesignSQL(Sender : TObject);
-    Procedure CreateDDCode(Sender : TObject);
-    Property  VerboseApply : Boolean Read FVerboseApply Write FVerboseApply;
-  end;
+    TIDEDataDictCommandHandler = Class ( TComponent ):
+        private
+        FVerboseApply : Boolean
+        mnuDDSection , mnuCompDDSection : TIDEMenuSection
+        //CmdEditFields,
+        CmdApplyDD , CmdCreateCode , CmdCreateSQL : TIDEMenuCommand
+        procedure ApplyDDToField ( Sender : TObject ; FD : TDDFieldDef ; F : TField ; var Allow : Boolean )
+        function GetSQLProperty ( P : TPersistent ; var SQL : String ) : Boolean
+        protected
+        Procedure DoStartDD ( Const AFileName : String ); virtual;
+        Procedure CheckDataset ( Sender : TObject ); virtual;
+        Procedure CheckSQL ( Sender : TObject ); virtual;
+        public
+        Function GetDataDesktopBinary : String
+        Procedure ShowDDDialog ( Sender : TObject )
+        Procedure ConfDD ( Sender : TObject )
+        Procedure OpenDD ( Sender : TObject )
+        Procedure OpenEmptyDD ( Sender : TObject )
+        Procedure ApplyDD ( Sender : TObject )
+        Procedure DesignSQL ( Sender : TObject )
+        Procedure CreateDDCode ( Sender : TObject )
+        Property VerboseApply : Boolean Read FVerboseApply Write FVerboseApply
 
-Procedure Register;
+Procedure Register
 
-Const
-{$ifdef windows}
-  lazdatadesktop = 'lazdatadesktop.exe';
-  ApplicationExt = '.exe';
-{$else}
-  lazdatadesktop = 'lazdatadesktop';
-  ApplicationExt = '';
-{$endif}
+const
+    {$ifdef windows}
+    lazdatadesktop = 'lazdatadesktop.exe' ; ApplicationExt = '.exe' ; {$else} lazdatadesktop = 'lazdatadesktop' ; ApplicationExt = ''
+    {$endif}
 
 implementation
 
 {$R reglazdatadict.res}
 
-uses forms, dialogs, controls,
-  IDEMsgIntf,
-  IDEExternToolIntf,
-  ldd_consts;
+uses forms , dialogs , controls , IDEMsgIntf , IDEExternToolIntf , ldd_consts
 
+Function TIDEDataDictCommandHandler . GetDataDesktopBinary : String:
 
+    Result := DataDesktopBinary
+    If ( Result = '' ) or not FileExistsUTF8 ( Result ) then:
+        Result := FileSearchUTF8 ( LazDataDesktop , GetEnvironmentVariableUTF8 ( 'PATH' ) )
+        If ( Result = '' ) then:
+            if MessageDLG ( SErrNoDataDesktopDoSelect , mtInformation , [ mbYes , mbNo ] , 0 ) = mrYes then:
+                With TOpenDialog . Create ( Application ) do:
+                    try:
+                        InitialDir := Application . Location
+                        Filter := SApplicationFilter + ApplicationExt
+                        Options := [ ofEnableSizing , ofViewDetail , ofFileMustExist ]
+                        If Execute then:
+                            Result := FileName
+                            DataDesktopBinary := Result
+                            SaveDDSettings
+                    finally:
+                        Free
 
-Function TIDEDataDictCommandHandler.GetDataDesktopBinary : String;
+Procedure TIDEDataDictCommandHandler . ShowDDDialog ( Sender : TObject ):
 
-begin
-  Result:=DataDesktopBinary;
-  If (Result='') or not FileExistsUTF8(Result) then
-    begin
-    Result:=FileSearchUTF8(LazDataDesktop,GetEnvironmentVariableUTF8('PATH'));
-    If (Result='') then
-      if MessageDLG(SErrNoDataDesktopDoSelect,mtInformation,[mbYes,mbNo],0)=mrYes then
-        begin
-        With TOpenDialog.Create(Application) do
-          try
-            InitialDir:=Application.Location;
-            Filter:=SApplicationFilter+ApplicationExt;
-            Options:=[ofEnableSizing,ofViewDetail,ofFileMustExist];
-            If Execute then
-              begin
-              Result:=FileName;
-              DataDesktopBinary:=Result;
-              SaveDDSettings
-              end;
-          Finally
-            Free;
-          end;
-        end;
-    end;
-end;
+    InitDDSettings
+    IDEDataDictionary . Update
+    ShowConfigProjectDDDialog
 
+Procedure TIDEDataDictCommandHandler . DoStartDD ( Const AFileName : String ):
 
-Procedure TIDEDataDictCommandHandler.ShowDDDialog(Sender : TObject);
+    var
+        FN : String
 
-begin
-  InitDDSettings;
-  IDEDataDictionary.Update;
-  ShowConfigProjectDDDialog;
-end;
+    InitDDSettings
+    FN := GetDataDesktopBinary
+    If ( FN = '' ) then:
+        Exit
+    If ( AFileName <> '' ) then:
+        If Pos ( ' ' , AFileName ) = 0 then:
+            FN := FN + ' ' + AFileName
+        else:
+            FN := FN + ' -f "' + AFileName + '"'
+    With TProcessUTF8 . Create ( Nil ) do:
+        try:
+            CommandLine := FN
+            Execute
+        finally:
+            Free
 
+procedure TIDEDataDictCommandHandler . CheckDataset ( Sender : TObject ):
 
-Procedure TIDEDataDictCommandHandler.DoStartDD(Const AFileName : String);
+    var
+        ASelection : TPersistentSelectionList
+        OK : Boolean
+        I : Integer
 
-Var
-  FN : String;
+    IDEDataDictionary . Update
+    OK := IDEDataDictionary . Active
+    If OK then:
+        ASelection := TPersistentSelectionList . Create
+        try:
+            GlobalDesignHook . GetSelection ( ASelection )
+            OK := ( ASelection . Count > 0 )
+            If OK then:
+                I := 0
+                While OK and ( I < ASelection . Count ) do:
+                    OK := ASelection [ i ] is TDataset
+                    Inc ( I )
+        finally:
+            ASelection . Free
+    cmdApplyDD . Enabled := OK
 
-begin
-  InitDDSettings;
-  FN:=GetDataDesktopBinary;
-  If (FN='') then
-    Exit;
-  If (AFileName<>'') then
-    If Pos(' ',AFileName)=0 then
-      FN:=FN+' '+AFileName
-    else
-      FN:=FN+' -f "'+AFileName+'"';
-  With TProcessUTF8.Create(Nil) do
-    try
-      CommandLine:=FN;
-      Execute;
-    Finally
-      Free;
-    end;
-end;
+Function TIDEDataDictCommandHandler . GetSQLProperty ( P : TPersistent ; Var SQL : String ) : Boolean:
 
-procedure TIDEDataDictCommandHandler.CheckDataset(Sender: TObject);
+    const
+        StringProps = [ tkSString , tkLString , tkAString , tkWString ]
 
-Var
-  ASelection : TPersistentSelectionList;
-  OK : Boolean;
-  I : Integer;
-  
-begin
-  IDEDataDictionary.Update;
-  OK:=IDEDataDictionary.Active;
-  If OK then
-    begin
-    ASelection:=TPersistentSelectionList.Create;
-    try
-      GlobalDesignHook.GetSelection(ASelection);
-      OK:=(ASelection.Count>0);
-      If OK then
-        begin
-        I:=0;
-        While OK and (I<ASelection.Count) do
-          begin
-          OK:=ASelection[i] is TDataset;
-          Inc(I);
-          end;
-        end;
-    finally
-      ASelection.Free;
-    end;
-    end;
-  cmdApplyDD.Enabled:=OK;
-end;
+    var
+        PI : PPropInfo
+        PN : String
 
-Function TIDEDataDictCommandHandler.GetSQLProperty(P : TPersistent; Var SQL : String) : Boolean;
+    PN := 'sql'
+    PI := GetPropInfo ( P , PN )
+    Result := ( PI <> Nil )
+    If Not Result then:
+        PN := 'commandtext'
+        PI := GetPropInfo ( P , PN )
+        Result := ( PI <> Nil )
+    If Not Result then:
+        PN := 'query'
+        PI := GetPropInfo ( P , PN )
+        Result := ( PI <> Nil )
+    If Result then:
+        Result := ( PropType ( P , PN ) in StringProps )
+        If Result then:
+            SQL := GetStrProp ( P , PN )
+        else:
+            Result := ( PropIsType ( P , PN , tkObject ) and ( GetObjectProp ( P , PI , TStrings ) <> Nil ) )
+            If Result then:
+                SQL := TStrings ( GetObjectProp ( P , PI , TStrings ) ) . Text
 
-Const
-  StringProps = [tkSString,tkLString,tkAString,tkWString];
+procedure TIDEDataDictCommandHandler . CheckSQL ( Sender : TObject ):
 
-Var
-  PI : PPropInfo;
-  PN : String;
-  
-begin
-  PN:='sql';
-  PI:=GetPropInfo(P,PN);
-  Result:=(PI<>Nil);
-  If Not Result then
-    begin
-    PN:='commandtext';
-    PI:=GetPropInfo(P,PN);
-    Result:=(PI<>Nil);
-    end;
-  If Not Result then
-    begin
-    PN:='query';
-    PI:=GetPropInfo(P,PN);
-    Result:=(PI<>Nil);
-    end;
-  If Result then
-    begin
-    Result:=(PropType(P,PN) in StringProps);
-    If Result then
-      SQL:=GetStrProp(P,PN)
-    else
-      begin
-      Result:=(PropIsType(P,PN,tkObject) and
-              (GetObjectProp(P,PI,TStrings)<>Nil));
-      If Result then
-        SQL:=TStrings(GetObjectProp(P,PI,TStrings)).Text;
-      end;
-    end;
-end;
+    var
+        ASelection : TPersistentSelectionList
+        OK : Boolean
+        SQL : String
 
-procedure TIDEDataDictCommandHandler.CheckSQL(Sender: TObject);
+    IDEDataDictionary . Update
+    OK := IDEDataDictionary . Active
+    If OK then:
+        ASelection := TPersistentSelectionList . Create
+        try:
+            GlobalDesignHook . GetSelection ( ASelection )
+            OK := ( ASelection . Count = 1 )
+            If OK then:
+                OK := GetSQLProperty ( ASelection [ 0 ] , SQL )
+        finally:
+            ASelection . Free
+    cmdCreateSQL . Enabled := OK
 
+Procedure TIDEDataDictCommandHandler . ConfDD ( Sender : TObject ):
 
-Var
-  ASelection : TPersistentSelectionList;
-  OK : Boolean;
-  SQL : String;
+    ShowConfigIDEDataDictDialog
 
-begin
-  IDEDataDictionary.Update;
-  OK:=IDEDataDictionary.Active;
-  If OK then
-    begin
-    ASelection:=TPersistentSelectionList.Create;
-    try
-      GlobalDesignHook.GetSelection(ASelection);
-      OK:=(ASelection.Count=1);
-      If OK then
-        begin
-        OK:=GetSQLProperty(ASelection[0],SQL);
-        end;
-    finally
-      ASelection.Free;
-    end;
-    end;
-  cmdCreateSQL.Enabled:=OK;
-end;
+Procedure TIDEDataDictCommandHandler . OpenDD ( Sender : TObject ):
 
-Procedure TIDEDataDictCommandHandler.ConfDD(Sender : TObject);
+    DoStartDD ( IDEDataDictionary . FileName )
 
-begin
-  ShowConfigIDEDataDictDialog;
-end;
+Procedure TIDEDataDictCommandHandler . OpenEmptyDD ( Sender : TObject ):
 
-Procedure TIDEDataDictCommandHandler.OpenDD(Sender : TObject);
+    DoStartDD ( '' )
 
-begin
-  DoStartDD(IDEDataDictionary.FileName);
-end;
+Procedure TIDEDataDictCommandHandler . ApplyDD ( Sender : TObject ):
 
-Procedure TIDEDataDictCommandHandler.OpenEmptyDD(Sender : TObject);
+    var
+        ASelection : TPersistentSelectionList
+        I : Integer
+        DS : TDataset
 
-begin
-  DoStartDD('');
-end;
+    IDEDataDictionary . Update
+    if Not IDEDataDictionary . Active then:
+        ShowMessage ( SErrNoDatadictActive )
+        Exit
+    ASelection := TPersistentSelectionList . Create
+    try:
+        GlobalDesignHook . GetSelection ( ASelection )
+        For I := 0 to ASelection . Count - 1 do:
+            if ( ASelection [ i ] is TDataset ) then:
+                DS := TDataset ( ASelection [ i ] )
+                IDEMessagesWindow . AddCustomMessage ( mluImportant , Format ( SApplyingDDToDataset , [ DS . Name ] ) )
+                IDEDataDictionary . Dictionary . ApplyToDataset ( DS , @ ApplyDDToField )
+    finally:
+        ASelection . Free
 
-Procedure TIDEDataDictCommandHandler.ApplyDD(Sender : TObject);
+Procedure TIDEDataDictCommandHandler . ApplyDDToField ( Sender : TObject ; FD : TDDFieldDef ; F : TField ; Var Allow : Boolean ):
 
-Var
-  ASelection : TPersistentSelectionList;
-  I : Integer;
-  DS : TDataset;
+    If ( FD <> Nil ) then:
+        If VerboseApply then:
+            IDEMessagesWindow . AddCustomMessage ( mluImportant , Format ( SApplyingDDToField , [ F . FieldName ] ) )
+    else:
+        IDEMessagesWindow . AddCustomMessage ( mluImportant , Format ( SWarningNoDDForField , [ F . FieldName ] ) )
 
-begin
-  IDEDataDictionary.Update;
-  if Not IDEDataDictionary.Active then
-    begin
-    ShowMessage(SErrNoDatadictActive);
-    Exit;
-    end;
-  ASelection:=TPersistentSelectionList.Create;
-  try
-    GlobalDesignHook.GetSelection(ASelection);
-    For I:=0 to ASelection.Count-1 do
-      if (ASelection[i] is TDataset) then
-        begin
-        DS:=TDataset(ASelection[i]);
-        IDEMessagesWindow.AddCustomMessage(mluImportant,Format(SApplyingDDToDataset,[DS.Name]));
-        IDEDataDictionary.Dictionary.ApplyToDataset(DS,@ApplyDDToField);
-        end;
-  finally
-    ASelection.Free;
-  end;
-end;
+Procedure TIDEDataDictCommandHandler . DesignSQL ( Sender : TObject ):
 
-Procedure TIDEDataDictCommandHandler.ApplyDDToField(Sender : TObject; FD : TDDFieldDef;F : TField; Var Allow : Boolean);
+    ShowMessage ( SNotYetImplemted )
 
-begin
-  If (FD<>Nil) then
-    begin
-    If VerboseApply then
-      IDEMessagesWindow.AddCustomMessage(mluImportant,Format(SApplyingDDToField,[F.FieldName]));
-    end
-  else
-    IDEMessagesWindow.AddCustomMessage(mluImportant,Format(SWarningNoDDForField,[F.FieldName]));
-end;
+procedure TIDEDataDictCommandHandler . CreateDDCode ( Sender : TObject ):
 
-Procedure TIDEDataDictCommandHandler.DesignSQL(Sender : TObject);
+    var
+        ASelection : TPersistentSelectionList
+        DS : TDataset
+        HaveSQL : Boolean
+        ASQL : String
 
-begin
-  ShowMessage(SNotYetImplemted);
-end;
+    ASelection := TPersistentSelectionList . Create
+    try:
+        GlobalDesignHook . GetSelection ( ASelection )
+        If ( ASelection . Count = 1 ) then:
+            if ( ASelection [ 0 ] is TDataset ) then:
+                DS := TDataset ( ASelection [ 0 ] )
+                HaveSQL := GetSQLproperty ( DS , ASQL )
+                With TFPCodeGenerator . Create ( DS ) do:
+                    try:
+                        If HaveSQL then:
+                            SQL . Text := ASQL
+                        Execute
+                    finally:
+                        Free
+        else:
+            ShowMessage ( Format ( SWrongSelection , [ ASelection . Count ] ) )
+    finally:
+        ASelection . Free
 
-procedure TIDEDataDictCommandHandler.CreateDDCode(Sender: TObject);
+var
+    IDEDDC : TIDEDataDictCommandHandler
 
-Var
-  ASelection : TPersistentSelectionList;
-  DS : TDataset;
-  HaveSQL : Boolean;
-  ASQL :String;
+Procedure InitDDC:
 
-begin
-  ASelection:=TPersistentSelectionList.Create;
-  try
-    GlobalDesignHook.GetSelection(ASelection);
-    If (ASelection.Count=1) then
-      begin
-      if (ASelection[0] is TDataset) then
-        begin
-        DS:=TDataset(ASelection[0]);
-        HaveSQL:=GetSQLproperty(DS,ASQL);
-        With TFPCodeGenerator.Create(DS) do
-          Try
-            If HaveSQL then
-              SQL.Text:=ASQL;
-            Execute;
-          Finally
-            Free;
-          end;
-        end;
-      end
-    else
-      ShowMessage(Format(SWrongSelection, [ASelection.Count]));
-  finally
-    ASelection.Free;
-  end;
-end;
+    If not Assigned ( IDEDDC ) then:
+        IDEDDC := TIDEDataDictCommandHandler . Create ( Nil )
 
-Var
-  IDEDDC : TIDEDataDictCommandHandler;
+Procedure Register:
 
-Procedure InitDDC;
+    RegisterComponents ( 'Data Access' , [ TFPCodeGenerator ] )
+    InitDDC
+    // Main menu
+    With IDEDDC do:
+        mnuDDSection := RegisterIDESubMenu ( mnuProject , 'Datadict' , SMenuDataDict , Nil , Nil )
+        RegisterIDEMenuCommand ( mnuDDSection , 'set' , SMenuConfProjDataDict , @ ShowDDDialog , Nil )
+        RegisterIDEMenuCommand ( mnuDDSection , 'open' , SMenuOpenDataDict , @ OpenDD , Nil )
+        RegisterIDEMenuCommand ( mnuDDSection , 'conf' , SMenuConfDataDict , @ ConfDD , Nil )
+        // Form designer menu
+        mnuCompDDSection := RegisterIDESubMenu ( DesignerMenuSectionCustomDynamic , 'comdatadict' , SMenuDataDict , Nil , Nil )
+        mnuCompDDSection . AddHandlerOnShow ( @ CheckDataset )
+        CmdApplyDD := RegisterIDEMenuCommand ( mnuCompDDSection , 'ddapply' , SMenuDatadictApply , @ ApplyDD , Nil , Nil )
+        //  RegisterIDEMenuCommand(mnuCompDDSection,'ddeditfields',SMenuDatadictApply,@IDEDDC.ApplyDD,Nil,Nil);
+        CmdCreateSQL := RegisterIDEMenuCommand ( mnuCompDDSection , 'dddesignsql' , SMenuDatadictDesignSQL , @ DesignSQL , Nil , Nil )
+        CmdCreateCode := RegisterIDEMenuCommand ( mnuCompDDSection , 'ddcreatecode' , SMenuDatadictCreateCode , @ CreateDDCode , Nil , Nil )
+        RegisterIDEMenuCommand ( itmSecondaryTools , 'Datadict' , SMenuDatadesktop , @ OpenEmptyDD , Nil )
+    //  RegisterComponentEditor(TDataset, TDataDictComponentEditor);
 
-begin
-  If not Assigned(IDEDDC) then
-    IDEDDC:=TIDEDataDictCommandHandler.Create(Nil);
-end;
+initialization
 
-Procedure Register;
-
-
-begin
-  RegisterComponents('Data Access',[TFPCodeGenerator]);
-  InitDDC;
-  // Main menu
-  With IDEDDC do
-    begin
-    mnuDDSection:=RegisterIDESubMenu(mnuProject,'Datadict',SMenuDataDict,Nil,Nil);
-    RegisterIDEMenuCommand(mnuDDSection,'set',SMenuConfProjDataDict,@ShowDDDialog,Nil);
-    RegisterIDEMenuCommand(mnuDDSection,'open',SMenuOpenDataDict,@OpenDD,Nil);
-    RegisterIDEMenuCommand(mnuDDSection,'conf',SMenuConfDataDict,@ConfDD,Nil);
-    // Form designer menu
-    mnuCompDDSection:=RegisterIDESubMenu(DesignerMenuSectionCustomDynamic,'comdatadict',SMenuDataDict,Nil,Nil);
-    mnuCompDDSection.AddHandlerOnShow(@CheckDataset);
-    CmdApplyDD:=RegisterIDEMenuCommand(mnuCompDDSection,'ddapply',SMenuDatadictApply,@ApplyDD,Nil,Nil);
-//  RegisterIDEMenuCommand(mnuCompDDSection,'ddeditfields',SMenuDatadictApply,@IDEDDC.ApplyDD,Nil,Nil);
-    CmdCreateSQL:=RegisterIDEMenuCommand(mnuCompDDSection,'dddesignsql',SMenuDatadictDesignSQL,@DesignSQL,Nil,Nil);
-    CmdCreateCode:=RegisterIDEMenuCommand(mnuCompDDSection,'ddcreatecode',SMenuDatadictCreateCode,@CreateDDCode,Nil,Nil);
-    RegisterIDEMenuCommand(itmSecondaryTools,'Datadict',SMenuDatadesktop,@OpenEmptyDD,Nil);
-    end;
-//  RegisterComponentEditor(TDataset, TDataDictComponentEditor);
-end;
-
-Initialization
-
-Finalization
-  FreeAndNil(IDEDDC)
+finalization
+FreeAndNil ( IDEDDC )
 end.
-

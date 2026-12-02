@@ -27,82 +27,82 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit fppkg_const;
+unit fppkg_const
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 const
-  COMMUNITY_SUPPORTED = -1;
-  FPC_SUPPORTED = 0;
-  LAZARUS_SUPPORTED = 1;
+    COMMUNITY_SUPPORTED = - 1
+    FPC_SUPPORTED = 0
+    LAZARUS_SUPPORTED = 1
 
 resourcestring
-  rsAboutForm = 'About form';
-  rsArchivesDirectory = 'Archives directory';
-  rsBuildDirectory = 'Build directory';
-  rsCompiler = 'Compiler';
-  rsCompilerConfigDirectory = 'Compiler config directory';
-  rsCompilerTarget = 'Compiler target';
-  rsCompilerVersion = 'Compiler version';
-  rsCustomFpmakeOptions = 'Custom fpmake options';
-  rsDefaultCompilerConfig = 'Default compiler config';
-  rsDownloader = 'Downloader';
-  rsFpmakeCompilerConfig = 'fpmake compiler config';
-  rsFppkgOptions = 'fppkg options';
-  rsFppkgSFailedResultDS = 'Fppkg %s failed: Result %d%s%s';
-  rsFreePascalPackageManagerForLazarus = 'Free Pascal package manager for Lazarus';
-  rsGlobalInstallDir = 'Global install dir';
-  rsGlobalPrefix = 'Global prefix';
-  rsLocalInstallDir = 'Local install dir';
-  rsLocalPrefix = 'Local prefix';
-  rsLocalRepository = 'Local repository';
-  rsNoFppkgExecutableFound = 'No fppkg executable found';
-  rsOptions = 'Options';
-  rsRemoteMirrorsURL = 'Remote mirrors URL';
-  rsRemoteRepository = 'Remote repository';
-  rsShowFppkgPackageManager = 'Show Fppkg Package Manager';
-  rsFppkgEnvironmentOptions = 'Fppkg';
-  rsFppkgEnvironmentOptionsCaption = 'Compilation';
-  rsPackageFileOptionsTitle = 'FPMake';
+    rsAboutForm = 'About form'
+    rsArchivesDirectory = 'Archives directory'
+    rsBuildDirectory = 'Build directory'
+    rsCompiler = 'Compiler'
+    rsCompilerConfigDirectory = 'Compiler config directory'
+    rsCompilerTarget = 'Compiler target'
+    rsCompilerVersion = 'Compiler version'
+    rsCustomFpmakeOptions = 'Custom fpmake options'
+    rsDefaultCompilerConfig = 'Default compiler config'
+    rsDownloader = 'Downloader'
+    rsFpmakeCompilerConfig = 'fpmake compiler config'
+    rsFppkgOptions = 'fppkg options'
+    rsFppkgSFailedResultDS = 'Fppkg %s failed: Result %d%s%s'
+    rsFreePascalPackageManagerForLazarus = 'Free Pascal package manager for Lazarus'
+    rsGlobalInstallDir = 'Global install dir'
+    rsGlobalPrefix = 'Global prefix'
+    rsLocalInstallDir = 'Local install dir'
+    rsLocalPrefix = 'Local prefix'
+    rsLocalRepository = 'Local repository'
+    rsNoFppkgExecutableFound = 'No fppkg executable found'
+    rsOptions = 'Options'
+    rsRemoteMirrorsURL = 'Remote mirrors URL'
+    rsRemoteRepository = 'Remote repository'
+    rsShowFppkgPackageManager = 'Show Fppkg Package Manager'
+    rsFppkgEnvironmentOptions = 'Fppkg'
+    rsFppkgEnvironmentOptionsCaption = 'Compilation'
+    rsPackageFileOptionsTitle = 'FPMake'
 
-  SInstalled = 'Installed';
-  SAvailable = 'Available';
-  SUnknown   = 'Unknown';
-  SAuthor    = 'Author';
-  SLicense   = 'License';
-  SHomepage  = 'Homepage';
-  SDownload  = 'Download';
-  SFilename  = 'Filename';
-  SEmail     = 'Email';
-  SOS        = 'OS';
-  SCPU       = 'CPU';
-  SSupport   = 'Support';
-  SKeywords  = 'Keywords';
-  SCategory  = 'Category';
+    SInstalled = 'Installed'
+    SAvailable = 'Available'
+    SUnknown = 'Unknown'
+    SAuthor = 'Author'
+    SLicense = 'License'
+    SHomepage = 'Homepage'
+    SDownload = 'Download'
+    SFilename = 'Filename'
+    SEmail = 'Email'
+    SOS = 'OS'
+    SCPU = 'CPU'
+    SSupport = 'Support'
+    SKeywords = 'Keywords'
+    SCategory = 'Category'
 
-  lisFppkgPckOptsTitle = 'Fppkg';
-  lisFppkgPckOptsBuildMethod = 'Supported build methods';
-  lisFppkgBuildMethodFPMake = 'FPMake';
-  lisFppkgBuildMethodLazarus = 'Lazbuild';
-  lisFppkgBuildMethodBoth = 'Both';
+    lisFppkgPckOptsTitle = 'Fppkg'
+    lisFppkgPckOptsBuildMethod = 'Supported build methods'
+    lisFppkgBuildMethodFPMake = 'FPMake'
+    lisFppkgBuildMethodLazarus = 'Lazbuild'
+    lisFppkgBuildMethodBoth = 'Both'
 
-  SErrActionFailed    = 'Failed to %s: ' + sLineBreak + sLineBreak + '%s';
-  SMsgActionSucceeded = '%s succeeded.';
-  SMsgFppkgRunning    = 'A prior command is still in progress.';
-  SActFixBroken       = 'fix broken packages';
-  SActCleanPackages   = 'clean package(s)';
-  SActCompilePackages = 'compile packages';
-  SActDownloadPackages= 'download packages';
-  SActArchivePackages = 'create archive(s) for package(s)';
-  SActBuildPackages   = 'build package(s)';
-  SActInstallPackages = 'install package(s)';
-  SActUnInstPackages  = 'uninstall package(s)';
-  SActUpdate          = 'update repository';
-  SActInitializeFppkg = 'initialize fppkg';
+    SErrActionFailed = 'Failed to %s: ' + sLineBreak + sLineBreak + '%s'
+    SMsgActionSucceeded = '%s succeeded.'
+    SMsgFppkgRunning = 'A prior command is still in progress.'
+    SActFixBroken = 'fix broken packages'
+    SActCleanPackages = 'clean package(s)'
+    SActCompilePackages = 'compile packages'
+    SActDownloadPackages = 'download packages'
+    SActArchivePackages = 'create archive(s) for package(s)'
+    SActBuildPackages = 'build package(s)'
+    SActInstallPackages = 'install package(s)'
+    SActUnInstPackages = 'uninstall package(s)'
+    SActUpdate = 'update repository'
+    SActInitializeFppkg = 'initialize fppkg'
 
 implementation
 
 end.
-

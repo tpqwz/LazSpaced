@@ -16,9 +16,10 @@
  *****************************************************************************
 }
 
-unit Gtk1Int;
+unit Gtk1Int
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
@@ -26,60 +27,35 @@ interface
 {$ASSERTIONS ON}
 {$endif}
 
-
 {$I gtkdefines.inc}
 
-uses
-  {$IFDEF UNIX}
-  // use unix units first,
-  // if not, TSize is taken from the unix unit instead of types.
-  ctypes, baseunix, unix,
-  {$ENDIF}
-  {$IFDEF TraceGdiCalls}
-  LineInfo,
-  {$ENDIF}
-  // rtl+fcl
-  Types, Classes, SysUtils, FPCAdds,
-  // interfacebase
-  InterfaceBase,
-  // gtk
-    glib, gdk, gtk, gdkpixbuf,
-  // Target OS specific
-  {$ifdef HasX}
-  x, xlib,
-  {$endif}
-  Math, // after gtk to get the correct Float type
-  // LCL
-  Translations, ExtDlgs, Dialogs, Controls, Forms, LCLStrConsts, LMessages,
-  LCLProc, LCLIntf, LCLType, DynHashArray, GraphType, GraphMath,
-  Graphics, Menus, Maps, Themes,
-  // widgetset
-  GtkInt,
-  GtkDebug,
-  GtkFontCache, GtkDef, Gtk1Def, GtkProc, gtkMsgQueue, GtkExtra, gtkWSPrivate,
-  WSLCLClasses;
+// use unix units first,
+// if not, TSize is taken from the unix unit instead of types.
+// rtl+fcl
+// interfacebase
+// gtk
+// Target OS specific
+// after gtk to get the correct Float type
+// LCL
+// widgetset
+uses {$IFDEF UNIX} ctypes , baseunix , unix , {$ENDIF} {$IFDEF TraceGdiCalls} LineInfo , {$ENDIF} Types , Classes , SysUtils , FPCAdds , InterfaceBase , glib , gdk , gtk , gdkpixbuf , {$ifdef HasX} x , xlib , {$endif} Math , Translations , ExtDlgs , Dialogs , Controls , Forms , LCLStrConsts , LMessages , LCLProc , LCLIntf , LCLType , DynHashArray , GraphType , GraphMath , Graphics , Menus , Maps , Themes , GtkInt , GtkDebug , GtkFontCache , GtkDef , Gtk1Def , GtkProc , gtkMsgQueue , GtkExtra , gtkWSPrivate , WSLCLClasses
 
 type
 
-  { TGTK1WidgetSet }
+    { TGTK1WidgetSet }
 
-  TGTK1WidgetSet = class(TGTKWidgetSet)
-  protected
-    function GetDeviceContextClass: TGtkDeviceContextClass; override;
-  public
-    procedure SetWidgetFont(const AWidget: PGtkWidget; const AFont: TFont); override;
-    procedure SetLabelCaption(const ALabel: PGtkLabel; const ACaption: String;
-                              const AComponent: TComponent = nil;
-                              const ASignalWidget: PGTKWidget = nil;
-                              const ASignal: PChar = nil); override;
-  end;
-  
+    TGTK1WidgetSet = class ( TGTKWidgetSet ):
+        protected
+        function GetDeviceContextClass : TGtkDeviceContextClass; override;
+        public
+        procedure SetWidgetFont ( const AWidget : PGtkWidget ; const AFont : TFont ); override;
+        procedure SetLabelCaption ( const ALabel : PGtkLabel ; const ACaption : String ; const AComponent : TComponent = nil ; const ASignalWidget : PGTKWidget = nil ; const ASignal : PChar = nil ); override;
+
 var
-  GTK1WidgetSet: TGTK1WidgetSet absolute GtkWidgetSet;
+    GTK1WidgetSet : TGTK1WidgetSet absolute GtkWidgetSet
 
 implementation
-  
-uses
+
 ////////////////////////////////////////////////////
 // I M P O R T A N T
 ////////////////////////////////////////////////////
@@ -110,11 +86,8 @@ uses
 // Gtk1WSToolwin,
 // Gtk1Themes,
 ////////////////////////////////////////////////////
-  StdCtrls,
-  GTKWinApiWindow,
-  GtkWSFactory;
+uses StdCtrls , GTKWinApiWindow , GtkWSFactory
 
 {$include gtk1widgetset.inc}
 
 end.
-  

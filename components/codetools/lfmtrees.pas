@@ -23,2000 +23,1609 @@
   Abstract:
     TLFMTree - a tree structure for LFM files.
 }
-unit LFMTrees;
+unit LFMTrees
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, TypInfo, AVL_Tree,
-  // LazUtils
-  LazUtilities,
-  // Codetools
-  FileProcs, CodeCache, KeywordFuncLists;
-  
+// LazUtils
+// Codetools
+uses Classes , SysUtils , TypInfo , AVL_Tree , LazUtilities , FileProcs , CodeCache , KeywordFuncLists
+
 type
-  { TLFMTreeNode }
+    { TLFMTreeNode }
 
-  TLFMNodeType = (
-    lfmnObject,
-    lfmnProperty,
-    lfmnValue,
-    lfmnEnum
-    );
+    TLFMNodeType = ( lfmnObject , lfmnProperty , lfmnValue , lfmnEnum )
 
-  TLFMTree = class;
+    TLFMTree = class
 
-  { TLFMDeclarationCache - a pascal declaration of an identifier in the LFM.
+    { TLFMDeclarationCache - a pascal declaration of an identifier in the LFM.
     Note: LFMTrees must not use FindDeclarationTool (circular reference),
     so the pascal context is stored as TObject. }
 
-  TLFMDeclarationCache = record
-    Valid: boolean; // true = already searched, Node=nil then means: not found
-    Tool: TObject;  // TFindDeclarationTool
-    Node: TObject;  // TCodeTreeNode
-  end;
-  TLFMDeclarationCacheArray = array of TLFMDeclarationCache;
+    TLFMDeclarationCache = record:
+        Valid : boolean
+        // true = already searched, Node=nil then means: not found
+        Tool : TObject
+        // TFindDeclarationTool
+        Node : TObject
+        // TCodeTreeNode
+    TLFMDeclarationCacheArray = array of TLFMDeclarationCache
 
-  { TLFMDeclarationCacheItem - a TLFMDeclarationCache for an identifier at
+    { TLFMDeclarationCacheItem - a TLFMDeclarationCache for an identifier at
     StartPos, needed when one node contains several identifiers at varying
     positions, e.g. a dotted value 'Owner.Foo.Bar' }
 
-  TLFMDeclarationCacheItem = record
-    StartPos: integer; // 1-based position of the identifier in the LFM source
-    Decl: TLFMDeclarationCache;
-  end;
-  TLFMDeclarationCacheItems = array of TLFMDeclarationCacheItem;
+    TLFMDeclarationCacheItem = record:
+        StartPos : integer
+        // 1-based position of the identifier in the LFM source
+        Decl : TLFMDeclarationCache
+    TLFMDeclarationCacheItems = array of TLFMDeclarationCacheItem
 
-  TLFMTreeNode = class
-  public
-    TheType: TLFMNodeType;
-    StartPos: integer;
-    EndPos: integer;
-    Parent: TLFMTreeNode;
-    FirstChild: TLFMTreeNode;
-    LastChild: TLFMTreeNode;
-    PrevSibling: TLFMTreeNode;
-    NextSibling: TLFMTreeNode;
-    Tree: TLFMTree;
-    constructor CreateVirtual; virtual;
-    destructor Destroy; override;
-    procedure Unbind;
-    procedure AddChild(ANode: TLFMTreeNode);
-    function GetIdentifier: string; virtual;
-    procedure FindIdentifier(out IdentStart, IdentEnd: integer);
-    function GetPath: string;
-    function GetSrcPos: string;
-    function GetSource(Count: integer): string;
-    function Next(SkipChildren: Boolean = False): TLFMTreeNode;
-    procedure ClearDeclCache; virtual;
-  end;
-  
-  TLFMTreeNodeClass = class of TLFMTreeNode;
-  
-  
-  { TLFMObjectNode - a LFM object }
-  
-  TLFMObjectNode = class(TLFMTreeNode)
-  public
-    IsInherited: boolean;
-    IsInline: boolean;
-    ChildPos: Integer;
-    Name: string;
-    NamePosition: integer;
-    TypeUnitName: string;
-    TypeUnitNamePosition: integer;
-    TypeName: string;
-    TypeNamePosition: integer;
-    AncestorTool: TObject; // TFindDeclarationTool
-    AncestorNode: TObject; // TCodeTreeNode
-    AncestorContextValid: boolean;
-    NameDecl: TLFMDeclarationCache; // declaration of Name, e.g. the field 'Button1'
-    TypeDecl: TLFMDeclarationCache; // declaration of TypeName, e.g. 'TButton = class'
-    TypeUnitDecl: TLFMDeclarationCache; // declaration of TypeUnitName, e.g. 'unit Controls'
-    ClassDecl: TLFMDeclarationCache; // class node used to search the child nodes
-    constructor CreateVirtual; override;
-    function GetFullName(UnitNameSep: char = '/'; WithName: boolean = true): string;
-    function GetIdentifier: string; override;
-    function GetPropertyPath: string;
-    procedure ClearDeclCache; override;
-  end;
+    TLFMTreeNode = class:
+        public
+        TheType : TLFMNodeType
+        StartPos : integer
+        EndPos : integer
+        Parent : TLFMTreeNode
+        FirstChild : TLFMTreeNode
+        LastChild : TLFMTreeNode
+        PrevSibling : TLFMTreeNode
+        NextSibling : TLFMTreeNode
+        Tree : TLFMTree
+        constructor CreateVirtual; virtual;
+        destructor Destroy; override;
+        procedure Unbind
+        procedure AddChild ( ANode : TLFMTreeNode )
+        function GetIdentifier : string; virtual;
+        procedure FindIdentifier ( out IdentStart , IdentEnd : integer )
+        function GetPath : string
+        function GetSrcPos : string
+        function GetSource ( Count : integer ) : string
+        function Next ( SkipChildren : Boolean = False ) : TLFMTreeNode
+        procedure ClearDeclCache; virtual;
 
-  { TLFMNameParts }
+    TLFMTreeNodeClass = class of TLFMTreeNode
 
-  TLFMNameParts = class
-  private
-    FCount: integer;
-    FNames: ^String;
-    FNamePositions: PInteger;
-    function GetNamePositions(Index: integer): integer;
-    function GetNames(Index: integer): string;
-  public
-    destructor Destroy; override;
-    procedure Clear;
-    procedure Add(const Name: string; NamePosition: integer);
-    property Count: integer read FCount;
-    property Names[Index: integer]: string read GetNames;
-    property NamePositions[Index: integer]: integer read GetNamePositions;
-  end;
+    { TLFMObjectNode - a LFM object }
 
-  { TLFMPropertyNode - a LFM property }
-  
-  TLFMPropertyNode = class(TLFMTreeNode)
-  public
-    CompleteName: string;
-    NameParts: TLFMNameParts;
-    PartDecls: TLFMDeclarationCacheArray; // one per NameParts item
-    constructor CreateVirtual; override;
-    destructor Destroy; override;
-    procedure Clear;
-    procedure Add(const Name: string; NamePosition: integer);
-    function GetPropertyPath: string;
-    procedure ClearDeclCache; override;
-  end;
+    TLFMObjectNode = class ( TLFMTreeNode ):
+        public
+        IsInherited : boolean
+        IsInline : boolean
+        ChildPos : Integer
+        Name : string
+        NamePosition : integer
+        TypeUnitName : string
+        TypeUnitNamePosition : integer
+        TypeName : string
+        TypeNamePosition : integer
+        AncestorTool : TObject
+        // TFindDeclarationTool
+        AncestorNode : TObject
+        // TCodeTreeNode
+        AncestorContextValid : boolean
+        NameDecl : TLFMDeclarationCache
+        // declaration of Name, e.g. the field 'Button1'
+        TypeDecl : TLFMDeclarationCache
+        // declaration of TypeName, e.g. 'TButton = class'
+        TypeUnitDecl : TLFMDeclarationCache
+        // declaration of TypeUnitName, e.g. 'unit Controls'
+        ClassDecl : TLFMDeclarationCache
+        // class node used to search the child nodes
+        constructor CreateVirtual; override;
+        function GetFullName ( UnitNameSep : char = '/' ; WithName : boolean = true ) : string
+        function GetIdentifier : string; override;
+        function GetPropertyPath : string
+        procedure ClearDeclCache; override;
 
+    { TLFMNameParts }
 
-  { TLFMValueNode - a LFM value }
-  
-  TLFMValueType = (
-    lfmvNone,
-    lfmvInteger,
-    lfmvFloat,
-    lfmvString,
-    lfmvSymbol,
-    lfmvSet,
-    lfmvList,
-    lfmvCollection,
-    lfmvBinary
-    );
+    TLFMNameParts = class:
+        private
+        FCount : integer
+        FNames : ^ String
+        FNamePositions : PInteger
+        function GetNamePositions ( Index : integer ) : integer
+        function GetNames ( Index : integer ) : string
+        public
+        destructor Destroy; override;
+        procedure Clear
+        procedure Add ( const Name : string ; NamePosition : integer )
+        property Count : integer read FCount
+        property Names [ Index : integer ] : string read GetNames
+        property NamePositions [ Index : integer ] : integer read GetNamePositions
 
-  TLFMValueNode = class(TLFMTreeNode)
-  public
-    ValueType: TLFMValueType;
-    constructor CreateVirtual; override;
-    function ReadString: string; // for a string value
-    procedure ReadLines(List: TStrings);
-  end;
+    { TLFMPropertyNode - a LFM property }
 
+    TLFMPropertyNode = class ( TLFMTreeNode ):
+        public
+        CompleteName : string
+        NameParts : TLFMNameParts
+        PartDecls : TLFMDeclarationCacheArray
+        // one per NameParts item
+        constructor CreateVirtual; override;
+        destructor Destroy; override;
+        procedure Clear
+        procedure Add ( const Name : string ; NamePosition : integer )
+        function GetPropertyPath : string
+        procedure ClearDeclCache; override;
 
-  { TLFMValueNodeSymbol - a LFM value of type symbol }
-  
-  TLFMSymbolType = (
-    lfmsNone,
-    lfmsTrue,
-    lfmsFalse,
-    lfmsNil,
-    lfmsIdentifier
-    );
+    { TLFMValueNode - a LFM value }
 
-  TLFMValueNodeSymbol = class(TLFMValueNode)
-  public
-    SymbolType: TLFMSymbolType;
-    // one per part of a dotted identifier, e.g. 'Owner.Foo.Bar'
-    PartDecls: TLFMDeclarationCacheItems;
-    constructor CreateVirtual; override;
-    procedure ClearDeclCache; override;
-  end;
+    TLFMValueType = ( lfmvNone , lfmvInteger , lfmvFloat , lfmvString , lfmvSymbol , lfmvSet , lfmvList , lfmvCollection , lfmvBinary )
 
+    TLFMValueNode = class ( TLFMTreeNode ):
+        public
+        ValueType : TLFMValueType
+        constructor CreateVirtual; override;
+        function ReadString : string
+        // for a string value
+        procedure ReadLines ( List : TStrings )
 
-  { TLFMValueNodeSet - a LFM value of type set }
+    { TLFMValueNodeSymbol - a LFM value of type symbol }
 
-  TLFMValueNodeSet = class(TLFMValueNode)
-  public
-    constructor CreateVirtual; override;
-  end;
+    TLFMSymbolType = ( lfmsNone , lfmsTrue , lfmsFalse , lfmsNil , lfmsIdentifier )
 
+    TLFMValueNodeSymbol = class ( TLFMValueNode ):
+        public
+        SymbolType : TLFMSymbolType
+        // one per part of a dotted identifier, e.g. 'Owner.Foo.Bar'
+        PartDecls : TLFMDeclarationCacheItems
+        constructor CreateVirtual; override;
+        procedure ClearDeclCache; override;
 
-  { TLFMValueNodeList - a list of LFM values }
+    { TLFMValueNodeSet - a LFM value of type set }
 
-  TLFMValueNodeList = class(TLFMValueNode)
-  public
-    constructor CreateVirtual; override;
-  end;
+    TLFMValueNodeSet = class ( TLFMValueNode ):
+        public
+        constructor CreateVirtual; override;
 
+    { TLFMValueNodeList - a list of LFM values }
 
-  { TLFMValueNodeCollection - a LFM collection }
+    TLFMValueNodeList = class ( TLFMValueNode ):
+        public
+        constructor CreateVirtual; override;
 
-  TLFMValueNodeCollection = class(TLFMValueNode)
-  public
-    constructor CreateVirtual; override;
-  end;
+    { TLFMValueNodeCollection - a LFM collection }
 
+    TLFMValueNodeCollection = class ( TLFMValueNode ):
+        public
+        constructor CreateVirtual; override;
 
-  { TLFMValueNodeBinary - LFM binary data }
+    { TLFMValueNodeBinary - LFM binary data }
 
-  TLFMValueNodeBinary = class(TLFMValueNode)
-  public
-    constructor CreateVirtual; override;
-  end;
+    TLFMValueNodeBinary = class ( TLFMValueNode ):
+        public
+        constructor CreateVirtual; override;
 
+    { TLFMEnumNode - an enum of a value of type set}
 
-  { TLFMEnumNode - an enum of a value of type set}
+    TLFMEnumNode = class ( TLFMTreeNode ):
+        public
+        Decl : TLFMDeclarationCache
+        constructor CreateVirtual; override;
+        procedure ClearDeclCache; override;
 
-  TLFMEnumNode = class(TLFMTreeNode)
-  public
-    Decl: TLFMDeclarationCache;
-    constructor CreateVirtual; override;
-    procedure ClearDeclCache; override;
-  end;
+    { TLFMError }
 
+    TLFMErrorType = ( lfmeNoError , lfmeParseError , lfmeMissingRoot , lfmeUnitNotFound , lfmeIdentifierNotFound , lfmeIdentifierNotPublished , lfmeIdentifierMissingInCode , lfmeObjectNameMissing , lfmeObjectIncompatible , lfmePropertyNameMissing , lfmePropertyHasNoSubProperties , lfmeEndNotFound )
+    TLFMErrorTypes = set of TLFMErrorType
 
-  { TLFMError }
-  
-  TLFMErrorType = (
-    lfmeNoError,
-    lfmeParseError,
-    lfmeMissingRoot,
-    lfmeUnitNotFound,
-    lfmeIdentifierNotFound,
-    lfmeIdentifierNotPublished,
-    lfmeIdentifierMissingInCode,
-    lfmeObjectNameMissing,
-    lfmeObjectIncompatible,
-    lfmePropertyNameMissing,
-    lfmePropertyHasNoSubProperties,
-    lfmeEndNotFound
-    );
-  TLFMErrorTypes = set of TLFMErrorType;
+    TLFMError = class:
+        public
+        Tree : TLFMTree
+        Node : TLFMTreeNode
+        NextError : TLFMError
+        PrevError : TLFMError
+        ErrorType : TLFMErrorType
+        ErrorMessage : string
+        Source : TCodeBuffer
+        Position : integer
+        Caret : TPoint
+        constructor Create
+        procedure Clear
+        destructor Destroy; override;
+        function AsString : string
+        procedure AddToTree ( ATree : TLFMTree )
+        procedure Unbind
+        function FindParentError : TLFMError
+        function FindContextNode : TLFMTreeNode
+        function IsMissingObjectType : boolean
+        function GetNodePath : string
 
-  TLFMError = class
-  public
-    Tree: TLFMTree;
-    Node: TLFMTreeNode;
-    NextError: TLFMError;
-    PrevError: TLFMError;
-    ErrorType: TLFMErrorType;
-    ErrorMessage: string;
-    Source: TCodeBuffer;
-    Position: integer;
-    Caret: TPoint;
-    constructor Create;
-    procedure Clear;
-    destructor Destroy; override;
-    function AsString: string;
-    procedure AddToTree(ATree: TLFMTree);
-    procedure Unbind;
-    function FindParentError: TLFMError;
-    function FindContextNode: TLFMTreeNode;
-    function IsMissingObjectType: boolean;
-    function GetNodePath: string;
-  end;
+    TLFMTokenKind = ( ltkNone , ltkSymbol , ltkIdentifier , ltkUnicodeIdentifier , ltkHexNumber , ltkInteger , ltkFloat , ltkString )
+    TLFMTokenKinds = set of TLFMTokenKind
 
-  TLFMTokenKind = (
-    ltkNone,
-    ltkSymbol,
-    ltkIdentifier,
-    ltkUnicodeIdentifier,
-    ltkHexNumber,
-    ltkInteger,
-    ltkFloat,
-    ltkString
-    );
-  TLFMTokenKinds = set of TLFMTokenKind;
+    TLFMTrees = class
 
-  TLFMTrees = class;
+    { TLFMTree }
 
-  { TLFMTree }
+    TLFMTree = class:
+        private
+        function GetColumn : integer
+        function GetSourcePos : integer
+        protected
+        FLineNumber : integer
+        FLineStart : PChar
+        FTokenStart : PChar
+        FTokenEnd : PChar
+        FTokenChar : Char
+        FTokenKind : TLFMTokenKind
+        FSourceStart : PChar
+        FSourceEnd : PChar
+        procedure ParseError ( const ErrorMessage : string )
+        procedure ParseErrorExp ( const Expected : string )
+        function NextToken : Char
+        procedure HandleAlphaNum
+        procedure HandleHexNumber
+        procedure HandleNumber
+        procedure HandleString
+        procedure HandleUnknown
+        procedure ProcessValue
+        procedure ProcessProperty
+        procedure ProcessObject
+        procedure ProcessDottedIdentifier
+        procedure SkipBOM
+        procedure CreateChildNode ( NodeClass : TLFMTreeNodeClass )
+        procedure CloseChildNode
+        public
+        Root : TLFMTreeNode
+        CurNode : TLFMTreeNode
+        LFMBuffer : TCodeBuffer
+        LFMBufferChangeStep : integer
+        FirstError : TLFMError
+        LastError : TLFMError
+        Trees : TLFMTrees
+        // stamps of the declaration caches of the nodes
+        DeclCacheTool : TObject
+        // TStandardCodeTool used for the last resolution
+        DeclCacheSourcesChangeStep : int64
+        DeclCacheFilesChangeStep : int64
+        DeclCacheInitValuesChangeStep : integer
+        constructor Create ( TheTrees : TLFMTrees ; aLFMBuf : TCodeBuffer )
+        constructor Create
+        destructor Destroy; override;
+        procedure Clear
+        procedure ClearErrors
+        function Parse ( LFMBuf : TCodeBuffer = nil ) : boolean
+        function ParseIfNeeded : boolean
+        function UpdateNeeded : boolean
+        procedure InvalidateDeclCaches
+        function CheckDeclCacheStamps ( aTool : TObject ; const NewSourcesChangeStep , NewFilesChangeStep : int64 ; NewInitValuesChangeStep : integer ) : boolean
+        function FindNodeAtPos ( p : integer ) : TLFMTreeNode
+        function PositionToCaret ( p : integer ) : TPoint
+        procedure AddError ( ErrorType : TLFMErrorType ; LFMNode : TLFMTreeNode ; const ErrorMessage : string ; ErrorPosition : integer )
+        function FindErrorAtLine ( Line : integer ) : TLFMError
+        function FindErrorAtNode ( Node : TLFMTreeNode ) : TLFMError
+        function FindError ( ErrorTypes : TLFMErrorTypes ) : TLFMError
+        function FirstErrorAsString : string
 
-  TLFMTree = class
-  private
-    function GetColumn: integer;
-    function GetSourcePos: integer;
-  protected
-    FLineNumber: integer;
-    FLineStart: PChar;
-    FTokenStart: PChar;
-    FTokenEnd: PChar;
-    FTokenChar: Char;
-    FTokenKind: TLFMTokenKind;
-    FSourceStart: PChar;
-    FSourceEnd: PChar;
-    procedure ParseError(const ErrorMessage: string);
-    procedure ParseErrorExp(const Expected: string);
-    function NextToken: Char;
-    procedure HandleAlphaNum;
-    procedure HandleHexNumber;
-    procedure HandleNumber;
-    procedure HandleString;
-    procedure HandleUnknown;
-    procedure ProcessValue;
-    procedure ProcessProperty;
-    procedure ProcessObject;
-    procedure ProcessDottedIdentifier;
-    procedure SkipBOM;
-    procedure CreateChildNode(NodeClass: TLFMTreeNodeClass);
-    procedure CloseChildNode;
-  public
-    Root: TLFMTreeNode;
-    CurNode: TLFMTreeNode;
-    LFMBuffer: TCodeBuffer;
-    LFMBufferChangeStep: integer;
-    FirstError: TLFMError;
-    LastError: TLFMError;
-    Trees: TLFMTrees;
-    // stamps of the declaration caches of the nodes
-    DeclCacheTool: TObject; // TStandardCodeTool used for the last resolution
-    DeclCacheSourcesChangeStep: int64;
-    DeclCacheFilesChangeStep: int64;
-    DeclCacheInitValuesChangeStep: integer;
-    constructor Create(TheTrees: TLFMTrees; aLFMBuf: TCodeBuffer);
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear;
-    procedure ClearErrors;
-    function Parse(LFMBuf: TCodeBuffer = nil): boolean;
-    function ParseIfNeeded: boolean;
-    function UpdateNeeded: boolean;
-    procedure InvalidateDeclCaches;
-    function CheckDeclCacheStamps(aTool: TObject;
-                       const NewSourcesChangeStep, NewFilesChangeStep: int64;
-                       NewInitValuesChangeStep: integer): boolean;
-    function FindNodeAtPos(p: integer): TLFMTreeNode;
-    function PositionToCaret(p: integer): TPoint;
-    procedure AddError(ErrorType: TLFMErrorType; LFMNode: TLFMTreeNode;
-                       const ErrorMessage: string; ErrorPosition: integer);
-    function FindErrorAtLine(Line: integer): TLFMError;
-    function FindErrorAtNode(Node: TLFMTreeNode): TLFMError;
-    function FindError(ErrorTypes: TLFMErrorTypes): TLFMError;
-    function FirstErrorAsString: string;
+        function FindProperty ( PropertyPath : string ; ContextNode : TLFMTreeNode = nil ) : TLFMPropertyNode
 
-    function FindProperty(PropertyPath: string;
-                          ContextNode: TLFMTreeNode = nil): TLFMPropertyNode;
+        function TokenIsSymbol ( const s : Shortstring ) : boolean
+        function TokenIsIdentifier ( const s : Shortstring ) : boolean
+        function GetTokenString : string
+        function GetTokenInteger : int64
 
-    function TokenIsSymbol(const s: Shortstring): boolean;
-    function TokenIsIdentifier(const s: Shortstring): boolean;
-    function GetTokenString: string;
-    function GetTokenInteger: int64;
+        property SourcePos : integer read GetSourcePos
+        // 1-based absolute position in source
+        property LineNumber : integer read FLineNumber
+        // 1-based
+        property Column : integer read GetColumn
+        // 1-based
+        property LineStart : PChar read FLineStart
+        property TokenStart : PChar read FTokenStart
+        property TokenEnd : PChar read FTokenEnd
+        property TokenChar : Char read FTokenChar
+        property TokenKind : TLFMTokenKind read FTokenKind
+        property SourceStart : PChar read FSourceStart
+        property SourceEnd : PChar read FSourceEnd
 
-    property SourcePos: integer read GetSourcePos; // 1-based absolute position in source
-    property LineNumber: integer read FLineNumber; // 1-based
-    property Column: integer read GetColumn; // 1-based
-    property LineStart: PChar read FLineStart;
-    property TokenStart: PChar read FTokenStart;
-    property TokenEnd: PChar read FTokenEnd;
-    property TokenChar: Char read FTokenChar;
-    property TokenKind: TLFMTokenKind read FTokenKind;
-    property SourceStart: PChar read FSourceStart;
-    property SourceEnd: PChar read FSourceEnd;
+        procedure WriteDebugReport
 
-    procedure WriteDebugReport;
-  end;
-  
-  { TLFMTrees }
+    { TLFMTrees }
 
-  TLFMTrees = class
-  private
-    FItems: TAVLTree;// tree of TLFMTree sorted for LFMBuffer
-    FClearing: Boolean;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear;
-    function GetLFMTree(LFMBuffer: TCodeBuffer;
-                        CreateIfNotExists: boolean): TLFMTree;
-  end;
-  
-  TInstancePropInfo = record
-    Instance: TPersistent;
-    PropInfo: PPropInfo;
-  end;
-  PInstancePropInfo = ^TInstancePropInfo;
+    TLFMTrees = class:
+        private
+        FItems : TAVLTree
+        // tree of TLFMTree sorted for LFMBuffer
+        FClearing : Boolean
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Clear
+        function GetLFMTree ( LFMBuffer : TCodeBuffer ; CreateIfNotExists : boolean ) : TLFMTree
+
+    TInstancePropInfo = record:
+        Instance : TPersistent
+        PropInfo : PPropInfo
+    PInstancePropInfo = ^ TInstancePropInfo
 
 const
-  LFMErrorTypeNames: array[TLFMErrorType] of string = (
-    'NoError',
-    'ParseError',
-    'MissingRoot',
-    'UnitNotFound',
-    'IdentifierNotFound',
-    'IdentifierNotPublished',
-    'IdentifierMissingInCode',
-    'ObjectNameMissing',
-    'ObjectIncompatible',
-    'PropertyNameMissing',
-    'PropertyHasNoSubProperties',
-    'EndNotFound'
-    );
+    LFMErrorTypeNames : array [ TLFMErrorType ] of string = ( 'NoError' , 'ParseError' , 'MissingRoot' , 'UnitNotFound' , 'IdentifierNotFound' , 'IdentifierNotPublished' , 'IdentifierMissingInCode' , 'ObjectNameMissing' , 'ObjectIncompatible' , 'PropertyNameMissing' , 'PropertyHasNoSubProperties' , 'EndNotFound' )
 
-  LFMTokenKindNames: array[TLFMTokenKind] of string = (
-    'None',
-    'Symbol',
-    'Identifier',
-    'UnicodeIdentifier',
-    'HexNumber',
-    'Integer',
-    'Float',
-    'String'
-    );
+    LFMTokenKindNames : array [ TLFMTokenKind ] of string = ( 'None' , 'Symbol' , 'Identifier' , 'UnicodeIdentifier' , 'HexNumber' , 'Integer' , 'Float' , 'String' )
 
-  LFMNodeTypeNames: array[TLFMNodeType] of string = (
-    'Object',
-    'Property',
-    'Value',
-    'Enum'
-    );
+    LFMNodeTypeNames : array [ TLFMNodeType ] of string = ( 'Object' , 'Property' , 'Value' , 'Enum' )
 
-  LFMValueTypeNames: array[TLFMValueType] of string = (
-    'None',
-    'Integer',
-    'Float',
-    'String',
-    'Symbol',
-    'Set',
-    'List',
-    'Collection',
-    'Binary'
-    );
-    
-procedure FreeListOfPInstancePropInfo(List: TFPList);
-function CompareLFMTreesByLFMBuffer(Data1, Data2: Pointer): integer;
-function CompareLFMBufWithTree(Buf, Tree: Pointer): integer;
+    LFMValueTypeNames : array [ TLFMValueType ] of string = ( 'None' , 'Integer' , 'Float' , 'String' , 'Symbol' , 'Set' , 'List' , 'Collection' , 'Binary' )
+
+procedure FreeListOfPInstancePropInfo ( List : TFPList )
+function CompareLFMTreesByLFMBuffer ( Data1 , Data2 : Pointer ) : integer
+function CompareLFMBufWithTree ( Buf , Tree : Pointer ) : integer
 
 var
-  DefaultLFMTrees: TLFMTrees = nil;
+    DefaultLFMTrees : TLFMTrees = nil
 
 implementation
 
+procedure FreeListOfPInstancePropInfo ( List : TFPList ):
+    var
+        i : Integer
+        p : PInstancePropInfo
+    if List = nil then:
+        exit
+    for i := 0 to List . Count - 1 do:
+        p := PInstancePropInfo ( List [ i ] )
+        Dispose ( p )
+    List . Free
 
-procedure FreeListOfPInstancePropInfo(List: TFPList);
-var
-  i: Integer;
-  p: PInstancePropInfo;
-begin
-  if List=nil then exit;
-  for i:=0 to List.Count-1 do begin
-    p:=PInstancePropInfo(List[i]);
-    Dispose(p);
-  end;
-  List.Free;
-end;
+function CompareLFMTreesByLFMBuffer ( Data1 , Data2 : Pointer ) : integer:
+    Result := ComparePointers ( TLFMTree ( Data1 ) . LFMBuffer , TLFMTree ( Data2 ) . LFMBuffer )
 
-function CompareLFMTreesByLFMBuffer(Data1, Data2: Pointer): integer;
-begin
-  Result:=ComparePointers(TLFMTree(Data1).LFMBuffer,TLFMTree(Data2).LFMBuffer);
-end;
-
-function CompareLFMBufWithTree(Buf, Tree: Pointer): integer;
-begin
-  Result:=ComparePointers(Buf,TLFMTree(Tree).LFMBuffer);
-end;
-
+function CompareLFMBufWithTree ( Buf , Tree : Pointer ) : integer:
+    Result := ComparePointers ( Buf , TLFMTree ( Tree ) . LFMBuffer )
 
 { TLFMTree }
 
-constructor TLFMTree.Create;
-begin
-  InvalidateDeclCaches;
-end;
+constructor TLFMTree . Create:
+    InvalidateDeclCaches
 
-destructor TLFMTree.Destroy;
-begin
-  Clear;
-  if (Trees<>nil) and (not Trees.FClearing) then Trees.FItems.Remove(Self);
-  inherited Destroy;
-end;
+destructor TLFMTree . Destroy:
+    Clear
+    if ( Trees <> nil ) and ( not Trees . FClearing ) then:
+        Trees . FItems . Remove ( Self )
+    inherited Destroy
 
-procedure TLFMTree.Clear;
-begin
-  // do not set LFMBuffer to nil
-  InvalidateDeclCaches; // note: the nodes are freed below anyway
-  FTokenStart:=nil;
-  FTokenEnd:=nil;
-  FTokenKind:=ltkNone;
-  FTokenChar:=#0;
-  FLineNumber:=1;
-  FSourceStart:=nil;
-  FSourceEnd:=nil;
-  CurNode:=nil;
-  ClearErrors;
-  while Root<>nil do Root.Free;
-end;
+procedure TLFMTree . Clear:
+    // do not set LFMBuffer to nil
+    InvalidateDeclCaches
+    // note: the nodes are freed below anyway
+    FTokenStart := nil
+    FTokenEnd := nil
+    FTokenKind := ltkNone
+    FTokenChar := #0
+    FLineNumber := 1
+    FSourceStart := nil
+    FSourceEnd := nil
+    CurNode := nil
+    ClearErrors
+    while Root <> nil do:
+        Root . Free
 
-procedure TLFMTree.ClearErrors;
-begin
-  while FirstError<>nil do FirstError.Free;
-end;
+procedure TLFMTree . ClearErrors:
+    while FirstError <> nil do:
+        FirstError . Free
 
-function TLFMTree.Parse(LFMBuf: TCodeBuffer = nil): boolean;
-var
-  LFMStream: TMemoryStream;
-  Src: String;
-begin
-  Result:=false;
-  Clear;
-  if LFMBuf<>LFMBuffer then begin
-    DebugLn(['TLFMTree.Parse New=',LFMBuf.Filename]);
-    DebugLn(['TLFMTree.Parse Old=',LFMBuffer.Filename]);
-    if Trees<>nil then
-      raise Exception.Create('TLFMTree.Parse: changing LFMBuffer in Tree is not allowed');
-    LFMBuffer:=LFMBuf;
-  end;
-  LFMBufferChangeStep:=LFMBuffer.ChangeStep;
-  
-  LFMStream:=TMemoryStream.Create;
-  Src:=LFMBuffer.Source;
-  if Src<>'' then begin
-    LFMStream.Write(Src[1],length(Src));
-    LFMStream.Position:=0;
-  end;
+function TLFMTree . Parse ( LFMBuf : TCodeBuffer = nil ) : boolean:
+    var
+        LFMStream : TMemoryStream
+        Src : String
+    Result := false
+    Clear
+    if LFMBuf <> LFMBuffer then:
+        DebugLn ( [ 'TLFMTree.Parse New=' , LFMBuf . Filename ] )
+        DebugLn ( [ 'TLFMTree.Parse Old=' , LFMBuffer . Filename ] )
+        if Trees <> nil then:
+            raise Exception . Create ( 'TLFMTree.Parse: changing LFMBuffer in Tree is not allowed' )
+        LFMBuffer := LFMBuf
+    LFMBufferChangeStep := LFMBuffer . ChangeStep
 
-  FSourceStart:=LFMStream.Memory;
-  if FSourceStart=nil then begin
-    ParseError('stream is empty');
-    exit;
-  end;
-  FSourceEnd:=FSourceStart+LFMStream.Size;
-  FTokenStart:=FSourceStart;
-  FTokenEnd:=FSourceStart;
-  FLineStart:=FSourceStart;
+    LFMStream := TMemoryStream . Create
+    Src := LFMBuffer . Source
+    if Src <> '' then:
+        LFMStream . Write ( Src [ 1 ] , length ( Src ) )
+        LFMStream . Position := 0
 
-  try
-    try
-      SkipBOM;
-      NextToken;
-      while TokenIsIdentifier('OBJECT')
-          or TokenIsIdentifier('INHERITED')
-          or TokenIsIdentifier('INLINE') do
-        ProcessObject;
-      Result:=true;
-    except
-      on E: EParserError do begin
-      end;
-    end;
-  finally
-    LFMStream.Free;
-  end;
-end;
+    FSourceStart := LFMStream . Memory
+    if FSourceStart = nil then:
+        ParseError ( 'stream is empty' )
+        exit
+    FSourceEnd := FSourceStart + LFMStream . Size
+    FTokenStart := FSourceStart
+    FTokenEnd := FSourceStart
+    FLineStart := FSourceStart
 
-function TLFMTree.ParseIfNeeded: boolean;
-begin
-  if not UpdateNeeded then exit(true);
-  Result:=Parse(LFMBuffer);
-end;
+    try:
+        try:
+            SkipBOM
+            NextToken
+            while TokenIsIdentifier ( 'OBJECT' ) or TokenIsIdentifier ( 'INHERITED' ) or TokenIsIdentifier ( 'INLINE' ) do:
+                ProcessObject
+            Result := true
+        except:
+            on E : EParserError do:
+    finally:
+        LFMStream . Free
 
-function TLFMTree.UpdateNeeded: boolean;
-begin
-  Result:=(LFMBuffer=nil) or (LFMBuffer.ChangeStep<>LFMBufferChangeStep)
-       or (FirstError<>nil);
-end;
+function TLFMTree . ParseIfNeeded : boolean:
+    if not UpdateNeeded then:
+        exit ( true )
+    Result := Parse ( LFMBuffer )
 
-procedure TLFMTree.InvalidateDeclCaches;
-var
-  Node: TLFMTreeNode;
-begin
-  DeclCacheTool:=nil;
-  DeclCacheSourcesChangeStep:=CTInvalidChangeStamp64;
-  DeclCacheFilesChangeStep:=CTInvalidChangeStamp64;
-  DeclCacheInitValuesChangeStep:=CTInvalidChangeStamp;
-  // note: Next continues with the next root node, so this covers all roots
-  Node:=Root;
-  while Node<>nil do begin
-    Node.ClearDeclCache;
-    Node:=Node.Next;
-  end;
-end;
+function TLFMTree . UpdateNeeded : boolean:
+    Result := ( LFMBuffer = nil ) or ( LFMBuffer . ChangeStep <> LFMBufferChangeStep ) or ( FirstError <> nil )
 
-function TLFMTree.CheckDeclCacheStamps(aTool: TObject;
-  const NewSourcesChangeStep, NewFilesChangeStep: int64;
-  NewInitValuesChangeStep: integer): boolean;
-// check if the declaration caches of the nodes are still valid
-// if not, they are cleared and the new stamps are stored
-begin
-  if (DeclCacheTool=aTool) and (aTool<>nil)
-  and (DeclCacheSourcesChangeStep=NewSourcesChangeStep)
-  and (DeclCacheSourcesChangeStep<>CTInvalidChangeStamp64)
-  and (DeclCacheFilesChangeStep=NewFilesChangeStep)
-  and (DeclCacheFilesChangeStep<>CTInvalidChangeStamp64)
-  and (DeclCacheInitValuesChangeStep=NewInitValuesChangeStep)
-  and (DeclCacheInitValuesChangeStep<>CTInvalidChangeStamp) then
-    exit(true);
-  InvalidateDeclCaches;
-  DeclCacheTool:=aTool;
-  DeclCacheSourcesChangeStep:=NewSourcesChangeStep;
-  DeclCacheFilesChangeStep:=NewFilesChangeStep;
-  DeclCacheInitValuesChangeStep:=NewInitValuesChangeStep;
-  Result:=false;
-end;
+procedure TLFMTree . InvalidateDeclCaches:
+    var
+        Node : TLFMTreeNode
+    DeclCacheTool := nil
+    DeclCacheSourcesChangeStep := CTInvalidChangeStamp64
+    DeclCacheFilesChangeStep := CTInvalidChangeStamp64
+    DeclCacheInitValuesChangeStep := CTInvalidChangeStamp
+    // note: Next continues with the next root node, so this covers all roots
+    Node := Root
+    while Node <> nil do:
+        Node . ClearDeclCache
+        Node := Node . Next
 
-function TLFMTree.FindNodeAtPos(p: integer): TLFMTreeNode;
-// returns the deepest node containing the 1-based source position p
-var
-  Node, Child: TLFMTreeNode;
-begin
-  Result:=nil;
-  Node:=Root;
-  while Node<>nil do begin
-    if (p>=Node.StartPos) and (p<Node.EndPos) then begin
-      // p is in Node -> search a child containing p
-      Result:=Node;
-      Child:=Node.FirstChild;
-      Node:=nil;
-      while Child<>nil do begin
-        if (p>=Child.StartPos) and (p<Child.EndPos) then begin
-          Node:=Child;
-          break;
-        end;
-        Child:=Child.NextSibling;
-      end;
-    end else
-      Node:=Node.NextSibling;
-  end;
-end;
+function TLFMTree . CheckDeclCacheStamps ( aTool : TObject ; const NewSourcesChangeStep , NewFilesChangeStep : int64 ; NewInitValuesChangeStep : integer ) : boolean:
+    // check if the declaration caches of the nodes are still valid
+    // if not, they are cleared and the new stamps are stored
+    if ( DeclCacheTool = aTool ) and ( aTool <> nil ) and ( DeclCacheSourcesChangeStep = NewSourcesChangeStep ) and ( DeclCacheSourcesChangeStep <> CTInvalidChangeStamp64 ) and ( DeclCacheFilesChangeStep = NewFilesChangeStep ) and ( DeclCacheFilesChangeStep <> CTInvalidChangeStamp64 ) and ( DeclCacheInitValuesChangeStep = NewInitValuesChangeStep ) and ( DeclCacheInitValuesChangeStep <> CTInvalidChangeStamp ) then:
+        exit ( true )
+    InvalidateDeclCaches
+    DeclCacheTool := aTool
+    DeclCacheSourcesChangeStep := NewSourcesChangeStep
+    DeclCacheFilesChangeStep := NewFilesChangeStep
+    DeclCacheInitValuesChangeStep := NewInitValuesChangeStep
+    Result := false
 
-function TLFMTree.PositionToCaret(p: integer): TPoint;
-begin
-  Result:=Point(0,0);
-  LFMBuffer.AbsoluteToLineCol(p,Result.Y,Result.X);
-end;
+function TLFMTree . FindNodeAtPos ( p : integer ) : TLFMTreeNode:
+    // returns the deepest node containing the 1-based source position p
+    var
+        Node , Child : TLFMTreeNode
+    Result := nil
+    Node := Root
+    while Node <> nil do:
+        if ( p >= Node . StartPos ) and ( p < Node . EndPos ) then:
+            // p is in Node -> search a child containing p
+            Result := Node
+            Child := Node . FirstChild
+            Node := nil
+            while Child <> nil do:
+                if ( p >= Child . StartPos ) and ( p < Child . EndPos ) then:
+                    Node := Child
+                    break
+                Child := Child . NextSibling
+        else:
+            Node := Node . NextSibling
 
-procedure TLFMTree.AddError(ErrorType: TLFMErrorType;
-  LFMNode: TLFMTreeNode; const ErrorMessage: string; ErrorPosition: integer);
-var
-  NewError: TLFMError;
-begin
-  NewError:=TLFMError.Create;
-  NewError.Node:=LFMNode;
-  NewError.ErrorType:=ErrorType;
-  NewError.ErrorMessage:=ErrorMessage;
-  NewError.Source:=LFMBuffer;
-  NewError.Position:=ErrorPosition;
-  NewError.Caret:=PositionToCaret(NewError.Position);
-  //DebugLn('TLFMTree.AddError ',NewError.AsString, ' NodePath=',NewError.GetNodePath);
-  NewError.AddToTree(Self);
-end;
+function TLFMTree . PositionToCaret ( p : integer ) : TPoint:
+    Result := Point ( 0 , 0 )
+    LFMBuffer . AbsoluteToLineCol ( p , Result . Y , Result . X )
 
-function TLFMTree.FindErrorAtLine(Line: integer): TLFMError;
-begin
-  Result:=FirstError;
-  while Result<>nil do begin
-    if (Result.Caret.Y=Line) and (Line>=1) then exit;
-    Result:=Result.NextError;
-  end;
-end;
+procedure TLFMTree . AddError ( ErrorType : TLFMErrorType ; LFMNode : TLFMTreeNode ; const ErrorMessage : string ; ErrorPosition : integer ):
+    var
+        NewError : TLFMError
+    NewError := TLFMError . Create
+    NewError . Node := LFMNode
+    NewError . ErrorType := ErrorType
+    NewError . ErrorMessage := ErrorMessage
+    NewError . Source := LFMBuffer
+    NewError . Position := ErrorPosition
+    NewError . Caret := PositionToCaret ( NewError . Position )
+    //DebugLn('TLFMTree.AddError ',NewError.AsString, ' NodePath=',NewError.GetNodePath);
+    NewError . AddToTree ( Self )
 
-function TLFMTree.FindErrorAtNode(Node: TLFMTreeNode): TLFMError;
-begin
-  Result:=FirstError;
-  while Result<>nil do begin
-    if (Result.Node=Node) and (Node<>nil) then exit;
-    Result:=Result.NextError;
-  end;
-end;
+function TLFMTree . FindErrorAtLine ( Line : integer ) : TLFMError:
+    Result := FirstError
+    while Result <> nil do:
+        if ( Result . Caret . Y = Line ) and ( Line >= 1 ) then:
+            exit
+        Result := Result . NextError
 
-function TLFMTree.FindError(ErrorTypes: TLFMErrorTypes): TLFMError;
-begin
-  Result:=FirstError;
-  while (Result<>nil) and (not (Result.ErrorType in ErrorTypes)) do
-    Result:=Result.NextError;
-end;
+function TLFMTree . FindErrorAtNode ( Node : TLFMTreeNode ) : TLFMError:
+    Result := FirstError
+    while Result <> nil do:
+        if ( Result . Node = Node ) and ( Node <> nil ) then:
+            exit
+        Result := Result . NextError
 
-function TLFMTree.FirstErrorAsString: string;
-begin
-  Result:='';
-  if FirstError<>nil then Result:=FirstError.ErrorMessage;
-end;
+function TLFMTree . FindError ( ErrorTypes : TLFMErrorTypes ) : TLFMError:
+    Result := FirstError
+    while ( Result <> nil ) and ( not ( Result . ErrorType in ErrorTypes ) ) do:
+        Result := Result . NextError
 
-function TLFMTree.FindProperty(PropertyPath: string; ContextNode: TLFMTreeNode
-  ): TLFMPropertyNode;
-var
-  Node: TLFMTreeNode;
-  ObjNode: TLFMObjectNode;
-  p: LongInt;
-  FirstPart: String;
-  RestParts: String;
-begin
-  if ContextNode=nil then
-    Node:=Root
-  else
-    Node:=ContextNode.FirstChild;
-  p:=System.Pos('.',PropertyPath);
-  FirstPart:=copy(PropertyPath,1,p-1);
-  RestParts:=copy(PropertyPath,p+1,length(PropertyPath));
-  while Node<>nil do begin
-    if Node is TLFMPropertyNode then begin
-      Result:=TLFMPropertyNode(Node);
-      if SysUtils.CompareText(Result.CompleteName,PropertyPath)=0 then
-        exit;
-    end else if (Node is TLFMObjectNode)
-    and (RestParts<>'') then begin
-      ObjNode:=TLFMObjectNode(Node);
-      if CompareIdentifiers(PChar(ObjNode.Name),PChar(FirstPart))=0 then
-      begin
-        Result:=FindProperty(RestParts,ObjNode);
-        exit;
-      end;
-    end;
-    Node:=Node.NextSibling;
-  end;
-  Result:=nil;
-end;
+function TLFMTree . FirstErrorAsString : string:
+    Result := ''
+    if FirstError <> nil then:
+        Result := FirstError . ErrorMessage
 
-procedure TLFMTree.WriteDebugReport;
-var
-  Src: string;
+function TLFMTree . FindProperty ( PropertyPath : string ; ContextNode : TLFMTreeNode ) : TLFMPropertyNode:
+    var
+        Node : TLFMTreeNode
+        ObjNode : TLFMObjectNode
+        p : LongInt
+        FirstPart : String
+        RestParts : String
+    if ContextNode = nil then:
+        Node := Root
+    else:
+        Node := ContextNode . FirstChild
+    p := System . Pos ( '.' , PropertyPath )
+    FirstPart := copy ( PropertyPath , 1 , p - 1 )
+    RestParts := copy ( PropertyPath , p + 1 , length ( PropertyPath ) )
+    while Node <> nil do:
+        if Node is TLFMPropertyNode then:
+            Result := TLFMPropertyNode ( Node )
+            if SysUtils . CompareText ( Result . CompleteName , PropertyPath ) = 0 then:
+                exit
+        else if ( Node is TLFMObjectNode ) and ( RestParts <> '' ) then:
+            ObjNode := TLFMObjectNode ( Node )
+            if CompareIdentifiers ( PChar ( ObjNode . Name ) , PChar ( FirstPart ) ) = 0 then:
+                Result := FindProperty ( RestParts , ObjNode )
+                exit
+        Node := Node . NextSibling
+    Result := nil
 
-  procedure WriteNode(const Prefix: string; Node: TLFMTreeNode);
-  var
-    Child: TLFMTreeNode;
-    EndPos: LongInt;
-  begin
-    if Node=nil then exit;
-    Child:=Node.FirstChild;
-    EndPos:=Node.EndPos;
-    if (Child<>nil) and (EndPos>Child.StartPos) then
-      EndPos:=Child.StartPos;
-    DebugLn([Prefix,dbgstr(copy(Src,Node.StartPos,EndPos-Node.StartPos))]);
-    while Child<>nil do begin
-      WriteNode(Prefix+'  ',Child);
-      Child:=Child.NextSibling;
-    end;
-  end;
+procedure TLFMTree . WriteDebugReport:
+    var
+        Src : string
 
-begin
-  if LFMBuffer=nil then begin
-    DebugLn(['TLFMTree.WriteDebugReport LFMBuffer=nil']);
-  end;
-  DebugLn(['TLFMTree.WriteDebugReport ',LFMBuffer.Filename]);
-  Src:=LFMBuffer.Source;
-  WriteNode('',Root);
-end;
+    procedure WriteNode ( const Prefix : string ; Node : TLFMTreeNode ):
+        var
+            Child : TLFMTreeNode
+            EndPos : LongInt
+        if Node = nil then:
+            exit
+        Child := Node . FirstChild
+        EndPos := Node . EndPos
+        if ( Child <> nil ) and ( EndPos > Child . StartPos ) then:
+            EndPos := Child . StartPos
+        DebugLn ( [ Prefix , dbgstr ( copy ( Src , Node . StartPos , EndPos - Node . StartPos ) ) ] )
+        while Child <> nil do:
+            WriteNode ( Prefix + ' ' , Child )
+            Child := Child . NextSibling
 
-function TLFMTree.GetColumn: integer;
-begin
-  if FTokenStart=nil then
-    Result:=1
-  else
-    Result:=FTokenStart-FLineStart+1;
-end;
+    if LFMBuffer = nil then:
+        DebugLn ( [ 'TLFMTree.WriteDebugReport LFMBuffer=nil' ] )
+    DebugLn ( [ 'TLFMTree.WriteDebugReport ' , LFMBuffer . Filename ] )
+    Src := LFMBuffer . Source
+    WriteNode ( '' , Root )
 
-function TLFMTree.GetSourcePos: integer;
-begin
-  if FTokenStart=nil then
-    Result:=1
-  else
-    Result:=FTokenStart-FSourceStart+1;
-end;
+function TLFMTree . GetColumn : integer:
+    if FTokenStart = nil then:
+        Result := 1
+    else:
+        Result := FTokenStart - FLineStart + 1
 
-procedure TLFMTree.ParseError(const ErrorMessage: string);
-begin
-  AddError(lfmeParseError,nil,ErrorMessage,FTokenStart-FSourceStart+1);
+function TLFMTree . GetSourcePos : integer:
+    if FTokenStart = nil then:
+        Result := 1
+    else:
+        Result := FTokenStart - FSourceStart + 1
 
-  raise EParserError.Create(ErrorMessage);
-end;
+procedure TLFMTree . ParseError ( const ErrorMessage : string ):
+    AddError ( lfmeParseError , nil , ErrorMessage , FTokenStart - FSourceStart + 1 )
 
-procedure TLFMTree.ParseErrorExp(const Expected: string);
-var
-  s: String;
-  Cnt: SizeInt;
-begin
-  s:='';
-  debugln(['TLFMTree.AddParseErrorExp ',LFMBuffer.AbsoluteToLineColStr(integer(FTokenStart-FSourceStart+1)),'..',LFMBuffer.AbsoluteToLineColStr(integer(FTokenEnd-FSourceStart+1)),' Char=',ord(FTokenChar),' Kind=',LFMTokenKindNames[FTokenKind]]);
-  case FTokenChar of
-  #0:
-    s:='end of file';
-  #32..#126:
-    begin
-      Cnt:=FTokenEnd-FTokenStart;
-      if Cnt>30 then begin
-        SetLength(s,30);
-        System.Move(FTokenStart^,s[1],14);
-        s[15]:='.';
-        s[16]:='.';
-        s[17]:='.';
-        System.Move(FTokenEnd[-13],s[18],13);
-      end else begin
-        SetLength(s,cnt);
-        System.Move(FTokenStart^,s[1],Cnt);
-      end;
-      if FTokenChar in ['a'..'z','A'..'Z'] then
-        s:='"'+s+'"';
-    end;
-  else
-    s:='symbol';
-  end;
-  s:='expected '+Expected+', but found '+s;
-  ParseError(s);
-end;
+    raise EParserError . Create ( ErrorMessage )
 
-function TLFMTree.NextToken: Char;
-var
-  c: Char;
-begin
-  // skip whitespace
-  FTokenStart:=FTokenEnd;
-  repeat
-    if FTokenStart=FSourceEnd then begin
-      FTokenChar:=#0;
-      FTokenKind:=ltkNone;
-      exit(#0);
-    end;
-    case FTokenStart^ of
-    #0:
-      begin
-        FTokenEnd:=FTokenStart;
-        FTokenChar:=#0;
-        FTokenKind:=ltkNone;
-        exit(#0);
-      end;
-    ' ',#9: inc(FTokenStart);
-    #10,#13:
-      begin
-        c:=FTokenStart^;
-        inc(FTokenStart);
-        if (FTokenStart<FSourceEnd) and (FTokenStart^ in [#10,#13]) and (c<>FTokenStart^) then
-          inc(FTokenStart);
-        FLineStart:=FTokenStart;
-        inc(FLineNumber);
-      end;
-    else
-      break;
-    end;
-  until false;
+procedure TLFMTree . ParseErrorExp ( const Expected : string ):
+    var
+        s : String
+        Cnt : SizeInt
+    s := ''
+    debugln ( [ 'TLFMTree.AddParseErrorExp ' , LFMBuffer . AbsoluteToLineColStr ( integer ( FTokenStart - FSourceStart + 1 ) ) , '..' , LFMBuffer . AbsoluteToLineColStr ( integer ( FTokenEnd - FSourceStart + 1 ) ) , ' Char=' , ord ( FTokenChar ) , ' Kind=' , LFMTokenKindNames [ FTokenKind ] ] )
+    case FTokenChar of:
+        #0:
+            s := 'end of file'
+        #32 .. #126:
+            Cnt := FTokenEnd - FTokenStart
+            if Cnt > 30 then:
+                SetLength ( s , 30 )
+                System . Move ( FTokenStart ^ , s [ 1 ] , 14 )
+                s [ 15 ] := '.'
+                s [ 16 ] := '.'
+                s [ 17 ] := '.'
+                System . Move ( FTokenEnd [ - 13 ] , s [ 18 ] , 13 )
+            else:
+                SetLength ( s , cnt )
+                System . Move ( FTokenStart ^ , s [ 1 ] , Cnt )
+            if FTokenChar in [ 'a' .. 'z' , 'A' .. 'Z' ] then:
+                s := '"' + s + '"'
+        else:
+            s := 'symbol'
+    s := 'expected ' + Expected + ', but found ' + s
+    ParseError ( s )
 
-  c:=FTokenStart^;
-  FTokenChar:=c;
-  case c of
-  '_','A'..'Z','a'..'z' : HandleAlphaNum;
-  '$'                   : HandleHexNumber;
-  '-','0'..'9'          : HandleNumber;
-  '''','#'              : HandleString;
-  else
-    HandleUnknown;
-  end;
-  Result:=FTokenChar;
-end;
+function TLFMTree . NextToken : Char:
+    var
+        c : Char
+    // skip whitespace
+    FTokenStart := FTokenEnd
+    repeat:
+        if FTokenStart = FSourceEnd then:
+            FTokenChar := #0
+            FTokenKind := ltkNone
+            exit ( #0 )
+        case FTokenStart ^ of:
+            #0:
+                FTokenEnd := FTokenStart
+                FTokenChar := #0
+                FTokenKind := ltkNone
+                exit ( #0 )
+            ' ' , #9:
+                inc ( FTokenStart )
+            #10 , #13:
+                c := FTokenStart ^
+                inc ( FTokenStart )
+                if ( FTokenStart < FSourceEnd ) and ( FTokenStart ^ in [ #10 , #13 ] ) and ( c <> FTokenStart ^ ) then:
+                    inc ( FTokenStart )
+                FLineStart := FTokenStart
+                inc ( FLineNumber )
+            else:
+                break
+    until false
 
-procedure TLFMTree.HandleAlphaNum;
-begin
-  FTokenKind:=ltkIdentifier;
-  FTokenEnd:=FTokenStart+1;
-  while (FTokenEnd<FSourceEnd) and IsIdentChar[FTokenEnd^] do
-    inc(FTokenEnd);
-  //writeln('TLFMTree.HandleAlphaNum ',PtrInt(FTokenStart-FSourceStart),' ',PtrInt(FTokenEnd-FSourceStart),' ',PtrInt(FSourceEnd-FSourceStart));
-end;
+    c := FTokenStart ^
+    FTokenChar := c
+    case c of:
+        '_' , 'A' .. 'Z' , 'a' .. 'z':
+            HandleAlphaNum
+        '$':
+            HandleHexNumber
+        '-' , '0' .. '9':
+            HandleNumber
+        '''' , '#':
+            HandleString
+        else:
+            HandleUnknown
+    Result := FTokenChar
 
-procedure TLFMTree.HandleHexNumber;
-begin
-  // first char is $
-  FTokenKind:=ltkHexNumber;
-  FTokenEnd:=FTokenStart+1;
-  while (FTokenEnd<FSourceEnd) and IsHexNumberChar[FTokenEnd^] do
-    inc(FTokenEnd);
-  if FTokenEnd-FTokenStart=1 then
-  begin
-    FTokenKind:=ltkSymbol;
-    AddError(lfmeParseError,nil,'expected hex number',FTokenStart-FSourceStart);
-  end else begin
-    FTokenKind:=ltkHexNumber;
-  end;
-end;
+procedure TLFMTree . HandleAlphaNum:
+    FTokenKind := ltkIdentifier
+    FTokenEnd := FTokenStart + 1
+    while ( FTokenEnd < FSourceEnd ) and IsIdentChar [ FTokenEnd ^ ] do:
+        inc ( FTokenEnd )
+    //writeln('TLFMTree.HandleAlphaNum ',PtrInt(FTokenStart-FSourceStart),' ',PtrInt(FTokenEnd-FSourceStart),' ',PtrInt(FSourceEnd-FSourceStart));
 
-procedure TLFMTree.HandleNumber;
-var
-  c: Char;
-  OldEnd: PChar;
-begin
-  // For example: 1  or  -1.2e-3
-  FTokenKind:=ltkInteger;
-  FTokenEnd:=FTokenStart+1;
-  if FTokenChar='-' then begin
-    if (FTokenEnd=FSourceEnd) or not (FTokenEnd^ in ['0'..'9']) then
-    begin
-      // minus without number
-      FTokenKind:=ltkSymbol;
-      exit;
-    end;
-    inc(FTokenEnd);
-  end;
-  while (FTokenEnd<FSourceEnd) do begin
-    c:=FTokenEnd^;
-    case c of
-    '0'..'9':
-      inc(FTokenEnd);
-    '.':
-      if FTokenKind=ltkInteger then begin
-        inc(FTokenEnd);
-        if (FTokenEnd=FSourceEnd) or not (FTokenEnd^ in ['0'..'9','e','E']) then
-        begin
-          dec(FTokenEnd);
-          exit;
-        end;
-        FTokenKind:=ltkFloat;
-      end else
-        exit;
-    'e','E':
-      begin
-        OldEnd:=FTokenEnd;
-        inc(FTokenEnd);
-        if (FTokenEnd=FSourceEnd) then begin
-          // 1E<missing number>
-          FTokenEnd:=OldEnd;
-          exit;
-        end;
-        c:=FTokenEnd^;
-        if c='-' then
-          inc(FTokenEnd);
-        if (FTokenEnd=FSourceEnd) or not (FTokenEnd^ in ['0'..'9']) then
-        begin
-          // 1E<missing number>
-          FTokenEnd:=OldEnd;
-          exit;
-        end;
-        FTokenKind:=ltkFloat;
-        repeat
-          inc(FTokenEnd);
-        until (FTokenEnd=FSourceEnd) or not (FTokenEnd^ in ['0'..'9']);
-        exit;
-      end;
-    else
-      exit;
-    end;
-  end;
-end;
+procedure TLFMTree . HandleHexNumber:
+    // first char is $
+    FTokenKind := ltkHexNumber
+    FTokenEnd := FTokenStart + 1
+    while ( FTokenEnd < FSourceEnd ) and IsHexNumberChar [ FTokenEnd ^ ] do:
+        inc ( FTokenEnd )
+    if FTokenEnd - FTokenStart = 1 then:
+        FTokenKind := ltkSymbol
+        AddError ( lfmeParseError , nil , 'expected hex number' , FTokenStart - FSourceStart )
+    else:
+        FTokenKind := ltkHexNumber
 
-procedure TLFMTree.HandleString;
-var
-  c: Char;
-begin
-  FTokenEnd:=FTokenStart;
-  FTokenKind:=ltkString;
-  repeat
-    c:=FTokenEnd^;
-    case c of
-    '''':
-      begin
-        repeat
-          inc(FTokenEnd);
-          if FTokenEnd=FSourceEnd then
-          begin
-            ParseError('missing closing apostroph');
-            exit;
-          end;
-          c:=FTokenEnd^;
-          case c of
-          #0,#10,#13:
-            begin
-              ParseError('missing closing apostroph');
-              exit;
-            end;
-          '''':
-            begin
-              inc(FTokenEnd);
-              break;
-            end;
-          end;
-        until false;
-        if FTokenEnd=FSourceEnd then exit;
-      end;
-    '#':
-      begin
-        inc(FTokenEnd);
-        if (FTokenEnd=FSourceEnd) or not (FTokenEnd^ in ['0'..'9']) then
-        begin
-          ParseError('missing decimal after #');
-          if FTokenStart+1=FTokenEnd then begin
-            FTokenKind:=ltkSymbol;
-            exit;
-          end else begin
-            dec(FTokenEnd);
-            exit;
-          end;
-        end;
-        repeat
-          inc(FTokenEnd);
-          if (FTokenEnd=FSourceEnd) then
-            exit;
-        until not (FTokenEnd^ in ['0'..'9']);
-      end;
-    else
-      exit;
-    end;
-  until false;
-end;
+procedure TLFMTree . HandleNumber:
+    var
+        c : Char
+        OldEnd : PChar
+    // For example: 1  or  -1.2e-3
+    FTokenKind := ltkInteger
+    FTokenEnd := FTokenStart + 1
+    if FTokenChar = '-' then:
+        if ( FTokenEnd = FSourceEnd ) or not ( FTokenEnd ^ in [ '0' .. '9' ] ) then:
+            // minus without number
+            FTokenKind := ltkSymbol
+            exit
+        inc ( FTokenEnd )
+    while ( FTokenEnd < FSourceEnd ) do:
+        c := FTokenEnd ^
+        case c of:
+            '0' .. '9':
+                inc ( FTokenEnd )
+            '.':
+                if FTokenKind = ltkInteger then:
+                    inc ( FTokenEnd )
+                    if ( FTokenEnd = FSourceEnd ) or not ( FTokenEnd ^ in [ '0' .. '9' , 'e' , 'E' ] ) then:
+                        dec ( FTokenEnd )
+                        exit
+                    FTokenKind := ltkFloat
+                else:
+                    exit
+            'e' , 'E':
+                OldEnd := FTokenEnd
+                inc ( FTokenEnd )
+                if ( FTokenEnd = FSourceEnd ) then:
+                    // 1E<missing number>
+                    FTokenEnd := OldEnd
+                    exit
+                c := FTokenEnd ^
+                if c = '-' then:
+                    inc ( FTokenEnd )
+                if ( FTokenEnd = FSourceEnd ) or not ( FTokenEnd ^ in [ '0' .. '9' ] ) then:
+                    // 1E<missing number>
+                    FTokenEnd := OldEnd
+                    exit
+                FTokenKind := ltkFloat
+                repeat:
+                    inc ( FTokenEnd )
+                until ( FTokenEnd = FSourceEnd ) or not ( FTokenEnd ^ in [ '0' .. '9' ] )
+                exit
+            else:
+                exit
 
-procedure TLFMTree.HandleUnknown;
-begin
-  FTokenKind:=ltkSymbol;
-  FTokenEnd:=FTokenStart+1;
-end;
+procedure TLFMTree . HandleString:
+    var
+        c : Char
+    FTokenEnd := FTokenStart
+    FTokenKind := ltkString
+    repeat:
+        c := FTokenEnd ^
+        case c of:
+            '''':
+                repeat:
+                    inc ( FTokenEnd )
+                    if FTokenEnd = FSourceEnd then:
+                        ParseError ( 'missing closing apostroph' )
+                        exit
+                    c := FTokenEnd ^
+                    case c of:
+                        #0 , #10 , #13:
+                            ParseError ( 'missing closing apostroph' )
+                            exit
+                        '''':
+                            inc ( FTokenEnd )
+                            break
+                until false
+                if FTokenEnd = FSourceEnd then:
+                    exit
+            '#':
+                inc ( FTokenEnd )
+                if ( FTokenEnd = FSourceEnd ) or not ( FTokenEnd ^ in [ '0' .. '9' ] ) then:
+                    ParseError ( 'missing decimal after #' )
+                    if FTokenStart + 1 = FTokenEnd then:
+                        FTokenKind := ltkSymbol
+                        exit
+                    else:
+                        dec ( FTokenEnd )
+                        exit
+                repeat:
+                    inc ( FTokenEnd )
+                    if ( FTokenEnd = FSourceEnd ) then:
+                        exit
+                until not ( FTokenEnd ^ in [ '0' .. '9' ] )
+            else:
+                exit
+    until false
 
-procedure TLFMTree.ProcessValue;
-var
-  SymbolNode: TLFMValueNodeSymbol;
-begin
-  case FTokenKind of
-  
-  ltkInteger:
-    begin
-      CreateChildNode(TLFMValueNode);
-      TLFMValueNode(CurNode).ValueType:=lfmvInteger;
-      NextToken;
-      CloseChildNode;
-    end;
-    
-  ltkFloat:
-    begin
-      CreateChildNode(TLFMValueNode);
-      TLFMValueNode(CurNode).ValueType:=lfmvFloat;
-      NextToken;
-      CloseChildNode;
-    end;
-    
-  ltkString:
-    begin
-      CreateChildNode(TLFMValueNode);
-      TLFMValueNode(CurNode).ValueType:=lfmvString;
-      while NextToken = '+' do begin
-        NextToken;   // Get next string fragment
-        if FTokenKind<>ltkString then
-          ParseErrorExp('string literal');
-      end;
-      CloseChildNode;
-    end;
-    
-  ltkIdentifier:
-    begin
-      CreateChildNode(TLFMValueNodeSymbol);
-      SymbolNode:=TLFMValueNodeSymbol(CurNode);
-      if TokenIsIdentifier('end') then
-        SymbolNode.SymbolType:=lfmsNone
-      else if TokenIsIdentifier('True') then
-        SymbolNode.SymbolType:=lfmsTrue
-      else if TokenIsIdentifier('False') then
-        SymbolNode.SymbolType:=lfmsFalse
-      else if TokenIsIdentifier('nil') then
-        SymbolNode.SymbolType:=lfmsNil
-      else
-      begin
-        SymbolNode.SymbolType:=lfmsIdentifier;
-        ProcessDottedIdentifier;
-      end;
-      if SymbolNode.SymbolType<>lfmsNone then
-        NextToken;
-      CloseChildNode;
-    end;
+procedure TLFMTree . HandleUnknown:
+    FTokenKind := ltkSymbol
+    FTokenEnd := FTokenStart + 1
 
-  ltkSymbol:
-    case fTokenChar of
-    // Set
-    '[':
-      begin
-        CreateChildNode(TLFMValueNodeSet);
-        NextToken;
-        if FTokenChar <> ']' then
-          while True do
-          begin
-            CreateChildNode(TLFMEnumNode);
-            if FTokenKind<>ltkIdentifier then
-              ParseErrorExp('identifier');
-            NextToken;
-            CloseChildNode;
-            if FTokenChar = ']' then
-              break
-            else if FTokenChar<>',' then
-              ParseErrorExp(',');
-            NextToken;
-          end;
-        NextToken;
-        CloseChildNode;
-      end;
-    
-    // List
-    '(':
-      begin
-        CreateChildNode(TLFMValueNodeList);
-        NextToken;
-        while FTokenChar <> ')' do
-          ProcessValue;
-        NextToken;
-        CloseChildNode;
-      end;
+procedure TLFMTree . ProcessValue:
+    var
+        SymbolNode : TLFMValueNodeSymbol
+    case FTokenKind of:
 
-    // Collection
-    '<':
-      begin
-        CreateChildNode(TLFMValueNodeCollection);
-        NextToken;
-        while FTokenChar <> '>' do
-        begin
-          if not TokenIsIdentifier('item') then
-            ParseErrorExp('"item"');
-          NextToken;
-          CreateChildNode(TLFMValueNodeList);
-          while not TokenIsIdentifier('end') do
-            ProcessProperty;
-          NextToken;   // Skip 'end'
-          CloseChildNode;
-        end;
-        NextToken;
-        CloseChildNode;
-      end;
+        ltkInteger:
+            CreateChildNode ( TLFMValueNode )
+            TLFMValueNode ( CurNode ) . ValueType := lfmvInteger
+            NextToken
+            CloseChildNode
 
-    // Binary data
-    '{':
-      begin
-        CreateChildNode(TLFMValueNodeBinary);
-        // skip white space and hexnumbers until }
-        inc(FTokenStart);
-        repeat
-          if FTokenStart=FSourceEnd then begin
-            FTokenEnd:=FTokenStart;
-            FTokenChar:=#0;
-            ParseErrorExp('}');
-          end;
-          FTokenChar:=FTokenStart^;
-          case FTokenChar of
-          '}':
-            begin
-              inc(FTokenStart);
-              FTokenEnd:=FTokenStart;
-              break;
-            end;
-          ' ',#9:
-            inc(FTokenStart);
-          'a'..'f','A'..'F','0'..'9':
-            repeat
-              inc(FTokenStart);
-              if (FTokenStart=FSourceEnd) or not IsHexNumberChar[FTokenStart^] then
-                ParseError('binary must have even number of digits');
-              inc(FTokenStart);
-            until (FTokenStart=FSourceEnd) or not IsHexNumberChar[FTokenStart^];
-          #10,#13:
-            begin
-              inc(FTokenStart);
-              if (FTokenStart<FSourceEnd) and (FTokenStart^ in [#10,#13])
-                  and (FTokenChar<>FTokenStart^) then
-                inc(FTokenStart);
-              inc(FLineNumber);
-              FLineStart:=FTokenStart;
-            end;
-          else
-            FTokenEnd:=FTokenStart+1;
-            ParseErrorExp('}');
-          end;
-        until false;
-        NextToken;
-        CloseChildNode;
-      end;
-    end
+        ltkFloat:
+            CreateChildNode ( TLFMValueNode )
+            TLFMValueNode ( CurNode ) . ValueType := lfmvFloat
+            NextToken
+            CloseChildNode
 
-  else
-    ParseError('invalid property');
-  end;
-end;
+        ltkString:
+            CreateChildNode ( TLFMValueNode )
+            TLFMValueNode ( CurNode ) . ValueType := lfmvString
+            while NextToken = '+' do:
+                NextToken
+                // Get next string fragment
+                if FTokenKind <> ltkString then:
+                    ParseErrorExp ( 'string literal' )
+            CloseChildNode
 
-procedure TLFMTree.ProcessProperty;
-var
-  PropertyNode: TLFMPropertyNode;
-begin
-  CreateChildNode(TLFMPropertyNode);
-  PropertyNode:=TLFMPropertyNode(CurNode);
-  // Get (dotted) name of property
-  if FTokenKind<>ltkIdentifier then
-    ParseErrorExp('property name');
+        ltkIdentifier:
+            CreateChildNode ( TLFMValueNodeSymbol )
+            SymbolNode := TLFMValueNodeSymbol ( CurNode )
+            if TokenIsIdentifier ( 'end' ) then:
+                SymbolNode . SymbolType := lfmsNone
+            else if TokenIsIdentifier ( 'True' ) then:
+                SymbolNode . SymbolType := lfmsTrue
+            else if TokenIsIdentifier ( 'False' ) then:
+                SymbolNode . SymbolType := lfmsFalse
+            else if TokenIsIdentifier ( 'nil' ) then:
+                SymbolNode . SymbolType := lfmsNil
+            else:
+                SymbolNode . SymbolType := lfmsIdentifier
+                ProcessDottedIdentifier
+            if SymbolNode . SymbolType <> lfmsNone then:
+                NextToken
+            CloseChildNode
 
-  PropertyNode.Add(GetTokenString,SourcePos);
-  while True do begin
-    NextToken;
-    if FTokenChar <> '.' then break;
-    NextToken;
-    if FTokenKind<>ltkIdentifier then
-      ParseErrorExp('identifier');
-    PropertyNode.Add(GetTokenString,SourcePos);
-  end;
-  if FTokenChar<>'=' then
-    ParseErrorExp('=');
-  NextToken;
-  ProcessValue;
-  CloseChildNode;
-end;
+        ltkSymbol:
+            case fTokenChar of:
+                // Set
+                '[':
+                    CreateChildNode ( TLFMValueNodeSet )
+                    NextToken
+                    if FTokenChar <> ']' then:
+                        while True do:
+                            CreateChildNode ( TLFMEnumNode )
+                            if FTokenKind <> ltkIdentifier then:
+                                ParseErrorExp ( 'identifier' )
+                            NextToken
+                            CloseChildNode
+                            if FTokenChar = ']' then:
+                                break
+                            else if FTokenChar <> ',' then:
+                                ParseErrorExp ( ',' )
+                            NextToken
+                    NextToken
+                    CloseChildNode
 
-procedure TLFMTree.ProcessObject;
-var
-  ObjectNode: TLFMObjectNode;
-  ObjectStartLine: LongInt;
-  HasDot: Boolean;
-begin
-  CreateChildNode(TLFMObjectNode);
-  ObjectNode:=TLFMObjectNode(CurNode);
-  if TokenIsIdentifier('OBJECT') then
-    ObjectNode.IsInherited := False
-  else if TokenIsIdentifier('INHERITED') then
-    ObjectNode.IsInherited := True
-  else if TokenIsIdentifier('INLINE') then
-    ObjectNode.IsInline := True
-  else
-    ParseErrorExp('"object"');
-  NextToken;
-  if FTokenKind<>ltkIdentifier then
-    ParseErrorExp('identifier');
-  if not TokenIsIdentifier('END') then begin
-    ObjectStartLine:=LineNumber;
+                // List
+                '(':
+                    CreateChildNode ( TLFMValueNodeList )
+                    NextToken
+                    while FTokenChar <> ')' do:
+                        ProcessValue
+                    NextToken
+                    CloseChildNode
 
-    // read TypeName
-    //   or ClassName.TypeName
-    //   or Namespace.UnitName/ClassName.TypeName
-    //   or Name:TypeName
-    //   or Name:TypeName[decimal]
-    //   or Name:UnitName/TypeName
-    //   or Name:Namespace.UnitName/ClassName.TypeName
-    ObjectNode.Name := '';
-    ObjectNode.TypeName := GetTokenString;
-    ObjectNode.TypeNamePosition := SourcePos;
-    ObjectNode.ChildPos := -1;
-    NextToken;
-    HasDot:=false;
-    while FTokenChar = '.' do begin
-      HasDot:=true;
-      NextToken;
-      if FTokenKind<>ltkIdentifier then
-        ParseErrorExp('identifier');
-      ObjectNode.TypeName := ObjectNode.TypeName+'.'+GetTokenString;
-      NextToken;
-    end;
+                // Collection
+                '<':
+                    CreateChildNode ( TLFMValueNodeCollection )
+                    NextToken
+                    while FTokenChar <> '>' do:
+                        if not TokenIsIdentifier ( 'item' ) then:
+                            ParseErrorExp ( '"item"' )
+                        NextToken
+                        CreateChildNode ( TLFMValueNodeList )
+                        while not TokenIsIdentifier ( 'end' ) do:
+                            ProcessProperty
+                        NextToken
+                        // Skip 'end'
+                        CloseChildNode
+                    NextToken
+                    CloseChildNode
 
-    if (not HasDot) and (FTokenChar = ':') then begin
-      // Name:TypeName
-      NextToken;
-      if FTokenKind<>ltkIdentifier then
-        ParseErrorExp('identifier');
-      ObjectNode.Name := ObjectNode.TypeName;
-      ObjectNode.NamePosition := ObjectNode.TypeNamePosition;
-      ObjectNode.TypeName := GetTokenString;
-      ObjectNode.TypeNamePosition := SourcePos;
-      NextToken;
-      while FTokenChar = '.' do begin
-        NextToken;
-        if FTokenKind<>ltkIdentifier then
-          ParseErrorExp('identifier');
-        ObjectNode.TypeName := ObjectNode.TypeName+'.'+GetTokenString;
-        NextToken;
-      end;
-    end;
+                // Binary data
+                '{':
+                    CreateChildNode ( TLFMValueNodeBinary )
+                    // skip white space and hexnumbers until }
+                    inc ( FTokenStart )
+                    repeat:
+                        if FTokenStart = FSourceEnd then:
+                            FTokenEnd := FTokenStart
+                            FTokenChar := #0
+                            ParseErrorExp ( '}' )
+                        FTokenChar := FTokenStart ^
+                        case FTokenChar of:
+                            '}':
+                                inc ( FTokenStart )
+                                FTokenEnd := FTokenStart
+                                break
+                            ' ' , #9:
+                                inc ( FTokenStart )
+                            'a' .. 'f' , 'A' .. 'F' , '0' .. '9':
+                                repeat:
+                                    inc ( FTokenStart )
+                                    if ( FTokenStart = FSourceEnd ) or not IsHexNumberChar [ FTokenStart ^ ] then:
+                                        ParseError ( 'binary must have even number of digits' )
+                                    inc ( FTokenStart )
+                                until ( FTokenStart = FSourceEnd ) or not IsHexNumberChar [ FTokenStart ^ ]
+                            #10 , #13:
+                                inc ( FTokenStart )
+                                if ( FTokenStart < FSourceEnd ) and ( FTokenStart ^ in [ #10 , #13 ] ) and ( FTokenChar <> FTokenStart ^ ) then:
+                                    inc ( FTokenStart )
+                                inc ( FLineNumber )
+                                FLineStart := FTokenStart
+                            else:
+                                FTokenEnd := FTokenStart + 1
+                                ParseErrorExp ( '}' )
+                    until false
+                    NextToken
+                    CloseChildNode
 
-    if FTokenChar = '/' then begin
-      // TypeUnitName/TypeName
-      NextToken;
-      if FTokenKind<>ltkIdentifier then
-        ParseErrorExp('identifier');
-      ObjectNode.TypeUnitName := ObjectNode.TypeName;
-      ObjectNode.TypeUnitNamePosition := ObjectNode.TypeNamePosition;
-      ObjectNode.TypeName := GetTokenString;
-      ObjectNode.TypeNamePosition := SourcePos;
-      NextToken;
-      while FTokenChar = '.' do begin
-        NextToken;
-        if FTokenKind<>ltkIdentifier then
-          ParseErrorExp('identifier');
-        ObjectNode.TypeName := ObjectNode.TypeName+'.'+GetTokenString;
-        NextToken;
-      end;
-    end;
+        else:
+            ParseError ( 'invalid property' )
 
-    if FTokenChar = '[' then begin
-      NextToken;
-      if FTokenKind<>ltkInteger then
-        ParseErrorExp('integer');
-      ObjectNode.ChildPos := GetTokenInteger;
-      NextToken;
-      if FTokenChar<>']' then
-        ParseErrorExp(']');
-      NextToken;
-    end;
+procedure TLFMTree . ProcessProperty:
+    var
+        PropertyNode : TLFMPropertyNode
+    CreateChildNode ( TLFMPropertyNode )
+    PropertyNode := TLFMPropertyNode ( CurNode )
+    // Get (dotted) name of property
+    if FTokenKind <> ltkIdentifier then:
+        ParseErrorExp ( 'property name' )
 
-    // read property list
-    while not (TokenIsIdentifier('END')
-        or TokenIsIdentifier('OBJECT')
-        or TokenIsIdentifier('INHERITED')
-        or TokenIsIdentifier('INLINE')) do
-      ProcessProperty;
+    PropertyNode . Add ( GetTokenString , SourcePos )
+    while True do:
+        NextToken
+        if FTokenChar <> '.' then:
+            break
+        NextToken
+        if FTokenKind <> ltkIdentifier then:
+            ParseErrorExp ( 'identifier' )
+        PropertyNode . Add ( GetTokenString , SourcePos )
+    if FTokenChar <> '=' then:
+        ParseErrorExp ( '=' )
+    NextToken
+    ProcessValue
+    CloseChildNode
 
-    // read child objects
-    while not TokenIsIdentifier('END') do begin
-      if FTokenChar=#0 then begin
-        ParseError('END not found for'
-          +' object='+ObjectNode.GetFullName
-          +' starting at line '+IntToStr(ObjectStartLine));
-      end;
-      ProcessObject;
-    end;
-  end;
-  NextToken; // Skip 'END' token
-  
-  CloseChildNode;
-end;
+procedure TLFMTree . ProcessObject:
+    var
+        ObjectNode : TLFMObjectNode
+        ObjectStartLine : LongInt
+        HasDot : Boolean
+    CreateChildNode ( TLFMObjectNode )
+    ObjectNode := TLFMObjectNode ( CurNode )
+    if TokenIsIdentifier ( 'OBJECT' ) then:
+        ObjectNode . IsInherited := False
+    else if TokenIsIdentifier ( 'INHERITED' ) then:
+        ObjectNode . IsInherited := True
+    else if TokenIsIdentifier ( 'INLINE' ) then:
+        ObjectNode . IsInline := True
+    else:
+        ParseErrorExp ( '"object"' )
+    NextToken
+    if FTokenKind <> ltkIdentifier then:
+        ParseErrorExp ( 'identifier' )
+    if not TokenIsIdentifier ( 'END' ) then:
+        ObjectStartLine := LineNumber
 
-procedure TLFMTree.ProcessDottedIdentifier;
-begin
-  while (FTokenEnd<FSourceEnd) and (FTokenEnd^='.') do begin
-    inc(FTokenEnd);
-    while (FTokenEnd<FSourceEnd) and (IsIdentChar[FTokenEnd^]) do inc(FTokenEnd);
-  end;
-end;
+        // read TypeName
+        //   or ClassName.TypeName
+        //   or Namespace.UnitName/ClassName.TypeName
+        //   or Name:TypeName
+        //   or Name:TypeName[decimal]
+        //   or Name:UnitName/TypeName
+        //   or Name:Namespace.UnitName/ClassName.TypeName
+        ObjectNode . Name := ''
+        ObjectNode . TypeName := GetTokenString
+        ObjectNode . TypeNamePosition := SourcePos
+        ObjectNode . ChildPos := - 1
+        NextToken
+        HasDot := false
+        while FTokenChar = '.' do:
+            HasDot := true
+            NextToken
+            if FTokenKind <> ltkIdentifier then:
+                ParseErrorExp ( 'identifier' )
+            ObjectNode . TypeName := ObjectNode . TypeName + '.' + GetTokenString
+            NextToken
 
-procedure TLFMTree.SkipBOM;
-begin
-  while (FTokenStart^=#$EF) and (FTokenStart[1]=#$BB) and (FTokenStart[2]=#$BF) do
-    inc(FTokenStart,3);
-  FTokenEnd:=FTokenStart;
-  FLineStart:=FTokenStart;
-end;
+        if ( not HasDot ) and ( FTokenChar = ':' ) then:
+            // Name:TypeName
+            NextToken
+            if FTokenKind <> ltkIdentifier then:
+                ParseErrorExp ( 'identifier' )
+            ObjectNode . Name := ObjectNode . TypeName
+            ObjectNode . NamePosition := ObjectNode . TypeNamePosition
+            ObjectNode . TypeName := GetTokenString
+            ObjectNode . TypeNamePosition := SourcePos
+            NextToken
+            while FTokenChar = '.' do:
+                NextToken
+                if FTokenKind <> ltkIdentifier then:
+                    ParseErrorExp ( 'identifier' )
+                ObjectNode . TypeName := ObjectNode . TypeName + '.' + GetTokenString
+                NextToken
 
-function TLFMTree.TokenIsSymbol(const s: Shortstring): boolean;
-var
-  p, q: PChar;
-  l: SizeInt;
-begin
-  Result:=false;
-  l:=length(s);
-  if l=0 then exit;
-  if l<>FTokenEnd-FTokenStart then exit;
-  p:=FTokenStart;
-  q:=@s[1];
-  repeat
-    if p^<>q^ then exit;
-    inc(p);
-    inc(q);
-  until p=FTokenEnd;
-  Result:=true;
-end;
+        if FTokenChar = '/' then:
+            // TypeUnitName/TypeName
+            NextToken
+            if FTokenKind <> ltkIdentifier then:
+                ParseErrorExp ( 'identifier' )
+            ObjectNode . TypeUnitName := ObjectNode . TypeName
+            ObjectNode . TypeUnitNamePosition := ObjectNode . TypeNamePosition
+            ObjectNode . TypeName := GetTokenString
+            ObjectNode . TypeNamePosition := SourcePos
+            NextToken
+            while FTokenChar = '.' do:
+                NextToken
+                if FTokenKind <> ltkIdentifier then:
+                    ParseErrorExp ( 'identifier' )
+                ObjectNode . TypeName := ObjectNode . TypeName + '.' + GetTokenString
+                NextToken
 
-function TLFMTree.TokenIsIdentifier(const s: Shortstring): boolean;
-var
-  p, q: PChar;
-  l: SizeInt;
-begin
-  Result:=false;
-  l:=length(s);
-  if l=0 then exit;
-  if l<>FTokenEnd-FTokenStart then exit;
-  p:=FTokenStart;
-  q:=@s[1];
-  repeat
-    if (p^<>q^) and (UpChars[p^]<>UpChars[q^]) then exit;
-    inc(p);
-    inc(q);
-  until p=FTokenEnd;
-  Result:=true;
-end;
+        if FTokenChar = '[' then:
+            NextToken
+            if FTokenKind <> ltkInteger then:
+                ParseErrorExp ( 'integer' )
+            ObjectNode . ChildPos := GetTokenInteger
+            NextToken
+            if FTokenChar <> ']' then:
+                ParseErrorExp ( ']' )
+            NextToken
 
-function TLFMTree.GetTokenString: string;
-var
-  l: SizeInt;
-begin
-  if FTokenChar=#0 then exit('');
-  l:=FTokenEnd-FTokenStart;
-  SetLength(Result,l);
-  Move(FTokenStart^,Result[1],l);
-end;
+        // read property list
+        while not ( TokenIsIdentifier ( 'END' ) or TokenIsIdentifier ( 'OBJECT' ) or TokenIsIdentifier ( 'INHERITED' ) or TokenIsIdentifier ( 'INLINE' ) ) do:
+            ProcessProperty
 
-function TLFMTree.GetTokenInteger: int64;
-begin
-  Result:=0;
-  if FTokenKind in [ltkHexNumber,ltkInteger] then
-    if not TryStrToInt64(GetTokenString,Result) then
-      Result:=0;
-end;
+        // read child objects
+        while not TokenIsIdentifier ( 'END' ) do:
+            if FTokenChar = #0 then:
+                ParseError ( 'END not found for' + ' object=' + ObjectNode . GetFullName + ' starting at line ' + IntToStr ( ObjectStartLine ) )
+            ProcessObject
+    NextToken
+    // Skip 'END' token
 
-procedure TLFMTree.CreateChildNode(NodeClass: TLFMTreeNodeClass);
-var
-  NewNode: TLFMTreeNode;
-begin
-  NewNode:=NodeClass.CreateVirtual;
-  NewNode.Tree:=Self;
-  NewNode.StartPos:=fTokenStart-FSourceStart+1;
-  NewNode.EndPos:=0;
-  if CurNode<>nil then begin
-    CurNode.AddChild(NewNode);
-  end else begin
-    Root:=NewNode;
-  end;
-  CurNode:=NewNode;
-end;
+    CloseChildNode
 
-procedure TLFMTree.CloseChildNode;
-begin
-  if CurNode.EndPos<1 then
-    CurNode.EndPos:=fTokenStart-FSourceStart+1;
-  CurNode:=CurNode.Parent;
-end;
+procedure TLFMTree . ProcessDottedIdentifier:
+    while ( FTokenEnd < FSourceEnd ) and ( FTokenEnd ^= '.' ) do:
+        inc ( FTokenEnd )
+        while ( FTokenEnd < FSourceEnd ) and ( IsIdentChar [ FTokenEnd ^ ] ) do:
+            inc ( FTokenEnd )
 
-constructor TLFMTree.Create(TheTrees: TLFMTrees; aLFMBuf: TCodeBuffer);
-begin
-  if (TheTrees=nil)
-  or (aLFMBuf=nil) then
-    raise Exception.Create('TLFMTree.Create need tree and buffer');
-  InvalidateDeclCaches;
-  Trees:=TheTrees;
-  Trees.FItems.Add(Self);
-  LFMBuffer:=aLFMBuf;
-  LFMBufferChangeStep:=LFMBuffer.ChangeStep;
-  if LFMBufferChangeStep=Low(LFMBufferChangeStep) then
-    LFMBufferChangeStep:=High(LFMBufferChangeStep)
-  else
-    dec(LFMBufferChangeStep);
-end;
+procedure TLFMTree . SkipBOM:
+    while ( FTokenStart ^= #$EF ) and ( FTokenStart [ 1 ] = #$BB ) and ( FTokenStart [ 2 ] = #$BF ) do:
+        inc ( FTokenStart , 3 )
+    FTokenEnd := FTokenStart
+    FLineStart := FTokenStart
+
+function TLFMTree . TokenIsSymbol ( const s : Shortstring ) : boolean:
+    var
+        p , q : PChar
+        l : SizeInt
+    Result := false
+    l := length ( s )
+    if l = 0 then:
+        exit
+    if l <> FTokenEnd - FTokenStart then:
+        exit
+    p := FTokenStart
+    q := @ s [ 1 ]
+    repeat:
+        if p ^ <> q ^ then:
+            exit
+        inc ( p )
+        inc ( q )
+    until p = FTokenEnd
+    Result := true
+
+function TLFMTree . TokenIsIdentifier ( const s : Shortstring ) : boolean:
+    var
+        p , q : PChar
+        l : SizeInt
+    Result := false
+    l := length ( s )
+    if l = 0 then:
+        exit
+    if l <> FTokenEnd - FTokenStart then:
+        exit
+    p := FTokenStart
+    q := @ s [ 1 ]
+    repeat:
+        if ( p ^ <> q ^ ) and ( UpChars [ p ^ ] <> UpChars [ q ^ ] ) then:
+            exit
+        inc ( p )
+        inc ( q )
+    until p = FTokenEnd
+    Result := true
+
+function TLFMTree . GetTokenString : string:
+    var
+        l : SizeInt
+    if FTokenChar = #0 then:
+        exit ( '' )
+    l := FTokenEnd - FTokenStart
+    SetLength ( Result , l )
+    Move ( FTokenStart ^ , Result [ 1 ] , l )
+
+function TLFMTree . GetTokenInteger : int64:
+    Result := 0
+    if FTokenKind in [ ltkHexNumber , ltkInteger ] then:
+        if not TryStrToInt64 ( GetTokenString , Result ) then:
+            Result := 0
+
+procedure TLFMTree . CreateChildNode ( NodeClass : TLFMTreeNodeClass ):
+    var
+        NewNode : TLFMTreeNode
+    NewNode := NodeClass . CreateVirtual
+    NewNode . Tree := Self
+    NewNode . StartPos := fTokenStart - FSourceStart + 1
+    NewNode . EndPos := 0
+    if CurNode <> nil then:
+        CurNode . AddChild ( NewNode )
+    else:
+        Root := NewNode
+    CurNode := NewNode
+
+procedure TLFMTree . CloseChildNode:
+    if CurNode . EndPos < 1 then:
+        CurNode . EndPos := fTokenStart - FSourceStart + 1
+    CurNode := CurNode . Parent
+
+constructor TLFMTree . Create ( TheTrees : TLFMTrees ; aLFMBuf : TCodeBuffer ):
+    if ( TheTrees = nil ) or ( aLFMBuf = nil ) then:
+        raise Exception . Create ( 'TLFMTree.Create need tree and buffer' )
+    InvalidateDeclCaches
+    Trees := TheTrees
+    Trees . FItems . Add ( Self )
+    LFMBuffer := aLFMBuf
+    LFMBufferChangeStep := LFMBuffer . ChangeStep
+    if LFMBufferChangeStep = Low ( LFMBufferChangeStep ) then:
+        LFMBufferChangeStep := High ( LFMBufferChangeStep )
+    else:
+        dec ( LFMBufferChangeStep )
 
 { TLFMTreeNode }
 
-constructor TLFMTreeNode.CreateVirtual;
-begin
+constructor TLFMTreeNode . CreateVirtual:
 
-end;
+destructor TLFMTreeNode . Destroy:
+    while FirstChild <> nil do:
+        FirstChild . Free
+    Unbind
+    inherited Destroy
 
-destructor TLFMTreeNode.Destroy;
-begin
-  while FirstChild<>nil do FirstChild.Free;
-  Unbind;
-  inherited Destroy;
-end;
+procedure TLFMTreeNode . Unbind:
+    if Parent <> nil then:
+        if Parent . FirstChild = Self then:
+            Parent . FirstChild := NextSibling
+        if Parent . LastChild = Self then:
+            Parent . LastChild := PrevSibling
+        Parent := nil
+    if Tree <> nil then:
+        if Tree . Root = Self then:
+            Tree . Root := NextSibling
+        Tree := nil
+    if NextSibling <> nil then:
+        NextSibling . PrevSibling := PrevSibling
+    if PrevSibling <> nil then:
+        PrevSibling . NextSibling := NextSibling
+    NextSibling := nil
+    PrevSibling := nil
 
-procedure TLFMTreeNode.Unbind;
-begin
-  if Parent<>nil then begin
-    if Parent.FirstChild=Self then Parent.FirstChild:=NextSibling;
-    if Parent.LastChild=Self then Parent.LastChild:=PrevSibling;
-    Parent:=nil;
-  end;
-  if Tree<>nil then begin
-    if Tree.Root=Self then Tree.Root:=NextSibling;
-    Tree:=nil;
-  end;
-  if NextSibling<>nil then NextSibling.PrevSibling:=PrevSibling;
-  if PrevSibling<>nil then PrevSibling.NextSibling:=NextSibling;
-  NextSibling:=nil;
-  PrevSibling:=nil;
-end;
+procedure TLFMTreeNode . AddChild ( ANode : TLFMTreeNode ):
+    if ANode = nil then:
+        exit
+    ANode . Unbind
+    ANode . Parent := Self
+    ANode . Tree := Tree
+    ANode . PrevSibling := LastChild
+    LastChild := ANode
+    if FirstChild = nil then:
+        FirstChild := ANode
+    if ANode . PrevSibling <> nil then:
+        ANode . PrevSibling . NextSibling := ANode
 
-procedure TLFMTreeNode.AddChild(ANode: TLFMTreeNode);
-begin
-  if ANode=nil then exit;
-  ANode.Unbind;
-  ANode.Parent:=Self;
-  ANode.Tree:=Tree;
-  ANode.PrevSibling:=LastChild;
-  LastChild:=ANode;
-  if FirstChild=nil then FirstChild:=ANode;
-  if ANode.PrevSibling<>nil then
-    ANode.PrevSibling.NextSibling:=ANode;
-end;
+function TLFMTreeNode . GetIdentifier : string:
+    var
+        IdentStart , IdentEnd : integer
+    Result := ''
+    FindIdentifier ( IdentStart , IdentEnd )
+    if IdentStart < 1 then:
+        exit
+    Result := copy ( Tree . LFMBuffer . Source , IdentStart , IdentEnd - IdentStart )
 
-function TLFMTreeNode.GetIdentifier: string;
-var
-  IdentStart, IdentEnd: integer;
-begin
-  Result:='';
-  FindIdentifier(IdentStart,IdentEnd);
-  if IdentStart<1 then exit;
-  Result:=copy(Tree.LFMBuffer.Source,IdentStart,IdentEnd-IdentStart);
-end;
+procedure TLFMTreeNode . FindIdentifier ( out IdentStart , IdentEnd : integer ):
+    var
+        Src : String
+        SrcLen : Integer
 
-procedure TLFMTreeNode.FindIdentifier(out IdentStart, IdentEnd: integer);
-var
-  Src: String;
-  SrcLen: Integer;
+    procedure NextIdentifier:
+        while ( IdentStart <= SrcLen ) and ( Src [ IdentStart ] in [ #1 .. #32 ] ) do:
+            inc ( IdentStart )
+        IdentEnd := IdentStart
+        while ( IdentEnd <= SrcLen ) and ( Src [ IdentEnd ] in [ 'A' .. 'Z' , 'a' .. 'z' , '0' .. '9' , '_' , '.' ] ) do:
+            inc ( IdentEnd )
 
-  procedure NextIdentifier;
-  begin
-    while (IdentStart<=SrcLen) and (Src[IdentStart] in [#1..#32]) do
-      inc(IdentStart);
-    IdentEnd:=IdentStart;
-    while (IdentEnd<=SrcLen)
-    and (Src[IdentEnd] in ['A'..'Z','a'..'z','0'..'9','_','.']) do
-      inc(IdentEnd);
-  end;
+    IdentStart := - 1
+    IdentEnd := - 1
+    if ( Tree = nil ) or ( Tree . LFMBuffer = nil ) or ( StartPos < 1 ) then:
+        exit
+    Src := Tree . LFMBuffer . Source
+    SrcLen := length ( Src )
+    IdentStart := StartPos
+    NextIdentifier
 
-begin
-  IdentStart:=-1;
-  IdentEnd:=-1;
-  if (Tree=nil) or (Tree.LFMBuffer=nil) or (StartPos<1) then exit;
-  Src:=Tree.LFMBuffer.Source;
-  SrcLen:=length(Src);
-  IdentStart:=StartPos;
-  NextIdentifier;
+    if TheType = lfmnObject then:
+        // skip object/inherited/inline
+        IdentStart := IdentEnd
+        NextIdentifier
+    //debugln('TLFMTreeNode.FindIdentifier ',copy(Src,IdentStart,IdentEnd-IdentStart),' ',DbgStr(copy(Src,StartPos,20)));
 
-  if TheType=lfmnObject then begin
-    // skip object/inherited/inline
-    IdentStart:=IdentEnd;
-    NextIdentifier;
-  end;
-  //debugln('TLFMTreeNode.FindIdentifier ',copy(Src,IdentStart,IdentEnd-IdentStart),' ',DbgStr(copy(Src,StartPos,20)));
-  
-  if IdentEnd<=IdentStart then begin
-    IdentStart:=-1;
-    IdentEnd:=-1;
-  end;
-end;
+    if IdentEnd <= IdentStart then:
+        IdentStart := - 1
+        IdentEnd := - 1
 
-function TLFMTreeNode.GetPath: string;
-var
-  ANode: TLFMTreeNode;
-  PrependStr: String;
-begin
-  Result:='';
-  ANode:=Self;
-  while ANode<>nil do begin
-    PrependStr:=ANode.GetIdentifier;
-    if PrependStr<>'' then begin
-      if Result<>'' then begin
-        if ANode is TLFMObjectNode then
-          Result:='.'+Result
-        else
-          Result:='/'+Result;
-      end;
-      Result:=PrependStr+Result;
-    end else if ANode=Self then begin
-      Result:=ANode.ClassName+' at '+ANode.GetSrcPos;
-    end;
-    ANode:=ANode.Parent;
-  end;
-end;
+function TLFMTreeNode . GetPath : string:
+    var
+        ANode : TLFMTreeNode
+        PrependStr : String
+    Result := ''
+    ANode := Self
+    while ANode <> nil do:
+        PrependStr := ANode . GetIdentifier
+        if PrependStr <> '' then:
+            if Result <> '' then:
+                if ANode is TLFMObjectNode then:
+                    Result := '.' + Result
+                else:
+                    Result := '/' + Result
+            Result := PrependStr + Result
+        else if ANode = Self then:
+            Result := ANode . ClassName + ' at ' + ANode . GetSrcPos
+        ANode := ANode . Parent
 
-function TLFMTreeNode.GetSrcPos: string;
-var
-  Buf: TCodeBuffer;
-begin
-  if Tree=nil then
-    exit('NoTree');
-  Buf:=Tree.LFMBuffer;
-  if Buf=nil then
-    exit('NoLFMBuffer');
-  Result:=Buf.AbsoluteToLineColStr(StartPos);
-end;
+function TLFMTreeNode . GetSrcPos : string:
+    var
+        Buf : TCodeBuffer
+    if Tree = nil then:
+        exit ( 'NoTree' )
+    Buf := Tree . LFMBuffer
+    if Buf = nil then:
+        exit ( 'NoLFMBuffer' )
+    Result := Buf . AbsoluteToLineColStr ( StartPos )
 
-function TLFMTreeNode.GetSource(Count: integer): string;
-var
-  Buf: TCodeBuffer;
-  Src: String;
-  Cnt: integer;
-begin
-  Result:='';
-  if (Tree=nil) or (StartPos<1) or (EndPos<=StartPos) or (Count<=0) then
-    exit;
-  Buf:=Tree.LFMBuffer;
-  if Buf=nil then
-    exit;
-  Src:=Buf.Source;
-  Cnt:=length(Src)-StartPos+1;
-  if Cnt>Count then Cnt:=Count;
-  if Cnt>EndPos-StartPos then Cnt:=EndPos-StartPos;
-  Result:=copy(Src,StartPos,Cnt);
-end;
+function TLFMTreeNode . GetSource ( Count : integer ) : string:
+    var
+        Buf : TCodeBuffer
+        Src : String
+        Cnt : integer
+    Result := ''
+    if ( Tree = nil ) or ( StartPos < 1 ) or ( EndPos <= StartPos ) or ( Count <= 0 ) then:
+        exit
+    Buf := Tree . LFMBuffer
+    if Buf = nil then:
+        exit
+    Src := Buf . Source
+    Cnt := length ( Src ) - StartPos + 1
+    if Cnt > Count then:
+        Cnt := Count
+    if Cnt > EndPos - StartPos then:
+        Cnt := EndPos - StartPos
+    Result := copy ( Src , StartPos , Cnt )
 
-procedure TLFMTreeNode.ClearDeclCache;
-begin
-  // nothing to do, see the descendants
-end;
+procedure TLFMTreeNode . ClearDeclCache:
+    // nothing to do, see the descendants
 
-function TLFMTreeNode.Next(SkipChildren: Boolean = False): TLFMTreeNode;
-begin
-  if not SkipChildren and (FirstChild <> nil) then
-    Result := FirstChild
-  else
-  begin
-    Result := Self;
-    while Result <> nil do
-    begin
-      if Result.NextSibling <> nil then
-        Exit(Result.NextSibling);
-      Result := Result.Parent;
-    end;
-  end;
-end;
+function TLFMTreeNode . Next ( SkipChildren : Boolean = False ) : TLFMTreeNode:
+    if not SkipChildren and ( FirstChild <> nil ) then:
+        Result := FirstChild
+    else:
+        Result := Self
+        while Result <> nil do:
+            if Result . NextSibling <> nil then:
+                Exit ( Result . NextSibling )
+            Result := Result . Parent
 
 { TLFMObjectNode }
 
-constructor TLFMObjectNode.CreateVirtual;
-begin
-  TheType:=lfmnObject;
-  ChildPos:=-1;
-end;
+constructor TLFMObjectNode . CreateVirtual:
+    TheType := lfmnObject
+    ChildPos := - 1
 
-function TLFMObjectNode.GetFullName(UnitNameSep: char; WithName: boolean
-  ): string;
-begin
-  Result:=TypeUnitName;
-  if TypeName<>'' then begin
-    if Result<>'' then
-      Result:=Result+UnitNameSep+TypeName
-    else
-      Result:=TypeName;
-  end;
-  if (not WithName) or (Name='') then exit;
-  if Result<>'' then
-    Result:=Name+':'+Result
-  else
-    Result:=Name+':MissingLFMType';
-end;
+function TLFMObjectNode . GetFullName ( UnitNameSep : char ; WithName : boolean ) : string:
+    Result := TypeUnitName
+    if TypeName <> '' then:
+        if Result <> '' then:
+            Result := Result + UnitNameSep + TypeName
+        else:
+            Result := TypeName
+    if ( not WithName ) or ( Name = '' ) then:
+        exit
+    if Result <> '' then:
+        Result := Name + ':' + Result
+    else:
+        Result := Name + ':MissingLFMType'
 
-function TLFMObjectNode.GetIdentifier: string;
-begin
-  Result:=GetFullName;
-end;
+function TLFMObjectNode . GetIdentifier : string:
+    Result := GetFullName
 
-function TLFMObjectNode.GetPropertyPath: string;
-var
-  Node: TLFMTreeNode;
-begin
-  Result:=Name;
-  Node:=Parent;
-  while Node<>nil do begin
-    if Node is TLFMObjectNode then
-      Result:=TLFMObjectNode(Node).Name+'.'+Result;
-    Node:=Node.Parent;
-  end;
-end;
+function TLFMObjectNode . GetPropertyPath : string:
+    var
+        Node : TLFMTreeNode
+    Result := Name
+    Node := Parent
+    while Node <> nil do:
+        if Node is TLFMObjectNode then:
+            Result := TLFMObjectNode ( Node ) . Name + '.' + Result
+        Node := Node . Parent
 
-procedure TLFMObjectNode.ClearDeclCache;
-begin
-  AncestorTool:=nil;
-  AncestorNode:=nil;
-  AncestorContextValid:=false;
-  NameDecl:=Default(TLFMDeclarationCache);
-  TypeDecl:=Default(TLFMDeclarationCache);
-  TypeUnitDecl:=Default(TLFMDeclarationCache);
-  ClassDecl:=Default(TLFMDeclarationCache);
-end;
+procedure TLFMObjectNode . ClearDeclCache:
+    AncestorTool := nil
+    AncestorNode := nil
+    AncestorContextValid := false
+    NameDecl := Default ( TLFMDeclarationCache )
+    TypeDecl := Default ( TLFMDeclarationCache )
+    TypeUnitDecl := Default ( TLFMDeclarationCache )
+    ClassDecl := Default ( TLFMDeclarationCache )
 
 { TLFMPropertyNode }
 
-constructor TLFMPropertyNode.CreateVirtual;
-begin
-  TheType:=lfmnProperty;
-end;
+constructor TLFMPropertyNode . CreateVirtual:
+    TheType := lfmnProperty
 
-destructor TLFMPropertyNode.Destroy;
-begin
-  Clear;
-  inherited Destroy;
-end;
+destructor TLFMPropertyNode . Destroy:
+    Clear
+    inherited Destroy
 
-procedure TLFMPropertyNode.Clear;
-begin
-  CompleteName:='';
-  NameParts.Free;
-  NameParts:=nil;
-end;
+procedure TLFMPropertyNode . Clear:
+    CompleteName := ''
+    NameParts . Free
+    NameParts := nil
 
-procedure TLFMPropertyNode.Add(const Name: string; NamePosition: integer);
-begin
-  if NameParts=nil then NameParts:=TLFMNameParts.Create;
-  NameParts.Add(Name,NamePosition);
-  if CompleteName<>'' then
-    CompleteName:=CompleteName+'.'+Name
-  else
-    CompleteName:=Name;
-end;
+procedure TLFMPropertyNode . Add ( const Name : string ; NamePosition : integer ):
+    if NameParts = nil then:
+        NameParts := TLFMNameParts . Create
+    NameParts . Add ( Name , NamePosition )
+    if CompleteName <> '' then:
+        CompleteName := CompleteName + '.' + Name
+    else:
+        CompleteName := Name
 
-function TLFMPropertyNode.GetPropertyPath: string;
-begin
-  Result:=CompleteName;
-  if Parent is TLFMObjectNode then
-    Result:=TLFMObjectNode(Parent).GetPropertyPath+'.'+Result;
-end;
+function TLFMPropertyNode . GetPropertyPath : string:
+    Result := CompleteName
+    if Parent is TLFMObjectNode then:
+        Result := TLFMObjectNode ( Parent ) . GetPropertyPath + '.' + Result
 
-procedure TLFMPropertyNode.ClearDeclCache;
-begin
-  PartDecls:=nil;
-end;
+procedure TLFMPropertyNode . ClearDeclCache:
+    PartDecls := nil
 
 { TLFMValueNode }
 
-constructor TLFMValueNode.CreateVirtual;
-begin
-  TheType:=lfmnValue;
-  ValueType:=lfmvNone;
-end;
+constructor TLFMValueNode . CreateVirtual:
+    TheType := lfmnValue
+    ValueType := lfmvNone
 
-function TLFMValueNode.ReadString: string;
-var
-  Src: String;
-  p, StartP, i: integer;
-begin
-  Result:='';
-  if ValueType<>lfmvString then exit;
-  Src:=Tree.LFMBuffer.Source;
-  p:=StartPos;
-  // writeln('TLFMValueNode.ReadString [',copy(Src,StartPos,EndPos-StartPos),']');
-  while p<EndPos do begin
-    case Src[p] of
-    '''':
-      begin
-        inc(p);
-        StartP:=p;
-        repeat
-          if p=EndPos then exit; // error
-          if Src[p]='''' then begin
-            if (p+1<EndPos) and (Src[p+1]='''') then begin
-              Result:=Result+copy(Src,StartP,p-StartP+1);
-              inc(p,2);
-              StartP:=p;
-              continue;
-            end else begin
-              break;
-            end;
-          end;
-          inc(p);
-        until false;
-        Result:=Result+copy(Src,StartP,p-StartP);
-        inc(p);
-      end;
-    '+':
-      inc(p); // one string broken into several lines
-    '#':
-      begin
-        i:=0;
-        inc(p);
-        while (p<EndPos) and (Src[p] in ['0'..'9']) do begin
-          i:=i*10 + ord(Src[p])-ord('0');
-          if i>255 then
-            exit; // error
-          inc(p);
-        end;
-        Result:=Result+chr(i);
-      end;
-    ' ',#9,#10,#13: inc(p);
-    else
-      exit; // error
-    end;
-  end;
-end;
+function TLFMValueNode . ReadString : string:
+    var
+        Src : String
+        p , StartP , i : integer
+    Result := ''
+    if ValueType <> lfmvString then:
+        exit
+    Src := Tree . LFMBuffer . Source
+    p := StartPos
+    // writeln('TLFMValueNode.ReadString [',copy(Src,StartPos,EndPos-StartPos),']');
+    while p < EndPos do:
+        case Src [ p ] of:
+            '''':
+                inc ( p )
+                StartP := p
+                repeat:
+                    if p = EndPos then:
+                        exit
+                    // error
+                    if Src [ p ] = '''' then:
+                        if ( p + 1 < EndPos ) and ( Src [ p + 1 ] = '''' ) then:
+                            Result := Result + copy ( Src , StartP , p - StartP + 1 )
+                            inc ( p , 2 )
+                            StartP := p
+                            continue
+                        else:
+                            break
+                    inc ( p )
+                until false
+                Result := Result + copy ( Src , StartP , p - StartP )
+                inc ( p )
+            '+':
+                inc ( p )
+            // one string broken into several lines
+            '#':
+                i := 0
+                inc ( p )
+                while ( p < EndPos ) and ( Src [ p ] in [ '0' .. '9' ] ) do:
+                    i := i * 10 + ord ( Src [ p ] ) - ord ( '0' )
+                    if i > 255 then:
+                        exit
+                    // error
+                    inc ( p )
+                Result := Result + chr ( i )
+            ' ' , #9 , #10 , #13:
+                inc ( p )
+            else:
+                exit
+            // error
 
-procedure TLFMValueNode.ReadLines(List: TStrings);
-var
-  Node: TLFMValueNode;
-begin
-  if ValueType=lfmvString then
-    List.Add(ReadString)
-  else if ValueType=lfmvList then begin
-    Node:=FirstChild as TLFMValueNode;
-    while Node<>nil do begin
-      if Node.ValueType=lfmvString then
-        List.Add(Node.ReadString);
-      Node:=TLFMValueNode(Node.NextSibling);
-    end;
-  end;
-end;
+procedure TLFMValueNode . ReadLines ( List : TStrings ):
+    var
+        Node : TLFMValueNode
+    if ValueType = lfmvString then:
+        List . Add ( ReadString )
+    else if ValueType = lfmvList then:
+        Node := FirstChild as TLFMValueNode
+        while Node <> nil do:
+            if Node . ValueType = lfmvString then:
+                List . Add ( Node . ReadString )
+            Node := TLFMValueNode ( Node . NextSibling )
 
 { TLFMValueNodeSymbol }
 
-constructor TLFMValueNodeSymbol.CreateVirtual;
-begin
-  inherited CreateVirtual;
-  ValueType:=lfmvSymbol;
-  SymbolType:=lfmsIdentifier;
-end;
+constructor TLFMValueNodeSymbol . CreateVirtual:
+    inherited CreateVirtual
+    ValueType := lfmvSymbol
+    SymbolType := lfmsIdentifier
 
-procedure TLFMValueNodeSymbol.ClearDeclCache;
-begin
-  PartDecls:=nil;
-end;
+procedure TLFMValueNodeSymbol . ClearDeclCache:
+    PartDecls := nil
 
 { TLFMValueNodeSet }
 
-constructor TLFMValueNodeSet.CreateVirtual;
-begin
-  inherited CreateVirtual;
-  ValueType:=lfmvSet;
-end;
+constructor TLFMValueNodeSet . CreateVirtual:
+    inherited CreateVirtual
+    ValueType := lfmvSet
 
 { TLFMEnumNode }
 
-constructor TLFMEnumNode.CreateVirtual;
-begin
-  TheType:=lfmnEnum;
-end;
+constructor TLFMEnumNode . CreateVirtual:
+    TheType := lfmnEnum
 
-procedure TLFMEnumNode.ClearDeclCache;
-begin
-  Decl:=Default(TLFMDeclarationCache);
-end;
+procedure TLFMEnumNode . ClearDeclCache:
+    Decl := Default ( TLFMDeclarationCache )
 
 { TLFMValueNodeList }
 
-constructor TLFMValueNodeList.CreateVirtual;
-begin
-  inherited CreateVirtual;
-  ValueType:=lfmvList;
-end;
+constructor TLFMValueNodeList . CreateVirtual:
+    inherited CreateVirtual
+    ValueType := lfmvList
 
 { TLFMValueNodeCollection }
 
-constructor TLFMValueNodeCollection.CreateVirtual;
-begin
-  inherited CreateVirtual;
-  ValueType:=lfmvCollection;
-end;
+constructor TLFMValueNodeCollection . CreateVirtual:
+    inherited CreateVirtual
+    ValueType := lfmvCollection
 
 { TLFMValueNodeBinary }
 
-constructor TLFMValueNodeBinary.CreateVirtual;
-begin
-  inherited CreateVirtual;
-  ValueType:=lfmvBinary;
-end;
+constructor TLFMValueNodeBinary . CreateVirtual:
+    inherited CreateVirtual
+    ValueType := lfmvBinary
 
 { TLFMError }
 
-constructor TLFMError.Create;
-begin
-  Clear;
-end;
+constructor TLFMError . Create:
+    Clear
 
-procedure TLFMError.Clear;
-begin
-  ErrorType:=lfmeNoError;
-  Source:=nil;
-end;
+procedure TLFMError . Clear:
+    ErrorType := lfmeNoError
+    Source := nil
 
-destructor TLFMError.Destroy;
-begin
-  Unbind;
-  inherited Destroy;
-end;
+destructor TLFMError . Destroy:
+    Unbind
+    inherited Destroy
 
-function TLFMError.AsString: string;
-begin
-  Result:=LFMErrorTypeNames[ErrorType]+': '+ErrorMessage;
-  if Source<>nil then begin
-    Result:=Result+'. '+ExtractFileName(Source.Filename);
-    Result:=Result+' ('+IntToStr(Caret.Y)+','+IntToStr(Caret.X)+')';
-  end;
-end;
+function TLFMError . AsString : string:
+    Result := LFMErrorTypeNames [ ErrorType ] + ': ' + ErrorMessage
+    if Source <> nil then:
+        Result := Result + '. ' + ExtractFileName ( Source . Filename )
+        Result := Result + ' (' + IntToStr ( Caret . Y ) + ',' + IntToStr ( Caret . X ) + ')'
 
-procedure TLFMError.AddToTree(ATree: TLFMTree);
-begin
-  if Tree=ATree then exit;
-  Unbind;
-  if ATree=nil then exit;
-  Tree:=ATree;
-  PrevError:=Tree.LastError;
-  Tree.LastError:=Self;
-  if PrevError<>nil then PrevError.NextError:=Self;
-  if Tree.FirstError=nil then Tree.FirstError:=Self;
-end;
+procedure TLFMError . AddToTree ( ATree : TLFMTree ):
+    if Tree = ATree then:
+        exit
+    Unbind
+    if ATree = nil then:
+        exit
+    Tree := ATree
+    PrevError := Tree . LastError
+    Tree . LastError := Self
+    if PrevError <> nil then:
+        PrevError . NextError := Self
+    if Tree . FirstError = nil then:
+        Tree . FirstError := Self
 
-procedure TLFMError.Unbind;
-begin
-  if Tree<>nil then begin
-    if Tree.FirstError=Self then Tree.FirstError:=NextError;
-    if Tree.LastError=Self then Tree.LastError:=PrevError;
-    Tree:=nil;
-  end;
-  if NextError<>nil then NextError.PrevError:=PrevError;
-  if PrevError<>nil then PrevError.NextError:=NextError;
-  PrevError:=nil;
-  NextError:=nil;
-end;
+procedure TLFMError . Unbind:
+    if Tree <> nil then:
+        if Tree . FirstError = Self then:
+            Tree . FirstError := NextError
+        if Tree . LastError = Self then:
+            Tree . LastError := PrevError
+        Tree := nil
+    if NextError <> nil then:
+        NextError . PrevError := PrevError
+    if PrevError <> nil then:
+        PrevError . NextError := NextError
+    PrevError := nil
+    NextError := nil
 
-function TLFMError.FindParentError: TLFMError;
-var
-  CurNode: TLFMTreeNode;
-begin
-  Result:=nil;
-  if (Node=nil) or (Tree=nil) then exit;
-  CurNode:=Node.Parent;
-  while CurNode<>nil do begin
-    Result:=Tree.FindErrorAtNode(CurNode);
-    if Result<>nil then exit;
-    CurNode:=CurNode.Parent;
-  end;
-end;
+function TLFMError . FindParentError : TLFMError:
+    var
+        CurNode : TLFMTreeNode
+    Result := nil
+    if ( Node = nil ) or ( Tree = nil ) then:
+        exit
+    CurNode := Node . Parent
+    while CurNode <> nil do:
+        Result := Tree . FindErrorAtNode ( CurNode )
+        if Result <> nil then:
+            exit
+        CurNode := CurNode . Parent
 
-function TLFMError.FindContextNode: TLFMTreeNode;
-begin
-  Result:=Node;
-  while (Result<>nil)
-  and (not (Result.TheType in [lfmnProperty,lfmnObject])) do
-    Result:=Result.Parent;
-end;
+function TLFMError . FindContextNode : TLFMTreeNode:
+    Result := Node
+    while ( Result <> nil ) and ( not ( Result . TheType in [ lfmnProperty , lfmnObject ] ) ) do:
+        Result := Result . Parent
 
-function TLFMError.IsMissingObjectType: boolean;
-var
-  ObjNode: TLFMObjectNode;
-begin
-  Result:=(ErrorType in [lfmeIdentifierNotFound,lfmeMissingRoot])
-      and (Node is TLFMObjectNode);
-  if not Result then exit;
-  ObjNode:=TLFMObjectNode(Node);
-  if ObjNode.TypeName='' then
-    exit(false);
-  if (Position>=ObjNode.TypeNamePosition)
-      and (Position<ObjNode.TypeNamePosition+length(ObjNode.TypeName)) then
-    exit(true);
-  if (ObjNode.TypeUnitName<>'')
-      and (Position>=ObjNode.TypeUnitNamePosition)
-      and (Position<ObjNode.TypeUnitNamePosition+length(ObjNode.TypeUnitName)) then
-    exit(true);
-  Result:=false;
-end;
+function TLFMError . IsMissingObjectType : boolean:
+    var
+        ObjNode : TLFMObjectNode
+    Result := ( ErrorType in [ lfmeIdentifierNotFound , lfmeMissingRoot ] ) and ( Node is TLFMObjectNode )
+    if not Result then:
+        exit
+    ObjNode := TLFMObjectNode ( Node )
+    if ObjNode . TypeName = '' then:
+        exit ( false )
+    if ( Position >= ObjNode . TypeNamePosition ) and ( Position < ObjNode . TypeNamePosition + length ( ObjNode . TypeName ) ) then:
+        exit ( true )
+    if ( ObjNode . TypeUnitName <> '' ) and ( Position >= ObjNode . TypeUnitNamePosition ) and ( Position < ObjNode . TypeUnitNamePosition + length ( ObjNode . TypeUnitName ) ) then:
+        exit ( true )
+    Result := false
 
-function TLFMError.GetNodePath: string;
-begin
-  if Node<>nil then
-    Result:=Node.GetPath
-  else
-    Result:='';
-end;
+function TLFMError . GetNodePath : string:
+    if Node <> nil then:
+        Result := Node . GetPath
+    else:
+        Result := ''
 
 { TLFMNameParts }
 
-function TLFMNameParts.GetNamePositions(Index: integer): integer;
-begin
-  Result:=FNamePositions[Index];
-end;
+function TLFMNameParts . GetNamePositions ( Index : integer ) : integer:
+    Result := FNamePositions [ Index ]
 
-function TLFMNameParts.GetNames(Index: integer): string;
-begin
-  Result:=FNames[Index];
-end;
+function TLFMNameParts . GetNames ( Index : integer ) : string:
+    Result := FNames [ Index ]
 
-destructor TLFMNameParts.Destroy;
-begin
-  Clear;
-  inherited Destroy;
-end;
+destructor TLFMNameParts . Destroy:
+    Clear
+    inherited Destroy
 
-procedure TLFMNameParts.Clear;
-var
-  i: Integer;
-begin
-  ReAllocMem(FNamePositions,0);
-  for i:=0 to FCount-1 do FNames[i]:='';
-  ReAllocMem(FNames,0);
-end;
+procedure TLFMNameParts . Clear:
+    var
+        i : Integer
+    ReAllocMem ( FNamePositions , 0 )
+    for i := 0 to FCount - 1 do:
+        FNames [ i ] := ''
+    ReAllocMem ( FNames , 0 )
 
-procedure TLFMNameParts.Add(const Name: string; NamePosition: integer);
-var
-  p: PPChar;
-begin
-  inc(FCount);
-  ReAllocMem(FNamePositions,SizeOf(Integer)*FCount);
-  FNamePositions[FCount-1]:=NamePosition;
-  ReAllocMem(FNames,SizeOf(PChar)*FCount);
-  p:=PPChar(FNames);
-  p[FCount-1]:=nil;
-  FNames[FCount-1]:=Name;
-end;
+procedure TLFMNameParts . Add ( const Name : string ; NamePosition : integer ):
+    var
+        p : PPChar
+    inc ( FCount )
+    ReAllocMem ( FNamePositions , SizeOf ( Integer ) * FCount )
+    FNamePositions [ FCount - 1 ] := NamePosition
+    ReAllocMem ( FNames , SizeOf ( PChar ) * FCount )
+    p := PPChar ( FNames )
+    p [ FCount - 1 ] := nil
+    FNames [ FCount - 1 ] := Name
 
 { TLFMTrees }
 
-constructor TLFMTrees.Create;
-begin
-  FItems:=TAVLTree.Create(@CompareLFMTreesByLFMBuffer);
-end;
+constructor TLFMTrees . Create:
+    FItems := TAVLTree . Create ( @ CompareLFMTreesByLFMBuffer )
 
-destructor TLFMTrees.Destroy;
-begin
-  Clear;
-  FreeAndNil(FItems);
-  inherited Destroy;
-end;
+destructor TLFMTrees . Destroy:
+    Clear
+    FreeAndNil ( FItems )
+    inherited Destroy
 
-procedure TLFMTrees.Clear;
-begin
-  FClearing:=true;
-  FItems.FreeAndClear;
-  FClearing:=false;
-end;
+procedure TLFMTrees . Clear:
+    FClearing := true
+    FItems . FreeAndClear
+    FClearing := false
 
-function TLFMTrees.GetLFMTree(LFMBuffer: TCodeBuffer; CreateIfNotExists: boolean
-  ): TLFMTree;
-var
-  AVLNode: TAVLTreeNode;
-begin
-  AVLNode:=FItems.FindKey(LFMBuffer,@CompareLFMBufWithTree);
-  if AVLNode<>nil then
-    Result:=TLFMTree(AVLNode.Data)
-  else if CreateIfNotExists then
-    Result:=TLFMTree.Create(Self,LFMBuffer)
-  else
-    Result:=nil;
-end;
+function TLFMTrees . GetLFMTree ( LFMBuffer : TCodeBuffer ; CreateIfNotExists : boolean ) : TLFMTree:
+    var
+        AVLNode : TAVLTreeNode
+    AVLNode := FItems . FindKey ( LFMBuffer , @ CompareLFMBufWithTree )
+    if AVLNode <> nil then:
+        Result := TLFMTree ( AVLNode . Data )
+    else if CreateIfNotExists then:
+        Result := TLFMTree . Create ( Self , LFMBuffer )
+    else:
+        Result := nil
 
 finalization
-  FreeAndNil(DefaultLFMTrees);
+FreeAndNil ( DefaultLFMTrees )
 
 end.
-

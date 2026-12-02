@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit TAChartBgra;
+unit TAChartBgra
 
 interface
 
-uses
-  TADrawerBGRA, TABGRAUtils, TAGUIConnectorBGRA, LazarusPackageIntf;
+uses TADrawerBGRA , TABGRAUtils , TAGUIConnectorBGRA , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('TAGUIConnectorBGRA', @TAGUIConnectorBGRA.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'TAGUIConnectorBGRA' , @ TAGUIConnectorBGRA . Register )
 
 initialization
-  RegisterPackage('TAChartBgra', @Register);
+RegisterPackage ( 'TAChartBgra' , @ Register )
 end.

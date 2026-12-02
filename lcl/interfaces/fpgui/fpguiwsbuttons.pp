@@ -14,120 +14,101 @@
   for details about the license.
  *****************************************************************************
 }
-unit FpGuiWSButtons;
+unit FpGuiWSButtons
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // Bindings
-  fpguiwsprivate, fpg_main, fpg_button,
-  // RTL
-  SysUtils,
-  // LCL
-  Buttons, LCLType, Controls, Graphics, ImgList,
-  // LazUtils
-  GraphType,
-  // Widgetset
-  WSButtons, WSLCLClasses;
+// Bindings
+// RTL
+// LCL
+// LazUtils
+// Widgetset
+uses fpguiwsprivate , fpg_main , fpg_button , SysUtils , Buttons , LCLType , Controls , Graphics , ImgList , GraphType , WSButtons , WSLCLClasses
 
 type
 
-  { TFpGuiWSBitBtn }
+    { TFpGuiWSBitBtn }
 
-  TFpGuiWSBitBtn = class(TWSBitBtn)
-  private
-  protected
-    FButImageName: string;
-  public
-  published
-    class function CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure SetGlyph(const ABitBtn: TCustomBitBtn; const AValue: TButtonGlyph); override;
-    class procedure SetLayout(const ABitBtn: TCustomBitBtn; const AValue: TButtonLayout);
-      override;
-  end;
+    TFpGuiWSBitBtn = class ( TWSBitBtn ):
+        private
+        protected
+        FButImageName : string
+        public
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure SetGlyph ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonGlyph ); override;
+        class procedure SetLayout ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonLayout ); override;
 
-  { TFpGuiWSSpeedButton }
+    { TFpGuiWSSpeedButton }
 
-  TFpGuiWSSpeedButton = class(TWSSpeedButton)
-  private
-  protected
-  public
-  published
-  end;
-
+    TFpGuiWSSpeedButton = class ( TWSSpeedButton ):
+        private
+        protected
+        public
+        published
 
 implementation
 
 { TFpGuiWSBitBtn }
 
-class function TFpGuiWSBitBtn.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TFPGUIPrivateButton.Create(AWinControl, AParams));
-end;
+class function TFpGuiWSBitBtn . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TFPGUIPrivateButton . Create ( AWinControl , AParams ) )
 
-class procedure TFpGuiWSBitBtn.DestroyHandle(const AWinControl: TWinControl);
-begin
-  TFPGUIPrivateButton(AWinControl.Handle).Free;
-  AWinControl.Handle := 0;
-end;
+class procedure TFpGuiWSBitBtn . DestroyHandle ( const AWinControl : TWinControl ):
+    TFPGUIPrivateButton ( AWinControl . Handle ) . Free
+    AWinControl . Handle := 0
 
-class procedure TFpGuiWSBitBtn.SetGlyph(const ABitBtn: TCustomBitBtn;
-  const AValue: TButtonGlyph);
-var
-  lButton: TFPGUIPrivateButton;
-  lBitmap: TBitmap=nil;
-  fpgImage: TfpgImage;
-  lButImageName: string;
-  lButtonState: TButtonState;
-  lIndex: integer;
-  lEffect: TGraphicsDrawEffect;
-  lImageRes: TScaledImageListResolution;
-begin
-  if not Assigned(AValue.Images) then exit;
-  lButton := TFPGUIPrivateButton(ABitBtn.Handle);
-  lButtonState := bsUp;
+class procedure TFpGuiWSBitBtn . SetGlyph ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonGlyph ):
+    var
+        lButton : TFPGUIPrivateButton
+        lBitmap : TBitmap = nil
+        fpgImage : TfpgImage
+        lButImageName : string
+        lButtonState : TButtonState
+        lIndex : integer
+        lEffect : TGraphicsDrawEffect
+        lImageRes : TScaledImageListResolution
+    if not Assigned ( AValue . Images ) then:
+        exit
+    lButton := TFPGUIPrivateButton ( ABitBtn . Handle )
+    lButtonState := bsUp
 
-  AValue.GetImageIndexAndEffect(lButtonState, ABitBtn.Font.PixelsPerInch,
-        ABitBtn.GetCanvasScaleFactor, lImageRes, lIndex, lEffect);
+    AValue . GetImageIndexAndEffect ( lButtonState , ABitBtn . Font . PixelsPerInch , ABitBtn . GetCanvasScaleFactor , lImageRes , lIndex , lEffect )
 
-  lBitmap:=TBitmap.Create;
-  AValue.Images.GetBitmap(lIndex,lBitmap);
-  fpgImage:=TfpgImage.Create;
+    lBitmap := TBitmap . Create
+    AValue . Images . GetBitmap ( lIndex , lBitmap )
+    fpgImage := TfpgImage . Create
 
-  fpgImage.AllocateImage(32,lBitmap.Width,lBitmap.Height);
-  move(lBitmap.RawImage.Data^,fpgImage.ImageData^,fpgImage.ImageDataSize);
+    fpgImage . AllocateImage ( 32 , lBitmap . Width , lBitmap . Height )
+    move ( lBitmap . RawImage . Data ^ , fpgImage . ImageData ^ , fpgImage . ImageDataSize )
 
-  fpgImage.CreateMaskFromSample(0,0);
-  fpgImage.UpdateImage;
-  lBitmap.Free;
-  if lButton.Button.ImageName<>'' then begin
-    fpgImages.DeleteImage(lButton.Button.ImageName,true);
-  end;
-  lButImageName:='lcl.bitbtn.'+IntToStr(PtrInt(ABitBtn.Handle));
-  fpgImages.AddImage(lButImageName,fpgImage);
-  lButton.Button.ImageName:=lButImageName;
-  lButton.Button.ShowImage:=true;
-end;
+    fpgImage . CreateMaskFromSample ( 0 , 0 )
+    fpgImage . UpdateImage
+    lBitmap . Free
+    if lButton . Button . ImageName <> '' then:
+        fpgImages . DeleteImage ( lButton . Button . ImageName , true )
+    lButImageName := 'lcl.bitbtn.' + IntToStr ( PtrInt ( ABitBtn . Handle ) )
+    fpgImages . AddImage ( lButImageName , fpgImage )
+    lButton . Button . ImageName := lButImageName
+    lButton . Button . ShowImage := true
 
-class procedure TFpGuiWSBitBtn.SetLayout(const ABitBtn: TCustomBitBtn;
-  const AValue: TButtonLayout);
-var
-  lButton: TFPGUIPrivateButton;
-begin
-  lButton := TFPGUIPrivateButton(ABitBtn.Handle);
-  case AValue of
-    blGlyphLeft: lButton.Button.ImageLayout:=ilImageLeft;
-    blGlyphRight: lButton.Button.ImageLayout:=ilImageRight;
-    blGlyphTop: lButton.Button.ImageLayout:=ilImageTop;
-    blGlyphBottom: lButton.Button.ImageLayout:=ilImageBottom;
-  end;
-end;
-
-
+class procedure TFpGuiWSBitBtn . SetLayout ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonLayout ):
+    var
+        lButton : TFPGUIPrivateButton
+    lButton := TFPGUIPrivateButton ( ABitBtn . Handle )
+    case AValue of:
+        blGlyphLeft:
+            lButton . Button . ImageLayout := ilImageLeft
+        blGlyphRight:
+            lButton . Button . ImageLayout := ilImageRight
+        blGlyphTop:
+            lButton . Button . ImageLayout := ilImageTop
+        blGlyphBottom:
+            lButton . Button . ImageLayout := ilImageBottom
 
 initialization
 

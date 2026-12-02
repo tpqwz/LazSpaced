@@ -1,15 +1,12 @@
-program JitClassesTest;
+program JitClassesTest:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, Forms, GuiTestRunner, TestJitClass;
+    uses Interfaces , Forms , GuiTestRunner , TestJitClass
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

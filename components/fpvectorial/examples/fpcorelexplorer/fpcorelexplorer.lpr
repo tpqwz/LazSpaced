@@ -1,20 +1,14 @@
-program fpcorelexplorer;
+program fpcorelexplorer:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, fpce_mainform, fpvectorialpkg
-  { you can add units after this };
+    // this includes the LCL widgetset
+    { you can add units after this }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , fpce_mainform , fpvectorialpkg
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TformCorelExplorer, formCorelExplorer);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TformCorelExplorer , formCorelExplorer )
+    Application . Run

@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit allsyneditdsgn;
@@ -15,9 +15,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('SynEditLazDsgn', @SynEditLazDsgn.Register);
+ RegisterUnit('SynEditLazDsgn', @SynEditLazDsgn.Register);
 end;
 
 initialization
-  RegisterPackage('SynEditDsgn', @Register);
+ RegisterPackage('SynEditDsgn', @Register);
 end.

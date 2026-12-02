@@ -2,72 +2,61 @@
  Test with:
    ./finddeclarationtest --format=plain --suite=TestFindDeclaration_ClassHelper
 }
-unit fdt_classhelper;
+unit fdt_classhelper
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
 
-  { TStringsClassHelper }
+    { TStringsClassHelper }
 
-  TStringsClassHelper = class helper for TStrings
-  public
-    function MyVar: integer;
-  end;
+    TStringsClassHelper = class helper for TStrings:
+        public
+        function MyVar : integer
 
-  { TMyClass }
+    { TMyClass }
 
-  TMyClass = class(TObject)
-  public
-    procedure Hello;
-  end;
+    TMyClass = class ( TObject ):
+        public
+        procedure Hello
 
-  { TMyClassHelper }
+    { TMyClassHelper }
 
-  TMyClassHelper = class helper for TMyClass
-  public
-    procedure Hello2;
-  end;
+    TMyClassHelper = class helper for TMyClass:
+        public
+        procedure Hello2
 
-
-procedure DoIt;
+procedure DoIt
 
 implementation
 
-procedure DoIt;
-var
-  sl: TStringList;
-begin
-  sl:=TStringList{declaration:Classes.TStringList}.Create;
-  writeln('DoIt ',sl.MyVar{declaration:fdt_classhelper.TStringsClassHelper.MyVar});
-  sl.Free;
-end;
+procedure DoIt:
+    var
+        sl : TStringList
+    {declaration:Classes.TStringList}
+    sl := TStringList . Create
+    {declaration:fdt_classhelper.TStringsClassHelper.MyVar}
+    writeln ( 'DoIt ' , sl . MyVar )
+    sl . Free
 
 { TMyClassHelper }
 
-procedure TMyClassHelper.Hello2;
-begin
-
-end;
+procedure TMyClassHelper . Hello2:
 
 { TMyClass }
 
-procedure TMyClass.Hello;
-begin
-  Self.Hello2{declaration:fdt_classhelper.TMyClassHelper.Hello2};
-end;
+procedure TMyClass . Hello:
+    {declaration:fdt_classhelper.TMyClassHelper.Hello2}
+    Self . Hello2
 
 { TStringsClassHelper }
 
-function TStringsClassHelper.MyVar: integer;
-begin
-  Result:=123;
-end;
+function TStringsClassHelper . MyVar : integer:
+    Result := 123
 
 end.
-

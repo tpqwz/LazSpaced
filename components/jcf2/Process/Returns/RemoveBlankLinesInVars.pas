@@ -1,5 +1,4 @@
-unit RemoveBlankLinesInVars;
-
+unit RemoveBlankLinesInVars
 
 { AFS 9 March 2003
   At request, remove blank lines in procedure var declarations
@@ -35,79 +34,66 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SourceToken, SwitchableVisitor;
+uses SourceToken , SwitchableVisitor
 
 type
-  TRemoveBlankLinesInVars = class(TSwitchableVisitor)
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TRemoveBlankLinesInVars = class ( TSwitchableVisitor ):
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses JcfSettings, FormatFlags, Tokens, TokenUtils;
+uses JcfSettings , FormatFlags , Tokens , TokenUtils
 
 { TRemoveBlankLinesInVars }
 
-constructor TRemoveBlankLinesInVars.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eRemoveReturn];
-end;
+constructor TRemoveBlankLinesInVars . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eRemoveReturn ]
 
-function TRemoveBlankLinesInVars.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  lcNext: TSourceToken;
-  lcTest: TSourceToken;
-  liReturnCount: integer;
-  liMaxReturns: integer;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TRemoveBlankLinesInVars . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        lcNext : TSourceToken
+        lcTest : TSourceToken
+        liReturnCount : integer
+        liMaxReturns : integer
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  if not InProcedureDeclarations(lcSourceToken) then
-    exit;
+    if not InProcedureDeclarations ( lcSourceToken ) then:
+        exit
 
-  lcNext := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace, ttReturn, ttComment]);
+    lcNext := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace , ttReturn , ttComment ] )
 
-  if lcNext = nil then
-    exit;
+    if lcNext = nil then:
+        exit
 
-  { don't remove blank lines before the proc header,
+    { don't remove blank lines before the proc header,
     or before a contained fn or proc }
-  if lcNext.TokenType in ProcedureWords then
-    exit;
+    if lcNext . TokenType in ProcedureWords then:
+        exit
 
-  lcNext := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace, ttReturn]);
-  liReturnCount := 0;
-  liMaxReturns := FormattingSettings.Returns.MaxBlankLinesInSection + 1;
+    lcNext := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace , ttReturn ] )
+    liReturnCount := 0
+    liMaxReturns := FormattingSettings . Returns . MaxBlankLinesInSection + 1
 
-  lcTest := lcSourceToken;
+    lcTest := lcSourceToken
 
-  { remove all returns up to that point (except one) }
-  while (lcTest <> lcNext) do
-  begin
-    if (lcTest.TokenType = ttReturn) then
-    begin
-      // allow two returns -> 1 blank line
-      Inc(liReturnCount);
-      if (liReturnCount > liMaxReturns) then
-       BlankToken(lcTest);
+    { remove all returns up to that point (except one) }
+    while ( lcTest <> lcNext ) do:
+        if ( lcTest . TokenType = ttReturn ) then:
+            // allow two returns -> 1 blank line
+            Inc ( liReturnCount )
+            if ( liReturnCount > liMaxReturns ) then:
+                BlankToken ( lcTest )
 
-    end;
-    lcTest := lcTest.NextToken;
-  end;
-end;
+        lcTest := lcTest . NextToken
 
-function TRemoveBlankLinesInVars.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Returns.RemoveVarReturns;
-end;
+function TRemoveBlankLinesInVars . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Returns . RemoveVarReturns
 
 end.

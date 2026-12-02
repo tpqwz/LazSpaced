@@ -1,33 +1,30 @@
-unit editor_color_tml_options;
+unit editor_color_tml_options
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, LazarusIDEStrConsts,
-  EditorOptions, IDEOptEditorIntf, IDEOptionsIntf, LazFileUtils, FileUtil,
-  SynTextMateSyn;
+uses Classes , SysUtils , Forms , Controls , StdCtrls , ExtCtrls , LazarusIDEStrConsts , EditorOptions , IDEOptEditorIntf , IDEOptionsIntf , LazFileUtils , FileUtil , SynTextMateSyn
 
 type
 
-  { TTEditorColorOptionsTMLFrame }
+    { TTEditorColorOptionsTMLFrame }
 
-  TTEditorColorOptionsTMLFrame = class(TAbstractIDEOptionsEditor)
-    btnReload: TButton;
-    Label1: TLabel;
-    Memo1: TMemo;
-    Panel1: TPanel;
-    procedure btnReloadClick(Sender: TObject);
-  private
+    TTEditorColorOptionsTMLFrame = class ( TAbstractIDEOptionsEditor ):
+        btnReload : TButton
+        Label1 : TLabel
+        Memo1 : TMemo
+        Panel1 : TPanel
+        procedure btnReloadClick ( Sender : TObject )
+        private
 
-  public
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-  end;
+        public
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
 
 implementation
 
@@ -35,102 +32,70 @@ implementation
 
 { TTEditorColorOptionsTMLFrame }
 
-procedure TTEditorColorOptionsTMLFrame.btnReloadClick(Sender: TObject);
-var
-  dir: String;
-  FileList: TStringList;
-  i: Integer;
-  tmlHighlighter: TSynTextMateSyn;
-begin
-  Memo1.Clear;
-  for i := 0 to HighlighterList.Count - 1 do begin
+procedure TTEditorColorOptionsTMLFrame . btnReloadClick ( Sender : TObject ):
+    var
+        dir : String
+        FileList : TStringList
+        i : Integer
+        tmlHighlighter : TSynTextMateSyn
+    Memo1 . Clear
+    for i := 0 to HighlighterList . Count - 1 do:
 
-    if (HighlighterList.SharedInstances[i] is TSynTextMateSyn) and
-       (TSynTextMateSyn(HighlighterList.SharedInstances[i]).TextMateGrammar.MissingIncludes <> '')
-    then
-      Memo1.Lines.Add(Format('"%2:s" (%3:s) - '+dlgColorsTmlMissingInclude, [LineEnding+'',
-        TSynTextMateSyn(HighlighterList.SharedInstances[i]).TextMateGrammar.MissingIncludes,
-        TSynTextMateSyn(HighlighterList.SharedInstances[i]).TextMateGrammar.LanguageName,
-        TSynTextMateSyn(HighlighterList.SharedInstances[i]).TextMateGrammar.LanguageScopeName
-        ]));
-  end;
-  if Memo1.Lines.Count > 1 then begin
-    Memo1.Lines.Add('----------');
-    Memo1.Lines.Add('');
-  end;
+        if ( HighlighterList . SharedInstances [ i ] is TSynTextMateSyn ) and ( TSynTextMateSyn ( HighlighterList . SharedInstances [ i ] ) . TextMateGrammar . MissingIncludes <> '' ) then:
+            Memo1 . Lines . Add ( Format ( '"%2:s" (%3:s) - ' + dlgColorsTmlMissingInclude , [ LineEnding + '' , TSynTextMateSyn ( HighlighterList . SharedInstances [ i ] ) . TextMateGrammar . MissingIncludes , TSynTextMateSyn ( HighlighterList . SharedInstances [ i ] ) . TextMateGrammar . LanguageName , TSynTextMateSyn ( HighlighterList . SharedInstances [ i ] ) . TextMateGrammar . LanguageScopeName ] ) )
+    if Memo1 . Lines . Count > 1 then:
+        Memo1 . Lines . Add ( '----------' )
+        Memo1 . Lines . Add ( '' )
 
-  dir := AppendPathDelim(UserSchemeDirectory(False)) + 'tml';
-  FileList := nil;
-  try
-    if DirectoryExistsUTF8(dir) then
-      FileList := FindAllFiles(dir, '*.json', False);
+    dir := AppendPathDelim ( UserSchemeDirectory ( False ) ) + 'tml'
+    FileList := nil
+    try:
+        if DirectoryExistsUTF8 ( dir ) then:
+            FileList := FindAllFiles ( dir , '*.json' , False )
 
-    if (FileList = nil) or (FileList.Count = 0) then begin
-      Memo1.Text := dlgColorsTmlNoFilesFound;
-      exit;
-    end;
+        if ( FileList = nil ) or ( FileList . Count = 0 ) then:
+            Memo1 . Text := dlgColorsTmlNoFilesFound
+            exit
 
-    for i := 0 to FileList.Count - 1 do begin
-      tmlHighlighter := TSynTextMateSyn.Create(nil);
-      tmlHighlighter.LoadGrammar(FileList[i], '');
+        for i := 0 to FileList . Count - 1 do:
+            tmlHighlighter := TSynTextMateSyn . Create ( nil )
+            tmlHighlighter . LoadGrammar ( FileList [ i ] , '' )
 
-      Memo1.Lines.Add(tmlHighlighter.LanguageName);
-      Memo1.Lines.Add('- '+dlgColorsTmlFromFile+' '+FileList[i]);
+            Memo1 . Lines . Add ( tmlHighlighter . LanguageName )
+            Memo1 . Lines . Add ( '- ' + dlgColorsTmlFromFile + ' ' + FileList [ i ] )
 
-      if (tmlHighlighter.ParserError <> '') then begin
-        Memo1.Lines.Add('- '+dlgColorsTmlError+' '+tmlHighlighter.ParserError);
-      end
-      else begin
-        if (tmlHighlighter.TextMateGrammar.SampleText = '') then begin
-          if (tmlHighlighter.TextMateGrammar.SampleTextFile = '') then
-            Memo1.Lines.Add('- '+dlgColorsTmlNoSampleTxt)
-          else
-          if not FileExistsUTF8(TrimAndExpandFilename(tmlHighlighter.TextMateGrammar.SampleTextFile, dir)) then
-            Memo1.Lines.Add('- '+Format(dlgColorsTmlBadSampleTxtFile, [LineEnding+'', tmlHighlighter.TextMateGrammar.SampleTextFile]));
-        end;
+            if ( tmlHighlighter . ParserError <> '' ) then:
+                Memo1 . Lines . Add ( '- ' + dlgColorsTmlError + ' ' + tmlHighlighter . ParserError )
+            else:
+                if ( tmlHighlighter . TextMateGrammar . SampleText = '' ) then:
+                    if ( tmlHighlighter . TextMateGrammar . SampleTextFile = '' ) then:
+                        Memo1 . Lines . Add ( '- ' + dlgColorsTmlNoSampleTxt )
+                    else if not FileExistsUTF8 ( TrimAndExpandFilename ( tmlHighlighter . TextMateGrammar . SampleTextFile , dir ) ) then:
+                        Memo1 . Lines . Add ( '- ' + Format ( dlgColorsTmlBadSampleTxtFile , [ LineEnding + '' , tmlHighlighter . TextMateGrammar . SampleTextFile ] ) )
 
-        Memo1.Lines.Add('- '+dlgColorsTmlOk);
-      end;
+                Memo1 . Lines . Add ( '- ' + dlgColorsTmlOk )
 
-      Memo1.Lines.Add('');
-      tmlHighlighter.Free;
-    end;
-  finally
-    FileList.Free;
-  end;
-end;
+            Memo1 . Lines . Add ( '' )
+            tmlHighlighter . Free
+    finally:
+        FileList . Free
 
-class function TTEditorColorOptionsTMLFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TEditorOptions;
-end;
+class function TTEditorColorOptionsTMLFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TEditorOptions
 
-function TTEditorColorOptionsTMLFrame.GetTitle: String;
-begin
-  Result := dlgColorsTml;
-end;
+function TTEditorColorOptionsTMLFrame . GetTitle : String:
+    Result := dlgColorsTml
 
-procedure TTEditorColorOptionsTMLFrame.Setup(
-  ADialog: TAbstractOptionsEditorDialog);
-begin
-  btnReload.Caption := dlgColorsTmlRefresh;
-  Label1.Caption  := Format(dlgColorsTmlInfo, [LineEnding+'', AppendPathDelim(UserSchemeDirectory(False)) + 'tml']);
-end;
+procedure TTEditorColorOptionsTMLFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    btnReload . Caption := dlgColorsTmlRefresh
+    Label1 . Caption := Format ( dlgColorsTmlInfo , [ LineEnding + '' , AppendPathDelim ( UserSchemeDirectory ( False ) ) + 'tml' ] )
 
-procedure TTEditorColorOptionsTMLFrame.ReadSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  btnReloadClick(nil);
-end;
+procedure TTEditorColorOptionsTMLFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    btnReloadClick ( nil )
 
-procedure TTEditorColorOptionsTMLFrame.WriteSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-
-end;
+procedure TTEditorColorOptionsTMLFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
 
 initialization
-  RegisterIDEOptionsEditor(GroupEditor, TTEditorColorOptionsTMLFrame, EdtOptionsTMLColors, EdtOptionsColors);
+RegisterIDEOptionsEditor ( GroupEditor , TTEditorColorOptionsTMLFrame , EdtOptionsTMLColors , EdtOptionsColors )
 
 end.
-

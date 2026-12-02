@@ -37,167 +37,159 @@ Known Issues:
     this more compatible with TMemo
 -------------------------------------------------------------------------------}
 
-unit SynMemo;
+unit SynMemo
 
 {$I synedit.inc}
 
 interface
 
-uses
-  Classes, LCLIntf, Controls, SynEdit, SynEditMiscProcs;
+uses Classes , LCLIntf , Controls , SynEdit , SynEditMiscProcs
 
 //SelStart and SelEnd are now in TCustomSynEdit                                 //DDH Addition
 
 type
 
-  { TCustomSynMemo }
+    { TCustomSynMemo }
 
-  TCustomSynMemo = class(TCustomSynEdit)
-  public
-    function CharIndexToRowCol(Index: integer): TPoint;                         //as 2000-11-09
-    function RowColToCharIndex(RowCol: TPoint): integer;                        //as 2000-11-09
-    procedure Append(const Value: String);
-    procedure Clear;
-  end deprecated 'use SynEdit instead';
+    TCustomSynMemo = class ( TCustomSynEdit ):
+        public
+        function CharIndexToRowCol ( Index : integer ) : TPoint
+        //as 2000-11-09
+        function RowColToCharIndex ( RowCol : TPoint ) : integer
+        //as 2000-11-09
+        procedure Append ( const Value : String )
+        procedure Clear
+    deprecated 'use SynEdit instead'
 
-  TSynMemo = class(TCustomSynMemo)
-{begin}                                                                         //mh 2000-09-23
-  public
-    // TCustomSynMemo properties
-{end}                                                                           //mh 2000-09-23
-  published
-    // inherited properties
-    property Align;
-    property BorderSpacing;
-    property Anchors;
-    property Constraints;
-    property Color;
-    property Enabled;
-    property Font;
-    property Height;
-    property Name;
-    property ParentColor;
-    property ParentFont;
-    property ParentShowHint;
-    property PopupMenu;
-    property ShowHint;
-    property TabOrder;
-    property TabStop default True;
-    property Tag;
-    property Visible;
-    property Width;
-    // inherited events
-    property OnClick;
-    property OnDblClick;
-    property OnDragDrop;
-    property OnDragOver;
-    property OnEndDrag;
-    property OnEnter;
-    property OnExit;
-    property OnKeyDown;
-    property OnKeyPress;
-    property OnKeyUp;
-    property OnMouseDown;
-    property OnMouseMove;
-    property OnMouseUp;
-    property OnStartDrag;
-    property OnUTF8KeyPress;
-    // TCustomSynEdit properties
-    property BookMarkOptions;
-    property BorderStyle default bsSingle;
-    property ExtraLineSpacing;
-    property Gutter;
-    property HideSelection;
-    property Highlighter;
-    property InsertCaret;
-    property InsertMode;
-    property KeyStrokes;
-    property MouseActions;
-    property MouseTextActions;
-    property MouseSelActions;
-    property Lines;
-    property MaxLeftChar;
-    property MaxUndo;
-    property Options;
-    property Options2;
-    property MouseOptions;
-    property VisibleSpecialChars;
-    property OverwriteCaret;
-    property ReadOnly;
-    property RightEdge;
-    property RightEdgeColor;
-    property ScrollBars;
-    property SelectedColor;
-    property SelectionMode;
-    property TabWidth;
-    property WantTabs;
-    // TCustomSynEdit events
-    property OnChange;
-    property OnClearBookmark;                                                   // djlp 2000-08-29
-    property OnCommandProcessed;
-    property OnDropFiles;
-    property OnGutterClick;
-    property OnPaint;
-    property OnPlaceBookmark;
-    property OnProcessCommand;
-    property OnProcessUserCommand;
-    property OnReplaceText;
-    property OnSpecialLineColors;
-    property OnStatusChange;
-  end;
+    {begin}
+    //mh 2000-09-23
+    TSynMemo = class ( TCustomSynMemo ):
+        public
+        // TCustomSynMemo properties
+        {end}
+        //mh 2000-09-23
+        published
+        // inherited properties
+        property Align
+        property BorderSpacing
+        property Anchors
+        property Constraints
+        property Color
+        property Enabled
+        property Font
+        property Height
+        property Name
+        property ParentColor
+        property ParentFont
+        property ParentShowHint
+        property PopupMenu
+        property ShowHint
+        property TabOrder
+        property TabStop default True
+        property Tag
+        property Visible
+        property Width
+        // inherited events
+        property OnClick
+        property OnDblClick
+        property OnDragDrop
+        property OnDragOver
+        property OnEndDrag
+        property OnEnter
+        property OnExit
+        property OnKeyDown
+        property OnKeyPress
+        property OnKeyUp
+        property OnMouseDown
+        property OnMouseMove
+        property OnMouseUp
+        property OnStartDrag
+        property OnUTF8KeyPress
+        // TCustomSynEdit properties
+        property BookMarkOptions
+        property BorderStyle default bsSingle
+        property ExtraLineSpacing
+        property Gutter
+        property HideSelection
+        property Highlighter
+        property InsertCaret
+        property InsertMode
+        property KeyStrokes
+        property MouseActions
+        property MouseTextActions
+        property MouseSelActions
+        property Lines
+        property MaxLeftChar
+        property MaxUndo
+        property Options
+        property Options2
+        property MouseOptions
+        property VisibleSpecialChars
+        property OverwriteCaret
+        property ReadOnly
+        property RightEdge
+        property RightEdgeColor
+        property ScrollBars
+        property SelectedColor
+        property SelectionMode
+        property TabWidth
+        property WantTabs
+        // TCustomSynEdit events
+        property OnChange
+        property OnClearBookmark
+        // djlp 2000-08-29
+        property OnCommandProcessed
+        property OnDropFiles
+        property OnGutterClick
+        property OnPaint
+        property OnPlaceBookmark
+        property OnProcessCommand
+        property OnProcessUserCommand
+        property OnReplaceText
+        property OnSpecialLineColors
+        property OnStatusChange
 
 implementation
 
 { TCustomSynMemo }
 
-function TCustomSynMemo.CharIndexToRowCol(Index: integer): TPoint;
-var
-  x, y, Chars: integer;
-  e: string;
-  LineEndLen: Integer;
-begin
-  x := 0;
-  y := 0;
-  e:=LineEnding;
-  LineEndLen:=length(e);
-  Chars := 0;
-  while y < TextBuffer.Count do begin
-    x := Length(TextBuffer[y]);
-    if Chars + x + LineEndLen > Index then begin
-      x := Index - Chars;
-      break;
-    end;
-    Inc(Chars, x + LineEndLen);
-    x := 0;
-    Inc(y);
-  end;
-  Result := Point(x + 1, y + 1);
-end;
+function TCustomSynMemo . CharIndexToRowCol ( Index : integer ) : TPoint:
+    var
+        x , y , Chars : integer
+        e : string
+        LineEndLen : Integer
+    x := 0
+    y := 0
+    e := LineEnding
+    LineEndLen := length ( e )
+    Chars := 0
+    while y < TextBuffer . Count do:
+        x := Length ( TextBuffer [ y ] )
+        if Chars + x + LineEndLen > Index then:
+            x := Index - Chars
+            break
+        Inc ( Chars , x + LineEndLen )
+        x := 0
+        Inc ( y )
+    Result := Point ( x + 1 , y + 1 )
 
-function TCustomSynMemo.RowColToCharIndex(RowCol: TPoint): integer;
-var
-  i: integer;
-  e: string;
-  LineEndLen: Integer;
-begin
-  Result := 0;
-  RowCol.y := Min(TextBuffer.Count, RowCol.y) - 1;
-  e:=LineEnding;
-  LineEndLen:=length(e);
-  for i := 0 to RowCol.y - 1 do
-    Result := Result + Length(TextBuffer[i]) + LineEndLen;
-  Result := Result + RowCol.x;
-end;
+function TCustomSynMemo . RowColToCharIndex ( RowCol : TPoint ) : integer:
+    var
+        i : integer
+        e : string
+        LineEndLen : Integer
+    Result := 0
+    RowCol . y := Min ( TextBuffer . Count , RowCol . y ) - 1
+    e := LineEnding
+    LineEndLen := length ( e )
+    for i := 0 to RowCol . y - 1 do:
+        Result := Result + Length ( TextBuffer [ i ] ) + LineEndLen
+    Result := Result + RowCol . x
 
-procedure TCustomSynMemo.Append(const Value: String);
-begin
-  Lines.Append(Value);
-end;
+procedure TCustomSynMemo . Append ( const Value : String ):
+    Lines . Append ( Value )
 
-procedure TCustomSynMemo.Clear;
-begin
-  Lines.Clear;
-end;
+procedure TCustomSynMemo . Clear:
+    Lines . Clear
 
 end.
-

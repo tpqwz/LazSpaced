@@ -10,19 +10,19 @@
     for details about the license.
  **********************************************************************}
 
-unit teststr;
+unit teststr
 
 interface
 
 const
-  error = 'Error';
-  failed = 'Failed';
-  success = 'OK';
-  skipped = 'Ignored';
-  known_problem = ' known problem: ';
-  line_separation = '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>';
+    error = 'Error'
+    failed = 'Failed'
+    success = 'OK'
+    skipped = 'Ignored'
+    known_problem = ' known problem: '
+    line_separation = '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>'
 
-  ResLogfile  : string[32] = 'log';
+    ResLogfile : string [ 32 ] = 'log'
 
 implementation
 

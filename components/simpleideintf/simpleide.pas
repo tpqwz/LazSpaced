@@ -19,202 +19,141 @@
   
 }
 
-unit SimpleIDE;
+unit SimpleIDE
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, RegExpr,
-  // LazUtils
-  LazFileUtils,
-  // Codetools
-  FileProcs,
-  // LCL
-  TextTools,
-  // IdeIntf
-  IDETextConverter;
+// LazUtils
+// Codetools
+// LCL
+// IdeIntf
+uses Classes , SysUtils , RegExpr , LazFileUtils , FileProcs , TextTools , IDETextConverter
 
 type
-  { TLazyTextConverterToolClasses }
+    { TLazyTextConverterToolClasses }
 
-  TLazyTextConverterToolClasses = class(TTextConverterToolClasses)
-  public
-    function SupportsType(aTextType: TTextConverterType): boolean; override;
-    
-    function GetTempFilename: string; override;
-    function LoadFromFile(Converter: TIDETextConverter; const AFilename: string;
-                          UpdateFromDisk, Revert: Boolean): Boolean; override;
+    TLazyTextConverterToolClasses = class ( TTextConverterToolClasses ):
+        public
+        function SupportsType ( aTextType : TTextConverterType ) : boolean; override;
+        function GetTempFilename : string; override;
+        function LoadFromFile ( Converter : TIDETextConverter ; const AFilename : string ; UpdateFromDisk , Revert : Boolean ) : Boolean; override;
+        function SaveCodeBufferToFile ( Converter : TIDETextConverter ; const AFilename : string ) : Boolean; override;
+        function GetCodeBufferSource ( Converter : TIDETextConverter ; out Source : string ) : boolean; override;
+        function CreateCodeBuffer ( Converter : TIDETextConverter ; const Filename , NewSource : string ; out CodeBuffer : Pointer ) : boolean; override;
+        function LoadCodeBufferFromFile ( Converter : TIDETextConverter ; const Filename : string ; UpdateFromDisk , Revert : Boolean ; out CodeBuffer : Pointer ) : boolean; override;
 
-    function SaveCodeBufferToFile(Converter: TIDETextConverter;
-                           const AFilename: string): Boolean; override;
-    function GetCodeBufferSource(Converter: TIDETextConverter;
-                                out Source: string): boolean; override;
-    function CreateCodeBuffer(Converter: TIDETextConverter;
-                              const Filename, NewSource: string;
-                              out CodeBuffer: Pointer): boolean; override;
-    function LoadCodeBufferFromFile(Converter: TIDETextConverter;
-                                 const Filename: string;
-                                 UpdateFromDisk, Revert: Boolean;
-                                 out CodeBuffer: Pointer): boolean; override;
-  end;
-
-procedure SetupTextConverters;
-procedure FreeTextConverters;
+procedure SetupTextConverters
+procedure FreeTextConverters
 
 implementation
 
 var
-  SynREEngine: TRegExpr;
+    SynREEngine : TRegExpr
 
-procedure InitSynREEngine;
-begin
-  if SynREEngine=nil then
-    SynREEngine:=TRegExpr.Create;
-end;
+procedure InitSynREEngine:
+    if SynREEngine = nil then:
+        SynREEngine := TRegExpr . Create
 
-function SynREMatches(const TheText, RegExpr, ModifierStr: string;
-  StartPos: integer): boolean;
-begin
-  InitSynREEngine;
-  SynREEngine.ModifierStr:=ModifierStr;
-  SynREEngine.Expression:=RegExpr;
-  SynREEngine.InputString:=TheText;
-  Result:=SynREEngine.ExecPos(StartPos);
-end;
+function SynREMatches ( const TheText , RegExpr , ModifierStr : string ; StartPos : integer ) : boolean:
+    InitSynREEngine
+    SynREEngine . ModifierStr := ModifierStr
+    SynREEngine . Expression := RegExpr
+    SynREEngine . InputString := TheText
+    Result := SynREEngine . ExecPos ( StartPos )
 
-function SynREVar(Index: Integer): string;
-begin
-  if SynREEngine<>nil then
-    Result:=SynREEngine.Match[Index]
-  else
-    Result:='';
-end;
+function SynREVar ( Index : Integer ) : string:
+    if SynREEngine <> nil then:
+        Result := SynREEngine . Match [ Index ]
+    else:
+        Result := ''
 
-procedure SynREVarPos(Index: Integer; out MatchStart, MatchLength: integer);
-begin
-  if SynREEngine<>nil then begin
-    MatchStart:=SynREEngine.MatchPos[Index];
-    MatchLength:=SynREEngine.MatchLen[Index];
-  end else begin
-    MatchStart:=-1;
-    MatchLength:=-1;
-  end;
-end;
+procedure SynREVarPos ( Index : Integer ; out MatchStart , MatchLength : integer ):
+    if SynREEngine <> nil then:
+        MatchStart := SynREEngine . MatchPos [ Index ]
+        MatchLength := SynREEngine . MatchLen [ Index ]
+    else:
+        MatchStart := - 1
+        MatchLength := - 1
 
-function SynREVarCount: Integer;
-begin
-  if SynREEngine<>nil then
-    Result:=SynREEngine.SubExprMatchCount
-  else
-    Result:=0;
-end;
+function SynREVarCount : Integer:
+    if SynREEngine <> nil then:
+        Result := SynREEngine . SubExprMatchCount
+    else:
+        Result := 0
 
-function SynREReplace(const TheText, FindRegExpr, ReplaceRegExpr: string;
-  UseSubstutition: boolean; const ModifierStr: string): string;
-begin
-  InitSynREEngine;
-  SynREEngine.ModifierStr:=ModifierStr;
-  SynREEngine.Expression:=FindRegExpr;
-  Result:=SynREEngine.Replace(TheText,ReplaceRegExpr,UseSubstutition);
-end;
+function SynREReplace ( const TheText , FindRegExpr , ReplaceRegExpr : string ; UseSubstutition : boolean ; const ModifierStr : string ) : string:
+    InitSynREEngine
+    SynREEngine . ModifierStr := ModifierStr
+    SynREEngine . Expression := FindRegExpr
+    Result := SynREEngine . Replace ( TheText , ReplaceRegExpr , UseSubstutition )
 
-procedure SynRESplit(const TheText, SeparatorRegExpr: string; Pieces: TStrings;
-  const ModifierStr: string);
-begin
-  InitSynREEngine;
-  SynREEngine.ModifierStr:=ModifierStr;
-  SynREEngine.Expression:=SeparatorRegExpr;
-  SynREEngine.Split(TheText,Pieces);
-end;
+procedure SynRESplit ( const TheText , SeparatorRegExpr : string ; Pieces : TStrings ; const ModifierStr : string ):
+    InitSynREEngine
+    SynREEngine . ModifierStr := ModifierStr
+    SynREEngine . Expression := SeparatorRegExpr
+    SynREEngine . Split ( TheText , Pieces )
 
-procedure SetupTextConverters;
-begin
-  if TextConverterToolClasses<>nil then
-    raise Exception.Create('SimpleIDE: TextConverterToolClasses<>nil');
-  TextConverterToolClasses:=TLazyTextConverterToolClasses.Create;
-  TextConverterToolClasses.RegisterClass(TTextReplaceTool);
-end;
+procedure SetupTextConverters:
+    if TextConverterToolClasses <> nil then:
+        raise Exception . Create ( 'SimpleIDE: TextConverterToolClasses<>nil' )
+    TextConverterToolClasses := TLazyTextConverterToolClasses . Create
+    TextConverterToolClasses . RegisterClass ( TTextReplaceTool )
 
-procedure FreeTextConverters;
-begin
-  FreeAndNil(TextConverterToolClasses);
-end;
+procedure FreeTextConverters:
+    FreeAndNil ( TextConverterToolClasses )
 
 { TLazyTextConverterToolClasses }
 
-function TLazyTextConverterToolClasses.SupportsType(
-  aTextType: TTextConverterType): boolean;
-begin
-  Result:=aTextType in [tctSource,tctFile,tctStrings];
-end;
+function TLazyTextConverterToolClasses . SupportsType ( aTextType : TTextConverterType ) : boolean:
+    Result := aTextType in [ tctSource , tctFile , tctStrings ]
 
-function TLazyTextConverterToolClasses.GetTempFilename: string;
-var
-  BaseDir: String;
-begin
-  BaseDir:=GetCurrentDirUTF8;
-  Result:=FileProcs.GetTempFilename(BaseDir,'convert_');
-end;
+function TLazyTextConverterToolClasses . GetTempFilename : string:
+    var
+        BaseDir : String
+    BaseDir := GetCurrentDirUTF8
+    Result := FileProcs . GetTempFilename ( BaseDir , 'convert_' )
 
-function TLazyTextConverterToolClasses.LoadFromFile(
-  Converter: TIDETextConverter; const AFilename: string; UpdateFromDisk,
-  Revert: Boolean): Boolean;
-begin
-  Result:=Converter.LoadFromFile(AFilename,false,UpdateFromDisk,Revert);
-end;
+function TLazyTextConverterToolClasses . LoadFromFile ( Converter : TIDETextConverter ; const AFilename : string ; UpdateFromDisk , Revert : Boolean ) : Boolean:
+    Result := Converter . LoadFromFile ( AFilename , false , UpdateFromDisk , Revert )
 
-function TLazyTextConverterToolClasses.SaveCodeBufferToFile(
-  Converter: TIDETextConverter; const AFilename: string): Boolean;
-begin
-  raise Exception.Create('SaveCodeBufferToFile not supported');
-  if (Converter=nil) and (aFilename='') then;
-  Result:=false;
-end;
+function TLazyTextConverterToolClasses . SaveCodeBufferToFile ( Converter : TIDETextConverter ; const AFilename : string ) : Boolean:
+    raise Exception . Create ( 'SaveCodeBufferToFile not supported' )
+    if ( Converter = nil ) and ( aFilename = '' ) then:
+    Result := false
 
-function TLazyTextConverterToolClasses.GetCodeBufferSource(
-  Converter: TIDETextConverter; out Source: string): boolean;
-begin
-  raise Exception.Create('GetCodeBufferSource not supported');
-  Source:='';
-  if Converter=nil then;
-  Result:=false;
-end;
+function TLazyTextConverterToolClasses . GetCodeBufferSource ( Converter : TIDETextConverter ; out Source : string ) : boolean:
+    raise Exception . Create ( 'GetCodeBufferSource not supported' )
+    Source := ''
+    if Converter = nil then:
+    Result := false
 
-function TLazyTextConverterToolClasses.CreateCodeBuffer(
-  Converter: TIDETextConverter; const Filename, NewSource: string; out
-  CodeBuffer: Pointer): boolean;
-begin
-  raise Exception.Create('CreateCodeBuffer not supported');
-  CodeBuffer:=nil;
-  if (Converter=nil) and (Filename='') and (NewSource='') then;
-  Result:=false;
-end;
+function TLazyTextConverterToolClasses . CreateCodeBuffer ( Converter : TIDETextConverter ; const Filename , NewSource : string ; out CodeBuffer : Pointer ) : boolean:
+    raise Exception . Create ( 'CreateCodeBuffer not supported' )
+    CodeBuffer := nil
+    if ( Converter = nil ) and ( Filename = '' ) and ( NewSource = '' ) then:
+    Result := false
 
-function TLazyTextConverterToolClasses.LoadCodeBufferFromFile(
-  Converter: TIDETextConverter; const Filename: string; UpdateFromDisk,
-  Revert: Boolean; out CodeBuffer: Pointer): boolean;
-begin
-  raise Exception.Create('LoadCodeBufferFromFile not supported');
-  CodeBuffer:=nil;
-  if (Converter=nil) and (Filename='') and UpdateFromDisk and Revert then;
-  Result:=false;
-end;
+function TLazyTextConverterToolClasses . LoadCodeBufferFromFile ( Converter : TIDETextConverter ; const Filename : string ; UpdateFromDisk , Revert : Boolean ; out CodeBuffer : Pointer ) : boolean:
+    raise Exception . Create ( 'LoadCodeBufferFromFile not supported' )
+    CodeBuffer := nil
+    if ( Converter = nil ) and ( Filename = '' ) and UpdateFromDisk and Revert then:
+    Result := false
 
 initialization
-  REException:=ERegExpr;
-  REMatchesFunction:=@SynREMatches;
-  REVarFunction:=@SynREVar;
-  REVarPosProcedure:=@SynREVarPos;
-  REVarCountFunction:=@SynREVarCount;
-  REReplaceProcedure:=@SynREReplace;
-  RESplitFunction:=@SynRESplit;
-  SetupTextConverters;
+REException := ERegExpr
+REMatchesFunction := @ SynREMatches
+REVarFunction := @ SynREVar
+REVarPosProcedure := @ SynREVarPos
+REVarCountFunction := @ SynREVarCount
+REReplaceProcedure := @ SynREReplace
+RESplitFunction := @ SynRESplit
+SetupTextConverters
 
 finalization
-  FreeTextConverters;
-  FreeAndNil(SynREEngine);
+FreeTextConverters
+FreeAndNil ( SynREEngine )
 
 end.
-

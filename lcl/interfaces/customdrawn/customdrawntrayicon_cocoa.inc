@@ -1,18 +1,19 @@
 {%mainunit carbonwsextctrls.pas}
 
 type
-  { TCDCocoaTrayIcon }
+    { TCDCocoaTrayIcon }
 
-  TCDCocoaTrayIcon = objcclass(NSObject)
-  public
-    { Fields }
-    LCLTrayIcon: TCustomTrayIcon;
-    bar: NSStatusBar;
-    item: NSStatusItem;
-    WSBitmap: TCocoaBitmap;//image: NSImage;
-    menu: NSMenu;
-    EmptyMenuTitle: CFStringRef;
-(*    // The following lists store the items and are used
+    TCDCocoaTrayIcon = objcclass ( NSObject ):
+        public
+        { Fields }
+        LCLTrayIcon : TCustomTrayIcon
+        bar : NSStatusBar
+        item : NSStatusItem
+        WSBitmap : TCocoaBitmap
+        //image: NSImage;
+        menu : NSMenu
+        EmptyMenuTitle : CFStringRef
+        (*    // The following lists store the items and are used
     // to be able to release them in ReleaseMenu
     //
     // SubMenuOwners: Holds all internal owners of the submenus
@@ -34,16 +35,15 @@ type
       ACallbackName: string; ACallbackClass: NSObject): NSMenuItem;
     procedure ReleaseMenu();
     procedure RemoveIcon();*)
-    function ConvertTIconToWSBitmap(AIcon: TIcon): TCocoaBitmap; message 'converticon:';
-    function ConvertTBitmapToWSBitmap(ABitmap: TBitmap): TCocoaBitmap; message 'convertbitmap:';
-(*    function IsMenuVisible: Boolean;
+        function ConvertTIconToWSBitmap ( AIcon : TIcon ) : TCocoaBitmap; message 'converticon:';
+        (*    function IsMenuVisible: Boolean;
     { Objective-C compatible methods }
     class procedure HandleMenuItemClick(_self: lobjc.id; _cmd: SEL; sender: lobjc.id); cdecl; //static;
     class procedure HandleMenuWillOpen(_self: lobjc.id; _cmd: SEL; sender: lobjc.id); cdecl; //static;
     class procedure HandleMenuDidClose(_self: lobjc.id; _cmd: SEL; sender: lobjc.id); cdecl; //static;*)
-  end;
+        function ConvertTBitmapToWSBitmap ( ABitmap : TBitmap ) : TCocoaBitmap; message 'convertbitmap:';
 
-(*const
+    (*const
   Str_TPrivateCocoaCarbonTrayIcon = 'TTrayIcon';
 
   Str_HandleMenuItemClick = 'HandleMenuItemClick';
@@ -314,15 +314,14 @@ begin
     bar.removeStatusItem(item.Handle);
 end;*)
 
-function TCDCocoaTrayIcon.ConvertTIconToWSBitmap(AIcon: TIcon): TCocoaBitmap;
-(*var
+function TCDCocoaTrayIcon . ConvertTIconToWSBitmap ( AIcon : TIcon ) : TCocoaBitmap:
+    (*var
   ASize: NSSize;
   ACGRect: CGRect;
   AcurrentContext: NSGraphicsContext;*)
-begin
-  Result := nil;
+    Result := nil
 
-(*  if (AIcon = nil) or (AIcon.Empty) then Exit;
+    (*  if (AIcon = nil) or (AIcon.Empty) then Exit;
 
   { Convert our CFImageRef to a NSImage }
 
@@ -347,17 +346,15 @@ begin
      );
   {$endif VerboseCarbonTrayIcon}
   Result.unlockFocus;*)
-end;
 
-function TCDCocoaTrayIcon.ConvertTBitmapToWSBitmap(ABitmap: TBitmap): TCocoaBitmap;
-(*var
+function TCDCocoaTrayIcon . ConvertTBitmapToWSBitmap ( ABitmap : TBitmap ) : TCocoaBitmap:
+    (*var
   ASize: NSSize;
   ACGRect: CGRect;
   AcurrentContext: NSGraphicsContext;*)
-begin
-  Result := nil;
+    Result := nil
 
-(*  if (ABitmap = nil) or (ABitmap.Empty) then Exit;
+    (*  if (ABitmap = nil) or (ABitmap.Empty) then Exit;
 
   { Convert our CFImageRef to a NSImage }
 
@@ -382,7 +379,6 @@ begin
      );
   {$endif VerboseCarbonTrayIcon}
   Result.unlockFocus;*)
-end;
 
 (*// Using private APIs might cause a rejection in the Apple AppStore
 // See: http://bugs.freepascal.org/view.php?id=19025
@@ -451,43 +447,41 @@ end;*)
 
 { TCarbonWSCustomTrayIcon }
 
-class function TCDWSCustomTrayIcon.Hide(const ATrayIcon: TCustomTrayIcon): Boolean;
-begin
-  Result := True;
-end;
+class function TCDWSCustomTrayIcon . Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    Result := True
 
-class function TCDWSCustomTrayIcon.Show(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  ATrayIconHandle: TCDCocoaTrayIcon;
-begin
-  {$ifdef VerboseCDTrayIcon}
-  DebugLn(':>[TCarbonWSCustomTrayIcon.Show]');
-  {$endif VerboseCDTrayIcon}
+class function TCDWSCustomTrayIcon . Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        ATrayIconHandle : TCDCocoaTrayIcon
+    {$ifdef VerboseCDTrayIcon}
+    DebugLn ( ':>[TCarbonWSCustomTrayIcon.Show]' )
+    {$endif VerboseCDTrayIcon}
 
-  Result := False;
+    Result := False
 
-  { Creates the handle }
-  
-  ATrayIconHandle := TCDCocoaTrayIcon.alloc.init;
-  ATrayIconHandle.bar := NSStatusBar.systemStatusBar();
-  ATrayIconHandle.LCLTrayIcon := ATrayIcon;
-  ATrayIcon.Handle := HWND(ATrayIconHandle);
+    { Creates the handle }
 
-  { Converts the icon to NSImage }
+    ATrayIconHandle := TCDCocoaTrayIcon . alloc . init
+    ATrayIconHandle . bar := NSStatusBar . systemStatusBar ( )
+    ATrayIconHandle . LCLTrayIcon := ATrayIcon
+    ATrayIcon . Handle := HWND ( ATrayIconHandle )
 
-  ATrayIconHandle.WSBitmap := ATrayIconHandle.ConvertTIconToWSBitmap(ATrayIcon.Icon);
+    { Converts the icon to NSImage }
 
-  { Shows the icon }
+    ATrayIconHandle . WSBitmap := ATrayIconHandle . ConvertTIconToWSBitmap ( ATrayIcon . Icon )
 
-  if ATrayIconHandle.item <> nil then Exit(True);
+    { Shows the icon }
 
-  ATrayIconHandle.item := ATrayIconHandle.bar.statusItemWithLength(NSSquareStatusItemLength);
-  ATrayIconHandle.item.retain();
-  if Assigned(ATrayIconHandle.WSBitmap) and Assigned(ATrayIconHandle.WSBitmap.image) then
-    ATrayIconHandle.item.setImage(ATrayIconHandle.WSBitmap.image);
-  ATrayIconHandle.item.setHighlightMode(True);
+    if ATrayIconHandle . item <> nil then:
+        Exit ( True )
 
-(*  { Inserts the menu }
+    ATrayIconHandle . item := ATrayIconHandle . bar . statusItemWithLength ( NSSquareStatusItemLength )
+    ATrayIconHandle . item . retain ( )
+    if Assigned ( ATrayIconHandle . WSBitmap ) and Assigned ( ATrayIconHandle . WSBitmap . image ) then:
+        ATrayIconHandle . item . setImage ( ATrayIconHandle . WSBitmap . image )
+    ATrayIconHandle . item . setHighlightMode ( True )
+
+    (*  { Inserts the menu }
 
   if ATrayIcon.PopUpMenu <> nil then
   begin
@@ -496,9 +490,9 @@ begin
       APrivateTrayIcon.item.setMenu(APrivateTrayIcon.menu.Handle);
   end;*)
 
-  Result := True;
-  
-(*  {$ifdef VerboseCDTrayIcon}
+    Result := True
+
+    (*  {$ifdef VerboseCDTrayIcon}
     WriteLn(':<[TCarbonWSCustomTrayIcon.Show]',
      ' Handle: ', IntToHex(ATrayIcon.Handle, 8),
      ' ACGRect.size.width: ', ACGRect.size.width,
@@ -508,11 +502,9 @@ begin
      ' TCarbonBitmap(ATrayIcon.Icon.Handle).CGImage ', IntToHex(Int64(TCarbonBitmap(ATrayIcon.Icon.Handle).CGImage), 8)
      );
   {$endif VerboseCDTrayIcon}*)
-end;
 
-class procedure TCDWSCustomTrayIcon.InternalUpdate(const ATrayIcon: TCustomTrayIcon);
-begin
-(*  APrivateTrayIcon := TPrivateCocoaCarbonTrayIcon(ATrayIcon.Handle);
+class procedure TCDWSCustomTrayIcon . InternalUpdate ( const ATrayIcon : TCustomTrayIcon ):
+    (*  APrivateTrayIcon := TPrivateCocoaCarbonTrayIcon(ATrayIcon.Handle);
 
   if APrivateTrayIcon = nil then Exit;
 
@@ -539,15 +531,9 @@ begin
     if APrivateTrayIcon.item <> nil then
       APrivateTrayIcon.item.setMenu(APrivateTrayIcon.menu.Handle);
   end;*)
-end;
 
-class function TCDWSCustomTrayIcon.ShowBalloonHint(const ATrayIcon: TCustomTrayIcon): Boolean;
-begin
-  Result := False;
-end;
+class function TCDWSCustomTrayIcon . ShowBalloonHint ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    Result := False
 
-class function TCDWSCustomTrayIcon.GetPosition(const ATrayIcon: TCustomTrayIcon): Types.TPoint;
-begin
-  Result := Types.Point(0, 0);
-end;
-
+class function TCDWSCustomTrayIcon . GetPosition ( const ATrayIcon : TCustomTrayIcon ) : Types . TPoint:
+    Result := Types . Point ( 0 , 0 )

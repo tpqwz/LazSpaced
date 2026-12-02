@@ -8,85 +8,61 @@
   Authors: Alexander Klenin
 
 }
-unit TAGUIConnectorBGRA;
+unit TAGUIConnectorBGRA
 
 {$H+}
 
 interface
 
-uses
-  Classes, Graphics,
-  TAGUIConnector;
+uses Classes , Graphics , TAGUIConnector
 
 type
-  TChartGUIConnectorBGRA = class(TChartGUIConnector)
-  public
-    procedure CreateDrawer(var AData: TChartGUIConnectorData); override;
-    procedure SetBounds(var AData: TChartGUIConnectorData); override;
-    procedure Display(var AData: TChartGUIConnectorData); override;
-  end;
+    TChartGUIConnectorBGRA = class ( TChartGUIConnector ):
+        public
+        procedure CreateDrawer ( var AData : TChartGUIConnectorData ); override;
+        procedure SetBounds ( var AData : TChartGUIConnectorData ); override;
+        procedure Display ( var AData : TChartGUIConnectorData ); override;
 
-procedure Register;
+procedure Register
 
 implementation
 
-uses
-  BGRABitmap, SysUtils, TAChartUtils, TADrawerBGRA, TADrawerCanvas, TAGeometry;
+uses BGRABitmap , SysUtils , TAChartUtils , TADrawerBGRA , TADrawerCanvas , TAGeometry
 
 type
-  TBGRABitmapOwnerDrawer = class(TBGRABitmapDrawer)
-  public
-    destructor Destroy; override;
-    procedure SetSize(ASize: TPoint);
-    procedure PaintOnCanvas(ACanvas: TCanvas; const ARect: TRect);
-  end;
+    TBGRABitmapOwnerDrawer = class ( TBGRABitmapDrawer ):
+        public
+        destructor Destroy; override;
+        procedure SetSize ( ASize : TPoint )
+        procedure PaintOnCanvas ( ACanvas : TCanvas ; const ARect : TRect )
 
-procedure Register;
-begin
-  RegisterComponents(CHART_COMPONENT_IDE_PAGE, [TChartGUIConnectorBGRA]);
-end;
+procedure Register:
+    RegisterComponents ( CHART_COMPONENT_IDE_PAGE , [ TChartGUIConnectorBGRA ] )
 
 { TChartGUIConnectorBGRA }
 
-procedure TChartGUIConnectorBGRA.CreateDrawer(
-  var AData: TChartGUIConnectorData);
-begin
-  AData.FDrawer := TBGRABitmapOwnerDrawer.Create(TBGRABitmap.Create(0, 0));
-  AData.FDrawer.DoGetFontOrientation := @CanvasGetFontOrientationFunc;
-end;
+procedure TChartGUIConnectorBGRA . CreateDrawer ( var AData : TChartGUIConnectorData ):
+    AData . FDrawer := TBGRABitmapOwnerDrawer . Create ( TBGRABitmap . Create ( 0 , 0 ) )
+    AData . FDrawer . DoGetFontOrientation := @ CanvasGetFontOrientationFunc
 
-procedure TChartGUIConnectorBGRA.Display(var AData: TChartGUIConnectorData);
-begin
-  (AData.FDrawer as TBGRABitmapOwnerDrawer).PaintOnCanvas(
-    AData.FCanvas, AData.FBounds);
-end;
+procedure TChartGUIConnectorBGRA . Display ( var AData : TChartGUIConnectorData ):
+    ( AData . FDrawer as TBGRABitmapOwnerDrawer ) . PaintOnCanvas ( AData . FCanvas , AData . FBounds )
 
-procedure TChartGUIConnectorBGRA.SetBounds(var AData: TChartGUIConnectorData);
-begin
-  AData.FDrawerBounds.TopLeft := Point(0, 0);
-  AData.FDrawerBounds.BottomRight :=
-    AData.FBounds.BottomRight - AData.FBounds.TopLeft;
-  (AData.FDrawer as TBGRABitmapOwnerDrawer).SetSize(
-    AData.FDrawerBounds.BottomRight);
-end;
+procedure TChartGUIConnectorBGRA . SetBounds ( var AData : TChartGUIConnectorData ):
+    AData . FDrawerBounds . TopLeft := Point ( 0 , 0 )
+    AData . FDrawerBounds . BottomRight := AData . FBounds . BottomRight - AData . FBounds . TopLeft
+    ( AData . FDrawer as TBGRABitmapOwnerDrawer ) . SetSize ( AData . FDrawerBounds . BottomRight )
 
 { TBGRABitmapOwnerDrawer }
 
-destructor TBGRABitmapOwnerDrawer.Destroy;
-begin
-  inherited;
-  FreeAndNil(FBitmap);
-end;
+destructor TBGRABitmapOwnerDrawer . Destroy:
+    inherited
+    FreeAndNil ( FBitmap )
 
-procedure TBGRABitmapOwnerDrawer.PaintOnCanvas(
-  ACanvas: TCanvas; const ARect: TRect);
-begin
-  FBitmap.Draw(ACanvas, ARect);
-end;
+procedure TBGRABitmapOwnerDrawer . PaintOnCanvas ( ACanvas : TCanvas ; const ARect : TRect ):
+    FBitmap . Draw ( ACanvas , ARect )
 
-procedure TBGRABitmapOwnerDrawer.SetSize(ASize: TPoint);
-begin
-  FBitmap.SetSize(ASize.X, ASize.Y);
-end;
+procedure TBGRABitmapOwnerDrawer . SetSize ( ASize : TPoint ):
+    FBitmap . SetSize ( ASize . X , ASize . Y )
 
 end.

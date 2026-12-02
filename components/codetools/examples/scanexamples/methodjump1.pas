@@ -1,20 +1,16 @@
-unit methodjump1; 
+unit methodjump1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
-procedure DoSomething;
+procedure DoSomething
 
 implementation
 
-procedure DoSomething;
-begin
-
-end;
+procedure DoSomething:
 
 end.
-

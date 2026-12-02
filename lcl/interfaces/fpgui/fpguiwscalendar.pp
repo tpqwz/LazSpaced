@@ -14,33 +14,31 @@
   for details about the license.
  *****************************************************************************
 }
-unit FpGuiWSCalendar;
+unit FpGuiWSCalendar
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  Calendar,
 ////////////////////////////////////////////////////
-  WSCalendar, WSLCLClasses;
+uses WSCalendar , WSLCLClasses
 
 type
 
-  { TFpGuiWSCalendar }
+    { TFpGuiWSCalendar }
 
-  TFpGuiWSCalendar = class(TWSCustomCalendar)
-  private
-  protected
-  public
-  end;
-
+    TFpGuiWSCalendar = class ( TWSCustomCalendar ):
+        private
+        protected
+        public
 
 implementation
 

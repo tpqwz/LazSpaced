@@ -4,418 +4,300 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program circles ;
-{$mode Delphi}
+program circles:
+    {$mode Delphi}
 
-{DEFINE AGG_GRAY8 }
-{$DEFINE AGG_BGR24 }
-{DEFINE AGG_RGB24 }
-{DEFINE AGG_BGRA32 }
-{DEFINE AGG_RGBA32 }
-{DEFINE AGG_ARGB32 }
-{DEFINE AGG_ABGR32 }
-{DEFINE AGG_RGB565 }
-{DEFINE AGG_RGB555 }
+    {DEFINE AGG_GRAY8 }
+    {$DEFINE AGG_BGR24 }
+    {DEFINE AGG_RGB24 }
+    {DEFINE AGG_BGRA32 }
+    {DEFINE AGG_RGBA32 }
+    {DEFINE AGG_ARGB32 }
+    {DEFINE AGG_ABGR32 }
+    {DEFINE AGG_RGB565 }
+    {DEFINE AGG_RGB555 }
 
-uses
- agg_basics ,
- agg_platform_support ,
+    uses agg_basics , agg_platform_support , agg_ctrl , agg_slider_ctrl , agg_scale_ctrl , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_p , agg_renderer_base , agg_renderer_scanline , agg_render_scanlines , agg_bspline , agg_ellipse , agg_conv_transform , agg_trans_affine , agg_gsv_text {$I pixel_formats.inc } {$I agg_mode.inc } const flip_y = true
 
- agg_ctrl ,
- agg_slider_ctrl ,
- agg_scale_ctrl ,
+    default_num_points = 10000
 
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_p ,
+    start_width = 400
+    start_height = 400
 
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_render_scanlines ,
+    spline_r_x : array [ 0 .. 5 ] of double = ( 0.000000 , 0.200000 , 0.400000 , 0.910484 , 0.957258 , 1.000000 )
+    spline_r_y : array [ 0 .. 5 ] of double = ( 1.000000 , 0.800000 , 0.600000 , 0.066667 , 0.169697 , 0.600000 )
 
- agg_bspline ,
- agg_ellipse ,
- agg_conv_transform ,
- agg_trans_affine ,
- agg_gsv_text 
+    spline_g_x : array [ 0 .. 5 ] of double = ( 0.000000 , 0.292244 , 0.485655 , 0.564859 , 0.795607 , 1.000000 )
+    spline_g_y : array [ 0 .. 5 ] of double = ( 0.000000 , 0.607260 , 0.964065 , 0.892558 , 0.435571 , 0.000000 )
 
-{$I pixel_formats.inc }
-{$I agg_mode.inc }
+    spline_b_x : array [ 0 .. 5 ] of double = ( 0.000000 , 0.055045 , 0.143034 , 0.433082 , 0.764859 , 1.000000 )
+    spline_b_y : array [ 0 .. 5 ] of double = ( 0.385480 , 0.128493 , 0.021416 , 0.271507 , 0.713974 , 1.000000 )
 
-const
- flip_y = true;
+    type
+        scatter_point_ptr = ^ scatter_point
+        scatter_point = record:
+            x , y , z : double
 
- default_num_points = 10000;
+            color : aggclr
 
- start_width  = 400;
- start_height = 400;
+        the_application = object ( platform_support ):
+            m_num_points : unsigned
+            m_points : scatter_point_ptr
 
- spline_r_x : array[0..5 ] of double = (0.000000 ,0.200000 ,0.400000 ,0.910484 ,0.957258 ,1.000000 );
- spline_r_y : array[0..5 ] of double = (1.000000 ,0.800000 ,0.600000 ,0.066667 ,0.169697 ,0.600000 );
+            m_scale_ctrl_z : scale_ctrl
+            m_slider_ctrl_sel , m_slider_ctrl_size : slider_ctrl
 
- spline_g_x : array[0..5 ] of double = (0.000000 ,0.292244 ,0.485655 ,0.564859 ,0.795607 ,1.000000 );
- spline_g_y : array[0..5 ] of double = (0.000000 ,0.607260 ,0.964065 ,0.892558 ,0.435571 ,0.000000 );
+            m_spline_r , m_spline_g , m_spline_b : bspline
 
- spline_b_x : array[0..5 ] of double = (0.000000 ,0.055045 ,0.143034 ,0.433082 ,0.764859 ,1.000000 );
- spline_b_y : array[0..5 ] of double = (0.385480 ,0.128493 ,0.021416 ,0.271507 ,0.713974 ,1.000000 );
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean ; num_points : unsigned )
+            destructor Destruct
 
+            procedure generate
 
-type
- scatter_point_ptr = ^scatter_point;
- scatter_point = record
-   x ,y ,z : double;
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_idle; virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
-   color : aggclr;
+        { RANDOM_DBL }
+    function random_dbl ( start , end_ : double ) : double:
+        var
+            r : unsigned
 
-  end;
+        r := system . Random ( $7fff ) and $7FFF
 
- the_application = object(platform_support )
-   m_num_points : unsigned;
-   m_points     : scatter_point_ptr;
+        result := r * ( end_ - start ) / 32768.0 + start
 
-   m_scale_ctrl_z     : scale_ctrl;
-   m_slider_ctrl_sel  ,
-   m_slider_ctrl_size : slider_ctrl;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-   m_spline_r ,
-   m_spline_g ,
-   m_spline_b : bspline;
+        m_num_points := num_points
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean; num_points : unsigned );
-   destructor  Destruct;
+        agg_getmem ( pointer ( m_points ) , num_points * sizeof ( scatter_point ) )
 
-   procedure generate;
+        m_scale_ctrl_z . Construct ( 5 , 5 , start_width - 5 , 12 , not flip_y_ )
+        m_slider_ctrl_sel . Construct ( 5 , 20 , start_width - 5 , 27 , not flip_y_ )
+        m_slider_ctrl_size . Construct ( 5 , 35 , start_width - 5 , 42 , not flip_y_ )
 
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
-   procedure on_idle; virtual;
+        m_spline_r . Construct
+        m_spline_g . Construct
+        m_spline_b . Construct
 
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
+        m_spline_r . init ( 6 , @ spline_r_x , @ spline_r_y )
+        m_spline_g . init ( 6 , @ spline_g_x , @ spline_g_y )
+        m_spline_b . init ( 6 , @ spline_b_x , @ spline_b_y )
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+        add_ctrl ( @ m_scale_ctrl_z )
+        add_ctrl ( @ m_slider_ctrl_sel )
+        add_ctrl ( @ m_slider_ctrl_size )
 
-  end;
+        m_slider_ctrl_size . label_ ( 'Size' )
+        m_slider_ctrl_sel . label_ ( 'Selectivity' )
 
-{ RANDOM_DBL }
-function random_dbl(start ,end_ : double ) : double;
-var
- r : unsigned;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-begin
- r:=system.Random($7fff ) and $7FFF;
+        m_spline_r . Destruct
+        m_spline_g . Destruct
+        m_spline_b . Destruct
 
- result:=r * (end_ - start ) / 32768.0 + start;
+        m_scale_ctrl_z . Destruct
+        m_slider_ctrl_sel . Destruct
+        m_slider_ctrl_size . Destruct
 
-end;
+        agg_freemem ( pointer ( m_points ) , m_num_points * sizeof ( scatter_point ) )
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+    { GENERATE }
+    procedure the_application . generate:
+        var
+            i : unsigned
 
- m_num_points:=num_points;
+            rx , ry , z , x , y , dist , angle : double
 
- agg_getmem(pointer(m_points ) ,num_points * sizeof(scatter_point ) );
+        rx := _initial_width / 3.5
+        ry := _initial_height / 3.5
 
- m_scale_ctrl_z.Construct    (5 ,5  ,start_width - 5 ,12 ,not flip_y_ );
- m_slider_ctrl_sel.Construct (5 ,20 ,start_width - 5 ,27 ,not flip_y_ );
- m_slider_ctrl_size.Construct(5 ,35 ,start_width - 5 ,42 ,not flip_y_ );
+        for i := 0 to m_num_points - 1 do:
+            z := random_dbl ( 0.0 , 1.0 )
 
- m_spline_r.Construct;
- m_spline_g.Construct;
- m_spline_b.Construct;
+            scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . z := z
 
- m_spline_r.init(6 ,@spline_r_x ,@spline_r_y );
- m_spline_g.init(6 ,@spline_g_x ,@spline_g_y );
- m_spline_b.init(6 ,@spline_b_x ,@spline_b_y );
+            x := Cos ( z * 2.0 * pi ) * rx
+            y := Sin ( z * 2.0 * pi ) * ry
 
- add_ctrl(@m_scale_ctrl_z );
- add_ctrl(@m_slider_ctrl_sel );
- add_ctrl(@m_slider_ctrl_size );
+            dist := random_dbl ( 0.0 , rx / 2.0 )
+            angle := random_dbl ( 0.0 , pi * 2.0 )
 
- m_slider_ctrl_size.label_('Size' );
- m_slider_ctrl_sel.label_ ('Selectivity' );
+            scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . x := _initial_width / 2.0 + x + Cos ( angle ) * dist
 
-end;
+            scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . y := _initial_height / 2.0 + y + Sin ( angle ) * dist
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+            scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . color . ConstrDbl ( m_spline_r . get ( z ) * 0.8 , m_spline_g . get ( z ) * 0.8 , m_spline_b . get ( z ) * 0.8 , 1.0 )
 
- m_spline_r.Destruct;
- m_spline_g.Destruct;
- m_spline_b.Destruct;
+    { ON_INIT }
+    procedure the_application . on_init:
+        generate
 
- m_scale_ctrl_z.Destruct;
- m_slider_ctrl_sel.Destruct;
- m_slider_ctrl_size.Destruct;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pf : rasterizer_scanline_aa
+            sl : scanline_p8
 
- agg_freemem(pointer(m_points ) ,m_num_points * sizeof(scatter_point ) );
+            pixf : pixel_formats
 
-end;
+            rb : renderer_base
+            rs : renderer_scanline_aa_solid
+            e1 : ellipse
+            t1 : conv_transform
 
-{ GENERATE }
-procedure the_application.generate;
-var
- i : unsigned;
+            rgba : aggclr
 
- rx ,ry ,z ,x ,y ,dist ,angle : double;
+            i , n_drawn : unsigned
 
-begin
- rx:=_initial_width / 3.5;
- ry:=_initial_height / 3.5;
+            z , alpha : double
 
- for i:=0 to m_num_points - 1 do
-  begin
-   z:=random_dbl(0.0, 1.0);
+            buf : array [ 0 .. 9 ] of char
+            txt : gsv_text
 
-   scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).z:=z;
+            txt_o : gsv_text_outline
 
-   x:=Cos(z * 2.0 * pi ) * rx;
-   y:=Sin(z * 2.0 * pi ) * ry;
+        // Initialize structures
+        pf . Construct
+        sl . Construct
 
-   dist :=random_dbl(0.0 ,rx / 2.0 );
-   angle:=random_dbl(0.0 ,pi * 2.0 );
+        pixfmt ( pixf , rbuf_window )
 
-   scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).x:=
-    _initial_width / 2.0  + x + Cos(angle ) * dist;
+        rb . Construct ( @ pixf )
+        rs . Construct ( @ rb )
 
-   scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).y:=
-    _initial_height / 2.0 + y + Sin(angle ) * dist;
+        rgba . ConstrDbl ( 1 , 1 , 1 )
+        rb . clear ( @ rgba )
 
-   scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).color.ConstrDbl(
-    m_spline_r.get(z ) * 0.8 ,
-    m_spline_g.get(z ) * 0.8 ,
-    m_spline_b.get(z ) * 0.8 ,1.0 );
+        // Draw circles
+        e1 . Construct
+        t1 . Construct ( @ e1 , _trans_affine_resizing )
 
-  end;
+        n_drawn := 0
 
-end;
+        for i := 0 to m_num_points - 1 do:
+            z := scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . z
 
-{ ON_INIT }
-procedure the_application.on_init;
-begin
- generate;
+            alpha := 1.0
 
-end;
+            if z < m_scale_ctrl_z . _value1 then:
+                alpha := 1.0 - ( m_scale_ctrl_z . _value1 - z ) * m_slider_ctrl_sel . _value * 100.0
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pf : rasterizer_scanline_aa;
- sl : scanline_p8;
+            if z > m_scale_ctrl_z . _value2 then:
+                alpha := 1.0 - ( z - m_scale_ctrl_z . _value2 ) * m_slider_ctrl_sel . _value * 100.0
 
- pixf : pixel_formats;
+            if alpha > 1.0 then:
+                alpha := 1.0
 
- rb : renderer_base;
- rs : renderer_scanline_aa_solid;
- e1 : ellipse;
- t1 : conv_transform;
+            if alpha < 0.0 then:
+                alpha := 0.0
 
- rgba : aggclr;
+            if alpha > 0.0 then:
+                e1 . init ( scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . x , scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . y , m_slider_ctrl_size . _value * 5.0 , m_slider_ctrl_size . _value * 5.0 , 8 )
 
- i ,n_drawn : unsigned;
+                pf . add_path ( @ t1 )
 
- z ,alpha : double;
+                rgba . ConstrMix ( scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . color . r , scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . color . g , scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . color . b , alpha )
 
- buf : array[0..9 ] of char;
- txt : gsv_text;
+                rs . color_ ( @ rgba )
+                render_scanlines ( @ pf , @ sl , @ rs )
 
- txt_o : gsv_text_outline;
+                inc ( n_drawn )
 
-begin
-// Initialize structures
- pf.Construct;
- sl.Construct;
+        // Render the controls
+        render_ctrl ( @ pf , @ sl , @ rs , @ m_scale_ctrl_z )
+        render_ctrl ( @ pf , @ sl , @ rs , @ m_slider_ctrl_sel )
+        render_ctrl ( @ pf , @ sl , @ rs , @ m_slider_ctrl_size )
 
- pixfmt(pixf ,rbuf_window );
+        // Render the Text
+        sprintf ( @ buf [ 0 ] , '%08u' , n_drawn )
 
- rb.Construct(@pixf );
- rs.Construct(@rb );
+        txt . Construct
+        txt . size_ ( 15.0 )
+        txt . text_ ( @ buf [ 0 ] )
+        txt . start_point_ ( 10.0 , _initial_height - 20.0 )
 
- rgba.ConstrDbl(1 ,1 ,1 );
- rb.clear      (@rgba);
+        txt_o . Construct ( @ txt , _trans_affine_resizing )
 
-// Draw circles
- e1.Construct;
- t1.Construct(@e1 ,_trans_affine_resizing );
+        pf . add_path ( @ txt_o )
 
- n_drawn:=0;
+        rgba . ConstrDbl ( 0 , 0 , 0 )
+        rs . color_ ( @ rgba )
 
- for i:=0 to  m_num_points - 1 do
-  begin
-   z:=scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).z;
+        render_scanlines ( @ pf , @ sl , @ rs )
 
-   alpha:=1.0;
+        // Free AGG resources
+        pf . Destruct
+        sl . Destruct
 
-   if z < m_scale_ctrl_z._value1 then
-    alpha:=
-     1.0 -
-     (m_scale_ctrl_z._value1 - z) *
-     m_slider_ctrl_sel._value * 100.0;
+        txt . Destruct
+        txt_o . Destruct
 
-   if z > m_scale_ctrl_z._value2 then
-    alpha:=
-     1.0 -
-     (z - m_scale_ctrl_z._value2 ) *
-     m_slider_ctrl_sel._value * 100.0;
+    { ON_IDLE }
+    procedure the_application . on_idle:
+        var
+            i : unsigned
 
-   if alpha > 1.0 then
-    alpha:=1.0;
+        for i := 0 to m_num_points - 1 do:
+            scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . x := scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . x + random_dbl ( 0 , m_slider_ctrl_sel . _value ) - m_slider_ctrl_sel . _value * 0.5
 
-   if alpha < 0.0 then
-    alpha:=0.0;
+            scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . y := scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . y + random_dbl ( 0 , m_slider_ctrl_sel . _value ) - m_slider_ctrl_sel . _value * 0.5
 
-   if alpha > 0.0 then
-    begin
-     e1.init(
-      scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).x ,
-      scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).y ,
-      m_slider_ctrl_size._value * 5.0 ,
-      m_slider_ctrl_size._value * 5.0 ,8 );
+            scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . z := scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . z + random_dbl ( 0 , m_slider_ctrl_sel . _value * 0.01 ) - m_slider_ctrl_sel . _value * 0.005
 
-     pf.add_path(@t1 );
+            if scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . z < 0.0 then:
+                scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . z := 0.0
 
-     rgba.ConstrMix(
-      scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).color.r ,
-      scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).color.g ,
-      scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).color.b ,
-      alpha );
+            if scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . z > 1.0 then:
+                scatter_point_ptr ( ptrcomp ( m_points ) + i * sizeof ( scatter_point ) ) . z := 1.0
 
-     rs.color_       (@rgba );
-     render_scanlines(@pf ,@sl ,@rs );
+        force_redraw
 
-     inc(n_drawn );
+    { ON_MOUSE_BUTTON_DOWN }
+    procedure the_application . on_mouse_button_down:
+        if flags and mouse_left <> 0 then:
+            generate
+            force_redraw
 
-    end;
+        if flags and mouse_right <> 0 then:
+            wait_mode_ ( not _wait_mode )
 
-  end;
+    { ON_KEY }
+    procedure the_application . on_key:
+        if key = key_f1 then:
+            message_ ( 'This example just demonstrates that AGG can be used in different scatter plot '#13 + 'apllications. There''s a number of small circles drawn. You can change '#13 + 'the parameters of drawing, watching for the performance and the number '#13 + 'of circles simultaneously rendered. Note, that the circles are drawn with '#13 + 'high quality, possibly translucent, and with subpixel accuracy.'#13#13 + 'How to play with:'#13#13 + 'Press the left mouse button to generate a new set of points. '#13 + 'Press the right mouse button to make the points randomly change their coordinates.' + #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory. ' )
 
-// Render the controls
- render_ctrl(@pf ,@sl ,@rs ,@m_scale_ctrl_z );
- render_ctrl(@pf ,@sl ,@rs ,@m_slider_ctrl_sel );
- render_ctrl(@pf ,@sl ,@rs ,@m_slider_ctrl_size );
+    var
+        app : the_application
+        err : integer
 
-// Render the Text
- sprintf(@buf[0 ] ,'%08u' ,n_drawn );
+        num_points : unsigned
 
- txt.Construct;
- txt.size_       (15.0);
- txt.text_       (@buf[0 ] );
- txt.start_point_(10.0 ,_initial_height - 20.0 );
+        //{$IFDEF WINDOWS}{$R circles.rc}{$ENDIF}
 
- txt_o.Construct(@txt ,_trans_affine_resizing );
+    num_points := default_num_points
 
- pf.add_path(@txt_o );
+    if paramcount > 0 then:
+        val ( paramstr ( 1 ) , num_points , err )
 
- rgba.ConstrDbl(0 ,0 ,0 );
- rs.color_     (@rgba );
+        if num_points = 0 then:
+            num_points := default_num_points
 
- render_scanlines(@pf ,@sl ,@rs );
+        if num_points > 20000 then:
+            num_points := 20000
 
-// Free AGG resources
- pf.Destruct;
- sl.Destruct;
+    app . Construct ( pix_format , flip_y , num_points )
+    app . caption_ ( 'AGG Drawing random circles - A scatter plot prototype (F1-Help)' )
 
- txt.Destruct;
- txt_o.Destruct;
- 
-end;
+    if app . init ( start_width , start_height , window_resize or window_keep_aspect_ratio ) then:
+        app . run
 
-{ ON_IDLE }
-procedure the_application.on_idle;
-var
- i : unsigned;
-
-begin
- for i:=0 to m_num_points - 1 do
-  begin
-   scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).x:=
-    scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).x +
-    random_dbl(0 ,m_slider_ctrl_sel._value ) - m_slider_ctrl_sel._value * 0.5;
-
-   scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).y:=
-    scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).y +
-    random_dbl(0 ,m_slider_ctrl_sel._value ) - m_slider_ctrl_sel._value * 0.5;
-
-   scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).z:=
-    scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).z +
-    random_dbl(0 ,m_slider_ctrl_sel._value * 0.01 ) - m_slider_ctrl_sel._value * 0.005;
-
-   if scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).z < 0.0 then
-    scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).z:= 0.0;
-
-   if scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).z > 1.0 then
-    scatter_point_ptr(ptrcomp(m_points ) + i * sizeof(scatter_point ) ).z:= 1.0;
-
-  end;
-
- force_redraw;
-
-end;
-
-{ ON_MOUSE_BUTTON_DOWN }
-procedure the_application.on_mouse_button_down;
-begin
- if flags and mouse_left <> 0 then
-  begin
-   generate;
-   force_redraw;
-
-  end;
-
- if flags and mouse_right <> 0 then
-  wait_mode_(not _wait_mode );
-
-end;
-
-{ ON_KEY }
-procedure the_application.on_key;
-begin
- if key = key_f1 then
-  message_(
-   'This example just demonstrates that AGG can be used in different scatter plot '#13 +
-   'apllications. There''s a number of small circles drawn. You can change '#13 +
-   'the parameters of drawing, watching for the performance and the number '#13 +
-   'of circles simultaneously rendered. Note, that the circles are drawn with '#13 +
-   'high quality, possibly translucent, and with subpixel accuracy.'#13#13 +
-   'How to play with:'#13#13 +
-   'Press the left mouse button to generate a new set of points. '#13 +
-   'Press the right mouse button to make the points randomly change their coordinates.' +
-   #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory.  ' );
-
-end;
-
-VAR
- app : the_application;
- err : integer;
-
- num_points : unsigned;
-
-//{$IFDEF WINDOWS}{$R circles.rc}{$ENDIF}
-
-BEGIN
- num_points:=default_num_points;
-
- if paramcount > 0 then
-  begin
-   val(paramstr(1 ) ,num_points ,err );
-
-   if num_points = 0 then
-    num_points:=default_num_points;
-
-   if num_points > 20000 then
-    num_points:=20000;
-
-  end;
-
- app.Construct(pix_format ,flip_y ,num_points );
- app.caption_ ('AGG Drawing random circles - A scatter plot prototype (F1-Help)' );
-
- if app.init(start_width ,start_height ,window_resize or window_keep_aspect_ratio ) then
-  app.run;
-
- app.Destruct;
-
-END.
+    app . Destruct

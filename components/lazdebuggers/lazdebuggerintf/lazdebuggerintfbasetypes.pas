@@ -1,19 +1,20 @@
-unit LazDebuggerIntfBaseTypes;
+unit LazDebuggerIntfBaseTypes
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 type
 
-  (* TDBGPtr
+    (* TDBGPtr
      datatype pointing to data on the target
   *)
-  TDBGPtr = type QWord;
-  PDBGPtr = ^TDBGPtr;
-  TDBGPtrArray = Array of TDBGPtr;
+    TDBGPtr = type QWord
+    PDBGPtr = ^ TDBGPtr
+    TDBGPtrArray = Array of TDBGPtr
 
-  { Debugger states
+    { Debugger states
     --------------------------------------------------------------------------
     dsNone:
       The debug object is created, but no instance of an external debugger
@@ -53,21 +54,11 @@ type
       But the debugger may be in nested calls, and has to exit them first.
     --------------------------------------------------------------------------
   }
-  TDBGState = (
-    dsNone,
-    dsIdle,
-    dsStop,
-    dsPause,
-    dsInternalPause,
-    dsInit,
-    dsRun,
-    dsError,
-    dsDestroying
-    );
+    TDBGState = ( dsNone , dsIdle , dsStop , dsPause , dsInternalPause , dsInit , dsRun , dsError , dsDestroying )
 
-  TDbgThreadState = (dtsUnknown, dtsRunning, dtsPaused, dtsSuspended);
+    TDbgThreadState = ( dtsUnknown , dtsRunning , dtsPaused , dtsSuspended )
 
-  (* Which of the debuggee's standard streams a piece of captured output came
+    (* Which of the debuggee's standard streams a piece of captured output came
      from.
 
      dtcUnknown is not an error case. It means the backend did not tell us:
@@ -76,9 +67,8 @@ type
      distinguish them at all. A display may colour dtcStdErr differently; it
      cannot do anything useful with the distinction between "merged" and "not
      supported", so there is deliberately only the one value for both. *)
-  TLzDbgTargetIoChannel = (dtcUnknown, dtcStdOut, dtcStdErr);
+    TLzDbgTargetIoChannel = ( dtcUnknown , dtcStdOut , dtcStdErr )
 
 implementation
 
 end.
-

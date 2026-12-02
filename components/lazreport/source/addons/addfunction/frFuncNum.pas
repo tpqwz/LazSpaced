@@ -6,23 +6,22 @@
 {                                                       }
 {*******************************************************}
 
-unit frFuncNum;
+unit frFuncNum
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils;
+uses SysUtils
 
- // StLib
- function frIsRangeNum( nBeg, nEnd, nValue: Extended ) :Boolean;
- function frValidInt(cInt :String) :Boolean;
- function frValidFloat(cFlt :String) :Boolean;
- function frStrToFloatDef(cFlt:String; nFltDef :Extended) :Extended;
+// StLib
+function frIsRangeNum ( nBeg , nEnd , nValue : Extended ) : Boolean
+function frValidInt ( cInt : String ) : Boolean
+function frValidFloat ( cFlt : String ) : Boolean
+function frStrToFloatDef ( cFlt : String ; nFltDef : Extended ) : Extended
 
 implementation
-
 
 {----------------------------------------------------------------}
 { Return True if specified number found in range                 }
@@ -30,58 +29,53 @@ implementation
 { nEnd   - End range                                             }
 { nValue - Checked number                                        }
 {----------------------------------------------------------------}
-function frIsRangeNum( nBeg, nEnd, nValue: Extended ) :Boolean;
-begin
+function frIsRangeNum ( nBeg , nEnd , nValue : Extended ) : Boolean:
 
-  if (nValue >= nBeg) and (nValue <= nEnd) then
-    Result := True
-  else
-    Result := False
+    if ( nValue >= nBeg ) and ( nValue <= nEnd ) then:
+        Result := True
+    else:
+        Result := False
+{ IsRangeNum }
 
-end; { IsRangeNum }
-
-{--------------------------------------------------------------------} 
-{ Return True, if cInt really integer                                }  
 {--------------------------------------------------------------------}
-function frValidInt(cInt :String) :Boolean;
-begin
+{ Return True, if cInt really integer                                }
+{--------------------------------------------------------------------}
+function frValidInt ( cInt : String ) : Boolean:
 
- Result := True;
- try
-   StrToInt(cInt);
- except
-   Result := False;
- end; { try }
+    Result := True
+    try:
+        StrToInt ( cInt )
+    except:
+        Result := False
+    { try }
 
-end; { ValidInt }
+{ ValidInt }
 
 {--------------------------------------------------------------------}
 { Return True, if cFlt really float                                  }
 {--------------------------------------------------------------------}
-function frValidFloat(cFlt :String) :Boolean;
-begin
+function frValidFloat ( cFlt : String ) : Boolean:
 
- Result := True;
- try
-   StrToFloat(cFlt);
- except
-   Result := False;
- end; { try }
+    Result := True
+    try:
+        StrToFloat ( cFlt )
+    except:
+        Result := False
+    { try }
 
-end; { frValidFloat }
+{ frValidFloat }
 
 {--------------------------------------------------------------------}
 { Convert string into Float.                                         }
 {--------------------------------------------------------------------}
-function frStrToFloatDef(cFlt:String; nFltDef :Extended) :Extended;
-begin
+function frStrToFloatDef ( cFlt : String ; nFltDef : Extended ) : Extended:
 
- try
-   Result := StrToFloat(cFlt);
- except
-   Result := nFltDef;
- end; { try }
+    try:
+        Result := StrToFloat ( cFlt )
+    except:
+        Result := nFltDef
+    { try }
 
-end; { frStrToFloatDef }
+{ frStrToFloatDef }
 
 end.

@@ -741,7 +741,9 @@ msgid "Packager Units Directory"
 msgstr "Directorio Packager Units"
 
 #: codetoolsstrconsts.ctspointhintprocstartat
-msgid ".  Hint: proc start at "
+#, fuzzy
+#| msgid ".  Hint: proc start at "
+msgid ". Hint: proc start at "
 msgstr ".  Sugerencia: proc inicia desde "
 
 #: codetoolsstrconsts.ctspointstartat

@@ -24,53 +24,50 @@
 Detailed description of the Unit.
 }
 
-unit Toolwin;
+unit Toolwin
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$ifdef Trace}
-  {$ASSERTIONS ON}
+{$ASSERTIONS ON}
 {$endif}
 
-uses
-  Classes, SysUtils,
-  // LCL
-  LCLType, LCLIntf, Controls, Graphics, StdCtrls,
-  // LazUtils
-  GraphType;
+// LCL
+// LazUtils
+uses Classes , SysUtils , LCLType , LCLIntf , Controls , Graphics , StdCtrls , GraphType
 
 type
 
-  { TToolWindow }
+    { TToolWindow }
 
-  TEdgeBorder = (ebLeft, ebTop, ebRight, ebBottom);
-  TEdgeBorders = set of TEdgeBorder;
+    TEdgeBorder = ( ebLeft , ebTop , ebRight , ebBottom )
+    TEdgeBorders = set of TEdgeBorder
 
-  TEdgeStyle = (esNone, esRaised, esLowered);
+    TEdgeStyle = ( esNone , esRaised , esLowered )
 
-  TToolWindow = class(TCustomControl)
-  private
-    FEdgeBorders: TEdgeBorders;
-    FEdgeInner: TEdgeStyle;
-    FEdgeOuter: TEdgeStyle;
-    procedure SetEdgeBorders(Value: TEdgeBorders);
-    procedure SetEdgeInner(Value: TEdgeStyle);
-    procedure SetEdgeOuter(Value: TEdgeStyle);
-  protected
-    FUpdateCount: Integer;
-    procedure AdjustClientRect(var ARect: TRect); override;
-    procedure Paint; override;
-  public
-    constructor Create(TheOwner: TComponent); override;
-    procedure BeginUpdate; virtual;
-    procedure EndUpdate; virtual;
-  public
-    property EdgeBorders: TEdgeBorders read FEdgeBorders write SetEdgeBorders default [ebLeft, ebTop, ebRight, ebBottom];
-    property EdgeInner: TEdgeStyle read FEdgeInner write SetEdgeInner default esRaised;
-    property EdgeOuter: TEdgeStyle read FEdgeOuter write SetEdgeOuter default esLowered;
-  end;
+    TToolWindow = class ( TCustomControl ):
+        private
+        FEdgeBorders : TEdgeBorders
+        FEdgeInner : TEdgeStyle
+        FEdgeOuter : TEdgeStyle
+        procedure SetEdgeBorders ( Value : TEdgeBorders )
+        procedure SetEdgeInner ( Value : TEdgeStyle )
+        procedure SetEdgeOuter ( Value : TEdgeStyle )
+        protected
+        FUpdateCount : Integer
+        procedure AdjustClientRect ( var ARect : TRect ); override;
+        procedure Paint; override;
+        public
+        constructor Create ( TheOwner : TComponent ); override;
+        procedure BeginUpdate; virtual;
+        procedure EndUpdate; virtual;
+        public
+        property EdgeBorders : TEdgeBorders read FEdgeBorders write SetEdgeBorders default [ ebLeft , ebTop , ebRight , ebBottom ]
+        property EdgeInner : TEdgeStyle read FEdgeInner write SetEdgeInner default esRaised
+        property EdgeOuter : TEdgeStyle read FEdgeOuter write SetEdgeOuter default esLowered
 
 implementation
 

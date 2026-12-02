@@ -2,23 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lazdatadict;
+unit lazdatadict
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  frmconfprojdatadict, idedatadict, reglazdatadict, frmconfdatadict, 
-  frmSelectCodeGenerator, fpcodegenerator, frmBaseConfigCodeGenerator, 
-  frmgeneratedcode, ldd_consts, LazarusPackageIntf;
+uses frmconfprojdatadict , idedatadict , reglazdatadict , frmconfdatadict , frmSelectCodeGenerator , fpcodegenerator , frmBaseConfigCodeGenerator , frmgeneratedcode , ldd_consts , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('reglazdatadict', @reglazdatadict.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'reglazdatadict' , @ reglazdatadict . Register )
 
 initialization
-  RegisterPackage('lazdatadict', @Register);
+RegisterPackage ( 'lazdatadict' , @ Register )
 end.

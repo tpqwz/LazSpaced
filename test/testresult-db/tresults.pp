@@ -12,68 +12,44 @@
 {$mode objfpc}
 {$h+}
 
-unit tresults;
+unit tresults
 
 interface
 
-uses
-  teststr;
+uses teststr
 
+type
+    TTestStatus = ( stOK , stFailed , stError , stIgnored )
 
-Type
-  TTestStatus = (
-  stOK,
-  stFailed,
-  stError,
-  stIgnored
-  );
+const
+    FirstStatus = low ( TTestStatus )
+    LastStatus = high ( TTestStatus )
 
+    // stOK
+    // stFailed
+    // stError
+    // stIgnored
+    TestOK : Array [ TTestStatus ] of Boolean = ( True , False , False , False )
 
-Const
-  FirstStatus = low(TTestStatus);
-  LastStatus = high(TTestStatus);
+    // stOK
+    // stFailed
+    // stError
+    // stIgnored
+    TestSkipped : Array [ TTestStatus ] of Boolean = ( False , False , False , True )
 
-  TestOK : Array[TTestStatus] of Boolean = (
-    True,  // stOK
-    False, // stFailed
-    False, // stError
-    False  // stIgnored
-  );
+    StatusText : Array [ TTestStatus ] of String = ( success , failed , error , skipped )
 
-  TestSkipped : Array[TTestStatus] of Boolean = (
-    False,  // stOK
-    False, // stFailed
-    False, // stError
-    True  // stIgnored
-  );
+    SQLField : Array [ TTestStatus ] of String = ( 'TU_OK' , 'TU_FAILED' , 'TU_ERROR' , 'TU_SKIPPED' )
 
-  StatusText : Array[TTestStatus] of String = (
-    success,
-    failed,
-    error,
-    skipped
-  );
-
-  SQLField : Array[TTestStatus] of String = (
-    'TU_OK',
-    'TU_FAILED',
-    'TU_ERROR',
-    'TU_SKIPPED'
-  );
-
-
-function GetTestStatus(AStatusText: string): TTestStatus;
+function GetTestStatus ( AStatusText : string ) : TTestStatus
 
 implementation
 
-function GetTestStatus(AStatusText: string): TTestStatus;
-var
-  TS: TTestStatus;
-begin
-  for TS := FirstStatus to LastStatus do
-    if StatusText[TS]=AStatusText then
-      exit(TS);
-end;
+function GetTestStatus ( AStatusText : string ) : TTestStatus:
+    var
+        TS : TTestStatus
+    for TS := FirstStatus to LastStatus do:
+        if StatusText [ TS ] = AStatusText then:
+            exit ( TS )
 
 end.
-

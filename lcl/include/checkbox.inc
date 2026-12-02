@@ -16,12 +16,10 @@
 
 { TCheckBox }
 
-constructor TCheckBox.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-  fCompStyle := csCheckbox;
-  TabStop := True;
-  AutoSize := True;
-  //FState := cbUnchecked;
-  //FAllowGrayed := false;
-end;
+constructor TCheckBox . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
+    fCompStyle := csCheckbox
+    TabStop := True
+    AutoSize := True
+    //FState := cbUnchecked;
+    //FAllowGrayed := false;

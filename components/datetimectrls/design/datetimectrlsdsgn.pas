@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit DateTimeCtrlsDsgn;
+unit DateTimeCtrlsDsgn
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  DateTimeControlsReg, DateTimePickerPropEdit, LazarusPackageIntf;
+uses DateTimeControlsReg , DateTimePickerPropEdit , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('DateTimeControlsReg', @DateTimeControlsReg.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'DateTimeControlsReg' , @ DateTimeControlsReg . Register )
 
 initialization
-  RegisterPackage('DateTimeCtrlsDsgn', @Register);
+RegisterPackage ( 'DateTimeCtrlsDsgn' , @ Register )
 end.

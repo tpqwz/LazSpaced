@@ -1,44 +1,35 @@
-unit LCLExceptionStackTrace;
+unit LCLExceptionStackTrace
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, LazLoggerBase, Forms;
+uses SysUtils , LazLoggerBase , Forms
 
 implementation
 
 type
-  TEventContainer = class
-  public
-    procedure HandleApplicationException(Sender: TObject; E: Exception);
-  end;
+    TEventContainer = class:
+        public
+        procedure HandleApplicationException ( Sender : TObject ; E : Exception )
 
-{ TEventContainer }
+    { TEventContainer }
 
-procedure TEventContainer.HandleApplicationException(Sender: TObject;
-  E: Exception);
-begin
-  if not (E is EAbort) then
-  begin
-    DebugLn('TApplication.HandleException: ',E.ClassName);
-    DebugLn(E.Message);
-    DumpExceptionBackTrace;
-    Application.ShowException(E);
-  end;
-end;
+procedure TEventContainer . HandleApplicationException ( Sender : TObject ; E : Exception ):
+    if not ( E is EAbort ) then:
+        DebugLn ( 'TApplication.HandleException: ' , E . ClassName )
+        DebugLn ( E . Message )
+        DumpExceptionBackTrace
+        Application . ShowException ( E )
 
-procedure HandleOnShowException(Msg: ShortString);
-begin
-  DebugLn('TApplication.HandleException: Strange Exception');
-  DebugLn(Msg);
-  DumpExceptionBackTrace;
-end;
+procedure HandleOnShowException ( Msg : ShortString ):
+    DebugLn ( 'TApplication.HandleException: Strange Exception' )
+    DebugLn ( Msg )
+    DumpExceptionBackTrace
 
 initialization
-  SysUtils.OnShowException := @HandleOnShowException;
-  Application.OnException := @TEventContainer(nil).HandleApplicationException;
+SysUtils . OnShowException := @ HandleOnShowException
+Application . OnException := @ TEventContainer ( nil ) . HandleApplicationException
 
 end.
-

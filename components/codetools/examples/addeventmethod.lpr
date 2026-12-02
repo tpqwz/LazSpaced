@@ -23,35 +23,29 @@
   Abstract:
     Demonstrating how to add a method to a class and extending the uses section.
 }
-program AddEventMethod;
+program AddEventMethod:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils, CodeCache, CodeToolManager;
-  
-const
-  ConfigFilename = 'codetools.config';
-var
-  Filename: string;
-  Code: TCodeBuffer;
-begin
-  CodeToolBoss.SimpleInit(ConfigFilename);
+    uses Classes , SysUtils , CodeCache , CodeToolManager
 
-  // load the file
-  Filename:=ExpandFileName('scanexamples/addeventexample.pas');
-  Code:=CodeToolBoss.LoadFile(Filename,false,false);
-  if Code=nil then
-    raise Exception.Create('loading failed '+Filename);
+    const
+        ConfigFilename = 'codetools.config'
+    var
+        Filename : string
+        Code : TCodeBuffer
+    CodeToolBoss . SimpleInit ( ConfigFilename )
 
-  // Example 1: add a method compatible to TNotifyEvent
-  if CodeToolBoss.CreatePublishedMethod(Code,'TForm1','NewMethod',
-    typeinfo(TNotifyEvent),false,'Classes') then
-  begin
-    writeln('Method added: ');
-    writeln(Code.Source);
-  end else begin
-    raise Exception.Create('Adding method failed');
-  end;
-end.
+    // load the file
+    Filename := ExpandFileName ( 'scanexamples/addeventexample.pas' )
+    Code := CodeToolBoss . LoadFile ( Filename , false , false )
+    if Code = nil then:
+        raise Exception . Create ( 'loading failed ' + Filename )
 
+    // Example 1: add a method compatible to TNotifyEvent
+    if CodeToolBoss . CreatePublishedMethod ( Code , 'TForm1' , 'NewMethod' , typeinfo ( TNotifyEvent ) , false , 'Classes' ) then:
+        writeln ( 'Method added: ' )
+        writeln ( Code . Source )
+    else:
+        raise Exception . Create ( 'Adding method failed' )

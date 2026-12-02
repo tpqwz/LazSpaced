@@ -1,25 +1,22 @@
-unit regchatctrls;
+unit regchatctrls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Graphics, chatcontrol, typingindicator, propedits, GraphPropEdits, PropEditUtils;
+uses Classes , SysUtils , Graphics , chatcontrol , typingindicator , propedits , GraphPropEdits , PropEditUtils
 
-procedure register;
+procedure register
 
 implementation
 
-uses lresources;
+uses lresources
 
-procedure register;
-begin
-  RegisterComponents('Misc',[TChatControl,TTypingIndicator]);
-  RegisterPropertyEditor(TypeInfo(String),TChatControl,'MonoFontName',TFontNamePropertyEditor);
-end;
+procedure register:
+    RegisterComponents ( 'Misc' , [ TChatControl , TTypingIndicator ] )
+    RegisterPropertyEditor ( TypeInfo ( String ) , TChatControl , 'MonoFontName' , TFontNamePropertyEditor )
 
 initialization
 {$i chatctrls.inc}
 end.
-

@@ -5,125 +5,79 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program image_perspective ;
-{$mode Delphi}
+program image_perspective:
+    {$mode Delphi}
 
-uses
- Math ,SysUtils ,
+    uses Math , SysUtils , agg_basics , agg_platform_support , agg_color , agg_pixfmt , agg_pixfmt_rgba , agg_ctrl , agg_rbox_ctrl , agg_rendering_buffer , agg_renderer_base , agg_renderer_scanline , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_u , agg_render_scanlines , agg_path_storage , agg_conv_transform , agg_conv_stroke , agg_trans_affine , agg_trans_bilinear , agg_trans_perspective , agg_span_interpolator_linear , agg_span_interpolator_trans , agg_span_subdiv_adaptor , agg_span_image_filter , agg_span_image_filter_rgba , agg_span_allocator , agg_image_filters , agg_gsv_text , interactive_polygon_ , file_utils_
 
- agg_basics ,
- agg_platform_support ,
+    {$I agg_mode.inc }
 
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgba ,
+    const
+        flip_y = true
 
- agg_ctrl ,
- agg_rbox_ctrl ,
+    var
+        g_x1 , g_y1 , g_x2 , g_y2 : double
 
- agg_rendering_buffer ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_u ,
- agg_render_scanlines ,
+        g_rasterizer : rasterizer_scanline_aa
+        g_scanline : scanline_u8
 
- agg_path_storage ,
- agg_conv_transform ,
- agg_conv_stroke ,
- agg_trans_affine ,
- agg_trans_bilinear ,
- agg_trans_perspective ,
- agg_span_interpolator_linear ,
- agg_span_interpolator_trans ,
- agg_span_subdiv_adaptor ,
- agg_span_image_filter ,
- agg_span_image_filter_rgba ,
- agg_span_allocator ,
- agg_image_filters ,
- agg_gsv_text ,
- interactive_polygon_ ,
- file_utils_ ;
+    type
+        the_application = object ( platform_support ):
+            m_quad : interactive_polygon
+            m_trans_type : rbox_ctrl
 
-{$I agg_mode.inc }
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-const
- flip_y = true;
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_up ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
-var
- g_x1 ,
- g_y1 ,
- g_x2 ,
- g_y2 : double;
+        { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
- g_rasterizer : rasterizer_scanline_aa;
- g_scanline   : scanline_u8;
+        m_quad . Construct ( 4 , 5.0 )
+        m_trans_type . Construct ( 420 , 5.0 , 420 + 170.0 , 70.0 , not flip_y_ )
 
-type
- the_application = object(platform_support )
-   m_quad       : interactive_polygon;
-   m_trans_type : rbox_ctrl;
+        m_trans_type . add_item ( 'Affine Parallelogram' )
+        m_trans_type . add_item ( 'Bilinear' )
+        m_trans_type . add_item ( 'Perspective' )
+        m_trans_type . cur_item_ ( 2 )
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+        add_ctrl ( @ m_trans_type )
 
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_up  (x ,y : int; flags : unsigned ); virtual;
+        m_quad . Destruct
+        m_trans_type . Destruct
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+    { ON_INIT }
+    procedure the_application . on_init:
+        var
+            x1 , y1 , x2 , y2 , dx , dy : double
 
-  end;
+        g_x1 := 0.0
+        g_y1 := 0.0
+        g_x2 := rbuf_img ( 0 ) . _width
+        g_y2 := rbuf_img ( 0 ) . _height
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+        x1 := g_x1
+        // * 100.0;
+        y1 := g_y1
+        // * 100.0;
+        x2 := g_x2
+        // * 100.0;
+        y2 := g_y2
+        // * 100.0;
 
- m_quad.Construct      (4 ,5.0 );
- m_trans_type.Construct(420 ,5.0 ,420 + 170.0 ,70.0 ,not flip_y_ );
-
- m_trans_type.add_item ('Affine Parallelogram' );
- m_trans_type.add_item ('Bilinear' );
- m_trans_type.add_item ('Perspective' );
- m_trans_type.cur_item_(2 );
-
- add_ctrl(@m_trans_type );
-
-end;
-
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
-
- m_quad.Destruct;
- m_trans_type.Destruct;
-
-end;
-
-{ ON_INIT }
-procedure the_application.on_init;
-var
- x1 ,y1 ,x2 ,y2 ,dx ,dy : double;
-
-begin
- g_x1:=0.0;
- g_y1:=0.0;
- g_x2:=rbuf_img(0 )._width;
- g_y2:=rbuf_img(0 )._height;
-
- x1:=g_x1;// * 100.0;
- y1:=g_y1;// * 100.0;
- x2:=g_x2;// * 100.0;
- y2:=g_y2;// * 100.0;
-
- dx:=_width  / 2.0 - (x2 - x1 ) / 2.0;
- dy:=_height / 2.0 - (y2 - y1 ) / 2.0;
+        dx := _width / 2.0 - ( x2 - x1 ) / 2.0
+        dy := _height / 2.0 - ( y2 - y1 ) / 2.0
 
 { m_quad.xn_ptr(0 )^:=Floor(x1 + dx + 50 );
  m_quad.yn_ptr(0 )^:=Floor(y1 + dy + 50 );

@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit xmlresource;
+unit xmlresource
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  xmlresourcefile, LazarusPackageIntf;
+uses xmlresourcefile , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('xmlresourcefile', @xmlresourcefile.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'xmlresourcefile' , @ xmlresourcefile . Register )
 
 initialization
-  RegisterPackage('xmlresource', @Register);
+RegisterPackage ( 'xmlresource' , @ Register )
 end.

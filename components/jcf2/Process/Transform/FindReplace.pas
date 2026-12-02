@@ -1,4 +1,4 @@
-unit FindReplace;
+unit FindReplace
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,77 +29,59 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils,
-  SwitchableVisitor;
+uses SysUtils , SwitchableVisitor
 
 type
-  TFindReplace = class(TSwitchableVisitor)
-  private
-    fiCount: integer;
+    TFindReplace = class ( TSwitchableVisitor ):
+        private
+        fiCount : integer
 
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-    function FinalSummary(out psMessage: string): boolean; override;
-
-  end;
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
+        function FinalSummary ( out psMessage : string ) : boolean; override;
 
 implementation
 
-uses
-  { local }
-  JcfSettings,
-  SourceToken,
-  FormatFlags,
-  jcfbaseConsts;
+{ local }
+uses JcfSettings , SourceToken , FormatFlags , jcfbaseConsts
 
 { TFindReplace }
 
-constructor TFindReplace.Create;
-begin
-  inherited;
-  fiCount := 0;
+constructor TFindReplace . Create:
+    inherited
+    fiCount := 0
 
-  FormatFlags := FormatFlags + [eFindReplace];
-end;
+    FormatFlags := FormatFlags + [ eFindReplace ]
 
-function TFindReplace.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Replace.Enabled;
-end;
+function TFindReplace . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Replace . Enabled
 
-function TFindReplace.FinalSummary(out psMessage: string): boolean;
-begin
-  Result := (fiCount > 0);
-  if Result then
-    psMessage := Format(lisMsgReplaceChangesWereMade, [fiCount])
-  else
-    psMessage := '';
-end;
+function TFindReplace . FinalSummary ( out psMessage : string ) : boolean:
+    Result := ( fiCount > 0 )
+    if Result then:
+        psMessage := Format ( lisMsgReplaceChangesWereMade , [ fiCount ] )
+    else:
+        psMessage := ''
 
+function TFindReplace . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+    Result := False
 
-function TFindReplace.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-begin
-  Result := False;
+    if pcNode = nil then:
+        exit
+    lcSourceToken := TSourceToken ( pcNode )
 
-  if pcNode = nil then
-    exit;
-  lcSourceToken := TSourceToken(pcNode);
+    if lcSourceToken . SourceCode = '' then:
+        exit
 
-  if lcSourceToken.SourceCode = '' then
-    exit;
+    if not FormattingSettings . Replace . HasWord ( lcSourceToken . SourceCode ) then:
+        exit
 
-  if not FormattingSettings.Replace.HasWord(lcSourceToken.SourceCode) then
-    exit;
-
-  lcSourceToken.SourceCode := FormattingSettings.Replace.Replace(lcSourceToken.SourceCode);
-  Inc(fiCount);
-end;
+    lcSourceToken . SourceCode := FormattingSettings . Replace . Replace ( lcSourceToken . SourceCode )
+    Inc ( fiCount )
 
 end.

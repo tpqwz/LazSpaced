@@ -17,48 +17,46 @@
   to the Free Software Foundation, Inc., 51 Franklin Street - Fifth Floor,
   Boston, MA 02110-1335, USA.
 }
-unit frmnewinteger;
+unit frmnewinteger
 
 {$mode objfpc}
 
 interface
 
-uses
-  SysUtils, Forms, Controls, Dialogs, ButtonPanel, StdCtrls, ExtCtrls, fpjson;
+uses SysUtils , Forms , Controls , Dialogs , ButtonPanel , StdCtrls , ExtCtrls , fpjson
 
 type
 
-  { TNewNumberForm }
+    { TNewNumberForm }
 
-  TNewNumberForm = class(TForm)
-    BPNewNumber: TButtonPanel;
-    EName: TEdit;
-    EValue: TEdit;
-    Label1: TLabel;
-    Label2: TLabel;
-    RGType: TRadioGroup;
-    procedure FormCloseQuery(Sender: TObject; var CanClose: boolean);
-  private
-    function GetAllowName: Boolean;
-    function GetAsFloat: Double;
-    function GetAsInt64: Integer;
-    function GetAsInteger: Integer;
-    function GetMemberName: String;
-    function GetNumberType: TJSONNumberType;
-    procedure SetAllowName(const AValue: Boolean);
-    procedure SetMemberName(const AValue: String);
-    procedure SetNumberType(const AValue: TJSONNumberType);
-  public
-    Property AllowName:  Boolean Read GetAllowName Write SetAllowName;
-    Property MemberName : String Read GetMemberName Write SetMemberName;
-    Property NumberType : TJSONNumberType Read GetNumberType Write SetNumberType;
-    Property AsInteger : Integer Read GetAsInteger;
-    Property AsInt64 : Integer Read GetAsInt64;
-    Property AsFLoat : Double Read GetAsFloat;
-  end;
+    TNewNumberForm = class ( TForm ):
+        BPNewNumber : TButtonPanel
+        EName : TEdit
+        EValue : TEdit
+        Label1 : TLabel
+        Label2 : TLabel
+        RGType : TRadioGroup
+        procedure FormCloseQuery ( Sender : TObject ; var CanClose : boolean )
+        private
+        function GetAllowName : Boolean
+        function GetAsFloat : Double
+        function GetAsInt64 : Integer
+        function GetAsInteger : Integer
+        function GetMemberName : String
+        function GetNumberType : TJSONNumberType
+        procedure SetAllowName ( const AValue : Boolean )
+        procedure SetMemberName ( const AValue : String )
+        procedure SetNumberType ( const AValue : TJSONNumberType )
+        public
+        Property AllowName : Boolean Read GetAllowName Write SetAllowName
+        Property MemberName : String Read GetMemberName Write SetMemberName
+        Property NumberType : TJSONNumberType Read GetNumberType Write SetNumberType
+        Property AsInteger : Integer Read GetAsInteger
+        Property AsInt64 : Integer Read GetAsInt64
+        Property AsFLoat : Double Read GetAsFloat
 
 var
-  NewNumberForm: TNewNumberForm;
+    NewNumberForm : TNewNumberForm
 
 implementation
 
@@ -66,67 +64,46 @@ implementation
 
 { TNewNumberForm }
 
-procedure TNewNumberForm.FormCloseQuery(Sender: TObject; var CanClose: boolean);
-begin
-  CanClose:=(ModalResult<>mrOK);
-  If not CanClose then
-    try
-      Case NumberType of
-        ntFloat : GetAsFloat;
-        ntInteger : GetAsInteger;
-        ntInt64 : GetAsInt64;
-      end;
-      CanClose:=(Not AllowName) or (EName.Text<>'');
-    except
-      on E : Exception do
-        ShowMessage(E.Message)
-    end;
-end;
+procedure TNewNumberForm . FormCloseQuery ( Sender : TObject ; var CanClose : boolean ):
+    CanClose := ( ModalResult <> mrOK )
+    If not CanClose then:
+        try:
+            Case NumberType of:
+                ntFloat:
+                    GetAsFloat
+                ntInteger:
+                    GetAsInteger
+                ntInt64:
+                    GetAsInt64
+            CanClose := ( Not AllowName ) or ( EName . Text <> '' )
+        except:
+            on E : Exception do ShowMessage ( E . Message )
 
-function TNewNumberForm.GetAllowName: Boolean;
-begin
-  Result:=EName.Enabled;
-end;
+function TNewNumberForm . GetAllowName : Boolean:
+    Result := EName . Enabled
 
-function TNewNumberForm.GetAsFloat: Double;
-begin
-  Result:=StrToFloat(EValue.Text);
-end;
+function TNewNumberForm . GetAsFloat : Double:
+    Result := StrToFloat ( EValue . Text )
 
-function TNewNumberForm.GetAsInt64: Integer;
-begin
-  Result:=StrToInt64(EValue.Text);
-end;
+function TNewNumberForm . GetAsInt64 : Integer:
+    Result := StrToInt64 ( EValue . Text )
 
-function TNewNumberForm.GetAsInteger: Integer;
-begin
-  Result:=StrToInt(EValue.Text);
-end;
+function TNewNumberForm . GetAsInteger : Integer:
+    Result := StrToInt ( EValue . Text )
 
-function TNewNumberForm.GetMemberName: String;
-begin
-  Result:=EName.Text;
-end;
+function TNewNumberForm . GetMemberName : String:
+    Result := EName . Text
 
-function TNewNumberForm.GetNumberType: TJSONNumberType;
-begin
-  Result:=TJSONNumberType(RGType.ItemIndex);
-end;
+function TNewNumberForm . GetNumberType : TJSONNumberType:
+    Result := TJSONNumberType ( RGType . ItemIndex )
 
-procedure TNewNumberForm.SetAllowName(const AValue: Boolean);
-begin
-  EName.Enabled:=AValue;
-end;
+procedure TNewNumberForm . SetAllowName ( const AValue : Boolean ):
+    EName . Enabled := AValue
 
-procedure TNewNumberForm.SetMemberName(const AValue: String);
-begin
-  EName.Text:=AValue;
-end;
+procedure TNewNumberForm . SetMemberName ( const AValue : String ):
+    EName . Text := AValue
 
-procedure TNewNumberForm.SetNumberType(const AValue: TJSONNumberType);
-begin
-  RGType.ItemIndex:=Ord(Avalue);
-end;
+procedure TNewNumberForm . SetNumberType ( const AValue : TJSONNumberType ):
+    RGType . ItemIndex := Ord ( Avalue )
 
 end.
-

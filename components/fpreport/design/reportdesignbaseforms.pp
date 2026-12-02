@@ -13,179 +13,154 @@
 
  **********************************************************************}
 
-unit reportdesignbaseforms;
+unit reportdesignbaseforms
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, fpreport, forms, db, fpreportdesignobjectlist,
-  fpreportdata;
+uses Classes , SysUtils , fpreport , forms , db , fpreportdesignobjectlist , fpreportdata
 
-Type
-  { TReportEditorForm }
+type
+    { TReportEditorForm }
 
-  TBaseReportEditorForm = Class(TForm)
-  private
-    FReport: TFPCustomReport;
-  Protected
-    procedure SetReport(AValue: TFPCustomReport); virtual;
-  Public
-    Property Report : TFPCustomReport Read FReport Write SetReport;
-  end;
-  TBaseReportEditorFormClass = class of TBaseReportEditorForm;
+    TBaseReportEditorForm = Class ( TForm ):
+        private
+        FReport : TFPCustomReport
+        protected
+        procedure SetReport ( AValue : TFPCustomReport ); virtual;
+        public
+        Property Report : TFPCustomReport Read FReport Write SetReport
+    TBaseReportEditorFormClass = class of TBaseReportEditorForm
 
+    TBaseReportResizeForm = Class ( TBaseReportEditorForm ):
+        protected
+        function GetH : TSizeAdjust; virtual; abstract;
+        function GetHS : TFPReportUnits; virtual; abstract;
+        function GetV : TSizeAdjust; virtual; abstract;
+        function GetVS : TFPReportUnits; virtual; abstract;
+        procedure SetH ( AValue : TSizeAdjust ); virtual; abstract;
+        procedure SetHS ( AValue : TFPReportUnits ); virtual; abstract;
+        procedure SetV ( AValue : TSizeAdjust ); virtual; abstract;
+        procedure SetVS ( AValue : TFPReportUnits ); virtual; abstract;
+        public
+        Property Horizontal : TSizeAdjust Read GetH Write SetH
+        Property Vertical : TSizeAdjust Read GetV Write SetV
+        Property HorizontalSize : TFPReportUnits Read GetHS Write SetHS
+        Property VerticalSize : TFPReportUnits Read GetVS Write SetVS
+    TBaseReportResizeFormClass = Class of TBaseReportResizeForm
 
-  TBaseReportResizeForm = Class(TBaseReportEditorForm)
-  Protected
-    function GetH: TSizeAdjust; virtual; abstract;
-    function GetHS: TFPReportUnits; virtual; abstract;
-    function GetV: TSizeAdjust; virtual; abstract;
-    function GetVS: TFPReportUnits; virtual; abstract;
-    procedure SetH(AValue: TSizeAdjust); virtual; abstract;
-    procedure SetHS(AValue: TFPReportUnits);virtual; abstract;
-    procedure SetV(AValue: TSizeAdjust);virtual; abstract;
-    procedure SetVS(AValue: TFPReportUnits);virtual; abstract;
-  public
-    Property Horizontal : TSizeAdjust Read GetH Write SetH;
-    Property Vertical : TSizeAdjust Read GetV Write SetV;
-    Property HorizontalSize : TFPReportUnits Read GetHS Write SetHS;
-    Property VerticalSize : TFPReportUnits Read GetVS Write SetVS;
-  end;
-  TBaseReportResizeFormClass = Class of TBaseReportResizeForm;
+    TBaseReportAlignForm = Class ( TBaseReportEditorForm ):
+        protected
+        function GetH : THAlignAction; virtual; abstract;
+        function GetV : TVAlignAction; virtual; abstract;
+        procedure SetH ( AValue : THAlignAction ); virtual; abstract;
+        procedure SetV ( AValue : TVAlignAction ); virtual; abstract;
+        public
+        Property Horizontal : THAlignAction Read GetH Write SetH
+        Property Vertical : TVAlignAction Read GetV Write SetV
+    TBaseReportAlignFormClass = class of TBaseReportAlignForm
 
-  TBaseReportAlignForm = Class(TBaseReportEditorForm)
-  Protected
-    function GetH: THAlignAction; virtual; abstract;
-    function GetV: TVAlignAction; virtual; abstract;
-    procedure SetH(AValue: THAlignAction); virtual; abstract;
-    procedure SetV(AValue: TVAlignAction); virtual; abstract;
-  public
-    Property Horizontal : THAlignAction Read GetH Write SetH;
-    Property Vertical : TVAlignAction Read GetV Write SetV;
-  end;
-  TBaseReportAlignFormClass = class of TBaseReportAlignForm;
+    { TReportDataForm }
 
-  { TReportDataForm }
+    { TBaseReportDataForm }
 
-  { TBaseReportDataForm }
+    TBaseReportDataForm = Class ( TBaseReportEditorForm ):
+        private
+        FData : TFPReportDataDefinitions
+        protected
+        procedure SetData ( AValue : TFPReportDataDefinitions ); virtual;
+        public
+        Constructor Create ( AOwner : TComponent ); override;
+        Destructor Destroy; override;
+        Property Data : TFPReportDataDefinitions Read FData Write SetData
+    TBaseReportDataFormClass = Class of TBaseReportDataForm
 
-  TBaseReportDataForm = Class(TBaseReportEditorForm)
-  private
-    FData: TFPReportDataDefinitions;
-  Protected
-    procedure SetData(AValue: TFPReportDataDefinitions); virtual;
-  public
-    Constructor Create(AOwner: TComponent); override;
-    Destructor Destroy; override;
-    Property Data : TFPReportDataDefinitions Read FData Write SetData;
-  end;
-  TBaseReportDataFormClass = Class of TBaseReportDataForm;
+    { TBaseReportDataPreviewForm }
 
-  { TBaseReportDataPreviewForm }
+    TBaseReportDataPreviewForm = class ( TBaseReportEditorForm ):
+        private
+        FDataset : TDataset
+        protected
+        procedure SetDataSet ( AValue : TDataset ); virtual;
+        public
+        Property PreviewDataset : TDataset Read FDataset Write SetDataSet
+    TBaseReportDataPreviewFormClass = class of TBaseReportDataPreviewForm
 
-  TBaseReportDataPreviewForm = class (TBaseReportEditorForm)
-  Private
-    FDataset: TDataset;
-  Protected
-    procedure SetDataSet(AValue: TDataset); virtual;
-  public
-    Property PreviewDataset : TDataset Read FDataset Write SetDataSet;
-  end;
-  TBaseReportDataPreviewFormClass = class of TBaseReportDataPreviewForm;
+    { TBaseReportVariablesForm }
 
-  { TBaseReportVariablesForm }
+    TBaseReportVariablesForm = class ( TBaseReportEditorForm ):
+        private
+        FVariables : TFPReportVariables
+        protected
+        procedure SetVariables ( AValue : TFPReportVariables ); virtual;
+        function CreateVariables : TFPReportVariables; virtual;
+        public
+        Constructor Create ( AOwner : TComponent ); override;
+        Destructor Destroy; override;
+        Property Variables : TFPReportVariables Read FVariables Write SetVariables
+    TBaseReportVariablesFormClass = Class of TBaseReportVariablesForm
 
-  TBaseReportVariablesForm = class(TBaseReportEditorForm)
-  private
-    FVariables: TFPReportVariables;
-  Protected
-    procedure SetVariables(AValue: TFPReportVariables); virtual;
-    function CreateVariables: TFPReportVariables; virtual;
-  public
-    Constructor Create(AOwner : TComponent); override;
-    Destructor Destroy; override;
-    Property Variables : TFPReportVariables Read FVariables Write SetVariables;
-  end;
-  TBaseReportVariablesFormClass = Class of TBaseReportVariablesForm;
+    TBaseImportReportForm = Class ( TForm ):
+        public
+        Procedure Log ( Const Msg : String ); virtual; abstract;
+    TBaseImportReportFormClass = Class of TBaseImportReportForm
 
-  TBaseImportReportForm = Class(TForm)
-  Public
-    Procedure Log(Const Msg : String); virtual; abstract;
-  end;
-  TBaseImportReportFormClass = Class of TBaseImportReportForm;
-
-Var
-  ReportDataFormClass : TBaseReportDataFormClass;
-  ReportResizeFormClass : TBaseReportResizeFormClass;
-  ReportAlignFormClass : TBaseReportAlignFormClass;
-  ReportDataPreviewClass : TBaseReportDataPreviewFormClass;
-  ReportVariablesFormClass : TBaseReportVariablesFormClass;
-  ReportPropertiesFormClass : TBaseReportEditorFormClass;
-  ReportImportFormClass : TBaseImportReportFormClass;
+var
+    ReportDataFormClass : TBaseReportDataFormClass
+    ReportResizeFormClass : TBaseReportResizeFormClass
+    ReportAlignFormClass : TBaseReportAlignFormClass
+    ReportDataPreviewClass : TBaseReportDataPreviewFormClass
+    ReportVariablesFormClass : TBaseReportVariablesFormClass
+    ReportPropertiesFormClass : TBaseReportEditorFormClass
+    ReportImportFormClass : TBaseImportReportFormClass
 
 implementation
 
 { TBaseReportVariablesForm }
 
-procedure TBaseReportVariablesForm.SetVariables(AValue: TFPReportVariables);
-begin
-  if FVariables=AValue then Exit;
-  FVariables.Assign(AValue);
-end;
+procedure TBaseReportVariablesForm . SetVariables ( AValue : TFPReportVariables ):
+    if FVariables = AValue then:
+        Exit
+    FVariables . Assign ( AValue )
 
-function TBaseReportVariablesForm.CreateVariables: TFPReportVariables;
-begin
-  Result:=TFPReportVariables.Create(Nil,TFPReportVariable);
-end;
+function TBaseReportVariablesForm . CreateVariables : TFPReportVariables:
+    Result := TFPReportVariables . Create ( Nil , TFPReportVariable )
 
-constructor TBaseReportVariablesForm.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FVariables:=CreateVariables;
-end;
+constructor TBaseReportVariablesForm . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FVariables := CreateVariables
 
-destructor TBaseReportVariablesForm.Destroy;
-begin
-  FreeAndNil(FVariables);
-  inherited Destroy;
-end;
+destructor TBaseReportVariablesForm . Destroy:
+    FreeAndNil ( FVariables )
+    inherited Destroy
 
 { TBaseReportDataPreviewForm }
 
-procedure TBaseReportDataPreviewForm.SetDataSet(AValue: TDataset);
-begin
-  FDataset:=AValue;
-end;
+procedure TBaseReportDataPreviewForm . SetDataSet ( AValue : TDataset ):
+    FDataset := AValue
 
 { TReportDataForm }
 
-procedure TBaseReportDataForm.SetData(AValue: TFPReportDataDefinitions);
-begin
-  if FData=AValue then Exit;
-  FData.Assign(AValue);
-end;
+procedure TBaseReportDataForm . SetData ( AValue : TFPReportDataDefinitions ):
+    if FData = AValue then:
+        Exit
+    FData . Assign ( AValue )
 
-constructor TBaseReportDataForm.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FData:=TFPReportDataDefinitions.Create(TFPReportDataDefinitionItem);
-end;
+constructor TBaseReportDataForm . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FData := TFPReportDataDefinitions . Create ( TFPReportDataDefinitionItem )
 
-destructor TBaseReportDataForm.Destroy;
-begin
-  FreeAndNil(FData);
-  inherited Destroy;
-end;
+destructor TBaseReportDataForm . Destroy:
+    FreeAndNil ( FData )
+    inherited Destroy
 
 { TReportEditorForm }
 
-procedure TBaseReportEditorForm.SetReport(AValue: TFPCustomReport);
-begin
-  if FReport=AValue then Exit;
-  FReport:=AValue;
-end;
+procedure TBaseReportEditorForm . SetReport ( AValue : TFPCustomReport ):
+    if FReport = AValue then:
+        Exit
+    FReport := AValue
 
 end.
-

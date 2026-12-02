@@ -1,4 +1,4 @@
-unit AllProcesses;
+unit AllProcesses
 
 { all warnings put together }
 
@@ -31,103 +31,67 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  ParseTreeNode, BaseVisitor, ConvertTypes, TreeWalker;
+uses ParseTreeNode , BaseVisitor , ConvertTypes , TreeWalker
 
 type
 
-  TAllProcesses = class(TObject)
-  private
-    fcTreeWalker: TTreeWalker;
+    TAllProcesses = class ( TObject ):
+        private
+        fcTreeWalker : TTreeWalker
 
-    fcOnMessages: TStatusMessageProc;
-    fcRoot: TParseTreeNode;
+        fcOnMessages : TStatusMessageProc
+        fcRoot : TParseTreeNode
 
-    procedure ApplyVisitorType(const pcVisitorType: TTreeNodeVisitorType); overload;
-    procedure ApplyVisitorType(const pcVisitorType: TTreeNodeVisitorType;
-      const pcFollowSet: array of TTreeNodeVisitorType); overload;
+        procedure ApplyVisitorType ( const pcVisitorType : TTreeNodeVisitorType ); overload;
+        procedure ApplyVisitorType ( const pcVisitorType : TTreeNodeVisitorType ; const pcFollowSet : array of TTreeNodeVisitorType ); overload;
+        procedure Obfuscate
 
-    procedure Obfuscate;
+        procedure ClarifySetup
+        procedure Transform
+        procedure Warnings
+        procedure Spacing
+        procedure LineBreaking
+        procedure Capitalisation
+        procedure Indent
+        procedure Align
 
-    procedure ClarifySetup;
-    procedure Transform;
-    procedure Warnings;
-    procedure Spacing;
-    procedure LineBreaking;
-    procedure Capitalisation;
-    procedure Indent;
-    procedure Align;
+        procedure OnceOffs
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Execute ( const pcRoot : TParseTreeNode )
 
-    procedure OnceOffs;
-  public
-    constructor Create;
-    destructor Destroy; override;
-
-    procedure Execute(const pcRoot: TParseTreeNode);
-
-    property OnMessage: TStatusMessageProc Read fcOnMessages Write fcOnMessages;
-  end;
+        property OnMessage : TStatusMessageProc Read fcOnMessages Write fcOnMessages
 
 implementation
 
-uses
-  SysUtils,
-  { local }
-  JcfSettings, SetClarify, VisitSetXY,
-  { once-offs }
-  //MozComment,
-  //GlobalInclude,
-  { obfuscate}
-  FixCase, RemoveComment, RemoveBlankLine, RemoveReturn, ReduceWhiteSpace,
-  RemoveConsecutiveWhiteSpace, RemoveUnneededWhiteSpace, RebreakLines, SettingsTypes,
-  { transform }
-  FindReplace, UsesClauseInsert, UsesClauseRemove, UsesClauseFindReplace,
-  RemoveEmptyComment, AddBeginEnd, AddBlockEndSemicolon, SortUses, ReplaceCOperators,
-  { warnings }
-  Warning, WarnEmptyBlock, WarnRealType, WarnAssignToFunctionName,
-  WarnCaseNoElse, WarnDestroy, WarnUnusedParam, WarnImbalancedComment,
-  { caps}
-  UnitNameCaps, SpecificWordCaps, IdentifierCaps, Capitalisation,
-  { returns }
-  ReturnChars,
-  RemoveReturnsAfterBegin, RemoveReturnsBeforeEnd,
-  PropertyOnOneLine,
-  RemoveBlankLinesAfterProcHeader, RemoveBlankLinesInVars,
-  NoReturnBefore, NoReturnAfter, ReturnBefore, ReturnAfter,
-  BlockStyles, ReturnsAfterFinalEnd,
-  RemoveConsecutiveReturns, RemoveReturnsAfter,
-  { spacing}
-  TabToSpace, SpaceToTab, MaxSpaces,
-  NoSpaceAfter, NoSpaceBefore, SingleSpaceBefore, SingleSpaceAfter,
-  SpaceBeforeColon, RemoveSpaceAtLineEnd, VisitStripEmptySpace,
-  MoveSpaceToBeforeColon,
-  {indent}
-  VisitSetNesting, Indenter, LongLineBreaker,
-  { stats }
-  BasicStats,
-  { align }
-  AlignConst, AlignVars, AlignAssign, AlignTypedef, AlignComment, AlignField,
-  IndentAsmParam, JcfUiTools;
+{ local }
+{ once-offs }
+//MozComment,
+//GlobalInclude,
+{ obfuscate}
+{ transform }
+{ warnings }
+{ caps}
+{ returns }
+{ spacing}
+{indent}
+{ stats }
+{ align }
+uses SysUtils , JcfSettings , SetClarify , VisitSetXY , FixCase , RemoveComment , RemoveBlankLine , RemoveReturn , ReduceWhiteSpace , RemoveConsecutiveWhiteSpace , RemoveUnneededWhiteSpace , RebreakLines , SettingsTypes , FindReplace , UsesClauseInsert , UsesClauseRemove , UsesClauseFindReplace , RemoveEmptyComment , AddBeginEnd , AddBlockEndSemicolon , SortUses , ReplaceCOperators , Warning , WarnEmptyBlock , WarnRealType , WarnAssignToFunctionName , WarnCaseNoElse , WarnDestroy , WarnUnusedParam , WarnImbalancedComment , UnitNameCaps , SpecificWordCaps , IdentifierCaps , Capitalisation , ReturnChars , RemoveReturnsAfterBegin , RemoveReturnsBeforeEnd , PropertyOnOneLine , RemoveBlankLinesAfterProcHeader , RemoveBlankLinesInVars , NoReturnBefore , NoReturnAfter , ReturnBefore , ReturnAfter , BlockStyles , ReturnsAfterFinalEnd , RemoveConsecutiveReturns , RemoveReturnsAfter , TabToSpace , SpaceToTab , MaxSpaces , NoSpaceAfter , NoSpaceBefore , SingleSpaceBefore , SingleSpaceAfter , SpaceBeforeColon , RemoveSpaceAtLineEnd , VisitStripEmptySpace , MoveSpaceToBeforeColon , VisitSetNesting , Indenter , LongLineBreaker , BasicStats , AlignConst , AlignVars , AlignAssign , AlignTypedef , AlignComment , AlignField , IndentAsmParam , JcfUiTools
 
-constructor TAllProcesses.Create;
-begin
-  inherited;
+constructor TAllProcesses . Create:
+    inherited
 
-  fcOnMessages := nil;
-  fcTreeWalker := TTreeWalker.Create;
-end;
+    fcOnMessages := nil
+    fcTreeWalker := TTreeWalker . Create
 
+destructor TAllProcesses . Destroy:
+    FreeAndNil ( fcTreeWalker )
+    inherited
 
-destructor TAllProcesses.Destroy;
-begin
-  FreeAndNil(fcTreeWalker);
-  inherited;
-end;
-
-procedure TAllProcesses.ApplyVisitorType(const pcVisitorType: TTreeNodeVisitorType);
-begin
-  ApplyVisitorType(pcVisitorType, []);
-end;
+procedure TAllProcesses . ApplyVisitorType ( const pcVisitorType : TTreeNodeVisitorType ):
+    ApplyVisitorType ( pcVisitorType , [ ] )
 
 { the idea behind the follow set is that
   several processes are often used after a main one.
@@ -135,208 +99,171 @@ end;
   if the main process doesn't fire due to settings, or makes no changes,
   can save time by omitting the cleanup
   }
-procedure TAllProcesses.ApplyVisitorType(const pcVisitorType: TTreeNodeVisitorType;
-  const pcFollowSet: array of TTreeNodeVisitorType);
-var
-  lc, lcFollow: TBaseTreeNodeVisitor;
-  lsMessage: string;
-  liLoop: integer;
-begin
-  Assert(fcRoot <> nil);
+procedure TAllProcesses . ApplyVisitorType ( const pcVisitorType : TTreeNodeVisitorType ; const pcFollowSet : array of TTreeNodeVisitorType ):
+    var
+        lc , lcFollow : TBaseTreeNodeVisitor
+        lsMessage : string
+        liLoop : integer
+    Assert ( fcRoot <> nil )
 
-  lc := pcVisitorType.Create;
-  try
-    if lc.IsIncludedInSettings then
-    begin
-      if lc is TWarning then
-      begin
-        (lc as TWarning).OnWarning := OnMessage;
-      end;
+    lc := pcVisitorType . Create
+    try:
+        if lc . IsIncludedInSettings then:
+            if lc is TWarning then:
+                ( lc as TWarning ) . OnWarning := OnMessage
 
-      fcTreeWalker.Visit(fcRoot, lc);
+            fcTreeWalker . Visit ( fcRoot , lc )
 
-      if lc.FinalSummary(lsMessage) then
-        OnMessage('', lsMessage, mtFinalSummary, -1, -1);
-      
-      GetUI.UpdateGUI;
+            if lc . FinalSummary ( lsMessage ) then:
+                OnMessage ( '' , lsMessage , mtFinalSummary , - 1 , - 1 )
 
-      { if the main process fired, do the follow set too }
-      for liLoop := Low(pcFollowSet) to High(pcFollowSet) do
-      begin
-        lcFollow := pcFollowSet[liLoop].Create;
-        try
-          fcTreeWalker.Visit(fcRoot, lcFollow);
-        finally
-          lcFollow.Free;
-        end;
-      end;
+            GetUI . UpdateGUI
 
-    end;
-  finally
-    lc.Free;
-  end;
-end;
+            { if the main process fired, do the follow set too }
+            for liLoop := Low ( pcFollowSet ) to High ( pcFollowSet ) do:
+                lcFollow := pcFollowSet [ liLoop ] . Create
+                try:
+                    fcTreeWalker . Visit ( fcRoot , lcFollow )
+                finally:
+                    lcFollow . Free
 
-procedure TAllProcesses.Execute(const pcRoot: TParseTreeNode);
-begin
-  Assert(pcRoot <> nil);
-  fcRoot := pcRoot;
+    finally:
+        lc . Free
 
-  if FormattingSettings.Clarify.OnceOffs = eRunOnly then
-  begin
-    // run only the once-offs
-    OnceOffs;
-  end
-  else if FormattingSettings.Obfuscate.Enabled then
-  begin
-    Obfuscate;
-  end
-  else
-  begin
-    // normal clarify path
-    ClarifySetup;
+procedure TAllProcesses . Execute ( const pcRoot : TParseTreeNode ):
+    Assert ( pcRoot <> nil )
+    fcRoot := pcRoot
 
-    Transform;
-    Warnings;
-    Capitalisation;
-    LineBreaking;
-    Spacing;
-    Indent;
-    Align;
+    if FormattingSettings . Clarify . OnceOffs = eRunOnly then:
+        // run only the once-offs
+        OnceOffs
+    else if FormattingSettings . Obfuscate . Enabled then:
+        Obfuscate
+    else:
+        // normal clarify path
+        ClarifySetup
 
-    // run the once-offs too?
-    if FormattingSettings.Clarify.OnceOffs = eDoRun then
-      OnceOffs;
+        Transform
+        Warnings
+        Capitalisation
+        LineBreaking
+        Spacing
+        Indent
+        Align
 
-    // Do this last - spaces may have been introduced above.
-    ApplyVisitorType(TSpaceToTab);
+        // run the once-offs too?
+        if FormattingSettings . Clarify . OnceOffs = eDoRun then:
+            OnceOffs
 
-    // stats last
-    ApplyVisitorType(TBasicStats);
-  end;
-end;
+        // Do this last - spaces may have been introduced above.
+        ApplyVisitorType ( TSpaceToTab )
 
-procedure TAllProcesses.Obfuscate;
-begin
-  if FormattingSettings.Obfuscate.Caps <> ctLeaveAlone then
-    ApplyVisitorType(TFixCase);
+        // stats last
+        ApplyVisitorType ( TBasicStats )
 
-  if FormattingSettings.Obfuscate.RemoveComments then
-    ApplyVisitorType(TRemoveComment, [TVisitSetXY]);
+procedure TAllProcesses . Obfuscate:
+    if FormattingSettings . Obfuscate . Caps <> ctLeaveAlone then:
+        ApplyVisitorType ( TFixCase )
 
-  if FormattingSettings.Obfuscate.RemoveWhiteSpace then
-  begin
-    ApplyVisitorType(TRemoveBlankLine, [TVisitSetXY]);
-    ApplyVisitorType(TRemoveReturn);
-    ApplyVisitorType(TReduceWhiteSpace);
-    ApplyVisitorType(TRemoveConsecutiveWhiteSpace);
-  end;
+    if FormattingSettings . Obfuscate . RemoveComments then:
+        ApplyVisitorType ( TRemoveComment , [ TVisitSetXY ] )
 
-  if FormattingSettings.Obfuscate.RemoveIndent then
-    ApplyVisitorType(TRemoveUnneededWhiteSpace);
+    if FormattingSettings . Obfuscate . RemoveWhiteSpace then:
+        ApplyVisitorType ( TRemoveBlankLine , [ TVisitSetXY ] )
+        ApplyVisitorType ( TRemoveReturn )
+        ApplyVisitorType ( TReduceWhiteSpace )
+        ApplyVisitorType ( TRemoveConsecutiveWhiteSpace )
 
-  if FormattingSettings.Obfuscate.RemoveWhiteSpace then
-  begin
-    ApplyVisitorType(TVisitSetXY);
-    ApplyVisitorType(TVisitStripEmptySpace);
-  end;
+    if FormattingSettings . Obfuscate . RemoveIndent then:
+        ApplyVisitorType ( TRemoveUnneededWhiteSpace )
 
-  if FormattingSettings.Obfuscate.RebreakLines then
-    ApplyVisitorType(TRebreakLines);
-end;
+    if FormattingSettings . Obfuscate . RemoveWhiteSpace then:
+        ApplyVisitorType ( TVisitSetXY )
+        ApplyVisitorType ( TVisitStripEmptySpace )
 
-procedure TAllProcesses.ClarifySetup;
-begin
-  ApplyVisitorType(TVisitSetNestings);
-  ApplyVisitorType(TVisitSetXY);
-end;
+    if FormattingSettings . Obfuscate . RebreakLines then:
+        ApplyVisitorType ( TRebreakLines )
 
-procedure TAllProcesses.Transform;
-begin
-  ApplyVisitorType(TFindReplace);
-  ApplyVisitorType(TUsesClauseInsert);
-  ApplyVisitorType(TUsesClauseRemove);
-  ApplyVisitorType(TUsesClauseFindReplace);
+procedure TAllProcesses . ClarifySetup:
+    ApplyVisitorType ( TVisitSetNestings )
+    ApplyVisitorType ( TVisitSetXY )
 
-  ApplyVisitorType(TRemoveEmptyComment);
-  ApplyVisitorType(TReplaceCOperators);
+procedure TAllProcesses . Transform:
+    ApplyVisitorType ( TFindReplace )
+    ApplyVisitorType ( TUsesClauseInsert )
+    ApplyVisitorType ( TUsesClauseRemove )
+    ApplyVisitorType ( TUsesClauseFindReplace )
 
-  ApplyVisitorType(TAddBeginEnd, [TVisitSetNestings, TVisitSetXY]);
-  ApplyVisitorType(TBlockEndSemicolon, [TVisitSetNestings, TVisitSetXY]);
+    ApplyVisitorType ( TRemoveEmptyComment )
+    ApplyVisitorType ( TReplaceCOperators )
 
-  ApplyVisitorType(TSortUses, [TVisitSetXY]);
-end;
+    ApplyVisitorType ( TAddBeginEnd , [ TVisitSetNestings , TVisitSetXY ] )
+    ApplyVisitorType ( TBlockEndSemicolon , [ TVisitSetNestings , TVisitSetXY ] )
 
+    ApplyVisitorType ( TSortUses , [ TVisitSetXY ] )
 
-procedure TAllProcesses.Warnings;
-begin
-  ApplyVisitorType(TVisitSetXY);
+procedure TAllProcesses . Warnings:
+    ApplyVisitorType ( TVisitSetXY )
 
-  ApplyVisitorType(TWarnEmptyBlock);
-  ApplyVisitorType(TWarnRealType);
-  ApplyVisitorType(TWarnAssignToFunctionName);
-  ApplyVisitorType(TWarnCaseNoElse);
-  ApplyVisitorType(TWarnDestroy);
+    ApplyVisitorType ( TWarnEmptyBlock )
+    ApplyVisitorType ( TWarnRealType )
+    ApplyVisitorType ( TWarnAssignToFunctionName )
+    ApplyVisitorType ( TWarnCaseNoElse )
+    ApplyVisitorType ( TWarnDestroy )
 
-  ApplyVisitorType(TWarnUnusedParam);
+    ApplyVisitorType ( TWarnUnusedParam )
 
-  ApplyVisitorType(TWarnImbalancedComment);
-end;
+    ApplyVisitorType ( TWarnImbalancedComment )
 
-procedure TAllProcesses.Capitalisation;
-begin
-  { reserved word caps must come before identifiers etc
+procedure TAllProcesses . Capitalisation:
+    { reserved word caps must come before identifiers etc
     or "true" cannot be converted to "True" by the identifier process
   }
-  ApplyVisitorType(TCapitalisation);
+    ApplyVisitorType ( TCapitalisation )
 
-  ApplyVisitorType(TUnitNameCaps);
-  ApplyVisitorType(TSpecificWordCaps);
-  ApplyVisitorType(TIdentifierCaps);
-end;
+    ApplyVisitorType ( TUnitNameCaps )
+    ApplyVisitorType ( TSpecificWordCaps )
+    ApplyVisitorType ( TIdentifierCaps )
 
-procedure TAllProcesses.Spacing;
-begin
-  ApplyVisitorType(TTabToSpace);
-  //ApplyVisitorType(TSpaceToTab);
-  ApplyVisitorType(TMaxSpaces);
+procedure TAllProcesses . Spacing:
+    ApplyVisitorType ( TTabToSpace )
+    //ApplyVisitorType(TSpaceToTab);
+    ApplyVisitorType ( TMaxSpaces )
 
-  ApplyVisitorType(TNoSpaceAfter);
-  ApplyVisitorType(TNoSpaceBefore);
-  ApplyVisitorType(TVisitStripEmptySpace);
+    ApplyVisitorType ( TNoSpaceAfter )
+    ApplyVisitorType ( TNoSpaceBefore )
+    ApplyVisitorType ( TVisitStripEmptySpace )
 
-  ApplyVisitorType(TSingleSpaceBefore);
-  ApplyVisitorType(TSingleSpaceAfter);
-  ApplyVisitorType(TVisitStripEmptySpace);
+    ApplyVisitorType ( TSingleSpaceBefore )
+    ApplyVisitorType ( TSingleSpaceAfter )
+    ApplyVisitorType ( TVisitStripEmptySpace )
 
-  ApplyVisitorType(TSpaceBeforeColon);
-  ApplyVisitorType(TRemoveSpaceAtLineEnd);
-  ApplyVisitorType(TVisitStripEmptySpace);
-end;
+    ApplyVisitorType ( TSpaceBeforeColon )
+    ApplyVisitorType ( TRemoveSpaceAtLineEnd )
+    ApplyVisitorType ( TVisitStripEmptySpace )
 
-procedure TAllProcesses.LineBreaking;
-begin
-  ApplyVisitorType(TReturnChars);
+procedure TAllProcesses . LineBreaking:
+    ApplyVisitorType ( TReturnChars )
 
-  ApplyVisitorType(TPropertyOnOneLine, [TVisitStripEmptySpace]);
-  ApplyVisitorType(TRemoveBlankLinesAfterProcHeader, [TVisitStripEmptySpace]);
-  ApplyVisitorType(TRemoveBlankLinesInVars, [TVisitStripEmptySpace]);
-  ApplyVisitorType(TRemoveReturnsAfterBegin, [TVisitStripEmptySpace]);
-  ApplyVisitorType(TRemoveReturnsBeforeEnd, [TVisitStripEmptySpace]);
+    ApplyVisitorType ( TPropertyOnOneLine , [ TVisitStripEmptySpace ] )
+    ApplyVisitorType ( TRemoveBlankLinesAfterProcHeader , [ TVisitStripEmptySpace ] )
+    ApplyVisitorType ( TRemoveBlankLinesInVars , [ TVisitStripEmptySpace ] )
+    ApplyVisitorType ( TRemoveReturnsAfterBegin , [ TVisitStripEmptySpace ] )
+    ApplyVisitorType ( TRemoveReturnsBeforeEnd , [ TVisitStripEmptySpace ] )
 
-  ApplyVisitorType(TNoReturnAfter, [TVisitStripEmptySpace]);
-  ApplyVisitorType(TNoReturnBefore, [TVisitStripEmptySpace]);
+    ApplyVisitorType ( TNoReturnAfter , [ TVisitStripEmptySpace ] )
+    ApplyVisitorType ( TNoReturnBefore , [ TVisitStripEmptySpace ] )
 
-  ApplyVisitorType(TRemoveConsecutiveReturns);
-  ApplyVisitorType(TRemoveReturnsAfter);
+    ApplyVisitorType ( TRemoveConsecutiveReturns )
+    ApplyVisitorType ( TRemoveReturnsAfter )
 
-  ApplyVisitorType(TVisitSetXY);
-  ApplyVisitorType(TReturnBefore, [TVisitSetXY]);
-  ApplyVisitorType(TReturnAfter, [TVisitSetXY]);
+    ApplyVisitorType ( TVisitSetXY )
+    ApplyVisitorType ( TReturnBefore , [ TVisitSetXY ] )
+    ApplyVisitorType ( TReturnAfter , [ TVisitSetXY ] )
 
-  ApplyVisitorType(TBlockStyles, [TVisitSetXY]);
+    ApplyVisitorType ( TBlockStyles , [ TVisitSetXY ] )
 
-  { long line breaking is a bit of a circular thing
+    { long line breaking is a bit of a circular thing
     The indentation before the code on the line
     influences if (and where) to insert a break
 
@@ -344,37 +271,29 @@ begin
     Fortunately this is only an issue when code is really badly formatted
     e.g. de-obfucation }
 
-  ApplyVisitorType(TVisitStripEmptySpace, [TVisitSetXY]);
-  ApplyVisitorType(TLongLineBreaker, [TVisitSetXY]);
-  ApplyVisitorType(TReturnsAfterFinalEnd, [TVisitSetXY]);
-  ApplyVisitorType(TLongLineBreaker);
-end;
+    ApplyVisitorType ( TVisitStripEmptySpace , [ TVisitSetXY ] )
+    ApplyVisitorType ( TLongLineBreaker , [ TVisitSetXY ] )
+    ApplyVisitorType ( TReturnsAfterFinalEnd , [ TVisitSetXY ] )
+    ApplyVisitorType ( TLongLineBreaker )
 
+procedure TAllProcesses . Indent:
+    ApplyVisitorType ( TVisitSetXY )
+    ApplyVisitorType ( TIndenter , [ TVisitSetXY ] )
 
-procedure TAllProcesses.Indent;
-begin
-  ApplyVisitorType(TVisitSetXY);
-  ApplyVisitorType(TIndenter, [TVisitSetXY]);
-end;
+procedure TAllProcesses . Align:
+    ApplyVisitorType ( TAlignConst , [ TVisitSetXY ] )
+    ApplyVisitorType ( TAlignVars , [ TVisitSetXY ] )
+    ApplyVisitorType ( TAlignAssign , [ TVisitSetXY ] )
+    ApplyVisitorType ( TAlignTypedef , [ TVisitSetXY ] )
+    ApplyVisitorType ( TAlignField , [ TVisitSetXY ] )
+    ApplyVisitorType ( TAlignComment , [ TVisitSetXY ] )
 
-procedure TAllProcesses.Align;
-begin
-  ApplyVisitorType(TAlignConst, [TVisitSetXY]);
-  ApplyVisitorType(TAlignVars, [TVisitSetXY]);
-  ApplyVisitorType(TAlignAssign, [TVisitSetXY]);
-  ApplyVisitorType(TAlignTypedef, [TVisitSetXY]);
-  ApplyVisitorType(TAlignField, [TVisitSetXY]);
-  ApplyVisitorType(TAlignComment, [TVisitSetXY]);
+    ApplyVisitorType ( TIndentAsmParam , [ TVisitSetXY ] )
 
-  ApplyVisitorType(TIndentAsmParam, [TVisitSetXY]);
+    ApplyVisitorType ( TMoveSpaceToBeforeColon )
 
-  ApplyVisitorType(TMoveSpaceToBeforeColon);
-end;
-
-procedure TAllProcesses.OnceOffs;
-begin
-  //ApplyVisitorType(TMozComment);
-  //ApplyVisitorType(TGlobalInclude);
-end;
+procedure TAllProcesses . OnceOffs:
+    //ApplyVisitorType(TMozComment);
+    //ApplyVisitorType(TGlobalInclude);
 
 end.

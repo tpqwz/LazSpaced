@@ -4,431 +4,336 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program conv_dash_marker ;
-{$mode Delphi}
-
-uses
- Math ,
-
- agg_basics ,
- agg_platform_support ,
-
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
-
- agg_ctrl ,
- agg_slider_ctrl ,
- agg_rbox_ctrl ,
- agg_cbox_ctrl ,
-
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_u ,
- agg_render_scanlines ,
+program conv_dash_marker:
+    {$mode Delphi}
 
- agg_conv_stroke ,
- agg_conv_dash ,
- agg_conv_curve ,
- agg_conv_contour ,
- agg_conv_smooth_poly1 ,
- agg_conv_marker ,
- agg_arrowhead ,
- agg_vcgen_markers_term ,
- agg_math ,
- agg_math_stroke ,
- agg_path_storage ;
+    uses Math , agg_basics , agg_platform_support , agg_color , agg_pixfmt , agg_pixfmt_rgb , agg_ctrl , agg_slider_ctrl , agg_rbox_ctrl , agg_cbox_ctrl , agg_renderer_base , agg_renderer_scanline , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_u , agg_render_scanlines , agg_conv_stroke , agg_conv_dash , agg_conv_curve , agg_conv_contour , agg_conv_smooth_poly1 , agg_conv_marker , agg_arrowhead , agg_vcgen_markers_term , agg_math , agg_math_stroke , agg_path_storage
 
-{$I agg_mode.inc }
-
-const
- flip_y = true;
-
-type
- the_application = object(platform_support )
-   m_x   ,
-   m_y   : array[0..2 ] of double;
-   m_dx  ,
-   m_dy  : double;
-   m_idx : int;
-
-   m_cap      : rbox_ctrl;
-   m_width    ,
-   m_smooth   : slider_ctrl;
-   m_close    ,
-   m_even_odd : cbox_ctrl;
-
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
-
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
-
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_up  (x ,y : int; flags : unsigned ); virtual;
-
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
-
-  end;
-
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
-
- m_cap.Construct     (10.0 ,10.0 ,130.0 ,80.0 ,not flip_y_ );
- m_width.Construct   (130 + 10.0 ,10.0 + 4.0 ,130 + 150.0 ,10.0 + 8.0 + 4.0 ,not flip_y_ );
- m_smooth.Construct  (130 + 150.0 + 10.0 ,10.0 + 4.0 ,500 - 10.0 ,10.0 + 8.0 + 4.0 ,not flip_y_ );
- m_close.Construct   (130 + 10.0 ,10.0 + 4.0 + 16.0 ,'Close Polygons' ,not flip_y_ );
- m_even_odd.Construct(130 + 150.0 + 10.0 ,10.0 + 4.0 + 16.0 ,'Even-Odd Fill' ,not flip_y_ );
+    {$I agg_mode.inc }
 
- m_idx:=-1;
+    const
+        flip_y = true
 
- m_x[0 ]:=57  + 100;
- m_y[0 ]:=60;
- m_x[1 ]:=369 + 100;
- m_y[1 ]:=170;
- m_x[2 ]:=143 + 100;
- m_y[2 ]:=310;
+    type
+        the_application = object ( platform_support ):
+            m_x , m_y : array [ 0 .. 2 ] of double
+            m_dx , m_dy : double
+            m_idx : int
 
- add_ctrl(@m_cap );
+            m_cap : rbox_ctrl
+            m_width , m_smooth : slider_ctrl
+            m_close , m_even_odd : cbox_ctrl
 
- m_cap.add_item ('Butt Cap' );
- m_cap.add_item ('Square Cap' );
- m_cap.add_item ('Round Cap' );
- m_cap.cur_item_(0 );
- m_cap.no_transform;
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
- add_ctrl(@m_width );
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_up ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
- m_width.range_(0.0 ,10.0 );
- m_width.value_(3.0 );
- m_width.label_('Width=%1.2f' );
- m_width.no_transform;
+        { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
- add_ctrl(@m_smooth );
+        m_cap . Construct ( 10.0 , 10.0 , 130.0 , 80.0 , not flip_y_ )
+        m_width . Construct ( 130 + 10.0 , 10.0 + 4.0 , 130 + 150.0 , 10.0 + 8.0 + 4.0 , not flip_y_ )
+        m_smooth . Construct ( 130 + 150.0 + 10.0 , 10.0 + 4.0 , 500 - 10.0 , 10.0 + 8.0 + 4.0 , not flip_y_ )
+        m_close . Construct ( 130 + 10.0 , 10.0 + 4.0 + 16.0 , 'Close Polygons' , not flip_y_ )
+        m_even_odd . Construct ( 130 + 150.0 + 10.0 , 10.0 + 4.0 + 16.0 , 'Even-Odd Fill' , not flip_y_ )
 
- m_smooth.range_(0.0 ,2.0 );
- m_smooth.value_(1.0 );
- m_smooth.label_('Smooth=%1.2f' );
- m_smooth.no_transform;
+        m_idx := - 1
 
- add_ctrl(@m_close );
+        m_x [ 0 ] := 57 + 100
+        m_y [ 0 ] := 60
+        m_x [ 1 ] := 369 + 100
+        m_y [ 1 ] := 170
+        m_x [ 2 ] := 143 + 100
+        m_y [ 2 ] := 310
 
- m_close.no_transform;
+        add_ctrl ( @ m_cap )
 
- add_ctrl(@m_even_odd );
+        m_cap . add_item ( 'Butt Cap' )
+        m_cap . add_item ( 'Square Cap' )
+        m_cap . add_item ( 'Round Cap' )
+        m_cap . cur_item_ ( 0 )
+        m_cap . no_transform
 
- m_even_odd.no_transform;
+        add_ctrl ( @ m_width )
 
-end;
+        m_width . range_ ( 0.0 , 10.0 )
+        m_width . value_ ( 3.0 )
+        m_width . label_ ( 'Width=%1.2f' )
+        m_width . no_transform
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        add_ctrl ( @ m_smooth )
 
- m_cap.Destruct;
- m_width.Destruct;
- m_smooth.Destruct;
- m_close.Destruct;
- m_even_odd.Destruct;
+        m_smooth . range_ ( 0.0 , 2.0 )
+        m_smooth . value_ ( 1.0 )
+        m_smooth . label_ ( 'Smooth=%1.2f' )
+        m_smooth . no_transform
 
-end;
+        add_ctrl ( @ m_close )
 
-{ ON_INIT }
-procedure the_application.on_init;
-begin
-end;
+        m_close . no_transform
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pixf : pixel_formats;
- rgba : aggclr;
- renb : renderer_base;
- ren  : renderer_scanline_aa_solid;
- ras  : rasterizer_scanline_aa;
- sl   : scanline_u8;
+        add_ctrl ( @ m_even_odd )
 
- cap  : unsigned;
- path : path_storage;
+        m_even_odd . no_transform
 
- smooth : conv_smooth_poly1;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
- smooth_outline : conv_stroke;
+        m_cap . Destruct
+        m_width . Destruct
+        m_smooth . Destruct
+        m_close . Destruct
+        m_even_odd . Destruct
 
- curve  : conv_curve;
- dash   : conv_dash;
- stroke : conv_stroke;
- arrow  : conv_marker;
- marker : vcgen_markers_term;
+    { ON_INIT }
+    procedure the_application . on_init:
 
- k  : double;
- ah : arrowhead;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pixf : pixel_formats
+            rgba : aggclr
+            renb : renderer_base
+            ren : renderer_scanline_aa_solid
+            ras : rasterizer_scanline_aa
+            sl : scanline_u8
 
-begin
-// Initialize structures
- pixfmt_bgr24(pixf ,rbuf_window );
+            cap : unsigned
+            path : path_storage
 
- renb.Construct(@pixf );
- ren.Construct (@renb );
+            smooth : conv_smooth_poly1
 
- rgba.ConstrDbl(1 ,1 ,1 );
- renb.clear    (@rgba );
+            smooth_outline : conv_stroke
 
- ras.Construct;
- sl.Construct;
+            curve : conv_curve
+            dash : conv_dash
+            stroke : conv_stroke
+            arrow : conv_marker
+            marker : vcgen_markers_term
 
-// Render
- cap:=butt_cap;
+            k : double
+            ah : arrowhead
 
- if m_cap._cur_item = 1 then
-  cap:=square_cap;
+        // Initialize structures
+        pixfmt_bgr24 ( pixf , rbuf_window )
 
- if m_cap._cur_item = 2 then
-  cap:=round_cap;
+        renb . Construct ( @ pixf )
+        ren . Construct ( @ renb )
 
- path.Construct;
+        rgba . ConstrDbl ( 1 , 1 , 1 )
+        renb . clear ( @ rgba )
 
- path.move_to(m_x[0 ] ,m_y[0 ] );
- path.line_to(m_x[1 ] ,m_y[1 ] );
- path.line_to((m_x[0 ] + m_x[1 ] + m_x[2 ] ) / 3.0 ,(m_y[0 ] + m_y[1 ] + m_y[2 ] ) / 3.0 );
- path.line_to(m_x[2 ] ,m_y[2 ] );
+        ras . Construct
+        sl . Construct
 
- if m_close._status then
-  path.close_polygon;
+        // Render
+        cap := butt_cap
 
- path.move_to((m_x[0 ] + m_x[1 ] ) / 2 ,(m_y[0 ] + m_y[1 ] ) / 2 );
- path.line_to((m_x[1 ] + m_x[2 ] ) / 2 ,(m_y[1 ] + m_y[2 ] ) / 2 );
- path.line_to((m_x[2 ] + m_x[0 ] ) / 2 ,(m_y[2 ] + m_y[0 ] ) / 2 );
+        if m_cap . _cur_item = 1 then:
+            cap := square_cap
 
- if m_close._status then
-  path.close_polygon;
+        if m_cap . _cur_item = 2 then:
+            cap := round_cap
 
- if m_even_odd._status then
-  ras.filling_rule(fill_even_odd );
+        path . Construct
 
-// (1)
- ras.add_path    (@path );
- rgba.ConstrDbl  (0.7 ,0.5 ,0.1 ,0.5 );
- ren.color_      (@rgba );
- render_scanlines(@ras ,@sl ,@ren );
+        path . move_to ( m_x [ 0 ] , m_y [ 0 ] )
+        path . line_to ( m_x [ 1 ] , m_y [ 1 ] )
+        path . line_to ( ( m_x [ 0 ] + m_x [ 1 ] + m_x [ 2 ] ) / 3.0 , ( m_y [ 0 ] + m_y [ 1 ] + m_y [ 2 ] ) / 3.0 )
+        path . line_to ( m_x [ 2 ] , m_y [ 2 ] )
 
-// Start of (2, 3, 4)
- smooth.Construct    (@path );
- smooth.smooth_value_(m_smooth._value );
+        if m_close . _status then:
+            path . close_polygon
 
-// (2)
- ras.add_path    (@smooth );
- rgba.ConstrDbl  (0.1 ,0.5 ,0.7 ,0.1 );
- ren.color_      (@rgba );
- render_scanlines(@ras ,@sl ,@ren );
+        path . move_to ( ( m_x [ 0 ] + m_x [ 1 ] ) / 2 , ( m_y [ 0 ] + m_y [ 1 ] ) / 2 )
+        path . line_to ( ( m_x [ 1 ] + m_x [ 2 ] ) / 2 , ( m_y [ 1 ] + m_y [ 2 ] ) / 2 )
+        path . line_to ( ( m_x [ 2 ] + m_x [ 0 ] ) / 2 , ( m_y [ 2 ] + m_y [ 0 ] ) / 2 )
 
-// (3)
- smooth_outline.Construct(@smooth );
+        if m_close . _status then:
+            path . close_polygon
 
- ras.add_path    (@smooth_outline );
- rgba.ConstrDbl  (0.0 ,0.6 ,0.0 ,0.8 );
- ren.color_      (@rgba );
- render_scanlines(@ras ,@sl ,@ren );
+        if m_even_odd . _status then:
+            ras . filling_rule ( fill_even_odd )
 
-// (4)
- curve.Construct(@smooth );
- dash.Construct (@curve );
+        // (1)
+        ras . add_path ( @ path )
+        rgba . ConstrDbl ( 0.7 , 0.5 , 0.1 , 0.5 )
+        ren . color_ ( @ rgba )
+        render_scanlines ( @ ras , @ sl , @ ren )
 
- marker.Construct;
- dash.set_markers(@marker );
+        // Start of (2, 3, 4)
+        smooth . Construct ( @ path )
+        smooth . smooth_value_ ( m_smooth . _value )
 
- stroke.Construct(@dash );
- stroke.line_cap_(cap);
- stroke.width_   (m_width._value );
+        // (2)
+        ras . add_path ( @ smooth )
+        rgba . ConstrDbl ( 0.1 , 0.5 , 0.7 , 0.1 )
+        ren . color_ ( @ rgba )
+        render_scanlines ( @ ras , @ sl , @ ren )
 
- k:=Power(m_width._value ,0.7 );
+        // (3)
+        smooth_outline . Construct ( @ smooth )
 
- ah.Construct;
- ah.head_(4 * k ,4 * k ,3 * k ,2 * k );
+        ras . add_path ( @ smooth_outline )
+        rgba . ConstrDbl ( 0.0 , 0.6 , 0.0 , 0.8 )
+        ren . color_ ( @ rgba )
+        render_scanlines ( @ ras , @ sl , @ ren )
 
- if not m_close._status then
-  ah.tail_(1 * k ,1.5 * k ,3 * k ,5 * k );
+        // (4)
+        curve . Construct ( @ smooth )
+        dash . Construct ( @ curve )
 
- arrow.Construct(dash.markers ,@ah );
+        marker . Construct
+        dash . set_markers ( @ marker )
 
- dash.add_dash  (20.0 ,5.0 );
- dash.add_dash  (5.0  ,5.0 );
- dash.add_dash  (5.0  ,5.0 );
- dash.dash_start(10 );
+        stroke . Construct ( @ dash )
+        stroke . line_cap_ ( cap )
+        stroke . width_ ( m_width . _value )
 
- ras.add_path    (@stroke );
- ras.add_path    (@arrow );
- rgba.ConstrDbl  (0.0 ,0.0 ,0.0 );
- ren.color_      (@rgba );
- render_scanlines(@ras ,@sl ,@ren );
+        k := Power ( m_width . _value , 0.7 )
 
-// Render the controls
- ras.filling_rule(fill_non_zero );
+        ah . Construct
+        ah . head_ ( 4 * k , 4 * k , 3 * k , 2 * k )
 
- render_ctrl(@ras ,@sl ,@ren ,@m_cap );
- render_ctrl(@ras ,@sl ,@ren ,@m_width );
- render_ctrl(@ras ,@sl ,@ren ,@m_smooth );
- render_ctrl(@ras ,@sl ,@ren ,@m_close );
- render_ctrl(@ras ,@sl ,@ren ,@m_even_odd );
+        if not m_close . _status then:
+            ah . tail_ ( 1 * k , 1.5 * k , 3 * k , 5 * k )
 
-// Free AGG resources
- ras.Destruct;
- sl.Destruct;
+        arrow . Construct ( dash . markers , @ ah )
 
- path.Destruct;
- smooth.Destruct;
- smooth_outline.Destruct;
- curve.Destruct;
- dash.Destruct;
- marker.Destruct;
- stroke.Destruct;
+        dash . add_dash ( 20.0 , 5.0 )
+        dash . add_dash ( 5.0 , 5.0 )
+        dash . add_dash ( 5.0 , 5.0 )
+        dash . dash_start ( 10 )
 
-end;
+        ras . add_path ( @ stroke )
+        ras . add_path ( @ arrow )
+        rgba . ConstrDbl ( 0.0 , 0.0 , 0.0 )
+        ren . color_ ( @ rgba )
+        render_scanlines ( @ ras , @ sl , @ ren )
 
-{ ON_MOUSE_MOVE }
-procedure the_application.on_mouse_move;
-var
- dx ,dy : double;
+        // Render the controls
+        ras . filling_rule ( fill_non_zero )
 
-begin
- if flags and mouse_left <> 0 then
-  begin
-   if m_idx = 3 then
-    begin
-     dx:=x - m_dx;
-     dy:=y - m_dy;
+        render_ctrl ( @ ras , @ sl , @ ren , @ m_cap )
+        render_ctrl ( @ ras , @ sl , @ ren , @ m_width )
+        render_ctrl ( @ ras , @ sl , @ ren , @ m_smooth )
+        render_ctrl ( @ ras , @ sl , @ ren , @ m_close )
+        render_ctrl ( @ ras , @ sl , @ ren , @ m_even_odd )
 
-     m_x[1 ]:=m_x[1 ] - (m_x[0 ] - dx );
-     m_y[1 ]:=m_y[1 ] - (m_y[0 ] - dy );
-     m_x[2 ]:=m_x[2 ] - (m_x[0 ] - dx );
-     m_y[2 ]:=m_y[2 ] - (m_y[0 ] - dy );
+        // Free AGG resources
+        ras . Destruct
+        sl . Destruct
 
-     m_x[0 ]:=dx;
-     m_y[0 ]:=dy;
+        path . Destruct
+        smooth . Destruct
+        smooth_outline . Destruct
+        curve . Destruct
+        dash . Destruct
+        marker . Destruct
+        stroke . Destruct
 
-     force_redraw;
+    { ON_MOUSE_MOVE }
+    procedure the_application . on_mouse_move:
+        var
+            dx , dy : double
 
-     exit;
+        if flags and mouse_left <> 0 then:
+            if m_idx = 3 then:
+                dx := x - m_dx
+                dy := y - m_dy
 
-    end;
+                m_x [ 1 ] := m_x [ 1 ] - ( m_x [ 0 ] - dx )
+                m_y [ 1 ] := m_y [ 1 ] - ( m_y [ 0 ] - dy )
+                m_x [ 2 ] := m_x [ 2 ] - ( m_x [ 0 ] - dx )
+                m_y [ 2 ] := m_y [ 2 ] - ( m_y [ 0 ] - dy )
 
-   if m_idx >= 0 then
-    begin
-     m_x[m_idx ]:=x - m_dx;
-     m_y[m_idx ]:=y - m_dy;
+                m_x [ 0 ] := dx
+                m_y [ 0 ] := dy
 
-     force_redraw;
+                force_redraw
 
-    end;
+                exit
 
-  end
- else
-  on_mouse_button_up(x ,y ,flags );
+            if m_idx >= 0 then:
+                m_x [ m_idx ] := x - m_dx
+                m_y [ m_idx ] := y - m_dy
 
-end;
+                force_redraw
 
-{ ON_MOUSE_BUTTON_DOWN }
-procedure the_application.on_mouse_button_down;
-var
- i : unsigned;
+        else:
+            on_mouse_button_up ( x , y , flags )
 
-begin
- if flags and mouse_left <> 0 then
-  begin
-   i:=0;
+    { ON_MOUSE_BUTTON_DOWN }
+    procedure the_application . on_mouse_button_down:
+        var
+            i : unsigned
 
-   while i < 3 do
-    begin
-     if Sqrt((x - m_x[i ] ) * (x - m_x[i ] ) + (y - m_y[i ] ) * (y - m_y[i ] ) ) < 20.0 then
-      begin
-       m_dx :=x - m_x[i ];
-       m_dy :=y - m_y[i ];
-       m_idx:=i;
+        if flags and mouse_left <> 0 then:
+            i := 0
 
-       break;
+            while i < 3 do:
+                if Sqrt ( ( x - m_x [ i ] ) * ( x - m_x [ i ] ) + ( y - m_y [ i ] ) * ( y - m_y [ i ] ) ) < 20.0 then:
+                    m_dx := x - m_x [ i ]
+                    m_dy := y - m_y [ i ]
+                    m_idx := i
 
-      end;
+                    break
 
-     inc(i );
+                inc ( i )
 
-    end;
+            if i = 3 then:
+                if point_in_triangle ( m_x [ 0 ] , m_y [ 0 ] , m_x [ 1 ] , m_y [ 1 ] , m_x [ 2 ] , m_y [ 2 ] , x , y ) then:
+                    m_dx := x - m_x [ 0 ]
+                    m_dy := y - m_y [ 0 ]
+                    m_idx := 3
 
-   if i = 3 then
-    if point_in_triangle(
-        m_x[0 ] ,m_y[0 ] ,
-        m_x[1 ] ,m_y[1 ] ,
-        m_x[2 ] ,m_y[2 ] ,x ,y ) then
-     begin
-      m_dx :=x - m_x[0 ];
-      m_dy :=y - m_y[0 ];
-      m_idx:=3;
+    { ON_MOUSE_BUTTON_UP }
+    procedure the_application . on_mouse_button_up:
+        m_idx := - 1
 
-     end;
+    { ON_KEY }
+    procedure the_application . on_key:
+        var
+            dx , dy : double
 
-  end;
+        dx := 0
+        dy := 0
 
-end;
+        case key of:
+            key_left:
+                dx := - 0.1
+            key_right:
+                dx := 0.1
+            key_up:
+                dy := 0.1
+            key_down:
+                dy := - 0.1
 
-{ ON_MOUSE_BUTTON_UP }
-procedure the_application.on_mouse_button_up;
-begin
- m_idx:=-1;
+        m_x [ 0 ] := m_x [ 0 ] + dx
+        m_y [ 0 ] := m_y [ 0 ] + dy
+        m_x [ 1 ] := m_x [ 1 ] + dx
+        m_y [ 1 ] := m_y [ 1 ] + dy
 
-end;
+        force_redraw
 
-{ ON_KEY }
-procedure the_application.on_key;
-var
- dx ,dy : double;
+        if key = key_f1 then:
+            message_ ( 'The example demonstrates rather a complex pipeline that consists of diffrerent '#13 + 'converters, particularly, of the dash generator, marker generator, and of course, '#13 + 'the stroke converter. There is also a converter that allows you to draw smooth '#13 + 'curves based on polygons, see "Interpolation with Bezier Curves" on www.antigrain.com. '#13#13 + 'How to play with:'#13#13 + 'Use the left mouse in the corners of the triangle to move the particular vertices.'#13 + 'Drag and move the whole picture with mouse or arrow keys.' + #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory. ' )
 
-begin
- dx:=0;
- dy:=0;
+    var
+        app : the_application
 
- case key of
-  key_left  : dx:=-0.1;
-  key_right : dx:= 0.1;
-  key_up    : dy:= 0.1;
-  key_down  : dy:=-0.1;
+    app . Construct ( pix_format_bgr24 , flip_y )
+    app . caption_ ( 'AGG Example. Line Join (F1-Help)' )
 
- end;
+    if app . init ( 500 , 330 , 0 ) then:
+        app . run
 
- m_x[0 ]:=m_x[0 ] + dx;
- m_y[0 ]:=m_y[0 ] + dy;
- m_x[1 ]:=m_x[1 ] + dx;
- m_y[1 ]:=m_y[1 ] + dy;
-
- force_redraw;
-
- if key = key_f1 then
-  message_(
-   'The example demonstrates rather a complex pipeline that consists of diffrerent '#13 +
-   'converters, particularly, of the dash generator, marker generator, and of course, '#13 +
-   'the stroke converter. There is also a converter that allows you to draw smooth '#13 +
-   'curves based on polygons, see "Interpolation with Bezier Curves" on www.antigrain.com. '#13#13 +
-   'How to play with:'#13#13 +
-   'Use the left mouse in the corners of the triangle to move the particular vertices.'#13 +
-   'Drag and move the whole picture with mouse or arrow keys.' +
-   #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory.  ' );
-
-end;
-
-VAR
- app : the_application;
-
-BEGIN
- app.Construct(pix_format_bgr24 ,flip_y );
- app.caption_ ('AGG Example. Line Join (F1-Help)' );
-
- if app.init(500 ,330 ,0 ) then
-  app.run;
-
- app.Destruct;
-
-END.
+    app . Destruct

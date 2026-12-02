@@ -12,9 +12,10 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
  **********************************************************************}
-unit fpsvg.dom;
+unit fpsvg . dom
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$IFDEF UNICODERTL}
 {$modeswitch unicodestrings}
 {$ENDIF}
@@ -22,2239 +23,1624 @@ unit fpsvg.dom;
 interface
 
 {$IFDEF FPC_DOTTEDUNITS}
-uses System.SysUtils, System.Classes, System.Contnrs, FpCss.Tree,
-     FpCss.ValueParser, FpCss.Resolver, fpsvg.types;
+uses System . SysUtils , System . Classes , System . Contnrs , FpCss . Tree , FpCss . ValueParser , FpCss . Resolver , fpsvg . types
 {$ELSE FPC_DOTTEDUNITS}
-uses sysutils, classes, contnrs, fpcsstree, fpcssresparser, fpcssresolver,
-     fpsvg.types;
+uses sysutils , classes , contnrs , fpcsstree , fpcssresparser , fpcssresolver , fpsvg . types
 {$ENDIF FPC_DOTTEDUNITS}
 
 const
-  SVGNamespace = 'http://www.w3.org/2000/svg';
-  XLinkNamespace = 'http://www.w3.org/1999/xlink';
+    SVGNamespace = 'http://www.w3.org/2000/svg'
+    XLinkNamespace = 'http://www.w3.org/1999/xlink'
 
 type
-  ESVGDOM = class(ESVGError);
+    ESVGDOM = class ( ESVGError )
 
-  TSVGDocument = class;
-  TSVGElement = class;
-  TSVGElementClass = class of TSVGElement;
+    TSVGDocument = class
+    TSVGElement = class
+    TSVGElementClass = class of TSVGElement
 
-  { Base class for everything that can be a child of an element.
+    { Base class for everything that can be a child of an element.
     The tree owns its nodes, and the CSS resolver only borrows them while a cascade runs. }
-  TSVGNode = class(TObject)
-  private
-    FParent: TSVGElement;
-    FDocument: TSVGDocument;
-  public
-    // A detached deep copy of this node, owned by the caller.
-    function Clone: TSVGNode; virtual; abstract;
-    // Points this node and its children at a document. The id index is left unchanged.
-    procedure AdoptInto(aDocument: TSVGDocument); virtual;
-    // Position among the parent's children, or -1 when there is no
-    // parent.
-    function NodeIndex: Integer;
-    // Depth below the root element. The root itself is at zero.
-    function Depth: Integer;
-    // The element that contains this node, nil for the root.
-    property Parent: TSVGElement read FParent;
-    // The document that owns this node.
-    property Document: TSVGDocument read FDocument;
-  end;
+    TSVGNode = class ( TObject ):
+        private
+        FParent : TSVGElement
+        FDocument : TSVGDocument
+        public
+        // A detached deep copy of this node, owned by the caller.
+        // Points this node and its children at a document. The id index is left unchanged.
+        function Clone : TSVGNode; virtual; abstract;
+        // Position among the parent's children, or -1 when there is no
+        // parent.
+        procedure AdoptInto ( aDocument : TSVGDocument ); virtual;
+        function NodeIndex : Integer
+        // Depth below the root element. The root itself is at zero.
+        function Depth : Integer
+        // The element that contains this node, nil for the root.
+        property Parent : TSVGElement read FParent
+        // The document that owns this node.
+        property Document : TSVGDocument read FDocument
 
-  { Character data between element tags. }
-  TSVGTextNode = class(TSVGNode)
-  private
-    FText: TSVGString;
-  public
-    constructor Create(const aText: TSVGString);
-    function Clone: TSVGNode; override;
-    // The character data as it appeared in the source.
-    property Text: TSVGString read FText write FText;
-  end;
+    { Character data between element tags. }
+    TSVGTextNode = class ( TSVGNode ):
+        private
+        FText : TSVGString
+        public
+        constructor Create ( const aText : TSVGString )
+        // The character data as it appeared in the source.
+        function Clone : TSVGNode; override;
+        property Text : TSVGString read FText write FText
 
-  { An element with attributes and children, and the base class of every
+    { An element with attributes and children, and the base class of every
     SVG element. The CSS resolver matches selectors against it. }
-  TSVGElement = class(TSVGNode, ICSSNode)
-  private
-    FCSSOrigin: TSVGElement;
-    FTagName: TSVGString;
-    FChildren: TFPObjectList;
-    FAttributes: TStringList;
-    FClasses: TStringList;
-    FClassIDs: TCSSNumericalIDArray;
-    FClassIDStamp: TCSSNumericalID;
-    function Resolver: TCSSResolver;
-    function GetAttribute(const aName: TSVGString): TSVGString;
-    function GetAttributeName(aIndex: Integer): TSVGString;
-    function GetAttributeCount: Integer;
-    function GetChild(aIndex: Integer): TSVGNode;
-    function GetChildCount: Integer;
-    function GetClassCount: Integer;
-    function GetClassName(aIndex: Integer): TSVGString;
-    function GetID: TSVGString;
-    procedure SetAttribute(const aName, aValue: TSVGString);
-  public
-    constructor Create(const aTagName: TSVGString); virtual;
-    destructor Destroy; override;
-    // The tag this class registers for, empty for the fallback class.
-    class function ElementName: TSVGString; virtual;
-    // True when the element may contain rendered children.
-    class function IsContainer: Boolean; virtual;
+    TSVGElement = class ( TSVGNode , ICSSNode ):
+        private
+        FCSSOrigin : TSVGElement
+        FTagName : TSVGString
+        FChildren : TFPObjectList
+        FAttributes : TStringList
+        FClasses : TStringList
+        FClassIDs : TCSSNumericalIDArray
+        FClassIDStamp : TCSSNumericalID
+        function Resolver : TCSSResolver
+        function GetAttribute ( const aName : TSVGString ) : TSVGString
+        function GetAttributeName ( aIndex : Integer ) : TSVGString
+        function GetAttributeCount : Integer
+        function GetChild ( aIndex : Integer ) : TSVGNode
+        function GetChildCount : Integer
+        function GetClassCount : Integer
+        function GetClassName ( aIndex : Integer ) : TSVGString
+        function GetID : TSVGString
+        procedure SetAttribute ( const aName , aValue : TSVGString )
+        public
+        constructor Create ( const aTagName : TSVGString ); virtual;
+        // The tag this class registers for, empty for the fallback class.
+        destructor Destroy; override;
+        // True when the element may contain rendered children.
+        class function ElementName : TSVGString; virtual;
+        // Appends a node and takes ownership of it.
+        class function IsContainer : Boolean; virtual;
+        procedure AppendChild ( aNode : TSVGNode )
+        // Removes a node from the children and frees it.
+        procedure RemoveChild ( aNode : TSVGNode )
+        // Frees aOld and puts aNew in its place, taking ownership of aNew.
+        procedure ReplaceChild ( aOld , aNew : TSVGNode )
+        // Removes an attribute. Does nothing when the element has none of
+        // that name.
+        procedure RemoveAttribute ( const aName : TSVGString )
+        // True when the attribute is present, whatever its value.
+        function HasAttribute ( const aName : TSVGString ) : Boolean
+        // The attribute value, or aDefault when the attribute is absent.
+        function AttributeDef ( const aName , aDefault : TSVGString ) : TSVGString
+        // True when the element has the given class name.
+        function HasClass ( const aName : TSVGString ) : Boolean
+        // The first child element with the given tag, or nil.
+        function FindChildElement ( const aTagName : TSVGString ) : TSVGElement
+        // The next sibling that is an element, or nil.
+        function NextElementSibling : TSVGElement
+        // The previous sibling that is an element, or nil.
+        function PreviousElementSibling : TSVGElement
+        // All character data below this element, joined together.
+        function TextContent : TSVGString
+        // Writes the subtree as indented text, one node per line.
+        procedure DumpTo ( aLines : TStrings ; aIndent : Integer )
+        function Clone : TSVGNode; override;
+        // The element this one was copied from when a use was expanded.
+        procedure AdoptInto ( aDocument : TSVGDocument ); override;
+        property CSSOrigin : TSVGElement read FCSSOrigin write FCSSOrigin
 
-    // Appends a node and takes ownership of it.
-    procedure AppendChild(aNode: TSVGNode);
-    // Removes a node from the children and frees it.
-    procedure RemoveChild(aNode: TSVGNode);
-    // Frees aOld and puts aNew in its place, taking ownership of aNew.
-    procedure ReplaceChild(aOld, aNew: TSVGNode);
-    // Removes an attribute. Does nothing when the element has none of
-    // that name.
-    procedure RemoveAttribute(const aName: TSVGString);
-    // True when the attribute is present, whatever its value.
-    function HasAttribute(const aName: TSVGString): Boolean;
-    // The attribute value, or aDefault when the attribute is absent.
-    function AttributeDef(const aName, aDefault: TSVGString): TSVGString;
-    // True when the element has the given class name.
-    function HasClass(const aName: TSVGString): Boolean;
-    // The first child element with the given tag, or nil.
-    function FindChildElement(const aTagName: TSVGString): TSVGElement;
-    // The next sibling that is an element, or nil.
-    function NextElementSibling: TSVGElement;
-    // The previous sibling that is an element, or nil.
-    function PreviousElementSibling: TSVGElement;
-    // All character data below this element, joined together.
-    function TextContent: TSVGString;
-    // Writes the subtree as indented text, one node per line.
-    procedure DumpTo(aLines: TStrings; aIndent: Integer);
-    function Clone: TSVGNode; override;
-    procedure AdoptInto(aDocument: TSVGDocument); override;
-    // The element this one was copied from when a use was expanded.
-    property CSSOrigin: TSVGElement read FCSSOrigin write FCSSOrigin;
+        { ICSSNode methods }
+        function GetCSSID : TCSSNumericalID
+        function GetCSSTypeID : TCSSNumericalID
+        function GetCSSPseudoElementID : TCSSNumericalID
+        function GetCSSParent : ICSSNode
+        function GetCSSDepth : Integer
+        function GetCSSIndex : Integer
+        function GetCSSNextSibling : ICSSNode
+        function GetCSSPreviousSibling : ICSSNode
+        function GetCSSNextOfType : ICSSNode
+        function GetCSSPreviousOfType : ICSSNode
+        function GetCSSEmpty : Boolean
+        function GetCSSChildCount : Integer
+        function GetCSSChild ( const anIndex : Integer ) : ICSSNode
+        function HasCSSClass ( const aClassID : TCSSNumericalID ) : Boolean
+        function GetCSSClasses : TCSSNumericalIDArray
+        function GetCSSAttributeClass : TCSSString
+        function GetCSSAttributeID : TCSSString
+        function GetCSSCustomAttribute ( const AttrID : TCSSNumericalID ) : TBytes
+        function HasCSSExplicitAttribute ( const AttrID : TCSSNumericalID ) : Boolean
+        function GetCSSExplicitAttribute ( const AttrID : TCSSNumericalID ) : TCSSString
+        // Tag name without its namespace prefix.
+        function HasCSSPseudoClass ( const aPseudoClassID : TCSSNumericalID ) : Boolean; virtual;
+        property TagName : TSVGString read FTagName
+        // The value of the id attribute, empty when it is absent.
+        property ID : TSVGString read GetID
+        // Attribute values by name. An absent attribute reads as an empty string.
+        property Attributes [ const aName : TSVGString ] : TSVGString read GetAttribute write SetAttribute
+        // Number of attributes present.
+        property AttributeCount : Integer read GetAttributeCount
+        // Attribute name by index, in the order the attributes were set.
+        property AttributeNames [ aIndex : Integer ] : TSVGString read GetAttributeName
+        // Number of child nodes.
+        property ChildCount : Integer read GetChildCount
+        // Child node by index.
+        property Children [ aIndex : Integer ] : TSVGNode read GetChild
+        default
+        // Number of class names in the class attribute.
+        property ClassCount : Integer read GetClassCount
+        // Class name by index.
+        property ClassNames [ aIndex : Integer ] : TSVGString read GetClassName
 
-    { ICSSNode methods }
-    function GetCSSID: TCSSNumericalID;
-    function GetCSSTypeID: TCSSNumericalID;
-    function GetCSSPseudoElementID: TCSSNumericalID;
-    function GetCSSParent: ICSSNode;
-    function GetCSSDepth: Integer;
-    function GetCSSIndex: Integer;
-    function GetCSSNextSibling: ICSSNode;
-    function GetCSSPreviousSibling: ICSSNode;
-    function GetCSSNextOfType: ICSSNode;
-    function GetCSSPreviousOfType: ICSSNode;
-    function GetCSSEmpty: Boolean;
-    function GetCSSChildCount: Integer;
-    function GetCSSChild(const anIndex: Integer): ICSSNode;
-    function HasCSSClass(const aClassID: TCSSNumericalID): Boolean;
-    function GetCSSClasses: TCSSNumericalIDArray;
-    function GetCSSAttributeClass: TCSSString;
-    function GetCSSAttributeID: TCSSString;
-    function GetCSSCustomAttribute(const AttrID: TCSSNumericalID): TBytes;
-    function HasCSSExplicitAttribute(const AttrID: TCSSNumericalID): Boolean;
-    function GetCSSExplicitAttribute(const AttrID: TCSSNumericalID): TCSSString;
-    function HasCSSPseudoClass(
-      const aPseudoClassID: TCSSNumericalID): Boolean; virtual;
-
-    // Tag name without its namespace prefix.
-    property TagName: TSVGString read FTagName;
-    // The value of the id attribute, empty when it is absent.
-    property ID: TSVGString read GetID;
-    // Attribute values by name. An absent attribute reads as an empty string.
-    property Attributes[const aName: TSVGString]: TSVGString read GetAttribute write SetAttribute;
-    // Number of attributes present.
-    property AttributeCount: Integer read GetAttributeCount;
-    // Attribute name by index, in the order the attributes were set.
-    property AttributeNames[aIndex: Integer]: TSVGString read GetAttributeName;
-    // Number of child nodes.
-    property ChildCount: Integer read GetChildCount;
-    // Child node by index.
-    property Children[aIndex: Integer]: TSVGNode read GetChild; default;
-    // Number of class names in the class attribute.
-    property ClassCount: Integer read GetClassCount;
-    // Class name by index.
-    property ClassNames[aIndex: Integer]: TSVGString read GetClassName;
-  end;
-
-  { An element in a namespace other than SVG. It is kept, but never
+    { An element in a namespace other than SVG. It is kept, but never
     drawn. }
-  TSVGForeignElement = class(TSVGElement)
-  private
-    FNamespace: TSVGString;
-  public
-    class function IsContainer: Boolean; override;
-    function Clone: TSVGNode; override;
-    // The namespace URI the element was declared in.
-    property Namespace: TSVGString read FNamespace write FNamespace;
-  end;
+    TSVGForeignElement = class ( TSVGElement ):
+        private
+        FNamespace : TSVGString
+        public
+        class function IsContainer : Boolean; override;
+        // The namespace URI the element was declared in.
+        function Clone : TSVGNode; override;
+        property Namespace : TSVGString read FNamespace write FNamespace
 
-  { An element whose tag is not part of SVG 1.1. }
-  TSVGUnknownElement = class(TSVGElement)
-  public
-    class function IsContainer: Boolean; override;
-  end;
+    { An element whose tag is not part of SVG 1.1. }
+    TSVGUnknownElement = class ( TSVGElement ):
+        public
+        class function IsContainer : Boolean; override;
 
-  { The outermost svg element, or a nested viewport. }
-  TSVGSVGElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    { The outermost svg element, or a nested viewport. }
+    TSVGSVGElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGGroupElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGGroupElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGDefsElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGDefsElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGSymbolElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGSymbolElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGUseElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGUseElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  { A link. It matches :link while it has a target to follow }
-  TSVGAElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-    function HasCSSPseudoClass(
-      const aPseudoClassID: TCSSNumericalID): Boolean; override;
-  end;
+    { A link. It matches :link while it has a target to follow }
+    TSVGAElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
+        function HasCSSPseudoClass ( const aPseudoClassID : TCSSNumericalID ) : Boolean; override;
 
-  TSVGSwitchElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGSwitchElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGRectElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGRectElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGCircleElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGCircleElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGEllipseElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGEllipseElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGLineElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGLineElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGPolylineElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGPolylineElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGPolygonElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGPolygonElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGPathElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGPathElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGImageElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGImageElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGTextElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGTextElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGTSpanElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGTSpanElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGTextPathElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGTextPathElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGTRefElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGTRefElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  { A run of characters drawn with glyphs the document chooses itself }
-  TSVGAltGlyphElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    { A run of characters drawn with glyphs the document chooses itself }
+    TSVGAltGlyphElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  { The glyphs of an altGlyph, in the order they are drawn. }
-  TSVGAltGlyphDefElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    { The glyphs of an altGlyph, in the order they are drawn. }
+    TSVGAltGlyphDefElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  { One candidate list inside an altGlyphDef.
+    { One candidate list inside an altGlyphDef.
     The first list whose glyphs can all be found is the one that is used. }
-  TSVGAltGlyphItemElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGAltGlyphItemElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  { One glyph of such a list. }
-  TSVGGlyphRefElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    { One glyph of such a list. }
+    TSVGGlyphRefElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGLinearGradientElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGLinearGradientElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGRadialGradientElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGRadialGradientElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGStopElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGStopElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGPatternElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGPatternElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGMarkerElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGMarkerElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGClipPathElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGClipPathElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGMaskElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGMaskElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  { A filter, and the primitives that make up its chain.
+    { A filter, and the primitives that make up its chain.
     A primitive has its own attributes }
-  TSVGFilterElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGFilterElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGFeBlendElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeBlendElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeColorMatrixElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeColorMatrixElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeComponentTransferElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGFeComponentTransferElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGFeCompositeElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeCompositeElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeConvolveMatrixElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeConvolveMatrixElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeDiffuseLightingElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGFeDiffuseLightingElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGFeDisplacementMapElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeDisplacementMapElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeDistantLightElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeDistantLightElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeFloodElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeFloodElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeFuncAElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeFuncAElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeFuncBElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeFuncBElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeFuncGElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeFuncGElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeFuncRElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeFuncRElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeGaussianBlurElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeGaussianBlurElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeImageElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeImageElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeMergeElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGFeMergeElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGFeMergeNodeElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeMergeNodeElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeMorphologyElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeMorphologyElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeOffsetElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeOffsetElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFePointLightElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFePointLightElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeSpecularLightingElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-    class function IsContainer: Boolean; override;
-  end;
+    TSVGFeSpecularLightingElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
+        class function IsContainer : Boolean; override;
 
-  TSVGFeSpotLightElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeSpotLightElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeTileElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeTileElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGFeTurbulenceElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGFeTurbulenceElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGStyleElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGStyleElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGTitleElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGTitleElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGDescElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGDescElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  TSVGMetadataElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGMetadataElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  { A named view of the document: a viewBox and a preserveAspectRatio that
+    { A named view of the document: a viewBox and a preserveAspectRatio that
     a fragment identifier can select. The element itself draws nothing. }
-  TSVGViewElement = class(TSVGElement)
-  public
-    class function ElementName: TSVGString; override;
-  end;
+    TSVGViewElement = class ( TSVGElement ):
+        public
+        class function ElementName : TSVGString; override;
 
-  { A parsed document: the root element and its id index. }
-  TSVGDocument = class(TObject)
-  private
-    FRoot: TSVGElement;
-    FIDMap: TStringList;
-    FBaseURI: String;
-    FCSSResolver: TCSSResolver;
-    FLinkHistory: ISVGLinkHistory;
-    FSheetHRefs: TStringList;
-    procedure SetRoot(aValue: TSVGElement);
-    function GetSheetHRef(aIndex: Integer): TSVGString;
-    function GetSheetCount: Integer;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    // Records an element under its id. Any earlier element with that id is replaced.
-    procedure RegisterID(aElement: TSVGElement);
-    // Drops an id registration.
-    procedure UnregisterID(const aID: TSVGString);
-    // The element with the given id, or nil.
-    function ElementByID(const aID: TSVGString): TSVGElement;
-    // The element that "#id", "url(#id)" or a bare id refers to, or nil.
-    function ResolveReference(const aReference: TSVGString): TSVGElement;
-    // The whole tree as indented text, one node per line.
-    function DumpTree: TSVGString;
-    // Records a stylesheet of an xml-stylesheet instruction, in the order
-    // the instructions appear.
-    procedure AddStyleSheetHRef(const aHRef: TSVGString);
-    // Number of stylesheets from xml-stylesheet instructions.
-    property StyleSheetCount: Integer read GetSheetCount;
-    // The href of one of them, in document order.
-    property StyleSheetHRef[aIndex: Integer]: TSVGString read GetSheetHRef;
-    // The root element, owned by the document.
-    property Root: TSVGElement read FRoot write SetRoot;
-    // Where the document was read from. Relative references resolve
-    // against it.
-    property BaseURI: String read FBaseURI write FBaseURI;
-    // The resolver that elements answer selector queries against. Not owned.
-    property CSSResolver: TCSSResolver read FCSSResolver write FCSSResolver;
-    // Which of the links have been followed. Not owned.
-    property LinkHistory: ISVGLinkHistory read FLinkHistory write FLinkHistory;
-  end;
+    { A parsed document: the root element and its id index. }
+    TSVGDocument = class ( TObject ):
+        private
+        FRoot : TSVGElement
+        FIDMap : TStringList
+        FBaseURI : String
+        FCSSResolver : TCSSResolver
+        FLinkHistory : ISVGLinkHistory
+        FSheetHRefs : TStringList
+        procedure SetRoot ( aValue : TSVGElement )
+        function GetSheetHRef ( aIndex : Integer ) : TSVGString
+        function GetSheetCount : Integer
+        public
+        constructor Create
+        // Records an element under its id. Any earlier element with that id is replaced.
+        destructor Destroy; override;
+        procedure RegisterID ( aElement : TSVGElement )
+        // Drops an id registration.
+        procedure UnregisterID ( const aID : TSVGString )
+        // The element with the given id, or nil.
+        function ElementByID ( const aID : TSVGString ) : TSVGElement
+        // The element that "#id", "url(#id)" or a bare id refers to, or nil.
+        function ResolveReference ( const aReference : TSVGString ) : TSVGElement
+        // The whole tree as indented text, one node per line.
+        function DumpTree : TSVGString
+        // Records a stylesheet of an xml-stylesheet instruction, in the order
+        // the instructions appear.
+        procedure AddStyleSheetHRef ( const aHRef : TSVGString )
+        // Number of stylesheets from xml-stylesheet instructions.
+        property StyleSheetCount : Integer read GetSheetCount
+        // The href of one of them, in document order.
+        property StyleSheetHRef [ aIndex : Integer ] : TSVGString read GetSheetHRef
+        // The root element, owned by the document.
+        property Root : TSVGElement read FRoot write SetRoot
+        // Where the document was read from. Relative references resolve
+        // against it.
+        property BaseURI : String read FBaseURI write FBaseURI
+        // The resolver that elements answer selector queries against. Not owned.
+        property CSSResolver : TCSSResolver read FCSSResolver write FCSSResolver
+        // Which of the links have been followed. Not owned.
+        property LinkHistory : ISVGLinkHistory read FLinkHistory write FLinkHistory
 
-{ Supplies the documents that references in other files point to. }
-{$INTERFACES CORBA}
+    { Supplies the documents that references in other files point to. }
+    {$INTERFACES CORBA}
 type
-  ISVGDocumentResolver = interface
     { The document for a reference, resolved against a base location.
       Returns nil when it cannot be read.
       The resolver keeps ownership. }
-    function ResolveDocument(const aPath, aBaseURI: String): TSVGDocument;
-  end;
+    ISVGDocumentResolver = interface:
+        function ResolveDocument ( const aPath , aBaseURI : String ) : TSVGDocument
 
-  ISVGFontFileResolver = interface
     { The local file that has the specified font, resolved against a base location.
       Empty when there is no such file.}
-    function ResolveFontFile(const aURL, aBaseURI: String): String;
-  end;
+    ISVGFontFileResolver = interface:
+        function ResolveFontFile ( const aURL , aBaseURI : String ) : String
 
-  ISVGStyleSheetResolver = interface
     { The text of the stylesheet an href specifies, resolved against a base
       location. The text is bytes, in whatever encoding the sheet is
       written. Empty when it cannot be read. }
-    function ResolveStyleSheet(const aHRef,
-      aBaseURI: String): RawByteString;
-  end;
+    ISVGStyleSheetResolver = interface:
+        function ResolveStyleSheet ( const aHRef , aBaseURI : String ) : RawByteString
 
-// Adds an element class to the tag registry.
-procedure RegisterSVGElement(aClass: TSVGElementClass);
+    // Adds an element class to the tag registry.
+procedure RegisterSVGElement ( aClass : TSVGElementClass )
 // The class registered for a tag, or TSVGUnknownElement.
-function SVGElementClass(const aTagName: TSVGString): TSVGElementClass;
+function SVGElementClass ( const aTagName : TSVGString ) : TSVGElementClass
 // Creates an element of the class registered for the tag.
-function CreateSVGElement(const aTagName: TSVGString): TSVGElement;
+function CreateSVGElement ( const aTagName : TSVGString ) : TSVGElement
 // Strips "url(...)" and any quotes from a reference, leaving path and hash.
-function SVGReferenceText(const aReference: TSVGString): TSVGString;
+function SVGReferenceText ( const aReference : TSVGString ) : TSVGString
 // Strips "url(...)" and a leading '#' from a reference, leaving a bare id.
-function SVGReferenceToID(const aReference: TSVGString): TSVGString;
+function SVGReferenceToID ( const aReference : TSVGString ) : TSVGString
 // The part of a reference before the fragment, empty for a reference
 // inside the same document.
-function SVGReferencePath(const aReference: TSVGString): TSVGString;
+function SVGReferencePath ( const aReference : TSVGString ) : TSVGString
 // The fragment of a reference, without the hash character.
-function SVGReferenceFragment(const aReference: TSVGString): TSVGString;
+function SVGReferenceFragment ( const aReference : TSVGString ) : TSVGString
 { The base a reference on an element resolves against: the given base,
   with every xml:base from the root down to that element applied in turn,
   each one resolved against the base above it. }
-function SVGElementBase(aElement: TSVGElement;
-  const aDocumentBase: TSVGString): TSVGString;
+function SVGElementBase ( aElement : TSVGElement ; const aDocumentBase : TSVGString ) : TSVGString
 // Number of tags in the element registry.
-function SVGElementTagCount: Integer;
+function SVGElementTagCount : Integer
 // A registered tag by index, in alphabetical order.
-function SVGElementTag(aIndex: Integer): TSVGString;
+function SVGElementTag ( aIndex : Integer ) : TSVGString
 
 implementation
 
 {$IFDEF FPC_DOTTEDUNITS}
-uses fpsvg.strings;
+uses fpsvg . strings
 {$ELSE FPC_DOTTEDUNITS}
-uses fpsvg.strings;
+uses fpsvg . strings
 {$ENDIF FPC_DOTTEDUNITS}
 
 var
-  GElements: TStringList = nil;
+    GElements : TStringList = nil
 
-function ElementRegistry: TStringList;
+function ElementRegistry : TStringList:
 
-begin
-  if GElements = nil then
-    begin
-    GElements := TStringList.Create;
-    GElements.Sorted := True;
-    GElements.Duplicates := dupError;
-    GElements.CaseSensitive := True;
-    end;
-  Result := GElements;
-end;
+    if GElements = nil then:
+        GElements := TStringList . Create
+        GElements . Sorted := True
+        GElements . Duplicates := dupError
+        GElements . CaseSensitive := True
+    Result := GElements
 
+procedure RegisterSVGElement ( aClass : TSVGElementClass ):
 
-procedure RegisterSVGElement(aClass: TSVGElementClass);
+    if aClass . ElementName = '' then:
+        raise ESVGDOM . CreateFmt ( SErrElementClassHasNoTag , [ aClass . ClassName ] )
+    ElementRegistry . AddObject ( aClass . ElementName , TObject ( Pointer ( aClass ) ) )
 
-begin
-  if aClass.ElementName = '' then
-    raise ESVGDOM.CreateFmt(SErrElementClassHasNoTag, [aClass.ClassName]);
-  ElementRegistry.AddObject(aClass.ElementName, TObject(Pointer(aClass)));
-end;
+function SVGElementClass ( const aTagName : TSVGString ) : TSVGElementClass:
 
+    var
+        lIndex : Integer
 
-function SVGElementClass(const aTagName: TSVGString): TSVGElementClass;
+    lIndex := ElementRegistry . IndexOf ( aTagName )
+    if lIndex = - 1 then:
+        Result := TSVGUnknownElement
+    else:
+        Result := TSVGElementClass ( Pointer ( ElementRegistry . Objects [ lIndex ] ) )
 
-var
-  lIndex: Integer;
+function CreateSVGElement ( const aTagName : TSVGString ) : TSVGElement:
 
-begin
-  lIndex := ElementRegistry.IndexOf(aTagName);
-  if lIndex = -1 then
-    Result := TSVGUnknownElement
-  else
-    Result := TSVGElementClass(Pointer(ElementRegistry.Objects[lIndex]));
-end;
+    Result := SVGElementClass ( aTagName ) . Create ( aTagName )
 
+function SVGElementTagCount : Integer:
 
-function CreateSVGElement(const aTagName: TSVGString): TSVGElement;
+    Result := ElementRegistry . Count
 
-begin
-  Result := SVGElementClass(aTagName).Create(aTagName);
-end;
+function SVGElementTag ( aIndex : Integer ) : TSVGString:
 
-
-function SVGElementTagCount: Integer;
-
-begin
-  Result := ElementRegistry.Count;
-end;
-
-
-function SVGElementTag(aIndex: Integer): TSVGString;
-
-begin
-  Result := ElementRegistry[aIndex];
-end;
-
+    Result := ElementRegistry [ aIndex ]
 
 // The directory part of a location, empty when it has none.
-function SVGBaseDirectory(const aBase: String): String;
+function SVGBaseDirectory ( const aBase : String ) : String:
 
-var
-  I: Integer;
+    var
+        I : Integer
 
-begin
-  Result := '';
-  for I := Length(aBase) downto 1 do
-    if aBase[I] = '/' then
-      Exit(Copy(aBase, 1, I));
-end;
+    Result := ''
+    for I := Length ( aBase ) downto 1 do:
+        if aBase [ I ] = '/' then:
+            Exit ( Copy ( aBase , 1 , I ) )
 
+function SVGElementBase ( aElement : TSVGElement ; const aDocumentBase : TSVGString ) : TSVGString:
 
-function SVGElementBase(aElement: TSVGElement;
-  const aDocumentBase: TSVGString): TSVGString;
+    var
+        lChain : array of String
+        lAt : TSVGElement
+        lCount , I : Integer
+        lValue : String
 
-var
-  lChain: array of String;
-  lAt: TSVGElement;
-  lCount, I: Integer;
-  lValue: String;
-
-begin
-  Result := aDocumentBase;
-  SetLength(lChain, 4);
-  lCount := 0;
-  lAt := aElement;
-  while lAt <> nil do
-    begin
-    lValue := Trim(lAt.AttributeDef('xml:base', ''));
-    if lValue <> '' then
-      begin
-      if lCount = Length(lChain) then
-        SetLength(lChain, lCount * 2);
-      lChain[lCount] := lValue;
-      Inc(lCount);
-      end;
-    lAt := lAt.Parent;
-    end;
-  // The tree was walked upwards, so the bases are applied in reverse
-  // order.
-  for I := lCount - 1 downto 0 do
-    if (lChain[I][1] = '/') or (Pos('://', lChain[I]) > 0) then
-      Result := lChain[I]
-    else
-      Result := SVGBaseDirectory(Result) + lChain[I];
-end;
-
+    Result := aDocumentBase
+    SetLength ( lChain , 4 )
+    lCount := 0
+    lAt := aElement
+    while lAt <> nil do:
+        lValue := Trim ( lAt . AttributeDef ( 'xml:base' , '' ) )
+        if lValue <> '' then:
+            if lCount = Length ( lChain ) then:
+                SetLength ( lChain , lCount * 2 )
+            lChain [ lCount ] := lValue
+            Inc ( lCount )
+        lAt := lAt . Parent
+    // The tree was walked upwards, so the bases are applied in reverse
+    // order.
+    for I := lCount - 1 downto 0 do:
+        if ( lChain [ I ] [ 1 ] = '/' ) or ( Pos ( '://' , lChain [ I ] ) > 0 ) then:
+            Result := lChain [ I ]
+        else:
+            Result := SVGBaseDirectory ( Result ) + lChain [ I ]
 
 // A reference with the url() wrapper and the quotes removed.
-function SVGReferenceText(const aReference: TSVGString): TSVGString;
+function SVGReferenceText ( const aReference : TSVGString ) : TSVGString:
 
-var
-  lOpen: Integer;
+    var
+        lOpen : Integer
 
-begin
-  Result := Trim(aReference);
-  if (Length(Result) > 4) and SameText(Copy(Result, 1, 4), 'url(') then
-    begin
-    lOpen := Length(Result);
-    if Result[lOpen] = ')' then
-      Dec(lOpen);
-    Result := Trim(Copy(Result, 5, lOpen - 4));
-    end;
-  if (Result <> '') and (Result[1] = '''') and (Length(Result) > 1)
-     and (Result[Length(Result)] = '''') then
-    Result := Copy(Result, 2, Length(Result) - 2)
-  else if (Result <> '') and (Result[1] = '"') and (Length(Result) > 1)
-     and (Result[Length(Result)] = '"') then
-    Result := Copy(Result, 2, Length(Result) - 2);
-end;
+    Result := Trim ( aReference )
+    if ( Length ( Result ) > 4 ) and SameText ( Copy ( Result , 1 , 4 ) , 'url(' ) then:
+        lOpen := Length ( Result )
+        if Result [ lOpen ] = ')' then:
+            Dec ( lOpen )
+        Result := Trim ( Copy ( Result , 5 , lOpen - 4 ) )
+    if ( Result <> '' ) and ( Result [ 1 ] = '''' ) and ( Length ( Result ) > 1 ) and ( Result [ Length ( Result ) ] = '''' ) then:
+        Result := Copy ( Result , 2 , Length ( Result ) - 2 )
+    else if ( Result <> '' ) and ( Result [ 1 ] = '"' ) and ( Length ( Result ) > 1 ) and ( Result [ Length ( Result ) ] = '"' ) then:
+        Result := Copy ( Result , 2 , Length ( Result ) - 2 )
 
+function SVGReferenceToID ( const aReference : TSVGString ) : TSVGString:
 
-function SVGReferenceToID(const aReference: TSVGString): TSVGString;
+    Result := SVGReferenceText ( aReference )
+    if ( Result <> '' ) and ( Result [ 1 ] = '#' ) then:
+        Delete ( Result , 1 , 1 )
 
-begin
-  Result := SVGReferenceText(aReference);
-  if (Result <> '') and (Result[1] = '#') then
-    Delete(Result, 1, 1);
-end;
+function SVGReferencePath ( const aReference : TSVGString ) : TSVGString:
 
+    var
+        lHash : Integer
 
-function SVGReferencePath(const aReference: TSVGString): TSVGString;
+    Result := SVGReferenceText ( aReference )
+    lHash := Pos ( '#' , Result )
+    if lHash > 0 then:
+        Result := Copy ( Result , 1 , lHash - 1 )
 
-var
-  lHash: Integer;
+function SVGReferenceFragment ( const aReference : TSVGString ) : TSVGString:
 
-begin
-  Result := SVGReferenceText(aReference);
-  lHash := Pos('#', Result);
-  if lHash > 0 then
-    Result := Copy(Result, 1, lHash - 1);
-end;
+    var
+        lHash : Integer
 
-
-function SVGReferenceFragment(const aReference: TSVGString): TSVGString;
-
-var
-  lHash: Integer;
-
-begin
-  Result := SVGReferenceText(aReference);
-  lHash := Pos('#', Result);
-  if lHash = 0 then
-    Result := ''
-  else
-    Result := Copy(Result, lHash + 1, Length(Result));
-end;
-
+    Result := SVGReferenceText ( aReference )
+    lHash := Pos ( '#' , Result )
+    if lHash = 0 then:
+        Result := ''
+    else:
+        Result := Copy ( Result , lHash + 1 , Length ( Result ) )
 
 { TSVGNode }
 
-procedure TSVGNode.AdoptInto(aDocument: TSVGDocument);
+procedure TSVGNode . AdoptInto ( aDocument : TSVGDocument ):
 
-begin
-  FDocument := aDocument;
-end;
+    FDocument := aDocument
 
+function TSVGNode . NodeIndex : Integer:
 
-function TSVGNode.NodeIndex: Integer;
+    if FParent = nil then:
+        Result := - 1
+    else:
+        Result := FParent . FChildren . IndexOf ( Self )
 
-begin
-  if FParent = nil then
-    Result := -1
-  else
-    Result := FParent.FChildren.IndexOf(Self);
-end;
+function TSVGNode . Depth : Integer:
 
+    var
+        lNode : TSVGNode
 
-function TSVGNode.Depth: Integer;
-
-var
-  lNode: TSVGNode;
-
-begin
-  Result := 0;
-  lNode := Self;
-  while lNode.FParent <> nil do
-    begin
-    Inc(Result);
-    lNode := lNode.FParent;
-    end;
-end;
-
+    Result := 0
+    lNode := Self
+    while lNode . FParent <> nil do:
+        Inc ( Result )
+        lNode := lNode . FParent
 
 { TSVGTextNode }
 
-constructor TSVGTextNode.Create(const aText: TSVGString);
+constructor TSVGTextNode . Create ( const aText : TSVGString ):
 
-begin
-  inherited Create;
-  FText := aText;
-end;
+    inherited Create
+    FText := aText
 
+function TSVGTextNode . Clone : TSVGNode:
 
-function TSVGTextNode.Clone: TSVGNode;
-
-begin
-  Result := TSVGTextNode.Create(FText);
-end;
-
+    Result := TSVGTextNode . Create ( FText )
 
 { TSVGElement }
 
-constructor TSVGElement.Create(const aTagName: TSVGString);
+constructor TSVGElement . Create ( const aTagName : TSVGString ):
 
-begin
-  inherited Create;
-  FTagName := aTagName;
-  FChildren := TFPObjectList.Create(True);
-  FAttributes := TStringList.Create;
-  FAttributes.CaseSensitive := True;
-  FClasses := TStringList.Create;
-  FClasses.CaseSensitive := True;
-end;
+    inherited Create
+    FTagName := aTagName
+    FChildren := TFPObjectList . Create ( True )
+    FAttributes := TStringList . Create
+    FAttributes . CaseSensitive := True
+    FClasses := TStringList . Create
+    FClasses . CaseSensitive := True
 
+destructor TSVGElement . Destroy:
 
-destructor TSVGElement.Destroy;
+    FreeAndNil ( FClasses )
+    FreeAndNil ( FAttributes )
+    FreeAndNil ( FChildren )
+    inherited Destroy
 
-begin
-  FreeAndNil(FClasses);
-  FreeAndNil(FAttributes);
-  FreeAndNil(FChildren);
-  inherited Destroy;
-end;
+class function TSVGElement . ElementName : TSVGString:
 
+    Result := ''
 
-class function TSVGElement.ElementName: TSVGString;
+class function TSVGElement . IsContainer : Boolean:
 
-begin
-  Result := '';
-end;
+    Result := False
 
+function TSVGElement . GetAttribute ( const aName : TSVGString ) : TSVGString:
 
-class function TSVGElement.IsContainer: Boolean;
+    Result := FAttributes . Values [ aName ]
 
-begin
-  Result := False;
-end;
+procedure TSVGElement . SetAttribute ( const aName , aValue : TSVGString ):
 
+    var
+        lIndex : Integer
 
-function TSVGElement.GetAttribute(const aName: TSVGString): TSVGString;
+    lIndex := FAttributes . IndexOfName ( aName )
+    if lIndex = - 1 then:
+        FAttributes . Add ( aName + '=' + aValue )
+    else:
+        FAttributes [ lIndex ] := aName + '=' + aValue
+    if aName = 'class' then:
+        FClasses . Clear
+        FClasses . Delimiter := ' '
+        FClasses . StrictDelimiter := False
+        FClasses . DelimitedText := aValue
+    if ( aName = 'id' ) and ( FDocument <> nil ) then:
+        FDocument . RegisterID ( Self )
 
-begin
-  Result := FAttributes.Values[aName];
-end;
+function TSVGElement . GetAttributeCount : Integer:
 
+    Result := FAttributes . Count
 
-procedure TSVGElement.SetAttribute(const aName, aValue: TSVGString);
+function TSVGElement . GetAttributeName ( aIndex : Integer ) : TSVGString:
 
-var
-  lIndex: Integer;
+    Result := FAttributes . Names [ aIndex ]
 
-begin
-  lIndex := FAttributes.IndexOfName(aName);
-  if lIndex = -1 then
-    FAttributes.Add(aName + '=' + aValue)
-  else
-    FAttributes[lIndex] := aName + '=' + aValue;
-  if aName = 'class' then
-    begin
-    FClasses.Clear;
-    FClasses.Delimiter := ' ';
-    FClasses.StrictDelimiter := False;
-    FClasses.DelimitedText := aValue;
-    end;
-  if (aName = 'id') and (FDocument <> nil) then
-    FDocument.RegisterID(Self);
-end;
+function TSVGElement . GetChild ( aIndex : Integer ) : TSVGNode:
 
+    Result := TSVGNode ( FChildren [ aIndex ] )
 
-function TSVGElement.GetAttributeCount: Integer;
+function TSVGElement . GetChildCount : Integer:
 
-begin
-  Result := FAttributes.Count;
-end;
+    Result := FChildren . Count
 
+function TSVGElement . GetClassCount : Integer:
 
-function TSVGElement.GetAttributeName(aIndex: Integer): TSVGString;
+    Result := FClasses . Count
 
-begin
-  Result := FAttributes.Names[aIndex];
-end;
+function TSVGElement . GetClassName ( aIndex : Integer ) : TSVGString:
 
+    Result := FClasses [ aIndex ]
 
-function TSVGElement.GetChild(aIndex: Integer): TSVGNode;
+function TSVGElement . GetID : TSVGString:
 
-begin
-  Result := TSVGNode(FChildren[aIndex]);
-end;
+    Result := FAttributes . Values [ 'id' ]
 
+procedure TSVGElement . AppendChild ( aNode : TSVGNode ):
 
-function TSVGElement.GetChildCount: Integer;
+    if aNode = nil then:
+        raise ESVGDOM . Create ( SErrAppendNilNode )
+    if aNode . FParent <> nil then:
+        raise ESVGDOM . Create ( SErrNodeHasParent )
+    aNode . FParent := Self
+    aNode . FDocument := FDocument
+    FChildren . Add ( aNode )
+    if ( aNode is TSVGElement ) and ( FDocument <> nil ) and ( TSVGElement ( aNode ) . ID <> '' ) then:
+        FDocument . RegisterID ( TSVGElement ( aNode ) )
 
-begin
-  Result := FChildren.Count;
-end;
+procedure TSVGElement . RemoveChild ( aNode : TSVGNode ):
 
+    var
+        lIndex : Integer
 
-function TSVGElement.GetClassCount: Integer;
+    lIndex := FChildren . IndexOf ( aNode )
+    if lIndex = - 1 then:
+        raise ESVGDOM . Create ( SErrNodeNotAChild )
+    if ( aNode is TSVGElement ) and ( FDocument <> nil ) and ( TSVGElement ( aNode ) . ID <> '' ) then:
+        FDocument . UnregisterID ( TSVGElement ( aNode ) . ID )
+    FChildren . Delete ( lIndex )
 
-begin
-  Result := FClasses.Count;
-end;
+procedure TSVGElement . ReplaceChild ( aOld , aNew : TSVGNode ):
 
-
-function TSVGElement.GetClassName(aIndex: Integer): TSVGString;
-
-begin
-  Result := FClasses[aIndex];
-end;
-
-
-function TSVGElement.GetID: TSVGString;
-
-begin
-  Result := FAttributes.Values['id'];
-end;
-
-
-procedure TSVGElement.AppendChild(aNode: TSVGNode);
-
-begin
-  if aNode = nil then
-    raise ESVGDOM.Create(SErrAppendNilNode);
-  if aNode.FParent <> nil then
-    raise ESVGDOM.Create(SErrNodeHasParent);
-  aNode.FParent := Self;
-  aNode.FDocument := FDocument;
-  FChildren.Add(aNode);
-  if (aNode is TSVGElement) and (FDocument <> nil)
-     and (TSVGElement(aNode).ID <> '') then
-    FDocument.RegisterID(TSVGElement(aNode));
-end;
-
-
-procedure TSVGElement.RemoveChild(aNode: TSVGNode);
-
-var
-  lIndex: Integer;
-
-begin
-  lIndex := FChildren.IndexOf(aNode);
-  if lIndex = -1 then
-    raise ESVGDOM.Create(SErrNodeNotAChild);
-  if (aNode is TSVGElement) and (FDocument <> nil)
-     and (TSVGElement(aNode).ID <> '') then
-    FDocument.UnregisterID(TSVGElement(aNode).ID);
-  FChildren.Delete(lIndex);
-end;
-
-
-procedure TSVGElement.ReplaceChild(aOld, aNew: TSVGNode);
-
-var
-  lIndex: Integer;
-
-begin
-  lIndex := FChildren.IndexOf(aOld);
-  if lIndex = -1 then
-    raise ESVGDOM.Create(SErrNodeNotAChild);
-  if aNew = nil then
-    raise ESVGDOM.Create(SErrReplaceWithNothing);
-  if aNew.FParent <> nil then
-    raise ESVGDOM.Create(SErrReplacementHasParent);
-  if (aOld is TSVGElement) and (FDocument <> nil)
-     and (TSVGElement(aOld).ID <> '') then
-    FDocument.UnregisterID(TSVGElement(aOld).ID);
-  FChildren.Delete(lIndex);
-  aNew.FParent := Self;
-  aNew.FDocument := FDocument;
-  FChildren.Insert(lIndex, aNew);
-  if (aNew is TSVGElement) and (FDocument <> nil)
-     and (TSVGElement(aNew).ID <> '') then
-    FDocument.RegisterID(TSVGElement(aNew));
-end;
-
-
-procedure TSVGElement.RemoveAttribute(const aName: TSVGString);
-
-var
-  lIndex: Integer;
-  lValue: String;
-
-begin
-  lIndex := FAttributes.IndexOfName(aName);
-  if lIndex = -1 then
-    Exit;
-  lValue := FAttributes.ValueFromIndex[lIndex];
-  FAttributes.Delete(lIndex);
-  if aName = 'class' then
-    FClasses.Clear;
-  if (aName = 'id') and (FDocument <> nil) then
-    FDocument.UnregisterID(lValue);
-end;
-
-
-function TSVGElement.HasAttribute(const aName: TSVGString): Boolean;
-
-begin
-  Result := FAttributes.IndexOfName(aName) <> -1;
-end;
-
-
-function TSVGElement.AttributeDef(const aName,
-  aDefault: TSVGString): TSVGString;
-
-begin
-  if HasAttribute(aName) then
-    Result := FAttributes.Values[aName]
-  else
-    Result := aDefault;
-end;
-
-
-function TSVGElement.HasClass(const aName: TSVGString): Boolean;
-
-begin
-  Result := FClasses.IndexOf(aName) <> -1;
-end;
-
-
-function TSVGElement.FindChildElement(
-  const aTagName: TSVGString): TSVGElement;
-
-var
-  I: Integer;
-
-begin
-  for I := 0 to FChildren.Count - 1 do
-    if (TSVGNode(FChildren[I]) is TSVGElement)
-       and (TSVGElement(FChildren[I]).TagName = aTagName) then
-      Exit(TSVGElement(FChildren[I]));
-  Result := nil;
-end;
-
-
-function TSVGElement.NextElementSibling: TSVGElement;
-
-var
-  I: Integer;
-
-begin
-  Result := nil;
-  if FParent = nil then
-    Exit;
-  for I := NodeIndex + 1 to FParent.ChildCount - 1 do
-    if FParent[I] is TSVGElement then
-      Exit(TSVGElement(FParent[I]));
-end;
-
-
-function TSVGElement.PreviousElementSibling: TSVGElement;
-
-var
-  I: Integer;
-
-begin
-  Result := nil;
-  if FParent = nil then
-    Exit;
-  for I := NodeIndex - 1 downto 0 do
-    if FParent[I] is TSVGElement then
-      Exit(TSVGElement(FParent[I]));
-end;
-
-
-function TSVGElement.TextContent: TSVGString;
-
-var
-  I: Integer;
-  lNode: TSVGNode;
-
-begin
-  Result := '';
-  for I := 0 to FChildren.Count - 1 do
-    begin
-    lNode := TSVGNode(FChildren[I]);
-    if lNode is TSVGTextNode then
-      Result := Result + TSVGTextNode(lNode).Text
-    else if lNode is TSVGElement then
-      Result := Result + TSVGElement(lNode).TextContent;
-    end;
-end;
-
-
-procedure TSVGElement.DumpTo(aLines: TStrings; aIndent: Integer);
-
-var
-  I: Integer;
-  lLine, lPrefix: String;
-  lNode: TSVGNode;
-
-begin
-  lPrefix := StringOfChar(' ', aIndent * 2);
-  lLine := lPrefix + '<' + FTagName;
-  for I := 0 to FAttributes.Count - 1 do
-    lLine := lLine + ' ' + FAttributes.Names[I] + '="'
-      + FAttributes.ValueFromIndex[I] + '"';
-  lLine := lLine + '>';
-  aLines.Add(lLine);
-  for I := 0 to FChildren.Count - 1 do
-    begin
-    lNode := TSVGNode(FChildren[I]);
-    if lNode is TSVGElement then
-      TSVGElement(lNode).DumpTo(aLines, aIndent + 1)
-    else if lNode is TSVGTextNode then
-      aLines.Add(lPrefix + '  "' + TSVGTextNode(lNode).Text + '"');
-    end;
-end;
-
-
-function TSVGElement.Resolver: TCSSResolver;
-
-begin
-  if FDocument = nil then
+    var
+        lIndex : Integer
+
+    lIndex := FChildren . IndexOf ( aOld )
+    if lIndex = - 1 then:
+        raise ESVGDOM . Create ( SErrNodeNotAChild )
+    if aNew = nil then:
+        raise ESVGDOM . Create ( SErrReplaceWithNothing )
+    if aNew . FParent <> nil then:
+        raise ESVGDOM . Create ( SErrReplacementHasParent )
+    if ( aOld is TSVGElement ) and ( FDocument <> nil ) and ( TSVGElement ( aOld ) . ID <> '' ) then:
+        FDocument . UnregisterID ( TSVGElement ( aOld ) . ID )
+    FChildren . Delete ( lIndex )
+    aNew . FParent := Self
+    aNew . FDocument := FDocument
+    FChildren . Insert ( lIndex , aNew )
+    if ( aNew is TSVGElement ) and ( FDocument <> nil ) and ( TSVGElement ( aNew ) . ID <> '' ) then:
+        FDocument . RegisterID ( TSVGElement ( aNew ) )
+
+procedure TSVGElement . RemoveAttribute ( const aName : TSVGString ):
+
+    var
+        lIndex : Integer
+        lValue : String
+
+    lIndex := FAttributes . IndexOfName ( aName )
+    if lIndex = - 1 then:
+        Exit
+    lValue := FAttributes . ValueFromIndex [ lIndex ]
+    FAttributes . Delete ( lIndex )
+    if aName = 'class' then:
+        FClasses . Clear
+    if ( aName = 'id' ) and ( FDocument <> nil ) then:
+        FDocument . UnregisterID ( lValue )
+
+function TSVGElement . HasAttribute ( const aName : TSVGString ) : Boolean:
+
+    Result := FAttributes . IndexOfName ( aName ) <> - 1
+
+function TSVGElement . AttributeDef ( const aName , aDefault : TSVGString ) : TSVGString:
+
+    if HasAttribute ( aName ) then:
+        Result := FAttributes . Values [ aName ]
+    else:
+        Result := aDefault
+
+function TSVGElement . HasClass ( const aName : TSVGString ) : Boolean:
+
+    Result := FClasses . IndexOf ( aName ) <> - 1
+
+function TSVGElement . FindChildElement ( const aTagName : TSVGString ) : TSVGElement:
+
+    var
+        I : Integer
+
+    for I := 0 to FChildren . Count - 1 do:
+        if ( TSVGNode ( FChildren [ I ] ) is TSVGElement ) and ( TSVGElement ( FChildren [ I ] ) . TagName = aTagName ) then:
+            Exit ( TSVGElement ( FChildren [ I ] ) )
     Result := nil
-  else
-    Result := FDocument.CSSResolver;
-end;
 
+function TSVGElement . NextElementSibling : TSVGElement:
 
-function TSVGElement.GetCSSID: TCSSNumericalID;
+    var
+        I : Integer
 
-begin
-  if (Resolver = nil) or (ID = '') then
+    Result := nil
+    if FParent = nil then:
+        Exit
+    for I := NodeIndex + 1 to FParent . ChildCount - 1 do:
+        if FParent [ I ] is TSVGElement then:
+            Exit ( TSVGElement ( FParent [ I ] ) )
+
+function TSVGElement . PreviousElementSibling : TSVGElement:
+
+    var
+        I : Integer
+
+    Result := nil
+    if FParent = nil then:
+        Exit
+    for I := NodeIndex - 1 downto 0 do:
+        if FParent [ I ] is TSVGElement then:
+            Exit ( TSVGElement ( FParent [ I ] ) )
+
+function TSVGElement . TextContent : TSVGString:
+
+    var
+        I : Integer
+        lNode : TSVGNode
+
+    Result := ''
+    for I := 0 to FChildren . Count - 1 do:
+        lNode := TSVGNode ( FChildren [ I ] )
+        if lNode is TSVGTextNode then:
+            Result := Result + TSVGTextNode ( lNode ) . Text
+        else if lNode is TSVGElement then:
+            Result := Result + TSVGElement ( lNode ) . TextContent
+
+procedure TSVGElement . DumpTo ( aLines : TStrings ; aIndent : Integer ):
+
+    var
+        I : Integer
+        lLine , lPrefix : String
+        lNode : TSVGNode
+
+    lPrefix := StringOfChar ( ' ' , aIndent * 2 )
+    lLine := lPrefix + '<' + FTagName
+    for I := 0 to FAttributes . Count - 1 do:
+        lLine := lLine + ' ' + FAttributes . Names [ I ] + '="' + FAttributes . ValueFromIndex [ I ] + '"'
+    lLine := lLine + '>'
+    aLines . Add ( lLine )
+    for I := 0 to FChildren . Count - 1 do:
+        lNode := TSVGNode ( FChildren [ I ] )
+        if lNode is TSVGElement then:
+            TSVGElement ( lNode ) . DumpTo ( aLines , aIndent + 1 )
+        else if lNode is TSVGTextNode then:
+            aLines . Add ( lPrefix + ' "' + TSVGTextNode ( lNode ) . Text + '"' )
+
+function TSVGElement . Resolver : TCSSResolver:
+
+    if FDocument = nil then:
+        Result := nil
+    else:
+        Result := FDocument . CSSResolver
+
+function TSVGElement . GetCSSID : TCSSNumericalID:
+
+    if ( Resolver = nil ) or ( ID = '' ) then:
+        Result := CSSIDNone
+    else:
+        Result := Resolver . GetCSSIDIndex ( ID )
+
+function TSVGElement . GetCSSTypeID : TCSSNumericalID:
+
+    if Resolver = nil then:
+        Result := CSSIDNone
+    else:
+        Result := Resolver . CSSRegistry . IndexOfTypeName ( FTagName )
+
+function TSVGElement . GetCSSPseudoElementID : TCSSNumericalID:
+
     Result := CSSIDNone
-  else
-    Result := Resolver.GetCSSIDIndex(ID);
-end;
 
+function TSVGElement . GetCSSParent : ICSSNode:
 
-function TSVGElement.GetCSSTypeID: TCSSNumericalID;
+    Result := FParent
 
-begin
-  if Resolver = nil then
-    Result := CSSIDNone
-  else
-    Result := Resolver.CSSRegistry.IndexOfTypeName(FTagName);
-end;
+function TSVGElement . GetCSSDepth : Integer:
 
+    Result := Depth
 
-function TSVGElement.GetCSSPseudoElementID: TCSSNumericalID;
+function TSVGElement . GetCSSIndex : Integer:
 
-begin
-  Result := CSSIDNone;
-end;
+    Result := NodeIndex
 
+function TSVGElement . GetCSSNextSibling : ICSSNode:
 
-function TSVGElement.GetCSSParent: ICSSNode;
+    Result := NextElementSibling
 
-begin
-  Result := FParent;
-end;
+function TSVGElement . GetCSSPreviousSibling : ICSSNode:
 
+    Result := PreviousElementSibling
 
-function TSVGElement.GetCSSDepth: Integer;
+function TSVGElement . GetCSSNextOfType : ICSSNode:
 
-begin
-  Result := Depth;
-end;
+    var
+        lSibling : TSVGElement
 
+    Result := nil
+    lSibling := NextElementSibling
+    while lSibling <> nil do:
+        if lSibling . TagName = FTagName then:
+            Exit ( lSibling )
+        lSibling := lSibling . NextElementSibling
 
-function TSVGElement.GetCSSIndex: Integer;
+function TSVGElement . GetCSSPreviousOfType : ICSSNode:
 
-begin
-  Result := NodeIndex;
-end;
+    var
+        lSibling : TSVGElement
 
+    Result := nil
+    lSibling := PreviousElementSibling
+    while lSibling <> nil do:
+        if lSibling . TagName = FTagName then:
+            Exit ( lSibling )
+        lSibling := lSibling . PreviousElementSibling
 
-function TSVGElement.GetCSSNextSibling: ICSSNode;
+function TSVGElement . GetCSSEmpty : Boolean:
 
-begin
-  Result := NextElementSibling;
-end;
+    Result := FChildren . Count = 0
 
+function TSVGElement . GetCSSChildCount : Integer:
 
-function TSVGElement.GetCSSPreviousSibling: ICSSNode;
+    var
+        I : Integer
 
-begin
-  Result := PreviousElementSibling;
-end;
+    Result := 0
+    for I := 0 to FChildren . Count - 1 do:
+        if TSVGNode ( FChildren [ I ] ) is TSVGElement then:
+            Inc ( Result )
 
+function TSVGElement . GetCSSChild ( const anIndex : Integer ) : ICSSNode:
 
-function TSVGElement.GetCSSNextOfType: ICSSNode;
+    var
+        I , lSeen : Integer
 
-var
-  lSibling: TSVGElement;
+    Result := nil
+    lSeen := 0
+    for I := 0 to FChildren . Count - 1 do:
+        if TSVGNode ( FChildren [ I ] ) is TSVGElement then:
+            if lSeen = anIndex then:
+                Exit ( TSVGElement ( FChildren [ I ] ) )
+            Inc ( lSeen )
 
-begin
-  Result := nil;
-  lSibling := NextElementSibling;
-  while lSibling <> nil do
-    begin
-    if lSibling.TagName = FTagName then
-      Exit(lSibling);
-    lSibling := lSibling.NextElementSibling;
-    end;
-end;
+function TSVGElement . GetCSSClasses : TCSSNumericalIDArray:
 
+    var
+        I : Integer
 
-function TSVGElement.GetCSSPreviousOfType: ICSSNode;
+    if Resolver = nil then:
+        Exit ( nil )
+    if FClassIDStamp <> Resolver . CSSClassIDStamp then:
+        SetLength ( FClassIDs , FClasses . Count )
+        for I := 0 to FClasses . Count - 1 do:
+            FClassIDs [ I ] := Resolver . GetCSSClassID ( FClasses [ I ] )
+        FClassIDStamp := Resolver . CSSClassIDStamp
+    Result := FClassIDs
 
-var
-  lSibling: TSVGElement;
+function TSVGElement . HasCSSClass ( const aClassID : TCSSNumericalID ) : Boolean:
 
-begin
-  Result := nil;
-  lSibling := PreviousElementSibling;
-  while lSibling <> nil do
-    begin
-    if lSibling.TagName = FTagName then
-      Exit(lSibling);
-    lSibling := lSibling.PreviousElementSibling;
-    end;
-end;
+    var
+        I : Integer
+        lClasses : TCSSNumericalIDArray
 
+    Result := False
+    if aClassID = CSSIDNone then:
+        Exit
+    lClasses := GetCSSClasses
+    for I := 0 to Length ( lClasses ) - 1 do:
+        if lClasses [ I ] = aClassID then:
+            Exit ( True )
 
-function TSVGElement.GetCSSEmpty: Boolean;
+function TSVGElement . GetCSSAttributeClass : TCSSString:
 
-begin
-  Result := FChildren.Count = 0;
-end;
+    Result := Attributes [ 'class' ]
 
+function TSVGElement . GetCSSAttributeID : TCSSString:
 
-function TSVGElement.GetCSSChildCount: Integer;
+    Result := ID
 
-var
-  I: Integer;
+function TSVGElement . GetCSSCustomAttribute ( const AttrID : TCSSNumericalID ) : TBytes:
 
-begin
-  Result := 0;
-  for I := 0 to FChildren.Count - 1 do
-    if TSVGNode(FChildren[I]) is TSVGElement then
-      Inc(Result);
-end;
+    Result := nil
 
+function TSVGElement . HasCSSExplicitAttribute ( const AttrID : TCSSNumericalID ) : Boolean:
 
-function TSVGElement.GetCSSChild(const anIndex: Integer): ICSSNode;
+    Result := ( Resolver <> nil ) and ( AttrID > 0 ) and ( AttrID < Resolver . CSSRegistry . AttributeCount ) and HasAttribute ( Resolver . CSSRegistry . Attributes [ AttrID ] . Name )
 
-var
-  I, lSeen: Integer;
+function TSVGElement . GetCSSExplicitAttribute ( const AttrID : TCSSNumericalID ) : TCSSString:
 
-begin
-  Result := nil;
-  lSeen := 0;
-  for I := 0 to FChildren.Count - 1 do
-    if TSVGNode(FChildren[I]) is TSVGElement then
-      begin
-      if lSeen = anIndex then
-        Exit(TSVGElement(FChildren[I]));
-      Inc(lSeen);
-      end;
-end;
+    if HasCSSExplicitAttribute ( AttrID ) then:
+        Result := Attributes [ Resolver . CSSRegistry . Attributes [ AttrID ] . Name ]
+    else:
+        Result := ''
 
+function TSVGElement . HasCSSPseudoClass ( const aPseudoClassID : TCSSNumericalID ) : Boolean:
 
-function TSVGElement.GetCSSClasses: TCSSNumericalIDArray;
+    Result := False
 
-var
-  I: Integer;
+procedure TSVGElement . AdoptInto ( aDocument : TSVGDocument ):
 
-begin
-  if Resolver = nil then
-    Exit(nil);
-  if FClassIDStamp <> Resolver.CSSClassIDStamp then
-    begin
-    SetLength(FClassIDs, FClasses.Count);
-    for I := 0 to FClasses.Count - 1 do
-      FClassIDs[I] := Resolver.GetCSSClassID(FClasses[I]);
-    FClassIDStamp := Resolver.CSSClassIDStamp;
-    end;
-  Result := FClassIDs;
-end;
+    var
+        I : Integer
 
+    inherited AdoptInto ( aDocument )
+    for I := 0 to FChildren . Count - 1 do:
+        TSVGNode ( FChildren [ I ] ) . AdoptInto ( aDocument )
 
-function TSVGElement.HasCSSClass(const aClassID: TCSSNumericalID): Boolean;
+function TSVGElement . Clone : TSVGNode:
 
-var
-  I: Integer;
-  lClasses: TCSSNumericalIDArray;
+    var
+        I : Integer
+        lCopy : TSVGElement
 
-begin
-  Result := False;
-  if aClassID = CSSIDNone then
-    Exit;
-  lClasses := GetCSSClasses;
-  for I := 0 to Length(lClasses) - 1 do
-    if lClasses[I] = aClassID then
-      Exit(True);
-end;
+    lCopy := TSVGElementClass ( ClassType ) . Create ( FTagName )
+    for I := 0 to FAttributes . Count - 1 do:
+        lCopy . Attributes [ FAttributes . Names [ I ] ] := FAttributes . ValueFromIndex [ I ]
+    for I := 0 to FChildren . Count - 1 do:
+        lCopy . AppendChild ( TSVGNode ( FChildren [ I ] ) . Clone )
+    Result := lCopy
 
+function TSVGForeignElement . Clone : TSVGNode:
 
-function TSVGElement.GetCSSAttributeClass: TCSSString;
-
-begin
-  Result := Attributes['class'];
-end;
-
-
-function TSVGElement.GetCSSAttributeID: TCSSString;
-
-begin
-  Result := ID;
-end;
-
-
-function TSVGElement.GetCSSCustomAttribute(const AttrID: TCSSNumericalID): TBytes;
-
-begin
-  Result := nil;
-end;
-
-
-function TSVGElement.HasCSSExplicitAttribute(
-  const AttrID: TCSSNumericalID): Boolean;
-
-begin
-  Result := (Resolver <> nil)
-        and (AttrID > 0) and (AttrID < Resolver.CSSRegistry.AttributeCount)
-        and HasAttribute(Resolver.CSSRegistry.Attributes[AttrID].Name);
-end;
-
-
-function TSVGElement.GetCSSExplicitAttribute(
-  const AttrID: TCSSNumericalID): TCSSString;
-
-begin
-  if HasCSSExplicitAttribute(AttrID) then
-    Result := Attributes[Resolver.CSSRegistry.Attributes[AttrID].Name]
-  else
-    Result := '';
-end;
-
-
-function TSVGElement.HasCSSPseudoClass(
-  const aPseudoClassID: TCSSNumericalID): Boolean;
-
-begin
-  Result := False;
-end;
-
-
-procedure TSVGElement.AdoptInto(aDocument: TSVGDocument);
-
-var
-  I: Integer;
-
-begin
-  inherited AdoptInto(aDocument);
-  for I := 0 to FChildren.Count - 1 do
-    TSVGNode(FChildren[I]).AdoptInto(aDocument);
-end;
-
-
-function TSVGElement.Clone: TSVGNode;
-
-var
-  I: Integer;
-  lCopy: TSVGElement;
-
-begin
-  lCopy := TSVGElementClass(ClassType).Create(FTagName);
-  for I := 0 to FAttributes.Count - 1 do
-    lCopy.Attributes[FAttributes.Names[I]] := FAttributes.ValueFromIndex[I];
-  for I := 0 to FChildren.Count - 1 do
-    lCopy.AppendChild(TSVGNode(FChildren[I]).Clone);
-  Result := lCopy;
-end;
-
-
-function TSVGForeignElement.Clone: TSVGNode;
-
-begin
-  Result := inherited Clone;
-  TSVGForeignElement(Result).Namespace := FNamespace;
-end;
-
+    Result := inherited Clone
+    TSVGForeignElement ( Result ) . Namespace := FNamespace
 
 { Element classes }
 
-class function TSVGForeignElement.IsContainer: Boolean;
+class function TSVGForeignElement . IsContainer : Boolean:
 
-begin
-  Result := False;
-end;
+    Result := False
 
+class function TSVGUnknownElement . IsContainer : Boolean:
 
-class function TSVGUnknownElement.IsContainer: Boolean;
+    Result := False
 
-begin
-  Result := False;
-end;
+class function TSVGSVGElement . ElementName : TSVGString:
 
+    Result := 'svg'
 
-class function TSVGSVGElement.ElementName: TSVGString;
+class function TSVGSVGElement . IsContainer : Boolean:
 
-begin
-  Result := 'svg';
-end;
+    Result := True
 
+class function TSVGGroupElement . ElementName : TSVGString:
 
-class function TSVGSVGElement.IsContainer: Boolean;
+    Result := 'g'
 
-begin
-  Result := True;
-end;
+class function TSVGGroupElement . IsContainer : Boolean:
 
+    Result := True
 
-class function TSVGGroupElement.ElementName: TSVGString;
+class function TSVGDefsElement . ElementName : TSVGString:
 
-begin
-  Result := 'g';
-end;
+    Result := 'defs'
 
+class function TSVGDefsElement . IsContainer : Boolean:
 
-class function TSVGGroupElement.IsContainer: Boolean;
+    Result := True
 
-begin
-  Result := True;
-end;
+class function TSVGSymbolElement . ElementName : TSVGString:
 
+    Result := 'symbol'
 
-class function TSVGDefsElement.ElementName: TSVGString;
+class function TSVGSymbolElement . IsContainer : Boolean:
 
-begin
-  Result := 'defs';
-end;
+    Result := True
 
+class function TSVGUseElement . ElementName : TSVGString:
 
-class function TSVGDefsElement.IsContainer: Boolean;
+    Result := 'use'
 
-begin
-  Result := True;
-end;
+class function TSVGSwitchElement . ElementName : TSVGString:
 
+    Result := 'switch'
 
-class function TSVGSymbolElement.ElementName: TSVGString;
+class function TSVGSwitchElement . IsContainer : Boolean:
 
-begin
-  Result := 'symbol';
-end;
+    Result := True
 
+class function TSVGRectElement . ElementName : TSVGString:
 
-class function TSVGSymbolElement.IsContainer: Boolean;
+    Result := 'rect'
 
-begin
-  Result := True;
-end;
+class function TSVGCircleElement . ElementName : TSVGString:
 
+    Result := 'circle'
 
-class function TSVGUseElement.ElementName: TSVGString;
+class function TSVGEllipseElement . ElementName : TSVGString:
 
-begin
-  Result := 'use';
-end;
+    Result := 'ellipse'
 
+class function TSVGLineElement . ElementName : TSVGString:
 
-class function TSVGSwitchElement.ElementName: TSVGString;
+    Result := 'line'
 
-begin
-  Result := 'switch';
-end;
+class function TSVGPolylineElement . ElementName : TSVGString:
 
+    Result := 'polyline'
 
-class function TSVGSwitchElement.IsContainer: Boolean;
+class function TSVGPolygonElement . ElementName : TSVGString:
 
-begin
-  Result := True;
-end;
+    Result := 'polygon'
 
+class function TSVGPathElement . ElementName : TSVGString:
 
-class function TSVGRectElement.ElementName: TSVGString;
+    Result := 'path'
 
-begin
-  Result := 'rect';
-end;
+class function TSVGImageElement . ElementName : TSVGString:
 
+    Result := 'image'
 
-class function TSVGCircleElement.ElementName: TSVGString;
+class function TSVGTextElement . ElementName : TSVGString:
 
-begin
-  Result := 'circle';
-end;
+    Result := 'text'
 
+class function TSVGTextElement . IsContainer : Boolean:
 
-class function TSVGEllipseElement.ElementName: TSVGString;
+    Result := True
 
-begin
-  Result := 'ellipse';
-end;
+class function TSVGAElement . ElementName : TSVGString:
 
+    Result := 'a'
 
-class function TSVGLineElement.ElementName: TSVGString;
+class function TSVGAElement . IsContainer : Boolean:
 
-begin
-  Result := 'line';
-end;
+    Result := True
 
+function TSVGAElement . HasCSSPseudoClass ( const aPseudoClassID : TCSSNumericalID ) : Boolean:
 
-class function TSVGPolylineElement.ElementName: TSVGString;
+    var
+        lID : TCSSNumericalID
+        lHRef : String
+        lVisited : Boolean
 
-begin
-  Result := 'polyline';
-end;
+    Result := False
+    if ( Document = nil ) or ( Document . CSSResolver = nil ) or ( Document . CSSResolver . CSSRegistry = nil ) then:
+        Exit
+    lHRef := Attributes [ 'href' ]
+    if lHRef = '' then:
+        lHRef := Attributes [ 'xlink:href' ]
+    if lHRef = '' then:
+        Exit
+    lVisited := ( Document . LinkHistory <> nil ) and Document . LinkHistory . WasVisited ( lHRef , Document . BaseURI )
+    // The registry keeps the names without their leading colon.
+    // A link is either :visited or :link, never both.
+    if lVisited then:
+        lID := Document . CSSResolver . CSSRegistry . IndexOfPseudoClassName ( 'visited' )
+    else:
+        lID := Document . CSSResolver . CSSRegistry . IndexOfPseudoClassName ( 'link' )
+    Result := ( lID > 0 ) and ( aPseudoClassID = lID )
 
+class function TSVGTextPathElement . ElementName : TSVGString:
 
-class function TSVGPolygonElement.ElementName: TSVGString;
+    Result := 'textPath'
 
-begin
-  Result := 'polygon';
-end;
+class function TSVGTextPathElement . IsContainer : Boolean:
 
+    Result := True
 
-class function TSVGPathElement.ElementName: TSVGString;
+class function TSVGTRefElement . ElementName : TSVGString:
 
-begin
-  Result := 'path';
-end;
+    Result := 'tref'
 
+class function TSVGTRefElement . IsContainer : Boolean:
 
-class function TSVGImageElement.ElementName: TSVGString;
+    Result := True
 
-begin
-  Result := 'image';
-end;
+class function TSVGTSpanElement . ElementName : TSVGString:
 
+    Result := 'tspan'
 
-class function TSVGTextElement.ElementName: TSVGString;
+class function TSVGTSpanElement . IsContainer : Boolean:
 
-begin
-  Result := 'text';
-end;
+    Result := True
 
+class function TSVGAltGlyphElement . ElementName : TSVGString:
 
-class function TSVGTextElement.IsContainer: Boolean;
+    Result := 'altGlyph'
 
-begin
-  Result := True;
-end;
+class function TSVGAltGlyphElement . IsContainer : Boolean:
 
+    Result := True
 
-class function TSVGAElement.ElementName: TSVGString;
+class function TSVGAltGlyphDefElement . ElementName : TSVGString:
 
-begin
-  Result := 'a';
-end;
+    Result := 'altGlyphDef'
 
+class function TSVGAltGlyphDefElement . IsContainer : Boolean:
 
-class function TSVGAElement.IsContainer: Boolean;
+    Result := True
 
-begin
-  Result := True;
-end;
+class function TSVGAltGlyphItemElement . ElementName : TSVGString:
 
+    Result := 'altGlyphItem'
 
-function TSVGAElement.HasCSSPseudoClass(
-  const aPseudoClassID: TCSSNumericalID): Boolean;
+class function TSVGAltGlyphItemElement . IsContainer : Boolean:
 
-var
-  lID: TCSSNumericalID;
-  lHRef: String;
-  lVisited: Boolean;
+    Result := True
 
-begin
-  Result := False;
-  if (Document = nil) or (Document.CSSResolver = nil)
-  or (Document.CSSResolver.CSSRegistry = nil) then
-    Exit;
-  lHRef := Attributes['href'];
-  if lHRef = '' then
-    lHRef := Attributes['xlink:href'];
-  if lHRef = '' then
-    Exit;
-  lVisited := (Document.LinkHistory <> nil)
-          and Document.LinkHistory.WasVisited(lHRef, Document.BaseURI);
-  // The registry keeps the names without their leading colon.
-  // A link is either :visited or :link, never both.
-  if lVisited then
-    lID := Document.CSSResolver.CSSRegistry.IndexOfPseudoClassName('visited')
-  else
-    lID := Document.CSSResolver.CSSRegistry.IndexOfPseudoClassName('link');
-  Result := (lID > 0) and (aPseudoClassID = lID);
-end;
+class function TSVGGlyphRefElement . ElementName : TSVGString:
 
+    Result := 'glyphRef'
 
-class function TSVGTextPathElement.ElementName: TSVGString;
+class function TSVGLinearGradientElement . ElementName : TSVGString:
 
-begin
-  Result := 'textPath';
-end;
+    Result := 'linearGradient'
 
+class function TSVGRadialGradientElement . ElementName : TSVGString:
 
-class function TSVGTextPathElement.IsContainer: Boolean;
+    Result := 'radialGradient'
 
-begin
-  Result := True;
-end;
+class function TSVGStopElement . ElementName : TSVGString:
 
+    Result := 'stop'
 
-class function TSVGTRefElement.ElementName: TSVGString;
+class function TSVGPatternElement . ElementName : TSVGString:
 
-begin
-  Result := 'tref';
-end;
+    Result := 'pattern'
 
+class function TSVGPatternElement . IsContainer : Boolean:
 
-class function TSVGTRefElement.IsContainer: Boolean;
+    Result := True
 
-begin
-  Result := True;
-end;
+class function TSVGMarkerElement . ElementName : TSVGString:
 
+    Result := 'marker'
 
-class function TSVGTSpanElement.ElementName: TSVGString;
+class function TSVGMarkerElement . IsContainer : Boolean:
 
-begin
-  Result := 'tspan';
-end;
+    Result := True
 
+class function TSVGClipPathElement . ElementName : TSVGString:
 
-class function TSVGTSpanElement.IsContainer: Boolean;
+    Result := 'clipPath'
 
-begin
-  Result := True;
-end;
+class function TSVGClipPathElement . IsContainer : Boolean:
 
+    Result := True
 
-class function TSVGAltGlyphElement.ElementName: TSVGString;
+class function TSVGMaskElement . ElementName : TSVGString:
 
-begin
-  Result := 'altGlyph';
-end;
+    Result := 'mask'
 
+class function TSVGMaskElement . IsContainer : Boolean:
 
-class function TSVGAltGlyphElement.IsContainer: Boolean;
+    Result := True
 
-begin
-  Result := True;
-end;
+class function TSVGFilterElement . ElementName : TSVGString:
 
+    Result := 'filter'
 
-class function TSVGAltGlyphDefElement.ElementName: TSVGString;
+class function TSVGFilterElement . IsContainer : Boolean:
 
-begin
-  Result := 'altGlyphDef';
-end;
+    Result := True
 
+class function TSVGFeBlendElement . ElementName : TSVGString:
 
-class function TSVGAltGlyphDefElement.IsContainer: Boolean;
+    Result := 'feBlend'
 
-begin
-  Result := True;
-end;
+class function TSVGFeColorMatrixElement . ElementName : TSVGString:
 
+    Result := 'feColorMatrix'
 
-class function TSVGAltGlyphItemElement.ElementName: TSVGString;
+class function TSVGFeComponentTransferElement . ElementName : TSVGString:
 
-begin
-  Result := 'altGlyphItem';
-end;
+    Result := 'feComponentTransfer'
 
+class function TSVGFeComponentTransferElement . IsContainer : Boolean:
 
-class function TSVGAltGlyphItemElement.IsContainer: Boolean;
+    Result := True
 
-begin
-  Result := True;
-end;
+class function TSVGFeCompositeElement . ElementName : TSVGString:
 
+    Result := 'feComposite'
 
-class function TSVGGlyphRefElement.ElementName: TSVGString;
+class function TSVGFeConvolveMatrixElement . ElementName : TSVGString:
 
-begin
-  Result := 'glyphRef';
-end;
+    Result := 'feConvolveMatrix'
 
+class function TSVGFeDiffuseLightingElement . ElementName : TSVGString:
 
-class function TSVGLinearGradientElement.ElementName: TSVGString;
+    Result := 'feDiffuseLighting'
 
-begin
-  Result := 'linearGradient';
-end;
+class function TSVGFeDiffuseLightingElement . IsContainer : Boolean:
 
+    Result := True
 
-class function TSVGRadialGradientElement.ElementName: TSVGString;
+class function TSVGFeDisplacementMapElement . ElementName : TSVGString:
 
-begin
-  Result := 'radialGradient';
-end;
+    Result := 'feDisplacementMap'
 
+class function TSVGFeDistantLightElement . ElementName : TSVGString:
 
-class function TSVGStopElement.ElementName: TSVGString;
+    Result := 'feDistantLight'
 
-begin
-  Result := 'stop';
-end;
+class function TSVGFeFloodElement . ElementName : TSVGString:
 
+    Result := 'feFlood'
 
-class function TSVGPatternElement.ElementName: TSVGString;
+class function TSVGFeFuncAElement . ElementName : TSVGString:
 
-begin
-  Result := 'pattern';
-end;
+    Result := 'feFuncA'
 
+class function TSVGFeFuncBElement . ElementName : TSVGString:
 
-class function TSVGPatternElement.IsContainer: Boolean;
+    Result := 'feFuncB'
 
-begin
-  Result := True;
-end;
+class function TSVGFeFuncGElement . ElementName : TSVGString:
 
+    Result := 'feFuncG'
 
-class function TSVGMarkerElement.ElementName: TSVGString;
+class function TSVGFeFuncRElement . ElementName : TSVGString:
 
-begin
-  Result := 'marker';
-end;
+    Result := 'feFuncR'
 
+class function TSVGFeGaussianBlurElement . ElementName : TSVGString:
 
-class function TSVGMarkerElement.IsContainer: Boolean;
+    Result := 'feGaussianBlur'
 
-begin
-  Result := True;
-end;
+class function TSVGFeImageElement . ElementName : TSVGString:
 
+    Result := 'feImage'
 
-class function TSVGClipPathElement.ElementName: TSVGString;
+class function TSVGFeMergeElement . ElementName : TSVGString:
 
-begin
-  Result := 'clipPath';
-end;
+    Result := 'feMerge'
 
+class function TSVGFeMergeElement . IsContainer : Boolean:
 
-class function TSVGClipPathElement.IsContainer: Boolean;
+    Result := True
 
-begin
-  Result := True;
-end;
+class function TSVGFeMergeNodeElement . ElementName : TSVGString:
 
+    Result := 'feMergeNode'
 
-class function TSVGMaskElement.ElementName: TSVGString;
+class function TSVGFeMorphologyElement . ElementName : TSVGString:
 
-begin
-  Result := 'mask';
-end;
+    Result := 'feMorphology'
 
+class function TSVGFeOffsetElement . ElementName : TSVGString:
 
-class function TSVGMaskElement.IsContainer: Boolean;
+    Result := 'feOffset'
 
-begin
-  Result := True;
-end;
+class function TSVGFePointLightElement . ElementName : TSVGString:
 
+    Result := 'fePointLight'
 
-class function TSVGFilterElement.ElementName: TSVGString;
+class function TSVGFeSpecularLightingElement . ElementName : TSVGString:
 
-begin
-  Result := 'filter';
-end;
+    Result := 'feSpecularLighting'
 
+class function TSVGFeSpecularLightingElement . IsContainer : Boolean:
 
-class function TSVGFilterElement.IsContainer: Boolean;
+    Result := True
 
-begin
-  Result := True;
-end;
+class function TSVGFeSpotLightElement . ElementName : TSVGString:
 
+    Result := 'feSpotLight'
 
-class function TSVGFeBlendElement.ElementName: TSVGString;
+class function TSVGFeTileElement . ElementName : TSVGString:
 
-begin
-  Result := 'feBlend';
-end;
+    Result := 'feTile'
 
+class function TSVGFeTurbulenceElement . ElementName : TSVGString:
 
-class function TSVGFeColorMatrixElement.ElementName: TSVGString;
+    Result := 'feTurbulence'
 
-begin
-  Result := 'feColorMatrix';
-end;
+class function TSVGStyleElement . ElementName : TSVGString:
 
+    Result := 'style'
 
-class function TSVGFeComponentTransferElement.ElementName: TSVGString;
+class function TSVGTitleElement . ElementName : TSVGString:
 
-begin
-  Result := 'feComponentTransfer';
-end;
+    Result := 'title'
 
+class function TSVGDescElement . ElementName : TSVGString:
 
-class function TSVGFeComponentTransferElement.IsContainer: Boolean;
+    Result := 'desc'
 
-begin
-  Result := True;
-end;
+class function TSVGMetadataElement . ElementName : TSVGString:
 
+    Result := 'metadata'
 
-class function TSVGFeCompositeElement.ElementName: TSVGString;
+class function TSVGViewElement . ElementName : TSVGString:
 
-begin
-  Result := 'feComposite';
-end;
-
-
-class function TSVGFeConvolveMatrixElement.ElementName: TSVGString;
-
-begin
-  Result := 'feConvolveMatrix';
-end;
-
-
-class function TSVGFeDiffuseLightingElement.ElementName: TSVGString;
-
-begin
-  Result := 'feDiffuseLighting';
-end;
-
-
-class function TSVGFeDiffuseLightingElement.IsContainer: Boolean;
-
-begin
-  Result := True;
-end;
-
-
-class function TSVGFeDisplacementMapElement.ElementName: TSVGString;
-
-begin
-  Result := 'feDisplacementMap';
-end;
-
-
-class function TSVGFeDistantLightElement.ElementName: TSVGString;
-
-begin
-  Result := 'feDistantLight';
-end;
-
-
-class function TSVGFeFloodElement.ElementName: TSVGString;
-
-begin
-  Result := 'feFlood';
-end;
-
-
-class function TSVGFeFuncAElement.ElementName: TSVGString;
-
-begin
-  Result := 'feFuncA';
-end;
-
-
-class function TSVGFeFuncBElement.ElementName: TSVGString;
-
-begin
-  Result := 'feFuncB';
-end;
-
-
-class function TSVGFeFuncGElement.ElementName: TSVGString;
-
-begin
-  Result := 'feFuncG';
-end;
-
-
-class function TSVGFeFuncRElement.ElementName: TSVGString;
-
-begin
-  Result := 'feFuncR';
-end;
-
-
-class function TSVGFeGaussianBlurElement.ElementName: TSVGString;
-
-begin
-  Result := 'feGaussianBlur';
-end;
-
-
-class function TSVGFeImageElement.ElementName: TSVGString;
-
-begin
-  Result := 'feImage';
-end;
-
-
-class function TSVGFeMergeElement.ElementName: TSVGString;
-
-begin
-  Result := 'feMerge';
-end;
-
-
-class function TSVGFeMergeElement.IsContainer: Boolean;
-
-begin
-  Result := True;
-end;
-
-
-class function TSVGFeMergeNodeElement.ElementName: TSVGString;
-
-begin
-  Result := 'feMergeNode';
-end;
-
-
-class function TSVGFeMorphologyElement.ElementName: TSVGString;
-
-begin
-  Result := 'feMorphology';
-end;
-
-
-class function TSVGFeOffsetElement.ElementName: TSVGString;
-
-begin
-  Result := 'feOffset';
-end;
-
-
-class function TSVGFePointLightElement.ElementName: TSVGString;
-
-begin
-  Result := 'fePointLight';
-end;
-
-
-class function TSVGFeSpecularLightingElement.ElementName: TSVGString;
-
-begin
-  Result := 'feSpecularLighting';
-end;
-
-
-class function TSVGFeSpecularLightingElement.IsContainer: Boolean;
-
-begin
-  Result := True;
-end;
-
-
-class function TSVGFeSpotLightElement.ElementName: TSVGString;
-
-begin
-  Result := 'feSpotLight';
-end;
-
-
-class function TSVGFeTileElement.ElementName: TSVGString;
-
-begin
-  Result := 'feTile';
-end;
-
-
-class function TSVGFeTurbulenceElement.ElementName: TSVGString;
-
-begin
-  Result := 'feTurbulence';
-end;
-
-
-class function TSVGStyleElement.ElementName: TSVGString;
-
-begin
-  Result := 'style';
-end;
-
-
-class function TSVGTitleElement.ElementName: TSVGString;
-
-begin
-  Result := 'title';
-end;
-
-
-class function TSVGDescElement.ElementName: TSVGString;
-
-begin
-  Result := 'desc';
-end;
-
-
-class function TSVGMetadataElement.ElementName: TSVGString;
-
-begin
-  Result := 'metadata';
-end;
-
-
-class function TSVGViewElement.ElementName: TSVGString;
-
-begin
-  Result := 'view';
-end;
-
+    Result := 'view'
 
 { TSVGDocument }
 
-constructor TSVGDocument.Create;
+constructor TSVGDocument . Create:
 
-begin
-  inherited Create;
-  FIDMap := TStringList.Create;
-  FIDMap.Sorted := True;
-  FIDMap.Duplicates := dupIgnore;
-  FIDMap.CaseSensitive := True;
-  FSheetHRefs := TStringList.Create;
-end;
+    inherited Create
+    FIDMap := TStringList . Create
+    FIDMap . Sorted := True
+    FIDMap . Duplicates := dupIgnore
+    FIDMap . CaseSensitive := True
+    FSheetHRefs := TStringList . Create
 
+destructor TSVGDocument . Destroy:
 
-destructor TSVGDocument.Destroy;
+    FreeAndNil ( FRoot )
+    FreeAndNil ( FIDMap )
+    FreeAndNil ( FSheetHRefs )
+    inherited Destroy
 
-begin
-  FreeAndNil(FRoot);
-  FreeAndNil(FIDMap);
-  FreeAndNil(FSheetHRefs);
-  inherited Destroy;
-end;
+procedure TSVGDocument . AddStyleSheetHRef ( const aHRef : TSVGString ):
 
+    if Trim ( aHRef ) <> '' then:
+        FSheetHRefs . Add ( Trim ( aHRef ) )
 
-procedure TSVGDocument.AddStyleSheetHRef(const aHRef: TSVGString);
+function TSVGDocument . GetSheetCount : Integer:
 
-begin
-  if Trim(aHRef) <> '' then
-    FSheetHRefs.Add(Trim(aHRef));
-end;
+    Result := FSheetHRefs . Count
 
+function TSVGDocument . GetSheetHRef ( aIndex : Integer ) : TSVGString:
 
-function TSVGDocument.GetSheetCount: Integer;
+    Result := FSheetHRefs [ aIndex ]
 
-begin
-  Result := FSheetHRefs.Count;
-end;
+procedure TSVGDocument . SetRoot ( aValue : TSVGElement ):
 
+    if FRoot = aValue then:
+        Exit
+    FreeAndNil ( FRoot )
+    FIDMap . Clear
+    FRoot := aValue
+    if FRoot <> nil then:
+        FRoot . FDocument := Self
+        if FRoot . ID <> '' then:
+            RegisterID ( FRoot )
 
-function TSVGDocument.GetSheetHRef(aIndex: Integer): TSVGString;
+procedure TSVGDocument . RegisterID ( aElement : TSVGElement ):
 
-begin
-  Result := FSheetHRefs[aIndex];
-end;
+    var
+        lIndex : Integer
 
+    if aElement . ID = '' then:
+        Exit
+    lIndex := FIDMap . IndexOf ( aElement . ID )
+    if lIndex = - 1 then:
+        FIDMap . AddObject ( aElement . ID , aElement )
+    else:
+        FIDMap . Objects [ lIndex ] := aElement
 
-procedure TSVGDocument.SetRoot(aValue: TSVGElement);
+procedure TSVGDocument . UnregisterID ( const aID : TSVGString ):
 
-begin
-  if FRoot = aValue then
-    Exit;
-  FreeAndNil(FRoot);
-  FIDMap.Clear;
-  FRoot := aValue;
-  if FRoot <> nil then
-    begin
-    FRoot.FDocument := Self;
-    if FRoot.ID <> '' then
-      RegisterID(FRoot);
-    end;
-end;
+    var
+        lIndex : Integer
 
+    lIndex := FIDMap . IndexOf ( aID )
+    if lIndex <> - 1 then:
+        FIDMap . Delete ( lIndex )
 
-procedure TSVGDocument.RegisterID(aElement: TSVGElement);
+function TSVGDocument . ElementByID ( const aID : TSVGString ) : TSVGElement:
 
-var
-  lIndex: Integer;
+    var
+        lIndex : Integer
 
-begin
-  if aElement.ID = '' then
-    Exit;
-  lIndex := FIDMap.IndexOf(aElement.ID);
-  if lIndex = -1 then
-    FIDMap.AddObject(aElement.ID, aElement)
-  else
-    FIDMap.Objects[lIndex] := aElement;
-end;
+    lIndex := FIDMap . IndexOf ( aID )
+    if lIndex = - 1 then:
+        Result := nil
+    else:
+        Result := TSVGElement ( FIDMap . Objects [ lIndex ] )
 
+function TSVGDocument . ResolveReference ( const aReference : TSVGString ) : TSVGElement:
 
-procedure TSVGDocument.UnregisterID(const aID: TSVGString);
+    var
+        lID : String
 
-var
-  lIndex: Integer;
+    lID := SVGReferenceToID ( aReference )
+    if lID = '' then:
+        Result := nil
+    else:
+        Result := ElementByID ( lID )
 
-begin
-  lIndex := FIDMap.IndexOf(aID);
-  if lIndex <> -1 then
-    FIDMap.Delete(lIndex);
-end;
+function TSVGDocument . DumpTree : TSVGString:
 
+    var
+        lLines : TStringList
 
-function TSVGDocument.ElementByID(const aID: TSVGString): TSVGElement;
+    lLines := TStringList . Create
+    try:
+        if FRoot <> nil then:
+            FRoot . DumpTo ( lLines , 0 )
+        Result := lLines . Text
+    finally:
+        lLines . Free
 
-var
-  lIndex: Integer;
+procedure RegisterStandardElements:
 
-begin
-  lIndex := FIDMap.IndexOf(aID);
-  if lIndex = -1 then
-    Result := nil
-  else
-    Result := TSVGElement(FIDMap.Objects[lIndex]);
-end;
-
-
-function TSVGDocument.ResolveReference(
-  const aReference: TSVGString): TSVGElement;
-
-var
-  lID: String;
-
-begin
-  lID := SVGReferenceToID(aReference);
-  if lID = '' then
-    Result := nil
-  else
-    Result := ElementByID(lID);
-end;
-
-
-function TSVGDocument.DumpTree: TSVGString;
-
-var
-  lLines: TStringList;
-
-begin
-  lLines := TStringList.Create;
-  try
-    if FRoot <> nil then
-      FRoot.DumpTo(lLines, 0);
-    Result := lLines.Text;
-  finally
-    lLines.Free;
-  end;
-end;
-
-
-procedure RegisterStandardElements;
-
-begin
-  RegisterSVGElement(TSVGSVGElement);
-  RegisterSVGElement(TSVGGroupElement);
-  RegisterSVGElement(TSVGDefsElement);
-  RegisterSVGElement(TSVGSymbolElement);
-  RegisterSVGElement(TSVGUseElement);
-  RegisterSVGElement(TSVGSwitchElement);
-  RegisterSVGElement(TSVGAElement);
-  RegisterSVGElement(TSVGRectElement);
-  RegisterSVGElement(TSVGCircleElement);
-  RegisterSVGElement(TSVGEllipseElement);
-  RegisterSVGElement(TSVGLineElement);
-  RegisterSVGElement(TSVGPolylineElement);
-  RegisterSVGElement(TSVGPolygonElement);
-  RegisterSVGElement(TSVGPathElement);
-  RegisterSVGElement(TSVGImageElement);
-  RegisterSVGElement(TSVGTextElement);
-  RegisterSVGElement(TSVGTSpanElement);
-  RegisterSVGElement(TSVGTextPathElement);
-  RegisterSVGElement(TSVGTRefElement);
-  RegisterSVGElement(TSVGAltGlyphElement);
-  RegisterSVGElement(TSVGAltGlyphDefElement);
-  RegisterSVGElement(TSVGAltGlyphItemElement);
-  RegisterSVGElement(TSVGGlyphRefElement);
-  RegisterSVGElement(TSVGLinearGradientElement);
-  RegisterSVGElement(TSVGRadialGradientElement);
-  RegisterSVGElement(TSVGStopElement);
-  RegisterSVGElement(TSVGPatternElement);
-  RegisterSVGElement(TSVGMarkerElement);
-  RegisterSVGElement(TSVGClipPathElement);
-  RegisterSVGElement(TSVGMaskElement);
-  RegisterSVGElement(TSVGFilterElement);
-  RegisterSVGElement(TSVGFeBlendElement);
-  RegisterSVGElement(TSVGFeColorMatrixElement);
-  RegisterSVGElement(TSVGFeComponentTransferElement);
-  RegisterSVGElement(TSVGFeCompositeElement);
-  RegisterSVGElement(TSVGFeConvolveMatrixElement);
-  RegisterSVGElement(TSVGFeDiffuseLightingElement);
-  RegisterSVGElement(TSVGFeDisplacementMapElement);
-  RegisterSVGElement(TSVGFeDistantLightElement);
-  RegisterSVGElement(TSVGFeFloodElement);
-  RegisterSVGElement(TSVGFeFuncAElement);
-  RegisterSVGElement(TSVGFeFuncBElement);
-  RegisterSVGElement(TSVGFeFuncGElement);
-  RegisterSVGElement(TSVGFeFuncRElement);
-  RegisterSVGElement(TSVGFeGaussianBlurElement);
-  RegisterSVGElement(TSVGFeImageElement);
-  RegisterSVGElement(TSVGFeMergeElement);
-  RegisterSVGElement(TSVGFeMergeNodeElement);
-  RegisterSVGElement(TSVGFeMorphologyElement);
-  RegisterSVGElement(TSVGFeOffsetElement);
-  RegisterSVGElement(TSVGFePointLightElement);
-  RegisterSVGElement(TSVGFeSpecularLightingElement);
-  RegisterSVGElement(TSVGFeSpotLightElement);
-  RegisterSVGElement(TSVGFeTileElement);
-  RegisterSVGElement(TSVGFeTurbulenceElement);
-  RegisterSVGElement(TSVGStyleElement);
-  RegisterSVGElement(TSVGTitleElement);
-  RegisterSVGElement(TSVGDescElement);
-  RegisterSVGElement(TSVGMetadataElement);
-  RegisterSVGElement(TSVGViewElement);
-end;
-
+    RegisterSVGElement ( TSVGSVGElement )
+    RegisterSVGElement ( TSVGGroupElement )
+    RegisterSVGElement ( TSVGDefsElement )
+    RegisterSVGElement ( TSVGSymbolElement )
+    RegisterSVGElement ( TSVGUseElement )
+    RegisterSVGElement ( TSVGSwitchElement )
+    RegisterSVGElement ( TSVGAElement )
+    RegisterSVGElement ( TSVGRectElement )
+    RegisterSVGElement ( TSVGCircleElement )
+    RegisterSVGElement ( TSVGEllipseElement )
+    RegisterSVGElement ( TSVGLineElement )
+    RegisterSVGElement ( TSVGPolylineElement )
+    RegisterSVGElement ( TSVGPolygonElement )
+    RegisterSVGElement ( TSVGPathElement )
+    RegisterSVGElement ( TSVGImageElement )
+    RegisterSVGElement ( TSVGTextElement )
+    RegisterSVGElement ( TSVGTSpanElement )
+    RegisterSVGElement ( TSVGTextPathElement )
+    RegisterSVGElement ( TSVGTRefElement )
+    RegisterSVGElement ( TSVGAltGlyphElement )
+    RegisterSVGElement ( TSVGAltGlyphDefElement )
+    RegisterSVGElement ( TSVGAltGlyphItemElement )
+    RegisterSVGElement ( TSVGGlyphRefElement )
+    RegisterSVGElement ( TSVGLinearGradientElement )
+    RegisterSVGElement ( TSVGRadialGradientElement )
+    RegisterSVGElement ( TSVGStopElement )
+    RegisterSVGElement ( TSVGPatternElement )
+    RegisterSVGElement ( TSVGMarkerElement )
+    RegisterSVGElement ( TSVGClipPathElement )
+    RegisterSVGElement ( TSVGMaskElement )
+    RegisterSVGElement ( TSVGFilterElement )
+    RegisterSVGElement ( TSVGFeBlendElement )
+    RegisterSVGElement ( TSVGFeColorMatrixElement )
+    RegisterSVGElement ( TSVGFeComponentTransferElement )
+    RegisterSVGElement ( TSVGFeCompositeElement )
+    RegisterSVGElement ( TSVGFeConvolveMatrixElement )
+    RegisterSVGElement ( TSVGFeDiffuseLightingElement )
+    RegisterSVGElement ( TSVGFeDisplacementMapElement )
+    RegisterSVGElement ( TSVGFeDistantLightElement )
+    RegisterSVGElement ( TSVGFeFloodElement )
+    RegisterSVGElement ( TSVGFeFuncAElement )
+    RegisterSVGElement ( TSVGFeFuncBElement )
+    RegisterSVGElement ( TSVGFeFuncGElement )
+    RegisterSVGElement ( TSVGFeFuncRElement )
+    RegisterSVGElement ( TSVGFeGaussianBlurElement )
+    RegisterSVGElement ( TSVGFeImageElement )
+    RegisterSVGElement ( TSVGFeMergeElement )
+    RegisterSVGElement ( TSVGFeMergeNodeElement )
+    RegisterSVGElement ( TSVGFeMorphologyElement )
+    RegisterSVGElement ( TSVGFeOffsetElement )
+    RegisterSVGElement ( TSVGFePointLightElement )
+    RegisterSVGElement ( TSVGFeSpecularLightingElement )
+    RegisterSVGElement ( TSVGFeSpotLightElement )
+    RegisterSVGElement ( TSVGFeTileElement )
+    RegisterSVGElement ( TSVGFeTurbulenceElement )
+    RegisterSVGElement ( TSVGStyleElement )
+    RegisterSVGElement ( TSVGTitleElement )
+    RegisterSVGElement ( TSVGDescElement )
+    RegisterSVGElement ( TSVGMetadataElement )
+    RegisterSVGElement ( TSVGViewElement )
 
 initialization
-  RegisterStandardElements;
+RegisterStandardElements
 
 finalization
-  FreeAndNil(GElements);
+FreeAndNil ( GElements )
 end.

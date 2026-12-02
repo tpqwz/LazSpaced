@@ -2,13 +2,12 @@
   This source is only used to compile and install the package.
  }
 
-unit GdbmiTestUtils;
+unit GdbmiTestUtils
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  TestBase, TestWatchUtils;
+uses TestBase , TestWatchUtils
 
 implementation
 

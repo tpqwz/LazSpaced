@@ -18,38 +18,34 @@
  *                                                                         *
  ***************************************************************************
 }
-unit codeexplorer_update_options;
+unit codeexplorer_update_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils,
-  // LCL
-  Forms, ExtCtrls, StdCtrls,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf,
-  // IDE
-  LazarusIDEStrConsts, CodeExplOpts;
+// LCL
+// IdeIntf
+// IDE
+uses SysUtils , Forms , ExtCtrls , StdCtrls , IDEOptionsIntf , IDEOptEditorIntf , LazarusIDEStrConsts , CodeExplOpts
 
 type
 
-  { TCodeExplorerUpdateOptionsFrame }
+    { TCodeExplorerUpdateOptionsFrame }
 
-  TCodeExplorerUpdateOptionsFrame = class(TAbstractIDEOptionsEditor)
-    FollowCursorCheckBox: TCheckBox;
-    ModeRadioGroup: TRadioGroup;
-    RefreshRadioGroup: TRadioGroup;
-  private
-    { private declarations }
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TCodeExplorerUpdateOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        FollowCursorCheckBox : TCheckBox
+        ModeRadioGroup : TRadioGroup
+        RefreshRadioGroup : TRadioGroup
+        private
+        { private declarations }
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -57,83 +53,66 @@ implementation
 
 { TCodeExplorerUpdateOptionsFrame }
 
-function TCodeExplorerUpdateOptionsFrame.GetTitle: String;
-begin
-  Result := lisCEOUpdate;
-end;
+function TCodeExplorerUpdateOptionsFrame . GetTitle : String:
+    Result := lisCEOUpdate
 
-procedure TCodeExplorerUpdateOptionsFrame.Setup(
-  ADialog: TAbstractOptionsEditorDialog);
-begin
-  ModeRadioGroup.Caption := lisCEOMode;
-  with ModeRadioGroup do
-  begin
-    Items[0] := lisCEOModeCategory;
-    Items[1] := lisCEOModeSource;
-  end;
-  RefreshRadioGroup.Caption := lisCEORefreshAutomatically;
-  with RefreshRadioGroup do
-  begin
-    Items[0] := lisCEONeverOnlyManually;
-    Items[1] := lisCEOWhenSwitchingFile;
-    Items[2] := lisCEOOnIdle;
-  end;
-  FollowCursorCheckBox.Caption := lisCEFollowCursor;
-  FollowCursorCheckBox.Hint :=
-    lisWhenTheSourceEditorCursorMovesShowTheCurrentNodeIn;
-end;
+procedure TCodeExplorerUpdateOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    ModeRadioGroup . Caption := lisCEOMode
+    with ModeRadioGroup do:
+        Items [ 0 ] := lisCEOModeCategory
+        Items [ 1 ] := lisCEOModeSource
+    RefreshRadioGroup . Caption := lisCEORefreshAutomatically
+    with RefreshRadioGroup do:
+        Items [ 0 ] := lisCEONeverOnlyManually
+        Items [ 1 ] := lisCEOWhenSwitchingFile
+        Items [ 2 ] := lisCEOOnIdle
+    FollowCursorCheckBox . Caption := lisCEFollowCursor
+    FollowCursorCheckBox . Hint := lisWhenTheSourceEditorCursorMovesShowTheCurrentNodeIn
 
-procedure TCodeExplorerUpdateOptionsFrame.ReadSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TCodeExplorerOptions do
-  begin
-    case Refresh of
-      cerManual: RefreshRadioGroup.ItemIndex := 0;
-      cerSwitchEditorPage: RefreshRadioGroup.ItemIndex := 1;
-      cerOnIdle: RefreshRadioGroup.ItemIndex := 2;
-    else
-      RefreshRadioGroup.ItemIndex := 1;
-    end;
+procedure TCodeExplorerUpdateOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TCodeExplorerOptions do:
+        case Refresh of:
+            cerManual:
+                RefreshRadioGroup . ItemIndex := 0
+            cerSwitchEditorPage:
+                RefreshRadioGroup . ItemIndex := 1
+            cerOnIdle:
+                RefreshRadioGroup . ItemIndex := 2
+            else:
+                RefreshRadioGroup . ItemIndex := 1
 
-    case Mode of
-      cemCategory: ModeRadioGroup.ItemIndex := 0;
-      cemSource: ModeRadioGroup.ItemIndex := 1;
-    else
-      ModeRadioGroup.ItemIndex := 0;
-    end;
+        case Mode of:
+            cemCategory:
+                ModeRadioGroup . ItemIndex := 0
+            cemSource:
+                ModeRadioGroup . ItemIndex := 1
+            else:
+                ModeRadioGroup . ItemIndex := 0
 
-    FollowCursorCheckBox.Checked := FollowCursor;
-  end;
-end;
+        FollowCursorCheckBox . Checked := FollowCursor
 
-procedure TCodeExplorerUpdateOptionsFrame.WriteSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TCodeExplorerOptions do
-  begin
-    case RefreshRadioGroup.ItemIndex of
-      0: Refresh := cerManual;
-      1: Refresh := cerSwitchEditorPage;
-      2: Refresh := cerOnIdle;
-    end;
+procedure TCodeExplorerUpdateOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TCodeExplorerOptions do:
+        case RefreshRadioGroup . ItemIndex of:
+            0:
+                Refresh := cerManual
+            1:
+                Refresh := cerSwitchEditorPage
+            2:
+                Refresh := cerOnIdle
 
-    case ModeRadioGroup.ItemIndex of
-      0: Mode := cemCategory;
-      1: Mode := cemSource;
-    end;
+        case ModeRadioGroup . ItemIndex of:
+            0:
+                Mode := cemCategory
+            1:
+                Mode := cemSource
 
-    FollowCursor := FollowCursorCheckBox.Checked;
-  end;
-end;
+        FollowCursor := FollowCursorCheckBox . Checked
 
-class function TCodeExplorerUpdateOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TCodeExplorerOptions;
-end;
+class function TCodeExplorerUpdateOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TCodeExplorerOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupCodeExplorer, TCodeExplorerUpdateOptionsFrame, cdeOptionsUpdate);
+RegisterIDEOptionsEditor ( GroupCodeExplorer , TCodeExplorerUpdateOptionsFrame , cdeOptionsUpdate )
 
 end.
-

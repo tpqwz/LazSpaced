@@ -27,186 +27,139 @@
 // 06.10.2007-Milano: Unit port establishment
 //
 { agg_rendering_buffer_dynarow.pas }
-unit
- agg_rendering_buffer_dynarow ;
+unit agg_rendering_buffer_dynarow
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_rendering_buffer ;
+uses agg_basics , agg_rendering_buffer
 
 { TYPES DEFINITION }
 type
-//===============================================rendering_buffer_dynarow
-// Rendering buffer class with dynamic allocation of the rows.
-// The rows are allocated as needed when requesting for span_ptr().
-// The class automatically calculates min_x and max_x for each row.
-// Generally it's more efficient to use this class as a temporary buffer
-// for rendering a few lines and then to blend it with another buffer.
- rendering_buffer_dynarow_ptr = ^rendering_buffer_dynarow;
- rendering_buffer_dynarow = object(rendering_buffer )
-  private
-   m_buff   : row_data_type_ptr; // Pointers to each row of the buffer
-   m_alloc  ,
+    //===============================================rendering_buffer_dynarow
+    // Rendering buffer class with dynamic allocation of the rows.
+    // The rows are allocated as needed when requesting for span_ptr().
+    // The class automatically calculates min_x and max_x for each row.
+    // Generally it's more efficient to use this class as a temporary buffer
+    // for rendering a few lines and then to blend it with another buffer.
+    rendering_buffer_dynarow_ptr = ^ rendering_buffer_dynarow
+    rendering_buffer_dynarow = object ( rendering_buffer ):
+        private
+        m_buff : row_data_type_ptr
+        // Pointers to each row of the buffer
+        m_alloc , m_byte_width : unsigned
+        // Width in bytes
 
-   m_byte_width : unsigned;      // Width in bytes
+        public
+        constructor Construct ( width , height , byte_width : unsigned )
+        destructor Destruct; virtual;
+        procedure init ( width , height , byte_width : unsigned )
 
-  public
-   constructor Construct(width ,height ,byte_width : unsigned );
-   destructor  Destruct; virtual;
+        function _width : unsigned
+        function _height : unsigned
+        function _byte_width : unsigned
 
-   procedure init(width ,height ,byte_width : unsigned );
+        function row_xy ( x , y : int ; len : unsigned ) : int8u_ptr; virtual;
+        function row ( y : unsigned ) : int8u_ptr; virtual;
 
-   function  _width : unsigned;
-   function  _height : unsigned;
-   function  _byte_width : unsigned;
+    { GLOBAL VARIABLES & CONSTANTS }
+    { GLOBAL PROCEDURES }
 
-   function  row_xy(x ,y : int; len : unsigned ) : int8u_ptr; virtual;
-   function  row   (y : unsigned ) : int8u_ptr; virtual;
-
-  end;
-
-{ GLOBAL VARIABLES & CONSTANTS }
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
 // Allocate and clear the buffer
-constructor rendering_buffer_dynarow.Construct(width ,height ,byte_width : unsigned );
-begin
- m_alloc:=sizeof(row_data_type ) * height;
+constructor rendering_buffer_dynarow . Construct ( width , height , byte_width : unsigned ):
+    m_alloc := sizeof ( row_data_type ) * height
 
- agg_getmem(pointer(m_buff ) ,m_alloc );
+    agg_getmem ( pointer ( m_buff ) , m_alloc )
 
- m_width :=width;
- m_height:=height;
+    m_width := width
+    m_height := height
 
- m_byte_width:=byte_width;
+    m_byte_width := byte_width
 
- FillChar(m_buff^ ,m_alloc ,0 );
-
-end;
+    FillChar ( m_buff ^ , m_alloc , 0 )
 
 { DESTRUCT }
-destructor rendering_buffer_dynarow.Destruct;
-begin
- init(0 ,0 ,0 );
-
-end;
+destructor rendering_buffer_dynarow . Destruct:
+    init ( 0 , 0 , 0 )
 
 { INIT }
 // Allocate and clear the buffer
-procedure rendering_buffer_dynarow.init(width ,height ,byte_width : unsigned );
-var
- i : unsigned;
+procedure rendering_buffer_dynarow . init ( width , height , byte_width : unsigned ):
+    var
+        i : unsigned
 
-begin
- i:=0;
+    i := 0
 
- while i < m_height do
-  begin
-   agg_freemem(
-    pointer(
-     row_data_type_ptr(ptrcomp(m_buff ) + i * sizeof(row_data_type ) ).ptr ) ,
-     m_byte_width );
+    while i < m_height do:
+        agg_freemem ( pointer ( row_data_type_ptr ( ptrcomp ( m_buff ) + i * sizeof ( row_data_type ) ) . ptr ) , m_byte_width )
 
-   inc(i );
+        inc ( i )
 
-  end;
+    agg_freemem ( pointer ( m_buff ) , m_alloc )
 
- agg_freemem(pointer(m_buff ) ,m_alloc );
+    m_buff := NIL
 
- m_buff:=NIL;
+    if ( width <> 0 ) and ( height <> 0 ) then:
+        m_width := width
+        m_height := height
 
- if (width <> 0 ) and
-    (height <> 0 ) then
-  begin
-   m_width :=width;
-   m_height:=height;
+        m_byte_width := byte_width
 
-   m_byte_width:=byte_width;
+        m_alloc := sizeof ( row_data_type ) * height
 
-   m_alloc:=sizeof(row_data_type ) * height;
-
-   agg_getmem(pointer(m_buff ) ,m_alloc );
-   FillChar  (m_buff^ ,m_alloc ,0 );
-
-  end;
-
-end;
+        agg_getmem ( pointer ( m_buff ) , m_alloc )
+        FillChar ( m_buff ^ , m_alloc , 0 )
 
 { _WIDTH }
-function rendering_buffer_dynarow._width : unsigned;
-begin
- result:=m_width;
-
-end;
+function rendering_buffer_dynarow . _width : unsigned:
+    result := m_width
 
 { _HEIGHT }
-function rendering_buffer_dynarow._height : unsigned;
-begin
- result:=m_height;
-
-end;
+function rendering_buffer_dynarow . _height : unsigned:
+    result := m_height
 
 { _BYTE_WIDTH }
-function rendering_buffer_dynarow._byte_width : unsigned;
-begin
- result:=m_byte_width;
-
-end;
+function rendering_buffer_dynarow . _byte_width : unsigned:
+    result := m_byte_width
 
 { ROW_XY }
 // The main function used for rendering. Returns pointer to the
 // pre-allocated span. Memory for the row is allocated as needed.
-function rendering_buffer_dynarow.row_xy(x ,y : int; len : unsigned ) : int8u_ptr;
-var
- r : row_data_type_ptr;
- p : int8u_ptr;
+function rendering_buffer_dynarow . row_xy ( x , y : int ; len : unsigned ) : int8u_ptr:
+    var
+        r : row_data_type_ptr
+        p : int8u_ptr
 
- x2 : int;
+        x2 : int
 
-begin
- r :=row_data_type_ptr(ptrcomp(m_buff ) + y * sizeof(row_data_type ) );
- x2:=x + len - 1;
+    r := row_data_type_ptr ( ptrcomp ( m_buff ) + y * sizeof ( row_data_type ) )
+    x2 := x + len - 1
 
- if r.ptr <> NIL then
-  begin
-   if x  < r.x1 then
-    r.x1:=x;
+    if r . ptr <> NIL then:
+        if x < r . x1 then:
+            r . x1 := x
 
-   if x2 > r.x2 then
-    r.x2:=x2;
+        if x2 > r . x2 then:
+            r . x2 := x2
 
-  end
- else
-  begin
-   agg_getmem(pointer(p ) ,m_byte_width );
+    else:
+        agg_getmem ( pointer ( p ) , m_byte_width )
 
-   r.ptr:=p;
-   r.x1 :=x;
-   r.x2 :=x2;
+        r . ptr := p
+        r . x1 := x
+        r . x2 := x2
 
-   FillChar(p^ ,m_byte_width ,0 );
+        FillChar ( p ^ , m_byte_width , 0 )
 
-  end;
-
- result:=r.ptr;
-
-end;
+    result := r . ptr
 
 { ROW }
-function rendering_buffer_dynarow.row(y : unsigned ) : int8u_ptr;
-begin
- result:=row_xy(0 ,y ,m_width );
+function rendering_buffer_dynarow . row ( y : unsigned ) : int8u_ptr:
+    result := row_xy ( 0 , y , m_width )
 
-end;
-
-END.
-
+end.

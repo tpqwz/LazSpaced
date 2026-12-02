@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit SynEditSpellCheckerDsgn;
+unit SynEditSpellCheckerDsgn
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  SynSpellCheckDsgnRegister, syn_spell_options, SynSpellCheckDsgnStrings, 
-  SynSpellCheckDsgnOptions, LazarusPackageIntf;
+uses SynSpellCheckDsgnRegister , syn_spell_options , SynSpellCheckDsgnStrings , SynSpellCheckDsgnOptions , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('SynSpellCheckDsgnRegister', @SynSpellCheckDsgnRegister.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'SynSpellCheckDsgnRegister' , @ SynSpellCheckDsgnRegister . Register )
 
 initialization
-  RegisterPackage('SynEditSpellCheckerDsgn', @Register);
+RegisterPackage ( 'SynEditSpellCheckerDsgn' , @ Register )
 end.

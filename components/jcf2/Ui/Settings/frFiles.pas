@@ -23,237 +23,195 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frFiles;
+unit frFiles
 
 {$mode delphi}
 
 interface
 
-uses
-  SysUtils, Classes,
-  Controls, StdCtrls, Graphics, Dialogs, LCLIntf,
-  LazFileUtils, FileUtil,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses SysUtils , Classes , Controls , StdCtrls , Graphics , Dialogs , LCLIntf , LazFileUtils , FileUtil , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfFiles }
+    { TfFiles }
 
-  TfFiles = class(TAbstractIDEOptionsEditor)
-    bExport: TButton;
-    bImport: TButton;
-    bOpenFolder: TButton;
-    cbConfirmFormat: TCheckBox;
-    edFormatFile: TEdit;
-    lblStatus: TLabel;
-    lblDate: TLabel;
-    lblVersion: TLabel;
-    lblDescription: TLabel;
-    mDescription: TMemo;
-    lblSettingsFileName: TLabel;
-    procedure bExportClick(Sender: TObject);
-    procedure bImportClick(Sender: TObject);
-    procedure bOpenFolderClick(Sender: TObject);
-    procedure FrameResize(Sender: TObject);
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfFiles = class ( TAbstractIDEOptionsEditor ):
+        bExport : TButton
+        bImport : TButton
+        bOpenFolder : TButton
+        cbConfirmFormat : TCheckBox
+        edFormatFile : TEdit
+        lblStatus : TLabel
+        lblDate : TLabel
+        lblVersion : TLabel
+        lblDescription : TLabel
+        mDescription : TMemo
+        lblSettingsFileName : TLabel
+        procedure bExportClick ( Sender : TObject )
+        procedure bImportClick ( Sender : TObject )
+        procedure bOpenFolderClick ( Sender : TObject )
+        procedure FrameResize ( Sender : TObject )
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  { local }
-  JcfRegistrySettings, JcfSettings, JcfUIConsts, JcfIdeRegister, SettingsStream, Math;
+{ local }
+uses JcfRegistrySettings , JcfSettings , JcfUIConsts , JcfIdeRegister , SettingsStream , Math
 
-procedure TfFiles.ReadSettings(AOptions: TAbstractIDEOptions);
-var
-  lcSet: TJCFRegistrySettings;
-begin
-  { from the registry, about the file }
-  lcSet := GetRegSettings;
+procedure TfFiles . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        lcSet : TJCFRegistrySettings
+    { from the registry, about the file }
+    lcSet := GetRegSettings
 
-  cbConfirmFormat.Caption := lisFrFileConfirmFormat;
-  cbConfirmFormat.Checked := FormattingSettings.ConfirmFormat;
+    cbConfirmFormat . Caption := lisFrFileConfirmFormat
+    cbConfirmFormat . Checked := FormattingSettings . ConfirmFormat
 
-  lblSettingsFileName.Caption := lisFrFilesSettingsFileIs;
-  edFormatFile.Text := lcSet.FormatConfigFileName;
-  bOpenFolder.Caption := lisFrFilesOpenFolder;
-  bImport.Caption := lisFrFilesImport;
-  bExport.Caption := lisFrFilesExport;
+    lblSettingsFileName . Caption := lisFrFilesSettingsFileIs
+    edFormatFile . Text := lcSet . FormatConfigFileName
+    bOpenFolder . Caption := lisFrFilesOpenFolder
+    bImport . Caption := lisFrFilesImport
+    bExport . Caption := lisFrFilesExport
 
-  lblDate.Caption := '';
-  lblVersion.Caption := '';
-  lblDescription.Caption := lisFrFilesDescription;
+    lblDate . Caption := ''
+    lblVersion . Caption := ''
+    lblDescription . Caption := lisFrFilesDescription
 
-  if not FileExistsUTF8(lcSet.FormatConfigFileName) then
-  begin
-    lblStatus.Caption := lisFrFilesFileNotFound;
-  end
-  else
-  begin
-    if FileIsReadOnly(lcSet.FormatConfigFileName) then
-    begin
-      lblStatus.Caption     := lisFrFilesFileISReadOnly;
-      mDescription.ReadOnly := True;
-      mDescription.ParentColor := True;
-    end
-    else
-    begin
-      lblStatus.Caption     := lisFrFilesFileIsWritable;
-      mDescription.ReadOnly := False;
-    end;
+    if not FileExistsUTF8 ( lcSet . FormatConfigFileName ) then:
+        lblStatus . Caption := lisFrFilesFileNotFound
+    else:
+        if FileIsReadOnly ( lcSet . FormatConfigFileName ) then:
+            lblStatus . Caption := lisFrFilesFileISReadOnly
+            mDescription . ReadOnly := True
+            mDescription . ParentColor := True
+        else:
+            lblStatus . Caption := lisFrFilesFileIsWritable
+            mDescription . ReadOnly := False
 
-    { from the file, about itself}
-    lblDate.Caption := Format(lisFrFilesDateFileWritten,
-      [FormatDateTime(DefaultFormatSettings.ShortDateFormat + ' ' + DefaultFormatSettings.ShortTimeFormat,
-      FormattingSettings.WriteDateTime)]);
-    lblVersion.Caption := Format(lisFrFilesVersionThatWroteThisFile, [FormattingSettings.WriteVersion]);
-    mDescription.Text  := FormattingSettings.Description;
+        { from the file, about itself}
+        lblDate . Caption := Format ( lisFrFilesDateFileWritten , [ FormatDateTime ( DefaultFormatSettings . ShortDateFormat + ' ' + DefaultFormatSettings . ShortTimeFormat , FormattingSettings . WriteDateTime ) ] )
+        lblVersion . Caption := Format ( lisFrFilesVersionThatWroteThisFile , [ FormattingSettings . WriteVersion ] )
+        mDescription . Text := FormattingSettings . Description
 
-  end;
-end;
+procedure TfFiles . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    FormattingSettings . Description := mDescription . Text
+    FormattingSettings . ConfirmFormat := cbConfirmFormat . Checked
 
-procedure TfFiles.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  FormattingSettings.Description := mDescription.Text;
-  FormattingSettings.ConfirmFormat := cbConfirmFormat.Checked;
-end;
+procedure TfFiles . FrameResize ( Sender : TObject ):
+    const
+        SPACING = 8
+    var
+        liButtonsMaxWidth : integer
+    inherited
+    liButtonsMaxWidth := Max ( bImport . Width , bExport . Width )
+    liButtonsMaxWidth := Max ( liButtonsMaxWidth , bOpenFolder . Width )
 
-procedure TfFiles.FrameResize(Sender: TObject);
-const
-  SPACING = 8;
-var
-  liButtonsMaxWidth: integer;
-begin
-  inherited;
-  liButtonsMaxWidth := Max(bImport.Width, bExport.Width);
-  liButtonsMaxWidth := Max(liButtonsMaxWidth, bOpenFolder.Width);
+    cbConfirmFormat . Left := SPACING
+    cbConfirmFormat . Top := 2
 
-  cbConfirmFormat.Left := SPACING;
-  cbConfirmFormat.Top := 2;
+    lblSettingsFileName . Left := SPACING
+    lblSettingsFileName . Top := cbConfirmFormat . Top + cbConfirmFormat . Height + SPACING
 
-  lblSettingsFileName.Left  := SPACING;
-  lblSettingsFileName.Top := cbConfirmFormat.Top + cbConfirmFormat.Height + SPACING;
+    edFormatFile . Left := lblSettingsFileName . Left + lblSettingsFileName . Width + 3
+    edFormatFile . Width := ClientWidth - ( lblSettingsFileName . Left + lblSettingsFileName . Width + liButtonsMaxWidth + 2 * SPACING )
+    edFormatFile . Top := lblSettingsFileName . Top - ( edFormatFile . Height - lblSettingsFileName . Height ) div 2
 
-  edFormatFile.Left := lblSettingsFileName.Left + lblSettingsFileName.Width + 3;
-  edFormatFile.Width := ClientWidth - (lblSettingsFileName.Left +lblSettingsFileName.Width + liButtonsMaxWidth + 2*SPACING);
-  edFormatFile.Top := lblSettingsFileName.Top - (edFormatFile.Height - lblSettingsFileName.Height) div 2;
+    bOpenFolder . Left := edFormatFile . Left + edFormatFile . Width + 3
+    if bOpenFolder . Height < edFormatFile . Height then:
+        bOpenFolder . Height := edFormatFile . Height
+    bOpenFolder . Top := lblSettingsFileName . Top - ( bOpenFolder . Height - lblSettingsFileName . Height ) div 2
 
-  bOpenFolder.Left := edFormatFile.Left + edFormatFile.Width + 3;
-  if bOpenFolder.Height < edFormatFile.Height then
-    bOpenFolder.Height := edFormatFile.Height;
-  bOpenFolder.Top := lblSettingsFileName.Top - (bOpenFolder.Height - lblSettingsFileName.Height) div 2;
+    // file name is variable height due to wrap. Rest go below
+    lblStatus . Left := SPACING
+    lblStatus . Top := lblSettingsFileName . Top + lblSettingsFileName . Height + SPACING
 
-  // file name is variable height due to wrap. Rest go below
-  lblStatus.Left := SPACING;
-  lblStatus.Top  := lblSettingsFileName.Top + lblSettingsFileName.Height + SPACING;
+    lblDate . Left := SPACING
+    lblDate . Top := lblStatus . Top + lblStatus . Height + SPACING
 
-  lblDate.Left := SPACING;
-  lblDate.Top  := lblStatus.Top + lblStatus.Height + SPACING;
+    lblVersion . Left := SPACING
+    lblVersion . Top := lblDate . Top + lblDate . Height + SPACING
 
-  lblVersion.Left := SPACING;
-  lblVersion.Top  := lblDate.Top + lblDate.Height + SPACING;
+    lblDescription . Left := SPACING
+    lblDescription . Top := lblVersion . Top + lblVersion . Height + SPACING
 
-  lblDescription.Left := SPACING;
-  lblDescription.Top  := lblVersion.Top + lblVersion.Height + SPACING;
+    mDescription . Left := SPACING
+    mDescription . Top := lblDescription . Top + lblDescription . Height + SPACING
+    mDescription . Height := CLientHeight - ( mDescription . Top + SPACING )
 
-  mDescription.Left   := SPACING;
-  mDescription.Top    := lblDescription.Top + lblDescription.Height + SPACING;
-  mDescription.Height := CLientHeight - (mDescription.Top + SPACING);
+    mDescription . Left := SPACING
+    mDescription . Width := ClientWidth - ( mDescription . Left + SPACING )
 
-  mDescription.Left  := SPACING;
-  mDescription.Width := ClientWidth - (mDescription.Left + SPACING);
-end;
+procedure TfFiles . bOpenFolderClick ( Sender : TObject ):
+    OpenDocument ( ExtractFilePath ( edFormatFile . Text ) )
 
-procedure TfFiles.bOpenFolderClick(Sender: TObject);
-begin
-  OpenDocument(ExtractFilePath(edFormatFile.Text));
-end;
+procedure TfFiles . bImportClick ( Sender : TObject ):
+    var
+        lcOpenDialog : TOpenDialog
+        lsFilter : string
+        lcOldSettings : TStringStream
+        lcOS : TSettingsStreamOutput
+        lcIn : TSettingsInputString
+    lcOpenDialog := TOpenDialog . Create ( nil )
+    try:
+        lcOpenDialog . Title := lisFrFilesImportDlgTitle
+        lcOpenDialog . Options := lcOpenDialog . Options + [ ofPathMustExist , ofFileMustExist ]
+        lcOpenDialog . DefaultExt := '.jcf'
+        lsFilter := lisJCFFormatSettings + ' (*.jcf)|*.jcf'
+        lsFilter := lsFilter + '|' + lisFrFilesDlgFilterAll + ' (' + GetAllFilesMask + ')|' + GetAllFilesMask
+        lcOpenDialog . Filter := lsFilter
+        if lcOpenDialog . Execute then:
+            lcOS := nil
+            lcIn := nil
+            lcOldSettings := TStringStream . Create
+            lcOS := TSettingsStreamOutput . Create ( lcOldSettings )
+            try:
+                FormattingSettings . ToStream ( lcOS )
+                FormattingSettings . ReadFromFile ( lcOpenDialog . FileName , True )
+                ReloadJCFOptionsDialogs
+                lcOldSettings . Position := 0
+                lcIn := TSettingsInputString . Create ( lcOldSettings . DataString )
+                FormattingSettings . FromStream ( lcIn )
+                { settings are now in need of saving }
+                FormattingSettings . Dirty := True
+            finally:
+                lcIn . Free
+                lcOS . Free
+                lcOldSettings . Free
+    finally:
+        lcOpenDialog . Free
 
-procedure TfFiles.bImportClick(Sender: TObject);
-var
-  lcOpenDialog: TOpenDialog;
-  lsFilter: string;
-  lcOldSettings: TStringStream;
-  lcOS: TSettingsStreamOutput;
-  lcIn: TSettingsInputString;
-begin
-  lcOpenDialog := TOpenDialog.Create(nil);
-  try
-    lcOpenDialog.Title := lisFrFilesImportDlgTitle;
-    lcOpenDialog.Options := lcOpenDialog.Options + [ofPathMustExist, ofFileMustExist];
-    lcOpenDialog.DefaultExt := '.jcf';
-    lsFilter := lisJCFFormatSettings + ' (*.jcf)|*.jcf';
-    lsFilter := lsFilter + '|' + lisFrFilesDlgFilterAll + ' (' + GetAllFilesMask + ')|' + GetAllFilesMask;
-    lcOpenDialog.Filter := lsFilter;
-    if lcOpenDialog.Execute then
-    begin
-      lcOS := nil;
-      lcIn := nil;
-      lcOldSettings := TStringStream.Create;
-      lcOS := TSettingsStreamOutput.Create(lcOldSettings);
-      try
-        FormattingSettings.ToStream(lcOS);
-        FormattingSettings.ReadFromFile(lcOpenDialog.FileName, True);
-        ReloadJCFOptionsDialogs;
-        lcOldSettings.Position := 0;
-        lcIn := TSettingsInputString.Create(lcOldSettings.DataString);
-        FormattingSettings.FromStream(lcIn);
-        { settings are now in need of saving }
-        FormattingSettings.Dirty := True;
-      finally
-        lcIn.Free;
-        lcOS.Free;
-        lcOldSettings.Free;
-      end;
-    end;
-  finally
-    lcOpenDialog.Free;
-  end;
-end;
+procedure TfFiles . bExportClick ( Sender : TObject ):
+    var
+        lcSaveDialog : TSaveDialog
+        lsFilter : string
+    lcSaveDialog := TSaveDialog . Create ( nil )
+    try:
+        lcSaveDialog . Title := lisFrFilesExportDlgTitle
+        lcSaveDialog . DefaultExt := '.jcf'
+        lsFilter := lisJCFFormatSettings + ' (*.jcf)|*.jcf'
+        lsFilter := lsFilter + '|' + lisFrFilesDlgFilterAll + ' (' + GetAllFilesMask + ')|' + GetAllFilesMask
+        lcSaveDialog . Filter := lsFilter
+        if lcSaveDialog . Execute then:
+            FormattingSettings . WriteToFile ( lcSaveDialog . FileName )
+    finally:
+        lcSaveDialog . Free
 
-procedure TfFiles.bExportClick(Sender: TObject);
-var
-  lcSaveDialog: TSaveDialog;
-  lsFilter: string;
-begin
-  lcSaveDialog := TSaveDialog.Create(nil);
-  try
-    lcSaveDialog.Title := lisFrFilesExportDlgTitle;
-    lcSaveDialog.DefaultExt := '.jcf';
-    lsFilter := lisJCFFormatSettings + ' (*.jcf)|*.jcf';
-    lsFilter := lsFilter + '|' + lisFrFilesDlgFilterAll + ' (' + GetAllFilesMask + ')|' + GetAllFilesMask;
-    lcSaveDialog.Filter := lsFilter;
-    if lcSaveDialog.Execute then
-    begin
-      FormattingSettings.WriteToFile(lcSaveDialog.FileName);
-    end;
-  finally
-    lcSaveDialog.Free;
-  end;
-end;
+function TfFiles . GetTitle : String:
+    Result := lisFrFilesSettingsFile
 
-function TfFiles.GetTitle: String;
-begin
-  Result := lisFrFilesSettingsFile;
-end;
+procedure TfFiles . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    JCFOptionsFrameDialogs [ JCFOptionFormatFile ] := Self
 
-procedure TfFiles.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  JCFOptionsFrameDialogs[JCFOptionFormatFile] := Self;
-end;
-
-class function TfFiles.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfFiles . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfFiles, JCFOptionFormatFile);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfFiles , JCFOptionFormatFile )
 end.

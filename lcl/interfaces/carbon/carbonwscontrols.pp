@@ -13,196 +13,160 @@
   for details about the license.
  *****************************************************************************
 }
-unit CarbonWSControls;
+unit CarbonWSControls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 // defines
 {$I carbondefines.inc}
 
-uses
-  // libs
-  MacOSAll, Types, Classes, SysUtils,
-  // LCL
-  Forms, Controls, Graphics, LCLType, LCLProc, LCLIntf,
-  // widgetset
-  WSControls, WSLCLClasses,
-  // LCL Carbon
-  CarbonDef, CarbonPrivate, CarbonEdits, CarbonListViews;
+// libs
+// LCL
+// widgetset
+// LCL Carbon
+uses MacOSAll , Types , Classes , SysUtils , Forms , Controls , Graphics , LCLType , LCLProc , LCLIntf , WSControls , WSLCLClasses , CarbonDef , CarbonPrivate , CarbonEdits , CarbonListViews
 
 type
 
-  { TCarbonWSDragImageListResolution }
+    { TCarbonWSDragImageListResolution }
 
-  TCarbonWSDragImageListResolution = class(TWSDragImageListResolution)
-  published
-  end;
+    TCarbonWSDragImageListResolution = class ( TWSDragImageListResolution ):
+        published
 
-  { TCarbonWSLazAccessibleObject }
+    { TCarbonWSLazAccessibleObject }
 
-  TCarbonWSLazAccessibleObject = class(TWSLazAccessibleObject)
-  private
-    class procedure GetCarbonAXIdentifiers(const AObject: TLazAccessibleObject; out AHIObject: HIObjectRef; out AID64: UInt64);
-  public
-    class function CreateHandle(const AObject: TLazAccessibleObject): HWND; override;
-    class procedure DestroyHandle(const AObject: TLazAccessibleObject); override;
-    class procedure SetAccessibleDescription(const {%H-}AObject: TLazAccessibleObject; const {%H-}ADescription: string); override;
-    class procedure SetAccessibleValue(const AObject: TLazAccessibleObject; const AValue: string); override;
-    class procedure SetAccessibleRole(const {%H-}AObject: TLazAccessibleObject; const {%H-}ARole: TLazAccessibilityRole); override;
-  end;
+    TCarbonWSLazAccessibleObject = class ( TWSLazAccessibleObject ):
+        private
+        class procedure GetCarbonAXIdentifiers ( const AObject : TLazAccessibleObject ; out AHIObject : HIObjectRef ; out AID64 : UInt64 )
+        public
+        class function CreateHandle ( const AObject : TLazAccessibleObject ) : HWND; override;
+        class procedure DestroyHandle ( const AObject : TLazAccessibleObject ); override;
+        class procedure SetAccessibleDescription ( const {%H-} AObject : TLazAccessibleObject ; const {%H-} ADescription : string ); override;
+        class procedure SetAccessibleValue ( const AObject : TLazAccessibleObject ; const AValue : string ); override;
+        class procedure SetAccessibleRole ( const {%H-} AObject : TLazAccessibleObject ; const {%H-} ARole : TLazAccessibilityRole ); override;
 
-  { TCarbonWSControl }
+    { TCarbonWSControl }
 
-  TCarbonWSControl = class(TWSControl)
-  published
-  end;
+    TCarbonWSControl = class ( TWSControl ):
+        published
 
-  { TCarbonWSWinControl }
+    { TCarbonWSWinControl }
 
-  TCarbonWSWinControlClass = class of TCarbonWSWincontrol;
-  TCarbonWSWinControl = class(TWSWinControl)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
+    TCarbonWSWinControlClass = class of TCarbonWSWincontrol
+    TCarbonWSWinControl = class ( TWSWinControl ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class function CanFocus ( const AWincontrol : TWinControl ) : Boolean; override;
+        class procedure AddControl ( const AControl : TControl ); override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class function GetClientBounds ( const AWincontrol : TWinControl ; var ARect : TRect ) : Boolean; override;
+        class function GetClientRect ( const AWincontrol : TWinControl ; var ARect : TRect ) : Boolean; override;
+        class function GetDesignInteractive ( const AWinControl : TWinControl ; AClientPos : TPoint ) : Boolean; override;
+        class procedure GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; {%H-} WithThemeSpace : Boolean ); override;
+        class function GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean; override;
+        class procedure SetBounds ( const AWinControl : TWinControl ; const ALeft , ATop , AWidth , AHeight : Integer ); override;
+        class procedure SetChildZPosition ( const AWinControl , AChild : TWinControl ; const AOldPos , ANewPos : Integer ; const AChildren : TFPList ); override;
+        class procedure SetColor ( const AWinControl : TWinControl ); override;
+        class procedure SetCursor ( const AWinControl : TWinControl ; const ACursor : HCursor ); override;
+        class procedure SetFont ( const AWinControl : TWinControl ; const AFont : TFont ); override;
+        class procedure SetText ( const AWinControl : TWinControl ; const AText : String ); override;
+        class procedure Invalidate ( const AWinControl : TWinControl ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class procedure ScrollBy ( const AWinControl : TWinControl ; DeltaX , DeltaY : integer ); override;
 
-    class function  CanFocus(const AWincontrol: TWinControl): Boolean; override;
+    { TCarbonWSGraphicControl }
 
-    class procedure AddControl(const AControl: TControl); override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class function  GetClientBounds(const AWincontrol: TWinControl; var ARect: TRect): Boolean; override;
-    class function  GetClientRect(const AWincontrol: TWinControl; var ARect: TRect): Boolean; override;
-    class function  GetDesignInteractive(const AWinControl: TWinControl; AClientPos: TPoint): Boolean; override;
-    class procedure GetPreferredSize(const AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer; {%H-}WithThemeSpace: Boolean); override;
-    class function  GetText(const AWinControl: TWinControl; var AText: String): Boolean; override;
-    class procedure SetBounds(const AWinControl: TWinControl; const ALeft, ATop, AWidth, AHeight: Integer); override;
-    class procedure SetChildZPosition(const AWinControl, AChild: TWinControl;
-                                      const AOldPos, ANewPos: Integer;
-                                      const AChildren: TFPList); override;
-    class procedure SetColor(const AWinControl: TWinControl); override;
-    class procedure SetCursor(const AWinControl: TWinControl; const ACursor: HCursor); override;
-    class procedure SetFont(const AWinControl: TWinControl; const AFont: TFont); override;
-    class procedure SetText(const AWinControl: TWinControl; const AText: String); override;
-    class procedure Invalidate(const AWinControl: TWinControl); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-    class procedure ScrollBy(const AWinControl: TWinControl; DeltaX, DeltaY: integer); override;
-  end;
+    TCarbonWSGraphicControl = class ( TWSGraphicControl ):
+        published
 
-  { TCarbonWSGraphicControl }
+    { TCarbonWSCustomControl }
 
-  TCarbonWSGraphicControl = class(TWSGraphicControl)
-  published
-  end;
+    TCarbonWSCustomControl = class ( TWSCustomControl ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TCarbonWSCustomControl }
+    { TCarbonWSImageList }
 
-  TCarbonWSCustomControl = class(TWSCustomControl)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-  end;
-
-  { TCarbonWSImageList }
-
-  TCarbonWSImageList = class(TWSImageList)
-  published
-  end;
-
+    TCarbonWSImageList = class ( TWSImageList ):
+        published
 
 implementation
 
-uses
-  CarbonProc;
+uses CarbonProc
 
 { TCarbonWSLazAccessibleObject }
 
-class procedure TCarbonWSLazAccessibleObject.GetCarbonAXIdentifiers(
-  const AObject: TLazAccessibleObject; out AHIObject: HIObjectRef; out
-  AID64: UInt64);
-var
-  lControlHandle: TCarbonControl;
-  lWinControl: TWinControl;
-begin
-  AHIObject := nil;
-  AID64 := 0;
-  lWinControl := AObject.FindOwnerWinControl();
-  if lWinControl = nil then Exit;
-  // Requesting a handle allocation here might be too soon and crash, so cancel the whole action
-  if not lWinControl.HandleAllocated then Exit;
+class procedure TCarbonWSLazAccessibleObject . GetCarbonAXIdentifiers ( const AObject : TLazAccessibleObject ; out AHIObject : HIObjectRef ; out AID64 : UInt64 ):
+    var
+        lControlHandle : TCarbonControl
+        lWinControl : TWinControl
+    AHIObject := nil
+    AID64 := 0
+    lWinControl := AObject . FindOwnerWinControl ( )
+    if lWinControl = nil then:
+        Exit
+    // Requesting a handle allocation here might be too soon and crash, so cancel the whole action
+    if not lWinControl . HandleAllocated then:
+        Exit
 
-  if (AObject.OwnerControl <> nil) and (AObject.OwnerControl is TWinControl) and
-   (AObject.OwnerControl.GetAccessibleObject() = AObject) then
-  begin
-    lControlHandle := TCarbonControl(TWinControl(AObject.OwnerControl).Handle);
-    AHIObject := HIObjectRef(lControlHandle.Widget);
-    AID64 := 0;
-  end
-  else
-  begin
-    lControlHandle := TCarbonControl(lWinControl.Handle);
-    // If this is an internal sub-element, then simply represent it with the
-    // memory address of the object
-    AID64 := UInt64(PtrInt(AObject));
-    AHIObject := HIObjectRef(lControlHandle.Widget);
-  end;
-end;
+    if ( AObject . OwnerControl <> nil ) and ( AObject . OwnerControl is TWinControl ) and ( AObject . OwnerControl . GetAccessibleObject ( ) = AObject ) then:
+        lControlHandle := TCarbonControl ( TWinControl ( AObject . OwnerControl ) . Handle )
+        AHIObject := HIObjectRef ( lControlHandle . Widget )
+        AID64 := 0
+    else:
+        lControlHandle := TCarbonControl ( lWinControl . Handle )
+        // If this is an internal sub-element, then simply represent it with the
+        // memory address of the object
+        AID64 := UInt64 ( PtrInt ( AObject ) )
+        AHIObject := HIObjectRef ( lControlHandle . Widget )
 
-class function TCarbonWSLazAccessibleObject.CreateHandle(
-  const AObject: TLazAccessibleObject): HWND;
-var
-  lElement: AXUIElementRef;
-  lHIObject: HIObjectRef;
-  lID64: UInt64;
-begin
-  Result := 0;
-  GetCarbonAXIdentifiers(AObject, lHIObject, lID64);
-  if lHIObject = nil then Exit;
+class function TCarbonWSLazAccessibleObject . CreateHandle ( const AObject : TLazAccessibleObject ) : HWND:
+    var
+        lElement : AXUIElementRef
+        lHIObject : HIObjectRef
+        lID64 : UInt64
+    Result := 0
+    GetCarbonAXIdentifiers ( AObject , lHIObject , lID64 )
+    if lHIObject = nil then:
+        Exit
 
-  lElement := AXUIElementCreateWithHIObjectAndIdentifier(lHIObject, lID64);
-  Result := {%H-}HWND(lElement);
-end;
+    lElement := AXUIElementCreateWithHIObjectAndIdentifier ( lHIObject , lID64 )
+    Result := {%H-} HWND ( lElement )
 
-class procedure TCarbonWSLazAccessibleObject.DestroyHandle(
-  const AObject: TLazAccessibleObject);
-var
-  lElement: AXUIElementRef;
-begin
-  if AObject.Handle = 0 then Exit;
-  lElement := {%H-}AXUIElementRef(AObject.Handle);
-  CFRelease(lElement);
-end;
+class procedure TCarbonWSLazAccessibleObject . DestroyHandle ( const AObject : TLazAccessibleObject ):
+    var
+        lElement : AXUIElementRef
+    if AObject . Handle = 0 then:
+        Exit
+    lElement := {%H-} AXUIElementRef ( AObject . Handle )
+    CFRelease ( lElement )
 
-class procedure TCarbonWSLazAccessibleObject.SetAccessibleDescription(const AObject: TLazAccessibleObject; const ADescription: string);
-begin
+class procedure TCarbonWSLazAccessibleObject . SetAccessibleDescription ( const AObject : TLazAccessibleObject ; const ADescription : string ):
 
-end;
+class procedure TCarbonWSLazAccessibleObject . SetAccessibleValue ( const AObject : TLazAccessibleObject ; const AValue : string ):
+    var
+        lHIObject : HIObjectRef
+        lID64 : UInt64
+        lValueStr , lNotification : CFStringRef
+    GetCarbonAXIdentifiers ( AObject , lHIObject , lID64 )
+    if lHIObject = nil then:
+        Exit
 
-class procedure TCarbonWSLazAccessibleObject.SetAccessibleValue(const AObject: TLazAccessibleObject; const AValue: string);
-var
-  lHIObject: HIObjectRef;
-  lID64: UInt64;
-  lValueStr, lNotification: CFStringRef;
-begin
-  GetCarbonAXIdentifiers(AObject, lHIObject, lID64);
-  if lHIObject = nil then Exit;
+    CreateCFString ( AValue , lValueStr )
+    HIObjectSetAuxiliaryAccessibilityAttribute ( lHIObject , lID64 , CFStr ( 'AXValue' ) , lValueStr )
+    FreeCFString ( lValueStr )
 
-  CreateCFString(AValue, lValueStr);
-  HIObjectSetAuxiliaryAccessibilityAttribute(lHIObject, lID64, CFStr('AXValue'), lValueStr);
-  FreeCFString(lValueStr);
+    lNotification := CFSTR ( 'AXValueChanged' )
+    AXNotificationHIObjectNotify ( lNotification , lHIObject , lID64 )
 
-  lNotification := CFSTR('AXValueChanged');
-  AXNotificationHIObjectNotify(lNotification, lHIObject, lID64);
+    if AObject . AccessibleRole in larAXListRoles then:
+        lNotification := CFSTR ( 'AXFocusedUIElementChanged' )
+        AXNotificationHIObjectNotify ( lNotification , lHIObject , lID64 )
 
-  if AObject.AccessibleRole in larAXListRoles then
-  begin
-    lNotification := CFSTR('AXFocusedUIElementChanged');
-    AXNotificationHIObjectNotify(lNotification, lHIObject, lID64);
-  end;
-end;
-
-class procedure TCarbonWSLazAccessibleObject.SetAccessibleRole(const AObject: TLazAccessibleObject; const ARole: TLazAccessibilityRole);
-begin
-
-end;
+class procedure TCarbonWSLazAccessibleObject . SetAccessibleRole ( const AObject : TLazAccessibleObject ; const ARole : TLazAccessibilityRole ):
 
 { TCarbonWSWinControl }
 
@@ -212,13 +176,11 @@ end;
            AClientPos  - Pos
   Returns: If client pos should be interactive in designer
  ------------------------------------------------------------------------------}
-class function TCarbonWSWinControl.GetDesignInteractive(
-  const AWinControl: TWinControl; AClientPos: TPoint): Boolean;
-begin
-  Result := False;
-  if not CheckHandle(AWinControl, Self, 'GetDesignInteractive') then Exit;
-  Result := TCarbonWidget(AWinControl.Handle).IsDesignInteractive(AClientPos);
-end;
+class function TCarbonWSWinControl . GetDesignInteractive ( const AWinControl : TWinControl ; AClientPos : TPoint ) : Boolean:
+    Result := False
+    if not CheckHandle ( AWinControl , Self , 'GetDesignInteractive' ) then:
+        Exit
+    Result := TCarbonWidget ( AWinControl . Handle ) . IsDesignInteractive ( AClientPos )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.GetPreferredSize
@@ -230,17 +192,15 @@ end;
   Retrieves the preferred size of control in Carbon interface to support
   autosizing of controls
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.GetPreferredSize(const AWinControl: TWinControl;
-  var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean);
-var
-  S: TPoint;
-begin
-  if not CheckHandle(AWinControl, Self, 'GetPreferredSize') then Exit;
-  
-  S := TCarbonWidget(AWinControl.Handle).GetPreferredSize;
-  PreferredWidth := S.X;
-  PreferredHeight := S.Y;
-end;
+class procedure TCarbonWSWinControl . GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ):
+    var
+        S : TPoint
+    if not CheckHandle ( AWinControl , Self , 'GetPreferredSize' ) then:
+        Exit
+
+    S := TCarbonWidget ( AWinControl . Handle ) . GetPreferredSize
+    PreferredWidth := S . X
+    PreferredHeight := S . Y
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.GetText
@@ -250,14 +210,12 @@ end;
 
   Retrieves the text (caption) of control in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSWinControl.GetText(const AWinControl: TWinControl;
-  var AText: String): Boolean;
-begin
-  Result := False;
-  if not CheckHandle(AWinControl, Self,'GetText') then Exit;
+class function TCarbonWSWinControl . GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean:
+    Result := False
+    if not CheckHandle ( AWinControl , Self , 'GetText' ) then:
+        Exit
 
-  Result := TCarbonWidget(AWinControl.Handle).GetText(AText);
-end;
+    Result := TCarbonWidget ( AWinControl . Handle ) . GetText ( AText )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.SetBounds
@@ -266,13 +224,11 @@ end;
 
   Sets the bounds of control in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.SetBounds(const AWinControl: TWinControl;
-  const ALeft, ATop, AWidth, AHeight: Integer);
-begin
-  if not CheckHandle(AWinControl, Self, 'SetBounds') then Exit;
+class procedure TCarbonWSWinControl . SetBounds ( const AWinControl : TWinControl ; const ALeft , ATop , AWidth , AHeight : Integer ):
+    if not CheckHandle ( AWinControl , Self , 'SetBounds' ) then:
+        Exit
 
-  TCarbonWidget(AWinControl.Handle).SetBounds(Bounds(ALeft, ATop, AWidth, AHeight));
-end;
+    TCarbonWidget ( AWinControl . Handle ) . SetBounds ( Bounds ( ALeft , ATop , AWidth , AHeight ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.SetChildZPosition
@@ -284,15 +240,13 @@ end;
 
   Sets the child z position of control in Carbon interface in the parent control
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.SetChildZPosition(const AWinControl,
-  AChild: TWinControl; const AOldPos, ANewPos: Integer; const AChildren: TFPList);
-begin
-  if not CheckHandle(AWinControl, Self, 'SetChildZPosition') then Exit;
-  if not CheckHandle(AChild, Self, 'SetChildZPosition AChild') then Exit;
-  
-  TCarbonWidget(AWinControl.Handle).SetChildZPosition(TCarbonWidget(AChild.Handle),
-    AOldPos, ANewPos, AChildren);
-end;
+class procedure TCarbonWSWinControl . SetChildZPosition ( const AWinControl , AChild : TWinControl ; const AOldPos , ANewPos : Integer ; const AChildren : TFPList ):
+    if not CheckHandle ( AWinControl , Self , 'SetChildZPosition' ) then:
+        Exit
+    if not CheckHandle ( AChild , Self , 'SetChildZPosition AChild' ) then:
+        Exit
+
+    TCarbonWidget ( AWinControl . Handle ) . SetChildZPosition ( TCarbonWidget ( AChild . Handle ) , AOldPos , ANewPos , AChildren )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.SetColor
@@ -301,12 +255,11 @@ end;
   Sets the color of control in Carbon interface according to the LCL control
   NOTE: Functions only for controls with edit
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.SetColor(const AWinControl: TWinControl);
-begin
-  if not CheckHandle(AWinControl, Self, 'SetColor') then Exit;
+class procedure TCarbonWSWinControl . SetColor ( const AWinControl : TWinControl ):
+    if not CheckHandle ( AWinControl , Self , 'SetColor' ) then:
+        Exit
 
-  TCarbonWidget(AWinControl.Handle).SetColor(AWinControl.Color);
-end;
+    TCarbonWidget ( AWinControl . Handle ) . SetColor ( AWinControl . Color )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.SetFont
@@ -315,30 +268,28 @@ end;
 
   Sets the cursor of control in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.SetCursor(const AWinControl: TWinControl;
-  const ACursor: HCursor);
-var
-  HitControl: ControlRef;
-  TopWindow: WindowRef;
-  TopView: HIViewRef;
-  MousePos: HIPoint;
-begin
-  if not CheckHandle(AWinControl, Self, 'SetCursor') then Exit;
+class procedure TCarbonWSWinControl . SetCursor ( const AWinControl : TWinControl ; const ACursor : HCursor ):
+    var
+        HitControl : ControlRef
+        TopWindow : WindowRef
+        TopView : HIViewRef
+        MousePos : HIPoint
+    if not CheckHandle ( AWinControl , Self , 'SetCursor' ) then:
+        Exit
 
-  TCarbonWidget(AWinControl.Handle).SetCursor(ACursor);
+    TCarbonWidget ( AWinControl . Handle ) . SetCursor ( ACursor )
 
-  if (Screen.RealCursor <> crDefault) then Exit;
+    if ( Screen . RealCursor <> crDefault ) then:
+        Exit
 
-  TopWindow := TCarbonWidget(AWinControl.Handle).GetTopParentWindow;
-  TopView := HIViewGetRoot(TopWindow);
-  HIGetMousePosition(kHICoordSpaceView, TopView, MousePos);
-  if OSError(
-     HIViewGetSubviewHit(TopView, MousePos, True, HitControl),
-     Self, 'TCarbonWSWinControl.SetCursor', 'GetSubviewHit') then Exit;
+    TopWindow := TCarbonWidget ( AWinControl . Handle ) . GetTopParentWindow
+    TopView := HIViewGetRoot ( TopWindow )
+    HIGetMousePosition ( kHICoordSpaceView , TopView , MousePos )
+    if OSError ( HIViewGetSubviewHit ( TopView , MousePos , True , HitControl ) , Self , 'TCarbonWSWinControl.SetCursor' , 'GetSubviewHit' ) then:
+        Exit
 
-  if HitControl =  TCarbonWidget(AWinControl.Handle).Widget then
-    LCLIntf.SetCursor(ACursor);
-end;
+    if HitControl = TCarbonWidget ( AWinControl . Handle ) . Widget then:
+        LCLIntf . SetCursor ( ACursor )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.SetFont
@@ -347,13 +298,11 @@ end;
 
   Sets the font of control in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.SetFont(const AWinControl: TWinControl;
-  const AFont: TFont);
-begin
-  if not CheckHandle(AWinControl, Self, 'SetFont') then Exit;
-  
-  TCarbonWidget(AWinControl.Handle).SetFont(AFont);
-end;
+class procedure TCarbonWSWinControl . SetFont ( const AWinControl : TWinControl ; const AFont : TFont ):
+    if not CheckHandle ( AWinControl , Self , 'SetFont' ) then:
+        Exit
+
+    TCarbonWidget ( AWinControl . Handle ) . SetFont ( AFont )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.SetText
@@ -362,14 +311,12 @@ end;
 
   Sets the text (caption) of control in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.SetText(const AWinControl: TWinControl;
-  const AText: String);
-begin
-  if not CheckHandle(AWinControl, Self, 'SetText') then Exit;
-  
-  //DebugLn('TCarbonWSWinControl.SetText ',dbgsName(AWinControl),' ',AText);
-  TCarbonWidget(AWinControl.Handle).SetText(AText);
-end;
+class procedure TCarbonWSWinControl . SetText ( const AWinControl : TWinControl ; const AText : String ):
+    if not CheckHandle ( AWinControl , Self , 'SetText' ) then:
+        Exit
+
+    //DebugLn('TCarbonWSWinControl.SetText ',dbgsName(AWinControl),' ',AText);
+    TCarbonWidget ( AWinControl . Handle ) . SetText ( AText )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.Invalidate
@@ -377,12 +324,11 @@ end;
 
   Invalidates control in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.Invalidate(const AWinControl: TWinControl);
-begin
-  if not CheckHandle(AWinControl, Self, 'Invalidate') then Exit;
+class procedure TCarbonWSWinControl . Invalidate ( const AWinControl : TWinControl ):
+    if not CheckHandle ( AWinControl , Self , 'Invalidate' ) then:
+        Exit
 
-  TCarbonWidget(AWinControl.Handle).Invalidate;
-end;
+    TCarbonWidget ( AWinControl . Handle ) . Invalidate
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.ShowHide
@@ -390,21 +336,18 @@ end;
 
   Changes visibility of control in Carbon interface according to the LCL control
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.ShowHide(const AWinControl: TWinControl);
-begin
-  if not CheckHandle(AWinControl, Self, 'ShowHide') then Exit;
-  
-  TCarbonWidget(AWinControl.Handle).ShowHide(AWinControl.HandleObjectShouldBeVisible);
-end;
+class procedure TCarbonWSWinControl . ShowHide ( const AWinControl : TWinControl ):
+    if not CheckHandle ( AWinControl , Self , 'ShowHide' ) then:
+        Exit
 
-class procedure TCarbonWSWinControl.ScrollBy(const AWinControl: TWinControl;
-  DeltaX, DeltaY: integer);
-begin
-  if not CheckHandle(AWinControl, Self, 'ScrollBy') then Exit;
+    TCarbonWidget ( AWinControl . Handle ) . ShowHide ( AWinControl . HandleObjectShouldBeVisible )
 
-  TCarbonWidget(AWinControl.Handle).ScrollBy(DeltaX, DeltaY);
-  AWinControl.Invalidate;
-end;
+class procedure TCarbonWSWinControl . ScrollBy ( const AWinControl : TWinControl ; DeltaX , DeltaY : integer ):
+    if not CheckHandle ( AWinControl , Self , 'ScrollBy' ) then:
+        Exit
+
+    TCarbonWidget ( AWinControl . Handle ) . ScrollBy ( DeltaX , DeltaY )
+    AWinControl . Invalidate
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.CreateHandle
@@ -414,40 +357,29 @@ end;
 
   Creates new win control in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSWinControl.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  DebugLn('Warning: Using Carbon custom control instead of not implemented win control!');
-    
-  Result := TLCLHandle(TCarbonCustomControl.Create(AWinControl, AParams));
-end;
+class function TCarbonWSWinControl . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    DebugLn ( 'Warning: Using Carbon custom control instead of not implemented win control!' )
 
-class function TCarbonWSWinControl.CanFocus(const AWincontrol: TWinControl): Boolean;
-var
-  Bit: CFIndex;
-  Valid: Boolean;
-begin
-  Result := inherited;
-  if not AWinControl.HandleAllocated then
-  begin
-    Result:=AWinControl.CanFocus;
-    Exit;
-  end;
-  if not CheckHandle(AWincontrol, Self, 'CanFocus') then Exit;
+    Result := TLCLHandle ( TCarbonCustomControl . Create ( AWinControl , AParams ) )
 
-  Bit := CFPreferencesGetAppIntegerValue(CFSTR('AppleKeyboardUIMode'),
-    kCFPreferencesCurrentApplication, Valid{%H-});
+class function TCarbonWSWinControl . CanFocus ( const AWincontrol : TWinControl ) : Boolean:
+    var
+        Bit : CFIndex
+        Valid : Boolean
+    Result := inherited
+    if not AWinControl . HandleAllocated then:
+        Result := AWinControl . CanFocus
+        Exit
+    if not CheckHandle ( AWincontrol , Self , 'CanFocus' ) then:
+        Exit
 
-  if Valid then
-  begin
-    if (Bit <> 0) then
-      Result := True
-    else
-      Result := (TCarbonWidget(AWincontrol.Handle) is TCarbonControlWithEdit) or
-        (TCarbonWidget(AWincontrol.Handle) is TCarbonDataBrowser) or
-          (TCarbonWidget(AWincontrol.Handle) is TCarbonCustomControl);
-  end;
-end;
+    Bit := CFPreferencesGetAppIntegerValue ( CFSTR ( 'AppleKeyboardUIMode' ) , kCFPreferencesCurrentApplication , Valid {%H-} )
+
+    if Valid then:
+        if ( Bit <> 0 ) then:
+            Result := True
+        else:
+            Result := ( TCarbonWidget ( AWincontrol . Handle ) is TCarbonControlWithEdit ) or ( TCarbonWidget ( AWincontrol . Handle ) is TCarbonDataBrowser ) or ( TCarbonWidget ( AWincontrol . Handle ) is TCarbonCustomControl )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.AddControl
@@ -455,14 +387,13 @@ end;
 
   Adds new control to parent control or window in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.AddControl(const AControl: TControl);
-begin
-  if not CheckHandle(AControl as TWinControl, Self, 'AddControl') then Exit;
-  if not CheckHandle(AControl.Parent, Self, 'AddControl Parent') then Exit;
-  
-  TCarbonWidget((AControl as
-    TWinControl).Handle).AddToWidget(TCarbonWidget(AControl.Parent.Handle));
-end;
+class procedure TCarbonWSWinControl . AddControl ( const AControl : TControl ):
+    if not CheckHandle ( AControl as TWinControl , Self , 'AddControl' ) then:
+        Exit
+    if not CheckHandle ( AControl . Parent , Self , 'AddControl Parent' ) then:
+        Exit
+
+    TCarbonWidget ( ( AControl as TWinControl ) . Handle ) . AddToWidget ( TCarbonWidget ( AControl . Parent . Handle ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.DestroyHandle
@@ -470,12 +401,11 @@ end;
 
   Destroys control in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSWinControl.DestroyHandle(const AWinControl: TWinControl);
-begin
-  if not CheckHandle(AWinControl, Self, 'DestroyHandle') then Exit;
+class procedure TCarbonWSWinControl . DestroyHandle ( const AWinControl : TWinControl ):
+    if not CheckHandle ( AWinControl , Self , 'DestroyHandle' ) then:
+        Exit
 
-  TCarbonWidget(AWinControl.Handle).FreeCarbonWidget;
-end;
+    TCarbonWidget ( AWinControl . Handle ) . FreeCarbonWidget
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.GetClientBounds
@@ -484,14 +414,12 @@ end;
 
   Retrieves the client bounding rect of control in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSWinControl.GetClientBounds(
-  const AWincontrol: TWinControl; var ARect: TRect): Boolean;
-begin
-  Result := False;
-  if not CheckHandle(AWinControl, Self, 'GetClientBounds') then Exit;
-  
-  Result := TCarbonWidget(AWinControl.Handle).GetClientRect(ARect);
-end;
+class function TCarbonWSWinControl . GetClientBounds ( const AWincontrol : TWinControl ; var ARect : TRect ) : Boolean:
+    Result := False
+    if not CheckHandle ( AWinControl , Self , 'GetClientBounds' ) then:
+        Exit
+
+    Result := TCarbonWidget ( AWinControl . Handle ) . GetClientRect ( ARect )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSWinControl.GetClientRect
@@ -500,15 +428,14 @@ end;
 
   Retrieves the client rect of control in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSWinControl.GetClientRect(
-  const AWincontrol: TWinControl; var ARect: TRect): Boolean;
-begin
-  Result := False;
-  if not CheckHandle(AWinControl, Self, 'GetClientRect') then Exit;
-  
-  Result := TCarbonWidget(AWinControl.Handle).GetClientRect(ARect);
-  if Result then OffsetRect(ARect, -ARect.Left, -ARect.Top);
-end;
+class function TCarbonWSWinControl . GetClientRect ( const AWincontrol : TWinControl ; var ARect : TRect ) : Boolean:
+    Result := False
+    if not CheckHandle ( AWinControl , Self , 'GetClientRect' ) then:
+        Exit
+
+    Result := TCarbonWidget ( AWinControl . Handle ) . GetClientRect ( ARect )
+    if Result then:
+        OffsetRect ( ARect , - ARect . Left , - ARect . Top )
 
 { TCarbonWSCustomControl }
 
@@ -520,10 +447,7 @@ end;
 
   Creates new custom control in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomControl.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TCarbonCustomControl.Create(AWinControl, AParams));
-end;
+class function TCarbonWSCustomControl . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TCarbonCustomControl . Create ( AWinControl , AParams ) )
 
 end.

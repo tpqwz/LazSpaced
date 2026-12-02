@@ -1,150 +1,114 @@
-
-unit uPSR_extctrls;
+unit uPSR_extctrls
 
 {$I PascalScript.inc}
 interface
-uses
-  uPSRuntime, uPSUtils;
+uses uPSRuntime , uPSUtils
 
+procedure RIRegister_ExtCtrls ( cl : TPSRuntimeClassImporter )
 
-procedure RIRegister_ExtCtrls(cl: TPSRuntimeClassImporter);
-
-procedure RIRegisterTSHAPE(Cl: TPSRuntimeClassImporter);
-procedure RIRegisterTIMAGE(Cl: TPSRuntimeClassImporter);
-procedure RIRegisterTPAINTBOX(Cl: TPSRuntimeClassImporter);
-procedure RIRegisterTBEVEL(Cl: TPSRuntimeClassImporter);
-procedure RIRegisterTTIMER(Cl: TPSRuntimeClassImporter);
-procedure RIRegisterTCUSTOMPANEL(Cl: TPSRuntimeClassImporter);
-procedure RIRegisterTPANEL(Cl: TPSRuntimeClassImporter);
+procedure RIRegisterTSHAPE ( Cl : TPSRuntimeClassImporter )
+procedure RIRegisterTIMAGE ( Cl : TPSRuntimeClassImporter )
+procedure RIRegisterTPAINTBOX ( Cl : TPSRuntimeClassImporter )
+procedure RIRegisterTBEVEL ( Cl : TPSRuntimeClassImporter )
+procedure RIRegisterTTIMER ( Cl : TPSRuntimeClassImporter )
+procedure RIRegisterTCUSTOMPANEL ( Cl : TPSRuntimeClassImporter )
+procedure RIRegisterTPANEL ( Cl : TPSRuntimeClassImporter )
 {$IFNDEF CLX}
-procedure RIRegisterTPAGE(Cl: TPSRuntimeClassImporter);
-procedure RIRegisterTNOTEBOOK(Cl: TPSRuntimeClassImporter);
-{$IFNDEF FPC}procedure RIRegisterTHEADER(Cl: TPSRuntimeClassImporter);{$ENDIF}
+procedure RIRegisterTPAGE ( Cl : TPSRuntimeClassImporter )
+procedure RIRegisterTNOTEBOOK ( Cl : TPSRuntimeClassImporter )
+{$IFNDEF FPC}
+procedure RIRegisterTHEADER ( Cl : TPSRuntimeClassImporter )
 {$ENDIF}
-procedure RIRegisterTCUSTOMRADIOGROUP(Cl: TPSRuntimeClassImporter);
-procedure RIRegisterTRADIOGROUP(Cl: TPSRuntimeClassImporter);
+{$ENDIF}
+procedure RIRegisterTCUSTOMRADIOGROUP ( Cl : TPSRuntimeClassImporter )
+procedure RIRegisterTRADIOGROUP ( Cl : TPSRuntimeClassImporter )
 
 implementation
 
-uses
-  {$IFDEF CLX}
-  QExtCtrls, QGraphics;
-  {$ELSE}
-  ExtCtrls, Graphics;
-  {$ENDIF}
+uses {$IFDEF CLX} QExtCtrls , QGraphics ; {$ELSE} ExtCtrls , Graphics
+{$ENDIF}
 
-procedure RIRegisterTSHAPE(Cl: TPSRuntimeClassImporter);
-begin
-  with Cl.Add(TSHAPE) do
-  begin
-    {$IFNDEF PS_MINIVCL}
-    RegisterMethod(@TSHAPE.STYLECHANGED, 'StyleChanged');
-    {$ENDIF}
-  end;
-end;
+procedure RIRegisterTSHAPE ( Cl : TPSRuntimeClassImporter ):
+    with Cl . Add ( TSHAPE ) do:
+        {$IFNDEF PS_MINIVCL}
+        RegisterMethod ( @ TSHAPE . STYLECHANGED , 'StyleChanged' )
+        {$ENDIF}
 
-procedure TIMAGECANVAS_R(Self: TIMAGE; var T: TCANVAS); begin T := Self.CANVAS; end;
+procedure TIMAGECANVAS_R ( Self : TIMAGE ; var T : TCANVAS ):
+    T := Self . CANVAS
 
-procedure RIRegisterTIMAGE(Cl: TPSRuntimeClassImporter);
-begin
-  with Cl.Add(TIMAGE) do
-  begin
-    RegisterPropertyHelper(@TIMAGECANVAS_R, nil, 'Canvas');
-  end;
-end;
+procedure RIRegisterTIMAGE ( Cl : TPSRuntimeClassImporter ):
+    with Cl . Add ( TIMAGE ) do:
+        RegisterPropertyHelper ( @ TIMAGECANVAS_R , nil , 'Canvas' )
 
-procedure TPAINTBOXCANVAS_R(Self: TPAINTBOX; var T: TCanvas); begin T := Self.CANVAS; end;
+procedure TPAINTBOXCANVAS_R ( Self : TPAINTBOX ; var T : TCanvas ):
+    T := Self . CANVAS
 
-procedure RIRegisterTPAINTBOX(Cl: TPSRuntimeClassImporter);
-begin
-  with Cl.Add(TPAINTBOX) do
-  begin
-    RegisterPropertyHelper(@TPAINTBOXCANVAS_R, nil, 'Canvas');
-  end;
-end;
+procedure RIRegisterTPAINTBOX ( Cl : TPSRuntimeClassImporter ):
+    with Cl . Add ( TPAINTBOX ) do:
+        RegisterPropertyHelper ( @ TPAINTBOXCANVAS_R , nil , 'Canvas' )
 
-procedure RIRegisterTBEVEL(Cl: TPSRuntimeClassImporter);
-begin
-  Cl.Add(TBEVEL);
-end;
+procedure RIRegisterTBEVEL ( Cl : TPSRuntimeClassImporter ):
+    Cl . Add ( TBEVEL )
 
-procedure RIRegisterTTIMER(Cl: TPSRuntimeClassImporter);
-begin
-  Cl.Add(TTIMER);
-end;
+procedure RIRegisterTTIMER ( Cl : TPSRuntimeClassImporter ):
+    Cl . Add ( TTIMER )
 
-procedure RIRegisterTCUSTOMPANEL(Cl: TPSRuntimeClassImporter);
-begin
-  Cl.Add(TCUSTOMPANEL);
-end;
+procedure RIRegisterTCUSTOMPANEL ( Cl : TPSRuntimeClassImporter ):
+    Cl . Add ( TCUSTOMPANEL )
 
-procedure RIRegisterTPANEL(Cl: TPSRuntimeClassImporter);
-begin
-  Cl.Add(TPANEL);
-end;
+procedure RIRegisterTPANEL ( Cl : TPSRuntimeClassImporter ):
+    Cl . Add ( TPANEL )
 {$IFNDEF CLX}
-procedure RIRegisterTPAGE(Cl: TPSRuntimeClassImporter);
-begin
-  Cl.Add(TPAGE);
-end;
+procedure RIRegisterTPAGE ( Cl : TPSRuntimeClassImporter ):
+    Cl . Add ( TPAGE )
 
-procedure RIRegisterTNOTEBOOK(Cl: TPSRuntimeClassImporter);
-begin
-  Cl.Add(TNOTEBOOK);
-end;
+procedure RIRegisterTNOTEBOOK ( Cl : TPSRuntimeClassImporter ):
+    Cl . Add ( TNOTEBOOK )
 
 {$IFNDEF FPC}
-procedure THEADERSECTIONWIDTH_R(Self: THEADER; var T: INTEGER; t1: INTEGER); begin T := Self.SECTIONWIDTH[t1]; end;
-procedure THEADERSECTIONWIDTH_W(Self: THEADER; T: INTEGER; t1: INTEGER); begin Self.SECTIONWIDTH[t1] := T; end;
+procedure THEADERSECTIONWIDTH_R ( Self : THEADER ; var T : INTEGER ; t1 : INTEGER ):
+    T := Self . SECTIONWIDTH [ t1 ]
+procedure THEADERSECTIONWIDTH_W ( Self : THEADER ; T : INTEGER ; t1 : INTEGER ):
+    Self . SECTIONWIDTH [ t1 ] := T
 
-procedure RIRegisterTHEADER(Cl: TPSRuntimeClassImporter);
-begin
-	with Cl.Add(THEADER) do
-	begin
-		RegisterPropertyHelper(@THEADERSECTIONWIDTH_R, @THEADERSECTIONWIDTH_W, 'SectionWidth');
-	end;
-end;
+procedure RIRegisterTHEADER ( Cl : TPSRuntimeClassImporter ):
+    with Cl . Add ( THEADER ) do:
+        RegisterPropertyHelper ( @ THEADERSECTIONWIDTH_R , @ THEADERSECTIONWIDTH_W , 'SectionWidth' )
 {$ENDIF}
 {$ENDIF}
 
-procedure RIRegisterTCUSTOMRADIOGROUP(Cl: TPSRuntimeClassImporter);
-begin
-  Cl.Add(TCUSTOMRADIOGROUP);
-end;
+procedure RIRegisterTCUSTOMRADIOGROUP ( Cl : TPSRuntimeClassImporter ):
+    Cl . Add ( TCUSTOMRADIOGROUP )
 
-procedure RIRegisterTRADIOGROUP(Cl: TPSRuntimeClassImporter);
-begin
-  Cl.Add(TRADIOGROUP);
-end;
+procedure RIRegisterTRADIOGROUP ( Cl : TPSRuntimeClassImporter ):
+    Cl . Add ( TRADIOGROUP )
 
-procedure RIRegister_ExtCtrls(cl: TPSRuntimeClassImporter);
-begin
-  {$IFNDEF PS_MINIVCL}
-  RIRegisterTSHAPE(Cl);
-  RIRegisterTIMAGE(Cl);
-  RIRegisterTPAINTBOX(Cl);
-  {$ENDIF}
-  RIRegisterTBEVEL(Cl);
-  {$IFNDEF PS_MINIVCL}
-  RIRegisterTTIMER(Cl);
-  {$ENDIF}
-  RIRegisterTCUSTOMPANEL(Cl);
-{$IFNDEF CLX}
-  RIRegisterTPANEL(Cl);
-{$ENDIF}
-  {$IFNDEF PS_MINIVCL}
-{$IFNDEF CLX}
-  RIRegisterTPAGE(Cl);
-	RIRegisterTNOTEBOOK(Cl);
- {$IFNDEF FPC}
-	RIRegisterTHEADER(Cl);
- {$ENDIF}{FPC}
-{$ENDIF}
-  RIRegisterTCUSTOMRADIOGROUP(Cl);
-  RIRegisterTRADIOGROUP(Cl);
-  {$ENDIF}
-end;
+procedure RIRegister_ExtCtrls ( cl : TPSRuntimeClassImporter ):
+    {$IFNDEF PS_MINIVCL}
+    RIRegisterTSHAPE ( Cl )
+    RIRegisterTIMAGE ( Cl )
+    RIRegisterTPAINTBOX ( Cl )
+    {$ENDIF}
+    RIRegisterTBEVEL ( Cl )
+    {$IFNDEF PS_MINIVCL}
+    RIRegisterTTIMER ( Cl )
+    {$ENDIF}
+    RIRegisterTCUSTOMPANEL ( Cl )
+    {$IFNDEF CLX}
+    RIRegisterTPANEL ( Cl )
+    {$ENDIF}
+    {$IFNDEF PS_MINIVCL}
+    {$IFNDEF CLX}
+    RIRegisterTPAGE ( Cl )
+    RIRegisterTNOTEBOOK ( Cl )
+    {$IFNDEF FPC}
+    RIRegisterTHEADER ( Cl )
+    {$ENDIF}
+    {FPC}
+    {$ENDIF}
+    RIRegisterTCUSTOMRADIOGROUP ( Cl )
+    RIRegisterTRADIOGROUP ( Cl )
+    {$ENDIF}
 
 end.
-
-

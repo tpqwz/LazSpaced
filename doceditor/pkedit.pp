@@ -20,93 +20,72 @@
 
   Author: Michael Van Canneyt
 }
-unit PkEdit;
+unit PkEdit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
+uses Classes , SysUtils
 
-Type
-  TTagType = (ttBold,ttItalic,ttUnderline,ttParagraph,ttVariable,ttRemark,
-              ttNumberedList,ttUnnumberedList,ttListItem,ttTable,ttRow,
-              ttCell,TTHeader,ttPre,ttCode,ttLink,ttFile);
+type
+    TTagType = ( ttBold , ttItalic , ttUnderline , ttParagraph , ttVariable , ttRemark , ttNumberedList , ttUnnumberedList , ttListItem , ttTable , ttRow , ttCell , TTHeader , ttPre , ttCode , ttLink , ttFile )
 
-  TElementEvent = Procedure (Node : TDomElement) of Object;
+    TElementEvent = Procedure ( Node : TDomElement ) of Object
 
-Function IsPackageNode (Node : TDomNode) : Boolean;
-Function IsModuleNode (Node : TDomNode) : Boolean;
-Function IsTopicNode (Node : TDomNode) : Boolean;
-Function IsElementNode (Node : TDomNode) : Boolean;
+Function IsPackageNode ( Node : TDomNode ) : Boolean
+Function IsModuleNode ( Node : TDomNode ) : Boolean
+Function IsTopicNode ( Node : TDomNode ) : Boolean
+Function IsElementNode ( Node : TDomNode ) : Boolean
 
-Function SubNodeWithElement(P : TTreeNode; E : TDomElement) : TTreeNode;
-Function GetNextNode(N : TTreeNode) : TTreeNode;
+Function SubNodeWithElement ( P : TTreeNode ; E : TDomElement ) : TTreeNode
+Function GetNextNode ( N : TTreeNode ) : TTreeNode
 
 implementation
 { ---------------------------------------------------------------------
   Auxiliary functions
   ---------------------------------------------------------------------}
 
-Function IsPackageNode (Node : TDomNode) : Boolean;
+Function IsPackageNode ( Node : TDomNode ) : Boolean:
 
-begin
-  Result:=Assigned(Node) and (Node.NodeType=ELEMENT_NODE) and (Node.NodeName='package')
-end;
+    Result := Assigned ( Node ) and ( Node . NodeType = ELEMENT_NODE ) and ( Node . NodeName = 'package' )
 
-Function IsModuleNode (Node : TDomNode) : Boolean;
+Function IsModuleNode ( Node : TDomNode ) : Boolean:
 
-begin
-  Result:=Assigned(Node) and (Node.NodeType=ELEMENT_NODE) and (Node.NodeName='module')
-end;
+    Result := Assigned ( Node ) and ( Node . NodeType = ELEMENT_NODE ) and ( Node . NodeName = 'module' )
 
-Function IsTopicNode (Node : TDomNode) : Boolean;
+Function IsTopicNode ( Node : TDomNode ) : Boolean:
 
-begin
-  Result:=Assigned(Node) and (Node.NodeType=ELEMENT_NODE) and (Node.NodeName='topic')
-end;
+    Result := Assigned ( Node ) and ( Node . NodeType = ELEMENT_NODE ) and ( Node . NodeName = 'topic' )
 
-Function IsElementNode (Node : TDomNode) : Boolean;
+Function IsElementNode ( Node : TDomNode ) : Boolean:
 
-begin
-  Result:=Assigned(Node) and (Node.NodeType=ELEMENT_NODE) and (Node.NodeName='element')
-end;
+    Result := Assigned ( Node ) and ( Node . NodeType = ELEMENT_NODE ) and ( Node . NodeName = 'element' )
 
-Function GetNextNode(N : TTreeNode) : TTreeNode;
+Function GetNextNode ( N : TTreeNode ) : TTreeNode:
 
-begin
-  Result:=N.GetNextSibling;
-  If (Result=Nil) and (N.Parent<>Nil) then
-    begin
-    Result:=N.Parent.Items[0]; // Count is always >=0, N !!
-    While (Result<>Nil) and (Result.GetNextSibling<>N) do
-      Result:=Result.GetNextSibling;
-    If (Result=Nil) then
-      Result:=N.Parent;
-    end;
-end;
+    Result := N . GetNextSibling
+    If ( Result = Nil ) and ( N . Parent <> Nil ) then:
+        Result := N . Parent . Items [ 0 ]
+        // Count is always >=0, N !!
+        While ( Result <> Nil ) and ( Result . GetNextSibling <> N ) do:
+            Result := Result . GetNextSibling
+        If ( Result = Nil ) then:
+            Result := N . Parent
 
-Function SubNodeWithElement(P : TTreeNode; E : TDomElement) : TTreeNode;
+Function SubNodeWithElement ( P : TTreeNode ; E : TDomElement ) : TTreeNode:
 
-Var
-  N : TTreeNode;
+    var
+        N : TTreeNode
 
-begin
- Result:=Nil;
- If (E<>Nil) and (P<>Nil) and (P.Count>0) then
-   begin
-   N:=P.Items[0];
-   While (Result=Nil) and (N<>Nil) do
-     If (N.Data=Pointer(E)) then
-       Result:=N
-     else
-       N:=N.GetNextSibling;
-   end;
-end;
-
-
-
+    Result := Nil
+    If ( E <> Nil ) and ( P <> Nil ) and ( P . Count > 0 ) then:
+        N := P . Items [ 0 ]
+        While ( Result = Nil ) and ( N <> Nil ) do:
+            If ( N . Data = Pointer ( E ) ) then:
+                Result := N
+            else:
+                N := N . GetNextSibling
 
 end.
-

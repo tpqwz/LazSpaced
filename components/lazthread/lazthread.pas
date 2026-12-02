@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lazthread;
+unit lazthread
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  RegLazThread, ThreadOptionsDialog, lazthreadstrconst, LazarusPackageIntf;
+uses RegLazThread , ThreadOptionsDialog , lazthreadstrconst , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('RegLazThread', @RegLazThread.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RegLazThread' , @ RegLazThread . Register )
 
 initialization
-  RegisterPackage('lazthread', @Register);
+RegisterPackage ( 'lazthread' , @ Register )
 end.

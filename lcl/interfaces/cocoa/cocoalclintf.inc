@@ -26,41 +26,52 @@
   Params:  ACursor - Cursor type
   Returns: Cursor object in Cocoa for the specified cursor type
  ------------------------------------------------------------------------------}
-function TCocoaWidgetSet.CreateStandardCursor(ACursor: SmallInt): hCursor;
-begin
-  case ACursor of
-    crArrow,
-    crAppStart,   // neither LCL nor Cocoa provides "crAppStart" cursor
-    crDefault     : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.arrowCursor));
-    crCross       : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.crosshairCursor));
-    crIBeam       : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.IBeamCursor));
-    crSizeNS,
-    crVSplit      : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.resizeUpDownCursor));
-    crSizeNESW    : Result := HCursor(TCocoaCursor.CreateFromCustomCursor( TCocoaImageUtil.copyAndRotateCursor(NSCursor.resizeLeftRightCursor,  45) ));
-    crSizeNWSE    : Result := HCursor(TCocoaCursor.CreateFromCustomCursor( TCocoaImageUtil.copyAndRotateCursor(NSCursor.resizeLeftRightCursor, -45) ));
-    crSizeWE,
-    crHSplit      : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.resizeLeftRightCursor));
-    crSizeN       : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.resizeUpCursor));
-    crSizeNW      : Result := HCursor(TCocoaCursor.CreateFromCustomCursor( TCocoaImageUtil.copyAndRotateCursor(NSCursor.resizeLeftCursor, -45) ));
-    crSizeSW      : Result := HCursor(TCocoaCursor.CreateFromCustomCursor( TCocoaImageUtil.copyAndRotateCursor(NSCursor.resizeLeftCursor, 45) ));
-    crSizeW       : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.resizeLeftCursor));
-    crSizeNE      : Result := HCursor(TCocoaCursor.CreateFromCustomCursor( TCocoaImageUtil.copyAndRotateCursor(NSCursor.resizeRightCursor,  45) ));
-    crSizeSE      : Result := HCursor(TCocoaCursor.CreateFromCustomCursor( TCocoaImageUtil.copyAndRotateCursor(NSCursor.resizeRightCursor, -45) ));
-    crSizeE       : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.resizeRightCursor));
-    crSizeS       : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.resizeDownCursor));
-    crNo,
-    crNoDrop      : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.operationNotAllowedCursor));
-    crHandPoint   : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.pointingHandCursor));
-    //crHourGlass,
-    crDrag        : Result := HCursor(TCocoaCursor.CreateStandard(NSCursor.dragCopyCursor));
-  else
-    // We answer with Result=0 for crHourGlass because Cocoa does not provide any API
-    // to set the wait cursor. As a compromise to make cross-platform LCL apps written
-    // in Windows/Linux behave as expected without change, we answer 0 here and
-    // a non-native wait cursor will be utilized
-    Result := 0;
-  end;
-end;
+function TCocoaWidgetSet . CreateStandardCursor ( ACursor : SmallInt ) : hCursor:
+    case ACursor of:
+        // neither LCL nor Cocoa provides "crAppStart" cursor
+        crArrow , crAppStart , crDefault:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . arrowCursor ) )
+        crCross:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . crosshairCursor ) )
+        crIBeam:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . IBeamCursor ) )
+        crSizeNS , crVSplit:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . resizeUpDownCursor ) )
+        crSizeNESW:
+            Result := HCursor ( TCocoaCursor . CreateFromCustomCursor ( TCocoaImageUtil . copyAndRotateCursor ( NSCursor . resizeLeftRightCursor , 45 ) ) )
+        crSizeNWSE:
+            Result := HCursor ( TCocoaCursor . CreateFromCustomCursor ( TCocoaImageUtil . copyAndRotateCursor ( NSCursor . resizeLeftRightCursor , - 45 ) ) )
+        crSizeWE , crHSplit:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . resizeLeftRightCursor ) )
+        crSizeN:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . resizeUpCursor ) )
+        crSizeNW:
+            Result := HCursor ( TCocoaCursor . CreateFromCustomCursor ( TCocoaImageUtil . copyAndRotateCursor ( NSCursor . resizeLeftCursor , - 45 ) ) )
+        crSizeSW:
+            Result := HCursor ( TCocoaCursor . CreateFromCustomCursor ( TCocoaImageUtil . copyAndRotateCursor ( NSCursor . resizeLeftCursor , 45 ) ) )
+        crSizeW:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . resizeLeftCursor ) )
+        crSizeNE:
+            Result := HCursor ( TCocoaCursor . CreateFromCustomCursor ( TCocoaImageUtil . copyAndRotateCursor ( NSCursor . resizeRightCursor , 45 ) ) )
+        crSizeSE:
+            Result := HCursor ( TCocoaCursor . CreateFromCustomCursor ( TCocoaImageUtil . copyAndRotateCursor ( NSCursor . resizeRightCursor , - 45 ) ) )
+        crSizeE:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . resizeRightCursor ) )
+        crSizeS:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . resizeDownCursor ) )
+        crNo , crNoDrop:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . operationNotAllowedCursor ) )
+        crHandPoint:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . pointingHandCursor ) )
+        //crHourGlass,
+        crDrag:
+            Result := HCursor ( TCocoaCursor . CreateStandard ( NSCursor . dragCopyCursor ) )
+        else:
+            // We answer with Result=0 for crHourGlass because Cocoa does not provide any API
+            // to set the wait cursor. As a compromise to make cross-platform LCL apps written
+            // in Windows/Linux behave as expected without change, we answer 0 here and
+            // a non-native wait cursor will be utilized
+            Result := 0
 
 (*
 {------------------------------------------------------------------------------
@@ -137,15 +148,12 @@ begin
 end;
 *)
 
-function TCocoaWidgetSet.InvalidateFrame(aHandle: HWND; ARect: pRect;
-  bErase: Boolean; BorderWidth: integer): Boolean;
-begin
-  // on Cocoa, it is more efficient to directly invalidate the entire rect.
-  // because Cocoa merges dirty Rects within the same redraw cycle,
-  // splitting ARect into four frames for invalidation actually
-  // increases the workload.
-  Result:= self.InvalidateRect(aHandle, ARect, bErase );
-end;
+function TCocoaWidgetSet . InvalidateFrame ( aHandle : HWND ; ARect : pRect ; bErase : Boolean ; BorderWidth : integer ) : Boolean:
+    // on Cocoa, it is more efficient to directly invalidate the entire rect.
+    // because Cocoa merges dirty Rects within the same redraw cycle,
+    // splitting ARect into four frames for invalidation actually
+    // increases the workload.
+    Result := self . InvalidateRect ( aHandle , ARect , bErase )
 
 {------------------------------------------------------------------------------
   Method:  IsDesignerDC
@@ -153,60 +161,45 @@ end;
            DC           - Handle of device context
   Returns: If the device context is designer
  ------------------------------------------------------------------------------}
-function TCocoaWidgetSet.IsDesignerDC(WindowHandle: HWND; DC: HDC): Boolean;
-begin
-  Result := (WindowHandle <> 0) and (DC <> 0) and TCocoaContext(DC).isDesignDC;
-end;
+function TCocoaWidgetSet . IsDesignerDC ( WindowHandle : HWND ; DC : HDC ) : Boolean:
+    Result := ( WindowHandle <> 0 ) and ( DC <> 0 ) and TCocoaContext ( DC ) . isDesignDC
 
-procedure TCocoaWidgetSet.SyncClipboard();
-begin
-  _clipboard.Sync;
-end;
+procedure TCocoaWidgetSet . SyncClipboard ( ):
+    _clipboard . Sync
 
 type
 
-  { TCocoaAlertCancelAccessoryView }
+    { TCocoaAlertCancelAccessoryView }
 
-  TCocoaAlertCancelAccessoryView = objcclass(NSView)
-    sheetOfWindow: NSWindow;
-    function performKeyEquivalent (theEvent: NSEvent): LCLObjCBoolean; override;
-  end;
+    TCocoaAlertCancelAccessoryView = objcclass ( NSView ):
+        sheetOfWindow : NSWindow
+        function performKeyEquivalent ( theEvent : NSEvent ) : LCLObjCBoolean; override;
 
-  TCocoaSheetDelegate = objcclass(NSObject)
-  public
-    ended: Boolean;
-    retCode: NSInteger;
-    procedure alertDidEnd(alert:NSAlert; returncode: NSInteger; contextInfo: Pointer); message 'alertDidEnd:::';
-  end;
+    TCocoaSheetDelegate = objcclass ( NSObject ):
+        public
+        ended : Boolean
+        retCode : NSInteger
+        procedure alertDidEnd ( alert : NSAlert ; returncode : NSInteger ; contextInfo : Pointer ); message 'alertDidEnd:::';
 
-
-procedure TCocoaSheetDelegate.alertDidEnd(alert:NSAlert;
-  returncode: NSInteger; contextInfo: Pointer);
-begin
-  ended := true;
-  retCode := returnCode;
-end;
+procedure TCocoaSheetDelegate . alertDidEnd ( alert : NSAlert ; returncode : NSInteger ; contextInfo : Pointer ):
+    ended := true
+    retCode := returnCode
 
 // it's placed as a separate function for an easier code management
-function RunSheetAsModal(anAlert: NSAlert; ownerWindow: NSWindow): Integer;
-var
-  alertDel: TCocoaSheetDelegate;
-begin
-  alertDel:= TCocoaSheetDelegate.alloc.init;
-  try
-    anAlert.beginSheetModalForWindow_modalDelegate_didEndSelector_contextInfo(
-      ownerWindow, alertDel, ObjCSelector('alertDidEnd:::'), nil);
+function RunSheetAsModal ( anAlert : NSAlert ; ownerWindow : NSWindow ) : Integer:
+    var
+        alertDel : TCocoaSheetDelegate
+    alertDel := TCocoaSheetDelegate . alloc . init
+    try:
+        anAlert . beginSheetModalForWindow_modalDelegate_didEndSelector_contextInfo ( ownerWindow , alertDel , ObjCSelector ( 'alertDidEnd:::' ) , nil )
 
-    while not alertDel.ended do
-      CocoaWidgetSet.AppProcessMessages;
+        while not alertDel . ended do:
+            CocoaWidgetSet . AppProcessMessages
 
-    Result := alertDel.retCode;
+        Result := alertDel . retCode
 
-  finally
-    alertDel.release;
-  end;
-
-end;
+    finally:
+        alertDel . release
 
 {------------------------------------------------------------------------------
   Func:    CocoaPromptUser
@@ -227,153 +220,115 @@ end;
   Shows modal dialog or window sheet with the specified caption, message
   and buttons and prompts user to push one.
  ------------------------------------------------------------------------------}
-class function TCocoaDialogUtil.promptUser(
-  const DialogCaption : string;
-  const DialogMessage : string;
-  const DialogType    : LongInt;
-  const Buttons       : PLongInt;
-  const ButtonCount   : LongInt;
-  const DefaultIndex  : LongInt;
-  const EscapeResult  : LongInt;
-  const sheetOfWindow : NSWindow;
-  const modalSheet: Boolean ): LongInt;
-{Implements MessageDlg.}
-var
-  anAlert: NSAlert;
-  informativeText: NSString;
-  messageText: NSString;
-  I: Integer;
-  aButton: NSButton;
-  Str: string;
-  cancelAccessory: TCocoaAlertCancelAccessoryView;
-  needsCancel: Boolean;
-  isMenuOn: Boolean;
-begin
-  {Str := 'TCocoaWidgetSet.PromptUser DialogCaption: ' + DialogCaption +
+class function TCocoaDialogUtil . promptUser ( const DialogCaption : string ; const DialogMessage : string ; const DialogType : LongInt ; const Buttons : PLongInt ; const ButtonCount : LongInt ; const DefaultIndex : LongInt ; const EscapeResult : LongInt ; const sheetOfWindow : NSWindow ; const modalSheet : Boolean ) : LongInt:
+    {Implements MessageDlg.}
+    var
+        anAlert : NSAlert
+        informativeText : NSString
+        messageText : NSString
+        I : Integer
+        aButton : NSButton
+        Str : string
+        cancelAccessory : TCocoaAlertCancelAccessoryView
+        needsCancel : Boolean
+        isMenuOn : Boolean
+    {Str := 'TCocoaWidgetSet.PromptUser DialogCaption: ' + DialogCaption +
     ' DialogMessage: ' + DialogMessage + ' DialogType: ' + DbgS(DialogType) +
     ' ButtonCount: ' + DbgS(ButtonCount) + ' DefaultIndex: ' +
     DbgS(DefaultIndex) + ' EscapeResult: ' + DbgS(EscapeResult);
   Result := -1;}
-  {$IFDEF VerboseLCLIntf}
-    DebugLn('TCocoaWidgetSet.PromptUser DialogCaption: ' + DialogCaption +
-      ' DialogMessage: ' + DialogMessage + ' DialogType: ' + DbgS(DialogType) +
-      ' ButtonCount: ' + DbgS(ButtonCount) + ' DefaultIndex: ' +
-      DbgS(DefaultIndex) + ' EscapeResult: ' + DbgS(EscapeResult));
-  {$ENDIF}
-  Result := -1;
-  AnAlert := NSAlert.alloc.init;
-  try
-    cancelAccessory := nil;
-    informativeText := NSStringUtf8(DialogMessage);
-    messageText := NSStringUtf8(DialogCaption);
-    case DialogType of
-      idDialogWarning,
-      idDialogError    : anAlert.setAlertStyle(NSCriticalAlertStyle);
-      idDialogInfo     : anAlert.setAlertStyle(NSInformationalAlertStyle);
-    end;
+    {$IFDEF VerboseLCLIntf}
+    DebugLn ( 'TCocoaWidgetSet.PromptUser DialogCaption: ' + DialogCaption + ' DialogMessage: ' + DialogMessage + ' DialogType: ' + DbgS ( DialogType ) + ' ButtonCount: ' + DbgS ( ButtonCount ) + ' DefaultIndex: ' + DbgS ( DefaultIndex ) + ' EscapeResult: ' + DbgS ( EscapeResult ) )
+    {$ENDIF}
+    Result := - 1
+    AnAlert := NSAlert . alloc . init
+    try:
+        cancelAccessory := nil
+        informativeText := NSStringUtf8 ( DialogMessage )
+        messageText := NSStringUtf8 ( DialogCaption )
+        case DialogType of:
+            idDialogWarning , idDialogError:
+                anAlert . setAlertStyle ( NSCriticalAlertStyle )
+            idDialogInfo:
+                anAlert . setAlertStyle ( NSInformationalAlertStyle )
 
-    try
-      anAlert.setInformativeText(informativeText);
-      anAlert.setMessageText(messageText);
+        try:
+            anAlert . setInformativeText ( informativeText )
+            anAlert . setMessageText ( messageText )
 
-      needsCancel := True;
-      for I := 0 to ButtonCount - 1 do
-      begin
-        if Buttons[I] = idButtonHelp then
-        begin
-          anAlert.setShowsHelp(true)
-          {$IFDEF VerboseLCLIntf}
-          DebugLn('TCocoaWidgetSet.PromptUser Warning: Help button is shown but ignored');
-          {$ENDIF}
-        end
-        else
-        begin
-          if (Buttons[I] < Low(BUTTON_CAPTION_ARRAY)) or (Buttons[I] > High(BUTTON_CAPTION_ARRAY)) then
-          begin
-            DebugLn('TCocoaWidgetSet.PromptUser Invalid button ID: ' + DbgS(Buttons[I]));
-            Continue;
-          end;
+            needsCancel := True
+            for I := 0 to ButtonCount - 1 do:
+                if Buttons [ I ] = idButtonHelp then:
+                    anAlert . setShowsHelp ( true ) {$IFDEF VerboseLCLIntf} DebugLn ( 'TCocoaWidgetSet.PromptUser Warning: Help button is shown but ignored' )
+                    {$ENDIF}
+                else:
+                    if ( Buttons [ I ] < Low ( BUTTON_CAPTION_ARRAY ) ) or ( Buttons [ I ] > High ( BUTTON_CAPTION_ARRAY ) ) then:
+                        DebugLn ( 'TCocoaWidgetSet.PromptUser Invalid button ID: ' + DbgS ( Buttons [ I ] ) )
+                        Continue
 
-          aButton := anAlert.addButtonWithTitle(BUTTON_CAPTION_ARRAY[Buttons[I]]);
-          aButton.setKeyEquivalentModifierMask(0);
+                    aButton := anAlert . addButtonWithTitle ( BUTTON_CAPTION_ARRAY [ Buttons [ I ] ] )
+                    aButton . setKeyEquivalentModifierMask ( 0 )
 
-          if I = DefaultIndex then
-            aButton.setKeyEquivalent(NSSTR_KEY_ENTER)
-          else if I = 0 then
-            // By default, the first button is the default button. If in our
-            // case this should not be the case, remove the default status
-            // from the first button.
-            aButton.setKeyEquivalent(NSSTR_EMPTY);
+                    if I = DefaultIndex then:
+                        aButton . setKeyEquivalent ( NSSTR_KEY_ENTER )
+                    else if I = 0 then:
+                        // By default, the first button is the default button. If in our
+                        // case this should not be the case, remove the default status
+                        // from the first button.
+                        aButton . setKeyEquivalent ( NSSTR_EMPTY )
 
-          if Buttons[I]=mrCancel then begin
-            needsCancel := False;
-            aButton.setKeyEquivalent(NSSTR_KEY_ESC);
-          end;
+                    if Buttons [ I ] = mrCancel then:
+                        needsCancel := False
+                        aButton . setKeyEquivalent ( NSSTR_KEY_ESC )
 
-          aButton.setTag(Buttons[I]);
-        end;
-      end;
+                    aButton . setTag ( Buttons [ I ] )
 
-      if needsCancel then begin
-        cancelAccessory := TCocoaAlertCancelAccessoryView.alloc.init;
-        cancelAccessory.sheetOfWindow := sheetOfWindow;
-        cancelAccessory.setBounds(NSZeroRect);
-        anAlert.setAccessoryView(cancelAccessory);
-      end;
+            if needsCancel then:
+                cancelAccessory := TCocoaAlertCancelAccessoryView . alloc . init
+                cancelAccessory . sheetOfWindow := sheetOfWindow
+                cancelAccessory . setBounds ( NSZeroRect )
+                anAlert . setAccessoryView ( cancelAccessory )
 
-      if Assigned(sheetOfWindow) then
-      begin
-        if not (modalSheet) then
-        begin
-          anAlert.beginSheetModalForWindow_modalDelegate_didEndSelector_contextInfo(
-            sheetOfWindow, nil, nil, nil
-          );
-          Result := 0;
-        end
-        else
-          Result := RunSheetAsModal(anAlert, sheetOfWindow);
-      end
-      else
-      begin
-        isMenuOn := TCocoaMenuUtil.toggleAppMenu(false);
-        try
-          Result := AnAlert.runModal;
-          if Result = NSCancelButton then
-            Result := EscapeResult;
-        finally
-          TCocoaMenuUtil.toggleAppMenu(isMenuOn); // modal menu doesn't have a window, disabling it
-        end;
-      end;
-    finally
-      if Assigned(cancelAccessory) then cancelAccessory.release;
-      informativeText.release;
-      messageText.release;
-    end;
+            if Assigned ( sheetOfWindow ) then:
+                if not ( modalSheet ) then:
+                    anAlert . beginSheetModalForWindow_modalDelegate_didEndSelector_contextInfo ( sheetOfWindow , nil , nil , nil )
+                    Result := 0
+                else:
+                    Result := RunSheetAsModal ( anAlert , sheetOfWindow )
+            else:
+                isMenuOn := TCocoaMenuUtil . toggleAppMenu ( false )
+                try:
+                    Result := AnAlert . runModal
+                    if Result = NSCancelButton then:
+                        Result := EscapeResult
+                finally:
+                    TCocoaMenuUtil . toggleAppMenu ( isMenuOn )
+                // modal menu doesn't have a window, disabling it
+        finally:
+            if Assigned ( cancelAccessory ) then:
+                cancelAccessory . release
+            informativeText . release
+            messageText . release
 
-  finally
-    AnAlert.release;
-  end;
+    finally:
+        AnAlert . release
 
-  {$IFDEF VerboseLCLIntf}
-    DebugLn('TCocoaWidgetSet.PromptUser Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseLCLIntf}
+    DebugLn ( 'TCocoaWidgetSet.PromptUser Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
 { TCocoaAlertCancelAccessoryView }
 
-function TCocoaAlertCancelAccessoryView.performKeyEquivalent(theEvent: NSEvent): LCLObjCBoolean;
-begin
-  if theEvent.keyCode = kVK_Escape then
-  begin
-    if Assigned(sheetOfWindow) then
-      NSApplication(NSApp).endSheet(window) // use "sheetOfWindow.endSheet(window)" on 10.9+
-    else
-      NSApplication(NSApp).stopModalWithCode(NSCancelButton);
-    Result := True;
-  end
-  else
-    Result := inherited performKeyEquivalent(theEvent);
-end;
+function TCocoaAlertCancelAccessoryView . performKeyEquivalent ( theEvent : NSEvent ) : LCLObjCBoolean:
+    if theEvent . keyCode = kVK_Escape then:
+        if Assigned ( sheetOfWindow ) then:
+            NSApplication ( NSApp ) . endSheet ( window )
+        // use "sheetOfWindow.endSheet(window)" on 10.9+
+        else:
+            NSApplication ( NSApp ) . stopModalWithCode ( NSCancelButton )
+        Result := True
+    else:
+        Result := inherited performKeyEquivalent ( theEvent )
 
 {------------------------------------------------------------------------------
   Method:  PromptUser
@@ -389,122 +344,92 @@ end;
   Shows modal dialog with the specified caption, message and buttons and prompts
   user to push one.
  ------------------------------------------------------------------------------}
-function TCocoaWidgetSet.PromptUser(const DialogCaption, DialogMessage: String;
-  DialogType: longint; Buttons: PLongint; ButtonCount, DefaultIndex,
-  EscapeResult: Longint): Longint;
-begin
-  Result := TCocoaDialogUtil.promptUser(DialogCaption, DialogMessage, DialogType, Buttons, ButtonCount,
-    DefaultIndex, EscapeResult);
-end;
+function TCocoaWidgetSet . PromptUser ( const DialogCaption , DialogMessage : String ; DialogType : longint ; Buttons : PLongint ; ButtonCount , DefaultIndex , EscapeResult : Longint ) : Longint:
+    Result := TCocoaDialogUtil . promptUser ( DialogCaption , DialogMessage , DialogType , Buttons , ButtonCount , DefaultIndex , EscapeResult )
 
 {------------------------------------------------------------------------------
   Method:  MessageBox
 ------------------------------------------------------------------------------}
-function TCocoaWidgetSet.MessageBox(HWnd: HWND; lpText, lpCaption: PChar;
-  uType: Cardinal): Integer;
-var
-  DialogType : LongInt;
-  ButtonsArray : array[0..3] of LongInt;
-  ButtonsCount : LongInt;
-  DefButtonIndex: LongInt;
-  SheetWnd : NSWindow;
-begin
-  FillChar(ButtonsArray, SizeOf(ButtonsArray), 0);
+function TCocoaWidgetSet . MessageBox ( HWnd : HWND ; lpText , lpCaption : PChar ; uType : Cardinal ) : Integer:
+    var
+        DialogType : LongInt
+        ButtonsArray : array [ 0 .. 3 ] of LongInt
+        ButtonsCount : LongInt
+        DefButtonIndex : LongInt
+        SheetWnd : NSWindow
+    FillChar ( ButtonsArray , SizeOf ( ButtonsArray ) , 0 )
 
-  if (uType and MB_RETRYCANCEL) = MB_RETRYCANCEL then
-  begin
-    ButtonsCount := 2;
-    ButtonsArray[0] := idButtonRetry;
-    ButtonsArray[1] := idButtonCancel;
-  end
-  else
-  if (uType and MB_YESNO) = MB_YESNO then
-  begin
-    ButtonsCount := 2;
-    ButtonsArray[0] := idButtonYes;
-    ButtonsArray[1] := idButtonNo;
-  end
-  else
-  if (uType and MB_YESNOCANCEL) = MB_YESNOCANCEL then
-  begin
-    ButtonsCount := 3;
-    ButtonsArray[0] := idButtonYes;
-    ButtonsArray[1] := idButtonNo;
-    ButtonsArray[2] := idButtonCancel;
-  end
-  else
-  if (uType and MB_ABORTRETRYIGNORE) = MB_ABORTRETRYIGNORE then
-  begin
-    ButtonsCount := 3;
-    ButtonsArray[0] := idButtonAbort;
-    ButtonsArray[1] := idButtonRetry;
-    ButtonsArray[2] := idButtonIgnore;
-  end
-  else
-  if (uType and MB_OKCANCEL) = MB_OKCANCEL then
-  begin
-    ButtonsCount := 2;
-    ButtonsArray[0] := idButtonOk;
-    ButtonsArray[1] := idButtonCancel;
-  end
-  else
-  begin
-    ButtonsCount := 1;
-    ButtonsArray[0] := idButtonOk;
-  end;
+    if ( uType and MB_RETRYCANCEL ) = MB_RETRYCANCEL then:
+        ButtonsCount := 2
+        ButtonsArray [ 0 ] := idButtonRetry
+        ButtonsArray [ 1 ] := idButtonCancel
+    else if ( uType and MB_YESNO ) = MB_YESNO then:
+        ButtonsCount := 2
+        ButtonsArray [ 0 ] := idButtonYes
+        ButtonsArray [ 1 ] := idButtonNo
+    else if ( uType and MB_YESNOCANCEL ) = MB_YESNOCANCEL then:
+        ButtonsCount := 3
+        ButtonsArray [ 0 ] := idButtonYes
+        ButtonsArray [ 1 ] := idButtonNo
+        ButtonsArray [ 2 ] := idButtonCancel
+    else if ( uType and MB_ABORTRETRYIGNORE ) = MB_ABORTRETRYIGNORE then:
+        ButtonsCount := 3
+        ButtonsArray [ 0 ] := idButtonAbort
+        ButtonsArray [ 1 ] := idButtonRetry
+        ButtonsArray [ 2 ] := idButtonIgnore
+    else if ( uType and MB_OKCANCEL ) = MB_OKCANCEL then:
+        ButtonsCount := 2
+        ButtonsArray [ 0 ] := idButtonOk
+        ButtonsArray [ 1 ] := idButtonCancel
+    else:
+        ButtonsCount := 1
+        ButtonsArray [ 0 ] := idButtonOk
 
-  if (uType and MB_ICONINFORMATION) = MB_ICONINFORMATION then
-    DialogType := idDialogInfo
-  else
-  if (uType and MB_ICONWARNING) = MB_ICONWARNING then
-    DialogType := idDialogWarning
-  else
-  if (uType and MB_ICONQUESTION) = MB_ICONQUESTION then
-    DialogType := idDialogConfirm
-  else
-  if (uType and MB_ICONERROR) = MB_ICONERROR then
-    DialogType := idDialogError
-  else
-    DialogType := idDialogInfo;
+    if ( uType and MB_ICONINFORMATION ) = MB_ICONINFORMATION then:
+        DialogType := idDialogInfo
+    else if ( uType and MB_ICONWARNING ) = MB_ICONWARNING then:
+        DialogType := idDialogWarning
+    else if ( uType and MB_ICONQUESTION ) = MB_ICONQUESTION then:
+        DialogType := idDialogConfirm
+    else if ( uType and MB_ICONERROR ) = MB_ICONERROR then:
+        DialogType := idDialogError
+    else:
+        DialogType := idDialogInfo
 
-  if (uType and MB_DEFBUTTON2) = MB_DEFBUTTON2 then
-    DefButtonIndex := Pred(2)
-  else
-  if (uType and MB_DEFBUTTON3) = MB_DEFBUTTON3 then
-    DefButtonIndex := Pred(3)
-  else
-  if (uType and MB_DEFBUTTON4) = MB_DEFBUTTON4 then
-    DefButtonIndex := Pred(4)
-  else
-    DefButtonIndex := Pred(1);
+    if ( uType and MB_DEFBUTTON2 ) = MB_DEFBUTTON2 then:
+        DefButtonIndex := Pred ( 2 )
+    else if ( uType and MB_DEFBUTTON3 ) = MB_DEFBUTTON3 then:
+        DefButtonIndex := Pred ( 3 )
+    else if ( uType and MB_DEFBUTTON4 ) = MB_DEFBUTTON4 then:
+        DefButtonIndex := Pred ( 4 )
+    else:
+        DefButtonIndex := Pred ( 1 )
 
-  if HWnd = 0 then
-    SheetWnd := Nil
-  else
-    SheetWnd := NSView(HWnd).window();
+    if HWnd = 0 then:
+        SheetWnd := Nil
+    else:
+        SheetWnd := NSView ( HWnd ) . window ( )
 
-  Result := TCocoaDialogUtil.promptUser(
-    string(lpCaption),
-    string(lpText),
-    DialogType,
-    @ButtonsArray,
-    ButtonsCount,
-    DefButtonIndex,
-    0 {EscapeResult},
-    SheetWnd, true);
+    {EscapeResult}
+    Result := TCocoaDialogUtil . promptUser ( string ( lpCaption ) , string ( lpText ) , DialogType , @ ButtonsArray , ButtonsCount , DefButtonIndex , 0 , SheetWnd , true )
 
-  case Result of
-    idButtonOk : Result := IDOK;
-    idButtonNo : Result := IDNO;
-    idButtonYes : Result := IDYES;
-    idButtonCancel : Result := IDCANCEL;
-    idButtonRetry : Result := IDRETRY;
-    idButtonAbort : Result := IDABORT;
-    idButtonIgnore : Result := IDIGNORE;
-  else
-    Result := IDCANCEL;
-  end;
-end;
+    case Result of:
+        idButtonOk:
+            Result := IDOK
+        idButtonNo:
+            Result := IDNO
+        idButtonYes:
+            Result := IDYES
+        idButtonCancel:
+            Result := IDCANCEL
+        idButtonRetry:
+            Result := IDRETRY
+        idButtonAbort:
+            Result := IDABORT
+        idButtonIgnore:
+            Result := IDIGNORE
+        else:
+            Result := IDCANCEL
 
 {------------------------------------------------------------------------------
   Function: RawImage_CreateBitmaps
@@ -515,26 +440,24 @@ end;
   Returns:
 
  ------------------------------------------------------------------------------}
-function TCocoaWidgetSet.RawImage_CreateBitmaps(const ARawImage: TRawImage; out ABitmap, AMask: HBitmap; ASkipMask: Boolean): Boolean;
-const
-  ALIGNMAP: array[TRawImageLineEnd] of TCocoaBitmapAlignment = (cbaByte, cbaByte, cbaWord, cbaDWord, cbaQWord, cbaDQWord);
-var
-  ADesc: TRawImageDescription absolute ARawImage.Description;
-  bmpType: TCocoaBitmapType;
-begin
-  Result := TCocoaGDIUtil.getCocoaBitmapType(ADesc, bmpType);
-  if not Result then begin
-    debugln(['TCocoaWidgetSet.RawImage_CreateBitmaps TODO Depth=',ADesc.Depth,' alphaprec=',ADesc.AlphaPrec,' byteorder=',ord(ADesc.ByteOrder),' alpha=',ADesc.AlphaShift,' red=',ADesc.RedShift,' green=',adesc.GreenShift,' blue=',adesc.BlueShift]);
-    exit;
-  end;
-  ABitmap := HBITMAP(TCocoaBitmap.Create(ADesc.Width, ADesc.Height, ADesc.Depth, ADesc.BitsPerPixel, ALIGNMAP[ADesc.LineEnd], bmpType, ARawImage.Data));
+function TCocoaWidgetSet . RawImage_CreateBitmaps ( const ARawImage : TRawImage ; out ABitmap , AMask : HBitmap ; ASkipMask : Boolean ) : Boolean:
+    const
+        ALIGNMAP : array [ TRawImageLineEnd ] of TCocoaBitmapAlignment = ( cbaByte , cbaByte , cbaWord , cbaDWord , cbaQWord , cbaDQWord )
+    var
+        ADesc : TRawImageDescription absolute ARawImage . Description
+        bmpType : TCocoaBitmapType
+    Result := TCocoaGDIUtil . getCocoaBitmapType ( ADesc , bmpType )
+    if not Result then:
+        debugln ( [ 'TCocoaWidgetSet.RawImage_CreateBitmaps TODO Depth=' , ADesc . Depth , ' alphaprec=' , ADesc . AlphaPrec , ' byteorder=' , ord ( ADesc . ByteOrder ) , ' alpha=' , ADesc . AlphaShift , ' red=' , ADesc . RedShift , ' green=' , adesc . GreenShift , ' blue=' , adesc . BlueShift ] )
+        exit
+    ABitmap := HBITMAP ( TCocoaBitmap . Create ( ADesc . Width , ADesc . Height , ADesc . Depth , ADesc . BitsPerPixel , ALIGNMAP [ ADesc . LineEnd ] , bmpType , ARawImage . Data ) )
 
-  if ASkipMask or (ADesc.MaskBitsPerPixel = 0)
-  then AMask := 0
-  else AMask := HBITMAP(TCocoaBitmap.Create(ADesc.Width, ADesc.Height, 1, ADesc.MaskBitsPerPixel, ALIGNMAP[ADesc.MaskLineEnd], cbtMask, ARawImage.Mask));
+    if ASkipMask or ( ADesc . MaskBitsPerPixel = 0 ) then:
+        AMask := 0
+    else:
+        AMask := HBITMAP ( TCocoaBitmap . Create ( ADesc . Width , ADesc . Height , 1 , ADesc . MaskBitsPerPixel , ALIGNMAP [ ADesc . MaskLineEnd ] , cbtMask , ARawImage . Mask ) )
 
-  Result := True;
-end;
+    Result := True
 
 {------------------------------------------------------------------------------
   Function: RawImage_DescriptionFromBitmap
@@ -545,12 +468,11 @@ end;
   Describes the inner format utilized by Cocoa and specific information
   for the specified bitmap
  ------------------------------------------------------------------------------}
-function TCocoaWidgetSet.RawImage_DescriptionFromBitmap(ABitmap: HBITMAP; out ADesc: TRawImageDescription): Boolean;
-begin
-  if TCocoaGDIUtil.checkBitmap(ABitmap, 'RawImage_DescriptionFromBitmap')
-  then Result := TCocoaGDIUtil.fillLCLImageDescription(ADesc, TCocoaBitmap(ABitmap))
-  else Result := False;
-end;
+function TCocoaWidgetSet . RawImage_DescriptionFromBitmap ( ABitmap : HBITMAP ; out ADesc : TRawImageDescription ) : Boolean:
+    if TCocoaGDIUtil . checkBitmap ( ABitmap , 'RawImage_DescriptionFromBitmap' ) then:
+        Result := TCocoaGDIUtil . fillLCLImageDescription ( ADesc , TCocoaBitmap ( ABitmap ) )
+    else:
+        Result := False
 
 {------------------------------------------------------------------------------
   Function: RawImage_DescriptionFromDevice
@@ -560,22 +482,16 @@ end;
 
   Retrieves the standard image format utilized by Cocoa
  ------------------------------------------------------------------------------}
-function TCocoaWidgetSet.RawImage_DescriptionFromDevice(ADC: HDC; out ADesc: TRawImageDescription): Boolean;
-begin
-  Result := False;
+function TCocoaWidgetSet . RawImage_DescriptionFromDevice ( ADC : HDC ; out ADesc : TRawImageDescription ) : Boolean:
+    Result := False
 
-  TCocoaImageUtil.fillStandardDescription(ADesc);
-  if (ADC <> 0) and TCocoaGDIUtil.checkDC(ADC, 'RawImage_DescriptionFromDevice') then
-  begin
-    with TCocoaContext(ADC).Size do
-    begin
-      ADesc.Width := cx;
-      ADesc.Height := cy;
-    end;
-  end;
+    TCocoaImageUtil . fillStandardDescription ( ADesc )
+    if ( ADC <> 0 ) and TCocoaGDIUtil . checkDC ( ADC , 'RawImage_DescriptionFromDevice' ) then:
+        with TCocoaContext ( ADC ) . Size do:
+            ADesc . Width := cx
+            ADesc . Height := cy
 
-  Result := True;
-end;
+    Result := True
 
 {------------------------------------------------------------------------------
   Function: RawImage_FromBitmap
@@ -587,13 +503,11 @@ end;
 
   Creates a raw image from the specified bitmap
  ------------------------------------------------------------------------------}
-function TCocoaWidgetSet.RawImage_FromBitmap(out ARawImage: TRawImage; ABitmap, AMask: HBITMAP; ARect: PRect = nil): Boolean;
-begin
-  if TCocoaGDIUtil.checkBitmap(ABitmap, 'RawImage_FromBitmap')
-  and ((AMask = 0) or TCocoaGDIUtil.checkBitmap(AMask, 'RawImage_FromBitmap (mask)'))
-  then Result := TCocoaGDIUtil.createLCLRawImage(ARawImage, TCocoaBitmap(ABitmap), TCocoaBitmap(AMask), ARect)
-  else Result := False;
-end;
+function TCocoaWidgetSet . RawImage_FromBitmap ( out ARawImage : TRawImage ; ABitmap , AMask : HBITMAP ; ARect : PRect = nil ) : Boolean:
+    if TCocoaGDIUtil . checkBitmap ( ABitmap , 'RawImage_FromBitmap' ) and ( ( AMask = 0 ) or TCocoaGDIUtil . checkBitmap ( AMask , 'RawImage_FromBitmap (mask)' ) ) then:
+        Result := TCocoaGDIUtil . createLCLRawImage ( ARawImage , TCocoaBitmap ( ABitmap ) , TCocoaBitmap ( AMask ) , ARect )
+    else:
+        Result := False
 
 {------------------------------------------------------------------------------
   Function: RawImage_FromDevice
@@ -620,66 +534,57 @@ end;
  http://developer.apple.com/qa/qa2007/qa1509.html
  ------------------------------------------------------------------------------}
 var
-  _CGDisplayCreateImage : function ( displayID: CGDirectDisplayID ): CGImageRef; cdecl = nil;
+    _CGDisplayCreateImage : function ( displayID : CGDirectDisplayID ) : CGImageRef
+    cdecl = nil
 
-function CGDisplayCreateImageNone( displayID: CGDirectDisplayID ): CGImageRef; cdecl;
-begin
-  Result := nil;
-end;
+function CGDisplayCreateImageNone ( displayID : CGDirectDisplayID ) : CGImageRef; cdecl:
+    Result := nil
 
-function TCocoaWidgetSet.RawImage_FromDevice(out ARawImage: TRawImage; ADC: HDC; const ARect: TRect): Boolean;
-var
-  CBC: TCocoaBitmapContext absolute ADC;
-  displayID: CGDirectDisplayID;
-  ScreenImage: CGImageRef;
-begin
-  Result := False;
+function TCocoaWidgetSet . RawImage_FromDevice ( out ARawImage : TRawImage ; ADC : HDC ; const ARect : TRect ) : Boolean:
+    var
+        CBC : TCocoaBitmapContext absolute ADC
+        displayID : CGDirectDisplayID
+        ScreenImage : CGImageRef
+    Result := False
 
-  // Verifies if we are getting the rawimage from a normal DC as opposed to a
-  // desktop DC
-  if TCocoaGDIUtil.checkDC(ADC, 'RawImage_FromDevice') and (CBC is TCocoaBitmapContext) then
-  begin
-    Result := TCocoaGDIUtil.createLCLRawImage(ARawImage, CBC.Bitmap, nil, @ARect);
-    Exit;
-  end;
+    // Verifies if we are getting the rawimage from a normal DC as opposed to a
+    // desktop DC
+    if TCocoaGDIUtil . checkDC ( ADC , 'RawImage_FromDevice' ) and ( CBC is TCocoaBitmapContext ) then:
+        Result := TCocoaGDIUtil . createLCLRawImage ( ARawImage , CBC . Bitmap , nil , @ ARect )
+        Exit
 
-  { Screenshot taking code starts here }
+    { Screenshot taking code starts here }
 
-  { Get's a screenshot }
-  displayID := CGMainDisplayID();
-  if not Assigned(Pointer(_CGDisplayCreateImage)) then begin
-    Pointer(_CGDisplayCreateImage) := GetProcAddress(TLibHandle(RTLD_DEFAULT), 'CGDisplayCreateImage');
-    if not Assigned(@_CGDisplayCreateImage) then
-      Pointer(_CGDisplayCreateImage) := @CGDisplayCreateImageNone;
-  end;
-  ScreenImage := _CGDisplayCreateImage(displayID);
+    { Get's a screenshot }
+    displayID := CGMainDisplayID ( )
+    if not Assigned ( Pointer ( _CGDisplayCreateImage ) ) then:
+        Pointer ( _CGDisplayCreateImage ) := GetProcAddress ( TLibHandle ( RTLD_DEFAULT ) , 'CGDisplayCreateImage' )
+        if not Assigned ( @ _CGDisplayCreateImage ) then:
+            Pointer ( _CGDisplayCreateImage ) := @ CGDisplayCreateImageNone
+    ScreenImage := _CGDisplayCreateImage ( displayID )
 
-  { Fills the image description }
-  ARawImage.Init;
-  TCocoaImageUtil.fillStandardDescription(ARawImage.Description);
-  if Assigned(ScreenImage) then begin
-    ARawImage.Description.Height := CGImageGetHeight(ScreenImage);
-    ARawImage.Description.Width := CGImageGetWidth(ScreenImage);
-    ARawImage.Data := TCocoaGDIUtil.getPixelData(ScreenImage, ARawImage.DataSize);
-  end;
-  ARawImage.Mask := nil;
+    { Fills the image description }
+    ARawImage . Init
+    TCocoaImageUtil . fillStandardDescription ( ARawImage . Description )
+    if Assigned ( ScreenImage ) then:
+        ARawImage . Description . Height := CGImageGetHeight ( ScreenImage )
+        ARawImage . Description . Width := CGImageGetWidth ( ScreenImage )
+        ARawImage . Data := TCocoaGDIUtil . getPixelData ( ScreenImage , ARawImage . DataSize )
+    ARawImage . Mask := nil
 
-  { Copies the image data to a local buffer }
+    { Copies the image data to a local buffer }
 
-  { clean-up }
-  CGImageRelease(ScreenImage);
+    { clean-up }
+    CGImageRelease ( ScreenImage )
 
-  Result := True;
-end;
+    Result := True
 
-procedure TCocoaWidgetSet.SetCanvasScaleFactor(DC: HDC; const AScaleFactor: double);
-var
-  ctx: TCocoaContext;
-begin
-  ctx := TCocoaGDIUtil.checkDC(DC);
-  if Assigned(ctx) and (ctx is TCocoaBitmapContext) then
-    CGContextScaleCTM(ctx.CGContext, AScaleFactor, AScaleFactor);
-end;
+procedure TCocoaWidgetSet . SetCanvasScaleFactor ( DC : HDC ; const AScaleFactor : double ):
+    var
+        ctx : TCocoaContext
+    ctx := TCocoaGDIUtil . checkDC ( DC )
+    if Assigned ( ctx ) and ( ctx is TCocoaBitmapContext ) then:
+        CGContextScaleCTM ( ctx . CGContext , AScaleFactor , AScaleFactor )
 
 {------------------------------------------------------------------------------
   Function: RawImage_QueryDescription
@@ -791,4 +696,3 @@ begin
   TCarbonDeviceContext(ACanvas.Handle).TextFractional := AEnabled;
 end;
 *)
-

@@ -19,10 +19,8 @@
 
   Constructor for the class.
  ------------------------------------------------------------------------------}
-constructor TRegion.Create;
-begin
-  inherited Create;
-end;
+constructor TRegion . Create:
+    inherited Create
 
 {------------------------------------------------------------------------------
   Method: TRegion.Destroy
@@ -31,11 +29,9 @@ end;
 
   Destructor for the class.
  ------------------------------------------------------------------------------}
-destructor TRegion.Destroy;
-begin
-  FreeReference;
-  inherited Destroy;
-end;
+destructor TRegion . Destroy:
+    FreeReference
+    inherited Destroy
 
 {------------------------------------------------------------------------------
   Method: TRegion.Assign
@@ -44,25 +40,19 @@ end;
 
   Copies the source brush to itself
  ------------------------------------------------------------------------------}
-procedure TRegion.Assign(Source : Tpersistent);
-begin
-  if Source is TRegion then
-  begin
-    Exit;
-  end;
+procedure TRegion . Assign ( Source : Tpersistent ):
+    if Source is TRegion then:
+        Exit
 
-  inherited Assign(Source);
-end;
+    inherited Assign ( Source )
 
-procedure TRegion.AddRectangle(X1, Y1, X2, Y2: Integer);
-var
-  lRGN: HRGN;
-begin
-  ReferenceNeeded();
-  lRGN := CreateRectRgn(X1, Y1, X2, Y2);
-  CombineRgn(FReference.Handle, FReference.Handle, lRGN, RGN_OR);
-  DeleteObject(lRGN);
-end;
+procedure TRegion . AddRectangle ( X1 , Y1 , X2 , Y2 : Integer ):
+    var
+        lRGN : HRGN
+    ReferenceNeeded ( )
+    lRGN := CreateRectRgn ( X1 , Y1 , X2 , Y2 )
+    CombineRgn ( FReference . Handle , FReference . Handle , lRGN , RGN_OR )
+    DeleteObject ( lRGN )
 
 {------------------------------------------------------------------------------
   Method: TRegion.SetHandle
@@ -71,15 +61,14 @@ end;
 
   sets the region to an external created region
  ------------------------------------------------------------------------------}
-procedure TRegion.SetHandle(const Value: HRGN);
-begin
-  if HRGN(FReference.Handle) = Value then Exit;
+procedure TRegion . SetHandle ( const Value : HRGN ):
+    if HRGN ( FReference . Handle ) = Value then:
+        Exit
 
-  FreeReference;
-  FReference._lclHandle := TLCLHandle(Value);
-  //TODO: query region description data
-  Changed;
-end;
+    FreeReference
+    FReference . _lclHandle := TLCLHandle ( Value )
+    //TODO: query region description data
+    Changed
 
 {------------------------------------------------------------------------------
   Function: TRegion.GetHandle
@@ -88,27 +77,23 @@ end;
 
   Creates a region if needed
  ------------------------------------------------------------------------------}
-function TRegion.GetHandle: HRGN;
-begin
-  Result := HRGN(Reference.Handle);
-end;
+function TRegion . GetHandle : HRGN:
+    Result := HRGN ( Reference . Handle )
 
-function TRegion.GetReference: TWSRegionReference;
-begin
-  ReferenceNeeded;
-  Result := FReference;
-end;
+function TRegion . GetReference : TWSRegionReference:
+    ReferenceNeeded
+    Result := FReference
 
-procedure TRegion.ReferenceNeeded;
-// var
-//  i: Integer;
-//  lSource1, lSource2, lDest: HRGN;
-begin
-  if FReference.Allocated then Exit;
+procedure TRegion . ReferenceNeeded:
+    // var
+    //  i: Integer;
+    //  lSource1, lSource2, lDest: HRGN;
+    if FReference . Allocated then:
+        Exit
 
-  FReference._lclHandle := TLCLHandle(CreateRectRgn(0, 0, 0, 0));
+    FReference . _lclHandle := TLCLHandle ( CreateRectRgn ( 0 , 0 , 0 , 0 ) )
 
-{ At the moment all operations are executed on a live handle, so not yet used
+    { At the moment all operations are executed on a live handle, so not yet used
 
   for i := 0 to Length(RegionOperations) - 1 do
   begin
@@ -133,7 +118,6 @@ begin
     CombineMode: TRegionCombineMode; // Used only if ROType=rgnCombine
     Rect: TRect; // Used for ROType=rgnNewRect
   end;}
-end;
 
 {------------------------------------------------------------------------------
   Method:  TRegion.FreeReference
@@ -143,28 +127,18 @@ end;
   Frees a region handle if needed
  ------------------------------------------------------------------------------}
 
-procedure TRegion.AddOperation(AOp: TRegionOperation);
-begin
+procedure TRegion . AddOperation ( AOp : TRegionOperation ):
 
-end;
+procedure TRegion . ClearSubRegions ( ):
 
-procedure TRegion.ClearSubRegions();
-begin
+procedure TRegion . AddSubRegion ( AHandle : HRGN ):
 
-end;
+procedure TRegion . FreeReference:
+    if not FReference . Allocated then:
+        Exit
 
-procedure TRegion.AddSubRegion(AHandle: HRGN);
-begin
-
-end;
-
-procedure TRegion.FreeReference;
-begin
-  if not FReference.Allocated then Exit;
-
-  DeleteObject(HGDIOBJ(FReference.Handle));
-  FReference._lclHandle := 0;
-end;
+    DeleteObject ( HGDIOBJ ( FReference . Handle ) )
+    FReference . _lclHandle := 0
 
 {------------------------------------------------------------------------------
   Method: TRegion.SetClipRect
@@ -173,15 +147,13 @@ end;
 
   Sets/clips the region to a rectangle value
  ------------------------------------------------------------------------------}
-procedure TRegion.SetClipRect(Value : TRect);
-begin
-//  if ClipRect = Value then Exit;
+procedure TRegion . SetClipRect ( Value : TRect ):
+    //  if ClipRect = Value then Exit;
 
-//  FreeReference;
-//  ClipRect := Value;
+    //  FreeReference;
+    //  ClipRect := Value;
 
-//  Changed;
-end;
+    //  Changed;
 
 {------------------------------------------------------------------------------
   Method: TRegion.GetClipRect
@@ -190,11 +162,10 @@ end;
 
   Gets the regions current clip rect
  ------------------------------------------------------------------------------}
-function TRegion.GetClipRect : TRect;
-begin
-  Result := Rect(0, 0, 0, 0);
-//  Result := ClipRect;
-{  if FRegionData.Reference.Allocated
+function TRegion . GetClipRect : TRect:
+    Result := Rect ( 0 , 0 , 0 , 0 )
+    //  Result := ClipRect;
+    {  if FRegionData.Reference.Allocated
   then begin
     GetRgnBox(HRGN(FRegionData.Reference.Handle), @Result);
   end
@@ -210,7 +181,5 @@ begin
     else
       Result := FRegionData.Rect;
   end;}
-end;
 
 // included by graphics.pp
-

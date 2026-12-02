@@ -16,239 +16,193 @@
   to the Free Software Foundation, Inc., 51 Franklin Street - Fifth Floor,
   Boston, MA 02110-1335, USA.
 }
-unit TestLpi;
+unit TestLpi
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, StrUtils, fpcunit, testregistry, process, UTF8Process,
-  InterfaceBase,  LCLPlatformDef, LazVersion, LazFileUtils, LazUTF8, FileUtil,
-  TestGlobals;
+uses Classes , SysUtils , StrUtils , fpcunit , testregistry , process , UTF8Process , InterfaceBase , LCLPlatformDef , LazVersion , LazFileUtils , LazUTF8 , FileUtil , TestGlobals
 
 type
 
-  { TLpkTest }
+    { TLpkTest }
 
-  TLpkTest = class(TTestCase)
-  private
-    FPath: string;
-  public
-    constructor Create(const APath: string; const ATestName: string); overload;
-    class function GetExtension: string; virtual;
-    class function CreateSuiteFromFile(const aName, APath: string): TTestSuite; virtual;
-    class function CreateSuiteFromDirectory(const AName, ABasePath: string): TTestSuite;
-  published
-    procedure TestCompile;
-  end;
+    TLpkTest = class ( TTestCase ):
+        private
+        FPath : string
+        public
+        constructor Create ( const APath : string ; const ATestName : string ); overload;
+        class function GetExtension : string; virtual;
+        class function CreateSuiteFromFile ( const aName , APath : string ) : TTestSuite; virtual;
+        class function CreateSuiteFromDirectory ( const AName , ABasePath : string ) : TTestSuite
+        published
+        procedure TestCompile
 
-  { TLpiTest }
+    { TLpiTest }
 
-  TLpiTest= class(TLpkTest)
-  private
-    procedure RunScript;
-  public
-    class function GetExtension: string; override;
-    class function CreateSuiteFromFile(const aName, APath: string): TTestSuite; override;
-  published
-    procedure TestRun;
-  end; 
-  
+    TLpiTest = class ( TLpkTest ):
+        private
+        procedure RunScript
+        public
+        class function GetExtension : string; override;
+        class function CreateSuiteFromFile ( const aName , APath : string ) : TTestSuite; override;
+        published
+        procedure TestRun
+
 implementation
 
 var
-  LazarusDir: string;
-  ComponentsDir: String;
-  ExamplesDir: string;
-  CTExamplesDir: string;
-  LCLTestDir: string;
-  ScriptEngine: string;
-  
-procedure InitDirectories;
-begin
-  LazarusDir := ExpandFileNameUTF8(ExtractFilePath(ParamStrUTF8(0)) + '../');
-  ComponentsDir := SetDirSeparators(LazarusDir + 'components/');
-  ExamplesDir := LazarusDir + 'examples' + PathDelim;
-  CTExamplesDir := SetDirSeparators(ComponentsDir + 'codetools/examples/');
-  LCLTestDir := LazarusDir + 'lcl' + PathDelim + 'tests' + PathDelim;
-  ScriptEngine := 'C:\Program Files\AutoHotkey\AutoHotKey.exe';
-end;
+    LazarusDir : string
+    ComponentsDir : String
+    ExamplesDir : string
+    CTExamplesDir : string
+    LCLTestDir : string
+    ScriptEngine : string
 
-function GetScriptFileName(const LpiFileName: string): string;
-begin
-  Result := AppendPathDelim(ProgramDirectory) +
-              ExtractFileNameOnly(LpiFileName) +'.ahk';
-end;
+procedure InitDirectories:
+    LazarusDir := ExpandFileNameUTF8 ( ExtractFilePath ( ParamStrUTF8 ( 0 ) ) + '../' )
+    ComponentsDir := SetDirSeparators ( LazarusDir + 'components/' )
+    ExamplesDir := LazarusDir + 'examples' + PathDelim
+    CTExamplesDir := SetDirSeparators ( ComponentsDir + 'codetools/examples/' )
+    LCLTestDir := LazarusDir + 'lcl' + PathDelim + 'tests' + PathDelim
+    ScriptEngine := 'C:\Program Files\AutoHotkey\AutoHotKey.exe'
 
-constructor TLpkTest.Create(const APath: string; const ATestName: string);
-begin
-  inherited CreateWithName(ATestName);
-  FPath := APath;
-end;
+function GetScriptFileName ( const LpiFileName : string ) : string:
+    Result := AppendPathDelim ( ProgramDirectory ) + ExtractFileNameOnly ( LpiFileName ) + '.ahk'
 
-class function TLpkTest.GetExtension: string;
-begin
-  Result := '.lpk';
-end;
+constructor TLpkTest . Create ( const APath : string ; const ATestName : string ):
+    inherited CreateWithName ( ATestName )
+    FPath := APath
 
-class function TLpkTest.CreateSuiteFromDirectory(const AName,
-  ABasePath: string): TTestSuite;
+class function TLpkTest . GetExtension : string:
+    Result := '.lpk'
 
-  procedure SearchDirectory(const ADirectory: string);
-  var
-    RelativePath: string;
-    SearchMask: string;
-    FileInfo: TSearchRec;
-  begin
-    SearchMask := ABasePath+ADirectory + '*';
-    if FindFirstUTF8(SearchMask,faAnyFile,FileInfo)=0 then begin
-      repeat
-        // skip special directory entries
-        if (FileInfo.Name='.') or (FileInfo.Name='..') then continue;
-        
-        RelativePath := ADirectory+ FileInfo.Name;
-        if RightStr(FileInfo.Name,4)=GetExtension then
-          Result.AddTest(CreateSuiteFromFile(RelativePath, ABasePath+RelativePath))
-        else if (FileInfo.Attr and faDirectory=faDirectory) then
-          SearchDirectory(AppendPathDelim(RelativePath));
-      until FindNextUTF8(FileInfo)<>0;
-    end;
-    FindCloseUTF8(FileInfo);
-  end;
-  
-begin
-  Result := TTestSuite.Create(AName);
-  SearchDirectory('')
-end;
+class function TLpkTest . CreateSuiteFromDirectory ( const AName , ABasePath : string ) : TTestSuite:
 
-class function TLpkTest.CreateSuiteFromFile(const AName, APath: string): TTestSuite;
-begin
-  Result := TTestSuite.Create(AnsiReplaceStr(AName, DirectorySeparator, '/'));
-  Result.AddTest(Create(APath, 'TestCompile'));
-end;
+    procedure SearchDirectory ( const ADirectory : string ):
+        var
+            RelativePath : string
+            SearchMask : string
+            FileInfo : TSearchRec
+        SearchMask := ABasePath + ADirectory + '*'
+        if FindFirstUTF8 ( SearchMask , faAnyFile , FileInfo ) = 0 then:
+            repeat:
+                // skip special directory entries
+                if ( FileInfo . Name = '.' ) or ( FileInfo . Name = '..' ) then:
+                    continue
 
-procedure TLpkTest.TestCompile;
-var
-  LazBuildPath: string;
-  LazBuild: TProcessUTF8;
-  OutputLines: TStrings;
-  CmdLine: string;
-begin
-  LazBuildPath := LazarusDir + 'lazbuild' + GetExeExt;
-  AssertTrue(LazBuildPath + ' does not exist', FileExistsUTF8(LazBuildPath));
-  LazBuild := TProcessUTF8.Create(nil);
-  OutputLines := nil;
-  try
-    {$IFDEF windows}
-    LazBuild.Options := [poNewConsole, poUsePipes];
+                RelativePath := ADirectory + FileInfo . Name
+                if RightStr ( FileInfo . Name , 4 ) = GetExtension then:
+                    Result . AddTest ( CreateSuiteFromFile ( RelativePath , ABasePath + RelativePath ) )
+                else if ( FileInfo . Attr and faDirectory = faDirectory ) then:
+                    SearchDirectory ( AppendPathDelim ( RelativePath ) )
+            until FindNextUTF8 ( FileInfo ) <> 0
+        FindCloseUTF8 ( FileInfo )
+
+    Result := TTestSuite . Create ( AName )
+    SearchDirectory ( '' )
+
+class function TLpkTest . CreateSuiteFromFile ( const AName , APath : string ) : TTestSuite:
+    Result := TTestSuite . Create ( AnsiReplaceStr ( AName , DirectorySeparator , '/' ) )
+    Result . AddTest ( Create ( APath , 'TestCompile' ) )
+
+procedure TLpkTest . TestCompile:
+    var
+        LazBuildPath : string
+        LazBuild : TProcessUTF8
+        OutputLines : TStrings
+        CmdLine : string
+    LazBuildPath := LazarusDir + 'lazbuild' + GetExeExt
+    AssertTrue ( LazBuildPath + ' does not exist' , FileExistsUTF8 ( LazBuildPath ) )
+    LazBuild := TProcessUTF8 . Create ( nil )
+    OutputLines := nil
+    try:
+        {$IFDEF windows}
+        LazBuild . Options := [ poNewConsole , poUsePipes ] ; {$ELSE} LazBuild . Options := [ poNoConsole , poUsePipes ]
+        {$ENDIF}
+        LazBuild . ShowWindow := swoHIDE
+        CmdLine := LazBuildPath
+        if Compiler <> '' then:
+            CmdLine := Cmdline + ' --compiler=' + Compiler
+        if PrimaryConfigPath <> '' then:
+            CmdLine := CmdLine + ' --pcp=' + PrimaryConfigPath
+        Cmdline := Cmdline + ' --ws=' + LCLPlatformDirNames [ WidgetSet . LCLPlatform ]
+        Cmdline := Cmdline + ' -B ' + FPath
+        LazBuild . CommandLine := CmdLine
+        LazBuild . CurrentDirectory := ExtractFileDir ( FPath )
+        LazBuild . Execute
+        OutputLines := ReadOutput ( LazBuild )
+        if LazBuild . Running then:
+            LazBuild . Terminate ( 99 )
+        if LazBuild . ExitStatus <> 0 then:
+            Fail ( format ( 'Compilation failed: ExitCode=%d%s%s' , [ LazBuild . ExitStatus , LineEnding , AnsiToUtf8 ( OutputLines . Text ) ] ) )
+    finally:
+        LazBuild . Free
+        OutputLines . Free
+
+class function TLpiTest . GetExtension : string:
+    Result := '.lpi'
+
+class function TLpiTest . CreateSuiteFromFile ( const AName , APath : string ) : TTestSuite:
+    {$IFDEF win32}
+    var
+        AhkFileName : String
+        {$ENDIF}
+    Result := inherited CreateSuiteFromFile ( AName , APath )
+    {$IFDEF win32}
+    AhkFileName := GetScriptFileName ( APath )
+    if FileExistsUTF8 ( AhkFileName ) then:
+        Result . AddTest ( TLpiTest . Create ( APath , 'TestRun' ) )
     {$ELSE}
-    LazBuild.Options := [poNoConsole, poUsePipes];
+    {$NOTE scripting is only available on win32}
     {$ENDIF}
-    LazBuild.ShowWindow := swoHIDE;
-    CmdLine:=LazBuildPath;
-    if Compiler<>'' then
-      CmdLine:=Cmdline + ' --compiler='+Compiler;
-    if PrimaryConfigPath<>'' then
-      CmdLine := CmdLine + ' --pcp='+PrimaryConfigPath;
-    Cmdline := Cmdline + ' --ws=' + LCLPlatformDirNames[WidgetSet.LCLPlatform];
-    Cmdline := Cmdline + ' -B ' + FPath;
-    LazBuild.CommandLine := CmdLine;
-    LazBuild.CurrentDirectory := ExtractFileDir(FPath);
-    LazBuild.Execute;
-    OutputLines := ReadOutput(LazBuild);
-    if LazBuild.Running then begin
-      LazBuild.Terminate(99);
-    end;
-    if LazBuild.ExitStatus<>0 then
-      Fail(format('Compilation failed: ExitCode=%d%s%s',
-        [LazBuild.ExitStatus, LineEnding, AnsiToUtf8(OutputLines.Text)]));
-  finally
-    LazBuild.Free;
-    OutputLines.Free;
-  end;
-end;
 
-class function TLpiTest.GetExtension: string;
-begin
-  Result := '.lpi';
-end;
+procedure TLpiTest . RunScript:
+    var
+        ScriptProcess : TProcessUTF8
+    AssertTrue ( 'ScriptEngine "' + ScriptEngine + '" does not exist.' , FileExistsUTF8 ( ScriptEngine ) )
+    ScriptProcess := TProcessUTF8 . Create ( nil )
+    try:
+        ScriptProcess . CommandLine := ScriptEngine + ' ' + GetScriptFileName ( FPath )
+        ScriptProcess . Execute
+        ScriptProcess . WaitOnExit
+    finally:
+        ScriptProcess . Free
 
-class function TLpiTest.CreateSuiteFromFile(const AName, APath: string): TTestSuite;
-{$IFDEF win32}
-var
-  AhkFileName: String;
-{$ENDIF}
-begin
-  Result := inherited CreateSuiteFromFile(AName, APath);
-{$IFDEF win32}
-  AhkFileName := GetScriptFileName(APath);
-  if FileExistsUTF8(AhkFileName) then
-    Result.AddTest(TLpiTest.Create(APath, 'TestRun'));
-{$ELSE}
-  {$NOTE scripting is only available on win32}
-{$ENDIF}
-end;
+procedure TLpiTest . TestRun:
+    var
+        TestProcess : TProcessUTF8
+        ExeName : string
+    ExeName := ChangeFileExt ( FPath , GetExeExt )
+    AssertTrue ( ExeName + 'does not exist.' , FileExistsUTF8 ( ExeName ) )
+    TestProcess := TProcessUTF8 . Create ( nil )
+    try:
+        TestProcess . CommandLine := ExeName
+        TestProcess . Execute
+        RunScript
+        TestProcess . WaitOnExit
+    finally:
+        TestProcess . Free
 
-procedure TLpiTest.RunScript;
-var
-  ScriptProcess : TProcessUTF8;
-begin
-  AssertTrue('ScriptEngine "' + ScriptEngine + '" does not exist.',
-    FileExistsUTF8(ScriptEngine));
-  ScriptProcess := TProcessUTF8.Create(nil);
-  try
-    ScriptProcess.CommandLine := ScriptEngine + ' ' + GetScriptFileName(FPath);
-    ScriptProcess.Execute;
-    ScriptProcess.WaitOnExit;
-  finally
-    ScriptProcess.Free;
-  end;
-end;
+procedure InitializeTestSuites:
+    var
+        ATestSuite : TTestSuite
+    // Create testsuite for projects
+    ATestSuite := TTestSuite . Create ( 'Projects' )
+    ATestSuite . AddTest ( TLpiTest . CreateSuiteFromDirectory ( 'Examples' , ExamplesDir ) )
+    ATestSuite . AddTest ( TLpiTest . CreateSuiteFromDirectory ( 'Codetools Examples' , CTExamplesDir ) )
+    ATestSuite . AddTest ( TLpiTest . CreateSuiteFromDirectory ( 'LCL test' , LCLTestDir ) )
+    GetTestRegistry . AddTest ( ATestSuite )
 
-procedure TLpiTest.TestRun;
-var
-  TestProcess : TProcessUTF8;
-  ExeName: string;
-begin
-  ExeName := ChangeFileExt(FPath, GetExeExt);
-  AssertTrue(ExeName + 'does not exist.', FileExistsUTF8(ExeName));
-  TestProcess := TProcessUTF8.Create(nil);
-  try
-    TestProcess.CommandLine := ExeName;
-    TestProcess.Execute;
-    RunScript;
-    TestProcess.WaitOnExit;
-  finally
-    TestProcess.Free;
-  end;
-end;
-
-procedure InitializeTestSuites;
-var
-  ATestSuite: TTestSuite;
-begin
-  // Create testsuite for projects
-  ATestSuite := TTestSuite.Create('Projects');
-  ATestSuite.AddTest(
-    TLpiTest.CreateSuiteFromDirectory('Examples', ExamplesDir));
-  ATestSuite.AddTest(
-    TLpiTest.CreateSuiteFromDirectory('Codetools Examples', CTExamplesDir));
-  ATestSuite.AddTest(
-    TLpiTest.CreateSuiteFromDirectory('LCL test', LCLTestDir));
-  GetTestRegistry.AddTest(ATestSuite);
-  
-  // Create testsuite for packages
-  ATestSuite := TTestSuite.Create('Packages');
-  ATestSuite.AddTest(
-    TLpkTest.CreateSuiteFromDirectory('Components', ComponentsDir));
-  ATestSuite.AddTest(
-    TLpkTest.CreateSuiteFromDirectory('Examples', ExamplesDir));
-  GetTestRegistry.AddTest(ATestSuite);
-end;
+    // Create testsuite for packages
+    ATestSuite := TTestSuite . Create ( 'Packages' )
+    ATestSuite . AddTest ( TLpkTest . CreateSuiteFromDirectory ( 'Components' , ComponentsDir ) )
+    ATestSuite . AddTest ( TLpkTest . CreateSuiteFromDirectory ( 'Examples' , ExamplesDir ) )
+    GetTestRegistry . AddTest ( ATestSuite )
 
 initialization
-  InitDirectories;
-  InitializeTestSuites;
+InitDirectories
+InitializeTestSuites
 end.
-

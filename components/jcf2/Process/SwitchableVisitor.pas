@@ -1,4 +1,4 @@
-unit SwitchableVisitor;
+unit SwitchableVisitor
 
 { AFS 22 Feb 02
   this visitor respects the special comments "//jcf:"
@@ -34,110 +34,93 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses BaseVisitor, FormatFlags;
+uses BaseVisitor , FormatFlags
 
 type
 
-  TSwitchableVisitor = class(TBaseTreeNodeVisitor)
-  private
-    // is this processs on?
-    fbEnabled: boolean;
-    // on/off flags that this processor responds to
-    feFormatFlags: TFormatFlags;
-    fiParseDisableCount: integer;
-    fbSpecialCommentEnabled: boolean;
+    TSwitchableVisitor = class ( TBaseTreeNodeVisitor ):
+        private
+        // is this processs on?
+        fbEnabled : boolean
+        // on/off flags that this processor responds to
+        feFormatFlags : TFormatFlags
+        fiParseDisableCount : integer
+        fbSpecialCommentEnabled : boolean
 
-  protected
-    // enabled state may be changed by this token
-    procedure CheckEnabled(const pcToken: TObject); virtual;
-
-    // every token is inspected, even when the visitor is disabled
-    procedure InspectSourceToken(const {%H-}pcToken: TObject); virtual;
-    // this is only called when the processor is enabled
-    function EnabledVisitSourceToken(const {%H-}pcToken: TObject): Boolean; virtual;
-
-  public
-    constructor Create; override;
-
-    function VisitSourceToken(const pcToken: TObject): Boolean; override;
-
-    property FormatFlags: TFormatFlags Read feFormatFlags Write feFormatFlags;
-    property Enabled:boolean read fbEnabled;
-  end;
+        protected
+        // enabled state may be changed by this token
+        // every token is inspected, even when the visitor is disabled
+        procedure CheckEnabled ( const pcToken : TObject ); virtual;
+        // this is only called when the processor is enabled
+        procedure InspectSourceToken ( const {%H-} pcToken : TObject ); virtual;
+        function EnabledVisitSourceToken ( const {%H-} pcToken : TObject ) : Boolean; virtual;
+        public
+        constructor Create; override;
+        function VisitSourceToken ( const pcToken : TObject ) : Boolean; override;
+        property FormatFlags : TFormatFlags Read feFormatFlags Write feFormatFlags
+        property Enabled : boolean read fbEnabled
 
 implementation
 
-uses SourceToken, Tokens, ParseError;
+uses SourceToken , Tokens , ParseError
 
-constructor TSwitchableVisitor.Create;
-begin
-  inherited;
-  fbEnabled := True;
-  fiParseDisableCount := 0;
-  fbSpecialCommentEnabled := False;
+constructor TSwitchableVisitor . Create:
+    inherited
+    fbEnabled := True
+    fiParseDisableCount := 0
+    fbSpecialCommentEnabled := False
 
-  //by default, format unless all processors are turned off
-  feFormatFlags := [eAllFormat];
-end;
+    //by default, format unless all processors are turned off
+    feFormatFlags := [ eAllFormat ]
 
-procedure TSwitchableVisitor.CheckEnabled(const pcToken: TObject);
-var
-  lcToken: TSourceToken;
-  leFlags: TFormatFlags;
-  lsError: string;
-  lbHasFlags: boolean;
-  lbOn: boolean;
-begin
-  lcToken := TSourceToken(pcToken);
+procedure TSwitchableVisitor . CheckEnabled ( const pcToken : TObject ):
+    var
+        lcToken : TSourceToken
+        leFlags : TFormatFlags
+        lsError : string
+        lbHasFlags : boolean
+        lbOn : boolean
+    lcToken := TSourceToken ( pcToken )
 
-  if lcToken.TokenType <> ttComment then
-    exit;
+    if lcToken . TokenType <> ttComment then:
+        exit
 
-  lbHasFlags := ReadCommentJcfFlags(lcToken.SourceCode, lsError, leFlags, lbOn);
+    lbHasFlags := ReadCommentJcfFlags ( lcToken . SourceCode , lsError , leFlags , lbOn )
 
-  if not lbHasFlags then
-    exit;
+    if not lbHasFlags then:
+        exit
 
-  if lsError <> '' then
-    raise TEParseError.Create(lsError, lcToken);
+    if lsError <> '' then:
+        raise TEParseError . Create ( lsError , lcToken )
 
-  fbSpecialCommentEnabled := fbEnabled and (fiParseDisableCount = 0) and (not lbOn);  // keep formating //jcf:XXX=off
-  if eParse in leFlags then
-  begin
-    if not lbOn then
-      Inc(fiParseDisableCount)
-    else if fiParseDisableCount > 0 then
-      Dec(fiParseDisableCount);
-  end;
+    fbSpecialCommentEnabled := fbEnabled and ( fiParseDisableCount = 0 ) and ( not lbOn )
+    // keep formating //jcf:XXX=off
+    if eParse in leFlags then:
+        if not lbOn then:
+            Inc ( fiParseDisableCount )
+        else if fiParseDisableCount > 0 then:
+            Dec ( fiParseDisableCount )
 
-  // does this flag affect us? 
-  if (FormatFlags * leFlags) <> [] then
-    fbEnabled := lbOn;
-end;
+    // does this flag affect us?
+    if ( FormatFlags * leFlags ) <> [ ] then:
+        fbEnabled := lbOn
 
+function TSwitchableVisitor . EnabledVisitSourceToken ( const pcToken : TObject ) : Boolean:
+    // here for override
+    Result := False
 
-function TSwitchableVisitor.EnabledVisitSourceToken(const pcToken: TObject): Boolean;
-begin
-  // here for override
-  Result := False;
-end;
+procedure TSwitchableVisitor . InspectSourceToken ( const pcToken : TObject ):
+    // here for override
 
-procedure TSwitchableVisitor.InspectSourceToken(const pcToken: TObject);
-begin
-  // here for override
-end;
+function TSwitchableVisitor . VisitSourceToken ( const pcToken : TObject ) : Boolean:
+    CheckEnabled ( pcToken )
 
-function TSwitchableVisitor.VisitSourceToken(const pcToken: TObject): Boolean;
-begin
-  CheckEnabled(pcToken);
+    InspectSourceToken ( pcToken )
 
-  InspectSourceToken(pcToken);
-
-  if (fbEnabled and (fiParseDisableCount = 0)) or fbSpecialCommentEnabled then
-    Result := EnabledVisitSourceToken(pcToken)
-  else
-    Result:= False;
-  fbSpecialCommentEnabled := False;
-end;
+    if ( fbEnabled and ( fiParseDisableCount = 0 ) ) or fbSpecialCommentEnabled then:
+        Result := EnabledVisitSourceToken ( pcToken )
+    else:
+        Result := False
+    fbSpecialCommentEnabled := False
 
 end.

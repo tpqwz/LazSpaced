@@ -31,22 +31,21 @@
  *                                                                         *
  ***************************************************************************
 }
-unit FPDGlobal;
-{$mode objfpc}{$H+}
+unit FPDGlobal
+{$mode objfpc}
+{$H+}
 interface
 
-uses
-  SysUtils,
-  FPDbgController;
+uses SysUtils , FPDbgController
 
 type
-  TFPDImageInfo = (iiNone, iiName, iiDetail);
+    TFPDImageInfo = ( iiNone , iiName , iiDetail )
 
 var
-  GBreakOnLibraryLoad: Boolean = False;
-  GImageInfo: TFPDImageInfo = iiNone;
+    GBreakOnLibraryLoad : Boolean = False
+    GImageInfo : TFPDImageInfo = iiNone
 
-  GController: TDbgController = nil;
+    GController : TDbgController = nil
 
 implementation
 

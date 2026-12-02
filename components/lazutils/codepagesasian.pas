@@ -6,9 +6,10 @@
   for details about the license.
  *****************************************************************************
 }
-unit CodepagesAsian;
+unit CodepagesAsian
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 

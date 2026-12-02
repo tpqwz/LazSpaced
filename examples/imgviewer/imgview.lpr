@@ -18,19 +18,15 @@
  *                                                                         *
  ***************************************************************************
 }
-program imgview;
-{$librarypath /opt/gnome/lib}
-{$mode objfpc}{$H+}
+program imgview:
+    {$librarypath /opt/gnome/lib}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces,
-  Forms, frmmain;
+    uses Interfaces , Forms , frmmain
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TMainForm, MainForm);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . Run

@@ -16,88 +16,75 @@
   Boston, MA 02110-1335, USA.
 }
 
-unit SVNAddProjectForm;
+unit SVNAddProjectForm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, LResources, Forms, Controls, Graphics, Dialogs,
-  ButtonPanel, StdCtrls;
+uses Classes , SysUtils , FileUtil , LResources , Forms , Controls , Graphics , Dialogs , ButtonPanel , StdCtrls
 
 type
 
-  { TSVNAddProjectFrm }
+    { TSVNAddProjectFrm }
 
-  TSVNAddProjectFrm = class(TForm)
-    ActiveCheckBox: TCheckBox;
-    RepositoryButton: TButton;
-    ButtonPanel1: TButtonPanel;
-    ProjectEdit: TEdit;
-    RepositoryEdit: TEdit;
-    ProjectLabel: TLabel;
-    RepositoryLabel: TLabel;
-    SelectDirectoryDialog: TSelectDirectoryDialog;
-    procedure FormCreate(Sender: TObject);
-    procedure RepositoryButtonClick(Sender: TObject);
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TSVNAddProjectFrm = class ( TForm ):
+        ActiveCheckBox : TCheckBox
+        RepositoryButton : TButton
+        ButtonPanel1 : TButtonPanel
+        ProjectEdit : TEdit
+        RepositoryEdit : TEdit
+        ProjectLabel : TLabel
+        RepositoryLabel : TLabel
+        SelectDirectoryDialog : TSelectDirectoryDialog
+        procedure FormCreate ( Sender : TObject )
+        procedure RepositoryButtonClick ( Sender : TObject )
+        private
+        { private declarations }
+        public
+        { public declarations }
 
-function ShowSVNAddProjectFrm: TModalResult;
+function ShowSVNAddProjectFrm : TModalResult
 
 implementation
 
 {$R *.lfm}
 
-uses
-  SVNClasses, LazIDEIntf;
+uses SVNClasses , LazIDEIntf
 
-function ShowSVNAddProjectFrm: TModalResult;
-var
-  SVNAddProjectFrm: TSVNAddProjectFrm;
-begin
-  SVNAddProjectFrm := TSVNAddProjectFrm.Create(nil);
+function ShowSVNAddProjectFrm : TModalResult:
+    var
+        SVNAddProjectFrm : TSVNAddProjectFrm
+    SVNAddProjectFrm := TSVNAddProjectFrm . Create ( nil )
 
-  SVNAddProjectFrm.ProjectEdit.Text:=LazarusIDE.ActiveProject.ProjectInfoFile;
-  SVNAddProjectFrm.RepositoryEdit.Text:=LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_REPOSITORY];
+    SVNAddProjectFrm . ProjectEdit . Text := LazarusIDE . ActiveProject . ProjectInfoFile
+    SVNAddProjectFrm . RepositoryEdit . Text := LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_REPOSITORY ]
 
-  try
-    SVNAddProjectFrm.ActiveCheckBox.Checked:=StrToBool(LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_ACTIVE]);
-  except
-    SVNAddProjectFrm.ActiveCheckBox.Checked:=False;
-  end;
+    try:
+        SVNAddProjectFrm . ActiveCheckBox . Checked := StrToBool ( LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_ACTIVE ] )
+    except:
+        SVNAddProjectFrm . ActiveCheckBox . Checked := False
 
-  Result := SVNAddProjectFrm.ShowModal;
+    Result := SVNAddProjectFrm . ShowModal
 
-  if Result = mrOK then
-  begin
-    LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_REPOSITORY] := SVNAddProjectFrm.RepositoryEdit.Text;
-    LazarusIDE.ActiveProject.CustomSessionData.Values[SVN_ACTIVE] := BoolToStr(SVNAddProjectFrm.ActiveCheckBox.Checked);
-    LazarusIDE.ActiveProject.Modified:=True;
-  end;
+    if Result = mrOK then:
+        LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_REPOSITORY ] := SVNAddProjectFrm . RepositoryEdit . Text
+        LazarusIDE . ActiveProject . CustomSessionData . Values [ SVN_ACTIVE ] := BoolToStr ( SVNAddProjectFrm . ActiveCheckBox . Checked )
+        LazarusIDE . ActiveProject . Modified := True
 
-  SVNAddProjectFrm.Free;
-end;
+    SVNAddProjectFrm . Free
 
 { TSVNAddProjectFrm }
 
-procedure TSVNAddProjectFrm.FormCreate(Sender: TObject);
-begin
-  ProjectLabel.Caption := rsProjectFilename;
-  RepositoryLabel.Caption := rsRepositoryPath;
-  ActiveCheckBox.Caption:=rsProjectIsActive;
-  Caption:=rsProjectOptions;
-end;
+procedure TSVNAddProjectFrm . FormCreate ( Sender : TObject ):
+    ProjectLabel . Caption := rsProjectFilename
+    RepositoryLabel . Caption := rsRepositoryPath
+    ActiveCheckBox . Caption := rsProjectIsActive
+    Caption := rsProjectOptions
 
-procedure TSVNAddProjectFrm.RepositoryButtonClick(Sender: TObject);
-begin
-  if SelectDirectoryDialog.Execute then
-    RepositoryEdit.Text := SelectDirectoryDialog.FileName;
-end;
+procedure TSVNAddProjectFrm . RepositoryButtonClick ( Sender : TObject ):
+    if SelectDirectoryDialog . Execute then:
+        RepositoryEdit . Text := SelectDirectoryDialog . FileName
 
 end.
-

@@ -36,185 +36,126 @@
 // 15.01.2006-Milano: Unit port establishment
 //
 { agg_scanline_bin.pas }
-unit
- agg_scanline_bin ;
+unit agg_scanline_bin
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_scanline ;
+uses agg_basics , agg_scanline
 
 { TYPES DEFINITION }
 type
- span_bin_ptr = ^span_bin;
- span_bin = record
-   x   ,
-   len : int16;
+    span_bin_ptr = ^ span_bin
+    span_bin = record:
+        x , len : int16
 
-  end;
+    //=============================================================scanline_bin
+    //
+    // This is binary scaline container which supports the interface
+    // used in the rasterizer::render(). See description of agg_scanline_u8
+    // for details.
+    //
+    //------------------------------------------------------------------------
+    scanline_bin = object ( scanline ):
+        m_max_len : unsigned
+        m_last_x , m_y : int
 
-//=============================================================scanline_bin
-//
-// This is binary scaline container which supports the interface
-// used in the rasterizer::render(). See description of agg_scanline_u8
-// for details.
-//
-//------------------------------------------------------------------------
- scanline_bin = object(scanline )
-   m_max_len : unsigned;
-   m_last_x  ,
-   m_y       : int;
+        m_spans , m_cur_span : span_bin_ptr
 
-   m_spans    ,
-   m_cur_span : span_bin_ptr;
+        constructor Construct
+        destructor Destruct
 
-   constructor Construct;
-   destructor  Destruct;
+        procedure reset ( min_x , max_x : int ); virtual;
+        procedure reset_spans; virtual;
+        procedure finalize ( y_ : int ); virtual;
+        procedure add_cell ( x : int ; cover : unsigned ); virtual;
+        procedure add_span ( x : int ; len , cover : unsigned ); virtual;
+        function y : int; virtual;
+        function num_spans : unsigned; virtual;
+        function begin_ : pointer; virtual;
+        function sz_of_span : unsigned; virtual;
 
-   procedure reset(min_x ,max_x : int ); virtual;
-   procedure reset_spans; virtual;
+    { GLOBAL PROCEDURES }
 
-   procedure finalize(y_ : int ); virtual;
-   procedure add_cell(x : int; cover : unsigned ); virtual;
-   procedure add_span(x : int; len ,cover : unsigned ); virtual;
-
-   function  y : int; virtual;
-   function  num_spans : unsigned; virtual;
-   function  begin_ : pointer; virtual;
-
-   function  sz_of_span : unsigned; virtual;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor scanline_bin.Construct;
-begin
- m_max_len:=0;
- m_last_x :=$7FFFFFF0;
+constructor scanline_bin . Construct:
+    m_max_len := 0
+    m_last_x := $7FFFFFF0
 
- m_spans   :=NIL;
- m_cur_span:=NIL;
-
-end;
+    m_spans := NIL
+    m_cur_span := NIL
 
 { DESTRUCT }
-destructor scanline_bin.Destruct;
-begin
- agg_freemem(pointer(m_spans ) ,m_max_len * sizeof(span_bin ) );
-
-end;
+destructor scanline_bin . Destruct:
+    agg_freemem ( pointer ( m_spans ) , m_max_len * sizeof ( span_bin ) )
 
 { RESET }
-procedure scanline_bin.reset;
-var
- max_len : unsigned;
+procedure scanline_bin . reset:
+    var
+        max_len : unsigned
 
-begin
- max_len:=max_x - min_x + 3;
+    max_len := max_x - min_x + 3
 
- if max_len > m_max_len then
-  begin
-   agg_freemem(pointer(m_spans ) ,m_max_len * sizeof(span_bin ) );
-   agg_getmem (pointer(m_spans ) ,max_len * sizeof(span_bin ) );
+    if max_len > m_max_len then:
+        agg_freemem ( pointer ( m_spans ) , m_max_len * sizeof ( span_bin ) )
+        agg_getmem ( pointer ( m_spans ) , max_len * sizeof ( span_bin ) )
 
-   m_max_len:=max_len;
+        m_max_len := max_len
 
-  end;
-
- m_last_x  :=$7FFFFFF0;
- m_cur_span:=m_spans;
-
-end;
+    m_last_x := $7FFFFFF0
+    m_cur_span := m_spans
 
 { RESET_SPANS }
-procedure scanline_bin.reset_spans;
-begin
- m_last_x  :=$7FFFFFF0;
- m_cur_span:=m_spans;
-
-end;
+procedure scanline_bin . reset_spans:
+    m_last_x := $7FFFFFF0
+    m_cur_span := m_spans
 
 { FINALIZE }
-procedure scanline_bin.finalize;
-begin
- m_y:=y_;
-
-end;
+procedure scanline_bin . finalize:
+    m_y := y_
 
 { ADD_CELL }
-procedure scanline_bin.add_cell;
-begin
- if x = m_last_x + 1 then
-  inc(m_cur_span.len )
-  
- else
-  begin
-   inc(ptrcomp(m_cur_span ) ,sizeof(span_bin ) );
+procedure scanline_bin . add_cell:
+    if x = m_last_x + 1 then:
+        inc ( m_cur_span . len )
+    else:
+        inc ( ptrcomp ( m_cur_span ) , sizeof ( span_bin ) )
 
-   m_cur_span.x  :=int16(x );
-   m_cur_span.len:=1;
+        m_cur_span . x := int16 ( x )
+        m_cur_span . len := 1
 
-  end;
-
- m_last_x:=x;
-
-end;
+    m_last_x := x
 
 { ADD_SPAN }
-procedure scanline_bin.add_span;
-begin
- if x = m_last_x + 1 then
-  m_cur_span.len:=int16(m_cur_span.len + len )
+procedure scanline_bin . add_span:
+    if x = m_last_x + 1 then:
+        m_cur_span . len := int16 ( m_cur_span . len + len )
+    else:
+        inc ( ptrcomp ( m_cur_span ) , sizeof ( span_bin ) )
 
- else
-  begin
-   inc(ptrcomp(m_cur_span ) ,sizeof(span_bin ) );
+        m_cur_span . x := int16 ( x )
+        m_cur_span . len := int16 ( len )
 
-   m_cur_span.x  :=int16(x );
-   m_cur_span.len:=int16(len );
-
-  end;
-
- m_last_x:=x + len - 1;
-
-end;
+    m_last_x := x + len - 1
 
 { Y }
-function scanline_bin.y;
-begin
- result:=m_y
-
-end;
+function scanline_bin . y:
+    result := m_y
 
 { NUM_SPANS }
-function scanline_bin.num_spans;
-begin
- result:=(ptrcomp(m_cur_span ) - ptrcomp(m_spans ) ) div sizeof(span_bin );
-
-end;
+function scanline_bin . num_spans:
+    result := ( ptrcomp ( m_cur_span ) - ptrcomp ( m_spans ) ) div sizeof ( span_bin )
 
 { BEGIN_ }
-function scanline_bin.begin_;
-begin
- result:=span_bin_ptr(ptrcomp(m_spans ) + sizeof(span_bin ) );
-
-end;
+function scanline_bin . begin_:
+    result := span_bin_ptr ( ptrcomp ( m_spans ) + sizeof ( span_bin ) )
 
 { SZ_OF_SPAN }
-function scanline_bin.sz_of_span;
-begin
- result:=sizeof(span_bin );
+function scanline_bin . sz_of_span:
+    result := sizeof ( span_bin )
 
-end;
-
-END.
-
+end.

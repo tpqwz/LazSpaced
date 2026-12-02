@@ -1,25 +1,23 @@
-unit fdt_for_in;
+unit fdt_for_in
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
-  TCol = (red, blue, green);
+    TCol = ( red , blue , green )
 const
-  tcRedBlue = [Low(TCol)..blue];
+    tcRedBlue = [ Low ( TCol ) .. blue ]
 
-procedure DoIt;
+procedure DoIt
 
 implementation
 
-procedure DoIt;
-begin
-  for e{guesstype:TCol} in tcRedBlue do ;
-end;
+procedure DoIt:
+    {guesstype:TCol}
+    for e in tcRedBlue do:
 
 end.
-

@@ -6,38 +6,33 @@
   for details about the license.
  *****************************************************************************
 }
-unit Gtk3WSSplitter;
+unit Gtk3WSSplitter
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$I gtk3defines.inc}
 
 interface
 
-uses
-  // LCL
-  LCLProc, ExtCtrls, Classes, Controls, SysUtils, types, Graphics, LCLType,
-  // widgetset
-  WSExtCtrls, WSLCLClasses, WSPairSplitter,
-  Gtk3WSControls,
-  PairSplitter;
+// LCL
+// widgetset
+uses LCLProc , ExtCtrls , Classes , Controls , SysUtils , types , Graphics , LCLType , WSExtCtrls , WSLCLClasses , WSPairSplitter , Gtk3WSControls , PairSplitter
 
 type
 
-  { TGtk3WSPairSplitterSide }
+    { TGtk3WSPairSplitterSide }
 
-  TGtk3WSPairSplitterSide = class(TWSPairSplitterSide)
-  private
-  protected
-  public
-  end;
+    TGtk3WSPairSplitterSide = class ( TWSPairSplitterSide ):
+        private
+        protected
+        public
 
-  { TGtk3WSCustomPairSplitter }
+    { TGtk3WSCustomPairSplitter }
 
-  TGtk3WSCustomPairSplitter = class(TWSCustomPairSplitter)
-  private
-  protected
-  public
-  end;
+    TGtk3WSCustomPairSplitter = class ( TWSCustomPairSplitter ):
+        private
+        protected
+        public
 
 implementation
 
@@ -52,7 +47,6 @@ end;
 *)
 
 { TGtk3WSSplitter }
-
 
 { TGtk3WSCustomPairSplitter }
 
@@ -129,4 +123,3 @@ end;
 *)
 
 end.
-

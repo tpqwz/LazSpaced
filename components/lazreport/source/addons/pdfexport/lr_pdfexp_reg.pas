@@ -1,22 +1,19 @@
-unit lr_pdfexp_reg;
+unit lr_pdfexp_reg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  classes, lr_e_pdf;
+uses classes , lr_e_pdf
 
-  procedure register;
+procedure register
 
 implementation
 
 {$R lr_pdfexp_reg.res}
 
-procedure register;
-begin
-  RegisterComponents('LazReport', [TfrTNPDFExport]);
-end;
+procedure register:
+    RegisterComponents ( 'LazReport' , [ TfrTNPDFExport ] )
 
 end.
-

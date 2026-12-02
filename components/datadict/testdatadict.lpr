@@ -1,17 +1,11 @@
-program testdatadict;
+program testdatadict:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { add your units here };
+    // this includes the LCL widgetset
+    { add your units here }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms
 
-begin
-  Application.Initialize;
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . Run

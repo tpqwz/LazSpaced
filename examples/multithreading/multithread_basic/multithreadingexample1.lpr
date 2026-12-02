@@ -1,19 +1,13 @@
-program MultiThreadingExample1;
+program MultiThreadingExample1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  // for multi threading the cthreads unit must be used on unix systems:
-  // for example: Linux, MacOSX, FreeBSD, Solaris
-  {$IFDEF UNIX}
-  cmem, cthreads,
-  {$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, MainUnit;
+    // for multi threading the cthreads unit must be used on unix systems:
+    // for example: Linux, MacOSX, FreeBSD, Solaris
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} cmem , cthreads , {$ENDIF} Interfaces , Forms , MainUnit
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

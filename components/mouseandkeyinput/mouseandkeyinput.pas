@@ -14,51 +14,29 @@
   <http://www.gnu.org/copyleft/gpl.html>. You can also obtain it by writing to the Free Software
   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit MouseAndKeyInput;
+unit MouseAndKeyInput
 
 interface
 
-uses
-  MouseInputIntf,
-  KeyInputIntf,
-  {$IFDEF WINDOWS}
-  WinMouseInput,
-  WinKeyInput,
-  {$ENDIF}
-  {$IFDEF UNIX}
-    {$IF DEFINED(LCLcarbon)}
-    CarbonMouseInput,
-    CarbonKeyInput,
-    {$ELSEIF DEFINED(LCLcocoa)}
-    CocoaMouseInput,
-    CocoaKeyInput,
-    {$ELSE}
-    XMouseInput,
-    XKeyInput,
-    {$ENDIF}
-  {$ENDIF}
-  Classes, SysUtils;
+uses MouseInputIntf , KeyInputIntf , {$IFDEF WINDOWS} WinMouseInput , WinKeyInput , {$ENDIF} {$IFDEF UNIX} {$IF DEFINED(LCLcarbon)} CarbonMouseInput , CarbonKeyInput , {$ELSEIF DEFINED(LCLcocoa)} CocoaMouseInput , CocoaKeyInput , {$ELSE} XMouseInput , XKeyInput , {$ENDIF} {$ENDIF} Classes , SysUtils
 
 var
-  MouseInput: TMouseInput;
-  KeyInput: TKeyInput;
+    MouseInput : TMouseInput
+    KeyInput : TKeyInput
 
 implementation
 
-
-
 initialization
 
-  // Create platform specific object for mouse input
-  MouseInput := InitializeMouseInput;
+// Create platform specific object for mouse input
+MouseInput := InitializeMouseInput
 
-  // Create platform specific object for key input
-  KeyInput := InitializeKeyInput;
+// Create platform specific object for key input
+KeyInput := InitializeKeyInput
 
 finalization
 
-  FreeAndNil(MouseInput);
-  FreeAndNil(KeyInput);
-
+FreeAndNil ( MouseInput )
+FreeAndNil ( KeyInput )
 
 end.

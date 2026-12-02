@@ -1,43 +1,37 @@
-unit IpHtmlTabList;
+unit IpHtmlTabList
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
 
-  { TIpHtmlTabList }
+    { TIpHtmlTabList }
 
-  TIpHtmlTabList = class(TFPList)
-  private
-    FIndex: Integer;
-    function GetTabItem: TObject;
-  public
-    constructor Create;
-    property Index: Integer read FIndex write FIndex;
-    property TabItem: TObject read GetTabItem;
-  end;
+    TIpHtmlTabList = class ( TFPList ):
+        private
+        FIndex : Integer
+        function GetTabItem : TObject
+        public
+        constructor Create
+        property Index : Integer read FIndex write FIndex
+        property TabItem : TObject read GetTabItem
 
 implementation
 
 { TIpHtmlTabList }
 
-function TIpHtmlTabList.GetTabItem: TObject;
-begin
-  if (FIndex = -1) or (FIndex >= Count) then
-    Exit(nil)
-  else
-    Result := TObject(Items[FIndex]);
-end;
+function TIpHtmlTabList . GetTabItem : TObject:
+    if ( FIndex = - 1 ) or ( FIndex >= Count ) then:
+        Exit ( nil )
+    else:
+        Result := TObject ( Items [ FIndex ] )
 
-constructor TIpHtmlTabList.Create;
-begin
-  Inherited Create;
-  FIndex:=-1;
-end;
+constructor TIpHtmlTabList . Create:
+    Inherited Create
+    FIndex := - 1
 
 end.
-

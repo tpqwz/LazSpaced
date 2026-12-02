@@ -1,4 +1,4 @@
-unit frComments;
+unit frComments
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,89 +29,65 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  StdCtrls, ExtCtrls, Classes,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses StdCtrls , ExtCtrls , Classes , IDEOptionsIntf , IDEOptEditorIntf
 
 type
-  { TfComments }
+    { TfComments }
 
-  TfComments = class(TAbstractIDEOptionsEditor)
-    cbRemoveEmptyDoubleSlashComments: TCheckBox;
-    cbRemoveEmptyCurlyBraceComments: TCheckBox;
-    rgImbalancedCommentAction: TRadioGroup;
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfComments = class ( TAbstractIDEOptionsEditor ):
+        cbRemoveEmptyDoubleSlashComments : TCheckBox
+        cbRemoveEmptyCurlyBraceComments : TCheckBox
+        rgImbalancedCommentAction : TRadioGroup
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, JcfUIConsts, SetComments, JcfIdeRegister;
+uses JcfSettings , JcfUIConsts , SetComments , JcfIdeRegister
 
-constructor TfComments.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_COMMENTS;
-end;
+constructor TfComments . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_COMMENTS;
 
-function TfComments.GetTitle: String;
-begin
-  Result := lisAlignComments;
-end;
+function TfComments . GetTitle : String:
+    Result := lisAlignComments
 
-procedure TfComments.Setup(ADialog: TAbstractOptionsEditorDialog);
-var
-  i: Integer;
-begin
-  cbRemoveEmptyDoubleSlashComments.Caption := lisCommentsRemoveEmptySlashComments;
-  cbRemoveEmptyCurlyBraceComments.Caption := lisCommentsRemoveEmptyCurlyBracesComments;
-  FormattingSettings.Comments.GetImbalancedCommentActions(rgImbalancedCommentAction.Items);
-  rgImbalancedCommentAction.Caption := lisImbalancedCommentAct;
-  for i := 0 to rgImbalancedCommentAction.Items.Count - 1 do
-  begin
-    if rgImbalancedCommentAction.Items[i] = 'Error' then
-      rgImbalancedCommentAction.Items[i] := lisErrorAct
-    else
-      if rgImbalancedCommentAction.Items[i] = 'Warn' then
-        rgImbalancedCommentAction.Items[i] := lisWarnAct;
-  end;
-  JCFOptionsFrameDialogs[JCFOptionComments] := Self;
-end;
+procedure TfComments . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    var
+        i : Integer
+    cbRemoveEmptyDoubleSlashComments . Caption := lisCommentsRemoveEmptySlashComments
+    cbRemoveEmptyCurlyBraceComments . Caption := lisCommentsRemoveEmptyCurlyBracesComments
+    FormattingSettings . Comments . GetImbalancedCommentActions ( rgImbalancedCommentAction . Items )
+    rgImbalancedCommentAction . Caption := lisImbalancedCommentAct
+    for i := 0 to rgImbalancedCommentAction . Items . Count - 1 do:
+        if rgImbalancedCommentAction . Items [ i ] = 'Error' then:
+            rgImbalancedCommentAction . Items [ i ] := lisErrorAct
+        else if rgImbalancedCommentAction . Items [ i ] = 'Warn' then:
+            rgImbalancedCommentAction . Items [ i ] := lisWarnAct
+    JCFOptionsFrameDialogs [ JCFOptionComments ] := Self
 
-procedure TfComments.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Comments do
-  begin
-    cbRemoveEmptyDoubleSlashComments.Checked := RemoveEmptyDoubleSlashComments;
-    cbRemoveEmptyCurlyBraceComments.Checked  := RemoveEmptyCurlyBraceComments;
-    rgImbalancedCommentAction.ItemIndex      := Ord(ImbalancedCommentAction);
-  end;
-end;
+procedure TfComments . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Comments do:
+        cbRemoveEmptyDoubleSlashComments . Checked := RemoveEmptyDoubleSlashComments
+        cbRemoveEmptyCurlyBraceComments . Checked := RemoveEmptyCurlyBraceComments
+        rgImbalancedCommentAction . ItemIndex := Ord ( ImbalancedCommentAction )
 
-procedure TfComments.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Comments do
-  begin
-    RemoveEmptyDoubleSlashComments := cbRemoveEmptyDoubleSlashComments.Checked;
-    RemoveEmptyCurlyBraceComments  := cbRemoveEmptyCurlyBraceComments.Checked;
-    ImbalancedCommentAction        := TImbalancedCommentAction(rgImbalancedCommentAction.ItemIndex);
-  end;
-end;
+procedure TfComments . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Comments do:
+        RemoveEmptyDoubleSlashComments := cbRemoveEmptyDoubleSlashComments . Checked
+        RemoveEmptyCurlyBraceComments := cbRemoveEmptyCurlyBraceComments . Checked
+        ImbalancedCommentAction := TImbalancedCommentAction ( rgImbalancedCommentAction . ItemIndex )
 
-class function TfComments.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfComments . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfComments, JCFOptionComments, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfComments , JCFOptionComments , JCFOptionClarify )
 end.

@@ -20,122 +20,108 @@
 
   Author: Michael Van Canneyt
 }
-unit frmOptions;
+unit frmOptions
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils,
-  Forms, Controls, Dialogs, StdCtrls, Spin, EditBtn, ComCtrls, ButtonPanel;
+uses SysUtils , Forms , Controls , Dialogs , StdCtrls , Spin , EditBtn , ComCtrls , ButtonPanel
 
 type
 
-  { TOptionsForm }
+    { TOptionsForm }
 
-  TOptionsForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    CBConfirmDelete: TCheckBox;
-    CBCreateBackup: TCheckBox;
-    CBSkipEmptyNodes: TCheckBox;
-    CBShowHints: TCheckBox;
-    CBStartMaximized: TCheckBox;
-    CBReopenLast: TCheckBox;
-    EBackupExtension: TEdit;
-    EDefaultExtension: TEdit;
-    FEMakeSkel: TFileNameEdit;
-    FEfpdoc: TFileNameEdit;
-    GroupBox1: TGroupBox;
-    GroupBox2: TGroupBox;
-    LFEMakeskel: TLabel;
-    LFEfpdoc: TLabel;
-    LEDefaultExtension: TLabel;
-    LEBackupExtension: TLabel;
-    LEMaxMRU: TLabel;
-    PageControl1: TPageControl;
-    SEMaxRecentUsed: TSpinEdit;
-    tabGeneral: TTabSheet;
-    tabDesktop: TTabSheet;
-    procedure FormClose(Sender: TObject; var {%H-}CloseAction: TCloseAction);
-    procedure FormCreate(Sender: TObject);
-    procedure OptionsFormShow(Sender: TObject);
-  private
-    { private declarations }
-  public
-    { public declarations }
-    procedure OptionsToForm;
-    procedure FormToOptions;
-  end;
+    TOptionsForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        CBConfirmDelete : TCheckBox
+        CBCreateBackup : TCheckBox
+        CBSkipEmptyNodes : TCheckBox
+        CBShowHints : TCheckBox
+        CBStartMaximized : TCheckBox
+        CBReopenLast : TCheckBox
+        EBackupExtension : TEdit
+        EDefaultExtension : TEdit
+        FEMakeSkel : TFileNameEdit
+        FEfpdoc : TFileNameEdit
+        GroupBox1 : TGroupBox
+        GroupBox2 : TGroupBox
+        LFEMakeskel : TLabel
+        LFEfpdoc : TLabel
+        LEDefaultExtension : TLabel
+        LEBackupExtension : TLabel
+        LEMaxMRU : TLabel
+        PageControl1 : TPageControl
+        SEMaxRecentUsed : TSpinEdit
+        tabGeneral : TTabSheet
+        tabDesktop : TTabSheet
+        procedure FormClose ( Sender : TObject ; var {%H-} CloseAction : TCloseAction )
+        procedure FormCreate ( Sender : TObject )
+        procedure OptionsFormShow ( Sender : TObject )
+        private
+        { private declarations }
+        public
+        { public declarations }
+        procedure OptionsToForm
+        procedure FormToOptions
 
 implementation
 
-uses LazDEOpts, LazDEMsg;
+uses LazDEOpts , LazDEMsg
 
 {$R *.lfm}
 
 { TOptionsForm }
 
-procedure TOptionsForm.OptionsFormShow(Sender: TObject);
-begin
-  OptionsToForm;
-end;
+procedure TOptionsForm . OptionsFormShow ( Sender : TObject ):
+    OptionsToForm
 
-procedure TOptionsForm.FormClose(Sender: TObject; var CloseAction: TCloseAction);
-begin
-  if ModalResult = mrOk then
-    FormToOptions;
-end;
+procedure TOptionsForm . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    if ModalResult = mrOk then:
+        FormToOptions
 
-procedure TOptionsForm.FormCreate(Sender: TObject);
-begin
-  Caption:=sOptDlgOptions;
-  tabGeneral.Caption:=sOptDlgGeneral;
-  tabDesktop.Caption:=sOptDlgDesktop;
-  CBShowHints.Caption:=sOptDlgShowHints;
-  CBConfirmDelete.Caption:=sOptDlgConfirmDeletes;
-  CBCreateBackup.Caption:=sOptDlgCreateBackups;
-  CBSkipEmptyNodes.Caption:=sOptDlgSkipEmptyNodes;
-  CBStartMaximized.Caption:=sOptDlgStartMaximized;
-  CBReopenLast.Caption:=sOptDlgReopenLastFile;
-  LEDefaultExtension.Caption:=sOptDlgDefaultExtension;
-  LEBackupExtension.Caption:=sOptDlgBackupExtension;
-  LEMaxMRU.Caption:=sOptDlgMaxRecentUsed;
-  LFEMakeskel.Caption:=sOptDlgMakeskelProgram;
-  LFEfpdoc.Caption:=sOptDlgFpdocProgram;
-end;
+procedure TOptionsForm . FormCreate ( Sender : TObject ):
+    Caption := sOptDlgOptions
+    tabGeneral . Caption := sOptDlgGeneral
+    tabDesktop . Caption := sOptDlgDesktop
+    CBShowHints . Caption := sOptDlgShowHints
+    CBConfirmDelete . Caption := sOptDlgConfirmDeletes
+    CBCreateBackup . Caption := sOptDlgCreateBackups
+    CBSkipEmptyNodes . Caption := sOptDlgSkipEmptyNodes
+    CBStartMaximized . Caption := sOptDlgStartMaximized
+    CBReopenLast . Caption := sOptDlgReopenLastFile
+    LEDefaultExtension . Caption := sOptDlgDefaultExtension
+    LEBackupExtension . Caption := sOptDlgBackupExtension
+    LEMaxMRU . Caption := sOptDlgMaxRecentUsed
+    LFEMakeskel . Caption := sOptDlgMakeskelProgram
+    LFEfpdoc . Caption := sOptDlgFpdocProgram
 
-procedure TOptionsForm.optionstoform;
-begin
-  CBCreateBackup.Checked:=CreateBackup;
-  CBSkipEmptyNodes.Checked:=SkipEmptyNodes;
-  CBConfirmDelete.Checked:=ConfirmDelete;
-  EBackupExtension.Text:=BackupExtension;
-  EDefaultExtension.Text:=DefaultExtension;
-  SEMaxRecentUsed.Text:=IntToStr(MaxRecentUsed);
-  FEMakeskel.Text:=cmdMakeSkel;
-  FEFPDoc.Text:=cmdfpdoc;
-  CBShowHints.Checked:=ShowHelpHints;
-  CBStartMaximized.Checked := StartMaximized;
-  CBReopenLast.Checked := ReopenLast;
-end;
+procedure TOptionsForm . optionstoform:
+    CBCreateBackup . Checked := CreateBackup
+    CBSkipEmptyNodes . Checked := SkipEmptyNodes
+    CBConfirmDelete . Checked := ConfirmDelete
+    EBackupExtension . Text := BackupExtension
+    EDefaultExtension . Text := DefaultExtension
+    SEMaxRecentUsed . Text := IntToStr ( MaxRecentUsed )
+    FEMakeskel . Text := cmdMakeSkel
+    FEFPDoc . Text := cmdfpdoc
+    CBShowHints . Checked := ShowHelpHints
+    CBStartMaximized . Checked := StartMaximized
+    CBReopenLast . Checked := ReopenLast
 
-procedure TOptionsForm.FormToOptions;
-begin
-  CreateBackup:=CBCreateBackup.Checked;
-  SkipEmptyNodes:=CBSkipEmptyNodes.Checked;
-  ConfirmDelete:=CBConfirmDelete.Checked;
-  BackupExtension:=EBackupExtension.Text;
-  DefaultExtension:=EDefaultExtension.Text;
-  MaxRecentUsed:=StrToIntDef(SEMaxRecentUsed.Text,0);
-  cmdMakeSkel:=FEMakeskel.Text;
-  cmdfpdoc:=FEFPDoc.Text;
-  ShowHelpHints:=CBShowHints.Checked;
-  StartMaximized := CBStartMaximized.Checked;
-  ReopenLast := CBReopenLast.Checked;
-  SaveOptions;
-end;
+procedure TOptionsForm . FormToOptions:
+    CreateBackup := CBCreateBackup . Checked
+    SkipEmptyNodes := CBSkipEmptyNodes . Checked
+    ConfirmDelete := CBConfirmDelete . Checked
+    BackupExtension := EBackupExtension . Text
+    DefaultExtension := EDefaultExtension . Text
+    MaxRecentUsed := StrToIntDef ( SEMaxRecentUsed . Text , 0 )
+    cmdMakeSkel := FEMakeskel . Text
+    cmdfpdoc := FEFPDoc . Text
+    ShowHelpHints := CBShowHints . Checked
+    StartMaximized := CBStartMaximized . Checked
+    ReopenLast := CBReopenLast . Checked
+    SaveOptions
 
 end.
-
-

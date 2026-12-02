@@ -1,6 +1,7 @@
-unit LazSynEditMouseCmdsTypes;
+unit LazSynEditMouseCmdsTypes
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
@@ -11,9 +12,8 @@ interface
 *)
 
 type
-  TSynMouseButton = (mbLeft, mbRight, mbMiddle, mbExtra1, mbExtra2, mbWheelUp, mbWheelDown, mbWheelLeft, mbWheelRight);
+    TSynMouseButton = ( mbLeft , mbRight , mbMiddle , mbExtra1 , mbExtra2 , mbWheelUp , mbWheelDown , mbWheelLeft , mbWheelRight )
 
 implementation
 
 end.
-

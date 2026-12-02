@@ -1,547 +1,453 @@
-unit TTestDebuggerClasses;
+unit TTestDebuggerClasses
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, DbgIntfDebuggerBase, IdeDebuggerWatchValueIntf,
-  IdeDebuggerBase, Debugger, IdeDebuggerWatchResult, LazDebuggerIntf,
-  LazDebuggerIntfBaseTypes, LazDebuggerValueConverter, LazDebuggerTemplate;
+uses Classes , SysUtils , DbgIntfDebuggerBase , IdeDebuggerWatchValueIntf , IdeDebuggerBase , Debugger , IdeDebuggerWatchResult , LazDebuggerIntf , LazDebuggerIntfBaseTypes , LazDebuggerValueConverter , LazDebuggerTemplate
 
 type
 
-  { TTestCallStack }
+    { TTestCallStack }
 
-  TTestCallStack = class(TCallStackBase)
-  private
-    FList: TList;
-  protected
-    procedure Clear; virtual;
-    function  GetCount: Integer; override;
-    function  GetEntryBase(AIndex: Integer): TCallStackEntry; override;
-    //function  GetEntry(AIndex: Integer): TIdeCallStackEntry; virtual;
-//    procedure AddEntry(AnEntry: TIdeCallStackEntry); virtual; // must be added in correct order
-//    procedure AssignEntriesTo(AnOther: TTestCallStack); virtual;
-//  public
-//    procedure SetCountValidity({%H-}AValidity: TDebuggerDataState); override;
-//    procedure SetHasAtLeastCountInfo({%H-}AValidity: TDebuggerDataState; {%H-}AMinCount: Integer = - 1);  override;
-//    procedure SetCurrentValidity({%H-}AValidity: TDebuggerDataState); override;
-  public
-    constructor Create;
-    destructor Destroy; override;
-//    procedure Assign(AnOther: TCallStackBase); override;
-//    procedure PrepareRange({%H-}AIndex, {%H-}ACount: Integer); override;
-//    procedure ChangeCurrentIndex(ANewIndex: Integer); virtual;
-//    function HasAtLeastCount(ARequiredMinCount: Integer): TNullableBool; virtual; // Can be faster than getting the full count
-//    function CountLimited(ALimit: Integer): Integer; override;
-//    property Entries[AIndex: Integer]: TIdeCallStackEntry read GetEntry;
-  end;
+    TTestCallStack = class ( TCallStackBase ):
+        private
+        FList : TList
+        protected
+        procedure Clear; virtual;
+        function GetCount : Integer; override;
+        //function  GetEntry(AIndex: Integer): TIdeCallStackEntry; virtual;
+        //    procedure AddEntry(AnEntry: TIdeCallStackEntry); virtual; // must be added in correct order
+        //    procedure AssignEntriesTo(AnOther: TTestCallStack); virtual;
+        //  public
+        //    procedure SetCountValidity({%H-}AValidity: TDebuggerDataState); override;
+        //    procedure SetHasAtLeastCountInfo({%H-}AValidity: TDebuggerDataState; {%H-}AMinCount: Integer = - 1);  override;
+        //    procedure SetCurrentValidity({%H-}AValidity: TDebuggerDataState); override;
+        function GetEntryBase ( AIndex : Integer ) : TCallStackEntry; override;
+        public
+        constructor Create
+        //    procedure Assign(AnOther: TCallStackBase); override;
+        //    procedure PrepareRange({%H-}AIndex, {%H-}ACount: Integer); override;
+        //    procedure ChangeCurrentIndex(ANewIndex: Integer); virtual;
+        //    function HasAtLeastCount(ARequiredMinCount: Integer): TNullableBool; virtual; // Can be faster than getting the full count
+        //    function CountLimited(ALimit: Integer): Integer; override;
+        //    property Entries[AIndex: Integer]: TIdeCallStackEntry read GetEntry;
+        destructor Destroy; override;
 
-  { TTestCallStackList }
+    { TTestCallStackList }
 
-  TTestCallStackList = class(TCallStackList)
-  protected
-    function NewEntryForThread(const AThreadId: Integer): TCallStackBase; override;
-  end;
+    TTestCallStackList = class ( TCallStackList ):
+        protected
+        function NewEntryForThread ( const AThreadId : Integer ) : TCallStackBase; override;
 
-  { TTestCallStackMonitor }
+    { TTestCallStackMonitor }
 
-  TTestCallStackMonitor = class(TCallStackMonitor)
-  protected
-    function CreateCallStackList: TCallStackList; override;
-  end;
+    TTestCallStackMonitor = class ( TCallStackMonitor ):
+        protected
+        function CreateCallStackList : TCallStackList; override;
 
-  TTestThreadsMonitor = class;
-  { TTestThreads }
+    TTestThreadsMonitor = class
+    { TTestThreads }
 
-  TTestThreads = class(TThreads)
-  private
-    FMonitor: TTestThreadsMonitor;
-    FDataValidity: TDebuggerDataState;
-  public
-    constructor Create;
-    function  Count: Integer; override;
-    procedure Clear; override;
-    procedure SetValidity(AValidity: TDebuggerDataState); override;
-    property DataValidity: TDebuggerDataState read FDataValidity;
-  end;
+    TTestThreads = class ( TThreads ):
+        private
+        FMonitor : TTestThreadsMonitor
+        FDataValidity : TDebuggerDataState
+        public
+        constructor Create
+        function Count : Integer; override;
+        procedure Clear; override;
+        procedure SetValidity ( AValidity : TDebuggerDataState ); override;
+        property DataValidity : TDebuggerDataState read FDataValidity
 
-  { TTestThreadsMonitor }
+    { TTestThreadsMonitor }
 
-  TTestThreadsMonitor = class(TThreadsMonitor)
-  protected
-    procedure DoStateEnterPause; override;
-    function CreateThreads: TThreads; override;
-    procedure RequestData;
-  end;
+    TTestThreadsMonitor = class ( TThreadsMonitor ):
+        protected
+        procedure DoStateEnterPause; override;
+        function CreateThreads : TThreads; override;
+        procedure RequestData
 
-  { TTestWatchValue }
+    { TTestWatchValue }
 
-  TTestWatchValue = class(specialize TDbgDataRequestTemplateBase<TWatchValue, IDbgWatchValueIntf>, IDbgWatchValueIntf)
-  private
-    FCurrentResData: TCurrentResData;
-    FUpdateCount: Integer;
-  protected
-    (* IDbgWatchValueIntf *)
-    procedure BeginUpdate; reintroduce;
-    procedure EndUpdate; reintroduce;
-    function ResData: IDbgWatchDataIntf;
-    function GetDbgValConverter: ILazDbgValueConvertSelectorIntf;
-  protected
-    procedure RequestData;
-    function GetTypeInfo: TDBGType; override;
-    function GetValidity: TDebuggerDataState; override;
-    function GetValue: String; override;
-  public
-    constructor Create(AOwnerWatch: TWatch;
-                       const AThreadId: Integer;
-                       const AStackFrame: Integer
-                      );
-    constructor Create(AOwnerWatch: TWatch); override;
-    destructor Destroy; override;
-  end;
+    TTestWatchValue = class ( specialize TDbgDataRequestTemplateBase < TWatchValue , IDbgWatchValueIntf > , IDbgWatchValueIntf ):
+        private
+        FCurrentResData : TCurrentResData
+        FUpdateCount : Integer
+        protected
+        (* IDbgWatchValueIntf *)
+        procedure BeginUpdate; reintroduce;
+        procedure EndUpdate; reintroduce;
+        function ResData : IDbgWatchDataIntf
+        function GetDbgValConverter : ILazDbgValueConvertSelectorIntf
+        protected
+        procedure RequestData
+        function GetTypeInfo : TDBGType; override;
+        function GetValidity : TDebuggerDataState; override;
+        function GetValue : String; override;
+        public
+        constructor Create ( AOwnerWatch : TWatch ; const AThreadId : Integer ; const AStackFrame : Integer )
+        constructor Create ( AOwnerWatch : TWatch ); override;
+        destructor Destroy; override;
 
-  { TTestWatchValueList }
+    { TTestWatchValueList }
 
-  TTestWatchValueList = class(TWatchValueList)
-  protected
-    function CreateEntry(const {%H-}AThreadId: Integer; const {%H-}AStackFrame: Integer): TWatchValue; override;
-  end;
+    TTestWatchValueList = class ( TWatchValueList ):
+        protected
+        function CreateEntry ( const {%H-} AThreadId : Integer ; const {%H-} AStackFrame : Integer ) : TWatchValue; override;
 
-  { TTestWatch }
+    { TTestWatch }
 
-  TTestWatch = class(TWatch)
-    function CreateValueList: TWatchValueList; override;
-    procedure RequestData(AWatchValue: TTestWatchValue);
-  public
-  end;
+    TTestWatch = class ( TWatch ):
+        function CreateValueList : TWatchValueList; override;
+        procedure RequestData ( AWatchValue : TTestWatchValue )
+        public
 
-  TTestWatchesMonitor = class;
-  { TTestWatches }
+    TTestWatchesMonitor = class
+    { TTestWatches }
 
-  TTestWatches = class(TWatches)
-  protected
-    FMonitor: TTestWatchesMonitor;
-    function WatchClass: TWatchClass; override;
-    procedure RequestData(AWatchValue: TTestWatchValue);
-  end;
+    TTestWatches = class ( TWatches ):
+        protected
+        FMonitor : TTestWatchesMonitor
+        function WatchClass : TWatchClass; override;
+        procedure RequestData ( AWatchValue : TTestWatchValue )
 
-  { TTestWatchesMonitor }
+    { TTestWatchesMonitor }
 
-  TTestWatchesMonitor = class(TWatchesMonitor)
-  private
-    FWatches: TWatches;
-  protected
-    procedure DoStateChangeEx(const AOldState, ANewState: TDBGState); override;
-    procedure RequestData(AWatchValue: TTestWatchValue);
-    function CreateWatches: TWatches;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    property Watches: TWatches read FWatches;
-  end;
+    TTestWatchesMonitor = class ( TWatchesMonitor ):
+        private
+        FWatches : TWatches
+        protected
+        procedure DoStateChangeEx ( const AOldState , ANewState : TDBGState ); override;
+        procedure RequestData ( AWatchValue : TTestWatchValue )
+        function CreateWatches : TWatches
+        public
+        constructor Create
+        destructor Destroy; override;
+        property Watches : TWatches read FWatches
 
-  TTestRegistersMonitor = class;
-  { TTestRegisters }
+    TTestRegistersMonitor = class
+    { TTestRegisters }
 
-  TTestRegisters = class(TRegisters)
-  private
-    FMonitor: TTestRegistersMonitor;
-  protected
-    procedure DoDataValidityChanged(AnOldValidity: TDebuggerDataState); override;
-  public
-    function Count: Integer; reintroduce; override;
-  end;
+    TTestRegisters = class ( TRegisters ):
+        private
+        FMonitor : TTestRegistersMonitor
+        protected
+        procedure DoDataValidityChanged ( AnOldValidity : TDebuggerDataState ); override;
+        public
+        function Count : Integer; reintroduce; override;
 
-  { TTEstRegistersList }
+    { TTEstRegistersList }
 
-  TTestRegistersList = class(TRegistersList)
-  private
-    FMonitor: TTestRegistersMonitor;
-  protected
-    function CreateEntry(AThreadId, AStackFrame: Integer): TRegisters; override;
-  end;
+    TTestRegistersList = class ( TRegistersList ):
+        private
+        FMonitor : TTestRegistersMonitor
+        protected
+        function CreateEntry ( AThreadId , AStackFrame : Integer ) : TRegisters; override;
 
-  { TTestRegistersMonitor }
+    { TTestRegistersMonitor }
 
-  TTestRegistersMonitor = class(TRegistersMonitor)
-  protected
-    function CreateRegistersList: TRegistersList; override;
-    procedure RequestData(ARegisters: TRegisters);
-    procedure DoStateEnterPause; override;
-    procedure DoStateLeavePause; override;
-  end;
+    TTestRegistersMonitor = class ( TRegistersMonitor ):
+        protected
+        function CreateRegistersList : TRegistersList; override;
+        procedure RequestData ( ARegisters : TRegisters )
+        procedure DoStateEnterPause; override;
+        procedure DoStateLeavePause; override;
 
 implementation
 
 { TTestCallStack }
 
-procedure TTestCallStack.Clear;
-var
-  i: Integer;
-begin
-  for i := 0 to FList.Count - 1 do
-    TObject(FList[i]).Free;
-  FList.Clear;
-end;
+procedure TTestCallStack . Clear:
+    var
+        i : Integer
+    for i := 0 to FList . Count - 1 do:
+        TObject ( FList [ i ] ) . Free
+    FList . Clear
 
-function TTestCallStack.GetCount: Integer;
-begin
-  Result := FList.Count;
-end;
+function TTestCallStack . GetCount : Integer:
+    Result := FList . Count
 
-function TTestCallStack.GetEntryBase(AIndex: Integer): TCallStackEntry;
-begin
-  Result := TCallStackEntry(FList[AIndex]);
-end;
+function TTestCallStack . GetEntryBase ( AIndex : Integer ) : TCallStackEntry:
+    Result := TCallStackEntry ( FList [ AIndex ] )
 
-constructor TTestCallStack.Create;
-begin
-  FList := TList.Create;
-  inherited Create;
-end;
+constructor TTestCallStack . Create:
+    FList := TList . Create
+    inherited Create
 
-destructor TTestCallStack.Destroy;
-begin
-  inherited Destroy;
-  Clear;
-  FreeAndNil(FList);
-end;
+destructor TTestCallStack . Destroy:
+    inherited Destroy
+    Clear
+    FreeAndNil ( FList )
 
 { TTestThreads }
 
-constructor TTestThreads.Create;
-begin
-  inherited Create;
-  FDataValidity := ddsUnknown;
-end;
+constructor TTestThreads . Create:
+    inherited Create
+    FDataValidity := ddsUnknown
 
-function TTestThreads.Count: Integer;
-begin
-  if (FDataValidity = ddsUnknown) then begin
-    FDataValidity := ddsRequested;
-    FMonitor.RequestData;
-  end;
+function TTestThreads . Count : Integer:
+    if ( FDataValidity = ddsUnknown ) then:
+        FDataValidity := ddsRequested
+        FMonitor . RequestData
 
-  Result := inherited Count;
-end;
+    Result := inherited Count
 
-procedure TTestThreads.Clear;
-begin
-  FDataValidity := ddsUnknown;
-  inherited Clear;
-end;
+procedure TTestThreads . Clear:
+    FDataValidity := ddsUnknown
+    inherited Clear
 
-procedure TTestThreads.SetValidity(AValidity: TDebuggerDataState);
-begin
-  if FDataValidity = AValidity then exit;
-  FDataValidity := AValidity;
-  if FDataValidity = ddsUnknown then Clear;
-end;
+procedure TTestThreads . SetValidity ( AValidity : TDebuggerDataState ):
+    if FDataValidity = AValidity then:
+        exit
+    FDataValidity := AValidity
+    if FDataValidity = ddsUnknown then:
+        Clear
 
 { TTestThreadsMonitor }
 
-procedure TTestThreadsMonitor.DoStateEnterPause;
-begin
-  inherited DoStateEnterPause;
-  TTestThreads(Threads).SetValidity(ddsUnknown);
-end;
+procedure TTestThreadsMonitor . DoStateEnterPause:
+    inherited DoStateEnterPause
+    TTestThreads ( Threads ) . SetValidity ( ddsUnknown )
 
-function TTestThreadsMonitor.CreateThreads: TThreads;
-begin
-  Result := TTestThreads.Create;
-  TTestThreads(Result).FMonitor := Self;
-end;
+function TTestThreadsMonitor . CreateThreads : TThreads:
+    Result := TTestThreads . Create
+    TTestThreads ( Result ) . FMonitor := Self
 
-procedure TTestThreadsMonitor.RequestData;
-begin
-  if Supplier <> nil
-  then Supplier.RequestMasterData;
-end;
+procedure TTestThreadsMonitor . RequestData:
+    if Supplier <> nil then:
+        Supplier . RequestMasterData
 
 { TTestRegistersMonitor }
 
-function TTestRegistersMonitor.CreateRegistersList: TRegistersList;
-begin
-  Result := TTestRegistersList.Create;
-  TTestRegistersList(Result).FMonitor := Self;
-end;
+function TTestRegistersMonitor . CreateRegistersList : TRegistersList:
+    Result := TTestRegistersList . Create
+    TTestRegistersList ( Result ) . FMonitor := Self
 
-procedure TTestRegistersMonitor.RequestData(ARegisters: TRegisters);
-begin
-  if Supplier <> nil
-  then Supplier.RequestData(ARegisters)
-  else ARegisters.DataValidity := ddsInvalid;
-end;
+procedure TTestRegistersMonitor . RequestData ( ARegisters : TRegisters ):
+    if Supplier <> nil then:
+        Supplier . RequestData ( ARegisters )
+    else:
+        ARegisters . DataValidity := ddsInvalid
 
-procedure TTestRegistersMonitor.DoStateEnterPause;
-begin
-  inherited DoStateEnterPause;
-  RegistersList.Clear;
-end;
+procedure TTestRegistersMonitor . DoStateEnterPause:
+    inherited DoStateEnterPause
+    RegistersList . Clear
 
-procedure TTestRegistersMonitor.DoStateLeavePause;
-begin
-  inherited DoStateLeavePause;
-  RegistersList.Clear;
-end;
+procedure TTestRegistersMonitor . DoStateLeavePause:
+    inherited DoStateLeavePause
+    RegistersList . Clear
 
 { TTEstRegistersList }
 
-function TTestRegistersList.CreateEntry(AThreadId, AStackFrame: Integer): TRegisters;
-begin
-  Result := TTestRegisters.Create(AThreadId, AStackFrame);
-  TTestRegisters(Result).FMonitor := FMonitor;
-end;
+function TTestRegistersList . CreateEntry ( AThreadId , AStackFrame : Integer ) : TRegisters:
+    Result := TTestRegisters . Create ( AThreadId , AStackFrame )
+    TTestRegisters ( Result ) . FMonitor := FMonitor
 
 { TTestRegisters }
 
-procedure TTestRegisters.DoDataValidityChanged(AnOldValidity: TDebuggerDataState);
-begin
-  inherited DoDataValidityChanged(AnOldValidity);
-end;
+procedure TTestRegisters . DoDataValidityChanged ( AnOldValidity : TDebuggerDataState ):
+    inherited DoDataValidityChanged ( AnOldValidity )
 
-function TTestRegisters.Count: Integer;
-begin
-  case DataValidity of
-    ddsUnknown:   begin
-        AddReference;
-        try
-          Result := 0;
-          DataValidity := ddsRequested;
-          FMonitor.RequestData(Self);  // Locals can be cleared, if debugger is "run" again
-          if DataValidity = ddsValid then Result := inherited Count();
-        finally
-          ReleaseReference;
-        end;
-      end;
-    ddsRequested, ddsEvaluating: Result := 0;
-    ddsValid:                    Result := inherited Count;
-    ddsInvalid, ddsError:        Result := 0;
-  end;
-end;
+function TTestRegisters . Count : Integer:
+    case DataValidity of:
+        ddsUnknown:
+            AddReference
+            try:
+                Result := 0
+                DataValidity := ddsRequested
+                FMonitor . RequestData ( Self )
+                // Locals can be cleared, if debugger is "run" again
+                if DataValidity = ddsValid then:
+                    Result := inherited Count ( )
+            finally:
+                ReleaseReference
+        ddsRequested , ddsEvaluating:
+            Result := 0
+        ddsValid:
+            Result := inherited Count
+        ddsInvalid , ddsError:
+            Result := 0
 
 { TTestWatches }
 
-function TTestWatches.WatchClass: TWatchClass;
-begin
-  Result := TTestWatch;
-end;
+function TTestWatches . WatchClass : TWatchClass:
+    Result := TTestWatch
 
-procedure TTestWatches.RequestData(AWatchValue: TTestWatchValue);
-begin
-  TTestWatchesMonitor(FMonitor).RequestData(AWatchValue);
-end;
+procedure TTestWatches . RequestData ( AWatchValue : TTestWatchValue ):
+    TTestWatchesMonitor ( FMonitor ) . RequestData ( AWatchValue )
 
 { TTestWatchesMonitor }
 
-procedure TTestWatchesMonitor.DoStateChangeEx(const AOldState, ANewState: TDBGState);
-begin
-  inherited DoStateChangeEx(AOldState, ANewState);
-  if ANewState <> dsError then
-    Watches.ClearValues;
-end;
+procedure TTestWatchesMonitor . DoStateChangeEx ( const AOldState , ANewState : TDBGState ):
+    inherited DoStateChangeEx ( AOldState , ANewState )
+    if ANewState <> dsError then:
+        Watches . ClearValues
 
-procedure TTestWatchesMonitor.RequestData(AWatchValue: TTestWatchValue);
-begin
-  if Supplier <> nil
-  then Supplier.RequestData(AWatchValue)
-  else AWatchValue.Validity := ddsInvalid;
-end;
+procedure TTestWatchesMonitor . RequestData ( AWatchValue : TTestWatchValue ):
+    if Supplier <> nil then:
+        Supplier . RequestData ( AWatchValue )
+    else:
+        AWatchValue . Validity := ddsInvalid
 
-function TTestWatchesMonitor.CreateWatches: TWatches;
-begin
-  Result := TTestWatches.Create;
-  TTestWatches(Result).FMonitor := Self;
-end;
+function TTestWatchesMonitor . CreateWatches : TWatches:
+    Result := TTestWatches . Create
+    TTestWatches ( Result ) . FMonitor := Self
 
-constructor TTestWatchesMonitor.Create;
-begin
-  inherited Create;
-  FWatches := CreateWatches;
-end;
+constructor TTestWatchesMonitor . Create:
+    inherited Create
+    FWatches := CreateWatches
 
-destructor TTestWatchesMonitor.Destroy;
-begin
-  inherited Destroy;
-  FreeAndNil(FWatches);
-end;
+destructor TTestWatchesMonitor . Destroy:
+    inherited Destroy
+    FreeAndNil ( FWatches )
 
 { TTestWatchValue }
 
-procedure TTestWatchValue.BeginUpdate;
-begin
-  AddReference;
-  inc(FUpdateCount);
-end;
+procedure TTestWatchValue . BeginUpdate:
+    AddReference
+    inc ( FUpdateCount )
 
-procedure TTestWatchValue.EndUpdate;
-var
-  NewValid: TDebuggerDataState;
-begin
-  //assert(Validity = ddsRequested, 'TCurrentWatchValue.EndUpdate: Validity = ddsRequested');
-  dec(FUpdateCount);
-  if (FUpdateCount = 0) then begin
-    NewValid := ddsValid;
+procedure TTestWatchValue . EndUpdate:
+    var
+        NewValid : TDebuggerDataState
+    //assert(Validity = ddsRequested, 'TCurrentWatchValue.EndUpdate: Validity = ddsRequested');
+    dec ( FUpdateCount )
+    if ( FUpdateCount = 0 ) then:
+        NewValid := ddsValid
 
-    FCurrentResData := FCurrentResData.RootResultData;
-    if (FCurrentResData <> nil) and (FCurrentResData.NewResultData <> nil) then begin
-      FCurrentResData.Done;
-      SetResultData(FCurrentResData.NewResultData);
+        FCurrentResData := FCurrentResData . RootResultData
+        if ( FCurrentResData <> nil ) and ( FCurrentResData . NewResultData <> nil ) then:
+            FCurrentResData . Done
+            SetResultData ( FCurrentResData . NewResultData )
 
-      if ResultData.ValueKind = rdkError then
-        NewValid := ddsError;
+            if ResultData . ValueKind = rdkError then:
+                NewValid := ddsError
 
-      FreeAndNil(FCurrentResData);
-    end
-    else
-      NewValid := ddsInvalid;
+            FreeAndNil ( FCurrentResData )
+        else:
+            NewValid := ddsInvalid
 
-    if Validity = ddsRequested then
-      SetValidity(NewValid)
-    else
-      DoDataValidityChanged(ddsRequested);
-  end;
-  ReleaseReference; // Last statemnet, may call Destroy
-end;
+        if Validity = ddsRequested then:
+            SetValidity ( NewValid )
+        else:
+            DoDataValidityChanged ( ddsRequested )
+    ReleaseReference
+    // Last statemnet, may call Destroy
 
-function TTestWatchValue.ResData: IDbgWatchDataIntf;
-begin
-  if FCurrentResData = nil then
-    FCurrentResData := TCurrentResData.Create;
-  Result := FCurrentResData;
-end;
+function TTestWatchValue . ResData : IDbgWatchDataIntf:
+    if FCurrentResData = nil then:
+        FCurrentResData := TCurrentResData . Create
+    Result := FCurrentResData
 
-function TTestWatchValue.GetDbgValConverter: ILazDbgValueConvertSelectorIntf;
-begin
-  Result := nil;
-end;
+function TTestWatchValue . GetDbgValConverter : ILazDbgValueConvertSelectorIntf:
+    Result := nil
 
-procedure TTestWatchValue.RequestData;
-begin
-  TTestWatch(Watch).RequestData(self);
-end;
+procedure TTestWatchValue . RequestData:
+    TTestWatch ( Watch ) . RequestData ( self )
 
-function TTestWatchValue.GetTypeInfo: TDBGType;
-var
-  i: Integer;
-begin
-  Result := nil;
-  if not Watch.Enabled then
-    exit;
-  i := DbgStateChangeCounter;  // workaround for state changes during TWatchValue.GetValue
-  if Validity = ddsUnknown then begin
-    Validity := ddsRequested;
-    RequestData;
-    if i <> DbgStateChangeCounter then exit;
-  end;
-  case Validity of
-    ddsRequested,
-    ddsEvaluating: Result := nil;
-    ddsValid:      Result := inherited GetTypeInfo;
-    ddsInvalid,
-    ddsError:      Result := nil;
-  end;
-end;
+function TTestWatchValue . GetTypeInfo : TDBGType:
+    var
+        i : Integer
+    Result := nil
+    if not Watch . Enabled then:
+        exit
+    i := DbgStateChangeCounter
+    // workaround for state changes during TWatchValue.GetValue
+    if Validity = ddsUnknown then:
+        Validity := ddsRequested
+        RequestData
+        if i <> DbgStateChangeCounter then:
+            exit
+    case Validity of:
+        ddsRequested , ddsEvaluating:
+            Result := nil
+        ddsValid:
+            Result := inherited GetTypeInfo
+        ddsInvalid , ddsError:
+            Result := nil
 
-function TTestWatchValue.GetValidity: TDebuggerDataState;
-begin
-  if FUpdateCount > 0 then
-    Result := ddsRequested  // prevent reading FValue
-  else
-    Result := inherited GetValidity;
-end;
+function TTestWatchValue . GetValidity : TDebuggerDataState:
+    if FUpdateCount > 0 then:
+        Result := ddsRequested
+    // prevent reading FValue
+    else:
+        Result := inherited GetValidity
 
-function TTestWatchValue.GetValue: String;
-var
-  i: Integer;
-begin
-  if not Watch.Enabled then begin
-    Result := '<disabled>';
-    exit;
-  end;
-  i := DbgStateChangeCounter;  // workaround for state changes during TWatchValue.GetValue
-  if Validity = ddsUnknown then begin
-    Result := '<evaluating>';
-    Validity := ddsRequested;
-    RequestData;
-    if i <> DbgStateChangeCounter then exit; // in case the debugger did run.
-    // TODO: The watch can also be deleted by the user
-  end;
-  case Validity of
-    ddsRequested, ddsEvaluating: Result := '<evaluating>';
-    ddsValid:                    Result := inherited GetValue;
-    ddsInvalid:                  Result := '<invalid>';
-    ddsError:                    Result := '<Error: '+ (inherited GetValue) +'>';
-  end;
-end;
+function TTestWatchValue . GetValue : String:
+    var
+        i : Integer
+    if not Watch . Enabled then:
+        Result := '<disabled>'
+        exit
+    i := DbgStateChangeCounter
+    // workaround for state changes during TWatchValue.GetValue
+    if Validity = ddsUnknown then:
+        Result := '<evaluating>'
+        Validity := ddsRequested
+        RequestData
+        if i <> DbgStateChangeCounter then:
+            exit
+        // in case the debugger did run.
+        // TODO: The watch can also be deleted by the user
+    case Validity of:
+        ddsRequested , ddsEvaluating:
+            Result := '<evaluating>'
+        ddsValid:
+            Result := inherited GetValue
+        ddsInvalid:
+            Result := '<invalid>'
+        ddsError:
+            Result := '<Error: ' + ( inherited GetValue ) + '>'
 
-constructor TTestWatchValue.Create(AOwnerWatch: TWatch; const AThreadId: Integer;
-  const AStackFrame: Integer);
-begin
-  inherited Create(AOwnerWatch);
-  Validity := ddsUnknown;
-  FIsMemDump := Watch.DisplayFormat.MemDump;
-  FEvaluateFlags := Watch.EvaluateFlags;
-  FRepeatCount   := Watch.RepeatCount;
-  FThreadId := AThreadId;
-  FStackFrame := AStackFrame;
-end;
+constructor TTestWatchValue . Create ( AOwnerWatch : TWatch ; const AThreadId : Integer ; const AStackFrame : Integer ):
+    inherited Create ( AOwnerWatch )
+    Validity := ddsUnknown
+    FIsMemDump := Watch . DisplayFormat . MemDump
+    FEvaluateFlags := Watch . EvaluateFlags
+    FRepeatCount := Watch . RepeatCount
+    FThreadId := AThreadId
+    FStackFrame := AStackFrame
 
-constructor TTestWatchValue.Create(AOwnerWatch: TWatch);
-begin
-  inherited Create(AOwnerWatch);
-  Validity := ddsUnknown;
-  FIsMemDump := Watch.DisplayFormat.MemDump;
-  FEvaluateFlags := Watch.EvaluateFlags;
-  FRepeatCount   := Watch.RepeatCount;
-end;
+constructor TTestWatchValue . Create ( AOwnerWatch : TWatch ):
+    inherited Create ( AOwnerWatch )
+    Validity := ddsUnknown
+    FIsMemDump := Watch . DisplayFormat . MemDump
+    FEvaluateFlags := Watch . EvaluateFlags
+    FRepeatCount := Watch . RepeatCount
 
-destructor TTestWatchValue.Destroy;
-begin
-  inherited Destroy;
-  DoDestroy;
-end;
+destructor TTestWatchValue . Destroy:
+    inherited Destroy
+    DoDestroy
 
 { TTestWatchValueList }
 
-function TTestWatchValueList.CreateEntry(const AThreadId: Integer;
-  const AStackFrame: Integer): TWatchValue;
-begin
-  Result := TTestWatchValue.Create(Watch, AThreadId, AStackFrame);
-  Add(Result);
-end;
+function TTestWatchValueList . CreateEntry ( const AThreadId : Integer ; const AStackFrame : Integer ) : TWatchValue:
+    Result := TTestWatchValue . Create ( Watch , AThreadId , AStackFrame )
+    Add ( Result )
 
 { TTestWatch }
 
-function TTestWatch.CreateValueList: TWatchValueList;
-begin
-  Result := TTestWatchValueList.Create(Self);
-end;
+function TTestWatch . CreateValueList : TWatchValueList:
+    Result := TTestWatchValueList . Create ( Self )
 
-procedure TTestWatch.RequestData(AWatchValue: TTestWatchValue);
-begin
-  if Collection <> nil
-  then TTestWatches(Collection).RequestData(AWatchValue)
-  else AWatchValue.Validity := ddsInvalid;
-end;
+procedure TTestWatch . RequestData ( AWatchValue : TTestWatchValue ):
+    if Collection <> nil then:
+        TTestWatches ( Collection ) . RequestData ( AWatchValue )
+    else:
+        AWatchValue . Validity := ddsInvalid
 
 { TTestCallStackMonitor }
 
-function TTestCallStackMonitor.CreateCallStackList: TCallStackList;
-begin
-  Result := TTestCallStackList.Create;
-end;
+function TTestCallStackMonitor . CreateCallStackList : TCallStackList:
+    Result := TTestCallStackList . Create
 
 { TTestCallStackList }
 
-function TTestCallStackList.NewEntryForThread(const AThreadId: Integer): TCallStackBase;
-begin
-  Result := TTestCallStack.Create;
-  Result.ThreadId := AThreadId;
-  add(Result);
-end;
+function TTestCallStackList . NewEntryForThread ( const AThreadId : Integer ) : TCallStackBase:
+    Result := TTestCallStack . Create
+    Result . ThreadId := AThreadId
+    add ( Result )
 
 end.
-

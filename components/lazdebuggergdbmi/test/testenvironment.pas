@@ -1,164 +1,138 @@
-unit TestEnvironment;
+unit TestEnvironment
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, fpcunit, testutils, testregistry, TestBase, GDBMIDebugger, LCLProc,
-  DbgIntfDebuggerBase, TestDbgControl, TestDbgTestSuites, TestDbgConfig,
-  TestWatches, TestArgV;
-
+uses SysUtils , fpcunit , testutils , testregistry , TestBase , GDBMIDebugger , LCLProc , DbgIntfDebuggerBase , TestDbgControl , TestDbgTestSuites , TestDbgConfig , TestWatches , TestArgV
 
 type
 
-  { TTestEnvironment }
+    { TTestEnvironment }
 
-  TTestEnvironment = class(TTestArgBase)
-  private
-    FCurLine: Integer;
-  protected
-    //function TestHex(const s: array of string): String; override;
+    TTestEnvironment = class ( TTestArgBase ):
+        private
+        FCurLine : Integer
+        protected
+        //function TestHex(const s: array of string): String; override;
 
-    function TestSourceName: String; override;
-    function TestBreakLine: integer; override;
-  published
-    procedure TestEnvBasic;
-    procedure TestEnvBasicTab;
-    procedure TestEnvBasicQuote;
-    procedure TestEnvUtf1;
-    procedure TestEnvUtf2;
-  end;
+        function TestSourceName : String; override;
+        function TestBreakLine : integer; override;
+        published
+        procedure TestEnvBasic
+        procedure TestEnvBasicTab
+        procedure TestEnvBasicQuote
+        procedure TestEnvUtf1
+        procedure TestEnvUtf2
 
 implementation
 var
-  ControlTestEnvironment, ControlTestEnvironmentBasic, ControlTestEnvironmentTab,
-  ControlTestEnvironmentUtf1, ControlTestEnvironmentUtf2: Pointer;
+    ControlTestEnvironment , ControlTestEnvironmentBasic , ControlTestEnvironmentTab , ControlTestEnvironmentUtf1 , ControlTestEnvironmentUtf2 : Pointer
 
-{ TTestEnvironment }
+    { TTestEnvironment }
 
-//function TTestEnvironment.TestHex(const s: array of string): String;
-//var
-//  w: WideString;
-//  i: Integer;
-//begin
-//  w := '';
-//  for i := 0 to Length(s) - 1 do begin
-//    if w <> '' then w := w + ' ';
-//    w := w + UTF8Decode(s[i]);
-//  end;
-//  Result := TestHex64(w);
-//end;
+    //function TTestEnvironment.TestHex(const s: array of string): String;
+    //var
+    //  w: WideString;
+    //  i: Integer;
+    //begin
+    //  w := '';
+    //  for i := 0 to Length(s) - 1 do begin
+    //    if w <> '' then w := w + ' ';
+    //    w := w + UTF8Decode(s[i]);
+    //  end;
+    //  Result := TestHex64(w);
+    //end;
 
-function TTestEnvironment.TestSourceName: String;
-begin
-  Result := 'EnvPrg.pas';
-end;
+function TTestEnvironment . TestSourceName : String:
+    Result := 'EnvPrg.pas'
 
-function TTestEnvironment.TestBreakLine: integer;
-begin
-  Result := 25;
-end;
+function TTestEnvironment . TestBreakLine : integer:
+    Result := 25
 
-procedure TTestEnvironment.TestEnvBasic;
-var
-  dbg: TGDBMIDebugger;
-begin
-  if not StartTest(ControlTestEnvironmentUtf2, dbg) then
-    exit;
-  if Debugger.HasFlag('no_env') then
-    FIgnoreReason := 'no_env flag';
+procedure TTestEnvironment . TestEnvBasic:
+    var
+        dbg : TGDBMIDebugger
+    if not StartTest ( ControlTestEnvironmentUtf2 , dbg ) then:
+        exit
+    if Debugger . HasFlag ( 'no_env' ) then:
+        FIgnoreReason := 'no_env flag'
 
-  try
-    dbg.Environment.Add('ETEST1=ab123c');
-    RunAndCheckVal(dbg, 'ab123c', ['ab123c']);
-  finally
-    EndTest(dbg);
-  end;
-end;
+    try:
+        dbg . Environment . Add ( 'ETEST1=ab123c' )
+        RunAndCheckVal ( dbg , 'ab123c' , [ 'ab123c' ] )
+    finally:
+        EndTest ( dbg )
 
-procedure TTestEnvironment.TestEnvBasicTab;
-var
-  dbg: TGDBMIDebugger;
-begin
-  if not StartTest(ControlTestEnvironmentTab, dbg) then
-    exit;
-  if Debugger.HasFlag('no_env') then
-    FIgnoreReason := 'no_env flag';
+procedure TTestEnvironment . TestEnvBasicTab:
+    var
+        dbg : TGDBMIDebugger
+    if not StartTest ( ControlTestEnvironmentTab , dbg ) then:
+        exit
+    if Debugger . HasFlag ( 'no_env' ) then:
+        FIgnoreReason := 'no_env flag'
 
-  try
-    dbg.Environment.Add('ETEST1=a'#9'b');
-    RunAndCheckVal(dbg, 'a'#9'b', ['a'#9'b']);
-  finally
-    EndTest(dbg);
-  end;
-end;
+    try:
+        dbg . Environment . Add ( 'ETEST1=a'#9'b' )
+        RunAndCheckVal ( dbg , 'a'#9'b' , [ 'a'#9'b' ] )
+    finally:
+        EndTest ( dbg )
 
-procedure TTestEnvironment.TestEnvBasicQuote;
-var
-  dbg: TGDBMIDebugger;
-begin
-  if not StartTest(ControlTestEnvironmentBasic, dbg) then
-    exit;
-  if Debugger.HasFlag('no_env') then
-    FIgnoreReason := 'no_env flag';
+procedure TTestEnvironment . TestEnvBasicQuote:
+    var
+        dbg : TGDBMIDebugger
+    if not StartTest ( ControlTestEnvironmentBasic , dbg ) then:
+        exit
+    if Debugger . HasFlag ( 'no_env' ) then:
+        FIgnoreReason := 'no_env flag'
 
-  try
-    dbg.Environment.Add('ETEST1=ab123c"'' \" a\b$^!)\''x');
-    RunAndCheckVal(dbg, 'ab123c"'' \" a\b$^!)\''x', ['ab123c"'' \" a\b$^!)\''x']);
-  finally
-    EndTest(dbg);
-  end;
-end;
+    try:
+        dbg . Environment . Add ( 'ETEST1=ab123c"'' \" a\b$^!)\''x' )
+        RunAndCheckVal ( dbg , 'ab123c"'' \" a\b$^!)\''x' , [ 'ab123c"'' \" a\b$^!)\''x' ] )
+    finally:
+        EndTest ( dbg )
 
-procedure TTestEnvironment.TestEnvUtf1;
-var
-  dbg: TGDBMIDebugger;
-begin
-  if not StartTest(ControlTestEnvironmentUtf1, dbg) then
-    exit;
-  if Debugger.HasFlag('no_env') then
-    FIgnoreReason := 'no_env flag';
-  if Compiler.Version < 030000 then
-    FIgnoreReason := FIgnoreReason + 'fpc to old';
+procedure TTestEnvironment . TestEnvUtf1:
+    var
+        dbg : TGDBMIDebugger
+    if not StartTest ( ControlTestEnvironmentUtf1 , dbg ) then:
+        exit
+    if Debugger . HasFlag ( 'no_env' ) then:
+        FIgnoreReason := 'no_env flag'
+    if Compiler . Version < 030000 then:
+        FIgnoreReason := FIgnoreReason + 'fpc to old'
 
-  try
-    dbg.Environment.Add('ETEST1=aäöx');
-    RunAndCheckVal(dbg, 'aäöx', ['aäöx']);
-  finally
-    EndTest(dbg);
-  end;
-end;
+    try:
+        dbg . Environment . Add ( 'ETEST1=aäöx' )
+        RunAndCheckVal ( dbg , 'aäöx' , [ 'aäöx' ] )
+    finally:
+        EndTest ( dbg )
 
-procedure TTestEnvironment.TestEnvUtf2;
-var
-  dbg: TGDBMIDebugger;
-begin
-  if not StartTest(ControlTestEnvironment, dbg) then
-    exit;
-  if Debugger.HasFlag('no_env') then
-    FIgnoreReason := 'no_env flag';
-  if Debugger.HasFlag('no_env_u2') then
-    FIgnoreReason := 'no_env_u2 flag';
-  if Compiler.Version < 030000 then
-    FIgnoreReason := FIgnoreReason + 'fpc to old';
+procedure TTestEnvironment . TestEnvUtf2:
+    var
+        dbg : TGDBMIDebugger
+    if not StartTest ( ControlTestEnvironment , dbg ) then:
+        exit
+    if Debugger . HasFlag ( 'no_env' ) then:
+        FIgnoreReason := 'no_env flag'
+    if Debugger . HasFlag ( 'no_env_u2' ) then:
+        FIgnoreReason := 'no_env_u2 flag'
+    if Compiler . Version < 030000 then:
+        FIgnoreReason := FIgnoreReason + 'fpc to old'
 
-  try
-    dbg.Environment.Add('ETEST1=a b c ä ö 😁 X あｓｆ');
-    RunAndCheckVal(dbg, 'a b c ä ö 😁 X あｓｆ', ['a b c ä ö 😁 X あｓｆ']);
-  finally
-    EndTest(dbg);
-  end;
-end;
-
+    try:
+        dbg . Environment . Add ( 'ETEST1=a b c ä ö 😁 X あｓｆ' )
+        RunAndCheckVal ( dbg , 'a b c ä ö 😁 X あｓｆ' , [ 'a b c ä ö 😁 X あｓｆ' ] )
+    finally:
+        EndTest ( dbg )
 
 initialization
-  RegisterDbgTest(TTestEnvironment);
-  ControlTestEnvironment        := TestControlRegisterTest('TTestEnvironment');
-  ControlTestEnvironmentBasic   := TestControlRegisterTest('TTestEnvironment Basic', ControlTestEnvironment);
-  ControlTestEnvironmentTab     := TestControlRegisterTest('TTestEnvironment Tab', ControlTestEnvironment);
-  ControlTestEnvironmentUtf1    := TestControlRegisterTest('TTestEnvironment Utf1', ControlTestEnvironment);
-  ControlTestEnvironmentUtf2    := TestControlRegisterTest('TTestEnvironment Utf2', ControlTestEnvironment);
+RegisterDbgTest ( TTestEnvironment )
+ControlTestEnvironment := TestControlRegisterTest ( 'TTestEnvironment' )
+ControlTestEnvironmentBasic := TestControlRegisterTest ( 'TTestEnvironment Basic' , ControlTestEnvironment )
+ControlTestEnvironmentTab := TestControlRegisterTest ( 'TTestEnvironment Tab' , ControlTestEnvironment )
+ControlTestEnvironmentUtf1 := TestControlRegisterTest ( 'TTestEnvironment Utf1' , ControlTestEnvironment )
+ControlTestEnvironmentUtf2 := TestControlRegisterTest ( 'TTestEnvironment Utf2' , ControlTestEnvironment )
 
 end.
-

@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit LazDelphi;
+unit LazDelphi
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  LazDelphiReg, delphitool, fradelphioptions, strdelphitool, delphioptions, 
-  fraprojectdelphioptions, LazarusPackageIntf;
+uses LazDelphiReg , delphitool , fradelphioptions , strdelphitool , delphioptions , fraprojectdelphioptions , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('LazDelphiReg', @LazDelphiReg.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'LazDelphiReg' , @ LazDelphiReg . Register )
 
 initialization
-  RegisterPackage('LazDelphi', @Register);
+RegisterPackage ( 'LazDelphi' , @ Register )
 end.

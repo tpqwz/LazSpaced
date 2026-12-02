@@ -21,52 +21,42 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  *}
-unit lr_dotmatrix_dlg;
+unit lr_dotmatrix_dlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  SysUtils,
-  FileUtil,
-  Forms,
-  Controls,
-  Graphics,
-  Dialogs,
-  StdCtrls,
-  Spin,
-  Buttons;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , StdCtrls , Spin , Buttons
 
 type
 
-  { TlrDMDlg }
+    { TlrDMDlg }
 
-  TlrDMDlg = class(TForm)
     // buttons
-    btnOK: TBitBtn;
-    btnCancel: TBitBtn;
-    cboOptionsLineSpacing: TComboBox;
-    lblOptionsLineSpacing: TLabel;
-    lblOptionsLineSpacingCustom: TLabel;
-    // printer
-    lblPrinter: TLabel;
-    cboPrinter: TComboBox;
-    // copie
-    lblCopies: TLabel;
-    edtCopies: TSpinEdit;
-    // page
-    grpOptions: TGroupBox;
-    chkOptionsAutoNewPage: TCheckBox;
-    lblOptionsAutoNewPageLines: TLabel;
-    edtOptionsAutoNewPageLines: TSpinEdit;
-    edtOptionsLineSpacingCustom: TSpinEdit;
-    procedure cboOptionsLineSpacingChange(Sender: TObject);
-  end;
+    TlrDMDlg = class ( TForm ):
+        btnOK : TBitBtn
+        btnCancel : TBitBtn
+        cboOptionsLineSpacing : TComboBox
+        lblOptionsLineSpacing : TLabel
+        lblOptionsLineSpacingCustom : TLabel
+        // printer
+        lblPrinter : TLabel
+        cboPrinter : TComboBox
+        // copie
+        lblCopies : TLabel
+        edtCopies : TSpinEdit
+        // page
+        grpOptions : TGroupBox
+        chkOptionsAutoNewPage : TCheckBox
+        lblOptionsAutoNewPageLines : TLabel
+        edtOptionsAutoNewPageLines : TSpinEdit
+        edtOptionsLineSpacingCustom : TSpinEdit
+        procedure cboOptionsLineSpacingChange ( Sender : TObject )
 
 var
-  lrDMDlg: TlrDMDlg;
+    lrDMDlg : TlrDMDlg
 
 implementation
 
@@ -74,18 +64,11 @@ implementation
 
 { TlrDMDlg }
 
-procedure TlrDMDlg.cboOptionsLineSpacingChange(Sender: TObject);
-begin
-  if (cboOptionsLineSpacing.ItemIndex = 0) then
-  begin
-    edtOptionsLineSpacingCustom.Enabled := True;
-  end
-  else
-  begin
-    edtOptionsLineSpacingCustom.Enabled := False;
-    edtOptionsLineSpacingCustom.Value := 0;
-  end;
-end;
+procedure TlrDMDlg . cboOptionsLineSpacingChange ( Sender : TObject ):
+    if ( cboOptionsLineSpacing . ItemIndex = 0 ) then:
+        edtOptionsLineSpacingCustom . Enabled := True
+    else:
+        edtOptionsLineSpacingCustom . Enabled := False
+        edtOptionsLineSpacingCustom . Value := 0
 
 end.
-

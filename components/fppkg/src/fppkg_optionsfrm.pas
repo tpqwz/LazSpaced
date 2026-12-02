@@ -27,154 +27,139 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit fppkg_optionsfrm;
+unit fppkg_optionsfrm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Forms, Dialogs, ComCtrls, ButtonPanel, StdCtrls, ExtCtrls, Buttons,
-  pkgoptions, pkgglobals;
+uses SysUtils , Forms , Dialogs , ComCtrls , ButtonPanel , StdCtrls , ExtCtrls , Buttons , pkgoptions , pkgglobals
 
 type
-  TPkgColumn = record
-    Name: string;
-    Visible: boolean;
-  end;
+    TPkgColumn = record:
+        Name : string
+        Visible : boolean
 
-  { TPackageManagerOption }
+    { TPackageManagerOption }
 
-  TPackageManagerOption = class(TObject)
-  private
-    FPkgColumnCount: integer;
-    FPkgColumns: array of TPkgColumn;
-    FVerbosity: TLogLevels;
+    TPackageManagerOption = class ( TObject ):
+        private
+        FPkgColumnCount : integer
+        FPkgColumns : array of TPkgColumn
+        FVerbosity : TLogLevels
 
-    function GetPkgColumns(index: integer): TPkgColumn;
-    procedure SetPkgColumnCount(const AValue: integer);
-    procedure SetPkgColumns(index: integer; const AValue: TPkgColumn);
+        function GetPkgColumns ( index : integer ) : TPkgColumn
+        procedure SetPkgColumnCount ( const AValue : integer )
+        procedure SetPkgColumns ( index : integer ; const AValue : TPkgColumn )
 
-    procedure AddPkgColumn(Name: string; Visible: boolean);
-    procedure SetVerbosity(const AValue: TLogLevels);
-  public
+        procedure AddPkgColumn ( Name : string ; Visible : boolean )
+        procedure SetVerbosity ( const AValue : TLogLevels )
+        public
 
-    constructor Create;
-    destructor Destroy; override;
+        constructor Create
+        destructor Destroy; override;
+        property PkgColumns [ index : integer ] : TPkgColumn read GetPkgColumns write SetPkgColumns
+        property PkgColumnCount : integer read FPkgColumnCount write SetPkgColumnCount
+        function PkgColumnByName ( AName : string ) : integer
 
-    property PkgColumns[index: integer]: TPkgColumn read GetPkgColumns write SetPkgColumns;
-    property PkgColumnCount: integer read FPkgColumnCount write SetPkgColumnCount;
-    function PkgColumnByName(AName: string): integer;
+        property Verbosity : TLogLevels read FVerbosity write SetVerbosity
 
-    property Verbosity: TLogLevels read FVerbosity write SetVerbosity;
-  end;
+    { TOptionsForm }
 
-
-  { TOptionsForm }
-
-  TOptionsForm = class(TForm)
-    Button1: TButton;
-    CheckBox5: TCheckBox;
-    CheckBox6: TCheckBox;
-    RemoveFromVisibleColumnsButton: TSpeedButton;
-    VisibleColumnsLabel: TLabel;
-    VisibleColumnsListBox: TListBox;
-    AvailableColumnsLabel: TLabel;
-    AvailableColumnsListBox: TListBox;
-    AddToVisibleColumnsButton: TSpeedButton;
-    lblMiddle: TLabel;
-    UserInterfaceTabSheet: TTabSheet;
-    VerbosityCheckGroup: TCheckGroup;
-    ComboBox1: TComboBox;
-    ComboBox2: TComboBox;
-    CompilerConfigCheckBox2: TCheckBox;
-    CompilerOptionsButton: TButton;
-    ButtonPanel1: TButtonPanel;
-    CheckBox1: TCheckBox;
-    CheckBox2: TCheckBox;
-    CheckBox3: TCheckBox;
-    CheckBox4: TCheckBox;
-    CompilerConfigCheckBox: TCheckBox;
-    CompilerConfigCheckBox1: TCheckBox;
-    CompilerConfigEdit: TEdit;
-    CompilerOptionsButton1: TButton;
-    CompilerOptionsEdit: TEdit;
-    CompilerOptionsEdit1: TEdit;
-    CompilerOptionsGroupBox1: TGroupBox;
-    Edit1: TEdit;
-    GlobalListView: TListView;
-    CompilerListView: TListView;
-    FPMakeListView: TListView;
-    FPMakePageControl: TPageControl;
-    GlobalTabSheet: TTabSheet;
-    CompilerTabSheet: TTabSheet;
-    FPMakeTabSheet: TTabSheet;
-    GroupBox1: TGroupBox;
-    CompilerOptionsGroupBox: TGroupBox;
-    Label1: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    OpenDialog: TOpenDialog;
-    ConfigTabSheet: TTabSheet;
-    TabSheet1: TTabSheet;
-    procedure AddToVisibleColumnsButtonClick(Sender: TObject);
-    procedure Button1Click(Sender: TObject);
-    procedure CancelButtonClick(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-    procedure FormShow(Sender: TObject);
-    procedure OKButtonClick(Sender: TObject);
-    procedure RemoveFromVisibleColumnsButtonClick(Sender: TObject);
-  private
-    procedure SetupColumnVisibility;
-  public
-
-  end; 
+    TOptionsForm = class ( TForm ):
+        Button1 : TButton
+        CheckBox5 : TCheckBox
+        CheckBox6 : TCheckBox
+        RemoveFromVisibleColumnsButton : TSpeedButton
+        VisibleColumnsLabel : TLabel
+        VisibleColumnsListBox : TListBox
+        AvailableColumnsLabel : TLabel
+        AvailableColumnsListBox : TListBox
+        AddToVisibleColumnsButton : TSpeedButton
+        lblMiddle : TLabel
+        UserInterfaceTabSheet : TTabSheet
+        VerbosityCheckGroup : TCheckGroup
+        ComboBox1 : TComboBox
+        ComboBox2 : TComboBox
+        CompilerConfigCheckBox2 : TCheckBox
+        CompilerOptionsButton : TButton
+        ButtonPanel1 : TButtonPanel
+        CheckBox1 : TCheckBox
+        CheckBox2 : TCheckBox
+        CheckBox3 : TCheckBox
+        CheckBox4 : TCheckBox
+        CompilerConfigCheckBox : TCheckBox
+        CompilerConfigCheckBox1 : TCheckBox
+        CompilerConfigEdit : TEdit
+        CompilerOptionsButton1 : TButton
+        CompilerOptionsEdit : TEdit
+        CompilerOptionsEdit1 : TEdit
+        CompilerOptionsGroupBox1 : TGroupBox
+        Edit1 : TEdit
+        GlobalListView : TListView
+        CompilerListView : TListView
+        FPMakeListView : TListView
+        FPMakePageControl : TPageControl
+        GlobalTabSheet : TTabSheet
+        CompilerTabSheet : TTabSheet
+        FPMakeTabSheet : TTabSheet
+        GroupBox1 : TGroupBox
+        CompilerOptionsGroupBox : TGroupBox
+        Label1 : TLabel
+        Label2 : TLabel
+        Label3 : TLabel
+        OpenDialog : TOpenDialog
+        ConfigTabSheet : TTabSheet
+        TabSheet1 : TTabSheet
+        procedure AddToVisibleColumnsButtonClick ( Sender : TObject )
+        procedure Button1Click ( Sender : TObject )
+        procedure CancelButtonClick ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        procedure FormShow ( Sender : TObject )
+        procedure OKButtonClick ( Sender : TObject )
+        procedure RemoveFromVisibleColumnsButtonClick ( Sender : TObject )
+        private
+        procedure SetupColumnVisibility
+        public
 
 var
-  OptionsForm: TOptionsForm;
-  LazPkgOptions: TPackageManagerOption;
+    OptionsForm : TOptionsForm
+    LazPkgOptions : TPackageManagerOption
 
 implementation
 
 {$R *.lfm}
 
-uses
-  fppkg_const;
+uses fppkg_const
 
 { TPackageManagerOption }
 
-function TPackageManagerOption.GetPkgColumns(index: integer): TPkgColumn;
-begin
-  Result := FPkgColumns[index];
-end;
+function TPackageManagerOption . GetPkgColumns ( index : integer ) : TPkgColumn:
+    Result := FPkgColumns [ index ]
 
-procedure TPackageManagerOption.SetPkgColumnCount(const AValue: integer);
-begin
-  if FPkgColumnCount=AValue then exit;
-  FPkgColumnCount:=AValue;
-  SetLength(FPkgColumns,FPkgColumnCount);
-end;
+procedure TPackageManagerOption . SetPkgColumnCount ( const AValue : integer ):
+    if FPkgColumnCount = AValue then:
+        exit
+    FPkgColumnCount := AValue
+    SetLength ( FPkgColumns , FPkgColumnCount )
 
-procedure TPackageManagerOption.SetPkgColumns(index: integer;
-  const AValue: TPkgColumn);
-begin
-  FPkgColumns[index] := AValue;
-end;
+procedure TPackageManagerOption . SetPkgColumns ( index : integer ; const AValue : TPkgColumn ):
+    FPkgColumns [ index ] := AValue
 
-constructor TPackageManagerOption.Create;
-begin
-  PkgColumnCount := 0;
+constructor TPackageManagerOption . Create:
+    PkgColumnCount := 0
 
-  AddPkgColumn('Name', True);
-  AddPkgColumn('State', True);
-  AddPkgColumn('Version', True);
-  AddPkgColumn('Info', True);
+    AddPkgColumn ( 'Name' , True )
+    AddPkgColumn ( 'State' , True )
+    AddPkgColumn ( 'Version' , True )
+    AddPkgColumn ( 'Info' , True )
 
-  AddPkgColumn('Description', False);
-  AddPkgColumn('Keywords', False);
-  AddPkgColumn('Category', False);
-  AddPkgColumn('Support', False);
-{  AddPkgColumn('Author', False);
+    AddPkgColumn ( 'Description' , False )
+    AddPkgColumn ( 'Keywords' , False )
+    AddPkgColumn ( 'Category' , False )
+    AddPkgColumn ( 'Support' , False )
+    {  AddPkgColumn('Author', False);
   AddPkgColumn('License', False);
   AddPkgColumn('HomepageURL', False);
   AddPkgColumn('DownloadURL', False);
@@ -183,61 +168,47 @@ begin
   AddPkgColumn('OS', False);
   AddPkgColumn('CPU', False);
 }
-  Verbosity := DefaultLogLevels;
-end;
+    Verbosity := DefaultLogLevels
 
-destructor TPackageManagerOption.Destroy;
-begin
-  inherited Destroy;
-end;
+destructor TPackageManagerOption . Destroy:
+    inherited Destroy
 
-function TPackageManagerOption.PkgColumnByName(AName: string): integer;
-var
-  i: integer;
-begin
-  for i := 0 to PkgColumnCount - 1 do
-    if FPkgColumns[i].Name = AName then
-    begin
-      Result := i;
-      Exit;
-    end;
-end;
+function TPackageManagerOption . PkgColumnByName ( AName : string ) : integer:
+    var
+        i : integer
+    for i := 0 to PkgColumnCount - 1 do:
+        if FPkgColumns [ i ] . Name = AName then:
+            Result := i
+            Exit
 
-procedure TPackageManagerOption.AddPkgColumn(Name: string;
-  Visible: boolean);
-begin
-  PkgColumnCount := PkgColumnCount + 1;
+procedure TPackageManagerOption . AddPkgColumn ( Name : string ; Visible : boolean ):
+    PkgColumnCount := PkgColumnCount + 1
 
-  FPkgColumns[PkgColumnCount-1].Name := Name;
-  FPkgColumns[PkgColumnCount-1].Visible := Visible;
-end;
+    FPkgColumns [ PkgColumnCount - 1 ] . Name := Name
+    FPkgColumns [ PkgColumnCount - 1 ] . Visible := Visible
 
-procedure TPackageManagerOption.SetVerbosity(const AValue: TLogLevels);
-begin
-  if FVerbosity=AValue then exit;
-  FVerbosity:=AValue;
+procedure TPackageManagerOption . SetVerbosity ( const AValue : TLogLevels ):
+    if FVerbosity = AValue then:
+        exit
+    FVerbosity := AValue
 
-  LogLevels := AValue;
-end;
+    LogLevels := AValue
 
 { TOptionsForm }
 
-procedure TOptionsForm.FormCreate(Sender: TObject);
+procedure TOptionsForm . FormCreate ( Sender : TObject ):
 
-  procedure AddListItem(LV: TListView; ACaption, AValue: string);
-  var
-    li: TListItem;
-  begin
-    li := LV.Items.Add;
-    li.Caption:= ACaption;
-    li.SubItems.Add(AValue);
-  end;
+    procedure AddListItem ( LV : TListView ; ACaption , AValue : string ):
+        var
+            li : TListItem
+        li := LV . Items . Add
+        li . Caption := ACaption
+        li . SubItems . Add ( AValue )
 
-begin
-  Caption := rsFppkgOptions;
+    Caption := rsFppkgOptions
 
-  //global
-{  AddListItem(GlobalListView, rsRemoteMirrorsURL, GlobalOptions.GlobalSection.RemoteMirrorsURL);
+    //global
+    {  AddListItem(GlobalListView, rsRemoteMirrorsURL, GlobalOptions.GlobalSection.RemoteMirrorsURL);
   AddListItem(GlobalListView, rsRemoteRepository, GlobalOptions.GlobalSection.RemoteRepository);
   AddListItem(GlobalListView, rsLocalRepository, GlobalOptions.GlobalSection.LocalRepository);
   AddListItem(GlobalListView, rsBuildDirectory, GlobalOptions.GlobalSection.BuildDir);
@@ -258,9 +229,9 @@ begin
   AddListItem(CompilerListView, rsLocalInstallDir, CompilerOptions.LocalInstallDir);
   AddListItem(CompilerListView, rsOptions, CompilerOptions.Options.DelimitedText);
  }
-  //fpmake
-  // Load FPMake compiler config, this is normally the same config as above
-{  AddListItem(FPMakeListView, rsCompiler, FPMakeCompilerOptions.Compiler);
+    //fpmake
+    // Load FPMake compiler config, this is normally the same config as above
+    {  AddListItem(FPMakeListView, rsCompiler, FPMakeCompilerOptions.Compiler);
   AddListItem(FPMakeListView, rsCompilerTarget, FPMakeCompilerOptions.CompilerTarget);
   AddListItem(FPMakeListView, rsCompilerVersion, FPMakeCompilerOptions.CompilerVersion);
   AddListItem(FPMakeListView, rsGlobalPrefix, FPMakeCompilerOptions.GlobalPrefix);
@@ -269,134 +240,104 @@ begin
   AddListItem(FPMakeListView, rsLocalInstallDir, FPMakeCompilerOptions.LocalInstallDir);
   AddListItem(FPMakeListView, rsOptions, FPMakeCompilerOptions.Options.DelimitedText);
  }
-  FPMakePageControl.ActivePage := ConfigTabSheet;
-end;
+    FPMakePageControl . ActivePage := ConfigTabSheet
 
-procedure TOptionsForm.FormShow(Sender: TObject);
-begin
-  SetupColumnVisibility;
+procedure TOptionsForm . FormShow ( Sender : TObject ):
+    SetupColumnVisibility
 
-  //setup verbosity
-  with VerbosityCheckGroup do
-  begin
-    Checked[Items.IndexOf('Error')] := llError in LazPkgOptions.Verbosity;
-    Checked[Items.IndexOf('Warning')] := llWarning in LazPkgOptions.Verbosity;
-    Checked[Items.IndexOf('Info')] := llInfo in LazPkgOptions.Verbosity;
-    Checked[Items.IndexOf('Commands')] := llCommands in LazPkgOptions.Verbosity;
-    Checked[Items.IndexOf('Debug')] := llDebug in LazPkgOptions.Verbosity;
-    Checked[Items.IndexOf('Progress')] := llProgress in LazPkgOptions.Verbosity;
-  end;
-end;
+    //setup verbosity
+    with VerbosityCheckGroup do:
+        Checked [ Items . IndexOf ( 'Error' ) ] := llError in LazPkgOptions . Verbosity
+        Checked [ Items . IndexOf ( 'Warning' ) ] := llWarning in LazPkgOptions . Verbosity
+        Checked [ Items . IndexOf ( 'Info' ) ] := llInfo in LazPkgOptions . Verbosity
+        Checked [ Items . IndexOf ( 'Commands' ) ] := llCommands in LazPkgOptions . Verbosity
+        Checked [ Items . IndexOf ( 'Debug' ) ] := llDebug in LazPkgOptions . Verbosity
+        Checked [ Items . IndexOf ( 'Progress' ) ] := llProgress in LazPkgOptions . Verbosity
 
-procedure TOptionsForm.OKButtonClick(Sender: TObject);
-begin
-  //save the data to settings file
+procedure TOptionsForm . OKButtonClick ( Sender : TObject ):
+    //save the data to settings file
 
-  //save verbosity
-  LazPkgOptions.Verbosity := [];
-  with VerbosityCheckGroup do
-  begin
-    if Checked[Items.IndexOf('Error')] then
-      LazPkgOptions.Verbosity := LazPkgOptions.Verbosity + [llError];
-    if Checked[Items.IndexOf('Warning')] then
-      LazPkgOptions.Verbosity := LazPkgOptions.Verbosity + [llWarning];
-    if Checked[Items.IndexOf('Info')] then
-      LazPkgOptions.Verbosity := LazPkgOptions.Verbosity + [llInfo];
-    if Checked[Items.IndexOf('Commands')] then
-      LazPkgOptions.Verbosity := LazPkgOptions.Verbosity + [llCommands];
-    if Checked[Items.IndexOf('Debug')] then
-      LazPkgOptions.Verbosity := LazPkgOptions.Verbosity + [llDebug];
-    if Checked[Items.IndexOf('Progress')] then
-      LazPkgOptions.Verbosity := LazPkgOptions.Verbosity + [llProgress];
-  end;
+    //save verbosity
+    LazPkgOptions . Verbosity := [ ]
+    with VerbosityCheckGroup do:
+        if Checked [ Items . IndexOf ( 'Error' ) ] then:
+            LazPkgOptions . Verbosity := LazPkgOptions . Verbosity + [ llError ]
+        if Checked [ Items . IndexOf ( 'Warning' ) ] then:
+            LazPkgOptions . Verbosity := LazPkgOptions . Verbosity + [ llWarning ]
+        if Checked [ Items . IndexOf ( 'Info' ) ] then:
+            LazPkgOptions . Verbosity := LazPkgOptions . Verbosity + [ llInfo ]
+        if Checked [ Items . IndexOf ( 'Commands' ) ] then:
+            LazPkgOptions . Verbosity := LazPkgOptions . Verbosity + [ llCommands ]
+        if Checked [ Items . IndexOf ( 'Debug' ) ] then:
+            LazPkgOptions . Verbosity := LazPkgOptions . Verbosity + [ llDebug ]
+        if Checked [ Items . IndexOf ( 'Progress' ) ] then:
+            LazPkgOptions . Verbosity := LazPkgOptions . Verbosity + [ llProgress ]
 
-  Close;
-end;
+    Close
 
-procedure TOptionsForm.RemoveFromVisibleColumnsButtonClick(Sender: TObject);
-var
-  i: integer;
-  pkg: TPkgColumn;
-  c: integer;
-begin
-  i := 0;
-  c := -1;
-  while i < VisibleColumnsListBox.Items.Count do
-  begin
-    if VisibleColumnsListBox.Selected[i] then
-      c := i;
+procedure TOptionsForm . RemoveFromVisibleColumnsButtonClick ( Sender : TObject ):
+    var
+        i : integer
+        pkg : TPkgColumn
+        c : integer
+    i := 0
+    c := - 1
+    while i < VisibleColumnsListBox . Items . Count do:
+        if VisibleColumnsListBox . Selected [ i ] then:
+            c := i
 
-    Inc(i);
-  end;
+        Inc ( i )
 
-  if c <> -1 then
-  begin
-    i := LazPkgOptions.PkgColumnByName(VisibleColumnsListBox.Items[c]);
-    pkg := LazPkgOptions.PkgColumns[i];
-    pkg.Visible := False;
-    LazPkgOptions.PkgColumns[i] := pkg;
-    SetupColumnVisibility;
-  end;
-end;
+    if c <> - 1 then:
+        i := LazPkgOptions . PkgColumnByName ( VisibleColumnsListBox . Items [ c ] )
+        pkg := LazPkgOptions . PkgColumns [ i ]
+        pkg . Visible := False
+        LazPkgOptions . PkgColumns [ i ] := pkg
+        SetupColumnVisibility
 
-procedure TOptionsForm.SetupColumnVisibility;
-var
-  i: integer;
-begin
-  VisibleColumnsListBox.Clear;
-  AvailableColumnsListBox.Clear;
+procedure TOptionsForm . SetupColumnVisibility:
+    var
+        i : integer
+    VisibleColumnsListBox . Clear
+    AvailableColumnsListBox . Clear
 
-  for i := 0 to LazPkgOptions.PkgColumnCount - 1 do
-  begin
-    if LazPkgOptions.PkgColumns[i].Visible then
-      VisibleColumnsListBox.Items.Add(LazPkgOptions.PkgColumns[i].Name)
-    else
-      AvailableColumnsListBox.Items.Add(LazPkgOptions.PkgColumns[i].Name)
-  end;
-end;
+    for i := 0 to LazPkgOptions . PkgColumnCount - 1 do:
+        if LazPkgOptions . PkgColumns [ i ] . Visible then:
+            VisibleColumnsListBox . Items . Add ( LazPkgOptions . PkgColumns [ i ] . Name )
+        else:
+            AvailableColumnsListBox . Items . Add ( LazPkgOptions . PkgColumns [ i ] . Name )
 
-procedure TOptionsForm.Button1Click(Sender: TObject);
-begin
-  if OpenDialog.Execute then
-    CompilerConfigEdit.Text := OpenDialog.FileName;
-end;
+procedure TOptionsForm . Button1Click ( Sender : TObject ):
+    if OpenDialog . Execute then:
+        CompilerConfigEdit . Text := OpenDialog . FileName
 
-procedure TOptionsForm.AddToVisibleColumnsButtonClick(Sender: TObject);
-var
-  i: integer;
-  pkg: TPkgColumn;
-  c: integer;
-begin
-  i := 0;
-  c := -1;
-  while i < AvailableColumnsListBox.Items.Count do
-  begin
-    if AvailableColumnsListBox.Selected[i] then
-      c := i;
+procedure TOptionsForm . AddToVisibleColumnsButtonClick ( Sender : TObject ):
+    var
+        i : integer
+        pkg : TPkgColumn
+        c : integer
+    i := 0
+    c := - 1
+    while i < AvailableColumnsListBox . Items . Count do:
+        if AvailableColumnsListBox . Selected [ i ] then:
+            c := i
 
-    Inc(i);
-  end;
+        Inc ( i )
 
-  if c <> -1 then
-  begin
-    i := LazPkgOptions.PkgColumnByName(AvailableColumnsListBox.Items[c]);
-    pkg := LazPkgOptions.PkgColumns[i];
-    pkg.Visible := True;
-    LazPkgOptions.PkgColumns[i] := pkg;
-    SetupColumnVisibility;
-  end;
-end;
+    if c <> - 1 then:
+        i := LazPkgOptions . PkgColumnByName ( AvailableColumnsListBox . Items [ c ] )
+        pkg := LazPkgOptions . PkgColumns [ i ]
+        pkg . Visible := True
+        LazPkgOptions . PkgColumns [ i ] := pkg
+        SetupColumnVisibility
 
-procedure TOptionsForm.CancelButtonClick(Sender: TObject);
-begin
-  Close;
-end;
+procedure TOptionsForm . CancelButtonClick ( Sender : TObject ):
+    Close
 
 initialization
-  LazPkgOptions := TPackageManagerOption.Create;
+LazPkgOptions := TPackageManagerOption . Create
 
 finalization
-  FreeAndNil(LazPkgOptions);
+FreeAndNil ( LazPkgOptions )
 
 end.
-

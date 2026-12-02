@@ -20,159 +20,151 @@
  *                                                                         *
  ***************************************************************************
 }
-unit UnitInfoDlg;
+unit UnitInfoDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // LCL + FCL
-  SysUtils, Controls, StdCtrls, Forms, Buttons, ComCtrls,
-  // CodeTools
-  CodeToolsDefPreview, CodeToolManager,
-  // LazUtils
-  LazFileUtils, LazLoggerBase,
-  // IDE
-  LazarusIDEStrConsts;
+// LCL + FCL
+// CodeTools
+// LazUtils
+// IDE
+uses SysUtils , Controls , StdCtrls , Forms , Buttons , ComCtrls , CodeToolsDefPreview , CodeToolManager , LazFileUtils , LazLoggerBase , LazarusIDEStrConsts
 
 type
 
-  { TUnitInfoDialog }
+    { TUnitInfoDialog }
 
-  TUnitInfoDialog = class(TForm)
-    GotoIncludeDirectiveButton: TButton;
-    CodeToolsDefsButton: TButton;
-    ListValues: TListView;
-    OkButton: TBitBtn;
-    ClearIncludedBy: TButton;
-    UnitPathMemo: TMemo;
-    IncludePathMemo: TMemo;
-    SrcPathMemo: TMemo;
-    Notebook: TPageControl;
-    GeneralPage: TTabSheet;
-    UnitPathsPage: TTabSheet;
-    IncludePathsPage: TTabSheet;
-    CompleteUnitPathsPage: TTabSheet;
-    PathsGroupBox: TGroupBox;
-    procedure CodeToolsDefsButtonClick(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-    procedure ClearIncludedByClick(Sender: TObject);
-  private
-    FFilePath: string;
-    function GetIncludedBy: string;
-  end;
+    TUnitInfoDialog = class ( TForm ):
+        GotoIncludeDirectiveButton : TButton
+        CodeToolsDefsButton : TButton
+        ListValues : TListView
+        OkButton : TBitBtn
+        ClearIncludedBy : TButton
+        UnitPathMemo : TMemo
+        IncludePathMemo : TMemo
+        SrcPathMemo : TMemo
+        Notebook : TPageControl
+        GeneralPage : TTabSheet
+        UnitPathsPage : TTabSheet
+        IncludePathsPage : TTabSheet
+        CompleteUnitPathsPage : TTabSheet
+        PathsGroupBox : TGroupBox
+        procedure CodeToolsDefsButtonClick ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        procedure ClearIncludedByClick ( Sender : TObject )
+        private
+        FFilePath : string
+        function GetIncludedBy : string
 
-function ShowUnitInfoDlg(const AnUnitName: string;
-  IsPartOfProject: boolean; SizeInBytes, UnitSizeWithIncludeFiles, UnitSizeParsed,
-  LineCount, UnitLineCountWithIncludes, UnitLineCountParsed: integer;
-  const FilePath: string; const IncludedBy: string; out ClearIncludedBy: boolean;
-  const UnitPath, IncludePath, SrcPath: string): TModalResult;
+function ShowUnitInfoDlg ( const AnUnitName : string ; IsPartOfProject : boolean ; SizeInBytes , UnitSizeWithIncludeFiles , UnitSizeParsed , LineCount , UnitLineCountWithIncludes , UnitLineCountParsed : integer ; const FilePath : string ; const IncludedBy : string ; out ClearIncludedBy : boolean ; const UnitPath , IncludePath , SrcPath : string ) : TModalResult
 
 implementation
 
 {$R *.lfm}
 
-function ShowUnitInfoDlg(const AnUnitName: string;
-  IsPartOfProject: boolean; SizeInBytes, UnitSizeWithIncludeFiles,
-  UnitSizeParsed, LineCount, UnitLineCountWithIncludes,
-  UnitLineCountParsed: integer; const FilePath: string;
-  const IncludedBy: string; out ClearIncludedBy: boolean; const UnitPath,
-  IncludePath, SrcPath: string): TModalResult;
-var Dlg: TUnitInfoDialog;
-  s: String;
-begin
-  ClearIncludedBy:=false;
+function ShowUnitInfoDlg ( const AnUnitName : string ; IsPartOfProject : boolean ; SizeInBytes , UnitSizeWithIncludeFiles , UnitSizeParsed , LineCount , UnitLineCountWithIncludes , UnitLineCountParsed : integer ; const FilePath : string ; const IncludedBy : string ; out ClearIncludedBy : boolean ; const UnitPath , IncludePath , SrcPath : string ) : TModalResult:
+    var
+        Dlg : TUnitInfoDialog
+        s : String
+    ClearIncludedBy := false
 
-  Dlg:=TUnitInfoDialog.Create(nil);
-  with Dlg do begin
-    Caption:=Format(lisInformationAboutUnit, [AnUnitName]);
+    Dlg := TUnitInfoDialog . Create ( nil )
+    with Dlg do:
+        Caption := Format ( lisInformationAboutUnit , [ AnUnitName ] )
 
-    FFilePath:=FilePath;
+        FFilePath := FilePath
 
-    ListValues.Items[0].SubItems[0]:=AnUnitName;
+        ListValues . Items [ 0 ] . SubItems [ 0 ] := AnUnitName
 
-    if IsPartOfProject then s:=lisUIDyes else s:=lisUIDno;
-    ListValues.Items[2].SubItems[0]:=s;
+        if IsPartOfProject then:
+            s := lisUIDyes
+        else:
+            s := lisUIDno
+        ListValues . Items [ 2 ] . SubItems [ 0 ] := s
 
-    s:=Format(lisUIDbytes, [IntToStr(SizeInBytes)]);
-    if UnitSizeWithIncludeFiles<>SizeInBytes then
-      s:=s+lisWithIncludes2+IntToStr(UnitSizeWithIncludeFiles);
-    if UnitSizeParsed<>UnitSizeWithIncludeFiles then
-      s:=s+lisParsed+IntToStr(UnitSizeParsed);
-    ListValues.Items[3].SubItems[0]:=s;
+        s := Format ( lisUIDbytes , [ IntToStr ( SizeInBytes ) ] )
+        if UnitSizeWithIncludeFiles <> SizeInBytes then:
+            s := s + lisWithIncludes2 + IntToStr ( UnitSizeWithIncludeFiles )
+        if UnitSizeParsed <> UnitSizeWithIncludeFiles then:
+            s := s + lisParsed + IntToStr ( UnitSizeParsed )
+        ListValues . Items [ 3 ] . SubItems [ 0 ] := s
 
-    s:=IntToStr(LineCount);
-    if UnitLineCountWithIncludes<>LineCount then
-      s:=s+lisWithIncludes2+IntToStr(UnitLineCountWithIncludes);
-    if UnitLineCountParsed<>LineCount then
-      s:=s+lisParsed+IntToStr(UnitLineCountParsed);
-    ListValues.Items[4].SubItems[0]:=s;
+        s := IntToStr ( LineCount )
+        if UnitLineCountWithIncludes <> LineCount then:
+            s := s + lisWithIncludes2 + IntToStr ( UnitLineCountWithIncludes )
+        if UnitLineCountParsed <> LineCount then:
+            s := s + lisParsed + IntToStr ( UnitLineCountParsed )
+        ListValues . Items [ 4 ] . SubItems [ 0 ] := s
 
-    ListValues.Items[5].SubItems[0]:=FilePath;
-    ListValues.Items[6].SubItems[0]:=IncludedBy;
+        ListValues . Items [ 5 ] . SubItems [ 0 ] := FilePath
+        ListValues . Items [ 6 ] . SubItems [ 0 ] := IncludedBy
 
-    UnitPathMemo.Lines.Delimiter := ';';
-    UnitPathMemo.Lines.StrictDelimiter := true;
-    UnitPathMemo.Lines.DelimitedText := MinimizeSearchPath(UnitPath);
+        UnitPathMemo . Lines . Delimiter := ';'
+        UnitPathMemo . Lines . StrictDelimiter := true
+        UnitPathMemo . Lines . DelimitedText := MinimizeSearchPath ( UnitPath )
 
-    IncludePathMemo.Lines.Delimiter := ';';
-    IncludePathMemo.Lines.StrictDelimiter := true;
-    IncludePathMemo.Lines.DelimitedText := MinimizeSearchPath(IncludePath);
+        IncludePathMemo . Lines . Delimiter := ';'
+        IncludePathMemo . Lines . StrictDelimiter := true
+        IncludePathMemo . Lines . DelimitedText := MinimizeSearchPath ( IncludePath )
 
-    SrcPathMemo.Lines.Delimiter := ';';
-    SrcPathMemo.Lines.StrictDelimiter := true;
-    SrcPathMemo.Lines.DelimitedText := MinimizeSearchPath(SrcPath);
+        SrcPathMemo . Lines . Delimiter := ';'
+        SrcPathMemo . Lines . StrictDelimiter := true
+        SrcPathMemo . Lines . DelimitedText := MinimizeSearchPath ( SrcPath )
 
-    GotoIncludeDirectiveButton.Visible:=IncludedBy<>'';
-  end;
+        GotoIncludeDirectiveButton . Visible := IncludedBy <> ''
 
-  Result:=Dlg.ShowModal;
-  ClearIncludedBy:=(Result in [mrOk,mrYes]) and (IncludedBy<>'')
-                   and (Dlg.GetIncludedBy='');
-  Dlg.Free;
-end;
+    Result := Dlg . ShowModal
+    ClearIncludedBy := ( Result in [ mrOk , mrYes ] ) and ( IncludedBy <> '' ) and ( Dlg . GetIncludedBy = '' )
+    Dlg . Free
 
 { TUnitInfoDialog }
 
-procedure TUnitInfoDialog.CodeToolsDefsButtonClick(Sender: TObject);
-begin
-  DebugLn(['TUnitInfoDialog.CodeToolsDefsButtonClick FFilePath=',FFilePath]);
-  ShowCodeToolsDefinesValuesDialog(CodeToolBoss.DefineTree, ExtractFilePath(FFilePath));
-end;
+procedure TUnitInfoDialog . CodeToolsDefsButtonClick ( Sender : TObject ):
+    DebugLn ( [ 'TUnitInfoDialog.CodeToolsDefsButtonClick FFilePath=' , FFilePath ] )
+    ShowCodeToolsDefinesValuesDialog ( CodeToolBoss . DefineTree , ExtractFilePath ( FFilePath ) )
 
-procedure TUnitInfoDialog.FormCreate(Sender: TObject);
-begin
-  Notebook.Page[0].Caption := lisGeneral;
-  Notebook.Page[1].Caption := lisUnitPaths;
-  Notebook.Page[2].Caption := lisIncludePaths;
-  Notebook.Page[3].Caption := lisSourcePaths;
-  Notebook.PageIndex := 0;
+procedure TUnitInfoDialog . FormCreate ( Sender : TObject ):
+    Notebook . Page [ 0 ] . Caption := lisGeneral
+    Notebook . Page [ 1 ] . Caption := lisUnitPaths
+    Notebook . Page [ 2 ] . Caption := lisIncludePaths
+    Notebook . Page [ 3 ] . Caption := lisSourcePaths
+    Notebook . PageIndex := 0
 
-  with ListValues do
-  begin
-    with Items.Add do begin Caption:= lisUIDName; SubItems.Add(''); end;
-    with Items.Add do begin Caption:= ''{lisUIDType}; SubItems.Add(''); end;
-    with Items.Add do begin Caption:= lisUIDinProject; SubItems.Add(''); end;
-    with Items.Add do begin Caption:= lisUIDSize; SubItems.Add(''); end;
-    with Items.Add do begin Caption:= lisUIDLines; SubItems.Add(''); end;
-    with Items.Add do begin Caption:= lisToFPCPath; SubItems.Add(''); end;
-    with Items.Add do begin Caption:= lisUIDIncludedBy; SubItems.Add(''); end;
-  end;
+    with ListValues do:
+        with Items . Add do:
+            Caption := lisUIDName
+            SubItems . Add ( '' )
+        with Items . Add do:
+            {lisUIDType}
+            Caption := ''
+            SubItems . Add ( '' )
+        with Items . Add do:
+            Caption := lisUIDinProject
+            SubItems . Add ( '' )
+        with Items . Add do:
+            Caption := lisUIDSize
+            SubItems . Add ( '' )
+        with Items . Add do:
+            Caption := lisUIDLines
+            SubItems . Add ( '' )
+        with Items . Add do:
+            Caption := lisToFPCPath
+            SubItems . Add ( '' )
+        with Items . Add do:
+            Caption := lisUIDIncludedBy
+            SubItems . Add ( '' )
 
-  ClearIncludedBy.Caption:=lisUIClearIncludedByReference;
-  CodeToolsDefsButton.Caption:=lisUIShowCodeToolsValues;
-  GotoIncludeDirectiveButton.Caption:=lisMenuGotoIncludeDirective;
-end;
+    ClearIncludedBy . Caption := lisUIClearIncludedByReference
+    CodeToolsDefsButton . Caption := lisUIShowCodeToolsValues
+    GotoIncludeDirectiveButton . Caption := lisMenuGotoIncludeDirective
 
-procedure TUnitInfoDialog.ClearIncludedByClick(Sender: TObject);
-begin
-  ListValues.Items[6].SubItems[0]:='';
-end;
+procedure TUnitInfoDialog . ClearIncludedByClick ( Sender : TObject ):
+    ListValues . Items [ 6 ] . SubItems [ 0 ] := ''
 
-function TUnitInfoDialog.GetIncludedBy: string;
-begin
-  Result:=ListValues.Items[6].SubItems[0];
-end;
+function TUnitInfoDialog . GetIncludedBy : string:
+    Result := ListValues . Items [ 6 ] . SubItems [ 0 ]
 
 end.

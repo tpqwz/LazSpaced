@@ -1,21 +1,15 @@
-program project1;
+program project1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, Unit1, tachartlazaruspkg
-  { you can add units after this };
+    // this includes the LCL widgetset
+    { you can add units after this }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , Unit1 , tachartlazaruspkg
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  RequireDerivedFormResource := True;
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    RequireDerivedFormResource := True
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

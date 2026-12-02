@@ -18,62 +18,52 @@
  *                                                                         *
  ***************************************************************************
 }
-unit MissingPropertiesDlg;
+unit MissingPropertiesDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, Controls, Grids, Dialogs, Buttons, StdCtrls, ExtCtrls,
-  // LazUtils
-  LazFileUtils,
-  // SynEdit
-  SynEdit, SynHighlighterLFM, SynEditMiscClasses,
-  // Codetools
-  LFMTrees,
-  // IdeIntf
-  IDEImagesIntf, EditorOptionsIntf,
-  // IDE
-  LazarusIDEStrConsts,
-  // Converter
-  ConvMissingProp;
+// LCL
+// LazUtils
+// SynEdit
+// Codetools
+// IdeIntf
+// IDE
+// Converter
+uses Classes , SysUtils , Forms , Controls , Grids , Dialogs , Buttons , StdCtrls , ExtCtrls , LazFileUtils , SynEdit , SynHighlighterLFM , SynEditMiscClasses , LFMTrees , IDEImagesIntf , EditorOptionsIntf , LazarusIDEStrConsts , ConvMissingProp
 
 type
-  { TFixLFMDialog }
+    { TFixLFMDialog }
 
-  TFixLFMDialog = class(TForm)
-    CancelButton: TBitBtn;
-    ErrorsGroupBox: TGroupBox;
-    ErrorsListBox: TListBox;
-    TypeReplaceGrid: TStringGrid;
-    PropertyReplaceGroupBox: TGroupBox;
-    NoteLabel: TLabel;
-    LFMGroupBox: TGroupBox;
-    LFMSynEdit: TSynEdit;
-    BtnPanel: TPanel;
-    ReplaceAllButton: TBitBtn;
-    Splitter1: TSplitter;
-    PropReplaceGrid: TStringGrid;
-    Splitter2: TSplitter;
-    Splitter3: TSplitter;
-    PropertiesText: TStaticText;
-    TypesText: TStaticText;
-    SynLFMSyn1: TSynLFMSyn;
-    procedure ErrorsListBoxClick(Sender: TObject);
-    procedure ReplaceAllButtonClick(Sender: TObject);
-    procedure LFMSynEditSpecialLineMarkup(Sender: TObject;
-      Line: integer; var Special: boolean; AMarkup: TSynSelectedColor);
-    procedure CheckLFMDialogCREATE(Sender: TObject);
-  private
-    fLfmFixer: TLFMFixer;
-  public
-    constructor Create(AOwner: TComponent; ALfmFixer: TLFMFixer); reintroduce;
-    destructor Destroy; override;
-  end;
-
+    TFixLFMDialog = class ( TForm ):
+        CancelButton : TBitBtn
+        ErrorsGroupBox : TGroupBox
+        ErrorsListBox : TListBox
+        TypeReplaceGrid : TStringGrid
+        PropertyReplaceGroupBox : TGroupBox
+        NoteLabel : TLabel
+        LFMGroupBox : TGroupBox
+        LFMSynEdit : TSynEdit
+        BtnPanel : TPanel
+        ReplaceAllButton : TBitBtn
+        Splitter1 : TSplitter
+        PropReplaceGrid : TStringGrid
+        Splitter2 : TSplitter
+        Splitter3 : TSplitter
+        PropertiesText : TStaticText
+        TypesText : TStaticText
+        SynLFMSyn1 : TSynLFMSyn
+        procedure ErrorsListBoxClick ( Sender : TObject )
+        procedure ReplaceAllButtonClick ( Sender : TObject )
+        procedure LFMSynEditSpecialLineMarkup ( Sender : TObject ; Line : integer ; var Special : boolean ; AMarkup : TSynSelectedColor )
+        procedure CheckLFMDialogCREATE ( Sender : TObject )
+        private
+        fLfmFixer : TLFMFixer
+        public
+        constructor Create ( AOwner : TComponent ; ALfmFixer : TLFMFixer ); reintroduce;
+        destructor Destroy; override;
 
 implementation
 
@@ -81,54 +71,41 @@ implementation
 
 { TFixLFMDialog }
 
-constructor TFixLFMDialog.Create(AOwner: TComponent; ALfmFixer: TLFMFixer);
-begin
-  inherited Create(AOwner);
-  fLfmFixer:=ALfmFixer;
-end;
+constructor TFixLFMDialog . Create ( AOwner : TComponent ; ALfmFixer : TLFMFixer ):
+    inherited Create ( AOwner )
+    fLfmFixer := ALfmFixer
 
-destructor TFixLFMDialog.Destroy;
-begin
-  inherited Destroy;
-end;
+destructor TFixLFMDialog . Destroy:
+    inherited Destroy
 
-procedure TFixLFMDialog.CheckLFMDialogCREATE(Sender: TObject);
-begin
-  Caption:=lisFixLFMFile;
-  Position:=poScreenCenter;
-  NoteLabel.Caption:=lisLFMFileContainsInvalidProperties;
-  ErrorsGroupBox.Caption:=lisErrors;
-  LFMGroupBox.Caption:=lisLFMFile;
-  PropertyReplaceGroupBox.Caption:=lisReplacements;
-  PropertiesText.Caption:=lisProperties;
-  TypesText.Caption:=lisTypes;
-  ReplaceAllButton.Caption:=lisReplaceRemoveUnknown;
-  IDEImages.AssignImage(ReplaceAllButton, 'laz_refresh');
-  // Get SynEdit options for LFM.
-  IDEEditorOptions.GetHighlighterObjSettings(SynLFMSyn1);
-  IDEEditorOptions.GetSynEditorSettings(LFMSynEdit);
-end;
+procedure TFixLFMDialog . CheckLFMDialogCREATE ( Sender : TObject ):
+    Caption := lisFixLFMFile
+    Position := poScreenCenter
+    NoteLabel . Caption := lisLFMFileContainsInvalidProperties
+    ErrorsGroupBox . Caption := lisErrors
+    LFMGroupBox . Caption := lisLFMFile
+    PropertyReplaceGroupBox . Caption := lisReplacements
+    PropertiesText . Caption := lisProperties
+    TypesText . Caption := lisTypes
+    ReplaceAllButton . Caption := lisReplaceRemoveUnknown
+    IDEImages . AssignImage ( ReplaceAllButton , 'laz_refresh' )
+    // Get SynEdit options for LFM.
+    IDEEditorOptions . GetHighlighterObjSettings ( SynLFMSyn1 )
+    IDEEditorOptions . GetSynEditorSettings ( LFMSynEdit )
 
-procedure TFixLFMDialog.ReplaceAllButtonClick(Sender: TObject);
-begin
-  ModalResult:=fLfmFixer.ReplaceAndRemoveAll;
-end;
+procedure TFixLFMDialog . ReplaceAllButtonClick ( Sender : TObject ):
+    ModalResult := fLfmFixer . ReplaceAndRemoveAll
 
-procedure TFixLFMDialog.ErrorsListBoxClick(Sender: TObject);
-begin
-  fLfmFixer.JumpToError(fLfmFixer.FindListBoxError);
-end;
+procedure TFixLFMDialog . ErrorsListBoxClick ( Sender : TObject ):
+    fLfmFixer . JumpToError ( fLfmFixer . FindListBoxError )
 
-procedure TFixLFMDialog.LFMSynEditSpecialLineMarkup(Sender: TObject;
-  Line: integer; var Special: boolean; AMarkup: TSynSelectedColor);
-var
-  CurError: TLFMError;
-begin
-  CurError:=fLfmFixer.LFMTree.FindErrorAtLine(Line);
-  if CurError = nil then Exit;
-  Special := True;
-  IDEEditorOptions.SetMarkupColor(SynLFMSyn1, 'ahaErrorLine', AMarkup);
-end;
+procedure TFixLFMDialog . LFMSynEditSpecialLineMarkup ( Sender : TObject ; Line : integer ; var Special : boolean ; AMarkup : TSynSelectedColor ):
+    var
+        CurError : TLFMError
+    CurError := fLfmFixer . LFMTree . FindErrorAtLine ( Line )
+    if CurError = nil then:
+        Exit
+    Special := True
+    IDEEditorOptions . SetMarkupColor ( SynLFMSyn1 , 'ahaErrorLine' , AMarkup )
 
 end.
-

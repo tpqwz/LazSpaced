@@ -1,14 +1,11 @@
-program lhelpconnectiondemo1;
+program lhelpconnectiondemo1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, // this includes the LCL widgetset
-  Forms, HelpConnectionUnit1, lhelpcontrolpkg;
+    // this includes the LCL widgetset
+    uses Interfaces , Forms , HelpConnectionUnit1 , lhelpcontrolpkg
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

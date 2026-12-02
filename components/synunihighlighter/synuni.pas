@@ -2,23 +2,19 @@
   This source is only used to compile and install the package.
  }
 
-unit SynUni;
+unit SynUni
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  SynUniDesigner, SynUniHighlighter, SynUniReg, synunistrconst, 
-  LazarusPackageIntf;
+uses SynUniDesigner , SynUniHighlighter , SynUniReg , synunistrconst , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('SynUniHighlighter', @SynUniHighlighter.Register);
-  RegisterUnit('SynUniReg', @SynUniReg.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'SynUniHighlighter' , @ SynUniHighlighter . Register )
+    RegisterUnit ( 'SynUniReg' , @ SynUniReg . Register )
 
 initialization
-  RegisterPackage('SynUni', @Register);
+RegisterPackage ( 'SynUni' , @ Register )
 end.

@@ -13,51 +13,47 @@
   for details about the license.
  *****************************************************************************
 }
-unit QtWSGrids;
+unit QtWSGrids
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$I qtdefines.inc}
 
-uses
-  Controls, Types, Graphics, Grids,
-  // Widgetset
-  WSGrids, WSLCLClasses;
+// Widgetset
+uses Controls , Types , Graphics , Grids , WSGrids , WSLCLClasses
 
 type
 
-  { TQtWSCustomGrid }
+    { TQtWSCustomGrid }
 
-  TQtWSCustomGrid = class(TWSCustomGrid)
-  published
-    class function GetEditorBoundsFromCellRect(ACanvas: TCanvas;
-      const ACellRect: TRect; const AColumnLayout: TTextLayout): TRect; override;
-  end;
-
+    TQtWSCustomGrid = class ( TWSCustomGrid ):
+        published
+        class function GetEditorBoundsFromCellRect ( ACanvas : TCanvas ; const ACellRect : TRect ; const AColumnLayout : TTextLayout ) : TRect; override;
 
 implementation
 
 { TQtWSCustomGrid }
 
-class function TQtWSCustomGrid.GetEditorBoundsFromCellRect(ACanvas: TCanvas;
-  const ACellRect: TRect; const AColumnLayout: TTextLayout): TRect;
-var
-  EditorTop: LongInt;
-  TextHeight: Integer;
-begin
-  Result:=ACellRect;
-  Dec(Result.Right);
-  Dec(Result.Bottom);
-  TextHeight := ACanvas.TextHeight(' ');
-  case AColumnLayout of
-    tlTop: EditorTop:=Result.Top+varCellPadding;
-    tlCenter: EditorTop:=Result.Top+(Result.Bottom-Result.Top-TextHeight+1) div 2;
-    tlBottom: EditorTop:=Result.Bottom-varCellPadding-TextHeight+1;
-  end;
-  if EditorTop>Result.Top then Result.Top:=EditorTop;
-  Result.Bottom:=Result.Top+TextHeight;
-end;
+class function TQtWSCustomGrid . GetEditorBoundsFromCellRect ( ACanvas : TCanvas ; const ACellRect : TRect ; const AColumnLayout : TTextLayout ) : TRect:
+    var
+        EditorTop : LongInt
+        TextHeight : Integer
+    Result := ACellRect
+    Dec ( Result . Right )
+    Dec ( Result . Bottom )
+    TextHeight := ACanvas . TextHeight ( ' ' )
+    case AColumnLayout of:
+        tlTop:
+            EditorTop := Result . Top + varCellPadding
+        tlCenter:
+            EditorTop := Result . Top + ( Result . Bottom - Result . Top - TextHeight + 1 ) div 2
+        tlBottom:
+            EditorTop := Result . Bottom - varCellPadding - TextHeight + 1
+    if EditorTop > Result . Top then:
+        Result . Top := EditorTop
+    Result . Bottom := Result . Top + TextHeight
 
 end.

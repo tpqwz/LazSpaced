@@ -23,145 +23,111 @@
   Abstract:
     Defines TSizeComponentsDialog.
 }
-unit SizeCompsDlg;
+unit SizeCompsDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, Controls, ExtCtrls, StdCtrls, ButtonPanel;
+// LCL
+uses Classes , SysUtils , Forms , Controls , ExtCtrls , StdCtrls , ButtonPanel
 
 type
-  { TSizeComponentsDialog }
-  TSizeComponentsDialog = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    PosLabel: TLabel;
-    WidthRadioGroup: TRadioGroup;
-    HeightRadioGroup: TRadioGroup;
-    WidthEdit: TEdit;
-    HeightEdit: TEdit;
-    procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
-    procedure HeightEditChange(Sender: TObject);
-    procedure WidthEditChange(Sender: TObject);
-  private
-    IsAutoChangeWidth, IsAutoChangeHeight: boolean;
-    SaveItemIndexWidth, NumberItemWidth: Integer;
-    SaveItemIndexHeight, NumberItemHeight: Integer;
-  public
-    constructor Create(AOwner: TComponent);  override;
-  end;
+    { TSizeComponentsDialog }
+    TSizeComponentsDialog = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        PosLabel : TLabel
+        WidthRadioGroup : TRadioGroup
+        HeightRadioGroup : TRadioGroup
+        WidthEdit : TEdit
+        HeightEdit : TEdit
+        procedure FormClose ( Sender : TObject ; var CloseAction : TCloseAction )
+        procedure HeightEditChange ( Sender : TObject )
+        procedure WidthEditChange ( Sender : TObject )
+        private
+        IsAutoChangeWidth , IsAutoChangeHeight : boolean
+        SaveItemIndexWidth , NumberItemWidth : Integer
+        SaveItemIndexHeight , NumberItemHeight : Integer
+        public
+        constructor Create ( AOwner : TComponent ); override;
 
-function ShowSizeComponentsDialog(out HorizSizingID, FixedWidth,
-  VertSizingID, FixedHeight: integer): TModalResult;
+function ShowSizeComponentsDialog ( out HorizSizingID , FixedWidth , VertSizingID , FixedHeight : integer ) : TModalResult
 
 implementation
 
 {$R *.lfm}
 
-uses 
-  LazarusIDEStrConsts;
+uses LazarusIDEStrConsts
 
-function ShowSizeComponentsDialog(out HorizSizingID, FixedWidth, VertSizingID,
-  FixedHeight: integer): TModalResult;
-var
-  SizeComponentsDialog: TSizeComponentsDialog;
-begin
-  SizeComponentsDialog := TSizeComponentsDialog.Create(nil);
-  with SizeComponentsDialog do
-  begin
-    Result := ShowModal;
-    HorizSizingID := WidthRadioGroup.ItemIndex;
-    FixedWidth := StrToIntDef(WidthEdit.Text,0);
-    VertSizingID := HeightRadioGroup.ItemIndex;
-    FixedHeight := StrToIntDef(HeightEdit.Text,0);
-    Free;
-  end;
-end;
+function ShowSizeComponentsDialog ( out HorizSizingID , FixedWidth , VertSizingID , FixedHeight : integer ) : TModalResult:
+    var
+        SizeComponentsDialog : TSizeComponentsDialog
+    SizeComponentsDialog := TSizeComponentsDialog . Create ( nil )
+    with SizeComponentsDialog do:
+        Result := ShowModal
+        HorizSizingID := WidthRadioGroup . ItemIndex
+        FixedWidth := StrToIntDef ( WidthEdit . Text , 0 )
+        VertSizingID := HeightRadioGroup . ItemIndex
+        FixedHeight := StrToIntDef ( HeightEdit . Text , 0 )
+        Free
 
 { TSizeComponentsDialog }
 
-procedure TSizeComponentsDialog.FormClose(Sender: TObject;
-  var CloseAction: TCloseAction);
-begin
-  CloseAction := caFree;
-end;
+procedure TSizeComponentsDialog . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    CloseAction := caFree
 
-procedure TSizeComponentsDialog.HeightEditChange(Sender: TObject);
-begin
-  if HeightEdit.Text = '' then
-  begin
-    HeightRadioGroup.ItemIndex := SaveItemIndexHeight;
-    IsAutoChangeHeight := false;
-  end
-  else if not IsAutoChangeHeight then
-  begin
-    SaveItemIndexHeight := HeightRadioGroup.ItemIndex;
-    HeightRadioGroup.ItemIndex := NumberItemHeight;
-    IsAutoChangeHeight := true;
-  end;
-end;
+procedure TSizeComponentsDialog . HeightEditChange ( Sender : TObject ):
+    if HeightEdit . Text = '' then:
+        HeightRadioGroup . ItemIndex := SaveItemIndexHeight
+        IsAutoChangeHeight := false
+    else if not IsAutoChangeHeight then:
+        SaveItemIndexHeight := HeightRadioGroup . ItemIndex
+        HeightRadioGroup . ItemIndex := NumberItemHeight
+        IsAutoChangeHeight := true
 
-procedure TSizeComponentsDialog.WidthEditChange(Sender: TObject);
-begin
-  if WidthEdit.Text = '' then
-  begin
-    WidthRadioGroup.ItemIndex := SaveItemIndexWidth;
-    IsAutoChangeWidth := false;
-  end
-  else if not IsAutoChangeWidth then
-  begin
-    SaveItemIndexWidth := WidthRadioGroup.ItemIndex;
-    WidthRadioGroup.ItemIndex := NumberItemWidth;
-    IsAutoChangeWidth := true;
-  end;
-end;
+procedure TSizeComponentsDialog . WidthEditChange ( Sender : TObject ):
+    if WidthEdit . Text = '' then:
+        WidthRadioGroup . ItemIndex := SaveItemIndexWidth
+        IsAutoChangeWidth := false
+    else if not IsAutoChangeWidth then:
+        SaveItemIndexWidth := WidthRadioGroup . ItemIndex
+        WidthRadioGroup . ItemIndex := NumberItemWidth
+        IsAutoChangeWidth := true
 
-constructor TSizeComponentsDialog.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
+constructor TSizeComponentsDialog . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
 
-  Caption:=fdmSizeWord;
+    Caption := fdmSizeWord
 
-  with WidthRadioGroup do
-  begin
-    Caption:=dlgWidthPos;
-    with Items do
-    begin
-      BeginUpdate;
-      Add(lisNoChange);
-      Add(lisShrinkToSmal);
-      Add(lisGrowToLarges);
-      NumberItemWidth := Add(dlgWidthPos);
-      EndUpdate;
-    end;
-    ItemIndex:=0;
-  end;
+    with WidthRadioGroup do:
+        Caption := dlgWidthPos
+        with Items do:
+            BeginUpdate
+            Add ( lisNoChange )
+            Add ( lisShrinkToSmal )
+            Add ( lisGrowToLarges )
+            NumberItemWidth := Add ( dlgWidthPos )
+            EndUpdate
+        ItemIndex := 0
 
-  with HeightRadioGroup do
-  begin
-    Caption:=DlgHeightPos;
-    with Items do
-    begin
-      BeginUpdate;
-      Add(lisNoChange);
-      Add(lisShrinkToSmal);
-      Add(lisGrowToLarges);
-      NumberItemHeight := Add(DlgHeightPos);
-      EndUpdate;
-    end;
-    ItemIndex:=0;
-  end;
+    with HeightRadioGroup do:
+        Caption := DlgHeightPos
+        with Items do:
+            BeginUpdate
+            Add ( lisNoChange )
+            Add ( lisShrinkToSmal )
+            Add ( lisGrowToLarges )
+            NumberItemHeight := Add ( DlgHeightPos )
+            EndUpdate
+        ItemIndex := 0
 
-  WidthEdit.Text:='';
-  HeightEdit.Text:='';
+    WidthEdit . Text := ''
+    HeightEdit . Text := ''
 
-  IsAutoChangeWidth := false;
-  IsAutoChangeHeight := false;
-  SaveItemIndexWidth := WidthRadioGroup.ItemIndex;
-  SaveItemIndexHeight := HeightRadioGroup.ItemIndex;
-end;
+    IsAutoChangeWidth := false
+    IsAutoChangeHeight := false
+    SaveItemIndexWidth := WidthRadioGroup . ItemIndex
+    SaveItemIndexHeight := HeightRadioGroup . ItemIndex
 
 end.

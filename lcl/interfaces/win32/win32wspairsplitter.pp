@@ -14,34 +14,32 @@
   for details about the license.
  *****************************************************************************
 }
-unit Win32WSPairSplitter;
+unit Win32WSPairSplitter
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
-  WSPairSplitter, WSLCLClasses;
+uses WSPairSplitter , WSLCLClasses
 
 type
 
-  { TWin32WSPairSplitterSide }
+    { TWin32WSPairSplitterSide }
 
-  TWin32WSPairSplitterSide = class(TWSPairSplitterSide)
-  published
-  end;
+    TWin32WSPairSplitterSide = class ( TWSPairSplitterSide ):
+        published
 
-  { TWin32WSCustomPairSplitter }
+    { TWin32WSCustomPairSplitter }
 
-  TWin32WSCustomPairSplitter = class(TWSCustomPairSplitter)
-  published
-  end;
+    TWin32WSCustomPairSplitter = class ( TWSCustomPairSplitter ):
+        published
 
 implementation
 

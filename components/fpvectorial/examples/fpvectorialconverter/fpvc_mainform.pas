@@ -1,97 +1,87 @@
-unit fpvc_mainform;
+unit fpvc_mainform
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  EditBtn, ExtCtrls;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , StdCtrls , EditBtn , ExtCtrls
 
 type
 
-  { TformVectorialConverter }
+    { TformVectorialConverter }
 
-  TformVectorialConverter = class(TForm)
-    buttonVisualize: TButton;
-    buttonConvert: TButton;
-    buttonQuit: TButton;
-    editInput: TFileNameEdit;
-    editOutput: TFileNameEdit;
-    imagePreview: TImage;
-    Label1: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    procedure buttonConvertClick(Sender: TObject);
-    procedure buttonQuitClick(Sender: TObject);
-    procedure buttonVisualizeClick(Sender: TObject);
-  private
-    { private declarations }
-    function CheckInput(): Boolean;
-  public
-    { public declarations }
-  end; 
+    TformVectorialConverter = class ( TForm ):
+        buttonVisualize : TButton
+        buttonConvert : TButton
+        buttonQuit : TButton
+        editInput : TFileNameEdit
+        editOutput : TFileNameEdit
+        imagePreview : TImage
+        Label1 : TLabel
+        Label2 : TLabel
+        Label3 : TLabel
+        procedure buttonConvertClick ( Sender : TObject )
+        procedure buttonQuitClick ( Sender : TObject )
+        procedure buttonVisualizeClick ( Sender : TObject )
+        private
+        { private declarations }
+        function CheckInput ( ) : Boolean
+        public
+        { public declarations }
 
 var
-  formVectorialConverter: TformVectorialConverter;
+    formVectorialConverter : TformVectorialConverter
 
 implementation
 
-uses
-  fpvectorial, cdrvectorialreader, svgvectorialwriter, wmfvectorialreader, //pdfvectorialreader,
-  fpvtocanvas;
+//pdfvectorialreader,
+uses fpvectorial , cdrvectorialreader , svgvectorialwriter , wmfvectorialreader , fpvtocanvas
 
 {$R *.lfm}
 
 { TformVectorialConverter }
 
-procedure TformVectorialConverter.buttonQuitClick(Sender: TObject);
-begin
-  Close;
-end;
+procedure TformVectorialConverter . buttonQuitClick ( Sender : TObject ):
+    Close
 
-procedure TformVectorialConverter.buttonVisualizeClick(Sender: TObject);
-var
-  Vec: TvVectorialDocument;
-begin
-  // First check the input
-  if not CheckInput() then Exit;
+procedure TformVectorialConverter . buttonVisualizeClick ( Sender : TObject ):
+    var
+        Vec : TvVectorialDocument
+    // First check the input
+    if not CheckInput ( ) then:
+        Exit
 
-  Vec := TvVectorialDocument.Create;
-  try
-    Vec.ReadFromFile(editInput.FileName); //, vfPDF);
-    imagePreview.Canvas.Brush.Color := clWhite;
-    imagePreview.Canvas.FillRect(0, 0, imagePreview.Width, imagePreview.Height);
-    DrawFPVectorialToCanvas(Vec.GetPageAsVectorial(0), imagePreview.Canvas);
-  finally
-    Vec.Free;
-  end;
-end;
+    Vec := TvVectorialDocument . Create
+    try:
+        Vec . ReadFromFile ( editInput . FileName )
+        //, vfPDF);
+        imagePreview . Canvas . Brush . Color := clWhite
+        imagePreview . Canvas . FillRect ( 0 , 0 , imagePreview . Width , imagePreview . Height )
+        DrawFPVectorialToCanvas ( Vec . GetPageAsVectorial ( 0 ) , imagePreview . Canvas )
+    finally:
+        Vec . Free
 
-function TformVectorialConverter.CheckInput(): Boolean;
-begin
-  Result := true;  // todo...
-end;
+function TformVectorialConverter . CheckInput ( ) : Boolean:
+    Result := true
+    // todo...
 
-procedure TformVectorialConverter.buttonConvertClick(Sender: TObject);
-var
-  Vec: TvVectorialDocument;
-  lFormat: TvVectorialFormat;
-begin
-  // First check the input
-  if not CheckInput() then Exit;
+procedure TformVectorialConverter . buttonConvertClick ( Sender : TObject ):
+    var
+        Vec : TvVectorialDocument
+        lFormat : TvVectorialFormat
+    // First check the input
+    if not CheckInput ( ) then:
+        Exit
 
-  // Now convert
-  Vec := TvVectorialDocument.Create;
-  try
-    lFormat := TvVectorialDocument.GetFormatFromExtension(editInput.FileName);
-    Vec.ReadFromFile(editInput.FileName, lFormat);
-    lFormat := TvVectorialDocument.GetFormatFromExtension(editOutPut.FileName);
-    Vec.WriteToFile(editOutPut.FileName, lFormat);
-  finally
-    Vec.Free;
-  end;
-end;
+    // Now convert
+    Vec := TvVectorialDocument . Create
+    try:
+        lFormat := TvVectorialDocument . GetFormatFromExtension ( editInput . FileName )
+        Vec . ReadFromFile ( editInput . FileName , lFormat )
+        lFormat := TvVectorialDocument . GetFormatFromExtension ( editOutPut . FileName )
+        Vec . WriteToFile ( editOutPut . FileName , lFormat )
+    finally:
+        Vec . Free
 
 end.
-

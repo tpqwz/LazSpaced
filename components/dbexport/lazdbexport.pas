@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lazdbexport;
+unit lazdbexport
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  regdbexport, fpdataexporter, frmSelectExportFormat, frmexportprogress, 
-  frmBaseConfigExport, sdb_consts, LazarusPackageIntf;
+uses regdbexport , fpdataexporter , frmSelectExportFormat , frmexportprogress , frmBaseConfigExport , sdb_consts , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('regdbexport', @regdbexport.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'regdbexport' , @ regdbexport . Register )
 
 initialization
-  RegisterPackage('lazdbexport', @Register);
+RegisterPackage ( 'lazdbexport' , @ Register )
 end.

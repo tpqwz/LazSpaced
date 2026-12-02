@@ -9,49 +9,37 @@
  Extended graphic property editors for searching icons by keywords.
 }
 
-unit GraphPropEditsEx;
+unit GraphPropEditsEx
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  GraphPropEdits, GraphicPropEdit, GraphicPropEditEx;
+uses Classes , SysUtils , GraphPropEdits , GraphicPropEdit , GraphicPropEditEx
 
 type
-  TGraphicPropertyEditorEx = class(TGraphicPropertyEditor)
-  protected
-    class function GetEditorFormClass: TGraphicPropertyEditorFormClass; override;
-  end;
+    TGraphicPropertyEditorEx = class ( TGraphicPropertyEditor ):
+        protected
+        class function GetEditorFormClass : TGraphicPropertyEditorFormClass; override;
 
-  TPicturePropertyEditorEx = class(TPicturePropertyEditor)
-  protected
-    class function GetEditorFormClass: TGraphicPropertyEditorFormClass; override;
-  end;
+    TPicturePropertyEditorEx = class ( TPicturePropertyEditor ):
+        protected
+        class function GetEditorFormClass : TGraphicPropertyEditorFormClass; override;
 
-  TButtonGlyphPropEditorEx = class(TButtonGlyphPropEditor)
-  protected
-    class function GetEditorFormClass: TGraphicPropertyEditorFormClass; override;
-  end;
+    TButtonGlyphPropEditorEx = class ( TButtonGlyphPropEditor ):
+        protected
+        class function GetEditorFormClass : TGraphicPropertyEditorFormClass; override;
 
 implementation
 
-class function TGraphicPropertyEditorEx.GetEditorFormClass: TGraphicPropertyEditorFormClass;
-begin
-  Result := TGraphicPropertyEditorFormEx;
-end;
+class function TGraphicPropertyEditorEx . GetEditorFormClass : TGraphicPropertyEditorFormClass:
+    Result := TGraphicPropertyEditorFormEx
 
-class function TPicturePropertyEditorEx.GetEditorFormClass: TGraphicPropertyEditorFormClass;
-begin
-  Result := TGraphicPropertyEditorFormEx;
-end;
+class function TPicturePropertyEditorEx . GetEditorFormClass : TGraphicPropertyEditorFormClass:
+    Result := TGraphicPropertyEditorFormEx
 
-class function TButtonGlyphPropEditorEx.GetEditorFormClass: TGraphicPropertyEditorFormClass;
-begin
-  Result := TGraphicPropertyEditorFormEx;
-end;
-
+class function TButtonGlyphPropEditorEx . GetEditorFormClass : TGraphicPropertyEditorFormClass:
+    Result := TGraphicPropertyEditorFormEx
 
 end.
-

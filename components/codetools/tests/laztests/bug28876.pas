@@ -1,13 +1,11 @@
-program bug28876;
+program bug28876:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes;
-Var
-  AClass : TClass;
-begin
-  AClass := TObject;
-  AClass.ClassName{declaration:system.TObject.ClassName};
-end.
-
+    uses Classes
+    var
+        AClass : TClass
+    AClass := TObject
+    {declaration:system.TObject.ClassName}
+    AClass . ClassName

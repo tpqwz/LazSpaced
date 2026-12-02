@@ -1,4 +1,4 @@
-unit SetComments;
+unit SetComments
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -34,96 +34,72 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses Classes, JcfSetBase, SettingsStream;
+uses Classes , JcfSetBase , SettingsStream
 
 type
-  TImbalancedCommentAction = (
-    Error = 0,
-    Warn
-  );
+    TImbalancedCommentAction = ( Error = 0 , Warn )
 
 const
-  DEF_IMBALANCED_COMMENT_ACTION: UInt8 = Ord(TImbalancedCommentAction.Error);
+    DEF_IMBALANCED_COMMENT_ACTION : UInt8 = Ord ( TImbalancedCommentAction . Error )
 
 type
-  { TSetComments }
+    { TSetComments }
 
-  TSetComments = class(TSetBase)
-  private
-    fbRemoveEmptyDoubleSlashComments: boolean;
-    fbRemoveEmptyCurlyBraceComments: boolean;
-    fImbalancedCommentAction: TImbalancedCommentAction;
-  protected
-  public
-    constructor Create;
+    TSetComments = class ( TSetBase ):
+        private
+        fbRemoveEmptyDoubleSlashComments : boolean
+        fbRemoveEmptyCurlyBraceComments : boolean
+        fImbalancedCommentAction : TImbalancedCommentAction
+        protected
+        public
+        constructor Create
 
-    procedure WriteToStream(const pcOut: TSettingsOutput); override;
-    procedure ReadFromStream(const pcStream: TSettingsInput); override;
+        procedure WriteToStream ( const pcOut : TSettingsOutput ); override;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); override;
+        procedure GetImbalancedCommentActions ( const AValues : TStrings )
 
-    procedure GetImbalancedCommentActions(const AValues: TStrings);
-
-    property RemoveEmptyDoubleSlashComments: boolean
-      Read fbRemoveEmptyDoubleSlashComments Write fbRemoveEmptyDoubleSlashComments;
-    property RemoveEmptyCurlyBraceComments: boolean
-      Read fbRemoveEmptyCurlyBraceComments Write fbRemoveEmptyCurlyBraceComments;
-    property ImbalancedCommentAction: TImbalancedCommentAction
-      Read fImbalancedCommentAction Write fImbalancedCommentAction;
-  end;
+        property RemoveEmptyDoubleSlashComments : boolean Read fbRemoveEmptyDoubleSlashComments Write fbRemoveEmptyDoubleSlashComments
+        property RemoveEmptyCurlyBraceComments : boolean Read fbRemoveEmptyCurlyBraceComments Write fbRemoveEmptyCurlyBraceComments
+        property ImbalancedCommentAction : TImbalancedCommentAction Read fImbalancedCommentAction Write fImbalancedCommentAction
 
 implementation
 
-uses
-  TypInfo;
+uses TypInfo
 
 const
-  REG_REMOVE_EMPTY_DOUBLE_SLASH_COMMENTS = 'RemoveEmptyDoubleSlashComments';
-  REG_REMOVE_EMPTY_CURLY_BRACE_COMMENTS  = 'RemoveEmptyCurlyBraceComments';
-  REG_IMBALANCED_COMMENT_ACTION          = 'ImbalancedCommentAction';
+    REG_REMOVE_EMPTY_DOUBLE_SLASH_COMMENTS = 'RemoveEmptyDoubleSlashComments'
+    REG_REMOVE_EMPTY_CURLY_BRACE_COMMENTS = 'RemoveEmptyCurlyBraceComments'
+    REG_IMBALANCED_COMMENT_ACTION = 'ImbalancedCommentAction'
 
-constructor TSetComments.Create;
-begin
-  inherited;
-  SetSection('Comments');
-end;
+constructor TSetComments . Create:
+    inherited
+    SetSection ( 'Comments' )
 
-procedure TSetComments.ReadFromStream(const pcStream: TSettingsInput);
-var
-  s: string;
-begin
-  Assert(pcStream <> nil);
+procedure TSetComments . ReadFromStream ( const pcStream : TSettingsInput ):
+    var
+        s : string
+    Assert ( pcStream <> nil )
 
-  fbRemoveEmptyDoubleSlashComments :=
-    pcStream.Read(REG_REMOVE_EMPTY_DOUBLE_SLASH_COMMENTS, True);
-  fbRemoveEmptyCurlyBraceComments  :=
-    pcStream.Read(REG_REMOVE_EMPTY_CURLY_BRACE_COMMENTS, True);
+    fbRemoveEmptyDoubleSlashComments := pcStream . Read ( REG_REMOVE_EMPTY_DOUBLE_SLASH_COMMENTS , True )
+    fbRemoveEmptyCurlyBraceComments := pcStream . Read ( REG_REMOVE_EMPTY_CURLY_BRACE_COMMENTS , True )
 
-  s := pcStream.Read(REG_IMBALANCED_COMMENT_ACTION,
-    GetEnumName(TypeInfo(TImbalancedCommentAction), DEF_IMBALANCED_COMMENT_ACTION));
-  fImbalancedCommentAction         :=
-    TImbalancedCommentAction(GetEnumValue(TypeInfo(TImbalancedCommentAction), s));
-end;
+    s := pcStream . Read ( REG_IMBALANCED_COMMENT_ACTION , GetEnumName ( TypeInfo ( TImbalancedCommentAction ) , DEF_IMBALANCED_COMMENT_ACTION ) )
+    fImbalancedCommentAction := TImbalancedCommentAction ( GetEnumValue ( TypeInfo ( TImbalancedCommentAction ) , s ) )
 
-procedure TSetComments.GetImbalancedCommentActions(const AValues: TStrings);
-var
-  iter: TImbalancedCommentAction;
-begin
-  Assert(Assigned(AValues));
-  AValues.Clear();
+procedure TSetComments . GetImbalancedCommentActions ( const AValues : TStrings ):
+    var
+        iter : TImbalancedCommentAction
+    Assert ( Assigned ( AValues ) )
+    AValues . Clear ( )
 
-  for iter := Low(TImbalancedCommentAction) to High(TImbalancedCommentAction) do
-  begin
-    AValues.Add(GetEnumName(TypeInfo(TImbalancedCommentAction), Ord(iter)));
-  end;
-end;
+    for iter := Low ( TImbalancedCommentAction ) to High ( TImbalancedCommentAction ) do:
+        AValues . Add ( GetEnumName ( TypeInfo ( TImbalancedCommentAction ) , Ord ( iter ) ) )
 
-procedure TSetComments.WriteToStream(const pcOut: TSettingsOutput);
-begin
-  Assert(pcOut <> nil);
+procedure TSetComments . WriteToStream ( const pcOut : TSettingsOutput ):
+    Assert ( pcOut <> nil )
 
-  pcOut.Write(REG_REMOVE_EMPTY_DOUBLE_SLASH_COMMENTS, fbRemoveEmptyDoubleSlashComments);
-  pcOut.Write(REG_REMOVE_EMPTY_CURLY_BRACE_COMMENTS, fbRemoveEmptyCurlyBraceComments);
-  pcOUt.Write(REG_IMBALANCED_COMMENT_ACTION,
-    GetEnumName(TypeInfo(TImbalancedCommentAction), Ord(fImbalancedCommentAction)));
-end;
+    pcOut . Write ( REG_REMOVE_EMPTY_DOUBLE_SLASH_COMMENTS , fbRemoveEmptyDoubleSlashComments )
+    pcOut . Write ( REG_REMOVE_EMPTY_CURLY_BRACE_COMMENTS , fbRemoveEmptyCurlyBraceComments )
+    pcOUt . Write ( REG_IMBALANCED_COMMENT_ACTION , GetEnumName ( TypeInfo ( TImbalancedCommentAction ) , Ord ( fImbalancedCommentAction ) ) )
 
 end.

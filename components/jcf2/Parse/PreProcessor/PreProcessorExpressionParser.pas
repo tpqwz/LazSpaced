@@ -1,4 +1,4 @@
-unit PreProcessorExpressionParser;
+unit PreProcessorExpressionParser
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -59,185 +59,131 @@ interface
  But that will necessitate symbols with values and some kind of type inference
 }
 
-
-uses
-  Classes, SysUtils,
-  { local }
-  PreProcessorExpressionTokens;
+{ local }
+uses Classes , SysUtils , PreProcessorExpressionTokens
 
 type
-  { distinguish these exceptions from others }
-  PreProcessorParseFailedException = class(Exception);
+    { distinguish these exceptions from others }
+    PreProcessorParseFailedException = class ( Exception )
 
-  TPreProcessorExpressionParser = class(TObject)
-  private
-    fiCurrentIndex: integer;
+    TPreProcessorExpressionParser = class ( TObject ):
+        private
+        fiCurrentIndex : integer
 
-    // referenced data
-    fcTokens: TPreProcessorExpressionTokenList;
-    fcDefinedSymbols: TStrings;
+        // referenced data
+        fcTokens : TPreProcessorExpressionTokenList
+        fcDefinedSymbols : TStrings
 
-    function ParseExpr: boolean;
-    function ParseTerm: boolean;
+        function ParseExpr : boolean
+        function ParseTerm : boolean
 
-    function CurrentTokenType: TPreProcessorSymbol;
-    function MoreTokens: boolean;
+        function CurrentTokenType : TPreProcessorSymbol
+        function MoreTokens : boolean
 
-    procedure Consume(const peType: TPreProcessorSymbol);
-    function SymbolIsDefined(const psSymbol: string): boolean;
-    function SymbolIsDeclared(const psSymbol: string): boolean;
-  public
-    function Parse: boolean;
+        procedure Consume ( const peType : TPreProcessorSymbol )
+        function SymbolIsDefined ( const psSymbol : string ) : boolean
+        function SymbolIsDeclared ( const psSymbol : string ) : boolean
+        public
+        function Parse : boolean
 
-    property Tokens: TPreProcessorExpressionTokenList Read fcTokens Write fcTokens;
-    property DefinedSymbols: TStrings Read fcDefinedSymbols Write fcDefinedSymbols;
-
-  end;
-
+        property Tokens : TPreProcessorExpressionTokenList Read fcTokens Write fcTokens
+        property DefinedSymbols : TStrings Read fcDefinedSymbols Write fcDefinedSymbols
 
 implementation
 
-uses
-  jcfbaseConsts;
+uses jcfbaseConsts
 { TPreProcessorExpressionParser }
 
-procedure TPreProcessorExpressionParser.Consume(const peType: TPreProcessorSymbol);
-begin
-  Assert(CurrentTokenType = peType,
-    'expected token ' + PreProcessorSymbolToString(peType) +
-    ' got ' + PreProcessorSymbolToString(CurrentTokenType) +
-    ' at position ' + IntToStr(fiCurrentIndex));
-  Inc(fiCurrentIndex)
-end;
+procedure TPreProcessorExpressionParser . Consume ( const peType : TPreProcessorSymbol ):
+    Assert ( CurrentTokenType = peType , 'expected token ' + PreProcessorSymbolToString ( peType ) + ' got ' + PreProcessorSymbolToString ( CurrentTokenType ) + ' at position ' + IntToStr ( fiCurrentIndex ) )
+    Inc ( fiCurrentIndex )
 
-function TPreProcessorExpressionParser.CurrentTokenType: TPreProcessorSymbol;
-begin
-  if fiCurrentIndex < fcTokens.Count then
-    Result := fcTokens.Items[fiCurrentIndex].Symbol
-  else
-    Result := eNone;
-end;
+function TPreProcessorExpressionParser . CurrentTokenType : TPreProcessorSymbol:
+    if fiCurrentIndex < fcTokens . Count then:
+        Result := fcTokens . Items [ fiCurrentIndex ] . Symbol
+    else:
+        Result := eNone
 
-function TPreProcessorExpressionParser.MoreTokens: boolean;
-begin
-  Result := fcTokens.Count > fiCurrentIndex;
-end;
+function TPreProcessorExpressionParser . MoreTokens : boolean:
+    Result := fcTokens . Count > fiCurrentIndex
 
-function TPreProcessorExpressionParser.Parse: boolean;
-begin
-  Assert(fcTokens <> nil);
-  Assert(fcTokens.Count > 0);
-  fiCurrentIndex := 0;
+function TPreProcessorExpressionParser . Parse : boolean:
+    Assert ( fcTokens <> nil )
+    Assert ( fcTokens . Count > 0 )
+    fiCurrentIndex := 0
 
-  Result := ParseExpr;
+    Result := ParseExpr
 
-  if MoreTokens then
-    raise PreProcessorParseFailedException.Create(lisMsgExpressionHasTrailingTokens);
-end;
+    if MoreTokens then:
+        raise PreProcessorParseFailedException . Create ( lisMsgExpressionHasTrailingTokens )
 
-function TPreProcessorExpressionParser.ParseExpr: boolean;
-var
-  lbExprResult: boolean;
-begin
-  Result := ParseTerm;
+function TPreProcessorExpressionParser . ParseExpr : boolean:
+    var
+        lbExprResult : boolean
+    Result := ParseTerm
 
-  if MoreTokens then
-  begin
-    case CurrentTokenType of
-      eAnd:
-      begin
-        Consume(eAnd);
-        // always evaluate this
-        lbExprResult := ParseExpr;
-        Result := Result and lbExprResult;
-      end;
-      eOr:
-      begin
-        Consume(eOr);
-        // always evaluate this
-        lbExprResult := ParseExpr;
-        Result := Result or lbExprResult;
-      end;
-      eCloseBracket:
-      begin
-        // do nothing, should be matched to open bracket below
-      end;
-      else
-      begin
-        raise PreProcessorParseFailedException.Create(lisMsgPreprocessorExpressionCouldNotBeParsed);
-      end;
-    end;
-  end;
-end;
+    if MoreTokens then:
+        case CurrentTokenType of:
+            eAnd:
+                Consume ( eAnd )
+                // always evaluate this
+                lbExprResult := ParseExpr
+                Result := Result and lbExprResult
+            eOr:
+                Consume ( eOr )
+                // always evaluate this
+                lbExprResult := ParseExpr
+                Result := Result or lbExprResult
+            eCloseBracket:
+                // do nothing, should be matched to open bracket below
+                ;
+            else:
+                raise PreProcessorParseFailedException . Create ( lisMsgPreprocessorExpressionCouldNotBeParsed )
 
-function TPreProcessorExpressionParser.ParseTerm: boolean;
-begin
+function TPreProcessorExpressionParser . ParseTerm : boolean:
 
-  case CurrentTokenType of
-    eOpenBracket:
-    begin
-      Consume(eOpenBracket);
-      Result := ParseExpr;
-      Consume(eCloseBracket);
-    end;
-    eDefined:
-    begin
-      Consume(eDefined);
-      Consume(eOpenBracket);
-      Result := SymbolIsDefined(Tokens.Items[fiCurrentIndex].SourceCode);
-      Consume(eIdentifier);
-      Consume(eCloseBracket);
-    end;
-    eDeclared:
-    begin
-      Consume(eDeclared);
-      Consume(eOpenBracket);
-      Result := SymbolIsDeclared(Tokens.Items[fiCurrentIndex].SourceCode);
-      Consume(eIdentifier);
-      Consume(eCloseBracket);
-    end;
+    case CurrentTokenType of:
+        eOpenBracket:
+            Consume ( eOpenBracket )
+            Result := ParseExpr
+            Consume ( eCloseBracket )
+        eDefined:
+            Consume ( eDefined )
+            Consume ( eOpenBracket )
+            Result := SymbolIsDefined ( Tokens . Items [ fiCurrentIndex ] . SourceCode )
+            Consume ( eIdentifier )
+            Consume ( eCloseBracket )
+        eDeclared:
+            Consume ( eDeclared )
+            Consume ( eOpenBracket )
+            Result := SymbolIsDeclared ( Tokens . Items [ fiCurrentIndex ] . SourceCode )
+            Consume ( eIdentifier )
+            Consume ( eCloseBracket )
 
-    eNot:
-    begin
-      Consume(eNot);
-      Result := not ParseTerm;
-    end;
-    eTrue:
-    begin
-      Consume(eTrue);
-      Result := True;
-    end;
-    eFalse:
-    begin
-      Consume(eFalse);
-      Result := False;
-    end;
-    eIdentifier:
-    begin
-      Consume(eIdentifier);
-      // we don't know, so guess. One of us can't be wrong
-      Result := True;
-    end;
-    else
-    begin
-      CurrentTokenType;
-      raise PreProcessorParseFailedException.Create(lisMsgPreprocessorTermCouldNotBeParsed);
-    end;
-  end;
-end;
+        eNot:
+            Consume ( eNot )
+            Result := not ParseTerm
+        eTrue:
+            Consume ( eTrue )
+            Result := True
+        eFalse:
+            Consume ( eFalse )
+            Result := False
+        eIdentifier:
+            Consume ( eIdentifier )
+            // we don't know, so guess. One of us can't be wrong
+            Result := True
+        else:
+            CurrentTokenType
+            raise PreProcessorParseFailedException . Create ( lisMsgPreprocessorTermCouldNotBeParsed )
 
+function TPreProcessorExpressionParser . SymbolIsDefined ( const psSymbol : string ) : boolean:
+    Result := DefinedSymbols . IndexOf ( psSymbol ) >= 0
 
-function TPreProcessorExpressionParser.SymbolIsDefined(const psSymbol: string): boolean;
-begin
-  Result := DefinedSymbols.IndexOf(psSymbol) >= 0;
-end;
-
-function TPreProcessorExpressionParser.SymbolIsDeclared(const psSymbol: string): boolean;
-begin
-  { 'Declared returns true if the argument passed to it
+function TPreProcessorExpressionParser . SymbolIsDeclared ( const psSymbol : string ) : boolean:
+    { 'Declared returns true if the argument passed to it
     is a valid declared Delphi identifier visible within the current scope.'
    we are faking it }
-  Result := (psSymbol <> '');
-end;
+    Result := ( psSymbol <> '' )
 
 end.

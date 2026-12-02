@@ -31,55 +31,47 @@
  *                                                                         *
  ***************************************************************************
 }
-program FPDumpDwarf;
+program FPDumpDwarf:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, Windows, SysUtils, maps, LazLogger, FpDbgPETypes, FpDbgDwarfConst, FpDbgSymbols,
-  FpDbgLoader, FpDbgDwarf, FpDbgDwarfVerbosePrinter;
+    uses Classes , Windows , SysUtils , maps , LazLogger , FpDbgPETypes , FpDbgDwarfConst , FpDbgSymbols , FpDbgLoader , FpDbgDwarf , FpDbgDwarfVerbosePrinter
 
-var
-  n, idx: Integer;
-  Dwarf: TFpDwarfInfo;
-  AbbrevDecoder: TDwarfAbbrevDecoder;
-  StatementDecoder: TDwarfStatementDecoder;
-  FrameDecoder: TVerboseDwarfCallframeDecoder;
-  Loader: TDbgImageLoader;
-  ImageLoaderList: TDbgImageLoaderList;
+    var
+        n , idx : Integer
+        Dwarf : TFpDwarfInfo
+        AbbrevDecoder : TDwarfAbbrevDecoder
+        StatementDecoder : TDwarfStatementDecoder
+        FrameDecoder : TVerboseDwarfCallframeDecoder
+        Loader : TDbgImageLoader
+        ImageLoaderList : TDbgImageLoaderList
 
-begin
-  if ParamCount < 1
-  then begin
-    WriteLN('Usage: FPDumpDwarf <filename>');
-    Exit;
-  end;
+    if ParamCount < 1 then:
+        WriteLN ( 'Usage: FPDumpDwarf <filename>' )
+        Exit
 
-  DebugLogger.FindOrRegisterLogGroup('FPDBG_DWARF_VERBOSE')^.Enabled := True;
-  
-  Loader := TDbgImageLoader.Create(ParamStr(1));
-  ImageLoaderList := TDbgImageLoaderList.Create(True);
-  Loader.AddToLoaderList(ImageLoaderList);
+    DebugLogger . FindOrRegisterLogGroup ( 'FPDBG_DWARF_VERBOSE' ) ^ . Enabled := True
 
-  Dwarf := TFpDwarfInfo.Create(ImageLoaderList);
-  n := Dwarf.LoadCompilationUnits;
-  for idx := 0 to n - 1 do
-  begin
-    AbbrevDecoder := TDwarfAbbrevDecoder.Create(Dwarf.CompilationUnits[idx]);
-    AbbrevDecoder.Decode;
-    AbbrevDecoder.Free;
-    StatementDecoder := TDwarfStatementDecoder.Create(Dwarf.CompilationUnits[idx]);
-    StatementDecoder.Decode;
-    StatementDecoder.Free;
-    WriteLN;
-  end;
-  Dwarf.Free;
+    Loader := TDbgImageLoader . Create ( ParamStr ( 1 ) )
+    ImageLoaderList := TDbgImageLoaderList . Create ( True )
+    Loader . AddToLoaderList ( ImageLoaderList )
 
-  WriteLn('Call info:');
-  FrameDecoder := TVerboseDwarfCallframeDecoder.Create(Loader);
-  FrameDecoder.Decode;
-  FrameDecoder.Free;
+    Dwarf := TFpDwarfInfo . Create ( ImageLoaderList )
+    n := Dwarf . LoadCompilationUnits
+    for idx := 0 to n - 1 do:
+        AbbrevDecoder := TDwarfAbbrevDecoder . Create ( Dwarf . CompilationUnits [ idx ] )
+        AbbrevDecoder . Decode
+        AbbrevDecoder . Free
+        StatementDecoder := TDwarfStatementDecoder . Create ( Dwarf . CompilationUnits [ idx ] )
+        StatementDecoder . Decode
+        StatementDecoder . Free
+        WriteLN
+    Dwarf . Free
 
-  Loader.Free;
-end.
+    WriteLn ( 'Call info:' )
+    FrameDecoder := TVerboseDwarfCallframeDecoder . Create ( Loader )
+    FrameDecoder . Decode
+    FrameDecoder . Free
 
+    Loader . Free

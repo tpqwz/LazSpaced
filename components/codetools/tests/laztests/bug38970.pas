@@ -1,26 +1,16 @@
-program bug38970;
+program bug38970:
 
-{$mode objfpc}{$H+}
-{$modeswitch nestedprocvars}
+    {$mode objfpc}
+    {$H+}
+    {$modeswitch nestedprocvars}
 
-uses
-  {$IFDEF UNIX}
-  cthreads,
-  {$ENDIF}
-  Classes
-  { you can add units after this };
+    { you can add units after this }
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} Classes
 
-type
-  generic TOption<T> = record
-  end;
+    type
+        generic TOption < T > = record:
 
-  generic TIterNestedFunc<T> = function (): specialize TOption{declaration:TOption}<T> is nested;
+        {declaration:TOption}
+        generic TIterNestedFunc < T > = function ( ) : specialize TOption < T > is nested
 
-procedure Test;
-begin
-end;
-
-begin
-end.
-
-
+    procedure Test:

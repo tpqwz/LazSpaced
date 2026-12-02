@@ -58,73 +58,70 @@
  *
  ******************************************************************)
 
-unit TTMemory;
+unit TTMemory
 
 interface
 
-uses TTTypes;
+uses TTTypes
 
 {$I TTCONFIG.INC}
 {$R-}
 
 type
-  TMarkRecord = record
-                  Magic : longint;
-                  Top   : integer;
-                end;
+    TMarkRecord = record:
+        Magic : longint
+        Top : integer
 
 const
-  Font_Pool_Allocated : boolean = False;
+    Font_Pool_Allocated : boolean = False
 
-  function Alloc( var P; size : Longint ) : TError;
-  (* Allocates a new memory block in the current heap of 'size' bytes *)
-  (* - returns failure if no memory is left in the heap               *)
+function Alloc ( var P ; size : Longint ) : TError
+(* Allocates a new memory block in the current heap of 'size' bytes *)
+(* - returns failure if no memory is left in the heap               *)
 
-  procedure  Free ( var P );
-  (* Releases a block previously allocated through 'Alloc' *)
-  (* - returns True (success) of P is nil before the call  *)
-  (* - sets P to nil before exit                           *)
+procedure Free ( var P )
+(* Releases a block previously allocated through 'Alloc' *)
+(* - returns True (success) of P is nil before the call  *)
+(* - sets P to nil before exit                           *)
 
-  function  TTMemory_Init : TError;
-  procedure TTMemory_Done;
+function TTMemory_Init : TError
+procedure TTMemory_Done
 
 implementation
 
-
 type
-  PBlock_Header = ^TBlock_Header;
-  TBlock_Header = record
-                    magic : longword;  (* magic cookie                     *)
-                    size  : Longint;  (* allocated size, including header *)
-                  end;
+    PBlock_Header = ^ TBlock_Header
+    TBlock_Header = record:
+        magic : longword
+        (* magic cookie                     *)
+        size : Longint
+        (* allocated size, including header *)
 
-  TBlock_Headers = array[0..1] of TBlock_Header;
-  PBlock_Headers = ^TBlock_Headers;
+    TBlock_Headers = array [ 0 .. 1 ] of TBlock_Header
+    PBlock_Headers = ^ TBlock_Headers
 
-  (* Note that the Turbo-Pascal GetMem/FreeMem functions use no block *)
-  (* headers. That's why a byte size is needed for FreeMem. Thus, we  *)
-  (* do not waste space here compared to a C malloc implementation    *)
+    (* Note that the Turbo-Pascal GetMem/FreeMem functions use no block *)
+    (* headers. That's why a byte size is needed for FreeMem. Thus, we  *)
+    (* do not waste space here compared to a C malloc implementation    *)
 
 const
-  Mark_Magic = $BABE0007;
-  (* This is the magic cookie used to recognize valide allocated blocks *)
+    Mark_Magic = $BABE0007
+    (* This is the magic cookie used to recognize valide allocated blocks *)
 
-  Header_Size = sizeof(TBlock_Header);
+    Header_Size = sizeof ( TBlock_Header )
 
- (************************************************************************)
- (*                                                                      *)
- (* MyHeapErr :                                                          *)
- (*                                                                      *)
- (*   By default, a call to GetMem with insufficient memory left will    *)
- (*   generate a runtime error. We define here a function that is used   *)
- (*   to allow GetMem to return nil in such cases.                       *)
- (*                                                                      *)
- (************************************************************************)
+    (************************************************************************)
+    (*                                                                      *)
+    (* MyHeapErr :                                                          *)
+    (*                                                                      *)
+    (*   By default, a call to GetMem with insufficient memory left will    *)
+    (*   generate a runtime error. We define here a function that is used   *)
+    (*   to allow GetMem to return nil in such cases.                       *)
+    (*                                                                      *)
+    (************************************************************************)
 
- function MyHeapErr( {%H-}Size: Integer ): Integer;
- begin
-   MyHeapErr := 1;
- end;
+function MyHeapErr ( {%H-} Size : Integer ) : Integer:
+    MyHeapErr := 1
 
 (*******************************************************************
  *
@@ -142,59 +139,48 @@ const
  *
  *****************************************************************)
 
- function Alloc( var P; size : Longint ) : TError;
- var
-   L  : Longint;
-   P2 : Pointer;
- begin
-// {$IFNDEF DELPHI32}
-//   OldHeapError := HeapError;
-//   HeapError    := @MyHeapErr;
-// {$ENDIF}
+function Alloc ( var P ; size : Longint ) : TError:
+    var
+        L : Longint
+        P2 : Pointer
+    // {$IFNDEF DELPHI32}
+    //   OldHeapError := HeapError;
+    //   HeapError    := @MyHeapErr;
+    // {$ENDIF}
 
-   L := ( size + Header_Size + 3 ) and -4;
+    L := ( size + Header_Size + 3 ) and - 4
 
-   {$IFDEF MSDOS}
-   if L shr 16 <> 0 then
-   begin
-     Writeln('Sorry, but this font is too large to be handled by a 16-bit program' );
-     Alloc := Failure;
-   end;
-   {$ENDIF}
+    {$IFDEF MSDOS}
+    if L shr 16 <> 0 then:
+        Writeln ( 'Sorry, but this font is too large to be handled by a 16-bit program' )
+        Alloc := Failure
+    {$ENDIF}
 
-   GetMem( Pointer(P), L );
+    GetMem ( Pointer ( P ) , L )
 
-// {$IFNDEF DELPHI32}
-//   HeapError := OldHeapError;
-// {$ENDIF}
+    // {$IFNDEF DELPHI32}
+    //   HeapError := OldHeapError;
+    // {$ENDIF}
 
-   if Pointer(P) <> nil then
-     begin
-       PBlock_Headers(P)^[0].magic := Mark_Magic;
-       PBlock_Headers(P)^[0].size  := L;
+    if Pointer ( P ) <> nil then:
+        PBlock_Headers ( P ) ^ [ 0 ] . magic := Mark_Magic
+        PBlock_Headers ( P ) ^ [ 0 ] . size := L
 
-       P2 := Pointer( @(PBlock_Headers(P)^[1]) );
+        P2 := Pointer ( @ ( PBlock_Headers ( P ) ^ [ 1 ] ) )
 
-       {$IFDEF MSDOS}
-       if (ofs(P2^) <> ofs(Pointer(P)^)+Header_Size) or
-          (seg(P2^) <> seg(Pointer(P)^)) then
-         begin
-           Writeln('AAARGH !!: Sorry, but I have problems with 64 Kb segments');
-           halt(1);
-         end;
-       {$ENDIF}
+        {$IFDEF MSDOS}
+        if ( ofs ( P2 ^ ) <> ofs ( Pointer ( P ) ^ ) + Header_Size ) or ( seg ( P2 ^ ) <> seg ( Pointer ( P ) ^ ) ) then:
+            Writeln ( 'AAARGH !!: Sorry, but I have problems with 64 Kb segments' )
+            halt ( 1 )
+        {$ENDIF}
 
-       Pointer(P) := P2;
-       fillchar( P2^, size, 0 );
-       (* zero block *)
+        Pointer ( P ) := P2
+        fillchar ( P2 ^ , size , 0 )
+        (* zero block *)
 
-       Alloc := Success;
-     end
-   else
-     Alloc := Failure;
-
- end;
-
+        Alloc := Success
+    else:
+        Alloc := Failure
 
 (*******************************************************************
  *
@@ -216,32 +202,30 @@ const
  *
  *****************************************************************)
 
- procedure Free( var P );
- var
-   head : PBlock_Header;
-   size : Longint;
- begin
-   if Pointer(P) = nil then exit;
+procedure Free ( var P ):
+    var
+        head : PBlock_Header
+        size : Longint
+    if Pointer ( P ) = nil then:
+        exit
 
-   head:=PBlock_Header(P);
-   dec(head);
+    head := PBlock_Header ( P )
+    dec ( head )
 
-   if head^.magic <> Mark_Magic then
-   begin
-     (* PANIC : An invalid Free call *)
-     Writeln('Invalid Free call');
-     halt(1);
-   end;
+    if head ^ . magic <> Mark_Magic then:
+        (* PANIC : An invalid Free call *)
+        Writeln ( 'Invalid Free call' )
+        halt ( 1 )
 
-   size := head^.size;
+    size := head ^ . size
 
-   head^.magic := 0;  (* cleans the header *)
-   head^.size  := 0;
+    head ^ . magic := 0
+    (* cleans the header *)
+    head ^ . size := 0
 
-   FreeMem( head, size );
+    FreeMem ( head , size )
 
-   Pointer(P) := nil;
- end;
+    Pointer ( P ) := nil
 
 (*******************************************************************
  *
@@ -251,11 +235,9 @@ const
  *
  *****************************************************************)
 
- function TTMemory_Init : TError;
- begin
-   (* nothing to be done *)
-   TTMemory_Init := Success;
- end;
+function TTMemory_Init : TError:
+    (* nothing to be done *)
+    TTMemory_Init := Success
 
 (*******************************************************************
  *
@@ -265,9 +247,7 @@ const
  *
  *****************************************************************)
 
- procedure TTMemory_Done;
- begin
-   (* nothing to be done *)
- end;
+procedure TTMemory_Done:
+    (* nothing to be done *)
 
 end.

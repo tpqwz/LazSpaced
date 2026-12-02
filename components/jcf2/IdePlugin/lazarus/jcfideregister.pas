@@ -1,4 +1,4 @@
-unit JcfIdeRegister;
+unit JcfIdeRegister
 
 { AFS 7 Jan 2K
   JEDI Code Format IDE plugin registration }
@@ -32,207 +32,164 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils, Classes,
-  // LCL
-  LCLType,
-  // LazUtils
-  LazFileUtils,
-  // IdeIntf
-  LazIDEIntf, MenuIntf, IdeCommands,
-  // local
-  JcfIdeMain, JcfRegistrySettings, JcfUIConsts,
-  IDEOptionsIntf, IDEOptEditorIntf;
+// LCL
+// LazUtils
+// IdeIntf
+// local
+uses SysUtils , Classes , LCLType , LazFileUtils , LazIDEIntf , MenuIntf , IdeCommands , JcfIdeMain , JcfRegistrySettings , JcfUIConsts , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  TIDEFormattingSettings = class(TAbstractIDEEnvironmentOptions)
-  public
-    {$push}{$warn 5024 off}
-    constructor Create(const pbReadRegFile: boolean);
-    {$pop}
-    destructor Destroy; override;
-    class function GetGroupCaption: String; override;
-    class function GetInstance: TAbstractIDEOptions; override;
-    procedure DoAfterWrite({%H-}Restore: boolean); override;
-  end;
+    TIDEFormattingSettings = class ( TAbstractIDEEnvironmentOptions ):
+        public
+        {$push}
+        {$warn 5024 off}
+        constructor Create ( const pbReadRegFile : boolean )
+        {$pop}
+        destructor Destroy; override;
+        class function GetGroupCaption : String; override;
+        class function GetInstance : TAbstractIDEOptions; override;
+        procedure DoAfterWrite ( {%H-} Restore : boolean ); override;
 
 var
-  // pointers to the frames, needed to reload data when importing.
-  // assigned in the setup/create of each frame.
-  JCFOptionsFrameDialogs:Array[1..24] of TAbstractIDEOptionsEditor;
+    // pointers to the frames, needed to reload data when importing.
+    // assigned in the setup/create of each frame.
+    JCFOptionsFrameDialogs : Array [ 1 .. 24 ] of TAbstractIDEOptionsEditor
 
-procedure Register;
-procedure ReloadJCFOptionsDialogs;
+procedure Register
+procedure ReloadJCFOptionsDialogs
 
 implementation
 
-uses
-  JcfSettings, JcfUiTools, JcfUiToolsGui;
+uses JcfSettings , JcfUiTools , JcfUiToolsGui
 
 {$R jcfsettings.res}
 
-
-
 const
-  FORMAT_MENU_NAME         = 'jcfJEDICodeFormat';
-  FORMAT_CURRENT_NAME      = 'jcfCurrentEditorWindow';
-  FORMAT_PROJECT_MENU_NAME = 'jcfAllFilesinProject';
-  FORMAT_OPEN_MENU_NAME    = 'jcfAllOpenWindows';
-  FORMAT_REMOVE_COMMENTS_NAME = 'jcfRemoveComments';
-  FORMAT_SETTINGS_MENU_NAME = 'jcfFormatSettings';
-  FORMAT_REG_SETTINGS_MENU_NAME = 'jcfRegSettings';
-  FORMAT_ABOUT_MENU_NAME   = 'jcfAbout';
-  FORMAT_CATEGORY_IDECMD_NAME = 'jcfFormat';
-  FORMAT_MENU_SECTION1     = 'jcfSection1';
-  FORMAT_MENU_SECTION2     = 'jcfSection2';
+    FORMAT_MENU_NAME = 'jcfJEDICodeFormat'
+    FORMAT_CURRENT_NAME = 'jcfCurrentEditorWindow'
+    FORMAT_PROJECT_MENU_NAME = 'jcfAllFilesinProject'
+    FORMAT_OPEN_MENU_NAME = 'jcfAllOpenWindows'
+    FORMAT_REMOVE_COMMENTS_NAME = 'jcfRemoveComments'
+    FORMAT_SETTINGS_MENU_NAME = 'jcfFormatSettings'
+    FORMAT_REG_SETTINGS_MENU_NAME = 'jcfRegSettings'
+    FORMAT_ABOUT_MENU_NAME = 'jcfAbout'
+    FORMAT_CATEGORY_IDECMD_NAME = 'jcfFormat'
+    FORMAT_MENU_SECTION1 = 'jcfSection1'
+    FORMAT_MENU_SECTION2 = 'jcfSection2'
 
-  DefaultJCFOptsFile = 'jcfsettings.cfg';
-
-var
-  lcJCFIDE: TJcfIdeMain;
-  JCFOptsFile: String;
-
-function IDEGetDefaultSettingsFileName: String;
-begin
-  Result := JCFOptsFile;
-end;
-
-procedure SetLazarusDefaultFileName;
-var
-  S: TFileStream;
-  R: TResourceStream;
-begin
-  JCFOptsFile := AppendPathDelim(LazarusIDE.GetPrimaryConfigPath) + DefaultJCFOptsFile;
-  LazarusIDE.CopySecondaryConfigFile(DefaultJCFOptsFile);
-  if not FileExists(JCFOptsFile) then
-  begin
-    // create default
-    R := TResourceStream.Create(HInstance, PChar('JCFSettings'), PChar(RT_RCDATA));
-    S := TFileStream.Create(JCFOptsFile, fmCreate);
-    try
-      S.CopyFrom(R, R.Size);
-    finally
-      S.Free;
-      R.Free;
-    end;
-  end;
-end;
-
-procedure Register;
-var
-  Cat: TIDECommandCategory;
-  fcMainMenu, SubSection: TIDEMenuSection;
-  Key: TIDEShortCut;
-  Cmd: TIDECommand;
-begin
-  SetJcfUiClass(TJcfUIGUI.Create); //<< Don't erase, must be the first called function.
-  SetLazarusDefaultFileName;
-  GetDefaultSettingsFileName := IDEGetDefaultSettingsFileName;
-
-  Cat := IDECommandList.CreateCategory(nil, FORMAT_CATEGORY_IDECMD_NAME,
-    FORMAT_CATEGORY_IDECMD, IDECmdScopeSrcEditOnly);
-
-  fcMainMenu := RegisterIDESubMenu(itmSourceTools, FORMAT_MENU_NAME, FORMAT_MENU);
-
-  // Ctrl + D
-  Key := IDEShortCut(VK_D, [SSctrl]);
-  Cmd := RegisterIDECommand(Cat, FORMAT_CURRENT_NAME, FORMAT_CURRENT_IDECMD,
-    Key, lcJCFIDE.DoFormatCurrentIDEWindow);
-  RegisterIDEMenuCommand(fcMainMenu, FORMAT_CURRENT_NAME, FORMAT_CURRENT_MENU,
-    lcJCFIDE.DoFormatCurrentIDEWindow, nil, Cmd);
-
-  RegisterIDEMenuCommand(fcMainMenu, FORMAT_PROJECT_MENU_NAME, FORMAT_PROJECT_MENU,
-    lcJCFIDE.DoFormatProject);
-
-  RegisterIDEMenuCommand(fcMainMenu, FORMAT_OPEN_MENU_NAME, FORMAT_OPEN_MENU,
-    lcJCFIDE.DoFormatOpen);
-
-  Key := IDEShortCut(VK_UNKNOWN,[],VK_UNKNOWN, []);
-  Cmd := RegisterIDECommand(Cat, FORMAT_REMOVE_COMMENTS_NAME, FORMAT_REMOVE_COMMENTS,
-    Key, lcJCFIDE.DoRemoveCommentsInCurrentIDEWindow);
-  RegisterIDEMenuCommand(fcMainMenu, FORMAT_REMOVE_COMMENTS_NAME, FORMAT_REMOVE_COMMENTS,
-    lcJCFIDE.DoRemoveCommentsInCurrentIDEWindow, nil, Cmd);
-
-  // settings
-  SubSection := RegisterIDEMenuSection(fcMainMenu, FORMAT_MENU_SECTION1);
-  RegisterIDEMenuCommand(SubSection, FORMAT_REG_SETTINGS_MENU_NAME, FORMAT_REG_SETTINGS_MENU,
-    lcJCFIDE.DoRegistrySettings);
-  RegisterIDEMenuCommand(SubSection, FORMAT_SETTINGS_MENU_NAME, FORMAT_SETTINGS_MENU,
-    lcJCFIDE.DoFormatSettings);
-
-  // about
-  SubSection := RegisterIDEMenuSection(fcMainMenu, FORMAT_MENU_SECTION2);
-  RegisterIDEMenuCommand(fcMainMenu, FORMAT_ABOUT_MENU_NAME, FORMAT_ABOUT_MENU,
-    lcJCFIDE.DoAbout);
-end;
-
-procedure ReloadJCFOptionsDialogs;
-var
-  lcFd:TAbstractIDEOptionsEditor;
-begin
-  for lcFd in JCFOptionsFrameDialogs do
-  begin
-    if  lcFd <> nil then
-      lcFd.ReadSettings(nil);
-  end;
-end;
+    DefaultJCFOptsFile = 'jcfsettings.cfg'
 
 var
-  // a module var
-  mcIDEFormattingSettings: TIDEFormattingSettings = nil;
+    lcJCFIDE : TJcfIdeMain
+    JCFOptsFile : String
 
-{$push}{$warn 5024 off}
-constructor TIDEFormattingSettings.Create(const pbReadRegFile: boolean);
-begin
-  inherited Create();
-  FormattingSettings;  //create JCF FormattingSetting if not exitst.
-end;
+function IDEGetDefaultSettingsFileName : String:
+    Result := JCFOptsFile
+
+procedure SetLazarusDefaultFileName:
+    var
+        S : TFileStream
+        R : TResourceStream
+    JCFOptsFile := AppendPathDelim ( LazarusIDE . GetPrimaryConfigPath ) + DefaultJCFOptsFile
+    LazarusIDE . CopySecondaryConfigFile ( DefaultJCFOptsFile )
+    if not FileExists ( JCFOptsFile ) then:
+        // create default
+        R := TResourceStream . Create ( HInstance , PChar ( 'JCFSettings' ) , PChar ( RT_RCDATA ) )
+        S := TFileStream . Create ( JCFOptsFile , fmCreate )
+        try:
+            S . CopyFrom ( R , R . Size )
+        finally:
+            S . Free
+            R . Free
+
+procedure Register:
+    var
+        Cat : TIDECommandCategory
+        fcMainMenu , SubSection : TIDEMenuSection
+        Key : TIDEShortCut
+        Cmd : TIDECommand
+    SetJcfUiClass ( TJcfUIGUI . Create )
+    //<< Don't erase, must be the first called function.
+    SetLazarusDefaultFileName
+    GetDefaultSettingsFileName := IDEGetDefaultSettingsFileName
+
+    Cat := IDECommandList . CreateCategory ( nil , FORMAT_CATEGORY_IDECMD_NAME , FORMAT_CATEGORY_IDECMD , IDECmdScopeSrcEditOnly )
+
+    fcMainMenu := RegisterIDESubMenu ( itmSourceTools , FORMAT_MENU_NAME , FORMAT_MENU )
+
+    // Ctrl + D
+    Key := IDEShortCut ( VK_D , [ SSctrl ] )
+    Cmd := RegisterIDECommand ( Cat , FORMAT_CURRENT_NAME , FORMAT_CURRENT_IDECMD , Key , lcJCFIDE . DoFormatCurrentIDEWindow )
+    RegisterIDEMenuCommand ( fcMainMenu , FORMAT_CURRENT_NAME , FORMAT_CURRENT_MENU , lcJCFIDE . DoFormatCurrentIDEWindow , nil , Cmd )
+
+    RegisterIDEMenuCommand ( fcMainMenu , FORMAT_PROJECT_MENU_NAME , FORMAT_PROJECT_MENU , lcJCFIDE . DoFormatProject )
+
+    RegisterIDEMenuCommand ( fcMainMenu , FORMAT_OPEN_MENU_NAME , FORMAT_OPEN_MENU , lcJCFIDE . DoFormatOpen )
+
+    Key := IDEShortCut ( VK_UNKNOWN , [ ] , VK_UNKNOWN , [ ] )
+    Cmd := RegisterIDECommand ( Cat , FORMAT_REMOVE_COMMENTS_NAME , FORMAT_REMOVE_COMMENTS , Key , lcJCFIDE . DoRemoveCommentsInCurrentIDEWindow )
+    RegisterIDEMenuCommand ( fcMainMenu , FORMAT_REMOVE_COMMENTS_NAME , FORMAT_REMOVE_COMMENTS , lcJCFIDE . DoRemoveCommentsInCurrentIDEWindow , nil , Cmd )
+
+    // settings
+    SubSection := RegisterIDEMenuSection ( fcMainMenu , FORMAT_MENU_SECTION1 )
+    RegisterIDEMenuCommand ( SubSection , FORMAT_REG_SETTINGS_MENU_NAME , FORMAT_REG_SETTINGS_MENU , lcJCFIDE . DoRegistrySettings )
+    RegisterIDEMenuCommand ( SubSection , FORMAT_SETTINGS_MENU_NAME , FORMAT_SETTINGS_MENU , lcJCFIDE . DoFormatSettings )
+
+    // about
+    SubSection := RegisterIDEMenuSection ( fcMainMenu , FORMAT_MENU_SECTION2 )
+    RegisterIDEMenuCommand ( fcMainMenu , FORMAT_ABOUT_MENU_NAME , FORMAT_ABOUT_MENU , lcJCFIDE . DoAbout )
+
+procedure ReloadJCFOptionsDialogs:
+    var
+        lcFd : TAbstractIDEOptionsEditor
+    for lcFd in JCFOptionsFrameDialogs do:
+        if lcFd <> nil then:
+            lcFd . ReadSettings ( nil )
+
+var
+    // a module var
+    mcIDEFormattingSettings : TIDEFormattingSettings = nil
+
+    {$push}
+    {$warn 5024 off}
+constructor TIDEFormattingSettings . Create ( const pbReadRegFile : boolean ):
+    inherited Create ( )
+    FormattingSettings
+    //create JCF FormattingSetting if not exitst.
 {$pop}
 
-destructor TIDEFormattingSettings.Destroy;
-begin
-  if FormattingSettings.WriteOnExit then
-    FormattingSettings.Write;
-  inherited;
-end;
+destructor TIDEFormattingSettings . Destroy:
+    if FormattingSettings . WriteOnExit then:
+        FormattingSettings . Write
+    inherited
 
-function IDEFormattingSettings: TIDEFormattingSettings;
-begin
-  if mcIDEFormattingSettings = nil then
-    mcIDEFormattingSettings := TIDEFormattingSettings.Create(true);
-  Result := mcIDEFormattingSettings;
-end;
+function IDEFormattingSettings : TIDEFormattingSettings:
+    if mcIDEFormattingSettings = nil then:
+        mcIDEFormattingSettings := TIDEFormattingSettings . Create ( true )
+    Result := mcIDEFormattingSettings
 
-class function TIDEFormattingSettings.GetGroupCaption: String;
-begin
-  Result := lisJCFFormatSettings;
-end;
+class function TIDEFormattingSettings . GetGroupCaption : String:
+    Result := lisJCFFormatSettings
 
-class function TIDEFormattingSettings.GetInstance: TAbstractIDEOptions;
-begin
-  Result := IDEFormattingSettings;
-end;
+class function TIDEFormattingSettings . GetInstance : TAbstractIDEOptions:
+    Result := IDEFormattingSettings
 
-procedure TIDEFormattingSettings.DoAfterWrite(Restore: boolean);
-begin
-  { settings are now in need of saving }
-  FormattingSettings.Dirty := True;
-  { check consistency of settings }
-  FormattingSettings.MakeConsistent;
-  { save to file }
-  FormattingSettings.Write;
-end;
-
+procedure TIDEFormattingSettings . DoAfterWrite ( Restore : boolean ):
+    { settings are now in need of saving }
+    FormattingSettings . Dirty := True
+    { check consistency of settings }
+    FormattingSettings . MakeConsistent
+    { save to file }
+    FormattingSettings . Write
 
 initialization
-  lcJCFIDE := TJcfIdeMain.Create;
-  // IDEFormattingSettings;
-  JCFOptionsGroup := GetFreeIDEOptionsGroupIndex(GroupEditor);
-  RegisterIDEOptionsGroup(JCFOptionsGroup, TIDEFormattingSettings);
+lcJCFIDE := TJcfIdeMain . Create
+// IDEFormattingSettings;
+JCFOptionsGroup := GetFreeIDEOptionsGroupIndex ( GroupEditor )
+RegisterIDEOptionsGroup ( JCFOptionsGroup , TIDEFormattingSettings )
 
 finalization
-  FreeAndNil(lcJCFIDE);
-  FreeAndNil(mcIDEFormattingSettings);
+FreeAndNil ( lcJCFIDE )
+FreeAndNil ( mcIDEFormattingSettings )
 end.
-

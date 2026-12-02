@@ -16,1830 +16,1683 @@
 
   Useful lower level helper functions and classes.
 }
-unit LCLProc;
+unit LCLProc
 
-{$MODE ObjFPC}{$H+}
+{$MODE ObjFPC}
+{$H+}
 {$I lcl_defines.inc}
 {$inline on}
 
 interface
 
-uses
-  {$IFDEF Darwin}MacOSAll, {$ENDIF}
-  Classes, SysUtils, Math, Types, AVL_Tree,
-  // LazUtils
-  LazFileUtils, LazUtilities, LazMethodList, LazUTF8, LazUTF16, LazLoggerBase, LazTracer,
-  GraphMath,
-  // LCL
-  LCLStrConsts, LCLType;
+// LazUtils
+// LCL
+uses {$IFDEF Darwin} MacOSAll , {$ENDIF} Classes , SysUtils , Math , Types , AVL_Tree , LazFileUtils , LazUtilities , LazMethodList , LazUTF8 , LazUTF16 , LazLoggerBase , LazTracer , GraphMath , LCLStrConsts , LCLType
 
 type
-  TMethodList = LazMethodList.TMethodList;
+    TMethodList = LazMethodList . TMethodList
 
-  { TDebugLCLItemInfo }
+    { TDebugLCLItemInfo }
 
-  TDebugLCLItemInfo = class
-  public
-    Item: Pointer;
-    IsDestroyed: boolean;
-    Info: string;
-    CreationStack: TStackTracePointers; // stack trace at creation
-    DestructionStack: TStackTracePointers;// stack trace at destruction
-    function AsString(WithStackTraces: boolean): string;
-    destructor Destroy; override;
-  end;
+    TDebugLCLItemInfo = class:
+        public
+        Item : Pointer
+        IsDestroyed : boolean
+        Info : string
+        CreationStack : TStackTracePointers
+        // stack trace at creation
+        DestructionStack : TStackTracePointers
+        // stack trace at destruction
+        function AsString ( WithStackTraces : boolean ) : string
+        destructor Destroy; override;
 
-  { TDebugLCLItems }
+    { TDebugLCLItems }
 
-  TDebugLCLItems = class
-  private
-    FItems: TAvlTree;// tree of TDebugLCLItemInfo
-    FName: string;
-  public
-    constructor Create(const TheName: string);
-    destructor Destroy; override;
-    function FindInfo(p: Pointer; CreateIfNotExists: boolean = false
-                      ): TDebugLCLItemInfo;
-    function IsDestroyed(p: Pointer): boolean;
-    function IsCreated(p: Pointer): boolean;
-    function MarkCreated(p: Pointer; const InfoText: string): TDebugLCLItemInfo;
-    procedure MarkDestroyed(p: Pointer);
-    function GetInfo(p: Pointer; WithStackTraces: boolean): string;
-    property Name: string read FName;
-  end;
+    TDebugLCLItems = class:
+        private
+        FItems : TAvlTree
+        // tree of TDebugLCLItemInfo
+        FName : string
+        public
+        constructor Create ( const TheName : string )
+        destructor Destroy; override;
+        function FindInfo ( p : Pointer ; CreateIfNotExists : boolean = false ) : TDebugLCLItemInfo
+        function IsDestroyed ( p : Pointer ) : boolean
+        function IsCreated ( p : Pointer ) : boolean
+        function MarkCreated ( p : Pointer ; const InfoText : string ) : TDebugLCLItemInfo
+        procedure MarkDestroyed ( p : Pointer )
+        function GetInfo ( p : Pointer ; WithStackTraces : boolean ) : string
+        property Name : string read FName
 
-{$IFDEF DebugLCLComponents}
+    {$IFDEF DebugLCLComponents}
 var
-  DebugLCLComponents: TDebugLCLItems = nil;
-{$ENDIF}
+    DebugLCLComponents : TDebugLCLItems = nil
+    {$ENDIF}
 
-function CompareDebugLCLItemInfos(Data1, Data2: Pointer): integer;
-function CompareItemWithDebugLCLItemInfo(Item, DebugItemInfo: Pointer): integer;
+function CompareDebugLCLItemInfos ( Data1 , Data2 : Pointer ) : integer
+function CompareItemWithDebugLCLItemInfo ( Item , DebugItemInfo : Pointer ) : integer
 // sort so that for each i is OnCompare(List[i],List[i+1])<=0
 // Deprecated in version 3.99, April 2024.
-procedure MergeSort(List: TFPList;
-  const OnCompare: TListSortCompare); overload; deprecated 'Use LazUtilities.MergeSort instead';
-procedure MergeSort(List: TFPList; StartIndex, EndIndex: integer;
-  const OnCompare: TListSortCompare); overload; deprecated 'Use LazUtilities.MergeSort instead';
-procedure MergeSort(List: TStrings;
-  const OnCompare: TStringsSortCompare); overload; deprecated 'Use LazUtilities.MergeSort instead';
-
-function KeyAndShiftStateToKeyString(Key: word; ShiftState: TShiftState): String;
-function KeyStringIsIrregular(const s: string): boolean;
-function ShortCutToText(ShortCut: TShortCut): string; inline;    // localized output
-function ShortCutToTextRaw(ShortCut: TShortCut): string; inline; // NOT localized output
-function TextToShortCut(const ShortCutText: string): TShortCut; inline;   // localized input
-function TextToShortCutRaw(const ShortCutText: string): TShortCut; inline;// NOT localized input
-
-function GetCompleteText(const sText: string; iSelStart: Integer;
-  bCaseSensitive, bSearchAscending: Boolean; slTextList: TStrings): string;
-function IsEditableTextKey(Key: Word): Boolean;
+procedure MergeSort ( List : TFPList ; const OnCompare : TListSortCompare ); overload; deprecated 'Use LazUtilities.MergeSort instead';
+procedure MergeSort ( List : TFPList ; StartIndex , EndIndex : integer ; const OnCompare : TListSortCompare ); overload; deprecated 'Use LazUtilities.MergeSort instead';
+procedure MergeSort ( List : TStrings ; const OnCompare : TStringsSortCompare ); overload; deprecated 'Use LazUtilities.MergeSort instead';
+function KeyAndShiftStateToKeyString ( Key : word ; ShiftState : TShiftState ) : String
+function KeyStringIsIrregular ( const s : string ) : boolean
+// localized output
+function ShortCutToText ( ShortCut : TShortCut ) : string; inline;
+// NOT localized output
+function ShortCutToTextRaw ( ShortCut : TShortCut ) : string; inline;
+// localized input
+function TextToShortCut ( const ShortCutText : string ) : TShortCut; inline;
+// NOT localized input
+function TextToShortCutRaw ( const ShortCutText : string ) : TShortCut; inline;
+function GetCompleteText ( const sText : string ; iSelStart : Integer ; bCaseSensitive , bSearchAscending : Boolean ; slTextList : TStrings ) : string
+function IsEditableTextKey ( Key : Word ) : Boolean
 
 // Hooks used to prevent unit circles
 type
-  TSendApplicationMessageFunction =
-    function(Msg: Cardinal; WParam: WParam; LParam: LParam):Longint;
-  TOwnerFormDesignerModifiedProc =
-    procedure(AComponent: TComponent);
-
+    TSendApplicationMessageFunction = function ( Msg : Cardinal ; WParam : WParam ; LParam : LParam ) : Longint
+    TOwnerFormDesignerModifiedProc = procedure ( AComponent : TComponent )
 
 var
-  SendApplicationMessageFunction: TSendApplicationMessageFunction=nil;
-  OwnerFormDesignerModifiedProc: TOwnerFormDesignerModifiedProc=nil;
+    SendApplicationMessageFunction : TSendApplicationMessageFunction = nil
+    OwnerFormDesignerModifiedProc : TOwnerFormDesignerModifiedProc = nil
 
-function SendApplicationMessage(Msg: Cardinal; WParam: WParam; LParam: LParam):Longint;
-procedure OwnerFormDesignerModified(AComponent: TComponent);
+function SendApplicationMessage ( Msg : Cardinal ; WParam : WParam ; LParam : LParam ) : Longint
+procedure OwnerFormDesignerModified ( AComponent : TComponent )
 
 { the LCL interfaces finalization sections are called before the finalization
   sections of the LCL. Those parts, that should be finalized after the LCL, can
   be registered here. }
-procedure RegisterInterfaceInitializationHandler(p: TProcedure);
-procedure CallInterfaceInitializationHandlers;
-procedure RegisterInterfaceFinalizationHandler(p: TProcedure);
-procedure CallInterfaceFinalizationHandlers;
+procedure RegisterInterfaceInitializationHandler ( p : TProcedure )
+procedure CallInterfaceInitializationHandlers
+procedure RegisterInterfaceFinalizationHandler ( p : TProcedure )
+procedure CallInterfaceFinalizationHandlers
 
 // Ampersands
-function DeleteAmpersands(var Str : String) : Integer;
-function RemoveAmpersands(const ASource: String): String;
-function RemoveAmpersands(Src: PChar; var LineLength: Longint): PChar;
+function DeleteAmpersands ( var Str : String ) : Integer
+function RemoveAmpersands ( const ASource : String ) : String
+function RemoveAmpersands ( Src : PChar ; var LineLength : Longint ) : PChar
 
-function CompareHandles(h1, h2: TLCLHandle): integer;
+function CompareHandles ( h1 , h2 : TLCLHandle ) : integer
 // Deprecated in version 4.99, October 2025.
-function ComparePoints(p1, p2: TPoint): integer; deprecated 'Use LazUtilities.ComparePoints instead';
-function CompareCaret(Caret1, Caret2: TPoint): integer; deprecated 'Use LazUtilities.CompareCaret instead';
-
+function ComparePoints ( p1 , p2 : TPoint ) : integer; deprecated 'Use LazUtilities.ComparePoints instead';
 // Call debugging procedures in LazLoggerBase and RaiseGDBException in LazTracer.
 // Deprecated in version 3.99, April 2024.
-procedure RaiseGDBException(const Msg: string); deprecated 'Use LazTracer.RaiseGDBException instead';
-
-procedure DbgOut(const s: string = ''); overload; deprecated 'Use DebugLogger.DbgOut instead';
-procedure DbgOut(Args: array of const); overload; deprecated 'Use DebugLogger.DbgOut instead';
-procedure DbgOut(const S: String; Args: array of const); overload; deprecated 'Use DebugLogger.DbgOut instead';
-procedure DbgOut(const s1, s2: string; const s3: string = '';
-                 const s4: string = ''; const s5: string = ''; const s6: string = '';
-                 const s7: string = ''; const s8: string = ''; const s9: string = '';
-                 const s10: string = ''; const s11: string = ''; const s12: string = '';
-                 const s13: string = ''; const s14: string = ''; const s15: string = '';
-                 const s16: string = ''; const s17: string = ''; const s18: string = ''); overload;
-   deprecated 'Use DebugLogger.DbgOut instead';
-
-procedure DebugLn(const s: string = ''); overload; deprecated 'Use DebugLogger.DebugLn instead';
-procedure DebugLn(Args: array of const); overload; deprecated 'Use DebugLogger.DebugLn instead';
-procedure DebugLn(const S: String; Args: array of const); overload; deprecated 'Use DebugLogger.DebugLn instead';
-procedure DebugLn(const s1, s2: string; const s3: string = '';
-                  const s4: string = ''; const s5: string = ''; const s6: string = '';
-                  const s7: string = ''; const s8: string = ''; const s9: string = '';
-                  const s10: string = ''; const s11: string = ''; const s12: string = '';
-                  const s13: string = ''; const s14: string = ''; const s15: string = '';
-                  const s16: string = ''; const s17: string = ''; const s18: string = ''); overload;
-   deprecated 'Use DebugLogger.DebugLn instead';
-
-procedure DebugLnEnter(const s: string = ''); overload; deprecated 'Use DebugLogger.DebugLnEnter instead';
-procedure DebugLnEnter(Args: array of const); overload; deprecated 'Use DebugLogger.DebugLnEnter instead';
-procedure DebugLnEnter(s: string; Args: array of const); overload; deprecated 'Use DebugLogger.DebugLnEnter instead';
-procedure DebugLnEnter(const s1, s2: string; const s3: string = '';
-                       const s4: string = ''; const s5: string = ''; const s6: string = '';
-                       const s7: string = ''; const s8: string = ''; const s9: string = '';
-                       const s10: string = ''; const s11: string = ''; const s12: string = '';
-                       const s13: string = ''; const s14: string = ''; const s15: string = '';
-                       const s16: string = ''; const s17: string = ''; const s18: string = ''); overload;
-   deprecated 'Use DebugLogger.DebugLnEnter instead';
-
-procedure DebugLnExit(const s: string = ''); overload; deprecated 'Use DebugLogger.DebugLnExit instead';
-procedure DebugLnExit(Args: array of const); overload; deprecated 'Use DebugLogger.DebugLnExit instead';
-procedure DebugLnExit(s: string; Args: array of const); overload; deprecated 'Use DebugLogger.DebugLnExit instead';
-procedure DebugLnExit (const s1, s2: string; const s3: string = '';
-                       const s4: string = ''; const s5: string = ''; const s6: string = '';
-                       const s7: string = ''; const s8: string = ''; const s9: string = '';
-                       const s10: string = ''; const s11: string = ''; const s12: string = '';
-                       const s13: string = ''; const s14: string = ''; const s15: string = '';
-                       const s16: string = ''; const s17: string = ''; const s18: string = ''); overload;
-   deprecated 'Use DebugLogger.DebugLnExit instead';
-
+function CompareCaret ( Caret1 , Caret2 : TPoint ) : integer; deprecated 'Use LazUtilities.CompareCaret instead';
+procedure RaiseGDBException ( const Msg : string ); deprecated 'Use LazTracer.RaiseGDBException instead';
+procedure DbgOut ( const s : string = '' ); overload; deprecated 'Use DebugLogger.DbgOut instead';
+procedure DbgOut ( Args : array of const ); overload; deprecated 'Use DebugLogger.DbgOut instead';
+procedure DbgOut ( const S : String ; Args : array of const ); overload; deprecated 'Use DebugLogger.DbgOut instead';
+procedure DbgOut ( const s1 , s2 : string ; const s3 : string = '' ; const s4 : string = '' ; const s5 : string = '' ; const s6 : string = '' ; const s7 : string = '' ; const s8 : string = '' ; const s9 : string = '' ; const s10 : string = '' ; const s11 : string = '' ; const s12 : string = '' ; const s13 : string = '' ; const s14 : string = '' ; const s15 : string = '' ; const s16 : string = '' ; const s17 : string = '' ; const s18 : string = '' ); overload; deprecated 'Use DebugLogger.DbgOut instead';
+procedure DebugLn ( const s : string = '' ); overload; deprecated 'Use DebugLogger.DebugLn instead';
+procedure DebugLn ( Args : array of const ); overload; deprecated 'Use DebugLogger.DebugLn instead';
+procedure DebugLn ( const S : String ; Args : array of const ); overload; deprecated 'Use DebugLogger.DebugLn instead';
+procedure DebugLn ( const s1 , s2 : string ; const s3 : string = '' ; const s4 : string = '' ; const s5 : string = '' ; const s6 : string = '' ; const s7 : string = '' ; const s8 : string = '' ; const s9 : string = '' ; const s10 : string = '' ; const s11 : string = '' ; const s12 : string = '' ; const s13 : string = '' ; const s14 : string = '' ; const s15 : string = '' ; const s16 : string = '' ; const s17 : string = '' ; const s18 : string = '' ); overload; deprecated 'Use DebugLogger.DebugLn instead';
+procedure DebugLnEnter ( const s : string = '' ); overload; deprecated 'Use DebugLogger.DebugLnEnter instead';
+procedure DebugLnEnter ( Args : array of const ); overload; deprecated 'Use DebugLogger.DebugLnEnter instead';
+procedure DebugLnEnter ( s : string ; Args : array of const ); overload; deprecated 'Use DebugLogger.DebugLnEnter instead';
+procedure DebugLnEnter ( const s1 , s2 : string ; const s3 : string = '' ; const s4 : string = '' ; const s5 : string = '' ; const s6 : string = '' ; const s7 : string = '' ; const s8 : string = '' ; const s9 : string = '' ; const s10 : string = '' ; const s11 : string = '' ; const s12 : string = '' ; const s13 : string = '' ; const s14 : string = '' ; const s15 : string = '' ; const s16 : string = '' ; const s17 : string = '' ; const s18 : string = '' ); overload; deprecated 'Use DebugLogger.DebugLnEnter instead';
+procedure DebugLnExit ( const s : string = '' ); overload; deprecated 'Use DebugLogger.DebugLnExit instead';
+procedure DebugLnExit ( Args : array of const ); overload; deprecated 'Use DebugLogger.DebugLnExit instead';
+procedure DebugLnExit ( s : string ; Args : array of const ); overload; deprecated 'Use DebugLogger.DebugLnExit instead';
+procedure DebugLnExit ( const s1 , s2 : string ; const s3 : string = '' ; const s4 : string = '' ; const s5 : string = '' ; const s6 : string = '' ; const s7 : string = '' ; const s8 : string = '' ; const s9 : string = '' ; const s10 : string = '' ; const s11 : string = '' ; const s12 : string = '' ; const s13 : string = '' ; const s14 : string = '' ; const s15 : string = '' ; const s16 : string = '' ; const s17 : string = '' ; const s18 : string = '' ); overload; deprecated 'Use DebugLogger.DebugLnExit instead';
 procedure CloseDebugOutput; deprecated 'Use DebugLogger.Finish instead';
-
-function DbgS(const c: cardinal): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const i: longint): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const i: int64): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const q: qword): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const r: TRect): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const p: TPoint): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const p: pointer): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const e: extended; MaxDecimals: integer = 999): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const b: boolean): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const s: TComponentState): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const m: TMethod): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgSName(const p: TObject): string; overload; deprecated 'Use LazLoggerBase.DbgSName instead';
-function DbgSName(const p: TClass): string; overload; deprecated 'Use LazLoggerBase.DbgSName instead';
-
-function DbgStr(const StringWithSpecialChars: string): string; overload;
-  deprecated 'Use LazLoggerBase.DbgStr instead';
-function DbgWideStr(const StringWithSpecialChars: widestring): string; overload;
-  deprecated 'Use LazLoggerBase.DbgWideStr instead';
-function dbgMemRange(P: PByte; Count: integer; Width: integer = 0): string; overload;
-  deprecated 'Use LazLoggerBase.dbgMemRange instead';
-function dbgMemStream(MemStream: TCustomMemoryStream; Count: integer): string; overload;
-  deprecated 'Use LazLoggerBase.dbgMemStream instead';
-function dbgObjMem(AnObject: TObject): string; overload; deprecated 'Use LazLoggerBase.dbgObjMem instead';
-function dbgHex(i: Int64): string; overload; deprecated 'Use LazLoggerBase.dbgHex instead';
-function DbgS(const i1,i2,i3,i4: integer): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const Shift: TShiftState): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-function DbgS(const ASize: TSize): string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
-
-function DbgSWindowPosFlags(Flags: UInt): String;
-function DbgsVKCode(c: word): string;
-function DbgS(const ATM: TTextMetric): string;
-function DbgS(const AScrollInfo: TScrollInfo): string; overload;
-function DbgS(const AVariant: Variant): string; overload;
-
-procedure DbgOutThreadLog(const Msg: string); overload;
-procedure DebuglnThreadLog(const Msg: string); overload;
-procedure DebuglnThreadLog(Args: array of const); overload;
+function DbgS ( const c : cardinal ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const i : longint ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const i : int64 ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const q : qword ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const r : TRect ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const p : TPoint ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const p : pointer ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const e : extended ; MaxDecimals : integer = 999 ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const b : boolean ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const s : TComponentState ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const m : TMethod ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgSName ( const p : TObject ) : string; overload; deprecated 'Use LazLoggerBase.DbgSName instead';
+function DbgSName ( const p : TClass ) : string; overload; deprecated 'Use LazLoggerBase.DbgSName instead';
+function DbgStr ( const StringWithSpecialChars : string ) : string; overload; deprecated 'Use LazLoggerBase.DbgStr instead';
+function DbgWideStr ( const StringWithSpecialChars : widestring ) : string; overload; deprecated 'Use LazLoggerBase.DbgWideStr instead';
+function dbgMemRange ( P : PByte ; Count : integer ; Width : integer = 0 ) : string; overload; deprecated 'Use LazLoggerBase.dbgMemRange instead';
+function dbgMemStream ( MemStream : TCustomMemoryStream ; Count : integer ) : string; overload; deprecated 'Use LazLoggerBase.dbgMemStream instead';
+function dbgObjMem ( AnObject : TObject ) : string; overload; deprecated 'Use LazLoggerBase.dbgObjMem instead';
+function dbgHex ( i : Int64 ) : string; overload; deprecated 'Use LazLoggerBase.dbgHex instead';
+function DbgS ( const i1 , i2 , i3 , i4 : integer ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const Shift : TShiftState ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgS ( const ASize : TSize ) : string; overload; deprecated 'Use LazLoggerBase.Dbgs instead';
+function DbgSWindowPosFlags ( Flags : UInt ) : String
+function DbgsVKCode ( c : word ) : string
+function DbgS ( const ATM : TTextMetric ) : string
+function DbgS ( const AScrollInfo : TScrollInfo ) : string; overload;
+function DbgS ( const AVariant : Variant ) : string; overload;
+procedure DbgOutThreadLog ( const Msg : string ); overload;
+procedure DebuglnThreadLog ( const Msg : string ); overload;
+procedure DebuglnThreadLog ( Args : array of const ); overload;
 procedure DebuglnThreadLog; overload;
-procedure DbgSaveData(FileName: String; AData: PChar; ADataSize: PtrUInt);
-procedure DbgAppendToFile(FileName, S: String);
-procedure DbgAppendToFileWithoutLn(FileName, S: String);
+procedure DbgSaveData ( FileName : String ; AData : PChar ; ADataSize : PtrUInt )
+procedure DbgAppendToFile ( FileName , S : String )
+procedure DbgAppendToFileWithoutLn ( FileName , S : String )
 
 // case..of utility functions
-function ClassCase(const AClass: TClass; const ACase: array of TClass {; const ADescendant: Boolean = True}): Integer; overload;
-function ClassCase(const AClass: TClass; const ACase: array of TClass; const ADescendant: Boolean): Integer; overload;
-
+{; const ADescendant: Boolean = True}
+function ClassCase ( const AClass : TClass ; const ACase : array of TClass ) : Integer; overload;
 // Font
-function IsFontNameDefault(const AName: string): boolean; inline;
-procedure ExtractFontFaceSuffixes(var AFontName: string; out AStretch: integer; out AWeight: integer);
-function ExtractFontWeightSuffix(var AFontName: string; out AWeight: integer): boolean;
-function AppendFontFaceSuffixes(AFamilyName: string; AStretch: integer; AWeight: integer): string;
-function GetFontFamilyDefaultStretch(const AFamilyName: string): integer;
+function ClassCase ( const AClass : TClass ; const ACase : array of TClass ; const ADescendant : Boolean ) : Integer; overload;
+function IsFontNameDefault ( const AName : string ) : boolean; inline;
+procedure ExtractFontFaceSuffixes ( var AFontName : string ; out AStretch : integer ; out AWeight : integer )
+function ExtractFontWeightSuffix ( var AFontName : string ; out AWeight : integer ) : boolean
+function AppendFontFaceSuffixes ( AFamilyName : string ; AStretch : integer ; AWeight : integer ) : string
+function GetFontFamilyDefaultStretch ( const AFamilyName : string ) : integer
 
 // Help
-procedure AddCmdLineParamDesc(var aText: TStringList; aParamOpts: array of string; aDescr: string);
+procedure AddCmdLineParamDesc ( var aText : TStringList ; aParamOpts : array of string ; aDescr : string )
 
 implementation
 
 const
-  UNKNOWN_VK_PREFIX = 'Word(''';
-  UNKNOWN_VK_POSTFIX = ''')';
+    UNKNOWN_VK_PREFIX = 'Word('''
+    UNKNOWN_VK_POSTFIX = ''')'
 
 var
-  InterfaceInitializationHandlers: TFPList = nil;
-  InterfaceFinalizationHandlers: TFPList = nil;
+    InterfaceInitializationHandlers : TFPList = nil
+    InterfaceFinalizationHandlers : TFPList = nil
 
-function DeleteAmpersands(var Str : String) : Integer;
-// Replace all &x with x and return the position of the first accelerator letter in
-//  the resulting Str, meaning the letter following the first & in the original Str.
-// Double ampersands && are converted to a single & and ignored.
-var
-  SrcPos, DestPos, SrcLen: Integer;
-begin
-  Result:=-1;
-  SrcLen:=length(Str);
-  SrcPos:=1;
-  DestPos:=1;
-  while SrcPos<=SrcLen do begin
-    if (Str[SrcPos]='&') and (SrcPos<SrcLen) then
-    begin
-      inc(SrcPos); // skip &
-      if (Str[SrcPos]<>'&') and (Result<1) then  // Ignore && as accelerator
-        Result:=DestPos;
-    end;
-    if DestPos<SrcPos then
-      Str[DestPos]:=Str[SrcPos];
-    inc(SrcPos);
-    inc(DestPos);
-  end;
-  if DestPos<SrcPos then
-    SetLength(Str,DestPos-1);
-end;
+function DeleteAmpersands ( var Str : String ) : Integer:
+    // Replace all &x with x and return the position of the first accelerator letter in
+    //  the resulting Str, meaning the letter following the first & in the original Str.
+    // Double ampersands && are converted to a single & and ignored.
+    var
+        SrcPos , DestPos , SrcLen : Integer
+    Result := - 1
+    SrcLen := length ( Str )
+    SrcPos := 1
+    DestPos := 1
+    while SrcPos <= SrcLen do:
+        if ( Str [ SrcPos ] = '&' ) and ( SrcPos < SrcLen ) then:
+            inc ( SrcPos )
+            // skip &
+            if ( Str [ SrcPos ] <> '&' ) and ( Result < 1 ) then:
+                // Ignore && as accelerator
+                Result := DestPos
+        if DestPos < SrcPos then:
+            Str [ DestPos ] := Str [ SrcPos ]
+        inc ( SrcPos )
+        inc ( DestPos )
+    if DestPos < SrcPos then:
+        SetLength ( Str , DestPos - 1 )
 
-function RemoveAmpersands(const ASource: String): String;
-var
-  n: Integer;
-  DoubleAmp: Boolean;
-begin
-  Result := ASource;
-  n := 1;
-  while n <= Length(Result) do
-  begin
-    if Result[n] = '&' then
-    begin
-      DoubleAmp := (n < Length(Result)) and (Result[n+1] = '&');
-      Delete(Result, n, 1);
-      if DoubleAmp then
-        Inc(n);            // skip the second & of &&
-    end;
-    Inc(n);
-  end;
-end;
+function RemoveAmpersands ( const ASource : String ) : String:
+    var
+        n : Integer
+        DoubleAmp : Boolean
+    Result := ASource
+    n := 1
+    while n <= Length ( Result ) do:
+        if Result [ n ] = '&' then:
+            DoubleAmp := ( n < Length ( Result ) ) and ( Result [ n + 1 ] = '&' )
+            Delete ( Result , n , 1 )
+            if DoubleAmp then:
+                Inc ( n )
+            // skip the second & of &&
+        Inc ( n )
 
-function RemoveAmpersands(Src: PChar; var LineLength: Longint): PChar;
-var
-  s: String;
-begin
-  SetLength(s, LineLength);
-  strlcopy(PChar(s), Src, LineLength);
-  s := RemoveAmpersands(s);
-  LineLength := Length(s);
-  Result := StrAlloc(LineLength+1); // +1 for #0 char at end
-  strcopy(Result, PChar(s));
-end;
+function RemoveAmpersands ( Src : PChar ; var LineLength : Longint ) : PChar:
+    var
+        s : String
+    SetLength ( s , LineLength )
+    strlcopy ( PChar ( s ) , Src , LineLength )
+    s := RemoveAmpersands ( s )
+    LineLength := Length ( s )
+    Result := StrAlloc ( LineLength + 1 )
+    // +1 for #0 char at end
+    strcopy ( Result , PChar ( s ) )
 
 //-----------------------------------------------------------------------------
 // Keys and shortcuts
 
 const
-  // MS documentation:
-  // https://msdn.microsoft.com/en-us/library/windows/desktop/dd375731(v=vs.85).aspx
-  //
-  // Note: ShortcutToText must ignore single key Ctrl, Alt, Shift, Win,
-  // so these items have empty str here
-  //
-  KeyCodeStrings: array[0..$FF] of string = (
-    'Unknown',
-    'Mouse_Left', // 0x1 - VK_LBUTTON
-    'Mouse_Right', // 0x2 - VK_RBUTTON
-    'Cancel', // 0x3 - VK_CANCEL - generated by Ctrl+Break
-    'Mouse_Middle', // 0x4 - VK_MBUTTON
-    'Mouse_X1', // 0x5 - VK_XBUTTON1
-    'Mouse_X2', // 0x6 - VK_XBUTTON2
-    '', // 0x7
-    'Backspace', // 0x8 - VK_BACK
-    'Tab', // 0x9 - VK_TAB
-    '', // 0xa
-    '', // 0xb
-    'NumClear', // 0xc - VK_CLEAR - generated by Num5 (NumLock off)
-    'Enter', // 0xd - VK_RETURN
-    '', // 0xe
-    '', // 0xf
-    '', //'Shift', // 0x10 - VK_SHIFT
-    '', //'Ctrl', // 0x11 - VK_CONTROL
-    '', //'Alt', // 0x12 - VK_MENU
-    'Break', // 0x13 - VK_PAUSE - Pause/Break key
-    'CapsLock', // 0x14 - VK_CAPITAL
-    'IME_Kana', // 0x15 - VK_KANA
-    '', // 0x16
-    'IME_Junja', // 0x17 - VK_JUNJA
-    'IME_final', // 0x18 - VK_FINAL
-    'IME_Hanja', // 0x19 - VK_HANJA
-    '', // 0x1a
-    'Esc', // 0x1b - VK_ESCAPE
-    'IME_convert', // 0x1c - VK_CONVERT
-    'IME_nonconvert', // 0x1d - VK_NONCONVERT
-    'IME_accept', // 0x1e - VK_ACCEPT
-    'IME_mode_change', // 0x1f - VK_MODECHANGE
-    'Space', // 0x20 - VK_SPACE
-    'PgUp', // 0x21 - VK_PRIOR
-    'PgDown', // 0x22 - VK_NEXT
-    'End', // 0x23 - VK_END
-    'Home', // 0x24 - VK_HOME
-    'Left', // 0x25 - VK_LEFT
-    'Up', // 0x26 - VK_UP
-    'Right', // 0x27 - VK_RIGHT
-    'Down', // 0x28 - VK_DOWN
-    'Select', // 0x29 - VK_SELECT
-    'Print', // 0x2a - VK_PRINT
-    'Execute', // 0x2b - VK_EXECUTE
-    'PrintScreen', // 0x2c - VK_SNAPSHOT
-    'Ins', // 0x2d - VK_INSERT
-    'Del', // 0x2e - VK_DELETE
-    'Help', // 0x2f - VK_HELP
-    '0', // 0x30
-    '1', // 0x31
-    '2', // 0x32
-    '3', // 0x33
-    '4', // 0x34
-    '5', // 0x35
-    '6', // 0x36
-    '7', // 0x37
-    '8', // 0x38
-    '9', // 0x39
-    '', // 0x3a
-    '', // 0x3b
-    '', // 0x3c
-    '', // 0x3d
-    '', // 0x3e
-    '', // 0x3f
-    '', // 0x40
-    'A', // 0x41
-    'B', // 0x42
-    'C', // 0x43
-    'D', // 0x44
-    'E', // 0x45
-    'F', // 0x46
-    'G', // 0x47
-    'H', // 0x48
-    'I', // 0x49
-    'J', // 0x4a
-    'K', // 0x4b
-    'L', // 0x4c
-    'M', // 0x4d
-    'N', // 0x4e
-    'O', // 0x4f
-    'P', // 0x50
-    'Q', // 0x51
-    'R', // 0x52
-    'S', // 0x53
-    'T', // 0x54
-    'U', // 0x55
-    'V', // 0x56
-    'W', // 0x57
-    'X', // 0x58
-    'Y', // 0x59
-    'Z', // 0x5a
-    '', //'LWindows', // 0x5b - VK_LWIN
-    '', //'RWindows', // 0x5c - VK_RWIN
-    'PopUp', // 0x5d - VK_APPS - PC, key near right Ctrl
-    '', // 0x5e
-    'Sleep', // 0x5f - VK_SLEEP
-    'Num0', // 0x60 - VK_NUMPAD0
-    'Num1', // 0x61
-    'Num2', // 0x62
-    'Num3', // 0x63
-    'Num4', // 0x64
-    'Num5', // 0x65
-    'Num6', // 0x66
-    'Num7', // 0x67
-    'Num8', // 0x68
-    'Num9', // 0x69 - VK_NUMPAD9
-    'NumMul', // 0x6a - VK_MULTIPLY
-    'NumPlus', // 0x6b - VK_ADD
-    'NumSepar', // 0x6c - VK_SEPARATOR
-    'NumMinus', // 0x6d - VK_SUBTRACT
-    'NumDot', // 0x6e - VK_DECIMAL
-    'NumDiv', // 0x6f - VK_DIVIDE
-    'F1', // 0x70 - VK_F1
-    'F2', // 0x71
-    'F3', // 0x72
-    'F4', // 0x73
-    'F5', // 0x74
-    'F6', // 0x75
-    'F7', // 0x76
-    'F8', // 0x77
-    'F9', // 0x78
-    'F10', // 0x79
-    'F11', // 0x7a
-    'F12', // 0x7b
-    'F13', // 0x7c
-    'F14', // 0x7d
-    'F15', // 0x7e
-    'F16', // 0x7f
-    'F17', // 0x80
-    'F18', // 0x81
-    'F19', // 0x82
-    'F20', // 0x83
-    'F21', // 0x84
-    'F22', // 0x85
-    'F23', // 0x86
-    'F24', // 0x87 - VK_F24
-    '', // 0x88
-    '', // 0x89
-    '', // 0x8a
-    '', // 0x8b
-    '', // 0x8c
-    '', // 0x8d
-    '', // 0x8e
-    '', // 0x8f
-    'NumLock', // 0x90 - VK_NUMLOCK
-    'ScrollLock', // 0x91 - VK_SCROLL
-    'OEM_0x92', // 0x92
-    'OEM_0x93', // 0x93
-    'OEM_0x94', // 0x94
-    'OEM_0x95', // 0x95
-    'OEM_0x96', // 0x96
-    '', // 0x97
-    '', // 0x98
-    '', // 0x99
-    '', // 0x9a
-    '', // 0x9b
-    '', // 0x9c
-    '', // 0x9d
-    '', // 0x9e
-    '', // 0x9f
-    '', //'LShift', // 0xa0 - VK_LSHIFT
-    '', //'RShift', // 0xa1 - VK_RSHIFT
-    '', //'LCtrl', // 0xa2 - VK_LCONTROL
-    '', //'RCtrl', // 0xa3 - VK_RCONTROL
-    '', //'LAlt', // 0xa4 - VK_LMENU
-    '', //'RAlt', // 0xa5 - VK_RMENU
-    'BrowserBack', // 0xa6 - VK_BROWSER_BACK
-    'BrowserForward', // 0xa7 - VK_BROWSER_FORWARD
-    'BrowserRefresh', // 0xa8 - VK_BROWSER_REFRESH
-    'BrowserStop', // 0xa9 - VK_BROWSER_STOP
-    'BrowserSearch', // 0xaa - VK_BROWSER_SEARCH
-    'BrowserFav', // 0xab - VK_BROWSER_FAVORITES
-    'BrowserHome', // 0xac - VK_BROWSER_HOME
-    'VolumeMute', // 0xad - VK_VOLUME_MUTE
-    'VolumeDown', // 0xae - VK_VOLUME_DOWN
-    'VolumeUp', // 0xaf - VK_VOLUME_UP
-    'MediaNext', // 0xb0 - VK_MEDIA_NEXT_TRACK
-    'MediaPrev', // 0xb1 - VK_MEDIA_PREV_TRACK
-    'MediaStop', // 0xb2 - VK_MEDIA_STOP
-    'MediaPlayPause', // 0xb3 - VK_MEDIA_PLAY_PAUSE
-    'LaunchMail', // 0xb4 - VK_LAUNCH_MAIL
-    'LaunchMedia', // 0xb5 - VK_LAUNCH_MEDIA_SELECT
-    'LaunchApp1', // 0xb6 - VK_LAUNCH_APP1
-    'LaunchApp2', // 0xb7 - VK_LAUNCH_APP2
-    '', // 0xb8
-    '', // 0xb9
-    ';', // 0xba - VK_OEM_1 - Can vary by keyboard, US keyboard, the ';:' key
-    '=', // 0xbb - VK_OEM_PLUS - For any country/region, the '+/=' key Delphi returns '=' Issue #0036489
-    ',', // 0xbc - VK_OEM_COMMA - For any country/region, the ',' key
-    '-', // 0xbd - VK_OEM_MINUS - For any country/region, the '-' key
-    '.', // 0xbe - VK_OEM_PERIOD - For any country/region, the '.' key
-    '/', // 0xbf - VK_OEM_2 - Can vary by keyboard, US keyboard, the '/?' key
-    '`', // 0xc0 - VK_OEM_3 - Can vary by keyboard, US keyboard, the '`~' key
-    '', // 0xc1
-    '', // 0xc2
-    '', // 0xc3
-    '', // 0xc4
-    '', // 0xc5
-    '', // 0xc6
-    '', // 0xc7
-    '', // 0xc8
-    '', // 0xc9
-    '', // 0xca
-    '', // 0xcb
-    '', // 0xcc
-    '', // 0xcd
-    '', // 0xce
-    '', // 0xcf
-    '', // 0xd0
-    '', // 0xd1
-    '', // 0xd2
-    '', // 0xd3
-    '', // 0xd4
-    '', // 0xd5
-    '', // 0xd6
-    '', // 0xd7
-    '', // 0xd8
-    '', // 0xd9
-    '', // 0xda
-    '[', // 0xdb - VK_OEM_4 - Can vary by keyboard, US keyboard, the '[{' key
-    '\', // 0xdc - VK_OEM_5 - Can vary by keyboard, US keyboard, the '\|' key
-    ']', // 0xdd - VK_OEM_6 - Can vary by keyboard, US keyboard, the ']}' key
-    '''', // 0xde - VK_OEM_7 - Can vary by keyboard, US keyboard, the 'single-quote/double-quote' key
-    'OEM_8', // 0xdf - VK_OEM_8
-    '', // 0xe0
-    'OEM_0xE1', // 0xe1
-    'OEM_Backslash', // 0xe2 - VK_OEM_102 - Either the angle bracket key or the backslash key on the RT 102-key keyboard
-    'OEM_0xE3', // 0xe3
-    'OEM_0xE4', // 0xe4
-    'IME_process', // 0xe5 - VK_PROCESSKEY
-    'OEM_0xE6', // 0xe6
-    'UnicodePacket', // 0xe7 - VK_PACKET
-    '', // 0xe8
-    'OEM_0xE9', // 0xe9
-    'OEM_0xEA', // 0xea
-    'OEM_0xEB', // 0xeb
-    'OEM_0xEC', // 0xec
-    'OEM_0xED', // 0xed
-    'OEM_0xEE', // 0xee
-    'OEM_0xEF', // 0xef
-    'OEM_0xF0', // 0xf0
-    'OEM_0xF1', // 0xf1
-    'OEM_0xF2', // 0xf2
-    'OEM_0xF3', // 0xf3
-    'OEM_0xF4', // 0xf4
-    'OEM_0xF5', // 0xf5
-    'Attn', // 0xf6 - VK_ATTN
-    'CrSel', // 0xf7 - VK_CRSEL
-    'ExSel', // 0xf8 - VK_EXSEL
-    'EraseEOF', // 0xf9 - VK_EREOF
-    'Play', // 0xfa - VK_PLAY
-    'Zoom', // 0xfb - VK_ZOOM
-    '', // 0xfc
-    'PA1', // 0xfd - VK_PA1
-    'OEM_Clear', // 0xfe - VK_OEM_CLEAR
-    '' // 0xff
-  );
+    // MS documentation:
+    // https://msdn.microsoft.com/en-us/library/windows/desktop/dd375731(v=vs.85).aspx
+    //
+    // Note: ShortcutToText must ignore single key Ctrl, Alt, Shift, Win,
+    // so these items have empty str here
+    KeyCodeStrings : array [ 0 .. $FF ] of string = (
+        'Unknown', //
+        'Mouse_Left', // 0x1 - VK_LBUTTON
+        'Mouse_Right', // 0x2 - VK_RBUTTON
+        'Cancel', // 0x3 - VK_CANCEL - generated by Ctrl+Break
+        'Mouse_Middle', // 0x4 - VK_MBUTTON
+        'Mouse_X1', // 0x5 - VK_XBUTTON1
+        'Mouse_X2', // 0x6 - VK_XBUTTON2
+        '', // 0x7
+        'Backspace', // 0x8 - VK_BACK
+        'Tab', // 0x9 - VK_TAB
+        '', // 0xa
+        '', // 0xb
+        'NumClear', // 0xc - VK_CLEAR - generated by Num5 (NumLock off)
+        'Enter', // 0xd - VK_RETURN
+        '', // 0xe
+        '', // 0xf
+        '', //'Shift', // 0x10 - VK_SHIFT
+        '', //'Ctrl', // 0x11 - VK_CONTROL
+        '', //'Alt', // 0x12 - VK_MENU
+        'Break', // 0x13 - VK_PAUSE - Pause/Break key
+        'CapsLock', // 0x14 - VK_CAPITAL
+        'IME_Kana', // 0x15 - VK_KANA
+        '', // 0x16
+        'IME_Junja', // 0x17 - VK_JUNJA
+        'IME_final', // 0x18 - VK_FINAL
+        'IME_Hanja', // 0x19 - VK_HANJA
+        '', // 0x1a
+        'Esc', // 0x1b - VK_ESCAPE
+        'IME_convert', // 0x1c - VK_CONVERT
+        'IME_nonconvert', // 0x1d - VK_NONCONVERT
+        'IME_accept', // 0x1e - VK_ACCEPT
+        'IME_mode_change', // 0x1f - VK_MODECHANGE
+        'Space', // 0x20 - VK_SPACE
+        'PgUp', // 0x21 - VK_PRIOR
+        'PgDown', // 0x22 - VK_NEXT
+        'End', // 0x23 - VK_END
+        'Home', // 0x24 - VK_HOME
+        'Left', // 0x25 - VK_LEFT
+        'Up', // 0x26 - VK_UP
+        'Right', // 0x27 - VK_RIGHT
+        'Down', // 0x28 - VK_DOWN
+        'Select', // 0x29 - VK_SELECT
+        'Print', // 0x2a - VK_PRINT
+        'Execute', // 0x2b - VK_EXECUTE
+        'PrintScreen', // 0x2c - VK_SNAPSHOT
+        'Ins', // 0x2d - VK_INSERT
+        'Del', // 0x2e - VK_DELETE
+        'Help', // 0x2f - VK_HELP
+        '0', // 0x30
+        '1', // 0x31
+        '2', // 0x32
+        '3', // 0x33
+        '4', // 0x34
+        '5', // 0x35
+        '6', // 0x36
+        '7', // 0x37
+        '8', // 0x38
+        '9', // 0x39
+        '', // 0x3a
+        '', // 0x3b
+        '', // 0x3c
+        '', // 0x3d
+        '', // 0x3e
+        '', // 0x3f
+        '', // 0x40
+        'A', // 0x41
+        'B', // 0x42
+        'C', // 0x43
+        'D', // 0x44
+        'E', // 0x45
+        'F', // 0x46
+        'G', // 0x47
+        'H', // 0x48
+        'I', // 0x49
+        'J', // 0x4a
+        'K', // 0x4b
+        'L', // 0x4c
+        'M', // 0x4d
+        'N', // 0x4e
+        'O', // 0x4f
+        'P', // 0x50
+        'Q', // 0x51
+        'R', // 0x52
+        'S', // 0x53
+        'T', // 0x54
+        'U', // 0x55
+        'V', // 0x56
+        'W', // 0x57
+        'X', // 0x58
+        'Y', // 0x59
+        'Z', // 0x5a
+        '', //'LWindows', // 0x5b - VK_LWIN
+        '', //'RWindows', // 0x5c - VK_RWIN
+        'PopUp', // 0x5d - VK_APPS - PC, key near right Ctrl
+        '', // 0x5e
+        'Sleep', // 0x5f - VK_SLEEP
+        'Num0', // 0x60 - VK_NUMPAD0
+        'Num1', // 0x61
+        'Num2', // 0x62
+        'Num3', // 0x63
+        'Num4', // 0x64
+        'Num5', // 0x65
+        'Num6', // 0x66
+        'Num7', // 0x67
+        'Num8', // 0x68
+        'Num9', // 0x69 - VK_NUMPAD9
+        'NumMul', // 0x6a - VK_MULTIPLY
+        'NumPlus', // 0x6b - VK_ADD
+        'NumSepar', // 0x6c - VK_SEPARATOR
+        'NumMinus', // 0x6d - VK_SUBTRACT
+        'NumDot', // 0x6e - VK_DECIMAL
+        'NumDiv', // 0x6f - VK_DIVIDE
+        'F1', // 0x70 - VK_F1
+        'F2', // 0x71
+        'F3', // 0x72
+        'F4', // 0x73
+        'F5', // 0x74
+        'F6', // 0x75
+        'F7', // 0x76
+        'F8', // 0x77
+        'F9', // 0x78
+        'F10', // 0x79
+        'F11', // 0x7a
+        'F12', // 0x7b
+        'F13', // 0x7c
+        'F14', // 0x7d
+        'F15', // 0x7e
+        'F16', // 0x7f
+        'F17', // 0x80
+        'F18', // 0x81
+        'F19', // 0x82
+        'F20', // 0x83
+        'F21', // 0x84
+        'F22', // 0x85
+        'F23', // 0x86
+        'F24', // 0x87 - VK_F24
+        '', // 0x88
+        '', // 0x89
+        '', // 0x8a
+        '', // 0x8b
+        '', // 0x8c
+        '', // 0x8d
+        '', // 0x8e
+        '', // 0x8f
+        'NumLock', // 0x90 - VK_NUMLOCK
+        'ScrollLock', // 0x91 - VK_SCROLL
+        'OEM_0x92', // 0x92
+        'OEM_0x93', // 0x93
+        'OEM_0x94', // 0x94
+        'OEM_0x95', // 0x95
+        'OEM_0x96', // 0x96
+        '', // 0x97
+        '', // 0x98
+        '', // 0x99
+        '', // 0x9a
+        '', // 0x9b
+        '', // 0x9c
+        '', // 0x9d
+        '', // 0x9e
+        '', // 0x9f
+        '', //'LShift', // 0xa0 - VK_LSHIFT
+        '', //'RShift', // 0xa1 - VK_RSHIFT
+        '', //'LCtrl', // 0xa2 - VK_LCONTROL
+        '', //'RCtrl', // 0xa3 - VK_RCONTROL
+        '', //'LAlt', // 0xa4 - VK_LMENU
+        '', //'RAlt', // 0xa5 - VK_RMENU
+        'BrowserBack', // 0xa6 - VK_BROWSER_BACK
+        'BrowserForward', // 0xa7 - VK_BROWSER_FORWARD
+        'BrowserRefresh', // 0xa8 - VK_BROWSER_REFRESH
+        'BrowserStop', // 0xa9 - VK_BROWSER_STOP
+        'BrowserSearch', // 0xaa - VK_BROWSER_SEARCH
+        'BrowserFav', // 0xab - VK_BROWSER_FAVORITES
+        'BrowserHome', // 0xac - VK_BROWSER_HOME
+        'VolumeMute', // 0xad - VK_VOLUME_MUTE
+        'VolumeDown', // 0xae - VK_VOLUME_DOWN
+        'VolumeUp', // 0xaf - VK_VOLUME_UP
+        'MediaNext', // 0xb0 - VK_MEDIA_NEXT_TRACK
+        'MediaPrev', // 0xb1 - VK_MEDIA_PREV_TRACK
+        'MediaStop', // 0xb2 - VK_MEDIA_STOP
+        'MediaPlayPause', // 0xb3 - VK_MEDIA_PLAY_PAUSE
+        'LaunchMail', // 0xb4 - VK_LAUNCH_MAIL
+        'LaunchMedia', // 0xb5 - VK_LAUNCH_MEDIA_SELECT
+        'LaunchApp1', // 0xb6 - VK_LAUNCH_APP1
+        'LaunchApp2', // 0xb7 - VK_LAUNCH_APP2
+        '', // 0xb8
+        '', // 0xb9
+        ';', // 0xba - VK_OEM_1 - Can vary by keyboard, US keyboard, the ';:' key
+        '=', // 0xbb - VK_OEM_PLUS - For any country/region, the '+/=' key Delphi returns '=' Issue #0036489
+        ',', // 0xbc - VK_OEM_COMMA - For any country/region, the ',' key
+        '-', // 0xbd - VK_OEM_MINUS - For any country/region, the '-' key
+        '.', // 0xbe - VK_OEM_PERIOD - For any country/region, the '.' key
+        '/', // 0xbf - VK_OEM_2 - Can vary by keyboard, US keyboard, the '/?' key
+        '`', // 0xc0 - VK_OEM_3 - Can vary by keyboard, US keyboard, the '`~' key
+        '', // 0xc1
+        '', // 0xc2
+        '', // 0xc3
+        '', // 0xc4
+        '', // 0xc5
+        '', // 0xc6
+        '', // 0xc7
+        '', // 0xc8
+        '', // 0xc9
+        '', // 0xca
+        '', // 0xcb
+        '', // 0xcc
+        '', // 0xcd
+        '', // 0xce
+        '', // 0xcf
+        '', // 0xd0
+        '', // 0xd1
+        '', // 0xd2
+        '', // 0xd3
+        '', // 0xd4
+        '', // 0xd5
+        '', // 0xd6
+        '', // 0xd7
+        '', // 0xd8
+        '', // 0xd9
+        '', // 0xda
+        '[', // 0xdb - VK_OEM_4 - Can vary by keyboard, US keyboard, the '[{' key
+        '\', // 0xdc - VK_OEM_5 - Can vary by keyboard, US keyboard, the '\|' key
+        ']', // 0xdd - VK_OEM_6 - Can vary by keyboard, US keyboard, the ']}' key
+        '''', // 0xde - VK_OEM_7 - Can vary by keyboard, US keyboard, the 'single-quote/double-quote' key
+        'OEM_8', // 0xdf - VK_OEM_8
+        '', // 0xe0
+        'OEM_0xE1', // 0xe1
+        'OEM_Backslash', // 0xe2 - VK_OEM_102 - Either the angle bracket key or the backslash key on the RT 102-key keyboard
+        'OEM_0xE3', // 0xe3
+        'OEM_0xE4', // 0xe4
+        'IME_process', // 0xe5 - VK_PROCESSKEY
+        'OEM_0xE6', // 0xe6
+        'UnicodePacket', // 0xe7 - VK_PACKET
+        '', // 0xe8
+        'OEM_0xE9', // 0xe9
+        'OEM_0xEA', // 0xea
+        'OEM_0xEB', // 0xeb
+        'OEM_0xEC', // 0xec
+        'OEM_0xED', // 0xed
+        'OEM_0xEE', // 0xee
+        'OEM_0xEF', // 0xef
+        'OEM_0xF0', // 0xf0
+        'OEM_0xF1', // 0xf1
+        'OEM_0xF2', // 0xf2
+        'OEM_0xF3', // 0xf3
+        'OEM_0xF4', // 0xf4
+        'OEM_0xF5', // 0xf5
+        'Attn', // 0xf6 - VK_ATTN
+        'CrSel', // 0xf7 - VK_CRSEL
+        'ExSel', // 0xf8 - VK_EXSEL
+        'EraseEOF', // 0xf9 - VK_EREOF
+        'Play', // 0xfa - VK_PLAY
+        'Zoom', // 0xfb - VK_ZOOM
+        '', // 0xfc
+        'PA1', // 0xfd - VK_PA1
+        'OEM_Clear', // 0xfe - VK_OEM_CLEAR
+        '' // 0xff
+    )
 
+function CompareDebugLCLItemInfos ( Data1 , Data2 : Pointer ) : integer:
+    Result := {%H-} ComparePointers ( TDebugLCLItemInfo ( Data1 ) . Item , TDebugLCLItemInfo ( Data2 ) . Item )
 
-function CompareDebugLCLItemInfos(Data1, Data2: Pointer): integer;
-begin
-  Result:={%H-}ComparePointers(TDebugLCLItemInfo(Data1).Item,
-                          TDebugLCLItemInfo(Data2).Item);
-end;
+function CompareItemWithDebugLCLItemInfo ( Item , DebugItemInfo : Pointer ) : integer:
+    Result := {%H-} ComparePointers ( Item , TDebugLCLItemInfo ( DebugItemInfo ) . Item )
 
-function CompareItemWithDebugLCLItemInfo(Item, DebugItemInfo: Pointer): integer;
-begin
-  Result:={%H-}ComparePointers(Item,TDebugLCLItemInfo(DebugItemInfo).Item);
-end;
-
-function KeyCodeToKeyString(Key: TShortCut; Localized: boolean): string;
-begin
-  if Key <= High(KeyCodeStrings) then
-  begin
-    if Localized then
-      case Key of
-        VK_UNKNOWN: Result:=ifsVK_UNKNOWN;
-        VK_BACK: Result:=SmkcBkSp;
-        VK_TAB: Result:=SmkcTab;
-        VK_ESCAPE: Result:=SmkcEsc;
-        VK_RETURN: Result:=SmkcEnter;
-        VK_SPACE: Result:=SmkcSpace;
-        VK_PRIOR: Result:=SmkcPgUp;
-        VK_NEXT: Result:=SmkcPgDn;
-        VK_END: Result:=SmkcEnd;
-        VK_HOME: Result:=SmkcHome;
-        VK_LEFT: Result:=SmkcLeft;
-        VK_UP: Result:=SmkcUp;
-        VK_RIGHT: Result:=SmkcRight;
-        VK_DOWN: Result:=SmkcDown;
-        VK_INSERT: Result:=SmkcIns;
-        VK_DELETE: Result:=SmkcDel;
-        VK_HELP: Result:=ifsVK_HELP;
-        // must ignore single Shift, Alt, Ctrl in KeyCodeStrings
-        //VK_SHIFT: Result:=SmkcShift;
-        //VK_CONTROL: Result:=SmkcCtrl;
-        //VK_MENU: Result:=SmkcAlt;
-      otherwise
-        Result := KeyCodeStrings[Key];
-      end
-    else
-      Result := KeyCodeStrings[Key];
-  end
-  else
-    case Key of
-      scMeta: if Localized then Result:=SmkcMeta else Result:='Meta+';
-      scShift: if Localized then Result:=SmkcShift else Result:='Shift+';
-      scCtrl: if Localized then Result:=SmkcCtrl else Result:='Ctrl+';
-      scAlt: if Localized then Result:=SmkcAlt else Result:='Alt+';
-      scAltGr: if Localized then Result:=SmkcFn else Result:='Fn+';
-    otherwise
-      Result:='';
-    end;
-end;
+function KeyCodeToKeyString ( Key : TShortCut ; Localized : boolean ) : string:
+    if Key <= High ( KeyCodeStrings ) then:
+        if Localized then:
+            case Key of:
+                VK_UNKNOWN:
+                    Result := ifsVK_UNKNOWN
+                VK_BACK:
+                    Result := SmkcBkSp
+                VK_TAB:
+                    Result := SmkcTab
+                VK_ESCAPE:
+                    Result := SmkcEsc
+                VK_RETURN:
+                    Result := SmkcEnter
+                VK_SPACE:
+                    Result := SmkcSpace
+                VK_PRIOR:
+                    Result := SmkcPgUp
+                VK_NEXT:
+                    Result := SmkcPgDn
+                VK_END:
+                    Result := SmkcEnd
+                VK_HOME:
+                    Result := SmkcHome
+                VK_LEFT:
+                    Result := SmkcLeft
+                VK_UP:
+                    Result := SmkcUp
+                VK_RIGHT:
+                    Result := SmkcRight
+                VK_DOWN:
+                    Result := SmkcDown
+                VK_INSERT:
+                    Result := SmkcIns
+                VK_DELETE:
+                    Result := SmkcDel
+                VK_HELP:
+                    Result := ifsVK_HELP
+                // must ignore single Shift, Alt, Ctrl in KeyCodeStrings
+                //VK_SHIFT: Result:=SmkcShift;
+                //VK_CONTROL: Result:=SmkcCtrl;
+                //VK_MENU: Result:=SmkcAlt;
+                otherwise:
+                    Result := KeyCodeStrings [ Key ]
+        else:
+            Result := KeyCodeStrings [ Key ]
+    else:
+        case Key of:
+            scMeta:
+                if Localized then:
+                    Result := SmkcMeta
+                else:
+                    Result := 'Meta+'
+            scShift:
+                if Localized then:
+                    Result := SmkcShift
+                else:
+                    Result := 'Shift+'
+            scCtrl:
+                if Localized then:
+                    Result := SmkcCtrl
+                else:
+                    Result := 'Ctrl+'
+            scAlt:
+                if Localized then:
+                    Result := SmkcAlt
+                else:
+                    Result := 'Alt+'
+            scAltGr:
+                if Localized then:
+                    Result := SmkcFn
+                else:
+                    Result := 'Fn+'
+            otherwise:
+                Result := ''
 
 // Used also by TWidgetSet.GetAcceleratorString
-function KeyAndShiftStateToKeyString(Key: word; ShiftState: TShiftState): String;
+function KeyAndShiftStateToKeyString ( Key : word ; ShiftState : TShiftState ) : String:
 
-  procedure AddPart(const APart: string);
-  begin
-    if Result <> '' then
-      Result := Result + '+';
-    Result := Result + APart;
-  end;
+    procedure AddPart ( const APart : string ):
+        if Result <> '' then:
+            Result := Result + '+'
+        Result := Result + APart
 
-var
-  s: string;
-begin
-  Result := '';
-  if ssCtrl in ShiftState then AddPart(ifsCtrl);
-  if ssAlt in ShiftState then AddPart(ifsAlt);
-  if ssShift in ShiftState then AddPart(ifsVK_SHIFT);
-  if ssMeta in ShiftState then
-    {$IFDEF LCLcarbon}
-    AddPart(ifsVK_CMD);
-    {$ELSE}
-    AddPart(ifsVK_META);
-    {$ENDIF}
-  if ssAltGr in ShiftState then AddPart(ifsVK_FN);
-  if ssSuper in ShiftState then AddPart(ifsVK_SUPER);
+    var
+        s : string
+    Result := ''
+    if ssCtrl in ShiftState then:
+        AddPart ( ifsCtrl )
+    if ssAlt in ShiftState then:
+        AddPart ( ifsAlt )
+    if ssShift in ShiftState then:
+        AddPart ( ifsVK_SHIFT )
+    if ssMeta in ShiftState then:
+        {$IFDEF LCLcarbon}
+        AddPart ( ifsVK_CMD )
+        {$ELSE}
+        AddPart ( ifsVK_META )
+        {$ENDIF}
+    if ssAltGr in ShiftState then:
+        AddPart ( ifsVK_FN )
+    if ssSuper in ShiftState then:
+        AddPart ( ifsVK_SUPER )
 
-  s := KeyCodeToKeyString(Key, true);
-  // function returned "Word(nnn)" previously, keep this
-  if s = '' then
-    s := UNKNOWN_VK_PREFIX + IntToStr(Key) + UNKNOWN_VK_POSTFIX;
-  AddPart(s);
-end;
+    s := KeyCodeToKeyString ( Key , true )
+    // function returned "Word(nnn)" previously, keep this
+    if s = '' then:
+        s := UNKNOWN_VK_PREFIX + IntToStr ( Key ) + UNKNOWN_VK_POSTFIX
+    AddPart ( s )
 
-function KeyStringIsIrregular(const s: string): boolean;
-begin
-  Result:=(length(UNKNOWN_VK_PREFIX)<length(s)) and
-    (AnsiStrLComp(PChar(s),PChar(UNKNOWN_VK_PREFIX),length(UNKNOWN_VK_PREFIX))=0);
-end;
+function KeyStringIsIrregular ( const s : string ) : boolean:
+    Result := ( length ( UNKNOWN_VK_PREFIX ) < length ( s ) ) and ( AnsiStrLComp ( PChar ( s ) , PChar ( UNKNOWN_VK_PREFIX ) , length ( UNKNOWN_VK_PREFIX ) ) = 0 )
 
-function ShortCutToTextGeneric(ShortCut: TShortCut; Localized: boolean): string;
-var
-  Name: string;
-begin
-  Result := '';
-  Name := KeyCodeToKeyString(ShortCut and $FF, Localized);
-  if Name <> '' then
-  begin
-    if ShortCut and scShift <> 0 then Result := Result + KeyCodeToKeyString(scShift, Localized);
-    if ShortCut and scCtrl <> 0 then Result := Result + KeyCodeToKeyString(scCtrl, Localized);
-    if ShortCut and scMeta <> 0 then Result := Result + KeyCodeToKeyString(scMeta, Localized);
-    if ShortCut and scAlt <> 0 then Result := Result + KeyCodeToKeyString(scAlt, Localized);
-    if ShortCut and scAltGr <> 0 then Result := Result + KeyCodeToKeyString(scAltGr, Localized);
-    Result := Result + Name;
-  end;
-end;
+function ShortCutToTextGeneric ( ShortCut : TShortCut ; Localized : boolean ) : string:
+    var
+        Name : string
+    Result := ''
+    Name := KeyCodeToKeyString ( ShortCut and $FF , Localized )
+    if Name <> '' then:
+        if ShortCut and scShift <> 0 then:
+            Result := Result + KeyCodeToKeyString ( scShift , Localized )
+        if ShortCut and scCtrl <> 0 then:
+            Result := Result + KeyCodeToKeyString ( scCtrl , Localized )
+        if ShortCut and scMeta <> 0 then:
+            Result := Result + KeyCodeToKeyString ( scMeta , Localized )
+        if ShortCut and scAlt <> 0 then:
+            Result := Result + KeyCodeToKeyString ( scAlt , Localized )
+        if ShortCut and scAltGr <> 0 then:
+            Result := Result + KeyCodeToKeyString ( scAltGr , Localized )
+        Result := Result + Name
 
-function ShortCutToText(ShortCut: TShortCut): string;
-begin
-  Result:=ShortCutToTextGeneric(ShortCut, true);
-end;
+function ShortCutToText ( ShortCut : TShortCut ) : string:
+    Result := ShortCutToTextGeneric ( ShortCut , true )
 
-function ShortCutToTextRaw(ShortCut: TShortCut): string;
-begin
-  Result:=ShortCutToTextGeneric(ShortCut, false);
-end;
+function ShortCutToTextRaw ( ShortCut : TShortCut ) : string:
+    Result := ShortCutToTextGeneric ( ShortCut , false )
 
-function TextToShortCutGeneric(const ShortCutText: string; Localized: boolean): TShortCut;
-var
-  StartPos: integer;
+function TextToShortCutGeneric ( const ShortCutText : string ; Localized : boolean ) : TShortCut:
+    var
+        StartPos : integer
 
-  function HasFront(const Front: string): Boolean;
-  begin
-    Result := (Front<>'') and (StartPos+length(Front)-1 <= length(ShortCutText))
-       and (AnsiStrLIComp(@ShortCutText[StartPos],@Front[1],Length(Front))=0);
-    if Result then
-      inc(StartPos,length(Front));
-  end;
+    function HasFront ( const Front : string ) : Boolean:
+        Result := ( Front <> '' ) and ( StartPos + length ( Front ) - 1 <= length ( ShortCutText ) ) and ( AnsiStrLIComp ( @ ShortCutText [ StartPos ] , @ Front [ 1 ] , Length ( Front ) ) = 0 )
+        if Result then:
+            inc ( StartPos , length ( Front ) )
 
-var
-  Key: TShortCut;
-  Shift: TShortCut;
-  Name: string;
-begin
-  Result := 0;
-  if ShortCutText = '' then Exit;
-  Shift := 0;
-  StartPos := 1;
-  while True do
-  begin
-    if HasFront(KeyCodeToKeyString(scShift, Localized)) then
-      Shift := Shift or scShift
-    else if HasFront('^') then
-      Shift := Shift or scCtrl
-    else if HasFront(KeyCodeToKeyString(scCtrl, Localized)) then
-      Shift := Shift or scCtrl
-    else if HasFront(KeyCodeToKeyString(scAlt, Localized)) then
-      Shift := Shift or scAlt
-    else if HasFront(KeyCodeToKeyString(scMeta, Localized)) then
-      Shift := Shift or scMeta
-    else if HasFront(KeyCodeToKeyString(scAltGr, Localized)) then
-      Shift := Shift or scAltGr
-    else
-      Break;
-  end;
+    var
+        Key : TShortCut
+        Shift : TShortCut
+        Name : string
+    Result := 0
+    if ShortCutText = '' then:
+        Exit
+    Shift := 0
+    StartPos := 1
+    while True do:
+        if HasFront ( KeyCodeToKeyString ( scShift , Localized ) ) then:
+            Shift := Shift or scShift
+        else if HasFront ( '^' ) then:
+            Shift := Shift or scCtrl
+        else if HasFront ( KeyCodeToKeyString ( scCtrl , Localized ) ) then:
+            Shift := Shift or scCtrl
+        else if HasFront ( KeyCodeToKeyString ( scAlt , Localized ) ) then:
+            Shift := Shift or scAlt
+        else if HasFront ( KeyCodeToKeyString ( scMeta , Localized ) ) then:
+            Shift := Shift or scMeta
+        else if HasFront ( KeyCodeToKeyString ( scAltGr , Localized ) ) then:
+            Shift := Shift or scAltGr
+        else:
+            Break
 
-  for Key := Low(KeyCodeStrings) to High(KeyCodeStrings) do
-  begin
-    Name := KeyCodeToKeyString(Key, Localized);
-    if (Name<>'') and (length(Name)=length(ShortCutText)-StartPos+1)
-    and (AnsiStrLIComp(@ShortCutText[StartPos], PChar(Name), length(Name)) = 0)
-    then
-      Exit(Key or Shift);
-  end;
-end;
+    for Key := Low ( KeyCodeStrings ) to High ( KeyCodeStrings ) do:
+        Name := KeyCodeToKeyString ( Key , Localized )
+        if ( Name <> '' ) and ( length ( Name ) = length ( ShortCutText ) - StartPos + 1 ) and ( AnsiStrLIComp ( @ ShortCutText [ StartPos ] , PChar ( Name ) , length ( Name ) ) = 0 ) then:
+            Exit ( Key or Shift )
 
-function TextToShortCut(const ShortCutText: string): TShortCut;
-begin
-  Result:=TextToShortCutGeneric(ShortCutText, true);
-end;
+function TextToShortCut ( const ShortCutText : string ) : TShortCut:
+    Result := TextToShortCutGeneric ( ShortCutText , true )
 
-function TextToShortCutRaw(const ShortCutText: string): TShortCut;
-begin
-  Result:=TextToShortCutGeneric(ShortCutText, false);
-end;
+function TextToShortCutRaw ( const ShortCutText : string ) : TShortCut:
+    Result := TextToShortCutGeneric ( ShortCutText , false )
 
-function GetCompleteText(const sText: string; iSelStart: Integer;
-  bCaseSensitive, bSearchAscending: Boolean; slTextList: TStrings): string;
+function GetCompleteText ( const sText : string ; iSelStart : Integer ; bCaseSensitive , bSearchAscending : Boolean ; slTextList : TStrings ) : string:
 
-  function IsSamePrefix(const sCompareText, sPrefix: string; iStart: Integer;
-    var ResultText: string): Boolean;
-  var
-    sTempText: string;
-  begin
-    Result := False;
-    sTempText := UTF8Copy(sCompareText, 1, iStart);
-    if not bCaseSensitive then
-      sTempText := UTF8UpperCase(sTempText);
-    if (sTempText = sPrefix) then
-    begin
-      ResultText := sCompareText;
-      Result := True;
-    end;
-  end;
+    function IsSamePrefix ( const sCompareText , sPrefix : string ; iStart : Integer ; var ResultText : string ) : Boolean:
+        var
+            sTempText : string
+        Result := False
+        sTempText := UTF8Copy ( sCompareText , 1 , iStart )
+        if not bCaseSensitive then:
+            sTempText := UTF8UpperCase ( sTempText )
+        if ( sTempText = sPrefix ) then:
+            ResultText := sCompareText
+            Result := True
 
-var
-  i: Integer;
-  sPrefixText: string;
-begin
-  //DebugLn(['GetCompleteText sText=',sText,' iSelStart=',iSelStart,' bCaseSensitive=',bCaseSensitive,' bSearchAscending=',bSearchAscending,' slTextList.Count=',slTextList.Count]);
-  Result := sText;//Default to return original text if no identical text are found
-  if (sText = '') then Exit;//Everything is compatible with nothing, Exit.
-  if (iSelStart = 0) then Exit;//Cursor at beginning
-  if (slTextList.Count = 0) then Exit;//No text list to search for idtenticals, Exit.
-  sPrefixText := UTF8Copy(sText, 1, iSelStart);//Get text from beginning to cursor position.
-  if not bCaseSensitive then
-    sPrefixText := UTF8UpperCase(sPrefixText);
-  if bSearchAscending then
-  begin
-    for i := 0 to slTextList.Count - 1 do
-      if IsSamePrefix(slTextList[i], sPrefixText, iSelStart, Result) then
-        break;
-  end else
-  begin
-    for i := slTextList.Count - 1 downto 0 do
-      if IsSamePrefix(slTextList[i], sPrefixText, iSelStart, Result) then
-        break;
-  end;
-end;
+    var
+        i : Integer
+        sPrefixText : string
+    //DebugLn(['GetCompleteText sText=',sText,' iSelStart=',iSelStart,' bCaseSensitive=',bCaseSensitive,' bSearchAscending=',bSearchAscending,' slTextList.Count=',slTextList.Count]);
+    Result := sText
+    //Default to return original text if no identical text are found
+    if ( sText = '' ) then:
+        Exit
+    //Everything is compatible with nothing, Exit.
+    if ( iSelStart = 0 ) then:
+        Exit
+    //Cursor at beginning
+    if ( slTextList . Count = 0 ) then:
+        Exit
+    //No text list to search for idtenticals, Exit.
+    sPrefixText := UTF8Copy ( sText , 1 , iSelStart )
+    //Get text from beginning to cursor position.
+    if not bCaseSensitive then:
+        sPrefixText := UTF8UpperCase ( sPrefixText )
+    if bSearchAscending then:
+        for i := 0 to slTextList . Count - 1 do:
+            if IsSamePrefix ( slTextList [ i ] , sPrefixText , iSelStart , Result ) then:
+                break
+    else:
+        for i := slTextList . Count - 1 downto 0 do:
+            if IsSamePrefix ( slTextList [ i ] , sPrefixText , iSelStart , Result ) then:
+                break
 
-function IsEditableTextKey(Key: Word): Boolean;
-begin
-  Result := Key in [
-      VK_A..VK_Z,
-      VK_0..VK_9,
-      VK_NUMPAD0..VK_DIVIDE,
-      VK_OEM_1..VK_OEM_3,
-      VK_OEM_4..VK_OEM_7
-  ];
-end;
+function IsEditableTextKey ( Key : Word ) : Boolean:
+    Result := Key in [ VK_A .. VK_Z , VK_0 .. VK_9 , VK_NUMPAD0 .. VK_DIVIDE , VK_OEM_1 .. VK_OEM_3 , VK_OEM_4 .. VK_OEM_7 ]
 
-function SendApplicationMessage(Msg: Cardinal; WParam: WParam; LParam: LParam
-  ): Longint;
-begin
-  if SendApplicationMessageFunction<>nil then
-    Result:=SendApplicationMessageFunction(Msg, WParam, LParam)
-  else
-    Result:=0;
-end;
+function SendApplicationMessage ( Msg : Cardinal ; WParam : WParam ; LParam : LParam ) : Longint:
+    if SendApplicationMessageFunction <> nil then:
+        Result := SendApplicationMessageFunction ( Msg , WParam , LParam )
+    else:
+        Result := 0
 
-procedure OwnerFormDesignerModified(AComponent: TComponent);
-begin
-  if ([csDesigning,csLoading,csDestroying]*AComponent.ComponentState=[csDesigning])
-  then begin
-    if OwnerFormDesignerModifiedProc<>nil then
-      OwnerFormDesignerModifiedProc(AComponent);
-  end;
-end;
+procedure OwnerFormDesignerModified ( AComponent : TComponent ):
+    if ( [ csDesigning , csLoading , csDestroying ] * AComponent . ComponentState = [ csDesigning ] ) then:
+        if OwnerFormDesignerModifiedProc <> nil then:
+            OwnerFormDesignerModifiedProc ( AComponent )
 
-procedure RegisterInterfaceInitializationHandler(p: TProcedure);
-begin
-  InterfaceInitializationHandlers.Add(p);
-end;
+procedure RegisterInterfaceInitializationHandler ( p : TProcedure ):
+    InterfaceInitializationHandlers . Add ( p )
 
-procedure CallInterfaceInitializationHandlers;
-var
-  i: Integer;
-begin
-  for i:=0 to InterfaceInitializationHandlers.Count-1 do
-    TProcedure(InterfaceInitializationHandlers[i])();
-end;
+procedure CallInterfaceInitializationHandlers:
+    var
+        i : Integer
+    for i := 0 to InterfaceInitializationHandlers . Count - 1 do:
+        TProcedure ( InterfaceInitializationHandlers [ i ] ) ( )
 
-procedure RegisterInterfaceFinalizationHandler(p: TProcedure);
-begin
-  InterfaceFinalizationHandlers.Add(p);
-end;
+procedure RegisterInterfaceFinalizationHandler ( p : TProcedure ):
+    InterfaceFinalizationHandlers . Add ( p )
 
-procedure CallInterfaceFinalizationHandlers;
-var
-  i: Integer;
-begin
-  for i:=InterfaceFinalizationHandlers.Count-1 downto 0 do
-    TProcedure(InterfaceFinalizationHandlers[i])();
-end;
+procedure CallInterfaceFinalizationHandlers:
+    var
+        i : Integer
+    for i := InterfaceFinalizationHandlers . Count - 1 downto 0 do:
+        TProcedure ( InterfaceFinalizationHandlers [ i ] ) ( )
 
-function CompareHandles(h1, h2: TLCLHandle): integer;
-begin
-  if h1>h2 then
-    Result:=1
-  else if h1<h2 then
-    Result:=-1
-  else
-    Result:=0;
-end;
+function CompareHandles ( h1 , h2 : TLCLHandle ) : integer:
+    if h1 > h2 then:
+        Result := 1
+    else if h1 < h2 then:
+        Result := - 1
+    else:
+        Result := 0
 
-function ComparePoints(p1, p2: TPoint): integer;
-begin
-  Result:=LazUtilities.ComparePoints(p1, p2);
-end;
+function ComparePoints ( p1 , p2 : TPoint ) : integer:
+    Result := LazUtilities . ComparePoints ( p1 , p2 )
 
-function CompareCaret(Caret1, Caret2: TPoint): integer;
-begin
-  Result:=LazUtilities.CompareCaret(Caret1, Caret2);
-end;
+function CompareCaret ( Caret1 , Caret2 : TPoint ) : integer:
+    Result := LazUtilities . CompareCaret ( Caret1 , Caret2 )
 
-procedure MergeSort(List: TFPList; const OnCompare: TListSortCompare);
-begin
-  LazUtilities.MergeSort(List, OnCompare);
-end;
+procedure MergeSort ( List : TFPList ; const OnCompare : TListSortCompare ):
+    LazUtilities . MergeSort ( List , OnCompare )
 
-procedure MergeSort(List: TFPList; StartIndex, EndIndex: integer;
-  const OnCompare: TListSortCompare);
-begin
-  LazUtilities.MergeSort(List, StartIndex, EndIndex, OnCompare);
-end;
+procedure MergeSort ( List : TFPList ; StartIndex , EndIndex : integer ; const OnCompare : TListSortCompare ):
+    LazUtilities . MergeSort ( List , StartIndex , EndIndex , OnCompare )
 
-procedure MergeSort(List: TStrings; const OnCompare: TStringsSortCompare);
-begin
-  LazUtilities.MergeSort(List, OnCompare);
-end;
-
+procedure MergeSort ( List : TStrings ; const OnCompare : TStringsSortCompare ):
+    LazUtilities . MergeSort ( List , OnCompare )
 
 // Debug funcs :
 
-procedure RaiseGDBException(const Msg: string);
-begin
-  LazTracer.RaiseGDBException(Msg);
-end;
-
-procedure CloseDebugOutput;
-begin
-  DebugLogger.Finish;
-end;
-
-procedure DbgOut(const s: string);
-begin
-  DebugLogger.DbgOut(s);
-end;
-
-procedure DbgOut(Args: array of const);
-begin
-  DebugLogger.DbgOut(Args);
-end;
-
-procedure DbgOut(const S: String; Args: array of const);
-begin
-  DebugLogger.DbgOut(S, Args);
-end;
-
-procedure DbgOut(const s1, s2: string; const s3: string; const s4: string; const s5: string;
-  const s6: string; const s7: string; const s8: string; const s9: string; const s10: string;
-  const s11: string; const s12: string; const s13: string; const s14: string;
-  const s15: string; const s16: string; const s17: string; const s18: string);
-begin
-  DebugLogger.DbgOut(s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18);
-end;
-
-procedure DebugLn(const s: string);
-begin
-  DebugLogger.DebugLn(s);
-end;
-
-procedure DebugLn(Args: array of const);
-begin
-  DebugLogger.DebugLn(Args);
-end;
-
-procedure DebugLn(const S: String; Args: array of const);
-begin
-  DebugLogger.DebugLn(S, Args);
-end;
-
-procedure DebugLn(const s1, s2: string; const s3: string; const s4: string; const s5: string;
-  const s6: string; const s7: string; const s8: string; const s9: string; const s10: string;
-  const s11: string; const s12: string; const s13: string; const s14: string;
-  const s15: string; const s16: string; const s17: string; const s18: string);
-begin
-  DebugLogger.DebugLn(s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18);
-end;
-
-procedure DebugLnEnter(const s: string);
-begin
-  DebugLogger.DebugLnEnter(s);
-end;
-
-procedure DebugLnEnter(Args: array of const);
-begin
-  DebugLogger.DebugLnEnter(Args);
-end;
-
-procedure DebugLnEnter(s: string; Args: array of const);
-begin
-  DebugLogger.DebugLnEnter(s, Args);
-end;
-
-procedure DebugLnEnter(const s1, s2: string; const s3: string; const s4: string;
-  const s5: string; const s6: string; const s7: string; const s8: string; const s9: string;
-  const s10: string; const s11: string; const s12: string; const s13: string;
-  const s14: string; const s15: string; const s16: string; const s17: string;
-  const s18: string);
-begin
-  DebugLogger.DebugLnEnter(s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18);
-end;
-
-procedure DebugLnExit(const s: string);
-begin
-  DebugLogger.DebugLnExit(s);
-end;
-
-procedure DebugLnExit(Args: array of const);
-begin
-  DebugLogger.DebugLnExit(Args);
-end;
-
-procedure DebugLnExit(s: string; Args: array of const);
-begin
-  DebugLogger.DebugLnExit(s, Args);
-end;
-
-procedure DebugLnExit(const s1, s2: string; const s3: string; const s4: string;
-  const s5: string; const s6: string; const s7: string; const s8: string; const s9: string;
-  const s10: string; const s11: string; const s12: string; const s13: string;
-  const s14: string; const s15: string; const s16: string; const s17: string;
-  const s18: string);
-begin
-  DebugLogger.DebugLnExit(s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18);
-end;
-
-function DbgS(const c: cardinal): string;
-begin
-  Result:=LazLoggerBase.DbgS(c);
-end;
-
-function DbgS(const i: longint): string;
-begin
-  Result:=LazLoggerBase.DbgS(i);
-end;
-
-function DbgS(const i: int64): string;
-begin
-  Result:=LazLoggerBase.DbgS(i);
-end;
-
-function DbgS(const q: qword): string;
-begin
-  Result:=LazLoggerBase.DbgS(q);
-end;
-
-function DbgS(const r: TRect): string;
-begin
-  Result:=LazLoggerBase.DbgS(r);
-end;
-
-function DbgS(const p: TPoint): string;
-begin
-  Result:=LazLoggerBase.DbgS(p);
-end;
-
-function DbgS(const p: pointer): string;
-begin
-  Result:=LazLoggerBase.DbgS(p);
-end;
-
-function DbgS(const e: extended; MaxDecimals: integer): string;
-begin
-  Result:=LazLoggerBase.DbgS(e,MaxDecimals);
-end;
-
-function DbgS(const b: boolean): string;
-begin
-  Result:=LazLoggerBase.DbgS(b);
-end;
-
-function DbgS(const s: TComponentState): string;
-begin
-  Result:=LazLoggerBase.DbgS(s);
-end;
-
-function DbgS(const m: TMethod): string;
-begin
-  Result:=LazLoggerBase.DbgS(m);
-end;
-
-function DbgSName(const p: TObject): string;
-begin
-  Result:=LazLoggerBase.DbgSName(p);
-end;
-
-function DbgSName(const p: TClass): string;
-begin
-  Result:=LazLoggerBase.DbgSName(p);
-end;
-
-function DbgStr(const StringWithSpecialChars: string): string;
-begin
-  Result:=LazLoggerBase.DbgStr(StringWithSpecialChars);
-end;
-
-function DbgWideStr(const StringWithSpecialChars: widestring): string;
-begin
-  Result:=LazLoggerBase.DbgWideStr(StringWithSpecialChars);
-end;
-
-function dbgMemRange(P: PByte; Count: integer; Width: integer): string;
-begin
-  Result:=LazLoggerBase.dbgMemRange(P,Count,Width);
-end;
-
-function dbgMemStream(MemStream: TCustomMemoryStream; Count: integer): string;
-begin
-  Result:=LazLoggerBase.dbgMemStream(MemStream,Count);
-end;
-
-function dbgObjMem(AnObject: TObject): string;
-begin
-  Result:=LazLoggerBase.dbgObjMem(AnObject);
-end;
-
-function dbgHex(i: Int64): string;
-begin
-  Result:=LazLoggerBase.dbghex(i);
-end;
-
-function DbgS(const i1, i2, i3, i4: integer): string;
-begin
-  Result:=LazLoggerBase.DbgS(i1,i2,i3,i4);
-end;
-
-function DbgS(const Shift: TShiftState): string;
-begin
-  Result:=LazLoggerBase.DbgS(Shift);
-end;
-
-function DbgS(const ASize: TSize): string;
-begin
-  Result:=LazLoggerBase.DbgS(ASize);
-end;
-
-function DbgSWindowPosFlags(Flags: UInt): String;
-begin
-  Result := '';
-  if (SWP_NOSIZE and Flags) <> 0 then
-    Result := Result + 'SWP_NOSIZE, ';
-  if (SWP_NOMOVE and Flags) <> 0 then
-    Result := Result + 'SWP_NOMOVE, ';
-  if (SWP_NOZORDER and Flags) <> 0 then
-    Result := Result + 'SWP_NOZORDER, ';
-  if (SWP_NOREDRAW and Flags) <> 0 then
-    Result := Result + 'SWP_NOREDRAW, ';
-  if (SWP_NOACTIVATE and Flags) <> 0 then
-    Result := Result + 'SWP_NOACTIVATE, ';
-  if (SWP_DRAWFRAME and Flags) <> 0 then
-    Result := Result + 'SWP_DRAWFRAME, ';
-  if (SWP_SHOWWINDOW and Flags) <> 0 then
-    Result := Result + 'SWP_SHOWWINDOW, ';
-  if (SWP_HIDEWINDOW and Flags) <> 0 then
-    Result := Result + 'SWP_HIDEWINDOW, ';
-  if (SWP_NOCOPYBITS and Flags) <> 0 then
-    Result := Result + 'SWP_NOCOPYBITS, ';
-  if (SWP_NOOWNERZORDER and Flags) <> 0 then
-    Result := Result + 'SWP_NOOWNERZORDER, ';
-  if (SWP_NOSENDCHANGING and Flags) <> 0 then
-    Result := Result + 'SWP_NOSENDCHANGING, ';
-  if (SWP_DEFERERASE and Flags) <> 0 then
-    Result := Result + 'SWP_DEFERERASE, ';
-  if (SWP_ASYNCWINDOWPOS and Flags) <> 0 then
-    Result := Result + 'SWP_ASYNCWINDOWPOS, ';
-  if (SWP_STATECHANGED and Flags) <> 0 then
-    Result := Result + 'SWP_STATECHANGED, ';
-  if (SWP_SourceIsInterface and Flags) <> 0 then
-    Result := Result + 'SWP_SourceIsInterface, ';
-  if Result <> '' then
-    Delete(Result, Length(Result) - 1, 2);
-end;
-
-function DbgsVKCode(c: word): string;
-begin
-  case c of
-  VK_UNKNOWN: Result:='VK_UNKNOWN';
-  VK_LBUTTON: Result:='VK_LBUTTON';
-  VK_RBUTTON: Result:='VK_RBUTTON';
-  VK_CANCEL: Result:='VK_CANCEL';
-  VK_MBUTTON: Result:='VK_MBUTTON';
-  VK_BACK: Result:='VK_BACK';
-  VK_TAB: Result:='VK_TAB';
-  VK_CLEAR: Result:='VK_CLEAR';
-  VK_RETURN: Result:='VK_RETURN';
-  VK_SHIFT: Result:='VK_SHIFT';
-  VK_CONTROL: Result:='VK_CONTROL';
-  VK_MENU: Result:='VK_MENU';
-  VK_PAUSE: Result:='VK_PAUSE';
-  VK_CAPITAL: Result:='VK_CAPITAL';
-  VK_KANA: Result:='VK_KANA';
-  VK_JUNJA: Result:='VK_JUNJA';
-  VK_FINAL: Result:='VK_FINAL';
-  VK_HANJA: Result:='VK_HANJA';
-  VK_ESCAPE: Result:='VK_ESCAPE';
-  VK_CONVERT: Result:='VK_CONVERT';
-  VK_NONCONVERT: Result:='VK_NONCONVERT';
-  VK_ACCEPT: Result:='VK_ACCEPT';
-  VK_MODECHANGE: Result:='VK_MODECHANGE';
-  VK_SPACE: Result:='VK_SPACE';
-  VK_PRIOR: Result:='VK_PRIOR';
-  VK_NEXT: Result:='VK_NEXT';
-  VK_END: Result:='VK_END';
-  VK_HOME: Result:='VK_HOME';
-  VK_LEFT: Result:='VK_LEFT';
-  VK_UP: Result:='VK_UP';
-  VK_RIGHT: Result:='VK_RIGHT';
-  VK_DOWN: Result:='VK_DOWN';
-  VK_SELECT: Result:='VK_SELECT';
-  VK_PRINT: Result:='VK_PRINT';
-  VK_EXECUTE: Result:='VK_EXECUTE';
-  VK_SNAPSHOT: Result:='VK_SNAPSHOT';
-  VK_INSERT: Result:='VK_INSERT';
-  VK_DELETE: Result:='VK_DELETE';
-  VK_HELP: Result:='VK_HELP';
-
-  VK_0: Result:='VK_0';
-  VK_1: Result:='VK_1';
-  VK_2: Result:='VK_2';
-  VK_3: Result:='VK_3';
-  VK_4: Result:='VK_4';
-  VK_5: Result:='VK_5';
-  VK_6: Result:='VK_6';
-  VK_7: Result:='VK_7';
-  VK_8: Result:='VK_8';
-  VK_9: Result:='VK_9';
-
-  VK_A: Result:='VK_A';
-  VK_B: Result:='VK_B';
-  VK_C: Result:='VK_C';
-  VK_D: Result:='VK_D';
-  VK_E: Result:='VK_E';
-  VK_F: Result:='VK_F';
-  VK_G: Result:='VK_G';
-  VK_H: Result:='VK_H';
-  VK_I: Result:='VK_I';
-  VK_J: Result:='VK_J';
-  VK_K: Result:='VK_K';
-  VK_L: Result:='VK_L';
-  VK_M: Result:='VK_M';
-  VK_N: Result:='VK_N';
-  VK_O: Result:='VK_O';
-  VK_P: Result:='VK_P';
-  VK_Q: Result:='VK_Q';
-  VK_R: Result:='VK_R';
-  VK_S: Result:='VK_S';
-  VK_T: Result:='VK_T';
-  VK_U: Result:='VK_U';
-  VK_V: Result:='VK_V';
-  VK_W: Result:='VK_W';
-  VK_X: Result:='VK_X';
-  VK_Y: Result:='VK_Y';
-  VK_Z: Result:='VK_Z';
-
-  VK_LWIN: Result:='VK_LWIN';
-  VK_RWIN: Result:='VK_RWIN';
-  VK_APPS: Result:='VK_APPS';
-  VK_SLEEP: Result:='VK_SLEEP';
-
-  VK_NUMPAD0: Result:='VK_NUMPAD0';
-  VK_NUMPAD1: Result:='VK_NUMPAD1';
-  VK_NUMPAD2: Result:='VK_NUMPAD2';
-  VK_NUMPAD3: Result:='VK_NUMPAD3';
-  VK_NUMPAD4: Result:='VK_NUMPAD4';
-  VK_NUMPAD5: Result:='VK_NUMPAD5';
-  VK_NUMPAD6: Result:='VK_NUMPAD6';
-  VK_NUMPAD7: Result:='VK_NUMPAD7';
-  VK_NUMPAD8: Result:='VK_NUMPAD8';
-  VK_NUMPAD9: Result:='VK_NUMPAD9';
-  VK_MULTIPLY: Result:='VK_MULTIPLY';
-  VK_ADD: Result:='VK_ADD';
-  VK_SEPARATOR: Result:='VK_SEPARATOR';
-  VK_SUBTRACT: Result:='VK_SUBTRACT';
-  VK_DECIMAL: Result:='VK_DECIMAL';
-  VK_DIVIDE: Result:='VK_DIVIDE';
-  VK_F1: Result:='VK_F1';
-  VK_F2: Result:='VK_F2';
-  VK_F3: Result:='VK_F3';
-  VK_F4: Result:='VK_F4';
-  VK_F5: Result:='VK_F5';
-  VK_F6: Result:='VK_F6';
-  VK_F7: Result:='VK_F7';
-  VK_F8: Result:='VK_F8';
-  VK_F9: Result:='VK_F9';
-  VK_F10: Result:='VK_F10';
-  VK_F11: Result:='VK_F11';
-  VK_F12: Result:='VK_F12';
-  VK_F13: Result:='VK_F13';
-  VK_F14: Result:='VK_F14';
-  VK_F15: Result:='VK_F15';
-  VK_F16: Result:='VK_F16';
-  VK_F17: Result:='VK_F17';
-  VK_F18: Result:='VK_F18';
-  VK_F19: Result:='VK_F19';
-  VK_F20: Result:='VK_F20';
-  VK_F21: Result:='VK_F21';
-  VK_F22: Result:='VK_F22';
-  VK_F23: Result:='VK_F23';
-  VK_F24: Result:='VK_F24';
-
-  VK_NUMLOCK: Result:='VK_NUMLOCK';
-  VK_SCROLL: Result:='VK_SCROLL';
-
-  VK_LSHIFT: Result:='VK_LSHIFT';
-  VK_RSHIFT: Result:='VK_RSHIFT';
-  VK_LCONTROL: Result:='VK_LCONTROL';
-  VK_RCONTROL: Result:='VK_RCONTROL';
-  VK_LMENU: Result:='VK_LMENU';
-  VK_RMENU: Result:='VK_RMENU';
-
-  VK_BROWSER_BACK: Result:='VK_BROWSER_BACK';
-  VK_BROWSER_FORWARD: Result:='VK_BROWSER_FORWARD';
-  VK_BROWSER_REFRESH: Result:='VK_BROWSER_REFRESH';
-  VK_BROWSER_STOP: Result:='VK_BROWSER_STOP';
-  VK_BROWSER_SEARCH: Result:='VK_BROWSER_SEARCH';
-  VK_BROWSER_FAVORITES: Result:='VK_BROWSER_FAVORITES';
-  VK_BROWSER_HOME: Result:='VK_BROWSER_HOME';
-  VK_VOLUME_MUTE: Result:='VK_VOLUME_MUTE';
-  VK_VOLUME_DOWN: Result:='VK_VOLUME_DOWN';
-  VK_VOLUME_UP: Result:='VK_VOLUME_UP';
-  VK_MEDIA_NEXT_TRACK: Result:='VK_MEDIA_NEXT_TRACK';
-  VK_MEDIA_PREV_TRACK: Result:='VK_MEDIA_PREV_TRACK';
-  VK_MEDIA_STOP: Result:='VK_MEDIA_STOP';
-  VK_MEDIA_PLAY_PAUSE: Result:='VK_MEDIA_PLAY_PAUSE';
-  VK_LAUNCH_MAIL: Result:='VK_LAUNCH_MAIL';
-  VK_LAUNCH_MEDIA_SELECT: Result:='VK_LAUNCH_MEDIA_SELECT';
-  VK_LAUNCH_APP1: Result:='VK_LAUNCH_APP1';
-  VK_LAUNCH_APP2: Result:='VK_LAUNCH_APP2';
-  // New keys in 0.9.31+
-  VK_LCL_EQUAL: Result:='VK_LCL_EQUAL';
-  VK_LCL_COMMA: Result:='VK_LCL_COMMA';
-  VK_LCL_POINT: Result:='VK_LCL_POINT';
-  VK_LCL_SLASH: Result:='VK_LCL_SLASH';
-  VK_LCL_SEMI_COMMA:Result:='VK_LCL_SEMI_COMMA';
-  VK_LCL_MINUS     :Result:='VK_LCL_MINUS';
-  VK_LCL_OPEN_BRACKET: Result:='VK_LCL_OPEN_BRACKET';
-  VK_LCL_CLOSE_BRACKET: Result:='VK_LCL_CLOSE_BRACKET';
-  VK_LCL_BACKSLASH :Result:='VK_LCL_BACKSLASH';
-  VK_LCL_TILDE     :Result:='VK_LCL_TILDE';
-  VK_LCL_QUOTE     :Result:='VK_LCL_QUOTE';
-  //
-  VK_LCL_POWER: Result:='VK_LCL_POWER';
-  VK_LCL_CALL: Result:='VK_LCL_CALL';
-  VK_LCL_ENDCALL: Result:='VK_LCL_ENDCALL';
-  VK_LCL_AT: Result:='VK_LCL_AT';
-  else
-    Result:='VK_('+LazLoggerBase.dbgs(c)+')';
-  end;
-end;
-
-function DbgS(const ATM: TTextMetric): string;
-begin
-  with ATM do
-    Result :=
-      'tmHeight: ' + LazLoggerBase.DbgS(tmHeight) +
-      ' tmAscent: ' + LazLoggerBase.DbgS(tmAscent) +
-      ' tmDescent: ' + LazLoggerBase.DbgS(tmDescent) +
-      ' tmInternalLeading: ' + LazLoggerBase.DbgS(tmInternalLeading) +
-      ' tmExternalLeading: ' + LazLoggerBase.DbgS(tmExternalLeading) +
-      ' tmAveCharWidth: ' + LazLoggerBase.DbgS(tmAveCharWidth) +
-      ' tmMaxCharWidth: ' + LazLoggerBase.DbgS(tmMaxCharWidth) +
-      ' tmWeight: ' + LazLoggerBase.DbgS(tmWeight) +
-      ' tmOverhang: ' + LazLoggerBase.DbgS(tmOverhang) +
-      ' tmDigitizedAspectX: ' + LazLoggerBase.DbgS(tmDigitizedAspectX) +
-      ' tmDigitizedAspectY: ' + LazLoggerBase.DbgS(tmDigitizedAspectY) +
-      ' tmFirstChar: ' + tmFirstChar +
-      ' tmLastChar: ' + tmLastChar +
-      ' tmDefaultChar: ' + tmDefaultChar +
-      ' tmBreakChar: ' + tmBreakChar +
-      ' tmItalic: ' + LazLoggerBase.DbgS(tmItalic) +
-      ' tmUnderlined: ' + LazLoggerBase.DbgS(tmUnderlined) +
-      ' tmStruckOut: ' + LazLoggerBase.DbgS(tmStruckOut) +
-      ' tmPitchAndFamily: ' + LazLoggerBase.DbgS(tmPitchAndFamily) +
-      ' tmCharSet: ' + LazLoggerBase.DbgS(tmCharSet);
-end;
-
-function DbgS(const AScrollInfo: TScrollInfo): string;
-begin
-  Result := '';
-
-  if (SIF_POS and AScrollInfo.fMask) > 0 then
-    Result := 'Pos: ' + LazLoggerBase.DbgS(AScrollInfo.nPos);
-  if (SIF_RANGE and AScrollInfo.fMask) > 0 then
-    Result := Result + ' Min: ' + LazLoggerBase.DbgS(AScrollInfo.nMin) +
-      ' Max: ' + LazLoggerBase.DbgS(AScrollInfo.nMax);
-  if (SIF_PAGE and AScrollInfo.fMask) > 0 then
-    Result := Result + ' Page: ' + LazLoggerBase.DbgS(AScrollInfo.nPage);
-  if (SIF_TRACKPOS and AScrollInfo.fMask) > 0 then
-    Result := Result + ' TrackPos: ' + LazLoggerBase.DbgS(AScrollInfo.nTrackPos);
-
-  if Result = '' then Result := '(no scrollinfo)';
-end;
-
-function DbgS(const AVariant: Variant): string;
-begin
-  if TVarData(AVariant).VType = varEmpty then
-    result := '<empty>'
-  else
-  if TVarData(AVariant).vtype = varNull then
-    result := '<null>'
-  else
-    result := AVariant;
-end;
-
-procedure DbgOutThreadLog(const Msg: string);
-var
-  PID: PtrInt;
-  fs: TFileStream;
-  Filename: string;
-begin
-  PID:=PtrInt(GetThreadID);
-  Filename:='Log'+IntToStr(PID);
-  if FileExistsUTF8(Filename) then
-    fs:=TFileStream.Create(Filename,fmOpenWrite or fmShareDenyNone)
-  else
-    fs:=TFileStream.Create(Filename,fmCreate);
-  fs.Position:=fs.Size;
-  fs.Write(Msg[1], length(Msg));
-  fs.Free;
-end;
-
-procedure DebuglnThreadLog(const Msg: string);
-var
-  PID: PtrInt;
-begin
-  PID:=PtrInt(GetThreadID);
-  DbgOutThreadLog(IntToStr(PtrInt(PID))+' : '+Msg+LineEnding);
-end;
-
-procedure DebuglnThreadLog(Args: array of const);
-var
-  i: Integer;
-  s: String;
-begin
-  s:='';
-  for i:=Low(Args) to High(Args) do begin
-    case Args[i].VType of
-    vtInteger: s:=s+LazLoggerBase.dbgs(Args[i].vinteger);
-    vtInt64: s:=s+LazLoggerBase.dbgs(Args[i].VInt64^);
-    vtQWord: s:=s+LazLoggerBase.dbgs(Args[i].VQWord^);
-    vtBoolean: s:=s+LazLoggerBase.dbgs(Args[i].vboolean);
-    vtExtended: s:=s+LazLoggerBase.dbgs(Args[i].VExtended^);
-{$ifdef FPC_CURRENCY_IS_INT64}
-    // MWE:
-    // ppcppc 2.0.2 has troubles in choosing the right dbgs()
-    // so we convert here (i don't know about other versions
-    vtCurrency: s:=s+LazLoggerBase.dbgs(int64(Args[i].vCurrency^)/10000, 4);
-{$else}
-    vtCurrency: s:=s+LazLoggerBase.dbgs(Args[i].vCurrency^);
-{$endif}
-    vtString: s:=s+Args[i].VString^;
-    vtAnsiString: s:=s+AnsiString(Args[i].VAnsiString);
-    vtChar: s:=s+Args[i].VChar;
-    vtPChar: s:=s+Args[i].VPChar;
-    vtPWideChar: s:=AnsiString(WideString(s)+Args[i].VPWideChar);
-    vtWideChar: s:=AnsiString(WideString(s)+Args[i].VWideChar);
-    vtWidestring: s:=AnsiString(WideString(s)+WideString(Args[i].VWideString));
-    vtUnicodeString: s:=AnsiString(UnicodeString(s)+UnicodeString(Args[i].VUnicodeString));
-    vtObject: s:=s+LazLoggerBase.DbgSName(Args[i].VObject);
-    vtClass: s:=s+LazLoggerBase.DbgSName(Args[i].VClass);
-    vtPointer: s:=s+LazLoggerBase.Dbgs(Args[i].VPointer);
-    else
-      DbgOutThreadLog('?unknown variant?');
-    end;
-  end;
-  DebuglnThreadLog(s);
-end;
-
-procedure DebuglnThreadLog;
-begin
-  DebuglnThreadLog('');
-end;
-
-procedure DbgSaveData(FileName: String; AData: PChar; ADataSize: PtrUInt);
-var
-  S: TStream;
-begin
-  S := TFileStream.Create(FileName, fmCreate);
-  S.Write(AData^, ADataSize);
-  S.Free;
-end;
-
-procedure DbgAppendToFile(FileName, S: String);
-var
-  F: TextFile;
-begin
-  AssignFile(F, FileName);
-  {$I-}
-  Append(F);
-  if IOResult <> 0 then
-    Rewrite(F);
-  {$I+}
-  WriteLn(F, S);
-  CloseFile(F);
-end;
-
-procedure DbgAppendToFileWithoutLn(FileName, S: String);
-var
-  F: TextFile;
-begin
-  AssignFile(F, FileName);
-  {$I-}
-  Append(F);
-  if IOResult <> 0 then
-    Rewrite(F);
-  {$I+}
-  Write(F, S);
-  CloseFile(F);
-end;
-
-function ClassCase(const AClass: TClass; const ACase: array of TClass {; const ADescendant: Boolean = True}): Integer;
-begin
-  Result := ClassCase(AClass, ACase, True);
-end;
-
-function ClassCase(const AClass: TClass; const ACase: array of TClass; const ADescendant: Boolean): Integer;
-begin
-  for Result := Low(ACase) to High(ACase) do
-  begin
-    if AClass = ACase[Result] then Exit;
-    if not ADescendant then Continue;
-    if AClass.InheritsFrom(ACase[Result]) then Exit;
-  end;
-
-  Result := -1;
-end;
-
-function IsFontNameDefault(const AName: string): boolean;
-begin
-  Result := CompareText(AName, 'default') = 0;
-end;
-
-function PeekFontSuffix(AFontName: string; out ASuffix: string): boolean;
-var
-  index: SizeInt;
-begin
-  index := length(AFontName);
-  while index > 0 do
-  begin
-    if AFontName[index] in [#0..' '] then
-    begin
-      ASuffix := copy(AFontName, index+1, length(AFontName)-index);
-      exit(length(ASuffix) > 0);
-    end;
-    dec(index);
-  end;
-  ASuffix := '';
-  result := false;
-end;
-
-function ExtractFontSuffix(var AFontName: string; const ASuffix: string): boolean;
-begin
-  if (length(AFontName) > length(ASuffix)) and
-    AFontName.EndsWith(ASuffix, true) and
-    (AFontName[length(AFontName) - length(ASuffix)] in [#0..' ']) then
-  begin
-    AFontName := copy(AFontName, 1, length(AFontName) - length(ASuffix) - 1).TrimRight;
-    exit(true);
-  end;
-  exit(false);
-end;
-
-function ExtractFontStrecthSuffix(var AFontName: string; out AStretch: integer): boolean;
-var stretch, count: integer;
-  suffix: String;
-begin
-  AFontName := AFontName.TrimRight;
-  for stretch := low(FontStretchNames) to high(FontStretchNames) do
-  if (stretch <> FONT_STRETCH_NORMAL) and
-      ExtractFontSuffix(AFontName, FontStretchNames[stretch]) then
-  begin
-    AStretch := stretch;
-    exit(true);
-  end;
-  if (length(AFontName) >= LF_FACESIZE - 1) and PeekFontSuffix(AFontName, suffix) then
-  begin
-    // try to guess from truncated suffix
-    count := 0;
-    for stretch := low(FontStretchNames) to high(FontStretchNames) do
-    begin
-      if  FontStretchNames[stretch].StartsWith(suffix, true) then
-      begin
-        AStretch := stretch;
-        inc(count);
-      end;
-    end;
-    // if only one suffix matches
-    if (count = 1) and ExtractFontSuffix(AFontName, suffix) then
-    begin
-      exit(true);
-    end;
-  end;
-  AStretch := FONT_STRETCH_NORMAL;
-  exit(false);
-end;
-
-function ExtractFontWeightSuffix(var AFontName: string; out AWeight: integer): boolean;
-var
-  i, count: Integer;
-  suffix: String;
-begin
-  AFontName := AFontName.TrimRight;
-  for i := 0 to high(FontWeightValueNames) do
-  if ExtractFontSuffix(AFontName, FontWeightValueNames[i].Name) then
-  begin
-    AWeight := FontWeightValueNames[i].Value;
-    exit(true);
-  end;
-  if (length(AFontName) >= LF_FACESIZE - 1) and PeekFontSuffix(AFontName, suffix) then
-  begin
-    // try to guess from truncated suffix
-    count := 0;
-    for i := 0 to high(FontWeightValueNames) do
-    begin
-      if FontWeightValueNames[i].Name.StartsWith(suffix, true) then
-      begin
-        AWeight := FontWeightValueNames[i].Value;
-        inc(count);
-      end;
-    end;
-    // if only one suffix matches
-    if (count = 1) and ExtractFontSuffix(AFontName, suffix) then
-    begin
-      exit(true);
-    end;
-  end;
-  AWeight := FW_NORMAL;
-  exit(false);
-end;
-
-procedure ExtractFontFaceSuffixes(var AFontName: string; out AStretch: integer; out AWeight: integer);
-var
-  foundWeight: Boolean;
-begin
-  foundWeight := ExtractFontWeightSuffix(AFontName, AWeight);
-  if ExtractFontStrecthSuffix(AFontName, AStretch) then
-  begin
-    if not foundWeight then
-    begin
-      // accept weight after or before stretch specifier
-      ExtractFontWeightSuffix(AFontName, AWeight);
-    end;
-  end;
-end;
-
-function AppendFontFaceSuffixes(AFamilyName: string; AStretch: integer;
-  AWeight: integer): string;
-var
-  weightSuffix: String;
-begin
-  result := AFamilyName;
-
-  // stretch is generally specified before weight
-  if (AStretch <> FONT_STRETCH_NORMAL) and (AStretch >= low(FontStretchNames))
-    and (AStretch <= high(FontStretchNames)) then
-  begin
-    if (AStretch <> GetFontFamilyDefaultStretch(AFamilyName)) then
-      result := result + ' ' + FontStretchNames[AStretch];
-  end;
-
-  // bold is not added as a suffix in the font name because if is a font style
-  if (AWeight <> FW_NORMAL) and (AWeight <> FW_BOLD) then
-  begin
-    weightSuffix := FontWeightToStr(integer(AWeight), '');
-    if (weightSuffix <> '') and (weightSuffix <> FontWeightToStr(FW_BOLD)) then
-      result := result + ' ' + weightSuffix;
-  end;
-end;
-
-function GetFontFamilyDefaultStretch(const AFamilyName: string): integer;
-begin
-  if AFamilyName.EndsWith(' Narrow', true) then
-    result := FONT_STRETCH_SEMI_CONDENSED
-  else
-    result := FONT_STRETCH_NORMAL;
-end;
-
-procedure AddCmdLineParamDesc(var aText: TStringList; aParamOpts: array of string; aDescr: string);
-var
-  i: Integer;
-  s: String;
-begin
-  if Length(aParamOpts) = 0 then exit;
-
-  // parameter options (one line)
-  s := aParamOpts[0];
-  for i := 1 to high(aParamOpts) do
-    s := s + ', ' + aParamOpts[i];
-  aText.Add(s);
-
-  // description
-  aText.Add(aDescr);
-
-  // extra line between parameters
-  aText.Add('');
-end;
+procedure RaiseGDBException ( const Msg : string ):
+    LazTracer . RaiseGDBException ( Msg )
+
+procedure CloseDebugOutput:
+    DebugLogger . Finish
+
+procedure DbgOut ( const s : string ):
+    DebugLogger . DbgOut ( s )
+
+procedure DbgOut ( Args : array of const ):
+    DebugLogger . DbgOut ( Args )
+
+procedure DbgOut ( const S : String ; Args : array of const ):
+    DebugLogger . DbgOut ( S , Args )
+
+procedure DbgOut ( const s1 , s2 : string ; const s3 : string ; const s4 : string ; const s5 : string ; const s6 : string ; const s7 : string ; const s8 : string ; const s9 : string ; const s10 : string ; const s11 : string ; const s12 : string ; const s13 : string ; const s14 : string ; const s15 : string ; const s16 : string ; const s17 : string ; const s18 : string ):
+    DebugLogger . DbgOut ( s1 , s2 , s3 , s4 , s5 , s6 , s7 , s8 , s9 , s10 , s11 , s12 , s13 , s14 , s15 , s16 , s17 , s18 )
+
+procedure DebugLn ( const s : string ):
+    DebugLogger . DebugLn ( s )
+
+procedure DebugLn ( Args : array of const ):
+    DebugLogger . DebugLn ( Args )
+
+procedure DebugLn ( const S : String ; Args : array of const ):
+    DebugLogger . DebugLn ( S , Args )
+
+procedure DebugLn ( const s1 , s2 : string ; const s3 : string ; const s4 : string ; const s5 : string ; const s6 : string ; const s7 : string ; const s8 : string ; const s9 : string ; const s10 : string ; const s11 : string ; const s12 : string ; const s13 : string ; const s14 : string ; const s15 : string ; const s16 : string ; const s17 : string ; const s18 : string ):
+    DebugLogger . DebugLn ( s1 , s2 , s3 , s4 , s5 , s6 , s7 , s8 , s9 , s10 , s11 , s12 , s13 , s14 , s15 , s16 , s17 , s18 )
+
+procedure DebugLnEnter ( const s : string ):
+    DebugLogger . DebugLnEnter ( s )
+
+procedure DebugLnEnter ( Args : array of const ):
+    DebugLogger . DebugLnEnter ( Args )
+
+procedure DebugLnEnter ( s : string ; Args : array of const ):
+    DebugLogger . DebugLnEnter ( s , Args )
+
+procedure DebugLnEnter ( const s1 , s2 : string ; const s3 : string ; const s4 : string ; const s5 : string ; const s6 : string ; const s7 : string ; const s8 : string ; const s9 : string ; const s10 : string ; const s11 : string ; const s12 : string ; const s13 : string ; const s14 : string ; const s15 : string ; const s16 : string ; const s17 : string ; const s18 : string ):
+    DebugLogger . DebugLnEnter ( s1 , s2 , s3 , s4 , s5 , s6 , s7 , s8 , s9 , s10 , s11 , s12 , s13 , s14 , s15 , s16 , s17 , s18 )
+
+procedure DebugLnExit ( const s : string ):
+    DebugLogger . DebugLnExit ( s )
+
+procedure DebugLnExit ( Args : array of const ):
+    DebugLogger . DebugLnExit ( Args )
+
+procedure DebugLnExit ( s : string ; Args : array of const ):
+    DebugLogger . DebugLnExit ( s , Args )
+
+procedure DebugLnExit ( const s1 , s2 : string ; const s3 : string ; const s4 : string ; const s5 : string ; const s6 : string ; const s7 : string ; const s8 : string ; const s9 : string ; const s10 : string ; const s11 : string ; const s12 : string ; const s13 : string ; const s14 : string ; const s15 : string ; const s16 : string ; const s17 : string ; const s18 : string ):
+    DebugLogger . DebugLnExit ( s1 , s2 , s3 , s4 , s5 , s6 , s7 , s8 , s9 , s10 , s11 , s12 , s13 , s14 , s15 , s16 , s17 , s18 )
+
+function DbgS ( const c : cardinal ) : string:
+    Result := LazLoggerBase . DbgS ( c )
+
+function DbgS ( const i : longint ) : string:
+    Result := LazLoggerBase . DbgS ( i )
+
+function DbgS ( const i : int64 ) : string:
+    Result := LazLoggerBase . DbgS ( i )
+
+function DbgS ( const q : qword ) : string:
+    Result := LazLoggerBase . DbgS ( q )
+
+function DbgS ( const r : TRect ) : string:
+    Result := LazLoggerBase . DbgS ( r )
+
+function DbgS ( const p : TPoint ) : string:
+    Result := LazLoggerBase . DbgS ( p )
+
+function DbgS ( const p : pointer ) : string:
+    Result := LazLoggerBase . DbgS ( p )
+
+function DbgS ( const e : extended ; MaxDecimals : integer ) : string:
+    Result := LazLoggerBase . DbgS ( e , MaxDecimals )
+
+function DbgS ( const b : boolean ) : string:
+    Result := LazLoggerBase . DbgS ( b )
+
+function DbgS ( const s : TComponentState ) : string:
+    Result := LazLoggerBase . DbgS ( s )
+
+function DbgS ( const m : TMethod ) : string:
+    Result := LazLoggerBase . DbgS ( m )
+
+function DbgSName ( const p : TObject ) : string:
+    Result := LazLoggerBase . DbgSName ( p )
+
+function DbgSName ( const p : TClass ) : string:
+    Result := LazLoggerBase . DbgSName ( p )
+
+function DbgStr ( const StringWithSpecialChars : string ) : string:
+    Result := LazLoggerBase . DbgStr ( StringWithSpecialChars )
+
+function DbgWideStr ( const StringWithSpecialChars : widestring ) : string:
+    Result := LazLoggerBase . DbgWideStr ( StringWithSpecialChars )
+
+function dbgMemRange ( P : PByte ; Count : integer ; Width : integer ) : string:
+    Result := LazLoggerBase . dbgMemRange ( P , Count , Width )
+
+function dbgMemStream ( MemStream : TCustomMemoryStream ; Count : integer ) : string:
+    Result := LazLoggerBase . dbgMemStream ( MemStream , Count )
+
+function dbgObjMem ( AnObject : TObject ) : string:
+    Result := LazLoggerBase . dbgObjMem ( AnObject )
+
+function dbgHex ( i : Int64 ) : string:
+    Result := LazLoggerBase . dbghex ( i )
+
+function DbgS ( const i1 , i2 , i3 , i4 : integer ) : string:
+    Result := LazLoggerBase . DbgS ( i1 , i2 , i3 , i4 )
+
+function DbgS ( const Shift : TShiftState ) : string:
+    Result := LazLoggerBase . DbgS ( Shift )
+
+function DbgS ( const ASize : TSize ) : string:
+    Result := LazLoggerBase . DbgS ( ASize )
+
+function DbgSWindowPosFlags ( Flags : UInt ) : String:
+    Result := ''
+    if ( SWP_NOSIZE and Flags ) <> 0 then:
+        Result := Result + 'SWP_NOSIZE, '
+    if ( SWP_NOMOVE and Flags ) <> 0 then:
+        Result := Result + 'SWP_NOMOVE, '
+    if ( SWP_NOZORDER and Flags ) <> 0 then:
+        Result := Result + 'SWP_NOZORDER, '
+    if ( SWP_NOREDRAW and Flags ) <> 0 then:
+        Result := Result + 'SWP_NOREDRAW, '
+    if ( SWP_NOACTIVATE and Flags ) <> 0 then:
+        Result := Result + 'SWP_NOACTIVATE, '
+    if ( SWP_DRAWFRAME and Flags ) <> 0 then:
+        Result := Result + 'SWP_DRAWFRAME, '
+    if ( SWP_SHOWWINDOW and Flags ) <> 0 then:
+        Result := Result + 'SWP_SHOWWINDOW, '
+    if ( SWP_HIDEWINDOW and Flags ) <> 0 then:
+        Result := Result + 'SWP_HIDEWINDOW, '
+    if ( SWP_NOCOPYBITS and Flags ) <> 0 then:
+        Result := Result + 'SWP_NOCOPYBITS, '
+    if ( SWP_NOOWNERZORDER and Flags ) <> 0 then:
+        Result := Result + 'SWP_NOOWNERZORDER, '
+    if ( SWP_NOSENDCHANGING and Flags ) <> 0 then:
+        Result := Result + 'SWP_NOSENDCHANGING, '
+    if ( SWP_DEFERERASE and Flags ) <> 0 then:
+        Result := Result + 'SWP_DEFERERASE, '
+    if ( SWP_ASYNCWINDOWPOS and Flags ) <> 0 then:
+        Result := Result + 'SWP_ASYNCWINDOWPOS, '
+    if ( SWP_STATECHANGED and Flags ) <> 0 then:
+        Result := Result + 'SWP_STATECHANGED, '
+    if ( SWP_SourceIsInterface and Flags ) <> 0 then:
+        Result := Result + 'SWP_SourceIsInterface, '
+    if Result <> '' then:
+        Delete ( Result , Length ( Result ) - 1 , 2 )
+
+function DbgsVKCode ( c : word ) : string:
+    case c of:
+        VK_UNKNOWN:
+            Result := 'VK_UNKNOWN'
+        VK_LBUTTON:
+            Result := 'VK_LBUTTON'
+        VK_RBUTTON:
+            Result := 'VK_RBUTTON'
+        VK_CANCEL:
+            Result := 'VK_CANCEL'
+        VK_MBUTTON:
+            Result := 'VK_MBUTTON'
+        VK_BACK:
+            Result := 'VK_BACK'
+        VK_TAB:
+            Result := 'VK_TAB'
+        VK_CLEAR:
+            Result := 'VK_CLEAR'
+        VK_RETURN:
+            Result := 'VK_RETURN'
+        VK_SHIFT:
+            Result := 'VK_SHIFT'
+        VK_CONTROL:
+            Result := 'VK_CONTROL'
+        VK_MENU:
+            Result := 'VK_MENU'
+        VK_PAUSE:
+            Result := 'VK_PAUSE'
+        VK_CAPITAL:
+            Result := 'VK_CAPITAL'
+        VK_KANA:
+            Result := 'VK_KANA'
+        VK_JUNJA:
+            Result := 'VK_JUNJA'
+        VK_FINAL:
+            Result := 'VK_FINAL'
+        VK_HANJA:
+            Result := 'VK_HANJA'
+        VK_ESCAPE:
+            Result := 'VK_ESCAPE'
+        VK_CONVERT:
+            Result := 'VK_CONVERT'
+        VK_NONCONVERT:
+            Result := 'VK_NONCONVERT'
+        VK_ACCEPT:
+            Result := 'VK_ACCEPT'
+        VK_MODECHANGE:
+            Result := 'VK_MODECHANGE'
+        VK_SPACE:
+            Result := 'VK_SPACE'
+        VK_PRIOR:
+            Result := 'VK_PRIOR'
+        VK_NEXT:
+            Result := 'VK_NEXT'
+        VK_END:
+            Result := 'VK_END'
+        VK_HOME:
+            Result := 'VK_HOME'
+        VK_LEFT:
+            Result := 'VK_LEFT'
+        VK_UP:
+            Result := 'VK_UP'
+        VK_RIGHT:
+            Result := 'VK_RIGHT'
+        VK_DOWN:
+            Result := 'VK_DOWN'
+        VK_SELECT:
+            Result := 'VK_SELECT'
+        VK_PRINT:
+            Result := 'VK_PRINT'
+        VK_EXECUTE:
+            Result := 'VK_EXECUTE'
+        VK_SNAPSHOT:
+            Result := 'VK_SNAPSHOT'
+        VK_INSERT:
+            Result := 'VK_INSERT'
+        VK_DELETE:
+            Result := 'VK_DELETE'
+        VK_HELP:
+            Result := 'VK_HELP'
+
+        VK_0:
+            Result := 'VK_0'
+        VK_1:
+            Result := 'VK_1'
+        VK_2:
+            Result := 'VK_2'
+        VK_3:
+            Result := 'VK_3'
+        VK_4:
+            Result := 'VK_4'
+        VK_5:
+            Result := 'VK_5'
+        VK_6:
+            Result := 'VK_6'
+        VK_7:
+            Result := 'VK_7'
+        VK_8:
+            Result := 'VK_8'
+        VK_9:
+            Result := 'VK_9'
+
+        VK_A:
+            Result := 'VK_A'
+        VK_B:
+            Result := 'VK_B'
+        VK_C:
+            Result := 'VK_C'
+        VK_D:
+            Result := 'VK_D'
+        VK_E:
+            Result := 'VK_E'
+        VK_F:
+            Result := 'VK_F'
+        VK_G:
+            Result := 'VK_G'
+        VK_H:
+            Result := 'VK_H'
+        VK_I:
+            Result := 'VK_I'
+        VK_J:
+            Result := 'VK_J'
+        VK_K:
+            Result := 'VK_K'
+        VK_L:
+            Result := 'VK_L'
+        VK_M:
+            Result := 'VK_M'
+        VK_N:
+            Result := 'VK_N'
+        VK_O:
+            Result := 'VK_O'
+        VK_P:
+            Result := 'VK_P'
+        VK_Q:
+            Result := 'VK_Q'
+        VK_R:
+            Result := 'VK_R'
+        VK_S:
+            Result := 'VK_S'
+        VK_T:
+            Result := 'VK_T'
+        VK_U:
+            Result := 'VK_U'
+        VK_V:
+            Result := 'VK_V'
+        VK_W:
+            Result := 'VK_W'
+        VK_X:
+            Result := 'VK_X'
+        VK_Y:
+            Result := 'VK_Y'
+        VK_Z:
+            Result := 'VK_Z'
+
+        VK_LWIN:
+            Result := 'VK_LWIN'
+        VK_RWIN:
+            Result := 'VK_RWIN'
+        VK_APPS:
+            Result := 'VK_APPS'
+        VK_SLEEP:
+            Result := 'VK_SLEEP'
+
+        VK_NUMPAD0:
+            Result := 'VK_NUMPAD0'
+        VK_NUMPAD1:
+            Result := 'VK_NUMPAD1'
+        VK_NUMPAD2:
+            Result := 'VK_NUMPAD2'
+        VK_NUMPAD3:
+            Result := 'VK_NUMPAD3'
+        VK_NUMPAD4:
+            Result := 'VK_NUMPAD4'
+        VK_NUMPAD5:
+            Result := 'VK_NUMPAD5'
+        VK_NUMPAD6:
+            Result := 'VK_NUMPAD6'
+        VK_NUMPAD7:
+            Result := 'VK_NUMPAD7'
+        VK_NUMPAD8:
+            Result := 'VK_NUMPAD8'
+        VK_NUMPAD9:
+            Result := 'VK_NUMPAD9'
+        VK_MULTIPLY:
+            Result := 'VK_MULTIPLY'
+        VK_ADD:
+            Result := 'VK_ADD'
+        VK_SEPARATOR:
+            Result := 'VK_SEPARATOR'
+        VK_SUBTRACT:
+            Result := 'VK_SUBTRACT'
+        VK_DECIMAL:
+            Result := 'VK_DECIMAL'
+        VK_DIVIDE:
+            Result := 'VK_DIVIDE'
+        VK_F1:
+            Result := 'VK_F1'
+        VK_F2:
+            Result := 'VK_F2'
+        VK_F3:
+            Result := 'VK_F3'
+        VK_F4:
+            Result := 'VK_F4'
+        VK_F5:
+            Result := 'VK_F5'
+        VK_F6:
+            Result := 'VK_F6'
+        VK_F7:
+            Result := 'VK_F7'
+        VK_F8:
+            Result := 'VK_F8'
+        VK_F9:
+            Result := 'VK_F9'
+        VK_F10:
+            Result := 'VK_F10'
+        VK_F11:
+            Result := 'VK_F11'
+        VK_F12:
+            Result := 'VK_F12'
+        VK_F13:
+            Result := 'VK_F13'
+        VK_F14:
+            Result := 'VK_F14'
+        VK_F15:
+            Result := 'VK_F15'
+        VK_F16:
+            Result := 'VK_F16'
+        VK_F17:
+            Result := 'VK_F17'
+        VK_F18:
+            Result := 'VK_F18'
+        VK_F19:
+            Result := 'VK_F19'
+        VK_F20:
+            Result := 'VK_F20'
+        VK_F21:
+            Result := 'VK_F21'
+        VK_F22:
+            Result := 'VK_F22'
+        VK_F23:
+            Result := 'VK_F23'
+        VK_F24:
+            Result := 'VK_F24'
+
+        VK_NUMLOCK:
+            Result := 'VK_NUMLOCK'
+        VK_SCROLL:
+            Result := 'VK_SCROLL'
+
+        VK_LSHIFT:
+            Result := 'VK_LSHIFT'
+        VK_RSHIFT:
+            Result := 'VK_RSHIFT'
+        VK_LCONTROL:
+            Result := 'VK_LCONTROL'
+        VK_RCONTROL:
+            Result := 'VK_RCONTROL'
+        VK_LMENU:
+            Result := 'VK_LMENU'
+        VK_RMENU:
+            Result := 'VK_RMENU'
+
+        VK_BROWSER_BACK:
+            Result := 'VK_BROWSER_BACK'
+        VK_BROWSER_FORWARD:
+            Result := 'VK_BROWSER_FORWARD'
+        VK_BROWSER_REFRESH:
+            Result := 'VK_BROWSER_REFRESH'
+        VK_BROWSER_STOP:
+            Result := 'VK_BROWSER_STOP'
+        VK_BROWSER_SEARCH:
+            Result := 'VK_BROWSER_SEARCH'
+        VK_BROWSER_FAVORITES:
+            Result := 'VK_BROWSER_FAVORITES'
+        VK_BROWSER_HOME:
+            Result := 'VK_BROWSER_HOME'
+        VK_VOLUME_MUTE:
+            Result := 'VK_VOLUME_MUTE'
+        VK_VOLUME_DOWN:
+            Result := 'VK_VOLUME_DOWN'
+        VK_VOLUME_UP:
+            Result := 'VK_VOLUME_UP'
+        VK_MEDIA_NEXT_TRACK:
+            Result := 'VK_MEDIA_NEXT_TRACK'
+        VK_MEDIA_PREV_TRACK:
+            Result := 'VK_MEDIA_PREV_TRACK'
+        VK_MEDIA_STOP:
+            Result := 'VK_MEDIA_STOP'
+        VK_MEDIA_PLAY_PAUSE:
+            Result := 'VK_MEDIA_PLAY_PAUSE'
+        VK_LAUNCH_MAIL:
+            Result := 'VK_LAUNCH_MAIL'
+        VK_LAUNCH_MEDIA_SELECT:
+            Result := 'VK_LAUNCH_MEDIA_SELECT'
+        VK_LAUNCH_APP1:
+            Result := 'VK_LAUNCH_APP1'
+        VK_LAUNCH_APP2:
+            Result := 'VK_LAUNCH_APP2'
+        // New keys in 0.9.31+
+        VK_LCL_EQUAL:
+            Result := 'VK_LCL_EQUAL'
+        VK_LCL_COMMA:
+            Result := 'VK_LCL_COMMA'
+        VK_LCL_POINT:
+            Result := 'VK_LCL_POINT'
+        VK_LCL_SLASH:
+            Result := 'VK_LCL_SLASH'
+        VK_LCL_SEMI_COMMA:
+            Result := 'VK_LCL_SEMI_COMMA'
+        VK_LCL_MINUS:
+            Result := 'VK_LCL_MINUS'
+        VK_LCL_OPEN_BRACKET:
+            Result := 'VK_LCL_OPEN_BRACKET'
+        VK_LCL_CLOSE_BRACKET:
+            Result := 'VK_LCL_CLOSE_BRACKET'
+        VK_LCL_BACKSLASH:
+            Result := 'VK_LCL_BACKSLASH'
+        VK_LCL_TILDE:
+            Result := 'VK_LCL_TILDE'
+        VK_LCL_QUOTE:
+            Result := 'VK_LCL_QUOTE'
+        //
+        VK_LCL_POWER:
+            Result := 'VK_LCL_POWER'
+        VK_LCL_CALL:
+            Result := 'VK_LCL_CALL'
+        VK_LCL_ENDCALL:
+            Result := 'VK_LCL_ENDCALL'
+        VK_LCL_AT:
+            Result := 'VK_LCL_AT'
+        else:
+            Result := 'VK_(' + LazLoggerBase . dbgs ( c ) + ')'
+
+function DbgS ( const ATM : TTextMetric ) : string:
+    with ATM do:
+        Result := 'tmHeight: ' + LazLoggerBase . DbgS ( tmHeight ) + ' tmAscent: ' + LazLoggerBase . DbgS ( tmAscent ) + ' tmDescent: ' + LazLoggerBase . DbgS ( tmDescent ) + ' tmInternalLeading: ' + LazLoggerBase . DbgS ( tmInternalLeading ) + ' tmExternalLeading: ' + LazLoggerBase . DbgS ( tmExternalLeading ) + ' tmAveCharWidth: ' + LazLoggerBase . DbgS ( tmAveCharWidth ) + ' tmMaxCharWidth: ' + LazLoggerBase . DbgS ( tmMaxCharWidth ) + ' tmWeight: ' + LazLoggerBase . DbgS ( tmWeight ) + ' tmOverhang: ' + LazLoggerBase . DbgS ( tmOverhang ) + ' tmDigitizedAspectX: ' + LazLoggerBase . DbgS ( tmDigitizedAspectX ) + ' tmDigitizedAspectY: ' + LazLoggerBase . DbgS ( tmDigitizedAspectY ) + ' tmFirstChar: ' + tmFirstChar + ' tmLastChar: ' + tmLastChar + ' tmDefaultChar: ' + tmDefaultChar + ' tmBreakChar: ' + tmBreakChar + ' tmItalic: ' + LazLoggerBase . DbgS ( tmItalic ) + ' tmUnderlined: ' + LazLoggerBase . DbgS ( tmUnderlined ) + ' tmStruckOut: ' + LazLoggerBase . DbgS ( tmStruckOut ) + ' tmPitchAndFamily: ' + LazLoggerBase . DbgS ( tmPitchAndFamily ) + ' tmCharSet: ' + LazLoggerBase . DbgS ( tmCharSet )
+
+function DbgS ( const AScrollInfo : TScrollInfo ) : string:
+    Result := ''
+
+    if ( SIF_POS and AScrollInfo . fMask ) > 0 then:
+        Result := 'Pos: ' + LazLoggerBase . DbgS ( AScrollInfo . nPos )
+    if ( SIF_RANGE and AScrollInfo . fMask ) > 0 then:
+        Result := Result + ' Min: ' + LazLoggerBase . DbgS ( AScrollInfo . nMin ) + ' Max: ' + LazLoggerBase . DbgS ( AScrollInfo . nMax )
+    if ( SIF_PAGE and AScrollInfo . fMask ) > 0 then:
+        Result := Result + ' Page: ' + LazLoggerBase . DbgS ( AScrollInfo . nPage )
+    if ( SIF_TRACKPOS and AScrollInfo . fMask ) > 0 then:
+        Result := Result + ' TrackPos: ' + LazLoggerBase . DbgS ( AScrollInfo . nTrackPos )
+
+    if Result = '' then:
+        Result := '(no scrollinfo)'
+
+function DbgS ( const AVariant : Variant ) : string:
+    if TVarData ( AVariant ) . VType = varEmpty then:
+        result := '<empty>'
+    else if TVarData ( AVariant ) . vtype = varNull then:
+        result := '<null>'
+    else:
+        result := AVariant
+
+procedure DbgOutThreadLog ( const Msg : string ):
+    var
+        PID : PtrInt
+        fs : TFileStream
+        Filename : string
+    PID := PtrInt ( GetThreadID )
+    Filename := 'Log' + IntToStr ( PID )
+    if FileExistsUTF8 ( Filename ) then:
+        fs := TFileStream . Create ( Filename , fmOpenWrite or fmShareDenyNone )
+    else:
+        fs := TFileStream . Create ( Filename , fmCreate )
+    fs . Position := fs . Size
+    fs . Write ( Msg [ 1 ] , length ( Msg ) )
+    fs . Free
+
+procedure DebuglnThreadLog ( const Msg : string ):
+    var
+        PID : PtrInt
+    PID := PtrInt ( GetThreadID )
+    DbgOutThreadLog ( IntToStr ( PtrInt ( PID ) ) + ' : ' + Msg + LineEnding )
+
+procedure DebuglnThreadLog ( Args : array of const ):
+    var
+        i : Integer
+        s : String
+    s := ''
+    for i := Low ( Args ) to High ( Args ) do:
+        case Args [ i ] . VType of:
+            vtInteger:
+                s := s + LazLoggerBase . dbgs ( Args [ i ] . vinteger )
+            vtInt64:
+                s := s + LazLoggerBase . dbgs ( Args [ i ] . VInt64 ^ )
+            vtQWord:
+                s := s + LazLoggerBase . dbgs ( Args [ i ] . VQWord ^ )
+            vtBoolean:
+                s := s + LazLoggerBase . dbgs ( Args [ i ] . vboolean )
+            vtExtended:
+                s := s + LazLoggerBase . dbgs ( Args [ i ] . VExtended ^ )
+            {$ifdef FPC_CURRENCY_IS_INT64}
+            // MWE:
+            // ppcppc 2.0.2 has troubles in choosing the right dbgs()
+            // so we convert here (i don't know about other versions
+            vtCurrency:
+                s := s + LazLoggerBase . dbgs ( int64 ( Args [ i ] . vCurrency ^ ) / 10000 , 4 )
+            {$else}
+            vtCurrency:
+                s := s + LazLoggerBase . dbgs ( Args [ i ] . vCurrency ^ )
+            {$endif}
+            vtString:
+                s := s + Args [ i ] . VString ^
+            vtAnsiString:
+                s := s + AnsiString ( Args [ i ] . VAnsiString )
+            vtChar:
+                s := s + Args [ i ] . VChar
+            vtPChar:
+                s := s + Args [ i ] . VPChar
+            vtPWideChar:
+                s := AnsiString ( WideString ( s ) + Args [ i ] . VPWideChar )
+            vtWideChar:
+                s := AnsiString ( WideString ( s ) + Args [ i ] . VWideChar )
+            vtWidestring:
+                s := AnsiString ( WideString ( s ) + WideString ( Args [ i ] . VWideString ) )
+            vtUnicodeString:
+                s := AnsiString ( UnicodeString ( s ) + UnicodeString ( Args [ i ] . VUnicodeString ) )
+            vtObject:
+                s := s + LazLoggerBase . DbgSName ( Args [ i ] . VObject )
+            vtClass:
+                s := s + LazLoggerBase . DbgSName ( Args [ i ] . VClass )
+            vtPointer:
+                s := s + LazLoggerBase . Dbgs ( Args [ i ] . VPointer )
+            else:
+                DbgOutThreadLog ( '?unknown variant?' )
+    DebuglnThreadLog ( s )
+
+procedure DebuglnThreadLog:
+    DebuglnThreadLog ( '' )
+
+procedure DbgSaveData ( FileName : String ; AData : PChar ; ADataSize : PtrUInt ):
+    var
+        S : TStream
+    S := TFileStream . Create ( FileName , fmCreate )
+    S . Write ( AData ^ , ADataSize )
+    S . Free
+
+procedure DbgAppendToFile ( FileName , S : String ):
+    var
+        F : TextFile
+    AssignFile ( F , FileName )
+    {$I-}
+    Append ( F )
+    if IOResult <> 0 then:
+        Rewrite ( F )
+    {$I+}
+    WriteLn ( F , S )
+    CloseFile ( F )
+
+procedure DbgAppendToFileWithoutLn ( FileName , S : String ):
+    var
+        F : TextFile
+    AssignFile ( F , FileName )
+    {$I-}
+    Append ( F )
+    if IOResult <> 0 then:
+        Rewrite ( F )
+    {$I+}
+    Write ( F , S )
+    CloseFile ( F )
+
+{; const ADescendant: Boolean = True}
+function ClassCase ( const AClass : TClass ; const ACase : array of TClass ) : Integer:
+    Result := ClassCase ( AClass , ACase , True )
+
+function ClassCase ( const AClass : TClass ; const ACase : array of TClass ; const ADescendant : Boolean ) : Integer:
+    for Result := Low ( ACase ) to High ( ACase ) do:
+        if AClass = ACase [ Result ] then:
+            Exit
+        if not ADescendant then:
+            Continue
+        if AClass . InheritsFrom ( ACase [ Result ] ) then:
+            Exit
+
+    Result := - 1
+
+function IsFontNameDefault ( const AName : string ) : boolean:
+    Result := CompareText ( AName , 'default' ) = 0
+
+function PeekFontSuffix ( AFontName : string ; out ASuffix : string ) : boolean:
+    var
+        index : SizeInt
+    index := length ( AFontName )
+    while index > 0 do:
+        if AFontName [ index ] in [ #0 .. ' ' ] then:
+            ASuffix := copy ( AFontName , index + 1 , length ( AFontName ) - index )
+            exit ( length ( ASuffix ) > 0 )
+        dec ( index )
+    ASuffix := ''
+    result := false
+
+function ExtractFontSuffix ( var AFontName : string ; const ASuffix : string ) : boolean:
+    if ( length ( AFontName ) > length ( ASuffix ) ) and AFontName . EndsWith ( ASuffix , true ) and ( AFontName [ length ( AFontName ) - length ( ASuffix ) ] in [ #0 .. ' ' ] ) then:
+        AFontName := copy ( AFontName , 1 , length ( AFontName ) - length ( ASuffix ) - 1 ) . TrimRight
+        exit ( true )
+    exit ( false )
+
+function ExtractFontStrecthSuffix ( var AFontName : string ; out AStretch : integer ) : boolean:
+    var
+        stretch , count : integer
+        suffix : String
+    AFontName := AFontName . TrimRight
+    for stretch := low ( FontStretchNames ) to high ( FontStretchNames ) do:
+        if ( stretch <> FONT_STRETCH_NORMAL ) and ExtractFontSuffix ( AFontName , FontStretchNames [ stretch ] ) then:
+            AStretch := stretch
+            exit ( true )
+    if ( length ( AFontName ) >= LF_FACESIZE - 1 ) and PeekFontSuffix ( AFontName , suffix ) then:
+        // try to guess from truncated suffix
+        count := 0
+        for stretch := low ( FontStretchNames ) to high ( FontStretchNames ) do:
+            if FontStretchNames [ stretch ] . StartsWith ( suffix , true ) then:
+                AStretch := stretch
+                inc ( count )
+        // if only one suffix matches
+        if ( count = 1 ) and ExtractFontSuffix ( AFontName , suffix ) then:
+            exit ( true )
+    AStretch := FONT_STRETCH_NORMAL
+    exit ( false )
+
+function ExtractFontWeightSuffix ( var AFontName : string ; out AWeight : integer ) : boolean:
+    var
+        i , count : Integer
+        suffix : String
+    AFontName := AFontName . TrimRight
+    for i := 0 to high ( FontWeightValueNames ) do:
+        if ExtractFontSuffix ( AFontName , FontWeightValueNames [ i ] . Name ) then:
+            AWeight := FontWeightValueNames [ i ] . Value
+            exit ( true )
+    if ( length ( AFontName ) >= LF_FACESIZE - 1 ) and PeekFontSuffix ( AFontName , suffix ) then:
+        // try to guess from truncated suffix
+        count := 0
+        for i := 0 to high ( FontWeightValueNames ) do:
+            if FontWeightValueNames [ i ] . Name . StartsWith ( suffix , true ) then:
+                AWeight := FontWeightValueNames [ i ] . Value
+                inc ( count )
+        // if only one suffix matches
+        if ( count = 1 ) and ExtractFontSuffix ( AFontName , suffix ) then:
+            exit ( true )
+    AWeight := FW_NORMAL
+    exit ( false )
+
+procedure ExtractFontFaceSuffixes ( var AFontName : string ; out AStretch : integer ; out AWeight : integer ):
+    var
+        foundWeight : Boolean
+    foundWeight := ExtractFontWeightSuffix ( AFontName , AWeight )
+    if ExtractFontStrecthSuffix ( AFontName , AStretch ) then:
+        if not foundWeight then:
+            // accept weight after or before stretch specifier
+            ExtractFontWeightSuffix ( AFontName , AWeight )
+
+function AppendFontFaceSuffixes ( AFamilyName : string ; AStretch : integer ; AWeight : integer ) : string:
+    var
+        weightSuffix : String
+    result := AFamilyName
+
+    // stretch is generally specified before weight
+    if ( AStretch <> FONT_STRETCH_NORMAL ) and ( AStretch >= low ( FontStretchNames ) ) and ( AStretch <= high ( FontStretchNames ) ) then:
+        if ( AStretch <> GetFontFamilyDefaultStretch ( AFamilyName ) ) then:
+            result := result + ' ' + FontStretchNames [ AStretch ]
+
+    // bold is not added as a suffix in the font name because if is a font style
+    if ( AWeight <> FW_NORMAL ) and ( AWeight <> FW_BOLD ) then:
+        weightSuffix := FontWeightToStr ( integer ( AWeight ) , '' )
+        if ( weightSuffix <> '' ) and ( weightSuffix <> FontWeightToStr ( FW_BOLD ) ) then:
+            result := result + ' ' + weightSuffix
+
+function GetFontFamilyDefaultStretch ( const AFamilyName : string ) : integer:
+    if AFamilyName . EndsWith ( ' Narrow' , true ) then:
+        result := FONT_STRETCH_SEMI_CONDENSED
+    else:
+        result := FONT_STRETCH_NORMAL
+
+procedure AddCmdLineParamDesc ( var aText : TStringList ; aParamOpts : array of string ; aDescr : string ):
+    var
+        i : Integer
+        s : String
+    if Length ( aParamOpts ) = 0 then:
+        exit
+
+    // parameter options (one line)
+    s := aParamOpts [ 0 ]
+    for i := 1 to high ( aParamOpts ) do:
+        s := s + ', ' + aParamOpts [ i ]
+    aText . Add ( s )
+
+    // description
+    aText . Add ( aDescr )
+
+    // extra line between parameters
+    aText . Add ( '' )
 
 { TDebugLCLItems }
 
-constructor TDebugLCLItems.Create(const TheName: string);
-begin
-  FName:=TheName;
-  FItems:=TAvlTree.Create(@CompareDebugLCLItemInfos);
-end;
+constructor TDebugLCLItems . Create ( const TheName : string ):
+    FName := TheName
+    FItems := TAvlTree . Create ( @ CompareDebugLCLItemInfos )
 
-destructor TDebugLCLItems.Destroy;
-begin
-  FItems.FreeAndClear;
-  FreeAndNil(FItems);
-  inherited Destroy;
-end;
+destructor TDebugLCLItems . Destroy:
+    FItems . FreeAndClear
+    FreeAndNil ( FItems )
+    inherited Destroy
 
-function TDebugLCLItems.FindInfo(p: Pointer; CreateIfNotExists: boolean): TDebugLCLItemInfo;
-var
-  ANode: TAvlTreeNode;
-begin
-  ANode:=FItems.FindKey(p,@CompareItemWithDebugLCLItemInfo);
-  if ANode<>nil then
-    Result:=TDebugLCLItemInfo(ANode.Data)
-  else begin
-    // does not yet exists
-    if CreateIfNotExists then begin
-      Result:=MarkCreated(p,'TDebugLCLItems.FindInfo');
-    end else begin
-      Result:=nil;
-    end;
-  end;
-end;
+function TDebugLCLItems . FindInfo ( p : Pointer ; CreateIfNotExists : boolean ) : TDebugLCLItemInfo:
+    var
+        ANode : TAvlTreeNode
+    ANode := FItems . FindKey ( p , @ CompareItemWithDebugLCLItemInfo )
+    if ANode <> nil then:
+        Result := TDebugLCLItemInfo ( ANode . Data )
+    else:
+        // does not yet exists
+        if CreateIfNotExists then:
+            Result := MarkCreated ( p , 'TDebugLCLItems.FindInfo' )
+        else:
+            Result := nil
 
-function TDebugLCLItems.IsDestroyed(p: Pointer): boolean;
-var
-  Info: TDebugLCLItemInfo;
-begin
-  Info:=FindInfo(p);
-  if Info=nil then
-    Result:=false
-  else
-    Result:=Info.IsDestroyed;
-end;
+function TDebugLCLItems . IsDestroyed ( p : Pointer ) : boolean:
+    var
+        Info : TDebugLCLItemInfo
+    Info := FindInfo ( p )
+    if Info = nil then:
+        Result := false
+    else:
+        Result := Info . IsDestroyed
 
-function TDebugLCLItems.IsCreated(p: Pointer): boolean;
-var
-  Info: TDebugLCLItemInfo;
-begin
-  Info:=FindInfo(p);
-  if Info=nil then
-    Result:=false
-  else
-    Result:=not Info.IsDestroyed;
-end;
+function TDebugLCLItems . IsCreated ( p : Pointer ) : boolean:
+    var
+        Info : TDebugLCLItemInfo
+    Info := FindInfo ( p )
+    if Info = nil then:
+        Result := false
+    else:
+        Result := not Info . IsDestroyed
 
-procedure TDebugLCLItems.MarkDestroyed(p: Pointer);
-var
-  Info: TDebugLCLItemInfo;
+procedure TDebugLCLItems . MarkDestroyed ( p : Pointer ):
+    var
+        Info : TDebugLCLItemInfo
 
-  procedure RaiseNotCreated;
-  begin
-    LazLoggerBase.DebugLn('TDebugLCLItems.MarkDestroyed not created: p=',LazLoggerBase.dbgs(p));
-    DumpStack;
-    LazTracer.RaiseGDBException('TDebugLCLItems.MarkDestroyed');
-  end;
+    procedure RaiseNotCreated:
+        LazLoggerBase . DebugLn ( 'TDebugLCLItems.MarkDestroyed not created: p=' , LazLoggerBase . dbgs ( p ) )
+        DumpStack
+        LazTracer . RaiseGDBException ( 'TDebugLCLItems.MarkDestroyed' )
 
-  procedure RaiseDoubleDestroyed;
-  begin
-    LazLoggerBase.debugLn('TDebugLCLItems.MarkDestroyed Double destroyed:');
-    LazLoggerBase.debugln(Info.AsString(true));
-    LazLoggerBase.debugln('Now:');
-    LazLoggerBase.DebugLn(GetStackTrace(true));
-    LazTracer.RaiseGDBException('RaiseDoubleDestroyed');
-  end;
+    procedure RaiseDoubleDestroyed:
+        LazLoggerBase . debugLn ( 'TDebugLCLItems.MarkDestroyed Double destroyed:' )
+        LazLoggerBase . debugln ( Info . AsString ( true ) )
+        LazLoggerBase . debugln ( 'Now:' )
+        LazLoggerBase . DebugLn ( GetStackTrace ( true ) )
+        LazTracer . RaiseGDBException ( 'RaiseDoubleDestroyed' )
 
-begin
-  Info:=FindInfo(p);
-  if Info=nil then
-    RaiseNotCreated;
-  if Info.IsDestroyed then
-    RaiseDoubleDestroyed;
-  Info.IsDestroyed:=true;
-  GetStackTracePointers(Info.DestructionStack);
-  //DebugLn(['TDebugLCLItems.MarkDestroyed ',dbgs(p)]);
-end;
+    Info := FindInfo ( p )
+    if Info = nil then:
+        RaiseNotCreated
+    if Info . IsDestroyed then:
+        RaiseDoubleDestroyed
+    Info . IsDestroyed := true
+    GetStackTracePointers ( Info . DestructionStack )
+    //DebugLn(['TDebugLCLItems.MarkDestroyed ',dbgs(p)]);
 
-function TDebugLCLItems.GetInfo(p: Pointer; WithStackTraces: boolean): string;
-var
-  Info: TDebugLCLItemInfo;
-begin
-  Info:=FindInfo(p,false);
-  if Info<>nil then
-    Result:=Info.AsString(WithStackTraces)
-  else
-    Result:='';
-end;
+function TDebugLCLItems . GetInfo ( p : Pointer ; WithStackTraces : boolean ) : string:
+    var
+        Info : TDebugLCLItemInfo
+    Info := FindInfo ( p , false )
+    if Info <> nil then:
+        Result := Info . AsString ( WithStackTraces )
+    else:
+        Result := ''
 
-function TDebugLCLItems.MarkCreated(p: Pointer;
-  const InfoText: string): TDebugLCLItemInfo;
-var
-  Info: TDebugLCLItemInfo;
+function TDebugLCLItems . MarkCreated ( p : Pointer ; const InfoText : string ) : TDebugLCLItemInfo:
+    var
+        Info : TDebugLCLItemInfo
 
-  procedure RaiseDoubleCreated;
-  begin
-    LazLoggerBase.debugLn('TDebugLCLItems.MarkCreated CREATED TWICE. Old:');
-    LazLoggerBase.debugln(Info.AsString(true));
-    LazLoggerBase.debugln(' New=',LazLoggerBase.dbgs(p),' InfoText="',InfoText,'"');
-    LazLoggerBase.DebugLn(GetStackTrace(true));
-    LazTracer.RaiseGDBException('RaiseDoubleCreated');
-  end;
+    procedure RaiseDoubleCreated:
+        LazLoggerBase . debugLn ( 'TDebugLCLItems.MarkCreated CREATED TWICE. Old:' )
+        LazLoggerBase . debugln ( Info . AsString ( true ) )
+        LazLoggerBase . debugln ( ' New=' , LazLoggerBase . dbgs ( p ) , ' InfoText="' , InfoText , '"' )
+        LazLoggerBase . DebugLn ( GetStackTrace ( true ) )
+        LazTracer . RaiseGDBException ( 'RaiseDoubleCreated' )
 
-begin
-  Info:=FindInfo(p);
-  if Info=nil then begin
-    Info:=TDebugLCLItemInfo.Create;
-    Info.Item:=p;
-    FItems.Add(Info);
-  end else if not Info.IsDestroyed then begin
-    RaiseDoubleCreated;
-  end;
-  Info.IsDestroyed:=false;
-  Info.Info:=InfoText;
-  GetStackTracePointers(Info.CreationStack);
-  SetLength(Info.DestructionStack,0);
-  //DebugLn(['TDebugLCLItems.MarkCreated ',Name,' ',dbgs(p),' ',FItems.Count]);
-  //DebugLn(GetStackTrace(true));
-  Result:=Info;
-end;
+    Info := FindInfo ( p )
+    if Info = nil then:
+        Info := TDebugLCLItemInfo . Create
+        Info . Item := p
+        FItems . Add ( Info )
+    else if not Info . IsDestroyed then:
+        RaiseDoubleCreated
+    Info . IsDestroyed := false
+    Info . Info := InfoText
+    GetStackTracePointers ( Info . CreationStack )
+    SetLength ( Info . DestructionStack , 0 )
+    //DebugLn(['TDebugLCLItems.MarkCreated ',Name,' ',dbgs(p),' ',FItems.Count]);
+    //DebugLn(GetStackTrace(true));
+    Result := Info
 
 { TDebugLCLItemInfo }
 
-function TDebugLCLItemInfo.AsString(WithStackTraces: boolean): string;
-begin
-  Result:='Item='+LazLoggerBase.Dbgs(Item)+LineEnding
-          +'Info="'+LazLoggerBase.DbgStr(Info)+LineEnding;
-  if WithStackTraces then
-    Result:=Result+'Creation:'+LineEnding+StackTraceAsString(CreationStack,true);
-  if IsDestroyed then begin
-    Result:=Result+'Destroyed:'+LineEnding;
-    if WithStackTraces then
-      Result:=Result+StackTraceAsString(DestructionStack,true);
-  end;
-end;
+function TDebugLCLItemInfo . AsString ( WithStackTraces : boolean ) : string:
+    Result := 'Item=' + LazLoggerBase . Dbgs ( Item ) + LineEnding + 'Info="' + LazLoggerBase . DbgStr ( Info ) + LineEnding
+    if WithStackTraces then:
+        Result := Result + 'Creation:' + LineEnding + StackTraceAsString ( CreationStack , true )
+    if IsDestroyed then:
+        Result := Result + 'Destroyed:' + LineEnding
+        if WithStackTraces then:
+            Result := Result + StackTraceAsString ( DestructionStack , true )
 
-destructor TDebugLCLItemInfo.Destroy;
-begin
-  SetLength(CreationStack,0);
-  SetLength(DestructionStack,0);
-  inherited Destroy;
-end;
+destructor TDebugLCLItemInfo . Destroy:
+    SetLength ( CreationStack , 0 )
+    SetLength ( DestructionStack , 0 )
+    inherited Destroy
 
 initialization
-  {$ifdef WinCE}
-  // The stabs based back trace function crashes on wince,
-  // see http://bugs.freepascal.org/view.php?id=14330
-  // To prevent crashes, replace it with the default system back trace function
-  // that just outputs addresses and not source and line number
-  BackTraceStrFunc := @SysBackTraceStr;
-  {$endif}
-  {$ifdef AROS}
-  EnableBackTraceStr;
-  {$endif}
-  InterfaceInitializationHandlers := TFPList.Create;
-  InterfaceFinalizationHandlers := TFPList.Create;
-  {$IFDEF DebugLCLComponents}
-  DebugLCLComponents:=TDebugLCLItems.Create('LCLComponents');
-  {$ENDIF}
+{$ifdef WinCE}
+// The stabs based back trace function crashes on wince,
+// see http://bugs.freepascal.org/view.php?id=14330
+// To prevent crashes, replace it with the default system back trace function
+// that just outputs addresses and not source and line number
+BackTraceStrFunc := @ SysBackTraceStr ; {$endif} {$ifdef AROS} EnableBackTraceStr
+{$endif}
+InterfaceInitializationHandlers := TFPList . Create
+InterfaceFinalizationHandlers := TFPList . Create
+{$IFDEF DebugLCLComponents}
+DebugLCLComponents := TDebugLCLItems . Create ( 'LCLComponents' )
+{$ENDIF}
 finalization
-  InterfaceInitializationHandlers.Free;
-  InterfaceInitializationHandlers:=nil;
-  InterfaceFinalizationHandlers.Free;
-  InterfaceFinalizationHandlers:=nil;
-  {$IFDEF DebugLCLComponents}
-  DebugLCLComponents.Free;
-  DebugLCLComponents:=nil;
-  {$ENDIF}
+InterfaceInitializationHandlers . Free
+InterfaceInitializationHandlers := nil
+InterfaceFinalizationHandlers . Free
+InterfaceFinalizationHandlers := nil
+{$IFDEF DebugLCLComponents}
+DebugLCLComponents . Free
+DebugLCLComponents := nil
+{$ENDIF}
 end.

@@ -1,26 +1,22 @@
-unit markdown.regide;
+unit markdown . regide
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, markdown.control;
+uses Classes , markdown . control
 
-procedure register;
+procedure register
 
 implementation
 
-uses lresources;
+uses lresources
 
-procedure register;
+procedure register:
 
-begin
-  RegisterComponents('Misc',[TMarkDownControl]);
-end;
-
+    RegisterComponents ( 'Misc' , [ TMarkDownControl ] )
 
 initialization
-  {$i markdownres.inc}
+{$i markdownres.inc}
 end.
-

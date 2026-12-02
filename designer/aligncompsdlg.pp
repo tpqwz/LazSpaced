@@ -23,97 +23,78 @@
   Abstract:
     Defines TAlignComponentsDialog.
 }
-unit AlignCompsDlg;
+unit AlignCompsDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  // LCL
-  Forms, Controls, ExtCtrls, ButtonPanel, StdCtrls,
-  // IDE
-  LazarusIDEStrConsts;
+// LCL
+// IDE
+uses Classes , Forms , Controls , ExtCtrls , ButtonPanel , StdCtrls , LazarusIDEStrConsts
 
 type
-  { TAlignComponentsDialog }
-  TAlignComponentsDialog = class(TForm)
-    BtnPanel: TButtonPanel;
-    HorizontalRadioGroup: TRadioGroup;
-    PosLabel: TLabel;
-    VerticalRadioGroup: TRadioGroup;
-  public
-    constructor Create(AOwner: TComponent);  override;
-  end;
+    { TAlignComponentsDialog }
+    TAlignComponentsDialog = class ( TForm ):
+        BtnPanel : TButtonPanel
+        HorizontalRadioGroup : TRadioGroup
+        PosLabel : TLabel
+        VerticalRadioGroup : TRadioGroup
+        public
+        constructor Create ( AOwner : TComponent ); override;
 
-function ShowAlignComponentsDialog(out HorizAlignID, VertAlignID: integer): TModalResult;
+function ShowAlignComponentsDialog ( out HorizAlignID , VertAlignID : integer ) : TModalResult
 
 implementation
 
 {$R *.lfm}
 
-function ShowAlignComponentsDialog(out HorizAlignID, VertAlignID: integer
-  ): TModalResult;
-var
-  AlignComponentsDialog: TAlignComponentsDialog;
-begin
-  AlignComponentsDialog := TAlignComponentsDialog.Create(nil);
-  try
-    with AlignComponentsDialog do
-    begin
-      HorizontalRadioGroup.ItemIndex := 0;
-      VerticalRadioGroup.ItemIndex := 0;
-      Result := ShowModal;
-      HorizAlignID := AlignComponentsDialog.HorizontalRadioGroup.ItemIndex;
-      VertAlignID := AlignComponentsDialog.VerticalRadioGroup.ItemIndex;
-    end;
-  finally
-    AlignComponentsDialog.Free;
-  end;
-end;
+function ShowAlignComponentsDialog ( out HorizAlignID , VertAlignID : integer ) : TModalResult:
+    var
+        AlignComponentsDialog : TAlignComponentsDialog
+    AlignComponentsDialog := TAlignComponentsDialog . Create ( nil )
+    try:
+        with AlignComponentsDialog do:
+            HorizontalRadioGroup . ItemIndex := 0
+            VerticalRadioGroup . ItemIndex := 0
+            Result := ShowModal
+            HorizAlignID := AlignComponentsDialog . HorizontalRadioGroup . ItemIndex
+            VertAlignID := AlignComponentsDialog . VerticalRadioGroup . ItemIndex
+    finally:
+        AlignComponentsDialog . Free
 
-constructor TAlignComponentsDialog.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
+constructor TAlignComponentsDialog . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
 
-  Caption:=lisAlignment;
+    Caption := lisAlignment
 
-  with HorizontalRadioGroup do
-  begin
-    Caption:=lisHorizontal;
-    with Items do
-    begin
-      BeginUpdate;
-      Add(lisNoChange);
-      Add(lisLeftSides);
-      Add(lisCenters);
-      Add(lisRightSides);
-      Add(lisCenterInWindow);
-      Add(lisSpaceEqually);
-      Add(lisLeftSpaceEqually);
-      Add(lisRightSpaceEqually);
-      EndUpdate;
-    end;
-  end;
+    with HorizontalRadioGroup do:
+        Caption := lisHorizontal
+        with Items do:
+            BeginUpdate
+            Add ( lisNoChange )
+            Add ( lisLeftSides )
+            Add ( lisCenters )
+            Add ( lisRightSides )
+            Add ( lisCenterInWindow )
+            Add ( lisSpaceEqually )
+            Add ( lisLeftSpaceEqually )
+            Add ( lisRightSpaceEqually )
+            EndUpdate
 
-  with VerticalRadioGroup do
-  begin
-    Caption:=lisVertical;
-    with Items do
-    begin
-      BeginUpdate;
-      Add(lisNoChange);
-      Add(lisTops);
-      Add(lisCenters);
-      Add(lisBottoms);
-      Add(lisCenterInWindow);
-      Add(lisSpaceEqually);
-      Add(lisTopSpaceEqually);
-      Add(lisBottomSpaceEqually);
-      EndUpdate;
-    end;
-  end;
-end;
+    with VerticalRadioGroup do:
+        Caption := lisVertical
+        with Items do:
+            BeginUpdate
+            Add ( lisNoChange )
+            Add ( lisTops )
+            Add ( lisCenters )
+            Add ( lisBottoms )
+            Add ( lisCenterInWindow )
+            Add ( lisSpaceEqually )
+            Add ( lisTopSpaceEqually )
+            Add ( lisBottomSpaceEqually )
+            EndUpdate
 
 end.

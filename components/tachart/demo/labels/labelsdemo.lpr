@@ -1,20 +1,14 @@
-program labelsdemo;
+program labelsdemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, tachartlazaruspkg, Main;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , tachartlazaruspkg , Main
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Title := 'Label positioning demo';
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Title := 'Label positioning demo'
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

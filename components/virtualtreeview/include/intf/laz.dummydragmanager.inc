@@ -9,33 +9,30 @@
 
 //----------------- TEnumFormatEtc -------------------------------------------------------------------------------------
 
-constructor TEnumFormatEtc.Create(Tree: TBaseVirtualTree; AFormatEtcArray: TFormatEtcArray);
+constructor TEnumFormatEtc . Create ( Tree : TBaseVirtualTree ; AFormatEtcArray : TFormatEtcArray ):
 
-var
-  I: Integer;
+    var
+        I : Integer
 
-begin
-  inherited Create;
+    inherited Create
 
-  {
+    {
   FTree := Tree;
   // Make a local copy of the format data.
   SetLength(FFormatEtcArray, Length(AFormatEtcArray));
   for I := 0 to High(AFormatEtcArray) do
     FFormatEtcArray[I] := AFormatEtcArray[I];
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TEnumFormatEtc.Clone(out Enum: IEnumFormatEtc): HResult;
+function TEnumFormatEtc . Clone ( out Enum : IEnumFormatEtc ) : HResult:
 
-{
+    {
 var
   AClone: TEnumFormatEtc;
 }
-begin
-  {
+    {
   Result := S_OK;
   try
     AClone := TEnumFormatEtc.Create(nil, FFormatEtcArray);
@@ -45,17 +42,15 @@ begin
     Result := E_FAIL;
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TEnumFormatEtc.Next(celt: LongWord; out elt: FormatEtc;pceltFetched:pULong=nil): HResult;
-{
+function TEnumFormatEtc . Next ( celt : LongWord ; out elt : FormatEtc ; pceltFetched : pULong = nil ) : HResult:
+    {
 var
   CopyCount: LongWord;
 }
-begin
-  {
+    {
   Result := S_FALSE;
   CopyCount := Length(FFormatEtcArray) - FCurrentIndex;
   if celt < CopyCount then
@@ -72,25 +67,21 @@ begin
   if @pceltFetched <> nil then
     pceltFetched := CopyCount;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TEnumFormatEtc.Reset: HResult;
+function TEnumFormatEtc . Reset : HResult:
 
-begin
-  {
+    {
   FCurrentIndex := 0;
   Result := S_OK;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TEnumFormatEtc.Skip(celt: LongWord): HResult;
+function TEnumFormatEtc . Skip ( celt : LongWord ) : HResult:
 
-begin
-  {
+    {
   if FCurrentIndex + celt < High(FFormatEtcArray) then
   begin
     Inc(FCurrentIndex, celt);
@@ -99,34 +90,28 @@ begin
   else
     Result := S_FALSE;
   }
-end;
-
-
 
 //----------------- TVTDataObject --------------------------------------------------------------------------------------
 
-constructor TVTDataObject.Create(AOwner: TBaseVirtualTree; ForClipboard: Boolean);
+constructor TVTDataObject . Create ( AOwner : TBaseVirtualTree ; ForClipboard : Boolean ):
 
-begin
-  inherited Create;
-  {
+    inherited Create
+    {
 
   FOwner := AOwner;
   FForClipboard := ForClipboard;
   FOwner.GetNativeClipboardFormats(FFormatEtcArray);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-destructor TVTDataObject.Destroy;
+destructor TVTDataObject . Destroy:
 
-var
-  I: Integer;
-  StgMedium: PStgMedium;
+    var
+        I : Integer
+        StgMedium : PStgMedium
 
-begin
-  {
+    {
   // Cancel a pending clipboard operation if this data object was created for the clipboard and
   // is freed because something else is placed there.
   if FForClipboard and not (tsClipboardFlushing in FOwner.FStates) then
@@ -143,17 +128,15 @@ begin
   FormatEtcArray := nil;
   inherited;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.CanonicalIUnknown(TestUnknown: IUnknown): IUnknown;
+function TVTDataObject . CanonicalIUnknown ( TestUnknown : IUnknown ) : IUnknown:
 
-// Uses COM object identity: An explicit call to the IUnknown::QueryInterface method, requesting the IUnknown
-// interface, will always return the same pointer.
+    // Uses COM object identity: An explicit call to the IUnknown::QueryInterface method, requesting the IUnknown
+    // interface, will always return the same pointer.
 
-begin
-  {
+    {
   if Assigned(TestUnknown) then
   begin
     if TestUnknown.QueryInterface(IUnknown, Result) = 0 then
@@ -164,29 +147,25 @@ begin
   else
     Result := TestUnknown
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.EqualFormatEtc(FormatEtc1, FormatEtc2: TFormatEtc): Boolean;
+function TVTDataObject . EqualFormatEtc ( FormatEtc1 , FormatEtc2 : TFormatEtc ) : Boolean:
 
-begin
-  {
+    {
   Result := (FormatEtc1.cfFormat = FormatEtc2.cfFormat) and (FormatEtc1.ptd = FormatEtc2.ptd) and
     (FormatEtc1.dwAspect = FormatEtc2.dwAspect) and (FormatEtc1.lindex = FormatEtc2.lindex) and
     (FormatEtc1.tymed and FormatEtc2.tymed <> 0);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.FindFormatEtc(TestFormatEtc: TFormatEtc; const FormatEtcArray: TFormatEtcArray): integer;
+function TVTDataObject . FindFormatEtc ( TestFormatEtc : TFormatEtc ; const FormatEtcArray : TFormatEtcArray ) : integer:
 
-var
-  I: integer;
+    var
+        I : integer
 
-begin
-  {
+    {
   Result := -1;
   for I := 0 to High(FormatEtcArray) do
   begin
@@ -197,17 +176,15 @@ begin
     end
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.FindInternalStgMedium(Format: TClipFormat): PStgMedium;
-{
+function TVTDataObject . FindInternalStgMedium ( Format : TClipFormat ) : PStgMedium:
+    {
 var
   I: integer;
 }
-begin
-  {
+    {
   Result := nil;
   for I := 0 to High(InternalStgMediumArray) do
   begin
@@ -218,22 +195,20 @@ begin
     end
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.HGlobalClone(HGlobal: TLCLHandle): TLCLHandle;
+function TVTDataObject . HGlobalClone ( HGlobal : TLCLHandle ) : TLCLHandle:
 
-// Returns a global memory block that is a copy of the passed memory block.
+    // Returns a global memory block that is a copy of the passed memory block.
 
-{
+    {
 var
   Size: Cardinal;
   Data,
   NewData: PChar;
 }
-begin
-  {
+    {
    Size := GlobalSize(HGlobal);
   Result := GlobalAlloc(GPTR, Size);
   Data := GlobalLock(hGlobal);
@@ -248,22 +223,19 @@ begin
     GlobalUnLock(hGlobal);
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.RenderInternalOLEData(const FormatEtcIn: TFormatEtc; var Medium: TStgMedium;
-  var OLEResult: HResult): Boolean;
+function TVTDataObject . RenderInternalOLEData ( const FormatEtcIn : TFormatEtc ; var Medium : TStgMedium ; var OLEResult : HResult ) : Boolean:
 
-// Tries to render one of the formats which have been stored via the SetData method.
-// Since this data is already there it is just copied or its reference count is increased (depending on storage medium).
+    // Tries to render one of the formats which have been stored via the SetData method.
+    // Since this data is already there it is just copied or its reference count is increased (depending on storage medium).
 
-{
+    {
 var
   InternalMedium: PStgMedium;
 }
-begin
-  {
+    {
   Result := True;
   InternalMedium := FindInternalStgMedium(FormatEtcIn.cfFormat);
   if Assigned(InternalMedium) then
@@ -271,28 +243,25 @@ begin
   else
     Result := False;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.StgMediumIncRef(const InStgMedium: TStgMedium; var OutStgMedium: TStgMedium;
-  CopyInMedium: Boolean; DataObject: IDataObject): HRESULT;
+function TVTDataObject . StgMediumIncRef ( const InStgMedium : TStgMedium ; var OutStgMedium : TStgMedium ; CopyInMedium : Boolean ; DataObject : IDataObject ) : HRESULT:
 
-// InStgMedium is the data that is requested, OutStgMedium is the data that we are to return either a copy of or
-// increase the IDataObject's reference and send ourselves back as the data (unkForRelease). The InStgMedium is usually
-// the result of a call to find a particular FormatEtc that has been stored locally through a call to SetData.
-// If CopyInMedium is not true we already have a local copy of the data when the SetData function was called (during
-// that call the CopyInMedium must be true). Then as the caller asks for the data through GetData we do not have to make
-// copy of the data for the caller only to have them destroy it then need us to copy it again if necessary.
-// This way we increase the reference count to ourselves and pass the STGMEDIUM structure initially stored in SetData.
-// This way when the caller frees the structure it sees the unkForRelease is not nil and calls Release on the object
-// instead of destroying the actual data.
+    // InStgMedium is the data that is requested, OutStgMedium is the data that we are to return either a copy of or
+    // increase the IDataObject's reference and send ourselves back as the data (unkForRelease). The InStgMedium is usually
+    // the result of a call to find a particular FormatEtc that has been stored locally through a call to SetData.
+    // If CopyInMedium is not true we already have a local copy of the data when the SetData function was called (during
+    // that call the CopyInMedium must be true). Then as the caller asks for the data through GetData we do not have to make
+    // copy of the data for the caller only to have them destroy it then need us to copy it again if necessary.
+    // This way we increase the reference count to ourselves and pass the STGMEDIUM structure initially stored in SetData.
+    // This way when the caller frees the structure it sees the unkForRelease is not nil and calls Release on the object
+    // instead of destroying the actual data.
 
-var
-  Len: Integer;
+    var
+        Len : Integer
 
-begin
-  {
+    {
   Result := S_OK;
 
   // Simply copy all fields to start with.
@@ -350,61 +319,52 @@ begin
   if (Result = S_OK) and Assigned(OutStgMedium.PunkForRelease) then
     IUnknown(OutStgMedium.PunkForRelease)._AddRef;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.DAdvise(const FormatEtc: TFormatEtc; advf: DWord; const advSink: IAdviseSink;
-  out dwConnection: DWord): HResult;
+function TVTDataObject . DAdvise ( const FormatEtc : TFormatEtc ; advf : DWord ; const advSink : IAdviseSink ; out dwConnection : DWord ) : HResult:
 
-// Advise sink management is greatly simplified by the IDataAdviseHolder interface.
-// We use this interface and forward all concerning calls to it.
+    // Advise sink management is greatly simplified by the IDataAdviseHolder interface.
+    // We use this interface and forward all concerning calls to it.
 
-begin
-  {
+    {
   Result := S_OK;
   if FAdviseHolder = nil then
     Result := CreateDataAdviseHolder(FAdviseHolder);
   if Result = S_OK then
     Result := FAdviseHolder.Advise(Self as IDataObject, FormatEtc, advf, advSink, dwConnection);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.DUnadvise(dwConnection: DWord): HResult;
+function TVTDataObject . DUnadvise ( dwConnection : DWord ) : HResult:
 
-begin
-  {
+    {
   if FAdviseHolder = nil then
     Result := E_NOTIMPL
   else
     Result := FAdviseHolder.Unadvise(dwConnection);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.EnumDAdvise(Out enumAdvise : IEnumStatData):HResult;
+function TVTDataObject . EnumDAdvise ( Out enumAdvise : IEnumStatData ) : HResult:
 
-begin
-  {
+    {
   if FAdviseHolder = nil then
     Result := OLE_E_ADVISENOTSUPPORTED
   else
     Result := FAdviseHolder.EnumAdvise(enumAdvise);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.EnumFormatEtc(Direction: DWord; out EnumFormatEtc: IEnumFormatEtc): HResult;
-{
+function TVTDataObject . EnumFormatEtc ( Direction : DWord ; out EnumFormatEtc : IEnumFormatEtc ) : HResult:
+    {
 var
   NewList: TEnumFormatEtc;
 }
-begin
-  {
+    {
   Result := E_FAIL;
   if Direction = DATADIR_GET then
   begin
@@ -417,30 +377,26 @@ begin
   if EnumFormatEtc = nil then
     Result := OLE_S_USEREG;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-Function TVTDataObject.GetCanonicalFormatEtc(const pformatetcIn : FORMATETC;Out pformatetcOut : FORMATETC):HResult;
+Function TVTDataObject . GetCanonicalFormatEtc ( const pformatetcIn : FORMATETC ; Out pformatetcOut : FORMATETC ) : HResult:
 
-begin
-  //Result := DATA_S_SAMEFORMATETC;
-end;
+    //Result := DATA_S_SAMEFORMATETC;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.GetData(const FormatEtcIn: TFormatEtc; out Medium: TStgMedium): HResult;
+function TVTDataObject . GetData ( const FormatEtcIn : TFormatEtc ; out Medium : TStgMedium ) : HResult:
 
-// Data is requested by clipboard or drop target. This method dispatchs the call
-// depending on the data being requested.
+    // Data is requested by clipboard or drop target. This method dispatchs the call
+    // depending on the data being requested.
 
-{
+    {
 var
   I: Integer;
   Data: PVTReference;
 }
-begin
-  {
+    {
   // The tree reference format is always supported and returned from here.
   if FormatEtcIn.cfFormat = CF_VTREFERENCE then
   begin
@@ -483,27 +439,23 @@ begin
     end;
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.GetDataHere(const FormatEtc: TFormatEtc; out Medium: TStgMedium): HResult;
+function TVTDataObject . GetDataHere ( const FormatEtc : TFormatEtc ; out Medium : TStgMedium ) : HResult:
 
-begin
-  //Result := E_NOTIMPL;
-end;
+    //Result := E_NOTIMPL;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.QueryGetData(const FormatEtc: TFormatEtc): HResult;
+function TVTDataObject . QueryGetData ( const FormatEtc : TFormatEtc ) : HResult:
 
-{
+    {
 var
   I: Integer;
 }
 
-begin
-  {
+    {
   Result := DV_E_CLIPFORMAT;
   for I := 0 to High(FFormatEtcArray) do
   begin
@@ -529,23 +481,20 @@ begin
     end;
   end
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.SetData(const FormatEtc: TFormatEtc; var Medium: TStgMedium;
-  DoRelease: BOOL): HResult;
+function TVTDataObject . SetData ( const FormatEtc : TFormatEtc ; var Medium : TStgMedium ; DoRelease : BOOL ) : HResult:
 
-// Allows dynamic adding to the IDataObject during its existance. Most noteably it is used to implement
-// IDropSourceHelper and allows to set a special format for optimized moves during a shell transfer.
+    // Allows dynamic adding to the IDataObject during its existance. Most noteably it is used to implement
+    // IDropSourceHelper and allows to set a special format for optimized moves during a shell transfer.
 
-{
+    {
 var
   Index: Integer;
   LocalStgMedium: PStgMedium;
 }
-begin
-  {
+    {
   // See if we already have a format of that type available.
   Index := FindFormatEtc(FormatEtc, FormatEtcArray);
   if Index > - 1 then
@@ -597,44 +546,38 @@ begin
   if Assigned(FAdviseHolder) then
     FAdviseHolder.SendOnDataChange(Self as IDataObject, 0, 0);
   }
-end;
 
 //----------------- TVTDragManager -------------------------------------------------------------------------------------
 
-constructor TVTDragManager.Create(AOwner: TBaseVirtualTree);
+constructor TVTDragManager . Create ( AOwner : TBaseVirtualTree ):
 
-begin
-  inherited Create;
+    inherited Create
 
-  FOwner := AOwner;
-  {
+    FOwner := AOwner
+    {
   // Create an instance  of the drop target helper interface. This will fail but not harm on systems which do
   // not support this interface (everything below Windows 2000);
   CoCreateInstance(CLSID_DragDropHelper, nil, CLSCTX_INPROC_SERVER, IID_IDropTargetHelper, FDropTargetHelper);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-destructor TVTDragManager.Destroy;
+destructor TVTDragManager . Destroy:
 
-begin
-  // Set the owner's reference to us to nil otherwise it will access an invalid pointer
-  // after our desctruction is complete.
-  Pointer(FOwner.FDragManager) := nil;
-  inherited;
-end;
+    // Set the owner's reference to us to nil otherwise it will access an invalid pointer
+    // after our desctruction is complete.
+    Pointer ( FOwner . FDragManager ) := nil
+    inherited
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.GetDataObject: IDataObject;
+function TVTDragManager . GetDataObject : IDataObject:
 
-begin
-  // When the owner tree starts a drag operation then it gets a data object here to pass it to the OLE subsystem.
-  // In this case there is no local reference to a data object and one is created (but not stored).
-  // If there is a local reference then the owner tree is currently the drop target and the stored interface is
-  // that of the drag initiator.
-  {
+    // When the owner tree starts a drag operation then it gets a data object here to pass it to the OLE subsystem.
+    // In this case there is no local reference to a data object and one is created (but not stored).
+    // If there is a local reference then the owner tree is currently the drop target and the stored interface is
+    // that of the drag initiator.
+    {
   if Assigned(FDataObject) then
     Result := FDataObject
   else
@@ -644,40 +587,31 @@ begin
       Result := TVTDataObject.Create(FOwner, False) as IDataObject;
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.GetDragSource: TBaseVirtualTree;
+function TVTDragManager . GetDragSource : TBaseVirtualTree:
 
-begin
-  //Result := FDragSource;
-end;
+    //Result := FDragSource;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.GetDropTargetHelperSupported: Boolean;
+function TVTDragManager . GetDropTargetHelperSupported : Boolean:
 
-begin
-  //Result := Assigned(FDropTargetHelper);
-end;
+    //Result := Assigned(FDropTargetHelper);
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.GetIsDropTarget: Boolean;
+function TVTDragManager . GetIsDropTarget : Boolean:
 
-begin
-  //Result := FIsDropTarget;
-  Result := True;
-end;
+    //Result := FIsDropTarget;
+    Result := True
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.DragEnter(const DataObject: IDataObject; KeyState: LongWord; Pt: TPoint;
-  var Effect: LongWord): HResult;
+function TVTDragManager . DragEnter ( const DataObject : IDataObject ; KeyState : LongWord ; Pt : TPoint ; var Effect : LongWord ) : HResult:
 
-begin
-  {
+    {
   FDataObject := DataObject;
   FIsDropTarget := True;
 
@@ -692,14 +626,12 @@ begin
   FDragSource := FOwner.GetTreeFromDataObject(DataObject);
   Result := FOwner.DragEnter(KeyState, Pt, Effect);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.DragLeave: HResult;
+function TVTDragManager . DragLeave : HResult:
 
-begin
-  {
+    {
   if Assigned(FDropTargetHelper) and FFullDragging then
     FDropTargetHelper.DragLeave;
 
@@ -709,28 +641,23 @@ begin
   FDataObject := nil;
   Result := NOERROR;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.DragOver(KeyState: LongWord; Pt: TPoint; var Effect: LongWord): HResult;
+function TVTDragManager . DragOver ( KeyState : LongWord ; Pt : TPoint ; var Effect : LongWord ) : HResult:
 
-begin
-  {
+    {
   if Assigned(FDropTargetHelper) and FFullDragging then
     FDropTargetHelper.DragOver(Pt, Effect);
 
   Result := FOwner.DragOver(FDragSource, KeyState, dsDragMove, Pt, Effect);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.Drop(const DataObject: IDataObject; KeyState: LongWord; Pt: TPoint;
-  var Effect: LongWord): HResult;
+function TVTDragManager . Drop ( const DataObject : IDataObject ; KeyState : LongWord ; Pt : TPoint ; var Effect : LongWord ) : HResult:
 
-begin
-  {
+    {
   if Assigned(FDropTargetHelper) and FFullDragging then
     FDropTargetHelper.Drop(DataObject, Pt, Effect);
 
@@ -738,41 +665,34 @@ begin
   FIsDropTarget := False;
   FDataObject := nil;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-procedure TVTDragManager.ForceDragLeave;
+procedure TVTDragManager . ForceDragLeave:
 
-// Some drop targets, e.g. Internet Explorer leave a drag image on screen instead removing it when they receive
-// a drop action. This method calls the drop target helper's DragLeave method to ensure it removes the drag image from
-// screen. Unfortunately, sometimes not even this does help (e.g. when dragging text from VT to a text field in IE).
+    // Some drop targets, e.g. Internet Explorer leave a drag image on screen instead removing it when they receive
+    // a drop action. This method calls the drop target helper's DragLeave method to ensure it removes the drag image from
+    // screen. Unfortunately, sometimes not even this does help (e.g. when dragging text from VT to a text field in IE).
 
-begin
-  {
+    {
   if Assigned(FDropTargetHelper) and FFullDragging then
     FDropTargetHelper.DragLeave;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.GiveFeedback(Effect: LongWord): HResult;
+function TVTDragManager . GiveFeedback ( Effect : LongWord ) : HResult:
 
-begin
-  //Result := DRAGDROP_S_USEDEFAULTCURSORS;
-end;
+    //Result := DRAGDROP_S_USEDEFAULTCURSORS;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.QueryContinueDrag(EscapePressed: BOOL; KeyState: LongWord): HResult;
+function TVTDragManager . QueryContinueDrag ( EscapePressed : BOOL ; KeyState : LongWord ) : HResult:
 
-var
-  RButton,
-  LButton: Boolean;
+    var
+        RButton , LButton : Boolean
 
-begin
-  {
+    {
   LButton := (KeyState and MK_LBUTTON) <> 0;
   RButton := (KeyState and MK_RBUTTON) <> 0;
 
@@ -787,6 +707,3 @@ begin
       Result := S_OK;
 
   }
-end;
-
-

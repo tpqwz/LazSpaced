@@ -1,221 +1,163 @@
-unit fppkg_packagevariant;
+unit fppkg_packagevariant
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  fgl,
-  Classes,
-  SysUtils,
-  Generics.Collections,
-  LazConfigStorage;
+uses fgl , Classes , SysUtils , Generics . Collections , LazConfigStorage
 
 type
 
+    { TFppkgNamedItem }
 
-  { TFppkgNamedItem }
+    TFppkgNamedItem = class:
+        private
+        FName : string
+        public
+        constructor Create; virtual;
+        procedure Save ( Config : TConfigStorage ); virtual;
+        procedure Load ( Config : TConfigStorage ); virtual;
+        property Name : string read FName write FName
 
-  TFppkgNamedItem = class
-  private
-    FName: string;
-  public
-    constructor Create; virtual;
-    procedure Save(Config: TConfigStorage); virtual;
-    procedure Load(Config: TConfigStorage); virtual;
-    property Name: string read FName write FName;
-  end;
+    { TFppkgNamedItemList }
 
-  { TFppkgNamedItemList }
+    generic TFppkgNamedItemList < T : TFppkgNamedItem > = class ( specialize TObjectList < T > ):
+        public
+        function FindItemByName ( AName : string ) : T
+        procedure Load ( Config : TConfigStorage )
+        procedure Save ( Config : TConfigStorage )
 
-  generic TFppkgNamedItemList<T: TFppkgNamedItem> = class(specialize TObjectList<T>)
-  public
-    function FindItemByName(AName: string): T;
-    procedure Load(Config: TConfigStorage);
-    procedure Save(Config: TConfigStorage);
-  end;
+    { TFppkgPackageVariantItem }
 
-  { TFppkgPackageVariantItem }
+    TFppkgPackageVariantItem = class ( TFppkgNamedItem ):
+        private
+        FCompilerOptions : TStrings
+        FPackageFiles : TStrings
+        public
+        constructor Create ( ); override;
+        destructor Destroy; override;
+        procedure Save ( Config : TConfigStorage ); override;
+        procedure Load ( Config : TConfigStorage ); override;
+        property CompilerOptions : TStrings read FCompilerOptions
+        property PackageFiles : TStrings read FPackageFiles
+    TFppkgPackageVariantItemList = specialize TFppkgNamedItemList < TFppkgPackageVariantItem >
 
-  TFppkgPackageVariantItem = class(TFppkgNamedItem)
-  private
-    FCompilerOptions: TStrings;
-    FPackageFiles: TStrings;
-  public
-    constructor Create(); override;
-    destructor Destroy; override;
-    procedure Save(Config: TConfigStorage); override;
-    procedure Load(Config: TConfigStorage); override;
-    property CompilerOptions: TStrings read FCompilerOptions;
-    property PackageFiles: TStrings read FPackageFiles;
-  end;
-  TFppkgPackageVariantItemList = specialize TFppkgNamedItemList<TFppkgPackageVariantItem>;
+    { TFppkgPackageVariant }
 
-  { TFppkgPackageVariant }
+    TFppkgPackageVariant = class ( TFppkgNamedItem ):
+        private
+        FItems : TFppkgPackageVariantItemList
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Save ( Config : TConfigStorage ); override;
+        procedure Load ( Config : TConfigStorage ); override;
+        property Items : TFppkgPackageVariantItemList read FItems write FItems
 
-  TFppkgPackageVariant = class(TFppkgNamedItem)
-  private
-    FItems: TFppkgPackageVariantItemList;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Save(Config: TConfigStorage); override;
-    procedure Load(Config: TConfigStorage); override;
-
-    property Items: TFppkgPackageVariantItemList read FItems write FItems;
-  end;
-
-  TFppkgPackageVariantList = specialize TFppkgNamedItemList<TFppkgPackageVariant>;
+    TFppkgPackageVariantList = specialize TFppkgNamedItemList < TFppkgPackageVariant >
 
 implementation
 
 { TFppkgNamedItem }
 
-constructor TFppkgNamedItem.Create;
-begin
-  //
-end;
+constructor TFppkgNamedItem . Create:
+    //
 
-procedure TFppkgNamedItem.Save(Config: TConfigStorage);
-begin
-  Config.SetValue('name', Name);
-end;
+procedure TFppkgNamedItem . Save ( Config : TConfigStorage ):
+    Config . SetValue ( 'name' , Name )
 
-procedure TFppkgNamedItem.Load(Config: TConfigStorage);
-begin
-  Name := Config.GetValue('name', '');
-end;
+procedure TFppkgNamedItem . Load ( Config : TConfigStorage ):
+    Name := Config . GetValue ( 'name' , '' )
 
 { TFppkgNamedItemList }
 
-function TFppkgNamedItemList.FindItemByName(AName: string): T;
-var
-  i: Integer;
-begin
-  Result := T(Nil);
-  for i := 0 to Count -1 do
-    begin
-    if SameText(Items[I].Name, AName) then
-      begin
-      Result := Items[I];
-      Break;
-      end;
-    end;
-end;
+function TFppkgNamedItemList . FindItemByName ( AName : string ) : T:
+    var
+        i : Integer
+    Result := T ( Nil )
+    for i := 0 to Count - 1 do:
+        if SameText ( Items [ I ] . Name , AName ) then:
+            Result := Items [ I ]
+            Break
 
-procedure TFppkgNamedItemList.Load(Config: TConfigStorage);
-var
-  Cnt: Integer;
-  i: Integer;
-  Item: T;
-begin
-  Config.AppendBasePath('Items');
-  try
-    Cnt := Config.GetValue('Count',0);
-    for i:=0 to Cnt-1 do
-      begin
-      Config.AppendBasePath('Item'+IntToStr(i+1)+'/');
-      try
-        Item := T.Create;
-        Add(Item);
-        Item.Load(Config);
-      finally
-        Config.UndoAppendBasePath;
-      end;
-      end;
-  finally
-    Config.UndoAppendBasePath;
-  end;
-end;
+procedure TFppkgNamedItemList . Load ( Config : TConfigStorage ):
+    var
+        Cnt : Integer
+        i : Integer
+        Item : T
+    Config . AppendBasePath ( 'Items' )
+    try:
+        Cnt := Config . GetValue ( 'Count' , 0 )
+        for i := 0 to Cnt - 1 do:
+            Config . AppendBasePath ( 'Item' + IntToStr ( i + 1 ) + '/' )
+            try:
+                Item := T . Create
+                Add ( Item )
+                Item . Load ( Config )
+            finally:
+                Config . UndoAppendBasePath
+    finally:
+        Config . UndoAppendBasePath
 
-procedure TFppkgNamedItemList.Save(Config: TConfigStorage);
-var
-  i: Integer;
-begin
-  if Count > 0 then
-    begin
-    Config.AppendBasePath('Items');
-    try
-      for i:=Count to Config.GetValue('Count', -1) -1 do
-        begin
-        Config.DeletePath('Item'+IntToStr(i+1));
-        end;
+procedure TFppkgNamedItemList . Save ( Config : TConfigStorage ):
+    var
+        i : Integer
+    if Count > 0 then:
+        Config . AppendBasePath ( 'Items' )
+        try:
+            for i := Count to Config . GetValue ( 'Count' , - 1 ) - 1 do:
+                Config . DeletePath ( 'Item' + IntToStr ( i + 1 ) )
 
-      Config.SetDeleteValue('Count', Count, 0);
-      for i:=0 to Count-1 do
-        begin
-        Config.AppendBasePath('Item'+IntToStr(i+1)+'/');
-        try
-          Items[i].Save(Config);
-        finally
-          Config.UndoAppendBasePath;
-        end;
-        end;
-    finally
-      Config.UndoAppendBasePath;
-    end;
-    end
-  else
-    begin
-    Config.DeletePath('Items');
-    end;
-end;
+            Config . SetDeleteValue ( 'Count' , Count , 0 )
+            for i := 0 to Count - 1 do:
+                Config . AppendBasePath ( 'Item' + IntToStr ( i + 1 ) + '/' )
+                try:
+                    Items [ i ] . Save ( Config )
+                finally:
+                    Config . UndoAppendBasePath
+        finally:
+            Config . UndoAppendBasePath
+    else:
+        Config . DeletePath ( 'Items' )
 
 { TFppkgPackageVariantItem }
 
-constructor TFppkgPackageVariantItem.Create();
-begin
-  inherited Create();
-  FCompilerOptions := TStringList.Create;
-  FPackageFiles := TStringList.Create;
-end;
+constructor TFppkgPackageVariantItem . Create ( ):
+    inherited Create ( )
+    FCompilerOptions := TStringList . Create
+    FPackageFiles := TStringList . Create
 
-destructor TFppkgPackageVariantItem.Destroy;
-begin
-  FCompilerOptions.Free;
-  FPackageFiles.Free;
-  inherited Destroy;
-end;
+destructor TFppkgPackageVariantItem . Destroy:
+    FCompilerOptions . Free
+    FPackageFiles . Free
+    inherited Destroy
 
-procedure TFppkgPackageVariantItem.Save(Config: TConfigStorage);
-begin
-  inherited;
-  Config.SetValue('CompilerOptions', CompilerOptions);
-  Config.SetValue('PackageFiles', PackageFiles);
-end;
+procedure TFppkgPackageVariantItem . Save ( Config : TConfigStorage ):
+    inherited
+    Config . SetValue ( 'CompilerOptions' , CompilerOptions )
+    Config . SetValue ( 'PackageFiles' , PackageFiles )
 
-procedure TFppkgPackageVariantItem.Load(Config: TConfigStorage);
-begin
-  inherited;
-  Config.GetValue('CompilerOptions', CompilerOptions);
-  Config.GetValue('PackageFiles', PackageFiles);
-end;
-
+procedure TFppkgPackageVariantItem . Load ( Config : TConfigStorage ):
+    inherited
+    Config . GetValue ( 'CompilerOptions' , CompilerOptions )
+    Config . GetValue ( 'PackageFiles' , PackageFiles )
 
 { TFppkgPackageVariant }
 
-constructor TFppkgPackageVariant.Create;
-begin
-  FItems := TFppkgPackageVariantItemList.Create(True);
-end;
+constructor TFppkgPackageVariant . Create:
+    FItems := TFppkgPackageVariantItemList . Create ( True )
 
-destructor TFppkgPackageVariant.Destroy;
-begin
-  FItems.Free;
-  inherited Destroy;
-end;
+destructor TFppkgPackageVariant . Destroy:
+    FItems . Free
+    inherited Destroy
 
-procedure TFppkgPackageVariant.Save(Config: TConfigStorage);
-begin
-  Inherited;
-  FItems.Save(Config);
-end;
+procedure TFppkgPackageVariant . Save ( Config : TConfigStorage ):
+    Inherited
+    FItems . Save ( Config )
 
-procedure TFppkgPackageVariant.Load(Config: TConfigStorage);
-begin
-  inherited;
-  FItems.Load(Config);
-end;
+procedure TFppkgPackageVariant . Load ( Config : TConfigStorage ):
+    inherited
+    FItems . Load ( Config )
 
 end.
-

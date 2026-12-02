@@ -6,88 +6,85 @@
  *  for details about the license.
  *****************************************************************************
 }
-unit ddfiles;
+unit ddfiles
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, inifiles, inicol;
-  
-Type
-  { TRecentItem }
+uses Classes , SysUtils , inifiles , inicol
 
-  TRecentItem = Class(TNamedIniCollectionItem)
-  private
-    FLastUse: TDateTime;
-    FUseCount: Integer;
-  Public
-    Procedure SaveToIni(Ini: TCustomInifile; ASection : String); override;
-    Procedure LoadFromIni(Ini: TCustomInifile; ASection : String); override;
-    Procedure Use;
-  Published
-    Property LastUse : TDateTime Read FLastUse;
-    Property UseCount : Integer Read FUseCount;
-  end;
+type
+    { TRecentItem }
 
-  { TRecentDataDict }
-  
-  TRecentDataDict = Class(TRecentItem)
-  private
-    FFileName: String;
-  Public
-    Procedure SaveToIni(Ini: TCustomInifile; ASection : String); override;
-    Procedure LoadFromIni(Ini: TCustomInifile; ASection : String); override;
-  Published
-    Property FileName : String Read FFileName Write FFileName;
-  end;
+    TRecentItem = Class ( TNamedIniCollectionItem ):
+        private
+        FLastUse : TDateTime
+        FUseCount : Integer
+        public
+        Procedure SaveToIni ( Ini : TCustomInifile ; ASection : String ); override;
+        Procedure LoadFromIni ( Ini : TCustomInifile ; ASection : String ); override;
+        Procedure Use
+        published
+        Property LastUse : TDateTime Read FLastUse
+        Property UseCount : Integer Read FUseCount
 
-  { TRecentDataDicts }
+    { TRecentDataDict }
 
-  TRecentDataDicts = Class(TNamedIniCollection)
-  private
-    function GetDD(Index: Integer): TRecentDataDict;
-    procedure SetDD(Index: Integer; const AValue: TRecentDataDict);
-  Public
-    Constructor Create(AItemClass: TCollectionItemClass);
-    Function IndexOfFileName(AFileName : String) : Integer;
-    Function FindFromUserData(UserData : TObject) : TRecentDataDict;
-    Function FindFromFileName(AFileName : String) : TRecentDataDict;
-    Function FindFromName(AName : String) : TRecentDataDict;
-    Function AddDataDict(AFileName : String) : TRecentDataDict;
-    Property DataDicts [Index: Integer] : TRecentDataDict Read GetDD Write SetDD; default;
-  end;
+    TRecentDataDict = Class ( TRecentItem ):
+        private
+        FFileName : String
+        public
+        Procedure SaveToIni ( Ini : TCustomInifile ; ASection : String ); override;
+        Procedure LoadFromIni ( Ini : TCustomInifile ; ASection : String ); override;
+        published
+        Property FileName : String Read FFileName Write FFileName
 
-  { TRecentConnection }
+    { TRecentDataDicts }
 
-  TRecentConnection = Class(TRecentItem)
-  private
-    FConnectionString: String;
-    FEngineName: String;
-  Public
-    Procedure SaveToIni(Ini: TCustomInifile; ASection : String); override;
-    Procedure LoadFromIni(Ini: TCustomInifile; ASection : String); override;
-  Published
-    Property EngineName : String Read FEngineName Write FEngineName;
-    Property ConnectionString : String Read FConnectionString Write FConnectionString;
-  end;
-  
-  { TRecentConnections }
+    TRecentDataDicts = Class ( TNamedIniCollection ):
+        private
+        function GetDD ( Index : Integer ) : TRecentDataDict
+        procedure SetDD ( Index : Integer ; const AValue : TRecentDataDict )
+        public
+        Constructor Create ( AItemClass : TCollectionItemClass )
+        Function IndexOfFileName ( AFileName : String ) : Integer
+        Function FindFromUserData ( UserData : TObject ) : TRecentDataDict
+        Function FindFromFileName ( AFileName : String ) : TRecentDataDict
+        Function FindFromName ( AName : String ) : TRecentDataDict
+        Function AddDataDict ( AFileName : String ) : TRecentDataDict
+        Property DataDicts [ Index : Integer ] : TRecentDataDict Read GetDD Write SetDD
+        default
 
-  TRecentConnections = Class(TNamedIniCollection)
-  private
-    function GetConnection(Index: Integer): TRecentConnection;
-    procedure SetConnection(Index: Integer; const AValue: TRecentConnection);
-  Public
-    Constructor Create(AItemClass : TCollectionItemClass);
-    Function IndexOfConnectionString(Const AConnectionString : String) : Integer;
-    Function FindFromUserData(UserData : TObject) : TRecentConnection;
-    Function FindFromConnection(Const AConnectionString : String) : TRecentConnection;
-    Function FindFromName(Const AName : String) : TRecentConnection;
-    Function AddConnection(Const AName: String) : TRecentConnection;
-    Property Connections [Index: Integer] : TRecentConnection Read GetConnection Write SetConnection; default;
-  end;
+    { TRecentConnection }
+
+    TRecentConnection = Class ( TRecentItem ):
+        private
+        FConnectionString : String
+        FEngineName : String
+        public
+        Procedure SaveToIni ( Ini : TCustomInifile ; ASection : String ); override;
+        Procedure LoadFromIni ( Ini : TCustomInifile ; ASection : String ); override;
+        published
+        Property EngineName : String Read FEngineName Write FEngineName
+        Property ConnectionString : String Read FConnectionString Write FConnectionString
+
+    { TRecentConnections }
+
+    TRecentConnections = Class ( TNamedIniCollection ):
+        private
+        function GetConnection ( Index : Integer ) : TRecentConnection
+        procedure SetConnection ( Index : Integer ; const AValue : TRecentConnection )
+        public
+        Constructor Create ( AItemClass : TCollectionItemClass )
+        Function IndexOfConnectionString ( Const AConnectionString : String ) : Integer
+        Function FindFromUserData ( UserData : TObject ) : TRecentConnection
+        Function FindFromConnection ( Const AConnectionString : String ) : TRecentConnection
+        Function FindFromName ( Const AName : String ) : TRecentConnection
+        Function AddConnection ( Const AName : String ) : TRecentConnection
+        Property Connections [ Index : Integer ] : TRecentConnection Read GetConnection Write SetConnection
+        default
 
 implementation
 
@@ -95,207 +92,144 @@ implementation
   TRecentDataDict
   ---------------------------------------------------------------------}
 
-Const
-  KeyFileName   = 'FileName';
-  KeyLastUsed   = 'LastUsed';
-  KeyUseCount   = 'UseCount';
-  KeyConnection = 'Connection';
-  KeyEngineName = 'EngineName';
-  
-procedure TRecentDataDict.SaveToIni(Ini: TCustomInifile; ASection: String);
-begin
-  Inherited;
-  With Ini do
-    begin
-    WriteString(ASection,KeyFileName,self.FFileName);
-    end;
-end;
+const
+    KeyFileName = 'FileName'
+    KeyLastUsed = 'LastUsed'
+    KeyUseCount = 'UseCount'
+    KeyConnection = 'Connection'
+    KeyEngineName = 'EngineName'
 
-procedure TRecentDataDict.LoadFromIni(Ini: TCustomInifile; ASection: String);
-begin
-  Inherited;
-  With Ini do
-    begin
-    Self.FFileName:=ReadString(ASection,KeyFileName,Self.FFileName);
-    end;
-end;
+procedure TRecentDataDict . SaveToIni ( Ini : TCustomInifile ; ASection : String ):
+    Inherited
+    With Ini do:
+        WriteString ( ASection , KeyFileName , self . FFileName )
+
+procedure TRecentDataDict . LoadFromIni ( Ini : TCustomInifile ; ASection : String ):
+    Inherited
+    With Ini do:
+        Self . FFileName := ReadString ( ASection , KeyFileName , Self . FFileName )
 
 { ---------------------------------------------------------------------
   TRecentDataDicts
   ---------------------------------------------------------------------}
 
-function TRecentDataDicts.GetDD(Index: Integer): TRecentDataDict;
-begin
-  Result:=TRecentDataDict(Items[Index]);
-end;
+function TRecentDataDicts . GetDD ( Index : Integer ) : TRecentDataDict:
+    Result := TRecentDataDict ( Items [ Index ] )
 
-procedure TRecentDataDicts.SetDD(Index: Integer; const AValue: TRecentDataDict);
-begin
-  Items[Index]:=AValue;
-end;
+procedure TRecentDataDicts . SetDD ( Index : Integer ; const AValue : TRecentDataDict ):
+    Items [ Index ] := AValue
 
-constructor TRecentDataDicts.Create(AItemClass: TCollectionItemClass);
-begin
-  inherited Create(AItemClass);
-  FPrefix:='DataDict';
-  FSectionPrefix:='DD';
-end;
+constructor TRecentDataDicts . Create ( AItemClass : TCollectionItemClass ):
+    inherited Create ( AItemClass )
+    FPrefix := 'DataDict'
+    FSectionPrefix := 'DD'
 
-function TRecentDataDicts.IndexOfFileName(AFileName: String): Integer;
-begin
-  Result:=Count-1;
-  While (Result>=0) and (Not SameFileName(GetDD(Result).FileName,AFileName)) do
-    Dec(Result);
-end;
+function TRecentDataDicts . IndexOfFileName ( AFileName : String ) : Integer:
+    Result := Count - 1
+    While ( Result >= 0 ) and ( Not SameFileName ( GetDD ( Result ) . FileName , AFileName ) ) do:
+        Dec ( Result )
 
-function TRecentDataDicts.AddDataDict(AFileName: String): TRecentDataDict;
-begin
-  Result:=Add as TRecentDataDict;
-  Result.FileName:=AFileName;
-end;
+function TRecentDataDicts . AddDataDict ( AFileName : String ) : TRecentDataDict:
+    Result := Add as TRecentDataDict
+    Result . FileName := AFileName
 
-function TRecentDataDicts.FindFromUserData(UserData: TObject): TRecentDataDict;
+function TRecentDataDicts . FindFromUserData ( UserData : TObject ) : TRecentDataDict:
 
-begin
-  Result:=TRecentDataDict(FindByUserData(UserData));
-end;
+    Result := TRecentDataDict ( FindByUserData ( UserData ) )
 
-function TRecentDataDicts.FindFromFileName(AFileName: String): TRecentDataDict;
+function TRecentDataDicts . FindFromFileName ( AFileName : String ) : TRecentDataDict:
 
-Var
-  I : integer;
+    var
+        I : integer
 
-begin
-  I:=IndexOfFileName(AFileName);
-  If (I=-1) then
-    Result:=Nil
-  else
-    Result:=GetDD(I);
-end;
+    I := IndexOfFileName ( AFileName )
+    If ( I = - 1 ) then:
+        Result := Nil
+    else:
+        Result := GetDD ( I )
 
-function TRecentDataDicts.FindFromName(AName: String): TRecentDataDict;
+function TRecentDataDicts . FindFromName ( AName : String ) : TRecentDataDict:
 
-begin
-  Result:=TRecentDataDict(FindByName(AName));
-end;
+    Result := TRecentDataDict ( FindByName ( AName ) )
 
 { ---------------------------------------------------------------------
   TRecentConnection
   ---------------------------------------------------------------------}
 
+procedure TRecentConnection . SaveToIni ( Ini : TCustomInifile ; ASection : String ):
+    Inherited
+    With Ini do:
+        WriteString ( ASection , KeyConnection , FConnectionString )
+        WriteString ( ASection , KeyEngineName , FEngineName )
 
-procedure TRecentConnection.SaveToIni(Ini: TCustomInifile; ASection: String);
-begin
-  Inherited;
-  With Ini do
-   begin
-   WriteString(ASection,KeyConnection,FConnectionString);
-   WriteString(ASection,KeyEngineName,FEngineName);
-   end;
-end;
-
-procedure TRecentConnection.LoadFromIni(Ini: TCustomInifile; ASection: String);
-begin
-  Inherited;
-  With Ini do
-    begin
-    FConnectionString:=ReadString(ASection,KeyConnection,FConnectionString);
-    FEngineName:=ReadString(ASection,KeyEngineName,FEngineName);
-    end;
-end;
+procedure TRecentConnection . LoadFromIni ( Ini : TCustomInifile ; ASection : String ):
+    Inherited
+    With Ini do:
+        FConnectionString := ReadString ( ASection , KeyConnection , FConnectionString )
+        FEngineName := ReadString ( ASection , KeyEngineName , FEngineName )
 
 { ---------------------------------------------------------------------
   TRecentConnections
   ---------------------------------------------------------------------}
 
-function TRecentConnections.GetConnection(Index: Integer): TRecentConnection;
-begin
-  Result:=TRecentConnection(Items[Index]);
-end;
+function TRecentConnections . GetConnection ( Index : Integer ) : TRecentConnection:
+    Result := TRecentConnection ( Items [ Index ] )
 
-procedure TRecentConnections.SetConnection(Index: Integer;
-  const AValue: TRecentConnection);
-begin
-  Items[Index]:=AValue;
-end;
+procedure TRecentConnections . SetConnection ( Index : Integer ; const AValue : TRecentConnection ):
+    Items [ Index ] := AValue
 
-constructor TRecentConnections.Create(AItemClass: TCollectionItemClass);
-begin
-  inherited Create(AItemClass);
-  FPrefix:='Connection';
-  FSectionPrefix:='CONN';
-end;
+constructor TRecentConnections . Create ( AItemClass : TCollectionItemClass ):
+    inherited Create ( AItemClass )
+    FPrefix := 'Connection'
+    FSectionPrefix := 'CONN'
 
-function TRecentConnections.IndexOfConnectionString(const AConnectionString: String
-  ): Integer;
-begin
-  Result:=Count-1;
-  While (Result>=0) and (CompareText(GetConnection(Result).ConnectionString,AConnectionString)<>0) do
-    Dec(Result);
-end;
+function TRecentConnections . IndexOfConnectionString ( const AConnectionString : String ) : Integer:
+    Result := Count - 1
+    While ( Result >= 0 ) and ( CompareText ( GetConnection ( Result ) . ConnectionString , AConnectionString ) <> 0 ) do:
+        Dec ( Result )
 
-function TRecentConnections.AddConnection(Const AName: String): TRecentConnection;
-begin
-  Result:=Add as TRecentConnection;
-  Result.Name:=AName;
-end;
+function TRecentConnections . AddConnection ( Const AName : String ) : TRecentConnection:
+    Result := Add as TRecentConnection
+    Result . Name := AName
 
-function TRecentConnections.FindFromUserData(UserData: TObject): TRecentConnection;
-Var
-  I : Integer;
+function TRecentConnections . FindFromUserData ( UserData : TObject ) : TRecentConnection:
+    var
+        I : Integer
 
-begin
-  I:=IndexOfUserData(UserData);
-  If (I=-1) then
-    Result:=Nil
-  Else
-    Result:=GetConnection(I);
-end;
+    I := IndexOfUserData ( UserData )
+    If ( I = - 1 ) then:
+        Result := Nil
+    else:
+        Result := GetConnection ( I )
 
-function TRecentConnections.FindFromConnection(Const AConnectionString: String): TRecentConnection;
-Var
-  I : Integer;
+function TRecentConnections . FindFromConnection ( Const AConnectionString : String ) : TRecentConnection:
+    var
+        I : Integer
 
-begin
-  I:=IndexOfConnectionString(AConnectionString);
-  If (I=-1) then
-    Result:=Nil
-  Else
-    Result:=GetConnection(I);
-end;
+    I := IndexOfConnectionString ( AConnectionString )
+    If ( I = - 1 ) then:
+        Result := Nil
+    else:
+        Result := GetConnection ( I )
 
-function TRecentConnections.FindFromName(Const AName: String): TRecentConnection;
+function TRecentConnections . FindFromName ( Const AName : String ) : TRecentConnection:
 
-begin
-  Result:=TRecentConnection(FindByName(AName));
-end;
-
+    Result := TRecentConnection ( FindByName ( AName ) )
 
 { TRecentItem }
 
-procedure TRecentItem.SaveToIni(Ini: TCustomInifile; ASection: String);
-begin
-  With Ini do
-    begin
-    WriteInteger(ASection,KeyUseCount,FUseCount);
-    WriteDateTime(ASection,KeyLastUsed,FLastUse);
-    end;
-end;
+procedure TRecentItem . SaveToIni ( Ini : TCustomInifile ; ASection : String ):
+    With Ini do:
+        WriteInteger ( ASection , KeyUseCount , FUseCount )
+        WriteDateTime ( ASection , KeyLastUsed , FLastUse )
 
-procedure TRecentItem.LoadFromIni(Ini: TCustomInifile; ASection: String);
-begin
-  With Ini do
-    begin
-    FUseCount:=ReadInteger(ASection,KeyUseCount,0);
-    FLastUse:=ReadDateTime(ASection,KeyLastUsed,0);
-    end;
-end;
+procedure TRecentItem . LoadFromIni ( Ini : TCustomInifile ; ASection : String ):
+    With Ini do:
+        FUseCount := ReadInteger ( ASection , KeyUseCount , 0 )
+        FLastUse := ReadDateTime ( ASection , KeyLastUsed , 0 )
 
-procedure TRecentItem.Use;
-begin
-  FLastUse:=Now;
-  inc(FUseCount);
-end;
+procedure TRecentItem . Use:
+    FLastUse := Now
+    inc ( FUseCount )
 
 end.
-

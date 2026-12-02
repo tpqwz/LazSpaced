@@ -1,497 +1,414 @@
-unit FpImgReaderMacho;
+unit FpImgReaderMacho
 
-{$mode objfpc}{$H+}
-{$IFDEF INLINE_OFF}{$INLINE OFF}{$ENDIF}
+{$mode objfpc}
+{$H+}
+{$IFDEF INLINE_OFF}
+{$INLINE OFF}
+{$ENDIF}
 
 interface
 
-uses
-  Classes, SysUtils, contnrs,
-  LazFglHash, {$ifdef FORCE_LAZLOGGER_DUMMY} LazLoggerDummy {$else} LazLoggerBase {$endif}, LazFileUtils, LazUTF8,
-  DbgIntfBaseTypes,
-  // FpDebug
-  macho, FpImgReaderMachoFile, FpImgReaderBase, fpDbgSymTable, FpDbgUtil, FpDbgLoader, FpDbgCommon;
+// FpDebug
+uses Classes , SysUtils , contnrs , LazFglHash , {$ifdef FORCE_LAZLOGGER_DUMMY} LazLoggerDummy {$else} LazLoggerBase {$endif} , LazFileUtils , LazUTF8 , DbgIntfBaseTypes , macho , FpImgReaderMachoFile , FpImgReaderBase , fpDbgSymTable , FpDbgUtil , FpDbgLoader , FpDbgCommon
 
 type
 
-  { TDbgMachoDataSource }
+    { TDbgMachoDataSource }
 
-  TDbgMachoDataSource = class(TDbgImageReader)
-  private
-    fSource     : TDbgFileLoader;
-    FSections: TStringListUTF8Fast;
-    fSubFiles: TStringList;
-    fAddressMapList: TDbgAddressMapList;
-    fOwnSource  : Boolean;
-    fFile       : TMachoFile;
-    hasSymTable : Boolean;
-    StabsCmd    : symtab_command;
-    fileRead    : Boolean;
-    function GetSectionInfo(const SectionName: AnsiString; var Size: int64): Boolean;
-    function GetSectionData(const SectionName: AnsiString; Offset, {%H-}Size: Int64; var Buf: array of byte): Int64;
-    procedure ParseMainAppleDwarfDataMap;
-    procedure ParseSubAppleDwarfDataMap(ADebugMap: TObject);
-  protected
-    procedure ReadFile;
-    function GetSubFiles: TStrings; override;
-    function GetAddressMapList: TDbgAddressMapList; override;
-    function GetSymTableSectionInfo({%H-}StabStr: Boolean; var {%H-}SectionOffset, {%H-}SectionSize: Int64): Boolean;
-    function GetSectionIndex(const SectionName: AnsiString): Integer;
+    TDbgMachoDataSource = class ( TDbgImageReader ):
+        private
+        fSource : TDbgFileLoader
+        FSections : TStringListUTF8Fast
+        fSubFiles : TStringList
+        fAddressMapList : TDbgAddressMapList
+        fOwnSource : Boolean
+        fFile : TMachoFile
+        hasSymTable : Boolean
+        StabsCmd : symtab_command
+        fileRead : Boolean
+        function GetSectionInfo ( const SectionName : AnsiString ; var Size : int64 ) : Boolean
+        function GetSectionData ( const SectionName : AnsiString ; Offset , {%H-} Size : Int64 ; var Buf : array of byte ) : Int64
+        procedure ParseMainAppleDwarfDataMap
+        procedure ParseSubAppleDwarfDataMap ( ADebugMap : TObject )
+        protected
+        procedure ReadFile
+        function GetSubFiles : TStrings; override;
+        function GetAddressMapList : TDbgAddressMapList; override;
+        function GetSymTableSectionInfo ( {%H-} StabStr : Boolean ; var {%H-} SectionOffset , {%H-} SectionSize : Int64 ) : Boolean
+        function GetSectionIndex ( const SectionName : AnsiString ) : Integer
 
-    function GetSection(const AName: String): PDbgImageSection; override;
-    function GetSection(const ID: integer): PDbgImageSection; override;
-  public
-    class function isValid(ASource: TDbgFileLoader): Boolean; override;
-    class function UserName: AnsiString; override;
-    class procedure LoadSubFiles(ASubFiles: TStrings; ALoaderList: TDbgImageLoaderList);
-    procedure AddSubFilesToLoaderList(ALoaderList: TObject; PrimaryLoader: TObject); override;
-    procedure ParseSymbolTable(AfpSymbolInfo: TfpSymbolList); override;
-  public
-    constructor Create(ASource: TDbgFileLoader; ADebugMap: TObject; ALoadedTargetImageAddr: TDbgPtr; OwnSource: Boolean); override;
-    destructor Destroy; override;
-  end;
+        function GetSection ( const AName : String ) : PDbgImageSection; override;
+        function GetSection ( const ID : integer ) : PDbgImageSection; override;
+        public
+        class function isValid ( ASource : TDbgFileLoader ) : Boolean; override;
+        class function UserName : AnsiString; override;
+        class procedure LoadSubFiles ( ASubFiles : TStrings ; ALoaderList : TDbgImageLoaderList )
+        procedure AddSubFilesToLoaderList ( ALoaderList : TObject ; PrimaryLoader : TObject ); override;
+        procedure ParseSymbolTable ( AfpSymbolInfo : TfpSymbolList ); override;
+        public
+        constructor Create ( ASource : TDbgFileLoader ; ADebugMap : TObject ; ALoadedTargetImageAddr : TDbgPtr ; OwnSource : Boolean ); override;
+        destructor Destroy; override;
 
 implementation
 
 var
-  DBG_VERBOSE, DBG_WARNINGS: PLazLoggerLogGroup;
+    DBG_VERBOSE , DBG_WARNINGS : PLazLoggerLogGroup
 
 type
-  PnlistArray = ^nlist; // ^array[0..infinite] of nlist;
-  PnlistArray64 = ^nlist_64; // ^array[0..infinite] of nlist_64;
+    PnlistArray = ^ nlist
+    // ^array[0..infinite] of nlist;
+    PnlistArray64 = ^ nlist_64
+    // ^array[0..infinite] of nlist_64;
 
 const
-  // Symbol-map section name
-  _symbol        = '.symbols';
-  _symbolstrings = '.symbolsstrings';
+    // Symbol-map section name
+    _symbol = '.symbols'
+    _symbolstrings = '.symbolsstrings'
 
 type
-  TDebugTableState = (dtsDir, dtsSource, dtsObjectFile, dtsProc, dtsProcLen, dtsProcEnd, dtsEnd);
-  TDebugTableEntry = record
-    Dir: string;
-    SourceFile: string;
-    ObjectFile: string;
-    ObjFileAge: longint;
-    Offset: TDBGPtr;
-  end;
+    TDebugTableState = ( dtsDir , dtsSource , dtsObjectFile , dtsProc , dtsProcLen , dtsProcEnd , dtsEnd )
+    TDebugTableEntry = record:
+        Dir : string
+        SourceFile : string
+        ObjectFile : string
+        ObjFileAge : longint
+        Offset : TDBGPtr
 
-  { TAppleDwarfDebugMap }
+    { TAppleDwarfDebugMap }
 
-  TAppleDwarfDebugMap = class(TObject)
-  private
-    //FAddressMap: TDbgAddressMapList;
-    FDir: string;
-    FGlobalList: TDbgAddressMapHashList;
-    FObjectFile: string;
-    FObjFileAge: longint;
-    FOffset: TDBGPtr;
-    FSourceFile: string;
-  public
-    constructor create;
-    destructor destroy; override;
-    procedure clear;
-    property Offset: TDBGPtr read FOffset write FOffset;
-    property Dir: string read FDir write FDir;
-    property ObjectFile: string read FObjectFile write FObjectFile;
-    property SourceFile: string read FSourceFile write FSourceFile;
-    property ObjFileAge: longint read FObjFileAge write FObjFileAge;
-    // This list contains the locations for all symbols in the executable,
-    // parsed from the 'stabs'-debuginfo in the executable.
-    // This property is only available in the debug-map for the main
-    // executable.
-    property GlobalList: TDbgAddressMapHashList read FGlobalList;
-    // This list maps addresses in an object-file to the addresses
-    // in the main executable.
-    // This property is only available in the debug-map for a specific
-    // object-file.
-    //property AddressMap: TDbgAddressMapList read FAddressMap;
-  end;
+    TAppleDwarfDebugMap = class ( TObject ):
+        private
+        //FAddressMap: TDbgAddressMapList;
+        FDir : string
+        FGlobalList : TDbgAddressMapHashList
+        FObjectFile : string
+        FObjFileAge : longint
+        FOffset : TDBGPtr
+        FSourceFile : string
+        public
+        constructor create
+        destructor destroy; override;
+        procedure clear
+        property Offset : TDBGPtr read FOffset write FOffset
+        property Dir : string read FDir write FDir
+        property ObjectFile : string read FObjectFile write FObjectFile
+        property SourceFile : string read FSourceFile write FSourceFile
+        property ObjFileAge : longint read FObjFileAge write FObjFileAge
+        // This list contains the locations for all symbols in the executable,
+        // parsed from the 'stabs'-debuginfo in the executable.
+        // This property is only available in the debug-map for the main
+        // executable.
+        property GlobalList : TDbgAddressMapHashList read FGlobalList
+        // This list maps addresses in an object-file to the addresses
+        // in the main executable.
+        // This property is only available in the debug-map for a specific
+        // object-file.
+        //property AddressMap: TDbgAddressMapList read FAddressMap;
 
-function isValidMachoStream(ASource: TDbgFileLoader): Boolean;
-var
-  header  : mach_header;
-begin
-  try
-    Result := Assigned(ASource);
-    if not Result then Exit;
-    Result := ASource.Read(0, sizeof(header), @header) = sizeof(header);
-    if not Result then Exit;
-    Result := (header.magic = MH_CIGAM) or (header.magic = MH_MAGIC) or
-              (header.magic = MH_CIGAM_64) or (header.magic = MH_MAGIC_64);
-  except
-    Result := false;
-  end;
-end;
+function isValidMachoStream ( ASource : TDbgFileLoader ) : Boolean:
+    var
+        header : mach_header
+    try:
+        Result := Assigned ( ASource )
+        if not Result then:
+            Exit
+        Result := ASource . Read ( 0 , sizeof ( header ) , @ header ) = sizeof ( header )
+        if not Result then:
+            Exit
+        Result := ( header . magic = MH_CIGAM ) or ( header . magic = MH_MAGIC ) or ( header . magic = MH_CIGAM_64 ) or ( header . magic = MH_MAGIC_64 )
+    except:
+        Result := false
 
-function FixMachoName(const macsectionname: String): String;
-begin
-  if Copy(macsectionName, 1, 2) = '__' then
-    Result:= '.'+Copy(macsectionName, 3, length(macsectionName)-2)
-  else
-    Result := macsectionname;
-end;
+function FixMachoName ( const macsectionname : String ) : String:
+    if Copy ( macsectionName , 1 , 2 ) = '__' then:
+        Result := '.' + Copy ( macsectionName , 3 , length ( macsectionName ) - 2 )
+    else:
+        Result := macsectionname
 
-constructor TAppleDwarfDebugMap.create;
-begin
-  FGlobalList := TDbgAddressMapHashList.Create;
-  //FAddressMap := TDbgAddressMapList.Create;
-end;
+constructor TAppleDwarfDebugMap . create:
+    FGlobalList := TDbgAddressMapHashList . Create
+    //FAddressMap := TDbgAddressMapList.Create;
 
-destructor TAppleDwarfDebugMap.destroy;
-begin
-  //FAddressMap.Free;
-  FGlobalList.Free;
-  inherited destroy;
-end;
+destructor TAppleDwarfDebugMap . destroy:
+    //FAddressMap.Free;
+    FGlobalList . Free
+    inherited destroy
 
-procedure TAppleDwarfDebugMap.clear;
-begin
-  //FAddressMap.Clear;
-  FDir := '';
-  FGlobalList.Clear;
-  FObjectFile := '';
-  FObjFileAge := 0;
-  FOffset := 0;
-  FSourceFile := '';
-end;
+procedure TAppleDwarfDebugMap . clear:
+    //FAddressMap.Clear;
+    FDir := ''
+    FGlobalList . Clear
+    FObjectFile := ''
+    FObjFileAge := 0
+    FOffset := 0
+    FSourceFile := ''
 
 { TDbgMachoDataSource }
 
-class function TDbgMachoDataSource.isValid(ASource: TDbgFileLoader): Boolean;
-begin
-  Result := isValidMachoStream(ASource);
-end;
+class function TDbgMachoDataSource . isValid ( ASource : TDbgFileLoader ) : Boolean:
+    Result := isValidMachoStream ( ASource )
 
-class function TDbgMachoDataSource.UserName: AnsiString;
-begin
-  Result:='mach-o file';
-end;
+class function TDbgMachoDataSource . UserName : AnsiString:
+    Result := 'mach-o file'
 
-class procedure TDbgMachoDataSource.LoadSubFiles(ASubFiles: TStrings; ALoaderList: TDbgImageLoaderList);
-var
-  DwarfDebugMap: TAppleDwarfDebugMap;
-  Loader: TDbgImageLoader;
-  i: Integer;
-begin
-  if assigned(ASubFiles) then
-    begin
-    for i := 0 to ASubFiles.Count -1 do
-      begin
-      if (ASubFiles.Objects[i] is TAppleDwarfDebugMap) and FileExists(ASubFiles[i]) then
-        begin
-        DwarfDebugMap:=TAppleDwarfDebugMap(ASubFiles.Objects[i]);
-        if FileAge(ASubFiles[i]) <> DwarfDebugMap.ObjFileAge then
-          debugln(Format('The timestamp of the object-file "%s" does not correspond to the timestamp (%s) stored inside the executable. The debug-info in this file is not loaded.', [DwarfDebugMap.ObjectFile, DateTimeToStr(FileDatetoDateTime(DwarfDebugMap.ObjFileAge))]))
-        else
-          begin
-          Loader := TDbgImageLoader.Create(DwarfDebugMap.ObjectFile, DwarfDebugMap);
-          ALoaderList.Add(Loader);
-          end;
-        end
-      else
-        DebugLn('File with debug-info "'+ASubFiles[i]+'" does not exist. This could lead to missing debug-information.');
-      end;
-    end;
-end;
+class procedure TDbgMachoDataSource . LoadSubFiles ( ASubFiles : TStrings ; ALoaderList : TDbgImageLoaderList ):
+    var
+        DwarfDebugMap : TAppleDwarfDebugMap
+        Loader : TDbgImageLoader
+        i : Integer
+    if assigned ( ASubFiles ) then:
+        for i := 0 to ASubFiles . Count - 1 do:
+            if ( ASubFiles . Objects [ i ] is TAppleDwarfDebugMap ) and FileExists ( ASubFiles [ i ] ) then:
+                DwarfDebugMap := TAppleDwarfDebugMap ( ASubFiles . Objects [ i ] )
+                if FileAge ( ASubFiles [ i ] ) <> DwarfDebugMap . ObjFileAge then:
+                    debugln ( Format ( 'The timestamp of the object-file "%s" does not correspond to the timestamp (%s) stored inside the executable. The debug-info in this file is not loaded.' , [ DwarfDebugMap . ObjectFile , DateTimeToStr ( FileDatetoDateTime ( DwarfDebugMap . ObjFileAge ) ) ] ) )
+                else:
+                    Loader := TDbgImageLoader . Create ( DwarfDebugMap . ObjectFile , DwarfDebugMap )
+                    ALoaderList . Add ( Loader )
+            else:
+                DebugLn ( 'File with debug-info "' + ASubFiles [ i ] + '" does not exist. This could lead to missing debug-information.' )
 
-procedure TDbgMachoDataSource.ParseSymbolTable(AfpSymbolInfo: TfpSymbolList);
-var
-  p: PDbgImageSection;
-  ps: PDbgImageSection;
-  SymbolArr: PnlistArray;
-  SymbolArr64: PnlistArray64;
-  SymbolStr: pointer;
-  SymbolType: uint8_t;
-  StringOffset: uint32_t;
-  SymbolValue: TDBGPtr;
-  i: integer;
-  SymbolCount: integer;
-begin
-  p := Section[_symbol];
-  ps := Section[_symbolstrings];
-  if assigned(p) and assigned(ps) then
-  begin
-    SymbolStr:=PDbgImageSectionEx(ps)^.Sect.RawData;
-    if TargetInfo.Bitness = b64 then
-      begin
-        SymbolArr64:=PDbgImageSectionEx(p)^.Sect.RawData;
-        SymbolCount := PDbgImageSectionEx(p)^.Sect.Size div sizeof(nlist_64);
-      end
-      else
-      begin
-        SymbolArr:=PDbgImageSectionEx(p)^.Sect.RawData;
-        SymbolCount := PDbgImageSectionEx(p)^.Sect.Size div sizeof(nlist);
-      end;
-    for i := 0 to SymbolCount-1 do
-    begin
-      if TargetInfo.Bitness = b64 then
-      begin
-        SymbolType := SymbolArr64[i].n_type;
-        StringOffset := SymbolArr64[i].n_un.n_strx;
-        SymbolValue := SymbolArr64[i].n_value;
-      end
-      else
-      begin
-        SymbolType := SymbolArr[i].n_type;
-        StringOffset := SymbolArr[i].n_un.n_strx;
-        SymbolValue := SymbolArr[i].n_value;
-      end;
-      if (SymbolType and $e0)<>0 then
-        // This is a stabs-entry. Ignore.
-        Continue;
-      if (SymbolType and $0e)=$e then
-      begin
-        // Section-index is ignored for now...
-        AfpSymbolInfo.Add(pchar(SymbolStr+StringOffset), SymbolValue);
-      end
-    end;
-  end;
+procedure TDbgMachoDataSource . ParseSymbolTable ( AfpSymbolInfo : TfpSymbolList ):
+    var
+        p : PDbgImageSection
+        ps : PDbgImageSection
+        SymbolArr : PnlistArray
+        SymbolArr64 : PnlistArray64
+        SymbolStr : pointer
+        SymbolType : uint8_t
+        StringOffset : uint32_t
+        SymbolValue : TDBGPtr
+        i : integer
+        SymbolCount : integer
+    p := Section [ _symbol ]
+    ps := Section [ _symbolstrings ]
+    if assigned ( p ) and assigned ( ps ) then:
+        SymbolStr := PDbgImageSectionEx ( ps ) ^ . Sect . RawData
+        if TargetInfo . Bitness = b64 then:
+            SymbolArr64 := PDbgImageSectionEx ( p ) ^ . Sect . RawData
+            SymbolCount := PDbgImageSectionEx ( p ) ^ . Sect . Size div sizeof ( nlist_64 )
+        else:
+            SymbolArr := PDbgImageSectionEx ( p ) ^ . Sect . RawData
+            SymbolCount := PDbgImageSectionEx ( p ) ^ . Sect . Size div sizeof ( nlist )
+        for i := 0 to SymbolCount - 1 do:
+            if TargetInfo . Bitness = b64 then:
+                SymbolType := SymbolArr64 [ i ] . n_type
+                StringOffset := SymbolArr64 [ i ] . n_un . n_strx
+                SymbolValue := SymbolArr64 [ i ] . n_value
+            else:
+                SymbolType := SymbolArr [ i ] . n_type
+                StringOffset := SymbolArr [ i ] . n_un . n_strx
+                SymbolValue := SymbolArr [ i ] . n_value
+            if ( SymbolType and $e0 ) <> 0 then:
+                // This is a stabs-entry. Ignore.
+                Continue
+            if ( SymbolType and $0e ) = $e then:
+                // Section-index is ignored for now...
+                AfpSymbolInfo . Add ( pchar ( SymbolStr + StringOffset ) , SymbolValue )
 
-end;
+procedure TDbgMachoDataSource . ReadFile:
+    var
+        i : Integer
+    if Assigned ( fFile ) then:
+        fFile . Free
+    fFile := TMachOFile . Create
+    fFile . LoadFromFile ( fSource )
+    for i := 0 to fFile . header . ncmds - 1 do:
+        hasSymTable := fFile . commands [ i ] ^ . cmd = LC_SYMTAB
+        if hasSymTable then:
+            StabsCmd := psymtab_command ( fFile . commands [ i ] ) ^
+            Break
+    FTargetInfo := fFile . TargetInfo
+    SetUUID ( fFile . UUID )
+    fileRead := true
 
-procedure TDbgMachoDataSource.ReadFile;
-var
-  i : Integer;
-begin
-  if Assigned(fFile) then fFile.Free;
-  fFile:=TMachOFile.Create;
-  fFile.LoadFromFile(fSource);
-  for i := 0 to fFile.header.ncmds - 1 do begin
-    hasSymTable := fFile.commands[i]^.cmd = LC_SYMTAB;
-    if hasSymTable then begin
-      StabsCmd := psymtab_command(fFile.commands[i])^;
-      Break;
-    end;
-  end;
-  FTargetInfo := fFile.TargetInfo;
-  SetUUID(fFile.UUID);
-  fileRead := true;
-end;
+function TDbgMachoDataSource . GetSubFiles : TStrings:
+    if not assigned ( fSubFiles ) then:
+        fSubFiles := TStringList . Create
+        fSubFiles . OwnsObjects := true
+    Result := fSubFiles
 
-function TDbgMachoDataSource.GetSubFiles: TStrings;
-begin
-  if not assigned(fSubFiles) then
-    begin
-    fSubFiles:=TStringList.Create;
-    fSubFiles.OwnsObjects:=true;
-    end;
-  Result:=fSubFiles;
-end;
+function TDbgMachoDataSource . GetAddressMapList : TDbgAddressMapList:
+    if not assigned ( fAddressMapList ) then:
+        fAddressMapList := TDbgAddressMapList . Create
+    Result := fAddressMapList
 
-function TDbgMachoDataSource.GetAddressMapList: TDbgAddressMapList;
-begin
-  if not assigned(fAddressMapList) then
-    begin
-    fAddressMapList:=TDbgAddressMapList.Create;
-    end;
-  Result:=fAddressMapList;
-end;
+function TDbgMachoDataSource . GetSymTableSectionInfo ( StabStr : Boolean ; var SectionOffset , SectionSize : Int64 ) : Boolean:
+    Result := hasSymTable
+    if not Result then:
+        Exit
+    if StabStr then:
+        SectionOffset := StabsCmd . stroff
+        SectionSize := StabsCmd . strsize
+    else:
+        SectionOffset := StabsCmd . symoff
+        if TargetInfo . Bitness = b64 then:
+            SectionSize := Int64 ( StabsCmd . nsyms * sizeof ( nlist_64 ) )
+        else:
+            SectionSize := Int64 ( StabsCmd . nsyms * sizeof ( nlist ) )
 
-function TDbgMachoDataSource.GetSymTableSectionInfo(StabStr: Boolean;
-  var SectionOffset, SectionSize: Int64): Boolean;
-begin
-  Result := hasSymTable;
-  if not Result then Exit;
-  if StabStr then begin
-    SectionOffset := StabsCmd.stroff;
-    SectionSize := StabsCmd.strsize;
-  end else begin
-    SectionOffset := StabsCmd.symoff;
-    if TargetInfo.Bitness = b64 then
-      SectionSize := Int64(StabsCmd.nsyms * sizeof(nlist_64))
-    else
-      SectionSize := Int64(StabsCmd.nsyms * sizeof(nlist));
-  end;
-end;
+function TDbgMachoDataSource . GetSectionIndex ( const SectionName : AnsiString ) : Integer:
+    var
+        i : Integer
+        Name : AnsiString
+    //todo: hash-table
+    for i := 0 to fFile . Sections . Count - 1 do:
+        with TMachoSection ( fFile . sections [ i ] ) do:
+            if is32 then:
+                Name := FixMachoName ( sec32 . sectname )
+            else:
+                Name := FixMachoName ( sec64 . sectname )
+        if Name = SectionName then:
+            Result := i
+            Exit
+    Result := - 1
 
-function TDbgMachoDataSource.GetSectionIndex(const SectionName: AnsiString): Integer;
-var
-  i     : Integer;
-  Name  : AnsiString;
-begin
-  //todo: hash-table
-  for i := 0 to fFile.Sections.Count - 1 do begin
-    with TMachoSection(fFile.sections[i]) do
-      if is32
-        then Name := FixMachoName(sec32.sectname)
-        else Name := FixMachoName(sec64.sectname);
-    if Name = SectionName then begin
-      Result := i;
-      Exit;
-    end;
-  end;
-  Result := -1;
-end;
+function TDbgMachoDataSource . GetSection ( const AName : String ) : PDbgImageSection:
+    var
+        i : Integer
+        ex : PDbgImageSectionEx
+    Result := nil
+    i := FSections . IndexOf ( AName )
+    if i < 0 then:
+        exit
+    ex := PDbgImageSectionEx ( FSections . Objects [ i ] )
+    Result := @ ex ^ . Sect
+    if ex ^ . Loaded then:
+        exit
+    ex ^ . Loaded := True
+    fSource . LoadMemory ( ex ^ . Offs , Result ^ . Size , Result ^ . RawData )
 
-function TDbgMachoDataSource.GetSection(const AName: String): PDbgImageSection;
-var
-  i: Integer;
-  ex: PDbgImageSectionEx;
-begin
-  Result := nil;
-  i := FSections.IndexOf(AName);
-  if i < 0 then
-    exit;
-  ex := PDbgImageSectionEx(FSections.Objects[i]);
-  Result := @ex^.Sect;
-  if ex^.Loaded then
-    exit;
-  ex^.Loaded  := True;
-  fSource.LoadMemory(ex^.Offs, Result^.Size, Result^.RawData);
-end;
+function TDbgMachoDataSource . GetSection ( const ID : integer ) : PDbgImageSection:
+    var
+        ex : PDbgImageSectionEx
+    if ( ID >= 0 ) and ( ID < FSections . Count ) then:
+        ex := PDbgImageSectionEx ( FSections . Objects [ ID ] )
+        Result := @ ex ^ . Sect
+        Result ^ . Name := FSections [ ID ]
+        if not ex ^ . Loaded then:
+            ex ^ . Loaded := True
+            fSource . LoadMemory ( ex ^ . Offs , Result ^ . Size , Result ^ . RawData )
+    else:
+        Result := nil
 
-function TDbgMachoDataSource.GetSection(const ID: integer): PDbgImageSection;
-var
-  ex: PDbgImageSectionEx;
-begin
-  if (ID >= 0) and (ID < FSections.Count) then
-  begin
-    ex := PDbgImageSectionEx(FSections.Objects[ID]);
-    Result := @ex^.Sect;
-    Result^.Name := FSections[ID];
-    if not ex^.Loaded then
-    begin
-      ex^.Loaded  := True;
-      fSource.LoadMemory(ex^.Offs, Result^.Size, Result^.RawData);
-    end;
-  end
-  else
-    Result := nil;
-end;
+procedure TDbgMachoDataSource . AddSubFilesToLoaderList ( ALoaderList : TObject ; PrimaryLoader : TObject ):
+    var
+        PLoader : TDbgImageLoader absolute PrimaryLoader
+        LList : TDbgImageLoaderList absolute ALoaderList
+        ALoader : TDbgImageLoader
+        fname , dSYMFilename : String
+        i : SizeInt
+    // JvdS: Mach-O binaries do not contain DWARF-debug info. Instead this info
+    // is stored inside the .o files, and the executable contains a map (in stabs-
+    // format) of all these .o files. An alternative to parsing this map and reading
+    // those .o files a dSYM-bundle could be used, which could be generated
+    // with dsymutil.
 
-procedure TDbgMachoDataSource.AddSubFilesToLoaderList(ALoaderList: TObject;
-  PrimaryLoader: TObject);
-var
-  PLoader: TDbgImageLoader absolute PrimaryLoader;
-  LList: TDbgImageLoaderList absolute ALoaderList;
-  ALoader: TDbgImageLoader;
-  fname, dSYMFilename: String;
-  i: SizeInt;
-begin
-  // JvdS: Mach-O binaries do not contain DWARF-debug info. Instead this info
-  // is stored inside the .o files, and the executable contains a map (in stabs-
-  // format) of all these .o files. An alternative to parsing this map and reading
-  // those .o files a dSYM-bundle could be used, which could be generated
-  // with dsymutil.
+    // PLoader.FileName in Contents/MacOS
+    ALoader := nil
 
-  // PLoader.FileName in Contents/MacOS
-  ALoader:=nil;
+    fname := PLoader . FileName
+    i := pos ( '/Contents/MacOS' , fname )
+    if i > 0 then:
+        delete ( fname , i , Length ( fname ) )
+    dSYMFilename := ChangeFileExt ( PLoader . FileName , '.dSYM' )
+    dSYMFilename := dSYMFilename + '/Contents/Resources/DWARF/' + ExtractFileName ( fname )
+    // TDbgProcess.Name
 
-  fname := PLoader.FileName;
-  i := pos('/Contents/MacOS', fname);
-  if i > 0 then delete(fname, i, Length(fname));
-  dSYMFilename:=ChangeFileExt(PLoader.FileName, '.dSYM');
-  dSYMFilename:=dSYMFilename+'/Contents/Resources/DWARF/'+ExtractFileName(fname); // TDbgProcess.Name
+    if FilenameExtIs ( dSYMFilename , '.app' , true ) then:
+        dSYMFilename := ChangeFileExt ( dSYMFilename , '' )
 
-  if FilenameExtIs(dSYMFilename,'.app',true) then
-    dSYMFilename := ChangeFileExt(dSYMFilename,'');
+    if FileExists ( dSYMFilename ) then:
+        ALoader := TDbgImageLoader . Create ( dSYMFilename )
+        if GUIDToString ( ALoader . UUID ) <> GUIDToString ( PLoader . UUID ) then:
+            AddReaderError ( 'The unique UUID''s of the executable and the dSYM bundle with debug-info (' + dSYMFilename + ') do not match.' )
+            debugln ( DBG_WARNINGS , 'The unique UUID''s of the executable and the dSYM bundle with debug-info (' + dSYMFilename + ') do not match.' )
+            FreeAndNil ( ALoader )
+        else:
+            debugln ( DBG_VERBOSE , 'Load debug-info from dSYM bundle (' + dSYMFilename + ').' )
+            LList . Add ( ALoader )
 
-  if FileExists(dSYMFilename) then
-    begin
-    ALoader := TDbgImageLoader.Create(dSYMFilename);
-    if GUIDToString(ALoader.UUID)<>GUIDToString(PLoader.UUID) then
-      begin
-      AddReaderError('The unique UUID''s of the executable and the dSYM bundle with debug-info ('+dSYMFilename+') do not match.');
-      debugln(DBG_WARNINGS, 'The unique UUID''s of the executable and the dSYM bundle with debug-info ('+dSYMFilename+') do not match.');
-      FreeAndNil(ALoader);
-      end
-    else
-      begin
-      debugln(DBG_VERBOSE, 'Load debug-info from dSYM bundle ('+dSYMFilename+').');
-      LList.Add(ALoader);
-      end;
-    end;
+    if not assigned ( ALoader ) then:
+        debugln ( DBG_VERBOSE , 'Read debug-info from separate object files.' )
+        TDbgMachoDataSource . LoadSubFiles ( PLoader . SubFiles , LList )
 
-  if not assigned(ALoader) then
-    begin
-    debugln(DBG_VERBOSE, 'Read debug-info from separate object files.');
-    TDbgMachoDataSource.LoadSubFiles(PLoader.SubFiles, LList);
-    end;
-end;
+constructor TDbgMachoDataSource . Create ( ASource : TDbgFileLoader ; ADebugMap : TObject ; ALoadedTargetImageAddr : TDbgPtr ; OwnSource : Boolean ):
+    const
+        SymbolsSectionName : array [ Boolean ] of AnsiString = ( _symbol , _symbolstrings )
+    var
+        p : PDbgImageSectionEx
+        fs : TMachOsection
+        i : Integer
+        Name : String
+        soffset : int64
+        ssize : int64
+    inherited Create ( ASource , ADebugMap , ALoadedTargetImageAddr , OwnSource )
 
-constructor TDbgMachoDataSource.Create(ASource: TDbgFileLoader; ADebugMap: TObject; ALoadedTargetImageAddr: TDbgPtr; OwnSource: Boolean);
-const
-  SymbolsSectionName : array [Boolean] of AnsiString = (_symbol, _symbolstrings);
-var
-  p: PDbgImageSectionEx;
-  fs: TMachOsection;
-  i: Integer;
-  Name: String;
-  soffset: int64;
-  ssize: int64;
-begin
-  inherited Create(ASource, ADebugMap, ALoadedTargetImageAddr, OwnSource);
+    fSource := ASource
+    fOwnSource := OwnSource
 
-  fSource := ASource;
-  fOwnSource := OwnSource;
+    ReadFile
 
-  ReadFile;
+    FSections := TStringListUTF8Fast . Create
+    FSections . Sorted := True
+    FSections . Duplicates := dupAccept
+    FSections . CaseSensitive := False
 
-  FSections := TStringListUTF8Fast.Create;
-  FSections.Sorted := True;
-  FSections.Duplicates := dupAccept;
-  FSections.CaseSensitive := False;
+    for i := 0 to fFile . sections . Count - 1 do:
+        fs := TMachoSection ( fFile . sections [ i ] )
+        New ( p )
 
-  for i := 0 to fFile.sections.Count - 1 do begin
-    fs := TMachoSection(fFile.sections[i]);
-    New(p);
+        if fs . is32 then:
+            Name := FixMachoName ( fs . sec32 . sectname )
+            P ^ . Offs := fs . sec32 . offset
+            p ^ . Sect . Size := fs . sec32 . size
+        else:
+            Name := FixMachoName ( fs . sec64 . sectname )
+            P ^ . Offs := fs . sec64 . offset
+            p ^ . Sect . Size := fs . sec64 . size
 
-    if fs.is32 then begin
-      Name := FixMachoName(fs.sec32.sectname);
-      P^.Offs := fs.sec32.offset;
-      p^.Sect.Size := fs.sec32.size;
-    end
-    else begin
-      Name := FixMachoName(fs.sec64.sectname);
-      P^.Offs := fs.sec64.offset;
-      p^.Sect.Size := fs.sec64.size;
-    end;
+        p ^ . Sect . VirtualAddress := 0
+        // Todo?
+        p ^ . Sect . IsLoadable := False
+        // Todo - needed for remote uploads via RSP only
+        p ^ . Loaded := False
+        FSections . AddObject ( Name , TObject ( p ) )
 
-    p^.Sect.VirtualAddress := 0; // Todo?
-    p^.Sect.IsLoadable := False; // Todo - needed for remote uploads via RSP only
-    p^.Loaded := False;
-    FSections.AddObject(Name, TObject(p));
-  end;
+    if GetSymTableSectionInfo ( false , soffset , ssize ) then:
+        new ( p )
+        p ^ . Offs := soffset
+        p ^ . Sect . Size := ssize
+        p ^ . Sect . VirtualAddress := 0
+        p ^ . Loaded := false
+        FSections . AddObject ( SymbolsSectionName [ false ] , TObject ( p ) )
 
-  if GetSymTableSectionInfo(false, soffset, ssize) then begin
-    new(p);
-    p^.Offs:=soffset;
-    p^.Sect.Size:=ssize;
-    p^.Sect.VirtualAddress:=0;
-    p^.Loaded:=false;
-    FSections.AddObject(SymbolsSectionName[false], TObject(p));
-  end;
+    if GetSymTableSectionInfo ( true , soffset , ssize ) then:
+        new ( p )
+        p ^ . Offs := soffset
+        p ^ . Sect . Size := ssize
+        p ^ . Sect . VirtualAddress := 0
+        p ^ . Loaded := false
+        FSections . AddObject ( SymbolsSectionName [ true ] , TObject ( p ) )
 
-  if GetSymTableSectionInfo(true, soffset, ssize) then begin
-    new(p);
-    p^.Offs:=soffset;
-    p^.Sect.Size:=ssize;
-    p^.Sect.VirtualAddress:=0;
-    p^.Loaded:=false;
-    FSections.AddObject(SymbolsSectionName[true], TObject(p));
-  end;
+    if assigned ( ADebugMap ) then:
+        ParseSubAppleDwarfDataMap ( ADebugMap )
+    else:
+        ParseMainAppleDwarfDataMap
 
-  if assigned(ADebugMap) then
-    ParseSubAppleDwarfDataMap(ADebugMap)
-  else
-    ParseMainAppleDwarfDataMap;
-end;
-
-destructor TDbgMachoDataSource.Destroy;
-begin
-  if assigned(fSubFiles) then
-    fSubFiles.Free;
-  if assigned(fAddressMapList) then
-    fAddressMapList.Free;
-  if Assigned(fFile) then fFile.Free;
-  if fOwnSource then fSource.Free;
-  while FSections.Count > 0 do begin
-    Freemem(FSections.Objects[0]);
-    FSections.Delete(0);
-  end;
-  FreeAndNil(FSections);
-  inherited Destroy;
-end;
+destructor TDbgMachoDataSource . Destroy:
+    if assigned ( fSubFiles ) then:
+        fSubFiles . Free
+    if assigned ( fAddressMapList ) then:
+        fAddressMapList . Free
+    if Assigned ( fFile ) then:
+        fFile . Free
+    if fOwnSource then:
+        fSource . Free
+    while FSections . Count > 0 do:
+        Freemem ( FSections . Objects [ 0 ] )
+        FSections . Delete ( 0 )
+    FreeAndNil ( FSections )
+    inherited Destroy
 
 {function TDbgMachoDataSource.SectionsCount: Integer;
 begin
@@ -558,299 +475,222 @@ begin
   end;
 end;}
 
-function TDbgMachoDataSource.GetSectionInfo(const SectionName: AnsiString; var Size: int64): Boolean;
-var
-  idx     : integer;
-  symtablestr : Boolean;
-  dummy   : int64;
-begin
-  if not fileRead then ReadFile;
+function TDbgMachoDataSource . GetSectionInfo ( const SectionName : AnsiString ; var Size : int64 ) : Boolean:
+    var
+        idx : integer
+        symtablestr : Boolean
+        dummy : int64
+    if not fileRead then:
+        ReadFile
 
-  symtablestr := (SectionName = _symbolstrings);
-  if symtablestr or (SectionName = _symbol) then
-    Result := GetSymTableSectionInfo(symtablestr, dummy, Size)
-  else begin
-    idx := GetSectionIndex(SectionName);
-    Result := idx >= 0;
-    if not Result then Exit;
+    symtablestr := ( SectionName = _symbolstrings )
+    if symtablestr or ( SectionName = _symbol ) then:
+        Result := GetSymTableSectionInfo ( symtablestr , dummy , Size )
+    else:
+        idx := GetSectionIndex ( SectionName )
+        Result := idx >= 0
+        if not Result then:
+            Exit
 
-    with TMachOsection(fFile.sections[idx]) do
-      if is32
-        then Size := sec32.size
-        else Size := sec64.size;
-  end;
-end;
+        with TMachOsection ( fFile . sections [ idx ] ) do:
+            if is32 then:
+                Size := sec32 . size
+            else:
+                Size := sec64 . size
 
-function TDbgMachoDataSource.GetSectionData(const SectionName: AnsiString; Offset, Size: Int64; var Buf: array of byte): Int64;
-var
-  idx     : Integer;
-  sofs    : int64;
-  ssize   : int64;
-  symstr : Boolean;
-  sz      : Int64;
-  s       : TMachOsection;
-begin
-  if not fileRead then ReadFile;
+function TDbgMachoDataSource . GetSectionData ( const SectionName : AnsiString ; Offset , Size : Int64 ; var Buf : array of byte ) : Int64:
+    var
+        idx : Integer
+        sofs : int64
+        ssize : int64
+        symstr : Boolean
+        sz : Int64
+        s : TMachOsection
+    if not fileRead then:
+        ReadFile
 
-  Result := 0;
-  symstr := SectionName = _symbolstrings;
-  if symstr or (SectionName = _symbol)  then begin
-    if not GetSymTableSectionInfo(symstr, sofs, ssize) then
-      Exit;
-  end else begin
-    idx := GetSectionIndex(SectionName);
-    s := TMachOsection(fFile.sections[idx]);
-    if s.is32 then begin
-      ssize := s.sec32.size;
-      sofs := s.sec32.offset;
-    end else begin
-      sofs := s.sec64.offset;
-      ssize := s.sec64.size;
-    end;
-  end;
+    Result := 0
+    symstr := SectionName = _symbolstrings
+    if symstr or ( SectionName = _symbol ) then:
+        if not GetSymTableSectionInfo ( symstr , sofs , ssize ) then:
+            Exit
+    else:
+        idx := GetSectionIndex ( SectionName )
+        s := TMachOsection ( fFile . sections [ idx ] )
+        if s . is32 then:
+            ssize := s . sec32 . size
+            sofs := s . sec32 . offset
+        else:
+            sofs := s . sec64 . offset
+            ssize := s . sec64 . size
 
-  sz := ssize - Offset;
-  if sz < 0 then Exit;
+    sz := ssize - Offset
+    if sz < 0 then:
+        Exit
 
-  //fSource.Position := sofs + Offset;
-  //Result := fSource.Read(Buf[0], sz);
-  Result := fSource.Read(sofs + Offset, sz, @Buf[0]);
-end;
+    //fSource.Position := sofs + Offset;
+    //Result := fSource.Read(Buf[0], sz);
+    Result := fSource . Read ( sofs + Offset , sz , @ Buf [ 0 ] )
 
-procedure TDbgMachoDataSource.ParseMainAppleDwarfDataMap;
-var
-  p: PDbgImageSection;
-  ps: PDbgImageSection;
-  SymbolArr: PnlistArray;
-  SymbolArr64: PnlistArray64;
-  SymbolStr: pointer;
-  i: integer;
-  SymbolCount: integer;
-  SymbolType, SymbolSect: uint8_t;
-  StringOffset: uint32_t;
-  SymbolValue: QWord;
-  State: TDebugTableState;
-  AddressMap, AddressMapTmp: TDbgAddressMap;
-  ProcName: string;
-  DwarfDebugMap: TAppleDwarfDebugMap;
-  FullDwarfDebugMap: TDbgAddressMapPointerHashList;
-  TmpAddressMapList: TDbgAddressMapHashList;
-  ind: THTCustomNode;
-begin
-  DwarfDebugMap:=nil;
-  FullDwarfDebugMap := TDbgAddressMapPointerHashList.Create;
-  TmpAddressMapList := TDbgAddressMapHashList.Create;
-  p := Section[_symbol];
-  ps := Section[_symbolstrings];
-  if assigned(p) and assigned(ps) then
-  begin
-    SymbolStr:=PDbgImageSectionEx(ps)^.Sect.RawData;
-    if TargetInfo.Bitness = b64 then
-    begin
-      SymbolArr64:=PDbgImageSectionEx(p)^.Sect.RawData;
-      SymbolCount := PDbgImageSectionEx(p)^.Sect.Size div sizeof(nlist_64);
-    end
-    else
-    begin
-      SymbolArr:=PDbgImageSectionEx(p)^.Sect.RawData;
-      SymbolCount := PDbgImageSectionEx(p)^.Sect.Size div sizeof(nlist);
-    end;
-    state := dtsEnd;
-    for i := 0 to SymbolCount-1 do
-    begin
-      if TargetInfo.Bitness = b64 then
-      begin
-        SymbolType := SymbolArr64[i].n_type;
-        StringOffset := SymbolArr64[i].n_un.n_strx;
-        SymbolValue := SymbolArr64[i].n_value;
-        SymbolSect := SymbolArr64[i].n_sect;
-      end
-      else
-      begin
-        SymbolType := SymbolArr[i].n_type;
-        StringOffset := SymbolArr[i].n_un.n_strx;
-        SymbolValue := SymbolArr[i].n_value;
-        SymbolSect := SymbolArr[i].n_sect;
-      end;
-      case state of
-        dtsEnd:
-          begin
-            if SymbolType = N_SO then
-            begin
-              if not assigned(DwarfDebugMap) then
-                DwarfDebugMap := TAppleDwarfDebugMap.Create
-              else
-                DwarfDebugMap.clear;
-              DwarfDebugMap.Dir := pchar(SymbolStr+StringOffset);
-              state := dtsDir;
-            end
-            else if (SymbolType and not uint8_t(N_EXT or N_PEXT) = N_SECT) and (SymbolValue <> 0) then begin
-              ind := FullDwarfDebugMap.Find(pchar(SymbolStr+StringOffset));
-              if (ind = nil) then begin
-                ind := TmpAddressMapList.Find(pchar(SymbolStr+StringOffset));
-                if (ind = nil) then begin
-                  AddressMapTmp.NewAddr:=SymbolValue;
-                  AddressMapTmp.OrgAddr:=0;
-                  AddressMapTmp.Length:=0;
-                  TmpAddressMapList.Add(pchar(SymbolStr+StringOffset), AddressMapTmp);
-                end
-                else
-                  TmpAddressMapList.ItemPointerFromNode(ind)^.NewAddr := SymbolValue;
-              end
-              else
-              if (FullDwarfDebugMap.ItemPointerFromNode(ind)^.NewAddr = 0) then begin
-                FullDwarfDebugMap.ItemPointerFromNode(ind)^.NewAddr := SymbolValue;
-              end;
-            end;
-          end;
-        dtsDir:
-          begin
-            if SymbolType = N_SO then
-            begin
-              DwarfDebugMap.SourceFile:=pchar(SymbolStr+StringOffset);
-              inc(state);
-            end
-            else
-              state := dtsEnd;
-          end;
-        dtsSource:
-          begin
-            if SymbolType = N_OSO then
-            begin
-              DwarfDebugMap.ObjectFile:=pchar(SymbolStr+StringOffset);
-              DwarfDebugMap.ObjFileAge:=SymbolValue;
-              inc(state);
-            end;
-          end;
-        dtsObjectFile:
-          begin
-            if (SymbolType = N_BNSYM) then
-            begin
-              inc(state);
-            end
-            else if (SymbolType = N_STSYM) or (SymbolType = N_GSYM) then
-            begin
-              AddressMap.NewAddr:=SymbolValue;
-              AddressMap.OrgAddr:=0;
-              AddressMap.Length:=0;
-              if (SymbolType = N_GSYM) and (SymbolValue = 0) then begin
-                ind := TmpAddressMapList.Find(pchar(SymbolStr+StringOffset));
-                if (ind <> nil) then begin
-                  AddressMap.NewAddr:=TmpAddressMapList.ItemPointerFromNode(ind)^.NewAddr ;
-                end;
-              end;
-              DwarfDebugMap.GlobalList.Add(pchar(SymbolStr+StringOffset), AddressMap);
-              if (SymbolType = N_GSYM) and (AddressMap.NewAddr = 0) then begin
-                ind := DwarfDebugMap.GlobalList.Find(pchar(SymbolStr+StringOffset));
-                FullDwarfDebugMap.Add(pchar(SymbolStr+StringOffset),
-                  DwarfDebugMap.GlobalList.ItemPointerFromNode(ind));
-              end;
-            end
-            else if (SymbolType = N_SO) and (SymbolSect=1) then
-            begin
-              state := dtsEnd;
-              SubFiles.AddObject(DwarfDebugMap.ObjectFile, DwarfDebugMap);
-              DwarfDebugMap:=nil;
-            end;
-          end;
-        dtsProc:
-          begin
-            if (SymbolType = N_FUN) and (SymbolSect=1) then
-            begin
-              AddressMap.NewAddr:=SymbolValue;
-              ProcName:=pchar(SymbolStr+StringOffset);
-              inc(state);
-            end;
-          end;
-        dtsProcLen:
-          begin
-            if (SymbolType = N_FUN) and (SymbolSect=0) then
-            begin
-              AddressMap.Length:=SymbolValue;
-              inc(state);
-            end;
-          end;
-        dtsProcEnd:
-          begin
-            if (SymbolType = N_ENSYM) and (SymbolSect=1) then
-            begin
-              DwarfDebugMap.GlobalList.Add(ProcName, AddressMap);
-              state := dtsObjectFile;
-            end;
-          end;
-      end;
-    end;
-  end;
-  FullDwarfDebugMap.Free;
-  TmpAddressMapList.Free
-end;
+procedure TDbgMachoDataSource . ParseMainAppleDwarfDataMap:
+    var
+        p : PDbgImageSection
+        ps : PDbgImageSection
+        SymbolArr : PnlistArray
+        SymbolArr64 : PnlistArray64
+        SymbolStr : pointer
+        i : integer
+        SymbolCount : integer
+        SymbolType , SymbolSect : uint8_t
+        StringOffset : uint32_t
+        SymbolValue : QWord
+        State : TDebugTableState
+        AddressMap , AddressMapTmp : TDbgAddressMap
+        ProcName : string
+        DwarfDebugMap : TAppleDwarfDebugMap
+        FullDwarfDebugMap : TDbgAddressMapPointerHashList
+        TmpAddressMapList : TDbgAddressMapHashList
+        ind : THTCustomNode
+    DwarfDebugMap := nil
+    FullDwarfDebugMap := TDbgAddressMapPointerHashList . Create
+    TmpAddressMapList := TDbgAddressMapHashList . Create
+    p := Section [ _symbol ]
+    ps := Section [ _symbolstrings ]
+    if assigned ( p ) and assigned ( ps ) then:
+        SymbolStr := PDbgImageSectionEx ( ps ) ^ . Sect . RawData
+        if TargetInfo . Bitness = b64 then:
+            SymbolArr64 := PDbgImageSectionEx ( p ) ^ . Sect . RawData
+            SymbolCount := PDbgImageSectionEx ( p ) ^ . Sect . Size div sizeof ( nlist_64 )
+        else:
+            SymbolArr := PDbgImageSectionEx ( p ) ^ . Sect . RawData
+            SymbolCount := PDbgImageSectionEx ( p ) ^ . Sect . Size div sizeof ( nlist )
+        state := dtsEnd
+        for i := 0 to SymbolCount - 1 do:
+            if TargetInfo . Bitness = b64 then:
+                SymbolType := SymbolArr64 [ i ] . n_type
+                StringOffset := SymbolArr64 [ i ] . n_un . n_strx
+                SymbolValue := SymbolArr64 [ i ] . n_value
+                SymbolSect := SymbolArr64 [ i ] . n_sect
+            else:
+                SymbolType := SymbolArr [ i ] . n_type
+                StringOffset := SymbolArr [ i ] . n_un . n_strx
+                SymbolValue := SymbolArr [ i ] . n_value
+                SymbolSect := SymbolArr [ i ] . n_sect
+            case state of:
+                dtsEnd:
+                    if SymbolType = N_SO then:
+                        if not assigned ( DwarfDebugMap ) then:
+                            DwarfDebugMap := TAppleDwarfDebugMap . Create
+                        else:
+                            DwarfDebugMap . clear
+                        DwarfDebugMap . Dir := pchar ( SymbolStr + StringOffset )
+                        state := dtsDir
+                    else if ( SymbolType and not uint8_t ( N_EXT or N_PEXT ) = N_SECT ) and ( SymbolValue <> 0 ) then:
+                        ind := FullDwarfDebugMap . Find ( pchar ( SymbolStr + StringOffset ) )
+                        if ( ind = nil ) then:
+                            ind := TmpAddressMapList . Find ( pchar ( SymbolStr + StringOffset ) )
+                            if ( ind = nil ) then:
+                                AddressMapTmp . NewAddr := SymbolValue
+                                AddressMapTmp . OrgAddr := 0
+                                AddressMapTmp . Length := 0
+                                TmpAddressMapList . Add ( pchar ( SymbolStr + StringOffset ) , AddressMapTmp )
+                            else:
+                                TmpAddressMapList . ItemPointerFromNode ( ind ) ^ . NewAddr := SymbolValue
+                        else if ( FullDwarfDebugMap . ItemPointerFromNode ( ind ) ^ . NewAddr = 0 ) then:
+                            FullDwarfDebugMap . ItemPointerFromNode ( ind ) ^ . NewAddr := SymbolValue
+                dtsDir:
+                    if SymbolType = N_SO then:
+                        DwarfDebugMap . SourceFile := pchar ( SymbolStr + StringOffset )
+                        inc ( state )
+                    else:
+                        state := dtsEnd
+                dtsSource:
+                    if SymbolType = N_OSO then:
+                        DwarfDebugMap . ObjectFile := pchar ( SymbolStr + StringOffset )
+                        DwarfDebugMap . ObjFileAge := SymbolValue
+                        inc ( state )
+                dtsObjectFile:
+                    if ( SymbolType = N_BNSYM ) then:
+                        inc ( state )
+                    else if ( SymbolType = N_STSYM ) or ( SymbolType = N_GSYM ) then:
+                        AddressMap . NewAddr := SymbolValue
+                        AddressMap . OrgAddr := 0
+                        AddressMap . Length := 0
+                        if ( SymbolType = N_GSYM ) and ( SymbolValue = 0 ) then:
+                            ind := TmpAddressMapList . Find ( pchar ( SymbolStr + StringOffset ) )
+                            if ( ind <> nil ) then:
+                                AddressMap . NewAddr := TmpAddressMapList . ItemPointerFromNode ( ind ) ^ . NewAddr
+                        DwarfDebugMap . GlobalList . Add ( pchar ( SymbolStr + StringOffset ) , AddressMap )
+                        if ( SymbolType = N_GSYM ) and ( AddressMap . NewAddr = 0 ) then:
+                            ind := DwarfDebugMap . GlobalList . Find ( pchar ( SymbolStr + StringOffset ) )
+                            FullDwarfDebugMap . Add ( pchar ( SymbolStr + StringOffset ) , DwarfDebugMap . GlobalList . ItemPointerFromNode ( ind ) )
+                    else if ( SymbolType = N_SO ) and ( SymbolSect = 1 ) then:
+                        state := dtsEnd
+                        SubFiles . AddObject ( DwarfDebugMap . ObjectFile , DwarfDebugMap )
+                        DwarfDebugMap := nil
+                dtsProc:
+                    if ( SymbolType = N_FUN ) and ( SymbolSect = 1 ) then:
+                        AddressMap . NewAddr := SymbolValue
+                        ProcName := pchar ( SymbolStr + StringOffset )
+                        inc ( state )
+                dtsProcLen:
+                    if ( SymbolType = N_FUN ) and ( SymbolSect = 0 ) then:
+                        AddressMap . Length := SymbolValue
+                        inc ( state )
+                dtsProcEnd:
+                    if ( SymbolType = N_ENSYM ) and ( SymbolSect = 1 ) then:
+                        DwarfDebugMap . GlobalList . Add ( ProcName , AddressMap )
+                        state := dtsObjectFile
+    FullDwarfDebugMap . Free
+    TmpAddressMapList . Free
 
-procedure TDbgMachoDataSource.ParseSubAppleDwarfDataMap(ADebugMap: TObject);
-var
-  p: PDbgImageSection;
-  ps: PDbgImageSection;
-  SymbolArr: PnlistArray;
-  SymbolArr64: PnlistArray64;
-  SymbolStr: pointer;
-  SymbolType: uint8_t;
-  StringOffset: uint32_t;
-  SymbolValue: QWord;
-  i: integer;
-  SymbolCount: integer;
-  MainDwarfDebugMap: TAppleDwarfDebugMap;
-  ind: THTCustomNode;
-  AddressMap: TDbgAddressMap;
-  s: string;
-begin
-  MainDwarfDebugMap:=TAppleDwarfDebugMap(ADebugMap);
-  p := Section[_symbol];
-  ps := Section[_symbolstrings];
-  if assigned(p) and assigned(ps) then
-  begin
-    SymbolStr:=PDbgImageSectionEx(ps)^.Sect.RawData;
-    if TargetInfo.Bitness = b64 then
-    begin
-      SymbolArr64:=PDbgImageSectionEx(p)^.Sect.RawData;
-      SymbolCount := PDbgImageSectionEx(p)^.Sect.Size div sizeof(nlist_64);
-    end
-    else
-    begin
-      SymbolArr:=PDbgImageSectionEx(p)^.Sect.RawData;
-      SymbolCount := PDbgImageSectionEx(p)^.Sect.Size div sizeof(nlist);
-    end;
-    for i := 0 to SymbolCount-1 do
-    begin
-      if TargetInfo.Bitness = b64 then
-      begin
-        SymbolType := SymbolArr64[i].n_type;
-        StringOffset := SymbolArr64[i].n_un.n_strx;
-        SymbolValue := SymbolArr64[i].n_value;
-      end
-      else
-      begin
-        SymbolType := SymbolArr[i].n_type;
-        StringOffset := SymbolArr[i].n_un.n_strx;
-        SymbolValue := SymbolArr[i].n_value;
-      end;
-      if SymbolType and not uint8_t(N_EXT or N_PEXT) = N_SECT then
-      begin
-        s := pchar(SymbolStr+StringOffset);
-        ind := MainDwarfDebugMap.GlobalList.Find(s);
-        if assigned(ind) then
-          begin
-            AddressMap:=MainDwarfDebugMap.GlobalList.ItemFromNode(ind);
-            AddressMap.OrgAddr:=SymbolValue;
-            AddressMapList.Add(AddressMap);
-          end;
-      end;
-    end;
-  end;
-end;
+procedure TDbgMachoDataSource . ParseSubAppleDwarfDataMap ( ADebugMap : TObject ):
+    var
+        p : PDbgImageSection
+        ps : PDbgImageSection
+        SymbolArr : PnlistArray
+        SymbolArr64 : PnlistArray64
+        SymbolStr : pointer
+        SymbolType : uint8_t
+        StringOffset : uint32_t
+        SymbolValue : QWord
+        i : integer
+        SymbolCount : integer
+        MainDwarfDebugMap : TAppleDwarfDebugMap
+        ind : THTCustomNode
+        AddressMap : TDbgAddressMap
+        s : string
+    MainDwarfDebugMap := TAppleDwarfDebugMap ( ADebugMap )
+    p := Section [ _symbol ]
+    ps := Section [ _symbolstrings ]
+    if assigned ( p ) and assigned ( ps ) then:
+        SymbolStr := PDbgImageSectionEx ( ps ) ^ . Sect . RawData
+        if TargetInfo . Bitness = b64 then:
+            SymbolArr64 := PDbgImageSectionEx ( p ) ^ . Sect . RawData
+            SymbolCount := PDbgImageSectionEx ( p ) ^ . Sect . Size div sizeof ( nlist_64 )
+        else:
+            SymbolArr := PDbgImageSectionEx ( p ) ^ . Sect . RawData
+            SymbolCount := PDbgImageSectionEx ( p ) ^ . Sect . Size div sizeof ( nlist )
+        for i := 0 to SymbolCount - 1 do:
+            if TargetInfo . Bitness = b64 then:
+                SymbolType := SymbolArr64 [ i ] . n_type
+                StringOffset := SymbolArr64 [ i ] . n_un . n_strx
+                SymbolValue := SymbolArr64 [ i ] . n_value
+            else:
+                SymbolType := SymbolArr [ i ] . n_type
+                StringOffset := SymbolArr [ i ] . n_un . n_strx
+                SymbolValue := SymbolArr [ i ] . n_value
+            if SymbolType and not uint8_t ( N_EXT or N_PEXT ) = N_SECT then:
+                s := pchar ( SymbolStr + StringOffset )
+                ind := MainDwarfDebugMap . GlobalList . Find ( s )
+                if assigned ( ind ) then:
+                    AddressMap := MainDwarfDebugMap . GlobalList . ItemFromNode ( ind )
+                    AddressMap . OrgAddr := SymbolValue
+                    AddressMapList . Add ( AddressMap )
 
 initialization
-  RegisterImageReaderClass( TDbgMachoDataSource );
+RegisterImageReaderClass ( TDbgMachoDataSource )
 
-  DBG_VERBOSE := DebugLogger.FindOrRegisterLogGroup('DBG_VERBOSE' {$IFDEF DBG_VERBOSE} , True {$ENDIF} );
-  DBG_WARNINGS := DebugLogger.FindOrRegisterLogGroup('DBG_WARNINGS' {$IFDEF DBG_WARNINGS} , True {$ENDIF} );
+DBG_VERBOSE := DebugLogger . FindOrRegisterLogGroup ( 'DBG_VERBOSE' {$IFDEF DBG_VERBOSE} , True {$ENDIF} )
+DBG_WARNINGS := DebugLogger . FindOrRegisterLogGroup ( 'DBG_WARNINGS' {$IFDEF DBG_WARNINGS} , True {$ENDIF} )
 end.
-

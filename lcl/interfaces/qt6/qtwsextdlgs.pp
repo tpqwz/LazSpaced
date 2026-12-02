@@ -13,73 +13,64 @@
   for details about the license.
  *****************************************************************************
 }
-unit QtWSExtDlgs;
+unit QtWSExtDlgs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  ExtDlgs,
 ////////////////////////////////////////////////////
-  WSExtDlgs, WSLCLClasses;
+uses WSExtDlgs , WSLCLClasses
 
 type
 
-  { TQtWSPreviewFileControl }
+    { TQtWSPreviewFileControl }
 
-  TQtWSPreviewFileControl = class(TWSPreviewFileControl)
-  published
-  end;
+    TQtWSPreviewFileControl = class ( TWSPreviewFileControl ):
+        published
 
-  { TQtWSPreviewFileDialog }
+    { TQtWSPreviewFileDialog }
 
-  TQtWSPreviewFileDialog = class(TWSPreviewFileDialog)
-  published
-  end;
+    TQtWSPreviewFileDialog = class ( TWSPreviewFileDialog ):
+        published
 
-  { TQtWSOpenPictureDialog }
+    { TQtWSOpenPictureDialog }
 
-  TQtWSOpenPictureDialog = class(TWSOpenPictureDialog)
-  published
-  end;
+    TQtWSOpenPictureDialog = class ( TWSOpenPictureDialog ):
+        published
 
-  { TQtWSSavePictureDialog }
+    { TQtWSSavePictureDialog }
 
-  TQtWSSavePictureDialog = class(TWSSavePictureDialog)
-  published
-  end;
+    TQtWSSavePictureDialog = class ( TWSSavePictureDialog ):
+        published
 
-  { TQtWSCalculatorDialog }
+    { TQtWSCalculatorDialog }
 
-  TQtWSCalculatorDialog = class(TWSCalculatorDialog)
-  published
-  end;
+    TQtWSCalculatorDialog = class ( TWSCalculatorDialog ):
+        published
 
-  { TQtWSCalculatorForm }
+    { TQtWSCalculatorForm }
 
-  TQtWSCalculatorForm = class(TWSCalculatorForm)
-  published
-  end;
+    TQtWSCalculatorForm = class ( TWSCalculatorForm ):
+        published
 
-  { TQtWSCalendarDialogForm }
+    { TQtWSCalendarDialogForm }
 
-  TQtWSCalendarDialogForm = class(TWSCalendarDialogForm)
-  published
-  end;
+    TQtWSCalendarDialogForm = class ( TWSCalendarDialogForm ):
+        published
 
-  { TQtWSCalendarDialog }
+    { TQtWSCalendarDialog }
 
-  TQtWSCalendarDialog = class(TWSCalendarDialog)
-  published
-  end;
-
+    TQtWSCalendarDialog = class ( TWSCalendarDialog ):
+        published
 
 implementation
 

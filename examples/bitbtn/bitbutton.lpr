@@ -18,29 +18,20 @@
  *                                                                         *
  ***************************************************************************
 }
-program BitButton_Demo;
+program BitButton_Demo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}
-  cthreads,
-  {$ENDIF}
-  {$IFDEF HASAMIGA}
-  athreads,
-  {$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, BitBtnForm
-  { you can add units after this };
+    // this includes the LCL widgetset
+    { you can add units after this }
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} {$IFDEF HASAMIGA} athreads , {$ENDIF} Interfaces , Forms , BitBtnForm
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  RequireDerivedFormResource:=True;
-  Application.Title:='BitButton';
-  Application.Scaled:=True;
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    RequireDerivedFormResource := True
+    Application . Title := 'BitButton'
+    Application . Scaled := True
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

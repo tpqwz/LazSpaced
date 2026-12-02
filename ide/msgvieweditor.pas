@@ -24,61 +24,56 @@
  *                                                                         *
  ***************************************************************************
 }
-unit MsgViewEditor;
+unit MsgViewEditor
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  Buttons, ComCtrls, IDEImagesIntf, LazarusIDEStrConsts;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , Buttons , ComCtrls , IDEImagesIntf , LazarusIDEStrConsts
 
 type
-  { TMessageFilterRule }
-  
-  TMessageFilterAction = (
-    mfaHide
-    );
-  
-  TMessageFilterRule = class
-  public
-    property Expression: string;
-    property SimpleSyntax: boolean;
-    property Action: TMessageFilterAction;
-  end;
-  
-  TMessageFilterRules = class(TList)
-  private
-    function GetItems(Index: integer): TMessageFilterRule;
-    procedure SetItems(Index: integer; const AValue: TMessageFilterRule);
-  public
-    property Items[Index: integer]: TMessageFilterRule read GetItems write SetItems; default;
-  end;
+    { TMessageFilterRule }
 
-  { TMsgViewEditorDlg }
+    TMessageFilterAction = ( mfaHide )
 
-  TMsgViewEditorDlg = class(TForm)
-    ActiveFilterSetGroupBox: TGroupBox;
-    AddNewSetButton: TBitBtn;
-    CancelButton: TBitBtn;
-    DeleteSetButton: TBitBtn;
-    OkButton: TBitBtn;
-    RenameSetButton: TBitBtn;
-    RulesListView: TListView;
-    FilterSetGroupBox: TGroupBox;
-    FilterSetsListBox: TListBox;
-    procedure AddNewSetButtonClick(Sender: TObject);
-    procedure DeleteSetButtonClick(Sender: TObject);
-    procedure MsgViewEditorDlgCreate(Sender: TObject);
-    procedure OkButtonClick(Sender: TObject);
-    procedure RenameSetButtonClick(Sender: TObject);
-  private
-  public
-  end;
+    TMessageFilterRule = class:
+        public
+        property Expression : string
+        property SimpleSyntax : boolean
+        property Action : TMessageFilterAction
+
+    TMessageFilterRules = class ( TList ):
+        private
+        function GetItems ( Index : integer ) : TMessageFilterRule
+        procedure SetItems ( Index : integer ; const AValue : TMessageFilterRule )
+        public
+        property Items [ Index : integer ] : TMessageFilterRule read GetItems write SetItems
+        default
+
+    { TMsgViewEditorDlg }
+
+    TMsgViewEditorDlg = class ( TForm ):
+        ActiveFilterSetGroupBox : TGroupBox
+        AddNewSetButton : TBitBtn
+        CancelButton : TBitBtn
+        DeleteSetButton : TBitBtn
+        OkButton : TBitBtn
+        RenameSetButton : TBitBtn
+        RulesListView : TListView
+        FilterSetGroupBox : TGroupBox
+        FilterSetsListBox : TListBox
+        procedure AddNewSetButtonClick ( Sender : TObject )
+        procedure DeleteSetButtonClick ( Sender : TObject )
+        procedure MsgViewEditorDlgCreate ( Sender : TObject )
+        procedure OkButtonClick ( Sender : TObject )
+        procedure RenameSetButtonClick ( Sender : TObject )
+        private
+        public
 
 var
-  MsgViewEditorDlg: TMsgViewEditorDlg;
+    MsgViewEditorDlg : TMsgViewEditorDlg
 
 implementation
 
@@ -86,52 +81,32 @@ implementation
 
 { TMsgViewEditorDlg }
 
-procedure TMsgViewEditorDlg.MsgViewEditorDlgCreate(Sender: TObject);
-begin
-  Caption:= lisMessagesEditor;
-  AddNewSetButton.Caption:=lisAddNewSet;
-  ActiveFilterSetGroupBox.Caption:=lisActiveFilter;
-  RenameSetButton.Caption:=lisRename;
-  DeleteSetButton.Caption:=lisDelete;
-  FilterSetGroupBox.Caption:=lisFilterSets;
+procedure TMsgViewEditorDlg . MsgViewEditorDlgCreate ( Sender : TObject ):
+    Caption := lisMessagesEditor
+    AddNewSetButton . Caption := lisAddNewSet
+    ActiveFilterSetGroupBox . Caption := lisActiveFilter
+    RenameSetButton . Caption := lisRename
+    DeleteSetButton . Caption := lisDelete
+    FilterSetGroupBox . Caption := lisFilterSets
 
-  IDEImages.AssignImage(AddNewSetButton, 'laz_add');
-  IDEImages.AssignImage(DeleteSetButton, 'laz_delete');
-  IDEImages.AssignImage(RenameSetButton, 'laz_edit');
-end;
+    IDEImages . AssignImage ( AddNewSetButton , 'laz_add' )
+    IDEImages . AssignImage ( DeleteSetButton , 'laz_delete' )
+    IDEImages . AssignImage ( RenameSetButton , 'laz_edit' )
 
-procedure TMsgViewEditorDlg.DeleteSetButtonClick(Sender: TObject);
-begin
+procedure TMsgViewEditorDlg . DeleteSetButtonClick ( Sender : TObject ):
 
-end;
+procedure TMsgViewEditorDlg . AddNewSetButtonClick ( Sender : TObject ):
 
-procedure TMsgViewEditorDlg.AddNewSetButtonClick(Sender: TObject);
-begin
+procedure TMsgViewEditorDlg . OkButtonClick ( Sender : TObject ):
 
-end;
-
-procedure TMsgViewEditorDlg.OkButtonClick(Sender: TObject);
-begin
-
-end;
-
-procedure TMsgViewEditorDlg.RenameSetButtonClick(Sender: TObject);
-begin
-
-end;
+procedure TMsgViewEditorDlg . RenameSetButtonClick ( Sender : TObject ):
 
 { TMessageFilterRules }
 
-function TMessageFilterRules.GetItems(Index: integer): TMessageFilterRule;
-begin
-  Result:=inherited Items[Index];
-end;
+function TMessageFilterRules . GetItems ( Index : integer ) : TMessageFilterRule:
+    Result := inherited Items [ Index ]
 
-procedure TMessageFilterRules.SetItems(Index: integer;
-  const AValue: TMessageFilterRule);
-begin
-  inherited Items[Index]:=AValue;
-end;
+procedure TMessageFilterRules . SetItems ( Index : integer ; const AValue : TMessageFilterRule ):
+    inherited Items [ Index ] := AValue
 
 end.
-

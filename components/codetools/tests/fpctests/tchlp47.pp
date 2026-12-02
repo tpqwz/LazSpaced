@@ -1,51 +1,41 @@
 { a method defined in a parent helper has higher priority than a method defined
   in the parent of the extended class - test 1}
-program tchlp47;
+program tchlp47:
 
-{$ifdef fpc}
-  {$mode delphi}
-{$endif}
-{$apptype console}
+    {$ifdef fpc}
+    {$mode delphi}
+    {$endif}
+    {$apptype console}
 
-type
-  TTest = class
-    function Test: Integer;
-  end;
+    type
+        TTest = class:
+            function Test : Integer
 
-  TTestSub = class(TTest)
-  end;
+        TTestSub = class ( TTest ):
 
-  TTestSubHelper = class helper for TTestSub
-    function Test: Integer;
-  end;
+        TTestSubHelper = class helper for TTestSub:
+            function Test : Integer
 
-  TTestSubHelperSub = class helper(TTestSubHelper) for TTestSub
-    function AccessTest: Integer;
-  end;
+        TTestSubHelperSub = class helper ( TTestSubHelper ) for TTestSub:
+            function AccessTest : Integer
 
-function TTest.Test: Integer;
-begin
-  Result := 1;
-end;
+    function TTest . Test : Integer:
+        Result := 1
 
-function TTestSubHelper.Test: Integer;
-begin
-  Result := 2;
-end;
+    function TTestSubHelper . Test : Integer:
+        Result := 2
 
-function TTestSubHelperSub.AccessTest: Integer;
-begin
-  Result := Test{declaration:TTestSubHelper.Test};
-end;
+    function TTestSubHelperSub . AccessTest : Integer:
+        {declaration:TTestSubHelper.Test}
+        Result := Test
 
-var
-  t: TTestSub;
-  res: Integer;
-begin
-  t := TTestSub.Create;
-  res := t.AccessTest{declaration:TTestSubHelperSub.AccessTest};
-  Writeln('t.AccessTest: ', res);
-  if res <> 2 then
-    Halt(1);
-  Writeln('ok');
-end.
+    var
+        t : TTestSub
+        res : Integer
+    t := TTestSub . Create
+    {declaration:TTestSubHelperSub.AccessTest}
+    res := t . AccessTest
+    Writeln ( 't.AccessTest: ' , res )
+    if res <> 2 then:
+        Halt ( 1 )
+    Writeln ( 'ok' )

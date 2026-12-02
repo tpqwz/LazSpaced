@@ -18,9 +18,10 @@
  *                                                                         *
  ***************************************************************************
 }
-unit MainUnit;
+unit MainUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 {
 An Example project to demonstrate use of FilterEdit components.
@@ -31,55 +32,41 @@ David Bannon, Juha Manninen
 }
 interface
 
-uses
-    Forms, Controls, StdCtrls,
-    ListFilterUnit, ListViewFilterUnit, TreeFilterUnit;
+uses Forms , Controls , StdCtrls , ListFilterUnit , ListViewFilterUnit , TreeFilterUnit
 
 type
 
     { TMainForm }
 
-    TMainForm = class(TForm)
-        ListFilterEditButton: TButton;
-        ListViewFilterEditButton: TButton;
-        TreeFilterEditButton: TButton;
-        Label1: TLabel;
-        procedure FormCreate(Sender: TObject);
-        procedure ListFilterEditButtonClick(Sender: TObject);
-        procedure ListViewFilterEditButtonClick(Sender: TObject);
-        procedure TreeFilterEditButtonClick(Sender: TObject);
-    private
+    TMainForm = class ( TForm ):
+        ListFilterEditButton : TButton
+        ListViewFilterEditButton : TButton
+        TreeFilterEditButton : TButton
+        Label1 : TLabel
+        procedure FormCreate ( Sender : TObject )
+        procedure ListFilterEditButtonClick ( Sender : TObject )
+        procedure ListViewFilterEditButtonClick ( Sender : TObject )
+        procedure TreeFilterEditButtonClick ( Sender : TObject )
+        private
 
-    public
-
-    end;
+        public
 
 var
-    MainForm: TMainForm;
+    MainForm : TMainForm
 
 implementation
 
 {$R *.lfm}
 
-procedure TMainForm.FormCreate(Sender: TObject);
-begin
-  ;
-end;
+procedure TMainForm . FormCreate ( Sender : TObject ):
 
-procedure TMainForm.ListFilterEditButtonClick(Sender: TObject);
-begin
-  ListFilterForm.Show;
-end;
+procedure TMainForm . ListFilterEditButtonClick ( Sender : TObject ):
+    ListFilterForm . Show
 
-procedure TMainForm.ListViewFilterEditButtonClick(Sender: TObject);
-begin
-  ListViewFilterForm.Show;
-end;
+procedure TMainForm . ListViewFilterEditButtonClick ( Sender : TObject ):
+    ListViewFilterForm . Show
 
-procedure TMainForm.TreeFilterEditButtonClick(Sender: TObject);
-begin
-  TreeFilterForm.Show;
-end;
+procedure TMainForm . TreeFilterEditButtonClick ( Sender : TObject ):
+    TreeFilterForm . Show
 
 end.
-

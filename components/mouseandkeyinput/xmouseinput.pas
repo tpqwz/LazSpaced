@@ -14,101 +14,82 @@
   <http://www.gnu.org/copyleft/gpl.html>. You can also obtain it by writing to the Free Software
   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit XMouseInput;
+unit XMouseInput
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$linklib Xtst}
 
 interface
 
-uses
-  Classes, SysUtils, Controls, Forms,
-  XLib, MouseInputIntf;
-  
+uses Classes , SysUtils , Controls , Forms , XLib , MouseInputIntf
+
 type
 
-  { TXMouseInput }
+    { TXMouseInput }
 
-  TXMouseInput = class(TMouseInput)
-  protected
-    procedure DoDown(Button: TMouseButton); override;
-    procedure DoMove(ScreenX, ScreenY: Integer); override;
-    procedure DoUp(Button: TMouseButton); override;
-    procedure DoScrollUp; override;
-    procedure DoScrollDown; override;
-  end;
-  
-function InitializeMouseInput: TMouseInput;
+    TXMouseInput = class ( TMouseInput ):
+        protected
+        procedure DoDown ( Button : TMouseButton ); override;
+        procedure DoMove ( ScreenX , ScreenY : Integer ); override;
+        procedure DoUp ( Button : TMouseButton ); override;
+        procedure DoScrollUp; override;
+        procedure DoScrollDown; override;
 
-function XTestFakeButtonEvent(dpy: PDisplay; button: dword; is_press: Boolean32;
-  delay: dword): longint; cdecl; external;
+function InitializeMouseInput : TMouseInput
 
-function XTestFakeMotionEvent(dpy: PDisplay; screen: longint; x: longint; y: longint;
-  delay: dword): longint; cdecl; external;
-
+function XTestFakeButtonEvent ( dpy : PDisplay ; button : dword ; is_press : Boolean32 ; delay : dword ) : longint; cdecl; external;
+function XTestFakeMotionEvent ( dpy : PDisplay ; screen : longint ; x : longint ; y : longint ; delay : dword ) : longint; cdecl; external;
 implementation
 
-function InitializeMouseInput: TMouseInput;
-begin
-  Result := TXMouseInput.Create;
-end;
+function InitializeMouseInput : TMouseInput:
+    Result := TXMouseInput . Create
 
 const
-  MouseButtonToXButton: array [TMouseButton] of Integer = (1, 3, 2, 4, 5);
+    MouseButtonToXButton : array [ TMouseButton ] of Integer = ( 1 , 3 , 2 , 4 , 5 )
 
-{ TXMouseInput }
+    { TXMouseInput }
 
-procedure TXMouseInput.DoDown(Button: TMouseButton);
-var
-  Display: PDisplay;
-begin
-  Display := XOpenDisplay(nil);
-  XTestFakeButtonEvent(Display, MouseButtonToXButton[Button], True, 0);
-  XFlush(Display);
-  XCloseDisplay(Display);
-end;
+procedure TXMouseInput . DoDown ( Button : TMouseButton ):
+    var
+        Display : PDisplay
+    Display := XOpenDisplay ( nil )
+    XTestFakeButtonEvent ( Display , MouseButtonToXButton [ Button ] , True , 0 )
+    XFlush ( Display )
+    XCloseDisplay ( Display )
 
-procedure TXMouseInput.DoMove(ScreenX, ScreenY: Integer);
-var
-  Display: PDisplay;
-begin
-  Display := XOpenDisplay(nil);
-  XTestFakeMotionEvent(Display, 0, ScreenX, ScreenY, 0);
-  XFlush(Display);
-  XCloseDisplay(Display);
-end;
+procedure TXMouseInput . DoMove ( ScreenX , ScreenY : Integer ):
+    var
+        Display : PDisplay
+    Display := XOpenDisplay ( nil )
+    XTestFakeMotionEvent ( Display , 0 , ScreenX , ScreenY , 0 )
+    XFlush ( Display )
+    XCloseDisplay ( Display )
 
-procedure TXMouseInput.DoUp(Button: TMouseButton);
-var
-  Display: PDisplay;
-begin
-  Display := XOpenDisplay(nil);
-  XTestFakeButtonEvent(Display, MouseButtonToXButton[Button], False, 0);
-  XFlush(Display);
-  XCloseDisplay(Display);
-end;
+procedure TXMouseInput . DoUp ( Button : TMouseButton ):
+    var
+        Display : PDisplay
+    Display := XOpenDisplay ( nil )
+    XTestFakeButtonEvent ( Display , MouseButtonToXButton [ Button ] , False , 0 )
+    XFlush ( Display )
+    XCloseDisplay ( Display )
 
-procedure TXMouseInput.DoScrollUp;
-var
-  Display: PDisplay;
-begin
-  Display := XOpenDisplay(nil);
-  XTestFakeButtonEvent(Display, 4, True, 0);
-  XTestFakeButtonEvent(Display, 4, False, 0);
-  XFlush(Display);
-  XCloseDisplay(Display);
-end;
+procedure TXMouseInput . DoScrollUp:
+    var
+        Display : PDisplay
+    Display := XOpenDisplay ( nil )
+    XTestFakeButtonEvent ( Display , 4 , True , 0 )
+    XTestFakeButtonEvent ( Display , 4 , False , 0 )
+    XFlush ( Display )
+    XCloseDisplay ( Display )
 
-procedure TXMouseInput.DoScrollDown;
-var
-  Display: PDisplay;
-begin
-  Display := XOpenDisplay(nil);
-  XTestFakeButtonEvent(Display, 5, True, 0);
-  XTestFakeButtonEvent(Display, 5, False, 0);
-  XFlush(Display);
-  XCloseDisplay(Display);
-end;
+procedure TXMouseInput . DoScrollDown:
+    var
+        Display : PDisplay
+    Display := XOpenDisplay ( nil )
+    XTestFakeButtonEvent ( Display , 5 , True , 0 )
+    XTestFakeButtonEvent ( Display , 5 , False , 0 )
+    XFlush ( Display )
+    XCloseDisplay ( Display )
 
 end.
-

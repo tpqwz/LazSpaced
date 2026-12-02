@@ -1,21 +1,15 @@
-program dragdropdemo;
+program dragdropdemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, Main;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , Main
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Scaled:=True;
-  Application.Title:='TAChart Mouse Events Demo';
-  Application.Initialize;
-  Application.CreateForm(TMainForm, MainForm);
-  Application.Run;
-end.
-
+    Application . Scaled := True
+    Application . Title := 'TAChart Mouse Events Demo'
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . Run

@@ -30,434 +30,321 @@
 // 01.03.2006-Milano: Unit port establishment
 //
 { agg_image_filters.pas }
-unit
- agg_image_filters ;
+unit agg_image_filters
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 {$Q- }
 {$R- }
-uses
- Math ,
- agg_basics ,
- agg_math ;
+uses Math , agg_basics , agg_math
 
 { TYPES DEFINITION }
 const
- image_filter_shift = 14;                       //----image_filter_shift
- image_filter_size  = 1 shl image_filter_shift; //----image_filter_size
- image_filter_mask  = image_filter_size - 1;    //----image_filter_mask
+    image_filter_shift = 14
+    //----image_filter_shift
+    image_filter_size = 1 shl image_filter_shift
+    //----image_filter_size
+    image_filter_mask = image_filter_size - 1
+    //----image_filter_mask
 
- image_subpixel_shift = 8;                          //----image_subpixel_shift
- image_subpixel_size  = 1 shl image_subpixel_shift; //----image_subpixel_size
- image_subpixel_mask  = image_subpixel_size - 1;    //----image_subpixel_mask
+    image_subpixel_shift = 8
+    //----image_subpixel_shift
+    image_subpixel_size = 1 shl image_subpixel_shift
+    //----image_subpixel_size
+    image_subpixel_mask = image_subpixel_size - 1
+    //----image_subpixel_mask
 
 type
- image_filter_base_ptr = ^image_filter_base;
- image_filter_base = object
-   constructor Construct;
+    image_filter_base_ptr = ^ image_filter_base
+    image_filter_base = object:
+        constructor Construct
 
-   function  radius : double; virtual; abstract;
-   function  calc_weight(x : double ) : double; virtual; abstract;
+        function radius : double; virtual; abstract;
+        function calc_weight ( x : double ) : double; virtual; abstract;
+        procedure set_radius ( r : double ); virtual;
+
+    image_filter_lut_ptr = ^ image_filter_lut
+    image_filter_lut = object:
+        m_radius : double
+        m_diameter : unsigned
+        m_start : int
+
+        m_weight_array : int16_ptr
+        m_max_size : unsigned
+
+        constructor Construct; overload;
+        constructor Construct ( filter : image_filter_base_ptr ; normalization : boolean = true ); overload;
+        destructor Destruct
 
-   procedure set_radius(r : double ); virtual;
+        procedure calculate ( filter : image_filter_base_ptr ; normalization : boolean = true )
+
+        function radius : double
+        function diameter : unsigned
+        function start : int
+        function weight_array : int16_ptr
 
-  end;
+        procedure normalize
+        procedure realloc_lut ( radius_ : double )
 
- image_filter_lut_ptr = ^image_filter_lut; 
- image_filter_lut = object
-   m_radius   : double;
-   m_diameter : unsigned;
-   m_start    : int;
+    image_filter_ptr = ^ image_filter
+    image_filter = object ( image_filter_lut ):
+        m_filter_function : image_filter_base_ptr
 
-   m_weight_array : int16_ptr;
-   m_max_size     : unsigned;
+        constructor Construct ( filter : image_filter_base_ptr )
 
-   constructor Construct; overload;
-   constructor Construct(filter : image_filter_base_ptr; normalization : boolean = true ); overload;
-   destructor  Destruct;
+    image_filter_bilinear_ptr = ^ image_filter_bilinear
+    image_filter_bilinear = object ( image_filter_base ):
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
-   procedure calculate(filter : image_filter_base_ptr; normalization : boolean = true );
+    image_filter_hanning_ptr = ^ image_filter_hanning
+    image_filter_hanning = object ( image_filter_base ):
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
-   function  radius : double;
-   function  diameter : unsigned;
-   function  start : int;
-   function  weight_array : int16_ptr;
+    image_filter_hamming_ptr = ^ image_filter_hamming
+    image_filter_hamming = object ( image_filter_base ):
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
-   procedure normalize;
-   procedure realloc_lut(radius_ : double );
+    image_filter_hermite_ptr = ^ image_filter_hermite
+    image_filter_hermite = object ( image_filter_base ):
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
-  end;
+    image_filter_quadric_ptr = ^ image_filter_quadric
+    image_filter_quadric = object ( image_filter_base ):
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
- image_filter_ptr = ^image_filter; 
- image_filter = object(image_filter_lut )
-   m_filter_function : image_filter_base_ptr;
+    image_filter_bicubic_ptr = ^ image_filter_bicubic
+    image_filter_bicubic = object ( image_filter_base ):
+        function pow3 ( x : double ) : double
 
-   constructor Construct(filter : image_filter_base_ptr );
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
-  end;
+    image_filter_kaiser_ptr = ^ image_filter_kaiser
+    image_filter_kaiser = object ( image_filter_base ):
+        a , i0a , epsilon : double
 
- image_filter_bilinear_ptr = ^image_filter_bilinear;
- image_filter_bilinear = object(image_filter_base )
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+        constructor Construct ( b : double = 6.33 )
 
-  end;
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
+        function bessel_i0 ( x : double ) : double
 
- image_filter_hanning_ptr = ^image_filter_hanning;
- image_filter_hanning = object(image_filter_base )
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+    image_filter_catrom_ptr = ^ image_filter_catrom
+    image_filter_catrom = object ( image_filter_base ):
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
-  end;
+    image_filter_mitchell_ptr = ^ image_filter_mitchell
+    image_filter_mitchell = object ( image_filter_base ):
+        p0 , p2 , p3 , q0 , q1 , q2 , q3 : double
 
- image_filter_hamming_ptr = ^image_filter_hamming;
- image_filter_hamming = object(image_filter_base )
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+        constructor Construct ( b : double = 1.0 / 3.0 ; c : double = 1.0 / 3.0 )
 
-  end;
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
- image_filter_hermite_ptr = ^image_filter_hermite;
- image_filter_hermite = object(image_filter_base )
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+    image_filter_spline16_ptr = ^ image_filter_spline16
+    image_filter_spline16 = object ( image_filter_base ):
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
-  end;
+    image_filter_spline36_ptr = ^ image_filter_spline36
+    image_filter_spline36 = object ( image_filter_base ):
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
- image_filter_quadric_ptr = ^image_filter_quadric;
- image_filter_quadric = object(image_filter_base )
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+    image_filter_gaussian_ptr = ^ image_filter_gaussian
+    image_filter_gaussian = object ( image_filter_base ):
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
-  end;
+    image_filter_bessel_ptr = ^ image_filter_bessel
+    image_filter_bessel = object ( image_filter_base ):
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
 
- image_filter_bicubic_ptr = ^image_filter_bicubic;
- image_filter_bicubic = object(image_filter_base )
-   function  pow3(x : double ) : double;
+    image_filter_sinc_ptr = ^ image_filter_sinc
+    image_filter_sinc = object ( image_filter_base ):
+        m_radius : double
 
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+        constructor Construct ( r : double )
 
-  end;
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
+        procedure set_radius ( r : double ); virtual;
 
- image_filter_kaiser_ptr = ^image_filter_kaiser;
- image_filter_kaiser = object(image_filter_base )
-   a ,i0a ,epsilon : double;
+    image_filter_lanczos_ptr = ^ image_filter_lanczos
+    image_filter_lanczos = object ( image_filter_base ):
+        m_radius : double
 
-   constructor Construct(b : double = 6.33 );
+        constructor Construct ( r : double )
 
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
+        procedure set_radius ( r : double ); virtual;
 
-   function  bessel_i0(x : double ) : double;
+    image_filter_blackman_ptr = ^ image_filter_blackman
+    image_filter_blackman = object ( image_filter_base ):
+        m_radius : double
 
-  end;
+        constructor Construct ( r : double )
 
- image_filter_catrom_ptr = ^image_filter_catrom;
- image_filter_catrom = object(image_filter_base )
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+        function radius : double; virtual;
+        function calc_weight ( x : double ) : double; virtual;
+        procedure set_radius ( r : double ); virtual;
 
-  end;
+    image_filter_sinc36_ptr = ^ image_filter_sinc36
+    image_filter_sinc36 = object ( image_filter_sinc ):
+        constructor Construct
 
- image_filter_mitchell_ptr = ^image_filter_mitchell;
- image_filter_mitchell = object(image_filter_base )
-   p0 ,p2 ,p3 ,
-   q0 ,q1 ,q2 ,q3 : double;
+    image_filter_sinc64_ptr = ^ image_filter_sinc64
+    image_filter_sinc64 = object ( image_filter_sinc ):
+        constructor Construct
 
-   constructor Construct(b : double = 1.0 / 3.0; c : double = 1.0 / 3.0 );
+    image_filter_sinc100_ptr = ^ image_filter_sinc100
+    image_filter_sinc100 = object ( image_filter_sinc ):
+        constructor Construct
 
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+    image_filter_sinc144_ptr = ^ image_filter_sinc144
+    image_filter_sinc144 = object ( image_filter_sinc ):
+        constructor Construct
 
-  end;
+    image_filter_sinc196_ptr = ^ image_filter_sinc196
+    image_filter_sinc196 = object ( image_filter_sinc ):
+        constructor Construct
 
- image_filter_spline16_ptr = ^image_filter_spline16;
- image_filter_spline16 = object(image_filter_base )
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+    image_filter_sinc256_ptr = ^ image_filter_sinc256
+    image_filter_sinc256 = object ( image_filter_sinc ):
+        constructor Construct
 
-  end;
+    image_filter_lanczos36_ptr = ^ image_filter_lanczos36
+    image_filter_lanczos36 = object ( image_filter_lanczos ):
+        constructor Construct
 
- image_filter_spline36_ptr = ^image_filter_spline36;
- image_filter_spline36 = object(image_filter_base )
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+    image_filter_lanczos64_ptr = ^ image_filter_lanczos64
+    image_filter_lanczos64 = object ( image_filter_lanczos ):
+        constructor Construct
 
-  end;
+    image_filter_lanczos100_ptr = ^ image_filter_lanczos100
+    image_filter_lanczos100 = object ( image_filter_lanczos ):
+        constructor Construct
 
- image_filter_gaussian_ptr = ^image_filter_gaussian;
- image_filter_gaussian = object(image_filter_base )
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+    image_filter_lanczos144_ptr = ^ image_filter_lanczos144
+    image_filter_lanczos144 = object ( image_filter_lanczos ):
+        constructor Construct
 
-  end;
+    image_filter_lanczos196_ptr = ^ image_filter_lanczos196
+    image_filter_lanczos196 = object ( image_filter_lanczos ):
+        constructor Construct
 
- image_filter_bessel_ptr = ^image_filter_bessel;
- image_filter_bessel = object(image_filter_base )
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+    image_filter_lanczos256_ptr = ^ image_filter_lanczos256
+    image_filter_lanczos256 = object ( image_filter_lanczos ):
+        constructor Construct
 
-  end;
+    image_filter_blackman36_ptr = ^ image_filter_blackman36
+    image_filter_blackman36 = object ( image_filter_blackman ):
+        constructor Construct
 
- image_filter_sinc_ptr = ^image_filter_sinc;
- image_filter_sinc = object(image_filter_base )
-   m_radius : double;
+    image_filter_blackman64_ptr = ^ image_filter_blackman64
+    image_filter_blackman64 = object ( image_filter_blackman ):
+        constructor Construct
 
-   constructor Construct(r : double );
+    image_filter_blackman100_ptr = ^ image_filter_blackman100
+    image_filter_blackman100 = object ( image_filter_blackman ):
+        constructor Construct
 
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
+    image_filter_blackman144_ptr = ^ image_filter_blackman144
+    image_filter_blackman144 = object ( image_filter_blackman ):
+        constructor Construct
 
-   procedure set_radius(r : double ); virtual;
+    image_filter_blackman196_ptr = ^ image_filter_blackman196
+    image_filter_blackman196 = object ( image_filter_blackman ):
+        constructor Construct
 
-  end;
+    image_filter_blackman256_ptr = ^ image_filter_blackman256
+    image_filter_blackman256 = object ( image_filter_blackman ):
+        constructor Construct
 
- image_filter_lanczos_ptr = ^image_filter_lanczos;
- image_filter_lanczos = object(image_filter_base )
-   m_radius : double;
+    { GLOBAL PROCEDURES }
 
-   constructor Construct(r : double );
-
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
-
-   procedure set_radius(r : double ); virtual;
-
-  end;
-
- image_filter_blackman_ptr = ^image_filter_blackman;
- image_filter_blackman = object(image_filter_base )
-   m_radius : double;
-
-   constructor Construct(r : double );
-
-   function  radius : double; virtual;
-   function  calc_weight(x : double ) : double; virtual;
-
-   procedure set_radius(r : double ); virtual;
-
-  end;
-
- image_filter_sinc36_ptr = ^image_filter_sinc36;
- image_filter_sinc36 = object(image_filter_sinc )
-   constructor Construct;
-
-  end;
-
- image_filter_sinc64_ptr = ^image_filter_sinc64;
- image_filter_sinc64 = object(image_filter_sinc )
-   constructor Construct;
-
-  end;
-
- image_filter_sinc100_ptr = ^image_filter_sinc100;
- image_filter_sinc100 = object(image_filter_sinc )
-   constructor Construct;
-
-  end;
-
- image_filter_sinc144_ptr = ^image_filter_sinc144;
- image_filter_sinc144 = object(image_filter_sinc )
-   constructor Construct;
-
-  end;
-
- image_filter_sinc196_ptr = ^image_filter_sinc196; 
- image_filter_sinc196 = object(image_filter_sinc )
-   constructor Construct;
-
-  end;
-
- image_filter_sinc256_ptr = ^image_filter_sinc256;
- image_filter_sinc256 = object(image_filter_sinc )
-   constructor Construct;
-
-  end;
-
- image_filter_lanczos36_ptr = ^image_filter_lanczos36;
- image_filter_lanczos36 = object(image_filter_lanczos )
-   constructor Construct;
-
-  end;
-
- image_filter_lanczos64_ptr = ^image_filter_lanczos64;
- image_filter_lanczos64 = object(image_filter_lanczos )
-   constructor Construct;
-
-  end;
-
- image_filter_lanczos100_ptr = ^image_filter_lanczos100;
- image_filter_lanczos100 = object(image_filter_lanczos )
-   constructor Construct;
-
-  end;
-
- image_filter_lanczos144_ptr = ^image_filter_lanczos144;
- image_filter_lanczos144 = object(image_filter_lanczos )
-   constructor Construct;
-
-  end;
-
- image_filter_lanczos196_ptr = ^image_filter_lanczos196;
- image_filter_lanczos196 = object(image_filter_lanczos )
-   constructor Construct;
-
-  end;
-
- image_filter_lanczos256_ptr = ^image_filter_lanczos256;
- image_filter_lanczos256 = object(image_filter_lanczos )
-   constructor Construct;
-
-  end;
-
- image_filter_blackman36_ptr = ^image_filter_blackman36;
- image_filter_blackman36 = object(image_filter_blackman )
-   constructor Construct;
-
-  end;
-
- image_filter_blackman64_ptr = ^image_filter_blackman64;
- image_filter_blackman64 = object(image_filter_blackman )
-   constructor Construct;
-
-  end;
-
- image_filter_blackman100_ptr = ^image_filter_blackman100;
- image_filter_blackman100 = object(image_filter_blackman )
-   constructor Construct;
-
-  end;
-
- image_filter_blackman144_ptr = ^image_filter_blackman144;
- image_filter_blackman144 = object(image_filter_blackman )
-   constructor Construct;
-
-  end;
-
- image_filter_blackman196_ptr = ^image_filter_blackman196;
- image_filter_blackman196 = object(image_filter_blackman )
-   constructor Construct;
-
-  end;
-
- image_filter_blackman256_ptr = ^image_filter_blackman256; 
- image_filter_blackman256 = object(image_filter_blackman )
-   constructor Construct;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor image_filter_base.Construct;
-begin
-end;
+constructor image_filter_base . Construct:
 
 { SET_RADIUS }
-procedure image_filter_base.set_radius;
-begin
-end;
+procedure image_filter_base . set_radius:
 
 { CONSTRUCT }
-constructor image_filter_lut.Construct;
-begin
- m_weight_array:=NIL;
- m_max_size    :=0;
-
-end;
+constructor image_filter_lut . Construct:
+    m_weight_array := NIL
+    m_max_size := 0
 
 { CONSTRUCT }
-constructor image_filter_lut.Construct(filter : image_filter_base_ptr; normalization : boolean = true );
-begin
- m_weight_array:=NIL;
- m_max_size    :=0;
+constructor image_filter_lut . Construct ( filter : image_filter_base_ptr ; normalization : boolean = true ):
+    m_weight_array := NIL
+    m_max_size := 0
 
- calculate(filter ,normalization );
-
-end;
+    calculate ( filter , normalization )
 
 { DESTRUCT }
-destructor image_filter_lut.Destruct;
-begin
- agg_freemem(pointer(m_weight_array ) ,m_max_size * sizeof(int16 ) );
-
-end;
+destructor image_filter_lut . Destruct:
+    agg_freemem ( pointer ( m_weight_array ) , m_max_size * sizeof ( int16 ) )
 
 { CALCULATE }
-procedure image_filter_lut.calculate;
-var
- r ,x ,y : double;
+procedure image_filter_lut . calculate:
+    var
+        r , x , y : double
 
- i ,pivot ,end_ : unsigned;
+        i , pivot , end_ : unsigned
 
-begin
- r:=filter.radius;
+    r := filter . radius
 
- realloc_lut(r );
+    realloc_lut ( r )
 
- pivot:=diameter shl (image_subpixel_shift - 1 );
+    pivot := diameter shl ( image_subpixel_shift - 1 )
 
- i:=0;
+    i := 0
 
- while i < pivot do
-  begin
-   x:=i / image_subpixel_size;
-   y:=filter.calc_weight(x );
+    while i < pivot do:
+        x := i / image_subpixel_size
+        y := filter . calc_weight ( x )
 
-   int16_ptr(ptrcomp(m_weight_array ) + (pivot + i ) * sizeof(int16 ) )^:=
-    int16(trunc(y * image_filter_size + 0.5 ) );
+        int16_ptr ( ptrcomp ( m_weight_array ) + ( pivot + i ) * sizeof ( int16 ) ) ^ := int16 ( trunc ( y * image_filter_size + 0.5 ) )
 
-   int16_ptr(ptrcomp(m_weight_array ) + (pivot - i ) * sizeof(int16 ) )^:=
-    int16_ptr(ptrcomp(m_weight_array ) + (pivot + i ) * sizeof(int16 ) )^;
+        int16_ptr ( ptrcomp ( m_weight_array ) + ( pivot - i ) * sizeof ( int16 ) ) ^ := int16_ptr ( ptrcomp ( m_weight_array ) + ( pivot + i ) * sizeof ( int16 ) ) ^
 
-   inc(i );
+        inc ( i )
 
-  end;
+    end_ := ( diameter shl image_subpixel_shift ) - 1
 
- end_:=(diameter shl image_subpixel_shift ) - 1;
+    int16_ptr ( ptrcomp ( m_weight_array ) + 0 * sizeof ( int16 ) ) ^ := int16_ptr ( ptrcomp ( m_weight_array ) + end_ * sizeof ( int16 ) ) ^
 
- int16_ptr(ptrcomp(m_weight_array ) + 0 * sizeof(int16 ) )^:=
-  int16_ptr(ptrcomp(m_weight_array ) + end_ * sizeof(int16 ) )^;
-
- if normalization then
-  normalize;
-
-end;
+    if normalization then:
+        normalize
 
 { RADIUS }
-function image_filter_lut.radius;
-begin
- result:=m_radius;
-
-end;
+function image_filter_lut . radius:
+    result := m_radius
 
 { DIAMETER }
-function image_filter_lut.diameter;
-begin
- result:=m_diameter;
-
-end;
+function image_filter_lut . diameter:
+    result := m_diameter
 
 { START }
-function image_filter_lut.start;
-begin
- result:=m_start;
-
-end;
+function image_filter_lut . start:
+    result := m_start
 
 { WEIGHT_ARRAY }
-function image_filter_lut.weight_array;
-begin
- result:=m_weight_array;
-
-end;
+function image_filter_lut . weight_array:
+    result := m_weight_array
 
 { NORMALIZE }
 // This function normalizes integer values and corrects the rounding
@@ -465,679 +352,445 @@ end;
 // (m_weight_array_dbl), it corrects only integers according to the rule
 // of 1.0 which means that any sum of pixel weights must be equal to 1.0.
 // So, the filter function must produce a graph of the proper shape.
-procedure image_filter_lut.normalize;
-var
- k : double;
+procedure image_filter_lut . normalize:
+    var
+        k : double
 
- i ,j ,idx ,pivot ,end_ : unsigned;
+        i , j , idx , pivot , end_ : unsigned
 
- flip ,sum ,inc_ ,v : int;
+        flip , sum , inc_ , v : int
 
-begin
- flip:=1;
- i   :=0;
+    flip := 1
+    i := 0
 
- while i < image_subpixel_size do
-  begin
-   repeat
-    sum:=0;
+    while i < image_subpixel_size do:
+        repeat:
+            sum := 0
 
-    for j:=0 to m_diameter - 1 do
-     inc(
-      sum ,
-      int16_ptr(ptrcomp(m_weight_array ) + (j * image_subpixel_size + i ) * sizeof(int16 ) )^ );
+            for j := 0 to m_diameter - 1 do:
+                inc ( sum , int16_ptr ( ptrcomp ( m_weight_array ) + ( j * image_subpixel_size + i ) * sizeof ( int16 ) ) ^ )
 
-    if sum = image_filter_size then
-     break;
+            if sum = image_filter_size then:
+                break
 
-    k  :=image_filter_size / sum;
-    sum:=0;
+            k := image_filter_size / sum
+            sum := 0
 
-    for j:=0 to m_diameter - 1 do
-     begin
-      int16_ptr(ptrcomp(m_weight_array ) + (j * image_subpixel_size + i ) * sizeof(int16 ) )^:=
-       int16(trunc(int16_ptr(ptrcomp(m_weight_array ) + (j * image_subpixel_size + i ) * sizeof(int16 ) )^ * k ) );
+            for j := 0 to m_diameter - 1 do:
+                int16_ptr ( ptrcomp ( m_weight_array ) + ( j * image_subpixel_size + i ) * sizeof ( int16 ) ) ^ := int16 ( trunc ( int16_ptr ( ptrcomp ( m_weight_array ) + ( j * image_subpixel_size + i ) * sizeof ( int16 ) ) ^ * k ) )
 
-      inc(sum ,int16_ptr(ptrcomp(m_weight_array ) + (j * image_subpixel_size + i ) * sizeof(int16 ) )^ );
+                inc ( sum , int16_ptr ( ptrcomp ( m_weight_array ) + ( j * image_subpixel_size + i ) * sizeof ( int16 ) ) ^ )
 
-     end;
+            dec ( sum , image_filter_size )
 
-    dec(sum ,image_filter_size );
+            if sum > 0 then:
+                inc_ := - 1
+            else:
+                inc_ := 1
 
-    if sum > 0 then
-     inc_:=-1
-    else
-     inc_:=1;
+            j := 0
 
-    j:=0;
+            while ( j < m_diameter ) and ( sum <> 0 ) do:
+                flip := flip xor 1
 
-    while (j < m_diameter ) and
-          (sum <> 0 ) do
-     begin
-      flip:=flip xor 1;
+                if flip <> 0 then:
+                    idx := m_diameter div 2 + j div 2
+                else:
+                    idx := m_diameter div 2 - j div 2
 
-      if flip <> 0 then
-       idx:=m_diameter div 2 + j div 2
-      else
-       idx:=m_diameter div 2 - j div 2;
+                v := int16_ptr ( ptrcomp ( m_weight_array ) + ( idx * image_subpixel_size + i ) * sizeof ( int16 ) ) ^
 
-      v:=int16_ptr(ptrcomp(m_weight_array ) + (idx * image_subpixel_size + i ) * sizeof(int16 ) )^;
+                if v < image_filter_size then:
+                    inc ( int16_ptr ( ptrcomp ( m_weight_array ) + ( idx * image_subpixel_size + i ) * sizeof ( int16 ) ) ^ , inc_ )
 
-      if v < image_filter_size then
-       begin
-        inc(
-         int16_ptr(ptrcomp(m_weight_array ) + (idx * image_subpixel_size + i ) * sizeof(int16 ) )^ ,
-         inc_ );
+                    inc ( sum , inc_ )
 
-        inc(sum ,inc_ );
+                inc ( j )
 
-       end;
+        until false
 
-      inc(j );
+        inc ( i )
 
-     end;
+    pivot := m_diameter shl ( image_subpixel_shift - 1 )
 
-   until false;
+    for i := 0 to pivot - 1 do:
+        int16_ptr ( ptrcomp ( m_weight_array ) + ( pivot + i ) * sizeof ( int16 ) ) ^ := int16_ptr ( ptrcomp ( m_weight_array ) + ( pivot - i ) * sizeof ( int16 ) ) ^
 
-   inc(i );
+    end_ := ( diameter shl image_subpixel_shift ) - 1
 
-  end;
-
- pivot:=m_diameter shl (image_subpixel_shift - 1 );
-
- for i:=0 to pivot - 1 do
-  int16_ptr(ptrcomp(m_weight_array ) + (pivot + i ) * sizeof(int16 ) )^:=
-   int16_ptr(ptrcomp(m_weight_array ) + (pivot - i ) * sizeof(int16 ) )^;
-
- end_:=(diameter shl image_subpixel_shift ) - 1;
-
- int16_ptr(ptrcomp(m_weight_array ) + 0 * sizeof(int16 ) )^:=
-  int16_ptr(ptrcomp(m_weight_array ) + end_ * sizeof(int16 ) )^;
-
-end;
+    int16_ptr ( ptrcomp ( m_weight_array ) + 0 * sizeof ( int16 ) ) ^ := int16_ptr ( ptrcomp ( m_weight_array ) + end_ * sizeof ( int16 ) ) ^
 
 { REALLOC_LUT }
-procedure image_filter_lut.realloc_lut;
-var
- size : unsigned;
+procedure image_filter_lut . realloc_lut:
+    var
+        size : unsigned
 
-begin
- m_radius  :=radius_;
- m_diameter:=unsigned(trunc(Ceil(radius_ ) ) ) * 2 ;
- m_start   :=-int(m_diameter div 2 - 1 );
+    m_radius := radius_
+    m_diameter := unsigned ( trunc ( Ceil ( radius_ ) ) ) * 2
+    m_start := - int ( m_diameter div 2 - 1 )
 
- size:=m_diameter shl image_subpixel_shift;
+    size := m_diameter shl image_subpixel_shift
 
- if size > m_max_size then
-  begin
-   agg_freemem(pointer(m_weight_array ) ,m_max_size * sizeof(int16 ) );
-   agg_getmem (pointer(m_weight_array ) ,size * sizeof(int16 ) );
+    if size > m_max_size then:
+        agg_freemem ( pointer ( m_weight_array ) , m_max_size * sizeof ( int16 ) )
+        agg_getmem ( pointer ( m_weight_array ) , size * sizeof ( int16 ) )
 
-   m_max_size:=size;
-
-  end;
-
-end;
+        m_max_size := size
 
 { CONSTRUCT }
-constructor image_filter.Construct;
-begin
- inherited Construct;
+constructor image_filter . Construct:
+    inherited Construct
 
- m_filter_function:=filter;
+    m_filter_function := filter
 
- calculate(m_filter_function );
-
-end;
+    calculate ( m_filter_function )
 
 { RADIUS }
-function image_filter_bilinear.radius;
-begin
- result:=1.0;
-end;
+function image_filter_bilinear . radius:
+    result := 1.0
 
 { CALC_WEIGHT }
-function image_filter_bilinear.calc_weight;
-begin
- result:=1.0 - x;
-
-end;
+function image_filter_bilinear . calc_weight:
+    result := 1.0 - x
 
 { RADIUS }
-function image_filter_hanning.radius;
-begin
- result:=1.0;
-
-end;
+function image_filter_hanning . radius:
+    result := 1.0
 
 { CALC_WEIGHT }
-function image_filter_hanning.calc_weight;
-begin
- result:=0.5 + 0.5 * Cos(pi * x );
-
-end;
+function image_filter_hanning . calc_weight:
+    result := 0.5 + 0.5 * Cos ( pi * x )
 
 { RADIUS }
-function image_filter_hamming.radius;
-begin
- result:=1.0;
-
-end;
+function image_filter_hamming . radius:
+    result := 1.0
 
 { CALC_WEIGHT }
-function image_filter_hamming.calc_weight;
-begin
- result:=0.54 + 0.46 * Cos(pi * x );
-
-end;
+function image_filter_hamming . calc_weight:
+    result := 0.54 + 0.46 * Cos ( pi * x )
 
 { RADIUS }
-function image_filter_hermite.radius;
-begin
- result:=1.0;
-
-end;
+function image_filter_hermite . radius:
+    result := 1.0
 
 { CALC_WEIGHT }
-function image_filter_hermite.calc_weight;
-begin
- result:=(2.0 * x - 3.0 ) * x * x + 1.0;
-
-end;
+function image_filter_hermite . calc_weight:
+    result := ( 2.0 * x - 3.0 ) * x * x + 1.0
 
 { RADIUS }
-function image_filter_quadric.radius;
-begin
- result:=1.5;
-
-end;
+function image_filter_quadric . radius:
+    result := 1.5
 
 { CALC_WEIGHT }
-function image_filter_quadric.calc_weight;
-var
- t : double;
+function image_filter_quadric . calc_weight:
+    var
+        t : double
 
-begin
- if x < 0.5 then
-  result:=0.75 - x * x
- else
-  if x <  1.5 then
-   begin
-    t:=x - 1.5;
+    if x < 0.5 then:
+        result := 0.75 - x * x
+    else if x < 1.5 then:
+        t := x - 1.5
 
-    result:=0.5 * t * t;
+        result := 0.5 * t * t
 
-   end
-  else
-   result:=0.0;
-
-end;
+    else:
+        result := 0.0
 
 { POW3 }
-function image_filter_bicubic.pow3;
-begin
- if x <= 0.0 then
-  result:=0.0
- else
-  result:=x * x * x;
-
-end;
+function image_filter_bicubic . pow3:
+    if x <= 0.0 then:
+        result := 0.0
+    else:
+        result := x * x * x
 
 { RADIUS }
-function image_filter_bicubic.radius;
-begin
- result:=2.0;
-
-end;
+function image_filter_bicubic . radius:
+    result := 2.0
 
 { CALC_WEIGHT }
-function image_filter_bicubic.calc_weight;
-begin
- result:=
-  (1.0 / 6.0 ) *
-  (pow3(x + 2 ) - 4 * pow3(x + 1 ) + 6 * pow3(x ) - 4 * pow3(x - 1 ) );
-
-end;
+function image_filter_bicubic . calc_weight:
+    result := ( 1.0 / 6.0 ) * ( pow3 ( x + 2 ) - 4 * pow3 ( x + 1 ) + 6 * pow3 ( x ) - 4 * pow3 ( x - 1 ) )
 
 { CONSTRUCT }
-constructor image_filter_kaiser.Construct;
-begin
- a:=b;
+constructor image_filter_kaiser . Construct:
+    a := b
 
- epsilon:=1e-12;
+    epsilon := 1e-12
 
- i0a:=1.0 / bessel_i0(b );
-
-end;
+    i0a := 1.0 / bessel_i0 ( b )
 
 { RADIUS }
-function image_filter_kaiser.radius;
-begin
- result:=1.0;
-
-end;
+function image_filter_kaiser . radius:
+    result := 1.0
 
 { CALC_WEIGHT }
-function image_filter_kaiser.calc_weight;
-begin
- result:=bessel_i0(a * Sqrt(1.0 - x * x ) ) * i0a;
-
-end;
+function image_filter_kaiser . calc_weight:
+    result := bessel_i0 ( a * Sqrt ( 1.0 - x * x ) ) * i0a
 
 { BESSEL_I0 }
-function image_filter_kaiser.bessel_i0;
-var
- i : int;
+function image_filter_kaiser . bessel_i0:
+    var
+        i : int
 
- sum ,y ,t : double;
+        sum , y , t : double
 
-begin
- sum:=1;
+    sum := 1
 
- y:=x * x / 4.;
- t:=y;
- i:=2;
+    y := x * x / 4 .
+    t := y
+    i := 2
 
- while t > epsilon do
-  begin
-   sum:=sum + t;
+    while t > epsilon do:
+        sum := sum + t
 
-   t:=t * (y / (i * i ) );
+        t := t * ( y / ( i * i ) )
 
-   inc(i );
+        inc ( i )
 
-  end;
-
- result:=sum;
-
-end;
+    result := sum
 
 { RADIUS }
-function image_filter_catrom.radius;
-begin
- result:=2.0;
-
-end;
+function image_filter_catrom . radius:
+    result := 2.0
 
 { CALC_WEIGHT }
-function image_filter_catrom.calc_weight;
-begin
- if x < 1.0 then
-  result:=0.5 * (2.0 + x * x * (-5.0 + x * 3.0 ) )
- else
-  if x < 2.0 then
-   result:=0.5 * (4.0 + x * (-8.0 + x * (5.0 - x ) ) )
-  else
-   result:=0.0;
-
-end;
+function image_filter_catrom . calc_weight:
+    if x < 1.0 then:
+        result := 0.5 * ( 2.0 + x * x * ( - 5.0 + x * 3.0 ) )
+    else if x < 2.0 then:
+        result := 0.5 * ( 4.0 + x * ( - 8.0 + x * ( 5.0 - x ) ) )
+    else:
+        result := 0.0
 
 { CONSTRUCT }
-constructor image_filter_mitchell.Construct;
-begin
- p0:=(6.0 - 2.0 * b ) / 6.0;
- p2:=(-18.0 + 12.0 * b + 6.0 * c ) / 6.0;
- p3:=(12.0 - 9.0 * b - 6.0 * c ) / 6.0;
- q0:=(8.0 * b + 24.0 * c ) / 6.0;
- q1:=(-12.0 * b - 48.0 * c ) / 6.0;
- q2:=(6.0 * b + 30.0 * c ) / 6.0;
- q3:=(-b - 6.0 * c ) / 6.0;
-
-end;
+constructor image_filter_mitchell . Construct:
+    p0 := ( 6.0 - 2.0 * b ) / 6.0
+    p2 := ( - 18.0 + 12.0 * b + 6.0 * c ) / 6.0
+    p3 := ( 12.0 - 9.0 * b - 6.0 * c ) / 6.0
+    q0 := ( 8.0 * b + 24.0 * c ) / 6.0
+    q1 := ( - 12.0 * b - 48.0 * c ) / 6.0
+    q2 := ( 6.0 * b + 30.0 * c ) / 6.0
+    q3 := ( - b - 6.0 * c ) / 6.0
 
 { RADIUS }
-function image_filter_mitchell.radius;
-begin
- result:=2.0;
-
-end;
+function image_filter_mitchell . radius:
+    result := 2.0
 
 { CALC_WEIGHT }
-function image_filter_mitchell.calc_weight;
-begin
- if x < 1.0 then
-  result:=p0 + x * x * (p2 + x * p3 )
- else
-  if x < 2.0 then
-   result:=q0 + x * (q1 + x * (q2 + x * q3 ) )
-  else
-   result:=0.0;
-
-end;
+function image_filter_mitchell . calc_weight:
+    if x < 1.0 then:
+        result := p0 + x * x * ( p2 + x * p3 )
+    else if x < 2.0 then:
+        result := q0 + x * ( q1 + x * ( q2 + x * q3 ) )
+    else:
+        result := 0.0
 
 { RADIUS }
-function image_filter_spline16.radius;
-begin
- result:=2.0;
-
-end;
+function image_filter_spline16 . radius:
+    result := 2.0
 
 { CALC_WEIGHT }
-function image_filter_spline16.calc_weight;
-begin
- if x < 1.0 then
-  result:=((x - 9.0 / 5.0 ) * x - 1.0 / 5.0 ) * x + 1.0
- else
-  result:=((-1.0 / 3.0 * (x - 1 ) + 4.0 / 5.0) * (x - 1 ) - 7.0 / 15.0 ) * (x - 1 );
-
-end;
+function image_filter_spline16 . calc_weight:
+    if x < 1.0 then:
+        result := ( ( x - 9.0 / 5.0 ) * x - 1.0 / 5.0 ) * x + 1.0
+    else:
+        result := ( ( - 1.0 / 3.0 * ( x - 1 ) + 4.0 / 5.0 ) * ( x - 1 ) - 7.0 / 15.0 ) * ( x - 1 )
 
 { RADIUS }
-function image_filter_spline36.radius;
-begin
- result:=3.0;
-
-end;
+function image_filter_spline36 . radius:
+    result := 3.0
 
 { CALC_WEIGHT }
-function image_filter_spline36.calc_weight;
-begin
- if x < 1.0 then
-  result:=((13.0 / 11.0 * x - 453.0 / 209.0 ) * x - 3.0 / 209.0 ) * x + 1.0
- else
-  if x < 2.0 then
-   result:=((-6.0 / 11.0 * (x - 1 ) + 270.0 / 209.0 ) * (x - 1 ) - 156.0 / 209.0 ) * (x - 1 )
-  else
-   result:=((1.0 / 11.0 * (x - 2 ) - 45.0 / 209.0 ) * (x - 2 ) +  26.0 / 209.0 ) * (x - 2 );
-
-end;
+function image_filter_spline36 . calc_weight:
+    if x < 1.0 then:
+        result := ( ( 13.0 / 11.0 * x - 453.0 / 209.0 ) * x - 3.0 / 209.0 ) * x + 1.0
+    else if x < 2.0 then:
+        result := ( ( - 6.0 / 11.0 * ( x - 1 ) + 270.0 / 209.0 ) * ( x - 1 ) - 156.0 / 209.0 ) * ( x - 1 )
+    else:
+        result := ( ( 1.0 / 11.0 * ( x - 2 ) - 45.0 / 209.0 ) * ( x - 2 ) + 26.0 / 209.0 ) * ( x - 2 )
 
 { RADIUS }
-function image_filter_gaussian.radius;
-begin
- result:=2.0;
-
-end;
+function image_filter_gaussian . radius:
+    result := 2.0
 
 { CALC_WEIGHT }
-function image_filter_gaussian.calc_weight;
-begin
- result:=Exp(-2.0 * x * x ) * Sqrt(2.0 / pi );
-
-end;
+function image_filter_gaussian . calc_weight:
+    result := Exp ( - 2.0 * x * x ) * Sqrt ( 2.0 / pi )
 
 { RADIUS }
-function image_filter_bessel.radius;
-begin
- result:=3.2383;
-
-end;
+function image_filter_bessel . radius:
+    result := 3.2383
 
 { CALC_WEIGHT }
-function image_filter_bessel.calc_weight;
-begin
- if x = 0.0 then
-  result:=pi / 4.0
- else
-  result:=besj(pi * x ,1 ) / (2.0 * x );
-
-end;
+function image_filter_bessel . calc_weight:
+    if x = 0.0 then:
+        result := pi / 4.0
+    else:
+        result := besj ( pi * x , 1 ) / ( 2.0 * x )
 
 { CONSTRUCT }
-constructor image_filter_sinc.Construct;
-begin
- if r < 2.0 then
-  m_radius:=2.0
- else
-  m_radius:=r;
-
-end;
+constructor image_filter_sinc . Construct:
+    if r < 2.0 then:
+        m_radius := 2.0
+    else:
+        m_radius := r
 
 { RADIUS }
-function image_filter_sinc.radius;
-begin
- result:=m_radius;
-
-end;
+function image_filter_sinc . radius:
+    result := m_radius
 
 { CALC_WEIGHT }
-function image_filter_sinc.calc_weight;
-begin
- if x = 0.0 then
-  result:=1.0
- else
-  begin
-   x:=x * pi;
+function image_filter_sinc . calc_weight:
+    if x = 0.0 then:
+        result := 1.0
+    else:
+        x := x * pi
 
-   result:=Sin(x ) / x;
-
-  end;
-
-end;
+        result := Sin ( x ) / x
 
 { SET_RADIUS }
-procedure image_filter_sinc.set_radius;
-begin
- if r < 2.0 then
-  m_radius:=2.0
- else
-  m_radius:=r;
-
-end;
+procedure image_filter_sinc . set_radius:
+    if r < 2.0 then:
+        m_radius := 2.0
+    else:
+        m_radius := r
 
 { CONSTRUCT }
-constructor image_filter_lanczos.Construct;
-begin
- if r < 2.0 then
-  m_radius:=2.0
- else
-  m_radius:=r;
-
-end;
+constructor image_filter_lanczos . Construct:
+    if r < 2.0 then:
+        m_radius := 2.0
+    else:
+        m_radius := r
 
 { RADIUS }
-function image_filter_lanczos.radius;
-begin
- result:=m_radius;
-
-end;
+function image_filter_lanczos . radius:
+    result := m_radius
 
 { CALC_WEIGHT }
-function image_filter_lanczos.calc_weight;
-var
- xr : double;
+function image_filter_lanczos . calc_weight:
+    var
+        xr : double
 
-begin
- if x = 0.0 then
-  result:=1.0
- else
-  if x > m_radius then
-   result:=0.0
-  else
-   begin
-    x :=x * pi;
-    xr:=x / m_radius;
+    if x = 0.0 then:
+        result := 1.0
+    else if x > m_radius then:
+        result := 0.0
+    else:
+        x := x * pi
+        xr := x / m_radius
 
-    result:=(Sin(x ) / x ) * (Sin(xr ) / xr );
-
-   end;
-
-end;
+        result := ( Sin ( x ) / x ) * ( Sin ( xr ) / xr )
 
 { SET_RADIUS }
-procedure image_filter_lanczos.set_radius;
-begin
- if r < 2.0 then
-  m_radius:=2.0
- else
-  m_radius:=r;
-
-end;
+procedure image_filter_lanczos . set_radius:
+    if r < 2.0 then:
+        m_radius := 2.0
+    else:
+        m_radius := r
 
 { CONSTRUCT }
-constructor image_filter_blackman.Construct;
-begin
- if r < 2.0 then
-  m_radius:=2.0
- else
-  m_radius:=r;
-
-end;
+constructor image_filter_blackman . Construct:
+    if r < 2.0 then:
+        m_radius := 2.0
+    else:
+        m_radius := r
 
 { RADIUS }
-function image_filter_blackman.radius;
-begin
- result:=m_radius;
-
-end;
+function image_filter_blackman . radius:
+    result := m_radius
 
 { CALC_WEIGHT }
-function image_filter_blackman.calc_weight;
-var
- xr : double;
+function image_filter_blackman . calc_weight:
+    var
+        xr : double
 
-begin
- if x = 0.0 then
-  result:=1.0
- else
-  if x > m_radius then
-   result:=0.0
-  else
-   begin
-    x :=x * pi;
-    xr:= x / m_radius;
+    if x = 0.0 then:
+        result := 1.0
+    else if x > m_radius then:
+        result := 0.0
+    else:
+        x := x * pi
+        xr := x / m_radius
 
-    result:=(Sin(x ) / x ) * (0.42 + 0.5 * Cos(xr ) + 0.08 * Cos(2 * xr ) );
-
-   end;
-
-end;
+        result := ( Sin ( x ) / x ) * ( 0.42 + 0.5 * Cos ( xr ) + 0.08 * Cos ( 2 * xr ) )
 
 { SET_RADIUS }
-procedure image_filter_blackman.set_radius;
-begin
- if r < 2.0 then
-  m_radius:=2.0
- else
-  m_radius:=r;
-
-end;
+procedure image_filter_blackman . set_radius:
+    if r < 2.0 then:
+        m_radius := 2.0
+    else:
+        m_radius := r
 
 { CONSTRUCT }
-constructor image_filter_sinc36.Construct;
-begin
- inherited Construct(3.0 );
-
-end;
+constructor image_filter_sinc36 . Construct:
+    inherited Construct ( 3.0 )
 
 { CONSTRUCT }
-constructor image_filter_sinc64.Construct;
-begin
- inherited Construct(4.0 );
-
-end;
+constructor image_filter_sinc64 . Construct:
+    inherited Construct ( 4.0 )
 
 { CONSTRUCT }
-constructor image_filter_sinc100.Construct;
-begin
- inherited Construct(5.0 );
-
-end;
+constructor image_filter_sinc100 . Construct:
+    inherited Construct ( 5.0 )
 
 { CONSTRUCT }
-constructor image_filter_sinc144.Construct;
-begin
- inherited Construct(6.0 );
-
-end;
+constructor image_filter_sinc144 . Construct:
+    inherited Construct ( 6.0 )
 
 { CONSTRUCT }
-constructor image_filter_sinc196.Construct;
-begin
- inherited Construct(7.0 );
-
-end;
+constructor image_filter_sinc196 . Construct:
+    inherited Construct ( 7.0 )
 
 { CONSTRUCT }
-constructor image_filter_sinc256.Construct;
-begin
- inherited Construct(8.0 );
-
-end;
+constructor image_filter_sinc256 . Construct:
+    inherited Construct ( 8.0 )
 
 { CONSTRUCT }
-constructor image_filter_lanczos36.Construct;
-begin
- inherited Construct(3.0 );
-
-end;
+constructor image_filter_lanczos36 . Construct:
+    inherited Construct ( 3.0 )
 
 { CONSTRUCT }
-constructor image_filter_lanczos64.Construct;
-begin
- inherited Construct(4.0 );
-
-end;
+constructor image_filter_lanczos64 . Construct:
+    inherited Construct ( 4.0 )
 
 { CONSTRUCT }
-constructor image_filter_lanczos100.Construct;
-begin
- inherited Construct(5.0 );
-
-end;
+constructor image_filter_lanczos100 . Construct:
+    inherited Construct ( 5.0 )
 
 { CONSTRUCT }
-constructor image_filter_lanczos144.Construct;
-begin
- inherited Construct(6.0 );
-
-end;
+constructor image_filter_lanczos144 . Construct:
+    inherited Construct ( 6.0 )
 
 { CONSTRUCT }
-constructor image_filter_lanczos196.Construct;
-begin
- inherited Construct(7.0 );
-
-end;
+constructor image_filter_lanczos196 . Construct:
+    inherited Construct ( 7.0 )
 
 { CONSTRUCT }
-constructor image_filter_lanczos256.Construct;
-begin
- inherited Construct(8.0 );
-
-end;
+constructor image_filter_lanczos256 . Construct:
+    inherited Construct ( 8.0 )
 
 { CONSTRUCT }
-constructor image_filter_blackman36.Construct;
-begin
- inherited Construct(3.0 );
-
-end;
+constructor image_filter_blackman36 . Construct:
+    inherited Construct ( 3.0 )
 
 { CONSTRUCT }
-constructor image_filter_blackman64.Construct;
-begin
- inherited Construct(4.0 );
-
-end;
+constructor image_filter_blackman64 . Construct:
+    inherited Construct ( 4.0 )
 
 { CONSTRUCT }
-constructor image_filter_blackman100.Construct;
-begin
- inherited Construct(5.0 );
-
-end;
+constructor image_filter_blackman100 . Construct:
+    inherited Construct ( 5.0 )
 
 { CONSTRUCT }
-constructor image_filter_blackman144.Construct;
-begin
- inherited Construct(6.0 );
-
-end;
+constructor image_filter_blackman144 . Construct:
+    inherited Construct ( 6.0 )
 
 { CONSTRUCT }
-constructor image_filter_blackman196.Construct;
-begin
- inherited Construct(7.0 );
-
-end;
+constructor image_filter_blackman196 . Construct:
+    inherited Construct ( 7.0 )
 
 { CONSTRUCT }
-constructor image_filter_blackman256.Construct;
-begin
- inherited Construct(8.0 );
+constructor image_filter_blackman256 . Construct:
+    inherited Construct ( 8.0 )
 
-end;
-
-END.
-
+end.

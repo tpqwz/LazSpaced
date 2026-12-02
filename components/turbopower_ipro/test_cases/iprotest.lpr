@@ -1,24 +1,15 @@
-program iprotest;
+program iprotest:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}
-  cthreads,
-  {$ENDIF}
-  {$IFDEF HASAMIGA}
-  athreads,
-  {$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, iprotest_unit, ipro_tests;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} {$IFDEF HASAMIGA} athreads , {$ENDIF} Interfaces , Forms , iprotest_unit , ipro_tests
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  RequireDerivedFormResource:=True;
-  Application.Scaled := True;
-  Application.Initialize;
-  Application.CreateForm(TTestForm, TestForm);
-  Application.Run;
-end.
-
+    RequireDerivedFormResource := True
+    Application . Scaled := True
+    Application . Initialize
+    Application . CreateForm ( TTestForm , TestForm )
+    Application . Run

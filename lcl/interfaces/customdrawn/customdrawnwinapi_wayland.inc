@@ -6,90 +6,74 @@
   this file fills in the host-specific operations and explicit
   fallbacks that the LCL expects per host. }
 
-function TCDWidgetSet.ClientToScreen(Handle: HWND; var P: TPoint): Boolean;
-var
-  CDC: TCDBaseControl;
-  WC: TWinControl;
-begin
-  { Wayland forbids the client from knowing its absolute screen
+function TCDWidgetSet . ClientToScreen ( Handle : HWND ; var P : TPoint ) : Boolean:
+    var
+        CDC : TCDBaseControl
+        WC : TWinControl
+    { Wayland forbids the client from knowing its absolute screen
     position, so this returns *parent-form-local* coordinates rather
     than true screen coords. That's still a meaningful upgrade over
     leaving P unchanged: it accumulates the (Left, Top) of every
     TWinControl ancestor up to the form, which is enough for callers within
     a single window, such as xdg_popup placement and hit-test math.
     This is not a substitute for true global screen coordinates; Wayland does not expose those to clients. }
-  Result := True;
-  if Handle = 0 then Exit;
-  CDC := TCDBaseControl(Handle);
-  if CDC is TCDWinControl then WC := TCDWinControl(CDC).WinControl
-  else                         WC := nil;
-  while (WC <> nil) and (WC.Parent <> nil) do
-  begin
-    Inc(P.X, WC.Left);
-    Inc(P.Y, WC.Top);
-    WC := WC.Parent;
-  end;
-end;
+    Result := True
+    if Handle = 0 then:
+        Exit
+    CDC := TCDBaseControl ( Handle )
+    if CDC is TCDWinControl then:
+        WC := TCDWinControl ( CDC ) . WinControl
+    else:
+        WC := nil
+    while ( WC <> nil ) and ( WC . Parent <> nil ) do:
+        Inc ( P . X , WC . Left )
+        Inc ( P . Y , WC . Top )
+        WC := WC . Parent
 
 { Read everything from Fd into Stream; close Fd. The compositor writes
   the offered bytes and closes its end of the pipe; we read until EOF.
   Used by ClipboardGetData and reusable for any "read until EOF then
   close" pattern. }
-procedure WLDrainFdIntoStream(Fd: cint; Stream: TStream);
-var
-  Buf: array[0..4095] of Byte;
-  N:   ssize_t;
-begin
-  try
-    repeat
-      N := FpRead(Fd, Buf, SizeOf(Buf));
-      if N > 0 then
-        Stream.Write(Buf, N);
-    until N <= 0;
-  finally
-    FpClose(Fd);
-  end;
-end;
+procedure WLDrainFdIntoStream ( Fd : cint ; Stream : TStream ):
+    var
+        Buf : array [ 0 .. 4095 ] of Byte
+        N : ssize_t
+    try:
+        repeat:
+            N := FpRead ( Fd , Buf , SizeOf ( Buf ) )
+            if N > 0 then:
+                Stream . Write ( Buf , N )
+        until N <= 0
+    finally:
+        FpClose ( Fd )
 
 { Mime synonyms LCL's pcfText ('text/plain') maps to on Wayland/X.
   When other apps offer the clipboard they typically advertise some
   combination of these, NOT plain 'text/plain' on its own. Same idea
   as gtk2winapi.inc:360-381 (CheckAtomFormat list). }
 const
-  WlTextMimes: array[0..4] of string = (
-    'text/plain;charset=utf-8',
-    'UTF8_STRING',
-    'text/plain',
-    'STRING',
-    'TEXT'
-  );
+    WlTextMimes : array [ 0 .. 4 ] of string = ( 'text/plain;charset=utf-8' , 'UTF8_STRING' , 'text/plain' , 'STRING' , 'TEXT' )
 
-function WLIsTextMime(const M: AnsiString): Boolean;
-var
-  i: Integer;
-begin
-  for i := 0 to High(WlTextMimes) do
-    if M = WlTextMimes[i] then Exit(True);
-  Result := False;
-end;
+function WLIsTextMime ( const M : AnsiString ) : Boolean:
+    var
+        i : Integer
+    for i := 0 to High ( WlTextMimes ) do:
+        if M = WlTextMimes [ i ] then:
+            Exit ( True )
+    Result := False
 
-function WLClipFormatForMime(const MimeType: AnsiString;
-  const Formats: array of TClipboardFormat): TClipboardFormat;
-var
-  i: Integer;
-begin
-  Result := 0;
-  if WLIsTextMime(MimeType) then
-  begin
-    for i := 0 to High(Formats) do
-      if ClipboardFormatToMimeType(Formats[i]) = 'text/plain' then
-        Exit(Formats[i]);
-  end
-  else
-    for i := 0 to High(Formats) do
-      if ClipboardFormatToMimeType(Formats[i]) = MimeType then
-        Exit(Formats[i]);
-end;
+function WLClipFormatForMime ( const MimeType : AnsiString ; const Formats : array of TClipboardFormat ) : TClipboardFormat:
+    var
+        i : Integer
+    Result := 0
+    if WLIsTextMime ( MimeType ) then:
+        for i := 0 to High ( Formats ) do:
+            if ClipboardFormatToMimeType ( Formats [ i ] ) = 'text/plain' then:
+                Exit ( Formats [ i ] )
+    else:
+        for i := 0 to High ( Formats ) do:
+            if ClipboardFormatToMimeType ( Formats [ i ] ) = MimeType then:
+                Exit ( Formats [ i ] )
 
 { wl_data_source.send fired -- a clipboard receiver picked our Mime
   type and is waiting for bytes on Fd. Resolve Mime back to a
@@ -97,345 +81,291 @@ end;
   fills a TStream), shovel the stream into the pipe, then close it.
   The source object survives the send: the same data may be requested
   multiple times for the same selection (different paste targets). }
-procedure TCDWidgetSet.WLClipSourceSend(Source: TWlDataSource;
-  const MimeType: AnsiString; Fd: cint);
-var
-  Stream: TMemoryStream;
-  FormatID: TClipboardFormat;
-  Buf: PByte;
-  Remaining, Sent: ssize_t;
-begin
-  if not Assigned(FWlClipCallback) then
-  begin
-    FpClose(Fd);
-    Exit;
-  end;
-  { Translate Mime back to a registered TClipboardFormat. We may have
+procedure TCDWidgetSet . WLClipSourceSend ( Source : TWlDataSource ; const MimeType : AnsiString ; Fd : cint ):
+    var
+        Stream : TMemoryStream
+        FormatID : TClipboardFormat
+        Buf : PByte
+        Remaining , Sent : ssize_t
+    if not Assigned ( FWlClipCallback ) then:
+        FpClose ( Fd )
+        Exit
+    { Translate Mime back to a registered TClipboardFormat. We may have
     offered 'text/plain' to LCL but advertised several text aliases on
     the wire (UTF8_STRING etc.); any of those should map back to the
     single registered text format. Non-text formats must match exactly. }
-  FormatID := WLClipFormatForMime(MimeType, FWlClipFormats);
-  Stream := TMemoryStream.Create;
-  try
-    if FormatID <> 0 then
-      FWlClipCallback(FormatID, Stream);
-    Stream.Position := 0;
-    Buf := PByte(Stream.Memory);
-    Remaining := Stream.Size;
-    while Remaining > 0 do
-    begin
-      Sent := FpWrite(Fd, Buf^, Remaining);
-      if Sent <= 0 then Break;       { receiver closed early or pipe error }
-      Inc(Buf, Sent);
-      Dec(Remaining, Sent);
-    end;
-  finally
-    Stream.Free;
-    FpClose(Fd);
-  end;
-end;
+    FormatID := WLClipFormatForMime ( MimeType , FWlClipFormats )
+    Stream := TMemoryStream . Create
+    try:
+        if FormatID <> 0 then:
+            FWlClipCallback ( FormatID , Stream )
+        Stream . Position := 0
+        Buf := PByte ( Stream . Memory )
+        Remaining := Stream . Size
+        while Remaining > 0 do:
+            Sent := FpWrite ( Fd , Buf ^ , Remaining )
+            if Sent <= 0 then:
+                Break
+            { receiver closed early or pipe error }
+            Inc ( Buf , Sent )
+            Dec ( Remaining , Sent )
+    finally:
+        Stream . Free
+        FpClose ( Fd )
 
-procedure TCDWidgetSet.WLClipSourceCancelled(Source: TWlDataSource);
-var
-  Callback: TClipboardRequestEvent;
-begin
-  { Server replaced our selection (another app called set_selection,
+procedure TCDWidgetSet . WLClipSourceCancelled ( Source : TWlDataSource ):
+    var
+        Callback : TClipboardRequestEvent
+    { Server replaced our selection (another app called set_selection,
     or we did). Drop our reference and destroy. If Source is already
     stale (we set a new selection and destroyed it ourselves), do
     nothing -- destroying twice triggers wl_display "invalid object". }
-  if FWlClipSource = Source then
-  begin
-    Callback := FWlClipCallback;
-    FWlClipSource := nil;
-    FWlClipCallback := nil;
-    SetLength(FWlClipFormats, 0);
-    if Assigned(Callback) then
-      Callback(0, nil);
-    Source.DestroyRequest;
-  end;
-end;
+    if FWlClipSource = Source then:
+        Callback := FWlClipCallback
+        FWlClipSource := nil
+        FWlClipCallback := nil
+        SetLength ( FWlClipFormats , 0 )
+        if Assigned ( Callback ) then:
+            Callback ( 0 , nil )
+        Source . DestroyRequest
 
-function TCDWidgetSet.ClipboardGetData(ClipboardType: TClipboardType;
-  FormatID: TClipboardFormat; Stream: TStream): Boolean;
-var
-  Mime: string;
-  Pipe: array[0..1] of cint;
-  i: Integer;
-  OwnFormatID: TClipboardFormat;
-begin
-  Result := False;
-  { Only the system clipboard maps to wl_data_device.selection.
+function TCDWidgetSet . ClipboardGetData ( ClipboardType : TClipboardType ; FormatID : TClipboardFormat ; Stream : TStream ) : Boolean:
+    var
+        Mime : string
+        Pipe : array [ 0 .. 1 ] of cint
+        i : Integer
+        OwnFormatID : TClipboardFormat
+    Result := False
+    { Only the system clipboard maps to wl_data_device.selection.
     Primary selection would need zwp_primary_selection_v1 (separate
     protocol); we return False for that. ctSecondarySelection has no
     Wayland equivalent. }
-  if ClipboardType <> ctClipboard then Exit;
-  if (FWlDataDevice = nil) or (FWlDataDevice.CurrentSelection = nil) then Exit;
+    if ClipboardType <> ctClipboard then:
+        Exit
+    if ( FWlDataDevice = nil ) or ( FWlDataDevice . CurrentSelection = nil ) then:
+        Exit
 
-  Mime := ClipboardFormatToMimeType(FormatID);
-  if Mime = '' then Exit;
-  { Receiver-side mime negotiation. For text/plain, walk our synonym
+    Mime := ClipboardFormatToMimeType ( FormatID )
+    if Mime = '' then:
+        Exit
+    { Receiver-side mime negotiation. For text/plain, walk our synonym
     list in priority order (UTF-8 variants first) and use whichever
     the offer advertises -- other apps rarely advertise bare 'text/plain'.
     For non-text formats, require exact match. }
-  if Mime = 'text/plain' then
-  begin
-    Mime := '';
-    for i := 0 to High(WlTextMimes) do
-      if FWlDataDevice.CurrentSelection.MimeTypes.IndexOf(WlTextMimes[i]) >= 0 then
-      begin
-        Mime := WlTextMimes[i];
-        Break;
-      end;
-    if Mime = '' then Exit;
-  end
-  else
-    if FWlDataDevice.CurrentSelection.MimeTypes.IndexOf(Mime) < 0 then Exit;
+    if Mime = 'text/plain' then:
+        Mime := ''
+        for i := 0 to High ( WlTextMimes ) do:
+            if FWlDataDevice . CurrentSelection . MimeTypes . IndexOf ( WlTextMimes [ i ] ) >= 0 then:
+                Mime := WlTextMimes [ i ]
+                Break
+        if Mime = '' then:
+            Exit
+    else if FWlDataDevice . CurrentSelection . MimeTypes . IndexOf ( Mime ) < 0 then:
+        Exit
 
-  { If the selection is ours, serve it directly. Asking the compositor
+    { If the selection is ours, serve it directly. Asking the compositor
     for our own offer can deadlock: receive() queues a wl_data_source.send
     event on this same connection, but the synchronous pipe read below
     would block before the event can be dispatched. }
-  if (FWlClipSource <> nil) and Assigned(FWlClipCallback) then
-  begin
-    OwnFormatID := WLClipFormatForMime(Mime, FWlClipFormats);
-    if OwnFormatID <> 0 then
-    begin
-      FWlClipCallback(OwnFormatID, Stream);
-      Result := True;
-      Exit;
-    end;
-  end;
+    if ( FWlClipSource <> nil ) and Assigned ( FWlClipCallback ) then:
+        OwnFormatID := WLClipFormatForMime ( Mime , FWlClipFormats )
+        if OwnFormatID <> 0 then:
+            FWlClipCallback ( OwnFormatID , Stream )
+            Result := True
+            Exit
 
-  { Open a pipe; write end goes to the compositor via SCM_RIGHTS, we
+    { Open a pipe; write end goes to the compositor via SCM_RIGHTS, we
     read from the read end. The compositor writes the bytes and
     closes its end -- we get EOF when done. }
-  if FpPipe(Pipe) <> 0 then Exit;
+    if FpPipe ( Pipe ) <> 0 then:
+        Exit
 
-  FWlDataDevice.CurrentSelection.Receive(Mime, Pipe[1]);
-  FWlDisplay.Connection.Flush;
-  FpClose(Pipe[1]);  { our copy of the write end -- we don't write }
-  WLDrainFdIntoStream(Pipe[0], Stream);
-  Result := True;
-end;
+    FWlDataDevice . CurrentSelection . Receive ( Mime , Pipe [ 1 ] )
+    FWlDisplay . Connection . Flush
+    FpClose ( Pipe [ 1 ] )
+    { our copy of the write end -- we don't write }
+    WLDrainFdIntoStream ( Pipe [ 0 ] , Stream )
+    Result := True
 
-function TCDWidgetSet.ClipboardGetOwnerShip(ClipboardType: TClipboardType;
-  OnRequestProc: TClipboardRequestEvent; FormatCount: Integer;
-  Formats: PClipboardFormat): Boolean;
-var
-  i, j: Integer;
-  Mime: string;
-begin
-  Result := False;
-  if ClipboardType <> ctClipboard then Exit;
-  if (FWlDataDeviceManager = nil) or (FWlDataDevice = nil) then Exit;
+function TCDWidgetSet . ClipboardGetOwnerShip ( ClipboardType : TClipboardType ; OnRequestProc : TClipboardRequestEvent ; FormatCount : Integer ; Formats : PClipboardFormat ) : Boolean:
+    var
+        i , j : Integer
+        Mime : string
+    Result := False
+    if ClipboardType <> ctClipboard then:
+        Exit
+    if ( FWlDataDeviceManager = nil ) or ( FWlDataDevice = nil ) then:
+        Exit
 
-  { Replace any previous source. Calling set_selection with a new
+    { Replace any previous source. Calling set_selection with a new
     source automatically cancels the old one; the cancelled event will
     arrive asynchronously and our handler will tidy up. }
-  if FWlClipSource <> nil then
-  begin
-    FWlClipSource.DestroyRequest;
-    FWlClipSource := nil;
-  end;
+    if FWlClipSource <> nil then:
+        FWlClipSource . DestroyRequest
+        FWlClipSource := nil
 
-  if FormatCount = 0 then
-  begin
-    { OnRequestProc=nil and FormatCount=0 is the LCL "release ownership"
+    if FormatCount = 0 then:
+        { OnRequestProc=nil and FormatCount=0 is the LCL "release ownership"
       idiom. Honour it by clearing the selection. }
-    FWlDataDevice.SetSelection(nil, FWlLastInputSerial);
-    FWlDisplay.Connection.Flush;
-    FWlClipCallback := nil;
-    SetLength(FWlClipFormats, 0);
-    Result := True;
-    Exit;
-  end;
+        FWlDataDevice . SetSelection ( nil , FWlLastInputSerial )
+        FWlDisplay . Connection . Flush
+        FWlClipCallback := nil
+        SetLength ( FWlClipFormats , 0 )
+        Result := True
+        Exit
 
-  FWlClipCallback := OnRequestProc;
-  SetLength(FWlClipFormats, FormatCount);
-  for i := 0 to FormatCount - 1 do
-    FWlClipFormats[i] := Formats[i];
+    FWlClipCallback := OnRequestProc
+    SetLength ( FWlClipFormats , FormatCount )
+    for i := 0 to FormatCount - 1 do:
+        FWlClipFormats [ i ] := Formats [ i ]
 
-  FWlClipSource := FWlDataDeviceManager.CreateDataSource;
-  FWlClipSource.OnSend      := @WLClipSourceSend;
-  FWlClipSource.OnCancelled := @WLClipSourceCancelled;
-  for i := 0 to FormatCount - 1 do
-  begin
-    Mime := ClipboardFormatToMimeType(Formats[i]);
-    { For text, advertise every synonym so other apps (which usually
+    FWlClipSource := FWlDataDeviceManager . CreateDataSource
+    FWlClipSource . OnSend := @ WLClipSourceSend
+    FWlClipSource . OnCancelled := @ WLClipSourceCancelled
+    for i := 0 to FormatCount - 1 do:
+        Mime := ClipboardFormatToMimeType ( Formats [ i ] )
+        { For text, advertise every synonym so other apps (which usually
       ask for text/plain;charset=utf-8 or UTF8_STRING, not bare
       text/plain) can paste from us. WLClipSourceSend maps any of
       these back to our single registered text/plain format. }
-    if Mime = 'text/plain' then
-      for j := 0 to High(WlTextMimes) do
-        FWlClipSource.Offer(WlTextMimes[j])
-    else
-      FWlClipSource.Offer(Mime);
-  end;
+        if Mime = 'text/plain' then:
+            for j := 0 to High ( WlTextMimes ) do:
+                FWlClipSource . Offer ( WlTextMimes [ j ] )
+        else:
+            FWlClipSource . Offer ( Mime )
 
-  FWlDataDevice.SetSelection(FWlClipSource, FWlLastInputSerial);
-  FWlDisplay.Connection.Flush;
-  Result := True;
-end;
+    FWlDataDevice . SetSelection ( FWlClipSource , FWlLastInputSerial )
+    FWlDisplay . Connection . Flush
+    Result := True
 
 { Run fc-match with a format that prints the matched font file and return
   its trimmed stdout. Use fontconfig here so pattern matching follows
   fontconfig configuration, aliases and substitutions. }
 
-function CDWLFcMatch(const Pattern: string): string;
-var
-  P: TProcess;
-  Buf: array[0..1023] of AnsiChar;
-  N: LongInt;
-  S: AnsiString;
-begin
-  Result := '';
-  P := TProcess.Create(nil);
-  try
-    try
-      P.Executable := 'fc-match';
-      P.Parameters.Add('-f');
-      P.Parameters.Add('%{file}');
-      P.Parameters.Add(Pattern);
-      P.Options := [poWaitOnExit, poUsePipes, poStderrToOutPut];
-      P.Execute;
-      S := '';
-      while True do
-      begin
-        N := P.Output.Read(Buf, SizeOf(Buf));
-        if N <= 0 then Break;
-        SetString(Result, PAnsiChar(@Buf[0]), N);
-        S := S + Result;
-      end;
-      Result := Trim(S);
-      if (P.ExitStatus <> 0) or (not FileExists(Result)) then
-        Result := '';
-    except
-      Result := '';   { fc-match not on PATH or any other failure -- skip. }
-    end;
-  finally
-    P.Free;
-  end;
-end;
+function CDWLFcMatch ( const Pattern : string ) : string:
+    var
+        P : TProcess
+        Buf : array [ 0 .. 1023 ] of AnsiChar
+        N : LongInt
+        S : AnsiString
+    Result := ''
+    P := TProcess . Create ( nil )
+    try:
+        try:
+            P . Executable := 'fc-match'
+            P . Parameters . Add ( '-f' )
+            P . Parameters . Add ( '%{file}' )
+            P . Parameters . Add ( Pattern )
+            P . Options := [ poWaitOnExit , poUsePipes , poStderrToOutPut ]
+            P . Execute
+            S := ''
+            while True do:
+                N := P . Output . Read ( Buf , SizeOf ( Buf ) )
+                if N <= 0 then:
+                    Break
+                SetString ( Result , PAnsiChar ( @ Buf [ 0 ] ) , N )
+                S := S + Result
+            Result := Trim ( S )
+            if ( P . ExitStatus <> 0 ) or ( not FileExists ( Result ) ) then:
+                Result := ''
+        except:
+            Result := ''
+    { fc-match not on PATH or any other failure -- skip. }
+    finally:
+        P . Free
 
-function CDWLFindAnyFont: string;
-begin
-  Result := CDWLFcMatch('sans-serif');
-  if Result = '' then
-    Result := CDWLFcMatch('sans');
-  if Result = '' then
-    Result := CDWLFcMatch('');   { fontconfig's "any font" }
-end;
+function CDWLFindAnyFont : string:
+    Result := CDWLFcMatch ( 'sans-serif' )
+    if Result = '' then:
+        Result := CDWLFcMatch ( 'sans' )
+    if Result = '' then:
+        Result := CDWLFcMatch ( '' )
+    { fontconfig's "any font" }
 
 var
-  CDWLCachedFontPath: string = '';
-  CDWLFontPathSearched: Boolean = False;
-  CDWLFamilyCache: TStringList = nil;   { family name -> resolved .ttf path }
+    CDWLCachedFontPath : string = ''
+    CDWLFontPathSearched : Boolean = False
+    CDWLFamilyCache : TStringList = nil
+    { family name -> resolved .ttf path }
 
-procedure TCDWidgetSet.BackendListFontPaths(var AFontPaths: TStringList;
-  var AFontList: THashedStringList);
-const
-  Candidates: array[0..7] of string = (
-    '/run/current-system/profile/share/fonts',
-    '/run/current-system/profile/share/fonts/truetype',
-    '/usr/share/fonts',
-    '/usr/share/fonts/truetype',
-    '/usr/share/fonts/TTF',
-    '/usr/share/fonts/dejavu',
-    '/usr/share/fonts/liberation',
-    '/usr/share/fonts/opentype'
-  );
-var
-  i: Integer;
-begin
-  { FIXME: A real implementation would parse fontconfig to get the
+procedure TCDWidgetSet . BackendListFontPaths ( var AFontPaths : TStringList ; var AFontList : THashedStringList ):
+    const
+        Candidates : array [ 0 .. 7 ] of string = ( '/run/current-system/profile/share/fonts' , '/run/current-system/profile/share/fonts/truetype' , '/usr/share/fonts' , '/usr/share/fonts/truetype' , '/usr/share/fonts/TTF' , '/usr/share/fonts/dejavu' , '/usr/share/fonts/liberation' , '/usr/share/fonts/opentype' )
+    var
+        i : Integer
+    { FIXME: A real implementation would parse fontconfig to get the
     full search path AND would map font family names -> file paths
     (so that requesting "Liberation Sans" returns the right TTF).
     For now we register the standard locations as paths to scan;
     BackendGetFontPath does the actual file pick. }
-  for i := 0 to High(Candidates) do
-    if DirectoryExists(Candidates[i]) then
-      AFontPaths.Add(IncludeTrailingPathDelimiter(Candidates[i]));
-end;
+    for i := 0 to High ( Candidates ) do:
+        if DirectoryExists ( Candidates [ i ] ) then:
+            AFontPaths . Add ( IncludeTrailingPathDelimiter ( Candidates [ i ] ) )
 
-function TCDWidgetSet.BackendGetFontPath(const LogFont: TLogFont;
-  const LongFontName: string): string;
-var
-  Family: string;
-  Idx: Integer;
-begin
-  { Resolve the requested family name through fc-match so that e.g.
+function TCDWidgetSet . BackendGetFontPath ( const LogFont : TLogFont ; const LongFontName : string ) : string:
+    var
+        Family : string
+        Idx : Integer
+    { Resolve the requested family name through fc-match so that e.g.
     "Noto Sans CJK JP" actually picks the CJK .otf rather than
     falling back to a system sans-serif that may render hiragana /
     kanji as tofu. Empty / unknown families fall
     back to whatever fontconfig's "sans-serif" alias resolves to.
     Results are cached per family to keep the per-redraw cost a
     string lookup, not a child process. }
-  Family := LongFontName;
-  if Family = '' then
-    Family := LogFont.lfFaceName;
-  if Family = 'default' then
-    Family := '';
+    Family := LongFontName
+    if Family = '' then:
+        Family := LogFont . lfFaceName
+    if Family = 'default' then:
+        Family := ''
 
-  if CDWLFamilyCache = nil then
-    CDWLFamilyCache := TStringList.Create;
-  Idx := CDWLFamilyCache.IndexOfName(Family);
-  if Idx >= 0 then
-  begin
-    Result := CDWLFamilyCache.ValueFromIndex[Idx];
-    Exit;
-  end;
+    if CDWLFamilyCache = nil then:
+        CDWLFamilyCache := TStringList . Create
+    Idx := CDWLFamilyCache . IndexOfName ( Family )
+    if Idx >= 0 then:
+        Result := CDWLFamilyCache . ValueFromIndex [ Idx ]
+        Exit
 
-  { FPC's pure-Pascal freetype reader only opens plain .ttf -- it fails
+    { FPC's pure-Pascal freetype reader only opens plain .ttf -- it fails
     on .otf (CFF outlines) and .ttc (font collections), even though
     fontconfig will happily return either as a "best match". Constrain
     the query to TrueType so we don't get back a file we can't load. }
-  if Family <> '' then
-  begin
-    Result := CDWLFcMatch(Family + ':fontformat=TrueType');
-    if (Result = '') or (LowerCase(ExtractFileExt(Result)) <> '.ttf') then
-      Result := '';
-  end
-  else
-    Result := '';
+    if Family <> '' then:
+        Result := CDWLFcMatch ( Family + ':fontformat=TrueType' )
+        if ( Result = '' ) or ( LowerCase ( ExtractFileExt ( Result ) ) <> '.ttf' ) then:
+            Result := ''
+    else:
+        Result := ''
 
-  if Result = '' then
-  begin
-    if not CDWLFontPathSearched then
-    begin
-      CDWLCachedFontPath := CDWLFindAnyFont;
-      CDWLFontPathSearched := True;
-      if CDWLCachedFontPath = '' then
-        DebugLn('[WL BackendGetFontPath] no .ttf font found in any standard location')
-      else
-        DebugLn('[WL BackendGetFontPath] fallback ' + CDWLCachedFontPath);
-    end;
-    Result := CDWLCachedFontPath;
-  end;
-  CDWLFamilyCache.Add(Family + '=' + Result);
-end;
+    if Result = '' then:
+        if not CDWLFontPathSearched then:
+            CDWLCachedFontPath := CDWLFindAnyFont
+            CDWLFontPathSearched := True
+            if CDWLCachedFontPath = '' then:
+                DebugLn ( '[WL BackendGetFontPath] no .ttf font found in any standard location' )
+            else:
+                DebugLn ( '[WL BackendGetFontPath] fallback ' + CDWLCachedFontPath )
+        Result := CDWLCachedFontPath
+    CDWLFamilyCache . Add ( Family + '=' + Result )
 
-function TCDWidgetSet.EnumFontFamiliesEx(DC: HDC; lpLogFont: PLogFont;
-  Callback: FontEnumExProc; Lparam: LParam; Flags: dword): longint;
-begin
-  { FIXME: no font enumeration; needs fontconfig. }
-  Result := 0;
-end;
+function TCDWidgetSet . EnumFontFamiliesEx ( DC : HDC ; lpLogFont : PLogFont ; Callback : FontEnumExProc ; Lparam : LParam ; Flags : dword ) : longint:
+    { FIXME: no font enumeration; needs fontconfig. }
+    Result := 0
 
-function TCDWidgetSet.BackendGetClientBounds(handle: HWND; var ARect: TRect): Boolean;
-var
-  WI: TWaylandWindowInfo;
-begin
-  Result := False;
-  if handle = 0 then Exit;
-  WI := TWaylandWindowInfo(handle);
-  if WI.LCLForm = nil then Exit;
-  ARect := Bounds(0, 0, WI.LCLForm.Width, WI.LCLForm.Height);
-  Result := True;
-end;
+function TCDWidgetSet . BackendGetClientBounds ( handle : HWND ; var ARect : TRect ) : Boolean:
+    var
+        WI : TWaylandWindowInfo
+    Result := False
+    if handle = 0 then:
+        Exit
+    WI := TWaylandWindowInfo ( handle )
+    if WI . LCLForm = nil then:
+        Exit
+    ARect := Bounds ( 0 , 0 , WI . LCLForm . Width , WI . LCLForm . Height )
+    Result := True
 
-function TCDWidgetSet.GetCursorPos(var lpPoint: TPoint): Boolean;
-begin
-  { Wayland refuses to expose absolute screen coordinates, so the
+function TCDWidgetSet . GetCursorPos ( var lpPoint : TPoint ) : Boolean:
+    { Wayland refuses to expose absolute screen coordinates, so the
     "cursor pos" we report here matches our ClientToScreen pseudo-
     convention: surface-local-of-the-pointer-focused window, which for
     a single-toplevel app collapses to form-local. The LCL hint
@@ -444,14 +374,12 @@ begin
     TControl.Hint was effectively inactive. FindControlAtPosition,
     ScreenToClient etc. round-trip through the same pseudo-convention,
     so the reported position resolves back to the right control. }
-  lpPoint.X := FWlPointerX;
-  lpPoint.Y := FWlPointerY;
-  Result := FWlPointerFocus <> nil;
-end;
+    lpPoint . X := FWlPointerX
+    lpPoint . Y := FWlPointerY
+    Result := FWlPointerFocus <> nil
 
-function TCDWidgetSet.WindowFromPoint(APoint: TPoint): HWND;
-begin
-  { LCL hint/current-mouse lookup goes through FindLCLWindow ->
+function TCDWidgetSet . WindowFromPoint ( APoint : TPoint ) : HWND:
+    { LCL hint/current-mouse lookup goes through FindLCLWindow ->
     WindowFromPoint. Wayland does not expose absolute window positions
     or compositor hit-testing, so this backend cannot answer arbitrary
     screen points. It can answer the current-pointer case: GetCursorPos
@@ -459,200 +387,197 @@ begin
     wl_pointer.enter/leave tells us which surface owns that position.
     LCL hint/current-mouse paths use that exact point; return 0 for any
     other APoint rather than pretending we can hit-test it. }
-  if (FWlPointerFocus <> nil)
-     and (APoint.X = FWlPointerX)
-     and (APoint.Y = FWlPointerY) then
-    Result := HWND(FWlPointerFocus)
-  else
-    Result := 0;
-end;
+    if ( FWlPointerFocus <> nil ) and ( APoint . X = FWlPointerX ) and ( APoint . Y = FWlPointerY ) then:
+        Result := HWND ( FWlPointerFocus )
+    else:
+        Result := 0
 
 { Pick the "primary" output -- there's no Wayland concept of a primary
   monitor (compositor's job, not ours). First-advertised is the only
   deterministic proxy available to the client. Returns nil if no
   output is bound yet (very early startup, or a headless compositor). }
-function TCDWidgetSet.WLPrimaryOutput: TWaylandOutput;
-begin
-  Result := nil;
-  if (FWlOutputs = nil) or (FWlOutputs.Count = 0) then Exit;
-  Result := TWaylandOutput(FWlOutputs[0]);
-  { mode hasn't arrived yet -- treat as not-ready and let the caller fall
+function TCDWidgetSet . WLPrimaryOutput : TWaylandOutput:
+    Result := nil
+    if ( FWlOutputs = nil ) or ( FWlOutputs . Count = 0 ) then:
+        Exit
+    Result := TWaylandOutput ( FWlOutputs [ 0 ] )
+    { mode hasn't arrived yet -- treat as not-ready and let the caller fall
     back. Happens in the tiny window between bind and the first done event. }
-  if (Result.CurrentWidthPx <= 0) or (Result.CurrentHeightPx <= 0) then
-    Result := nil;
-end;
+    if ( Result . CurrentWidthPx <= 0 ) or ( Result . CurrentHeightPx <= 0 ) then:
+        Result := nil
 
-function TCDWidgetSet.GetDeviceCaps(DC: HDC; Index: Integer): Integer;
-var
-  Out_: TWaylandOutput;
-begin
-  Out_ := WLPrimaryOutput;
-  case Index of
-    HORZRES:
-      if Out_ <> nil then Result := Out_.CurrentWidthPx  else Result := 1024;
-    VERTRES:
-      if Out_ <> nil then Result := Out_.CurrentHeightPx else Result := 1024;
-    HORZSIZE:
-      if (Out_ <> nil) and (Out_.PhysicalWidthMm > 0)
-        then Result := Out_.PhysicalWidthMm else Result := 0;
-    VERTSIZE:
-      if (Out_ <> nil) and (Out_.PhysicalHeightMm > 0)
-        then Result := Out_.PhysicalHeightMm else Result := 0;
-    LOGPIXELSX, LOGPIXELSY:
-      { Wayland output scale is tracked, but this backend does not
+function TCDWidgetSet . GetDeviceCaps ( DC : HDC ; Index : Integer ) : Integer:
+    var
+        Out_ : TWaylandOutput
+    Out_ := WLPrimaryOutput
+    case Index of:
+        HORZRES:
+            if Out_ <> nil then:
+                Result := Out_ . CurrentWidthPx
+            else:
+                Result := 1024
+        VERTRES:
+            if Out_ <> nil then:
+                Result := Out_ . CurrentHeightPx
+            else:
+                Result := 1024
+        HORZSIZE:
+            if ( Out_ <> nil ) and ( Out_ . PhysicalWidthMm > 0 ) then:
+                Result := Out_ . PhysicalWidthMm
+            else:
+                Result := 0
+        VERTSIZE:
+            if ( Out_ <> nil ) and ( Out_ . PhysicalHeightMm > 0 ) then:
+                Result := Out_ . PhysicalHeightMm
+            else:
+                Result := 0
+        LOGPIXELSX , LOGPIXELSY:
+            { Wayland output scale is tracked, but this backend does not
         expose it as LCL DPI yet. Report the LCL baseline DPI until
         buffer scale, drawing scale and layout scale are wired together. }
-      Result := 96;
-    BITSPIXEL:
-      Result := 32;        { we always render to ARGB32 buffers }
-    PLANES:
-      Result := 1;
-    NUMCOLORS:
-      Result := -1;        { Win32 returns -1 for >256-color displays }
-  else
-    Result := 0;
-  end;
-end;
+            Result := 96
+        BITSPIXEL:
+            Result := 32
+        { we always render to ARGB32 buffers }
+        PLANES:
+            Result := 1
+        NUMCOLORS:
+            Result := - 1
+        { Win32 returns -1 for >256-color displays }
+        else:
+            Result := 0
 
-function TCDWidgetSet.GetKeyState(nVirtKey: Integer): Smallint;
-begin
-  { Win32 convention: high bit (0x8000) set if the key is currently
+function TCDWidgetSet . GetKeyState ( nVirtKey : Integer ) : Smallint:
+    { Win32 convention: high bit (0x8000) set if the key is currently
     physically down, low bit (0x0001) set when a toggle key is on.
     We populate these from wl_keyboard.modifiers (ModsDepressed for
     held, ModsLocked for toggled). Keys we don't track (most
     non-modifier keys, plus Scroll Lock, which doesn't have a
     universally-fixed XKB bit) return 0. }
-  Result := 0;
-  case nVirtKey of
-    VK_SHIFT, VK_LSHIFT, VK_RSHIFT:
-      if FWlShiftHeld then Result := SmallInt($8000);
-    VK_CONTROL, VK_LCONTROL, VK_RCONTROL:
-      if FWlCtrlHeld  then Result := SmallInt($8000);
-    VK_MENU, VK_LMENU, VK_RMENU:           { Alt }
-      if FWlAltHeld   then Result := SmallInt($8000);
-    VK_CAPITAL:
-      if FWlCapsLocked then Result := 1;
-    VK_NUMLOCK:
-      if FWlNumLocked  then Result := 1;
-  end;
-end;
+    Result := 0
+    case nVirtKey of:
+        VK_SHIFT , VK_LSHIFT , VK_RSHIFT:
+            if FWlShiftHeld then:
+                Result := SmallInt ( $8000 )
+        VK_CONTROL , VK_LCONTROL , VK_RCONTROL:
+            if FWlCtrlHeld then:
+                Result := SmallInt ( $8000 )
+        VK_MENU , VK_LMENU , VK_RMENU:
+            { Alt }
+            if FWlAltHeld then:
+                Result := SmallInt ( $8000 )
+        VK_CAPITAL:
+            if FWlCapsLocked then:
+                Result := 1
+        VK_NUMLOCK:
+            if FWlNumLocked then:
+                Result := 1
 
-function TCDWidgetSet.GetSystemMetrics(nIndex: Integer): Integer;
-var
-  Out_: TWaylandOutput;
-  i: Integer;
-  MaxR, MaxB, R, B: LongInt;
-begin
-  { Border / caption / menu metrics stay zero because Wayland clients
+function TCDWidgetSet . GetSystemMetrics ( nIndex : Integer ) : Integer:
+    var
+        Out_ : TWaylandOutput
+        i : Integer
+        MaxR , MaxB , R , B : LongInt
+    { Border / caption / menu metrics stay zero because Wayland clients
     draw their own decorations (CSD) and we don't draw any decoration
     yet -- when SetBorderIcons / decorations land here, plug in real
     values then. }
-  Result := 0;
-  case nIndex of
-    SM_CXSCREEN, SM_CXFULLSCREEN:
-      begin
-        Out_ := WLPrimaryOutput;
-        if Out_ <> nil then Result := Out_.CurrentWidthPx else Result := 1024;
-      end;
-    SM_CYSCREEN, SM_CYFULLSCREEN:
-      begin
-        Out_ := WLPrimaryOutput;
-        if Out_ <> nil then Result := Out_.CurrentHeightPx else Result := 1024;
-      end;
-    SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN:
-      begin
-        { Bounding box across every output. Wayland places each output at
+    Result := 0
+    case nIndex of:
+        SM_CXSCREEN , SM_CXFULLSCREEN:
+            Out_ := WLPrimaryOutput
+            if Out_ <> nil then:
+                Result := Out_ . CurrentWidthPx
+            else:
+                Result := 1024
+        SM_CYSCREEN , SM_CYFULLSCREEN:
+            Out_ := WLPrimaryOutput
+            if Out_ <> nil then:
+                Result := Out_ . CurrentHeightPx
+            else:
+                Result := 1024
+        SM_CXVIRTUALSCREEN , SM_CYVIRTUALSCREEN:
+            { Bounding box across every output. Wayland places each output at
           a compositor-chosen origin (XPos, YPos); the right/bottom edge
           is XPos + Width / YPos + Height. The virtual screen is the union. }
-        if (FWlOutputs = nil) or (FWlOutputs.Count = 0) then
-        begin
-          Result := 1024;
-          Exit;
-        end;
-        MaxR := 0; MaxB := 0;
-        for i := 0 to FWlOutputs.Count - 1 do
-        begin
-          Out_ := TWaylandOutput(FWlOutputs[i]);
-          if (Out_.CurrentWidthPx <= 0) or (Out_.CurrentHeightPx <= 0) then Continue;
-          R := Out_.XPos + Out_.CurrentWidthPx;
-          B := Out_.YPos + Out_.CurrentHeightPx;
-          if R > MaxR then MaxR := R;
-          if B > MaxB then MaxB := B;
-        end;
-        if nIndex = SM_CXVIRTUALSCREEN then Result := MaxR else Result := MaxB;
-      end;
-    SM_CMONITORS:
-      if FWlOutputs <> nil then Result := FWlOutputs.Count else Result := 1;
-    { Scrollbar thickness -- referenced by TCustomScrollBar's preferred
+            if ( FWlOutputs = nil ) or ( FWlOutputs . Count = 0 ) then:
+                Result := 1024
+                Exit
+            MaxR := 0
+            MaxB := 0
+            for i := 0 to FWlOutputs . Count - 1 do:
+                Out_ := TWaylandOutput ( FWlOutputs [ i ] )
+                if ( Out_ . CurrentWidthPx <= 0 ) or ( Out_ . CurrentHeightPx <= 0 ) then:
+                    Continue
+                R := Out_ . XPos + Out_ . CurrentWidthPx
+                B := Out_ . YPos + Out_ . CurrentHeightPx
+                if R > MaxR then:
+                    MaxR := R
+                if B > MaxB then:
+                    MaxB := B
+            if nIndex = SM_CXVIRTUALSCREEN then:
+                Result := MaxR
+            else:
+                Result := MaxB
+        SM_CMONITORS:
+            if FWlOutputs <> nil then:
+                Result := FWlOutputs . Count
+            else:
+                Result := 1
+        { Scrollbar thickness -- referenced by TCustomScrollBar's preferred
       size (CalculatePreferredSize at scrollbar.inc:142) and by TCDScrollBars
       when sizing the per-control overlay bars. Native backends derive this
       from the OS theme; pick a Win2k-ish default that matches what
       TCDDrawerCommon.DrawScrollBar paints. }
-    SM_CXVSCROLL, SM_CYVSCROLL,
-    SM_CXHSCROLL, SM_CYHSCROLL:
-      Result := 16;
-  end;
-end;
+        SM_CXVSCROLL , SM_CYVSCROLL , SM_CXHSCROLL , SM_CYHSCROLL:
+            Result := 16
 
-function TCDWidgetSet.BackendGetWindowRelativePosition(Handle: hwnd;
-  var Left, Top: Integer): boolean;
-begin
-  { Wayland clients can't query their own surface position. Report the
+function TCDWidgetSet . BackendGetWindowRelativePosition ( Handle : hwnd ; var Left , Top : Integer ) : boolean:
+    { Wayland clients can't query their own surface position. Report the
     form-local origin; cross-window/screen-relative math is deliberately
     unavailable to normal clients. }
-  Left := 0;
-  Top  := 0;
-  Result := True;
-end;
+    Left := 0
+    Top := 0
+    Result := True
 
-function TCDWidgetSet.BackendGetWindowSize(Handle: hwnd;
-  var Width, Height: Integer): boolean;
-var
-  WI: TWaylandWindowInfo;
-begin
-  Result := False;
-  if Handle = 0 then Exit;
-  WI := TWaylandWindowInfo(Handle);
-  if WI.LCLForm = nil then Exit;
-  Width  := WI.LCLForm.Width;
-  Height := WI.LCLForm.Height;
-  Result := True;
-end;
+function TCDWidgetSet . BackendGetWindowSize ( Handle : hwnd ; var Width , Height : Integer ) : boolean:
+    var
+        WI : TWaylandWindowInfo
+    Result := False
+    if Handle = 0 then:
+        Exit
+    WI := TWaylandWindowInfo ( Handle )
+    if WI . LCLForm = nil then:
+        Exit
+    Width := WI . LCLForm . Width
+    Height := WI . LCLForm . Height
+    Result := True
 
-function TCDWidgetSet.BackendInvalidateRect(aHandle: HWND; Rect: pRect;
-  bErase: Boolean): Boolean;
-var
-  WI: TWaylandWindowInfo;
-begin
-  { TODO: optimization. This invalidates the whole window regardless of
+function TCDWidgetSet . BackendInvalidateRect ( aHandle : HWND ; Rect : pRect ; bErase : Boolean ) : Boolean:
+    var
+        WI : TWaylandWindowInfo
+    { TODO: optimization. This invalidates the whole window regardless of
     Rect; accumulate per-region damage and pass it to
     wl_surface.damage_buffer. }
-  Result := False;
-  if aHandle = 0 then Exit;
-  WI := TWaylandWindowInfo(aHandle);
-  WI.PendingDraw := True;
-  Result := True;
-end;
+    Result := False
+    if aHandle = 0 then:
+        Exit
+    WI := TWaylandWindowInfo ( aHandle )
+    WI . PendingDraw := True
+    Result := True
 
-function TCDWidgetSet.MessageBox(hWnd: HWND; lpText, lpCaption: PChar;
-  uType: Cardinal): integer;
-begin
-  { Use the widgetset-independent LCL message box. It creates an LCL
+function TCDWidgetSet . MessageBox ( hWnd : HWND ; lpText , lpCaption : PChar ; uType : Cardinal ) : integer:
+    { Use the widgetset-independent LCL message box. It creates an LCL
     modal dialog instead of relying on a compositor/native toolkit API. }
-  Result := DefaultMessageBox(lpText, lpCaption, uType);
-end;
+    Result := DefaultMessageBox ( lpText , lpCaption , uType )
 
-function TCDWidgetSet.BackendSetFocus(hWnd: HWND): HWND;
-begin
-  { TODO: wire xdg_activation_v1 if/when the LCL can provide an
+function TCDWidgetSet . BackendSetFocus ( hWnd : HWND ) : HWND:
+    { TODO: wire xdg_activation_v1 if/when the LCL can provide an
     activation token from recent user input. Arbitrary focus stealing is
     intentionally not available on Wayland. }
-  Result := 0;
-end;
+    Result := 0
 
-function TCDWidgetSet.ScreenToClient(Handle: HWND; var P: TPoint): Integer;
-begin
-  { See ClientToScreen: normal Wayland clients don't know their own
+function TCDWidgetSet . ScreenToClient ( Handle : HWND ; var P : TPoint ) : Integer:
+    { See ClientToScreen: normal Wayland clients don't know their own
     screen origin, so this inverse transform is unavailable. }
-  Result := 0;
-end;
+    Result := 0

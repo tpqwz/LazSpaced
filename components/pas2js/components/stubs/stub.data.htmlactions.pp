@@ -1,247 +1,203 @@
-unit Stub.Data.HTMLActions;
+unit Stub . Data . HTMLActions
 
 {$mode ObjFPC}
 {$H+}
 
 interface
 
-uses sysutils, classes, Stub.HTMLActions, db;
+uses sysutils , classes , Stub . HTMLActions , db
 
-Type
-  TDBCustomHTMLElementAction = Class;
-  TDBCustomHTMLInputElementAction = Class;
-  TDBCustomHTMLButtonElementAction = Class;
+type
+    TDBCustomHTMLElementAction = Class
+    TDBCustomHTMLInputElementAction = Class
+    TDBCustomHTMLButtonElementAction = Class
 
-  { THTMLActionDataLink }
+    { THTMLActionDataLink }
 
-  THTMLActionDataLink = class(TDataLink)
-  private
-    FFieldName: string;
-    FAction : TDBCustomHTMLElementAction;
-    procedure SetFieldName(AValue: string);
-  public
-    constructor Create(aAction : TDBCustomHTMLElementAction);
-    property FieldName: string read FFieldName write SetFieldName;
-  end;
+    THTMLActionDataLink = class ( TDataLink ):
+        private
+        FFieldName : string
+        FAction : TDBCustomHTMLElementAction
+        procedure SetFieldName ( AValue : string )
+        public
+        constructor Create ( aAction : TDBCustomHTMLElementAction )
+        property FieldName : string read FFieldName write SetFieldName
 
-  TFieldTextData = Record
-    Field : TField;
-    Value : String;
-  end;
+    TFieldTextData = Record:
+        Field : TField
+        Value : String
 
-  TGetFieldTextEvent = procedure(Sender : TObject; var aData : TFieldTextData) of object;
+    TGetFieldTextEvent = procedure ( Sender : TObject ; var aData : TFieldTextData ) of object
 
-  { TDBCustomHTMLInputElementAction }
+    { TDBCustomHTMLInputElementAction }
 
-  { TDBHTMLCustomElementAction }
+    { TDBHTMLCustomElementAction }
 
-  TDBCustomHTMLElementAction = class(THTMLCustomElementAction)
-  Private
-    FLink : THTMLActionDataLink;
-    FOnEndEditing: TNotifyEvent;
-    FOnGetFieldText: TGetFieldTextEvent;
-    FOnLayoutChanged: TNotifyEvent;
-    FOnStartEditing: TNotifyEvent;
-    function GetDataSource: TDatasource;
-    function GetFieldName: String;
-    procedure SetDatasource(AValue: TDatasource);
-    procedure SetFieldName(AValue: String);
-  Protected
-    Property Link : THTMLActionDataLink Read FLink;
-  Public
-    Constructor Create(aOwner : TComponent); override;
-    Destructor Destroy; override;
-    Property Datasource : TDatasource Read GetDataSource Write SetDatasource;
-    Property FieldName : String Read GetFieldName Write SetFieldName;
-    Property OnStartEditing : TNotifyEvent Read FOnStartEditing Write FOnStartEditing;
-    Property OnEndEditing : TNotifyEvent Read FOnEndEditing Write FOnEndEditing;
-    Property OnLayoutChanged : TNotifyEvent Read FOnLayoutChanged Write FOnLayoutChanged;
-    Property OnGetFieldText : TGetFieldTextEvent Read FOnGetFieldText Write FOnGetFieldText;
-  end;
+    TDBCustomHTMLElementAction = class ( THTMLCustomElementAction ):
+        private
+        FLink : THTMLActionDataLink
+        FOnEndEditing : TNotifyEvent
+        FOnGetFieldText : TGetFieldTextEvent
+        FOnLayoutChanged : TNotifyEvent
+        FOnStartEditing : TNotifyEvent
+        function GetDataSource : TDatasource
+        function GetFieldName : String
+        procedure SetDatasource ( AValue : TDatasource )
+        procedure SetFieldName ( AValue : String )
+        protected
+        Property Link : THTMLActionDataLink Read FLink
+        public
+        Constructor Create ( aOwner : TComponent ); override;
+        Destructor Destroy; override;
+        Property Datasource : TDatasource Read GetDataSource Write SetDatasource
+        Property FieldName : String Read GetFieldName Write SetFieldName
+        Property OnStartEditing : TNotifyEvent Read FOnStartEditing Write FOnStartEditing
+        Property OnEndEditing : TNotifyEvent Read FOnEndEditing Write FOnEndEditing
+        Property OnLayoutChanged : TNotifyEvent Read FOnLayoutChanged Write FOnLayoutChanged
+        Property OnGetFieldText : TGetFieldTextEvent Read FOnGetFieldText Write FOnGetFieldText
 
-  TDBHTMLElementAction = class(TDBCustomHTMLElementAction)
-  Published
-    Property Events;
-    Property CustomEvents;
-    Property ElementID;
-    Property PreventDefault;
-    Property StopPropagation;
-    Property OnExecute;
-    Property BeforeBind;
-    Property AfterBind;
-    Property Datasource;
-    Property FieldName;
-    Property OnStartEditing;
-    Property OnEndEditing;
-    Property OnLayoutChanged;
-    Property OnGetFieldText;
-  end;
+    TDBHTMLElementAction = class ( TDBCustomHTMLElementAction ):
+        published
+        Property Events
+        Property CustomEvents
+        Property ElementID
+        Property PreventDefault
+        Property StopPropagation
+        Property OnExecute
+        Property BeforeBind
+        Property AfterBind
+        Property Datasource
+        Property FieldName
+        Property OnStartEditing
+        Property OnEndEditing
+        Property OnLayoutChanged
+        Property OnGetFieldText
 
-  TDBCustomHTMLInputElementAction = class(TDBCustomHTMLElementAction)
-  end;
-  
-  TDBHTMLInputElementAction = class(TDBCustomHTMLInputElementAction)
-  Published
-    Property Events;
-    Property CustomEvents;
-    Property ElementID;
-    Property PreventDefault;
-    Property StopPropagation;
-    Property OnExecute;
-    Property BeforeBind;
-    Property AfterBind;
-    Property Datasource;
-    Property FieldName;
-    Property OnStartEditing;
-    Property OnEndEditing;
-    Property OnLayoutChanged;
-    Property OnGetFieldText;
-  end;
+    TDBCustomHTMLInputElementAction = class ( TDBCustomHTMLElementAction ):
 
-  { TButtonActionDataLink }
+    TDBHTMLInputElementAction = class ( TDBCustomHTMLInputElementAction ):
+        published
+        Property Events
+        Property CustomEvents
+        Property ElementID
+        Property PreventDefault
+        Property StopPropagation
+        Property OnExecute
+        Property BeforeBind
+        Property AfterBind
+        Property Datasource
+        Property FieldName
+        Property OnStartEditing
+        Property OnEndEditing
+        Property OnLayoutChanged
+        Property OnGetFieldText
 
-  TButtonActionDataLink = class(TDataLink)
-  private
-    FAction: TDBCustomHTMLButtonElementAction;
-  protected
-    Property Action : TDBCustomHTMLButtonElementAction Read Faction;
-  public
-    constructor Create(aAction: TDBCustomHTMLButtonElementAction);
-  end;
+    { TButtonActionDataLink }
 
+    TButtonActionDataLink = class ( TDataLink ):
+        private
+        FAction : TDBCustomHTMLButtonElementAction
+        protected
+        Property Action : TDBCustomHTMLButtonElementAction Read Faction
+        public
+        constructor Create ( aAction : TDBCustomHTMLButtonElementAction )
 
-  { TDBCustomHTMLButtonElementAction }
-  TDBButtonAction = (baFirst,baPrior,baNext,baLast,baEdit,baAppend,baInsert,baPost,baCancel,baDelete,baApplyUpdates);
-  TDBButtonActions = Set of TDBButtonAction;
+    { TDBCustomHTMLButtonElementAction }
+    TDBButtonAction = ( baFirst , baPrior , baNext , baLast , baEdit , baAppend , baInsert , baPost , baCancel , baDelete , baApplyUpdates )
+    TDBButtonActions = Set of TDBButtonAction
 
-  TDBCustomHTMLButtonElementAction = class(THTMLCustomElementAction)
-  private
-    FAction: TDBButtonAction;
-    FLink: TButtonActionDataLink;
-    FOnDisableControl: TNotifyEvent;
-    FOnEnableControl: TNotifyEvent;
-    function GetDataSource: TDatasource;
-    procedure SetDatasource(AValue: TDatasource);
-  Protected
-    Property Link : TButtonActionDataLink Read FLink;
-  Public
-    Constructor Create(aOwner : TComponent); override;
-    Destructor Destroy; override;
-    Property ButtonAction : TDBButtonAction Read FAction Write FAction default baPost;
-    Property Datasource : TDatasource Read GetDataSource Write SetDatasource;
-    Property OnEnableControl : TNotifyEvent Read FOnEnableControl Write FOnEnableControl;
-    Property OnDisableControl : TNotifyEvent Read FOnDisableControl Write FOnDisableControl;
-  end;
+    TDBCustomHTMLButtonElementAction = class ( THTMLCustomElementAction ):
+        private
+        FAction : TDBButtonAction
+        FLink : TButtonActionDataLink
+        FOnDisableControl : TNotifyEvent
+        FOnEnableControl : TNotifyEvent
+        function GetDataSource : TDatasource
+        procedure SetDatasource ( AValue : TDatasource )
+        protected
+        Property Link : TButtonActionDataLink Read FLink
+        public
+        Constructor Create ( aOwner : TComponent ); override;
+        Destructor Destroy; override;
+        Property ButtonAction : TDBButtonAction Read FAction Write FAction default baPost
+        Property Datasource : TDatasource Read GetDataSource Write SetDatasource
+        Property OnEnableControl : TNotifyEvent Read FOnEnableControl Write FOnEnableControl
+        Property OnDisableControl : TNotifyEvent Read FOnDisableControl Write FOnDisableControl
 
-  TDBHTMLButtonElementAction = class(TDBCustomHTMLButtonElementAction)
-  Published
-    Property Events;
-    Property CustomEvents;
-    Property ElementID;
-    Property CSSSelector;
-    Property PreventDefault;
-    Property StopPropagation;
-    Property OnExecute;
-    Property BeforeBind;
-    Property AfterBind;
-    Property Datasource;
-    Property ButtonAction;
-    Property OnEnableControl;
-    Property OnDisableControl;
-  end;
+    TDBHTMLButtonElementAction = class ( TDBCustomHTMLButtonElementAction ):
+        published
+        Property Events
+        Property CustomEvents
+        Property ElementID
+        Property CSSSelector
+        Property PreventDefault
+        Property StopPropagation
+        Property OnExecute
+        Property BeforeBind
+        Property AfterBind
+        Property Datasource
+        Property ButtonAction
+        Property OnEnableControl
+        Property OnDisableControl
 
-Implementation
+implementation
 
 { TButtonActionDataLink }
 
-
-constructor TButtonActionDataLink.Create(
-  aAction: TDBCustomHTMLButtonElementAction);
-begin
-  Inherited Create;
-  Faction:=aAction;
-end;
+constructor TButtonActionDataLink . Create ( aAction : TDBCustomHTMLButtonElementAction ):
+    Inherited Create
+    Faction := aAction
 
 { TDBCustomHTMLButtonElementAction }
 
-function TDBCustomHTMLButtonElementAction.GetDataSource: TDatasource;
-begin
-  Result:=Link.DataSource;
-end;
+function TDBCustomHTMLButtonElementAction . GetDataSource : TDatasource:
+    Result := Link . DataSource
 
-procedure TDBCustomHTMLButtonElementAction.SetDatasource(AValue: TDatasource);
-begin
-  Link.DataSource:=aValue;
-end;
+procedure TDBCustomHTMLButtonElementAction . SetDatasource ( AValue : TDatasource ):
+    Link . DataSource := aValue
 
+constructor TDBCustomHTMLButtonElementAction . Create ( aOwner : TComponent ):
+    inherited Create ( aOwner )
+    FLink := TButtonActionDataLink . Create ( Self )
+    FAction := baPost
 
-constructor TDBCustomHTMLButtonElementAction.Create(aOwner: TComponent);
-begin
-  inherited Create(aOwner);
-  FLink:=TButtonActionDataLink.Create(Self);
-  FAction:=baPost;
-end;
-
-destructor TDBCustomHTMLButtonElementAction.Destroy;
-begin
-  FreeAndNil(FLink);
-  inherited Destroy;
-end;
-
-
+destructor TDBCustomHTMLButtonElementAction . Destroy:
+    FreeAndNil ( FLink )
+    inherited Destroy
 
 { TDBCustomHTMLInputElementAction }
 
-function TDBCustomHTMLElementAction.GetDataSource: TDatasource;
-begin
-  Result:=Link.DataSource;
-end;
+function TDBCustomHTMLElementAction . GetDataSource : TDatasource:
+    Result := Link . DataSource
 
+function TDBCustomHTMLElementAction . GetFieldName : String:
+    Result := Link . FieldName
 
-function TDBCustomHTMLElementAction.GetFieldName: String;
-begin
-  Result:=Link.FieldName;
-end;
+procedure TDBCustomHTMLElementAction . SetDatasource ( AValue : TDatasource ):
+    if aValue = Link . DataSource then:
+        exit
+    Link . Datasource := aValue
 
-procedure TDBCustomHTMLElementAction.SetDatasource(AValue: TDatasource);
-begin
-  if aValue=Link.DataSource then exit;
-  Link.Datasource:=aValue;
-end;
+procedure TDBCustomHTMLElementAction . SetFieldName ( AValue : String ):
+    Link . FieldName := aValue
 
-procedure TDBCustomHTMLElementAction.SetFieldName(AValue: String);
-begin
-  Link.FieldName:=aValue;
-end;
+constructor TDBCustomHTMLElementAction . Create ( aOwner : TComponent ):
+    inherited Create ( aOwner )
+    FLink := THTMLActionDataLink . Create ( Self )
 
-constructor TDBCustomHTMLElementAction.Create(aOwner: TComponent);
-begin
-  inherited Create(aOwner);
-  FLink:=THTMLActionDataLink.Create(Self);
-end;
-
-destructor TDBCustomHTMLElementAction.Destroy;
-begin
-  FreeAndNil(FLink);
-  inherited Destroy;
-end;
-
+destructor TDBCustomHTMLElementAction . Destroy:
+    FreeAndNil ( FLink )
+    inherited Destroy
 
 { THTMLActionDataLink }
 
-procedure THTMLActionDataLink.SetFieldName(AValue: string);
-begin
-  if FFieldName=AValue then Exit;
-  FFieldName:=AValue;
-end;
+procedure THTMLActionDataLink . SetFieldName ( AValue : string ):
+    if FFieldName = AValue then:
+        Exit
+    FFieldName := AValue
 
-
-
-constructor THTMLActionDataLink.Create(aAction: TDBCustomHTMLElementAction);
-begin
-  Inherited Create;
-  FAction:=aAction;
-end;
-
+constructor THTMLActionDataLink . Create ( aAction : TDBCustomHTMLElementAction ):
+    Inherited Create
+    FAction := aAction
 
 end.

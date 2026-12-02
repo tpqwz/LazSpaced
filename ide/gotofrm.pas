@@ -18,30 +18,28 @@
  *                                                                         *
  ***************************************************************************
 }
-unit GotoFrm;
+unit GotoFrm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs,
-  StdCtrls, ExtCtrls, Buttons, IdeIntfStrConsts, LazarusIDEStrConsts, LCLType, ButtonPanel;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , StdCtrls , ExtCtrls , Buttons , IdeIntfStrConsts , LazarusIDEStrConsts , LCLType , ButtonPanel
 
 type
 
-  { TfrmGoto }
+    { TfrmGoto }
 
-  TfrmGoto = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    Label1: TLabel;
-    Edit1: TEdit;
-    procedure Edit1Change(Sender: TObject);
-    procedure Edit1KeyPress(Sender: TObject; var Key: char);
-  public
-    constructor Create(AOwner: TComponent); override;
-    procedure DoShow; override;
-  end;
+    TfrmGoto = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        Label1 : TLabel
+        Edit1 : TEdit
+        procedure Edit1Change ( Sender : TObject )
+        procedure Edit1KeyPress ( Sender : TObject ; var Key : char )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        procedure DoShow; override;
 
 implementation
 
@@ -49,38 +47,30 @@ implementation
 
 { TfrmGoto }
 
-procedure TfrmGoto.Edit1KeyPress(Sender: TObject; var Key: char);
-begin
-  if not (Key in [^C,^V,^X,#8,#13,#27,'0'..'9']) then
-    Key:=#0;
-end;
+procedure TfrmGoto . Edit1KeyPress ( Sender : TObject ; var Key : char ):
+    if not ( Key in [ ^C , ^V , ^X , #8 , #13 , #27 , '0' .. '9' ] ) then:
+        Key := #0
 
-procedure TfrmGoto.Edit1Change(Sender: TObject);
-var
-  L: Integer;
-begin
-  ButtonPanel1.OKButton.Enabled := TryStrToInt(Edit1.Text,L);
-end;
+procedure TfrmGoto . Edit1Change ( Sender : TObject ):
+    var
+        L : Integer
+    ButtonPanel1 . OKButton . Enabled := TryStrToInt ( Edit1 . Text , L )
 
-constructor TfrmGoto.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
+constructor TfrmGoto . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
 
-  Caption := lisGotoLine;
-  Label1.Caption := lisUEGotoLine;
-  ButtonPanel1.OKButton.Caption:=lisBtnOk;
-  ButtonPanel1.CancelButton.Caption:=lisCancel;
-  Edit1.Caption := '';
-  Edit1.MaxLength := 10;  //enough for MaxLongInt
-end;
+    Caption := lisGotoLine
+    Label1 . Caption := lisUEGotoLine
+    ButtonPanel1 . OKButton . Caption := lisBtnOk
+    ButtonPanel1 . CancelButton . Caption := lisCancel
+    Edit1 . Caption := ''
+    Edit1 . MaxLength := 10
+    //enough for MaxLongInt
 
-procedure TfrmGoto.DoShow;
-begin
-  Edit1.SelectAll;
-  Edit1.SetFocus;
-  Edit1Change(nil);
-  inherited DoShow;
-end;
+procedure TfrmGoto . DoShow:
+    Edit1 . SelectAll
+    Edit1 . SetFocus
+    Edit1Change ( nil )
+    inherited DoShow
 
 end.
-

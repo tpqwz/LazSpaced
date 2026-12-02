@@ -1,20 +1,14 @@
-program dwarfviewer;
+program dwarfviewer:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}
-  cthreads,
-  {$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, Unit1;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} Interfaces , Forms , Unit1
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  RequireDerivedFormResource := True;
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    RequireDerivedFormResource := True
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

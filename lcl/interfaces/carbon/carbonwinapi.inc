@@ -22,23 +22,15 @@
 
 //##apiwiz##sps##   // Do not remove
 
-function TCarbonWidgetSet.Arc(DC: HDC; Left, Top, Right, Bottom, angle1,
-  angle2: Integer): Boolean;
-begin
-  Result:=inherited Arc(DC, Left, Top, Right, Bottom, angle1, angle2);
-end;
+function TCarbonWidgetSet . Arc ( DC : HDC ; Left , Top , Right , Bottom , angle1 , angle2 : Integer ) : Boolean:
+    Result := inherited Arc ( DC , Left , Top , Right , Bottom , angle1 , angle2 )
 
-function TCarbonWidgetSet.AngleChord(DC: HDC; x1, y1, x2, y2, angle1,
-  angle2: Integer): Boolean;
-begin
-  Result:=inherited AngleChord(DC, x1, y1, x2, y2, angle1, angle2);
-end;
+function TCarbonWidgetSet . AngleChord ( DC : HDC ; x1 , y1 , x2 , y2 , angle1 , angle2 : Integer ) : Boolean:
+    Result := inherited AngleChord ( DC , x1 , y1 , x2 , y2 , angle1 , angle2 )
 
-function TCarbonWidgetSet.BeginPaint(Handle: hWnd; var PS: TPaintStruct): hdc;
-begin
-  Result:=inherited BeginPaint(Handle, PS);
-  PS.hdc:=Result;
-end;
+function TCarbonWidgetSet . BeginPaint ( Handle : hWnd ; var PS : TPaintStruct ) : hdc:
+    Result := inherited BeginPaint ( Handle , PS )
+    PS . hdc := Result
 
 {------------------------------------------------------------------------------
   Method:  BitBlt
@@ -53,24 +45,14 @@ end;
   Copies a bitmap from a source context into a destination context using the
   specified raster operation
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.BitBlt(DestDC: HDC; X, Y, Width, Height: Integer;
-  SrcDC: HDC; XSrc, YSrc: Integer; Rop: DWORD): Boolean;
-begin
-  Result := StretchMaskBlt(DestDC, X, Y, Width, Height, SrcDC, XSrc, YSrc,
-    Width, Height, 0, 0, 0, Rop);
-end;
+function TCarbonWidgetSet . BitBlt ( DestDC : HDC ; X , Y , Width , Height : Integer ; SrcDC : HDC ; XSrc , YSrc : Integer ; Rop : DWORD ) : Boolean:
+    Result := StretchMaskBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , Width , Height , 0 , 0 , 0 , Rop )
 
-function TCarbonWidgetSet.CallNextHookEx(hHk: HHOOK; ncode: Integer;
-  wParam: WParam; lParam: LParam): Integer;
-begin
-  Result:=inherited CallNextHookEx(hHk, ncode, wParam, lParam);
-end;
+function TCarbonWidgetSet . CallNextHookEx ( hHk : HHOOK ; ncode : Integer ; wParam : WParam ; lParam : LParam ) : Integer:
+    Result := inherited CallNextHookEx ( hHk , ncode , wParam , lParam )
 
-function TCarbonWidgetSet.CallWindowProc(lpPrevWndFunc: TFarProc; Handle: HWND;
-  Msg: UINT; wParam: WParam; lParam: lParam): Integer;
-begin
-  Result:=inherited CallWindowProc(lpPrevWndFunc, Handle, Msg, wParam, lParam);
-end;
+function TCarbonWidgetSet . CallWindowProc ( lpPrevWndFunc : TFarProc ; Handle : HWND ; Msg : UINT ; wParam : WParam ; lParam : lParam ) : Integer:
+    Result := inherited CallWindowProc ( lpPrevWndFunc , Handle , Msg , wParam , lParam )
 
 {------------------------------------------------------------------------------
   Method:  ClientToScreen
@@ -80,56 +62,48 @@ end;
 
   Converts the specified client coordinates to the screen coordinates
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ClientToScreen(Handle: HWND; var P: TPoint): Boolean;
-var
-  R: TRect;
-  Pt: TPoint;
-begin
-  Result := False;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ClientToScreen P: ' + DbgS(P));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'ClientToScreen') then Exit;
-  Result := TCarbonWidget(Handle).GetScreenBounds(R{%H-});
-  
-  if Result then
-  begin
-    Inc(P.X, R.Left);
-    Inc(P.Y, R.Top);
-    
-    Result := TCarbonWidget(Handle).GetClientRect(R);
-    
-    if Result then
-    begin
-      Inc(P.X, R.Left);
-      Inc(P.Y, R.Top);
-      Pt := TCarbonWidget(Handle).ScrollOffset;
-      Dec(P.X, Pt.X);
-      Dec(P.Y, Pt.Y);
-    end;
+function TCarbonWidgetSet . ClientToScreen ( Handle : HWND ; var P : TPoint ) : Boolean:
+    var
+        R : TRect
+        Pt : TPoint
+    Result := False
 
-  end;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ClientToScreen Result: ' + DbgS(Result) + ' P: ' + DbgS(P));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ClientToScreen P: ' + DbgS ( P ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'ClientToScreen' ) then:
+        Exit
+    Result := TCarbonWidget ( Handle ) . GetScreenBounds ( R {%H-} )
+
+    if Result then:
+        Inc ( P . X , R . Left )
+        Inc ( P . Y , R . Top )
+
+        Result := TCarbonWidget ( Handle ) . GetClientRect ( R )
+
+        if Result then:
+            Inc ( P . X , R . Left )
+            Inc ( P . Y , R . Top )
+            Pt := TCarbonWidget ( Handle ) . ScrollOffset
+            Dec ( P . X , Pt . X )
+            Dec ( P . Y , Pt . Y )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ClientToScreen Result: ' + DbgS ( Result ) + ' P: ' + DbgS ( P ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  ClipboardFormatToMimeType
   Params:  FormatID - A registered format identifier (0 is invalid)
   Returns: The corresponding mime type as string
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ClipboardFormatToMimeType(FormatID: TClipboardFormat): string;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ClipboardFormatToMimeType FormatID: ' + DbgS(FormatID));
-  {$ENDIF}
-  
-  Result := Clipboard.FormatToMimeType(FormatID);
-end;
+function TCarbonWidgetSet . ClipboardFormatToMimeType ( FormatID : TClipboardFormat ) : string:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ClipboardFormatToMimeType FormatID: ' + DbgS ( FormatID ) )
+    {$ENDIF}
+
+    Result := Clipboard . FormatToMimeType ( FormatID )
 
 {------------------------------------------------------------------------------
   Method:  ClipboardGetData
@@ -139,16 +113,12 @@ end;
                            stream
   Returns: If the function succeeds
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ClipboardGetData(ClipboardType: TClipboardType;
-  FormatID: TClipboardFormat; Stream: TStream): boolean;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ClipboardGetData ClipboardType' +
-      ClipboardTypeName[ClipboardType] + ' FormatID: ' + DbgS(FormatID));
-  {$ENDIF}
-  
-  Result := Clipboard.GetData(ClipboardType, FormatID, Stream);
-end;
+function TCarbonWidgetSet . ClipboardGetData ( ClipboardType : TClipboardType ; FormatID : TClipboardFormat ; Stream : TStream ) : boolean:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ClipboardGetData ClipboardType' + ClipboardTypeName [ ClipboardType ] + ' FormatID: ' + DbgS ( FormatID ) )
+    {$ENDIF}
+
+    Result := Clipboard . GetData ( ClipboardType , FormatID , Stream )
 
 {------------------------------------------------------------------------------
   Method:  ClipboardGetFormats
@@ -158,16 +128,12 @@ end;
                            (you must free it yourself)
   Returns: If the function succeeds
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ClipboardGetFormats(ClipboardType: TClipboardType;
-  var Count: integer; var List: PClipboardFormat): Boolean;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ClipboardGetFormats ClipboardType' +
-      ClipboardTypeName[ClipboardType]);
-  {$ENDIF}
-  
-  Result := Clipboard.GetFormats(ClipboardType, Count, List);
-end;
+function TCarbonWidgetSet . ClipboardGetFormats ( ClipboardType : TClipboardType ; var Count : integer ; var List : PClipboardFormat ) : Boolean:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ClipboardGetFormats ClipboardType' + ClipboardTypeName [ ClipboardType ] )
+    {$ENDIF}
+
+    Result := Clipboard . GetFormats ( ClipboardType , Count , List )
 
 {------------------------------------------------------------------------------
   Method:  ClipboardGetOwnerShip
@@ -186,18 +152,12 @@ end;
   If someone else requests the ownership, the OnRequestProc will be executed
   with the invalid FormatID 0 to notify the old owner of the lost of ownership.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ClipboardGetOwnerShip(ClipboardType: TClipboardType;
-  OnRequestProc: TClipboardRequestEvent; FormatCount: integer;
-  Formats: PClipboardFormat): boolean;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ClipboardGetOwnerShip ClipboardType' +
-      ClipboardTypeName[ClipboardType] + ' FormatCount: ' + DbgS(FormatCount));
-  {$ENDIF}
-  
-  Result := Clipboard.GetOwnerShip(ClipboardType, OnRequestProc, FormatCount,
-    Formats);
-end;
+function TCarbonWidgetSet . ClipboardGetOwnerShip ( ClipboardType : TClipboardType ; OnRequestProc : TClipboardRequestEvent ; FormatCount : integer ; Formats : PClipboardFormat ) : boolean:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ClipboardGetOwnerShip ClipboardType' + ClipboardTypeName [ ClipboardType ] + ' FormatCount: ' + DbgS ( FormatCount ) )
+    {$ENDIF}
+
+    Result := Clipboard . GetOwnerShip ( ClipboardType , OnRequestProc , FormatCount , Formats )
 
 {------------------------------------------------------------------------------
   Method:  ClipboardRegisterFormat
@@ -205,41 +165,34 @@ end;
                        type to register
   Returns: The registered Format identifier (TClipboardFormat)
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ClipboardRegisterFormat(const AMimeType: string): TClipboardFormat;
-begin
-  Result := Clipboard.RegisterFormat(AMimeType);
-end;
+function TCarbonWidgetSet . ClipboardRegisterFormat ( const AMimeType : string ) : TClipboardFormat:
+    Result := Clipboard . RegisterFormat ( AMimeType )
 
-function TCarbonWidgetSet.CombineRgn(Dest, Src1, Src2: HRGN;
-  fnCombineMode: Longint): Longint;
-var
-  RealDest: TCarbonRegion;
-begin
-  Result := LCLType.Error;
-  if (Dest = 0) or (Src1 = 0) or (fnCombineMode<RGN_AND) or (fnCombineMode>RGN_COPY) then Exit;
-  if (fnCombineMode <> RGN_COPY) and (Src2 = 0) then Exit;
+function TCarbonWidgetSet . CombineRgn ( Dest , Src1 , Src2 : HRGN ; fnCombineMode : Longint ) : Longint:
+    var
+        RealDest : TCarbonRegion
+    Result := LCLType . Error
+    if ( Dest = 0 ) or ( Src1 = 0 ) or ( fnCombineMode < RGN_AND ) or ( fnCombineMode > RGN_COPY ) then:
+        Exit
+    if ( fnCombineMode <> RGN_COPY ) and ( Src2 = 0 ) then:
+        Exit
 
-  if Dest=Src2 then
-  begin
-    RealDest := TCarbonRegion.Create;
-    try
-      result := RealDest.CombineWith(TCarbonRegion(Src1), RGN_COPY);
-      if fnCombineMode<>RGN_COPY then
-        result := RealDest.CombineWith(TCarbonRegion(Src2), fnCombineMode);
-      TCarbonRegion(Dest).CombineWith(RealDest, RGN_COPY);
-    finally
-      RealDest.free;
-    end;
-  end else
-  begin
-    if Src1<>Dest then
-      TCarbonRegion(Dest).CombineWith(TCarbonRegion(Src1), RGN_COPY);
-    if fnCombineMode <> RGN_COPY then
-      Result := TCarbonRegion(Dest).CombineWith(TCarbonRegion(Src2), fnCombineMode)
-    else
-      Result := TCarbonRegion(Dest).GetType;
-  end;
-end;
+    if Dest = Src2 then:
+        RealDest := TCarbonRegion . Create
+        try:
+            result := RealDest . CombineWith ( TCarbonRegion ( Src1 ) , RGN_COPY )
+            if fnCombineMode <> RGN_COPY then:
+                result := RealDest . CombineWith ( TCarbonRegion ( Src2 ) , fnCombineMode )
+            TCarbonRegion ( Dest ) . CombineWith ( RealDest , RGN_COPY )
+        finally:
+            RealDest . free
+    else:
+        if Src1 <> Dest then:
+            TCarbonRegion ( Dest ) . CombineWith ( TCarbonRegion ( Src1 ) , RGN_COPY )
+        if fnCombineMode <> RGN_COPY then:
+            Result := TCarbonRegion ( Dest ) . CombineWith ( TCarbonRegion ( Src2 ) , fnCombineMode )
+        else:
+            Result := TCarbonRegion ( Dest ) . GetType
 
 {------------------------------------------------------------------------------
   Method:  CreateBitmap
@@ -252,34 +205,31 @@ end;
 
   Creates a bitmap with the specified width, height and color format
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreateBitmap(Width, Height: Integer; Planes,
-  BitCount: Longint; BitmapBits: Pointer): HBITMAP;
-var
-  bmpType: TCarbonBitmapType;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreateBitmap');
-  {$ENDIF}
-  
-  // WORKAROUND: force context supported depths
-  if BitmapBits = nil then
-  begin
-    if BitCount = 24 then BitCount := 32;
-    // if BitCount = 1 then BitCount := 8;
-  end;
-  
-  case BitCount of
-    1:  bmpType := cbtMono;
-    8:  bmpType := cbtGray;
-    32: bmpType := cbtARGB;
-  else
-    bmpType := cbtRGB;
-  end;
-  
-  // winapi Bitmaps are on a word boundary
-  Result := HBITMAP(TCarbonBitmap.Create(Width, Height, BitCount, BitCount, cbaWord, bmpType, BitmapBits));
-end;
+function TCarbonWidgetSet . CreateBitmap ( Width , Height : Integer ; Planes , BitCount : Longint ; BitmapBits : Pointer ) : HBITMAP:
+    var
+        bmpType : TCarbonBitmapType
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreateBitmap' )
+    {$ENDIF}
 
+    // WORKAROUND: force context supported depths
+    if BitmapBits = nil then:
+        if BitCount = 24 then:
+            BitCount := 32
+        // if BitCount = 1 then BitCount := 8;
+
+    case BitCount of:
+        1:
+            bmpType := cbtMono
+        8:
+            bmpType := cbtGray
+        32:
+            bmpType := cbtARGB
+        else:
+            bmpType := cbtRGB
+
+    // winapi Bitmaps are on a word boundary
+    Result := HBITMAP ( TCarbonBitmap . Create ( Width , Height , BitCount , BitCount , cbaWord , bmpType , BitmapBits ) )
 
 {------------------------------------------------------------------------------
   Method:   CreateBrushIndirect
@@ -289,14 +239,12 @@ end;
   Creates new logical brush that has the specified style, color, and pattern
   TODO: patterns
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreateBrushIndirect(const LogBrush: TLogBrush): HBRUSH;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreateBrushIndirect');
-  {$ENDIF}
-  
-  Result := HBRUSH(TCarbonBrush.Create(LogBrush));
-end;
+function TCarbonWidgetSet . CreateBrushIndirect ( const LogBrush : TLogBrush ) : HBRUSH:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreateBrushIndirect' )
+    {$ENDIF}
+
+    Result := HBRUSH ( TCarbonBrush . Create ( LogBrush ) )
 
 {------------------------------------------------------------------------------
   Method:  CreateCaret
@@ -309,19 +257,18 @@ end;
   Creates a new shape for the system caret and assigns ownership of the caret
   to the specified window
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreateCaret(Handle: HWND; Bitmap: hBitmap; Width, Height: Integer): Boolean;
-begin
-  Result := True;
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreateCaret Handle: ' + DbgS(Handle) + ' Bitmap: ' + DbgS(Bitmap),
-      ' W: ' + DbgS(Width), ' H: ' + DbgS(Height));
-  {$ENDIF}
-  if not CheckWidget(Handle, 'CreateCaret') then Exit;
-  if Bitmap > 1 then
-    if not CheckBitmap(Bitmap, 'CreateCaret') then Exit;
-  
-  Result := CarbonCaret.CreateCaret(TCarbonWidget(Handle), Bitmap, Width, Height);
-end;
+function TCarbonWidgetSet . CreateCaret ( Handle : HWND ; Bitmap : hBitmap ; Width , Height : Integer ) : Boolean:
+    Result := True
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreateCaret Handle: ' + DbgS ( Handle ) + ' Bitmap: ' + DbgS ( Bitmap ) , ' W: ' + DbgS ( Width ) , ' H: ' + DbgS ( Height ) )
+    {$ENDIF}
+    if not CheckWidget ( Handle , 'CreateCaret' ) then:
+        Exit
+    if Bitmap > 1 then:
+        if not CheckBitmap ( Bitmap , 'CreateCaret' ) then:
+            Exit
+
+    Result := CarbonCaret . CreateCaret ( TCarbonWidget ( Handle ) , Bitmap , Width , Height )
 
 {------------------------------------------------------------------------------
   Method:  CreateCompatibleBitmap
@@ -333,16 +280,13 @@ end;
 
   Creates a bitamp compatible with the specified device
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreateCompatibleBitmap(DC: HDC; Width, Height: Integer
-  ): HBITMAP;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreateCompatibleBitmap');
-  {$ENDIF}
-  
-  // TODO: consider DC depth
-  Result := HBITMAP(TCarbonBitmap.Create(Width, Height, 32, 32, cbaDQWord, cbtARGB, nil));
-end;
+function TCarbonWidgetSet . CreateCompatibleBitmap ( DC : HDC ; Width , Height : Integer ) : HBITMAP:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreateCompatibleBitmap' )
+    {$ENDIF}
+
+    // TODO: consider DC depth
+    Result := HBITMAP ( TCarbonBitmap . Create ( Width , Height , 32 , 32 , cbaDQWord , cbtARGB , nil ) )
 
 {------------------------------------------------------------------------------
   Method:  CreateCompatibleDC
@@ -351,15 +295,13 @@ end;
 
   Creates a memory device context (DC) compatible with the specified device
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreateCompatibleDC(DC: HDC): HDC;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreateCompatibleDC');
-  {$ENDIF}
-  
-  // TODO: consider DC depth
-  Result := HDC(TCarbonBitmapContext.Create);
-end;
+function TCarbonWidgetSet . CreateCompatibleDC ( DC : HDC ) : HDC:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreateCompatibleDC' )
+    {$ENDIF}
+
+    // TODO: consider DC depth
+    Result := HDC ( TCarbonBitmapContext . Create )
 
 {------------------------------------------------------------------------------
   Method:  CreateFontIndirect
@@ -368,14 +310,12 @@ end;
 
   Creates new font with specified characteristics
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreateFontIndirect(const LogFont: TLogFont): HFONT;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreateFontIndirect');
-  {$ENDIF}
-  
-  Result := HFONT(TCarbonFont.Create(LogFont, LogFont.lfFaceName));
-end;
+function TCarbonWidgetSet . CreateFontIndirect ( const LogFont : TLogFont ) : HFONT:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreateFontIndirect' )
+    {$ENDIF}
+
+    Result := HFONT ( TCarbonFont . Create ( LogFont , LogFont . lfFaceName ) )
 
 {------------------------------------------------------------------------------
   Method:  CreateFontIndirectEx
@@ -385,70 +325,64 @@ end;
 
   Creates new font with specified characteristics and name
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreateFontIndirectEx(const LogFont: TLogFont;
-  const LongFontName: string): HFONT;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreateFontIndirectEx');
-  {$ENDIF}
-  
-  Result := HFONT(TCarbonFont.Create(LogFont, LongFontName));
-end;
+function TCarbonWidgetSet . CreateFontIndirectEx ( const LogFont : TLogFont ; const LongFontName : string ) : HFONT:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreateFontIndirectEx' )
+    {$ENDIF}
 
-function Create32BitAlphaBitmap(ABitmap, AMask: TCarbonBitmap): TCarbonBitmap;
-var
-  ARawImage: TRawImage;
-  Desc: TRawImageDescription absolute ARawimage.Description;
+    Result := HFONT ( TCarbonFont . Create ( LogFont , LongFontName ) )
 
-  ImgHandle, ImgMaskHandle: HBitmap;
-  ImagePtr: PRawImage;
-  DevImage: TRawImage;
-  DevDesc: TRawImageDescription;
-  SrcImage, DstImage: TLazIntfImage;
-  W, H: Integer;
-begin
-  Result := nil;
+function Create32BitAlphaBitmap ( ABitmap , AMask : TCarbonBitmap ) : TCarbonBitmap:
+    var
+        ARawImage : TRawImage
+        Desc : TRawImageDescription absolute ARawimage . Description
 
-  if not RawImage_FromBitmap(ARawImage, HBITMAP(ABitmap), HBITMAP(AMask)) then
-    Exit;
+        ImgHandle , ImgMaskHandle : HBitmap
+        ImagePtr : PRawImage
+        DevImage : TRawImage
+        DevDesc : TRawImageDescription
+        SrcImage , DstImage : TLazIntfImage
+        W , H : Integer
+    Result := nil
 
-  ImgMaskHandle := 0;
+    if not RawImage_FromBitmap ( ARawImage , HBITMAP ( ABitmap ) , HBITMAP ( AMask ) ) then:
+        Exit
 
-  W := Desc.Width;
-  if W < 1 then W := 1;
-  H := Desc.Height;
-  if H < 1 then H := 1;
+    ImgMaskHandle := 0
 
-  {$Note: check if DevDesc is the right parameter for QueryDescription}
-  FillByte(DevDesc{%H-},SizeOf(DevDesc),0);
-  QueryDescription(DevDesc, [riqfRGB, riqfAlpha], W, H);
+    W := Desc . Width
+    if W < 1 then:
+        W := 1
+    H := Desc . Height
+    if H < 1 then:
+        H := 1
 
-  if DevDesc.IsEqual(Desc)
-  then begin
-    // image is compatible, so use it
-    DstImage := nil;
-    ImagePtr := @ARawImage;
-  end
-  else begin
-    // create compatible copy
-    SrcImage := TLazIntfImage.Create(ARawImage, False);
-    DstImage := TLazIntfImage.Create(0,0,[]);
-    DstImage.DataDescription := DevDesc;
-    DstImage.CopyPixels(SrcImage);
-    SrcImage.Free;
-    DstImage.GetRawImage(DevImage);
-    ImagePtr := @DevImage;
-  end;
+    {$Note: check if DevDesc is the right parameter for QueryDescription}
+    FillByte ( DevDesc {%H-} , SizeOf ( DevDesc ) , 0 )
+    QueryDescription ( DevDesc , [ riqfRGB , riqfAlpha ] , W , H )
 
-  try
-    if not RawImage_CreateBitmaps(ImagePtr^, ImgHandle, ImgMaskHandle, True) then Exit;
+    if DevDesc . IsEqual ( Desc ) then:
+        // image is compatible, so use it
+        DstImage := nil
+        ImagePtr := @ ARawImage
+    else:
+        // create compatible copy
+        SrcImage := TLazIntfImage . Create ( ARawImage , False )
+        DstImage := TLazIntfImage . Create ( 0 , 0 , [ ] )
+        DstImage . DataDescription := DevDesc
+        DstImage . CopyPixels ( SrcImage )
+        SrcImage . Free
+        DstImage . GetRawImage ( DevImage )
+        ImagePtr := @ DevImage
 
-    Result := TCarbonBitmap(ImgHandle);
-  finally
-    ARawImage.FreeData;
-    DstImage.Free;
-  end;
-end;
+    try:
+        if not RawImage_CreateBitmaps ( ImagePtr ^ , ImgHandle , ImgMaskHandle , True ) then:
+            Exit
+
+        Result := TCarbonBitmap ( ImgHandle )
+    finally:
+        ARawImage . FreeData
+        DstImage . Free
 
 {------------------------------------------------------------------------------
   Method:  CreateIconIndirect
@@ -457,37 +391,28 @@ end;
 
   Creates an icon / cursor from bitmap and mask
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreateIconIndirect(IconInfo: PIconInfo): HICON;
-var
-  ABitmap: TCarbonBitmap;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreateIconIndirect');
-  {$ENDIF}
+function TCarbonWidgetSet . CreateIconIndirect ( IconInfo : PIconInfo ) : HICON:
+    var
+        ABitmap : TCarbonBitmap
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreateIconIndirect' )
+    {$ENDIF}
 
-  Result := 0;
-  if IconInfo^.hbmColor = 0 then
-    Exit;
+    Result := 0
+    if IconInfo ^ . hbmColor = 0 then:
+        Exit
 
-  ABitmap := Create32BitAlphaBitmap(TCarbonBitmap(IconInfo^.hbmColor), TCarbonBitmap(IconInfo^.hbmMask));
+    ABitmap := Create32BitAlphaBitmap ( TCarbonBitmap ( IconInfo ^ . hbmColor ) , TCarbonBitmap ( IconInfo ^ . hbmMask ) )
 
-  if IconInfo^.fIcon then
-  begin
-    Result := HICON(ABitmap)
-  end
-  else
-  begin
-    IconInfo^.hbmColor := HBITMAP(ABitmap);
-    IconInfo^.hbmMask := 0;
-    Result := HICON(TCarbonCursor.CreateFromInfo(IconInfo));
-  end;
-end;
+    if IconInfo ^ . fIcon then:
+        Result := HICON ( ABitmap )
+    else:
+        IconInfo ^ . hbmColor := HBITMAP ( ABitmap )
+        IconInfo ^ . hbmMask := 0
+        Result := HICON ( TCarbonCursor . CreateFromInfo ( IconInfo ) )
 
-function TCarbonWidgetSet.CreatePalette(const LogPalette: TLogPalette
-  ): HPALETTE;
-begin
-  Result:=inherited CreatePalette(LogPalette);
-end;
+function TCarbonWidgetSet . CreatePalette ( const LogPalette : TLogPalette ) : HPALETTE:
+    Result := inherited CreatePalette ( LogPalette )
 
 {------------------------------------------------------------------------------
   Method:  CreatePenIndirect
@@ -496,14 +421,12 @@ end;
 
   Creates new logical cosmetic pen that has the specified style, width and color
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreatePenIndirect(const LogPen: TLogPen): HPEN;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreatePenIndirect');
-  {$ENDIF}
-  
-  Result := HPEN(TCarbonPen.Create(LogPen));
-end;
+function TCarbonWidgetSet . CreatePenIndirect ( const LogPen : TLogPen ) : HPEN:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreatePenIndirect' )
+    {$ENDIF}
+
+    Result := HPEN ( TCarbonPen . Create ( LogPen ) )
 
 {------------------------------------------------------------------------------
   Method:  CreatePolygonRgn
@@ -514,16 +437,12 @@ end;
 
   Creates a new polygonal region from the specified points
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreatePolygonRgn(Points: PPoint; NumPts: Integer;
-  FillMode: integer): HRGN;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreatePolygonRgn NumPts: ' + DbgS(NumPts) +
-      ' FillMode: ' + DbgS(FillMode));
-  {$ENDIF}
-  
-  Result := HRGN(TCarbonRegion.Create(Points, NumPts, FillMode));
-end;
+function TCarbonWidgetSet . CreatePolygonRgn ( Points : PPoint ; NumPts : Integer ; FillMode : integer ) : HRGN:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreatePolygonRgn NumPts: ' + DbgS ( NumPts ) + ' FillMode: ' + DbgS ( FillMode ) )
+    {$ENDIF}
+
+    Result := HRGN ( TCarbonRegion . Create ( Points , NumPts , FillMode ) )
 
 {------------------------------------------------------------------------------
   Method:  CreateRectRgn
@@ -532,14 +451,12 @@ end;
 
   Creates a new rectangular region
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreateRectRgn(X1, Y1, X2, Y2: Integer): HRGN;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.CreateRectRgn R: ' + DbgS(Classes.Rect(X1, Y1, X2, Y2)));
-  {$ENDIF}
-  
-  Result := HRGN(TCarbonRegion.Create(X1, Y1, X2, Y2));
-end;
+function TCarbonWidgetSet . CreateRectRgn ( X1 , Y1 , X2 , Y2 : Integer ) : HRGN:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.CreateRectRgn R: ' + DbgS ( Classes . Rect ( X1 , Y1 , X2 , Y2 ) ) )
+    {$ENDIF}
+
+    Result := HRGN ( TCarbonRegion . Create ( X1 , Y1 , X2 , Y2 ) )
 
 {------------------------------------------------------------------------------
   Method:  CreateEllipticRgn
@@ -549,10 +466,8 @@ end;
   Creates a new elliptic region. This region correspond to the extent drawn
   by the Ellipse funcion using default context's stroke properties, aliasing=off
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.CreateEllipticRgn(X1, Y1, X2, Y2: Integer): HRGN;
-begin
-  Result:=HRGN(TCarbonRegion.CreateEllipse(X1, Y1, X2, Y2));
-end;
+function TCarbonWidgetSet . CreateEllipticRgn ( X1 , Y1 , X2 , Y2 : Integer ) : HRGN:
+    Result := HRGN ( TCarbonRegion . CreateEllipse ( X1 , Y1 , X2 , Y2 ) )
 
 {------------------------------------------------------------------------------
   Method:  DeleteCriticalSection
@@ -560,22 +475,19 @@ end;
 
   Deletes the specified critical section
  ------------------------------------------------------------------------------}
-procedure TCarbonWidgetSet.DeleteCriticalSection(
-  var CritSection: TCriticalSection);
-var
-  ACritSec: System.PRTLCriticalSection;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.DeleteCriticalSection Section: ' + DbgS(CritSection));
-  {$ENDIF}
-  
-  ACritSec := {%H-}System.PRTLCriticalSection(CritSection);
+procedure TCarbonWidgetSet . DeleteCriticalSection ( var CritSection : TCriticalSection ):
+    var
+        ACritSec : System . PRTLCriticalSection
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.DeleteCriticalSection Section: ' + DbgS ( CritSection ) )
+    {$ENDIF}
 
-  System.DoneCriticalsection(ACritSec^);
-  Dispose(ACritSec);
-  
-  CritSection := 0;
-end;
+    ACritSec := {%H-} System . PRTLCriticalSection ( CritSection )
+
+    System . DoneCriticalsection ( ACritSec ^ )
+    Dispose ( ACritSec )
+
+    CritSection := 0
 
 {------------------------------------------------------------------------------
   Method:  DeleteDC
@@ -584,19 +496,18 @@ end;
 
   Deletes the specified device context (DC)
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.DeleteDC(hDC: HDC): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . DeleteDC ( hDC : HDC ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.DeleteDC DC: ' + DbgS(hDC));
-  {$ENDIF}
-  
-  if not CheckDC(hDC, 'DeleteDC') then Exit;
-  
-  TCarbonDeviceContext(hDC).Free;
-  Result := True;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.DeleteDC DC: ' + DbgS ( hDC ) )
+    {$ENDIF}
+
+    if not CheckDC ( hDC , 'DeleteDC' ) then:
+        Exit
+
+    TCarbonDeviceContext ( hDC ) . Free
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  DeleteObject
@@ -606,36 +517,30 @@ end;
   Deletes the specified graphic object, freeing all system resources associated
   with the object
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.DeleteObject(GDIObject: HGDIOBJ): Boolean;
-var
-  CarbonGDIObject: TCarbonGDIObject;
-begin
-  Result := False;
+function TCarbonWidgetSet . DeleteObject ( GDIObject : HGDIOBJ ) : Boolean:
+    var
+        CarbonGDIObject : TCarbonGDIObject
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.DeleteObject GDIObject: ' + DbgS(GDIObject));
-  {$ENDIF}
-  
-  if not CheckGDIObject(GDIObject, 'DeleteObject') then Exit;
-  CarbonGDIObject := TCarbonGDIObject(GDIObject);
-  
-  if CarbonGDIObject.Global then
-  begin
-    DebugLn('TCarbonWidgetSet.DeleteObject Error - GDIObject: ' +
-      DbgSName(CarbonGDIObject) + ' is global!');
-    Exit;
-  end;
-  
-  if CarbonGDIObject.SelCount = 0 then CarbonGDIObject.Free
-  else
-  begin
-    DebugLn('TCarbonWidgetSet.DeleteObject Error - GDIObject: ' +
-      DbgSName(CarbonGDIObject) + ' is still selected!');
-    Exit;
-  end;
-  
-  Result := True;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.DeleteObject GDIObject: ' + DbgS ( GDIObject ) )
+    {$ENDIF}
+
+    if not CheckGDIObject ( GDIObject , 'DeleteObject' ) then:
+        Exit
+    CarbonGDIObject := TCarbonGDIObject ( GDIObject )
+
+    if CarbonGDIObject . Global then:
+        DebugLn ( 'TCarbonWidgetSet.DeleteObject Error - GDIObject: ' + DbgSName ( CarbonGDIObject ) + ' is global!' )
+        Exit
+
+    if CarbonGDIObject . SelCount = 0 then:
+        CarbonGDIObject . Free
+    else:
+        DebugLn ( 'TCarbonWidgetSet.DeleteObject Error - GDIObject: ' + DbgSName ( CarbonGDIObject ) + ' is still selected!' )
+        Exit
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  DestroyCaret
@@ -644,16 +549,14 @@ end;
 
   Destroys the caret but doesn't free the bitmap.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.DestroyCaret(Handle: HWND): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . DestroyCaret ( Handle : HWND ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.DestroyCaret Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  Result := CarbonCaret.DestroyCaret;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.DestroyCaret Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
+
+    Result := CarbonCaret . DestroyCaret
 
 {------------------------------------------------------------------------------
   Method:  DestroyIcon
@@ -662,36 +565,30 @@ end;
 
   Destroy previously created icon/cursor
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.DestroyIcon(Handle: HICON): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . DestroyIcon ( Handle : HICON ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.DestroyIcon Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if (TObject(Handle) is TCarbonBitmap) or
-     (TObject(Handle) is TCarbonCursor) then 
-    TObject(Handle).Free;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.DestroyIcon Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.DPtoLP(DC: HDC; var Points; Count: Integer): BOOL;
-var
-  P: PPoint;
-begin
-  Result := False;
-  if not CheckDC(DC, 'LPtoDP') then Exit;
-  P := @Points;
-  with TCarbonDeviceContext(DC).GetLogicalOffset do
-    while Count > 0 do
-    begin
-      Dec(Count);
-      dec(P^.X, X);
-      dec(P^.Y, Y);
-      inc(P);
-    end;
-  Result := True;
-end;
+    if ( TObject ( Handle ) is TCarbonBitmap ) or ( TObject ( Handle ) is TCarbonCursor ) then:
+        TObject ( Handle ) . Free
+
+function TCarbonWidgetSet . DPtoLP ( DC : HDC ; var Points ; Count : Integer ) : BOOL:
+    var
+        P : PPoint
+    Result := False
+    if not CheckDC ( DC , 'LPtoDP' ) then:
+        Exit
+    P := @ Points
+    with TCarbonDeviceContext ( DC ) . GetLogicalOffset do:
+        while Count > 0 do:
+            Dec ( Count )
+            dec ( P ^ . X , X )
+            dec ( P ^ . Y , Y )
+            inc ( P )
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  DrawFocusRect
@@ -701,20 +598,19 @@ end;
 
   Draws a focus rectangle
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.DrawFocusRect(DC: HDC; const Rect: TRect): boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . DrawFocusRect ( DC : HDC ; const Rect : TRect ) : boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.DrawFocusRect DC: ' + DbgS(DC) + ' Rect: ' + DbgS(Rect));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.DrawFocusRect DC: ' + DbgS ( DC ) + ' Rect: ' + DbgS ( Rect ) )
+    {$ENDIF}
 
-  if not CheckDC(DC, 'DrawFocusRect') then Exit;
+    if not CheckDC ( DC , 'DrawFocusRect' ) then:
+        Exit
 
-  TCarbonDeviceContext(DC).DrawFocusRect(Rect);
+    TCarbonDeviceContext ( DC ) . DrawFocusRect ( Rect )
 
-  Result := True;
-end;
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  Ellipse
@@ -729,26 +625,22 @@ end;
   Draws a ellipse. The ellipse is outlined by using the current pen and filled
   by using the current brush.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.Ellipse(DC: HDC; x1, y1, x2, y2: Integer): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . Ellipse ( DC : HDC ; x1 , y1 , x2 , y2 : Integer ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.Ellipse DC: ' + DbgS(DC) + ' R: ' + DbgS(Classes.Rect(X1, Y1, X2, Y2)));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'Ellipse') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.Ellipse DC: ' + DbgS ( DC ) + ' R: ' + DbgS ( Classes . Rect ( X1 , Y1 , X2 , Y2 ) ) )
+    {$ENDIF}
 
-  TCarbonDeviceContext(DC).Ellipse(X1, Y1, X2, Y2);
+    if not CheckDC ( DC , 'Ellipse' ) then:
+        Exit
 
-  Result := True;
-end;
+    TCarbonDeviceContext ( DC ) . Ellipse ( X1 , Y1 , X2 , Y2 )
 
-function TCarbonWidgetSet.EnableScrollBar(Wnd: HWND; wSBflags, wArrows: Cardinal
-  ): Boolean;
-begin
-  Result:=inherited EnableScrollBar(Wnd, wSBflags, wArrows);
-end;
+    Result := True
+
+function TCarbonWidgetSet . EnableScrollBar ( Wnd : HWND ; wSBflags , wArrows : Cardinal ) : Boolean:
+    Result := inherited EnableScrollBar ( Wnd , wSBflags , wArrows )
 
 {------------------------------------------------------------------------------
   Method:  EnableWindow
@@ -759,23 +651,19 @@ end;
   Enables or disables mouse and keyboard input to the specified window or
   control
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.EnableWindow(hWnd: HWND; bEnable: Boolean): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . EnableWindow ( hWnd : HWND ; bEnable : Boolean ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.EnableWindow Handle: ' + DbgS(hWnd) + 'Enable: ' + DbgS(bEnable));
-  {$ENDIF}
-  
-  if not CheckWidget(HWnd, 'EnableWindow') then Exit;
-  Result := TCarbonWidget(HWnd).Enable(bEnable);
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.EnableWindow Handle: ' + DbgS ( hWnd ) + 'Enable: ' + DbgS ( bEnable ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.EndPaint(Handle: hwnd; var PS: TPaintStruct
-  ): Integer;
-begin
-  Result:=inherited EndPaint(Handle, PS);
-end;
+    if not CheckWidget ( HWnd , 'EnableWindow' ) then:
+        Exit
+    Result := TCarbonWidget ( HWnd ) . Enable ( bEnable )
+
+function TCarbonWidgetSet . EndPaint ( Handle : hwnd ; var PS : TPaintStruct ) : Integer:
+    Result := inherited EndPaint ( Handle , PS )
 
 {------------------------------------------------------------------------------
   Method:  EnterCriticalSection
@@ -783,41 +671,31 @@ end;
 
   Enters the specified critical section
  ------------------------------------------------------------------------------}
-procedure TCarbonWidgetSet.EnterCriticalSection(
-  var CritSection: TCriticalSection);
-var
-  ACritSec: System.PRTLCriticalSection;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.EnterCriticalSection Section: ' + DbgS(CritSection));
-  {$ENDIF}
-  
-  ACritSec:={%H-}System.PRTLCriticalSection(CritSection);
-  System.EnterCriticalsection(ACritSec^);
-end;
+procedure TCarbonWidgetSet . EnterCriticalSection ( var CritSection : TCriticalSection ):
+    var
+        ACritSec : System . PRTLCriticalSection
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.EnterCriticalSection Section: ' + DbgS ( CritSection ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.EnumDisplayMonitors(hdc: HDC; lprcClip: PRect;
-  lpfnEnum: MonitorEnumProc; dwData: LPARAM): LongBool;
-var
-  Count: CGDisplayCount;
-  activeDspys: array[0..1024] of CGDirectDisplayID;
-  i: integer;
-begin
-  if OSError(CGGetActiveDisplayList(1024, activeDspys, Count{%H-}),
-    'TCarbonWidgetSet.EnumDisplayMonitors', 'CGGetActiveDisplayList') then Exit(False);
-  Result := True;
-  for i := 0 to Count - 1 do
-  begin
-    Result := Result and lpfnEnum(HMONITOR(activeDspys[i]), 0, nil, dwData);
-    if not Result then break;
-  end;
-end;
+    ACritSec := {%H-} System . PRTLCriticalSection ( CritSection )
+    System . EnterCriticalsection ( ACritSec ^ )
 
-function TCarbonWidgetSet.EnumFontFamilies(DC: HDC; Family: Pchar;
-  EnumFontFamProc: FontEnumProc; LParam: Lparam): Longint;
-begin
-  Result:=inherited EnumFontFamilies(DC, Family, EnumFontFamProc, LParam);
-end;
+function TCarbonWidgetSet . EnumDisplayMonitors ( hdc : HDC ; lprcClip : PRect ; lpfnEnum : MonitorEnumProc ; dwData : LPARAM ) : LongBool:
+    var
+        Count : CGDisplayCount
+        activeDspys : array [ 0 .. 1024 ] of CGDirectDisplayID
+        i : integer
+    if OSError ( CGGetActiveDisplayList ( 1024 , activeDspys , Count {%H-} ) , 'TCarbonWidgetSet.EnumDisplayMonitors' , 'CGGetActiveDisplayList' ) then:
+        Exit ( False )
+    Result := True
+    for i := 0 to Count - 1 do:
+        Result := Result and lpfnEnum ( HMONITOR ( activeDspys [ i ] ) , 0 , nil , dwData )
+        if not Result then:
+            break
+
+function TCarbonWidgetSet . EnumFontFamilies ( DC : HDC ; Family : Pchar ; EnumFontFamProc : FontEnumProc ; LParam : Lparam ) : Longint:
+    Result := inherited EnumFontFamilies ( DC , Family , EnumFontFamProc , LParam )
 
 {------------------------------------------------------------------------------
   Method:  EnumFontFamiliesEx
@@ -832,66 +710,58 @@ end;
   characteristics
   TODO: specific face or specific char set enumeration
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.EnumFontFamiliesEx(DC: HDC; lpLogFont: PLogFont;
-  Callback: FontEnumExProc; LParam: Lparam; flags: dword): Longint;
-var
-  FamilyCount: LongWord;
-  FamilyListPtr, PFamily: ^ATSUFontID;
-  FontName: String;
-  EnumLogFont: TEnumLogFontEx;
-  Metric: TNewTextMetricEx;
-  FontType, I: Integer;
-const
-  SName = 'TCarbonWidgetSet.EnumFontFamiliesEx';
-begin
-  Result := 0;
+function TCarbonWidgetSet . EnumFontFamiliesEx ( DC : HDC ; lpLogFont : PLogFont ; Callback : FontEnumExProc ; LParam : Lparam ; flags : dword ) : Longint:
+    var
+        FamilyCount : LongWord
+        FamilyListPtr , PFamily : ^ ATSUFontID
+        FontName : String
+        EnumLogFont : TEnumLogFontEx
+        Metric : TNewTextMetricEx
+        FontType , I : Integer
+    const
+        SName = 'TCarbonWidgetSet.EnumFontFamiliesEx'
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.EnumFontFamiliesEx');
-  {$ENDIF}
-  
-  if (lpLogFont = nil) or not Assigned(Callback) then Exit;
-  
-  // enumarate ATSUI font families:
-  
-  if (lpLogFont^.lfCharSet = DEFAULT_CHARSET) and (lpLogFont^.lfFaceName = '') then
-  begin
-    // all system fonts
-    if OSError(ATSUFontCount(FamilyCount{%H-}), SName, 'ATSUFontCount') then Exit;
-    
-    GetMem(FamilyListPtr, SizeOf(ATSUFontID) * FamilyCount);
-    try
-      if OSError(ATSUGetFontIDs(FamilyListPtr, FamilyCount, nil), SName, 'ATSUGetFontIDs') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.EnumFontFamiliesEx' )
+    {$ENDIF}
 
-      {$IFDEF VerboseWinAPI}
-        DebugLn(SName + ' Found: ' + DbgS(FamilyCount));
-      {$ENDIF}
+    if ( lpLogFont = nil ) or not Assigned ( Callback ) then:
+        Exit
 
-      PFamily := FamilyListPtr;
-      for I := 0 to Pred(FamilyCount) do
-      begin
-        FontName := CarbonFontIDToFontName(PFamily^);
-        if FontName <> '' then // execute callback
-        begin
-          FillChar(EnumLogFont{%H-}, SizeOf(EnumLogFont), #0);
-          FillChar(Metric{%H-}, SizeOf(Metric), #0);
-          FontType := 0;
-          EnumLogFont.elfLogFont.lfFaceName := FontName;
-          // TODO: get all attributes
-          
-          Result := Callback(EnumLogFont, Metric, FontType, LParam);
-        end;
-        Inc(PFamily);
-      end;
-    finally
-      System.FreeMem(FamilyListPtr);
-    end;
-  end
-  else
-  begin
-    DebugLn(SName + ' with specific face or char set is not implemented!');
-  end;
-end;
+    // enumarate ATSUI font families:
+
+    if ( lpLogFont ^ . lfCharSet = DEFAULT_CHARSET ) and ( lpLogFont ^ . lfFaceName = '' ) then:
+        // all system fonts
+        if OSError ( ATSUFontCount ( FamilyCount {%H-} ) , SName , 'ATSUFontCount' ) then:
+            Exit
+
+        GetMem ( FamilyListPtr , SizeOf ( ATSUFontID ) * FamilyCount )
+        try:
+            if OSError ( ATSUGetFontIDs ( FamilyListPtr , FamilyCount , nil ) , SName , 'ATSUGetFontIDs' ) then:
+                Exit
+
+            {$IFDEF VerboseWinAPI}
+            DebugLn ( SName + ' Found: ' + DbgS ( FamilyCount ) )
+            {$ENDIF}
+
+            PFamily := FamilyListPtr
+            for I := 0 to Pred ( FamilyCount ) do:
+                FontName := CarbonFontIDToFontName ( PFamily ^ )
+                if FontName <> '' then:
+                    // execute callback
+                    FillChar ( EnumLogFont {%H-} , SizeOf ( EnumLogFont ) , #0 )
+                    FillChar ( Metric {%H-} , SizeOf ( Metric ) , #0 )
+                    FontType := 0
+                    EnumLogFont . elfLogFont . lfFaceName := FontName
+                    // TODO: get all attributes
+
+                    Result := Callback ( EnumLogFont , Metric , FontType , LParam )
+                Inc ( PFamily )
+        finally:
+            System . FreeMem ( FamilyListPtr )
+    else:
+        DebugLn ( SName + ' with specific face or char set is not implemented!' )
 
 {------------------------------------------------------------------------------
   Method:  ExcludeClipRect
@@ -903,18 +773,12 @@ end;
   current clipping region of the device context. The result can be one of the
   following constants: ERROR, NULLREGION, SIMPLEREGION, COMPLEXREGION.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ExcludeClipRect(DC: HDC; Left, Top, Right,
-  Bottom: Integer): Integer;
-begin
-  //todo: remove, as unused
-  Result := inherited ExcludeClipRect(DC, Left, Top, Right, Bottom);
-end;
+function TCarbonWidgetSet . ExcludeClipRect ( DC : HDC ; Left , Top , Right , Bottom : Integer ) : Integer:
+    //todo: remove, as unused
+    Result := inherited ExcludeClipRect ( DC , Left , Top , Right , Bottom )
 
-function TCarbonWidgetSet.ExtCreatePen(dwPenStyle, dwWidth: DWord;
-  const lplb: TLogBrush; dwStyleCount: DWord; lpStyle: PDWord): HPEN;
-begin
-  Result := HPEN(TCarbonPen.Create(dwPenStyle, dwWidth, lplb, dwStyleCount, lpStyle));
-end;
+function TCarbonWidgetSet . ExtCreatePen ( dwPenStyle , dwWidth : DWord ; const lplb : TLogBrush ; dwStyleCount : DWord ; lpStyle : PDWord ) : HPEN:
+    Result := HPEN ( TCarbonPen . Create ( dwPenStyle , dwWidth , lplb , dwStyleCount , lpStyle ) )
 
 {------------------------------------------------------------------------------
   Method:  ExtTextOut
@@ -930,50 +794,43 @@ end;
 
   Draws a character string by using the currently selected font
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ExtTextOut(DC: HDC; X, Y: Integer; Options: Longint;
-  Rect: PRect; Str: PChar; Count: Longint; Dx: PInteger): Boolean;
-var
-  SavedDC: Integer;
-begin
-  Result := False;
+function TCarbonWidgetSet . ExtTextOut ( DC : HDC ; X , Y : Integer ; Options : Longint ; Rect : PRect ; Str : PChar ; Count : Longint ; Dx : PInteger ) : Boolean:
+    var
+        SavedDC : Integer
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ExtTextOut DC: ' + DbgS(DC) + ' ' + DbgS(X) +
-      ', ' + DbgS(Y) + ' Str: ' + Str + ' Count: ' + DbgS(Count));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'ExtTextOut') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ExtTextOut DC: ' + DbgS ( DC ) + ' ' + DbgS ( X ) + ', ' + DbgS ( Y ) + ' Str: ' + Str + ' Count: ' + DbgS ( Count ) )
+    {$ENDIF}
 
-  if ((Options and ETO_CLIPPED) > 0) and Assigned(Rect) then
-  begin
-    SavedDC := SaveDC(DC);
-    with Rect^ do
-      IntersectClipRect(DC, Left, Top, Right, Bottom);
-  end;
+    if not CheckDC ( DC , 'ExtTextOut' ) then:
+        Exit
 
-  Result :=
-    TCarbonDeviceContext(DC).ExtTextOut(X, Y, Options, Rect, Str, Count, Dx);
-  
-  if ((Options and ETO_CLIPPED) > 0) and Assigned(Rect) then
-    RestoreDC(DC, SavedDC);
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ExtTextOut Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    if ( ( Options and ETO_CLIPPED ) > 0 ) and Assigned ( Rect ) then:
+        SavedDC := SaveDC ( DC )
+        with Rect ^ do:
+            IntersectClipRect ( DC , Left , Top , Right , Bottom )
 
-function TCarbonWidgetSet.ExtSelectClipRGN(dc: hdc; rgn: hrgn; Mode: Longint): Integer;
-const
-  SName = 'TCarbonWidgetSet.ExtSelectClipRGN';
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ExtSelectClipRGN DC: ' + DbgS(DC) + ' RGN: ' +
-      DbgS(RGN));
-  {$ENDIF}
-  Result := LCLType.Error;
-  if (DC = 0) then Exit;
-  if not CheckDC(DC, SName) then Exit;
-  Result := TCarbonDeviceContext(DC).SetClipRegion(TCarbonRegion(RGN), Mode);
-end;
+    Result := TCarbonDeviceContext ( DC ) . ExtTextOut ( X , Y , Options , Rect , Str , Count , Dx )
+
+    if ( ( Options and ETO_CLIPPED ) > 0 ) and Assigned ( Rect ) then:
+        RestoreDC ( DC , SavedDC )
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ExtTextOut Result: ' + DbgS ( Result ) )
+    {$ENDIF}
+
+function TCarbonWidgetSet . ExtSelectClipRGN ( dc : hdc ; rgn : hrgn ; Mode : Longint ) : Integer:
+    const
+        SName = 'TCarbonWidgetSet.ExtSelectClipRGN'
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ExtSelectClipRGN DC: ' + DbgS ( DC ) + ' RGN: ' + DbgS ( RGN ) )
+    {$ENDIF}
+    Result := LCLType . Error
+    if ( DC = 0 ) then:
+        Exit
+    if not CheckDC ( DC , SName ) then:
+        Exit
+    Result := TCarbonDeviceContext ( DC ) . SetClipRegion ( TCarbonRegion ( RGN ) , Mode )
 
 {------------------------------------------------------------------------------
   Method:  FillRect
@@ -986,28 +843,22 @@ end;
   It includes the left and top borders, but excludes the right and
   bottom borders of the rectangle!
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.FillRect(DC: HDC; const Rect: TRect; Brush: HBRUSH
-  ): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . FillRect ( DC : HDC ; const Rect : TRect ; Brush : HBRUSH ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.FillRect DC: ' + DbgS(DC) + ' R: ' + DbgS(Rect) +
-      ' Brush: ' + DbgS(Brush));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'FillRect') then Exit;
-  if not (TObject(Brush) is TCarbonBrush) then
-  begin
-    DebugLn('TCarbonWidgetSet.FillRect Error - invalid Brush!');
-    Exit;
-  end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.FillRect DC: ' + DbgS ( DC ) + ' R: ' + DbgS ( Rect ) + ' Brush: ' + DbgS ( Brush ) )
+    {$ENDIF}
 
-  TCarbonDeviceContext(DC).FillRect(Rect, TCarbonBrush(Brush));
+    if not CheckDC ( DC , 'FillRect' ) then:
+        Exit
+    if not ( TObject ( Brush ) is TCarbonBrush ) then:
+        DebugLn ( 'TCarbonWidgetSet.FillRect Error - invalid Brush!' )
+        Exit
 
-  Result := True;
-end;
+    TCarbonDeviceContext ( DC ) . FillRect ( Rect , TCarbonBrush ( Brush ) )
 
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  FloodFill
@@ -1020,37 +871,27 @@ end;
 
   Fills the aread starting at 0,0 with the specified brush
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.FloodFill(DC: HDC; X, Y: Integer;
-                   Color: TGraphicsColor;
-                   FillStyle: TGraphicsFillStyle;
-                   Brush: HBRUSH): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . FloodFill ( DC : HDC ; X , Y : Integer ; Color : TGraphicsColor ; FillStyle : TGraphicsFillStyle ; Brush : HBRUSH ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.FloodFill DC: ' + DbgS(DC)  + ' Brush: ' + DbgS(Brush));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.FloodFill DC: ' + DbgS ( DC ) + ' Brush: ' + DbgS ( Brush ) )
+    {$ENDIF}
 
-  if not CheckDC(DC, 'FillRect') then Exit;
-  if not (TObject(Brush) is TCarbonBrush) then
-  begin
-    DebugLn('TCarbonWidgetSet.FloodFill Error - invalid Brush!');
-    Exit;
-  end;
+    if not CheckDC ( DC , 'FillRect' ) then:
+        Exit
+    if not ( TObject ( Brush ) is TCarbonBrush ) then:
+        DebugLn ( 'TCarbonWidgetSet.FloodFill Error - invalid Brush!' )
+        Exit
 
-  try
-    Result:=TCarbonDeviceContext(DC) is TCarbonBitmapContext;
-    if not Result then Exit;
-    with TCarbonBrush(Brush) do
-    begin
-      Result:=FloodFillBitmap( TCarbonBitmapContext(DC).Bitmap,
-        X, Y, 0, RGBToColor(Red,Green,Blue), True);
-    end;
-  except
-    Result:=False;
-  end;
-
-end;
+    try:
+        Result := TCarbonDeviceContext ( DC ) is TCarbonBitmapContext
+        if not Result then:
+            Exit
+        with TCarbonBrush ( Brush ) do:
+            Result := FloodFillBitmap ( TCarbonBitmapContext ( DC ) . Bitmap , X , Y , 0 , RGBToColor ( Red , Green , Blue ) , True )
+    except:
+        Result := False
 
 {------------------------------------------------------------------------------
   Method:  Frame3D
@@ -1062,24 +903,22 @@ end;
 
   Draws a 3D border in Carbon native style
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.Frame3D(DC: HDC; var ARect: TRect;
-  const FrameWidth: integer; const Style: TBevelCut): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . Frame3D ( DC : HDC ; var ARect : TRect ; const FrameWidth : integer ; const Style : TBevelCut ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.Frame3D DC: ' + DbgS(DC) + ' R: ' + DbgS(ARect) +
-      ' Width: ' + DbgS(FrameWidth) + ' Style: ' + DbgS(Integer(Style)));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'Frame3D') then Exit;
-  
-  if FrameWidth <= 0 then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.Frame3D DC: ' + DbgS ( DC ) + ' R: ' + DbgS ( ARect ) + ' Width: ' + DbgS ( FrameWidth ) + ' Style: ' + DbgS ( Integer ( Style ) ) )
+    {$ENDIF}
 
-  TCarbonDeviceContext(DC).Frame3D(ARect, FrameWidth, Style);
-  
-  Result := True;
-end;
+    if not CheckDC ( DC , 'Frame3D' ) then:
+        Exit
+
+    if FrameWidth <= 0 then:
+        Exit
+
+    TCarbonDeviceContext ( DC ) . Frame3D ( ARect , FrameWidth , Style )
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  FrameRect
@@ -1091,46 +930,43 @@ end;
   Draws a border with the specified brush color in Carbon native style
   The width of the border of this rectangle is always 1
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.FrameRect(DC: HDC; const ARect: TRect;
-  hBr: HBRUSH): Integer;
-var
-  NewPen, OldPen: TCarbonPen;
-  CarbonDC: TCarbonDeviceContext absolute DC;
-begin
-  Result := 0;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.FrameRect DC: ' + DbgS(DC) + ' R: ' + DbgS(ARect) +
-      ' Brush: ' + DbgS(hBr));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'FrameRect') then Exit;
-  if not CheckGDIObject(hBr, 'FrameRect') then Exit;
+function TCarbonWidgetSet . FrameRect ( DC : HDC ; const ARect : TRect ; hBr : HBRUSH ) : Integer:
+    var
+        NewPen , OldPen : TCarbonPen
+        CarbonDC : TCarbonDeviceContext absolute DC
+    Result := 0
 
-  // Create a new Pen with default values and the color of the brush
-  NewPen := TCarbonPen.Create(False);
-  try
-    NewPen.SetColor(TCarbonBrush(hBr).ColorRef, True);
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.FrameRect DC: ' + DbgS ( DC ) + ' R: ' + DbgS ( ARect ) + ' Brush: ' + DbgS ( hBr ) )
+    {$ENDIF}
 
-    OldPen := CarbonDC.CurrentPen;
-    CarbonDC.CurrentPen := NewPen;
+    if not CheckDC ( DC , 'FrameRect' ) then:
+        Exit
+    if not CheckGDIObject ( hBr , 'FrameRect' ) then:
+        Exit
 
-    MoveToEx(DC, ARect.Left, ARect.Top, nil);
-    LineTo(DC, ARect.Right - 1, ARect.Top);
-    MoveToEx(DC, ARect.Left, ARect.Bottom - 1, nil);
-    LineTo(Dc, ARect.Right - 1, ARect.Bottom - 1);
-    MoveToEx(DC, ARect.Right - 1, ARect.Top, nil);
-    LineTo(DC, ARect.Right - 1, ARect.Bottom - 1);
-    MoveToEx(DC, ARect.Left, ARect.Top, nil);
-    LineTo(DC, ARect.Left, ARect.Bottom - 1);
+    // Create a new Pen with default values and the color of the brush
+    NewPen := TCarbonPen . Create ( False )
+    try:
+        NewPen . SetColor ( TCarbonBrush ( hBr ) . ColorRef , True )
 
-    Result := -1;
+        OldPen := CarbonDC . CurrentPen
+        CarbonDC . CurrentPen := NewPen
 
-    CarbonDC.CurrentPen := OldPen;
-  finally
-    NewPen.Free;
-  end;
-end;
+        MoveToEx ( DC , ARect . Left , ARect . Top , nil )
+        LineTo ( DC , ARect . Right - 1 , ARect . Top )
+        MoveToEx ( DC , ARect . Left , ARect . Bottom - 1 , nil )
+        LineTo ( Dc , ARect . Right - 1 , ARect . Bottom - 1 )
+        MoveToEx ( DC , ARect . Right - 1 , ARect . Top , nil )
+        LineTo ( DC , ARect . Right - 1 , ARect . Bottom - 1 )
+        MoveToEx ( DC , ARect . Left , ARect . Top , nil )
+        LineTo ( DC , ARect . Left , ARect . Bottom - 1 )
+
+        Result := - 1
+
+        CarbonDC . CurrentPen := OldPen
+    finally:
+        NewPen . Free
 
 {------------------------------------------------------------------------------
   Method:  GetActiveWindow
@@ -1139,40 +975,34 @@ end;
 
   Retrieves the window handle to the active window
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetActiveWindow: HWND;
-var
-  Window: WindowRef;
-begin
-  Result := 0;
-  
-  Window := GetWindowList;
-  while (Window <> nil) and not IsWindowActive(Window) do
-    Window := GetNextWindow(Window);
+function TCarbonWidgetSet . GetActiveWindow : HWND:
+    var
+        Window : WindowRef
+    Result := 0
 
-  Result := HWND(GetCarbonWindow(Window));
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetActiveWindow Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    Window := GetWindowList
+    while ( Window <> nil ) and not IsWindowActive ( Window ) do:
+        Window := GetNextWindow ( Window )
 
-function TCarbonWidgetSet.GetBitmapBits(Bitmap: HBITMAP; Count: Longint;
-  Bits: Pointer): Longint;
-begin
-  Result:=inherited GetBitmapBits(Bitmap, Count, Bits);
-end;
+    Result := HWND ( GetCarbonWindow ( Window ) )
 
-function TCarbonWidgetSet.GetBkColor(DC: HDC): TColorRef;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetBkColor DC: ' + DbgS(DC));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetActiveWindow Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
-  Result := CLR_INVALID;
+function TCarbonWidgetSet . GetBitmapBits ( Bitmap : HBITMAP ; Count : Longint ; Bits : Pointer ) : Longint:
+    Result := inherited GetBitmapBits ( Bitmap , Count , Bits )
 
-  if not CheckDC(DC, 'GetBkColor') then Exit;
-  Result := TCarbonDeviceContext(DC).BkColor;
-end;
+function TCarbonWidgetSet . GetBkColor ( DC : HDC ) : TColorRef:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetBkColor DC: ' + DbgS ( DC ) )
+    {$ENDIF}
+
+    Result := CLR_INVALID
+
+    if not CheckDC ( DC , 'GetBkColor' ) then:
+        Exit
+    Result := TCarbonDeviceContext ( DC ) . BkColor
 
 {------------------------------------------------------------------------------
   Method:  GetCapture
@@ -1180,10 +1010,8 @@ end;
 
   Retrieves the handle of the window (if any) that has captured the mouse
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetCapture: HWND;
-begin
-  Result := FCaptureWidget;
-end;
+function TCarbonWidgetSet . GetCapture : HWND:
+    Result := FCaptureWidget
 
 {------------------------------------------------------------------------------
   Method:  GetCaretPos
@@ -1192,26 +1020,18 @@ end;
 
   Gets the caret's position, in client coordinates.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetCaretPos(var lpPoint: TPoint): Boolean;
-begin
-  Result := CarbonCaret.GetCaretPos(lpPoint);
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetCaretPos Point: ' + DbgS(lpPoint), ' Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+function TCarbonWidgetSet . GetCaretPos ( var lpPoint : TPoint ) : Boolean:
+    Result := CarbonCaret . GetCaretPos ( lpPoint )
 
-function TCarbonWidgetSet.GetCaretRespondToFocus(handle: HWND;
-  var ShowHideOnFocus: boolean): Boolean;
-begin
-  Result:=inherited GetCaretRespondToFocus(handle, ShowHideOnFocus);
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetCaretPos Point: ' + DbgS ( lpPoint ) , ' Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.GetCharABCWidths(DC: HDC; p2, p3: UINT;
-  const ABCStructs): Boolean;
-begin
-  Result:=inherited GetCharABCWidths(DC, p2, p3, ABCStructs);
-end;
+function TCarbonWidgetSet . GetCaretRespondToFocus ( handle : HWND ; var ShowHideOnFocus : boolean ) : Boolean:
+    Result := inherited GetCaretRespondToFocus ( handle , ShowHideOnFocus )
+
+function TCarbonWidgetSet . GetCharABCWidths ( DC : HDC ; p2 , p3 : UINT ; const ABCStructs ) : Boolean:
+    Result := inherited GetCharABCWidths ( DC , p2 , p3 , ABCStructs )
 
 {------------------------------------------------------------------------------
   Method:  GetClientBounds
@@ -1221,21 +1041,20 @@ end;
 
   Retrieves the local coordinates of a window's client area
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetClientBounds(Handle: HWND; var ARect: TRect): Boolean;
-begin
-  Result := False;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetClientBounds Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'GetClientBounds') then Exit;
-  Result := TCarbonWidget(Handle).GetClientRect(ARect);
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetClientBounds Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+function TCarbonWidgetSet . GetClientBounds ( Handle : HWND ; var ARect : TRect ) : Boolean:
+    Result := False
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetClientBounds Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'GetClientBounds' ) then:
+        Exit
+    Result := TCarbonWidget ( Handle ) . GetClientRect ( ARect )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetClientBounds Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetClientRect
@@ -1246,23 +1065,23 @@ end;
   Retrieves the dimension of a window's client area.
   Left and Top are always 0, 0.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetClientRect(Handle: HWND; var ARect: TRect): Boolean;
-begin
-  Result := False;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetClientRect Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'GetClientRect') then Exit;
-  
-  Result := TCarbonWidget(Handle).GetClientRect(ARect);
-  if Result then Types.OffsetRect(ARect, -ARect.Left, -ARect.Top);
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetClientRect Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+function TCarbonWidgetSet . GetClientRect ( Handle : HWND ; var ARect : TRect ) : Boolean:
+    Result := False
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetClientRect Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'GetClientRect' ) then:
+        Exit
+
+    Result := TCarbonWidget ( Handle ) . GetClientRect ( ARect )
+    if Result then:
+        Types . OffsetRect ( ARect , - ARect . Left , - ARect . Top )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetClientRect Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetClipBox
@@ -1274,42 +1093,39 @@ end;
   region. The result can be one of the following constants: ERROR, NULLREGION,
   SIMPLEREGION, COMPLEXREGION.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetClipBox(DC: hDC; lpRect: PRect): Longint;
-begin
-  Result := ERROR;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetClipBox DC: ' + DbgS(DC));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'GetClipBox') then Exit;
-  
-  if lpRect <> nil then
-    lpRect^ := TCarbonDeviceContext(DC).GetClipRect;
+function TCarbonWidgetSet . GetClipBox ( DC : hDC ; lpRect : PRect ) : Longint:
+    Result := ERROR
 
-  Result := COMPLEXREGION;
-  
-  {$IFDEF VerboseWinAPI}
-    if lpRect <> nil then
-      DebugLn('TCarbonWidgetSet.GetClipBox Rect: ' + DbgS(lpRect^));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetClipBox DC: ' + DbgS ( DC ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.GetClipRGN(DC: hDC; RGN: hRGN): Longint;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetClipRGN DC: ' + DbgS(DC));
-  {$ENDIF}
-  Result := LCLType.Error;
-  if RGN = 0 then Exit;
-  if not CheckDC(DC, 'GetClipRGN') then Exit;
-  Result := TCarbonDeviceContext(DC).CopyClipRegion(TCarbonRegion(RGN));
-end;
+    if not CheckDC ( DC , 'GetClipBox' ) then:
+        Exit
 
-function TCarbonWidgetSet.GetCmdLineParamDescForInterface: TStringList;
-begin
-  Result:=inherited GetCmdLineParamDescForInterface;
-end;
+    if lpRect <> nil then:
+        lpRect ^ := TCarbonDeviceContext ( DC ) . GetClipRect
+
+    Result := COMPLEXREGION
+
+    {$IFDEF VerboseWinAPI}
+    if lpRect <> nil then:
+        DebugLn ( 'TCarbonWidgetSet.GetClipBox Rect: ' + DbgS ( lpRect ^ ) )
+    {$ENDIF}
+
+function TCarbonWidgetSet . GetClipRGN ( DC : hDC ; RGN : hRGN ) : Longint:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetClipRGN DC: ' + DbgS ( DC ) )
+    {$ENDIF}
+    Result := LCLType . Error
+    if RGN = 0 then:
+        Exit
+    if not CheckDC ( DC , 'GetClipRGN' ) then:
+        Exit
+    Result := TCarbonDeviceContext ( DC ) . CopyClipRegion ( TCarbonRegion ( RGN ) )
+
+function TCarbonWidgetSet . GetCmdLineParamDescForInterface : TStringList:
+    Result := inherited GetCmdLineParamDescForInterface
 
 {------------------------------------------------------------------------------
   Method: GetCurrentObject
@@ -1320,24 +1136,22 @@ end;
     If the function fails, the return value is NULL.
  ------------------------------------------------------------------------------}
 
-function TCarbonWidgetSet.GetCurrentObject(DC: HDC; uObjectType: UINT): HGDIOBJ;
-var
-  CarbonDC: TCarbonDeviceContext absolute DC;
-begin
-  Result := 0;
-  if not CheckDC(DC, 'GetCurrentObject') then
-    Exit;
-  case uObjectType of
-    OBJ_BITMAP:
-      begin
-         if CarbonDC is TCarbonBitmapContext then
-           Result := HGDIOBJ(TCarbonBitmapContext(CarbonDC).Bitmap);
-      end;
-    OBJ_BRUSH: Result := HGDIOBJ(CarbonDC.CurrentBrush);
-    OBJ_FONT: Result := HGDIOBJ(CarbonDC.CurrentFont);
-    OBJ_PEN: Result := HGDIOBJ(CarbonDC.CurrentPen);
-  end;
-end;
+function TCarbonWidgetSet . GetCurrentObject ( DC : HDC ; uObjectType : UINT ) : HGDIOBJ:
+    var
+        CarbonDC : TCarbonDeviceContext absolute DC
+    Result := 0
+    if not CheckDC ( DC , 'GetCurrentObject' ) then:
+        Exit
+    case uObjectType of:
+        OBJ_BITMAP:
+            if CarbonDC is TCarbonBitmapContext then:
+                Result := HGDIOBJ ( TCarbonBitmapContext ( CarbonDC ) . Bitmap )
+        OBJ_BRUSH:
+            Result := HGDIOBJ ( CarbonDC . CurrentBrush )
+        OBJ_FONT:
+            Result := HGDIOBJ ( CarbonDC . CurrentFont )
+        OBJ_PEN:
+            Result := HGDIOBJ ( CarbonDC . CurrentPen )
 
 {------------------------------------------------------------------------------
   Method:  GetCursorPos
@@ -1346,23 +1160,21 @@ end;
 
   Retrieves the global screen coordinates of the mouse cursor
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetCursorPos(var lpPoint: TPoint): Boolean;
-var
-  Pt: MacOSAll.Point;
-begin
-  Result := False;
-  
-  GetGlobalMouse(Pt{%H-});
-  
-  lpPoint.X := Pt.h;
-  lpPoint.Y := Pt.v;
-  
-  Result := True;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetCursorPos Point: ' + DbgS(lpPoint));
-  {$ENDIF}
-end;
+function TCarbonWidgetSet . GetCursorPos ( var lpPoint : TPoint ) : Boolean:
+    var
+        Pt : MacOSAll . Point
+    Result := False
+
+    GetGlobalMouse ( Pt {%H-} )
+
+    lpPoint . X := Pt . h
+    lpPoint . Y := Pt . v
+
+    Result := True
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetCursorPos Point: ' + DbgS ( lpPoint ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetDC
@@ -1374,66 +1186,56 @@ end;
   the specified window
   TODO: implement screen context
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetDC(HWnd: HWND): HDC;
-var
-  DC: TCarbonControlContext;
-begin
-  Result := 0;
+function TCarbonWidgetSet . GetDC ( HWnd : HWND ) : HDC:
+    var
+        DC : TCarbonControlContext
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetDC HWnd: ' + DbgS(HWnd));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetDC HWnd: ' + DbgS ( HWnd ) )
+    {$ENDIF}
 
-  if HWnd = 0 then Result := HDC(ScreenContext)
-  else
-  begin
-    if not CheckWidget(HWnd, 'GetDC') then Exit;
-    
-    // use dummy context if we are outside paint event
-    if TCarbonWidget(HWnd).Context <> nil then Result := HDC(TCarbonWidget(HWnd).Context)
-    else
-    begin
-      DC := TCarbonControlContext.Create(TCarbonWidget(HWnd));
-      DC.CGContext := DefaultContext.CGContext;
-      DC.Reset;
-      Result := HDC(DC);
-    end;
-  end;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetDC Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    if HWnd = 0 then:
+        Result := HDC ( ScreenContext )
+    else:
+        if not CheckWidget ( HWnd , 'GetDC' ) then:
+            Exit
 
-function TCarbonWidgetSet.GetDCOriginRelativeToWindow(PaintDC: HDC;
-  WindowHandle: HWND; var OriginDiff: TPoint): boolean;
-var
-  DC      : TCarbonDeviceContext;
-  affine  : CGAffineTransform;
-  r : TRect;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn(Format('TCarbonWidgetSet.GetDCOriginRelativeToWindow WindowHandle: %x PaintDC: %x',
-     [WindowHandle, PaintDC]));
-  {$ENDIF}
+        // use dummy context if we are outside paint event
+        if TCarbonWidget ( HWnd ) . Context <> nil then:
+            Result := HDC ( TCarbonWidget ( HWnd ) . Context )
+        else:
+            DC := TCarbonControlContext . Create ( TCarbonWidget ( HWnd ) )
+            DC . CGContext := DefaultContext . CGContext
+            DC . Reset
+            Result := HDC ( DC )
 
-  Result := CheckDC(PaintDC, 'GetDCOriginRelativeToWindow');
-  if Result then
-  begin
-    if TCarbonWindow(WindowHandle).Window <> nil then
-    begin
-      DC := TCarbonDeviceContext(PaintDC);
-      affine := CGContextGetCTM(DC.CGContext);
-      TCarbonWidget(WindowHandle).GetBounds(r{%H-});
-      OriginDiff.x := Round(affine.tx);
-      OriginDiff.y := Round((r.Bottom - r.Top) - affine.ty);
-    end
-    else // for docked window
-      OriginDiff := Classes.Point(0, 0);
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetDC Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
-    Result := true;
-  end;
-end;
+function TCarbonWidgetSet . GetDCOriginRelativeToWindow ( PaintDC : HDC ; WindowHandle : HWND ; var OriginDiff : TPoint ) : boolean:
+    var
+        DC : TCarbonDeviceContext
+        affine : CGAffineTransform
+        r : TRect
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( Format ( 'TCarbonWidgetSet.GetDCOriginRelativeToWindow WindowHandle: %x PaintDC: %x' , [ WindowHandle , PaintDC ] ) )
+    {$ENDIF}
+
+    Result := CheckDC ( PaintDC , 'GetDCOriginRelativeToWindow' )
+    if Result then:
+        if TCarbonWindow ( WindowHandle ) . Window <> nil then:
+            DC := TCarbonDeviceContext ( PaintDC )
+            affine := CGContextGetCTM ( DC . CGContext )
+            TCarbonWidget ( WindowHandle ) . GetBounds ( r {%H-} )
+            OriginDiff . x := Round ( affine . tx )
+            OriginDiff . y := Round ( ( r . Bottom - r . Top ) - affine . ty )
+        else:
+            // for docked window
+            OriginDiff := Classes . Point ( 0 , 0 )
+
+        Result := true
 
 {------------------------------------------------------------------------------
   Method: GetDeviceCaps
@@ -1442,30 +1244,29 @@ end;
 
   Returns device specific information
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetDeviceCaps(DC: HDC; Index: Integer): Integer;
-begin
-  Result := 0;
+function TCarbonWidgetSet . GetDeviceCaps ( DC : HDC ; Index : Integer ) : Integer:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetDeviceCaps DC: ' + DbgS(DC) + ' Index: ' + DbgS(Index));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'GetDeviceCaps') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetDeviceCaps DC: ' + DbgS ( DC ) + ' Index: ' + DbgS ( Index ) )
+    {$ENDIF}
 
-  case Index of
-  LOGPIXELSX,
-  LOGPIXELSY:
-    // logical is allways 72 dpi, although physical can differ
-    Result := 72; // TODO: test scaling and magnification
-  BITSPIXEL:  Result := CGDisplayBitsPerPixel(CGMainDisplayID);
-  else
-    DebugLn('TCarbonWidgetSet.GetDeviceCaps TODO Index: ' + DbgS(Index));
-  end;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetDeviceCaps Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    if not CheckDC ( DC , 'GetDeviceCaps' ) then:
+        Exit
+
+    case Index of:
+        LOGPIXELSX , LOGPIXELSY:
+            // logical is allways 72 dpi, although physical can differ
+            Result := 72
+        // TODO: test scaling and magnification
+        BITSPIXEL:
+            Result := CGDisplayBitsPerPixel ( CGMainDisplayID )
+        else:
+            DebugLn ( 'TCarbonWidgetSet.GetDeviceCaps TODO Index: ' + DbgS ( Index ) )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetDeviceCaps Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetDeviceSize
@@ -1475,31 +1276,25 @@ end;
 
   Retrieves the size of the specified device context
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetDeviceSize(DC: HDC; var p: TPoint): boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . GetDeviceSize ( DC : HDC ; var p : TPoint ) : boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetDeviceSize DC: ' + DbgS(DC));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'GetDeviceSize') then Exit;
-  
-  P := TCarbonDeviceContext(DC).Size;
-  Result := True;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetDeviceSize Size: ' + DbgS(P));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetDeviceSize DC: ' + DbgS ( DC ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.GetDIBits(DC: HDC; Bitmap: HBitmap; StartScan,
-  NumScans: UINT; Bits: Pointer; var BitInfo: BitmapInfo; Usage: UINT
-  ): Integer;
-begin
-  Result:=inherited GetDIBits(DC, Bitmap, StartScan, NumScans, Bits, BitInfo,
-    Usage);
-end;
+    if not CheckDC ( DC , 'GetDeviceSize' ) then:
+        Exit
+
+    P := TCarbonDeviceContext ( DC ) . Size
+    Result := True
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetDeviceSize Size: ' + DbgS ( P ) )
+    {$ENDIF}
+
+function TCarbonWidgetSet . GetDIBits ( DC : HDC ; Bitmap : HBitmap ; StartScan , NumScans : UINT ; Bits : Pointer ; var BitInfo : BitmapInfo ; Usage : UINT ) : Integer:
+    Result := inherited GetDIBits ( DC , Bitmap , StartScan , NumScans , Bits , BitInfo , Usage )
 
 {------------------------------------------------------------------------------
   Method:  GetFocus
@@ -1508,67 +1303,60 @@ end;
 
   Retrieves the handle of the window that has the focus.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetFocus: HWND;
-var
-  Control: ControlRef;
-  Window: WindowRef;
-begin
-  Result := 0;
+function TCarbonWidgetSet . GetFocus : HWND:
+    var
+        Control : ControlRef
+        Window : WindowRef
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetFocus');
-  {$ENDIF}
-  
-  if FFocusedWidget = 0 then
-  begin
-    Window := WindowRef(GetUserFocusWindow);
-    if Window = nil then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetFocus' )
+    {$ENDIF}
 
-    Control := nil;
-    OSError(GetKeyboardFocus(Window, Control), Self, 'GetFocus', SGetKeyboardFocus);
+    if FFocusedWidget = 0 then:
+        Window := WindowRef ( GetUserFocusWindow )
+        if Window = nil then:
+            Exit
 
-    if Control <> nil then
-      Result := HWND(GetCarbonControl(Control))
-    else Result := HWND(GetCarbonWindow(Window));
-  end
-  else
-    Result := FFocusedWidget;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetFocus Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+        Control := nil
+        OSError ( GetKeyboardFocus ( Window , Control ) , Self , 'GetFocus' , SGetKeyboardFocus )
 
-function TCarbonWidgetSet.GetFontLanguageInfo(DC: HDC): DWord;
-begin
-  Result:=inherited GetFontLanguageInfo(DC);
-end;
+        if Control <> nil then:
+            Result := HWND ( GetCarbonControl ( Control ) )
+        else:
+            Result := HWND ( GetCarbonWindow ( Window ) )
+    else:
+        Result := FFocusedWidget
 
-function TCarbonWidgetSet.GetMonitorInfo(hMonitor: HMONITOR; lpmi: PMonitorInfo): Boolean;
-var
-  DisplayID: CGDirectDisplayID absolute hMonitor;
-  DeviceHandle: GDHandle;
-  displayRect: CGRect;
-  availRect: Rect;
-begin
-  Result := (lpmi <> nil) and (lpmi^.cbSize >= SizeOf(TMonitorInfo));
-  if not Result then Exit;
-  displayRect := CGDisplayBounds(DisplayID);
-  lpmi^.rcMonitor := CGRectToRect(displayRect);
-  lpmi^.rcWork := lpmi^.rcMonitor;
-  if DisplayID = CGMainDisplayID then
-  begin
-    lpmi^.dwFlags := MONITORINFOF_PRIMARY;
-    if OSError(DMGetGDeviceByDisplayID(DisplayIDType(DisplayID), DeviceHandle{%H-}, True),
-      'TCarbonWidgetSet.GetMonitorInfo', 'DMGetGDeviceByDisplayID') then Exit;
-    if OSError(GetAvailableWindowPositioningBounds(DeviceHandle, availRect{%H-}),
-      'TCarbonWidgetSet.GetMonitorInfo', 'GetAvailableWindowPositioningBounds') then Exit;
-    with availRect do
-      lpmi^.rcWork := Types.Rect(left, top, right, bottom);
-  end
-  else
-    lpmi^.dwFlags := 0;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetFocus Result: ' + DbgS ( Result ) )
+    {$ENDIF}
+
+function TCarbonWidgetSet . GetFontLanguageInfo ( DC : HDC ) : DWord:
+    Result := inherited GetFontLanguageInfo ( DC )
+
+function TCarbonWidgetSet . GetMonitorInfo ( hMonitor : HMONITOR ; lpmi : PMonitorInfo ) : Boolean:
+    var
+        DisplayID : CGDirectDisplayID absolute hMonitor
+        DeviceHandle : GDHandle
+        displayRect : CGRect
+        availRect : Rect
+    Result := ( lpmi <> nil ) and ( lpmi ^ . cbSize >= SizeOf ( TMonitorInfo ) )
+    if not Result then:
+        Exit
+    displayRect := CGDisplayBounds ( DisplayID )
+    lpmi ^ . rcMonitor := CGRectToRect ( displayRect )
+    lpmi ^ . rcWork := lpmi ^ . rcMonitor
+    if DisplayID = CGMainDisplayID then:
+        lpmi ^ . dwFlags := MONITORINFOF_PRIMARY
+        if OSError ( DMGetGDeviceByDisplayID ( DisplayIDType ( DisplayID ) , DeviceHandle {%H-} , True ) , 'TCarbonWidgetSet.GetMonitorInfo' , 'DMGetGDeviceByDisplayID' ) then:
+            Exit
+        if OSError ( GetAvailableWindowPositioningBounds ( DeviceHandle , availRect {%H-} ) , 'TCarbonWidgetSet.GetMonitorInfo' , 'GetAvailableWindowPositioningBounds' ) then:
+            Exit
+        with availRect do:
+            lpmi ^ . rcWork := Types . Rect ( left , top , right , bottom )
+    else:
+        lpmi ^ . dwFlags := 0
 
 {------------------------------------------------------------------------------
   Method:  GetKeyState
@@ -1579,48 +1367,50 @@ end;
 
   Retrieves the status of the specified virtual key
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetKeyState(nVirtKey: Integer): Smallint;
-const
-  StateDown    = SmallInt($FF80);
-  //StateToggled = SmallInt($0001);
-begin
-  Result := 0;
+function TCarbonWidgetSet . GetKeyState ( nVirtKey : Integer ) : Smallint:
+    const
+        StateDown = SmallInt ( $FF80 )
+        //StateToggled = SmallInt($0001);
+    Result := 0
 
-  // DebugLn('TCarbonWidgetSet.GetKeyState ' + DbgSVKCode(nVirtKey));
+    // DebugLn('TCarbonWidgetSet.GetKeyState ' + DbgSVKCode(nVirtKey));
 
-  case nVirtKey of
-  VK_MENU:
-    if (GetCurrentEventKeyModifiers and optionKey) > 0 then
-      // the ssAlt/VK_MENU is mapped to optionKey under MacOS
-      Result := StateDown;
-  VK_SHIFT:
-    if (GetCurrentEventKeyModifiers and shiftKey) > 0 then
-      Result := StateDown;
-  VK_CONTROL:
-    if (GetCurrentEventKeyModifiers and controlKey) > 0 then
-      // the ssCtrl/VK_CONTROL is mapped to controlKey under MacOS
-      Result := StateDown;
-  VK_LWIN, VK_RWIN:
-    // distinguish left and right
-    if (GetCurrentEventKeyModifiers and cmdKey) > 0 then
-      // the ssMeta/VK_LWIN is mapped to cmdKey under MacOS
-      Result := StateDown;
-  VK_LBUTTON:
-    if (GetCurrentEventButtonState and $01) > 0 then Result := StateDown;
-  VK_RBUTTON:
-    if (GetCurrentEventButtonState and $02) > 0 then Result := StateDown;
-  VK_MBUTTON:
-    if (GetCurrentEventButtonState and $04) > 0 then Result := StateDown;
-  VK_XBUTTON1:
-    if (GetCurrentEventButtonState and $08) > 0 then Result := StateDown;
-  VK_XBUTTON2:
-    if (GetCurrentEventButtonState and $10) > 0 then Result := StateDown;
-  else
-    DebugLn('TCarbonWidgetSet.GetKeyState TODO ', DbgSVKCode(Word(nVirtkey)));
-  end;
-  
-  // DebugLn('TCarbonWidgetSet.GetKeyState Result: ' + DbgS(Result));
-end;
+    case nVirtKey of:
+        VK_MENU:
+            if ( GetCurrentEventKeyModifiers and optionKey ) > 0 then:
+                // the ssAlt/VK_MENU is mapped to optionKey under MacOS
+                Result := StateDown
+        VK_SHIFT:
+            if ( GetCurrentEventKeyModifiers and shiftKey ) > 0 then:
+                Result := StateDown
+        VK_CONTROL:
+            if ( GetCurrentEventKeyModifiers and controlKey ) > 0 then:
+                // the ssCtrl/VK_CONTROL is mapped to controlKey under MacOS
+                Result := StateDown
+        VK_LWIN , VK_RWIN:
+            // distinguish left and right
+            if ( GetCurrentEventKeyModifiers and cmdKey ) > 0 then:
+                // the ssMeta/VK_LWIN is mapped to cmdKey under MacOS
+                Result := StateDown
+        VK_LBUTTON:
+            if ( GetCurrentEventButtonState and $01 ) > 0 then:
+                Result := StateDown
+        VK_RBUTTON:
+            if ( GetCurrentEventButtonState and $02 ) > 0 then:
+                Result := StateDown
+        VK_MBUTTON:
+            if ( GetCurrentEventButtonState and $04 ) > 0 then:
+                Result := StateDown
+        VK_XBUTTON1:
+            if ( GetCurrentEventButtonState and $08 ) > 0 then:
+                Result := StateDown
+        VK_XBUTTON2:
+            if ( GetCurrentEventButtonState and $10 ) > 0 then:
+                Result := StateDown
+        else:
+            DebugLn ( 'TCarbonWidgetSet.GetKeyState TODO ' , DbgSVKCode ( Word ( nVirtkey ) ) )
+
+    // DebugLn('TCarbonWidgetSet.GetKeyState Result: ' + DbgS(Result));
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWidgetSet.GetObject
@@ -1631,162 +1421,126 @@ end;
 
   Retrieves the GDI object information
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetObject(GDIObj: HGDIOBJ; BufSize: Integer;
-  Buf: Pointer): Integer;
-var
-  AObject: TCarbonGDIObject;
-  DIB: TDIBSection;
-  Width, Height, RequiredSize, i: Integer;
+function TCarbonWidgetSet . GetObject ( GDIObj : HGDIOBJ ; BufSize : Integer ; Buf : Pointer ) : Integer:
+    var
+        AObject : TCarbonGDIObject
+        DIB : TDIBSection
+        Width , Height , RequiredSize , i : Integer
 
-  APen: TCarbonPen absolute AObject;
-  ALogPen: PLogPen absolute Buf;
-  AExtLogPen: PExtLogPen absolute Buf;
-  AFont: TCarbonFont absolute AObject;
-  ALogFont: PLogFont absolute Buf;
-begin
-  Result := 0;
+        APen : TCarbonPen absolute AObject
+        ALogPen : PLogPen absolute Buf
+        AExtLogPen : PExtLogPen absolute Buf
+        AFont : TCarbonFont absolute AObject
+        ALogFont : PLogFont absolute Buf
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetObject GDIObj: ' + DbgS(GDIObj));
-  {$ENDIF}
-  
-  if not CheckGDIObject(GDIObj, 'GetObject') then Exit;
-  
-  AObject := TCarbonGDIObject(GDIObj);
-  if AObject is TCarbonBitmap then
-  begin
-    if Buf = nil then
-    begin
-      Result := SizeOf(TDIBSection);
-      Exit;
-    end;
-     
-    Width := TCarbonBitmap(AObject).Width;
-    Height := TCarbonBitmap(AObject).Height;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetObject GDIObj: ' + DbgS ( GDIObj ) )
+    {$ENDIF}
 
-    FillChar(DIB{%H-}, SizeOf(TDIBSection), 0);
+    if not CheckGDIObject ( GDIObj , 'GetObject' ) then:
+        Exit
 
-    {dsBM - BITMAP}
-    DIB.dsBm.bmType := $4D42;
-    DIB.dsBm.bmWidth := Width;
-    DIB.dsBm.bmHeight := Height;
-    DIB.dsBm.bmWidthBytes := 0;
-    DIB.dsBm.bmPlanes := 1;
-    DIB.dsBm.bmBitsPixel := 32;
-    DIB.dsBm.bmBits := nil;
+    AObject := TCarbonGDIObject ( GDIObj )
+    if AObject is TCarbonBitmap then:
+        if Buf = nil then:
+            Result := SizeOf ( TDIBSection )
+            Exit
 
-    {dsBmih - BITMAPINFOHEADER}
-    DIB.dsBmih.biSize := 40;
-    DIB.dsBmih.biWidth := Width;
-    DIB.dsBmih.biHeight := Height;
-    DIB.dsBmih.biPlanes := DIB.dsBm.bmPlanes;
-    DIB.dsBmih.biCompression := 0;
-    DIB.dsBmih.biSizeImage := 0;
-    DIB.dsBmih.biXPelsPerMeter := 0;
-    DIB.dsBmih.biYPelsPerMeter := 0;
-    DIB.dsBmih.biClrUsed   := 0;
-    DIB.dsBmih.biClrImportant := 0;
-    DIB.dsBmih.biBitCount := 32;
+        Width := TCarbonBitmap ( AObject ) . Width
+        Height := TCarbonBitmap ( AObject ) . Height
 
-    if BufSize >= SizeOf(TDIBSection) then
-    begin
-      PDIBSection(Buf)^ := DIB;
-      Result := SizeOf(TDIBSection);
-    end
-    else
-      if BufSize > 0 then
-      begin
-        System.Move(DIB, Buf^, BufSize);
-        Result := BufSize;
-      end;
-  end
-  else
-  if AObject is TCarbonPen then
-  begin
-    if APen.IsExtPen then
-    begin
-      RequiredSize := SizeOf(TExtLogPen);
-      if Length(APen.Dashes) > 1 then
-        inc(RequiredSize, (Length(APen.Dashes) - 1) * SizeOf(DWord));
-      if Buf = nil then
-        Result := RequiredSize
-      else
-      if BufSize >= RequiredSize then
-      begin
-        Result := RequiredSize;
-        AExtLogPen^.elpPenStyle := APen.Style;
-        if APen.IsGeometric then
-        begin
-          case APen.JoinStyle of
-            kCGLineJoinRound:
-              AExtLogPen^.elpPenStyle := AExtLogPen^.elpPenStyle or PS_JOIN_ROUND;
-            kCGLineJoinBevel:
-              AExtLogPen^.elpPenStyle := AExtLogPen^.elpPenStyle or PS_JOIN_BEVEL;
-            kCGLineJoinMiter:
-              AExtLogPen^.elpPenStyle := AExtLogPen^.elpPenStyle or PS_JOIN_MITER;
-          end;
+        FillChar ( DIB {%H-} , SizeOf ( TDIBSection ) , 0 )
 
-          case APen.CapStyle of
-            kCGLineCapRound:
-              AExtLogPen^.elpPenStyle := AExtLogPen^.elpPenStyle or PS_ENDCAP_ROUND;
-            kCGLineCapSquare:
-              AExtLogPen^.elpPenStyle := AExtLogPen^.elpPenStyle or PS_ENDCAP_SQUARE;
-            kCGLineCapButt:
-              AExtLogPen^.elpPenStyle := AExtLogPen^.elpPenStyle or PS_ENDCAP_FLAT;
-          end;
-          AExtLogPen^.elpWidth := APen.Width;
-        end
-        else
-          AExtLogPen^.elpWidth := 1;
+        {dsBM - BITMAP}
+        DIB . dsBm . bmType := $4D42
+        DIB . dsBm . bmWidth := Width
+        DIB . dsBm . bmHeight := Height
+        DIB . dsBm . bmWidthBytes := 0
+        DIB . dsBm . bmPlanes := 1
+        DIB . dsBm . bmBitsPixel := 32
+        DIB . dsBm . bmBits := nil
 
-        AExtLogPen^.elpBrushStyle := BS_SOLID;
-        AExtLogPen^.elpColor := APen.ColorRef;
-        AExtLogPen^.elpHatch := 0;
+        {dsBmih - BITMAPINFOHEADER}
+        DIB . dsBmih . biSize := 40
+        DIB . dsBmih . biWidth := Width
+        DIB . dsBmih . biHeight := Height
+        DIB . dsBmih . biPlanes := DIB . dsBm . bmPlanes
+        DIB . dsBmih . biCompression := 0
+        DIB . dsBmih . biSizeImage := 0
+        DIB . dsBmih . biXPelsPerMeter := 0
+        DIB . dsBmih . biYPelsPerMeter := 0
+        DIB . dsBmih . biClrUsed := 0
+        DIB . dsBmih . biClrImportant := 0
+        DIB . dsBmih . biBitCount := 32
 
-        AExtLogPen^.elpNumEntries := Length(APen.Dashes);
-        if AExtLogPen^.elpNumEntries > 0 then
-        begin
-          for i := 0 to AExtLogPen^.elpNumEntries - 1 do
-            PDword(@AExtLogPen^.elpStyleEntry)[i] := Trunc(APen.Dashes[i]);
-        end
-        else
-          AExtLogPen^.elpStyleEntry[0] := 0;
-      end;
-    end
-    else
-    begin
-      if Buf = nil then
-        Result := SizeOf(TLogPen)
-      else
-      if BufSize >= SizeOf(TLogPen) then
-      begin
-        Result := SizeOf(TLogPen);
-        ALogPen^.lopnStyle := APen.Style;
-        ALogPen^.lopnWidth := Types.Point(APen.Width, 0);
-        ALogPen^.lopnColor := APen.ColorRef;
-      end;
-    end;
-  end
-  else
-  {------------------------------------------------------------------------------
+        if BufSize >= SizeOf ( TDIBSection ) then:
+            PDIBSection ( Buf ) ^ := DIB
+            Result := SizeOf ( TDIBSection )
+        else if BufSize > 0 then:
+            System . Move ( DIB , Buf ^ , BufSize )
+            Result := BufSize
+    else if AObject is TCarbonPen then:
+        if APen . IsExtPen then:
+            RequiredSize := SizeOf ( TExtLogPen )
+            if Length ( APen . Dashes ) > 1 then:
+                inc ( RequiredSize , ( Length ( APen . Dashes ) - 1 ) * SizeOf ( DWord ) )
+            if Buf = nil then:
+                Result := RequiredSize
+            else if BufSize >= RequiredSize then:
+                Result := RequiredSize
+                AExtLogPen ^ . elpPenStyle := APen . Style
+                if APen . IsGeometric then:
+                    case APen . JoinStyle of:
+                        kCGLineJoinRound:
+                            AExtLogPen ^ . elpPenStyle := AExtLogPen ^ . elpPenStyle or PS_JOIN_ROUND
+                        kCGLineJoinBevel:
+                            AExtLogPen ^ . elpPenStyle := AExtLogPen ^ . elpPenStyle or PS_JOIN_BEVEL
+                        kCGLineJoinMiter:
+                            AExtLogPen ^ . elpPenStyle := AExtLogPen ^ . elpPenStyle or PS_JOIN_MITER
+
+                    case APen . CapStyle of:
+                        kCGLineCapRound:
+                            AExtLogPen ^ . elpPenStyle := AExtLogPen ^ . elpPenStyle or PS_ENDCAP_ROUND
+                        kCGLineCapSquare:
+                            AExtLogPen ^ . elpPenStyle := AExtLogPen ^ . elpPenStyle or PS_ENDCAP_SQUARE
+                        kCGLineCapButt:
+                            AExtLogPen ^ . elpPenStyle := AExtLogPen ^ . elpPenStyle or PS_ENDCAP_FLAT
+                    AExtLogPen ^ . elpWidth := APen . Width
+                else:
+                    AExtLogPen ^ . elpWidth := 1
+
+                AExtLogPen ^ . elpBrushStyle := BS_SOLID
+                AExtLogPen ^ . elpColor := APen . ColorRef
+                AExtLogPen ^ . elpHatch := 0
+
+                AExtLogPen ^ . elpNumEntries := Length ( APen . Dashes )
+                if AExtLogPen ^ . elpNumEntries > 0 then:
+                    for i := 0 to AExtLogPen ^ . elpNumEntries - 1 do:
+                        PDword ( @ AExtLogPen ^ . elpStyleEntry ) [ i ] := Trunc ( APen . Dashes [ i ] )
+                else:
+                    AExtLogPen ^ . elpStyleEntry [ 0 ] := 0
+        else:
+            if Buf = nil then:
+                Result := SizeOf ( TLogPen )
+            else if BufSize >= SizeOf ( TLogPen ) then:
+                Result := SizeOf ( TLogPen )
+                ALogPen ^ . lopnStyle := APen . Style
+                ALogPen ^ . lopnWidth := Types . Point ( APen . Width , 0 )
+                ALogPen ^ . lopnColor := APen . ColorRef
+    {------------------------------------------------------------------------------
     Font
    ------------------------------------------------------------------------------}
-  if aObject is TCarbonFont then
-  begin
-    if Buf = nil then
-      Result := SizeOf(TLogFont)
-    else
-    if BufSize >= SizeOf(TLogFont) then
-    begin
-      Result := SizeOf(TLogFont);
+    else if aObject is TCarbonFont then:
+        if Buf = nil then:
+            Result := SizeOf ( TLogFont )
+        else if BufSize >= SizeOf ( TLogFont ) then:
+            Result := SizeOf ( TLogFont )
 
-      FillChar(ALogFont^, SizeOf(ALogFont^), 0);
-	  AFont.QueryStyle(ALogFont);
-	end;
-  end
-  else
-    DebugLn('TCarbonWidgetSet.GetObject Font, Brush TODO');
-end;
+            FillChar ( ALogFont ^ , SizeOf ( ALogFont ^ ) , 0 )
+            AFont . QueryStyle ( ALogFont )
+    else:
+        DebugLn ( 'TCarbonWidgetSet.GetObject Font, Brush TODO' )
 
 {------------------------------------------------------------------------------
   Method:  GetParent
@@ -1795,34 +1549,32 @@ end;
 
   Retrieves the handle of the specified child window's parent window.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetParent(Handle: HWND): HWND;
-begin
-  Result := 0;
+function TCarbonWidgetSet . GetParent ( Handle : HWND ) : HWND:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetParent Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'GetParent') then Exit;
-  
-  if TCarbonWidget(Handle) is TCarbonControl then
-  begin
     {$IFDEF VerboseWinAPI}
-      DebugLn('TCarbonWidgetSet.GetParent Widget: ' + DbgS(TCarbonControl(Handle).Widget));
+    DebugLn ( 'TCarbonWidgetSet.GetParent Handle: ' + DbgS ( Handle ) )
     {$ENDIF}
-    Result := HWnd(GetCarbonWidget(HIViewGetSuperview(TCarbonControl(Handle).Widget)));
-    if Result = 0 then begin // no parent control => then parent is a window?
-      Result := HWnd(GetCarbonWidget(HIViewGetWindow(TCarbonControl(Handle).Widget)));
-      if Result = Handle then
-        Result := 0; // Sanity check - otherwise FindLCLWindow can be stuck in a loop
-    end;
-  end;
-  // Carbon windows has no parent
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetParent Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+
+    if not CheckWidget ( Handle , 'GetParent' ) then:
+        Exit
+
+    if TCarbonWidget ( Handle ) is TCarbonControl then:
+        {$IFDEF VerboseWinAPI}
+        DebugLn ( 'TCarbonWidgetSet.GetParent Widget: ' + DbgS ( TCarbonControl ( Handle ) . Widget ) )
+        {$ENDIF}
+        Result := HWnd ( GetCarbonWidget ( HIViewGetSuperview ( TCarbonControl ( Handle ) . Widget ) ) )
+        if Result = 0 then:
+            // no parent control => then parent is a window?
+            Result := HWnd ( GetCarbonWidget ( HIViewGetWindow ( TCarbonControl ( Handle ) . Widget ) ) )
+            if Result = Handle then:
+                Result := 0
+            // Sanity check - otherwise FindLCLWindow can be stuck in a loop
+    // Carbon windows has no parent
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetParent Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetProp
@@ -1833,22 +1585,21 @@ end;
   Retrieves a pointer to data from the property list of the specified window or
   nil if the property is not listed
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetProp(Handle: hwnd; Str: PChar): Pointer;
-begin
-  Result := nil;
+function TCarbonWidgetSet . GetProp ( Handle : hwnd ; Str : PChar ) : Pointer:
+    Result := nil
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetProp Handle: ' + DbgS(Handle) + ' Str: ' + Str);
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'GetProp') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetProp Handle: ' + DbgS ( Handle ) + ' Str: ' + Str )
+    {$ENDIF}
 
-  Result := TCarbonWidget(Handle).Properties[Str];
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetProp Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    if not CheckWidget ( Handle , 'GetProp' ) then:
+        Exit
+
+    Result := TCarbonWidget ( Handle ) . Properties [ Str ]
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetProp Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetRgnBox
@@ -1859,50 +1610,39 @@ end;
   Retrieves the specified region bounding rectangle. The result can be one of
   the following constants: ERROR, NULLREGION, SIMPLEREGION, COMPLEXREGION.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetRgnBox(RGN: HRGN; lpRect: PRect): Longint;
-begin
-  Result := ERROR;
-  if lpRect <> nil then lpRect^ := Classes.Rect(0, 0, 0, 0);
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetRgnBox RGN: ' + DbgS(RGN));
-  {$ENDIF}
-  
-  if not (TObject(RGN) is TCarbonRegion) then
-  begin
-    DebugLn('TCarbonWidgetSet.GetRgnBox Error - invalid region ', DbgS(RGN), '!');
-    Exit;
-  end;
-  
-  if lpRect <> nil then
-  begin
-    lpRect^ := TCarbonRegion(RGN).GetBounds;
-    Result := TCarbonRegion(RGN).GetType;
-  end;
-end;
+function TCarbonWidgetSet . GetRgnBox ( RGN : HRGN ; lpRect : PRect ) : Longint:
+    Result := ERROR
+    if lpRect <> nil then:
+        lpRect ^ := Classes . Rect ( 0 , 0 , 0 , 0 )
 
-function TCarbonWidgetSet.GetScrollBarSize(Handle: HWND; BarKind: Integer
-  ): integer;
-begin
-  Result:=inherited GetScrollBarSize(Handle, BarKind);
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetRgnBox RGN: ' + DbgS ( RGN ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.GetScrollbarVisible(Handle: HWND; SBStyle: Integer
-  ): boolean;
-begin
-  Result := False;
+    if not ( TObject ( RGN ) is TCarbonRegion ) then:
+        DebugLn ( 'TCarbonWidgetSet.GetRgnBox Error - invalid region ' , DbgS ( RGN ) , '!' )
+        Exit
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetScrollbarVisible Handle: ' + DbgS(Handle) +
-      ' SBStyle: ' + DbgS(SBStyle));
-  {$ENDIF}
+    if lpRect <> nil then:
+        lpRect ^ := TCarbonRegion ( RGN ) . GetBounds
+        Result := TCarbonRegion ( RGN ) . GetType
 
-  if not CheckWidget(Handle, 'GetScrollbarVisible') then Exit;
+function TCarbonWidgetSet . GetScrollBarSize ( Handle : HWND ; BarKind : Integer ) : integer:
+    Result := inherited GetScrollBarSize ( Handle , BarKind )
 
-  TCarbonWidget(Handle).GetScrollbarVisible(SBStyle);
+function TCarbonWidgetSet . GetScrollbarVisible ( Handle : HWND ; SBStyle : Integer ) : boolean:
+    Result := False
 
-  Result := True;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetScrollbarVisible Handle: ' + DbgS ( Handle ) + ' SBStyle: ' + DbgS ( SBStyle ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'GetScrollbarVisible' ) then:
+        Exit
+
+    TCarbonWidget ( Handle ) . GetScrollbarVisible ( SBStyle )
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  GetScrollInfo
@@ -1913,22 +1653,19 @@ end;
 
   Gets the parameters of a scroll bar
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetScrollInfo(Handle: HWND; SBStyle: Integer;
-  var ScrollInfo: TScrollInfo): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . GetScrollInfo ( Handle : HWND ; SBStyle : Integer ; var ScrollInfo : TScrollInfo ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetScrollInfo Handle: ' + DbgS(Handle) +
-      ' SBStyle: ' + DbgS(SBStyle));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetScrollInfo Handle: ' + DbgS ( Handle ) + ' SBStyle: ' + DbgS ( SBStyle ) )
+    {$ENDIF}
 
-  if not CheckWidget(Handle, 'GetScrollInfo') then Exit;
+    if not CheckWidget ( Handle , 'GetScrollInfo' ) then:
+        Exit
 
-  TCarbonWidget(Handle).GetScrollInfo(SBStyle, ScrollInfo);
-  
-  Result := True;
-end;
+    TCarbonWidget ( Handle ) . GetScrollInfo ( SBStyle , ScrollInfo )
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  GetStockObject
@@ -1937,23 +1674,21 @@ end;
 
   Retrieves a handle to one of the predefined stock objects
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetStockObject(Value: Integer): TLCLHandle;
-begin
-  Result := 0;
+function TCarbonWidgetSet . GetStockObject ( Value : Integer ) : TLCLHandle:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetStockObject Value: ' + DbgS(Value));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetStockObject Value: ' + DbgS ( Value ) )
+    {$ENDIF}
 
-  case Value of
-    NULL_BRUSH: // null brush (equivalent to HOLLOW_BRUSH).
-      Result := HBRUSH(StockNullBrush);
-    DEFAULT_GUI_FONT, SYSTEM_FONT:
-      Result := HFONT(StockSystemFont);
-  else
-    DebugLn('TCarbonWidgetSet.GetStockObject TODO ', DbgS(Value));
-  end;
-end;
+    case Value of:
+        NULL_BRUSH:
+            // null brush (equivalent to HOLLOW_BRUSH).
+            Result := HBRUSH ( StockNullBrush )
+        DEFAULT_GUI_FONT , SYSTEM_FONT:
+            Result := HFONT ( StockSystemFont )
+        else:
+            DebugLn ( 'TCarbonWidgetSet.GetStockObject TODO ' , DbgS ( Value ) )
 
 {------------------------------------------------------------------------------
   Method:  GetSysColor
@@ -1963,84 +1698,76 @@ end;
   Retrieves the current color of the specified display element
   TODO: all system colors
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetSysColor(NIndex: Integer): DWORD;
-var
-  C: MacOSAll.RGBColor;
-  Depth: SInt16;
-  R: OSStatus;
-begin
-  Result := 0;
+function TCarbonWidgetSet . GetSysColor ( NIndex : Integer ) : DWORD:
+    var
+        C : MacOSAll . RGBColor
+        Depth : SInt16
+        R : OSStatus
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetSysColor NIndex: ' + DbgS(NIndex));
-  {$ENDIF}
-  
-  R := not noErr;
-  
-  Depth := CGDisplayBitsPerPixel(CGMainDisplayID);
-  case NIndex of
-  COLOR_MENU:
-    R := GetThemeBrushAsColor(kThemeBrushMenuBackground, Depth, True, C{%H-});
-  COLOR_MENUTEXT:
-    R := GetThemeTextColor(kThemeTextColorMenuItemActive, Depth, True, C);
-  COLOR_WINDOWFRAME, COLOR_ACTIVEBORDER, COLOR_INACTIVEBORDER,
-  COLOR_INFOTEXT, COLOR_WINDOWTEXT:
-    R := GetThemeTextColor(kThemeTextColorMenuItemActive, Depth, True, C);
-  COLOR_CAPTIONTEXT:
-    R := GetThemeTextColor(kThemeTextColorDocumentWindowTitleActive, Depth, True, C);
-  COLOR_APPWORKSPACE:
-    R := GetThemeBrushAsColor(kThemeBrushUtilityWindowBackgroundActive, Depth, True, C);
-  COLOR_HIGHLIGHT:
-    R := GetThemeBrushAsColor(kThemeBrushPrimaryHighlightColor, Depth, True, C);
-  COLOR_HIGHLIGHTTEXT:
-    R := GetThemeTextColor(kThemeTextColorPushButtonPressed, Depth, True, C);
-  COLOR_SCROLLBAR, COLOR_BTNFACE:
-    R := GetThemeBrushAsColor(kThemeBrushButtonFaceActive, Depth, True, C);
-  COLOR_BTNSHADOW:
-    R := GetThemeBrushAsColor(kThemeBrushButtonActiveDarkShadow, Depth, True, C);
-  COLOR_GRAYTEXT:
-    R := GetThemeTextColor(kThemeTextColorBevelButtonInactive , Depth, True, C);
-  COLOR_BTNTEXT:
-    R := GetThemeTextColor(kThemeTextColorPushButtonActive, Depth, True, C);
-  COLOR_INACTIVECAPTIONTEXT:
-    R := GetThemeTextColor(kThemeTextColorDocumentWindowTitleInactive, Depth, True, C);
-  COLOR_BTNHIGHLIGHT:
-    R := GetThemeBrushAsColor(kThemeBrushButtonFacePressed, Depth, True, C);
-  COLOR_3DDKSHADOW:
-    R := GetThemeBrushAsColor(kThemeBrushButtonActiveDarkShadow, Depth, True, C);
-  COLOR_3DLIGHT:
-    R := GetThemeBrushAsColor(kThemeBrushButtonActiveLightShadow, Depth, True, C);
-  //COLOR_HOTLIGHT:
-  COLOR_INFOBK:
-    begin
-      C := ColorToRGBColor(RGB(249, 252, 201));
-      R := noErr;
-    end;
-  COLOR_BACKGROUND,
-  COLOR_WINDOW, COLOR_FORM:
-    R := GetThemeBrushAsColor(kThemeBrushDocumentWindowBackground, Depth, True, C);
-  COLOR_ACTIVECAPTION,
-  COLOR_GRADIENTACTIVECAPTION:
-    R := GetThemeBrushAsColor(kThemeBrushAlternatePrimaryHighlightColor, Depth, True, C);
-  COLOR_INACTIVECAPTION,
-  COLOR_GRADIENTINACTIVECAPTION:
-    R := GetThemeBrushAsColor(kThemeBrushSecondaryHighlightColor, Depth, True, C);
-  COLOR_MENUBAR:
-    R := GetThemeBrushAsColor(kThemeBrushMenuBackground, Depth, True, C);
-  COLOR_MENUHILIGHT:
-    R := GetThemeBrushAsColor(kThemeBrushMenuBackgroundSelected, Depth, True, C);
-  else
-    DebugLn('TCarbonWidgetSet.GetSysColor TODO ', DbgS(NIndex));
-  end;
-  
-  if OSError(R, Self, 'GetSysColor', 'NIndex = ' + DbgS(NIndex)) then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetSysColor NIndex: ' + DbgS ( NIndex ) )
+    {$ENDIF}
 
-  Result := RGBColorToColor(C);
-    
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetSysColor Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    R := not noErr
+
+    Depth := CGDisplayBitsPerPixel ( CGMainDisplayID )
+    case NIndex of:
+        COLOR_MENU:
+            R := GetThemeBrushAsColor ( kThemeBrushMenuBackground , Depth , True , C {%H-} )
+        COLOR_MENUTEXT:
+            R := GetThemeTextColor ( kThemeTextColorMenuItemActive , Depth , True , C )
+        COLOR_WINDOWFRAME , COLOR_ACTIVEBORDER , COLOR_INACTIVEBORDER , COLOR_INFOTEXT , COLOR_WINDOWTEXT:
+            R := GetThemeTextColor ( kThemeTextColorMenuItemActive , Depth , True , C )
+        COLOR_CAPTIONTEXT:
+            R := GetThemeTextColor ( kThemeTextColorDocumentWindowTitleActive , Depth , True , C )
+        COLOR_APPWORKSPACE:
+            R := GetThemeBrushAsColor ( kThemeBrushUtilityWindowBackgroundActive , Depth , True , C )
+        COLOR_HIGHLIGHT:
+            R := GetThemeBrushAsColor ( kThemeBrushPrimaryHighlightColor , Depth , True , C )
+        COLOR_HIGHLIGHTTEXT:
+            R := GetThemeTextColor ( kThemeTextColorPushButtonPressed , Depth , True , C )
+        COLOR_SCROLLBAR , COLOR_BTNFACE:
+            R := GetThemeBrushAsColor ( kThemeBrushButtonFaceActive , Depth , True , C )
+        COLOR_BTNSHADOW:
+            R := GetThemeBrushAsColor ( kThemeBrushButtonActiveDarkShadow , Depth , True , C )
+        COLOR_GRAYTEXT:
+            R := GetThemeTextColor ( kThemeTextColorBevelButtonInactive , Depth , True , C )
+        COLOR_BTNTEXT:
+            R := GetThemeTextColor ( kThemeTextColorPushButtonActive , Depth , True , C )
+        COLOR_INACTIVECAPTIONTEXT:
+            R := GetThemeTextColor ( kThemeTextColorDocumentWindowTitleInactive , Depth , True , C )
+        COLOR_BTNHIGHLIGHT:
+            R := GetThemeBrushAsColor ( kThemeBrushButtonFacePressed , Depth , True , C )
+        COLOR_3DDKSHADOW:
+            R := GetThemeBrushAsColor ( kThemeBrushButtonActiveDarkShadow , Depth , True , C )
+        COLOR_3DLIGHT:
+            R := GetThemeBrushAsColor ( kThemeBrushButtonActiveLightShadow , Depth , True , C )
+        //COLOR_HOTLIGHT:
+        COLOR_INFOBK:
+            C := ColorToRGBColor ( RGB ( 249 , 252 , 201 ) )
+            R := noErr
+        COLOR_BACKGROUND , COLOR_WINDOW , COLOR_FORM:
+            R := GetThemeBrushAsColor ( kThemeBrushDocumentWindowBackground , Depth , True , C )
+        COLOR_ACTIVECAPTION , COLOR_GRADIENTACTIVECAPTION:
+            R := GetThemeBrushAsColor ( kThemeBrushAlternatePrimaryHighlightColor , Depth , True , C )
+        COLOR_INACTIVECAPTION , COLOR_GRADIENTINACTIVECAPTION:
+            R := GetThemeBrushAsColor ( kThemeBrushSecondaryHighlightColor , Depth , True , C )
+        COLOR_MENUBAR:
+            R := GetThemeBrushAsColor ( kThemeBrushMenuBackground , Depth , True , C )
+        COLOR_MENUHILIGHT:
+            R := GetThemeBrushAsColor ( kThemeBrushMenuBackgroundSelected , Depth , True , C )
+        else:
+            DebugLn ( 'TCarbonWidgetSet.GetSysColor TODO ' , DbgS ( NIndex ) )
+
+    if OSError ( R , Self , 'GetSysColor' , 'NIndex = ' + DbgS ( NIndex ) ) then:
+        Exit
+
+    Result := RGBColorToColor ( C )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetSysColor Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetSystemMetrics
@@ -2049,78 +1776,69 @@ end;
 
   Retrieves various system metrics.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetSystemMetrics(NIndex: Integer): Integer;
-begin
-  Result := 0;
+function TCarbonWidgetSet . GetSystemMetrics ( NIndex : Integer ) : Integer:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetSystemMetrics NIndex: ' + DbgS(NIndex));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetSystemMetrics NIndex: ' + DbgS ( NIndex ) )
+    {$ENDIF}
 
-  case NIndex of
-    SM_CXHSCROLL,
-    SM_CYHSCROLL,
-    SM_CXVSCROLL,
-    SM_CYVSCROLL:
-      Result := GetCarbonThemeMetric(kThemeMetricScrollBarWidth);
-    SM_CXSCREEN,
-    SM_CXVIRTUALSCREEN: Result := CGDisplayPixelsWide(CGMainDisplayID);
-    SM_CYSCREEN,
-    SM_CYVIRTUALSCREEN: Result := CGDisplayPixelsHigh(CGMainDisplayID);
-    SM_XVIRTUALSCREEN: Result := Round(CGDisplayBounds(CGMainDisplayID).origin.x);
-    SM_YVIRTUALSCREEN: Result := Round(CGDisplayBounds(CGMainDisplayID).origin.y);
+    case NIndex of:
+        SM_CXHSCROLL , SM_CYHSCROLL , SM_CXVSCROLL , SM_CYVSCROLL:
+            Result := GetCarbonThemeMetric ( kThemeMetricScrollBarWidth )
+        SM_CXSCREEN , SM_CXVIRTUALSCREEN:
+            Result := CGDisplayPixelsWide ( CGMainDisplayID )
+        SM_CYSCREEN , SM_CYVIRTUALSCREEN:
+            Result := CGDisplayPixelsHigh ( CGMainDisplayID )
+        SM_XVIRTUALSCREEN:
+            Result := Round ( CGDisplayBounds ( CGMainDisplayID ) . origin . x )
+        SM_YVIRTUALSCREEN:
+            Result := Round ( CGDisplayBounds ( CGMainDisplayID ) . origin . y )
 
-    SM_CXSMICON,
-    SM_CYSMICON:
-      Result := 16;
-    SM_CXICON,
-    SM_CYICON:
-      Result := 128;
-    SM_CXCURSOR,
-    SM_CYCURSOR:
-      begin
-        if TCarbonCursor.HardwareCursorsSupported then
-          Result := 64 else
-          Result := 16;
-      end;
-    SM_CXHTHUMB:
-      Result := GetCarbonThemeMetric(kThemeMetricScrollBarMinThumbWidth);
-    SM_CYVTHUMB:
-      Result := GetCarbonThemeMetric(kThemeMetricScrollBarMinThumbHeight);
-    SM_SWSCROLLBARSPACING:
-      Result:=0;
-    SM_CYCAPTION:
-      begin
-        Result := GetCarbonThemeMetric(kThemeMetricTitleBarControlsHeight);
-        Result := Result + (Result div 2) + 1;
-      end;
-    SM_CYMENU: Result := 0;
-    SM_LCLHasFormAlphaBlend: Result := 1;
-  else
-    DebugLn('TCarbonWidgetSet.GetSystemMetrics TODO ', DbgS(NIndex));;
-  end;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetSystemMetrics Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+        SM_CXSMICON , SM_CYSMICON:
+            Result := 16
+        SM_CXICON , SM_CYICON:
+            Result := 128
+        SM_CXCURSOR , SM_CYCURSOR:
+            if TCarbonCursor . HardwareCursorsSupported then:
+                Result := 64
+            else:
+                Result := 16
+        SM_CXHTHUMB:
+            Result := GetCarbonThemeMetric ( kThemeMetricScrollBarMinThumbWidth )
+        SM_CYVTHUMB:
+            Result := GetCarbonThemeMetric ( kThemeMetricScrollBarMinThumbHeight )
+        SM_SWSCROLLBARSPACING:
+            Result := 0
+        SM_CYCAPTION:
+            Result := GetCarbonThemeMetric ( kThemeMetricTitleBarControlsHeight )
+            Result := Result + ( Result div 2 ) + 1
+        SM_CYMENU:
+            Result := 0
+        SM_LCLHasFormAlphaBlend:
+            Result := 1
+        else:
+            DebugLn ( 'TCarbonWidgetSet.GetSystemMetrics TODO ' , DbgS ( NIndex ) )
 
-function TCarbonWidgetSet.GetTextColor(DC: HDC): TColorRef;
-begin
-  Result := clNone;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetSystemMetrics Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetTextColor DC: ' + DbgS(DC));
-  {$ENDIF}
+function TCarbonWidgetSet . GetTextColor ( DC : HDC ) : TColorRef:
+    Result := clNone
 
-  if not CheckDC(DC, 'GetTextColor') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetTextColor DC: ' + DbgS ( DC ) )
+    {$ENDIF}
 
-  Result := TCarbonDeviceContext(DC).TextColor;
+    if not CheckDC ( DC , 'GetTextColor' ) then:
+        Exit
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetTextColor Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    Result := TCarbonDeviceContext ( DC ) . TextColor
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetTextColor Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetTextExtentPoint
@@ -2132,23 +1850,21 @@ end;
 
   Computes the width and height of the specified string of text
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetTextExtentPoint(DC: HDC; Str: PChar;
-  Count: Integer; var Size: TSize): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . GetTextExtentPoint ( DC : HDC ; Str : PChar ; Count : Integer ; var Size : TSize ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetTextExtentPoint DC: ' + DbgS(DC) + ' Str: ' + Str);
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'GetTextExtentPoint') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetTextExtentPoint DC: ' + DbgS ( DC ) + ' Str: ' + Str )
+    {$ENDIF}
 
-  Result := TCarbonDeviceContext(DC).GetTextExtentPoint(Str, Count, Size);
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetTextExtentPoint Size: ' + DbgS(Size));
-  {$ENDIF}
-end;
+    if not CheckDC ( DC , 'GetTextExtentPoint' ) then:
+        Exit
+
+    Result := TCarbonDeviceContext ( DC ) . GetTextExtentPoint ( Str , Count , Size )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetTextExtentPoint Size: ' + DbgS ( Size ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetTextMetrics
@@ -2159,28 +1875,24 @@ end;
   Fills the specified buffer with the metrics for the currently selected font
   TODO: get exact max. and av. char width, pitch and charset
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetTextMetrics(DC: HDC; var TM: TTextMetric): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . GetTextMetrics ( DC : HDC ; var TM : TTextMetric ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetTextMetrics DC: ' + DbgS(DC));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'GetTextMetrics') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetTextMetrics DC: ' + DbgS ( DC ) )
+    {$ENDIF}
 
-  Result := TCarbonDeviceContext(DC).GetTextMetrics(TM);
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetTextMetrics Result: ' + DbgS(Result) +
-      ' TextMetric: ' + DbgS(TM));
-  {$ENDIF}
-end;
+    if not CheckDC ( DC , 'GetTextMetrics' ) then:
+        Exit
 
-function TCarbonWidgetSet.GetWindowLong(Handle: hwnd; int: Integer): PtrInt;
-begin
-  Result:=inherited GetWindowLong(Handle, int);
-end;
+    Result := TCarbonDeviceContext ( DC ) . GetTextMetrics ( TM )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetTextMetrics Result: ' + DbgS ( Result ) + ' TextMetric: ' + DbgS ( TM ) )
+    {$ENDIF}
+
+function TCarbonWidgetSet . GetWindowLong ( Handle : hwnd ; int : Integer ) : PtrInt:
+    Result := inherited GetWindowLong ( Handle , int )
 
 {------------------------------------------------------------------------------
   Method:  GetWindowOrgEx
@@ -2191,39 +1903,39 @@ end;
 
   Retrieves the origin of the specified context
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetWindowOrgEx(dc: hdc; P: PPoint): Integer;
-begin
-  Result := 0;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetWindowOrgEx DC: ' + DbgS(DC));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'GetWindowOrgEx') then Exit;
+function TCarbonWidgetSet . GetWindowOrgEx ( dc : hdc ; P : PPoint ) : Integer:
+    Result := 0
 
-  Result:=1;
-  if Assigned(P) then P^:=TCarbonDeviceContext(DC).WindowOfs;
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetWindowOrgEx ' + DbgS(P^.X) + ', ' + DbgS(P^.Y));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetWindowOrgEx DC: ' + DbgS ( DC ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.GetViewPortOrgEx(DC: HDC; P: PPoint): Integer;
-begin
-  Result := 0;
+    if not CheckDC ( DC , 'GetWindowOrgEx' ) then:
+        Exit
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetViewPortOrgEx DC: ' + DbgS(DC));
-  {$ENDIF}
+    Result := 1
+    if Assigned ( P ) then:
+        P ^ := TCarbonDeviceContext ( DC ) . WindowOfs
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetWindowOrgEx ' + DbgS ( P ^ . X ) + ', ' + DbgS ( P ^ . Y ) )
+    {$ENDIF}
 
-  if not CheckDC(DC, 'GetViewPortOrgEx') then Exit;
+function TCarbonWidgetSet . GetViewPortOrgEx ( DC : HDC ; P : PPoint ) : Integer:
+    Result := 0
 
-  Result:=1;
-  if Assigned(P) then P^:=TCarbonDeviceContext(DC).ViewPortOfs;
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetWindowOrgEx ' + DbgS(P^.X) + ', ' + DbgS(P^.Y));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetViewPortOrgEx DC: ' + DbgS ( DC ) )
+    {$ENDIF}
+
+    if not CheckDC ( DC , 'GetViewPortOrgEx' ) then:
+        Exit
+
+    Result := 1
+    if Assigned ( P ) then:
+        P ^ := TCarbonDeviceContext ( DC ) . ViewPortOfs
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetWindowOrgEx ' + DbgS ( P ^ . X ) + ', ' + DbgS ( P ^ . Y ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetWindowRect
@@ -2234,21 +1946,20 @@ end;
 
   Retrieves the screen bounding rectangle of the specified window
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetWindowRect(Handle: hwnd; var ARect: TRect): Integer;
-begin
-  Result := 0;
+function TCarbonWidgetSet . GetWindowRect ( Handle : hwnd ; var ARect : TRect ) : Integer:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetWindowRect Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'GetWindowRect') then Exit;
-  Result := Integer(TCarbonWidget(Handle).GetScreenBounds(ARect));
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetWindowRect R: ' + DbgS(ARect));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetWindowRect Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'GetWindowRect' ) then:
+        Exit
+    Result := Integer ( TCarbonWidget ( Handle ) . GetScreenBounds ( ARect ) )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetWindowRect R: ' + DbgS ( ARect ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetWindowRelativePosition
@@ -2258,29 +1969,27 @@ end;
   Returns the window left and top relative to the client origin of its
   parent
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetWindowRelativePosition(Handle: hwnd; var Left,
-  Top: integer): boolean;
-var
-  ARect: TRect;
-begin
-  Result := False;
+function TCarbonWidgetSet . GetWindowRelativePosition ( Handle : hwnd ; var Left , Top : integer ) : boolean:
+    var
+        ARect : TRect
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetWindowRelativePosition Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'GetWindowRelativePosition') then Exit;
-  Result := TCarbonWidget(Handle).GetBounds(ARect{%H-});
-  
-  if not Result then Exit;
-  Left := ARect.Left;
-  Top := ARect.Top;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetWindowRelativePosition Left: ' + DbgS(Left) +
-      ' Top: ' + DbgS(Top));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetWindowRelativePosition Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'GetWindowRelativePosition' ) then:
+        Exit
+    Result := TCarbonWidget ( Handle ) . GetBounds ( ARect {%H-} )
+
+    if not Result then:
+        Exit
+    Left := ARect . Left
+    Top := ARect . Top
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetWindowRelativePosition Left: ' + DbgS ( Left ) + ' Top: ' + DbgS ( Top ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Function: GetWindowSize
@@ -2291,203 +2000,166 @@ end;
 
   Returns the width and height of the specified window
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.GetWindowSize(Handle: hwnd; var Width, Height: integer
-  ): boolean;
-var
-  ARect: TRect;
-begin
-  Result := False;
+function TCarbonWidgetSet . GetWindowSize ( Handle : hwnd ; var Width , Height : integer ) : boolean:
+    var
+        ARect : TRect
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetWindowSize Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'GetWindowSize') then Exit;
-  Result := TCarbonWidget(Handle).GetBounds(ARect{%H-});
-    
-  if not Result then Exit;
-  Width := ARect.Right - ARect.Left;
-  Height := ARect.Bottom - ARect.Top;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.GetWindowSize Width: ' + DbgS(Width) + ' Height:'
-      + DbgS(Height));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetWindowSize Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'GetWindowSize' ) then:
+        Exit
+    Result := TCarbonWidget ( Handle ) . GetBounds ( ARect {%H-} )
+
+    if not Result then:
+        Exit
+    Width := ARect . Right - ARect . Left
+    Height := ARect . Bottom - ARect . Top
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.GetWindowSize Width: ' + DbgS ( Width ) + ' Height:' + DbgS ( Height ) )
+    {$ENDIF}
 
 type
-  TColorComponents = array[0..3] of CGFloat;
+    TColorComponents = array [ 0 .. 3 ] of CGFloat
 
-  PLinearGradientInfo = ^TLinearGradientInfo;
-  TLinearGradientInfo = record
-    colors: array[0..1] of TColorComponents;
-  end;
+    PLinearGradientInfo = ^ TLinearGradientInfo
+    TLinearGradientInfo = record:
+        colors : array [ 0 .. 1 ] of TColorComponents
 
-function VertexToColor(AVertex: tagTRIVERTEX): TColorComponents;
-var
-  TheAlpha: Byte;
-begin
-  TheAlpha := AVertex.Alpha shr 8;
-  if TheAlpha = 0 then
-    TheAlpha := 255;
-  with AVertex do
-  begin
-    Result[0] := (Red shr 8) / 255;
-    Result[1] := (Green shr 8) / 255;
-    Result[2] := (Blue shr 8 )/ 255;
-    Result[3] := TheAlpha / 255;
-  end;
-end;
+function VertexToColor ( AVertex : tagTRIVERTEX ) : TColorComponents:
+    var
+        TheAlpha : Byte
+    TheAlpha := AVertex . Alpha shr 8
+    if TheAlpha = 0 then:
+        TheAlpha := 255
+    with AVertex do:
+        Result [ 0 ] := ( Red shr 8 ) / 255
+        Result [ 1 ] := ( Green shr 8 ) / 255
+        Result [ 2 ] := ( Blue shr 8 ) / 255
+        Result [ 3 ] := TheAlpha / 255
 
-function LinearGradientCreateInfo(TL, BR: tagTRIVERTEX): UnivPtr;
-var
-  Swap: Longint;
-  SwapColors: Boolean;
-  Info: PLinearGradientInfo;
-  Tmp: TColorComponents;
-begin
-  GetMem(Info, SizeOf(TLinearGradientInfo));
-  SwapColors := (BR.Y < TL.Y) and (BR.X < TL.X);
-  if BR.X < TL.X then
-  begin
-    Swap := BR.X;
-    BR.X := TL.X;
-    TL.X := Swap;
-  end;
-  if BR.Y < TL.Y then
-  begin
-    Swap := BR.Y;
-    BR.Y := TL.Y;
-    TL.Y := Swap;
-  end;
-  Info^.colors[0] := VertexToColor(TL);
-  Info^.colors[1] := VertexToColor(BR);
-  if SwapColors then
-  begin
-    Tmp := Info^.colors[0];
-    Info^.colors[0] := Info^.colors[1];
-    Info^.colors[1] := Tmp;
-  end;
-  Result:=Info;
-end;
+function LinearGradientCreateInfo ( TL , BR : tagTRIVERTEX ) : UnivPtr:
+    var
+        Swap : Longint
+        SwapColors : Boolean
+        Info : PLinearGradientInfo
+        Tmp : TColorComponents
+    GetMem ( Info , SizeOf ( TLinearGradientInfo ) )
+    SwapColors := ( BR . Y < TL . Y ) and ( BR . X < TL . X )
+    if BR . X < TL . X then:
+        Swap := BR . X
+        BR . X := TL . X
+        TL . X := Swap
+    if BR . Y < TL . Y then:
+        Swap := BR . Y
+        BR . Y := TL . Y
+        TL . Y := Swap
+    Info ^ . colors [ 0 ] := VertexToColor ( TL )
+    Info ^ . colors [ 1 ] := VertexToColor ( BR )
+    if SwapColors then:
+        Tmp := Info ^ . colors [ 0 ]
+        Info ^ . colors [ 0 ] := Info ^ . colors [ 1 ]
+        Info ^ . colors [ 1 ] := Tmp
+    Result := Info
 
-procedure LinearGradientReleaseInfo(info: UnivPtr); mwpascal;
-begin
-  FreeMem(info);
-end;
+procedure LinearGradientReleaseInfo ( info : UnivPtr ); mwpascal:
+    FreeMem ( info )
 
-procedure LinearGradientEvaluate(info: UnivPtr; inputValue: CGFloatPtr; outputValue: CGFloatPtr); mwpascal;
-var
-  GradientInfo: PLinearGradientInfo absolute info;
-  Position: CGFloat;
-  I: Integer;
-begin
-  if not Assigned(GradientInfo) then
-    Exit;
-  Position := inputValue^;
-  if Position = 0 then
-    System.Move(GradientInfo^.colors[0], outputValue^, SizeOf(TColorComponents))
-  else
-    for I := 0 to 3 do
-      outputValue[I] := GradientInfo^.colors[0][I] + Position * (GradientInfo^.colors[1][I] - GradientInfo^.colors[0][I]);
-end;
+procedure LinearGradientEvaluate ( info : UnivPtr ; inputValue : CGFloatPtr ; outputValue : CGFloatPtr ); mwpascal:
+    var
+        GradientInfo : PLinearGradientInfo absolute info
+        Position : CGFloat
+        I : Integer
+    if not Assigned ( GradientInfo ) then:
+        Exit
+    Position := inputValue ^
+    if Position = 0 then:
+        System . Move ( GradientInfo ^ . colors [ 0 ] , outputValue ^ , SizeOf ( TColorComponents ) )
+    else:
+        for I := 0 to 3 do:
+            outputValue [ I ] := GradientInfo ^ . colors [ 0 ] [ I ] + Position * ( GradientInfo ^ . colors [ 1 ] [ I ] - GradientInfo ^ . colors [ 0 ] [ I ] )
 
-function TCarbonWidgetSet.GradientFill(DC: HDC; Vertices: PTriVertex;
-  NumVertices: Longint; Meshes: Pointer; NumMeshes: Longint; Mode: Longint
-  ): Boolean;
+function TCarbonWidgetSet . GradientFill ( DC : HDC ; Vertices : PTriVertex ; NumVertices : Longint ; Meshes : Pointer ; NumMeshes : Longint ; Mode : Longint ) : Boolean:
 
-  function DoFillTriangle: Boolean; inline;
-  begin
-    Result := (Mode and GRADIENT_FILL_TRIANGLE) = GRADIENT_FILL_TRIANGLE;
-  end;
+    function DoFillTriangle : Boolean; inline:
+        Result := ( Mode and GRADIENT_FILL_TRIANGLE ) = GRADIENT_FILL_TRIANGLE
 
-  function DoFillVRect: Boolean; inline;
-  begin
-    Result := (Mode and GRADIENT_FILL_RECT_V) = GRADIENT_FILL_RECT_V;
-  end;
+    function DoFillVRect : Boolean; inline:
+        Result := ( Mode and GRADIENT_FILL_RECT_V ) = GRADIENT_FILL_RECT_V
 
-  function FillRectMesh(Mesh: tagGradientRect) : boolean;
-  var
-    TL, BR: tagTRIVERTEX;
-    Shading: CGShadingRef;
-    ShadingFunction: CGFunctionRef;
-    ShadingCallbacks: CGFunctionCallbacks;
-    Context: CGContextRef;
-    domain: array[0..1] of CGFloat;
-    range: array[0..7] of CGFloat;
-    info: UnivPtr;
-  begin
-    with Mesh do
-    begin
-      Result :=
-        (UpperLeft < Cardinal(NumVertices)) {and (UpperLeft >= 0)} and
-        (LowerRight < Cardinal(NumVertices)) {and (LowerRight >= 0)};
-      if (LowerRight = UpperLeft) or not Result then
-        Exit;
+    function FillRectMesh ( Mesh : tagGradientRect ) : boolean:
+        var
+            TL , BR : tagTRIVERTEX
+            Shading : CGShadingRef
+            ShadingFunction : CGFunctionRef
+            ShadingCallbacks : CGFunctionCallbacks
+            Context : CGContextRef
+            domain : array [ 0 .. 1 ] of CGFloat
+            range : array [ 0 .. 7 ] of CGFloat
+            info : UnivPtr
+        with Mesh do:
+            {and (UpperLeft >= 0)}
+            {and (LowerRight >= 0)}
+            Result := ( UpperLeft < Cardinal ( NumVertices ) ) and ( LowerRight < Cardinal ( NumVertices ) )
+            if ( LowerRight = UpperLeft ) or not Result then:
+                Exit
 
-      TL := Vertices[UpperLeft];
-      BR := Vertices[LowerRight];
-      info := LinearGradientCreateInfo(TL, BR);
-      Context := TCarbonDeviceContext(DC).CGContext;
-      CGContextSaveGState(Context);
-      // to draw a gradient in a rectangle we need to first clip it by that
-      // rectangle and only then draw the gradient
-      CGContextAddRect(Context, CGRectMake(TL.X, TL.Y, BR.X - TL.X, BR.Y - TL.Y));
-      CGContextClip(Context);
+            TL := Vertices [ UpperLeft ]
+            BR := Vertices [ LowerRight ]
+            info := LinearGradientCreateInfo ( TL , BR )
+            Context := TCarbonDeviceContext ( DC ) . CGContext
+            CGContextSaveGState ( Context )
+            // to draw a gradient in a rectangle we need to first clip it by that
+            // rectangle and only then draw the gradient
+            CGContextAddRect ( Context , CGRectMake ( TL . X , TL . Y , BR . X - TL . X , BR . Y - TL . Y ) )
+            CGContextClip ( Context )
 
-      ShadingCallbacks.version := 0;
-      ShadingCallbacks.evaluate := @LinearGradientEvaluate;
-      ShadingCallbacks.releaseInfo := @LinearGradientReleaseInfo;
-      domain[0] := 0;
-      domain[1] := 1;
-      range[0] := 0;
-      range[1] := 1;
-      range[2] := 0;
-      range[3] := 1;
-      range[4] := 0;
-      range[5] := 1;
-      range[6] := 0;
-      range[7] := 1;
-      ShadingFunction := CGFunctionCreate(Info, 1, @domain[0], 4, @range[0], ShadingCallbacks);
-      if DoFillVRect then
-        Shading := CGShadingCreateAxial(RGBColorSpace, CGPointMake(TL.X, TL.Y), CGPointMake(TL.X, BR.Y), ShadingFunction, 0, 0)
-      else
-        Shading := CGShadingCreateAxial(RGBColorSpace, CGPointMake(TL.X, TL.Y), CGPointMake(BR.X, TL.Y), ShadingFunction, 0, 0);
+            ShadingCallbacks . version := 0
+            ShadingCallbacks . evaluate := @ LinearGradientEvaluate
+            ShadingCallbacks . releaseInfo := @ LinearGradientReleaseInfo
+            domain [ 0 ] := 0
+            domain [ 1 ] := 1
+            range [ 0 ] := 0
+            range [ 1 ] := 1
+            range [ 2 ] := 0
+            range [ 3 ] := 1
+            range [ 4 ] := 0
+            range [ 5 ] := 1
+            range [ 6 ] := 0
+            range [ 7 ] := 1
+            ShadingFunction := CGFunctionCreate ( Info , 1 , @ domain [ 0 ] , 4 , @ range [ 0 ] , ShadingCallbacks )
+            if DoFillVRect then:
+                Shading := CGShadingCreateAxial ( RGBColorSpace , CGPointMake ( TL . X , TL . Y ) , CGPointMake ( TL . X , BR . Y ) , ShadingFunction , 0 , 0 )
+            else:
+                Shading := CGShadingCreateAxial ( RGBColorSpace , CGPointMake ( TL . X , TL . Y ) , CGPointMake ( BR . X , TL . Y ) , ShadingFunction , 0 , 0 )
 
-      CGContextDrawShading(Context, Shading);
-      CGShadingRelease(Shading);
-      CGContextRestoreGState(Context);
-    end;
-  end;
+            CGContextDrawShading ( Context , Shading )
+            CGShadingRelease ( Shading )
+            CGContextRestoreGState ( Context )
 
-var
-  i: Integer;
-begin
-  if not CheckDC(DC, 'GradientFill') then Exit(False);
-  Result := (Meshes <> nil) and (NumMeshes >= 1) and (NumVertices >= 2)
-          and (Vertices <> nil);
-  if Result and DoFillTriangle then
-  begin
-    Result := inherited;
-    Exit;
-  end;
+    var
+        i : Integer
+    if not CheckDC ( DC , 'GradientFill' ) then:
+        Exit ( False )
+    Result := ( Meshes <> nil ) and ( NumMeshes >= 1 ) and ( NumVertices >= 2 ) and ( Vertices <> nil )
+    if Result and DoFillTriangle then:
+        Result := inherited
+        Exit
 
-  if Result then
-  begin
-    Result := False;
+    if Result then:
+        Result := False
 
-    //Sanity Checks For Vertices Size vs. Count
-    if MemSizeLessThan(MemSize(Vertices), PtrUInt(SizeOf(tagTRIVERTEX)*NumVertices)) then
-      exit;
+        //Sanity Checks For Vertices Size vs. Count
+        if MemSizeLessThan ( MemSize ( Vertices ) , PtrUInt ( SizeOf ( tagTRIVERTEX ) * NumVertices ) ) then:
+            exit
 
-    for I := 0 to NumMeshes - 1 do
-    begin
-      if not FillRectMesh(PGradientRect(Meshes)[I]) then
-        exit;
-    end;
-    Result := True;
-  end;
-end;
+        for I := 0 to NumMeshes - 1 do:
+            if not FillRectMesh ( PGradientRect ( Meshes ) [ I ] ) then:
+                exit
+        Result := True
 
 {------------------------------------------------------------------------------
   Method:  HideCaret
@@ -2496,16 +2168,15 @@ end;
 
   Removes the caret from the screen.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.HideCaret(hWnd: HWND): Boolean;
-begin
-  Result := False;
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.HideCaret Handle: ' + DbgS(hWnd));
-  {$ENDIF}
-  if not CheckWidget(hWnd, 'HideCaret') then Exit;
+function TCarbonWidgetSet . HideCaret ( hWnd : HWND ) : Boolean:
+    Result := False
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.HideCaret Handle: ' + DbgS ( hWnd ) )
+    {$ENDIF}
+    if not CheckWidget ( hWnd , 'HideCaret' ) then:
+        Exit
 
-  Result := CarbonCaret.HideCaret(TCarbonWidget(hWnd));
-end;
+    Result := CarbonCaret . HideCaret ( TCarbonWidget ( hWnd ) )
 
 {------------------------------------------------------------------------------
   Method:  InitializeCriticalSection
@@ -2513,20 +2184,17 @@ end;
 
   Creates a new critical section
  ------------------------------------------------------------------------------}
-procedure TCarbonWidgetSet.InitializeCriticalSection(
-  var CritSection: TCriticalSection);
-var
-  ACritSec: System.PRTLCriticalSection;
-begin
-  New(ACritSec);
-  
-  System.InitCriticalSection(ACritSec^);
-  CritSection := {%H-}TCriticalSection(ACritSec);
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.InitializeCriticalSection Section: ' + DbgS(CritSection));
-  {$ENDIF}
-end;
+procedure TCarbonWidgetSet . InitializeCriticalSection ( var CritSection : TCriticalSection ):
+    var
+        ACritSec : System . PRTLCriticalSection
+    New ( ACritSec )
+
+    System . InitCriticalSection ( ACritSec ^ )
+    CritSection := {%H-} TCriticalSection ( ACritSec )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.InitializeCriticalSection Section: ' + DbgS ( CritSection ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  IntersectClipRect
@@ -2538,12 +2206,9 @@ end;
   the specified rectangle. The result can be one of the following constants:
   ERROR, NULLREGION, SIMPLEREGION, COMPLEXREGION.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.IntersectClipRect(DC: HDC; Left, Top, Right,
-  Bottom: Integer): Integer;
-begin
-  //todo: remove, as not used  
-  Result := inherited IntersectClipRect(DC, Left, Top, Right, Bottom);
-end;
+function TCarbonWidgetSet . IntersectClipRect ( DC : HDC ; Left , Top , Right , Bottom : Integer ) : Integer:
+    //todo: remove, as not used
+    Result := inherited IntersectClipRect ( DC , Left , Top , Right , Bottom )
 
 {------------------------------------------------------------------------------
   Method:  InvalidateRect
@@ -2554,27 +2219,23 @@ end;
 
   Adds a rectangle to the specified window's update region
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.InvalidateRect(AHandle: HWND; Rect: pRect;
-  bErase: Boolean): Boolean;
-var
-  Pt: TPoint;
-begin
-  Result := False;
+function TCarbonWidgetSet . InvalidateRect ( AHandle : HWND ; Rect : pRect ; bErase : Boolean ) : Boolean:
+    var
+        Pt : TPoint
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.InvalidateRect Handle: ' + DbgS(AHandle));
-  {$ENDIF}
-  
-  if not CheckWidget(AHandle, 'InvalidateRect') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.InvalidateRect Handle: ' + DbgS ( AHandle ) )
+    {$ENDIF}
 
-  if Rect <> nil then
-  begin
-    Pt := TCarbonWidget(AHandle).ScrollOffset;
-    Types.OffsetRect(Rect^, -Pt.X, -Pt.Y);
-  end;
-  TCarbonWidget(AHandle).Invalidate(Rect);
-  Result := True;
-end;
+    if not CheckWidget ( AHandle , 'InvalidateRect' ) then:
+        Exit
+
+    if Rect <> nil then:
+        Pt := TCarbonWidget ( AHandle ) . ScrollOffset
+        Types . OffsetRect ( Rect ^ , - Pt . X , - Pt . Y )
+    TCarbonWidget ( AHandle ) . Invalidate ( Rect )
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  InvalidateRgn
@@ -2585,100 +2246,89 @@ end;
 
   Adds a region to the specified window's update region.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.InvalidateRgn(Handle: HWND; Rgn: HRGN; Erase: Boolean): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . InvalidateRgn ( Handle : HWND ; Rgn : HRGN ; Erase : Boolean ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.InvalidateRgn Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'InvalidateRgn') then Exit;
-  if (Rgn <> 0) and not (TObject(Rgn) is TCarbonRegion) then
-  begin
-    DebugLn('TCarbonWidgetSet.InvalidateRgn Error - invalid region: ', DbgS(Rgn), '!');
-    Exit;
-  end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.InvalidateRgn Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
 
-  if Rgn = 0 then
-    TCarbonWidget(Handle).Invalidate(nil)
-  else
-    TCarbonWidget(Handle).InvalidateRgn(TCarbonRegion(Rgn).Shape);
-  Result := True;
-end;
+    if not CheckWidget ( Handle , 'InvalidateRgn' ) then:
+        Exit
+    if ( Rgn <> 0 ) and not ( TObject ( Rgn ) is TCarbonRegion ) then:
+        DebugLn ( 'TCarbonWidgetSet.InvalidateRgn Error - invalid region: ' , DbgS ( Rgn ) , '!' )
+        Exit
 
-function TCarbonWidgetSet.IsIconic(Handle: HWND): boolean;
-begin
-  if not CheckWidget(Handle, 'IsIconic') then Exit(False);
-  Result := (TCarbonWidget(Handle) is TCarbonWindow) and TCarbonWindow(Handle).IsIconic;
-end;
+    if Rgn = 0 then:
+        TCarbonWidget ( Handle ) . Invalidate ( nil )
+    else:
+        TCarbonWidget ( Handle ) . InvalidateRgn ( TCarbonRegion ( Rgn ) . Shape )
+    Result := True
 
+function TCarbonWidgetSet . IsIconic ( Handle : HWND ) : boolean:
+    if not CheckWidget ( Handle , 'IsIconic' ) then:
+        Exit ( False )
+    Result := ( TCarbonWidget ( Handle ) is TCarbonWindow ) and TCarbonWindow ( Handle ) . IsIconic
 
 {------------------------------------------------------------------------------
   Method:  IsWindow
   Params:  Handle - Handle of window
   Returns: True if handle is carbonwidget, False otherwise
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.IsWindow(handle: HWND): boolean;
-var
-  obj : TObject;
-begin
-  //todo: better code?!
-  obj:=TObject(Handle);
-  try
-    Result:=obj is TCarbonWidget;
-  except
-    Result:=False;
-  end;
-end;
+function TCarbonWidgetSet . IsWindow ( handle : HWND ) : boolean:
+    var
+        obj : TObject
+    //todo: better code?!
+    obj := TObject ( Handle )
+    try:
+        Result := obj is TCarbonWidget
+    except:
+        Result := False
 
 {------------------------------------------------------------------------------
   Method:  IsWindowEnabled
   Params:  Handle - Handle of window
   Returns: True if window is enabled, false otherwise
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.IsWindowEnabled(Handle: HWND): boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . IsWindowEnabled ( Handle : HWND ) : boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.IsWindowEnabled Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'IsWindowEnabled') then Exit;
-  Result := TCarbonWidget(Handle).IsEnabled;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.IsWindowEnabled Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.IsWindowEnabled Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'IsWindowEnabled' ) then:
+        Exit
+    Result := TCarbonWidget ( Handle ) . IsEnabled
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.IsWindowEnabled Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  IsWindowVisible
   Params:  Handle - Handle of window
   Returns: True if window is visible, false otherwise
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.IsWindowVisible(Handle: HWND): boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . IsWindowVisible ( Handle : HWND ) : boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.IsWindowVisible Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'IsWindowVisible') then Exit;
-  Result := TCarbonWidget(Handle).IsVisible;
-  
-   {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.IsWindowVisible Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.IsWindowVisible Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.IsZoomed(Handle: HWND): boolean;
-begin
-  if not CheckWidget(Handle, 'IsZoomed') then Exit(False);
-  Result := (TCarbonWidget(Handle) is TCarbonWindow) and TCarbonWindow(Handle).IsZoomed;
-end;
+    if not CheckWidget ( Handle , 'IsWindowVisible' ) then:
+        Exit
+    Result := TCarbonWidget ( Handle ) . IsVisible
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.IsWindowVisible Result: ' + DbgS ( Result ) )
+    {$ENDIF}
+
+function TCarbonWidgetSet . IsZoomed ( Handle : HWND ) : boolean:
+    if not CheckWidget ( Handle , 'IsZoomed' ) then:
+        Exit ( False )
+    Result := ( TCarbonWidget ( Handle ) is TCarbonWindow ) and TCarbonWindow ( Handle ) . IsZoomed
 
 {------------------------------------------------------------------------------
   Method:  LeaveCriticalSection
@@ -2686,18 +2336,15 @@ end;
 
   Leaves the specified critical section
  ------------------------------------------------------------------------------}
-procedure TCarbonWidgetSet.LeaveCriticalSection(
-  var CritSection: TCriticalSection);
-var
-  ACritSec: System.PRTLCriticalSection;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.LeaveCriticalSection Section: ' + DbgS(CritSection));
-  {$ENDIF}
-  
-  ACritSec := {%H-}System.PRTLCriticalSection(CritSection);
-  System.LeaveCriticalsection(ACritSec^);
-end;
+procedure TCarbonWidgetSet . LeaveCriticalSection ( var CritSection : TCriticalSection ):
+    var
+        ACritSec : System . PRTLCriticalSection
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.LeaveCriticalSection Section: ' + DbgS ( CritSection ) )
+    {$ENDIF}
+
+    ACritSec := {%H-} System . PRTLCriticalSection ( CritSection )
+    System . LeaveCriticalsection ( ACritSec ^ )
 
 {------------------------------------------------------------------------------
   Method:  LineTo
@@ -2709,45 +2356,37 @@ end;
   Draws a line from the current position up to the specified point and updates
   the current position
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.LineTo(DC: HDC; X, Y: Integer): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . LineTo ( DC : HDC ; X , Y : Integer ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.LineTo DC: ' + DbgS(DC) + ' ' + DbgS(X) + ', ' +
-      DbgS(Y));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'LineTo') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.LineTo DC: ' + DbgS ( DC ) + ' ' + DbgS ( X ) + ', ' + DbgS ( Y ) )
+    {$ENDIF}
 
-  TCarbonDeviceContext(DC).LineTo(X, Y);
+    if not CheckDC ( DC , 'LineTo' ) then:
+        Exit
 
-  Result := True;
-end;
+    TCarbonDeviceContext ( DC ) . LineTo ( X , Y )
 
-function TCarbonWidgetSet.LPtoDP(DC: HDC; var Points; Count: Integer): BOOL;
-var
-  P: PPoint;
-begin
-  Result := False;
-  if not CheckDC(DC, 'LPtoDP') then Exit;
-  P := @Points;
-  with TCarbonDeviceContext(DC).GetLogicalOffset do
-    while Count > 0 do
-    begin
-      Dec(Count);
-      inc(P^.X, X);
-      inc(P^.Y, Y);
-      inc(P);
-    end;
-  Result := True;
-end;
+    Result := True
 
-function TCarbonWidgetSet.MessageBox(hWnd: HWND; lpText, lpCaption: PChar;
-  uType: Cardinal): integer;
-begin
-  Result:=inherited MessageBox(hWnd, lpText, lpCaption, uType);
-end;
+function TCarbonWidgetSet . LPtoDP ( DC : HDC ; var Points ; Count : Integer ) : BOOL:
+    var
+        P : PPoint
+    Result := False
+    if not CheckDC ( DC , 'LPtoDP' ) then:
+        Exit
+    P := @ Points
+    with TCarbonDeviceContext ( DC ) . GetLogicalOffset do:
+        while Count > 0 do:
+            Dec ( Count )
+            inc ( P ^ . X , X )
+            inc ( P ^ . Y , Y )
+            inc ( P )
+    Result := True
+
+function TCarbonWidgetSet . MessageBox ( hWnd : HWND ; lpText , lpCaption : PChar ; uType : Cardinal ) : integer:
+    Result := inherited MessageBox ( hWnd , lpText , lpCaption , uType )
 
 {------------------------------------------------------------------------------
   Method:  MoveToEx
@@ -2759,31 +2398,30 @@ end;
 
   Updates the current position to the specified point
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.MoveToEx(DC: HDC; X, Y: Integer; OldPoint: PPoint): Boolean;
-var
-  ADC: TCarbonDeviceContext;
-  TempPenPos: TPoint;
-begin
-  Result := False;
+function TCarbonWidgetSet . MoveToEx ( DC : HDC ; X , Y : Integer ; OldPoint : PPoint ) : Boolean:
+    var
+        ADC : TCarbonDeviceContext
+        TempPenPos : TPoint
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.MoveToEx DC: ' + DbgS(DC) + ' ' + DbgS(X) + ', ' +
-      DbgS(Y));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'MoveToEx') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.MoveToEx DC: ' + DbgS ( DC ) + ' ' + DbgS ( X ) + ', ' + DbgS ( Y ) )
+    {$ENDIF}
 
-  ADC := TCarbonDeviceContext(DC);
+    if not CheckDC ( DC , 'MoveToEx' ) then:
+        Exit
 
-  if OldPoint <> nil then OldPoint^ := ADC.PenPos;
+    ADC := TCarbonDeviceContext ( DC )
 
-  { We need a temporary variable or this wont compile with 2.3.x }
-  TempPenPos.X := X;
-  TempPenPos.Y := Y;
-  ADC.PenPos := TempPenPos;
-  
-  Result := True;
-end;
+    if OldPoint <> nil then:
+        OldPoint ^ := ADC . PenPos
+
+    { We need a temporary variable or this wont compile with 2.3.x }
+    TempPenPos . X := X
+    TempPenPos . Y := Y
+    ADC . PenPos := TempPenPos
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  MoveWindowOrgEx
@@ -2794,57 +2432,47 @@ end;
 
   Moves origin of the device context by the specified shift
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.MoveWindowOrgEx(DC: HDC; dX, dY: Integer): Boolean;
-begin
-  Result := inherited MoveWindowOrgEx(DC, dX, dY);
-end;
+function TCarbonWidgetSet . MoveWindowOrgEx ( DC : HDC ; dX , dY : Integer ) : Boolean:
+    Result := inherited MoveWindowOrgEx ( DC , dX , dY )
 
-function TCarbonWidgetSet.OffsetRgn(RGN: HRGN; nXOffset, nYOffset: Integer): Integer;
-begin
-  if not (TObject(RGN) is TCarbonRegion) then
-    Exit(ERROR);
-  TCarbonRegion(RGN).Offset(nXOffset, nYOffset);
-  Result := TCarbonRegion(RGN).GetType;
-end;
+function TCarbonWidgetSet . OffsetRgn ( RGN : HRGN ; nXOffset , nYOffset : Integer ) : Integer:
+    if not ( TObject ( RGN ) is TCarbonRegion ) then:
+        Exit ( ERROR )
+    TCarbonRegion ( RGN ) . Offset ( nXOffset , nYOffset )
+    Result := TCarbonRegion ( RGN ) . GetType
 
-function TCarbonWidgetSet.PeekMessage(var lpMsg: TMsg; Handle: HWND;
-  wMsgFilterMin, wMsgFilterMax, wRemoveMsg: UINT): Boolean;
-begin
-  Result:=inherited PeekMessage(lpMsg, Handle, wMsgFilterMin, wMsgFilterMax,
-    wRemoveMsg);
-end;
+function TCarbonWidgetSet . PeekMessage ( var lpMsg : TMsg ; Handle : HWND ; wMsgFilterMin , wMsgFilterMax , wRemoveMsg : UINT ) : Boolean:
+    Result := inherited PeekMessage ( lpMsg , Handle , wMsgFilterMin , wMsgFilterMax , wRemoveMsg )
 
 {------------------------------------------------------------------------------
   Method:  PolyBezier
   Params:  DC        - Handle to device context
-           Points    - Points defining the cubic Bézier curve
+           Points    - Points defining the cubic BÃ©zier curve
            NumPts    - Number of points passed
            Filled    - Fill the drawed shape
-           Continous - Connect Bézier curves
+           Continous - Connect BÃ©zier curves
   Returns: If the function succeeds
 
-  Draws a cubic Bézier curves. The first curve is drawn from the first point to
+  Draws a cubic BÃ©zier curves. The first curve is drawn from the first point to
   the fourth point with the second and third points being the control points.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.PolyBezier(DC: HDC; Points: PPoint; NumPts: Integer;
-  Filled, Continuous: boolean): boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . PolyBezier ( DC : HDC ; Points : PPoint ; NumPts : Integer ; Filled , Continuous : boolean ) : boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.PolyBezier DC: ' + DbgS(DC) + ' NumPts: ' +
-      DbgS(NumPts) + ' Filled: ' + DbgS(Filled) + ' Continuous: ' +
-      DbgS(Continuous));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'PolyBezier') then Exit;
-  if Points = nil then Exit;
-  if NumPts < 4 then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.PolyBezier DC: ' + DbgS ( DC ) + ' NumPts: ' + DbgS ( NumPts ) + ' Filled: ' + DbgS ( Filled ) + ' Continuous: ' + DbgS ( Continuous ) )
+    {$ENDIF}
 
-  TCarbonDeviceContext(DC).PolyBezier(Points, NumPts, Filled, Continuous);
+    if not CheckDC ( DC , 'PolyBezier' ) then:
+        Exit
+    if Points = nil then:
+        Exit
+    if NumPts < 4 then:
+        Exit
 
-  Result := True;
-end;
+    TCarbonDeviceContext ( DC ) . PolyBezier ( Points , NumPts , Filled , Continuous )
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  Polygon
@@ -2859,24 +2487,23 @@ end;
   Otherwise, Polygon uses the even-odd (alternative) fill algorithm. The first
   point is always connected to the last point.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.Polygon(DC: HDC; Points: PPoint; NumPts: Integer;
-  Winding: boolean): boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . Polygon ( DC : HDC ; Points : PPoint ; NumPts : Integer ; Winding : boolean ) : boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.Polygon DC: ' + DbgS(DC) + ' NumPts: ' +
-      DbgS(NumPts) + ' Winding: ' + DbgS(Winding));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'Polygon') then Exit;
-  if Points = nil then Exit;
-  if NumPts < 2 then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.Polygon DC: ' + DbgS ( DC ) + ' NumPts: ' + DbgS ( NumPts ) + ' Winding: ' + DbgS ( Winding ) )
+    {$ENDIF}
 
-  TCarbonDeviceContext(DC).Polygon(Points, NumPts, Winding);
-    
-  Result := True;
-end;
+    if not CheckDC ( DC , 'Polygon' ) then:
+        Exit
+    if Points = nil then:
+        Exit
+    if NumPts < 2 then:
+        Exit
+
+    TCarbonDeviceContext ( DC ) . Polygon ( Points , NumPts , Winding )
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  Polyline
@@ -2888,48 +2515,44 @@ end;
   Draws a series of line segments by connecting the points in the specified
   array
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.Polyline(DC: HDC; Points: PPoint; NumPts: Integer): boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . Polyline ( DC : HDC ; Points : PPoint ; NumPts : Integer ) : boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.Polyline DC: ' + DbgS(DC) + ' NumPts: ' + DbgS(NumPts));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'Polyline') then Exit;
-  if Points = nil then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.Polyline DC: ' + DbgS ( DC ) + ' NumPts: ' + DbgS ( NumPts ) )
+    {$ENDIF}
 
-  TCarbonDeviceContext(DC).Polyline(Points, NumPts);
+    if not CheckDC ( DC , 'Polyline' ) then:
+        Exit
+    if Points = nil then:
+        Exit
 
-  Result := True;
-end;
+    TCarbonDeviceContext ( DC ) . Polyline ( Points , NumPts )
 
-function TCarbonWidgetSet.PostMessage(Handle: HWND; Msg: Cardinal;
-  wParam: WParam; lParam: LParam): Boolean;
-var
-  UserEvent: EventRef;
-  EventTarget: EventTargetRef;
-begin
-  Result := False;
-  if not CheckWidget(Handle, 'PostMessage') then Exit;
+    Result := True
 
-  UserEvent := nil;
-  try
-    UserEvent := PrepareUserEvent(Handle, Msg, wParam, lParam, EventTarget);
-    if UserEvent = nil then
-      Exit;
+function TCarbonWidgetSet . PostMessage ( Handle : HWND ; Msg : Cardinal ; wParam : WParam ; lParam : LParam ) : Boolean:
+    var
+        UserEvent : EventRef
+        EventTarget : EventTargetRef
+    Result := False
+    if not CheckWidget ( Handle , 'PostMessage' ) then:
+        Exit
 
-    SetEventParameter(UserEvent, kEventParamPostTarget, typeEventTargetRef,
-      SizeOf(EventTarget), @EventTarget);
-      
-    if PostEventToQueue(FMainEventQueue, UserEvent, kEventPriorityStandard) <> noErr then
-      Exit;
-  finally
-    if UserEvent <> nil then 
-      ReleaseEvent(UserEvent);
-  end;
-  Result := True;
-end;
+    UserEvent := nil
+    try:
+        UserEvent := PrepareUserEvent ( Handle , Msg , wParam , lParam , EventTarget )
+        if UserEvent = nil then:
+            Exit
+
+        SetEventParameter ( UserEvent , kEventParamPostTarget , typeEventTargetRef , SizeOf ( EventTarget ) , @ EventTarget )
+
+        if PostEventToQueue ( FMainEventQueue , UserEvent , kEventPriorityStandard ) <> noErr then:
+            Exit
+    finally:
+        if UserEvent <> nil then:
+            ReleaseEvent ( UserEvent )
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  PtInRegion
@@ -2937,44 +2560,31 @@ end;
            X, Y - Point
   Returns: If the specified point lies in the region
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.PtInRegion(RGN: HRGN; X, Y: Integer): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . PtInRegion ( RGN : HRGN ; X , Y : Integer ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.PtInRegion RGN: ' + DbgS(RGN), ' X: ', DbgS(X),
-      ' Y: ', DbgS(Y));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.PtInRegion RGN: ' + DbgS ( RGN ) , ' X: ' , DbgS ( X ) , ' Y: ' , DbgS ( Y ) )
+    {$ENDIF}
 
-  if not (TObject(RGN) is TCarbonRegion) then
-  begin
-    DebugLn('TCarbonWidgetSet.PtInRegion Error - invalid region ', DbgS(RGN), '!');
-    Exit;
-  end;
+    if not ( TObject ( RGN ) is TCarbonRegion ) then:
+        DebugLn ( 'TCarbonWidgetSet.PtInRegion Error - invalid region ' , DbgS ( RGN ) , '!' )
+        Exit
 
-  Result := TCarbonRegion(RGN).ContainsPoint(Classes.Point(X, Y));
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.PtInRegion Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    Result := TCarbonRegion ( RGN ) . ContainsPoint ( Classes . Point ( X , Y ) )
 
-function TCarbonWidgetSet.RadialArc(DC: HDC; left, top, right, bottom, sx, sy, ex,
-  ey: Integer): Boolean;
-begin
-  Result:=inherited RadialArc(DC, left, top, right, bottom, sx, sy, ex, ey);
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.PtInRegion Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.RadialChord(DC: HDC; x1, y1, x2, y2, sx, sy, ex,
-  ey: Integer): Boolean;
-begin
-  Result:=inherited RadialChord(DC, x1, y1, x2, y2, sx, sy, ex, ey);
-end;
+function TCarbonWidgetSet . RadialArc ( DC : HDC ; left , top , right , bottom , sx , sy , ex , ey : Integer ) : Boolean:
+    Result := inherited RadialArc ( DC , left , top , right , bottom , sx , sy , ex , ey )
 
-function TCarbonWidgetSet.RealizePalette(DC: HDC): Cardinal;
-begin
-  Result:=inherited RealizePalette(DC);
-end;
+function TCarbonWidgetSet . RadialChord ( DC : HDC ; x1 , y1 , x2 , y2 , sx , sy , ex , ey : Integer ) : Boolean:
+    Result := inherited RadialChord ( DC , x1 , y1 , x2 , y2 , sx , sy , ex , ey )
+
+function TCarbonWidgetSet . RealizePalette ( DC : HDC ) : Cardinal:
+    Result := inherited RealizePalette ( DC )
 
 {------------------------------------------------------------------------------
   Method:  Rectangle
@@ -2988,21 +2598,19 @@ end;
   Draws a rectangle. The rectangle is outlined by using the current pen and
   filled by using the current brush.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.Rectangle(DC: HDC; X1, Y1, X2, Y2: Integer): Boolean;
-begin
-  Result := False;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.Rectangle DC: ' + DbgS(DC) + ' R: ' +
-      DbgS(Classes.Rect(X1, Y1, X2, Y2)));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'Rectangle') then Exit;
+function TCarbonWidgetSet . Rectangle ( DC : HDC ; X1 , Y1 , X2 , Y2 : Integer ) : Boolean:
+    Result := False
 
-  TCarbonDeviceContext(DC).Rectangle(X1, Y1, X2, Y2);
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.Rectangle DC: ' + DbgS ( DC ) + ' R: ' + DbgS ( Classes . Rect ( X1 , Y1 , X2 , Y2 ) ) )
+    {$ENDIF}
 
-  Result := True;
-end;
+    if not CheckDC ( DC , 'Rectangle' ) then:
+        Exit
+
+    TCarbonDeviceContext ( DC ) . Rectangle ( X1 , Y1 , X2 , Y2 )
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  RectVisible
@@ -3010,36 +2618,33 @@ end;
            ARect - Rectangle to test
   Returns: If the rectangle is not completely clipped away
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.RectVisible(DC: HDC; const ARect: TRect): Boolean;
-var
-  ClipBox: CGRect;
-  R: TRect;
-begin
-  Result := False;
+function TCarbonWidgetSet . RectVisible ( DC : HDC ; const ARect : TRect ) : Boolean:
+    var
+        ClipBox : CGRect
+        R : TRect
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.RectVisible DC: ' + DbgS(DC) + ' R: ' + DbgS(ARect));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'RectVisible') then Exit;
-  if (ARect.Right <= ARect.Left) or (ARect.Bottom <= ARect.Top) then Exit;
-  
-  // In Quartz 2D there is no direct access to clipping path of CGContext,
-  // therefore we can only test bounding box of the clipping path.
-  
-  ClipBox := CGContextGetClipBoundingBox(TCarbonContext(DC).CGContext);
-  Result := IntersectRect(R{%H-}, ARect, CGRectToRect(ClipBox));
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.RectVisible Result: ' + DbgS(Result) + ' Clip: ' + DbgS(CGRectToRect(ClipBox)));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.RectVisible DC: ' + DbgS ( DC ) + ' R: ' + DbgS ( ARect ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.RegroupMenuItem(hndMenu: HMENU; GroupIndex: integer
-  ): Boolean;
-begin
-  Result:=inherited RegroupMenuItem(hndMenu, GroupIndex);
-end;
+    if not CheckDC ( DC , 'RectVisible' ) then:
+        Exit
+    if ( ARect . Right <= ARect . Left ) or ( ARect . Bottom <= ARect . Top ) then:
+        Exit
+
+    // In Quartz 2D there is no direct access to clipping path of CGContext,
+    // therefore we can only test bounding box of the clipping path.
+
+    ClipBox := CGContextGetClipBoundingBox ( TCarbonContext ( DC ) . CGContext )
+    Result := IntersectRect ( R {%H-} , ARect , CGRectToRect ( ClipBox ) )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.RectVisible Result: ' + DbgS ( Result ) + ' Clip: ' + DbgS ( CGRectToRect ( ClipBox ) ) )
+    {$ENDIF}
+
+function TCarbonWidgetSet . RegroupMenuItem ( hndMenu : HMENU ; GroupIndex : integer ) : Boolean:
+    Result := inherited RegroupMenuItem ( hndMenu , GroupIndex )
 
 {------------------------------------------------------------------------------
   Method:  ReleaseCapture
@@ -3049,18 +2654,16 @@ end;
   processing
   TODO: not only release capture indicator
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ReleaseCapture: Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . ReleaseCapture : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ReleaseCapture');
-  {$ENDIF}
-  
-  SetCaptureWidget(0);
-  
-  Result := True;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ReleaseCapture' )
+    {$ENDIF}
+
+    SetCaptureWidget ( 0 )
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  ReleaseDC
@@ -3070,23 +2673,22 @@ end;
 
   Releases a device context (DC), freeing it for use by other applications
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ReleaseDC(HWnd: HWND; DC: HDC): Integer;
-var
-  Context: TCarbonDeviceContext;
-begin
-  Result := 0;
+function TCarbonWidgetSet . ReleaseDC ( HWnd : HWND ; DC : HDC ) : Integer:
+    var
+        Context : TCarbonDeviceContext
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ReleaseDC HWnd: ' + DbgS(HWnd) + ' DC: ' + DbgS(DC));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'ReleaseDC') then Exit;
-  Context := TCarbonDeviceContext(DC);
-  if (Context <> DefaultContext) and (Context is TCarbonControlContext) and
-    (Context.CGContext = DefaultContext.CGContext) then Context.Free;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ReleaseDC HWnd: ' + DbgS ( HWnd ) + ' DC: ' + DbgS ( DC ) )
+    {$ENDIF}
 
-  Result := 1;
-end;
+    if not CheckDC ( DC , 'ReleaseDC' ) then:
+        Exit
+    Context := TCarbonDeviceContext ( DC )
+    if ( Context <> DefaultContext ) and ( Context is TCarbonControlContext ) and ( Context . CGContext = DefaultContext . CGContext ) then:
+        Context . Free
+
+    Result := 1
 
 {------------------------------------------------------------------------------
   Method:  RemoveProp
@@ -3097,20 +2699,18 @@ end;
   Removes the an existing entry from the property list of the
   specified window
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.RemoveProp(Handle: hwnd; Str: PChar): TLCLHandle;
-begin
-  Result := 0;
+function TCarbonWidgetSet . RemoveProp ( Handle : hwnd ; Str : PChar ) : TLCLHandle:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.RemoveProp Handle: ' + DbgS(Handle) + ' Str: ' +
-      DbgS(Str));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'RemoveProp') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.RemoveProp Handle: ' + DbgS ( Handle ) + ' Str: ' + DbgS ( Str ) )
+    {$ENDIF}
 
-  Result := {%H-}TLCLHandle(TCarbonWidget(Handle).Properties[Str]);
-  TCarbonWidget(Handle).Properties[Str] := nil;
-end;
+    if not CheckWidget ( Handle , 'RemoveProp' ) then:
+        Exit
+
+    Result := {%H-} TLCLHandle ( TCarbonWidget ( Handle ) . Properties [ Str ] )
+    TCarbonWidget ( Handle ) . Properties [ Str ] := nil
 
 {------------------------------------------------------------------------------
   Method:  RestoreDC
@@ -3120,29 +2720,24 @@ end;
 
   Resores state of the device context to the state with the specified index
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.RestoreDC(DC: HDC; SavedDC: Integer): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . RestoreDC ( DC : HDC ; SavedDC : Integer ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.RestoreDC DC: ' + DbgS(DC) + ' SavedDC: ' +
-      DbgS(SavedDC));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'RestoreDC') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.RestoreDC DC: ' + DbgS ( DC ) + ' SavedDC: ' + DbgS ( SavedDC ) )
+    {$ENDIF}
 
-  Result := TCarbonDeviceContext(DC).RestoreDC(SavedDC);
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.RestoreDC Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    if not CheckDC ( DC , 'RestoreDC' ) then:
+        Exit
 
-function TCarbonWidgetSet.RoundRect(DC: hDC; X1, Y1, X2, Y2: Integer; RX,
-  RY: Integer): Boolean;
-begin
-  Result:=inherited RoundRect(DC, X1, Y1, X2, Y2, RX, RY);
-end;
+    Result := TCarbonDeviceContext ( DC ) . RestoreDC ( SavedDC )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.RestoreDC Result: ' + DbgS ( Result ) )
+    {$ENDIF}
+
+function TCarbonWidgetSet . RoundRect ( DC : hDC ; X1 , Y1 , X2 , Y2 : Integer ; RX , RY : Integer ) : Boolean:
+    Result := inherited RoundRect ( DC , X1 , Y1 , X2 , Y2 , RX , RY )
 
 {------------------------------------------------------------------------------
   Method:  SaveDC
@@ -3151,62 +2746,59 @@ end;
 
   Saves current state of the device context and returns its index
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SaveDC(DC: HDC): Integer;
-begin
-  Result := 0;
+function TCarbonWidgetSet . SaveDC ( DC : HDC ) : Integer:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SaveDC DC: ' + DbgS(DC));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'SaveDC') then Exit;
-  
-  Result := TCarbonDeviceContext(DC).SaveDC;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SaveDC Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SaveDC DC: ' + DbgS ( DC ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.ScreenToClient(Handle: HWND; var P: TPoint): Integer;
-var
-  R: TRect;
-  Pt: TPoint;
-begin
-  // Result:=inherited ScreenToClient(Handle, P);
-  Result := 0;
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ScreenToClient P: ' + DbgS(P));
-  {$ENDIF}
+    if not CheckDC ( DC , 'SaveDC' ) then:
+        Exit
 
-  if not CheckWidget(Handle, 'ScreenToClient') then Exit;
-  if not TCarbonWidget(Handle).GetScreenBounds(R{%H-}) then exit;
-  // DebugLn('TCarbonWidgetSet.ScreenToClient Control screen bounds: ',dbgs(R));
-  Dec(P.X, R.Left);
-  Dec(P.Y, R.Top);
+    Result := TCarbonDeviceContext ( DC ) . SaveDC
 
-  if not TCarbonWidget(Handle).GetClientRect(R) then exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SaveDC Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
-  Dec(P.X, R.Left);
-  Dec(P.Y, R.Top);
-  Pt := TCarbonWidget(Handle).ScrollOffset;
-  Inc(P.X, Pt.X);
-  Inc(P.Y, Pt.Y);
-end;
+function TCarbonWidgetSet . ScreenToClient ( Handle : HWND ; var P : TPoint ) : Integer:
+    var
+        R : TRect
+        Pt : TPoint
+    // Result:=inherited ScreenToClient(Handle, P);
+    Result := 0
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ScreenToClient P: ' + DbgS ( P ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'ScreenToClient' ) then:
+        Exit
+    if not TCarbonWidget ( Handle ) . GetScreenBounds ( R {%H-} ) then:
+        exit
+    // DebugLn('TCarbonWidgetSet.ScreenToClient Control screen bounds: ',dbgs(R));
+    Dec ( P . X , R . Left )
+    Dec ( P . Y , R . Top )
+
+    if not TCarbonWidget ( Handle ) . GetClientRect ( R ) then:
+        exit
+
+    Dec ( P . X , R . Left )
+    Dec ( P . Y , R . Top )
+    Pt := TCarbonWidget ( Handle ) . ScrollOffset
+    Inc ( P . X , Pt . X )
+    Inc ( P . Y , Pt . Y )
 
 {$IFDEF NewScrollWindowEx}
-function TCarbonWidgetSet.ScrollWindowEx(hWnd: HWND; dx, dy: Integer;
-  prcScroll, prcClip: PRect; hrgnUpdate: HRGN; prcUpdate: PRect; flags: UINT
-  ): Boolean;
-const
-  SName = 'ScrollWindowEx';
-var
-  ACtl: TCarbonControl;
-  RFullSource: TRect;
-  R, R1: CGRect;
-  RR: TRect;
-begin
-  (* - On Windows prcScroll is used a source-rectangle. The Result can (and will)
+function TCarbonWidgetSet . ScrollWindowEx ( hWnd : HWND ; dx , dy : Integer ; prcScroll , prcClip : PRect ; hrgnUpdate : HRGN ; prcUpdate : PRect ; flags : UINT ) : Boolean:
+    const
+        SName = 'ScrollWindowEx'
+    var
+        ACtl : TCarbonControl
+        RFullSource : TRect
+        R , R1 : CGRect
+        RR : TRect
+    (* - On Windows prcScroll is used a source-rectangle. The Result can (and will)
        be placed outside that area. It may be limited by prcClip.
      - Carbon uses the rect given to HIViewScrollRect as source and Clip.
        So to get the same effect as on Windows prcScroll may need to be extended
@@ -3214,167 +2806,130 @@ begin
        Todo: If it is not set, and if it was known that the area was not already
        invalidated before, then maybe it can be re-validadet?
   *)
-  {$IFDEF VerboseWinAPI}
-  DebugLn('TCarbonWidgetSet.ScrollWindowEx() HWnd=',dbgs(hWnd),' prcScroll ',dbgs(prcScroll <> nil),
-    ' prcClip ',dbgs(prcClip <> nil));
-  {$ENDIF}
-  Result := False;
-  if (dy = 0) and (dx = 0) then exit;
-  if (hWnd = 0) then exit;
-
-  ACtl := TCarbonControl(hWnd);
-  OSError(HIViewGetBounds(ACtl.Content, R1),
-    Self, SName, 'HIViewGetBounds');
-
-  RFullSource := CGRectToRect(R1);
-  {$ifdef VerboseScrollWindowEx}
-  DebugLn(['ScrollWindowEx A RFullSource=', dbgs(RFullSource),' dy=',dy, ' scroll=',dbgs(prcScroll^), ' clip=',dbgs(prcClip^)]);
-  {$ENDIF}
-
-  if PrcScroll <> nil then
-  begin
-    RFullSource.Left   := Max(RFullSource.Left,   PrcScroll^.Left);
-    RFullSource.Top    := Max(RFullSource.Top,    PrcScroll^.Top);
-    RFullSource.Right  := Min(RFullSource.Right,  PrcScroll^.Right);
-    RFullSource.Bottom := Min(RFullSource.Bottom, PrcScroll^.Bottom);
-
-    // extend
-    if dx < 0 then
-      RFullSource.Left := RFullSource.Left + dx;
-    if dx > 0 then
-      RFullSource.Right := RFullSource.Right + dx;
-    if dy < 0 then
-      RFullSource.Top := RFullSource.Top + dy;
-    if dy > 0 then
-      RFullSource.Bottom := RFullSource.Bottom + dy;
-    {$ifdef VerboseScrollWindowEx}
-    DebugLn(['ScrollWindowEx prcScroll RFullSource=', dbgs(RFullSource)]);
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ScrollWindowEx() HWnd=' , dbgs ( hWnd ) , ' prcScroll ' , dbgs ( prcScroll <> nil ) , ' prcClip ' , dbgs ( prcClip <> nil ) )
     {$ENDIF}
-  end;
+    Result := False
+    if ( dy = 0 ) and ( dx = 0 ) then:
+        exit
+    if ( hWnd = 0 ) then:
+        exit
 
-  if prcClip <> nil then
-  begin
-    // only limit the site towards which is scrolled
-    // the other side is required for invalidation
-    if dx < 0 then
-      RFullSource.Left := Max(RFullSource.Left, prcClip^.Left - dx);
-    if dx > 0 then
-      RFullSource.Right := Min(RFullSource.Right, prcClip^.Right - dx);
-    if dy < 0 then
-      RFullSource.Top := Max(RFullSource.Top, prcClip^.Top - dy);
-    if dy > 0 then
-      RFullSource.Bottom := Min(RFullSource.Bottom, prcClip^.Bottom - dy);
+    ACtl := TCarbonControl ( hWnd )
+    OSError ( HIViewGetBounds ( ACtl . Content , R1 ) , Self , SName , 'HIViewGetBounds' )
+
+    RFullSource := CGRectToRect ( R1 )
     {$ifdef VerboseScrollWindowEx}
-    DebugLn(['ScrollWindowEx prcClip RFullSource=', dbgs(RFullSource)]);
+    DebugLn ( [ 'ScrollWindowEx A RFullSource=' , dbgs ( RFullSource ) , ' dy=' , dy , ' scroll=' , dbgs ( prcScroll ^ ) , ' clip=' , dbgs ( prcClip ^ ) ] )
     {$ENDIF}
-  end;
 
-  if prcUpdate <> nil then
-  begin
-    prcUpdate^ := RFullSource;
-    if dx < 0 then
-      prcUpdate^.Left := Max(RFullSource.Left, RFullSource.Right + dx);
-    if dx > 0 then
-      prcUpdate^.Right := Min(RFullSource.Right, RFullSource.Left + dx);
-    if dy < 0 then
-      prcUpdate^.Top := Max(RFullSource.Top, RFullSource.Bottom + dy);
-    if dy > 0 then
-      prcUpdate^.Bottom := Min(RFullSource.Bottom, RFullSource.Top + dy);
-    {$ifdef VerboseScrollWindowEx}
-    DebugLn(['ScrollWindowEx prcUpdate RFullSource=', dbgs(prcUpdate^)]);
-    {$ENDIF}
-  end;
+    if PrcScroll <> nil then:
+        RFullSource . Left := Max ( RFullSource . Left , PrcScroll ^ . Left )
+        RFullSource . Top := Max ( RFullSource . Top , PrcScroll ^ . Top )
+        RFullSource . Right := Min ( RFullSource . Right , PrcScroll ^ . Right )
+        RFullSource . Bottom := Min ( RFullSource . Bottom , PrcScroll ^ . Bottom )
 
-  R := RectToCGRect(RFullSource);
-  OSError(HIViewScrollRect(ACtl.Content, HiRectPtr(@R), CGFloat(dx), CGFloat(dy)),
-    ACtl, SName, 'HIViewScrollRect');
+        // extend
+        if dx < 0 then:
+            RFullSource . Left := RFullSource . Left + dx
+        if dx > 0 then:
+            RFullSource . Right := RFullSource . Right + dx
+        if dy < 0 then:
+            RFullSource . Top := RFullSource . Top + dy
+        if dy > 0 then:
+            RFullSource . Bottom := RFullSource . Bottom + dy
+        {$ifdef VerboseScrollWindowEx}
+        DebugLn ( [ 'ScrollWindowEx prcScroll RFullSource=' , dbgs ( RFullSource ) ] )
+        {$ENDIF}
 
-  if (flags and SW_SCROLLCHILDREN <> 0) then
-  begin
-    // complete view scrolls
-    with ACtl.ScrollOffset do
-    begin
-      X := X + DX;
-      Y := Y + DY;
-    end;
-  end;
+    if prcClip <> nil then:
+        // only limit the site towards which is scrolled
+        // the other side is required for invalidation
+        if dx < 0 then:
+            RFullSource . Left := Max ( RFullSource . Left , prcClip ^ . Left - dx )
+        if dx > 0 then:
+            RFullSource . Right := Min ( RFullSource . Right , prcClip ^ . Right - dx )
+        if dy < 0 then:
+            RFullSource . Top := Max ( RFullSource . Top , prcClip ^ . Top - dy )
+        if dy > 0 then:
+            RFullSource . Bottom := Min ( RFullSource . Bottom , prcClip ^ . Bottom - dy )
+        {$ifdef VerboseScrollWindowEx}
+        DebugLn ( [ 'ScrollWindowEx prcClip RFullSource=' , dbgs ( RFullSource ) ] )
+        {$ENDIF}
 
-  Result := true;
-end;
+    if prcUpdate <> nil then:
+        prcUpdate ^ := RFullSource
+        if dx < 0 then:
+            prcUpdate ^ . Left := Max ( RFullSource . Left , RFullSource . Right + dx )
+        if dx > 0 then:
+            prcUpdate ^ . Right := Min ( RFullSource . Right , RFullSource . Left + dx )
+        if dy < 0 then:
+            prcUpdate ^ . Top := Max ( RFullSource . Top , RFullSource . Bottom + dy )
+        if dy > 0 then:
+            prcUpdate ^ . Bottom := Min ( RFullSource . Bottom , RFullSource . Top + dy )
+        {$ifdef VerboseScrollWindowEx}
+        DebugLn ( [ 'ScrollWindowEx prcUpdate RFullSource=' , dbgs ( prcUpdate ^ ) ] )
+        {$ENDIF}
+
+    R := RectToCGRect ( RFullSource )
+    OSError ( HIViewScrollRect ( ACtl . Content , HiRectPtr ( @ R ) , CGFloat ( dx ) , CGFloat ( dy ) ) , ACtl , SName , 'HIViewScrollRect' )
+
+    if ( flags and SW_SCROLLCHILDREN <> 0 ) then:
+        // complete view scrolls
+        with ACtl . ScrollOffset do:
+            X := X + DX
+            Y := Y + DY
+
+    Result := true
 {$ELSE}
-function TCarbonWidgetSet.ScrollWindowEx(hWnd: HWND; dx, dy: Integer;
-  prcScroll, prcClip: PRect; hrgnUpdate: HRGN; prcUpdate: PRect; flags: UINT
-  ): Boolean;
-const
-  SName = 'ScrollWindowEx';
-var
-  ACtl: TCarbonControl;
-  R, R1: CGRect;
-  {%H-}RR: TRect;
-begin
-  {$IFDEF VerboseWinAPI}
-  DebugLn('TCarbonWidgetSet.ScrollWindowEx() HWnd=',dbgs(hWnd),' prcScroll ',prcScroll <> nil,
-    ' prcClip ',prcClip <> nil,' flags ',flags);
-  {$ENDIF}
-  if (hWnd <> 0) then
-  begin
-    ACtl := TCarbonControl(hWnd);
-    if (flags and SW_SCROLLCHILDREN <> 0) then
-    begin
-      // complete view scrolls
-      // MFR: R is not initialized
-      OSError(HIViewScrollRect(ACtl.Content, HiRectPtr(@R), CGFloat(dx), CGFloat(dy)),
-        ACtl, SName, 'HIViewScrollRect');
-      with ACtl.ScrollOffset do
-      begin
-        X := X + DX;
-        Y := Y + DY;
-      end;
-      Result := True;
-    end else
-    if (Flags = 0) then
-    begin
-      if (prcScroll <> nil) then
-      begin
-        R := RectToCGRect(prcScroll^);
-        // TODO: create CGRect
-        OSError(HIViewGetBounds(ACtl.Content, R1{%H-}),
-          Self, SName, 'HIViewGetBounds');
-        RR := CGRectToRect(R1);
-        {$NOTE: check why RR is not used}
-        OSError(HIViewScrollRect(ACtl.Content, HiRectPtr(@R), CGFloat(dx), CGFloat(dy)),
-          ACtl, SName, 'HIViewScrollRect');
-        Result := True;
-      end;
-    end;
+function TCarbonWidgetSet . ScrollWindowEx ( hWnd : HWND ; dx , dy : Integer ; prcScroll , prcClip : PRect ; hrgnUpdate : HRGN ; prcUpdate : PRect ; flags : UINT ) : Boolean:
+    const
+        SName = 'ScrollWindowEx'
+    var
+        ACtl : TCarbonControl
+        R , R1 : CGRect
+        {%H-}
+        RR : TRect
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ScrollWindowEx() HWnd=' , dbgs ( hWnd ) , ' prcScroll ' , prcScroll <> nil , ' prcClip ' , prcClip <> nil , ' flags ' , flags )
+    {$ENDIF}
+    if ( hWnd <> 0 ) then:
+        ACtl := TCarbonControl ( hWnd )
+        if ( flags and SW_SCROLLCHILDREN <> 0 ) then:
+            // complete view scrolls
+            // MFR: R is not initialized
+            OSError ( HIViewScrollRect ( ACtl . Content , HiRectPtr ( @ R ) , CGFloat ( dx ) , CGFloat ( dy ) ) , ACtl , SName , 'HIViewScrollRect' )
+            with ACtl . ScrollOffset do:
+                X := X + DX
+                Y := Y + DY
+            Result := True
+        else if ( Flags = 0 ) then:
+            if ( prcScroll <> nil ) then:
+                R := RectToCGRect ( prcScroll ^ )
+                // TODO: create CGRect
+                OSError ( HIViewGetBounds ( ACtl . Content , R1 {%H-} ) , Self , SName , 'HIViewGetBounds' )
+                RR := CGRectToRect ( R1 )
+                {$NOTE: check why RR is not used}
+                OSError ( HIViewScrollRect ( ACtl . Content , HiRectPtr ( @ R ) , CGFloat ( dx ) , CGFloat ( dy ) ) , ACtl , SName , 'HIViewScrollRect' )
+                Result := True
 
-    if flags and SW_INVALIDATE <> 0 then
-    begin
-      if prcClip <> nil then
-      begin
-        prcUpdate := prcClip;
-        Result := InvalidateRect(hwnd, prcClip, flags and SW_ERASE <> 0)
-      end else
-      begin
-        prcUpdate := prcScroll;
-        Result := InvalidateRect(hwnd, prcScroll, flags and SW_ERASE <> 0);
-      end;
-    end;
-  end else
-    Result:=inherited ScrollWindowEx(hWnd, dx, dy, prcScroll, prcClip,
-      hrgnUpdate, prcUpdate, flags);
-end;
+        if flags and SW_INVALIDATE <> 0 then:
+            if prcClip <> nil then:
+                prcUpdate := prcClip
+                Result := InvalidateRect ( hwnd , prcClip , flags and SW_ERASE <> 0 )
+            else:
+                prcUpdate := prcScroll
+                Result := InvalidateRect ( hwnd , prcScroll , flags and SW_ERASE <> 0 )
+    else:
+        Result := inherited ScrollWindowEx ( hWnd , dx , dy , prcScroll , prcClip , hrgnUpdate , prcUpdate , flags )
 {$ENDIF}
 
-function TCarbonWidgetSet.SelectClipRGN(DC: hDC; RGN: HRGN): Longint;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SelectClipRGN DC: ' + DbgS(DC) + ' RGN: ' +
-      DbgS(RGN));
-  {$ENDIF}
+function TCarbonWidgetSet . SelectClipRGN ( DC : hDC ; RGN : HRGN ) : Longint:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SelectClipRGN DC: ' + DbgS ( DC ) + ' RGN: ' + DbgS ( RGN ) )
+    {$ENDIF}
 
-  Result := ExtSelectClipRGN(DC, RGN, RGN_COPY)
-end;
+    Result := ExtSelectClipRGN ( DC , RGN , RGN_COPY )
 
 {------------------------------------------------------------------------------
   Method:  SelectObject
@@ -3384,72 +2939,57 @@ end;
 
   Selects an object into the specified device context
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SelectObject(DC: HDC; GDIObj: HGDIOBJ): HGDIOBJ;
-var
-  AObject: TObject;
-  ADC: TCarbonDeviceContext;
-const
-  SName = 'TCarbonWidgetSet.SelectObject';
-begin
-  Result := 0;
+function TCarbonWidgetSet . SelectObject ( DC : HDC ; GDIObj : HGDIOBJ ) : HGDIOBJ:
+    var
+        AObject : TObject
+        ADC : TCarbonDeviceContext
+    const
+        SName = 'TCarbonWidgetSet.SelectObject'
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SelectObject DC: ' + DbgS(DC) + ' GDIObj: ' +
-      DbgS(GDIObj));
-  {$ENDIF}
-  
-  if not CheckDC(DC, SName) then Exit;
-  if not CheckGDIObject(GDIObj, SName) then Exit;
-  
-  ADC := TCarbonDeviceContext(DC);
-  AObject := TObject(GDIObj);
-  
-  if AObject is TCarbonBrush then // select brush
-  begin
-    Result := HBRUSH(ADC.CurrentBrush);
-    ADC.CurrentBrush := TCarbonBrush(GDIObj);
-  end
-  else
-  if AObject is TCarbonPen then // select pen
-  begin
-    Result := HPEN(ADC.CurrentPen);
-    ADC.CurrentPen := TCarbonPen(GDIObj);
-  end
-  else
-  if AObject is TCarbonFont then // select font
-  begin
-    Result := HFONT(ADC.CurrentFont);
-    ADC.CurrentFont := TCarbonFont(GDIObj);
-  end
-  else
-  if AObject is TCarbonRegion then // select region
-  begin
-    Result := HBRUSH(ADC.CurrentRegion);
-    ADC.CurrentRegion := TCarbonRegion(GDIObj);
-  end
-  else
-  if AObject is TCarbonBitmap then // select bitmap
-  begin
-    if not (ADC is TCarbonBitmapContext) then
-    begin
-      DebugLn(SName + ' Error - The specified device context is not bitmap context!');
-      Exit;
-    end;
-    
-    Result := HBITMAP(TCarbonBitmapContext(ADC).Bitmap);
-    TCarbonBitmapContext(ADC).Bitmap := TCarbonBitmap(GDIObj);
-  end;
-  
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SelectObject Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SelectObject DC: ' + DbgS ( DC ) + ' GDIObj: ' + DbgS ( GDIObj ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.SelectPalette(DC: HDC; Palette: HPALETTE;
-  ForceBackground: Boolean): HPALETTE;
-begin
-  Result:=inherited SelectPalette(DC, Palette, ForceBackground);
-end;
+    if not CheckDC ( DC , SName ) then:
+        Exit
+    if not CheckGDIObject ( GDIObj , SName ) then:
+        Exit
+
+    ADC := TCarbonDeviceContext ( DC )
+    AObject := TObject ( GDIObj )
+
+    if AObject is TCarbonBrush then:
+        // select brush
+        Result := HBRUSH ( ADC . CurrentBrush )
+        ADC . CurrentBrush := TCarbonBrush ( GDIObj )
+    else if AObject is TCarbonPen then:
+        // select pen
+        Result := HPEN ( ADC . CurrentPen )
+        ADC . CurrentPen := TCarbonPen ( GDIObj )
+    else if AObject is TCarbonFont then:
+        // select font
+        Result := HFONT ( ADC . CurrentFont )
+        ADC . CurrentFont := TCarbonFont ( GDIObj )
+    else if AObject is TCarbonRegion then:
+        // select region
+        Result := HBRUSH ( ADC . CurrentRegion )
+        ADC . CurrentRegion := TCarbonRegion ( GDIObj )
+    else if AObject is TCarbonBitmap then:
+        // select bitmap
+        if not ( ADC is TCarbonBitmapContext ) then:
+            DebugLn ( SName + ' Error - The specified device context is not bitmap context!' )
+            Exit
+
+        Result := HBITMAP ( TCarbonBitmapContext ( ADC ) . Bitmap )
+        TCarbonBitmapContext ( ADC ) . Bitmap := TCarbonBitmap ( GDIObj )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SelectObject Result: ' + DbgS ( Result ) )
+    {$ENDIF}
+
+function TCarbonWidgetSet . SelectPalette ( DC : HDC ; Palette : HPALETTE ; ForceBackground : Boolean ) : HPALETTE:
+    Result := inherited SelectPalette ( DC , Palette , ForceBackground )
 
 {------------------------------------------------------------------------------
   Method:  SendMessage
@@ -3461,31 +3001,27 @@ end;
 
   Sends the specified message to the specified window
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SendMessage(HandleWnd: HWND; Msg: Cardinal;
-  wParam: WParam; lParam: LParam): LResult;
-var
-  UserEvent: EventRef;
-  EventTarget: EventTargetRef;
-  AMessage: TLMessage;
-begin
-  Result := 0;
-  if not CheckWidget(HandleWnd, 'SendMessage') then Exit;
+function TCarbonWidgetSet . SendMessage ( HandleWnd : HWND ; Msg : Cardinal ; wParam : WParam ; lParam : LParam ) : LResult:
+    var
+        UserEvent : EventRef
+        EventTarget : EventTargetRef
+        AMessage : TLMessage
+    Result := 0
+    if not CheckWidget ( HandleWnd , 'SendMessage' ) then:
+        Exit
 
-  UserEvent := nil;
-  try
-    UserEvent := PrepareUserEvent(HandleWnd, Msg, wParam, lParam, EventTarget);
-    if UserEvent = nil then
-      Exit;
+    UserEvent := nil
+    try:
+        UserEvent := PrepareUserEvent ( HandleWnd , Msg , wParam , lParam , EventTarget )
+        if UserEvent = nil then:
+            Exit
 
-    SendEventToEventTarget(UserEvent, EventTarget);
-    if GetEventParameter(UserEvent, MakeFourCC('wmsg'), MakeFourCC('wmsg'), nil,
-       SizeOf(TLMessage), nil, @AMessage) = noErr then
-      Result := AMessage.Result;
-  finally
-    if UserEvent <> nil then
-      ReleaseEvent(UserEvent);
-  end;
-end;
+        SendEventToEventTarget ( UserEvent , EventTarget )
+        if GetEventParameter ( UserEvent , MakeFourCC ( 'wmsg' ) , MakeFourCC ( 'wmsg' ) , nil , SizeOf ( TLMessage ) , nil , @ AMessage ) = noErr then:
+            Result := AMessage . Result
+    finally:
+        if UserEvent <> nil then:
+            ReleaseEvent ( UserEvent )
 
 {------------------------------------------------------------------------------
   Method:  SetActiveWindow
@@ -3494,19 +3030,19 @@ end;
 
   Sets focus to the specified window.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetActiveWindow(Handle: HWND): HWND;
-begin
-  Result := 0;
+function TCarbonWidgetSet . SetActiveWindow ( Handle : HWND ) : HWND:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetActiveWindow Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'SetActiveWindow', TCarbonWindow) then Exit;
-  
-  Result := GetActiveWindow;
-  if not TCarbonWindow(Handle).Activate then Result := 0;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetActiveWindow Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'SetActiveWindow' , TCarbonWindow ) then:
+        Exit
+
+    Result := GetActiveWindow
+    if not TCarbonWindow ( Handle ) . Activate then:
+        Result := 0
 
 {------------------------------------------------------------------------------
   Method:  SetBkColor
@@ -3516,19 +3052,18 @@ end;
 
   Sets the current background color to the specified color value
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetBkColor(DC: HDC; Color: TColorRef): TColorRef;
-begin
-  Result := CLR_INVALID;
+function TCarbonWidgetSet . SetBkColor ( DC : HDC ; Color : TColorRef ) : TColorRef:
+    Result := CLR_INVALID
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetBkColor DC: ' + DbgS(DC) + ' Color: ' + DbgS(Color));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'SetBkColor') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetBkColor DC: ' + DbgS ( DC ) + ' Color: ' + DbgS ( Color ) )
+    {$ENDIF}
 
-  Result := TColorRef(TCarbonDeviceContext(DC).BkColor);
-  TCarbonDeviceContext(DC).BkColor := TColor(Color);
-end;
+    if not CheckDC ( DC , 'SetBkColor' ) then:
+        Exit
+
+    Result := TColorRef ( TCarbonDeviceContext ( DC ) . BkColor )
+    TCarbonDeviceContext ( DC ) . BkColor := TColor ( Color )
 
 {------------------------------------------------------------------------------
   Method:  SetBkMode
@@ -3538,25 +3073,22 @@ end;
 
   Sets the background mix mode of the specified device context
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetBkMode(DC: HDC; BkMode: Integer): Integer;
-begin
-  Result := 0;
+function TCarbonWidgetSet . SetBkMode ( DC : HDC ; BkMode : Integer ) : Integer:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetBkMode DC: ' + DbgS(DC) + ' BkMode: ' + DbgS(BkMode));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'SetBkMode') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetBkMode DC: ' + DbgS ( DC ) + ' BkMode: ' + DbgS ( BkMode ) )
+    {$ENDIF}
 
-  Result := TCarbonDeviceContext(DC).BkMode;
-  TCarbonDeviceContext(DC).BkMode := BkMode;
-end;
+    if not CheckDC ( DC , 'SetBkMode' ) then:
+        Exit
 
-function TCarbonWidgetSet.SetCapture(AHandle: HWND): HWND;
-begin
-  Result:=CarbonWidgetSet.CaptureWidgetSet;
-  CarbonWidgetSet.SetCaptureWidget(AHandle);
-end;
+    Result := TCarbonDeviceContext ( DC ) . BkMode
+    TCarbonDeviceContext ( DC ) . BkMode := BkMode
+
+function TCarbonWidgetSet . SetCapture ( AHandle : HWND ) : HWND:
+    Result := CarbonWidgetSet . CaptureWidgetSet
+    CarbonWidgetSet . SetCaptureWidget ( AHandle )
 
 {------------------------------------------------------------------------------
   Method:  SetCaretPos
@@ -3565,14 +3097,12 @@ end;
 
   Moves the caret to the specified coordinates.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetCaretPos(X, Y: Integer): Boolean;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetCaretPos X: ' + DbgS(X) + ' Y: ' + DbgS(Y));
-  {$ENDIF}
-  
-  Result := CarbonCaret.SetCaretPos(X, Y);
-end;
+function TCarbonWidgetSet . SetCaretPos ( X , Y : Integer ) : Boolean:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetCaretPos X: ' + DbgS ( X ) + ' Y: ' + DbgS ( Y ) )
+    {$ENDIF}
+
+    Result := CarbonCaret . SetCaretPos ( X , Y )
 
 {------------------------------------------------------------------------------
   Method:  SetCaretPosEx
@@ -3583,27 +3113,18 @@ end;
 
   Moves the caret to the specified coordinates in the specified window.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetCaretPosEx(Handle: HWnd; X, Y: Integer): Boolean;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetCaretPosEx X: ' + DbgS(X) + ' Y: ' + DbgS(Y));
-  {$ENDIF}
-  
-  Result := CarbonCaret.SetCaretPos(X, Y);
-end;
+function TCarbonWidgetSet . SetCaretPosEx ( Handle : HWnd ; X , Y : Integer ) : Boolean:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetCaretPosEx X: ' + DbgS ( X ) + ' Y: ' + DbgS ( Y ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.SetCaretRespondToFocus(handle: HWND;
-  ShowHideOnFocus: boolean): Boolean;
-begin
-  Result:=inherited SetCaretRespondToFocus(handle, ShowHideOnFocus);
-end;
+    Result := CarbonCaret . SetCaretPos ( X , Y )
 
-function TCarbonWidgetSet.SetComboMinDropDownSize(Handle: HWND; MinItemsWidth, MinItemsHeight, MinItemCount: integer): boolean;
-begin
-  Result:=inherited SetComboMinDropDownSize(Handle, MinItemsWidth,
-    MinItemsHeight, MinItemCount);
-end;
+function TCarbonWidgetSet . SetCaretRespondToFocus ( handle : HWND ; ShowHideOnFocus : boolean ) : Boolean:
+    Result := inherited SetCaretRespondToFocus ( handle , ShowHideOnFocus )
 
+function TCarbonWidgetSet . SetComboMinDropDownSize ( Handle : HWND ; MinItemsWidth , MinItemsHeight , MinItemCount : integer ) : boolean:
+    Result := inherited SetComboMinDropDownSize ( Handle , MinItemsWidth , MinItemsHeight , MinItemCount )
 
 {------------------------------------------------------------------------------
   Method:  SetCursor
@@ -3612,25 +3133,25 @@ end;
 
   Sets the cursor to application
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetCursor(ACursor: HCURSOR): HCURSOR;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetCursor ACursor: ' + DbgS(ACursor));
-  {$ENDIF}
-  
-  Result := FCurrentCursor;
-  if not CheckCursor(ACursor, 'SetCursor') then Exit;
-  if FCurrentCursor = ACursor then Exit;
+function TCarbonWidgetSet . SetCursor ( ACursor : HCURSOR ) : HCURSOR:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetCursor ACursor: ' + DbgS ( ACursor ) )
+    {$ENDIF}
 
-  // If we setted cursor before, them we should uninstall it.
-  // This needs for animated cursors (because of threading) and wait cursor
-  if (FCurrentCursor <> 0) then
-    TCarbonCursor(FCurrentCursor).UnInstall;
+    Result := FCurrentCursor
+    if not CheckCursor ( ACursor , 'SetCursor' ) then:
+        Exit
+    if FCurrentCursor = ACursor then:
+        Exit
 
-  // install new cursor
-  TCarbonCursor(ACursor).Install;
-  FCurrentCursor := ACursor;
-end;
+    // If we setted cursor before, them we should uninstall it.
+    // This needs for animated cursors (because of threading) and wait cursor
+    if ( FCurrentCursor <> 0 ) then:
+        TCarbonCursor ( FCurrentCursor ) . UnInstall
+
+    // install new cursor
+    TCarbonCursor ( ACursor ) . Install
+    FCurrentCursor := ACursor
 
 {------------------------------------------------------------------------------
   Method:  SetCursorPos
@@ -3641,22 +3162,20 @@ end;
   Sets the position of the cursor on the screen.
   NOTE: does not generate events!
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetCursorPos(X, Y: Integer): Boolean;
-var
-	CursorPos: CGPoint;
-begin
-  Result := False;
-    
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetCursorPos X: ' + DbgS(X) + ' Y: ' + DbgS(Y));
-  {$ENDIF}
+function TCarbonWidgetSet . SetCursorPos ( X , Y : Integer ) : Boolean:
+    var
+        CursorPos : CGPoint
+    Result := False
 
-  CursorPos.X := X;
-	CursorPos.Y := Y;
-  if OSError(CGWarpMouseCursorPosition(CursorPos), Self, 'SetCursorPos',
-    'CGWarpMouseCursorPosition') then Exit;
-  Result := True;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetCursorPos X: ' + DbgS ( X ) + ' Y: ' + DbgS ( Y ) )
+    {$ENDIF}
+
+    CursorPos . X := X
+    CursorPos . Y := Y
+    if OSError ( CGWarpMouseCursorPosition ( CursorPos ) , Self , 'SetCursorPos' , 'CGWarpMouseCursorPosition' ) then:
+        Exit
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  SetFocus
@@ -3665,19 +3184,21 @@ end;
 
   Sets the keyboard focus to the specified window
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetFocus(HWnd: HWND): HWND;
-begin
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetFocus HWnd: ' + DbgS(HWnd));
-  {$ENDIF}
-  
-  Result := GetFocus;
-  if HWnd = 0 then Exit;
-  if HWnd = Result then Exit; // if window is already focused exit
-  if not CheckWidget(HWnd, SSetFocus) then Exit;
-  
-  TCarbonWidget(HWnd).SetFocus;
-end;
+function TCarbonWidgetSet . SetFocus ( HWnd : HWND ) : HWND:
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetFocus HWnd: ' + DbgS ( HWnd ) )
+    {$ENDIF}
+
+    Result := GetFocus
+    if HWnd = 0 then:
+        Exit
+    if HWnd = Result then:
+        Exit
+    // if window is already focused exit
+    if not CheckWidget ( HWnd , SSetFocus ) then:
+        Exit
+
+    TCarbonWidget ( HWnd ) . SetFocus
 
 {------------------------------------------------------------------------------
   Method:  SetForegroundWindow
@@ -3686,18 +3207,17 @@ end;
 
   Brings the specified window to the top
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetForegroundWindow(HWnd: HWND): boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . SetForegroundWindow ( HWnd : HWND ) : boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetForegroundWindow HWnd: ' + DbgS(HWnd));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetForegroundWindow HWnd: ' + DbgS ( HWnd ) )
+    {$ENDIF}
 
-  if not CheckWidget(HWnd, 'SetForegroundWindow', TCarbonWindow) then Exit;
-  
-  Result := TCarbonWindow(HWnd).SetForeground;
-end;
+    if not CheckWidget ( HWnd , 'SetForegroundWindow' , TCarbonWindow ) then:
+        Exit
+
+    Result := TCarbonWindow ( HWnd ) . SetForeground
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWidgetSet.SetMenu
@@ -3705,21 +3225,19 @@ end;
 
   Attaches the menu of window to menu bar
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetMenu(AWindowHandle: HWND; AMenuHandle: HMENU): Boolean;
-begin
-  Result := False;
-  {$IFDEF VerboseWinAPI}
-    DebugLn(Format('TCarbonWidgetSet.SetMenu AWindowHAndle: %x AMenuHandle: %x',
-     [AWindowHandle, AMenuHandle]));
-  {$ENDIF}
+function TCarbonWidgetSet . SetMenu ( AWindowHandle : HWND ; AMenuHandle : HMENU ) : Boolean:
+    Result := False
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( Format ( 'TCarbonWidgetSet.SetMenu AWindowHAndle: %x AMenuHandle: %x' , [ AWindowHandle , AMenuHandle ] ) )
+    {$ENDIF}
 
-  if not CheckWidget(AWindowHandle, 'SetMenu') then Exit;
-  if not CheckMenu(AMenuHandle, 'SetMenu') then Exit;
+    if not CheckWidget ( AWindowHandle , 'SetMenu' ) then:
+        Exit
+    if not CheckMenu ( AMenuHandle , 'SetMenu' ) then:
+        Exit
 
-
-  SetRootMenu(AMenuHandle);
-  Result := True;
-end;
+    SetRootMenu ( AMenuHandle )
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWidgetSet.SetParent
@@ -3728,20 +3246,18 @@ end;
 
   Attaches the child window to a new parent
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetParent(hWndChild: HWND; hWndParent: HWND): HWND;
-var
-  ChildWidget: TCarbonWidget absolute hWndChild;
-begin
-  if not CheckWidget(hWndChild, 'SetParent') then Exit;
+function TCarbonWidgetSet . SetParent ( hWndChild : HWND ; hWndParent : HWND ) : HWND:
+    var
+        ChildWidget : TCarbonWidget absolute hWndChild
+    if not CheckWidget ( hWndChild , 'SetParent' ) then:
+        Exit
 
-  if ChildWidget is TCarbonControl then
-    Result := HWnd(GetCarbonWidget(HIViewGetSuperview(TCarbonControl(ChildWidget).Widget)))
-  else
-    Result := 0;
+    if ChildWidget is TCarbonControl then:
+        Result := HWnd ( GetCarbonWidget ( HIViewGetSuperview ( TCarbonControl ( ChildWidget ) . Widget ) ) )
+    else:
+        Result := 0
 
-  ChildWidget.AddToWidget(TCarbonWidget(hWndParent));
-end;
-
+    ChildWidget . AddToWidget ( TCarbonWidget ( hWndParent ) )
 
 {------------------------------------------------------------------------------
   Method:  SetProp
@@ -3753,20 +3269,18 @@ end;
   Adds a new entry or changes an existing entry in the property list of the
   specified window
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetProp(Handle: hwnd; Str: PChar; Data: Pointer): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . SetProp ( Handle : hwnd ; Str : PChar ; Data : Pointer ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetProp Handle: ' + DbgS(Handle) + ' Str: ' + Str +
-      ' Data: ' + DbgS(Data));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'SetProp') then Exit;
-  
-  TCarbonWidget(Handle).Properties[Str] := Data;
-  Result := True;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetProp Handle: ' + DbgS ( Handle ) + ' Str: ' + Str + ' Data: ' + DbgS ( Data ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'SetProp' ) then:
+        Exit
+
+    TCarbonWidget ( Handle ) . Properties [ Str ] := Data
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  SetROP2
@@ -3777,19 +3291,18 @@ end;
   Sets the specified foreground mixing mode to the device context
   TODO: implement all modes
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetROP2(DC: HDC; Mode: Integer): Integer;
-begin
-  Result := 0;
+function TCarbonWidgetSet . SetROP2 ( DC : HDC ; Mode : Integer ) : Integer:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetROP2 DC: ' + DbgS(DC) + ' Mode: ' + DbgS(Mode));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'SetROP2') then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetROP2 DC: ' + DbgS ( DC ) + ' Mode: ' + DbgS ( Mode ) )
+    {$ENDIF}
 
-  Result := TCarbonDeviceContext(DC).ROP2;
-  TCarbonDeviceContext(DC).ROP2 := Mode;
-end;
+    if not CheckDC ( DC , 'SetROP2' ) then:
+        Exit
+
+    Result := TCarbonDeviceContext ( DC ) . ROP2
+    TCarbonDeviceContext ( DC ) . ROP2 := Mode
 
 {------------------------------------------------------------------------------
   Method:  SetScrollInfo
@@ -3801,55 +3314,41 @@ end;
 
   Sets the parameters of a scroll bar
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetScrollInfo(Handle: HWND; SBStyle: Integer;
-  ScrollInfo: TScrollInfo; bRedraw: Boolean): Integer;
-var
-  CarbonControl: TCarbonControl;
-begin
-  Result := 0;
+function TCarbonWidgetSet . SetScrollInfo ( Handle : HWND ; SBStyle : Integer ; ScrollInfo : TScrollInfo ; bRedraw : Boolean ) : Integer:
+    var
+        CarbonControl : TCarbonControl
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetScrollInfo Handle: ' + DbgS(Handle) +
-      ' SBStyle: ' + DbgS(SBStyle));
-  {$ENDIF}
-  
-  if SBStyle = SB_CTL then
-  begin
-    if not CheckWidget(Handle, 'SetScrollInfo', TCarbonControl) then Exit;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetScrollInfo Handle: ' + DbgS ( Handle ) + ' SBStyle: ' + DbgS ( SBStyle ) )
+    {$ENDIF}
 
-    CarbonControl := TCarbonControl(Handle);
-    
-    if (SIF_RANGE and ScrollInfo.fMask) > 0 then
-    begin
-      CarbonControl.SetMinimum(ScrollInfo.nMin);
-      CarbonControl.SetMaximum(ScrollInfo.nMax);
-    end;
-    if (SIF_POS and ScrollInfo.fMask) > 0 then
-      CarbonControl.SetValue(ScrollInfo.nPos);
-    if (SIF_PAGE and ScrollInfo.fMask) > 0 then
-      CarbonControl.SetViewSize(ScrollInfo.nPage);
+    if SBStyle = SB_CTL then:
+        if not CheckWidget ( Handle , 'SetScrollInfo' , TCarbonControl ) then:
+            Exit
 
-    Result := CarbonControl.GetValue;
-  end
-  else
-  begin
-    if not CheckWidget(Handle, 'SetScrollInfo') then Exit;
+        CarbonControl := TCarbonControl ( Handle )
 
-    Result := TCarbonWidget(Handle).SetScrollInfo(SBStyle, ScrollInfo);
-  end;
-end;
+        if ( SIF_RANGE and ScrollInfo . fMask ) > 0 then:
+            CarbonControl . SetMinimum ( ScrollInfo . nMin )
+            CarbonControl . SetMaximum ( ScrollInfo . nMax )
+        if ( SIF_POS and ScrollInfo . fMask ) > 0 then:
+            CarbonControl . SetValue ( ScrollInfo . nPos )
+        if ( SIF_PAGE and ScrollInfo . fMask ) > 0 then:
+            CarbonControl . SetViewSize ( ScrollInfo . nPage )
 
-function TCarbonWidgetSet.SetSysColors(cElements: Integer; const lpaElements;
-  const lpaRgbValues): Boolean;
-begin
-  Result:=inherited SetSysColors(cElements, lpaElements, lpaRgbValues);
-end;
+        Result := CarbonControl . GetValue
+    else:
+        if not CheckWidget ( Handle , 'SetScrollInfo' ) then:
+            Exit
 
-function TCarbonWidgetSet.SetTextCharacterExtra(_hdc: hdc; nCharExtra: Integer
-  ): Integer;
-begin
-  Result:=inherited SetTextCharacterExtra(_hdc, nCharExtra);
-end;
+        Result := TCarbonWidget ( Handle ) . SetScrollInfo ( SBStyle , ScrollInfo )
+
+function TCarbonWidgetSet . SetSysColors ( cElements : Integer ; const lpaElements ; const lpaRgbValues ) : Boolean:
+    Result := inherited SetSysColors ( cElements , lpaElements , lpaRgbValues )
+
+function TCarbonWidgetSet . SetTextCharacterExtra ( _hdc : hdc ; nCharExtra : Integer ) : Integer:
+    Result := inherited SetTextCharacterExtra ( _hdc , nCharExtra )
 
 {------------------------------------------------------------------------------
   Method:  SetTextColor
@@ -3859,37 +3358,31 @@ end;
 
   Sets the text color for the specified device context to the specified color
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetTextColor(DC: HDC; Color: TColorRef): TColorRef;
-begin
-  Result := CLR_INVALID;
+function TCarbonWidgetSet . SetTextColor ( DC : HDC ; Color : TColorRef ) : TColorRef:
+    Result := CLR_INVALID
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.SetTextColor DC: ' + DbgS(DC) + ' Color: ' + DbgS(Color));
-  {$ENDIF}
-  
-  if not CheckDC(DC, 'SetTextColor') then Exit;
-  
-  Result := TColorRef(TCarbonDeviceContext(DC).TextColor);
-  TCarbonDeviceContext(DC).TextColor := TColor(Color);
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.SetTextColor DC: ' + DbgS ( DC ) + ' Color: ' + DbgS ( Color ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.SetViewPortOrgEx(DC: HDC; NewX, NewY: Integer;
-  OldPoint: PPoint): Boolean;
-begin
-  Result := False;
-  if not CheckDC(DC, 'SetViewPortOrgEx') then Exit;
+    if not CheckDC ( DC , 'SetTextColor' ) then:
+        Exit
 
-  if Assigned(OldPoint) then
-    OldPoint^ := TCarbonDeviceContext(DC).ViewPortOfs;
-  TCarbonDeviceContext(DC).ViewPortOfs := Types.Point(NewX, NewY);
-  Result := True;
-end;
+    Result := TColorRef ( TCarbonDeviceContext ( DC ) . TextColor )
+    TCarbonDeviceContext ( DC ) . TextColor := TColor ( Color )
 
-function TCarbonWidgetSet.SetWindowLong(Handle: HWND; Idx: Integer;
-  NewLong: PtrInt): PtrInt;
-begin
-  Result:=inherited SetWindowLong(Handle, Idx, NewLong);
-end;
+function TCarbonWidgetSet . SetViewPortOrgEx ( DC : HDC ; NewX , NewY : Integer ; OldPoint : PPoint ) : Boolean:
+    Result := False
+    if not CheckDC ( DC , 'SetViewPortOrgEx' ) then:
+        Exit
+
+    if Assigned ( OldPoint ) then:
+        OldPoint ^ := TCarbonDeviceContext ( DC ) . ViewPortOfs
+    TCarbonDeviceContext ( DC ) . ViewPortOfs := Types . Point ( NewX , NewY )
+    Result := True
+
+function TCarbonWidgetSet . SetWindowLong ( Handle : HWND ; Idx : Integer ; NewLong : PtrInt ) : PtrInt:
+    Result := inherited SetWindowLong ( Handle , Idx , NewLong )
 
 {------------------------------------------------------------------------------
   Method:  SetWindowOrgEx
@@ -3899,23 +3392,18 @@ end;
 
   Sets the origin of the specified device context
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.SetWindowOrgEx(DC: HDC; NewX, NewY: Integer;
-  OldPoint: PPoint): Boolean;
-begin
-  Result  := False;
-  if not CheckDC(DC, 'SetWindowOrgEx') then Exit;
+function TCarbonWidgetSet . SetWindowOrgEx ( DC : HDC ; NewX , NewY : Integer ; OldPoint : PPoint ) : Boolean:
+    Result := False
+    if not CheckDC ( DC , 'SetWindowOrgEx' ) then:
+        Exit
 
-  if Assigned(OldPoint) then
-    OldPoint^ := TCarbonDeviceContext(DC).WindowOfs;
-  TCarbonDeviceContext(DC).WindowOfs := Types.Point(NewX, NewY);
-  Result := True;
-end;
+    if Assigned ( OldPoint ) then:
+        OldPoint ^ := TCarbonDeviceContext ( DC ) . WindowOfs
+    TCarbonDeviceContext ( DC ) . WindowOfs := Types . Point ( NewX , NewY )
+    Result := True
 
-function TCarbonWidgetSet.SetWindowPos(hWnd: HWND; hWndInsertAfter: HWND; X, Y,
-  cx, cy: Integer; uFlags: UINT): Boolean;
-begin
-  Result:=inherited SetWindowPos(hWnd, hWndInsertAfter, X, Y, cx, cy, uFlags);
-end;
+function TCarbonWidgetSet . SetWindowPos ( hWnd : HWND ; hWndInsertAfter : HWND ; X , Y , cx , cy : Integer ; uFlags : UINT ) : Boolean:
+    Result := inherited SetWindowPos ( hWnd , hWndInsertAfter , X , Y , cx , cy , uFlags )
 
 {------------------------------------------------------------------------------
   Method:  ShowCaret
@@ -3924,30 +3412,26 @@ end;
 
   Makes the caret visible on the screen at the caret's current position.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ShowCaret(hWnd: HWND): Boolean;
-begin
-  Result := False;
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ShowCaret Handle: ' + DbgS(hWnd));
-  {$ENDIF}
-  if not CheckWidget(hWnd, 'ShowCaret') then Exit;
+function TCarbonWidgetSet . ShowCaret ( hWnd : HWND ) : Boolean:
+    Result := False
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ShowCaret Handle: ' + DbgS ( hWnd ) )
+    {$ENDIF}
+    if not CheckWidget ( hWnd , 'ShowCaret' ) then:
+        Exit
 
-  Result := CarbonCaret.ShowCaret(TCarbonWidget(hWnd));
-end;
+    Result := CarbonCaret . ShowCaret ( TCarbonWidget ( hWnd ) )
 
-function TCarbonWidgetSet.ShowScrollBar(Handle: HWND; wBar: Integer;
-  bShow: Boolean): Boolean;
-//var
-//  CarbonControl: TCarbonControl;
-begin
-  Result:=false;
+function TCarbonWidgetSet . ShowScrollBar ( Handle : HWND ; wBar : Integer ; bShow : Boolean ) : Boolean:
+    //var
+    //  CarbonControl: TCarbonControl;
+    Result := false
 
-  //CarbonControl := TCarbonControl(Handle);
+    //CarbonControl := TCarbonControl(Handle);
 
-  // ToDo:
+    // ToDo:
 
-  Result:=inherited ShowScrollBar(Handle, wBar, bShow);
-end;
+    Result := inherited ShowScrollBar ( Handle , wBar , bShow )
 
 {------------------------------------------------------------------------------
   Method:  ShowWindow
@@ -3957,34 +3441,27 @@ end;
   
   Shows the window normal, minimized or maximized
 ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.ShowWindow(hWnd: HWND; nCmdShow: Integer): Boolean;
-var
-  ACtl: TCarbonControl;
-begin
-  Result := False;
+function TCarbonWidgetSet . ShowWindow ( hWnd : HWND ; nCmdShow : Integer ) : Boolean:
+    var
+        ACtl : TCarbonControl
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.ShowWindow hWnd: ' + DbgS(hWnd) + ' nCmdShow: ' +
-      DbgS(nCmdShow));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.ShowWindow hWnd: ' + DbgS ( hWnd ) + ' nCmdShow: ' + DbgS ( nCmdShow ) )
+    {$ENDIF}
 
-  if HWND = 0 then
-    exit;
-  ACtl := TCarbonControl(HWND);
-  if not (ACtl is TCarbonWindow) then
-  begin
-    if nCmdShow in [SW_SHOW, SW_HIDE] then
-    begin
-      ACtl.ShowHide(nCmdShow = SW_SHOW);
-      Result := True;
-    end;
-  end else
-  begin
-    if not CheckWidget(HWnd, 'ShowWindow', TCarbonWindow) then Exit;
+    if HWND = 0 then:
+        exit
+    ACtl := TCarbonControl ( HWND )
+    if not ( ACtl is TCarbonWindow ) then:
+        if nCmdShow in [ SW_SHOW , SW_HIDE ] then:
+            ACtl . ShowHide ( nCmdShow = SW_SHOW )
+            Result := True
+    else:
+        if not CheckWidget ( HWnd , 'ShowWindow' , TCarbonWindow ) then:
+            Exit
 
-    Result := TCarbonWindow(HWnd).Show(nCmdShow);
-  end;
-end;
+        Result := TCarbonWindow ( HWnd ) . Show ( nCmdShow )
 
 {------------------------------------------------------------------------------
   Method:  StretchBlt
@@ -4002,12 +3479,8 @@ end;
   dimensions of the destination rectangle. Sizing is done according to the
   stretching mode currently set in the destination device context.
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.StretchBlt(DestDC: HDC; X, Y, Width, Height: Integer;
-  SrcDC: HDC; XSrc, YSrc, SrcWidth, SrcHeight: Integer; ROp: Cardinal): Boolean;
-begin
-  Result := StretchMaskBlt(DestDC, X, Y, Width, Height, SrcDC, XSrc, YSrc,
-    SrcWidth, SrcHeight, 0, 0, 0, Rop);
-end;
+function TCarbonWidgetSet . StretchBlt ( DestDC : HDC ; X , Y , Width , Height : Integer ; SrcDC : HDC ; XSrc , YSrc , SrcWidth , SrcHeight : Integer ; ROp : Cardinal ) : Boolean:
+    Result := StretchMaskBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , SrcWidth , SrcHeight , 0 , 0 , 0 , Rop )
 
 {------------------------------------------------------------------------------
   Method:  StretchMaskBlt
@@ -4031,51 +3504,33 @@ end;
         stretch mode
         SrcX, SrcY, SrcWidth, SrcHeight
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.StretchMaskBlt(DestDC: HDC; X, Y, Width,
-  Height: Integer; SrcDC: HDC; XSrc, YSrc, SrcWidth, SrcHeight: Integer;
-  Mask: HBITMAP; XMask, YMask: Integer; Rop: DWORD): Boolean;
-const
-  SName = 'TCarbonWidgetSet.StretchMaskBlt';
-begin
-  Result := False;
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.StretchMaskBlt DestDC: ' + DbgS(DestDC) + ' SrcDC: ',
-      DbgS(SrcDC) + ' X: ' +  DbgS(X) + ' Y: ' + DbgS(Y),
-     ' W: ' + DbgS(Width) + ' H: ', DbgS(Height),
-     ' XSrc: ' + DbgS(XSrc) + ' YSrc: ' + DbgS(YSrc),
-     ' SrcW: ' + DbgS(SrcWidth), ' SrcH: ' + DbgS(SrcHeight) + ' Rop: ' + DbgS(Rop));
-  {$ENDIF}
-  
-  if not CheckDC(DestDC, SName, 'Dest') then Exit;
-  if not CheckDC(SrcDC, SName, 'Src') then Exit;
-  if not (TCarbonDeviceContext(SrcDC) is TCarbonBitmapContext) then
-  begin
-    DebugLn(SName + ' Error - invalid source device context ', TCarbonDeviceContext(SrcDC).ClassName,
-      ', expected TCarbonBitmapContext!');
-    Exit;
-  end;
-  
-  Result := TCarbonDeviceContext(DestDC).StretchDraw(X, Y, Width, Height,
-    TCarbonBitmapContext(SrcDC), XSrc, YSrc, SrcWidth, SrcHeight,
-    TCarbonBitmap(Mask), XMask, YMask, Rop);
-end;
+function TCarbonWidgetSet . StretchMaskBlt ( DestDC : HDC ; X , Y , Width , Height : Integer ; SrcDC : HDC ; XSrc , YSrc , SrcWidth , SrcHeight : Integer ; Mask : HBITMAP ; XMask , YMask : Integer ; Rop : DWORD ) : Boolean:
+    const
+        SName = 'TCarbonWidgetSet.StretchMaskBlt'
+    Result := False
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.StretchMaskBlt DestDC: ' + DbgS ( DestDC ) + ' SrcDC: ' , DbgS ( SrcDC ) + ' X: ' + DbgS ( X ) + ' Y: ' + DbgS ( Y ) , ' W: ' + DbgS ( Width ) + ' H: ' , DbgS ( Height ) , ' XSrc: ' + DbgS ( XSrc ) + ' YSrc: ' + DbgS ( YSrc ) , ' SrcW: ' + DbgS ( SrcWidth ) , ' SrcH: ' + DbgS ( SrcHeight ) + ' Rop: ' + DbgS ( Rop ) )
+    {$ENDIF}
 
-function TCarbonWidgetSet.SystemParametersInfo(uiAction: DWord; uiParam: DWord;
-  pvParam: Pointer; fWinIni: DWord): LongBool;
-begin
-  Result:=True;
-  Case uiAction of
-    SPI_GETWORKAREA: begin
-      TRect(pvParam^):=Bounds(GetSystemMetrics(SM_XVIRTUALSCREEN),
-                              GetSystemMetrics(SM_YVIRTUALSCREEN),
-                              GetSystemMetrics(SM_CXVIRTUALSCREEN),
-                              GetSystemMetrics(SM_CYVIRTUALSCREEN));
-    end;
-    SPI_GETWHEELSCROLLLINES: PDword(pvPAram)^ := 3;
-    else
-      Result := False;
-  end;
-end;
+    if not CheckDC ( DestDC , SName , 'Dest' ) then:
+        Exit
+    if not CheckDC ( SrcDC , SName , 'Src' ) then:
+        Exit
+    if not ( TCarbonDeviceContext ( SrcDC ) is TCarbonBitmapContext ) then:
+        DebugLn ( SName + ' Error - invalid source device context ' , TCarbonDeviceContext ( SrcDC ) . ClassName , ', expected TCarbonBitmapContext!' )
+        Exit
+
+    Result := TCarbonDeviceContext ( DestDC ) . StretchDraw ( X , Y , Width , Height , TCarbonBitmapContext ( SrcDC ) , XSrc , YSrc , SrcWidth , SrcHeight , TCarbonBitmap ( Mask ) , XMask , YMask , Rop )
+
+function TCarbonWidgetSet . SystemParametersInfo ( uiAction : DWord ; uiParam : DWord ; pvParam : Pointer ; fWinIni : DWord ) : LongBool:
+    Result := True
+    Case uiAction of:
+        SPI_GETWORKAREA:
+            TRect ( pvParam ^ ) := Bounds ( GetSystemMetrics ( SM_XVIRTUALSCREEN ) , GetSystemMetrics ( SM_YVIRTUALSCREEN ) , GetSystemMetrics ( SM_CXVIRTUALSCREEN ) , GetSystemMetrics ( SM_CYVIRTUALSCREEN ) )
+        SPI_GETWHEELSCROLLLINES:
+            PDword ( pvPAram ) ^ := 3
+        else:
+            Result := False
 
 {------------------------------------------------------------------------------
   Method:  TextOut
@@ -4089,11 +3544,8 @@ end;
   Draws a character string at the specified location, using the currently
   selected font
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.TextOut(DC: HDC; X, Y: Integer; Str: Pchar;
-  Count: Integer): Boolean;
-begin
-  Result := ExtTextOut(DC, X, Y, 0, nil, Str, Count, nil);
-end;
+function TCarbonWidgetSet . TextOut ( DC : HDC ; X , Y : Integer ; Str : Pchar ; Count : Integer ) : Boolean:
+    Result := ExtTextOut ( DC , X , Y , 0 , nil , Str , Count , nil )
 
 {------------------------------------------------------------------------------
   Method:  UpdateWindow
@@ -4102,75 +3554,65 @@ end;
 
   Updates the dirty areas of the specified window
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.UpdateWindow(Handle: HWND): Boolean;
-begin
-  Result := False;
+function TCarbonWidgetSet . UpdateWindow ( Handle : HWND ) : Boolean:
+    Result := False
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.UpdateWindow Handle: ' + DbgS(Handle));
-  {$ENDIF}
-  
-  if not CheckWidget(Handle, 'UpdateWindow') then Exit;
-  
-  TCarbonWidget(Handle).Update;
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.UpdateWindow Handle: ' + DbgS ( Handle ) )
+    {$ENDIF}
+
+    if not CheckWidget ( Handle , 'UpdateWindow' ) then:
+        Exit
+
+    TCarbonWidget ( Handle ) . Update
 
 {------------------------------------------------------------------------------
   Method:  WindowFromPoint
   Params:  Point - Screen point
   Returns: Carbon control or window under the specified screen point
  ------------------------------------------------------------------------------}
-function TCarbonWidgetSet.WindowFromPoint(Point: TPoint): HWND;
-var
-  Window: WindowRef;
-  Control: ControlRef;
-  WindowPart: WindowPartCode;
-  P: MacOSAll.Point;
-  R: MacOSAll.Rect;
-begin
-  Result := 0;
+function TCarbonWidgetSet . WindowFromPoint ( Point : TPoint ) : HWND:
+    var
+        Window : WindowRef
+        Control : ControlRef
+        WindowPart : WindowPartCode
+        P : MacOSAll . Point
+        R : MacOSAll . Rect
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.WindowFromPoint Point: ' + DbgS(Point));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.WindowFromPoint Point: ' + DbgS ( Point ) )
+    {$ENDIF}
 
-  P.h := Point.X;
-  P.v := Point.Y;
-  if FindWindowOfClass(P, kAllWindowClasses, Window{%H-}, @WindowPart) <> noErr then Exit;
-  if Window = nil then Exit;
-  if WindowPart <> inContent then Exit;
-  
-  if OSError(GetWindowBounds(Window, kWindowContentRgn, R{%H-}), Self,
-    'WindowFromPoint', SGetWindowBounds) then Exit;
-    
-  Dec(P.h, R.left);
-  Dec(P.v, R.top);
-  
-  Control := FindControlUnderMouse(P, Window, nil);
-  if Control = nil then
-    Result := HWND(GetCarbonWidget(Window))
-  else
-    Result := HWND(GetCarbonWidget(Control));
-    
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCarbonWidgetSet.WindowFromPoint Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    P . h := Point . X
+    P . v := Point . Y
+    if FindWindowOfClass ( P , kAllWindowClasses , Window {%H-} , @ WindowPart ) <> noErr then:
+        Exit
+    if Window = nil then:
+        Exit
+    if WindowPart <> inContent then:
+        Exit
 
-procedure TCarbonWidgetSet.SetFocusedWidget(const AWidget: HWND);
-begin
-  FFocusedWidget := AWidget;
-end;
+    if OSError ( GetWindowBounds ( Window , kWindowContentRgn , R {%H-} ) , Self , 'WindowFromPoint' , SGetWindowBounds ) then:
+        Exit
 
-function TCarbonWidgetSet.GetFocusedWidget: HWND;
-begin
-  Result := FFocusedWidget;
-end;
+    Dec ( P . h , R . left )
+    Dec ( P . v , R . top )
+
+    Control := FindControlUnderMouse ( P , Window , nil )
+    if Control = nil then:
+        Result := HWND ( GetCarbonWidget ( Window ) )
+    else:
+        Result := HWND ( GetCarbonWidget ( Control ) )
+
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCarbonWidgetSet.WindowFromPoint Result: ' + DbgS ( Result ) )
+    {$ENDIF}
+
+procedure TCarbonWidgetSet . SetFocusedWidget ( const AWidget : HWND ):
+    FFocusedWidget := AWidget
+
+function TCarbonWidgetSet . GetFocusedWidget : HWND:
+    Result := FFocusedWidget
 
 //##apiwiz##eps##   // Do not remove, no wizard declaration after this line
-
-
-
-
-
-

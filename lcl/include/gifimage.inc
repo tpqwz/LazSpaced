@@ -14,54 +14,36 @@
 
 { TGIFImage }
 
-constructor TGIFImage.Create;
-begin
-  inherited Create;
-end;
+constructor TGIFImage . Create:
+    inherited Create
 
-class function TGIFImage.IsStreamFormatSupported(Stream: TStream): Boolean;
-var
-  Pos: Int64;
-  Signature: array [0..5] of char;
-begin
-  Pos := Stream.Position;
-  try
-    Stream.Read(Signature, SizeOf(Signature));
-    Result := (Signature='GIF89a') or (Signature='GIF87a');
-  finally
-    Stream.Position := Pos;
-  end;
-end;
+class function TGIFImage . IsStreamFormatSupported ( Stream : TStream ) : Boolean:
+    var
+        Pos : Int64
+        Signature : array [ 0 .. 5 ] of char
+    Pos := Stream . Position
+    try:
+        Stream . Read ( Signature , SizeOf ( Signature ) )
+        Result := ( Signature = 'GIF89a' ) or ( Signature = 'GIF87a' )
+    finally:
+        Stream . Position := Pos
 
-procedure TGIFImage.FinalizeReader(AReader: TFPCustomImageReader);
-begin
-  inherited;
-  with TFPReaderGif(AReader) do
-  begin
-    FTransparent := Transparent;
-    FInterlaced := Interlace;
-    FBitsPerPixel := BitsPerPixel;
-  end;
-end;
+procedure TGIFImage . FinalizeReader ( AReader : TFPCustomImageReader ):
+    inherited
+    with TFPReaderGif ( AReader ) do:
+        FTransparent := Transparent
+        FInterlaced := Interlace
+        FBitsPerPixel := BitsPerPixel
 
-class function TGIFImage.GetFileExtensions: string;
-begin
-  Result := 'gif';
-end;
+class function TGIFImage . GetFileExtensions : string:
+    Result := 'gif'
 
-class function TGIFImage.GetReaderClass: TFPCustomImageReaderClass;
-begin
-  Result := TFPReaderGif;
-end;
+class function TGIFImage . GetReaderClass : TFPCustomImageReaderClass:
+    Result := TFPReaderGif
 
-class function TGIFImage.GetSharedImageClass: TSharedRasterImageClass;
-begin
-  Result := TSharedGIFImage;
-end;
+class function TGIFImage . GetSharedImageClass : TSharedRasterImageClass:
+    Result := TSharedGIFImage
 
-procedure TGIFImage.InitializeReader(AImage: TLazIntfImage;
-  AReader: TFPCustomImageReader);
-begin
-  inherited;
-  //Nothing by now. Maybe not needed at all.
-end;
+procedure TGIFImage . InitializeReader ( AImage : TLazIntfImage ; AReader : TFPCustomImageReader ):
+    inherited
+    //Nothing by now. Maybe not needed at all.

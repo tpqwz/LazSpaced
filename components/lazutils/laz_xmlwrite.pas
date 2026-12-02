@@ -9,56 +9,43 @@
 
 }
 
-unit Laz_XMLWrite;
+unit Laz_XMLWrite
 
-{$MODE objfpc}{$H+}
+{$MODE objfpc}
+{$H+}
 {$inline on}
 
 interface
 
-uses Classes, Laz2_XMLWrite, Laz2_DOM;
+uses Classes , Laz2_XMLWrite , Laz2_DOM
 
 const
-  xwfOldXMLWrite = [xwfSpecialCharsInAttributeValue];
+    xwfOldXMLWrite = [ xwfSpecialCharsInAttributeValue ]
 
-procedure WriteXMLFile(doc: TXMLDocument; const AFileName: String); overload;
-procedure WriteXMLFile(doc: TXMLDocument; var AFile: Text); overload;
-procedure WriteXMLFile(doc: TXMLDocument; AStream: TStream); overload;
-
-procedure WriteXML(Element: TDOMNode; const AFileName: String); overload;
-procedure WriteXML(Element: TDOMNode; var AFile: Text); overload;
-procedure WriteXML(Element: TDOMNode; AStream: TStream); overload;
-
+procedure WriteXMLFile ( doc : TXMLDocument ; const AFileName : String ); overload;
+procedure WriteXMLFile ( doc : TXMLDocument ; var AFile : Text ); overload;
+procedure WriteXMLFile ( doc : TXMLDocument ; AStream : TStream ); overload;
+procedure WriteXML ( Element : TDOMNode ; const AFileName : String ); overload;
+procedure WriteXML ( Element : TDOMNode ; var AFile : Text ); overload;
+procedure WriteXML ( Element : TDOMNode ; AStream : TStream ); overload;
 implementation
 
-procedure WriteXMLFile(doc: TXMLDocument; const AFileName: String);
-begin
-  Laz2_XMLWrite.WriteXMLFile(doc,AFileName,xwfOldXMLWrite);
-end;
+procedure WriteXMLFile ( doc : TXMLDocument ; const AFileName : String ):
+    Laz2_XMLWrite . WriteXMLFile ( doc , AFileName , xwfOldXMLWrite )
 
-procedure WriteXMLFile(doc: TXMLDocument; var AFile: Text);
-begin
-  Laz2_XMLWrite.WriteXMLFile(doc,AFile,xwfOldXMLWrite);
-end;
+procedure WriteXMLFile ( doc : TXMLDocument ; var AFile : Text ):
+    Laz2_XMLWrite . WriteXMLFile ( doc , AFile , xwfOldXMLWrite )
 
-procedure WriteXMLFile(doc: TXMLDocument; AStream: TStream);
-begin
-  Laz2_XMLWrite.WriteXMLFile(doc,AStream,xwfOldXMLWrite);
-end;
+procedure WriteXMLFile ( doc : TXMLDocument ; AStream : TStream ):
+    Laz2_XMLWrite . WriteXMLFile ( doc , AStream , xwfOldXMLWrite )
 
-procedure WriteXML(Element: TDOMNode; const AFileName: String);
-begin
-  Laz2_XMLWrite.WriteXML(Element,AFileName,xwfOldXMLWrite);
-end;
+procedure WriteXML ( Element : TDOMNode ; const AFileName : String ):
+    Laz2_XMLWrite . WriteXML ( Element , AFileName , xwfOldXMLWrite )
 
-procedure WriteXML(Element: TDOMNode; var AFile: Text);
-begin
-  Laz2_XMLWrite.WriteXML(Element,AFile,xwfOldXMLWrite);
-end;
+procedure WriteXML ( Element : TDOMNode ; var AFile : Text ):
+    Laz2_XMLWrite . WriteXML ( Element , AFile , xwfOldXMLWrite )
 
-procedure WriteXML(Element: TDOMNode; AStream: TStream);
-begin
-  Laz2_XMLWrite.WriteXML(Element,AStream,xwfOldXMLWrite);
-end;
+procedure WriteXML ( Element : TDOMNode ; AStream : TStream ):
+    Laz2_XMLWrite . WriteXML ( Element , AStream , xwfOldXMLWrite )
 
 end.

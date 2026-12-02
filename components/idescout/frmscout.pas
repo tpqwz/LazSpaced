@@ -27,828 +27,662 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit frmscout;
+unit frmscout
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Types,
-  // LCL
-  LCLType, Forms, Controls, Graphics, Dialogs, StdCtrls, EditBtn,
-  // LazUtils
-  FileUtil, LazUTF8,
-  // BuildIntf
-  ComponentReg, IDEOptionsIntf,
-  // IdeIntf
-  IDECommands, LazIDEIntf, IDEOptEditorIntf,
-  IDEScoutStrConsts;
+// LCL
+// LazUtils
+// BuildIntf
+// IdeIntf
+uses Classes , SysUtils , Types , LCLType , Forms , Controls , Graphics , Dialogs , StdCtrls , EditBtn , FileUtil , LazUTF8 , ComponentReg , IDEOptionsIntf , IDECommands , LazIDEIntf , IDEOptEditorIntf , IDEScoutStrConsts
 
-Type
-  TScoutTerrain = (stCommands,stRecentProjects,stRecentFiles,stRecentPackages,stComponents);
-  TScoutTerrains = set of TScoutTerrain;
+type
+    TScoutTerrain = ( stCommands , stRecentProjects , stRecentFiles , stRecentPackages , stComponents )
+    TScoutTerrains = set of TScoutTerrain
 
-  { TSearchItem }
-  TMatchPos = Array of Integer;
-  TSearchItem = Class(TObject)
-  private
-    FKeyStroke: String;
-    FMatchLen: TMatchPos;
-    FMatchPos: TMatchPos;
-    FOwnsSource: Boolean;
-    FPrefix: String;
-    FSource: TObject;
-    procedure SetSource(AValue: TObject);
-  Public
-    Constructor Create(aSource : TObject;AOwnsSource : Boolean = False);
-    Destructor Destroy; override;
-  published
-    Property OwnsSource: Boolean read FOwnsSource Write FOwnsSource;
-    Property Source : TObject read FSource write FSource;
-    Property KeyStroke : String Read FKeyStroke Write FKeyStroke;
-    Property Prefix : String Read FPrefix Write FPrefix;
-    Property MatchPos : TMatchPos Read FMatchPos Write FMatchPos;
-    Property MatchLen : TMatchPos Read FMatchLen Write FMatchLen;
-  end;
+    { TSearchItem }
+    TMatchPos = Array of Integer
+    TSearchItem = Class ( TObject ):
+        private
+        FKeyStroke : String
+        FMatchLen : TMatchPos
+        FMatchPos : TMatchPos
+        FOwnsSource : Boolean
+        FPrefix : String
+        FSource : TObject
+        procedure SetSource ( AValue : TObject )
+        public
+        Constructor Create ( aSource : TObject ; AOwnsSource : Boolean = False )
+        Destructor Destroy; override;
+        published
+        Property OwnsSource : Boolean read FOwnsSource Write FOwnsSource
+        Property Source : TObject read FSource write FSource
+        Property KeyStroke : String Read FKeyStroke Write FKeyStroke
+        Property Prefix : String Read FPrefix Write FPrefix
+        Property MatchPos : TMatchPos Read FMatchPos Write FMatchPos
+        Property MatchLen : TMatchPos Read FMatchLen Write FMatchLen
 
-  { TOpenFileItem }
+    { TOpenFileItem }
 
-  TOpenFileItem = class(TObject)
-  private
-    FFileName: String;
-    FHandler: TIDERecentHandler;
-  public
-    constructor Create(const AFileName: String; AHandler: TIDERecentHandler);
-    Procedure Execute;
-    Property FileName : String Read FFileName;
-    Property Handler : TIDERecentHandler Read FHandler;
-  end;
+    TOpenFileItem = class ( TObject ):
+        private
+        FFileName : String
+        FHandler : TIDERecentHandler
+        public
+        constructor Create ( const AFileName : String ; AHandler : TIDERecentHandler )
+        Procedure Execute
+        Property FileName : String Read FFileName
+        Property Handler : TIDERecentHandler Read FHandler
 
-  { TComponentItem }
+    { TComponentItem }
 
-  TComponentItem = class(TObject)
-  private
-    Class Var
-      LastParent : TComponent;
-      LastLeft,LastTop : integer;
-    function FindParent: TComponent;
-  private
-    FComponent : TRegisteredComponent;
-  public
-    Class Var
-      Drop : Boolean;
-      DefaultWidth, DefaultHeight : integer;
-  Public
-    constructor Create(aComponent: TRegisteredComponent);
-    Procedure Execute;
-    Property Component : TRegisteredComponent Read FComponent;
-  end;
+    TComponentItem = class ( TObject ):
+        private
+        class var
+        LastParent : TComponent
+        LastLeft , LastTop : integer
+        function FindParent : TComponent
+        private
+        FComponent : TRegisteredComponent
+        public
+        class var
+        Drop : Boolean
+        DefaultWidth , DefaultHeight : integer
+        public
+        constructor Create ( aComponent : TRegisteredComponent )
+        Procedure Execute
+        Property Component : TRegisteredComponent Read FComponent
 
+    { TIDEScoutForm }
 
-  { TIDEScoutForm }
+    TIDEScoutForm = class ( TForm ):
+        ESearch : TEditButton
+        LBMatches : TListBox
+        procedure ECommandChange ( Sender : TObject )
+        procedure ECommandKeyDown ( Sender : TObject ; var Key : Word ; {%H-} Shift : TShiftState )
+        procedure ESearchButtonClick ( Sender : TObject )
+        procedure FormActivate ( Sender : TObject )
+        procedure FormClose ( Sender : TObject ; var CloseAction : TCloseAction )
+        procedure FormCreate ( Sender : TObject )
+        procedure FormDestroy ( Sender : TObject )
+        procedure FormShow ( Sender : TObject )
+        procedure LBMatchesClick ( Sender : TObject )
+        procedure LBMatchesDrawItem ( Control : TWinControl ; Index : Integer ; ARect : TRect ; {%H-} State : TOwnerDrawState )
+        procedure LBMatchesKeyUp ( Sender : TObject ; var Key : Word ; {%H-} Shift : TShiftState )
+        private
+        FRefresh , FHighlights : TScoutTerrains
+        FKeyStrokeColor : TColor
+        FMatchColor : TColor
+        FShowCategory : Boolean
+        FSearchItems : TStringListUTF8Fast
+        FSelectedIdx : Integer
+        FOrgCaption : String
+        FShowShortCutKey : Boolean
+        procedure ClearRefreshableItems
+        procedure FillComponents
+        Procedure RefreshList
+        procedure FillRecent ( aType : TIDERecentHandler )
+        Procedure Initialize
+        procedure ExecuteOnIdle ( Sender : TObject ; var Done : Boolean )
+        procedure ExecuteSelected
+        Procedure FillCommands
+        procedure FilterList ( aSearchTerm : String )
+        Procedure AddFileToList ( aFileName : String ; aType : TIDERecentHandler ; CheckDuplicate : Boolean = False )
+        function GetCommandCategoryString ( Cmd : TIDECommand ) : String
+        procedure PackageOpened ( Sender : TObject ; AFileName : string ; var AAllow : Boolean )
+        procedure FileOpened ( Sender : TObject ; AFileName : string ; var AAllow : Boolean )
+        procedure ProjectOpened ( Sender : TObject ; AFileName : string ; var AAllow : Boolean )
+        procedure RefreshCaption ( aCount : Integer )
+        public
+        Property ShowCategory : Boolean Read FShowCategory Write FShowCategory
+        Property ShowShortCutKey : Boolean Read FShowShortCutKey Write FShowShortCutKey
+        property KeyStrokeColor : TColor Read FKeyStrokeColor Write FKeyStrokeColor
+        property MatchColor : TColor Read FMatchColor Write FMatchColor
+        Property Highlights : TScoutTerrains Read FHighlights Write FHighlights
 
-  TIDEScoutForm = class(TForm)
-    ESearch: TEditButton;
-    LBMatches: TListBox;
-    procedure ECommandChange(Sender: TObject);
-    procedure ECommandKeyDown(Sender: TObject; var Key: Word; {%H-}Shift: TShiftState);
-    procedure ESearchButtonClick(Sender: TObject);
-    procedure FormActivate(Sender: TObject);
-    procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
-    procedure FormShow(Sender: TObject);
-    procedure LBMatchesClick(Sender: TObject);
-    procedure LBMatchesDrawItem(Control: TWinControl; Index: Integer;
-      ARect: TRect; {%H-}State: TOwnerDrawState);
-    procedure LBMatchesKeyUp(Sender: TObject; var Key: Word; {%H-}Shift: TShiftState);
-  private
-    FRefresh,
-    FHighlights: TScoutTerrains;
-    FKeyStrokeColor: TColor;
-    FMatchColor: TColor;
-    FShowCategory: Boolean;
-    FSearchItems: TStringListUTF8Fast;
-    FSelectedIdx: Integer;
-    FOrgCaption : String;
-    FShowShortCutKey: Boolean;
-    procedure ClearRefreshableItems;
-    procedure FillComponents;
-    Procedure RefreshList;
-    procedure FillRecent(aType: TIDERecentHandler);
-    Procedure Initialize;
-    procedure ExecuteOnIdle(Sender: TObject; var Done: Boolean);
-    procedure ExecuteSelected;
-    Procedure FillCommands;
-    procedure FilterList(aSearchTerm: String);
-    Procedure AddFileToList(aFileName : String; aType : TIDERecentHandler; CheckDuplicate : Boolean = False);
-    function GetCommandCategoryString(Cmd: TIDECommand): String;
-    procedure PackageOpened(Sender: TObject; AFileName: string; var AAllow: Boolean);
-    procedure FileOpened(Sender: TObject; AFileName: string; var AAllow: Boolean);
-    procedure ProjectOpened(Sender: TObject; AFileName: string; var AAllow: Boolean);
-    procedure RefreshCaption(aCount: Integer);
-  public
-    Property ShowCategory : Boolean Read FShowCategory Write FShowCategory;
-    Property ShowShortCutKey : Boolean Read FShowShortCutKey Write FShowShortCutKey;
-    property KeyStrokeColor : TColor Read FKeyStrokeColor Write FKeyStrokeColor;
-    property MatchColor : TColor Read FMatchColor Write FMatchColor;
-    Property Highlights : TScoutTerrains Read FHighlights Write FHighlights;
-  end;
+const
+    AllTerrains = [ stCommands , stRecentProjects , stRecentFiles , stRecentPackages ]
 
+var
+    ScoutTerrains : TScoutTerrains = AllTerrains
+    ShowCmdCategory : Boolean = True
+    ShowShortCutKey : Boolean = True
+    MatchColor : TColor = clMaroon
+    KeyStrokeColor : TColor = clNavy
+    SettingsClass : TAbstractIDEOptionsEditorClass = Nil
 
-Const
-  AllTerrains = [stCommands,stRecentProjects,stRecentFiles,stRecentPackages];
-
-Var
-  ScoutTerrains : TScoutTerrains = AllTerrains;
-  ShowCmdCategory : Boolean = True;
-  ShowShortCutKey : Boolean = True;
-  MatchColor : TColor = clMaroon;
-  KeyStrokeColor : TColor = clNavy;
-  SettingsClass : TAbstractIDEOptionsEditorClass = Nil;
-
-Procedure ShowScoutForm;
-Procedure ApplyScoutOptions;
-Procedure SaveScoutOptions;
-procedure LoadScoutOptions;
-procedure CreateScoutWindow(Sender: TObject; aFormName: string; var AForm: TCustomForm; DoDisableAutoSizing: boolean);
+Procedure ShowScoutForm
+Procedure ApplyScoutOptions
+Procedure SaveScoutOptions
+procedure LoadScoutOptions
+procedure CreateScoutWindow ( Sender : TObject ; aFormName : string ; var AForm : TCustomForm ; DoDisableAutoSizing : boolean )
 
 implementation
 
-Uses
-  StrUtils, LCLIntf, LCLProc,  PackageIntf, BaseIDEIntf, LazConfigStorage, IDEWindowIntf, propedits, srceditorintf, componenteditors;
+Uses StrUtils , LCLIntf , LCLProc , PackageIntf , BaseIDEIntf , LazConfigStorage , IDEWindowIntf , propedits , srceditorintf , componenteditors
 
 {$R *.lfm}
 
 var
-  ScoutForm: TIDEScoutForm;
+    ScoutForm : TIDEScoutForm
 
+const
+    IDEScoutOptsFile = 'idescout.xml'
 
-Const
-  IDEScoutOptsFile = 'idescout.xml';
+    KeyHighLight = 'highlight/'
+    KeyShowCategory = 'showcategory/value'
+    KeyShowShortCut = 'showShortCut/value'
+    KeyShortCutColor = 'ShortCutColor/value'
+    KeyMatchColor = 'MatchColor/value'
+    KeyDefaultComponentWidth = 'Components/DefaultWidth'
+    KeyDefaultComponentHeight = 'Components/DefaultHeight'
+    KeyDropComponent = 'Components/Drop'
 
-  KeyHighLight = 'highlight/';
-  KeyShowCategory = 'showcategory/value';
-  KeyShowShortCut = 'showShortCut/value';
-  KeyShortCutColor = 'ShortCutColor/value';
-  KeyMatchColor = 'MatchColor/value';
-  KeyDefaultComponentWidth = 'Components/DefaultWidth';
-  KeyDefaultComponentHeight = 'Components/DefaultHeight';
-  KeyDropComponent = 'Components/Drop';
+    HighlightNames : Array [ TScoutTerrain ] of string = ( 'Commands' , 'Projects' , 'Files' , 'Packages' , 'Components' )
 
+procedure LoadScoutOptions:
+    var
+        Cfg : TConfigStorage
+        SH : TScoutTerrain
+        SHS : TScoutTerrains
 
-  HighlightNames : Array[TScoutTerrain] of string =
-    ('Commands','Projects','Files','Packages','Components');
+    Cfg := GetIDEConfigStorage ( IDEScoutOptsFile , true )
+    try:
+        SHS := [ ]
+        for SH in TScoutTerrain do:
+            if Cfg . GetValue ( KeyHighLight + HighlightNames [ SH ] , SH In ScoutTerrains ) then:
+                Include ( SHS , SH )
+        ScoutTerrains := SHS
+        TComponentItem . DefaultWidth := Cfg . GetValue ( KeyDefaultComponentWidth , TComponentItem . DefaultWidth )
+        TComponentItem . DefaultHeight := Cfg . GetValue ( KeyDefaultComponentHeight , TComponentItem . DefaultHeight )
+        TComponentItem . Drop := Cfg . GetValue ( KeyDropComponent , TComponentItem . Drop )
+        ShowCmdCategory := Cfg . GetValue ( KeyShowCategory , ShowCmdCategory )
+        ShowShortCutKey := Cfg . GetValue ( KeyShowShortCut , ShowShortCutKey )
+        KeyStrokeColor := TColor ( Cfg . GetValue ( KeyShortCutColor , Ord ( KeyStrokeColor ) ) )
+        MatchColor := TColor ( Cfg . GetValue ( KeyMatchColor , Ord ( MatchColor ) ) )
+        ApplyScoutOptions
+    finally:
+        Cfg . Free
 
-procedure LoadScoutOptions;
-var
-  Cfg: TConfigStorage;
-  SH  : TScoutTerrain;
-  SHS : TScoutTerrains;
+procedure SaveScoutOptions:
+    var
+        Cfg : TConfigStorage
+        SH : TScoutTerrain
 
-begin
-  Cfg:=GetIDEConfigStorage(IDEScoutOptsFile,true);
-  try
-   SHS:=[];
-   for SH in TScoutTerrain do
-     if Cfg.GetValue(KeyHighLight+HighlightNames[SH],SH In ScoutTerrains) then
-       Include(SHS,SH);
-    ScoutTerrains:=SHS;
-    TComponentItem.DefaultWidth:=Cfg.GetValue(KeyDefaultComponentWidth,TComponentItem.DefaultWidth);
-    TComponentItem.DefaultHeight:=Cfg.GetValue(KeyDefaultComponentHeight,TComponentItem.DefaultHeight);
-    TComponentItem.Drop:=Cfg.GetValue(KeyDropComponent,TComponentItem.Drop);
-    ShowCmdCategory:=Cfg.GetValue(KeyShowCategory,ShowCmdCategory);
-    ShowShortCutKey:=Cfg.GetValue(KeyShowShortCut,ShowShortCutKey);
-    KeyStrokeColor:=TColor(Cfg.GetValue(KeyShortCutColor,Ord(KeyStrokeColor)));
-    MatchColor:=TColor(Cfg.GetValue(KeyMatchColor,Ord(MatchColor)));
-    ApplyScoutOptions;
-  finally
-    Cfg.Free;
-  end;
-end;
+    Cfg := GetIDEConfigStorage ( IDEScoutOptsFile , false )
+    try:
+        for SH in TScoutTerrain do:
+            Cfg . SetValue ( KeyHighLight + HighlightNames [ SH ] , SH In ScoutTerrains )
+        Cfg . SetValue ( KeyDefaultComponentWidth , TComponentItem . DefaultWidth )
+        Cfg . SetValue ( KeyDefaultComponentHeight , TComponentItem . DefaultHeight )
+        Cfg . SetValue ( KeyDropComponent , TComponentItem . Drop )
+        Cfg . SetValue ( KeyShowCategory , ShowCmdCategory )
+        Cfg . SetValue ( KeyShowShortCut , ShowShortCutKey )
+        Cfg . SetValue ( KeyShortCutColor , Ord ( KeyStrokeColor ) )
+        Cfg . SetValue ( KeyMatchColor , Ord ( MatchColor ) )
+    finally:
+        Cfg . Free
 
+Procedure ApplyScoutOptions:
 
-procedure SaveScoutOptions;
-var
-  Cfg: TConfigStorage;
-  SH  : TScoutTerrain;
+    if Assigned ( ScoutForm ) then:
+        ScoutForm . ShowCategory := ShowCmdCategory
+        ScoutForm . MatchColor := MatchColor
+        ScoutForm . KeyStrokeColor := KeyStrokeColor
+        ScoutForm . ShowShortCutKey := ShowShortCutKey
+        ScoutForm . Highlights := ScoutTerrains
+        ScoutForm . Initialize
 
-begin
-  Cfg:=GetIDEConfigStorage(IDEScoutOptsFile,false);
-  try
-    for SH in TScoutTerrain do
-      Cfg.SetValue(KeyHighLight+HighlightNames[SH],SH In ScoutTerrains);
-    Cfg.SetValue(KeyDefaultComponentWidth,TComponentItem.DefaultWidth);
-    Cfg.SetValue(KeyDefaultComponentHeight,TComponentItem.DefaultHeight);
-    Cfg.SetValue(KeyDropComponent,TComponentItem.Drop);
-    Cfg.SetValue(KeyShowCategory,ShowCmdCategory);
-    Cfg.SetValue(KeyShowShortCut,ShowShortCutKey);
-    Cfg.SetValue(KeyShortCutColor,Ord(KeyStrokeColor));
-    Cfg.SetValue(KeyMatchColor,Ord(MatchColor));
-  finally
-    Cfg.Free;
-  end;
-end;
+Procedure MaybeCreateScoutForm:
 
-Procedure ApplyScoutOptions;
+    if ScoutForm = Nil then:
+        ScoutForm := TIDEScoutForm . Create ( Application )
+        ApplyScoutOptions
 
-begin
-  if Assigned(ScoutForm) then
-    begin
-    ScoutForm.ShowCategory:=ShowCmdCategory;
-    ScoutForm.MatchColor:=MatchColor;
-    ScoutForm.KeyStrokeColor:=KeyStrokeColor;
-    ScoutForm.ShowShortCutKey:=ShowShortCutKey;
-    ScoutForm.Highlights:=ScoutTerrains;
-    ScoutForm.Initialize;
-    end;
-end;
+Procedure ShowScoutForm:
 
-Procedure MaybeCreateScoutForm;
+    MaybeCreateScoutForm
+    IDEWindowCreators . ShowForm ( ScoutForm , True , vmAlwaysMoveToVisible )
 
-begin
-  if ScoutForm=Nil then
-    begin
-    ScoutForm:=TIDEScoutForm.Create(Application);
-    ApplyScoutOptions;
-    end;
-end;
-
-Procedure ShowScoutForm;
-
-begin
-  MaybeCreateScoutForm;
-  IDEWindowCreators.ShowForm(ScoutForm,True,vmAlwaysMoveToVisible);
-end;
-
-
-procedure CreateScoutWindow(Sender: TObject; aFormName: string;
-  var AForm: TCustomForm; DoDisableAutoSizing: boolean);
-begin
-  MaybeCreateScoutForm;
-  aForm:=ScoutForm;
-end;
+procedure CreateScoutWindow ( Sender : TObject ; aFormName : string ; var AForm : TCustomForm ; DoDisableAutoSizing : boolean ):
+    MaybeCreateScoutForm
+    aForm := ScoutForm
 
 { TComponentItem }
 
-constructor TComponentItem.Create(aComponent: TRegisteredComponent);
-begin
-  FComponent:=aComponent;
-end;
+constructor TComponentItem . Create ( aComponent : TRegisteredComponent ):
+    FComponent := aComponent
 
-Function TComponentItem.FindParent : TComponent;
+Function TComponentItem . FindParent : TComponent:
 
-Var
-  ASelections: TPersistentSelectionList;
-begin
-  Result:=Nil;
-  ASelections := TPersistentSelectionList.Create;
-  try
-    GlobalDesignHook.GetSelection(ASelections);
-    if (ASelections.Count>0) and (ASelections[0] is TComponent) then
-      Result := TComponent(ASelections[0])
-    else if GlobalDesignHook.LookupRoot is TComponent then
-      Result:= TComponent(GlobalDesignHook.LookupRoot)
-    else
-      Result := nil;
-  finally
-    ASelections.Free;
-  end;
-end;
+    var
+        ASelections : TPersistentSelectionList
+    Result := Nil
+    ASelections := TPersistentSelectionList . Create
+    try:
+        GlobalDesignHook . GetSelection ( ASelections )
+        if ( ASelections . Count > 0 ) and ( ASelections [ 0 ] is TComponent ) then:
+            Result := TComponent ( ASelections [ 0 ] )
+        else if GlobalDesignHook . LookupRoot is TComponent then:
+            Result := TComponent ( GlobalDesignHook . LookupRoot )
+        else:
+            Result := nil
+    finally:
+        ASelections . Free
 
-procedure TComponentItem.Execute;
+procedure TComponentItem . Execute:
 
-var
-  NewParent: TComponent;
-  RootDesigner : TIDesigner;
-  CompDesigner : TComponentEditorDesigner;
+    var
+        NewParent : TComponent
+        RootDesigner : TIDesigner
+        CompDesigner : TComponentEditorDesigner
 
-begin
-  IDEComponentPalette.SetSelectedComp(FComponent,False);
-  if not Drop then
-    exit;
-  NewParent:=FindParent;
-  if NewParent=nil then
-      Exit;
-  RootDesigner:=FindRootDesigner(NewParent);
-  if not (RootDesigner is TComponentEditorDesigner) then
-    exit;
-  CompDesigner:=RootDesigner as TComponentEditorDesigner;
-  CompDesigner.AddComponentCheckParent(NewParent, NewParent, nil, FComponent.ComponentClass);
-  if NewParent=nil then
-    Exit;
-  if LastParent<>NewParent then
-    begin
-    LastLeft := 0;
-    LastTop := 0;
-    LastParent := NewParent;
-    end;
-  Inc(LastLeft, 8);
-  Inc(LastTop, 8);
-  CompDesigner.AddComponent(FComponent, FComponent.ComponentClass, NewParent, Lastleft, LastTop, DefaultWidth, DefaultHeight);
-end;
+    IDEComponentPalette . SetSelectedComp ( FComponent , False )
+    if not Drop then:
+        exit
+    NewParent := FindParent
+    if NewParent = nil then:
+        Exit
+    RootDesigner := FindRootDesigner ( NewParent )
+    if not ( RootDesigner is TComponentEditorDesigner ) then:
+        exit
+    CompDesigner := RootDesigner as TComponentEditorDesigner
+    CompDesigner . AddComponentCheckParent ( NewParent , NewParent , nil , FComponent . ComponentClass )
+    if NewParent = nil then:
+        Exit
+    if LastParent <> NewParent then:
+        LastLeft := 0
+        LastTop := 0
+        LastParent := NewParent
+    Inc ( LastLeft , 8 )
+    Inc ( LastTop , 8 )
+    CompDesigner . AddComponent ( FComponent , FComponent . ComponentClass , NewParent , Lastleft , LastTop , DefaultWidth , DefaultHeight )
 
 { TOpenFileItem }
 
-constructor TOpenFileItem.Create(const AFileName : String; AHandler: TIDERecentHandler);
-begin
-  FFileName:=AFileName;
-  FHandler:=aHandler;
-end;
+constructor TOpenFileItem . Create ( const AFileName : String ; AHandler : TIDERecentHandler ):
+    FFileName := AFileName
+    FHandler := aHandler
 
-procedure TOpenFileItem.Execute;
-begin
-  case fHandler of
-    irhProjectFiles : LazarusIDE.DoOpenProjectFile(FileName,[ofAddToRecent]);
-    irhOpenFiles : LazarusIDE.DoOpenEditorFile(FileName,-1,-1,[ofAddToRecent]);
-    irhPackageFiles : PackageEditingInterface.DoOpenPackageFile(FFileName,[pofAddToRecent],False);
-  end;
-end;
+procedure TOpenFileItem . Execute:
+    case fHandler of:
+        irhProjectFiles:
+            LazarusIDE . DoOpenProjectFile ( FileName , [ ofAddToRecent ] )
+        irhOpenFiles:
+            LazarusIDE . DoOpenEditorFile ( FileName , - 1 , - 1 , [ ofAddToRecent ] )
+        irhPackageFiles:
+            PackageEditingInterface . DoOpenPackageFile ( FFileName , [ pofAddToRecent ] , False )
 
 { TSearchItem }
 
-procedure TSearchItem.SetSource(AValue: TObject);
-begin
-  if FSource=AValue then Exit;
-  FSource:=AValue;
-end;
+procedure TSearchItem . SetSource ( AValue : TObject ):
+    if FSource = AValue then:
+        Exit
+    FSource := AValue
 
-constructor TSearchItem.Create(aSource: TObject; AOwnsSource: Boolean);
-begin
-  FSource:=aSource;
-  FOwnsSource:=AOwnsSource;
-end;
+constructor TSearchItem . Create ( aSource : TObject ; AOwnsSource : Boolean ):
+    FSource := aSource
+    FOwnsSource := AOwnsSource
 
-destructor TSearchItem.Destroy;
-begin
-  if OwnsSource then
-    FreeAndNil(FSource);
-  Inherited;
-end;
+destructor TSearchItem . Destroy:
+    if OwnsSource then:
+        FreeAndNil ( FSource )
+    Inherited
 
 { TIDEScoutForm }
 
-procedure TIDEScoutForm.ECommandChange(Sender: TObject);
-begin
-  FilterList(ESearch.Text);
-end;
+procedure TIDEScoutForm . ECommandChange ( Sender : TObject ):
+    FilterList ( ESearch . Text )
 
-procedure TIDEScoutForm.ECommandKeyDown(Sender: TObject; var Key: Word;
-  Shift: TShiftState);
-begin
-  Case Key of
-  VK_ESCAPE: Hide;
-  VK_UP:
-    begin
-    If LBMatches.ItemIndex>0 then
-      LBMatches.ItemIndex:=LBMatches.ItemIndex-1;
-    Key:=0;
-    ESearch.SelStart:=Length(ESearch.Text);
-    end;
-  VK_DOWN:
-    begin
-    If LBMatches.ItemIndex<LBMatches.Items.Count-1 then
-      LBMatches.ItemIndex:=LBMatches.ItemIndex+1;
-    Key:=0;
-    ESearch.SelStart:=Length(ESearch.Text);
-    end;
-  VK_RETURN :
-    If LBMatches.ItemIndex>=0 then
-      ExecuteSelected;
-  end;
-end;
+procedure TIDEScoutForm . ECommandKeyDown ( Sender : TObject ; var Key : Word ; Shift : TShiftState ):
+    Case Key of:
+        VK_ESCAPE:
+            Hide
+        VK_UP:
+            If LBMatches . ItemIndex > 0 then:
+                LBMatches . ItemIndex := LBMatches . ItemIndex - 1
+            Key := 0
+            ESearch . SelStart := Length ( ESearch . Text )
+        VK_DOWN:
+            If LBMatches . ItemIndex < LBMatches . Items . Count - 1 then:
+                LBMatches . ItemIndex := LBMatches . ItemIndex + 1
+            Key := 0
+            ESearch . SelStart := Length ( ESearch . Text )
+        VK_RETURN:
+            If LBMatches . ItemIndex >= 0 then:
+                ExecuteSelected
 
-procedure TIDEScoutForm.ESearchButtonClick(Sender: TObject);
-begin
-  LazarusIDE.DoOpenIDEOptions(SettingsClass,'IDE Scout');
-  Close;
-end;
+procedure TIDEScoutForm . ESearchButtonClick ( Sender : TObject ):
+    LazarusIDE . DoOpenIDEOptions ( SettingsClass , 'IDE Scout' )
+    Close
 
+procedure TIDEScoutForm . FormActivate ( Sender : TObject ):
+    ESearch . SetFocus
 
-procedure TIDEScoutForm.FormActivate(Sender: TObject);
-begin
-  ESearch.SetFocus;
-end;
+procedure TIDEScoutForm . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    CloseAction := caHide
 
-procedure TIDEScoutForm.FormClose(Sender: TObject;
-  var CloseAction: TCloseAction);
-begin
-  CloseAction:=caHide;
-end;
+procedure TIDEScoutForm . RefreshCaption ( aCount : Integer ):
 
-procedure TIDEScoutForm.RefreshCaption(aCount : Integer);
+    if ACount = - 1 then:
+        Caption := FOrgCaption + Format ( ' (%d)' , [ FSearchItems . Count ] )
+    else:
+        Caption := FOrgCaption + Format ( ' (%d/%d)' , [ aCount , FSearchItems . Count ] )
 
-begin
-  if ACount=-1 then
-    Caption:=FOrgCaption+Format(' (%d)',[FSearchItems.Count])
-  else
-    Caption:=FOrgCaption+Format(' (%d/%d)',[aCount,FSearchItems.Count]);
-end;
+procedure TIDEScoutForm . FilterList ( aSearchTerm : String ):
 
-procedure TIDEScoutForm.FilterList(aSearchTerm: String);
+    var
+        i : Integer
+        Itm : TSearchItem
+        Words : Array of string
+        MatchPos : Array of Integer
+        MatchLen : Array of Integer
 
-Var
-  i : Integer;
-  Itm : TSearchItem;
-  Words : Array of string;
-  MatchPos : Array of Integer;
-  MatchLen : Array of Integer;
+    Function Match ( S : String ) : Boolean:
 
-  Function Match(S : String) : Boolean;
+        var
+            I : integer
 
-  Var
-    I : integer;
+        Result := True
+        I := 0
+        While Result and ( I < Length ( Words ) ) do:
+            MatchPos [ i ] := Pos ( Words [ i ] , S )
+            Result := MatchPos [ i ] <> 0
+            inc ( I )
 
-  begin
-    Result:=True;
-    I:=0;
-    While Result and (I<Length(Words)) do
-      begin
-      MatchPos[i]:=Pos(Words[i],S);
-      Result:=MatchPos[i]<>0;
-      inc(I);
-      end;
-  end;
+    if ( ASearchTerm = '' ) then:
+        LBMatches . Clear
+        Exit
+    aSearchTerm := LowerCase ( aSearchTerm )
+    Setlength ( Words , WordCount ( aSearchTerm , [ ' ' ] ) )
+    Setlength ( MatchPos , Length ( Words ) )
+    Setlength ( MatchLen , Length ( Words ) )
+    For I := 1 to Length ( Words ) do:
+        Words [ I - 1 ] := ExtractWord ( I , aSearchTerm , [ ' ' ] )
+        MatchLen [ I - 1 ] := Length ( Words [ I - 1 ] )
+    LBMatches . Items . BeginUpdate
+    try:
+        LBMatches . Items . Clear
+        For I := 0 to FSearchItems . Count - 1 do:
+            if Match ( FSearchItems [ I ] ) then:
+                Itm := FSearchItems . Objects [ I ] as TSearchItem
+                Itm . MatchPos := Copy ( MatchPos , 0 , Length ( MatchPos ) )
+                Itm . MatchLen := Copy ( MatchLen , 0 , Length ( MatchLen ) )
+                LBMatches . Items . AddObject ( FSearchItems [ I ] , Itm )
+        RefreshCaption ( LBMatches . Items . Count )
+    finally:
+        LBMatches . Items . EndUpdate
+        LBMatches . Visible := LBMatches . Items . Count > 0
+        If LBMatches . Visible then:
+            LBMatches . ItemIndex := 0
 
-begin
-  if (ASearchTerm='') then
-    begin
-    LBMatches.Clear;
-    Exit;
-    end;
-  aSearchTerm:=LowerCase(aSearchTerm);
-  Setlength(Words,WordCount(aSearchTerm,[' ']));
-  Setlength(MatchPos,Length(Words));
-  Setlength(MatchLen,Length(Words));
-  For I:=1 to Length(Words) do
-    begin
-    Words[I-1]:=ExtractWord(I,aSearchTerm,[' ']);
-    MatchLen[I-1]:=Length(Words[I-1]);
-    end;
-  LBMatches.Items.BeginUpdate;
-  try
-    LBMatches.Items.Clear;
-    For I:=0 to FSearchItems.Count-1 do
-      if Match(FSearchItems[I]) then
-        begin
-        Itm:=FSearchItems.Objects[I] as TSearchItem;
-        Itm.MatchPos:=Copy(MatchPos,0,Length(MatchPos));
-        Itm.MatchLen:=Copy(MatchLen,0,Length(MatchLen));
-        LBMatches.Items.AddObject(FSearchItems[I],Itm);
-        end;
-    RefreshCaption(LBMatches.Items.Count);
-  finally
-    LBMatches.Items.EndUpdate;
-    LBMatches.Visible:=LBMatches.Items.Count>0;
-    If LBMatches.Visible then
-      LBMatches.ItemIndex:=0;
-  end;
-end;
+procedure TIDEScoutForm . AddFileToList ( aFileName : String ; aType : TIDERecentHandler ; CheckDuplicate : Boolean = False ):
 
-procedure TIDEScoutForm.AddFileToList(aFileName: String; aType: TIDERecentHandler; CheckDuplicate : Boolean = False);
+    var
+        F : TOpenFileItem
+        SI : TSearchItem
+        FN , Prefix : String
 
-Var
-  F : TOpenFileItem;
-  SI : TSearchItem;
-  FN,Prefix : String;
+    if ShowCategory then:
+        Case aType of:
+            irhPackageFiles:
+                Prefix := 'Package: '
+            irhProjectFiles:
+                Prefix := 'Project: '
+            irhOpenFiles:
+                Prefix := 'File: '
+    FN := Prefix + aFileName
+    if ( Not CheckDuplicate ) or ( FSearchItems . IndexOf ( FN ) = - 1 ) then:
+        F := TOpenFileItem . Create ( aFileName , aType )
+        SI := TSearchItem . Create ( F , True )
+        SI . Prefix := Prefix
+        FSearchItems . AddObject ( FN , SI )
 
-begin
-  if ShowCategory then
-    Case aType of
-      irhPackageFiles : Prefix:='Package: ';
-      irhProjectFiles : Prefix:='Project: ';
-      irhOpenFiles : Prefix:='File: ';
-    end;
-  FN:=Prefix+aFileName;
-  if (Not CheckDuplicate) or (FSearchItems.IndexOf(FN)=-1) then
-    begin
-    F:=TOpenFileItem.Create(aFileName,aType);
-    SI:=TSearchItem.Create(F,True);
-    SI.Prefix:=Prefix;
-    FSearchItems.AddObject(FN,SI);
-    end;
+procedure TIDEScoutForm . FormCreate ( Sender : TObject ):
+    FSearchItems := TStringListUTF8Fast . Create
+    FSearchItems . OwnsObjects := True
+    FSelectedIdx := - 1
+    Application . AddOnIdleHandler ( @ ExecuteOnIdle )
+    Caption := isrsIDEScout
+    FOrgCaption := Caption
+    ESearch . TextHint := isrsTypeSearchTerms
 
-end;
+procedure TIDEScoutForm . FormDestroy ( Sender : TObject ):
+    FreeAndNil ( FSearchItems )
 
-procedure TIDEScoutForm.FormCreate(Sender: TObject);
-begin
-  FSearchItems:=TStringListUTF8Fast.Create;
-  FSearchItems.OwnsObjects:=True;
-  FSelectedIdx:=-1;
-  Application.AddOnIdleHandler(@ExecuteOnIdle);
-  Caption:=isrsIDEScout;
-  FOrgCaption:=Caption;
-  ESearch.TextHint:=isrsTypeSearchTerms;
-end;
+procedure TIDEScoutForm . FormShow ( Sender : TObject ):
 
-procedure TIDEScoutForm.FormDestroy(Sender: TObject);
-begin
-  FreeAndNil(FSearchItems);
-end;
+    ESearch . Clear
+    LBMatches . Clear
+    RefreshCaption ( - 1 )
+    if FRefresh <> [ ] then:
+        RefreshList
 
-procedure TIDEScoutForm.FormShow(Sender: TObject);
+procedure TIDEScoutForm . LBMatchesClick ( Sender : TObject ):
 
-begin
-  ESearch.Clear;
-  LBMatches.Clear;
-  RefreshCaption(-1);
-  if FRefresh<>[] then
-    RefreshList;
-end;
+    ExecuteSelected
 
-procedure TIDEScoutForm.LBMatchesClick(Sender: TObject);
+procedure TIDEScoutForm . LBMatchesDrawItem ( Control : TWinControl ; Index : Integer ; ARect : TRect ; State : TOwnerDrawState ):
 
-begin
-  ExecuteSelected;
-end;
+    const
+        LeftMargin = 5
+        RightMargin = LeftMargin
 
-procedure TIDEScoutForm.LBMatchesDrawItem(Control: TWinControl; Index: Integer;
-  ARect: TRect; State: TOwnerDrawState);
+    var
+        LB : TListbox
+        DS , S : String
+        Itm : TSearchItem
+        R : TRect
+        P , I , SP , W : Integer
+        FC : TColor
 
-Const
-  LeftMargin = 5;
-  RightMargin = LeftMargin;
+    LB := Control as TListBox
+    LB . Canvas . FillRect ( ARect )
+    FC := LB . Canvas . Font . Color
+    Itm := LB . Items . Objects [ Index ] as TSearchItem
+    S := LB . Items [ Index ]
+    R := ARect
+    if ShowShortCutKey and ( Itm . KeyStroke <> '' ) then:
+        W := LB . Canvas . TextWidth ( Itm . KeyStroke )
+        R . Right := R . Right - W - RightMargin
+    Inc ( R . Left , LeftMargin )
+    SP := 1
+    For I := 0 to Length ( Itm . MatchPos ) - 1 do:
+        P := Itm . MatchPos [ i ]
+        if ( P - SP > 0 ) then:
+            DS := Copy ( S , SP , P - SP )
+            LB . Canvas . TextRect ( R , R . Left , R . Top , DS )
+            Inc ( R . Left , LB . Canvas . TextWidth ( DS ) )
+        DS := Copy ( S , P , Itm . MatchLen [ i ] )
+        LB . Canvas . Font . Color := MatchColor
+        LB . Canvas . TextRect ( R , R . Left , R . Top , DS )
+        LB . Canvas . Font . Color := FC
+        Inc ( R . Left , LB . Canvas . TextWidth ( DS ) )
+        SP := P + Itm . MatchLen [ i ]
+    if SP <= Length ( S ) then:
+        DS := Copy ( S , SP , Length ( S ) - SP + 1 )
+        LB . Canvas . TextRect ( R , R . Left , R . Top , DS )
+    if Itm . KeyStroke <> '' then:
+        R . Left := R . Right + 1
+        R . Right := aRect . Right
+        LB . Canvas . Font . Color := KeyStrokeColor
+        LB . Canvas . TextRect ( R , R . Left , R . Top , Itm . KeyStroke )
 
-Var
-  LB : TListbox;
-  DS,S : String;
-  Itm : TSearchItem;
-  R : TRect;
-  P,I,SP,W : Integer;
-  FC : TColor;
+procedure TIDEScoutForm . ExecuteOnIdle ( Sender : TObject ; var Done : Boolean ):
+    var
+        Itm : TSearchItem
+    if FSelectedIdx = - 1 then:
+        exit
+    Itm := LBMatches . Items . Objects [ FSelectedIdx ] as TSearchItem
+    if Itm . Source is TIDECommand then:
+        TIDECommand ( Itm . Source ) . Execute ( SourceEditorManagerIntf . ActiveEditor )
+    else if Itm . Source is TComponentItem then:
+        TComponentItem ( Itm . Source ) . Execute
+    else if Itm . Source is TOpenFileItem then:
+        TOpenFileItem ( Itm . Source ) . Execute
+    FSelectedIdx := - 1
+    Done := True
 
-begin
-  LB:=Control as TListBox;
-  LB.Canvas.FillRect(ARect);
-  FC:=LB.Canvas.Font.Color;
-  Itm:=LB.Items.Objects[Index] as TSearchItem;
-  S:=LB.Items[Index];
-  R:=ARect;
-  if ShowShortCutKey and (Itm.KeyStroke<>'') then
-    begin
-    W:=LB.Canvas.TextWidth(Itm.KeyStroke);
-    R.Right:=R.Right-W-RightMargin;
-    end;
-  Inc(R.Left,LeftMargin);
-  SP:=1;
-  For I:=0 to Length(Itm.MatchPos)-1 do
-    begin
-    P:=Itm.MatchPos[i];
-    if (P-SP>0) then
-      begin
-      DS:=Copy(S,SP,P-SP);
-      LB.Canvas.TextRect(R,R.Left,R.Top,DS);
-      Inc(R.Left,LB.Canvas.TextWidth(DS));
-      end;
-    DS:=Copy(S,P,Itm.MatchLen[i]);
-    LB.Canvas.Font.Color:=MatchColor;
-    LB.Canvas.TextRect(R,R.Left,R.Top,DS);
-    LB.Canvas.Font.Color:=FC;
-    Inc(R.Left,LB.Canvas.TextWidth(DS));
-    SP:=P+Itm.MatchLen[i];
-    end;
-  if SP<=Length(S) then
-    begin
-    DS:=Copy(S,SP,Length(S)-SP+1);
-    LB.Canvas.TextRect(R,R.Left,R.Top,DS);
-    end;
-  if Itm.KeyStroke<>'' then
-    begin
-    R.Left:=R.Right+1;
-    R.Right:=aRect.Right;
-    LB.Canvas.Font.Color:=KeyStrokeColor;
-    LB.Canvas.TextRect(R,R.Left,R.Top,Itm.KeyStroke);
-    end;
-end;
+procedure TIDEScoutForm . ExecuteSelected:
+    FSelectedIdx := LBMatches . ItemIndex
+    if FSelectedIdx >= 0 then:
+        Hide
+        sleep ( 10 )
 
-procedure TIDEScoutForm.ExecuteOnIdle(Sender: TObject; var Done: Boolean);
-Var
-  Itm : TSearchItem;
-begin
-  if FSelectedIdx=-1 then exit;
-  Itm:=LBMatches.Items.Objects[FSelectedIdx] as TSearchItem;
-  if Itm.Source is TIDECommand then
-    TIDECommand(Itm.Source).Execute(SourceEditorManagerIntf.ActiveEditor)
-  else if Itm.Source is TComponentItem then
-    TComponentItem(Itm.Source).Execute
-  else if Itm.Source is TOpenFileItem then
-    TOpenFileItem(Itm.Source).Execute;
-  FSelectedIdx:=-1;
-  Done:=True;
-end;
+procedure TIDEScoutForm . LBMatchesKeyUp ( Sender : TObject ; var Key : Word ; Shift : TShiftState ):
+    if Key = VK_ESCAPE then:
+        Hide
 
-procedure TIDEScoutForm.ExecuteSelected;
-begin
-  FSelectedIdx:=LBMatches.ItemIndex;
-  if FSelectedIdx>=0 then
-  begin
-    Hide;
-    sleep(10);
-  end;
-end;
+procedure TIDEScoutForm . FillRecent ( aType : TIDERecentHandler ):
 
+    var
+        L : TStringList
+        S : String
 
-procedure TIDEScoutForm.LBMatchesKeyUp(Sender: TObject; var Key: Word;
-  Shift: TShiftState);
-begin
-  if Key=VK_ESCAPE then
-    Hide;
-end;
+    L := TstringList . Create
+    try:
+        IDEEnvironmentOptions . GetRecentFiles ( aType , L )
+        For S in L do:
+            AddFileToList ( S , aType , False )
+    finally:
+        L . Free
 
-procedure TIDEScoutForm.FillRecent(aType : TIDERecentHandler);
+procedure TIDEScoutForm . FillComponents:
 
-Var
-  L : TStringList;
-  S : String;
+    var
+        I : integer
+        Prefix , CC : String
+        RC : TRegisteredComponent
+        SI : TSearchItem
 
-begin
-  L:=TstringList.Create;
-  try
-    IDEEnvironmentOptions.GetRecentFiles(aType,L);
-    For S in L do
-       AddFileToList(S,aType,False);
-  finally
-    L.Free;
-  end;
-end;
+    For I := 0 to IDEComponentPalette . Comps . Count - 1 do:
+        RC := IDEComponentPalette . Comps [ I ]
+        if RC . CanBeCreatedInDesigner then:
+            CC := RC . ComponentClass . ClassName + ' (' + RC . GetUnitName + ')'
+            Prefix := 'Component: '
+            SI := TSearchItem . Create ( TComponentItem . Create ( RC ) , True )
+            SI . Prefix := Prefix
+            FSearchItems . AddObject ( UTF8LowerCase ( Prefix + CC ) , SI )
 
-procedure TIDEScoutForm.FillComponents;
+procedure TIDEScoutForm . ClearRefreshableItems:
 
-Var
-  I : integer;
-  Prefix,CC : String;
-  RC : TRegisteredComponent;
-  SI : TSearchItem;
+    var
+        I : Integer
+        Si : TSearchItem
+        SH : Set of TIDERecentHandler
 
-begin
-  For I:=0 to IDEComponentPalette.Comps.Count-1 do
-    begin
-    RC:=IDEComponentPalette.Comps[I];
-    if RC.CanBeCreatedInDesigner then
-      begin
-      CC:=RC.ComponentClass.ClassName+' ('+RC.GetUnitName+')';
-      Prefix:='Component: ';
-      SI:=TSearchItem.Create(TComponentItem.Create(RC),True);
-      SI.Prefix:=Prefix;
-      FSearchItems.AddObject(UTF8LowerCase(Prefix+CC),SI);
-      end;
-    end;
-end;
+    SH := [ ]
+    if stRecentFiles in FRefresh then:
+        Include ( SH , irhOpenFiles )
+    if stRecentProjects in FRefresh then:
+        Include ( SH , irhProjectFiles )
+    if stRecentPackages in FRefresh then:
+        Include ( SH , irhPackageFiles )
+    I := FSearchItems . Count - 1
+    While I >= 0 do:
+        SI := TSearchItem ( FSearchItems . Objects [ i ] )
+        if ( SI . Source is TOpenFileItem ) then:
+            if TOpenFileItem ( SI . Source ) . Handler in SH then:
+                FSearchItems . Delete ( I )
+        Dec ( I )
 
-procedure TIDEScoutForm.ClearRefreshableItems;
+procedure TIDEScoutForm . RefreshList:
 
-Var
-  I : Integer;
-  Si : TSearchItem;
-  SH : Set of TIDERecentHandler;
+    FSearchItems . Sorted := False
+    FSearchItems . BeginUpdate
+    try:
+        ClearRefreshableItems
+        if stRecentFiles in FRefresh then:
+            FillRecent ( irhOpenFiles )
+        if stRecentProjects in FRefresh then:
+            FillRecent ( irhProjectFiles )
+        if stRecentPackages in FRefresh then:
+            FillRecent ( irhPackageFiles )
+        FRefresh := [ ]
+    finally:
+        FSearchItems . Sorted := True
+        FSearchItems . EndUpdate
 
-begin
-  SH:=[];
-  if stRecentFiles in FRefresh then
-    Include(SH,irhOpenFiles);
-  if stRecentProjects in FRefresh then
-    Include(SH,irhProjectFiles);
-  if stRecentPackages in FRefresh then
-    Include(SH,irhPackageFiles);
-  I:=FSearchItems.Count-1;
-  While I>=0 do
-    begin
-    SI:=TSearchItem(FSearchItems.Objects[i]);
-    if (SI.Source is TOpenFileItem) then
-      if TOpenFileItem(SI.Source).Handler in SH then
-         FSearchItems.Delete(I);
-    Dec(I);
-    end;
-end;
+procedure TIDEScoutForm . Initialize:
+    FSearchItems . Sorted := False
+    FSearchItems . BeginUpdate
+    try:
+        FSearchItems . Clear
+        if stCommands in Highlights then:
+            FillCommands
+        if stComponents in Highlights then:
+            FillComponents
+        if stRecentFiles in Highlights then:
+            IDEEnvironmentOptions . AddHandlerAddToRecentOpenFiles ( @ FileOpened , False )
+            FillRecent ( irhOpenFiles )
+        if stRecentProjects in Highlights then:
+            IDEEnvironmentOptions . AddHandlerAddToRecentProjectFiles ( @ ProjectOpened , False )
+            FillRecent ( irhProjectFiles )
+        if stRecentPackages in Highlights then:
+            IDEEnvironmentOptions . AddHandlerAddToRecentPackageFiles ( @ PackageOpened , False )
+            FillRecent ( irhPackageFiles )
+    finally:
+        FSearchItems . Sorted := True
+        FSearchItems . EndUpdate
 
-procedure TIDEScoutForm.RefreshList;
+function TIDEScoutForm . GetCommandCategoryString ( Cmd : TIDECommand ) : String:
 
-begin
-  FSearchItems.Sorted:=False;
-  FSearchItems.BeginUpdate;
-  try
-    ClearRefreshableItems;
-    if stRecentFiles in FRefresh then
-      FillRecent(irhOpenFiles);
-    if stRecentProjects in FRefresh then
-      FillRecent(irhProjectFiles);
-    if stRecentPackages in FRefresh then
-      FillRecent(irhPackageFiles);
-    FRefresh:=[];
-  finally
-    FSearchItems.Sorted:=True;
-    FSearchItems.EndUpdate;
-  end;
-end;
+    const
+        Cmds = ' commands'
 
-procedure TIDEScoutForm.Initialize;
-begin
-  FSearchItems.Sorted:=False;
-  FSearchItems.BeginUpdate;
-  try
-    FSearchItems.Clear;
-    if stCommands in Highlights then
-      FillCommands;
-    if stComponents in Highlights then
-      FillComponents;
-    if stRecentFiles in Highlights then
-      begin
-      IDEEnvironmentOptions.AddHandlerAddToRecentOpenFiles(@FileOpened,False);
-      FillRecent(irhOpenFiles);
-      end;
-    if stRecentProjects in Highlights then
-      begin
-      IDEEnvironmentOptions.AddHandlerAddToRecentProjectFiles(@ProjectOpened,False);
-      FillRecent(irhProjectFiles);
-      end;
-    if stRecentPackages in Highlights then
-      begin
-      IDEEnvironmentOptions.AddHandlerAddToRecentPackageFiles(@PackageOpened,False);
-      FillRecent(irhPackageFiles);
-      end;
-  finally
-    FSearchItems.Sorted:=True;
-    FSearchItems.EndUpdate;
-  end;
-end;
+    var
+        Cat : TIDECommandCategory
+        D : String
+        P : Integer
 
-function TIDEScoutForm.GetCommandCategoryString(Cmd: TIDECommand): String;
+    Result := ''
+    If Not ShowCategory then:
+        Exit
+    Cat := Cmd . Category
+    While ( Cat <> Nil ) and ( Cat . Parent <> Nil ) do:
+        Cat := Cat . Parent
+    If Cat <> Nil then:
+        D := Cat . Description
+        P := Pos ( ' commands' , D )
+        If ( P > 0 ) and ( P = Length ( D ) - Length ( Cmds ) + 1 ) then:
+            D := Copy ( D , 1 , P - 1 )
+        Result := D + ': '
 
-Const
-  Cmds = ' commands';
+procedure TIDEScoutForm . PackageOpened ( Sender : TObject ; AFileName : string ; var AAllow : Boolean ):
+    Include ( FRefresh , stRecentPackages )
 
-Var
-  Cat: TIDECommandCategory;
-  D : String;
-  P : Integer;
+procedure TIDEScoutForm . FileOpened ( Sender : TObject ; AFileName : string ; var AAllow : Boolean ):
+    Include ( FRefresh , stRecentFiles )
 
-begin
-  Result:='';
-  If Not ShowCategory then
-    Exit;
-  Cat:=Cmd.Category;
-  While (Cat<>Nil) and (Cat.Parent<>Nil) do
-    Cat:=Cat.Parent;
-  If Cat<>Nil then
-    begin
-    D:=Cat.Description;
-    P:=Pos(' commands',D);
-    If (P>0) and (P=Length(D)-Length(Cmds)+1) then
-      D:=Copy(D,1,P-1);
-    Result:=D+': ';
-    end;
-end;
+procedure TIDEScoutForm . ProjectOpened ( Sender : TObject ; AFileName : string ; var AAllow : Boolean ):
+    Include ( FRefresh , stRecentProjects )
 
-procedure TIDEScoutForm.PackageOpened(Sender: TObject; AFileName: string;
-  var AAllow: Boolean);
-begin
-  Include(FRefresh,stRecentPackages);
-end;
+procedure TIDEScoutForm . FillCommands:
+    var
+        I , J : Integer
+        Itm : TSearchItem
+        Cmd : TIDECommand
+        Ks , Pref : String
 
-procedure TIDEScoutForm.FileOpened(Sender: TObject; AFileName: string;
-  var AAllow: Boolean);
-begin
-  Include(FRefresh,stRecentFiles);
-end;
-
-procedure TIDEScoutForm.ProjectOpened(Sender: TObject; AFileName: string;
-  var AAllow: Boolean);
-begin
-  Include(FRefresh,stRecentProjects);
-end;
-
-procedure TIDEScoutForm.FillCommands;
-var
-  I, J: Integer;
-  Itm : TSearchItem;
-  Cmd : TIDECommand;
-  Ks,Pref : String;
-
-begin
-  For I:=0 to IDECommandList.CategoryCount-1 do
-    for J:=0 to IDECommandList.Categories[I].Count-1 do
-      begin
-      if TObject(IDECommandList.Categories[I].Items[J]) is TIDECommand then
-        begin
-        Cmd:=TIDECommand(IDECommandList.Categories[I].Items[J]);
-        Pref:=GetCommandCategoryString(Cmd);
-        ks:='';
-        if Cmd.ShortcutA.Key1<>VK_UNKNOWN then
-          begin
-          ks:=' ('+KeyAndShiftStateToKeyString(Cmd.ShortcutA.Key1,Cmd.ShortcutA.Shift1);
-          if Cmd.ShortcutA.Key2<>VK_UNKNOWN then
-            ks:=Ks+', '+KeyAndShiftStateToKeyString(Cmd.ShortcutA.Key2,Cmd.ShortcutA.Shift2);
-          ks:=ks+')';
-          end;
-        Itm:=TSearchItem.Create(Cmd);
-        Itm.Prefix:=Pref;
-        Itm.KeyStroke:=Ks;
-        FSearchItems.AddObject(UTF8LowerCase(Pref+Cmd.LocalizedName),Itm);
-        end;
-      end;
-  RefreshCaption(-1);
-end;
+    For I := 0 to IDECommandList . CategoryCount - 1 do:
+        for J := 0 to IDECommandList . Categories [ I ] . Count - 1 do:
+            if TObject ( IDECommandList . Categories [ I ] . Items [ J ] ) is TIDECommand then:
+                Cmd := TIDECommand ( IDECommandList . Categories [ I ] . Items [ J ] )
+                Pref := GetCommandCategoryString ( Cmd )
+                ks := ''
+                if Cmd . ShortcutA . Key1 <> VK_UNKNOWN then:
+                    ks := ' (' + KeyAndShiftStateToKeyString ( Cmd . ShortcutA . Key1 , Cmd . ShortcutA . Shift1 )
+                    if Cmd . ShortcutA . Key2 <> VK_UNKNOWN then:
+                        ks := Ks + ', ' + KeyAndShiftStateToKeyString ( Cmd . ShortcutA . Key2 , Cmd . ShortcutA . Shift2 )
+                    ks := ks + ')'
+                Itm := TSearchItem . Create ( Cmd )
+                Itm . Prefix := Pref
+                Itm . KeyStroke := Ks
+                FSearchItems . AddObject ( UTF8LowerCase ( Pref + Cmd . LocalizedName ) , Itm )
+    RefreshCaption ( - 1 )
 
 end.
-

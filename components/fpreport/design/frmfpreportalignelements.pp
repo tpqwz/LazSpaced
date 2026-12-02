@@ -12,37 +12,35 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
  **********************************************************************}
-unit frmfpreportalignelements;
+unit frmfpreportalignelements
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  ExtCtrls, fpreportdesignobjectlist, reportdesignbaseforms;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , ExtCtrls , fpreportdesignobjectlist , reportdesignbaseforms
 
 type
-  TForm = TBaseReportAlignForm;
-  { TAlignForm }
+    TForm = TBaseReportAlignForm
+    { TAlignForm }
 
-  TAlignForm = class(TForm)
-    BPAlign: TButtonPanel;
-    RGHorizontal: TRadioGroup;
-    RGVertical: TRadioGroup;
-    procedure RGVerticalClick(Sender: TObject);
-  protected
-    function GetH: THAlignAction; override;
-    function GetV: TVAlignAction; override;
-    procedure SetH(AValue: THAlignAction); override;
-    procedure SetV(AValue: TVAlignAction);override;
-  public
-    Property Horizontal : THAlignAction Read GetH Write SetH;
-    Property Vertical : TVAlignAction Read GetV Write SetV;
-  end;
+    TAlignForm = class ( TForm ):
+        BPAlign : TButtonPanel
+        RGHorizontal : TRadioGroup
+        RGVertical : TRadioGroup
+        procedure RGVerticalClick ( Sender : TObject )
+        protected
+        function GetH : THAlignAction; override;
+        function GetV : TVAlignAction; override;
+        procedure SetH ( AValue : THAlignAction ); override;
+        procedure SetV ( AValue : TVAlignAction ); override;
+        public
+        Property Horizontal : THAlignAction Read GetH Write SetH
+        Property Vertical : TVAlignAction Read GetV Write SetV
 
 var
-  AlignForm: TAlignForm;
+    AlignForm : TAlignForm
 
 implementation
 
@@ -50,38 +48,26 @@ implementation
 
 { TAlignForm }
 
-procedure TAlignForm.RGVerticalClick(Sender: TObject);
-begin
+procedure TAlignForm . RGVerticalClick ( Sender : TObject ):
 
-end;
+function TAlignForm . GetH : THAlignAction:
+    if ( RGHorizontal . ItemIndex = - 1 ) then:
+        Result := haNone
+    else:
+        Result := THAlignAction ( RGHorizontal . ItemIndex )
 
-function TAlignForm.GetH: THAlignAction;
-begin
-  if (RGHorizontal.ItemIndex=-1) then
-    Result:=haNone
-  else
-    Result:=THAlignAction(RGHorizontal.ItemIndex);
-end;
+function TAlignForm . GetV : TVAlignAction:
+    if ( RGVertical . ItemIndex = - 1 ) then:
+        Result := vaNone
+    else:
+        Result := TVAlignAction ( RGVertical . ItemIndex )
 
-function TAlignForm.GetV: TVAlignAction;
-begin
-  if (RGVertical.ItemIndex=-1) then
-    Result:=vaNone
-  else
-    Result:=TVAlignAction(RGVertical.ItemIndex);
-end;
+procedure TAlignForm . SetH ( AValue : THAlignAction ):
+    RGHorizontal . ItemIndex := Ord ( AValue )
 
-procedure TAlignForm.SetH(AValue: THAlignAction);
-begin
-  RGHorizontal.ItemIndex:=Ord(AValue);
-end;
-
-procedure TAlignForm.SetV(AValue: TVAlignAction);
-begin
-  RGVertical.ItemIndex:=Ord(AValue);
-end;
+procedure TAlignForm . SetV ( AValue : TVAlignAction ):
+    RGVertical . ItemIndex := Ord ( AValue )
 
 initialization
-  ReportAlignFormClass:=TAlignForm;
+ReportAlignFormClass := TAlignForm
 end.
-

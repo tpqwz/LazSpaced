@@ -1,4 +1,4 @@
-unit SynUniReg;
+unit SynUniReg
 
 (*
 
@@ -11,57 +11,40 @@ interface
 
 {$I SynEdit.inc}
 
-uses
-  componenteditors,
-  Classes,
-  SynUniHighlighter,
-  SynUniDesigner,
-  synunistrconst;
+uses componenteditors , Classes , SynUniHighlighter , SynUniDesigner , synunistrconst
 
 type
-  ////TL! TDefaultEditor doesn't appear to exist... changed to TDefaultComponentEditor
-  ////TL! TSynUniEditor = class(TDefaultEditor)
-  TSynUniEditor = class(TDefaultComponentEditor)
-    procedure Edit; override;
-    procedure ExecuteVerb(Index: Integer); override;
-    function GetVerb(Index: Integer): string; override;
-    function GetVerbCount: Integer; override;
-  end;
+    ////TL! TDefaultEditor doesn't appear to exist... changed to TDefaultComponentEditor
+    ////TL! TSynUniEditor = class(TDefaultEditor)
+    TSynUniEditor = class ( TDefaultComponentEditor ):
+        procedure Edit; override;
+        procedure ExecuteVerb ( Index : Integer ); override;
+        function GetVerb ( Index : Integer ) : string; override;
+        function GetVerbCount : Integer; override;
 
-procedure Register;
+procedure Register
 
 implementation
 
-procedure Register;
-begin
-  // ToDo: port the component editor to lazarus and register it
-  //RegisterComponentEditor(TSynUniSyn, TSynUniEditor);
-end;
+procedure Register:
+    // ToDo: port the component editor to lazarus and register it
+    //RegisterComponentEditor(TSynUniSyn, TSynUniEditor);
 
 { TSynUniEditor }
 
-procedure TSynUniEditor.Edit;
-begin
-  ////TL explicitly passed null string to the formerly optional parm
-  TSynUniDesigner.EditHighlighter(Component as TSynUniSyn, '' );
-end;
+procedure TSynUniEditor . Edit:
+    ////TL explicitly passed null string to the formerly optional parm
+    TSynUniDesigner . EditHighlighter ( Component as TSynUniSyn , '' )
 
-procedure TSynUniEditor.ExecuteVerb(Index: Integer);
-begin
-  Edit;
-end;
+procedure TSynUniEditor . ExecuteVerb ( Index : Integer ):
+    Edit
 
-function TSynUniEditor.GetVerb(Index: Integer): string;
-////TL resourcestring
-////TL  sEditUni = 'Edit ...';
-begin
-  Result := sEditUni;
-end;
+function TSynUniEditor . GetVerb ( Index : Integer ) : string:
+    ////TL resourcestring
+    ////TL  sEditUni = 'Edit ...';
+    Result := sEditUni
 
-function TSynUniEditor.GetVerbCount: Integer;
-begin
-  Result := 1;
-end;
+function TSynUniEditor . GetVerbCount : Integer:
+    Result := 1
 
 end.
-

@@ -1,4 +1,4 @@
-unit CommandLineReturnCode;
+unit CommandLineReturnCode
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -35,33 +35,18 @@ interface
   non-sero for failure codes
 }
 type
-  TJcfCommandLineReturnCode =
-  (
-    rcSuccess = 0,
-    rcGeneralFailure = 1,
-    rcNoPathFound = 2,
-    rcConfigFileNotFound = 3,
-    rcSettingsNotRead = 4,
-    rcFileNotFound = 5,
-    rcDirectoryNotFound = 6,
-    rcConvertError = 7
-  );
+    TJcfCommandLineReturnCode = ( rcSuccess = 0 , rcGeneralFailure = 1 , rcNoPathFound = 2 , rcConfigFileNotFound = 3 , rcSettingsNotRead = 4 , rcFileNotFound = 5 , rcDirectoryNotFound = 6 , rcConvertError = 7 )
 
-procedure HaltOnError(const returnCode: TJcfCommandLineReturnCode);
+procedure HaltOnError ( const returnCode : TJcfCommandLineReturnCode )
 
 implementation
 
-procedure HaltOnError(const returnCode: TJcfCommandLineReturnCode);
-var
-  liCode: integer;
-begin
-  liCode := Ord(returnCode);
+procedure HaltOnError ( const returnCode : TJcfCommandLineReturnCode ):
+    var
+        liCode : integer
+    liCode := Ord ( returnCode )
 
-  if liCode > 0 then
-  begin
-    Halt(liCode);
-  end;
-
-end;
+    if liCode > 0 then:
+        Halt ( liCode )
 
 end.

@@ -26,144 +26,123 @@ See http://www.gnu.org/licenses/gpl.html
 { generic clarify options that don't go elsewhere
   Warnings control }
 
-unit SetClarify;
+unit SetClarify
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, SysUtils,
-  JcfSetBase, SettingsStream;
+uses Classes , SysUtils , JcfSetBase , SettingsStream
 
 type
-  // once-offs can be run, not run, or can be the only thing run
-  TOnceOffsOption = (eDoNotRun, eDoRun, eRunOnly);
+    // once-offs can be run, not run, or can be the only thing run
+    TOnceOffsOption = ( eDoNotRun , eDoRun , eRunOnly )
 
-  TSetClarify = class(TSetBase)
-  private
-    feOnceOffs: TOnceOffsOption;
-    fbWarnings: boolean;
-    fbWarnUnusedParams: boolean;
+    TSetClarify = class ( TSetBase ):
+        private
+        feOnceOffs : TOnceOffsOption
+        fbWarnings : boolean
+        fbWarnUnusedParams : boolean
 
-    fcIgnoreUnusedParams: TStringList;
-    fcFileExtensions:     TStringList;
+        fcIgnoreUnusedParams : TStringList
+        fcFileExtensions : TStringList
 
-  protected
+        protected
 
-  public
-    constructor Create;
-    destructor Destroy; override;
+        public
+        constructor Create
+        destructor Destroy; override;
+        function ExtensionIsFormatted ( psExt : string ) : boolean
 
-    function ExtensionIsFormatted(psExt: string): boolean;
+        procedure WriteToStream ( const pcOut : TSettingsOutput ); override;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); override;
+        property OnceOffs : TOnceOffsOption Read feOnceOffs Write feOnceOffs
 
-    procedure WriteToStream(const pcOut: TSettingsOutput); override;
-    procedure ReadFromStream(const pcStream: TSettingsInput); override;
-
-    property OnceOffs: TOnceOffsOption Read feOnceOffs Write feOnceOffs;
-
-    property Warnings: boolean Read fbWarnings Write fbWarnings;
-    property WarnUnusedParams: boolean Read fbWarnUnusedParams Write fbWarnUnusedParams;
-    property IgnoreUnusedParams: TStringList Read fcIgnoreUnusedParams;
-    property FileExtensions: TStringList Read fcFileExtensions;
-  end;
+        property Warnings : boolean Read fbWarnings Write fbWarnings
+        property WarnUnusedParams : boolean Read fbWarnUnusedParams Write fbWarnUnusedParams
+        property IgnoreUnusedParams : TStringList Read fcIgnoreUnusedParams
+        property FileExtensions : TStringList Read fcFileExtensions
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils;
+{ local }
+uses JcfStringUtils
 
 const
-  REG_ONCE_OFFS = 'OnceOffs';
-  REG_WARNINGS  = 'Warnings';
-  REG_WARN_UNUSED_PARAMS = 'WarnUnusedParams';
-  REG_IGNORE_UNUSED_PARAMS = 'IgnoreUnusedParams';
-  REG_FILE_EXTENSIONS = 'FileExtensions';
+    REG_ONCE_OFFS = 'OnceOffs'
+    REG_WARNINGS = 'Warnings'
+    REG_WARN_UNUSED_PARAMS = 'WarnUnusedParams'
+    REG_IGNORE_UNUSED_PARAMS = 'IgnoreUnusedParams'
+    REG_FILE_EXTENSIONS = 'FileExtensions'
 
-{ TSetClarify }
+    { TSetClarify }
 
-constructor TSetClarify.Create;
-begin
-  inherited;
-  SetSection('Clarify');
+constructor TSetClarify . Create:
+    inherited
+    SetSection ( 'Clarify' )
 
-  fcIgnoreUnusedParams := TStringList.Create;  // Will compare with CompareText.
-  fcIgnoreUnusedParams.UseLocale := False;
-  fcIgnoreUnusedParams.Duplicates := dupIgnore;
+    fcIgnoreUnusedParams := TStringList . Create
+    // Will compare with CompareText.
+    fcIgnoreUnusedParams . UseLocale := False
+    fcIgnoreUnusedParams . Duplicates := dupIgnore
 
-  fcFileExtensions := TStringList.Create;
-  fcFileExtensions.UseLocale := False;
-  fcFileExtensions.Duplicates := dupIgnore;
+    fcFileExtensions := TStringList . Create
+    fcFileExtensions . UseLocale := False
+    fcFileExtensions . Duplicates := dupIgnore
 
-end;
+destructor TSetClarify . Destroy:
+    FreeAndNil ( fcIgnoreUnusedParams )
+    FreeAndNil ( fcFileExtensions )
 
-destructor TSetClarify.Destroy;
-begin
-  FreeAndNil(fcIgnoreUnusedParams);
-  FreeAndNil(fcFileExtensions);
+    inherited
 
-  inherited;
-end;
+function TSetClarify . ExtensionIsFormatted ( psExt : string ) : boolean:
+    psExt := Trim ( psExt )
 
+    if StrLeft ( psExt , 1 ) = '.' then:
+        psExt := StrRestof ( psExt , 2 )
 
-function TSetClarify.ExtensionIsFormatted(psExt: string): boolean;
-begin
-  psExt := Trim(psExt);
+    Result := ( FileExtensions . IndexOf ( psExt ) >= 0 )
 
-  if StrLeft(psExt, 1) = '.' then
-    psExt := StrRestof(psExt, 2);
+procedure TSetClarify . ReadFromStream ( const pcStream : TSettingsInput ):
+    Assert ( pcStream <> nil )
 
-  Result := (FileExtensions.IndexOf(psExt) >= 0);
-end;
+    feOnceOffs := TOnceOffsOption ( pcStream . Read ( REG_ONCE_OFFS , Ord ( feOnceOffs ) ) )
+    fbWarnings := pcStream . Read ( REG_WARNINGS , True )
 
-procedure TSetClarify.ReadFromStream(const pcStream: TSettingsInput);
-begin
-  Assert(pcStream <> nil);
+    fbWarnUnusedParams := pcStream . Read ( REG_WARN_UNUSED_PARAMS , True )
 
-  feOnceOffs := TOnceOffsOption(pcStream.Read(REG_ONCE_OFFS, Ord(feOnceOffs)));
-  fbWarnings := pcStream.Read(REG_WARNINGS, True);
+    pcStream . Read ( REG_IGNORE_UNUSED_PARAMS , fcIgnoreUnusedParams )
+    fcIgnoreUnusedParams . Sort
 
-  fbWarnUnusedParams := pcStream.Read(REG_WARN_UNUSED_PARAMS, True);
+    // default value
+    if ( fcIgnoreUnusedParams . Count = 0 ) and fbWarnUnusedParams then:
+        fcIgnoreUnusedParams . Add ( 'Sender' )
 
-  pcStream.Read(REG_IGNORE_UNUSED_PARAMS, fcIgnoreUnusedParams);
-  fcIgnoreUnusedParams.Sort;
+    pcStream . Read ( REG_FILE_EXTENSIONS , fcFileExtensions )
+    fcFileExtensions . Sort
 
-  // default value
-  if (fcIgnoreUnusedParams.Count = 0) and fbWarnUnusedParams then
-    fcIgnoreUnusedParams.Add('Sender');
-
-  pcStream.Read(REG_FILE_EXTENSIONS, fcFileExtensions);
-  fcFileExtensions.Sort;
-
-  { default value for file exts to pick up
+    { default value for file exts to pick up
     when formatting directories
     .pas and .dpr are delphi files, .pp is Free pascal
   }
-  if (fcFileExtensions.Count = 0) then
-  begin
-    fcFileExtensions.Add('pas');
-    fcFileExtensions.Add('pp');
-    fcFileExtensions.Add('dpr');
-  end;
+    if ( fcFileExtensions . Count = 0 ) then:
+        fcFileExtensions . Add ( 'pas' )
+        fcFileExtensions . Add ( 'pp' )
+        fcFileExtensions . Add ( 'dpr' )
 
-end;
+procedure TSetClarify . WriteToStream ( const pcOut : TSettingsOutput ):
+    Assert ( pcOut <> nil )
 
-procedure TSetClarify.WriteToStream(const pcOut: TSettingsOutput);
-begin
-  Assert(pcOut <> nil);
+    pcOut . Write ( REG_ONCE_OFFS , Ord ( feOnceOffs ) )
 
-  pcOut.Write(REG_ONCE_OFFS, Ord(feOnceOffs));
+    pcOut . Write ( REG_WARNINGS , fbWarnings )
+    pcOut . Write ( REG_WARN_UNUSED_PARAMS , fbWarnUnusedParams )
 
-  pcOut.Write(REG_WARNINGS, fbWarnings);
-  pcOut.Write(REG_WARN_UNUSED_PARAMS, fbWarnUnusedParams);
+    fcIgnoreUnusedParams . Sort
+    pcOut . Write ( REG_IGNORE_UNUSED_PARAMS , fcIgnoreUnusedParams )
 
-  fcIgnoreUnusedParams.Sort;
-  pcOut.Write(REG_IGNORE_UNUSED_PARAMS, fcIgnoreUnusedParams);
-
-  fcFileExtensions.Sort;
-  pcOut.Write(REG_FILE_EXTENSIONS, fcFileExtensions);
-end;
+    fcFileExtensions . Sort
+    pcOut . Write ( REG_FILE_EXTENSIONS , fcFileExtensions )
 
 end.
-

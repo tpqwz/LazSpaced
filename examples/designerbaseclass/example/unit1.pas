@@ -17,34 +17,31 @@
     When you open the designer, you can see the property 'DemoProperty' in the
     Object Inspector. This property ws inherited from TMyComponentClass.
 }
-unit Unit1;
+unit Unit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs,
-  CustomComponentClass;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , CustomComponentClass
 
 type
 
-  { TMyComponent1 }
+    { TMyComponent1 }
 
-  TMyComponent1 = class(TMyComponentClass)
-    OpenDialog1: TOpenDialog;
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TMyComponent1 = class ( TMyComponentClass ):
+        OpenDialog1 : TOpenDialog
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  MyComponent1: TMyComponent1;
+    MyComponent1 : TMyComponent1
 
 implementation
 
 {$R unit1.lfm}
 
 end.
-

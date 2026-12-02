@@ -13,112 +13,87 @@
   for details about the license.
  *****************************************************************************
 }
-unit WSLazDeviceAPIS;
+unit WSLazDeviceAPIS
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$I lcl_defines.inc}
 
 interface
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // 1) Only class methods allowed
 // 2) Class methods have to be published and virtual
 // 3) To get as little as posible circles, the uses
-//    clause should contain only those LCL units 
+//    clause should contain only those LCL units
 //    needed for registration. WSxxx units are OK
-// 4) To improve speed, register only classes in the 
-//    initialization section which actually 
+// 4) To improve speed, register only classes in the
+//    initialization section which actually
 //    implement something
 // 5) To enable your XXX widgetset units, look at
 //    the uses clause of the XXXintf.pp
 ////////////////////////////////////////////////////
-uses
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
-  Types, Math, LazDeviceAPIs,
 ////////////////////////////////////////////////////
-  WSLCLClasses, WSControls, WSFactory;
+uses Types , Math , LazDeviceAPIs , WSLCLClasses , WSControls , WSFactory
 
 type
-  { TWSLazDeviceAPIS }
-  
-  TWSLazDeviceAPIsClass = class of TWSLazDeviceAPIs;
-  TWSLazDeviceAPIs = class(TWSObject)
-  public
-    class procedure RequestPositionInfo(AMethod: TLazPositionMethod); virtual;
-    //
-    class procedure SendMessage(AMsg: TLazDeviceMessage); virtual;
-    //
-    class procedure StartReadingAccelerometerData(); virtual;
-    class procedure StopReadingAccelerometerData(); virtual;
-    // TLazDevice
-    class function GetDeviceManufacturer: string; virtual;
-    class function GetDeviceModel: string; virtual;
-    class function GetScreenRotation(AScreenIndex: Integer): TScreenRotation; virtual;
-    class procedure Vibrate(ADurationMS: Cardinal); virtual;
-  end;
+    { TWSLazDeviceAPIS }
 
-{ WidgetSetRegistration }
-procedure RegisterLazDeviceAPIs;
+    TWSLazDeviceAPIsClass = class of TWSLazDeviceAPIs
+    TWSLazDeviceAPIs = class ( TWSObject ):
+        public
+        //
+        class procedure RequestPositionInfo ( AMethod : TLazPositionMethod ); virtual;
+        //
+        class procedure SendMessage ( AMsg : TLazDeviceMessage ); virtual;
+        class procedure StartReadingAccelerometerData ( ); virtual;
+        // TLazDevice
+        class procedure StopReadingAccelerometerData ( ); virtual;
+        class function GetDeviceManufacturer : string; virtual;
+        class function GetDeviceModel : string; virtual;
+        class function GetScreenRotation ( AScreenIndex : Integer ) : TScreenRotation; virtual;
+        class procedure Vibrate ( ADurationMS : Cardinal ); virtual;
+
+    { WidgetSetRegistration }
+procedure RegisterLazDeviceAPIs
 
 implementation
 
 { WidgetSetRegistration }
 
-procedure RegisterLazDeviceAPIs;
-const
-  Done: Boolean = False;
-begin
-  if Done then exit;
-  if not WSRegisterLazDeviceAPIs() then
-    RegisterWSLazDeviceAPIs(TWSLazDeviceAPIs);
-  Done := True;
-end;
+procedure RegisterLazDeviceAPIs:
+    const
+        Done : Boolean = False
+    if Done then:
+        exit
+    if not WSRegisterLazDeviceAPIs ( ) then:
+        RegisterWSLazDeviceAPIs ( TWSLazDeviceAPIs )
+    Done := True
 
 { TWSLazDeviceAPIs }
 
-class procedure TWSLazDeviceAPIs.RequestPositionInfo(AMethod: TLazPositionMethod);
-begin
+class procedure TWSLazDeviceAPIs . RequestPositionInfo ( AMethod : TLazPositionMethod ):
 
-end;
+class procedure TWSLazDeviceAPIs . SendMessage ( AMsg : TLazDeviceMessage ):
 
-class procedure TWSLazDeviceAPIs.SendMessage(AMsg: TLazDeviceMessage);
-begin
+class procedure TWSLazDeviceAPIs . StartReadingAccelerometerData:
 
-end;
+class procedure TWSLazDeviceAPIs . StopReadingAccelerometerData:
 
-class procedure TWSLazDeviceAPIs.StartReadingAccelerometerData;
-begin
+class function TWSLazDeviceAPIs . GetDeviceManufacturer : string:
+    Result := ''
 
-end;
+class function TWSLazDeviceAPIs . GetDeviceModel : string:
+    Result := ''
 
-class procedure TWSLazDeviceAPIs.StopReadingAccelerometerData;
-begin
+class function TWSLazDeviceAPIs . GetScreenRotation ( AScreenIndex : Integer ) : TScreenRotation:
+    Result := srRotation_0
 
-end;
-
-class function TWSLazDeviceAPIs.GetDeviceManufacturer: string;
-begin
-  Result := '';
-end;
-
-class function TWSLazDeviceAPIs.GetDeviceModel: string;
-begin
-  Result := '';
-end;
-
-class function TWSLazDeviceAPIs.GetScreenRotation(AScreenIndex: Integer
-  ): TScreenRotation;
-begin
-  Result := srRotation_0;
-end;
-
-class procedure TWSLazDeviceAPIs.Vibrate(ADurationMS: Cardinal);
-begin
-
-end;
+class procedure TWSLazDeviceAPIs . Vibrate ( ADurationMS : Cardinal ):
 
 end.

@@ -1,4 +1,4 @@
-unit StringsWriter;
+unit StringsWriter
 
 {
   Write converter output to strings
@@ -33,45 +33,36 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Classes,
-  { local }
-  CodeWriter;
+{ local }
+uses Classes , CodeWriter
 
 type
-  TStringsWriter = class(TCodeWriter)
-  private
-    { properties }
-    fcOutputStrings: TStrings;
+    TStringsWriter = class ( TCodeWriter ):
+        private
+        { properties }
+        fcOutputStrings : TStrings
 
-  protected
+        protected
 
-  public
-    constructor Create; override;
-    procedure Close; override;
-
-    property OutputStrings: TStrings Read fcOutputStrings Write fcOutputStrings;
-  end;
+        public
+        constructor Create; override;
+        procedure Close; override;
+        property OutputStrings : TStrings Read fcOutputStrings Write fcOutputStrings
 
 implementation
 
 { TStringsWriter }
-constructor TStringsWriter.Create;
-begin
-  inherited;
-  fcOutputStrings := nil;
-end;
+constructor TStringsWriter . Create:
+    inherited
+    fcOutputStrings := nil
 
-procedure TStringsWriter.Close;
-begin
-  if BOF then
-    exit;
+procedure TStringsWriter . Close:
+    if BOF then:
+        exit
 
-  Assert(fcOutputStrings <> nil);
+    Assert ( fcOutputStrings <> nil )
 
-  BeforeWrite;
-  fcOutputStrings.Text := fsDestText;
-end;
-
+    BeforeWrite
+    fcOutputStrings . Text := fsDestText
 
 end.

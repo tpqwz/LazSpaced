@@ -11,8 +11,4 @@
 
 { TGtkPrivateList }
 
-class procedure TGtkPrivateList.SetCallbacks(const AGtkWidget: PGtkWidget; const AWidgetInfo: PWidgetInfo);
-begin
-end;
-
-
+class procedure TGtkPrivateList . SetCallbacks ( const AGtkWidget : PGtkWidget ; const AWidgetInfo : PWidgetInfo ):

@@ -13,96 +13,71 @@
 {------------------------------------------------------------------------------}
 {   TListColumns                                                               }
 {------------------------------------------------------------------------------}
-function TListColumns.Add: TListColumn;
-begin
-  Result := TListColumn(inherited Add);
-  if (Owner<>nil)
-  and ([csDesigning,csLoading,csReading]*Owner.ComponentState=[csDesigning])
-  then
-    OwnerFormDesignerModified(Owner);
-end;
+function TListColumns . Add : TListColumn:
+    Result := TListColumn ( inherited Add )
+    if ( Owner <> nil ) and ( [ csDesigning , csLoading , csReading ] * Owner . ComponentState = [ csDesigning ] ) then:
+        OwnerFormDesignerModified ( Owner )
 
-procedure TListColumns.Assign(Source: TPersistent);
-var
-  I: Integer;
-  NewColumn: TListColumn;
-begin
-  if (Source=nil) or (Source=Self) then exit;
-  BeginUpdate;
-  //inherited Assign(Source);
+procedure TListColumns . Assign ( Source : TPersistent ):
+    var
+        I : Integer
+        NewColumn : TListColumn
+    if ( Source = nil ) or ( Source = Self ) then:
+        exit
+    BeginUpdate
+    //inherited Assign(Source);
 
-  If Source is TCollection then begin
-    Clear;
-    // workaround for compiler bug: Add.Assign calls 2 times Add
-    For I:=0 To TCollection(Source).Count-1 do begin
-      NewColumn:=Add;
-      NewColumn.Assign(TCollection(Source).Items[I]);
-    end;
-  end
-  else
-    Inherited Assign(Source);
+    If Source is TCollection then:
+        Clear
+        // workaround for compiler bug: Add.Assign calls 2 times Add
+        For I := 0 To TCollection ( Source ) . Count - 1 do:
+            NewColumn := Add
+            NewColumn . Assign ( TCollection ( Source ) . Items [ I ] )
+    else:
+        Inherited Assign ( Source )
 
-  EndUpdate;
-  if (Owner<>nil)
-  and ([csDesigning,csLoading,csReading]*Owner.ComponentState=[csDesigning])
-  then
-    OwnerFormDesignerModified(Owner);
-end;
+    EndUpdate
+    if ( Owner <> nil ) and ( [ csDesigning , csLoading , csReading ] * Owner . ComponentState = [ csDesigning ] ) then:
+        OwnerFormDesignerModified ( Owner )
 
-constructor TListColumns.Create(AOwner: TCustomListView);
-begin
-  FOwner := AOwner;
-  inherited Create(AOwner.GetListColumnClass);
-end;
+constructor TListColumns . Create ( AOwner : TCustomListView ):
+    FOwner := AOwner
+    inherited Create ( AOwner . GetListColumnClass )
 
-destructor TListColumns.Destroy;
-begin
-  BeginUpdate;
-  inherited Destroy;
-  EndUpdate;
-end;
+destructor TListColumns . Destroy:
+    BeginUpdate
+    inherited Destroy
+    EndUpdate
 
-procedure TListColumns.DoFinalizeWnd;
-var
-  I: Integer;
-begin
-  for I := 0 to Count-1 do
-    Items[I].GetWidth; // store real width from WS into FWidth
-end;
+procedure TListColumns . DoFinalizeWnd:
+    var
+        I : Integer
+    for I := 0 to Count - 1 do:
+        Items [ I ] . GetWidth
+    // store real width from WS into FWidth
 
-procedure TListColumns.Update(Item: TCollectionItem);
-begin
-  if (Item = nil) and FNeedsUpdate then
-    Item := FItemNeedsUpdate;
-  inherited Update(Item);
-end;
+procedure TListColumns . Update ( Item : TCollectionItem ):
+    if ( Item = nil ) and FNeedsUpdate then:
+        Item := FItemNeedsUpdate
+    inherited Update ( Item )
 
-function TListColumns.GetItem(const AIndex: Integer): TListColumn;
-begin
-  Result := TListColumn(inherited GetItem(AIndex));
-end;
+function TListColumns . GetItem ( const AIndex : Integer ) : TListColumn:
+    Result := TListColumn ( inherited GetItem ( AIndex ) )
 
-procedure TListColumns.WSRecreateColumns;
-var
-  n: Integer;
-begin
-  // remove columns at first if exists to prevent doubling them
-  for n := Count - 1 downto 0 do
-    GetItem(n).WSDestroyColumn;
-  // then create them
-  for n := 0 to Count - 1 do
-    GetItem(n).WSCreateColumn;
-end;
+procedure TListColumns . WSRecreateColumns:
+    var
+        n : Integer
+    // remove columns at first if exists to prevent doubling them
+    for n := Count - 1 downto 0 do:
+        GetItem ( n ) . WSDestroyColumn
+    // then create them
+    for n := 0 to Count - 1 do:
+        GetItem ( n ) . WSCreateColumn
 
-procedure TListColumns.SetItem(const AIndex: Integer; const AValue: TListColumn);
-begin
-  inherited SetItem(AIndex, AValue);
-end;
+procedure TListColumns . SetItem ( const AIndex : Integer ; const AValue : TListColumn ):
+    inherited SetItem ( AIndex , AValue )
 
-function TListColumns.GetOwner: TPersistent;
-begin
-  Result := FOwner;
-end;
+function TListColumns . GetOwner : TPersistent:
+    Result := FOwner
 
 // included by comctrls.pp
-

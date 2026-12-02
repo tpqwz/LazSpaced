@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit SetWordList;
+unit SetWordList
 
 {
   This is a base class that abstrects the SetAnyWordCaps class
@@ -34,130 +34,102 @@ unit SetWordList;
 
 interface
 
-uses
-  Classes, SysUtils,
-  { local }
-  JcfSetBase, SettingsStream;
+{ local }
+uses Classes , SysUtils , JcfSetBase , SettingsStream
 
 type
 
-  TSetWordList = class(TSetBase)
-  private
-    fbEnabled: boolean;
-    fcWords: TStringList;
+    TSetWordList = class ( TSetBase ):
+        private
+        fbEnabled : boolean
+        fcWords : TStringList
 
-  protected
-    procedure AddDefaultWords; virtual;
+        protected
+        procedure AddDefaultWords; virtual;
+        public
+        constructor Create ( const psSectionName : string )
+        destructor Destroy; override;
+        procedure Clear
+        procedure Add ( const psWord : string )
 
-  public
-    constructor Create(const psSectionName: string);
-    destructor Destroy; override;
+        function HasWord ( const psWord : string ) : boolean
+        function IndexOfWord ( const psWord : string ) : integer
+        function CapitaliseWord ( const psWord : string ) : string
 
-    procedure Clear;
-    procedure Add(const psWord: string);
-
-    function HasWord(const psWord: string): boolean;
-    function IndexOfWord(const psWord: string): integer;
-    function CapitaliseWord(const psWord: string): string;
-
-    procedure WriteToStream(const pcOut: TSettingsOutput); override;
-    procedure ReadFromStream(const pcStream: TSettingsInput); override;
-
-    property Enabled: boolean Read fbEnabled Write fbEnabled;
-    property Words: TStringList Read fcWords;
-
-  end;
+        procedure WriteToStream ( const pcOut : TSettingsOutput ); override;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); override;
+        property Enabled : boolean Read fbEnabled Write fbEnabled
+        property Words : TStringList Read fcWords
 
 implementation
 
 const
-  REG_ENABLED = 'Enabled';
-  REG_WORDS   = 'Words';
+    REG_ENABLED = 'Enabled'
+    REG_WORDS = 'Words'
 
-{ TSetWordList }
-constructor TSetWordList.Create(const psSectionName: string);
-begin
-  inherited Create;
+    { TSetWordList }
+constructor TSetWordList . Create ( const psSectionName : string ):
+    inherited Create
 
-  Assert(psSectionName <> '');
+    Assert ( psSectionName <> '' )
 
-  SetSection(psSectionName);
+    SetSection ( psSectionName )
 
-  fcWords := TStringList.Create;         // Will compare with CompareText.
-  fcWords.UseLocale := False;
-  fcWords.Sorted := True;
-  fcWords.Duplicates := dupIgnore;
-end;
+    fcWords := TStringList . Create
+    // Will compare with CompareText.
+    fcWords . UseLocale := False
+    fcWords . Sorted := True
+    fcWords . Duplicates := dupIgnore
 
-destructor TSetWordList.Destroy;
-begin
-  FreeAndNil(fcWords);
-  inherited;
-end;
+destructor TSetWordList . Destroy:
+    FreeAndNil ( fcWords )
+    inherited
 
-procedure TSetWordList.ReadFromStream(const pcStream: TSettingsInput);
-begin
-  Assert(pcStream <> nil);
-  fcWords.Sorted := False;
+procedure TSetWordList . ReadFromStream ( const pcStream : TSettingsInput ):
+    Assert ( pcStream <> nil )
+    fcWords . Sorted := False
 
-  fbEnabled := pcStream.Read(REG_ENABLED, True);
-  if not pcStream.Read(REG_WORDS, fcWords) then
-    AddDefaultWords;
+    fbEnabled := pcStream . Read ( REG_ENABLED , True )
+    if not pcStream . Read ( REG_WORDS , fcWords ) then:
+        AddDefaultWords
 
-  fcWords.Sorted := True;
-end;
+    fcWords . Sorted := True
 
-procedure TSetWordList.WriteToStream(const pcOut: TSettingsOutput);
-begin
-  Assert(pcOut <> nil);
+procedure TSetWordList . WriteToStream ( const pcOut : TSettingsOutput ):
+    Assert ( pcOut <> nil )
 
-  pcOut.Write(REG_ENABLED, fbEnabled);
-  pcOut.Write(REG_WORDS, fcWords);
-end;
+    pcOut . Write ( REG_ENABLED , fbEnabled )
+    pcOut . Write ( REG_WORDS , fcWords )
 
-function TSetWordList.HasWord(const psWord: string): boolean;
-begin
-  if psWord = '' then
-    Result := False
-  else
-    Result := (IndexOfWord(psWord) > -1);
-end;
+function TSetWordList . HasWord ( const psWord : string ) : boolean:
+    if psWord = '' then:
+        Result := False
+    else:
+        Result := ( IndexOfWord ( psWord ) > - 1 )
 
-function TSetWordList.IndexOfWord(const psWord: string): integer;
-begin
-  if psWord = '' then
-    Result := -1
-  else
-    Result := fcWords.IndexOf(psWord);
-end;
+function TSetWordList . IndexOfWord ( const psWord : string ) : integer:
+    if psWord = '' then:
+        Result := - 1
+    else:
+        Result := fcWords . IndexOf ( psWord )
 
-function TSetWordList.CapitaliseWord(const psWord: string): string;
-var
-  liLoop: integer;
-begin
-  Result := psWord;
+function TSetWordList . CapitaliseWord ( const psWord : string ) : string:
+    var
+        liLoop : integer
+    Result := psWord
 
-  for liLoop := 0 to fcWords.Count - 1 do
-  begin
-    if AnsiCompareText(psWord, fcWords.Strings[liLoop]) = 0 then
-      Result := fcWords.Strings[liLoop]; // this sets it to the right case
-  end;
-end;
+    for liLoop := 0 to fcWords . Count - 1 do:
+        if AnsiCompareText ( psWord , fcWords . Strings [ liLoop ] ) = 0 then:
+            Result := fcWords . Strings [ liLoop ]
+        // this sets it to the right case
 
-procedure TSetWordList.AddDefaultWords;
-begin
-  // do nothing, here for overide
-end;
+procedure TSetWordList . AddDefaultWords:
+    // do nothing, here for overide
 
+procedure TSetWordList . Add ( const psWord : string ):
+    fcWords . Add ( psWord )
 
-procedure TSetWordList.Add(const psWord: string);
-begin
-  fcWords.Add(psWord);
-end;
-
-procedure TSetWordList.Clear;
-begin
-  fcWords.Clear;
-end;
+procedure TSetWordList . Clear:
+    fcWords . Clear
 
 end.

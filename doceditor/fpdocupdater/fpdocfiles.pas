@@ -20,1271 +20,1011 @@
 
   Author: Tom Gregorovic
 }
-unit FPDocFiles;
+unit FPDocFiles
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Contnrs,
-  // LazUtils
-  FileUtil, DOM, XMLWrite, XMLRead, LazUtf8, LazLoggerBase;
-  
+// LazUtils
+uses Classes , SysUtils , Contnrs , FileUtil , DOM , XMLWrite , XMLRead , LazUtf8 , LazLoggerBase
+
 type
-  TFPDocInfo = record
-    Packages: Integer;
-    Modules: Integer;
-    Topics: Integer;
-    Elements: Integer;
-    ElementsNonEmpty: Integer;
-    Shorts: Integer;
-    Descriptions: Integer;
-    Errors: Integer;
-    SeeAlsos: Integer;
-    Examples: Integer;
-  end;
+    TFPDocInfo = record:
+        Packages : Integer
+        Modules : Integer
+        Topics : Integer
+        Elements : Integer
+        ElementsNonEmpty : Integer
+        Shorts : Integer
+        Descriptions : Integer
+        Errors : Integer
+        SeeAlsos : Integer
+        Examples : Integer
 
 const
-  EmptyFPDocInfo: TFPDocInfo = (
-    Packages: 0;
-    Modules: 0;
-    Topics: 0;
-    Elements: 0;
-    ElementsNonEmpty: 0;
-    Shorts: 0;
-    Descriptions: 0;
-    Errors: 0;
-    SeeAlsos: 0;
-    Examples: 0;
-    );
-  
+    EmptyFPDocInfo : TFPDocInfo = ( Packages : 0 ; Modules : 0 ; Topics : 0 ; Elements : 0 ; ElementsNonEmpty : 0 ; Shorts : 0 ; Descriptions : 0 ; Errors : 0 ; SeeAlsos : 0 ; Examples : 0 ; )
+
 type
-  TUniqueName = record
-    Name: String;
-    Indexes: Array of Integer;
-    NonEmptyCount: Integer;
-  end;
+    TUniqueName = record:
+        Name : String
+        Indexes : Array of Integer
+        NonEmptyCount : Integer
 
-  TUniqueNameArray = Array of TUniqueName;
-  
-  TFPDocNode = class;
+    TUniqueNameArray = Array of TUniqueName
 
-  { TFPDocItem }
+    TFPDocNode = class
 
-  TFPDocItem = class
-  private
-    FParent: TFPDocItem;
-    FModified: Boolean;
-  public
-    constructor Create(const AParent: TFPDocItem);
-    function GetInfo: TFPDocInfo; virtual; abstract;
-    
-    procedure Modify; virtual;
-    procedure Reset; virtual;
-    function AddNode(const AName: String): TFPDocNode; virtual; abstract;
-    function InsertNode(Index: Integer; const AName: String): TFPDocNode; virtual; abstract;
-    procedure DeleteNode(ANode: TFPDocNode); virtual; abstract;
-    procedure RenameNode(ANode: TFPDocNode; const AName: String); virtual; abstract;
-  public
-    property Modified: Boolean read FModified write FModified;
-    property Parent: TFPDocItem read FParent;
-  end;
+    { TFPDocItem }
 
-  { TFPDocNode }
+    TFPDocItem = class:
+        private
+        FParent : TFPDocItem
+        FModified : Boolean
+        public
+        constructor Create ( const AParent : TFPDocItem )
+        function GetInfo : TFPDocInfo; virtual; abstract;
+        procedure Modify; virtual;
+        procedure Reset; virtual;
+        function AddNode ( const AName : String ) : TFPDocNode; virtual; abstract;
+        function InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode; virtual; abstract;
+        procedure DeleteNode ( ANode : TFPDocNode ); virtual; abstract;
+        procedure RenameNode ( ANode : TFPDocNode ; const AName : String ); virtual; abstract;
+        public
+        property Modified : Boolean read FModified write FModified
+        property Parent : TFPDocItem read FParent
 
-  TFPDocNodeClass = class of TFPDocNode;
-  TFPDocNode = class(TFPDocItem)
-  private
-    FName: String;
-    FDOMNode: TDOMNode;
-    function GetDOMNodeValue(const AName: String): String;
-    function GetDescription: String;
-    function GetShort: String;
-    procedure SetDOMNodeValue(const AName, AValue: String);
-    procedure SetDescription(const AValue: String);
-    procedure SetShort(const AValue: String);
-  protected
-    function InsertDOMNode(const AName: String; const ADOMNode: TDOMNode): TDOMNode; virtual;
-    function GetEmpty: Boolean; virtual;
-  public
-    constructor Create(const AParent: TFPDocItem; const ADOMNode: TDOMNode);
-    procedure Assign(ASource: TFPDocNode);
-    function GetInfo: TFPDocInfo; override;
-    
-    procedure Rename(const S: String);
-    procedure Delete;
-  public
-    property Name: String read FName;
-    property Description: String read GetDescription write SetDescription;
-    property Short: String read GetShort write SetShort;
-    property Empty: Boolean read GetEmpty;
-  end;
+    { TFPDocNode }
 
-  { TFPDocElement }
+    TFPDocNodeClass = class of TFPDocNode
+    TFPDocNode = class ( TFPDocItem ):
+        private
+        FName : String
+        FDOMNode : TDOMNode
+        function GetDOMNodeValue ( const AName : String ) : String
+        function GetDescription : String
+        function GetShort : String
+        procedure SetDOMNodeValue ( const AName , AValue : String )
+        procedure SetDescription ( const AValue : String )
+        procedure SetShort ( const AValue : String )
+        protected
+        function InsertDOMNode ( const AName : String ; const ADOMNode : TDOMNode ) : TDOMNode; virtual;
+        function GetEmpty : Boolean; virtual;
+        public
+        constructor Create ( const AParent : TFPDocItem ; const ADOMNode : TDOMNode )
+        procedure Assign ( ASource : TFPDocNode )
+        function GetInfo : TFPDocInfo; override;
+        procedure Rename ( const S : String )
+        procedure Delete
+        public
+        property Name : String read FName
+        property Description : String read GetDescription write SetDescription
+        property Short : String read GetShort write SetShort
+        property Empty : Boolean read GetEmpty
 
-  TFPDocElement = class(TFPDocNode)
-  private
-    FExamples: TList;
-    function GetErrors: String;
-    function GetExample(Index: Integer): String;
-    function GetExamplesCount: Integer;
-    function GetSeeAlso: String;
-    procedure SetErrors(const AValue: String);
-    procedure SetExample(Index: Integer; const AValue: String);
-    procedure SetSeeAlso(const AValue: String);
-  protected
-    function GetEmpty: Boolean; override;
-  public
-    constructor Create(const AParent: TFPDocItem; const ADOMNode: TDOMNode);
-    destructor Destroy; override;
+    { TFPDocElement }
 
-    procedure Assign(ASource: TFPDocElement);
-    function GetInfo: TFPDocInfo; override;
-    
-    procedure ParseExamples; virtual;
-    
-    function AddExample(const AFileName: String): Integer; virtual;
-    function InsertExample(Index: Integer; const AFileName: String): Integer; virtual;
-    procedure DeleteExample(Index: Integer); virtual;
+    TFPDocElement = class ( TFPDocNode ):
+        private
+        FExamples : TList
+        function GetErrors : String
+        function GetExample ( Index : Integer ) : String
+        function GetExamplesCount : Integer
+        function GetSeeAlso : String
+        procedure SetErrors ( const AValue : String )
+        procedure SetExample ( Index : Integer ; const AValue : String )
+        procedure SetSeeAlso ( const AValue : String )
+        protected
+        function GetEmpty : Boolean; override;
+        public
+        constructor Create ( const AParent : TFPDocItem ; const ADOMNode : TDOMNode )
+        destructor Destroy; override;
+        procedure Assign ( ASource : TFPDocElement )
+        function GetInfo : TFPDocInfo; override;
+        procedure ParseExamples; virtual;
+        function AddExample ( const AFileName : String ) : Integer; virtual;
+        function InsertExample ( Index : Integer ; const AFileName : String ) : Integer; virtual;
+        procedure DeleteExample ( Index : Integer ); virtual;
+        function AddNode ( const AName : String ) : TFPDocNode; override;
+        procedure DeleteNode ( ANode : TFPDocNode ); override;
+        function InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode; override;
+        procedure RenameNode ( ANode : TFPDocNode ; const AName : String ); override;
+        public
+        property Errors : String read GetErrors write SetErrors
+        property SeeAlso : String read GetSeeAlso write SetSeeAlso
+        property Examples [ Index : Integer ] : String read GetExample write SetExample
+        property ExamplesCount : Integer read GetExamplesCount
 
-    function AddNode(const AName: String): TFPDocNode; override;
-    procedure DeleteNode(ANode: TFPDocNode); override;
-    function InsertNode(Index: Integer; const AName: String): TFPDocNode;
-      override;
-    procedure RenameNode(ANode: TFPDocNode; const AName: String); override;
-  public
-    property Errors: String read GetErrors write SetErrors;
-    property SeeAlso: String read GetSeeAlso write SetSeeAlso;
-    property Examples[Index: Integer]: String read GetExample write SetExample;
-    property ExamplesCount: Integer read GetExamplesCount;
-  end;
-  
-  { TFPDocTopic }
+    { TFPDocTopic }
 
-  TFPDocTopic = class(TFPDocNode)
-  private
-    FTopics: TObjectList;
-    function GetTopicsCount: Integer;
-    function GetTopic(Index: Integer): TFPDocTopic;
-  public
-    constructor Create(const AParent: TFPDocItem; const ADOMNode: TDOMNode);
-    destructor Destroy; override;
+    TFPDocTopic = class ( TFPDocNode ):
+        private
+        FTopics : TObjectList
+        function GetTopicsCount : Integer
+        function GetTopic ( Index : Integer ) : TFPDocTopic
+        public
+        constructor Create ( const AParent : TFPDocItem ; const ADOMNode : TDOMNode )
+        destructor Destroy; override;
+        procedure ParseTopics; virtual;
+        procedure AddTopic ( const ATopic : TFPDocTopic )
+        procedure Assign ( ASource : TFPDocTopic )
+        function GetInfo : TFPDocInfo; override;
+        procedure Reset; override;
+        function AddTopic ( const AName : String ) : TFPDocTopic; virtual;
+        function InsertTopic ( Index : Integer ; const AName : String ) : TFPDocTopic; virtual;
+        procedure DeleteNode ( ANode : TFPDocNode ); override;
+        procedure RenameNode ( ANode : TFPDocNode ; const AName : String ); override;
+        public
+        function AddNode ( const AName : String ) : TFPDocNode; override;
+        function InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode; override;
+        property Topics [ Index : Integer ] : TFPDocTopic read GetTopic
+        property TopicsCount : Integer read GetTopicsCount
 
-    procedure ParseTopics; virtual;
-    procedure AddTopic(const ATopic: TFPDocTopic);
-    procedure Assign(ASource: TFPDocTopic);
-    function GetInfo: TFPDocInfo; override;
-    
-    procedure Reset; override;
-    
-    function AddTopic(const AName: String): TFPDocTopic; virtual;
-    function InsertTopic(Index: Integer; const AName: String): TFPDocTopic; virtual;
-    procedure DeleteNode(ANode: TFPDocNode); override;
-    procedure RenameNode(ANode: TFPDocNode; const AName: String); override;
-  public
-    function AddNode(const AName: String): TFPDocNode; override;
-    function InsertNode(Index: Integer; const AName: String): TFPDocNode;
-      override;
-    property Topics[Index: Integer]: TFPDocTopic read GetTopic;
-    property TopicsCount: Integer read GetTopicsCount;
-  end;
-  
-  { TFPDocNodeWithList }
+    { TFPDocNodeWithList }
 
-  TFPDocNodeWithList = class(TFPDocTopic)
-  private
-    FNodes: TObjectList;
-    FNames: TStringList;
-    function GetCount: Integer;
-    function GetNode(Index: Integer): TFPDocNode;
-    function GetNodeByName(const Index: String): TFPDocNode;
-  public
-    constructor Create(const AParent: TFPDocItem; const ADOMNode: TDOMNode);
-    destructor Destroy; override;
-    procedure ParseNodes; virtual; abstract;
-    
-    procedure Reset; override;
-    function GetUniqueNames: TUniqueNameArray;
-        
-    function AddNode(const AName: String): TFPDocNode; override;
-    procedure DeleteNode(ANode: TFPDocNode); override;
-    procedure RenameNode(ANode: TFPDocNode; const AName: String); override;
-  public
-    property Nodes[Index: Integer]: TFPDocNode read GetNode;
-    property NodesByName[const Index: String]: TFPDocNode read GetNodeByName;
-    property Count: Integer read GetCount;
-    property Names: TStringList read FNames;
-  end;
-  
-  { TFPDocModule }
+    TFPDocNodeWithList = class ( TFPDocTopic ):
+        private
+        FNodes : TObjectList
+        FNames : TStringList
+        function GetCount : Integer
+        function GetNode ( Index : Integer ) : TFPDocNode
+        function GetNodeByName ( const Index : String ) : TFPDocNode
+        public
+        constructor Create ( const AParent : TFPDocItem ; const ADOMNode : TDOMNode )
+        destructor Destroy; override;
+        procedure ParseNodes; virtual; abstract;
+        procedure Reset; override;
+        function GetUniqueNames : TUniqueNameArray
 
-  TFPDocModule = class(TFPDocNodeWithList)
-  private
-    function GetElement(Index: Integer): TFPDocElement;
-    function GetElementByName(const Index: String): TFPDocElement;
-  public
-    function GetInfo: TFPDocInfo; override;
-    procedure ParseNodes; override;
-    
-    function InsertNode(Index: Integer; const AName: String): TFPDocNode; override;
-  public
-    property Elements[Index: Integer]: TFPDocElement read GetElement;
-    property ElementsByName[const Index: String]: TFPDocElement read GetElementByName;
-  end;
-  
-  { TFPDocPackage }
+        function AddNode ( const AName : String ) : TFPDocNode; override;
+        procedure DeleteNode ( ANode : TFPDocNode ); override;
+        procedure RenameNode ( ANode : TFPDocNode ; const AName : String ); override;
+        public
+        property Nodes [ Index : Integer ] : TFPDocNode read GetNode
+        property NodesByName [ const Index : String ] : TFPDocNode read GetNodeByName
+        property Count : Integer read GetCount
+        property Names : TStringList read FNames
 
-  TFPDocPackage = class(TFPDocNodeWithList)
-  private
-    function GetModule(Index: Integer): TFPDocModule;
-    function GetModuleByName(const Index: String): TFPDocModule;
-  public
-    function GetInfo: TFPDocInfo; override;
-    procedure ParseNodes; override;
-    
-    function InsertNode(Index: Integer; const AName: String): TFPDocNode; override;
-  public
-    property Modules[Index: Integer]: TFPDocModule read GetModule;
-    property ModulesByName[const Index: String]: TFPDocModule read GetModuleByName;
-  end;
-  
-  TMoveElementEvent = procedure (const SrcPackage: TFPDocPackage;
-    const SrcModule: TFPDocModule; const Src: TFPDocElement;
-    const DestList: TStrings; var Dest: Integer) of object;
-  
-  { TFPDocFile }
+    { TFPDocModule }
 
-  TFPDocFile = class(TFPDocNodeWithList)
-  private
-    FDocument: TXMLDocument;
-    function GetPackage(Index: Integer): TFPDocPackage;
-    function GetPackageByName(const Index: String): TFPDocPackage;
-  public
-    constructor Create(const FileName: String);
-    constructor Create(Stream: TStream);
-    destructor Destroy; override;
-    
-    procedure ParseNodes; override;
-    
-    procedure SaveToFile(const FileName: String);
-    procedure AssignToSkeleton(const SkeletonFile: TFPDocFile;
-      OnMoveElement: TMoveElementEvent);
-    function GetInfo: TFPDocInfo; override;
-    
-    function InsertNode(Index: Integer; const AName: String): TFPDocNode; override;
-  public
-    property Packages[Index: Integer]: TFPDocPackage read GetPackage;
-    property PackagesByName[const Index: String]: TFPDocPackage read GetPackageByName;
-  end;
-  
+    TFPDocModule = class ( TFPDocNodeWithList ):
+        private
+        function GetElement ( Index : Integer ) : TFPDocElement
+        function GetElementByName ( const Index : String ) : TFPDocElement
+        public
+        function GetInfo : TFPDocInfo; override;
+        procedure ParseNodes; override;
+        function InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode; override;
+        public
+        property Elements [ Index : Integer ] : TFPDocElement read GetElement
+        property ElementsByName [ const Index : String ] : TFPDocElement read GetElementByName
+
+    { TFPDocPackage }
+
+    TFPDocPackage = class ( TFPDocNodeWithList ):
+        private
+        function GetModule ( Index : Integer ) : TFPDocModule
+        function GetModuleByName ( const Index : String ) : TFPDocModule
+        public
+        function GetInfo : TFPDocInfo; override;
+        procedure ParseNodes; override;
+        function InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode; override;
+        public
+        property Modules [ Index : Integer ] : TFPDocModule read GetModule
+        property ModulesByName [ const Index : String ] : TFPDocModule read GetModuleByName
+
+    TMoveElementEvent = procedure ( const SrcPackage : TFPDocPackage ; const SrcModule : TFPDocModule ; const Src : TFPDocElement ; const DestList : TStrings ; var Dest : Integer ) of object
+
+    { TFPDocFile }
+
+    TFPDocFile = class ( TFPDocNodeWithList ):
+        private
+        FDocument : TXMLDocument
+        function GetPackage ( Index : Integer ) : TFPDocPackage
+        function GetPackageByName ( const Index : String ) : TFPDocPackage
+        public
+        constructor Create ( const FileName : String )
+        constructor Create ( Stream : TStream )
+        destructor Destroy; override;
+        procedure ParseNodes; override;
+        procedure SaveToFile ( const FileName : String )
+        procedure AssignToSkeleton ( const SkeletonFile : TFPDocFile ; OnMoveElement : TMoveElementEvent )
+        function GetInfo : TFPDocInfo; override;
+        function InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode; override;
+        public
+        property Packages [ Index : Integer ] : TFPDocPackage read GetPackage
+        property PackagesByName [ const Index : String ] : TFPDocPackage read GetPackageByName
+
 const
-  SFPDocHeader  = 'fpdoc-descriptions';
-  
-  SFPDocPackage = 'package';
-  SFPDocModule  = 'module';
-  SFPDocTopic   = 'topic';
-  SFPDocElement = 'element';
+    SFPDocHeader = 'fpdoc-descriptions'
 
-  SFPDocName    = 'name';
-  SFPDocFile    = 'file';
-  
-  SFPDocDescr   = 'descr';
-  SFPDocShort   = 'short';
-  SFPDocErrors  = 'errors';
-  SFPDocSeeAlso = 'seealso';
-  SFPDocExample = 'example';
-  
-  function DbgS(const AInfo: TFPDocInfo): String; overload;
+    SFPDocPackage = 'package'
+    SFPDocModule = 'module'
+    SFPDocTopic = 'topic'
+    SFPDocElement = 'element'
 
+    SFPDocName = 'name'
+    SFPDocFile = 'file'
+
+    SFPDocDescr = 'descr'
+    SFPDocShort = 'short'
+    SFPDocErrors = 'errors'
+    SFPDocSeeAlso = 'seealso'
+    SFPDocExample = 'example'
+
+function DbgS ( const AInfo : TFPDocInfo ) : String; overload;
 implementation
 
-function DbgS(const AInfo: TFPDocInfo): String;
-begin
-  Result :=
-    SFPDocPackage + 's: ' + IntToStr(AInfo.Packages) + LineEnding +
-    SFPDocModule + 's: ' + IntToStr(AInfo.Modules) + LineEnding +
-    SFPDocTopic + 's: ' + IntToStr(AInfo.Topics) + LineEnding +
-    SFPDocElement + 's: ' + IntToStr(AInfo.Elements) + LineEnding +
-    SFPDocElement + 's NonEmpty: ' + IntToStr(AInfo.ElementsNonEmpty) + LineEnding +
-    SFPDocShort + 's: ' + IntToStr(AInfo.Shorts) + LineEnding +
-    SFPDocDescr + 's: ' + IntToStr(AInfo.Descriptions) + LineEnding +
-    SFPDocErrors + 's: ' + IntToStr(AInfo.Errors) + LineEnding +
-    SFPDocSeeAlso + 's: ' + IntToStr(AInfo.SeeAlsos) + LineEnding +
-    SFPDocExample + 's: ' + IntToStr(AInfo.Examples);
-end;
+function DbgS ( const AInfo : TFPDocInfo ) : String:
+    Result := SFPDocPackage + 's: ' + IntToStr ( AInfo . Packages ) + LineEnding + SFPDocModule + 's: ' + IntToStr ( AInfo . Modules ) + LineEnding + SFPDocTopic + 's: ' + IntToStr ( AInfo . Topics ) + LineEnding + SFPDocElement + 's: ' + IntToStr ( AInfo . Elements ) + LineEnding + SFPDocElement + 's NonEmpty: ' + IntToStr ( AInfo . ElementsNonEmpty ) + LineEnding + SFPDocShort + 's: ' + IntToStr ( AInfo . Shorts ) + LineEnding + SFPDocDescr + 's: ' + IntToStr ( AInfo . Descriptions ) + LineEnding + SFPDocErrors + 's: ' + IntToStr ( AInfo . Errors ) + LineEnding + SFPDocSeeAlso + 's: ' + IntToStr ( AInfo . SeeAlsos ) + LineEnding + SFPDocExample + 's: ' + IntToStr ( AInfo . Examples )
 
 { TFPDocItem }
 
-constructor TFPDocItem.Create(const AParent: TFPDocItem);
-begin
-  FParent := AParent;
-  FModified := False;
-end;
+constructor TFPDocItem . Create ( const AParent : TFPDocItem ):
+    FParent := AParent
+    FModified := False
 
-procedure TFPDocItem.Modify;
-begin
-  FModified := True;
-  if FParent <> nil then FParent.Modify;
-end;
+procedure TFPDocItem . Modify:
+    FModified := True
+    if FParent <> nil then:
+        FParent . Modify
 
-procedure TFPDocItem.Reset;
-begin
-  FModified := False;
-end;
+procedure TFPDocItem . Reset:
+    FModified := False
 
 { TFPDocNode }
 
-function TFPDocNode.GetDOMNodeValue(const AName: String): String;
-var
-  N: TDOMNode;
-  S: TStringStream;
-  D: TDOMNode;
-begin
-  Result := '';
-  N := FDOMNode.FindNode(AName);
-  if N = nil then Exit;
-  if N.FirstChild = nil then Exit;
-  
-  S := TStringStream.Create('');
-  try
-    D := N.FirstChild;
-    while D <> nil do
-    begin
-      WriteXML(D, S);
-      D := D.NextSibling;
-    end;
-    
-    Result := S.DataString;
-  finally
-    S.Free;
-  end;
-end;
+function TFPDocNode . GetDOMNodeValue ( const AName : String ) : String:
+    var
+        N : TDOMNode
+        S : TStringStream
+        D : TDOMNode
+    Result := ''
+    N := FDOMNode . FindNode ( AName )
+    if N = nil then:
+        Exit
+    if N . FirstChild = nil then:
+        Exit
 
-function TFPDocNode.GetDescription: String;
-begin
-  Result := GetDOMNodeValue(SFPDocDescr);
-end;
+    S := TStringStream . Create ( '' )
+    try:
+        D := N . FirstChild
+        while D <> nil do:
+            WriteXML ( D , S )
+            D := D . NextSibling
 
-function TFPDocNode.GetShort: String;
-begin
-  Result := GetDOMNodeValue(SFPDocShort);
-end;
+        Result := S . DataString
+    finally:
+        S . Free
 
-procedure TFPDocNode.SetDOMNodeValue(const AName, AValue: String);
-var
-  N: TDOMNode;
-  S: TStream;
-begin
-  //DebugLn(FName, ' ', AName);
-  N := FDOMNode.FindNode(AName);
+function TFPDocNode . GetDescription : String:
+    Result := GetDOMNodeValue ( SFPDocDescr )
 
-  if N = nil then
-  begin
-    if AValue = '' then Exit;
-    N := FDOMNode.OwnerDocument.CreateElement(AName);
-    N := InsertDOMNode(AName, N);
-    //DebugLn('New');
-  end
-  else
-    while N.LastChild <> nil do N.RemoveChild(N.LastChild);
+function TFPDocNode . GetShort : String:
+    Result := GetDOMNodeValue ( SFPDocShort )
 
-  if AValue = '' then Exit;
+procedure TFPDocNode . SetDOMNodeValue ( const AName , AValue : String ):
+    var
+        N : TDOMNode
+        S : TStream
+    //DebugLn(FName, ' ', AName);
+    N := FDOMNode . FindNode ( AName )
 
-  S := TStringStream.Create(AValue);
-  try
-    ReadXMLFragment(N, S);
-  finally
-    S.Free;
-  end;
+    if N = nil then:
+        if AValue = '' then:
+            Exit
+        N := FDOMNode . OwnerDocument . CreateElement ( AName )
+        N := InsertDOMNode ( AName , N )
+        //DebugLn('New');
+    else:
+        while N . LastChild <> nil do:
+            N . RemoveChild ( N . LastChild )
 
-  Modify;
+    if AValue = '' then:
+        Exit
 
-end;
+    S := TStringStream . Create ( AValue )
+    try:
+        ReadXMLFragment ( N , S )
+    finally:
+        S . Free
 
-procedure TFPDocNode.SetDescription(const AValue: String);
-begin
-  SetDOMNodeValue(SFPDocDescr, AValue);
-end;
+    Modify
 
-procedure TFPDocNode.SetShort(const AValue: String);
-begin
-  SetDOMNodeValue(SFPDocShort, AValue);
-end;
+procedure TFPDocNode . SetDescription ( const AValue : String ):
+    SetDOMNodeValue ( SFPDocDescr , AValue )
 
-function TFPDocNode.InsertDOMNode(const AName: String; const ADOMNode: TDOMNode): TDOMNode;
-begin
-  if not FDOMNode.HasChildNodes then Result := FDOMNode.AppendChild(ADOMNode)
-  else
-  begin
-    if AName = SFPDocShort then Result := FDOMNode.InsertBefore(ADOMNode, FDOMNode.FirstChild);
-    if AName = SFPDocDescr then
-    begin
-      Result := FDOMNode.FindNode(SFPDocShort);
-      if Result = nil then Result := FDOMNode.InsertBefore(ADOMNode, FDOMNode.FirstChild)
-      else Result := FDOMNode.InsertBefore(ADOMNode, Result.NextSibling);
-    end
-    else
-      if AName = SFPDocErrors then
-      begin
-        Result := FDOMNode.FindNode(SFPDocDescr);
-        if Result = nil then Result := FDOMNode.FindNode(SFPDocShort);
-        if Result = nil then Result := FDOMNode.InsertBefore(ADOMNode, FDOMNode.FirstChild)
-        else Result := FDOMNode.InsertBefore(ADOMNode, Result.NextSibling);
-      end
-      else
-        if AName = SFPDocSeeAlso then
-        begin
-          Result := FDOMNode.FindNode(SFPDocErrors);
-          if Result = nil then Result := FDOMNode.FindNode(SFPDocDescr);
-          if Result = nil then Result := FDOMNode.FindNode(SFPDocShort);
-          if Result = nil then Result := FDOMNode.InsertBefore(ADOMNode, FDOMNode.FirstChild)
-          else Result := FDOMNode.InsertBefore(ADOMNode, Result.NextSibling);
-        end;
-  end;
-end;
+procedure TFPDocNode . SetShort ( const AValue : String ):
+    SetDOMNodeValue ( SFPDocShort , AValue )
 
-function TFPDocNode.GetEmpty: Boolean;
-begin
-  Result := (Description = '') and (Short = '');
-end;
+function TFPDocNode . InsertDOMNode ( const AName : String ; const ADOMNode : TDOMNode ) : TDOMNode:
+    if not FDOMNode . HasChildNodes then:
+        Result := FDOMNode . AppendChild ( ADOMNode )
+    else:
+        if AName = SFPDocShort then:
+            Result := FDOMNode . InsertBefore ( ADOMNode , FDOMNode . FirstChild )
+        if AName = SFPDocDescr then:
+            Result := FDOMNode . FindNode ( SFPDocShort )
+            if Result = nil then:
+                Result := FDOMNode . InsertBefore ( ADOMNode , FDOMNode . FirstChild )
+            else:
+                Result := FDOMNode . InsertBefore ( ADOMNode , Result . NextSibling )
+        else if AName = SFPDocErrors then:
+            Result := FDOMNode . FindNode ( SFPDocDescr )
+            if Result = nil then:
+                Result := FDOMNode . FindNode ( SFPDocShort )
+            if Result = nil then:
+                Result := FDOMNode . InsertBefore ( ADOMNode , FDOMNode . FirstChild )
+            else:
+                Result := FDOMNode . InsertBefore ( ADOMNode , Result . NextSibling )
+        else if AName = SFPDocSeeAlso then:
+            Result := FDOMNode . FindNode ( SFPDocErrors )
+            if Result = nil then:
+                Result := FDOMNode . FindNode ( SFPDocDescr )
+            if Result = nil then:
+                Result := FDOMNode . FindNode ( SFPDocShort )
+            if Result = nil then:
+                Result := FDOMNode . InsertBefore ( ADOMNode , FDOMNode . FirstChild )
+            else:
+                Result := FDOMNode . InsertBefore ( ADOMNode , Result . NextSibling )
 
-constructor TFPDocNode.Create(const AParent: TFPDocItem; const ADOMNode: TDOMNode);
-begin
-  inherited Create(AParent);
+function TFPDocNode . GetEmpty : Boolean:
+    Result := ( Description = '' ) and ( Short = '' )
 
-  FDOMNode := ADOMNode;
-  
-  FName := (FDOMNode as TDOMElement).GetAttribute(SFPDocName);
-end;
+constructor TFPDocNode . Create ( const AParent : TFPDocItem ; const ADOMNode : TDOMNode ):
+    inherited Create ( AParent )
 
-procedure TFPDocNode.Assign(ASource: TFPDocNode);
-begin
-  Short := ASource.Short;
-  Description := ASource.Description;
-end;
+    FDOMNode := ADOMNode
 
-function TFPDocNode.GetInfo: TFPDocInfo;
-begin
-  Result.Packages := 0;
-  Result.Modules := 0;
-  Result.Topics := 0;
-  Result.Elements := 0;
-  Result.ElementsNonEmpty := 0;
-  if Short <> '' then Result.Shorts := 1
-  else Result.Shorts := 0;
-  if Description <> '' then Result.Descriptions := 1
-  else Result.Descriptions := 0;
-  Result.Errors := 0;
-  Result.SeeAlsos := 0;
-  Result.Examples := 0;
-end;
+    FName := ( FDOMNode as TDOMElement ) . GetAttribute ( SFPDocName )
 
-procedure TFPDocNode.Rename(const S: String);
-begin
-  if S <> Name then
-    Parent.RenameNode(Self, S);
-end;
+procedure TFPDocNode . Assign ( ASource : TFPDocNode ):
+    Short := ASource . Short
+    Description := ASource . Description
 
-procedure TFPDocNode.Delete;
-begin
-  Parent.DeleteNode(Self);
-end;
+function TFPDocNode . GetInfo : TFPDocInfo:
+    Result . Packages := 0
+    Result . Modules := 0
+    Result . Topics := 0
+    Result . Elements := 0
+    Result . ElementsNonEmpty := 0
+    if Short <> '' then:
+        Result . Shorts := 1
+    else:
+        Result . Shorts := 0
+    if Description <> '' then:
+        Result . Descriptions := 1
+    else:
+        Result . Descriptions := 0
+    Result . Errors := 0
+    Result . SeeAlsos := 0
+    Result . Examples := 0
+
+procedure TFPDocNode . Rename ( const S : String ):
+    if S <> Name then:
+        Parent . RenameNode ( Self , S )
+
+procedure TFPDocNode . Delete:
+    Parent . DeleteNode ( Self )
 
 { TFPDocElement }
 
-function TFPDocElement.GetEmpty: Boolean;
-begin
-  Result := (Description = '') and (Short = '') and (Errors = '') and
-    (SeeAlso = '') and (ExamplesCount = 0);
-end;
+function TFPDocElement . GetEmpty : Boolean:
+    Result := ( Description = '' ) and ( Short = '' ) and ( Errors = '' ) and ( SeeAlso = '' ) and ( ExamplesCount = 0 )
 
-function TFPDocElement.GetErrors: String;
-begin
-  Result := GetDOMNodeValue(SFPDocErrors);
-end;
+function TFPDocElement . GetErrors : String:
+    Result := GetDOMNodeValue ( SFPDocErrors )
 
-function TFPDocElement.GetExample(Index: Integer): String;
-begin
-  Result := TDOMElement(FExamples[Index]).GetAttribute(SFPDocFile);
-end;
+function TFPDocElement . GetExample ( Index : Integer ) : String:
+    Result := TDOMElement ( FExamples [ Index ] ) . GetAttribute ( SFPDocFile )
 
-function TFPDocElement.GetExamplesCount: Integer;
-begin
-  Result := FExamples.Count;
-end;
+function TFPDocElement . GetExamplesCount : Integer:
+    Result := FExamples . Count
 
-function TFPDocElement.GetSeeAlso: String;
-begin
-  Result := GetDOMNodeValue(SFPDocSeeAlso);
-end;
+function TFPDocElement . GetSeeAlso : String:
+    Result := GetDOMNodeValue ( SFPDocSeeAlso )
 
-procedure TFPDocElement.SetErrors(const AValue: String);
-begin
-  SetDOMNodeValue(SFPDocErrors, AValue);
-end;
+procedure TFPDocElement . SetErrors ( const AValue : String ):
+    SetDOMNodeValue ( SFPDocErrors , AValue )
 
-procedure TFPDocElement.SetExample(Index: Integer; const AValue: String);
-begin
-  TDOMElement(FExamples[Index]).SetAttribute(SFPDocFile, AValue);
-end;
+procedure TFPDocElement . SetExample ( Index : Integer ; const AValue : String ):
+    TDOMElement ( FExamples [ Index ] ) . SetAttribute ( SFPDocFile , AValue )
 
-procedure TFPDocElement.SetSeeAlso(const AValue: String);
-begin
-  SetDOMNodeValue(SFPDocSeeAlso, AValue);
-end;
+procedure TFPDocElement . SetSeeAlso ( const AValue : String ):
+    SetDOMNodeValue ( SFPDocSeeAlso , AValue )
 
-constructor TFPDocElement.Create(const AParent: TFPDocItem;
-  const ADOMNode: TDOMNode);
-begin
-  inherited;
-  
-  FExamples := TList.Create;
-  
-  ParseExamples;
-end;
+constructor TFPDocElement . Create ( const AParent : TFPDocItem ; const ADOMNode : TDOMNode ):
+    inherited
 
-destructor TFPDocElement.Destroy;
-begin
-  FExamples.Free;
+    FExamples := TList . Create
 
-  inherited Destroy;
-end;
+    ParseExamples
 
+destructor TFPDocElement . Destroy:
+    FExamples . Free
 
-procedure TFPDocElement.Assign(ASource: TFPDocElement);
-var
-  I: Integer;
-begin
-  inherited Assign(ASource);
+    inherited Destroy
 
-  Errors := ASource.Errors;
-  SeeAlso := ASource.SeeAlso;
-  
-  FExamples.Clear;
-  DebugLn('Assign Examples: ' + ASource.Name + ' ' + DbgS(ASource.ExamplesCount));
-  for I := 0 to ASource.ExamplesCount - 1 do AddExample(ASource.Examples[I]);
-end;
+procedure TFPDocElement . Assign ( ASource : TFPDocElement ):
+    var
+        I : Integer
+    inherited Assign ( ASource )
 
-function TFPDocElement.GetInfo: TFPDocInfo;
-begin
-  Result := inherited GetInfo;
-  
-  Result.Elements := 1;
-  if Empty then Result.ElementsNonEmpty := 0
-  else Result.ElementsNonEmpty := 1;
-  if Errors <> '' then Result.Errors := 1
-  else Result.Errors := 0;
-  if SeeAlso <> '' then Result.SeeAlsos := 1
-  else Result.SeeAlsos := 0;
-  Result.Examples := ExamplesCount;
-end;
+    Errors := ASource . Errors
+    SeeAlso := ASource . SeeAlso
 
-procedure TFPDocElement.ParseExamples;
-var
-  I: TDOMNode;
-begin
-  FExamples.Clear;
+    FExamples . Clear
+    DebugLn ( 'Assign Examples: ' + ASource . Name + ' ' + DbgS ( ASource . ExamplesCount ) )
+    for I := 0 to ASource . ExamplesCount - 1 do:
+        AddExample ( ASource . Examples [ I ] )
 
-  I := FDOMNode.FirstChild;
-  while I <> nil do
-  begin
-    if I.NodeName = SFPDocExample then
-    begin
-      FExamples.Add(Pointer(I));
-    end;
+function TFPDocElement . GetInfo : TFPDocInfo:
+    Result := inherited GetInfo
 
-    I := I.NextSibling;
-  end;
-end;
+    Result . Elements := 1
+    if Empty then:
+        Result . ElementsNonEmpty := 0
+    else:
+        Result . ElementsNonEmpty := 1
+    if Errors <> '' then:
+        Result . Errors := 1
+    else:
+        Result . Errors := 0
+    if SeeAlso <> '' then:
+        Result . SeeAlsos := 1
+    else:
+        Result . SeeAlsos := 0
+    Result . Examples := ExamplesCount
 
-function TFPDocElement.AddExample(const AFileName: String): Integer;
-begin
-  Result := InsertExample(ExamplesCount, AFileName);
-end;
+procedure TFPDocElement . ParseExamples:
+    var
+        I : TDOMNode
+    FExamples . Clear
 
-function TFPDocElement.InsertExample(Index: Integer; const AFileName: String): Integer;
-var
-  E: TDOMElement;
-  N: TDOMNode;
-begin
-  if Index < 0 then Index := 0;
-  if Index > ExamplesCount then Index := ExamplesCount;
-  E := FDOMNode.OwnerDocument.CreateElement(SFPDocExample);
-  E.SetAttribute(SFPDocFile, AFileName);
-  
-  if Index >= ExamplesCount then
-    N := FDOMNode.AppendChild(E)
-  else
-    N := FDOMNode.InsertBefore(E, TDOMNode(FExamples[Index]));
-    
-  FExamples.Insert(Index, Pointer(N));
-  Result := Index;
-end;
+    I := FDOMNode . FirstChild
+    while I <> nil do:
+        if I . NodeName = SFPDocExample then:
+            FExamples . Add ( Pointer ( I ) )
 
-procedure TFPDocElement.DeleteExample(Index: Integer);
-begin
-  FDOMNode.RemoveChild(TDOMNode(FExamples[Index]));
-  FExamples.Delete(Index);
-end;
+        I := I . NextSibling
 
-function TFPDocElement.AddNode(const AName: String): TFPDocNode;
-begin
-  raise Exception.Create('');
-  Result:=nil;
-end;
+function TFPDocElement . AddExample ( const AFileName : String ) : Integer:
+    Result := InsertExample ( ExamplesCount , AFileName )
 
-procedure TFPDocElement.DeleteNode(ANode: TFPDocNode);
-begin
-  raise Exception.Create('');
-end;
+function TFPDocElement . InsertExample ( Index : Integer ; const AFileName : String ) : Integer:
+    var
+        E : TDOMElement
+        N : TDOMNode
+    if Index < 0 then:
+        Index := 0
+    if Index > ExamplesCount then:
+        Index := ExamplesCount
+    E := FDOMNode . OwnerDocument . CreateElement ( SFPDocExample )
+    E . SetAttribute ( SFPDocFile , AFileName )
 
-function TFPDocElement.InsertNode(Index: Integer; const AName: String
-  ): TFPDocNode;
-begin
-  raise Exception.Create('');
-  Result:=nil;
-end;
+    if Index >= ExamplesCount then:
+        N := FDOMNode . AppendChild ( E )
+    else:
+        N := FDOMNode . InsertBefore ( E , TDOMNode ( FExamples [ Index ] ) )
 
-procedure TFPDocElement.RenameNode(ANode: TFPDocNode; const AName: String);
-begin
-  raise Exception.Create('');
-end;
+    FExamples . Insert ( Index , Pointer ( N ) )
+    Result := Index
+
+procedure TFPDocElement . DeleteExample ( Index : Integer ):
+    FDOMNode . RemoveChild ( TDOMNode ( FExamples [ Index ] ) )
+    FExamples . Delete ( Index )
+
+function TFPDocElement . AddNode ( const AName : String ) : TFPDocNode:
+    raise Exception . Create ( '' )
+    Result := nil
+
+procedure TFPDocElement . DeleteNode ( ANode : TFPDocNode ):
+    raise Exception . Create ( '' )
+
+function TFPDocElement . InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode:
+    raise Exception . Create ( '' )
+    Result := nil
+
+procedure TFPDocElement . RenameNode ( ANode : TFPDocNode ; const AName : String ):
+    raise Exception . Create ( '' )
 
 { TFPDocTopic }
 
-function TFPDocTopic.GetTopicsCount: Integer;
-begin
-  Result := FTopics.Count;
-end;
+function TFPDocTopic . GetTopicsCount : Integer:
+    Result := FTopics . Count
 
-function TFPDocTopic.GetTopic(Index: Integer): TFPDocTopic;
-begin
-  Result := FTopics[Index] as TFPDocTopic;
-end;
+function TFPDocTopic . GetTopic ( Index : Integer ) : TFPDocTopic:
+    Result := FTopics [ Index ] as TFPDocTopic
 
-constructor TFPDocTopic.Create(const AParent: TFPDocItem; const ADOMNode: TDOMNode);
-begin
-  inherited;
-  
-  FTopics := TObjectList.Create(True);
-  //DebugLn(Name);
-  
-  ParseTopics;
-end;
+constructor TFPDocTopic . Create ( const AParent : TFPDocItem ; const ADOMNode : TDOMNode ):
+    inherited
 
-destructor TFPDocTopic.Destroy;
-begin
-  FTopics.Free;
-  
-  inherited Destroy;
-end;
+    FTopics := TObjectList . Create ( True )
+    //DebugLn(Name);
 
-procedure TFPDocTopic.ParseTopics;
-var
-  I: TDOMNode;
-  T: TFPDocTopic;
-begin
-  FTopics.Clear;
+    ParseTopics
 
-  I := FDOMNode.FirstChild;
-  while I <> nil do
-  begin
-    if I.NodeName = SFPDocTopic then
-    begin
-      T := TFPDocTopic.Create(Self, I);
-      FTopics.Add(T);
-    end;
+destructor TFPDocTopic . Destroy:
+    FTopics . Free
 
-    I := I.NextSibling;
-  end;
-end;
+    inherited Destroy
 
-procedure TFPDocTopic.AddTopic(const ATopic: TFPDocTopic);
-begin
-  AddTopic(ATopic.Name).Assign(ATopic);
-end;
+procedure TFPDocTopic . ParseTopics:
+    var
+        I : TDOMNode
+        T : TFPDocTopic
+    FTopics . Clear
 
-procedure TFPDocTopic.Assign(ASource: TFPDocTopic);
-var
-  I: Integer;
-begin
-  inherited Assign(ASource);
-  
-  for I := 0 to ASource.TopicsCount - 1 do
-    AddTopic(ASource.Topics[I]);
-end;
+    I := FDOMNode . FirstChild
+    while I <> nil do:
+        if I . NodeName = SFPDocTopic then:
+            T := TFPDocTopic . Create ( Self , I )
+            FTopics . Add ( T )
 
-function TFPDocTopic.GetInfo: TFPDocInfo;
-var
-  I: Integer;
-  Info: TFPDocInfo;
-begin
-  Result := inherited GetInfo;
-  
-  if ClassType <> TFPDocTopic then Result.Topics := 0
-  else Result.Topics := 1;
-  
-  
-  for I := 0 to TopicsCount - 1 do
-  begin
-    Info := Topics[I].GetInfo;
-    
-    Result.Topics := Result.Topics + Info.Topics;
-    Result.Shorts := Result.Shorts + Info.Shorts;
-    Result.Descriptions := Result.Descriptions + Info.Descriptions;
-  end;
-end;
+        I := I . NextSibling
 
-procedure TFPDocTopic.Reset;
-var
-  I: Integer;
-begin
-  inherited;
-  
-  for I := 0 to TopicsCount - 1 do Topics[I].Reset;
-end;
+procedure TFPDocTopic . AddTopic ( const ATopic : TFPDocTopic ):
+    AddTopic ( ATopic . Name ) . Assign ( ATopic )
 
-function TFPDocTopic.AddTopic(const AName: String): TFPDocTopic;
-begin
-  Result := InsertTopic(TopicsCount, AName);
-end;
+procedure TFPDocTopic . Assign ( ASource : TFPDocTopic ):
+    var
+        I : Integer
+    inherited Assign ( ASource )
 
-function TFPDocTopic.InsertTopic(Index: Integer; const AName: String): TFPDocTopic;
-var
-  N: TDOMElement;
-begin
-  N := FDOMNode.OwnerDocument.CreateElement(SFPDocTopic);
-  N.AttribStrings[SFPDocName] := AName;
-  
-  if Index < 0 then Index := 0;
-  if Index > TopicsCount then Index := TopicsCount;
-  if Index < TopicsCount then
-    Result := TFPDocTopic.Create(Self, FDOMNode.InsertBefore(N, Topics[Index].FDOMNode))
-  else
-    Result := TFPDocTopic.Create(Self, FDOMNode.AppendChild(N));
-    
-  FTopics.Insert(Index, Result);
-  Result.Modify;
-end;
+    for I := 0 to ASource . TopicsCount - 1 do:
+        AddTopic ( ASource . Topics [ I ] )
 
-procedure TFPDocTopic.DeleteNode(ANode: TFPDocNode);
-begin
-  FDOMNode.RemoveChild(ANode.FDOMNode);
-  FTopics.Remove(ANode);
-  Modify;
-end;
+function TFPDocTopic . GetInfo : TFPDocInfo:
+    var
+        I : Integer
+        Info : TFPDocInfo
+    Result := inherited GetInfo
 
-procedure TFPDocTopic.RenameNode(ANode: TFPDocNode; const AName: String);
-begin
-  (ANode.FDOMNode as TDOMElement).SetAttribute(SFPDocName, AName);
-  ANode.FName := AName;
-  ANode.Modify;
-end;
+    if ClassType <> TFPDocTopic then:
+        Result . Topics := 0
+    else:
+        Result . Topics := 1
 
-function TFPDocTopic.AddNode(const AName: String): TFPDocNode;
-begin
-  raise Exception.Create('');
-  Result:=nil;
-end;
+    for I := 0 to TopicsCount - 1 do:
+        Info := Topics [ I ] . GetInfo
 
-function TFPDocTopic.InsertNode(Index: Integer; const AName: String
-  ): TFPDocNode;
-begin
-  raise Exception.Create('');
-  Result:=nil;
-end;
+        Result . Topics := Result . Topics + Info . Topics
+        Result . Shorts := Result . Shorts + Info . Shorts
+        Result . Descriptions := Result . Descriptions + Info . Descriptions
+
+procedure TFPDocTopic . Reset:
+    var
+        I : Integer
+    inherited
+
+    for I := 0 to TopicsCount - 1 do:
+        Topics [ I ] . Reset
+
+function TFPDocTopic . AddTopic ( const AName : String ) : TFPDocTopic:
+    Result := InsertTopic ( TopicsCount , AName )
+
+function TFPDocTopic . InsertTopic ( Index : Integer ; const AName : String ) : TFPDocTopic:
+    var
+        N : TDOMElement
+    N := FDOMNode . OwnerDocument . CreateElement ( SFPDocTopic )
+    N . AttribStrings [ SFPDocName ] := AName
+
+    if Index < 0 then:
+        Index := 0
+    if Index > TopicsCount then:
+        Index := TopicsCount
+    if Index < TopicsCount then:
+        Result := TFPDocTopic . Create ( Self , FDOMNode . InsertBefore ( N , Topics [ Index ] . FDOMNode ) )
+    else:
+        Result := TFPDocTopic . Create ( Self , FDOMNode . AppendChild ( N ) )
+
+    FTopics . Insert ( Index , Result )
+    Result . Modify
+
+procedure TFPDocTopic . DeleteNode ( ANode : TFPDocNode ):
+    FDOMNode . RemoveChild ( ANode . FDOMNode )
+    FTopics . Remove ( ANode )
+    Modify
+
+procedure TFPDocTopic . RenameNode ( ANode : TFPDocNode ; const AName : String ):
+    ( ANode . FDOMNode as TDOMElement ) . SetAttribute ( SFPDocName , AName )
+    ANode . FName := AName
+    ANode . Modify
+
+function TFPDocTopic . AddNode ( const AName : String ) : TFPDocNode:
+    raise Exception . Create ( '' )
+    Result := nil
+
+function TFPDocTopic . InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode:
+    raise Exception . Create ( '' )
+    Result := nil
 
 { TFPDocNodeWithList }
 
-function TFPDocNodeWithList.GetCount: Integer;
-begin
-  Result := FNodes.Count;
-end;
+function TFPDocNodeWithList . GetCount : Integer:
+    Result := FNodes . Count
 
-function TFPDocNodeWithList.GetNode(Index: Integer): TFPDocNode;
-begin
-  Result := FNodes[Index] as TFPDocNode;
-end;
+function TFPDocNodeWithList . GetNode ( Index : Integer ) : TFPDocNode:
+    Result := FNodes [ Index ] as TFPDocNode
 
-function TFPDocNodeWithList.GetNodeByName(const Index: String): TFPDocNode;
-var
-  I: Integer;
-begin
-  I := FNames.IndexOf(Index);
-  if I = -1 then
-    Result := nil
-  else
-    Result := FNames.Objects[I] as TFPDocNode;
-end;
+function TFPDocNodeWithList . GetNodeByName ( const Index : String ) : TFPDocNode:
+    var
+        I : Integer
+    I := FNames . IndexOf ( Index )
+    if I = - 1 then:
+        Result := nil
+    else:
+        Result := FNames . Objects [ I ] as TFPDocNode
 
-constructor TFPDocNodeWithList.Create(const AParent: TFPDocItem; const ADOMNode: TDOMNode);
-begin
-  inherited;
-  
-  FNodes := TObjectList.Create(True);
-  FNames := TStringList.Create;
-  FNames.Sorted := True;
+constructor TFPDocNodeWithList . Create ( const AParent : TFPDocItem ; const ADOMNode : TDOMNode ):
+    inherited
 
-  ParseNodes;
-end;
+    FNodes := TObjectList . Create ( True )
+    FNames := TStringList . Create
+    FNames . Sorted := True
 
-destructor TFPDocNodeWithList.Destroy;
-begin
-  FNames.Free;
-  FNodes.Free;
+    ParseNodes
 
-  inherited Destroy;
-end;
+destructor TFPDocNodeWithList . Destroy:
+    FNames . Free
+    FNodes . Free
 
-procedure TFPDocNodeWithList.Reset;
-var
-  I: Integer;
-begin
-  inherited;
-  
-  for I := 0 to Count - 1 do Nodes[I].Reset;
-end;
+    inherited Destroy
 
-function TFPDocNodeWithList.GetUniqueNames: TUniqueNameArray;
-var
-  I, J: Integer;
-  Found: Boolean;
-begin
-  SetLength(Result, 0);
+procedure TFPDocNodeWithList . Reset:
+    var
+        I : Integer
+    inherited
 
-  for I := 0 to Count - 1 do
-  begin
-    Found := False;
-    for J := 0 to High(Result) do
-    begin
-      if Result[J].Name = Nodes[I].Name then
-      begin
-        Found := True;
-        
-        SetLength(Result[J].Indexes, Length(Result[J].Indexes) + 1);
-        Result[J].Indexes[High(Result[J].Indexes)] := I;
-        if not Nodes[I].Empty then Inc(Result[High(Result)].NonEmptyCount);
-        
-        Break;
-      end;
-    end;
+    for I := 0 to Count - 1 do:
+        Nodes [ I ] . Reset
 
-    if not Found then
-    begin
-      SetLength(Result, Length(Result) + 1);
-      Result[High(Result)].Name := Nodes[I].Name;
-      SetLength(Result[High(Result)].Indexes, 1);
-      Result[High(Result)].Indexes[0] := I;
-      if Nodes[I].Empty then Result[High(Result)].NonEmptyCount := 0
-      else Result[High(Result)].NonEmptyCount := 1;
-    end;
-  end;
-end;
+function TFPDocNodeWithList . GetUniqueNames : TUniqueNameArray:
+    var
+        I , J : Integer
+        Found : Boolean
+    SetLength ( Result , 0 )
 
-function TFPDocNodeWithList.AddNode(const AName: String): TFPDocNode;
-begin
-  Result := InsertNode(Count, AName);
-end;
+    for I := 0 to Count - 1 do:
+        Found := False
+        for J := 0 to High ( Result ) do:
+            if Result [ J ] . Name = Nodes [ I ] . Name then:
+                Found := True
 
-procedure TFPDocNodeWithList.DeleteNode(ANode: TFPDocNode);
-begin
-  if ANode is TFPDocTopic then inherited
-  else
-  begin
-    FDOMNode.RemoveChild(ANode.FDOMNode);
-    FNames.Delete(FNames.IndexOfObject(ANode));
-    FNodes.Remove(ANode);
-    Modify;
-  end;
-end;
+                SetLength ( Result [ J ] . Indexes , Length ( Result [ J ] . Indexes ) + 1 )
+                Result [ J ] . Indexes [ High ( Result [ J ] . Indexes ) ] := I
+                if not Nodes [ I ] . Empty then:
+                    Inc ( Result [ High ( Result ) ] . NonEmptyCount )
 
-procedure TFPDocNodeWithList.RenameNode(ANode: TFPDocNode; const AName: String);
-begin
-  if not (ANode is TFPDocTopic) then
-    FNames.Strings[FNames.IndexOfObject(ANode)] := AName;
-    
-  inherited;
-end;
+                Break
+
+        if not Found then:
+            SetLength ( Result , Length ( Result ) + 1 )
+            Result [ High ( Result ) ] . Name := Nodes [ I ] . Name
+            SetLength ( Result [ High ( Result ) ] . Indexes , 1 )
+            Result [ High ( Result ) ] . Indexes [ 0 ] := I
+            if Nodes [ I ] . Empty then:
+                Result [ High ( Result ) ] . NonEmptyCount := 0
+            else:
+                Result [ High ( Result ) ] . NonEmptyCount := 1
+
+function TFPDocNodeWithList . AddNode ( const AName : String ) : TFPDocNode:
+    Result := InsertNode ( Count , AName )
+
+procedure TFPDocNodeWithList . DeleteNode ( ANode : TFPDocNode ):
+    if ANode is TFPDocTopic then:
+        inherited
+    else:
+        FDOMNode . RemoveChild ( ANode . FDOMNode )
+        FNames . Delete ( FNames . IndexOfObject ( ANode ) )
+        FNodes . Remove ( ANode )
+        Modify
+
+procedure TFPDocNodeWithList . RenameNode ( ANode : TFPDocNode ; const AName : String ):
+    if not ( ANode is TFPDocTopic ) then:
+        FNames . Strings [ FNames . IndexOfObject ( ANode ) ] := AName
+
+    inherited
 
 { TFPDocModule }
 
-function TFPDocModule.GetElement(Index: Integer): TFPDocElement;
-begin
-  Result := FNodes[Index] as TFPDocElement;
-end;
+function TFPDocModule . GetElement ( Index : Integer ) : TFPDocElement:
+    Result := FNodes [ Index ] as TFPDocElement
 
-function TFPDocModule.GetElementByName(const Index: String): TFPDocElement;
-var
-  I: Integer;
-begin
-  I := FNames.IndexOf(Index);
-  if I = -1 then
-    Result := nil
-  else
-    Result := FNames.Objects[I] as TFPDocElement;
-end;
+function TFPDocModule . GetElementByName ( const Index : String ) : TFPDocElement:
+    var
+        I : Integer
+    I := FNames . IndexOf ( Index )
+    if I = - 1 then:
+        Result := nil
+    else:
+        Result := FNames . Objects [ I ] as TFPDocElement
 
-function TFPDocModule.GetInfo: TFPDocInfo;
-var
-  I: Integer;
-  Info: TFPDocInfo;
-begin
-  Result := inherited GetInfo;
+function TFPDocModule . GetInfo : TFPDocInfo:
+    var
+        I : Integer
+        Info : TFPDocInfo
+    Result := inherited GetInfo
 
-  Result.Modules := 1;
+    Result . Modules := 1
 
-  for I := 0 to Count - 1 do
-  begin
-    Info := Elements[I].GetInfo;
+    for I := 0 to Count - 1 do:
+        Info := Elements [ I ] . GetInfo
 
-    Result.Elements := Result.Elements + Info.Elements;
-    Result.ElementsNonEmpty := Result.ElementsNonEmpty + Info.ElementsNonEmpty;
-    Result.Shorts := Result.Shorts + Info.Shorts;
-    Result.Descriptions := Result.Descriptions + Info.Descriptions;
-    Result.Errors := Result.Errors + Info.Errors;
-    Result.SeeAlsos := Result.SeeAlsos + Info.SeeAlsos;
-    Result.Examples := Result.Examples + Info.Examples;
-  end;
-end;
+        Result . Elements := Result . Elements + Info . Elements
+        Result . ElementsNonEmpty := Result . ElementsNonEmpty + Info . ElementsNonEmpty
+        Result . Shorts := Result . Shorts + Info . Shorts
+        Result . Descriptions := Result . Descriptions + Info . Descriptions
+        Result . Errors := Result . Errors + Info . Errors
+        Result . SeeAlsos := Result . SeeAlsos + Info . SeeAlsos
+        Result . Examples := Result . Examples + Info . Examples
 
-procedure TFPDocModule.ParseNodes;
-var
-  I: TDOMNode;
-  N: TFPDocElement;
-begin
-  FNodes.Clear;
-  FNames.Clear;
+procedure TFPDocModule . ParseNodes:
+    var
+        I : TDOMNode
+        N : TFPDocElement
+    FNodes . Clear
+    FNames . Clear
 
-  I := FDOMNode.FirstChild;
-  while I <> nil do
-  begin
-    if I.NodeName = SFPDocElement then
-    begin
-      N := TFPDocElement.Create(Self, I);
-      FNodes.Add(N);
-      FNames.AddObject(N.Name, N);
-    end;
+    I := FDOMNode . FirstChild
+    while I <> nil do:
+        if I . NodeName = SFPDocElement then:
+            N := TFPDocElement . Create ( Self , I )
+            FNodes . Add ( N )
+            FNames . AddObject ( N . Name , N )
 
-    I := I.NextSibling;
-  end;
-end;
+        I := I . NextSibling
 
-function TFPDocModule.InsertNode(Index: Integer; const AName: String): TFPDocNode;
-var
-  N: TDOMElement;
-begin
-  N := FDOMNode.OwnerDocument.CreateElement(SFPDocElement);
-  N.AttribStrings[SFPDocName] := AName;
+function TFPDocModule . InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode:
+    var
+        N : TDOMElement
+    N := FDOMNode . OwnerDocument . CreateElement ( SFPDocElement )
+    N . AttribStrings [ SFPDocName ] := AName
 
-  if Index < 0 then Index := 0;
-  if Index > Count then Index := Count;
-  if Index < Count then
-    Result := TFPDocElement.Create(Self, FDOMNode.InsertBefore(N, Elements[Index].FDOMNode))
-  else
-    if TopicsCount = 0 then
-      Result := TFPDocElement.Create(Self, FDOMNode.AppendChild(N))
-    else
-      Result := TFPDocElement.Create(Self, FDOMNode.InsertBefore(N, Topics[0].FDOMNode));
+    if Index < 0 then:
+        Index := 0
+    if Index > Count then:
+        Index := Count
+    if Index < Count then:
+        Result := TFPDocElement . Create ( Self , FDOMNode . InsertBefore ( N , Elements [ Index ] . FDOMNode ) )
+    else if TopicsCount = 0 then:
+        Result := TFPDocElement . Create ( Self , FDOMNode . AppendChild ( N ) )
+    else:
+        Result := TFPDocElement . Create ( Self , FDOMNode . InsertBefore ( N , Topics [ 0 ] . FDOMNode ) )
 
-  FNodes.Insert(Index, Result);
-  FNames.AddObject(AName, Result);
-  Result.Modify;
-end;
-
+    FNodes . Insert ( Index , Result )
+    FNames . AddObject ( AName , Result )
+    Result . Modify
 
 { TFPDocPackage }
 
-function TFPDocPackage.GetModule(Index: Integer): TFPDocModule;
-begin
-  Result := FNodes[Index] as TFPDocModule;
-end;
+function TFPDocPackage . GetModule ( Index : Integer ) : TFPDocModule:
+    Result := FNodes [ Index ] as TFPDocModule
 
-function TFPDocPackage.GetModuleByName(const Index: String): TFPDocModule;
-var
-  I: Integer;
-begin
-  I := FNames.IndexOf(Index);
-  if I = -1 then
-    Result := nil
-  else
-    Result := FNames.Objects[I] as TFPDocModule;
-end;
+function TFPDocPackage . GetModuleByName ( const Index : String ) : TFPDocModule:
+    var
+        I : Integer
+    I := FNames . IndexOf ( Index )
+    if I = - 1 then:
+        Result := nil
+    else:
+        Result := FNames . Objects [ I ] as TFPDocModule
 
-function TFPDocPackage.GetInfo: TFPDocInfo;
-var
-  I: Integer;
-  Info: TFPDocInfo;
-begin
-  Result := inherited GetInfo;
+function TFPDocPackage . GetInfo : TFPDocInfo:
+    var
+        I : Integer
+        Info : TFPDocInfo
+    Result := inherited GetInfo
 
-  Result.Packages := 1;
+    Result . Packages := 1
 
-  for I := 0 to Count - 1 do
-  begin
-    Info := Modules[I].GetInfo;
+    for I := 0 to Count - 1 do:
+        Info := Modules [ I ] . GetInfo
 
-    Result.Modules := Result.Modules + Info.Modules;
-    Result.Elements := Result.Elements + Info.Elements;
-    Result.ElementsNonEmpty := Result.ElementsNonEmpty + Info.ElementsNonEmpty;
-    Result.Shorts := Result.Shorts + Info.Shorts;
-    Result.Descriptions := Result.Descriptions + Info.Descriptions;
-    Result.Errors := Result.Errors + Info.Errors;
-    Result.SeeAlsos := Result.SeeAlsos + Info.SeeAlsos;
-    Result.Examples := Result.Examples + Info.Examples;
-  end;
-end;
+        Result . Modules := Result . Modules + Info . Modules
+        Result . Elements := Result . Elements + Info . Elements
+        Result . ElementsNonEmpty := Result . ElementsNonEmpty + Info . ElementsNonEmpty
+        Result . Shorts := Result . Shorts + Info . Shorts
+        Result . Descriptions := Result . Descriptions + Info . Descriptions
+        Result . Errors := Result . Errors + Info . Errors
+        Result . SeeAlsos := Result . SeeAlsos + Info . SeeAlsos
+        Result . Examples := Result . Examples + Info . Examples
 
-procedure TFPDocPackage.ParseNodes;
-var
-  I: TDOMNode;
-  N: TFPDocModule;
-begin
-  FNodes.Clear;
-  FNames.Clear;
+procedure TFPDocPackage . ParseNodes:
+    var
+        I : TDOMNode
+        N : TFPDocModule
+    FNodes . Clear
+    FNames . Clear
 
-  I := FDOMNode.FirstChild;
-  while I <> nil do
-  begin
-    if I.NodeName = SFPDocModule then
-    begin
-      N := TFPDocModule.Create(Self, I);
-      FNodes.Add(N);
-      FNames.AddObject(N.Name, N);
-    end;
+    I := FDOMNode . FirstChild
+    while I <> nil do:
+        if I . NodeName = SFPDocModule then:
+            N := TFPDocModule . Create ( Self , I )
+            FNodes . Add ( N )
+            FNames . AddObject ( N . Name , N )
 
-    I := I.NextSibling;
-  end;
-end;
+        I := I . NextSibling
 
-function TFPDocPackage.InsertNode(Index: Integer; const AName: String
-  ): TFPDocNode;
-var
-  N: TDOMElement;
-begin
-  N := FDOMNode.OwnerDocument.CreateElement(SFPDocModule);
-  N.AttribStrings[SFPDocName] := AName;
+function TFPDocPackage . InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode:
+    var
+        N : TDOMElement
+    N := FDOMNode . OwnerDocument . CreateElement ( SFPDocModule )
+    N . AttribStrings [ SFPDocName ] := AName
 
-  if Index < 0 then Index := 0;
-  if Index > Count then Index := Count;
-  if Index < Count then
-    Result := TFPDocModule.Create(Self, FDOMNode.InsertBefore(N, Modules[Index].FDOMNode))
-  else
-    if TopicsCount = 0 then
-      Result := TFPDocModule.Create(Self, FDOMNode.AppendChild(N))
-    else
-      Result := TFPDocModule.Create(Self, FDOMNode.InsertBefore(N, Topics[0].FDOMNode));
+    if Index < 0 then:
+        Index := 0
+    if Index > Count then:
+        Index := Count
+    if Index < Count then:
+        Result := TFPDocModule . Create ( Self , FDOMNode . InsertBefore ( N , Modules [ Index ] . FDOMNode ) )
+    else if TopicsCount = 0 then:
+        Result := TFPDocModule . Create ( Self , FDOMNode . AppendChild ( N ) )
+    else:
+        Result := TFPDocModule . Create ( Self , FDOMNode . InsertBefore ( N , Topics [ 0 ] . FDOMNode ) )
 
-  FNodes.Insert(Index, Result);
-  FNames.AddObject(AName, Result);
-  Result.Modify;
-end;
+    FNodes . Insert ( Index , Result )
+    FNames . AddObject ( AName , Result )
+    Result . Modify
 
 { TFPDocFile }
 
-function TFPDocFile.GetPackage(Index: Integer): TFPDocPackage;
-begin
-  Result := Nodes[Index] as TFPDocPackage;
-end;
+function TFPDocFile . GetPackage ( Index : Integer ) : TFPDocPackage:
+    Result := Nodes [ Index ] as TFPDocPackage
 
-function TFPDocFile.GetPackageByName(const Index: String): TFPDocPackage;
-begin
-  Result := NodesByName[Index] as TFPDocPackage;
-end;
+function TFPDocFile . GetPackageByName ( const Index : String ) : TFPDocPackage:
+    Result := NodesByName [ Index ] as TFPDocPackage
 
-constructor TFPDocFile.Create(const FileName: String);
-var
-  F: TFileStream;
-begin
-  F := TFileStream.Create(UTF8ToSys(FileName), fmOpenRead);
-  try
-    Create(F);
-  finally
-    F.Free;
-  end;
-end;
+constructor TFPDocFile . Create ( const FileName : String ):
+    var
+        F : TFileStream
+    F := TFileStream . Create ( UTF8ToSys ( FileName ) , fmOpenRead )
+    try:
+        Create ( F )
+    finally:
+        F . Free
 
-constructor TFPDocFile.Create(Stream: TStream);
-var
-  R: TDOMNode;
-begin
-  ReadXMLFile(FDocument, Stream);
+constructor TFPDocFile . Create ( Stream : TStream ):
+    var
+        R : TDOMNode
+    ReadXMLFile ( FDocument , Stream )
 
-  R := FDocument.FindNode(SFPDocHeader);
-  if R = nil then
-    raise Exception.Create('Invalid FPDoc file!');
-    
-  inherited Create(nil, R);
-end;
+    R := FDocument . FindNode ( SFPDocHeader )
+    if R = nil then:
+        raise Exception . Create ( 'Invalid FPDoc file!' )
 
-destructor TFPDocFile.Destroy;
-begin
-  FDocument.Free;
+    inherited Create ( nil , R )
 
-  inherited Destroy;
-end;
+destructor TFPDocFile . Destroy:
+    FDocument . Free
 
-procedure TFPDocFile.ParseNodes;
-var
-  I: TDOMNode;
-  P: TFPDocPackage;
-begin
-  FNodes.Clear;
-  FNames.Clear;
-  
-  I := FDOMNode.FirstChild;
-  while I <> nil do
-  begin
-    if I.NodeName = SFPDocPackage then
-    begin
-      P := TFPDocPackage.Create(Self, I);
-      FNodes.Add(P);
-      FNames.AddObject(P.Name, P);
-    end;
-    
-    I := I.NextSibling;
-  end;
-end;
+    inherited Destroy
 
-procedure TFPDocFile.SaveToFile(const FileName: String);
-begin
-  WriteXMLFile(FDocument, FileName);
-  Reset;
-end;
+procedure TFPDocFile . ParseNodes:
+    var
+        I : TDOMNode
+        P : TFPDocPackage
+    FNodes . Clear
+    FNames . Clear
 
-procedure TFPDocFile.AssignToSkeleton(const SkeletonFile: TFPDocFile;
-  OnMoveElement: TMoveElementEvent);
-var
-  I, J, K, L, M: Integer;
-  P1, P2: TFPDocPackage;
-  M1, M2: TFPDocModule;
-  E1, E2: TFPDocElement;
-  Elements1, Elements2: TUniqueNameArray;
-  DestList: TStringList;
-  
-  procedure AskMove;
-  var
-    N: Integer;
-  begin
-    N := M;
-    OnMoveElement(P1, M1, E1, DestList, N);
-    if N <> -1 then
-    begin
-      M2.Elements[N].Assign(E1);
-      if not M2.Elements[N].Empty then
-        DestList.Objects[N] := TObject(1);
-    end;
-  end;
-  
-begin
-  for I := 0 to Count - 1 do
-  begin
-    P1 := Packages[I];
-    P2 := SkeletonFile.PackagesByName[P1.Name];
-    P2.Assign(P1);
-    
-    for J := 0 to P1.Count - 1 do
-    begin
-      M1 := P1.Modules[J];
-      M2 := P2.ModulesByName[M1.Name];
-      M2.Assign(M1);
-      
-      DestList := TStringList.Create;
-      try
-        for K := 0 to M2.Count - 1 do
-        begin
-          E2 := M2.Elements[K];
-          DestList.Add(E2.Name);
-        end;
-        
-        Elements1 := M1.GetUniqueNames;
-        Elements2 := M2.GetUniqueNames;
-        
-        for K := 0 to High(Elements1) do
-        begin
-          if Elements1[K].NonEmptyCount = 0 then Continue;
+    I := FDOMNode . FirstChild
+    while I <> nil do:
+        if I . NodeName = SFPDocPackage then:
+            P := TFPDocPackage . Create ( Self , I )
+            FNodes . Add ( P )
+            FNames . AddObject ( P . Name , P )
 
-          M := -1;
-          for L := 0 to High(Elements2) do
-          begin
-            if Elements1[K].Name = Elements2[L].Name then
-            begin
-              M := L;
-            end;
-          end;
+        I := I . NextSibling
 
-          for L := 0 to High(Elements1[K].Indexes) do
-          begin
-            E1 := M1.Elements[Elements1[K].Indexes[L]];
-            if E1.Empty then Continue;
-            
-            if M = -1 then AskMove
-            else
-              if L > High(Elements2[M].Indexes) then AskMove
-              else
-              begin
-                E2 := M2.Elements[Elements2[M].Indexes[L]];
-                if not E2.Empty then AskMove
-                else
-                begin
-                  E2.Assign(E1);
-                  
-                  if not E2.Empty then
-                    DestList.Objects[Elements2[M].Indexes[L]] := TObject(1);
-                end;
-              end;
-          end;
-        end;
-      finally
-        DestList.Free;
-      end;
-    end;
-  end;
-end;
+procedure TFPDocFile . SaveToFile ( const FileName : String ):
+    WriteXMLFile ( FDocument , FileName )
+    Reset
 
-function TFPDocFile.GetInfo: TFPDocInfo;
-var
-  I: Integer;
-  Info: TFPDocInfo;
-begin
-  Result := EmptyFPDocInfo;
+procedure TFPDocFile . AssignToSkeleton ( const SkeletonFile : TFPDocFile ; OnMoveElement : TMoveElementEvent ):
+    var
+        I , J , K , L , M : Integer
+        P1 , P2 : TFPDocPackage
+        M1 , M2 : TFPDocModule
+        E1 , E2 : TFPDocElement
+        Elements1 , Elements2 : TUniqueNameArray
+        DestList : TStringList
 
-  for I := 0 to Count - 1 do
-  begin
-    Info := Packages[I].GetInfo;
+    procedure AskMove:
+        var
+            N : Integer
+        N := M
+        OnMoveElement ( P1 , M1 , E1 , DestList , N )
+        if N <> - 1 then:
+            M2 . Elements [ N ] . Assign ( E1 )
+            if not M2 . Elements [ N ] . Empty then:
+                DestList . Objects [ N ] := TObject ( 1 )
 
-    Result.Packages := Result.Packages + Info.Packages;
-    Result.Modules := Result.Modules + Info.Modules;
-    Result.Elements := Result.Elements + Info.Elements;
-    Result.ElementsNonEmpty := Result.ElementsNonEmpty + Info.ElementsNonEmpty;
-    Result.Shorts := Result.Shorts + Info.Shorts;
-    Result.Descriptions := Result.Descriptions + Info.Descriptions;
-    Result.Errors := Result.Errors + Info.Errors;
-    Result.SeeAlsos := Result.SeeAlsos + Info.SeeAlsos;
-    Result.Examples := Result.Examples + Info.Examples;
-  end;
-end;
+    for I := 0 to Count - 1 do:
+        P1 := Packages [ I ]
+        P2 := SkeletonFile . PackagesByName [ P1 . Name ]
+        P2 . Assign ( P1 )
 
-function TFPDocFile.InsertNode(Index: Integer; const AName: String): TFPDocNode;
-var
-  N: TDOMElement;
-begin
-  N := FDocument.CreateElement(SFPDocPackage);
-  N.AttribStrings[SFPDocName] := AName;
+        for J := 0 to P1 . Count - 1 do:
+            M1 := P1 . Modules [ J ]
+            M2 := P2 . ModulesByName [ M1 . Name ]
+            M2 . Assign ( M1 )
 
-  if Index < 0 then Index := 0;
-  if Index > Count then Index := Count;
-  if Index < Count then
-    Result := TFPDocPackage.Create(Self, FDocument.InsertBefore(N, Packages[Index].FDOMNode))
-  else
-    Result := TFPDocPackage.Create(Self, FDocument.AppendChild(N));
+            DestList := TStringList . Create
+            try:
+                for K := 0 to M2 . Count - 1 do:
+                    E2 := M2 . Elements [ K ]
+                    DestList . Add ( E2 . Name )
 
-  FNodes.Insert(Index, Result);
-  FNames.AddObject(AName, Result);
-  Result.Modify;
-end;
+                Elements1 := M1 . GetUniqueNames
+                Elements2 := M2 . GetUniqueNames
 
+                for K := 0 to High ( Elements1 ) do:
+                    if Elements1 [ K ] . NonEmptyCount = 0 then:
+                        Continue
 
+                    M := - 1
+                    for L := 0 to High ( Elements2 ) do:
+                        if Elements1 [ K ] . Name = Elements2 [ L ] . Name then:
+                            M := L
+
+                    for L := 0 to High ( Elements1 [ K ] . Indexes ) do:
+                        E1 := M1 . Elements [ Elements1 [ K ] . Indexes [ L ] ]
+                        if E1 . Empty then:
+                            Continue
+
+                        if M = - 1 then:
+                            AskMove
+                        else if L > High ( Elements2 [ M ] . Indexes ) then:
+                            AskMove
+                        else:
+                            E2 := M2 . Elements [ Elements2 [ M ] . Indexes [ L ] ]
+                            if not E2 . Empty then:
+                                AskMove
+                            else:
+                                E2 . Assign ( E1 )
+
+                                if not E2 . Empty then:
+                                    DestList . Objects [ Elements2 [ M ] . Indexes [ L ] ] := TObject ( 1 )
+            finally:
+                DestList . Free
+
+function TFPDocFile . GetInfo : TFPDocInfo:
+    var
+        I : Integer
+        Info : TFPDocInfo
+    Result := EmptyFPDocInfo
+
+    for I := 0 to Count - 1 do:
+        Info := Packages [ I ] . GetInfo
+
+        Result . Packages := Result . Packages + Info . Packages
+        Result . Modules := Result . Modules + Info . Modules
+        Result . Elements := Result . Elements + Info . Elements
+        Result . ElementsNonEmpty := Result . ElementsNonEmpty + Info . ElementsNonEmpty
+        Result . Shorts := Result . Shorts + Info . Shorts
+        Result . Descriptions := Result . Descriptions + Info . Descriptions
+        Result . Errors := Result . Errors + Info . Errors
+        Result . SeeAlsos := Result . SeeAlsos + Info . SeeAlsos
+        Result . Examples := Result . Examples + Info . Examples
+
+function TFPDocFile . InsertNode ( Index : Integer ; const AName : String ) : TFPDocNode:
+    var
+        N : TDOMElement
+    N := FDocument . CreateElement ( SFPDocPackage )
+    N . AttribStrings [ SFPDocName ] := AName
+
+    if Index < 0 then:
+        Index := 0
+    if Index > Count then:
+        Index := Count
+    if Index < Count then:
+        Result := TFPDocPackage . Create ( Self , FDocument . InsertBefore ( N , Packages [ Index ] . FDOMNode ) )
+    else:
+        Result := TFPDocPackage . Create ( Self , FDocument . AppendChild ( N ) )
+
+    FNodes . Insert ( Index , Result )
+    FNames . AddObject ( AName , Result )
+    Result . Modify
 
 end.
-

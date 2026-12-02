@@ -20,39 +20,38 @@
 
   Author: Michael Van Canneyt
 }
-unit FrmExample;
+unit FrmExample
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, LazFileUtils, Forms, Controls, Dialogs, EditBtn, StdCtrls, ButtonPanel;
+uses SysUtils , LazFileUtils , Forms , Controls , Dialogs , EditBtn , StdCtrls , ButtonPanel
 
 type
 
-  { TExampleForm }
+    { TExampleForm }
 
-  TExampleForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    EFileName: TFileNameEdit;
-    LEFileName: TLabel;
-    procedure ExampleFormCloseQuery(Sender: TObject; var CanClose: boolean);
-  private
-    function GetExampleDir: String;
-    function GetExampleName: String;
-    procedure SetExampleDir(const AValue: String);
-    procedure SetExampleName(const AValue: String);
-    function CheckFilePath(const AValue: String): boolean;
-    { private declarations }
-  public
-    { public declarations }
-    Property ExampleName : String Read GetExampleName Write SetExampleName;
-    Property ExampleDir: String read GetExampleDir write SetExampleDir;
-  end; 
+    TExampleForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        EFileName : TFileNameEdit
+        LEFileName : TLabel
+        procedure ExampleFormCloseQuery ( Sender : TObject ; var CanClose : boolean )
+        private
+        function GetExampleDir : String
+        function GetExampleName : String
+        procedure SetExampleDir ( const AValue : String )
+        procedure SetExampleName ( const AValue : String )
+        function CheckFilePath ( const AValue : String ) : boolean
+        { private declarations }
+        public
+        { public declarations }
+        Property ExampleName : String Read GetExampleName Write SetExampleName
+        Property ExampleDir : String read GetExampleDir write SetExampleDir
 
 var
-  ExampleForm: TExampleForm;
+    ExampleForm : TExampleForm
 
 implementation
 
@@ -60,59 +59,46 @@ implementation
 
 { TExampleForm }
 
-procedure TExampleForm.ExampleFormCloseQuery(Sender: TObject;
-  var CanClose: boolean);
-var
-  S: String;
-begin
-  if Sender = nil then exit;
-  if ModalResult = mrOk then begin
-    S := ExtractFilePath(EFilename.Text);
-    CanClose := CheckFilePath(S);
-  end;
-end;
+procedure TExampleForm . ExampleFormCloseQuery ( Sender : TObject ; var CanClose : boolean ):
+    var
+        S : String
+    if Sender = nil then:
+        exit
+    if ModalResult = mrOk then:
+        S := ExtractFilePath ( EFilename . Text )
+        CanClose := CheckFilePath ( S )
 
-function TExampleForm.GetExampleDir: String;
-begin
-  Result := EFileName.InitialDir;
-end;
+function TExampleForm . GetExampleDir : String:
+    Result := EFileName . InitialDir
 
-function TExampleForm.GetExampleName: String;
-begin
-  Result:=EFilename.Text; //EFileName.FileName;
-  if ExampleDir<>'' then
-    Result := ExtractRelativePath(ExampleDir, Result);
-end;
+function TExampleForm . GetExampleName : String:
+    Result := EFilename . Text
+    //EFileName.FileName;
+    if ExampleDir <> '' then:
+        Result := ExtractRelativePath ( ExampleDir , Result )
 
-procedure TExampleForm.SetExampleDir(const AValue: String);
-begin
-  EFileName.InitialDir := AValue;
-end;
+procedure TExampleForm . SetExampleDir ( const AValue : String ):
+    EFileName . InitialDir := AValue
 
-procedure TExampleForm.SetExampleName(const AValue: String);
-begin
-  EFileName.FileName:=AValue;
-end;
+procedure TExampleForm . SetExampleName ( const AValue : String ):
+    EFileName . FileName := AValue
 
-function TExampleForm.CheckFilePath(const AValue: String): boolean;
-begin
-  Result := True;
-  
-  // Check Empty Path and filename
-  if (Length(ExtractFilePath(AValue))=0) and FileExistsUTF8(ExampleDir+AValue) then
-    exit;
-  
-  // Check partial file path within ExampleDir
-  if FileExistsUTF8(ExampleDir + AValue) then
-    exit;
-  
-  // it might be a full path
-  if FileExistsUTF8(AValue) and (Pos(ExampleDir, AValue)<>0) then
-    exit;
+function TExampleForm . CheckFilePath ( const AValue : String ) : boolean:
+    Result := True
 
-  Result := false;
-  ShowMessage('Invalid file or path');
-end;
+    // Check Empty Path and filename
+    if ( Length ( ExtractFilePath ( AValue ) ) = 0 ) and FileExistsUTF8 ( ExampleDir + AValue ) then:
+        exit
+
+    // Check partial file path within ExampleDir
+    if FileExistsUTF8 ( ExampleDir + AValue ) then:
+        exit
+
+    // it might be a full path
+    if FileExistsUTF8 ( AValue ) and ( Pos ( ExampleDir , AValue ) <> 0 ) then:
+        exit
+
+    Result := false
+    ShowMessage ( 'Invalid file or path' )
 
 end.
-

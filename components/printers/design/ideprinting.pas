@@ -16,100 +16,80 @@
   Boston, MA 02110-1335, USA.
 }
 
-unit ideprinting; 
+unit ideprinting
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LCLtype;
+uses Classes , SysUtils , LCLtype
 
-procedure PrintFile(Sender: TObject);
-procedure Register;
+procedure PrintFile ( Sender : TObject )
+procedure Register
 
 implementation
 
-uses
-  MenuIntf, IDECommands, Controls, Forms, Dialogs, SrcEditorIntf, SourcePrinter;
+uses MenuIntf , IDECommands , Controls , Forms , Dialogs , SrcEditorIntf , SourcePrinter
 
 resourcestring
-  SDescrFormatting  = 'Formatting';
-  SDescrPFSelection = 'Print ...';
-  SPFSelectionCmd   = 'Print';
-  SPrintSources     = 'Print sources';
-  SPrintWhat        = 'What would you like to print ?';
-  SPrintFile        = 'Complete file';
-  SPrintSelection   = 'Selected text';
-
-
-var
-  CmdFormatSelection : TIDECommand;
-
-procedure Register;
-var
-  Key : TIDEShortCut;
-  Cat : TIDECommandCategory;
-begin
-  Key:=IDEShortCut(VK_P,[SSctrl],VK_UNKNOWN,[]);
-{$ifndef USECustomCategory}
-  Cat:=IDECommandList.CreateCategory(nil,
-                                    'PrintFormatting',
-                                    SDescrFormatting,
-                                    IDECmdScopeSrcEditOnly);
-{$else}
-  cat:=nil;
-{$endif}
-  CmdFormatSelection:=RegisterIDECommand(Cat,
-                                         'PrintSelection',
-                                         SPFSelectionCmd,
-                                         Key,nil,@PrintFile);
-
-  //file main menu item
-  RegisterIDEMenuCommand(itmFileDirectories,
-                         'PrintSelection',
-                         SDescrPFSelection, 
-                         nil,nil,CmdFormatSelection, 'menu_file_print');
-
-  //source editor popup
-  RegisterIDEMenuCommand(SrcEditMenuSectionPages,
-                         'PrintSelection',
-                         SDescrPFSelection, 
-                         nil,nil,CmdFormatSelection, 'menu_file_print');
-end;
-
-procedure PrintFile(Sender: TObject);
+    SDescrFormatting = 'Formatting'
+    SDescrPFSelection = 'Print ...'
+    SPFSelectionCmd = 'Print'
+    SPrintSources = 'Print sources'
+    SPrintWhat = 'What would you like to print ?'
+    SPrintFile = 'Complete file'
+    SPrintSelection = 'Selected text'
 
 var
-  sp: TSourcePrinter;
-  L : TStrings;
-  R : TModalResult;
+    CmdFormatSelection : TIDECommand
 
-begin
-  If Not Assigned(SourceEditorManagerIntf) or Not Assigned(SourceEditorManagerIntf.ActiveEditor) then
-    Exit;
-  If (SourceEditorManagerIntf.ActiveEditor.Selection='') then
-    R:=mrYesToAll
-  else
-    R:=QuestionDlg(SPrintSources,SPrintWhat,mtInformation,[mrYesToAll,SPrintFile,mrYes,SPrintSelection,mrCancel],0);
-  If R=mrCancel then
-    exit;
-  L:=TStringList.Create;
-  try
-    case R of
-      mrYesToAll : L.Assign(SourceEditorManagerIntf.ActiveEditor.Lines);
-      mrYes      : L.Text:=SourceEditorManagerIntf.ActiveEditor.Selection;
-    end;
-    sp := TSourcePrinter.Create;
-    try
-      sp.Execute(L);
-    finally
-      sp.Free;
-    end;
-  finally
-    L.Free;
-  end;
-end;
+procedure Register:
+    var
+        Key : TIDEShortCut
+        Cat : TIDECommandCategory
+    Key := IDEShortCut ( VK_P , [ SSctrl ] , VK_UNKNOWN , [ ] )
+    {$ifndef USECustomCategory}
+    Cat := IDECommandList . CreateCategory ( nil , 'PrintFormatting' , SDescrFormatting , IDECmdScopeSrcEditOnly )
+    {$else}
+    cat := nil
+    {$endif}
+    CmdFormatSelection := RegisterIDECommand ( Cat , 'PrintSelection' , SPFSelectionCmd , Key , nil , @ PrintFile )
+
+    //file main menu item
+    RegisterIDEMenuCommand ( itmFileDirectories , 'PrintSelection' , SDescrPFSelection , nil , nil , CmdFormatSelection , 'menu_file_print' )
+
+    //source editor popup
+    RegisterIDEMenuCommand ( SrcEditMenuSectionPages , 'PrintSelection' , SDescrPFSelection , nil , nil , CmdFormatSelection , 'menu_file_print' )
+
+procedure PrintFile ( Sender : TObject ):
+
+    var
+        sp : TSourcePrinter
+        L : TStrings
+        R : TModalResult
+
+    If Not Assigned ( SourceEditorManagerIntf ) or Not Assigned ( SourceEditorManagerIntf . ActiveEditor ) then:
+        Exit
+    If ( SourceEditorManagerIntf . ActiveEditor . Selection = '' ) then:
+        R := mrYesToAll
+    else:
+        R := QuestionDlg ( SPrintSources , SPrintWhat , mtInformation , [ mrYesToAll , SPrintFile , mrYes , SPrintSelection , mrCancel ] , 0 )
+    If R = mrCancel then:
+        exit
+    L := TStringList . Create
+    try:
+        case R of:
+            mrYesToAll:
+                L . Assign ( SourceEditorManagerIntf . ActiveEditor . Lines )
+            mrYes:
+                L . Text := SourceEditorManagerIntf . ActiveEditor . Selection
+        sp := TSourcePrinter . Create
+        try:
+            sp . Execute ( L )
+        finally:
+            sp . Free
+    finally:
+        L . Free
 
 end.
-

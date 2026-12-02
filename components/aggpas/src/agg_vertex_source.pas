@@ -28,84 +28,57 @@
 // 19.12.2005-Milano: Unit port establishment
 //
 { agg_vertex_source.pas }
-unit
- agg_vertex_source ;
+unit agg_vertex_source
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ;
+uses agg_basics
 
 { TYPES DEFINITION }
 type
- vertex_source_ptr = ^vertex_source;
- vertex_source = object
-   constructor Construct;
-   destructor  Destruct; virtual;
+    vertex_source_ptr = ^ vertex_source
+    vertex_source = object:
+        constructor Construct
+        destructor Destruct; virtual;
+        procedure remove_all; virtual;
+        procedure add_vertex ( x , y : double ; cmd : unsigned ); virtual;
+        function num_paths : unsigned; virtual;
+        procedure rewind ( path_id : unsigned ); virtual;
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
+        function func_operator_gamma ( x : double ) : double; virtual;
+        function operator_array ( i : unsigned ) : unsigned; virtual; abstract;
 
-   procedure remove_all; virtual;
-   procedure add_vertex(x ,y : double; cmd : unsigned ); virtual;
+    { GLOBAL PROCEDURES }
 
-   function  num_paths : unsigned; virtual;
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-   function  func_operator_gamma(x : double ) : double; virtual;
-   function  operator_array     (i : unsigned ) : unsigned; virtual; abstract;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor vertex_source.Construct;
-begin
-end;
+constructor vertex_source . Construct:
 
 { DESTRUCT }
-destructor vertex_source.Destruct;
-begin
-end;
+destructor vertex_source . Destruct:
 
 { REMOVE_ALL }
-procedure vertex_source.remove_all;
-begin
-end;
+procedure vertex_source . remove_all:
 
 { ADD_VERTEX }
-procedure vertex_source.add_vertex;
-begin
-end;
+procedure vertex_source . add_vertex:
 
 { NUM_PATHS }
-function vertex_source.num_paths;
-begin
- result:=0;
-
-end;
+function vertex_source . num_paths:
+    result := 0
 
 { REWIND }
-procedure vertex_source.rewind;
-begin
-end;
+procedure vertex_source . rewind:
 
 { VERTEX }
-function vertex_source.vertex;
-begin
-end;
+function vertex_source . vertex:
 
 { FUNC_OPERATOR_GAMMA }
-function vertex_source.func_operator_gamma;
-begin
- result:=x;
+function vertex_source . func_operator_gamma:
+    result := x
 
-end;
-
-END.
-
+end.

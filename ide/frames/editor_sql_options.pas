@@ -18,43 +18,38 @@
  *                                                                         *
  ***************************************************************************
 }
-unit editor_sql_options;
+unit editor_sql_options
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, StdCtrls, DividerBevel, Controls, Graphics,
-  // SynEdit
-  SynEditStrConst, SynHighlighterSQL,
-  // IDEIntf
-  IDEOptionsIntf, IDEOptEditorIntf,
-  // IDE
-  LazarusIDEStrConsts, EditorOptions, editor_general_options;
+// LCL
+// SynEdit
+// IDEIntf
+// IDE
+uses Classes , SysUtils , Forms , StdCtrls , DividerBevel , Controls , Graphics , SynEditStrConst , SynHighlighterSQL , IDEOptionsIntf , IDEOptEditorIntf , LazarusIDEStrConsts , EditorOptions , editor_general_options
 
 type
 
-  { TEditorSqlOptionsFrame }
+    { TEditorSqlOptionsFrame }
 
-  TEditorSqlOptionsFrame = class(TAbstractIDEOptionsEditor)
-    divSqlDialect: TDividerBevel;
-    dropSqlDialect: TComboBox;
-    procedure dropSqlDialectChange(Sender: TObject);
-  private
-    FDialog: TAbstractOptionsEditorDialog;
+    TEditorSqlOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        divSqlDialect : TDividerBevel
+        dropSqlDialect : TComboBox
+        procedure dropSqlDialectChange ( Sender : TObject )
+        private
+        FDialog : TAbstractOptionsEditorDialog
 
-    function GeneralPage: TEditorGeneralOptionsFrame; inline;
-  public
-    function GetTitle: String; override;
-    procedure UpdatePreviews;
-    procedure Setup(ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+        function GeneralPage : TEditorGeneralOptionsFrame; inline;
+        public
+        function GetTitle : String; override;
+        procedure UpdatePreviews
+        procedure Setup ( ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -62,74 +57,50 @@ implementation
 
 { TEditorSqlOptionsFrame }
 
-procedure TEditorSqlOptionsFrame.dropSqlDialectChange(Sender: TObject);
-begin
-  GeneralPage.UpdatePreviewEdits;
-end;
+procedure TEditorSqlOptionsFrame . dropSqlDialectChange ( Sender : TObject ):
+    GeneralPage . UpdatePreviewEdits
 
-function TEditorSqlOptionsFrame.GeneralPage: TEditorGeneralOptionsFrame;
-begin
-  Result := TEditorGeneralOptionsFrame(FDialog.FindEditor(TEditorGeneralOptionsFrame));
-end;
+function TEditorSqlOptionsFrame . GeneralPage : TEditorGeneralOptionsFrame:
+    Result := TEditorGeneralOptionsFrame ( FDialog . FindEditor ( TEditorGeneralOptionsFrame ) )
 
-function TEditorSqlOptionsFrame.GetTitle: String;
-begin
-  Result := lisSQLHighlightOpts;
-end;
+function TEditorSqlOptionsFrame . GetTitle : String:
+    Result := lisSQLHighlightOpts
 
-procedure TEditorSqlOptionsFrame.UpdatePreviews;
-var
-  a: Integer;
-  Syn: TSynSQLSyn;
-begin
-  with GeneralPage do
-    for a := Low(PreviewEdits) to High(PreviewEdits) do
-      if PreviewEdits[a] <> nil then
-      begin
-        if PreviewEdits[a].Highlighter is TSynSQLSyn then begin
-          Syn := TSynSQLSyn(PreviewEdits[a].Highlighter);
-          Syn.SQLDialect := TSQLDialect(PtrInt(dropSqlDialect.Items.Objects[dropSqlDialect.ItemIndex]));
-        end;
-      end;
-end;
+procedure TEditorSqlOptionsFrame . UpdatePreviews:
+    var
+        a : Integer
+        Syn : TSynSQLSyn
+    with GeneralPage do:
+        for a := Low ( PreviewEdits ) to High ( PreviewEdits ) do:
+            if PreviewEdits [ a ] <> nil then:
+                if PreviewEdits [ a ] . Highlighter is TSynSQLSyn then:
+                    Syn := TSynSQLSyn ( PreviewEdits [ a ] . Highlighter )
+                    Syn . SQLDialect := TSQLDialect ( PtrInt ( dropSqlDialect . Items . Objects [ dropSqlDialect . ItemIndex ] ) )
 
-procedure TEditorSqlOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-var
-  sd: TSQLDialect;
-begin
-  FDialog := ADialog;
+procedure TEditorSqlOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    var
+        sd : TSQLDialect
+    FDialog := ADialog
 
-  divSqlDialect.Caption := dlgSqlExtHighlightGroup;
+    divSqlDialect . Caption := dlgSqlExtHighlightGroup
 
-  dropSqlDialect.Items.Clear;
-  dropSqlDialect.Sorted := True;
-  for sd := Low(TSQLDialect) to High(TSQLDialect) do
-    dropSqlDialect.Items.AddObject(SQLDialectToName(sd), TObject(PtrInt(Ord(sd))));
-  dropSqlDialect.ItemIndex := dropSqlDialect.Items.IndexOfObject(TObject(PtrInt(Ord(sqlStandard))));
-end;
+    dropSqlDialect . Items . Clear
+    dropSqlDialect . Sorted := True
+    for sd := Low ( TSQLDialect ) to High ( TSQLDialect ) do:
+        dropSqlDialect . Items . AddObject ( SQLDialectToName ( sd ) , TObject ( PtrInt ( Ord ( sd ) ) ) )
+    dropSqlDialect . ItemIndex := dropSqlDialect . Items . IndexOfObject ( TObject ( PtrInt ( Ord ( sqlStandard ) ) ) )
 
-procedure TEditorSqlOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TEditorOptions do
-  begin
-    dropSqlDialect.Text := SQLDialectToName(SQLDialect);
-  end;
-end;
+procedure TEditorSqlOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TEditorOptions do:
+        dropSqlDialect . Text := SQLDialectToName ( SQLDialect )
 
-procedure TEditorSqlOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TEditorOptions do
-  begin
-    SQLDialect := TSQLDialect(PtrInt(dropSqlDialect.Items.Objects[dropSqlDialect.ItemIndex]));
-  end;
-end;
+procedure TEditorSqlOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TEditorOptions do:
+        SQLDialect := TSQLDialect ( PtrInt ( dropSqlDialect . Items . Objects [ dropSqlDialect . ItemIndex ] ) )
 
-class function TEditorSqlOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TEditorOptions;
-end;
+class function TEditorSqlOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TEditorOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupEditor, TEditorSqlOptionsFrame,
-    EdtOptionsSQL, EdtOptionsDisplay);
+RegisterIDEOptionsEditor ( GroupEditor , TEditorSqlOptionsFrame , EdtOptionsSQL , EdtOptionsDisplay )
 end.

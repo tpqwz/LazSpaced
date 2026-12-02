@@ -1,18 +1,14 @@
-program TPIProExample;
+program TPIProExample:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  //MemCheck,
-  Interfaces,
-  Forms, printer4lazarus, MainUnit;
+    //MemCheck,
+    uses Interfaces , Forms , printer4lazarus , MainUnit
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Scaled:=True;
-  Application.Initialize;
-  Application.CreateForm(TMainForm, MainForm);
-  Application.Run;
-end.
-
+    Application . Scaled := True
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . Run

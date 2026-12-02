@@ -6,18 +6,14 @@
   for details about the license.
  *****************************************************************************
 }
-unit UnityWSCtrls;
+unit UnityWSCtrls
 
 interface
 
 {$mode delphi}
 {$I gtk2defines.inc}
 
-uses
-  GLib2, Gtk2, Gdk2Pixbuf,
-  Classes, SysUtils, dynlibs,
-  Graphics, Controls, Forms, ExtCtrls, WSExtCtrls, LCLType, LazUTF8,
-  FileUtil;
+uses GLib2 , Gtk2 , Gdk2Pixbuf , Classes , SysUtils , dynlibs , Graphics , Controls , Forms , ExtCtrls , WSExtCtrls , LCLType , LazUTF8 , FileUtil
 
 { Copyleft implementation of TTrayIcon originally for Unity applications indicators
   Original version 2015 by Anthony Walter sysrpl@gmail.com
@@ -63,31 +59,33 @@ uses
   You cannot use a different popupmenu once one has been used }
 
 type
-  TUnityWSCustomTrayIcon = class(TWSCustomTrayIcon)
-  published
-    class function Hide(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class function Show(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class procedure InternalUpdate(const ATrayIcon: TCustomTrayIcon); override;
-    class function GetPosition(const {%H-}ATrayIcon: TCustomTrayIcon): TPoint; override;
-  end;
+    TUnityWSCustomTrayIcon = class ( TWSCustomTrayIcon ):
+        published
+        class function Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class function Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class procedure InternalUpdate ( const ATrayIcon : TCustomTrayIcon ); override;
+        class function GetPosition ( const {%H-} ATrayIcon : TCustomTrayIcon ) : TPoint; override;
 
-type TUseAppIndInstruction = (UseAppIndYes, UseAppIndNo, UseAppIndAuto);
+type
+    TUseAppIndInstruction = ( UseAppIndYes , UseAppIndNo , UseAppIndAuto )
 
-{ UnityAppIndicatorInit returns true if an AppIndicator library can be loaded }
-function UnityAppIndicatorInit: Boolean;
+    { UnityAppIndicatorInit returns true if an AppIndicator library can be loaded }
+function UnityAppIndicatorInit : Boolean
 
 var
-  // A Global used in RegisterCustomTrayIcon() and possibly set in higher level
-  // code to predetermine the SysTray model to use.
-  GlobalUseAppInd : TUseAppIndInstruction = UseAppIndAuto;
+    // A Global used in RegisterCustomTrayIcon() and possibly set in higher level
+    // code to predetermine the SysTray model to use.
+    GlobalUseAppInd : TUseAppIndInstruction = UseAppIndAuto
 
 implementation
 
 const
-  libappindicator_3 = 'libappindicator3.so.1';              // Canonical's Unity Appindicator3 library
-  LibAyatanaAppIndicator = 'libayatana-appindicator3.so.1'; // Ayatana - typically called libayatana-appindicator3-1
+    libappindicator_3 = 'libappindicator3.so.1'
+    // Canonical's Unity Appindicator3 library
+    LibAyatanaAppIndicator = 'libayatana-appindicator3.so.1'
+    // Ayatana - typically called libayatana-appindicator3-1
 
-{const
+    {const
   APP_INDICATOR_SIGNAL_NEW_ICON = 'new-icon';
   APP_INDICATOR_SIGNAL_NEW_ATTENTION_ICON = 'new-attention-icon';
   APP_INDICATOR_SIGNAL_NEW_STATUS = 'new-status';
@@ -96,263 +94,221 @@ const
   APP_INDICATOR_SIGNAL_NEW_ICON_THEME_PATH = 'new-icon-theme-path';
 }
 type
-  TAppIndicatorCategory = (
-    APP_INDICATOR_CATEGORY_APPLICATION_STATUS,
-    APP_INDICATOR_CATEGORY_COMMUNICATIONS,
-    APP_INDICATOR_CATEGORY_SYSTEM_SERVICES,
-    APP_INDICATOR_CATEGORY_HARDWARE,
-    APP_INDICATOR_CATEGORY_OTHER
-  );
+    TAppIndicatorCategory = ( APP_INDICATOR_CATEGORY_APPLICATION_STATUS , APP_INDICATOR_CATEGORY_COMMUNICATIONS , APP_INDICATOR_CATEGORY_SYSTEM_SERVICES , APP_INDICATOR_CATEGORY_HARDWARE , APP_INDICATOR_CATEGORY_OTHER )
 
-  TAppIndicatorStatus = (
-    APP_INDICATOR_STATUS_PASSIVE,
-    APP_INDICATOR_STATUS_ACTIVE,
-    APP_INDICATOR_STATUS_ATTENTION
-  );
+    TAppIndicatorStatus = ( APP_INDICATOR_STATUS_PASSIVE , APP_INDICATOR_STATUS_ACTIVE , APP_INDICATOR_STATUS_ATTENTION )
 
-  PAppIndicator = Pointer;
+    PAppIndicator = Pointer
 
 var
-  { GlobalAppIndicator creation routines }
-  app_indicator_get_type: function: GType; cdecl;
-  app_indicator_new: function(id, icon_name: PGChar; category: TAppIndicatorCategory): PAppIndicator; cdecl;
-  app_indicator_new_with_path: function(id, icon_name: PGChar; category: TAppIndicatorCategory; icon_theme_path: PGChar): PAppIndicator; cdecl;
-  { Set properties }
-  app_indicator_set_status: procedure(self: PAppIndicator; status: TAppIndicatorStatus); cdecl;
-  app_indicator_set_attention_icon: procedure(self: PAppIndicator; icon_name: PGChar); cdecl;
-  app_indicator_set_menu: procedure(self: PAppIndicator; menu: PGtkMenu); cdecl;
-  app_indicator_set_icon: procedure(self: PAppIndicator; icon_name: PGChar); cdecl;
-  app_indicator_set_label: procedure(self: PAppIndicator; _label, guide: PGChar); cdecl;
-  app_indicator_set_icon_theme_path: procedure(self: PAppIndicator; icon_theme_path: PGChar); cdecl;
-  app_indicator_set_ordering_index: procedure(self: PAppIndicator; ordering_index: guint32); cdecl;
-  { Get properties }
-  app_indicator_get_id: function(self: PAppIndicator): PGChar; cdecl;
-  app_indicator_get_category: function(self: PAppIndicator): TAppIndicatorCategory; cdecl;
-  app_indicator_get_status: function(self: PAppIndicator): TAppIndicatorStatus; cdecl;
-  app_indicator_get_icon: function(self: PAppIndicator): PGChar; cdecl;
-  app_indicator_get_icon_theme_path: function(self: PAppIndicator): PGChar; cdecl;
-  app_indicator_get_attention_icon: function(self: PAppIndicator): PGChar; cdecl;
-  app_indicator_get_menu: function(self: PAppIndicator): PGtkMenu; cdecl;
-  app_indicator_get_label: function(self: PAppIndicator): PGChar; cdecl;
-  app_indicator_get_label_guide: function(self: PAppIndicator): PGChar; cdecl;
-  app_indicator_get_ordering_index: function(self: PAppIndicator): guint32; cdecl;
+    { GlobalAppIndicator creation routines }
+    app_indicator_get_type : function : GType
+    cdecl
+    app_indicator_new : function ( id , icon_name : PGChar ; category : TAppIndicatorCategory ) : PAppIndicator
+    cdecl
+    app_indicator_new_with_path : function ( id , icon_name : PGChar ; category : TAppIndicatorCategory ; icon_theme_path : PGChar ) : PAppIndicator
+    cdecl
+    { Set properties }
+    app_indicator_set_status : procedure ( self : PAppIndicator ; status : TAppIndicatorStatus )
+    cdecl
+    app_indicator_set_attention_icon : procedure ( self : PAppIndicator ; icon_name : PGChar )
+    cdecl
+    app_indicator_set_menu : procedure ( self : PAppIndicator ; menu : PGtkMenu )
+    cdecl
+    app_indicator_set_icon : procedure ( self : PAppIndicator ; icon_name : PGChar )
+    cdecl
+    app_indicator_set_label : procedure ( self : PAppIndicator ; _label , guide : PGChar )
+    cdecl
+    app_indicator_set_icon_theme_path : procedure ( self : PAppIndicator ; icon_theme_path : PGChar )
+    cdecl
+    app_indicator_set_ordering_index : procedure ( self : PAppIndicator ; ordering_index : guint32 )
+    cdecl
+    { Get properties }
+    app_indicator_get_id : function ( self : PAppIndicator ) : PGChar
+    cdecl
+    app_indicator_get_category : function ( self : PAppIndicator ) : TAppIndicatorCategory
+    cdecl
+    app_indicator_get_status : function ( self : PAppIndicator ) : TAppIndicatorStatus
+    cdecl
+    app_indicator_get_icon : function ( self : PAppIndicator ) : PGChar
+    cdecl
+    app_indicator_get_icon_theme_path : function ( self : PAppIndicator ) : PGChar
+    cdecl
+    app_indicator_get_attention_icon : function ( self : PAppIndicator ) : PGChar
+    cdecl
+    app_indicator_get_menu : function ( self : PAppIndicator ) : PGtkMenu
+    cdecl
+    app_indicator_get_label : function ( self : PAppIndicator ) : PGChar
+    cdecl
+    app_indicator_get_label_guide : function ( self : PAppIndicator ) : PGChar
+    cdecl
+    app_indicator_get_ordering_index : function ( self : PAppIndicator ) : guint32
+    cdecl
 
-{ TUnityTrayIconHandle }
+    { TUnityTrayIconHandle }
 
 type
-  TUnityTrayIconHandle = class
-  private
-    FTrayIcon: TCustomTrayIcon;
-    FName: string;
-    FIconName: string;
-  public
-    constructor Create(TrayIcon: TCustomTrayIcon);
-    destructor Destroy; override;
-    procedure Update;
-  end;
+    TUnityTrayIconHandle = class:
+        private
+        FTrayIcon : TCustomTrayIcon
+        FName : string
+        FIconName : string
+        public
+        constructor Create ( TrayIcon : TCustomTrayIcon )
+        destructor Destroy; override;
+        procedure Update
 
-{ It seems to me, and please tell me otherwise if untrue, that the only way
+    { It seems to me, and please tell me otherwise if untrue, that the only way
   to load icons for AppIndicator is through files }
 
 const
-  IconType = 'png';
+    IconType = 'png'
 
-{ It seems to me, and please tell me otherwise if untrue, that you can only
+    { It seems to me, and please tell me otherwise if untrue, that you can only
   create one working AppIndicator for your program over its lifetime }
 
 var
-  GlobalAppIndicator: PAppIndicator;
-  GlobalIcon: Pointer;
-  GlobalIconPath: string;
-  IconThemePath : string;
+    GlobalAppIndicator : PAppIndicator
+    GlobalIcon : Pointer
+    GlobalIconPath : string
+    IconThemePath : string
 
-constructor TUnityTrayIconHandle.Create(TrayIcon: TCustomTrayIcon);
-var
-  NewIcon: Pointer;
-begin
-  inherited Create;
-  FTrayIcon := TrayIcon;
-  FName := 'app-' + IntToHex(IntPtr(Application), SizeOf(IntPtr) * 2);
-  NewIcon := {%H-}Pointer(FTrayIcon.Icon.Handle);
-  if NewIcon = nil then
-    NewIcon := {%H-}Pointer(Application.Icon.Handle);
-  if NewIcon <> GlobalIcon then
-  begin
-    GlobalIcon := NewIcon;
-    ForceDirectories(IconThemePath);
-    FIconName := FName + '-' + IntToHex({%H-}IntPtr(GlobalIcon), SizeOf(GlobalIcon) * 2);
-    if FileExists(GlobalIconPath) then
-      DeleteFile(GlobalIconPath);
-    GlobalIconPath := IconThemePath + FIconName + '.' + IconType;
-    gdk_pixbuf_save(GlobalIcon, PChar(GlobalIconPath), IconType, nil, [nil]);
-    if GlobalAppIndicator <> nil then
-      app_indicator_set_icon(GlobalAppIndicator, PChar(GlobalIconPath));
-  end
-  else
-    FIconName := FName + '-' + IntToHex({%H-}IntPtr(GlobalIcon), SizeOf(GlobalIcon) * 2);
-  { Only the first created AppIndicator is functional }
-  if GlobalAppIndicator = nil then
-    { It seems that icons can only come from files :( }
-    GlobalAppIndicator := app_indicator_new_with_path(PChar(FName), PChar(GlobalIconPath),
-      APP_INDICATOR_CATEGORY_APPLICATION_STATUS, PChar(IconThemePath));
-  Update;
-end;
+constructor TUnityTrayIconHandle . Create ( TrayIcon : TCustomTrayIcon ):
+    var
+        NewIcon : Pointer
+    inherited Create
+    FTrayIcon := TrayIcon
+    FName := 'app-' + IntToHex ( IntPtr ( Application ) , SizeOf ( IntPtr ) * 2 )
+    NewIcon := {%H-} Pointer ( FTrayIcon . Icon . Handle )
+    if NewIcon = nil then:
+        NewIcon := {%H-} Pointer ( Application . Icon . Handle )
+    if NewIcon <> GlobalIcon then:
+        GlobalIcon := NewIcon
+        ForceDirectories ( IconThemePath )
+        FIconName := FName + '-' + IntToHex ( {%H-} IntPtr ( GlobalIcon ) , SizeOf ( GlobalIcon ) * 2 )
+        if FileExists ( GlobalIconPath ) then:
+            DeleteFile ( GlobalIconPath )
+        GlobalIconPath := IconThemePath + FIconName + '.' + IconType
+        gdk_pixbuf_save ( GlobalIcon , PChar ( GlobalIconPath ) , IconType , nil , [ nil ] )
+        if GlobalAppIndicator <> nil then:
+            app_indicator_set_icon ( GlobalAppIndicator , PChar ( GlobalIconPath ) )
+    else:
+        FIconName := FName + '-' + IntToHex ( {%H-} IntPtr ( GlobalIcon ) , SizeOf ( GlobalIcon ) * 2 )
+    { Only the first created AppIndicator is functional }
+    if GlobalAppIndicator = nil then:
+        { It seems that icons can only come from files :( }
+        GlobalAppIndicator := app_indicator_new_with_path ( PChar ( FName ) , PChar ( GlobalIconPath ) , APP_INDICATOR_CATEGORY_APPLICATION_STATUS , PChar ( IconThemePath ) )
+    Update
 
-destructor TUnityTrayIconHandle.Destroy;
-begin
-  { Hide the global AppIndicator }
-  app_indicator_set_status(GlobalAppIndicator, APP_INDICATOR_STATUS_PASSIVE);
-  inherited Destroy;
-end;
+destructor TUnityTrayIconHandle . Destroy:
+    { Hide the global AppIndicator }
+    app_indicator_set_status ( GlobalAppIndicator , APP_INDICATOR_STATUS_PASSIVE )
+    inherited Destroy
 
-procedure TUnityTrayIconHandle.Update;
-var
-  NewIcon: Pointer;
-begin
-  NewIcon := {%H-}Pointer(FTrayIcon.Icon.Handle);
-  if NewIcon = nil then
-    NewIcon := {%H-}Pointer(Application.Icon.Handle);
-  if NewIcon <> GlobalIcon then
-  begin
-    GlobalIcon := NewIcon;
-    FIconName := FName + '-' + IntToHex({%H-}IntPtr(GlobalIcon), SizeOf(GlobalIcon) * 2);
-    ForceDirectories(IconThemePath);
-    if FileExists(GlobalIconPath) then
-      DeleteFile(GlobalIconPath);
-    GlobalIconPath := IconThemePath + FIconName + '.' + IconType;
-    gdk_pixbuf_save(GlobalIcon, PChar(GlobalIconPath), IconType, nil, [nil]);
-    { Again it seems that icons can only come from files }
-    app_indicator_set_icon(GlobalAppIndicator, PChar(GlobalIconPath));
-  end;
-  { It seems to me you can only set the menu once for an AppIndicator }
-  if (app_indicator_get_menu(GlobalAppIndicator) = nil) and (FTrayIcon.PopUpMenu <> nil) then
-    app_indicator_set_menu(GlobalAppIndicator, {%H-}PGtkMenu(FTrayIcon.PopUpMenu.Handle));
-  app_indicator_set_status(GlobalAppIndicator, APP_INDICATOR_STATUS_ACTIVE);
-end;
+procedure TUnityTrayIconHandle . Update:
+    var
+        NewIcon : Pointer
+    NewIcon := {%H-} Pointer ( FTrayIcon . Icon . Handle )
+    if NewIcon = nil then:
+        NewIcon := {%H-} Pointer ( Application . Icon . Handle )
+    if NewIcon <> GlobalIcon then:
+        GlobalIcon := NewIcon
+        FIconName := FName + '-' + IntToHex ( {%H-} IntPtr ( GlobalIcon ) , SizeOf ( GlobalIcon ) * 2 )
+        ForceDirectories ( IconThemePath )
+        if FileExists ( GlobalIconPath ) then:
+            DeleteFile ( GlobalIconPath )
+        GlobalIconPath := IconThemePath + FIconName + '.' + IconType
+        gdk_pixbuf_save ( GlobalIcon , PChar ( GlobalIconPath ) , IconType , nil , [ nil ] )
+        { Again it seems that icons can only come from files }
+        app_indicator_set_icon ( GlobalAppIndicator , PChar ( GlobalIconPath ) )
+    { It seems to me you can only set the menu once for an AppIndicator }
+    if ( app_indicator_get_menu ( GlobalAppIndicator ) = nil ) and ( FTrayIcon . PopUpMenu <> nil ) then:
+        app_indicator_set_menu ( GlobalAppIndicator , {%H-} PGtkMenu ( FTrayIcon . PopUpMenu . Handle ) )
+    app_indicator_set_status ( GlobalAppIndicator , APP_INDICATOR_STATUS_ACTIVE )
 
 { TUnityWSCustomTrayIcon }
 
-class function TUnityWSCustomTrayIcon.Hide(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  T: TUnityTrayIconHandle;
-begin
-  if ATrayIcon.Handle <> 0 then
-  begin
-    T := TUnityTrayIconHandle(ATrayIcon.Handle);
-    ATrayIcon.Handle := 0;
-    T.Free;
-  end;
-  Result := True;
-end;
+class function TUnityWSCustomTrayIcon . Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        T : TUnityTrayIconHandle
+    if ATrayIcon . Handle <> 0 then:
+        T := TUnityTrayIconHandle ( ATrayIcon . Handle )
+        ATrayIcon . Handle := 0
+        T . Free
+    Result := True
 
-class function TUnityWSCustomTrayIcon.Show(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  T: TUnityTrayIconHandle;
-begin
-  if ATrayIcon.Handle = 0 then
-  begin
-    T := TUnityTrayIconHandle.Create(ATrayIcon);
-    ATrayIcon.Handle := HWND(T);
-  end;
-  Result := True;
-end;
+class function TUnityWSCustomTrayIcon . Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        T : TUnityTrayIconHandle
+    if ATrayIcon . Handle = 0 then:
+        T := TUnityTrayIconHandle . Create ( ATrayIcon )
+        ATrayIcon . Handle := HWND ( T )
+    Result := True
 
-class procedure TUnityWSCustomTrayIcon.InternalUpdate(const ATrayIcon: TCustomTrayIcon);
-var
-  T: TUnityTrayIconHandle;
-begin
-  if ATrayIcon.Handle <> 0 then
-  begin
-    T := TUnityTrayIconHandle(ATrayIcon.Handle);
-    T.Update;
-  end;
-end;
+class procedure TUnityWSCustomTrayIcon . InternalUpdate ( const ATrayIcon : TCustomTrayIcon ):
+    var
+        T : TUnityTrayIconHandle
+    if ATrayIcon . Handle <> 0 then:
+        T := TUnityTrayIconHandle ( ATrayIcon . Handle )
+        T . Update
 
-class function TUnityWSCustomTrayIcon.GetPosition(const ATrayIcon: TCustomTrayIcon): TPoint;
-begin
-  Result := Point(0, 0);
-end;
+class function TUnityWSCustomTrayIcon . GetPosition ( const ATrayIcon : TCustomTrayIcon ) : TPoint:
+    Result := Point ( 0 , 0 )
 
 { UnityAppIndicatorInit }
 
 var
-  Loaded: Boolean;
-  Initialized: Boolean;
+    Loaded : Boolean
+    Initialized : Boolean
 
-function UnityAppIndicatorInit: Boolean;
-var
-  Module: HModule;
-  UseAppInd : string;
+function UnityAppIndicatorInit : Boolean:
+    var
+        Module : HModule
+        UseAppInd : string
 
-  function TryLoad(const ProcName: string; var Proc: Pointer): Boolean;
-  begin
-    Proc := GetProcAddress(Module, ProcName);
-    Result := Proc <> nil;
-  end;
+    function TryLoad ( const ProcName : string ; var Proc : Pointer ) : Boolean:
+        Proc := GetProcAddress ( Module , ProcName )
+        Result := Proc <> nil
 
-begin
-  Result := False;
-  if Loaded then
-    Exit(Initialized);
-  Loaded := True;
-  if Initialized then
-    Exit(True);
-  UseAppInd := getEnvironmentVariable('LAZUSEAPPIND');
-  if UseAppInd = 'NO' then
-  begin
-    Initialized := False;
-    writeln('APPIND Debug : User choosing to use Traditional SysTray');
-    Exit;
-  end;
-  if UseAppInd <> '' then
-      writeln('APPIND Debug : Default is to try an AppIndicator');
+    Result := False
+    if Loaded then:
+        Exit ( Initialized )
+    Loaded := True
+    if Initialized then:
+        Exit ( True )
+    UseAppInd := getEnvironmentVariable ( 'LAZUSEAPPIND' )
+    if UseAppInd = 'NO' then:
+        Initialized := False
+        writeln ( 'APPIND Debug : User choosing to use Traditional SysTray' )
+        Exit
+    if UseAppInd <> '' then:
+        writeln ( 'APPIND Debug : Default is to try an AppIndicator' )
 
-  Module := LoadLibrary(libappindicator_3);        // might have several package names, see wiki
-  if Module = 0 then begin
-    if UseAppInd <> '' then                                    // either a YES or OS needs it
-      writeln('APPIND Debug : Failed to load Unity AppIndicator, will try Ayatana AppIndicator');
-    Module := LoadLibrary(LibAyatanaAppIndicator);
-    if Module = 0 then begin
-      if UseAppInd <> '' then
-        writeln('APPIND Debug : Failed to load Ayatana, install an AppIndicator or maybe Tradional SysTray will work ?');
-      exit(False);
-    end;
-  end;
+    Module := LoadLibrary ( libappindicator_3 )
+    // might have several package names, see wiki
+    if Module = 0 then:
+        if UseAppInd <> '' then:
+            // either a YES or OS needs it
+            writeln ( 'APPIND Debug : Failed to load Unity AppIndicator, will try Ayatana AppIndicator' )
+        Module := LoadLibrary ( LibAyatanaAppIndicator )
+        if Module = 0 then:
+            if UseAppInd <> '' then:
+                writeln ( 'APPIND Debug : Failed to load Ayatana, install an AppIndicator or maybe Tradional SysTray will work ?' )
+            exit ( False )
 
-  Result :=
-    TryLoad('app_indicator_get_type', @app_indicator_get_type) and
-    TryLoad('app_indicator_new', @app_indicator_new) and
-    TryLoad('app_indicator_new_with_path', @app_indicator_new_with_path) and
-    TryLoad('app_indicator_set_status', @app_indicator_set_status) and
-    TryLoad('app_indicator_set_attention_icon', @app_indicator_set_attention_icon) and
-    TryLoad('app_indicator_set_menu', @app_indicator_set_menu) and
-    TryLoad('app_indicator_set_icon', @app_indicator_set_icon) and
-    TryLoad('app_indicator_set_label', @app_indicator_set_label) and
-    TryLoad('app_indicator_set_icon_theme_path', @app_indicator_set_icon_theme_path) and
-    TryLoad('app_indicator_set_ordering_index', @app_indicator_set_ordering_index) and
-    TryLoad('app_indicator_get_id', @app_indicator_get_id) and
-    TryLoad('app_indicator_get_category', @app_indicator_get_category) and
-    TryLoad('app_indicator_get_status', @app_indicator_get_status) and
-    TryLoad('app_indicator_get_icon', @app_indicator_get_icon) and
-    TryLoad('app_indicator_get_icon_theme_path', @app_indicator_get_icon_theme_path) and
-    TryLoad('app_indicator_get_attention_icon', @app_indicator_get_attention_icon) and
-    TryLoad('app_indicator_get_menu', @app_indicator_get_menu) and
-    TryLoad('app_indicator_get_label', @app_indicator_get_label) and
-    TryLoad('app_indicator_get_label_guide', @app_indicator_get_label_guide) and
-    TryLoad('app_indicator_get_ordering_index', @app_indicator_get_ordering_index);
-  if UseAppInd <> '' then
-     writeln('APPIND Debug : An AppIndicator has loaded ' + booltostr(Result, True));
-  Initialized := Result;
-end;
+    Result := TryLoad ( 'app_indicator_get_type' , @ app_indicator_get_type ) and TryLoad ( 'app_indicator_new' , @ app_indicator_new ) and TryLoad ( 'app_indicator_new_with_path' , @ app_indicator_new_with_path ) and TryLoad ( 'app_indicator_set_status' , @ app_indicator_set_status ) and TryLoad ( 'app_indicator_set_attention_icon' , @ app_indicator_set_attention_icon ) and TryLoad ( 'app_indicator_set_menu' , @ app_indicator_set_menu ) and TryLoad ( 'app_indicator_set_icon' , @ app_indicator_set_icon ) and TryLoad ( 'app_indicator_set_label' , @ app_indicator_set_label ) and TryLoad ( 'app_indicator_set_icon_theme_path' , @ app_indicator_set_icon_theme_path ) and TryLoad ( 'app_indicator_set_ordering_index' , @ app_indicator_set_ordering_index ) and TryLoad ( 'app_indicator_get_id' , @ app_indicator_get_id ) and TryLoad ( 'app_indicator_get_category' , @ app_indicator_get_category ) and TryLoad ( 'app_indicator_get_status' , @ app_indicator_get_status ) and TryLoad ( 'app_indicator_get_icon' , @ app_indicator_get_icon ) and TryLoad ( 'app_indicator_get_icon_theme_path' , @ app_indicator_get_icon_theme_path ) and TryLoad ( 'app_indicator_get_attention_icon' , @ app_indicator_get_attention_icon ) and TryLoad ( 'app_indicator_get_menu' , @ app_indicator_get_menu ) and TryLoad ( 'app_indicator_get_label' , @ app_indicator_get_label ) and TryLoad ( 'app_indicator_get_label_guide' , @ app_indicator_get_label_guide ) and TryLoad ( 'app_indicator_get_ordering_index' , @ app_indicator_get_ordering_index )
+    if UseAppInd <> '' then:
+        writeln ( 'APPIND Debug : An AppIndicator has loaded ' + booltostr ( Result , True ) )
+    Initialized := Result
 
 initialization
-  GlobalAppIndicator := nil;
-  GlobalIconPath := '';
-  IconThemePath := '/tmp/appindicators-' +  GetEnvironmentVariable('USER') + '/';
+GlobalAppIndicator := nil
+GlobalIconPath := ''
+IconThemePath := '/tmp/appindicators-' + GetEnvironmentVariable ( 'USER' ) + '/'
 
 finalization
-  if FileExists(GlobalIconPath) then
-    DeleteFile(GlobalIconPath);
-  if GlobalAppIndicator <> nil then
-    g_object_unref(GlobalAppIndicator);
+if FileExists ( GlobalIconPath ) then:
+    DeleteFile ( GlobalIconPath )
+if GlobalAppIndicator <> nil then:
+    g_object_unref ( GlobalAppIndicator )
 end.

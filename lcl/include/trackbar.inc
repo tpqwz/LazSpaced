@@ -47,30 +47,28 @@
 
   Constructor for the trackbar.
  ------------------------------------------------------------------------------}
-constructor TCustomTrackBar.Create (AOwner : TComponent);
-begin
-  inherited Create (aOwner);
-  fCompStyle := csTrackbar;
-  ControlStyle := ControlStyle - [csCaptureMouse];
-  FLineSize := 1;
-  FMax := 10;
-  FMin := 0;
-  FPosition := 0;
-  FPageSize := 2;
-  FFrequency := 1;
-  FOrientation := trHorizontal;
-  FScalePos := trTop;
-  FScaleDigits := 0;
-  FTickMarks := tmBottomRight;
-  FTickStyle := tsAuto;
-  FSelStart := 0;
-  FSelEnd := 0;
-  FShowSelRange := True;
-  FReversed := False;
-  TabStop := True;
-  with GetControlClassDefaultSize do
-    SetInitialBounds(0, 0, CX, CY);
-end;
+constructor TCustomTrackBar . Create ( AOwner : TComponent ):
+    inherited Create ( aOwner )
+    fCompStyle := csTrackbar
+    ControlStyle := ControlStyle - [ csCaptureMouse ]
+    FLineSize := 1
+    FMax := 10
+    FMin := 0
+    FPosition := 0
+    FPageSize := 2
+    FFrequency := 1
+    FOrientation := trHorizontal
+    FScalePos := trTop
+    FScaleDigits := 0
+    FTickMarks := tmBottomRight
+    FTickStyle := tsAuto
+    FSelStart := 0
+    FSelEnd := 0
+    FShowSelRange := True
+    FReversed := False
+    TabStop := True
+    with GetControlClassDefaultSize do:
+        SetInitialBounds ( 0 , 0 , CX , CY )
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.InitializeWnd
@@ -80,31 +78,21 @@ end;
   Set all properties after visual component has been created. Will be called
   from TWinControl.
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.InitializeWnd;
-begin
-  inherited InitializeWnd;
-  ApplyChanges;
-end;
+procedure TCustomTrackBar . InitializeWnd:
+    inherited InitializeWnd
+    ApplyChanges
 
-procedure TCustomTrackBar.Loaded;
-begin
-  inherited Loaded;
-  ApplyChanges;
-end;
+procedure TCustomTrackBar . Loaded:
+    inherited Loaded
+    ApplyChanges
 
-procedure TCustomTrackBar.ShouldAutoAdjust(var AWidth, AHeight: Boolean);
-begin
-  if Orientation = trHorizontal then
-    begin
-      AWidth := True;
-      AHeight := not AutoSize;
-    end
-  else
-    begin
-      AWidth := not AutoSize;
-      AHeight := True;
-    end
-end;
+procedure TCustomTrackBar . ShouldAutoAdjust ( var AWidth , AHeight : Boolean ):
+    if Orientation = trHorizontal then:
+        AWidth := True
+        AHeight := not AutoSize
+    else:
+        AWidth := not AutoSize
+        AHeight := True
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetTick
@@ -112,11 +100,9 @@ end;
   Returns: Nothing
 
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetTick(Value: Integer);
-begin
-  if HandleAllocated then
-    TWSTrackBarClass(WidgetSetClass).SetTick(Self, Value);
-end;
+procedure TCustomTrackBar . SetTick ( Value : Integer ):
+    if HandleAllocated then:
+        TWSTrackBarClass ( WidgetSetClass ) . SetTick ( Self , Value )
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetOrientation
@@ -125,27 +111,21 @@ end;
 
   Change the orientation of the trackbar.
 ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetOrientation(Value: TTrackBarOrientation);
-var
-  OldWidth: LongInt;
-  OldHeight: LongInt;
-begin
-  if FOrientation <> Value then
-  begin
-    FOrientation := Value;
-    // switch width and height, but not when loading, because we assume that the
-    // lfm contains a consistent combination of Orientation and (width, height)
-    if not (csLoading in ComponentState) then
-    begin
-      OldWidth:=Width;
-      OldHeight:=Height;
-      Constraints.UpdateInterfaceConstraints;
-      SetBounds(Left,Top,OldHeight,OldWidth);
-      if HandleAllocated then
-        TWSTrackBarClass(WidgetSetClass).SetOrientation(Self, FOrientation);
-    end;
-  end;
-end;
+procedure TCustomTrackBar . SetOrientation ( Value : TTrackBarOrientation ):
+    var
+        OldWidth : LongInt
+        OldHeight : LongInt
+    if FOrientation <> Value then:
+        FOrientation := Value
+        // switch width and height, but not when loading, because we assume that the
+        // lfm contains a consistent combination of Orientation and (width, height)
+        if not ( csLoading in ComponentState ) then:
+            OldWidth := Width
+            OldHeight := Height
+            Constraints . UpdateInterfaceConstraints
+            SetBounds ( Left , Top , OldHeight , OldWidth )
+            if HandleAllocated then:
+                TWSTrackBarClass ( WidgetSetClass ) . SetOrientation ( Self , FOrientation )
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetParams
@@ -156,19 +136,17 @@ end;
 
   Set new parameters for the trackbar.
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetParams(APosition, AMin, AMax: Integer);
-begin
-  if not (csLoading in ComponentState) then
-    FixParams(APosition, AMin, AMax);
+procedure TCustomTrackBar . SetParams ( APosition , AMin , AMax : Integer ):
+    if not ( csLoading in ComponentState ) then:
+        FixParams ( APosition , AMin , AMax )
 
-  if (FPosition = APosition) and (FMin = AMin) and (FMax = AMax) then
-    Exit;
+    if ( FPosition = APosition ) and ( FMin = AMin ) and ( FMax = AMax ) then:
+        Exit
 
-  FPosition := APosition;
-  FMax := AMax;
-  FMin := AMin;
-  ApplyChanges;
-end;
+    FPosition := APosition
+    FMax := AMax
+    FMin := AMin
+    ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetPosition
@@ -177,27 +155,19 @@ end;
 
   Set actual position of the trackbar.
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetPosition(Value: Integer);
-begin
-  FixParams(Value, FMin, FMax);
-  if FPosition <> Value then
-  begin
-    FPosition := Value;
-    if HandleAllocated then
-      TWSTrackBarClass(WidgetSetClass).SetPosition(Self, FPosition);
-    if not (csLoading in ComponentState) then 
-      Changed;
-  end;
-end;
+procedure TCustomTrackBar . SetPosition ( Value : Integer ):
+    FixParams ( Value , FMin , FMax )
+    if FPosition <> Value then:
+        FPosition := Value
+        if HandleAllocated then:
+            TWSTrackBarClass ( WidgetSetClass ) . SetPosition ( Self , FPosition )
+        if not ( csLoading in ComponentState ) then:
+            Changed
 
-procedure TCustomTrackBar.SetReversed(const AValue: Boolean);
-begin
-  if FReversed <> AValue then
-  begin
-    FReversed := AValue;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomTrackBar . SetReversed ( const AValue : Boolean ):
+    if FReversed <> AValue then:
+        FReversed := AValue
+        ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetMin
@@ -206,11 +176,9 @@ end;
 
   Set minimum value of the trackbar.
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetMin(Value: Integer);
-begin
-  if FMin <> Value then
-    SetParams(FPosition, Value, FMax);
-end;
+procedure TCustomTrackBar . SetMin ( Value : Integer ):
+    if FMin <> Value then:
+        SetParams ( FPosition , Value , FMax )
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetMax
@@ -219,11 +187,9 @@ end;
 
   Set maximum value of the trackbar.
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetMax(Value: Integer);
-begin
-  if FMax <> Value then
-    SetParams(FPosition, FMin, Value);
-end;
+procedure TCustomTrackBar . SetMax ( Value : Integer ):
+    if FMax <> Value then:
+        SetParams ( FPosition , FMin , Value )
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetFrequency
@@ -231,14 +197,10 @@ end;
   Returns: Nothing
 
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetFrequency(Value: Integer);
-begin
-  if FFrequency <> Value then
-  begin
-    FFrequency := Value;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomTrackBar . SetFrequency ( Value : Integer ):
+    if FFrequency <> Value then:
+        FFrequency := Value
+        ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetTickStyle
@@ -246,18 +208,14 @@ end;
   Returns: Nothing
 
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetTickStyle(Value: TTickStyle);
-begin
-  if FTickStyle <> Value then
-  begin
-    FTickStyle := Value;
-    ApplyChanges;
-    Constraints.UpdateInterfaceConstraints;
-    DoAutoSize;
-    if HandleAllocated then
-      TWSTrackBarClass(WidgetSetClass).SetTickStyle(Self, FTickStyle);
-  end;
-end;
+procedure TCustomTrackBar . SetTickStyle ( Value : TTickStyle ):
+    if FTickStyle <> Value then:
+        FTickStyle := Value
+        ApplyChanges
+        Constraints . UpdateInterfaceConstraints
+        DoAutoSize
+        if HandleAllocated then:
+            TWSTrackBarClass ( WidgetSetClass ) . SetTickStyle ( Self , FTickStyle )
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetTickMarks
@@ -265,14 +223,10 @@ end;
   Returns: Nothing
 
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetTickMarks(Value: TTickMark);
-begin
-  if FTickMarks <> Value then
-  begin
-    FTickMarks := Value;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomTrackBar . SetTickMarks ( Value : TTickMark ):
+    if FTickMarks <> Value then:
+        FTickMarks := Value
+        ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetLineSize
@@ -281,14 +235,10 @@ end;
 
   Set the increment which is used when one of the arrow-keys is pressed.
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetLineSize(Value: Integer);
-begin
-  if FLineSize <> Value then
-  begin
-    FLineSize := Value;
-    ApplyChanges;
-  end
-end;
+procedure TCustomTrackBar . SetLineSize ( Value : Integer ):
+    if FLineSize <> Value then:
+        FLineSize := Value
+        ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetPageSize
@@ -298,14 +248,10 @@ end;
   Set the increment which is used when one of the arrow-keys is pressed together
   with a modifier or when PgUp/PgDwn are pressed.
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetPageSize(Value: Integer);
-begin
-  if FPageSize <> Value then
-  begin
-    FPageSize := Value;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomTrackBar . SetPageSize ( Value : Integer ):
+    if FPageSize <> Value then:
+        FPageSize := Value
+        ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.UpdateSelection
@@ -313,15 +259,11 @@ end;
   Returns: Nothing
 
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.UpdateSelection;
-begin
-end;
+procedure TCustomTrackBar . UpdateSelection:
 
-class procedure TCustomTrackBar.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterCustomTrackBar;
-end;
+class procedure TCustomTrackBar . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterCustomTrackBar
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.ApplyChanges
@@ -330,17 +272,13 @@ end;
 
   Sends message to update the visual apperance of the object.
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.ApplyChanges;
-begin
-  if HandleAllocated and (not (csLoading in ComponentState)) then
-    TWSTrackBarClass(WidgetSetClass).ApplyChanges(Self);
-end;
+procedure TCustomTrackBar . ApplyChanges:
+    if HandleAllocated and ( not ( csLoading in ComponentState ) ) then:
+        TWSTrackBarClass ( WidgetSetClass ) . ApplyChanges ( Self )
 
-procedure TCustomTrackBar.Changed;
-begin
-  if Assigned (FOnChange) then
-    FOnChange(Self);
-end;
+procedure TCustomTrackBar . Changed:
+    if Assigned ( FOnChange ) then:
+        FOnChange ( Self )
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.DoChange
@@ -349,28 +287,25 @@ end;
 
   Update position and call user's callback for Change event.
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.DoChange(var msg);
-begin
-  FPosition := TWSTrackBarClass(WidgetSetClass).GetPosition(Self);
-  Assert(True, 'Trace:Trackbar received a message -CHANGE');
-  if [csLoading,csDestroying,csDesigning]*ComponentState<>[] then
-    Exit;
-  EditingDone;
-  Changed;
-end;
+procedure TCustomTrackBar . DoChange ( var msg ):
+    FPosition := TWSTrackBarClass ( WidgetSetClass ) . GetPosition ( Self )
+    Assert ( True , 'Trace:Trackbar received a message -CHANGE' )
+    if [ csLoading , csDestroying , csDesigning ] * ComponentState <> [ ] then:
+        Exit
+    EditingDone
+    Changed
 
-procedure TCustomTrackBar.FixParams(var APosition, AMin, AMax: Integer);
-begin
-  if AMin > AMax then AMin := AMax;
-  if APosition < AMin then APosition := AMin;
-  if APosition > AMax then APosition := AMax;
-end;
+procedure TCustomTrackBar . FixParams ( var APosition , AMin , AMax : Integer ):
+    if AMin > AMax then:
+        AMin := AMax
+    if APosition < AMin then:
+        APosition := AMin
+    if APosition > AMax then:
+        APosition := AMax
 
-class function TCustomTrackBar.GetControlClassDefaultSize: TSize;
-begin
-  Result.CX := 100;
-  Result.CY := 25;
-end;
+class function TCustomTrackBar . GetControlClassDefaultSize : TSize:
+    Result . CX := 100
+    Result . CY := 25
 
 {------------------------------------------------------------------------------
   Method: TCustomTrackBar.SetScalePos
@@ -378,39 +313,22 @@ end;
   Returns: Nothing
 
  ------------------------------------------------------------------------------}
-procedure TCustomTrackBar.SetScalePos(Value: TTrackBarScalePos);
-begin
-  if FScalePos <> Value then
-  begin
-    FScalePos := Value;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomTrackBar . SetScalePos ( Value : TTrackBarScalePos ):
+    if FScalePos <> Value then:
+        FScalePos := Value
+        ApplyChanges
 
-procedure TCustomTrackBar.SetSelEnd(const AValue: Integer);
-begin
-  if FSelEnd <> AValue then
-  begin
-    FSelEnd := AValue;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomTrackBar . SetSelEnd ( const AValue : Integer ):
+    if FSelEnd <> AValue then:
+        FSelEnd := AValue
+        ApplyChanges
 
-procedure TCustomTrackBar.SetSelStart(const AValue: Integer);
-begin
-  if FSelStart <> AValue then
-  begin
-    FSelStart := AValue;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomTrackBar . SetSelStart ( const AValue : Integer ):
+    if FSelStart <> AValue then:
+        FSelStart := AValue
+        ApplyChanges
 
-procedure TCustomTrackBar.SetShowSelRange(const AValue: Boolean);
-begin
-  if FShowSelRange <> AValue then
-  begin
-    FShowSelRange := AValue;
-    ApplyChanges;
-  end;
-end;
-
+procedure TCustomTrackBar . SetShowSelRange ( const AValue : Boolean ):
+    if FShowSelRange <> AValue then:
+        FShowSelRange := AValue
+        ApplyChanges

@@ -16,19 +16,14 @@
   to the Free Software Foundation, Inc., 51 Franklin Street - Fifth Floor,
   Boston, MA 02110-1335, USA.
 }
-program RunTestsGui;
+program RunTestsGui:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, Forms,
-  GuiTestRunner, LazMouseAndKeyInput,
-  TestUnits, TestLazUtils, TestMenuIntf;
+    uses Interfaces , Forms , GuiTestRunner , LazMouseAndKeyInput , TestUnits , TestLazUtils , TestMenuIntf
 
-begin
-  Application.Title:='Run Lazarus tests';
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    Application . Title := 'Run Lazarus tests'
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

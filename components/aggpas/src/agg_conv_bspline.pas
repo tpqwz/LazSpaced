@@ -23,69 +23,47 @@
 // 18.01.2006-Milano: Unit port establishment
 //
 { agg_conv_bspline.pas }
-unit
- agg_conv_bspline ;
+unit agg_conv_bspline
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_vcgen_bspline ,
- agg_conv_adaptor_vcgen ,
- agg_vertex_source ;
+uses agg_basics , agg_vcgen_bspline , agg_conv_adaptor_vcgen , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- conv_bspline = object(conv_adaptor_vcgen )
-   the_generator : vcgen_bspline;
+    conv_bspline = object ( conv_adaptor_vcgen ):
+        the_generator : vcgen_bspline
 
-   constructor Construct(vs : vertex_source_ptr );
-   destructor  Destruct; virtual;
+        constructor Construct ( vs : vertex_source_ptr )
+        destructor Destruct; virtual;
+        procedure interpolation_step_ ( v : double )
+        function _interpolation_step : double
 
-   procedure interpolation_step_(v : double );
-   function  _interpolation_step : double;
+    { GLOBAL PROCEDURES }
 
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor conv_bspline.Construct;
-begin
- the_generator.Construct;
+constructor conv_bspline . Construct:
+    the_generator . Construct
 
- inherited Construct(vs ,@the_generator );
-
-end;
+    inherited Construct ( vs , @ the_generator )
 
 { DESTRUCT }
-destructor conv_bspline.Destruct;
-begin
- inherited Destruct;
+destructor conv_bspline . Destruct:
+    inherited Destruct
 
- the_generator.Destruct;
- 
-end;
+    the_generator . Destruct
 
 { INTERPOLATION_STEP_ }
-procedure conv_bspline.interpolation_step_;
-begin
- vcgen_bspline_ptr(generator ).interpolation_step_(v );
-
-end;
+procedure conv_bspline . interpolation_step_:
+    vcgen_bspline_ptr ( generator ) . interpolation_step_ ( v )
 
 { _INTERPOLATION_STEP }
-function conv_bspline._interpolation_step;
-begin
- result:=vcgen_bspline_ptr(generator )._interpolation_step;
+function conv_bspline . _interpolation_step:
+    result := vcgen_bspline_ptr ( generator ) . _interpolation_step
 
-end;
-
-END.
-
+end.

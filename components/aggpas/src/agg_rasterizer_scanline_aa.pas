@@ -56,747 +56,600 @@
 // 17.11.2005-Milano: Unit port establishment
 //
 { agg_rasterizer_scanline_aa.pas }
-unit
- agg_rasterizer_scanline_aa ;
+unit agg_rasterizer_scanline_aa
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 {$Q- }
 {$R- }
-uses
- agg_basics ,
- agg_array ,
- agg_scanline ,
- agg_vertex_source ,
- agg_gamma_functions ,
- agg_clip_liang_barsky ;
+uses agg_basics , agg_array , agg_scanline , agg_vertex_source , agg_gamma_functions , agg_clip_liang_barsky
 
 { TYPES DEFINITION }
 const
- aa_shift = 8;
- aa_num   = 1 shl aa_shift;
- aa_mask  = aa_num - 1;
- aa_2num  = aa_num * 2;
- aa_2mask = aa_2num - 1;
+    aa_shift = 8
+    aa_num = 1 shl aa_shift
+    aa_mask = aa_num - 1
+    aa_2num = aa_num * 2
+    aa_2mask = aa_2num - 1
 
- cell_block_shift = 12;
- cell_block_size  = 1 shl cell_block_shift;
- cell_block_mask  = cell_block_size - 1;
- cell_block_pool  = 256;
- cell_block_limit = 1024;
+    cell_block_shift = 12
+    cell_block_size = 1 shl cell_block_shift
+    cell_block_mask = cell_block_size - 1
+    cell_block_pool = 256
+    cell_block_limit = 1024
 
-// These constants determine the subpixel accuracy, to be more precise,
-// the number of bits of the fractional part of the coordinates.
-// The possible coordinate capacity in bits can be calculated by formula:
-// sizeof(int) * 8 - poly_base_shift * 2, i.e, for 32-bit integers and
-// 8-bits fractional part the capacity is 16 bits or [-32768...32767].
- poly_base_shift = 8;                      //----poly_base_shift
- poly_base_size  = 1 shl poly_base_shift;  //----poly_base_size
- poly_base_mask  = poly_base_size - 1;     //----poly_base_mask
+    // These constants determine the subpixel accuracy, to be more precise,
+    // the number of bits of the fractional part of the coordinates.
+    // The possible coordinate capacity in bits can be calculated by formula:
+    // sizeof(int) * 8 - poly_base_shift * 2, i.e, for 32-bit integers and
+    // 8-bits fractional part the capacity is 16 bits or [-32768...32767].
+    poly_base_shift = 8
+    //----poly_base_shift
+    poly_base_size = 1 shl poly_base_shift
+    //----poly_base_size
+    poly_base_mask = poly_base_size - 1
+    //----poly_base_mask
 
 type
-//-----------------------------------------------------------------cell_aa
-// A pixel cell. There're no constructors defined and it was done
-// intentionally in order to avoid extra overhead when allocating an
-// array of cells.
- cell_aa_ptr_ptr = ^cell_aa_ptr;
- cell_aa_ptr = ^cell_aa;
- cell_aa = record
-   x ,y  ,
-   cover ,
-   area  : int;
+    //-----------------------------------------------------------------cell_aa
+    // A pixel cell. There're no constructors defined and it was done
+    // intentionally in order to avoid extra overhead when allocating an
+    // array of cells.
+    cell_aa_ptr_ptr = ^ cell_aa_ptr
+    cell_aa_ptr = ^ cell_aa
+    cell_aa = record:
+        x , y , cover , area : int
 
-  end;
+    //--------------------------------------------------------------outline_aa
+    // An internal class that implements the main rasterization algorithm.
+    // Used in the rasterizer. Should not be used direcly.
+    sorted_y_ptr = ^ sorted_y
+    sorted_y = record:
+        start , num : unsigned
 
-//--------------------------------------------------------------outline_aa
-// An internal class that implements the main rasterization algorithm.
-// Used in the rasterizer. Should not be used direcly.
- sorted_y_ptr = ^sorted_y;
- sorted_y = record
-   start ,
-   num   : unsigned;
+    outline_aa = object:
+        m_num_blocks , m_max_blocks , m_cur_block , m_num_cells : unsigned
 
-  end;
+        m_cur_x , m_cur_y , m_min_x , m_min_y , m_max_x , m_max_y : int
 
- outline_aa = object
-   m_num_blocks ,
-   m_max_blocks ,
-   m_cur_block  ,
-   m_num_cells  : unsigned;
+        m_sorted : boolean
 
-   m_cur_x ,
-   m_cur_y ,
-   m_min_x ,
-   m_min_y ,
-   m_max_x ,
-   m_max_y : int;
+        m_cells : cell_aa_ptr_ptr
+        m_cur_cell_ptr : cell_aa_ptr
+        m_cur_cell : cell_aa
 
-   m_sorted : boolean;
+        m_sorted_cells : pod_array
+        m_sorted_y : pod_array
 
-   m_cells        : cell_aa_ptr_ptr;
-   m_cur_cell_ptr : cell_aa_ptr;
-   m_cur_cell     : cell_aa;
+        constructor Construct
+        destructor Destruct
 
-   m_sorted_cells : pod_array;
-   m_sorted_y     : pod_array;
+        procedure move_to ( x , y : int )
+        procedure line_to ( x , y : int )
 
-   constructor Construct;
-   destructor  Destruct;
+        procedure reset
 
-   procedure move_to(x ,y : int );
-   procedure line_to(x ,y : int );
+        procedure add_cur_cell
+        procedure set_cur_cell ( x , y : int )
 
-   procedure reset;
+        procedure sort_cells
+        function total_cells : unsigned
+        function scanline_num_cells ( y : unsigned ) : unsigned
+        function scanline_cells ( y : unsigned ) : cell_aa_ptr_ptr
+        function sorted : boolean
 
-   procedure add_cur_cell;
-   procedure set_cur_cell(x ,y : int );
+        procedure render_line ( x1 , y1 , x2 , y2 : int )
+        procedure render_hline ( ey , x1 , y1 , x2 , y2 : int )
 
-   procedure sort_cells;
-   function  total_cells : unsigned;
-   function  scanline_num_cells(y : unsigned ) : unsigned;
-   function  scanline_cells    (y : unsigned ) : cell_aa_ptr_ptr;
-   function  sorted : boolean;
+        procedure allocate_block
 
-   procedure render_line (x1 ,y1 ,x2 ,y2 : int );
-   procedure render_hline(ey ,x1 ,y1 ,x2 ,y2 : int );
+        function _min_x : int
+        function _min_y : int
+        function _max_x : int
+        function _max_y : int
 
-   procedure allocate_block;
+    //------------------------------------------------------scanline_hit_test
+    scanline_hit_test = object ( scanline ):
+        m_x : int
+        m_hit : boolean
 
-   function  _min_x : int;
-   function  _min_y : int;
-   function  _max_x : int;
-   function  _max_y : int;
+        constructor Construct ( x : int )
 
-  end;
+        procedure reset_spans; virtual;
+        procedure finalize ( y_ : int ); virtual;
+        procedure add_cell ( x : int ; cover : unsigned ); virtual;
+        procedure add_span ( x : int ; len , cover : unsigned ); virtual;
+        function num_spans : unsigned; virtual;
+        function hit : boolean
 
-//------------------------------------------------------scanline_hit_test
- scanline_hit_test = object(scanline )
-   m_x   : int;
-   m_hit : boolean;
+    //==================================================rasterizer_scanline_aa
+    // Polygon rasterizer that is used to render filled polygons with
+    // high-quality Anti-Aliasing. Internally, by default, the class uses
+    // integer coordinates in format 24.8, i.e. 24 bits for integer part
+    // and 8 bits for fractional - see poly_base_shift. This class can be
+    // used in the following  way:
+    //
+    // 1. filling_rule(filling_rule_e ft) - optional.
+    //
+    // 2. gamma() - optional.
+    //
+    // 3. reset()
+    //
+    // 4. move_to(x, y) / line_to(x, y) - make the polygon. One can create
+    //    more than one contour, but each contour must consist of at least 3
+    //    vertices, i.e. move_to(x1, y1); line_to(x2, y2); line_to(x3, y3);
+    //    is the absolute minimum of vertices that define a triangle.
+    //    The algorithm does not check either the number of vertices nor
+    //    coincidence of their coordinates, but in the worst case it just
+    //    won't draw anything.
+    //    The orger of the vertices (clockwise or counterclockwise)
+    //    is important when using the non-zero filling rule (fill_non_zero).
+    //    In this case the vertex order of all the contours must be the same
+    //    if you want your intersecting polygons to be without "holes".
+    //    You actually can use different vertices order. If the contours do not
+    //    intersect each other the order is not important anyway. If they do,
+    //    contours with the same vertex order will be rendered without "holes"
+    //    while the intersecting contours with different orders will have "holes".
+    //
+    // filling_rule() and gamma() can be called anytime before "sweeping".
+    //------------------------------------------------------------------------
+    // filling_rule_e = (fill_non_zero ,fill_even_odd );
+    status = ( status_initial , status_line_to , status_closed )
 
-   constructor Construct(x : int );
+    rasterizer_scanline_ptr = ^ rasterizer_scanline
+    rasterizer_scanline = object:
+        procedure reset; virtual; abstract;
+        procedure filling_rule ( filling_rule_ : filling_rule_e ); virtual; abstract;
+        procedure clip_box ( x1 , y1 , x2 , y2 : double ); virtual; abstract;
+        procedure gamma ( gamma_function : vertex_source_ptr ); virtual; abstract;
+        procedure add_path ( vs : vertex_source_ptr ; path_id : unsigned = 0 ); virtual; abstract;
+        procedure add_vertex ( x , y : double ; cmd : unsigned ); virtual; abstract;
+        procedure sort; virtual; abstract;
+        function rewind_scanlines : boolean; virtual; abstract;
+        function sweep_scanline ( sl : scanline_ptr ) : boolean; virtual; abstract;
+        function sweep_scanline_em ( sl : scanline_ptr ) : boolean; virtual; abstract;
+        function hit_test ( tx , ty : int ) : boolean; virtual; abstract;
+        function _min_x : int; virtual; abstract;
+        function _min_y : int; virtual; abstract;
+        function _max_x : int; virtual; abstract;
+        function _max_y : int; virtual; abstract;
 
-   procedure reset_spans; virtual;
+    rasterizer_scanline_aa_ptr = ^ rasterizer_scanline_aa
+    rasterizer_scanline_aa = object ( rasterizer_scanline ):
+        m_outline : outline_aa
+        m_gamma : array [ 0 .. aa_num - 1 ] of int
 
-   procedure finalize(y_ : int ); virtual;
-   procedure add_cell(x : int; cover : unsigned ); virtual;
-   procedure add_span(x : int; len ,cover : unsigned ); virtual;
+        m_filling_rule : filling_rule_e
+        m_clipped_start_x , m_clipped_start_y , m_start_x , m_start_y , m_prev_x , m_prev_y : int
 
-   function  num_spans : unsigned; virtual;
+        m_prev_flags : unsigned
+        m_status : status
 
-   function  hit : boolean;
+        m_clip_box : rect
+        m_clipping : boolean
 
-  end;
+        m_cur_y , XScale : int
 
-//==================================================rasterizer_scanline_aa
-// Polygon rasterizer that is used to render filled polygons with
-// high-quality Anti-Aliasing. Internally, by default, the class uses
-// integer coordinates in format 24.8, i.e. 24 bits for integer part
-// and 8 bits for fractional - see poly_base_shift. This class can be
-// used in the following  way:
-//
-// 1. filling_rule(filling_rule_e ft) - optional.
-//
-// 2. gamma() - optional.
-//
-// 3. reset()
-//
-// 4. move_to(x, y) / line_to(x, y) - make the polygon. One can create 
-//    more than one contour, but each contour must consist of at least 3
-//    vertices, i.e. move_to(x1, y1); line_to(x2, y2); line_to(x3, y3);
-//    is the absolute minimum of vertices that define a triangle.
-//    The algorithm does not check either the number of vertices nor
-//    coincidence of their coordinates, but in the worst case it just
-//    won't draw anything.
-//    The orger of the vertices (clockwise or counterclockwise) 
-//    is important when using the non-zero filling rule (fill_non_zero).
-//    In this case the vertex order of all the contours must be the same
-//    if you want your intersecting polygons to be without "holes".
-//    You actually can use different vertices order. If the contours do not
-//    intersect each other the order is not important anyway. If they do,
-//    contours with the same vertex order will be rendered without "holes"
-//    while the intersecting contours with different orders will have "holes".
-//
-// filling_rule() and gamma() can be called anytime before "sweeping".
-//------------------------------------------------------------------------
-// filling_rule_e = (fill_non_zero ,fill_even_odd );
- status         = (status_initial ,status_line_to ,status_closed );
+        m_auto_close : boolean
 
- rasterizer_scanline_ptr = ^rasterizer_scanline;
- rasterizer_scanline = object
-   procedure reset; virtual; abstract;
-   procedure filling_rule(filling_rule_ : filling_rule_e ); virtual; abstract;
-   procedure clip_box    (x1 ,y1 ,x2 ,y2 : double ); virtual; abstract;
+        constructor Construct
+        destructor Destruct
 
-   procedure gamma(gamma_function  : vertex_source_ptr ); virtual; abstract;
+        procedure reset; virtual;
+        procedure filling_rule ( filling_rule_ : filling_rule_e ); virtual;
+        procedure auto_close ( flag : boolean )
+        procedure clip_box ( x1 , y1 , x2 , y2 : double ); virtual;
+        procedure gamma ( gamma_function : vertex_source_ptr ); virtual;
+        function apply_gamma ( cover : unsigned ) : unsigned
 
-   procedure add_path  (vs : vertex_source_ptr; path_id : unsigned = 0 ); virtual; abstract;
-   procedure add_vertex(x ,y : double; cmd : unsigned ); virtual; abstract;
+        procedure move_to_no_clip ( x , y : int )
+        procedure line_to_no_clip ( x , y : int )
 
-   procedure sort; virtual; abstract;
-   function  rewind_scanlines : boolean; virtual; abstract;
-   function  sweep_scanline   (sl : scanline_ptr ) : boolean; virtual; abstract;
-   function  sweep_scanline_em(sl : scanline_ptr ) : boolean; virtual; abstract;
+        procedure close_polygon
+        procedure close_polygon_no_clip
+        procedure clip_segment ( x , y : int )
 
-   function  hit_test(tx ,ty : int ) : boolean; virtual; abstract;
+        procedure move_to_d ( x , y : double )
+        procedure line_to_d ( x , y : double )
 
-   function  _min_x : int; virtual; abstract;
-   function  _min_y : int; virtual; abstract;
-   function  _max_x : int; virtual; abstract;
-   function  _max_y : int; virtual; abstract;
+        procedure move_to ( x , y : int )
+        procedure line_to ( x , y : int )
 
-  end;
+        procedure sort; virtual;
+        function rewind_scanlines : boolean; virtual;
+        function sweep_scanline ( sl : scanline_ptr ) : boolean; virtual;
+        function navigate_scanline ( y : int ) : boolean
 
- rasterizer_scanline_aa_ptr = ^rasterizer_scanline_aa;
- rasterizer_scanline_aa = object(rasterizer_scanline )
-   m_outline : outline_aa;
-   m_gamma   : array [0..aa_num - 1 ] of int;
+        function hit_test ( tx , ty : int ) : boolean; virtual;
+        function _min_x : int; virtual;
+        function _min_y : int; virtual;
+        function _max_x : int; virtual;
+        function _max_y : int; virtual;
+        function calculate_alpha ( area : int ) : unsigned
 
-   m_filling_rule    : filling_rule_e;
-   m_clipped_start_x ,
-   m_clipped_start_y ,
+        procedure add_path ( vs : vertex_source_ptr ; path_id : unsigned = 0 ); virtual;
+        procedure add_vertex ( x , y : double ; cmd : unsigned ); virtual;
 
-   m_start_x ,
-   m_start_y ,
-   m_prev_x  ,
-   m_prev_y  : int;
+    { GLOBAL PROCEDURES }
+function poly_coord ( c : double ) : int
 
-   m_prev_flags : unsigned;
-   m_status     : status;
-
-   m_clip_box : rect;
-   m_clipping : boolean;
-
-   m_cur_y ,
-   XScale  : int;
-
-   m_auto_close : boolean;
-
-   constructor Construct;
-   destructor  Destruct;
-
-   procedure reset; virtual;
-   procedure filling_rule(filling_rule_ : filling_rule_e ); virtual;
-   procedure auto_close  (flag : boolean );
-   procedure clip_box    (x1 ,y1 ,x2 ,y2 : double ); virtual;
-
-   procedure gamma      (gamma_function  : vertex_source_ptr ); virtual;
-   function  apply_gamma(cover : unsigned ) : unsigned;
-
-   procedure move_to_no_clip(x ,y : int );
-   procedure line_to_no_clip(x ,y : int );
-
-   procedure close_polygon;
-   procedure close_polygon_no_clip;
-   procedure clip_segment(x ,y : int );
-
-   procedure move_to_d(x ,y : double );
-   procedure line_to_d(x ,y : double );
-
-   procedure move_to(x ,y : int );
-   procedure line_to(x ,y : int );
-
-   procedure sort; virtual;
-   function  rewind_scanlines : boolean; virtual;
-   function  sweep_scanline(sl : scanline_ptr ) : boolean; virtual;
-
-   function  navigate_scanline(y : int ) : boolean;
-
-   function  hit_test(tx ,ty : int ) : boolean; virtual;
-
-   function  _min_x : int; virtual;
-   function  _min_y : int; virtual;
-   function  _max_x : int; virtual;
-   function  _max_y : int; virtual;
-
-   function  calculate_alpha(area : int ) : unsigned;
-
-   procedure add_path  (vs : vertex_source_ptr; path_id : unsigned = 0 ); virtual;
-   procedure add_vertex(x ,y : double; cmd : unsigned ); virtual;
-
-  end;
-
-{ GLOBAL PROCEDURES }
- function  poly_coord(c : double ) : int;
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor outline_aa.Construct;
-begin
- m_sorted_cells.Construct(sizeof(cell_aa_ptr ) );
- m_sorted_y.Construct    (sizeof(sorted_y ) );
+constructor outline_aa . Construct:
+    m_sorted_cells . Construct ( sizeof ( cell_aa_ptr ) )
+    m_sorted_y . Construct ( sizeof ( sorted_y ) )
 
- m_num_blocks:=0;
- m_max_blocks:=0;
- m_cur_block :=0;
- m_num_cells :=0;
+    m_num_blocks := 0
+    m_max_blocks := 0
+    m_cur_block := 0
+    m_num_cells := 0
 
- m_cur_x:=0;
- m_cur_y:=0;
- m_min_x:=$7FFFFFFF;
- m_min_y:=$7FFFFFFF;
- m_max_x:=-$7FFFFFFF;
- m_max_y:=-$7FFFFFFF;
+    m_cur_x := 0
+    m_cur_y := 0
+    m_min_x := $7FFFFFFF
+    m_min_y := $7FFFFFFF
+    m_max_x := - $7FFFFFFF
+    m_max_y := - $7FFFFFFF
 
- m_sorted:=false;
+    m_sorted := false
 
- m_cells       :=NIL;
- m_cur_cell_ptr:=NIL;
+    m_cells := NIL
+    m_cur_cell_ptr := NIL
 
- with m_cur_cell do
-  begin
-   x:=$7FFF;
-   y:=$7FFF;
+    with m_cur_cell do:
+        x := $7FFF
+        y := $7FFF
 
-   cover:=0;
-   area :=0;
-
-  end;
-
-end;
+        cover := 0
+        area := 0
 
 { DESTRUCT }
-destructor outline_aa.Destruct;
-begin
- m_sorted_cells.Destruct;
- m_sorted_y.Destruct;
+destructor outline_aa . Destruct:
+    m_sorted_cells . Destruct
+    m_sorted_y . Destruct
 
- if m_num_blocks > 0 then
-  begin
-   repeat
-    dec(m_num_blocks );
+    if m_num_blocks > 0 then:
+        repeat:
+            dec ( m_num_blocks )
 
-    agg_freemem(
-     pointer(pointer(ptrcomp(m_cells ) + m_num_blocks * sizeof(cell_aa_ptr ) )^ ) ,
-     cell_block_size * sizeof(cell_aa ) );
+            agg_freemem ( pointer ( pointer ( ptrcomp ( m_cells ) + m_num_blocks * sizeof ( cell_aa_ptr ) ) ^ ) , cell_block_size * sizeof ( cell_aa ) )
 
-   until m_num_blocks = 0;
+        until m_num_blocks = 0
 
-   agg_freemem(pointer(m_cells ) ,sizeof(cell_aa_ptr ) * m_max_blocks );
-
-  end;
-
-end;
+        agg_freemem ( pointer ( m_cells ) , sizeof ( cell_aa_ptr ) * m_max_blocks )
 
 { MOVE_TO }
-procedure outline_aa.move_to;
-begin
- if m_sorted then
-  reset;
+procedure outline_aa . move_to:
+    if m_sorted then:
+        reset
 
-// set_cur_cell(x shr poly_base_shift ,y shr poly_base_shift );
- set_cur_cell(shr_int32(x ,poly_base_shift ) ,shr_int32(y ,poly_base_shift ) );
+    // set_cur_cell(x shr poly_base_shift ,y shr poly_base_shift );
+    set_cur_cell ( shr_int32 ( x , poly_base_shift ) , shr_int32 ( y , poly_base_shift ) )
 
- m_cur_x:=x;
- m_cur_y:=y;
-
-end;
+    m_cur_x := x
+    m_cur_y := y
 
 { LINE_TO }
-procedure outline_aa.line_to;
-begin
- render_line(m_cur_x ,m_cur_y ,x ,y );
+procedure outline_aa . line_to:
+    render_line ( m_cur_x , m_cur_y , x , y )
 
- m_cur_x:=x;
- m_cur_y:=y;
+    m_cur_x := x
+    m_cur_y := y
 
- m_sorted:=false;
-
-end;
+    m_sorted := false
 
 { RESET }
-procedure outline_aa.reset;
-begin
- m_num_cells:=0;
- m_cur_block:=0;
+procedure outline_aa . reset:
+    m_num_cells := 0
+    m_cur_block := 0
 
- m_cur_cell.x    :=$7FFF;
- m_cur_cell.y    :=$7FFF;
- m_cur_cell.cover:=0;
- m_cur_cell.area :=0;
+    m_cur_cell . x := $7FFF
+    m_cur_cell . y := $7FFF
+    m_cur_cell . cover := 0
+    m_cur_cell . area := 0
 
- m_sorted:=false;
+    m_sorted := false
 
- m_min_x:=$7FFFFFFF;
- m_min_y:=$7FFFFFFF;
- m_max_x:=-$7FFFFFFF;
- m_max_y:=-$7FFFFFFF;
-
-end;
+    m_min_x := $7FFFFFFF
+    m_min_y := $7FFFFFFF
+    m_max_x := - $7FFFFFFF
+    m_max_y := - $7FFFFFFF
 
 { ADD_CUR_CELL }
-procedure outline_aa.add_cur_cell;
-begin
- if (m_cur_cell.area or m_cur_cell.cover ) <> 0 then
-  begin
-   if (m_num_cells and cell_block_mask ) = 0 then
-    begin
-     if m_num_blocks >= cell_block_limit then
-      exit;
+procedure outline_aa . add_cur_cell:
+    if ( m_cur_cell . area or m_cur_cell . cover ) <> 0 then:
+        if ( m_num_cells and cell_block_mask ) = 0 then:
+            if m_num_blocks >= cell_block_limit then:
+                exit
 
-     allocate_block;
+            allocate_block
 
-    end;
+        m_cur_cell_ptr ^ := m_cur_cell
 
-   m_cur_cell_ptr^:=m_cur_cell;
+        inc ( ptrcomp ( m_cur_cell_ptr ) , sizeof ( cell_aa ) )
+        inc ( m_num_cells )
 
-   inc(ptrcomp(m_cur_cell_ptr ) ,sizeof(cell_aa ) );
-   inc(m_num_cells );
+        if m_cur_cell . x < m_min_x then:
+            m_min_x := m_cur_cell . x
 
-   if m_cur_cell.x < m_min_x then
-    m_min_x:=m_cur_cell.x;
+        if m_cur_cell . x > m_max_x then:
+            m_max_x := m_cur_cell . x
 
-   if m_cur_cell.x > m_max_x then
-    m_max_x:=m_cur_cell.x;
+        if m_cur_cell . y < m_min_y then:
+            m_min_y := m_cur_cell . y
 
-   if m_cur_cell.y < m_min_y then
-    m_min_y:=m_cur_cell.y;
-
-   if m_cur_cell.y > m_max_y then
-    m_max_y:=m_cur_cell.y;
-
-  end;
-
-end;
+        if m_cur_cell . y > m_max_y then:
+            m_max_y := m_cur_cell . y
 
 { SET_CUR_CELL }
-procedure outline_aa.set_cur_cell;
-begin
- if (m_cur_cell.x <> x ) or
-    (m_cur_cell.y <> y ) then
-  begin
-   add_cur_cell;
+procedure outline_aa . set_cur_cell:
+    if ( m_cur_cell . x <> x ) or ( m_cur_cell . y <> y ) then:
+        add_cur_cell
 
-   m_cur_cell.x:=x;
-   m_cur_cell.y:=y;
+        m_cur_cell . x := x
+        m_cur_cell . y := y
 
-   m_cur_cell.cover:=0;
-   m_cur_cell.area :=0;
-
-  end;
-
-end;
+        m_cur_cell . cover := 0
+        m_cur_cell . area := 0
 
 { qsort_cells }
-procedure qsort_cells(start : cell_aa_ptr_ptr; num : unsigned );
-var
- len ,x : int;
- temp   : pointer;
+procedure qsort_cells ( start : cell_aa_ptr_ptr ; num : unsigned ):
+    var
+        len , x : int
+        temp : pointer
 
- stack : array[0..79 ] of cell_aa_ptr_ptr;
- limit ,
- base  ,
- i ,j  ,
- pivot : cell_aa_ptr_ptr;
- top   : ^cell_aa_ptr_ptr;
+        stack : array [ 0 .. 79 ] of cell_aa_ptr_ptr
+        limit , base , i , j , pivot : cell_aa_ptr_ptr
+        top : ^ cell_aa_ptr_ptr
 
-const
- qsort_threshold = 9;
+    const
+        qsort_threshold = 9
 
-begin
- limit:=cell_aa_ptr_ptr(ptrcomp(start ) + num * SizeOf(Pointer) );
- base :=start;
- top  :=@stack[0 ];
+    limit := cell_aa_ptr_ptr ( ptrcomp ( start ) + num * SizeOf ( Pointer ) )
+    base := start
+    top := @ stack [ 0 ]
 
- repeat
-  len:=(ptrcomp(limit ) - ptrcomp(base ) ) div SizeOf(Pointer);
+    repeat:
+        len := ( ptrcomp ( limit ) - ptrcomp ( base ) ) div SizeOf ( Pointer )
 
-  if len > qsort_threshold then
-   begin
-   // we use base + len/2 as the pivot
-    pivot:=cell_aa_ptr_ptr(ptrcomp(base ) + (len div 2 ) * SizeOf(Pointer) );
+        if len > qsort_threshold then:
+            // we use base + len/2 as the pivot
+            pivot := cell_aa_ptr_ptr ( ptrcomp ( base ) + ( len div 2 ) * SizeOf ( Pointer ) )
 
-    temp:=p32_ptr(base ).ptr;
+            temp := p32_ptr ( base ) . ptr
 
-    p32_ptr(base ).ptr :=p32_ptr(pivot ).ptr;
-    p32_ptr(pivot ).ptr:=temp;
+            p32_ptr ( base ) . ptr := p32_ptr ( pivot ) . ptr
+            p32_ptr ( pivot ) . ptr := temp
 
-    i:=cell_aa_ptr_ptr(ptrcomp(base ) + SizeOf(Pointer) );
-    j:=cell_aa_ptr_ptr(ptrcomp(limit ) - SizeOf(Pointer) );
+            i := cell_aa_ptr_ptr ( ptrcomp ( base ) + SizeOf ( Pointer ) )
+            j := cell_aa_ptr_ptr ( ptrcomp ( limit ) - SizeOf ( Pointer ) )
 
-   // now ensure that *i <= *base <= *j
-    if j^.x < i^.x then
-     begin
-      temp:=p32_ptr(i ).ptr;
+            // now ensure that *i <= *base <= *j
+            if j ^ . x < i ^ . x then:
+                temp := p32_ptr ( i ) . ptr
 
-      p32_ptr(i ).ptr:=p32_ptr(j ).ptr;
-      p32_ptr(j ).ptr:=temp;
+                p32_ptr ( i ) . ptr := p32_ptr ( j ) . ptr
+                p32_ptr ( j ) . ptr := temp
 
-     end;
+            if base ^ . x < i ^ . x then:
+                temp := p32_ptr ( base ) . ptr
 
-    if base^.x < i^.x then
-     begin
-      temp:=p32_ptr(base ).ptr;
+                p32_ptr ( base ) . ptr := p32_ptr ( i ) . ptr
+                p32_ptr ( i ) . ptr := temp
 
-      p32_ptr(base ).ptr:=p32_ptr(i ).ptr;
-      p32_ptr(i ).ptr   :=temp;
+            if j ^ . x < base ^ . x then:
+                temp := p32_ptr ( base ) . ptr
 
-     end;
+                p32_ptr ( base ) . ptr := p32_ptr ( j ) . ptr
+                p32_ptr ( j ) . ptr := temp
 
-    if j^.x < base^.x then
-     begin
-      temp:=p32_ptr(base ).ptr;
+            repeat:
+                x := base ^ . x
 
-      p32_ptr(base ).ptr:=p32_ptr(j ).ptr;
-      p32_ptr(j ).ptr   :=temp;
+                inc ( ptrcomp ( i ) , sizeof ( cell_aa_ptr ) )
 
-     end;
+                while i ^ . x < x do:
+                    inc ( ptrcomp ( i ) , sizeof ( cell_aa_ptr ) )
 
-    repeat
-     x:=base^.x;
+                dec ( ptrcomp ( j ) , sizeof ( cell_aa_ptr ) )
 
-     inc(ptrcomp(i ) ,sizeof(cell_aa_ptr ) );
+                while x < j ^ . x do:
+                    dec ( ptrcomp ( j ) , sizeof ( cell_aa_ptr ) )
 
-     while i^.x < x do
-      inc(ptrcomp(i ) ,sizeof(cell_aa_ptr ) );
+                if ptrcomp ( i ) > ptrcomp ( j ) then:
+                    break
 
-     dec(ptrcomp(j ) ,sizeof(cell_aa_ptr ) );
+                temp := p32_ptr ( i ) . ptr
 
-     while x < j^.x do
-      dec(ptrcomp(j ) ,sizeof(cell_aa_ptr ) );
+                p32_ptr ( i ) . ptr := p32_ptr ( j ) . ptr
+                p32_ptr ( j ) . ptr := temp
 
-     if ptrcomp(i ) > ptrcomp(j ) then
-      break;
+            until false
 
-     temp:=p32_ptr(i ).ptr;
+            temp := p32_ptr ( base ) . ptr
 
-     p32_ptr(i ).ptr:=p32_ptr(j ).ptr;
-     p32_ptr(j ).ptr:=temp;
+            p32_ptr ( base ) . ptr := p32_ptr ( j ) . ptr
+            p32_ptr ( j ) . ptr := temp
 
-    until false;
+            // now, push the largest sub-array
+            if ( ptrcomp ( j ) - ptrcomp ( base ) ) div SizeOf ( Pointer ) > ( ptrcomp ( limit ) - ptrcomp ( i ) ) div SizeOf ( Pointer ) then:
+                top ^ := base
 
-    temp:=p32_ptr(base ).ptr;
+                inc ( ptrcomp ( top ) , sizeof ( cell_aa_ptr_ptr ) )
 
-    p32_ptr(base ).ptr:=p32_ptr(j ).ptr;
-    p32_ptr(j ).ptr   :=temp;
+                top ^ := j
+                base := i
 
-   // now, push the largest sub-array
-    if (ptrcomp(j ) - ptrcomp(base ) ) div SizeOf(Pointer) > (ptrcomp(limit ) - ptrcomp(i ) ) div SizeOf(Pointer) then
-     begin
-      top^:=base;
+            else:
+                top ^ := i
 
-      inc(ptrcomp(top ) ,sizeof(cell_aa_ptr_ptr ) );
+                inc ( ptrcomp ( top ) , sizeof ( cell_aa_ptr_ptr ) )
 
-      top^:=j;
-      base:=i;
+                top ^ := limit
+                limit := j
 
-     end
-    else
-     begin
-      top^:=i;
+            inc ( ptrcomp ( top ) , sizeof ( cell_aa_ptr_ptr ) )
 
-      inc(ptrcomp(top ) ,sizeof(cell_aa_ptr_ptr ) );
+        else:
+            // the sub-array is small, perform insertion sort
+            j := base
+            i := cell_aa_ptr_ptr ( ptrcomp ( j ) + 1 * SizeOf ( Pointer ) )
 
-      top^ :=limit;
-      limit:=j;
+            while ptrcomp ( i ) < ptrcomp ( limit ) do:
+                try:
+                    while cell_aa_ptr_ptr ( ptrcomp ( j ) + 1 * SizeOf ( Pointer ) ) ^ ^ . x < j ^ . x do:
+                        //swap_ptrs(cell_aa_ptr_ptr(ptrcomp(j ) + 1 * SizeOf(Pointer) ) ,j );
+                        temp := p32_ptr ( cell_aa_ptr_ptr ( ptrcomp ( j ) + 1 * SizeOf ( Pointer ) ) ) . ptr
 
-     end;
+                        p32_ptr ( cell_aa_ptr_ptr ( ptrcomp ( j ) + 1 * SizeOf ( Pointer ) ) ) . ptr := p32_ptr ( j ) . ptr
+                        p32_ptr ( j ) . ptr := temp
 
-    inc(ptrcomp(top ) ,sizeof(cell_aa_ptr_ptr ) );
+                        if j = base then:
+                            break
 
-   end
-  else
-   begin
-   // the sub-array is small, perform insertion sort
-    j:=base;
-    i:=cell_aa_ptr_ptr(ptrcomp(j ) + 1 * SizeOf(Pointer) );
+                        dec ( ptrcomp ( j ) , sizeof ( cell_aa_ptr ) )
 
-    while ptrcomp(i ) < ptrcomp(limit ) do
-     begin
-      try
-       while cell_aa_ptr_ptr(ptrcomp(j ) + 1 * SizeOf(Pointer) )^^.x < j^.x do
-        begin
-         //swap_ptrs(cell_aa_ptr_ptr(ptrcomp(j ) + 1 * SizeOf(Pointer) ) ,j );
-          temp:=p32_ptr(cell_aa_ptr_ptr(ptrcomp(j ) + 1 * SizeOf(Pointer) ) ).ptr;
+                except:
 
-          p32_ptr(cell_aa_ptr_ptr(ptrcomp(j ) + 1 * SizeOf(Pointer) ) ).ptr:=p32_ptr(j ).ptr;
-          p32_ptr(j ).ptr:=temp;
+                j := i
 
-         if j = base then
-          break;
+                inc ( ptrcomp ( i ) , sizeof ( cell_aa_ptr ) )
 
-         dec(ptrcomp(j ) ,sizeof(cell_aa_ptr ) );
+            if ptrcomp ( top ) > ptrcomp ( @ stack [ 0 ] ) then:
+                dec ( ptrcomp ( top ) , sizeof ( cell_aa_ptr_ptr ) )
 
-        end;
+                limit := top ^
 
-      except
-      end;
+                dec ( ptrcomp ( top ) , sizeof ( cell_aa_ptr_ptr ) )
 
-      j:=i;
+                base := top ^
 
-      inc(ptrcomp(i ) ,sizeof(cell_aa_ptr ) );
+            else:
+                break
 
-     end;
-
-    if ptrcomp(top ) > ptrcomp(@stack[0 ] ) then
-     begin
-      dec(ptrcomp(top ) ,sizeof(cell_aa_ptr_ptr ) );
-
-      limit:=top^;
-
-      dec(ptrcomp(top ) ,sizeof(cell_aa_ptr_ptr ) );
-
-      base:=top^;
-
-     end
-    else
-     break;
-
-   end;
-
- until false;
-
-end;
+    until false
 
 { SORT_CELLS }
-procedure outline_aa.sort_cells;
-var
- nb ,i ,
- v  ,
- start : unsigned;
- cur_y : sorted_y_ptr;
+procedure outline_aa . sort_cells:
+    var
+        nb , i , v , start : unsigned
+        cur_y : sorted_y_ptr
 
- block_ptr : cell_aa_ptr_ptr;
- cell_ptr  : cell_aa_ptr;
+        block_ptr : cell_aa_ptr_ptr
+        cell_ptr : cell_aa_ptr
 
-// fout : text;
+        // fout : text;
 
-begin
-//Perform sort only the first time
- if m_sorted then
-  exit;
+    //Perform sort only the first time
+    if m_sorted then:
+        exit
 
- add_cur_cell;
+    add_cur_cell
 
- if m_num_cells = 0 then
-  exit;
+    if m_num_cells = 0 then:
+        exit
 
-// Allocate the array of cell pointers
- m_sorted_cells.allocate(m_num_cells ,16 );
+    // Allocate the array of cell pointers
+    m_sorted_cells . allocate ( m_num_cells , 16 )
 
-// Allocate and zero the Y array
- m_sorted_y.allocate(m_max_y - m_min_y + 1 ,16 );
- m_sorted_y.zero;
+    // Allocate and zero the Y array
+    m_sorted_y . allocate ( m_max_y - m_min_y + 1 , 16 )
+    m_sorted_y . zero
 
-// Create the Y-histogram (count the numbers of cells for each Y)
- block_ptr:=m_cells;
+    // Create the Y-histogram (count the numbers of cells for each Y)
+    block_ptr := m_cells
 
- nb:=m_num_cells shr cell_block_shift;
+    nb := m_num_cells shr cell_block_shift
 
- while nb > 0 do
-  begin
-   dec(nb );
+    while nb > 0 do:
+        dec ( nb )
 
-   cell_ptr:=block_ptr^;
+        cell_ptr := block_ptr ^
 
-   inc(ptrcomp(block_ptr ) ,sizeof(cell_aa_ptr ) );
+        inc ( ptrcomp ( block_ptr ) , sizeof ( cell_aa_ptr ) )
 
-   i:=cell_block_size;
+        i := cell_block_size
 
-   while i > 0 do
-    begin
-     dec(i );
-     inc(sorted_y_ptr(ptrcomp(m_sorted_y.m_array ) + unsigned(cell_ptr^.y - m_min_y ) * m_sorted_y.m_entry_sz ).start );
-     inc(ptrcomp(cell_ptr ) ,sizeof(cell_aa ) );
+        while i > 0 do:
+            dec ( i )
+            inc ( sorted_y_ptr ( ptrcomp ( m_sorted_y . m_array ) + unsigned ( cell_ptr ^ . y - m_min_y ) * m_sorted_y . m_entry_sz ) . start )
+            inc ( ptrcomp ( cell_ptr ) , sizeof ( cell_aa ) )
 
-    end;
+    cell_ptr := block_ptr ^
 
-  end;
+    inc ( ptrcomp ( block_ptr ) , sizeof ( cell_aa_ptr ) )
 
- cell_ptr:=block_ptr^;
+    i := m_num_cells and cell_block_mask
 
- inc(ptrcomp(block_ptr ) ,sizeof(cell_aa_ptr ) );
+    while i > 0 do:
+        dec ( i )
+        inc ( sorted_y_ptr ( ptrcomp ( m_sorted_y . m_array ) + unsigned ( cell_ptr ^ . y - m_min_y ) * m_sorted_y . m_entry_sz ) . start )
+        inc ( ptrcomp ( cell_ptr ) , sizeof ( cell_aa ) )
 
- i:=m_num_cells and cell_block_mask;
+    // Convert the Y-histogram into the array of starting indexes
+    start := 0
 
- while i > 0 do
-  begin
-   dec(i );
-   inc(sorted_y_ptr(ptrcomp(m_sorted_y.m_array ) + unsigned(cell_ptr^.y - m_min_y ) * m_sorted_y.m_entry_sz ).start );
-   inc(ptrcomp(cell_ptr ) ,sizeof(cell_aa ) );
+    for i := 0 to m_sorted_y . size - 1 do:
+        v := sorted_y_ptr ( ptrcomp ( m_sorted_y . m_array ) + i * m_sorted_y . m_entry_sz ) . start
 
-  end;
+        sorted_y_ptr ( ptrcomp ( m_sorted_y . m_array ) + i * m_sorted_y . m_entry_sz ) . start := start
 
-// Convert the Y-histogram into the array of starting indexes
- start:=0;
+        inc ( start , v )
 
- for i:=0 to m_sorted_y.size - 1 do
-  begin
-   v:=sorted_y_ptr(ptrcomp(m_sorted_y.m_array ) + i * m_sorted_y.m_entry_sz ).start;
+    // Fill the cell pointer array sorted by Y
+    block_ptr := m_cells
 
-   sorted_y_ptr(ptrcomp(m_sorted_y.m_array ) + i * m_sorted_y.m_entry_sz ).start:=start;
+    nb := m_num_cells shr cell_block_shift
 
-   inc(start ,v );
+    while nb > 0 do:
+        dec ( nb )
 
-  end;
+        cell_ptr := block_ptr ^
 
-// Fill the cell pointer array sorted by Y
- block_ptr:=m_cells;
+        inc ( ptrcomp ( block_ptr ) , sizeof ( cell_aa_ptr ) )
 
- nb:=m_num_cells shr cell_block_shift;
+        i := cell_block_size
 
- while nb > 0 do
-  begin
-   dec(nb );
+        while i > 0 do:
+            dec ( i )
 
-   cell_ptr:=block_ptr^;
+            cur_y := sorted_y_ptr ( ptrcomp ( m_sorted_y . m_array ) + unsigned ( cell_ptr . y - m_min_y ) * m_sorted_y . m_entry_sz )
 
-   inc(ptrcomp(block_ptr ) ,sizeof(cell_aa_ptr ) );
+            p32_ptr ( ptrcomp ( m_sorted_cells . m_array ) + unsigned ( cur_y . start + cur_y . num ) * m_sorted_cells . m_entry_sz ) . ptr := cell_ptr
 
-   i:=cell_block_size;
+            inc ( cur_y . num )
+            inc ( ptrcomp ( cell_ptr ) , sizeof ( cell_aa ) )
 
-   while i > 0 do
-    begin
-     dec(i );
+    cell_ptr := block_ptr ^
 
-     cur_y:=sorted_y_ptr(ptrcomp(m_sorted_y.m_array ) + unsigned(cell_ptr.y - m_min_y ) * m_sorted_y.m_entry_sz );
+    inc ( ptrcomp ( block_ptr ) , sizeof ( cell_aa_ptr ) )
 
-     p32_ptr(ptrcomp(m_sorted_cells.m_array ) + unsigned(cur_y.start + cur_y.num ) * m_sorted_cells.m_entry_sz ).ptr:=cell_ptr;
+    i := m_num_cells and cell_block_mask
 
-     inc(cur_y.num );
-     inc(ptrcomp(cell_ptr ) ,sizeof(cell_aa ) );
+    while i > 0 do:
+        dec ( i )
 
-    end;
+        cur_y := sorted_y_ptr ( ptrcomp ( m_sorted_y . m_array ) + unsigned ( cell_ptr . y - m_min_y ) * m_sorted_y . m_entry_sz )
 
-  end;
+        p32_ptr ( ptrcomp ( m_sorted_cells . m_array ) + unsigned ( cur_y . start + cur_y . num ) * m_sorted_cells . m_entry_sz ) . ptr := cell_ptr
 
- cell_ptr:=block_ptr^;
+        inc ( cur_y . num )
+        inc ( ptrcomp ( cell_ptr ) , sizeof ( cell_aa ) )
 
- inc(ptrcomp(block_ptr ) ,sizeof(cell_aa_ptr ) );
+    // Finally arrange the X-arrays
+    for i := 0 to m_sorted_y . size - 1 do:
+        cur_y := sorted_y_ptr ( ptrcomp ( m_sorted_y . m_array ) + i * m_sorted_y . m_entry_sz )
 
- i:=m_num_cells and cell_block_mask;
+        if cur_y . num > 0 then:
+            qsort_cells ( cell_aa_ptr_ptr ( ptrcomp ( m_sorted_cells . m_array ) + cur_y . start * m_sorted_cells . m_entry_sz ) , cur_y . num )
 
- while i > 0 do
-  begin
-   dec(i );
+    m_sorted := true
 
-   cur_y:=sorted_y_ptr(ptrcomp(m_sorted_y.m_array ) + unsigned(cell_ptr.y - m_min_y ) * m_sorted_y.m_entry_sz );
-
-   p32_ptr(ptrcomp(m_sorted_cells.m_array ) + unsigned(cur_y.start + cur_y.num ) * m_sorted_cells.m_entry_sz ).ptr:=cell_ptr;
-
-   inc(cur_y.num );
-   inc(ptrcomp(cell_ptr ) ,sizeof(cell_aa ) );
-
-  end;
-
-// Finally arrange the X-arrays
- for i:=0 to m_sorted_y.size - 1 do
-  begin
-   cur_y:=sorted_y_ptr(ptrcomp(m_sorted_y.m_array ) + i * m_sorted_y.m_entry_sz );
-
-   if cur_y.num > 0 then
-    qsort_cells(cell_aa_ptr_ptr(ptrcomp(m_sorted_cells.m_array ) + cur_y.start * m_sorted_cells.m_entry_sz ) ,cur_y.num );
-
-  end;
-
- m_sorted:=true;
-
-// M_SORTED_CELLS
-(* assignfile(fout ,'sorted.yes' );
+    // M_SORTED_CELLS
+    (* assignfile(fout ,'sorted.yes' );
  rewrite(fout );
 
  for i:=0 to m_sorted_cells.size - 1 do
@@ -812,8 +665,8 @@ begin
 
  close(fout );*)
 
-// M_SORTED_Y
-(* assignfile(fout ,'y.yes' );
+    // M_SORTED_Y
+    (* assignfile(fout ,'y.yes' );
  rewrite(fout );
 
  for i:=0 to m_sorted_y.size - 1 do
@@ -826,999 +679,690 @@ begin
 
  close(fout );*)
 
-end;
-
 { TOTAL_CELLS }
-function outline_aa.total_cells;
-begin
- result:=m_num_cells;
-
-end;
+function outline_aa . total_cells:
+    result := m_num_cells
 
 { SCANLINE_NUM_CELLS }
-function outline_aa.scanline_num_cells;
-begin
- result:=sorted_y_ptr(ptrcomp(m_sorted_y.m_array ) + unsigned(y - m_min_y ) * m_sorted_y.m_entry_sz ).num;
-
-end;
+function outline_aa . scanline_num_cells:
+    result := sorted_y_ptr ( ptrcomp ( m_sorted_y . m_array ) + unsigned ( y - m_min_y ) * m_sorted_y . m_entry_sz ) . num
 
 { SCANLINE_CELLS }
-function outline_aa.scanline_cells;
-begin
- result:=
-  cell_aa_ptr_ptr(
-    ptrcomp(m_sorted_cells.m_array ) +
-    sorted_y_ptr(ptrcomp(m_sorted_y.m_array ) + unsigned(y - m_min_y ) * m_sorted_y.m_entry_sz ).start
-    * m_sorted_cells.m_entry_sz );
-
-end;
+function outline_aa . scanline_cells:
+    result := cell_aa_ptr_ptr ( ptrcomp ( m_sorted_cells . m_array ) + sorted_y_ptr ( ptrcomp ( m_sorted_y . m_array ) + unsigned ( y - m_min_y ) * m_sorted_y . m_entry_sz ) . start * m_sorted_cells . m_entry_sz )
 
 { SORTED }
-function outline_aa.sorted;
-begin
- result:=m_sorted;
-
-end;
+function outline_aa . sorted:
+    result := m_sorted
 
 { RENDER_LINE }
-procedure outline_aa.render_line;
-var
- p ,
+procedure outline_aa . render_line:
+    var
+        p , cx , cy , dx , dy , ex , ey1 , ey2 , fy1 , fy2 , rem , m_d , x_from , x_to , lift , delta , first , incr , two_fx , area : int
 
- cx ,
- cy ,
- dx ,
- dy ,
- ex ,
+    const
+        dx_limit = 16384 shl poly_base_shift
 
- ey1 ,
- ey2 ,
- fy1 ,
- fy2 ,
- rem ,
- m_d ,
+    dx := x2 - x1
 
- x_from ,
- x_to   ,
- lift   ,
- delta  ,
- first  ,
- incr   ,
- two_fx ,
- area   : int;
+    if ( dx >= dx_limit ) or ( dx <= - dx_limit ) then:
+        cx := ( x1 + x2 ) shr 1
+        cy := ( y1 + y2 ) shr 1
 
-const
- dx_limit = 16384 shl poly_base_shift;
+        render_line ( x1 , y1 , cx , cy )
+        render_line ( cx , cy , x2 , y2 )
 
-begin
- dx:=x2 - x1;
+    dy := y2 - y1
 
- if (dx >= dx_limit ) or
-    (dx <= -dx_limit ) then
-  begin
-   cx:=(x1 + x2) shr 1;
-   cy:=(y1 + y2) shr 1;
+    // ey1:=y1 shr poly_base_shift;
+    // ey2:=y2 shr poly_base_shift;
+    ey1 := shr_int32 ( y1 , poly_base_shift )
+    ey2 := shr_int32 ( y2 , poly_base_shift )
 
-   render_line(x1 ,y1 ,cx ,cy );
-   render_line(cx ,cy ,x2 ,y2 );
+    fy1 := y1 and poly_base_mask
+    fy2 := y2 and poly_base_mask
 
-  end;
+    //everything is on a single hline
+    if ey1 = ey2 then:
+        render_hline ( ey1 , x1 , fy1 , x2 , fy2 )
+        exit
 
- dy:=y2 - y1;
+    //Vertical line - we have to calculate start and end cells,
+    //and then - the common values of the area and coverage for
+    //all cells of the line. We know exactly there's only one
+    //cell, so, we don't have to call render_hline().
+    incr := 1
 
-// ey1:=y1 shr poly_base_shift;
-// ey2:=y2 shr poly_base_shift;
- ey1:=shr_int32(y1 ,poly_base_shift );
- ey2:=shr_int32(y2 ,poly_base_shift );
+    if dx = 0 then:
+        // ex:=x1 shr poly_base_shift;
+        ex := shr_int32 ( x1 , poly_base_shift )
 
- fy1:=y1 and poly_base_mask;
- fy2:=y2 and poly_base_mask;
+        two_fx := ( x1 - ( ex shl poly_base_shift ) ) shl 1
+        first := poly_base_size
 
-//everything is on a single hline
- if ey1 = ey2 then
-  begin
-   render_hline(ey1 ,x1 ,fy1 ,x2 ,fy2 );
-   exit;
+        if dy < 0 then:
+            first := 0
+            incr := - 1
 
-  end;
+        x_from := x1
 
-//Vertical line - we have to calculate start and end cells,
-//and then - the common values of the area and coverage for
-//all cells of the line. We know exactly there's only one
-//cell, so, we don't have to call render_hline().
- incr:=1;
+        //render_hline(ey1 ,x_from ,fy1 ,x_from ,first );
+        delta := first - fy1
 
- if dx = 0 then
-  begin
-  // ex:=x1 shr poly_base_shift;
-   ex:=shr_int32(x1 ,poly_base_shift );
+        inc ( m_cur_cell . cover , delta )
+        inc ( m_cur_cell . area , two_fx * delta )
+        inc ( ey1 , incr )
 
-   two_fx:=(x1 - (ex shl poly_base_shift ) ) shl 1;
-   first :=poly_base_size;
+        set_cur_cell ( ex , ey1 )
 
-   if dy < 0 then
-    begin
-     first:=0;
-     incr :=-1;
+        delta := first + first - poly_base_size
+        area := two_fx * delta
 
-    end;
+        while ey1 <> ey2 do:
+            //render_hline(ey1 ,x_from ,poly_base_size - first ,x_from ,first );
+            m_cur_cell . cover := delta
+            m_cur_cell . area := area
 
-   x_from:=x1;
+            inc ( ey1 , incr )
 
-   //render_hline(ey1 ,x_from ,fy1 ,x_from ,first );
-   delta:=first - fy1;
+            set_cur_cell ( ex , ey1 )
 
-   inc(m_cur_cell.cover ,delta );
-   inc(m_cur_cell.area ,two_fx * delta );
-   inc(ey1 ,incr );
+        //render_hline(ey1, x_from, poly_base_size - first, x_from, fy2);
+        delta := fy2 - poly_base_size + first
 
-   set_cur_cell(ex, ey1);
+        inc ( m_cur_cell . cover , delta )
+        inc ( m_cur_cell . area , two_fx * delta )
 
-   delta:=first + first - poly_base_size;
-   area :=two_fx * delta;
+        exit
 
-   while ey1 <> ey2 do
-    begin
-     //render_hline(ey1 ,x_from ,poly_base_size - first ,x_from ,first );
-     m_cur_cell.cover:=delta;
-     m_cur_cell.area :=area;
+    //ok, we have to render several hlines
+    p := ( poly_base_size - fy1 ) * dx
+    first := poly_base_size
 
-     inc(ey1 ,incr );
+    if dy < 0 then:
+        p := fy1 * dx
+        first := 0
+        incr := - 1
+        dy := - dy
 
-     set_cur_cell(ex ,ey1 );
+    delta := p div dy
+    m_d := p mod dy
 
-    end;
+    if m_d < 0 then:
+        dec ( delta )
+        inc ( m_d , dy )
 
-   //render_hline(ey1, x_from, poly_base_size - first, x_from, fy2);
-   delta:=fy2 - poly_base_size + first;
+    x_from := x1 + delta
 
-   inc(m_cur_cell.cover ,delta );
-   inc(m_cur_cell.area ,two_fx * delta );
+    render_hline ( ey1 , x1 , fy1 , x_from , first )
 
-   exit;
-
-  end;
-
-//ok, we have to render several hlines
- p    :=(poly_base_size - fy1 ) * dx;
- first:=poly_base_size;
-
- if dy < 0 then
-  begin
-   p    :=fy1 * dx;
-   first:=0;
-   incr :=-1;
-   dy   :=-dy;
-
-  end;
-
- delta:=p div dy;
- m_d  :=p mod dy;
-
- if m_d < 0 then
-  begin
-   dec(delta );
-   inc(m_d ,dy );
-
-  end;
-
- x_from:=x1 + delta;
-
- render_hline(ey1 ,x1 ,fy1 ,x_from ,first );
-
- inc(ey1 ,incr );
-
-// set_cur_cell(x_from shr poly_base_shift ,ey1 );
- set_cur_cell(shr_int32(x_from ,poly_base_shift ) ,ey1 );
-
- if ey1 <> ey2 then
-  begin
-   p   :=poly_base_size * dx;
-   lift:=p div dy;
-   rem :=p mod dy;
-
-   if rem < 0 then
-    begin
-     dec(lift );
-     inc(rem ,dy );
-
-    end;
-
-   dec(m_d ,dy );
-
-   while ey1 <> ey2 do
-    begin
-     delta:=lift;
-
-     inc(m_d ,rem );
-
-     if m_d >= 0 then
-      begin
-       dec(m_d ,dy );
-       inc(delta );
-
-      end;
-
-     x_to:=x_from + delta;
-
-     render_hline(ey1 ,x_from ,poly_base_size - first ,x_to ,first );
-
-     x_from:=x_to;
-
-     inc(ey1 ,incr );
+    inc ( ey1 , incr )
 
     // set_cur_cell(x_from shr poly_base_shift ,ey1 );
-     set_cur_cell(shr_int32(x_from ,poly_base_shift ) ,ey1 );
+    set_cur_cell ( shr_int32 ( x_from , poly_base_shift ) , ey1 )
 
-    end;
+    if ey1 <> ey2 then:
+        p := poly_base_size * dx
+        lift := p div dy
+        rem := p mod dy
 
-  end;
+        if rem < 0 then:
+            dec ( lift )
+            inc ( rem , dy )
 
- render_hline(ey1 ,x_from ,poly_base_size - first ,x2 ,fy2 );
+        dec ( m_d , dy )
 
-end;
+        while ey1 <> ey2 do:
+            delta := lift
+
+            inc ( m_d , rem )
+
+            if m_d >= 0 then:
+                dec ( m_d , dy )
+                inc ( delta )
+
+            x_to := x_from + delta
+
+            render_hline ( ey1 , x_from , poly_base_size - first , x_to , first )
+
+            x_from := x_to
+
+            inc ( ey1 , incr )
+
+            // set_cur_cell(x_from shr poly_base_shift ,ey1 );
+            set_cur_cell ( shr_int32 ( x_from , poly_base_shift ) , ey1 )
+
+    render_hline ( ey1 , x_from , poly_base_size - first , x2 , fy2 )
 
 { RENDER_HLINE }
-procedure outline_aa.render_hline;
-var
- p  ,
- dx ,
+procedure outline_aa . render_hline:
+    var
+        p , dx , ex1 , ex2 , fx1 , fx2 , delta , first , incr , lift , m_d , rem : int
 
- ex1 ,
- ex2 ,
- fx1 ,
- fx2 ,
+    // ex1:=x1 shr poly_base_shift;
+    // ex2:=x2 shr poly_base_shift;
+    ex1 := shr_int32 ( x1 , poly_base_shift )
+    ex2 := shr_int32 ( x2 , poly_base_shift )
 
- delta ,
- first ,
- incr  ,
- lift  ,
- m_d   ,
- rem   : int;
+    fx1 := x1 and poly_base_mask
+    fx2 := x2 and poly_base_mask
 
-begin
-// ex1:=x1 shr poly_base_shift;
-// ex2:=x2 shr poly_base_shift;
- ex1:=shr_int32(x1 ,poly_base_shift );
- ex2:=shr_int32(x2 ,poly_base_shift );
+    //trivial case. Happens often
+    if y1 = y2 then:
+        set_cur_cell ( ex2 , ey )
 
- fx1:=x1 and poly_base_mask;
- fx2:=x2 and poly_base_mask;
+        exit
 
-//trivial case. Happens often
- if y1 = y2 then
-  begin
-   set_cur_cell(ex2 ,ey );
+    //everything is located in a single cell.  That is easy!
+    if ex1 = ex2 then:
+        delta := y2 - y1
 
-   exit;
+        inc ( m_cur_cell . cover , delta )
+        inc ( m_cur_cell . area , ( fx1 + fx2 ) * delta )
 
-  end;
+        exit
 
-//everything is located in a single cell.  That is easy!
- if ex1 = ex2 then
-  begin
-   delta:=y2 - y1;
+    //ok, we'll have to render a run of adjacent cells on the same
+    //hline...
+    p := ( poly_base_size - fx1 ) * ( y2 - y1 )
+    first := poly_base_size
+    incr := 1
+    dx := x2 - x1
 
-   inc(m_cur_cell.cover ,delta );
-   inc(m_cur_cell.area ,(fx1 + fx2 ) * delta );
+    if dx < 0 then:
+        p := fx1 * ( y2 - y1 )
+        first := 0
+        incr := - 1
+        dx := - dx
 
-   exit;
+    delta := p div dx
+    m_d := p mod dx
 
-  end;
+    if m_d < 0 then:
+        dec ( delta )
+        inc ( m_d , dx )
 
-//ok, we'll have to render a run of adjacent cells on the same
-//hline...
- p    :=(poly_base_size - fx1 ) * (y2 - y1 );
- first:=poly_base_size;
- incr :=1;
- dx   :=x2 - x1;
- 
- if dx < 0 then
-  begin
-   p    :=fx1 * (y2 - y1 );
-   first:=0;
-   incr :=-1;
-   dx   :=-dx;
+    inc ( m_cur_cell . cover , delta )
+    inc ( m_cur_cell . area , ( fx1 + first ) * delta )
 
-  end;
+    inc ( ex1 , incr )
 
- delta:=p div dx;
- m_d  :=p mod dx;
+    set_cur_cell ( ex1 , ey )
 
- if m_d < 0 then
-  begin
-   dec(delta );
-   inc(m_d ,dx );
+    inc ( y1 , delta )
 
-  end;
+    if ex1 <> ex2 then:
+        p := poly_base_size * ( y2 - y1 + delta )
+        lift := p div dx
+        rem := p mod dx
 
- inc(m_cur_cell.cover ,delta );
- inc(m_cur_cell.area ,(fx1 + first ) * delta );
+        if rem < 0 then:
+            dec ( lift )
+            inc ( rem , dx )
 
- inc(ex1 ,incr );
+        dec ( m_d , dx )
 
- set_cur_cell(ex1 ,ey );
+        while ex1 <> ex2 do:
+            delta := lift
 
- inc(y1 ,delta );
+            inc ( m_d , rem )
 
- if ex1 <> ex2 then
-  begin
-   p   :=poly_base_size * (y2 - y1 + delta );
-   lift:=p div dx;
-   rem :=p mod dx;
+            if m_d >= 0 then:
+                dec ( m_d , dx )
+                inc ( delta )
 
-   if rem < 0 then
-    begin
-     dec(lift );
-     inc(rem ,dx );
+            inc ( m_cur_cell . cover , delta )
+            inc ( m_cur_cell . area , ( poly_base_size ) * delta )
+            inc ( y1 , delta )
+            inc ( ex1 , incr )
 
-    end;
+            set_cur_cell ( ex1 , ey )
 
-   dec(m_d ,dx );
+    delta := y2 - y1
 
-   while ex1 <> ex2 do
-    begin
-     delta:=lift;
-
-     inc(m_d ,rem );
-
-     if m_d >= 0 then
-      begin
-       dec(m_d ,dx );
-       inc(delta );
-
-      end;
-
-     inc(m_cur_cell.cover ,delta );
-     inc(m_cur_cell.area ,(poly_base_size ) * delta );
-     inc(y1 ,delta );
-     inc(ex1 ,incr );
-
-     set_cur_cell(ex1 ,ey );
-
-    end;
-
-  end;
-
- delta:=y2 - y1;
-
- inc(m_cur_cell.cover ,delta );
- inc(m_cur_cell.area ,(fx2 + poly_base_size - first ) * delta );
-
-end;
+    inc ( m_cur_cell . cover , delta )
+    inc ( m_cur_cell . area , ( fx2 + poly_base_size - first ) * delta )
 
 { ALLOCATE_BLOCK }
-procedure outline_aa.allocate_block;
-var
- new_cells : cell_aa_ptr_ptr;
+procedure outline_aa . allocate_block:
+    var
+        new_cells : cell_aa_ptr_ptr
 
-begin
- if m_cur_block >= m_num_blocks then
-  begin
-   if m_num_blocks >= m_max_blocks then
-    begin
-     agg_getmem(pointer(new_cells ) ,sizeof(cell_aa_ptr ) * (m_max_blocks + cell_block_pool ) );
+    if m_cur_block >= m_num_blocks then:
+        if m_num_blocks >= m_max_blocks then:
+            agg_getmem ( pointer ( new_cells ) , sizeof ( cell_aa_ptr ) * ( m_max_blocks + cell_block_pool ) )
 
-     if m_cells <> NIL then
-      begin
-       move(m_cells^ ,new_cells^ ,sizeof(cell_aa_ptr ) * m_max_blocks );
+            if m_cells <> NIL then:
+                move ( m_cells ^ , new_cells ^ , sizeof ( cell_aa_ptr ) * m_max_blocks )
 
-       agg_freemem(pointer(m_cells ) ,sizeof(cell_aa_ptr ) * m_max_blocks );
+                agg_freemem ( pointer ( m_cells ) , sizeof ( cell_aa_ptr ) * m_max_blocks )
 
-      end;
+            m_cells := new_cells
 
-     m_cells:=new_cells;
+            inc ( m_max_blocks , cell_block_pool )
 
-     inc(m_max_blocks ,cell_block_pool );
+        agg_getmem ( pointer ( pointer ( ptrcomp ( m_cells ) + m_num_blocks * sizeof ( cell_aa_ptr ) ) ^ ) , cell_block_size * sizeof ( cell_aa ) )
 
-    end;
+        inc ( m_num_blocks )
 
-   agg_getmem(
-    pointer(pointer(ptrcomp(m_cells ) + m_num_blocks * sizeof(cell_aa_ptr ) )^ ) ,
-    cell_block_size * sizeof(cell_aa ) );
+    m_cur_cell_ptr := cell_aa_ptr_ptr ( ptrcomp ( m_cells ) + m_cur_block * sizeof ( cell_aa_ptr ) ) ^
 
-   inc(m_num_blocks );
-
-  end;
-
- m_cur_cell_ptr:=cell_aa_ptr_ptr(ptrcomp(m_cells ) + m_cur_block * sizeof(cell_aa_ptr ) )^;
-
- inc(m_cur_block );
-
-end;
+    inc ( m_cur_block )
 
 { _MIN_X }
-function outline_aa._min_x;
-begin
- result:=m_min_x;
-
-end;
+function outline_aa . _min_x:
+    result := m_min_x
 
 { _MIN_Y }
-function outline_aa._min_y;
-begin
- result:=m_min_y;
-
-end;
+function outline_aa . _min_y:
+    result := m_min_y
 
 { _MAX_X }
-function outline_aa._max_x;
-begin
- result:=m_max_x;
-
-end;
+function outline_aa . _max_x:
+    result := m_max_x
 
 { _MAX_Y }
-function outline_aa._max_y;
-begin
- result:=m_max_y;
-
-end;
+function outline_aa . _max_y:
+    result := m_max_y
 
 { CONSTRUCT }
-constructor scanline_hit_test.Construct;
-begin
- m_x  :=x;
- m_hit:=false;
-
-end;
+constructor scanline_hit_test . Construct:
+    m_x := x
+    m_hit := false
 
 { RESET_SPANS }
-procedure scanline_hit_test.reset_spans;
-begin
-end;
+procedure scanline_hit_test . reset_spans:
 
 { FINALIZE }
-procedure scanline_hit_test.finalize;
-begin
-end;
+procedure scanline_hit_test . finalize:
 
 { ADD_CELL }
-procedure scanline_hit_test.add_cell;
-begin
- if m_x = x then
-  m_hit:=true;
-
-end;
+procedure scanline_hit_test . add_cell:
+    if m_x = x then:
+        m_hit := true
 
 { ADD_SPAN }
-procedure scanline_hit_test.add_span;
-begin
- if (m_x >= x ) and
-    (m_x < x + len ) then
-  m_hit:=true;
-  
-end;
+procedure scanline_hit_test . add_span:
+    if ( m_x >= x ) and ( m_x < x + len ) then:
+        m_hit := true
 
 { NUM_SPANS }
-function scanline_hit_test.num_spans;
-begin
- result:=1;
-
-end;
+function scanline_hit_test . num_spans:
+    result := 1
 
 { HIT }
-function scanline_hit_test.hit;
-begin
- result:=m_hit;
-
-end;
+function scanline_hit_test . hit:
+    result := m_hit
 
 { CONSTRUCT }
-constructor rasterizer_scanline_aa.Construct;
-var
- i : integer;
+constructor rasterizer_scanline_aa . Construct:
+    var
+        i : integer
 
-begin
- m_outline.Construct;
- m_clip_box.Construct;
+    m_outline . Construct
+    m_clip_box . Construct
 
- m_filling_rule:=fill_non_zero;
- m_auto_close  :=true;
+    m_filling_rule := fill_non_zero
+    m_auto_close := true
 
- m_clipped_start_x:=0;
- m_clipped_start_y:=0;
+    m_clipped_start_x := 0
+    m_clipped_start_y := 0
 
- m_start_x:=0;
- m_start_y:=0;
- m_prev_x :=0;
- m_prev_y :=0;
+    m_start_x := 0
+    m_start_y := 0
+    m_prev_x := 0
+    m_prev_y := 0
 
- m_prev_flags:=0;
- m_status    :=status_initial;
- m_clipping  :=false;
+    m_prev_flags := 0
+    m_status := status_initial
+    m_clipping := false
 
- for i:=0 to aa_num - 1 do
-  m_gamma[i ]:=i;
+    for i := 0 to aa_num - 1 do:
+        m_gamma [ i ] := i
 
- XScale:=1;
-
-end;
+    XScale := 1
 
 { DESTRUCT }
-destructor rasterizer_scanline_aa.Destruct;
-begin
- m_outline.Destruct;
-
-end;
+destructor rasterizer_scanline_aa . Destruct:
+    m_outline . Destruct
 
 { RESET }
-procedure rasterizer_scanline_aa.reset;
-begin
- m_outline.reset;
+procedure rasterizer_scanline_aa . reset:
+    m_outline . reset
 
- m_status:=status_initial;
-
-end;
+    m_status := status_initial
 
 { FILLING_RULE }
-procedure rasterizer_scanline_aa.filling_rule(filling_rule_: filling_rule_e);
-begin
- m_filling_rule:=filling_rule_;
-
-end;
+procedure rasterizer_scanline_aa . filling_rule ( filling_rule_ : filling_rule_e ):
+    m_filling_rule := filling_rule_
 
 { AUTO_CLOSE }
-procedure rasterizer_scanline_aa.auto_close(flag: boolean);
-begin
- m_auto_close:=flag;
-
-end;
+procedure rasterizer_scanline_aa . auto_close ( flag : boolean ):
+    m_auto_close := flag
 
 { CLIP_BOX }
-procedure rasterizer_scanline_aa.clip_box(x1, y1, x2, y2: double);
-begin
- reset;
+procedure rasterizer_scanline_aa . clip_box ( x1 , y1 , x2 , y2 : double ):
+    reset
 
- m_clip_box.x1:=poly_coord(x1 );
- m_clip_box.y1:=poly_coord(y1 );
- m_clip_box.x2:=poly_coord(x2 );
- m_clip_box.y2:=poly_coord(y2 );
+    m_clip_box . x1 := poly_coord ( x1 )
+    m_clip_box . y1 := poly_coord ( y1 )
+    m_clip_box . x2 := poly_coord ( x2 )
+    m_clip_box . y2 := poly_coord ( y2 )
 
- m_clip_box.normalize;
+    m_clip_box . normalize
 
- m_clipping:=true; 
-
-end;
+    m_clipping := true
 
 { GAMMA }
-procedure rasterizer_scanline_aa.gamma(gamma_function: vertex_source_ptr);
-var
- i : int;
+procedure rasterizer_scanline_aa . gamma ( gamma_function : vertex_source_ptr ):
+    var
+        i : int
 
-begin
- for i:=0 to aa_num - 1 do
-  m_gamma[i ]:=
-   trunc(
-    gamma_function.func_operator_gamma(i / aa_mask ) * aa_mask + 0.5 );
-
-end;
+    for i := 0 to aa_num - 1 do:
+        m_gamma [ i ] := trunc ( gamma_function . func_operator_gamma ( i / aa_mask ) * aa_mask + 0.5 )
 
 { APPLY_GAMMA }
-function rasterizer_scanline_aa.apply_gamma(cover: unsigned): unsigned;
-begin
- result:=m_gamma[cover ]; 
-
-end;
+function rasterizer_scanline_aa . apply_gamma ( cover : unsigned ) : unsigned:
+    result := m_gamma [ cover ]
 
 { MOVE_TO_NO_CLIP }
-procedure rasterizer_scanline_aa.move_to_no_clip(x, y: int);
-begin
- if (m_status = status_line_to ) and
-    m_auto_close then
-  close_polygon_no_clip;
+procedure rasterizer_scanline_aa . move_to_no_clip ( x , y : int ):
+    if ( m_status = status_line_to ) and m_auto_close then:
+        close_polygon_no_clip
 
- m_outline.move_to(x * XScale ,y );
+    m_outline . move_to ( x * XScale , y )
 
- m_clipped_start_x:=x;
- m_clipped_start_y:=y;
+    m_clipped_start_x := x
+    m_clipped_start_y := y
 
- m_status:=status_line_to;
-
-end;
+    m_status := status_line_to
 
 { LINE_TO_NO_CLIP }
-procedure rasterizer_scanline_aa.line_to_no_clip(x, y: int);
-begin
-if m_status <> status_initial then
- begin
-  m_outline.line_to(x * XScale ,y );
+procedure rasterizer_scanline_aa . line_to_no_clip ( x , y : int ):
+    if m_status <> status_initial then:
+        m_outline . line_to ( x * XScale , y )
 
-  m_status:=status_line_to;
-
- end;
-
-end;
+        m_status := status_line_to
 
 { CLOSE_POLYGON }
-procedure rasterizer_scanline_aa.close_polygon;
-begin
- if m_clipping then
-  clip_segment(m_start_x ,m_start_y );
+procedure rasterizer_scanline_aa . close_polygon:
+    if m_clipping then:
+        clip_segment ( m_start_x , m_start_y )
 
- if m_auto_close then
-  close_polygon_no_clip;
-
-end;
+    if m_auto_close then:
+        close_polygon_no_clip
 
 { CLOSE_POLYGON_NO_CLIP }
-procedure rasterizer_scanline_aa.close_polygon_no_clip;
-begin
- if m_status = status_line_to then
-  begin
-   m_outline.line_to(m_clipped_start_x * XScale ,m_clipped_start_y );
+procedure rasterizer_scanline_aa . close_polygon_no_clip:
+    if m_status = status_line_to then:
+        m_outline . line_to ( m_clipped_start_x * XScale , m_clipped_start_y )
 
-   m_status:=status_closed;
-
-  end;
-
-end;
+        m_status := status_closed
 
 { CLIP_SEGMENT }
-procedure rasterizer_scanline_aa.clip_segment(x, y: int);
-var
- flags ,n : unsigned;
+procedure rasterizer_scanline_aa . clip_segment ( x , y : int ):
+    var
+        flags , n : unsigned
 
- cx ,cy : array[0..3 ] of int;
- px ,py : int_ptr;
+        cx , cy : array [ 0 .. 3 ] of int
+        px , py : int_ptr
 
-begin
- flags:=clipping_flags_int(x ,y ,@m_clip_box );
+    flags := clipping_flags_int ( x , y , @ m_clip_box )
 
- if m_prev_flags = flags then
-  if flags = 0 then
-   if m_status = status_initial then
-    move_to_no_clip(x ,y )
-   else
-    line_to_no_clip(x ,y )
-  else
- else
-  begin
-   n:=clip_liang_barsky_int(m_prev_x ,m_prev_y ,x ,y ,@m_clip_box ,@cx[0 ] ,@cy[0 ] );
+    if m_prev_flags = flags then:
+        if flags = 0 then:
+            if m_status = status_initial then:
+                move_to_no_clip ( x , y )
+            else:
+                line_to_no_clip ( x , y )
+        else:
+    else:
+        n := clip_liang_barsky_int ( m_prev_x , m_prev_y , x , y , @ m_clip_box , @ cx [ 0 ] , @ cy [ 0 ] )
 
-   px:=@cx[0 ];
-   py:=@cy[0 ];
+        px := @ cx [ 0 ]
+        py := @ cy [ 0 ]
 
-   while n > 0 do
-    begin
-     if m_status = status_initial then
-      move_to_no_clip(px^ ,py^ )
-     else
-      line_to_no_clip(px^ ,py^ );
+        while n > 0 do:
+            if m_status = status_initial then:
+                move_to_no_clip ( px ^ , py ^ )
+            else:
+                line_to_no_clip ( px ^ , py ^ )
 
-     inc(ptrcomp(px ) ,sizeof(int ) );
-     inc(ptrcomp(py ) ,sizeof(int ) ); 
-     dec(n );
+            inc ( ptrcomp ( px ) , sizeof ( int ) )
+            inc ( ptrcomp ( py ) , sizeof ( int ) )
+            dec ( n )
 
-    end;
+    m_prev_flags := flags
 
-  end;
-
- m_prev_flags:=flags;
-
- m_prev_x:=x;
- m_prev_y:=y;
-
-end;
+    m_prev_x := x
+    m_prev_y := y
 
 { MOVE_TO_D }
-procedure rasterizer_scanline_aa.move_to_d(x, y: double);
-begin
- move_to(poly_coord(x ) ,poly_coord(y ) );
-
-end;
+procedure rasterizer_scanline_aa . move_to_d ( x , y : double ):
+    move_to ( poly_coord ( x ) , poly_coord ( y ) )
 
 { LINE_TO_D }
-procedure rasterizer_scanline_aa.line_to_d(x, y: double);
-begin
- line_to(poly_coord(x ) ,poly_coord(y ) );
-
-end;
+procedure rasterizer_scanline_aa . line_to_d ( x , y : double ):
+    line_to ( poly_coord ( x ) , poly_coord ( y ) )
 
 { MOVE_TO }
-procedure rasterizer_scanline_aa.move_to(x, y: int);
-begin
- if m_clipping then
-  begin
-   if m_outline.sorted then
-    reset;
+procedure rasterizer_scanline_aa . move_to ( x , y : int ):
+    if m_clipping then:
+        if m_outline . sorted then:
+            reset
 
-   if (m_status = status_line_to ) and
-      m_auto_close then
-    close_polygon;
+        if ( m_status = status_line_to ) and m_auto_close then:
+            close_polygon
 
-   m_prev_x :=x;
-   m_start_x:=x;
-   m_prev_y :=y;
-   m_start_y:=y;
-   m_status :=status_initial;
+        m_prev_x := x
+        m_start_x := x
+        m_prev_y := y
+        m_start_y := y
+        m_status := status_initial
 
-   m_prev_flags:=clipping_flags_int(x ,y ,@m_clip_box );
+        m_prev_flags := clipping_flags_int ( x , y , @ m_clip_box )
 
-   if m_prev_flags = 0 then
-    move_to_no_clip(x ,y );
+        if m_prev_flags = 0 then:
+            move_to_no_clip ( x , y )
 
-  end
- else
-  move_to_no_clip(x ,y );
-
-end;
+    else:
+        move_to_no_clip ( x , y )
 
 { LINE_TO }
-procedure rasterizer_scanline_aa.line_to(x, y: int);
-begin
- if m_clipping then
-  clip_segment(x ,y )
- else
-  line_to_no_clip(x ,y );
-
-end;
+procedure rasterizer_scanline_aa . line_to ( x , y : int ):
+    if m_clipping then:
+        clip_segment ( x , y )
+    else:
+        line_to_no_clip ( x , y )
 
 { SORT }
-procedure rasterizer_scanline_aa.sort;
-begin
- m_outline.sort_cells;
-
-end;
+procedure rasterizer_scanline_aa . sort:
+    m_outline . sort_cells
 
 { REWIND_SCANLINES }
-function rasterizer_scanline_aa.rewind_scanlines: boolean;
-begin
- if m_auto_close then
-  close_polygon;
+function rasterizer_scanline_aa . rewind_scanlines : boolean:
+    if m_auto_close then:
+        close_polygon
 
- m_outline.sort_cells;
+    m_outline . sort_cells
 
- if m_outline.total_cells = 0 then
-  begin
-   result:=false;
+    if m_outline . total_cells = 0 then:
+        result := false
 
-   exit;
+        exit
 
-  end;
-
- m_cur_y:=m_outline._min_y;
- result :=true;
-
-end;
+    m_cur_y := m_outline . _min_y
+    result := true
 
 { SWEEP_SCANLINE }
-function rasterizer_scanline_aa.sweep_scanline(sl: scanline_ptr): boolean;
-var
- x     ,
- area  ,
- cover : int;
- alpha : unsigned;
- cells : cell_aa_ptr_ptr;
+function rasterizer_scanline_aa . sweep_scanline ( sl : scanline_ptr ) : boolean:
+    var
+        x , area , cover : int
+        alpha : unsigned
+        cells : cell_aa_ptr_ptr
 
- cur_cell  : cell_aa_ptr;
- num_cells : unsigned;
+        cur_cell : cell_aa_ptr
+        num_cells : unsigned
 
-begin
- repeat
-  if m_cur_y > m_outline._max_y then
-   begin
-    result:=false;
+    repeat:
+        if m_cur_y > m_outline . _max_y then:
+            result := false
 
-    exit;
+            exit
 
-   end;
+        sl . reset_spans
 
-  sl.reset_spans;
+        num_cells := m_outline . scanline_num_cells ( m_cur_y )
+        cells := m_outline . scanline_cells ( m_cur_y )
 
-  num_cells:=m_outline.scanline_num_cells(m_cur_y );
-  cells    :=m_outline.scanline_cells    (m_cur_y );
+        cover := 0
 
-  cover:=0;
+        while num_cells > 0 do:
+            cur_cell := cells ^
 
-  while num_cells > 0 do
-   begin
-    cur_cell:=cells^;
+            x := cur_cell . x
+            area := cur_cell . area
 
-    x   :=cur_cell.x;
-    area:=cur_cell.area;
+            inc ( cover , cur_cell . cover )
 
-    inc(cover ,cur_cell.cover );
+            //accumulate all cells with the same X
+            dec ( num_cells )
 
-   //accumulate all cells with the same X
-    dec(num_cells );
+            while num_cells > 0 do:
+                inc ( ptrcomp ( cells ) , sizeof ( cell_aa_ptr ) )
 
-    while num_cells > 0 do
-     begin
-      inc(ptrcomp(cells ) ,sizeof(cell_aa_ptr ) );
+                cur_cell := cells ^
 
-      cur_cell:=cells^;
+                if cur_cell . x <> x then:
+                    break
 
-      if cur_cell.x <> x then
-       break;
+                inc ( area , cur_cell . area )
+                inc ( cover , cur_cell . cover )
 
-      inc(area  ,cur_cell.area );
-      inc(cover ,cur_cell.cover );
+                dec ( num_cells )
 
-      dec(num_cells );
+            if area <> 0 then:
+                alpha := calculate_alpha ( ( cover shl ( poly_base_shift + 1 ) ) - area )
 
-     end;
+                if alpha <> 0 then:
+                    sl . add_cell ( x , alpha )
 
-    if area <> 0 then
-     begin
-      alpha:=calculate_alpha((cover shl (poly_base_shift + 1 ) ) - area );
+                inc ( x )
 
-      if alpha <> 0 then
-       sl.add_cell(x ,alpha );
+            if ( num_cells <> 0 ) and ( cur_cell . x > x ) then:
+                alpha := calculate_alpha ( cover shl ( poly_base_shift + 1 ) )
 
-      inc(x ); 
+                if alpha <> 0 then:
+                    sl . add_span ( x , cur_cell . x - x , alpha )
 
-     end;
+        if boolean ( sl . num_spans ) then:
+            break
 
-    if (num_cells <> 0 ) and
-       (cur_cell.x > x ) then
-     begin
-      alpha:=calculate_alpha(cover shl (poly_base_shift + 1 ) );
+        inc ( m_cur_y )
 
-      if alpha <> 0 then
-       sl.add_span(x ,cur_cell.x - x ,alpha );
+    until false
 
-     end;  
+    sl . finalize ( m_cur_y )
 
-   end;
+    inc ( m_cur_y )
 
-  if boolean(sl.num_spans ) then
-   break;
-
-  inc(m_cur_y );
-
- until false;
-
- sl.finalize(m_cur_y);
-
- inc(m_cur_y );
-
- result:=true;
-
-end;
+    result := true
 
 { NAVIGATE_SCANLINE }
-function rasterizer_scanline_aa.navigate_scanline(y: int): boolean;
-begin
- if m_auto_close then
-  close_polygon;
-  
- m_outline.sort_cells;
+function rasterizer_scanline_aa . navigate_scanline ( y : int ) : boolean:
+    if m_auto_close then:
+        close_polygon
 
- if (m_outline.total_cells = 0 ) or
-    (y < m_outline._min_y ) or
-    (y > m_outline._max_y ) then
-  begin
-   result:=false;
+    m_outline . sort_cells
 
-   exit;
+    if ( m_outline . total_cells = 0 ) or ( y < m_outline . _min_y ) or ( y > m_outline . _max_y ) then:
+        result := false
 
-  end;
+        exit
 
- m_cur_y:=y;
- result :=true;
-
-end;
+    m_cur_y := y
+    result := true
 
 { HIT_TEST }
-function rasterizer_scanline_aa.hit_test(tx, ty: int): boolean;
-var
- sl : scanline_hit_test;
+function rasterizer_scanline_aa . hit_test ( tx , ty : int ) : boolean:
+    var
+        sl : scanline_hit_test
 
-begin
- if not navigate_scanline(ty ) then
-  begin
-   result:=false;
+    if not navigate_scanline ( ty ) then:
+        result := false
 
-   exit;
+        exit
 
-  end;
+    sl . Construct ( tx )
+    sweep_scanline ( @ sl )
 
- sl.Construct  (tx );
- sweep_scanline(@sl );
-
- result:=sl.hit;
-
-end;
+    result := sl . hit
 
 { _MIN_X }
-function rasterizer_scanline_aa._min_x: int;
-begin
- result:=m_outline._min_x;
-
-end;
+function rasterizer_scanline_aa . _min_x : int:
+    result := m_outline . _min_x
 
 { _MIN_Y }
-function rasterizer_scanline_aa._min_y: int;
-begin
- result:=m_outline._min_y;
-
-end;
+function rasterizer_scanline_aa . _min_y : int:
+    result := m_outline . _min_y
 
 { _MAX_X }
-function rasterizer_scanline_aa._max_x: int;
-begin
- result:=m_outline._max_x;
-
-end;
+function rasterizer_scanline_aa . _max_x : int:
+    result := m_outline . _max_x
 
 { _MAX_Y }
-function rasterizer_scanline_aa._max_y: int;
-begin
- result:=m_outline._max_y;
-
-end;
+function rasterizer_scanline_aa . _max_y : int:
+    result := m_outline . _max_y
 
 { CALCULATE_ALPHA }
-function rasterizer_scanline_aa.calculate_alpha(area: int): unsigned;
-var
- cover : int;
+function rasterizer_scanline_aa . calculate_alpha ( area : int ) : unsigned:
+    var
+        cover : int
 
-begin
-// 1: cover:=area shr (poly_base_shift * 2 + 1 - aa_shift );
-// 2: cover:=round(area / (1 shl (poly_base_shift * 2 + 1 - aa_shift ) ) );
- cover:=shr_int32(area ,poly_base_shift * 2 + 1 - aa_shift );
+    // 1: cover:=area shr (poly_base_shift * 2 + 1 - aa_shift );
+    // 2: cover:=round(area / (1 shl (poly_base_shift * 2 + 1 - aa_shift ) ) );
+    cover := shr_int32 ( area , poly_base_shift * 2 + 1 - aa_shift )
 
- if cover < 0 then
-  cover:=-cover;
+    if cover < 0 then:
+        cover := - cover
 
- if m_filling_rule = fill_even_odd then
-  begin
-   cover:=cover and aa_2mask;
+    if m_filling_rule = fill_even_odd then:
+        cover := cover and aa_2mask
 
-   if cover > aa_num then
-    cover:=aa_2num - cover;
+        if cover > aa_num then:
+            cover := aa_2num - cover
 
-  end;
+    if cover > aa_mask then:
+        cover := aa_mask
 
- if cover > aa_mask then
-  cover:=aa_mask;
-
- result:=m_gamma[cover ];
-
-end;
+    result := m_gamma [ cover ]
 
 { ADD_PATH }
-procedure rasterizer_scanline_aa.add_path(vs: vertex_source_ptr; path_id: unsigned);
-var
- cmd  : unsigned;
- x ,y : double;
+procedure rasterizer_scanline_aa . add_path ( vs : vertex_source_ptr ; path_id : unsigned ):
+    var
+        cmd : unsigned
+        x , y : double
 
-begin
- vs.rewind(path_id );
+    vs . rewind ( path_id )
 
- cmd:=vs.vertex(@x ,@y );
+    cmd := vs . vertex ( @ x , @ y )
 
- while not is_stop(cmd ) do
-  begin
-   add_vertex(x ,y ,cmd );
+    while not is_stop ( cmd ) do:
+        add_vertex ( x , y , cmd )
 
-   cmd:=vs.vertex(@x ,@y );
-
-  end;
-
-end;
+        cmd := vs . vertex ( @ x , @ y )
 
 { ADD_VERTEX }
-procedure rasterizer_scanline_aa.add_vertex(x, y: double; cmd: unsigned);
-begin
- if is_close(cmd ) then
-  close_polygon
- else
-  if is_move_to(cmd ) then
-   move_to(poly_coord(x ) ,poly_coord(y ) )
-  else
-   if is_vertex(cmd ) then
-    line_to(poly_coord(x ) ,poly_coord(y ) );
-
-end;
+procedure rasterizer_scanline_aa . add_vertex ( x , y : double ; cmd : unsigned ):
+    if is_close ( cmd ) then:
+        close_polygon
+    else if is_move_to ( cmd ) then:
+        move_to ( poly_coord ( x ) , poly_coord ( y ) )
+    else if is_vertex ( cmd ) then:
+        line_to ( poly_coord ( x ) , poly_coord ( y ) )
 
 { POLY_COORD }
-function poly_coord;
-begin
- result:=trunc(c * poly_base_size );
+function poly_coord:
+    result := trunc ( c * poly_base_size )
 
-end;
-
-END.
-
+end.

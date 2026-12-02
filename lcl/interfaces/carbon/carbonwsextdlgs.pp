@@ -14,73 +14,64 @@
   for details about the license.
  *****************************************************************************
 }
-unit CarbonWSExtDlgs;
+unit CarbonWSExtDlgs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  ExtDlgs,
 ////////////////////////////////////////////////////
-  WSExtDlgs, WSLCLClasses;
+uses WSExtDlgs , WSLCLClasses
 
 type
 
-  { TCarbonWSPreviewFileControl }
+    { TCarbonWSPreviewFileControl }
 
-  TCarbonWSPreviewFileControl = class(TWSPreviewFileControl)
-  published
-  end;
+    TCarbonWSPreviewFileControl = class ( TWSPreviewFileControl ):
+        published
 
-  { TCarbonWSPreviewFileDialog }
+    { TCarbonWSPreviewFileDialog }
 
-  TCarbonWSPreviewFileDialog = class(TWSPreviewFileDialog)
-  published
-  end;
+    TCarbonWSPreviewFileDialog = class ( TWSPreviewFileDialog ):
+        published
 
-  { TCarbonWSOpenPictureDialog }
+    { TCarbonWSOpenPictureDialog }
 
-  TCarbonWSOpenPictureDialog = class(TWSOpenPictureDialog)
-  published
-  end;
+    TCarbonWSOpenPictureDialog = class ( TWSOpenPictureDialog ):
+        published
 
-  { TCarbonWSSavePictureDialog }
+    { TCarbonWSSavePictureDialog }
 
-  TCarbonWSSavePictureDialog = class(TWSSavePictureDialog)
-  published
-  end;
+    TCarbonWSSavePictureDialog = class ( TWSSavePictureDialog ):
+        published
 
-  { TCarbonWSCalculatorDialog }
+    { TCarbonWSCalculatorDialog }
 
-  TCarbonWSCalculatorDialog = class(TWSCalculatorDialog)
-  published
-  end;
+    TCarbonWSCalculatorDialog = class ( TWSCalculatorDialog ):
+        published
 
-  { TCarbonWSCalculatorForm }
+    { TCarbonWSCalculatorForm }
 
-  TCarbonWSCalculatorForm = class(TWSCalculatorForm)
-  published
-  end;
+    TCarbonWSCalculatorForm = class ( TWSCalculatorForm ):
+        published
 
-  { TCarbonWSCalendarDialogForm }
+    { TCarbonWSCalendarDialogForm }
 
-  TCarbonWSCalendarDialogForm = class(TWSCalendarDialogForm)
-  published
-  end;
+    TCarbonWSCalendarDialogForm = class ( TWSCalendarDialogForm ):
+        published
 
-  { TCarbonWSCalendarDialog }
+    { TCarbonWSCalendarDialog }
 
-  TCarbonWSCalendarDialog = class(TWSCalendarDialog)
-  published
-  end;
-
+    TCarbonWSCalendarDialog = class ( TWSCalendarDialog ):
+        published
 
 implementation
 

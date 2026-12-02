@@ -21,30 +21,25 @@ BEST REGARDS TO LAZARUS COMMUNITY!
 - - - - - - - - - - - - - - - - - -
    I do hope the DateTimeCtrls package will be useful.
 }
-unit DateTimeControlsReg;
+unit DateTimeControlsReg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  // LCL
-  LResources,
-  // DateTimeCtrls
-  DateTimePicker, DBDateTimePicker;
+// LCL
+// DateTimeCtrls
+uses Classes , LResources , DateTimePicker , DBDateTimePicker
 
-procedure Register;
+procedure Register
 
 implementation
 
 {$R datetimectrls.res}
 
-procedure Register;
-begin
-  RegisterComponents('Common Controls', [TDateTimePicker]);
-  RegisterComponents('Data Controls', [TDBDateTimePicker]);
-end;
+procedure Register:
+    RegisterComponents ( 'Common Controls' , [ TDateTimePicker ] )
+    RegisterComponents ( 'Data Controls' , [ TDBDateTimePicker ] )
 
 end.
-

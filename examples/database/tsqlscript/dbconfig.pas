@@ -1,4 +1,4 @@
-unit dbconfig;
+unit dbconfig
 
 { Small unit that retrieves connection settings for your database
 
@@ -24,167 +24,155 @@ unit dbconfig;
 }
 
 //todo: add command line support (--dbtype=, --db=, --dbhost=, dbuser=, dbpass=, dbcharset=
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, IniFiles;
+uses SysUtils , IniFiles
 
 type
-  { TDBConnectionConfig }
-  TDBConnectionConfig = class(TObject)
-  private
-    FDBCharset: string;
-    FDBType: string;
-    FDBHost: string;
-    FDBPath: string;
-    FDBUser: string;
-    FDBPassword: string;
-    FSettingsFileIsRead: boolean; //indicates if we read in settings file
-    FSettingsFile: string;
-    function GetDBCharset: string;
-    function GetDBHost: string;
-    function GetDBPassword: string;
-    function GetDBPath: string;
-    function GetDBType: string;
-    function GetDBUser: string;
-    function GetDefaultSettingsFile:string;
-    procedure ReadINIFile;
-    procedure SetDBType(AValue: string);
-    procedure SetSettingsFile(AValue: string);
-  public
-    property DBCharset: string read GetDBCharset write FDBCharset; //Character set used for database (e.g. UTF8)
-    property DBHost: string read GetDBHost write FDBHost; //Database host/server (name or IP address). Leave empty for embedded
-    property DBPath: string read GetDBPath write FDBPath; //Path/database name
-    property DBUser: string read GetDBUser write FDBUser; //User name needed for database (e.g. sa, SYSDBA)
-    property DBPassword: string read GetDBPassword write FDBPassword; //Password needed for user name
-    property DBType: string read GetDBType write SetDBType; //Type of database connection, e.g. Firebird, Oracle
-    property SettingsFile: string read FSettingsFile write SetSettingsFile; //ini file to read settings from. If empty defaults to <programname>.ini
-    constructor Create;
-    constructor Create(DefaultType:string; DefaultHost:string=''; DefaultPath:string='data.fdb';
-      DefaultUser:string='SYSDBA'; DefaultPassword:string='masterkey'; DefaultCharSet:string='UTF8');
-    destructor Destroy; override;
-  end;
+    { TDBConnectionConfig }
+    TDBConnectionConfig = class ( TObject ):
+        private
+        FDBCharset : string
+        FDBType : string
+        FDBHost : string
+        FDBPath : string
+        FDBUser : string
+        FDBPassword : string
+        FSettingsFileIsRead : boolean
+        //indicates if we read in settings file
+        FSettingsFile : string
+        function GetDBCharset : string
+        function GetDBHost : string
+        function GetDBPassword : string
+        function GetDBPath : string
+        function GetDBType : string
+        function GetDBUser : string
+        function GetDefaultSettingsFile : string
+        procedure ReadINIFile
+        procedure SetDBType ( AValue : string )
+        procedure SetSettingsFile ( AValue : string )
+        public
+        property DBCharset : string read GetDBCharset write FDBCharset
+        //Character set used for database (e.g. UTF8)
+        property DBHost : string read GetDBHost write FDBHost
+        //Database host/server (name or IP address). Leave empty for embedded
+        property DBPath : string read GetDBPath write FDBPath
+        //Path/database name
+        property DBUser : string read GetDBUser write FDBUser
+        //User name needed for database (e.g. sa, SYSDBA)
+        property DBPassword : string read GetDBPassword write FDBPassword
+        //Password needed for user name
+        property DBType : string read GetDBType write SetDBType
+        //Type of database connection, e.g. Firebird, Oracle
+        property SettingsFile : string read FSettingsFile write SetSettingsFile
+        //ini file to read settings from. If empty defaults to <programname>.ini
+        constructor Create
+        constructor Create ( DefaultType : string ; DefaultHost : string = '' ; DefaultPath : string = 'data.fdb' ; DefaultUser : string = 'SYSDBA' ; DefaultPassword : string = 'masterkey' ; DefaultCharSet : string = 'UTF8' )
+        destructor Destroy; override;
 
 implementation
 
 { TDBConnectionConfig }
 
-function TDBConnectionConfig.GetDBHost: string;
-begin
-  if not(FSettingsFileIsRead) then ReadINIFile;
-  result:=FDBHost;
-end;
+function TDBConnectionConfig . GetDBHost : string:
+    if not ( FSettingsFileIsRead ) then:
+        ReadINIFile
+    result := FDBHost
 
-function TDBConnectionConfig.GetDBCharset: string;
-begin
-  if not(FSettingsFileIsRead) then ReadINIFile;
-  result:=FDBCharset;
-end;
+function TDBConnectionConfig . GetDBCharset : string:
+    if not ( FSettingsFileIsRead ) then:
+        ReadINIFile
+    result := FDBCharset
 
-function TDBConnectionConfig.GetDBPassword: string;
-begin
-  if not(FSettingsFileIsRead) then ReadINIFile;
-  result:=FDBPassword;
-end;
+function TDBConnectionConfig . GetDBPassword : string:
+    if not ( FSettingsFileIsRead ) then:
+        ReadINIFile
+    result := FDBPassword
 
-function TDBConnectionConfig.GetDBPath: string;
-begin
-  if not(FSettingsFileIsRead) then ReadINIFile;
-  result:=FDBPath;
-end;
+function TDBConnectionConfig . GetDBPath : string:
+    if not ( FSettingsFileIsRead ) then:
+        ReadINIFile
+    result := FDBPath
 
-function TDBConnectionConfig.GetDBType: string;
-begin
-  if not(FSettingsFileIsRead) then ReadINIFile;
-  result:=FDBType;
-end;
+function TDBConnectionConfig . GetDBType : string:
+    if not ( FSettingsFileIsRead ) then:
+        ReadINIFile
+    result := FDBType
 
-function TDBConnectionConfig.GetDBUser: string;
-begin
-  if not(FSettingsFileIsRead) then ReadINIFile;
-  result:=FDBUser;
-end;
+function TDBConnectionConfig . GetDBUser : string:
+    if not ( FSettingsFileIsRead ) then:
+        ReadINIFile
+    result := FDBUser
 
-function TDBConnectionConfig.GetDefaultSettingsFile:string;
-begin
-  result:=ChangeFileExt(ExtractFileName(ParamStr(0)), '.ini');
-end;
+function TDBConnectionConfig . GetDefaultSettingsFile : string:
+    result := ChangeFileExt ( ExtractFileName ( ParamStr ( 0 ) ) , '.ini' )
 
-procedure TDBConnectionConfig.SetSettingsFile(AValue: string);
-begin
-  // If empty value given, use the program name
-  if AValue='' then AValue:=GetDefaultSettingsFile;
-  if FSettingsFile=AValue then Exit;
-  FSettingsFile:=AValue;
-  // Read from file if present
-  ReadINIFile;
-end;
+procedure TDBConnectionConfig . SetSettingsFile ( AValue : string ):
+    // If empty value given, use the program name
+    if AValue = '' then:
+        AValue := GetDefaultSettingsFile
+    if FSettingsFile = AValue then:
+        Exit
+    FSettingsFile := AValue
+    // Read from file if present
+    ReadINIFile
 
+procedure TDBConnectionConfig . SetDBType ( AValue : string ):
+    if FDBType = AValue then:
+        Exit
+    case UpperCase ( AValue ) of:
+        'FIREBIRD':
+            FDBType := 'Firebird'
+        'POSTGRES' , 'POSTGRESQL':
+            FDBType := 'PostgreSQL'
+        'SQLITE' , 'SQLITE3':
+            FDBType := 'SQLite'
+        else:
+            FDBType := AValue
 
-procedure TDBConnectionConfig.SetDBType(AValue: string);
-begin
-  if FDBType=AValue then Exit;
-  case UpperCase(AValue) of
-    'FIREBIRD': FDBType:='Firebird';
-    'POSTGRES', 'POSTGRESQL': FDBType:='PostgreSQL';
-    'SQLITE','SQLITE3': FDBType:='SQLite';
-  else FDBType:=AValue;
-  end;
-end;
+procedure TDBConnectionConfig . ReadINIFile:
+    var
+        INI : TIniFile
+    if FileExists ( FSettingsFile ) then:
+        INI := TINIFile . Create ( FSettingsFile )
+        try:
+            FDBType := INI . ReadString ( 'Database' , 'DatabaseType' , FDBType )
+            //Default to Firebird
+            FDBHost := INI . ReadString ( 'Database' , 'Host' , FDBHost )
+            FDBPath := INI . ReadString ( 'Database' , 'Database' , FDBPath )
+            FDBUser := INI . ReadString ( 'Database' , 'User' , 'SYSDBA' )
+            FDBPassword := INI . ReadString ( 'Database' , 'Password' , 'masterkey' )
+            FSettingsFileIsRead := true
+        finally:
+            INI . Free
 
-procedure TDBConnectionConfig.ReadINIFile;
-var
-  INI: TIniFile;
-begin
-  if FileExists(FSettingsFile) then
-  begin
-    INI := TINIFile.Create(FSettingsFile);
-    try
-      FDBType := INI.ReadString('Database', 'DatabaseType', FDBType); //Default to Firebird
-      FDBHost := INI.ReadString('Database', 'Host', FDBHost);
-      FDBPath := INI.ReadString('Database', 'Database', FDBPath);
-      FDBUser := INI.ReadString('Database', 'User', 'SYSDBA');
-      FDBPassword := INI.ReadString('Database', 'Password', 'masterkey');
-      FSettingsFileIsRead:=true;
-    finally
-      INI.Free;
-    end;
-  end;
-end;
+constructor TDBConnectionConfig . Create:
+    inherited Create
+    // Defaults
+    FSettingsFile := GetDefaultSettingsFile
+    FSettingsFileIsRead := false
+    FDBType := 'Firebird'
+    FDBHost := ''
+    //embedded: no hostname
+    FDBPath := 'data.fdb'
+    FDBUser := 'SYSDBA'
+    FDBPassword := 'masterkey'
 
-constructor TDBConnectionConfig.Create;
-begin
-  inherited Create;
-  // Defaults
-  FSettingsFile:=GetDefaultSettingsFile;
-  FSettingsFileIsRead:=false;
-  FDBType := 'Firebird';
-  FDBHost := ''; //embedded: no hostname
-  FDBPath := 'data.fdb';
-  FDBUser := 'SYSDBA';
-  FDBPassword := 'masterkey';
-end;
+constructor TDBConnectionConfig . Create ( DefaultType : string ; DefaultHost : string = '' ; DefaultPath : string = 'data.fdb' ; DefaultUser : string = 'SYSDBA' ; DefaultPassword : string = 'masterkey' ; DefaultCharSet : string = 'UTF8' ):
+    // First call regular constructor:
+    Create
+    //... then override properties with what we specified:
+    FDBCharset := DefaultCharset
+    FDBHost := DefaultHost
+    FDBPassword := DefaultPassword
+    FDBPath := DefaultPath
+    FDBType := DefaultType
+    FDBUser := DefaultUser
 
-constructor TDBConnectionConfig.Create(DefaultType:string; DefaultHost:string=''; DefaultPath:string='data.fdb';
-  DefaultUser:string='SYSDBA'; DefaultPassword:string='masterkey'; DefaultCharSet:string='UTF8');
-begin
-  // First call regular constructor:
-  Create;
-  //... then override properties with what we specified:
-  FDBCharset:=DefaultCharset;
-  FDBHost:=DefaultHost;
-  FDBPassword:=DefaultPassword;
-  FDBPath:=DefaultPath;
-  FDBType:=DefaultType;
-  FDBUser:=DefaultUser;
-end;
-
-destructor TDBConnectionConfig.Destroy;
-begin
-  inherited Destroy;
-end;
+destructor TDBConnectionConfig . Destroy:
+    inherited Destroy
 
 end.
-

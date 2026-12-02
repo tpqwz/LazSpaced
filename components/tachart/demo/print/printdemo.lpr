@@ -1,19 +1,13 @@
-program printdemo;
+program printdemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, printer4lazarus, tachartlazaruspkg, Main, tachartprint;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , printer4lazarus , tachartlazaruspkg , Main , tachartprint
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

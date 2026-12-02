@@ -23,115 +23,92 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit fAbout;
+unit fAbout
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, Graphics, StdCtrls, ExtCtrls, ButtonPanel, LCLIntf, LCLType;
+// LCL
+uses Classes , SysUtils , Forms , Graphics , StdCtrls , ExtCtrls , ButtonPanel , LCLIntf , LCLType
 
 type
 
-  { TfrmAboutBox }
+    { TfrmAboutBox }
 
-  TfrmAboutBox = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    pnlClient:     TPanel;
-    imgOpenSource: TImage;
-    mWarning:      TMemo;
-    mWhat:         TMemo;
-    lblMPL:        TLabel;
-    hlHomePage:    TLabel;
+    TfrmAboutBox = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        pnlClient : TPanel
+        imgOpenSource : TImage
+        mWarning : TMemo
+        mWhat : TMemo
+        lblMPL : TLabel
+        hlHomePage : TLabel
 
-    procedure FormCreate(Sender: TObject);
-    procedure imgOpenSourceClick(Sender: TObject);
-    procedure lblMPLClick(Sender: TObject);
-    procedure FormKeyUp(Sender: TObject; var {%H-}Key: word; {%H-}Shift: TShiftState);
-    procedure hlHomePageClick(Sender: TObject);
-    procedure lblMPLMouseEnter(Sender: TObject);
-    procedure lblMPLMouseLeave(Sender: TObject);
-  private
-  public
-  end;
+        procedure FormCreate ( Sender : TObject )
+        procedure imgOpenSourceClick ( Sender : TObject )
+        procedure lblMPLClick ( Sender : TObject )
+        procedure FormKeyUp ( Sender : TObject ; var {%H-} Key : word ; {%H-} Shift : TShiftState )
+        procedure hlHomePageClick ( Sender : TObject )
+        procedure lblMPLMouseEnter ( Sender : TObject )
+        procedure lblMPLMouseLeave ( Sender : TObject )
+        private
+        public
 
 implementation
 
 {$R *.lfm}
 
-uses
-  { local }
-  JcfHelp, JcfVersionConsts, JcfStringUtils, JcfUIConsts;
+{ local }
+uses JcfHelp , JcfVersionConsts , JcfStringUtils , JcfUIConsts
 
-procedure ShowURL(const ps: string);
-begin
-  // do it silently
-  OpenURL(ps);
-end;
+procedure ShowURL ( const ps : string ):
+    // do it silently
+    OpenURL ( ps )
 
-procedure TfrmAboutBox.imgOpenSourceClick(Sender: TObject);
-begin
-  ShowURL('http://www.delphi-jedi.org');
-end;
+procedure TfrmAboutBox . imgOpenSourceClick ( Sender : TObject ):
+    ShowURL ( 'http://www.delphi-jedi.org' )
 
-procedure TfrmAboutBox.lblMPLClick(Sender: TObject);
-begin
-  ShowURL('http://www.mozilla.org/MPL');
-end;
+procedure TfrmAboutBox . lblMPLClick ( Sender : TObject ):
+    ShowURL ( 'http://www.mozilla.org/MPL' )
 
-procedure TfrmAboutBox.FormCreate(Sender: TObject);
-var
-  ls: string;
-begin
-  inherited;
+procedure TfrmAboutBox . FormCreate ( Sender : TObject ):
+    var
+        ls : string
+    inherited
 
-  //LCL already has 'default' font
-  //SetObjectFontToSystemFont(Self);
+    //LCL already has 'default' font
+    //SetObjectFontToSystemFont(Self);
 
-  Caption := lisAboutAboutJEDICodeFormat;
-  mWhat.Text := Format(lisAboutVersion, [NativeLineBreak, NativeLineBreak,
-    NativeLineBreak, NativeLineBreak]);
-  mWarning.Text := lisAboutThisProgramIsStillUnderDevelopment;
-  lblMPL.Caption := lisAboutThisProgramIsOpenSource;
+    Caption := lisAboutAboutJEDICodeFormat
+    mWhat . Text := Format ( lisAboutVersion , [ NativeLineBreak , NativeLineBreak , NativeLineBreak , NativeLineBreak ] )
+    mWarning . Text := lisAboutThisProgramIsStillUnderDevelopment
+    lblMPL . Caption := lisAboutThisProgramIsOpenSource
 
-  // show the version from the program constant
-  ls := mWhat.Text;
-  StrReplace(ls, '$VERSION$', PROGRAM_VERSION);
-  mWhat.Text := string(ls);
+    // show the version from the program constant
+    ls := mWhat . Text
+    StrReplace ( ls , '$VERSION$' , PROGRAM_VERSION )
+    mWhat . Text := string ( ls )
 
-  hlHomePage.Caption := Format(lisAboutFindMoreInformationOnTheWebAt,
-    [PROGRAM_HOME_PAGE]);
-end;
+    hlHomePage . Caption := Format ( lisAboutFindMoreInformationOnTheWebAt , [ PROGRAM_HOME_PAGE ] )
 
-procedure TfrmAboutBox.FormKeyUp(Sender: TObject; var Key: word; Shift: TShiftState);
-begin
-  if Key = VK_F1 then
-    try
-      Application.HelpContext(HELP_MAIN);
-    except
-      if FileExists(Application.HelpFile) then
-        OpenDocument(Application.HelpFile);
-    end;
-end;
+procedure TfrmAboutBox . FormKeyUp ( Sender : TObject ; var Key : word ; Shift : TShiftState ):
+    if Key = VK_F1 then:
+        try:
+            Application . HelpContext ( HELP_MAIN )
+        except:
+            if FileExists ( Application . HelpFile ) then:
+                OpenDocument ( Application . HelpFile )
 
-procedure TfrmAboutBox.hlHomePageClick(Sender: TObject);
-begin
-  ShowURL(PROGRAM_HOME_PAGE);
-end;
+procedure TfrmAboutBox . hlHomePageClick ( Sender : TObject ):
+    ShowURL ( PROGRAM_HOME_PAGE )
 
-procedure TfrmAboutBox.lblMPLMouseEnter(Sender: TObject);
-begin
-  TLabel(Sender).Font.Color := clBlue;
-  TLabel(Sender).Font.Style := [fsUnderline];
-end;
+procedure TfrmAboutBox . lblMPLMouseEnter ( Sender : TObject ):
+    TLabel ( Sender ) . Font . Color := clBlue
+    TLabel ( Sender ) . Font . Style := [ fsUnderline ]
 
-procedure TfrmAboutBox.lblMPLMouseLeave(Sender: TObject);
-begin
-  TLabel(Sender).Font.Color := clWindowText;
-  TLabel(Sender).Font.Style := [];
-end;
+procedure TfrmAboutBox . lblMPLMouseLeave ( Sender : TObject ):
+    TLabel ( Sender ) . Font . Color := clWindowText
+    TLabel ( Sender ) . Font . Style := [ ]
 
 end.

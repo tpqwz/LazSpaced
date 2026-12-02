@@ -28,409 +28,283 @@
 // 16.01.2006-Milano: Unit port establishment
 //
 { agg_dda_line.pas }
-unit
- agg_dda_line ;
+unit agg_dda_line
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 {$Q- }
 {$R- }
-uses
- agg_basics ;
+uses agg_basics
 
 { TYPES DEFINITION }
 const
- subpixel_shift = 8;
- subpixel_size  = 1 shl subpixel_shift;
- subpixel_mask  = subpixel_size - 1;
+    subpixel_shift = 8
+    subpixel_size = 1 shl subpixel_shift
+    subpixel_mask = subpixel_size - 1
 
 type
-//===================================================dda_line_interpolator
- dda_line_interpolator = object
-   m_y ,m_inc ,m_dy ,
+    //===================================================dda_line_interpolator
+    dda_line_interpolator = object:
+        m_y , m_inc , m_dy , FractionShift , YShift : int
 
-   FractionShift ,YShift : int;
+        constructor Construct ( FS : int ; YS : int = 0 ); overload;
+        constructor Construct ( y1 , y2 : int ; count : unsigned ; FS : int ; YS : int = 0 ); overload;
+        procedure plus_operator
+        procedure minus_operator
+        procedure inc_operator ( n : int )
+        procedure dec_operator ( n : int )
 
-   constructor Construct(FS : int; YS : int = 0 ); overload;
-   constructor Construct(y1 ,y2 : int; count : unsigned; FS : int; YS : int = 0 ); overload;
+        function _y : int
+        function _dy : int
 
-   procedure plus_operator;
-   procedure minus_operator;
-   procedure inc_operator(n : int );
-   procedure dec_operator(n : int );
+    //---------------------------------------------line_bresenham_interpolator
+    dda2_line_interpolator = object:
+        m_cnt , m_lft , m_rem , m_mod , m_y : int
 
-   function  _y : int;
-   function  _dy : int;
+        // Forward-adjusted line
+        constructor Construct ( y1 , y2 , count : int ); overload;
+        // Backward-adjusted line
+        constructor Construct ( y , count : int ); overload;
+        procedure plus_operator
+        procedure minus_operator
 
-  end;
+        function _mod : int
+        function _rem : int
+        function _lft : int
+        function _y : int
 
-//---------------------------------------------line_bresenham_interpolator
- dda2_line_interpolator = object
-   m_cnt ,
-   m_lft ,
-   m_rem ,
-   m_mod ,
-   m_y   : int;
+        procedure adjust_forward
+        procedure adjust_backward
 
-   constructor Construct(y1 ,y2 ,count : int ); overload;  // Forward-adjusted line
-   constructor Construct(y ,count : int ); overload;       // Backward-adjusted line
+    line_bresenham_interpolator = object:
+        m_x1_lr , m_y1_lr , m_x2_lr , m_y2_lr : int
 
-   procedure plus_operator;
-   procedure minus_operator;
+        m_ver : boolean
+        m_len : unsigned
+        m_inc : int
 
-   function  _mod : int;
-   function  _rem : int;
-   function  _lft : int;
-   function  _y : int;
+        m_interpolator : dda2_line_interpolator
 
-   procedure adjust_forward;
-   procedure adjust_backward;
+        constructor Construct ( x1 , y1 , x2 , y2 : int )
 
-  end;
+        function line_lr ( v : int ) : int
 
- line_bresenham_interpolator = object
-   m_x1_lr ,
-   m_y1_lr ,
-   m_x2_lr ,
-   m_y2_lr : int;
+        function _is_ver : boolean
+        function _len : unsigned
+        function _inc : int
 
-   m_ver : boolean;
-   m_len : unsigned;
-   m_inc : int;
+        procedure hstep
+        procedure vstep
 
-   m_interpolator : dda2_line_interpolator;
+        function _x1 : int
+        function _y1 : int
+        function _x2 : int
+        function _y2 : int
+        function _x2_hr : int
+        function _y2_hr : int
 
-   constructor Construct(x1 ,y1 ,x2 ,y2 : int );
+    { GLOBAL PROCEDURES }
 
-   function  line_lr(v : int ) : int;
-
-   function _is_ver : boolean;
-   function _len : unsigned;
-   function _inc : int;
-
-   procedure hstep;
-   procedure vstep;
-
-   function _x1 : int;
-   function _y1 : int;
-   function _x2 : int;
-   function _y2 : int;
-   function _x2_hr : int;
-   function _y2_hr : int;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor dda_line_interpolator.Construct(FS : int; YS : int = 0 );
-begin
- FractionShift:=FS;
+constructor dda_line_interpolator . Construct ( FS : int ; YS : int = 0 ):
+    FractionShift := FS
 
- YShift:=YS;
-
-end;
+    YShift := YS
 
 { CONSTRUCT }
-constructor dda_line_interpolator.Construct(y1 ,y2 : int; count : unsigned; FS : int; YS : int = 0 );
-begin
- Construct(FS ,YS );
+constructor dda_line_interpolator . Construct ( y1 , y2 : int ; count : unsigned ; FS : int ; YS : int = 0 ):
+    Construct ( FS , YS )
 
- m_y  :=y1;
- m_inc:=((y2 - y1 ) shl FractionShift ) div count;
- m_dy :=0;
-
-end;
+    m_y := y1
+    m_inc := ( ( y2 - y1 ) shl FractionShift ) div count
+    m_dy := 0
 
 { PLUS_OPERATOR }
-procedure dda_line_interpolator.plus_operator;
-begin
- inc(m_dy ,m_inc );
-
-end;
+procedure dda_line_interpolator . plus_operator:
+    inc ( m_dy , m_inc )
 
 { MINUS_OPERATOR }
-procedure dda_line_interpolator.minus_operator;
-begin
- dec(m_dy ,m_inc );
-
-end;
+procedure dda_line_interpolator . minus_operator:
+    dec ( m_dy , m_inc )
 
 { INC_OPERATOR }
-procedure dda_line_interpolator.inc_operator;
-begin
- inc(m_dy ,m_inc * n );
-
-end;
+procedure dda_line_interpolator . inc_operator:
+    inc ( m_dy , m_inc * n )
 
 { DEC_OPERATOR }
-procedure dda_line_interpolator.dec_operator;
-begin
- dec(m_dy ,m_inc * n );
-
-end;
+procedure dda_line_interpolator . dec_operator:
+    dec ( m_dy , m_inc * n )
 
 { _Y }
-function dda_line_interpolator._y;
-begin
- result:=m_y + (shr_int32(m_dy ,FractionShift - YShift ) );
-
-end;
+function dda_line_interpolator . _y:
+    result := m_y + ( shr_int32 ( m_dy , FractionShift - YShift ) )
 
 { _DY }
-function dda_line_interpolator._dy;
-begin
- result:=m_dy;
-
-end;
+function dda_line_interpolator . _dy:
+    result := m_dy
 
 { CONSTRUCT }
-constructor dda2_line_interpolator.Construct(y1 ,y2 ,count : int );
-begin
- if count <= 0 then
-  m_cnt:=1
- else
-  m_cnt:=count;
+constructor dda2_line_interpolator . Construct ( y1 , y2 , count : int ):
+    if count <= 0 then:
+        m_cnt := 1
+    else:
+        m_cnt := count
 
- m_lft:=trunc((y2 - y1 ) / m_cnt );
- m_rem:=trunc((y2 - y1 ) mod m_cnt );
- m_mod:=m_rem;
- m_y  :=y1;
+    m_lft := trunc ( ( y2 - y1 ) / m_cnt )
+    m_rem := trunc ( ( y2 - y1 ) mod m_cnt )
+    m_mod := m_rem
+    m_y := y1
 
- if m_mod <= 0 then
-  begin
-   m_mod:=m_mod + count;
-   m_rem:=m_rem + count;
+    if m_mod <= 0 then:
+        m_mod := m_mod + count
+        m_rem := m_rem + count
 
-   dec(m_lft );
+        dec ( m_lft )
 
-  end;
-
- m_mod:=m_mod - count;
-
-end;
+    m_mod := m_mod - count
 
 { CONSTRUCT }
-constructor dda2_line_interpolator.Construct(y ,count : int );
-begin
- if count <= 0 then
-  m_cnt:=1
- else
-  m_cnt:=count;
+constructor dda2_line_interpolator . Construct ( y , count : int ):
+    if count <= 0 then:
+        m_cnt := 1
+    else:
+        m_cnt := count
 
- m_lft:=y div m_cnt;
- m_rem:=y mod m_cnt;
- m_mod:=m_rem;
- m_y  :=0;
+    m_lft := y div m_cnt
+    m_rem := y mod m_cnt
+    m_mod := m_rem
+    m_y := 0
 
- if m_mod <= 0 then
-  begin
-   inc(m_mod ,count );
-   inc(m_rem ,count );
-   dec(m_lft );
-
-  end;
-
-end;
+    if m_mod <= 0 then:
+        inc ( m_mod , count )
+        inc ( m_rem , count )
+        dec ( m_lft )
 
 { PLUS_OPERATOR }
-procedure dda2_line_interpolator.plus_operator;
-begin
- inc(m_mod ,m_rem );
- inc(m_y ,m_lft );
+procedure dda2_line_interpolator . plus_operator:
+    inc ( m_mod , m_rem )
+    inc ( m_y , m_lft )
 
- if m_mod > 0 then
-  begin
-   dec(m_mod ,m_cnt );
-   inc(m_y );
-
-  end;
-
-end;
+    if m_mod > 0 then:
+        dec ( m_mod , m_cnt )
+        inc ( m_y )
 
 { MINUS_OPERATOR }
-procedure dda2_line_interpolator.minus_operator;
-begin
- if m_mod <= m_rem then
-  begin
-   inc(m_mod ,m_cnt );
-   dec(m_y );
+procedure dda2_line_interpolator . minus_operator:
+    if m_mod <= m_rem then:
+        inc ( m_mod , m_cnt )
+        dec ( m_y )
 
-  end;
-
- dec(m_mod ,m_rem );
- dec(m_y ,m_lft );
-
-end;
+    dec ( m_mod , m_rem )
+    dec ( m_y , m_lft )
 
 { _MOD }
-function dda2_line_interpolator._mod;
-begin
- result:=m_mod;
-
-end;
+function dda2_line_interpolator . _mod:
+    result := m_mod
 
 { _REM }
-function dda2_line_interpolator._rem;
-begin
- result:=m_rem;
-
-end;
+function dda2_line_interpolator . _rem:
+    result := m_rem
 
 { _LFT }
-function dda2_line_interpolator._lft;
-begin
- result:=m_lft;
-
-end;
+function dda2_line_interpolator . _lft:
+    result := m_lft
 
 { _Y }
-function dda2_line_interpolator._y;
-begin
- result:=m_y;
-
-end;
+function dda2_line_interpolator . _y:
+    result := m_y
 
 { ADJUST_FORWARD }
-procedure dda2_line_interpolator.adjust_forward;
-begin
- dec(m_mod ,m_cnt );
-
-end;
+procedure dda2_line_interpolator . adjust_forward:
+    dec ( m_mod , m_cnt )
 
 { ADJUST_BACKWARD }
-procedure dda2_line_interpolator.adjust_backward;
-begin
- inc(m_mod ,m_cnt );
-
-end;
+procedure dda2_line_interpolator . adjust_backward:
+    inc ( m_mod , m_cnt )
 
 { CONSTRUCT }
-constructor line_bresenham_interpolator.Construct;
-begin
- m_x1_lr:=line_lr(x1 );
- m_y1_lr:=line_lr(y1 );
- m_x2_lr:=line_lr(x2 );
- m_y2_lr:=line_lr(y2 );
+constructor line_bresenham_interpolator . Construct:
+    m_x1_lr := line_lr ( x1 )
+    m_y1_lr := line_lr ( y1 )
+    m_x2_lr := line_lr ( x2 )
+    m_y2_lr := line_lr ( y2 )
 
- m_ver:=Abs(m_x2_lr - m_x1_lr ) < Abs(m_y2_lr - m_y1_lr );
+    m_ver := Abs ( m_x2_lr - m_x1_lr ) < Abs ( m_y2_lr - m_y1_lr )
 
- if m_ver then
-  m_len:=Abs(m_y2_lr - m_y1_lr )
- else
-  m_len:=Abs(m_x2_lr - m_x1_lr );
+    if m_ver then:
+        m_len := Abs ( m_y2_lr - m_y1_lr )
+    else:
+        m_len := Abs ( m_x2_lr - m_x1_lr )
 
- if m_ver then
-  if y2 > y1 then
-   m_inc:=1
-  else
-   m_inc:=-1
- else
-  if x2 > x1 then
-   m_inc:=1
-  else
-   m_inc:=-1;
+    if m_ver then:
+        if y2 > y1 then:
+            m_inc := 1
+        else:
+            m_inc := - 1
+    else if x2 > x1 then:
+        m_inc := 1
+    else:
+        m_inc := - 1
 
- if m_ver then
-  m_interpolator.Construct(x1 ,x2 ,m_len )
- else
-  m_interpolator.Construct(y1 ,y2 ,m_len );
-
-end;
+    if m_ver then:
+        m_interpolator . Construct ( x1 , x2 , m_len )
+    else:
+        m_interpolator . Construct ( y1 , y2 , m_len )
 
 { LINE_LR }
-function line_bresenham_interpolator.line_lr;
-begin
- result:=shr_int32(v ,subpixel_shift );
-
-end;
+function line_bresenham_interpolator . line_lr:
+    result := shr_int32 ( v , subpixel_shift )
 
 { _IS_VER }
-function line_bresenham_interpolator._is_ver;
-begin
- result:=m_ver;
-
-end;
+function line_bresenham_interpolator . _is_ver:
+    result := m_ver
 
 { _LEN }
-function line_bresenham_interpolator._len;
-begin
- result:=m_len;
-
-end;
+function line_bresenham_interpolator . _len:
+    result := m_len
 
 { _INC }
-function line_bresenham_interpolator._inc;
-begin
- result:=m_inc;
-
-end;
+function line_bresenham_interpolator . _inc:
+    result := m_inc
 
 { HSTEP }
-procedure line_bresenham_interpolator.hstep;
-begin
- m_interpolator.plus_operator;
+procedure line_bresenham_interpolator . hstep:
+    m_interpolator . plus_operator
 
- m_x1_lr:=m_x1_lr + m_inc;
-
-end;
+    m_x1_lr := m_x1_lr + m_inc
 
 { VSTEP }
-procedure line_bresenham_interpolator.vstep;
-begin
- m_interpolator.plus_operator;
+procedure line_bresenham_interpolator . vstep:
+    m_interpolator . plus_operator
 
- m_y1_lr:=m_y1_lr + m_inc;
-
-end;
+    m_y1_lr := m_y1_lr + m_inc
 
 { _X1 }
-function line_bresenham_interpolator._x1;
-begin
- result:=m_x1_lr;
-
-end;
+function line_bresenham_interpolator . _x1:
+    result := m_x1_lr
 
 { _Y1 }
-function line_bresenham_interpolator._y1;
-begin
- result:=m_y1_lr;
-
-end;
+function line_bresenham_interpolator . _y1:
+    result := m_y1_lr
 
 { _X2 }
-function line_bresenham_interpolator._x2;
-begin
- result:=line_lr(m_interpolator._y );
-
-end;
+function line_bresenham_interpolator . _x2:
+    result := line_lr ( m_interpolator . _y )
 
 { _Y2 }
-function line_bresenham_interpolator._y2;
-begin
- result:=line_lr(m_interpolator._y );
-
-end;
+function line_bresenham_interpolator . _y2:
+    result := line_lr ( m_interpolator . _y )
 
 { _X2_HR }
-function line_bresenham_interpolator._x2_hr;
-begin
- result:=m_interpolator._y;
-
-end;
+function line_bresenham_interpolator . _x2_hr:
+    result := m_interpolator . _y
 
 { _Y2_HR }
-function line_bresenham_interpolator._y2_hr;
-begin
- result:=m_interpolator._y;
+function line_bresenham_interpolator . _y2_hr:
+    result := m_interpolator . _y
 
-end;
-
-END.
-
-
+end.

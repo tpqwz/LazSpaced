@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit SetAnyWordCaps;
+unit SetAnyWordCaps
 
 { settings to do capitalisation
   AFS 29 Dec 1999
@@ -33,170 +33,105 @@ unit SetAnyWordCaps;
 
 interface
 
-uses
-  Classes, SysUtils,
-  Dialogs,
-  { local }
-  JcfSetBase, SettingsStream;
+{ local }
+uses Classes , SysUtils , Dialogs , JcfSetBase , SettingsStream
 
 type
 
-  TSetAnyWordCaps = class(TSetBase)
-  private
-    fbEnabled: boolean;
-    fcWords: TStringList;
+    TSetAnyWordCaps = class ( TSetBase ):
+        private
+        fbEnabled : boolean
+        fcWords : TStringList
 
-  protected
-  public
-    constructor Create;
-    destructor Destroy; override;
+        protected
+        public
+        constructor Create
+        destructor Destroy; override;
+        function FixWord ( const psWord : string ) : string
+        function HasWord ( const psWord : string ) : boolean
 
-    function FixWord(const psWord: string): string;
-    function HasWord(const psWord: string): boolean;
-
-    procedure WriteToStream(const pcOut: TSettingsOutput); override;
-    procedure ReadFromStream(const pcStream: TSettingsInput); override;
-
-    property Enabled: boolean Read fbEnabled Write fbEnabled;
-    property Words: TStringList Read fcWords;
-
-  end;
+        procedure WriteToStream ( const pcOut : TSettingsOutput ); override;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); override;
+        property Enabled : boolean Read fbEnabled Write fbEnabled
+        property Words : TStringList Read fcWords
 
 implementation
 
-uses
-  jcfbaseConsts;
+uses jcfbaseConsts
 
 const
-  REG_ENABLED = 'Enabled';
-  REG_WORDS   = 'Words';
+    REG_ENABLED = 'Enabled'
+    REG_WORDS = 'Words'
 
-  { The reserved-word capitalisation makes true & false lower case by default
+    { The reserved-word capitalisation makes true & false lower case by default
   I like them to have capitals (unlike nil)
   this is mixed bag of words
   }
 
 const
-  DefaultWordsWithCaps: array [0..119] of string =
-    (// constants
-    'True', 'False',
-    'Unassigned',
+    // constants
     // built-in types with more than one letter capitalised
-    'WideString', 'TObject',
     // well-known types defined in units that ship with Delphi
-    'PChar', 'TNotifyEvent',
     // well-known Com types
-    'IUnknown', 'IDispatch',
     // well-known object types
-    'TComponent', 'TAutoObject', 'Exception',
-    'TForm', 'TDataModule', 'TFrame',
-    'TList', 'TStringList', 'TStrings', 'TObjectList',
-    'TPersistent', 'TButton', 'TPageControl', 'TTabSheet',
     // well-known functions & procs
-    'StrToInt', 'IntToStr', 'FieldByName',
-    'AnsiCompareText', 'AnsiCompareStr', 'ShowMessage',
-    'AnsiUpperCase', 'ParamStr',
-    'Register', // known to cause errors if this capitalisation is not used
-    'Free', 'Create', 'Destroy', 'Initialize',
-    'Delete', 'Show', 'SetFocus', 'Assign',
-    'Release', 'Read', 'Write',
-    'Open', 'Close',
-    'ProcessMessages', 'Execute',
-    'Lines', 'Sender',
-    'FreeAndNil', 'Clear', 'Perform',
+    // known to cause errors if this capitalisation is not used
     { well-known property names }
-    'ClassName', 'Name', 'ReadOnly',
-    'AsString', 'AsInteger', 'AsBoolean',
-    'AsDateTime', 'AsFloat', 'AsVariant',
-    'MinValue', 'MaxValue',
-    'Text', 'Caption', 'Data',
-    'RecordCount',
-    'First', 'Next', 'EOF',
-    'GetFirstChild', 'EndDrag', 'BeginDrag',
-    'Width', 'Height',
-    'Visible', 'Enabled', 'Checked', 'Value',
-    'ItemIndex', 'Result',
-    'Ord', 'Components', 'Count',
-    'Source', 'ActivePage',
     // modal results etc.
-    'mrNone', 'mrOk',
-    'idOk', 'mrCancel', 'idCancel',
-    'mrAbort', 'idAbort', 'mrRetry', 'idRetry',
-    'mrIgnore', 'idIgnore', 'mrYes', 'idYes',
-    'mrNo', 'idNo', 'mrAll', 'mrNoToAll', 'mrYesToAll',
-    'mtWarning', 'mtError', 'mtInformation', 'mtConfirmation', 'mtCustom',
-    'mbYes', 'mbNo', 'mbOK', 'mbCancel', 'mbAbort', 'mbRetry', 'mbIgnore',
-    'mbAll', 'mnNoToAll', 'mbYesToAll', 'mbHelp'
-    );
+    DefaultWordsWithCaps : array [ 0 .. 119 ] of string = ( 'True' , 'False' , 'Unassigned' , 'WideString' , 'TObject' , 'PChar' , 'TNotifyEvent' , 'IUnknown' , 'IDispatch' , 'TComponent' , 'TAutoObject' , 'Exception' , 'TForm' , 'TDataModule' , 'TFrame' , 'TList' , 'TStringList' , 'TStrings' , 'TObjectList' , 'TPersistent' , 'TButton' , 'TPageControl' , 'TTabSheet' , 'StrToInt' , 'IntToStr' , 'FieldByName' , 'AnsiCompareText' , 'AnsiCompareStr' , 'ShowMessage' , 'AnsiUpperCase' , 'ParamStr' , 'Register' , 'Free' , 'Create' , 'Destroy' , 'Initialize' , 'Delete' , 'Show' , 'SetFocus' , 'Assign' , 'Release' , 'Read' , 'Write' , 'Open' , 'Close' , 'ProcessMessages' , 'Execute' , 'Lines' , 'Sender' , 'FreeAndNil' , 'Clear' , 'Perform' , 'ClassName' , 'Name' , 'ReadOnly' , 'AsString' , 'AsInteger' , 'AsBoolean' , 'AsDateTime' , 'AsFloat' , 'AsVariant' , 'MinValue' , 'MaxValue' , 'Text' , 'Caption' , 'Data' , 'RecordCount' , 'First' , 'Next' , 'EOF' , 'GetFirstChild' , 'EndDrag' , 'BeginDrag' , 'Width' , 'Height' , 'Visible' , 'Enabled' , 'Checked' , 'Value' , 'ItemIndex' , 'Result' , 'Ord' , 'Components' , 'Count' , 'Source' , 'ActivePage' , 'mrNone' , 'mrOk' , 'idOk' , 'mrCancel' , 'idCancel' , 'mrAbort' , 'idAbort' , 'mrRetry' , 'idRetry' , 'mrIgnore' , 'idIgnore' , 'mrYes' , 'idYes' , 'mrNo' , 'idNo' , 'mrAll' , 'mrNoToAll' , 'mrYesToAll' , 'mtWarning' , 'mtError' , 'mtInformation' , 'mtConfirmation' , 'mtCustom' , 'mbYes' , 'mbNo' , 'mbOK' , 'mbCancel' , 'mbAbort' , 'mbRetry' , 'mbIgnore' , 'mbAll' , 'mnNoToAll' , 'mbYesToAll' , 'mbHelp' )
 
-  { TSetAnyWordCaps }
+    { TSetAnyWordCaps }
 
-constructor TSetAnyWordCaps.Create;
-begin
-  inherited;
-  SetSection('SpecificWordCaps');
+constructor TSetAnyWordCaps . Create:
+    inherited
+    SetSection ( 'SpecificWordCaps' )
 
-  fcWords := TStringList.Create;        // Will compare with CompareText.
-  fcWords.UseLocale := False;
-  fcWords.Duplicates := dupIgnore;
-end;
+    fcWords := TStringList . Create
+    // Will compare with CompareText.
+    fcWords . UseLocale := False
+    fcWords . Duplicates := dupIgnore
 
-destructor TSetAnyWordCaps.Destroy;
-begin
-  FreeAndNil(fcWords);
-  inherited;
-end;
+destructor TSetAnyWordCaps . Destroy:
+    FreeAndNil ( fcWords )
+    inherited
 
-procedure TSetAnyWordCaps.ReadFromStream(const pcStream: TSettingsInput);
-var
-  liLoop:    integer;
-  lsNewWord: string;
-begin
-  Assert(pcStream <> nil);
+procedure TSetAnyWordCaps . ReadFromStream ( const pcStream : TSettingsInput ):
+    var
+        liLoop : integer
+        lsNewWord : string
+    Assert ( pcStream <> nil )
 
-  fbEnabled := pcStream.Read(REG_ENABLED, True);
+    fbEnabled := pcStream . Read ( REG_ENABLED , True )
 
-  if not pcStream.Read(REG_WORDS, fcWords) then
-  begin
-    for liLoop := Low(DefaultWordsWithCaps) to High(DefaultWordsWithCaps) do
-    begin
-      lsNewWord := DefaultWordsWithCaps[liLoop];
-      if fcWords.IndexOf(lsNewWord) >= 0 then
-        ShowMessage(Format(lisMsgDuplicateDefaultWord, [lsNewWord]))
-      else
-        fcWords.Add(lsNewWord);
-    end;
-  end;
+    if not pcStream . Read ( REG_WORDS , fcWords ) then:
+        for liLoop := Low ( DefaultWordsWithCaps ) to High ( DefaultWordsWithCaps ) do:
+            lsNewWord := DefaultWordsWithCaps [ liLoop ]
+            if fcWords . IndexOf ( lsNewWord ) >= 0 then:
+                ShowMessage ( Format ( lisMsgDuplicateDefaultWord , [ lsNewWord ] ) )
+            else:
+                fcWords . Add ( lsNewWord )
 
-  fcWords.Sort;
-end;
+    fcWords . Sort
 
-procedure TSetAnyWordCaps.WriteToStream(const pcOut: TSettingsOutput);
-begin
-  Assert(pcOut <> nil);
+procedure TSetAnyWordCaps . WriteToStream ( const pcOut : TSettingsOutput ):
+    Assert ( pcOut <> nil )
 
-  pcOut.Write(REG_ENABLED, fbEnabled);
-  pcOut.Write(REG_WORDS, fcWords);
-end;
+    pcOut . Write ( REG_ENABLED , fbEnabled )
+    pcOut . Write ( REG_WORDS , fcWords )
 
-function TSetAnyWordCaps.FixWord(const psWord: string): string;
-var
-  liLoop: integer;
-begin
-  Result := psWord;
+function TSetAnyWordCaps . FixWord ( const psWord : string ) : string:
+    var
+        liLoop : integer
+    Result := psWord
 
-  for liLoop := 0 to fcWords.Count - 1 do
-  begin
-    if AnsiCompareText(psWord, fcWords.Strings[liLoop]) = 0 then
-      Result := fcWords.Strings[liLoop]; // this sets it to the right case
-  end;
-end;
+    for liLoop := 0 to fcWords . Count - 1 do:
+        if AnsiCompareText ( psWord , fcWords . Strings [ liLoop ] ) = 0 then:
+            Result := fcWords . Strings [ liLoop ]
+        // this sets it to the right case
 
-function TSetAnyWordCaps.HasWord(const psWord: string): boolean;
-begin
-  if psWord = '' then
-    exit(False);
-  Result := (fcWords.IndexOf(psWord) > -1);
-end;
+function TSetAnyWordCaps . HasWord ( const psWord : string ) : boolean:
+    if psWord = '' then:
+        exit ( False )
+    Result := ( fcWords . IndexOf ( psWord ) > - 1 )
 
 end.

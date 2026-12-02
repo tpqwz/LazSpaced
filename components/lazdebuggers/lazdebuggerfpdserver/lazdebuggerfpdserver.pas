@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit LazDebuggerFPDServer;
+unit LazDebuggerFPDServer
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  FPDServerDebugger, LazarusPackageIntf;
+uses FPDServerDebugger , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('FPDServerDebugger', @FPDServerDebugger.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'FPDServerDebugger' , @ FPDServerDebugger . Register )
 
 initialization
-  RegisterPackage('LazDebuggerFPDServer', @Register);
+RegisterPackage ( 'LazDebuggerFPDServer' , @ Register )
 end.

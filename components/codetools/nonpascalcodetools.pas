@@ -23,569 +23,516 @@
   Abstract:
     Basic code functions for other languages than pascal.
 }
-unit NonPascalCodeTools;
+unit NonPascalCodeTools
 
-{$ifdef FPC}{$mode objfpc}{$endif}{$H+}
+{$ifdef FPC}
+{$mode objfpc}
+{$endif}
+{$H+}
 {$inline on}
 
 interface
 
-uses
-  SysUtils, KeywordFuncLists, FileProcs;
+uses SysUtils , KeywordFuncLists , FileProcs
 
 // C
-function CompareCIdentifiers(Identifier1, Identifier2: PChar): integer;
-procedure ReadTilCLineEnd(const Source: string;
-   var Position: integer);
-function ReadTilCBracketClose(const Source: string;
-   var Position: integer): boolean;
-procedure ReadNextCAtom(const Source: string;
-   var Position: integer; out AtomStart: integer);
-procedure ReadRawNextCAtom(const Source: string;
-   var Position: integer; out AtomStart: integer);
-function IsCDecimalNumber(const Source: string; Position: integer): boolean;
-function IsCHexNumber(const Source: string; Position: integer): boolean;
-function IsCOctalNumber(const Source: string; Position: integer): boolean;
-function ExtractCCode(const Source: string;
-                      StartPos: integer = 1; EndPos: integer = -1): string;
+function CompareCIdentifiers ( Identifier1 , Identifier2 : PChar ) : integer
+procedure ReadTilCLineEnd ( const Source : string ; var Position : integer )
+function ReadTilCBracketClose ( const Source : string ; var Position : integer ) : boolean
+procedure ReadNextCAtom ( const Source : string ; var Position : integer ; out AtomStart : integer )
+procedure ReadRawNextCAtom ( const Source : string ; var Position : integer ; out AtomStart : integer )
+function IsCDecimalNumber ( const Source : string ; Position : integer ) : boolean
+function IsCHexNumber ( const Source : string ; Position : integer ) : boolean
+function IsCOctalNumber ( const Source : string ; Position : integer ) : boolean
+function ExtractCCode ( const Source : string ; StartPos : integer = 1 ; EndPos : integer = - 1 ) : string
 
-function CConstantToInt64(const s: string; out i: int64): boolean;
-
+function CConstantToInt64 ( const s : string ; out i : int64 ) : boolean
 
 // Makefile
-function ExtractCodeFromMakefile(const Source: string): string;
-
+function ExtractCodeFromMakefile ( const Source : string ) : string
 
 implementation
 
-function CompareCIdentifiers(Identifier1, Identifier2: PChar): integer;
-begin
-  if (Identifier1<>nil) then begin
-    if (Identifier2<>nil) then begin
-      while (Identifier1[0]=Identifier2[0]) do begin
-        if (IsIdentChar[Identifier1[0]]) then begin
-          inc(Identifier1);
-          inc(Identifier2);
-        end else begin
-          Result:=0; // for example  'aaA;' 'aAa;'
-          exit;
-        end;
-      end;
-      if (IsIdentChar[Identifier1[0]]) then begin
-        if (IsIdentChar[Identifier2[0]]) then begin
-          if Identifier1[0]>Identifier2[0] then
-            Result:=-1 // for example  'aab' 'aaa'
-          else
-            Result:=1; // for example  'aaa' 'aab'
-        end else begin
-          Result:=-1; // for example  'aaa' 'aa;'
-        end;
-      end else begin
-        if (IsIdentChar[Identifier2[0]]) then
-          Result:=1 // for example  'aa;' 'aaa'
-        else
-          Result:=0; // for example  'aa;' 'aa,'
-      end;
-    end else begin
-      Result:=-1; // for example  'aaa' nil
-    end;
-  end else begin
-    if (Identifier2<>nil) then begin
-      Result:=1; // for example  nil 'bbb'
-    end else begin
-      Result:=0; // for example  nil nil
-    end;
-  end;
-end;
+function CompareCIdentifiers ( Identifier1 , Identifier2 : PChar ) : integer:
+    if ( Identifier1 <> nil ) then:
+        if ( Identifier2 <> nil ) then:
+            while ( Identifier1 [ 0 ] = Identifier2 [ 0 ] ) do:
+                if ( IsIdentChar [ Identifier1 [ 0 ] ] ) then:
+                    inc ( Identifier1 )
+                    inc ( Identifier2 )
+                else:
+                    Result := 0
+                    // for example  'aaA;' 'aAa;'
+                    exit
+            if ( IsIdentChar [ Identifier1 [ 0 ] ] ) then:
+                if ( IsIdentChar [ Identifier2 [ 0 ] ] ) then:
+                    if Identifier1 [ 0 ] > Identifier2 [ 0 ] then:
+                        Result := - 1
+                    // for example  'aab' 'aaa'
+                    else:
+                        Result := 1
+                    // for example  'aaa' 'aab'
+                else:
+                    Result := - 1
+                    // for example  'aaa' 'aa;'
+            else:
+                if ( IsIdentChar [ Identifier2 [ 0 ] ] ) then:
+                    Result := 1
+                // for example  'aa;' 'aaa'
+                else:
+                    Result := 0
+                // for example  'aa;' 'aa,'
+        else:
+            Result := - 1
+            // for example  'aaa' nil
+    else:
+        if ( Identifier2 <> nil ) then:
+            Result := 1
+            // for example  nil 'bbb'
+        else:
+            Result := 0
+            // for example  nil nil
 
-{$IFOPT R+}{$DEFINE RangeChecking}{$ENDIF}
+{$IFOPT R+}
+{$DEFINE RangeChecking}
+{$ENDIF}
 {$R-}
-procedure ReadTilCLineEnd(const Source: string; var Position: integer);
-var
-  Len: Integer;
-  AtomStart: Integer;
-begin
-  Len:=length(Source);
-  if Position>Len then exit;
-  AtomStart:=Position;
-  while (AtomStart<=Len) and (not (Source[AtomStart] in [#10,#13])) do
-    ReadRawNextCAtom(Source,Position,AtomStart);
-  Position:=AtomStart;
-end;
-{$IFDEF RangeChecking}{$R+}{$UNDEF RangeChecking}{$ENDIF}
+procedure ReadTilCLineEnd ( const Source : string ; var Position : integer ):
+    var
+        Len : Integer
+        AtomStart : Integer
+    Len := length ( Source )
+    if Position > Len then:
+        exit
+    AtomStart := Position
+    while ( AtomStart <= Len ) and ( not ( Source [ AtomStart ] in [ #10 , #13 ] ) ) do:
+        ReadRawNextCAtom ( Source , Position , AtomStart )
+    Position := AtomStart
+{$IFDEF RangeChecking}
+{$R+}
+{$UNDEF RangeChecking}
+{$ENDIF}
 
-{$IFOPT R+}{$DEFINE RangeChecking}{$ENDIF}
+{$IFOPT R+}
+{$DEFINE RangeChecking}
+{$ENDIF}
 {$R-}
-function ReadTilCBracketClose(const Source: string; var Position: integer
-  ): boolean;
-// Position must start on a bracket
-// at end Position will be right behind closing bracket
-// if no closing bracket found then Position will be on the starting position
-var
-  Len: Integer;
-  CloseBracket: Char;
-  AtomStart: LongInt;
-  StartPos: LongInt;
-begin
-  Result:=false;
-  Len:=length(Source);
-  if Position>Len then exit;
-  StartPos:=Position;
-  case Source[Position] of
-  '{': CloseBracket:='}';
-  '[': CloseBracket:=']';
-  '(': CloseBracket:=')';
-  '<': CloseBracket:='>';
-  else
-    exit;
-  end;
-  inc(Position);
-  AtomStart:=Position;
-  repeat
-    ReadRawNextCAtom(Source,Position,AtomStart);
-    if AtomStart>Len then begin
-      Position:=StartPos;
-      exit;
-    end;
-    case Source[AtomStart] of
-    '{','(','[':
-      // skip nested bracketss
-      begin
-        Position:=AtomStart;
-        if not ReadTilCBracketClose(Source,Position) then
-          exit;
-      end;
-    else
-      if Source[AtomStart]=CloseBracket then exit(true);
-    end;
-  until false;
-end;
-{$IFDEF RangeChecking}{$R+}{$UNDEF RangeChecking}{$ENDIF}
+function ReadTilCBracketClose ( const Source : string ; var Position : integer ) : boolean:
+    // Position must start on a bracket
+    // at end Position will be right behind closing bracket
+    // if no closing bracket found then Position will be on the starting position
+    var
+        Len : Integer
+        CloseBracket : Char
+        AtomStart : LongInt
+        StartPos : LongInt
+    Result := false
+    Len := length ( Source )
+    if Position > Len then:
+        exit
+    StartPos := Position
+    case Source [ Position ] of:
+        '{':
+            CloseBracket := '}'
+        '[':
+            CloseBracket := ']'
+        '(':
+            CloseBracket := ')'
+        '<':
+            CloseBracket := '>'
+        else:
+            exit
+    inc ( Position )
+    AtomStart := Position
+    repeat:
+        ReadRawNextCAtom ( Source , Position , AtomStart )
+        if AtomStart > Len then:
+            Position := StartPos
+            exit
+        case Source [ AtomStart ] of:
+            '{' , '(' , '[':
+                // skip nested bracketss
+                Position := AtomStart
+                if not ReadTilCBracketClose ( Source , Position ) then:
+                    exit
+            else:
+                if Source [ AtomStart ] = CloseBracket then:
+                    exit ( true )
+    until false
+{$IFDEF RangeChecking}
+{$R+}
+{$UNDEF RangeChecking}
+{$ENDIF}
 
-{$IFOPT R+}{$DEFINE RangeChecking}{$ENDIF}
+{$IFOPT R+}
+{$DEFINE RangeChecking}
+{$ENDIF}
 {$R-}
-procedure ReadNextCAtom(const Source: string; var Position: integer; out
-  AtomStart: integer);
-begin
-  repeat
-    ReadRawNextCAtom(Source,Position,AtomStart);
-    if AtomStart>length(Source) then exit;
-    case Source[AtomStart] of
-    '#':
-      // skip directive
-      ReadTilCLineEnd(Source,Position);
-    #0..#32:
-      // skip space
-    else
-      // found normal C token
-      exit;
-    end;
-  until false;
-end;
-{$IFDEF RangeChecking}{$R+}{$UNDEF RangeChecking}{$ENDIF}
+procedure ReadNextCAtom ( const Source : string ; var Position : integer ; out AtomStart : integer ):
+    repeat:
+        ReadRawNextCAtom ( Source , Position , AtomStart )
+        if AtomStart > length ( Source ) then:
+            exit
+        case Source [ AtomStart ] of:
+            '#':
+                // skip directive
+                ReadTilCLineEnd ( Source , Position )
+            #0 .. #32:
+            // skip space
+            else:
+                // found normal C token
+                exit
+    until false
+{$IFDEF RangeChecking}
+{$R+}
+{$UNDEF RangeChecking}
+{$ENDIF}
 
-{$IFOPT R+}{$DEFINE RangeChecking}{$ENDIF}
+{$IFOPT R+}
+{$DEFINE RangeChecking}
+{$ENDIF}
 {$R-}
-procedure ReadRawNextCAtom(const Source: string; var Position: integer;
-  out AtomStart: integer);
-var
-  Len:integer;
-  c1,c2:char;
-begin
-  Len:=length(Source);
-  // read til next atom
-  while (Position<=Len) do begin
-    case Source[Position] of
-     #0..#9,#11,#12,#14..#32:  // spaces and special characters
-      begin
-        inc(Position);
-      end;
-     #$EF:
-      if (Source[Position+1]=#$BB)
-      and (Source[Position+2]=#$BF) then begin
-        // skip UTF BOM
-        inc(Position,3);
-      end else begin
-        break;
-      end;
-     '\': // backslash
-      if (Position<Len) and (Source[Position+1] in [#10,#13]) then begin
-        inc(Position,2);
-        if (Position<=Len) and (Source[Position] in [#10,#13])
-        and (Source[Position-1]<>Source[Position]) then begin
-          inc(Position);
-        end;
-      end;
-     '/':  // comment or division
-      if (Position<Len) then begin
-        if (Source[Position+1]='/') then begin
-          // comment start -> read til line end
-          inc(Position);
-          while (Position<=Len) do begin
-            case Source[Position] of
-            #10,#13: break;
+procedure ReadRawNextCAtom ( const Source : string ; var Position : integer ; out AtomStart : integer ):
+    var
+        Len : integer
+        c1 , c2 : char
+    Len := length ( Source )
+    // read til next atom
+    while ( Position <= Len ) do:
+        case Source [ Position ] of:
+            #0 .. #9 , #11 , #12 , #14 .. #32:
+                // spaces and special characters
+                inc ( Position )
+            #$EF:
+                if ( Source [ Position + 1 ] = #$BB ) and ( Source [ Position + 2 ] = #$BF ) then:
+                    // skip UTF BOM
+                    inc ( Position , 3 )
+                else:
+                    break
             '\':
-              begin
-                inc(Position);
-                if (Position<=Len) then begin
-                  inc(Position);
-                  if (Position<=Len) and (Source[Position-1] in [#10,#13])
-                  and (Source[Position] in [#10,#13])
-                  and (Source[Position-1]<>Source[Position]) then begin
-                    inc(Position);
-                  end;
-                end;
-              end;
-            else inc(Position);
-            end;
-          end;
-        end else if (Source[Position+1]='*') then begin
-          // comment start -> read */
-          inc(Position);
-          while (Position<=Len) do begin
-            if (Source[Position]='*')
-            and (Position<Len)
-            and (Source[Position+1]='/') then begin
-              inc(Position,2);
-              break;
-            end;
-            inc(Position);
-          end;
-        end else
-          break;
-      end else
-        break;
-     '(':  // comment or bracket
-      if (Position<Len) and (Source[Position]='*') then begin
-        // comment start -> read til comment end
-        inc(Position,2);
-        while true do begin
-          case Source[Position] of
-          #0:  if Position>Len then break;
-          '*':
-            if (Source[Position+1]=')') then begin
-              inc(Position,2);
-              break;
-            end;
-          end;
-          inc(Position);
-        end;
-      end else
-        // round bracket open
-        break;
-    else
-      break;
-    end;
-  end;
-  // read atom
-  AtomStart:=Position;
-  if Position<=Len then begin
-    c1:=Source[Position];
-    case c1 of
-     #10,#13:
-      begin
-        inc(Position);
-        if (Position<=Len) and (Source[Position] in [#10,#13])
-        and (Source[Position]<>c1) then
-          inc(Position);
-      end;
-     'A'..'Z','a'..'z','_':
-      begin
-        // identifier
-        inc(Position);
-        while (Position<=Len) and (IsIdentChar[Source[Position]]) do
-          inc(Position);
-      end;
-     '0'..'9': // number
-      if (c1='0') and (Source[Position+1]='x') then begin
-        inc(Position);
-        // hex number
-        repeat
-          inc(Position);
-        until (Position>Len) or (not IsHexNumberChar[Source[Position]]);
-      end else if (c1='0') and (Source[Position+1] in ['0'..'7']) then begin
-        // octal number
-        repeat
-          inc(Position);
-        until (Position>Len) or (not (Source[Position] in ['0'..'7']));
-      end else begin
-        inc(Position);
-        // read number
-        while (Position<=Len) and (Source[Position] in ['0'..'9']) do
-          inc(Position);
-        if (Position<Len) and (Source[Position]='.')
-        and (Source[Position+1]<>'.') then begin
-          // real type number
-          inc(Position);
-          while (Position<=Len) and (Source[Position] in ['0'..'9']) do
-            inc(Position);
-          if (Position<=Len) and (Source[Position] in ['e','E']) then begin
-            // read exponent
-            inc(Position);
-            if (Position<=Len) and (Source[Position]='-') then inc(Position);
-            while (Position<=Len) and (Source[Position] in ['0'..'9']) do
-              inc(Position);
-          end;
-        end;
-      end;
-     '"':  // string constant
-      begin
-        while (Position<=Len) do begin
-          if (Source[Position]='"') then
-          begin
-            inc(Position);
-            while (Position<=Len)
-            and (Source[Position]<>'"') do
-              inc(Position);
-            inc(Position);
-          end else
-            break;
-        end;
-      end;
-     '''': // char constant
-       begin
-         inc(Position);
-         if (Position<=Len) then begin
-           if Source[Position]='\' then
-             inc(Position);
-           inc(Position);
-           if (Position<=Len) and (Source[Position]='''') then begin
-             inc(Position);
-           end;
-         end;
-       end;
-    else
-      inc(Position);
-      if Position<=Len then begin
-        c2:=Source[Position];
-        // test for double char operators
-        if ((c2='=') and (c1 in ['=','!','<','>','+','-','*','/','&','|']))
-        or ((c1=':') and (c2=':'))
-        or ((c1='|') and (c2='|'))
-        or ((c1='&') and (c2='&'))
-        or ((c1='+') and (c2='+'))
-        or ((c1='-') and (c2='-'))
-        or ((c1='-') and (c2='>'))
-        or ((c1='>') and (c2='>'))
-        or ((c1='<') and (c2='<'))
-        then
-          inc(Position)
-        else if ((c1='.') and (c2='.') and (Source[Position+1]='.')) then
-          inc(Position,2);
-      end;
-    end;
-  end;
-end;
-{$IFDEF RangeChecking}{$R+}{$UNDEF RangeChecking}{$ENDIF}
+                // backslash
+                if ( Position < Len ) and ( Source [ Position + 1 ] in [ #10 , #13 ] ) then:
+                    inc ( Position , 2 )
+                    if ( Position <= Len ) and ( Source [ Position ] in [ #10 , #13 ] ) and ( Source [ Position - 1 ] <> Source [ Position ] ) then:
+                        inc ( Position )
+            '/':
+                // comment or division
+                if ( Position < Len ) then:
+                    if ( Source [ Position + 1 ] = '/' ) then:
+                        // comment start -> read til line end
+                        inc ( Position )
+                        while ( Position <= Len ) do:
+                            case Source [ Position ] of:
+                                #10 , #13:
+                                    break
+                                '\':
+                                    inc ( Position )
+                                    if ( Position <= Len ) then:
+                                        inc ( Position )
+                                        if ( Position <= Len ) and ( Source [ Position - 1 ] in [ #10 , #13 ] ) and ( Source [ Position ] in [ #10 , #13 ] ) and ( Source [ Position - 1 ] <> Source [ Position ] ) then:
+                                            inc ( Position )
+                                else:
+                                    inc ( Position )
+                    else if ( Source [ Position + 1 ] = '*' ) then:
+                        // comment start -> read */
+                        inc ( Position )
+                        while ( Position <= Len ) do:
+                            if ( Source [ Position ] = '*' ) and ( Position < Len ) and ( Source [ Position + 1 ] = '/' ) then:
+                                inc ( Position , 2 )
+                                break
+                            inc ( Position )
+                    else:
+                        break
+                else:
+                    break
+            '(':
+                // comment or bracket
+                if ( Position < Len ) and ( Source [ Position ] = '*' ) then:
+                    // comment start -> read til comment end
+                    inc ( Position , 2 )
+                    while true do:
+                        case Source [ Position ] of:
+                            #0:
+                                if Position > Len then:
+                                    break
+                            '*':
+                                if ( Source [ Position + 1 ] = ')' ) then:
+                                    inc ( Position , 2 )
+                                    break
+                        inc ( Position )
+                else:
+                    // round bracket open
+                    break
+            else:
+                break
+    // read atom
+    AtomStart := Position
+    if Position <= Len then:
+        c1 := Source [ Position ]
+        case c1 of:
+            #10 , #13:
+                inc ( Position )
+                if ( Position <= Len ) and ( Source [ Position ] in [ #10 , #13 ] ) and ( Source [ Position ] <> c1 ) then:
+                    inc ( Position )
+            'A' .. 'Z' , 'a' .. 'z' , '_':
+                // identifier
+                inc ( Position )
+                while ( Position <= Len ) and ( IsIdentChar [ Source [ Position ] ] ) do:
+                    inc ( Position )
+            '0' .. '9':
+                // number
+                if ( c1 = '0' ) and ( Source [ Position + 1 ] = 'x' ) then:
+                    inc ( Position )
+                    // hex number
+                    repeat:
+                        inc ( Position )
+                    until ( Position > Len ) or ( not IsHexNumberChar [ Source [ Position ] ] )
+                else if ( c1 = '0' ) and ( Source [ Position + 1 ] in [ '0' .. '7' ] ) then:
+                    // octal number
+                    repeat:
+                        inc ( Position )
+                    until ( Position > Len ) or ( not ( Source [ Position ] in [ '0' .. '7' ] ) )
+                else:
+                    inc ( Position )
+                    // read number
+                    while ( Position <= Len ) and ( Source [ Position ] in [ '0' .. '9' ] ) do:
+                        inc ( Position )
+                    if ( Position < Len ) and ( Source [ Position ] = '.' ) and ( Source [ Position + 1 ] <> '.' ) then:
+                        // real type number
+                        inc ( Position )
+                        while ( Position <= Len ) and ( Source [ Position ] in [ '0' .. '9' ] ) do:
+                            inc ( Position )
+                        if ( Position <= Len ) and ( Source [ Position ] in [ 'e' , 'E' ] ) then:
+                            // read exponent
+                            inc ( Position )
+                            if ( Position <= Len ) and ( Source [ Position ] = '-' ) then:
+                                inc ( Position )
+                            while ( Position <= Len ) and ( Source [ Position ] in [ '0' .. '9' ] ) do:
+                                inc ( Position )
+            '"':
+                // string constant
+                while ( Position <= Len ) do:
+                    if ( Source [ Position ] = '"' ) then:
+                        inc ( Position )
+                        while ( Position <= Len ) and ( Source [ Position ] <> '"' ) do:
+                            inc ( Position )
+                        inc ( Position )
+                    else:
+                        break
+            '''':
+                // char constant
+                inc ( Position )
+                if ( Position <= Len ) then:
+                    if Source [ Position ] = '\' then:
+                        inc ( Position )
+                    inc ( Position )
+                    if ( Position <= Len ) and ( Source [ Position ] = '''' ) then:
+                        inc ( Position )
+            else:
+                inc ( Position )
+                if Position <= Len then:
+                    c2 := Source [ Position ]
+                    // test for double char operators
+                    if ( ( c2 = '=' ) and ( c1 in [ '=' , '!' , '<' , '>' , '+' , '-' , '*' , '/' , '&' , '|' ] ) ) or ( ( c1 = ':' ) and ( c2 = ':' ) ) or ( ( c1 = '|' ) and ( c2 = '|' ) ) or ( ( c1 = '&' ) and ( c2 = '&' ) ) or ( ( c1 = '+' ) and ( c2 = '+' ) ) or ( ( c1 = '-' ) and ( c2 = '-' ) ) or ( ( c1 = '-' ) and ( c2 = '>' ) ) or ( ( c1 = '>' ) and ( c2 = '>' ) ) or ( ( c1 = '<' ) and ( c2 = '<' ) ) then:
+                        inc ( Position )
+                    else if ( ( c1 = '.' ) and ( c2 = '.' ) and ( Source [ Position + 1 ] = '.' ) ) then:
+                        inc ( Position , 2 )
+{$IFDEF RangeChecking}
+{$R+}
+{$UNDEF RangeChecking}
+{$ENDIF}
 
-{$IFOPT R+}{$DEFINE RangeChecking}{$ENDIF}
+{$IFOPT R+}
+{$DEFINE RangeChecking}
+{$ENDIF}
 {$R-}
-function IsCDecimalNumber(const Source: string; Position: integer): boolean;
-var
-  l: Integer;
-begin
-  Result:=false;
-  l:=length(Source);
-  if (Position<1) or (Position>l) or (not IsNumberChar[Source[Position]])
-  then exit;
-  // check octal and hex number
-  if (Source[Position]='0') and (Source[Position+1] in ['x','0'..'9'])
-  then exit;
-  // check float
-  inc(Position);
-  while (Position<=l) and (IsNumberChar[Source[Position]]) do
-    inc(Position);
-  if Source[Position]='.' then exit;
-  Result:=true;
-end;
-{$IFDEF RangeChecking}{$R+}{$UNDEF RangeChecking}{$ENDIF}
+function IsCDecimalNumber ( const Source : string ; Position : integer ) : boolean:
+    var
+        l : Integer
+    Result := false
+    l := length ( Source )
+    if ( Position < 1 ) or ( Position > l ) or ( not IsNumberChar [ Source [ Position ] ] ) then:
+        exit
+    // check octal and hex number
+    if ( Source [ Position ] = '0' ) and ( Source [ Position + 1 ] in [ 'x' , '0' .. '9' ] ) then:
+        exit
+    // check float
+    inc ( Position )
+    while ( Position <= l ) and ( IsNumberChar [ Source [ Position ] ] ) do:
+        inc ( Position )
+    if Source [ Position ] = '.' then:
+        exit
+    Result := true
+{$IFDEF RangeChecking}
+{$R+}
+{$UNDEF RangeChecking}
+{$ENDIF}
 
-function IsCHexNumber(const Source: string; Position: integer): boolean;
-begin
-  Result:=(Position>=1) and (Position<length(Source))
-       and (Source[Position]='0') and (Source[Position+1]='x');
-end;
+function IsCHexNumber ( const Source : string ; Position : integer ) : boolean:
+    Result := ( Position >= 1 ) and ( Position < length ( Source ) ) and ( Source [ Position ] = '0' ) and ( Source [ Position + 1 ] = 'x' )
 
-function IsCOctalNumber(const Source: string; Position: integer): boolean;
-begin
-  Result:=(Position>=1) and (Position<length(Source))
-       and (Source[Position]='0') and (Source[Position+1] in ['0'..'7']);
-end;
+function IsCOctalNumber ( const Source : string ; Position : integer ) : boolean:
+    Result := ( Position >= 1 ) and ( Position < length ( Source ) ) and ( Source [ Position ] = '0' ) and ( Source [ Position + 1 ] in [ '0' .. '7' ] )
 
-{$IFOPT R+}{$DEFINE RangeChecking}{$ENDIF}
+{$IFOPT R+}
+{$DEFINE RangeChecking}
+{$ENDIF}
 {$R-}
-function ExtractCCode(const Source: string; StartPos: integer;
-  EndPos: integer): string;
-var
-  DstPos: Integer;
-  SrcPos: Integer;
-  SrcLen: Integer;
-  AtomStart: integer;
-begin
-  Result:=Source;
-  DstPos:=1;
-  SrcPos:=StartPos;
-  SrcLen:=length(Source);
-  if EndPos<1 then EndPos:=SrcLen+1;
-  if EndPos>SrcLen then EndPos:=SrcLen+1;
-  if SrcPos<EndPos then begin
-    repeat
-      ReadRawNextCAtom(Source,SrcPos,AtomStart);
-      if AtomStart>=EndPos then break;
-      if not (Source[AtomStart] in [#10,#13]) then begin
-        if IsIdentChar[Source[AtomStart]]
-        and (DstPos>1) and IsIdentChar[Result[DstPos-1]] then begin
-          // space needed between words/numbers
-          Result[DstPos]:=' ';
-          inc(DstPos);
-        end;
-        // copy word
-        while AtomStart<SrcPos do begin
-          Result[DstPos]:=Source[AtomStart];
-          inc(AtomStart);
-          inc(DstPos);
-        end;
-      end;
-    until false;
-  end;
-  if DstPos>length(Result)+1 then begin
-    DebugLn(['ExtractCCode Source="',Source,'"']);
-    raise Exception.Create('');
-  end;
-  SetLength(Result,DstPos-1);
-end;
-{$IFDEF RangeChecking}{$R+}{$UNDEF RangeChecking}{$ENDIF}
+function ExtractCCode ( const Source : string ; StartPos : integer ; EndPos : integer ) : string:
+    var
+        DstPos : Integer
+        SrcPos : Integer
+        SrcLen : Integer
+        AtomStart : integer
+    Result := Source
+    DstPos := 1
+    SrcPos := StartPos
+    SrcLen := length ( Source )
+    if EndPos < 1 then:
+        EndPos := SrcLen + 1
+    if EndPos > SrcLen then:
+        EndPos := SrcLen + 1
+    if SrcPos < EndPos then:
+        repeat:
+            ReadRawNextCAtom ( Source , SrcPos , AtomStart )
+            if AtomStart >= EndPos then:
+                break
+            if not ( Source [ AtomStart ] in [ #10 , #13 ] ) then:
+                if IsIdentChar [ Source [ AtomStart ] ] and ( DstPos > 1 ) and IsIdentChar [ Result [ DstPos - 1 ] ] then:
+                    // space needed between words/numbers
+                    Result [ DstPos ] := ' '
+                    inc ( DstPos )
+                // copy word
+                while AtomStart < SrcPos do:
+                    Result [ DstPos ] := Source [ AtomStart ]
+                    inc ( AtomStart )
+                    inc ( DstPos )
+        until false
+    if DstPos > length ( Result ) + 1 then:
+        DebugLn ( [ 'ExtractCCode Source="' , Source , '"' ] )
+        raise Exception . Create ( '' )
+    SetLength ( Result , DstPos - 1 )
+{$IFDEF RangeChecking}
+{$R+}
+{$UNDEF RangeChecking}
+{$ENDIF}
 
-function ExtractCodeFromMakefile(const Source: string): string;
-// remove comments, empty lines, double spaces, replace newline chars with #10
+function ExtractCodeFromMakefile ( const Source : string ) : string:
+    // remove comments, empty lines, double spaces, replace newline chars with #10
 
-  procedure Run(var NewSrc: string; out NewLength: integer);
-  var
-    SrcLen: Integer;
-    SrcPos: Integer;
-    DestPos: Integer;
-    LastChar: Char;
-    LineEndPos: LongInt;
-    EndPos: LongInt;
-    IsEmptyLine: Boolean;
-    CommentStartPos: Integer;
-  begin
-    SrcPos:=1;
-    SrcLen:=length(Source);
-    DestPos:=1;
-    while SrcPos<=SrcLen do begin
-      // check if line is empty
-      LineEndPos:=SrcPos;
-      IsEmptyLine:=true;
-      CommentStartPos:=0;
-      while (LineEndPos<=SrcLen) do begin
-        case Source[LineEndPos] of
-        #10,#13: break;
-        ' ',#9:  ;
-        '#':     if (CommentStartPos<1) then CommentStartPos:=LineEndPos;
-        else
-          if IsEmptyLine and (CommentStartPos<1) then
-            IsEmptyLine:=false;
-        end;
-        inc(LineEndPos);
-      end;
-      //DebugLn(['Run SrcPos=',SrcPos,' LineEndPos=',LineEndPos,' Line="',dbgstr(copy(Source,SrcPos,LineEndPos-SrcPos)),'" IsEmpty=',IsEmptyLine]);
-      
-      // copy line content
-      if not IsEmptyLine then begin
-        LastChar:=#0;
-        if Source[SrcPos]=#9 then begin
-          // first character is tab
-          LastChar:=#9;
-          if NewSrc<>'' then
-            NewSrc[DestPos]:=LastChar;
-          inc(DestPos);
-          inc(SrcPos);
-        end;
-        EndPos:=LineEndPos;
-        if CommentStartPos>0 then
-          EndPos:=CommentStartPos;
-        while SrcPos<EndPos do begin
-          if (not (Source[SrcPos] in [' ',#9]))
-          or (not (LastChar in [' ',#9])) then begin
-            LastChar:=Source[SrcPos];
-            if NewSrc<>'' then
-              NewSrc[DestPos]:=LastChar;
-            inc(DestPos);
-          end;
-          inc(SrcPos);
-        end;
-        if NewSrc<>'' then
-          NewSrc[DestPos]:=#10;
-        inc(DestPos);
-      end;
+    procedure Run ( var NewSrc : string ; out NewLength : integer ):
+        var
+            SrcLen : Integer
+            SrcPos : Integer
+            DestPos : Integer
+            LastChar : Char
+            LineEndPos : LongInt
+            EndPos : LongInt
+            IsEmptyLine : Boolean
+            CommentStartPos : Integer
+        SrcPos := 1
+        SrcLen := length ( Source )
+        DestPos := 1
+        while SrcPos <= SrcLen do:
+            // check if line is empty
+            LineEndPos := SrcPos
+            IsEmptyLine := true
+            CommentStartPos := 0
+            while ( LineEndPos <= SrcLen ) do:
+                case Source [ LineEndPos ] of:
+                    #10 , #13:
+                        break
+                    ' ' , #9:;
+                    '#':
+                        if ( CommentStartPos < 1 ) then:
+                            CommentStartPos := LineEndPos
+                    else:
+                        if IsEmptyLine and ( CommentStartPos < 1 ) then:
+                            IsEmptyLine := false
+                inc ( LineEndPos )
+            //DebugLn(['Run SrcPos=',SrcPos,' LineEndPos=',LineEndPos,' Line="',dbgstr(copy(Source,SrcPos,LineEndPos-SrcPos)),'" IsEmpty=',IsEmptyLine]);
 
-      // next line
-      SrcPos:=LineEndPos+1;
-      if (SrcPos<=SrcLen) and (Source[SrcPos] in [#10,#13])
-      and (Source[SrcPos]<>Source[SrcPos-1]) then
-        inc(SrcPos);
-    end;
-    NewLength:=DestPos-1;
-  end;
+            // copy line content
+            if not IsEmptyLine then:
+                LastChar := #0
+                if Source [ SrcPos ] = #9 then:
+                    // first character is tab
+                    LastChar := #9
+                    if NewSrc <> '' then:
+                        NewSrc [ DestPos ] := LastChar
+                    inc ( DestPos )
+                    inc ( SrcPos )
+                EndPos := LineEndPos
+                if CommentStartPos > 0 then:
+                    EndPos := CommentStartPos
+                while SrcPos < EndPos do:
+                    if ( not ( Source [ SrcPos ] in [ ' ' , #9 ] ) ) or ( not ( LastChar in [ ' ' , #9 ] ) ) then:
+                        LastChar := Source [ SrcPos ]
+                        if NewSrc <> '' then:
+                            NewSrc [ DestPos ] := LastChar
+                        inc ( DestPos )
+                    inc ( SrcPos )
+                if NewSrc <> '' then:
+                    NewSrc [ DestPos ] := #10
+                inc ( DestPos )
 
-var
-  NewLength: integer;
-begin
-  //DebugLn(['ExtractCodeFromMakefile START ',Result]);
-  Result:='';
-  Run(Result,NewLength);
-  SetLength(Result,NewLength);
-  Run(Result,NewLength);
-  //DebugLn(['ExtractCodeFromMakefile END ',Result]);
-end;
+            // next line
+            SrcPos := LineEndPos + 1
+            if ( SrcPos <= SrcLen ) and ( Source [ SrcPos ] in [ #10 , #13 ] ) and ( Source [ SrcPos ] <> Source [ SrcPos - 1 ] ) then:
+                inc ( SrcPos )
+        NewLength := DestPos - 1
 
-function CConstantToInt64(const s: string; out i: int64): boolean;
-var
-  p: Integer;
-  l: Integer;
-begin
-  i:=0;
-  Result:=false;
-  if s='' then exit;
-  l:=length(s);
-  try
-    if s='0' then begin
-      Result:=true;
-    end else if (s[1]='0') and (s[2] in ['0'..'7']) then begin
-      // octal
-      p:=2;
-      while (p<=l) and (s[p] in ['0'..'7']) do begin
-        i:=i*8+ord(s[p])-ord('0');
-        dec(p);
-      end;
-      Result:=p>l;
-    end else if (s[1]='0') and (s[2]='x') then begin
-      // hex
-      p:=3;
-      while (p<=l) and (IsHexNumberChar[s[p]]) do begin
-        i:=i*16;
-        case s[p] of
-        '0'..'9': i:=i*16+ord(s[p])-ord('0');
-        'a'..'f': i:=i*16+ord(s[p])-ord('a');
-        'A'..'F': i:=i*16+ord(s[p])-ord('A');
-        else break;
-        end;
-        dec(p);
-      end;
-      Result:=p>l;
-    end else begin
-      // decimal
-      p:=1;
-      while (p<=l) and (s[p] in ['0'..'9']) do begin
-        i:=i*10+ord(s[p])-ord('0');
-        dec(p);
-      end;
-      Result:=p>l;
-    end;
-  except
-  end;
-end;
+    var
+        NewLength : integer
+    //DebugLn(['ExtractCodeFromMakefile START ',Result]);
+    Result := ''
+    Run ( Result , NewLength )
+    SetLength ( Result , NewLength )
+    Run ( Result , NewLength )
+    //DebugLn(['ExtractCodeFromMakefile END ',Result]);
+
+function CConstantToInt64 ( const s : string ; out i : int64 ) : boolean:
+    var
+        p : Integer
+        l : Integer
+    i := 0
+    Result := false
+    if s = '' then:
+        exit
+    l := length ( s )
+    try:
+        if s = '0' then:
+            Result := true
+        else if ( s [ 1 ] = '0' ) and ( s [ 2 ] in [ '0' .. '7' ] ) then:
+            // octal
+            p := 2
+            while ( p <= l ) and ( s [ p ] in [ '0' .. '7' ] ) do:
+                i := i * 8 + ord ( s [ p ] ) - ord ( '0' )
+                dec ( p )
+            Result := p > l
+        else if ( s [ 1 ] = '0' ) and ( s [ 2 ] = 'x' ) then:
+            // hex
+            p := 3
+            while ( p <= l ) and ( IsHexNumberChar [ s [ p ] ] ) do:
+                i := i * 16
+                case s [ p ] of:
+                    '0' .. '9':
+                        i := i * 16 + ord ( s [ p ] ) - ord ( '0' )
+                    'a' .. 'f':
+                        i := i * 16 + ord ( s [ p ] ) - ord ( 'a' )
+                    'A' .. 'F':
+                        i := i * 16 + ord ( s [ p ] ) - ord ( 'A' )
+                    else:
+                        break
+                dec ( p )
+            Result := p > l
+        else:
+            // decimal
+            p := 1
+            while ( p <= l ) and ( s [ p ] in [ '0' .. '9' ] ) do:
+                i := i * 10 + ord ( s [ p ] ) - ord ( '0' )
+                dec ( p )
+            Result := p > l
+    except:
 
 end.
-

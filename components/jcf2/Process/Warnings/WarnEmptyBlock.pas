@@ -1,10 +1,9 @@
-unit WarnEmptyBlock;
+unit WarnEmptyBlock
 
 { AFS 30 Dec 2002
  warn of an enmpty block, one of
  begin..end, try..except, try..finally, except..end, finally..end
 }
-
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -35,75 +34,57 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses Warning;
+uses Warning
 
 type
 
-  TWarnEmptyBlock = class(TWarning)
-  public
-    constructor Create; override;
-
-    procedure PreVisitParseTreeNode(const pcNode: TObject); override;
-  end;
+    TWarnEmptyBlock = class ( TWarning ):
+        public
+        constructor Create; override;
+        procedure PreVisitParseTreeNode ( const pcNode : TObject ); override;
 
 implementation
 
-uses ParseTreeNode, ParseTreeNodeType, jcfbaseConsts, FormatFlags;
+uses ParseTreeNode , ParseTreeNodeType , jcfbaseConsts , FormatFlags
 
-constructor TWarnEmptyBlock.Create;
-begin
-  inherited;
+constructor TWarnEmptyBlock . Create:
+    inherited
 
-  HasPreVisit := True;
-  HasPostVisit := False;
-  HasSourceTokenVisit := True; //Needed for take into account //jcf:warnings=off;
-  FormatFlags := FormatFlags + [eWarnEmptyBlock];
-end;
+    HasPreVisit := True
+    HasPostVisit := False
+    HasSourceTokenVisit := True
+    //Needed for take into account //jcf:warnings=off;
+    FormatFlags := FormatFlags + [ eWarnEmptyBlock ]
 
-procedure TWarnEmptyBlock.PreVisitParseTreeNode(const pcNode: TObject);
-var
-  lcNode: TParseTreeNode;
-  liSolidChildCount: integer;
-begin
-  if not Enabled then
-    exit;
+procedure TWarnEmptyBlock . PreVisitParseTreeNode ( const pcNode : TObject ):
+    var
+        lcNode : TParseTreeNode
+        liSolidChildCount : integer
+    if not Enabled then:
+        exit
 
-  lcNode := TParseTreeNode(pcNode);
+    lcNode := TParseTreeNode ( pcNode )
 
-  // only look in statements
-  if not lcNode.HasParentNode(nBlock) then
-    exit;
+    // only look in statements
+    if not lcNode . HasParentNode ( nBlock ) then:
+        exit
 
-  { looking for nodes with 2 solid tokens under them
+    { looking for nodes with 2 solid tokens under them
     e.g. 'begin' and 'end'
   }
-  liSolidChildCount := lcNode.SolidChildCount;
+    liSolidChildCount := lcNode . SolidChildCount
 
-  if liSolidChildCount = 2 then
-  begin
-    if lcNode.NodeType = nCompoundStatement then
-    begin
-      SendWarning(lcNode, lisMsgEmptyBeginEndBlock);
-    end;
+    if liSolidChildCount = 2 then:
+        if lcNode . NodeType = nCompoundStatement then:
+            SendWarning ( lcNode , lisMsgEmptyBeginEndBlock )
 
-    if lcNode.NodeType = nFinallyBlock then
-    begin
-      SendWarning(lcNode, lisMsgEmptyFinallyEndBlock);
-    end;
+        if lcNode . NodeType = nFinallyBlock then:
+            SendWarning ( lcNode , lisMsgEmptyFinallyEndBlock )
 
-    if lcNode.NodeType = nExceptBlock then
-    begin
-      SendWarning(lcNode, lisMsgEmptyExceptEndBlock);
-    end;
-  end
-  else if liSolidChildCount = 1 then
-  begin
-    if lcNode.NodeType = nTryBlock then
-    begin
-      SendWarning(lcNode, lisMsgEmptyTryBlock);
-    end;
-  end;
-
-end;
+        if lcNode . NodeType = nExceptBlock then:
+            SendWarning ( lcNode , lisMsgEmptyExceptEndBlock )
+    else if liSolidChildCount = 1 then:
+        if lcNode . NodeType = nTryBlock then:
+            SendWarning ( lcNode , lisMsgEmptyTryBlock )
 
 end.

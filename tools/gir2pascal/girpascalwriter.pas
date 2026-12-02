@@ -16,67 +16,56 @@ You should have received a copy of the GNU General Public License
 along with this program; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 }
-unit girpascalwriter;
+unit girpascalwriter
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,girNameSpaces, girpascalwritertypes;
+uses Classes , SysUtils , girNameSpaces , girpascalwritertypes
 
 type
 
+    { TgirPascalWriter }
 
-  { TgirPascalWriter }
-
-  TgirPascalWriter = class
-  private
-    FDefaultUnitExtension: String;
-    FUnitPrefix: String;
-    FOnUnitWriteEvent: TgirWriteEvent;
-    FNameSpaces: TgirNamespaces;
-    FUnits: TList;
-    FOptions: TgirOptions;
-  public
-     constructor Create(ANameSpaces: TgirNamespaces; AOptions: TgirOptions; AUnitPrefix: String);
-     procedure GenerateUnits;
-     property OnUnitWriteEvent: TgirWriteEvent read FOnUnitWriteEvent write FOnUnitWriteEvent;
-     property DefaultUnitExtension: String read FDefaultUnitExtension write FDefaultUnitExtension; // is .pas by default
-     property Units: TList read FUnits;
-  end;
-
+    TgirPascalWriter = class:
+        private
+        FDefaultUnitExtension : String
+        FUnitPrefix : String
+        FOnUnitWriteEvent : TgirWriteEvent
+        FNameSpaces : TgirNamespaces
+        FUnits : TList
+        FOptions : TgirOptions
+        public
+        constructor Create ( ANameSpaces : TgirNamespaces ; AOptions : TgirOptions ; AUnitPrefix : String )
+        procedure GenerateUnits
+        property OnUnitWriteEvent : TgirWriteEvent read FOnUnitWriteEvent write FOnUnitWriteEvent
+        property DefaultUnitExtension : String read FDefaultUnitExtension write FDefaultUnitExtension
+        // is .pas by default
+        property Units : TList read FUnits
 
 implementation
-uses girCTypesMapping;
-
+uses girCTypesMapping
 
 { TgirPascalWriter }
 
-constructor TgirPascalWriter.Create(ANameSpaces: TgirNamespaces; AOptions: TgirOptions; AUnitPrefix: String);
-begin
-  FNameSpaces := ANameSpaces;
-  FUnitPrefix := AUnitPrefix;
-  FUnits := TList.Create;
-  FDefaultUnitExtension:='.pas';
-  FOptions:=AOptions;
-  FUnitPrefix:=AUnitPrefix;
-end;
+constructor TgirPascalWriter . Create ( ANameSpaces : TgirNamespaces ; AOptions : TgirOptions ; AUnitPrefix : String ):
+    FNameSpaces := ANameSpaces
+    FUnitPrefix := AUnitPrefix
+    FUnits := TList . Create
+    FDefaultUnitExtension := '.pas'
+    FOptions := AOptions
+    FUnitPrefix := AUnitPrefix
 
-procedure TgirPascalWriter.GenerateUnits;
-var
-  i: Integer;
-  UnitGroup: TPascalUnitGroup;
+procedure TgirPascalWriter . GenerateUnits:
+    var
+        i : Integer
+        UnitGroup : TPascalUnitGroup
 
-
-begin
-  for i := 0 to FNameSpaces.Count-1 do
-    begin
-      WriteLn(Format('Converting %s', [FNameSpaces.NameSpace[i].NameSpace]));
-      UnitGroup := TPascalUnitGroup.Create(Self, FNameSpaces.NameSpace[i], FOptions, FUnitPrefix);
-      UnitGroup.GenerateUnits;
-    end;
-end;
+    for i := 0 to FNameSpaces . Count - 1 do:
+        WriteLn ( Format ( 'Converting %s' , [ FNameSpaces . NameSpace [ i ] . NameSpace ] ) )
+        UnitGroup := TPascalUnitGroup . Create ( Self , FNameSpaces . NameSpace [ i ] , FOptions , FUnitPrefix )
+        UnitGroup . GenerateUnits
 
 end.
-

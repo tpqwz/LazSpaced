@@ -24,176 +24,153 @@
   this program; if not, write to the Free Software Foundation, Inc., 51
   Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit MainForm;
+unit MainForm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ExtCtrls, Buttons, ExtDlgs;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , StdCtrls , ExtCtrls , Buttons , ExtDlgs
 
 type
-  TImagesExampleForm = class(TForm)
-    LoadImageButton: TButton;
-    SaveImageButton: TButton;
-    LoadJPEGButton: TButton;
-    OpenPictureDialog1: TOpenPictureDialog;
-    SaveJPEGButton: TButton;
-    ImageGroupBox: TGroupBox;
-    Image1: TImage;
-    SavePictureDialog1: TSavePictureDialog;
-    procedure LoadJPEGButtonClick(Sender: TObject);
-    procedure LoadImageButtonClick(Sender: TObject);
-    procedure SaveJPEGButtonClick(Sender: TObject);
-    procedure SaveImageButtonClick(Sender: TObject);
-  private
-    procedure UpdateInfo(const Filename: string);
-  end;
+    TImagesExampleForm = class ( TForm ):
+        LoadImageButton : TButton
+        SaveImageButton : TButton
+        LoadJPEGButton : TButton
+        OpenPictureDialog1 : TOpenPictureDialog
+        SaveJPEGButton : TButton
+        ImageGroupBox : TGroupBox
+        Image1 : TImage
+        SavePictureDialog1 : TSavePictureDialog
+        procedure LoadJPEGButtonClick ( Sender : TObject )
+        procedure LoadImageButtonClick ( Sender : TObject )
+        procedure SaveJPEGButtonClick ( Sender : TObject )
+        procedure SaveImageButtonClick ( Sender : TObject )
+        private
+        procedure UpdateInfo ( const Filename : string )
 
 var
-  ImagesExampleForm: TImagesExampleForm;
+    ImagesExampleForm : TImagesExampleForm
 
 implementation
 
 {$R mainform.lfm}
 
-uses
 {Units of package "Images For Lazarus"}
-  LazJPG, LazTGA; //, LazPNM, LazPNG, LazXPM, LazBMP;
+uses LazJPG , LazTGA
+//, LazPNM, LazPNG, LazXPM, LazBMP;
 
 { TImagesExampleForm }
 
-procedure TImagesExampleForm.LoadJPEGButtonClick(Sender: TObject);
-var
-  JPEG: TJPGImage;
-begin
-  OpenPictureDialog1.Options:=OpenPictureDialog1.Options+[ofFileMustExist];
-  if not OpenPictureDialog1.Execute then exit;
-  try
-    //--------------------------------------------------------------------------
-    // Create a TJPEGImage and load the file, then copy it to the TImage.
-    // A TJPEGImage can only load jpeg images.
-    JPEG:=TJPGImage.Create;
-    try
-      JPEG.LoadFromFile(OpenPictureDialog1.Filename);
-      // copy jpeg content to a TImage
-      Image1.Picture.Assign(JPEG);
-    finally
-      JPEG.Free;
-    end;
-    //--------------------------------------------------------------------------
-    UpdateInfo(OpenPictureDialog1.Filename);
-  except
-    on E: Exception do begin
-      MessageDlg('Error','Error: '+E.Message,mtError,[mbOk],0);
-    end;
-  end;
-end;
+procedure TImagesExampleForm . LoadJPEGButtonClick ( Sender : TObject ):
+    var
+        JPEG : TJPGImage
+    OpenPictureDialog1 . Options := OpenPictureDialog1 . Options + [ ofFileMustExist ]
+    if not OpenPictureDialog1 . Execute then:
+        exit
+    try:
+        //--------------------------------------------------------------------------
+        // Create a TJPEGImage and load the file, then copy it to the TImage.
+        // A TJPEGImage can only load jpeg images.
+        JPEG := TJPGImage . Create
+        try:
+            JPEG . LoadFromFile ( OpenPictureDialog1 . Filename )
+            // copy jpeg content to a TImage
+            Image1 . Picture . Assign ( JPEG )
+        finally:
+            JPEG . Free
+        //--------------------------------------------------------------------------
+        UpdateInfo ( OpenPictureDialog1 . Filename )
+    except:
+        on E : Exception do:
+            MessageDlg ( 'Error' , 'Error: ' + E . Message , mtError , [ mbOk ] , 0 )
 
-procedure TImagesExampleForm.LoadImageButtonClick(Sender: TObject);
-begin
-  OpenPictureDialog1.Options:=OpenPictureDialog1.Options+[ofFileMustExist];
-  if not OpenPictureDialog1.Execute then exit;
-  try
-    //--------------------------------------------------------------------------
-    // Loading directly into a TImage. This will load any registered image
-    // format. .bmp, .xpm, .png are the standard LCL formats.
-    // The jpeg units register .jpeg and .jpg.
-    Image1.Picture.LoadFromFile(OpenPictureDialog1.Filename);
-    //--------------------------------------------------------------------------
+procedure TImagesExampleForm . LoadImageButtonClick ( Sender : TObject ):
+    OpenPictureDialog1 . Options := OpenPictureDialog1 . Options + [ ofFileMustExist ]
+    if not OpenPictureDialog1 . Execute then:
+        exit
+    try:
+        //--------------------------------------------------------------------------
+        // Loading directly into a TImage. This will load any registered image
+        // format. .bmp, .xpm, .png are the standard LCL formats.
+        // The jpeg units register .jpeg and .jpg.
+        Image1 . Picture . LoadFromFile ( OpenPictureDialog1 . Filename )
+        //--------------------------------------------------------------------------
 
-    UpdateInfo(OpenPictureDialog1.Filename);
-  except
-    on E: Exception do begin
-      MessageDlg('Error','Error: '+E.Message,mtError,[mbOk],0);
-    end;
-  end;
-end;
+        UpdateInfo ( OpenPictureDialog1 . Filename )
+    except:
+        on E : Exception do:
+            MessageDlg ( 'Error' , 'Error: ' + E . Message , mtError , [ mbOk ] , 0 )
 
-procedure TImagesExampleForm.SaveJPEGButtonClick(Sender: TObject);
-var
-  JPEG: TJPGImage;
-begin
-  if Image1.Picture.Graphic=nil then begin
-    MessageDlg('No image','Please open an image, before save',mtError,
-      [mbOk],0);
-    exit;
-  end;
-  
-  SavePictureDialog1.Options:=SavePictureDialog1.Options+[ofPathMustExist];
-  if not SavePictureDialog1.Execute then exit;
-  try
-    //--------------------------------------------------------------------------
-    // Create a TImage1 and copy the TImage into it. Then save to file.
-    // This will ignore the file extension. TImage1 will always save as jpeg.
-    JPEG:=TJPGImage.Create;
-    try
-      // copy content of the TImage to jpeg
-      JPEG.Assign(Image1.Picture.Graphic);
-      // save to file
-      JPEG.SaveToFile(SavePictureDialog1.Filename);
-    finally
-      JPEG.Free;
-    end;
-    //--------------------------------------------------------------------------
+procedure TImagesExampleForm . SaveJPEGButtonClick ( Sender : TObject ):
+    var
+        JPEG : TJPGImage
+    if Image1 . Picture . Graphic = nil then:
+        MessageDlg ( 'No image' , 'Please open an image, before save' , mtError , [ mbOk ] , 0 )
+        exit
 
-    UpdateInfo(SavePictureDialog1.Filename);
-  except
-    on E: Exception do begin
-      MessageDlg('Error','Error: '+E.Message,mtError,[mbOk],0);
-    end;
-  end;
-end;
+    SavePictureDialog1 . Options := SavePictureDialog1 . Options + [ ofPathMustExist ]
+    if not SavePictureDialog1 . Execute then:
+        exit
+    try:
+        //--------------------------------------------------------------------------
+        // Create a TImage1 and copy the TImage into it. Then save to file.
+        // This will ignore the file extension. TImage1 will always save as jpeg.
+        JPEG := TJPGImage . Create
+        try:
+            // copy content of the TImage to jpeg
+            JPEG . Assign ( Image1 . Picture . Graphic )
+            // save to file
+            JPEG . SaveToFile ( SavePictureDialog1 . Filename )
+        finally:
+            JPEG . Free
+        //--------------------------------------------------------------------------
 
-procedure TImagesExampleForm.SaveImageButtonClick(Sender: TObject);
-begin
-  if Image1.Picture.Graphic=nil then begin
-    MessageDlg('No image','Please open an image, before save',mtError,
-      [mbOk],0);
-    exit;
-  end;
+        UpdateInfo ( SavePictureDialog1 . Filename )
+    except:
+        on E : Exception do:
+            MessageDlg ( 'Error' , 'Error: ' + E . Message , mtError , [ mbOk ] , 0 )
 
-  SavePictureDialog1.Options:=SavePictureDialog1.Options+[ofPathMustExist];
-  if not SavePictureDialog1.Execute then exit;
-  try
-    //--------------------------------------------------------------------------
-    // Saving directly from a TImage to a file. This will save in any registered
-    // image format. .bmp, .xpm, .png are the standard LCL formats.
-    // The jpeg units register .jpeg and .jpg.
-    // So, saving as file1.jpg will save as jpeg, while saving a file1.bmp will
-    // save as bmp.
-    Image1.Picture.SaveToFile(SavePictureDialog1.Filename);
+procedure TImagesExampleForm . SaveImageButtonClick ( Sender : TObject ):
+    if Image1 . Picture . Graphic = nil then:
+        MessageDlg ( 'No image' , 'Please open an image, before save' , mtError , [ mbOk ] , 0 )
+        exit
 
-    //--------------------------------------------------------------------------
+    SavePictureDialog1 . Options := SavePictureDialog1 . Options + [ ofPathMustExist ]
+    if not SavePictureDialog1 . Execute then:
+        exit
+    try:
+        //--------------------------------------------------------------------------
+        // Saving directly from a TImage to a file. This will save in any registered
+        // image format. .bmp, .xpm, .png are the standard LCL formats.
+        // The jpeg units register .jpeg and .jpg.
+        // So, saving as file1.jpg will save as jpeg, while saving a file1.bmp will
+        // save as bmp.
+        Image1 . Picture . SaveToFile ( SavePictureDialog1 . Filename )
 
-    UpdateInfo(SavePictureDialog1.Filename);
-  except
-    on E: Exception do begin
-      MessageDlg('Error','Error: '+E.Message,mtError,[mbOk],0);
-    end;
-  end;
-end;
+        //--------------------------------------------------------------------------
 
-procedure TImagesExampleForm.UpdateInfo(const Filename: string);
-var
-  Info: String;
-begin
-  if Image1.Picture.Graphic<>nil then begin
-    Info:=Image1.Picture.Graphic.ClassName+':'+Filename;
-  end else begin
-    Info:=Filename;
-  end;
-  ImageGroupBox.Caption:=Info;
-end;
+        UpdateInfo ( SavePictureDialog1 . Filename )
+    except:
+        on E : Exception do:
+            MessageDlg ( 'Error' , 'Error: ' + E . Message , mtError , [ mbOk ] , 0 )
+
+procedure TImagesExampleForm . UpdateInfo ( const Filename : string ):
+    var
+        Info : String
+    if Image1 . Picture . Graphic <> nil then:
+        Info := Image1 . Picture . Graphic . ClassName + ':' + Filename
+    else:
+        Info := Filename
+    ImageGroupBox . Caption := Info
 
 initialization
 //  LazPNG.Register;
 //  LazXPM.Register;
 //  LazBMP.Register;
 //  LazPNM.Register;
-  LazTGA.Register;
+LazTGA . Register
 //  LazJPG.Register;
 
 finalization
@@ -201,8 +178,7 @@ finalization
 //  LazXPM.UnRegister;
 //  LazBMP.UnRegister;
 //  LazPNM.UnRegister;
-  LazTGA.UnRegister;
+LazTGA . UnRegister
 //  LazJPG.UnRegister;
 
 end.
-

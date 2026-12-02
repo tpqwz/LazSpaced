@@ -1,20 +1,14 @@
-program glazres;
+program glazres:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, glazresmain, DefaultTranslator;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , glazresmain , DefaultTranslator
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Scaled:=True;
-  Application.Initialize;
-  Application.CreateForm(TGLazResForm, GLazResForm);
-  Application.Run;
-end.
-
+    Application . Scaled := True
+    Application . Initialize
+    Application . CreateForm ( TGLazResForm , GLazResForm )
+    Application . Run

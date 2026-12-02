@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lr_pdfexport;
+unit lr_pdfexport
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  lrPDFExport, lr_e_fclpdf, LazarusPackageIntf;
+uses lrPDFExport , lr_e_fclpdf , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('lrPDFExport', @lrPDFExport.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'lrPDFExport' , @ lrPDFExport . Register )
 
 initialization
-  RegisterPackage('lr_pdfexport', @Register);
+RegisterPackage ( 'lr_pdfexport' , @ Register )
 end.

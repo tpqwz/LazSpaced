@@ -1,4 +1,4 @@
-unit PreProcessorExpressionTokenise;
+unit PreProcessorExpressionTokenise
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -37,146 +37,109 @@ interface
  The tokens are defined in PreProcessorTokens
  Whitespace is discarded
 }
-uses
-  SysUtils,
-  PreProcessorExpressionTokens;
+uses SysUtils , PreProcessorExpressionTokens
 
 type
-  TPreProcessorExpressionTokeniser = class
-  private
-    fsExpr: String;
-    fiCurrentIndex: integer;
-    fbHasError: boolean;
+    TPreProcessorExpressionTokeniser = class:
+        private
+        fsExpr : String
+        fiCurrentIndex : integer
+        fbHasError : boolean
 
-    fcTokens: TPreProcessorExpressionTokenList;
+        fcTokens : TPreProcessorExpressionTokenList
 
-    function Rest: string;
-    function StartsWith(const ps: string): boolean;
+        function Rest : string
+        function StartsWith ( const ps : string ) : boolean
 
-    function TryConsumeFixedSymbol: boolean;
-    function TryConsumeIdentifier: boolean;
-    procedure ConsumeWhiteSpace;
+        function TryConsumeFixedSymbol : boolean
+        function TryConsumeIdentifier : boolean
+        procedure ConsumeWhiteSpace
 
-  public
-    constructor Create;
-    destructor Destroy; override;
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Tokenise
 
-    procedure Tokenise;
-
-    property Expression: String Read fsExpr Write fsExpr;
-    property Tokens: TPreProcessorExpressionTokenList Read fcTokens;
-    property HasError: boolean Read fbHasError;
-  end;
+        property Expression : String Read fsExpr Write fsExpr
+        property Tokens : TPreProcessorExpressionTokenList Read fcTokens
+        property HasError : boolean Read fbHasError
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils;
+{ local }
+uses JcfStringUtils
 
+constructor TPreProcessorExpressionTokeniser . Create:
+    inherited
+    fcTokens := TPreProcessorExpressionTokenList . Create
 
-constructor TPreProcessorExpressionTokeniser.Create;
-begin
-  inherited;
-  fcTokens := TPreProcessorExpressionTokenList.Create;
-end;
+destructor TPreProcessorExpressionTokeniser . Destroy:
+    FreeAndNil ( fcTokens )
+    inherited
 
-destructor TPreProcessorExpressionTokeniser.Destroy;
-begin
-  FreeAndNil(fcTokens);
-  inherited;
-end;
+function TPreProcessorExpressionTokeniser . Rest : string:
+    Result := string ( StrRestOf ( fsExpr , fiCurrentIndex ) )
 
-function TPreProcessorExpressionTokeniser.Rest: string;
-begin
-  Result := string(StrRestOf(fsExpr, fiCurrentIndex));
-end;
+function TPreProcessorExpressionTokeniser . StartsWith ( const ps : string ) : boolean:
+    Result := AnsiSameText ( StrLeft ( Rest , Length ( ps ) ) , ps )
 
-function TPreProcessorExpressionTokeniser.StartsWith(const ps: string): boolean;
-begin
-  Result := AnsiSameText(StrLeft(Rest, Length(ps)), ps);
-end;
+procedure TPreProcessorExpressionTokeniser . Tokenise:
+    fcTokens . Clear
+    fiCurrentIndex := 1
+    fbHasError := False
 
-procedure TPreProcessorExpressionTokeniser.Tokenise;
-begin
-  fcTokens.Clear;
-  fiCurrentIndex := 1;
-  fbHasError     := False;
+    while fiCurrentIndex <= Length ( fsExpr ) do:
+        if not TryConsumeFixedSymbol then:
+            if not TryConsumeIdentifier then:
+                // unknown/unsupported Syntax. :(
+                fbHasError := True
+                break
 
-  while fiCurrentIndex <= Length(fsExpr) do
-  begin
-    if not TryConsumeFixedSymbol then
-      if not TryConsumeIdentifier then
-      begin
-        // unknown/unsupported Syntax. :(
-        fbHasError := True;
-        break;
-      end;
+        ConsumeWhiteSpace
 
-    ConsumeWhiteSpace;
-  end;
+function TPreProcessorExpressionTokeniser . TryConsumeFixedSymbol : boolean:
+    var
+        leLoop : TPreProcessorSymbol
+        lbFound : boolean
+        C : Char
+    Result := False
 
-end;
+    for leLoop := low ( SYMBOL_DATA ) to high ( SYMBOL_DATA ) do:
+        lbFound := StartsWith ( SYMBOL_DATA [ leLoop ] )
+        if lbFound and ( leLoop in [ eDefined , eDeclared , eAnd , eOr , eNot , eTrue , eFalse ] ) then:
+            // DEFINED etc. can be part of an identifier.
+            // So, check that the next character is not part of a possible identifier.
+            // e.g. StartsWith("And") matches "Android" but should not match eAnd...
+            C := fsExpr [ fiCurrentIndex + Length ( SYMBOL_DATA [ leLoop ] ) ]
+            if CharIsWordCharOrDigit ( C ) then:
+                lbFound := False
 
-function TPreProcessorExpressionTokeniser.TryConsumeFixedSymbol: boolean;
-var
-  leLoop:  TPreProcessorSymbol;
-  lbFound: boolean;
-  C : Char;
-begin
-  Result := False;
+        if lbFound then:
+            fcTokens . Add ( leLoop , SYMBOL_DATA [ leLoop ] )
 
-  for leLoop := low(SYMBOL_DATA) to high(SYMBOL_DATA) do
-  begin
-    lbFound := StartsWith(SYMBOL_DATA[leLoop]);
-    if lbFound and (leLoop in [ eDefined, eDeclared, eAnd, eOr, eNot, eTrue, eFalse]) then
-      begin
-      // DEFINED etc. can be part of an identifier.
-      // So, check that the next character is not part of a possible identifier.
-      // e.g. StartsWith("And") matches "Android" but should not match eAnd...
-      C:=fsExpr[fiCurrentIndex+Length(SYMBOL_DATA[leLoop])];
-      if CharIsWordCharOrDigit(C) then
-        lbFound:=False;
-      end;
+            fiCurrentIndex := fiCurrentIndex + Length ( SYMBOL_DATA [ leLoop ] )
+            Result := True
+            break
 
-    if lbFound then
-    begin
-      fcTokens.Add(leLoop, SYMBOL_DATA[leLoop]);
+function TPreProcessorExpressionTokeniser . TryConsumeIdentifier : boolean:
+    var
+        liStart : integer
+        lsIdentifierText : string
+    Result := False
 
-      fiCurrentIndex := fiCurrentIndex + Length(SYMBOL_DATA[leLoop]);
-      Result := True;
-      break;
-    end;
-  end;
-end;
+    if CharIsAlpha ( fsExpr [ fiCurrentIndex ] ) then:
+        liStart := fiCurrentIndex
+        while CharIsAlphaNum ( fsExpr [ fiCurrentIndex ] ) do:
+            Inc ( fiCurrentIndex )
 
+        Result := True
 
-function TPreProcessorExpressionTokeniser.TryConsumeIdentifier: boolean;
-var
-  liStart: integer;
-  lsIdentifierText: string;
-begin
-  Result := False;
+        lsIdentifierText := string ( copy ( fsExpr , liStart , fiCurrentIndex - liStart ) )
+        fcTokens . Add ( eIdentifier , lsIdentifierText )
 
-  if CharIsAlpha(fsExpr[fiCurrentIndex]) then
-  begin
-    liStart := fiCurrentIndex;
-    while CharIsAlphaNum(fsExpr[fiCurrentIndex]) do
-      Inc(fiCurrentIndex);
-
-    Result := True;
-
-    lsIdentifierText := string(copy(fsExpr, liStart, fiCurrentIndex - liStart));
-    fcTokens.Add(eIdentifier, lsIdentifierText);
-  end;
-end;
-
-
-procedure TPreProcessorExpressionTokeniser.ConsumeWhiteSpace;
-begin
-  // this lexer can ignore the white space
-  while (fiCurrentIndex < Length(fsExpr)) and CharIsWhiteSpace(fsExpr[fiCurrentIndex]) do
-    Inc(fiCurrentIndex);
-end;
+procedure TPreProcessorExpressionTokeniser . ConsumeWhiteSpace:
+    // this lexer can ignore the white space
+    while ( fiCurrentIndex < Length ( fsExpr ) ) and CharIsWhiteSpace ( fsExpr [ fiCurrentIndex ] ) do:
+        Inc ( fiCurrentIndex )
 
 end.

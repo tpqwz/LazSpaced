@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit ConvertTypes;
+unit ConvertTypes
 
 {$mode delphi}
 
@@ -33,48 +33,31 @@ interface
   this unit is simple type defs with no dependencies 
 }
 type
-  TBackupMode = (cmInPlace, cmInPlaceWithBackup, cmSeparateOutput);
-  TSourceMode = (fmSingleFile, fmDirectory, fmDirectoryRecursive);
+    TBackupMode = ( cmInPlace , cmInPlaceWithBackup , cmSeparateOutput )
+    TSourceMode = ( fmSingleFile , fmDirectory , fmDirectoryRecursive )
 
-  TStatusMessageType =
-    (
-    mtException, // an exception was thrown - internal error
-    mtInputError, // program input params are not understood, file is readonly, etc
-    mtParseError, // could not parse the file
-    mtCodeWarning, // wanring issued on the code
-    mtFinalSummary, // summary of work down
-    mtProgress // summery of work in progress
-    );
+    // an exception was thrown - internal error
+    // program input params are not understood, file is readonly, etc
+    // could not parse the file
+    // wanring issued on the code
+    // summary of work down
+    // summery of work in progress
+    TStatusMessageType = ( mtException , mtInputError , mtParseError , mtCodeWarning , mtFinalSummary , mtProgress )
 
 type
-  { type for a proc to receive a message
+    { type for a proc to receive a message
   from the depths of the fornatter to the ui
   many of them have a line x,y specified }
-  TStatusMessageProc = procedure(const psUnit, psMessage: string;
-    const peMessageType: TStatusMessageType;
-    const piY, piX: integer) of object;
+    TStatusMessageProc = procedure ( const psUnit , psMessage : string ; const peMessageType : TStatusMessageType ; const piY , piX : integer ) of object
 
 type
-  TShowParseTreeOption = (eShowAlways, eShowOnError, eShowNever);
+    TShowParseTreeOption = ( eShowAlways , eShowOnError , eShowNever )
 
 const
-  SOURCE_FILE_FILTERS =
-    'All source|*.pas; *.dpr; *.dpk; *.pp; *.lpr; *.lpk; *.txt|' +
-    'Delphi source (*.pas, *.dpr, *.dpk)|*.pas; *.dpr; *.dpk|' +
-    'Lazarus source (*.pas, *.pp, *.lpr, *.lpk)|*.pas; *.pp; *.lpr; *.lpk|' +
-    'Pascal Source (*.pas, *.pp)|*.pas; *.pp|' +
-    'Text files (*.txt)|*.txt|' +
-    'All files (*.*)|*.*';
+    SOURCE_FILE_FILTERS = 'All source|*.pas; *.dpr; *.dpk; *.pp; *.lpr; *.lpk; *.txt|' + 'Delphi source (*.pas, *.dpr, *.dpk)|*.pas; *.dpr; *.dpk|' + 'Lazarus source (*.pas, *.pp, *.lpr, *.lpk)|*.pas; *.pp; *.lpr; *.lpk|' + 'Pascal Source (*.pas, *.pp)|*.pas; *.pp|' + 'Text files (*.txt)|*.txt|' + 'All files (*.*)|*.*'
 
-  CONFIG_FILE_FILTERS =
-    'Config files (*.cfg)|*.cfg|' +
-    'Text files (*.txt)|*.txt|' +
-    'XML files (*.xml)|*.xml|' +
-    'All files (*.*)|*.*';
-
+    CONFIG_FILE_FILTERS = 'Config files (*.cfg)|*.cfg|' + 'Text files (*.txt)|*.txt|' + 'XML files (*.xml)|*.xml|' + 'All files (*.*)|*.*'
 
 implementation
 
 end.
-
-

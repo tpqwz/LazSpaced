@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit CodeReader;
+unit CodeReader
 
 {
 { Created AFS 27 November 1999

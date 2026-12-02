@@ -22,9 +22,10 @@
   
   This unit registers the sqldb components of the FCL.
 }
-unit registersqldb;
+unit registersqldb
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$modeswitch typehelpers}
 
 {$DEFINE HASIBCONNECTION}
@@ -37,8 +38,8 @@ unit registersqldb;
 // MS SQL Server and Sybase ASE connectors were introduced in the FPC 2.7 development branch,
 //  and backported to 2.6.1. Operating systems should match FPC packages\fcl-db\fpmake.pp
 {$IF DEFINED(BEOS) OR DEFINED(HAIKU) OR DEFINED(LINUX) OR DEFINED(FREEBSD) OR DEFINED (NETBSD) OR DEFINED(OPENBSD) OR DEFINED(WIN32) OR DEFINED(WIN64)}
-  {$DEFINE HASMSSQLCONNECTION}
-  {$DEFINE HASSYBASECONNECTION}
+{$DEFINE HASMSSQLCONNECTION}
+{$DEFINE HASSYBASECONNECTION}
 {$ENDIF}
 
 // These were backported to FPC 2.6.2
@@ -50,826 +51,569 @@ unit registersqldb;
 {$DEFINE HASMYSQL56CONNECTION}
 {$DEFINE HASMYSQL57CONNECTION}
 {$IF FPC_FULLVERSION >= 30202}
-  {$DEFINE HASMYSQL80CONNECTION}
+{$DEFINE HASMYSQL80CONNECTION}
 {$ENDIF}
 
 interface
 
-uses
-  Classes, SysUtils, typinfo, db, sqldb, sqldbstrconst,
-  {$IFDEF HASIBCONNECTION}
-    ibconnection,
-  {$ENDIF}
-  {$IFDEF HASMSSQLCONNECTION}
-    // mssqlconn provide both MS SQL Server and Sybase ASE connectors.
-    mssqlconn,
-  {$ENDIF}
-  odbcconn,
-  {$IFDEF HASPQCONNECTION}
-    pqconnection,
-    {$IFDEF HASPQEVENT}
-    pqteventmonitor,
+// mssqlconn provide both MS SQL Server and Sybase ASE connectors.
+uses Classes , SysUtils , typinfo , db , sqldb , sqldbstrconst , {$IFDEF HASIBCONNECTION} ibconnection , {$ENDIF} {$IFDEF HASMSSQLCONNECTION} mssqlconn , {$ENDIF} odbcconn , {$IFDEF HASPQCONNECTION} pqconnection , {$IFDEF HASPQEVENT} pqteventmonitor , {$ENDIF} {$ENDIF} {$IFDEF HASORACLECONNECTION} oracleconnection , {$ENDIF} {$IFDEF HASMYSQL4CONNECTION} mysql40conn , mysql41conn , {$ENDIF} mysql50conn , mysql51conn , {$IFDEF HASMYSQL55CONNECTION} mysql55conn , {$ENDIF} {$IFDEF HASMYSQL56CONNECTION} mysql56conn , {$ENDIF} {$IFDEF HASMYSQL57CONNECTION} mysql57conn , {$ENDIF} {$IFDEF HASMYSQL80CONNECTION} mysql80conn , {$ENDIF} {$IFDEF HASSQLITE3CONNECTION} sqlite3conn , {$ENDIF} {$IFDEF HASFBADMIN} fbadmin , {$ENDIF} {$IFDEF HASFBEVENT} fbeventmonitor , {$ENDIF} propedits , sqlstringspropertyeditordlg , controls , forms , LazFileUtils , {$IFDEF HASLIBLOADER} sqldblib , {$ENDIF} sqlscript , fpsqltree , fpsqlparser , LazarusPackageIntf , lazideintf , srceditorintf , ProjectIntf , IDEMsgIntf , IDEExternToolIntf , ComponentEditors , fieldseditor , bufdatasetdsgn , PropEditUtils , CodeCache , CodeToolManager
+
+type
+    { TSQLStringsPropertyEditor }
+
+    TSQLStringsPropertyEditor = class ( TStringsPropertyEditor ):
+        private
+        procedure EditSQL
+        public
+        procedure Edit; override;
+        function CreateEnhancedDlg ( s : TStrings ) : TSQLStringsPropertyEditorDlg; virtual;
+        function GetAttributes : TPropertyAttributes; override;
+
+    { TSQLFirebirdFileNamePropertyEditor }
+
+    TSQLFirebirdFileNamePropertyEditor = class ( TFileNamePropertyEditor ):
+        public
+        function GetFilter : String; override;
+        function GetInitialDirectory : string; override;
+
+    {$IFDEF HASSQLITE3CONNECTION}
+
+    { TSQLSQLite3FileNamePropertyEditor }
+
+    TSQLSQLite3FileNamePropertyEditor = class ( TFileNamePropertyEditor ):
+        public
+        function GetFilter : string; override;
+        function GetInitialDirectory : string; override;
+
     {$ENDIF}
-  {$ENDIF}
-  {$IFDEF HASORACLECONNECTION}
-    oracleconnection,
-  {$ENDIF}
 
-  {$IFDEF HASMYSQL4CONNECTION}
-    mysql40conn, mysql41conn,
-  {$ENDIF}
-  mysql50conn,
-  mysql51conn,
-  {$IFDEF HASMYSQL55CONNECTION}
-    mysql55conn,
-  {$ENDIF}
-  {$IFDEF HASMYSQL56CONNECTION}
-    mysql56conn,
-  {$ENDIF}
-  {$IFDEF HASMYSQL57CONNECTION}
-    mysql57conn,
-  {$ENDIF}
-  {$IFDEF HASMYSQL80CONNECTION}
-    mysql80conn,
-  {$ENDIF}
-  {$IFDEF HASSQLITE3CONNECTION}
-    sqlite3conn,
-  {$ENDIF}
-  {$IFDEF HASFBADMIN}
-    fbadmin,
-  {$ENDIF}
-  {$IFDEF HASFBEVENT}
-    fbeventmonitor,
-  {$ENDIF}
-  propedits,
-  sqlstringspropertyeditordlg,
-  controls, forms,
-  LazFileUtils,
-  {$IFDEF HASLIBLOADER}
-    sqldblib,
-  {$ENDIF}
-  sqlscript, fpsqltree, fpsqlparser,
-  LazarusPackageIntf,
-  lazideintf,
-  srceditorintf,
-  ProjectIntf,
-  IDEMsgIntf,
-  IDEExternToolIntf,
-  ComponentEditors,
-  fieldseditor,
-  bufdatasetdsgn, PropEditUtils,
-  CodeCache,
-  CodeToolManager;
+    { TSQLFileDescriptor }
 
-Type
-  { TSQLStringsPropertyEditor }
+    TSQLFileDescriptor = class ( TProjectFileDescriptor ):
+        public
+        constructor Create; override;
+        function GetLocalizedName : string; override;
+        function GetLocalizedDescription : string; override;
+        function GetResourceSource ( const {%H-} ResourceName : string ) : string; override;
+        function CreateSource ( const {%H-} Filename , {%H-} SourceName , {%H-} ResourceName : string ) : string; override;
 
-  TSQLStringsPropertyEditor = class(TStringsPropertyEditor)
-  private
-    procedure EditSQL;
-  public
-    procedure Edit; override;
-    function CreateEnhancedDlg(s: TStrings): TSQLStringsPropertyEditorDlg; virtual;
-    function GetAttributes: TPropertyAttributes; override;
-  end;
+    { TSQLDBConnectorTypePropertyEditor }
 
-  { TSQLFirebirdFileNamePropertyEditor }
+    TSQLDBConnectorTypePropertyEditor = class ( TStringPropertyEditor ):
+        public
+        function GetAttributes : TPropertyAttributes; override;
+        procedure GetValues ( Proc : TGetStrProc ); override;
+        procedure SetValue ( const NewValue : ansistring ); override;
 
-  TSQLFirebirdFileNamePropertyEditor=class(TFileNamePropertyEditor)
-  public
-    function GetFilter: String; override;
-    function GetInitialDirectory: string; override;
-  end;
+    {$IFDEF HASLIBLOADER}
 
-{$IFDEF HASSQLITE3CONNECTION}
+    { TSQLDBLibraryLoaderLibraryNamePropertyEditor }
 
-  { TSQLSQLite3FileNamePropertyEditor }
+    TSQLDBLibraryLoaderLibraryNamePropertyEditor = class ( TFileNamePropertyEditor ):
+        public
+        function GetFilter : String; override;
 
-  TSQLSQLite3FileNamePropertyEditor=class(TFileNamePropertyEditor)
-  public
-    function GetFilter: string; override;
-    function GetInitialDirectory: string; override;
-  end;
+    {$ENDIF}
 
-{$ENDIF}
+    TSQLSyntaxChecker = Class ( TComponent ):
+        private
+        FStatementCount , FSQLErr : Integer
+        FSFN : String
+        procedure CheckSQLStatement ( Sender : TObject ; Statement : TStrings ; var StopExecution : Boolean )
+        public
+        Procedure ShowMessage ( Const Msg : String )
+        Procedure ShowMessage ( Const Fmt : String ; Args : Array of const )
+        Procedure ShowException ( Const Msg : String ; E : Exception )
+        function CheckSQL ( S : TStream ) : TModalResult
+        function CheckSource ( Sender : TObject ; var Handled : boolean ) : TModalResult
+        Property SourceFileName : String Read FSFN
 
-  { TSQLFileDescriptor }
+    { TSQLQueryEditor }
 
-  TSQLFileDescriptor = class(TProjectFileDescriptor)
-  public
-    constructor Create; override;
-    function GetLocalizedName: string; override;
-    function GetLocalizedDescription: string; override;
-    function GetResourceSource(const {%H-}ResourceName: string): string; override;
-    function CreateSource(const {%H-}Filename, {%H-}SourceName,
-                          {%H-}ResourceName: string): string; override;
-  end;
+    TSQLQueryEditor = class ( TBufDatasetDesignEditor ):
+        private
+        FVOffset : Integer
+        protected
+        procedure DesignUpdateSQL ( aQuery : TSQLQuery ); virtual;
+        procedure GenerateUpdateSQL ( aQuery : TSQLQuery ); virtual;
+        procedure EditSQL ( aQuery : TSQLQuery ); virtual;
+        procedure DoEditSQL ( aQuery : TSQLQuery ); virtual;
+        public
+        constructor Create ( AComponent : TComponent ; ADesigner : TComponentEditorDesigner ); override;
+        procedure ExecuteVerb ( Index : integer ); override;
+        function GetVerb ( Index : integer ) : string; override;
+        function GetVerbCount : integer; override;
 
-  { TSQLDBConnectorTypePropertyEditor }
+    { TSQLScriptEditor }
 
-  TSQLDBConnectorTypePropertyEditor = class(TStringPropertyEditor)
-  public
-    function GetAttributes: TPropertyAttributes; override;
-    procedure GetValues(Proc: TGetStrProc); override;
-    procedure SetValue(const NewValue: ansistring); override;
-  end;
+    TSQLScriptEditor = class ( TComponentEditor ):
+        private
+        FVOffset : Integer
+        protected
+        procedure EditScript ( aScript : TSQLScript ); virtual;
+        procedure DoEditScript ( aScript : TSQLScript ); virtual;
+        public
+        constructor Create ( AComponent : TComponent ; ADesigner : TComponentEditorDesigner ); override;
+        procedure ExecuteVerb ( Index : integer ); override;
+        function GetVerb ( Index : integer ) : string; override;
+        function GetVerbCount : integer; override;
 
-{$IFDEF HASLIBLOADER}
-
-  { TSQLDBLibraryLoaderLibraryNamePropertyEditor }
-
-  TSQLDBLibraryLoaderLibraryNamePropertyEditor=class(TFileNamePropertyEditor)
-  public
-    function GetFilter: String; override;
-  end;
-
-{$ENDIF}
-
-  TSQLSyntaxChecker = Class(TComponent)
-  private
-    FStatementCount,
-    FSQLErr : Integer;
-    FSFN: String;
-    procedure CheckSQLStatement(Sender: TObject; Statement: TStrings; var StopExecution: Boolean);
-  Public
-    Procedure ShowMessage(Const Msg : String);
-    Procedure ShowMessage(Const Fmt : String; Args : Array of const);
-    Procedure ShowException(Const Msg : String; E : Exception);
-    function CheckSQL(S : TStream): TModalResult;
-    function CheckSource(Sender: TObject; var Handled: boolean): TModalResult;
-    Property SourceFileName : String Read FSFN;
- end;
-
- { TSQLQueryEditor }
-
- TSQLQueryEditor = class(TBufDatasetDesignEditor)
- Private
-   FVOffset : Integer;
- Protected
-   procedure DesignUpdateSQL(aQuery: TSQLQuery); virtual;
-   procedure GenerateUpdateSQL(aQuery: TSQLQuery); virtual;
-   procedure EditSQL(aQuery: TSQLQuery); virtual;
-   procedure DoEditSQL(aQuery: TSQLQuery); virtual;
- public
-   constructor Create(AComponent: TComponent;   ADesigner: TComponentEditorDesigner); override;
-   procedure ExecuteVerb(Index: integer); override;
-   function GetVerb(Index: integer): string; override;
-   function GetVerbCount: integer; override;
- end;
-
- { TSQLScriptEditor }
-
- TSQLScriptEditor = class(TComponentEditor)
- Private
-   FVOffset: Integer;
- Protected
-   procedure EditScript(aScript: TSQLScript); virtual;
-   procedure DoEditScript(aScript: TSQLScript); virtual;
- public
-   constructor Create(AComponent: TComponent; ADesigner: TComponentEditorDesigner); override;
-   procedure ExecuteVerb(Index: integer); override;
-   function GetVerb(Index: integer): string; override;
-   function GetVerbCount: integer; override;
- end;
-
-procedure Register;
+procedure Register
 
 implementation
 
 {$R registersqldb.res}
 
-uses dialogs, generatesqldlg, dynlibs;
+uses dialogs , generatesqldlg , dynlibs
 
-procedure RegisterUnitSQLdb;
-begin
-  RegisterComponents('SQLdb',[
-    TSQLQuery,
-    TSQLTransaction,
-    TSQLScript,
-    TSQLConnector
-{$IFDEF HASMSSQLCONNECTION}                                
-    ,TMSSQLConnection
-{$ENDIF}
-{$IFDEF HASSYBASECONNECTION}                                
-    ,TSybaseConnection
-{$ENDIF}                              
-{$IFDEF HASPQCONNECTION}
-    ,TPQConnection
-  {$IFDEF HASPQEVENT}
-      ,TPQTEventMonitor
-  {$ENDIF}
-{$ENDIF}
-{$IFDEF HASORACLECONNECTION}
-    ,TOracleConnection
-{$ENDIF}
-    ,TODBCConnection
-{$IFDEF HASMYSQL4CONNECTION}
-    ,TMySQL40Connection
-    ,TMySQL41Connection
-{$ENDIF}
-    ,TMySQL50Connection
-    ,TMySQL51Connection
-{$IFDEF HASMYSQL55CONNECTION}
-    ,TMySQL55Connection
-{$ENDIF}
-{$IFDEF HASMYSQL56CONNECTION}
-    ,TMySQL56Connection
-{$ENDIF}
-{$IFDEF HASMYSQL57CONNECTION}
-    ,TMySQL57Connection
-{$ENDIF}
-{$IFDEF HASMYSQL80CONNECTION}
-    ,TMySQL80Connection
-{$ENDIF}
-{$IFDEF HASSQLITE3CONNECTION}
-    ,TSQLite3Connection
-{$ENDIF}
-{$IFDEF HASIBCONNECTION}
-    ,TIBConnection
-{$ENDIF}
-{$IFDEF HASFBADMIN}
-    ,TFBAdmin
-{$ENDIF}
-{$IFDEF HASFBEVENT}
-    ,TFBEventMonitor
-{$ENDIF}
-{$IFDEF HASLIBLOADER}
-    ,TSQLDBLibraryLoader
-{$ENDIF}
-    ]);
-end;
+procedure RegisterUnitSQLdb:
+    RegisterComponents ( 'SQLdb' , [ TSQLQuery , TSQLTransaction , TSQLScript , TSQLConnector {$IFDEF HASMSSQLCONNECTION} , TMSSQLConnection {$ENDIF} {$IFDEF HASSYBASECONNECTION} , TSybaseConnection {$ENDIF} {$IFDEF HASPQCONNECTION} , TPQConnection {$IFDEF HASPQEVENT} , TPQTEventMonitor {$ENDIF} {$ENDIF} {$IFDEF HASORACLECONNECTION} , TOracleConnection {$ENDIF} , TODBCConnection {$IFDEF HASMYSQL4CONNECTION} , TMySQL40Connection , TMySQL41Connection {$ENDIF} , TMySQL50Connection , TMySQL51Connection {$IFDEF HASMYSQL55CONNECTION} , TMySQL55Connection {$ENDIF} {$IFDEF HASMYSQL56CONNECTION} , TMySQL56Connection {$ENDIF} {$IFDEF HASMYSQL57CONNECTION} , TMySQL57Connection {$ENDIF} {$IFDEF HASMYSQL80CONNECTION} , TMySQL80Connection {$ENDIF} {$IFDEF HASSQLITE3CONNECTION} , TSQLite3Connection {$ENDIF} {$IFDEF HASIBCONNECTION} , TIBConnection {$ENDIF} {$IFDEF HASFBADMIN} , TFBAdmin {$ENDIF} {$IFDEF HASFBEVENT} , TFBEventMonitor {$ENDIF} {$IFDEF HASLIBLOADER} , TSQLDBLibraryLoader {$ENDIF} ] )
 
-Type
+type
 
-   { TConnectionHelper }
+    { TConnectionHelper }
 
-   TConnectionHelper = Class(TSQLConnection)
-   Public
-     Function GenerateStatement(Q : TCustomSQLQuery; aKind : TUpdateKind; Out WithReturning : Boolean) : String;
-   end;
+    TConnectionHelper = Class ( TSQLConnection ):
+        public
+        Function GenerateStatement ( Q : TCustomSQLQuery ; aKind : TUpdateKind ; Out WithReturning : Boolean ) : String
 
-{ TConnectionHelper }
+    { TConnectionHelper }
 
-function TConnectionHelper.GenerateStatement(Q : TCustomSQLQuery; aKind: TUpdateKind; Out WithReturning : Boolean): String;
-begin
-  WithReturning:=False;
-  Case aKind of
-    ukModify : Result:=Self.ConstructUpdateSQL(Q,WithReturning);
-    ukDelete : Result:=Self.ConstructDeleteSQL(Q);
-    ukInsert  : Result:=Self.ConstructInsertSQL(Q,WithReturning);
-  end;
-end;
-
+function TConnectionHelper . GenerateStatement ( Q : TCustomSQLQuery ; aKind : TUpdateKind ; Out WithReturning : Boolean ) : String:
+    WithReturning := False
+    Case aKind of:
+        ukModify:
+            Result := Self . ConstructUpdateSQL ( Q , WithReturning )
+        ukDelete:
+            Result := Self . ConstructDeleteSQL ( Q )
+        ukInsert:
+            Result := Self . ConstructInsertSQL ( Q , WithReturning )
 
 { TSQLQueryEditor }
 
-procedure TSQLQueryEditor.DesignUpdateSQL(aQuery: TSQLQuery);
+procedure TSQLQueryEditor . DesignUpdateSQL ( aQuery : TSQLQuery ):
 
-begin
-  if GenerateSQL(aQuery) then
-    Modified;
-end;
+    if GenerateSQL ( aQuery ) then:
+        Modified
 
-procedure TSQLQueryEditor.GenerateUpdateSQL(aQuery: TSQLQuery);
+procedure TSQLQueryEditor . GenerateUpdateSQL ( aQuery : TSQLQuery ):
 
-Var
-  TH : TConnectionHelper;
-  R : Boolean;
+    var
+        TH : TConnectionHelper
+        R : Boolean
 
-begin
-  if not Assigned(aQuery.SQLConnection) then
-    ShowMessage(SErrConnectionNotAssigned)
-  else
-    begin
-    TH:=TConnectionHelper(Aquery.SQLConnection);
-    R:=False;
-    aQuery.UpdateSQL.Text:=TH.GenerateStatement(aQuery,ukModify,R);
-    aQuery.DeleteSQL.Text:=TH.GenerateStatement(aQuery,ukDelete,R);
-    aQuery.InsertSQL.Text:=TH.GenerateStatement(aQuery,ukInsert,R);
-    Modified;
-    end;
-end;
+    if not Assigned ( aQuery . SQLConnection ) then:
+        ShowMessage ( SErrConnectionNotAssigned )
+    else:
+        TH := TConnectionHelper ( Aquery . SQLConnection )
+        R := False
+        aQuery . UpdateSQL . Text := TH . GenerateStatement ( aQuery , ukModify , R )
+        aQuery . DeleteSQL . Text := TH . GenerateStatement ( aQuery , ukDelete , R )
+        aQuery . InsertSQL . Text := TH . GenerateStatement ( aQuery , ukInsert , R )
+        Modified
 
-procedure TSQLQueryEditor.EditSQL(aQuery : TSQLQuery);
+procedure TSQLQueryEditor . EditSQL ( aQuery : TSQLQuery ):
 
-var
-  TheDialog:TSQLStringsPropertyEditorDlg;
-  Strings  :TStrings;
+    var
+        TheDialog : TSQLStringsPropertyEditorDlg
+        Strings : TStrings
 
-begin
-  Strings := aQuery.SQL;
-  TheDialog := TSQLStringsPropertyEditorDlg.Create(Application);
-  try
-    TheDialog.SQLEditor.Text := Strings.Text;
-    TheDialog.Caption := Format(SSQLStringsPropertyEditorDlgTitle, ['SQL']);
-    TheDialog.Connection  := (aQuery.DataBase as TSQLConnection);
-    TheDialog.Transaction := (aQuery.Transaction as TSQLTransaction);
-    if (TheDialog.ShowModal = mrOK)then
-      begin
-      Strings.Text := TheDialog.SQLEditor.Text;
-      Modified;
-      end;
-  finally
-    FreeAndNil(TheDialog);
-  end;
-end;
+    Strings := aQuery . SQL
+    TheDialog := TSQLStringsPropertyEditorDlg . Create ( Application )
+    try:
+        TheDialog . SQLEditor . Text := Strings . Text
+        TheDialog . Caption := Format ( SSQLStringsPropertyEditorDlgTitle , [ 'SQL' ] )
+        TheDialog . Connection := ( aQuery . DataBase as TSQLConnection )
+        TheDialog . Transaction := ( aQuery . Transaction as TSQLTransaction )
+        if ( TheDialog . ShowModal = mrOK ) then:
+            Strings . Text := TheDialog . SQLEditor . Text
+            Modified
+    finally:
+        FreeAndNil ( TheDialog )
 
+constructor TSQLQueryEditor . Create ( AComponent : TComponent ; ADesigner : TComponentEditorDesigner ):
+    inherited Create ( AComponent , ADesigner )
+    FVOffset := Inherited GetVerbCount
 
-constructor TSQLQueryEditor.Create(AComponent: TComponent; ADesigner: TComponentEditorDesigner);
-begin
-  inherited Create(AComponent, ADesigner);
-  FVOffset:=Inherited GetVerbCount;
-end;
+procedure TSQLQueryEditor . DoEditSQL ( aQuery : TSQLQuery ):
 
-procedure TSQLQueryEditor.DoEditSQL(aQuery: TSQLQuery);
+    var
+        AHook : TPropertyEditorHook
+        PEC : TPropertyEditorClass
+        PE : TPropertyEditor
+        SQLPropInfo : PPropInfo
 
-var
-  AHook: TPropertyEditorHook;
-  PEC: TPropertyEditorClass;
-  PE: TPropertyEditor;
-  SQLPropInfo : PPropInfo;
+    PEC := Nil
+    SQLPropInfo := GetPropInfo ( aQuery , 'SQL' )
+    if Assigned ( SQLPropInfo ) then:
+        PEC := GetEditorClass ( SQLPropInfo , aQuery )
+    if ( PEC = Nil ) or not GetHook ( AHook ) then:
+        EditSQL ( aQuery )
+    else:
+        PE := PEC . Create ( AHook , 1 )
+        try:
+            PE . SetPropEntry ( 0 , aQuery , SQLPropInfo )
+            PE . Edit
+        finally:
+            PE . Free
 
-begin
-  PEC:=Nil;
-  SQLPropInfo:=GetPropInfo(aQuery,'SQL');
-  if Assigned(SQLPropInfo) then
-    PEC:=GetEditorClass(SQLPropInfo,aQuery);
-  if (PEC=Nil) or not GetHook(AHook) then
-    EditSQL(aQuery)
-  else
-    begin
-    PE:=PEC.Create(AHook,1);
-    try
-      PE.SetPropEntry(0,aQuery,SQLPropInfo);
-      PE.Edit;
-    finally
-      PE.Free;
-    end;
-    end;
-end;
+procedure TSQLQueryEditor . ExecuteVerb ( Index : integer ):
+    var
+        Q : TSQLQuery
 
+    if Index < FVOffset then:
+        inherited
+    else:
+        Q := Component as TSQLQuery
+        case Index - FVOffset of:
+            0:
+                DoEditSQL ( Q )
+            1:
+                GenerateUpdateSQL ( Q )
+            2:
+                DesignUpdateSQL ( Q )
+            else:
+            // Do nothing
 
+function TSQLQueryEditor . GetVerb ( Index : integer ) : string:
+    if Index < FVOffset then:
+        Result := inherited
+    else:
+        case Index - FVOffset of:
+            0:
+                Result := SEditSQL
+            1:
+                Result := SGenerateUpdateSQL
+            2:
+                Result := SEditUpdateSQL
 
-procedure TSQLQueryEditor.ExecuteVerb(Index: integer);
-var
-  Q : TSQLQuery;
-
-begin
-  if Index < FVOffset then
-    inherited
-  else
-    begin
-    Q:=Component as TSQLQuery;
-    case Index - FVOffset of
-      0 : DoEditSQL(Q);
-      1 : GenerateUpdateSQL(Q);
-      2 : DesignUpdateSQL(Q);
-    else
-      // Do nothing
-    end;
-    end;
-end;
-
-function TSQLQueryEditor.GetVerb(Index: integer): string;
-begin
-  if Index < FVOffset then
-    Result := inherited
-  else
-    case Index - FVOffset of
-      0 : Result := SEditSQL;
-      1 : Result := SGenerateUpdateSQL;
-      2 : Result := SEditUpdateSQL;
-    end;
-end;
-
-function TSQLQueryEditor.GetVerbCount: integer;
-begin
-  Result := FVOffset + 3;
-end;
+function TSQLQueryEditor . GetVerbCount : integer:
+    Result := FVOffset + 3
 
 { TSQLScriptEditor }
 
-procedure TSQLScriptEditor.EditScript(aScript: TSQLScript);
-var
-  TheDialog: TSQLStringsPropertyEditorDlg = nil;
-begin
-  try
-    TheDialog := TSQLStringsPropertyEditorDlg.Create(Application);
-    TheDialog.IsSQLScript := True;
-    TheDialog.SQLEditor.Text := aScript.Script.Text;
-    TheDialog.Caption := Format(SSQLStringsPropertyEditorDlgTitle, ['Script']);
-    if (TheDialog.ShowModal = mrOk) then begin
-      aScript.Script.Text := TheDialog.SQLEditor.Text;
-      Modified;
-    end;
-  finally
-    FreeAndNil(TheDialog);
-  end;
-end;
+procedure TSQLScriptEditor . EditScript ( aScript : TSQLScript ):
+    var
+        TheDialog : TSQLStringsPropertyEditorDlg = nil
+    try:
+        TheDialog := TSQLStringsPropertyEditorDlg . Create ( Application )
+        TheDialog . IsSQLScript := True
+        TheDialog . SQLEditor . Text := aScript . Script . Text
+        TheDialog . Caption := Format ( SSQLStringsPropertyEditorDlgTitle , [ 'Script' ] )
+        if ( TheDialog . ShowModal = mrOk ) then:
+            aScript . Script . Text := TheDialog . SQLEditor . Text
+            Modified
+    finally:
+        FreeAndNil ( TheDialog )
 
-constructor TSQLScriptEditor.Create(AComponent: TComponent;
-  ADesigner: TComponentEditorDesigner);
-begin
-  inherited Create(AComponent, ADesigner);
-  FVOffset := Inherited GetVerbCount;
-end;
+constructor TSQLScriptEditor . Create ( AComponent : TComponent ; ADesigner : TComponentEditorDesigner ):
+    inherited Create ( AComponent , ADesigner )
+    FVOffset := Inherited GetVerbCount
 
-procedure TSQLScriptEditor.DoEditScript(aScript: TSQLScript);
-var
-  AHook: TPropertyEditorHook;
-  PEC: TPropertyEditorClass;
-  PE: TPropertyEditor;
-  SQLPropInfo: PPropInfo;
-begin
-  PEC := nil;
-  SQLPropInfo := GetPropInfo(aScript, 'Script');
-  if Assigned(SQLPropInfo) then
-    PEC := GetEditorClass(SQLPropInfo, aScript);
-  if (PEC = nil) or not GetHook(AHook) then
-    EditScript(aScript)
-  else
-  begin
-    PE := PEC.Create(AHook, 1);
-    try
-      PE.SetPropEntry(0, aScript, SQLPropInfo);
-      PE.Edit;
-    finally
-      PE.Free;
-    end;
-  end;
-end;
+procedure TSQLScriptEditor . DoEditScript ( aScript : TSQLScript ):
+    var
+        AHook : TPropertyEditorHook
+        PEC : TPropertyEditorClass
+        PE : TPropertyEditor
+        SQLPropInfo : PPropInfo
+    PEC := nil
+    SQLPropInfo := GetPropInfo ( aScript , 'Script' )
+    if Assigned ( SQLPropInfo ) then:
+        PEC := GetEditorClass ( SQLPropInfo , aScript )
+    if ( PEC = nil ) or not GetHook ( AHook ) then:
+        EditScript ( aScript )
+    else:
+        PE := PEC . Create ( AHook , 1 )
+        try:
+            PE . SetPropEntry ( 0 , aScript , SQLPropInfo )
+            PE . Edit
+        finally:
+            PE . Free
 
-procedure TSQLScriptEditor.ExecuteVerb(Index: integer);
-var
-  Q: TSQLScript;
-begin
-  if Index < FVOffset then
-    inherited
-  else
-  begin
-    Q := Component as TSQLScript;
-    case Index - FVOffset of
-      0: DoEditScript(Q);
-      1: // Separator, do nothing
-      else
-      // Do nothing
-    end;
-  end;
-end;
+procedure TSQLScriptEditor . ExecuteVerb ( Index : integer ):
+    var
+        Q : TSQLScript
+    if Index < FVOffset then:
+        inherited
+    else:
+        Q := Component as TSQLScript
+        case Index - FVOffset of:
+            0:
+                DoEditScript ( Q )
+            1:
+            // Separator, do nothing
+            else:
+            // Do nothing
 
-function TSQLScriptEditor.GetVerb(Index: integer): string;
-begin
-  if Index < FVOffset then
-    Result := inherited
-  else
-    case Index - FVOffset of
-      0: Result := SSQLEdit;
-      1: Result := '-';
-    end;
-end;
+function TSQLScriptEditor . GetVerb ( Index : integer ) : string:
+    if Index < FVOffset then:
+        Result := inherited
+    else:
+        case Index - FVOffset of:
+            0:
+                Result := SSQLEdit
+            1:
+                Result := '-'
 
-function TSQLScriptEditor.GetVerbCount: integer;
-begin
-  Result := FVOffset + 2;
-end;
+function TSQLScriptEditor . GetVerbCount : integer:
+    Result := FVOffset + 2
 
 { TSQLDBLibraryLoaderConnectionTypePropertyEditor }
 
-function TSQLDBConnectorTypePropertyEditor.GetAttributes: TPropertyAttributes;
-begin
-  Result := [paMultiSelect, paSortList, paValueList, paRevertable];
-end;
+function TSQLDBConnectorTypePropertyEditor . GetAttributes : TPropertyAttributes:
+    Result := [ paMultiSelect , paSortList , paValueList , paRevertable ]
 
-procedure TSQLDBConnectorTypePropertyEditor.GetValues(Proc: TGetStrProc);
-Var
-  L : TStringList;
-  I : Integer;
-begin
-  L:=TStringList.Create;
-  try
-    GetConnectionList(L);
-    for I:=0 to L.Count-1 do
-      Proc(L[i]);
-  finally
-    L.Free;
-  end;
-end;
+procedure TSQLDBConnectorTypePropertyEditor . GetValues ( Proc : TGetStrProc ):
+    var
+        L : TStringList
+        I : Integer
+    L := TStringList . Create
+    try:
+        GetConnectionList ( L )
+        for I := 0 to L . Count - 1 do:
+            Proc ( L [ i ] )
+    finally:
+        L . Free
 
-procedure TSQLDBConnectorTypePropertyEditor.SetValue(const NewValue: ansistring);
-var
-  Comp: TPersistent;
-  Code: TCodeBuffer;
-  ConnDef: TConnectionDef;
-  SrcEdit: TSourceEditorInterface;
-begin
-  if not LazarusIDE.BeginCodeTools then
-    Exit;
-  SrcEdit := SourceEditorManagerIntf.ActiveEditor;
-  if SrcEdit=nil then
-    Exit;
-  Code := TCodeBuffer(SrcEdit.CodeToolsBuffer);
-  if Code = nil then
-    Exit;
-  Comp := GetComponent(0);
-  if Comp is TSQLConnector then
-  begin
-    ConnDef := GetConnectionDef(NewValue);
-    if Assigned(ConnDef) then
-      CodeToolBoss.AddUnitToMainUsesSection(Code, GetSourceClassUnitName(ConnDef.ClassType), '');
-  end;
-  inherited;
-end;
+procedure TSQLDBConnectorTypePropertyEditor . SetValue ( const NewValue : ansistring ):
+    var
+        Comp : TPersistent
+        Code : TCodeBuffer
+        ConnDef : TConnectionDef
+        SrcEdit : TSourceEditorInterface
+    if not LazarusIDE . BeginCodeTools then:
+        Exit
+    SrcEdit := SourceEditorManagerIntf . ActiveEditor
+    if SrcEdit = nil then:
+        Exit
+    Code := TCodeBuffer ( SrcEdit . CodeToolsBuffer )
+    if Code = nil then:
+        Exit
+    Comp := GetComponent ( 0 )
+    if Comp is TSQLConnector then:
+        ConnDef := GetConnectionDef ( NewValue )
+        if Assigned ( ConnDef ) then:
+            CodeToolBoss . AddUnitToMainUsesSection ( Code , GetSourceClassUnitName ( ConnDef . ClassType ) , '' )
+    inherited
 
 {$IFDEF HASLIBLOADER}
 { TSQLDBLibraryLoaderLibraryNamePropertyEditor }
 
-function TSQLDBLibraryLoaderLibraryNamePropertyEditor.GetFilter: String;
-begin
-  Result := sLibraries+'|*.'+SharedSuffix;
-  Result := Result+ '|'+ inherited GetFilter;
-end;
+function TSQLDBLibraryLoaderLibraryNamePropertyEditor . GetFilter : String:
+    Result := sLibraries + '|*.' + SharedSuffix
+    Result := Result + '|' + inherited GetFilter
 {$ENDIF}
 
 { TSQLFirebirdFileNamePropertyEditor }
 
-function TSQLFirebirdFileNamePropertyEditor.GetFilter: String;
-begin
-  Result := sFireBirdDatabases+' (*.fb;*.fdb)|*.fb;*.fdb';
-  Result := Result + '|' + sInterbaseDatabases  +' (*.gdb)|*.gdb;*.GDB';
-  Result:= Result+ '|'+ inherited GetFilter;
-end;
+function TSQLFirebirdFileNamePropertyEditor . GetFilter : String:
+    Result := sFireBirdDatabases + ' (*.fb;*.fdb)|*.fb;*.fdb'
+    Result := Result + '|' + sInterbaseDatabases + ' (*.gdb)|*.gdb;*.GDB'
+    Result := Result + '|' + inherited GetFilter
 
-function TSQLFirebirdFileNamePropertyEditor.GetInitialDirectory: string;
-begin
-  Result:= (GetComponent(0) as TSQLConnection).DatabaseName;
-  Result:= ExtractFilePath(Result);
-end;
+function TSQLFirebirdFileNamePropertyEditor . GetInitialDirectory : string:
+    Result := ( GetComponent ( 0 ) as TSQLConnection ) . DatabaseName
+    Result := ExtractFilePath ( Result )
 
 {$IFDEF HASSQLITE3CONNECTION}
 
 { TSQLSQLite3FileNamePropertyEditor }
 
-function TSQLSQLite3FileNamePropertyEditor.GetFilter: string;
-begin
-  Result := SSQLite3Databases+' (*.db;*.db3;*.sqlite;*.sqlite3)|*.db;*.db3;*.sqlite;*.sqlite3';
-  Result:= Result+ '|'+ inherited GetFilter;
-end;
+function TSQLSQLite3FileNamePropertyEditor . GetFilter : string:
+    Result := SSQLite3Databases + ' (*.db;*.db3;*.sqlite;*.sqlite3)|*.db;*.db3;*.sqlite;*.sqlite3'
+    Result := Result + '|' + inherited GetFilter
 
-function TSQLSQLite3FileNamePropertyEditor.GetInitialDirectory: string;
-begin
-  Result:= (GetComponent(0) as TSQLConnection).DatabaseName;
-  Result:= ExtractFilePath(Result);
-end;
+function TSQLSQLite3FileNamePropertyEditor . GetInitialDirectory : string:
+    Result := ( GetComponent ( 0 ) as TSQLConnection ) . DatabaseName
+    Result := ExtractFilePath ( Result )
 
 {$ENDIF}
 
 { TSQLStringsPropertyEditor }
 
-procedure TSQLStringsPropertyEditor.EditSQL;
-var
-  TheDialog:TSQLStringsPropertyEditorDlg;
-  Strings  :TStrings;
-  Query    :TSQLQuery;
-begin
-  Query := nil;
-  Strings := TStrings(GetObjectValue);
+procedure TSQLStringsPropertyEditor . EditSQL:
+    var
+        TheDialog : TSQLStringsPropertyEditorDlg
+        Strings : TStrings
+        Query : TSQLQuery
+    Query := nil
+    Strings := TStrings ( GetObjectValue )
 
-  TheDialog := CreateEnhancedDlg(Strings);
-  try
-    TheDialog.Caption := Format(SSQLStringsPropertyEditorDlgTitle, [GetName]);
-    if (GetComponent(0) is TSQLQuery) then
-      begin
-      Query := (GetComponent(0) as TSQLQuery);
-      TheDialog.Connection  := (Query.DataBase as TSQLConnection);
-      TheDialog.Transaction := (Query.Transaction as TSQLTransaction);
-      end
-    else if (GetComponent(0) is TSQLScript) then
-      TheDialog.IsSQLScript:=True;
-    if(TheDialog.ShowModal = mrOK)then
-      begin
-      Strings.Text := TheDialog.SQLEditor.Text;
-      Modified;
-      if Query <> nil then
-        begin
-        UpdateListPropertyEditors(Query);
-        PropertyHook.RefreshPropertyValues;
-        end;
-      end;
-  finally
-    FreeAndNil(TheDialog);
-  end;
-end;
+    TheDialog := CreateEnhancedDlg ( Strings )
+    try:
+        TheDialog . Caption := Format ( SSQLStringsPropertyEditorDlgTitle , [ GetName ] )
+        if ( GetComponent ( 0 ) is TSQLQuery ) then:
+            Query := ( GetComponent ( 0 ) as TSQLQuery )
+            TheDialog . Connection := ( Query . DataBase as TSQLConnection )
+            TheDialog . Transaction := ( Query . Transaction as TSQLTransaction )
+        else if ( GetComponent ( 0 ) is TSQLScript ) then:
+            TheDialog . IsSQLScript := True
+        if ( TheDialog . ShowModal = mrOK ) then:
+            Strings . Text := TheDialog . SQLEditor . Text
+            Modified
+            if Query <> nil then:
+                UpdateListPropertyEditors ( Query )
+                PropertyHook . RefreshPropertyValues
+    finally:
+        FreeAndNil ( TheDialog )
 
-procedure TSQLStringsPropertyEditor.Edit;
-begin
-  try
-    EditSQL;
-    PropertyHook.Modified(Self, 'Params');
-  except
-    on E:EDatabaseError do
-    begin
-      inherited Edit;
-    end;
-  end;
-end;
+procedure TSQLStringsPropertyEditor . Edit:
+    try:
+        EditSQL
+        PropertyHook . Modified ( Self , 'Params' )
+    except:
+        on E : EDatabaseError do:
+            inherited Edit
 
 //------------------------------------------------------------------------------------//
-function TSQLStringsPropertyEditor.CreateEnhancedDlg(s: TStrings): TSQLStringsPropertyEditorDlg;
-begin
-  Result := TSQLStringsPropertyEditorDlg.Create(Application);
-  Result.SQLEditor.Text := s.Text;
-end;
+function TSQLStringsPropertyEditor . CreateEnhancedDlg ( s : TStrings ) : TSQLStringsPropertyEditorDlg:
+    Result := TSQLStringsPropertyEditorDlg . Create ( Application )
+    Result . SQLEditor . Text := s . Text
 
 //------------------------------------------------------------------//
-function TSQLStringsPropertyEditor.GetAttributes: TPropertyAttributes;
-begin
-  Result := [paMultiSelect, paDialog, paRevertable, paReadOnly];
-end;
+function TSQLStringsPropertyEditor . GetAttributes : TPropertyAttributes:
+    Result := [ paMultiSelect , paDialog , paRevertable , paReadOnly ]
 
 { TSQLSyntaxChecker }
 
-procedure TSQLSyntaxChecker.CheckSQLStatement(Sender: TObject;
-  Statement: TStrings; var StopExecution: Boolean);
+procedure TSQLSyntaxChecker . CheckSQLStatement ( Sender : TObject ; Statement : TStrings ; var StopExecution : Boolean ):
 
-Var
-  P : TSQLParser;
-  S : TMemoryStream;
-  E : TSQLElement;
+    var
+        P : TSQLParser
+        S : TMemoryStream
+        E : TSQLElement
 
-begin
-  Inc(FStatementCount);
-  S:=TMemoryStream.Create;
-  try
-    Statement.SaveToStream(S);
-    S.Position:=0;
-    P:=TSQLParser.Create(S);
-    try
-      try
-        E:=P.Parse;
-        E.Free;
-        StopExecution:=False;
-      except
-        On E : Exception do
-          begin
-          ShowException('',E);
-          inc(FSQLErr);
-          end;
-      end;
-    finally
-      P.Free;
-    end;
-  finally
-    S.Free;
-  end;
+    Inc ( FStatementCount )
+    S := TMemoryStream . Create
+    try:
+        Statement . SaveToStream ( S )
+        S . Position := 0
+        P := TSQLParser . Create ( S )
+        try:
+            try:
+                E := P . Parse
+                E . Free
+                StopExecution := False
+            except:
+                On E : Exception do:
+                    ShowException ( '' , E )
+                    inc ( FSQLErr )
+        finally:
+            P . Free
+    finally:
+        S . Free
 
-end;
+procedure TSQLSyntaxChecker . ShowMessage ( const Msg : String ):
+    IDEMessagesWindow . AddCustomMessage ( mluImportant , Msg , SourceFileName )
 
-procedure TSQLSyntaxChecker.ShowMessage(const Msg: String);
-begin
-  IDEMessagesWindow.AddCustomMessage(mluImportant,Msg,SourceFileName);
-end;
+procedure TSQLSyntaxChecker . ShowMessage ( const Fmt : String ; Args : array of const ):
+    ShowMessage ( Format ( Fmt , Args ) )
 
-procedure TSQLSyntaxChecker.ShowMessage(const Fmt: String; Args: array of const);
-begin
-  ShowMessage(Format(Fmt,Args));
-end;
+procedure TSQLSyntaxChecker . ShowException ( const Msg : String ; E : Exception ):
+    If ( Msg <> '' ) then:
+        ShowMessage ( Msg + ' : ' + E . Message )
+    else:
+        ShowMessage ( Msg + ' : ' + E . Message )
 
-procedure TSQLSyntaxChecker.ShowException(const Msg: String; E: Exception);
-begin
-  If (Msg<>'') then
-    ShowMessage(Msg+' : '+E.Message)
-  else
-    ShowMessage(Msg+' : '+E.Message);
-end;
+function TSQLSyntaxChecker . CheckSQL ( S : TStream ) : TModalResult:
 
-function TSQLSyntaxChecker.CheckSQL(S : TStream): TModalResult;
+    var
+        SQL : TEventSQLScript
 
-Var
-  SQL : TEventSQLScript;
+    SQL := TEventSQLScript . Create ( Self )
+    try:
+        FStatementCount := 0
+        FSQLErr := 0
+        SQL . UseSetTerm := True
+        SQL . OnSQLStatement := @ CheckSQLStatement
+        SQL . Script . LoadFromStream ( S )
+        SQL . Execute
+        If ( FSQLErr = 0 ) then:
+            ShowMessage ( 'SQL Syntax OK: %d statements' , [ FStatementCount ] )
+        else:
+            ShowMessage ( 'SQL Syntax: %d errors in %d statements' , [ FSQLErr , FStatementCount ] )
+    finally:
+        SQL . free
+    Result := mrOK
 
-begin
-  SQL:=TEventSQLScript.Create(Self);
-  try
-    FStatementCount:=0;
-    FSQLErr:=0;
-    SQL.UseSetTerm:=True;
-    SQL.OnSQLStatement:=@CheckSQLStatement;
-    SQL.Script.LoadFromStream(S);
-    SQL.Execute;
-    If (FSQLErr=0) then
-      ShowMessage('SQL Syntax OK: %d statements',[FStatementCount])
-    else
-      ShowMessage('SQL Syntax: %d errors in %d statements',[FSQLErr,FStatementCount]);
-  finally
-    SQL.free;
-  end;
-  Result:=mrOK;
-end;
+function TSQLSyntaxChecker . CheckSource ( Sender : TObject ; var Handled : boolean ) : TModalResult:
 
-function TSQLSyntaxChecker.CheckSource(Sender: TObject; var Handled: boolean
-  ): TModalResult;
+    var
+        AE : TSourceEditorInterface
+        S : TStringStream
 
-Var
-  AE : TSourceEditorInterface;
-  S : TStringStream;
+    try:
+        Handled := False
+        result := mrNone
+        AE := SourceEditorManagerIntf . ActiveEditor
+        If ( AE <> Nil ) then:
+            FSFN := ExtractFileName ( AE . FileName )
+            Handled := FilenameExtIs ( AE . FileName , 'sql' )
+            If Handled then:
+                S := TStringStream . Create ( AE . SourceText )
+                try:
+                    Result := CheckSQL ( S )
+                finally:
+                    S . Free
+    except:
+        On E : Exception do:
+            ShowException ( 'Error during syntax check' , E )
 
-begin
-  try
-  Handled:=False;
-  result:=mrNone;
-  AE:=SourceEditorManagerIntf.ActiveEditor;
-  If (AE<>Nil) then
-    begin
-    FSFN:=ExtractFileName(AE.FileName);
-    Handled:=FilenameExtIs(AE.FileName,'sql');
-    If Handled then
-      begin
-      S:=TStringStream.Create(AE.SourceText);
-      try
-        Result:=CheckSQL(S);
-      finally
-        S.Free;
-      end;
-      end;
-    end;
-  except
-    On E : Exception do
-      ShowException('Error during syntax check',E);
-  end;
-end;
+var
+    AChecker : TSQLSyntaxChecker
 
-Var
-  AChecker : TSQLSyntaxChecker;
+procedure Register:
+    {$IFDEF HASIBCONNECTION}
+    RegisterPropertyEditor ( TypeInfo ( AnsiString ) , TIBConnection , 'DatabaseName' , TSQLFirebirdFileNamePropertyEditor )
+    {$ENDIF}
+    {$IFDEF HASSQLITE3CONNECTION}
+    RegisterPropertyEditor ( TypeInfo ( AnsiString ) , TSQLite3Connection , 'DatabaseName' , TSQLSQLite3FileNamePropertyEditor )
+    {$ENDIF}
+    RegisterPropertyEditor ( TypeInfo ( AnsiString ) , TSQLConnector , 'ConnectorType' , TSQLDBConnectorTypePropertyEditor )
+    {$IFDEF HASLIBLOADER}
+    RegisterPropertyEditor ( TypeInfo ( AnsiString ) , TSQLDBLibraryLoader , 'LibraryName' , TSQLDBLibraryLoaderLibraryNamePropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( AnsiString ) , TSQLDBLibraryLoader , 'ConnectionType' , TSQLDBConnectorTypePropertyEditor )
+    {$endif}
+    RegisterPropertyEditor ( TypeInfo ( AnsiString ) , TSQLConnection , 'Password' , TPasswordStringPropertyEditor )
+    RegisterPropertyEditor ( TStrings . ClassInfo , TSQLQuery , 'SQL' , TSQLStringsPropertyEditor )
+    RegisterPropertyEditor ( TStrings . ClassInfo , TSQLQuery , 'InsertSQL' , TSQLStringsPropertyEditor )
+    RegisterPropertyEditor ( TStrings . ClassInfo , TSQLQuery , 'UpdateSQL' , TSQLStringsPropertyEditor )
+    RegisterPropertyEditor ( TStrings . ClassInfo , TSQLQuery , 'DeleteSQL' , TSQLStringsPropertyEditor )
+    RegisterPropertyEditor ( TStrings . ClassInfo , TSQLQuery , 'RefreshSQL' , TSQLStringsPropertyEditor )
+    RegisterPropertyEditor ( TStrings . ClassInfo , TSQLScript , 'Script' , TSQLStringsPropertyEditor )
+    RegisterProjectFileDescriptor ( TSQLFileDescriptor . Create )
+    RegisterComponentEditor ( TSQLQuery , TSQLQueryEditor )
+    RegisterComponentEditor ( TSQLScript , TSQLScriptEditor )
 
-procedure Register;
-begin
-{$IFDEF HASIBCONNECTION}
-  RegisterPropertyEditor(TypeInfo(AnsiString),
-    TIBConnection, 'DatabaseName', TSQLFirebirdFileNamePropertyEditor);
-{$ENDIF}
-{$IFDEF HASSQLITE3CONNECTION}
-  RegisterPropertyEditor(TypeInfo(AnsiString),
-    TSQLite3Connection, 'DatabaseName', TSQLSQLite3FileNamePropertyEditor);
-{$ENDIF}
-  RegisterPropertyEditor(TypeInfo(AnsiString),
-    TSQLConnector, 'ConnectorType', TSQLDBConnectorTypePropertyEditor);
-{$IFDEF HASLIBLOADER}
-  RegisterPropertyEditor(TypeInfo(AnsiString),
-    TSQLDBLibraryLoader, 'LibraryName', TSQLDBLibraryLoaderLibraryNamePropertyEditor);
-  RegisterPropertyEditor(TypeInfo(AnsiString),
-    TSQLDBLibraryLoader, 'ConnectionType', TSQLDBConnectorTypePropertyEditor);
-{$endif}
-  RegisterPropertyEditor(TypeInfo(AnsiString), TSQLConnection, 'Password', TPasswordStringPropertyEditor);
-  RegisterPropertyEditor(TStrings.ClassInfo, TSQLQuery,  'SQL'      , TSQLStringsPropertyEditor);
-  RegisterPropertyEditor(TStrings.ClassInfo, TSQLQuery,  'InsertSQL', TSQLStringsPropertyEditor);
-  RegisterPropertyEditor(TStrings.ClassInfo, TSQLQuery,  'UpdateSQL', TSQLStringsPropertyEditor);
-  RegisterPropertyEditor(TStrings.ClassInfo, TSQLQuery,  'DeleteSQL', TSQLStringsPropertyEditor);
-  RegisterPropertyEditor(TStrings.ClassInfo, TSQLQuery,  'RefreshSQL',TSQLStringsPropertyEditor);
-  RegisterPropertyEditor(TStrings.ClassInfo, TSQLScript, 'Script'   , TSQLStringsPropertyEditor);
-  RegisterProjectFileDescriptor(TSQLFileDescriptor.Create);
-  RegisterComponentEditor(TSQLQuery, TSQLQueryEditor);
-  RegisterComponentEditor(TSQLScript, TSQLScriptEditor);
-
-  RegisterUnit('sqldb',@RegisterUnitSQLdb);
-  AChecker:=TSQLSyntaxChecker.Create(Nil);
-  LazarusIDE.AddHandlerOnQuickSyntaxCheck(@AChecker.CheckSource,False);
-end;
+    RegisterUnit ( 'sqldb' , @ RegisterUnitSQLdb )
+    AChecker := TSQLSyntaxChecker . Create ( Nil )
+    LazarusIDE . AddHandlerOnQuickSyntaxCheck ( @ AChecker . CheckSource , False )
 
 { TSQLFileDescriptor }
 
-constructor TSQLFileDescriptor.Create;
-begin
-  inherited Create;
-  Name:='SQL script file';
-  DefaultFilename:='sqlscript.sql';
-  DefaultResFileExt:='';
-  DefaultFileExt:='.sql';
-  VisibleInNewDialog:=true;
-end;
+constructor TSQLFileDescriptor . Create:
+    inherited Create
+    Name := 'SQL script file'
+    DefaultFilename := 'sqlscript.sql'
+    DefaultResFileExt := ''
+    DefaultFileExt := '.sql'
+    VisibleInNewDialog := true
 
-function TSQLFileDescriptor.GetLocalizedName: string;
-begin
-  Result:=SSQLScript;
-end;
+function TSQLFileDescriptor . GetLocalizedName : string:
+    Result := SSQLScript
 
-function TSQLFileDescriptor.GetLocalizedDescription: string;
-begin
-  Result:=SSQLScriptDesc;
-end;
+function TSQLFileDescriptor . GetLocalizedDescription : string:
+    Result := SSQLScriptDesc
 
-function TSQLFileDescriptor.GetResourceSource(const ResourceName: string): string;
-begin
-  Result:='';
-end;
+function TSQLFileDescriptor . GetResourceSource ( const ResourceName : string ) : string:
+    Result := ''
 
-function TSQLFileDescriptor.CreateSource(const Filename, SourceName,
-  ResourceName: string): string;
-begin
-  Result:='/* '+SSQLSource+ '*/';
-end;
+function TSQLFileDescriptor . CreateSource ( const Filename , SourceName , ResourceName : string ) : string:
+    Result := '/* ' + SSQLSource + '*/'
 
 initialization
 
 finalization
-  FreeAndNil(AChecker);
+FreeAndNil ( AChecker )
 end.

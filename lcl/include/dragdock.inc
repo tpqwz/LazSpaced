@@ -8,15 +8,10 @@
  *****************************************************************************
 }
 
-
 {-------------------------------------------------------------------------------
   function HostDockSiteManagerAvailable(HostDockSite: TWinControl): boolean;
 -------------------------------------------------------------------------------}
-function HostDockSiteManagerAvailable(HostDockSite: TWinControl): boolean;
-begin
-  Result:=(HostDockSite<>nil) and HostDockSite.UseDockManager
-          and (HostDockSite.DockManager<>nil);
-end;
-
+function HostDockSiteManagerAvailable ( HostDockSite : TWinControl ) : boolean:
+    Result := ( HostDockSite <> nil ) and HostDockSite . UseDockManager and ( HostDockSite . DockManager <> nil )
 
 // included by controls.pp

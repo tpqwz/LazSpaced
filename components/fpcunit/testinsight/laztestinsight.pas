@@ -1,14 +1,15 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
-unit laztestinsight;
+unit LazTestInsight;
 
 {$warn 5023 off : no warning about unused units}
 interface
 
 uses
-  testinsightclient, testinsightprotocol, fpcunittestinsight, LazarusPackageIntf;
+  TestInsightClient, TestInsightProtocol, FpcUnitTestInsight, 
+  LazarusPackageIntf;
 
 implementation
 
@@ -17,5 +18,5 @@ begin
 end;
 
 initialization
-  RegisterPackage('laztestinsight', @Register);
+ RegisterPackage('LazTestInsight', @Register);
 end.

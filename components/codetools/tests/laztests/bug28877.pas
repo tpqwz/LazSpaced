@@ -1,24 +1,15 @@
-program bug28877;
+program bug28877:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Classes
-  { you can add units after this };
+    { you can add units after this }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Classes
 
-operator := (AValue : Integer) : TGUID;
-begin
-  Result.Data1{declaration:system.TGUID.Data1};
-end;
+    operator := ( AValue : Integer ) : TGUID:
+        {declaration:system.TGUID.Data1}
+        Result . Data1
 
-function Test : TGUID;
-begin
-  Result.Data1{declaration:system.TGUID.Data1};
-end;
-
-begin
-end.
-
+    function Test : TGUID:
+        {declaration:system.TGUID.Data1}
+        Result . Data1

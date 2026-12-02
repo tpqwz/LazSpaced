@@ -16,100 +16,79 @@
   to the Free Software Foundation, Inc., 51 Franklin Street - Fifth Floor,
   Boston, MA 02110-1335, USA.
 }
-program runtests;
+program runtests:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}
-  cthreads,
-  {$ENDIF}
-  Classes, consoletestrunner,
-  TestGlobals, TestUnits, DOM,
-  {Unit needed to set the LCL version and widget set name}
-  LCLVersion, InterfaceBase, LCLPlatformDef, lazmouseandkeyinput, Interfaces,
-  TestLazXML, TestAvgLvlTree, TestLConvEncoding, TestLazFileUtils, TestLazUTF8,
-  TestLazLoggerCase, TestSearchPathProcs;
-  
-type
+    {Unit needed to set the LCL version and widget set name}
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} Classes , consoletestrunner , TestGlobals , TestUnits , DOM , LCLVersion , InterfaceBase , LCLPlatformDef , lazmouseandkeyinput , Interfaces , TestLazXML , TestAvgLvlTree , TestLConvEncoding , TestLazFileUtils , TestLazUTF8 , TestLazLoggerCase , TestSearchPathProcs
 
-  { TLazTestRunner }
+    type
 
-  TLazTestRunner = class(TTestRunner)
-  private
-    FSubmitter: string;
-    FMachine: string;
-  protected
-    procedure AppendLongOpts; override;
-    function ParseOptions: Boolean; override;
-    procedure WriteCustomHelp; override;
+        { TLazTestRunner }
 
-    procedure ExtendXmlDocument(Doc: TXMLDocument); override;
-  end;
+        TLazTestRunner = class ( TTestRunner ):
+            private
+            FSubmitter : string
+            FMachine : string
+            protected
+            procedure AppendLongOpts; override;
+            function ParseOptions : Boolean; override;
+            procedure WriteCustomHelp; override;
+            procedure ExtendXmlDocument ( Doc : TXMLDocument ); override;
 
-{ TLazTestRunner }
+        { TLazTestRunner }
 
-procedure TLazTestRunner.AppendLongOpts;
-begin
-  inherited;
-  LongOpts.Add('compiler:');
-  LongOpts.Add('pcp:');
-  LongOpts.Add('machine:');
-  LongOpts.Add('submitter:');
-end;
+    procedure TLazTestRunner . AppendLongOpts:
+        inherited
+        LongOpts . Add ( 'compiler:' )
+        LongOpts . Add ( 'pcp:' )
+        LongOpts . Add ( 'machine:' )
+        LongOpts . Add ( 'submitter:' )
 
-function TLazTestRunner.ParseOptions: Boolean;
-begin
-  Result := inherited ParseOptions;
-  if HasOption('compiler') then
-    Compiler := GetOptionValue('compiler');
-  if HasOption('pcp') then
-    PrimaryConfigPath := GetOptionValue('pcp');
-  if HasOption('submitter') then
-    FSubmitter := GetOptionValue('submitter');
-  if HasOption('machine') then
-    FMachine := GetOptionValue('machine');
-end;
+    function TLazTestRunner . ParseOptions : Boolean:
+        Result := inherited ParseOptions
+        if HasOption ( 'compiler' ) then:
+            Compiler := GetOptionValue ( 'compiler' )
+        if HasOption ( 'pcp' ) then:
+            PrimaryConfigPath := GetOptionValue ( 'pcp' )
+        if HasOption ( 'submitter' ) then:
+            FSubmitter := GetOptionValue ( 'submitter' )
+        if HasOption ( 'machine' ) then:
+            FMachine := GetOptionValue ( 'machine' )
 
-procedure TLazTestRunner.WriteCustomHelp;
-begin
-  writeln('  --compiler=<ppcxxx>           use ppcxxx to build test projects');
-  writeln('  --pcp=<primary-config-path>   pass primary-config-path to lazbuild');
-  writeln('  --submitter=SubmitterName     name of sumbitter of the test results');
-  writeln('  --machine=MachineName         name of the machine the test runs on');
-end;
+    procedure TLazTestRunner . WriteCustomHelp:
+        writeln ( ' --compiler=<ppcxxx> use ppcxxx to build test projects' )
+        writeln ( ' --pcp=<primary-config-path> pass primary-config-path to lazbuild' )
+        writeln ( ' --submitter=SubmitterName name of sumbitter of the test results' )
+        writeln ( ' --machine=MachineName name of the machine the test runs on' )
 
-procedure TLazTestRunner.ExtendXmlDocument(Doc: TXMLDocument);
-var
-  env: TDOMElement;
-  procedure AddElement(const name, value: string);
-  var
-    n: TDOMElement;
-  begin
-    n := Doc.CreateElement(UTF8Decode(name));
-    n.AppendChild(Doc.CreateTextNode(UTF8Decode(value)));
-    env.AppendChild(n);
-  end;
-begin
-  inherited ExtendXmlDocument(Doc);
-  env := Doc.CreateElement('Environment');
-  AddElement('CPU', {$I %FPCTARGETCPU%});
-  AddElement('OS', {$I %FPCTARGETOS%});
-  AddElement('FPCVersion', {$I %FPCVERSION%});
-  AddElement('LazVersion', lcl_version);
-  AddElement('WidgetSet', LCLPlatformDirNames[WidgetSet.LCLPlatform]);
-  AddElement('Submitter', FSubmitter);
-  AddElement('Machine', FMachine);
-  Doc.FirstChild.AppendChild(env);
-end;
+    procedure TLazTestRunner . ExtendXmlDocument ( Doc : TXMLDocument ):
+        var
+            env : TDOMElement
+        procedure AddElement ( const name , value : string ):
+            var
+                n : TDOMElement
+            n := Doc . CreateElement ( UTF8Decode ( name ) )
+            n . AppendChild ( Doc . CreateTextNode ( UTF8Decode ( value ) ) )
+            env . AppendChild ( n )
+        inherited ExtendXmlDocument ( Doc )
+        env := Doc . CreateElement ( 'Environment' )
+        AddElement ( 'CPU' , {$I %FPCTARGETCPU%} )
+        AddElement ( 'OS' , {$I %FPCTARGETOS%} )
+        AddElement ( 'FPCVersion' , {$I %FPCVERSION%} )
+        AddElement ( 'LazVersion' , lcl_version )
+        AddElement ( 'WidgetSet' , LCLPlatformDirNames [ WidgetSet . LCLPlatform ] )
+        AddElement ( 'Submitter' , FSubmitter )
+        AddElement ( 'Machine' , FMachine )
+        Doc . FirstChild . AppendChild ( env )
 
-var
-  App: TLazTestRunner;
+    var
+        App : TLazTestRunner
 
-begin
-  App := TLazTestRunner.Create(nil);
-  App.Initialize;
-  App.Title := 'FPCUnit Console runner for the Lazarus Test Suite.';
-  App.Run;
-  App.Free;
-end.
+    App := TLazTestRunner . Create ( nil )
+    App . Initialize
+    App . Title := 'FPCUnit Console runner for the Lazarus Test Suite.'
+    App . Run
+    App . Free

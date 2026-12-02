@@ -10,40 +10,20 @@
 {$include NSObject.inc}
 
 const
-  Str_NSAutoreleasePool = 'NSAutoreleasePool';
+    Str_NSAutoreleasePool = 'NSAutoreleasePool'
 
-{$endif}
-{$endif}
-{$ifdef CLASSES}
-{$ifndef NSAUTORELEASEPOOL_PAS_C}
-{$define NSAUTORELEASEPOOL_PAS_C}
+    {$endif}
+    {$endif}
+    {$ifdef CLASSES}
+    {$ifndef NSAUTORELEASEPOOL_PAS_C}
+    {$define NSAUTORELEASEPOOL_PAS_C}
 
-{$include NSObject.inc}
+    {$include NSObject.inc}
 
-  NSAutoreleasePool = class(NSObject)
-  public
     { Extra binding functions }
-    class function getClass: lobjc.id; override;
-  public
-
-//+ (void)addObject:(id)anObject;
-
-//- (void)addObject:(id)anObject;
-
-//#if MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_4
-//- (void)drain;
-//#endif
-
-  end;
-
-{$endif}
-{$endif}
-{$ifdef IMPLEMENTATION}
-
-class function NSAutoreleasePool.getClass: lobjc.id;
-begin
-  Result := objc_getClass(Str_NSAutoreleasePool);
-end;
-
-{$endif}
-
+    //+ (void)addObject:(id)anObject;
+    //- (void)addObject:(id)anObject;
+    //#if MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_4
+    //- (void)drain;
+    //#endif
+    NSAutoreleasePool = class ( NSObject ) public class function getClass : lobjc . id ; override ; public end ; {$endif} {$endif} {$ifdef IMPLEMENTATION} class function NSAutoreleasePool . getClass : lobjc . id ; begin Result := objc_getClass ( Str_NSAutoreleasePool ) ; end ; {$endif}

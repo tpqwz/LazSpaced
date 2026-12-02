@@ -1,19 +1,16 @@
-program fontenumeration;
+program fontenumeration:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { add your units here }, mainunit;
+    // this includes the LCL widgetset
+    { add your units here }
+    uses Interfaces , Forms , mainunit
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Scaled:=True;
-  Application.Title:='project1';
-  Application.Initialize;
-  Application.CreateForm(TfrmMain, frmMain);
-  Application.Run;
-end.
-
+    Application . Scaled := True
+    Application . Title := 'project1'
+    Application . Initialize
+    Application . CreateForm ( TfrmMain , frmMain )
+    Application . Run

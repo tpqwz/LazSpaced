@@ -9,114 +9,95 @@
 }
 
 // ==================================================================
-// H A N D L E R S 
+// H A N D L E R S
 // ==================================================================
 
 {------------------------------------------------------------------------------
   Name: CarbonControl_Hit
   Handles click and LM_MOUSEUP events
  ------------------------------------------------------------------------------}
-function CarbonControl_Hit(ANextHandler: EventHandlerCallRef;
-  AEvent: EventRef;
-  AWidget: TCarbonWidget): OSStatus; {$IFDEF darwin}mwpascal;{$ENDIF}
-var
-  ControlPart: ControlPartCode;
-  LCLTarget: TWinControl;
-begin
-  {$IFDEF VerboseControlEvent}
-    DebugLn('CarbonControl_Hit: ', DbgSName(AWidget.LCLObject));
-  {$ENDIF}
-  
-  Result := CallNextEventHandler(ANextHandler, AEvent);
+function CarbonControl_Hit ( ANextHandler : EventHandlerCallRef ; AEvent : EventRef ; AWidget : TCarbonWidget ) : OSStatus; {$IFDEF darwin} mwpascal; {$ENDIF}:
+    var
+        ControlPart : ControlPartCode
+        LCLTarget : TWinControl
+    {$IFDEF VerboseControlEvent}
+    DebugLn ( 'CarbonControl_Hit: ' , DbgSName ( AWidget . LCLObject ) )
+    {$ENDIF}
 
-  if OSError(
-    GetEventParameter(AEvent, kEventParamControlPart, typeControlPartCode, nil,
-      SizeOf(ControlPartCode), nil, @ControlPart), 'CarbonControl_Hit', SGetEvent,
-    SControlPart) then Exit;
+    Result := CallNextEventHandler ( ANextHandler , AEvent )
 
-  // save LCL target now as the widget might be removed within hit
-  LCLTarget := AWidget.LCLObject;
-  (AWidget as TCarbonControl).Hit(ControlPart);
+    if OSError ( GetEventParameter ( AEvent , kEventParamControlPart , typeControlPartCode , nil , SizeOf ( ControlPartCode ) , nil , @ ControlPart ) , 'CarbonControl_Hit' , SGetEvent , SControlPart ) then:
+        Exit
 
-  // send postponed mouse up event
-  DeliverMessage(LCLTarget, SavedMouseUpMsg);
-  
-  NotifyApplicationUserInput(LCLTarget, PLMessage(@SavedMouseUpMsg)^);
-  CarbonWidgetSet.SetCaptureWidget(0); // capture is released
-end;
+    // save LCL target now as the widget might be removed within hit
+    LCLTarget := AWidget . LCLObject
+    ( AWidget as TCarbonControl ) . Hit ( ControlPart )
+
+    // send postponed mouse up event
+    DeliverMessage ( LCLTarget , SavedMouseUpMsg )
+
+    NotifyApplicationUserInput ( LCLTarget , PLMessage ( @ SavedMouseUpMsg ) ^ )
+    CarbonWidgetSet . SetCaptureWidget ( 0 )
+    // capture is released
 
 {------------------------------------------------------------------------------
   Name: CarbonControl_ValueChanged
   Handles value change
  ------------------------------------------------------------------------------}
-function CarbonControl_ValueChanged(ANextHandler: EventHandlerCallRef;
-  AEvent: EventRef;
-  AWidget: TCarbonWidget): OSStatus; {$IFDEF darwin}mwpascal;{$ENDIF}
-begin
-  {$IFDEF VerboseControlEvent}
-    DebugLn('CarbonControl_ValueChanged ', DbgSName(AWidget.LCLObject));
-  {$ENDIF}
-  
-  Result := CallNextEventHandler(ANextHandler, AEvent);
+function CarbonControl_ValueChanged ( ANextHandler : EventHandlerCallRef ; AEvent : EventRef ; AWidget : TCarbonWidget ) : OSStatus; {$IFDEF darwin} mwpascal; {$ENDIF}:
+    {$IFDEF VerboseControlEvent}
+    DebugLn ( 'CarbonControl_ValueChanged ' , DbgSName ( AWidget . LCLObject ) )
+    {$ENDIF}
 
-  (AWidget as TCarbonControl).ValueChanged;
-end;
+    Result := CallNextEventHandler ( ANextHandler , AEvent )
+
+    ( AWidget as TCarbonControl ) . ValueChanged
 
 {------------------------------------------------------------------------------
   Name: CarbonControl_IndicatorMoved
   Handles indicator move
  ------------------------------------------------------------------------------}
-function CarbonControl_IndicatorMoved(ANextHandler: EventHandlerCallRef;
-  AEvent: EventRef;
-  AWidget: TCarbonWidget): OSStatus; {$IFDEF darwin}mwpascal;{$ENDIF}
-begin
-  {$IFDEF VerboseControlEvent}
-    DebugLn('CarbonControl_IndicatorMoved ', DbgSName(AWidget.LCLObject));
-  {$ENDIF}
-  
-  Result := CallNextEventHandler(ANextHandler, AEvent);
-  
-  (AWidget as TCarbonControl).IndicatorMoved;
-end;
+function CarbonControl_IndicatorMoved ( ANextHandler : EventHandlerCallRef ; AEvent : EventRef ; AWidget : TCarbonWidget ) : OSStatus; {$IFDEF darwin} mwpascal; {$ENDIF}:
+    {$IFDEF VerboseControlEvent}
+    DebugLn ( 'CarbonControl_IndicatorMoved ' , DbgSName ( AWidget . LCLObject ) )
+    {$ENDIF}
+
+    Result := CallNextEventHandler ( ANextHandler , AEvent )
+
+    ( AWidget as TCarbonControl ) . IndicatorMoved
 
 {------------------------------------------------------------------------------
   Name:  CarbonControl_CommandProcess
   Handles copy/paste... commands
  ------------------------------------------------------------------------------}
-function CarbonControl_CommandProcess(ANextHandler: EventHandlerCallRef;
-  AEvent: EventRef;
-  AWidget: TCarbonWidget): OSStatus; {$IFDEF darwin}mwpascal;{$ENDIF}
-var
-  Command: HICommandExtended;
-const SName = 'CarbonControl_CommandProcess';
-begin
-  {$IFDEF VerboseControlEvent}
-    DebugLn('CarbonControl_CommandProcess ' + DbgSName(AWidget.LCLObject));
-  {$ENDIF}
-
-  if not OSError(
-    GetEventParameter(AEvent, kEventParamDirectObject,
-      typeHICommand, nil, SizeOf(HICommand), nil, @Command),
-    SName, 'GetEventParameter') then
-  begin
+function CarbonControl_CommandProcess ( ANextHandler : EventHandlerCallRef ; AEvent : EventRef ; AWidget : TCarbonWidget ) : OSStatus; {$IFDEF darwin} mwpascal; {$ENDIF}:
+    var
+        Command : HICommandExtended
+    const
+        SName = 'CarbonControl_CommandProcess'
     {$IFDEF VerboseControlEvent}
-      DebugLn('CarbonControl_CommandProcess ID: ' + DbgS(Command.commandID) + ' Target: ' +
-        DbgSName(AWidget.LCLObject));
+    DebugLn ( 'CarbonControl_CommandProcess ' + DbgSName ( AWidget . LCLObject ) )
     {$ENDIF}
 
-    case Command.commandID of
-      kHICommandUndo:;
-      kHICommandRedo:;
-      kHICommandCut: SendSimpleMessage(AWidget.LCLObject, LM_CUT);
-      kHICommandCopy: SendSimpleMessage(AWidget.LCLObject, LM_COPY);
-      kHICommandPaste: SendSimpleMessage(AWidget.LCLObject, LM_PASTE);
-      kHICommandClear: SendSimpleMessage(AWidget.LCLObject, LM_CLEAR);
-      kHICommandSelectAll:;
-    end;
-  end;
+    if not OSError ( GetEventParameter ( AEvent , kEventParamDirectObject , typeHICommand , nil , SizeOf ( HICommand ) , nil , @ Command ) , SName , 'GetEventParameter' ) then:
+        {$IFDEF VerboseControlEvent}
+        DebugLn ( 'CarbonControl_CommandProcess ID: ' + DbgS ( Command . commandID ) + ' Target: ' + DbgSName ( AWidget . LCLObject ) )
+        {$ENDIF}
 
-  Result := CallNextEventHandler(ANextHandler, AEvent);
-end;
+        case Command . commandID of:
+            kHICommandUndo:;
+            kHICommandRedo:;
+            kHICommandCut:
+                SendSimpleMessage ( AWidget . LCLObject , LM_CUT )
+            kHICommandCopy:
+                SendSimpleMessage ( AWidget . LCLObject , LM_COPY )
+            kHICommandPaste:
+                SendSimpleMessage ( AWidget . LCLObject , LM_PASTE )
+            kHICommandClear:
+                SendSimpleMessage ( AWidget . LCLObject , LM_CLEAR )
+            kHICommandSelectAll:;
+
+    Result := CallNextEventHandler ( ANextHandler , AEvent )
 
 {------------------------------------------------------------------------------
   Name: CarbonControl_Accessibility
@@ -167,546 +148,518 @@ end;
   http://developer.apple.com/library/mac/#documentation/Accessibility/Reference/AccessibilityLowlevel/AXUIElement_h/CompositePage.html
 
  ------------------------------------------------------------------------------}
-function CarbonControl_Accessibility(ANextHandler: EventHandlerCallRef;
-  AEvent: EventRef;
-  AWidget: TCarbonWidget): OSStatus; {$IFDEF darwin}mwpascal;{$ENDIF}
-var
-  // Inputs
-  lAXRole, lInputStr: CFStringRef;
-  lInputAXObject: AXUIElementRef;
-  lInputID64: UInt64;
-  lInputAccessibleObject: TLazAccessibleObject;
-  lInputPasStr: string;
-  lInputMutableArray: CFMutableArrayRef;
-  lInputHIPoint: HIPoint;
-  lInputPoint: TPoint;
-  // Outputs
-  lOutputStr: CFStringRef;
-  lOutputBool: Boolean;
-  lOutputInt: SInt64;
-  lOutputNum: CFNumberRef;
-  lOutputValue: AXValueRef;
-  lOutputPoint: CGPoint;
-  lOutputSize: CGSize;
-  //
-  lLazControl: TControl;
-  lLazAXRole: TLazAccessibilityRole;
-  lCurAccessibleObject: TLazAccessibleObject;
-  EventKind: UInt32;
-  // array
-  lArray: CFMutableArrayRef;
-  lElement, lElement2: AXUIElementRef;
-  lCount: Integer;
-  i: Integer;
-  lAccessibleObj: TLazAccessibleObject;
-  lHandle: PtrInt;
-  lSelection: TLazAccessibleObject;
-  lChildControl: TControl;
-const SName = 'CarbonControl_Accessibility';
-begin
-  {$IF defined(VerboseControlEvent) or defined(VerboseAccessibilityEvent)}
-    DebugLn('CarbonControl_Accessibility LCLObject=', DbgSName(AWidget.LCLObject));
-  {$ENDIF}
+function CarbonControl_Accessibility ( ANextHandler : EventHandlerCallRef ; AEvent : EventRef ; AWidget : TCarbonWidget ) : OSStatus; {$IFDEF darwin} mwpascal; {$ENDIF}:
+    var
+        // Inputs
+        lAXRole , lInputStr : CFStringRef
+        lInputAXObject : AXUIElementRef
+        lInputID64 : UInt64
+        lInputAccessibleObject : TLazAccessibleObject
+        lInputPasStr : string
+        lInputMutableArray : CFMutableArrayRef
+        lInputHIPoint : HIPoint
+        lInputPoint : TPoint
+        // Outputs
+        lOutputStr : CFStringRef
+        lOutputBool : Boolean
+        lOutputInt : SInt64
+        lOutputNum : CFNumberRef
+        lOutputValue : AXValueRef
+        lOutputPoint : CGPoint
+        lOutputSize : CGSize
+        //
+        lLazControl : TControl
+        lLazAXRole : TLazAccessibilityRole
+        lCurAccessibleObject : TLazAccessibleObject
+        EventKind : UInt32
+        // array
+        lArray : CFMutableArrayRef
+        lElement , lElement2 : AXUIElementRef
+        lCount : Integer
+        i : Integer
+        lAccessibleObj : TLazAccessibleObject
+        lHandle : PtrInt
+        lSelection : TLazAccessibleObject
+        lChildControl : TControl
+    const
+        SName = 'CarbonControl_Accessibility'
+    {$IF defined(VerboseControlEvent) or defined(VerboseAccessibilityEvent)}
+    DebugLn ( 'CarbonControl_Accessibility LCLObject=' , DbgSName ( AWidget . LCLObject ) )
+    {$ENDIF}
 
-  Result := CallNextEventHandler(ANextHandler, AEvent); // Must be called at the event handling start
+    Result := CallNextEventHandler ( ANextHandler , AEvent )
+    // Must be called at the event handling start
 
-  lLazControl := TControl((AWidget as TCarbonControl).LCLObject);
-  if lLazControl = nil then Exit;
+    lLazControl := TControl ( ( AWidget as TCarbonControl ) . LCLObject )
+    if lLazControl = nil then:
+        Exit
 
-  GetEventParameter(AEvent, kEventParamAccessibleObject,
-    typeCFTypeRef, nil, SizeOf(AXUIElementRef), nil, @lInputAXObject);
+    GetEventParameter ( AEvent , kEventParamAccessibleObject , typeCFTypeRef , nil , SizeOf ( AXUIElementRef ) , nil , @ lInputAXObject )
 
-  // Check if this is an event to a child accessible object
-  AXUIElementGetIdentifier(lInputAXObject, lInputID64{%H-});
-  if (lLazControl is TCustomControl) and (lInputID64 <> 0) then
-    lInputAccessibleObject := TLazAccessibleObject(PtrInt(lInputID64))
-  else
-  begin
-    lInputAccessibleObject := lLazControl.GetAccessibleObject();
+    // Check if this is an event to a child accessible object
+    AXUIElementGetIdentifier ( lInputAXObject , lInputID64 {%H-} )
+    if ( lLazControl is TCustomControl ) and ( lInputID64 <> 0 ) then:
+        lInputAccessibleObject := TLazAccessibleObject ( PtrInt ( lInputID64 ) )
+    else:
+        lInputAccessibleObject := lLazControl . GetAccessibleObject ( )
 
-    {// Store the AX Handle
+        {// Store the AX Handle
     if not lInputAccessibleObject.HandleAllocated then
       lInputAccessibleObject.Handle := PtrInt(lInputAXObject);}
-  end;
-  lLazAXRole := lInputAccessibleObject.AccessibleRole;
+    lLazAXRole := lInputAccessibleObject . AccessibleRole
 
-  EventKind := GetEventKind(AEvent);
-  case EventKind of
-    kEventAccessibleGetChildAtPoint:
-    begin
-      if not (lLazControl is TCustomControl) then Exit;
-      // For TCustomForm get out immediately, otherwise we disturbe the navigation of VoiceOver
-      if lLazControl is TCustomForm then Exit;
+    EventKind := GetEventKind ( AEvent )
+    case EventKind of:
+        kEventAccessibleGetChildAtPoint:
+            if not ( lLazControl is TCustomControl ) then:
+                Exit
+            // For TCustomForm get out immediately, otherwise we disturbe the navigation of VoiceOver
+            if lLazControl is TCustomForm then:
+                Exit
 
-      // The location in global coordinates.
-      GetEventParameter(AEvent, kEventParamMouseLocation,
-        typeHIPoint, nil, SizeOf(HIPoint), nil, @lInputHIPoint);
+            // The location in global coordinates.
+            GetEventParameter ( AEvent , kEventParamMouseLocation , typeHIPoint , nil , SizeOf ( HIPoint ) , nil , @ lInputHIPoint )
 
-      // <-- kEventParamAccessibleChild (out, typeCFTypeRef)
-      // On exit, contains the child of the accessible object at the
-      // specified point, in the form of an AXUIElementRef.
-      lInputPoint := Types.Point(Round(lInputHIPoint.x), Round(lInputHIPoint.y));
-      lInputPoint := TWinControl(lLazControl).ScreenToClient(lInputPoint);
-      if lInputAccessibleObject = nil then Exit;
-      lAccessibleObj := lInputAccessibleObject.GetChildAccessibleObjectAtPos(lInputPoint);
-      if (lAccessibleObj = nil) or (lAccessibleObj.Handle = 0) then Exit;
-      lHandle := lAccessibleObj.Handle;
-      SetEventParameter(AEvent, kEventParamAccessibleChild, typeCFTypeRef,
-        SizeOf(AXUIElementRef), @lHandle);
-    end;
-    kEventAccessibleGetAllAttributeNames:
-    begin
-      {$IF defined(VerboseControlEvent) or defined(VerboseAccessibilityEvent)}
-        DebugLn('CarbonControl_Accessibility kEventAccessibleGetAllAttributeNames');
-      {$ENDIF}
+            // <-- kEventParamAccessibleChild (out, typeCFTypeRef)
+            // On exit, contains the child of the accessible object at the
+            // specified point, in the form of an AXUIElementRef.
+            lInputPoint := Types . Point ( Round ( lInputHIPoint . x ) , Round ( lInputHIPoint . y ) )
+            lInputPoint := TWinControl ( lLazControl ) . ScreenToClient ( lInputPoint )
+            if lInputAccessibleObject = nil then:
+                Exit
+            lAccessibleObj := lInputAccessibleObject . GetChildAccessibleObjectAtPos ( lInputPoint )
+            if ( lAccessibleObj = nil ) or ( lAccessibleObj . Handle = 0 ) then:
+                Exit
+            lHandle := lAccessibleObj . Handle
+            SetEventParameter ( AEvent , kEventParamAccessibleChild , typeCFTypeRef , SizeOf ( AXUIElementRef ) , @ lHandle )
+        kEventAccessibleGetAllAttributeNames:
+            {$IF defined(VerboseControlEvent) or defined(VerboseAccessibilityEvent)}
+            DebugLn ( 'CarbonControl_Accessibility kEventAccessibleGetAllAttributeNames' )
+            {$ENDIF}
 
-      if not (lLazControl is TCustomControl) then Exit;
-      // For TCustomForm get out immediately, otherwise we disturbe the navigation of VoiceOver
-      if lLazControl is TCustomForm then Exit;
+            if not ( lLazControl is TCustomControl ) then:
+                Exit
+            // For TCustomForm get out immediately, otherwise we disturbe the navigation of VoiceOver
+            if lLazControl is TCustomForm then:
+                Exit
 
-      if OSError(
-        GetEventParameter(AEvent, kEventParamAccessibleAttributeNames,
-          typeCFMutableArrayRef, nil, SizeOf(CFMutableArrayRef), nil, @lInputMutableArray),
-        SName, 'GetEventParameter') then Exit;
+            if OSError ( GetEventParameter ( AEvent , kEventParamAccessibleAttributeNames , typeCFMutableArrayRef , nil , SizeOf ( CFMutableArrayRef ) , nil , @ lInputMutableArray ) , SName , 'GetEventParameter' ) then:
+                Exit
 
-      {$IF defined(VerboseControlEvent) or defined(VerboseAccessibilityEvent)}
-        DebugLn('CarbonControl_Accessibility kEventAccessibleGetAllAttributeNames After GetEventParameter');
-      {$ENDIF}
+            {$IF defined(VerboseControlEvent) or defined(VerboseAccessibilityEvent)}
+            DebugLn ( 'CarbonControl_Accessibility kEventAccessibleGetAllAttributeNames After GetEventParameter' )
+            {$ENDIF}
 
-      // AXFocused interrests all focusable classes
-      lOutputStr := CFSTR('AXFocused');
-      CFArrayAppendValue(lInputMutableArray, lOutputStr);
-      // AXChildren
-      lCount := lInputAccessibleObject.GetChildAccessibleObjectsCount;
-      if lCount > 0 then
-      begin
-        lOutputStr := CFSTR('AXChildren');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-      end;
-      // Now elements for each role
-      // AXStaticText
-      if lLazAXRole in larAXStaticTextRoles then
-      begin
-        lOutputStr := CFSTR('AXNumberOfCharacters');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-      end;
-      // Now elements for each role
-      // AXList
-      if lLazAXRole in larAXListRoles then
-      begin
-        lOutputStr := CFSTR('AXOrientation');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXSelectedChildren');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXVisibleChildren');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-      end;
-      // Basic elements for non-windowed accessible objects
-      // Note that AXRole, AXRoleDescription, AXParent seam to be added by default
-      if lInputID64 <> 0 then
-      begin
-        lOutputStr := CFSTR('AXValue');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXPosition');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXTopLevelUIElement');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXSize');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXWindow');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXEnabled');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-      end;
-    end; // kEventAccessibleGetAllAttributeNames
-    kEventAccessibleGetAllParameterizedAttributeNames:
-    begin
-      if not (lLazControl is TCustomControl) then Exit;
-      if lLazControl is TCustomForm then Exit;
+            // AXFocused interrests all focusable classes
+            lOutputStr := CFSTR ( 'AXFocused' )
+            CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+            // AXChildren
+            lCount := lInputAccessibleObject . GetChildAccessibleObjectsCount
+            if lCount > 0 then:
+                lOutputStr := CFSTR ( 'AXChildren' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+            // Now elements for each role
+            // AXStaticText
+            if lLazAXRole in larAXStaticTextRoles then:
+                lOutputStr := CFSTR ( 'AXNumberOfCharacters' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+            // Now elements for each role
+            // AXList
+            if lLazAXRole in larAXListRoles then:
+                lOutputStr := CFSTR ( 'AXOrientation' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXSelectedChildren' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXVisibleChildren' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+            // Basic elements for non-windowed accessible objects
+            // Note that AXRole, AXRoleDescription, AXParent seam to be added by default
+            if lInputID64 <> 0 then:
+                lOutputStr := CFSTR ( 'AXValue' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXPosition' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXTopLevelUIElement' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXSize' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXWindow' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXEnabled' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+        // kEventAccessibleGetAllAttributeNames
+        kEventAccessibleGetAllParameterizedAttributeNames:
+            if not ( lLazControl is TCustomControl ) then:
+                Exit
+            if lLazControl is TCustomForm then:
+                Exit
 
-      if OSError(
-        GetEventParameter(AEvent, kEventParamAccessibleAttributeNames,
-          typeCFMutableArrayRef, nil, SizeOf(CFMutableArrayRef), nil, @lInputMutableArray),
-        SName, 'GetEventParameter') then Exit;
+            if OSError ( GetEventParameter ( AEvent , kEventParamAccessibleAttributeNames , typeCFMutableArrayRef , nil , SizeOf ( CFMutableArrayRef ) , nil , @ lInputMutableArray ) , SName , 'GetEventParameter' ) then:
+                Exit
 
-      // Now elements for each role
-      // AXStaticText
-      if lLazAXRole in larAXStaticTextRoles then
-      begin
-        if lLazAXRole = larResizeGrip then
-        begin
-          lOutputStr := CFSTR('AXValue');
-          CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        end;
-        lOutputStr := CFSTR('AXStringForRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXAttributedStringForRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXBoundsForRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXRangeForIndex');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXRangeForLine');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXRangeForPosition');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXRTFForRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXStyleRangeForIndex');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-      end
-      else if lLazAXRole = larTextEditorMultiline then
-      begin
-        lOutputStr := CFSTR('AXAttributedStringForRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXBoundsForRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXInsertionPointLineNumber');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXLineForIndex');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXNumberOfCharacters');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXRangeForIndex');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXRangeForLine');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXRangeForPosition');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXRTFForRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXSelectedText');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXSelectedTextRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXSelectedTextRanges');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXSharedCharacterRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXSharedTextUIElements');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXStringForRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXStyleRangeForIndex');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-        lOutputStr := CFSTR('AXVisibleCharacterRange');
-        CFArrayAppendValue(lInputMutableArray, lOutputStr);
-      end;
-    end;// kEventAccessibleGetAllParameterizedAttributeNames
-    kEventAccessibleGetNamedAttribute:
-    begin
+            // Now elements for each role
+            // AXStaticText
+            if lLazAXRole in larAXStaticTextRoles then:
+                if lLazAXRole = larResizeGrip then:
+                    lOutputStr := CFSTR ( 'AXValue' )
+                    CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXStringForRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXAttributedStringForRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXBoundsForRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXRangeForIndex' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXRangeForLine' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXRangeForPosition' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXRTFForRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXStyleRangeForIndex' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+            else if lLazAXRole = larTextEditorMultiline then:
+                lOutputStr := CFSTR ( 'AXAttributedStringForRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXBoundsForRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXInsertionPointLineNumber' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXLineForIndex' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXNumberOfCharacters' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXRangeForIndex' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXRangeForLine' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXRangeForPosition' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXRTFForRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXSelectedText' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXSelectedTextRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXSelectedTextRanges' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXSharedCharacterRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXSharedTextUIElements' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXStringForRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXStyleRangeForIndex' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+                lOutputStr := CFSTR ( 'AXVisibleCharacterRange' )
+                CFArrayAppendValue ( lInputMutableArray , lOutputStr )
+        // kEventAccessibleGetAllParameterizedAttributeNames
+        kEventAccessibleGetNamedAttribute:
 
-      if OSError(
-        GetEventParameter(AEvent, kEventParamAccessibleAttributeName,
-          typeCFStringRef, nil, SizeOf(CFStringRef), nil, @lInputStr),
-        SName, 'GetEventParameter') then Exit;
+            if OSError ( GetEventParameter ( AEvent , kEventParamAccessibleAttributeName , typeCFStringRef , nil , SizeOf ( CFStringRef ) , nil , @ lInputStr ) , SName , 'GetEventParameter' ) then:
+                Exit
 
-      lInputPasStr := CFStringToStr(lInputStr);
+            lInputPasStr := CFStringToStr ( lInputStr )
 
-      {$IF defined(VerboseControlEvent) or defined(VerboseAccessibilityEvent)}
-        DebugLn('CarbonControl_Accessibility kEventAccessibleGetNamedAttribute kEventParamAccessibleAttributeName=' + lInputPasStr);
-      {$ENDIF}
+            {$IF defined(VerboseControlEvent) or defined(VerboseAccessibilityEvent)}
+            DebugLn ( 'CarbonControl_Accessibility kEventAccessibleGetNamedAttribute kEventParamAccessibleAttributeName=' + lInputPasStr )
+            {$ENDIF}
 
-      // AXRole overrides TCustomControl and TCustomWindow values
-      if lInputPasStr = 'AXRole' then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        case lLazAXRole of
-          larAnimation: lAXRole := CFSTR('AXImage');
-          larButton: lAXRole := CFSTR('AXButton');
-          larCell: lAXRole := CFSTR('AXCell');
-          larChart: lAXRole := CFSTR('AXImage');
-          larCheckBox: lAXRole := CFSTR('AXCheckBox');
-          larClock: lAXRole := CFSTR('AXStaticText');
-          larColorPicker: lAXRole := CFSTR('AXColorWell');
-          larComboBox: lAXRole := CFSTR('AXComboBox');
-          larDateField: lAXRole := CFSTR('AXDateField');
-          larGrid: lAXRole := CFSTR('AXGrid');
-          larGroup: lAXRole := CFSTR('AXGroup');
-          larImage: lAXRole := CFSTR('AXImage');
-          larLabel: lAXRole := CFSTR('AXStaticText');
-          larListBox: lAXRole := CFSTR('AXList');
-          larListItem: lAXRole := CFSTR('AXStaticText');
-          larMenuBar: lAXRole := CFSTR('AXMenuBar');
-          larMenuItem: lAXRole := CFSTR('AXMenuItem');
-          larProgressIndicator: lAXRole := CFSTR('AXProgressIndicator');
-          larResizeGrip: lAXRole := CFSTR('AXStaticText'); // VoiceOver cannot handle AXHandle in Mac 10.6, so we fallback to AXStaticText
-          larScrollBar: lAXRole := CFSTR('AXScrollBar');
-          larSpinner: lAXRole := CFSTR('AXIncrementor');
-          larTabControl: lAXRole := CFSTR('AXTabGroup'); // Note that here we represent the tabsheet actually
-          larTextEditorMultiline: lAXRole := CFSTR('AXTextArea');
-          larTextEditorSingleline: lAXRole := CFSTR('AXTextField');
-          larTrackBar: lAXRole := CFSTR('AXSlider');
-          larTreeView: lAXRole := CFSTR('AXList');
-          larTreeItem: lAXRole := CFSTR('AXStaticText');
-          larWindow: lAXRole := CFSTR('AXUnknown'); // We report for the client are of the window, not the window itself
-        else
-          lAXRole := CFSTR('AXUnknown');
-        end;
+            // AXRole overrides TCustomControl and TCustomWindow values
+            if lInputPasStr = 'AXRole' then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                case lLazAXRole of:
+                    larAnimation:
+                        lAXRole := CFSTR ( 'AXImage' )
+                    larButton:
+                        lAXRole := CFSTR ( 'AXButton' )
+                    larCell:
+                        lAXRole := CFSTR ( 'AXCell' )
+                    larChart:
+                        lAXRole := CFSTR ( 'AXImage' )
+                    larCheckBox:
+                        lAXRole := CFSTR ( 'AXCheckBox' )
+                    larClock:
+                        lAXRole := CFSTR ( 'AXStaticText' )
+                    larColorPicker:
+                        lAXRole := CFSTR ( 'AXColorWell' )
+                    larComboBox:
+                        lAXRole := CFSTR ( 'AXComboBox' )
+                    larDateField:
+                        lAXRole := CFSTR ( 'AXDateField' )
+                    larGrid:
+                        lAXRole := CFSTR ( 'AXGrid' )
+                    larGroup:
+                        lAXRole := CFSTR ( 'AXGroup' )
+                    larImage:
+                        lAXRole := CFSTR ( 'AXImage' )
+                    larLabel:
+                        lAXRole := CFSTR ( 'AXStaticText' )
+                    larListBox:
+                        lAXRole := CFSTR ( 'AXList' )
+                    larListItem:
+                        lAXRole := CFSTR ( 'AXStaticText' )
+                    larMenuBar:
+                        lAXRole := CFSTR ( 'AXMenuBar' )
+                    larMenuItem:
+                        lAXRole := CFSTR ( 'AXMenuItem' )
+                    larProgressIndicator:
+                        lAXRole := CFSTR ( 'AXProgressIndicator' )
+                    larResizeGrip:
+                        lAXRole := CFSTR ( 'AXStaticText' )
+                    // VoiceOver cannot handle AXHandle in Mac 10.6, so we fallback to AXStaticText
+                    larScrollBar:
+                        lAXRole := CFSTR ( 'AXScrollBar' )
+                    larSpinner:
+                        lAXRole := CFSTR ( 'AXIncrementor' )
+                    larTabControl:
+                        lAXRole := CFSTR ( 'AXTabGroup' )
+                    // Note that here we represent the tabsheet actually
+                    larTextEditorMultiline:
+                        lAXRole := CFSTR ( 'AXTextArea' )
+                    larTextEditorSingleline:
+                        lAXRole := CFSTR ( 'AXTextField' )
+                    larTrackBar:
+                        lAXRole := CFSTR ( 'AXSlider' )
+                    larTreeView:
+                        lAXRole := CFSTR ( 'AXList' )
+                    larTreeItem:
+                        lAXRole := CFSTR ( 'AXStaticText' )
+                    larWindow:
+                        lAXRole := CFSTR ( 'AXUnknown' )
+                    // We report for the client are of the window, not the window itself
+                    else:
+                        lAXRole := CFSTR ( 'AXUnknown' )
 
-        //if OSError(
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeCFStringRef,
-          SizeOf(CFStringRef), @lAXRole);//, SName, SSetEvent, SControlAction) then Exit;
+                //if OSError(
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeCFStringRef , SizeOf ( CFStringRef ) , @ lAXRole )
+                //, SName, SSetEvent, SControlAction) then Exit;
 
-        Result := noErr;
-        Exit;
-      end
-      // Specially only AXRoleDescription is allowed to override non-TCustomControl values
-      else if lInputPasStr = 'AXRoleDescription' then
-      begin
-        if lInputAccessibleObject.AccessibleDescription = '' then Exit;
-        CreateCFString(lInputAccessibleObject.AccessibleDescription, lOutputStr);
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeCFStringRef,
-          SizeOf(CFStringRef), @lOutputStr);
-        FreeCFString(lOutputStr);
-        Result := noErr;
-        Exit;
-      end
-      else if lInputPasStr = 'AXValue' then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        if (lInputID64 = 0) and (not (lLazAXRole = larResizeGrip)) then Exit;
-        // Hack around the lack of support for AXHandle in VoiceOver
-        if lLazAXRole = larResizeGrip then
-          CreateCFString(lInputAccessibleObject.AccessibleDescription, lOutputStr)
-        else
-          CreateCFString(lInputAccessibleObject.AccessibleValue, lOutputStr);
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeCFStringRef,
-          SizeOf(CFStringRef), @lOutputStr);
-        FreeCFString(lOutputStr);
-        Result := noErr;
-      end
-      else if (lInputPasStr = 'AXNumberOfCharacters') then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        lOutputInt := UTF8Length(lInputAccessibleObject.AccessibleValue);
-        lOutputNum := CFNumberCreate(nil, kCFNumberSInt64Type, @lOutputInt);
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeCFNumberRef,
-          SizeOf(lOutputNum), @lOutputNum);
-        CFRelease(lOutputNum);
-        Result := noErr;
-      end
-      //
-      // Parameterized attributes
-      //
-      else if (lInputPasStr = 'AXStringForRange') then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        if lInputAccessibleObject.AccessibleValue = '' then Exit;
-        CreateCFString(lInputAccessibleObject.AccessibleValue, lOutputStr);
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeParameter, typeCFStringRef,
-          SizeOf(CFStringRef), @lOutputStr);
-        FreeCFString(lOutputStr);
-        Result := noErr;
-      end
-      else if (lInputPasStr = 'AXAttributedStringForRange') or
-         (lInputPasStr = 'AXBoundsForRange') or
-         (lInputPasStr = 'AXRangeForIndex') or
-         (lInputPasStr = 'AXRangeForLine') or
-         (lInputPasStr = 'AXRangeForPosition') or
-         (lInputPasStr = 'AXRTFForRange') or
-         (lInputPasStr = 'AXStyleRangeForIndex') then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeParameter, typeCFTypeRef,
-          0, nil);
-        Result := noErr;
-      end
-      //if (CFStringCompare(lInputStr, kAXFocusedAttribute, 0) = kCFCompareEqualTo) then
-      else if lInputPasStr = 'AXFocused' then
-      begin
-//        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        if not (lLazControl is TWinControl) then lOutputBool := False
-        else if TWinControl(lLazControl).Focused then lOutputBool := True
-        else lOutputBool := False;
+                Result := noErr
+                Exit
+            // Specially only AXRoleDescription is allowed to override non-TCustomControl values
+            else if lInputPasStr = 'AXRoleDescription' then:
+                if lInputAccessibleObject . AccessibleDescription = '' then:
+                    Exit
+                CreateCFString ( lInputAccessibleObject . AccessibleDescription , lOutputStr )
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeCFStringRef , SizeOf ( CFStringRef ) , @ lOutputStr )
+                FreeCFString ( lOutputStr )
+                Result := noErr
+                Exit
+            else if lInputPasStr = 'AXValue' then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if lLazControl is TCustomForm then:
+                    Exit
+                if ( lInputID64 = 0 ) and ( not ( lLazAXRole = larResizeGrip ) ) then:
+                    Exit
+                // Hack around the lack of support for AXHandle in VoiceOver
+                if lLazAXRole = larResizeGrip then:
+                    CreateCFString ( lInputAccessibleObject . AccessibleDescription , lOutputStr )
+                else:
+                    CreateCFString ( lInputAccessibleObject . AccessibleValue , lOutputStr )
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeCFStringRef , SizeOf ( CFStringRef ) , @ lOutputStr )
+                FreeCFString ( lOutputStr )
+                Result := noErr
+            else if ( lInputPasStr = 'AXNumberOfCharacters' ) then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if lLazControl is TCustomForm then:
+                    Exit
+                lOutputInt := UTF8Length ( lInputAccessibleObject . AccessibleValue )
+                lOutputNum := CFNumberCreate ( nil , kCFNumberSInt64Type , @ lOutputInt )
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeCFNumberRef , SizeOf ( lOutputNum ) , @ lOutputNum )
+                CFRelease ( lOutputNum )
+                Result := noErr
+            //
+            // Parameterized attributes
+            //
+            else if ( lInputPasStr = 'AXStringForRange' ) then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if lLazControl is TCustomForm then:
+                    Exit
+                if lInputAccessibleObject . AccessibleValue = '' then:
+                    Exit
+                CreateCFString ( lInputAccessibleObject . AccessibleValue , lOutputStr )
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeParameter , typeCFStringRef , SizeOf ( CFStringRef ) , @ lOutputStr )
+                FreeCFString ( lOutputStr )
+                Result := noErr
+            else if ( lInputPasStr = 'AXAttributedStringForRange' ) or ( lInputPasStr = 'AXBoundsForRange' ) or ( lInputPasStr = 'AXRangeForIndex' ) or ( lInputPasStr = 'AXRangeForLine' ) or ( lInputPasStr = 'AXRangeForPosition' ) or ( lInputPasStr = 'AXRTFForRange' ) or ( lInputPasStr = 'AXStyleRangeForIndex' ) then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if lLazControl is TCustomForm then:
+                    Exit
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeParameter , typeCFTypeRef , 0 , nil )
+                Result := noErr
+            //if (CFStringCompare(lInputStr, kAXFocusedAttribute, 0) = kCFCompareEqualTo) then
+            else if lInputPasStr = 'AXFocused' then:
+                //        if not (lLazControl is TCustomControl) then Exit;
+                if lLazControl is TCustomForm then:
+                    Exit
+                if not ( lLazControl is TWinControl ) then:
+                    lOutputBool := False
+                else if TWinControl ( lLazControl ) . Focused then:
+                    lOutputBool := True
+                else:
+                    lOutputBool := False
 
-        {$IF defined(VerboseControlEvent) or defined(VerboseAccessibilityEvent)}
-          DebugLn('CarbonControl_Accessibility AXFocused');
-        {$ENDIF}
+                {$IF defined(VerboseControlEvent) or defined(VerboseAccessibilityEvent)}
+                DebugLn ( 'CarbonControl_Accessibility AXFocused' )
+                {$ENDIF}
 
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeBoolean,
-          SizeOf(Boolean), @lOutputBool);
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeBoolean , SizeOf ( Boolean ) , @ lOutputBool )
 
-        Result := noErr;
-      end
-      //else if (CFStringCompare(lInputStr, CFSTR('AXChildren'), 0) = kCFCompareEqualTo) then // kAXChildrenAttribute
-      else if (lInputPasStr = 'AXChildren') or (lInputPasStr = 'AXVisibleChildren')
-        or (lInputPasStr = 'AXSelectedChildren') then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if (lLazControl is TCustomForm) then Exit;
+                Result := noErr
+            //else if (CFStringCompare(lInputStr, CFSTR('AXChildren'), 0) = kCFCompareEqualTo) then // kAXChildrenAttribute
+            else if ( lInputPasStr = 'AXChildren' ) or ( lInputPasStr = 'AXVisibleChildren' ) or ( lInputPasStr = 'AXSelectedChildren' ) then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if ( lLazControl is TCustomForm ) then:
+                    Exit
 
-        // Create and return an array of AXUIElements describing the children of this view.
-        if (lInputPasStr = 'AXSelectedChildren') then
-        begin
-          lSelection := lInputAccessibleObject.GetSelectedChildAccessibleObject();
-          if lSelection = nil then
-            lArray := CFArrayCreateMutable(kCFAllocatorDefault, 0, @kCFTypeArrayCallBacks)
-          else
-          begin
-            lArray := CFArrayCreateMutable(kCFAllocatorDefault, 1, @kCFTypeArrayCallBacks);
-            lElement := {%H-}AXUIElementRef(lSelection.Handle);
-            if lElement <> nil then
-              CFArrayAppendValue(lArray, lElement);
-          end;
-        end
-        else
-        begin
-          // Using GetEventParemeter seams to bring crashes, no idea why
-          //GetEventParameter(AEvent, kEventParamAccessibleAttributeValue,
-          //  typeCFArrayRef, nil, SizeOf(CFArrayRef), nil, @lInputArray);
-          // lArray := CFArrayCreateMutableCopy(kCFAllocatorDefault, 0, lInputArray);
-          // DebugLn('AXChildren 1 lArray='+IntToStr(PtrInt(lArray)));
+                // Create and return an array of AXUIElements describing the children of this view.
+                if ( lInputPasStr = 'AXSelectedChildren' ) then:
+                    lSelection := lInputAccessibleObject . GetSelectedChildAccessibleObject ( )
+                    if lSelection = nil then:
+                        lArray := CFArrayCreateMutable ( kCFAllocatorDefault , 0 , @ kCFTypeArrayCallBacks )
+                    else:
+                        lArray := CFArrayCreateMutable ( kCFAllocatorDefault , 1 , @ kCFTypeArrayCallBacks )
+                        lElement := {%H-} AXUIElementRef ( lSelection . Handle )
+                        if lElement <> nil then:
+                            CFArrayAppendValue ( lArray , lElement )
+                else:
+                    // Using GetEventParemeter seams to bring crashes, no idea why
+                    //GetEventParameter(AEvent, kEventParamAccessibleAttributeValue,
+                    //  typeCFArrayRef, nil, SizeOf(CFArrayRef), nil, @lInputArray);
+                    // lArray := CFArrayCreateMutableCopy(kCFAllocatorDefault, 0, lInputArray);
+                    // DebugLn('AXChildren 1 lArray='+IntToStr(PtrInt(lArray)));
 
-          lArray := CFArrayCreateMutable(kCFAllocatorDefault, lCount, @kCFTypeArrayCallBacks);
+                    lArray := CFArrayCreateMutable ( kCFAllocatorDefault , lCount , @ kCFTypeArrayCallBacks )
 
-          // Add non-control children
-          for lCurAccessibleObject in lInputAccessibleObject do
-          begin
-            lElement := {%H-}AXUIElementRef(lCurAccessibleObject.Handle);
-            if lElement <> nil then
-              CFArrayAppendValue(lArray, lElement);
-          end;
+                    // Add non-control children
+                    for lCurAccessibleObject in lInputAccessibleObject do:
+                        lElement := {%H-} AXUIElementRef ( lCurAccessibleObject . Handle )
+                        if lElement <> nil then:
+                            CFArrayAppendValue ( lArray , lElement )
 
-          // Add control children
-          //DebugLn('1');
-          for i := 0 to TWinControl(lLazControl).ControlCount-1 do
-          begin
-            //DebugLn('2');
-            lChildControl := TWinControl(lLazControl).Controls[i];
-            lElement := {%H-}AXUIElementRef(lChildControl.GetAccessibleObject().Handle);
-            if lElement <> nil then
-              CFArrayAppendValue(lArray, lElement);
-          end;
-        end;
+                    // Add control children
+                    //DebugLn('1');
+                    for i := 0 to TWinControl ( lLazControl ) . ControlCount - 1 do:
+                        //DebugLn('2');
+                        lChildControl := TWinControl ( lLazControl ) . Controls [ i ]
+                        lElement := {%H-} AXUIElementRef ( lChildControl . GetAccessibleObject ( ) . Handle )
+                        if lElement <> nil then:
+                            CFArrayAppendValue ( lArray , lElement )
 
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeCFTypeRef,
-          SizeOf(lArray), @lArray);
-        CFRelease(lArray);
-        Result := noErr;
-      end
-      else if lInputPasStr = 'AXOrientation' then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        {$ifdef CarbonUseCocoaAll}
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeCFStringRef,
-          SizeOf(CFStringRef), @NSAccessibilityVerticalOrientationValue);
-        Result := noErr;
-        {$endif}
-      end
-      // Basic elements for non-windowed accessible objects
-      // therefore only do something if lInputID <> 0
-      else if lInputPasStr = 'AXParent' then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        if lInputID64 = 0 then Exit;
-        if lInputAccessibleObject.Parent = nil then Exit;
-        lElement := {%H-}AXUIElementRef(lInputAccessibleObject.Parent.Handle);
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeCFTypeRef,
-          SizeOf(AXUIElementRef), @lElement);
-        Result := noErr;
-      end
-      else if lInputPasStr = 'AXPosition' then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        if lInputID64 = 0 then Exit;
-        lOutputPoint.x := lInputAccessibleObject.Position.X;
-        lOutputPoint.y := lInputAccessibleObject.Position.Y;
-        lOutputValue := AXValueCreate(kAXValueCGPointType, @lOutputPoint);
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeCFTypeRef,
-          SizeOf(lOutputValue), @lOutputValue);
-        Result := noErr;
-      end
-      else if (lInputPasStr = 'AXWindow') or (lInputPasStr = 'AXTopLevelUIElement') then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        if lInputID64 = 0 then Exit;
-        // Just copy from our parent the AXWindow
-        if lInputAccessibleObject.Parent = nil then Exit;
-        lElement := {%H-}AXUIElementRef(lInputAccessibleObject.Parent.Handle);
-        AXUIElementCopyAttributeValue(lElement, CFSTR('AXWindow'), lElement2{%H-});
-        if lElement2 = nil then Exit;
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeCFTypeRef,
-          SizeOf(AXUIElementRef), @lElement2);
-        Result := noErr;
-      end
-      else if lInputPasStr = 'AXSize' then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        if lInputID64 = 0 then Exit;
-        lOutputSize.width := lInputAccessibleObject.Size.cx;
-        lOutputSize.height := lInputAccessibleObject.Size.cy;
-        lOutputValue := AXValueCreate(kAXValueCGSizeType, @lOutputSize);
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeCFTypeRef,
-          SizeOf(lOutputValue), @lOutputValue);
-        Result := noErr;
-      end
-      else if lInputPasStr = 'AXEnabled' then
-      begin
-        if not (lLazControl is TCustomControl) then Exit;
-        if lLazControl is TCustomForm then Exit;
-        if lInputID64 = 0 then Exit;
-        lOutputBool := True;
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeValue, typeBoolean,
-          SizeOf(Boolean), @lOutputBool);
-        Result := noErr;
-      end;
-    end; // kEventAccessibleGetNamedAttribute
-    kEventAccessibleIsNamedAttributeSettable:
-    begin
-      if not (lLazControl is TCustomControl) then Exit;
-      if lLazControl is TCustomForm then Exit;
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeCFTypeRef , SizeOf ( lArray ) , @ lArray )
+                CFRelease ( lArray )
+                Result := noErr
+            else if lInputPasStr = 'AXOrientation' then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if lLazControl is TCustomForm then:
+                    Exit
+                {$ifdef CarbonUseCocoaAll}
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeCFStringRef , SizeOf ( CFStringRef ) , @ NSAccessibilityVerticalOrientationValue )
+                Result := noErr
+                {$endif}
+            // Basic elements for non-windowed accessible objects
+            // therefore only do something if lInputID <> 0
+            else if lInputPasStr = 'AXParent' then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if lLazControl is TCustomForm then:
+                    Exit
+                if lInputID64 = 0 then:
+                    Exit
+                if lInputAccessibleObject . Parent = nil then:
+                    Exit
+                lElement := {%H-} AXUIElementRef ( lInputAccessibleObject . Parent . Handle )
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeCFTypeRef , SizeOf ( AXUIElementRef ) , @ lElement )
+                Result := noErr
+            else if lInputPasStr = 'AXPosition' then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if lLazControl is TCustomForm then:
+                    Exit
+                if lInputID64 = 0 then:
+                    Exit
+                lOutputPoint . x := lInputAccessibleObject . Position . X
+                lOutputPoint . y := lInputAccessibleObject . Position . Y
+                lOutputValue := AXValueCreate ( kAXValueCGPointType , @ lOutputPoint )
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeCFTypeRef , SizeOf ( lOutputValue ) , @ lOutputValue )
+                Result := noErr
+            else if ( lInputPasStr = 'AXWindow' ) or ( lInputPasStr = 'AXTopLevelUIElement' ) then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if lLazControl is TCustomForm then:
+                    Exit
+                if lInputID64 = 0 then:
+                    Exit
+                // Just copy from our parent the AXWindow
+                if lInputAccessibleObject . Parent = nil then:
+                    Exit
+                lElement := {%H-} AXUIElementRef ( lInputAccessibleObject . Parent . Handle )
+                AXUIElementCopyAttributeValue ( lElement , CFSTR ( 'AXWindow' ) , lElement2 {%H-} )
+                if lElement2 = nil then:
+                    Exit
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeCFTypeRef , SizeOf ( AXUIElementRef ) , @ lElement2 )
+                Result := noErr
+            else if lInputPasStr = 'AXSize' then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if lLazControl is TCustomForm then:
+                    Exit
+                if lInputID64 = 0 then:
+                    Exit
+                lOutputSize . width := lInputAccessibleObject . Size . cx
+                lOutputSize . height := lInputAccessibleObject . Size . cy
+                lOutputValue := AXValueCreate ( kAXValueCGSizeType , @ lOutputSize )
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeCFTypeRef , SizeOf ( lOutputValue ) , @ lOutputValue )
+                Result := noErr
+            else if lInputPasStr = 'AXEnabled' then:
+                if not ( lLazControl is TCustomControl ) then:
+                    Exit
+                if lLazControl is TCustomForm then:
+                    Exit
+                if lInputID64 = 0 then:
+                    Exit
+                lOutputBool := True
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeValue , typeBoolean , SizeOf ( Boolean ) , @ lOutputBool )
+                Result := noErr
+        // kEventAccessibleGetNamedAttribute
+        kEventAccessibleIsNamedAttributeSettable:
+            if not ( lLazControl is TCustomControl ) then:
+                Exit
+            if lLazControl is TCustomForm then:
+                Exit
 
-      if OSError(
-        GetEventParameter(AEvent, kEventParamAccessibleAttributeName,
-          typeCFStringRef, nil, SizeOf(CFStringRef), nil, @lInputStr),
-        SName, 'GetEventParameter') then Exit;
+            if OSError ( GetEventParameter ( AEvent , kEventParamAccessibleAttributeName , typeCFStringRef , nil , SizeOf ( CFStringRef ) , nil , @ lInputStr ) , SName , 'GetEventParameter' ) then:
+                Exit
 
-      lInputPasStr := CFStringToStr(lInputStr);
+            lInputPasStr := CFStringToStr ( lInputStr )
 
-      if (lInputPasStr = 'AXFocused') then
-      begin
-        lOutputBool := TCustomControl(lLazControl).TabStop;
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeSettable, typeBoolean,
-          SizeOf(Boolean), @lOutputBool);
-        Result := noErr;
-        Exit;
-      end;
-      // For all other attributes simply default for not settable
-      if (lInputPasStr = 'AXStringForRange') or
-         (lInputPasStr = 'AXNumberOfCharacters') or (lInputPasStr = 'AXChildren') or
-         (lInputPasStr = 'AXSelectedChildren') or (lInputPasStr = 'AXVisibleChildren') or
-         (lInputPasStr = 'AXPosition') or (lInputPasStr = 'AXSize') or
-         (lInputPasStr = 'AXParent') or (lInputPasStr = 'AXTopLevelUIElement') or
-         (lInputPasStr = 'AXWindow') or (lInputPasStr = 'AXOrientation') or
-         (lInputPasStr = 'AXValue') or (lInputPasStr = 'AXEnabled') then
-      begin
-        lOutputBool := False;
-        SetEventParameter(AEvent, kEventParamAccessibleAttributeSettable, typeBoolean,
-          SizeOf(Boolean), @lOutputBool);
-        Result := noErr;
-      end;
-    end; // kEventAccessibleIsNamedAttributeSettable
-  end; // case EventKind of
-end;
+            if ( lInputPasStr = 'AXFocused' ) then:
+                lOutputBool := TCustomControl ( lLazControl ) . TabStop
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeSettable , typeBoolean , SizeOf ( Boolean ) , @ lOutputBool )
+                Result := noErr
+                Exit
+            // For all other attributes simply default for not settable
+            if ( lInputPasStr = 'AXStringForRange' ) or ( lInputPasStr = 'AXNumberOfCharacters' ) or ( lInputPasStr = 'AXChildren' ) or ( lInputPasStr = 'AXSelectedChildren' ) or ( lInputPasStr = 'AXVisibleChildren' ) or ( lInputPasStr = 'AXPosition' ) or ( lInputPasStr = 'AXSize' ) or ( lInputPasStr = 'AXParent' ) or ( lInputPasStr = 'AXTopLevelUIElement' ) or ( lInputPasStr = 'AXWindow' ) or ( lInputPasStr = 'AXOrientation' ) or ( lInputPasStr = 'AXValue' ) or ( lInputPasStr = 'AXEnabled' ) then:
+                lOutputBool := False
+                SetEventParameter ( AEvent , kEventParamAccessibleAttributeSettable , typeBoolean , SizeOf ( Boolean ) , @ lOutputBool )
+                Result := noErr
+        // kEventAccessibleIsNamedAttributeSettable
+    // case EventKind of
 
 { TCarbonToolBar }
 
-procedure TCarbonToolBar.CreateWidget(const AParams: TCreateParams);
-begin
-  CarbonWidgetFlag := cwdTToolBar;
-  inherited CreateWidget(AParams);
-end;
+procedure TCarbonToolBar . CreateWidget ( const AParams : TCreateParams ):
+    CarbonWidgetFlag := cwdTToolBar
+    inherited CreateWidget ( AParams )
 
 { TCarbonControl }
 
@@ -714,10 +667,8 @@ end;
   Method:  TCarbonControl.GetValidEvents
   Returns: Set of events with installed handlers
  ------------------------------------------------------------------------------}
-class function TCarbonControl.GetValidEvents: TCarbonControlEvents;
-begin
-  Result := [];
-end;
+class function TCarbonControl . GetValidEvents : TCarbonControlEvents:
+    Result := [ ]
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.Hit
@@ -725,44 +676,32 @@ end;
 
   Hit event handler
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.Hit(AControlPart: ControlPartCode);
-begin
-  DebugLn('TCarbonControl.Hit is invalid ', ClassName, ' ',
-    LCLObject.Name, ': ', LCLObject.ClassName);
-end;
+procedure TCarbonControl . Hit ( AControlPart : ControlPartCode ):
+    DebugLn ( 'TCarbonControl.Hit is invalid ' , ClassName , ' ' , LCLObject . Name , ': ' , LCLObject . ClassName )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.Draw
 
   Draw event handler
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.Draw;
-begin
-  DebugLn('TCarbonControl.Draw is invalid ', ClassName, ' ',
-    LCLObject.Name, ': ', LCLObject.ClassName);
-end;
+procedure TCarbonControl . Draw:
+    DebugLn ( 'TCarbonControl.Draw is invalid ' , ClassName , ' ' , LCLObject . Name , ': ' , LCLObject . ClassName )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.ValueChanged
 
   Value changed event handler
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.ValueChanged;
-begin
-  DebugLn('TCarbonControl.ValueChanged is invalid ', ClassName, ' ',
-    LCLObject.Name, ': ', LCLObject.ClassName);
-end;
+procedure TCarbonControl . ValueChanged:
+    DebugLn ( 'TCarbonControl.ValueChanged is invalid ' , ClassName , ' ' , LCLObject . Name , ': ' , LCLObject . ClassName )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.IndicatorMoved
 
   Indicator moved event handler
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.IndicatorMoved;
-begin
-  DebugLn('TCarbonControl.IndicatorMoved is invalid ', ClassName, ' ',
-    LCLObject.Name, ': ', LCLObject.ClassName);
-end;
+procedure TCarbonControl . IndicatorMoved:
+    DebugLn ( 'TCarbonControl.IndicatorMoved is invalid ' , ClassName , ' ' , LCLObject . Name , ': ' , LCLObject . ClassName )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.DoAction
@@ -770,11 +709,8 @@ end;
 
   Action event handler
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.DoAction(AControlPart: ControlPartCode);
-begin
-  DebugLn('TCarbonControl.DoAction is invalid ', ClassName, ' ',
-    LCLObject.Name, ': ', LCLObject.ClassName);
-end;
+procedure TCarbonControl . DoAction ( AControlPart : ControlPartCode ):
+    DebugLn ( 'TCarbonControl.DoAction is invalid ' , ClassName , ' ' , LCLObject . Name , ': ' , LCLObject . ClassName )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.AddToWidget
@@ -782,129 +718,91 @@ end;
 
   Adds control to parent widget
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.AddToWidget(AParent: TCarbonWidget);
-var
-  I: Integer;
-begin
-  // add frame to parent content area
-  for I := 0 to GetFrameCount - 1 do
-  begin
-    OSError(HIViewSetVisible(Frames[I], LCLObject.HandleObjectShouldBeVisible), Self, 'AddToWidget', SViewVisible);
-    OSError(HIViewAddSubview(AParent.Content, Frames[I]), Self, 'AddToWidget',
-      SViewAddView);
-  end;
-  
-  AParent.ControlAdded;
+procedure TCarbonControl . AddToWidget ( AParent : TCarbonWidget ):
+    var
+        I : Integer
+    // add frame to parent content area
+    for I := 0 to GetFrameCount - 1 do:
+        OSError ( HIViewSetVisible ( Frames [ I ] , LCLObject . HandleObjectShouldBeVisible ) , Self , 'AddToWidget' , SViewVisible )
+        OSError ( HIViewAddSubview ( AParent . Content , Frames [ I ] ) , Self , 'AddToWidget' , SViewAddView )
 
-  //DebugLn('TCarbonControl.AddToWidget ' + LCLObject.Name + ' ' + DbgS(LCLObject.Parent.ClientRect));
-end;
+    AParent . ControlAdded
+
+    //DebugLn('TCarbonControl.AddToWidget ' + LCLObject.Name + ' ' + DbgS(LCLObject.Parent.ClientRect));
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.RegisterEvents
 
   Registers event handlers for control
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.RegisterEvents;
-var
-  TmpSpec: EventTypeSpec;
-  Events: TCarbonControlEvents;
-  AccessibilitySpec: array [0..5] of EventTypeSpec;
-begin
-  Events := GetValidEvents;
+procedure TCarbonControl . RegisterEvents:
+    var
+        TmpSpec : EventTypeSpec
+        Events : TCarbonControlEvents
+        AccessibilitySpec : array [ 0 .. 5 ] of EventTypeSpec
+    Events := GetValidEvents
 
-  TmpSpec := MakeEventSpec(kEventClassControl, kEventControlDispose);
-  InstallControlEventHandler(Widget,
-    RegisterEventHandler(@CarbonCommon_Dispose),
-    1, @TmpSpec, Pointer(Self), nil);
+    TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlDispose )
+    InstallControlEventHandler ( Widget , RegisterEventHandler ( @ CarbonCommon_Dispose ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  TmpSpec := MakeEventSpec(kEventClassControl, kEventControlDraw);
-  InstallControlEventHandler(Content,
-    RegisterEventHandler(@CarbonCommon_Draw),
-    1, @TmpSpec, Pointer(Self), nil);
+    TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlDraw )
+    InstallControlEventHandler ( Content , RegisterEventHandler ( @ CarbonCommon_Draw ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  TmpSpec := MakeEventSpec(kEventClassControl, kEventControlBoundsChanged);
-  InstallControlEventHandler(Frames[0],
-    RegisterEventHandler(@CarbonCommon_BoundsChanged),
-    1, @TmpSpec, Pointer(Self), nil);
+    TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlBoundsChanged )
+    InstallControlEventHandler ( Frames [ 0 ] , RegisterEventHandler ( @ CarbonCommon_BoundsChanged ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  TmpSpec := MakeEventSpec(kEventClassControl, kEventControlSetFocusPart);
-  InstallControlEventHandler(Content,
-    RegisterEventHandler(@CarbonCommon_SetFocusPart),
-    1, @TmpSpec, Pointer(Self), nil);
+    TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlSetFocusPart )
+    InstallControlEventHandler ( Content , RegisterEventHandler ( @ CarbonCommon_SetFocusPart ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  TmpSpec := MakeEventSpec(kEventClassControl, kEventControlGetNextFocusCandidate);
-  InstallControlEventHandler(Content,
-    RegisterEventHandler(@CarbonCommon_GetNextFocusCandidate),
-    1, @TmpSpec, Pointer(Self), nil);
-    
-  TmpSpec := MakeEventSpec(kEventClassCommand, kEventCommandProcess);
-  InstallControlEventHandler(Widget,
-    RegisterEventHandler(@CarbonControl_CommandProcess),
-    1, @TmpSpec, Pointer(Self), nil);
-    
-  // cursor set
-  TmpSpec := MakeEventSpec(kEventClassControl, kEventControlSetCursor);
-  InstallControlEventHandler(Content,
-    RegisterEventHandler(@CarbonCommon_SetCursor),
-    1, @TmpSpec, Pointer(Self), nil);
+    TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlGetNextFocusCandidate )
+    InstallControlEventHandler ( Content , RegisterEventHandler ( @ CarbonCommon_GetNextFocusCandidate ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  // user messages
-  TmpSpec := MakeEventSpec(LCLCarbonEventClass, LCLCarbonEventKindUser);
-  InstallControlEventHandler(Widget,
-    RegisterEventHandler(@CarbonCommon_User),
-    1, @TmpSpec, Pointer(Self), nil);
+    TmpSpec := MakeEventSpec ( kEventClassCommand , kEventCommandProcess )
+    InstallControlEventHandler ( Widget , RegisterEventHandler ( @ CarbonControl_CommandProcess ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  if cceHit in Events then
-  begin
-    TmpSpec := MakeEventSpec(kEventClassControl, kEventControlHit);
-    InstallControlEventHandler(Widget,
-      RegisterEventHandler(@CarbonControl_Hit),
-      1, @TmpSpec, Pointer(Self), nil);
-  end;
+    // cursor set
+    TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlSetCursor )
+    InstallControlEventHandler ( Content , RegisterEventHandler ( @ CarbonCommon_SetCursor ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  if cceValueChanged in Events then
-  begin
-    TmpSpec := MakeEventSpec(kEventClassControl, kEventControlValueFieldChanged);
-    InstallControlEventHandler(Widget,
-      RegisterEventHandler(@CarbonControl_ValueChanged),
-      1, @TmpSpec, Pointer(Self), nil);
-  end;
+    // user messages
+    TmpSpec := MakeEventSpec ( LCLCarbonEventClass , LCLCarbonEventKindUser )
+    InstallControlEventHandler ( Widget , RegisterEventHandler ( @ CarbonCommon_User ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  if cceIndicatorMoved in Events then
-  begin
-    TmpSpec := MakeEventSpec(kEventClassControl, kEventControlIndicatorMoved);
-    InstallControlEventHandler(Widget,
-      RegisterEventHandler(@CarbonControl_IndicatorMoved),
-      1, @TmpSpec, Pointer(Self), nil);
-  end;
+    if cceHit in Events then:
+        TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlHit )
+        InstallControlEventHandler ( Widget , RegisterEventHandler ( @ CarbonControl_Hit ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  // Accessibility
-  AccessibilitySpec[0].eventClass := kEventClassAccessibility;
-  AccessibilitySpec[0].eventKind := kEventAccessibleGetChildAtPoint;
-  AccessibilitySpec[1].eventClass := kEventClassAccessibility;
-  AccessibilitySpec[1].eventKind := kEventAccessibleGetFocusedChild;
-  AccessibilitySpec[2].eventClass := kEventClassAccessibility;
-  AccessibilitySpec[2].eventKind := kEventAccessibleGetAllAttributeNames;
-  AccessibilitySpec[3].eventClass := kEventClassAccessibility;
-  AccessibilitySpec[3].eventKind := kEventAccessibleGetAllParameterizedAttributeNames;
-  AccessibilitySpec[4].eventClass := kEventClassAccessibility;
-  AccessibilitySpec[4].eventKind := kEventAccessibleGetNamedAttribute;
-  // kEventAccessibleSetNamedAttribute
-  AccessibilitySpec[5].eventClass := kEventClassAccessibility;
-  AccessibilitySpec[5].eventKind := kEventAccessibleIsNamedAttributeSettable;
-  // kEventAccessibleGetAllActionNames
-  // kEventAccessiblePerformNamedAction
-  // kEventAccessibleGetNamedActionDescription
+    if cceValueChanged in Events then:
+        TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlValueFieldChanged )
+        InstallControlEventHandler ( Widget , RegisterEventHandler ( @ CarbonControl_ValueChanged ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  InstallControlEventHandler(Content,
-    RegisterEventHandler(@CarbonControl_Accessibility),
-    6, @AccessibilitySpec[0], Pointer(Self), nil);
+    if cceIndicatorMoved in Events then:
+        TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlIndicatorMoved )
+        InstallControlEventHandler ( Widget , RegisterEventHandler ( @ CarbonControl_IndicatorMoved ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
 
-  {$IFDEF VerboseControlEvent}
-    DebugLn('TCarbonControl.RegisterEvents ', ClassName, ' ',
-      LCLObject.Name, ': ', LCLObject.ClassName);
-  {$ENDIF}
-end;
+    // Accessibility
+    AccessibilitySpec [ 0 ] . eventClass := kEventClassAccessibility
+    AccessibilitySpec [ 0 ] . eventKind := kEventAccessibleGetChildAtPoint
+    AccessibilitySpec [ 1 ] . eventClass := kEventClassAccessibility
+    AccessibilitySpec [ 1 ] . eventKind := kEventAccessibleGetFocusedChild
+    AccessibilitySpec [ 2 ] . eventClass := kEventClassAccessibility
+    AccessibilitySpec [ 2 ] . eventKind := kEventAccessibleGetAllAttributeNames
+    AccessibilitySpec [ 3 ] . eventClass := kEventClassAccessibility
+    AccessibilitySpec [ 3 ] . eventKind := kEventAccessibleGetAllParameterizedAttributeNames
+    AccessibilitySpec [ 4 ] . eventClass := kEventClassAccessibility
+    AccessibilitySpec [ 4 ] . eventKind := kEventAccessibleGetNamedAttribute
+    // kEventAccessibleSetNamedAttribute
+    AccessibilitySpec [ 5 ] . eventClass := kEventClassAccessibility
+    AccessibilitySpec [ 5 ] . eventKind := kEventAccessibleIsNamedAttributeSettable
+    // kEventAccessibleGetAllActionNames
+    // kEventAccessiblePerformNamedAction
+    // kEventAccessibleGetNamedActionDescription
+
+    InstallControlEventHandler ( Content , RegisterEventHandler ( @ CarbonControl_Accessibility ) , 6 , @ AccessibilitySpec [ 0 ] , Pointer ( Self ) , nil )
+
+    {$IFDEF VerboseControlEvent}
+    DebugLn ( 'TCarbonControl.RegisterEvents ' , ClassName , ' ' , LCLObject . Name , ': ' , LCLObject . ClassName )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.CreateWidget
@@ -912,23 +810,20 @@ end;
 
   Override to provide Carbon control creation
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.CreateWidget(const AParams: TCreateParams);
-begin
-  CarbonWidgetFlag := cwfNone;
-  AddControlPart(Widget);
-  if Content <> ControlRef(Widget) then AddControlPart(Content);
-end;
+procedure TCarbonControl . CreateWidget ( const AParams : TCreateParams ):
+    CarbonWidgetFlag := cwfNone
+    AddControlPart ( Widget )
+    if Content <> ControlRef ( Widget ) then:
+        AddControlPart ( Content )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.DestroyWidget
 
   Override to do some clean-up
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.DestroyWidget;
-begin
-  DisposeControl(ControlRef(Widget));
-  Widget := nil;
-end;
+procedure TCarbonControl . DestroyWidget:
+    DisposeControl ( ControlRef ( Widget ) )
+    Widget := nil
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.AddControlPart
@@ -936,116 +831,93 @@ end;
 
   Adds control part of composite control
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.AddControlPart(const AControl: ControlRef);
-var
-  TmpSpec: EventTypeSpec;
-begin
-  TmpSpec := MakeEventSpec(kEventClassControl, kEventControlTrack);
-  InstallControlEventHandler(AControl,
-    RegisterEventHandler(@CarbonCommon_Track),
-    1, @TmpSpec, Pointer(Self), nil);
-    
-  TmpSpec := MakeEventSpec(kEventClassControl, kEventControlContextualMenuClick);
-  InstallControlEventHandler(AControl,
-    RegisterEventHandler(@CarbonCommon_ContextualMenuClick),
-    1, @TmpSpec, Pointer(Self), nil);
-    
-  OSError(
-    SetControlProperty(AControl, LAZARUS_FOURCC, WIDGETINFO_FOURCC, SizeOf(Self), @Self),
-    Self, 'AddControlPart', SSetControlProp);
-end;
+procedure TCarbonControl . AddControlPart ( const AControl : ControlRef ):
+    var
+        TmpSpec : EventTypeSpec
+    TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlTrack )
+    InstallControlEventHandler ( AControl , RegisterEventHandler ( @ CarbonCommon_Track ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
+
+    TmpSpec := MakeEventSpec ( kEventClassControl , kEventControlContextualMenuClick )
+    InstallControlEventHandler ( AControl , RegisterEventHandler ( @ CarbonCommon_ContextualMenuClick ) , 1 , @ TmpSpec , Pointer ( Self ) , nil )
+
+    OSError ( SetControlProperty ( AControl , LAZARUS_FOURCC , WIDGETINFO_FOURCC , SizeOf ( Self ) , @ Self ) , Self , 'AddControlPart' , SSetControlProp )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetContent
   Returns: Content area control
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetContent: ControlRef;
-begin
-  Result := ControlRef(Widget);
-end;
+function TCarbonControl . GetContent : ControlRef:
+    Result := ControlRef ( Widget )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetControlContentRect
   Params:  ARect - Content area rectangle
   Returns: If the function succeeds
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetControlContentRect(var ARect: TRect): Boolean;
-var
-  AClientRect: MacOSAll.Rect;
-  ClientRegion: MacOSAll.RgnHandle;
-begin
-  Result := False;
+function TCarbonControl . GetControlContentRect ( var ARect : TRect ) : Boolean:
+    var
+        AClientRect : MacOSAll . Rect
+        ClientRegion : MacOSAll . RgnHandle
+    Result := False
 
-  ClientRegion := MacOSAll.NewRgn();
-  try
-    if OSError(GetControlRegion(ControlRef(Widget), kControlContentMetaPart, ClientRegion),
-      Self, 'GetControlContentRect', 'GetControlRegion') then Exit;
+    ClientRegion := MacOSAll . NewRgn ( )
+    try:
+        if OSError ( GetControlRegion ( ControlRef ( Widget ) , kControlContentMetaPart , ClientRegion ) , Self , 'GetControlContentRect' , 'GetControlRegion' ) then:
+            Exit
 
-     Result := GetRegionBounds(ClientRegion, AClientRect{%H-}) <> nil;
-     if Result then ARect := CarbonRectToRect(AClientRect);
-  finally
-    MacOSAll.DisposeRgn(ClientRegion);
-  end;
-  
-  {$IFDEF VerboseBounds}
-    DebugLn('TCarbonControl.GetControlContentRect ' + LCLObject.Name + ' ' + DbgS(ARect) +
-      ' ' + DbgS(Result));
-  {$ENDIF}
-end;
+        Result := GetRegionBounds ( ClientRegion , AClientRect {%H-} ) <> nil
+        if Result then:
+            ARect := CarbonRectToRect ( AClientRect )
+    finally:
+        MacOSAll . DisposeRgn ( ClientRegion )
+
+    {$IFDEF VerboseBounds}
+    DebugLn ( 'TCarbonControl.GetControlContentRect ' + LCLObject . Name + ' ' + DbgS ( ARect ) + ' ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetFrame
   Params:  Frame index
   Returns: Frame area control
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetFrame(Index: Integer): ControlRef;
-begin
-  Result := ControlRef(Widget);
-end;
+function TCarbonControl . GetFrame ( Index : Integer ) : ControlRef:
+    Result := ControlRef ( Widget )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetFrameCount
   Returns: Count of control frames
  ------------------------------------------------------------------------------}
-class function TCarbonControl.GetFrameCount: Integer;
-begin
-  Result := 1;
-end;
+class function TCarbonControl . GetFrameCount : Integer:
+    Result := 1
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetForceEmbedInScrollView
   Returns: Whether use scroll view even if no scroll bars are needed
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetForceEmbedInScrollView: Boolean;
-begin
-  Result := False;
-end;
+function TCarbonControl . GetForceEmbedInScrollView : Boolean:
+    Result := False
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.UpdateContentBounds
 
   Updates bounds of content area
  ------------------------------------------------------------------------------}
-function TCarbonControl.UpdateContentBounds: Boolean;
-var
-  R: TRect;
-begin
-  Result := False;
-  
-  if not GetClientRect(R{%H-}) then
-  begin
-    DebugLn('TCarbonControl.UpdateContentBounds Error - unable to get client area!');
-    Exit;
-  end;
-  
-  {$IFDEF VerboseBounds}
-    DebugLn('TCarbonControl.UpdateContentBounds ' + DbgS(R));
-  {$ENDIF}
-  if OSError(HIViewSetFrame(Content, RectToCGRect(R)),
-    Self, 'UpdateContentBounds', SViewFrame) then Exit;
+function TCarbonControl . UpdateContentBounds : Boolean:
+    var
+        R : TRect
+    Result := False
 
-  Result := True;
-end;
+    if not GetClientRect ( R {%H-} ) then:
+        DebugLn ( 'TCarbonControl.UpdateContentBounds Error - unable to get client area!' )
+        Exit
+
+    {$IFDEF VerboseBounds}
+    DebugLn ( 'TCarbonControl.UpdateContentBounds ' + DbgS ( R ) )
+    {$ENDIF}
+    if OSError ( HIViewSetFrame ( Content , RectToCGRect ( R ) ) , Self , 'UpdateContentBounds' , SViewFrame ) then:
+        Exit
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.EmbedInScrollView
@@ -1054,20 +926,20 @@ end;
   
   Should be called right after widget creation only
  ------------------------------------------------------------------------------}
-function TCarbonControl.EmbedInScrollView(const AParams: TCreateParams): HIViewRef;
-var
- ScrollBars: TScrollStyle;
-begin
-  case AParams.Style and (WS_VSCROLL or WS_HSCROLL) of
-  WS_VSCROLL: ScrollBars := ssAutoVertical;
-  WS_HSCROLL: ScrollBars := ssAutoHorizontal;
-  WS_VSCROLL or WS_HSCROLL: ScrollBars := ssAutoBoth;
-  else
-    ScrollBars := ssNone;
-  end;
-  
-  Result := EmbedInScrollView(ScrollBars);
-end;
+function TCarbonControl . EmbedInScrollView ( const AParams : TCreateParams ) : HIViewRef:
+    var
+        ScrollBars : TScrollStyle
+    case AParams . Style and ( WS_VSCROLL or WS_HSCROLL ) of:
+        WS_VSCROLL:
+            ScrollBars := ssAutoVertical
+        WS_HSCROLL:
+            ScrollBars := ssAutoHorizontal
+        WS_VSCROLL or WS_HSCROLL:
+            ScrollBars := ssAutoBoth
+        else:
+            ScrollBars := ssNone
+
+    Result := EmbedInScrollView ( ScrollBars )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.EmbedInScrollView
@@ -1076,64 +948,54 @@ end;
 
   Should be called right after widget creation only
  ------------------------------------------------------------------------------}
-function TCarbonControl.EmbedInScrollView(AScrollBars: TScrollStyle): HIViewRef;
-var
-  ScrollOptions: MacOSAll.OptionBits;
-  Bounds: HIRect;
-  s, d: HIRect;
-  cnt: Integer;
-const
-  SName = 'EmbedInScrollView';
-begin
-  Result := nil;
-  
-  if (not GetForceEmbedInScrollView) and (AScrollBars = ssNone) then
-  begin
-    Result := Widget;
-    Exit;
-  end;
+function TCarbonControl . EmbedInScrollView ( AScrollBars : TScrollStyle ) : HIViewRef:
+    var
+        ScrollOptions : MacOSAll . OptionBits
+        Bounds : HIRect
+        s , d : HIRect
+        cnt : Integer
+    const
+        SName = 'EmbedInScrollView'
+    Result := nil
 
-  case AScrollBars of
-    ssNone, ssBoth, ssAutoBoth:
-      ScrollOptions := kHIScrollViewOptionsVertScroll or
-        kHIScrollViewOptionsHorizScroll;
-    ssVertical, ssAutoVertical:
-      ScrollOptions := kHIScrollViewOptionsVertScroll;
-    ssHorizontal, ssAutoHorizontal:
-      ScrollOptions := kHIScrollViewOptionsHorizScroll;
-  end;
+    if ( not GetForceEmbedInScrollView ) and ( AScrollBars = ssNone ) then:
+        Result := Widget
+        Exit
 
-  if OSError(HIScrollViewCreate(ScrollOptions, Result), Self, SName,
-    'HIScrollViewCreate') then Exit;
-    
-  // set scroll view bounds
-  OSError(HIViewGetFrame(Widget, Bounds{%H-}), Self, SName, 'HIViewGetFrame');
-  OSError(HIViewSetFrame(Result, Bounds), Self, SName, SViewFrame);
+    case AScrollBars of:
+        ssNone , ssBoth , ssAutoBoth:
+            ScrollOptions := kHIScrollViewOptionsVertScroll or kHIScrollViewOptionsHorizScroll
+        ssVertical , ssAutoVertical:
+            ScrollOptions := kHIScrollViewOptionsVertScroll
+        ssHorizontal , ssAutoHorizontal:
+            ScrollOptions := kHIScrollViewOptionsHorizScroll
 
-  OSError(HIScrollViewSetScrollBarAutoHide(Result,
-      AScrollBars in [ssNone, ssAutoVertical, ssAutoHorizontal, ssAutoBoth]),
-    Self, SName, SViewSetScrollBarAutoHide);
-    
-  HIViewGetFrame(Widget, s{%H-});
-  HIViewRemoveFromSuperview(Widget);
-  OSError(HIViewAddSubview(Result, Widget), Self, SName, SViewAddView);
-  HIViewGetFrame(Widget, d{%H-});
+    if OSError ( HIScrollViewCreate ( ScrollOptions , Result ) , Self , SName , 'HIScrollViewCreate' ) then:
+        Exit
 
-  // hack: for some reason, sometimes HIViewAddSubview, changes the size
-  // of the widget by scrollsize width/height (15 pixels). #19425
-  cnt:=10;
-  while (cnt>0) and ((s.size.width<>d.size.width) or (s.size.height<>d.size.height)) do
-  begin
-    HIViewRemoveFromSuperview(Widget);
-    HIViewSetFrame(Widget, s);
-    HIViewSetFrame(Result, s);
-    HIViewAddSubview(Result, Widget);
-    HIViewGetFrame(Widget, d);
-    dec(cnt);
-  end;
+    // set scroll view bounds
+    OSError ( HIViewGetFrame ( Widget , Bounds {%H-} ) , Self , SName , 'HIViewGetFrame' )
+    OSError ( HIViewSetFrame ( Result , Bounds ) , Self , SName , SViewFrame )
 
-  OSError(HIViewSetVisible(Widget, True), Self, SName, SViewVisible);
-end;
+    OSError ( HIScrollViewSetScrollBarAutoHide ( Result , AScrollBars in [ ssNone , ssAutoVertical , ssAutoHorizontal , ssAutoBoth ] ) , Self , SName , SViewSetScrollBarAutoHide )
+
+    HIViewGetFrame ( Widget , s {%H-} )
+    HIViewRemoveFromSuperview ( Widget )
+    OSError ( HIViewAddSubview ( Result , Widget ) , Self , SName , SViewAddView )
+    HIViewGetFrame ( Widget , d {%H-} )
+
+    // hack: for some reason, sometimes HIViewAddSubview, changes the size
+    // of the widget by scrollsize width/height (15 pixels). #19425
+    cnt := 10
+    while ( cnt > 0 ) and ( ( s . size . width <> d . size . width ) or ( s . size . height <> d . size . height ) ) do:
+        HIViewRemoveFromSuperview ( Widget )
+        HIViewSetFrame ( Widget , s )
+        HIViewSetFrame ( Result , s )
+        HIViewAddSubview ( Result , Widget )
+        HIViewGetFrame ( Widget , d )
+        dec ( cnt )
+
+    OSError ( HIViewSetVisible ( Widget , True ) , Self , SName , SViewVisible )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.ChangeScrollBars
@@ -1143,104 +1005,73 @@ end;
 
   Changes scroll style of scroll view
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.ChangeScrollBars(AScrollView: HIViewRef;
-  var AScrollBars: TScrollStyle; ANewValue: TScrollStyle);
-begin
-  if ANewValue <> AScrollBars then
-  begin
-    if (not GetForceEmbedInScrollView) and (ANewValue = ssNone) or
-      (AScrollBars = ssNone) then
-    begin
-      RecreateWnd(LCLObject);
-      Exit;
-    end;
-    
-    if ((ANewValue in [ssNone, ssBoth, ssAutoBoth]) and
-      (AScrollBars in [ssNone, ssBoth, ssAutoBoth])) or
-      ((ANewValue in [ssVertical, ssAutoVertical]) and
-      (AScrollBars in [ssVertical, ssAutoVertical])) or
-      ((ANewValue in [ssHorizontal, ssAutoHorizontal]) and
-      (AScrollBars in [ssHorizontal, ssAutoHorizontal])) then
-    begin
-      AScrollBars := ANewValue;
+procedure TCarbonControl . ChangeScrollBars ( AScrollView : HIViewRef ; var AScrollBars : TScrollStyle ; ANewValue : TScrollStyle ):
+    if ANewValue <> AScrollBars then:
+        if ( not GetForceEmbedInScrollView ) and ( ANewValue = ssNone ) or ( AScrollBars = ssNone ) then:
+            RecreateWnd ( LCLObject )
+            Exit
 
-      OSError(HIScrollViewSetScrollBarAutoHide(AScrollView,
-          AScrollBars in [ssNone, ssAutoVertical, ssAutoHorizontal, ssAutoBoth]),
-        Self, 'ChangeScrollBars', SViewSetScrollBarAutoHide);
-    end
-    else
-      RecreateWnd(LCLObject);
-  end;
-end;
+        if ( ( ANewValue in [ ssNone , ssBoth , ssAutoBoth ] ) and ( AScrollBars in [ ssNone , ssBoth , ssAutoBoth ] ) ) or ( ( ANewValue in [ ssVertical , ssAutoVertical ] ) and ( AScrollBars in [ ssVertical , ssAutoVertical ] ) ) or ( ( ANewValue in [ ssHorizontal , ssAutoHorizontal ] ) and ( AScrollBars in [ ssHorizontal , ssAutoHorizontal ] ) ) then:
+            AScrollBars := ANewValue
 
-procedure TCarbonCustomControl.SendScrollUpdate;
-var
-  Event: EventRef;
-  after, before : TRect;
-const
-  SName='SendScrollUpdate';
+            OSError ( HIScrollViewSetScrollBarAutoHide ( AScrollView , AScrollBars in [ ssNone , ssAutoVertical , ssAutoHorizontal , ssAutoBoth ] ) , Self , 'ChangeScrollBars' , SViewSetScrollBarAutoHide )
+        else:
+            RecreateWnd ( LCLObject )
 
-begin
-  if OSError(
-    CreateEvent(nil, kEventClassScrollable, kEventScrollableInfoChanged, 0,
-      kEventAttributeUserEvent, Event{%H-}),
-    Self, SName, 'CreateEvent') then Exit;
-  try
-    GetClientRect(before{%H-});
-    OSError(SendEventToEventTarget(Event, GetControlEventTarget(FScrollView)),
-      Self, SName, 'SendEventToEventTarget');
+procedure TCarbonCustomControl . SendScrollUpdate:
+    var
+        Event : EventRef
+        after , before : TRect
+    const
+        SName = 'SendScrollUpdate'
 
-    if Assigned(FPopupWin) then
-      InvalidPaint:=True; // Needed to get scrollbars updated
+    if OSError ( CreateEvent ( nil , kEventClassScrollable , kEventScrollableInfoChanged , 0 , kEventAttributeUserEvent , Event {%H-} ) , Self , SName , 'CreateEvent' ) then:
+        Exit
+    try:
+        GetClientRect ( before {%H-} )
+        OSError ( SendEventToEventTarget ( Event , GetControlEventTarget ( FScrollView ) ) , Self , SName , 'SendEventToEventTarget' )
 
-    GetClientRect(after{%H-});
-    if not (before=after) then
-      UpdateLCLClientRect;
-  finally
-    ReleaseEvent(Event);
-  end;
-end;
+        if Assigned ( FPopupWin ) then:
+            InvalidPaint := True
+        // Needed to get scrollbars updated
 
-procedure TCarbonCustomControl.UpdateLCLClientRect;
-var
-  R: TRect;
-  ClientR: TRect;
-  LCLR: TRect;
-  LCLClientR: TRect;
-  RChanged: Boolean;
-  ClientChanged: Boolean;
-begin
-  if not Resizing then
-  begin
-    GetBounds(R{%H-});
-    GetClientRect(ClientR{%H-});
-    LCLR:=LCLObject.BoundsRect;
-    LCLClientR:=LCLObject.ClientRect;
-    RChanged:=not (R=LCLR);
-    ClientChanged:=not (ClientR=LCLClientR);
+        GetClientRect ( after {%H-} )
+        if not ( before = after ) then:
+            UpdateLCLClientRect
+    finally:
+        ReleaseEvent ( Event )
 
-    if not RChanged and ((LCLObject.CachedClientWidth <>  ClientR.Right) or
-      (LCLObject.CachedClientHeight <> ClientR.Bottom)) then
-        LCLObject.InvalidateClientRectCache(False);
+procedure TCarbonCustomControl . UpdateLCLClientRect:
+    var
+        R : TRect
+        ClientR : TRect
+        LCLR : TRect
+        LCLClientR : TRect
+        RChanged : Boolean
+        ClientChanged : Boolean
+    if not Resizing then:
+        GetBounds ( R {%H-} )
+        GetClientRect ( ClientR {%H-} )
+        LCLR := LCLObject . BoundsRect
+        LCLClientR := LCLObject . ClientRect
+        RChanged := not ( R = LCLR )
+        ClientChanged := not ( ClientR = LCLClientR )
 
-    if RChanged or ClientChanged then
-      LCLSendSizeMsg(LCLObject, R.Right - R.Left, R.Bottom - R.Top, Size_SourceIsInterface);
-  end;
-end;
+        if not RChanged and ( ( LCLObject . CachedClientWidth <> ClientR . Right ) or ( LCLObject . CachedClientHeight <> ClientR . Bottom ) ) then:
+            LCLObject . InvalidateClientRectCache ( False )
 
-procedure TCarbonControl.AllowMenuProcess(MenuHotKey: AnsiChar; State: TShiftState; var AllowCommandProcess: Boolean);
-begin
-  AllowCommandProcess:=True;
-end;
+        if RChanged or ClientChanged then:
+            LCLSendSizeMsg ( LCLObject , R . Right - R . Left , R . Bottom - R . Top , Size_SourceIsInterface )
+
+procedure TCarbonControl . AllowMenuProcess ( MenuHotKey : AnsiChar ; State : TShiftState ; var AllowCommandProcess : Boolean ):
+    AllowCommandProcess := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetValue
   Returns: The value of Carbon control
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetValue: Integer;
-begin
-  Result := GetControl32BitValue(ControlRef(Widget));
-end;
+function TCarbonControl . GetValue : Integer:
+    Result := GetControl32BitValue ( ControlRef ( Widget ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.SetValue
@@ -1248,10 +1079,8 @@ end;
 
   Sets the Carbon control value
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.SetValue(AValue: Integer);
-begin
-  SetControl32BitValue(ControlRef(Widget), AValue);
-end;
+procedure TCarbonControl . SetValue ( AValue : Integer ):
+    SetControl32BitValue ( ControlRef ( Widget ) , AValue )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.SetMinimum
@@ -1259,10 +1088,8 @@ end;
 
   Sets the Carbon control minimum
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.SetMinimum(AValue: Integer);
-begin
-  SetControl32BitMinimum(ControlRef(Widget), AValue);
-end;
+procedure TCarbonControl . SetMinimum ( AValue : Integer ):
+    SetControl32BitMinimum ( ControlRef ( Widget ) , AValue )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.SetMaximum
@@ -1270,10 +1097,8 @@ end;
 
   Sets the Carbon control maximum
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.SetMaximum(AValue: Integer);
-begin
-  SetControl32BitMaximum(ControlRef(Widget), AValue);
-end;
+procedure TCarbonControl . SetMaximum ( AValue : Integer ):
+    SetControl32BitMaximum ( ControlRef ( Widget ) , AValue )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.SetViewSize
@@ -1281,10 +1106,8 @@ end;
 
   Sets the Carbon control view size
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.SetViewSize(AValue: Integer);
-begin
-  SetControlViewSize(ControlRef(Widget), AValue);
-end;
+procedure TCarbonControl . SetViewSize ( AValue : Integer ):
+    SetControlViewSize ( ControlRef ( Widget ) , AValue )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.Invalidate
@@ -1292,44 +1115,31 @@ end;
 
   Invalidates the specified client rect or entire area of control
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.Invalidate(Rect: PRect);
-var
-  I: Integer;
-  R: TRect;
-begin
-  if Rect = nil then
-  begin
-    for I := 0 to GetFrameCount - 1 do
-      OSError(
-        HiViewSetNeedsDisplay(Frames[I], True), Self, SInvalidate, SViewNeedsDisplay);
-  end
-  else
-  begin
-    R := Rect^;
-    InflateRect(R, 1, 1);
-    OSError(
-      HiViewSetNeedsDisplayInRect(Content, RectToCGRect(R), True), Self,
-      SInvalidate, SViewNeedsDisplayRect);
-  end;
-end;
+procedure TCarbonControl . Invalidate ( Rect : PRect ):
+    var
+        I : Integer
+        R : TRect
+    if Rect = nil then:
+        for I := 0 to GetFrameCount - 1 do:
+            OSError ( HiViewSetNeedsDisplay ( Frames [ I ] , True ) , Self , SInvalidate , SViewNeedsDisplay )
+    else:
+        R := Rect ^
+        InflateRect ( R , 1 , 1 )
+        OSError ( HiViewSetNeedsDisplayInRect ( Content , RectToCGRect ( R ) , True ) , Self , SInvalidate , SViewNeedsDisplayRect )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.IsEnabled
   Returns: If control is enabled
  ------------------------------------------------------------------------------}
-function TCarbonControl.IsEnabled: Boolean;
-begin
-  Result := IsControlEnabled(Frames[0]);
-end;
+function TCarbonControl . IsEnabled : Boolean:
+    Result := IsControlEnabled ( Frames [ 0 ] )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.IsVisible
   Returns: If control is visible
  ------------------------------------------------------------------------------}
-function TCarbonControl.IsVisible: Boolean;
-begin
-  Result := MacOSAll.IsControlVisible(Frames[0]);
-end;
+function TCarbonControl . IsVisible : Boolean:
+    Result := MacOSAll . IsControlVisible ( Frames [ 0 ] )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.Enable
@@ -1338,23 +1148,19 @@ end;
   
   Changes control enabled
  ------------------------------------------------------------------------------}
-function TCarbonControl.Enable(AEnable: Boolean): Boolean;
-var
-  I: Integer;
-begin
-  Result := not MacOSAll.IsControlEnabled(Frames[0]);
+function TCarbonControl . Enable ( AEnable : Boolean ) : Boolean:
+    var
+        I : Integer
+    Result := not MacOSAll . IsControlEnabled ( Frames [ 0 ] )
 
-  if AEnable then
-  begin
-    for I := 0 to GetFrameCount - 1 do
-      OSError(MacOSAll.EnableControl(Frames[I]), Self, SEnable, SEnableControl);
-  end
-  else
-    for I := 0 to GetFrameCount - 1 do
-      OSError(MacOSAll.DisableControl(Frames[I]), Self, SEnable, SDisableControl);
+    if AEnable then:
+        for I := 0 to GetFrameCount - 1 do:
+            OSError ( MacOSAll . EnableControl ( Frames [ I ] ) , Self , SEnable , SEnableControl )
+    else:
+        for I := 0 to GetFrameCount - 1 do:
+            OSError ( MacOSAll . DisableControl ( Frames [ I ] ) , Self , SEnable , SDisableControl )
 
-  Invalidate;
-end;
+    Invalidate
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetFrameBounds
@@ -1364,24 +1170,20 @@ end;
   Returns the control bounding rectangle relative to the client origin of its
   parent
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetFrameBounds(var ARect: TRect): Boolean;
-var
-  BoundsRect: MacOSAll.Rect;
-begin
-  Result := False;
+function TCarbonControl . GetFrameBounds ( var ARect : TRect ) : Boolean:
+    var
+        BoundsRect : MacOSAll . Rect
+    Result := False
 
-  if GetControlBounds(Frames[0], BoundsRect{%H-}) = nil then
-  begin
-    DebugLn('TCarbonControl.GetFrameBounds failed!');
-    Exit;
-  end;
-  
-  if Assigned(FPopupWin) then
-    GetWindowBounds(FPopupWin, kWindowContentRgn, BoundsRect);
+    if GetControlBounds ( Frames [ 0 ] , BoundsRect {%H-} ) = nil then:
+        DebugLn ( 'TCarbonControl.GetFrameBounds failed!' )
+        Exit
 
-  ARect := SortRect(CarbonRectToRect(BoundsRect));
-  Result := True;
-end;
+    if Assigned ( FPopupWin ) then:
+        GetWindowBounds ( FPopupWin , kWindowContentRgn , BoundsRect )
+
+    ARect := SortRect ( CarbonRectToRect ( BoundsRect ) )
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetBounds
@@ -1391,10 +1193,8 @@ end;
   Returns the control bounding rectangle relative to the client origin of its
   parent
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetBounds(var ARect: TRect): Boolean;
-begin
-  Result := GetFrameBounds(ARect);
-end;
+function TCarbonControl . GetBounds ( var ARect : TRect ) : Boolean:
+    Result := GetFrameBounds ( ARect )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetScreenBounds
@@ -1403,30 +1203,29 @@ end;
 
   Returns the control bounding rectangle relative to the screen
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetScreenBounds(var ARect: TRect): Boolean;
-var
-  BoundsRect: HIRect;
-  WindowRect: MacOSAll.Rect;
-const
-  SName = 'GetScreenBounds';
-begin
-  Result := False;
+function TCarbonControl . GetScreenBounds ( var ARect : TRect ) : Boolean:
+    var
+        BoundsRect : HIRect
+        WindowRect : MacOSAll . Rect
+    const
+        SName = 'GetScreenBounds'
+    Result := False
 
-  if not GetFrameBounds(ARect) then Exit;
-  BoundsRect := RectToCGRect(ARect);
-  BoundsRect.origin.x := 0;
-  BoundsRect.origin.y := 0;
-  if OSError(HIViewConvertRect(BoundsRect, Frames[0], nil), Self, SName,
-    'HIViewConvertRect') then Exit;
-  
-  if OSError(GetWindowBounds(GetTopParentWindow, kWindowStructureRgn,
-      WindowRect{%H-}), Self, SName, SGetWindowBounds) then Exit;
-    
-  ARect := CGRectToRect(BoundsRect);
-  Types.OffsetRect(ARect, WindowRect.left, WindowRect.top);
+    if not GetFrameBounds ( ARect ) then:
+        Exit
+    BoundsRect := RectToCGRect ( ARect )
+    BoundsRect . origin . x := 0
+    BoundsRect . origin . y := 0
+    if OSError ( HIViewConvertRect ( BoundsRect , Frames [ 0 ] , nil ) , Self , SName , 'HIViewConvertRect' ) then:
+        Exit
 
-  Result := True;
-end;
+    if OSError ( GetWindowBounds ( GetTopParentWindow , kWindowStructureRgn , WindowRect {%H-} ) , Self , SName , SGetWindowBounds ) then:
+        Exit
+
+    ARect := CGRectToRect ( BoundsRect )
+    Types . OffsetRect ( ARect , WindowRect . left , WindowRect . top )
+
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.SetBounds
@@ -1436,58 +1235,50 @@ end;
   Sets the control bounding rectangle relative to the client origin of its
   parent
  ------------------------------------------------------------------------------}
-function TCarbonControl.SetBounds(const ARect: TRect): Boolean;
-var
-  B :CGRect;
-  T: TRect;
-begin
-  Result := False;
+function TCarbonControl . SetBounds ( const ARect : TRect ) : Boolean:
+    var
+        B : CGRect
+        T : TRect
+    Result := False
 
-  if (IsDrawEvent > 0) then
-    if Assigned(FPopupWin) then
-      HIWindowGetBounds(FPopupWin, kWindowContentRgn, kHICoordSpaceWindow, B)
-    else
-      HIViewGetBounds(Frames[0], B{%H-});
+    if ( IsDrawEvent > 0 ) then:
+        if Assigned ( FPopupWin ) then:
+            HIWindowGetBounds ( FPopupWin , kWindowContentRgn , kHICoordSpaceWindow , B )
+        else:
+            HIViewGetBounds ( Frames [ 0 ] , B {%H-} )
 
-  T := ARect;
-  if Assigned(FPopupWin) then
-  begin
-    SetWindowBounds(FPopupWin, kWindowContentRgn, GetCarbonRect(ARect));
-    T := Classes.Rect(0, 0, ARect.Right - ARect.Left, ARect.Bottom - ARect.Top);
-  end;
+    T := ARect
+    if Assigned ( FPopupWin ) then:
+        SetWindowBounds ( FPopupWin , kWindowContentRgn , GetCarbonRect ( ARect ) )
+        T := Classes . Rect ( 0 , 0 , ARect . Right - ARect . Left , ARect . Bottom - ARect . Top )
 
-  if OSError(HIViewSetFrame(Frames[0], RectToCGRect(T)),
-    Self, SSetBounds, SViewFrame) then Exit;
-  // ensure bounds are send back to LCL once after creation
-  BoundsChanged;
+    if OSError ( HIViewSetFrame ( Frames [ 0 ] , RectToCGRect ( T ) ) , Self , SSetBounds , SViewFrame ) then:
+        Exit
+    // ensure bounds are send back to LCL once after creation
+    BoundsChanged
 
-  if (IsDrawEvent > 0) and not Types.EqualRect( CGRectToRect(B), ARect) then
-    InvalidPaint := true;
+    if ( IsDrawEvent > 0 ) and not Types . EqualRect ( CGRectToRect ( B ) , ARect ) then:
+        InvalidPaint := true
 
-  Result := True;
-end;
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.SetFocus
 
   Sets the focus to control
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.SetFocus;
-var
-  Window: WindowRef;
-  Control: ControlRef;
-begin
-  Window := GetTopParentWindow;
-  
-  OSError(
-    SetUserFocusWindow(Window), Self, SSetFocus, SSetUserFocusWindow);
+procedure TCarbonControl . SetFocus:
+    var
+        Window : WindowRef
+        Control : ControlRef
+    Window := GetTopParentWindow
 
-  OSError(GetKeyboardFocus(Window, Control{%H-}), Self, SSetFocus, SGetKeyboardFocus);
+    OSError ( SetUserFocusWindow ( Window ) , Self , SSetFocus , SSetUserFocusWindow )
 
-  if Control <> ControlRef(Widget) then
-    OSError(SetKeyboardFocus(Window, ControlRef(Widget), kControlFocusNextPart),
-    Self, SSetFocus, 'SetKeyboardFocus');
-end;
+    OSError ( GetKeyboardFocus ( Window , Control {%H-} ) , Self , SSetFocus , SGetKeyboardFocus )
+
+    if Control <> ControlRef ( Widget ) then:
+        OSError ( SetKeyboardFocus ( Window , ControlRef ( Widget ) , kControlFocusNextPart ) , Self , SSetFocus , 'SetKeyboardFocus' )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.SetColor
@@ -1495,28 +1286,23 @@ end;
 
   Sets the color of control (for edit like controls)
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.SetColor(const AColor: TColor);
-var
-  FontStyle: ControlFontStyleRec;
-  Color: TColor;
-begin
-  // get current font style preserve other font settings
-  OSError(GetControlData(ControlRef(Widget), kControlEntireControl,
-      kControlFontStyleTag, SizeOf(FontStyle), @FontStyle, nil), Self, SSetColor,
-    SGetData, SControlFont);
+procedure TCarbonControl . SetColor ( const AColor : TColor ):
+    var
+        FontStyle : ControlFontStyleRec
+        Color : TColor
+    // get current font style preserve other font settings
+    OSError ( GetControlData ( ControlRef ( Widget ) , kControlEntireControl , kControlFontStyleTag , SizeOf ( FontStyle ) , @ FontStyle , nil ) , Self , SSetColor , SGetData , SControlFont )
 
-  FontStyle.flags := FontStyle.flags or kControlUseBackColorMask;
-  Color := AColor;
-  if Color = clDefault then
-    Color := LCLObject.GetDefaultColor(dctBrush);
-  FontStyle.backColor := ColorToRGBColor(Color);
+    FontStyle . flags := FontStyle . flags or kControlUseBackColorMask
+    Color := AColor
+    if Color = clDefault then:
+        Color := LCLObject . GetDefaultColor ( dctBrush )
+    FontStyle . backColor := ColorToRGBColor ( Color )
 
-  OSError(SetControlFontStyle(ControlRef(Widget), FontStyle), Self, SSetColor,
-    SSetFontStyle);
-    
-  // invalidate control
-  Invalidate;
-end;
+    OSError ( SetControlFontStyle ( ControlRef ( Widget ) , FontStyle ) , Self , SSetColor , SSetFontStyle )
+
+    // invalidate control
+    Invalidate
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.SetFont
@@ -1524,40 +1310,36 @@ end;
 
   Sets the font of control
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.SetFont(const AFont: TFont);
-var
-  FontStyle: ControlFontStyleRec;
-  ID: FontFamilyID;
-const
-  SName = 'SetFont';
-begin
-  // get current font style to preserve other font settings
-  OSError(GetControlData(ControlRef(Widget), kControlEntireControl,
-      kControlFontStyleTag, SizeOf(FontStyle), @FontStyle, nil), Self, SName,
-    SGetData, SControlFont);
+procedure TCarbonControl . SetFont ( const AFont : TFont ):
+    var
+        FontStyle : ControlFontStyleRec
+        ID : FontFamilyID
+    const
+        SName = 'SetFont'
+    // get current font style to preserve other font settings
+    OSError ( GetControlData ( ControlRef ( Widget ) , kControlEntireControl , kControlFontStyleTag , SizeOf ( FontStyle ) , @ FontStyle , nil ) , Self , SName , SGetData , SControlFont )
 
-  if not FindQDFontFamilyID(AFont.Name, ID{%H-}) then ID:=0;
+    if not FindQDFontFamilyID ( AFont . Name , ID {%H-} ) then:
+        ID := 0
 
-  FontStyle.flags := FontStyle.flags or kControlUseFontMask or kControlUseSizeMask or
-    kControlUseFaceMask or kControlUseForeColorMask;
-    
-  if ID = 0 then         // use default font
-    FontStyle.flags := FontStyle.flags and not kControlUseFontMask;
-  if AFont.Size = 0 then // use default size
-    FontStyle.flags := FontStyle.flags and not kControlUseSizeMask;
+    FontStyle . flags := FontStyle . flags or kControlUseFontMask or kControlUseSizeMask or kControlUseFaceMask or kControlUseForeColorMask
 
-  FontStyle.font := SInt16(ID);
-  FontStyle.size := AFont.Size;
-  FontStyle.style := FontStyleToQDStyle(AFont.Style);
-  FontStyle.foreColor := ColorToRGBColor(AFont.Color);
+    if ID = 0 then:
+        // use default font
+        FontStyle . flags := FontStyle . flags and not kControlUseFontMask
+    if AFont . Size = 0 then:
+        // use default size
+        FontStyle . flags := FontStyle . flags and not kControlUseSizeMask
 
-  
-  OSError(SetControlFontStyle(ControlRef(Widget), FontStyle), Self, SName,
-    SSetFontStyle);
-    
-  // invalidate control
-  Invalidate;
-end;
+    FontStyle . font := SInt16 ( ID )
+    FontStyle . size := AFont . Size
+    FontStyle . style := FontStyleToQDStyle ( AFont . Style )
+    FontStyle . foreColor := ColorToRGBColor ( AFont . Color )
+
+    OSError ( SetControlFontStyle ( ControlRef ( Widget ) , FontStyle ) , Self , SName , SSetFontStyle )
+
+    // invalidate control
+    Invalidate
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.SetZOrder
@@ -1566,28 +1348,23 @@ end;
 
   Sets the Z order of control
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.SetZOrder(AOrder: HIViewZOrderOp;
-  ARefWidget: TCarbonWidget);
-var
-  RefView: HIViewRef;
-const
-  SName = 'SetZOrder';
-begin
-  if ARefWidget = nil then
-    RefView := nil
-  else
-    if AOrder = kHIViewZOrderBelow then
-      RefView := TCarbonControl(ARefWidget).Frames[0]
-    else
-      RefView := TCarbonControl(ARefWidget).Frames[GetFrameCount - 1];
+procedure TCarbonControl . SetZOrder ( AOrder : HIViewZOrderOp ; ARefWidget : TCarbonWidget ):
+    var
+        RefView : HIViewRef
+    const
+        SName = 'SetZOrder'
+    if ARefWidget = nil then:
+        RefView := nil
+    else if AOrder = kHIViewZOrderBelow then:
+        RefView := TCarbonControl ( ARefWidget ) . Frames [ 0 ]
+    else:
+        RefView := TCarbonControl ( ARefWidget ) . Frames [ GetFrameCount - 1 ]
 
-  OSError(HIViewSetZOrder(Frames[0], AOrder, RefView),
-    Self, SName, 'HIViewSetZOrder');
+    OSError ( HIViewSetZOrder ( Frames [ 0 ] , AOrder , RefView ) , Self , SName , 'HIViewSetZOrder' )
 
-  if GetFrameCount = 2 then // second frame is allways above first
-    OSError(HIViewSetZOrder(Frames[1], kHIViewZOrderAbove, Frames[0]),
-      Self, SName, 'HIViewSetZOrder', 'Frames[1]');
-end;
+    if GetFrameCount = 2 then:
+        // second frame is allways above first
+        OSError ( HIViewSetZOrder ( Frames [ 1 ] , kHIViewZOrderAbove , Frames [ 0 ] ) , Self , SName , 'HIViewSetZOrder' , 'Frames[1]' )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.ShowHide
@@ -1595,24 +1372,21 @@ end;
 
   Shows or hides control
  ------------------------------------------------------------------------------}
-procedure TCarbonControl.ShowHide(AVisible: Boolean);
-var
-  I: Integer;
-  v: Boolean;
-begin
-  //DebugLn('TCarbonControl.ShowHide ' + DbgSName(LCLobject),' ', DbgS(AVisible));
-  v := IsVisible;
+procedure TCarbonControl . ShowHide ( AVisible : Boolean ):
+    var
+        I : Integer
+        v : Boolean
+    //DebugLn('TCarbonControl.ShowHide ' + DbgSName(LCLobject),' ', DbgS(AVisible));
+    v := IsVisible
 
-  for I := 0 to GetFrameCount - 1 do
-    OSError(HIViewSetVisible(Frames[I], AVisible or (csDesigning in LCLobject.ComponentState)),
-      Self, 'ShowHide', SViewVisible);
+    for I := 0 to GetFrameCount - 1 do:
+        OSError ( HIViewSetVisible ( Frames [ I ] , AVisible or ( csDesigning in LCLobject . ComponentState ) ) , Self , 'ShowHide' , SViewVisible )
 
-  if Assigned(FPopupWin) then
-    MacOSAll.ShowHide(FPopupWin, AVisible);
+    if Assigned ( FPopupWin ) then:
+        MacOSAll . ShowHide ( FPopupWin , AVisible )
 
-  if (IsDrawEvent > 0) and (AVisible <> v) and (AVisible or (csDesigning in LCLobject.ComponentState)) and (GetFrameCount>0) then
-    InvalidPaint := true;
-end;
+    if ( IsDrawEvent > 0 ) and ( AVisible <> v ) and ( AVisible or ( csDesigning in LCLobject . ComponentState ) ) and ( GetFrameCount > 0 ) then:
+        InvalidPaint := true
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetText
@@ -1621,10 +1395,9 @@ end;
 
   Gets the text or caption of control
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetText(var S: String): Boolean;
-begin
-  Result := False; // control caption is static, edit controls override this
-end;
+function TCarbonControl . GetText ( var S : String ) : Boolean:
+    Result := False
+    // control caption is static, edit controls override this
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.SetText
@@ -1633,26 +1406,23 @@ end;
 
   Sets the text or caption of control
  ------------------------------------------------------------------------------}
-function TCarbonControl.SetText(const S: String): Boolean;
-var
-  CFString: CFStringRef;
-  T: String;
-begin
-  Result := False;
-  
-  T := S;
-  DeleteAmpersands(T);
-  
-  CreateCFString(T, CFString);
-  try
-    if OSError(HIViewSetText(HIViewRef(Widget), CFString), Self, SSetText,
-      'HIViewSetText') then Exit;
-      
-    Result := True;
-  finally
-    FreeCFString(CFString);
-  end;
-end;
+function TCarbonControl . SetText ( const S : String ) : Boolean:
+    var
+        CFString : CFStringRef
+        T : String
+    Result := False
+
+    T := S
+    DeleteAmpersands ( T )
+
+    CreateCFString ( T , CFString )
+    try:
+        if OSError ( HIViewSetText ( HIViewRef ( Widget ) , CFString ) , Self , SSetText , 'HIViewSetText' ) then:
+            Exit
+
+        Result := True
+    finally:
+        FreeCFString ( CFString )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.Update
@@ -1660,88 +1430,80 @@ end;
 
   Updates control
  ------------------------------------------------------------------------------}
-function TCarbonControl.Update: Boolean;
-var
-  I: Integer;
-const
-  SName = 'Update';
-begin
-  Result := True;
-  if IsDrawEvent>0 then Exit;
-  if Widget <> HIViewRef(Frames[0]) then
-    if OSError(HIViewRender(Widget), Self, SName, SViewRender) then Result := False;
-  if Widget <> Content then
-    if OSError(HIViewRender(Content), Self, SName, SViewRender) then Result := False;
-  for I := 0 to GetFrameCount - 1 do
-    if OSError(HIViewRender(HIViewRef(Frames[I])), Self, SName, SViewRender) then
-      Result := False;
-end;
+function TCarbonControl . Update : Boolean:
+    var
+        I : Integer
+    const
+        SName = 'Update'
+    Result := True
+    if IsDrawEvent > 0 then:
+        Exit
+    if Widget <> HIViewRef ( Frames [ 0 ] ) then:
+        if OSError ( HIViewRender ( Widget ) , Self , SName , SViewRender ) then:
+            Result := False
+    if Widget <> Content then:
+        if OSError ( HIViewRender ( Content ) , Self , SName , SViewRender ) then:
+            Result := False
+    for I := 0 to GetFrameCount - 1 do:
+        if OSError ( HIViewRender ( HIViewRef ( Frames [ I ] ) ) , Self , SName , SViewRender ) then:
+            Result := False
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.WidgetAtPos
   Params:  P
   Returns: Retrieves the embedded Carbon control at the specified pos
  ------------------------------------------------------------------------------}
-function TCarbonControl.WidgetAtPos(const P: TPoint): ControlRef;
-begin
-  Result := nil;
-  OSError(HIViewGetSubviewHit(Frames[0], PointToHIPoint(P), True, Result),
-    Self, 'WidgetAtPos', 'HIViewGetSubviewHit');
-  if Result = nil then Result := Widget;
-end;
+function TCarbonControl . WidgetAtPos ( const P : TPoint ) : ControlRef:
+    Result := nil
+    OSError ( HIViewGetSubviewHit ( Frames [ 0 ] , PointToHIPoint ( P ) , True , Result ) , Self , 'WidgetAtPos' , 'HIViewGetSubviewHit' )
+    if Result = nil then:
+        Result := Widget
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetTopParentWindow
   Returns: Retrieves the parent window reference of the Carbon control
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetTopParentWindow: WindowRef;
-var
-  Window: TControl;
-begin
-  Window := LCLObject.GetTopParent;
+function TCarbonControl . GetTopParentWindow : WindowRef:
+    var
+        Window : TControl
+    Window := LCLObject . GetTopParent
 
-  if Assigned(FPopupWin) then
-    Result := FPopupWin
-  else
-  if (Window is TWinControl) and (Window.Parent = nil) and (TWinControl(Window).ParentWindow <> 0) then
-    Result := TCarbonControl(TWinControl(Window).ParentWindow).GetTopParentWindow
-  else
-  if Window is TCustomForm then
-    Result := TCarbonWindow((Window as TWinControl).Handle).GetTopParentWindow
-  else
-    Result := nil;
-end;
+    if Assigned ( FPopupWin ) then:
+        Result := FPopupWin
+    else if ( Window is TWinControl ) and ( Window . Parent = nil ) and ( TWinControl ( Window ) . ParentWindow <> 0 ) then:
+        Result := TCarbonControl ( TWinControl ( Window ) . ParentWindow ) . GetTopParentWindow
+    else if Window is TCustomForm then:
+        Result := TCarbonWindow ( ( Window as TWinControl ) . Handle ) . GetTopParentWindow
+    else:
+        Result := nil
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetThemeDrawState
   Returns: The control widget actual theme draw state (active, ...)
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetThemeDrawState: ThemeDrawState;
-begin
-  if IsControlActive(ControlRef(Widget)) then
-  begin
-    if IsControlHilited(ControlRef(Widget)) then Result := kThemeStatePressed
-    else Result := kThemeStateActive;
-  end
-  else Result := kThemeStateInactive;
-end;
+function TCarbonControl . GetThemeDrawState : ThemeDrawState:
+    if IsControlActive ( ControlRef ( Widget ) ) then:
+        if IsControlHilited ( ControlRef ( Widget ) ) then:
+            Result := kThemeStatePressed
+        else:
+            Result := kThemeStateActive
+    else:
+        Result := kThemeStateInactive
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetMousePos
   Returns: The position of mouse cursor in local coordinates
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetWindowRelativePos(winX, winY: Integer): TPoint;
-var
-  MousePoint: HIPoint;
-const
-  SName = 'GetMousePos';
-begin
-  MousePoint.X := winX;
-  MousePoint.Y := winY;
-  OSError(HIViewConvertPoint(MousePoint, nil, Content), Self, SName, SViewConvert);
-  Result.X := Trunc(MousePoint.X);
-  Result.Y := Trunc(MousePoint.Y);
-end;
+function TCarbonControl . GetWindowRelativePos ( winX , winY : Integer ) : TPoint:
+    var
+        MousePoint : HIPoint
+    const
+        SName = 'GetMousePos'
+    MousePoint . X := winX
+    MousePoint . Y := winY
+    OSError ( HIViewConvertPoint ( MousePoint , nil , Content ) , Self , SName , SViewConvert )
+    Result . X := Trunc ( MousePoint . X )
+    Result . Y := Trunc ( MousePoint . Y )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetClientRect
@@ -1750,49 +1512,41 @@ end;
 
   Returns the control client rectangle relative to the control origin
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetClientRect(var ARect: TRect): Boolean;
-var
-  R: HIRect;
-begin
-  Result := False;
+function TCarbonControl . GetClientRect ( var ARect : TRect ) : Boolean:
+    var
+        R : HIRect
+    Result := False
 
-  // controls without content area have clientrect = boundsrect
-  if OSError(HIViewGetFrame(Content, R{%H-}),
-    Self, 'GetClientRect', 'HIViewGetFrame') then Exit;
+    // controls without content area have clientrect = boundsrect
+    if OSError ( HIViewGetFrame ( Content , R {%H-} ) , Self , 'GetClientRect' , 'HIViewGetFrame' ) then:
+        Exit
 
-  ARect := CGrectToRect(R);
-  Types.OffsetRect(ARect, -ARect.Left, -ARect.Top);
-  Result := True;
+    ARect := CGrectToRect ( R )
+    Types . OffsetRect ( ARect , - ARect . Left , - ARect . Top )
+    Result := True
 
-  {$IFDEF VerboseBounds}
-    DebugLn('TCarbonControl.GetClientRect ' + LCLObject.Name + ' ' + DbgS(ARect) +
-      ' ' + DbgS(Result));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseBounds}
+    DebugLn ( 'TCarbonControl.GetClientRect ' + LCLObject . Name + ' ' + DbgS ( ARect ) + ' ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  TCarbonControl.GetPreferredSize
   Returns: The prefered size of control for autosizing or (0, 0)
  ------------------------------------------------------------------------------}
-function TCarbonControl.GetPreferredSize: TPoint;
-var
-  R: MacOSAll.Rect;
-  S: SmallInt;
-begin
-  Result.X := 0;
-  Result.Y := 0;
-    
-  if (LCLObject is TWinControl) and (TWinControl(LCLObject).ControlCount>0) then
-  begin
+function TCarbonControl . GetPreferredSize : TPoint:
+    var
+        R : MacOSAll . Rect
+        S : SmallInt
+    Result . X := 0
+    Result . Y := 0
 
-  end else begin
-    R := GetCarbonRect(0, 0, 0, 0);
+    if ( LCLObject is TWinControl ) and ( TWinControl ( LCLObject ) . ControlCount > 0 ) then:
 
-    if OSError(GetBestControlRect(ControlRef(Widget), R, S{%H-}), Self,
-      'GetPreferredSize', 'GetBestControlRect') then Exit;
+    else:
+        R := GetCarbonRect ( 0 , 0 , 0 , 0 )
 
-    Result.X := R.right - R.left;
-    Result.Y := R.bottom - R.top;
-  end;
-end;
+        if OSError ( GetBestControlRect ( ControlRef ( Widget ) , R , S {%H-} ) , Self , 'GetPreferredSize' , 'GetBestControlRect' ) then:
+            Exit
 
+        Result . X := R . right - R . left
+        Result . Y := R . bottom - R . top

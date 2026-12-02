@@ -20,29 +20,23 @@
 
   Author: Mattias Gaertner
 }
-unit SimpleUnit1;
+unit SimpleUnit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
-  
+uses Classes , SysUtils
+
 type
-  TMyClass = class(TObject)
-  end;
+    TMyClass = class ( TObject ):
 
 implementation
 
-procedure DoSomething;
-begin
-  with TmyClass(nil) do
-  if True then
-  begin
-    classname
-  end;
-end;
+procedure DoSomething:
+    with TmyClass ( nil ) do:
+        if True then:
+            classname
 
 end.
-

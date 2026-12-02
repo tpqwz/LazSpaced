@@ -1,34 +1,29 @@
-unit UnusedUnits1; 
+unit UnusedUnits1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
 
-  { TMyClass }
+    { TMyClass }
 
-  TMyClass = class(TComponent)
-  public
-    constructor Create(AOwner: TComponent); override;
-  end;
+    TMyClass = class ( TComponent ):
+        public
+        constructor Create ( AOwner : TComponent ); override;
 
 implementation
 
 { TMyClass }
 
-constructor TMyClass.Create(AOwner: TComponent);
-var
-  i: Integer;
-begin
-  inherited Create(AOwner);
-  for i:=1 to 3 do begin
-    WriteLn('TMyClass.Create ',i);
-  end;
-end;
+constructor TMyClass . Create ( AOwner : TComponent ):
+    var
+        i : Integer
+    inherited Create ( AOwner )
+    for i := 1 to 3 do:
+        WriteLn ( 'TMyClass.Create ' , i )
 
 end.
-

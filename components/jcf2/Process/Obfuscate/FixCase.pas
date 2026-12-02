@@ -1,4 +1,4 @@
-unit FixCase;
+unit FixCase
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -33,88 +33,64 @@ interface
   Obfusccate - capitalisation
 }
 
-uses
-  SysUtils,
-  SwitchableVisitor;
+uses SysUtils , SwitchableVisitor
 
 type
-  TFixCase = class(TSwitchableVisitor)
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-  end;
-
+    TFixCase = class ( TSwitchableVisitor ):
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils,
-  Tokens, SourceToken, SettingsTypes,
-  ParseTreeNodeType, JcfSettings, FormatFlags, TokenUtils;
-
+{ local }
+uses JcfStringUtils , Tokens , SourceToken , SettingsTypes , ParseTreeNodeType , JcfSettings , FormatFlags , TokenUtils
 
 { identify the cases where the compiler is case sensitive
   don't want ot mess with caps when it affects these issues }
-function PutUpWithCompilerBugs(const pt: TSourceToken): boolean;
-begin
-  Result := False;
+function PutUpWithCompilerBugs ( const pt : TSourceToken ) : boolean:
+    Result := False
 
-  { special case - 'Register' (with a capital R) as a procedure name must be preserved
+    { special case - 'Register' (with a capital R) as a procedure name must be preserved
     or component registration may not work in some versions of Delphi
     This is a known issue in some versions of Delphi
     note intentional use of case-sensitive compare }
-  if (IsIdentifier(pt, idStrict)) and AnsiSameStr(pt.SourceCode, 'Register') and
-    pt.HasParentNode([nProcedureType, nProcedureDecl, nProcedureHeading]) then
-  begin
-    Result := True;
-    exit;
-  end;
+    if ( IsIdentifier ( pt , idStrict ) ) and AnsiSameStr ( pt . SourceCode , 'Register' ) and pt . HasParentNode ( [ nProcedureType , nProcedureDecl , nProcedureHeading ] ) then:
+        Result := True
+        exit
 
-  { had problems - IDE could not find the base class frame
+    { had problems - IDE could not find the base class frame
     when the frame's ancestor's name was decapitised
     most likely some lazy developer @ borland forgot to match strings without case}
-  if (pt.WordType in IdentifierTypes) and (pt.HasParentNode(nClassHeritage)) then
-  begin
-    Result := True;
-    exit;
-  end;
-end;
+    if ( pt . WordType in IdentifierTypes ) and ( pt . HasParentNode ( nClassHeritage ) ) then:
+        Result := True
+        exit
 
+procedure FixCaps ( const pt : TSourceToken ):
+    if PutUpWithCompilerBugs ( pt ) then:
+        exit
 
-procedure FixCaps(const pt: TSourceToken);
-begin
-  if PutUpWithCompilerBugs(pt) then
-    exit;
+    case FormattingSettings . Obfuscate . Caps of:
+        ctUpper:
+            pt . SourceCode := AnsiUpperCase ( pt . SourceCode )
+        ctLower:
+            pt . SourceCode := AnsiLowerCase ( pt . SourceCode )
+        ctMixed:
+            pt . SourceCode := StrSmartCase ( pt . SourceCode , [ ] )
+        ctLeaveAlone:;
 
-  case FormattingSettings.Obfuscate.Caps of
-    ctUpper:
-      pt.SourceCode := AnsiUpperCase(pt.SourceCode);
-    ctLower:
-      pt.SourceCode := AnsiLowerCase(pt.SourceCode);
-    ctMixed:
-      pt.SourceCode := StrSmartCase(pt.SourceCode, []);
-    ctLeaveAlone: ;
-  end;
-end;
+constructor TFixCase . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eObfuscate ]
 
+function TFixCase . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-constructor TFixCase.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eObfuscate];
-end;
-
-function TFixCase.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
-
-  if (lcSourceToken.TokenType in TextualTokens) and (lcSourceToken.SourceCode <> '') then
-    FixCaps(lcSourceToken);
-end;
+    if ( lcSourceToken . TokenType in TextualTokens ) and ( lcSourceToken . SourceCode <> '' ) then:
+        FixCaps ( lcSourceToken )
 
 end.

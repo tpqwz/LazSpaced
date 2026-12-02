@@ -2,24 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit lazfpreportdesign;
+unit lazfpreportdesign
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  fpreportdesignreportdata, fpreportdrawruler, fpreportdesignctrl, fpreportdesignobjectlist, frafpreportcsvdata, 
-  frafpreportdbfdata, frafpreportjsondata, frafpreportdata, fraReportObjectInspector, frafpreportsqldbdata, 
-  frmfpreportalignelements, frmconfigreportdata, frmfpreportdataconnectioneditor, frmfpreportdesignermain, frmfpreportimageedit, 
-  frmfpreportmemoedit, frmfpreportpreviewdata, frmfpreportproperties, frmfpreportshapeedit, frmfpreportvariables, 
-  frmfprdresizeelements, regfpdesigner, FPReportDesigner, frmlazreportimportlog, LazarusPackageIntf;
+uses fpreportdesignreportdata , fpreportdrawruler , fpreportdesignctrl , fpreportdesignobjectlist , frafpreportcsvdata , frafpreportdbfdata , frafpreportjsondata , frafpreportdata , fraReportObjectInspector , frafpreportsqldbdata , frmfpreportalignelements , frmconfigreportdata , frmfpreportdataconnectioneditor , frmfpreportdesignermain , frmfpreportimageedit , frmfpreportmemoedit , frmfpreportpreviewdata , frmfpreportproperties , frmfpreportshapeedit , frmfpreportvariables , frmfprdresizeelements , regfpdesigner , FPReportDesigner , frmlazreportimportlog , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('lazfpreportdesign', @Register);
+RegisterPackage ( 'lazfpreportdesign' , @ Register )
 end.

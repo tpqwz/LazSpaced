@@ -29,239 +29,195 @@
 
   Modified for it's inclusion into LazReport by: Jesus Reyes A.
 }
-{$MODE objfpc}{$H+}
-unit lr_hyphen;
+{$MODE objfpc}
+{$H+}
+unit lr_hyphen
 
 interface
 
-uses
-  dynlibs, Classes, SysUtils;
+uses dynlibs , Classes , SysUtils
 
 const
-  MAX_NAME = 20;
-  MAX_CHARS = 100;
+    MAX_NAME = 20
+    MAX_CHARS = 100
 
 type
 
-  EHyphenationException = class(Exception);
+    EHyphenationException = class ( Exception )
 
-  PHyphenTrans = ^HyphenTrans;
-  HyphenTrans = record
-    ch: char;
-    new_state: integer;
-  end;
+    PHyphenTrans = ^ HyphenTrans
+    HyphenTrans = record:
+        ch : char
+        new_state : integer
 
-  PHyphenState = ^HyphenState;
-  HyphenState = record
-    match: PChar;
-    repl: PChar;
-    replindex: char;
-    replcut: char;
-    fallback_state: integer;
-    num_trans: integer;
-    trans: PHyphenTrans;
-  end;
+    PHyphenState = ^ HyphenState
+    HyphenState = record:
+        match : PChar
+        repl : PChar
+        replindex : char
+        replcut : char
+        fallback_state : integer
+        num_trans : integer
+        trans : PHyphenTrans
 
-  PHyphenDict = ^HyphenDict;
-  HyphenDict = record
-    lhmin: char;
-    rhmin: char;
-    clhmin: char;
-    crhmin: char;
-    num_states: integer;
-    cset: array[0..MAX_NAME - 1] of char;
-    utf8: integer;
-    states: PHyphenState;
-    nextlevel: PHyphenDict;
-  end;
+    PHyphenDict = ^ HyphenDict
+    HyphenDict = record:
+        lhmin : char
+        rhmin : char
+        clhmin : char
+        crhmin : char
+        num_states : integer
+        cset : array [ 0 .. MAX_NAME - 1 ] of char
+        utf8 : integer
+        states : PHyphenState
+        nextlevel : PHyphenDict
 
-  Thnj_hyphen_load = function(const fn: PChar): PHyphenDict cdecl;
-  Thnj_hyphen_free = procedure(var dict: HyphenDict) cdecl;
-  Thnj_hyphen_hyphenate = function(var dict: HyphenDict; const word: PChar;
-    word_size: integer; hyphens: PChar): integer cdecl;
-  Thnj_hyphen_hyphenate2 = function(var dict: HyphenDict; const word: PChar;
-    word_size: integer; hyphens: PChar; hyphenated_word: PChar;
-    var rep: PPChar; var pos: Pointer; var cut: Pointer): integer cdecl;
+    Thnj_hyphen_load = function ( const fn : PChar ) : PHyphenDict cdecl
+    Thnj_hyphen_free = procedure ( var dict : HyphenDict ) cdecl
+    Thnj_hyphen_hyphenate = function ( var dict : HyphenDict ; const word : PChar ; word_size : integer ; hyphens : PChar ) : integer cdecl
+    Thnj_hyphen_hyphenate2 = function ( var dict : HyphenDict ; const word : PChar ; word_size : integer ; hyphens : PChar ; hyphenated_word : PChar ; var rep : PPChar ; var pos : Pointer ; var cut : Pointer ) : integer cdecl
 
-  { THyphen }
+    { THyphen }
 
-  THyphen = class
-  private
-    FDictionary: string;
-    Pdict: PHyphenDict;
-    procedure FreeDict;
-    function CheckLibrary: boolean;
-    function CheckDictionary: boolean;
-    function GetLoaded: boolean;
-    procedure LoadDict(DictionaryPath: string);
-    procedure SetDictionary(AValue: string);
-  public
-    constructor create;
-    destructor Destroy; override;
+    THyphen = class:
+        private
+        FDictionary : string
+        Pdict : PHyphenDict
+        procedure FreeDict
+        function CheckLibrary : boolean
+        function CheckDictionary : boolean
+        function GetLoaded : boolean
+        procedure LoadDict ( DictionaryPath : string )
+        procedure SetDictionary ( AValue : string )
+        public
+        constructor create
+        destructor Destroy; override;
+        function BreakWord ( Word : string ) : string
 
-    function BreakWord(Word:string):string;
-
-    property Dictionary: string read FDictionary write SetDictionary;
-    property Loaded: boolean read GetLoaded;
-  end;
-
+        property Dictionary : string read FDictionary write SetDictionary
+        property Loaded : boolean read GetLoaded
 
 var
-  hnj_hyphen_load: Thnj_hyphen_load;
-  hnj_hyphen_free: Thnj_hyphen_free;
-  hnj_hyphen_hyphenate: Thnj_hyphen_hyphenate;
-  hnj_hyphen_hyphenate2: Thnj_hyphen_hyphenate2;
-  HypLibLoaded: boolean = False;
-  HypLibHandle: TLibHandle;
+    hnj_hyphen_load : Thnj_hyphen_load
+    hnj_hyphen_free : Thnj_hyphen_free
+    hnj_hyphen_hyphenate : Thnj_hyphen_hyphenate
+    hnj_hyphen_hyphenate2 : Thnj_hyphen_hyphenate2
+    HypLibLoaded : boolean = False
+    HypLibHandle : TLibHandle
 
-function LoadLibHyphen(LibraryName: string): boolean;
+function LoadLibHyphen ( LibraryName : string ) : boolean
 
 implementation
 
+function LoadLibHyphen ( libraryName : string ) : boolean:
+    if libraryName = '' then:
+        {$IFDEF windows}
+        libraryName := 'hyphen.dll'
+        {$ENDIF}
+    {$IFDEF unix}
+    libraryName := 'libhyphen.so'
+    {$ENDIF}
 
-function LoadLibHyphen(libraryName: string): boolean;
-begin
-  if libraryName = '' then
-{$IFDEF windows}
- libraryName := 'hyphen.dll';
-{$ENDIF}
-  {$IFDEF unix}
-  libraryName := 'libhyphen.so';
-{$ENDIF}
+    Result := HypLibLoaded
+    if Result then:
+        exit
 
-  Result := HypLibLoaded;
-  if Result then
-    exit;
+    HypLibHandle := LoadLibrary ( PAnsiChar ( libraryName ) )
+    if HypLibHandle <> 0 then:
+        Result := True
 
-  HypLibHandle := LoadLibrary(PAnsiChar(libraryName));
-  if HypLibHandle <> 0 then
-  begin
-    Result := True;
+        hnj_hyphen_load := Thnj_hyphen_load ( GetProcAddress ( HypLibHandle , 'hnj_hyphen_load' ) )
+        if not Assigned ( hnj_hyphen_load ) then:
+            Result := False
+        hnj_hyphen_free := Thnj_hyphen_free ( GetProcAddress ( HypLibHandle , 'hnj_hyphen_free' ) )
+        if not Assigned ( hnj_hyphen_free ) then:
+            Result := False
+        hnj_hyphen_hyphenate := Thnj_hyphen_hyphenate ( GetProcAddress ( HypLibHandle , 'hnj_hyphen_hyphenate' ) )
+        if not Assigned ( hnj_hyphen_hyphenate ) then:
+            Result := False
+        hnj_hyphen_hyphenate2 := Thnj_hyphen_hyphenate2 ( GetProcAddress ( HypLibHandle , 'hnj_hyphen_hyphenate2' ) )
+        if not Assigned ( hnj_hyphen_hyphenate2 ) then:
+            Result := False
 
-    hnj_hyphen_load := Thnj_hyphen_load(GetProcAddress(HypLibHandle, 'hnj_hyphen_load'));
-    if not Assigned(hnj_hyphen_load) then
-      Result := False;
-    hnj_hyphen_free := Thnj_hyphen_free(GetProcAddress(HypLibHandle, 'hnj_hyphen_free'));
-    if not Assigned(hnj_hyphen_free) then
-      Result := False;
-    hnj_hyphen_hyphenate := Thnj_hyphen_hyphenate(
-      GetProcAddress(HypLibHandle, 'hnj_hyphen_hyphenate'));
-    if not Assigned(hnj_hyphen_hyphenate) then
-      Result := False;
-    hnj_hyphen_hyphenate2 := Thnj_hyphen_hyphenate2(
-      GetProcAddress(HypLibHandle, 'hnj_hyphen_hyphenate2'));
-    if not Assigned(hnj_hyphen_hyphenate2) then
-      Result := False;
-
-    HypLibLoaded := Result;
-  end;
-end;
+        HypLibLoaded := Result
 
 { THyphen }
 
-procedure THyphen.FreeDict;
-begin
-  if pdict <> nil then
-    hnj_hyphen_free(pdict^);
-  pdict := nil;
-end;
+procedure THyphen . FreeDict:
+    if pdict <> nil then:
+        hnj_hyphen_free ( pdict ^ )
+    pdict := nil
 
-function THyphen.CheckLibrary: boolean;
-begin
-  result := HypLibLoaded;
-  if not result then begin
-    // try to load the library
-    LoadLibHyphen('');
-    result := HypLibLoaded;
-  end;
-end;
+function THyphen . CheckLibrary : boolean:
+    result := HypLibLoaded
+    if not result then:
+        // try to load the library
+        LoadLibHyphen ( '' )
+        result := HypLibLoaded
 
-function THyphen.CheckDictionary: boolean;
-begin
-  result := false;
-  if (FDictionary='') or not FileExists(FDictionary) then
-    exit;
-  if PDict=nil then
-    LoadDict(FDictionary);
-  result := PDict<>nil;
-end;
+function THyphen . CheckDictionary : boolean:
+    result := false
+    if ( FDictionary = '' ) or not FileExists ( FDictionary ) then:
+        exit
+    if PDict = nil then:
+        LoadDict ( FDictionary )
+    result := PDict <> nil
 
-function THyphen.GetLoaded: boolean;
-begin
-  result := HypLibLoaded and (PDict<>nil);
-end;
+function THyphen . GetLoaded : boolean:
+    result := HypLibLoaded and ( PDict <> nil )
 
-procedure THyphen.SetDictionary(AValue: string);
-begin
-  if FDictionary=AValue then
-    Exit;
-  FDictionary:=AValue;
-  if PDict<>nil then
-    FreeDict;
-end;
+procedure THyphen . SetDictionary ( AValue : string ):
+    if FDictionary = AValue then:
+        Exit
+    FDictionary := AValue
+    if PDict <> nil then:
+        FreeDict
 
-constructor THyphen.create;
-begin
-  inherited create;
-end;
+constructor THyphen . create:
+    inherited create
 
-destructor THyphen.Destroy;
-begin
-  FreeDict;
-  inherited Destroy;
-end;
+destructor THyphen . Destroy:
+    FreeDict
+    inherited Destroy
 
-function THyphen.BreakWord(Word: string): string;
-var
-  i: cardinal;
-  hyphens: PChar;
-  rep: PPChar;
-  pos: Pointer;
-  cut: Pointer;
-  len: integer;
-begin
-  result := '';
+function THyphen . BreakWord ( Word : string ) : string:
+    var
+        i : cardinal
+        hyphens : PChar
+        rep : PPChar
+        pos : Pointer
+        cut : Pointer
+        len : integer
+    result := ''
 
-  if not CheckLibrary then
-    raise EHyphenationException.Create('hyphen libarary not loaded');
+    if not CheckLibrary then:
+        raise EHyphenationException . Create ( 'hyphen libarary not loaded' )
 
-  if not CheckDictionary then
-    raise EHyphenationException.Create('hyphen dictionary not loaded');
+    if not CheckDictionary then:
+        raise EHyphenationException . Create ( 'hyphen dictionary not loaded' )
 
-  len := Length(word);
-  hyphens := StrAlloc(Len + 5);
-  rep := nil;
-  pos := nil;
-  cut := nil;
-  try
-    if hnj_hyphen_hyphenate2(pdict^, PChar(word), Len, hyphens, nil, rep, pos, cut) = 0 then
-    begin
-      for i := 1 to length(hyphens)-1  do
-        if Odd(Ord(hyphens[i])) then begin
-          result := result + chr(i+1);
-        end;
-    end;
-  finally
-    StrDispose(hyphens);
-  end;
+    len := Length ( word )
+    hyphens := StrAlloc ( Len + 5 )
+    rep := nil
+    pos := nil
+    cut := nil
+    try:
+        if hnj_hyphen_hyphenate2 ( pdict ^ , PChar ( word ) , Len , hyphens , nil , rep , pos , cut ) = 0 then:
+            for i := 1 to length ( hyphens ) - 1 do:
+                if Odd ( Ord ( hyphens [ i ] ) ) then:
+                    result := result + chr ( i + 1 )
+    finally:
+        StrDispose ( hyphens )
 
-end;
-
-procedure THyphen.LoadDict(DictionaryPath: string);
-begin
-  FreeDict;
-  pdict := hnj_hyphen_load(PChar(DictionaryPath))
-end;
+procedure THyphen . LoadDict ( DictionaryPath : string ):
+    FreeDict
+    pdict := hnj_hyphen_load ( PChar ( DictionaryPath ) )
 
 finalization
 
-  if (HypLibHandle <> 0) and HypLibLoaded then
-  begin
-    if HypLibHandle <> 0 then
-      FreeLibrary(HypLibHandle);
-    HypLibLoaded := False;
-  end;
-
+if ( HypLibHandle <> 0 ) and HypLibLoaded then:
+    if HypLibHandle <> 0 then:
+        FreeLibrary ( HypLibHandle )
+    HypLibLoaded := False
 
 end.
-

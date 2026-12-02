@@ -14,765 +14,629 @@
 
   - all functions are thread safe unless explicitely stated
 }
-unit LazUTF8;
+unit LazUTF8
 
-{$mode objfpc}{$H+}{$inline on}
+{$mode objfpc}
+{$H+}
+{$inline on}
 
 {$i lazutils_defines.inc}
 
 interface
 
-uses
-  {$ifdef unix}
-  // WideCompare* functions on Unix requires this. Must be used although it pulls in clib.
-  cwstring,
-  {$endif}
-  {$IFDEF UTF8_RTL}
-  FPCAdds,
-  {$ENDIF}
-  {$ifdef windows}
-  Windows,
-  {$endif}
-  Classes, SysUtils, StrUtils;
+// WideCompare* functions on Unix requires this. Must be used although it pulls in clib.
+uses {$ifdef unix} cwstring , {$endif} {$IFDEF UTF8_RTL} FPCAdds , {$ENDIF} {$ifdef windows} Windows , {$endif} Classes , SysUtils , StrUtils
 
 // AnsiToUTF8 and UTF8ToAnsi need a widestring manager under Linux, BSD, MacOSX
 // but normally these OS use UTF-8 as system encoding so the widestringmanager
 // is not needed.
-function NeedRTLAnsi: boolean;// true if system encoding is not UTF-8
-procedure SetNeedRTLAnsi(NewValue: boolean);
+function NeedRTLAnsi : boolean
+// true if system encoding is not UTF-8
+procedure SetNeedRTLAnsi ( NewValue : boolean )
 
 // UTF8ToSys works like UTF8ToAnsi but more independent of widestringmanager
-function UTF8ToSys(const s: string): string; overload; {$IFDEF UTF8_RTL}inline;{$ENDIF}
-function UTF8ToSys(const AFormatSettings: TFormatSettings): TFormatSettings; overload; {$IFDEF UTF8_RTL}inline;{$ENDIF}
-
+function UTF8ToSys ( const s : string ) : string; overload; {$IFDEF UTF8_RTL} inline; {$ENDIF}
 // SysToUTF8 works like AnsiToUTF8 but more independent of widestringmanager
-function SysToUTF8(const s: string): string; overload; {$IFDEF UTF8_RTL}inline;{$ENDIF}
-function SysToUTF8(const AFormatSettings: TFormatSettings): TFormatSettings; overload;
-
+function UTF8ToSys ( const AFormatSettings : TFormatSettings ) : TFormatSettings; overload; {$IFDEF UTF8_RTL} inline; {$ENDIF}
+function SysToUTF8 ( const s : string ) : string; overload; {$IFDEF UTF8_RTL} inline; {$ENDIF}
 // converts OEM encoded string to UTF8 (used with some Windows specific functions)
-function ConsoleToUTF8(const s: string): string; {$IFDEF UTF8_RTL}inline;{$ENDIF}
+function SysToUTF8 ( const AFormatSettings : TFormatSettings ) : TFormatSettings; overload;
 // converts UTF8 string to console encoding (used by Write, WriteLn)
-function UTF8ToConsole(const s: string): string; {$IFDEF UTF8_RTL}inline;{$ENDIF}
-
+function ConsoleToUTF8 ( const s : string ) : string; {$IFDEF UTF8_RTL} inline; {$ENDIF}
 // for all Windows supporting 8bit codepages (e.g. not WinCE)
 // converts string in Windows code page to UTF8 (used with some Windows specific functions)
-function WinCPToUTF8(const s: string): string; {$ifdef WinCe}inline;{$endif}
+function UTF8ToConsole ( const s : string ) : string; {$IFDEF UTF8_RTL} inline; {$ENDIF}
 // converts UTF8 string to Windows code page encoding (used by Write, WriteLn)
-function UTF8ToWinCP(const s: string): string; {$ifdef WinCe}inline;{$endif}
-
-function ParamStrUTF8(Param: Integer): string;
+function WinCPToUTF8 ( const s : string ) : string; {$ifdef WinCe} inline; {$endif}
+function UTF8ToWinCP ( const s : string ) : string; {$ifdef WinCe} inline; {$endif}
+function ParamStrUTF8 ( Param : Integer ) : string
 
 {$ifdef windows}
-procedure GetFormatSettingsUTF8;
-procedure GetLocaleFormatSettingsUTF8(LCID: Integer; var aFormatSettings: TFormatSettings);
+procedure GetFormatSettingsUTF8
+procedure GetLocaleFormatSettingsUTF8 ( LCID : Integer ; var aFormatSettings : TFormatSettings )
 {$endif}
 
-Function GetEnvironmentVariableCountUTF8: Integer; inline;
-function GetEnvironmentStringUTF8(Index: Integer): string; inline;
-function GetEnvironmentVariableUTF8(const EnvVar: string): String;
-function SysErrorMessageUTF8(ErrorCode: Integer): String;
+Function GetEnvironmentVariableCountUTF8 : Integer; inline;
+function GetEnvironmentStringUTF8 ( Index : Integer ) : string; inline;
+function GetEnvironmentVariableUTF8 ( const EnvVar : string ) : String
+function SysErrorMessageUTF8 ( ErrorCode : Integer ) : String
 
 // Returns the size of one codepoint in bytes.
-function UTF8CodepointSize(p: PChar): integer; inline;
-function UTF8CharacterLength(p: PChar): integer; deprecated 'Use UTF8CodepointSize instead.';
+function UTF8CodepointSize ( p : PChar ) : integer; inline;
 // Fast version of UTF8CodepointSize. Assumes the UTF-8 codepoint is valid.
-function UTF8CodepointSizeFast(p: PChar): integer; inline;
-
-function UTF8Length(const s: string): PtrInt; inline;
-function UTF8Length(p: PChar; ByteCount: PtrInt): PtrInt;
+function UTF8CharacterLength ( p : PChar ) : integer; deprecated 'Use UTF8CodepointSize instead.';
+function UTF8CodepointSizeFast ( p : PChar ) : integer; inline;
+function UTF8Length ( const s : string ) : PtrInt; inline;
+function UTF8Length ( p : PChar ; ByteCount : PtrInt ) : PtrInt
 // Fast versions of UTF8Length. They assume the UTF-8 data is valid.
-function UTF8LengthFast(const s: string): PtrInt; inline;
-function UTF8LengthFast(p: PChar; ByteCount: PtrInt): PtrInt;
+function UTF8LengthFast ( const s : string ) : PtrInt; inline;
+function UTF8LengthFast ( p : PChar ; ByteCount : PtrInt ) : PtrInt
 
-function UTF8CodepointCount(const s: string): SizeInt; inline;
-function UTF8CodepointCount(p: PChar; ByteCount: SizeInt): SizeInt;
+function UTF8CodepointCount ( const s : string ) : SizeInt; inline;
+function UTF8CodepointCount ( p : PChar ; ByteCount : SizeInt ) : SizeInt
 
 // Functions dealing with unicode number U+xxx.
-function UTF8CodepointToUnicode(p: PChar; out CodepointLen: integer): Cardinal;
-function UTF8CharacterToUnicode(p: PChar; out CharLen: integer): Cardinal; deprecated 'Use UTF8CodepointToUnicode instead.';
-function UnicodeToUTF8(CodePoint: cardinal): string; // UTF32 to UTF8
-function UnicodeToUTF8(CodePoint: cardinal; Buf: PChar): integer; // UTF32 to UTF8
-function UnicodeToUTF8SkipErrors(CodePoint: cardinal; Buf: PChar): integer; inline; // UTF32 to UTF8
-function UnicodeToUTF8Inline(CodePoint: cardinal; Buf: PChar): integer; inline; // UTF32 to UTF8
-function UTF8ToDoubleByteString(const s: string): string;
-function UTF8ToDoubleByte(UTF8Str: PChar; Len: PtrInt; DBStr: PByte): PtrInt;
-function UTF8FindNearestCharStart(UTF8Str: PChar; Len: SizeInt;
-                                  BytePos: SizeInt): SizeInt;
-function Utf8TryFindCodepointStart(AString: PChar; var CurPos: PChar; out CodepointLen: Integer): Boolean;
-function Utf8TryFindCodepointStart(const AString: String; var Index: Integer; out CharLen: Integer): Boolean;
+function UTF8CodepointToUnicode ( p : PChar ; out CodepointLen : integer ) : Cardinal
+function UTF8CharacterToUnicode ( p : PChar ; out CharLen : integer ) : Cardinal; deprecated 'Use UTF8CodepointToUnicode instead.';
+function UnicodeToUTF8 ( CodePoint : cardinal ) : string
+// UTF32 to UTF8
+function UnicodeToUTF8 ( CodePoint : cardinal ; Buf : PChar ) : integer
+// UTF32 to UTF8
+// UTF32 to UTF8
+function UnicodeToUTF8SkipErrors ( CodePoint : cardinal ; Buf : PChar ) : integer; inline;
+// UTF32 to UTF8
+function UnicodeToUTF8Inline ( CodePoint : cardinal ; Buf : PChar ) : integer; inline;
+function UTF8ToDoubleByteString ( const s : string ) : string
+function UTF8ToDoubleByte ( UTF8Str : PChar ; Len : PtrInt ; DBStr : PByte ) : PtrInt
+function UTF8FindNearestCharStart ( UTF8Str : PChar ; Len : SizeInt ; BytePos : SizeInt ) : SizeInt
+function Utf8TryFindCodepointStart ( AString : PChar ; var CurPos : PChar ; out CodepointLen : Integer ) : Boolean
+function Utf8TryFindCodepointStart ( const AString : String ; var Index : Integer ; out CharLen : Integer ) : Boolean
 // find the n-th UTF8 codepoint, ignoring BIDI
-function UTF8CodepointStart(UTF8Str: PChar; Len, CodepointIndex: PtrInt): PChar;
-function UTF8CharStart(UTF8Str: PChar; Len, CharIndex: PtrInt): PChar; deprecated 'Use UTF8CodepointStart instead.';
+function UTF8CodepointStart ( UTF8Str : PChar ; Len , CodepointIndex : PtrInt ) : PChar
 // find the byte index of the n-th UTF8 codepoint, ignoring BIDI (byte len of substr)
-function UTF8CodepointToByteIndex(UTF8Str: PChar; Len, CodepointIndex: PtrInt): PtrInt;
-function UTF8CharToByteIndex(UTF8Str: PChar; Len, CharIndex: PtrInt): PtrInt; deprecated 'Use UTF8CodepointToByteIndex instead.';
-procedure UTF8FixBroken(P: PChar; ReplaceChar: char = #$20); overload;
-procedure UTF8FixBroken(var S: string; ReplaceChar: char = #$20);
-function UTF8CodepointStrictSize(P: PChar): integer;
-function UTF8CharacterStrictLength(P: PChar): integer; deprecated 'Use UTF8CodepointStrictSize instead.';
-function UTF8CStringToUTF8String(SourceStart: PChar; SourceLen: PtrInt) : string;
+function UTF8CharStart ( UTF8Str : PChar ; Len , CharIndex : PtrInt ) : PChar; deprecated 'Use UTF8CodepointStart instead.';
+function UTF8CodepointToByteIndex ( UTF8Str : PChar ; Len , CodepointIndex : PtrInt ) : PtrInt
+function UTF8CharToByteIndex ( UTF8Str : PChar ; Len , CharIndex : PtrInt ) : PtrInt; deprecated 'Use UTF8CodepointToByteIndex instead.';
+procedure UTF8FixBroken ( P : PChar ; ReplaceChar : char = #$20 ); overload;
+procedure UTF8FixBroken ( var S : string ; ReplaceChar : char = #$20 )
+function UTF8CodepointStrictSize ( P : PChar ) : integer
+function UTF8CharacterStrictLength ( P : PChar ) : integer; deprecated 'Use UTF8CodepointStrictSize instead.';
+function UTF8CStringToUTF8String ( SourceStart : PChar ; SourceLen : PtrInt ) : string
 
-function UTF8Pos(const SearchForText, SearchInText: string; StartPos: SizeInt = 1): PtrInt;
-function UTF8PosP(SearchForText: PChar; SearchForTextLen: SizeInt;
-  SearchInText: PChar; SearchInTextLen: SizeInt): PChar;
-function UTF8Copy(const s: string; StartCharIndex, CharCount: PtrInt): string;
-procedure UTF8Delete(var s: Utf8String; StartCharIndex, CharCount: PtrInt);
-procedure UTF8Delete(var s: String; StartCharIndex, CharCount: PtrInt);
-procedure UTF8Insert(const source: Utf8String; var s: Utf8String; StartCharIndex: PtrInt);
-procedure UTF8Insert(const source: String; var s: String; StartCharIndex: PtrInt);
-function UTF8StringReplace(const S, OldPattern, NewPattern: String;
-  Flags: TReplaceFlags; const ALanguage: string=''): String; inline;
-function UTF8StringReplace(const S, OldPattern, NewPattern: String;
-  Flags: TReplaceFlags; out Count: Integer; const ALanguage: string=''): String;
+function UTF8Pos ( const SearchForText , SearchInText : string ; StartPos : SizeInt = 1 ) : PtrInt
+function UTF8PosP ( SearchForText : PChar ; SearchForTextLen : SizeInt ; SearchInText : PChar ; SearchInTextLen : SizeInt ) : PChar
+function UTF8Copy ( const s : string ; StartCharIndex , CharCount : PtrInt ) : string
+procedure UTF8Delete ( var s : Utf8String ; StartCharIndex , CharCount : PtrInt )
+procedure UTF8Delete ( var s : String ; StartCharIndex , CharCount : PtrInt )
+procedure UTF8Insert ( const source : Utf8String ; var s : Utf8String ; StartCharIndex : PtrInt )
+procedure UTF8Insert ( const source : String ; var s : String ; StartCharIndex : PtrInt )
+function UTF8StringReplace ( const S , OldPattern , NewPattern : String ; Flags : TReplaceFlags ; const ALanguage : string = '' ) : String; inline;
+function UTF8StringReplace ( const S , OldPattern , NewPattern : String ; Flags : TReplaceFlags ; out Count : Integer ; const ALanguage : string = '' ) : String
 
-function UTF8LowerCase(const AInStr: string; const ALanguage: string=''): string;
-function UTF8LowerString(const s: string): string; inline;
-function UTF8UpperCase(const AInStr: string; const ALanguage: string=''): string;
-function UTF8UpperString(const s: string): string; inline;
+function UTF8LowerCase ( const AInStr : string ; const ALanguage : string = '' ) : string
+function UTF8LowerString ( const s : string ) : string; inline;
+function UTF8UpperCase ( const AInStr : string ; const ALanguage : string = '' ) : string
 // Optimistic upper/lower case. Attempt ASCII only, but if non-ASCII is found, do UTF8
-function UTF8UpperCaseFast(const AText: String): String;
-function UTF8LowerCaseFast(const AText: String): String;
+function UTF8UpperString ( const s : string ) : string; inline;
+function UTF8UpperCaseFast ( const AText : String ) : String
+function UTF8LowerCaseFast ( const AText : String ) : String
 
-function UTF8SwapCase(const AInStr: string; const ALanguage: string=''): string;
+function UTF8SwapCase ( const AInStr : string ; const ALanguage : string = '' ) : string
 // Capitalize the first letter of every word
-function UTF8ProperCase(AInStr: string; const WordDelims: TSysCharSet): string;
-function FindInvalidUTF8Codepoint(p: PChar; Count: PtrInt; StopOnNonUTF8: Boolean = true): PtrInt;
-function FindInvalidUTF8Character(p: PChar; Count: PtrInt; StopOnNonUTF8: Boolean = true): PtrInt; deprecated 'Use FindInvalidUTF8Codepoint instead.';
-function UTF8StringOfChar(AUtf8Char: String; N: Integer): String;
-function UTF8AddChar(AUtf8Char: String; const S: String; N: Integer): String;
-function UTF8AddCharR(AUtf8Char: String; const S: String; N: Integer): String;
-function UTF8PadLeft(const S: String; const N: Integer; const AUtf8Char: String = #32): String; inline;
-function UTF8PadRight(const S: String; const N: Integer; const AUtf8Char: String = #32): String; inline;
-function UTF8PadCenter(const S: String; const N: Integer; const AUtf8Char: String = #32): String;
-function UTF8LeftStr(const AText: String; const ACount: Integer): String; inline;
-function UTF8RightStr(const AText: String; const ACount: Integer): String;
-function UTF8QuotedStr(const S, Quote: string): string;
+function UTF8ProperCase ( AInStr : string ; const WordDelims : TSysCharSet ) : string
+function FindInvalidUTF8Codepoint ( p : PChar ; Count : PtrInt ; StopOnNonUTF8 : Boolean = true ) : PtrInt
+function FindInvalidUTF8Character ( p : PChar ; Count : PtrInt ; StopOnNonUTF8 : Boolean = true ) : PtrInt; deprecated 'Use FindInvalidUTF8Codepoint instead.';
+function UTF8StringOfChar ( AUtf8Char : String ; N : Integer ) : String
+function UTF8AddChar ( AUtf8Char : String ; const S : String ; N : Integer ) : String
+function UTF8AddCharR ( AUtf8Char : String ; const S : String ; N : Integer ) : String
+function UTF8PadLeft ( const S : String ; const N : Integer ; const AUtf8Char : String = #32 ) : String; inline;
+function UTF8PadRight ( const S : String ; const N : Integer ; const AUtf8Char : String = #32 ) : String; inline;
+function UTF8PadCenter ( const S : String ; const N : Integer ; const AUtf8Char : String = #32 ) : String
+function UTF8LeftStr ( const AText : String ; const ACount : Integer ) : String; inline;
+function UTF8RightStr ( const AText : String ; const ACount : Integer ) : String
+function UTF8QuotedStr ( const S , Quote : string ) : string
 //Utf8 version of MidStr is just Utf8Copy with same parameters, so it is not implemented here
-function UTF8StartsText(const ASubText, AText: string): Boolean;
-function UTF8EndsText(const ASubText, AText: string): Boolean;
-function UTF8ReverseString(p: PChar; const ByteCount: LongInt): string;
-function UTF8ReverseString(const AText: string): string; inline;
-function UTF8RPos(const Substr, Source: string): PtrInt;
+function UTF8StartsText ( const ASubText , AText : string ) : Boolean
+function UTF8EndsText ( const ASubText , AText : string ) : Boolean
+function UTF8ReverseString ( p : PChar ; const ByteCount : LongInt ) : string
+function UTF8ReverseString ( const AText : string ) : string; inline;
+function UTF8RPos ( const Substr , Source : string ) : PtrInt
 
-function UTF8WrapText(S, BreakStr: string; BreakChars: TSysCharSet; MaxCol, Indent: integer): string; overload;
-function UTF8WrapText(S, BreakStr: string; BreakChars: TSysCharSet; MaxCol: integer): string; overload;
-function UTF8WrapText(S: string; MaxCol: integer): string; overload;
+function UTF8WrapText ( S , BreakStr : string ; BreakChars : TSysCharSet ; MaxCol , Indent : integer ) : string; overload;
+function UTF8WrapText ( S , BreakStr : string ; BreakChars : TSysCharSet ; MaxCol : integer ) : string; overload;
+function UTF8WrapText ( S : string ; MaxCol : integer ) : string; overload;
+function IsAscii ( S : string ) : Boolean
+// String has only ASCII characters.
+function IsPureAscii ( S : string ) : Boolean; inline;
+type
+    // the order of enum items is used in Utf8EscapeControlChars!
+    // two-digit decimal character code: "#13"
+    // two-digit hexadecimal character code: "#$0D"
+    // C-style character encoding: "\n" (if present, otherwise hex)
+    // C-style character encoding: "\0x0D"
+    // abbreviation of ASCII control characters in square brackets: "[CR]"
+    // percent encoding (control characters only): "%0D"
+    // user defined scheme
+    TEscapeMode = ( emPascal , emHexPascal , emC , emHexC , emAsciiControlNames , emPercent , emCustom )
+    TControlChars = #0 .. #31
+    TEscapedStrings = array [ TControlChars ] of string
+    PEscapedStrings = ^ TEscapedStrings
 
-function IsAscii(S: string): Boolean; // String has only ASCII characters.
-function IsPureAscii(S: string): Boolean; inline;
+function Utf8EscapeControlChars ( S : String ; EscapeMode : TEscapeMode = emPascal ; CustomStrings : PEscapedStrings = nil ; AMaxGrowFactor : Cardinal = 0 ) : String
 
 type
-  // the order of enum items is used in Utf8EscapeControlChars!
-  TEscapeMode = (
-    emPascal,            // two-digit decimal character code: "#13"
-    emHexPascal,         // two-digit hexadecimal character code: "#$0D"
-    emC,                 // C-style character encoding: "\n" (if present, otherwise hex)
-    emHexC,              // C-style character encoding: "\0x0D"
-    emAsciiControlNames, // abbreviation of ASCII control characters in square brackets: "[CR]"
-    emPercent,           // percent encoding (control characters only): "%0D"
-    emCustom             // user defined scheme
-  );
-  TControlChars = #0..#31;
-  TEscapedStrings = array[TControlChars] of string;
-  PEscapedStrings = ^TEscapedStrings;
-
-
-function Utf8EscapeControlChars(S: String; EscapeMode: TEscapeMode = emPascal; CustomStrings: PEscapedStrings = nil; AMaxGrowFactor: Cardinal = 0): String;
-
-type
-  TUTF8TrimFlag = (
-    u8tKeepStart,
-    u8tKeepEnd,
-    u8tKeepTabs,
-    u8tKeepLineBreaks,
-    u8tKeepNoBreakSpaces,
-    u8tKeepControlCodes // excluding tabs and line breaks
-    );
-  TUTF8TrimFlags = set of TUTF8TrimFlag;
-function UTF8Trim(const s: string; Flags: TUTF8TrimFlags = []): string;
+    // excluding tabs and line breaks
+    TUTF8TrimFlag = ( u8tKeepStart , u8tKeepEnd , u8tKeepTabs , u8tKeepLineBreaks , u8tKeepNoBreakSpaces , u8tKeepControlCodes )
+    TUTF8TrimFlags = set of TUTF8TrimFlag
+function UTF8Trim ( const s : string ; Flags : TUTF8TrimFlags = [ ] ) : string
 
 //compare functions
 
-function UTF8CompareStr(const S1, S2: string): PtrInt; inline;
-function UTF8CompareStrP(S1, S2: PChar): PtrInt;
-function UTF8CompareStr(S1: PChar; Count1: SizeInt; S2: PChar; Count2: SizeInt): PtrInt;
-function UTF8CompareText(const S1, S2: string): PtrInt;
-function UTF8CompareTextP(S1, S2: PChar): PtrInt;
+function UTF8CompareStr ( const S1 , S2 : string ) : PtrInt; inline;
+function UTF8CompareStrP ( S1 , S2 : PChar ) : PtrInt
+function UTF8CompareStr ( S1 : PChar ; Count1 : SizeInt ; S2 : PChar ; Count2 : SizeInt ) : PtrInt
+function UTF8CompareText ( const S1 , S2 : string ) : PtrInt
+function UTF8CompareTextP ( S1 , S2 : PChar ) : PtrInt
 
 type
 
-  { TStringListUTF8Fast }
+    { TStringListUTF8Fast }
 
-  // This list uses fast ASCII comparison functions when its data is pure ASCII.
-  // When data is Unicode, it switches to slower AnsiCompare.. functions.
-  // The switch is managed by setting "UseLocale" which should not be changed by user.
-  TStringListUTF8Fast = class(TStringList)
-  protected
-    procedure InsertItem(Index: Integer; const S: string; O: TObject); override;
-  public
-    constructor Create;
-  end;
+    // This list uses fast ASCII comparison functions when its data is pure ASCII.
+    // When data is Unicode, it switches to slower AnsiCompare.. functions.
+    // The switch is managed by setting "UseLocale" which should not be changed by user.
+    TStringListUTF8Fast = class ( TStringList ):
+        protected
+        procedure InsertItem ( Index : Integer ; const S : string ; O : TObject ); override;
+        public
+        constructor Create
 
-  TConvertResult = (trSuccess, trNullSrc, trNullDest, trDestExhausted,
-    trInvalidChar, trUnfinishedChar);
+    TConvertResult = ( trSuccess , trNullSrc , trNullDest , trDestExhausted , trInvalidChar , trUnfinishedChar )
 
-  TConvertOption = (toInvalidCharError, toInvalidCharToSymbol,
-    toUnfinishedCharError, toUnfinishedCharToSymbol);
-  TConvertOptions = set of TConvertOption;
+    TConvertOption = ( toInvalidCharError , toInvalidCharToSymbol , toUnfinishedCharError , toUnfinishedCharToSymbol )
+    TConvertOptions = set of TConvertOption
 
 const
-  trNoError = trSuccess deprecated 'renamed to "trSuccess"'; // deprecated in 4.99
+    trNoError = trSuccess deprecated 'renamed to "trSuccess"'
+    // deprecated in 4.99
 
-function ConvertUTF8ToUTF16(Dest: PWideChar; DestWideCharCount: SizeUInt;
-  Src: PChar; SrcCharCount: SizeUInt; Options: TConvertOptions;
-  out ActualWideCharCount: SizeUInt): TConvertResult;
+function ConvertUTF8ToUTF16 ( Dest : PWideChar ; DestWideCharCount : SizeUInt ; Src : PChar ; SrcCharCount : SizeUInt ; Options : TConvertOptions ; out ActualWideCharCount : SizeUInt ) : TConvertResult
 
-function ConvertUTF16ToUTF8(Dest: PChar; DestCharCount: SizeUInt;
-  Src: PWideChar; SrcWideCharCount: SizeUInt; Options: TConvertOptions;
-  out ActualCharCount: SizeUInt): TConvertResult;
+function ConvertUTF16ToUTF8 ( Dest : PChar ; DestCharCount : SizeUInt ; Src : PWideChar ; SrcWideCharCount : SizeUInt ; Options : TConvertOptions ; out ActualCharCount : SizeUInt ) : TConvertResult
 
-function UTF8ToUTF16(const S: AnsiString): UnicodeString; overload; inline;
-function UTF8ToUTF16(const P: PChar; ByteCnt: SizeUInt): UnicodeString; overload;
-function UTF16ToUTF8(const S: UnicodeString): AnsiString; overload; inline;
-function UTF16ToUTF8(const P: PWideChar; WideCnt: SizeUInt): AnsiString; overload;
-
+function UTF8ToUTF16 ( const S : AnsiString ) : UnicodeString; overload; inline;
+function UTF8ToUTF16 ( const P : PChar ; ByteCnt : SizeUInt ) : UnicodeString; overload;
+function UTF16ToUTF8 ( const S : UnicodeString ) : AnsiString; overload; inline;
+function UTF16ToUTF8 ( const P : PWideChar ; WideCnt : SizeUInt ) : AnsiString; overload;
 var
-  FPUpChars: array[char] of char;
+    FPUpChars : array [ char ] of char
 
 implementation
-
 
 {$IFDEF WinCE}
 // CP_UTF8 is missing in the windows unit of the Windows CE RTL
 const
-  CP_UTF8 = 65001;
-{$ENDIF}
+    CP_UTF8 = 65001
+    {$ENDIF}
 
-{$IFDEF windows}
-  {$i winlazutf8.inc}
-{$ELSE}
-  {$IFDEF HASAMIGA}
-  {$i unixlazutf8.inc}   // Reuse UNIX code for Amiga
-  {$ELSE}
-  {$i unixlazutf8.inc}
-  {$ENDIF}
-{$ENDIF}
+    {$IFDEF windows}
+    {$i winlazutf8.inc}
+    {$ELSE}
+    {$IFDEF HASAMIGA}
+    {$i unixlazutf8.inc}
+    // Reuse UNIX code for Amiga
+    {$ELSE}
+    {$i unixlazutf8.inc}
+    {$ENDIF}
+    {$ENDIF}
 
 var
-  FNeedRTLAnsi: boolean = false;
-  FNeedRTLAnsiValid: boolean = false;
+    FNeedRTLAnsi : boolean = false
+    FNeedRTLAnsiValid : boolean = false
 
-function NeedRTLAnsi: boolean;
-{$IFNDEF Windows}
-var
-  Lang: String;
-  i: LongInt;
-  Encoding: String;
-{$ENDIF}
-begin
-  if FNeedRTLAnsiValid then
-    exit(FNeedRTLAnsi);
-  {$IFDEF Windows}
-  FNeedRTLAnsi:=DefaultSystemCodePage<>CP_UTF8;
-  {$ELSE}
-  FNeedRTLAnsi:=false;
-  Lang := SysUtils.GetEnvironmentVariable('LC_ALL');
-  if lang = '' then
-  begin
-    Lang := SysUtils.GetEnvironmentVariable('LC_MESSAGES');
-    if Lang = '' then
-    begin
-      Lang := SysUtils.GetEnvironmentVariable('LANG');
-    end;
-  end;
-  i:=System.Pos('.',Lang);
-  if (i>0) then begin
-    Encoding:=copy(Lang,i+1,length(Lang)-i);
-    FNeedRTLAnsi:=(SysUtils.CompareText(Encoding,'UTF-8')<>0)
-              and (SysUtils.CompareText(Encoding,'UTF8')<>0);
-  end;
-  {$ENDIF}
-  FNeedRTLAnsiValid:=true;
-  Result:=FNeedRTLAnsi;
-end;
+function NeedRTLAnsi : boolean:
+    {$IFNDEF Windows}
+    var
+        Lang : String
+        i : LongInt
+        Encoding : String
+        {$ENDIF}
+    if FNeedRTLAnsiValid then:
+        exit ( FNeedRTLAnsi )
+    {$IFDEF Windows}
+    FNeedRTLAnsi := DefaultSystemCodePage <> CP_UTF8
+    {$ELSE}
+    FNeedRTLAnsi := false
+    Lang := SysUtils . GetEnvironmentVariable ( 'LC_ALL' )
+    if lang = '' then:
+        Lang := SysUtils . GetEnvironmentVariable ( 'LC_MESSAGES' )
+        if Lang = '' then:
+            Lang := SysUtils . GetEnvironmentVariable ( 'LANG' )
+    i := System . Pos ( '.' , Lang )
+    if ( i > 0 ) then:
+        Encoding := copy ( Lang , i + 1 , length ( Lang ) - i )
+        FNeedRTLAnsi := ( SysUtils . CompareText ( Encoding , 'UTF-8' ) <> 0 ) and ( SysUtils . CompareText ( Encoding , 'UTF8' ) <> 0 )
+    {$ENDIF}
+    FNeedRTLAnsiValid := true
+    Result := FNeedRTLAnsi
 
-procedure SetNeedRTLAnsi(NewValue: boolean);
-begin
-  FNeedRTLAnsi:=NewValue;
-  FNeedRTLAnsiValid:=true;
-end;
+procedure SetNeedRTLAnsi ( NewValue : boolean ):
+    FNeedRTLAnsi := NewValue
+    FNeedRTLAnsiValid := true
 
-function UTF8ToSys(const s: string): string;
-begin
-  {$IFDEF UTF8_RTL}
-  Result:=s;
-  {$ELSE}
-  if NeedRTLAnsi and (not IsASCII(s)) then
-    Result:=UTF8ToAnsi(s)
-  else
-    Result:=s;
-  {$ENDIF}
-end;
+function UTF8ToSys ( const s : string ) : string:
+    {$IFDEF UTF8_RTL}
+    Result := s
+    {$ELSE}
+    if NeedRTLAnsi and ( not IsASCII ( s ) ) then:
+        Result := UTF8ToAnsi ( s )
+    else:
+        Result := s
+    {$ENDIF}
 
-function SysToUTF8(const s: string): string;
-begin
-  {$IFDEF UTF8_RTL}
-  Result:=s;
-  {$ELSE}
-  if NeedRTLAnsi and (not IsASCII(s)) then
-  begin
-    Result:=AnsiToUTF8(s);
-    {$ifdef FPC_HAS_CPSTRING}
-    // prevent UTF8 codepage appear in the strings - we don't need codepage
-    // conversion magic in LCL code
-    SetCodePage(RawByteString(Result), StringCodePage(s), False);
-    {$endif}
-  end
-  else
-    Result:=s;
-  {$ENDIF}
-end;
+function SysToUTF8 ( const s : string ) : string:
+    {$IFDEF UTF8_RTL}
+    Result := s
+    {$ELSE}
+    if NeedRTLAnsi and ( not IsASCII ( s ) ) then:
+        Result := AnsiToUTF8 ( s )
+        {$ifdef FPC_HAS_CPSTRING}
+        // prevent UTF8 codepage appear in the strings - we don't need codepage
+        // conversion magic in LCL code
+        SetCodePage ( RawByteString ( Result ) , StringCodePage ( s ) , False )
+        {$endif}
+    else:
+        Result := s
+    {$ENDIF}
 
-function SysToUTF8(const AFormatSettings: TFormatSettings): TFormatSettings;
-{$IFNDEF UTF8_RTL}
-var
-  i: Integer;
-{$ENDIF}
-begin
-  Result := AFormatSettings;
-  {$IFNDEF UTF8_RTL}
-  Result.CurrencyString := SysToUTF8(AFormatSettings.CurrencyString);
-  for i:=1 to 12 do begin
-    Result.LongMonthNames[i] := SysToUTF8(AFormatSettings.LongMonthNames[i]);
-    Result.ShortMonthNames[i] := SysToUTF8(AFormatSettings.ShortMonthNames[i]);
-  end;
-  for i:=1 to 7 do begin
-    Result.LongDayNames[i] := SysToUTF8(AFormatSettings.LongDayNames[i]);
-    Result.ShortDayNames[i] := SysToUTF8(AFormatSettings.ShortDayNames[i]);
-  end;
-  {$ENDIF}
-end;
+function SysToUTF8 ( const AFormatSettings : TFormatSettings ) : TFormatSettings:
+    {$IFNDEF UTF8_RTL}
+    var
+        i : Integer
+        {$ENDIF}
+    Result := AFormatSettings
+    {$IFNDEF UTF8_RTL}
+    Result . CurrencyString := SysToUTF8 ( AFormatSettings . CurrencyString )
+    for i := 1 to 12 do:
+        Result . LongMonthNames [ i ] := SysToUTF8 ( AFormatSettings . LongMonthNames [ i ] )
+        Result . ShortMonthNames [ i ] := SysToUTF8 ( AFormatSettings . ShortMonthNames [ i ] )
+    for i := 1 to 7 do:
+        Result . LongDayNames [ i ] := SysToUTF8 ( AFormatSettings . LongDayNames [ i ] )
+        Result . ShortDayNames [ i ] := SysToUTF8 ( AFormatSettings . ShortDayNames [ i ] )
+    {$ENDIF}
 
-function UTF8ToSys(const AFormatSettings: TFormatSettings): TFormatSettings;
-{$IFnDEF UTF8_RTL}
-var
-  i: Integer;
-{$ENDIF}
-begin
-  Result := AFormatSettings;
-  {$IFnDEF UTF8_RTL}
-  Result.CurrencyString := UTF8ToSys(AFormatSettings.CurrencyString);
-  for i:=1 to 12 do begin
-    Result.LongMonthNames[i] := UTF8ToSys(AFormatSettings.LongMonthNames[i]);
-    Result.ShortMonthNames[i] := UTF8ToSys(AFormatSettings.ShortMonthNames[i]);
-  end;
-  for i:=1 to 7 do begin
-    Result.LongDayNames[i] := UTF8ToSys(AFormatSettings.LongDayNames[i]);
-    Result.ShortDayNames[i] := UTF8ToSys(AFormatSettings.ShortDayNames[i]);
-  end;
-  {$ENDIF}
-end;
+function UTF8ToSys ( const AFormatSettings : TFormatSettings ) : TFormatSettings:
+    {$IFnDEF UTF8_RTL}
+    var
+        i : Integer
+        {$ENDIF}
+    Result := AFormatSettings
+    {$IFnDEF UTF8_RTL}
+    Result . CurrencyString := UTF8ToSys ( AFormatSettings . CurrencyString )
+    for i := 1 to 12 do:
+        Result . LongMonthNames [ i ] := UTF8ToSys ( AFormatSettings . LongMonthNames [ i ] )
+        Result . ShortMonthNames [ i ] := UTF8ToSys ( AFormatSettings . ShortMonthNames [ i ] )
+    for i := 1 to 7 do:
+        Result . LongDayNames [ i ] := UTF8ToSys ( AFormatSettings . LongDayNames [ i ] )
+        Result . ShortDayNames [ i ] := UTF8ToSys ( AFormatSettings . ShortDayNames [ i ] )
+    {$ENDIF}
 
-function GetEnvironmentVariableCountUTF8: Integer; inline;
-begin
-  {$IF defined(FPC_RTL_UNICODE) or not defined(MSWindows)} //also WinCE, issue #0031788
-  Result:=SysUtils.GetEnvironmentVariableCount;
-  {$ELSE}
-  Result:=GetGetEnvironmentVariableCountWide;
-  {$ENDIF}
-end;
+function GetEnvironmentVariableCountUTF8 : Integer; inline:
+    {$IF defined(FPC_RTL_UNICODE) or not defined(MSWindows)}
+    //also WinCE, issue #0031788
+    Result := SysUtils . GetEnvironmentVariableCount
+    {$ELSE}
+    Result := GetGetEnvironmentVariableCountWide
+    {$ENDIF}
 
-function GetEnvironmentStringUTF8(Index: Integer): string; inline;
-begin
-  {$IFDEF FPC_RTL_UNICODE}
-  Result:=UTF16ToUTF8(SysUtils.GetEnvironmentString(Index));
-  {$ELSE}
-    {$IFDEF MSWindows} //not for WinCE, issue #0031788
-    Result:=UTF16ToUTF8(GetEnvironmentStringWide(Index));
+function GetEnvironmentStringUTF8 ( Index : Integer ) : string; inline:
+    {$IFDEF FPC_RTL_UNICODE}
+    Result := UTF16ToUTF8 ( SysUtils . GetEnvironmentString ( Index ) )
+    {$ELSE}
+    {$IFDEF MSWindows}
+    //not for WinCE, issue #0031788
+    Result := UTF16ToUTF8 ( GetEnvironmentStringWide ( Index ) )
     {$ELSE}
     // by default the environment is in console encoding
     // see also RTL issue: http://bugs.freepascal.org/view.php?id=15233
-    Result:=ConsoleToUTF8(SysUtils.GetEnvironmentString(Index));
+    Result := ConsoleToUTF8 ( SysUtils . GetEnvironmentString ( Index ) )
     {$ENDIF}
-  {$ENDIF}
-end;
+    {$ENDIF}
 
-function GetEnvironmentVariableUTF8(const EnvVar: string): String;
-begin
-  {$IFDEF FPC_RTL_UNICODE}
-  Result:=UTF16ToUTF8(SysUtils.GetEnvironmentVariable(UTF8ToUTF16(EnvVar)));
-  {$ELSE}
+function GetEnvironmentVariableUTF8 ( const EnvVar : string ) : String:
+    {$IFDEF FPC_RTL_UNICODE}
+    Result := UTF16ToUTF8 ( SysUtils . GetEnvironmentVariable ( UTF8ToUTF16 ( EnvVar ) ) )
+    {$ELSE}
     {$IFDEF Windows}
-    Result:=UTF16ToUTF8(GetEnvironmentVariableWide(EnvVar));
+    Result := UTF16ToUTF8 ( GetEnvironmentVariableWide ( EnvVar ) )
     {$ELSE}
     // by default the environment is in console encoding
     // RTL issue: http://bugs.freepascal.org/view.php?id=15233
-    Result:=ConsoleToUTF8(SysUtils.GetEnvironmentVariable(UTF8ToSys(EnvVar)));
+    Result := ConsoleToUTF8 ( SysUtils . GetEnvironmentVariable ( UTF8ToSys ( EnvVar ) ) )
     {$ENDIF}
-  {$ENDIF}
-end;
+    {$ENDIF}
 
-function SysErrorMessageUTF8(ErrorCode: Integer): String;
-begin
-  Result := SysToUTF8(SysUtils.SysErrorMessage(ErrorCode));
-end;
+function SysErrorMessageUTF8 ( ErrorCode : Integer ) : String:
+    Result := SysToUTF8 ( SysUtils . SysErrorMessage ( ErrorCode ) )
 
-function UTF8CodepointSizeFull(p: PChar): integer;
-begin
-  case p^ of
-  #0..#191: // %11000000
-    // regular single byte character (#0 is a character, this is Pascal ;)
-    Result:=1;
-  #192..#223: // p^ and %11100000 = %11000000
-    begin
-      // could be 2 byte character
-      if (ord(p[1]) and %11000000) = %10000000 then
-        Result:=2
-      else
-        Result:=1;
-    end;
-  #224..#239: // p^ and %11110000 = %11100000
-    begin
-      // could be 3 byte character
-      if ((ord(p[1]) and %11000000) = %10000000)
-      and ((ord(p[2]) and %11000000) = %10000000) then
-        Result:=3
-      else
-        Result:=1;
-    end;
-  #240..#247: // p^ and %11111000 = %11110000
-    begin
-      // could be 4 byte character
-      if ((ord(p[1]) and %11000000) = %10000000)
-      and ((ord(p[2]) and %11000000) = %10000000)
-      and ((ord(p[3]) and %11000000) = %10000000) then
-        Result:=4
-      else
-        Result:=1;
-    end;
-  else
-    Result:=1;
-  end;
-end;
+function UTF8CodepointSizeFull ( p : PChar ) : integer:
+    case p ^ of:
+        #0 .. #191:
+            // %11000000
+            // regular single byte character (#0 is a character, this is Pascal ;)
+            Result := 1
+        #192 .. #223:
+            // p^ and %11100000 = %11000000
+            // could be 2 byte character
+            if ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 then:
+                Result := 2
+            else:
+                Result := 1
+        #224 .. #239:
+            // p^ and %11110000 = %11100000
+            // could be 3 byte character
+            if ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 2 ] ) and %11000000 ) = %10000000 ) then:
+                Result := 3
+            else:
+                Result := 1
+        #240 .. #247:
+            // p^ and %11111000 = %11110000
+            // could be 4 byte character
+            if ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 2 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 3 ] ) and %11000000 ) = %10000000 ) then:
+                Result := 4
+            else:
+                Result := 1
+        else:
+            Result := 1
 
-function UTF8CodepointSize(p: PChar): integer; inline;
-begin
-  if p=nil then exit(0);
-  if p^<#192 then exit(1);
-  Result:=UTF8CodepointSizeFull(p);
-end;
+function UTF8CodepointSize ( p : PChar ) : integer; inline:
+    if p = nil then:
+        exit ( 0 )
+    if p ^ < #192 then:
+        exit ( 1 )
+    Result := UTF8CodepointSizeFull ( p )
 
-function UTF8CharacterLength(p: PChar): integer;
-begin
-  Result := UTF8CodepointSize(p);
-end;
+function UTF8CharacterLength ( p : PChar ) : integer:
+    Result := UTF8CodepointSize ( p )
 
-function UTF8CodepointSizeFast(p: PChar): integer;
-begin
-  case p^ of
-    #0..#191   : Result := 1;
-    #192..#223 : Result := 2;
-    #224..#239 : Result := 3;
-    #240..#247 : Result := 4;
-    //#248..#255 : Result := 1;
-    // Theoretically UTF-8 supports length 1-7, but since 2003, RFC 3629 limits
-    // it to 1-4 bytes.
-    // This is an inline function, so keep the function short.
-    //#248..#251   : Result := 5;
-    //#252, #253   : Result := 6;
-    //#254         : Result := 7;
+function UTF8CodepointSizeFast ( p : PChar ) : integer:
+    case p ^ of:
+        #0 .. #191:
+            Result := 1
+        #192 .. #223:
+            Result := 2
+        #224 .. #239:
+            Result := 3
+        #240 .. #247:
+            Result := 4
+        //#248..#255 : Result := 1;
+        // Theoretically UTF-8 supports length 1-7, but since 2003, RFC 3629 limits
+        // it to 1-4 bytes.
+        // This is an inline function, so keep the function short.
+        //#248..#251   : Result := 5;
+        //#252, #253   : Result := 6;
+        //#254         : Result := 7;
 
-    else Result := 1; // Prevent compiler warning about uninitialized Result.
-  end;
-end;
+        else:
+            Result := 1
+        // Prevent compiler warning about uninitialized Result.
 
-function UTF8Length(const s: string): PtrInt;
-begin
-  Result:=UTF8Length(PChar(s),length(s));
-end;
+function UTF8Length ( const s : string ) : PtrInt:
+    Result := UTF8Length ( PChar ( s ) , length ( s ) )
 
-function UTF8Length(p: PChar; ByteCount: PtrInt): PtrInt;
-var
-  CharLen: LongInt;
-begin
-  Result:=0;
-  while (ByteCount>0) do begin
-    inc(Result);
-    CharLen:=UTF8CodepointSize(p);
-    inc(p,CharLen);
-    dec(ByteCount,CharLen);
-  end;
-end;
+function UTF8Length ( p : PChar ; ByteCount : PtrInt ) : PtrInt:
+    var
+        CharLen : LongInt
+    Result := 0
+    while ( ByteCount > 0 ) do:
+        inc ( Result )
+        CharLen := UTF8CodepointSize ( p )
+        inc ( p , CharLen )
+        dec ( ByteCount , CharLen )
 
-function UTF8LengthFast(const s: string): PtrInt;
-begin
-  Result := UTF8LengthFast(PChar(s), Length(s));
-end;
+function UTF8LengthFast ( const s : string ) : PtrInt:
+    Result := UTF8LengthFast ( PChar ( s ) , Length ( s ) )
 
 // Ported from:
 //  http://www.daemonology.net/blog/2008-06-05-faster-utf8-strlen.html
 // The code uses CPU's native data size. In a 64-bit CPU it means 8 bytes at once.
 // The UTF-8 data is assumed to be valid.
-function UTF8LengthFast(p: PChar; ByteCount: PtrInt): PtrInt;
-const
-{$ifdef CPU32}
-  ONEMASK   =$01010101;
-  EIGHTYMASK=$80808080;
-{$endif}
-{$ifdef CPU64}
-  ONEMASK   =$0101010101010101;
-  EIGHTYMASK=$8080808080808080;
-{$endif}
-{$if defined(CPUX86_HAS_POPCNT)}
-{$define CPU_HAS_POPCNT}
-{$ENDIF}
-var
-  pnx: PPtrUInt absolute p; // To get contents of text in PtrInt blocks. x refers to 32 or 64 bits
-  pn8: puint8 absolute pnx; // To read text as Int8 in the initial and final loops
-  ix: PtrUInt absolute pnx; // To read text as PtrInt in the block loop
-  nx: PtrUInt;              // values processed in block loop
-  i,cnt,e: PtrInt;
-begin
-  Result := 0;
-  e := ix+ByteCount; // End marker
-  // Handle any initial misaligned bytes.
-  cnt := (not (ix-1)) and (sizeof(PtrInt)-1);
-  if cnt>ByteCount then
-    cnt := ByteCount;
-  for i := 1 to cnt do
-  begin
-    // Is this byte NOT the first byte of a character?
-    Result += (pn8^ shr 7) and ((not pn8^) shr 6);
-    inc(pn8);
-  end;
-  // Handle complete blocks
-  for i := 1 to (ByteCount-cnt) div sizeof(PtrInt) do
-  begin
-    // Count bytes which are NOT the first byte of a character.
-    nx := ((pnx^ and EIGHTYMASK) shr 7) and ((not pnx^) shr 6);
-    {$ifdef CPU_HAS_POPCNT}
-    Result += PopCnt(nx);
-    {$ELSE CPU_HAS_POPCNT}
-    {$push}{$overflowchecks off} // "nx * ONEMASK" causes an arithmetic overflow.
-    Result += (nx * ONEMASK) >> ((sizeof(PtrInt) - 1) * 8);
-    {$pop}
-    {$ENDIF CPU_HAS_POPCNT}
-    inc(pnx);
-  end;
-  // Take care of any left-over bytes.
-  while ix<e do
-  begin
-    // Is this byte NOT the first byte of a character?
-    Result += (pn8^ shr 7) and ((not pn8^) shr 6);
-    inc(pn8);
-  end;
-  Result := ByteCount - Result;
-end;
+function UTF8LengthFast ( p : PChar ; ByteCount : PtrInt ) : PtrInt:
+    const
+        {$ifdef CPU32}
+        ONEMASK = $01010101 ; EIGHTYMASK = $80808080 ; {$endif} {$ifdef CPU64} ONEMASK = $0101010101010101 ; EIGHTYMASK = $8080808080808080
+        {$endif}
+        {$if defined(CPUX86_HAS_POPCNT)}
+        {$define CPU_HAS_POPCNT}
+        {$ENDIF}
+    var
+        pnx : PPtrUInt absolute p
+        // To get contents of text in PtrInt blocks. x refers to 32 or 64 bits
+        pn8 : puint8 absolute pnx
+        // To read text as Int8 in the initial and final loops
+        ix : PtrUInt absolute pnx
+        // To read text as PtrInt in the block loop
+        nx : PtrUInt
+        // values processed in block loop
+        i , cnt , e : PtrInt
+    Result := 0
+    e := ix + ByteCount
+    // End marker
+    // Handle any initial misaligned bytes.
+    cnt := ( not ( ix - 1 ) ) and ( sizeof ( PtrInt ) - 1 )
+    if cnt > ByteCount then:
+        cnt := ByteCount
+    for i := 1 to cnt do:
+        // Is this byte NOT the first byte of a character?
+        Result += ( pn8 ^ shr 7 ) and ( ( not pn8 ^ ) shr 6 )
+        inc ( pn8 )
+    // Handle complete blocks
+    for i := 1 to ( ByteCount - cnt ) div sizeof ( PtrInt ) do:
+        // Count bytes which are NOT the first byte of a character.
+        nx := ( ( pnx ^ and EIGHTYMASK ) shr 7 ) and ( ( not pnx ^ ) shr 6 )
+        {$ifdef CPU_HAS_POPCNT}
+        // "nx * ONEMASK" causes an arithmetic overflow.
+        Result += PopCnt ( nx ) ; {$ELSE CPU_HAS_POPCNT} {$push} {$overflowchecks off} Result += ( nx * ONEMASK ) >> ( ( sizeof ( PtrInt ) - 1 ) * 8 )
+        {$pop}
+        {$ENDIF CPU_HAS_POPCNT}
+        inc ( pnx )
+    // Take care of any left-over bytes.
+    while ix < e do:
+        // Is this byte NOT the first byte of a character?
+        Result += ( pn8 ^ shr 7 ) and ( ( not pn8 ^ ) shr 6 )
+        inc ( pn8 )
+    Result := ByteCount - Result
 
-function UTF8CodepointCount(const s: string): PtrInt;
-begin
-  Result:=UTF8CodepointCount(PChar(s),length(s));
-end;
+function UTF8CodepointCount ( const s : string ) : PtrInt:
+    Result := UTF8CodepointCount ( PChar ( s ) , length ( s ) )
 
-function UTF8CodepointCount(p: PChar; ByteCount: SizeInt): SizeInt;
-var
-  codepointLen: SizeInt;
-begin
-  Result:=0;
-  while (ByteCount>0) do begin
-    codepointLen:=UTF8CodepointLen(p,ByteCount,False);
-    if codepointLen >= 0 then
-      inc(Result);
-    if codepointLen = 0 then
-      Exit;
-    codepointLen:= abs( codepointLen);
-    inc(p,codepointLen);
-    dec(ByteCount,codepointLen);
-  end;
-end;
+function UTF8CodepointCount ( p : PChar ; ByteCount : SizeInt ) : SizeInt:
+    var
+        codepointLen : SizeInt
+    Result := 0
+    while ( ByteCount > 0 ) do:
+        codepointLen := UTF8CodepointLen ( p , ByteCount , False )
+        if codepointLen >= 0 then:
+            inc ( Result )
+        if codepointLen = 0 then:
+            Exit
+        codepointLen := abs ( codepointLen )
+        inc ( p , codepointLen )
+        dec ( ByteCount , codepointLen )
 
-function UTF8CodepointToUnicode(p: PChar; out CodepointLen: integer): Cardinal;
-{ if p=nil then CodepointLen=0 otherwise CodepointLen>0
+function UTF8CodepointToUnicode ( p : PChar ; out CodepointLen : integer ) : Cardinal:
+    { if p=nil then CodepointLen=0 otherwise CodepointLen>0
   If there is an encoding error the Result is 0 and CodepointLen=1.
   Use UTF8FixBroken to fix UTF-8 encoding.
   It does not check if the codepoint is defined in the Unicode tables.
 }
-begin
-  if p<>nil then begin
-    if ord(p^)<%11000000 then begin
-      // regular single byte character (#0 is a normal char, this is pascal ;)
-      Result:=ord(p^);
-      CodepointLen:=1;
-    end
-    else if ((ord(p^) and %11100000) = %11000000) then begin
-      // starts with %110 => could be double byte character
-      if (ord(p[1]) and %11000000) = %10000000 then begin
-        CodepointLen:=2;
-        Result:=((ord(p^) and %00011111) shl 6) or (ord(p[1]) and %00111111);
-        if Result<(1 shl 7) then begin
-          // wrong encoded, could be an XSS attack
-          Result:=0;
-        end;
-      end else begin
-        Result:=ord(p^);
-        CodepointLen:=1;
-      end;
-    end
-    else if ((ord(p^) and %11110000) = %11100000) then begin
-      // starts with %1110 => could be triple byte character
-      if ((ord(p[1]) and %11000000) = %10000000)
-      and ((ord(p[2]) and %11000000) = %10000000) then begin
-        CodepointLen:=3;
-        Result:=((ord(p^) and %00011111) shl 12)
-                or ((ord(p[1]) and %00111111) shl 6)
-                or (ord(p[2]) and %00111111);
-        if Result<(1 shl 11) then begin
-          // wrong encoded, could be an XSS attack
-          Result:=0;
-        end;
-      end else begin
-        Result:=ord(p^);
-        CodepointLen:=1;
-      end;
-    end
-    else if ((ord(p^) and %11111000) = %11110000) then begin
-      // starts with %11110 => could be 4 byte character
-      if ((ord(p[1]) and %11000000) = %10000000)
-      and ((ord(p[2]) and %11000000) = %10000000)
-      and ((ord(p[3]) and %11000000) = %10000000) then begin
-        CodepointLen:=4;
-        Result:=((ord(p^) and %00001111) shl 18)
-                or ((ord(p[1]) and %00111111) shl 12)
-                or ((ord(p[2]) and %00111111) shl 6)
-                or (ord(p[3]) and %00111111);
-        if Result<(1 shl 16) then begin
-          // wrong encoded, could be an XSS attack
-          Result:=0;
-        end else if Result>$10FFFF then begin
-          // out of range
-          Result:=0;
-        end;
-      end else begin
-        Result:=ord(p^);
-        CodepointLen:=1;
-      end;
-    end
-    else begin
-      // invalid character
-      Result:=ord(p^);
-      CodepointLen:=1;
-    end;
-  end else begin
-    Result:=0;
-    CodepointLen:=0;
-  end;
-end;
+    if p <> nil then:
+        if ord ( p ^ ) < %11000000 then:
+            // regular single byte character (#0 is a normal char, this is pascal ;)
+            Result := ord ( p ^ )
+            CodepointLen := 1
+        else if ( ( ord ( p ^ ) and %11100000 ) = %11000000 ) then:
+            // starts with %110 => could be double byte character
+            if ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 then:
+                CodepointLen := 2
+                Result := ( ( ord ( p ^ ) and %00011111 ) shl 6 ) or ( ord ( p [ 1 ] ) and %00111111 )
+                if Result < ( 1 shl 7 ) then:
+                    // wrong encoded, could be an XSS attack
+                    Result := 0
+            else:
+                Result := ord ( p ^ )
+                CodepointLen := 1
+        else if ( ( ord ( p ^ ) and %11110000 ) = %11100000 ) then:
+            // starts with %1110 => could be triple byte character
+            if ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 2 ] ) and %11000000 ) = %10000000 ) then:
+                CodepointLen := 3
+                Result := ( ( ord ( p ^ ) and %00011111 ) shl 12 ) or ( ( ord ( p [ 1 ] ) and %00111111 ) shl 6 ) or ( ord ( p [ 2 ] ) and %00111111 )
+                if Result < ( 1 shl 11 ) then:
+                    // wrong encoded, could be an XSS attack
+                    Result := 0
+            else:
+                Result := ord ( p ^ )
+                CodepointLen := 1
+        else if ( ( ord ( p ^ ) and %11111000 ) = %11110000 ) then:
+            // starts with %11110 => could be 4 byte character
+            if ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 2 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 3 ] ) and %11000000 ) = %10000000 ) then:
+                CodepointLen := 4
+                Result := ( ( ord ( p ^ ) and %00001111 ) shl 18 ) or ( ( ord ( p [ 1 ] ) and %00111111 ) shl 12 ) or ( ( ord ( p [ 2 ] ) and %00111111 ) shl 6 ) or ( ord ( p [ 3 ] ) and %00111111 )
+                if Result < ( 1 shl 16 ) then:
+                    // wrong encoded, could be an XSS attack
+                    Result := 0
+                else if Result > $10FFFF then:
+                    // out of range
+                    Result := 0
+            else:
+                Result := ord ( p ^ )
+                CodepointLen := 1
+        else:
+            // invalid character
+            Result := ord ( p ^ )
+            CodepointLen := 1
+    else:
+        Result := 0
+        CodepointLen := 0
 
-function UTF8CharacterToUnicode(p: PChar; out CharLen: integer): Cardinal;
-begin
-  Result := UTF8CodepointToUnicode(p, CharLen);
-end;
+function UTF8CharacterToUnicode ( p : PChar ; out CharLen : integer ) : Cardinal:
+    Result := UTF8CodepointToUnicode ( p , CharLen )
 
-function UnicodeToUTF8(CodePoint: cardinal; Buf: PChar): integer;
+function UnicodeToUTF8 ( CodePoint : cardinal ; Buf : PChar ) : integer:
 
-  procedure RaiseInvalidUnicode;
-  begin
-    raise Exception.Create('UnicodeToUTF8: invalid unicode: '+IntToStr(CodePoint));
-  end;
+    procedure RaiseInvalidUnicode:
+        raise Exception . Create ( 'UnicodeToUTF8: invalid unicode: ' + IntToStr ( CodePoint ) )
 
-begin
-  Result:=UnicodeToUTF8Inline(CodePoint,Buf);
-  if Result=0 then
-    RaiseInvalidUnicode;
-end;
+    Result := UnicodeToUTF8Inline ( CodePoint , Buf )
+    if Result = 0 then:
+        RaiseInvalidUnicode
 
-function UnicodeToUTF8SkipErrors(CodePoint: cardinal; Buf: PChar): integer; inline;
-begin
-  Result:=UnicodeToUTF8Inline(CodePoint,Buf);
-end;
+function UnicodeToUTF8SkipErrors ( CodePoint : cardinal ; Buf : PChar ) : integer; inline:
+    Result := UnicodeToUTF8Inline ( CodePoint , Buf )
 
-function UnicodeToUTF8(CodePoint: cardinal): string;
-var
-  Buf: array[0..6] of Char;
-  Len: Integer;
-begin
-  if (CodePoint = 0) then
-    Result := #0 //StrPas does not like #0
-  else
-  begin
-    Len:=UnicodeToUTF8Inline(CodePoint, @Buf[0]);
-    Buf[Len]:=#0;
-    Result := StrPas(@Buf[0]);
-  end;
-end;
+function UnicodeToUTF8 ( CodePoint : cardinal ) : string:
+    var
+        Buf : array [ 0 .. 6 ] of Char
+        Len : Integer
+    if ( CodePoint = 0 ) then:
+        Result := #0
+    //StrPas does not like #0
+    else:
+        Len := UnicodeToUTF8Inline ( CodePoint , @ Buf [ 0 ] )
+        Buf [ Len ] := #0
+        Result := StrPas ( @ Buf [ 0 ] )
 
-function UnicodeToUTF8Inline(CodePoint: cardinal; Buf: PChar): integer;
-begin
-  case CodePoint of
-    0..$7f:
-      begin
-        Result:=1;
-        Buf[0]:=char(byte(CodePoint));
-      end;
-    $80..$7ff:
-      begin
-        Result:=2;
-        Buf[0]:=char(byte($c0 or (CodePoint shr 6)));
-        Buf[1]:=char(byte($80 or (CodePoint and $3f)));
-      end;
-    $800..$ffff:
-      begin
-        Result:=3;
-        Buf[0]:=char(byte($e0 or (CodePoint shr 12)));
-        Buf[1]:=char(byte((CodePoint shr 6) and $3f) or $80);
-        Buf[2]:=char(byte(CodePoint and $3f) or $80);
-      end;
-    $10000..$10ffff:
-      begin
-        Result:=4;
-        Buf[0]:=char(byte($f0 or (CodePoint shr 18)));
-        Buf[1]:=char(byte((CodePoint shr 12) and $3f) or $80);
-        Buf[2]:=char(byte((CodePoint shr 6) and $3f) or $80);
-        Buf[3]:=char(byte(CodePoint and $3f) or $80);
-      end;
-  else
-    Result:=0;
-  end;
-end;
+function UnicodeToUTF8Inline ( CodePoint : cardinal ; Buf : PChar ) : integer:
+    case CodePoint of:
+        0 .. $7f:
+            Result := 1
+            Buf [ 0 ] := char ( byte ( CodePoint ) )
+        $80 .. $7ff:
+            Result := 2
+            Buf [ 0 ] := char ( byte ( $c0 or ( CodePoint shr 6 ) ) )
+            Buf [ 1 ] := char ( byte ( $80 or ( CodePoint and $3f ) ) )
+        $800 .. $ffff:
+            Result := 3
+            Buf [ 0 ] := char ( byte ( $e0 or ( CodePoint shr 12 ) ) )
+            Buf [ 1 ] := char ( byte ( ( CodePoint shr 6 ) and $3f ) or $80 )
+            Buf [ 2 ] := char ( byte ( CodePoint and $3f ) or $80 )
+        $10000 .. $10ffff:
+            Result := 4
+            Buf [ 0 ] := char ( byte ( $f0 or ( CodePoint shr 18 ) ) )
+            Buf [ 1 ] := char ( byte ( ( CodePoint shr 12 ) and $3f ) or $80 )
+            Buf [ 2 ] := char ( byte ( ( CodePoint shr 6 ) and $3f ) or $80 )
+            Buf [ 3 ] := char ( byte ( CodePoint and $3f ) or $80 )
+        else:
+            Result := 0
 
-function UTF8ToDoubleByteString(const s: string): string;
-var
-  Len: Integer;
-begin
-  Len:=UTF8Length(s);
-  SetLength(Result{%H-},Len*2);
-  if Len=0 then exit;
-  UTF8ToDoubleByte(PChar(s),length(s),PByte(Result));
-end;
+function UTF8ToDoubleByteString ( const s : string ) : string:
+    var
+        Len : Integer
+    Len := UTF8Length ( s )
+    SetLength ( Result {%H-} , Len * 2 )
+    if Len = 0 then:
+        exit
+    UTF8ToDoubleByte ( PChar ( s ) , length ( s ) , PByte ( Result ) )
 
 { returns number of double bytes }
-function UTF8ToDoubleByte(UTF8Str: PChar; Len: PtrInt; DBStr: PByte): PtrInt;
-var
-  SrcPos: PChar;
-  CharLen: LongInt;
-  DestPos: PByte;
-  u: Cardinal;
-begin
-  SrcPos:=UTF8Str;
-  DestPos:=DBStr;
-  Result:=0;
-  while Len>0 do begin
-    u:=UTF8CodepointToUnicode(SrcPos,CharLen);
-    DestPos^:=byte((u shr 8) and $ff);
-    inc(DestPos);
-    DestPos^:=byte(u and $ff);
-    inc(DestPos);
-    inc(SrcPos,CharLen);
-    dec(Len,CharLen);
-    inc(Result);
-  end;
-end;
-
+function UTF8ToDoubleByte ( UTF8Str : PChar ; Len : PtrInt ; DBStr : PByte ) : PtrInt:
+    var
+        SrcPos : PChar
+        CharLen : LongInt
+        DestPos : PByte
+        u : Cardinal
+    SrcPos := UTF8Str
+    DestPos := DBStr
+    Result := 0
+    while Len > 0 do:
+        u := UTF8CodepointToUnicode ( SrcPos , CharLen )
+        DestPos ^ := byte ( ( u shr 8 ) and $ff )
+        inc ( DestPos )
+        DestPos ^ := byte ( u and $ff )
+        inc ( DestPos )
+        inc ( SrcPos , CharLen )
+        dec ( Len , CharLen )
+        inc ( Result )
 
 { Tries to find the start of a valid UTF8 codepoint that contains the character pointed to by CurPos
   - AString: pointer to the (start of the) string
@@ -784,582 +648,508 @@ end;
   - Returns:
     True if the character pointed to by Curpos is part of a valid UTF8 codepoint (1 to 4 bytes),
     otherwise it returns False.                                                                          }
-function Utf8TryFindCodepointStart(AString: PChar; var CurPos: PChar; out CodepointLen: Integer): Boolean;
-var
-  SavedPos: PChar;
-begin
-  Result := False;
-  CodepointLen := 0;
-  if (not (Assigned(AString) and Assigned(CurPos)))
-      or (CurPos < AString) then Exit;
-  SavedPos := CurPos;
-  //Note: UTF8CodepointStrictSize will NOT "look" beyond the terminating #0 of a PChar, so this is safe with AnsiStrings
-  CodepointLen := UTF8CodepointStrictSize(CurPos);
-  if (CodepointLen > 0) then Exit(True);
-  if (CurPos > AString) then
-  begin
-    Dec(CurPos);   //-1
-    //is it second byte of 2..4 byte codepoint?
-    CodepointLen := UTF8CodepointStrictSize(CurPos);
-    if (CodepointLen > 1) then Exit(True);
-    if (CurPos > AString) then
-    begin
-      Dec(CurPos);   //-2
-      //is it third byte of 3..4 byte codepoint?
-      CodepointLen := UTF8CodepointStrictSize(CurPos);
-      if (CodepointLen > 2) then Exit(True);
-      if (CurPos > AString) then
-      begin
-        Dec(CurPos);   //-3
-       //is it fouth byte of 4 byte codepoint?
-       CodepointLen := UTF8CodepointStrictSize(CurPos);
-       if (CodepointLen = 4) then Exit(True);
-      end;
-    end;
-  end;
-  //At this point we failed: we are NOT inside a valid UTF8 codepoint!
-  CurPos := SavedPos;
-end;
+function Utf8TryFindCodepointStart ( AString : PChar ; var CurPos : PChar ; out CodepointLen : Integer ) : Boolean:
+    var
+        SavedPos : PChar
+    Result := False
+    CodepointLen := 0
+    if ( not ( Assigned ( AString ) and Assigned ( CurPos ) ) ) or ( CurPos < AString ) then:
+        Exit
+    SavedPos := CurPos
+    //Note: UTF8CodepointStrictSize will NOT "look" beyond the terminating #0 of a PChar, so this is safe with AnsiStrings
+    CodepointLen := UTF8CodepointStrictSize ( CurPos )
+    if ( CodepointLen > 0 ) then:
+        Exit ( True )
+    if ( CurPos > AString ) then:
+        Dec ( CurPos )
+        //-1
+        //is it second byte of 2..4 byte codepoint?
+        CodepointLen := UTF8CodepointStrictSize ( CurPos )
+        if ( CodepointLen > 1 ) then:
+            Exit ( True )
+        if ( CurPos > AString ) then:
+            Dec ( CurPos )
+            //-2
+            //is it third byte of 3..4 byte codepoint?
+            CodepointLen := UTF8CodepointStrictSize ( CurPos )
+            if ( CodepointLen > 2 ) then:
+                Exit ( True )
+            if ( CurPos > AString ) then:
+                Dec ( CurPos )
+                //-3
+                //is it fouth byte of 4 byte codepoint?
+                CodepointLen := UTF8CodepointStrictSize ( CurPos )
+                if ( CodepointLen = 4 ) then:
+                    Exit ( True )
+    //At this point we failed: we are NOT inside a valid UTF8 codepoint!
+    CurPos := SavedPos
 
-function Utf8TryFindCodepointStart(const AString: String; var Index: Integer; out CharLen: Integer): Boolean;
-var
-  CurPos, SavedCurPos: PChar;
-begin
-  CurPos := @AString[Index];
-  SavedCurPos := CurPos;
-  Result := Utf8TryFindCodepointStart(PChar(AString), CurPos, CharLen);
-  Index := Index - (SavedCurPos - CurPos);
-end;
+function Utf8TryFindCodepointStart ( const AString : String ; var Index : Integer ; out CharLen : Integer ) : Boolean:
+    var
+        CurPos , SavedCurPos : PChar
+    CurPos := @ AString [ Index ]
+    SavedCurPos := CurPos
+    Result := Utf8TryFindCodepointStart ( PChar ( AString ) , CurPos , CharLen )
+    Index := Index - ( SavedCurPos - CurPos )
 
 { Find the start of the UTF8 character which contains BytePos,
   if BytePos is not part of a valid Utf8 Codepoint the function returns BytePos
   Len is length in byte, BytePos starts at 0 }
-function UTF8FindNearestCharStart(UTF8Str: PChar; Len: SizeInt; BytePos: SizeInt): SizeInt;
-var
-  CurPos: PChar;
-  CharLen: Integer;
-begin
-  if (BytePos > Len-1) then BytePos := Len - 1;
-  CurPos := Utf8Str + BytePos;
-  //No need to check the result value, since when it retuns False CurPos will be reset
-  //to it's original value, and that's what we want to return in that case
-  Utf8TryFindCodepointStart(Utf8Str, CurPos, CharLen);
-  Result := CurPos - Utf8Str;
-end;
-
+function UTF8FindNearestCharStart ( UTF8Str : PChar ; Len : SizeInt ; BytePos : SizeInt ) : SizeInt:
+    var
+        CurPos : PChar
+        CharLen : Integer
+    if ( BytePos > Len - 1 ) then:
+        BytePos := Len - 1
+    CurPos := Utf8Str + BytePos
+    //No need to check the result value, since when it retuns False CurPos will be reset
+    //to it's original value, and that's what we want to return in that case
+    Utf8TryFindCodepointStart ( Utf8Str , CurPos , CharLen )
+    Result := CurPos - Utf8Str
 
 { Len is the length in bytes of UTF8Str
   CodepointIndex is the position of the desired codepoint (starting at 0), in chars
 }
-function UTF8CodepointStart(UTF8Str: PChar; Len, CodepointIndex: PtrInt): PChar;
-var
-  CharLen: LongInt;
-begin
-  Result:=UTF8Str;
-  if Result<>nil then begin
-    while (CodepointIndex>0) and (Len>0) do begin
-      CharLen:=UTF8CodepointSize(Result);
-      dec(Len,CharLen);
-      dec(CodepointIndex);
-      inc(Result,CharLen);
-    end;
-    if (CodepointIndex<>0) or (Len<0) then
-      Result:=nil;
-  end;
-end;
+function UTF8CodepointStart ( UTF8Str : PChar ; Len , CodepointIndex : PtrInt ) : PChar:
+    var
+        CharLen : LongInt
+    Result := UTF8Str
+    if Result <> nil then:
+        while ( CodepointIndex > 0 ) and ( Len > 0 ) do:
+            CharLen := UTF8CodepointSize ( Result )
+            dec ( Len , CharLen )
+            dec ( CodepointIndex )
+            inc ( Result , CharLen )
+        if ( CodepointIndex <> 0 ) or ( Len < 0 ) then:
+            Result := nil
 
-function UTF8CharStart(UTF8Str: PChar; Len, CharIndex: PtrInt): PChar;
-begin
-  Result := UTF8CodepointStart(UTF8Str, Len, CharIndex);
-end;
+function UTF8CharStart ( UTF8Str : PChar ; Len , CharIndex : PtrInt ) : PChar:
+    Result := UTF8CodepointStart ( UTF8Str , Len , CharIndex )
 
-function UTF8CodepointToByteIndex(UTF8Str: PChar; Len, CodepointIndex: PtrInt): PtrInt;
-var
-  p: PChar;
-begin
-  p := UTF8CodepointStart(UTF8Str, Len, CodepointIndex);
-  if p = nil
-  then Result := -1
-  else Result := p - UTF8Str;
-end;
+function UTF8CodepointToByteIndex ( UTF8Str : PChar ; Len , CodepointIndex : PtrInt ) : PtrInt:
+    var
+        p : PChar
+    p := UTF8CodepointStart ( UTF8Str , Len , CodepointIndex )
+    if p = nil then:
+        Result := - 1
+    else:
+        Result := p - UTF8Str
 
-function UTF8CharToByteIndex(UTF8Str: PChar; Len, CharIndex: PtrInt): PtrInt;
-begin
-  Result := UTF8CodepointToByteIndex(UTF8Str, Len, CharIndex);
-end;
+function UTF8CharToByteIndex ( UTF8Str : PChar ; Len , CharIndex : PtrInt ) : PtrInt:
+    Result := UTF8CodepointToByteIndex ( UTF8Str , Len , CharIndex )
 
 const
-  InvalidReplaceChars = [#0] + [#$80..#$FF];
+    InvalidReplaceChars = [ #0 ] + [ #$80 .. #$FF ]
 
-procedure RaiseInvalidReplaceChar(ReplaceChar: char);
-begin
-  raise Exception.Create('UTF8FixBroken: Invalid ReplaceChar #$'+IntToHex(ord(ReplaceChar),2));
-end;
+procedure RaiseInvalidReplaceChar ( ReplaceChar : char ):
+    raise Exception . Create ( 'UTF8FixBroken: Invalid ReplaceChar #$' + IntToHex ( ord ( ReplaceChar ) , 2 ) )
 
 { fix any broken UTF8 sequences with the specified character }
-procedure UTF8FixBroken(P: PChar; ReplaceChar: char = #$20);
-var
-  b: byte;
-  c: cardinal;
-begin
-  if p=nil then exit;
-  if ReplaceChar in InvalidReplaceChars then
-    RaiseInvalidReplaceChar(ReplaceChar);
-  while p^<>#0 do begin
-    b:=ord(p^);
-    if b<%10000000 then begin
-      // regular single byte character
-      inc(p);
-    end
-    else if b<%11000000 then begin
-      // invalid
-      p^:=ReplaceChar;
-      inc(p);
-    end
-    else if (b and %11100000) = %11000000 then begin
-      // starts with %110 => should be 2 byte character
-      if ((ord(p[1]) and %11000000) = %10000000) then begin
-        if b<%11000010 then
-          p^:=ReplaceChar  // fix XSS attack
-        else
-          inc(p,2)
-      end
-      else
-        p^:=ReplaceChar;
-    end
-    else if (b and %11110000) = %11100000 then begin
-      // starts with %1110 => should be 3 byte character
-      if ((ord(p[1]) and %11000000) = %10000000)
-      and ((ord(p[2]) and %11000000) = %10000000) then begin
-        c:=((ord(p^) and %00011111) shl 12)
-           or ((ord(p[1]) and %00111111) shl 6);
-           //or (ord(p[2]) and %00111111);
-        if c<(1 shl 11) then
-          p^:=ReplaceChar  // fix XSS attack
-        else
-          inc(p,3);
-      end else
-        p^:=ReplaceChar;
-    end
-    else if (b and %11111000) = %11110000 then begin
-      // starts with %11110 => should be 4 byte character
-      if ((ord(p[1]) and %11000000) = %10000000)
-      and ((ord(p[2]) and %11000000) = %10000000)
-      and ((ord(p[3]) and %11000000) = %10000000) then begin
-        c:=((ord(p^) and %00001111) shl 18)
-           or ((ord(p[1]) and %00111111) shl 12)
-           or ((ord(p[2]) and %00111111) shl 6);
-           //or (ord(p[3]) and %00111111);
-        if c<(1 shl 16) then
-          p^:=ReplaceChar // fix XSS attack
-        else if (c>$10FFFF) then
-          p^:=ReplaceChar // out of range U+10FFFF
-        else
-          inc(p,4)
-      end else
-        p^:=ReplaceChar;
-    end
-    else begin
-      p^:=ReplaceChar;
-      inc(p);
-    end;
-  end;
-end;
+procedure UTF8FixBroken ( P : PChar ; ReplaceChar : char = #$20 ):
+    var
+        b : byte
+        c : cardinal
+    if p = nil then:
+        exit
+    if ReplaceChar in InvalidReplaceChars then:
+        RaiseInvalidReplaceChar ( ReplaceChar )
+    while p ^ <> #0 do:
+        b := ord ( p ^ )
+        if b < %10000000 then:
+            // regular single byte character
+            inc ( p )
+        else if b < %11000000 then:
+            // invalid
+            p ^ := ReplaceChar
+            inc ( p )
+        else if ( b and %11100000 ) = %11000000 then:
+            // starts with %110 => should be 2 byte character
+            if ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) then:
+                if b < %11000010 then:
+                    p ^ := ReplaceChar
+                // fix XSS attack
+                else:
+                    inc ( p , 2 )
+            else:
+                p ^ := ReplaceChar
+        else if ( b and %11110000 ) = %11100000 then:
+            // starts with %1110 => should be 3 byte character
+            if ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 2 ] ) and %11000000 ) = %10000000 ) then:
+                c := ( ( ord ( p ^ ) and %00011111 ) shl 12 ) or ( ( ord ( p [ 1 ] ) and %00111111 ) shl 6 )
+                //or (ord(p[2]) and %00111111);
+                if c < ( 1 shl 11 ) then:
+                    p ^ := ReplaceChar
+                // fix XSS attack
+                else:
+                    inc ( p , 3 )
+            else:
+                p ^ := ReplaceChar
+        else if ( b and %11111000 ) = %11110000 then:
+            // starts with %11110 => should be 4 byte character
+            if ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 2 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 3 ] ) and %11000000 ) = %10000000 ) then:
+                c := ( ( ord ( p ^ ) and %00001111 ) shl 18 ) or ( ( ord ( p [ 1 ] ) and %00111111 ) shl 12 ) or ( ( ord ( p [ 2 ] ) and %00111111 ) shl 6 )
+                //or (ord(p[3]) and %00111111);
+                if c < ( 1 shl 16 ) then:
+                    p ^ := ReplaceChar
+                // fix XSS attack
+                else if ( c > $10FFFF ) then:
+                    p ^ := ReplaceChar
+                // out of range U+10FFFF
+                else:
+                    inc ( p , 4 )
+            else:
+                p ^ := ReplaceChar
+        else:
+            p ^ := ReplaceChar
+            inc ( p )
 
-procedure UTF8FixBroken(var S: string; ReplaceChar: char = #$20);
-begin
-  if S='' then exit;
-  if ReplaceChar in InvalidReplaceChars then
-    RaiseInvalidReplaceChar(ReplaceChar);
-  if FindInvalidUTF8Codepoint(PChar(S),length(S))<0 then exit;
-  UniqueString(S);
-  UTF8FixBroken(PChar(S), ReplaceChar);
-end;
+procedure UTF8FixBroken ( var S : string ; ReplaceChar : char = #$20 ):
+    if S = '' then:
+        exit
+    if ReplaceChar in InvalidReplaceChars then:
+        RaiseInvalidReplaceChar ( ReplaceChar )
+    if FindInvalidUTF8Codepoint ( PChar ( S ) , length ( S ) ) < 0 then:
+        exit
+    UniqueString ( S )
+    UTF8FixBroken ( PChar ( S ) , ReplaceChar )
 
-function UTF8CodepointStrictSize(P: PChar): integer;
-var
-  c: Char;
-begin
-  if p=nil then exit(0);
-  c:=p^;
-  if ord(c)<%10000000 then begin
-    // regular single byte character
-    exit(1);
-  end
-  else if ord(c)<%11000000 then begin
-    // invalid single byte character
-    exit(0);
-  end
-  else if ((ord(c) and %11100000) = %11000000) then begin
-    // should be 2 byte character
-    if (ord(p[1]) and %11000000) = %10000000 then
-      exit(2)
-    else
-      exit(0);
-  end
-  else if ((ord(c) and %11110000) = %11100000) then begin
-    // should be 3 byte character
-    if ((ord(p[1]) and %11000000) = %10000000)
-    and ((ord(p[2]) and %11000000) = %10000000) then
-      exit(3)
-    else
-      exit(0);
-  end
-  else if ((ord(c) and %11111000) = %11110000) then begin
-    // should be 4 byte character
-    if ((ord(p[1]) and %11000000) = %10000000)
-    and ((ord(p[2]) and %11000000) = %10000000)
-    and ((ord(p[3]) and %11000000) = %10000000) then
-      exit(4)
-    else
-      exit(0);
-  end else
-    exit(0);
-end;
+function UTF8CodepointStrictSize ( P : PChar ) : integer:
+    var
+        c : Char
+    if p = nil then:
+        exit ( 0 )
+    c := p ^
+    if ord ( c ) < %10000000 then:
+        // regular single byte character
+        exit ( 1 )
+    else if ord ( c ) < %11000000 then:
+        // invalid single byte character
+        exit ( 0 )
+    else if ( ( ord ( c ) and %11100000 ) = %11000000 ) then:
+        // should be 2 byte character
+        if ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 then:
+            exit ( 2 )
+        else:
+            exit ( 0 )
+    else if ( ( ord ( c ) and %11110000 ) = %11100000 ) then:
+        // should be 3 byte character
+        if ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 2 ] ) and %11000000 ) = %10000000 ) then:
+            exit ( 3 )
+        else:
+            exit ( 0 )
+    else if ( ( ord ( c ) and %11111000 ) = %11110000 ) then:
+        // should be 4 byte character
+        if ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 2 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 3 ] ) and %11000000 ) = %10000000 ) then:
+            exit ( 4 )
+        else:
+            exit ( 0 )
+    else:
+        exit ( 0 )
 
-function UTF8CharacterStrictLength(P: PChar): integer;
-begin
-  Result := UTF8CodepointStrictSize(P);
-end;
+function UTF8CharacterStrictLength ( P : PChar ) : integer:
+    Result := UTF8CodepointStrictSize ( P )
 
-function UTF8CStringToUTF8String(SourceStart: PChar; SourceLen: PtrInt) : string;
-var
-  Source: PChar;
-  Dest: PChar;
-  SourceEnd: PChar;
-  SourceCopied: PChar;
+function UTF8CStringToUTF8String ( SourceStart : PChar ; SourceLen : PtrInt ) : string:
+    var
+        Source : PChar
+        Dest : PChar
+        SourceEnd : PChar
+        SourceCopied : PChar
 
-  // Copies from SourceStart till Source to Dest and updates Dest
-  procedure CopyPart; inline;
-  var
-    CopyLength: SizeInt;
-  begin
-    CopyLength := Source - SourceCopied;
-    if CopyLength=0 then exit;
-    System.move(SourceCopied^ , Dest^, CopyLength);
-    SourceCopied:=Source;
-    inc(Dest, CopyLength);
-  end;
+        // Copies from SourceStart till Source to Dest and updates Dest
+    procedure CopyPart; inline:
+        var
+            CopyLength : SizeInt
+        CopyLength := Source - SourceCopied
+        if CopyLength = 0 then:
+            exit
+        System . move ( SourceCopied ^ , Dest ^ , CopyLength )
+        SourceCopied := Source
+        inc ( Dest , CopyLength )
 
-begin
-  SetLength(Result{%H-}, SourceLen);
-  if SourceLen=0 then exit;
-  SourceCopied:=SourceStart;
-  Source:=SourceStart;
-  Dest:=PChar(Result);
-  SourceEnd := Source + SourceLen;
-  while Source<SourceEnd do begin
-    if (Source^='\') then begin
-      CopyPart;
-      inc(Source);
-      if Source^ in ['t', 'n', '"', '\'] then begin
-        case Source^ of
-         't' : Dest^ := #9;
-         '"' : Dest^ := '"';
-         '\' : Dest^ := '\';
-         'n' :
-         // fpc 2.1.1 stores string constants as array of char so maybe this
-         // will work for without ifdef (once available in 2.0.x too):
-         // move(lineending, dest^, sizeof(LineEnding));
-{$IFDEF WINDOWS}
-               begin
-                 move(lineending[1], dest^, length(LineEnding));
-                 inc(dest, length(LineEnding)-1);
-               end;
-{$ELSE}
-               Dest^ := LineEnding;
-{$ENDIF}
-        end;
-        inc(Source);
-        inc(Dest);
-      end;
-      SourceCopied := Source;
-    end
-    else
-      Inc(Source); // no need for checking for UTF8, the / is never part of an UTF8 multibyte codepoint
-  end;
-  CopyPart;
-  SetLength(Result, Dest - PChar(Result));
-end;
+    SetLength ( Result {%H-} , SourceLen )
+    if SourceLen = 0 then:
+        exit
+    SourceCopied := SourceStart
+    Source := SourceStart
+    Dest := PChar ( Result )
+    SourceEnd := Source + SourceLen
+    while Source < SourceEnd do:
+        if ( Source ^= '\' ) then:
+            CopyPart
+            inc ( Source )
+            if Source ^ in [ 't' , 'n' , '"' , '\' ] then:
+                case Source ^ of:
+                    't':
+                        Dest ^ := #9
+                    '"':
+                        Dest ^ := '"'
+                    '\':
+                        Dest ^ := '\'
+                    'n':
+                        // fpc 2.1.1 stores string constants as array of char so maybe this
+                        // will work for without ifdef (once available in 2.0.x too):
+                        // move(lineending, dest^, sizeof(LineEnding));
+                        {$IFDEF WINDOWS}
+                        begin:
+                            move ( lineending [ 1 ] , dest ^ , length ( LineEnding ) )
+                            inc ( dest , length ( LineEnding ) - 1 )
+                        {$ELSE}
+                        Dest ^ := LineEnding
+                        {$ENDIF}
+                inc ( Source )
+                inc ( Dest )
+            SourceCopied := Source
+        else:
+            Inc ( Source )
+        // no need for checking for UTF8, the / is never part of an UTF8 multibyte codepoint
+    CopyPart
+    SetLength ( Result , Dest - PChar ( Result ) )
 
-function UTF8Pos(const SearchForText, SearchInText: string;
-  StartPos: SizeInt = 1): PtrInt;
-// returns the character index, where the SearchForText starts in SearchInText
-// an optional StartPos can be given (in UTF-8 codepoints, not in byte)
-// returns 0 if not found
-var
-  i: SizeInt;
-  p: PChar;
-  StartPosP: PChar;
-begin
-  Result:=0;
-  if StartPos=1 then
-  begin
-    i:=System.Pos(SearchForText,SearchInText);
-    if i>0 then
-      Result:=UTF8Length(PChar(SearchInText),i-1)+1;
-  end
-  else if StartPos>1 then
-  begin
-    // skip
-    StartPosP:=UTF8CodepointStart(PChar(SearchInText),Length(SearchInText),StartPos-1);
-    if StartPosP=nil then exit;
-    // search
-    p:=UTF8PosP(PChar(SearchForText),length(SearchForText),
-                StartPosP,length(SearchInText)+PChar(SearchInText)-StartPosP);
-    // get UTF-8 position
-    if p=nil then exit;
-    Result:=StartPos+UTF8Length(StartPosP,p-StartPosP);
-  end;
-end;
+function UTF8Pos ( const SearchForText , SearchInText : string ; StartPos : SizeInt = 1 ) : PtrInt:
+    // returns the character index, where the SearchForText starts in SearchInText
+    // an optional StartPos can be given (in UTF-8 codepoints, not in byte)
+    // returns 0 if not found
+    var
+        i : SizeInt
+        p : PChar
+        StartPosP : PChar
+    Result := 0
+    if StartPos = 1 then:
+        i := System . Pos ( SearchForText , SearchInText )
+        if i > 0 then:
+            Result := UTF8Length ( PChar ( SearchInText ) , i - 1 ) + 1
+    else if StartPos > 1 then:
+        // skip
+        StartPosP := UTF8CodepointStart ( PChar ( SearchInText ) , Length ( SearchInText ) , StartPos - 1 )
+        if StartPosP = nil then:
+            exit
+        // search
+        p := UTF8PosP ( PChar ( SearchForText ) , length ( SearchForText ) , StartPosP , length ( SearchInText ) + PChar ( SearchInText ) - StartPosP )
+        // get UTF-8 position
+        if p = nil then:
+            exit
+        Result := StartPos + UTF8Length ( StartPosP , p - StartPosP )
 
-function UTF8PosP(SearchForText: PChar; SearchForTextLen: SizeInt;
-  SearchInText: PChar; SearchInTextLen: SizeInt): PChar;
-// returns the position where SearchInText starts in SearchForText
-// returns nil if not found
-var
-  p: SizeInt;
-begin
-  Result:=nil;
-  if (SearchForText=nil) or (SearchForTextLen=0) or (SearchInText=nil) then
-    exit;
-  while SearchInTextLen>0 do begin
-    p:=IndexByte(SearchInText^,SearchInTextLen,PByte(SearchForText)^);
-    if p<0 then exit;
-    inc(SearchInText,p);
-    dec(SearchInTextLen,p);
-    if SearchInTextLen<SearchForTextLen then exit;
-    if CompareMem(SearchInText,SearchForText,SearchForTextLen) then
-      exit(SearchInText);
-    inc(SearchInText);
-    dec(SearchInTextLen);
-  end;
-end;
+function UTF8PosP ( SearchForText : PChar ; SearchForTextLen : SizeInt ; SearchInText : PChar ; SearchInTextLen : SizeInt ) : PChar:
+    // returns the position where SearchInText starts in SearchForText
+    // returns nil if not found
+    var
+        p : SizeInt
+    Result := nil
+    if ( SearchForText = nil ) or ( SearchForTextLen = 0 ) or ( SearchInText = nil ) then:
+        exit
+    while SearchInTextLen > 0 do:
+        p := IndexByte ( SearchInText ^ , SearchInTextLen , PByte ( SearchForText ) ^ )
+        if p < 0 then:
+            exit
+        inc ( SearchInText , p )
+        dec ( SearchInTextLen , p )
+        if SearchInTextLen < SearchForTextLen then:
+            exit
+        if CompareMem ( SearchInText , SearchForText , SearchForTextLen ) then:
+            exit ( SearchInText )
+        inc ( SearchInText )
+        dec ( SearchInTextLen )
 
-function UTF8Copy(const s: string; StartCharIndex, CharCount: PtrInt): string;
-// returns substring
-var
-  StartBytePos: PChar;
-  EndBytePos: PChar;
-  MaxBytes: PtrInt;
-begin
-  if StartCharIndex < 1 then
-    StartCharIndex := 1; //Copy() does this correction too
-  StartBytePos:=UTF8CodepointStart(PChar(s),length(s),StartCharIndex-1);
-  if StartBytePos=nil then
-    Result:=''
-  else begin
-    MaxBytes:=PtrInt(PChar(s)+length(s)-StartBytePos);
-    EndBytePos:=UTF8CodepointStart(StartBytePos,MaxBytes,CharCount);
-    if EndBytePos<>nil then
-      MaxBytes:=EndBytePos-StartBytePos;
-    Result:=copy(s,StartBytePos-PChar(s)+1,MaxBytes);
-  end;
-end;
+function UTF8Copy ( const s : string ; StartCharIndex , CharCount : PtrInt ) : string:
+    // returns substring
+    var
+        StartBytePos : PChar
+        EndBytePos : PChar
+        MaxBytes : PtrInt
+    if StartCharIndex < 1 then:
+        StartCharIndex := 1
+    //Copy() does this correction too
+    StartBytePos := UTF8CodepointStart ( PChar ( s ) , length ( s ) , StartCharIndex - 1 )
+    if StartBytePos = nil then:
+        Result := ''
+    else:
+        MaxBytes := PtrInt ( PChar ( s ) + length ( s ) - StartBytePos )
+        EndBytePos := UTF8CodepointStart ( StartBytePos , MaxBytes , CharCount )
+        if EndBytePos <> nil then:
+            MaxBytes := EndBytePos - StartBytePos
+        Result := copy ( s , StartBytePos - PChar ( s ) + 1 , MaxBytes )
 
-procedure UTF8Delete(var s: Utf8String; StartCharIndex, CharCount: PtrInt);
-var
-  tmp: String;
-begin
-  tmp := RawByteString(s);
-  {.$IFDEF ACP_RTL}
-  { change code page without converting the data }
-  SetCodePage(RawByteString(tmp), CP_UTF8, False);
-  {.$ENDIF}
-  { keep refcount to 1 if it was 1, to avoid unnecessary copies }
-  s := '';
-  UTF8Delete(tmp,StartCharIndex,CharCount);
-  { same as above }
-  s := RawByteString(tmp);
-  tmp := '';
-  SetCodePage(RawByteString(s), CP_UTF8, False);
-end;
+procedure UTF8Delete ( var s : Utf8String ; StartCharIndex , CharCount : PtrInt ):
+    var
+        tmp : String
+    tmp := RawByteString ( s )
+    {.$IFDEF ACP_RTL}
+    { change code page without converting the data }
+    SetCodePage ( RawByteString ( tmp ) , CP_UTF8 , False )
+    {.$ENDIF}
+    { keep refcount to 1 if it was 1, to avoid unnecessary copies }
+    s := ''
+    UTF8Delete ( tmp , StartCharIndex , CharCount )
+    { same as above }
+    s := RawByteString ( tmp )
+    tmp := ''
+    SetCodePage ( RawByteString ( s ) , CP_UTF8 , False )
 
-procedure UTF8Delete(var s: String; StartCharIndex, CharCount: PtrInt);
-var
-  StartBytePos: PChar;
-  EndBytePos: PChar;
-  MaxBytes: PtrInt;
-begin
-  StartBytePos:=UTF8CodepointStart(PChar(s),length(s),StartCharIndex-1);
-  if StartBytePos <> nil then
-  begin
-    MaxBytes:=PtrInt(PChar(s)+length(s)-StartBytePos);
-    EndBytePos:=UTF8CodepointStart(StartBytePos,MaxBytes,CharCount);
-    if EndBytePos=nil then
-      Delete(s,StartBytePos-PChar(s)+1,MaxBytes)
-    else
-      Delete(s,StartBytePos-PChar(s)+1,EndBytePos-StartBytePos);
-  end;
-end;
+procedure UTF8Delete ( var s : String ; StartCharIndex , CharCount : PtrInt ):
+    var
+        StartBytePos : PChar
+        EndBytePos : PChar
+        MaxBytes : PtrInt
+    StartBytePos := UTF8CodepointStart ( PChar ( s ) , length ( s ) , StartCharIndex - 1 )
+    if StartBytePos <> nil then:
+        MaxBytes := PtrInt ( PChar ( s ) + length ( s ) - StartBytePos )
+        EndBytePos := UTF8CodepointStart ( StartBytePos , MaxBytes , CharCount )
+        if EndBytePos = nil then:
+            Delete ( s , StartBytePos - PChar ( s ) + 1 , MaxBytes )
+        else:
+            Delete ( s , StartBytePos - PChar ( s ) + 1 , EndBytePos - StartBytePos )
 
 {It's simper to copy the code from the variant with String parameters than writing a wrapper}
-procedure UTF8Insert(const source: UTF8String; var s: UTF8string;
-  StartCharIndex: PtrInt);
-var
-  StartBytePos: PChar;
-begin
-  StartBytePos:=UTF8CodepointStart(PChar(s),length(s),StartCharIndex-1);
-  if StartBytePos <> nil then
-    Insert(source, s, StartBytePos-PChar(s)+1);
-end;
+procedure UTF8Insert ( const source : UTF8String ; var s : UTF8string ; StartCharIndex : PtrInt ):
+    var
+        StartBytePos : PChar
+    StartBytePos := UTF8CodepointStart ( PChar ( s ) , length ( s ) , StartCharIndex - 1 )
+    if StartBytePos <> nil then:
+        Insert ( source , s , StartBytePos - PChar ( s ) + 1 )
 
-procedure UTF8Insert(const source: String; var s: String; StartCharIndex: PtrInt);
-var
-  StartBytePos: PChar;
-begin
-  if StartCharIndex < 1 then
-    StartCharIndex := 1;  //Insert() does this correction too
-  StartBytePos:=UTF8CodepointStart(PChar(s),length(s),StartCharIndex-1);
-  if StartBytePos <> nil then
-    Insert(source, s, StartBytePos-PChar(s)+1)
-  else
-    s := s + source; // StartCharIndex > Utf8Length(s) + 1, consistent with System.Insert
-end;
+procedure UTF8Insert ( const source : String ; var s : String ; StartCharIndex : PtrInt ):
+    var
+        StartBytePos : PChar
+    if StartCharIndex < 1 then:
+        StartCharIndex := 1
+    //Insert() does this correction too
+    StartBytePos := UTF8CodepointStart ( PChar ( s ) , length ( s ) , StartCharIndex - 1 )
+    if StartBytePos <> nil then:
+        Insert ( source , s , StartBytePos - PChar ( s ) + 1 )
+    else:
+        s := s + source
+    // StartCharIndex > Utf8Length(s) + 1, consistent with System.Insert
 
-function UTF8StringReplace(const S, OldPattern, NewPattern: String;
-  Flags: TReplaceFlags; const ALanguage: string): String; inline;
-var
-  DummyCount: Integer;
-begin
-  Result := Utf8StringReplace(S, OldPattern, NewPattern, Flags, DummyCount, ALanguage);
-end;
+function UTF8StringReplace ( const S , OldPattern , NewPattern : String ; Flags : TReplaceFlags ; const ALanguage : string ) : String; inline:
+    var
+        DummyCount : Integer
+    Result := Utf8StringReplace ( S , OldPattern , NewPattern , Flags , DummyCount , ALanguage )
 
-function UTF8StringReplace(const S, OldPattern, NewPattern: String;
-  Flags: TReplaceFlags; out Count: Integer; const ALanguage: string=''): String;
-// Replace OldPattern in S with NewPattern. With UTF-8 the challenge is to
-// support rfIgnoreCase flag. The length of upper/lower case codepoints may differ.
+function UTF8StringReplace ( const S , OldPattern , NewPattern : String ; Flags : TReplaceFlags ; out Count : Integer ; const ALanguage : string = '' ) : String:
+    // Replace OldPattern in S with NewPattern. With UTF-8 the challenge is to
+    // support rfIgnoreCase flag. The length of upper/lower case codepoints may differ.
 
-  procedure CopyOriginal(aStartP: PChar; aLen: SizeInt; const aExtra: String);
-  // Copy part of the original string pointed by aStartP to Result.
-  // Copy aExtra there at the same go.
-  var
-    LenRes: SizeInt;
-  begin
-    LenRes := Length(Result);
-    SetLength(Result, LenRes+aLen+Length(aExtra)); // Reallocate only once.
-    System.Move(aStartP^, Result[LenRes+1], aLen);
-    if aExtra<>'' then
-      System.Move(aExtra[1], Result[LenRes+aLen+1], Length(aExtra));
-  end;
+    procedure CopyOriginal ( aStartP : PChar ; aLen : SizeInt ; const aExtra : String ):
+        // Copy part of the original string pointed by aStartP to Result.
+        // Copy aExtra there at the same go.
+        var
+            LenRes : SizeInt
+        LenRes := Length ( Result )
+        SetLength ( Result , LenRes + aLen + Length ( aExtra ) )
+        // Reallocate only once.
+        System . Move ( aStartP ^ , Result [ LenRes + 1 ] , aLen )
+        if aExtra <> '' then:
+            System . Move ( aExtra [ 1 ] , Result [ LenRes + aLen + 1 ] , Length ( aExtra ) )
 
-var
-  SrcS, OldPtrn: string;
-  PSrc, POrig, PStartOrig: PChar;
-  OldPatLen, OldPatCodepoints, i: SizeInt;
-begin
-  Count := 0;
-  if OldPattern='' then
-    Exit(S);
-  if rfIgnoreCase in Flags then
-  begin
-    SrcS := UTF8LowerCase(S,ALanguage);
-    OldPtrn := UTF8LowerCase(OldPattern,ALanguage);
-  end
-  else begin
-    SrcS := S;
-    OldPtrn := OldPattern;
-  end;
-  OldPatLen := Length(OldPtrn);
-  OldPatCodepoints := UTF8CodepointCount(OldPtrn);
-  PSrc := PChar(SrcS);
-  POrig := PChar(S);
-  PStartOrig := POrig;       // No block from original text to copy yet
-  Result := '';
-  while PSrc < PChar(SrcS)+Length(SrcS) do
-  begin
-    if CompareByte(PSrc^, OldPtrn[1], OldPatLen) = 0 then
-    begin                    // Found: Replace with NewPattern and move forward
-      Inc(Count);
-      if PStartOrig<>POrig then       // Copy a pending part of original string
-        CopyOriginal(PStartOrig, POrig-PStartOrig, NewPattern)
-      else
-        Result := Result + NewPattern;
-      Inc(PSrc, OldPatLen);                   // Skip the found string
-      // Move forward also in original string one codepoint at a time.
-      // Lengths of a pattern and its lowercase version may differ.
-      for i := 1 to OldPatCodepoints do
-        Inc(POrig, UTF8CodepointSize(POrig)); // Next original codepoint
-      if not (rfReplaceAll in Flags) then begin
-        // No more replacements, copy rest of the original string and exit.
-        i := PChar(S)+Length(S)-POrig;
-        if i > 0 then
-          CopyOriginal(POrig, i, '');
-        Exit;
-      end;
-      PStartOrig := POrig;
-    end
-    else begin                                // No replacement, move forward
-      Inc(PSrc, UTF8CodepointSize(PSrc));     // Next source codepoint
-      Inc(POrig, UTF8CodepointSize(POrig));   // Next original string codepoint
-    end;
-  end;
-  if PStartOrig<>POrig then                   // Copy the remaing part
-    CopyOriginal(PStartOrig, POrig-PStartOrig, '');
-end;
+    var
+        SrcS , OldPtrn : string
+        PSrc , POrig , PStartOrig : PChar
+        OldPatLen , OldPatCodepoints , i : SizeInt
+    Count := 0
+    if OldPattern = '' then:
+        Exit ( S )
+    if rfIgnoreCase in Flags then:
+        SrcS := UTF8LowerCase ( S , ALanguage )
+        OldPtrn := UTF8LowerCase ( OldPattern , ALanguage )
+    else:
+        SrcS := S
+        OldPtrn := OldPattern
+    OldPatLen := Length ( OldPtrn )
+    OldPatCodepoints := UTF8CodepointCount ( OldPtrn )
+    PSrc := PChar ( SrcS )
+    POrig := PChar ( S )
+    PStartOrig := POrig
+    // No block from original text to copy yet
+    Result := ''
+    while PSrc < PChar ( SrcS ) + Length ( SrcS ) do:
+        if CompareByte ( PSrc ^ , OldPtrn [ 1 ] , OldPatLen ) = 0 then:
+            // Found: Replace with NewPattern and move forward
+            Inc ( Count )
+            if PStartOrig <> POrig then:
+                // Copy a pending part of original string
+                CopyOriginal ( PStartOrig , POrig - PStartOrig , NewPattern )
+            else:
+                Result := Result + NewPattern
+            Inc ( PSrc , OldPatLen )
+            // Skip the found string
+            // Move forward also in original string one codepoint at a time.
+            // Lengths of a pattern and its lowercase version may differ.
+            for i := 1 to OldPatCodepoints do:
+                Inc ( POrig , UTF8CodepointSize ( POrig ) )
+            // Next original codepoint
+            if not ( rfReplaceAll in Flags ) then:
+                // No more replacements, copy rest of the original string and exit.
+                i := PChar ( S ) + Length ( S ) - POrig
+                if i > 0 then:
+                    CopyOriginal ( POrig , i , '' )
+                Exit
+            PStartOrig := POrig
+        else:
+            // No replacement, move forward
+            Inc ( PSrc , UTF8CodepointSize ( PSrc ) )
+            // Next source codepoint
+            Inc ( POrig , UTF8CodepointSize ( POrig ) )
+            // Next original string codepoint
+    if PStartOrig <> POrig then:
+        // Copy the remaing part
+        CopyOriginal ( PStartOrig , POrig - PStartOrig , '' )
 
-function UTF8SwapCase(const AInStr: string; const ALanguage: string=''): string;
-// UTF8SwapCase - Turn UpperCase codepoints to LowerCase and vice versa.
-// AInStr - The input string.
-// ALanguage - The language. Use '' for maximum speed if one desires to ignore the language
-//   (See UTF8LowerCase comment for more details on ALanguage parameter.)
-var
-  SCodepoint, LCodepoint: string;
-  P: PChar;
-  CharLen: Integer;
-begin
-  if AInStr = '' then
-    Exit('');
-  P := PChar(AInStr);
-  Result := '';
-  while P < PChar(AInStr) + Length(AInStr) do
-  begin
-    CharLen := UTF8CodepointSize(P);
-    SetLength(SCodepoint{%H-}, CharLen);
-    System.Move(P^, SCodepoint[1], CharLen);
-    LCodepoint := UTF8LowerCase(SCodepoint);
-    if LCodepoint <> SCodepoint then
-      Result := Result + LCodepoint   // Swap Upper/Lower Case
-    else
-      Result := Result + UTF8UpperCase(SCodepoint);
-    Inc(P, CharLen);                  // Next Codepoint
-  end;
-end;
+function UTF8SwapCase ( const AInStr : string ; const ALanguage : string = '' ) : string:
+    // UTF8SwapCase - Turn UpperCase codepoints to LowerCase and vice versa.
+    // AInStr - The input string.
+    // ALanguage - The language. Use '' for maximum speed if one desires to ignore the language
+    //   (See UTF8LowerCase comment for more details on ALanguage parameter.)
+    var
+        SCodepoint , LCodepoint : string
+        P : PChar
+        CharLen : Integer
+    if AInStr = '' then:
+        Exit ( '' )
+    P := PChar ( AInStr )
+    Result := ''
+    while P < PChar ( AInStr ) + Length ( AInStr ) do:
+        CharLen := UTF8CodepointSize ( P )
+        SetLength ( SCodepoint {%H-} , CharLen )
+        System . Move ( P ^ , SCodepoint [ 1 ] , CharLen )
+        LCodepoint := UTF8LowerCase ( SCodepoint )
+        if LCodepoint <> SCodepoint then:
+            Result := Result + LCodepoint
+        // Swap Upper/Lower Case
+        else:
+            Result := Result + UTF8UpperCase ( SCodepoint )
+        Inc ( P , CharLen )
+        // Next Codepoint
 
-function UTF8ProperCase(AInStr: string; const WordDelims: TSysCharSet): string;
-// Capitalize the first letter of every word
-var
-  Capital: string;
-  P, PE : PChar;
-  CharLen: Integer;
-begin
-  AInStr := UTF8LowerCase(AInStr);
-  P := PChar(AInStr);
-  PE := P+Length(AInStr);
-  Result := '';
-  while (P<PE) do
-  begin
-    while (P<PE) and (P^ in WordDelims) do
-    begin
-      Result := Result + P^;                // Add WordDelims.
-      inc(P);
-    end;
-    if (P<PE) then
-    begin
-      CharLen := UTF8CodepointSize(P);
-      SetLength(Capital{%H-}, CharLen);
-      System.Move(P^, Capital[1], CharLen); // Copy one codepoint to Capital,
-      Capital := UTF8UpperCase(Capital);    // UpperCase it
-      Result := Result + Capital;
-      Inc(P, CharLen);
-    end;
-    while (P<PE) and not (P^ in WordDelims) do
-    begin
-      Result := Result + P^;                // Add other lowercase characters.
-      inc(P);
-    end;
-  end;
-end;
+function UTF8ProperCase ( AInStr : string ; const WordDelims : TSysCharSet ) : string:
+    // Capitalize the first letter of every word
+    var
+        Capital : string
+        P , PE : PChar
+        CharLen : Integer
+    AInStr := UTF8LowerCase ( AInStr )
+    P := PChar ( AInStr )
+    PE := P + Length ( AInStr )
+    Result := ''
+    while ( P < PE ) do:
+        while ( P < PE ) and ( P ^ in WordDelims ) do:
+            Result := Result + P ^
+            // Add WordDelims.
+            inc ( P )
+        if ( P < PE ) then:
+            CharLen := UTF8CodepointSize ( P )
+            SetLength ( Capital {%H-} , CharLen )
+            System . Move ( P ^ , Capital [ 1 ] , CharLen )
+            // Copy one codepoint to Capital,
+            Capital := UTF8UpperCase ( Capital )
+            // UpperCase it
+            Result := Result + Capital
+            Inc ( P , CharLen )
+        while ( P < PE ) and not ( P ^ in WordDelims ) do:
+            Result := Result + P ^
+            // Add other lowercase characters.
+            inc ( P )
 
 {
   AInStr - The input string
@@ -1375,171 +1165,159 @@ end;
   The columns in the file UnicodeData.txt are explained here:
   http://www.ksu.ru/eng/departments/ktk/test/perl/lib/unicode/UCDFF301.html#Case Mappings
 }
-function UTF8LowerCase(const AInStr: string; const ALanguage: string=''): string;
-var
-  CounterDiff: PtrInt;
-  InStr, InStrEnd, OutStr: PChar;
-  // Language identification
-  IsTurkish: Boolean;
-  c1, c2, c3, new_c1, new_c2, new_c3: Char;
-  p: SizeInt;
-begin
-  Result:=AInStr;
-  InStr := PChar(AInStr);
-  InStrEnd := InStr + length(AInStr); // points behind last char
+function UTF8LowerCase ( const AInStr : string ; const ALanguage : string = '' ) : string:
+    var
+        CounterDiff : PtrInt
+        InStr , InStrEnd , OutStr : PChar
+        // Language identification
+        IsTurkish : Boolean
+        c1 , c2 , c3 , new_c1 , new_c2 , new_c3 : Char
+        p : SizeInt
+    Result := AInStr
+    InStr := PChar ( AInStr )
+    InStrEnd := InStr + length ( AInStr )
+    // points behind last char
 
-  // Do a fast initial parsing of the string to maybe avoid doing
-  // UniqueString if the resulting string will be identical
-  while (InStr < InStrEnd) do
-  begin
-    c1 := InStr^;
-    case c1 of
-    'A'..'Z': Break;
-    #$C3..#$FF:
-      case c1 of
-      #$C3..#$C9, #$CE, #$CF, #$D0..#$D5, #$E1..#$E2,#$E5:
-        begin
-          c2 := InStr[1];
-          case c1 of
-          #$C3: if c2 in [#$80..#$9E] then Break;
-          #$C4:
-          begin
-            case c2 of
-            #$80..#$AF, #$B2..#$B6: if ord(c2) mod 2 = 0 then Break;
-            #$B8..#$FF: if ord(c2) mod 2 = 1 then Break;
-            #$B0: Break;
-            end;
-          end;
-          #$C5:
-          begin
-            case c2 of
-              #$8A..#$B7: if ord(c2) mod 2 = 0 then Break;
-              #$00..#$88, #$B9..#$FF: if ord(c2) mod 2 = 1 then Break;
-              #$B8: Break;
-            end;
-          end;
-          // Process E5 to avoid stopping on chinese chars
-          #$E5: if (c2 = #$BC) and (InStr[2] in [#$A1..#$BA]) then Break;
-          // Others are too complex, better not to pre-inspect them
-          else
-            Break;
-          end;
-          // already lower, or otherwise not affected
-        end;
-      end;
-    end;
-    inc(InStr);
-  end;
+    // Do a fast initial parsing of the string to maybe avoid doing
+    // UniqueString if the resulting string will be identical
+    while ( InStr < InStrEnd ) do:
+        c1 := InStr ^
+        case c1 of:
+            'A' .. 'Z':
+                Break
+            #$C3 .. #$FF:
+                case c1 of:
+                    #$C3 .. #$C9 , #$CE , #$CF , #$D0 .. #$D5 , #$E1 .. #$E2 , #$E5:
+                        c2 := InStr [ 1 ]
+                        case c1 of:
+                            #$C3:
+                                if c2 in [ #$80 .. #$9E ] then:
+                                    Break
+                            #$C4:
+                                case c2 of:
+                                    #$80 .. #$AF , #$B2 .. #$B6:
+                                        if ord ( c2 ) mod 2 = 0 then:
+                                            Break
+                                    #$B8 .. #$FF:
+                                        if ord ( c2 ) mod 2 = 1 then:
+                                            Break
+                                    #$B0:
+                                        Break
+                            #$C5:
+                                case c2 of:
+                                    #$8A .. #$B7:
+                                        if ord ( c2 ) mod 2 = 0 then:
+                                            Break
+                                    #$00 .. #$88 , #$B9 .. #$FF:
+                                        if ord ( c2 ) mod 2 = 1 then:
+                                            Break
+                                    #$B8:
+                                        Break
+                            // Process E5 to avoid stopping on chinese chars
+                            #$E5:
+                                if ( c2 = #$BC ) and ( InStr [ 2 ] in [ #$A1 .. #$BA ] ) then:
+                                    Break
+                            // Others are too complex, better not to pre-inspect them
+                            else:
+                                Break
+                        // already lower, or otherwise not affected
+        inc ( InStr )
 
-  if InStr >= InStrEnd then Exit;
+    if InStr >= InStrEnd then:
+        Exit
 
-  // Language identification
-  IsTurkish := (ALanguage = 'tr') or (ALanguage = 'az'); // Turkish and Azeri have a special handling
+    // Language identification
+    IsTurkish := ( ALanguage = 'tr' ) or ( ALanguage = 'az' )
+    // Turkish and Azeri have a special handling
 
-  UniqueString(Result);
-  OutStr := PChar(Result) + (InStr - PChar(AInStr));
-  CounterDiff := 0;
+    UniqueString ( Result )
+    OutStr := PChar ( Result ) + ( InStr - PChar ( AInStr ) )
+    CounterDiff := 0
 
-  while InStr < InStrEnd do
-  begin
-    c1 := InStr^;
-    case c1 of
-      // codepoints      UTF-8 range           Description                Case change
-      // $0041..$005A    $41..$5A              Capital ASCII              X+$20
-      'A'..'Z':
-      begin
-        { First ASCII chars }
-        // Special turkish handling
-        // capital undotted I to small undotted i
-        if IsTurkish and (c1 = 'I') then
-        begin
-          p:=OutStr - PChar(Result);
-          SetLength(Result,Length(Result)+1);// Increase the buffer
-          OutStr := PChar(Result)+p;
-          OutStr^ := #$C4;
-          inc(OutStr);
-          OutStr^ := #$B1;
-          dec(CounterDiff);
-        end
-        else
-        begin
-          OutStr^ := chr(ord(c1)+32);
-        end;
-        inc(InStr);
-        inc(OutStr);
-      end;
+    while InStr < InStrEnd do:
+        c1 := InStr ^
+        case c1 of:
+            // codepoints      UTF-8 range           Description                Case change
+            // $0041..$005A    $41..$5A              Capital ASCII              X+$20
+            'A' .. 'Z':
+                { First ASCII chars }
+                // Special turkish handling
+                // capital undotted I to small undotted i
+                if IsTurkish and ( c1 = 'I' ) then:
+                    p := OutStr - PChar ( Result )
+                    SetLength ( Result , Length ( Result ) + 1 )
+                    // Increase the buffer
+                    OutStr := PChar ( Result ) + p
+                    OutStr ^ := #$C4
+                    inc ( OutStr )
+                    OutStr ^ := #$B1
+                    dec ( CounterDiff )
+                else:
+                    OutStr ^ := chr ( ord ( c1 ) + 32 )
+                inc ( InStr )
+                inc ( OutStr )
 
-      // Chars with 2-bytes which might be modified
-      #$C3..#$D5:
-      begin
-        c2 := InStr[1];
-        new_c1 := c1;
-        new_c2 := c2;
-        case c1 of
-        // Latin Characters 0000–0FFF http://en.wikibooks.org/wiki/Unicode/Character_reference/0000-0FFF
-        // codepoints      UTF-8 range           Description                Case change
-        // $00C0..$00D6    C3 80..C3 96          Capital Latin with accents X+$20
-        // $D7             C3 97                 Multiplication Sign        N/A
-        // $00D8..$00DE    C3 98..C3 9E          Capital Latin with accents X+$20
-        // $DF             C3 9F                 German beta ß              already lowercase
-        #$C3:
-        begin
-          case c2 of
-          #$80..#$96, #$98..#$9E: new_c2 := chr(ord(c2) + $20)
-          end;
-        end;
-        // $0100..$012F    C4 80..C4 AF        Capital/Small Latin accents  if mod 2 = 0 then X+1
-        // $0130..$0131    C4 B0..C4 B1        Turkish
-        //  C4 B0 turkish uppercase dotted i -> 'i'
-        //  C4 B1 turkish lowercase undotted ı
-        // $0132..$0137    C4 B2..C4 B7        Capital/Small Latin accents  if mod 2 = 0 then X+1
-        // $0138           C4 B8               ĸ                            N/A
-        // $0139..$024F    C4 B9..C5 88        Capital/Small Latin accents  if mod 2 = 1 then X+1
-        #$C4:
-        begin
-          case c2 of
-            #$80..#$AF, #$B2..#$B7: if ord(c2) mod 2 = 0 then new_c2 := chr(ord(c2) + 1);
-            #$B0: // Turkish
-            begin
-              OutStr^ := 'i';
-              inc(InStr, 2);
-              inc(OutStr);
-              inc(CounterDiff, 1);
-              Continue;
-            end;
-            #$B9..#$BE: if ord(c2) mod 2 = 1 then new_c2 := chr(ord(c2) + 1);
-            #$BF: // This crosses the borders between the first byte of the UTF-8 char
-            begin
-              new_c1 := #$C5;
-              new_c2 := #$80;
-            end;
-          end;
-        end;
-        // $C589 ŉ
-        // $C58A..$C5B7: if OldChar mod 2 = 0 then NewChar := OldChar + 1;
-        // $C5B8:        NewChar := $C3BF; // Ÿ
-        // $C5B9..$C8B3: if OldChar mod 2 = 1 then NewChar := OldChar + 1;
-        #$C5:
-        begin
-          case c2 of
-            #$8A..#$B7: //0
-            begin
-              if ord(c2) mod 2 = 0 then
-                new_c2 := chr(ord(c2) + 1);
-            end;
-            #$00..#$88, #$B9..#$BE: //1
-            begin
-              if ord(c2) mod 2 = 1 then
-                new_c2 := chr(ord(c2) + 1);
-            end;
-            #$B8:  // Ÿ
-            begin
-              new_c1 := #$C3;
-              new_c2 := #$BF;
-            end;
-          end;
-        end;
-        {A convoluted part: C6 80..C6 8F
+            // Chars with 2-bytes which might be modified
+            #$C3 .. #$D5:
+                c2 := InStr [ 1 ]
+                new_c1 := c1
+                new_c2 := c2
+                case c1 of:
+                    // Latin Characters 0000–0FFF http://en.wikibooks.org/wiki/Unicode/Character_reference/0000-0FFF
+                    // codepoints      UTF-8 range           Description                Case change
+                    // $00C0..$00D6    C3 80..C3 96          Capital Latin with accents X+$20
+                    // $D7             C3 97                 Multiplication Sign        N/A
+                    // $00D8..$00DE    C3 98..C3 9E          Capital Latin with accents X+$20
+                    // $DF             C3 9F                 German beta ß              already lowercase
+                    #$C3:
+                        case c2 of:
+                            #$80 .. #$96 , #$98 .. #$9E:
+                                new_c2 := chr ( ord ( c2 ) + $20 )
+                    // $0100..$012F    C4 80..C4 AF        Capital/Small Latin accents  if mod 2 = 0 then X+1
+                    // $0130..$0131    C4 B0..C4 B1        Turkish
+                    //  C4 B0 turkish uppercase dotted i -> 'i'
+                    //  C4 B1 turkish lowercase undotted ı
+                    // $0132..$0137    C4 B2..C4 B7        Capital/Small Latin accents  if mod 2 = 0 then X+1
+                    // $0138           C4 B8               ĸ                            N/A
+                    // $0139..$024F    C4 B9..C5 88        Capital/Small Latin accents  if mod 2 = 1 then X+1
+                    #$C4:
+                        case c2 of:
+                            #$80 .. #$AF , #$B2 .. #$B7:
+                                if ord ( c2 ) mod 2 = 0 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$B0:
+                                // Turkish
+                                OutStr ^ := 'i'
+                                inc ( InStr , 2 )
+                                inc ( OutStr )
+                                inc ( CounterDiff , 1 )
+                                Continue
+                            #$B9 .. #$BE:
+                                if ord ( c2 ) mod 2 = 1 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$BF:
+                                // This crosses the borders between the first byte of the UTF-8 char
+                                new_c1 := #$C5
+                                new_c2 := #$80
+                    // $C589 ŉ
+                    // $C58A..$C5B7: if OldChar mod 2 = 0 then NewChar := OldChar + 1;
+                    // $C5B8:        NewChar := $C3BF; // Ÿ
+                    // $C5B9..$C8B3: if OldChar mod 2 = 1 then NewChar := OldChar + 1;
+                    #$C5:
+                        case c2 of:
+                            #$8A .. #$B7:
+                                //0
+                                if ord ( c2 ) mod 2 = 0 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$00 .. #$88 , #$B9 .. #$BE:
+                                //1
+                                if ord ( c2 ) mod 2 = 1 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$B8:
+                                // Ÿ
+                                new_c1 := #$C3
+                                new_c2 := #$BF
+                    {A convoluted part: C6 80..C6 8F
 
         0180;LATIN SMALL LETTER B WITH STROKE;Ll;0;L;;;;;N;LATIN SMALL LETTER B BAR;;0243;;0243
         0181;LATIN CAPITAL LETTER B WITH HOOK;Lu;0;L;;;;;N;LATIN CAPITAL LETTER B HOOK;;;0253; => C6 81=>C9 93
@@ -1558,50 +1336,33 @@ begin
         018E;LATIN CAPITAL LETTER REVERSED E;Lu;0;L;;;;;N;LATIN CAPITAL LETTER TURNED E;;;01DD; => C7 9D
         018F;LATIN CAPITAL LETTER SCHWA;Lu;0;L;;;;;N;;;;0259; => C9 99
         }
-        #$C6:
-        begin
-          case c2 of
-            #$81:
-            begin
-              new_c1 := #$C9;
-              new_c2 := #$93;
-            end;
-            #$82..#$85:
-            begin
-              if ord(c2) mod 2 = 0 then
-                new_c2 := chr(ord(c2) + 1);
-            end;
-            #$87..#$88,#$8B..#$8C:
-            begin
-              if ord(c2) mod 2 = 1 then
-                new_c2 := chr(ord(c2) + 1);
-            end;
-            #$86:
-            begin
-              new_c1 := #$C9;
-              new_c2 := #$94;
-            end;
-            #$89:
-            begin
-              new_c1 := #$C9;
-              new_c2 := #$96;
-            end;
-            #$8A:
-            begin
-              new_c1 := #$C9;
-              new_c2 := #$97;
-            end;
-            #$8E:
-            begin
-              new_c1 := #$C7;
-              new_c2 := #$9D;
-            end;
-            #$8F:
-            begin
-              new_c1 := #$C9;
-              new_c2 := #$99;
-            end;
-          {
+                    #$C6:
+                        case c2 of:
+                            #$81:
+                                new_c1 := #$C9
+                                new_c2 := #$93
+                            #$82 .. #$85:
+                                if ord ( c2 ) mod 2 = 0 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$87 .. #$88 , #$8B .. #$8C:
+                                if ord ( c2 ) mod 2 = 1 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$86:
+                                new_c1 := #$C9
+                                new_c2 := #$94
+                            #$89:
+                                new_c1 := #$C9
+                                new_c2 := #$96
+                            #$8A:
+                                new_c1 := #$C9
+                                new_c2 := #$97
+                            #$8E:
+                                new_c1 := #$C7
+                                new_c2 := #$9D
+                            #$8F:
+                                new_c1 := #$C9
+                                new_c2 := #$99
+                            {
           And also C6 90..C6 9F
 
           0190;LATIN CAPITAL LETTER OPEN E;Lu;0;L;;;;;N;LATIN CAPITAL LETTER EPSILON;;;025B; => C9 9B
@@ -1621,48 +1382,33 @@ begin
           019E;LATIN SMALL LETTER N WITH LONG RIGHT LEG;Ll;0;L;;;;;N;;;0220;;0220 <=
           019F;LATIN CAPITAL LETTER O WITH MIDDLE TILDE;Lu;0;L;;;;;N;LATIN CAPITAL LETTER BARRED O;;;0275; => C9 B5
           }
-          #$90:
-          begin
-            new_c1 := #$C9;
-            new_c2 := #$9B;
-          end;
-          #$91, #$98: new_c2 := chr(ord(c2)+1);
-          #$93:
-          begin
-            new_c1 := #$C9;
-            new_c2 := #$A0;
-          end;
-          #$94:
-          begin
-            new_c1 := #$C9;
-            new_c2 := #$A3;
-          end;
-          #$96:
-          begin
-            new_c1 := #$C9;
-            new_c2 := #$A9;
-          end;
-          #$97:
-          begin
-            new_c1 := #$C9;
-            new_c2 := #$A8;
-          end;
-          #$9C:
-          begin
-            new_c1 := #$C9;
-            new_c2 := #$AF;
-          end;
-          #$9D:
-          begin
-            new_c1 := #$C9;
-            new_c2 := #$B2;
-          end;
-          #$9F:
-          begin
-            new_c1 := #$C9;
-            new_c2 := #$B5;
-          end;
-          {
+                            #$90:
+                                new_c1 := #$C9
+                                new_c2 := #$9B
+                            #$91 , #$98:
+                                new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$93:
+                                new_c1 := #$C9
+                                new_c2 := #$A0
+                            #$94:
+                                new_c1 := #$C9
+                                new_c2 := #$A3
+                            #$96:
+                                new_c1 := #$C9
+                                new_c2 := #$A9
+                            #$97:
+                                new_c1 := #$C9
+                                new_c2 := #$A8
+                            #$9C:
+                                new_c1 := #$C9
+                                new_c2 := #$AF
+                            #$9D:
+                                new_c1 := #$C9
+                                new_c2 := #$B2
+                            #$9F:
+                                new_c1 := #$C9
+                                new_c2 := #$B5
+                            {
           And also C6 A0..C6 AF
 
           01A0;LATIN CAPITAL LETTER O WITH HORN;Lu;0;L;004F 031B;;;;N;LATIN CAPITAL LETTER O HORN;;;01A1; => +1
@@ -1682,32 +1428,22 @@ begin
           01AE;LATIN CAPITAL LETTER T WITH RETROFLEX HOOK;Lu;0;L;;;;;N;LATIN CAPITAL LETTER T RETROFLEX HOOK;;;0288; => CA 88
           01AF;LATIN CAPITAL LETTER U WITH HORN;Lu;0;L;0055 031B;;;;N;LATIN CAPITAL LETTER U HORN;;;01B0; => +1
           }
-          #$A0..#$A5,#$AC:
-          begin
-            if ord(c2) mod 2 = 0 then
-              new_c2 := chr(ord(c2) + 1);
-          end;
-          #$A7,#$AF:
-          begin
-            if ord(c2) mod 2 = 1 then
-              new_c2 := chr(ord(c2) + 1);
-          end;
-          #$A6:
-          begin
-            new_c1 := #$CA;
-            new_c2 := #$80;
-          end;
-          #$A9:
-          begin
-            new_c1 := #$CA;
-            new_c2 := #$83;
-          end;
-          #$AE:
-          begin
-            new_c1 := #$CA;
-            new_c2 := #$88;
-          end;
-          {
+                            #$A0 .. #$A5 , #$AC:
+                                if ord ( c2 ) mod 2 = 0 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$A7 , #$AF:
+                                if ord ( c2 ) mod 2 = 1 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$A6:
+                                new_c1 := #$CA
+                                new_c2 := #$80
+                            #$A9:
+                                new_c1 := #$CA
+                                new_c2 := #$83
+                            #$AE:
+                                new_c1 := #$CA
+                                new_c2 := #$88
+                            {
           And also C6 B0..C6 BF
 
           01B0;LATIN SMALL LETTER U WITH HORN;Ll;0;L;0075 031B;;;;N;LATIN SMALL LETTER U HORN;;01AF;;01AF <= -1
@@ -1727,83 +1463,59 @@ begin
           01BE;LATIN LETTER INVERTED GLOTTAL STOP WITH STROKE;Ll;0;L;;;;;N;LATIN LETTER INVERTED GLOTTAL STOP BAR;;;; X
           01BF;LATIN LETTER WYNN;Ll;0;L;;;;;N;;;01F7;;01F7  <=
           }
-          #$B8,#$BC:
-          begin
-            if ord(c2) mod 2 = 0 then
-              new_c2 := chr(ord(c2) + 1);
-          end;
-          #$B3..#$B6:
-          begin
-            if ord(c2) mod 2 = 1 then
-              new_c2 := chr(ord(c2) + 1);
-          end;
-          #$B1:
-          begin
-            new_c1 := #$CA;
-            new_c2 := #$8A;
-          end;
-          #$B2:
-          begin
-            new_c1 := #$CA;
-            new_c2 := #$8B;
-          end;
-          #$B7:
-          begin
-            new_c1 := #$CA;
-            new_c2 := #$92;
-          end;
-          end;
-        end;
-        #$C7:
-        begin
-          case c2 of
-          #$84..#$8C,#$B1..#$B3:
-          begin
-            if (ord(c2) and $F) mod 3 = 1 then new_c2 := chr(ord(c2) + 2)
-            else if (ord(c2) and $F) mod 3 = 2 then new_c2 := chr(ord(c2) + 1);
-          end;
-          #$8D..#$9C:
-          begin
-            if ord(c2) mod 2 = 1 then
-              new_c2 := chr(ord(c2) + 1);
-          end;
-          #$9E..#$AF,#$B4..#$B5,#$B8..#$BF:
-          begin
-            if ord(c2) mod 2 = 0 then
-              new_c2 := chr(ord(c2) + 1);
-          end;
-          {
+                            #$B8 , #$BC:
+                                if ord ( c2 ) mod 2 = 0 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$B3 .. #$B6:
+                                if ord ( c2 ) mod 2 = 1 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$B1:
+                                new_c1 := #$CA
+                                new_c2 := #$8A
+                            #$B2:
+                                new_c1 := #$CA
+                                new_c2 := #$8B
+                            #$B7:
+                                new_c1 := #$CA
+                                new_c2 := #$92
+                    #$C7:
+                        case c2 of:
+                            #$84 .. #$8C , #$B1 .. #$B3:
+                                if ( ord ( c2 ) and $F ) mod 3 = 1 then:
+                                    new_c2 := chr ( ord ( c2 ) + 2 )
+                                else if ( ord ( c2 ) and $F ) mod 3 = 2 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$8D .. #$9C:
+                                if ord ( c2 ) mod 2 = 1 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$9E .. #$AF , #$B4 .. #$B5 , #$B8 .. #$BF:
+                                if ord ( c2 ) mod 2 = 0 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            {
           01F6;LATIN CAPITAL LETTER HWAIR;Lu;0;L;;;;;N;;;;0195;
           01F7;LATIN CAPITAL LETTER WYNN;Lu;0;L;;;;;N;;;;01BF;
           }
-          #$B6:
-          begin
-            new_c1 := #$C6;
-            new_c2 := #$95;
-          end;
-          #$B7:
-          begin
-            new_c1 := #$C6;
-            new_c2 := #$BF;
-          end;
-          end;
-        end;
-        {
+                            #$B6:
+                                new_c1 := #$C6
+                                new_c2 := #$95
+                            #$B7:
+                                new_c1 := #$C6
+                                new_c2 := #$BF
+                    {
         Codepoints 0200 to 023F
         }
-        #$C8:
-        begin
-          // For this one we can simply start with a default and override for some specifics
-          if (c2 in [#$80..#$B3]) and (ord(c2) mod 2 = 0) then new_c2 := chr(ord(c2) + 1);
+                    #$C8:
+                        // For this one we can simply start with a default and override for some specifics
+                        if ( c2 in [ #$80 .. #$B3 ] ) and ( ord ( c2 ) mod 2 = 0 ) then:
+                            new_c2 := chr ( ord ( c2 ) + 1 )
 
-          case c2 of
-          #$A0:
-          begin
-            new_c1 := #$C6;
-            new_c2 := #$9E;
-          end;
-          #$A1: new_c2 := c2;
-          {
+                        case c2 of:
+                            #$A0:
+                                new_c1 := #$C6
+                                new_c2 := #$9E
+                            #$A1:
+                                new_c2 := c2
+                            {
           023A;LATIN CAPITAL LETTER A WITH STROKE;Lu;0;L;;;;;N;;;;2C65; => E2 B1 A5
           023B;LATIN CAPITAL LETTER C WITH STROKE;Lu;0;L;;;;;N;;;;023C; => +1
           023C;LATIN SMALL LETTER C WITH STROKE;Ll;0;L;;;;;N;;;023B;;023B <=
@@ -1812,117 +1524,101 @@ begin
           023F;LATIN SMALL LETTER S WITH SWASH TAIL;Ll;0;L;;;;;N;;;2C7E;;2C7E <=
           0240;LATIN SMALL LETTER Z WITH SWASH TAIL;Ll;0;L;;;;;N;;;2C7F;;2C7F <=
           }
-          #$BA,#$BE:
-          begin
-            p:= OutStr - PChar(Result);
-            SetLength(Result,Length(Result)+1);// Increase the buffer
-            OutStr := PChar(Result)+p;
-            OutStr^ := #$E2;
-            inc(OutStr);
-            OutStr^ := #$B1;
-            inc(OutStr);
-            if c2 = #$BA then OutStr^ := #$A5
-            else OutStr^ := #$A6;
-            dec(CounterDiff);
-            inc(OutStr);
-            inc(InStr, 2);
-            Continue;
-          end;
-          #$BD:
-          begin
-            new_c1 := #$C6;
-            new_c2 := #$9A;
-          end;
-          #$BB: new_c2 := chr(ord(c2) + 1);
-          end;
-        end;
-        {
+                            #$BA , #$BE:
+                                p := OutStr - PChar ( Result )
+                                SetLength ( Result , Length ( Result ) + 1 )
+                                // Increase the buffer
+                                OutStr := PChar ( Result ) + p
+                                OutStr ^ := #$E2
+                                inc ( OutStr )
+                                OutStr ^ := #$B1
+                                inc ( OutStr )
+                                if c2 = #$BA then:
+                                    OutStr ^ := #$A5
+                                else:
+                                    OutStr ^ := #$A6
+                                dec ( CounterDiff )
+                                inc ( OutStr )
+                                inc ( InStr , 2 )
+                                Continue
+                            #$BD:
+                                new_c1 := #$C6
+                                new_c2 := #$9A
+                            #$BB:
+                                new_c2 := chr ( ord ( c2 ) + 1 )
+                    {
         Codepoints 0240 to 027F
 
         Here only 0240..024F needs lowercase
         }
-        #$C9:
-        begin
-          case c2 of
-          #$81..#$82:
-          begin
-            if ord(c2) mod 2 = 1 then
-              new_c2 := chr(ord(c2) + 1);
-          end;
-          #$86..#$8F:
-          begin
-            if ord(c2) mod 2 = 0 then
-              new_c2 := chr(ord(c2) + 1);
-          end;
-          #$83:
-          begin
-            new_c1 := #$C6;
-            new_c2 := #$80;
-          end;
-          #$84:
-          begin
-            new_c1 := #$CA;
-            new_c2 := #$89;
-          end;
-          #$85:
-          begin
-            new_c1 := #$CA;
-            new_c2 := #$8C;
-          end;
-          end;
-        end;
-        // $CE91..$CE9F: NewChar := OldChar + $20; // Greek Characters
-        // $CEA0..$CEA9: NewChar := OldChar + $E0; // Greek Characters
-        #$CE:
-        begin
-          case c2 of
-            // 0380 = CE 80
-            #$86: new_c2 := #$AC;
-            #$88: new_c2 := #$AD;
-            #$89: new_c2 := #$AE;
-            #$8A: new_c2 := #$AF;
-            #$8C: new_c1 := #$CF; // By coincidence new_c2 remains the same
-            #$8E:
-            begin
-              new_c1 := #$CF;
-              new_c2 := #$8D;
-            end;
-            #$8F:
-            begin
-              new_c1 := #$CF;
-              new_c2 := #$8E;
-            end;
-            // 0390 = CE 90
-            #$91..#$9F:
-            begin
-              new_c2 := chr(ord(c2) + $20);
-            end;
-            // 03A0 = CE A0
-            #$A0..#$AB:
-            begin
-              new_c1 := #$CF;
-              new_c2 := chr(ord(c2) - $20);
-            end;
-          end;
-        end;
-        // 03C0 = CF 80
-        // 03D0 = CF 90
-        // 03E0 = CF A0
-        // 03F0 = CF B0
-        #$CF:
-        begin
-          case c2 of
-            // 03CF;GREEK CAPITAL KAI SYMBOL;Lu;0;L;;;;;N;;;;03D7; CF 8F => CF 97
-            #$8F: new_c2 := #$97;
-            // 03D8;GREEK LETTER ARCHAIC KOPPA;Lu;0;L;;;;;N;;;;03D9;
-            #$98: new_c2 := #$99;
-            // 03DA;GREEK LETTER STIGMA;Lu;0;L;;;;;N;GREEK CAPITAL LETTER STIGMA;;;03DB;
-            #$9A: new_c2 := #$9B;
-            // 03DC;GREEK LETTER DIGAMMA;Lu;0;L;;;;;N;GREEK CAPITAL LETTER DIGAMMA;;;03DD;
-            #$9C: new_c2 := #$9D;
-            // 03DE;GREEK LETTER KOPPA;Lu;0;L;;;;;N;GREEK CAPITAL LETTER KOPPA;;;03DF;
-            #$9E: new_c2 := #$9F;
-            {
+                    #$C9:
+                        case c2 of:
+                            #$81 .. #$82:
+                                if ord ( c2 ) mod 2 = 1 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$86 .. #$8F:
+                                if ord ( c2 ) mod 2 = 0 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$83:
+                                new_c1 := #$C6
+                                new_c2 := #$80
+                            #$84:
+                                new_c1 := #$CA
+                                new_c2 := #$89
+                            #$85:
+                                new_c1 := #$CA
+                                new_c2 := #$8C
+                    // $CE91..$CE9F: NewChar := OldChar + $20; // Greek Characters
+                    // $CEA0..$CEA9: NewChar := OldChar + $E0; // Greek Characters
+                    #$CE:
+                        case c2 of:
+                            // 0380 = CE 80
+                            #$86:
+                                new_c2 := #$AC
+                            #$88:
+                                new_c2 := #$AD
+                            #$89:
+                                new_c2 := #$AE
+                            #$8A:
+                                new_c2 := #$AF
+                            #$8C:
+                                new_c1 := #$CF
+                            // By coincidence new_c2 remains the same
+                            #$8E:
+                                new_c1 := #$CF
+                                new_c2 := #$8D
+                            #$8F:
+                                new_c1 := #$CF
+                                new_c2 := #$8E
+                            // 0390 = CE 90
+                            #$91 .. #$9F:
+                                new_c2 := chr ( ord ( c2 ) + $20 )
+                            // 03A0 = CE A0
+                            #$A0 .. #$AB:
+                                new_c1 := #$CF
+                                new_c2 := chr ( ord ( c2 ) - $20 )
+                    // 03C0 = CF 80
+                    // 03D0 = CF 90
+                    // 03E0 = CF A0
+                    // 03F0 = CF B0
+                    #$CF:
+                        case c2 of:
+                            // 03CF;GREEK CAPITAL KAI SYMBOL;Lu;0;L;;;;;N;;;;03D7; CF 8F => CF 97
+                            #$8F:
+                                new_c2 := #$97
+                            // 03D8;GREEK LETTER ARCHAIC KOPPA;Lu;0;L;;;;;N;;;;03D9;
+                            #$98:
+                                new_c2 := #$99
+                            // 03DA;GREEK LETTER STIGMA;Lu;0;L;;;;;N;GREEK CAPITAL LETTER STIGMA;;;03DB;
+                            #$9A:
+                                new_c2 := #$9B
+                            // 03DC;GREEK LETTER DIGAMMA;Lu;0;L;;;;;N;GREEK CAPITAL LETTER DIGAMMA;;;03DD;
+                            #$9C:
+                                new_c2 := #$9D
+                            // 03DE;GREEK LETTER KOPPA;Lu;0;L;;;;;N;GREEK CAPITAL LETTER KOPPA;;;03DF;
+                            #$9E:
+                                new_c2 := #$9F
+                            {
             03E0;GREEK LETTER SAMPI;Lu;0;L;;;;;N;GREEK CAPITAL LETTER SAMPI;;;03E1;
             03E1;GREEK SMALL LETTER SAMPI;Ll;0;L;;;;;N;;;03E0;;03E0
             03E2;COPTIC CAPITAL LETTER SHEI;Lu;0;L;;;;;N;GREEK CAPITAL LETTER SHEI;;;03E3;
@@ -1931,191 +1627,141 @@ begin
             03EE;COPTIC CAPITAL LETTER DEI;Lu;0;L;;;;;N;GREEK CAPITAL LETTER DEI;;;03EF;
             03EF;COPTIC SMALL LETTER DEI;Ll;0;L;;;;;N;GREEK SMALL LETTER DEI;;03EE;;03EE
             }
-            #$A0..#$AF: if ord(c2) mod 2 = 0 then
-                          new_c2 := chr(ord(c2) + 1);
-            // 03F4;GREEK CAPITAL THETA SYMBOL;Lu;0;L;<compat> 0398;;;;N;;;;03B8;
-            #$B4:
-            begin
-              new_c1 := #$CE;
-              new_c2 := #$B8;
-            end;
-            // 03F7;GREEK CAPITAL LETTER SHO;Lu;0;L;;;;;N;;;;03F8;
-            #$B7: new_c2 := #$B8;
-            // 03F9;GREEK CAPITAL LUNATE SIGMA SYMBOL;Lu;0;L;<compat> 03A3;;;;N;;;;03F2;
-            #$B9: new_c2 := #$B2;
-            // 03FA;GREEK CAPITAL LETTER SAN;Lu;0;L;;;;;N;;;;03FB;
-            #$BA: new_c2 := #$BB;
-            // 03FD;GREEK CAPITAL REVERSED LUNATE SIGMA SYMBOL;Lu;0;L;;;;;N;;;;037B;
-            #$BD:
-            begin
-              new_c1 := #$CD;
-              new_c2 := #$BB;
-            end;
-            // 03FE;GREEK CAPITAL DOTTED LUNATE SIGMA SYMBOL;Lu;0;L;;;;;N;;;;037C;
-            #$BE:
-            begin
-              new_c1 := #$CD;
-              new_c2 := #$BC;
-            end;
-            // 03FF;GREEK CAPITAL REVERSED DOTTED LUNATE SIGMA SYMBOL;Lu;0;L;;;;;N;;;;037D;
-            #$BF:
-            begin
-              new_c1 := #$CD;
-              new_c2 := #$BD;
-            end;
-          end;
-        end;
-        // $D080..$D08F: NewChar := OldChar + $110; // Cyrillic alphabet
-        // $D090..$D09F: NewChar := OldChar + $20; // Cyrillic alphabet
-        // $D0A0..$D0AF: NewChar := OldChar + $E0; // Cyrillic alphabet
-        #$D0:
-        begin
-          c2 := InStr[1];
-          case c2 of
-            #$80..#$8F:
-            begin
-              new_c1 := chr(ord(c1)+1);
-              new_c2  := chr(ord(c2) + $10);
-            end;
-            #$90..#$9F:
-            begin
-              new_c2 := chr(ord(c2) + $20);
-            end;
-            #$A0..#$AF:
-            begin
-              new_c1 := chr(ord(c1)+1);
-              new_c2 := chr(ord(c2) - $20);
-            end;
-          end;
-        end;
-        // Archaic and non-slavic cyrillic 460-47F = D1A0-D1BF
-        // These require just adding 1 to get the lowercase
-        #$D1:
-        begin
-          if (c2 in [#$A0..#$BF]) and (ord(c2) mod 2 = 0) then
-            new_c2 := chr(ord(c2) + 1);
-        end;
-        // Archaic and non-slavic cyrillic 480-4BF = D280-D2BF
-        // These mostly require just adding 1 to get the lowercase
-        #$D2:
-        begin
-          case c2 of
-            #$80:
-            begin
-              new_c2 := chr(ord(c2) + 1);
-            end;
-            // #$81 is already lowercase
-            // #$82-#$89 ???
-            #$8A..#$BF:
-            begin
-              if ord(c2) mod 2 = 0 then
-                new_c2 := chr(ord(c2) + 1);
-            end;
-          end;
-        end;
-        {
+                            #$A0 .. #$AF:
+                                if ord ( c2 ) mod 2 = 0 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            // 03F4;GREEK CAPITAL THETA SYMBOL;Lu;0;L;<compat> 0398;;;;N;;;;03B8;
+                            #$B4:
+                                new_c1 := #$CE
+                                new_c2 := #$B8
+                            // 03F7;GREEK CAPITAL LETTER SHO;Lu;0;L;;;;;N;;;;03F8;
+                            #$B7:
+                                new_c2 := #$B8
+                            // 03F9;GREEK CAPITAL LUNATE SIGMA SYMBOL;Lu;0;L;<compat> 03A3;;;;N;;;;03F2;
+                            #$B9:
+                                new_c2 := #$B2
+                            // 03FA;GREEK CAPITAL LETTER SAN;Lu;0;L;;;;;N;;;;03FB;
+                            #$BA:
+                                new_c2 := #$BB
+                            // 03FD;GREEK CAPITAL REVERSED LUNATE SIGMA SYMBOL;Lu;0;L;;;;;N;;;;037B;
+                            #$BD:
+                                new_c1 := #$CD
+                                new_c2 := #$BB
+                            // 03FE;GREEK CAPITAL DOTTED LUNATE SIGMA SYMBOL;Lu;0;L;;;;;N;;;;037C;
+                            #$BE:
+                                new_c1 := #$CD
+                                new_c2 := #$BC
+                            // 03FF;GREEK CAPITAL REVERSED DOTTED LUNATE SIGMA SYMBOL;Lu;0;L;;;;;N;;;;037D;
+                            #$BF:
+                                new_c1 := #$CD
+                                new_c2 := #$BD
+                    // $D080..$D08F: NewChar := OldChar + $110; // Cyrillic alphabet
+                    // $D090..$D09F: NewChar := OldChar + $20; // Cyrillic alphabet
+                    // $D0A0..$D0AF: NewChar := OldChar + $E0; // Cyrillic alphabet
+                    #$D0:
+                        c2 := InStr [ 1 ]
+                        case c2 of:
+                            #$80 .. #$8F:
+                                new_c1 := chr ( ord ( c1 ) + 1 )
+                                new_c2 := chr ( ord ( c2 ) + $10 )
+                            #$90 .. #$9F:
+                                new_c2 := chr ( ord ( c2 ) + $20 )
+                            #$A0 .. #$AF:
+                                new_c1 := chr ( ord ( c1 ) + 1 )
+                                new_c2 := chr ( ord ( c2 ) - $20 )
+                    // Archaic and non-slavic cyrillic 460-47F = D1A0-D1BF
+                    // These require just adding 1 to get the lowercase
+                    #$D1:
+                        if ( c2 in [ #$A0 .. #$BF ] ) and ( ord ( c2 ) mod 2 = 0 ) then:
+                            new_c2 := chr ( ord ( c2 ) + 1 )
+                    // Archaic and non-slavic cyrillic 480-4BF = D280-D2BF
+                    // These mostly require just adding 1 to get the lowercase
+                    #$D2:
+                        case c2 of:
+                            #$80:
+                                new_c2 := chr ( ord ( c2 ) + 1 )
+                            // #$81 is already lowercase
+                            // #$82-#$89 ???
+                            #$8A .. #$BF:
+                                if ord ( c2 ) mod 2 = 0 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                    {
         Codepoints  04C0..04FF
         }
-        #$D3:
-        begin
-          case c2 of
-            #$80: new_c2 := #$8F;
-            #$81..#$8E:
-            begin
-              if ord(c2) mod 2 = 1 then
-                new_c2 := chr(ord(c2) + 1);
-            end;
-            #$90..#$BF:
-            begin
-              if ord(c2) mod 2 = 0 then
-                new_c2 := chr(ord(c2) + 1);
-            end;
-          end;
-        end;
-        {
+                    #$D3:
+                        case c2 of:
+                            #$80:
+                                new_c2 := #$8F
+                            #$81 .. #$8E:
+                                if ord ( c2 ) mod 2 = 1 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                            #$90 .. #$BF:
+                                if ord ( c2 ) mod 2 = 0 then:
+                                    new_c2 := chr ( ord ( c2 ) + 1 )
+                    {
         Codepoints  0500..053F
 
         Armenian starts in 0531
         }
-        #$D4:
-        begin
-          if ord(c2) mod 2 = 0 then
-            new_c2 := chr(ord(c2) + 1);
+                    #$D4:
+                        if ord ( c2 ) mod 2 = 0 then:
+                            new_c2 := chr ( ord ( c2 ) + 1 )
 
-          // Armenian
-          if c2 in [#$B1..#$BF] then
-          begin
-            new_c1 := #$D5;
-            new_c2 := chr(ord(c2) - $10);
-          end;
-        end;
-        {
+                        // Armenian
+                        if c2 in [ #$B1 .. #$BF ] then:
+                            new_c1 := #$D5
+                            new_c2 := chr ( ord ( c2 ) - $10 )
+                    {
         Codepoints  0540..057F
 
         Armenian
         }
-        #$D5:
-        begin
-          case c2 of
-            #$80..#$8F:
-            begin
-              new_c2 := chr(ord(c2) + $30);
-            end;
-            #$90..#$96:
-            begin
-              new_c1 := #$D6;
-              new_c2 := chr(ord(c2) - $10);
-            end;
-          end;
-        end;
-        end;
-        // Common code 2-byte modifiable chars
-        if (CounterDiff <> 0) then
-        begin
-          OutStr^ := new_c1;
-          OutStr[1] := new_c2;
-        end
-        else
-        begin
-          if (new_c1 <> c1) then OutStr^ := new_c1;
-          if (new_c2 <> c2) then OutStr[1] := new_c2;
-        end;
-        inc(InStr, 2);
-        inc(OutStr, 2);
-      end;
-      {
+                    #$D5:
+                        case c2 of:
+                            #$80 .. #$8F:
+                                new_c2 := chr ( ord ( c2 ) + $30 )
+                            #$90 .. #$96:
+                                new_c1 := #$D6
+                                new_c2 := chr ( ord ( c2 ) - $10 )
+                // Common code 2-byte modifiable chars
+                if ( CounterDiff <> 0 ) then:
+                    OutStr ^ := new_c1
+                    OutStr [ 1 ] := new_c2
+                else:
+                    if ( new_c1 <> c1 ) then:
+                        OutStr ^ := new_c1
+                    if ( new_c2 <> c2 ) then:
+                        OutStr [ 1 ] := new_c2
+                inc ( InStr , 2 )
+                inc ( OutStr , 2 )
+            {
       Characters with 3 bytes
       }
-      #$E1:
-      begin
-        new_c1 := c1;
-        c2 := InStr[1];
-        c3 := InStr[2];
-        new_c2 := c2;
-        new_c3 := c3;
-        {
+            #$E1:
+                new_c1 := c1
+                c2 := InStr [ 1 ]
+                c3 := InStr [ 2 ]
+                new_c2 := c2
+                new_c3 := c3
+                {
         Georgian codepoints 10A0-10C5 => 2D00-2D25
 
         In UTF-8 this is:
         E1 82 A0 - E1 82 BF => E2 B4 80 - E2 B4 9F
         E1 83 80 - E1 83 85 => E2 B4 A0 - E2 B4 A5
         }
-        case c2 of
-        #$82:
-        if (c3 in [#$A0..#$BF]) then
-        begin
-          new_c1 := #$E2;
-          new_c2 := #$B4;
-          new_c3 := chr(ord(c3) - $20);
-        end;
-        #$83:
-        if (c3 in [#$80..#$85]) then
-        begin
-          new_c1 := #$E2;
-          new_c2 := #$B4;
-          new_c3 := chr(ord(c3) + $20);
-        end;
-        {
+                case c2 of:
+                    #$82:
+                        if ( c3 in [ #$A0 .. #$BF ] ) then:
+                            new_c1 := #$E2
+                            new_c2 := #$B4
+                            new_c3 := chr ( ord ( c3 ) - $20 )
+                    #$83:
+                        if ( c3 in [ #$80 .. #$85 ] ) then:
+                            new_c1 := #$E2
+                            new_c2 := #$B4
+                            new_c3 := chr ( ord ( c3 ) + $20 )
+                    {
         Extra chars between 1E00..1EFF
 
         Blocks of chars:
@@ -2124,13 +1770,12 @@ begin
           1E80..1EBF    E1 BA 80..E1 BA BF
           1EC0..1EFF    E1 BB 80..E1 BB BF
         }
-        #$B8..#$BB:
-        begin
-          // Start with a default and change for some particular chars
-          if ord(c3) mod 2 = 0 then
-            new_c3 := chr(ord(c3) + 1);
+                    #$B8 .. #$BB:
+                        // Start with a default and change for some particular chars
+                        if ord ( c3 ) mod 2 = 0 then:
+                            new_c3 := chr ( ord ( c3 ) + 1 )
 
-          { Only 1E96..1E9F are different E1 BA 96..E1 BA 9F
+                        { Only 1E96..1E9F are different E1 BA 96..E1 BA 9F
 
           1E96;LATIN SMALL LETTER H WITH LINE BELOW;Ll;0;L;0068 0331;;;;N;;;;;
           1E97;LATIN SMALL LETTER T WITH DIAERESIS;Ll;0;L;0074 0308;;;;N;;;;;
@@ -2143,20 +1788,18 @@ begin
           1E9E;LATIN CAPITAL LETTER SHARP S;Lu;0;L;;;;;N;;;;00DF; => C3 9F
           1E9F;LATIN SMALL LETTER DELTA;Ll;0;L;;;;;N;;;;;
           }
-          if (c2 = #$BA) and (c3 in [#$96..#$9F]) then new_c3 := c3;
-          // LATIN CAPITAL LETTER SHARP S => to german Beta
-          if (c2 = #$BA) and (c3 = #$9E) then
-          begin
-            inc(InStr, 3);
-            OutStr^ := #$C3;
-            inc(OutStr);
-            OutStr^ := #$9F;
-            inc(OutStr);
-            inc(CounterDiff, 1);
-            Continue;
-          end;
-        end;
-        {
+                        if ( c2 = #$BA ) and ( c3 in [ #$96 .. #$9F ] ) then:
+                            new_c3 := c3
+                        // LATIN CAPITAL LETTER SHARP S => to german Beta
+                        if ( c2 = #$BA ) and ( c3 = #$9E ) then:
+                            inc ( InStr , 3 )
+                            OutStr ^ := #$C3
+                            inc ( OutStr )
+                            OutStr ^ := #$9F
+                            inc ( OutStr )
+                            inc ( CounterDiff , 1 )
+                            Continue
+                    {
         Extra chars between 1F00..1FFF
 
         Blocks of chars:
@@ -2165,19 +1808,17 @@ begin
           1E80..1EBF    E1 BE 80..E1 BE BF
           1EC0..1EFF    E1 BF 80..E1 BF BF
         }
-        #$BC:
-        begin
-          // Start with a default and change for some particular chars
-          if (ord(c3) mod $10) div 8 = 1 then
-            new_c3 := chr(ord(c3) - 8);
-        end;
-        #$BD:
-        begin
-          // Start with a default and change for some particular chars
-          case c3 of
-          #$80..#$8F, #$A0..#$AF: if (ord(c3) mod $10) div 8 = 1 then
-                        new_c3 := chr(ord(c3) - 8);
-          {
+                    #$BC:
+                        // Start with a default and change for some particular chars
+                        if ( ord ( c3 ) mod $10 ) div 8 = 1 then:
+                            new_c3 := chr ( ord ( c3 ) - 8 )
+                    #$BD:
+                        // Start with a default and change for some particular chars
+                        case c3 of:
+                            #$80 .. #$8F , #$A0 .. #$AF:
+                                if ( ord ( c3 ) mod $10 ) div 8 = 1 then:
+                                    new_c3 := chr ( ord ( c3 ) - 8 )
+                            {
           1F50;GREEK SMALL LETTER UPSILON WITH PSILI;Ll;0;L;03C5 0313;;;;N;;;;;
           1F51;GREEK SMALL LETTER UPSILON WITH DASIA;Ll;0;L;03C5 0314;;;;N;;;1F59;;1F59
           1F52;GREEK SMALL LETTER UPSILON WITH PSILI AND VARIA;Ll;0;L;1F50 0300;;;;N;;;;;
@@ -2191,16 +1832,15 @@ begin
           1F5D;GREEK CAPITAL LETTER UPSILON WITH DASIA AND OXIA;Lu;0;L;1F59 0301;;;;N;;;;1F55;
           1F5F;GREEK CAPITAL LETTER UPSILON WITH DASIA AND PERISPOMENI;Lu;0;L;1F59 0342;;;;N;;;;1F57;
           }
-          #$99,#$9B,#$9D,#$9F: new_c3 := chr(ord(c3) - 8);
-          end;
-        end;
-        #$BE:
-        begin
-          // Start with a default and change for some particular chars
-          case c3 of
-          #$80..#$B9: if (ord(c3) mod $10) div 8 = 1 then
-                        new_c3 := chr(ord(c3) - 8);
-          {
+                            #$99 , #$9B , #$9D , #$9F:
+                                new_c3 := chr ( ord ( c3 ) - 8 )
+                    #$BE:
+                        // Start with a default and change for some particular chars
+                        case c3 of:
+                            #$80 .. #$B9:
+                                if ( ord ( c3 ) mod $10 ) div 8 = 1 then:
+                                    new_c3 := chr ( ord ( c3 ) - 8 )
+                            {
           1FB0;GREEK SMALL LETTER ALPHA WITH VRACHY;Ll;0;L;03B1 0306;;;;N;;;1FB8;;1FB8
           1FB1;GREEK SMALL LETTER ALPHA WITH MACRON;Ll;0;L;03B1 0304;;;;N;;;1FB9;;1FB9
           1FB2;GREEK SMALL LETTER ALPHA WITH VARIA AND YPOGEGRAMMENI;Ll;0;L;1F70 0345;;;;N;;;;;
@@ -2217,87 +1857,72 @@ begin
           1FBE;GREEK PROSGEGRAMMENI;Ll;0;L;03B9;;;;N;;;0399;;0399
           1FBF;GREEK PSILI;Sk;0;ON;<compat> 0020 0313;;;;N;;;;;
           }
-          #$BA:
-          begin
-            new_c2 := #$BD;
-            new_c3 := #$B0;
-          end;
-          #$BB:
-          begin
-            new_c2 := #$BD;
-            new_c3 := #$B1;
-          end;
-          #$BC: new_c3 := #$B3;
-          end;
-        end;
-        end;
+                            #$BA:
+                                new_c2 := #$BD
+                                new_c3 := #$B0
+                            #$BB:
+                                new_c2 := #$BD
+                                new_c3 := #$B1
+                            #$BC:
+                                new_c3 := #$B3
 
-        if (CounterDiff <> 0) then
-        begin
-          OutStr^ := new_c1;
-          OutStr[1] := new_c2;
-          OutStr[2] := new_c3;
-        end
-        else
-        begin
-          if c1 <> new_c1 then OutStr^ := new_c1;
-          if c2 <> new_c2 then OutStr[1] := new_c2;
-          if c3 <> new_c3 then OutStr[2] := new_c3;
-        end;
+                if ( CounterDiff <> 0 ) then:
+                    OutStr ^ := new_c1
+                    OutStr [ 1 ] := new_c2
+                    OutStr [ 2 ] := new_c3
+                else:
+                    if c1 <> new_c1 then:
+                        OutStr ^ := new_c1
+                    if c2 <> new_c2 then:
+                        OutStr [ 1 ] := new_c2
+                    if c3 <> new_c3 then:
+                        OutStr [ 2 ] := new_c3
 
-        inc(InStr, 3);
-        inc(OutStr, 3);
-      end;
-      {
+                inc ( InStr , 3 )
+                inc ( OutStr , 3 )
+            {
       More Characters with 3 bytes, so exotic stuff between:
       $2126..$2183                    E2 84 A6..E2 86 83
       $24B6..$24CF    Result:=u+26;   E2 92 B6..E2 93 8F
       $2C00..$2C2E    Result:=u+48;   E2 B0 80..E2 B0 AE
       $2C60..$2CE2                    E2 B1 A0..E2 B3 A2
       }
-      #$E2:
-      begin
-        new_c1 := c1;
-        c2 := InStr[1];
-        c3 := InStr[2];
-        new_c2 := c2;
-        new_c3 := c3;
-        // 2126;OHM SIGN;Lu;0;L;03A9;;;;N;OHM;;;03C9; E2 84 A6 => CF 89
-        if (c2 = #$84) and (c3 = #$A6) then
-        begin
-          inc(InStr, 3);
-          OutStr^ := #$CF;
-          inc(OutStr);
-          OutStr^ := #$89;
-          inc(OutStr);
-          inc(CounterDiff, 1);
-          Continue;
-        end
-        {
+            #$E2:
+                new_c1 := c1
+                c2 := InStr [ 1 ]
+                c3 := InStr [ 2 ]
+                new_c2 := c2
+                new_c3 := c3
+                // 2126;OHM SIGN;Lu;0;L;03A9;;;;N;OHM;;;03C9; E2 84 A6 => CF 89
+                if ( c2 = #$84 ) and ( c3 = #$A6 ) then:
+                    inc ( InStr , 3 )
+                    OutStr ^ := #$CF
+                    inc ( OutStr )
+                    OutStr ^ := #$89
+                    inc ( OutStr )
+                    inc ( CounterDiff , 1 )
+                    Continue
+                {
         212A;KELVIN SIGN;Lu;0;L;004B;;;;N;DEGREES KELVIN;;;006B; E2 84 AA => 6B
         }
-        else if (c2 = #$84) and (c3 = #$AA) then
-        begin
-          inc(InStr, 3);
-          OutStr^ := #$6B;
-          inc(OutStr);
-          inc(CounterDiff, 2);
-          Continue;
-        end
-        {
+                else if ( c2 = #$84 ) and ( c3 = #$AA ) then:
+                    inc ( InStr , 3 )
+                    OutStr ^ := #$6B
+                    inc ( OutStr )
+                    inc ( CounterDiff , 2 )
+                    Continue
+                {
         212B;ANGSTROM SIGN;Lu;0;L;00C5;;;;N;ANGSTROM UNIT;;;00E5; E2 84 AB => C3 A5
         }
-        else if (c2 = #$84) and (c3 = #$AB) then
-        begin
-          inc(InStr, 3);
-          OutStr^ := #$C3;
-          inc(OutStr);
-          OutStr^ := #$A5;
-          inc(OutStr);
-          inc(CounterDiff, 1);
-          Continue;
-        end
-        {
+                else if ( c2 = #$84 ) and ( c3 = #$AB ) then:
+                    inc ( InStr , 3 )
+                    OutStr ^ := #$C3
+                    inc ( OutStr )
+                    OutStr ^ := #$A5
+                    inc ( OutStr )
+                    inc ( CounterDiff , 1 )
+                    Continue
+                {
         2160;ROMAN NUMERAL ONE;Nl;0;L;<compat> 0049;;;1;N;;;;2170; E2 85 A0 => E2 85 B0
         2161;ROMAN NUMERAL TWO;Nl;0;L;<compat> 0049 0049;;;2;N;;;;2171;
         2162;ROMAN NUMERAL THREE;Nl;0;L;<compat> 0049 0049 0049;;;3;N;;;;2172;
@@ -2315,37 +1940,37 @@ begin
         216E;ROMAN NUMERAL FIVE HUNDRED;Nl;0;L;<compat> 0044;;;500;N;;;;217E;
         216F;ROMAN NUMERAL ONE THOUSAND;Nl;0;L;<compat> 004D;;;1000;N;;;;217F;
         }
-        else if (c2 = #$85) and (c3 in [#$A0..#$AF]) then new_c3 := chr(ord(c3) + $10)
-        {
+                else if ( c2 = #$85 ) and ( c3 in [ #$A0 .. #$AF ] ) then:
+                    new_c3 := chr ( ord ( c3 ) + $10 )
+                {
         2183;ROMAN NUMERAL REVERSED ONE HUNDRED;Lu;0;L;;;;;N;;;;2184; E2 86 83 => E2 86 84
         }
-        else if (c2 = #$86) and (c3 = #$83) then new_c3 := chr(ord(c3) + 1)
-        {
+                else if ( c2 = #$86 ) and ( c3 = #$83 ) then:
+                    new_c3 := chr ( ord ( c3 ) + 1 )
+                {
         $24B6..$24CF    Result:=u+26;   E2 92 B6..E2 93 8F
 
         Ex: 24B6;CIRCLED LATIN CAPITAL LETTER A;So;0;L;<circle> 0041;;;;N;;;;24D0; E2 92 B6 => E2 93 90
         }
-        else if (c2 = #$92) and (c3 in [#$B6..#$BF]) then
-        begin
-          new_c2 := #$93;
-          new_c3 := chr(ord(c3) - $26);
-        end
-        // CIRCLED LATIN CAPITAL LETTER K  $24C0 -> $24DA
-        else if (c2 = #$93) and (c3 in [#$80..#$8F]) then new_c3 := chr(ord(c3) + $1A)
-        {
+                else if ( c2 = #$92 ) and ( c3 in [ #$B6 .. #$BF ] ) then:
+                    new_c2 := #$93
+                    new_c3 := chr ( ord ( c3 ) - $26 )
+                // CIRCLED LATIN CAPITAL LETTER K  $24C0 -> $24DA
+                else if ( c2 = #$93 ) and ( c3 in [ #$80 .. #$8F ] ) then:
+                    new_c3 := chr ( ord ( c3 ) + $1A )
+                {
         $2C00..$2C2E    Result:=u+48;   E2 B0 80..E2 B0 AE
 
         2C00;GLAGOLITIC CAPITAL LETTER AZU;Lu;0;L;;;;;N;;;;2C30; E2 B0 80 => E2 B0 B0
 
         2C10;GLAGOLITIC CAPITAL LETTER NASHI;Lu;0;L;;;;;N;;;;2C40; E2 B0 90 => E2 B1 80
         }
-        else if (c2 = #$B0) and (c3 in [#$80..#$8F]) then new_c3 := chr(ord(c3) + $30)
-        else if (c2 = #$B0) and (c3 in [#$90..#$AE]) then
-        begin
-          new_c2 := #$B1;
-          new_c3 := chr(ord(c3) - $10);
-        end
-        {
+                else if ( c2 = #$B0 ) and ( c3 in [ #$80 .. #$8F ] ) then:
+                    new_c3 := chr ( ord ( c3 ) + $30 )
+                else if ( c2 = #$B0 ) and ( c3 in [ #$90 .. #$AE ] ) then:
+                    new_c2 := #$B1
+                    new_c3 := chr ( ord ( c3 ) - $10 )
+                {
         $2C60..$2CE2                    E2 B1 A0..E2 B3 A2
 
         2C60;LATIN CAPITAL LETTER L WITH DOUBLE BAR;Lu;0;L;;;;;N;;;;2C61; E2 B1 A0 => +1
@@ -2367,34 +1992,36 @@ begin
 
         2C70;LATIN CAPITAL LETTER TURNED ALPHA;Lu;0;L;;;;;N;;;;0252; => C9 92
         }
-        else if (c2 = #$B1) then
-        begin
-          case c3 of
-          #$A0: new_c3 := chr(ord(c3)+1);
-          #$A2,#$A4,#$AD..#$AF,#$B0:
-          begin
-            inc(InStr, 3);
-            OutStr^ := #$C9;
-            inc(OutStr);
-            case c3 of
-            #$A2: OutStr^ := #$AB;
-            #$A4: OutStr^ := #$BD;
-            #$AD: OutStr^ := #$91;
-            #$AE: OutStr^ := #$B1;
-            #$AF: OutStr^ := #$90;
-            #$B0: OutStr^ := #$92;
-            end;
-            inc(OutStr);
-            inc(CounterDiff, 1);
-            Continue;
-          end;
-          #$A3:
-          begin
-            new_c2 := #$B5;
-            new_c3 := #$BD;
-          end;
-          #$A7,#$A9,#$AB: new_c3 := chr(ord(c3)+1);
-          {
+                else if ( c2 = #$B1 ) then:
+                    case c3 of:
+                        #$A0:
+                            new_c3 := chr ( ord ( c3 ) + 1 )
+                        #$A2 , #$A4 , #$AD .. #$AF , #$B0:
+                            inc ( InStr , 3 )
+                            OutStr ^ := #$C9
+                            inc ( OutStr )
+                            case c3 of:
+                                #$A2:
+                                    OutStr ^ := #$AB
+                                #$A4:
+                                    OutStr ^ := #$BD
+                                #$AD:
+                                    OutStr ^ := #$91
+                                #$AE:
+                                    OutStr ^ := #$B1
+                                #$AF:
+                                    OutStr ^ := #$90
+                                #$B0:
+                                    OutStr ^ := #$92
+                            inc ( OutStr )
+                            inc ( CounterDiff , 1 )
+                            Continue
+                        #$A3:
+                            new_c2 := #$B5
+                            new_c3 := #$BD
+                        #$A7 , #$A9 , #$AB:
+                            new_c3 := chr ( ord ( c3 ) + 1 )
+                        {
           2C71;LATIN SMALL LETTER V WITH RIGHT HOOK;Ll;0;L;;;;;N;;;;;
           2C72;LATIN CAPITAL LETTER W WITH HOOK;Lu;0;L;;;;;N;;;;2C73;
           2C73;LATIN SMALL LETTER W WITH HOOK;Ll;0;L;;;;;N;;;2C72;;2C72
@@ -2411,27 +2038,26 @@ begin
           2C7E;LATIN CAPITAL LETTER S WITH SWASH TAIL;Lu;0;L;;;;;N;;;;023F; => C8 BF
           2C7F;LATIN CAPITAL LETTER Z WITH SWASH TAIL;Lu;0;L;;;;;N;;;;0240; => C9 80
           }
-          #$B2,#$B5: new_c3 := chr(ord(c3)+1);
-          #$BE,#$BF:
-          begin
-            inc(InStr, 3);
-            case c3 of
-            #$BE: OutStr^ := #$C8;
-            #$BF: OutStr^ := #$C9;
-            end;
-            OutStr^ := #$C8;
-            inc(OutStr);
-            case c3 of
-            #$BE: OutStr^ := #$BF;
-            #$BF: OutStr^ := #$80;
-            end;
-            inc(OutStr);
-            inc(CounterDiff, 1);
-            Continue;
-          end;
-          end;
-        end
-        {
+                        #$B2 , #$B5:
+                            new_c3 := chr ( ord ( c3 ) + 1 )
+                        #$BE , #$BF:
+                            inc ( InStr , 3 )
+                            case c3 of:
+                                #$BE:
+                                    OutStr ^ := #$C8
+                                #$BF:
+                                    OutStr ^ := #$C9
+                            OutStr ^ := #$C8
+                            inc ( OutStr )
+                            case c3 of:
+                                #$BE:
+                                    OutStr ^ := #$BF
+                                #$BF:
+                                    OutStr ^ := #$80
+                            inc ( OutStr )
+                            inc ( CounterDiff , 1 )
+                            Continue
+                {
         2C80;COPTIC CAPITAL LETTER ALFA;Lu;0;L;;;;;N;;;;2C81; E2 B2 80 => E2 B2 81
         ...
         2CBE;COPTIC CAPITAL LETTER OLD COPTIC OOU;Lu;0;L;;;;;N;;;;2CBF; E2 B2 BE => E2 B2 BF
@@ -2443,75 +2069,62 @@ begin
         2CE2;COPTIC CAPITAL LETTER OLD NUBIAN WAU;Lu;0;L;;;;;N;;;;2CE3; E2 B3 A2 => E2 B3 A3
         2CE3;COPTIC SMALL LETTER OLD NUBIAN WAU;Ll;0;L;;;;;N;;;2CE2;;2CE2 <=
         }
-        else if (c2 = #$B2) then
-        begin
-          if ord(c3) mod 2 = 0 then new_c3 := chr(ord(c3) + 1);
-        end
-        else if (c2 = #$B3) and (c3 in [#$80..#$A3]) then
-        begin
-          if ord(c3) mod 2 = 0 then new_c3 := chr(ord(c3) + 1);
-        end;
+                else if ( c2 = #$B2 ) then:
+                    if ord ( c3 ) mod 2 = 0 then:
+                        new_c3 := chr ( ord ( c3 ) + 1 )
+                else if ( c2 = #$B3 ) and ( c3 in [ #$80 .. #$A3 ] ) then:
+                    if ord ( c3 ) mod 2 = 0 then:
+                        new_c3 := chr ( ord ( c3 ) + 1 )
 
-        if (CounterDiff <> 0) then
-        begin
-          OutStr^ := new_c1;
-          OutStr[1] := new_c2;
-          OutStr[2] := new_c3;
-        end
-        else
-        begin
-          if c1 <> new_c1 then OutStr^ := new_c1;
-          if c2 <> new_c2 then OutStr[1] := new_c2;
-          if c3 <> new_c3 then OutStr[2] := new_c3;
-        end;
+                if ( CounterDiff <> 0 ) then:
+                    OutStr ^ := new_c1
+                    OutStr [ 1 ] := new_c2
+                    OutStr [ 2 ] := new_c3
+                else:
+                    if c1 <> new_c1 then:
+                        OutStr ^ := new_c1
+                    if c2 <> new_c2 then:
+                        OutStr [ 1 ] := new_c2
+                    if c3 <> new_c3 then:
+                        OutStr [ 2 ] := new_c3
 
-        inc(InStr, 3);
-        inc(OutStr, 3);
-      end;
-      {
+                inc ( InStr , 3 )
+                inc ( OutStr , 3 )
+            {
       FF21;FULLWIDTH LATIN CAPITAL LETTER A;Lu;0;L;<wide> 0041;;;;N;;;;FF41; EF BC A1 => EF BD 81
       ...
       FF3A;FULLWIDTH LATIN CAPITAL LETTER Z;Lu;0;L;<wide> 005A;;;;N;;;;FF5A; EF BC BA => EF BD 9A
       }
-      #$EF:
-      begin
-        c2 := InStr[1];
-        c3 := InStr[2];
+            #$EF:
+                c2 := InStr [ 1 ]
+                c3 := InStr [ 2 ]
 
-        if (c2 = #$BC) and (c3 in [#$A1..#$BA]) then
-        begin
-          OutStr^ := c1;
-          OutStr[1] := #$BD;
-          OutStr[2] := chr(ord(c3) - $20);
-        end;
+                if ( c2 = #$BC ) and ( c3 in [ #$A1 .. #$BA ] ) then:
+                    OutStr ^ := c1
+                    OutStr [ 1 ] := #$BD
+                    OutStr [ 2 ] := chr ( ord ( c3 ) - $20 )
 
-        if (CounterDiff <> 0) then
-        begin
-          OutStr^ := c1;
-          OutStr[1] := c2;
-          OutStr[2] := c3;
-        end;
+                if ( CounterDiff <> 0 ) then:
+                    OutStr ^ := c1
+                    OutStr [ 1 ] := c2
+                    OutStr [ 2 ] := c3
 
-        inc(InStr, 3);
-        inc(OutStr, 3);
-      end;
-    else
-      // Copy the character if the string was disaligned by previous changes
-      if (CounterDiff <> 0) then OutStr^:= c1;
-      inc(InStr);
-      inc(OutStr);
-    end; // Case InStr^
-  end; // while
+                inc ( InStr , 3 )
+                inc ( OutStr , 3 )
+            else:
+                // Copy the character if the string was disaligned by previous changes
+                if ( CounterDiff <> 0 ) then:
+                    OutStr ^ := c1
+                inc ( InStr )
+                inc ( OutStr )
+        // Case InStr^
+    // while
 
-  // Final correction of the buffer size
-  SetLength(Result,OutStr - PChar(Result));
-end;
+    // Final correction of the buffer size
+    SetLength ( Result , OutStr - PChar ( Result ) )
 
-function UTF8LowerString(const s: string): string; inline;
-begin
-  Result:=UTF8LowerCase(s);
-end;
-
+function UTF8LowerString ( const s : string ) : string; inline:
+    Result := UTF8LowerCase ( s )
 
 {
   AInStr - The input string
@@ -2527,262 +2140,319 @@ end;
   The columns in the file UnicodeData.txt are explained here:
   http://www.ksu.ru/eng/departments/ktk/test/perl/lib/unicode/UCDFF301.html#Case Mappings
 }
-function UTF8UpperCase(const AInStr: string; const ALanguage: string=''): string;
-var
-  i, InCounter, OutCounter: PtrInt;
-  OutStr: PChar;
-  CharLen: integer;
-  CharProcessed: Boolean;
-  NewCharLen: integer;
-  NewChar, OldChar: Word;
-  // Language identification
-  IsTurkish: Boolean;
+function UTF8UpperCase ( const AInStr : string ; const ALanguage : string = '' ) : string:
+    var
+        i , InCounter , OutCounter : PtrInt
+        OutStr : PChar
+        CharLen : integer
+        CharProcessed : Boolean
+        NewCharLen : integer
+        NewChar , OldChar : Word
+        // Language identification
+        IsTurkish : Boolean
 
-  procedure CorrectOutStrSize(AOldCharSize, ANewCharSize: Integer);
-  begin
-    if not (ANewCharSize > AOldCharSize) then Exit; // no correction needed
-    if (ANewCharSize > 20) or (AOldCharSize > 20) then Exit; // sanity check
-    // Fix for bug 23428
-    // If the string wasn't decreased by previous char changes,
-    // and our current operation will make it bigger, then for safety
-    // increase the buffer
-    if (ANewCharSize > AOldCharSize) and (OutCounter >= InCounter-1) then
-    begin
-      SetLength(Result, Length(Result)+ANewCharSize-AOldCharSize);
-      OutStr := PChar(Result);
-    end;
-  end;
+    procedure CorrectOutStrSize ( AOldCharSize , ANewCharSize : Integer ):
+        if not ( ANewCharSize > AOldCharSize ) then:
+            Exit
+        // no correction needed
+        if ( ANewCharSize > 20 ) or ( AOldCharSize > 20 ) then:
+            Exit
+        // sanity check
+        // Fix for bug 23428
+        // If the string wasn't decreased by previous char changes,
+        // and our current operation will make it bigger, then for safety
+        // increase the buffer
+        if ( ANewCharSize > AOldCharSize ) and ( OutCounter >= InCounter - 1 ) then:
+            SetLength ( Result , Length ( Result ) + ANewCharSize - AOldCharSize )
+            OutStr := PChar ( Result )
 
-begin
-  // Start with the same string, and progressively modify
-  Result:=AInStr;
-  UniqueString(Result);
-  OutStr := PChar(Result);
+    // Start with the same string, and progressively modify
+    Result := AInStr
+    UniqueString ( Result )
+    OutStr := PChar ( Result )
 
-  // Language identification
-  IsTurkish := (ALanguage = 'tr') or (ALanguage = 'az'); // Turkish and Azeri have a special handling
+    // Language identification
+    IsTurkish := ( ALanguage = 'tr' ) or ( ALanguage = 'az' )
+    // Turkish and Azeri have a special handling
 
-  InCounter:=1; // for AInStr
-  OutCounter := 0; // for Result
-  while InCounter<=length(AInStr) do
-  begin
-    { First ASCII chars }
-    if (AInStr[InCounter] <= 'z') and (AInStr[InCounter] >= 'a') then
-    begin
-      // Special turkish handling
-      // small dotted i to capital dotted i
-      if IsTurkish and (AInStr[InCounter] = 'i') then
-      begin
-        SetLength(Result,Length(Result)+1);// Increase the buffer
-        OutStr := PChar(Result);
-        OutStr[OutCounter]:=#$C4;
-        OutStr[OutCounter+1]:=#$B0;
-        inc(InCounter);
-        inc(OutCounter,2);
-      end
-      else
-      begin
-        OutStr[OutCounter]:=chr(ord(AInStr[InCounter])-32);
-        inc(InCounter);
-        inc(OutCounter);
-      end;
-    end
-    else   { Now everything else }
-    begin
-      CharLen := UTF8CodepointSize(@AInStr[InCounter]);
-      CharProcessed := False;
-      NewCharLen := CharLen;
+    InCounter := 1
+    // for AInStr
+    OutCounter := 0
+    // for Result
+    while InCounter <= length ( AInStr ) do:
+        { First ASCII chars }
+        if ( AInStr [ InCounter ] <= 'z' ) and ( AInStr [ InCounter ] >= 'a' ) then:
+            // Special turkish handling
+            // small dotted i to capital dotted i
+            if IsTurkish and ( AInStr [ InCounter ] = 'i' ) then:
+                SetLength ( Result , Length ( Result ) + 1 )
+                // Increase the buffer
+                OutStr := PChar ( Result )
+                OutStr [ OutCounter ] := #$C4
+                OutStr [ OutCounter + 1 ] := #$B0
+                inc ( InCounter )
+                inc ( OutCounter , 2 )
+            else:
+                OutStr [ OutCounter ] := chr ( ord ( AInStr [ InCounter ] ) - 32 )
+                inc ( InCounter )
+                inc ( OutCounter )
+        else:
+            { Now everything else }
+            CharLen := UTF8CodepointSize ( @ AInStr [ InCounter ] )
+            CharProcessed := False
+            NewCharLen := CharLen
 
-      if CharLen = 2 then
-      begin
-        OldChar := (Ord(AInStr[InCounter]) shl 8) or Ord(AInStr[InCounter+1]);
-        NewChar := 0;
+            if CharLen = 2 then:
+                OldChar := ( Ord ( AInStr [ InCounter ] ) shl 8 ) or Ord ( AInStr [ InCounter + 1 ] )
+                NewChar := 0
 
-        // Major processing
-        case OldChar of
-        // Latin Characters 0000–0FFF http://en.wikibooks.org/wiki/Unicode/Character_reference/0000-0FFF
-        $C39F:        NewChar := $5353; // ß => SS
-        $C3A0..$C3B6,$C3B8..$C3BE: NewChar := OldChar - $20;
-        $C3BF:        NewChar := $C5B8; // ÿ
-        $C481..$C4B0: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        // 0130 = C4 B0
-        // turkish small undotted i to capital undotted i
-        $C4B1:
-        begin
-          OutStr[OutCounter]:='I';
-          NewCharLen := 1;
-          CharProcessed := True;
-        end;
-        $C4B2..$C4B7: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        // $C4B8: ĸ without upper/lower
-        $C4B9..$C4BF: if OldChar mod 2 = 0 then NewChar := OldChar - 1;
-        $C580: NewChar := $C4BF; // border between bytes
-        $C581..$C588: if OldChar mod 2 = 0 then NewChar := OldChar - 1;
-        // $C589 ŉ => ?
-        $C58A..$C5B7: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        // $C5B8: // Ÿ already uppercase
-        $C5B9..$C5BE: if OldChar mod 2 = 0 then NewChar := OldChar - 1;
-        $C5BF: // 017F
-        begin
-          OutStr[OutCounter]:='S';
-          NewCharLen := 1;
-          CharProcessed := True;
-        end;
-        // 0180 = C6 80 -> A convoluted part
-        $C680: NewChar := $C983;
-        $C682..$C685: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        $C688: NewChar := $C687;
-        $C68C: NewChar := $C68B;
-        // 0190 = C6 90 -> A convoluted part
-        $C692: NewChar := $C691;
-        $C695: NewChar := $C7B6;
-        $C699: NewChar := $C698;
-        $C69A: NewChar := $C8BD;
-        $C69E: NewChar := $C8A0;
-        // 01A0 = C6 A0 -> A convoluted part
-        $C6A0..$C6A5: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        $C6A8: NewChar := $C6A7;
-        $C6AD: NewChar := $C6AC;
-        // 01B0 = C6 B0
-        $C6B0: NewChar := $C6AF;
-        $C6B3..$C6B6: if OldChar mod 2 = 0 then NewChar := OldChar - 1;
-        $C6B9: NewChar := $C6B8;
-        $C6BD: NewChar := $C6BC;
-        $C6BF: NewChar := $C7B7;
-        // 01C0 = C7 80
-        $C784..$C786: NewChar := $C784;
-        $C787..$C789: NewChar := $C787;
-        $C78A..$C78C: NewChar := $C78A;
-        $C78E: NewChar := $C78D;
-        // 01D0 = C7 90
-        $C790: NewChar := $C78F;
-        $C791..$C79C: if OldChar mod 2 = 0 then NewChar := OldChar - 1;
-        $C79D: NewChar := $C68E;
-        $C79F: NewChar := $C79E;
-        // 01E0 = C7 A0
-        $C7A0..$C7AF: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        // 01F0 = C7 B0
-        $C7B2..$C7B3: NewChar := $C7B1;
-        $C7B5: NewChar := $C7B4;
-        $C7B8..$C7BF: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        // 0200 = C8 80
-        // 0210 = C8 90
-        $C880..$C89F: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        // 0220 = C8 A0
-        // 0230 = C8 B0
-        $C8A2..$C8B3: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        $C8BC: NewChar := $C8BB;
-        $C8BF:
-        begin
-          CorrectOutStrSize(2, 3);
-          OutStr[OutCounter]  := #$E2;
-          OutStr[OutCounter+1]:= #$B1;
-          OutStr[OutCounter+2]:= #$BE;
-          NewCharLen := 3;
-          CharProcessed := True;
-        end;
-        // 0240 = C9 80
-        $C980:
-        begin
-          CorrectOutStrSize(2, 3);
-          OutStr[OutCounter]  := #$E2;
-          OutStr[OutCounter+1]:= #$B1;
-          OutStr[OutCounter+2]:= #$BF;
-          NewCharLen := 3;
-          CharProcessed := True;
-        end;
-        $C982: NewChar := $C981;
-        $C986..$C98F: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        // 0250 = C9 90
-        $C990:
-        begin
-          CorrectOutStrSize(2, 3);
-          OutStr[OutCounter]  := #$E2;
-          OutStr[OutCounter+1]:= #$B1;
-          OutStr[OutCounter+2]:= #$AF;
-          NewCharLen := 3;
-          CharProcessed := True;
-        end;
-        $C991:
-        begin
-          CorrectOutStrSize(2, 3);
-          OutStr[OutCounter]  := #$E2;
-          OutStr[OutCounter+1]:= #$B1;
-          OutStr[OutCounter+2]:= #$AD;
-          NewCharLen := 3;
-          CharProcessed := True;
-        end;
-        $C992:
-        begin
-          CorrectOutStrSize(2, 3);
-          OutStr[OutCounter]  := #$E2;
-          OutStr[OutCounter+1]:= #$B1;
-          OutStr[OutCounter+2]:= #$B0;
-          NewCharLen := 3;
-          CharProcessed := True;
-        end;
-        $C993: NewChar := $C681;
-        $C994: NewChar := $C686;
-        $C996: NewChar := $C689;
-        $C997: NewChar := $C68A;
-        $C999: NewChar := $C68F;
-        $C99B: NewChar := $C690;
-        // 0260 = C9 A0
-        $C9A0: NewChar := $C693;
-        $C9A3: NewChar := $C694;
-        $C9A5:
-        begin
-          CorrectOutStrSize(2, 3);
-          OutStr[OutCounter]  := #$EA;
-          OutStr[OutCounter+1]:= #$9E;
-          OutStr[OutCounter+2]:= #$8D;
-          NewCharLen := 3;
-          CharProcessed := True;
-        end;
-        $C9A8: NewChar := $C697;
-        $C9A9: NewChar := $C696;
-        $C9AB:
-        begin
-          CorrectOutStrSize(2, 3);
-          OutStr[OutCounter]  := #$E2;
-          OutStr[OutCounter+1]:= #$B1;
-          OutStr[OutCounter+2]:= #$A2;
-          NewCharLen := 3;
-          CharProcessed := True;
-        end;
-        $C9AF: NewChar := $C69C;
-        // 0270 = C9 B0
-        $C9B1:
-        begin
-          CorrectOutStrSize(2, 3);
-          OutStr[OutCounter]  := #$E2;
-          OutStr[OutCounter+1]:= #$B1;
-          OutStr[OutCounter+2]:= #$AE;
-          NewCharLen := 3;
-          CharProcessed := True;
-        end;
-        $C9B2: NewChar := $C69D;
-        $C9B5: NewChar := $C69F;
-        $C9BD:
-        begin
-          CorrectOutStrSize(2, 3);
-          OutStr[OutCounter]  := #$E2;
-          OutStr[OutCounter+1]:= #$B1;
-          OutStr[OutCounter+2]:= #$A4;
-          NewCharLen := 3;
-          CharProcessed := True;
-        end;
-        // 0280 = CA 80
-        $CA80: NewChar := $C6A6;
-        $CA83: NewChar := $C6A9;
-        $CA88: NewChar := $C6AE;
-        $CA89: NewChar := $C984;
-        $CA8A: NewChar := $C6B1;
-        $CA8B: NewChar := $C6B2;
-        $CA8C: NewChar := $C985;
-        // 0290 = CA 90
-        $CA92: NewChar := $C6B7;
-        {
+                // Major processing
+                case OldChar of:
+                    // Latin Characters 0000–0FFF http://en.wikibooks.org/wiki/Unicode/Character_reference/0000-0FFF
+                    $C39F:
+                        NewChar := $5353
+                    // ß => SS
+                    $C3A0 .. $C3B6 , $C3B8 .. $C3BE:
+                        NewChar := OldChar - $20
+                    $C3BF:
+                        NewChar := $C5B8
+                    // ÿ
+                    $C481 .. $C4B0:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    // 0130 = C4 B0
+                    // turkish small undotted i to capital undotted i
+                    $C4B1:
+                        OutStr [ OutCounter ] := 'I'
+                        NewCharLen := 1
+                        CharProcessed := True
+                    $C4B2 .. $C4B7:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    // $C4B8: ĸ without upper/lower
+                    $C4B9 .. $C4BF:
+                        if OldChar mod 2 = 0 then:
+                            NewChar := OldChar - 1
+                    $C580:
+                        NewChar := $C4BF
+                    // border between bytes
+                    $C581 .. $C588:
+                        if OldChar mod 2 = 0 then:
+                            NewChar := OldChar - 1
+                    // $C589 ŉ => ?
+                    $C58A .. $C5B7:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    // $C5B8: // Ÿ already uppercase
+                    $C5B9 .. $C5BE:
+                        if OldChar mod 2 = 0 then:
+                            NewChar := OldChar - 1
+                    $C5BF:
+                        // 017F
+                        OutStr [ OutCounter ] := 'S'
+                        NewCharLen := 1
+                        CharProcessed := True
+                    // 0180 = C6 80 -> A convoluted part
+                    $C680:
+                        NewChar := $C983
+                    $C682 .. $C685:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    $C688:
+                        NewChar := $C687
+                    $C68C:
+                        NewChar := $C68B
+                    // 0190 = C6 90 -> A convoluted part
+                    $C692:
+                        NewChar := $C691
+                    $C695:
+                        NewChar := $C7B6
+                    $C699:
+                        NewChar := $C698
+                    $C69A:
+                        NewChar := $C8BD
+                    $C69E:
+                        NewChar := $C8A0
+                    // 01A0 = C6 A0 -> A convoluted part
+                    $C6A0 .. $C6A5:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    $C6A8:
+                        NewChar := $C6A7
+                    $C6AD:
+                        NewChar := $C6AC
+                    // 01B0 = C6 B0
+                    $C6B0:
+                        NewChar := $C6AF
+                    $C6B3 .. $C6B6:
+                        if OldChar mod 2 = 0 then:
+                            NewChar := OldChar - 1
+                    $C6B9:
+                        NewChar := $C6B8
+                    $C6BD:
+                        NewChar := $C6BC
+                    $C6BF:
+                        NewChar := $C7B7
+                    // 01C0 = C7 80
+                    $C784 .. $C786:
+                        NewChar := $C784
+                    $C787 .. $C789:
+                        NewChar := $C787
+                    $C78A .. $C78C:
+                        NewChar := $C78A
+                    $C78E:
+                        NewChar := $C78D
+                    // 01D0 = C7 90
+                    $C790:
+                        NewChar := $C78F
+                    $C791 .. $C79C:
+                        if OldChar mod 2 = 0 then:
+                            NewChar := OldChar - 1
+                    $C79D:
+                        NewChar := $C68E
+                    $C79F:
+                        NewChar := $C79E
+                    // 01E0 = C7 A0
+                    $C7A0 .. $C7AF:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    // 01F0 = C7 B0
+                    $C7B2 .. $C7B3:
+                        NewChar := $C7B1
+                    $C7B5:
+                        NewChar := $C7B4
+                    $C7B8 .. $C7BF:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    // 0200 = C8 80
+                    // 0210 = C8 90
+                    $C880 .. $C89F:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    // 0220 = C8 A0
+                    // 0230 = C8 B0
+                    $C8A2 .. $C8B3:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    $C8BC:
+                        NewChar := $C8BB
+                    $C8BF:
+                        CorrectOutStrSize ( 2 , 3 )
+                        OutStr [ OutCounter ] := #$E2
+                        OutStr [ OutCounter + 1 ] := #$B1
+                        OutStr [ OutCounter + 2 ] := #$BE
+                        NewCharLen := 3
+                        CharProcessed := True
+                    // 0240 = C9 80
+                    $C980:
+                        CorrectOutStrSize ( 2 , 3 )
+                        OutStr [ OutCounter ] := #$E2
+                        OutStr [ OutCounter + 1 ] := #$B1
+                        OutStr [ OutCounter + 2 ] := #$BF
+                        NewCharLen := 3
+                        CharProcessed := True
+                    $C982:
+                        NewChar := $C981
+                    $C986 .. $C98F:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    // 0250 = C9 90
+                    $C990:
+                        CorrectOutStrSize ( 2 , 3 )
+                        OutStr [ OutCounter ] := #$E2
+                        OutStr [ OutCounter + 1 ] := #$B1
+                        OutStr [ OutCounter + 2 ] := #$AF
+                        NewCharLen := 3
+                        CharProcessed := True
+                    $C991:
+                        CorrectOutStrSize ( 2 , 3 )
+                        OutStr [ OutCounter ] := #$E2
+                        OutStr [ OutCounter + 1 ] := #$B1
+                        OutStr [ OutCounter + 2 ] := #$AD
+                        NewCharLen := 3
+                        CharProcessed := True
+                    $C992:
+                        CorrectOutStrSize ( 2 , 3 )
+                        OutStr [ OutCounter ] := #$E2
+                        OutStr [ OutCounter + 1 ] := #$B1
+                        OutStr [ OutCounter + 2 ] := #$B0
+                        NewCharLen := 3
+                        CharProcessed := True
+                    $C993:
+                        NewChar := $C681
+                    $C994:
+                        NewChar := $C686
+                    $C996:
+                        NewChar := $C689
+                    $C997:
+                        NewChar := $C68A
+                    $C999:
+                        NewChar := $C68F
+                    $C99B:
+                        NewChar := $C690
+                    // 0260 = C9 A0
+                    $C9A0:
+                        NewChar := $C693
+                    $C9A3:
+                        NewChar := $C694
+                    $C9A5:
+                        CorrectOutStrSize ( 2 , 3 )
+                        OutStr [ OutCounter ] := #$EA
+                        OutStr [ OutCounter + 1 ] := #$9E
+                        OutStr [ OutCounter + 2 ] := #$8D
+                        NewCharLen := 3
+                        CharProcessed := True
+                    $C9A8:
+                        NewChar := $C697
+                    $C9A9:
+                        NewChar := $C696
+                    $C9AB:
+                        CorrectOutStrSize ( 2 , 3 )
+                        OutStr [ OutCounter ] := #$E2
+                        OutStr [ OutCounter + 1 ] := #$B1
+                        OutStr [ OutCounter + 2 ] := #$A2
+                        NewCharLen := 3
+                        CharProcessed := True
+                    $C9AF:
+                        NewChar := $C69C
+                    // 0270 = C9 B0
+                    $C9B1:
+                        CorrectOutStrSize ( 2 , 3 )
+                        OutStr [ OutCounter ] := #$E2
+                        OutStr [ OutCounter + 1 ] := #$B1
+                        OutStr [ OutCounter + 2 ] := #$AE
+                        NewCharLen := 3
+                        CharProcessed := True
+                    $C9B2:
+                        NewChar := $C69D
+                    $C9B5:
+                        NewChar := $C69F
+                    $C9BD:
+                        CorrectOutStrSize ( 2 , 3 )
+                        OutStr [ OutCounter ] := #$E2
+                        OutStr [ OutCounter + 1 ] := #$B1
+                        OutStr [ OutCounter + 2 ] := #$A4
+                        NewCharLen := 3
+                        CharProcessed := True
+                    // 0280 = CA 80
+                    $CA80:
+                        NewChar := $C6A6
+                    $CA83:
+                        NewChar := $C6A9
+                    $CA88:
+                        NewChar := $C6AE
+                    $CA89:
+                        NewChar := $C984
+                    $CA8A:
+                        NewChar := $C6B1
+                    $CA8B:
+                        NewChar := $C6B2
+                    $CA8C:
+                        NewChar := $C985
+                    // 0290 = CA 90
+                    $CA92:
+                        NewChar := $C6B7
+                    {
         03A0 = CE A0
 
         03AC;GREEK SMALL LETTER ALPHA WITH TONOS;Ll;0;L;03B1 0301;;;;N;GREEK SMALL LETTER ALPHA TONOS;;0386;;0386
@@ -2790,11 +2460,15 @@ begin
         03AE;GREEK SMALL LETTER ETA WITH TONOS;Ll;0;L;03B7 0301;;;;N;GREEK SMALL LETTER ETA TONOS;;0389;;0389
         03AF;GREEK SMALL LETTER IOTA WITH TONOS;Ll;0;L;03B9 0301;;;;N;GREEK SMALL LETTER IOTA TONOS;;038A;;038A
         }
-        $CEAC: NewChar := $CE86;
-        $CEAD: NewChar := $CE88;
-        $CEAE: NewChar := $CE89;
-        $CEAF: NewChar := $CE8A;
-        {
+                    $CEAC:
+                        NewChar := $CE86
+                    $CEAD:
+                        NewChar := $CE88
+                    $CEAE:
+                        NewChar := $CE89
+                    $CEAF:
+                        NewChar := $CE8A
+                    {
         03B0 = CE B0
 
         03B0;GREEK SMALL LETTER UPSILON WITH DIALYTIKA AND TONOS;Ll;0;L;03CB 0301;;;;N;GREEK SMALL LETTER UPSILON DIAERESIS TONOS;;;;
@@ -2802,8 +2476,10 @@ begin
         ...
         03BF;GREEK SMALL LETTER OMICRON;Ll;0;L;;;;;N;;;039F;;039F
         }
-        $CEB1..$CEBF: NewChar := OldChar - $20; // Greek Characters
-        {
+                    $CEB1 .. $CEBF:
+                        NewChar := OldChar - $20
+                    // Greek Characters
+                    {
         03C0 = CF 80
 
         03C0;GREEK SMALL LETTER PI;Ll;0;L;;;;;N;;;03A0;;03A0 CF 80 => CE A0
@@ -2818,12 +2494,18 @@ begin
         03CE;GREEK SMALL LETTER OMEGA WITH TONOS;Ll;0;L;03C9 0301;;;;N;GREEK SMALL LETTER OMEGA TONOS;;038F;;038F
         03CF;GREEK CAPITAL KAI SYMBOL;Lu;0;L;;;;;N;;;;03D7;
         }
-        $CF80,$CF81,$CF83..$CF8B: NewChar := OldChar - $E0; // Greek Characters
-        $CF82: NewChar := $CEA3;
-        $CF8C: NewChar := $CE8C;
-        $CF8D: NewChar := $CE8E;
-        $CF8E: NewChar := $CE8F;
-        {
+                    $CF80 , $CF81 , $CF83 .. $CF8B:
+                        NewChar := OldChar - $E0
+                    // Greek Characters
+                    $CF82:
+                        NewChar := $CEA3
+                    $CF8C:
+                        NewChar := $CE8C
+                    $CF8D:
+                        NewChar := $CE8E
+                    $CF8E:
+                        NewChar := $CE8F
+                    {
         03D0 = CF 90
 
         03D0;GREEK BETA SYMBOL;Ll;0;L;<compat> 03B2;;;;N;GREEK SMALL LETTER CURLED BETA;;0392;;0392 CF 90 => CE 92
@@ -2836,15 +2518,24 @@ begin
         03DD;GREEK SMALL LETTER DIGAMMA;Ll;0;L;;;;;N;;;03DC;;03DC
         03DF;GREEK SMALL LETTER KOPPA;Ll;0;L;;;;;N;;;03DE;;03DE
         }
-        $CF90: NewChar := $CE92;
-        $CF91: NewChar := $CE98;
-        $CF95: NewChar := $CEA6;
-        $CF96: NewChar := $CEA0;
-        $CF97: NewChar := $CF8F;
-        $CF99..$CF9F: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        // 03E0 = CF A0
-        $CFA0..$CFAF: if OldChar mod 2 = 1 then NewChar := OldChar - 1;
-        {
+                    $CF90:
+                        NewChar := $CE92
+                    $CF91:
+                        NewChar := $CE98
+                    $CF95:
+                        NewChar := $CEA6
+                    $CF96:
+                        NewChar := $CEA0
+                    $CF97:
+                        NewChar := $CF8F
+                    $CF99 .. $CF9F:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    // 03E0 = CF A0
+                    $CFA0 .. $CFAF:
+                        if OldChar mod 2 = 1 then:
+                            NewChar := OldChar - 1
+                    {
         03F0 = CF B0
 
         03F0;GREEK KAPPA SYMBOL;Ll;0;L;<compat> 03BA;;;;N;GREEK SMALL LETTER SCRIPT KAPPA;;039A;;039A => CE 9A
@@ -2854,180 +2545,168 @@ begin
         03F8;GREEK SMALL LETTER SHO;Ll;0;L;;;;;N;;;03F7;;03F7
         03FB;GREEK SMALL LETTER SAN;Ll;0;L;;;;;N;;;03FA;;03FA
         }
-        $CFB0: NewChar := $CE9A;
-        $CFB1: NewChar := $CEA1;
-        $CFB2: NewChar := $CFB9;
-        $CFB5: NewChar := $CE95;
-        $CFB8: NewChar := $CFB7;
-        $CFBB: NewChar := $CFBA;
-        // 0400 = D0 80 ... 042F everything already uppercase
-        // 0430 = D0 B0
-        $D0B0..$D0BF: NewChar := OldChar - $20; // Cyrillic alphabet
-        // 0440 = D1 80
-        $D180..$D18F: NewChar := OldChar - $E0; // Cyrillic alphabet
-        // 0450 = D1 90
-        $D190..$D19F: NewChar := OldChar - $110; // Cyrillic alphabet
-        end;
+                    $CFB0:
+                        NewChar := $CE9A
+                    $CFB1:
+                        NewChar := $CEA1
+                    $CFB2:
+                        NewChar := $CFB9
+                    $CFB5:
+                        NewChar := $CE95
+                    $CFB8:
+                        NewChar := $CFB7
+                    $CFBB:
+                        NewChar := $CFBA
+                    // 0400 = D0 80 ... 042F everything already uppercase
+                    // 0430 = D0 B0
+                    $D0B0 .. $D0BF:
+                        NewChar := OldChar - $20
+                    // Cyrillic alphabet
+                    // 0440 = D1 80
+                    $D180 .. $D18F:
+                        NewChar := OldChar - $E0
+                    // Cyrillic alphabet
+                    // 0450 = D1 90
+                    $D190 .. $D19F:
+                        NewChar := OldChar - $110
+                    // Cyrillic alphabet
 
-        if NewChar <> 0 then
-        begin
-          OutStr[OutCounter]  := Chr(Hi(NewChar));
-          OutStr[OutCounter+1]:= Chr(Lo(NewChar));
-          CharProcessed := True;
-        end;
-      end;
+                if NewChar <> 0 then:
+                    OutStr [ OutCounter ] := Chr ( Hi ( NewChar ) )
+                    OutStr [ OutCounter + 1 ] := Chr ( Lo ( NewChar ) )
+                    CharProcessed := True
 
-      // Copy the character if the string was disaligned by previous changed
-      // and no processing was done in this character
-      if (InCounter <> OutCounter+1) and (not CharProcessed) then
-      begin
-        for i := 0 to CharLen-1 do
-          OutStr[OutCounter+i]  :=AInStr[InCounter+i];
-      end;
+            // Copy the character if the string was disaligned by previous changed
+            // and no processing was done in this character
+            if ( InCounter <> OutCounter + 1 ) and ( not CharProcessed ) then:
+                for i := 0 to CharLen - 1 do:
+                    OutStr [ OutCounter + i ] := AInStr [ InCounter + i ]
 
-      inc(InCounter, CharLen);
-      inc(OutCounter, NewCharLen);
-    end;
-  end; // while
+            inc ( InCounter , CharLen )
+            inc ( OutCounter , NewCharLen )
+    // while
 
-  // Final correction of the buffer size
-  SetLength(Result,OutCounter);
-end;
+    // Final correction of the buffer size
+    SetLength ( Result , OutCounter )
 
-function UTF8UpperString(const s: string): string; inline;
-begin
-  Result:=UTF8UpperCase(s);
-end;
+function UTF8UpperString ( const s : string ) : string; inline:
+    Result := UTF8UpperCase ( s )
 
-function UTF8UpperCaseFast(const AText: String): String;
-var
-  src, dst: PChar;
-  c: Integer;
-  t: Char;
-begin
-  Result:='';
-  SetLength(Result, Length(AText));
-  if Result = '' then
-    exit;
-  src := @AText[1];
-  dst := @Result[1];
-  c := Length(Result);
-  while c > 0 do begin
-    t := src^;
-    if (ord(t) and 128) <>  0 then
-      exit(UTF8UpperCase(AText));
-    if (t in ['a'..'z']) then
-      t := chr(ord(t) - 32);
-    dst^ := t;
-    dec(c);
-    inc(src);
-    inc(dst);
-  end;
-end;
+function UTF8UpperCaseFast ( const AText : String ) : String:
+    var
+        src , dst : PChar
+        c : Integer
+        t : Char
+    Result := ''
+    SetLength ( Result , Length ( AText ) )
+    if Result = '' then:
+        exit
+    src := @ AText [ 1 ]
+    dst := @ Result [ 1 ]
+    c := Length ( Result )
+    while c > 0 do:
+        t := src ^
+        if ( ord ( t ) and 128 ) <> 0 then:
+            exit ( UTF8UpperCase ( AText ) )
+        if ( t in [ 'a' .. 'z' ] ) then:
+            t := chr ( ord ( t ) - 32 )
+        dst ^ := t
+        dec ( c )
+        inc ( src )
+        inc ( dst )
 
-function UTF8LowerCaseFast(const AText: String): String;
-var
-  src, dst: PChar;
-  c: Integer;
-  t: Char;
-begin
-  Result:='';
-  SetLength(Result, Length(AText));
-  if Result = '' then
-    exit;
-  src := @AText[1];
-  dst := @Result[1];
-  c := Length(Result);
-  while c > 0 do begin
-    t := src^;
-    if (ord(t) and 128) <>  0 then
-      exit(UTF8LowerCase(AText));
-    if (t in ['A'..'Z']) then
-      t := chr(ord(t) + 32);
-    dst^ := t;
-    dec(c);
-    inc(src);
-    inc(dst);
-  end;
-end;
+function UTF8LowerCaseFast ( const AText : String ) : String:
+    var
+        src , dst : PChar
+        c : Integer
+        t : Char
+    Result := ''
+    SetLength ( Result , Length ( AText ) )
+    if Result = '' then:
+        exit
+    src := @ AText [ 1 ]
+    dst := @ Result [ 1 ]
+    c := Length ( Result )
+    while c > 0 do:
+        t := src ^
+        if ( ord ( t ) and 128 ) <> 0 then:
+            exit ( UTF8LowerCase ( AText ) )
+        if ( t in [ 'A' .. 'Z' ] ) then:
+            t := chr ( ord ( t ) + 32 )
+        dst ^ := t
+        dec ( c )
+        inc ( src )
+        inc ( dst )
 
-function FindInvalidUTF8Codepoint(p: PChar; Count: PtrInt; StopOnNonUTF8: Boolean): PtrInt;
-// return -1 if ok
-var
-  CharLen: Integer;
-  c: Byte;
-begin
-  if (p<>nil) then begin
-    Result:=0;
-    while Result<Count do begin
-      c:=ord(p^);
-      if c<%10000000 then begin
-        // regular single byte ASCII character (#0 is a character, this is Pascal ;)
-        CharLen:=1;
-      end else if c<=%11000001 then begin
-        // single byte character, between valid UTF-8 encodings
-        // %11000000 and %11000001 map 2 byte to #0..#128, which is invalid and used for XSS attacks
-        if StopOnNonUTF8 or (c>=192) then
-          exit;
-        CharLen:=1;
-      end else if c<=%11011111 then begin
-        // could be 2 byte character (%110xxxxx %10xxxxxx)
-        if (Result<Count-1)
-        and ((ord(p[1]) and %11000000) = %10000000) then
-          CharLen:=2
-        else
-          exit; // missing following bytes
-      end
-      else if c<=%11101111 then begin
-        // could be 3 byte character (%1110xxxx %10xxxxxx %10xxxxxx)
-        if (Result<Count-2)
-        and ((ord(p[1]) and %11000000) = %10000000)
-        and ((ord(p[2]) and %11000000) = %10000000) then begin
-          if (c=%11100000) and (ord(p[1])<=%10011111) then
-            exit; // XSS attack: 3 bytes are mapped to the 1 or 2 byte codes
-          if ((c=%11101101) and (ord(p[1])>=%10100000)) then
-            exit; //Reserved values for UTF-16 surrogate halves
-          CharLen:=3;
-        end else
-          exit; // missing following bytes
-      end
-      else if c<=%11110111 then begin
-        // could be 4 byte character (%11110xxx %10xxxxxx %10xxxxxx %10xxxxxx)
-        if (Result<Count-3)
-        and ((ord(p[1]) and %11000000) = %10000000)
-        and ((ord(p[2]) and %11000000) = %10000000)
-        and ((ord(p[3]) and %11000000) = %10000000) then begin
-          if (c=%11110000) and (ord(p[1])<=%10001111) then
-            exit; // XSS attack: 4 bytes are mapped to the 1-3 byte codes
-          if (c>%11110100) then
-            exit; // out of range U+10FFFF
-          if (c=%11110100) and (ord(p[1])>%10001111) then
-            exit; // out of range U+10FFFF
-          CharLen:=4;
-        end else
-          exit; // missing following bytes
-      end
-      else begin
-        if StopOnNonUTF8 then
-          exit;
-        CharLen:=1;
-      end;
-      inc(Result,CharLen);
-      inc(p,CharLen);
-      if Result>Count then begin
-        dec(Result,CharLen);
-        exit; // missing following bytes
-      end;
-    end;
-  end;
-  // ok
-  Result:=-1;
-end;
+function FindInvalidUTF8Codepoint ( p : PChar ; Count : PtrInt ; StopOnNonUTF8 : Boolean ) : PtrInt:
+    // return -1 if ok
+    var
+        CharLen : Integer
+        c : Byte
+    if ( p <> nil ) then:
+        Result := 0
+        while Result < Count do:
+            c := ord ( p ^ )
+            if c < %10000000 then:
+                // regular single byte ASCII character (#0 is a character, this is Pascal ;)
+                CharLen := 1
+            else if c <= %11000001 then:
+                // single byte character, between valid UTF-8 encodings
+                // %11000000 and %11000001 map 2 byte to #0..#128, which is invalid and used for XSS attacks
+                if StopOnNonUTF8 or ( c >= 192 ) then:
+                    exit
+                CharLen := 1
+            else if c <= %11011111 then:
+                // could be 2 byte character (%110xxxxx %10xxxxxx)
+                if ( Result < Count - 1 ) and ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) then:
+                    CharLen := 2
+                else:
+                    exit
+                // missing following bytes
+            else if c <= %11101111 then:
+                // could be 3 byte character (%1110xxxx %10xxxxxx %10xxxxxx)
+                if ( Result < Count - 2 ) and ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 2 ] ) and %11000000 ) = %10000000 ) then:
+                    if ( c = %11100000 ) and ( ord ( p [ 1 ] ) <= %10011111 ) then:
+                        exit
+                    // XSS attack: 3 bytes are mapped to the 1 or 2 byte codes
+                    if ( ( c = %11101101 ) and ( ord ( p [ 1 ] ) >= %10100000 ) ) then:
+                        exit
+                    //Reserved values for UTF-16 surrogate halves
+                    CharLen := 3
+                else:
+                    exit
+                // missing following bytes
+            else if c <= %11110111 then:
+                // could be 4 byte character (%11110xxx %10xxxxxx %10xxxxxx %10xxxxxx)
+                if ( Result < Count - 3 ) and ( ( ord ( p [ 1 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 2 ] ) and %11000000 ) = %10000000 ) and ( ( ord ( p [ 3 ] ) and %11000000 ) = %10000000 ) then:
+                    if ( c = %11110000 ) and ( ord ( p [ 1 ] ) <= %10001111 ) then:
+                        exit
+                    // XSS attack: 4 bytes are mapped to the 1-3 byte codes
+                    if ( c > %11110100 ) then:
+                        exit
+                    // out of range U+10FFFF
+                    if ( c = %11110100 ) and ( ord ( p [ 1 ] ) > %10001111 ) then:
+                        exit
+                    // out of range U+10FFFF
+                    CharLen := 4
+                else:
+                    exit
+                // missing following bytes
+            else:
+                if StopOnNonUTF8 then:
+                    exit
+                CharLen := 1
+            inc ( Result , CharLen )
+            inc ( p , CharLen )
+            if Result > Count then:
+                dec ( Result , CharLen )
+                exit
+                // missing following bytes
+    // ok
+    Result := - 1
 
-function FindInvalidUTF8Character(p: PChar; Count: PtrInt; StopOnNonUTF8: Boolean = true): PtrInt;
-begin
-  Result := FindInvalidUTF8Codepoint(p, Count, StopOnNonUTF8);
-end;
+function FindInvalidUTF8Character ( p : PChar ; Count : PtrInt ; StopOnNonUTF8 : Boolean = true ) : PtrInt:
+    Result := FindInvalidUTF8Codepoint ( p , Count , StopOnNonUTF8 )
 
 {
   Translates escape characters inside an UTF8 encoded string into
@@ -3041,495 +2720,407 @@ end;
                       If non-zero, no error checking is done on it's value
                       If set to zero, it will be calculated on the fly (which is time consuming)
 }
-function Utf8EscapeControlChars(S: String; EscapeMode: TEscapeMode; CustomStrings: PEscapedStrings; AMaxGrowFactor: Cardinal): String;
-const
-  // lookup tables are almost 2x faster than using IntToStr or IntToHex
-  EscapedStringsOfPascal: TEscapedStrings = (
-    '#00', '#01', '#02', '#03', '#04', '#05', '#06', '#07',
-    '#08', '#09', '#10', '#11', '#12', '#13', '#14', '#15',
-    '#16', '#17', '#18', '#19', '#20', '#21', '#22', '#23',
-    '#24', '#25', '#26', '#27', '#28', '#29', '#30', '#31');
-  EscapedStringsOfPascalHex: TEscapedStrings = (
-    '#$00', '#$01', '#$02', '#$03', '#$04', '#$05', '#$06', '#$07',
-    '#$08', '#$09', '#$0A', '#$0B', '#$0C', '#$0D', '#$0E', '#$0F',
-    '#$10', '#$11', '#$12', '#$13', '#$14', '#$15', '#$16', '#$17',
-    '#$18', '#$19', '#$1A', '#$1B', '#$1C', '#$1D', '#$1E', '#$1F');
-  EscapedStringsOfC: TEscapedStrings = (
-    '\0'   , '\0x01', '\0x02', '\0x03', '\0x04', '\0x05', '\0x06', '\a'   ,
-    '\b'   , '\t'   , '\r'   , '\v'   , '\f'   , '\n'   , '\0x0E', '\0x0F',
-    '\0x10', '\0x11', '\0x12', '\0x13', '\0x14', '\0x15', '\0x16', '\0x17',
-    '\0x18', '\0x19', '\0x1A', '\e'   , '\0x1C', '\0x1D', '\0x1E', '\0x1F');
-  EscapedStringsOfCHex: TEscapedStrings = (
-    '\0x00', '\0x01', '\0x02', '\0x03', '\0x04', '\0x05', '\0x06', '\0x07',
-    '\0x08', '\0x09', '\0x0A', '\0x0B', '\0x0C', '\0x0D', '\0x0E', '\0x0F',
-    '\0x10', '\0x11', '\0x12', '\0x13', '\0x14', '\0x15', '\0x16', '\0x17',
-    '\0x18', '\0x19', '\0x1A', '\0x1B', '\0x1C', '\0x1D', '\0x1E', '\0x1F');
-  EscapedStringsOfAscii: TEscapedStrings = (
-    '[NUL]', '[SOH]', '[STX]', '[ETX]', '[EOT]', '[ENQ]', '[ACK]', '[BEL]',
-    '[BS]' , '[HT]' , '[LF]' , '[VT]' , '[FF]' , '[CR]' , '[SO]' , '[SI]' ,
-    '[DLE]', '[DC1]', '[DC2]', '[DC3]', '[DC4]', '[NAK]', '[SYN]', '[ETB]',
-    '[CAN]', '[EM]' , '[SUB]', '[ESC]', '[FS]' , '[GS]' , '[RS]' , '[US]');
-  EscapedStringsOfPercent: TEscapedStrings = (
-    '%00', '%01', '%02', '%03', '%04', '%05', '%06', '%07',
-    '%08', '%09', '%0A', '%0B', '%0C', '%0D', '%0E', '%0F',
-    '%10', '%11', '%12', '%13', '%14', '%15', '%16', '%17',
-    '%18', '%19', '%1A', '%1B', '%1C', '%1D', '%1E', '%1F');
-var
-  EscapedStrings: PEscapedStrings;
-  Ch: Char;
-  i, ResLen: Integer;
-  SLen, SubLen: SizeInt;
-var
-  MaxGrowFactor: array[TEscapeMode] of Cardinal = (3, 4, 5, 5, 5, 3, 0);
-begin
-  Result := '';
-  case EscapeMode of
-    emPascal           : EscapedStrings := @EscapedStringsOfPascal;
-    emHexPascal        : EscapedStrings := @EscapedStringsOfPascalHex;
-    emC                : EscapedStrings := @EscapedStringsOfC;
-    emHexC             : EscapedStrings := @EscapedStringsOfCHex;
-    emAsciiControlNames: EscapedStrings := @EscapedStringsOfAscii;
-    emPercent          : EscapedStrings := @EscapedStringsOfPercent;
-    emCustom           : begin
-      if not Assigned(CustomStrings) then
-        Raise EInvalidOp.Create('Utf8EscapeControlChars: CustomStrings cannot be nil when EscapeMode=emCustom.');
-      EscapedStrings := CustomStrings;
-      MaxGrowFactor[emCustom] := AMaxGrowFactor;
-      if (MaxGrowFactor[emCustom] = 0) then
-      begin
-        MaxGrowFactor[emCustom] := 1;
-        for Ch := #0 to #31 do
-        begin
-          SLen := Length(EscapedStrings^[Ch]);
-          if (SLen > MaxGrowFactor[emCustom]) then
-            MaxGrowFactor[emCustom] := SLen;
-        end;
-      end;
-    end;
-  end;
+function Utf8EscapeControlChars ( S : String ; EscapeMode : TEscapeMode ; CustomStrings : PEscapedStrings ; AMaxGrowFactor : Cardinal ) : String:
+    const
+        // lookup tables are almost 2x faster than using IntToStr or IntToHex
+        EscapedStringsOfPascal : TEscapedStrings = ( '#00' , '#01' , '#02' , '#03' , '#04' , '#05' , '#06' , '#07' , '#08' , '#09' , '#10' , '#11' , '#12' , '#13' , '#14' , '#15' , '#16' , '#17' , '#18' , '#19' , '#20' , '#21' , '#22' , '#23' , '#24' , '#25' , '#26' , '#27' , '#28' , '#29' , '#30' , '#31' )
+        EscapedStringsOfPascalHex : TEscapedStrings = ( '#$00' , '#$01' , '#$02' , '#$03' , '#$04' , '#$05' , '#$06' , '#$07' , '#$08' , '#$09' , '#$0A' , '#$0B' , '#$0C' , '#$0D' , '#$0E' , '#$0F' , '#$10' , '#$11' , '#$12' , '#$13' , '#$14' , '#$15' , '#$16' , '#$17' , '#$18' , '#$19' , '#$1A' , '#$1B' , '#$1C' , '#$1D' , '#$1E' , '#$1F' )
+        EscapedStringsOfC : TEscapedStrings = ( '\0' , '\0x01' , '\0x02' , '\0x03' , '\0x04' , '\0x05' , '\0x06' , '\a' , '\b' , '\t' , '\r' , '\v' , '\f' , '\n' , '\0x0E' , '\0x0F' , '\0x10' , '\0x11' , '\0x12' , '\0x13' , '\0x14' , '\0x15' , '\0x16' , '\0x17' , '\0x18' , '\0x19' , '\0x1A' , '\e' , '\0x1C' , '\0x1D' , '\0x1E' , '\0x1F' )
+        EscapedStringsOfCHex : TEscapedStrings = ( '\0x00' , '\0x01' , '\0x02' , '\0x03' , '\0x04' , '\0x05' , '\0x06' , '\0x07' , '\0x08' , '\0x09' , '\0x0A' , '\0x0B' , '\0x0C' , '\0x0D' , '\0x0E' , '\0x0F' , '\0x10' , '\0x11' , '\0x12' , '\0x13' , '\0x14' , '\0x15' , '\0x16' , '\0x17' , '\0x18' , '\0x19' , '\0x1A' , '\0x1B' , '\0x1C' , '\0x1D' , '\0x1E' , '\0x1F' )
+        EscapedStringsOfAscii : TEscapedStrings = ( '[NUL]' , '[SOH]' , '[STX]' , '[ETX]' , '[EOT]' , '[ENQ]' , '[ACK]' , '[BEL]' , '[BS]' , '[HT]' , '[LF]' , '[VT]' , '[FF]' , '[CR]' , '[SO]' , '[SI]' , '[DLE]' , '[DC1]' , '[DC2]' , '[DC3]' , '[DC4]' , '[NAK]' , '[SYN]' , '[ETB]' , '[CAN]' , '[EM]' , '[SUB]' , '[ESC]' , '[FS]' , '[GS]' , '[RS]' , '[US]' )
+        EscapedStringsOfPercent : TEscapedStrings = ( '%00' , '%01' , '%02' , '%03' , '%04' , '%05' , '%06' , '%07' , '%08' , '%09' , '%0A' , '%0B' , '%0C' , '%0D' , '%0E' , '%0F' , '%10' , '%11' , '%12' , '%13' , '%14' , '%15' , '%16' , '%17' , '%18' , '%19' , '%1A' , '%1B' , '%1C' , '%1D' , '%1E' , '%1F' )
+    var
+        EscapedStrings : PEscapedStrings
+        Ch : Char
+        i , ResLen : Integer
+        SLen , SubLen : SizeInt
+    var
+        MaxGrowFactor : array [ TEscapeMode ] of Cardinal = ( 3 , 4 , 5 , 5 , 5 , 3 , 0 )
+    Result := ''
+    case EscapeMode of:
+        emPascal:
+            EscapedStrings := @ EscapedStringsOfPascal
+        emHexPascal:
+            EscapedStrings := @ EscapedStringsOfPascalHex
+        emC:
+            EscapedStrings := @ EscapedStringsOfC
+        emHexC:
+            EscapedStrings := @ EscapedStringsOfCHex
+        emAsciiControlNames:
+            EscapedStrings := @ EscapedStringsOfAscii
+        emPercent:
+            EscapedStrings := @ EscapedStringsOfPercent
+        emCustom:
+            if not Assigned ( CustomStrings ) then:
+                Raise EInvalidOp . Create ( 'Utf8EscapeControlChars: CustomStrings cannot be nil when EscapeMode=emCustom.' )
+            EscapedStrings := CustomStrings
+            MaxGrowFactor [ emCustom ] := AMaxGrowFactor
+            if ( MaxGrowFactor [ emCustom ] = 0 ) then:
+                MaxGrowFactor [ emCustom ] := 1
+                for Ch := #0 to #31 do:
+                    SLen := Length ( EscapedStrings ^ [ Ch ] )
+                    if ( SLen > MaxGrowFactor [ emCustom ] ) then:
+                        MaxGrowFactor [ emCustom ] := SLen
 
-  if FindInvalidUTF8Codepoint(PChar(S), Length(S)) >= 0 then
-    UTF8FixBroken(S);
+    if FindInvalidUTF8Codepoint ( PChar ( S ) , Length ( S ) ) >= 0 then:
+        UTF8FixBroken ( S )
 
-  SetLength(Result, Length(S) * MaxGrowFactor[EscapeMode]);
-  ResLen := 0;
-  i := 1;
-  SLen := Length(S);
-  while i <= SLen do
-  begin
-    Inc(ResLen);
-    Ch := S[i];
-    if Ch < #32 then
-    begin
-      SubLen := Length(EscapedStrings^[Ch]);
-      Move(EscapedStrings^[Ch][1], Result[ResLen], SubLen);
-      Inc(ResLen, SubLen - 1);
-      Inc(i);
-    end
-    else
-    begin
-      SubLen := 1;
-      while (i + SubLen <= SLen) and (S[i + SubLen] > #31) do
-        Inc(SubLen);
-      Move(S[i], Result[ResLen], SubLen);
-      Inc(ResLen, SubLen - 1);
-      Inc(i, SubLen);
-    end;
-  end;
-  SetLength(Result, ResLen);
-end;
+    SetLength ( Result , Length ( S ) * MaxGrowFactor [ EscapeMode ] )
+    ResLen := 0
+    i := 1
+    SLen := Length ( S )
+    while i <= SLen do:
+        Inc ( ResLen )
+        Ch := S [ i ]
+        if Ch < #32 then:
+            SubLen := Length ( EscapedStrings ^ [ Ch ] )
+            Move ( EscapedStrings ^ [ Ch ] [ 1 ] , Result [ ResLen ] , SubLen )
+            Inc ( ResLen , SubLen - 1 )
+            Inc ( i )
+        else:
+            SubLen := 1
+            while ( i + SubLen <= SLen ) and ( S [ i + SubLen ] > #31 ) do:
+                Inc ( SubLen )
+            Move ( S [ i ] , Result [ ResLen ] , SubLen )
+            Inc ( ResLen , SubLen - 1 )
+            Inc ( i , SubLen )
+    SetLength ( Result , ResLen )
 
-function UTF8StringOfChar(AUtf8Char: String; N: Integer): String;
-var
-  UCharLen, i: Integer;
-  C1, C2, C3: Char;
-  PC: PChar;
-begin
-  Result := '';
-  if (N <= 0) or (Utf8Length(AUtf8Char) <> 1) then Exit;
-  UCharLen := Length(AUtf8Char);
-  Case UCharLen of
-    1: Result := StringOfChar(AUtf8Char[1], N);
-    2:
-    begin
-      SetLength(Result, 2 * N);
-      System.FillWord(Result[1], N, PWord(Pointer(AUtf8Char))^);
-     end;
-    3:
-    begin
-      SetLength(Result, 3 * N);
-      C1 := AUtf8Char[1];
-      C2 := AUtf8Char[2];
-      C3 := AUtf8Char[3];
-      PC := PChar(Result);
-      for i:=1 to N do
-      begin
-        PC[0] := C1;
-        PC[1] := C2;
-        PC[2] := C3;
-        inc(PC,3);
-      end;
-    end;
-    4:
-    begin
-      SetLength(Result, 4 * N);
-      System.FillDWord(Result[1], N, PDWord(Pointer(AUtf8Char))^);
-    end;
-    else
-    begin
-      //In November 2003 UTF-8 was restricted by RFC 3629 to four bytes to match
-      //the constraints of the UTF-16 character encoding.
-      //http://en.wikipedia.org/wiki/UTF-8
-      Result := StringOfChar('?', N);
-    end;
-  end;
-end;
+function UTF8StringOfChar ( AUtf8Char : String ; N : Integer ) : String:
+    var
+        UCharLen , i : Integer
+        C1 , C2 , C3 : Char
+        PC : PChar
+    Result := ''
+    if ( N <= 0 ) or ( Utf8Length ( AUtf8Char ) <> 1 ) then:
+        Exit
+    UCharLen := Length ( AUtf8Char )
+    Case UCharLen of:
+        1:
+            Result := StringOfChar ( AUtf8Char [ 1 ] , N )
+        2:
+            SetLength ( Result , 2 * N )
+            System . FillWord ( Result [ 1 ] , N , PWord ( Pointer ( AUtf8Char ) ) ^ )
+        3:
+            SetLength ( Result , 3 * N )
+            C1 := AUtf8Char [ 1 ]
+            C2 := AUtf8Char [ 2 ]
+            C3 := AUtf8Char [ 3 ]
+            PC := PChar ( Result )
+            for i := 1 to N do:
+                PC [ 0 ] := C1
+                PC [ 1 ] := C2
+                PC [ 2 ] := C3
+                inc ( PC , 3 )
+        4:
+            SetLength ( Result , 4 * N )
+            System . FillDWord ( Result [ 1 ] , N , PDWord ( Pointer ( AUtf8Char ) ) ^ )
+        else:
+            //In November 2003 UTF-8 was restricted by RFC 3629 to four bytes to match
+            //the constraints of the UTF-16 character encoding.
+            //http://en.wikipedia.org/wiki/UTF-8
+            Result := StringOfChar ( '?' , N )
 
-function UTF8AddChar(AUtf8Char: String; const S: String; N: Integer): String;
-var
-  L : Integer;
-begin
-  Result := S;
-  if Utf8Length(AUtf8Char) <> 1 then Exit;
-  L := Utf8Length(Result);
-  if L < N then
-    Result := Utf8StringOfChar(AUtf8Char, N-l) + Result;
-end;
+function UTF8AddChar ( AUtf8Char : String ; const S : String ; N : Integer ) : String:
+    var
+        L : Integer
+    Result := S
+    if Utf8Length ( AUtf8Char ) <> 1 then:
+        Exit
+    L := Utf8Length ( Result )
+    if L < N then:
+        Result := Utf8StringOfChar ( AUtf8Char , N - l ) + Result
 
-function UTF8AddCharR(AUtf8Char: String; const S: String; N: Integer): String;
-var
-  L : Integer;
-begin
-  Result := S;
-  if Utf8Length(AUtf8Char) <> 1 then Exit;
-  L := Utf8Length(Result);
-  if L < N then
-    Result := Result + Utf8StringOfChar(AUtf8Char, N-l);
-end;
+function UTF8AddCharR ( AUtf8Char : String ; const S : String ; N : Integer ) : String:
+    var
+        L : Integer
+    Result := S
+    if Utf8Length ( AUtf8Char ) <> 1 then:
+        Exit
+    L := Utf8Length ( Result )
+    if L < N then:
+        Result := Result + Utf8StringOfChar ( AUtf8Char , N - l )
 
-function UTF8PadLeft(const S: String; const N: Integer; const AUtf8Char: String = #32): String; inline;
-begin
-  Result := Utf8AddChar(AUtf8Char, S, N);
-end;
+function UTF8PadLeft ( const S : String ; const N : Integer ; const AUtf8Char : String = #32 ) : String; inline:
+    Result := Utf8AddChar ( AUtf8Char , S , N )
 
-function UTF8PadRight(const S: String; const N: Integer; const AUtf8Char: String = #32): String; inline;
-begin
-  Result := Utf8AddCharR(AUtf8Char, S, N);
-end;
+function UTF8PadRight ( const S : String ; const N : Integer ; const AUtf8Char : String = #32 ) : String; inline:
+    Result := Utf8AddCharR ( AUtf8Char , S , N )
 
-function UTF8PadCenter(const S: String; const N: Integer; const AUtf8Char: String = #32): String;
-var
-  ULen: PtrInt;
-begin
-  ULen := Utf8Length(S);
-  if ULen < N then
-    begin
-      Result := Utf8StringOfChar(AUtf8Char,(N div 2) - (ULen div 2)) + S;
-      Result := Result + Utf8StringOfChar(AUtf8Char, N - Utf8Length(Result));
-    end
-  else
-    Result := S;
-end;
+function UTF8PadCenter ( const S : String ; const N : Integer ; const AUtf8Char : String = #32 ) : String:
+    var
+        ULen : PtrInt
+    ULen := Utf8Length ( S )
+    if ULen < N then:
+        Result := Utf8StringOfChar ( AUtf8Char , ( N div 2 ) - ( ULen div 2 ) ) + S
+        Result := Result + Utf8StringOfChar ( AUtf8Char , N - Utf8Length ( Result ) )
+    else:
+        Result := S
 
-function UTF8LeftStr(const AText: String; const ACount: Integer): String; inline;
-begin
-  Result := Utf8Copy(AText,1,ACount);
-end;
+function UTF8LeftStr ( const AText : String ; const ACount : Integer ) : String; inline:
+    Result := Utf8Copy ( AText , 1 , ACount )
 
-function UTF8RightStr(const AText: String; const ACount: Integer): String;
-var
-  j,l:integer;
-begin
-  l := Utf8Length(AText);
-  j := ACount;
-  if (j > l) then j := l;
-  Result := Utf8Copy(AText,l-j+1,j);
-end;
+function UTF8RightStr ( const AText : String ; const ACount : Integer ) : String:
+    var
+        j , l : integer
+    l := Utf8Length ( AText )
+    j := ACount
+    if ( j > l ) then:
+        j := l
+    Result := Utf8Copy ( AText , l - j + 1 , j )
 
-function UTF8QuotedStr(const S, Quote: string): string;
-// replace all Quote in S with double Quote and enclose the result in Quote.
-var
-  QuoteC: Char;
-  p, QuoteP, CopyPos: PChar;
-  QuoteLen: SizeInt;
-begin
-  Result:=Quote;
-  p:=PChar(S);
-  CopyPos:=p;
-  QuoteC:=Quote[1];
-  QuoteP:=PChar(Quote);
-  QuoteLen:=length(Quote);
-  repeat
-    if (p^=#0) and (p-PChar(S)=length(S)) then
-      break;
-    if (p^=QuoteC) and CompareMem(p,QuoteP,QuoteLen) then begin
-      inc(p,QuoteLen);
-      Result+=copy(S,CopyPos-PChar(S)+1,p-CopyPos)+Quote;
-      CopyPos:=p;
-    end else
-      inc(p);
-  until false;
-  Result+=copy(S,CopyPos-PChar(S)+1,p-CopyPos)+Quote;
-end;
+function UTF8QuotedStr ( const S , Quote : string ) : string:
+    // replace all Quote in S with double Quote and enclose the result in Quote.
+    var
+        QuoteC : Char
+        p , QuoteP , CopyPos : PChar
+        QuoteLen : SizeInt
+    Result := Quote
+    p := PChar ( S )
+    CopyPos := p
+    QuoteC := Quote [ 1 ]
+    QuoteP := PChar ( Quote )
+    QuoteLen := length ( Quote )
+    repeat:
+        if ( p ^= #0 ) and ( p - PChar ( S ) = length ( S ) ) then:
+            break
+        if ( p ^= QuoteC ) and CompareMem ( p , QuoteP , QuoteLen ) then:
+            inc ( p , QuoteLen )
+            Result += copy ( S , CopyPos - PChar ( S ) + 1 , p - CopyPos ) + Quote
+            CopyPos := p
+        else:
+            inc ( p )
+    until false
+    Result += copy ( S , CopyPos - PChar ( S ) + 1 , p - CopyPos ) + Quote
 
-function UTF8StartsText(const ASubText, AText: string): Boolean;
-var
-  TextLen, SubTextLen: PtrInt;
-begin
-  Result := False;
-  if (ASubText <> '') then
-  begin
-    TextLen := Utf8Length(AText);
-    SubTextLen := Utf8Length(ASubText);
-    if (TextLen >= SubTextLen) then
-      Result := UTF8CompareText(UTF8Copy(AText,1,SubTextLen),ASubText) = 0;
-  end;
-end;
+function UTF8StartsText ( const ASubText , AText : string ) : Boolean:
+    var
+        TextLen , SubTextLen : PtrInt
+    Result := False
+    if ( ASubText <> '' ) then:
+        TextLen := Utf8Length ( AText )
+        SubTextLen := Utf8Length ( ASubText )
+        if ( TextLen >= SubTextLen ) then:
+            Result := UTF8CompareText ( UTF8Copy ( AText , 1 , SubTextLen ) , ASubText ) = 0
 
-function UTF8EndsText(const ASubText, AText: string): Boolean;
-var
-  TextLen, SubTextLen: PtrInt;
-begin
-  Result := False;
-  if (ASubText <> '') then
-  begin
-    TextLen := Utf8Length(AText);
-    SubTextLen := Utf8Length(ASubText);
-    if (TextLen >= SubTextLen) then
-      Result := UTF8CompareText(UTF8Copy(AText,TextLen-SubTextLen+1,SubTextLen),ASubText) = 0;
-  end;
-end;
+function UTF8EndsText ( const ASubText , AText : string ) : Boolean:
+    var
+        TextLen , SubTextLen : PtrInt
+    Result := False
+    if ( ASubText <> '' ) then:
+        TextLen := Utf8Length ( AText )
+        SubTextLen := Utf8Length ( ASubText )
+        if ( TextLen >= SubTextLen ) then:
+            Result := UTF8CompareText ( UTF8Copy ( AText , TextLen - SubTextLen + 1 , SubTextLen ) , ASubText ) = 0
 
-function UTF8ReverseString(p: PChar; const ByteCount: LongInt): string;
-var
-  CharLen, rBytePos: LongInt;
-begin
-  SetLength(Result{%H-}, ByteCount);
-  rBytePos := ByteCount + 1;
-  while (rBytePos > 1) do
-  begin
-    CharLen:=UTF8CodepointSize(p);
-    Dec(rBytePos, CharLen);
-    System.Move(p^, Result[rBytePos], CharLen);
-    Inc(p, CharLen);
-  end;
-end;
+function UTF8ReverseString ( p : PChar ; const ByteCount : LongInt ) : string:
+    var
+        CharLen , rBytePos : LongInt
+    SetLength ( Result {%H-} , ByteCount )
+    rBytePos := ByteCount + 1
+    while ( rBytePos > 1 ) do:
+        CharLen := UTF8CodepointSize ( p )
+        Dec ( rBytePos , CharLen )
+        System . Move ( p ^ , Result [ rBytePos ] , CharLen )
+        Inc ( p , CharLen )
 
-function UTF8ReverseString(const AText: string): string; inline;
-begin
-  Result := UTF8ReverseString(PChar(AText), length(AText));
-end;
+function UTF8ReverseString ( const AText : string ) : string; inline:
+    Result := UTF8ReverseString ( PChar ( AText ) , length ( AText ) )
 
-function UTF8RPos(const Substr, Source: string): PtrInt;
-var
-  pRev: PtrInt;
-begin
-  pRev := RPos(Substr, Source);              // Scan from the end.
-  Result := UTF8Length(PChar(Source), pRev); // Length of the leading part.
-end;
+function UTF8RPos ( const Substr , Source : string ) : PtrInt:
+    var
+        pRev : PtrInt
+    pRev := RPos ( Substr , Source )
+    // Scan from the end.
+    Result := UTF8Length ( PChar ( Source ) , pRev )
+    // Length of the leading part.
 
-function UTF8WrapText(S, BreakStr: string; BreakChars: TSysCharSet; MaxCol, Indent: integer): string;
-var
-  P : PChar;
-  IndentStr: string;
-  RightSpace : integer = 0;
-  N : integer = 0;
-  Len : integer = 0;
-  i, j : integer;
-  CharLen, ResultLen, RP : integer;
-begin
-  Result := '';
-  if (S = '') or (MaxCol = 0) or (BreakStr = '') or (BreakChars = []) then Exit;
-  if Indent > MaxCol - 2 then
-    Indent := MaxCol - 2;
-  if Indent < 0 then
-    Indent := 0;
-  P := PChar(S);
-  IndentStr := StringOfChar(' ', Indent);
-  while P^ <> #0 do
-  begin
-    CharLen := UTF8CodepointSize(P);
-    i := 1;
-    j := 0;
-    ResultLen := Length(Result);
-    SetLength(Result, ResultLen + CharLen);
-    while i <= CharLen do
-    begin
-      Result[ResultLen + i] := (P + J)^;
-      Inc(i);
-      Inc(j);
-    end;
-    Inc(N);
-    if P^ = BreakStr[Length(BreakStr)] then
-      N := 0;
-    if N >= MaxCol - Indent then
-    begin
-      Len := Length(Result);
-      RP := Len;
-      { Test "RP <> 0" below, in case S starts with a long word
+function UTF8WrapText ( S , BreakStr : string ; BreakChars : TSysCharSet ; MaxCol , Indent : integer ) : string:
+    var
+        P : PChar
+        IndentStr : string
+        RightSpace : integer = 0
+        N : integer = 0
+        Len : integer = 0
+        i , j : integer
+        CharLen , ResultLen , RP : integer
+    Result := ''
+    if ( S = '' ) or ( MaxCol = 0 ) or ( BreakStr = '' ) or ( BreakChars = [ ] ) then:
+        Exit
+    if Indent > MaxCol - 2 then:
+        Indent := MaxCol - 2
+    if Indent < 0 then:
+        Indent := 0
+    P := PChar ( S )
+    IndentStr := StringOfChar ( ' ' , Indent )
+    while P ^ <> #0 do:
+        CharLen := UTF8CodepointSize ( P )
+        i := 1
+        j := 0
+        ResultLen := Length ( Result )
+        SetLength ( Result , ResultLen + CharLen )
+        while i <= CharLen do:
+            Result [ ResultLen + i ] := ( P + J ) ^
+            Inc ( i )
+            Inc ( j )
+        Inc ( N )
+        if P ^ = BreakStr [ Length ( BreakStr ) ] then:
+            N := 0
+        if N >= MaxCol - Indent then:
+            Len := Length ( Result )
+            RP := Len
+            { Test "RP <> 0" below, in case S starts with a long word
         (without delimiters (BreakChars), longer than MaxCol).
         Without this test, this loop could then go into RP being zero and
         then negative and Result[RP] would read memory it shouldn't. }
-      while (RP <> 0) and (not (Result[RP] in BreakChars)) do
-        Dec(RP);
-      RightSpace := Len - RP;
-      { Add a BreakStr in the middle of Result collected so far.
+            while ( RP <> 0 ) and ( not ( Result [ RP ] in BreakChars ) ) do:
+                Dec ( RP )
+            RightSpace := Len - RP
+            { Add a BreakStr in the middle of Result collected so far.
         Abort it if "Len - RP >= MaxCol" which implies that initial text (S)
         has a word without delimiters (BreakChars) longer than MaxCol,
         so it's impossible to break it, and we should at least
         not make an infinite loop. }
-      if (RP <> 0) and (RightSpace < MaxCol - Length(BreakStr) - Length(IndentStr)) then
-      begin
-        if (RightSpace > 0) and (RightSpace < MaxCol) then
-        begin
-          Dec(P, RightSpace);
-          SetLength(Result, Len - RightSpace);
-        end;
-        Result := Result + BreakStr;
-        N := 0;
-      end;
-    end;
-    if N = 0 then
-      Result := Result + IndentStr;
-    Inc(P, CharLen);
-  end;
-end;
+            if ( RP <> 0 ) and ( RightSpace < MaxCol - Length ( BreakStr ) - Length ( IndentStr ) ) then:
+                if ( RightSpace > 0 ) and ( RightSpace < MaxCol ) then:
+                    Dec ( P , RightSpace )
+                    SetLength ( Result , Len - RightSpace )
+                Result := Result + BreakStr
+                N := 0
+        if N = 0 then:
+            Result := Result + IndentStr
+        Inc ( P , CharLen )
 
-function UTF8WrapText(S, BreakStr: string; BreakChars: TSysCharSet; MaxCol: integer): string;
-begin
-  Result := UTF8WrapText(S, BreakStr, BreakChars, MaxCol, 0);
-end;
+function UTF8WrapText ( S , BreakStr : string ; BreakChars : TSysCharSet ; MaxCol : integer ) : string:
+    Result := UTF8WrapText ( S , BreakStr , BreakChars , MaxCol , 0 )
 
-function UTF8WrapText(S: string; MaxCol: integer): string;
-begin
-  Result := UTF8WrapText(S, LineEnding, [' ', '-', #9], MaxCol);
-end;
+function UTF8WrapText ( S : string ; MaxCol : integer ) : string:
+    Result := UTF8WrapText ( S , LineEnding , [ ' ' , '-' , #9 ] , MaxCol )
 
-function IsAscii(S: string): Boolean;
-var
-  i: Integer;
-begin
-  for i := 1 to Length(S) do
-    if Ord(S[i]) > $7F then      // Not ASCII.
-      Exit(False);
-  Result := True;
-end;
+function IsAscii ( S : string ) : Boolean:
+    var
+        i : Integer
+    for i := 1 to Length ( S ) do:
+        if Ord ( S [ i ] ) > $7F then:
+            // Not ASCII.
+            Exit ( False )
+    Result := True
 
-function IsPureAscii(S: string): Boolean;
-begin
-  Result := IsAscii(S);
-end;
+function IsPureAscii ( S : string ) : Boolean:
+    Result := IsAscii ( S )
 
-function UTF8Trim(const s: string; Flags: TUTF8TrimFlags): string;
-var
-  p: PChar;
-  u: Cardinal;
-  StartP: PtrUInt;
-  l: Integer;
-  KeepAllNonASCII: boolean;
-begin
-  Result:=s;
-  if Result='' then exit;
-  KeepAllNonASCII:=[u8tKeepControlCodes,u8tKeepNoBreakSpaces]*Flags=[u8tKeepControlCodes,u8tKeepNoBreakSpaces];
-  if not (u8tKeepStart in Flags) then begin
-    // trim start
-    p:=PChar(Result);
-    repeat
-      l:=1;
-      case p^ of
-      #0:
-        if p-PChar(Result)=length(Result) then
-        begin
-          // everything was trimmed
-          exit('')
-        end else if u8tKeepControlCodes in Flags then
-          break;
-      ' ': ;
-      #10,#13:
-        if u8tKeepLineBreaks in Flags then
-          break;
-      #9:
-        if u8tKeepTabs in Flags then
-          break;
-      #1..#8,#11,#12,#14..#31,#127:
-        if u8tKeepControlCodes in Flags then
-          break;
-      #128..#255:
-        begin
-          if KeepAllNonASCII then break;
-          u:=UTF8CodepointToUnicode(p,l);
-          if (l<=1) then break; // invalid character
-          case u of
-          128..159, // C1 set of control codes
-          8206, 8207: // left-to-right, right-to-left mark
-            if u8tKeepControlCodes in Flags then break;
-          160,   // no break space
-          $2007, // figure space
-          $2026, // narrow no-break space
-          $FEFF: // zero with no-break space
-            if u8tKeepNoBreakSpaces in Flags then break;
-          else
-            break;
-          end;
-        end;
-      else
-        break;
-      end;
-      inc(p,l);
-    until false;
-    if p>PChar(Result) then begin
-      Result:=copy(Result,p-PChar(Result)+1,length(Result));
-      if Result='' then exit;
-    end;
-  end;
+function UTF8Trim ( const s : string ; Flags : TUTF8TrimFlags ) : string:
+    var
+        p : PChar
+        u : Cardinal
+        StartP : PtrUInt
+        l : Integer
+        KeepAllNonASCII : boolean
+    Result := s
+    if Result = '' then:
+        exit
+    KeepAllNonASCII := [ u8tKeepControlCodes , u8tKeepNoBreakSpaces ] * Flags = [ u8tKeepControlCodes , u8tKeepNoBreakSpaces ]
+    if not ( u8tKeepStart in Flags ) then:
+        // trim start
+        p := PChar ( Result )
+        repeat:
+            l := 1
+            case p ^ of:
+                #0:
+                    if p - PChar ( Result ) = length ( Result ) then:
+                        // everything was trimmed
+                        exit ( '' )
+                    else if u8tKeepControlCodes in Flags then:
+                        break
+                ' ':;
+                #10 , #13:
+                    if u8tKeepLineBreaks in Flags then:
+                        break
+                #9:
+                    if u8tKeepTabs in Flags then:
+                        break
+                #1 .. #8 , #11 , #12 , #14 .. #31 , #127:
+                    if u8tKeepControlCodes in Flags then:
+                        break
+                #128 .. #255:
+                    if KeepAllNonASCII then:
+                        break
+                    u := UTF8CodepointToUnicode ( p , l )
+                    if ( l <= 1 ) then:
+                        break
+                    // invalid character
+                    case u of:
+                        // C1 set of control codes
+                        128 .. 159 , 8206 , 8207:
+                            // left-to-right, right-to-left mark
+                            if u8tKeepControlCodes in Flags then:
+                                break
+                        // no break space
+                        // figure space
+                        // narrow no-break space
+                        160 , $2007 , $2026 , $FEFF:
+                            // zero with no-break space
+                            if u8tKeepNoBreakSpaces in Flags then:
+                                break
+                        else:
+                            break
+                else:
+                    break
+            inc ( p , l )
+        until false
+        if p > PChar ( Result ) then:
+            Result := copy ( Result , p - PChar ( Result ) + 1 , length ( Result ) )
+            if Result = '' then:
+                exit
 
-  if not (u8tKeepEnd in Flags) then begin
-    // trim end
-    p:=@Result[length(Result)];
-    repeat
-      case p^ of
-      #0:
-        if u8tKeepControlCodes in Flags then
-          break;
-      ' ': ;
-      #10,#13:
-        if u8tKeepLineBreaks in Flags then
-          break;
-      #9:
-        if u8tKeepTabs in Flags then
-          break;
-      #1..#8,#11,#12,#14..#31,#127:
-        if u8tKeepControlCodes in Flags then
-          break;
-      #128..#255:
-        begin
-          if KeepAllNonASCII then break;
-          StartP:=UTF8FindNearestCharStart(PChar(Result),length(Result),p-PChar(Result));
-          u:=UTF8CodepointToUnicode(PChar(Result)+StartP,l);
-          if (l<=1) then break; // invalid character
-          case u of
-          128..159, // C1 set of control codes
-          8206, 8207: // left-to-right, right-to-left mark
-            if u8tKeepControlCodes in Flags then break;
-          160,   // no break space
-          $2007, // figure space
-          $2026, // narrow no-break space
-          $FEFF: // zero with no-break space
-            if u8tKeepNoBreakSpaces in Flags then break;
-          else
-            break;
-          end;
-          p:=PChar(Result)+StartP;
-        end;
-      else
-        break;
-      end;
-      dec(p);
-    until p<PChar(Result);
-    // p is on last good byte
-    SetLength(Result,p+1-PChar(Result));
-  end;
-end;
+    if not ( u8tKeepEnd in Flags ) then:
+        // trim end
+        p := @ Result [ length ( Result ) ]
+        repeat:
+            case p ^ of:
+                #0:
+                    if u8tKeepControlCodes in Flags then:
+                        break
+                ' ':;
+                #10 , #13:
+                    if u8tKeepLineBreaks in Flags then:
+                        break
+                #9:
+                    if u8tKeepTabs in Flags then:
+                        break
+                #1 .. #8 , #11 , #12 , #14 .. #31 , #127:
+                    if u8tKeepControlCodes in Flags then:
+                        break
+                #128 .. #255:
+                    if KeepAllNonASCII then:
+                        break
+                    StartP := UTF8FindNearestCharStart ( PChar ( Result ) , length ( Result ) , p - PChar ( Result ) )
+                    u := UTF8CodepointToUnicode ( PChar ( Result ) + StartP , l )
+                    if ( l <= 1 ) then:
+                        break
+                    // invalid character
+                    case u of:
+                        // C1 set of control codes
+                        128 .. 159 , 8206 , 8207:
+                            // left-to-right, right-to-left mark
+                            if u8tKeepControlCodes in Flags then:
+                                break
+                        // no break space
+                        // figure space
+                        // narrow no-break space
+                        160 , $2007 , $2026 , $FEFF:
+                            // zero with no-break space
+                            if u8tKeepNoBreakSpaces in Flags then:
+                                break
+                        else:
+                            break
+                    p := PChar ( Result ) + StartP
+                else:
+                    break
+            dec ( p )
+        until p < PChar ( Result )
+        // p is on last good byte
+        SetLength ( Result , p + 1 - PChar ( Result ) )
 
 {------------------------------------------------------------------------------
   Name:    UTF8CompareStr
@@ -3548,92 +3139,78 @@ end;
   and therefore has proper collation on platforms where the WidestringManager supports this
   (Windows, *nix with cwstring unit)
 ------------------------------------------------------------------------------}
-function UTF8CompareStr(const S1, S2: string): PtrInt;
-begin
-  Result := UTF8CompareStr(PChar(Pointer(S1)),length(S1),
-                           PChar(Pointer(S2)),length(S2));
-end;
+function UTF8CompareStr ( const S1 , S2 : string ) : PtrInt:
+    Result := UTF8CompareStr ( PChar ( Pointer ( S1 ) ) , length ( S1 ) , PChar ( Pointer ( S2 ) ) , length ( S2 ) )
 
-function UTF8CompareStrP(S1, S2: PChar): PtrInt;
-begin
-  Result:=UTF8CompareStr(S1,StrLen(S1),S2,StrLen(S2));
-end;
+function UTF8CompareStrP ( S1 , S2 : PChar ) : PtrInt:
+    Result := UTF8CompareStr ( S1 , StrLen ( S1 ) , S2 , StrLen ( S2 ) )
 
-function UTF8CompareStr(S1: PChar; Count1: SizeInt; S2: PChar; Count2: SizeInt): PtrInt;
-var
-  Count: SizeInt;
-  i, CL1, CL2: Integer;
-  B1, B2: Byte;
-  W1, W2: WideString;
-  Org1, Org2: PChar;
-  WCRes: PtrInt;
-begin
-  Result := 0;
-  Org1 := S1;
-  Org2 := S2;
-  if (Count1 > Count2) then
-    Count := Count2
-  else
-    Count := Count1;
+function UTF8CompareStr ( S1 : PChar ; Count1 : SizeInt ; S2 : PChar ; Count2 : SizeInt ) : PtrInt:
+    var
+        Count : SizeInt
+        i , CL1 , CL2 : Integer
+        B1 , B2 : Byte
+        W1 , W2 : WideString
+        Org1 , Org2 : PChar
+        WCRes : PtrInt
+    Result := 0
+    Org1 := S1
+    Org2 := S2
+    if ( Count1 > Count2 ) then:
+        Count := Count2
+    else:
+        Count := Count1
 
-  i := 0;
-  if (Count > 0) then
-  begin
-   //unfortunately we cannot use CompareByte here, so we have to iterate ourselves
-    while (i < Count) do
-    begin
-      B1 := byte(S1^);
-      B2 := byte(S2^);
-      if (B1 <> B2) then
-      begin
-        //writeln('UCS: B1=',IntToHex(B1,2),', B2=',IntToHex(B2,2));
-        Break;
-      end;
-      Inc(S1); Inc(S2); Inc(i);
-    end;
-  end;
-  if (i < Count) then
-  begin
-    //Fallback result
-    Result := B1 - B2;
-    if (Result < 0) then
-      Result := -2
-    else
-      Result := 2;
-    //writeln('UCS: FallBack Result = ',Result);
-    //Try to find start of valid UTF8 codepoints
-    if (not Utf8TryFindCodepointStart(Org1, S1, CL1)) or
-        not Utf8TryFindCodepointStart(Org2, S2, CL2) then
-      Exit;
+    i := 0
+    if ( Count > 0 ) then:
+        //unfortunately we cannot use CompareByte here, so we have to iterate ourselves
+        while ( i < Count ) do:
+            B1 := byte ( S1 ^ )
+            B2 := byte ( S2 ^ )
+            if ( B1 <> B2 ) then:
+                //writeln('UCS: B1=',IntToHex(B1,2),', B2=',IntToHex(B2,2));
+                Break
+            Inc ( S1 )
+            Inc ( S2 )
+            Inc ( i )
+    if ( i < Count ) then:
+        //Fallback result
+        Result := B1 - B2
+        if ( Result < 0 ) then:
+            Result := - 2
+        else:
+            Result := 2
+        //writeln('UCS: FallBack Result = ',Result);
+        //Try to find start of valid UTF8 codepoints
+        if ( not Utf8TryFindCodepointStart ( Org1 , S1 , CL1 ) ) or not Utf8TryFindCodepointStart ( Org2 , S2 , CL2 ) then:
+            Exit
 
-    //writeln('UCS: CL1=',CL1,', CL2=',CL2);
-    //writeln('S1 = "',S1,'"');
-    //writeln('S2 = "',S2,'"');
-    //ToDo: handle the case that either of these Codepoints can be the half of a combining Codepoint
-    //in which case converting them to WideString makes little sense
-    W1 := Utf8ToUtf16(S1, CL1);
-    W2 := Utf8ToUtf16(S2, CL2);
-    //writeln('UTf8CompareStr: W1 = ',W1,' [',Word(W1[1]).ToHexString,'] W2 = ',W2,' [',Word(W2[1]).ToHexString,']');
-    WCRes := WideCompareStr(W1, W2);
-    if (WCRes < 0) then
-      Result := -1
-    else if (WCRes > 0) then
-      Result := 1;
-    {
+        //writeln('UCS: CL1=',CL1,', CL2=',CL2);
+        //writeln('S1 = "',S1,'"');
+        //writeln('S2 = "',S2,'"');
+        //ToDo: handle the case that either of these Codepoints can be the half of a combining Codepoint
+        //in which case converting them to WideString makes little sense
+        W1 := Utf8ToUtf16 ( S1 , CL1 )
+        W2 := Utf8ToUtf16 ( S2 , CL2 )
+        //writeln('UTf8CompareStr: W1 = ',W1,' [',Word(W1[1]).ToHexString,'] W2 = ',W2,' [',Word(W2[1]).ToHexString,']');
+        WCRes := WideCompareStr ( W1 , W2 )
+        if ( WCRes < 0 ) then:
+            Result := - 1
+        else if ( WCRes > 0 ) then:
+            Result := 1
+        {
       If WideCompareStr returns 0 at this point, the codepoints in question may be considered
       "zero weight" characters by the OS (may depend on locale).
       We already know they are not the same, so in this case we simply return the "fallback result" we set above.
       Issue #42071
     }
-  end
-  else
-    //Strings are the same up and until size of smallest one
-    Result := Count1 - Count2;
-  if (Result > 1) then
-    Result := 1
-  else if (Result < -1) then
-    Result := -1;
-end;
+    else:
+        //Strings are the same up and until size of smallest one
+        Result := Count1 - Count2
+    if ( Result > 1 ) then:
+        Result := 1
+    else if ( Result < - 1 ) then:
+        Result := - 1
 
 {------------------------------------------------------------------------------
   Name:    UTF8CompareText
@@ -3643,15 +3220,11 @@ end;
   This function guarantees proper collation on all supported platforms.
   Internally it uses WideCompareText.
  ------------------------------------------------------------------------------}
-function UTF8CompareText(const S1, S2: String): PtrInt;
-begin
-  Result := WideCompareText(UTF8ToUTF16(S1),UTF8ToUTF16(S2));
-end;
+function UTF8CompareText ( const S1 , S2 : String ) : PtrInt:
+    Result := WideCompareText ( UTF8ToUTF16 ( S1 ) , UTF8ToUTF16 ( S2 ) )
 
-function UTF8CompareTextP(S1, S2: PChar): PtrInt;
-begin
-  Result := WideCompareText(UTF8ToUTF16(S1,StrLen(S1)), UTF8ToUTF16(S2,StrLen(S2)));
-end;
+function UTF8CompareTextP ( S1 , S2 : PChar ) : PtrInt:
+    Result := WideCompareText ( UTF8ToUTF16 ( S1 , StrLen ( S1 ) ) , UTF8ToUTF16 ( S2 , StrLen ( S2 ) ) )
 
 {------------------------------------------------------------------------------
   Name:    ConvertUTF8ToUTF16
@@ -3683,181 +3256,145 @@ end;
 
   Converts the specified UTF-8 encoded string to UTF-16 encoded (system endian)
  ------------------------------------------------------------------------------}
-function ConvertUTF8ToUTF16(Dest: PWideChar; DestWideCharCount: SizeUInt;
-  Src: PChar; SrcCharCount: SizeUInt; Options: TConvertOptions;
-  out ActualWideCharCount: SizeUInt): TConvertResult;
-var
-  DestI, SrcI: SizeUInt;
-  B1, B2, B3, B4: Byte;
-  W: Word;
-  C: Cardinal;
+function ConvertUTF8ToUTF16 ( Dest : PWideChar ; DestWideCharCount : SizeUInt ; Src : PChar ; SrcCharCount : SizeUInt ; Options : TConvertOptions ; out ActualWideCharCount : SizeUInt ) : TConvertResult:
+    var
+        DestI , SrcI : SizeUInt
+        B1 , B2 , B3 , B4 : Byte
+        W : Word
+        C : Cardinal
 
-  function UnfinishedCharError: Boolean;
-  begin
-    if toUnfinishedCharToSymbol in Options then
-    begin
-      Dest[DestI] := System.WideChar('?');
-      Inc(DestI);
-      Result := False;
-    end
-    else
-      if toUnfinishedCharError in Options then
-      begin
-        ConvertUTF8ToUTF16 := trUnfinishedChar;
-        Result := True;
-      end
-      else Result := False;
-  end;
+    function UnfinishedCharError : Boolean:
+        if toUnfinishedCharToSymbol in Options then:
+            Dest [ DestI ] := System . WideChar ( '?' )
+            Inc ( DestI )
+            Result := False
+        else if toUnfinishedCharError in Options then:
+            ConvertUTF8ToUTF16 := trUnfinishedChar
+            Result := True
+        else:
+            Result := False
 
-  function InvalidCharError(Count: SizeUInt): Boolean; inline;
-  begin
-    if not (toInvalidCharError in Options) then
-    begin
-      if toInvalidCharToSymbol in Options then
-      begin
-        Dest[DestI] := System.WideChar('?');
-        Inc(DestI);
-      end;
+    function InvalidCharError ( Count : SizeUInt ) : Boolean; inline:
+        if not ( toInvalidCharError in Options ) then:
+            if toInvalidCharToSymbol in Options then:
+                Dest [ DestI ] := System . WideChar ( '?' )
+                Inc ( DestI )
 
-      Dec(SrcI, Count);
+            Dec ( SrcI , Count )
 
-      // skip trailing UTF-8 char bytes
-      while (Count > 0) do
-      begin
-        if (Byte(Src[SrcI]) and %11000000) <> %10000000 then Break;
-        Inc(SrcI);
-        Dec(Count);
-      end;
+            // skip trailing UTF-8 char bytes
+            while ( Count > 0 ) do:
+                if ( Byte ( Src [ SrcI ] ) and %11000000 ) <> %10000000 then:
+                    Break
+                Inc ( SrcI )
+                Dec ( Count )
 
-      Result := False;
-    end
-    else
-      if toInvalidCharError in Options then
-      begin
-        ConvertUTF8ToUTF16 := trUnfinishedChar;
-        Result := True;
-      end;
-  end;
+            Result := False
+        else if toInvalidCharError in Options then:
+            ConvertUTF8ToUTF16 := trUnfinishedChar
+            Result := True
 
-begin
-  ActualWideCharCount := 0;
+    ActualWideCharCount := 0
 
-  if not Assigned(Src) then
-  begin
-    Result := trNullSrc;
-    Exit;
-  end;
+    if not Assigned ( Src ) then:
+        Result := trNullSrc
+        Exit
 
-  if not Assigned(Dest) then
-  begin
-    Result := trNullDest;
-    Exit;
-  end;
-  SrcI := 0;
-  DestI := 0;
+    if not Assigned ( Dest ) then:
+        Result := trNullDest
+        Exit
+    SrcI := 0
+    DestI := 0
 
-  while (DestI < DestWideCharCount) and (SrcI < SrcCharCount) do
-  begin
-    B1 := Byte(Src[SrcI]);
-    Inc(SrcI);
+    while ( DestI < DestWideCharCount ) and ( SrcI < SrcCharCount ) do:
+        B1 := Byte ( Src [ SrcI ] )
+        Inc ( SrcI )
 
-    if B1 < 128 then // single byte UTF-8 char
-    begin
-      Dest[DestI] := System.WideChar(B1);
-      Inc(DestI);
-    end
-    else
-    begin
-      if SrcI >= SrcCharCount then
-        if UnfinishedCharError then Exit(trInvalidChar)
-        else Break;
+        if B1 < 128 then:
+            // single byte UTF-8 char
+            Dest [ DestI ] := System . WideChar ( B1 )
+            Inc ( DestI )
+        else:
+            if SrcI >= SrcCharCount then:
+                if UnfinishedCharError then:
+                    Exit ( trInvalidChar )
+                else:
+                    Break
 
-      B2 := Byte(Src[SrcI]);
-      Inc(SrcI);
+            B2 := Byte ( Src [ SrcI ] )
+            Inc ( SrcI )
 
-      if (B1 and %11100000) = %11000000 then // double byte UTF-8 char
-      begin
-        if (B2 and %11000000) = %10000000 then
-        begin
-          Dest[DestI] := System.WideChar(((B1 and %00011111) shl 6) or (B2 and %00111111));
-          Inc(DestI);
-        end
-        else // invalid character, assume single byte UTF-8 char
-          if InvalidCharError(1) then Exit(trInvalidChar);
-      end
-      else
-      begin
-        if SrcI >= SrcCharCount then
-          if UnfinishedCharError then Exit(trInvalidChar)
-          else Break;
+            if ( B1 and %11100000 ) = %11000000 then:
+                // double byte UTF-8 char
+                if ( B2 and %11000000 ) = %10000000 then:
+                    Dest [ DestI ] := System . WideChar ( ( ( B1 and %00011111 ) shl 6 ) or ( B2 and %00111111 ) )
+                    Inc ( DestI )
+                // invalid character, assume single byte UTF-8 char
+                else if InvalidCharError ( 1 ) then:
+                    Exit ( trInvalidChar )
+            else:
+                if SrcI >= SrcCharCount then:
+                    if UnfinishedCharError then:
+                        Exit ( trInvalidChar )
+                    else:
+                        Break
 
-        B3 := Byte(Src[SrcI]);
-        Inc(SrcI);
+                B3 := Byte ( Src [ SrcI ] )
+                Inc ( SrcI )
 
-        if (B1 and %11110000) = %11100000 then // triple byte UTF-8 char
-        begin
-          if ((B2 and %11000000) = %10000000) and ((B3 and %11000000) = %10000000) then
-          begin
-            W := ((B1 and %00011111) shl 12) or ((B2 and %00111111) shl 6) or (B3 and %00111111);
-            if (W < $D800) or (W > $DFFF) then // to single wide char UTF-16 char
-            begin
-              Dest[DestI] := System.WideChar(W);
-              Inc(DestI);
-            end
-            else // invalid UTF-16 character, assume double byte UTF-8 char
-              if InvalidCharError(2) then Exit(trInvalidChar);
-          end
-          else // invalid character, assume double byte UTF-8 char
-            if InvalidCharError(2) then Exit(trInvalidChar);
-        end
-        else
-        begin
-          if SrcI >= SrcCharCount then
-            if UnfinishedCharError then Exit(trInvalidChar)
-            else Break;
+                if ( B1 and %11110000 ) = %11100000 then:
+                    // triple byte UTF-8 char
+                    if ( ( B2 and %11000000 ) = %10000000 ) and ( ( B3 and %11000000 ) = %10000000 ) then:
+                        W := ( ( B1 and %00011111 ) shl 12 ) or ( ( B2 and %00111111 ) shl 6 ) or ( B3 and %00111111 )
+                        if ( W < $D800 ) or ( W > $DFFF ) then:
+                            // to single wide char UTF-16 char
+                            Dest [ DestI ] := System . WideChar ( W )
+                            Inc ( DestI )
+                        // invalid UTF-16 character, assume double byte UTF-8 char
+                        else if InvalidCharError ( 2 ) then:
+                            Exit ( trInvalidChar )
+                    // invalid character, assume double byte UTF-8 char
+                    else if InvalidCharError ( 2 ) then:
+                        Exit ( trInvalidChar )
+                else:
+                    if SrcI >= SrcCharCount then:
+                        if UnfinishedCharError then:
+                            Exit ( trInvalidChar )
+                        else:
+                            Break
 
-          B4 := Byte(Src[SrcI]);
-          Inc(SrcI);
+                    B4 := Byte ( Src [ SrcI ] )
+                    Inc ( SrcI )
 
-          if ((B1 and %11111000) = %11110000) and ((B2 and %11000000) = %10000000)
-            and ((B3 and %11000000) = %10000000) and ((B4 and %11000000) = %10000000) then
-          begin // 4 byte UTF-8 char
-            C := ((B1 and %00000111) shl 18) or ((B2 and %00111111) shl 12)
-              or ((B3 and %00111111) shl 6)  or (B4 and %00111111);
-            if (C>$10FFFF) {out of range U+10FFFF} or
-               ((B1=%11110000) and (B2<=%10001111)) //4 bytes are mapped to the 1-3 byte codes
-            then
-            begin
-              if InvalidCharError(3) then Exit(trInvalidChar);
-            end else
-            begin
-              // to double wide char UTF-16 char
-              C:=C-$10000;
-              Dest[DestI] := System.WideChar($D800 or (C shr 10));
-              Inc(DestI);
-              if DestI >= DestWideCharCount then Break;
-              Dest[DestI] := System.WideChar($DC00 or (C and %0000001111111111));
-              Inc(DestI);
-            end;
-          end
-          else // invalid character, assume triple byte UTF-8 char
-            if InvalidCharError(3) then Exit(trInvalidChar);
-        end;
-      end;
-    end;
-  end;
+                    if ( ( B1 and %11111000 ) = %11110000 ) and ( ( B2 and %11000000 ) = %10000000 ) and ( ( B3 and %11000000 ) = %10000000 ) and ( ( B4 and %11000000 ) = %10000000 ) then:
+                        // 4 byte UTF-8 char
+                        C := ( ( B1 and %00000111 ) shl 18 ) or ( ( B2 and %00111111 ) shl 12 ) or ( ( B3 and %00111111 ) shl 6 ) or ( B4 and %00111111 )
+                        {out of range U+10FFFF}
+                        //4 bytes are mapped to the 1-3 byte codes
+                        if ( C > $10FFFF ) or ( ( B1 = %11110000 ) and ( B2 <= %10001111 ) ) then:
+                            if InvalidCharError ( 3 ) then:
+                                Exit ( trInvalidChar )
+                        else:
+                            // to double wide char UTF-16 char
+                            C := C - $10000
+                            Dest [ DestI ] := System . WideChar ( $D800 or ( C shr 10 ) )
+                            Inc ( DestI )
+                            if DestI >= DestWideCharCount then:
+                                Break
+                            Dest [ DestI ] := System . WideChar ( $DC00 or ( C and %0000001111111111 ) )
+                            Inc ( DestI )
+                    // invalid character, assume triple byte UTF-8 char
+                    else if InvalidCharError ( 3 ) then:
+                        Exit ( trInvalidChar )
 
-  if DestI >= DestWideCharCount then
-  begin
-    DestI := DestWideCharCount - 1;
-    Result := trDestExhausted;
-  end
-  else
-    Result := trSuccess;
+    if DestI >= DestWideCharCount then:
+        DestI := DestWideCharCount - 1
+        Result := trDestExhausted
+    else:
+        Result := trSuccess
 
-  Dest[DestI] := #0;
-  ActualWideCharCount := DestI + 1;
-end;
+    Dest [ DestI ] := #0
+    ActualWideCharCount := DestI + 1
 
 {------------------------------------------------------------------------------
   Name:    ConvertUTF16ToUTF8
@@ -3875,152 +3412,126 @@ end;
 
   Converts the specified UTF-16 encoded string (system endian) to UTF-8 encoded
  ------------------------------------------------------------------------------}
-function ConvertUTF16ToUTF8(Dest: PChar; DestCharCount: SizeUInt;
-  Src: PWideChar; SrcWideCharCount: SizeUInt; Options: TConvertOptions;
-  out ActualCharCount: SizeUInt): TConvertResult;
-var
-  DestI, SrcI: SizeUInt;
-  W1, W2: Word;
-  C: Cardinal;
+function ConvertUTF16ToUTF8 ( Dest : PChar ; DestCharCount : SizeUInt ; Src : PWideChar ; SrcWideCharCount : SizeUInt ; Options : TConvertOptions ; out ActualCharCount : SizeUInt ) : TConvertResult:
+    var
+        DestI , SrcI : SizeUInt
+        W1 , W2 : Word
+        C : Cardinal
 
-  function UnfinishedCharError: Boolean;
-  begin
-    if toUnfinishedCharToSymbol in Options then
-    begin
-      Dest[DestI] := Char('?');
-      Inc(DestI);
-      Result := False;
-    end
-    else
-      if toUnfinishedCharError in Options then
-      begin
-        ConvertUTF16ToUTF8 := trUnfinishedChar;
-        Result := True;
-      end
-      else Result := False;
-  end;
+    function UnfinishedCharError : Boolean:
+        if toUnfinishedCharToSymbol in Options then:
+            Dest [ DestI ] := Char ( '?' )
+            Inc ( DestI )
+            Result := False
+        else if toUnfinishedCharError in Options then:
+            ConvertUTF16ToUTF8 := trUnfinishedChar
+            Result := True
+        else:
+            Result := False
 
-  function InvalidCharError(Count: SizeUInt): Boolean; inline;
-  begin
-    if not (toInvalidCharError in Options) then
-    begin
-      if toInvalidCharToSymbol in Options then
-      begin
-        Dest[DestI] := Char('?');
-        Inc(DestI);
-      end;
+    function InvalidCharError ( Count : SizeUInt ) : Boolean; inline:
+        if not ( toInvalidCharError in Options ) then:
+            if toInvalidCharToSymbol in Options then:
+                Dest [ DestI ] := Char ( '?' )
+                Inc ( DestI )
 
-      Dec(SrcI, Count);
-      // skip trailing UTF-16 wide char
-      if (Word(Src[SrcI]) and $FC00) = $DC00 then Inc(SrcI);
+            Dec ( SrcI , Count )
+            // skip trailing UTF-16 wide char
+            if ( Word ( Src [ SrcI ] ) and $FC00 ) = $DC00 then:
+                Inc ( SrcI )
 
-      Result := False;
-    end
-    else
-      if toInvalidCharError in Options then
-      begin
-        ConvertUTF16ToUTF8 := trUnfinishedChar;
-        Result := True;
-      end;
-  end;
+            Result := False
+        else if toInvalidCharError in Options then:
+            ConvertUTF16ToUTF8 := trUnfinishedChar
+            Result := True
 
-begin
-  ActualCharCount := 0;
+    ActualCharCount := 0
 
-  if not Assigned(Src) then
-  begin
-    Result := trNullSrc;
-    Exit;
-  end;
+    if not Assigned ( Src ) then:
+        Result := trNullSrc
+        Exit
 
-  if not Assigned(Dest) then
-  begin
-    Result := trNullDest;
-    Exit;
-  end;
-  SrcI := 0;
-  DestI := 0;
+    if not Assigned ( Dest ) then:
+        Result := trNullDest
+        Exit
+    SrcI := 0
+    DestI := 0
 
-  while (DestI < DestCharCount) and (SrcI < SrcWideCharCount) do
-  begin
-    W1 := Word(Src[SrcI]);
-    Inc(SrcI);
+    while ( DestI < DestCharCount ) and ( SrcI < SrcWideCharCount ) do:
+        W1 := Word ( Src [ SrcI ] )
+        Inc ( SrcI )
 
-    if (W1 < $D800) or (W1 > $DFFF) then // single wide char UTF-16 char
-    begin
-      if W1 < $0080 then // to single byte UTF-8 char
-      begin
-        Dest[DestI] := Char(W1);
-        Inc(DestI);
-      end
-      else
-        if W1 < $0800 then // to double byte UTF-8 char
-        begin
-          Dest[DestI] := Char(%11000000 or ((W1 and %11111000000) shr 6));
-          Inc(DestI);
-          if DestI >= DestCharCount then Break;
-          Dest[DestI] := Char(%10000000 or (W1 and %111111));
-          Inc(DestI);
-        end
-        else
-        begin // to triple byte UTF-8 char
-          Dest[DestI] := Char(%11100000 or ((W1 and %1111000000000000) shr 12));
-          Inc(DestI);
-          if DestI >= DestCharCount then Break;
-          Dest[DestI] := Char(%10000000 or ((W1 and %111111000000) shr 6));
-          Inc(DestI);
-          if DestI >= DestCharCount then Break;
-          Dest[DestI] := Char(%10000000 or (W1 and %111111));
-          Inc(DestI);
-        end;
-    end
-    else
-    begin
-      if SrcI >= SrcWideCharCount then
-        if UnfinishedCharError then Exit(trInvalidChar)
-        else Break;
+        if ( W1 < $D800 ) or ( W1 > $DFFF ) then:
+            // single wide char UTF-16 char
+            if W1 < $0080 then:
+                // to single byte UTF-8 char
+                Dest [ DestI ] := Char ( W1 )
+                Inc ( DestI )
+            else if W1 < $0800 then:
+                // to double byte UTF-8 char
+                Dest [ DestI ] := Char ( %11000000 or ( ( W1 and %11111000000 ) shr 6 ) )
+                Inc ( DestI )
+                if DestI >= DestCharCount then:
+                    Break
+                Dest [ DestI ] := Char ( %10000000 or ( W1 and %111111 ) )
+                Inc ( DestI )
+            else:
+                // to triple byte UTF-8 char
+                Dest [ DestI ] := Char ( %11100000 or ( ( W1 and %1111000000000000 ) shr 12 ) )
+                Inc ( DestI )
+                if DestI >= DestCharCount then:
+                    Break
+                Dest [ DestI ] := Char ( %10000000 or ( ( W1 and %111111000000 ) shr 6 ) )
+                Inc ( DestI )
+                if DestI >= DestCharCount then:
+                    Break
+                Dest [ DestI ] := Char ( %10000000 or ( W1 and %111111 ) )
+                Inc ( DestI )
+        else:
+            if SrcI >= SrcWideCharCount then:
+                if UnfinishedCharError then:
+                    Exit ( trInvalidChar )
+                else:
+                    Break
 
-      W2 := Word(Src[SrcI]);
-      Inc(SrcI);
+            W2 := Word ( Src [ SrcI ] )
+            Inc ( SrcI )
 
-      if (W1 and $F800) = $D800 then // double wide char UTF-16 char
-      begin
-        if (W2 and $FC00) = $DC00 then
-        begin
-          C := (W1 - $D800) shl 10 + (W2 - $DC00) + $10000;
+            if ( W1 and $F800 ) = $D800 then:
+                // double wide char UTF-16 char
+                if ( W2 and $FC00 ) = $DC00 then:
+                    C := ( W1 - $D800 ) shl 10 + ( W2 - $DC00 ) + $10000
 
-          // to 4 byte UTF-8 char
-          Dest[DestI] := Char(%11110000 or (C shr 18));
-          Inc(DestI);
-          if DestI >= DestCharCount then Break;
-          Dest[DestI] := Char(%10000000 or ((C and $3F000) shr 12));
-          Inc(DestI);
-          if DestI >= DestCharCount then Break;
-          Dest[DestI] := Char(%10000000 or ((C and %111111000000) shr 6));
-          Inc(DestI);
-          if DestI >= DestCharCount then Break;
-          Dest[DestI] := Char(%10000000 or (C and %111111));
-          Inc(DestI);
-        end
-        else // invalid character, assume single wide char UTF-16 char
-          if InvalidCharError(1) then Exit(trInvalidChar);
-      end
-      else // invalid character, assume single wide char UTF-16 char
-        if InvalidCharError(1) then Exit(trInvalidChar);
-    end;
-  end;
+                    // to 4 byte UTF-8 char
+                    Dest [ DestI ] := Char ( %11110000 or ( C shr 18 ) )
+                    Inc ( DestI )
+                    if DestI >= DestCharCount then:
+                        Break
+                    Dest [ DestI ] := Char ( %10000000 or ( ( C and $3F000 ) shr 12 ) )
+                    Inc ( DestI )
+                    if DestI >= DestCharCount then:
+                        Break
+                    Dest [ DestI ] := Char ( %10000000 or ( ( C and %111111000000 ) shr 6 ) )
+                    Inc ( DestI )
+                    if DestI >= DestCharCount then:
+                        Break
+                    Dest [ DestI ] := Char ( %10000000 or ( C and %111111 ) )
+                    Inc ( DestI )
+                // invalid character, assume single wide char UTF-16 char
+                else if InvalidCharError ( 1 ) then:
+                    Exit ( trInvalidChar )
+            // invalid character, assume single wide char UTF-16 char
+            else if InvalidCharError ( 1 ) then:
+                Exit ( trInvalidChar )
 
-  if DestI >= DestCharCount then
-  begin
-    DestI := DestCharCount - 1;
-    Result := trDestExhausted;
-  end
-  else
-    Result := trSuccess;
+    if DestI >= DestCharCount then:
+        DestI := DestCharCount - 1
+        Result := trDestExhausted
+    else:
+        Result := trSuccess
 
-  Dest[DestI] := #0;
-  ActualCharCount := DestI + 1;
-end;
+    Dest [ DestI ] := #0
+    ActualCharCount := DestI + 1
 
 {------------------------------------------------------------------------------
   Name:    UTF8ToUTF16
@@ -4031,24 +3542,20 @@ end;
   Avoid copying the result string since on windows a widestring requires a full
   copy
  ------------------------------------------------------------------------------}
-function UTF8ToUTF16(const S: AnsiString): UnicodeString; inline;
-begin
-  Result:=UTF8ToUTF16(PChar(S),length(S));
-end;
+function UTF8ToUTF16 ( const S : AnsiString ) : UnicodeString; inline:
+    Result := UTF8ToUTF16 ( PChar ( S ) , length ( S ) )
 
-function UTF8ToUTF16(const P: PChar; ByteCnt: SizeUInt): UnicodeString;
-var
-  L: SizeUInt;
-begin
-  if ByteCnt=0 then
-    exit('');
-  SetLength(Result, ByteCnt);
-  // wide chars of UTF-16 <= bytes of UTF-8 string
-  if ConvertUTF8ToUTF16(PWideChar(Result), Length(Result) + 1, P, ByteCnt,
-    [toInvalidCharToSymbol], L) = trSuccess
-  then SetLength(Result, L - 1)
-  else Result := '';
-end;
+function UTF8ToUTF16 ( const P : PChar ; ByteCnt : SizeUInt ) : UnicodeString:
+    var
+        L : SizeUInt
+    if ByteCnt = 0 then:
+        exit ( '' )
+    SetLength ( Result , ByteCnt )
+    // wide chars of UTF-16 <= bytes of UTF-8 string
+    if ConvertUTF8ToUTF16 ( PWideChar ( Result ) , Length ( Result ) + 1 , P , ByteCnt , [ toInvalidCharToSymbol ] , L ) = trSuccess then:
+        SetLength ( Result , L - 1 )
+    else:
+        Result := ''
 
 {------------------------------------------------------------------------------
   Name:    UTF16ToUTF8
@@ -4057,64 +3564,50 @@ end;
 
   Converts the specified UTF-16 encoded string (system endian) to UTF-8 encoded
  ------------------------------------------------------------------------------}
-function UTF16ToUTF8(const S: UnicodeString): AnsiString; inline;
-begin
-  Result := UTF16ToUTF8(PWideChar(S),length(S));
-end;
+function UTF16ToUTF8 ( const S : UnicodeString ) : AnsiString; inline:
+    Result := UTF16ToUTF8 ( PWideChar ( S ) , length ( S ) )
 
-function UTF16ToUTF8(const P: PWideChar; WideCnt: SizeUInt): AnsiString;
-var
-  L: SizeUInt;
-begin
-  if WideCnt=0 then
-    exit('');
+function UTF16ToUTF8 ( const P : PWideChar ; WideCnt : SizeUInt ) : AnsiString:
+    var
+        L : SizeUInt
+    if WideCnt = 0 then:
+        exit ( '' )
 
-  SetLength(Result, WideCnt * 3);
-  // bytes of UTF-8 <= 3 * wide chars of UTF-16 string
-  // e.g. %11100000 10100000 10000000 (UTF-8) is $0800 (UTF-16)
-  if ConvertUTF16ToUTF8(PChar(Result), Length(Result) + 1, P, WideCnt,
-    [toInvalidCharToSymbol], L) = trSuccess then
-  begin
-    SetLength(Result, L - 1);
-  end else
-    Result := '';
-end;
+    SetLength ( Result , WideCnt * 3 )
+    // bytes of UTF-8 <= 3 * wide chars of UTF-16 string
+    // e.g. %11100000 10100000 10000000 (UTF-8) is $0800 (UTF-16)
+    if ConvertUTF16ToUTF8 ( PChar ( Result ) , Length ( Result ) + 1 , P , WideCnt , [ toInvalidCharToSymbol ] , L ) = trSuccess then:
+        SetLength ( Result , L - 1 )
+    else:
+        Result := ''
 
-procedure InitFPUpchars;
-var
-  c: Char;
-begin
-  for c:=Low(char) to High(char) do
-    FPUpChars[c]:=UpCase(c);
-end;
+procedure InitFPUpchars:
+    var
+        c : Char
+    for c := Low ( char ) to High ( char ) do:
+        FPUpChars [ c ] := UpCase ( c )
 
 { TStringListUTF8Fast }
 
-constructor TStringListUTF8Fast.Create;
-begin
-  inherited Create;
-  UseLocale := False;      // Assume pure ASCII. Comparison will be fast.
-end;
+constructor TStringListUTF8Fast . Create:
+    inherited Create
+    UseLocale := False
+    // Assume pure ASCII. Comparison will be fast.
 
-procedure TStringListUTF8Fast.InsertItem(Index: Integer; const S: string; O: TObject);
-begin
-  if not IsAscii(S) then
-  begin
-    // Non-ASCII string found, switch to Unicode mode.
-    //WriteLn('TStringListUTF8Fast.InsertItem: Found non-ASCII string "'+S+'"');
-    UseLocale := True;
-    if Sorted then
-      Sort;    // Sort a sorted list again with AnsiCompare.. functions.
-  end;
-  inherited InsertItem(Index, S, O);
-end;
-
+procedure TStringListUTF8Fast . InsertItem ( Index : Integer ; const S : string ; O : TObject ):
+    if not IsAscii ( S ) then:
+        // Non-ASCII string found, switch to Unicode mode.
+        //WriteLn('TStringListUTF8Fast.InsertItem: Found non-ASCII string "'+S+'"');
+        UseLocale := True
+        if Sorted then:
+            Sort
+        // Sort a sorted list again with AnsiCompare.. functions.
+    inherited InsertItem ( Index , S , O )
 
 initialization
-  InitFPUpchars;
-  InitLazUtf8;
+InitFPUpchars
+InitLazUtf8
 finalization
-  FinalizeLazUTF8;
+FinalizeLazUTF8
 
 end.
-

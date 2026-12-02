@@ -14,67 +14,53 @@
   for details about the license.
  *****************************************************************************
 }
-unit TestMockWSControls;
+unit TestMockWSControls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$OPTIMIZATION NOREMOVEEMPTYPROCS}
 
 interface
 
-uses
-  WSControls, WSLCLClasses, LCLType, Controls, TestMockMiscClasses,
-  SysUtils;
-  //{ LCL }
-  //InterfaceBase;
+uses WSControls , WSLCLClasses , LCLType , Controls , TestMockMiscClasses , SysUtils
+//{ LCL }
+//InterfaceBase;
 
 type
 
-  { TTestMockWSControl }
+    { TTestMockWSControl }
 
-  TTestMockWSControl = class(TWSControl)
-  published
-  end;
+    TTestMockWSControl = class ( TWSControl ):
+        published
 
-  { TTestMockWSWinControl }
+    { TTestMockWSWinControl }
 
-  TTestMockWSWinControl = class(TWSWinControl)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): HWND; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-  end;
+    TTestMockWSWinControl = class ( TWSWinControl ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
 
-  { TTestMockWSGraphicControl }
+    { TTestMockWSGraphicControl }
 
-  TTestMockWSGraphicControl = class(TWSGraphicControl)
-  published
-  end;
+    TTestMockWSGraphicControl = class ( TWSGraphicControl ):
+        published
 
-  { TTestMockWSCustomControl }
+    { TTestMockWSCustomControl }
 
-  TTestMockWSCustomControl = class(TWSCustomControl)
-  published
-  end;
-
-
+    TTestMockWSCustomControl = class ( TWSCustomControl ):
+        published
 
 implementation
 
-
 { TTestMockWSWinControl }
 
-class function TTestMockWSWinControl.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): HWND;
-begin
-  Result := HWND(TTestMockWindowHandle.Create(AWinControl));
-end;
+class function TTestMockWSWinControl . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND:
+    Result := HWND ( TTestMockWindowHandle . Create ( AWinControl ) )
 
-class procedure TTestMockWSWinControl.DestroyHandle(const AWinControl: TWinControl);
-begin
-  if not AWinControl.HandleAllocated then
-    exit;
-  assert(TObject(AWinControl.Handle) is TTestMockWindowHandle, 'TTestMockWSWinControl.DestroyHandle: TObject(AWinControl.Handle) is TTestMockWindowHandle');
-  TTestMockWindowHandle(AWinControl.Handle).Free;
-end;
+class procedure TTestMockWSWinControl . DestroyHandle ( const AWinControl : TWinControl ):
+    if not AWinControl . HandleAllocated then:
+        exit
+    assert ( TObject ( AWinControl . Handle ) is TTestMockWindowHandle , 'TTestMockWSWinControl.DestroyHandle: TObject(AWinControl.Handle) is TTestMockWindowHandle' )
+    TTestMockWindowHandle ( AWinControl . Handle ) . Free
 
 end.

@@ -14,140 +14,116 @@
   for details about the license.
  *****************************************************************************
 }
-unit FpGuiWSForms;
+unit FpGuiWSForms
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // Bindings
-  fpg_base, fpg_main, fpg_form, fpguiwsprivate, fpguiproc,
-  // LCL
-  Classes, Forms, LCLType, Controls, Graphics,
-  // Widgetset
-  WSForms, WSLCLClasses;
+// Bindings
+// LCL
+// Widgetset
+uses fpg_base , fpg_main , fpg_form , fpguiwsprivate , fpguiproc , Classes , Forms , LCLType , Controls , Graphics , WSForms , WSLCLClasses
 
 type
 
-  { TFpGuiWSScrollingWinControl }
+    { TFpGuiWSScrollingWinControl }
 
-  TFpGuiWSScrollingWinControl = class(TWSScrollingWinControl)
-  private
-  protected
-  published
-    class function CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-    class procedure SetColor(const AWinControl: TWinControl); override;
-  end;
+    TFpGuiWSScrollingWinControl = class ( TWSScrollingWinControl ):
+        private
+        protected
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure SetColor ( const AWinControl : TWinControl ); override;
 
-  { TFpGuiWSScrollBox }
+    { TFpGuiWSScrollBox }
 
-  TFpGuiWSScrollBox = class(TWSScrollBox)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSScrollBox = class ( TWSScrollBox ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomFrame }
+    { TFpGuiWSCustomFrame }
 
-  TFpGuiWSCustomFrame = class(TWSCustomFrame)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomFrame = class ( TWSCustomFrame ):
+        private
+        protected
+        public
 
-  { TFpGuiWSFrame }
+    { TFpGuiWSFrame }
 
-  TFpGuiWSFrame = class(TWSFrame)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSFrame = class ( TWSFrame ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomForm }
+    { TFpGuiWSCustomForm }
 
-  TFpGuiWSCustomForm = class(TWSCustomForm)
-  private
-  protected
-  published
-    class function  GetText(const AWinControl: TWinControl; var AText: String): Boolean; override;
-    
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
+    TFpGuiWSCustomForm = class ( TWSCustomForm ):
+        private
+        protected
+        published
+        class function GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean; override;
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure SetText ( const AWinControl : TWinControl ; const AText : String ); override;
+        class procedure SetFormBorderStyle ( const AForm : Forms . TCustomForm ; const AFormBorderStyle : TFormBorderStyle ); override;
+        class procedure SetFont ( const AWinControl : TWinControl ; const AFont : TFont ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class procedure SetColor ( const AWinControl : TWinControl ); override;
+        class procedure Repaint ( const AWinControl : TWinControl ); override;
+        class procedure ShowModal ( const ACustomForm : TCustomForm ); override;
+        class procedure SetModalResult ( const ACustomForm : TCustomForm ; ANewValue : TModalResult ); override;
 
-    class procedure SetText(const AWinControl: TWinControl; const AText: String); override;
+    { TFpGuiWSForm }
 
-    class procedure SetFormBorderStyle(const AForm: Forms.TCustomForm;
-                             const AFormBorderStyle: TFormBorderStyle); override;
-    class procedure SetFont(const AWinControl: TWinControl;
-                           const AFont: TFont); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-    class procedure SetColor(const AWinControl: TWinControl); override;
-    class procedure Repaint(const AWinControl: TWinControl); override;
-    class procedure ShowModal(const ACustomForm: TCustomForm); override;
-    class procedure SetModalResult(const ACustomForm: TCustomForm; ANewValue: TModalResult); override;
-  end;
+    TFpGuiWSForm = class ( TWSForm ):
+        private
+        protected
+        public
 
-  { TFpGuiWSForm }
+    { TFpGuiWSHintWindow }
 
-  TFpGuiWSForm = class(TWSForm)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSHintWindow = class ( TWSHintWindow ):
+        private
+        protected
+        public
 
-  { TFpGuiWSHintWindow }
+    { TFpGuiWSScreen }
 
-  TFpGuiWSHintWindow = class(TWSHintWindow)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSScreen = class ( TWSScreen ):
+        private
+        protected
+        public
 
-  { TFpGuiWSScreen }
+    { TFpGuiWSApplicationProperties }
 
-  TFpGuiWSScreen = class(TWSScreen)
-  private
-  protected
-  public
-  end;
-
-  { TFpGuiWSApplicationProperties }
-
-  TFpGuiWSApplicationProperties = class(TWSApplicationProperties)
-  private
-  protected
-  public
-  end;
-
+    TFpGuiWSApplicationProperties = class ( TWSApplicationProperties ):
+        private
+        protected
+        public
 
 implementation
 
 { TFpGuiWSScrollingWinControl }
 
-class function TFpGuiWSScrollingWinControl.CreateHandle(
-  const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-var
-  FPForm: TFPGUIPrivateScrollingWinControl;
-begin
-  {$ifdef VerboseFPGUIIntf}
-    WriteLn(Self.ClassName,'.CreateHandle ',AWinControl.Name);
-  {$endif}
+class function TFpGuiWSScrollingWinControl . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        FPForm : TFPGUIPrivateScrollingWinControl
+    {$ifdef VerboseFPGUIIntf}
+    WriteLn ( Self . ClassName , '.CreateHandle ' , AWinControl . Name )
+    {$endif}
 
-  FPForm := TFPGUIPrivateScrollingWinControl.Create(AWinControl, AParams);
-  Result := TLCLHandle(FPForm);
-end;
+    FPForm := TFPGUIPrivateScrollingWinControl . Create ( AWinControl , AParams )
+    Result := TLCLHandle ( FPForm )
 
-class procedure TFpGuiWSScrollingWinControl.SetColor(
-  const AWinControl: TWinControl);
-var
-  FPForm: TFPGUIPrivateScrollingWinControl;
-begin
-  FPForm := TFPGUIPrivateScrollingWinControl(AWinControl.Handle);
-  FPForm.ScrollFrame.ContentFrame.BackgroundColor:=TColorToTfpgColor(AWinControl.Color);
-  Inherited;
-end;
+class procedure TFpGuiWSScrollingWinControl . SetColor ( const AWinControl : TWinControl ):
+    var
+        FPForm : TFPGUIPrivateScrollingWinControl
+    FPForm := TFPGUIPrivateScrollingWinControl ( AWinControl . Handle )
+    FPForm . ScrollFrame . ContentFrame . BackgroundColor := TColorToTfpgColor ( AWinControl . Color )
+    Inherited
 
 { TFpGuiWSCustomForm }
 
@@ -158,161 +134,139 @@ end;
 
   Allocates memory and resources for the control and shows it
  ------------------------------------------------------------------------------}
-class function TFpGuiWSCustomForm.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  FPForm: TFPGUIPrivateWindow;
-begin
-  {$ifdef VerboseFPGUIIntf}
-    WriteLn(Self.ClassName,'.CreateHandle ',AWinControl.Name);
-  {$endif}
+class function TFpGuiWSCustomForm . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        FPForm : TFPGUIPrivateWindow
+    {$ifdef VerboseFPGUIIntf}
+    WriteLn ( Self . ClassName , '.CreateHandle ' , AWinControl . Name )
+    {$endif}
 
-  FPForm := TFPGUIPrivateWindow.Create(AWinControl, AParams);
-  FPForm.SetFormBorderStyle(TForm(AWinControl).BorderStyle);
+    FPForm := TFPGUIPrivateWindow . Create ( AWinControl , AParams )
+    FPForm . SetFormBorderStyle ( TForm ( AWinControl ) . BorderStyle )
 
-  { This fixes the AV error when trying to use TLabel components }
-  TfpgForm(FPForm.Widget).Show;
+    { This fixes the AV error when trying to use TLabel components }
+    TfpgForm ( FPForm . Widget ) . Show
 
-  Result := TLCLHandle(FPForm);
-end;
+    Result := TLCLHandle ( FPForm )
 
 {------------------------------------------------------------------------------
   Method: TFpGuiWSCustomForm.DestroyHandle
   Params:  None
   Returns: Nothing
  ------------------------------------------------------------------------------}
-class procedure TFpGuiWSCustomForm.DestroyHandle(const AWinControl: TWinControl);
-begin
-  {$ifdef VerboseFPGUIIntf}
-    WriteLn(Self.ClassName,'.DestroyHandle ',AWinControl.Name);
-  {$endif}
+class procedure TFpGuiWSCustomForm . DestroyHandle ( const AWinControl : TWinControl ):
+    {$ifdef VerboseFPGUIIntf}
+    WriteLn ( Self . ClassName , '.DestroyHandle ' , AWinControl . Name )
+    {$endif}
 
-  TFPGUIPrivateWindow(AWinControl.Handle).Free;
-  AWinControl.Handle := 0;
-end;
+    TFPGUIPrivateWindow ( AWinControl . Handle ) . Free
+    AWinControl . Handle := 0
 
 {------------------------------------------------------------------------------
   Method: TFpGuiWSCustomForm.GetText
   Params:  None
   Returns: Nothing
  ------------------------------------------------------------------------------}
-class function TFpGuiWSCustomForm.GetText(const AWinControl: TWinControl;
-  var AText: String): Boolean;
-var
-  FPForm: TFPGUIPrivateWindow;
-begin
-  Result := True;
-  FPForm := TFPGUIPrivateWindow(AWinControl.Handle);
-  AText := FPForm.GetText;
-end;
+class function TFpGuiWSCustomForm . GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean:
+    var
+        FPForm : TFPGUIPrivateWindow
+    Result := True
+    FPForm := TFPGUIPrivateWindow ( AWinControl . Handle )
+    AText := FPForm . GetText
 
 {------------------------------------------------------------------------------
   Method: TFpGuiWSCustomForm.SetFormBorderStyle
   Params:  None
   Returns: Nothing
  ------------------------------------------------------------------------------}
-class procedure TFpGuiWSCustomForm.SetFormBorderStyle(const AForm: Forms.TCustomForm;
-  const AFormBorderStyle: TFormBorderStyle);
-var
-  FPForm: TFPGUIPrivateWindow;
-begin
-  FPForm := TFPGUIPrivateWindow(AForm.Handle);
-  FPForm.SetFormBorderStyle(AFormBorderStyle);
-end;
+class procedure TFpGuiWSCustomForm . SetFormBorderStyle ( const AForm : Forms . TCustomForm ; const AFormBorderStyle : TFormBorderStyle ):
+    var
+        FPForm : TFPGUIPrivateWindow
+    FPForm := TFPGUIPrivateWindow ( AForm . Handle )
+    FPForm . SetFormBorderStyle ( AFormBorderStyle )
 
-class procedure TFpGuiWSCustomForm.SetFont(const AWinControl: TWinControl;
-  const AFont: TFont);
-var
-  FPForm: TFPGUIPrivateWindow;
-begin
-  FPForm := TFPGUIPrivateWindow(AWinControl.Handle);
-  FPForm.Font:=AFont;
-end;
+class procedure TFpGuiWSCustomForm . SetFont ( const AWinControl : TWinControl ; const AFont : TFont ):
+    var
+        FPForm : TFPGUIPrivateWindow
+    FPForm := TFPGUIPrivateWindow ( AWinControl . Handle )
+    FPForm . Font := AFont
 
-class procedure TFpGuiWSCustomForm.ShowHide(const AWinControl: TWinControl);
-var
-  FPForm: TfpgForm;
-  AForm: TCustomForm;
-begin
-  FPForm := TFPGUIPrivateWindow(AWincontrol.Handle).Form;
-  AForm:=TCustomForm(AWinControl);
-  if AWinControl.Visible then begin
-    if not FPForm.Visible then begin
-      if (fsModal in AForm.FormState) and AForm.HandleObjectShouldBeVisible then begin
-        FPForm.ShowModal;
-      end else begin
-        FPForm.Show;
-      end;
-    end;
-  end else begin
-    if FPForm.Visible then begin
-      FPForm.Hide;
-    end;
-  end;
-  if AWinControl.Visible then begin
-    Invalidate(AWinControl);
-  end;
-end;
+class procedure TFpGuiWSCustomForm . ShowHide ( const AWinControl : TWinControl ):
+    var
+        FPForm : TfpgForm
+        AForm : TCustomForm
+    FPForm := TFPGUIPrivateWindow ( AWincontrol . Handle ) . Form
+    AForm := TCustomForm ( AWinControl )
+    if AWinControl . Visible then:
+        if not FPForm . Visible then:
+            if ( fsModal in AForm . FormState ) and AForm . HandleObjectShouldBeVisible then:
+                FPForm . ShowModal
+            else:
+                FPForm . Show
+    else:
+        if FPForm . Visible then:
+            FPForm . Hide
+    if AWinControl . Visible then:
+        Invalidate ( AWinControl )
 
-class procedure TFpGuiWSCustomForm.SetColor(const AWinControl: TWinControl);
-var
-  FPForm: TFPGUIPrivateWindow;
-begin
-  FPForm := TFPGUIPrivateWindow(AWinControl.Handle);
-  FPForm.Widget.BackgroundColor:=TColorToTfpgColor(AWinControl.Color);
-end;
+class procedure TFpGuiWSCustomForm . SetColor ( const AWinControl : TWinControl ):
+    var
+        FPForm : TFPGUIPrivateWindow
+    FPForm := TFPGUIPrivateWindow ( AWinControl . Handle )
+    FPForm . Widget . BackgroundColor := TColorToTfpgColor ( AWinControl . Color )
 
-class procedure TFpGuiWSCustomForm.Repaint(const AWinControl: TWinControl);
-var
-  FPForm: TFPGUIPrivateWindow;
-begin
-  FPForm := TFPGUIPrivateWindow(AWinControl.Handle);
-  FPForm.Paint;
-end;
+class procedure TFpGuiWSCustomForm . Repaint ( const AWinControl : TWinControl ):
+    var
+        FPForm : TFPGUIPrivateWindow
+    FPForm := TFPGUIPrivateWindow ( AWinControl . Handle )
+    FPForm . Paint
 
-class procedure TFpGuiWSCustomForm.ShowModal(const ACustomForm: TCustomForm);
-begin
-  // Modal is handled in ShowHide to avoid double show (flicker).
-  (*
+class procedure TFpGuiWSCustomForm . ShowModal ( const ACustomForm : TCustomForm ):
+    // Modal is handled in ShowHide to avoid double show (flicker).
+    (*
   FPForm := TFPGUIPrivateWindow(ACustomForm.Handle);
   TfpgForm(FPForm.Widget).ShowModal;
   *)
-end;
 
-class procedure TFpGuiWSCustomForm.SetModalResult(
-  const ACustomForm: TCustomForm; ANewValue: TModalResult);
-var
-  FPForm: TFPGUIPrivateWindow;
-begin
-  FPForm := TFPGUIPrivateWindow(ACustomForm.Handle);
-  case ANewValue of
-    Controls.mrOK     : TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrOK;
-    Controls.mrCancel : TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrCancel;
-    Controls.mrAbort: TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrAbort;
-    Controls.mrRetry: TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrRetry;
-    Controls.mrIgnore: TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrIgnore;
-    Controls.mrYes: TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrYes;
-    Controls.mrNo: TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrNo;
-    Controls.mrAll: TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrAll;
-    Controls.mrNoToAll: TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrNoToAll;
-    Controls.mrYesToAll: TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrYesToAll;
-    Controls.mrClose: TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrCancel;
-    Controls.mrNone: TfpgForm(FPForm.Widget).ModalResult:=TfpgModalResult.mrNone;
-  end;
-end;
+class procedure TFpGuiWSCustomForm . SetModalResult ( const ACustomForm : TCustomForm ; ANewValue : TModalResult ):
+    var
+        FPForm : TFPGUIPrivateWindow
+    FPForm := TFPGUIPrivateWindow ( ACustomForm . Handle )
+    case ANewValue of:
+        Controls . mrOK:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrOK
+        Controls . mrCancel:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrCancel
+        Controls . mrAbort:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrAbort
+        Controls . mrRetry:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrRetry
+        Controls . mrIgnore:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrIgnore
+        Controls . mrYes:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrYes
+        Controls . mrNo:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrNo
+        Controls . mrAll:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrAll
+        Controls . mrNoToAll:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrNoToAll
+        Controls . mrYesToAll:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrYesToAll
+        Controls . mrClose:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrCancel
+        Controls . mrNone:
+            TfpgForm ( FPForm . Widget ) . ModalResult := TfpgModalResult . mrNone
 
 {------------------------------------------------------------------------------
   Method: TFpGuiWSCustomForm.SetText
   Params:  None
   Returns: Nothing
  ------------------------------------------------------------------------------}
-class procedure TFpGuiWSCustomForm.SetText(const AWinControl: TWinControl;
-  const AText: String);
-var
-  FPForm: TFPGUIPrivateWindow;
-begin
-  FPForm := TFPGUIPrivateWindow(AWincontrol.Handle);
-  FPForm.SetText(AText);
-end;
+class procedure TFpGuiWSCustomForm . SetText ( const AWinControl : TWinControl ; const AText : String ):
+    var
+        FPForm : TFPGUIPrivateWindow
+    FPForm := TFPGUIPrivateWindow ( AWincontrol . Handle )
+    FPForm . SetText ( AText )
 
 end.

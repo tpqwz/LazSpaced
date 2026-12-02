@@ -108,8 +108,10 @@ msgid "List must be empty"
 msgstr "La liste doit être vide"
 
 #: lazutilsstrconsts.lrsmodified
+#, fuzzy
+#| msgid "  modified "
 msgctxt "lazutilsstrconsts.lrsmodified"
-msgid "  modified "
+msgid " modified "
 msgstr "  modifié "
 
 #: lazutilsstrconsts.lrsnodeset
@@ -179,8 +181,10 @@ msgid "String literal was not closed"
 msgstr "La chaîne littérale n'était pas terminée"
 
 #: lazutilsstrconsts.lrssize
+#, fuzzy
+#| msgid "  size "
 msgctxt "lazutilsstrconsts.lrssize"
-msgid "  size "
+msgid " size "
 msgstr "  taille "
 
 #: lazutilsstrconsts.lrsstring

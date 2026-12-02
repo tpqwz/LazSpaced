@@ -32,45 +32,44 @@
  Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit le_e_spreadsheet_consts;
+unit le_e_spreadsheet_consts
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 resourcestring
-  sPageName            = 'Page %d';
-  sReportPageName      = 'Report';
-  sExportToSpreadsheet = 'Export to spreadsheet';
-  sGeneral             = 'General';
-  sExportSettings      = 'Export settings';
-  sDataGrouping        = 'Data grouping';
-  sLikeTheReport       = 'Like the report';
-  sAllInOnePage        = 'All in one page';
-  sChunksEach          = 'Chunks. Each chunk has (rows):';
-  sOpenAfterExport     = 'Open after export';
-  sAutoCreateFile      = 'Auto create file';
-  sPageRange           = 'Page range';
-  sAllPages            = 'All pages';
-  sCurrentPage         = 'Current page';
-  sPages               = 'Pages:';
-  sEnterPageNumbers    = 'Enter page numbers and/or page ranges,'#13'separated by commas. For example, 1,3,5-12';
-  sExportPictures      = 'Export pictures';
-  sExportURL           = 'Export URL';
-  sExportPrintRange    = 'Export print range';
-  sExportReportTitle   = 'Export report title';
-  sExportReportSummary = 'Export report summary';
-  sExportPageHeader    = 'Export page header';
-  sExportPageFooter    = 'Export page footer';
-  sMergeCells          = 'Merge cells';
-  sPageBreaks          = 'Page breaks';
-  sDeleteEmptyRows     = 'Delete empty rows';
-  sOnlyOneComponent    = 'Only one TlrSpreadSheetExport component allowed.';
+    sPageName = 'Page %d'
+    sReportPageName = 'Report'
+    sExportToSpreadsheet = 'Export to spreadsheet'
+    sGeneral = 'General'
+    sExportSettings = 'Export settings'
+    sDataGrouping = 'Data grouping'
+    sLikeTheReport = 'Like the report'
+    sAllInOnePage = 'All in one page'
+    sChunksEach = 'Chunks. Each chunk has (rows):'
+    sOpenAfterExport = 'Open after export'
+    sAutoCreateFile = 'Auto create file'
+    sPageRange = 'Page range'
+    sAllPages = 'All pages'
+    sCurrentPage = 'Current page'
+    sPages = 'Pages:'
+    sEnterPageNumbers = 'Enter page numbers and/or page ranges,'#13'separated by commas. For example, 1,3,5-12'
+    sExportPictures = 'Export pictures'
+    sExportURL = 'Export URL'
+    sExportPrintRange = 'Export print range'
+    sExportReportTitle = 'Export report title'
+    sExportReportSummary = 'Export report summary'
+    sExportPageHeader = 'Export page header'
+    sExportPageFooter = 'Export page footer'
+    sMergeCells = 'Merge cells'
+    sPageBreaks = 'Page breaks'
+    sDeleteEmptyRows = 'Delete empty rows'
+    sOnlyOneComponent = 'Only one TlrSpreadSheetExport component allowed.'
 
 implementation
 
 end.
-

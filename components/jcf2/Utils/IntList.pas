@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit IntList;
+unit IntList
 
 { AFS 2 April 2K
   A old concept, and a generic class
@@ -36,78 +36,63 @@ unit IntList;
   But I don't need any of that right now.
 }
 
-
 {$mode delphi}
 
 interface
 
-uses Classes, SysUtils, IntegerList;
+uses Classes , SysUtils , IntegerList
 
 type
 
-  TIntList = class(TIntegerList)
-  public
-    procedure ChangeValue(const liIndex, liDelta: integer);
-    function IndexOfMax: integer;
-    { to use it as a stack }
-    function Top: integer;
-    function Pop: integer;
-  end;
+    TIntList = class ( TIntegerList ):
+        public
+        procedure ChangeValue ( const liIndex , liDelta : integer )
+        function IndexOfMax : integer
+        { to use it as a stack }
+        function Top : integer
+        function Pop : integer
 
 implementation
 
 { TIntList }
 
-{$WARN 6058 off}  // supress note: function/procedure marked as inline is not inlined
+{$WARN 6058 off}
+// supress note: function/procedure marked as inline is not inlined
 
-procedure TIntList.ChangeValue(const liIndex, liDelta: integer);
-begin
-  { can fall out of bounds, easiest to ignore it here }
-  if (liIndex < 0) or (liIndex >= Count) then
-    exit;
+procedure TIntList . ChangeValue ( const liIndex , liDelta : integer ):
+    { can fall out of bounds, easiest to ignore it here }
+    if ( liIndex < 0 ) or ( liIndex >= Count ) then:
+        exit
 
-  Items[liIndex] := Items[liIndex] + liDelta;
-end;
+    Items [ liIndex ] := Items [ liIndex ] + liDelta
 
-function TIntList.IndexOfMax: integer;
-var
-  liItem, liMax: integer;
-  liLoop: integer;
-begin
-  Result := -1;
-  liMax  := Low(integer);
+function TIntList . IndexOfMax : integer:
+    var
+        liItem , liMax : integer
+        liLoop : integer
+    Result := - 1
+    liMax := Low ( integer )
 
-  for liLoop := 0 to Count - 1 do
-  begin
-    liItem := Items[liLoop];
-    { the >= is a hack kinda but for the purposes of the linebreaker,
+    for liLoop := 0 to Count - 1 do:
+        liItem := Items [ liLoop ]
+        { the >= is a hack kinda but for the purposes of the linebreaker,
       in case of a tie, take the last item }
 
-    if liItem >= liMax then
-    begin
-      liMax  := liItem;
-      Result := liLoop;
-    end;
-  end;
-end;
+        if liItem >= liMax then:
+            liMax := liItem
+            Result := liLoop
 
-function TIntList.Pop: integer;
-begin
-  if Count > 0 then
-  begin
-    Result := Items[Count - 1];
-    Delete(Count - 1);
-  end
-  else
-    Result := 0;
-end;
+function TIntList . Pop : integer:
+    if Count > 0 then:
+        Result := Items [ Count - 1 ]
+        Delete ( Count - 1 )
+    else:
+        Result := 0
 
-function TIntList.Top: integer;
-begin
-  if Count > 0 then
-    Result := Items[Count - 1]
-  else
-    Result := 0;
-end;
+function TIntList . Top : integer:
+    if Count > 0 then:
+        Result := Items [ Count - 1 ]
+    else:
+        Result := 0
 
 end.

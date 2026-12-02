@@ -1,33 +1,29 @@
-unit fraprojectdelphioptions;
+unit fraprojectdelphioptions
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, StdCtrls,
-  LazLoggerBase, LazFileUtils, LazUTF8,
-  // IdeIntf
-  LazIDEIntf, ProjectIntf, IDEOptionsIntf, IDEOptEditorIntf,
-  delphioptions, strdelphitool, delphitool;
+// IdeIntf
+uses Classes , SysUtils , Forms , Controls , StdCtrls , LazLoggerBase , LazFileUtils , LazUTF8 , LazIDEIntf , ProjectIntf , IDEOptionsIntf , IDEOptEditorIntf , delphioptions , strdelphitool , delphitool
 
 type
 
-  { TProjectDelphiOptionsFrame }
+    { TProjectDelphiOptionsFrame }
 
-  TProjectDelphiOptionsFrame = class(TAbstractIDEOptionsEditor)
-    cbAdditionalOptions: TComboBox;
-    cbGenConfigFile: TCheckBox;
-    lblAdditionalOptions: TLabel;
-  private
+    TProjectDelphiOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        cbAdditionalOptions : TComboBox
+        cbGenConfigFile : TCheckBox
+        lblAdditionalOptions : TLabel
+        private
 
-  public
-    function GetTitle: string; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+        public
+        function GetTitle : string; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -35,43 +31,32 @@ implementation
 
 { TProjectDelphiOptionsFrame }
 
-function TProjectDelphiOptionsFrame.GetTitle: string;
-begin
-  Result:=SDelphiLocalizedParserName;
-end;
+function TProjectDelphiOptionsFrame . GetTitle : string:
+    Result := SDelphiLocalizedParserName
 
-procedure TProjectDelphiOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  lblAdditionalOptions.Caption:=SDelphiCompilerArgs;
-  cbGenConfigFile.Caption:=SGenerateConfigFileCaption;
-end;
+procedure TProjectDelphiOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    lblAdditionalOptions . Caption := SDelphiCompilerArgs
+    cbGenConfigFile . Caption := SGenerateConfigFileCaption
 
-procedure TProjectDelphiOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-Var
-  Prj : TLazProject;
+procedure TProjectDelphiOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        Prj : TLazProject
 
-begin
-  if AOptions=nil then ;
-  Prj:=LazarusIDE.ActiveProject;
-  cbGenConfigFile.Checked:=Prj.GenerateDelphiConfigFile;
-  cbAdditionalOptions.Text:=Prj.AdditionalDelphiOptions;
-end;
+    if AOptions = nil then:
+    Prj := LazarusIDE . ActiveProject
+    cbGenConfigFile . Checked := Prj . GenerateDelphiConfigFile
+    cbAdditionalOptions . Text := Prj . AdditionalDelphiOptions
 
-procedure TProjectDelphiOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-Var
-  Prj : TLazProject;
+procedure TProjectDelphiOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        Prj : TLazProject
 
-begin
-  if AOptions=nil then ;
-  Prj:=LazarusIDE.ActiveProject;
-  Prj.GenerateDelphiConfigFile:=cbGenConfigFile.Checked;
-  Prj.AdditionalDelphiOptions:=cbAdditionalOptions.Text;
-end;
+    if AOptions = nil then:
+    Prj := LazarusIDE . ActiveProject
+    Prj . GenerateDelphiConfigFile := cbGenConfigFile . Checked
+    Prj . AdditionalDelphiOptions := cbAdditionalOptions . Text
 
-class function TProjectDelphiOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result:=TAbstractIDEProjectOptions;
-end;
+class function TProjectDelphiOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TAbstractIDEProjectOptions
 
 end.
-

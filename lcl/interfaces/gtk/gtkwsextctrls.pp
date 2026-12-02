@@ -14,207 +14,171 @@
   for details about the license.
  *****************************************************************************
 }
-unit GtkWSExtCtrls;
+unit GtkWSExtCtrls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  LCLProc, LCLType, LCLIntf, LMessages,
-{$IFDEF GTK2}
-  gtk2, gdk2, gdk2PixBuf, glib2,
-{$ELSE GTK2}
-  gtk, gdk, glib, gtk1WSPrivate, graphics,
-{$ENDIF GTK2}
-  GtkExtra, GtkWsControls,
-  GtkGlobals, GtkProc, GtkDef, GtkInt,
-  SysUtils, Classes, Controls, ExtCtrls, Forms, Menus,
-  WSExtCtrls, WSLCLClasses, WSProc, InterfaceBase;
+uses LCLProc , LCLType , LCLIntf , LMessages , {$IFDEF GTK2} gtk2 , gdk2 , gdk2PixBuf , glib2 , {$ELSE GTK2} gtk , gdk , glib , gtk1WSPrivate , graphics , {$ENDIF GTK2} GtkExtra , GtkWsControls , GtkGlobals , GtkProc , GtkDef , GtkInt , SysUtils , Classes , Controls , ExtCtrls , Forms , Menus , WSExtCtrls , WSLCLClasses , WSProc , InterfaceBase
 
 type
 
-  { TGtkWSPage }
+    { TGtkWSPage }
 
-  TGtkWSPage = class(TWSPage)
-  published
-  end;
+    TGtkWSPage = class ( TWSPage ):
+        published
 
-  { TGtkWSNotebook }
+    { TGtkWSNotebook }
 
-  TGtkWSNotebook = class(TWSNotebook)
-  published
-  end;
+    TGtkWSNotebook = class ( TWSNotebook ):
+        published
 
-  { TGtkWSCustomShape }
+    { TGtkWSCustomShape }
 
-  TGtkWSCustomShape = class(TWSCustomShape)
-  published
-  end;
+    TGtkWSCustomShape = class ( TWSCustomShape ):
+        published
 
-  { TGtkWSCustomSplitter }
+    { TGtkWSCustomSplitter }
 
-  TGtkWSCustomSplitter = class(TWSCustomSplitter)
-  published
-  end;
+    TGtkWSCustomSplitter = class ( TWSCustomSplitter ):
+        published
 
-  { TGtkWSSplitter }
+    { TGtkWSSplitter }
 
-  TGtkWSSplitter = class(TWSSplitter)
-  published
-  end;
+    TGtkWSSplitter = class ( TWSSplitter ):
+        published
 
-  { TGtkWSPaintBox }
+    { TGtkWSPaintBox }
 
-  TGtkWSPaintBox = class(TWSPaintBox)
-  published
-  end;
+    TGtkWSPaintBox = class ( TWSPaintBox ):
+        published
 
-  { TGtkWSCustomImage }
+    { TGtkWSCustomImage }
 
-  TGtkWSCustomImage = class(TWSCustomImage)
-  published
-  end;
+    TGtkWSCustomImage = class ( TWSCustomImage ):
+        published
 
-  { TGtkWSImage }
+    { TGtkWSImage }
 
-  TGtkWSImage = class(TWSImage)
-  published
-  end;
+    TGtkWSImage = class ( TWSImage ):
+        published
 
-  { TGtkWSBevel }
+    { TGtkWSBevel }
 
-  TGtkWSBevel = class(TWSBevel)
-  published
-  end;
+    TGtkWSBevel = class ( TWSBevel ):
+        published
 
-  { TGtkWSCustomRadioGroup }
+    { TGtkWSCustomRadioGroup }
 
-  TGtkWSCustomRadioGroup = class(TWSCustomRadioGroup)
-  published
-  end;
+    TGtkWSCustomRadioGroup = class ( TWSCustomRadioGroup ):
+        published
 
-  { TGtkWSRadioGroup }
+    { TGtkWSRadioGroup }
 
-  TGtkWSRadioGroup = class(TWSRadioGroup)
-  published
-  end;
+    TGtkWSRadioGroup = class ( TWSRadioGroup ):
+        published
 
-  { TGtkWSCustomCheckGroup }
+    { TGtkWSCustomCheckGroup }
 
-  TGtkWSCustomCheckGroup = class(TWSCustomCheckGroup)
-  published
-  end;
+    TGtkWSCustomCheckGroup = class ( TWSCustomCheckGroup ):
+        published
 
-  { TGtkWSCheckGroup }
+    { TGtkWSCheckGroup }
 
-  TGtkWSCheckGroup = class(TWSCheckGroup)
-  published
-  end;
+    TGtkWSCheckGroup = class ( TWSCheckGroup ):
+        published
 
-  { TGtkWSCustomLabeledEdit }
+    { TGtkWSCustomLabeledEdit }
 
-  TGtkWSCustomLabeledEdit = class(TWSCustomLabeledEdit)
-  published
-  end;
+    TGtkWSCustomLabeledEdit = class ( TWSCustomLabeledEdit ):
+        published
 
-  { TGtkWSLabeledEdit }
+    { TGtkWSLabeledEdit }
 
-  TGtkWSLabeledEdit = class(TWSLabeledEdit)
-  published
-  end;
+    TGtkWSLabeledEdit = class ( TWSLabeledEdit ):
+        published
 
-  { TGtkWSCustomPanel }
+    { TGtkWSCustomPanel }
 
-  TGtkWSCustomPanel = class(TWSCustomPanel)
-  protected
-    class procedure SetCallbacks(const AGtkWidget: PGtkWidget; const AWidgetInfo: PWidgetInfo); virtual;
-  published
-    class function CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure SetColor(const AWinControl: TWinControl); override;
-  end;
+    TGtkWSCustomPanel = class ( TWSCustomPanel ):
+        protected
+        class procedure SetCallbacks ( const AGtkWidget : PGtkWidget ; const AWidgetInfo : PWidgetInfo ); virtual;
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure SetColor ( const AWinControl : TWinControl ); override;
 
-  { TGtkWSPanel }
+    { TGtkWSPanel }
 
-  TGtkWSPanel = class(TWSPanel)
-  published
-  end;
+    TGtkWSPanel = class ( TWSPanel ):
+        published
 
-  { TGtkWSCustomTrayIcon }
+    { TGtkWSCustomTrayIcon }
 
-{$IFDEF GTK1}
-  TGtkWSCustomTrayIcon = class(TWSCustomTrayIcon)
-  published
-    class function Hide(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class function Show(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class procedure InternalUpdate(const ATrayIcon: TCustomTrayIcon); override;
-    class function GetPosition(const ATrayIcon: TCustomTrayIcon): TPoint; override;
-    class function GetCanvas(const ATrayIcon: TCustomTrayIcon): TCanvas; override;
-  end;
-{$ENDIF}
+    {$IFDEF GTK1}
+    TGtkWSCustomTrayIcon = class ( TWSCustomTrayIcon ):
+        published
+        class function Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class function Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class procedure InternalUpdate ( const ATrayIcon : TCustomTrayIcon ); override;
+        class function GetPosition ( const ATrayIcon : TCustomTrayIcon ) : TPoint; override;
+        class function GetCanvas ( const ATrayIcon : TCustomTrayIcon ) : TCanvas; override;
+    {$ENDIF}
 
 implementation
 
 {$IFDEF GTK1}
-uses
-  x, xlib, xutil;
+uses x , xlib , xutil
 {$ENDIF}
 
-class procedure TGtkWSCustomPanel.SetCallbacks(const AGtkWidget: PGtkWidget;
-  const AWidgetInfo: PWidgetInfo);
-begin
-  TGtkWSWinControl.SetCallbacks(PGtkObject(AGtkWidget), TComponent(AWidgetInfo^.LCLObject));
-end;
+class procedure TGtkWSCustomPanel . SetCallbacks ( const AGtkWidget : PGtkWidget ; const AWidgetInfo : PWidgetInfo ):
+    TGtkWSWinControl . SetCallbacks ( PGtkObject ( AGtkWidget ) , TComponent ( AWidgetInfo ^ . LCLObject ) )
 
-class function TGtkWSCustomPanel.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  Widget: PGtkWidget;
-  WidgetInfo: PWidgetInfo;
-  Allocation: TGTKAllocation;
-begin
-  Widget := TGtkWidgetset(Widgetset).CreateAPIWidget(AWinControl);
-  {$IFDEF DebugLCLComponents}
-  DebugGtkWidgets.MarkCreated(Widget, dbgsName(AWinControl));
-  {$ENDIF}
+class function TGtkWSCustomPanel . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        Widget : PGtkWidget
+        WidgetInfo : PWidgetInfo
+        Allocation : TGTKAllocation
+    Widget := TGtkWidgetset ( Widgetset ) . CreateAPIWidget ( AWinControl )
+    {$IFDEF DebugLCLComponents}
+    DebugGtkWidgets . MarkCreated ( Widget , dbgsName ( AWinControl ) )
+    {$ENDIF}
 
-  Result := TLCLHandle(Widget);
-  if Result = 0 then Exit;
+    Result := TLCLHandle ( Widget )
+    if Result = 0 then:
+        Exit
 
-  WidgetInfo := GetWidgetInfo(Widget); // Widget info already created in CreateAPIWidget
-  WidgetInfo^.Style := AParams.Style;
-  WidgetInfo^.ExStyle := AParams.ExStyle;
-  WidgetInfo^.WndProc := PtrUInt(AParams.WindowClass.lpfnWndProc);
-  Include(WidgetInfo^.Flags, wwiNoEraseBkgnd);
+    WidgetInfo := GetWidgetInfo ( Widget )
+    // Widget info already created in CreateAPIWidget
+    WidgetInfo ^ . Style := AParams . Style
+    WidgetInfo ^ . ExStyle := AParams . ExStyle
+    WidgetInfo ^ . WndProc := PtrUInt ( AParams . WindowClass . lpfnWndProc )
+    Include ( WidgetInfo ^ . Flags , wwiNoEraseBkgnd )
 
-  // set allocation
-  Allocation.X := AParams.X;
-  Allocation.Y := AParams.Y;
-  Allocation.Width := AParams.Width;
-  Allocation.Height := AParams.Height;
-  gtk_widget_size_allocate(Widget, @Allocation);
+    // set allocation
+    Allocation . X := AParams . X
+    Allocation . Y := AParams . Y
+    Allocation . Width := AParams . Width
+    Allocation . Height := AParams . Height
+    gtk_widget_size_allocate ( Widget , @ Allocation )
 
-  Set_RC_Name(AWinControl, Widget);
-  SetCallbacks(Widget, WidgetInfo);
-end;
+    Set_RC_Name ( AWinControl , Widget )
+    SetCallbacks ( Widget , WidgetInfo )
 
-class procedure TGtkWSCustomPanel.SetColor(const AWinControl: TWinControl);
-var
-  MainWidget: PGtkWidget;
-begin
-  if not AWinControl.HandleAllocated then exit;
-  MainWidget:=GetFixedWidget(pGtkWidget(AWinControl.handle));
-  if MainWidget<>nil then
-  GtkWidgetSet.SetWidgetColor(MainWidget,
-                              AWinControl.font.color, AWinControl.color,
-                              [GTK_STATE_NORMAL,GTK_STATE_ACTIVE,
-                               GTK_STATE_PRELIGHT,GTK_STATE_SELECTED]);
+class procedure TGtkWSCustomPanel . SetColor ( const AWinControl : TWinControl ):
+    var
+        MainWidget : PGtkWidget
+    if not AWinControl . HandleAllocated then:
+        exit
+    MainWidget := GetFixedWidget ( pGtkWidget ( AWinControl . handle ) )
+    if MainWidget <> nil then:
+        GtkWidgetSet . SetWidgetColor ( MainWidget , AWinControl . font . color , AWinControl . color , [ GTK_STATE_NORMAL , GTK_STATE_ACTIVE , GTK_STATE_PRELIGHT , GTK_STATE_SELECTED ] )
 
-  UpdateWidgetStyleOfControl(AWinControl);
-end;
+    UpdateWidgetStyleOfControl ( AWinControl )
 
 {$IFDEF GTK1}
-  {$include gtk1trayicon.inc}
+{$include gtk1trayicon.inc}
 {$ENDIF}
 
 end.

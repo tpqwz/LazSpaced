@@ -42,255 +42,216 @@ Known Issues:
 The classes in this unit can be used to use the hashing algorithm while still
 having the ability to change the set of keywords.
 }
-unit SynHighlighterHashEntries;
+unit SynHighlighterHashEntries
 
 {$I SynEdit.inc}
 
 interface
 
-uses
-  SysUtils, SynEditTypes, Classes;
+uses SysUtils , SynEditTypes , Classes
 
 type
-  { Class to hold the keyword to recognize, its length and its token kind. The
+    { Class to hold the keyword to recognize, its length and its token kind. The
     keywords that have the same hashvalue are stored in a single-linked list,
     with the Next property pointing to the next entry. The entries are ordered
     over the keyword length. }
 
-  { TSynHashEntryBase }
+    { TSynHashEntryBase }
 
-  TSynHashEntryBase = class(TObject)
-  protected
-    { Points to the next keyword entry with the same hashvalue. }
-    fNext: TSynHashEntryBase;
-    { Length of the keyword. }
-    fKeyLen: integer;
-    { The keyword itself. }
-    fKeyword: string;
-  public
-    { Adds a keyword entry with the same hashvalue. Depending on the length of
+    TSynHashEntryBase = class ( TObject ):
+        protected
+        { Points to the next keyword entry with the same hashvalue. }
+        fNext : TSynHashEntryBase
+        { Length of the keyword. }
+        fKeyLen : integer
+        { The keyword itself. }
+        fKeyword : string
+        public
+        { Adds a keyword entry with the same hashvalue. Depending on the length of
       the two keywords it might return Self and store NewEntry in the Next
       pointer, or return NewEntry and make the Next property of NewEntry point
       to Self. This way the order of keyword length is preserved. }
-    function AddEntry(var NewEntry: TSynHashEntryBase; NoException: boolean = False): TSynHashEntryBase; virtual;
-    { Creates a keyword entry for the given keyword and token kind. }
-    constructor Create(const AKey: string);
-    { Destroys the keyword entry and all other keyword entries Next points to. }
-    destructor Destroy; override;
-  public
-    { The keyword itself. }
-    property Keyword: string read fKeyword;
-    { Length of the keyword. }
-    property KeywordLen: integer read fKeyLen;
-    { Points to the next keyword entry with the same hashvalue. }
-    property Next: TSynHashEntryBase read fNext;
-  end;
+        { Creates a keyword entry for the given keyword and token kind. }
+        function AddEntry ( var NewEntry : TSynHashEntryBase ; NoException : boolean = False ) : TSynHashEntryBase; virtual;
+        constructor Create ( const AKey : string )
+        { Destroys the keyword entry and all other keyword entries Next points to. }
+        destructor Destroy; override;
+        public
+        { The keyword itself. }
+        property Keyword : string read fKeyword
+        { Length of the keyword. }
+        property KeywordLen : integer read fKeyLen
+        { Points to the next keyword entry with the same hashvalue. }
+        property Next : TSynHashEntryBase read fNext
 
-  { TGenSynHashEntryBase }
+    { TGenSynHashEntryBase }
 
-  generic TGenSynHashEntryBase<T> = class(TSynHashEntryBase)
-  private
-    function GetNext: T; inline;
-  public
-    property Next: T read GetNext;
-  end;
+    generic TGenSynHashEntryBase < T > = class ( TSynHashEntryBase ):
+        private
+        function GetNext : T; inline;
+        public
+        property Next : T read GetNext
 
+    generic TGenSynHashEntry < T > = class ( specialize TGenSynHashEntryBase < T > ):
+        protected
+        { Keyword token kind, has to be typecasted to the real token kind type. }
+        fKind : integer
+        public
+        constructor Create ( const AKey : string ; AKind : integer )
+        { Keyword token kind, has to be typecasted to the real token kind type. }
+        property Kind : integer read fKind
 
-  generic TGenSynHashEntry<T> = class(specialize TGenSynHashEntryBase<T>)
-  protected
-    { Keyword token kind, has to be typecasted to the real token kind type. }
-    fKind: integer;
-  public
-    constructor Create(const AKey: string; AKind: integer);
-    { Keyword token kind, has to be typecasted to the real token kind type. }
-    property Kind: integer read fKind;
-  end;
+    TSynHashEntry = class
+    TSynHashEntry = class ( specialize TGenSynHashEntry < TSynHashEntry > )
 
-  TSynHashEntry = class;
-  TSynHashEntry = class(specialize TGenSynHashEntry<TSynHashEntry>);
-
-  { A list of keyword entries, stored as single-linked lists under the hashvalue
+    { A list of keyword entries, stored as single-linked lists under the hashvalue
     of the keyword. }
 
-  { TGenSynHashEntryList }
+    { TGenSynHashEntryList }
 
-  generic TGenSynHashEntryList<HE: TSynHashEntryBase> = class(TList)
-  protected
-    { Returns the first keyword entry for a given hashcalue, or nil. }
-    function Get(HashKey: Integer): HE;
-    { Adds a keyword entry under its hashvalue. Will grow the list count when
+    generic TGenSynHashEntryList < HE : TSynHashEntryBase > = class ( TList ):
+        protected
+        { Returns the first keyword entry for a given hashcalue, or nil. }
+        function Get ( HashKey : Integer ) : HE
+        { Adds a keyword entry under its hashvalue. Will grow the list count when
       necessary, so the maximum hashvalue should be limited outside. The correct
       order of keyword entries is maintained. }
-    procedure Put(HashKey: Integer; Entry: HE);
-  public
-    { Clears the list and frees all contained keyword entries. }
-    procedure Clear; override;
-    procedure Replace(HashKey: Integer; Entry: HE);
-  public
-    function FindOnAdd(HashKey: Integer; Entry: HE): HE;
-    { Type-safe access to the first keyword entry for a hashvalue. }
-    property Items[Index: integer]: HE read Get write Put; default;
-  end;
+        procedure Put ( HashKey : Integer ; Entry : HE )
+        public
+        { Clears the list and frees all contained keyword entries. }
+        procedure Clear; override;
+        procedure Replace ( HashKey : Integer ; Entry : HE )
+        public
+        function FindOnAdd ( HashKey : Integer ; Entry : HE ) : HE
+        { Type-safe access to the first keyword entry for a hashvalue. }
+        property Items [ Index : integer ] : HE read Get write Put
+        default
 
-  TSynHashEntryList = specialize TGenSynHashEntryList<TSynHashEntry>;
+    TSynHashEntryList = specialize TGenSynHashEntryList < TSynHashEntry >
 
-  { Procedural type for adding keyword entries to a TGenSynHashEntryList when
+    { Procedural type for adding keyword entries to a TGenSynHashEntryList when
     iterating over all the keywords contained in a string. }
-  TEnumerateKeywordEvent = procedure(AKeyword: string; AKind: integer)
-    of object;
+    TEnumerateKeywordEvent = procedure ( AKeyword : string ; AKind : integer ) of object
 
-{ This procedure will call AKeywordProc for all keywords in KeywordList. A
+    { This procedure will call AKeywordProc for all keywords in KeywordList. A
   keyword is considered any number of successive chars that are contained in
   Identifiers, with chars not contained in Identifiers before and after them. }
-procedure EnumerateKeywords(AKind: integer; KeywordList: string;
-  Identifiers: TSynIdentChars; AKeywordProc: TEnumerateKeywordEvent);
-procedure EnumerateKeywords(AKind: integer; KeywordList: array of string;
-  AKeywordProc: TEnumerateKeywordEvent);
+procedure EnumerateKeywords ( AKind : integer ; KeywordList : string ; Identifiers : TSynIdentChars ; AKeywordProc : TEnumerateKeywordEvent )
+procedure EnumerateKeywords ( AKind : integer ; KeywordList : array of string ; AKeywordProc : TEnumerateKeywordEvent )
 
 implementation
 
-procedure EnumerateKeywords(AKind: integer; KeywordList: string;
-  Identifiers: TSynIdentChars; AKeywordProc: TEnumerateKeywordEvent);
-var
-  pStart, pEnd: PChar;
-  Keyword: string;
-begin
-  if Assigned(AKeywordProc) and (KeywordList <> '') then begin
-    pEnd := PChar(KeywordList);
-    pStart := pEnd;
-    repeat
-      // skip over chars that are not in Identifiers
-      while (pStart^ <> #0) and not (pStart^ in Identifiers) do
-        Inc(pStart);
-      if pStart^ = #0 then break;
-      // find the last char that is in Identifiers
-      pEnd := pStart + 1;
-      while (pEnd^ <> #0) and (pEnd^ in Identifiers) do
-        Inc(pEnd);
-      // call the AKeywordProc with the keyword
-      SetString(Keyword, pStart, pEnd - pStart);
-      AKeywordProc(Keyword, AKind);
-      Keyword := '';
-      // pEnd points to a char not in Identifiers, restart after that
-      pStart := pEnd + 1;
-    until (pStart^ = #0) or (pEnd^ = #0);
-  end;
-end;
+procedure EnumerateKeywords ( AKind : integer ; KeywordList : string ; Identifiers : TSynIdentChars ; AKeywordProc : TEnumerateKeywordEvent ):
+    var
+        pStart , pEnd : PChar
+        Keyword : string
+    if Assigned ( AKeywordProc ) and ( KeywordList <> '' ) then:
+        pEnd := PChar ( KeywordList )
+        pStart := pEnd
+        repeat:
+            // skip over chars that are not in Identifiers
+            while ( pStart ^ <> #0 ) and not ( pStart ^ in Identifiers ) do:
+                Inc ( pStart )
+            if pStart ^ = #0 then:
+                break
+            // find the last char that is in Identifiers
+            pEnd := pStart + 1
+            while ( pEnd ^ <> #0 ) and ( pEnd ^ in Identifiers ) do:
+                Inc ( pEnd )
+            // call the AKeywordProc with the keyword
+            SetString ( Keyword , pStart , pEnd - pStart )
+            AKeywordProc ( Keyword , AKind )
+            Keyword := ''
+            // pEnd points to a char not in Identifiers, restart after that
+            pStart := pEnd + 1
+        until ( pStart ^ = #0 ) or ( pEnd ^ = #0 )
 
-procedure EnumerateKeywords(AKind: integer; KeywordList: array of string;
-  AKeywordProc: TEnumerateKeywordEvent);
-var
-  KeyWord: String;
-begin
-  if Assigned(AKeywordProc) then begin
-    for KeyWord in KeywordList do
-      AKeywordProc(KeyWord, AKind);
-  end;
-end;
+procedure EnumerateKeywords ( AKind : integer ; KeywordList : array of string ; AKeywordProc : TEnumerateKeywordEvent ):
+    var
+        KeyWord : String
+    if Assigned ( AKeywordProc ) then:
+        for KeyWord in KeywordList do:
+            AKeywordProc ( KeyWord , AKind )
 
 { TSynHashEntryBase }
 
-constructor TSynHashEntryBase.Create(const AKey: string);
-begin
-  inherited Create;
-  fKeyLen := Length(AKey);
-  fKeyword := AKey;
-end;
+constructor TSynHashEntryBase . Create ( const AKey : string ):
+    inherited Create
+    fKeyLen := Length ( AKey )
+    fKeyword := AKey
 
-destructor TSynHashEntryBase.Destroy;
-begin
-  fNext.Free;
-  inherited Destroy;
-end;
+destructor TSynHashEntryBase . Destroy:
+    fNext . Free
+    inherited Destroy
 
-function TSynHashEntryBase.AddEntry(var NewEntry: TSynHashEntryBase; NoException: boolean
-  ): TSynHashEntryBase;
-begin
-  Result := Self;
-  if Assigned(NewEntry) then begin
-    if CompareText(NewEntry.Keyword, fKeyword) = 0 then begin
-      if not NoException then
-        raise Exception.CreateFmt('Keyword "%s" already in list', [fKeyword]);
-      NewEntry := Self;
-      exit;
-    end;
-    if NewEntry.fKeyLen < fKeyLen then begin
-      NewEntry.fNext := Self;
-      Result := NewEntry;
-    end else if Assigned(fNext) then
-      fNext := fNext.AddEntry(NewEntry, NoException)
-    else
-      fNext := NewEntry;
-  end;
-end;
+function TSynHashEntryBase . AddEntry ( var NewEntry : TSynHashEntryBase ; NoException : boolean ) : TSynHashEntryBase:
+    Result := Self
+    if Assigned ( NewEntry ) then:
+        if CompareText ( NewEntry . Keyword , fKeyword ) = 0 then:
+            if not NoException then:
+                raise Exception . CreateFmt ( 'Keyword "%s" already in list' , [ fKeyword ] )
+            NewEntry := Self
+            exit
+        if NewEntry . fKeyLen < fKeyLen then:
+            NewEntry . fNext := Self
+            Result := NewEntry
+        else if Assigned ( fNext ) then:
+            fNext := fNext . AddEntry ( NewEntry , NoException )
+        else:
+            fNext := NewEntry
 
 { TGenSynHashEntryBase }
 
-function TGenSynHashEntryBase.GetNext: T;
-begin
-  Result := T(fNext);
-end;
+function TGenSynHashEntryBase . GetNext : T:
+    Result := T ( fNext )
 
 { TGenSynHashEntry }
 
-constructor TGenSynHashEntry.Create(const AKey: string; AKind: integer);
-begin
-  inherited Create(AKey);
-  fKind := AKind;
-end;
+constructor TGenSynHashEntry . Create ( const AKey : string ; AKind : integer ):
+    inherited Create ( AKey )
+    fKind := AKind
 
 { TGenSynHashEntryList }
 
-procedure TGenSynHashEntryList.Clear;
-var
-  i: integer;
-begin
-  for i := 0 to Count - 1 do
-    HE(Items[i]).Free;
-  inherited Clear;
-end;
+procedure TGenSynHashEntryList . Clear:
+    var
+        i : integer
+    for i := 0 to Count - 1 do:
+        HE ( Items [ i ] ) . Free
+    inherited Clear
 
-procedure TGenSynHashEntryList.Replace(HashKey: Integer; Entry: HE);
-begin
-  inherited Items[HashKey] := pointer(Entry);
-end;
+procedure TGenSynHashEntryList . Replace ( HashKey : Integer ; Entry : HE ):
+    inherited Items [ HashKey ] := pointer ( Entry )
 
-function TGenSynHashEntryList.FindOnAdd(HashKey: Integer; Entry: HE): HE;
-var
-  ListEntry: TSynHashEntryBase;
-begin
-  Result := Entry;
-  if HashKey >= Count then
-    Count := HashKey + 1;
-  ListEntry := TSynHashEntryBase(inherited Items[HashKey]);
-  // if there is already a hashentry for this hashvalue let it decide
-  // where to put the new entry in its single linked list
-  if Assigned(ListEntry) then
-    Entry := HE(ListEntry.AddEntry(TSynHashEntryBase(Result), True));
-  inherited Items[HashKey] := Pointer(Entry);
-end;
+function TGenSynHashEntryList . FindOnAdd ( HashKey : Integer ; Entry : HE ) : HE:
+    var
+        ListEntry : TSynHashEntryBase
+    Result := Entry
+    if HashKey >= Count then:
+        Count := HashKey + 1
+    ListEntry := TSynHashEntryBase ( inherited Items [ HashKey ] )
+    // if there is already a hashentry for this hashvalue let it decide
+    // where to put the new entry in its single linked list
+    if Assigned ( ListEntry ) then:
+        Entry := HE ( ListEntry . AddEntry ( TSynHashEntryBase ( Result ) , True ) )
+    inherited Items [ HashKey ] := Pointer ( Entry )
 
-function TGenSynHashEntryList.Get(HashKey: Integer): HE;
-begin
-  if (HashKey >= 0) and (HashKey < Count) then
-    Result := HE(inherited Items[HashKey])
-  else
-    Result := HE(nil);
-end;
+function TGenSynHashEntryList . Get ( HashKey : Integer ) : HE:
+    if ( HashKey >= 0 ) and ( HashKey < Count ) then:
+        Result := HE ( inherited Items [ HashKey ] )
+    else:
+        Result := HE ( nil )
 
-procedure TGenSynHashEntryList.Put(HashKey: Integer; Entry: HE);
-var
-  ListEntry: TSynHashEntryBase;
-begin
-  if HashKey >= Count then
-    Count := HashKey + 1;
-  ListEntry := TSynHashEntryBase(inherited Items[HashKey]);
-  // if there is already a hashentry for this hashvalue let it decide
-  // where to put the new entry in its single linked list
-  if Assigned(ListEntry) then
-    Entry := HE(ListEntry.AddEntry(TSynHashEntryBase(Entry)));
-  inherited Items[HashKey] := Pointer(Entry);
-end;
+procedure TGenSynHashEntryList . Put ( HashKey : Integer ; Entry : HE ):
+    var
+        ListEntry : TSynHashEntryBase
+    if HashKey >= Count then:
+        Count := HashKey + 1
+    ListEntry := TSynHashEntryBase ( inherited Items [ HashKey ] )
+    // if there is already a hashentry for this hashvalue let it decide
+    // where to put the new entry in its single linked list
+    if Assigned ( ListEntry ) then:
+        Entry := HE ( ListEntry . AddEntry ( TSynHashEntryBase ( Entry ) ) )
+    inherited Items [ HashKey ] := Pointer ( Entry )
 
 end.
-

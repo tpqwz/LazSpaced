@@ -1,14 +1,14 @@
-unit synunistrconst;
+unit synunistrconst
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 resourcestring
-  sUniFileDescription = 'UniHighlighter Syntax';
-  sEditUni = 'Edit ...';
+    sUniFileDescription = 'UniHighlighter Syntax'
+    sEditUni = 'Edit ...'
 
 implementation
 
 end.
-

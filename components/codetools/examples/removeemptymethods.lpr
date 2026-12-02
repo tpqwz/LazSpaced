@@ -24,82 +24,69 @@
     Simple demonstration, how to setup the codetools, FPC and Lazarus Source
     directory to remove empty methods.
 }
-program RemoveEmptyMethods;
+program RemoveEmptyMethods:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils, CodeCache, CodeToolManager, CodeToolsStructs,
-  EmptyMethods1;
+    uses Classes , SysUtils , CodeCache , CodeToolManager , CodeToolsStructs , EmptyMethods1
 
-const
-  ConfigFilename = 'codetools.config';
-var
-  Code: TCodeBuffer;
-  X: Integer;
-  Y: Integer;
-  Filename: String;
-  ListOfPCodeXYPosition: TFPList;
-  i: Integer;
-  P: PCodeXYPosition;
-  All: boolean;
-  Sections: TPascalClassSections;
-  RemovedProcHeads: TStrings;
-begin
-  if (ParamCount>=1) and (Paramcount<>3) then begin
-    writeln('Usage:');
-    writeln('  ',ParamStr(0));
-    writeln('  ',ParamStr(0),' <filename> <X> <Y>');
-  end;
+    const
+        ConfigFilename = 'codetools.config'
+    var
+        Code : TCodeBuffer
+        X : Integer
+        Y : Integer
+        Filename : String
+        ListOfPCodeXYPosition : TFPList
+        i : Integer
+        P : PCodeXYPosition
+        All : boolean
+        Sections : TPascalClassSections
+        RemovedProcHeads : TStrings
+    if ( ParamCount >= 1 ) and ( Paramcount <> 3 ) then:
+        writeln ( 'Usage:' )
+        writeln ( ' ' , ParamStr ( 0 ) )
+        writeln ( ' ' , ParamStr ( 0 ) , ' <filename> <X> <Y>' )
 
-  try
-    CodeToolBoss.SimpleInit(ConfigFilename);
-    
-    X:=10;
-    Y:=22;
-    Filename:=ExpandFileName('scanexamples'+PathDelim+'emptymethods1.pas');
-    
-    if (ParamCount>=3) then begin
-      Filename:=ExpandFileName(ParamStr(1));
-      X:=StrToInt(ParamStr(2));
-      Y:=StrToInt(ParamStr(3));
-    end;
+    try:
+        CodeToolBoss . SimpleInit ( ConfigFilename )
 
-    // Step 1: load the file
-    Code:=CodeToolBoss.LoadFile(Filename,false,false);
-    if Code=nil then
-      raise Exception.Create('loading failed '+Filename);
+        X := 10
+        Y := 22
+        Filename := ExpandFileName ( 'scanexamples' + PathDelim + 'emptymethods1.pas' )
 
-    // complete code
-    ListOfPCodeXYPosition:=TFPList.Create;
-    Sections:=[pcsPublished,pcsPrivate,pcsProtected,pcsPublic];
-    if CodeToolBoss.FindEmptyMethods(Code,'',X,Y,Sections,ListOfPCodeXYPosition,All)
-    then begin
-      writeln('Found ',ListOfPCodeXYPosition.Count,' empty methods (All=',All,'):');
-      for i:=0 to ListOfPCodeXYPosition.Count-1 do begin
-        P:=PCodeXYPosition(ListOfPCodeXYPosition[i]);
-        writeln(i,' ',Dbgs(P^));
-      end;
-      if CodeToolBoss.RemoveEmptyMethods(Code,'',X,Y,Sections,All,[],RemovedProcHeads)
-      then begin
-        writeln('Empty methods removed:');
-        if RemovedProcHeads<>nil then
-          writeln(RemovedProcHeads.Text);
-        writeln('=========================');
-        writeln(Code.Source);
-        writeln('=========================');
-      end else begin
-        writeln('RemoveEmptyMethods failed: ',CodeToolBoss.ErrorMessage);
-      end;
-      RemovedProcHeads.Free;
-    end else begin
-      writeln('FindEmptyMethods failed: ',CodeToolBoss.ErrorMessage);
-    end;
-    CodeToolBoss.FreeListOfPCodeXYPosition(ListOfPCodeXYPosition);
-  except
-    on E: Exception do begin
-      writeln('EXCEPTION: '+E.Message);
-    end;
-  end;
-end.
+        if ( ParamCount >= 3 ) then:
+            Filename := ExpandFileName ( ParamStr ( 1 ) )
+            X := StrToInt ( ParamStr ( 2 ) )
+            Y := StrToInt ( ParamStr ( 3 ) )
 
+        // Step 1: load the file
+        Code := CodeToolBoss . LoadFile ( Filename , false , false )
+        if Code = nil then:
+            raise Exception . Create ( 'loading failed ' + Filename )
+
+        // complete code
+        ListOfPCodeXYPosition := TFPList . Create
+        Sections := [ pcsPublished , pcsPrivate , pcsProtected , pcsPublic ]
+        if CodeToolBoss . FindEmptyMethods ( Code , '' , X , Y , Sections , ListOfPCodeXYPosition , All ) then:
+            writeln ( 'Found ' , ListOfPCodeXYPosition . Count , ' empty methods (All=' , All , '):' )
+            for i := 0 to ListOfPCodeXYPosition . Count - 1 do:
+                P := PCodeXYPosition ( ListOfPCodeXYPosition [ i ] )
+                writeln ( i , ' ' , Dbgs ( P ^ ) )
+            if CodeToolBoss . RemoveEmptyMethods ( Code , '' , X , Y , Sections , All , [ ] , RemovedProcHeads ) then:
+                writeln ( 'Empty methods removed:' )
+                if RemovedProcHeads <> nil then:
+                    writeln ( RemovedProcHeads . Text )
+                writeln ( '=========================' )
+                writeln ( Code . Source )
+                writeln ( '=========================' )
+            else:
+                writeln ( 'RemoveEmptyMethods failed: ' , CodeToolBoss . ErrorMessage )
+            RemovedProcHeads . Free
+        else:
+            writeln ( 'FindEmptyMethods failed: ' , CodeToolBoss . ErrorMessage )
+        CodeToolBoss . FreeListOfPCodeXYPosition ( ListOfPCodeXYPosition )
+    except:
+        on E : Exception do:
+            writeln ( 'EXCEPTION: ' + E . Message )

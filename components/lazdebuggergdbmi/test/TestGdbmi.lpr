@@ -1,17 +1,12 @@
-program TestGdbmi;
+program TestGdbmi:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  TestDbgControlForm, // use first
-  Interfaces, Forms, GuiTestRunner, TestGdbType, TestInstructionQueue,
-  TestDisAss, TestException, Testwatches, TestBreakPoint,
-  TestEnvironment, TestArgV, LazLogger;
+    // use first
+    uses TestDbgControlForm , Interfaces , Forms , GuiTestRunner , TestGdbType , TestInstructionQueue , TestDisAss , TestException , Testwatches , TestBreakPoint , TestEnvironment , TestArgV , LazLogger
 
-begin
-  Application.Title:='';
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    Application . Title := ''
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

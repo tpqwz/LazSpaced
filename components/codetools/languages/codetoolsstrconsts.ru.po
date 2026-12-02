@@ -743,7 +743,9 @@ msgid "Packager Units Directory"
 msgstr "Каталог модулей менеджера пакетов"
 
 #: codetoolsstrconsts.ctspointhintprocstartat
-msgid ".  Hint: proc start at "
+#, fuzzy
+#| msgid ".  Hint: proc start at "
+msgid ". Hint: proc start at "
 msgstr ". Подсказка: начало процедуры в "
 
 #: codetoolsstrconsts.ctspointstartat

@@ -1,4 +1,4 @@
-unit TabToSpace;
+unit TabToSpace
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -32,72 +32,55 @@ interface
 { AFS 4 Jan 2002
   convert tabs to spaces }
 
-uses
-  SysUtils,
-  SwitchableVisitor;
+uses SysUtils , SwitchableVisitor
 
 type
-  TTabToSpace = class(TSwitchableVisitor)
-  private
-    fsSpaces: string;
+    TTabToSpace = class ( TSwitchableVisitor ):
+        private
+        fsSpaces : string
 
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
-
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils,
-  JcfSettings, SourceToken, Tokens, FormatFlags;
+{ local }
+uses JcfStringUtils , JcfSettings , SourceToken , Tokens , FormatFlags
 
-constructor TTabToSpace.Create;
-begin
-  inherited;
-  fsSpaces    := StrRepeat(NativeSpace, FormattingSettings.Spaces.SpacesPerTab);
-  FormatFlags := FormatFlags + [eAddSpace, eRemoveSpace];
-end;
+constructor TTabToSpace . Create:
+    inherited
+    fsSpaces := StrRepeat ( NativeSpace , FormattingSettings . Spaces . SpacesPerTab )
+    FormatFlags := FormatFlags + [ eAddSpace , eRemoveSpace ]
 
-function TTabToSpace.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken, lcNextToken: TSourceToken;
-  ls: String;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TTabToSpace . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken , lcNextToken : TSourceToken
+        ls : String
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  if not (lcSourceToken.TokenType in [ttWhiteSpace, ttComment]) then
-    exit;
+    if not ( lcSourceToken . TokenType in [ ttWhiteSpace , ttComment ] ) then:
+        exit
 
-  { can't pass property as var parameter so ls local var is used
+    { can't pass property as var parameter so ls local var is used
     Must keep it wide to preserve unicode chars in comments }
-  ls := lcSourceToken.SourceCode;
+    ls := lcSourceToken . SourceCode
 
-  { merge any following whitespace tokens with a whitespace }
-  if (lcSourceToken.TokenType = ttWhiteSpace) then
-  begin
-    lcNextToken := lcSourceToken.NextToken;
-    while (lcNextToken <> nil) and (lcNextToken.TokenType = ttWhiteSpace) do
-    begin
-      ls := ls + lcNextToken.SourceCode;
-      lcNextToken.SourceCode := '';
-      lcNextToken := lcNextToken.NextToken;
-    end;
-  end;
+    { merge any following whitespace tokens with a whitespace }
+    if ( lcSourceToken . TokenType = ttWhiteSpace ) then:
+        lcNextToken := lcSourceToken . NextToken
+        while ( lcNextToken <> nil ) and ( lcNextToken . TokenType = ttWhiteSpace ) do:
+            ls := ls + lcNextToken . SourceCode
+            lcNextToken . SourceCode := ''
+            lcNextToken := lcNextToken . NextToken
 
-  ls := StringReplace(ls, NativeTab, fsSpaces, [rfReplaceAll]);
-  lcSourceToken.SourceCode := ls;
-end;
+    ls := StringReplace ( ls , NativeTab , fsSpaces , [ rfReplaceAll ] )
+    lcSourceToken . SourceCode := ls
 
-function TTabToSpace.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Spaces.TabsToSpaces;
-end;
+function TTabToSpace . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Spaces . TabsToSpaces
 
 end.

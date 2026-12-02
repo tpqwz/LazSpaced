@@ -1,22 +1,17 @@
-unit customdrawn_kde; 
+unit customdrawn_kde
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // RTL
-  Classes, SysUtils,
-  // fpimage
-  fpcanvas, fpimgcanv, fpimage,
-  // LCL -> Use only TForm, TWinControl, TCanvas and TLazIntfImage
-  Graphics, Controls, LCLType, LCLIntf, IntfGraphics,
-  // Others only for types
-  StdCtrls,
-  //
-  customdrawndrawers, customdrawn_common;
+// RTL
+// fpimage
+// LCL -> Use only TForm, TWinControl, TCanvas and TLazIntfImage
+// Others only for types
+//
+uses Classes , SysUtils , fpcanvas , fpimgcanv , fpimage , Graphics , Controls , LCLType , LCLIntf , IntfGraphics , StdCtrls , customdrawndrawers , customdrawn_common
 
 implementation
 
 end.
-

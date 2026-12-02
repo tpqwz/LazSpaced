@@ -1,14 +1,12 @@
-unit DaemonUnit;
+unit DaemonUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, DaemonApp, DaemonWorkerThread
-  {$IFDEF UNIX}
-  , DaemonSystemdInstallerUnit // Some systemd installer support for -install | -ininstall
-  {$ENDIF};
+// Some systemd installer support for -install | -ininstall
+uses Classes , SysUtils , DaemonApp , DaemonWorkerThread {$IFDEF UNIX} , DaemonSystemdInstallerUnit {$ENDIF}
 
 // -------------------------------------------------------------------------------
 // Demo application on how to use the TDaemon application type
@@ -20,30 +18,30 @@ uses
 // -------------------------------------------------------------------------------
 
 const
-  DAEMON_VERSION = '1.2';  // Just for logging
+    DAEMON_VERSION = '1.2'
+    // Just for logging
 
 type
 
-  { TTestDaemon }
+    { TTestDaemon }
 
-  TTestDaemon = class(TDaemon)
-    procedure DataModuleAfterInstall(Sender: TCustomDaemon);
-    procedure DataModuleAfterUnInstall(Sender: TCustomDaemon);
-    procedure DataModuleContinue(Sender: TCustomDaemon; var OK: boolean);
-    procedure DataModulePause(Sender: TCustomDaemon; var OK: boolean);
-    procedure DataModuleStart(Sender: TCustomDaemon; var OK: boolean);
-    procedure DataModuleStop(Sender: TCustomDaemon; var OK: boolean);
-  private
-    FDaemonWorkerThread: TDaemonWorkerThread;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-  end;
+    TTestDaemon = class ( TDaemon ):
+        procedure DataModuleAfterInstall ( Sender : TCustomDaemon )
+        procedure DataModuleAfterUnInstall ( Sender : TCustomDaemon )
+        procedure DataModuleContinue ( Sender : TCustomDaemon ; var OK : boolean )
+        procedure DataModulePause ( Sender : TCustomDaemon ; var OK : boolean )
+        procedure DataModuleStart ( Sender : TCustomDaemon ; var OK : boolean )
+        procedure DataModuleStop ( Sender : TCustomDaemon ; var OK : boolean )
+        private
+        FDaemonWorkerThread : TDaemonWorkerThread
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
 
-procedure LogToFile(aMessage: string);
+procedure LogToFile ( aMessage : string )
 
 var
-  TestDaemon: TTestDaemon;
+    TestDaemon : TTestDaemon
 
 implementation
 
@@ -54,37 +52,29 @@ implementation
 // Note: TDaemonApplication has extensive logging capabilities built-in!
 // ---------------------------------------------------------------------
 
-procedure LogToFile(aMessage: string);
+procedure LogToFile ( aMessage : string ):
 
-  function TimeStamped(S: string): string;
-    // Return a timestamped copy of a string
+    function TimeStamped ( S : string ) : string:
+        // Return a timestamped copy of a string
 
-  begin
-    Result := FormatDateTime('hh:mm:ss', now) + ' ' + S;
-  end;
+        Result := FormatDateTime ( 'hh:mm:ss' , now ) + ' ' + S
 
-var
-  f: Text;
-  LogFilePath: string;
+    var
+        f : Text
+        LogFilePath : string
 
-begin
-  // create a daily log file in the .exe directory
-  LogFilePath := IncludeTrailingPathDelimiter(ExtractFilePath(Application.ExeName)) +
-    FormatDateTime('YYYYMMDD', now) + '.log';
-  AssignFile(f, LogFilePath);
-  try
-    if FileExists(LogFilePath) then
-      Append(f)
-    else
-    begin
-      Rewrite(f);
-      writeln(f, TimeStamped('Log created'));
-    end;
-    Writeln(f, TimeStamped(aMessage));
-  finally
-    CloseFile(f);
-  end;
-end;
+    // create a daily log file in the .exe directory
+    LogFilePath := IncludeTrailingPathDelimiter ( ExtractFilePath ( Application . ExeName ) ) + FormatDateTime ( 'YYYYMMDD' , now ) + '.log'
+    AssignFile ( f , LogFilePath )
+    try:
+        if FileExists ( LogFilePath ) then:
+            Append ( f )
+        else:
+            Rewrite ( f )
+            writeln ( f , TimeStamped ( 'Log created' ) )
+        Writeln ( f , TimeStamped ( aMessage ) )
+    finally:
+        CloseFile ( f )
 
 { TTestDaemon }
 
@@ -94,119 +84,103 @@ end;
 // Note: Windows code is already in the DaemonApp unit
 // Code here tries to approximate same functionality for Unix
 
-procedure TTestDaemon.DataModuleAfterInstall(Sender: TCustomDaemon);
+procedure TTestDaemon . DataModuleAfterInstall ( Sender : TCustomDaemon ):
 
-var
-  isInstalled: boolean;
-  FilePath: string;
+    var
+        isInstalled : boolean
+        FilePath : string
 
-begin
-  isInstalled := True;
-  {$IFDEF UNIX}
-  FilePath := GetSystemdControlFilePath(self.Name);
-  isInstalled := CreateSystemdControlFile(self, FilePath);
-  if not isInstalled then
-    LogToFile('Error creating systemd control file: ' + FilePath);
-  {$ENDIF}
-  if isInstalled then
-    LogToFile('Daemon installed, version:' + DAEMON_VERSION);
-end;
+    isInstalled := True
+    {$IFDEF UNIX}
+    FilePath := GetSystemdControlFilePath ( self . Name )
+    isInstalled := CreateSystemdControlFile ( self , FilePath )
+    if not isInstalled then:
+        LogToFile ( 'Error creating systemd control file: ' + FilePath )
+    {$ENDIF}
+    if isInstalled then:
+        LogToFile ( 'Daemon installed, version:' + DAEMON_VERSION )
 
-procedure TTestDaemon.DataModuleAfterUnInstall(Sender: TCustomDaemon);
+procedure TTestDaemon . DataModuleAfterUnInstall ( Sender : TCustomDaemon ):
 
-var
-  isUnInstalled: boolean;
-  FilePath: string;
+    var
+        isUnInstalled : boolean
+        FilePath : string
 
-begin
-  isUninstalled := True;
-  {$IFDEF UNIX}
-  FilePath := GetSystemdControlFilePath(self.Name);
-  isUnInstalled := RemoveSystemdControlFile(FilePath);
-  if not isUninstalled then
-    LogToFile('Error removing systemd control file: ' + FilePath);
-  {$ENDIF}
-  if isUninstalled then
-    LogToFile('Daemon uninstalled');
-end;
+    isUninstalled := True
+    {$IFDEF UNIX}
+    FilePath := GetSystemdControlFilePath ( self . Name )
+    isUnInstalled := RemoveSystemdControlFile ( FilePath )
+    if not isUninstalled then:
+        LogToFile ( 'Error removing systemd control file: ' + FilePath )
+    {$ENDIF}
+    if isUninstalled then:
+        LogToFile ( 'Daemon uninstalled' )
 
 // -----------------------
 // Service control signals
 // -----------------------
 
-procedure TTestDaemon.DataModuleStart(Sender: TCustomDaemon; var OK: boolean);
+procedure TTestDaemon . DataModuleStart ( Sender : TCustomDaemon ; var OK : boolean ):
 
-begin
-  LogToFile(Format('Daemon received start signal, PID:%d', [GetProcessID]));
-  // Create a suspended worker thread
-  FDaemonWorkerThread := TDaemonWorkerThread.Create;
-  // Parametrize it
-  FDaemonWorkerThread.FreeOnTerminate := False;
-  // Start the worker
-  FDaemonWorkerThread.Start;
-  OK := True;
-end;
+    LogToFile ( Format ( 'Daemon received start signal, PID:%d' , [ GetProcessID ] ) )
+    // Create a suspended worker thread
+    FDaemonWorkerThread := TDaemonWorkerThread . Create
+    // Parametrize it
+    FDaemonWorkerThread . FreeOnTerminate := False
+    // Start the worker
+    FDaemonWorkerThread . Start
+    OK := True
 
-procedure TTestDaemon.DataModulePause(Sender: TCustomDaemon; var OK: boolean);
-// Note: Pause and resume signals are provided by Windows only
+procedure TTestDaemon . DataModulePause ( Sender : TCustomDaemon ; var OK : boolean ):
+    // Note: Pause and resume signals are provided by Windows only
 
-begin
-  LogToFile('Daemon recedived pause signal');
-  FDaemonWorkerThread.Suspend;    // deprecated, yet still working
-  OK := True;
-end;
+    LogToFile ( 'Daemon recedived pause signal' )
+    FDaemonWorkerThread . Suspend
+    // deprecated, yet still working
+    OK := True
 
-procedure TTestDaemon.DataModuleContinue(Sender: TCustomDaemon; var OK: boolean);
-// Note: Pause and resume signals are provided by Windows only
+procedure TTestDaemon . DataModuleContinue ( Sender : TCustomDaemon ; var OK : boolean ):
+    // Note: Pause and resume signals are provided by Windows only
 
-begin
-  LogToFile('Daemon recedived continue signal');
-  FDaemonWorkerThread.resume;    // deprecated, yet still working
-  OK := True;
-end;
+    LogToFile ( 'Daemon recedived continue signal' )
+    FDaemonWorkerThread . resume
+    // deprecated, yet still working
+    OK := True
 
-procedure TTestDaemon.DataModuleStop(Sender: TCustomDaemon; var OK: boolean);
+procedure TTestDaemon . DataModuleStop ( Sender : TCustomDaemon ; var OK : boolean ):
 
-begin
-  LogToFile('Daemon received stop signal');
-  // stop and terminate the worker
-  FDaemonWorkerThread.Terminate;
-  // Wait for the thread to terminate.
-  FDaemonWorkerThread.WaitFor;
-  FDaemonWorkerThread.Free;
-  LogToFile('Daemon stopped');
-  OK := True;
-end;
+    LogToFile ( 'Daemon received stop signal' )
+    // stop and terminate the worker
+    FDaemonWorkerThread . Terminate
+    // Wait for the thread to terminate.
+    FDaemonWorkerThread . WaitFor
+    FDaemonWorkerThread . Free
+    LogToFile ( 'Daemon stopped' )
+    OK := True
 
 // --------------------------
 // constructor and destructor
 // --------------------------
 
-constructor TTestDaemon.Create(AOwner: TComponent);
+constructor TTestDaemon . Create ( AOwner : TComponent ):
 
-begin
-  inherited Create(AOwner);
-  // Nothing to do here, just for logging
-  LogToFile('Daemon object created');
-end;
+    inherited Create ( AOwner )
+    // Nothing to do here, just for logging
+    LogToFile ( 'Daemon object created' )
 
-destructor TTestDaemon.Destroy;
+destructor TTestDaemon . Destroy:
 
-begin
-  // Nothing to do here, just for logging
-  LogToFile('Daemon object destroyed');
-  inherited Destroy;
-end;
+    // Nothing to do here, just for logging
+    LogToFile ( 'Daemon object destroyed' )
+    inherited Destroy
 
 // ----------------------------------------
 // Daemon registration. Created by template
 // ----------------------------------------
 
-procedure RegisterDaemon;
-begin
-  RegisterDaemonClass(TTestDaemon);
-end;
+procedure RegisterDaemon:
+    RegisterDaemonClass ( TTestDaemon )
 
 initialization
-  RegisterDaemon;
+RegisterDaemon
 end.

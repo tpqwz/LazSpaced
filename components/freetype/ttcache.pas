@@ -52,110 +52,99 @@
  *
  ******************************************************************)
 
-unit TTCache;
+unit TTCache
 
 interface
 
-uses TTTypes;
+uses TTTypes
 
 type
 
-  (* Simple list node record. A List element is said to be 'unlinked' *)
-  (* when it doesn't belong to any list                               *)
-  (*                                                                  *)
-  PList_Element = ^TList_Element;
-  TList_Element = record
+    (* Simple list node record. A List element is said to be 'unlinked' *)
+    (* when it doesn't belong to any list                               *)
+    (*                                                                  *)
+    PList_Element = ^ TList_Element
+    TList_Element = record:
+        next : PList_Element
+        (* Pointer to next element of list *)
+        data : Pointer
+        (* Pointer to the listed object    *)
 
-     next : PList_Element; (* Pointer to next element of list *)
-     data : Pointer;       (* Pointer to the listed object    *)
-  end;
+    (* Simple singly-linked list record *)
+    (* LIFO - style, no tail field      *)
+    TSingle_List = PList_Element
 
+    TConstructor = function ( _object : Pointer ; _parent : Pointer ) : TError
 
-  (* Simple singly-linked list record *)
-  (* LIFO - style, no tail field      *)
-  TSingle_List = PList_Element;
+    TDestructor = function ( _object : Pointer ) : TError
 
+    PCache_Class = ^ TCache_Class
+    TCache_Class = record:
+        Object_Size : Int
+        Idle_Limit : Int
+        Init : TConstructor
+        Done : TDestructor
+    (* A Cache class record holds the data necessary to define *)
+    (* a cache kind.                                           *)
 
-  TConstructor = function(  _object : Pointer;
-                            _parent : Pointer  ) : TError;
+    PCache = ^ TCache
+    TCache = record:
+        clazz : PCache_Class
+        (* 'class' reserved in VP & Delphi *)
+        active : TSingle_List
+        idle : TSingle_List
+        idle_count : Int
 
-  TDestructor = function( _object : Pointer ) : TError;
+    (* An object cache holds two lists tracking the active and *)
+    (* idle objects that are currently created and used by the *)
+    (* engine. It can also be 'protected' by a mutex           *)
 
-  PCache_Class = ^TCache_Class;
-  TCache_Class = record
-                   Object_Size : Int;
-                   Idle_Limit  : Int;
-                   Init        : TConstructor;
-                   Done        : TDestructor;
-                 end;
-  (* A Cache class record holds the data necessary to define *)
-  (* a cache kind.                                           *)
+function Cache_Create ( var clazz : TCache_Class ; var cache : TCache ) : TError
+(* Initialize a new cache named 'cache', of class 'clazz', and   *)
+(* protected by the 'lock' mutex. Note that the mutex is ignored *)
+(* as the pascal version isn't thread-safe                       *)
 
-  PCache = ^TCache;
-  TCache = record
-             clazz      : PCache_Class;  (* 'class' reserved in VP & Delphi *)
-             active     : TSingle_List;
-             idle       : TSingle_List;
-             idle_count : Int;
-           end;
+function Cache_Destroy ( var cache : TCache ) : TError
+(* Destroys a cache and all its listed objects *)
 
-  (* An object cache holds two lists tracking the active and *)
-  (* idle objects that are currently created and used by the *)
-  (* engine. It can also be 'protected' by a mutex           *)
+function Cache_New ( var cache : TCache ; var new_object : Pointer ; parent_data : Pointer ) : TError
+(* Extracts a new object from the cache. *)
 
-  function Cache_Create( var clazz : TCache_Class;
-                         var cache : TCache        ) : TError;
-  (* Initialize a new cache named 'cache', of class 'clazz', and   *)
-  (* protected by the 'lock' mutex. Note that the mutex is ignored *)
-  (* as the pascal version isn't thread-safe                       *)
+function Cache_Done ( var cache : TCache ; obj : Pointer ) : TError
+(* returns an object to the cache, or discards it depending *)
+(* on the cache class' "idle_limit" field                   *)
 
-  function Cache_Destroy( var cache : TCache ) : TError;
-  (* Destroys a cache and all its listed objects *)
+(********************************************************)
+(*                                                      *)
+(* Two functions used to manage list elements           *)
+(*                                                      *)
+(* Note that they're thread-safe in multi-threaded      *)
+(* builds.                                              *)
+(*                                                      *)
 
-  function Cache_New( var cache      : TCache;
-                      var new_object : Pointer;
-                      parent_data    : Pointer ) : TError;
-  (* Extracts a new object from the cache. *)
+function Element_New : PList_Element
+(* Returns a new list element, either fresh or recycled *)
+(* Note : the returned element is unlinked              *)
 
-  function Cache_Done( var cache : TCache; obj : Pointer ) : TError;
-  (* returns an object to the cache, or discards it depending *)
-  (* on the cache class' "idle_limit" field                   *)
+procedure Element_Done ( element : PList_Element )
+(* Recycles or discards an element.                     *)
+(* Note : The element must be unlinked !!               *)
 
-  (********************************************************)
-  (*                                                      *)
-  (* Two functions used to manage list elements           *)
-  (*                                                      *)
-  (* Note that they're thread-safe in multi-threaded      *)
-  (* builds.                                              *)
-  (*                                                      *)
+function TTCache_Init : TError
 
-  function  Element_New : PList_Element;
-  (* Returns a new list element, either fresh or recycled *)
-  (* Note : the returned element is unlinked              *)
-
-  procedure Element_Done( element : PList_Element );
-  (* Recycles or discards an element.                     *)
-  (* Note : The element must be unlinked !!               *)
-
-
-
-
-  function  TTCache_Init : TError;
-
-  function  TTCache_Done : TError;
-
+function TTCache_Done : TError
 
 implementation
 
-uses TTMemory;
+uses TTMemory
 
 const
-  Null_Single_List = nil;
+    Null_Single_List = nil
 
 var
-  Free_Elements : PList_Element;
+    Free_Elements : PList_Element
 
-(*******************************************************************
+    (*******************************************************************
  *
  *  Function    :  Element_New
  *
@@ -166,28 +155,22 @@ var
  *
  *****************************************************************)
 
-  function Element_New : PList_Element;
-  var
-    element : PList_Element;
-  begin
+function Element_New : PList_Element:
+    var
+        element : PList_Element
     (* LOCK *)
 
-    if Free_Elements <> nil then
-      begin
-        element       := Free_Elements;
-        Free_Elements := element^.next;
-      end
-    else
-      begin
-        Alloc( element, sizeof(TList_Element) );
+    if Free_Elements <> nil then:
+        element := Free_Elements
+        Free_Elements := element ^ . next
+    else:
+        Alloc ( element , sizeof ( TList_Element ) )
         (* by convention, an allocated block is always zeroed *)
         (* the fields of element need not be set to NULL then *)
-      end;
 
     (* UNLOCK *)
 
-    Element_New := element;
-  end;
+    Element_New := element
 
 (*******************************************************************
  *
@@ -199,16 +182,13 @@ var
  *
  *****************************************************************)
 
-  procedure Element_Done( element : PList_Element );
-  begin
+procedure Element_Done ( element : PList_Element ):
     (* LOCK *)
 
-    element^.next := Free_Elements;
-    Free_Elements := element;
+    element ^ . next := Free_Elements
+    Free_Elements := element
 
     (* UNLOCK *)
-  end;
-
 
 (*******************************************************************
  *
@@ -217,17 +197,13 @@ var
  *  Description :  Create a new cache object
  *
  *****************************************************************)
-  function Cache_Create( var clazz : TCache_Class;
-                         var cache : TCache       ) : TError;
-  begin
-    cache.clazz      := @clazz;
-    cache.idle_count := 0;
-    cache.active     := Null_Single_List;
-    cache.idle       := Null_Single_List;
+function Cache_Create ( var clazz : TCache_Class ; var cache : TCache ) : TError:
+    cache . clazz := @ clazz
+    cache . idle_count := 0
+    cache . active := Null_Single_List
+    cache . idle := Null_Single_List
 
-    Cache_Create := Success;
-  end;
-
+    Cache_Create := Success
 
 (*******************************************************************
  *
@@ -236,46 +212,39 @@ var
  *  Description :  Destroy a given cache object
  *
  *****************************************************************)
-  function Cache_Destroy( var cache : TCache ) : TError;
-  var
-    destroy : TDestructor;
-    current : PList_Element;
-    next    : PList_Element;
-  begin
+function Cache_Destroy ( var cache : TCache ) : TError:
+    var
+        destroy : TDestructor
+        current : PList_Element
+        next : PList_Element
     (* now destroy all active and idle listed objects *)
 
-    destroy := cache.clazz^.done;
+    destroy := cache . clazz ^ . done
 
     (* active list *)
-    current := cache.active;
-    while current <> nil do
-    begin
-      next := current^.next;
-      destroy( current^.data );
-      Free( current^.data );
-      Element_Done( current );
-      current := next;
-    end;
-    cache.active := Null_SIngle_List;
+    current := cache . active
+    while current <> nil do:
+        next := current ^ . next
+        destroy ( current ^ . data )
+        Free ( current ^ . data )
+        Element_Done ( current )
+        current := next
+    cache . active := Null_SIngle_List
 
     (* idle list *)
-    current := cache.idle;
-    while current <> nil do
-    begin
-      next := current^.next;
-      destroy( current^.data );
-      Free( current^.data );
-      Element_Done( current );
-      current := next;
-    end;
-    cache.idle := Null_Single_List;
+    current := cache . idle
+    while current <> nil do:
+        next := current ^ . next
+        destroy ( current ^ . data )
+        Free ( current ^ . data )
+        Element_Done ( current )
+        current := next
+    cache . idle := Null_Single_List
 
-    cache.clazz      := nil;
-    cache.idle_count := 0;
+    cache . clazz := nil
+    cache . idle_count := 0
 
-    Cache_Destroy := Success;
-  end;
-
+    Cache_Destroy := Success
 
 (*******************************************************************
  *
@@ -288,61 +257,51 @@ var
  *            scratch. Recycled objects do not use this pointer
  *
  *****************************************************************)
-  function Cache_New( var cache      : TCache;
-                      var new_object : Pointer;
-                      parent_data    : Pointer ) : TError;
-  var
-    error   : TError;
-    current : PList_Element;
-    obj     : Pointer;
-  label
-    Fail;
-  begin
+function Cache_New ( var cache : TCache ; var new_object : Pointer ; parent_data : Pointer ) : TError:
+    var
+        error : TError
+        current : PList_Element
+        obj : Pointer
+    label
+        Fail
     //Result := False;
     (* LOCK *)
-    current := cache.idle;
-    if current <> nil then
-    begin
-      cache.idle := current^.next;
-      dec( cache.idle_count )
-    end;
+    current := cache . idle
+    if current <> nil then:
+        cache . idle := current ^ . next
+        dec ( cache . idle_count )
     (* UNLOCK *)
 
-    if current = nil then
-      begin
+    if current = nil then:
         (* if no object was found in the cache, create a new one *)
-        obj:=nil;
+        obj := nil
 
-        if Alloc( obj, cache.clazz^.object_size ) then
-          goto Fail;
+        if Alloc ( obj , cache . clazz ^ . object_size ) then:
+            goto Fail
 
-        current := Element_New;
-        if current = nil then goto Fail;
+        current := Element_New
+        if current = nil then:
+            goto Fail
 
-        current^.data := obj;
+        current ^ . data := obj
 
-        error := cache.clazz^.init( obj, parent_data );
-        if error then
-        begin
-          Element_Done( current );
-          goto Fail;
-        end;
-      end;
+        error := cache . clazz ^ . init ( obj , parent_data )
+        if error then:
+            Element_Done ( current )
+            goto Fail
 
     (* LOCK *)
-    current^.next := cache.active;
-    cache.active  := current;
+    current ^ . next := cache . active
+    cache . active := current
     (* UNLOCK *)
 
-    new_object := current^.data;
+    new_object := current ^ . data
 
-    Cache_New := Success;
-    exit;
+    Cache_New := Success
+    exit
 
-  Fail:
-    Free( obj );
-    Cache_New := Failure;
-  end;
+    Fail : Free ( obj )
+    Cache_New := Failure
 
 (*******************************************************************
  *
@@ -352,78 +311,59 @@ var
  *
  *****************************************************************)
 
-  function Cache_Done( var cache : TCache; obj : Pointer ) : TError;
-  var
-    element : PList_Element;
-    parent  : ^PList_Element;
-  label
-    Suite;
-  begin
-    Cache_Done := failure;
+function Cache_Done ( var cache : TCache ; obj : Pointer ) : TError:
+    var
+        element : PList_Element
+        parent : ^ PList_Element
+    label
+        Suite
+    Cache_Done := failure
 
     (* find element in list *)
     (* LOCK *)
-    parent  := @cache.active;
-    element := parent^;
-    while element <> nil do
-    begin
-      if element^.data = obj then
-      begin
-        parent^ := element^.next;
-        (* UNLOCK *)
-        goto Suite;
-      end;
-      parent  := @element^.next;
-      element := parent^;
-    end;
+    parent := @ cache . active
+    element := parent ^
+    while element <> nil do:
+        if element ^ . data = obj then:
+            parent ^ := element ^ . next
+            (* UNLOCK *)
+            goto Suite
+        parent := @ element ^ . next
+        element := parent ^
     (* UNLOCK *)
 
     (* Element wasn't found !! *)
     {$IFDEF FREETYPE_DEBUG}
     {$ENDIF}
-    exit;
+    exit
 
-  Suite:
-    if ( cache.idle_count >= cache.clazz^.idle_limit ) then
-      begin
-        (* destroy the object when the cache is full *)
-        cache.clazz^.done( element^.data );
-        Free( element^.data );
-        Element_Done( element );
-      end
-    else
-      begin
-        (* simply add the object to the idle list *)
-        (* LOCK *)
-        element^.next := cache.idle;
-        cache.idle    := element;
-        inc( cache.idle_count );
-        (* UNLOCK *)
-      end;
+    (* destroy the object when the cache is full *)
+    Suite : if ( cache . idle_count >= cache . clazz ^ . idle_limit ) then begin cache . clazz ^ . done ( element ^ . data )
+    Free ( element ^ . data )
+    Element_Done ( element )
+else:
+    (* simply add the object to the idle list *)
+    (* LOCK *)
+    element ^ . next := cache . idle
+    cache . idle := element
+    inc ( cache . idle_count )
+    (* UNLOCK *)
 
-    Cache_Done := Success;
-  end;
+Cache_Done := Success
+end;
 
+function TTCache_Init : TError:
+    Free_Elements := nil
+    TTCache_Init := Success
 
-  function  TTCache_Init : TError;
-  begin
-    Free_Elements := nil;
-    TTCache_Init  := Success;
-  end;
-
-
-  function  TTCache_Done : TError;
-  var
-    current, next : PList_ELement;
-  begin
-    current := free_elements;
-    while current <> nil do
-    begin
-      next := current^.next;
-      Free( current );
-      current := next;
-    end;
-    TTCache_Done := success;
-  end;
+function TTCache_Done : TError:
+    var
+        current , next : PList_ELement
+    current := free_elements
+    while current <> nil do:
+        next := current ^ . next
+        Free ( current )
+        current := next
+    TTCache_Done := success
 
 end.

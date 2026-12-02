@@ -7,99 +7,86 @@
   Abstract:
     Options dialog for minimap
 }
-unit fraMiniMapConfig;
+unit fraMiniMapConfig
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, ColorBox, Dialogs, SpinEx,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , SysUtils , Forms , Controls , StdCtrls , ColorBox , Dialogs , SpinEx , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TMiniMapConfigFrame }
+    { TMiniMapConfigFrame }
 
-  TMiniMapConfigFrame = class(TAbstractIDEOptionsEditor)
-    cbEnabled: TCheckBox;
-    cbViewWindow: TColorBox;
-    cbViewText: TColorBox;
-    CDView: TColorDialog;
-    cbAlignLeft: TCheckBox;
-    lblViewWindowColor: TLabel;
-    lblViewWindowTextColor: TLabel;
-    lblMapWidth: TLabel;
-    lblInitialFontSize: TLabel;
-    seWidth: TSpinEditEx;
-    seInitialFontSize: TSpinEditEx;
-  private
+    TMiniMapConfigFrame = class ( TAbstractIDEOptionsEditor ):
+        cbEnabled : TCheckBox
+        cbViewWindow : TColorBox
+        cbViewText : TColorBox
+        CDView : TColorDialog
+        cbAlignLeft : TCheckBox
+        lblViewWindowColor : TLabel
+        lblViewWindowTextColor : TLabel
+        lblMapWidth : TLabel
+        lblInitialFontSize : TLabel
+        seWidth : TSpinEditEx
+        seInitialFontSize : TSpinEditEx
+        private
 
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
-uses CtrlMiniMap, StrMiniMap;
+uses CtrlMiniMap , StrMiniMap
 {$R *.lfm}
 
 { TMiniMapConfigFrame }
 
-function TMiniMapConfigFrame.GetTitle: String;
-begin
-  Result:=SMinimapConfigTitle;
-end;
+function TMiniMapConfigFrame . GetTitle : String:
+    Result := SMinimapConfigTitle
 
-procedure TMiniMapConfigFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbEnabled.Caption:=SShowMinimap;
-  cbAlignLeft.Caption:=SPutMapLeftOfEditorRe;
-  lblMapWidth.Caption:=SMapWidth;
-  lblInitialFontSize.Caption:=SInitialFontSize;
-  lblViewWindowColor.Caption:=SViewWindowColor;
-  lblViewWindowTextColor.Caption:=SViewWindowTextColor;
-end;
+procedure TMiniMapConfigFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbEnabled . Caption := SShowMinimap
+    cbAlignLeft . Caption := SPutMapLeftOfEditorRe
+    lblMapWidth . Caption := SMapWidth
+    lblInitialFontSize . Caption := SInitialFontSize
+    lblViewWindowColor . Caption := SViewWindowColor
+    lblViewWindowTextColor . Caption := SViewWindowTextColor
 
-procedure TMiniMapConfigFrame.ReadSettings(AOptions: TAbstractIDEOptions);
+procedure TMiniMapConfigFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
 
-var
-  C : TMiniMapController;
+    var
+        C : TMiniMapController
 
-begin
-  C:=MiniMapController;
-  cbEnabled.Checked:=C.Enabled;
-  cbAlignLeft.Checked:=C.AlignLeft;
-  seWidth.Value:=C.MapWidth;
-  seInitialFontSize.Value:=C.InitialViewFontSize;
-  cbViewWindow.Selected:=C.ViewWindowColor;
-  cbViewText.Selected:=C.ViewWindowTextColor;
-end;
+    C := MiniMapController
+    cbEnabled . Checked := C . Enabled
+    cbAlignLeft . Checked := C . AlignLeft
+    seWidth . Value := C . MapWidth
+    seInitialFontSize . Value := C . InitialViewFontSize
+    cbViewWindow . Selected := C . ViewWindowColor
+    cbViewText . Selected := C . ViewWindowTextColor
 
-procedure TMiniMapConfigFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-var
-  C : TMiniMapController;
+procedure TMiniMapConfigFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        C : TMiniMapController
 
-begin
-  C:=MiniMapController;
-  C.Enabled:=cbEnabled.Checked;
-  C.AlignLeft:=cbAlignLeft.Checked;
-  C.MapWidth:=seWidth.Value;
-  C.InitialViewFontSize:=seInitialFontSize.Value;
-  C.ViewWindowColor:=cbViewWindow.Selected;
-  C.ViewWindowTextColor:=cbViewText.Selected;
-  C.SaveConfig;
-  C.ReconfigurePanels;
-end;
+    C := MiniMapController
+    C . Enabled := cbEnabled . Checked
+    C . AlignLeft := cbAlignLeft . Checked
+    C . MapWidth := seWidth . Value
+    C . InitialViewFontSize := seInitialFontSize . Value
+    C . ViewWindowColor := cbViewWindow . Selected
+    C . ViewWindowTextColor := cbViewText . Selected
+    C . SaveConfig
+    C . ReconfigurePanels
 
-class function TMiniMapConfigFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result:=IDEEditorGroups.GetByIndex(GroupEditor)^.GroupClass;
-end;
+class function TMiniMapConfigFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := IDEEditorGroups . GetByIndex ( GroupEditor ) ^ . GroupClass
 
 end.
-

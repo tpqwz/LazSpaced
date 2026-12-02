@@ -30,31 +30,21 @@
   Abstract:
     Base types for IDE communication.
 }
-unit IDEDefs;
+unit IDEDefs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Menus;
+uses Classes , SysUtils , Menus
 
 type
-  TIDEFileStateFlag = (
-    ifsFileNotFound,
-    ifsPartOfProject,
-    ifsOpenInEditor,
-    ifsReadOnly,
-    ifsHasForm,
-    ifsFormOpen,
-    ifsModified
-    );
-  TIDEFileStateFlags = set of TIDEFileStateFlag;
-  
-  TGetIDEFileStateEvent = procedure(Sender: TObject; const Filename: string;
-    NeededFlags: TIDEFileStateFlags; out ResultFlags: TIDEFileStateFlags) of object;
+    TIDEFileStateFlag = ( ifsFileNotFound , ifsPartOfProject , ifsOpenInEditor , ifsReadOnly , ifsHasForm , ifsFormOpen , ifsModified )
+    TIDEFileStateFlags = set of TIDEFileStateFlag
+
+    TGetIDEFileStateEvent = procedure ( Sender : TObject ; const Filename : string ; NeededFlags : TIDEFileStateFlags ; out ResultFlags : TIDEFileStateFlags ) of object
 
 implementation
 
 end.
-

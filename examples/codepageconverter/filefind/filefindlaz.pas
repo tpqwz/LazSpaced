@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit filefindlaz;
+unit filefindlaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  FileFind, LazarusPackageIntf;
+uses FileFind , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('FileFind', @FileFind.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'FileFind' , @ FileFind . Register )
 
 initialization
-  RegisterPackage('filefindlaz', @Register);
+RegisterPackage ( 'filefindlaz' , @ Register )
 end.

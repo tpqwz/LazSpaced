@@ -1,8 +1,8 @@
-unit PascalScript_Core_Ext_Reg;
+unit PascalScript_Core_Ext_Reg
 
 {----------------------------------------------------------------------------}
 { RemObjects Pascal Script                                                   }
-{                                                                            } 
+{                                                                            }
 { compiler: Delphi 2 and up, Kylix 3 and up                                  }
 { platform: Win32, Linux                                                     }
 {                                                                            }
@@ -14,17 +14,13 @@ unit PascalScript_Core_Ext_Reg;
 
 interface
 
-procedure Register;
+procedure Register
 
 implementation
 
-uses
-  Classes,
-  uPSComponentExt;
+uses Classes , uPSComponentExt
 
-procedure Register;
-begin
-  RegisterComponents('RemObjects Pascal Script',[TPSScriptExtension]);
-end;
+procedure Register:
+    RegisterComponents ( 'RemObjects Pascal Script' , [ TPSScriptExtension ] )
 
 end.

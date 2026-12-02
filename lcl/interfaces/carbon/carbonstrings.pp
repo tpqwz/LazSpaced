@@ -9,92 +9,87 @@
   for details about the license.
  *****************************************************************************
 }
-unit CarbonStrings;
+unit CarbonStrings
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 // defines
 {$I carbondefines.inc}
 
-uses
-  // rtl+ftl
-  Classes, SysUtils,
-  // LCL
-  LCLProc, LCLType, Graphics, Controls, StdCtrls,
-  // LazUtils
-  TextStrings, LazStringUtils,
-  // LCL Carbon
-  CarbonEdits, CarbonListViews;
+// rtl+ftl
+// LCL
+// LazUtils
+// LCL Carbon
+uses Classes , SysUtils , LCLProc , LCLType , Graphics , Controls , StdCtrls , TextStrings , LazStringUtils , CarbonEdits , CarbonListViews
 
 type
-  { TCarbonComboBoxStrings }
+    { TCarbonComboBoxStrings }
 
-  TCarbonComboBoxStrings = class(TStringList)
-  private
-    FOwner: TCarbonComboBox;  // Carbon combo box control owning strings
-  protected
-    procedure Put(Index: Integer; const S: string); override;
-    procedure InsertItem(Index: Integer; const S: string; O: TObject); override;
-  public
-    constructor Create(AOwner: TCarbonComboBox);
-    destructor Destroy; override;
-    procedure Clear; override;
-    procedure Delete(Index: Integer); override;
-    procedure Sort; override;
-  public
-    property Owner: TCarbonComboBox read FOwner;
-  end;
-  
-  { TCarbonListBoxStrings }
+    TCarbonComboBoxStrings = class ( TStringList ):
+        private
+        FOwner : TCarbonComboBox
+        // Carbon combo box control owning strings
+        protected
+        procedure Put ( Index : Integer ; const S : string ); override;
+        procedure InsertItem ( Index : Integer ; const S : string ; O : TObject ); override;
+        public
+        constructor Create ( AOwner : TCarbonComboBox )
+        destructor Destroy; override;
+        procedure Clear; override;
+        procedure Delete ( Index : Integer ); override;
+        procedure Sort; override;
+        public
+        property Owner : TCarbonComboBox read FOwner
 
-  TCarbonListBoxStrings = class(TStringList)
-  private
-    FOwner: TCarbonListBox;  // Carbon list box control owning strings
-    FWinControl: TWinControl;
-  protected
-    procedure Put(Index: Integer; const S: string); override;
-    procedure InsertItem(Index: Integer; const S: string; O: TObject); override;
-  public
-    constructor Create(AOwner: TCarbonListBox; AWinControl: TWinControl);
-    destructor Destroy; override;
-    procedure Clear; override;
-    procedure Delete(Index: Integer); override;
-    procedure Move(CurIndex, NewIndex: Integer); override;
-    procedure Sort; override;
-    procedure Exchange(Index1, Index2: Integer); override;
-  public
-    property Owner: TCarbonListBox read FOwner;
-  end;
+    { TCarbonListBoxStrings }
 
-  { TCarbonMemoStrings }
+    TCarbonListBoxStrings = class ( TStringList ):
+        private
+        FOwner : TCarbonListBox
+        // Carbon list box control owning strings
+        FWinControl : TWinControl
+        protected
+        procedure Put ( Index : Integer ; const S : string ); override;
+        procedure InsertItem ( Index : Integer ; const S : string ; O : TObject ); override;
+        public
+        constructor Create ( AOwner : TCarbonListBox ; AWinControl : TWinControl )
+        destructor Destroy; override;
+        procedure Clear; override;
+        procedure Delete ( Index : Integer ); override;
+        procedure Move ( CurIndex , NewIndex : Integer ); override;
+        procedure Sort; override;
+        procedure Exchange ( Index1 , Index2 : Integer ); override;
+        public
+        property Owner : TCarbonListBox read FOwner
 
-  TCarbonMemoStrings = class(TCustomMemoStrings)
-  private
-    FOwner: TCarbonMemo;      // Carbon memo control owning strings
-  protected
-    function GetTextStr: string; override;
-    procedure SetTextStr(const Value: string); override;
-    function GetCount: Integer; override;
-    function Get(Index: Integer): string; override;
-  public
-    constructor Create(AOwner: TCarbonMemo);
-    procedure Clear; override;
-    procedure Delete(Index: Integer); override;
-    procedure Insert(Index: Integer; const S: string); override;
-    procedure LoadFromFile(const FileName: string); override;
-    procedure SaveToFile(const FileName: string); override;
-    procedure AddStrings(TheStrings: TStrings); overload; override;
-  public
-    property Owner: TCarbonMemo read FOwner;
-  end;
+    { TCarbonMemoStrings }
 
+    TCarbonMemoStrings = class ( TCustomMemoStrings ):
+        private
+        FOwner : TCarbonMemo
+        // Carbon memo control owning strings
+        protected
+        function GetTextStr : string; override;
+        procedure SetTextStr ( const Value : string ); override;
+        function GetCount : Integer; override;
+        function Get ( Index : Integer ) : string; override;
+        public
+        constructor Create ( AOwner : TCarbonMemo )
+        procedure Clear; override;
+        procedure Delete ( Index : Integer ); override;
+        procedure Insert ( Index : Integer ; const S : string ); override;
+        procedure LoadFromFile ( const FileName : string ); override;
+        procedure SaveToFile ( const FileName : string ); override;
+        procedure AddStrings ( TheStrings : TStrings ); overload; override;
+        public
+        property Owner : TCarbonMemo read FOwner
 
 implementation
 
-uses
-  CarbonProc, CarbonWSCheckLst, CheckLst;
+uses CarbonProc , CarbonWSCheckLst , CheckLst
 
 { TCarbonComboBoxStrings }
 
@@ -105,13 +100,11 @@ uses
 
   Changes the text on line with the specified index
  ------------------------------------------------------------------------------}
-procedure TCarbonComboBoxStrings.Put(Index: Integer; const S: string);
-begin
-  inherited Put(Index, S);
+procedure TCarbonComboBoxStrings . Put ( Index : Integer ; const S : string ):
+    inherited Put ( Index , S )
 
-  FOwner.Remove(Index);
-  FOwner.Insert(Index, S);
-end;
+    FOwner . Remove ( Index )
+    FOwner . Insert ( Index , S )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonComboBoxStrings.InsertItem
@@ -121,13 +114,10 @@ end;
 
   Inserts the text on line with the specified index
  ------------------------------------------------------------------------------}
-procedure TCarbonComboBoxStrings.InsertItem(Index: Integer; const S: string;
-  O: TObject);
-begin
-  inherited InsertItem(Index, S, O);
+procedure TCarbonComboBoxStrings . InsertItem ( Index : Integer ; const S : string ; O : TObject ):
+    inherited InsertItem ( Index , S , O )
 
-  FOwner.Insert(Index, S);
-end;
+    FOwner . Insert ( Index , S )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonComboBoxStrings.Create
@@ -135,35 +125,29 @@ end;
 
   Creates new strings for Carbon combo box items
  ------------------------------------------------------------------------------}
-constructor TCarbonComboBoxStrings.Create(AOwner: TCarbonComboBox);
-begin
-  inherited Create;
-  FOwner := AOwner;
-end;
+constructor TCarbonComboBoxStrings . Create ( AOwner : TCarbonComboBox ):
+    inherited Create
+    FOwner := AOwner
 
-destructor TCarbonComboBoxStrings.Destroy;
-begin
-  FOwner := nil;
-  inherited Destroy;
-end;
+destructor TCarbonComboBoxStrings . Destroy:
+    FOwner := nil
+    inherited Destroy
 
 {------------------------------------------------------------------------------
   Method:  TCarbonComboBoxStrings.Clear
 
   Clears strings
  ------------------------------------------------------------------------------}
-procedure TCarbonComboBoxStrings.Clear;
-var
-  I: Integer;
-  C: Integer;
-begin
-  if Assigned(FOwner) then
-    C := Count;
-  inherited Clear;
-  if Assigned(FOwner) then
-    for I := C - 1 downto 0 do
-      FOwner.Remove(I);
-end;
+procedure TCarbonComboBoxStrings . Clear:
+    var
+        I : Integer
+        C : Integer
+    if Assigned ( FOwner ) then:
+        C := Count
+    inherited Clear
+    if Assigned ( FOwner ) then:
+        for I := C - 1 downto 0 do:
+            FOwner . Remove ( I )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonComboBoxStrings.Delete
@@ -171,30 +155,24 @@ end;
 
   Deletes line with the specified index from strings
  ------------------------------------------------------------------------------}
-procedure TCarbonComboBoxStrings.Delete(Index: Integer);
-begin
-  inherited Delete(Index);
-  
-  FOwner.Remove(Index);
-end;
+procedure TCarbonComboBoxStrings . Delete ( Index : Integer ):
+    inherited Delete ( Index )
+
+    FOwner . Remove ( Index )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonComboBoxStrings.Sort
 
   Sorts the strings
  ------------------------------------------------------------------------------}
-procedure TCarbonComboBoxStrings.Sort;
-var
-  I: Integer;
-begin
-  inherited Sort;
-  
-  for I := 0 to Count - 1 do
-  begin
-    FOwner.Remove(I);
-    FOwner.Insert(I, Strings[I]);
-  end;
-end;
+procedure TCarbonComboBoxStrings . Sort:
+    var
+        I : Integer
+    inherited Sort
+
+    for I := 0 to Count - 1 do:
+        FOwner . Remove ( I )
+        FOwner . Insert ( I , Strings [ I ] )
 
 { TCarbonListBoxStrings }
 
@@ -205,12 +183,10 @@ end;
 
   Changes the text on line with the specified index
  ------------------------------------------------------------------------------}
-procedure TCarbonListBoxStrings.Put(Index: Integer; const S: string);
-begin
-  inherited Put(Index, S);
+procedure TCarbonListBoxStrings . Put ( Index : Integer ; const S : string ):
+    inherited Put ( Index , S )
 
-  FOwner.UpdateItem(Index);
-end;
+    FOwner . UpdateItem ( Index )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonListBoxStrings.InsertItem
@@ -220,13 +196,10 @@ end;
 
   Inserts the text on line with the specified index
  ------------------------------------------------------------------------------}
-procedure TCarbonListBoxStrings.InsertItem(Index: Integer; const S: string;
-  O: TObject);
-begin
-  inherited InsertItem(Index, S, O);
+procedure TCarbonListBoxStrings . InsertItem ( Index : Integer ; const S : string ; O : TObject ):
+    inherited InsertItem ( Index , S , O )
 
-  FOwner.InsertItem(Index);
-end;
+    FOwner . InsertItem ( Index )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonListBoxStrings.Create
@@ -234,30 +207,24 @@ end;
 
   Creates new strings for Carbon list box items
  ------------------------------------------------------------------------------}
-constructor TCarbonListBoxStrings.Create(AOwner: TCarbonListBox; AWinControl: TWinControl);
-begin
-  inherited Create;
-  FOwner := AOwner;
-  FWinControl := AWinControl;
-end;
+constructor TCarbonListBoxStrings . Create ( AOwner : TCarbonListBox ; AWinControl : TWinControl ):
+    inherited Create
+    FOwner := AOwner
+    FWinControl := AWinControl
 
-destructor TCarbonListBoxStrings.Destroy;
-begin
-  FOwner := nil;
-  inherited Destroy;
-end;
+destructor TCarbonListBoxStrings . Destroy:
+    FOwner := nil
+    inherited Destroy
 
 {------------------------------------------------------------------------------
   Method:  TCarbonListBoxStrings.Clear
 
   Clears strings
  ------------------------------------------------------------------------------}
-procedure TCarbonListBoxStrings.Clear;
-begin
-  inherited Clear;
-  if Assigned(FOwner) then
-    FOwner.ClearItems;
-end;
+procedure TCarbonListBoxStrings . Clear:
+    inherited Clear
+    if Assigned ( FOwner ) then:
+        FOwner . ClearItems
 
 {------------------------------------------------------------------------------
   Method:  TCarbonListBoxStrings.Delete
@@ -265,48 +232,37 @@ end;
 
   Deletes line with the specified index from strings
  ------------------------------------------------------------------------------}
-procedure TCarbonListBoxStrings.Delete(Index: Integer);
-begin
-  inherited Delete(Index);
+procedure TCarbonListBoxStrings . Delete ( Index : Integer ):
+    inherited Delete ( Index )
 
-  FOwner.DeleteItem(Index);
-end;
+    FOwner . DeleteItem ( Index )
 
-procedure TCarbonListBoxStrings.Move(CurIndex, NewIndex: Integer);
-var
-  AState: TCheckBoxState;
-begin
-  if FWinControl is TCustomCheckListBox then
-    AState := TCarbonWSCustomCheckListBox.GetState(TCustomCheckListBox(FWinControl), CurIndex);
+procedure TCarbonListBoxStrings . Move ( CurIndex , NewIndex : Integer ):
+    var
+        AState : TCheckBoxState
+    if FWinControl is TCustomCheckListBox then:
+        AState := TCarbonWSCustomCheckListBox . GetState ( TCustomCheckListBox ( FWinControl ) , CurIndex )
 
-  inherited Move(CurIndex, NewIndex);
+    inherited Move ( CurIndex , NewIndex )
 
-  if FWinControl is TCustomCheckListBox then
-    TCarbonWSCustomCheckListBox.SetState(TCustomCheckListBox(FWinControl), NewIndex, AState);
-
-end;
+    if FWinControl is TCustomCheckListBox then:
+        TCarbonWSCustomCheckListBox . SetState ( TCustomCheckListBox ( FWinControl ) , NewIndex , AState )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonListBoxStrings.Sort
 
   Sorts the strings
  ------------------------------------------------------------------------------}
-procedure TCarbonListBoxStrings.Sort;
-begin
-  inherited Sort;
+procedure TCarbonListBoxStrings . Sort:
+    inherited Sort
 
-  FOwner.UpdateItems;
-end;
+    FOwner . UpdateItems
 
-procedure TCarbonListBoxStrings.Exchange(Index1, Index2: Integer);
-begin
-  inherited Exchange(Index1, Index2);
-  if Assigned(FOwner) then
-  begin
-    FOwner.UpdateItem(Index1);
-    FOwner.UpdateItem(Index2);
-  end;
-end;
+procedure TCarbonListBoxStrings . Exchange ( Index1 , Index2 : Integer ):
+    inherited Exchange ( Index1 , Index2 )
+    if Assigned ( FOwner ) then:
+        FOwner . UpdateItem ( Index1 )
+        FOwner . UpdateItem ( Index2 )
 
 { TCarbonMemoStrings }
 
@@ -314,37 +270,29 @@ end;
   Method:  TCarbonMemoStrings.GetTextStr
   Returns: Text of Carbon strings
  ------------------------------------------------------------------------------}
-function TCarbonMemoStrings.GetTextStr: string;
-begin
-  FOwner.GetText(Result{%H-});
-end;
+function TCarbonMemoStrings . GetTextStr : string:
+    FOwner . GetText ( Result {%H-} )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonMemoStrings.SetTextStr
  ------------------------------------------------------------------------------}
-procedure TCarbonMemoStrings.SetTextStr(const Value: string);
-begin
-  FOwner.SetText(Value);
-end;
+procedure TCarbonMemoStrings . SetTextStr ( const Value : string ):
+    FOwner . SetText ( Value )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonMemoStrings.GetCount
   Returns: Number of lines
  ------------------------------------------------------------------------------}
-function TCarbonMemoStrings.GetCount: Integer;
-begin
-  Result := FOwner.GetLineCount;
-end;
+function TCarbonMemoStrings . GetCount : Integer:
+    Result := FOwner . GetLineCount
 
 {------------------------------------------------------------------------------
   Method:  TCarbonMemoStrings.Get
   Params:  Index - Line index
   Returns: Text on line with the specified index
  ------------------------------------------------------------------------------}
-function TCarbonMemoStrings.Get(Index: Integer): string;
-begin
-  Result := FOwner.GetLine(Index);
-end;
+function TCarbonMemoStrings . Get ( Index : Integer ) : string:
+    Result := FOwner . GetLine ( Index )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonMemoStrings.Create
@@ -352,20 +300,16 @@ end;
 
   Creates new strings for Carbon memo strings
  ------------------------------------------------------------------------------}
-constructor TCarbonMemoStrings.Create(AOwner: TCarbonMemo);
-begin
-  FOwner := AOwner;
-end;
+constructor TCarbonMemoStrings . Create ( AOwner : TCarbonMemo ):
+    FOwner := AOwner
 
 {------------------------------------------------------------------------------
   Method:  TCarbonMemoStrings.Clear
 
   Clears strings
  ------------------------------------------------------------------------------}
-procedure TCarbonMemoStrings.Clear;
-begin
-  SetTextStr('');
-end;
+procedure TCarbonMemoStrings . Clear:
+    SetTextStr ( '' )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonMemoStrings.Delete
@@ -373,10 +317,8 @@ end;
 
   Deletes line with the specified index from strings
  ------------------------------------------------------------------------------}
-procedure TCarbonMemoStrings.Delete(Index: Integer);
-begin
-  FOwner.DeleteLine(Index);
-end;
+procedure TCarbonMemoStrings . Delete ( Index : Integer ):
+    FOwner . DeleteLine ( Index )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonMemoStrings.Insert
@@ -385,46 +327,34 @@ end;
 
   Inserts the text on line with the specified index
  ------------------------------------------------------------------------------}
-procedure TCarbonMemoStrings.Insert(Index: Integer; const S: string);
-begin
-  FOwner.InsertLine(Index, S);
-end;
+procedure TCarbonMemoStrings . Insert ( Index : Integer ; const S : string ):
+    FOwner . InsertLine ( Index , S )
 
-procedure TCarbonMemoStrings.LoadFromFile(const FileName: string);
-var
-  TheStream: TFileStream;
-begin
-  TheStream:=TFileStream.Create(FileName,fmOpenRead or fmShareDenyWrite);
-  try
-    LoadFromStream(TheStream);
-  finally
-    TheStream.Free;
-  end;
-end;
+procedure TCarbonMemoStrings . LoadFromFile ( const FileName : string ):
+    var
+        TheStream : TFileStream
+    TheStream := TFileStream . Create ( FileName , fmOpenRead or fmShareDenyWrite )
+    try:
+        LoadFromStream ( TheStream )
+    finally:
+        TheStream . Free
 
-procedure TCarbonMemoStrings.SaveToFile(const FileName: string);
-var
-  TheStream: TFileStream;
-begin
-  TheStream:=TFileStream.Create(FileName,fmCreate);
-  try
-    SaveToStream(TheStream);
-  finally
-    TheStream.Free;
-  end;
-end;
+procedure TCarbonMemoStrings . SaveToFile ( const FileName : string ):
+    var
+        TheStream : TFileStream
+    TheStream := TFileStream . Create ( FileName , fmCreate )
+    try:
+        SaveToStream ( TheStream )
+    finally:
+        TheStream . Free
 
-procedure TCarbonMemoStrings.AddStrings(TheStrings: TStrings);
-begin
-  BeginUpdate;
-  try
-    // don't need to copy Objects, VCL does not support them neither
-    // preserve the last line ending
-    Text:=LineBreaksToSystemLineBreaks(TheStrings.Text);
-  finally
-    EndUpdate;
-  end;
-end;
-
+procedure TCarbonMemoStrings . AddStrings ( TheStrings : TStrings ):
+    BeginUpdate
+    try:
+        // don't need to copy Objects, VCL does not support them neither
+        // preserve the last line ending
+        Text := LineBreaksToSystemLineBreaks ( TheStrings . Text )
+    finally:
+        EndUpdate
 
 end.

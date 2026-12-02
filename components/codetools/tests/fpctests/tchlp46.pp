@@ -1,46 +1,38 @@
 { test that helpers can access the methods of the parent helper using
   "inherited" }
-program tchlp46;
+program tchlp46:
 
-{$ifdef fpc}
-  {$mode delphi}
-{$endif}
-{$apptype console}
+    {$ifdef fpc}
+    {$mode delphi}
+    {$endif}
+    {$apptype console}
 
-type
-  TTest = class
+    type
+        TTest = class:
 
-  end;
+        TTestHelper = class helper for TTest:
+            function Test ( aRecurse : Boolean ) : Integer
 
-  TTestHelper = class helper for TTest
-    function Test(aRecurse: Boolean): Integer;
-  end;
+        TTestHelperSub = class helper ( TTestHelper ) for TTest:
+            function Test ( aRecurse : Boolean ) : Integer
 
-  TTestHelperSub = class helper(TTestHelper) for TTest
-    function Test(aRecurse: Boolean): Integer;
-  end;
+    function TTestHelper . Test ( aRecurse : Boolean ) : Integer:
+        Result := 1
 
-function TTestHelper.Test(aRecurse: Boolean): Integer;
-begin
-  Result := 1;
-end;
+    function TTestHelperSub . Test ( aRecurse : Boolean ) : Integer:
+        if aRecurse then:
+            {declaration:TTestHelper.Test}
+            Result := inherited Test ( False )
+        else:
+            Result := 2
 
-function TTestHelperSub.Test(aRecurse: Boolean): Integer;
-begin
-  if aRecurse then
-    Result := inherited Test{declaration:TTestHelper.Test}(False)
-  else
-    Result := 2;
-end;
-
-var
-  t: TTest;
-  res: Integer;
-begin
-  t := TTest.Create;
-  res := t.Test{declaration:TTestHelperSub.test}(True);
-  Writeln('t.Test: ', res);
-  if res <> 1 then
-    Halt(1);
-  Writeln('ok');
-end.
+    var
+        t : TTest
+        res : Integer
+    t := TTest . Create
+    {declaration:TTestHelperSub.test}
+    res := t . Test ( True )
+    Writeln ( 't.Test: ' , res )
+    if res <> 1 then:
+        Halt ( 1 )
+    Writeln ( 'ok' )

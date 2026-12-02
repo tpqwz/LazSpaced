@@ -1,14 +1,11 @@
-program addrbook;
+program addrbook:
 
-uses
-  Forms,
-  frmmain in 'frmmain.pas' {MainForm};
+    {MainForm}
+    uses Forms , frmmain in 'frmmain.pas'
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.Title := 'Address Book';
-  Application.CreateForm(TMainForm, MainForm);
-  Application.Run;
-end.
+    Application . Initialize
+    Application . Title := 'Address Book'
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . Run

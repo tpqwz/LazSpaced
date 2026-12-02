@@ -4,1493 +4,1117 @@
 // Milan Marusinec alias Milano (c) 2006 - 2008
 // Note: Press F1 key on run to see more info about this demo
 //
-program find_compilers_win ;
-{$mode Delphi}
+program find_compilers_win:
+    {$mode Delphi}
 
-uses
- SysUtils ,Windows ,
+    uses SysUtils , Windows , agg_basics , agg_platform_support , agg_color , agg_pixfmt , agg_pixfmt_rgb , agg_ctrl , agg_cbox_ctrl , agg_rbox_ctrl , agg_rendering_buffer , agg_renderer_base , agg_renderer_scanline , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_u , agg_render_scanlines , agg_gsv_text , agg_conv_stroke , file_utils_
 
- agg_basics ,
- agg_platform_support ,
+    {$I agg_mode.inc }
+    {$I- }
+    type
+        src_key = record:
+            key , val : string [ 99 ]
 
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
+    const
+        flip_y = true
 
- agg_ctrl ,
- agg_cbox_ctrl ,
- agg_rbox_ctrl ,
+        g_appl = 'AggPas'
+        g_full = 'AggPas 2.4 RM3 vector graphics library'
 
- agg_rendering_buffer ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_u ,
- agg_render_scanlines ,
+        g_agg_paths = 'src;src\ctrl;src\platform\win;src\util;src\svg;gpc;expat-wrap'
+        g_inc_paths = 'src'
+        g_out_paths = '_debug'
 
- agg_gsv_text ,
- agg_conv_stroke ,
- file_utils_ ;
+        g_delphi_config = '-CG -B -H- -W-'
+        g_fpc_config = '-Mdelphi -Twin32 -WG -Sg -Se3 -CX -XX -Xs -B -Op3 -v0i'
 
-{$I agg_mode.inc }
-{$I- }
-type
- src_key = record
-   key ,
-   val : string[99 ];
+        g_max = 20
+        g_max_demos = 100
 
-  end;
+        key_max = 99
 
-const
- flip_y = true;
+    var
+        g_lock , g_image : boolean
 
- g_appl = 'AggPas';
- g_full = 'AggPas 2.4 RM3 vector graphics library';
+        g_found , g_num_demos : unsigned
 
- g_agg_paths = 'src;src\ctrl;src\platform\win;src\util;src\svg;gpc;expat-wrap';
- g_inc_paths = 'src';
- g_out_paths = '_debug';
+        g_search_results : array [ 0 .. g_max - 1 ] of shortstring
 
- g_delphi_config = '-CG -B -H- -W-';
- g_fpc_config    = '-Mdelphi -Twin32 -WG -Sg -Se3 -CX -XX -Xs -B -Op3 -v0i';
+        g_demos : array [ 0 .. g_max_demos - 1 ] of string [ 99 ]
 
- g_max       = 20;
- g_max_demos = 100;
+        key_array : array [ 0 .. key_max - 1 ] of src_key
+        key_count , key_lastx : unsigned
+        key_scanx : shortstring
 
- key_max  = 99;
+    type
+        the_application_ptr = ^ the_application
 
-var
- g_lock  ,g_image : boolean;
+        dialog_ptr = ^ dialog
 
- g_found ,g_num_demos : unsigned;
+        func_action = function ( appl : the_application_ptr ; sender : dialog_ptr ) : boolean
 
- g_search_results : array[0..g_max - 1 ] of shortstring;
+        user_action_ptr = ^ user_action
+        user_action = record:
+            func : func_action
+            ctrl : rbox_ctrl
 
- g_demos : array[0..g_max_demos - 1 ] of string[99 ];
+        user_choice = record:
+            ctrl : cbox_ctrl
+            attr : shortstring
 
- key_array : array[0..key_max - 1 ] of src_key;
- key_count ,
- key_lastx : unsigned;
- key_scanx : shortstring;
+        dlg_status_e = ( ds_none , ds_define , ds_ready , ds_waiting_input , ds_running )
 
-type
- the_application_ptr = ^the_application;
+        dialog = object:
+            m_appl : the_application_ptr
+            m_info : PChar
+            m_text : char_ptr
+            m_tx_x , m_tx_y : double
+            m_aloc , m_size : unsigned
+            m_clri , m_clrt : aggclr
 
- dialog_ptr = ^dialog;
+            m_status : dlg_status_e
 
- func_action = function(appl : the_application_ptr; sender : dialog_ptr ) : boolean;
+            m_actions : array [ 0 .. 4 ] of user_action
+            m_choices : array [ 0 .. 25 ] of user_choice
 
- user_action_ptr = ^user_action;
- user_action = record
-   func : func_action;
-   ctrl : rbox_ctrl;
+            m_num_actions , m_num_choices : unsigned
 
-  end;
+            m_cur_action : user_action_ptr
 
- user_choice = record
-   ctrl : cbox_ctrl;
-   attr : shortstring;
+            m_waiting : func_action
 
-  end;
+            constructor Construct ( appl : the_application_ptr ; info : PChar ; clr : aggclr_ptr = NIL )
+            destructor Destruct
 
- dlg_status_e = (ds_none ,ds_define ,ds_ready ,ds_waiting_input ,ds_running );
+            procedure set_waiting ( act : func_action )
 
- dialog = object
-   m_appl : the_application_ptr;
-   m_info : PChar;
-   m_text : char_ptr;
-   m_tx_x ,
-   m_tx_y : double;
-   m_aloc ,
-   m_size : unsigned;
-   m_clri ,
-   m_clrt : aggclr;
+            procedure add_action ( name : PChar ; act : func_action ; x1 , y1 , x2 , y2 : double )
+            procedure add_choice ( name , attr : PChar ; x , y : double ; status : boolean = false )
 
-   m_status : dlg_status_e;
+            procedure change_text ( text : PChar ; x , y : double ; clr : aggclr_ptr = NIL )
+            procedure append_text ( text : PChar )
 
-   m_actions : array[0..4 ] of user_action;
-   m_choices : array[0..25 ] of user_choice;
+            function add_controls : boolean
+            procedure set_next_status ( status : dlg_status_e = ds_none )
 
-   m_num_actions ,
-   m_num_choices : unsigned;
+            function find_cur_action : boolean
+            function call_cur_action : boolean
+            procedure call_waiting
 
-   m_cur_action : user_action_ptr;
+        the_application = object ( platform_support ):
+            m_dlg_welcome , m_dlg_set_drives , m_dlg_searching , m_dlg_not_found , m_dlg_found_some : dialog
 
-   m_waiting : func_action;
+            m_cur_dlg : dialog_ptr
 
-   constructor Construct(appl : the_application_ptr; info : PChar; clr : aggclr_ptr = NIL );
-   destructor  Destruct;
+            m_ras : rasterizer_scanline_aa
+            m_sl : scanline_u8
 
-   procedure set_waiting(act : func_action );
+            m_Thread : THandle
+            m_ApplID : LongWord
+            m_DoQuit : boolean
+            m_ShLast , m_DoShow : shortstring
 
-   procedure add_action(name : PChar; act : func_action; x1 ,y1 ,x2 ,y2 : double );
-   procedure add_choice(name ,attr : PChar; x ,y : double; status : boolean = false );
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-   procedure change_text(text : PChar; x ,y : double; clr : aggclr_ptr = NIL );
-   procedure append_text(text : PChar );
+            procedure draw_text ( x , y : double ; msg : PChar ; clr : aggclr_ptr = NIL )
 
-   function  add_controls : boolean;
-   procedure set_next_status(status : dlg_status_e = ds_none );
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_ctrl_change; virtual;
+            procedure on_idle; virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
-   function  find_cur_action : boolean;
-   function  call_cur_action : boolean;
-   procedure call_waiting;
+        { NEXTKEY }
+    function NextKey ( var val : shortstring ) : boolean:
+        result := false
 
-  end;
+        while key_lastx < key_count do:
+            inc ( key_lastx )
 
- the_application = object(platform_support )
-   m_dlg_welcome    ,
-   m_dlg_set_drives ,
-   m_dlg_searching  ,
-   m_dlg_not_found  ,
-   m_dlg_found_some : dialog;
+            if cmp_str ( key_array [ key_lastx - 1 ] . key ) = key_scanx then:
+                val := key_array [ key_lastx - 1 ] . val
 
-   m_cur_dlg : dialog_ptr;
+                result := true
 
-   m_ras : rasterizer_scanline_aa;
-   m_sl  : scanline_u8;
+                break
 
-   m_Thread : THandle;
-   m_ApplID : LongWord;
-   m_DoQuit : boolean;
-   m_ShLast ,
-   m_DoShow : shortstring;
+    { FIRSTKEY }
+    function FirstKey ( key : shortstring ; var val : shortstring ) : boolean:
+        key_lastx := 0
+        key_scanx := cmp_str ( key )
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+        result := NextKey ( val )
 
-   procedure draw_text(x ,y : double; msg : PChar; clr : aggclr_ptr = NIL );
+    { LOADKEYS }
+    procedure LoadKeys ( buff : char_ptr ; size : int ):
+        type
+            e_scan = ( expect_lp , load_key , load_val , next_ln , expect_crlf )
 
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
+        var
+            scan : e_scan
+            key , val : shortstring
 
-   procedure on_ctrl_change; virtual;
-   procedure on_idle; virtual;
+        procedure add_key:
+            if key_count < key_max then:
+                key_array [ key_count ] . key := key
+                key_array [ key_count ] . val := val
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+                inc ( key_count )
 
-  end;
+            key := ''
+            val := ''
 
-{ NEXTKEY }
-function NextKey(var val : shortstring ) : boolean;
-begin
- result:=false;
+        key_count := 0
 
- while key_lastx < key_count do
-  begin
-   inc(key_lastx );
+        scan := expect_lp
+        key := ''
+        val := ''
 
-   if cmp_str(key_array[key_lastx - 1 ].key ) = key_scanx then
-    begin
-     val:=key_array[key_lastx - 1 ].val;
+        while size > 0 do:
+            case scan of:
+                expect_lp:
+                    case buff ^ of:
+                        '{':
+                            scan := load_key
 
-     result:=true;
+                        else:
+                            break
 
-     break;
+                load_key:
+                    case buff ^ of:
+                        #13 , #10:
+                            break
 
-    end;
+                        ':':
+                            scan := load_val
 
-  end;
+                        '}':
+                            add_key
 
-end;
+                            scan := next_ln
 
-{ FIRSTKEY }
-function FirstKey(key : shortstring; var val : shortstring ) : boolean;
-begin
- key_lastx:=0;
- key_scanx:=cmp_str(key );
+                        else:
+                            key := key + buff ^
 
- result:=NextKey(val );
+                load_val:
+                    case buff ^ of:
+                        #13 , #10:
+                            break
 
-end;
+                        '}':
+                            add_key
 
-{ LOADKEYS }
-procedure LoadKeys(buff : char_ptr; size : int );
-type
- e_scan = (expect_lp ,load_key ,load_val ,next_ln ,expect_crlf );
+                            scan := next_ln
 
-var
- scan : e_scan;
- key  ,
- val  : shortstring;
+                        else:
+                            val := val + buff ^
 
-procedure add_key;
-begin
- if key_count < key_max then
-  begin
-   key_array[key_count ].key:=key;
-   key_array[key_count ].val:=val;
+                next_ln:
+                    case buff ^ of:
+                        #13 , #10:
+                            scan := expect_crlf
 
-   inc(key_count );
+                        ' ':
+                        else:
+                            break
 
-  end;
+                expect_crlf:
+                    case buff ^ of:
+                        '{':
+                            scan := load_key
 
- key:='';
- val:='';
+                        #13 , #10:
+                        else:
+                            break
 
-end;
+            dec ( size )
+            inc ( ptrcomp ( buff ) )
 
-begin
- key_count:=0;
+    { CONSTRUCT }
+    constructor dialog . Construct:
+        m_clri . ConstrDbl ( 0 , 0 , 0 )
+        m_clrt . ConstrDbl ( 0 , 0 , 0 )
 
- scan:=expect_lp;
- key :='';
- val :='';
+        m_appl := appl
+        m_info := info
+        m_text := NIL
+        m_tx_x := 0
+        m_tx_y := 0
+        m_aloc := 0
+        m_size := 0
 
- while size > 0 do
-  begin
-   case scan of
-    expect_lp :
-     case buff^ of
-      '{' :
-	   scan:=load_key;
+        if clr <> NIL then:
+            m_clri := clr ^
 
-      else
-       break;
+        m_status := ds_define
 
-     end;
+        m_num_actions := 0
+        m_num_choices := 0
 
-    load_key :
-     case buff^ of
-      #13 ,#10 :
-       break;
+        m_cur_action := NIL
+        m_waiting := NIL
 
-      ':' :
-       scan:=load_val;
+    { DESTRUCT }
+    destructor dialog . Destruct:
+        var
+            i : unsigned
 
-      '}' :
-       begin
-        add_key;
+        if m_text <> NIL then:
+            agg_freemem ( pointer ( m_text ) , m_aloc )
 
-    	scan:=next_ln;
+        if m_num_actions > 0 then:
+            for i := 0 to m_num_actions - 1 do:
+                m_actions [ i ] . ctrl . Destruct
 
-       end;
+        if m_num_choices > 0 then:
+            for i := 0 to m_num_choices - 1 do:
+                m_choices [ i ] . ctrl . Destruct
 
-      else
-       key:=key + buff^;
+    { SET_WAITING }
+    procedure dialog . set_waiting:
+        m_waiting := @ act
 
-     end;
+    { ADD_ACTION }
+    procedure dialog . add_action:
+        case m_status of:
+            ds_define , ds_ready:
+                if m_num_actions < 5 then:
+                    m_actions [ m_num_actions ] . ctrl . Construct ( x1 , y1 , x2 , y2 , not flip_y )
+                    m_actions [ m_num_actions ] . ctrl . add_item ( name )
 
-    load_val :
-     case buff^ of
-      #13 ,#10 :
-       break;
+                    m_actions [ m_num_actions ] . func := @ act
 
-      '}' :
-       begin
-        add_key;
+                    inc ( m_num_actions )
 
-     	scan:=next_ln;
+                    set_next_status ( ds_ready )
 
-       end;
+    { ADD_CHOICE }
+    procedure dialog . add_choice:
+        case m_status of:
+            ds_define , ds_ready:
+                if m_num_choices < 26 then:
+                    m_choices [ m_num_choices ] . ctrl . Construct ( x , y , name , not flip_y )
+                    m_choices [ m_num_choices ] . ctrl . status_ ( status )
 
-      else
-       val:=val + buff^;
+                    m_choices [ m_num_choices ] . attr := StrPas ( attr ) + #0
 
-     end;
+                    inc ( m_num_choices )
 
-    next_ln :
-     case buff^ of
-      #13 ,#10 :
-       scan:=expect_crlf;
+    { CHANGE_TEXT }
+    procedure dialog . change_text:
+        if StrLen ( text ) + 1 > m_aloc then:
+            agg_freemem ( pointer ( m_text ) , m_aloc )
 
-      ' ' :
-      else
-       break;
+            m_aloc := StrLen ( text ) + 1
 
-     end;
+            agg_getmem ( pointer ( m_text ) , m_aloc )
 
-    expect_crlf :
-     case buff^ of
-      '{' :
-       scan:=load_key;
+        move ( text [ 0 ] , m_text ^ , StrLen ( text ) + 1 )
 
-      #13 ,#10 :
-      else
-       break;
+        m_size := StrLen ( text )
+        m_tx_x := x
+        m_tx_y := y
 
-     end;
+        if clr <> NIL then:
+            m_clrt := clr ^
 
-   end;
+    { APPEND_TEXT }
+    procedure dialog . append_text:
+        var
+            new_text : char_ptr
+            new_aloc : unsigned
 
-   dec(size );
-   inc(ptrcomp(buff ) );
+        if StrLen ( text ) + m_size + 1 > m_aloc then:
+            new_aloc := StrLen ( text ) + m_size + 1
 
-  end;
+            agg_getmem ( pointer ( new_text ) , new_aloc )
 
-end;
+            move ( m_text ^ , new_text ^ , m_size )
 
-{ CONSTRUCT }
-constructor dialog.Construct;
-begin
- m_clri.ConstrDbl(0 ,0 ,0 );
- m_clrt.ConstrDbl(0 ,0 ,0 );
+            agg_freemem ( pointer ( m_text ) , m_aloc )
 
- m_appl:=appl;
- m_info:=info;
- m_text:=NIL;
- m_tx_x:=0;
- m_tx_y:=0;
- m_aloc:=0;
- m_size:=0;
+            m_aloc := new_aloc
+            m_text := new_text
 
- if clr <> NIL then
-  m_clri:=clr^;
+        move ( text [ 0 ] , char_ptr ( ptrcomp ( m_text ) + m_size ) ^ , StrLen ( text ) + 1 )
 
- m_status:=ds_define;
+        inc ( m_size , StrLen ( text ) )
 
- m_num_actions:=0;
- m_num_choices:=0;
+    { ADD_CONTROLS }
+    function dialog . add_controls:
+        var
+            i : unsigned
 
- m_cur_action:=NIL;
- m_waiting   :=NIL;
+        result := false
 
-end;
+        case m_status of:
+            ds_ready:
+                m_appl . m_ctrls . Destruct
+                m_appl . m_ctrls . Construct
 
-{ DESTRUCT }
-destructor dialog.Destruct;
-var
- i : unsigned;
+                if m_num_actions > 0 then:
+                    for i := 0 to m_num_actions - 1 do:
+                        m_appl . add_ctrl ( @ m_actions [ i ] . ctrl )
 
-begin
- if m_text <> NIL then
-  agg_freemem(pointer(m_text ) ,m_aloc );
+                if m_num_choices > 0 then:
+                    for i := 0 to m_num_choices - 1 do:
+                        m_appl . add_ctrl ( @ m_choices [ i ] )
 
- if m_num_actions > 0 then
-  for i:=0 to m_num_actions - 1 do
-   m_actions[i ].ctrl.Destruct;
+                set_next_status
 
- if m_num_choices > 0 then
-  for i:=0 to m_num_choices - 1 do
-   m_choices[i ].ctrl.Destruct;
+                result := true
 
-end;
+    { SET_NEXT_STATUS }
+    procedure dialog . set_next_status:
+        if status <> ds_none then:
+            m_status := status
+        else:
+            case m_status of:
+                ds_define:
+                    m_status := ds_ready
 
-{ SET_WAITING }
-procedure dialog.set_waiting;
-begin
- m_waiting:=@act;
+                ds_ready:
+                    m_status := ds_waiting_input
 
-end;
+                ds_waiting_input:
+                    m_status := ds_running
 
-{ ADD_ACTION }
-procedure dialog.add_action;
-begin
- case m_status of
-  ds_define ,ds_ready :
-   if m_num_actions < 5 then
-    begin
-     m_actions[m_num_actions ].ctrl.Construct(x1 ,y1 ,x2 ,y2 ,not flip_y );
-     m_actions[m_num_actions ].ctrl.add_item (name );
+    { FIND_CUR_ACTION }
+    function dialog . find_cur_action:
+        var
+            i : unsigned
 
-     m_actions[m_num_actions ].func:=@act;
+        result := false
 
-     inc(m_num_actions );
+        case m_status of:
+            ds_waiting_input:
+                if m_num_actions > 0 then:
+                    for i := 0 to m_num_actions - 1 do:
+                        if m_actions [ i ] . ctrl . _cur_item = 0 then:
+                            m_cur_action := @ m_actions [ i ]
 
-     set_next_status(ds_ready );
+                            result := true
 
-    end;
+                            exit
 
- end;
+    { CALL_CUR_ACTION }
+    // result of true means, that this was the last call
+    function dialog . call_cur_action:
+        result := false
 
-end;
+        case m_status of:
+            ds_running:
+                if m_cur_action <> NIL then:
+                    result := m_cur_action . func ( m_appl , @ self )
 
-{ ADD_CHOICE }
-procedure dialog.add_choice;
-begin
- case m_status of
-  ds_define ,ds_ready :
-   if m_num_choices < 26 then
-    begin
-     m_choices[m_num_choices ].ctrl.Construct(x ,y ,name ,not flip_y );
-     m_choices[m_num_choices ].ctrl.status_  (status );
+    { CALL_WAITING }
+    procedure dialog . call_waiting:
+        if @ m_waiting <> NIL then:
+            m_waiting ( m_appl , @ self )
 
-     m_choices[m_num_choices ].attr:=StrPas(attr ) + #0;
+    { create_delphi }
+    procedure create_delphi ( batch_file , comp_path , project : shortstring ):
+        var
+            command : AnsiString
 
-     inc(m_num_choices );
+            suffix , file_path , file_name , file_ext : shortstring
 
-    end;
+            df : text
 
- end;
+        // Compose the units path string
+        spread_name ( comp_path , file_path , file_name , file_ext )
 
-end;
+        command := dir_str ( file_path )
 
-{ CHANGE_TEXT }
-procedure dialog.change_text;
-begin
- if StrLen(text ) + 1 > m_aloc then
-  begin
-   agg_freemem(pointer(m_text ) ,m_aloc );
+        spread_name ( command , file_path , suffix , file_ext )
 
-   m_aloc:=StrLen(text ) + 1;
+        suffix := file_path + 'lib'
 
-   agg_getmem(pointer(m_text ) ,m_aloc );
+        // Compose the command string
+        command := '"' + comp_path + 'dcc32.exe" '
+        command := command + '-U"' + suffix + '";'
+        command := command + g_agg_paths + ' '
+        command := command + '-I' + g_inc_paths + ' '
+        command := command + '-N' + g_out_paths + ' '
+        command := command + g_delphi_config + ' '
+        command := command + project
 
-  end;
+        // Create the file
+        AssignFile ( df , batch_file )
+        rewrite ( df )
+        writeln ( df , command )
+        close ( df )
 
- move(text[0 ] ,m_text^ ,StrLen(text ) + 1 );
+    { create_fpc }
+    procedure create_fpc ( batch_file , comp_path , project : shortstring ):
+        var
+            command : AnsiString
 
- m_size:=StrLen(text );
- m_tx_x:=x;
- m_tx_y:=y;
+            suffix , file_path , file_name , file_ext : shortstring
 
- if clr <> NIL then
-  m_clrt:=clr^;
+            df : text
 
-end;
+        // Compose the units path string
+        spread_name ( comp_path , file_path , file_name , file_ext )
 
-{ APPEND_TEXT }
-procedure dialog.append_text;
-var
- new_text : char_ptr;
- new_aloc : unsigned;
+        command := dir_str ( file_path )
 
-begin
- if StrLen(text ) + m_size + 1 > m_aloc then
-  begin
-   new_aloc:=StrLen(text ) + m_size + 1;
+        spread_name ( command , file_path , suffix , file_ext )
 
-   agg_getmem(pointer(new_text ) ,new_aloc );
+        command := dir_str ( file_path )
 
-   move(m_text^ ,new_text^ ,m_size );
+        spread_name ( command , file_path , file_name , file_ext )
 
-   agg_freemem(pointer(m_text ) ,m_aloc );
+        suffix := file_path + 'units\' + suffix
 
-   m_aloc:=new_aloc;
-   m_text:=new_text;
+        // Compose the command string
+        command := '"' + comp_path + 'ppc386.exe" '
+        command := command + '-FD"' + suffix + '" '
+        command := command + '-Fu' + g_agg_paths + ' '
+        command := command + '-Fi' + g_inc_paths + ' '
+        command := command + '-FU' + g_out_paths + ' '
+        command := command + g_fpc_config + ' '
+        command := command + project
 
-  end;
+        // Create the file
+        AssignFile ( df , batch_file )
+        rewrite ( df )
+        writeln ( df , command )
+        close ( df )
 
- move(text[0 ] ,char_ptr(ptrcomp(m_text ) + m_size )^ ,StrLen(text ) + 1 );
+    { create_batch_files }
+    procedure create_batch_files ( project : shortstring ; var del , fpc : unsigned ):
+        var
+            i , del_cnt , fpc_cnt : unsigned
 
- inc(m_size ,StrLen(text ) );
+            batch , batch_path , comp_path , file_path , comp_name , file_name , file_ext : shortstring
 
-end;
+            df : text
 
-{ ADD_CONTROLS }
-function dialog.add_controls;
-var
- i : unsigned;
+        spread_name ( ParamStr ( 0 ) , batch_path , file_name , file_ext )
 
-begin
- result:=false;
+        del_cnt := 1
+        fpc_cnt := 1
 
- case m_status of
-  ds_ready :
-   begin
-    m_appl.m_ctrls.Destruct;
-    m_appl.m_ctrls.Construct;
+        for i := 0 to g_found - 1 do:
+            spread_name ( g_search_results [ i ] , comp_path , comp_name , file_ext )
+            spread_name ( project , file_path , file_name , file_ext )
 
-    if m_num_actions > 0 then
-     for i:=0 to m_num_actions - 1 do
-      m_appl.add_ctrl(@m_actions[i ].ctrl );
+            if cmp_str ( comp_name ) = cmp_str ( 'dcc32' ) then:
+                // Make batch for Delphi
+                if del_cnt = 1 then:
+                    batch := ''
+                else:
+                    str ( del_cnt , batch )
 
-    if m_num_choices > 0 then
-     for i:=0 to m_num_choices - 1 do
-      m_appl.add_ctrl(@m_choices[i ] );
+                batch := 'delphi' + batch + '-' + file_name
+                batch := fold_name ( batch_path , batch , '*.bat' )
 
-    set_next_status;
+                create_delphi ( batch , comp_path , project )
 
-    result:=true;
+                // Make file
+                if del_cnt = 1 then:
+                    file_ext := ''
+                else:
+                    str ( del_cnt , file_ext )
 
-   end;
+                file_ext := 'delphi' + file_ext + '_make_all'
+                file_name := fold_name ( batch_path , file_ext , '*.bat' )
 
- end;
+                AssignFile ( df , file_name )
 
-end;
+                if del = 0 then:
+                    rewrite ( df )
+                else:
+                    append ( df )
 
-{ SET_NEXT_STATUS }
-procedure dialog.set_next_status;
-begin
- if status <> ds_none then
-  m_status:=status
- else
-  case m_status of
-   ds_define :
-    m_status:=ds_ready;
+                file_ext := 'call "' + batch + '"'
 
-   ds_ready :
-    m_status:=ds_waiting_input;
+                writeln ( df , file_ext )
+                close ( df )
 
-   ds_waiting_input :
-    m_status:=ds_running;
+                inc ( del_cnt )
 
-  end;
+            else:
+                // Make batch for FreePascal
+                if fpc_cnt = 1 then:
+                    batch := ''
+                else:
+                    str ( fpc_cnt , batch )
 
-end;
+                batch := 'fpc' + batch + '-' + file_name
+                batch := fold_name ( batch_path , batch , '*.bat' )
 
-{ FIND_CUR_ACTION }
-function dialog.find_cur_action;
-var
- i : unsigned;
+                create_fpc ( batch , comp_path , project )
 
-begin
- result:=false;
+                // Make file
+                if fpc_cnt = 1 then:
+                    file_ext := ''
+                else:
+                    str ( fpc_cnt , file_ext )
 
- case m_status of
-  ds_waiting_input :
-   if m_num_actions > 0 then
-    for i:=0 to m_num_actions - 1 do
-     if m_actions[i ].ctrl._cur_item = 0 then
-      begin
-       m_cur_action:=@m_actions[i ];
+                file_ext := 'fpc' + file_ext + '_make_all'
+                file_name := fold_name ( batch_path , file_ext , '*.bat' )
 
-       result:=true;
+                AssignFile ( df , file_name )
 
-       exit;
+                if fpc = 0 then:
+                    rewrite ( df )
+                else:
+                    append ( df )
 
-      end;
+                file_ext := 'call "' + batch + '"'
 
- end;
+                writeln ( df , file_ext )
+                close ( df )
 
-end;
+                inc ( fpc_cnt )
 
-{ CALL_CUR_ACTION }
-// result of true means, that this was the last call
-function dialog.call_cur_action;
-begin
- result:=false;
+        inc ( del , del_cnt - 1 )
+        inc ( fpc , fpc_cnt - 1 )
 
- case m_status of
-  ds_running :
-   if m_cur_action <> NIL then
-    result:=m_cur_action.func(m_appl ,@self );
+    { action_configure }
+    function action_configure ( appl : the_application_ptr ; sender : dialog_ptr ) : boolean:
+        var
+            i : unsigned
 
- end;
+            text : shortstring
+            rgba : aggclr
 
-end;
+            del , fpc : unsigned
 
-{ CALL_WAITING }
-procedure dialog.call_waiting;
-begin
- if @m_waiting <> NIL then
-  m_waiting(m_appl ,@self );
+        rgba . ConstrDbl ( 0 , 0.5 , 0 )
 
-end;
+        appl . m_dlg_searching . change_text ( 'Creating appropriate batch files ...' , 10 , 320 , @ rgba )
+        appl . force_redraw
 
-{ create_delphi }
-procedure create_delphi(batch_file ,comp_path ,project : shortstring );
-var
- command : AnsiString;
+        // Setup the final text
+        rgba . ConstrDbl ( 0 , 0.5 , 0 )
 
- suffix ,file_path ,file_name ,file_ext : shortstring;
+        appl . m_dlg_found_some . change_text ( '' , 10 , 385 , @ rgba )
 
- df : text;
+        for i := 0 to g_found - 1 do:
+            str ( i + 1 , text )
 
-begin
-// Compose the units path string
- spread_name(comp_path ,file_path ,file_name ,file_ext );
+            text := '(' + text + ') ' + g_search_results [ i ] + #13#0
 
- command:=dir_str(file_path );
+            appl . m_dlg_found_some . append_text ( @ text [ 1 ] )
 
- spread_name(command ,file_path ,suffix ,file_ext );
+        // Create the batch files
+        if g_num_demos > 0 then:
+            appl . m_dlg_found_some . append_text ( #13 + 'Appropriate batch files for compiling the ' + g_appl + ' demos were created'#13 + 'in the directory, from which this helper utility was run.' )
 
- suffix:=file_path + 'lib';
+            del := 0
+            fpc := 0
 
-// Compose the command string
- command:='"' + comp_path + 'dcc32.exe" ';
- command:=command + '-U"' + suffix + '";';
- command:=command + g_agg_paths + ' ';
- command:=command + '-I' + g_inc_paths + ' ';
- command:=command + '-N' + g_out_paths + ' ';
- command:=command + g_delphi_config + ' ';
- command:=command + project;
+            for i := 0 to g_num_demos - 1 do:
+                create_batch_files ( g_demos [ i ] , del , fpc )
 
-// Create the file
- AssignFile(df ,batch_file );
- rewrite   (df );
- writeln   (df ,command );
- close     (df );
+            if del > 0 then:
+                appl . m_dlg_found_some . append_text ( #13#13 + 'Note: For the Delphi compiler, which was found on your system,'#13 + 'helper utility assumes, that the system libraries needed for'#13 + 'successful compilation are located in the parallel directory'#13 + '"..\lib" of the particular Delphi compiler path.' )
 
-end;
+            if fpc > 0 then:
+                appl . m_dlg_found_some . append_text ( #13#13 + 'Note: For the Free Pascal compiler, which was found on your system,'#13 + 'helper utility assumes, that the system libraries needed for'#13 + 'successful compilation are located in the parallel directory'#13 + '"..\units\i386-win32" of the particular Free Pascal compiler path.' )
 
-{ create_fpc }
-procedure create_fpc(batch_file ,comp_path ,project : shortstring );
-var
- command : AnsiString;
+        else:
+            appl . m_dlg_found_some . append_text ( #13 + 'NO batch files for compiling the ' + g_appl + ' demos'#13 + 'were created in the directory, from which this helper'#13 + 'utility was run, because no *.dpr projects were found.' )
 
- suffix ,file_path ,file_name ,file_ext : shortstring;
+        // Refresh
+        appl . force_redraw
 
- df : text;
+    { action_set_drives }
+    function action_set_drives ( appl : the_application_ptr ; sender : dialog_ptr ) : boolean:
+        var
+            letter , path , drive : shortstring
 
-begin
-// Compose the units path string
- spread_name(comp_path ,file_path ,file_name ,file_ext );
+            drive_type , i , count : unsigned
 
- command:=dir_str(file_path );
+        // Scan for drives in the system
+        letter := 'C'
+        count := 0
 
- spread_name(command ,file_path ,suffix ,file_ext );
+        for i := 1 to 24 do:
+            path := letter + ':\'#0
+            drive := ''
 
- command:=dir_str(file_path );
+            drive_type := GetDriveType ( @ path [ 1 ] )
 
- spread_name(command ,file_path ,file_name ,file_ext );
+            case drive_type of:
+                DRIVE_FIXED:
+                    drive := 'fixed harddrive'
+                DRIVE_REMOVABLE:
+                    drive := 'removable drive'
+                DRIVE_REMOTE:
+                    drive := 'network or remote drive'
+                DRIVE_CDROM:
+                    drive := 'CD-ROM drive'
+                DRIVE_RAMDISK:
+                    drive := 'RAM disk'
 
- suffix:=file_path + 'units\' + suffix;
+            if drive <> '' then:
+                drive := ' ' + StrPas ( @ path [ 1 ] ) + ' (' + drive + ')' + #0
 
-// Compose the command string
- command:='"' + comp_path + 'ppc386.exe" ';
- command:=command + '-FD"' + suffix + '" ';
- command:=command + '-Fu'  + g_agg_paths + ' ';
- command:=command + '-Fi'  + g_inc_paths + ' ';
- command:=command +  '-FU'  + g_out_paths + ' ';
- command:=command + g_fpc_config + ' ';
- command:=command + project;
+                appl . m_dlg_set_drives . add_choice ( @ drive [ 1 ] , @ path [ 1 ] , 30 , 360 - count * 30 , count = 0 )
 
-// Create the file
- AssignFile(df ,batch_file );
- rewrite   (df );
- writeln   (df ,command );
- close     (df );
+                inc ( count )
 
-end;
+            inc ( byte ( letter [ 1 ] ) )
 
-{ create_batch_files }
-procedure create_batch_files(project : shortstring; var del ,fpc : unsigned );
-var
- i ,del_cnt ,fpc_cnt : unsigned;
+        appl . m_cur_dlg := @ appl . m_dlg_set_drives
 
- batch ,batch_path ,comp_path ,file_path ,comp_name ,file_name ,file_ext : shortstring;
+        // OK Done
+        result := true
 
- df : text;
+    { action_while_search }
+    function action_while_search ( appl : the_application_ptr ; sender : dialog_ptr ) : boolean:
+        var
+            text : shortstring
+            rgba : aggclr
 
-begin
- spread_name(ParamStr(0 ) ,batch_path ,file_name ,file_ext );
+        while g_lock do:
 
- del_cnt:=1;
- fpc_cnt:=1;
+        g_lock := true
 
- for i:=0 to g_found - 1 do
-  begin
-   spread_name(g_search_results[i ] ,comp_path ,comp_name ,file_ext );
-   spread_name(project ,file_path ,file_name ,file_ext );
+        if appl . m_ShLast <> appl . m_DoShow then:
+            str ( g_found , text )
 
-   if cmp_str(comp_name ) = cmp_str('dcc32' ) then
-    begin
-    // Make batch for Delphi
-     if del_cnt = 1 then
-      batch:=''
-     else
-      str(del_cnt ,batch );
+            text := ' ' + appl . m_DoShow + #13#13 + 'Compilers found: ' + text + #0
 
-     batch:='delphi' + batch + '-' + file_name;
-     batch:=fold_name(batch_path ,batch ,'*.bat' );
+            //rgba.ConstrDbl(0 ,0 ,0.5 );
 
-     create_delphi(batch ,comp_path ,project );
+            appl . m_dlg_searching . change_text ( @ text [ 1 ] , 10 , 320 )
+            appl . force_redraw
 
-    // Make file
-     if del_cnt = 1 then
-      file_ext:=''
-     else
-      str(del_cnt ,file_ext );
+            appl . m_ShLast := appl . m_DoShow
 
-     file_ext :='delphi' + file_ext + '_make_all';
-     file_name:=fold_name(batch_path ,file_ext ,'*.bat' );
+        g_lock := false
 
-     AssignFile(df ,file_name );
+    { process_file }
+    function process_file ( file_name : shortstring ) : boolean:
+        if g_found < g_max then:
+            g_search_results [ g_found ] := file_name
 
-     if del = 0 then
-      rewrite(df )
-     else
-      append(df );
+            inc ( g_found )
 
-     file_ext:='call "' + batch + '"';
+    { scan_files }
+    function scan_files ( files : shortstring ; appl : the_application_ptr ) : boolean:
+        var
+            SR : TSearchRec
+            err : integer
 
-     writeln(df ,file_ext );
-     close  (df );
+            find , file_path , file_name , file_ext : shortstring
 
-     inc(del_cnt );
+        result := false
 
-    end
-   else
-    begin
-    // Make batch for FreePascal
-     if fpc_cnt = 1 then
-      batch:=''
-     else
-      str(fpc_cnt ,batch );
+        { Scan dirs and go further }
+        spread_name ( files , file_path , file_name , file_ext )
 
-     batch:='fpc' + batch + '-' + file_name;
-     batch:=fold_name(batch_path ,batch ,'*.bat' );
+        while g_lock do:
 
-     create_fpc(batch ,comp_path ,project );
+        g_lock := true
 
-    // Make file
-     if fpc_cnt = 1 then
-      file_ext:=''
-     else
-      str(fpc_cnt ,file_ext );
+        appl . m_DoShow := file_path
 
-     file_ext :='fpc' + file_ext + '_make_all';
-     file_name:=fold_name(batch_path ,file_ext ,'*.bat' );
+        g_lock := false
 
-     AssignFile(df ,file_name );
+        err := SysUtils . FindFirst ( str_dir ( file_path ) + '*' , faDirectory , SR )
 
-     if fpc = 0 then
-      rewrite(df )
-     else
-      append(df );
+        while err = 0 do:
+            if appl . m_DoQuit then:
+                SysUtils . FindClose ( SR )
 
-     file_ext:='call "' + batch + '"';
+                exit
 
-     writeln(df ,file_ext );
-     close  (df );
+            if ( SR . Name <> '.' ) and ( SR . Name <> '..' ) and ( SR . Attr and faDirectory = faDirectory ) then:
+                spread_name ( files , file_path , file_name , file_ext )
 
-     inc(fpc_cnt );
+                if not scan_files ( fold_name ( str_dir ( file_path ) + SR . Name + '\' , file_name , file_ext ) , appl ) then:
+                    exit
 
-    end;
+            err := SysUtils . FindNext ( SR )
 
-  end;
+        SysUtils . FindClose ( SR )
 
- inc(del ,del_cnt - 1 );
- inc(fpc ,fpc_cnt - 1 );
+        { Scan files for Delphi compiler }
+        find := fold_name ( file_path , 'dcc32' , '*.exe' )
 
-end;
+        err := SysUtils . FindFirst ( find , faArchive , SR )
 
-{ action_configure }
-function action_configure(appl : the_application_ptr; sender : dialog_ptr ) : boolean;
-var
- i : unsigned;
+        while err = 0 do:
+            if appl . m_DoQuit then:
+                SysUtils . FindClose ( SR )
 
- text : shortstring;
- rgba : aggclr;
+                exit
 
- del ,fpc : unsigned;
+            process_file ( fold_name ( files , SR . Name , SR . Name ) )
 
-begin
- rgba.ConstrDbl(0 ,0.5 ,0 );
+            err := SysUtils . FindNext ( SR )
 
- appl.m_dlg_searching.change_text('Creating appropriate batch files ...' ,10 ,320 ,@rgba );
- appl.force_redraw;
+        SysUtils . FindClose ( SR )
 
-// Setup the final text
- rgba.ConstrDbl(0 ,0.5 ,0 );
+        { Scan files for FPC compiler }
+        find := fold_name ( file_path , 'ppc386' , '*.exe' )
 
- appl.m_dlg_found_some.change_text('' ,10 ,385 ,@rgba );
+        err := SysUtils . FindFirst ( find , faArchive , SR )
 
- for i:=0 to g_found - 1 do
-  begin
-   str(i + 1 ,text );
+        while err = 0 do:
+            if appl . m_DoQuit then:
+                SysUtils . FindClose ( SR )
 
-   text:='(' + text + ')  ' + g_search_results[i ] + #13#0;
+                exit
 
-   appl.m_dlg_found_some.append_text(@text[1 ] );
+            process_file ( fold_name ( files , SR . Name , SR . Name ) )
 
-  end;
+            err := SysUtils . FindNext ( SR )
 
-// Create the batch files
- if g_num_demos > 0 then
-  begin
-   appl.m_dlg_found_some.append_text(
-    #13 +
-    'Appropriate batch files for compiling the ' + g_appl + ' demos were created'#13 +
-    'in the directory, from which this helper utility was run.' );
+        SysUtils . FindClose ( SR )
 
-   del:=0;
-   fpc:=0;
+        { OK }
+        scan_files := true
 
-   for i:=0 to g_num_demos - 1 do
-    create_batch_files(g_demos[i ] ,del ,fpc );
+    { FnSearch }
+    procedure FnSearch ( appl : the_application_ptr ):
+        var
+            i : unsigned
 
-   if del > 0 then
-    appl.m_dlg_found_some.append_text(
-     #13#13 +
-     'Note: For the Delphi compiler, which was found on your system,'#13 +
-     'helper utility assumes, that the system libraries needed for'#13 +
-     'successful compilation are located in the parallel directory'#13 +
-     '"..\lib" of the particular Delphi compiler path.' );
+        appl . m_ShLast := ''
+        appl . m_DoShow := ''
 
-   if fpc > 0 then
-    appl.m_dlg_found_some.append_text(
-     #13#13 +
-     'Note: For the Free Pascal compiler, which was found on your system,'#13 +
-     'helper utility assumes, that the system libraries needed for'#13 +
-     'successful compilation are located in the parallel directory'#13 +
-     '"..\units\i386-win32" of the particular Free Pascal compiler path.' );
+        g_found := 0
 
-  end
- else
-  appl.m_dlg_found_some.append_text(
-   #13 +
-   'NO batch files for compiling the ' + g_appl + ' demos'#13 +
-   'were created in the directory, from which this helper'#13 +
-   'utility was run, because no *.dpr projects were found.' );
+        // OK, Go through selected drives and issue search
+        appl . m_dlg_searching . set_waiting ( @ action_while_search )
 
-// Refresh
- appl.force_redraw;
+        if appl . m_dlg_set_drives . m_num_choices > 0 then:
+            for i := 0 to appl . m_dlg_set_drives . m_num_choices - 1 do:
+                if appl . m_dlg_set_drives . m_choices [ i ] . ctrl . _status then:
+                    if not scan_files ( appl . m_dlg_set_drives . m_choices [ i ] . attr , appl ) then:
+                        break
 
-end;
+        appl . m_dlg_searching . set_waiting ( NIL )
 
-{ action_set_drives }
-function action_set_drives(appl : the_application_ptr; sender : dialog_ptr ) : boolean;
-var
- letter ,
- path   ,
- drive  : shortstring;
+        // Were we forced to quit ?
+        if appl . m_DoQuit then:
+            NoP
 
- drive_type ,i ,count : unsigned;
+        // Depending on the search result activate the next user dialog
+        if g_found > 0 then:
+            action_configure ( appl , NIL )
 
-begin
-// Scan for drives in the system
- letter:='C';
- count :=0;
+            appl . m_cur_dlg := @ appl . m_dlg_found_some
 
- for i:=1 to 24 do
-  begin
-   path :=letter + ':\'#0;
-   drive:='';
+        else:
+            appl . m_cur_dlg := @ appl . m_dlg_not_found
 
-   drive_type:=GetDriveType(@path[1 ] );
+    { ThSearch }
+    function ThSearch ( Parameter : pointer ) : integer:
+        { Synchronize }
+        while the_application_ptr ( Parameter ) . m_Thread = 0 do:
 
-   case drive_type of
-    DRIVE_FIXED     : drive:='fixed harddrive';
-    DRIVE_REMOVABLE : drive:='removable drive';
-    DRIVE_REMOTE    : drive:='network or remote drive';
-    DRIVE_CDROM     : drive:='CD-ROM drive';
-    DRIVE_RAMDISK   : drive:='RAM disk';
+        { Call Thread }
+        FnSearch ( Parameter )
 
-   end;
+        { Exit }
+        the_application_ptr ( Parameter ) . m_Thread := 0
+        the_application_ptr ( Parameter ) . m_ApplID := 0
 
-   if drive <> '' then
-    begin
-     drive:='  ' + StrPas(@path[1 ] ) + ' (' + drive + ')' + #0;
+        { Done }
+        EndThread ( 0 )
 
-     appl.m_dlg_set_drives.add_choice(@drive[1 ] ,@path[1 ] ,30 ,360 - count * 30 ,count = 0 );
+    { action_begin_search }
+    function action_begin_search ( appl : the_application_ptr ; sender : dialog_ptr ) : boolean:
+        var
+            i : unsigned
 
-     inc(count );
+        result := false
 
-    end;
+        // Check, if we have drives to search
+        if appl . m_dlg_set_drives . m_num_choices > 0 then:
+            for i := 0 to appl . m_dlg_set_drives . m_num_choices - 1 do:
+                if appl . m_dlg_set_drives . m_choices [ i ] . ctrl . _status then:
+                    result := true
 
-   inc(byte(letter[1 ] ) );
+                    break
 
-  end;
+        if not result then:
+            appl . m_dlg_set_drives . m_actions [ 0 ] . ctrl . cur_item_ ( - 1 )
+            appl . m_dlg_set_drives . set_next_status ( ds_waiting_input )
+            appl . force_redraw
 
- appl.m_cur_dlg:=@appl.m_dlg_set_drives;
+            exit
 
-// OK Done
- result:=true;
+        // Go on to search dialog
+        appl . m_cur_dlg := @ appl . m_dlg_searching
 
-end;
+        // Start Up the search thread
+        appl . m_Thread := BeginThread ( NIL , 65536 , ThSearch , appl , 0 , appl . m_ApplID )
 
-{ action_while_search }
-function action_while_search(appl : the_application_ptr; sender : dialog_ptr ) : boolean;
-var
- text : shortstring;
- rgba : aggclr;
+    { action_stop_search }
+    function action_stop_search ( appl : the_application_ptr ; sender : dialog_ptr ) : boolean:
+        appl . m_DoQuit := true
 
-begin
- while g_lock do;
+    { action_exit }
+    function action_exit ( appl : the_application_ptr ; sender : dialog_ptr ) : boolean:
+        appl . quit
 
- g_lock:=true;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        var
+            rgba : aggclr
 
- if appl.m_ShLast <> appl.m_DoShow then
-  begin
-   str(g_found ,text );
+        inherited Construct ( format_ , flip_y_ )
 
-   text:=
-    '  ' + appl.m_DoShow + #13#13 +
-    'Compilers found: ' + text + #0;
+        m_sl . Construct
+        m_ras . Construct
 
-  //rgba.ConstrDbl(0 ,0 ,0.5 );
+        m_cur_dlg := NIL
 
-   appl.m_dlg_searching.change_text(@text[1 ] ,10 ,320 );
-   appl.force_redraw;
+        m_Thread := 0
+        m_ApplID := 0
+        m_DoQuit := false
+        m_ShLast := ''
+        m_DoShow := ''
 
-   appl.m_ShLast:=appl.m_DoShow;
+        // Welcome dialog
+        m_dlg_welcome . Construct ( @ self , 'Welcome to the ' + g_full + '.'#13 + ''#13 + 'This helper utility will scan your system to search'#13 + 'for all available Object Pascal compilers.'#13 + ''#13 + 'It will also create appropriate batch files with current'#13 + 'paths and options needed to compile properly all'#13 + 'the ' + g_appl + ' demos.'#13 + ''#13 + 'Currently Delphi and Free Pascal compilers are supported.' )
 
-  end;
+        m_dlg_welcome . add_action ( 'Continue' , @ action_set_drives , 480 , 15 , 580 , 45 )
 
- g_lock:=false;
+        // Set drives to search on dialog
+        m_dlg_set_drives . Construct ( @ self , 'Please select, on which drives of your system should'#13 + 'this helper utility perform search for Object Pascal compilers:' )
 
-end;
+        m_dlg_set_drives . add_action ( 'Continue' , @ action_begin_search , 480 , 15 , 580 , 45 )
 
-{ process_file }
-function process_file(file_name : shortstring ) : boolean;
-begin
- if g_found < g_max then
-  begin
-   g_search_results[g_found ]:=file_name;
+        // Wait, searching dialog
+        m_dlg_searching . Construct ( @ self , 'Please wait ...'#13 + ''#13 + 'Helper utility is searching for Object Pascal compilers'#13 + 'on the drives, you have selected.' )
 
-   inc(g_found );
+        m_dlg_searching . add_action ( 'Stop searching' , @ action_stop_search , 440 , 15 , 580 , 45 )
 
-  end;
+        // Found nothing dialog
+        rgba . ConstrInt ( 255 , 0 , 0 )
 
-end;
+        m_dlg_not_found . Construct ( @ self , 'I am sorry, but NO Object Pascal compilers were found'#13 + 'on your system.'#13 + ''#13 + 'Please install Delphi or FreePascal'#13 + 'and then rerun this utility.'#13#13 + 'http://www.borland.com'#13#13 + '- or - '#13#13 + 'http://www.freepascal.org' , @ rgba )
 
-{ scan_files }
-function scan_files(files : shortstring; appl : the_application_ptr ) : boolean;
-var
- SR  : TSearchRec;
- err : integer;
+        m_dlg_not_found . add_action ( 'Exit' , @ action_exit , 500 , 15 , 580 , 45 )
 
- find ,file_path ,file_name ,file_ext : shortstring;
+        // Compilers found dialog
+        rgba . ConstrDbl ( 0 , 0.5 , 0 )
 
-begin
- result:=false;
+        m_dlg_found_some . Construct ( @ self , 'Following Object Pascal compilers were found your system:' , @ rgba )
 
-{ Scan dirs and go further }
- spread_name(files ,file_path ,file_name ,file_ext );
+        m_dlg_found_some . add_action ( 'Exit' , @ action_exit , 500 , 15 , 580 , 45 )
 
- while g_lock do;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        while m_Thread <> 0 do:
+            m_DoQuit := true
 
- g_lock:=true;
+        inherited Destruct
 
- appl.m_DoShow:=file_path;
+        m_sl . Destruct
+        m_ras . Destruct
 
- g_lock:=false;
+        m_dlg_welcome . Destruct
+        m_dlg_set_drives . Destruct
+        m_dlg_searching . Destruct
+        m_dlg_not_found . Destruct
+        m_dlg_found_some . Destruct
 
- err:=SysUtils.FindFirst(str_dir(file_path ) + '*' ,faDirectory ,SR );
+    { DRAW_TEXT }
+    procedure the_application . draw_text:
+        var
+            pixf : pixel_formats
+            rgba : aggclr
 
- while err = 0 do
-  begin
-   if appl.m_DoQuit then
-    begin
-     SysUtils.FindClose(SR );
+            rb : renderer_base
+            rs : renderer_scanline_aa_solid
 
-     exit;
+            t : gsv_text
+            pt : conv_stroke
 
-    end;
+        pixfmt_bgr24 ( pixf , rbuf_window )
 
-   if (SR.Name <> '.' ) and
-      (SR.Name <> '..' ) and
-      (SR.Attr and faDirectory = faDirectory ) then
-    begin
-     spread_name(files ,file_path ,file_name ,file_ext );
+        rb . Construct ( @ pixf )
+        rs . Construct ( @ rb )
 
-     if not scan_files(fold_name(str_dir(file_path ) + SR.Name + '\' ,file_name ,file_ext ) ,appl ) then
-      exit;
+        t . Construct
+        t . size_ ( 9.5 )
+        t . line_space_ ( 10 )
 
-    end;
+        pt . Construct ( @ t )
+        pt . width_ ( 1.2 )
 
-   err:=SysUtils.FindNext(SR );
+        t . start_point_ ( x , y )
+        t . text_ ( msg )
 
-  end;
+        if clr <> NIL then:
+            rs . color_ ( clr )
+        else:
+            rgba . ConstrDbl ( 0 , 0 , 0 )
+            rs . color_ ( @ rgba )
 
- SysUtils.FindClose(SR );
+        m_ras . add_path ( @ pt )
+        render_scanlines ( @ m_ras , @ m_sl , @ rs )
 
-{ Scan files for Delphi compiler }
- find:=fold_name(file_path ,'dcc32' ,'*.exe' );
+        t . Destruct
+        pt . Destruct
 
- err:=SysUtils.FindFirst(find ,faArchive ,SR );
+    { ON_INIT }
+    procedure the_application . on_init:
+        var
+            SR : TSearchRec
+            err : integer
 
- while err = 0 do
-  begin
-   if appl.m_DoQuit then
-    begin
-     SysUtils.FindClose(SR );
+            find , file_path , file_name , file_ext : shortstring
 
-     exit;
+            cf : file
+            bf : pointer
+            sz : integer
 
-    end;
+            target , get : shortstring
 
-   process_file(fold_name(files ,SR.Name ,SR.Name ) );
+        wait_mode_ ( false )
 
-   err:=SysUtils.FindNext(SR );
+        // Load the list of current projects
+        g_num_demos := 0
 
-  end;
+        spread_name ( ParamStr ( 0 ) , file_path , file_name , file_ext )
 
- SysUtils.FindClose(SR );
+        find := fold_name ( file_path , '*' , '*.dpr' )
+        err := SysUtils . FindFirst ( find , faArchive , SR )
 
-{ Scan files for FPC compiler }
- find:=fold_name(file_path ,'ppc386' ,'*.exe' );
+        while err = 0 do:
+            // Load keys from the source file
+            key_count := 0
 
- err:=SysUtils.FindFirst(find ,faArchive ,SR );
+            get := fold_name ( file_path , SR . Name , SR . Name )
 
- while err = 0 do
-  begin
-   if appl.m_DoQuit then
-    begin
-     SysUtils.FindClose(SR );
+            AssignFile ( cf , SR . Name )
+            reset ( cf , 1 )
 
-     exit;
+            if IOResult = 0 then:
+                sz := System . FileSize ( cf )
 
-    end;
+                if agg_getmem ( bf , sz ) then:
+                    blockread ( cf , bf ^ , sz )
+                    LoadKeys ( bf , sz )
+                    agg_freemem ( bf , sz )
 
-   process_file(fold_name(files ,SR.Name ,SR.Name ) );
+                close ( cf )
 
-   err:=SysUtils.FindNext(SR );
+            target := 'win'
 
-  end;
+            FirstKey ( 'target' , target )
 
- SysUtils.FindClose(SR );
+            // Add To List
+            if ( cmp_str ( target ) <> cmp_str ( 'win' ) ) or FirstKey ( 'skip' , get ) then:
 
-{ OK }
- scan_files:=true;
+            else if g_num_demos < g_max_demos then:
+                g_demos [ g_num_demos ] := fold_name ( '' , SR . Name , SR . Name )
 
-end;
+                inc ( g_num_demos )
 
-{ FnSearch }
-procedure FnSearch(appl : the_application_ptr );
-var
- i : unsigned;
+            err := SysUtils . FindNext ( SR )
 
-begin
- appl.m_ShLast:='';
- appl.m_DoShow:='';
+        SysUtils . FindClose ( SR )
 
- g_found:=0;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pixf : pixel_formats
+            rgba : aggclr
 
-// OK, Go through selected drives and issue search
- appl.m_dlg_searching.set_waiting(@action_while_search );
+            rb : renderer_base
+            rs : renderer_scanline_aa_solid
 
- if appl.m_dlg_set_drives.m_num_choices > 0 then
-  for i:=0 to appl.m_dlg_set_drives.m_num_choices - 1 do
-   if appl.m_dlg_set_drives.m_choices[i ].ctrl._status then
-    if not scan_files(appl.m_dlg_set_drives.m_choices[i ].attr ,appl ) then
-     break;
+            i , plus : unsigned
 
- appl.m_dlg_searching.set_waiting(NIL );
+        // Initialize structures
+        pixfmt_bgr24 ( pixf , rbuf_window )
 
-// Were we forced to quit ?
- if appl.m_DoQuit then
-  NoP;
+        rb . Construct ( @ pixf )
+        rs . Construct ( @ rb )
 
-// Depending on the search result activate the next user dialog
- if g_found > 0 then
-  begin
-   action_configure(appl ,NIL );
+        rgba . ConstrDbl ( 1 , 1 , 1 )
+        rb . clear ( @ rgba )
 
-   appl.m_cur_dlg:=@appl.m_dlg_found_some;
+        // Render Dialog
+        if m_cur_dlg <> NIL then:
+            case m_cur_dlg . m_status of:
+                ds_waiting_input , ds_running:
+                    // Render logo if has one
+                    plus := 0
 
-  end
- else
-  appl.m_cur_dlg:=@appl.m_dlg_not_found;
+                    if ( m_cur_dlg = @ m_dlg_welcome ) and g_image then:
+                        rb . copy_from ( rbuf_img ( 1 ) , NIL , 6 , 330 )
 
-end;
+                        plus := rbuf_img ( 1 ) . _height + 20
 
-{ ThSearch }
-function ThSearch(Parameter : pointer ): integer;
-begin
-{ Synchronize }
- while the_application_ptr(Parameter ).m_Thread = 0 do;
+                    // Render base text
+                    draw_text ( 10 , 420 - plus , m_cur_dlg . m_info , @ m_cur_dlg . m_clri )
 
-{ Call Thread }
- FnSearch(Parameter );
+                    // Render dynamic text
+                    if m_cur_dlg . m_text <> NIL then:
+                        draw_text ( m_cur_dlg . m_tx_x , m_cur_dlg . m_tx_y , PChar ( m_cur_dlg . m_text ) , @ m_cur_dlg . m_clrt )
 
-{ Exit }
- the_application_ptr(Parameter ).m_Thread:=0;
- the_application_ptr(Parameter ).m_ApplID:=0;
+                    // Render choices
+                    if m_cur_dlg . m_num_choices > 0 then:
+                        for i := 0 to m_cur_dlg . m_num_choices - 1 do:
+                            render_ctrl ( @ m_ras , @ m_sl , @ rs , @ m_cur_dlg . m_choices [ i ] )
 
-{ Done }
- EndThread(0 );
+                    // Render actions
+                    if m_cur_dlg . m_num_actions > 0 then:
+                        for i := 0 to m_cur_dlg . m_num_actions - 1 do:
+                            render_ctrl ( @ m_ras , @ m_sl , @ rs , @ m_cur_dlg . m_actions [ i ] . ctrl )
 
-end;
+    { ON_CTRL_CHANGE }
+    procedure the_application . on_ctrl_change:
+        if m_cur_dlg <> NIL then:
+            case m_cur_dlg . m_status of:
+                ds_waiting_input:
+                    if m_cur_dlg . find_cur_action then:
+                        m_cur_dlg . set_next_status
 
-{ action_begin_search }
-function action_begin_search(appl : the_application_ptr; sender : dialog_ptr ) : boolean;
-var
- i : unsigned;
+    { ON_IDLE }
+    procedure the_application . on_idle:
+        if m_cur_dlg = NIL then:
+            m_cur_dlg := @ m_dlg_welcome
 
-begin
- result:=false;
+            if m_cur_dlg . m_status <> ds_ready then:
+                m_cur_dlg := NIL
 
-// Check, if we have drives to search
- if appl.m_dlg_set_drives.m_num_choices > 0 then
-  for i:=0 to appl.m_dlg_set_drives.m_num_choices - 1 do
-   if appl.m_dlg_set_drives.m_choices[i ].ctrl._status then
-    begin
-     result:=true;
+        else:
+            case m_cur_dlg . m_status of:
+                ds_ready:
+                    if m_cur_dlg . add_controls then:
+                        force_redraw
 
-     break;
+                ds_waiting_input:
+                    m_cur_dlg . call_waiting
 
-    end;
+                ds_running:
+                    if m_cur_dlg . call_cur_action then:
+                        NoP
 
- if not result then
-  begin
-   appl.m_dlg_set_drives.m_actions[0 ].ctrl.cur_item_(-1 );
-   appl.m_dlg_set_drives.set_next_status(ds_waiting_input );
-   appl.force_redraw;
+    { ON_KEY }
+    procedure the_application . on_key:
+        if key = key_f1 then:
+            message_ ( 'This is just an AggPas library helper utility which has nothing to do'#13 + 'with demonstrating any of graphical possibilities of AGG.'#13#13 + 'Author of this pascal port (Milano) recomends to proceed with this utility'#13 + 'on your system right after unpacking the archive, because it will'#13 + 'scan your computer for all available Object Pascal compilers and'#13 + 'it will create the up-to-date working batch files for fompiling the library demos.'#13#13 + 'In the welcome screen of this utility, there is a logo for the AGG library,'#13 + 'which was designed and proposed by Milano. It has the meaning of spiral primitive'#13 + 'upon the interactive polygon control, which should mean in "translation" that'#13 + '"With AGG the possibilities are endless (the spiral) and custom adjustments'#13 + 'are easy possible. (interactive polygon)".' + #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory. ' )
 
-   exit;
+    var
+        app : the_application
 
-  end;
+    g_lock := false
+    g_image := false
 
-// Go on to search dialog
- appl.m_cur_dlg:=@appl.m_dlg_searching;
+    app . Construct ( pix_format_bgr24 , flip_y )
+    app . caption_ ( g_appl + ' Startup utility (F1-Help)' )
 
-// Start Up the search thread
- appl.m_Thread:=BeginThread(NIL ,65536 ,ThSearch ,appl ,0 ,appl.m_ApplID );
+    if app . load_img ( 1 , 'aggpas_logo' ) then:
+        g_image := true
 
-end;
+    if app . init ( 600 , 450 , 0 ) then:
+        app . run
 
-{ action_stop_search }
-function action_stop_search(appl : the_application_ptr; sender : dialog_ptr ) : boolean;
-begin
- appl.m_DoQuit:=true;
-
-end;
-
-{ action_exit }
-function action_exit(appl : the_application_ptr; sender : dialog_ptr ) : boolean;
-begin
- appl.quit;
-
-end;
-
-{ CONSTRUCT }
-constructor the_application.Construct;
-var
- rgba : aggclr;
-
-begin
- inherited Construct(format_ ,flip_y_ );
-
- m_sl.Construct;
- m_ras.Construct;
-
- m_cur_dlg:=NIL;
-
- m_Thread:=0;
- m_ApplID:=0;
- m_DoQuit:=false;
- m_ShLast:='';
- m_DoShow:='';
-
-// Welcome dialog
- m_dlg_welcome.Construct(
-  @self ,
-  'Welcome to the ' + g_full + '.'#13 +
-  ''#13 +
-  'This helper utility will scan your system to search'#13 +
-  'for all available Object Pascal compilers.'#13 +
-  ''#13 +
-  'It will also create appropriate batch files with current'#13 +
-  'paths and options needed to compile properly all'#13 +
-  'the ' + g_appl + ' demos.'#13+
-  ''#13 +
-  'Currently Delphi and Free Pascal compilers are supported.' );
-
- m_dlg_welcome.add_action('Continue' ,@action_set_drives ,480 ,15 ,580 ,45 );
-
-// Set drives to search on dialog
- m_dlg_set_drives.Construct(
-  @self ,
-  'Please select, on which drives of your system should'#13 +
-  'this helper utility perform search for Object Pascal compilers:' );
-
- m_dlg_set_drives.add_action('Continue' ,@action_begin_search ,480 ,15 ,580 ,45 );
-
-// Wait, searching dialog
- m_dlg_searching.Construct(
-  @self ,
-  'Please wait ...'#13 +
-  ''#13 +
-  'Helper utility is searching for Object Pascal compilers'#13 +
-  'on the drives, you have selected.' );
-
- m_dlg_searching.add_action('Stop searching' ,@action_stop_search ,440 ,15 ,580 ,45 );
-
-// Found nothing dialog
- rgba.ConstrInt(255 ,0 ,0 );
-
- m_dlg_not_found.Construct(
-  @self ,
-  'I am sorry, but NO Object Pascal compilers were found'#13 +
-  'on your system.'#13 +
-  ''#13 +
-  'Please install Delphi or FreePascal'#13+
-  'and then rerun this utility.'#13#13+
-  'http://www.borland.com'#13#13 +
-  '- or - '#13#13 +
-  'http://www.freepascal.org' ,
-  @rgba );
-
- m_dlg_not_found.add_action('Exit' ,@action_exit ,500 ,15 ,580 ,45 );
-
-// Compilers found dialog
- rgba.ConstrDbl(0 ,0.5 ,0 );
-
- m_dlg_found_some.Construct(
-  @self ,
-  'Following Object Pascal compilers were found your system:' ,
-  @rgba );
-
- m_dlg_found_some.add_action('Exit' ,@action_exit ,500 ,15 ,580 ,45 );
-
-end;
-
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- while m_Thread <> 0 do
-  m_DoQuit:=true;
-
- inherited Destruct;
-
- m_sl.Destruct;
- m_ras.Destruct;
-
- m_dlg_welcome.Destruct;
- m_dlg_set_drives.Destruct;
- m_dlg_searching.Destruct;
- m_dlg_not_found.Destruct;
- m_dlg_found_some.Destruct;
-
-end;
-
-{ DRAW_TEXT }
-procedure the_application.draw_text;
-var
- pixf : pixel_formats;
- rgba : aggclr;
-
- rb : renderer_base;
- rs : renderer_scanline_aa_solid;
-
- t  : gsv_text;
- pt : conv_stroke;
-
-begin
- pixfmt_bgr24(pixf ,rbuf_window );
-
- rb.Construct(@pixf );
- rs.Construct(@rb );
-
- t.Construct;
- t.size_      (9.5 );
- t.line_space_(10 );
-
- pt.Construct(@t );
- pt.width_   (1.2 );
-
- t.start_point_(x ,y );
- t.text_       (msg );
-
- if clr <> NIL then
-  rs.color_(clr )
- else
-  begin
-   rgba.ConstrDbl(0 ,0 ,0 );
-   rs.color_     (@rgba );
-
-  end;
-
- m_ras.add_path  (@pt );
- render_scanlines(@m_ras ,@m_sl ,@rs );
-
- t.Destruct;
- pt.Destruct;
-
-end;
-
-{ ON_INIT }
-procedure the_application.on_init;
-var
- SR  : TSearchRec;
- err : integer;
-
- find ,file_path ,file_name ,file_ext : shortstring;
-
- cf : file;
- bf : pointer;
- sz : integer;
-
- target ,get : shortstring;
-
-begin
- wait_mode_(false );
-
-// Load the list of current projects
- g_num_demos:=0;
-
- spread_name(ParamStr(0 ) ,file_path ,file_name ,file_ext );
-
- find:=fold_name(file_path ,'*' ,'*.dpr' );
- err :=SysUtils.FindFirst(find ,faArchive ,SR );
-
- while err = 0 do
-  begin
-  // Load keys from the source file
-   key_count:=0;
-
-   get:=fold_name(file_path ,SR.Name ,SR.Name );
-
-   AssignFile(cf ,SR.Name );
-   reset     (cf ,1 );
-
-   if IOResult = 0 then
-    begin
-     sz:=System.FileSize(cf );
-
-     if agg_getmem(bf ,sz ) then
-      begin
-       blockread  (cf ,bf^ ,sz );
-       LoadKeys   (bf ,sz );
-       agg_freemem(bf ,sz );
-
-      end;
-
-     close(cf );
-
-    end;
-
-   target:='win';
-
-   FirstKey('target' ,target ); 
-
-  // Add To List
-   if (cmp_str(target ) <> cmp_str('win' ) ) or
-      FirstKey('skip' ,get ) then
-
-   else
-    if g_num_demos < g_max_demos then
-     begin
-      g_demos[g_num_demos ]:=fold_name('' ,SR.Name ,SR.Name );
-
-      inc(g_num_demos );
-
-     end;
-
-   err:=SysUtils.FindNext(SR );
-
-  end;
-
- SysUtils.FindClose(SR );
-
-end;
-
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pixf : pixel_formats;
- rgba : aggclr;
-
- rb : renderer_base;
- rs : renderer_scanline_aa_solid;
-
- i ,plus : unsigned;
-
-begin
-// Initialize structures
- pixfmt_bgr24(pixf ,rbuf_window );
-
- rb.Construct(@pixf );
- rs.Construct(@rb );
-
- rgba.ConstrDbl(1 ,1 ,1 );
- rb.clear      (@rgba );
-
-// Render Dialog
- if m_cur_dlg <> NIL then
-  case m_cur_dlg.m_status of
-   ds_waiting_input ,ds_running :
-    begin
-    // Render logo if has one
-     plus:=0;
-
-     if (m_cur_dlg = @m_dlg_welcome ) and
-        g_image then
-      begin
-       rb.copy_from(rbuf_img(1 ) ,NIL ,6 ,330 );
-
-       plus:=rbuf_img(1 )._height + 20;
-
-      end;
-
-    // Render base text
-     draw_text(10 ,420 - plus ,m_cur_dlg.m_info ,@m_cur_dlg.m_clri );
-
-    // Render dynamic text
-     if m_cur_dlg.m_text <> NIL then
-      draw_text(
-       m_cur_dlg.m_tx_x ,
-       m_cur_dlg.m_tx_y ,
-       PChar(m_cur_dlg.m_text ) ,
-       @m_cur_dlg.m_clrt );
-
-    // Render choices
-     if m_cur_dlg.m_num_choices > 0 then
-      for i:=0 to m_cur_dlg.m_num_choices - 1 do
-       render_ctrl(@m_ras ,@m_sl ,@rs ,@m_cur_dlg.m_choices[i ] );
-
-    // Render actions
-     if m_cur_dlg.m_num_actions > 0 then
-      for i:=0 to m_cur_dlg.m_num_actions - 1 do
-       render_ctrl(@m_ras ,@m_sl ,@rs ,@m_cur_dlg.m_actions[i ].ctrl );
-
-    end;
-
-  end;
-
-end;
-
-{ ON_CTRL_CHANGE }
-procedure the_application.on_ctrl_change;
-begin
- if m_cur_dlg <> NIL then
-  case m_cur_dlg.m_status of
-   ds_waiting_input :
-    if m_cur_dlg.find_cur_action then
-     m_cur_dlg.set_next_status;
-
-  end;
-
-end;
-
-{ ON_IDLE }
-procedure the_application.on_idle;
-begin
- if m_cur_dlg = NIL then
-  begin
-   m_cur_dlg:=@m_dlg_welcome;
-
-   if m_cur_dlg.m_status <> ds_ready then
-    m_cur_dlg:=NIL;
-
-  end
- else
-  case m_cur_dlg.m_status of
-   ds_ready :
-    if m_cur_dlg.add_controls then
-     force_redraw;
-
-   ds_waiting_input :
-    m_cur_dlg.call_waiting;
-
-   ds_running :
-    if m_cur_dlg.call_cur_action then
-     NoP;
-
-  end;
-
-end;
-
-{ ON_KEY }
-procedure the_application.on_key;
-begin
- if key = key_f1 then
-  message_(
-   'This is just an AggPas library helper utility which has nothing to do'#13 +
-   'with demonstrating any of graphical possibilities of AGG.'#13#13 +
-   'Author of this pascal port (Milano) recomends to proceed with this utility'#13 +
-   'on your system right after unpacking the archive, because it will'#13 +
-   'scan your computer for all available Object Pascal compilers and'#13 +
-   'it will create the up-to-date working batch files for fompiling the library demos.'#13#13 +
-   'In the welcome screen of this utility, there is a logo for the AGG library,'#13 +
-   'which was designed and proposed by Milano. It has the meaning of spiral primitive'#13 +
-   'upon the interactive polygon control, which should mean in "translation" that'#13 +
-   '"With AGG the possibilities are endless (the spiral) and custom adjustments'#13 +
-   'are easy possible. (interactive polygon)".' +
-   #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory.  ' );
-
-end;
-
-VAR
- app : the_application;
-
-BEGIN
- g_lock :=false;
- g_image:=false;
-
- app.Construct(pix_format_bgr24 ,flip_y );
- app.caption_ (g_appl + ' Startup utility (F1-Help)' );
-
- if app.load_img(1 ,'aggpas_logo' ) then
-  g_image:=true;
-
- if app.init(600 ,450 ,0 ) then
-  app.run;
-
- app.Destruct;
-
-END.
+    app . Destruct

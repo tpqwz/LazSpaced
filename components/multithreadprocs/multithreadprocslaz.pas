@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit MultiThreadProcsLaz;
+unit MultiThreadProcsLaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  MTProcs, MTPUtils, MTPCPU, LazarusPackageIntf;
+uses MTProcs , MTPUtils , MTPCPU , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('MultiThreadProcsLaz', @Register);
+RegisterPackage ( 'MultiThreadProcsLaz' , @ Register )
 end.

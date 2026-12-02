@@ -1,4 +1,4 @@
-unit PascalScript_Core_Reg_noDB;
+unit PascalScript_Core_Reg_noDB
 
 {----------------------------------------------------------------------------}
 { RemObjects Pascal Script

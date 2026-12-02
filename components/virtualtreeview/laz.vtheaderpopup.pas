@@ -1,4 +1,4 @@
-unit laz.VTHeaderPopup;
+unit laz . VTHeaderPopup
 
 //----------------------------------------------------------------------------------------------------------------------
 //
@@ -25,13 +25,13 @@ unit laz.VTHeaderPopup;
 //
 // September 2004:
 //  - Bug fix: TVTHeaderPopupMenu.OnMenuItemClick used the wrong Tag member for the event.
-// 
+//
 // Modified 12 Dec 2003 by Ralf Junker <delphi@zeitungsjunge.de>.
 //   - Added missing default storage specifier for Options property.
-//   - To avoid mixing up image lists of different trees sharing the same header 
-//     popup, set the popup's image list to nil if hoShowImages is not in the 
+//   - To avoid mixing up image lists of different trees sharing the same header
+//     popup, set the popup's image list to nil if hoShowImages is not in the
 //     tree's header options.
-//   - Added an additional check for the PopupComponent property before casting 
+//   - Added an additional check for the PopupComponent property before casting
 //     it hardly to a Virtual Treeview in OnMenuItemClick. See entry 31 Mar 2003.
 //
 // Modified 14 Sep 2003 by Mike Lischke <public@delphi-gems.com>.
@@ -41,21 +41,21 @@ unit laz.VTHeaderPopup;
 //   - Conditional code rearrangement to get back Ctrl+Shift+Up/Down navigation.
 //
 // Modified 31 Mar 2003 by Mike Lischke <public@soft-gems.net>.
-//   - Added a check for the PopupComponent property before casting it hardly to 
+//   - Added a check for the PopupComponent property before casting it hardly to
 //     a Virtual Treeview. People might (accidentally) misuse the header popup.
 //
 // Modified 20 Oct 2002 by Borut Maricic <borut.maricic@pobox.com>.
-//   - Added the possibility to use Troy Wolbrink's Unicode aware popup menu. 
+//   - Added the possibility to use Troy Wolbrink's Unicode aware popup menu.
 //     Define the compiler symbol TNT to enable it. You can get Troy's Unicode
 //     controls collection from http://home.ccci.org/wolbrink/tnt/delphi_unicode_controls.htm.
 //
 // Modified 24 Feb 2002 by Ralf Junker <delphi@zeitungsjunge.de>.
-//   - Fixed a bug where the OnAddHeaderPopupItem would interfere with 
+//   - Fixed a bug where the OnAddHeaderPopupItem would interfere with
 //     poAllowHideAll options.
 //   - All column indexes now consistently use TColumnIndex (instead of Integer).
 //
 // Modified 23 Feb 2002 by Ralf Junker <delphi@zeitungsjunge.de>.
-//   - Added option to show menu items in the same order as the columns or in 
+//   - Added option to show menu items in the same order as the columns or in
 //     original order.
 //   - Added option to prevent the user to hide all columns.
 //
@@ -68,184 +68,151 @@ unit laz.VTHeaderPopup;
 
 interface
 
-uses
-  Menus, laz.VirtualTrees;
+uses Menus , laz . VirtualTrees
 
 type
-  TVTHeaderPopupOption = (
-    poOriginalOrder, // Show menu items in original column order as they were added to the tree.
-    poAllowHideAll,   // Allows to hide all columns, including the last one.
-    poResizeToFitItem // Adds an item which, if clicks, resizes all columns to fit by callung TVTHeader.AutoFitColumns
-  );
-  TVTHeaderPopupOptions = set of TVTHeaderPopupOption;
+    // Show menu items in original column order as they were added to the tree.
+    // Allows to hide all columns, including the last one.
+    // Adds an item which, if clicks, resizes all columns to fit by callung TVTHeader.AutoFitColumns
+    TVTHeaderPopupOption = ( poOriginalOrder , poAllowHideAll , poResizeToFitItem )
+    TVTHeaderPopupOptions = set of TVTHeaderPopupOption
 
-  TAddPopupItemType = (
-    apNormal,
-    apDisabled,
-    apHidden
-  );
+    TAddPopupItemType = ( apNormal , apDisabled , apHidden )
 
-  TAddHeaderPopupItemEvent = procedure(const Sender: TBaseVirtualTree; const Column: TColumnIndex;
-    var Cmd: TAddPopupItemType) of object;
-  TColumnChangeEvent = procedure(const Sender: TBaseVirtualTree; const Column: TColumnIndex; Visible: Boolean) of object;
+    TAddHeaderPopupItemEvent = procedure ( const Sender : TBaseVirtualTree ; const Column : TColumnIndex ; var Cmd : TAddPopupItemType ) of object
+    TColumnChangeEvent = procedure ( const Sender : TBaseVirtualTree ; const Column : TColumnIndex ; Visible : Boolean ) of object
 
-  TVTMenuItem = TMenuItem;
+    TVTMenuItem = TMenuItem
 
-  TVTHeaderPopupMenu = class(TPopupMenu)
-  strict private
-    FOptions: TVTHeaderPopupOptions;
+    TVTHeaderPopupMenu = class ( TPopupMenu ):
+        strict private
+        FOptions : TVTHeaderPopupOptions
 
-    FOnAddHeaderPopupItem: TAddHeaderPopupItemEvent;
-    FOnColumnChange: TColumnChangeEvent;
-  strict protected
-    procedure DoAddHeaderPopupItem(const Column: TColumnIndex; out Cmd: TAddPopupItemType); virtual;
-    procedure DoColumnChange(Column: TColumnIndex; Visible: Boolean); virtual;
-    procedure OnMenuItemClick(Sender: TObject);
-  public
-    procedure Popup(x, y: Integer); override;
-  published
-    property Options: TVTHeaderPopupOptions read FOptions write FOptions default [];
+        FOnAddHeaderPopupItem : TAddHeaderPopupItemEvent
+        FOnColumnChange : TColumnChangeEvent
+        strict protected
+        procedure DoAddHeaderPopupItem ( const Column : TColumnIndex ; out Cmd : TAddPopupItemType ); virtual;
+        procedure DoColumnChange ( Column : TColumnIndex ; Visible : Boolean ); virtual;
+        procedure OnMenuItemClick ( Sender : TObject )
+        public
+        procedure Popup ( x , y : Integer ); override;
+        published
+        property Options : TVTHeaderPopupOptions read FOptions write FOptions default [ ]
 
-    property OnAddHeaderPopupItem: TAddHeaderPopupItemEvent read FOnAddHeaderPopupItem write FOnAddHeaderPopupItem;
-    property OnColumnChange: TColumnChangeEvent read FOnColumnChange write FOnColumnChange;
-  end;
-  TLazVTHeaderPopupMenu = class(TVTHeaderPopupMenu);
+        property OnAddHeaderPopupItem : TAddHeaderPopupItemEvent read FOnAddHeaderPopupItem write FOnAddHeaderPopupItem
+        property OnColumnChange : TColumnChangeEvent read FOnColumnChange write FOnColumnChange
+    TLazVTHeaderPopupMenu = class ( TVTHeaderPopupMenu )
 
-//----------------------------------------------------------------------------------------------------------------------
+    //----------------------------------------------------------------------------------------------------------------------
 
 implementation
 
-uses
-  Classes;
+uses Classes
 
 const
-  cResizeToFitMenuItemName = 'VT_ResizeToFitMenuItem';
+    cResizeToFitMenuItemName = 'VT_ResizeToFitMenuItem'
 type
-  TVirtualTreeCast = class(TBaseVirtualTree); // Necessary to make the header accessible.
+    TVirtualTreeCast = class ( TBaseVirtualTree )
+    // Necessary to make the header accessible.
 
-//----------------- TVTHeaderPopupMenu ---------------------------------------------------------------------------------
+    //----------------- TVTHeaderPopupMenu ---------------------------------------------------------------------------------
 
-procedure TVTHeaderPopupMenu.DoAddHeaderPopupItem(const Column: TColumnIndex; out Cmd: TAddPopupItemType);
+procedure TVTHeaderPopupMenu . DoAddHeaderPopupItem ( const Column : TColumnIndex ; out Cmd : TAddPopupItemType ):
 
-begin
-  Cmd := apNormal;
-  if Assigned(FOnAddHeaderPopupItem) then
-    FOnAddHeaderPopupItem(TVirtualTreeCast(PopupComponent), Column, Cmd);
-end;
-
-//----------------------------------------------------------------------------------------------------------------------
-
-procedure TVTHeaderPopupMenu.DoColumnChange(Column: TColumnIndex; Visible: Boolean);
-
-begin
-  if Assigned(FOnColumnChange) then
-    FOnColumnChange(TVirtualTreeCast(PopupComponent), Column, Visible);
-end;
+    Cmd := apNormal
+    if Assigned ( FOnAddHeaderPopupItem ) then:
+        FOnAddHeaderPopupItem ( TVirtualTreeCast ( PopupComponent ) , Column , Cmd )
 
 //----------------------------------------------------------------------------------------------------------------------
 
-procedure TVTHeaderPopupMenu.OnMenuItemClick(Sender: TObject);
+procedure TVTHeaderPopupMenu . DoColumnChange ( Column : TColumnIndex ; Visible : Boolean ):
 
-begin
-  if PopupComponent is TBaseVirtualTree then begin
-    if TVTMenuItem(Sender).Name = cResizeToFitMenuItemName then begin
-      TVirtualTreeCast(PopupComponent).Header.AutoFitColumns();
-    end
-    else begin
-      with TVTMenuItem(Sender),
-        TVirtualTreeCast(PopupComponent).Header.Columns.Items[Tag] do
-      begin
-        if Checked then
-          Options := Options - [coVisible]
-        else
-          Options := Options + [coVisible];
+    if Assigned ( FOnColumnChange ) then:
+        FOnColumnChange ( TVirtualTreeCast ( PopupComponent ) , Column , Visible )
 
-         DoColumnChange(TVTMenuItem(Sender).Tag, not Checked);
-      end;
-    end;//else
-  end;
-end;
+//----------------------------------------------------------------------------------------------------------------------
+
+procedure TVTHeaderPopupMenu . OnMenuItemClick ( Sender : TObject ):
+
+    if PopupComponent is TBaseVirtualTree then:
+        if TVTMenuItem ( Sender ) . Name = cResizeToFitMenuItemName then:
+            TVirtualTreeCast ( PopupComponent ) . Header . AutoFitColumns ( )
+        else:
+            with TVTMenuItem ( Sender ) , TVirtualTreeCast ( PopupComponent ) . Header . Columns . Items [ Tag ] do:
+                if Checked then:
+                    Options := Options - [ coVisible ]
+                else:
+                    Options := Options + [ coVisible ]
+
+                DoColumnChange ( TVTMenuItem ( Sender ) . Tag , not Checked )
+        //else
 
 //----------------------------------------------------------------------------------------------------------------------
 resourcestring
-  sResizeToFit = '&Resize All Columns To Fit';
+    sResizeToFit = '&Resize All Columns To Fit'
 
-procedure TVTHeaderPopupMenu.Popup(x, y: Integer);
+procedure TVTHeaderPopupMenu . Popup ( x , y : Integer ):
 
-var
-  ColPos: TColumnPosition;
-  ColIdx: TColumnIndex;
+    var
+        ColPos : TColumnPosition
+        ColIdx : TColumnIndex
 
-  NewMenuItem: TVTMenuItem;
-  Cmd: TAddPopupItemType;
+        NewMenuItem : TVTMenuItem
+        Cmd : TAddPopupItemType
 
-  VisibleCounter: Cardinal;
-  VisibleItem: TVTMenuItem;
+        VisibleCounter : Cardinal
+        VisibleItem : TVTMenuItem
 
-begin
-  if PopupComponent is TBaseVirtualTree then
-  begin
-    // Delete existing menu items.
-    while Items.Count > 0 do
-      Items[0].Free;
+    if PopupComponent is TBaseVirtualTree then:
+        // Delete existing menu items.
+        while Items . Count > 0 do:
+            Items [ 0 ] . Free
 
-    if poResizeToFitItem in Self.Options then begin
-      NewMenuItem := NewItem(sResizeToFit, 0, False, True, OnMenuItemClick, 0, cResizeToFitMenuItemName);
-      Items.Add(NewMenuItem);
-      Items.Add(NewLine());
-    end;//poResizeToFitItem
+        if poResizeToFitItem in Self . Options then:
+            NewMenuItem := NewItem ( sResizeToFit , 0 , False , True , OnMenuItemClick , 0 , cResizeToFitMenuItemName )
+            Items . Add ( NewMenuItem )
+            Items . Add ( NewLine ( ) )
+        //poResizeToFitItem
 
-    // Add column menu items.
-    with TVirtualTreeCast(PopupComponent).Header do
-    begin
-      if hoShowImages in Options then
-        Self.Images := Images
-      else
-        // Remove a possible reference to image list of another tree previously assigned.
-        Self.Images := nil;
-      VisibleItem := nil;
-      VisibleCounter := 0;
-      for ColPos := 0 to Columns.Count - 1 do
-      begin
-        if poOriginalOrder in FOptions then
-          ColIdx := ColPos
-        else
-          ColIdx := Columns.ColumnFromPosition(ColPos);
+        // Add column menu items.
+        with TVirtualTreeCast ( PopupComponent ) . Header do:
+            if hoShowImages in Options then:
+                Self . Images := Images
+            else:
+                // Remove a possible reference to image list of another tree previously assigned.
+                Self . Images := nil
+            VisibleItem := nil
+            VisibleCounter := 0
+            for ColPos := 0 to Columns . Count - 1 do:
+                if poOriginalOrder in FOptions then:
+                    ColIdx := ColPos
+                else:
+                    ColIdx := Columns . ColumnFromPosition ( ColPos )
 
-        with Columns[ColIdx] do
-        begin
-          if coVisible in Options then
-            Inc(VisibleCounter);
-          DoAddHeaderPopupItem(ColIdx, Cmd);
-          if Cmd <> apHidden then
-          begin
-            NewMenuItem := TVTMenuItem.Create(Self);
-            NewMenuItem.Tag := ColIdx;
-            NewMenuItem.Caption := Text;
-            NewMenuItem.Hint := Hint;
-            NewMenuItem.ImageIndex := ImageIndex;
-            NewMenuItem.Checked := coVisible in Options;
-            NewMenuItem.OnClick := OnMenuItemClick;
-            if Cmd = apDisabled then
-              NewMenuItem.Enabled := False
-            else
-              if coVisible in Options then
-                VisibleItem := NewMenuItem;
-            Items.Add(NewMenuItem);
-          end;
-        end;
-      end;
+                with Columns [ ColIdx ] do:
+                    if coVisible in Options then:
+                        Inc ( VisibleCounter )
+                    DoAddHeaderPopupItem ( ColIdx , Cmd )
+                    if Cmd <> apHidden then:
+                        NewMenuItem := TVTMenuItem . Create ( Self )
+                        NewMenuItem . Tag := ColIdx
+                        NewMenuItem . Caption := Text
+                        NewMenuItem . Hint := Hint
+                        NewMenuItem . ImageIndex := ImageIndex
+                        NewMenuItem . Checked := coVisible in Options
+                        NewMenuItem . OnClick := OnMenuItemClick
+                        if Cmd = apDisabled then:
+                            NewMenuItem . Enabled := False
+                        else if coVisible in Options then:
+                            VisibleItem := NewMenuItem
+                        Items . Add ( NewMenuItem )
 
-      // Conditionally disable menu item of last enabled column.
-      if (VisibleCounter = 1) and (VisibleItem <> nil) and not (poAllowHideAll in FOptions) then
-        VisibleItem.Enabled := False;
-    end;
-  end;
-  
-  inherited;
-end;
+            // Conditionally disable menu item of last enabled column.
+            if ( VisibleCounter = 1 ) and ( VisibleItem <> nil ) and not ( poAllowHideAll in FOptions ) then:
+                VisibleItem . Enabled := False
+
+    inherited
 
 //----------------------------------------------------------------------------------------------------------------------
 
 end.
-

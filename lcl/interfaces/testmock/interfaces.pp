@@ -13,27 +13,26 @@
  *****************************************************************************
 }
 
-unit Interfaces;
+unit Interfaces
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
-interface 
+interface
 
-uses
-  //{$IFnDEF DisableUTF8RTL}
-  //LazUTF8,
-  //{$ENDIF}
-  InterfaceBase;
+//{$IFnDEF DisableUTF8RTL}
+//LazUTF8,
+//{$ENDIF}
+uses InterfaceBase
 
 implementation
 
-uses
-  TestMockInt, Forms;
+uses TestMockInt , Forms
 
 initialization
-  CreateWidgetset(TTestMockWidgetSet);
+CreateWidgetset ( TTestMockWidgetSet )
 
 finalization
-  FreeWidgetSet;
+FreeWidgetSet
 
 end.

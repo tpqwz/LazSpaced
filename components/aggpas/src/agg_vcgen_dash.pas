@@ -27,356 +27,272 @@
 // 26.01.2006-Milano: Unit port establishment
 //
 { agg_vcgen_dash.pas }
-unit
- agg_vcgen_dash ;
+unit agg_vcgen_dash
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_vertex_source ,
- agg_vertex_sequence ,
- agg_shorten_path ;
+uses agg_basics , agg_vertex_source , agg_vertex_sequence , agg_shorten_path
 
 { TYPES DEFINITION }
 const
- max_dashes = 32;
+    max_dashes = 32
 
 type
- status_e = (initial ,ready ,polyline ,stop );
+    status_e = ( initial , ready , polyline , stop )
 
- vcgen_dash_ptr = ^vcgen_dash;
- vcgen_dash = object(vertex_source )
-   m_dashes : array[0..max_dashes - 1 ] of double;
+    vcgen_dash_ptr = ^ vcgen_dash
+    vcgen_dash = object ( vertex_source ):
+        m_dashes : array [ 0 .. max_dashes - 1 ] of double
 
-   m_total_dash_len  : double;
-   m_num_dashes      : unsigned;
-   m_dash_start      ,
-   m_shorten         ,
-   m_curr_dash_start : double;
+        m_total_dash_len : double
+        m_num_dashes : unsigned
+        m_dash_start , m_shorten , m_curr_dash_start : double
 
-   m_curr_dash : unsigned;
-   m_curr_rest : double;
+        m_curr_dash : unsigned
+        m_curr_rest : double
 
-   m_v1 ,
-   m_v2 : vertex_dist_ptr;
+        m_v1 , m_v2 : vertex_dist_ptr
 
-   m_src_vertices : vertex_sequence;
+        m_src_vertices : vertex_sequence
 
-   m_closed : unsigned;
-   m_status : status_e;
+        m_closed : unsigned
+        m_status : status_e
 
-   m_src_vertex : unsigned;
+        m_src_vertex : unsigned
 
-   constructor Construct;
-   destructor  Destruct; virtual;
+        constructor Construct
+        destructor Destruct; virtual;
+        procedure remove_all_dashes
+        procedure add_dash ( dash_len , gap_len : double )
+        procedure dash_start ( ds : double )
 
-   procedure remove_all_dashes;
-   procedure add_dash  (dash_len ,gap_len : double );
-   procedure dash_start(ds : double );
+        procedure shorten_ ( s : double )
+        function _shorten : double
 
-   procedure shorten_(s : double );
-   function  _shorten : double;
+        // Vertex Generator Interface
+        procedure remove_all; virtual;
+        // Vertex Source Interface
+        procedure add_vertex ( x , y : double ; cmd : unsigned ); virtual;
+        procedure rewind ( path_id : unsigned ); virtual;
+        // Private
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
+        procedure calc_dash_start ( ds : double )
 
-  // Vertex Generator Interface
-   procedure remove_all; virtual;
-   procedure add_vertex(x ,y : double; cmd : unsigned ); virtual;
+    { GLOBAL PROCEDURES }
 
-  // Vertex Source Interface
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-  // Private
-   procedure calc_dash_start(ds : double );
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor vcgen_dash.Construct;
-begin
- m_src_vertices.Construct(sizeof(vertex_dist ) );
+constructor vcgen_dash . Construct:
+    m_src_vertices . Construct ( sizeof ( vertex_dist ) )
 
- m_total_dash_len :=0.0;
- m_num_dashes     :=0;
- m_dash_start     :=0.0;
- m_shorten        :=0.0;
- m_curr_dash_start:=0.0;
- m_curr_dash      :=0;
+    m_total_dash_len := 0.0
+    m_num_dashes := 0
+    m_dash_start := 0.0
+    m_shorten := 0.0
+    m_curr_dash_start := 0.0
+    m_curr_dash := 0
 
- m_closed    :=0;
- m_status    :=initial;
- m_src_vertex:=0;
-
-end;
+    m_closed := 0
+    m_status := initial
+    m_src_vertex := 0
 
 { DESTRUCT }
-destructor vcgen_dash.Destruct;
-begin
- m_src_vertices.Destruct;
-
-end;
+destructor vcgen_dash . Destruct:
+    m_src_vertices . Destruct
 
 { REMOVE_ALL_DASHES }
-procedure vcgen_dash.remove_all_dashes;
-begin
- m_total_dash_len :=0.0;
- m_num_dashes     :=0;
- m_curr_dash_start:=0.0;
- m_curr_dash      :=0;
-
-end;
+procedure vcgen_dash . remove_all_dashes:
+    m_total_dash_len := 0.0
+    m_num_dashes := 0
+    m_curr_dash_start := 0.0
+    m_curr_dash := 0
 
 { ADD_DASH }
-procedure vcgen_dash.add_dash;
-begin
- if m_num_dashes < max_dashes then
-  begin
-   m_total_dash_len:=m_total_dash_len + dash_len + gap_len;
+procedure vcgen_dash . add_dash:
+    if m_num_dashes < max_dashes then:
+        m_total_dash_len := m_total_dash_len + dash_len + gap_len
 
-   m_dashes[m_num_dashes ]:=dash_len;
+        m_dashes [ m_num_dashes ] := dash_len
 
-   inc(m_num_dashes );
+        inc ( m_num_dashes )
 
-   m_dashes[m_num_dashes ]:=gap_len;
+        m_dashes [ m_num_dashes ] := gap_len
 
-   inc(m_num_dashes );
-
-  end;
-
-end;
+        inc ( m_num_dashes )
 
 { DASH_START }
-procedure vcgen_dash.dash_start;
-begin
- m_dash_start:=ds;
+procedure vcgen_dash . dash_start:
+    m_dash_start := ds
 
- calc_dash_start(Abs(ds ) );
-
-end;
+    calc_dash_start ( Abs ( ds ) )
 
 { SHORTEN_ }
-procedure vcgen_dash.shorten_;
-begin
- m_shorten:=s;
-
-end;
+procedure vcgen_dash . shorten_:
+    m_shorten := s
 
 { _SHORTEN }
-function vcgen_dash._shorten;
-begin
- result:=m_shorten;
-
-end;
+function vcgen_dash . _shorten:
+    result := m_shorten
 
 { REMOVE_ALL }
-procedure vcgen_dash.remove_all;
-begin
- m_status:=initial;
+procedure vcgen_dash . remove_all:
+    m_status := initial
 
- m_src_vertices.remove_all;
+    m_src_vertices . remove_all
 
- m_closed:=0;
-
-end;
+    m_closed := 0
 
 { ADD_VERTEX }
-procedure vcgen_dash.add_vertex;
-var
- vd : vertex_dist;
+procedure vcgen_dash . add_vertex:
+    var
+        vd : vertex_dist
 
-begin
- m_status:=initial;
+    m_status := initial
 
- vd.x   :=x;
- vd.y   :=y;
- vd.dist:=0;
+    vd . x := x
+    vd . y := y
+    vd . dist := 0
 
- if is_move_to(cmd ) then
-  m_src_vertices.modify_last(@vd )
- else
-  if is_vertex(cmd ) then
-   m_src_vertices.add(@vd )
-  else
-   m_closed:=get_close_flag(cmd );
-
-end;
+    if is_move_to ( cmd ) then:
+        m_src_vertices . modify_last ( @ vd )
+    else if is_vertex ( cmd ) then:
+        m_src_vertices . add ( @ vd )
+    else:
+        m_closed := get_close_flag ( cmd )
 
 { REWIND }
-procedure vcgen_dash.rewind;
-begin
- if m_status = initial then
-  begin
-   m_src_vertices.close(boolean(m_closed <> 0 ) );
+procedure vcgen_dash . rewind:
+    if m_status = initial then:
+        m_src_vertices . close ( boolean ( m_closed <> 0 ) )
 
-   shorten_path(@m_src_vertices ,m_shorten ,m_closed );
+        shorten_path ( @ m_src_vertices , m_shorten , m_closed )
 
-  end;
+    m_status := ready
+    m_src_vertex := 0
 
- m_status    :=ready;
- m_src_vertex:=0;
+{ VERTEX }
+function vcgen_dash . vertex:
+    var
+        cmd : unsigned
+
+        dash_rest : double
+
+    label
+        _next , _ready
+
+    cmd := path_cmd_move_to
+
+    _next : while not is_stop ( cmd ) do case m_status of initial : begin rewind ( 0 )
+
+    goto _ready
+
+ready : _ready : begin if ( m_num_dashes < 2 ) or ( m_src_vertices . size < 2 ) then begin cmd := path_cmd_stop
+
+goto _next
 
 end;
 
-{ VERTEX }
-function vcgen_dash.vertex;
-var
- cmd : unsigned;
+m_status := polyline
+m_src_vertex := 1
 
- dash_rest : double;
+m_v1 := m_src_vertices . array_operator ( 0 )
+m_v2 := m_src_vertices . array_operator ( 1 )
 
-label
- _next ,_ready ;
+m_curr_rest := m_v1 . dist
 
-begin
- cmd:=path_cmd_move_to;
+x ^ := m_v1 . x
+y ^ := m_v1 . y
 
-_next:
- while not is_stop(cmd ) do
-  case m_status of
-   initial:
-    begin
-     rewind(0 );
+if m_dash_start >= 0.0 then:
+    calc_dash_start ( m_dash_start )
 
-     goto _ready;
+result := path_cmd_move_to
 
-    end;
+exit
 
-   ready :
-   _ready:
-    begin
-     if (m_num_dashes < 2 ) or
-        (m_src_vertices.size < 2 ) then
-      begin
-       cmd:=path_cmd_stop;
+end;
 
-       goto _next;
+polyline : begin dash_rest := m_dashes [ m_curr_dash ] - m_curr_dash_start
 
-      end;
+if m_curr_dash and 1 <> 0 then:
+    cmd := path_cmd_move_to
+else:
+    cmd := path_cmd_line_to
 
-     m_status    :=polyline;
-     m_src_vertex:=1;
+if m_curr_rest > dash_rest then:
+    m_curr_rest := m_curr_rest - dash_rest
 
-     m_v1:=m_src_vertices.array_operator(0 );
-     m_v2:=m_src_vertices.array_operator(1 );
+    inc ( m_curr_dash )
 
-     m_curr_rest:=m_v1.dist;
+    if m_curr_dash >= m_num_dashes then:
+        m_curr_dash := 0
 
-     x^:=m_v1.x;
-     y^:=m_v1.y;
+    m_curr_dash_start := 0.0
 
-     if m_dash_start >= 0.0 then
-      calc_dash_start(m_dash_start );
+    x ^ := m_v2 . x - ( m_v2 . x - m_v1 . x ) * m_curr_rest / m_v1 . dist
+    y ^ := m_v2 . y - ( m_v2 . y - m_v1 . y ) * m_curr_rest / m_v1 . dist
 
-     result:=path_cmd_move_to;
+else:
+    m_curr_dash_start := m_curr_dash_start + m_curr_rest
 
-     exit;
+    x ^ := m_v2 . x
+    y ^ := m_v2 . y
 
-    end;
+    inc ( m_src_vertex )
 
-   polyline :
-    begin
-     dash_rest:=m_dashes[m_curr_dash ] - m_curr_dash_start;
+    m_v1 := m_v2
 
-     if m_curr_dash and 1 <> 0 then
-      cmd:=path_cmd_move_to
-     else
-      cmd:=path_cmd_line_to;
+    m_curr_rest := m_v1 . dist
 
-     if m_curr_rest > dash_rest then
-      begin
-       m_curr_rest:=m_curr_rest - dash_rest;
+    if m_closed <> 0 then:
+        if m_src_vertex > m_src_vertices . size then:
+            m_status := stop
+        else if m_src_vertex >= m_src_vertices . size then:
+            m_v2 := m_src_vertices . array_operator ( 0 )
+        else:
+            m_v2 := m_src_vertices . array_operator ( m_src_vertex )
+    else if m_src_vertex >= m_src_vertices . size then:
+        m_status := stop
+    else:
+        m_v2 := m_src_vertices . array_operator ( m_src_vertex )
 
-       inc(m_curr_dash );
+result := cmd
 
-       if m_curr_dash >= m_num_dashes then
-        m_curr_dash:=0;
+exit
 
-       m_curr_dash_start:=0.0;
+end;
 
-       x^:=m_v2.x - (m_v2.x - m_v1.x ) * m_curr_rest / m_v1.dist;
-       y^:=m_v2.y - (m_v2.y - m_v1.y ) * m_curr_rest / m_v1.dist;
+stop : cmd := path_cmd_stop
 
-      end
-     else
-      begin
-       m_curr_dash_start:=m_curr_dash_start + m_curr_rest;
+end;
 
-       x^:=m_v2.x;
-       y^:=m_v2.y;
-
-       inc(m_src_vertex );
-
-       m_v1:=m_v2;
-
-       m_curr_rest:=m_v1.dist;
-
-       if m_closed <> 0 then
-        if m_src_vertex > m_src_vertices.size then
-         m_status:=stop
-        else
-         if m_src_vertex >= m_src_vertices.size then
-          m_v2:=m_src_vertices.array_operator(0 )
-         else
-          m_v2:=m_src_vertices.array_operator(m_src_vertex )
-       else
-        if m_src_vertex >= m_src_vertices.size then
-         m_status:=stop
-        else
-         m_v2:=m_src_vertices.array_operator(m_src_vertex );
-
-      end;
-
-     result:=cmd;
-
-     exit;
-
-    end;
-
-   stop :
-    cmd:=path_cmd_stop;
-
-  end;
-
- result:=path_cmd_stop; 
+result := path_cmd_stop
 
 end;
 
 { CALC_DASH_START }
-procedure vcgen_dash.calc_dash_start;
-begin
- m_curr_dash      :=0;
- m_curr_dash_start:=0.0;
+procedure vcgen_dash . calc_dash_start:
+    m_curr_dash := 0
+    m_curr_dash_start := 0.0
 
- while ds > 0.0 do
-  if ds > m_dashes[m_curr_dash ] then
-   begin
-    ds:=ds - m_dashes[m_curr_dash ];
+    while ds > 0.0 do:
+        if ds > m_dashes [ m_curr_dash ] then:
+            ds := ds - m_dashes [ m_curr_dash ]
 
-    inc(m_curr_dash );
+            inc ( m_curr_dash )
 
-    m_curr_dash_start:=0.0;
+            m_curr_dash_start := 0.0
 
-    if m_curr_dash >= m_num_dashes then
-     m_curr_dash:=0;
+            if m_curr_dash >= m_num_dashes then:
+                m_curr_dash := 0
 
-   end
-  else
-   begin
-    m_curr_dash_start:=ds;
+        else:
+            m_curr_dash_start := ds
 
-    ds:=0.0;
+            ds := 0.0
 
-   end;
-
-end;
-
-END.
-
+end.

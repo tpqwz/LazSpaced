@@ -31,116 +31,89 @@
   Abstract:
     TEditVirtualUnitDialog is a dialog to edit the properties of a virtual unit.
 }
-unit PkgVirtualUnitEditor;
+unit PkgVirtualUnitEditor
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, System.UITypes,
-  // LCL
-  Dialogs,
-  // LazUtils
-  FileUtil, LazFileUtils,
-  // BuildIntf
-  PackageDependencyIntf,
-  // IdePackager
-  PackageDefs,
-  // IDE
-  LazarusIDEStrConsts;
+// LCL
+// LazUtils
+// BuildIntf
+// IdePackager
+// IDE
+uses Classes , SysUtils , System . UITypes , Dialogs , FileUtil , LazFileUtils , PackageDependencyIntf , PackageDefs , LazarusIDEStrConsts
 
-function ShowEditVirtualPackageDialog(PkgFile: TPkgFile): TModalResult;
+function ShowEditVirtualPackageDialog ( PkgFile : TPkgFile ) : TModalResult
 
 implementation
 
 type
-  TDummyForClose = class
-  public
-    PkgFile: TPkgFile;
-    procedure CloseEvent(Sender: TObject; const {%H-}AValues: array of string;
-      var ACanClose: boolean);
-  end;
+    TDummyForClose = class:
+        public
+        PkgFile : TPkgFile
+        procedure CloseEvent ( Sender : TObject ; const {%H-} AValues : array of string ; var ACanClose : boolean )
 
-function ShowEditVirtualPackageDialog(PkgFile: TPkgFile): TModalResult;
-var
-  Str: array of string;
-  Dummy: TDummyForClose;
-begin
-  Result:= mrCancel;
-  if not Assigned(PkgFile) then exit;
+function ShowEditVirtualPackageDialog ( PkgFile : TPkgFile ) : TModalResult:
+    var
+        Str : array of string
+        Dummy : TDummyForClose
+    Result := mrCancel
+    if not Assigned ( PkgFile ) then:
+        exit
 
-  SetLength(Str{%H-}, 2);
-  Str[0]:= PkgFile.Filename;
-  Str[1]:= PkgFile.Unit_Name;
+    SetLength ( Str {%H-} , 2 )
+    Str [ 0 ] := PkgFile . Filename
+    Str [ 1 ] := PkgFile . Unit_Name
 
-  Dummy:= TDummyForClose.Create;
-  try
-    Dummy.PkgFile:= PkgFile;
-    if not InputQuery(lisPVUEditVirtualUnit,
-      [lisPEFilename, lisPEUnitname], Str, @Dummy.CloseEvent) then exit;
-  finally
-    FreeAndNil(Dummy);
-  end;
+    Dummy := TDummyForClose . Create
+    try:
+        Dummy . PkgFile := PkgFile
+        if not InputQuery ( lisPVUEditVirtualUnit , [ lisPEFilename , lisPEUnitname ] , Str , @ Dummy . CloseEvent ) then:
+            exit
+    finally:
+        FreeAndNil ( Dummy )
 
-  if (PkgFile.Filename=Str[0]) and
-     (PkgFile.Unit_name=Str[1]) then exit;
+    if ( PkgFile . Filename = Str [ 0 ] ) and ( PkgFile . Unit_name = Str [ 1 ] ) then:
+        exit
 
-  PkgFile.Filename:= Str[0];
-  PkgFile.Unit_name:= Str[1];
-  if Assigned(PkgFile.LazPackage) then
-    PkgFile.LazPackage.Modified:= true;
-  Result:= mrOk;
-end;
+    PkgFile . Filename := Str [ 0 ]
+    PkgFile . Unit_name := Str [ 1 ]
+    if Assigned ( PkgFile . LazPackage ) then:
+        PkgFile . LazPackage . Modified := true
+    Result := mrOk
 
 { TDummyForClose }
 
-procedure TDummyForClose.CloseEvent(Sender: TObject; const AValues: array of string;
-  var ACanClose: boolean);
-var
-  NewFilename: String;
-  NewUnitName: String;
-  NewFilenameOnly: String;
-  LazPackage: TLazPackage;
-  ConflictUnit: TPkgFile;
-begin
-  ACanClose:=false;
-  NewFilename:=AValues[0];
-  NewUnitName:=AValues[1];
+procedure TDummyForClose . CloseEvent ( Sender : TObject ; const AValues : array of string ; var ACanClose : boolean ):
+    var
+        NewFilename : String
+        NewUnitName : String
+        NewFilenameOnly : String
+        LazPackage : TLazPackage
+        ConflictUnit : TPkgFile
+    ACanClose := false
+    NewFilename := AValues [ 0 ]
+    NewUnitName := AValues [ 1 ]
 
-  if not FilenameHasPascalExt(NewFilename) then begin
-    MessageDlg(lisPEInvalidUnitFilename,
-      lisPVUAPascalUnitMustHaveTheExtensionPpOrPas,
-      mtError,[mbCancel],0);
-    exit;
-  end;
-  NewFilenameOnly:=ExtractFilenameOnly(NewFilename);
-  if CompareText(NewUnitName,NewFilenameOnly)<>0 then begin
-    MessageDlg(lisPEInvalidUnitname,
-      Format(lisPVUUnitnameAndFilenameDoNotMatchExampleUnit1PasAndUni, [LineEnding]),
-      mtError,[mbCancel],0);
-    exit;
-  end;
-  if (NewUnitName='') or (not IsValidUnitName(NewUnitName)) then begin
-    MessageDlg(lisPEInvalidUnitname,
-      lisPVUTheUnitnameIsNotAValidPascalIdentifier,
-      mtError,[mbCancel],0);
-    exit;
-  end;
-  LazPackage:=PkgFile.LazPackage;
-  if LazPackage<>nil then begin
-    ConflictUnit:=LazPackage.FindUnit(NewUnitName,true,PkgFile);
-    if ConflictUnit<>nil then begin
-      MessageDlg(lisPEConflictFound,
-        Format(lisPVUThereIsAlreadyAnUnitWithThisNameFile, [LineEnding,
-          ConflictUnit.Filename]),
-        mtError,[mbCancel],0);
-      exit;
-    end;
-  end;
+    if not FilenameHasPascalExt ( NewFilename ) then:
+        MessageDlg ( lisPEInvalidUnitFilename , lisPVUAPascalUnitMustHaveTheExtensionPpOrPas , mtError , [ mbCancel ] , 0 )
+        exit
+    NewFilenameOnly := ExtractFilenameOnly ( NewFilename )
+    if CompareText ( NewUnitName , NewFilenameOnly ) <> 0 then:
+        MessageDlg ( lisPEInvalidUnitname , Format ( lisPVUUnitnameAndFilenameDoNotMatchExampleUnit1PasAndUni , [ LineEnding ] ) , mtError , [ mbCancel ] , 0 )
+        exit
+    if ( NewUnitName = '' ) or ( not IsValidUnitName ( NewUnitName ) ) then:
+        MessageDlg ( lisPEInvalidUnitname , lisPVUTheUnitnameIsNotAValidPascalIdentifier , mtError , [ mbCancel ] , 0 )
+        exit
+    LazPackage := PkgFile . LazPackage
+    if LazPackage <> nil then:
+        ConflictUnit := LazPackage . FindUnit ( NewUnitName , true , PkgFile )
+        if ConflictUnit <> nil then:
+            MessageDlg ( lisPEConflictFound , Format ( lisPVUThereIsAlreadyAnUnitWithThisNameFile , [ LineEnding , ConflictUnit . Filename ] ) , mtError , [ mbCancel ] , 0 )
+            exit
 
-  ACanClose:=true;
-end;
+    ACanClose := true
 
 end.
-

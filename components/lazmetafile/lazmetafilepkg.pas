@@ -2,13 +2,12 @@
   This source is only used to compile and install the package.
  }
 
-unit LazMetafilePkg;
+unit LazMetafilePkg
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  lmf, lmfObj, lmfWMF, lmfWMFRead, lmfWMFWrite, lmfEMF;
+uses lmf , lmfObj , lmfWMF , lmfWMFRead , lmfWMFWrite , lmfEMF
 
 implementation
 

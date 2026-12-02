@@ -1,4 +1,4 @@
-unit PascalScript_RO_Reg;
+unit PascalScript_RO_Reg
 
 {----------------------------------------------------------------------------}
 { RemObjects Pascal Script

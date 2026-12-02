@@ -24,42 +24,29 @@
 
    Therefore this unit, is used several times under different unit names.
 *)
-unit
-{$IFDEF CompileSimpleHl_WithFold}  ContextHLWithFold;
-{$ELSE}                            ContextHL;
+unit {$IFDEF CompileSimpleHl_WithFold} ContextHLWithFold ; {$ELSE} ContextHL
 {$ENDIF}
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  LazEditTextAttributes, LazEditHighlighter,
-  {$IFDEF CompileSimpleHl_WithFold}  SimpleHlWithFold
-  {$ELSE}                            SimpleHlWithRange
-  {$ENDIF}
-  ;
+uses Classes , LazEditTextAttributes , LazEditHighlighter , {$IFDEF CompileSimpleHl_WithFold} SimpleHlWithFold {$ELSE} SimpleHlWithRange {$ENDIF}
 
 type
 
-  { TSynDemoHlContext }
+    { TSynDemoHlContext }
 
-  TSynDemoHlContext = class(
-    {$IFDEF CompileSimpleHl_WithFold}  SimpleHlWithFold.TSynDemoHl
-    {$ELSE}                            SimpleHlWithRange.TSynDemoHl
-    {$ENDIF}
-  )
-  private
-    FPlusMinusAttri: TLazEditHighlighterAttributesModifier;
-    procedure SetPlusMinusAttri(AValue: TLazEditHighlighterAttributesModifier);
-  protected
-    FCurRange: Integer;
-  public
-    procedure Next; override;
-
-    (* GetTokenAttribute: amend result from inherited if inside a --/++ marked text block *)
-    function GetTokenAttribute: TLazEditTextAttribute; override;
-    (* GetTokenAttributeEx:
+    TSynDemoHlContext = class ( {$IFDEF CompileSimpleHl_WithFold} SimpleHlWithFold . TSynDemoHl {$ELSE} SimpleHlWithRange . TSynDemoHl {$ENDIF} ):
+        private
+        FPlusMinusAttri : TLazEditHighlighterAttributesModifier
+        procedure SetPlusMinusAttri ( AValue : TLazEditHighlighterAttributesModifier )
+        protected
+        FCurRange : Integer
+        public
+        (* GetTokenAttribute: amend result from inherited if inside a --/++ marked text block *)
+        procedure Next; override;
+        (* GetTokenAttributeEx:
        Add a modifier color for --/++ blocks
        This will be merged, so it affects the existing text color.
        - Black will become grey
@@ -67,10 +54,11 @@ type
 
        GetTokenAttribute allows the settings from multiple attributes to be applied together.
     *)
-    function GetTokenAttributeEx: TLazCustomEditTextAttribute; override;
-  public
-    constructor Create(AnOwner: TComponent); override;
-    (* ...Range
+        function GetTokenAttribute : TLazEditTextAttribute; override;
+        function GetTokenAttributeEx : TLazCustomEditTextAttribute; override;
+        public
+        constructor Create ( AnOwner : TComponent ); override;
+        (* ...Range
        Those methods store/retrieve the current state of the text.
        In this example that is, if there was one or more -- that have not yet been closed by ++
 
@@ -79,105 +67,80 @@ type
        When the highlighter starts scanning a line, it retrieves the state that was
        stored by the line above.
      *)
-     (* The fold highlighter includes managing the range for this highlighter.
+        (* The fold highlighter includes managing the range for this highlighter.
         - This is because the fold highlighter requires the range for its own,
           and it redirects the storage for the range we have in this class
         - This may be solved different in future...
      *)
-    {$IFnDEF CompileSimpleHl_WithFold}
-    procedure SetRange(Value: Pointer); override;
-    procedure ResetRange; override;
-    function GetRange: Pointer; override;
-    {$ENDIF}
-  published
-    property PlusMinusAttri: TLazEditHighlighterAttributesModifier read FPlusMinusAttri
-      write SetPlusMinusAttri;
-  end;
-
+        {$IFnDEF CompileSimpleHl_WithFold}
+        procedure SetRange ( Value : Pointer ); override;
+        procedure ResetRange; override;
+        function GetRange : Pointer; override; {$ENDIF}
+        published
+        property PlusMinusAttri : TLazEditHighlighterAttributesModifier read FPlusMinusAttri write SetPlusMinusAttri
 
 implementation
 
 { TSynDemoHlContext }
 
-procedure TSynDemoHlContext.SetPlusMinusAttri(AValue: TLazEditHighlighterAttributesModifier);
-begin
-  if FPlusMinusAttri = AValue then Exit;
-  FPlusMinusAttri := AValue;
-end;
+procedure TSynDemoHlContext . SetPlusMinusAttri ( AValue : TLazEditHighlighterAttributesModifier ):
+    if FPlusMinusAttri = AValue then:
+        Exit
+    FPlusMinusAttri := AValue
 
-procedure TSynDemoHlContext.Next;
-begin
-  FTokenPos := FTokenEnd;
-  (* inherited will gather all NONE-SPACE into a single token.
+procedure TSynDemoHlContext . Next:
+    FTokenPos := FTokenEnd
+    (* inherited will gather all NONE-SPACE into a single token.
      We want ++abc to be 2 tokens.
      This does NOT fix abc++, which is not covered by this example
   *)
-  if (Length(CurrentLineText) >= FTokenPos + 2) and
-     (CurrentLineText[FTokenPos] in ['-', '+']) and
-     (CurrentLineText[FTokenPos+1] = CurrentLineText[FTokenPos]) and
-     (CurrentLineText[FTokenPos+2] <> CurrentLineText[FTokenPos])
-  then
-    FTokenEnd := FTokenPos + 2
-  else
-    inherited Next;
+    if ( Length ( CurrentLineText ) >= FTokenPos + 2 ) and ( CurrentLineText [ FTokenPos ] in [ '-' , '+' ] ) and ( CurrentLineText [ FTokenPos + 1 ] = CurrentLineText [ FTokenPos ] ) and ( CurrentLineText [ FTokenPos + 2 ] <> CurrentLineText [ FTokenPos ] ) then:
+        FTokenEnd := FTokenPos + 2
+    else:
+        inherited Next
 
-  (* Check if this is a ++ or -- marker *)
-  if (copy(CurrentLineText, FTokenPos, FTokenEnd - FTokenPos) = '--') then
-    inc(FCurRange);
-  if (copy(CurrentLineText, FTokenPos, FTokenEnd - FTokenPos) = '++') and (FCurRange > 0) then
-    dec(FCurRange);
-end;
+    (* Check if this is a ++ or -- marker *)
+    if ( copy ( CurrentLineText , FTokenPos , FTokenEnd - FTokenPos ) = '--' ) then:
+        inc ( FCurRange )
+    if ( copy ( CurrentLineText , FTokenPos , FTokenEnd - FTokenPos ) = '++' ) and ( FCurRange > 0 ) then:
+        dec ( FCurRange )
 
-function TSynDemoHlContext.GetTokenAttribute: TLazEditTextAttribute;
-begin
-  Result := inherited GetTokenAttribute;
-  if (Result = SpecialAttri) and (FCurRange > 0) then
-    Result := IdentifierAttri;
-end;
+function TSynDemoHlContext . GetTokenAttribute : TLazEditTextAttribute:
+    Result := inherited GetTokenAttribute
+    if ( Result = SpecialAttri ) and ( FCurRange > 0 ) then:
+        Result := IdentifierAttri
 
-function TSynDemoHlContext.GetTokenAttributeEx: TLazCustomEditTextAttribute;
-begin
-  Result := GetTokenAttribute;
+function TSynDemoHlContext . GetTokenAttributeEx : TLazCustomEditTextAttribute:
+    Result := GetTokenAttribute
 
-  (* If between -- and ++ then fade the foreground color to light grey *)
-  if FCurRange > 0 then
-    MergeModifierToTokenAttribute(Result, FPlusMinusAttri);
-end;
+    (* If between -- and ++ then fade the foreground color to light grey *)
+    if FCurRange > 0 then:
+        MergeModifierToTokenAttribute ( Result , FPlusMinusAttri )
 
-constructor TSynDemoHlContext.Create(AnOwner: TComponent);
-begin
-  inherited Create(AnOwner);
+constructor TSynDemoHlContext . Create ( AnOwner : TComponent ):
+    inherited Create ( AnOwner )
 
-  FPlusMinusAttri := TLazEditHighlighterAttributesModifier.Create('PlusMinus', 'PlusMinus');
-  AddAttribute(FPlusMinusAttri);
-  FPlusMinusAttri.Foreground := $C0C0C0;
-  FPlusMinusAttri.ForeAlpha := 192;
-  SetAttributesOnChange(@DefHighlightChange);
-end;
+    FPlusMinusAttri := TLazEditHighlighterAttributesModifier . Create ( 'PlusMinus' , 'PlusMinus' )
+    AddAttribute ( FPlusMinusAttri )
+    FPlusMinusAttri . Foreground := $C0C0C0
+    FPlusMinusAttri . ForeAlpha := 192
+    SetAttributesOnChange ( @ DefHighlightChange )
 
 {$IFnDEF CompileSimpleHl_WithFold}
 
-procedure TSynDemoHlContext.SetRange(Value: Pointer);
-begin
-  // Set the current range (for current line)
-  // The value is provided from an internal storage, where it was kept since the last scan
-  // This is the and value of the previous line, which is used as start for the new line
-  FCurRange := PtrInt(Value);
-end;
+procedure TSynDemoHlContext . SetRange ( Value : Pointer ):
+    // Set the current range (for current line)
+    // The value is provided from an internal storage, where it was kept since the last scan
+    // This is the and value of the previous line, which is used as start for the new line
+    FCurRange := PtrInt ( Value )
 
-procedure TSynDemoHlContext.ResetRange;
-begin
-  FCurRange := 0;
-end;
+procedure TSynDemoHlContext . ResetRange:
+    FCurRange := 0
 
-function TSynDemoHlContext.GetRange: Pointer;
-begin
-  // Get a store-able copy of the current (working) range
-  Result := Pointer(PtrInt(FCurRange));
-end;
+function TSynDemoHlContext . GetRange : Pointer:
+    // Get a store-able copy of the current (working) range
+    Result := Pointer ( PtrInt ( FCurRange ) )
 
 {$ENDIF}
 
 end.
-
-

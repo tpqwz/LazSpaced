@@ -1,8 +1,9 @@
-program tspecialize_inline;
-{$mode ObjFPC}{$H+}
-{$Interfaces CORBA}
+program tspecialize_inline:
+    {$mode ObjFPC}
+    {$H+}
+    {$Interfaces CORBA}
 
-(*
+    (*
   Access fields/members in specialized generics, with NO named type for
   the specialization.
 
@@ -40,284 +41,243 @@ program tspecialize_inline;
 
 *)
 
-uses u_specialize_inline;
+    uses u_specialize_inline
 
-type
-  generic TGenClassCommon<T> = class F:T; end;
+    type
+        generic TGenClassCommon < T > = class:
+            F : T
 
-  generic TGenMain1<A> = class public type TX = A; end; // not used
+        generic TGenMain1 < A > = class:
+            public
+            type
+                TX = A
+        // not used
 
-  TClassMain1 = class
-    FM1: integer;
-    class procedure CallM1; virtual; abstract;
-    //procedure Foo(a:byte); virtual; abstract;
-  public const
-    C1 = 99;
-  public type
-    TM1 = byte;
-  private type
-    generic TGenMain1<A> = class
-      F:A;
-    public type
-      TX = A;
-    end;
-  end;
+        TClassMain1 = class:
+            FM1 : integer
+            //procedure Foo(a:byte); virtual; abstract;
+            class procedure CallM1; virtual; abstract;
+            public
+            const C1 = 99
+            public
+            type
+                TM1 = byte
+            private
+            type
+                generic TGenMain1 < A > = class:
+                    F : A
+                    public
+                    type
+                        TX = A
 
-  TClassMain1Dummy = class // just a 2nd declaration, to make sure params aren't mixed up along the way
-    FM1: integer;
-    class procedure CallM2; virtual; abstract;
-  public type
-    TM1 = byte;
-    generic TGenMain1<A> = class
-      F:A;
-    end;
-  end;
+        // just a 2nd declaration, to make sure params aren't mixed up along the way
+        TClassMain1Dummy = class:
+            FM1 : integer
+            class procedure CallM2; virtual; abstract;
+            public
+            type
+                TM1 = byte
+                generic TGenMain1 < A > = class:
+                    F : A
 
+        { TTest_ClassA }
 
+        {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TGenClassA;!FDataA}
+        {declaration:u_specialize_inline.TGenClassA}
+        {declaration:TClassMain1}
+        {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassA.TTypeA}
+        TTest_ClassA = class ( specialize TGenClassA < TClassMain1 > . TTypeA ):
+            public
+            {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TTest_ClassA;!FDataA}
+            {declaration:u_specialize_inline.TGenClassA}
+            {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TTest_ClassA;!FDataA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            FBaseData : specialize TGenClassA < TClassMain1 > . TTypeA
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {completion:TM1;TGenMain1;!TSelf;!TNestClassA;!FDataA}
+            {declaration:TClassMain1.TM1}
+            FBaseData2 : specialize TGenClassA < TClassMain1 > . TTypeA . TM1
+            {declaration:u_specialize_inline.TGenClassA}
+            {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TTest_ClassA;!FDataA}
+            {declaration:tspecialize_inline}
+            {completion:TClassMain1;TClassMain1Dummy}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {completion:TM1;TGenMain1;!TSelf;!TNestClassA;!FDataA}
+            {declaration:TClassMain1.TM1}
+            FBaseData2a : specialize TGenClassA < tspecialize_inline . TClassMain1 > . TTypeA . TM1
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TSelf}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            FBaseData3 : specialize TGenClassA < TClassMain1 > . TSelf . TTypeA
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TSelf}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {completion:TM1;TGenMain1;!TSelf;!TNestClassA;!FDataA}
+            {declaration:TClassMain1.TM1}
+            FBaseData4 : specialize TGenClassA < TClassMain1 > . TSelf . TTypeA . TM1
+            {completion:FM1;FBaseData;FBaseData4;!FDataA;!FNestDataA}
+            {declaration:TClassMain1.FM1}
+            property M1 : integer read FM1
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {completion:FBaseData;FBaseData4;!FDataA;!FNestDataA}
+            {declaration:TTest_ClassA.FBaseData}
+            property M2 : specialize TGenClassA < TClassMain1 > . TTypeA read FBaseData
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            function PM ( a : specialize TGenClassA < TClassMain1 > . TTypeA ) : specialize TGenClassA < TClassMain1 > . TTypeA
 
-  { TTest_ClassA }
+    {declaration:u_specialize_inline.TGenClassA}
+    {declaration:TClassMain1}
+    {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+    {declaration:u_specialize_inline.TGenClassA.TTypeA}
+    function TTest_ClassA . PM ( a : specialize TGenClassA < TClassMain1 > . TTypeA ) : specialize TGenClassA < TClassMain1 > . TTypeA:
+        type
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            LType1 = specialize TGenClassA < TClassMain1 > . TTypeA
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TSelf}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            LType2 = type specialize TGenClassA < TClassMain1 > . TSelf . TTypeA
+        const
+            n = nil
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:TTest_ClassA.PM.n}
+            LConst1 : specialize TGenClassA < TClassMain1 > . TTypeA = n
+        var
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:TTest_ClassA.PM.n}
+            Local1 : specialize TGenClassA < TClassMain1 > . TTypeA = n
+            c : word
+        {declaration:TTest_ClassA.PM.a}
+        {declaration:TTest_ClassA.PM.n}
+        a := n
 
-  TTest_ClassA = class(
-    specialize     {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TGenClassA;!FDataA}
-      TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-      <TClassMain1 {declaration:TClassMain1}
-      >
-      .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-  )
-  public
-    FBaseData: specialize
-                             {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TTest_ClassA;!FDataA}
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <            {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TTest_ClassA;!FDataA}
-                 TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                ;
-    FBaseData2: specialize
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                .            {completion:TM1;TGenMain1;!TSelf;!TNestClassA;!FDataA}
-                TM1          {declaration:TClassMain1.TM1}
-                ;
-    FBaseData2a: specialize
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <            {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TTest_ClassA;!FDataA}
-                 tspecialize_inline {declaration:tspecialize_inline}
-                 .           {completion:TClassMain1;TClassMain1Dummy}
-                 TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                .            {completion:TM1;TGenMain1;!TSelf;!TNestClassA;!FDataA}
-                TM1          {declaration:TClassMain1.TM1}
-                ;
-    FBaseData3: specialize
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TSelf        {declaration:u_specialize_inline.TGenClassA.TSelf}
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                ;
-    FBaseData4: specialize
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TSelf        {declaration:u_specialize_inline.TGenClassA.TSelf}
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                .            {completion:TM1;TGenMain1;!TSelf;!TNestClassA;!FDataA}
-                TM1          {declaration:TClassMain1.TM1}
-                ;
-    property M1: integer read {completion:FM1;FBaseData;FBaseData4;!FDataA;!FNestDataA}
-                              FM1{declaration:TClassMain1.FM1}
-                              ;
-    property M2: specialize
-                  TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                  <TClassMain1 {declaration:TClassMain1}
-                  >
-                  .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                  TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                 read     {completion:FBaseData;FBaseData4;!FDataA;!FNestDataA}
-                 FBaseData{declaration:TTest_ClassA.FBaseData}
-                 ;
-    function PM(a:
-                specialize
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-               ):
-               specialize
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                ;
-  end;
+        {completion:FM1;!FDataA}
+        {declaration:TClassMain1.FM1}
+        a . FM1 := 1
 
+        {declaration:TTest_ClassA.PM.n}
+        result := n
 
-function TTest_ClassA.PM(a:
-                specialize
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-               ):
-               specialize TGenClassA<TClassMain1>.TTypeA;
-type
-  LType1 = specialize
-           TGenClassA     {declaration:u_specialize_inline.TGenClassA}
-           <TClassMain1   {declaration:TClassMain1}
-           >.             {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-           TTypeA         {declaration:u_specialize_inline.TGenClassA.TTypeA}
-           ;
-  LType2 = type specialize
-           TGenClassA     {declaration:u_specialize_inline.TGenClassA}
-           <TClassMain1   {declaration:TClassMain1}
-           >.             {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-           TSelf          {declaration:u_specialize_inline.TGenClassA.TSelf}
-           .              {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-           TTypeA         {declaration:u_specialize_inline.TGenClassA.TTypeA}
-           ;
-const
-  n = nil;
-  LConst1: specialize
-           TGenClassA     {declaration:u_specialize_inline.TGenClassA}
-           <TClassMain1   {declaration:TClassMain1}
-           >.             {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-           TTypeA         {declaration:u_specialize_inline.TGenClassA.TTypeA}
-           = n            {declaration:TTest_ClassA.PM.n}
-           ;
-var
-  Local1: specialize
-           TGenClassA     {declaration:u_specialize_inline.TGenClassA}
-           <TClassMain1   {declaration:TClassMain1}
-           >.             {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-           TTypeA         {declaration:u_specialize_inline.TGenClassA.TTypeA}
-           = n            {declaration:TTest_ClassA.PM.n}
-           ;
-  c: word;
-begin
-  a     {declaration:TTest_ClassA.PM.a}
-   := n {declaration:TTest_ClassA.PM.n}
-   ;
+        {completion:FM1;!FDataA}
+        { TODO: declaration:TClassMain1.FM1}
+        result . FM1 := 1
 
-  a.     {completion:FM1;!FDataA}
-    FM1  {declaration:TClassMain1.FM1}
-    := 1;
+        {completion:FM1;!FDataA}
+        {declaration:TClassMain1.FM1}
+        FBaseData . FM1 := 1
 
-  result
-   := n    {declaration:TTest_ClassA.PM.n}
-   ;
+        {completion:FBaseData;FBaseData2;FBaseData4;M1;M2;PM;!FDataA}
+        {completion:FM1;!FDataA}
+        {declaration:TClassMain1.FM1}
+        {declaration:TClassMain1.TM1}
+        self . FBaseData . FM1 := TM1 ( 1 )
 
-  result.   {completion:FM1;!FDataA}
-    FM1     { TODO: declaration:TClassMain1.FM1}
-    := 1;
+        {completion:FM1;!FDataA}
+        {declaration:TClassMain1.FM1}
+        FBaseData3 . FM1 := 1
 
-  FBaseData.{completion:FM1;!FDataA}
-    FM1     {declaration:TClassMain1.FM1}
-    := 1;
+        {completion:FM1;!FDataA}
+        {declaration:TClassMain1.FM1}
+        {declaration:TTest_ClassA.M2}
+        {completion:FM1;!FDataA}
+        {declaration:TClassMain1.FM1}
+        Local1 . FM1 := M2 . FM1
 
-  self.     {completion:FBaseData;FBaseData2;FBaseData4;M1;M2;PM;!FDataA}
-  FBaseData.{completion:FM1;!FDataA}
-    FM1     {declaration:TClassMain1.FM1}
-    := TM1  {declaration:TClassMain1.TM1}
-    (1);
+        { TODO: guesstype:}
+        {completion:FBaseData;FBaseData2;FBaseData4;M1;M2;PM;!FDataA}
+        {declaration:TTest_ClassA.PM}
+        Local1 := PM ( LConst1 )
 
-  FBaseData3.{completion:FM1;!FDataA}
-    FM1      {declaration:TClassMain1.FM1}
-    := 1;
+        {declaration:u_specialize_inline.TGenClassA}
+        {declaration:TClassMain1}
+        {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassA.TTypeA}
+        {declaration:TTest_ClassA.PM.n}
+        Local1 := specialize TGenClassA < TClassMain1 > . TTypeA ( n )
 
-  Local1.  {completion:FM1;!FDataA}
-    FM1    {declaration:TClassMain1.FM1}
-    :=
-    M2     {declaration:TTest_ClassA.M2}
-    .      {completion:FM1;!FDataA}
-    FM1    {declaration:TClassMain1.FM1}
-    ;
+        {completion:FM1;!FDataA}
+        {declaration:TClassMain1.FM1}
+        c := PM ( nil ) . FM1
 
-  Local1    { TODO: guesstype:}
-    :=      {completion:FBaseData;FBaseData2;FBaseData4;M1;M2;PM;!FDataA}
-    PM      {declaration:TTest_ClassA.PM}
-    (LConst1);
+        {declaration:u_specialize_inline.TGenClassA}
+        {declaration:TClassMain1}
+        {completion:P1;TTypeA;TSelf;TNestClassA;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassA.P1}
+        {declaration:TTest_ClassA.PM.n}
+        specialize TGenClassA < TClassMain1 > . P1 ( n )
 
-  Local1 :=
-    specialize
-           TGenClassA     {declaration:u_specialize_inline.TGenClassA}
-           <TClassMain1   {declaration:TClassMain1}
-           >.             {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-           TTypeA         {declaration:u_specialize_inline.TGenClassA.TTypeA}
-           ( n            {declaration:TTest_ClassA.PM.n}
-           );
+        {declaration:u_specialize_inline.TGenClassA}
+        {declaration:TClassMain1}
+        {completion:P1;TTypeA;TSelf;TNestClassA;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassA.TTypeA}
+        { TODO: completion:CallM1;Create;!FDataA}
+        { TODO: declaration:TClassMain1.CallM1}
+        specialize TGenClassA < TClassMain1 > . TTypeA . CallM1
 
-  c := PM(nil).  {completion:FM1;!FDataA}
-    FM1          {declaration:TClassMain1.FM1}
-    ;
+    type
 
-  specialize
-     TGenClassA     {declaration:u_specialize_inline.TGenClassA}
-     <TClassMain1   {declaration:TClassMain1}
-     >.             {completion:P1;TTypeA;TSelf;TNestClassA;!TNestTypeA}
-     P1             {declaration:u_specialize_inline.TGenClassA.P1}
-     (n             {declaration:TTest_ClassA.PM.n}
-     )
-     ;
+        {completion:TGenClassA;TGenClassB;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassA}
+        {declaration:tspecialize_inline}
+        {completion:TClassMain1;TClassMain1Dummy;TTest_ClassA;!FDataA}
+        // TODO: !TGenClassA;!TGenClassB;
+        {declaration:TClassMain1}
+        {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassA.TTypeA}
+        TTest_ClassA1 = class ( u_specialize_inline . specialize TGenClassA < tspecialize_inline . TClassMain1 > . TTypeA ):
+            public
+            type
+                {declaration:u_specialize_inline.TGenClassA}
+                {declaration:TClassMain1}
+                {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+                {declaration:u_specialize_inline.TGenClassA.TTypeA}
+                {declaration:TClassMain1.TM1}
+                TList = array of specialize TGenClassA < TClassMain1 > . TTypeA . TM1
 
-  specialize
-     TGenClassA     {declaration:u_specialize_inline.TGenClassA}
-     <TClassMain1   {declaration:TClassMain1}
-     >.             {completion:P1;TTypeA;TSelf;TNestClassA;!TNestTypeA}
-     TTypeA         {declaration:u_specialize_inline.TGenClassA.TTypeA}
-     .              { TODO: completion:CallM1;Create;!FDataA}
-     CallM1         { TODO: declaration:TClassMain1.CallM1}
-     ;
+                {declaration:u_specialize_inline.TGenClassA}
+                {declaration:TClassMain1}
+                {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+                {declaration:u_specialize_inline.TGenClassA.TTypeA}
+                {declaration:TClassMain1.TM1}
+                TSet = set of specialize TGenClassA < TClassMain1 > . TTypeA . TM1
 
-end;
-
-type
-
-  TTest_ClassA1 = class(
-    u_specialize_inline.specialize {completion:TGenClassA;TGenClassB;!TNestTypeA}
-      TGenClassA           {declaration:u_specialize_inline.TGenClassA}
-      <tspecialize_inline  {declaration:tspecialize_inline}
-       .                   {completion:TClassMain1;TClassMain1Dummy;TTest_ClassA;!FDataA}  // TODO: !TGenClassA;!TGenClassB;
-       TClassMain1         {declaration:TClassMain1}
-      >.                   {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA               {declaration:u_specialize_inline.TGenClassA.TTypeA}
-  )
-  public type
-      TList = array of specialize
-      TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-      <TClassMain1 {declaration:TClassMain1}
-      >
-      .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      .
-      TM1          {declaration:TClassMain1.TM1}
-      ;
-
-      TSet = set of specialize
-      TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-      <TClassMain1 {declaration:TClassMain1}
-      >
-      .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      .
-      TM1          {declaration:TClassMain1.TM1}
-      ;
-
-(*
+                (*
       TRange =
         specialize
         TGenClassA   { declaration:u_specialize_inline.TGenClassA}
@@ -339,108 +299,69 @@ type
         )
         ;
 //*)
-  public
-    FBaseData: specialize
-                             {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TTest_ClassA;!FDataA}
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <            {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TTest_ClassA;!FDataA}
-                 TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                ;
-    property M1: integer read FM1;
-    function PM(a:
-                u_specialize_inline {declaration:tspecialize_inline.u_specialize_inline}
-                .
-                specialize
-                  TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                  <tspecialize_inline {declaration:tspecialize_inline}
-                   .
-                   TClassMain1 {declaration:TClassMain1}
-                  >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                ;
-                const b, c:
-                specialize
-                  TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                  <specialize
-                    TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                    <TClassMain1 {declaration:TClassMain1}
-                    >
-                  >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TSelf        {declaration:u_specialize_inline.TGenClassA.TSelf}
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            public
+            {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TTest_ClassA;!FDataA}
+            {declaration:u_specialize_inline.TGenClassA}
+            {completion:TClassMain1;TClassMain1Dummy;u_specialize_inline;TTest_ClassA;!FDataA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            FBaseData : specialize TGenClassA < TClassMain1 > . TTypeA
+            property M1 : integer read FM1
+            {declaration:tspecialize_inline.u_specialize_inline}
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:tspecialize_inline}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TSelf}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            function PM ( a : u_specialize_inline . specialize TGenClassA < tspecialize_inline . TClassMain1 > . TTypeA ; const b , c : specialize TGenClassA < specialize TGenClassA < TClassMain1 > > . TSelf . TTypeA ) : specialize TGenClassA < TClassMain1 > . TTypeA
 
-               ):
-               specialize
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                ;
-  end;
+    {declaration:TTest_ClassA1.PM}
+    {declaration:tspecialize_inline.u_specialize_inline}
+    {declaration:u_specialize_inline.TGenClassA}
+    {declaration:tspecialize_inline}
+    {declaration:TClassMain1}
+    {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+    {declaration:u_specialize_inline.TGenClassA.TTypeA}
+    {declaration:u_specialize_inline.TGenClassA}
+    {declaration:u_specialize_inline.TGenClassA}
+    {declaration:TClassMain1}
+    {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+    {declaration:u_specialize_inline.TGenClassA.TSelf}
+    {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+    {declaration:u_specialize_inline.TGenClassA.TTypeA}
+    {declaration:u_specialize_inline.TGenClassA}
+    {declaration:TClassMain1}
+    {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+    {declaration:u_specialize_inline.TGenClassA.TTypeA}
+    function TTest_ClassA1 . PM ( a : u_specialize_inline . specialize TGenClassA < tspecialize_inline . TClassMain1 > . TTypeA ; const b , c : specialize TGenClassA < specialize TGenClassA < TClassMain1 > > . TSelf . TTypeA ) : specialize TGenClassA < TClassMain1 > . TTypeA:
+        type
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:TClassMain1.TM1}
+            TLocalList = array of specialize TGenClassA < TClassMain1 > . TTypeA . TM1
 
-function TTest_ClassA1.PM {declaration:TTest_ClassA1.PM}
-               (a:
-                u_specialize_inline {declaration:tspecialize_inline.u_specialize_inline}
-                .
-                specialize
-                  TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                  <tspecialize_inline {declaration:tspecialize_inline}
-                   .
-                   TClassMain1 {declaration:TClassMain1}
-                  >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                ;
-                const b, c:
-                specialize
-                  TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                  <specialize
-                    TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                    <TClassMain1 {declaration:TClassMain1}
-                    >
-                  >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TSelf        {declaration:u_specialize_inline.TGenClassA.TSelf}
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:TClassMain1.TM1}
+            TLocalSet = set of specialize TGenClassA < TClassMain1 > . TTypeA . TM1
 
-               ):
-               specialize
-                TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-                <TClassMain1 {declaration:TClassMain1}
-                >
-                .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-                TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                ;
-type
-      TLocalList = array of specialize
-      TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-      <TClassMain1 {declaration:TClassMain1}
-      >
-      .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      .
-      TM1          {declaration:TClassMain1.TM1}
-      ;
-
-      TLocalSet = set of specialize
-      TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-      <TClassMain1 {declaration:TClassMain1}
-      >
-      .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      .
-      TM1          {declaration:TClassMain1.TM1}
-      ;
-
-(*
+            (*
       TLocalRange =
         specialize
         TGenClassA   {declaration:u_specialize_inline.TGenClassA}
@@ -462,30 +383,22 @@ type
         )
         ;
 //*)
-const
-      TConstList : array of specialize
-      TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-      <TClassMain1 {declaration:TClassMain1}
-      >
-      .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      .
-      TM1          {declaration:TClassMain1.TM1}
-      = ()
-      ;
+        const
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:TClassMain1.TM1}
+            TConstList : array of specialize TGenClassA < TClassMain1 > . TTypeA . TM1 = ( )
 
-      TConstSet : set of specialize
-      TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-      <TClassMain1 {declaration:TClassMain1}
-      >
-      .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      .
-      TM1          {declaration:TClassMain1.TM1}
-      = []
-      ;
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:TClassMain1.TM1}
+            TConstSet : set of specialize TGenClassA < TClassMain1 > . TTypeA . TM1 = [ ]
 
-(*
+            (*
       TConstRange :
         specialize
         TGenClassA   {declaration:u_specialize_inline.TGenClassA}
@@ -508,30 +421,22 @@ const
         =1
         ;
 //*)
-var
-      TVarList : array of specialize
-      TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-      <TClassMain1 {declaration:TClassMain1}
-      >
-      .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      .
-      TM1          {declaration:TClassMain1.TM1}
-      = ()
-      ;
+        var
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:TClassMain1.TM1}
+            TVarList : array of specialize TGenClassA < TClassMain1 > . TTypeA . TM1 = ( )
 
-      TVarSet : set of specialize
-      TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-      <TClassMain1 {declaration:TClassMain1}
-      >
-      .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      .
-      TM1          {declaration:TClassMain1.TM1}
-      = []
-      ;
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            {declaration:TClassMain1.TM1}
+            TVarSet : set of specialize TGenClassA < TClassMain1 > . TTypeA . TM1 = [ ]
 
-(*
+            (*
       TVarRange :
         specialize
         TGenClassA   {declaration:u_specialize_inline.TGenClassA}
@@ -554,443 +459,317 @@ var
         =1
         ;
 //*)
-begin
 
-end;
+    type
+        {declaration:u_specialize_inline.TGenClassA}
+        {declaration:u_specialize_inline.TGenClassB}
+        {declaration:TClassMain1}
+        {declaration:TClassMain1Dummy}
+        {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassA.TTypeA}
+        // TTypeA = base = TGenClassB(TClassMain1)
+        //TODO: completion after specialize keyword
+        {declaration!:TClassMain1.TGenMain1}
+        TTest_B = specialize TGenClassA < specialize TGenClassB < TClassMain1 , TClassMain1Dummy > > . TTypeA . specialize TGenMain1 < byte >
 
-type
-  TTest_B = specialize TGenClassA  {declaration:u_specialize_inline.TGenClassA}
-    < specialize TGenClassB        {declaration:u_specialize_inline.TGenClassB}
-        <TClassMain1               {declaration:TClassMain1}
-        ,
-        TClassMain1Dummy           {declaration:TClassMain1Dummy}
-        >
-    >.                             {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-    TTypeA                         {declaration:u_specialize_inline.TGenClassA.TTypeA}
+        {declaration:u_specialize_inline.TGenClassA}
+        {declaration:u_specialize_inline.TGenClassB}
+        {declaration:TClassMain1}
+        {declaration:TClassMain1Dummy}
+        {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassA.TTypeA}
+        // TTypeA = base = TGenClassB(TClassMain1)
+        TTest_ClassB = class ( specialize TGenClassA < specialize TGenClassB < TClassMain1 , TClassMain1Dummy > > . TTypeA ):
+            public
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:u_specialize_inline.TGenClassB}
+            {declaration:TClassMain1}
+            {declaration:TClassMain1Dummy}
+            {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassB.TSelf}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            FMe : specialize TGenClassA < specialize TGenClassB < TClassMain1 , TClassMain1Dummy > . TSelf > . TTypeA
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:u_specialize_inline.TGenClassB}
+            {declaration:TClassMain1}
+            {declaration:TClassMain1Dummy}
+            {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassB.TSelf}
+            {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassB.TSelf}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TSelf}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            FMe2 : specialize TGenClassA < specialize TGenClassB < TClassMain1 , TClassMain1Dummy > . TSelf . TSelf > . TSelf . TTypeA
+
+            {declaration:TClassMain1.FM1}
+            property M1 : integer read FM1
+            {declaration:u_specialize_inline.TGenClassB.FDataA}
+            property M2 : TTypeB2 read FDataA
+            // Make the name specialize
+            // TTypeA = base = TGenClassB(TClassMain1)
+            {declaration:TTest_ClassB.FMe}
+            property specialize : specialize TGenClassA < specialize TGenClassB < TClassMain1 , TClassMain1Dummy > > . TTypeA read FMe
+            {declaration:u_specialize_inline.TGenClassE}
+            {declaration:u_specialize_inline.TGenParamWrapperClassC}
+            {declaration:u_specialize_inline.TGenClassD}
+            {declaration:u_specialize_inline.TGenParamWrapperClassC}
+            {declaration:TClassMain1}
+            {completion:TTypeD}
+            {declaration:u_specialize_inline.TGenClassD.TTypeD}
+            {completion:u_specialize_inline.TGenClassE.TTypeD,!u_specialize_inline.TGenClassD.TTypeD}
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:u_specialize_inline.TGenClassB}
+            {declaration:TClassMain1}
+            {declaration:TClassMain1Dummy}
+            // TTypeA = base = TGenClassB(TClassMain1)
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            function PM ( a : specialize TGenClassE < TGenParamWrapperClassC , specialize TGenClassD < TGenParamWrapperClassC , TClassMain1 > . TTypeD > . TSelf ) : specialize TGenClassA < specialize TGenClassB < TClassMain1 , TClassMain1Dummy > > . TTypeA
+
+    {completion:PM;P1;CallM1}
+    {declaration:u_specialize_inline.TGenClassE}
+    {declaration:u_specialize_inline.TGenParamWrapperClassC}
+    {declaration:u_specialize_inline.TGenClassD}
+    {declaration:u_specialize_inline.TGenParamWrapperClassC}
+    {declaration:TClassMain1}
+    {completion:TTypeD}
+    {declaration:u_specialize_inline.TGenClassD.TTypeD}
+    {completion:u_specialize_inline.TGenClassE.TTypeD,!u_specialize_inline.TGenClassD.TTypeD}
+    {declaration:u_specialize_inline.TGenClassA}
+    {declaration:u_specialize_inline.TGenClassB}
+    {declaration:TClassMain1}
+    {declaration:TClassMain1Dummy}
     // TTypeA = base = TGenClassB(TClassMain1)
-    .
-    //TODO: completion after specialize keyword
-    specialize TGenMain1           {declaration!:TClassMain1.TGenMain1}
-    <byte>
-    ;
+    {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+    {declaration:u_specialize_inline.TGenClassA.TTypeA}
+    function TTest_ClassB . PM ( a : specialize TGenClassE < TGenParamWrapperClassC , specialize TGenClassD < TGenParamWrapperClassC , TClassMain1 > . TTypeD > . TSelf ) : specialize TGenClassA < specialize TGenClassB < TClassMain1 , TClassMain1Dummy > > . TTypeA:
 
+    type
 
-  TTest_ClassB = class(
-    specialize TGenClassA      {declaration:u_specialize_inline.TGenClassA}
-      < specialize TGenClassB  {declaration:u_specialize_inline.TGenClassB}
-        <TClassMain1           {declaration:TClassMain1}
-         ,
-         TClassMain1Dummy      {declaration:TClassMain1Dummy}
-        >
-      >.                       {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA                   {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      // TTypeA = base = TGenClassB(TClassMain1)
-  )
-  public
-    FMe: specialize TGenClassA  {declaration:u_specialize_inline.TGenClassA}
-      < specialize TGenClassB   {declaration:u_specialize_inline.TGenClassB}
-        <TClassMain1            {declaration:TClassMain1}
-         ,
-         TClassMain1Dummy       {declaration:TClassMain1Dummy}
-        >
-        .                       {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
-        TSelf                   {declaration:u_specialize_inline.TGenClassB.TSelf}
-      >.                        {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA                    {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      ;
-    FMe2: specialize TGenClassA {declaration:u_specialize_inline.TGenClassA}
-      < specialize TGenClassB   {declaration:u_specialize_inline.TGenClassB}
-        <TClassMain1            {declaration:TClassMain1}
-         ,
-         TClassMain1Dummy       {declaration:TClassMain1Dummy}
-        >.                      {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
-        TSelf                   {declaration:u_specialize_inline.TGenClassB.TSelf}
-        .                       {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
-        TSelf                   {declaration:u_specialize_inline.TGenClassB.TSelf}
-      >.                        {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TSelf                     {declaration:u_specialize_inline.TGenClassA.TSelf}
-      .                         {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA                    {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      ;
+        {declaration:u_specialize_inline.TGenClassB}
+        {declaration:u_specialize_inline.TGenClassA}
+        {declaration:TClassMain1}
+        {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassA.TTypeA}
+        // base = TClassMain1
+        {declaration:TClassMain1Dummy}
+        {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassB.TNestClassB}
+        // base is TClassMain1
+        TTest_ClassB2 = class ( specialize TGenClassB < specialize TGenClassA < TClassMain1 > . TTypeA , TClassMain1Dummy > . TNestClassB ):
+            public
+            {declaration:TClassMain1.TGenMain1}
+            {declaration:u_specialize_inline.TGenClassB.TNestClassB.TSelf}
+            {completion:TX}
+            {declaration:TClassMain1.TGenMain1.TX}
+            {completion:TSelf;TM1}
+            {declaration:TClassMain1.TM1}
+            FFoo : specialize TGenMain1 < TSelf > . TX . TM1
+            {declaration:u_specialize_inline.TGenClassB}
+            {declaration:u_specialize_inline.TGenClassA}
+            {declaration:TClassMain1}
+            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            // base = TClassMain1
+            {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassB.TNestClassB}
+            FMe : specialize TGenClassB < specialize TGenClassA < TClassMain1 > . TTypeA , TClassMain1Dummy > . TNestClassB
+            property M1 : integer read FM1
+            // base = TClassMain1
+            property Me : specialize TGenClassB < specialize TGenClassA < TClassMain1 > . TTypeA , TClassMain1Dummy > . TNestClassB read FMe
+            // Make the name specialize
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            // base = TClassMain1
+            {declaration:u_specialize_inline.TGenClassB.TNestClassB}
+            {declaration:u_specialize_inline.TGenClassA.TTypeA}
+            // base = TClassMain1
+            {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
+            {declaration:u_specialize_inline.TGenClassB.TNestClassB}
+            function PM ( specialize : specialize TGenClassB < specialize TGenClassA < TClassMain1 > . TTypeA , TClassMain1Dummy > . TNestClassB ) : specialize TGenClassB < specialize TGenClassA < TClassMain1 > . TTypeA , TClassMain1Dummy > . TNestClassB
 
-    property M1: integer read FM1  {declaration:TClassMain1.FM1}
-      ;
-    property M2: TTypeB2 read FDataA {declaration:u_specialize_inline.TGenClassB.FDataA}
-      ;
-    // Make the name specialize
-    property specialize: specialize TGenClassA
-      < specialize TGenClassB
-        <TClassMain1
-         ,
-         TClassMain1Dummy
-        > // TTypeA = base = TGenClassB(TClassMain1)
-      >.
-      TTypeA
-      read FMe  {declaration:TTest_ClassB.FMe}
-      ;
-    function PM(a:
-      specialize TGenClassE      {declaration:u_specialize_inline.TGenClassE}
-      < TGenParamWrapperClassC   {declaration:u_specialize_inline.TGenParamWrapperClassC}
-        ,
-        specialize TGenClassD    {declaration:u_specialize_inline.TGenClassD}
-        < TGenParamWrapperClassC {declaration:u_specialize_inline.TGenParamWrapperClassC}
-          ,
-          TClassMain1            {declaration:TClassMain1}
-        >.                       {completion:TTypeD}
-        TTypeD                   {declaration:u_specialize_inline.TGenClassD.TTypeD}
-      >.                         {completion:u_specialize_inline.TGenClassE.TTypeD,!u_specialize_inline.TGenClassD.TTypeD}
-      TSelf
-    ): specialize TGenClassA     {declaration:u_specialize_inline.TGenClassA}
-      < specialize TGenClassB    {declaration:u_specialize_inline.TGenClassB}
-        < TClassMain1            {declaration:TClassMain1}
-         ,
-         TClassMain1Dummy        {declaration:TClassMain1Dummy}
-        > // TTypeA = base = TGenClassB(TClassMain1)
-      >.                         {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA                     {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      ;
-  end;
+    {declaration:u_specialize_inline.TGenClassA.TTypeA}
+    // base = TClassMain1
+    {declaration:u_specialize_inline.TGenClassB.TNestClassB}
+    {declaration:u_specialize_inline.TGenClassA.TTypeA}
+    // base = TClassMain1
+    {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
+    {declaration:u_specialize_inline.TGenClassB.TNestClassB}
+    function TTest_ClassB2 . PM ( specialize : specialize TGenClassB < specialize TGenClassA < TClassMain1 > . TTypeA , TClassMain1Dummy > . TNestClassB ) : specialize TGenClassB < specialize TGenClassA < TClassMain1 > . TTypeA , TClassMain1Dummy > . TNestClassB:
+        {completion:FNestDataB;FM1}
+        {declaration:u_specialize_inline.TGenClassB.TNestClassB.FNestDataB}
+        FNestDataB := nil
 
-function TTest_ClassB.{completion:PM;P1;CallM1}
-PM(a:
-  specialize TGenClassE      {declaration:u_specialize_inline.TGenClassE}
-  < TGenParamWrapperClassC   {declaration:u_specialize_inline.TGenParamWrapperClassC}
-    ,
-    specialize TGenClassD    {declaration:u_specialize_inline.TGenClassD}
-    < TGenParamWrapperClassC {declaration:u_specialize_inline.TGenParamWrapperClassC}
-      ,
-      TClassMain1            {declaration:TClassMain1}
-    >.                       {completion:TTypeD}
-    TTypeD                   {declaration:u_specialize_inline.TGenClassD.TTypeD}
-  >.                         {completion:u_specialize_inline.TGenClassE.TTypeD,!u_specialize_inline.TGenClassD.TTypeD}
-  TSelf
-): specialize TGenClassA     {declaration:u_specialize_inline.TGenClassA}
-  < specialize TGenClassB    {declaration:u_specialize_inline.TGenClassB}
-    < TClassMain1            {declaration:TClassMain1}
-     ,
-     TClassMain1Dummy        {declaration:TClassMain1Dummy}
-    > // TTypeA = base = TGenClassB(TClassMain1)
-  >.                         {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-  TTypeA                     {declaration:u_specialize_inline.TGenClassA.TTypeA}
-  ;
-begin
-end;
+    type
 
-type
+        TNew_GenParamWrapperClassC = class ( TGenParamWrapperClassC ):
+            public
+            type
+                generic TGenClassC < T : class > = class:
+                    public
+                    type
+                        TTypeC = class ( T ):
+                            FExtra : Byte
+                        TSelf = TGenClassC
+                    public
+                    FNewDataC : T
+                    FNewDataC2 : TTypeC
 
-  TTest_ClassB2 = class(
-    specialize TGenClassB    {declaration:u_specialize_inline.TGenClassB}
-    < specialize TGenClassA  {declaration:u_specialize_inline.TGenClassA}
-      < TClassMain1          {declaration:TClassMain1}
-      >.                     {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-      TTypeA                 {declaration:u_specialize_inline.TGenClassA.TTypeA}
-      , // base = TClassMain1
-      TClassMain1Dummy       {declaration:TClassMain1Dummy}
-    >.                       {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
-    TNestClassB              {declaration:u_specialize_inline.TGenClassB.TNestClassB}
-    // base is TClassMain1
-  )
-  public
-    FFoo: specialize TGenMain1  {declaration:TClassMain1.TGenMain1}
-      <TSelf                    {declaration:u_specialize_inline.TGenClassB.TNestClassB.TSelf}
-      >
-      .                         {completion:TX}
-      TX                        {declaration:TClassMain1.TGenMain1.TX}
-      .                         {completion:TSelf;TM1}
-      TM1                       {declaration:TClassMain1.TM1}
-      ;
-    FMe: specialize TGenClassB {declaration:u_specialize_inline.TGenClassB}
-      < specialize TGenClassA  {declaration:u_specialize_inline.TGenClassA}
-        < TClassMain1          {declaration:TClassMain1}
-        >.                     {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-        TTypeA                 {declaration:u_specialize_inline.TGenClassA.TTypeA}
-        , // base = TClassMain1
-        TClassMain1Dummy
-      >.                       {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
-      TNestClassB              {declaration:u_specialize_inline.TGenClassB.TNestClassB}
-      ;
-    property M1: integer read FM1;
-    property Me: specialize TGenClassB<
-           specialize TGenClassA<TClassMain1>.TTypeA, // base = TClassMain1
-           TClassMain1Dummy
-         >.TNestClassB read FMe;
-    // Make the name specialize
-    function PM(specialize: specialize TGenClassB<
-                   specialize TGenClassA
-                   < TClassMain1
-                   >.
-                   TTypeA                {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                   , // base = TClassMain1
-                   TClassMain1Dummy
-                 >.
-                 TNestClassB             {declaration:u_specialize_inline.TGenClassB.TNestClassB}
-               ): specialize TGenClassB
-                 < specialize TGenClassA
-                   <TClassMain1
-                   >.
-                   TTypeA                {declaration:u_specialize_inline.TGenClassA.TTypeA}
-                   , // base = TClassMain1
-                   TClassMain1Dummy
-                 >.                      {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
-                 TNestClassB             {declaration:u_specialize_inline.TGenClassB.TNestClassB}
-                 ;
-  end;
+        TNew2_GenParamWrapperClassC = class ( TGenParamWrapperClassC ):
+            public
+            type
+                generic TGenClassC < T : class > = class:
+                    public
+                    type
+                        TTypeC = class ( T ):
+                            FExtra2 : Byte
+                        TSelf = TGenClassC
+                    public
+                    FNewDataC : T
+                    FNewDataC2 : TTypeC
 
-function TTest_ClassB2.PM(specialize: specialize TGenClassB<
-               specialize TGenClassA
-               < TClassMain1
-               >.
-               TTypeA                {declaration:u_specialize_inline.TGenClassA.TTypeA}
-               , // base = TClassMain1
-               TClassMain1Dummy
-             >.
-             TNestClassB             {declaration:u_specialize_inline.TGenClassB.TNestClassB}
-           ): specialize TGenClassB
-             < specialize TGenClassA
-               <TClassMain1
-               >.
-               TTypeA                {declaration:u_specialize_inline.TGenClassA.TTypeA}
-               , // base = TClassMain1
-               TClassMain1Dummy
-             >.                      {completion:TTypeB1;TTypeB2;P1;TSelf;TNestClassB;TM1;!TNestClassA;!TTypeA;!TNestTypeA}
-             TNestClassB             {declaration:u_specialize_inline.TGenClassB.TNestClassB}
-             ;
-begin
-  {completion:FNestDataB;FM1}
-  FNestDataB {declaration:u_specialize_inline.TGenClassB.TNestClassB.FNestDataB}
-    := nil;
-end;
+        { TTest_ClassE }
 
+        {declaration:u_specialize_inline.TGenClassE}
+        // TypeD = "1st param" . TypeC
+        //       TNew_GenParamWrapperClassC.TGenClassC < "2nd param" > . TTypeC
+        {declaration:TNew_GenParamWrapperClassC}
+        // BaseClass = "2nd param"
+        //  TNew2_GenParamWrapperClassC.TGenClassC.TTypeC( TClassMain1 )
+        {declaration:u_specialize_inline.TGenClassD}
+        {declaration:TNew2_GenParamWrapperClassC}
+        {declaration:TClassMain1}
+        {completion:TTypeD,!TM1,!TTypeC}
+        //   TTypeD = TNew2_GenParamWrapperClassC.TGenClassC < TClassMain1 > . TTypeC
+        {declaration:u_specialize_inline.TGenClassD.TTypeD}
+        {completion:TTypeD,TSelf}
+        // TODO: TM1, !TTypeC
+        {declaration:u_specialize_inline.TGenClassE.TSelf}
+        TTest_ClassE = class ( specialize TGenClassE < TNew_GenParamWrapperClassC , specialize TGenClassD < TNew2_GenParamWrapperClassC , TClassMain1 > . TTypeD > . TSelf ):
+            public
+            procedure Foo
 
+    procedure TTest_ClassE . Foo:
+        var
+            a : TTypeD
+        // TODO: !TTypeC   // that is the name of the base class
+        // TODO: !FNewDataC , TypeD
+        { TODO completion:Foo,FDataA,FDataA2,P1,P2,TSelf,TM1,FM1,!PXD}
+        { TODO: declaration:TClassMain1.FM1}
+        FM1 := 1
+        {declaration:TNew2_GenParamWrapperClassC.TGenClassC.TTypeC.FExtra2}
+        FExtra2 := 1
 
-type
+        { TODO: completion:FExtra}
+        { TODO: declaration:TClassMain1.FM1}
+        a . FExtra := 1
+        { TODO: completion:FExtra}
+        { TODO: declaration:TClassMain1.FM1}
+        a . FM1 := 1
 
-  TNew_GenParamWrapperClassC = class(TGenParamWrapperClassC)
-  public type
-    generic TGenClassC<T: class> = class
-    public type
-      TTypeC = class(T)
-        FExtra: Byte;
-      end;
-      TSelf = TGenClassC;
-    public
-      FNewDataC: T;
-      FNewDataC2: TTypeC;
-    end;
-  end;
+    type
 
-  TNew2_GenParamWrapperClassC = class(TGenParamWrapperClassC)
-  public type
-    generic TGenClassC<T: class> = class
-    public type
-       TTypeC = class(T)
-        FExtra2: Byte;
-      end;
-      TSelf = TGenClassC;
-    public
-      FNewDataC: T;
-      FNewDataC2: TTypeC;
-    end;
-  end;
+        {declaration:u_specialize_inline.TGenClassA}
+        {declaration:TClassMain1}
+        {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
+        {declaration:u_specialize_inline.TGenClassA.TTypeA}
+        generic TTestG1 < A : TClassMain1 ; B : tspecialize_inline . TClassMain1 ; C : specialize TGenClassA < TClassMain1 > . TTypeA > = class ( C ):
+            public
+            FA : A
+            FB : B
+            property M1 : integer read FM1
 
-  { TTest_ClassE }
+    type
 
-  TTest_ClassE = class(
-    specialize TGenClassE            {declaration:u_specialize_inline.TGenClassE}
-      // TypeD = "1st param" . TypeC
-      //       TNew_GenParamWrapperClassC.TGenClassC < "2nd param" > . TTypeC
-      < TNew_GenParamWrapperClassC   {declaration:TNew_GenParamWrapperClassC}
-       ,
-       // BaseClass = "2nd param"
-       //  TNew2_GenParamWrapperClassC.TGenClassC.TTypeC( TClassMain1 )
-       specialize TGenClassD         {declaration:u_specialize_inline.TGenClassD}
-       < TNew2_GenParamWrapperClassC {declaration:TNew2_GenParamWrapperClassC}
-         ,
-         TClassMain1                 {declaration:TClassMain1}
-       >.                            {completion:TTypeD,!TM1,!TTypeC}
-       //   TTypeD = TNew2_GenParamWrapperClassC.TGenClassC < TClassMain1 > . TTypeC
-       TTypeD                        {declaration:u_specialize_inline.TGenClassD.TTypeD}
-    >.                               {completion:TTypeD,TSelf} // TODO: TM1, !TTypeC
-    TSelf                            {declaration:u_specialize_inline.TGenClassE.TSelf}
-  )
-  public
-    procedure Foo;
-  end;
+        { TTestI1 }
 
-procedure TTest_ClassE.Foo;
-var a: TTypeD;
-begin
-  // TODO: !TTypeC   // that is the name of the base class
-  // TODO: !FNewDataC , TypeD
-  { TODO completion:Foo,FDataA,FDataA2,P1,P2,TSelf,TM1,FM1,!PXD}
-  FM1      { TODO: declaration:TClassMain1.FM1}
-  := 1;
-  FExtra2  {declaration:TNew2_GenParamWrapperClassC.TGenClassC.TTypeC.FExtra2}
-  := 1;
+        TTestI1 = class ( specialize TGenClassA < TClassMain1 > . TTypeA , specialize TGenIfaceA < TClassMain1Dummy > , specialize TGenIClassC < QWord > . TIFaceC ):
+            public
+            {declaration:u_specialize_inline.TGenIFaceA.Foo}
+            function Foo ( a : TClassMain1Dummy ) : TClassMain1Dummy; overload;
+            {declaration:u_specialize_inline.TGenIClassC.TIFaceC.Bar}
+            function Bar ( a : QWord ) : QWord; virtual; abstract;
 
-  a
-  .        { TODO: completion:FExtra}
-  FExtra   { TODO: declaration:TClassMain1.FM1}
-  := 1;
-  a
-  .        { TODO: completion:FExtra}
-  FM1      { TODO: declaration:TClassMain1.FM1}
-  := 1;
-end;
+    function TTestI1 . Foo ( a : TClassMain1Dummy ) : TClassMain1Dummy:
 
+    type
 
-type
+        {declaration:TClassMain1.TGenMain1}
+        TDoubleSpec1 = u_specialize_inline . specialize TGenClassA < TClassMain1 > . TTypeA . specialize TGenMain1 < word >
 
-  generic TTestG1<
-    A: TClassMain1;
-    B: tspecialize_inline.TClassMain1;
-    C: specialize
-        TGenClassA   {declaration:u_specialize_inline.TGenClassA}
-        <TClassMain1 {declaration:TClassMain1}
-        >
-        .            {completion:TTypeA;TSelf;TNestClassA;!TNestTypeA}
-        TTypeA       {declaration:u_specialize_inline.TGenClassA.TTypeA}
-    >
-   = class(C)
-   public
-     FA: A;
-     FB: B;
-     property M1: integer read FM1;
-   end;
+        TDoubleSpec2 = specialize TGenClassA < TClassMain1 > . TTypeA . specialize TGenMain1 < word >
 
-type
+        // use type via field
+        TDoubleSpec3 = specialize TGenClassA < TClassMain1 > . FDataA . specialize TGenMain1 < word >
 
+        TDoubleSpec4 = specialize TGenClassA < specialize TGenClassB < TClassMain1 , TClassMain1Dummy > > . TTypeA . specialize TGenMain1 < specialize TGenClassB < TClassMain1 , TClassMain1Dummy > >
+        TDoubleSpec5 = specialize TGenClassA < specialize TGenClassB < TClassMain1 , specialize TGenIFaceA < byte > > > . TTypeA . specialize TGenMain1 < specialize TGenClassB < TClassMain1 , specialize TGenIFaceA < byte > > >
+        TDoubleSpec6 = u_specialize_inline . specialize TGenClassA < u_specialize_inline . specialize TGenClassB < TClassMain1 , specialize TGenIFaceA < byte > > > . TTypeA . specialize TGenMain1 < specialize TGenClassB < TClassMain1 , u_specialize_inline . specialize TGenIFaceA < byte > > >
 
-  { TTestI1 }
+        {declaration:TGenClassCommon}
+        TCommon1 = specialize TGenClassCommon < byte >
+        {declaration:TGenClassCommon}
+        TCommon2 = tspecialize_inline . specialize TGenClassCommon < byte >
+        {declaration:u_specialize_inline.TGenClassCommon}
+        TCommon3 = u_specialize_inline . specialize TGenClassCommon < byte >
 
-  TTestI1 = class(
-    specialize TGenClassA<TClassMain1>.TTypeA,
-    specialize TGenIfaceA<TClassMain1Dummy>,
-    specialize TGenIClassC<QWord>.TIFaceC
-  )
-  public
-    function Foo  {declaration:u_specialize_inline.TGenIFaceA.Foo}
-      (a: TClassMain1Dummy): TClassMain1Dummy; overload;
-    function Bar  {declaration:u_specialize_inline.TGenIClassC.TIFaceC.Bar}
-      (a: QWord): QWord; virtual; abstract;
-  end;
+    procedure test ( param : specialize TGenClassA < Integer > . TTypeA ):
+        var
+            d1 : TDoubleSpec1
+            d2 : TDoubleSpec2
+            d3 : TDoubleSpec3
+            d4 : TDoubleSpec4
+            d5 : TDoubleSpec5
+            d6 : TDoubleSpec6
+        {completion:F,TX}
+        {declaration:TClassMain1.TGenMain1.F}
+        d1 . F := 1
 
+        {completion:F,TX}
+        {declaration:TClassMain1.TGenMain1.F}
+        d2 . F := 1
 
-function TTestI1.Foo(a: TClassMain1Dummy): TClassMain1Dummy;
-begin
+        {completion:F,TX}
+        {declaration:TClassMain1.TGenMain1.F}
+        d3 . F := 1
 
-end;
+        {completion:F,TX}
+        {declaration:TClassMain1.TGenMain1.F}
+        d4 . F := nil
+        {completion:P1;CallM1}
+        {declaration:u_specialize_inline.TGenClassB.P1}
+        d4 . F . P1 ( nil )
+        {completion:P1;CallM1}
+        {declaration:TClassMain1.CallM1}
+        d4 . F . CallM1
+        {completion:CallM1}
+        {declaration:TClassMain1.CallM1}
+        d4 . F . TTypeB1 . CallM1
+        {completion:CallM2}
+        {declaration:TClassMain1Dummy.CallM2}
+        d4 . F . TTypeB2 . CallM2
+        {completion:CallM2}
+        {declaration:TClassMain1Dummy.CallM2}
+        d4 . F . FDataA . CallM2
 
+        {completion:F,TX}
+        {declaration:TClassMain1.TGenMain1.F}
+        d5 . F := nil
+        {completion:!Foo,CallM1}
+        {declaration:TClassMain1.CallM1}
+        d5 . F . CallM1
+        {completion:Foo}
+        {declaration:u_specialize_inline.TGenIFaceA.Foo}
+        d5 . F . TTypeB2 ( nil ) . Foo ( 0 )
 
-type
-
-
-  TDoubleSpec1 = u_specialize_inline.specialize TGenClassA
-    <TClassMain1
-    >.
-    TTypeA
-    .specialize TGenMain1 {declaration:TClassMain1.TGenMain1}
-    <word>;
-
-  TDoubleSpec2 = specialize TGenClassA<TClassMain1>.TTypeA.specialize TGenMain1<word>;
-
-  // use type via field
-  TDoubleSpec3 = specialize TGenClassA<TClassMain1>.FDataA.specialize TGenMain1<word>;
-
-  TDoubleSpec4 = specialize TGenClassA<
-           specialize TGenClassB<TClassMain1, TClassMain1Dummy >
-         >.TTypeA.specialize TGenMain1<
-           specialize TGenClassB<TClassMain1, TClassMain1Dummy >
-         >;
-  TDoubleSpec5 = specialize TGenClassA<
-           specialize TGenClassB<TClassMain1, specialize TGenIFaceA<byte> >
-         >.TTypeA.specialize TGenMain1<
-           specialize TGenClassB<TClassMain1, specialize TGenIFaceA<byte> >
-         >;
-  TDoubleSpec6 = u_specialize_inline.specialize TGenClassA<
-           u_specialize_inline.specialize TGenClassB<TClassMain1, specialize TGenIFaceA<byte> >
-         >.TTypeA.specialize TGenMain1<
-           specialize TGenClassB<TClassMain1, u_specialize_inline.specialize TGenIFaceA<byte> >
-         >;
-
-
-  TCommon1 = specialize TGenClassCommon{declaration:TGenClassCommon}
-  <byte>;
-  TCommon2 = tspecialize_inline.specialize TGenClassCommon{declaration:TGenClassCommon}
-  <byte>;
-  TCommon3 = u_specialize_inline.specialize TGenClassCommon{declaration:u_specialize_inline.TGenClassCommon}
-  <byte>;
-
-
-
-
-procedure test(param: specialize TGenClassA<Integer>.TTypeA);
-var
-  d1: TDoubleSpec1;
-  d2: TDoubleSpec2;
-  d3: TDoubleSpec3;
-  d4: TDoubleSpec4;
-  d5: TDoubleSpec5;
-  d6: TDoubleSpec6;
-begin
-  d1. {completion:F,TX}
-  F   {declaration:TClassMain1.TGenMain1.F}
-  := 1;
-
-  d2.    {completion:F,TX}
-  F      {declaration:TClassMain1.TGenMain1.F}
-  := 1;
-
-  d3.    {completion:F,TX}
-  F      {declaration:TClassMain1.TGenMain1.F}
-  := 1;
-
-  d4.    {completion:F,TX}
-  F      {declaration:TClassMain1.TGenMain1.F}
-  := nil;
-  d4.F.  {completion:P1;CallM1}
-  P1     {declaration:u_specialize_inline.TGenClassB.P1}
-  (nil);
-  d4.F.  {completion:P1;CallM1}
-  CallM1 {declaration:TClassMain1.CallM1}
-  ;
-  d4.F.TTypeB1.  {completion:CallM1}
-  CallM1 {declaration:TClassMain1.CallM1}
-  ;
-  d4.F.TTypeB2.  {completion:CallM2}
-  CallM2 {declaration:TClassMain1Dummy.CallM2}
-  ;
-  d4.F.FDataA.  {completion:CallM2}
-  CallM2 {declaration:TClassMain1Dummy.CallM2}
-  ;
-
-
-  d5.    {completion:F,TX}
-  F      {declaration:TClassMain1.TGenMain1.F}
-  := nil;
-  d5.F.  {completion:!Foo,CallM1}
-  CallM1 {declaration:TClassMain1.CallM1}
-  ;
-  d5.F.TTypeB2(nil).  {completion:Foo}
-  Foo    {declaration:u_specialize_inline.TGenIFaceA.Foo}
-  (0);
-
-  d6.    {completion:F,TX}
-  F      {declaration:TClassMain1.TGenMain1.F}
-  := nil;
-  d6.F.  {completion:!Foo,CallM1}
-  CallM1 {declaration:TClassMain1.CallM1}
-  ;
-  d6.F.TTypeB2(nil).  {completion:Foo}
-  Foo    {declaration:u_specialize_inline.TGenIFaceA.Foo}
-  (0);
-
-
-end;
-
-
-
-begin
-
-end.
-
+        {completion:F,TX}
+        {declaration:TClassMain1.TGenMain1.F}
+        d6 . F := nil
+        {completion:!Foo,CallM1}
+        {declaration:TClassMain1.CallM1}
+        d6 . F . CallM1
+        {completion:Foo}
+        {declaration:u_specialize_inline.TGenIFaceA.Foo}
+        d6 . F . TTypeB2 ( nil ) . Foo ( 0 )

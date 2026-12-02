@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit JcfLog;
+unit JcfLog
 
 { Created AFS 2 Dec 1999
 
@@ -37,134 +37,102 @@ interface
   message and error
   messages can be turned off, errors are always logged }
 type
-  TLogLevel = (llMessage, llError);
+    TLogLevel = ( llMessage , llError )
 
 type
-  TJCFLog = class(TObject)
-  private
-    fOpen: boolean;
-    fsLogFileName: string;
-    feLogLevel: TLogLevel;
+    TJCFLog = class ( TObject ):
+        private
+        fOpen : boolean
+        fsLogFileName : string
+        feLogLevel : TLogLevel
 
-    { worker vars }
-    fLog: TextFile;
-    { worker procs }
-    procedure OpenLog;
+        { worker vars }
+        fLog : TextFile
+        { worker procs }
+        procedure OpenLog
 
-  protected
+        protected
 
-  public
-    constructor Create(const psFileName: string);
-    destructor Destroy; override;
+        public
+        constructor Create ( const psFileName : string )
+        destructor Destroy; override;
+        procedure Write ( const ps : string ; const peLogLevel : TLogLevel = llMessage )
+        procedure WriteError ( const ps : string )
 
-    procedure Write(const ps: string; const peLogLevel: TLogLevel = llMessage);
-    procedure WriteError(const ps: string);
+        procedure EmptyLine
 
-    procedure EmptyLine;
+        procedure CloseLog
 
-    procedure CloseLog;
+        // can't change file at runtime
+        property FileName : string Read fsLogFileName
 
-    // can't change file at runtime
-    property FileName: string Read fsLogFileName;
+        // can change log level
+        property LogLevel : TLogLevel Read feLogLevel Write feLogLevel
 
-    // can change log level
-    property LogLevel: TLogLevel Read feLogLevel Write feLogLevel;
-  end;
-
-function Log: TJCFLog;
+function Log : TJCFLog
 
 implementation
 
-uses
-  SysUtils,
-  JcfRegistrySettings;
+uses SysUtils , JcfRegistrySettings
 
-procedure TJCFLog.CloseLog;
-begin
-  if fOpen then
-  begin
-    Flush(FLog);
-    CloseFile(FLog);
-    fOpen := false;
-  end;
-end;
+procedure TJCFLog . CloseLog:
+    if fOpen then:
+        Flush ( FLog )
+        CloseFile ( FLog )
+        fOpen := false
 
-constructor TJCFLog.Create(const psFileName: string);
-begin
-  inherited Create;
+constructor TJCFLog . Create ( const psFileName : string ):
+    inherited Create
 
-  Assert(psFileName <> '');
-  fOpen := false;
-  fsLogFileName := psFileName;
-  OpenLog;
-end;
+    Assert ( psFileName <> '' )
+    fOpen := false
+    fsLogFileName := psFileName
+    OpenLog
 
-destructor TJCFLog.Destroy;
-begin
-  CloseLog;
-  inherited;
-end;
+destructor TJCFLog . Destroy:
+    CloseLog
+    inherited
 
-procedure TJCFLog.EmptyLine;
-begin
-  if fOpen = true then
-    WriteLn(Flog, '');
-  // no need to flush now - if theprogram dies right here, no new info is lost
-end;
-
+procedure TJCFLog . EmptyLine:
+    if fOpen = true then:
+        WriteLn ( Flog , '' )
+    // no need to flush now - if theprogram dies right here, no new info is lost
 
 // this one always gets through
-procedure TJCFLog.Write(const ps: string; const peLogLevel: TLogLevel = llMessage);
-begin
-  if peLogLevel >= LogLevel then
-    if fOpen = true then
-    begin
-      WriteLn(Flog, ps);
-      Flush(FLog);
-    end;
-end;
+procedure TJCFLog . Write ( const ps : string ; const peLogLevel : TLogLevel = llMessage ):
+    if peLogLevel >= LogLevel then:
+        if fOpen = true then:
+            WriteLn ( Flog , ps )
+            Flush ( FLog )
 
-procedure TJCFLog.WriteError(const ps: string);
-begin
-  if fOpen = true then
-    Write(ps, llError);
-end;
+procedure TJCFLog . WriteError ( const ps : string ):
+    if fOpen = true then:
+        Write ( ps , llError )
 
-procedure TJCFLog.OpenLog;
-begin
-  if fOpen = false then
-  begin
-    try
-      AssignFile(FLog, fsLogFileName);
-      Rewrite(FLog);
+procedure TJCFLog . OpenLog:
+    if fOpen = false then:
+        try:
+            AssignFile ( FLog , fsLogFileName )
+            Rewrite ( FLog )
 
-      { do this no matter what the logging level, unless a log = off level is introduced }
-      WriteLn(Flog, 'Logging started at ' + FormatDateTime('dd mmm yyyy hh:mm:ss',
-        Date + Time));
-      fOpen := true;
-    except
-    end;
-  end;
-end;
-
+            { do this no matter what the logging level, unless a log = off level is introduced }
+            WriteLn ( Flog , 'Logging started at ' + FormatDateTime ( 'dd mmm yyyy hh:mm:ss' , Date + Time ) )
+            fOpen := true
+        except:
 
 { module var for singleton }
 var
-  mcLog: TJCFLog;
+    mcLog : TJCFLog
 
-function Log: TJCFLog;
-begin
-  if mcLog = nil then
-  begin
-    mcLog := TJCFLog.Create(GetRegSettings.LogFileName);
-  end;
+function Log : TJCFLog:
+    if mcLog = nil then:
+        mcLog := TJCFLog . Create ( GetRegSettings . LogFileName )
 
-  Result := mcLog;
-end;
+    Result := mcLog
 
 initialization
-  mcLog := nil;
+mcLog := nil
 
 finalization
-  FreeAndNil(mcLog);
+FreeAndNil ( mcLog )
 end.

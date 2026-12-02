@@ -18,25 +18,23 @@
  *                                                                         *
  ***************************************************************************
 }
-unit FPDocSelectInherited;
+unit FPDocSelectInherited
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  Buttons, IdeHelpUtilStrings, ButtonPanel;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , Buttons , IdeHelpUtilStrings , ButtonPanel
 
 type
 
-  { TFPDocSelectInheritedDlg }
+    { TFPDocSelectInheritedDlg }
 
-  TFPDocSelectInheritedDlg = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    InheritedComboBox: TComboBox;
-    procedure FormCreate(Sender: TObject);
-  end;
+    TFPDocSelectInheritedDlg = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        InheritedComboBox : TComboBox
+        procedure FormCreate ( Sender : TObject )
 
 implementation
 
@@ -44,10 +42,7 @@ implementation
 
 { TFPDocSelectInheritedDlg }
 
-procedure TFPDocSelectInheritedDlg.FormCreate(Sender: TObject);
-begin
-  Caption:=rsSelectAnInheritedEntry;
-end;
+procedure TFPDocSelectInheritedDlg . FormCreate ( Sender : TObject ):
+    Caption := rsSelectAnInheritedEntry
 
 end.
-

@@ -16,45 +16,44 @@
   License juntamente com esta biblioteca; senão, escreva a Free Software
   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit sdb_consts;
+unit sdb_consts
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 resourcestring
 
-  // RegDBExport
-  SExecute = 'Execute ...';
-  SErrNoDatasetAssigned = 'DataExporter has no Dataset assigned.';
-  SErrOpeningDataset = 'Could not open dataset for exporting: %s';
+    // RegDBExport
+    SExecute = 'Execute ...'
+    SErrNoDatasetAssigned = 'DataExporter has no Dataset assigned.'
+    SErrOpeningDataset = 'Could not open dataset for exporting: %s'
 
-  // fpdataexporter
-  SNRecordsExported = 'Successfully exported %d records.';
-  SCancelRecordsExported = 'Exported %d before user canceled.';
+    // fpdataexporter
+    SNRecordsExported = 'Successfully exported %d records.'
+    SCancelRecordsExported = 'Exported %d before user canceled.'
 
-  // Select Data Export Format form
-  sdb_Selectdataexportformat = 'Select data export Format';
-  sdb_Availableexportformats = 'Available export formats:';
+    // Select Data Export Format form
+    sdb_Selectdataexportformat = 'Select data export Format'
+    sdb_Availableexportformats = 'Available export formats:'
 
-  // Export progress form
-  SProgress = 'Exporting %d records';
-  //
-  sdb_Exportprogress = 'Export progress';
-  sdb_Cancel         = '&Cancel';
+    // Export progress form
+    SProgress = 'Exporting %d records'
+    //
+    sdb_Exportprogress = 'Export progress'
+    sdb_Cancel = '&Cancel'
 
-  // Configure Data Export form
-  sdb_Configuredataexport = 'Configure data export';
-  sdb_Filename            = 'Filename:';
-  sdb_Fields              = 'Fields';
-  sdb_Formatting          = 'Formatting';
-  sdb_Selectfieldstoexport= 'Select fi&elds to export';
-  sdb_Propertiesforselectedfield = 'Properties for selected field:';
-  sdb_Moveselectedfieldup = 'Move selected field up';
-  sdb_Moveselectedfielddown = 'Move selected field down';
-
+    // Configure Data Export form
+    sdb_Configuredataexport = 'Configure data export'
+    sdb_Filename = 'Filename:'
+    sdb_Fields = 'Fields'
+    sdb_Formatting = 'Formatting'
+    sdb_Selectfieldstoexport = 'Select fi&elds to export'
+    sdb_Propertiesforselectedfield = 'Properties for selected field:'
+    sdb_Moveselectedfieldup = 'Move selected field up'
+    sdb_Moveselectedfielddown = 'Move selected field down'
 
 implementation
 
 end.
-

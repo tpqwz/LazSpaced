@@ -12,45 +12,36 @@
  - a settings page in the Options form of the IDE for setting up IconFinder.
 }
 
-unit IconFinderReg;
-{$mode objfpc}{$H+}
+unit IconFinderReg
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Controls, Graphics, Buttons,
-  // IDEIntf
-  PropEdits, ComponentEditors, IDEOptEditorIntf,
-  // IconFinder
-  ImageListEditorEx, GraphPropEditsEx;
+// LCL
+// IDEIntf
+// IconFinder
+uses Classes , SysUtils , Controls , Graphics , Buttons , PropEdits , ComponentEditors , IDEOptEditorIntf , ImageListEditorEx , GraphPropEditsEx
 
-procedure Register;
+procedure Register
 
 implementation
 
 {$R iconfinder_ide_img.res}
 
-uses
-  IconFinderSettings;
+uses IconFinderSettings
 
-procedure Register;
-begin
-  // Register new property editors for TGraphic, TImage, button glyphs
-  RegisterPropertyEditor(ClassTypeInfo(TGraphic), nil, '', TGraphicPropertyEditorEx);
-  RegisterPropertyEditor(ClassTypeInfo(TPicture), nil, '', TPicturePropertyEditorEx);
-  RegisterPropertyEditor(ClassTypeInfo(TBitmap), TSpeedButton, 'Glyph', TButtonGlyphPropEditorEx);
-  RegisterPropertyEditor(ClassTypeInfo(TBitmap), TBitBtn, 'Glyph', TButtonGlyphPropEditorEx);
+procedure Register:
+    // Register new property editors for TGraphic, TImage, button glyphs
+    RegisterPropertyEditor ( ClassTypeInfo ( TGraphic ) , nil , '' , TGraphicPropertyEditorEx )
+    RegisterPropertyEditor ( ClassTypeInfo ( TPicture ) , nil , '' , TPicturePropertyEditorEx )
+    RegisterPropertyEditor ( ClassTypeInfo ( TBitmap ) , TSpeedButton , 'Glyph' , TButtonGlyphPropEditorEx )
+    RegisterPropertyEditor ( ClassTypeInfo ( TBitmap ) , TBitBtn , 'Glyph' , TButtonGlyphPropEditorEx )
 
-  // Register new component editor for TImageList
-  RegisterComponentEditor(TImageList, TImageListComponentEditorEx);
+    // Register new component editor for TImageList
+    RegisterComponentEditor ( TImageList , TImageListComponentEditorEx )
 
-  // Register options page in IDE
-  IconFinderOptionsFrameID := RegisterIDEOptionsEditor(IconFinderOptionsGroup,
-    TIconFinderSettingsFrame, IconFinderOptionsIndex)^.Index;
-end;
-
+    // Register options page in IDE
+    IconFinderOptionsFrameID := RegisterIDEOptionsEditor ( IconFinderOptionsGroup , TIconFinderSettingsFrame , IconFinderOptionsIndex ) ^ . Index
 
 end.
-

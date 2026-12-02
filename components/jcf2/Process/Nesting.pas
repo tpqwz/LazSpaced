@@ -1,4 +1,4 @@
-unit Nesting;
+unit Nesting
 {(*}
 (*------------------------------------------------------------------------------
  Delphi Code formatter source code
@@ -46,115 +46,79 @@ interface
 
 type
 
-  TNestingLevelType = (
-    nlBlock, // generic code indent
-    nlCaseSelector,
-    nlRecordType,
-    nlRecordVariantSection,
-    nlProcedure,
-    nlRoundBracket, nlSquareBracket,
-    nlStatementLabel);
+    // generic code indent
+    TNestingLevelType = ( nlBlock , nlCaseSelector , nlRecordType , nlRecordVariantSection , nlProcedure , nlRoundBracket , nlSquareBracket , nlStatementLabel )
 
-  TNestingLevelList = class(TObject)
-  private
-    { store a nesting level for one of the above enums
+    TNestingLevelList = class ( TObject ):
+        private
+        { store a nesting level for one of the above enums
       Adem Baba suggested that an array indexed by enum
       would be simpler and faster than a TObjectList }
-    fiValues: array[TNestingLevelType] of integer;
+        fiValues : array [ TNestingLevelType ] of integer
 
-  public
-    procedure Clear;
+        public
+        procedure Clear
 
-    procedure Assign(const pcSource: TNestingLevelList);
+        procedure Assign ( const pcSource : TNestingLevelList )
 
-    { clients do not have unrestricted write access to these values
+        { clients do not have unrestricted write access to these values
       should only increment and dec them,
       e.g. nlRoundBracket is incremented on each '(' and decemented on ')' }
-    procedure IncLevel(const peItemType: TNestingLevelType);
-    procedure DecLevel(const peItemType: TNestingLevelType);
+        procedure IncLevel ( const peItemType : TNestingLevelType )
+        procedure DecLevel ( const peItemType : TNestingLevelType )
 
-    function GetLevel(const peItemType: TNestingLevelType): integer;
+        function GetLevel ( const peItemType : TNestingLevelType ) : integer
 
-    { by the end of the unit, everything opened should have been closed }
-    function FinalTest: string;
-    function Total: integer;
-  end;
+        { by the end of the unit, everything opened should have been closed }
+        function FinalTest : string
+        function Total : integer
 
 implementation
 
-uses SysUtils;
+uses SysUtils
 
-procedure TNestingLevelList.DecLevel(const peItemType: TNestingLevelType);
-begin
-  dec(fiValues[peItemType]);
-end;
+procedure TNestingLevelList . DecLevel ( const peItemType : TNestingLevelType ):
+    dec ( fiValues [ peItemType ] )
 
+procedure TNestingLevelList . IncLevel ( const peItemType : TNestingLevelType ):
+    inc ( fiValues [ peItemType ] )
 
-procedure TNestingLevelList.IncLevel(const peItemType: TNestingLevelType);
-begin
-  inc(fiValues[peItemType]);
-end;
-
-function TNestingLevelList.GetLevel(const peItemType: TNestingLevelType): integer;
-begin
-  Result := fiValues[peItemType];
-end;
-
+function TNestingLevelList . GetLevel ( const peItemType : TNestingLevelType ) : integer:
+    Result := fiValues [ peItemType ]
 
 { at the end of it all, all should be back to zero }
-function TNestingLevelList.FinalTest: string;
-var
-  leLoop: TNestingLevelType;
-begin
-  Result := '';
+function TNestingLevelList . FinalTest : string:
+    var
+        leLoop : TNestingLevelType
+    Result := ''
 
-  for leLoop := low(TNestingLevelType) to High(TNestingLevelType) do
-  begin
-    if fiValues[leLoop] > 0 then
-    begin
-      Result := 'Final nesting level = ' + IntToStr(fiValues[leLoop]);
-      break;
-    end;
-  end;
-end;
+    for leLoop := low ( TNestingLevelType ) to High ( TNestingLevelType ) do:
+        if fiValues [ leLoop ] > 0 then:
+            Result := 'Final nesting level = ' + IntToStr ( fiValues [ leLoop ] )
+            break
 
-procedure TNestingLevelList.Assign(const pcSource: TNestingLevelList);
-var
-  leLoop: TNestingLevelType;
-begin
+procedure TNestingLevelList . Assign ( const pcSource : TNestingLevelList ):
+    var
+        leLoop : TNestingLevelType
 
-  if pcSource = nil then
-  begin
-    Clear;
-  end
-  else
-  begin
-    for leLoop := low(TNestingLevelType) to High(TNestingLevelType) do
-    begin
-      fiValues[leLoop] := pcSource.GetLevel(leLoop);
-    end;
-  end;
+    if pcSource = nil then:
+        Clear
+    else:
+        for leLoop := low ( TNestingLevelType ) to High ( TNestingLevelType ) do:
+            fiValues [ leLoop ] := pcSource . GetLevel ( leLoop )
 
-end;
+procedure TNestingLevelList . Clear:
+    var
+        leLoop : TNestingLevelType
+    for leLoop := low ( TNestingLevelType ) to High ( TNestingLevelType ) do:
+        fiValues [ leLoop ] := 0
 
-procedure TNestingLevelList.Clear;
-var
-  leLoop: TNestingLevelType;
-begin
-  for leLoop := low(TNestingLevelType) to High(TNestingLevelType) do
-    fiValues[leLoop] := 0;
-end;
+function TNestingLevelList . Total : integer:
+    var
+        leLoop : TNestingLevelType
 
-function TNestingLevelList.Total: integer;
-var
-  leLoop: TNestingLevelType;
-begin
-
-  Result := 0;
-  for leLoop := low(TNestingLevelType) to High(TNestingLevelType) do
-  begin
-    Result := Result + fiValues[leLoop];
-  end;
-end;
+    Result := 0
+    for leLoop := low ( TNestingLevelType ) to High ( TNestingLevelType ) do:
+        Result := Result + fiValues [ leLoop ]
 
 end.

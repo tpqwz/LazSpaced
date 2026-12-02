@@ -33,110 +33,81 @@ located at http://SynEdit.SourceForge.net
 Known Issues:
 -------------------------------------------------------------------------------}
 
-unit SynEditRegexSearch;
+unit SynEditRegexSearch
 
 {$I SynEdit.inc}
 
 interface
 
-uses
-  Classes, RegExpr, IntegerList,
-  SynEditTypes,
-  SynEditMiscClasses;
+uses Classes , RegExpr , IntegerList , SynEditTypes , SynEditMiscClasses
 
 type
-  TSynEditRegexSearch = class(TSynEditSearchCustom)
-  private
-    fRegex : TRegExpr;
-    fPositions: TIntegerList;
-    fLengths: TIntegerList;
-  protected
-    function GetPattern: string; override;
-    procedure SetPattern(const Value: string); override;
-    procedure SetOptions(const Value: TSynSearchOptions); override;
-    function GetLength(aIndex: integer): integer; override;
-    function GetResult(aIndex: integer): integer; override;
-    function GetResultCount: integer; override;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-    function FindAll(const NewText: string): integer; override;
-  end;
+    TSynEditRegexSearch = class ( TSynEditSearchCustom ):
+        private
+        fRegex : TRegExpr
+        fPositions : TIntegerList
+        fLengths : TIntegerList
+        protected
+        function GetPattern : string; override;
+        procedure SetPattern ( const Value : string ); override;
+        procedure SetOptions ( const Value : TSynSearchOptions ); override;
+        function GetLength ( aIndex : integer ) : integer; override;
+        function GetResult ( aIndex : integer ) : integer; override;
+        function GetResultCount : integer; override;
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        function FindAll ( const NewText : string ) : integer; override;
 
 implementation
 
 { TSynEditRegexSearch }
 
-constructor TSynEditRegexSearch.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  fRegex := TRegExpr.Create;
-  fPositions := TIntegerList.Create;
-  fLengths := TIntegerList.Create;
-end;
+constructor TSynEditRegexSearch . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    fRegex := TRegExpr . Create
+    fPositions := TIntegerList . Create
+    fLengths := TIntegerList . Create
 
-destructor TSynEditRegexSearch.Destroy;
-begin
-  fRegex.Free;
-  fPositions.Free;
-  fLengths.Free;
-  inherited;
-end;
+destructor TSynEditRegexSearch . Destroy:
+    fRegex . Free
+    fPositions . Free
+    fLengths . Free
+    inherited
 
-function TSynEditRegexSearch.FindAll(const NewText: string): integer;
+function TSynEditRegexSearch . FindAll ( const NewText : string ) : integer:
 
-  procedure AddResult(const aPos, aLength: integer);
-  begin
-    fPositions.Add(aPos);
-    fLengths.Add(aLength);
-  end;
+    procedure AddResult ( const aPos , aLength : integer ):
+        fPositions . Add ( aPos )
+        fLengths . Add ( aLength )
 
-begin
-  fPositions.Clear;
-  fLengths.Clear;
-  if fRegex.Exec( NewText ) then
-  begin
-    AddResult( fRegex.MatchPos[0], fRegex.MatchLen[0] );
-    Result := 1;
-    while fRegex.ExecNext do
-    begin
-      AddResult( fRegex.MatchPos[0], fRegex.MatchLen[0] );
-      Inc( Result );
-    end;
-  end
-  else
-    Result := 0;
-end;
+    fPositions . Clear
+    fLengths . Clear
+    if fRegex . Exec ( NewText ) then:
+        AddResult ( fRegex . MatchPos [ 0 ] , fRegex . MatchLen [ 0 ] )
+        Result := 1
+        while fRegex . ExecNext do:
+            AddResult ( fRegex . MatchPos [ 0 ] , fRegex . MatchLen [ 0 ] )
+            Inc ( Result )
+    else:
+        Result := 0
 
-function TSynEditRegexSearch.GetLength(aIndex: integer): integer;
-begin
-  Result := fLengths[aIndex];
-end;
+function TSynEditRegexSearch . GetLength ( aIndex : integer ) : integer:
+    Result := fLengths [ aIndex ]
 
-function TSynEditRegexSearch.GetPattern: string;
-begin
-  Result := fRegex.Expression;
-end;
+function TSynEditRegexSearch . GetPattern : string:
+    Result := fRegex . Expression
 
-function TSynEditRegexSearch.GetResult(aIndex: integer): integer;
-begin
-  Result := fPositions[aIndex];
-end;
+function TSynEditRegexSearch . GetResult ( aIndex : integer ) : integer:
+    Result := fPositions [ aIndex ]
 
-function TSynEditRegexSearch.GetResultCount: integer;
-begin
-  Result := fPositions.Count;
-end;
+function TSynEditRegexSearch . GetResultCount : integer:
+    Result := fPositions . Count
 
-procedure TSynEditRegexSearch.SetOptions(const Value: TSynSearchOptions);
-begin
-  fRegex.ModifierI := not( ssoMatchCase in Value );
-end;
+procedure TSynEditRegexSearch . SetOptions ( const Value : TSynSearchOptions ):
+    fRegex . ModifierI := not ( ssoMatchCase in Value )
 
-procedure TSynEditRegexSearch.SetPattern(const Value: string);
-begin
-  fRegex.Expression := Value;
-end;
+procedure TSynEditRegexSearch . SetPattern ( const Value : string ):
+    fRegex . Expression := Value
 
 end.
-

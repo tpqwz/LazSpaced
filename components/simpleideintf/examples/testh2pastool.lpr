@@ -19,81 +19,67 @@
     Program to test single conversion tools.
 }
 
-program TestH2pasTool;
+program TestH2pasTool:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, Classes, SysUtils, H2PasWizard, H2PasConvert, IDETextConverter,
-  SimpleIDEIntf, FileUtil;
+    uses Interfaces , Classes , SysUtils , H2PasWizard , H2PasConvert , IDETextConverter , SimpleIDEIntf , FileUtil
 
-procedure TestTReplaceImplicitTypes(Converter: TIDETextConverter);
-var
-  Tool: TReplaceImplicitTypes;
-begin
-  Tool:=nil;
-  try
-    Tool:=TReplaceImplicitTypes.Create(nil);
-    Tool.Execute(Converter);
-  finally
-    Tool.Free;
-  end;
-end;
+    procedure TestTReplaceImplicitTypes ( Converter : TIDETextConverter ):
+        var
+            Tool : TReplaceImplicitTypes
+        Tool := nil
+        try:
+            Tool := TReplaceImplicitTypes . Create ( nil )
+            Tool . Execute ( Converter )
+        finally:
+            Tool . Free
 
-procedure TestTFixArrayOfParameterType(Converter: TIDETextConverter);
-var
-  Tool: TFixArrayOfParameterType;
-begin
-  Tool:=nil;
-  try
-    Tool:=TFixArrayOfParameterType.Create(nil);
-    Tool.Execute(Converter);
-  finally
-    Tool.Free;
-  end;
-end;
+    procedure TestTFixArrayOfParameterType ( Converter : TIDETextConverter ):
+        var
+            Tool : TFixArrayOfParameterType
+        Tool := nil
+        try:
+            Tool := TFixArrayOfParameterType . Create ( nil )
+            Tool . Execute ( Converter )
+        finally:
+            Tool . Free
 
-procedure TestTConvertFunctionTypesToPointers(Converter: TIDETextConverter);
-var
-  Tool: TConvertFunctionTypesToPointers;
-begin
-  Tool:=nil;
-  try
-    Tool:=TConvertFunctionTypesToPointers.Create(nil);
-    Tool.Execute(Converter);
-  finally
-    Tool.Free;
-  end;
-end;
+    procedure TestTConvertFunctionTypesToPointers ( Converter : TIDETextConverter ):
+        var
+            Tool : TConvertFunctionTypesToPointers
+        Tool := nil
+        try:
+            Tool := TConvertFunctionTypesToPointers . Create ( nil )
+            Tool . Execute ( Converter )
+        finally:
+            Tool . Free
 
-var
-  Filename: String;
-  Converter: TIDETextConverter;
-  TempFilename: String;
-begin
-  if ParamCount<1 then
-    raise Exception.Create('Missing filename');
-  Filename:=ParamStr(1);
-  if not FileExists(Filename) then
-    raise Exception.Create('File not found: "'+Filename+'"');
-  Converter:=nil;
-  try
-    // create a copy of the file, so that the test does no harm
-    TempFilename:=TextConverterToolClasses.GetTempFilename;
-    CopyFile(Filename,TempFilename,false);
-    // create the converter
-    Converter:=TIDETextConverter.Create(nil);
-    Converter.InitWithFilename(TempFilename);
+    var
+        Filename : String
+        Converter : TIDETextConverter
+        TempFilename : String
+    if ParamCount < 1 then:
+        raise Exception . Create ( 'Missing filename' )
+    Filename := ParamStr ( 1 )
+    if not FileExists ( Filename ) then:
+        raise Exception . Create ( 'File not found: "' + Filename + '"' )
+    Converter := nil
+    try:
+        // create a copy of the file, so that the test does no harm
+        TempFilename := TextConverterToolClasses . GetTempFilename
+        CopyFile ( Filename , TempFilename , false )
+        // create the converter
+        Converter := TIDETextConverter . Create ( nil )
+        Converter . InitWithFilename ( TempFilename )
 
-    // test
-    TestTReplaceImplicitTypes(Converter);
-    TestTFixArrayOfParameterType(Converter);
-    TestTConvertFunctionTypesToPointers(Converter);
+        // test
+        TestTReplaceImplicitTypes ( Converter )
+        TestTFixArrayOfParameterType ( Converter )
+        TestTConvertFunctionTypesToPointers ( Converter )
 
-    // write result
-    writeln(Converter.Source);
-  finally
-    Converter.Free;
-  end;
-end.
-
+        // write result
+        writeln ( Converter . Source )
+    finally:
+        Converter . Free

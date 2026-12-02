@@ -23,174 +23,128 @@
 // 26.02.2006-Milano: Unit port establishment
 //
 { agg_vcgen_vertex_sequence.pas }
-unit
- agg_vcgen_vertex_sequence ;
+unit agg_vcgen_vertex_sequence
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_vertex_sequence ,
- agg_shorten_path ,
- agg_vertex_source ;
+uses agg_basics , agg_vertex_sequence , agg_shorten_path , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- vcgen_vertex_sequence_ptr = ^vcgen_vertex_sequence;
- vcgen_vertex_sequence = object(vertex_source )
-   m_src_vertices : vertex_sequence;
-   m_flags        ,
-   m_cur_vertex   : unsigned;
+    vcgen_vertex_sequence_ptr = ^ vcgen_vertex_sequence
+    vcgen_vertex_sequence = object ( vertex_source ):
+        m_src_vertices : vertex_sequence
+        m_flags , m_cur_vertex : unsigned
 
-   m_shorten : double;
-   m_ready   : boolean;
+        m_shorten : double
+        m_ready : boolean
 
-   constructor Construct;
-   destructor  Destruct; virtual;
+        constructor Construct
+        destructor Destruct; virtual;
+        procedure shorten_ ( s : double )
+        function _shorten : double
 
-   procedure shorten_(s : double );
-   function  _shorten : double;
+        // Vertex Generator Interface
+        procedure remove_all; virtual;
+        // Vertex Source Interface
+        procedure add_vertex ( x , y : double ; cmd : unsigned ); virtual;
+        procedure rewind ( path_id : unsigned ); virtual;
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-  // Vertex Generator Interface
-   procedure remove_all; virtual;
-   procedure add_vertex(x ,y : double; cmd : unsigned ); virtual;
+    { GLOBAL PROCEDURES }
 
-  // Vertex Source Interface
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor vcgen_vertex_sequence.Construct;
-begin
- m_src_vertices.Construct(sizeof(vertex_dist_cmd ) ,6 );
+constructor vcgen_vertex_sequence . Construct:
+    m_src_vertices . Construct ( sizeof ( vertex_dist_cmd ) , 6 )
 
- m_flags     :=0;
- m_cur_vertex:=0;
- m_shorten   :=0.0;
- m_ready     :=false;
-
-end;
+    m_flags := 0
+    m_cur_vertex := 0
+    m_shorten := 0.0
+    m_ready := false
 
 { DESTRUCT }
-destructor vcgen_vertex_sequence.Destruct;
-begin
- m_src_vertices.Destruct;
-
-end;
+destructor vcgen_vertex_sequence . Destruct:
+    m_src_vertices . Destruct
 
 { SHORTEN_ }
-procedure vcgen_vertex_sequence.shorten_;
-begin
- m_shorten:=s;
-
-end;
+procedure vcgen_vertex_sequence . shorten_:
+    m_shorten := s
 
 { _SHORTEN }
-function vcgen_vertex_sequence._shorten;
-begin
- result:=m_shorten;
-
-end;
+function vcgen_vertex_sequence . _shorten:
+    result := m_shorten
 
 { REMOVE_ALL }
-procedure vcgen_vertex_sequence.remove_all;
-begin
- m_ready:=false;
+procedure vcgen_vertex_sequence . remove_all:
+    m_ready := false
 
- m_src_vertices.remove_all;
+    m_src_vertices . remove_all
 
- m_cur_vertex:=0;
- m_flags     :=0;
-
-end;
+    m_cur_vertex := 0
+    m_flags := 0
 
 { ADD_VERTEX }
-procedure vcgen_vertex_sequence.add_vertex;
-var
- vc : vertex_dist_cmd;
+procedure vcgen_vertex_sequence . add_vertex:
+    var
+        vc : vertex_dist_cmd
 
-begin
- m_ready:=false;
+    m_ready := false
 
- vc.x:=x;
- vc.y:=y;
+    vc . x := x
+    vc . y := y
 
- vc.dist:=0;
- vc.cmd :=cmd;
+    vc . dist := 0
+    vc . cmd := cmd
 
- if is_move_to(cmd ) then
-  m_src_vertices.modify_last(@vc )
- else
-  if is_vertex(cmd ) then
-   m_src_vertices.add(@vc )
-  else
-   m_flags:=cmd and path_flags_mask;
-
-end;
+    if is_move_to ( cmd ) then:
+        m_src_vertices . modify_last ( @ vc )
+    else if is_vertex ( cmd ) then:
+        m_src_vertices . add ( @ vc )
+    else:
+        m_flags := cmd and path_flags_mask
 
 { REWIND }
-procedure vcgen_vertex_sequence.rewind;
-begin
- if not m_ready then
-  begin
-   m_src_vertices.close(is_closed(m_flags ) );
+procedure vcgen_vertex_sequence . rewind:
+    if not m_ready then:
+        m_src_vertices . close ( is_closed ( m_flags ) )
 
-   shorten_path(@m_src_vertices ,m_shorten ,get_close_flag(m_flags ) );
+        shorten_path ( @ m_src_vertices , m_shorten , get_close_flag ( m_flags ) )
 
-  end;
-
- m_ready     :=true;
- m_cur_vertex:=0;
-
-end;
+    m_ready := true
+    m_cur_vertex := 0
 
 { VERTEX }
-function vcgen_vertex_sequence.vertex;
-var
- v : vertex_dist_cmd_ptr;
+function vcgen_vertex_sequence . vertex:
+    var
+        v : vertex_dist_cmd_ptr
 
-begin
- if not m_ready then
-  rewind(0 );
+    if not m_ready then:
+        rewind ( 0 )
 
- if m_cur_vertex = m_src_vertices.size then
-  begin
-   inc(m_cur_vertex );
+    if m_cur_vertex = m_src_vertices . size then:
+        inc ( m_cur_vertex )
 
-   result:=path_cmd_end_poly or m_flags;
+        result := path_cmd_end_poly or m_flags
 
-   exit;
+        exit
 
-  end;
+    if m_cur_vertex > m_src_vertices . size then:
+        result := path_cmd_stop
 
- if m_cur_vertex > m_src_vertices.size then
-  begin
-   result:=path_cmd_stop;
+        exit
 
-   exit;
+    v := m_src_vertices . array_operator ( m_cur_vertex )
 
-  end;
+    inc ( m_cur_vertex )
 
- v:=m_src_vertices.array_operator(m_cur_vertex );
+    x ^ := v . x
+    y ^ := v . y
 
- inc(m_cur_vertex );
+    result := v . cmd
 
- x^:=v.x;
- y^:=v.y;
-
- result:=v.cmd;
-
-end;
-
-END.
-
+end.

@@ -27,94 +27,63 @@
 // 26.01.2006-Milano: Unit port establishment
 //
 { agg_conv_dash.pas }
-unit
- agg_conv_dash ;
+unit agg_conv_dash
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_vertex_source ,
- agg_conv_adaptor_vcgen ,
- agg_vcgen_dash ;
+uses agg_basics , agg_vertex_source , agg_conv_adaptor_vcgen , agg_vcgen_dash
 
 { TYPES DEFINITION }
 type
- conv_dash = object(conv_adaptor_vcgen )
-   the_generator : vcgen_dash;
+    conv_dash = object ( conv_adaptor_vcgen ):
+        the_generator : vcgen_dash
 
-   constructor Construct(vs : vertex_source_ptr );
-   destructor  Destruct; virtual;
+        constructor Construct ( vs : vertex_source_ptr )
+        destructor Destruct; virtual;
+        procedure remove_all_dashes
+        procedure add_dash ( dash_len , gap_len : double )
+        procedure dash_start ( ds : double )
 
-   procedure remove_all_dashes;
-   procedure add_dash  (dash_len ,gap_len : double );
-   procedure dash_start(ds : double );
+        procedure shorten_ ( s : double )
+        function _shorten : double
 
-   procedure shorten_(s : double );
-   function  _shorten : double;
+    { GLOBAL PROCEDURES }
 
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor conv_dash.Construct;
-begin
- the_generator.Construct;
+constructor conv_dash . Construct:
+    the_generator . Construct
 
- inherited Construct(vs ,@the_generator );
-
-end;
+    inherited Construct ( vs , @ the_generator )
 
 { DESTRUCT }
-destructor conv_dash.Destruct;
-begin
- inherited Destruct;
+destructor conv_dash . Destruct:
+    inherited Destruct
 
- the_generator.Destruct;
-
-end;
+    the_generator . Destruct
 
 { REMOVE_ALL_DASHES }
-procedure conv_dash.remove_all_dashes;
-begin
- vcgen_dash_ptr(generator ).remove_all_dashes;
-
-end;
+procedure conv_dash . remove_all_dashes:
+    vcgen_dash_ptr ( generator ) . remove_all_dashes
 
 { ADD_DASH }
-procedure conv_dash.add_dash;
-begin
- vcgen_dash_ptr(generator ).add_dash(dash_len ,gap_len );
-
-end;
+procedure conv_dash . add_dash:
+    vcgen_dash_ptr ( generator ) . add_dash ( dash_len , gap_len )
 
 { DASH_START }
-procedure conv_dash.dash_start;
-begin
- vcgen_dash_ptr(generator ).dash_start(ds );
-
-end;
+procedure conv_dash . dash_start:
+    vcgen_dash_ptr ( generator ) . dash_start ( ds )
 
 { SHORTEN_ }
-procedure conv_dash.shorten_;
-begin
- vcgen_dash_ptr(generator ).shorten_(s );
-
-end;
+procedure conv_dash . shorten_:
+    vcgen_dash_ptr ( generator ) . shorten_ ( s )
 
 { _SHORTEN }
-function conv_dash._shorten;
-begin
- result:=vcgen_dash_ptr(generator )._shorten;
+function conv_dash . _shorten:
+    result := vcgen_dash_ptr ( generator ) . _shorten
 
-end;
-
-END.
-
+end.

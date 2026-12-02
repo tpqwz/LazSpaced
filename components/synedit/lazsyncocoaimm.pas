@@ -20,65 +20,58 @@
      implement both interfaces in LazSynImeCocoa.
 }
 
-unit LazSynCocoaIMM;
+unit LazSynCocoaIMM
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$interfaces corba}
 
 interface
 
-uses
-  Classes, SysUtils,
-  Graphics,
-  CocoaFullControlEdit,
-  SynEditMiscClasses, LazSynIMMBase, SynEditKeyCmds, SynEditTextBase;
+uses Classes , SysUtils , Graphics , CocoaFullControlEdit , SynEditMiscClasses , LazSynIMMBase , SynEditKeyCmds , SynEditTextBase
 
 type
-  { LazSynImeCocoa }
+    { LazSynImeCocoa }
 
-  LazSynImeCocoa = class( LazSynIme, ICocoaIMEControl, ICocoaLookupWord )
-  private
-    _undoList: TSynEditUndoList;
-    _IntermediateTextBeginPos: TPoint;
-  public
-    procedure IMESessionBegin;
-    procedure IMESessionEnd;
-    procedure IMEUpdateIntermediateText( var params: TCocoaIMEParameters );
-    procedure IMEInsertFinalText( var params: TCocoaIMEParameters );
-    function  IMEGetTextBound( var params: TCocoaIMEParameters ): TRect;
-  public
-    procedure LWRowColForScreenPoint( var params: TCocoaLWParameters;
-      const screenPoint: TPoint );
-    procedure LWLineForRow( var params: TCocoaLWParameters );
-    function  LWGetTextBound( var params: TCocoaLWParameters ): TRect;
-    function  LWGetFont( var params: TCocoaLWParameters ): TFont;
-  private
-    procedure InsertTextAtCaret_CompatibleWithMultiCarets( var params: TCocoaIMEParameters );
-    procedure SelectText_CompatibleWithMultiCarets( var params: TCocoaIMEParameters );
-    function calcBound( var params: TCocoaIMEParameters ): TRect;
-    function PosToPixels( const pos: TPoint ): TPoint;
-  public
-    constructor Create(AOwner: TSynEditBase);
-    destructor Destroy; override;
-  end;
+    LazSynImeCocoa = class ( LazSynIme , ICocoaIMEControl , ICocoaLookupWord ):
+        private
+        _undoList : TSynEditUndoList
+        _IntermediateTextBeginPos : TPoint
+        public
+        procedure IMESessionBegin
+        procedure IMESessionEnd
+        procedure IMEUpdateIntermediateText ( var params : TCocoaIMEParameters )
+        procedure IMEInsertFinalText ( var params : TCocoaIMEParameters )
+        function IMEGetTextBound ( var params : TCocoaIMEParameters ) : TRect
+        public
+        procedure LWRowColForScreenPoint ( var params : TCocoaLWParameters ; const screenPoint : TPoint )
+        procedure LWLineForRow ( var params : TCocoaLWParameters )
+        function LWGetTextBound ( var params : TCocoaLWParameters ) : TRect
+        function LWGetFont ( var params : TCocoaLWParameters ) : TFont
+        private
+        procedure InsertTextAtCaret_CompatibleWithMultiCarets ( var params : TCocoaIMEParameters )
+        procedure SelectText_CompatibleWithMultiCarets ( var params : TCocoaIMEParameters )
+        function calcBound ( var params : TCocoaIMEParameters ) : TRect
+        function PosToPixels ( const pos : TPoint ) : TPoint
+        public
+        constructor Create ( AOwner : TSynEditBase )
+        destructor Destroy; override;
 
 implementation
 
-uses
-  LCLType, LazUTF8, SynEdit, LazSynEditText;
+uses LCLType , LazUTF8 , SynEdit , LazSynEditText
 
-procedure LazSynImeCocoa.IMESessionBegin;
-begin
-  if FriendEdit.ReadOnly then exit;
-  DoIMEStarted;
-end;
+procedure LazSynImeCocoa . IMESessionBegin:
+    if FriendEdit . ReadOnly then:
+        exit
+    DoIMEStarted
 
-procedure LazSynImeCocoa.IMESessionEnd;
-begin
-  if FriendEdit.ReadOnly then exit;
-  ViewedTextBuffer.RedoList.Clear;    // clear Intermediate Text redo items
-  DoIMEEnded;
-end;
+procedure LazSynImeCocoa . IMESessionEnd:
+    if FriendEdit . ReadOnly then:
+        exit
+    ViewedTextBuffer . RedoList . Clear
+    // clear Intermediate Text redo items
+    DoIMEEnded
 
 {
   update IME Intermediate Text, Key function for IME:
@@ -91,44 +84,42 @@ end;
      if isFirstCall=True
   5. eat some chars if eatAmount>0 (such as DeadKeys)
 }
-procedure LazSynImeCocoa.IMEUpdateIntermediateText( var params: TCocoaIMEParameters );
-var
-  groupUndoBefore: boolean;
-begin
-  if FriendEdit.ReadOnly
-    then exit;
+procedure LazSynImeCocoa . IMEUpdateIntermediateText ( var params : TCocoaIMEParameters ):
+    var
+        groupUndoBefore : boolean
+    if FriendEdit . ReadOnly then:
+        exit
 
-  // clear last Intermediate Text
-  if not params.isFirstCall then
-    FriendEdit.Undo;
+    // clear last Intermediate Text
+    if not params . isFirstCall then:
+        FriendEdit . Undo
 
-  // length=0 means to completely cancel the IME session
-  if params.textCharLength=0 then
-    exit;
+    // length=0 means to completely cancel the IME session
+    if params . textCharLength = 0 then:
+        exit
 
-  // save caret pos
-  _IntermediateTextBeginPos := FriendEdit.LogicalCaretXY;
+    // save caret pos
+    _IntermediateTextBeginPos := FriendEdit . LogicalCaretXY
 
-  // in order to be compatible with MultiCarets,
-  // TSynEditUndoList.BeginBlock() cannot be used directly,
-  // only TSynEditUndoList.GroupUndo and TSynEditUndoList.ForceGroupEnd()
-  // can be combined to Undo
-  groupUndoBefore:= _undoList.GroupUndo;
-  _undoList.GroupUndo:= true;
-  _undoList.ForceGroupEnd;
+    // in order to be compatible with MultiCarets,
+    // TSynEditUndoList.BeginBlock() cannot be used directly,
+    // only TSynEditUndoList.GroupUndo and TSynEditUndoList.ForceGroupEnd()
+    // can be combined to Undo
+    groupUndoBefore := _undoList . GroupUndo
+    _undoList . GroupUndo := true
+    _undoList . ForceGroupEnd
 
-  // need to eat some chars, such as DeadKeys
-  if params.eatAmount<>0 then
-    TSynEdit(FriendEdit).CommandProcessor(ecDeleteLastChar, #0, nil);
+    // need to eat some chars, such as DeadKeys
+    if params . eatAmount <> 0 then:
+        TSynEdit ( FriendEdit ) . CommandProcessor ( ecDeleteLastChar , #0 , nil )
 
-  // in order to be compatible with MultiCarets,
-  // InsertTextAtCaret() cannot be used directly,
-  // only ecChar Command can be used indirectly
-  InsertTextAtCaret_CompatibleWithMultiCarets( params );
-  SelectText_CompatibleWithMultiCarets( params );
+    // in order to be compatible with MultiCarets,
+    // InsertTextAtCaret() cannot be used directly,
+    // only ecChar Command can be used indirectly
+    InsertTextAtCaret_CompatibleWithMultiCarets ( params )
+    SelectText_CompatibleWithMultiCarets ( params )
 
-  _undoList.GroupUndo:= groupUndoBefore;
-end;
+    _undoList . GroupUndo := groupUndoBefore
 
 {
   insert IME Final Text, Key function for IME:
@@ -140,20 +131,19 @@ end;
      if isFirstCall=True
   4. eat some chars if eatAmount>0 (such as DeadKeys)
 }
-procedure LazSynImeCocoa.IMEInsertFinalText( var params: TCocoaIMEParameters );
-begin
-  if FriendEdit.ReadOnly then exit;
+procedure LazSynImeCocoa . IMEInsertFinalText ( var params : TCocoaIMEParameters ):
+    if FriendEdit . ReadOnly then:
+        exit
 
-  // clear Intermediate Text
-  if not params.isFirstCall then
-    FriendEdit.Undo;
+    // clear Intermediate Text
+    if not params . isFirstCall then:
+        FriendEdit . Undo
 
-  // need to eat some chars, such as DeadKeys
-  if params.eatAmount<>0 then
-    TSynEdit(FriendEdit).CommandProcessor( ecDeleteLastChar, #0, nil );
+    // need to eat some chars, such as DeadKeys
+    if params . eatAmount <> 0 then:
+        TSynEdit ( FriendEdit ) . CommandProcessor ( ecDeleteLastChar , #0 , nil )
 
-  InsertTextAtCaret_CompatibleWithMultiCarets( params );
-end;
+    InsertTextAtCaret_CompatibleWithMultiCarets ( params )
 
 {
   calc Intermediate Text bound:
@@ -163,153 +153,122 @@ end;
   2. return caret pos when not in IME input state
   3. in Screen Pixels
 }
-function LazSynImeCocoa.IMEGetTextBound( var params: TCocoaIMEParameters ) : TRect;
-begin
-  if not params.isFirstCall then
-    Result:= calcBound( params )
-  else
-    Result:= TRect.Create( Point(FriendEdit.CaretXPix,FriendEdit.CaretYPix), 0, FriendEdit.LineHeight );
+function LazSynImeCocoa . IMEGetTextBound ( var params : TCocoaIMEParameters ) : TRect:
+    if not params . isFirstCall then:
+        Result := calcBound ( params )
+    else:
+        Result := TRect . Create ( Point ( FriendEdit . CaretXPix , FriendEdit . CaretYPix ) , 0 , FriendEdit . LineHeight )
 
-  Result:= FriendEdit.ClientToScreen( Result );
-end;
+    Result := FriendEdit . ClientToScreen ( Result )
 
-procedure LazSynImeCocoa.LWRowColForScreenPoint(
-  var params: TCocoaLWParameters; const screenPoint: TPoint);
-var
-  localPoint: TPoint;
-  logicalPoint: TPoint;
-  lineText: String;
-begin
-  localPoint:= FriendEdit.ScreenToClient( screenPoint );
-  logicalPoint:= TSynEdit(FriendEdit).PixelsToLogicalPos( localPoint );
-  params.row:= logicalPoint.Y;
-  if params.row > 0 then
-    params.row:= params.row - 1;
-  lineText:= FriendEdit.Lines[params.row];
-  if (lineText.length>0) and (logicalPoint.x<=lineText.length+1) then begin
-    if logicalPoint.x > lineText.length then
-      logicalPoint.x:= lineText.length;
-    params.col:= UTF8CodepointCount( pchar(lineText), logicalPoint.x ) - 1;
-  end else begin
-    params.col:= -1;
-  end;
-end;
+procedure LazSynImeCocoa . LWRowColForScreenPoint ( var params : TCocoaLWParameters ; const screenPoint : TPoint ):
+    var
+        localPoint : TPoint
+        logicalPoint : TPoint
+        lineText : String
+    localPoint := FriendEdit . ScreenToClient ( screenPoint )
+    logicalPoint := TSynEdit ( FriendEdit ) . PixelsToLogicalPos ( localPoint )
+    params . row := logicalPoint . Y
+    if params . row > 0 then:
+        params . row := params . row - 1
+    lineText := FriendEdit . Lines [ params . row ]
+    if ( lineText . length > 0 ) and ( logicalPoint . x <= lineText . length + 1 ) then:
+        if logicalPoint . x > lineText . length then:
+            logicalPoint . x := lineText . length
+        params . col := UTF8CodepointCount ( pchar ( lineText ) , logicalPoint . x ) - 1
+    else:
+        params . col := - 1
 
-procedure LazSynImeCocoa.LWLineForRow( var params: TCocoaLWParameters );
-begin
-  params.text:= FriendEdit.Lines[params.row];
-end;
+procedure LazSynImeCocoa . LWLineForRow ( var params : TCocoaLWParameters ):
+    params . text := FriendEdit . Lines [ params . row ]
 
-function LazSynImeCocoa.LWGetTextBound( var params: TCocoaLWParameters
-  ): TRect;
-var
-  p1: TPoint;
-  p2: TPoint;
-  lineText: String;
-  col1Bytes: PtrInt;
-  col2Bytes: PtrInt;
-begin
-  lineText:= FriendEdit.Lines[params.row];
+function LazSynImeCocoa . LWGetTextBound ( var params : TCocoaLWParameters ) : TRect:
+    var
+        p1 : TPoint
+        p2 : TPoint
+        lineText : String
+        col1Bytes : PtrInt
+        col2Bytes : PtrInt
+    lineText := FriendEdit . Lines [ params . row ]
 
+    col1Bytes := UTF8CodepointToByteIndex ( pchar ( lineText ) , lineText . Length , params . col )
+    col2Bytes := col1Bytes + UTF8CodepointToByteIndex ( pchar ( lineText ) + col1Bytes , lineText . Length - col1Bytes , params . length )
+    // two vertexs in bytes
+    p1 := Point ( col1Bytes + 1 , params . row + 1 )
+    p2 := Point ( col2Bytes + 1 , params . row + 1 )
 
-  col1Bytes:= UTF8CodepointToByteIndex( pchar(lineText),
-                lineText.Length, params.col );
-  col2Bytes:= col1Bytes + UTF8CodepointToByteIndex( pchar(lineText)+col1Bytes,
-                lineText.Length-col1Bytes, params.length );
-  // two vertexs in bytes
-  p1:= Point( col1Bytes + 1, params.row + 1 );
-  p2:= Point( col2Bytes + 1, params.row + 1 );
+    // two vertexs in pixels
+    p1 := PosToPixels ( p1 )
+    p2 := PosToPixels ( p2 )
+    p2 . Y := p2 . Y + FriendEdit . LineHeight - FriendEdit . ExtraLineSpacing
 
-  // two vertexs in pixels
-  p1:= PosToPixels( p1 );
-  p2:= PosToPixels( p2 );
-  p2.Y:= p2.Y + FriendEdit.LineHeight - FriendEdit.ExtraLineSpacing;
+    // client rect in pixels
+    Result := TRect . Create ( p1 , p2 )
+    Result := FriendEdit . ClientToScreen ( Result )
 
-  // client rect in pixels
-  Result:= TRect.Create( p1 , p2 );
-  Result:= FriendEdit.ClientToScreen( Result );
-end;
+function LazSynImeCocoa . LWGetFont ( var params : TCocoaLWParameters ) : TFont:
+    Result := FriendEdit . Font
 
-function LazSynImeCocoa.LWGetFont( var params: TCocoaLWParameters ): TFont;
-begin
-  Result:= FriendEdit.Font;
-end;
+procedure LazSynImeCocoa . InsertTextAtCaret_CompatibleWithMultiCarets ( var params : TCocoaIMEParameters ):
+    var
+        i : integer
+        c : integer
+        ch : TUTF8Char
+    if params . textByteLength = 0 then:
+        Exit
+    i := 1
+    while ( i <= params . textByteLength ) do:
+        c := Utf8CodePointLen ( @ params . text [ i ] , params . textByteLength - i + 1 , false )
+        ch := Copy ( params . text , i , c )
+        TSynEdit ( FriendEdit ) . CommandProcessor ( ecChar , ch , nil )
+        inc ( i , c )
 
-procedure LazSynImeCocoa.InsertTextAtCaret_CompatibleWithMultiCarets( var params: TCocoaIMEParameters );
-var
-  i: integer;
-  c: integer;
-  ch: TUTF8Char;
-begin
-  if params.textByteLength=0 then Exit;
-  i:=1;
-  while( i<=params.textByteLength ) do
-  begin
-    c:= Utf8CodePointLen( @params.text[i], params.textByteLength-i+1, false );
-    ch:= Copy( params.text, i, c );
-    TSynEdit(FriendEdit).CommandProcessor( ecChar, ch, nil );
-    inc( i, c );
-  end;
-end;
+procedure LazSynImeCocoa . SelectText_CompatibleWithMultiCarets ( var params : TCocoaIMEParameters ):
+    var
+        i : Integer
+        start : Integer
+        length : Integer
+    if params . selectedLength = 0 then:
+        start := 0
+        length := params . textCharLength
+    else:
+        start := params . selectedStart
+        length := params . selectedLength
 
-procedure LazSynImeCocoa.SelectText_CompatibleWithMultiCarets( var params: TCocoaIMEParameters );
-var
-  i: Integer;
-  start:  Integer;
-  length: Integer;
-begin
-  if params.selectedLength=0 then begin
-    start:= 0;
-    length:= params.textCharLength;
-  end else begin
-    start:= params.selectedStart;
-    length:= params.selectedLength;
-  end;
+    for i := params . textCharLength - start downto 1 do:
+        TSynEdit ( FriendEdit ) . CommandProcessor ( ecLeft , #0 , nil )
+    for i := length downto 1 do:
+        TSynEdit ( FriendEdit ) . CommandProcessor ( ecSelRight , #0 , nil )
 
-  for i:=params.textCharLength-start downto 1 do TSynEdit(FriendEdit).CommandProcessor( ecLeft, #0, nil );
-  for i:=length downto 1 do TSynEdit(FriendEdit).CommandProcessor( ecSelRight, #0, nil );
-end;
+function LazSynImeCocoa . calcBound ( var params : TCocoaIMEParameters ) : TRect:
+    var
+        p1 : TPoint
+        p2 : TPoint
+    // two vertexs in bytes
+    p1 := _IntermediateTextBeginPos
+    p2 := p1
+    p1 . X := p1 . X + UTF8CodepointToByteIndex ( pchar ( @ params . text [ 1 ] ) , params . textByteLength , params . selectedStart )
+    p2 . X := p1 . X + UTF8CodepointToByteIndex ( pchar ( @ params . text [ 1 ] ) + p1 . X , params . textByteLength - p1 . X , params . selectedLength )
 
-function LazSynImeCocoa.calcBound( var params: TCocoaIMEParameters ) : TRect;
-var
-  p1: TPoint;
-  p2: TPoint;
-begin
-  // two vertexs in bytes
-  p1:= _IntermediateTextBeginPos;
-  p2:= p1;
-  p1.X:= p1.X + UTF8CodepointToByteIndex( pchar(@params.text[1]),
-                  params.textByteLength, params.selectedStart );
-  p2.X:= p1.X + UTF8CodepointToByteIndex( pchar(@params.text[1])+p1.X,
-                  params.textByteLength-p1.X, params.selectedLength );
+    // two vertexs in pixels
+    p1 := PosToPixels ( p1 )
+    p2 := PosToPixels ( p2 )
+    p2 . Y := p2 . Y + FriendEdit . LineHeight
 
-  // two vertexs in pixels
-  p1:= PosToPixels( p1 );
-  p2:= PosToPixels( p2 );
-  p2.Y:= p2.Y + FriendEdit.LineHeight;
+    // client rect in pixels
+    Result := TRect . Create ( p1 , p2 )
 
-  // client rect in pixels
-  Result:= TRect.Create( p1 , p2 );
-end;
+function LazSynImeCocoa . PosToPixels ( const pos : TPoint ) : TPoint:
+    Result := FriendEdit . LogicalToPhysicalPos ( pos )
+    Result := FriendEdit . TextXYToScreenXY ( Result )
+    Result := TSynEdit ( FriendEdit ) . ScreenXYToPixels ( Result )
 
-function LazSynImeCocoa.PosToPixels( const pos: TPoint ) : TPoint;
-begin
-  Result:= FriendEdit.LogicalToPhysicalPos( pos );
-  Result:= FriendEdit.TextXYToScreenXY( Result );
-  Result:= TSynEdit(FriendEdit).ScreenXYToPixels( Result );
-end;
+constructor LazSynImeCocoa . Create ( AOwner : TSynEditBase ):
+    Inherited
+    _undoList := ViewedTextBuffer . UndoList
 
-constructor LazSynImeCocoa.Create( AOwner: TSynEditBase );
-begin
-  Inherited;
-  _undoList:= ViewedTextBuffer.UndoList;
-end;
-
-destructor LazSynImeCocoa.Destroy;
-begin
-  _undoList:= nil;
-  Inherited;
-end;
+destructor LazSynImeCocoa . Destroy:
+    _undoList := nil
+    Inherited
 
 end.
-

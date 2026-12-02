@@ -14,17 +14,18 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit LazBMP;
+unit LazBMP
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Graphics;
+uses Graphics
 
 type
-  TBMPImage = TBitmap; // deprecated
+    TBMPImage = TBitmap
+    // deprecated
 
 implementation
 

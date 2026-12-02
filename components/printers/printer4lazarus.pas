@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit Printer4Lazarus;
@@ -14,9 +14,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('PrintersDlgs', @PrintersDlgs.Register);
+ RegisterUnit('PrintersDlgs', @PrintersDlgs.Register);
 end;
 
 initialization
-  RegisterPackage('Printer4Lazarus', @Register);
+ RegisterPackage('Printer4Lazarus', @Register);
 end.

@@ -13,98 +13,79 @@
   for details about the license.
  *****************************************************************************
 }
-unit CustomDrawnWSComCtrls;
+unit CustomDrawnWSComCtrls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 //{$I qtdefines.inc}
 
-uses
-  // LCL
-  SysUtils, Classes, Types, ComCtrls, Controls, LCLType, Graphics, StdCtrls,
-  LCLProc, LCLIntf, Forms, ImgList,
-  customdrawncontrols, customdrawn_common,
-  // Widgetset
-  WSProc, WSComCtrls, WSLCLClasses,
-  // LCL-CustomDrawn
-  customdrawnproc, customdrawnwscontrols, customdrawnprivate;
+// LCL
+// Widgetset
+// LCL-CustomDrawn
+uses SysUtils , Classes , Types , ComCtrls , Controls , LCLType , Graphics , StdCtrls , LCLProc , LCLIntf , Forms , ImgList , customdrawncontrols , customdrawn_common , WSProc , WSComCtrls , WSLCLClasses , customdrawnproc , customdrawnwscontrols , customdrawnprivate
 
 type
-  { TCDWSCustomPage }
+    { TCDWSCustomPage }
 
-  TCDWSCustomPage = class(TWSCustomPage)
-  published
-    class function CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): TLCLHandle; override;
-//    class procedure UpdateProperties(const ACustomPage: TCustomPage); override;}
-  end;
+    TCDWSCustomPage = class ( TWSCustomPage ):
+        published
+        //    class procedure UpdateProperties(const ACustomPage: TCustomPage); override;}
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TCDWSCustomTabControl }
+    { TCDWSCustomTabControl }
 
-  TCDWSCustomTabControl = class(TWSCustomTabControl)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): TLCLHandle; override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
+    TCDWSCustomTabControl = class ( TWSCustomTabControl ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class procedure AddPage ( const ATabControl : TCustomTabControl ; const AChild : TCustomPage ; const AIndex : integer ); override;
+        class procedure MovePage ( const ATabControl : TCustomTabControl ; const AChild : TCustomPage ; const NewIndex : integer ); override;
+        class procedure RemovePage ( const ATabControl : TCustomTabControl ; const AIndex : integer ); override;
+        class function GetCapabilities : TCTabControlCapabilities; override;
+        class function GetDesignInteractive ( const AWinControl : TWinControl ; AClientPos : TPoint ) : Boolean; override;
+        class function GetTabIndexAtPos ( const ATabControl : TCustomTabControl ; const AClientPos : TPoint ) : integer; override;
+        class function GetTabRect ( const ATabControl : TCustomTabControl ; const AIndex : Integer ) : TRect; override;
+        class procedure SetPageIndex ( const ATabControl : TCustomTabControl ; const AIndex : integer ); override;
+        class procedure SetTabCaption ( const ATabControl : TCustomTabControl ; const AChild : TCustomPage ; const AText : string ); override;
+        class procedure SetTabPosition ( const ATabControl : TCustomTabControl ; const ATabPosition : TTabPosition ); override;
+        class procedure ShowTabs ( const ATabControl : TCustomTabControl ; AShowTabs : boolean ); override;
+        class procedure UpdateProperties ( const ATabControl : TCustomTabControl ); override;
 
-    class procedure AddPage(const ATabControl: TCustomTabControl;
-      const AChild: TCustomPage; const AIndex: integer); override;
-    class procedure MovePage(const ATabControl: TCustomTabControl;
-      const AChild: TCustomPage; const NewIndex: integer); override;
-    class procedure RemovePage(const ATabControl: TCustomTabControl;
-      const AIndex: integer); override;
+    { TCDWSStatusBar }
 
-    class function GetCapabilities: TCTabControlCapabilities; override;
-    class function GetDesignInteractive(const AWinControl: TWinControl; AClientPos: TPoint): Boolean; override;
-    class function GetTabIndexAtPos(const ATabControl: TCustomTabControl; const AClientPos: TPoint): integer; override;
-    class function GetTabRect(const ATabControl: TCustomTabControl; const AIndex: Integer): TRect; override;
-    class procedure SetPageIndex(const ATabControl: TCustomTabControl; const AIndex: integer); override;
-    class procedure SetTabCaption(const ATabControl: TCustomTabControl; const AChild: TCustomPage; const AText: string); override;
-    class procedure SetTabPosition(const ATabControl: TCustomTabControl; const ATabPosition: TTabPosition); override;
-    class procedure ShowTabs(const ATabControl: TCustomTabControl; AShowTabs: boolean); override;
-    class procedure UpdateProperties(const ATabControl: TCustomTabControl); override;
-  end;
+    TCDWSStatusBar = class ( TWSStatusBar ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class procedure GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ); override;
+        class procedure PanelUpdate ( const AStatusBar : TStatusBar ; PanelIndex : integer ); override;
+        class procedure SetPanelText ( const AStatusBar : TStatusBar ; PanelIndex : integer ); override;
+        class procedure SetSizeGrip ( const AStatusBar : TStatusBar ; SizeGrip : Boolean ); override;
+        class procedure Update ( const AStatusBar : TStatusBar ); override;
 
-  { TCDWSStatusBar }
+    { TCDWSTabSheet }
 
-  TCDWSStatusBar = class(TWSStatusBar)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl;
-      var ACDControlField: TCDControl);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-    class procedure GetPreferredSize(const AWinControl: TWinControl;
-      var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean); override;
-    class procedure PanelUpdate(const AStatusBar: TStatusBar; PanelIndex: integer); override;
-    class procedure SetPanelText(const AStatusBar: TStatusBar; PanelIndex: integer); override;
-    class procedure SetSizeGrip(const AStatusBar: TStatusBar; SizeGrip: Boolean); override;
-    class procedure Update(const AStatusBar: TStatusBar); override;
-  end;
+    TCDWSTabSheet = class ( TWSTabSheet ):
+        published
 
-  { TCDWSTabSheet }
+    { TCDWSPageControl }
 
-  TCDWSTabSheet = class(TWSTabSheet)
-  published
-  end;
+    TCDWSPageControl = class ( TWSPageControl ):
+        published
 
-  { TCDWSPageControl }
+    { TCDWSCustomListView }
 
-  TCDWSPageControl = class(TWSPageControl)
-  published
-  end;
-
-  { TCDWSCustomListView }
-
-  TCDWSCustomListView = class(TWSCustomListView)
-  published
-{    class function CreateHandle(const AWinControl: TWinControl;
+    TCDWSCustomListView = class ( TWSCustomListView ):
+        published
+        {    class function CreateHandle(const AWinControl: TWinControl;
      const AParams: TCreateParams): TLCLHandle; override;
     class procedure ColumnDelete(const ALV: TCustomListView; const AIndex: Integer); override;
     class procedure ColumnInsert(const ALV: TCustomListView; const AIndex: Integer; const AColumn: TListColumn); override;
@@ -162,7 +143,7 @@ type
     class procedure SetScrollBars(const ALV: TCustomListView; const AValue: TScrollStyle); override;
     class procedure SetViewStyle(const ALV: TCustomListView; const Avalue: TViewStyle); override;
            }
-    (*
+        (*
     // Column
 
     class procedure ColumnSetMaxWidth(const ALV: TCustomListView; const AIndex: Integer; const AColumn: TListColumn; const AMaxWidth: Integer); override;
@@ -185,83 +166,71 @@ type
 
     class procedure SetViewOrigin(const ALV: TCustomListView; const AValue: TPoint); virtual;
     *)
-  end;
 
-  { TCDWSListView }
+    { TCDWSListView }
 
-  TCDWSListView = class(TWSListView)
-  published
-  end;
+    TCDWSListView = class ( TWSListView ):
+        published
 
-  { TCDWSProgressBar }
+    { TCDWSProgressBar }
 
-  TCDWSProgressBar = class(TWSProgressBar)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    class function CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-    class procedure ApplyChanges(const AProgressBar: TCustomProgressBar); override;
-    class procedure SetPosition(const AProgressBar: TCustomProgressBar; const NewPosition: integer); override;
-//    class procedure SetStyle(const AProgressBar: TCustomProgressBar; const NewStyle: TProgressBarStyle); override;
-  end;
+    TCDWSProgressBar = class ( TWSProgressBar ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class procedure ApplyChanges ( const AProgressBar : TCustomProgressBar ); override;
+        //    class procedure SetStyle(const AProgressBar: TCustomProgressBar; const NewStyle: TProgressBarStyle); override;
+        class procedure SetPosition ( const AProgressBar : TCustomProgressBar ; const NewPosition : integer ); override;
 
-  { TCDWSCustomUpDown }
+    { TCDWSCustomUpDown }
 
-  TCDWSCustomUpDown = class(TWSCustomUpDown)
-  published
-  end;
+    TCDWSCustomUpDown = class ( TWSCustomUpDown ):
+        published
 
-  { TCDWSUpDown }
+    { TCDWSUpDown }
 
-  TCDWSUpDown = class(TWSUpDown)
-  published
-  end;
+    TCDWSUpDown = class ( TWSUpDown ):
+        published
 
-  { TCDWSToolButton }
+    { TCDWSToolButton }
 
-  TCDWSToolButton = class(TWSToolButton)
-  published
-  end;
+    TCDWSToolButton = class ( TWSToolButton ):
+        published
 
-  { TCDWSToolBar registers the toolbar as a customdrawn container,
+    { TCDWSToolBar registers the toolbar as a customdrawn container,
     matching what every non-native LCL backend ships (qt / cocoa create
     a TCustomControl-equivalent here). The bar's TToolButton children
     are TGraphicControls and paint themselves on the toolbar's canvas;
     the toolbar hosts them and stripes the background. }
 
-  TCDWSToolBar = class(TWSToolBar)
-  published
-    class function CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    TCDWSToolBar = class ( TWSToolBar ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TCDWSTrackBar }
+    { TCDWSTrackBar }
 
-  TCDWSTrackBar = class(TWSTrackBar)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-    class procedure ApplyChanges(const ATrackBar: TCustomTrackBar); override;
-    class function  GetPosition(const ATrackBar: TCustomTrackBar): integer; override;
-    class procedure SetPosition(const ATrackBar: TCustomTrackBar; const NewPosition: integer); override;
-    class procedure SetOrientation(const ATrackBar: TCustomTrackBar; const AOrientation: TTrackBarOrientation); override;
-  end;
+    TCDWSTrackBar = class ( TWSTrackBar ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class procedure ApplyChanges ( const ATrackBar : TCustomTrackBar ); override;
+        class function GetPosition ( const ATrackBar : TCustomTrackBar ) : integer; override;
+        class procedure SetPosition ( const ATrackBar : TCustomTrackBar ; const NewPosition : integer ); override;
+        class procedure SetOrientation ( const ATrackBar : TCustomTrackBar ; const AOrientation : TTrackBarOrientation ); override;
 
-  { TCDWSCustomTreeView }
+    { TCDWSCustomTreeView }
 
-  TCDWSCustomTreeView = class(TWSCustomTreeView)
-  published
-  end;
+    TCDWSCustomTreeView = class ( TWSCustomTreeView ):
+        published
 
-  { TCDWSTreeView }
+    { TCDWSTreeView }
 
-  TCDWSTreeView = class(TWSTreeView)
-  published
-  end;
-
+    TCDWSTreeView = class ( TWSTreeView ):
+        published
 
 implementation
 
@@ -281,78 +250,59 @@ implementation
   injected TCDIntfPageControl on the TPageControl's handle, so the
   TCDWSCustomTabControl.AddPage call still drives the per-tab visual
   state independently of where the TabSheet's own children live. }
-class function TCDWSCustomPage.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-end;
+class function TCDWSCustomPage . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
 
 { TCDWSToolBar }
 
-class function TCDWSToolBar.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-end;
+class function TCDWSToolBar . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
 
 { TCDWSCustomTabControl }
 
-class procedure TCDWSCustomTabControl.InjectCDControl(
-  const AWinControl: TWinControl; var ACDControlField: TCDControl);
-begin
-  ACDControlField := TCDIntfPageControl.Create(AWinControl);
-  TCDIntfPageControl(ACDControlField).LCLControl := TCustomTabControl(AWinControl);
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
-end;
+class procedure TCDWSCustomTabControl . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    ACDControlField := TCDIntfPageControl . Create ( AWinControl )
+    TCDIntfPageControl ( ACDControlField ) . LCLControl := TCustomTabControl ( AWinControl )
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
-class function TCDWSCustomTabControl.CreateHandle(
-  const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-end;
+class function TCDWSCustomTabControl . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
 
-class procedure TCDWSCustomTabControl.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSCustomTabControl . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-class procedure TCDWSCustomTabControl.AddPage(
-  const ATabControl: TCustomTabControl; const AChild: TCustomPage;
-  const AIndex: integer);
-var
-  lCDWinControl: TCDWinControl;
-  lCDPC: TCDPageControl;
-  R: TRect;
-  i: Integer;
-  lPage: TCustomPage;
-begin
-  lCDWinControl := TCDWinControl(ATabControl.Handle);
+class procedure TCDWSCustomTabControl . AddPage ( const ATabControl : TCustomTabControl ; const AChild : TCustomPage ; const AIndex : integer ):
+    var
+        lCDWinControl : TCDWinControl
+        lCDPC : TCDPageControl
+        R : TRect
+        i : Integer
+        lPage : TCustomPage
+    lCDWinControl := TCDWinControl ( ATabControl . Handle )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(ATabControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( ATabControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-  lCDPC := TCDPageControl(lCDWinControl.CDControl);
-  lCDPC.InsertPage(AIndex, AChild.Caption);
+    lCDPC := TCDPageControl ( lCDWinControl . CDControl )
+    lCDPC . InsertPage ( AIndex , AChild . Caption )
 
-  { The injected TCDIntfPageControl (alClient) draws the whole tab
+    { The injected TCDIntfPageControl (alClient) draws the whole tab
     control: strip + frame + content background, occupying the page
     control's full client area. Pages need to land inside the frame
     (below the strip), so push them in with BorderSpacing. The drawer
@@ -363,226 +313,164 @@ begin
     paints. (Win32 achieves the same by overriding ClientRect
     globally; here ClientRect stays the full rect so the injected
     keeps full bounds, and the offset is applied per-page instead.) }
-  R := lCDPC.GetTabContentRect(Size(ATabControl.Width, ATabControl.Height));
-  for i := 0 to ATabControl.PageCount - 1 do
-  begin
-    lPage := ATabControl.Page[i];
-    lPage.BorderSpacing.Top    := R.Top;
-    lPage.BorderSpacing.Left   := R.Left;
-    lPage.BorderSpacing.Right  := ATabControl.Width  - R.Right;
-    lPage.BorderSpacing.Bottom := ATabControl.Height - R.Bottom;
-  end;
-end;
+    R := lCDPC . GetTabContentRect ( Size ( ATabControl . Width , ATabControl . Height ) )
+    for i := 0 to ATabControl . PageCount - 1 do:
+        lPage := ATabControl . Page [ i ]
+        lPage . BorderSpacing . Top := R . Top
+        lPage . BorderSpacing . Left := R . Left
+        lPage . BorderSpacing . Right := ATabControl . Width - R . Right
+        lPage . BorderSpacing . Bottom := ATabControl . Height - R . Bottom
 
-class procedure TCDWSCustomTabControl.MovePage(
-  const ATabControl: TCustomTabControl; const AChild: TCustomPage;
-  const NewIndex: integer);
-begin
-  inherited MovePage(ATabControl, AChild, NewIndex);
-end;
+class procedure TCDWSCustomTabControl . MovePage ( const ATabControl : TCustomTabControl ; const AChild : TCustomPage ; const NewIndex : integer ):
+    inherited MovePage ( ATabControl , AChild , NewIndex )
 
-class procedure TCDWSCustomTabControl.RemovePage(
-  const ATabControl: TCustomTabControl; const AIndex: integer);
-begin
-  inherited RemovePage(ATabControl, AIndex);
-end;
+class procedure TCDWSCustomTabControl . RemovePage ( const ATabControl : TCustomTabControl ; const AIndex : integer ):
+    inherited RemovePage ( ATabControl , AIndex )
 
-class function TCDWSCustomTabControl.GetCapabilities: TCTabControlCapabilities;
-begin
-  Result:=inherited GetCapabilities;
-end;
+class function TCDWSCustomTabControl . GetCapabilities : TCTabControlCapabilities:
+    Result := inherited GetCapabilities
 
-class function TCDWSCustomTabControl.GetDesignInteractive(
-  const AWinControl: TWinControl; AClientPos: TPoint): Boolean;
-begin
-  Result:=inherited GetDesignInteractive(AWinControl, AClientPos);
-end;
+class function TCDWSCustomTabControl . GetDesignInteractive ( const AWinControl : TWinControl ; AClientPos : TPoint ) : Boolean:
+    Result := inherited GetDesignInteractive ( AWinControl , AClientPos )
 
-class function TCDWSCustomTabControl.GetTabIndexAtPos(
-  const ATabControl: TCustomTabControl; const AClientPos: TPoint): integer;
-begin
-  Result:=inherited GetTabIndexAtPos(ATabControl, AClientPos);
-end;
+class function TCDWSCustomTabControl . GetTabIndexAtPos ( const ATabControl : TCustomTabControl ; const AClientPos : TPoint ) : integer:
+    Result := inherited GetTabIndexAtPos ( ATabControl , AClientPos )
 
-class function TCDWSCustomTabControl.GetTabRect(
-  const ATabControl: TCustomTabControl; const AIndex: Integer): TRect;
-begin
-  Result:=inherited GetTabRect(ATabControl, AIndex);
-end;
+class function TCDWSCustomTabControl . GetTabRect ( const ATabControl : TCustomTabControl ; const AIndex : Integer ) : TRect:
+    Result := inherited GetTabRect ( ATabControl , AIndex )
 
-class procedure TCDWSCustomTabControl.SetPageIndex(
-  const ATabControl: TCustomTabControl; const AIndex: integer);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  inherited SetPageIndex(ATabControl, AIndex);
-  { Sync the injected TCDPageControl's drawn tab-indicator with the
+class procedure TCDWSCustomTabControl . SetPageIndex ( const ATabControl : TCustomTabControl ; const AIndex : integer ):
+    var
+        lCDWinControl : TCDWinControl
+    inherited SetPageIndex ( ATabControl , AIndex )
+    { Sync the injected TCDPageControl's drawn tab-indicator with the
     LCL-side PageIndex. Without this, programmatic / keyboard
     (Ctrl+Tab) changes update FPageIndex and toggle TabSheet.Visible
     correctly but the injected control's tab header keeps highlighting
     the old tab. (The mouse-click path syncs in the other direction
     via TCDIntfPageControl.MouseDown.) }
-  if ATabControl.HandleAllocated then
-  begin
-    lCDWinControl := TCDWinControl(ATabControl.Handle);
-    if (lCDWinControl <> nil) and (lCDWinControl.CDControl is TCDPageControl)
-    then
-      TCDPageControl(lCDWinControl.CDControl).PageIndex := AIndex;
-  end;
-end;
+    if ATabControl . HandleAllocated then:
+        lCDWinControl := TCDWinControl ( ATabControl . Handle )
+        if ( lCDWinControl <> nil ) and ( lCDWinControl . CDControl is TCDPageControl ) then:
+            TCDPageControl ( lCDWinControl . CDControl ) . PageIndex := AIndex
 
-class procedure TCDWSCustomTabControl.SetTabCaption(
-  const ATabControl: TCustomTabControl; const AChild: TCustomPage;
-  const AText: string);
-begin
-  inherited SetTabCaption(ATabControl, AChild, AText);
-end;
+class procedure TCDWSCustomTabControl . SetTabCaption ( const ATabControl : TCustomTabControl ; const AChild : TCustomPage ; const AText : string ):
+    inherited SetTabCaption ( ATabControl , AChild , AText )
 
-class procedure TCDWSCustomTabControl.SetTabPosition(
-  const ATabControl: TCustomTabControl; const ATabPosition: TTabPosition);
-begin
-  inherited SetTabPosition(ATabControl, ATabPosition);
-end;
+class procedure TCDWSCustomTabControl . SetTabPosition ( const ATabControl : TCustomTabControl ; const ATabPosition : TTabPosition ):
+    inherited SetTabPosition ( ATabControl , ATabPosition )
 
-class procedure TCDWSCustomTabControl.ShowTabs(
-  const ATabControl: TCustomTabControl; AShowTabs: boolean);
-begin
-  inherited ShowTabs(ATabControl, AShowTabs);
-end;
+class procedure TCDWSCustomTabControl . ShowTabs ( const ATabControl : TCustomTabControl ; AShowTabs : boolean ):
+    inherited ShowTabs ( ATabControl , AShowTabs )
 
-class procedure TCDWSCustomTabControl.UpdateProperties(
-  const ATabControl: TCustomTabControl);
-begin
-  inherited UpdateProperties(ATabControl);
-end;
+class procedure TCDWSCustomTabControl . UpdateProperties ( const ATabControl : TCustomTabControl ):
+    inherited UpdateProperties ( ATabControl )
 
 { TCDWSStatusBar }
 
-function CDStatusBarFromLCL(const AStatusBar: TStatusBar): TCDStatusBar;
-var
-  WSCtrl: TCDWinControl;
-begin
-  Result := nil;
-  if (AStatusBar = nil) or (AStatusBar.Handle = 0) then Exit;
-  WSCtrl := TCDWinControl(AStatusBar.Handle);
-  if (WSCtrl = nil) or (WSCtrl.CDControl = nil) then Exit;
-  if WSCtrl.CDControl is TCDStatusBar then
-    Result := TCDStatusBar(WSCtrl.CDControl);
-end;
+function CDStatusBarFromLCL ( const AStatusBar : TStatusBar ) : TCDStatusBar:
+    var
+        WSCtrl : TCDWinControl
+    Result := nil
+    if ( AStatusBar = nil ) or ( AStatusBar . Handle = 0 ) then:
+        Exit
+    WSCtrl := TCDWinControl ( AStatusBar . Handle )
+    if ( WSCtrl = nil ) or ( WSCtrl . CDControl = nil ) then:
+        Exit
+    if WSCtrl . CDControl is TCDStatusBar then:
+        Result := TCDStatusBar ( WSCtrl . CDControl )
 
-class procedure TCDWSStatusBar.InjectCDControl(const AWinControl: TWinControl;
-  var ACDControlField: TCDControl);
-var
-  LCL: TStatusBar;
-  Inj: TCDIntfStatusBar;
-begin
-  LCL := TStatusBar(AWinControl);
-  Inj := TCDIntfStatusBar(ACDControlField);
-  Inj.LCLControl   := LCL;
-  Inj.Parent       := AWinControl;
-  Inj.Align        := alClient;
-  Inj.PanelsRef    := LCL.Panels;
-  Inj.SimpleText   := LCL.SimpleText;
-  Inj.SimplePanel  := LCL.SimplePanel;
-  Inj.SizeGrip     := LCL.SizeGrip;
-  {$ifdef VerboseCDInjectedControlNames}
-  Inj.Name := 'CustomDrawnInternal_' + AWinControl.Name;
-  {$endif}
-end;
+class procedure TCDWSStatusBar . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    var
+        LCL : TStatusBar
+        Inj : TCDIntfStatusBar
+    LCL := TStatusBar ( AWinControl )
+    Inj := TCDIntfStatusBar ( ACDControlField )
+    Inj . LCLControl := LCL
+    Inj . Parent := AWinControl
+    Inj . Align := alClient
+    Inj . PanelsRef := LCL . Panels
+    Inj . SimpleText := LCL . SimpleText
+    Inj . SimplePanel := LCL . SimplePanel
+    Inj . SizeGrip := LCL . SizeGrip
+    {$ifdef VerboseCDInjectedControlNames}
+    Inj . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
-class function TCDWSStatusBar.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-  lCDWinControl.CDControl := TCDIntfStatusBar.Create(AWinControl);
-end;
+class function TCDWSStatusBar . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
+    lCDWinControl . CDControl := TCDIntfStatusBar . Create ( AWinControl )
 
-class procedure TCDWSStatusBar.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSStatusBar . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSStatusBar.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  TCDWSWinControl.ShowHide(AWinControl);
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+class procedure TCDWSStatusBar . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    TCDWSWinControl . ShowHide ( AWinControl )
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-class procedure TCDWSStatusBar.GetPreferredSize(const AWinControl: TWinControl;
-  var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean);
-var
-  Bar: TStatusBar;
-  TextH, Pad: Integer;
-begin
-  { Width=0 so AutoSize only constrains height; the LCL anchors the bar
+class procedure TCDWSStatusBar . GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ):
+    var
+        Bar : TStatusBar
+        TextH , Pad : Integer
+    { Width=0 so AutoSize only constrains height; the LCL anchors the bar
     to alBottom and stretches it horizontally. Height tracks the bar's
     own font -- TextHeight returns a count for the current rendering
     surface (already DPI-aware via the font system), and the padding
     is also DPI-adjusted to match the drawer's per-DPI vertical
     spacing (2 sunken-top edge + 2 above text + 2 below). }
-  PreferredWidth := 0;
-  Bar := TStatusBar(AWinControl);
-  Bar.Canvas.Font.Assign(Bar.Font);
-  TextH := Bar.Canvas.TextHeight('Wg');
-  Pad := 0;
-  if Screen.PixelsPerInch <= 125 then Pad := 6
-  else Pad := Round(6 * Screen.PixelsPerInch / 125);
-  if TextH < 1 then TextH := 14 + Pad - 6;
-  PreferredHeight := TextH + Pad;
-end;
+    PreferredWidth := 0
+    Bar := TStatusBar ( AWinControl )
+    Bar . Canvas . Font . Assign ( Bar . Font )
+    TextH := Bar . Canvas . TextHeight ( 'Wg' )
+    Pad := 0
+    if Screen . PixelsPerInch <= 125 then:
+        Pad := 6
+    else:
+        Pad := Round ( 6 * Screen . PixelsPerInch / 125 )
+    if TextH < 1 then:
+        TextH := 14 + Pad - 6
+    PreferredHeight := TextH + Pad
 
-class procedure TCDWSStatusBar.PanelUpdate(const AStatusBar: TStatusBar;
-  PanelIndex: integer);
-var
-  CD: TCDStatusBar;
-begin
-  CD := CDStatusBarFromLCL(AStatusBar);
-  if CD <> nil then CD.Invalidate;
-end;
+class procedure TCDWSStatusBar . PanelUpdate ( const AStatusBar : TStatusBar ; PanelIndex : integer ):
+    var
+        CD : TCDStatusBar
+    CD := CDStatusBarFromLCL ( AStatusBar )
+    if CD <> nil then:
+        CD . Invalidate
 
-class procedure TCDWSStatusBar.SetPanelText(const AStatusBar: TStatusBar;
-  PanelIndex: integer);
-var
-  CD: TCDStatusBar;
-begin
-  CD := CDStatusBarFromLCL(AStatusBar);
-  if CD <> nil then CD.Invalidate;
-end;
+class procedure TCDWSStatusBar . SetPanelText ( const AStatusBar : TStatusBar ; PanelIndex : integer ):
+    var
+        CD : TCDStatusBar
+    CD := CDStatusBarFromLCL ( AStatusBar )
+    if CD <> nil then:
+        CD . Invalidate
 
-class procedure TCDWSStatusBar.SetSizeGrip(const AStatusBar: TStatusBar;
-  SizeGrip: Boolean);
-var
-  CD: TCDStatusBar;
-begin
-  CD := CDStatusBarFromLCL(AStatusBar);
-  if CD <> nil then
-  begin
-    CD.SizeGrip := SizeGrip;
-    CD.Invalidate;
-  end;
-end;
+class procedure TCDWSStatusBar . SetSizeGrip ( const AStatusBar : TStatusBar ; SizeGrip : Boolean ):
+    var
+        CD : TCDStatusBar
+    CD := CDStatusBarFromLCL ( AStatusBar )
+    if CD <> nil then:
+        CD . SizeGrip := SizeGrip
+        CD . Invalidate
 
-class procedure TCDWSStatusBar.Update(const AStatusBar: TStatusBar);
-var
-  CD: TCDStatusBar;
-begin
-  CD := CDStatusBarFromLCL(AStatusBar);
-  if CD <> nil then CD.Invalidate;
-end;
+class procedure TCDWSStatusBar . Update ( const AStatusBar : TStatusBar ):
+    var
+        CD : TCDStatusBar
+    CD := CDStatusBarFromLCL ( AStatusBar )
+    if CD <> nil then:
+        CD . Invalidate
 
 (*{ TCDWSToolBar }
 
@@ -604,53 +492,44 @@ end;*)
 
 { TCDWSTrackBar }
 
-class procedure TCDWSTrackBar.InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-begin
-  ACDControlField := TCDIntfTrackBar.Create(AWinControl);
-  TCDIntfTrackBar(ACDControlField).LCLControl := TCustomTrackBar(AWinControl);
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
-end;
+class procedure TCDWSTrackBar . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    ACDControlField := TCDIntfTrackBar . Create ( AWinControl )
+    TCDIntfTrackBar ( ACDControlField ) . LCLControl := TCustomTrackBar ( AWinControl )
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
-class function TCDWSTrackBar.CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-end;
+class function TCDWSTrackBar . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
 
-class procedure TCDWSTrackBar.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSTrackBar . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-class procedure TCDWSTrackBar.ApplyChanges(const ATrackBar: TCustomTrackBar);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ATrackBar.Handle);
+class procedure TCDWSTrackBar . ApplyChanges ( const ATrackBar : TCustomTrackBar ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ATrackBar . Handle )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(ATrackBar, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( ATrackBar , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-  TCDTrackBar(lCDWinControl.CDControl).Position := ATrackBar.Position;
+    TCDTrackBar ( lCDWinControl . CDControl ) . Position := ATrackBar . Position
 
-{  QtTrackBar.BeginUpdate;
+    {  QtTrackBar.BeginUpdate;
   try
     QtTrackBar.setRange(ATrackBar.Min, ATrackBar.Max);
 
@@ -683,42 +562,31 @@ begin
   finally
     QtTrackBar.EndUpdate;
   end;}
-end;
 
-class function  TCDWSTrackBar.GetPosition(const ATrackBar: TCustomTrackBar): integer;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ATrackBar.Handle);
+class function TCDWSTrackBar . GetPosition ( const ATrackBar : TCustomTrackBar ) : integer:
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ATrackBar . Handle )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(ATrackBar, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( ATrackBar , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-  Result := TCDTrackBar(lCDWinControl.CDControl).Position;
-end;
+    Result := TCDTrackBar ( lCDWinControl . CDControl ) . Position
 
-class procedure TCDWSTrackBar.SetPosition(const ATrackBar: TCustomTrackBar; const NewPosition: integer);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ATrackBar.Handle);
+class procedure TCDWSTrackBar . SetPosition ( const ATrackBar : TCustomTrackBar ; const NewPosition : integer ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ATrackBar . Handle )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(ATrackBar, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( ATrackBar , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-  TCDTrackBar(lCDWinControl.CDControl).Position := NewPosition;
-end;
+    TCDTrackBar ( lCDWinControl . CDControl ) . Position := NewPosition
 
-class procedure TCDWSTrackBar.SetOrientation(const ATrackBar: TCustomTrackBar;
-  const AOrientation: TTrackBarOrientation);
-begin
-{  if not WSCheckHandleAllocated(ATrackBar, 'SetOrientation') then
+class procedure TCDWSTrackBar . SetOrientation ( const ATrackBar : TCustomTrackBar ; const AOrientation : TTrackBarOrientation ):
+    {  if not WSCheckHandleAllocated(ATrackBar, 'SetOrientation') then
     Exit;
   QtTrackBar := TQtTrackBar(ATrackBar.Handle);
   QtTrackBar.BeginUpdate;
@@ -740,57 +608,47 @@ begin
   finally
     QtTrackBar.EndUpdate;
   end;}
-end;
 
 { TCDWSProgressBar }
 
-class procedure TCDWSProgressBar.InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-begin
-  ACDControlField := TCDIntfProgressBar.Create(AWinControl);
-  TCDIntfProgressBar(ACDControlField).LCLControl := TCustomProgressBar(AWinControl);
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
-end;
+class procedure TCDWSProgressBar . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    ACDControlField := TCDIntfProgressBar . Create ( AWinControl )
+    TCDIntfProgressBar ( ACDControlField ) . LCLControl := TCustomProgressBar ( AWinControl )
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
-class function TCDWSProgressBar.CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-end;
+class function TCDWSProgressBar . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
 
-class procedure TCDWSProgressBar.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSProgressBar . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-class procedure TCDWSProgressBar.ApplyChanges(const AProgressBar: TCustomProgressBar);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AProgressBar.Handle);
+class procedure TCDWSProgressBar . ApplyChanges ( const AProgressBar : TCustomProgressBar ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AProgressBar . Handle )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AProgressBar, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AProgressBar , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-  TCDProgressBar(lCDWinControl.CDControl).Position := AProgressBar.Position;
+    TCDProgressBar ( lCDWinControl . CDControl ) . Position := AProgressBar . Position
 
-{  // AProgressBar.Smooth is not supported by qt
+    {  // AProgressBar.Smooth is not supported by qt
 
   case AProgressBar.Orientation of
     pbVertical:
@@ -824,22 +682,17 @@ begin
   QtProgressBar.BeginUpdate;
   QtProgressBar.setValue(AProgressBar.Position);
   QtProgressBar.EndUpdate;}
-end;
 
-class procedure TCDWSProgressBar.SetPosition(const AProgressBar: TCustomProgressBar; const NewPosition: integer);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AProgressBar.Handle);
+class procedure TCDWSProgressBar . SetPosition ( const AProgressBar : TCustomProgressBar ; const NewPosition : integer ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AProgressBar . Handle )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AProgressBar, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AProgressBar , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-  TCDProgressBar(lCDWinControl.CDControl).Position := NewPosition;
-end;
+    TCDProgressBar ( lCDWinControl . CDControl ) . Position := NewPosition
 
 (*class procedure TCDWSProgressBar.SetStyle(
   const AProgressBar: TCustomProgressBar; const NewStyle: TProgressBarStyle);

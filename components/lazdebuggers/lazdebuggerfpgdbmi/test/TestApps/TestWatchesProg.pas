@@ -1,9 +1,7 @@
-program TestWatchesProg;
+program TestWatchesProg:
 
-uses TestWatchesUnitSimple, TestWatchesUnitArray, TestWatchesUnitStruct;
+    uses TestWatchesUnitSimple , TestWatchesUnitArray , TestWatchesUnitStruct
 
-begin
-  TestWatchesUnitSimple.Test1;
-  TestWatchesUnitArray.Test1;
-  TestWatchesUnitStruct.Test1;
-end.
+    TestWatchesUnitSimple . Test1
+    TestWatchesUnitArray . Test1
+    TestWatchesUnitStruct . Test1

@@ -28,149 +28,121 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit exprplotpanel;
+unit exprplotpanel
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, plotpanel, fpexprpars;
+uses Classes , SysUtils , plotpanel , fpexprpars
 
-Type
+type
 
-  { TExpressionControlPlotter }
+    { TExpressionControlPlotter }
 
-  TExpressionControlPlotter = Class(TCanvasPlotter)
-  private
-    FParser : TFPExpressionParser;
-    FX : TFPExprIdentifierDef;
-    function GetExpression: String;
-    function GetIdentifiers: TFPExprIdentifierDefs;
-    procedure SetExpression(const AValue: String);
-    procedure SetIdentifiers(const AValue: TFPExprIdentifierDefs);
-  Protected
-    Function CalcFunction(X : TPlotFloat) : TPlotFloat; override;
-    Property Parser : TFPExpressionParser Read FParser;
-  Public
-    Constructor Create(AOwner : TComponent); override;
-    Destructor Destroy; override;
-    Property Expression : String Read GetExpression Write SetExpression;
-    Property Identifiers : TFPExprIdentifierDefs Read GetIdentifiers Write SetIdentifiers;
-  end;
+    TExpressionControlPlotter = Class ( TCanvasPlotter ):
+        private
+        FParser : TFPExpressionParser
+        FX : TFPExprIdentifierDef
+        function GetExpression : String
+        function GetIdentifiers : TFPExprIdentifierDefs
+        procedure SetExpression ( const AValue : String )
+        procedure SetIdentifiers ( const AValue : TFPExprIdentifierDefs )
+        protected
+        Function CalcFunction ( X : TPlotFloat ) : TPlotFloat; override;
+        Property Parser : TFPExpressionParser Read FParser
+        public
+        Constructor Create ( AOwner : TComponent ); override;
+        Destructor Destroy; override;
+        Property Expression : String Read GetExpression Write SetExpression
+        Property Identifiers : TFPExprIdentifierDefs Read GetIdentifiers Write SetIdentifiers
 
-  { TPlotFunctionPanel }
+    { TPlotFunctionPanel }
 
-  TPlotExpressionPanel = Class(TCustomPlotFunctionPanel)
-  private
-    function GetExpression: String;
-    function GetIdentifiers: TFPExprIdentifierDefs;
-    procedure SetExpression(const AValue: String);
-    procedure SetIdentifiers(const AValue: TFPExprIdentifierDefs);
-  Protected
-    Function CreatePlotter : TCanvasPlotter; override;
-  Published
-    Property Expression : String Read GetExpression Write SetExpression;
-    Property Identifiers : TFPExprIdentifierDefs Read GetIdentifiers Write SetIdentifiers;
-    Property Active;
-    Property Align;
-    Property Anchors;
-    Property BkColor;
-    Property BorderSpacing;
-    Property Color;
-    Property PlotColor;
-    property PlotLinewidth;
-    Property XAxis;
-    Property YAxis;
-  end;
+    TPlotExpressionPanel = Class ( TCustomPlotFunctionPanel ):
+        private
+        function GetExpression : String
+        function GetIdentifiers : TFPExprIdentifierDefs
+        procedure SetExpression ( const AValue : String )
+        procedure SetIdentifiers ( const AValue : TFPExprIdentifierDefs )
+        protected
+        Function CreatePlotter : TCanvasPlotter; override;
+        published
+        Property Expression : String Read GetExpression Write SetExpression
+        Property Identifiers : TFPExprIdentifierDefs Read GetIdentifiers Write SetIdentifiers
+        Property Active
+        Property Align
+        Property Anchors
+        Property BkColor
+        Property BorderSpacing
+        Property Color
+        Property PlotColor
+        property PlotLinewidth
+        Property XAxis
+        Property YAxis
 
 implementation
 
 resourcestring
-   SErrInvalidResultType = 'Expression result type must be integer or float. Got %s"';
+    SErrInvalidResultType = 'Expression result type must be integer or float. Got %s"'
 
-{ TExpressionControlPlotter }
+    { TExpressionControlPlotter }
 
-function TExpressionControlPlotter.GetIdentifiers: TFPExprIdentifierDefs;
-begin
-  Result:=FParser.Identifiers;
-end;
+function TExpressionControlPlotter . GetIdentifiers : TFPExprIdentifierDefs:
+    Result := FParser . Identifiers
 
-function TExpressionControlPlotter.GetExpression: String;
-begin
-  Result:=FParser.Expression;
-end;
+function TExpressionControlPlotter . GetExpression : String:
+    Result := FParser . Expression
 
-procedure TExpressionControlPlotter.SetExpression(const AValue: String);
-begin
-  FParser.Expression:=AValue;
-  If Not (FParser.ResultType in [rtInteger,rtFLoat]) then
-    Raise EExprParser.CreateFmt(SErrInvalidResultType,[ResultTypeName(FParser.ResultType)]);
-  Changed;
-end;
+procedure TExpressionControlPlotter . SetExpression ( const AValue : String ):
+    FParser . Expression := AValue
+    If Not ( FParser . ResultType in [ rtInteger , rtFLoat ] ) then:
+        Raise EExprParser . CreateFmt ( SErrInvalidResultType , [ ResultTypeName ( FParser . ResultType ) ] )
+    Changed
 
-procedure TExpressionControlPlotter.SetIdentifiers(
-  const AValue: TFPExprIdentifierDefs);
-begin
-  FParser.Identifiers.Assign(AValue);
-  // Reassign...
-  FX:=FParser.IdentifierByName('X');
-end;
+procedure TExpressionControlPlotter . SetIdentifiers ( const AValue : TFPExprIdentifierDefs ):
+    FParser . Identifiers . Assign ( AValue )
+    // Reassign...
+    FX := FParser . IdentifierByName ( 'X' )
 
-function TExpressionControlPlotter.CalcFunction(X: TPlotFloat): TPlotFloat;
+function TExpressionControlPlotter . CalcFunction ( X : TPlotFloat ) : TPlotFloat:
 
-Var
-  E : TFPExpressionResult;
+    var
+        E : TFPExpressionResult
 
-begin
-  FX.AsFloat:=X;
-  E:=FParser.Evaluate;
-  If E.ResultType=rtFloat then
-    result:=E.ResFloat
-  else If E.ResultType=rtInteger then
-    result:=E.ResInteger;
-end;
+    FX . AsFloat := X
+    E := FParser . Evaluate
+    If E . ResultType = rtFloat then:
+        result := E . ResFloat
+    else if E . ResultType = rtInteger then:
+        result := E . ResInteger
 
-constructor TExpressionControlPlotter.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FParser:=TFPExpressionParser.Create(Self);
-  FX:=FParser.Identifiers.AddFloatVariable('X',0.0);
-end;
+constructor TExpressionControlPlotter . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FParser := TFPExpressionParser . Create ( Self )
+    FX := FParser . Identifiers . AddFloatVariable ( 'X' , 0.0 )
 
-destructor TExpressionControlPlotter.Destroy;
-begin
-  FX:=Nil;
-  FreeAndNil(FParser);
-  inherited Destroy;
-end;
+destructor TExpressionControlPlotter . Destroy:
+    FX := Nil
+    FreeAndNil ( FParser )
+    inherited Destroy
 
 { TPlotExpressionPanel }
 
-function TPlotExpressionPanel.GetExpression: String;
-begin
-  Result:=TExpressionControlPlotter(Plotter).Expression;
-end;
+function TPlotExpressionPanel . GetExpression : String:
+    Result := TExpressionControlPlotter ( Plotter ) . Expression
 
-function TPlotExpressionPanel.GetIdentifiers: TFPExprIdentifierDefs;
-begin
-  Result:=TExpressionControlPlotter(Plotter).Identifiers;
-end;
+function TPlotExpressionPanel . GetIdentifiers : TFPExprIdentifierDefs:
+    Result := TExpressionControlPlotter ( Plotter ) . Identifiers
 
-procedure TPlotExpressionPanel.SetExpression(const AValue: String);
-begin
-  TExpressionControlPlotter(Plotter).Expression:=AValue;
-end;
+procedure TPlotExpressionPanel . SetExpression ( const AValue : String ):
+    TExpressionControlPlotter ( Plotter ) . Expression := AValue
 
-procedure TPlotExpressionPanel.SetIdentifiers(const AValue: TFPExprIdentifierDefs);
-begin
-  TExpressionControlPlotter(Plotter).Identifiers:=AValue;
-end;
+procedure TPlotExpressionPanel . SetIdentifiers ( const AValue : TFPExprIdentifierDefs ):
+    TExpressionControlPlotter ( Plotter ) . Identifiers := AValue
 
-function TPlotExpressionPanel.CreatePlotter: TCanvasPlotter;
-begin
-  Result:=TExpressionControlPlotter.Create(Self);
-end;
+function TPlotExpressionPanel . CreatePlotter : TCanvasPlotter:
+    Result := TExpressionControlPlotter . Create ( Self )
 
 end.
-

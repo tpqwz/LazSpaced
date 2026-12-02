@@ -1,22 +1,16 @@
-program discoverydemo;
+program discoverydemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, lazcontrols, frmmain, frmgenoptions, frmview;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , lazcontrols , frmmain , frmgenoptions , frmview
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  RequireDerivedFormResource := True;
-  Application.Initialize;
-  Application.CreateForm(TMainForm, MainForm);
-  Application.CreateForm(TGenCodeFormOptions, GenCodeFormOptions);
-  Application.CreateForm(TViewForm, ViewForm);
-  Application.Run;
-end.
-
+    RequireDerivedFormResource := True
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . CreateForm ( TGenCodeFormOptions , GenCodeFormOptions )
+    Application . CreateForm ( TViewForm , ViewForm )
+    Application . Run

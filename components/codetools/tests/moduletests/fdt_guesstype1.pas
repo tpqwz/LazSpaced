@@ -1,17 +1,14 @@
-program fdt_guesstype1;
+program fdt_guesstype1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils;
+    uses Classes , SysUtils
 
-procedure DoIt(s: string);
-begin
-  i{guesstype:sizeint}:=length(s);
-  d{guesstype:string}:=copy(s,1,3);
-  i{guesstype:integer}:=default(integer);
-end;
-
-begin
-end.
-
+    procedure DoIt ( s : string ):
+        {guesstype:sizeint}
+        i := length ( s )
+        {guesstype:string}
+        d := copy ( s , 1 , 3 )
+        {guesstype:integer}
+        i := default ( integer )

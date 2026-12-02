@@ -1,4 +1,4 @@
-unit BasicStats;
+unit BasicStats
 
 (*------------------------------------------------------------------------------
  Delphi Code formatter source code
@@ -38,212 +38,142 @@ interface
 
 {(*}
 
-uses
-  SysUtils,
-  BaseVisitor;
+uses SysUtils , BaseVisitor
 
 type
-  TBasicStats = class(TBaseTreeNodeVisitor)
-  private
-    fiTotalTokens, fiTotalChars: integer;
+    TBasicStats = class ( TBaseTreeNodeVisitor ):
+        private
+        fiTotalTokens , fiTotalChars : integer
 
-    // tokens can be divided into 3 categories - comments, spaces&rets, code
-    fiSpaceTokens, fiCommentTokens, fiSolidTokens: integer;
-    fiSpaceChars, fiCommentChars, fiSolidChars: integer;
+        // tokens can be divided into 3 categories - comments, spaces&rets, code
+        fiSpaceTokens , fiCommentTokens , fiSolidTokens : integer
+        fiSpaceChars , fiCommentChars , fiSolidChars : integer
 
-    fiLines: integer;
+        fiLines : integer
 
-    fiConsts, fiTypes, fiClasses, fiInterfaces, fiAllProcs: integer;
-    liInterfaceGlobalVars, liGlobalVars: integer;
-    fiInterfaceProcs: integer;
+        fiConsts , fiTypes , fiClasses , fiInterfaces , fiAllProcs : integer
+        liInterfaceGlobalVars , liGlobalVars : integer
+        fiInterfaceProcs : integer
 
-  protected
-  public
-    constructor Create; override;
-
-    procedure PreVisitParseTreeNode(const pcNode: TObject); override;
-    function VisitSourceToken(const pcNode: TObject): Boolean; override;
-    function FinalSummary(out psMessage: string): boolean; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+        protected
+        public
+        constructor Create; override;
+        procedure PreVisitParseTreeNode ( const pcNode : TObject ); override;
+        function VisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        function FinalSummary ( out psMessage : string ) : boolean; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { JCF  }
-  JcfStringUtils,
-  SourceToken, Tokens, ParseTreeNode, ParseTreeNodeType, TokenUtils,
-  JcfRegistrySettings, jcfbaseConsts;
+{ JCF  }
+uses JcfStringUtils , SourceToken , Tokens , ParseTreeNode , ParseTreeNodeType , TokenUtils , JcfRegistrySettings , jcfbaseConsts
 
-function DisplayFloat(const ex: extended): string;
-begin
-  // use the localised version for display
-  Result := FloatToStrF(ex, ffNumber, 9, 2);
-end;
+function DisplayFloat ( const ex : extended ) : string:
+    // use the localised version for display
+    Result := FloatToStrF ( ex , ffNumber , 9 , 2 )
 
-function DisplayRatio(const exNum, exDenom: extended): string;
-begin
-  if exDenom = 0 then
-    Result := '-'
-  else
-    Result := DisplayFloat(exNum / exDenom);
-end;
+function DisplayRatio ( const exNum , exDenom : extended ) : string:
+    if exDenom = 0 then:
+        Result := '-'
+    else:
+        Result := DisplayFloat ( exNum / exDenom )
 
-function DisplayPercent(const exNum, exDenom: extended): string;
-begin
-  if exDenom = 0 then
-    Result := '-'
-  else
-    Result := DisplayFloat(exNum * 100 / exDenom) + '%';
-end;
+function DisplayPercent ( const exNum , exDenom : extended ) : string:
+    if exDenom = 0 then:
+        Result := '-'
+    else:
+        Result := DisplayFloat ( exNum * 100 / exDenom ) + '%'
 
+constructor TBasicStats . Create:
+    inherited
 
+    HasPreVisit := True
+    HasPostVisit := False
+    HasSourceTokenVisit := True
 
-constructor TBasicStats.Create;
-begin
-  inherited;
+procedure TBasicStats . PreVisitParseTreeNode ( const pcNode : TObject ):
+    var
+        lcNode : TParseTreeNode
+    lcNode := TParseTreeNode ( pcNode )
 
-  HasPreVisit := True;
-  HasPostVisit := False;
-  HasSourceTokenVisit := True;
-end;
+    case lcNode . NodeType of:
+        nTypeDecl:
+            Inc ( fiTypes )
+        nConstDecl:
+            Inc ( fiConsts )
+        nClassType:
+            Inc ( fiClasses )
+        nInterfaceType:
+            Inc ( fiInterfaces )
+        else:
+        // no nothing
 
-procedure TBasicStats.PreVisitParseTreeNode(const pcNode: TObject);
-var
-  lcNode: TParseTreeNode;
-begin
-  lcNode := TParseTreeNode(pcNode);
+    { procedure/fn/constructor/destructor }
+    if ( lcNode . NodeType in ProcedureNodes ) and lcNode . HasChildNode ( nBlock ) then:
+        { if it has a block of code under it, it counts as a proc }
+        Inc ( fiAllProcs )
 
-  case lcNode.NodeType of
-    nTypeDecl:
-      Inc(fiTypes);
-    nConstDecl:
-      Inc(fiConsts);
-    nClassType:
-      Inc(fiClasses);
-    nInterfaceType:
-      Inc(fiInterfaces);
-    else; // no nothing
-  end;
-
-  { procedure/fn/constructor/destructor }
-  if (lcNode.NodeType in ProcedureNodes) and lcNode.HasChildNode(nBlock) then
-    { if it has a block of code under it, it counts as a proc }
-    Inc(fiAllProcs);
-
-  { can only export a global procedure or function - not a constructor or destructor
+    { can only export a global procedure or function - not a constructor or destructor
     don't count procs in a class or itnerface def }
-  if (lcNode.NodeType in [nFunctionHeading, nProcedureHeading]) and
-    lcNode.HasParentNode(nInterfaceSection) and
-    ( not lcNode.HasParentNode([nClassType, nInterfaceType, nProcedureType])) then
-    Inc(fiInterfaceProcs);
+    if ( lcNode . NodeType in [ nFunctionHeading , nProcedureHeading ] ) and lcNode . HasParentNode ( nInterfaceSection ) and ( not lcNode . HasParentNode ( [ nClassType , nInterfaceType , nProcedureType ] ) ) then:
+        Inc ( fiInterfaceProcs )
 
-  // find global vars
-  if (lcNode.NodeType = nVarDecl) and ( not lcNode.HasParentNode(nClassType)) and
-    ( not lcNode.HasParentNode(nblock)) then
-  begin
+    // find global vars
+    if ( lcNode . NodeType = nVarDecl ) and ( not lcNode . HasParentNode ( nClassType ) ) and ( not lcNode . HasParentNode ( nblock ) ) then:
 
-    if lcNode.HasParentNode(nInterfaceSection) then
-      liInterfaceGlobalVars := liInterfaceGlobalVars + VarIdentCount(lcNode)
-    else
-      liGlobalVars := liGlobalVars + VarIdentCount(lcNode);
-  end;
+        if lcNode . HasParentNode ( nInterfaceSection ) then:
+            liInterfaceGlobalVars := liInterfaceGlobalVars + VarIdentCount ( lcNode )
+        else:
+            liGlobalVars := liGlobalVars + VarIdentCount ( lcNode )
 
-end;
+function TBasicStats . VisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        liLen : integer
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-function TBasicStats.VisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  liLen: integer;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+    // a file with no returns has one line
+    if ( fiLines = 0 ) then:
+        fiLines := 1
 
-  // a file with no returns has one line
-  if (fiLines = 0) then
-    fiLines := 1;
+    Inc ( fiTotalTokens )
+    liLen := Length ( lcSourceToken . SourceCode )
+    fiTotalChars := fiTotalChars + liLen
 
-  Inc(fiTotalTokens);
-  liLen := Length(lcSourceToken.SourceCode);
-  fiTotalChars := fiTotalChars + liLen;
+    case lcSourceToken . TokenType of:
+        ttComment:
+            Inc ( fiCommentTokens )
+            fiCommentChars := fiCommentChars + liLen
 
-  case lcSourceToken.TokenType of
-    ttComment:
-    begin
-      Inc(fiCommentTokens);
-      fiCommentChars := fiCommentChars + liLen;
+            fiLines := fiLines + StrStrCount ( lcSourceToken . SourceCode , NativeLineBreak )
+        ttReturn:
+            Inc ( fiLines )
+            Inc ( fiSpaceTokens )
+            fiSpaceChars := fiSpaceChars + liLen
+        ttWhiteSpace:
+            Inc ( fiSpaceTokens )
+            fiSpaceChars := fiSpaceChars + liLen
+        else:
+            Inc ( fiSolidTokens )
+            fiSolidChars := fiSolidChars + liLen
 
-      fiLines := fiLines + StrStrCount(lcSourceToken.SourceCode, NativeLineBreak);
-    end;
-    ttReturn:
-    begin
-      Inc(fiLines);
-      Inc(fiSpaceTokens);
-      fiSpaceChars := fiSpaceChars + liLen;
-    end;
-    ttWhiteSpace:
-    begin
-      Inc(fiSpaceTokens);
-      fiSpaceChars := fiSpaceChars + liLen;
-    end;
-    else
-    begin
-      Inc(fiSolidTokens);
-      fiSolidChars := fiSolidChars + liLen;
-    end;
-  end;
-end;
+function TBasicStats . FinalSummary ( out psMessage : string ) : boolean:
+    Result := True
 
-function TBasicStats.FinalSummary(out psMessage: string): boolean;
-begin
-  Result := True;
+    psMessage := NativeLineBreak + lisMsgStatsBasicNumbers + NativeLineBreak + Format ( lisMsgStatsLinesLong , [ fiLines ] ) + NativeLineBreak + Format ( lisMsgStatsUnitHasTokens , [ fiTotalTokens , fiTotalChars ] ) + NativeLineBreak + Format ( lisMsgStatsCharsPerToken , [ DisplayRatio ( fiTotalChars , fiTotalTokens ) ] ) + NativeLineBreak + Format ( lisMsgStatsCharsPerLine , [ DisplayRatio ( fiTotalChars , fiLines ) ] ) + NativeLineBreak + Format ( lisMsgStatsTokensPerLine , [ DisplayRatio ( fiTotalTokens , fiLines ) ] ) + NativeLineBreak + NativeLineBreak
 
-  psMessage := NativeLineBreak + lisMsgStatsBasicNumbers + NativeLineBreak +
-    Format(lisMsgStatsLinesLong, [fiLines]) + NativeLineBreak +
-    Format(lisMsgStatsUnitHasTokens, [fiTotalTokens, fiTotalChars]) + NativeLineBreak +
-    Format(lisMsgStatsCharsPerToken, [DisplayRatio(fiTotalChars, fiTotalTokens)]) + NativeLineBreak +
-    Format(lisMsgStatsCharsPerLine, [DisplayRatio(fiTotalChars, fiLines)]) + NativeLineBreak +
-    Format(lisMsgStatsTokensPerLine, [DisplayRatio(fiTotalTokens, fiLines)]) + NativeLineBreak + NativeLineBreak;
+    psMessage := psMessage + Format ( lisMsgStatsCommentsIn , [ fiCommentTokens , fiCommentChars ] ) + NativeLineBreak + Format ( lisMsgStatsCharsPerComment , [ DisplayRatio ( fiCommentChars , fiCommentTokens ) ] ) + NativeLineBreak + Format ( lisMsgStatsCharsAreComments , [ DisplayPercent ( fiCommentChars , fiTotalChars ) ] ) + NativeLineBreak + NativeLineBreak
 
-  psMessage := psMessage +
-    Format(lisMsgStatsCommentsIn,[fiCommentTokens, fiCommentChars]) + NativeLineBreak +
-    Format(lisMsgStatsCharsPerComment, [DisplayRatio(fiCommentChars, fiCommentTokens)]) + NativeLineBreak +
-    Format(lisMsgStatsCharsAreComments, [DisplayPercent(fiCommentChars, fiTotalChars)]) +
-    NativeLineBreak + NativeLineBreak;
+    psMessage := psMessage + Format ( lisMsgStatsSpacingAndReturnTokens , [ fiSpaceTokens , fiSpaceChars ] ) + NativeLineBreak + Format ( lisMsgStatsCharsPerToken , [ DisplayRatio ( fiSpaceChars , fiSpaceTokens ) ] ) + NativeLineBreak + Format ( lisMsgStatsCharsAreSpacing , [ DisplayPercent ( fiSpaceChars , fiTotalChars ) ] ) + NativeLineBreak + NativeLineBreak
 
-  psMessage := psMessage +
-    Format(lisMsgStatsSpacingAndReturnTokens, [fiSpaceTokens, fiSpaceChars]) + NativeLineBreak +
-    Format(lisMsgStatsCharsPerToken, [DisplayRatio(fiSpaceChars, fiSpaceTokens)]) + NativeLineBreak +
-    Format(lisMsgStatsCharsAreSpacing, [DisplayPercent(fiSpaceChars, fiTotalChars)]) +
-    NativeLineBreak + NativeLineBreak;
+    psMessage := psMessage + Format ( lisMsgStatsSolidTokens , [ fiSolidTokens , fiSolidChars ] ) + NativeLineBreak + Format ( lisMsgStatsCharsPerToken , [ DisplayRatio ( fiSolidChars , fiSolidTokens ) ] ) + NativeLineBreak + Format ( lisMsgStatsCharsAreSolid , [ DisplayPercent ( fiSolidChars , fiTotalChars ) ] ) + NativeLineBreak + Format ( lisMsgStatsTokensAreSolid , [ DisplayPercent ( fiSolidTokens , fiTotalTokens ) ] ) + NativeLineBreak + NativeLineBreak
 
-  psMessage := psMessage +
-    Format(lisMsgStatsSolidTokens, [fiSolidTokens, fiSolidChars]) + NativeLineBreak +
-    Format(lisMsgStatsCharsPerToken, [DisplayRatio(fiSolidChars, fiSolidTokens)]) + NativeLineBreak +
-    Format(lisMsgStatsCharsAreSolid, [DisplayPercent(fiSolidChars, fiTotalChars)]) + NativeLineBreak +
-    Format(lisMsgStatsTokensAreSolid, [DisplayPercent(fiSolidTokens, fiTotalTokens)]) +
-    NativeLineBreak + NativeLineBreak;
+    psMessage := psMessage + Format ( lisMsgStatsConstants , [ fiConsts ] ) + NativeLineBreak + Format ( lisMsgStatsTypes , [ fiTypes ] ) + NativeLineBreak + Format ( lisMstStatsClasses , [ fiClasses ] ) + NativeLineBreak + Format ( lisMsgStatsInterfaces , [ fiInterfaces ] ) + NativeLineBreak + Format ( lisMsgStatsProcedures , [ fiAllProcs ] ) + NativeLineBreak + NativeLineBreak
 
-  psMessage := psMessage +
-    Format(lisMsgStatsConstants, [fiConsts]) + NativeLineBreak +
-    Format(lisMsgStatsTypes, [fiTypes]) + NativeLineBreak +
-    Format(lisMstStatsClasses, [fiClasses]) + NativeLineBreak +
-    Format(lisMsgStatsInterfaces, [fiInterfaces])+ NativeLineBreak +
-    Format(lisMsgStatsProcedures, [fiAllProcs]) + NativeLineBreak + NativeLineBreak;
+    psMessage := psMessage + Format ( lisMsgStatsGlobalVarsInInterface , [ liInterfaceGlobalVars ] ) + NativeLineBreak + Format ( lisMsgStatsGlobalVarsInRestOfUnit , [ liGlobalVars ] ) + NativeLineBreak + Format ( lisMsgStatsProceduresInInterface , [ fiInterfaceProcs ] ) + NativeLineBreak + NativeLineBreak
 
-  psMessage := psMessage +
-    Format(lisMsgStatsGlobalVarsInInterface, [liInterfaceGlobalVars]) + NativeLineBreak +
-    Format(lisMsgStatsGlobalVarsInRestOfUnit, [liGlobalVars]) + NativeLineBreak +
-    Format(lisMsgStatsProceduresInInterface, [fiInterfaceProcs]) +
-    NativeLineBreak + NativeLineBreak;
-
-end;
-
-
-function TBasicStats.IsIncludedInSettings: boolean;
-begin
-  Result := GetRegSettings.LogStats;
-end;
+function TBasicStats . IsIncludedInSettings : boolean:
+    Result := GetRegSettings . LogStats
 
 end.

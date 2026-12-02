@@ -1,22 +1,16 @@
-program clonedemo;
+program clonedemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, Main, tachartlazaruspkg
-  { you can add units after this };
+    // this includes the LCL widgetset
+    { you can add units after this }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , Main , tachartlazaruspkg
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Title := 'Cloning demo';
-  RequireDerivedFormResource := True;
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Title := 'Cloning demo'
+    RequireDerivedFormResource := True
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

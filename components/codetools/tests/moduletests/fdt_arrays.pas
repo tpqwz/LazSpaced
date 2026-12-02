@@ -1,23 +1,19 @@
-unit fdt_arrays;
+unit fdt_arrays
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 type
-  TBird = class
-  public
-    Arr: array of longint;
-  end;
+    TBird = class:
+        public
+        Arr : array of longint
 
-procedure DoIt;
+procedure DoIt
 
 implementation
 
-procedure DoIt;
-begin
-
-end;
+procedure DoIt:
 
 end.
-

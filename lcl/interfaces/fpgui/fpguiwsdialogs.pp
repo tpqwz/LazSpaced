@@ -14,165 +14,130 @@
   for details about the license.
  *****************************************************************************
 }
-unit FpGuiWSDialogs;
+unit FpGuiWSDialogs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
-  Dialogs,
 ////////////////////////////////////////////////////
 // Bindings
-  fpg_base, fpg_main, fpg_dialogs, fpguiwsprivate,
-  LCLType, WSDialogs, WSLCLClasses;
+uses Dialogs , fpg_base , fpg_main , fpg_dialogs , fpguiwsprivate , LCLType , WSDialogs , WSLCLClasses
 
 type
 
-  { TFpGuiWSCommonDialog }
+    { TFpGuiWSCommonDialog }
 
-  TFpGuiWSCommonDialog = class(TWSCommonDialog)
-  private
-  protected
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-    class procedure ShowModal(const ACommonDialog: TCommonDialog); override;
-    class procedure DestroyHandle(const ACommonDialog: TCommonDialog); override;
-  end;
+    TFpGuiWSCommonDialog = class ( TWSCommonDialog ):
+        private
+        protected
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
+        class procedure ShowModal ( const ACommonDialog : TCommonDialog ); override;
+        class procedure DestroyHandle ( const ACommonDialog : TCommonDialog ); override;
 
-  { TFpGuiWSFileDialog }
+    { TFpGuiWSFileDialog }
 
-  TFpGuiWSFileDialog = class(TWSFileDialog)
-  private
-  protected
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-  end;
+    TFpGuiWSFileDialog = class ( TWSFileDialog ):
+        private
+        protected
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
 
-  { TFpGuiWSOpenDialog }
+    { TFpGuiWSOpenDialog }
 
-  TFpGuiWSOpenDialog = class(TWSOpenDialog)
-  private
-  protected
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-  end;
+    TFpGuiWSOpenDialog = class ( TWSOpenDialog ):
+        private
+        protected
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
 
-  { TFpGuiWSSaveDialog }
+    { TFpGuiWSSaveDialog }
 
-  TFpGuiWSSaveDialog = class(TWSSaveDialog)
-  private
-  protected
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-  end;
+    TFpGuiWSSaveDialog = class ( TWSSaveDialog ):
+        private
+        protected
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
 
-  { TFpGuiWSSelectDirectoryDialog }
+    { TFpGuiWSSelectDirectoryDialog }
 
-  TFpGuiWSSelectDirectoryDialog = class(TWSSelectDirectoryDialog)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSSelectDirectoryDialog = class ( TWSSelectDirectoryDialog ):
+        private
+        protected
+        public
 
-  { TFpGuiWSColorDialog }
+    { TFpGuiWSColorDialog }
 
-  TFpGuiWSColorDialog = class(TWSColorDialog)
-  private
-  protected
-  public
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-  end;
+    TFpGuiWSColorDialog = class ( TWSColorDialog ):
+        private
+        protected
+        public
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
 
-  { TFpGuiWSColorButton }
+    { TFpGuiWSColorButton }
 
-  TFpGuiWSColorButton = class(TWSColorButton)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSColorButton = class ( TWSColorButton ):
+        private
+        protected
+        public
 
-  { TFpGuiWSFontDialog }
+    { TFpGuiWSFontDialog }
 
-  TFpGuiWSFontDialog = class(TWSFontDialog)
-  private
-  protected
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-  end;
-
+    TFpGuiWSFontDialog = class ( TWSFontDialog ):
+        private
+        protected
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
 
 implementation
 
 { TFpGuiWSColorDialog }
 
-class function TFpGuiWSColorDialog.CreateHandle(
-  const ACommonDialog: TCommonDialog): TLCLHandle;
-begin
-  Result := TLCLHandle(TFPGUIPrivateColorDialog.Create(ACommonDialog));
-end;
+class function TFpGuiWSColorDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    Result := TLCLHandle ( TFPGUIPrivateColorDialog . Create ( ACommonDialog ) )
 
 { TFpGuiWSCommonDialog }
 
-class function TFpGuiWSCommonDialog.CreateHandle(
-  const ACommonDialog: TCommonDialog): TLCLHandle;
-begin
-  Result := TLCLHandle(TFPGUIPrivateCommonDialog.Create(ACommonDialog));
-end;
+class function TFpGuiWSCommonDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    Result := TLCLHandle ( TFPGUIPrivateCommonDialog . Create ( ACommonDialog ) )
 
-class procedure TFpGuiWSCommonDialog.ShowModal(
-  const ACommonDialog: TCommonDialog);
-begin
-  TFPGUIPrivateCommonDialog(ACommonDialog.Handle).ShowDialog;
-end;
+class procedure TFpGuiWSCommonDialog . ShowModal ( const ACommonDialog : TCommonDialog ):
+    TFPGUIPrivateCommonDialog ( ACommonDialog . Handle ) . ShowDialog
 
-class procedure TFpGuiWSCommonDialog.DestroyHandle(
-  const ACommonDialog: TCommonDialog);
-var
-  FPGDialog: TFPGUIPrivateCommonDialog;
-begin
-  FPGDialog := TFPGUIPrivateCommonDialog(ACommonDialog.Handle);
-  FPGDialog.Free;
-end;
+class procedure TFpGuiWSCommonDialog . DestroyHandle ( const ACommonDialog : TCommonDialog ):
+    var
+        FPGDialog : TFPGUIPrivateCommonDialog
+    FPGDialog := TFPGUIPrivateCommonDialog ( ACommonDialog . Handle )
+    FPGDialog . Free
 
 { TFpGuiWSFileDialog }
 
-class function TFpGuiWSFileDialog.CreateHandle(
-  const ACommonDialog: TCommonDialog): TLCLHandle;
-begin
-  Result := TLCLHandle(TFPGUIPrivateFileDialog.Create(ACommonDialog));
-end;
+class function TFpGuiWSFileDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    Result := TLCLHandle ( TFPGUIPrivateFileDialog . Create ( ACommonDialog ) )
 
 { TFpGuiWSOpenDialog }
 
-class function TFpGuiWSOpenDialog.CreateHandle(
-  const ACommonDialog: TCommonDialog): TLCLHandle;
-begin
-  Result := TLCLHandle(TFPGUIPrivateOpenDialog.Create(ACommonDialog));
-end;
+class function TFpGuiWSOpenDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    Result := TLCLHandle ( TFPGUIPrivateOpenDialog . Create ( ACommonDialog ) )
 
 { TFpGuiWSSaveDialog }
 
-class function TFpGuiWSSaveDialog.CreateHandle(
-  const ACommonDialog: TCommonDialog): TLCLHandle;
-begin
-  Result := TLCLHandle(TFPGUIPrivateSaveDialog.Create(ACommonDialog));
-end;
+class function TFpGuiWSSaveDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    Result := TLCLHandle ( TFPGUIPrivateSaveDialog . Create ( ACommonDialog ) )
 
 { TFpGuiWSFontDialog }
 
-class function TFpGuiWSFontDialog.CreateHandle(
-  const ACommonDialog: TCommonDialog): TLCLHandle;
-begin
-  Result := TLCLHandle(TFPGUIPrivateFontDialog.Create(ACommonDialog));
-end;
+class function TFpGuiWSFontDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    Result := TLCLHandle ( TFPGUIPrivateFontDialog . Create ( ACommonDialog ) )
 
 initialization
 

@@ -32,12 +32,17 @@
  *                                                                         *
  ***************************************************************************
 }
-unit FpDbgDwarf;
+unit FpDbgDwarf
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$TYPEDADDRESS on}
-{$IFDEF INLINE_OFF}{$INLINE OFF}{$ENDIF}
-{$IF FPC_Fullversion=30202}{$Optimization NOPEEPHOLE}{$ENDIF}
+{$IFDEF INLINE_OFF}
+{$INLINE OFF}
+{$ENDIF}
+{$IF FPC_Fullversion=30202}
+{$Optimization NOPEEPHOLE}
+{$ENDIF}
 
 (* Notes:
 
@@ -49,704 +54,633 @@ unit FpDbgDwarf;
 
 interface
 
-uses
-  Classes, SysUtils, types, math, FpDbgInfo, FpDbgDwarfDataClasses, FpdMemoryTools,
-  FpErrorMessages, FpDbgUtil, FpDbgDwarfConst, FpDbgCommon, DbgIntfBaseTypes, LazUTF8,
-  LazLoggerBase, LazClasses, LazFileUtils, LazDebuggerIntfFloatTypes;
+uses Classes , SysUtils , types , math , FpDbgInfo , FpDbgDwarfDataClasses , FpdMemoryTools , FpErrorMessages , FpDbgUtil , FpDbgDwarfConst , FpDbgCommon , DbgIntfBaseTypes , LazUTF8 , LazLoggerBase , LazClasses , LazFileUtils , LazDebuggerIntfFloatTypes
 
 type
-  TFpDwarfInfo = FpDbgDwarfDataClasses.TFpDwarfInfo;
+    TFpDwarfInfo = FpDbgDwarfDataClasses . TFpDwarfInfo
 
-  { TFpDwarfDefaultSymbolClassMap }
+    { TFpDwarfDefaultSymbolClassMap }
 
-  TFpDwarfDefaultSymbolClassMap = class(TFpSymbolDwarfClassMap)
-  private
-    class var ExistingClassMap: TFpSymbolDwarfClassMap;
-  protected
-    class function GetExistingClassMap: PFpDwarfSymbolClassMap; override;
-  public
-    class function ClassCanHandleCompUnit(ACU: TDwarfCompilationUnit): Boolean; override;
-  public
-    //function CanHandleCompUnit(ACU: TDwarfCompilationUnit): Boolean; override;
-    function GetDwarfSymbolClass(ATag: Cardinal): TDbgDwarfSymbolBaseClass; override;
-    function CreateScopeForSymbol(ALocationContext: TFpDbgSimpleLocationContext; ASymbol: TFpSymbol; ADwarf: TFpDwarfInfo): TFpDwarfInfoSymbolScopeBase; override;
-    function CreateProcSymbol(ACompilationUnit: TDwarfCompilationUnit;
-      AInfo: PDwarfAddressInfo; AAddress: TDbgPtr; ADbgInfo: TFpDwarfInfo): TDbgDwarfSymbolBase; override;
-    function CreateUnitSymbol(ACompilationUnit: TDwarfCompilationUnit;
-      AInfoEntry: TDwarfInformationEntry; ADbgInfo: TFpDwarfInfo): TDbgDwarfSymbolBase; override;
-  end;
+    TFpDwarfDefaultSymbolClassMap = class ( TFpSymbolDwarfClassMap ):
+        private
+        class var
+        ExistingClassMap : TFpSymbolDwarfClassMap
+        protected
+        class function GetExistingClassMap : PFpDwarfSymbolClassMap; override;
+        public
+        class function ClassCanHandleCompUnit ( ACU : TDwarfCompilationUnit ) : Boolean; override;
+        public
+        //function CanHandleCompUnit(ACU: TDwarfCompilationUnit): Boolean; override;
+        function GetDwarfSymbolClass ( ATag : Cardinal ) : TDbgDwarfSymbolBaseClass; override;
+        function CreateScopeForSymbol ( ALocationContext : TFpDbgSimpleLocationContext ; ASymbol : TFpSymbol ; ADwarf : TFpDwarfInfo ) : TFpDwarfInfoSymbolScopeBase; override;
+        function CreateProcSymbol ( ACompilationUnit : TDwarfCompilationUnit ; AInfo : PDwarfAddressInfo ; AAddress : TDbgPtr ; ADbgInfo : TFpDwarfInfo ) : TDbgDwarfSymbolBase; override;
+        function CreateUnitSymbol ( ACompilationUnit : TDwarfCompilationUnit ; AInfoEntry : TDwarfInformationEntry ; ADbgInfo : TFpDwarfInfo ) : TDbgDwarfSymbolBase; override;
 
-  TFpValueDwarf = class;
-  TFpSymbolDwarf = class;
-  TFpDwarfInfoSymbolScope = class;
+    TFpValueDwarf = class
+    TFpSymbolDwarf = class
+    TFpDwarfInfoSymbolScope = class
 
-  TDwarfCompilationUnitArray = array of TDwarfCompilationUnit;
+    TDwarfCompilationUnitArray = array of TDwarfCompilationUnit
 
-  { TFpThreadWorkerFindSymbolInUnits }
+    { TFpThreadWorkerFindSymbolInUnits }
 
-  TFpThreadWorkerFindSymbolInUnits = class(TFpThreadWorkerItem)
-  private
-    FFindFlags: TFindExportedSymbolsFlags;
-  protected
-    FScope: TFpDwarfInfoSymbolScope;
-    FCUs: TDwarfCompilationUnitArray;
-    FNameInfo: TNameSearchInfo;
+    TFpThreadWorkerFindSymbolInUnits = class ( TFpThreadWorkerItem ):
+        private
+        FFindFlags : TFindExportedSymbolsFlags
+        protected
+        FScope : TFpDwarfInfoSymbolScope
+        FCUs : TDwarfCompilationUnitArray
+        FNameInfo : TNameSearchInfo
 
-    FFoundInfoEntry: TDwarfInformationEntry;
-    FIsExt: Boolean;
-    procedure DoExecute; override;
-  public
-    constructor Create(AScope: TFpDwarfInfoSymbolScope; CUs: TDwarfCompilationUnitArray; const ANameInfo: TNameSearchInfo);
-    destructor Destroy; override;
-    property FindFlags: TFindExportedSymbolsFlags read FFindFlags write FFindFlags;
-  end;
+        FFoundInfoEntry : TDwarfInformationEntry
+        FIsExt : Boolean
+        procedure DoExecute; override;
+        public
+        constructor Create ( AScope : TFpDwarfInfoSymbolScope ; CUs : TDwarfCompilationUnitArray ; const ANameInfo : TNameSearchInfo )
+        destructor Destroy; override;
+        property FindFlags : TFindExportedSymbolsFlags read FFindFlags write FFindFlags
 
-  { TFpDwarfInfoSymbolScope }
+    { TFpDwarfInfoSymbolScope }
 
-  TFpDwarfInfoSymbolScope = class(TFpDwarfInfoSymbolScopeBase)
-  private
-    FSymbol: TFpSymbolDwarf;
-    FSelfParameter: TFpValueDwarf;
-    FAddress: TDBGPtr;  // same as LocationContext.Address
-    FDwarf: TFpDwarfInfo;
-  protected
-    function GetSymbolAtAddress: TFpSymbol; override;
-    function GetProcedureAtAddress: TFpValue; override;
-    function GetSizeOfAddress: Integer; override;
-    function GetMemManager: TFpDbgMemManager; override;
+    TFpDwarfInfoSymbolScope = class ( TFpDwarfInfoSymbolScopeBase ):
+        private
+        FSymbol : TFpSymbolDwarf
+        FSelfParameter : TFpValueDwarf
+        FAddress : TDBGPtr
+        // same as LocationContext.Address
+        FDwarf : TFpDwarfInfo
+        protected
+        function GetSymbolAtAddress : TFpSymbol; override;
+        function GetProcedureAtAddress : TFpValue; override;
+        function GetSizeOfAddress : Integer; override;
+        function GetMemManager : TFpDbgMemManager; override;
+        property Symbol : TFpSymbolDwarf read FSymbol
+        property Dwarf : TFpDwarfInfo read FDwarf
 
-    property Symbol: TFpSymbolDwarf read FSymbol;
-    property Dwarf: TFpDwarfInfo read FDwarf;
+        procedure ApplyContext ( AVal : TFpValue ); inline;
+        function SymbolToValue ( ASym : TFpSymbolDwarf ) : TFpValue; inline;
+        function GetSelfParameter : TFpValueDwarf
 
-    procedure ApplyContext(AVal: TFpValue); inline;
-    function SymbolToValue(ASym: TFpSymbolDwarf): TFpValue; inline;
-    function GetSelfParameter: TFpValueDwarf;
+        function FindExportedSymbolInUnit ( CU : TDwarfCompilationUnit ; const ANameInfo : TNameSearchInfo ; out AnInfoEntry : TDwarfInformationEntry ; out AnIsExternal : Boolean ; AFindFlags : TFindExportedSymbolsFlags = [ ] ) : Boolean; virtual;
+        function FindExportedSymbolInUnits ( const AName : String ; const ANameInfo : TNameSearchInfo ; SkipCompUnit : TDwarfCompilationUnit ; out AnInfoEntry : TDwarfInformationEntry ; const OnlyUnitNameLower : String = '' ; AFindFlags : TFindExportedSymbolsFlags = [ ] ) : Boolean; virtual;
+        function FindExportedSymbolInUnits ( const AName : String ; const ANameInfo : TNameSearchInfo ; SkipCompUnit : TDwarfCompilationUnit ; out ADbgSymbol : TFpSymbol ; const OnlyUnitNameLower : String = '' ; AFindFlags : TFindExportedSymbolsFlags = [ ] ) : Boolean; override;
+        function FindExportedSymbolInUnits ( const AName : String ; const ANameInfo : TNameSearchInfo ; SkipCompUnit : TDwarfCompilationUnit ; out ADbgValue : TFpValue ; const OnlyUnitNameLower : String = '' ; AFindFlags : TFindExportedSymbolsFlags = [ ] ) : Boolean; inline;
+        function FindSymbolInStructure ( const AName : String ; const ANameInfo : TNameSearchInfo ; InfoEntry : TDwarfInformationEntry ; out ADbgValue : TFpValue ) : Boolean; virtual;
+        // FindLocalSymbol: for the subroutine itself
+        function FindSymbolInStructureRecursive ( const AName : String ; const ANameInfo : TNameSearchInfo ; InfoEntry : TDwarfInformationEntry ; out ADbgValue : TFpValue ) : Boolean; inline;
+        function FindLocalSymbol ( const AName : String ; const ANameInfo : TNameSearchInfo ; InfoEntry : TDwarfInformationEntry ; out ADbgValue : TFpValue ) : Boolean; virtual;
+        procedure Init; virtual;
+        public
+        constructor Create ( ALocationContext : TFpDbgSimpleLocationContext ; ASymbol : TFpSymbol ; ADwarf : TFpDwarfInfo )
+        destructor Destroy; override;
+        function FindSymbol ( const AName : String ; const OnlyUnitName : String = '' ; AFindFlags : TFindExportedSymbolsFlags = [ ] ) : TFpValue; override;
 
-    function FindExportedSymbolInUnit(CU: TDwarfCompilationUnit; const ANameInfo: TNameSearchInfo;
-      out AnInfoEntry: TDwarfInformationEntry; out AnIsExternal: Boolean; AFindFlags: TFindExportedSymbolsFlags = []): Boolean; virtual;
-    function FindExportedSymbolInUnits(const AName: String; const ANameInfo: TNameSearchInfo;
-      SkipCompUnit: TDwarfCompilationUnit; out AnInfoEntry: TDwarfInformationEntry; const OnlyUnitNameLower: String = '';
-      AFindFlags: TFindExportedSymbolsFlags = []): Boolean; virtual;
-    function FindExportedSymbolInUnits(const AName: String; const ANameInfo: TNameSearchInfo;
-      SkipCompUnit: TDwarfCompilationUnit; out ADbgSymbol: TFpSymbol; const OnlyUnitNameLower: String = '';
-      AFindFlags: TFindExportedSymbolsFlags = []): Boolean; override;
-    function FindExportedSymbolInUnits(const AName: String; const ANameInfo: TNameSearchInfo;
-      SkipCompUnit: TDwarfCompilationUnit; out ADbgValue: TFpValue; const OnlyUnitNameLower: String = '';
-      AFindFlags: TFindExportedSymbolsFlags = []): Boolean; inline;
-    function FindSymbolInStructure(const AName: String; const ANameInfo: TNameSearchInfo;
-      InfoEntry: TDwarfInformationEntry; out ADbgValue: TFpValue): Boolean; virtual;
-    function FindSymbolInStructureRecursive(const AName: String; const ANameInfo: TNameSearchInfo;
-      InfoEntry: TDwarfInformationEntry; out ADbgValue: TFpValue): Boolean; inline;
-    // FindLocalSymbol: for the subroutine itself
-    function FindLocalSymbol(const AName: String; const ANameInfo: TNameSearchInfo;
-      InfoEntry: TDwarfInformationEntry; out ADbgValue: TFpValue): Boolean; virtual;
-    procedure Init; virtual;
-  public
-    constructor Create(ALocationContext: TFpDbgSimpleLocationContext; ASymbol: TFpSymbol; ADwarf: TFpDwarfInfo);
-    destructor Destroy; override;
-    function FindSymbol(const AName: String; const OnlyUnitName: String = '';
-      AFindFlags: TFindExportedSymbolsFlags = []): TFpValue; override;
-  end;
+    TFpSymbolDwarfType = class
+    TFpSymbolDwarfData = class
+    TFpSymbolDwarfDataClass = class of TFpSymbolDwarfData
+    TFpSymbolDwarfTypeClass = class of TFpSymbolDwarfType
 
-  TFpSymbolDwarfType = class;
-  TFpSymbolDwarfData = class;
-  TFpSymbolDwarfDataClass = class of TFpSymbolDwarfData;
-  TFpSymbolDwarfTypeClass = class of TFpSymbolDwarfType;
+    PFpSymbolDwarfData = ^ TFpSymbolDwarfData
 
-  PFpSymbolDwarfData = ^TFpSymbolDwarfData;
+    {%region Value objects }
 
-{%region Value objects }
+    { TFpValueDwarfBase }
 
-  { TFpValueDwarfBase }
+    TFpValueDwarfBase = class ( TFpValue ):
+        strict private
+        FLocContext : TFpDbgSimpleLocationContext
+        procedure SetContext ( AValue : TFpDbgSimpleLocationContext )
+        protected
+        procedure DoNewContext; virtual;
+        public
+        destructor Destroy; override;
+        property Context : TFpDbgSimpleLocationContext read FLocContext write SetContext
 
-  TFpValueDwarfBase = class(TFpValue)
-  strict private
-    FLocContext: TFpDbgSimpleLocationContext;
-    procedure SetContext(AValue: TFpDbgSimpleLocationContext);
-  protected
-    procedure DoNewContext; virtual;
-  public
-    destructor Destroy; override;
-    property Context: TFpDbgSimpleLocationContext read FLocContext write SetContext;
-  end;
+    { TFpValueDwarfTypeDefinition }
 
-  { TFpValueDwarfTypeDefinition }
+    TFpValueDwarfTypeDefinition = class ( TFpValueDwarfBase ):
+        private
+        FSymbol : TFpSymbolDwarf
+        // stType
+        protected
+        function GetKind : TDbgSymbolKind; override;
+        function GetDbgSymbol : TFpSymbol; override;
+        function GetMemberCount : Integer; override;
+        function GetMemberByName ( const AIndex : String ) : TFpValue; override;
+        function GetMember ( AIndex : Int64 ) : TFpValue; override;
+        public
+        constructor Create ( ASymbol : TFpSymbolDwarf )
+        // Only for stType
+        destructor Destroy; override;
+        function GetTypeCastedValue ( ADataVal : TFpValue ) : TFpValue; override;
 
-  TFpValueDwarfTypeDefinition = class(TFpValueDwarfBase)
-  private
-    FSymbol: TFpSymbolDwarf; // stType
-  protected
-    function GetKind: TDbgSymbolKind; override;
-    function GetDbgSymbol: TFpSymbol; override;
+    { TFpValueDwarf }
 
-    function GetMemberCount: Integer; override;
-    function GetMemberByName(const AIndex: String): TFpValue; override;
-    function GetMember(AIndex: Int64): TFpValue; override;
-  public
-    constructor Create(ASymbol: TFpSymbolDwarf); // Only for stType
-    destructor Destroy; override;
-    function GetTypeCastedValue(ADataVal: TFpValue): TFpValue; override;
-  end;
+    TFpValueDwarf = class ( TFpValueDwarfBase ):
+        private
+        FTypeSymbol : TFpSymbolDwarfType
+        // the creator, usually the type
+        FDataSymbol : TFpSymbolDwarfData
+        FTypeCastSourceValue : TFpValue
 
-  { TFpValueDwarf }
-
-  TFpValueDwarf = class(TFpValueDwarfBase)
-  private
-    FTypeSymbol: TFpSymbolDwarfType;        // the creator, usually the type
-    FDataSymbol: TFpSymbolDwarfData;
-    FTypeCastSourceValue: TFpValue;
-
-    FCachedAddress, FCachedDataAddress: TFpDbgMemLocation;
-    (* FParentTypeSymbol
+        FCachedAddress , FCachedDataAddress : TFpDbgMemLocation
+        (* FParentTypeSymbol
        Container of any Symbol returned by GetNestedSymbol. (Set by GetNestedValue only)
          E.g. For Members: the class in which they are declared (in case StructureValue is inherited)
          Also: Enums, Array (others may set this but not used)
        FParentTypeSymbol is hold as part of the type chain in FTypeSymbol // Therefore it does not need AddReference
     *)
-    FParentTypeSymbol: TFpSymbolDwarfType;
-    FStructureValue: TFpValueDwarf;
-    FForcedSize: TFpDbgValueSize; // for typecast from array member
-  protected
-    procedure SetStructureValue(AValue: TFpValueDwarf); virtual;
+        FParentTypeSymbol : TFpSymbolDwarfType
+        FStructureValue : TFpValueDwarf
+        FForcedSize : TFpDbgValueSize
+        // for typecast from array member
+        protected
+        procedure SetStructureValue ( AValue : TFpValueDwarf ); virtual;
+        function GetSizeFor ( AnOtherValue : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; inline;
+        // Address of the symbol (not followed any type deref, or location)
+        function AddressSize : Byte; inline;
+        function GetAddress : TFpDbgMemLocation; override;
+        function DoGetSize ( out ASize : TFpDbgValueSize ) : Boolean; override;
+        function OrdOrAddress : TFpDbgMemLocation
+        // Address of the data (followed type deref, location, ...)
+        function OrdOrDataAddr : TFpDbgMemLocation
+        function GetDataAddress : TFpDbgMemLocation; override;
+        function GetDwarfDataAddress ( out AnAddress : TFpDbgMemLocation ; ATargetType : TFpSymbolDwarfType = nil ) : Boolean; virtual;
+        function GetStructureDwarfDataAddress ( out AnAddress : TFpDbgMemLocation ) : Boolean
 
-    function GetSizeFor(AnOtherValue: TFpValue; out ASize: TFpDbgValueSize): Boolean; inline;
-    function AddressSize: Byte; inline;
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function HasTypeCastInfo : Boolean
+        function IsValidTypeCast : Boolean; virtual;
+        function GetKind : TDbgSymbolKind; override;
+        function GetMemberCount : Integer; override;
+        function GetMemberByName ( const AIndex : String ) : TFpValue; override;
+        function GetMember ( AIndex : Int64 ) : TFpValue; override;
+        function GetDbgSymbol : TFpSymbol; override;
+        function GetTypeInfo : TFpSymbol; override;
+        function GetParentTypeInfo : TFpSymbol; override;
+        property TypeCastSourceValue : TFpValue read FTypeCastSourceValue
+        public
+        constructor Create ( ADwarfTypeSymbol : TFpSymbolDwarfType )
+        destructor Destroy; override;
+        // keeps lastmember and structureninfo
+        procedure Reset; override;
+        property TypeInfo : TFpSymbolDwarfType read FTypeSymbol
+        function MemManager : TFpDbgMemManager; inline;
+        procedure SetDataSymbol ( AValueSymbol : TFpSymbolDwarfData )
+        function SetTypeCastInfo ( ASource : TFpValue ) : Boolean
+        // Used for Typecast
+        // StructureValue: Any Value returned via GetMember points to its structure
+        property StructureValue : TFpValueDwarf read FStructureValue write SetStructureValue
 
-    // Address of the symbol (not followed any type deref, or location)
-    function GetAddress: TFpDbgMemLocation; override;
-    function DoGetSize(out ASize: TFpDbgValueSize): Boolean; override;
-    function OrdOrAddress: TFpDbgMemLocation;
-    // Address of the data (followed type deref, location, ...)
-    function OrdOrDataAddr: TFpDbgMemLocation;
-    function GetDataAddress: TFpDbgMemLocation; override;
-    function GetDwarfDataAddress(out AnAddress: TFpDbgMemLocation; ATargetType: TFpSymbolDwarfType = nil): Boolean; virtual;
-    function GetStructureDwarfDataAddress(out AnAddress: TFpDbgMemLocation): Boolean;
+    TFpValueDwarfUnknown = class ( TFpValueDwarf ):
 
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function HasTypeCastInfo: Boolean;
-    function IsValidTypeCast: Boolean; virtual;
-    function GetKind: TDbgSymbolKind; override;
-    function GetMemberCount: Integer; override;
-    function GetMemberByName(const AIndex: String): TFpValue; override;
-    function GetMember(AIndex: Int64): TFpValue; override;
-    function GetDbgSymbol: TFpSymbol; override;
-    function GetTypeInfo: TFpSymbol; override;
-    function GetParentTypeInfo: TFpSymbol; override;
+    { TFpValueDwarfSized }
 
-    property TypeCastSourceValue: TFpValue read FTypeCastSourceValue;
-  public
-    constructor Create(ADwarfTypeSymbol: TFpSymbolDwarfType);
-    destructor Destroy; override;
-    procedure Reset; override; // keeps lastmember and structureninfo
-    property TypeInfo: TFpSymbolDwarfType read FTypeSymbol;
-    function MemManager: TFpDbgMemManager; inline;
-    procedure SetDataSymbol(AValueSymbol: TFpSymbolDwarfData);
-    function  SetTypeCastInfo(ASource: TFpValue): Boolean; // Used for Typecast
-    // StructureValue: Any Value returned via GetMember points to its structure
-    property StructureValue: TFpValueDwarf read FStructureValue write SetStructureValue;
-  end;
+    TFpValueDwarfSized = class ( TFpValueDwarf ):
+        protected
+        function CanUseTypeCastAddress : Boolean
+        function GetFieldFlags : TFpValueFieldFlags; override;
 
-  TFpValueDwarfUnknown = class(TFpValueDwarf)
-  end;
+    { TFpValueDwarfNumeric }
 
-  { TFpValueDwarfSized }
+    TFpValueDwarfNumeric = class ( TFpValueDwarfSized ):
+        protected
+        FEvaluated : set of ( doneUInt , doneInt , doneAddr , doneFloat )
+        protected
+        // svfOrdinal
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function IsValidTypeCast : Boolean; override;
+        public
+        constructor Create ( ADwarfTypeSymbol : TFpSymbolDwarfType )
+        procedure Reset; override;
 
-  TFpValueDwarfSized = class(TFpValueDwarf)
-  protected
-    function CanUseTypeCastAddress: Boolean;
-    function GetFieldFlags: TFpValueFieldFlags; override;
-  end;
+    { TFpValueDwarfInteger }
 
-  { TFpValueDwarfNumeric }
+    TFpValueDwarfInteger = class ( TFpValueDwarfNumeric ):
+        private
+        FIntValue : Int64
+        protected
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetAsCardinal : QWord; override;
+        function GetAsInteger : Int64; override;
+        function GetAsExtended : TDbgExtended; override;
+        procedure SetAsInteger ( AValue : Int64 ); override;
+        procedure SetAsCardinal ( AValue : QWord ); override;
 
-  TFpValueDwarfNumeric = class(TFpValueDwarfSized)
-  protected
-    FEvaluated: set of (doneUInt, doneInt, doneAddr, doneFloat);
-  protected
-    function GetFieldFlags: TFpValueFieldFlags; override; // svfOrdinal
-    function IsValidTypeCast: Boolean; override;
-  public
-    constructor Create(ADwarfTypeSymbol: TFpSymbolDwarfType);
-    procedure Reset; override;
-  end;
+    { TFpValueDwarfCardinal }
 
-  { TFpValueDwarfInteger }
+    TFpValueDwarfCardinal = class ( TFpValueDwarfNumeric ):
+        private
+        FValue : QWord
+        protected
+        function GetAsCardinal : QWord; override;
+        function GetAsInteger : Int64; override;
+        function GetAsExtended : TDbgExtended; override;
+        procedure SetAsCardinal ( AValue : QWord ); override;
+        function GetFieldFlags : TFpValueFieldFlags; override;
 
-  TFpValueDwarfInteger = class(TFpValueDwarfNumeric)
-  private
-    FIntValue: Int64;
-  protected
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetAsCardinal: QWord; override;
-    function GetAsInteger: Int64; override;
-    function GetAsExtended: TDbgExtended; override;
-    procedure SetAsInteger(AValue: Int64); override;
-    procedure SetAsCardinal(AValue: QWord); override;
-  end;
+    { TFpValueDwarfFloat }
 
-  { TFpValueDwarfCardinal }
+    // TDbgDwarfSymbolValue
+    // TODO: typecasts to int should convert
+    TFpValueDwarfFloat = class ( TFpValueDwarfNumeric ):
+        private
+        FFloatPrecission : TFpFloatPrecission
+        FValue : record case TFpFloatPrecission of fpSingle : ( FValueExt : TDbgExtended ; ) ; fpDouble : ( FValueDouble : Double ; ) ; fpExtended : ( FValueSingle : Single ; ) ; end
+        protected
+        procedure ReadFloatValue
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetAsSingle : Single; override;
+        function GetAsDouble : Double; override;
+        function GetAsExtended : TDbgExtended; override;
+        function GetFloatPrecission : TFpFloatPrecission; override;
+        function GetAsFloat : Extended; override; deprecated;
 
-  TFpValueDwarfCardinal = class(TFpValueDwarfNumeric)
-  private
-    FValue: QWord;
-  protected
-    function GetAsCardinal: QWord; override;
-    function GetAsInteger: Int64; override;
-    function GetAsExtended: TDbgExtended; override;
-    procedure SetAsCardinal(AValue: QWord); override;
-    function GetFieldFlags: TFpValueFieldFlags; override;
-  end;
+    { TFpValueDwarfBoolean }
 
-  { TFpValueDwarfFloat }
+    TFpValueDwarfBoolean = class ( TFpValueDwarfCardinal ):
+        protected
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetAsBool : Boolean; override;
+        procedure SetAsBool ( AValue : Boolean ); override;
 
-  TFpValueDwarfFloat = class(TFpValueDwarfNumeric) // TDbgDwarfSymbolValue
-  // TODO: typecasts to int should convert
-  private
-    FFloatPrecission: TFpFloatPrecission;
-    FValue: record
-      case TFpFloatPrecission of
-        fpSingle:   ( FValueExt: TDbgExtended;  );
-        fpDouble:   ( FValueDouble: Double;  );
-        fpExtended: ( FValueSingle: Single;  );
-    end;
-  protected
-    procedure ReadFloatValue;
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetAsSingle: Single; override;
-    function GetAsDouble: Double; override;
-    function GetAsExtended: TDbgExtended; override;
-    function GetFloatPrecission: TFpFloatPrecission; override;
-    function GetAsFloat: Extended; override; deprecated;
-  end;
+    { TFpValueDwarfChar }
 
-  { TFpValueDwarfBoolean }
+    TFpValueDwarfChar = class ( TFpValueDwarfCardinal ):
+        protected
+        // returns single char(byte) / widechar
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetAsString : AnsiString; override;
+        function GetAsWideString : WideString; override;
+        procedure SetAsString ( AValue : AnsiString ); override;
 
-  TFpValueDwarfBoolean = class(TFpValueDwarfCardinal)
-  protected
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetAsBool: Boolean; override;
-    procedure SetAsBool(AValue: Boolean); override;
-  end;
+    { TFpValueDwarfPointer }
 
-  { TFpValueDwarfChar }
+    TFpValueDwarfPointer = class ( TFpValueDwarfNumeric ):
+        private
+        FPointedToAddr : TFpDbgMemLocation
+        protected
+        function GetAsCardinal : QWord; override;
+        procedure SetAsCardinal ( AValue : QWord ); override;
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetDataAddress : TFpDbgMemLocation; override;
+        function GetDerefAddress : TFpDbgMemLocation; override;
+        function GetAsString : AnsiString; override;
+        function GetAsWideString : WideString; override;
+        function GetMember ( AIndex : Int64 ) : TFpValue; override;
+        public
+        function GetSubString ( AStartIndex , ALen : Int64 ; out ASubStr : AnsiString ; AIgnoreBounds : Boolean = False ) : Boolean; override;
+        function GetSubWideString ( AStartIndex , ALen : Int64 ; out ASubStr : WideString ; AIgnoreBounds : Boolean = False ) : Boolean; override;
 
-  TFpValueDwarfChar = class(TFpValueDwarfCardinal)
-  protected
-    // returns single char(byte) / widechar
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetAsString: AnsiString; override;
-    function GetAsWideString: WideString; override;
-    procedure SetAsString(AValue: AnsiString); override;
-  end;
+    { TFpValueDwarfEnum }
 
-  { TFpValueDwarfPointer }
+    TFpValueDwarfEnum = class ( TFpValueDwarfNumeric ):
+        private
+        FValue : QWord
+        FMemberIndex : Integer
+        FMemberValueDone : Boolean
+        procedure InitMemberIndex
+        protected
+        //function IsValidTypeCast: Boolean; override;
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetAsCardinal : QWord; override;
+        function GetAsInteger : Int64; override;
+        procedure SetAsCardinal ( AValue : QWord ); override;
+        function GetAsString : AnsiString; override;
+        // Has exactly 0 (if the ordinal value is out of range) or 1 member (the current value's enum)
+        procedure SetAsString ( AValue : AnsiString ); override;
+        function GetMemberCount : Integer; override;
+        function GetMember ( {%H-} AIndex : Int64 ) : TFpValue; override;
+        public
+        procedure Reset; override;
 
-  TFpValueDwarfPointer = class(TFpValueDwarfNumeric)
-  private
-    FPointedToAddr: TFpDbgMemLocation;
-  protected
-    function GetAsCardinal: QWord; override;
-    procedure SetAsCardinal(AValue: QWord); override;
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetDataAddress: TFpDbgMemLocation; override;
-    function GetDerefAddress: TFpDbgMemLocation; override;
-    function GetAsString: AnsiString; override;
-    function GetAsWideString: WideString; override;
-    function GetMember(AIndex: Int64): TFpValue; override;
-  public
-    function GetSubString(AStartIndex, ALen: Int64; out ASubStr: AnsiString;
-      AIgnoreBounds: Boolean = False): Boolean; override;
-    function GetSubWideString(AStartIndex, ALen: Int64; out
-      ASubStr: WideString; AIgnoreBounds: Boolean = False): Boolean; override;
-  end;
+    { TFpValueDwarfEnumMember }
 
-  { TFpValueDwarfEnum }
+    TFpValueDwarfEnumMember = class ( TFpValueDwarf ):
+        private
+        FOwnerVal : TFpSymbolDwarfData
+        protected
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetAsCardinal : QWord; override;
+        function GetAsInteger : Int64; override;
+        function GetAsString : AnsiString; override;
+        function IsValidTypeCast : Boolean; override;
+        function GetKind : TDbgSymbolKind; override;
+        public
+        constructor Create ( AOwner : TFpSymbolDwarfData )
 
-  TFpValueDwarfEnum = class(TFpValueDwarfNumeric)
-  private
-    FValue: QWord;
-    FMemberIndex: Integer;
-    FMemberValueDone: Boolean;
-    procedure InitMemberIndex;
-  protected
-    //function IsValidTypeCast: Boolean; override;
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetAsCardinal: QWord; override;
-    function GetAsInteger: Int64; override;
-    procedure SetAsCardinal(AValue: QWord); override;
-    function GetAsString: AnsiString; override;
-    procedure SetAsString(AValue: AnsiString); override;
-    // Has exactly 0 (if the ordinal value is out of range) or 1 member (the current value's enum)
-    function GetMemberCount: Integer; override;
-    function GetMember({%H-}AIndex: Int64): TFpValue; override;
-  public
-    procedure Reset; override;
-  end;
+    { TFpValueDwarfConstNumber }
 
-  { TFpValueDwarfEnumMember }
+    TFpValueDwarfConstNumber = class ( TFpValueConstNumber ):
+        protected
+        procedure Update ( AValue : QWord ; ASigned : Boolean )
 
-  TFpValueDwarfEnumMember = class(TFpValueDwarf)
-  private
-    FOwnerVal: TFpSymbolDwarfData;
-  protected
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetAsCardinal: QWord; override;
-    function GetAsInteger: Int64; override;
-    function GetAsString: AnsiString; override;
-    function IsValidTypeCast: Boolean; override;
-    function GetKind: TDbgSymbolKind; override;
-  public
-    constructor Create(AOwner: TFpSymbolDwarfData);
-  end;
+    { TFpValueDwarfSet }
 
-  { TFpValueDwarfConstNumber }
+    TFpValueDwarfSet = class ( TFpValueDwarfSized ):
+        private
+        FMem : array of Byte
+        FMemberCount : Integer
+        FMemberMap : array of Integer
+        FNumValue : TFpValueDwarfConstNumber
+        FTypedNumValue : TFpValue
+        procedure InitMap
+        protected
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetMemberCount : Integer; override;
+        function GetMember ( AIndex : Int64 ) : TFpValue; override;
+        // only up to qmord
+        function GetAsCardinal : QWord; override;
+        function IsValidTypeCast : Boolean; override;
+        procedure SetAsString ( AValue : AnsiString ); override;
+        public
+        destructor Destroy; override;
+        procedure Reset; override;
 
-  TFpValueDwarfConstNumber = class(TFpValueConstNumber)
-  protected
-    procedure Update(AValue: QWord; ASigned: Boolean);
-  end;
+    { TFpValueDwarfStructBase }
 
-  { TFpValueDwarfSet }
+    TFpValueDwarfStructBase = class ( TFpValueDwarf ):
 
-  TFpValueDwarfSet = class(TFpValueDwarfSized)
-  private
-    FMem: array of Byte;
-    FMemberCount: Integer;
-    FMemberMap: array of Integer;
-    FNumValue: TFpValueDwarfConstNumber;
-    FTypedNumValue: TFpValue;
-    procedure InitMap;
-  protected
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetMemberCount: Integer; override;
-    function GetMember(AIndex: Int64): TFpValue; override;
-    function GetAsCardinal: QWord; override; // only up to qmord
-    function IsValidTypeCast: Boolean; override;
-    procedure SetAsString(AValue: AnsiString); override;
-  public
-    destructor Destroy; override;
-    procedure Reset; override;
-  end;
+    { TFpValueDwarfStruct }
 
-  { TFpValueDwarfStructBase }
+    TFpValueDwarfStruct = class ( TFpValueDwarfStructBase ):
+        protected
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetAsCardinal : QWord; override;
+        procedure SetAsCardinal ( AValue : QWord ); override;
+        function GetDataSize : TFpDbgValueSize; override;
+        function IsValidTypeCast : Boolean; override;
+        function GetMemberByName ( const AIndex : String ) : TFpValue; override;
 
-  TFpValueDwarfStructBase = class(TFpValueDwarf)
-  end;
+    { TFpValueDwarfProperty }
+    TFpPropCallInfoArray = array of TFpValue
 
-  { TFpValueDwarfStruct }
+    TFpValueDwarfProperty = class ( TFpValueDwarf ):
+        public
+        type
+            TFpValueDwarfPropertyFlag = ( vpGetterResolved )
+            TFpValueDwarfPropertyFlags = set of TFpValueDwarfPropertyFlag
+        private
+        FGetterValue : TFpValue
+        //TFpValueDwarf;
+        FFlags : TFpValueDwarfPropertyFlags
+        procedure SetGetterValue ( AValue : TFpValue )
+        procedure UpdateGetterValue
+        protected
+        procedure DoNewContext; override;
+        procedure SetStructureValue ( AValue : TFpValueDwarf ); override;
+        function GetKind : TDbgSymbolKind; override;
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetAsBool : Boolean; override;
+        function GetAsCardinal : QWord; override;
+        function GetAsInteger : Int64; override;
+        function GetAsString : AnsiString; override;
+        function GetAsWideString : WideString; override;
+        function GetAsSingle : Single; override;
+        function GetAsDouble : Double; override;
+        function GetAsExtended : TDbgExtended; override;
+        function GetFloatPrecission : TFpFloatPrecission; override;
+        //set...
+        function GetAsFloat : Extended; override; deprecated;
+        function GetAddress : TFpDbgMemLocation; override;
+        function DoGetSize ( out ASize : TFpDbgValueSize ) : Boolean; override;
+        function GetDataAddress : TFpDbgMemLocation; override;
+        function GetDerefAddress : TFpDbgMemLocation; override;
+        function GetEntryPCAddress : TFpDbgMemLocation; override;
+        function GetDataSize : TFpDbgValueSize; override;
+        function GetHasBounds : Boolean; override;
+        function GetOrdHighBound : Int64; override;
+        function GetOrdLowBound : Int64; override;
+        function GetMember ( AIndex : Int64 ) : TFpValue; override;
+        function GetMemberByName ( const AIndex : String ) : TFpValue; override;
+        function GetMemberCount : Integer; override;
+        function GetIndexType ( AIndex : Integer ) : TFpSymbol; override;
+        function GetIndexTypeCount : Integer; override;
+        function GetMemberCountEx ( const AIndex : array of Int64 ) : Integer; override;
+        //function GetDbgSymbol: TFpSymbol; override;
+        //function GetTypeInfo: TFpSymbol; override;
+        //function GetParentTypeInfo: TFpSymbol; override;
+        function GetMemberEx ( const AIndex : array of Int64 ) : TFpValue; override;
+        function GetLastError : TFpError; override;
+        public
+        constructor Create ( ADwarfTypeSymbol : TFpSymbolDwarfType )
+        destructor Destroy; override;
+        function IndexParamCount : integer
+        function GetGetterCallParamInfo ( out AParamInfo : TFpPropCallInfoArray ) : Boolean
+        function GetGetterCallParamDefCount : Integer
+        procedure SetResolvedGetter ( AnFpValue : TFpValue )
+        property GetterValue : TFpValue read FGetterValue write SetGetterValue
+        property PropValueFlags : TFpValueDwarfPropertyFlags read FFlags
 
-  TFpValueDwarfStruct = class(TFpValueDwarfStructBase)
-  protected
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetAsCardinal: QWord; override;
-    procedure SetAsCardinal(AValue: QWord); override;
-    function GetDataSize: TFpDbgValueSize; override;
-    function IsValidTypeCast: Boolean; override;
+    { TFpValueDwarfVariantPart }
 
-    function GetMemberByName(const AIndex: String): TFpValue; override;
-  end;
+    { TFpValueDwarfVariantBase }
 
-  { TFpValueDwarfProperty }
-  TFpPropCallInfoArray = array of TFpValue;
+    TFpValueDwarfVariantBase = class ( TFpValueDwarf ):
+        protected
+        function GetKind : TDbgSymbolKind; override;
+        function GetMemberCount : Integer; override;
+        function GetMember ( AIndex : Int64 ) : TFpValue; override;
+        //function GetMemberEx(const AIndex: array of Int64): TFpValue; override;
+        function GetMemberByName ( const AIndex : String ) : TFpValue; override;
+        function GetParentTypeInfo : TFpSymbol; override;
 
-  TFpValueDwarfProperty = class(TFpValueDwarf)
-  public type
-    TFpValueDwarfPropertyFlag = (vpGetterResolved);
-    TFpValueDwarfPropertyFlags = set of TFpValueDwarfPropertyFlag;
-  private
-    FGetterValue: TFpValue; //TFpValueDwarf;
-    FFlags: TFpValueDwarfPropertyFlags;
-    procedure SetGetterValue(AValue: TFpValue);
-    procedure UpdateGetterValue;
-  protected
-    procedure DoNewContext; override;
-    procedure SetStructureValue(AValue: TFpValueDwarf); override;
-
-    function GetKind: TDbgSymbolKind; override;
-    function GetFieldFlags: TFpValueFieldFlags; override;
-
-    function GetAsBool: Boolean; override;
-    function GetAsCardinal: QWord; override;
-    function GetAsInteger: Int64; override;
-    function GetAsString: AnsiString; override;
-    function GetAsWideString: WideString; override;
-    function GetAsSingle: Single; override;
-    function GetAsDouble: Double; override;
-    function GetAsExtended: TDbgExtended; override;
-    function GetFloatPrecission: TFpFloatPrecission; override;
-    function GetAsFloat: Extended; override; deprecated;
-    //set...
-    function GetAddress: TFpDbgMemLocation; override;
-    function DoGetSize(out ASize: TFpDbgValueSize): Boolean; override;
-    function GetDataAddress: TFpDbgMemLocation; override;
-    function GetDerefAddress: TFpDbgMemLocation; override;
-    function GetEntryPCAddress: TFpDbgMemLocation; override;
-    function GetDataSize: TFpDbgValueSize; override;
-
-    function GetHasBounds: Boolean; override;
-    function GetOrdHighBound: Int64; override;
-    function GetOrdLowBound: Int64; override;
-
-    function GetMember(AIndex: Int64): TFpValue; override;
-    function GetMemberByName(const AIndex: String): TFpValue; override;
-    function GetMemberCount: Integer; override;
-    function GetIndexType(AIndex: Integer): TFpSymbol; override;
-    function GetIndexTypeCount: Integer; override;
-    function GetMemberCountEx(const AIndex: array of Int64): Integer; override;
-    function GetMemberEx(const AIndex: array of Int64): TFpValue; override;
-
-    //function GetDbgSymbol: TFpSymbol; override;
-    //function GetTypeInfo: TFpSymbol; override;
-    //function GetParentTypeInfo: TFpSymbol; override;
-    function GetLastError: TFpError; override;
-  public
-    constructor Create(ADwarfTypeSymbol: TFpSymbolDwarfType);
-    destructor Destroy; override;
-    function IndexParamCount: integer;
-    function GetGetterCallParamInfo(out AParamInfo: TFpPropCallInfoArray): Boolean;
-    function GetGetterCallParamDefCount: Integer;
-    procedure SetResolvedGetter(AnFpValue: TFpValue);
-    property GetterValue: TFpValue read FGetterValue write SetGetterValue;
-    property PropValueFlags: TFpValueDwarfPropertyFlags read FFlags;
-  end;
-
-  { TFpValueDwarfVariantPart }
-
-  { TFpValueDwarfVariantBase }
-
-  TFpValueDwarfVariantBase = class(TFpValueDwarf)
-  protected
-    function GetKind: TDbgSymbolKind; override;
-    function GetMemberCount: Integer; override;
-    function GetMember(AIndex: Int64): TFpValue; override;
-    function GetMemberByName(const AIndex: String): TFpValue; override;
-    //function GetMemberEx(const AIndex: array of Int64): TFpValue; override;
-    function GetParentTypeInfo: TFpSymbol; override;
-  end;
-
-  TFpValueDwarfVariantPart = class(TFpValueDwarfVariantBase)
-  protected
-    function GetKind: TDbgSymbolKind; override;
-    (* GetMemberByName:
+    TFpValueDwarfVariantPart = class ( TFpValueDwarfVariantBase ):
+        protected
+        (* GetMemberByName:
        Direct access to the members of the nested variants
        Only those accessible by Discr.
     *)
-    function GetMemberByName(const AIndex: String): TFpValue; override;
-  end;
+        function GetKind : TDbgSymbolKind; override;
+        function GetMemberByName ( const AIndex : String ) : TFpValue; override;
 
-  { TFpValueDwarfConstAddress }
+    { TFpValueDwarfConstAddress }
 
-  TFpValueDwarfConstAddress = class(TFpValueConstAddress)
-  protected
-    procedure Update(const AnAddress: TFpDbgMemLocation);
-  end;
+    TFpValueDwarfConstAddress = class ( TFpValueConstAddress ):
+        protected
+        procedure Update ( const AnAddress : TFpDbgMemLocation )
 
-  { TFpValueDwarfArray }
-  TFpSymbolDwarfTypeArray = class;
+    { TFpValueDwarfArray }
+    TFpSymbolDwarfTypeArray = class
 
-  TFpValueDwarfArray = class(TFpValueDwarf)
-  private
-    FEvalFlags: set of (efMemberSizeDone, efMemberSizeUnavail,
-                        efStrideDone, efStrideUnavail,
-                        efRowMajorDone, efRowMajorUnavail,
-                        efBoundsDone, efBoundsUnavail);
-    FAddrObj: TFpValueDwarfConstAddress;
-    FArraySymbol: TFpSymbolDwarfTypeArray;
-    FLastMember: TFpValueDwarf;
-    FRowMajor: Boolean;
-    FMemberSize: TFpDbgValueSize;
-    FStride: TFpDbgValueSize;
-    FStrides: array of bitpacked record Stride: TFpDbgValueSize; Done, Unavail: Boolean; end; // nested idx
-    FBounds: array of array[0..1] of int64;
-    FStartIndex: Integer;
-    procedure DoGetBounds; virtual;
-  protected
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetKind: TDbgSymbolKind; override;
-    function GetAsCardinal: QWord; override;
-    function GetMember(AIndex: Int64): TFpValue; override;
-    function GetMemberEx(const AIndex: array of Int64): TFpValue; override;
-    function GetMemberCount: Integer; override;
-    function GetMemberCountEx(const AIndex: array of Int64): Integer; override;
-    function GetHasBounds: Boolean; override;
-    function GetOrdLowBound: Int64; override;
-    function GetOrdHighBound: Int64; override;
-    function GetIndexType(AIndex: Integer): TFpSymbol; override;
-    function GetIndexTypeCount: Integer; override;
-    function IsValidTypeCast: Boolean; override;
+    TFpValueDwarfArray = class ( TFpValueDwarf ):
+        private
+        FEvalFlags : set of ( efMemberSizeDone , efMemberSizeUnavail , efStrideDone , efStrideUnavail , efRowMajorDone , efRowMajorUnavail , efBoundsDone , efBoundsUnavail )
+        FAddrObj : TFpValueDwarfConstAddress
+        FArraySymbol : TFpSymbolDwarfTypeArray
+        FLastMember : TFpValueDwarf
+        FRowMajor : Boolean
+        FMemberSize : TFpDbgValueSize
+        FStride : TFpDbgValueSize
+        FStrides : array of bitpacked record Stride : TFpDbgValueSize ; Done , Unavail : Boolean ; end
+        // nested idx
+        FBounds : array of array [ 0 .. 1 ] of int64
+        FStartIndex : Integer
+        procedure DoGetBounds; virtual;
+        protected
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetKind : TDbgSymbolKind; override;
+        function GetAsCardinal : QWord; override;
+        function GetMember ( AIndex : Int64 ) : TFpValue; override;
+        function GetMemberEx ( const AIndex : array of Int64 ) : TFpValue; override;
+        function GetMemberCount : Integer; override;
+        function GetMemberCountEx ( const AIndex : array of Int64 ) : Integer; override;
+        function GetHasBounds : Boolean; override;
+        function GetOrdLowBound : Int64; override;
+        function GetOrdHighBound : Int64; override;
+        function GetIndexType ( AIndex : Integer ) : TFpSymbol; override;
+        function GetIndexTypeCount : Integer; override;
+        //read raw values
+        function IsValidTypeCast : Boolean; override;
+        function DoGetOrdering ( out ARowMajor : Boolean ) : Boolean; virtual;
+        function DoGetStride ( out AStride : TFpDbgValueSize ) : Boolean; virtual;
+        // array.stride or typeinfe.size
+        function DoGetMemberSize ( out ASize : TFpDbgValueSize ) : Boolean; virtual;
+        // *GAP* to next entry in Dimension
+        // cached values
+        function DoGetDimStride ( AnIndex : integer ; out AStride : TFpDbgValueSize ) : Boolean; virtual;
+        function GetOrdering ( out ARowMajor : Boolean ) : Boolean; inline;
+        // array.stride, if available (stride of most inner element)
+        function GetStride ( out AStride : TFpDbgValueSize ) : Boolean; inline;
+        // array.stride or typeinfe.size
+        (* GetDimStride: Fully calculated stride for each dimension *)
+        function GetMemberSize ( out ASize : TFpDbgValueSize ) : Boolean; inline;
+        function GetDimStride ( AnIndex : integer ; out AStride : TFpDbgValueSize ) : Boolean; inline;
+        public
+        constructor Create ( ADwarfTypeSymbol : TFpSymbolDwarfType ; AnArraySymbol : TFpSymbolDwarfTypeArray )
+        destructor Destroy; override;
+        procedure Reset; override;
 
-    //read raw values
-    function DoGetOrdering(out ARowMajor: Boolean): Boolean; virtual;
-    function DoGetStride(out AStride: TFpDbgValueSize): Boolean; virtual;
-    function DoGetMemberSize(out ASize: TFpDbgValueSize): Boolean; virtual;                    // array.stride or typeinfe.size
-    function DoGetDimStride(AnIndex: integer; out AStride: TFpDbgValueSize): Boolean; virtual; // *GAP* to next entry in Dimension
-    // cached values
-    function GetOrdering(out ARowMajor: Boolean): Boolean; inline;
-    function GetStride(out AStride: TFpDbgValueSize): Boolean; inline;    // array.stride, if available (stride of most inner element)
-    function GetMemberSize(out ASize: TFpDbgValueSize): Boolean; inline;  // array.stride or typeinfe.size
-    (* GetDimStride: Fully calculated stride for each dimension *)
-    function GetDimStride(AnIndex: integer; out AStride: TFpDbgValueSize): Boolean; inline;
-  public
-    constructor Create(ADwarfTypeSymbol: TFpSymbolDwarfType; AnArraySymbol :TFpSymbolDwarfTypeArray);
-    destructor Destroy; override;
-    procedure Reset; override;
-  end;
+    { TFpValueDwarfString }
 
-  { TFpValueDwarfString }
+    TFpValueDwarfString = class ( TFpValueDwarf ):
+        private
+        FLenSize : TFpDbgValueSize
+        FHasLenSize , FLenSizeDone : Boolean
+        protected
+        FValue : String
+        FValueDone : Boolean
+        function GetLenSize ( out ASize : TFpDbgValueSize ) : boolean
+        function GetStringLen ( out ALen : Int64 ) : boolean
 
-  TFpValueDwarfString  = class(TFpValueDwarf)
-  private
-    FLenSize: TFpDbgValueSize;
-    FHasLenSize, FLenSizeDone: Boolean;
-  protected
-    FValue: String;
-    FValueDone: Boolean;
-    function GetLenSize(out ASize: TFpDbgValueSize): boolean;
-    function GetStringLen(out ALen: Int64): boolean;
+        function GetFieldFlags : TFpValueFieldFlags; override;
+        function GetAsString : AnsiString; override;
+        function GetAsWideString : WideString; override;
+        public
+        function GetSubString ( AStartIndex , ALen : Int64 ; out ASubStr : AnsiString ; AIgnoreBounds : Boolean = False ) : Boolean; override;
+        function GetSubWideString ( AStartIndex , ALen : Int64 ; out ASubStr : WideString ; AIgnoreBounds : Boolean = False ) : Boolean; override;
+        procedure Reset; override;
 
-    function GetFieldFlags: TFpValueFieldFlags; override;
-    function GetAsString: AnsiString; override;
-    function GetAsWideString: WideString; override;
-  public
-    function GetSubString(AStartIndex, ALen: Int64; out ASubStr: AnsiString;
-      AIgnoreBounds: Boolean = False): Boolean; override;
-    function GetSubWideString(AStartIndex, ALen: Int64; out ASubStr: WideString;
-      AIgnoreBounds: Boolean = False): Boolean; override;
-    procedure Reset; override;
-  end;
+    { TFpValueDwarfSubroutine }
 
-  { TFpValueDwarfSubroutine }
+    TFpValueDwarfSubroutine = class ( TFpValueDwarf ):
+        protected
+        function IsValidTypeCast : Boolean; override;
+        function GetEntryPCAddress : TFpDbgMemLocation; override;
+    {%endregion Value objects }
 
-  TFpValueDwarfSubroutine = class(TFpValueDwarf)
-  protected
-    function IsValidTypeCast: Boolean; override;
-    function GetEntryPCAddress: TFpDbgMemLocation; override;
-  end;
-{%endregion Value objects }
+    {%region Symbol objects }
 
-{%region Symbol objects }
-
-  TInitLocParserData = record
     (* DW_AT_data_member_location: Is always pushed on stack
        DW_AT_data_location: Is avalibale for DW_OP_push_object_address
     *)
-    ObjectDataAddress: TFpDbgMemLocation;
-    ObjectDataAddrPush: Boolean; // always push ObjectDataAddress on stack: DW_AT_data_member_location
-  end;
-  PInitLocParserData = ^TInitLocParserData;
+    TInitLocParserData = record:
+        ObjectDataAddress : TFpDbgMemLocation
+        ObjectDataAddrPush : Boolean
+        // always push ObjectDataAddress on stack: DW_AT_data_member_location
+    PInitLocParserData = ^ TInitLocParserData
 
-  (* TFpDwarfAtEntryDataReadState
+    (* TFpDwarfAtEntryDataReadState
      Since Dwarf-3 several DW_AT_* can be const, expression or reference.
   *)
-  TFpDwarfAtEntryDataReadState = (rfNotRead, rfNotFound, rfError, rfConst, rfValue, rfExpression);
-  PFpDwarfAtEntryDataReadState = ^TFpDwarfAtEntryDataReadState;
+    TFpDwarfAtEntryDataReadState = ( rfNotRead , rfNotFound , rfError , rfConst , rfValue , rfExpression )
+    PFpDwarfAtEntryDataReadState = ^ TFpDwarfAtEntryDataReadState
 
-  TFpDwarfSignInfo = (sgnUnknown, sgnNotAvail, sgnUnsigned, sgnSigned);
+    TFpDwarfSignInfo = ( sgnUnknown , sgnNotAvail , sgnUnsigned , sgnSigned )
 
-  { TFpSymbolDwarf }
+    { TFpSymbolDwarf }
 
-  TFpSymbolDwarf = class(TDbgDwarfSymbolBase)
-  private
-    FNestedTypeInfo: TFpSymbolDwarfType;
-    FDwarfReadFlags: set of (didtNameRead, didtTypeRead, didtArtificialRead, didtIsArtifical);
-    function GetNestedTypeInfo: TFpSymbolDwarfType;
-    function GetTypeInfo: TFpSymbolDwarfType; inline;
-  protected
-    function  GetSignInfo: TFpDwarfSignInfo; virtual;
-    function  DoGetNestedTypeInfo: TFpSymbolDwarfType; virtual;
-    function  ReadMemberVisibility(out AMemberVisibility: TDbgSymbolMemberVisibility): Boolean;
-    function  IsArtificial: Boolean; // usud by formal param and subprogram
-    function  GetFlags: TDbgSymbolFlags; override;
-    procedure NameNeeded; override;
-    procedure TypeInfoNeeded; override;
-    property NestedTypeInfo: TFpSymbolDwarfType read GetNestedTypeInfo;
+    TFpSymbolDwarf = class ( TDbgDwarfSymbolBase ):
+        private
+        FNestedTypeInfo : TFpSymbolDwarfType
+        FDwarfReadFlags : set of ( didtNameRead , didtTypeRead , didtArtificialRead , didtIsArtifical )
+        function GetNestedTypeInfo : TFpSymbolDwarfType
+        function GetTypeInfo : TFpSymbolDwarfType; inline;
+        protected
+        function GetSignInfo : TFpDwarfSignInfo; virtual;
+        function DoGetNestedTypeInfo : TFpSymbolDwarfType; virtual;
+        function ReadMemberVisibility ( out AMemberVisibility : TDbgSymbolMemberVisibility ) : Boolean
+        function IsArtificial : Boolean
+        // usud by formal param and subprogram
+        function GetFlags : TDbgSymbolFlags; override;
+        procedure NameNeeded; override;
+        procedure TypeInfoNeeded; override;
+        property NestedTypeInfo : TFpSymbolDwarfType read GetNestedTypeInfo
 
-    function DoForwardReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; inline;
-    function DoReadDataSize(const AValueObj: TFpValue; out ADataSize: TFpDbgValueSize): Boolean; virtual;
-  protected
-    function InitLocationParser(const {%H-}ALocationParser: TDwarfLocationExpression;
-                                AnInitLocParserData: PInitLocParserData = nil): Boolean; virtual;
-    function ComputeDataMemberAddress(const AnInformationEntry: TDwarfInformationEntry;
-                              AValueObj: TFpValueDwarf; var AnAddress: TFpDbgMemLocation): Boolean; inline;
-    (* ConstRefOrExprFromAttrData:
+        function DoForwardReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; inline;
+        function DoReadDataSize ( const AValueObj : TFpValue ; out ADataSize : TFpDbgValueSize ) : Boolean; virtual;
+        protected
+        function InitLocationParser ( const {%H-} ALocationParser : TDwarfLocationExpression ; AnInitLocParserData : PInitLocParserData = nil ) : Boolean; virtual;
+        (* ConstRefOrExprFromAttrData:
        See DWARF spec "2.19 Static and Dynamic Properties of Types"
     *)
-    function ConstRefOrExprFromAttrData(const AnAttribData: TDwarfAttribData;
-                              AValueObj: TFpValueDwarf; out AValue: Int64;
-                              AReadState: PFpDwarfAtEntryDataReadState = nil;
-                              ADataSymbol: PFpSymbolDwarfData = nil): Boolean;
-    function  LocationExprFromLocationList(const AnAttribData: TDwarfAttribData; AValueObj: TFpValueDwarf;
-                              out AValue: TByteDynArray): boolean;
-    function  LocationFromAttrData(const AnAttribData: TDwarfAttribData; AValueObj: TFpValueDwarf;
-                              var AnAddress: TFpDbgMemLocation; // kept, if tag does not exist
-                              AnInitLocParserData: PInitLocParserData = nil;
-                              AnAdjustAddress: Boolean = False
-                             ): Boolean;
-    function  LocationFromTag(ATag: Cardinal; AValueObj: TFpValueDwarf;
-                              var AnAddress: TFpDbgMemLocation; // kept, if tag does not exist
-                              AnInitLocParserData: PInitLocParserData = nil;
-                              ASucessOnMissingTag: Boolean = False
-                             ): Boolean; // deprecated
-    function  ConstantFromTag(ATag: Cardinal; out AConstData: TByteDynArray;
-                              var AnAddress: TFpDbgMemLocation; // kept, if tag does not exist
-                              AnInformationEntry: TDwarfInformationEntry = nil;
-                              ASucessOnMissingTag: Boolean = False
-                             ): Boolean;
-    // GetDataAddress: data of a class, or string
-    function GetDataAddress(AValueObj: TFpValueDwarf; var AnAddress: TFpDbgMemLocation;
-                            ATargetType: TFpSymbolDwarfType = nil): Boolean; virtual;
-    function GetNextTypeInfoForDataAddress(ATargetType: TFpSymbolDwarfType): TFpSymbolDwarfType; virtual;
-    function GetDataAddressNext(AValueObj: TFpValueDwarf; var AnAddress: TFpDbgMemLocation;
-      out ADoneWork: Boolean; ATargetType: TFpSymbolDwarfType): Boolean; virtual;
-    function HasAddress: Boolean; virtual;
+        function ComputeDataMemberAddress ( const AnInformationEntry : TDwarfInformationEntry ; AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ) : Boolean; inline;
+        function ConstRefOrExprFromAttrData ( const AnAttribData : TDwarfAttribData ; AValueObj : TFpValueDwarf ; out AValue : Int64 ; AReadState : PFpDwarfAtEntryDataReadState = nil ; ADataSymbol : PFpSymbolDwarfData = nil ) : Boolean
+        function LocationExprFromLocationList ( const AnAttribData : TDwarfAttribData ; AValueObj : TFpValueDwarf ; out AValue : TByteDynArray ) : boolean
+        // kept, if tag does not exist
+        function LocationFromAttrData ( const AnAttribData : TDwarfAttribData ; AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; AnInitLocParserData : PInitLocParserData = nil ; AnAdjustAddress : Boolean = False ) : Boolean
+        // kept, if tag does not exist
+        function LocationFromTag ( ATag : Cardinal ; AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; AnInitLocParserData : PInitLocParserData = nil ; ASucessOnMissingTag : Boolean = False ) : Boolean
+        // deprecated
+        // kept, if tag does not exist
+        function ConstantFromTag ( ATag : Cardinal ; out AConstData : TByteDynArray ; var AnAddress : TFpDbgMemLocation ; AnInformationEntry : TDwarfInformationEntry = nil ; ASucessOnMissingTag : Boolean = False ) : Boolean
+        // GetDataAddress: data of a class, or string
+        function GetDataAddress ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; ATargetType : TFpSymbolDwarfType = nil ) : Boolean; virtual;
+        function GetNextTypeInfoForDataAddress ( ATargetType : TFpSymbolDwarfType ) : TFpSymbolDwarfType; virtual;
+        function GetDataAddressNext ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; out ADoneWork : Boolean ; ATargetType : TFpSymbolDwarfType ) : Boolean; virtual;
+        function HasAddress : Boolean; virtual;
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; virtual;
+        function GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; virtual;
+        function GetNestedSymbol ( AIndex : Int64 ) : TFpSymbol; override;
+        function GetNestedSymbolByName ( const AIndex : String ) : TFpSymbol; override;
+        procedure Init; override;
+        procedure ResetNestedValueBounds; virtual;
+        public
+        class function CreateSubClass ( const AName : String ; AnInformationEntry : TDwarfInformationEntry ) : TFpSymbolDwarf
+        destructor Destroy; override;
+        function GetNestedValue ( AIndex : Int64 ) : TFpValueDwarf; inline;
+        function GetNestedValueByName ( const AIndex : String ) : TFpValueDwarf; inline;
+        procedure ResetValueBounds; virtual;
+        function StartScope : TDbgPtr
+        // return 0, if none. 0 includes all anyway
+        property TypeInfo : TFpSymbolDwarfType read GetTypeInfo
 
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; virtual;
-    function GetNestedSymbolExByName(const AIndex: String; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; virtual;
-    function GetNestedSymbol(AIndex: Int64): TFpSymbol; override;
-    function GetNestedSymbolByName(const AIndex: String): TFpSymbol; override;
+    { TFpSymbolDwarfData }
 
-    procedure Init; override;
-    procedure ResetNestedValueBounds; virtual;
-  public
-    class function CreateSubClass(const AName: String; AnInformationEntry: TDwarfInformationEntry): TFpSymbolDwarf;
-    destructor Destroy; override;
-    function GetNestedValue(AIndex: Int64): TFpValueDwarf; inline;
-    function GetNestedValueByName(const AIndex: String): TFpValueDwarf; inline;
-    procedure ResetValueBounds; virtual;
-    function StartScope: TDbgPtr; // return 0, if none. 0 includes all anyway
-    property TypeInfo: TFpSymbolDwarfType read GetTypeInfo;
-  end;
+    // var, const, member, ...
+    TFpSymbolDwarfData = class ( TFpSymbolDwarf ):
+        protected
+        function GetValueAddress ( {%H-} AValueObj : TFpValueDwarf ; {%H-} out AnAddress : TFpDbgMemLocation ) : Boolean; virtual;
+        procedure KindNeeded; override;
+        procedure MemberVisibilityNeeded; override;
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolCount : Integer; override;
+        procedure Init; override;
+        public
+        class function CreateValueSubClass ( const AName : String ; AnInformationEntry : TDwarfInformationEntry ) : TFpSymbolDwarfData
 
-  { TFpSymbolDwarfData }
+    { TFpSymbolDwarfDataWithLocation }
 
-  TFpSymbolDwarfData = class(TFpSymbolDwarf) // var, const, member, ...
-  protected
-    function GetValueAddress({%H-}AValueObj: TFpValueDwarf;{%H-} out AnAddress: TFpDbgMemLocation): Boolean; virtual;
-    procedure KindNeeded; override;
-    procedure MemberVisibilityNeeded; override;
+    TFpSymbolDwarfDataWithLocation = class ( TFpSymbolDwarfData ):
+        protected
+        function GetValueObject : TFpValue; override;
 
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolExByName(const AIndex: String; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolCount: Integer; override;
+    TFpSymbolDwarfThirdPartyExtension = class ( TFpSymbolDwarf ):
 
-    procedure Init; override;
-  public
-    class function CreateValueSubClass(const AName: String; AnInformationEntry: TDwarfInformationEntry): TFpSymbolDwarfData;
-  end;
+    { TFpSymbolDwarfType }
 
-  { TFpSymbolDwarfDataWithLocation }
-
-  TFpSymbolDwarfDataWithLocation = class(TFpSymbolDwarfData)
-  protected
-    function GetValueObject: TFpValue; override;
-  end;
-
-  TFpSymbolDwarfThirdPartyExtension = class(TFpSymbolDwarf)
-  end;
-
-  { TFpSymbolDwarfType }
-
-  (* Types and allowed tags in dwarf 2
+    (* Types and allowed tags in dwarf 2
 
   DW_TAG_enumeration_type, DW_TAG_subroutine_type, DW_TAG_union_type,
   DW_TAG_ptr_to_member_type, DW_TAG_set_type, DW_TAG_subrange_type, DW_TAG_file_type,
@@ -800,24 +734,22 @@ type
 DECL = DW_AT_decl_column, DW_AT_decl_file, DW_AT_decl_line
   *)
 
-  TFpSymbolDwarfType = class(TFpSymbolDwarf)
-  protected
-    procedure Init; override;
-    procedure MemberVisibilityNeeded; override;
-    function  DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-    function DoReadStride(AValueObj: TFpValueDwarf; out AStride: TFpDbgValueSize): Boolean; virtual;
-  public
-    (* GetTypedValueObject
+    TFpSymbolDwarfType = class ( TFpSymbolDwarf ):
+        protected
+        procedure Init; override;
+        procedure MemberVisibilityNeeded; override;
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        function DoReadStride ( AValueObj : TFpValueDwarf ; out AStride : TFpDbgValueSize ) : Boolean; virtual;
+        public
+        (* GetTypedValueObject
        AnOuterType: If the type is a "chain" (Declaration > Pointer > ActualType)
                     then Result.Owner will be set to the outer most type
        Result.Owner: will not be refcounted. ??? (Hold via the FDataSymbol...)
        Result: Is returned with a RefCount of 1. This ref has to be released by the caller.
     *)
-    function GetTypedValueObject({%H-}ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; virtual;
-    class function CreateTypeSubClass(const AName: String; AnInformationEntry: TDwarfInformationEntry): TFpSymbolDwarfType;
-    function TypeCastValue(AValue: TFpValue): TFpValue; override;
-
-    (*TODO: workaround / quickfix // only partly implemented
+        function GetTypedValueObject ( {%H-} ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; virtual;
+        class function CreateTypeSubClass ( const AName : String ; AnInformationEntry : TDwarfInformationEntry ) : TFpSymbolDwarfType
+        (*TODO: workaround / quickfix // only partly implemented
       When reading several elements of an array (dyn or stat), the typeinfo is always the same instance (type of array entry)
       But once that instance has read data (like bounds / dwarf3 bounds are read from app mem), this is cached.
       So all consecutive entries get the same info...
@@ -828,232 +760,209 @@ DECL = DW_AT_decl_column, DW_AT_decl_file, DW_AT_decl_line
 
       Bounds (and maybe all such data) should be stored on the value object)
     *)
-    function ReadStride(AValueObj: TFpValueDwarf; out AStride: TFpDbgValueSize): Boolean; inline;
-  end;
+        function TypeCastValue ( AValue : TFpValue ) : TFpValue; override;
+        function ReadStride ( AValueObj : TFpValueDwarf ; out AStride : TFpDbgValueSize ) : Boolean; inline;
 
-  { TFpSymbolDwarfTypeBasic }
+    { TFpSymbolDwarfTypeBasic }
 
-  TFpSymbolDwarfTypeBasic = class(TFpSymbolDwarfType)
-  //function DoGetNestedTypeInfo: TFpSymbolDwarfType; // return nil
-  protected
-    procedure KindNeeded; override;
-    procedure TypeInfoNeeded; override;
-  public
-    function GetTypedValueObject({%H-}ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; override;
-    function GetValueBounds(AValueObj: TFpValue; out ALowBound,
-      AHighBound: Int64): Boolean; override;
-    function GetValueLowBound(AValueObj: TFpValue; out ALowBound: Int64): Boolean; override;
-    function GetValueHighBound(AValueObj: TFpValue; out AHighBound: Int64): Boolean; override;
-  end;
+    //function DoGetNestedTypeInfo: TFpSymbolDwarfType; // return nil
+    TFpSymbolDwarfTypeBasic = class ( TFpSymbolDwarfType ):
+        protected
+        procedure KindNeeded; override;
+        procedure TypeInfoNeeded; override;
+        public
+        function GetTypedValueObject ( {%H-} ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; override;
+        function GetValueBounds ( AValueObj : TFpValue ; out ALowBound , AHighBound : Int64 ) : Boolean; override;
+        function GetValueLowBound ( AValueObj : TFpValue ; out ALowBound : Int64 ) : Boolean; override;
+        function GetValueHighBound ( AValueObj : TFpValue ; out AHighBound : Int64 ) : Boolean; override;
 
-  { TFpSymbolDwarfTypeModifierBase }
+    { TFpSymbolDwarfTypeModifierBase }
 
-  TFpSymbolDwarfTypeModifierBase = class(TFpSymbolDwarfType)
-  protected
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolExByName(const AIndex: String; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbol(AIndex: Int64): TFpSymbol; override;
-    function GetNestedSymbolByName(const AIndex: String): TFpSymbol; override;
-  end;
+    TFpSymbolDwarfTypeModifierBase = class ( TFpSymbolDwarfType ):
+        protected
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbol ( AIndex : Int64 ) : TFpSymbol; override;
+        function GetNestedSymbolByName ( const AIndex : String ) : TFpSymbol; override;
 
-  { TFpSymbolDwarfTypeModifier }
+    { TFpSymbolDwarfTypeModifier }
 
-  TFpSymbolDwarfTypeModifier = class(TFpSymbolDwarfTypeModifierBase)
-  protected
-    function GetInternalTypeInfo: TFpSymbol; override;
-    procedure TypeInfoNeeded; override;
-    procedure ForwardToSymbolNeeded; override;
-    function DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-    function DoReadStride(AValueObj: TFpValueDwarf; out AStride: TFpDbgValueSize): Boolean; override;
-    function GetNextTypeInfoForDataAddress(ATargetType: TFpSymbolDwarfType): TFpSymbolDwarfType; override;
-  public
-    function GetTypedValueObject(ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; override;
-  end;
+    TFpSymbolDwarfTypeModifier = class ( TFpSymbolDwarfTypeModifierBase ):
+        protected
+        function GetInternalTypeInfo : TFpSymbol; override;
+        procedure TypeInfoNeeded; override;
+        procedure ForwardToSymbolNeeded; override;
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        function DoReadStride ( AValueObj : TFpValueDwarf ; out AStride : TFpDbgValueSize ) : Boolean; override;
+        function GetNextTypeInfoForDataAddress ( ATargetType : TFpSymbolDwarfType ) : TFpSymbolDwarfType; override;
+        public
+        function GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; override;
 
-  { TFpSymbolDwarfTypeRef }
+    { TFpSymbolDwarfTypeRef }
 
-  TFpSymbolDwarfTypeRef = class(TFpSymbolDwarfTypeModifier)
-  protected
-    function GetFlags: TDbgSymbolFlags; override;
-    function GetDataAddressNext(AValueObj: TFpValueDwarf; var AnAddress: TFpDbgMemLocation;
-      out ADoneWork: Boolean; ATargetType: TFpSymbolDwarfType): Boolean; override;
-  end;
+    TFpSymbolDwarfTypeRef = class ( TFpSymbolDwarfTypeModifier ):
+        protected
+        function GetFlags : TDbgSymbolFlags; override;
+        function GetDataAddressNext ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; out ADoneWork : Boolean ; ATargetType : TFpSymbolDwarfType ) : Boolean; override;
 
-  { TFpSymbolDwarfTypeDeclaration }
+    { TFpSymbolDwarfTypeDeclaration }
 
-  TFpSymbolDwarfTypeDeclaration = class(TFpSymbolDwarfTypeModifier)
-  end;
+    TFpSymbolDwarfTypeDeclaration = class ( TFpSymbolDwarfTypeModifier ):
 
-  { TFpSymbolDwarfTypeSubRange }
+    { TFpSymbolDwarfTypeSubRange }
 
-  TFpSymbolDwarfTypeSubRange = class(TFpSymbolDwarfTypeModifierBase)
-  // TODO not a modifier, maybe have a forwarder base class
-  private
-    FLowBoundConst: Int64;
-    FLowBoundSymbol: TFpSymbolDwarfData;
-    FLowBoundState: TFpDwarfAtEntryDataReadState;
-    FHighBoundConst: Int64;
-    FHighBoundSymbol: TFpSymbolDwarfData;
-    FHighBoundState: TFpDwarfAtEntryDataReadState;
-    FCountConst: Int64;
-    FCountSymbol: TFpSymbolDwarfData;
-    FCountState: TFpDwarfAtEntryDataReadState;
-    FLowEnumIdx, FHighEnumIdx: Integer;
-    FEnumIdxValid: Boolean;
-    procedure InitEnumIdx;
-  protected
-    function DoGetNestedTypeInfo: TFpSymbolDwarfType; override;
-    procedure ForwardToSymbolNeeded; override;
-    procedure TypeInfoNeeded; override;
+    // TODO not a modifier, maybe have a forwarder base class
+    TFpSymbolDwarfTypeSubRange = class ( TFpSymbolDwarfTypeModifierBase ):
+        private
+        FLowBoundConst : Int64
+        FLowBoundSymbol : TFpSymbolDwarfData
+        FLowBoundState : TFpDwarfAtEntryDataReadState
+        FHighBoundConst : Int64
+        FHighBoundSymbol : TFpSymbolDwarfData
+        FHighBoundState : TFpDwarfAtEntryDataReadState
+        FCountConst : Int64
+        FCountSymbol : TFpSymbolDwarfData
+        FCountState : TFpDwarfAtEntryDataReadState
+        FLowEnumIdx , FHighEnumIdx : Integer
+        FEnumIdxValid : Boolean
+        procedure InitEnumIdx
+        protected
+        function DoGetNestedTypeInfo : TFpSymbolDwarfType; override;
+        procedure ForwardToSymbolNeeded; override;
+        procedure TypeInfoNeeded; override;
+        procedure NameNeeded; override;
+        procedure KindNeeded; override;
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolCount : Integer; override;
+        function GetFlags : TDbgSymbolFlags; override;
+        procedure Init; override;
+        public
+        procedure ResetValueBounds; override;
+        destructor Destroy; override;
+        function GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; override;
+        function GetValueBounds ( AValueObj : TFpValue ; out ALowBound , AHighBound : Int64 ) : Boolean; override;
+        function GetValueLowBound ( AValueObj : TFpValue ; out ALowBound : Int64 ) : Boolean; override;
+        function GetValueHighBound ( AValueObj : TFpValue ; out AHighBound : Int64 ) : Boolean; override;
+        property LowBoundState : TFpDwarfAtEntryDataReadState read FLowBoundState
+        deprecated
+        property HighBoundState : TFpDwarfAtEntryDataReadState read FHighBoundState
+        deprecated
+        property CountState : TFpDwarfAtEntryDataReadState read FCountState
+        deprecated
 
-    procedure NameNeeded; override;
-    procedure KindNeeded; override;
-    function  DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolCount: Integer; override;
-    function GetFlags: TDbgSymbolFlags; override;
-    procedure Init; override;
-  public
-    procedure ResetValueBounds; override;
-    destructor Destroy; override;
+    { TFpSymbolDwarfTypePointer }
 
-    function GetTypedValueObject(ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; override;
-    function GetValueBounds(AValueObj: TFpValue; out ALowBound, AHighBound: Int64): Boolean; override;
-    function GetValueLowBound(AValueObj: TFpValue; out ALowBound: Int64): Boolean; override;
-    function GetValueHighBound(AValueObj: TFpValue; out AHighBound: Int64): Boolean; override;
-    property LowBoundState: TFpDwarfAtEntryDataReadState read FLowBoundState; deprecated;
-    property HighBoundState: TFpDwarfAtEntryDataReadState read FHighBoundState;  deprecated;
-    property CountState: TFpDwarfAtEntryDataReadState read FCountState;  deprecated;
+    TFpSymbolDwarfTypePointer = class ( TFpSymbolDwarfTypeModifierBase ):
+        protected
+        procedure KindNeeded; override;
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        public
+        function GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; override;
 
-  end;
+    { TFpSymbolDwarfTypeSubroutine }
 
-  { TFpSymbolDwarfTypePointer }
+    TFpSymbolDwarfTypeSubroutine = class ( TFpSymbolDwarfType ):
+        private
+        FProcMembers : TRefCntObjList
+        FLastMember : TFpSymbol
+        procedure CreateMembers
+        protected
+        //copied from TFpSymbolDwarfDataProc
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        // TODO: deal with DW_TAG_pointer_type
+        function GetNestedSymbolCount : Integer; override;
+        function GetDataAddressNext ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; out ADoneWork : Boolean ; ATargetType : TFpSymbolDwarfType ) : Boolean; override;
+        procedure KindNeeded; override;
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        function GetDataAddress ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; ATargetType : TFpSymbolDwarfType = nil ) : Boolean; override;
+        public
+        destructor Destroy; override;
+        procedure ResetValueBounds; override;
+        function GetTypedValueObject ( {%H-} ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; override;
 
-  TFpSymbolDwarfTypePointer = class(TFpSymbolDwarfTypeModifierBase)
-  protected
-    procedure KindNeeded; override;
-    function  DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-  public
-    function GetTypedValueObject(ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; override;
-  end;
+    { TFpSymbolDwarfDataEnumMember }
 
-  { TFpSymbolDwarfTypeSubroutine }
+    TFpSymbolDwarfDataEnumMember = class ( TFpSymbolDwarfData ):
+        FSigned : TFpDwarfSignInfo
+        FOrdinalValue : Int64
+        FOrdinalValueRead , FHasOrdinalValue : Boolean
+        FCardinalValue : QWord
+        FCardinalValueRead , FHasCardinalValue : Boolean
+        function ReadCardinalValue ( out AValue : QWord ) : Boolean
+        procedure ReadOrdinalValue
+        protected
+        procedure KindNeeded; override;
+        function GetHasOrdinalValue : Boolean; override;
+        function GetOrdinalValue : Int64; override;
+        procedure Init; override;
+        function GetValueObject : TFpValue; override;
 
-  TFpSymbolDwarfTypeSubroutine = class(TFpSymbolDwarfType)
-  private
-    FProcMembers: TRefCntObjList;
-    FLastMember: TFpSymbol;
-    procedure CreateMembers;
-  protected
-    //copied from TFpSymbolDwarfDataProc
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolExByName(const AIndex: String;
-      out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolCount: Integer; override;
+    { TFpSymbolDwarfTypeEnum }
 
-    // TODO: deal with DW_TAG_pointer_type
-    function GetDataAddressNext(AValueObj: TFpValueDwarf; var AnAddress: TFpDbgMemLocation;
-      out ADoneWork: Boolean; ATargetType: TFpSymbolDwarfType): Boolean; override;
-    procedure KindNeeded; override;
-    function DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-    function GetDataAddress(AValueObj: TFpValueDwarf; var AnAddress: TFpDbgMemLocation;
-                            ATargetType: TFpSymbolDwarfType = nil): Boolean; override;
-  public
-    destructor Destroy; override;
-    procedure ResetValueBounds; override;
-    function GetTypedValueObject({%H-}ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; override;
-  end;
+    TFpSymbolDwarfTypeEnum = class ( TFpSymbolDwarfType ):
+        private
+        FMembers : TRefCntObjList
+        FSigned : TFpDwarfSignInfo
+        FNstSymForSigned : TFpSymbolDwarf
+        procedure CreateMembers
+        protected
+        function GetSignInfo : TFpDwarfSignInfo; override;
+        procedure KindNeeded; override;
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolCount : Integer; override;
+        public
+        destructor Destroy; override;
+        procedure ResetValueBounds; override;
+        function GetTypedValueObject ( {%H-} ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; override;
+        function GetValueBounds ( AValueObj : TFpValue ; out ALowBound , AHighBound : Int64 ) : Boolean; override;
+        function GetValueLowBound ( AValueObj : TFpValue ; out ALowBound : Int64 ) : Boolean; override;
+        function GetValueHighBound ( AValueObj : TFpValue ; out AHighBound : Int64 ) : Boolean; override;
 
-  { TFpSymbolDwarfDataEnumMember }
+    { TFpSymbolDwarfTypeSet }
 
-  TFpSymbolDwarfDataEnumMember  = class(TFpSymbolDwarfData)
-    FSigned: TFpDwarfSignInfo;
-    FOrdinalValue: Int64;
-    FOrdinalValueRead, FHasOrdinalValue: Boolean;
-    FCardinalValue: QWord;
-    FCardinalValueRead, FHasCardinalValue: Boolean;
-    function ReadCardinalValue(out AValue: QWord): Boolean;
-    procedure ReadOrdinalValue;
-  protected
-    procedure KindNeeded; override;
-    function GetHasOrdinalValue: Boolean; override;
-    function GetOrdinalValue: Int64; override;
-    procedure Init; override;
-    function GetValueObject: TFpValue; override;
-  end;
+    TFpSymbolDwarfTypeSet = class ( TFpSymbolDwarfType ):
+        protected
+        procedure KindNeeded; override;
+        function GetNestedSymbolCount : Integer; override;
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        public
+        function GetTypedValueObject ( {%H-} ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; override;
 
+    { TFpSymbolDwarfDataMember }
 
-  { TFpSymbolDwarfTypeEnum }
+    TFpSymbolDwarfDataMember = class ( TFpSymbolDwarfDataWithLocation ):
+        private
+        FConstData : TByteDynArray
+        protected
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        function GetValueAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean; override;
+        function HasAddress : Boolean; override;
 
-  TFpSymbolDwarfTypeEnum = class(TFpSymbolDwarfType)
-  private
-    FMembers: TRefCntObjList;
-    FSigned: TFpDwarfSignInfo;
-    FNstSymForSigned: TFpSymbolDwarf;
-    procedure CreateMembers;
-  protected
-    function GetSignInfo: TFpDwarfSignInfo; override;
-    procedure KindNeeded; override;
-    function DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolExByName(const AIndex: String; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolCount: Integer; override;
-  public
-    destructor Destroy; override;
-    procedure ResetValueBounds; override;
-    function GetTypedValueObject({%H-}ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; override;
-    function GetValueBounds(AValueObj: TFpValue; out ALowBound,
-      AHighBound: Int64): Boolean; override;
-    function GetValueLowBound(AValueObj: TFpValue; out ALowBound: Int64): Boolean; override;
-    function GetValueHighBound(AValueObj: TFpValue; out AHighBound: Int64): Boolean; override;
-  end;
+    { TFpSymbolDwarfDataProperty }
 
+    TFpSymbolDwarfDataProperty = class ( TFpSymbolDwarfData ):
+        private
+        FGetterInfoEntry : TDwarfInformationEntry
+        FGetterParamInfo : TFpPropCallInfoArray
+        FGetterParamDefCount : integer
+        FStructSym : TFpSymbolDwarfType
+        function GetParentScopeIndex : integer; inline;
+        function GetGetterInfoEntry : TDwarfInformationEntry
+        function GetGetterDataSymbol : TFpSymbolDwarfData
+        function GetGetterStructSymbol : TFpSymbolDwarfType
+        function GetGetterCallParamInfo ( out AParamInfo : TFpPropCallInfoArray ) : Boolean
+        function GetGetterCallParamDefCount : Integer
+        function GetGetterStructAddress ( AValueObj : TFpValueDwarf ) : TFpDbgMemLocation
+        protected
+        function GetValueObject : TFpValue; override;
+        public
+        destructor Destroy; override;
 
-  { TFpSymbolDwarfTypeSet }
-
-  TFpSymbolDwarfTypeSet = class(TFpSymbolDwarfType)
-  protected
-    procedure KindNeeded; override;
-    function GetNestedSymbolCount: Integer; override;
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-  public
-    function GetTypedValueObject({%H-}ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; override;
-  end;
-
-
-  { TFpSymbolDwarfDataMember }
-
-  TFpSymbolDwarfDataMember = class(TFpSymbolDwarfDataWithLocation)
-  private
-    FConstData: TByteDynArray;
-  protected
-    function DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-    function GetValueAddress(AValueObj: TFpValueDwarf; out AnAddress: TFpDbgMemLocation): Boolean; override;
-    function HasAddress: Boolean; override;
-  end;
-
-  { TFpSymbolDwarfDataProperty }
-
-  TFpSymbolDwarfDataProperty = class(TFpSymbolDwarfData)
-  private
-    FGetterInfoEntry: TDwarfInformationEntry;
-    FGetterParamInfo:TFpPropCallInfoArray;
-    FGetterParamDefCount: integer;
-    FStructSym: TFpSymbolDwarfType;
-    function GetParentScopeIndex: integer; inline;
-    function GetGetterInfoEntry: TDwarfInformationEntry;
-    function GetGetterDataSymbol: TFpSymbolDwarfData;
-    function GetGetterStructSymbol: TFpSymbolDwarfType;
-    function GetGetterCallParamInfo(out AParamInfo:TFpPropCallInfoArray): Boolean;
-    function GetGetterCallParamDefCount: Integer;
-    function GetGetterStructAddress(AValueObj: TFpValueDwarf): TFpDbgMemLocation;
-  protected
-    function GetValueObject: TFpValue; override;
-  public
-    destructor Destroy; override;
-  end;
-
-  (* Variants....
+    (* Variants....
      - A Variant can be:
        -  single conditional value
        -  list of conditional values (record case...)
@@ -1085,4082 +994,3290 @@ DECL = DW_AT_decl_column, DW_AT_decl_file, DW_AT_decl_line
 
   *)
 
-  { TFpSymbolDwarfDataMemberVariantPart }
+    { TFpSymbolDwarfDataMemberVariantPart }
 
-  TFpSymbolDwarfDataMemberVariantPart = class(TFpSymbolDwarfDataMember)
-  private
-    FMembers: TRefCntObjList;
-    FHasOrdinal: (hoUnknown, hoYes, hoNo);
-    FOrdinalSym: TFpSymbolDwarf;
-  protected
-    function GetValueObject: TFpValue; override;
+    TFpSymbolDwarfDataMemberVariantPart = class ( TFpSymbolDwarfDataMember ):
+        private
+        FMembers : TRefCntObjList
+        FHasOrdinal : ( hoUnknown , hoYes , hoNo )
+        FOrdinalSym : TFpSymbolDwarf
+        protected
+        function GetValueObject : TFpValue; override;
+        procedure CreateMembers
+        //override;
+        //function GetNestedSymbol(AIndex: Int64): TFpSymbol; override;
+        procedure KindNeeded; override;
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolCount : Integer; override;
+        public
+        destructor Destroy; override;
+        procedure ResetValueBounds; override;
 
-    procedure CreateMembers; //override;
-    procedure KindNeeded; override;
+    { TFpSymbolDwarfTypeVariant }
 
-    //function GetNestedSymbol(AIndex: Int64): TFpSymbol; override;
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolCount: Integer; override;
-  public
-    destructor Destroy; override;
-    procedure ResetValueBounds; override;
-  end;
+    TFpSymbolDwarfTypeVariant = class ( TFpSymbolDwarfDataMember ):
+        private
+        FMembers : TRefCntObjList
+        FLastChildByName : TFpSymbolDwarf
 
-  { TFpSymbolDwarfTypeVariant }
+        procedure CreateMembers
+        protected
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolCount : Integer; override;
+        function GetValueObject : TFpValue; override;
+        public
+        destructor Destroy; override;
+        procedure ResetValueBounds; override;
+        function MatchesDiscr ( ADiscr : QWord ) : Boolean
+        function IsDefaultDiscr : Boolean
 
-  TFpSymbolDwarfTypeVariant = class(TFpSymbolDwarfDataMember)
-  private
-    FMembers: TRefCntObjList;
-    FLastChildByName: TFpSymbolDwarf;
+    { TFpSymbolDwarfTypeStructure }
 
-    procedure CreateMembers;
-  protected
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolExByName(const AIndex: String; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolCount: Integer; override;
+    // record or class
+    TFpSymbolDwarfTypeStructure = class ( TFpSymbolDwarfType ):
+        private
+        FMembers : TRefCntObjList
+        FLastChildByName : TFpSymbolDwarf
+        FInheritanceInfo : TDwarfInformationEntry
+        procedure CreateMembers; virtual;
+        procedure InitInheritanceInfo; inline;
+        protected
+        function DoGetNestedTypeInfo : TFpSymbolDwarfType; override;
+        // GetNestedSymbolEx, if AIndex > Count then parent
+        procedure KindNeeded; override;
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolCount : Integer; override;
+        function GetDataAddressNext ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; out ADoneWork : Boolean ; ATargetType : TFpSymbolDwarfType ) : Boolean; override;
+        public
+        destructor Destroy; override;
+        procedure ResetValueBounds; override;
+        function GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; override;
 
-    function GetValueObject: TFpValue; override;
-  public
-    destructor Destroy; override;
-    procedure ResetValueBounds; override;
-    function MatchesDiscr(ADiscr: QWord): Boolean;
-    function IsDefaultDiscr: Boolean;
-  end;
+    { TFpSymbolDwarfTypeArray }
 
-  { TFpSymbolDwarfTypeStructure }
+    TFpSymbolDwarfTypeArray = class ( TFpSymbolDwarfType ):
+        private
+        FMembers : TRefCntObjList
+        procedure CreateMembers
+        protected
+        procedure KindNeeded; override;
+        function DoReadOrdering ( AValueObj : TFpValueDwarf ; out ARowMajor : Boolean ) : Boolean
 
-  TFpSymbolDwarfTypeStructure = class(TFpSymbolDwarfType)
-  // record or class
-  private
-    FMembers: TRefCntObjList;
-    FLastChildByName: TFpSymbolDwarf;
-    FInheritanceInfo: TDwarfInformationEntry;
-    procedure CreateMembers; virtual;
-    procedure InitInheritanceInfo; inline;
-  protected
-    function DoGetNestedTypeInfo: TFpSymbolDwarfType; override;
-    procedure KindNeeded; override;
+        // GetNestedSymbolEx: returns the TYPE/range of each index. NOT the data
+        function GetFlags : TDbgSymbolFlags; override;
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolCount : Integer; override;
+        function GetMemberAddress ( AValueObj : TFpValueDwarf ; const AnIndex : Array of Int64 ) : TFpDbgMemLocation
+        public
+        destructor Destroy; override;
+        function GetTypedValueObject ( {%H-} ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; override;
+        procedure ResetValueBounds; override;
 
-    // GetNestedSymbolEx, if AIndex > Count then parent
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolExByName(const AIndex: String; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolCount: Integer; override;
+    { TFpSymbolDwarfTypeString }
 
-    function GetDataAddressNext(AValueObj: TFpValueDwarf; var AnAddress: TFpDbgMemLocation;
-      out ADoneWork: Boolean; ATargetType: TFpSymbolDwarfType): Boolean; override;
-  public
-    destructor Destroy; override;
-    procedure ResetValueBounds; override;
-    function GetTypedValueObject(ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; override;
-  end;
+    TFpSymbolDwarfTypeString = class ( TFpSymbolDwarfType ):
+        protected
+        //function DoGetNestedTypeInfo: TFpSymbolDwarfType; override;
+        procedure KindNeeded; override;
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        function DoReadLenSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean
+        function DoReadLengthLocation ( const AValueObj : TFpValueDwarf ; out ALocation : TFpDbgMemLocation ) : Boolean
+        public
+        //procedure ResetValueBounds; override;
+        function GetTypedValueObject ( {%H-} ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType = nil ) : TFpValueDwarf; override;
 
-  { TFpSymbolDwarfTypeArray }
+    { TFpSymbolDwarfDataProc }
 
-  TFpSymbolDwarfTypeArray = class(TFpSymbolDwarfType)
-  private
-    FMembers: TRefCntObjList;
-    procedure CreateMembers;
-  protected
-    procedure KindNeeded; override;
-    function DoReadOrdering(AValueObj: TFpValueDwarf; out ARowMajor: Boolean): Boolean;
+    TFpSymbolDwarfDataProc = class ( TFpSymbolDwarfData ):
+        private
+        //FCU: TDwarfCompilationUnit;
+        FAddress : TDbgPtr
+        FAddressInfo : PDwarfAddressInfo
+        FStateMachine : TDwarfLineInfoStateMachine
+        FAddressFlags : set of ( afDoneInfo , afDoneBuild )
+        FFrameBaseParser : TDwarfLocationExpression
+        FDwarf : TFpDwarfInfo
+        FProcTypeInfo : TFpSymbolDwarfType
+        function GetLineUnfixed : TDBGPtr
+        function StateMachineValid : Boolean
+        function ReadVirtuality ( out AFlags : TDbgSymbolFlags ) : Boolean
+        protected
+        procedure DoReferenceReleased; override;
+        function GetLineEndAddress : TDBGPtr; override;
+        function GetLineStartAddress : TDBGPtr; override;
+        function GetFlags : TDbgSymbolFlags; override;
+        procedure TypeInfoNeeded; override;
+        function GetParent : TFpSymbol; override;
+        function GetColumn : Cardinal; override;
+        //    function GetFlags: TDbgSymbolFlags; override;
+        function GetFile : String; override;
+        function GetLine : Cardinal; override;
+        function GetValueObject : TFpValue; override;
+        function GetValueAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean; override;
+        function GetEntryPCAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean
+        function GetLinkageName : String
 
-    function GetFlags: TDbgSymbolFlags; override;
-    // GetNestedSymbolEx: returns the TYPE/range of each index. NOT the data
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolCount: Integer; override;
-    function GetMemberAddress(AValueObj: TFpValueDwarf; const AnIndex: Array of Int64): TFpDbgMemLocation;
-  public
-    destructor Destroy; override;
-    function GetTypedValueObject({%H-}ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; override;
-    procedure ResetValueBounds; override;
-  end;
+        property DbgInfo : TFpDwarfInfo read FDwarf
+        property ProcAddress : TDBGPtr read FAddress
+        property AddressInfo : PDwarfAddressInfo read FAddressInfo
+        procedure AddressNeeded; override;
+        public
+        constructor Create ( ACompilationUnit : TDwarfCompilationUnit ; AInfo : PDwarfAddressInfo ; AAddress : TDbgPtr ; ADbgInfo : TFpDwarfInfo = nil ); overload;
+        destructor Destroy; override;
+        function CreateSymbolScope ( ALocationContext : TFpDbgSimpleLocationContext ) : TFpDbgSymbolScope; override;
+        // TODO members = locals ?
+        function CreateSymbolScope ( ALocationContext : TFpDbgSimpleLocationContext ; ADwarfInfo : TFpDwarfInfo ) : TFpDbgSymbolScope; override;
+        function GetSelfParameter ( AnAddress : TDbgPtr = 0 ) : TFpValueDwarf
+        function GetFrameBase ( AContext : TFpDbgLocationContext ; out AnError : TFpError ) : TDbgPtr
 
-  { TFpSymbolDwarfTypeString }
+        // so it can be overriden by the fpc classes
+        // Contineous (sub-)part of the line
+        function ResolveInternalFinallySymbol ( Process : Pointer ) : TFpSymbol; virtual;
+        property LineUnfixed : TDBGPtr read GetLineUnfixed
+        // with 0 lines
 
-  TFpSymbolDwarfTypeString  = class(TFpSymbolDwarfType)
-  protected
-    //function DoGetNestedTypeInfo: TFpSymbolDwarfType; override;
-    procedure KindNeeded; override;
-    function DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-    function DoReadLenSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean;
-    function  DoReadLengthLocation(const AValueObj: TFpValueDwarf; out ALocation: TFpDbgMemLocation): Boolean;
-  public
-    function GetTypedValueObject({%H-}ATypeCast: Boolean; AnOuterType: TFpSymbolDwarfType = nil): TFpValueDwarf; override;
-    //procedure ResetValueBounds; override;
-  end;
+    { TFpSymbolDwarfTypeProc }
 
-  { TFpSymbolDwarfDataProc }
+    TFpSymbolDwarfTypeProc = class ( TFpSymbolDwarfType ):
+        private
+        FAddressInfo : PDwarfAddressInfo
+        FLastMember : TFpSymbol
+        FProcMembers : TRefCntObjList
+        // Locals
+        FProcValue : TFpSymbolDwarfDataProc
+        // not refcounted
+        FParamCnt : integer
 
-  TFpSymbolDwarfDataProc = class(TFpSymbolDwarfData)
-  private
-    //FCU: TDwarfCompilationUnit;
-    FAddress: TDbgPtr;
-    FAddressInfo: PDwarfAddressInfo;
-    FStateMachine: TDwarfLineInfoStateMachine;
-    FAddressFlags: set of (afDoneInfo, afDoneBuild);
-    FFrameBaseParser: TDwarfLocationExpression;
-    FDwarf: TFpDwarfInfo;
-    FProcTypeInfo: TFpSymbolDwarfType;
-    function GetLineUnfixed: TDBGPtr;
-    function StateMachineValid: Boolean;
-    function  ReadVirtuality(out AFlags: TDbgSymbolFlags): Boolean;
-  protected
-    procedure DoReferenceReleased; override;
-    function GetLineEndAddress: TDBGPtr; override;
-    function GetLineStartAddress: TDBGPtr; override;
-    function GetFlags: TDbgSymbolFlags; override;
-    procedure TypeInfoNeeded; override;
+        procedure CreateMembers
+        protected
+        procedure NameNeeded; override;
+        procedure KindNeeded; override;
+        function DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean; override;
+        function GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        function GetNestedSymbolCount : Integer; override;
+        public
+        constructor Create ( const AName : String ; AnInformationEntry : TDwarfInformationEntry ; AInfo : PDwarfAddressInfo )
+        destructor Destroy; override;
+        procedure ResetValueBounds; override;
+        function ParamCount : integer
 
-    function GetParent: TFpSymbol; override;
-    function GetColumn: Cardinal; override;
-    function GetFile: String; override;
-//    function GetFlags: TDbgSymbolFlags; override;
-    function GetLine: Cardinal; override;
-    function GetValueObject: TFpValue; override;
-    function GetValueAddress(AValueObj: TFpValueDwarf; out
-      AnAddress: TFpDbgMemLocation): Boolean; override;
-    function GetEntryPCAddress(AValueObj: TFpValueDwarf; out
-      AnAddress: TFpDbgMemLocation): Boolean;
-    function GetLinkageName: String;
+    { TFpSymbolDwarfDataVariable }
 
-    property DbgInfo: TFpDwarfInfo read FDwarf;
-    property ProcAddress: TDBGPtr read FAddress;
-    property AddressInfo: PDwarfAddressInfo read FAddressInfo;
-    procedure AddressNeeded; override;
-  public
-    constructor Create(ACompilationUnit: TDwarfCompilationUnit; AInfo: PDwarfAddressInfo; AAddress: TDbgPtr; ADbgInfo: TFpDwarfInfo = nil); overload;
-    destructor Destroy; override;
-    function CreateSymbolScope(ALocationContext: TFpDbgSimpleLocationContext): TFpDbgSymbolScope; override;
-    function CreateSymbolScope(ALocationContext: TFpDbgSimpleLocationContext; ADwarfInfo: TFpDwarfInfo): TFpDbgSymbolScope; override;
-    // TODO members = locals ?
-    function GetSelfParameter(AnAddress: TDbgPtr = 0): TFpValueDwarf;
-    function GetFrameBase(AContext: TFpDbgLocationContext; out AnError: TFpError): TDbgPtr;
+    TFpSymbolDwarfDataVariable = class ( TFpSymbolDwarfDataWithLocation ):
+        private
+        FConstData : TByteDynArray
+        protected
+        function GetValueAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean; override;
+        function HasAddress : Boolean; override;
+        public
 
-    function ResolveInternalFinallySymbol(Process: Pointer): TFpSymbol; virtual; // so it can be overriden by the fpc classes
+    { TFpSymbolDwarfDataParameter }
 
-    // Contineous (sub-)part of the line
-    property LineUnfixed: TDBGPtr read GetLineUnfixed; // with 0 lines
-  end;
+    TFpSymbolDwarfDataParameter = class ( TFpSymbolDwarfDataWithLocation ):
+        protected
+        function GetValueAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean; override;
+        function HasAddress : Boolean; override;
+        function GetFlags : TDbgSymbolFlags; override;
+        public
 
-  { TFpSymbolDwarfTypeProc }
+    { TFpSymbolDwarfUnit }
 
-  TFpSymbolDwarfTypeProc = class(TFpSymbolDwarfType)
-  private
-    FAddressInfo: PDwarfAddressInfo;
-    FLastMember: TFpSymbol;
-    FProcMembers: TRefCntObjList; // Locals
-    FProcValue: TFpSymbolDwarfDataProc; // not refcounted
-    FParamCnt: integer;
+    TFpSymbolDwarfUnit = class ( TFpSymbolDwarf ):
+        private
+        FLastChildByName : TFpSymbol
+        FDwarf : TFpDwarfInfo
+        protected
+        procedure Init; override;
+        procedure NameNeeded; override;
+        function GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol; override;
+        public
+        constructor Create ( const AName : String ; AnInformationEntry : TDwarfInformationEntry ; ADbgInfo : TFpDwarfInfo = nil ); overload;
+        destructor Destroy; override;
+        function CreateSymbolScope ( ALocationContext : TFpDbgSimpleLocationContext ) : TFpDbgSymbolScope; override;
+        function CreateSymbolScope ( ALocationContext : TFpDbgSimpleLocationContext ; ADwarfInfo : TFpDwarfInfo ) : TFpDbgSymbolScope; override;
+    {%endregion Symbol objects }
 
-    procedure CreateMembers;
-  protected
-    procedure NameNeeded; override;
-    procedure KindNeeded; override;
-    function  DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize): Boolean; override;
-
-    function GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolExByName(const AIndex: String;
-      out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-    function GetNestedSymbolCount: Integer; override;
-
-  public
-    constructor Create(const AName: String; AnInformationEntry: TDwarfInformationEntry; AInfo: PDwarfAddressInfo);
-    destructor Destroy; override;
-    procedure ResetValueBounds; override;
-    function ParamCount: integer;
-  end;
-
-  { TFpSymbolDwarfDataVariable }
-
-  TFpSymbolDwarfDataVariable = class(TFpSymbolDwarfDataWithLocation)
-  private
-    FConstData: TByteDynArray;
-  protected
-    function GetValueAddress(AValueObj: TFpValueDwarf; out AnAddress: TFpDbgMemLocation): Boolean; override;
-    function HasAddress: Boolean; override;
-  public
-  end;
-
-  { TFpSymbolDwarfDataParameter }
-
-  TFpSymbolDwarfDataParameter = class(TFpSymbolDwarfDataWithLocation)
-  protected
-    function GetValueAddress(AValueObj: TFpValueDwarf; out AnAddress: TFpDbgMemLocation): Boolean; override;
-    function HasAddress: Boolean; override;
-    function GetFlags: TDbgSymbolFlags; override;
-  public
-  end;
-
-  { TFpSymbolDwarfUnit }
-
-  TFpSymbolDwarfUnit = class(TFpSymbolDwarf)
-  private
-    FLastChildByName: TFpSymbol;
-    FDwarf: TFpDwarfInfo;
-  protected
-    procedure Init; override;
-    procedure NameNeeded; override;
-    function GetNestedSymbolExByName(const AIndex: String; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol; override;
-  public
-    constructor Create(const AName: String; AnInformationEntry: TDwarfInformationEntry; ADbgInfo: TFpDwarfInfo = nil); overload;
-    destructor Destroy; override;
-    function CreateSymbolScope(ALocationContext: TFpDbgSimpleLocationContext): TFpDbgSymbolScope; override;
-    function CreateSymbolScope(ALocationContext: TFpDbgSimpleLocationContext; ADwarfInfo: TFpDwarfInfo): TFpDbgSymbolScope; override;
-  end;
-{%endregion Symbol objects }
-
-function dbgs(ASubRangeBoundReadState: TFpDwarfAtEntryDataReadState): String; overload;
-
+function dbgs ( ASubRangeBoundReadState : TFpDwarfAtEntryDataReadState ) : String; overload;
 implementation
 
 var
-  DBG_WARNINGS, FPDBG_DWARF_VERBOSE, FPDBG_DWARF_ERRORS, FPDBG_DWARF_WARNINGS, FPDBG_DWARF_SEARCH, FPDBG_DWARF_DATA_WARNINGS: PLazLoggerLogGroup;
+    DBG_WARNINGS , FPDBG_DWARF_VERBOSE , FPDBG_DWARF_ERRORS , FPDBG_DWARF_WARNINGS , FPDBG_DWARF_SEARCH , FPDBG_DWARF_DATA_WARNINGS : PLazLoggerLogGroup
 
-function dbgs(ASubRangeBoundReadState: TFpDwarfAtEntryDataReadState): String;
-begin
-  WriteStr(Result, ASubRangeBoundReadState);
-end;
+function dbgs ( ASubRangeBoundReadState : TFpDwarfAtEntryDataReadState ) : String:
+    WriteStr ( Result , ASubRangeBoundReadState )
 
 { TFpValueDwarfBase }
 
-procedure TFpValueDwarfBase.SetContext(AValue: TFpDbgSimpleLocationContext);
-begin
-  if FLocContext = AValue then Exit;
-  if FLocContext <> nil then
-    FLocContext.ReleaseReference;
-  FLocContext := AValue;
-  if FLocContext <> nil then
-    FLocContext.AddReference;
-  DoNewContext;
-end;
+procedure TFpValueDwarfBase . SetContext ( AValue : TFpDbgSimpleLocationContext ):
+    if FLocContext = AValue then:
+        Exit
+    if FLocContext <> nil then:
+        FLocContext . ReleaseReference
+    FLocContext := AValue
+    if FLocContext <> nil then:
+        FLocContext . AddReference
+    DoNewContext
 
-procedure TFpValueDwarfBase.DoNewContext;
-begin
-  //
-end;
+procedure TFpValueDwarfBase . DoNewContext:
+    //
 
-destructor TFpValueDwarfBase.Destroy;
-begin
-  inherited Destroy;
-  if FLocContext <> nil then
-    FLocContext.ReleaseReference;
-end;
+destructor TFpValueDwarfBase . Destroy:
+    inherited Destroy
+    if FLocContext <> nil then:
+        FLocContext . ReleaseReference
 
 { TFpValueDwarfSubroutine }
 
-function TFpValueDwarfSubroutine.IsValidTypeCast: Boolean;
-var
-  f: TFpValueFieldFlags;
-  SrcSize: TFpDbgValueSize;
-begin
-  Result := HasTypeCastInfo;
-  If not Result then
-    exit;
+function TFpValueDwarfSubroutine . IsValidTypeCast : Boolean:
+    var
+        f : TFpValueFieldFlags
+        SrcSize : TFpDbgValueSize
+    Result := HasTypeCastInfo
+    If not Result then:
+        exit
 
-  // Can typecast, IF source has an Address, but NO Size
-  f := FTypeCastSourceValue.FieldFlags;
-  if (f * [svfAddress, svfSize, svfSizeOfPointer] = [svfAddress]) then
-    exit;
+    // Can typecast, IF source has an Address, but NO Size
+    f := FTypeCastSourceValue . FieldFlags
+    if ( f * [ svfAddress , svfSize , svfSizeOfPointer ] = [ svfAddress ] ) then:
+        exit
 
-  // Can typecast, IF source has ordinal
-  if (svfOrdinal in f)then
-    exit;
+    // Can typecast, IF source has ordinal
+    if ( svfOrdinal in f ) then:
+        exit
 
-  // Can typecast, IF source has address an size=pointer
-  if (f * [svfAddress, svfSize] = [svfAddress, svfSize]) then begin
-    Result := GetSizeFor(FTypeCastSourceValue, SrcSize);
-    if not Result then
-      exit;
-    if SrcSize = FTypeSymbol.CompilationUnit.AddressSize then
-      exit;
-  end;
-  // Can typecast, IF source has address an size=pointer
-  if (f * [svfAddress, svfSizeOfPointer] = [svfAddress, svfSizeOfPointer]) then
-    exit;
+    // Can typecast, IF source has address an size=pointer
+    if ( f * [ svfAddress , svfSize ] = [ svfAddress , svfSize ] ) then:
+        Result := GetSizeFor ( FTypeCastSourceValue , SrcSize )
+        if not Result then:
+            exit
+        if SrcSize = FTypeSymbol . CompilationUnit . AddressSize then:
+            exit
+    // Can typecast, IF source has address an size=pointer
+    if ( f * [ svfAddress , svfSizeOfPointer ] = [ svfAddress , svfSizeOfPointer ] ) then:
+        exit
 
-  Result := False;
-end;
+    Result := False
 
-function TFpValueDwarfSubroutine.GetEntryPCAddress: TFpDbgMemLocation;
-var
-  n: String;
-  SymTbl: TDbgInfo;
-  SymProc: TFpSymbol;
-begin
-  Result := InvalidLoc;
-  if (FDataSymbol = nil) then
-    exit;
-  if FDataSymbol is TFpSymbolDwarfDataProc then begin
-    if not TFpSymbolDwarfDataProc(FDataSymbol).GetEntryPCAddress(Self, Result) then
-      Result := InvalidLoc;
-  end
-  else
-    Result := DataAddress;
+function TFpValueDwarfSubroutine . GetEntryPCAddress : TFpDbgMemLocation:
+    var
+        n : String
+        SymTbl : TDbgInfo
+        SymProc : TFpSymbol
+    Result := InvalidLoc
+    if ( FDataSymbol = nil ) then:
+        exit
+    if FDataSymbol is TFpSymbolDwarfDataProc then:
+        if not TFpSymbolDwarfDataProc ( FDataSymbol ) . GetEntryPCAddress ( Self , Result ) then:
+            Result := InvalidLoc
+    else:
+        Result := DataAddress
 
-  if Not IsValidLoc(Result) then begin
-    n := TFpSymbolDwarfDataProc(FDataSymbol).GetLinkageName;
-    if n <> '' then begin
-      SymTbl := Context.SymbolTableInfo;
-      if SymTbl <> nil then begin
-        // n is the linkage name
-        SymProc := SymTbl.FindNamedProcSymbol(n, [psfLinkTableSym, psfIgnoreCase]);
-        if SymProc <> nil then begin
-          Result := SymProc.Address;
-          SymProc.ReleaseReference;
-          DebugLn(FPDBG_DWARF_VERBOSE, 'Using mangled address for method "%s": %s', [n, dbgs(Result)]);
-        end;
-      end;
-    end;
-  end;
-end;
+    if Not IsValidLoc ( Result ) then:
+        n := TFpSymbolDwarfDataProc ( FDataSymbol ) . GetLinkageName
+        if n <> '' then:
+            SymTbl := Context . SymbolTableInfo
+            if SymTbl <> nil then:
+                // n is the linkage name
+                SymProc := SymTbl . FindNamedProcSymbol ( n , [ psfLinkTableSym , psfIgnoreCase ] )
+                if SymProc <> nil then:
+                    Result := SymProc . Address
+                    SymProc . ReleaseReference
+                    DebugLn ( FPDBG_DWARF_VERBOSE , 'Using mangled address for method "%s": %s' , [ n , dbgs ( Result ) ] )
 
 { TFpDwarfDefaultSymbolClassMap }
 
-class function TFpDwarfDefaultSymbolClassMap.GetExistingClassMap: PFpDwarfSymbolClassMap;
-begin
-  Result := @ExistingClassMap;
-end;
+class function TFpDwarfDefaultSymbolClassMap . GetExistingClassMap : PFpDwarfSymbolClassMap:
+    Result := @ ExistingClassMap
 
-class function TFpDwarfDefaultSymbolClassMap.ClassCanHandleCompUnit(ACU: TDwarfCompilationUnit): Boolean;
-begin
-  Result := True;
-end;
+class function TFpDwarfDefaultSymbolClassMap . ClassCanHandleCompUnit ( ACU : TDwarfCompilationUnit ) : Boolean:
+    Result := True
 
-function TFpDwarfDefaultSymbolClassMap.GetDwarfSymbolClass(ATag: Cardinal): TDbgDwarfSymbolBaseClass;
-begin
-  case ATag of
-    // TODO:
-    DW_TAG_constant:
-      Result := TFpSymbolDwarfData;
-    DW_TAG_union_type, DW_TAG_ptr_to_member_type,
-    DW_TAG_file_type,
-    DW_TAG_thrown_type:
-      Result := TFpSymbolDwarfType;
+function TFpDwarfDefaultSymbolClassMap . GetDwarfSymbolClass ( ATag : Cardinal ) : TDbgDwarfSymbolBaseClass:
+    case ATag of:
+        // TODO:
+        DW_TAG_constant:
+            Result := TFpSymbolDwarfData
+        DW_TAG_union_type , DW_TAG_ptr_to_member_type , DW_TAG_file_type , DW_TAG_thrown_type:
+            Result := TFpSymbolDwarfType
 
-    // Type types
-    DW_TAG_packed_type,
-    DW_TAG_const_type,
-    DW_TAG_volatile_type:    Result := TFpSymbolDwarfTypeModifier;
-    DW_TAG_reference_type:   Result := TFpSymbolDwarfTypeRef;
-    DW_TAG_typedef:          Result := TFpSymbolDwarfTypeDeclaration;
-    DW_TAG_pointer_type:     Result := TFpSymbolDwarfTypePointer;
+        // Type types
+        DW_TAG_packed_type , DW_TAG_const_type , DW_TAG_volatile_type:
+            Result := TFpSymbolDwarfTypeModifier
+        DW_TAG_reference_type:
+            Result := TFpSymbolDwarfTypeRef
+        DW_TAG_typedef:
+            Result := TFpSymbolDwarfTypeDeclaration
+        DW_TAG_pointer_type:
+            Result := TFpSymbolDwarfTypePointer
 
-    DW_TAG_base_type:        Result := TFpSymbolDwarfTypeBasic;
-    DW_TAG_subrange_type:    Result := TFpSymbolDwarfTypeSubRange;
-    DW_TAG_enumeration_type: Result := TFpSymbolDwarfTypeEnum;
-    DW_TAG_enumerator:       Result := TFpSymbolDwarfDataEnumMember;
-    DW_TAG_set_type:         Result := TFpSymbolDwarfTypeSet;
-    DW_TAG_structure_type,
-    DW_TAG_interface_type,
-    DW_TAG_class_type:       Result := TFpSymbolDwarfTypeStructure;
-    DW_TAG_variant:          Result := TFpSymbolDwarfTypeVariant;
-    DW_TAG_array_type:       Result := TFpSymbolDwarfTypeArray;
-    DW_TAG_string_type:      Result := TFpSymbolDwarfTypeString;
-    DW_TAG_subroutine_type:  Result := TFpSymbolDwarfTypeSubroutine;
-    // Value types
-    DW_TAG_variable:         Result := TFpSymbolDwarfDataVariable;
-    DW_TAG_formal_parameter: Result := TFpSymbolDwarfDataParameter;
-    DW_TAG_member:           Result := TFpSymbolDwarfDataMember;
-    DW_TAG_property:         Result := TFpSymbolDwarfDataProperty;
-    DW_TAG_variant_part:     Result := TFpSymbolDwarfDataMemberVariantPart;
-    DW_TAG_subprogram:       Result := TFpSymbolDwarfDataProc;
-    //DW_TAG_inlined_subroutine, DW_TAG_entry_poin
-    //
-    DW_TAG_compile_unit:     Result := TFpSymbolDwarfUnit;
+        DW_TAG_base_type:
+            Result := TFpSymbolDwarfTypeBasic
+        DW_TAG_subrange_type:
+            Result := TFpSymbolDwarfTypeSubRange
+        DW_TAG_enumeration_type:
+            Result := TFpSymbolDwarfTypeEnum
+        DW_TAG_enumerator:
+            Result := TFpSymbolDwarfDataEnumMember
+        DW_TAG_set_type:
+            Result := TFpSymbolDwarfTypeSet
+        DW_TAG_structure_type , DW_TAG_interface_type , DW_TAG_class_type:
+            Result := TFpSymbolDwarfTypeStructure
+        DW_TAG_variant:
+            Result := TFpSymbolDwarfTypeVariant
+        DW_TAG_array_type:
+            Result := TFpSymbolDwarfTypeArray
+        DW_TAG_string_type:
+            Result := TFpSymbolDwarfTypeString
+        DW_TAG_subroutine_type:
+            Result := TFpSymbolDwarfTypeSubroutine
+        // Value types
+        DW_TAG_variable:
+            Result := TFpSymbolDwarfDataVariable
+        DW_TAG_formal_parameter:
+            Result := TFpSymbolDwarfDataParameter
+        DW_TAG_member:
+            Result := TFpSymbolDwarfDataMember
+        DW_TAG_property:
+            Result := TFpSymbolDwarfDataProperty
+        DW_TAG_variant_part:
+            Result := TFpSymbolDwarfDataMemberVariantPart
+        DW_TAG_subprogram:
+            Result := TFpSymbolDwarfDataProc
+        //DW_TAG_inlined_subroutine, DW_TAG_entry_poin
+        //
+        DW_TAG_compile_unit:
+            Result := TFpSymbolDwarfUnit
 
-    DW_TAG_lo_user
-     ..DW_TAG_hi_user:      Result := TFpSymbolDwarfThirdPartyExtension;
-    else
-      Result := TFpSymbolDwarf;
-  end;
-end;
+        DW_TAG_lo_user .. DW_TAG_hi_user:
+            Result := TFpSymbolDwarfThirdPartyExtension
+        else:
+            Result := TFpSymbolDwarf
 
-function TFpDwarfDefaultSymbolClassMap.CreateScopeForSymbol(
-  ALocationContext: TFpDbgSimpleLocationContext; ASymbol: TFpSymbol;
-  ADwarf: TFpDwarfInfo): TFpDwarfInfoSymbolScopeBase;
-begin
-  Result := TFpDwarfInfoSymbolScope.Create(ALocationContext,ASymbol, ADwarf);
-end;
+function TFpDwarfDefaultSymbolClassMap . CreateScopeForSymbol ( ALocationContext : TFpDbgSimpleLocationContext ; ASymbol : TFpSymbol ; ADwarf : TFpDwarfInfo ) : TFpDwarfInfoSymbolScopeBase:
+    Result := TFpDwarfInfoSymbolScope . Create ( ALocationContext , ASymbol , ADwarf )
 
-function TFpDwarfDefaultSymbolClassMap.CreateProcSymbol(
-  ACompilationUnit: TDwarfCompilationUnit; AInfo: PDwarfAddressInfo;
-  AAddress: TDbgPtr; ADbgInfo: TFpDwarfInfo): TDbgDwarfSymbolBase;
-begin
-  Result := TFpSymbolDwarfDataProc.Create(ACompilationUnit, AInfo, AAddress, ADbgInfo);
-end;
+function TFpDwarfDefaultSymbolClassMap . CreateProcSymbol ( ACompilationUnit : TDwarfCompilationUnit ; AInfo : PDwarfAddressInfo ; AAddress : TDbgPtr ; ADbgInfo : TFpDwarfInfo ) : TDbgDwarfSymbolBase:
+    Result := TFpSymbolDwarfDataProc . Create ( ACompilationUnit , AInfo , AAddress , ADbgInfo )
 
-function TFpDwarfDefaultSymbolClassMap.CreateUnitSymbol(
-  ACompilationUnit: TDwarfCompilationUnit; AInfoEntry: TDwarfInformationEntry;
-  ADbgInfo: TFpDwarfInfo): TDbgDwarfSymbolBase;
-begin
-  Result := TFpSymbolDwarfUnit.Create(ACompilationUnit.UnitName, AInfoEntry, ADbgInfo);
-end;
+function TFpDwarfDefaultSymbolClassMap . CreateUnitSymbol ( ACompilationUnit : TDwarfCompilationUnit ; AInfoEntry : TDwarfInformationEntry ; ADbgInfo : TFpDwarfInfo ) : TDbgDwarfSymbolBase:
+    Result := TFpSymbolDwarfUnit . Create ( ACompilationUnit . UnitName , AInfoEntry , ADbgInfo )
 
 { TFpThreadWorkerFindSymbolInUnits }
 
-procedure TFpThreadWorkerFindSymbolInUnits.DoExecute;
-var
-  i: Integer;
-  InfoEntry: TDwarfInformationEntry;
-  IsExt: Boolean;
-begin
-  FFoundInfoEntry := nil;
-  for i := 0 to Length(FCUs) - 1 do begin
-    if FScope.FindExportedSymbolInUnit(FCUs[i], FNameInfo, InfoEntry, IsExt, FFindFlags) then begin
-      FFoundInfoEntry.ReleaseReference;
-      FFoundInfoEntry := InfoEntry;
-      if FIsExt then
-        break;
-    end;
-  end;
-end;
+procedure TFpThreadWorkerFindSymbolInUnits . DoExecute:
+    var
+        i : Integer
+        InfoEntry : TDwarfInformationEntry
+        IsExt : Boolean
+    FFoundInfoEntry := nil
+    for i := 0 to Length ( FCUs ) - 1 do:
+        if FScope . FindExportedSymbolInUnit ( FCUs [ i ] , FNameInfo , InfoEntry , IsExt , FFindFlags ) then:
+            FFoundInfoEntry . ReleaseReference
+            FFoundInfoEntry := InfoEntry
+            if FIsExt then:
+                break
 
-constructor TFpThreadWorkerFindSymbolInUnits.Create(
-  AScope: TFpDwarfInfoSymbolScope; CUs: TDwarfCompilationUnitArray;
-  const ANameInfo: TNameSearchInfo);
-begin
-  inherited Create;
-  FScope := AScope;
-  FCUs := CUs;
-  FNameInfo := ANameInfo;
-end;
+constructor TFpThreadWorkerFindSymbolInUnits . Create ( AScope : TFpDwarfInfoSymbolScope ; CUs : TDwarfCompilationUnitArray ; const ANameInfo : TNameSearchInfo ):
+    inherited Create
+    FScope := AScope
+    FCUs := CUs
+    FNameInfo := ANameInfo
 
-destructor TFpThreadWorkerFindSymbolInUnits.Destroy;
-begin
-  FFoundInfoEntry.ReleaseReference;
-  inherited Destroy;
-end;
+destructor TFpThreadWorkerFindSymbolInUnits . Destroy:
+    FFoundInfoEntry . ReleaseReference
+    inherited Destroy
 
 { TFpDwarfInfoSymbolScope }
 
-function TFpDwarfInfoSymbolScope.GetSymbolAtAddress: TFpSymbol;
-begin
-  Result := FSymbol;
-end;
+function TFpDwarfInfoSymbolScope . GetSymbolAtAddress : TFpSymbol:
+    Result := FSymbol
 
-function TFpDwarfInfoSymbolScope.GetProcedureAtAddress: TFpValue;
-begin
-  Result := inherited GetProcedureAtAddress;
-  ApplyContext(Result);
-end;
+function TFpDwarfInfoSymbolScope . GetProcedureAtAddress : TFpValue:
+    Result := inherited GetProcedureAtAddress
+    ApplyContext ( Result )
 
-function TFpDwarfInfoSymbolScope.GetSizeOfAddress: Integer;
-begin
-  if Symbol = nil then begin
-    if FDwarf.CompilationUnitsCount > 0 then
-      Result := FDwarf.CompilationUnits[0].AddressSize
-    else
-      case FDwarf.TargetInfo.bitness of
-        bNone: Result := 0;
-        b32:   Result := 4;
-        b64:   Result := 8;
-      end;
-  end
-  else
-    Result := TFpSymbolDwarf(FSymbol).CompilationUnit.AddressSize;
-end;
+function TFpDwarfInfoSymbolScope . GetSizeOfAddress : Integer:
+    if Symbol = nil then:
+        if FDwarf . CompilationUnitsCount > 0 then:
+            Result := FDwarf . CompilationUnits [ 0 ] . AddressSize
+        else:
+            case FDwarf . TargetInfo . bitness of:
+                bNone:
+                    Result := 0
+                b32:
+                    Result := 4
+                b64:
+                    Result := 8
+    else:
+        Result := TFpSymbolDwarf ( FSymbol ) . CompilationUnit . AddressSize
 
-function TFpDwarfInfoSymbolScope.GetMemManager: TFpDbgMemManager;
-begin
-  Result := FDwarf.MemManager;
-end;
+function TFpDwarfInfoSymbolScope . GetMemManager : TFpDbgMemManager:
+    Result := FDwarf . MemManager
 
-procedure TFpDwarfInfoSymbolScope.ApplyContext(AVal: TFpValue);
-begin
-  if (AVal <> nil) and (TFpValueDwarfBase(AVal).Context = nil) then
-    TFpValueDwarfBase(AVal).Context := Self.LocationContext;
-end;
+procedure TFpDwarfInfoSymbolScope . ApplyContext ( AVal : TFpValue ):
+    if ( AVal <> nil ) and ( TFpValueDwarfBase ( AVal ) . Context = nil ) then:
+        TFpValueDwarfBase ( AVal ) . Context := Self . LocationContext
 
-function TFpDwarfInfoSymbolScope.SymbolToValue(ASym: TFpSymbolDwarf): TFpValue;
-begin
-  if ASym = nil then begin
-    Result := nil;
-    exit;
-  end;
+function TFpDwarfInfoSymbolScope . SymbolToValue ( ASym : TFpSymbolDwarf ) : TFpValue:
+    if ASym = nil then:
+        Result := nil
+        exit
 
-  if ASym.SymbolType = stValue then begin
-    Result := ASym.Value;
-  end
-  else begin
-    Result := TFpValueDwarfTypeDefinition.Create(ASym);
-  end;
-  ASym.ReleaseReference;
-end;
+    if ASym . SymbolType = stValue then:
+        Result := ASym . Value
+    else:
+        Result := TFpValueDwarfTypeDefinition . Create ( ASym )
+    ASym . ReleaseReference
 
-function TFpDwarfInfoSymbolScope.GetSelfParameter: TFpValueDwarf;
-begin
-  Result := FSelfParameter;
-  if not(Symbol is TFpSymbolDwarfDataProc) then
-    exit;
-  if Result <> nil then
-    exit;
-  Result := TFpSymbolDwarfDataProc(FSymbol).GetSelfParameter(FAddress);
-  if (Result <> nil) then
-    Result.Context := Self.LocationContext;
-  FSelfParameter := Result;
-end;
+function TFpDwarfInfoSymbolScope . GetSelfParameter : TFpValueDwarf:
+    Result := FSelfParameter
+    if not ( Symbol is TFpSymbolDwarfDataProc ) then:
+        exit
+    if Result <> nil then:
+        exit
+    Result := TFpSymbolDwarfDataProc ( FSymbol ) . GetSelfParameter ( FAddress )
+    if ( Result <> nil ) then:
+        Result . Context := Self . LocationContext
+    FSelfParameter := Result
 
-function TFpDwarfInfoSymbolScope.FindExportedSymbolInUnit(
-  CU: TDwarfCompilationUnit; const ANameInfo: TNameSearchInfo; out
-  AnInfoEntry: TDwarfInformationEntry; out AnIsExternal: Boolean;
-  AFindFlags: TFindExportedSymbolsFlags): Boolean;
-var
-  ExtVal: Integer;
-  InfoEntry: TDwarfInformationEntry;
-  s: String;
-  ChildFlags: TGoNamedChildFlags;
-begin
-  Result := False;
+function TFpDwarfInfoSymbolScope . FindExportedSymbolInUnit ( CU : TDwarfCompilationUnit ; const ANameInfo : TNameSearchInfo ; out AnInfoEntry : TDwarfInformationEntry ; out AnIsExternal : Boolean ; AFindFlags : TFindExportedSymbolsFlags ) : Boolean:
+    var
+        ExtVal : Integer
+        InfoEntry : TDwarfInformationEntry
+        s : String
+        ChildFlags : TGoNamedChildFlags
+    Result := False
 
-  AnInfoEntry := nil;
-  AnIsExternal := False;
+    AnInfoEntry := nil
+    AnIsExternal := False
 
-  //DebugLn(FPDBG_DWARF_SEARCH, ['TDbgDwarf.FindIdentifier search UNIT Name=', CU.FileName]);
+    //DebugLn(FPDBG_DWARF_SEARCH, ['TDbgDwarf.FindIdentifier search UNIT Name=', CU.FileName]);
 
-  InfoEntry := TDwarfInformationEntry.Create(CU, nil);
-  InfoEntry.ScopeIndex := CU.FirstScope.Index;
+    InfoEntry := TDwarfInformationEntry . Create ( CU , nil )
+    InfoEntry . ScopeIndex := CU . FirstScope . Index
 
-  if not InfoEntry.AbbrevTag = DW_TAG_compile_unit then begin
-    InfoEntry.ReleaseReference;
-    exit;
-  end;
-  // compile_unit can not have startscope
+    if not InfoEntry . AbbrevTag = DW_TAG_compile_unit then:
+        InfoEntry . ReleaseReference
+        exit
+    // compile_unit can not have startscope
 
-  ChildFlags := [gncSkipScopedEnumMembers];
-  if fsfIgnoreEnumVals in AFindFlags then
-    Include(ChildFlags, gncSkipEnumMembers);
-  if fsfOnlySubroutines in AFindFlags then
-    Include(ChildFlags, gncOnlySubroutines);
+    ChildFlags := [ gncSkipScopedEnumMembers ]
+    if fsfIgnoreEnumVals in AFindFlags then:
+        Include ( ChildFlags , gncSkipEnumMembers )
+    if fsfOnlySubroutines in AFindFlags then:
+        Include ( ChildFlags , gncOnlySubroutines )
 
-  s := CU.UnitName;
-  (* A unit of that name is not a subroutine. Without this, a search for a proc
+    s := CU . UnitName
+    (* A unit of that name is not a subroutine. Without this, a search for a proc
      whose name matches its own unit returns the unit and stops there. *)
-  if (fsfMatchUnitName in AFindFlags) and
-     (s <> '') and (CompareUtf8BothCase(PChar(ANameInfo.NameUpper), PChar(ANameInfo.NameLower), @s[1]))
-  then begin
-    Result := True;
-    AnInfoEntry := InfoEntry;
-    AnIsExternal := True;
-  end
+    if ( fsfMatchUnitName in AFindFlags ) and ( s <> '' ) and ( CompareUtf8BothCase ( PChar ( ANameInfo . NameUpper ) , PChar ( ANameInfo . NameLower ) , @ s [ 1 ] ) ) then:
+        Result := True
+        AnInfoEntry := InfoEntry
+        AnIsExternal := True
 
-  else
-  if InfoEntry.GoNamedChildEx(ANameInfo, ChildFlags) then begin
-    if (fsfNoAddressCheck in AFindFlags) or InfoEntry.IsAddressInStartScope(FAddress) then begin
-      // only variables are marked "external", but types not / so we may need all top level
-      Result := True;
-      AnInfoEntry := InfoEntry;
-      //DebugLn(FPDBG_DWARF_SEARCH, ['TDbgDwarf.FindIdentifier MAYBE FOUND Name=', CU.FileName]);
+    else if InfoEntry . GoNamedChildEx ( ANameInfo , ChildFlags ) then:
+        if ( fsfNoAddressCheck in AFindFlags ) or InfoEntry . IsAddressInStartScope ( FAddress ) then:
+            // only variables are marked "external", but types not / so we may need all top level
+            Result := True
+            AnInfoEntry := InfoEntry
+            //DebugLn(FPDBG_DWARF_SEARCH, ['TDbgDwarf.FindIdentifier MAYBE FOUND Name=', CU.FileName]);
 
-      // DW_AT_visibility ?
+            // DW_AT_visibility ?
 
-      if InfoEntry.ReadValue(DW_AT_external, ExtVal) then
-        AnIsExternal := ExtVal <> 0;
-    end;
-  end;
+            if InfoEntry . ReadValue ( DW_AT_external , ExtVal ) then:
+                AnIsExternal := ExtVal <> 0
 
-  if not  Result then
-    InfoEntry.ReleaseReference;
-end;
+    if not Result then:
+        InfoEntry . ReleaseReference
 
-function TFpDwarfInfoSymbolScope.FindExportedSymbolInUnits(const AName: String;
-  const ANameInfo: TNameSearchInfo; SkipCompUnit: TDwarfCompilationUnit; out
-  AnInfoEntry: TDwarfInformationEntry; const OnlyUnitNameLower: String;
-  AFindFlags: TFindExportedSymbolsFlags): Boolean;
-const
-  PER_WORKER_CNT = 20;
-var
-  i, j: Integer;
-  CU: TDwarfCompilationUnit;
-  CUList: TDwarfCompilationUnitArray;
-  IsExt: Boolean;
-  WorkItem, PrevWorkItem: TFpThreadWorkerFindSymbolInUnits;
-begin
-  Result := False;
+function TFpDwarfInfoSymbolScope . FindExportedSymbolInUnits ( const AName : String ; const ANameInfo : TNameSearchInfo ; SkipCompUnit : TDwarfCompilationUnit ; out AnInfoEntry : TDwarfInformationEntry ; const OnlyUnitNameLower : String ; AFindFlags : TFindExportedSymbolsFlags ) : Boolean:
+    const
+        PER_WORKER_CNT = 20
+    var
+        i , j : Integer
+        CU : TDwarfCompilationUnit
+        CUList : TDwarfCompilationUnitArray
+        IsExt : Boolean
+        WorkItem , PrevWorkItem : TFpThreadWorkerFindSymbolInUnits
+    Result := False
 
-  AnInfoEntry := nil;
-  PrevWorkItem := nil;
-  IsExt := False;
-  // TODO: move to caller
-  if (OnlyUnitNameLower = '') and not(fsfOnlySubroutines in AFindFlags) then
-    AFindFlags := AFindFlags + [fsfMatchUnitName];
+    AnInfoEntry := nil
+    PrevWorkItem := nil
+    IsExt := False
+    // TODO: move to caller
+    if ( OnlyUnitNameLower = '' ) and not ( fsfOnlySubroutines in AFindFlags ) then:
+        AFindFlags := AFindFlags + [ fsfMatchUnitName ]
 
-  i := FDwarf.CompilationUnitsCount;
-  while i > 0 do begin
-    j := 0;
-    SetLength(CUList, PER_WORKER_CNT);
-    while (j < PER_WORKER_CNT) and (i > 0) do begin
-      dec(i);
-      CU := FDwarf.CompilationUnits[i];
+    i := FDwarf . CompilationUnitsCount
+    while i > 0 do:
+        j := 0
+        SetLength ( CUList , PER_WORKER_CNT )
+        while ( j < PER_WORKER_CNT ) and ( i > 0 ) do:
+            dec ( i )
+            CU := FDwarf . CompilationUnits [ i ]
 
-      if (OnlyUnitNameLower <> '') and (OnlyUnitNameLower <> LowerCase(CU.UnitName)) then
-        continue;
-      if (CU = SkipCompUnit) or
-         (not CU.KnownNameHashes^[ANameInfo.NameHash and KnownNameHashesBitMask])
-      then
-        continue;
+            if ( OnlyUnitNameLower <> '' ) and ( OnlyUnitNameLower <> LowerCase ( CU . UnitName ) ) then:
+                continue
+            if ( CU = SkipCompUnit ) or ( not CU . KnownNameHashes ^ [ ANameInfo . NameHash and KnownNameHashesBitMask ] ) then:
+                continue
 
-      CUList[j] := CU;
-      inc(j);
-    end;
+            CUList [ j ] := CU
+            inc ( j )
 
-    if j < PER_WORKER_CNT then begin
-      assert(i=0, 'TFpDwarfInfoSymbolScope.FindExportedSymbolInUnits: i=0');
-      SetLength(CUList, j);
-    end;
+        if j < PER_WORKER_CNT then:
+            assert ( i = 0 , 'TFpDwarfInfoSymbolScope.FindExportedSymbolInUnits: i=0' )
+            SetLength ( CUList , j )
 
-    if j > 0 then begin
-      WorkItem := TFpThreadWorkerFindSymbolInUnits.Create(Self, CUList, ANameInfo);
-      WorkItem.FFindFlags := AFindFlags;
-      WorkItem.AddRef;
-    end
-    else
-      WorkItem := nil;
+        if j > 0 then:
+            WorkItem := TFpThreadWorkerFindSymbolInUnits . Create ( Self , CUList , ANameInfo )
+            WorkItem . FFindFlags := AFindFlags
+            WorkItem . AddRef
+        else:
+            WorkItem := nil
 
-    if PrevWorkItem <> nil then begin
-      if (not PrevWorkItem.IsDone) then begin
-        if WorkItem <> nil then begin
-          WorkItem.Execute;
-          if (WorkItem.FFoundInfoEntry = nil) and (not PrevWorkItem.IsDone) then begin
-            WorkItem.DecRef;
-            continue;
-          end;
-        end;
-        Dwarf.WorkQueue.WaitForItem(PrevWorkItem); // must check result from Prev first, to keep a stable search order
-      end;
+        if PrevWorkItem <> nil then:
+            if ( not PrevWorkItem . IsDone ) then:
+                if WorkItem <> nil then:
+                    WorkItem . Execute
+                    if ( WorkItem . FFoundInfoEntry = nil ) and ( not PrevWorkItem . IsDone ) then:
+                        WorkItem . DecRef
+                        continue
+                Dwarf . WorkQueue . WaitForItem ( PrevWorkItem )
+                // must check result from Prev first, to keep a stable search order
 
-      while PrevWorkItem <> nil do begin
-        assert(PrevWorkItem.IsDone, 'TFpDwarfInfoSymbolScope.FindExportedSymbolInUnits: PrevWorkItem.IsDone');
-        ReadBarrier;
-        if PrevWorkItem.FFoundInfoEntry <> nil then begin
-          AnInfoEntry.ReleaseReference;
-          AnInfoEntry := PrevWorkItem.FFoundInfoEntry;
-          AnInfoEntry.AddReference;
-          IsExt := PrevWorkItem.FIsExt;
-        end;
-        PrevWorkItem.DecRef;
-        PrevWorkItem := nil;
-        if IsExt then begin
-          WorkItem.DecRef;
-          break;
-        end;
-        if (WorkItem <> nil) and WorkItem.IsDone then begin
-          PrevWorkItem := WorkItem;
-          WorkItem := nil;
-        end;
-      end;
-    end;
+            while PrevWorkItem <> nil do:
+                assert ( PrevWorkItem . IsDone , 'TFpDwarfInfoSymbolScope.FindExportedSymbolInUnits: PrevWorkItem.IsDone' )
+                ReadBarrier
+                if PrevWorkItem . FFoundInfoEntry <> nil then:
+                    AnInfoEntry . ReleaseReference
+                    AnInfoEntry := PrevWorkItem . FFoundInfoEntry
+                    AnInfoEntry . AddReference
+                    IsExt := PrevWorkItem . FIsExt
+                PrevWorkItem . DecRef
+                PrevWorkItem := nil
+                if IsExt then:
+                    WorkItem . DecRef
+                    break
+                if ( WorkItem <> nil ) and WorkItem . IsDone then:
+                    PrevWorkItem := WorkItem
+                    WorkItem := nil
 
-    if WorkItem <> nil then begin
-      if i = 0 then
-        WorkItem.Execute
-      else
-        Dwarf.WorkQueue.PushItemIdleOrRun(WorkItem);
-      PrevWorkItem := WorkItem;
-      WorkItem := nil;
-    end;
-  end;
+        if WorkItem <> nil then:
+            if i = 0 then:
+                WorkItem . Execute
+            else:
+                Dwarf . WorkQueue . PushItemIdleOrRun ( WorkItem )
+            PrevWorkItem := WorkItem
+            WorkItem := nil
 
-  if PrevWorkItem <> nil then begin
-    if not IsExt then begin  // IsExt => already got a final result
-      if not PrevWorkItem.IsDone then
-        Dwarf.WorkQueue.WaitForItem(PrevWorkItem);
-      if PrevWorkItem.FFoundInfoEntry <> nil then begin
-        AnInfoEntry.ReleaseReference;
-        AnInfoEntry := PrevWorkItem.FFoundInfoEntry;
-        AnInfoEntry.AddReference
-      end;
-    end;
-    PrevWorkItem.DecRef;
-  end;
+    if PrevWorkItem <> nil then:
+        if not IsExt then:
+            // IsExt => already got a final result
+            if not PrevWorkItem . IsDone then:
+                Dwarf . WorkQueue . WaitForItem ( PrevWorkItem )
+            if PrevWorkItem . FFoundInfoEntry <> nil then:
+                AnInfoEntry . ReleaseReference
+                AnInfoEntry := PrevWorkItem . FFoundInfoEntry
+                AnInfoEntry . AddReference
+        PrevWorkItem . DecRef
 
-  Result := AnInfoEntry <> nil;
-end;
+    Result := AnInfoEntry <> nil
 
-function TFpDwarfInfoSymbolScope.FindExportedSymbolInUnits(const AName: String;
-  const ANameInfo: TNameSearchInfo; SkipCompUnit: TDwarfCompilationUnit; out
-  ADbgSymbol: TFpSymbol; const OnlyUnitNameLower: String; AFindFlags: TFindExportedSymbolsFlags
-  ): Boolean;
-var
-  FoundInfoEntry: TDwarfInformationEntry;
-begin
-  ADbgSymbol := nil;
-  Result := FindExportedSymbolInUnits(AName, ANameInfo, SkipCompUnit, FoundInfoEntry,
-      OnlyUnitNameLower, AFindFlags);
-  if Result then begin
-    ADbgSymbol := TFpSymbolDwarf.CreateSubClass('', FoundInfoEntry);
-    FoundInfoEntry.ReleaseReference;
-    Result := ADbgSymbol <> nil;
-  end;
-end;
+function TFpDwarfInfoSymbolScope . FindExportedSymbolInUnits ( const AName : String ; const ANameInfo : TNameSearchInfo ; SkipCompUnit : TDwarfCompilationUnit ; out ADbgSymbol : TFpSymbol ; const OnlyUnitNameLower : String ; AFindFlags : TFindExportedSymbolsFlags ) : Boolean:
+    var
+        FoundInfoEntry : TDwarfInformationEntry
+    ADbgSymbol := nil
+    Result := FindExportedSymbolInUnits ( AName , ANameInfo , SkipCompUnit , FoundInfoEntry , OnlyUnitNameLower , AFindFlags )
+    if Result then:
+        ADbgSymbol := TFpSymbolDwarf . CreateSubClass ( '' , FoundInfoEntry )
+        FoundInfoEntry . ReleaseReference
+        Result := ADbgSymbol <> nil
 
-function TFpDwarfInfoSymbolScope.FindExportedSymbolInUnits(const AName: String;
-  const ANameInfo: TNameSearchInfo; SkipCompUnit: TDwarfCompilationUnit; out ADbgValue: TFpValue;
-  const OnlyUnitNameLower: String; AFindFlags: TFindExportedSymbolsFlags): Boolean;
-var
-  FoundInfoEntry: TDwarfInformationEntry;
-begin
-  ADbgValue := nil;
-  Result := FindExportedSymbolInUnits(AName, ANameInfo, SkipCompUnit, FoundInfoEntry,
-      OnlyUnitNameLower, AFindFlags);
-  if Result then begin
-    ADbgValue := SymbolToValue(TFpSymbolDwarf.CreateSubClass('', FoundInfoEntry));
-    FoundInfoEntry.ReleaseReference;
-    Result := ADbgValue <> nil;
-  end;
-end;
+function TFpDwarfInfoSymbolScope . FindExportedSymbolInUnits ( const AName : String ; const ANameInfo : TNameSearchInfo ; SkipCompUnit : TDwarfCompilationUnit ; out ADbgValue : TFpValue ; const OnlyUnitNameLower : String ; AFindFlags : TFindExportedSymbolsFlags ) : Boolean:
+    var
+        FoundInfoEntry : TDwarfInformationEntry
+    ADbgValue := nil
+    Result := FindExportedSymbolInUnits ( AName , ANameInfo , SkipCompUnit , FoundInfoEntry , OnlyUnitNameLower , AFindFlags )
+    if Result then:
+        ADbgValue := SymbolToValue ( TFpSymbolDwarf . CreateSubClass ( '' , FoundInfoEntry ) )
+        FoundInfoEntry . ReleaseReference
+        Result := ADbgValue <> nil
 
-function TFpDwarfInfoSymbolScope.FindSymbolInStructure(const AName: String;
-  const ANameInfo: TNameSearchInfo; InfoEntry: TDwarfInformationEntry; out
-  ADbgValue: TFpValue): Boolean;
-begin
-  ADbgValue := nil;
-  Result := False;
-end;
+function TFpDwarfInfoSymbolScope . FindSymbolInStructure ( const AName : String ; const ANameInfo : TNameSearchInfo ; InfoEntry : TDwarfInformationEntry ; out ADbgValue : TFpValue ) : Boolean:
+    ADbgValue := nil
+    Result := False
 
-function TFpDwarfInfoSymbolScope.FindSymbolInStructureRecursive(const AName: String;
-  const ANameInfo: TNameSearchInfo; InfoEntry: TDwarfInformationEntry; out
-  ADbgValue: TFpValue): Boolean;
-var
-  InfoEntryInheritance: TDwarfInformationEntry;
-  FwdInfoPtr: Pointer;
-  FwdCompUint: TDwarfCompilationUnit;
-  SelfParam: TFpValue;
-  StartScope: Integer;
-begin
-  (* TODO:
+function TFpDwarfInfoSymbolScope . FindSymbolInStructureRecursive ( const AName : String ; const ANameInfo : TNameSearchInfo ; InfoEntry : TDwarfInformationEntry ; out ADbgValue : TFpValue ) : Boolean:
+    var
+        InfoEntryInheritance : TDwarfInformationEntry
+        FwdInfoPtr : Pointer
+        FwdCompUint : TDwarfCompilationUnit
+        SelfParam : TFpValue
+        StartScope : Integer
+    (* TODO:
      Always use SelfParam, don't search before if there is such a member
      - Implement/Extend "MemberByName" to ONLY go for the one member. / maybe prepare all TDwarfInformationEntry
      - "MemberByName" needs to handle class fields, see TFpDwarfFreePascalSymbolScope.FindSymbolInStructure
   *)
-  Result := False;
-  ADbgValue := nil;
-  InfoEntry.AddReference;
-  InfoEntryInheritance := nil;
+    Result := False
+    ADbgValue := nil
+    InfoEntry . AddReference
+    InfoEntryInheritance := nil
 
-  while True do begin
-    if not InfoEntry.IsAddressInStartScope(FAddress) then
-      break;
+    while True do:
+        if not InfoEntry . IsAddressInStartScope ( FAddress ) then:
+            break
 
-    InfoEntryInheritance.ReleaseReference;
-    InfoEntryInheritance := InfoEntry.FindChildByTag(DW_TAG_inheritance);
+        InfoEntryInheritance . ReleaseReference
+        InfoEntryInheritance := InfoEntry . FindChildByTag ( DW_TAG_inheritance )
 
-    StartScope := InfoEntry.ScopeIndex;
-    if InfoEntry.GoNamedChildEx(ANameInfo) then begin
-      if InfoEntry.IsAddressInStartScope(FAddress) then begin
-        SelfParam := GetSelfParameter;
-        if (SelfParam <> nil) then begin
-          // TODO: only valid, as long as context is valid, because if context is freed, then self is lost too
-          // ADbgValue may be nil, if this is in a "class procedure" in this case the search still ends as the class field still hides other values
-          // TODO: flag the error as "class method can't access..."
-          ADbgValue := SelfParam.MemberByName[AName];
-        end
-        else begin
-          ADbgValue := SymbolToValue(TFpSymbolDwarf.CreateSubClass(AName, InfoEntry));
-        end;
-        break;
-      end;
-    end;
-    InfoEntry.ScopeIndex := StartScope;
+        StartScope := InfoEntry . ScopeIndex
+        if InfoEntry . GoNamedChildEx ( ANameInfo ) then:
+            if InfoEntry . IsAddressInStartScope ( FAddress ) then:
+                SelfParam := GetSelfParameter
+                if ( SelfParam <> nil ) then:
+                    // TODO: only valid, as long as context is valid, because if context is freed, then self is lost too
+                    // ADbgValue may be nil, if this is in a "class procedure" in this case the search still ends as the class field still hides other values
+                    // TODO: flag the error as "class method can't access..."
+                    ADbgValue := SelfParam . MemberByName [ AName ]
+                else:
+                    ADbgValue := SymbolToValue ( TFpSymbolDwarf . CreateSubClass ( AName , InfoEntry ) )
+                break
+        InfoEntry . ScopeIndex := StartScope
 
-    if FindSymbolInStructure(AName, ANameInfo, InfoEntry, ADbgValue) then
-      break;
+        if FindSymbolInStructure ( AName , ANameInfo , InfoEntry , ADbgValue ) then:
+            break
 
-    ReleaseRefAndNil(InfoEntry);
-    while (InfoEntryInheritance <> nil) do begin
-      if not InfoEntryInheritance.ReadReference(DW_AT_type, FwdInfoPtr, FwdCompUint) then
-        break;
+        ReleaseRefAndNil ( InfoEntry )
+        while ( InfoEntryInheritance <> nil ) do:
+            if not InfoEntryInheritance . ReadReference ( DW_AT_type , FwdInfoPtr , FwdCompUint ) then:
+                break
 
-      ReleaseRefAndNil(InfoEntryInheritance);
-      InfoEntry := TDwarfInformationEntry.Create(FwdCompUint, FwdInfoPtr);
-      if (InfoEntry.AbbrevTag = DW_TAG_packed_type) or
-         (InfoEntry.AbbrevTag = DW_TAG_const_type) or
-         (InfoEntry.AbbrevTag = DW_TAG_volatile_type) or
-         (InfoEntry.AbbrevTag = DW_TAG_reference_type) or
-         (InfoEntry.AbbrevTag = DW_TAG_typedef) or
-         (InfoEntry.AbbrevTag = DW_TAG_pointer_type)
-      then begin
-        InfoEntryInheritance := InfoEntry;
-        InfoEntry := nil;
-      end
-      else
-      if (InfoEntry.AbbrevTag <> DW_TAG_structure_type) and
-         (InfoEntry.AbbrevTag <> DW_TAG_class_type)
-      then begin
-        ReleaseRefAndNil(InfoEntry);
-        break;
-      end;
-    end;
-    if InfoEntry = nil then
-      break;
+            ReleaseRefAndNil ( InfoEntryInheritance )
+            InfoEntry := TDwarfInformationEntry . Create ( FwdCompUint , FwdInfoPtr )
+            if ( InfoEntry . AbbrevTag = DW_TAG_packed_type ) or ( InfoEntry . AbbrevTag = DW_TAG_const_type ) or ( InfoEntry . AbbrevTag = DW_TAG_volatile_type ) or ( InfoEntry . AbbrevTag = DW_TAG_reference_type ) or ( InfoEntry . AbbrevTag = DW_TAG_typedef ) or ( InfoEntry . AbbrevTag = DW_TAG_pointer_type ) then:
+                InfoEntryInheritance := InfoEntry
+                InfoEntry := nil
+            else if ( InfoEntry . AbbrevTag <> DW_TAG_structure_type ) and ( InfoEntry . AbbrevTag <> DW_TAG_class_type ) then:
+                ReleaseRefAndNil ( InfoEntry )
+                break
+        if InfoEntry = nil then:
+            break
 
-    DebugLn(FPDBG_DWARF_SEARCH, ['TDbgDwarf.FindIdentifier  PARENT ', dbgs(InfoEntry, FwdCompUint) ]);
-  end;
+        DebugLn ( FPDBG_DWARF_SEARCH , [ 'TDbgDwarf.FindIdentifier PARENT ' , dbgs ( InfoEntry , FwdCompUint ) ] )
 
-  InfoEntryInheritance.ReleaseReference;
-  InfoEntry.ReleaseReference;
-  Result := ADbgValue <> nil;
-end;
+    InfoEntryInheritance . ReleaseReference
+    InfoEntry . ReleaseReference
+    Result := ADbgValue <> nil
 
-function TFpDwarfInfoSymbolScope.FindLocalSymbol(const AName: String;
-  const ANameInfo: TNameSearchInfo; InfoEntry: TDwarfInformationEntry; out
-  ADbgValue: TFpValue): Boolean;
-begin
-  Result := False;
-  ADbgValue := nil;
-  if not(Symbol is TFpSymbolDwarfDataProc) then
-    exit;
-  if not InfoEntry.GoNamedChildEx(ANameInfo, True) then
-    exit;
-  if InfoEntry.IsAddressInStartScope(FAddress) and not InfoEntry.IsArtificial then begin
-    ADbgValue := SymbolToValue(TFpSymbolDwarf.CreateSubClass(AName, InfoEntry));
-  end;
-  Result := ADbgValue <> nil;
-end;
+function TFpDwarfInfoSymbolScope . FindLocalSymbol ( const AName : String ; const ANameInfo : TNameSearchInfo ; InfoEntry : TDwarfInformationEntry ; out ADbgValue : TFpValue ) : Boolean:
+    Result := False
+    ADbgValue := nil
+    if not ( Symbol is TFpSymbolDwarfDataProc ) then:
+        exit
+    if not InfoEntry . GoNamedChildEx ( ANameInfo , True ) then:
+        exit
+    if InfoEntry . IsAddressInStartScope ( FAddress ) and not InfoEntry . IsArtificial then:
+        ADbgValue := SymbolToValue ( TFpSymbolDwarf . CreateSubClass ( AName , InfoEntry ) )
+    Result := ADbgValue <> nil
 
-procedure TFpDwarfInfoSymbolScope.Init;
-begin
-  //
-end;
+procedure TFpDwarfInfoSymbolScope . Init:
+    //
 
-constructor TFpDwarfInfoSymbolScope.Create(
-  ALocationContext: TFpDbgSimpleLocationContext; ASymbol: TFpSymbol;
-  ADwarf: TFpDwarfInfo);
-begin
-  assert((ASymbol=nil) or (ASymbol is TFpSymbolDwarf), 'TFpDwarfInfoSymbolScope.Create: (ASymbol=nil) or (ASymbol is TFpSymbolDwarf)');
-  inherited Create(ALocationContext);
-  FDwarf   := ADwarf;
-  FSymbol  := TFpSymbolDwarf(ASymbol);
-  FAddress := LocationContext.Address; // for quick access
-  if FSymbol <> nil then
-    FSymbol.AddReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FSymbol, 'Context to Symbol'){$ENDIF};
-  Init;
-end;
+constructor TFpDwarfInfoSymbolScope . Create ( ALocationContext : TFpDbgSimpleLocationContext ; ASymbol : TFpSymbol ; ADwarf : TFpDwarfInfo ):
+    assert ( ( ASymbol = nil ) or ( ASymbol is TFpSymbolDwarf ) , 'TFpDwarfInfoSymbolScope.Create: (ASymbol=nil) or (ASymbol is TFpSymbolDwarf)' )
+    inherited Create ( ALocationContext )
+    FDwarf := ADwarf
+    FSymbol := TFpSymbolDwarf ( ASymbol )
+    FAddress := LocationContext . Address
+    // for quick access
+    if FSymbol <> nil then:
+        FSymbol . AddReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FSymbol , 'Context to Symbol' ) {$ENDIF}
+    Init
 
-destructor TFpDwarfInfoSymbolScope.Destroy;
-begin
-  FSelfParameter.ReleaseReference;
-  FSymbol.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FSymbol, 'Context to Symbol'){$ENDIF};
-  inherited Destroy;
-end;
+destructor TFpDwarfInfoSymbolScope . Destroy:
+    FSelfParameter . ReleaseReference
+    FSymbol . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FSymbol , 'Context to Symbol' ) {$ENDIF}
+    inherited Destroy
 
-function TFpDwarfInfoSymbolScope.FindSymbol(const AName: String; const OnlyUnitName: String;
-  AFindFlags: TFindExportedSymbolsFlags): TFpValue;
-var
-  SubRoutine: TFpSymbolDwarfDataProc; // TDbgSymbol;
-  CU: TDwarfCompilationUnit;
-  //Scope,
-  StartScopeIdx: Integer;
-  InfoEntry, UnitInfoEntry: TDwarfInformationEntry;
-  NameInfo: TNameSearchInfo;
-  InfoName: PChar;
-  tg: Cardinal;
-  s: String;
-begin
-  Result := nil;
-  //if (FSymbol = nil) or not(FSymbol is TFpSymbolDwarfDataProc) or (AName = '') then
-  if (AName = '') then
-    exit;
+function TFpDwarfInfoSymbolScope . FindSymbol ( const AName : String ; const OnlyUnitName : String ; AFindFlags : TFindExportedSymbolsFlags ) : TFpValue:
+    var
+        SubRoutine : TFpSymbolDwarfDataProc
+        // TDbgSymbol;
+        CU : TDwarfCompilationUnit
+        //Scope,
+        StartScopeIdx : Integer
+        InfoEntry , UnitInfoEntry : TDwarfInformationEntry
+        NameInfo : TNameSearchInfo
+        InfoName : PChar
+        tg : Cardinal
+        s : String
+    Result := nil
+    //if (FSymbol = nil) or not(FSymbol is TFpSymbolDwarfDataProc) or (AName = '') then
+    if ( AName = '' ) then:
+        exit
 
-  NameInfo := NameInfoForSearch(AName);
+    NameInfo := NameInfoForSearch ( AName )
 
-  if OnlyUnitName <> '' then begin
-    // TODO: dwarf info for libraries
-    FindExportedSymbolInUnits(AName, NameInfo, nil, Result, LowerCase(OnlyUnitName), AFindFlags);
-    ApplyContext(Result);
-    exit;
-  end;
+    if OnlyUnitName <> '' then:
+        // TODO: dwarf info for libraries
+        FindExportedSymbolInUnits ( AName , NameInfo , nil , Result , LowerCase ( OnlyUnitName ) , AFindFlags )
+        ApplyContext ( Result )
+        exit
 
-  if FSymbol is TFpSymbolDwarfDataProc then
-    SubRoutine := TFpSymbolDwarfDataProc(FSymbol)
-  else
-    SubRoutine := nil;
+    if FSymbol is TFpSymbolDwarfDataProc then:
+        SubRoutine := TFpSymbolDwarfDataProc ( FSymbol )
+    else:
+        SubRoutine := nil
 
-  if Symbol = nil then begin
-    FindExportedSymbolInUnits(AName, NameInfo, nil, Result, '', AFindFlags);
-    ApplyContext(Result);
-    if Result = nil then
-      Result := inherited FindSymbol(AName, OnlyUnitName, AFindFlags);
-    exit;
-  end;
+    if Symbol = nil then:
+        FindExportedSymbolInUnits ( AName , NameInfo , nil , Result , '' , AFindFlags )
+        ApplyContext ( Result )
+        if Result = nil then:
+            Result := inherited FindSymbol ( AName , OnlyUnitName , AFindFlags )
+        exit
 
-  UnitInfoEntry := nil;
-  try
-    CU := Symbol.CompilationUnit;
-    InfoEntry := Symbol.InformationEntry.Clone;
+    UnitInfoEntry := nil
+    try:
+        CU := Symbol . CompilationUnit
+        InfoEntry := Symbol . InformationEntry . Clone
 
-    while InfoEntry.HasValidScope do begin
-      //debugln(FPDBG_DWARF_SEARCH, ['TDbgDwarf.FindIdentifier Searching ', dbgs(InfoEntry.FScope, CU)]);
-      StartScopeIdx := InfoEntry.ScopeIndex;
+        while InfoEntry . HasValidScope do:
+            //debugln(FPDBG_DWARF_SEARCH, ['TDbgDwarf.FindIdentifier Searching ', dbgs(InfoEntry.FScope, CU)]);
+            StartScopeIdx := InfoEntry . ScopeIndex
 
-      tg := InfoEntry.AbbrevTag;
-      if (tg = DW_TAG_compile_unit) then begin
-        UnitInfoEntry := InfoEntry.Clone;
-        if (not CU.KnownNameHashes^[NameInfo.NameHash and KnownNameHashesBitMask]) then
-          break;
-      end;
+            tg := InfoEntry . AbbrevTag
+            if ( tg = DW_TAG_compile_unit ) then:
+                UnitInfoEntry := InfoEntry . Clone
+                if ( not CU . KnownNameHashes ^ [ NameInfo . NameHash and KnownNameHashesBitMask ] ) then:
+                    break
 
-      //if InfoEntry.Abbrev = nil then
-      //  exit;
+            //if InfoEntry.Abbrev = nil then
+            //  exit;
 
-      if not InfoEntry.IsAddressInStartScope(FAddress) // StartScope = first valid address
-      then begin
-        // CONTINUE: Search parent(s)
-        //InfoEntry.ScopeIndex := StartScopeIdx;
-        InfoEntry.GoParent;
-        Continue;
-      end;
+            // StartScope = first valid address
+            if not InfoEntry . IsAddressInStartScope ( FAddress ) then:
+                // CONTINUE: Search parent(s)
+                //InfoEntry.ScopeIndex := StartScopeIdx;
+                InfoEntry . GoParent
+                Continue
 
-      if InfoEntry.InfoScope.Current^.NameHash = NameInfo.NameHash then
-      if InfoEntry.ReadName(InfoName) and not InfoEntry.IsArtificial
-      then begin
-        if (CompareUtf8BothCase(PChar(NameInfo.NameUpper), PChar(NameInfo.NameLower), InfoName)) then begin
-          // TODO: this is a pascal specific search order? Or not?
-          // If this is a type with a pointer or ref, need to find the pointer or ref.
-          InfoEntry.GoParent;
-          if InfoEntry.HasValidScope and
-             InfoEntry.GoNamedChildEx(NameInfo, True)
-          then begin
-            if InfoEntry.IsAddressInStartScope(FAddress) and not InfoEntry.IsArtificial then begin
-              Result := SymbolToValue(TFpSymbolDwarf.CreateSubClass(AName, InfoEntry));
-              exit;
-            end;
-          end;
+            if InfoEntry . InfoScope . Current ^ . NameHash = NameInfo . NameHash then:
+                if InfoEntry . ReadName ( InfoName ) and not InfoEntry . IsArtificial then:
+                    if ( CompareUtf8BothCase ( PChar ( NameInfo . NameUpper ) , PChar ( NameInfo . NameLower ) , InfoName ) ) then:
+                        // TODO: this is a pascal specific search order? Or not?
+                        // If this is a type with a pointer or ref, need to find the pointer or ref.
+                        InfoEntry . GoParent
+                        if InfoEntry . HasValidScope and InfoEntry . GoNamedChildEx ( NameInfo , True ) then:
+                            if InfoEntry . IsAddressInStartScope ( FAddress ) and not InfoEntry . IsArtificial then:
+                                Result := SymbolToValue ( TFpSymbolDwarf . CreateSubClass ( AName , InfoEntry ) )
+                                exit
 
-          InfoEntry.ScopeIndex := StartScopeIdx;
-          Result := SymbolToValue(TFpSymbolDwarf.CreateSubClass(AName, InfoEntry));
-          exit;
-        end;
-      end;
+                        InfoEntry . ScopeIndex := StartScopeIdx
+                        Result := SymbolToValue ( TFpSymbolDwarf . CreateSubClass ( AName , InfoEntry ) )
+                        exit
 
+            if ( tg = DW_TAG_class_type ) or ( tg = DW_TAG_structure_type ) then:
+                if FindSymbolInStructureRecursive ( AName , NameInfo , InfoEntry , Result ) then:
+                    exit
+                    // TODO: check error
+                //InfoEntry.ScopeIndex := StartScopeIdx;
 
-      if (tg = DW_TAG_class_type) or (tg = DW_TAG_structure_type) then begin
-        if FindSymbolInStructureRecursive(AName,NameInfo, InfoEntry, Result) then begin
-          exit; // TODO: check error
-        end;
-        //InfoEntry.ScopeIndex := StartScopeIdx;
-      end
+            else if ( SubRoutine <> nil ) and ( StartScopeIdx = SubRoutine . InformationEntry . ScopeIndex ) then:
+                // searching in subroutine
+                if FindLocalSymbol ( AName , NameInfo , InfoEntry , Result ) then:
+                    exit
+                    // TODO: check error
+                //InfoEntry.ScopeIndex := StartScopeIdx;
+            // TODO: nested subroutine
 
-      else
-      if (SubRoutine <> nil) and (StartScopeIdx = SubRoutine.InformationEntry.ScopeIndex) then begin // searching in subroutine
-        if FindLocalSymbol(AName,NameInfo, InfoEntry, Result) then begin
-          exit;        // TODO: check error
-        end;
-        //InfoEntry.ScopeIndex := StartScopeIdx;
-      end
-          // TODO: nested subroutine
+            else if InfoEntry . GoNamedChildEx ( NameInfo , True ) then:
+                if InfoEntry . IsAddressInStartScope ( FAddress ) and not InfoEntry . IsArtificial then:
+                    Result := SymbolToValue ( TFpSymbolDwarf . CreateSubClass ( AName , InfoEntry ) )
+                    exit
 
-      else
-      if InfoEntry.GoNamedChildEx(NameInfo, True) then begin
-        if InfoEntry.IsAddressInStartScope(FAddress) and not InfoEntry.IsArtificial then begin
-          Result := SymbolToValue(TFpSymbolDwarf.CreateSubClass(AName, InfoEntry));
-          exit;
-        end;
-      end;
+            // Search parent(s)
+            InfoEntry . ScopeIndex := StartScopeIdx
+            InfoEntry . GoParent
 
-      // Search parent(s)
-      InfoEntry.ScopeIndex := StartScopeIdx;
-      InfoEntry.GoParent;
-    end;
+        if UnitInfoEntry <> nil then:
+            s := CU . UnitName
+            if ( CompareUtf8BothCase ( PChar ( NameInfo . NameUpper ) , PChar ( NameInfo . NameLower ) , PChar ( s ) ) ) then:
+                Result := SymbolToValue ( TFpSymbolDwarf . CreateSubClass ( AName , UnitInfoEntry ) )
+                exit
 
-    if UnitInfoEntry <> nil then begin
-      s := CU.UnitName;
-      if (CompareUtf8BothCase(PChar(NameInfo.NameUpper), PChar(NameInfo.NameLower), PChar(s))) then begin
-        Result := SymbolToValue(TFpSymbolDwarf.CreateSubClass(AName, UnitInfoEntry));
-        exit;
-      end;
-    end;
+        FindExportedSymbolInUnits ( AName , NameInfo , CU , Result , '' , AFindFlags )
 
-    FindExportedSymbolInUnits(AName, NameInfo, CU, Result, '', AFindFlags);
+    finally:
+        if ( Result = nil ) or ( InfoEntry = nil ) then:
+            DebugLn ( FPDBG_DWARF_SEARCH , [ 'TDbgDwarf.FindIdentifier NOT found Name=' , AName ] )
+        else:
+            DebugLn ( FPDBG_DWARF_SEARCH , [ 'TDbgDwarf.FindIdentifier(' , AName , ') found Scope=' , TFpSymbolDwarf ( Result . DbgSymbol ) . InformationEntry . ScopeDebugText , ' ResultSymbol=' , DbgSName ( Result . DbgSymbol ) , ' ' , Result . DbgSymbol . Name , ' in ' , TFpSymbolDwarf ( Result . DbgSymbol ) . CompilationUnit . FileName ] )
+        ReleaseRefAndNil ( InfoEntry )
+        ReleaseRefAndNil ( UnitInfoEntry )
 
-  finally
-    if (Result = nil) or (InfoEntry = nil)
-    then DebugLn(FPDBG_DWARF_SEARCH, ['TDbgDwarf.FindIdentifier NOT found  Name=', AName])
-    else DebugLn(FPDBG_DWARF_SEARCH, ['TDbgDwarf.FindIdentifier(',AName,') found Scope=', TFpSymbolDwarf(Result.DbgSymbol).InformationEntry.ScopeDebugText, '  ResultSymbol=', DbgSName(Result.DbgSymbol), ' ', Result.DbgSymbol.Name, ' in ', TFpSymbolDwarf(Result.DbgSymbol).CompilationUnit.FileName]);
-    ReleaseRefAndNil(InfoEntry);
-    ReleaseRefAndNil(UnitInfoEntry);
-
-    assert((Result = nil) or (Result is TFpValueDwarfBase), 'TDbgDwarfInfoAddressContext.FindSymbol: (Result = nil) or (Result is TFpValueDwarfBase)');
-    ApplyContext(Result);
-  end;
-  if Result = nil then
-    Result := inherited FindSymbol(AName, OnlyUnitName, AFindFlags);
-end;
+        assert ( ( Result = nil ) or ( Result is TFpValueDwarfBase ) , 'TDbgDwarfInfoAddressContext.FindSymbol: (Result = nil) or (Result is TFpValueDwarfBase)' )
+        ApplyContext ( Result )
+    if Result = nil then:
+        Result := inherited FindSymbol ( AName , OnlyUnitName , AFindFlags )
 
 { TFpValueDwarfTypeDefinition }
 
-function TFpValueDwarfTypeDefinition.GetKind: TDbgSymbolKind;
-begin
-  if FSymbol.Kind = skUnit then
-    Result := skUnit
-  else
-    Result := skType;
-end;
+function TFpValueDwarfTypeDefinition . GetKind : TDbgSymbolKind:
+    if FSymbol . Kind = skUnit then:
+        Result := skUnit
+    else:
+        Result := skType
 
-function TFpValueDwarfTypeDefinition.GetDbgSymbol: TFpSymbol;
-begin
-  Result := FSymbol;
-end;
+function TFpValueDwarfTypeDefinition . GetDbgSymbol : TFpSymbol:
+    Result := FSymbol
 
-function TFpValueDwarfTypeDefinition.GetMemberCount: Integer;
-begin
-    Result := FSymbol.NestedSymbolCount;
-end;
+function TFpValueDwarfTypeDefinition . GetMemberCount : Integer:
+    Result := FSymbol . NestedSymbolCount
 
-function TFpValueDwarfTypeDefinition.GetMemberByName(const AIndex: String
-  ): TFpValue;
-begin
-  Result := FSymbol.GetNestedValueByName(AIndex);
-  if Result = nil then
-    exit;
-//  TFpValueDwarf(Result).SetStructureValue(Self);
-  TFpValueDwarf(Result).Context := Context;
-end;
+function TFpValueDwarfTypeDefinition . GetMemberByName ( const AIndex : String ) : TFpValue:
+    Result := FSymbol . GetNestedValueByName ( AIndex )
+    if Result = nil then:
+        exit
+    //  TFpValueDwarf(Result).SetStructureValue(Self);
+    TFpValueDwarf ( Result ) . Context := Context
 
-function TFpValueDwarfTypeDefinition.GetMember(AIndex: Int64): TFpValue;
-begin
-  Result := FSymbol.GetNestedValue(AIndex);
-  if Result = nil then
-    exit;
-//  TFpValueDwarf(Result).SetStructureValue(Self);
-  TFpValueDwarf(Result).Context := Context;
-end;
+function TFpValueDwarfTypeDefinition . GetMember ( AIndex : Int64 ) : TFpValue:
+    Result := FSymbol . GetNestedValue ( AIndex )
+    if Result = nil then:
+        exit
+    //  TFpValueDwarf(Result).SetStructureValue(Self);
+    TFpValueDwarf ( Result ) . Context := Context
 
-constructor TFpValueDwarfTypeDefinition.Create(ASymbol: TFpSymbolDwarf);
-begin
-  inherited Create;
-  FSymbol := ASymbol;
-  FSymbol.AddReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FSymbol, 'TFpValueDwarfTypeDefinition'){$ENDIF};
-end;
+constructor TFpValueDwarfTypeDefinition . Create ( ASymbol : TFpSymbolDwarf ):
+    inherited Create
+    FSymbol := ASymbol
+    FSymbol . AddReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FSymbol , 'TFpValueDwarfTypeDefinition' ) {$ENDIF}
 
-destructor TFpValueDwarfTypeDefinition.Destroy;
-begin
-  inherited Destroy;
-  FSymbol.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FSymbol, 'TFpValueDwarfTypeDefinition'){$ENDIF};
-end;
+destructor TFpValueDwarfTypeDefinition . Destroy:
+    inherited Destroy
+    FSymbol . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FSymbol , 'TFpValueDwarfTypeDefinition' ) {$ENDIF}
 
-function TFpValueDwarfTypeDefinition.GetTypeCastedValue(ADataVal: TFpValue): TFpValue;
-begin
-  Result := FSymbol.TypeCastValue(ADataVal);
-  assert((Result = nil) or (Result is TFpValueDwarf), 'TFpValueDwarfTypeDefinition.GetTypeCastedValue: (Result = nil) or (Result is TFpValueDwarf)');
-  if (Result <> nil) and (TFpValueDwarf(Result).Context = nil) then
-    TFpValueDwarf(Result).Context := Context;
-end;
+function TFpValueDwarfTypeDefinition . GetTypeCastedValue ( ADataVal : TFpValue ) : TFpValue:
+    Result := FSymbol . TypeCastValue ( ADataVal )
+    assert ( ( Result = nil ) or ( Result is TFpValueDwarf ) , 'TFpValueDwarfTypeDefinition.GetTypeCastedValue: (Result = nil) or (Result is TFpValueDwarf)' )
+    if ( Result <> nil ) and ( TFpValueDwarf ( Result ) . Context = nil ) then:
+        TFpValueDwarf ( Result ) . Context := Context
 
 { TFpValueDwarf }
 
-function TFpValueDwarf.MemManager: TFpDbgMemManager;
-begin
-assert(Context<>nil, 'TFpValueDwarf.MemManager: Context<>nil');
-  Result := nil;
-  if Context <> nil then
-    Result := Context.MemManager;
+function TFpValueDwarf . MemManager : TFpDbgMemManager:
+    assert ( Context <> nil , 'TFpValueDwarf.MemManager: Context<>nil' )
+    Result := nil
+    if Context <> nil then:
+        Result := Context . MemManager
 
-  if Result = nil then begin
-    // Either a typecast, or a member gotten from a typecast,...
-    assert((FTypeSymbol <> nil) and (FTypeSymbol.CompilationUnit <> nil) and (FTypeSymbol.CompilationUnit.Owner <> nil), 'TDbgDwarfSymbolValue.MemManager');
-    Result := FTypeSymbol.CompilationUnit.Owner.MemManager;
-  end;
-end;
+    if Result = nil then:
+        // Either a typecast, or a member gotten from a typecast,...
+        assert ( ( FTypeSymbol <> nil ) and ( FTypeSymbol . CompilationUnit <> nil ) and ( FTypeSymbol . CompilationUnit . Owner <> nil ) , 'TDbgDwarfSymbolValue.MemManager' )
+        Result := FTypeSymbol . CompilationUnit . Owner . MemManager
 
-function TFpValueDwarf.AddressSize: Byte;
-begin
-  assert((FTypeSymbol <> nil) and (FTypeSymbol.CompilationUnit <> nil), 'TDbgDwarfSymbolValue.AddressSize');
-  Result := FTypeSymbol.CompilationUnit.AddressSize;
-end;
+function TFpValueDwarf . AddressSize : Byte:
+    assert ( ( FTypeSymbol <> nil ) and ( FTypeSymbol . CompilationUnit <> nil ) , 'TDbgDwarfSymbolValue.AddressSize' )
+    Result := FTypeSymbol . CompilationUnit . AddressSize
 
-procedure TFpValueDwarf.SetStructureValue(AValue: TFpValueDwarf);
-begin
-  if FStructureValue <> nil then
-    Reset;
+procedure TFpValueDwarf . SetStructureValue ( AValue : TFpValueDwarf ):
+    if FStructureValue <> nil then:
+        Reset
 
-  if FStructureValue = AValue then
-    exit;
+    if FStructureValue = AValue then:
+        exit
 
-  FStructureValue.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FStructureValue, 'TDbgDwarfSymbolValue'){$ENDIF};
-  FStructureValue := AValue;
-  if FStructureValue <> nil then
-    FStructureValue.AddReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FStructureValue, 'TDbgDwarfSymbolValue'){$ENDIF};
-end;
+    FStructureValue . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FStructureValue , 'TDbgDwarfSymbolValue' ) {$ENDIF}
+    FStructureValue := AValue
+    if FStructureValue <> nil then:
+        FStructureValue . AddReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FStructureValue , 'TDbgDwarfSymbolValue' ) {$ENDIF}
 
-function TFpValueDwarf.GetSizeFor(AnOtherValue: TFpValue; out
-  ASize: TFpDbgValueSize): Boolean;
-begin
-  Result := AnOtherValue.GetSize(ASize);
-  if (not Result) and IsError(AnOtherValue.LastError) then
-    SetLastError(AnOtherValue.LastError);
-end;
+function TFpValueDwarf . GetSizeFor ( AnOtherValue : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    Result := AnOtherValue . GetSize ( ASize )
+    if ( not Result ) and IsError ( AnOtherValue . LastError ) then:
+        SetLastError ( AnOtherValue . LastError )
 
-function TFpValueDwarf.OrdOrDataAddr: TFpDbgMemLocation;
-begin
-  if HasTypeCastInfo and (svfOrdinal in FTypeCastSourceValue.FieldFlags) then
-    Result := ConstLoc(FTypeCastSourceValue.AsCardinal)
-  else
-    GetDwarfDataAddress(Result);
-end;
+function TFpValueDwarf . OrdOrDataAddr : TFpDbgMemLocation:
+    if HasTypeCastInfo and ( svfOrdinal in FTypeCastSourceValue . FieldFlags ) then:
+        Result := ConstLoc ( FTypeCastSourceValue . AsCardinal )
+    else:
+        GetDwarfDataAddress ( Result )
 
-function TFpValueDwarf.GetDataAddress: TFpDbgMemLocation;
-begin
-  GetDwarfDataAddress(Result);
-end;
+function TFpValueDwarf . GetDataAddress : TFpDbgMemLocation:
+    GetDwarfDataAddress ( Result )
 
-function TFpValueDwarf.GetDwarfDataAddress(out AnAddress: TFpDbgMemLocation;
-  ATargetType: TFpSymbolDwarfType): Boolean;
-var
-  fields: TFpValueFieldFlags;
-  ti: TFpSymbol;
-begin
-  AnAddress := FCachedDataAddress;
-  Result := IsInitializedLoc(AnAddress);
-  if Result then
-    exit(IsValidLoc(AnAddress));
+function TFpValueDwarf . GetDwarfDataAddress ( out AnAddress : TFpDbgMemLocation ; ATargetType : TFpSymbolDwarfType ) : Boolean:
+    var
+        fields : TFpValueFieldFlags
+        ti : TFpSymbol
+    AnAddress := FCachedDataAddress
+    Result := IsInitializedLoc ( AnAddress )
+    if Result then:
+        exit ( IsValidLoc ( AnAddress ) )
 
-  FCachedDataAddress := InvalidLoc;
+    FCachedDataAddress := InvalidLoc
 
-  if FDataSymbol <> nil then begin
-    Assert(FDataSymbol is TFpSymbolDwarfData, 'TDbgDwarfSymbolValue.GetDwarfDataAddress FValueSymbol');
-    Assert(TypeInfo is TFpSymbolDwarfType, 'TDbgDwarfSymbolValue.GetDwarfDataAddress TypeInfo');
-    Assert(not HasTypeCastInfo, 'TDbgDwarfSymbolValue.GetDwarfDataAddress not HasTypeCastInfo');
+    if FDataSymbol <> nil then:
+        Assert ( FDataSymbol is TFpSymbolDwarfData , 'TDbgDwarfSymbolValue.GetDwarfDataAddress FValueSymbol' )
+        Assert ( TypeInfo is TFpSymbolDwarfType , 'TDbgDwarfSymbolValue.GetDwarfDataAddress TypeInfo' )
+        Assert ( not HasTypeCastInfo , 'TDbgDwarfSymbolValue.GetDwarfDataAddress not HasTypeCastInfo' )
 
-    ti := FDataSymbol.TypeInfo;
-    Result := ti <> nil;
-    if not Result then
-      exit;
-    Assert((ti is TFpSymbolDwarfType) and (ti.SymbolType = stType), 'TDbgDwarfSymbolValue.GetDwarfDataAddress TypeInfo = stType');
+        ti := FDataSymbol . TypeInfo
+        Result := ti <> nil
+        if not Result then:
+            exit
+        Assert ( ( ti is TFpSymbolDwarfType ) and ( ti . SymbolType = stType ) , 'TDbgDwarfSymbolValue.GetDwarfDataAddress TypeInfo = stType' )
 
-    AnAddress := Address;
-    Result := Context.MemModel.IsReadableLocation(AnAddress);
+        AnAddress := Address
+        Result := Context . MemModel . IsReadableLocation ( AnAddress )
 
-    if Result then
-      Result := TFpSymbolDwarf(ti).GetDataAddress(Self, AnAddress, ATargetType);
-  end
+        if Result then:
+            Result := TFpSymbolDwarf ( ti ) . GetDataAddress ( Self , AnAddress , ATargetType )
+    else:
 
-  else
-  begin
-    // TODO: cache own address
-    // try typecast
-    AnAddress := InvalidLoc;
-    Result := HasTypeCastInfo;
-    if not Result then
-      exit;
-    fields := FTypeCastSourceValue.FieldFlags;
-    if svfOrdinal in fields then
-      AnAddress := ConstDerefLoc(FTypeCastSourceValue.AsCardinal)
-    else
-    if svfAddress in fields then
-      AnAddress := FTypeCastSourceValue.Address;
+        // TODO: cache own address
+        // try typecast
+        AnAddress := InvalidLoc
+        Result := HasTypeCastInfo
+        if not Result then:
+            exit
+        fields := FTypeCastSourceValue . FieldFlags
+        if svfOrdinal in fields then:
+            AnAddress := ConstDerefLoc ( FTypeCastSourceValue . AsCardinal )
+        else if svfAddress in fields then:
+            AnAddress := FTypeCastSourceValue . Address
 
-    Result := Context.MemModel.IsReadableLocation(AnAddress);
-    if Result then
-      Result := FTypeSymbol.GetDataAddress(Self, AnAddress, ATargetType);
-  end;
+        Result := Context . MemModel . IsReadableLocation ( AnAddress )
+        if Result then:
+            Result := FTypeSymbol . GetDataAddress ( Self , AnAddress , ATargetType )
 
-  if not Result then
-    AnAddress := InvalidLoc;
-  FCachedDataAddress := AnAddress;
-end;
+    if not Result then:
+        AnAddress := InvalidLoc
+    FCachedDataAddress := AnAddress
 
-function TFpValueDwarf.GetStructureDwarfDataAddress(out
-  AnAddress: TFpDbgMemLocation): Boolean;
-begin
-  AnAddress := InvalidLoc;
+function TFpValueDwarf . GetStructureDwarfDataAddress ( out AnAddress : TFpDbgMemLocation ) : Boolean:
+    AnAddress := InvalidLoc
 
-  if (StructureValue = nil) or (FParentTypeSymbol = nil) then begin
-    debugln(FPDBG_DWARF_ERRORS, ['DWARF ERROR in TFpSymbolDwarfDataMember.InitLocationParser ']);
-    Result := False;
-    if not IsError(LastError) then
-      SetLastError(CreateError(fpErrLocationParserInit)); // TODO: error message?
-    exit;
-  end;
+    if ( StructureValue = nil ) or ( FParentTypeSymbol = nil ) then:
+        debugln ( FPDBG_DWARF_ERRORS , [ 'DWARF ERROR in TFpSymbolDwarfDataMember.InitLocationParser ' ] )
+        Result := False
+        if not IsError ( LastError ) then:
+            SetLastError ( CreateError ( fpErrLocationParserInit ) )
+        // TODO: error message?
+        exit
 
-  Result := StructureValue.GetDwarfDataAddress(AnAddress, FParentTypeSymbol); // ATargetType could be parent class;
-  if not Result then begin
-    debugln(FPDBG_DWARF_ERRORS, ['DWARF ERROR in TFpSymbolDwarfDataMember.InitLocationParser ']);
-    if not IsError(LastError) then
-      SetLastError(CreateError(fpErrLocationParserInit)); // TODO: error message?
-  end;
-  //TODO: AValueObj.StructureValue.LastError
-end;
+    Result := StructureValue . GetDwarfDataAddress ( AnAddress , FParentTypeSymbol )
+    // ATargetType could be parent class;
+    if not Result then:
+        debugln ( FPDBG_DWARF_ERRORS , [ 'DWARF ERROR in TFpSymbolDwarfDataMember.InitLocationParser ' ] )
+        if not IsError ( LastError ) then:
+            SetLastError ( CreateError ( fpErrLocationParserInit ) )
+        // TODO: error message?
+    //TODO: AValueObj.StructureValue.LastError
 
-procedure TFpValueDwarf.Reset;
-begin
-  FCachedAddress := UnInitializedLoc;
-  FCachedDataAddress := UnInitializedLoc;
-  FTypeSymbol.ResetValueBounds;
-end;
+procedure TFpValueDwarf . Reset:
+    FCachedAddress := UnInitializedLoc
+    FCachedDataAddress := UnInitializedLoc
+    FTypeSymbol . ResetValueBounds
 
-function TFpValueDwarf.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  if FDataSymbol <> nil then begin
-    if FDataSymbol.HasAddress then Result := Result + [svfAddress];
-  end
-  else
-  if HasTypeCastInfo then begin
-    Result := Result + FTypeCastSourceValue.FieldFlags * [svfAddress];
-  end;
-end;
+function TFpValueDwarf . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    if FDataSymbol <> nil then:
+        if FDataSymbol . HasAddress then:
+            Result := Result + [ svfAddress ]
+    else if HasTypeCastInfo then:
+        Result := Result + FTypeCastSourceValue . FieldFlags * [ svfAddress ]
 
-function TFpValueDwarf.HasTypeCastInfo: Boolean;
-begin
-  Result := (FTypeCastSourceValue <> nil);
-end;
+function TFpValueDwarf . HasTypeCastInfo : Boolean:
+    Result := ( FTypeCastSourceValue <> nil )
 
-function TFpValueDwarf.IsValidTypeCast: Boolean;
-begin
-  // At least for array GetMember this should always be true.
-  Result := TypeCastSourceValue is TFpValueConstAddress;
-  //Result := False;
-end;
+function TFpValueDwarf . IsValidTypeCast : Boolean:
+    // At least for array GetMember this should always be true.
+    Result := TypeCastSourceValue is TFpValueConstAddress
+    //Result := False;
 
-function TFpValueDwarf.GetKind: TDbgSymbolKind;
-begin
-  Result := FTypeSymbol.Kind;
-end;
+function TFpValueDwarf . GetKind : TDbgSymbolKind:
+    Result := FTypeSymbol . Kind
 
-function TFpValueDwarf.GetAddress: TFpDbgMemLocation;
-begin
-  if IsInitializedLoc(FCachedAddress) then
-    exit(FCachedAddress);
+function TFpValueDwarf . GetAddress : TFpDbgMemLocation:
+    if IsInitializedLoc ( FCachedAddress ) then:
+        exit ( FCachedAddress )
 
-  if FDataSymbol <> nil then
-    FDataSymbol.GetValueAddress(Self, Result)
-  else
-  if HasTypeCastInfo then
-    Result := FTypeCastSourceValue.Address
-  else
-    Result := inherited GetAddress;
+    if FDataSymbol <> nil then:
+        FDataSymbol . GetValueAddress ( Self , Result )
+    else if HasTypeCastInfo then:
+        Result := FTypeCastSourceValue . Address
+    else:
+        Result := inherited GetAddress
 
-  assert(IsInitializedLoc(Result), 'TFpValueDwarf.GetAddress: IsInitializedLoc(Result)');
-  FCachedAddress := Result;
-end;
+    assert ( IsInitializedLoc ( Result ) , 'TFpValueDwarf.GetAddress: IsInitializedLoc(Result)' )
+    FCachedAddress := Result
 
-function TFpValueDwarf.DoGetSize(out ASize: TFpDbgValueSize): Boolean;
-begin
-  if (TypeCastSourceValue = nil) then begin
-    Result := DbgSymbol.ReadSize(Self, ASize);
-    if Result then
-      exit;
-  end
-  else
-  if not IsZeroSize(FForcedSize) then begin
-    Result := True;
-    ASize := FForcedSize;
-    exit;
-  end;
+function TFpValueDwarf . DoGetSize ( out ASize : TFpDbgValueSize ) : Boolean:
+    if ( TypeCastSourceValue = nil ) then:
+        Result := DbgSymbol . ReadSize ( Self , ASize )
+        if Result then:
+            exit
+    else if not IsZeroSize ( FForcedSize ) then:
+        Result := True
+        ASize := FForcedSize
+        exit
 
-  if FTypeSymbol <> nil then begin
-    Result := FTypeSymbol.ReadSize(Self, ASize);
-  end
-  else
-    Result := inherited DoGetSize(ASize);
-end;
+    if FTypeSymbol <> nil then:
+        Result := FTypeSymbol . ReadSize ( Self , ASize )
+    else:
+        Result := inherited DoGetSize ( ASize )
 
-function TFpValueDwarf.OrdOrAddress: TFpDbgMemLocation;
-begin
-  if HasTypeCastInfo and (svfOrdinal in FTypeCastSourceValue.FieldFlags) then
-    Result := ConstLoc(FTypeCastSourceValue.AsCardinal)
-  else
-    Result := Address;
-end;
+function TFpValueDwarf . OrdOrAddress : TFpDbgMemLocation:
+    if HasTypeCastInfo and ( svfOrdinal in FTypeCastSourceValue . FieldFlags ) then:
+        Result := ConstLoc ( FTypeCastSourceValue . AsCardinal )
+    else:
+        Result := Address
 
-function TFpValueDwarf.GetMemberCount: Integer;
-begin
-  Result := FTypeSymbol.NestedSymbolCount;
-end;
+function TFpValueDwarf . GetMemberCount : Integer:
+    Result := FTypeSymbol . NestedSymbolCount
 
-function TFpValueDwarf.GetMemberByName(const AIndex: String): TFpValue;
-begin
-  Result := FTypeSymbol.GetNestedValueByName(AIndex);
-  if Result = nil then
-    exit;
-  TFpValueDwarf(Result).SetStructureValue(Self);
-  TFpValueDwarf(Result).Context := Context;
-end;
+function TFpValueDwarf . GetMemberByName ( const AIndex : String ) : TFpValue:
+    Result := FTypeSymbol . GetNestedValueByName ( AIndex )
+    if Result = nil then:
+        exit
+    TFpValueDwarf ( Result ) . SetStructureValue ( Self )
+    TFpValueDwarf ( Result ) . Context := Context
 
-function TFpValueDwarf.GetMember(AIndex: Int64): TFpValue;
-begin
-  Result := FTypeSymbol.GetNestedValue(AIndex);
-  if Result = nil then
-    exit;
-  TFpValueDwarf(Result).SetStructureValue(Self);
-  TFpValueDwarf(Result).Context := Context;
-end;
+function TFpValueDwarf . GetMember ( AIndex : Int64 ) : TFpValue:
+    Result := FTypeSymbol . GetNestedValue ( AIndex )
+    if Result = nil then:
+        exit
+    TFpValueDwarf ( Result ) . SetStructureValue ( Self )
+    TFpValueDwarf ( Result ) . Context := Context
 
-function TFpValueDwarf.GetDbgSymbol: TFpSymbol;
-begin
-  Result := FDataSymbol;
-end;
+function TFpValueDwarf . GetDbgSymbol : TFpSymbol:
+    Result := FDataSymbol
 
-function TFpValueDwarf.GetTypeInfo: TFpSymbol;
-begin
-  Result := FTypeSymbol;
-end;
+function TFpValueDwarf . GetTypeInfo : TFpSymbol:
+    Result := FTypeSymbol
 
-function TFpValueDwarf.GetParentTypeInfo: TFpSymbol;
-begin
-  Result := FParentTypeSymbol;
-end;
+function TFpValueDwarf . GetParentTypeInfo : TFpSymbol:
+    Result := FParentTypeSymbol
 
-constructor TFpValueDwarf.Create(ADwarfTypeSymbol: TFpSymbolDwarfType);
-begin
-  FTypeSymbol := ADwarfTypeSymbol;
-  if FTypeSymbol <> nil then
-    FTypeSymbol.AddReference;
-  inherited Create;
-end;
+constructor TFpValueDwarf . Create ( ADwarfTypeSymbol : TFpSymbolDwarfType ):
+    FTypeSymbol := ADwarfTypeSymbol
+    if FTypeSymbol <> nil then:
+        FTypeSymbol . AddReference
+    inherited Create
 
-destructor TFpValueDwarf.Destroy;
-begin
-  FTypeCastSourceValue.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FTypeCastSourceValue, ClassName+'.FTypeCastSourceValue'){$ENDIF};
-  FStructureValue.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FStructureValue, 'TDbgDwarfSymbolValue'){$ENDIF};
-  FDataSymbol.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FDataSymbol, ClassName+'.FDataSymbol'){$ENDIF};
-  FTypeSymbol.ReleaseReference;
-  inherited Destroy;
-end;
+destructor TFpValueDwarf . Destroy:
+    FTypeCastSourceValue . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FTypeCastSourceValue , ClassName + '.FTypeCastSourceValue' ) {$ENDIF}
+    FStructureValue . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FStructureValue , 'TDbgDwarfSymbolValue' ) {$ENDIF}
+    FDataSymbol . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FDataSymbol , ClassName + '.FDataSymbol' ) {$ENDIF}
+    FTypeSymbol . ReleaseReference
+    inherited Destroy
 
-procedure TFpValueDwarf.SetDataSymbol(AValueSymbol: TFpSymbolDwarfData);
-begin
-  if FDataSymbol = AValueSymbol then
-    exit;
+procedure TFpValueDwarf . SetDataSymbol ( AValueSymbol : TFpSymbolDwarfData ):
+    if FDataSymbol = AValueSymbol then:
+        exit
 
-  FDataSymbol.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FDataSymbol, ClassName+'.FDataSymbol'){$ENDIF};
-  FDataSymbol := AValueSymbol;
-  if FDataSymbol <> nil then
-    FDataSymbol.AddReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FDataSymbol, ClassName+'.FDataSymbol'){$ENDIF};
-end;
+    FDataSymbol . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FDataSymbol , ClassName + '.FDataSymbol' ) {$ENDIF}
+    FDataSymbol := AValueSymbol
+    if FDataSymbol <> nil then:
+        FDataSymbol . AddReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FDataSymbol , ClassName + '.FDataSymbol' ) {$ENDIF}
 
-function TFpValueDwarf.SetTypeCastInfo(ASource: TFpValue): Boolean;
-begin
-  Reset;
+function TFpValueDwarf . SetTypeCastInfo ( ASource : TFpValue ) : Boolean:
+    Reset
 
-  if FTypeCastSourceValue <> ASource then begin
-    if FTypeCastSourceValue <> nil then
-      FTypeCastSourceValue.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FTypeCastSourceValue, ClassName+'.FTypeCastSourceValue'){$ENDIF};
-    FTypeCastSourceValue := ASource;
-    if FTypeCastSourceValue <> nil then
-      FTypeCastSourceValue.AddReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FTypeCastSourceValue, ClassName+'.FTypeCastSourceValue'){$ENDIF};
-  end;
+    if FTypeCastSourceValue <> ASource then:
+        if FTypeCastSourceValue <> nil then:
+            FTypeCastSourceValue . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FTypeCastSourceValue , ClassName + '.FTypeCastSourceValue' ) {$ENDIF}
+        FTypeCastSourceValue := ASource
+        if FTypeCastSourceValue <> nil then:
+            FTypeCastSourceValue . AddReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FTypeCastSourceValue , ClassName + '.FTypeCastSourceValue' ) {$ENDIF}
 
-  Result := IsValidTypeCast;
-end;
+    Result := IsValidTypeCast
 
 { TFpValueDwarfSized }
 
-function TFpValueDwarfSized.CanUseTypeCastAddress: Boolean;
-var
-  TypeSize, SrcSize: TFpDbgValueSize;
-begin
-  Result := True;
-  // Can Use TypeCast-Address, if source has an Address, but NO Size
-  if (FTypeCastSourceValue.FieldFlags * [svfAddress, svfSize, svfSizeOfPointer] = [svfAddress]) then
-    exit
-  else
-  // Can Use TypeCast-Address, if source has an Address, and SAME Size as this (this = cast-target-type)
-  if (FTypeCastSourceValue.FieldFlags * [svfAddress, svfSize] = [svfAddress, svfSize]) then begin
-    Result := GetSize(TypeSize) and GetSizeFor(FTypeCastSourceValue, SrcSize);
-    if not Result then
-      exit;
-    if (TypeSize = SrcSize) and (SrcSize > 0) then
-      exit;
-  end;
-  // Can Use TypeCast-Address, if source has an Address, but SAME Size as this (this = cast-target-type)
-  // and yet not target type = pointer ???
-  if (FTypeCastSourceValue.FieldFlags * [svfAddress, svfSizeOfPointer] = [svfAddress, svfSizeOfPointer]) and
-     not ( (FTypeSymbol.Kind = skPointer) //or
-           //(FSize = AddressSize xxxxxxx)
-         )
-  then
-    exit;
-  Result := False;
-end;
+function TFpValueDwarfSized . CanUseTypeCastAddress : Boolean:
+    var
+        TypeSize , SrcSize : TFpDbgValueSize
+    Result := True
+    // Can Use TypeCast-Address, if source has an Address, but NO Size
+    if ( FTypeCastSourceValue . FieldFlags * [ svfAddress , svfSize , svfSizeOfPointer ] = [ svfAddress ] ) then:
+        exit
+    // Can Use TypeCast-Address, if source has an Address, and SAME Size as this (this = cast-target-type)
+    else if ( FTypeCastSourceValue . FieldFlags * [ svfAddress , svfSize ] = [ svfAddress , svfSize ] ) then:
+        Result := GetSize ( TypeSize ) and GetSizeFor ( FTypeCastSourceValue , SrcSize )
+        if not Result then:
+            exit
+        if ( TypeSize = SrcSize ) and ( SrcSize > 0 ) then:
+            exit
+    // Can Use TypeCast-Address, if source has an Address, but SAME Size as this (this = cast-target-type)
+    // and yet not target type = pointer ???
+    //or
+    //(FSize = AddressSize xxxxxxx)
+    if ( FTypeCastSourceValue . FieldFlags * [ svfAddress , svfSizeOfPointer ] = [ svfAddress , svfSizeOfPointer ] ) and not ( ( FTypeSymbol . Kind = skPointer ) ) then:
+        exit
+    Result := False
 
-function TFpValueDwarfSized.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfSize];
-end;
+function TFpValueDwarfSized . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfSize ]
 
 { TFpValueDwarfNumeric }
 
-procedure TFpValueDwarfNumeric.Reset;
-begin
-  inherited Reset;
-  FEvaluated := [];
-end;
+procedure TFpValueDwarfNumeric . Reset:
+    inherited Reset
+    FEvaluated := [ ]
 
-function TFpValueDwarfNumeric.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfOrdinal];
-end;
+function TFpValueDwarfNumeric . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfOrdinal ]
 
-function TFpValueDwarfNumeric.IsValidTypeCast: Boolean;
-begin
-  Result := HasTypeCastInfo;
-  If not Result then
-    exit;
-  if (svfOrdinal in FTypeCastSourceValue.FieldFlags) or CanUseTypeCastAddress then
-    exit;
-  Result := False;
-end;
+function TFpValueDwarfNumeric . IsValidTypeCast : Boolean:
+    Result := HasTypeCastInfo
+    If not Result then:
+        exit
+    if ( svfOrdinal in FTypeCastSourceValue . FieldFlags ) or CanUseTypeCastAddress then:
+        exit
+    Result := False
 
-constructor TFpValueDwarfNumeric.Create(ADwarfTypeSymbol: TFpSymbolDwarfType);
-begin
-  inherited Create(ADwarfTypeSymbol);
-  FEvaluated := [];
-end;
+constructor TFpValueDwarfNumeric . Create ( ADwarfTypeSymbol : TFpSymbolDwarfType ):
+    inherited Create ( ADwarfTypeSymbol )
+    FEvaluated := [ ]
 
 { TFpValueDwarfInteger }
 
-function TFpValueDwarfInteger.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfInteger];
-end;
+function TFpValueDwarfInteger . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfInteger ]
 
-function TFpValueDwarfInteger.GetAsCardinal: QWord;
-begin
-  Result := QWord(GetAsInteger);  // include sign extension
-end;
+function TFpValueDwarfInteger . GetAsCardinal : QWord:
+    Result := QWord ( GetAsInteger )
+    // include sign extension
 
-function TFpValueDwarfInteger.GetAsInteger: Int64;
-var
-  Size: TFpDbgValueSize;
-begin
-  if doneInt in FEvaluated then begin
-    Result := FIntValue;
-    exit;
-  end;
-  Include(FEvaluated, doneInt);
+function TFpValueDwarfInteger . GetAsInteger : Int64:
+    var
+        Size : TFpDbgValueSize
+    if doneInt in FEvaluated then:
+        Result := FIntValue
+        exit
+    Include ( FEvaluated , doneInt )
 
-  if (not GetSize(Size)) or (Size <= 0) or (Size > SizeOf(Result)) then
-    Result := inherited GetAsInteger
-  else
-  if not Context.ReadSignedInt(OrdOrDataAddr, Size, Result) then begin
-    Result := 0; // TODO: error
-    SetLastError(Context.LastMemError);
-  end;
+    if ( not GetSize ( Size ) ) or ( Size <= 0 ) or ( Size > SizeOf ( Result ) ) then:
+        Result := inherited GetAsInteger
+    else if not Context . ReadSignedInt ( OrdOrDataAddr , Size , Result ) then:
+        Result := 0
+        // TODO: error
+        SetLastError ( Context . LastMemError )
 
-  FIntValue := Result;
-end;
+    FIntValue := Result
 
-function TFpValueDwarfInteger.GetAsExtended: TDbgExtended;
-begin
-  Result := GetAsInteger;
-end;
+function TFpValueDwarfInteger . GetAsExtended : TDbgExtended:
+    Result := GetAsInteger
 
-procedure TFpValueDwarfInteger.SetAsInteger(AValue: Int64);
-var
-  Size: TFpDbgValueSize;
-begin
-  if (not GetSize(Size)) or (Size <= 0) or (Size > SizeOf(AValue)) then begin
-    inherited SetAsCardinal(AValue);
-  end
-  else
-  if not Context.WriteSignedInt(OrdOrDataAddr, Size, AValue) then begin
-    SetLastError(Context.LastMemError);
-    Exclude(FEvaluated, doneInt);
-  end
-  else begin
-    FIntValue := AValue;
-    Include(FEvaluated, doneInt);
-  end;
-end;
+procedure TFpValueDwarfInteger . SetAsInteger ( AValue : Int64 ):
+    var
+        Size : TFpDbgValueSize
+    if ( not GetSize ( Size ) ) or ( Size <= 0 ) or ( Size > SizeOf ( AValue ) ) then:
+        inherited SetAsCardinal ( AValue )
+    else if not Context . WriteSignedInt ( OrdOrDataAddr , Size , AValue ) then:
+        SetLastError ( Context . LastMemError )
+        Exclude ( FEvaluated , doneInt )
+    else:
+        FIntValue := AValue
+        Include ( FEvaluated , doneInt )
 
-procedure TFpValueDwarfInteger.SetAsCardinal(AValue: QWord);
-begin
-  SetAsInteger(int64(AValue));
-end;
+procedure TFpValueDwarfInteger . SetAsCardinal ( AValue : QWord ):
+    SetAsInteger ( int64 ( AValue ) )
 
 { TDbgDwarfCardinalSymbolValue }
 
-function TFpValueDwarfCardinal.GetAsCardinal: QWord;
-var
-  Size: TFpDbgValueSize;
-begin
-  if doneUInt in FEvaluated then begin
-    Result := FValue;
-    exit;
-  end;
-  Include(FEvaluated, doneUInt);
+function TFpValueDwarfCardinal . GetAsCardinal : QWord:
+    var
+        Size : TFpDbgValueSize
+    if doneUInt in FEvaluated then:
+        Result := FValue
+        exit
+    Include ( FEvaluated , doneUInt )
 
-  if (not GetSize(Size)) or (Size <= 0) or (Size > SizeOf(Result)) then
-    Result := inherited GetAsCardinal
-  else
-  if not Context.ReadUnsignedInt(OrdOrDataAddr, Size, Result) then begin
-    Result := 0; // TODO: error
-    SetLastError(Context.LastMemError);
-  end;
+    if ( not GetSize ( Size ) ) or ( Size <= 0 ) or ( Size > SizeOf ( Result ) ) then:
+        Result := inherited GetAsCardinal
+    else if not Context . ReadUnsignedInt ( OrdOrDataAddr , Size , Result ) then:
+        Result := 0
+        // TODO: error
+        SetLastError ( Context . LastMemError )
 
-  FValue := Result;
-end;
+    FValue := Result
 
-function TFpValueDwarfCardinal.GetAsInteger: Int64;
-begin
-  Result := Int64(GetAsCardinal);
-end;
+function TFpValueDwarfCardinal . GetAsInteger : Int64:
+    Result := Int64 ( GetAsCardinal )
 
-function TFpValueDwarfCardinal.GetAsExtended: TDbgExtended;
-begin
-  Result := GetAsInteger;
-end;
+function TFpValueDwarfCardinal . GetAsExtended : TDbgExtended:
+    Result := GetAsInteger
 
-function TFpValueDwarfCardinal.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfCardinal];
-end;
+function TFpValueDwarfCardinal . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfCardinal ]
 
-procedure TFpValueDwarfCardinal.SetAsCardinal(AValue: QWord);
-var
-  Size: TFpDbgValueSize;
-begin
-  if (not GetSize(Size)) or (Size <= 0) or (Size > SizeOf(AValue)) then begin
-    inherited SetAsCardinal(AValue);
-  end
-  else
-  if not Context.WriteUnsignedInt(OrdOrDataAddr, Size, AValue) then begin
-    SetLastError(Context.LastMemError);
-    Exclude(FEvaluated, doneUInt);
-  end
-  else begin
-    FValue := AValue;
-    Include(FEvaluated, doneUInt);
-  end;
-end;
+procedure TFpValueDwarfCardinal . SetAsCardinal ( AValue : QWord ):
+    var
+        Size : TFpDbgValueSize
+    if ( not GetSize ( Size ) ) or ( Size <= 0 ) or ( Size > SizeOf ( AValue ) ) then:
+        inherited SetAsCardinal ( AValue )
+    else if not Context . WriteUnsignedInt ( OrdOrDataAddr , Size , AValue ) then:
+        SetLastError ( Context . LastMemError )
+        Exclude ( FEvaluated , doneUInt )
+    else:
+        FValue := AValue
+        Include ( FEvaluated , doneUInt )
 
 { TFpValueDwarfFloat }
 
-procedure TFpValueDwarfFloat.ReadFloatValue;
-var
-  Size: TFpDbgValueSize;
-  FullSize: Int64;
-begin
-  if doneFloat in FEvaluated then
-    exit;
-  Include(FEvaluated, doneFloat);
+procedure TFpValueDwarfFloat . ReadFloatValue:
+    var
+        Size : TFpDbgValueSize
+        FullSize : Int64
+    if doneFloat in FEvaluated then:
+        exit
+    Include ( FEvaluated , doneFloat )
 
-  FullSize := 0;
-  if GetSize(Size) and IsByteSize(Size) then
-    FullSize := SizeToFullBytes(Size);
+    FullSize := 0
+    if GetSize ( Size ) and IsByteSize ( Size ) then:
+        FullSize := SizeToFullBytes ( Size )
 
-  FFloatPrecission := fpDouble;
-  FValue.FValueDouble := 0;
-  case FullSize of
-    {$IF DBG_HAS_EXTENDED}
-    DBG_EXTENDED_SIZE: begin
-      FFloatPrecission := fpExtended;
-      if not Context.ReadExtended(OrdOrDataAddr, Size, FValue.FValueExt) then
-        SetLastError(Context.LastMemError);
-    end;
-    {$ENDIF}
-    SizeOf(double): begin
-      FFloatPrecission := fpDouble;
-      if not Context.ReadDouble(OrdOrDataAddr, Size, FValue.FValueDouble) then begin
-        SetLastError(Context.LastMemError);
-        FValue.FValueDouble := 0;
-      end;
-    end;
-    SizeOf(Single): begin
-      FFloatPrecission := fpSingle;
-      if not Context.ReadSingle(OrdOrDataAddr, Size, FValue.FValueSingle) then
-        SetLastError(Context.LastMemError);
-    end;
-    SizeOf(Real48): begin
-      FFloatPrecission := fpDouble;
-      if not Context.ReadDouble(OrdOrDataAddr, Size, FValue.FValueDouble) then begin
-        SetLastError(Context.LastMemError);
-        FValue.FValueDouble := 0;
-      end;
-    end;
-    else begin
-      SetLastError(CreateError(fpErrorBadFloatSize));
-    end;
-  end;
-end;
+    FFloatPrecission := fpDouble
+    FValue . FValueDouble := 0
+    case FullSize of:
+        {$IF DBG_HAS_EXTENDED}
+        DBG_EXTENDED_SIZE:
+            FFloatPrecission := fpExtended
+            if not Context . ReadExtended ( OrdOrDataAddr , Size , FValue . FValueExt ) then:
+                SetLastError ( Context . LastMemError )
+        {$ENDIF}
+        SizeOf ( double ):
+            FFloatPrecission := fpDouble
+            if not Context . ReadDouble ( OrdOrDataAddr , Size , FValue . FValueDouble ) then:
+                SetLastError ( Context . LastMemError )
+                FValue . FValueDouble := 0
+        SizeOf ( Single ):
+            FFloatPrecission := fpSingle
+            if not Context . ReadSingle ( OrdOrDataAddr , Size , FValue . FValueSingle ) then:
+                SetLastError ( Context . LastMemError )
+        SizeOf ( Real48 ):
+            FFloatPrecission := fpDouble
+            if not Context . ReadDouble ( OrdOrDataAddr , Size , FValue . FValueDouble ) then:
+                SetLastError ( Context . LastMemError )
+                FValue . FValueDouble := 0
+        else:
+            SetLastError ( CreateError ( fpErrorBadFloatSize ) )
 
-function TFpValueDwarfFloat.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfFloat] - [svfOrdinal];
-end;
+function TFpValueDwarfFloat . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfFloat ] - [ svfOrdinal ]
 
-function TFpValueDwarfFloat.GetAsSingle: Single;
-begin
-  DisableFloatExceptions;
-  try
-    ReadFloatValue;
-    case FFloatPrecission of
-      fpSingle:   Result := FValue.FValueSingle;
-      fpDouble:   Result := FValue.FValueDouble;
-      fpExtended: Result := FValue.FValueExt;
-    end;
-  finally
-    EnableFloatExceptions;
-  end;
-end;
+function TFpValueDwarfFloat . GetAsSingle : Single:
+    DisableFloatExceptions
+    try:
+        ReadFloatValue
+        case FFloatPrecission of:
+            fpSingle:
+                Result := FValue . FValueSingle
+            fpDouble:
+                Result := FValue . FValueDouble
+            fpExtended:
+                Result := FValue . FValueExt
+    finally:
+        EnableFloatExceptions
 
-function TFpValueDwarfFloat.GetAsDouble: Double;
-begin
-  DisableFloatExceptions;
-  try
-    ReadFloatValue;
-    case FFloatPrecission of
-      fpSingle:   Result := FValue.FValueSingle;
-      fpDouble:   Result := FValue.FValueDouble;
-      fpExtended: Result := FValue.FValueExt;
-    end;
-  finally
-    EnableFloatExceptions;
-  end;
-end;
+function TFpValueDwarfFloat . GetAsDouble : Double:
+    DisableFloatExceptions
+    try:
+        ReadFloatValue
+        case FFloatPrecission of:
+            fpSingle:
+                Result := FValue . FValueSingle
+            fpDouble:
+                Result := FValue . FValueDouble
+            fpExtended:
+                Result := FValue . FValueExt
+    finally:
+        EnableFloatExceptions
 
-function TFpValueDwarfFloat.GetAsExtended: TDbgExtended;
-begin
-  DisableFloatExceptions;
-  try
-    ReadFloatValue;
-    case FFloatPrecission of
-      fpSingle:   Result := FValue.FValueSingle;
-      fpDouble:   Result := FValue.FValueDouble;
-      fpExtended: Result := FValue.FValueExt;
-    end;
-  finally
-    EnableFloatExceptions;
-  end;
-end;
+function TFpValueDwarfFloat . GetAsExtended : TDbgExtended:
+    DisableFloatExceptions
+    try:
+        ReadFloatValue
+        case FFloatPrecission of:
+            fpSingle:
+                Result := FValue . FValueSingle
+            fpDouble:
+                Result := FValue . FValueDouble
+            fpExtended:
+                Result := FValue . FValueExt
+    finally:
+        EnableFloatExceptions
 
-function TFpValueDwarfFloat.GetFloatPrecission: TFpFloatPrecission;
-begin
-  ReadFloatValue;
-  Result := FFloatPrecission;
-end;
+function TFpValueDwarfFloat . GetFloatPrecission : TFpFloatPrecission:
+    ReadFloatValue
+    Result := FFloatPrecission
 
-function TFpValueDwarfFloat.GetAsFloat: Extended;
-begin
-  DisableFloatExceptions;
-  try
-    ReadFloatValue;
-    case FFloatPrecission of
-      fpSingle:   Result := FValue.FValueSingle;
-      fpDouble:   Result := FValue.FValueDouble;
-      fpExtended: Result := FValue.FValueExt;
-    end;
-  finally
-    EnableFloatExceptions;
-  end;
-end;
+function TFpValueDwarfFloat . GetAsFloat : Extended:
+    DisableFloatExceptions
+    try:
+        ReadFloatValue
+        case FFloatPrecission of:
+            fpSingle:
+                Result := FValue . FValueSingle
+            fpDouble:
+                Result := FValue . FValueDouble
+            fpExtended:
+                Result := FValue . FValueExt
+    finally:
+        EnableFloatExceptions
 
 { TFpValueDwarfBoolean }
 
-function TFpValueDwarfBoolean.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfBoolean];
-end;
+function TFpValueDwarfBoolean . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfBoolean ]
 
-function TFpValueDwarfBoolean.GetAsBool: Boolean;
-begin
-  Result := QWord(GetAsCardinal) <> 0;
-end;
+function TFpValueDwarfBoolean . GetAsBool : Boolean:
+    Result := QWord ( GetAsCardinal ) <> 0
 
-procedure TFpValueDwarfBoolean.SetAsBool(AValue: Boolean);
-begin
-  SetAsCardinal(QWord(AValue));
-end;
+procedure TFpValueDwarfBoolean . SetAsBool ( AValue : Boolean ):
+    SetAsCardinal ( QWord ( AValue ) )
 
 { TFpValueDwarfChar }
 
-function TFpValueDwarfChar.GetFieldFlags: TFpValueFieldFlags;
-var
-  Size: TFpDbgValueSize;
-begin
-  if not GetSize(Size) then
-    Size := ZeroSize;
-  Result := inherited GetFieldFlags;
-  case Size.Size of
-    1: Result := Result + [svfString];
-    2: Result := Result + [svfWideString];
-  end;
-end;
+function TFpValueDwarfChar . GetFieldFlags : TFpValueFieldFlags:
+    var
+        Size : TFpDbgValueSize
+    if not GetSize ( Size ) then:
+        Size := ZeroSize
+    Result := inherited GetFieldFlags
+    case Size . Size of:
+        1:
+            Result := Result + [ svfString ]
+        2:
+            Result := Result + [ svfWideString ]
 
-function TFpValueDwarfChar.GetAsString: AnsiString;
-var
-  Size: TFpDbgValueSize;
-begin
-  if not GetSize(Size) then
-    Size := ZeroSize;
-  // Can typecast, because of FSize = 1, GetAsCardinal only read one byte
-  if Size.Size = 2 then
-    Result := GetAsWideString  // temporary workaround for WideChar
-  else
-  if Size <> 1 then
-    Result := inherited GetAsString
-  else
-    Result := SysToUTF8(char(byte(GetAsCardinal)));
-end;
+function TFpValueDwarfChar . GetAsString : AnsiString:
+    var
+        Size : TFpDbgValueSize
+    if not GetSize ( Size ) then:
+        Size := ZeroSize
+    // Can typecast, because of FSize = 1, GetAsCardinal only read one byte
+    if Size . Size = 2 then:
+        Result := GetAsWideString
+    // temporary workaround for WideChar
+    else if Size <> 1 then:
+        Result := inherited GetAsString
+    else:
+        Result := SysToUTF8 ( char ( byte ( GetAsCardinal ) ) )
 
-function TFpValueDwarfChar.GetAsWideString: WideString;
-var
-  Size: TFpDbgValueSize;
-begin
-  if not GetSize(Size) then
-    Size := ZeroSize;
-  if Size.Size > 2 then
-    Result := inherited GetAsWideString
-  else
-    Result := WideChar(Word(GetAsCardinal));
-end;
+function TFpValueDwarfChar . GetAsWideString : WideString:
+    var
+        Size : TFpDbgValueSize
+    if not GetSize ( Size ) then:
+        Size := ZeroSize
+    if Size . Size > 2 then:
+        Result := inherited GetAsWideString
+    else:
+        Result := WideChar ( Word ( GetAsCardinal ) )
 
-procedure TFpValueDwarfChar.SetAsString(AValue: AnsiString);
-var
-  Size: TFpDbgValueSize;
-  u: UnicodeString;
-begin
-  if not GetSize(Size) then
-    Size := ZeroSize;
-  if Size.Size > 2 then begin
-    inherited SetAsString(AValue);
-  end
-  else
-  if Size.Size = 2 then begin
-    u := UTF8Decode(AValue);
-    if Length(u) <> 1 then
-      inherited SetAsString(AValue) // error
-    else
-      SetAsCardinal(Word(u[1]));
-  end
-  else begin
-    if Length(AValue) <> 1 then
-      inherited SetAsString(AValue) // error
-    else
-      SetAsCardinal(Byte(AValue[1]));
-  end;
-end;
+procedure TFpValueDwarfChar . SetAsString ( AValue : AnsiString ):
+    var
+        Size : TFpDbgValueSize
+        u : UnicodeString
+    if not GetSize ( Size ) then:
+        Size := ZeroSize
+    if Size . Size > 2 then:
+        inherited SetAsString ( AValue )
+    else if Size . Size = 2 then:
+        u := UTF8Decode ( AValue )
+        if Length ( u ) <> 1 then:
+            inherited SetAsString ( AValue )
+        // error
+        else:
+            SetAsCardinal ( Word ( u [ 1 ] ) )
+    else:
+        if Length ( AValue ) <> 1 then:
+            inherited SetAsString ( AValue )
+        // error
+        else:
+            SetAsCardinal ( Byte ( AValue [ 1 ] ) )
 
 { TFpValueDwarfPointer }
 
-function TFpValueDwarfPointer.GetDerefAddress: TFpDbgMemLocation;
-var
-  Size: TFpDbgValueSize;
-  Addr: TFpDbgMemLocation;
-begin
-  if doneAddr in FEvaluated then begin
-    Result := FPointedToAddr;
-    exit;
-  end;
-  Include(FEvaluated, doneAddr);
-  Result := InvalidLoc;
-
-  if not GetSize(Size) then
-    Size := ZeroSize;
-  if (Size > 0) then begin
-    Addr := OrdOrDataAddr;
-    if not IsNilLoc(Addr) then begin
-      if not Context.ReadAddress(Addr, SizeVal(Context.SizeOfAddress), Result) then
-        SetLastError(Context.LastMemError);
-    end;
-  end;
-  FPointedToAddr := Result;
-end;
-
-function TFpValueDwarfPointer.GetAsCardinal: QWord;
-var
-  a: TFpDbgMemLocation;
-begin
-  a := GetDerefAddress;
-  if IsTargetAddr(a) then
-    Result := Context.MemModel.LocationToAddress(a)
-  else
-    Result := 0;
-end;
-
-function TFpValueDwarfPointer.GetFieldFlags: TFpValueFieldFlags;
-var
-  t: TFpSymbol;
-  Size: TFpDbgValueSize;
-begin
-  Result := inherited GetFieldFlags;
-  //TODO: svfDataAddress should depend on (hidden) Pointer or Ref in the TypeInfo
-  Result := Result + [svfCardinal, svfOrdinal, svfSizeOfPointer, svfDataAddress] - [svfSize]; // data address
-
-  t := TypeInfo;
-  if (t <> nil) then t := t.TypeInfo;
-  if (t <> nil) and (t.Kind = skChar)
-  then begin // pchar
-    if not t.ReadSize(nil, Size) then
-      Size := ZeroSize;
-    case Size.Size of
-      1: Result := Result + [svfString];
-      2: Result := Result + [svfWideString];
-    end;
-  end;
-end;
-
-function TFpValueDwarfPointer.GetDataAddress: TFpDbgMemLocation;
-var
-  Size: TFpDbgValueSize;
-begin
-  if not GetSize(Size) then
-    Size := ZeroSize;
-  if (Size <= 0) then
+function TFpValueDwarfPointer . GetDerefAddress : TFpDbgMemLocation:
+    var
+        Size : TFpDbgValueSize
+        Addr : TFpDbgMemLocation
+    if doneAddr in FEvaluated then:
+        Result := FPointedToAddr
+        exit
+    Include ( FEvaluated , doneAddr )
     Result := InvalidLoc
-  else
-    Result := inherited;
-end;
 
-function TFpValueDwarfPointer.GetSubString(AStartIndex, ALen: Int64; out
-  ASubStr: AnsiString; AIgnoreBounds: Boolean): Boolean;
-var
-  t: TFpSymbol;
-  Size: TFpDbgValueSize;
-  Addr: TFpDbgMemLocation;
-  WSubStr: WideString;
-begin
-  ASubStr := '';
-  Result := True;
-  if ALen <= 0 then
-    exit;
+    if not GetSize ( Size ) then:
+        Size := ZeroSize
+    if ( Size > 0 ) then:
+        Addr := OrdOrDataAddr
+        if not IsNilLoc ( Addr ) then:
+            if not Context . ReadAddress ( Addr , SizeVal ( Context . SizeOfAddress ) , Result ) then:
+                SetLastError ( Context . LastMemError )
+    FPointedToAddr := Result
 
-  t := TypeInfo;
-  if t = nil then
-    exit;
-  t := t.TypeInfo;
-  if t = nil then
-    exit;
-  if IsNilLoc(OrdOrDataAddr) then
-    exit;
+function TFpValueDwarfPointer . GetAsCardinal : QWord:
+    var
+        a : TFpDbgMemLocation
+    a := GetDerefAddress
+    if IsTargetAddr ( a ) then:
+        Result := Context . MemModel . LocationToAddress ( a )
+    else:
+        Result := 0
 
-  // Only test for hardcoded size. TODO: dwarf 3 could have variable size, but for char that is not expected
-  if not t.ReadSize(nil, Size) then
-    exit;
+function TFpValueDwarfPointer . GetFieldFlags : TFpValueFieldFlags:
+    var
+        t : TFpSymbol
+        Size : TFpDbgValueSize
+    Result := inherited GetFieldFlags
+    //TODO: svfDataAddress should depend on (hidden) Pointer or Ref in the TypeInfo
+    Result := Result + [ svfCardinal , svfOrdinal , svfSizeOfPointer , svfDataAddress ] - [ svfSize ]
+    // data address
 
+    t := TypeInfo
+    if ( t <> nil ) then:
+        t := t . TypeInfo
+    if ( t <> nil ) and ( t . Kind = skChar ) then:
+        // pchar
+        if not t . ReadSize ( nil , Size ) then:
+            Size := ZeroSize
+        case Size . Size of:
+            1:
+                Result := Result + [ svfString ]
+            2:
+                Result := Result + [ svfWideString ]
 
-  if Size.Size = 2 then begin
-    Result := GetSubWideString(AStartIndex, ALen, WSubStr, AIgnoreBounds);
-    ASubStr := WSubStr;
-    exit;
-  end;
+function TFpValueDwarfPointer . GetDataAddress : TFpDbgMemLocation:
+    var
+        Size : TFpDbgValueSize
+    if not GetSize ( Size ) then:
+        Size := ZeroSize
+    if ( Size <= 0 ) then:
+        Result := InvalidLoc
+    else:
+        Result := inherited
 
-  Addr := GetDerefAddress;
-  Result := (MemManager <> nil) and (t <> nil) and (t.Kind = skChar) and IsReadableMem(Addr);
-  if  Result then begin // pchar
-    if AIgnoreBounds then begin
-      if (MemManager.MemLimits.MaxStringLen > 0) and
-         (QWord(ALen) > MemManager.MemLimits.MaxStringLen)
-      then
-        ALen := MemManager.MemLimits.MaxStringLen;
+function TFpValueDwarfPointer . GetSubString ( AStartIndex , ALen : Int64 ; out ASubStr : AnsiString ; AIgnoreBounds : Boolean ) : Boolean:
+    var
+        t : TFpSymbol
+        Size : TFpDbgValueSize
+        Addr : TFpDbgMemLocation
+        WSubStr : WideString
+    ASubStr := ''
+    Result := True
+    if ALen <= 0 then:
+        exit
 
-      {$PUSH}{$Q-}{$R-}
-      Addr.Address := Addr.Address + AStartIndex - 1;
-      {$POP}
-      if not ( (MemManager.SetLength(ASubStr, ALen)) and
-               (Context.ReadMemory(Addr, SizeVal(ALen), @ASubStr[1])) )
-      then begin
-        ASubStr := '';
-        SetLastError(Context.LastMemError);
-      end;
-    end
-    else begin
-      if (AStartIndex < 1) then begin
-        Result := False;
-        AStartIndex := 1;
-      end;
-      if (MemManager.MemLimits.MaxStringLen > 0) and
-         (QWord(ALen) > MemManager.MemLimits.MaxNullStringSearchLen)
-      then
-        ALen := MemManager.MemLimits.MaxNullStringSearchLen;
+    t := TypeInfo
+    if t = nil then:
+        exit
+    t := t . TypeInfo
+    if t = nil then:
+        exit
+    if IsNilLoc ( OrdOrDataAddr ) then:
+        exit
 
-      if not MemManager.ReadPChar(Addr, ALen, ASubStr) then begin
-        ASubStr := '';
-        SetLastError(Context.LastMemError);
-      end
-      else
-      if AStartIndex > 1 then
-        Delete(ASubStr, 1, AStartIndex-1);
-    end;
-  end
-  else
-    SetLastError(CreateError(fpErrAnyError));
-end;
-
-function TFpValueDwarfPointer.GetSubWideString(AStartIndex, ALen: Int64; out
-  ASubStr: WideString; AIgnoreBounds: Boolean): Boolean;
-var
-  t: TFpSymbol;
-  Size: TFpDbgValueSize;
-  Addr: TFpDbgMemLocation;
-  NSubStr: AnsiString;
-begin
-  ASubStr := '';
-  Result := True;
-
-  t := TypeInfo;
-  if t = nil then
-    exit;
-  t := t.TypeInfo;
-  if t = nil then
-    exit;
-  if IsNilLoc(OrdOrDataAddr) then
-    exit;
-
-  // Only test for hardcoded size. TODO: dwarf 3 could have variable size, but for char that is not expected
-  if not t.ReadSize(nil, Size) then
-    exit;
-
-
-  if Size.Size = 1 then begin
-    Result := GetSubString(AStartIndex, ALen, NSubStr, AIgnoreBounds);
-    ASubStr := NSubStr;
-    exit;
-  end;
-
-  Addr := GetDerefAddress;
-  Result := (MemManager <> nil) and (t <> nil) and (t.Kind = skChar) and IsReadableMem(Addr);
-  if  Result then begin // pchar
-    if AIgnoreBounds then begin
-      if (MemManager.MemLimits.MaxStringLen > 0) and
-         (QWord(ALen) > MemManager.MemLimits.MaxStringLen * 2)
-      then
-        ALen := MemManager.MemLimits.MaxStringLen * 2;
-
-      {$PUSH}{$Q-}{$R-}
-      Addr.Address := Addr.Address + (AStartIndex - 1) * 2;
-      {$POP}
-      if not ( (MemManager.SetLength(ASubStr, ALen)) and
-               (Context.ReadMemory(Addr, SizeVal(ALen*2), @ASubStr[1])) )
-      then begin
-        ASubStr := '';
-        SetLastError(Context.LastMemError);
-      end;
-    end
-    else begin
-      if (AStartIndex < 1) then begin
-        Result := False;
-        AStartIndex := 1;
-      end;
-      if (MemManager.MemLimits.MaxStringLen > 0) and
-         (QWord(ALen) > MemManager.MemLimits.MaxNullStringSearchLen * 2)
-      then
-        ALen := MemManager.MemLimits.MaxNullStringSearchLen * 2;
-
-      if not MemManager.ReadPWChar(Addr, ALen, ASubStr) then begin
-        ASubStr := '';
-        SetLastError(Context.LastMemError);
-      end
-      else
-      if AStartIndex > 1 then
-        Delete(ASubStr, 1, AStartIndex-1);
-    end;
-  end
-  else
-    SetLastError(CreateError(fpErrAnyError));
-end;
-
-function TFpValueDwarfPointer.GetAsString: AnsiString;
-var
-  t: TFpSymbol;
-  Size: TFpDbgValueSize;
-begin
-  Result := '';
-  t := TypeInfo;
-  if t = nil then
-    exit;
-  t := t.TypeInfo;
-  if t = nil then
-    exit;
-  if IsNilLoc(OrdOrDataAddr) then
-    exit;
-
-  // Only test for hardcoded size. TODO: dwarf 3 could have variable size, but for char that is not expected
-  if not t.ReadSize(nil, Size) then
-    exit;
-
-  if Size.Size = 2 then
-    Result := GetAsWideString
-  else
-  if  (MemManager <> nil) and (t <> nil) and (t.Kind = skChar) and IsReadableMem(GetDerefAddress) then begin // pchar
-    if not MemManager.ReadPChar(GetDerefAddress, 0, Result) then begin
-      Result := '';
-      SetLastError(Context.LastMemError);
-      exit;
-    end;
-  end
-  else
-    Result := inherited GetAsString;
-end;
-
-function TFpValueDwarfPointer.GetAsWideString: WideString;
-var
-  t: TFpSymbol;
-begin
-  Result := '';
-  t := TypeInfo;
-  if (t <> nil) then t := t.TypeInfo;
-  if IsNilLoc(OrdOrDataAddr) then
-    exit;
-  // skWideChar ???
-  if  (MemManager <> nil) and (t <> nil) and (t.Kind = skChar) and IsReadableMem(GetDerefAddress) then begin // pchar
-    if not MemManager.ReadPWChar(GetDerefAddress, 0, Result) then begin
-      Result := '';
-      SetLastError(Context.LastMemError);
-      exit;
-    end;
-  end
-  else
-    Result := inherited GetAsWideString;
-end;
-
-function TFpValueDwarfPointer.GetMember(AIndex: Int64): TFpValue;
-var
-  ti: TFpSymbol;
-  addr: TFpDbgMemLocation;
-  Tmp: TFpValueDwarfConstAddress;
-  Size: TFpDbgValueSize;
-begin
-  //TODO: ?? if no TypeInfo.TypeInfo;, then return TFpValueDwarfConstAddress.Create(addr); (for mem dump)
-  Result := nil;
-  if (TypeInfo = nil) then begin // TODO dedicanted error code
-    SetLastError(CreateError(fpErrAnyError, ['Can not dereference an untyped pointer']));
-    exit;
-  end;
-
-  // TODO re-use last member
-
-  ti := TypeInfo.TypeInfo;
-  {$PUSH}{$R-}{$Q-} // TODO: check overflow
-  if (ti <> nil) and (AIndex <> 0) then begin
     // Only test for hardcoded size. TODO: dwarf 3 could have variable size, but for char that is not expected
-    // TODO: Size of member[0] ?
-    if not ti.ReadSize(nil, Size) then begin
-      SetLastError(CreateError(fpErrAnyError, ['Can index element of unknown size']));
-      exit;
-    end;
-    AIndex := AIndex * SizeToFullBytes(Size);
-  end;
-  addr := GetDerefAddress;
-  if not IsTargetAddr(addr) then begin
-    SetLastError(CreateError(fpErrAnyError, ['Internal dereference error']));
-    exit;
-  end;
-  addr.Address := addr.Address + AIndex;
-  {$POP}
+    if not t . ReadSize ( nil , Size ) then:
+        exit
 
-  Tmp := TFpValueDwarfConstAddress.Create(addr);
-  if ti <> nil then begin
-    Result := ti.TypeCastValue(Tmp);
-    Tmp.ReleaseReference;
-    if Result <> nil then begin // TODO: maybe return "tmp" ??
-      TFpValueDwarf(Result).SetStructureValue(Self);
-      TFpValueDwarf(Result).Context := Context;
-    end;
-  end
-  else begin
-    Result := Tmp;
-  end;
-end;
+    if Size . Size = 2 then:
+        Result := GetSubWideString ( AStartIndex , ALen , WSubStr , AIgnoreBounds )
+        ASubStr := WSubStr
+        exit
 
-procedure TFpValueDwarfPointer.SetAsCardinal(AValue: QWord);
-begin
-  if not Context.WriteSignedInt(OrdOrDataAddr, SizeVal(Context.SizeOfAddress), AValue) then begin
-    SetLastError(Context.LastMemError);
-    Exclude(FEvaluated, doneAddr);
-  end
-  else begin
-    FPointedToAddr := TargetLoc(TDBGPtr(AValue));
-    Include(FEvaluated, doneAddr);
-  end;
-end;
+    Addr := GetDerefAddress
+    Result := ( MemManager <> nil ) and ( t <> nil ) and ( t . Kind = skChar ) and IsReadableMem ( Addr )
+    if Result then:
+        // pchar
+        if AIgnoreBounds then:
+            if ( MemManager . MemLimits . MaxStringLen > 0 ) and ( QWord ( ALen ) > MemManager . MemLimits . MaxStringLen ) then:
+                ALen := MemManager . MemLimits . MaxStringLen
+
+            {$PUSH}
+            {$Q-}
+            {$R-}
+            Addr . Address := Addr . Address + AStartIndex - 1
+            {$POP}
+            if not ( ( MemManager . SetLength ( ASubStr , ALen ) ) and ( Context . ReadMemory ( Addr , SizeVal ( ALen ) , @ ASubStr [ 1 ] ) ) ) then:
+                ASubStr := ''
+                SetLastError ( Context . LastMemError )
+        else:
+            if ( AStartIndex < 1 ) then:
+                Result := False
+                AStartIndex := 1
+            if ( MemManager . MemLimits . MaxStringLen > 0 ) and ( QWord ( ALen ) > MemManager . MemLimits . MaxNullStringSearchLen ) then:
+                ALen := MemManager . MemLimits . MaxNullStringSearchLen
+
+            if not MemManager . ReadPChar ( Addr , ALen , ASubStr ) then:
+                ASubStr := ''
+                SetLastError ( Context . LastMemError )
+            else if AStartIndex > 1 then:
+                Delete ( ASubStr , 1 , AStartIndex - 1 )
+    else:
+        SetLastError ( CreateError ( fpErrAnyError ) )
+
+function TFpValueDwarfPointer . GetSubWideString ( AStartIndex , ALen : Int64 ; out ASubStr : WideString ; AIgnoreBounds : Boolean ) : Boolean:
+    var
+        t : TFpSymbol
+        Size : TFpDbgValueSize
+        Addr : TFpDbgMemLocation
+        NSubStr : AnsiString
+    ASubStr := ''
+    Result := True
+
+    t := TypeInfo
+    if t = nil then:
+        exit
+    t := t . TypeInfo
+    if t = nil then:
+        exit
+    if IsNilLoc ( OrdOrDataAddr ) then:
+        exit
+
+    // Only test for hardcoded size. TODO: dwarf 3 could have variable size, but for char that is not expected
+    if not t . ReadSize ( nil , Size ) then:
+        exit
+
+    if Size . Size = 1 then:
+        Result := GetSubString ( AStartIndex , ALen , NSubStr , AIgnoreBounds )
+        ASubStr := NSubStr
+        exit
+
+    Addr := GetDerefAddress
+    Result := ( MemManager <> nil ) and ( t <> nil ) and ( t . Kind = skChar ) and IsReadableMem ( Addr )
+    if Result then:
+        // pchar
+        if AIgnoreBounds then:
+            if ( MemManager . MemLimits . MaxStringLen > 0 ) and ( QWord ( ALen ) > MemManager . MemLimits . MaxStringLen * 2 ) then:
+                ALen := MemManager . MemLimits . MaxStringLen * 2
+
+            {$PUSH}
+            {$Q-}
+            {$R-}
+            Addr . Address := Addr . Address + ( AStartIndex - 1 ) * 2
+            {$POP}
+            if not ( ( MemManager . SetLength ( ASubStr , ALen ) ) and ( Context . ReadMemory ( Addr , SizeVal ( ALen * 2 ) , @ ASubStr [ 1 ] ) ) ) then:
+                ASubStr := ''
+                SetLastError ( Context . LastMemError )
+        else:
+            if ( AStartIndex < 1 ) then:
+                Result := False
+                AStartIndex := 1
+            if ( MemManager . MemLimits . MaxStringLen > 0 ) and ( QWord ( ALen ) > MemManager . MemLimits . MaxNullStringSearchLen * 2 ) then:
+                ALen := MemManager . MemLimits . MaxNullStringSearchLen * 2
+
+            if not MemManager . ReadPWChar ( Addr , ALen , ASubStr ) then:
+                ASubStr := ''
+                SetLastError ( Context . LastMemError )
+            else if AStartIndex > 1 then:
+                Delete ( ASubStr , 1 , AStartIndex - 1 )
+    else:
+        SetLastError ( CreateError ( fpErrAnyError ) )
+
+function TFpValueDwarfPointer . GetAsString : AnsiString:
+    var
+        t : TFpSymbol
+        Size : TFpDbgValueSize
+    Result := ''
+    t := TypeInfo
+    if t = nil then:
+        exit
+    t := t . TypeInfo
+    if t = nil then:
+        exit
+    if IsNilLoc ( OrdOrDataAddr ) then:
+        exit
+
+    // Only test for hardcoded size. TODO: dwarf 3 could have variable size, but for char that is not expected
+    if not t . ReadSize ( nil , Size ) then:
+        exit
+
+    if Size . Size = 2 then:
+        Result := GetAsWideString
+    else if ( MemManager <> nil ) and ( t <> nil ) and ( t . Kind = skChar ) and IsReadableMem ( GetDerefAddress ) then:
+        // pchar
+        if not MemManager . ReadPChar ( GetDerefAddress , 0 , Result ) then:
+            Result := ''
+            SetLastError ( Context . LastMemError )
+            exit
+    else:
+        Result := inherited GetAsString
+
+function TFpValueDwarfPointer . GetAsWideString : WideString:
+    var
+        t : TFpSymbol
+    Result := ''
+    t := TypeInfo
+    if ( t <> nil ) then:
+        t := t . TypeInfo
+    if IsNilLoc ( OrdOrDataAddr ) then:
+        exit
+    // skWideChar ???
+    if ( MemManager <> nil ) and ( t <> nil ) and ( t . Kind = skChar ) and IsReadableMem ( GetDerefAddress ) then:
+        // pchar
+        if not MemManager . ReadPWChar ( GetDerefAddress , 0 , Result ) then:
+            Result := ''
+            SetLastError ( Context . LastMemError )
+            exit
+    else:
+        Result := inherited GetAsWideString
+
+function TFpValueDwarfPointer . GetMember ( AIndex : Int64 ) : TFpValue:
+    var
+        ti : TFpSymbol
+        addr : TFpDbgMemLocation
+        Tmp : TFpValueDwarfConstAddress
+        Size : TFpDbgValueSize
+    //TODO: ?? if no TypeInfo.TypeInfo;, then return TFpValueDwarfConstAddress.Create(addr); (for mem dump)
+    Result := nil
+    if ( TypeInfo = nil ) then:
+        // TODO dedicanted error code
+        SetLastError ( CreateError ( fpErrAnyError , [ 'Can not dereference an untyped pointer' ] ) )
+        exit
+
+    // TODO re-use last member
+
+    ti := TypeInfo . TypeInfo
+    {$PUSH}
+    {$R-}
+    {$Q-}
+    // TODO: check overflow
+    if ( ti <> nil ) and ( AIndex <> 0 ) then:
+        // Only test for hardcoded size. TODO: dwarf 3 could have variable size, but for char that is not expected
+        // TODO: Size of member[0] ?
+        if not ti . ReadSize ( nil , Size ) then:
+            SetLastError ( CreateError ( fpErrAnyError , [ 'Can index element of unknown size' ] ) )
+            exit
+        AIndex := AIndex * SizeToFullBytes ( Size )
+    addr := GetDerefAddress
+    if not IsTargetAddr ( addr ) then:
+        SetLastError ( CreateError ( fpErrAnyError , [ 'Internal dereference error' ] ) )
+        exit
+    addr . Address := addr . Address + AIndex
+    {$POP}
+
+    Tmp := TFpValueDwarfConstAddress . Create ( addr )
+    if ti <> nil then:
+        Result := ti . TypeCastValue ( Tmp )
+        Tmp . ReleaseReference
+        if Result <> nil then:
+            // TODO: maybe return "tmp" ??
+            TFpValueDwarf ( Result ) . SetStructureValue ( Self )
+            TFpValueDwarf ( Result ) . Context := Context
+    else:
+        Result := Tmp
+
+procedure TFpValueDwarfPointer . SetAsCardinal ( AValue : QWord ):
+    if not Context . WriteSignedInt ( OrdOrDataAddr , SizeVal ( Context . SizeOfAddress ) , AValue ) then:
+        SetLastError ( Context . LastMemError )
+        Exclude ( FEvaluated , doneAddr )
+    else:
+        FPointedToAddr := TargetLoc ( TDBGPtr ( AValue ) )
+        Include ( FEvaluated , doneAddr )
 
 { TFpValueDwarfEnum }
 
-procedure TFpValueDwarfEnum.InitMemberIndex;
-var
-  MbrVal, NstVal: QWord;
-  i: Integer;
-  Sz: TFpDbgValueSize;
-  Mask: TDBGPtr;
-  nst: TFpSymbol;
-begin
-  // TODO: if TypeInfo is a subrange, check against the bounds, then bypass it, and scan all members (avoid subrange scanning members)
-  if FMemberValueDone then exit;
-  // FTypeSymbol (if not nil) must be same as FTypeSymbol. It may have wrappers like declaration.
-  if GetSize(Sz) and not IsZeroSize(Sz) then
-    Mask := BitMask(Sz)
-  else
-    Mask := FULL_BIT_MASK;
-  MbrVal := GetAsCardinal and Mask;
+procedure TFpValueDwarfEnum . InitMemberIndex:
+    var
+        MbrVal , NstVal : QWord
+        i : Integer
+        Sz : TFpDbgValueSize
+        Mask : TDBGPtr
+        nst : TFpSymbol
+    // TODO: if TypeInfo is a subrange, check against the bounds, then bypass it, and scan all members (avoid subrange scanning members)
+    if FMemberValueDone then:
+        exit
+    // FTypeSymbol (if not nil) must be same as FTypeSymbol. It may have wrappers like declaration.
+    if GetSize ( Sz ) and not IsZeroSize ( Sz ) then:
+        Mask := BitMask ( Sz )
+    else:
+        Mask := FULL_BIT_MASK
+    MbrVal := GetAsCardinal and Mask
 
-  i := FTypeSymbol.NestedSymbolCount - 1;
-  while i >= 0 do begin
-    nst := FTypeSymbol.NestedSymbol[i];
-    if nst is TFpSymbolDwarfDataEnumMember then begin
-      if TFpSymbolDwarfDataEnumMember(nst).ReadCardinalValue(NstVal) and
-         ((NstVal and Mask) = MbrVal)
-      then
-        break;
-    end
-    else begin
-      assert(False, 'TFpValueDwarfEnum.InitMemberIndex: False');
-      if nst.HasOrdinalValue and ((QWord(nst.OrdinalValue) and Mask) = MbrVal) then
-        break;
-    end;
-    dec(i);
-  end;
-  FMemberIndex := i;
-  FMemberValueDone := True;
-end;
+    i := FTypeSymbol . NestedSymbolCount - 1
+    while i >= 0 do:
+        nst := FTypeSymbol . NestedSymbol [ i ]
+        if nst is TFpSymbolDwarfDataEnumMember then:
+            if TFpSymbolDwarfDataEnumMember ( nst ) . ReadCardinalValue ( NstVal ) and ( ( NstVal and Mask ) = MbrVal ) then:
+                break
+        else:
+            assert ( False , 'TFpValueDwarfEnum.InitMemberIndex: False' )
+            if nst . HasOrdinalValue and ( ( QWord ( nst . OrdinalValue ) and Mask ) = MbrVal ) then:
+                break
+        dec ( i )
+    FMemberIndex := i
+    FMemberValueDone := True
 
-procedure TFpValueDwarfEnum.Reset;
-begin
-  inherited Reset;
-  FMemberValueDone := False;
-end;
+procedure TFpValueDwarfEnum . Reset:
+    inherited Reset
+    FMemberValueDone := False
 
-function TFpValueDwarfEnum.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfOrdinal, svfMembers, svfIdentifier];
-end;
+function TFpValueDwarfEnum . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfOrdinal , svfMembers , svfIdentifier ]
 
-function TFpValueDwarfEnum.GetAsCardinal: QWord;
-var
-  Size: TFpDbgValueSize;
-begin
-  if doneUInt in FEvaluated then begin
-    Result := FValue;
-    exit;
-  end;
-  Include(FEvaluated, doneUInt);
+function TFpValueDwarfEnum . GetAsCardinal : QWord:
+    var
+        Size : TFpDbgValueSize
+    if doneUInt in FEvaluated then:
+        Result := FValue
+        exit
+    Include ( FEvaluated , doneUInt )
 
-  if (not GetSize(Size)) or (Size <= 0) or (Size > SizeOf(Result)) then
-    Result := inherited GetAsCardinal
-  else begin
-    case TFpSymbolDwarf(FTypeSymbol).GetSignInfo of
-      sgnUnknown, sgnNotAvail: begin
-          if not Context.ReadEnum(OrdOrDataAddr, Size, Result) then begin
-            SetLastError(Context.LastMemError);
-            Result := 0;
-          end
-          else
-            Result := QWord(SignExtend(Result, Size));
-        end;
-      sgnUnsigned:
-        if not Context.ReadUnsignedInt(OrdOrDataAddr, Size, Result) then begin
-          SetLastError(Context.LastMemError);
-          Result := 0;
-        end;
-      sgnSigned:
-        if not Context.ReadSignedInt(OrdOrDataAddr, Size, int64(Result)) then begin
-          SetLastError(Context.LastMemError);
-          Result := 0;
-        end;
-    end;
-  end;
+    if ( not GetSize ( Size ) ) or ( Size <= 0 ) or ( Size > SizeOf ( Result ) ) then:
+        Result := inherited GetAsCardinal
+    else:
+        case TFpSymbolDwarf ( FTypeSymbol ) . GetSignInfo of:
+            sgnUnknown , sgnNotAvail:
+                if not Context . ReadEnum ( OrdOrDataAddr , Size , Result ) then:
+                    SetLastError ( Context . LastMemError )
+                    Result := 0
+                else:
+                    Result := QWord ( SignExtend ( Result , Size ) )
+            sgnUnsigned:
+                if not Context . ReadUnsignedInt ( OrdOrDataAddr , Size , Result ) then:
+                    SetLastError ( Context . LastMemError )
+                    Result := 0
+            sgnSigned:
+                if not Context . ReadSignedInt ( OrdOrDataAddr , Size , int64 ( Result ) ) then:
+                    SetLastError ( Context . LastMemError )
+                    Result := 0
 
-  FValue := Result;
-end;
+    FValue := Result
 
-function TFpValueDwarfEnum.GetAsInteger: Int64;
-begin
-  Result := Int64(GetAsCardinal);
-end;
+function TFpValueDwarfEnum . GetAsInteger : Int64:
+    Result := Int64 ( GetAsCardinal )
 
-procedure TFpValueDwarfEnum.SetAsCardinal(AValue: QWord);
-var
-  Size: TFpDbgValueSize;
-begin
-  if (not GetSize(Size)) or (Size <= 0) or (Size > SizeOf(AValue)) then begin
-    inherited SetAsCardinal(AValue);
-  end
-  else
-  if not Context.WriteEnum(OrdOrDataAddr, Size, AValue) then begin
-    SetLastError(Context.LastMemError);
-    Exclude(FEvaluated, doneUInt);
-  end
-  else begin
-    FValue := AValue;
-    Include(FEvaluated, doneUInt);
-  end;
-end;
+procedure TFpValueDwarfEnum . SetAsCardinal ( AValue : QWord ):
+    var
+        Size : TFpDbgValueSize
+    if ( not GetSize ( Size ) ) or ( Size <= 0 ) or ( Size > SizeOf ( AValue ) ) then:
+        inherited SetAsCardinal ( AValue )
+    else if not Context . WriteEnum ( OrdOrDataAddr , Size , AValue ) then:
+        SetLastError ( Context . LastMemError )
+        Exclude ( FEvaluated , doneUInt )
+    else:
+        FValue := AValue
+        Include ( FEvaluated , doneUInt )
 
-function TFpValueDwarfEnum.GetAsString: AnsiString;
-begin
-  InitMemberIndex;
-  if FMemberIndex >= 0 then
-    Result := FTypeSymbol.NestedSymbol[FMemberIndex].Name
-  else
-    Result := '';
-end;
+function TFpValueDwarfEnum . GetAsString : AnsiString:
+    InitMemberIndex
+    if FMemberIndex >= 0 then:
+        Result := FTypeSymbol . NestedSymbol [ FMemberIndex ] . Name
+    else:
+        Result := ''
 
-function TFpValueDwarfEnum.GetMemberCount: Integer;
-begin
-  InitMemberIndex;
-  if FMemberIndex < 0 then
-    Result := 0
-  else
-    Result := 1;
-end;
+function TFpValueDwarfEnum . GetMemberCount : Integer:
+    InitMemberIndex
+    if FMemberIndex < 0 then:
+        Result := 0
+    else:
+        Result := 1
 
-function TFpValueDwarfEnum.GetMember(AIndex: Int64): TFpValue;
-begin
-  InitMemberIndex;
-  if (FMemberIndex >= 0) and (AIndex = 0) then begin
-    Result := FTypeSymbol.GetNestedValue(FMemberIndex);
-    assert(Result is TFpValueDwarfBase, 'Result is TFpValueDwarfBase');
-    TFpValueDwarfBase(Result).Context := Context;
-  end
-  else
-    Result := nil;
-end;
+function TFpValueDwarfEnum . GetMember ( AIndex : Int64 ) : TFpValue:
+    InitMemberIndex
+    if ( FMemberIndex >= 0 ) and ( AIndex = 0 ) then:
+        Result := FTypeSymbol . GetNestedValue ( FMemberIndex )
+        assert ( Result is TFpValueDwarfBase , 'Result is TFpValueDwarfBase' )
+        TFpValueDwarfBase ( Result ) . Context := Context
+    else:
+        Result := nil
 
-procedure TFpValueDwarfEnum.SetAsString(AValue: AnsiString);
-var
-  EnumSymbol: TFpSymbol;
-begin
-  EnumSymbol := TypeInfo.NestedSymbolByName[AValue];
-  if Assigned(EnumSymbol) then begin
-    SetAsCardinal(EnumSymbol.OrdinalValue);
-  end
-  else
-    SetLastError(CreateError(fpErrAnyError, ['Not a valid enum-value']));
-end;
+procedure TFpValueDwarfEnum . SetAsString ( AValue : AnsiString ):
+    var
+        EnumSymbol : TFpSymbol
+    EnumSymbol := TypeInfo . NestedSymbolByName [ AValue ]
+    if Assigned ( EnumSymbol ) then:
+        SetAsCardinal ( EnumSymbol . OrdinalValue )
+    else:
+        SetLastError ( CreateError ( fpErrAnyError , [ 'Not a valid enum-value' ] ) )
 
 { TFpValueDwarfEnumMember }
 
-function TFpValueDwarfEnumMember.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfOrdinal, svfIdentifier];
-end;
+function TFpValueDwarfEnumMember . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfOrdinal , svfIdentifier ]
 
-function TFpValueDwarfEnumMember.GetAsCardinal: QWord;
-begin
-  Result := QWord(FOwnerVal.OrdinalValue);
-end;
+function TFpValueDwarfEnumMember . GetAsCardinal : QWord:
+    Result := QWord ( FOwnerVal . OrdinalValue )
 
-function TFpValueDwarfEnumMember.GetAsInteger: Int64;
-begin
-  Result := FOwnerVal.OrdinalValue;
-end;
+function TFpValueDwarfEnumMember . GetAsInteger : Int64:
+    Result := FOwnerVal . OrdinalValue
 
-function TFpValueDwarfEnumMember.GetAsString: AnsiString;
-begin
-  Result := FOwnerVal.Name;
-end;
+function TFpValueDwarfEnumMember . GetAsString : AnsiString:
+    Result := FOwnerVal . Name
 
-function TFpValueDwarfEnumMember.IsValidTypeCast: Boolean;
-begin
-  assert(False, 'TDbgDwarfEnumMemberSymbolValue.IsValidTypeCast can not be returned for typecast');
-  Result := False;
-end;
+function TFpValueDwarfEnumMember . IsValidTypeCast : Boolean:
+    assert ( False , 'TDbgDwarfEnumMemberSymbolValue.IsValidTypeCast can not be returned for typecast' )
+    Result := False
 
-function TFpValueDwarfEnumMember.GetKind: TDbgSymbolKind;
-begin
-  Result := skEnumValue;
-end;
+function TFpValueDwarfEnumMember . GetKind : TDbgSymbolKind:
+    Result := skEnumValue
 
-constructor TFpValueDwarfEnumMember.Create(AOwner: TFpSymbolDwarfData);
-begin
-  FOwnerVal := AOwner;
-  inherited Create(nil);
-end;
+constructor TFpValueDwarfEnumMember . Create ( AOwner : TFpSymbolDwarfData ):
+    FOwnerVal := AOwner
+    inherited Create ( nil )
 
 { TFpValueDwarfConstNumber }
 
-procedure TFpValueDwarfConstNumber.Update(AValue: QWord; ASigned: Boolean);
-begin
-  Signed := ASigned;
-  Value := AValue;
-end;
+procedure TFpValueDwarfConstNumber . Update ( AValue : QWord ; ASigned : Boolean ):
+    Signed := ASigned
+    Value := AValue
 
 { TFpValueDwarfSet }
 
-procedure TFpValueDwarfSet.InitMap;
-const
-  BitCount: array[0..15] of byte = (0, 1, 1, 2,  1, 2, 2, 3,  1, 2, 2, 3,  2, 3, 3, 4);
-var
-  i, i2, v, MemIdx, Bit, Cnt: Integer;
+procedure TFpValueDwarfSet . InitMap:
+    const
+        BitCount : array [ 0 .. 15 ] of byte = ( 0 , 1 , 1 , 2 , 1 , 2 , 2 , 3 , 1 , 2 , 2 , 3 , 2 , 3 , 3 , 4 )
+    var
+        i , i2 , v , MemIdx , Bit , Cnt : Integer
 
-  t: TFpSymbol;
-  hb, lb: Int64;
-  DAddr: TFpDbgMemLocation;
-  Size: TFpDbgValueSize;
-begin
-  if not GetSize(Size) then
-    Size := ZeroSize;
-  if (length(FMem) > 0) or (Size <= 0) then
-    exit;
-  t := TypeInfo;
-  if t = nil then exit;
-  t := t.TypeInfo;
-  if t = nil then exit;
+        t : TFpSymbol
+        hb , lb : Int64
+        DAddr : TFpDbgMemLocation
+        Size : TFpDbgValueSize
+    if not GetSize ( Size ) then:
+        Size := ZeroSize
+    if ( length ( FMem ) > 0 ) or ( Size <= 0 ) then:
+        exit
+    t := TypeInfo
+    if t = nil then:
+        exit
+    t := t . TypeInfo
+    if t = nil then:
+        exit
 
-  GetDwarfDataAddress(DAddr);
-  if not Context.ReadSet(DAddr, Size, FMem) then begin
-    SetLastError(Context.LastMemError);
-    exit; // TODO: error
-  end;
+    GetDwarfDataAddress ( DAddr )
+    if not Context . ReadSet ( DAddr , Size , FMem ) then:
+        SetLastError ( Context . LastMemError )
+        exit
+        // TODO: error
 
-  Cnt := 0;
-  for i := 0 to Size.Size - 1 do
-    Cnt := Cnt + (BitCount[FMem[i] and 15])  + (BitCount[(FMem[i] div 16) and 15]);
-  FMemberCount := Cnt;
+    Cnt := 0
+    for i := 0 to Size . Size - 1 do:
+        Cnt := Cnt + ( BitCount [ FMem [ i ] and 15 ] ) + ( BitCount [ ( FMem [ i ] div 16 ) and 15 ] )
+    FMemberCount := Cnt
 
-  if (Cnt = 0) then exit;
-  SetLength(FMemberMap, Cnt);
+    if ( Cnt = 0 ) then:
+        exit
+    SetLength ( FMemberMap , Cnt )
 
-  if (t.Kind = skEnum) then begin
-    i2 := 0;
-    for i := 0 to t.NestedSymbolCount - 1 do
-    begin
-      v := t.NestedSymbol[i].OrdinalValue;
-      MemIdx := v shr 3;
-      Bit := 1 shl (v and 7);
-      if (FMem[MemIdx] and Bit) <> 0 then begin
-        assert(i2 < Cnt, 'TDbgDwarfSetSymbolValue.InitMap too many members');
-        if i2 = Cnt then break;
-        FMemberMap[i2] := i;
-        inc(i2);
-      end;
-    end;
+    if ( t . Kind = skEnum ) then:
+        i2 := 0
+        for i := 0 to t . NestedSymbolCount - 1 do:
+            v := t . NestedSymbol [ i ] . OrdinalValue
+            MemIdx := v shr 3
+            Bit := 1 shl ( v and 7 )
+            if ( FMem [ MemIdx ] and Bit ) <> 0 then:
+                assert ( i2 < Cnt , 'TDbgDwarfSetSymbolValue.InitMap too many members' )
+                if i2 = Cnt then:
+                    break
+                FMemberMap [ i2 ] := i
+                inc ( i2 )
 
-    if i2 < Cnt then begin
-      FMemberCount := i2;
-      debugln(FPDBG_DWARF_DATA_WARNINGS, ['TDbgDwarfSetSymbolValue.InitMap  not enough members']);
-    end;
-  end
-  else begin
-    i2 := 0;
-    MemIdx := 0;
-    Bit := 1;
-    t.GetValueBounds(nil, lb, hb);
-    for i := lb to hb do
-    begin
-      if (FMem[MemIdx] and Bit) <> 0 then begin
-        assert(i2 < Cnt, 'TDbgDwarfSetSymbolValue.InitMap too many members');
-        if i2 = Cnt then break;
-        FMemberMap[i2] := i - lb; // offset from low-bound
-        inc(i2);
-      end;
-      if Bit = 128 then begin
-        Bit := 1;
-        inc(MemIdx);
-      end
-      else
-        Bit := Bit shl 1;
-    end;
+        if i2 < Cnt then:
+            FMemberCount := i2
+            debugln ( FPDBG_DWARF_DATA_WARNINGS , [ 'TDbgDwarfSetSymbolValue.InitMap not enough members' ] )
+    else:
+        i2 := 0
+        MemIdx := 0
+        Bit := 1
+        t . GetValueBounds ( nil , lb , hb )
+        for i := lb to hb do:
+            if ( FMem [ MemIdx ] and Bit ) <> 0 then:
+                assert ( i2 < Cnt , 'TDbgDwarfSetSymbolValue.InitMap too many members' )
+                if i2 = Cnt then:
+                    break
+                FMemberMap [ i2 ] := i - lb
+                // offset from low-bound
+                inc ( i2 )
+            if Bit = 128 then:
+                Bit := 1
+                inc ( MemIdx )
+            else:
+                Bit := Bit shl 1
 
-    if i2 < Cnt then begin
-      FMemberCount := i2;
-      debugln(FPDBG_DWARF_DATA_WARNINGS, ['TDbgDwarfSetSymbolValue.InitMap  not enough members']);
-    end;
-  end;
+        if i2 < Cnt then:
+            FMemberCount := i2
+            debugln ( FPDBG_DWARF_DATA_WARNINGS , [ 'TDbgDwarfSetSymbolValue.InitMap not enough members' ] )
 
-end;
+procedure TFpValueDwarfSet . Reset:
+    inherited Reset
+    SetLength ( FMem , 0 )
 
-procedure TFpValueDwarfSet.Reset;
-begin
-  inherited Reset;
-  SetLength(FMem, 0);
-end;
+function TFpValueDwarfSet . GetFieldFlags : TFpValueFieldFlags:
+    var
+        Size : TFpDbgValueSize
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfMembers ]
+    if not GetSize ( Size ) then:
+        exit
+    if Size <= 8 then:
+        Result := Result + [ svfOrdinal ]
 
-function TFpValueDwarfSet.GetFieldFlags: TFpValueFieldFlags;
-var
-  Size: TFpDbgValueSize;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfMembers];
-  if not GetSize(Size) then
-    exit;
-  if Size <= 8 then
-    Result := Result + [svfOrdinal];
-end;
+function TFpValueDwarfSet . GetMemberCount : Integer:
+    InitMap
+    Result := FMemberCount
 
-function TFpValueDwarfSet.GetMemberCount: Integer;
-begin
-  InitMap;
-  Result := FMemberCount;
-end;
+function TFpValueDwarfSet . GetMember ( AIndex : Int64 ) : TFpValue:
+    var
+        lb : Int64
+        t : TFpSymbolDwarfType
+    Result := nil
+    InitMap
+    t := TypeInfo
+    if t = nil then:
+        exit
+    t := t . TypeInfo
+    if t = nil then:
+        exit
+    assert ( t is TFpSymbolDwarfType , 'TDbgDwarfSetSymbolValue.GetMember t' )
 
-function TFpValueDwarfSet.GetMember(AIndex: Int64): TFpValue;
-var
-  lb: Int64;
-  t: TFpSymbolDwarfType;
-begin
-  Result := nil;
-  InitMap;
-  t := TypeInfo;
-  if t = nil then exit;
-  t := t.TypeInfo;
-  if t = nil then exit;
-  assert(t is TFpSymbolDwarfType, 'TDbgDwarfSetSymbolValue.GetMember t');
+    if t . Kind = skEnum then:
+        Result := t . GetNestedValue ( FMemberMap [ AIndex ] )
+        assert ( Result is TFpValueDwarfBase , 'Result is TFpValueDwarfBase' )
+        TFpValueDwarfBase ( Result ) . Context := Context
+    else:
+        // TODO: value object for the subrange
+        // TODO: cache the result
+        if not t . GetValueLowBound ( nil , lb ) then:
+            lb := 0
+        if ( FNumValue = nil ) or ( FNumValue . RefCount > 1 ) then:
+            // refcount 1 by FTypedNumValue
+            FNumValue := TFpValueDwarfConstNumber . Create ( FMemberMap [ AIndex ] + lb , t . Kind = skInteger )
+        else:
+            FNumValue . Update ( FMemberMap [ AIndex ] + lb , t . Kind = skInteger )
+            FNumValue . AddReference
 
-  if t.Kind = skEnum then begin
-    Result := t.GetNestedValue(FMemberMap[AIndex]);
-    assert(Result is TFpValueDwarfBase, 'Result is TFpValueDwarfBase');
-    TFpValueDwarfBase(Result).Context := Context;
-  end
-  else begin
-    // TODO: value object for the subrange
-    // TODO: cache the result
-    if not t.GetValueLowBound(nil, lb) then
-      lb := 0;
-    if (FNumValue = nil) or (FNumValue.RefCount > 1) then begin // refcount 1 by FTypedNumValue
-      FNumValue := TFpValueDwarfConstNumber.Create(FMemberMap[AIndex] + lb, t.Kind = skInteger);
-    end
-    else
-    begin
-      FNumValue.Update(FMemberMap[AIndex] + lb, t.Kind = skInteger);
-      FNumValue.AddReference;
-    end;
+        if ( FTypedNumValue = nil ) or ( FTypedNumValue . RefCount > 1 ) then:
+            FTypedNumValue . ReleaseReference
+            FTypedNumValue := t . TypeCastValue ( FNumValue )
+            assert ( ( FTypedNumValue is TFpValueDwarf ) , 'is TFpValueDwarf' )
+            TFpValueDwarf ( FTypedNumValue ) . Context := Context
+        else:
+            TFpValueDwarf ( FTypedNumValue ) . SetTypeCastInfo ( FNumValue )
+        // update
 
-    if (FTypedNumValue = nil) or (FTypedNumValue.RefCount > 1) then begin
-      FTypedNumValue.ReleaseReference;
-      FTypedNumValue := t.TypeCastValue(FNumValue);
-      assert((FTypedNumValue is TFpValueDwarf), 'is TFpValueDwarf');
-      TFpValueDwarf(FTypedNumValue).Context := Context;
-    end
-    else
-      TFpValueDwarf(FTypedNumValue).SetTypeCastInfo(FNumValue); // update
+        FNumValue . ReleaseReference
+        Assert ( ( FTypedNumValue <> nil ) and ( TFpValueDwarf ( FTypedNumValue ) . IsValidTypeCast ) , 'TDbgDwarfSetSymbolValue.GetMember FTypedNumValue' )
+        Assert ( ( FNumValue <> nil ) and ( FNumValue . RefCount > 0 ) , 'TDbgDwarfSetSymbolValue.GetMember FNumValue' )
+        Result := FTypedNumValue
+        Result . AddReference
 
-    FNumValue.ReleaseReference;
-    Assert((FTypedNumValue <> nil) and (TFpValueDwarf(FTypedNumValue).IsValidTypeCast), 'TDbgDwarfSetSymbolValue.GetMember FTypedNumValue');
-    Assert((FNumValue <> nil) and (FNumValue.RefCount > 0), 'TDbgDwarfSetSymbolValue.GetMember FNumValue');
-    Result := FTypedNumValue;
-    Result.AddReference;
-  end;
-end;
+function TFpValueDwarfSet . GetAsCardinal : QWord:
+    var
+        Size : TFpDbgValueSize
+    Result := 0
+    if ( not GetSize ( Size ) ) or ( Size < 0 ) or ( Size > SizeOf ( QWord ) ) then:
+        exit
+    InitMap
+    if ( Size <= SizeOf ( Result ) ) and ( length ( FMem ) > 0 ) then:
+        move ( FMem [ 0 ] , Result , Min ( SizeOf ( Result ) , SizeToFullBytes ( Size ) ) )
 
-function TFpValueDwarfSet.GetAsCardinal: QWord;
-var
-  Size: TFpDbgValueSize;
-begin
-  Result := 0;
-  if (not GetSize(Size)) or (Size < 0) or (Size > SizeOf(QWord)) then
-    exit;
-  InitMap;
-  if (Size <= SizeOf(Result)) and (length(FMem) > 0) then
-    move(FMem[0], Result, Min(SizeOf(Result), SizeToFullBytes(Size)));
-end;
+function TFpValueDwarfSet . IsValidTypeCast : Boolean:
+    var
+        f : TFpValueFieldFlags
+        TypeSize , SrcSize : TFpDbgValueSize
+    Result := HasTypeCastInfo
+    If not Result then:
+        exit
 
-function TFpValueDwarfSet.IsValidTypeCast: Boolean;
-var
-  f: TFpValueFieldFlags;
-  TypeSize, SrcSize: TFpDbgValueSize;
-begin
-  Result := HasTypeCastInfo;
-  If not Result then
-    exit;
+    assert ( FTypeSymbol . Kind = skSet , 'TFpValueDwarfSet.IsValidTypeCast: FTypeSymbol.Kind = skSet' )
 
-  assert(FTypeSymbol.Kind = skSet, 'TFpValueDwarfSet.IsValidTypeCast: FTypeSymbol.Kind = skSet');
+    if ( FTypeCastSourceValue . TypeInfo = FTypeSymbol ) then:
+        exit
+    // pointer deref
 
-  if (FTypeCastSourceValue.TypeInfo = FTypeSymbol)
-  then
-    exit; // pointer deref
+    // Is valid if source has Address, but NO Size
+    f := FTypeCastSourceValue . FieldFlags
+    if ( f * [ svfAddress , svfSize , svfSizeOfPointer ] = [ svfAddress ] ) then:
+        exit
 
-  // Is valid if source has Address, but NO Size
-  f := FTypeCastSourceValue.FieldFlags;
-  if (f * [svfAddress, svfSize, svfSizeOfPointer] = [svfAddress]) then
-    exit;
+    // Is valid if source has Address, but and same Size
+    if ( f * [ svfAddress , svfSize ] = [ svfAddress , svfSize ] ) then:
+        Result := GetSize ( TypeSize ) and GetSizeFor ( FTypeCastSourceValue , SrcSize )
+        if not Result then:
+            exit
+        if ( TypeSize = SrcSize ) then:
+            exit
 
-  // Is valid if source has Address, but and same Size
-  if (f * [svfAddress, svfSize] = [svfAddress, svfSize]) then begin
-    Result := GetSize(TypeSize) and GetSizeFor(FTypeCastSourceValue, SrcSize);
-    if not Result then
-      exit;
-    if (TypeSize = SrcSize) then
-      exit;
-  end;
+    Result := False
 
-  Result := False;
-end;
+procedure TFpValueDwarfSet . SetAsString ( AValue : AnsiString ):
+    function CheckAndConsumeChar ( var p : PChar ; c : Char ) : Boolean:
+        Result := p ^ = c
+        if Result then:
+            inc ( p )
+        else:
+            SetLastError ( CreateError ( fpErrFailedWriteMem ) )
+    procedure SkipSpaces ( var p : Pchar ):
+        while p ^ in [ ' ' , #9 ] do:
+            inc ( p )
+    function CopySubString ( PEnd , PStart : PChar ) : String:
+        SetLength ( Result , PEnd - PStart )
+        move ( PStart ^ , Result [ 1 ] , PEnd - PStart )
+    var
+        Size : TFpDbgValueSize
+        WriteMem : array of Byte
+        p , p2 : PChar
+        s : String
+        idx : Integer
+        t : TFpSymbolDwarfType
+        nest : TFpSymbol
+        v , lb , hb , MemIdx , Bit : Int64
+        DAddr : TFpDbgMemLocation
+    if not GetSize ( Size ) then:
+        Size := ZeroSize
+    if ( Size <= 0 ) then:
+        SetLastError ( CreateError ( fpErrFailedWriteMem ) )
+        exit
+    InitMap
+    t := TypeInfo
+    if t = nil then:
+        exit
+    t := t . TypeInfo
+    if t = nil then:
+        exit
+    assert ( t is TFpSymbolDwarfType , 'TDbgDwarfSetSymbolValue.GetMember t' )
 
-procedure TFpValueDwarfSet.SetAsString(AValue: AnsiString);
-  function CheckAndConsumeChar(var p: PChar; c: Char): Boolean;
-  begin
-    Result := p^ = c;
-    if Result then
-      inc(p)
-    else
-      SetLastError(CreateError(fpErrFailedWriteMem));
-  end;
-  procedure SkipSpaces(var p: Pchar);
-  begin
-    while p^ in [' ', #9] do inc(p);
-  end;
-  function CopySubString(PEnd, PStart: PChar): String;
-  begin
-    SetLength(Result, PEnd - PStart);
-    move(PStart^, Result[1], PEnd - PStart);
-  end;
-var
-  Size: TFpDbgValueSize;
-  WriteMem: array of Byte;
-  p, p2: PChar;
-  s: String;
-  idx: Integer;
-  t: TFpSymbolDwarfType;
-  nest: TFpSymbol;
-  v, lb, hb, MemIdx, Bit: Int64;
-  DAddr: TFpDbgMemLocation;
-begin
-  if not GetSize(Size) then
-    Size := ZeroSize;
-  if (Size <= 0) then begin
-    SetLastError(CreateError(fpErrFailedWriteMem));
-    exit;
-  end;
-  InitMap;
-  t := TypeInfo;
-  if t = nil then exit;
-  t := t.TypeInfo;
-  if t = nil then exit;
-  assert(t is TFpSymbolDwarfType, 'TDbgDwarfSetSymbolValue.GetMember t');
+    SetLength ( WriteMem , SizeToFullBytes ( Size ) )
 
-  SetLength(WriteMem, SizeToFullBytes(Size));
+    p := Pchar ( AValue )
+    SkipSpaces ( p )
+    if not CheckAndConsumeChar ( p , '[' ) then:
+        exit
 
-  p := Pchar(AValue);
-  SkipSpaces(p);
-  if not CheckAndConsumeChar(p, '[') then
-    exit;
+    SkipSpaces ( p )
+    if p ^ <> ']' then:
+        // not an empty set
 
-  SkipSpaces(p);
-  if p^ <> ']' then begin // not an empty set
+        if t . Kind = skEnum then:
+            while p ^ in [ 'a' .. 'z' , 'A' .. 'Z' , '_' ] do:
+                p2 := p
+                inc ( p )
+                while p ^ in [ 'a' .. 'z' , 'A' .. 'Z' , '_' , '0' .. '9' ] do:
+                    inc ( p )
+                s := LowerCase ( CopySubString ( p , p2 ) )
 
-    if t.Kind = skEnum then begin
-      while p^ in ['a'..'z', 'A'..'Z', '_'] do begin
-        p2 := p;
-        inc(p);
-        while p^ in ['a'..'z', 'A'..'Z', '_', '0'..'9'] do
-          inc(p);
-        s := LowerCase(CopySubString(p, p2));
+                idx := t . GetNestedSymbolCount - 1
+                while idx >= 0 do:
+                    nest := t . GetNestedSymbol ( idx )
+                    if ( nest <> nil ) and ( LowerCase ( nest . Name ) = s ) then:
+                        break
+                    dec ( idx )
+                if ( idx >= 0 ) then:
+                    v := nest . OrdinalValue
+                    if ( v >= 0 ) and ( v < Length ( WriteMem ) * 8 ) then:
+                        MemIdx := v shr 3
+                        Bit := 1 shl ( v and 7 )
+                        WriteMem [ MemIdx ] := WriteMem [ MemIdx ] or Bit
+                    else:
+                        idx := - 1
+                if idx < 0 then:
+                    SetLastError ( CreateError ( fpErrFailedWriteMem ) )
+                    exit
 
-        idx := t.GetNestedSymbolCount - 1;
-        while idx >= 0 do begin
-          nest := t.GetNestedSymbol(idx);
-          if (nest <> nil) and (LowerCase(nest.Name) = s) then
-            break;
-          dec(idx);
-        end;
-        if (idx >= 0) then begin
-          v := nest.OrdinalValue;
-          if (v >= 0) and (v < Length(WriteMem) * 8) then begin
-            MemIdx := v shr 3;
-            Bit := 1 shl (v and 7);
-            WriteMem[MemIdx] := WriteMem[MemIdx] or Bit;
-          end
-          else
-            idx := -1;
-        end;
-        if idx < 0 then begin
-          SetLastError(CreateError(fpErrFailedWriteMem));
-          exit;
-        end;
+                SkipSpaces ( p )
+                if p ^ = ']' then:
+                    break
+                if not CheckAndConsumeChar ( p , ',' ) then:
+                    exit
+                SkipSpaces ( p )
+            SkipSpaces ( p )
+        else:
+            // set of 1..9
+            if not t . GetValueBounds ( nil , lb , hb ) then:
+                SetLastError ( CreateError ( fpErrFailedWriteMem ) )
+                exit
 
-        SkipSpaces(p);
-        if p^ = ']' then
-          break;
-        if not CheckAndConsumeChar(p, ',') then
-          exit;
-        SkipSpaces(p);
-      end;
-      SkipSpaces(p);
-    end
-    else begin // set of 1..9
-      if not t.GetValueBounds(nil, lb, hb) then begin
-        SetLastError(CreateError(fpErrFailedWriteMem));
-        exit;
-      end;
+            while p ^ in [ '0' .. '9' , '$' , '%' , '&' ] do:
+                p2 := p
+                inc ( p )
+                case p [ - 1 ] of:
+                    '$':
+                        while p ^ in [ 'a' .. 'f' , 'A' .. 'F' , '0' .. '9' ] do:
+                            inc ( p )
+                    '&':
+                        while p ^ in [ '0' .. '7' ] do:
+                            inc ( p )
+                    '%':
+                        while p ^ in [ '0' .. '1' ] do:
+                            inc ( p )
+                    else:
+                        while p ^ in [ '0' .. '9' ] do:
+                            inc ( p )
+                if not TryStrToInt ( CopySubString ( p , p2 ) , idx ) then:
+                    SetLastError ( CreateError ( fpErrFailedWriteMem ) )
+                    exit
+                idx := idx - lb
 
-      while p^ in ['0'..'9', '$', '%', '&'] do begin
-        p2 := p;
-        inc(p);
-        case p[-1] of
-          '$': while p^ in ['a'..'f', 'A'..'F', '0'..'9'] do inc(p);
-          '&': while p^ in ['0'..'7'] do inc(p);
-          '%': while p^ in ['0'..'1'] do inc(p);
-          else while p^ in ['0'..'9'] do inc(p);
-        end;
-        if not TryStrToInt(CopySubString(p, p2), idx) then begin
-          SetLastError(CreateError(fpErrFailedWriteMem));
-          exit;
-        end;
-        idx := idx - lb;
+                if ( idx >= 0 ) and ( idx < Length ( WriteMem ) * 8 ) then:
+                    MemIdx := idx shr 3
+                    Bit := 1 shl ( idx and 7 )
+                    WriteMem [ MemIdx ] := WriteMem [ MemIdx ] or Bit
+                else:
+                    SetLastError ( CreateError ( fpErrFailedWriteMem ) )
+                    exit
 
-        if (idx >= 0) and (idx < Length(WriteMem) * 8) then begin
-          MemIdx := idx shr 3;
-          Bit := 1 shl (idx and 7);
-          WriteMem[MemIdx] := WriteMem[MemIdx] or Bit;
-        end
-        else begin
-          SetLastError(CreateError(fpErrFailedWriteMem));
-          exit;
-        end;
+                SkipSpaces ( p )
+                if p ^ = ']' then:
+                    break
+                if not CheckAndConsumeChar ( p , ',' ) then:
+                    exit
+                SkipSpaces ( p )
+            SkipSpaces ( p )
 
-        SkipSpaces(p);
-        if p^ = ']' then
-          break;
-        if not CheckAndConsumeChar(p, ',') then
-          exit;
-        SkipSpaces(p);
-      end;
-      SkipSpaces(p);
-    end;
+    if not CheckAndConsumeChar ( p , ']' ) then:
+        exit
+    SkipSpaces ( p )
+    if not CheckAndConsumeChar ( p , #0 ) then:
+        exit
 
-  end;
-  if not CheckAndConsumeChar(p, ']') then
-    exit;
-  SkipSpaces(p);
-  if not CheckAndConsumeChar(p, #0) then
-    exit;
+    // we got the value
+    FMem := nil
 
-  // we got the value
-  FMem := nil;
+    // todo writeset
+    GetDwarfDataAddress ( DAddr )
+    if not Context . WriteSet ( DAddr , Size , WriteMem ) then:
+        SetLastError ( Context . LastMemError )
+        exit
+        // TODO: error
 
-  // todo writeset
-  GetDwarfDataAddress(DAddr);
-  if not Context.WriteSet(DAddr, Size, WriteMem) then begin
-    SetLastError(Context.LastMemError);
-    exit; // TODO: error
-  end;
-
-end;
-
-destructor TFpValueDwarfSet.Destroy;
-begin
-  FTypedNumValue.ReleaseReference;
-  inherited Destroy;
-end;
+destructor TFpValueDwarfSet . Destroy:
+    FTypedNumValue . ReleaseReference
+    inherited Destroy
 
 { TFpValueDwarfStruct }
 
-function TFpValueDwarfStruct.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfMembers];
+function TFpValueDwarfStruct . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfMembers ]
 
-  //TODO: svfDataAddress should depend on (hidden) Pointer or Ref in the TypeInfo
-  if Kind in [skClass, skInterface] then begin
-    Result := Result + [svfOrdinal, svfDataAddress, svfDataSize]; // svfDataSize
-    if ((FDataSymbol <> nil) and FDataSymbol.HasAddress) or
-       (HasTypeCastInfo and (Kind = skClass))
-    then
-      Result := Result + [svfSizeOfPointer];
-  end
-  else begin
-    Result := Result + [svfSize];
-  end;
-end;
+    //TODO: svfDataAddress should depend on (hidden) Pointer or Ref in the TypeInfo
+    if Kind in [ skClass , skInterface ] then:
+        Result := Result + [ svfOrdinal , svfDataAddress , svfDataSize ]
+        // svfDataSize
+        if ( ( FDataSymbol <> nil ) and FDataSymbol . HasAddress ) or ( HasTypeCastInfo and ( Kind = skClass ) ) then:
+            Result := Result + [ svfSizeOfPointer ]
+    else:
+        Result := Result + [ svfSize ]
 
-function TFpValueDwarfStruct.GetAsCardinal: QWord;
-var
-  Addr: TFpDbgMemLocation;
-begin
-  if not GetDwarfDataAddress(Addr) then
-    Result := 0
-  else
-  Result := QWord(LocToAddrOrNil(Addr));
-end;
+function TFpValueDwarfStruct . GetAsCardinal : QWord:
+    var
+        Addr : TFpDbgMemLocation
+    if not GetDwarfDataAddress ( Addr ) then:
+        Result := 0
+    else:
+        Result := QWord ( LocToAddrOrNil ( Addr ) )
 
-procedure TFpValueDwarfStruct.SetAsCardinal(AValue: QWord);
-var
-  Addr: TFpDbgMemLocation;
-begin
-  Addr := Address;
-  if not IsValidLoc(Addr) then
-    SetLastError(CreateError(fpErrFailedWriteMem))
-  else begin
-    if not Context.WriteUnsignedInt(Addr, SizeVal(Context.SizeOfAddress), AValue) then
-      SetLastError(Context.LastMemError);
-  end;
-end;
+procedure TFpValueDwarfStruct . SetAsCardinal ( AValue : QWord ):
+    var
+        Addr : TFpDbgMemLocation
+    Addr := Address
+    if not IsValidLoc ( Addr ) then:
+        SetLastError ( CreateError ( fpErrFailedWriteMem ) )
+    else:
+        if not Context . WriteUnsignedInt ( Addr , SizeVal ( Context . SizeOfAddress ) , AValue ) then:
+            SetLastError ( Context . LastMemError )
 
-function TFpValueDwarfStruct.GetDataSize: TFpDbgValueSize;
-var
-  ti: TFpSymbolDwarf;
-begin
-  Result := ZeroSize;
-  ti := nil;
-  if HasTypeCastInfo then begin
-    Assert((FTypeSymbol = nil) or (FTypeSymbol is TFpSymbolDwarf));
-    ti := FTypeSymbol;
-  end
-  else begin
-    Assert((FDataSymbol = nil) or (FDataSymbol.TypeInfo is TFpSymbolDwarf));
-    if (FDataSymbol <> nil) then
-      ti := TFpSymbolDwarf(FDataSymbol.TypeInfo);
-  end;
+function TFpValueDwarfStruct . GetDataSize : TFpDbgValueSize:
+    var
+        ti : TFpSymbolDwarf
+    Result := ZeroSize
+    ti := nil
+    if HasTypeCastInfo then:
+        Assert ( ( FTypeSymbol = nil ) or ( FTypeSymbol is TFpSymbolDwarf ) )
+        ti := FTypeSymbol
+    else:
+        Assert ( ( FDataSymbol = nil ) or ( FDataSymbol . TypeInfo is TFpSymbolDwarf ) )
+        if ( FDataSymbol <> nil ) then:
+            ti := TFpSymbolDwarf ( FDataSymbol . TypeInfo )
 
-  if (ti <> nil) and (ti.Kind = skClass) then begin
-    if not ti.DoReadDataSize(Self, Result) then
-      Result := ZeroSize;
-  end
-  else
-    if not GetSize(Result) then
-      Result := ZeroSize;
-end;
+    if ( ti <> nil ) and ( ti . Kind = skClass ) then:
+        if not ti . DoReadDataSize ( Self , Result ) then:
+            Result := ZeroSize
+    else if not GetSize ( Result ) then:
+        Result := ZeroSize
 
-function TFpValueDwarfStruct.IsValidTypeCast: Boolean;
-var
-  f: TFpValueFieldFlags;
-  SrcSize, TypeSize: TFpDbgValueSize;
-begin
-  if not HasTypeCastInfo then begin
-    Result := inherited IsValidTypeCast;
-  end
-  else begin
-    Result := HasTypeCastInfo;
-    if not Result then
-      exit;
+function TFpValueDwarfStruct . IsValidTypeCast : Boolean:
+    var
+        f : TFpValueFieldFlags
+        SrcSize , TypeSize : TFpDbgValueSize
+    if not HasTypeCastInfo then:
+        Result := inherited IsValidTypeCast
+    else:
+        Result := HasTypeCastInfo
+        if not Result then:
+            exit
 
-    if FTypeSymbol.Kind in [skClass, skInstance] then begin
-      f := FTypeCastSourceValue.FieldFlags;
-      // skClass: Valid if Source has Ordinal
-      Result := (svfOrdinal in f); // ordinal is prefered in GetDataAddress
-      if Result then
-        exit;
-      // skClass: Valid if Source has Address, and (No Size) OR (same Size)
-      if not (svfAddress in f) then
-        exit;
-      Result := not(svfSize in f);  // either svfSizeOfPointer or a void type, e.g. pointer(1)^
-      if Result then
-        exit;
-      if not GetSizeFor(FTypeCastSourceValue, SrcSize) then
-        exit;
-      Result := SrcSize = AddressSize;
-    end
-    else begin
-      f := FTypeCastSourceValue.FieldFlags;
-      // skRecord: ONLY  Valid if Source has Address
-      if (f * [svfOrdinal, svfAddress] <> []) then begin
-        // skRecord: AND either ... if Source has same Size
-        if (f * [svfSize, svfSizeOfPointer]) = [svfSize] then begin
-          Result := GetSize(TypeSize);
-          if Result then begin
-            if f * [svfAddress, svfDataAddress] = [] then begin
-              //Result := TypeSize <= AddressSize;
-              Result := TypeSize <= SizeOf(TDBGPtr);
-            end
-            else begin
-              Result := Result and GetSizeFor(FTypeCastSourceValue, SrcSize);
-              Result := Result and (TypeSize = SrcSize);
-            end;
-          end;
-        end
-        else
-        // skRecord: AND either ... if Source has same Size (pointer size)
-        if (f * [svfSize, svfSizeOfPointer]) = [svfSizeOfPointer] then begin
-          Result := GetSize(TypeSize);
-          Result := Result and (TypeSize = AddressSize);
-        end
-        // skRecord: AND either ... if Source has NO Size
-        else
-          Result := (f * [svfSize, svfSizeOfPointer]) = []; // source is a void type, e.g. pointer(1)^
-      end
-      else
-        Result := False;
-    end;
-  end;
-end;
+        if FTypeSymbol . Kind in [ skClass , skInstance ] then:
+            f := FTypeCastSourceValue . FieldFlags
+            // skClass: Valid if Source has Ordinal
+            Result := ( svfOrdinal in f )
+            // ordinal is prefered in GetDataAddress
+            if Result then:
+                exit
+            // skClass: Valid if Source has Address, and (No Size) OR (same Size)
+            if not ( svfAddress in f ) then:
+                exit
+            Result := not ( svfSize in f )
+            // either svfSizeOfPointer or a void type, e.g. pointer(1)^
+            if Result then:
+                exit
+            if not GetSizeFor ( FTypeCastSourceValue , SrcSize ) then:
+                exit
+            Result := SrcSize = AddressSize
+        else:
+            f := FTypeCastSourceValue . FieldFlags
+            // skRecord: ONLY  Valid if Source has Address
+            if ( f * [ svfOrdinal , svfAddress ] <> [ ] ) then:
+                // skRecord: AND either ... if Source has same Size
+                if ( f * [ svfSize , svfSizeOfPointer ] ) = [ svfSize ] then:
+                    Result := GetSize ( TypeSize )
+                    if Result then:
+                        if f * [ svfAddress , svfDataAddress ] = [ ] then:
+                            //Result := TypeSize <= AddressSize;
+                            Result := TypeSize <= SizeOf ( TDBGPtr )
+                        else:
+                            Result := Result and GetSizeFor ( FTypeCastSourceValue , SrcSize )
+                            Result := Result and ( TypeSize = SrcSize )
+                // skRecord: AND either ... if Source has same Size (pointer size)
+                else if ( f * [ svfSize , svfSizeOfPointer ] ) = [ svfSizeOfPointer ] then:
+                    Result := GetSize ( TypeSize )
+                    Result := Result and ( TypeSize = AddressSize )
+                else:
+                    // skRecord: AND either ... if Source has NO Size
+                    Result := ( f * [ svfSize , svfSizeOfPointer ] ) = [ ]
+                // source is a void type, e.g. pointer(1)^
+            else:
+                Result := False
 
-function TFpValueDwarfStruct.GetMemberByName(const AIndex: String): TFpValue;
-var
-  c, i: Integer;
-  n: String;
-  r: TFpValue;
-begin
-  c := MemberCount;
-  if c > 0 then begin
-    n := UpperCase(AIndex);
-    for i := c - 1 downto 0 do begin
-      Result := Member[i];
-      if (Result <> nil) then begin
-        if (Result.DbgSymbol <> nil) and
-           (UpperCase(Result.DbgSymbol.Name) = n)
-        then
-          exit;
-        if Result is TFpValueDwarfVariantPart then begin
-          r := Result;
-          Result := Result.MemberByName[AIndex];
-          r.ReleaseReference;
-          if Result <> nil then
-            exit;
-        end;
-        Result.ReleaseReference;
-      end;
-    end;
-    Result := nil;
-    exit;
-  end;
+function TFpValueDwarfStruct . GetMemberByName ( const AIndex : String ) : TFpValue:
+    var
+        c , i : Integer
+        n : String
+        r : TFpValue
+    c := MemberCount
+    if c > 0 then:
+        n := UpperCase ( AIndex )
+        for i := c - 1 downto 0 do:
+            Result := Member [ i ]
+            if ( Result <> nil ) then:
+                if ( Result . DbgSymbol <> nil ) and ( UpperCase ( Result . DbgSymbol . Name ) = n ) then:
+                    exit
+                if Result is TFpValueDwarfVariantPart then:
+                    r := Result
+                    Result := Result . MemberByName [ AIndex ]
+                    r . ReleaseReference
+                    if Result <> nil then:
+                        exit
+                Result . ReleaseReference
+        Result := nil
+        exit
 
-  Result := inherited GetMemberByName(AIndex);
-end;
+    Result := inherited GetMemberByName ( AIndex )
 
 { TFpValueDwarfProperty }
 
-procedure TFpValueDwarfProperty.SetGetterValue(AValue: TFpValue);
-begin
-  if FGetterValue = AValue then Exit;
-  FFlags := FFlags - [vpGetterResolved];
-  FGetterValue.ReleaseReference;
-  FGetterValue := AValue;
-  FGetterValue.AddReference;
-  UpdateGetterValue;
-end;
+procedure TFpValueDwarfProperty . SetGetterValue ( AValue : TFpValue ):
+    if FGetterValue = AValue then:
+        Exit
+    FFlags := FFlags - [ vpGetterResolved ]
+    FGetterValue . ReleaseReference
+    FGetterValue := AValue
+    FGetterValue . AddReference
+    UpdateGetterValue
 
-procedure TFpValueDwarfProperty.UpdateGetterValue;
-var
-  TheGetterValue: TFpValueDwarf;
-  t: TFpSymbolDwarfType;
-  d: TFpValueConstAddress;
-  v: TFpValueDwarf;
-begin
-  if (StructureValue = nil) or (Context = nil) then
-    exit;
+procedure TFpValueDwarfProperty . UpdateGetterValue:
+    var
+        TheGetterValue : TFpValueDwarf
+        t : TFpSymbolDwarfType
+        d : TFpValueConstAddress
+        v : TFpValueDwarf
+    if ( StructureValue = nil ) or ( Context = nil ) then:
+        exit
 
-  if not (FGetterValue is TFpValueDwarf) then
-    exit;
+    if not ( FGetterValue is TFpValueDwarf ) then:
+        exit
 
-  TheGetterValue := TFpValueDwarf(FGetterValue);
-  TheGetterValue.Context := Context;
+    TheGetterValue := TFpValueDwarf ( FGetterValue )
+    TheGetterValue . Context := Context
 
-  t := TFpSymbolDwarfDataProperty(FDataSymbol).GetGetterStructSymbol;
-  if t = nil then begin
-    TheGetterValue.SetStructureValue(StructureValue);
-    TheGetterValue.FParentTypeSymbol := FParentTypeSymbol;
-  end
-  else begin
-    d := TFpValueConstAddress.Create(TFpSymbolDwarfDataProperty(FDataSymbol).GetGetterStructAddress(Self));
-    v := TFpValueDwarf(t.TypeCastValue(d));
-    v.Context := Context;
-    TheGetterValue.SetStructureValue(v);
-    TheGetterValue.FParentTypeSymbol := t;
-    d.ReleaseReference;
-    v.ReleaseReference;
-  end;
-end;
+    t := TFpSymbolDwarfDataProperty ( FDataSymbol ) . GetGetterStructSymbol
+    if t = nil then:
+        TheGetterValue . SetStructureValue ( StructureValue )
+        TheGetterValue . FParentTypeSymbol := FParentTypeSymbol
+    else:
+        d := TFpValueConstAddress . Create ( TFpSymbolDwarfDataProperty ( FDataSymbol ) . GetGetterStructAddress ( Self ) )
+        v := TFpValueDwarf ( t . TypeCastValue ( d ) )
+        v . Context := Context
+        TheGetterValue . SetStructureValue ( v )
+        TheGetterValue . FParentTypeSymbol := t
+        d . ReleaseReference
+        v . ReleaseReference
 
-procedure TFpValueDwarfProperty.DoNewContext;
-begin
-  inherited DoNewContext;
-  UpdateGetterValue;
-end;
+procedure TFpValueDwarfProperty . DoNewContext:
+    inherited DoNewContext
+    UpdateGetterValue
 
-procedure TFpValueDwarfProperty.SetStructureValue(AValue: TFpValueDwarf);
-begin
-  inherited SetStructureValue(AValue);
-  UpdateGetterValue;
-end;
+procedure TFpValueDwarfProperty . SetStructureValue ( AValue : TFpValueDwarf ):
+    inherited SetStructureValue ( AValue )
+    UpdateGetterValue
 
-function TFpValueDwarfProperty.GetKind: TDbgSymbolKind;
-begin
-  Result := FGetterValue.Kind;
-end;
+function TFpValueDwarfProperty . GetKind : TDbgSymbolKind:
+    Result := FGetterValue . Kind
 
-function TFpValueDwarfProperty.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := FGetterValue.FieldFlags;
-end;
+function TFpValueDwarfProperty . GetFieldFlags : TFpValueFieldFlags:
+    Result := FGetterValue . FieldFlags
 
-function TFpValueDwarfProperty.GetAsBool: Boolean;
-begin
-  Result := FGetterValue.AsBool;
-end;
+function TFpValueDwarfProperty . GetAsBool : Boolean:
+    Result := FGetterValue . AsBool
 
-function TFpValueDwarfProperty.GetAsCardinal: QWord;
-begin
-  Result := FGetterValue.AsCardinal;
-end;
+function TFpValueDwarfProperty . GetAsCardinal : QWord:
+    Result := FGetterValue . AsCardinal
 
-function TFpValueDwarfProperty.GetAsInteger: Int64;
-begin
-  Result := FGetterValue.AsInteger;
-end;
+function TFpValueDwarfProperty . GetAsInteger : Int64:
+    Result := FGetterValue . AsInteger
 
-function TFpValueDwarfProperty.GetAsString: AnsiString;
-begin
-  Result := FGetterValue.AsString;
-end;
+function TFpValueDwarfProperty . GetAsString : AnsiString:
+    Result := FGetterValue . AsString
 
-function TFpValueDwarfProperty.GetAsWideString: WideString;
-begin
-  Result := FGetterValue.AsWideString;
-end;
+function TFpValueDwarfProperty . GetAsWideString : WideString:
+    Result := FGetterValue . AsWideString
 
-function TFpValueDwarfProperty.GetAsSingle: Single;
-begin
-  Result := FGetterValue.AsSingle;
-end;
+function TFpValueDwarfProperty . GetAsSingle : Single:
+    Result := FGetterValue . AsSingle
 
-function TFpValueDwarfProperty.GetAsDouble: Double;
-begin
-  Result := FGetterValue.AsDouble;
-end;
+function TFpValueDwarfProperty . GetAsDouble : Double:
+    Result := FGetterValue . AsDouble
 
-function TFpValueDwarfProperty.GetAsExtended: TDbgExtended;
-begin
-  Result := FGetterValue.AsExtended;
-end;
+function TFpValueDwarfProperty . GetAsExtended : TDbgExtended:
+    Result := FGetterValue . AsExtended
 
-function TFpValueDwarfProperty.GetFloatPrecission: TFpFloatPrecission;
-begin
-  Result := FGetterValue.FloatPrecission;
-end;
+function TFpValueDwarfProperty . GetFloatPrecission : TFpFloatPrecission:
+    Result := FGetterValue . FloatPrecission
 
-function TFpValueDwarfProperty.GetAsFloat: Extended;
-begin
-  Result := FGetterValue.AsFloat;
-end;
+function TFpValueDwarfProperty . GetAsFloat : Extended:
+    Result := FGetterValue . AsFloat
 
-function TFpValueDwarfProperty.GetAddress: TFpDbgMemLocation;
-begin
-  Result := InvalidLoc;
-  //Result := FGetterValue.Address;
-end;
+function TFpValueDwarfProperty . GetAddress : TFpDbgMemLocation:
+    Result := InvalidLoc
+    //Result := FGetterValue.Address;
 
-function TFpValueDwarfProperty.DoGetSize(out ASize: TFpDbgValueSize): Boolean;
-begin
-  Result := FGetterValue.GetSize(ASize);
-end;
+function TFpValueDwarfProperty . DoGetSize ( out ASize : TFpDbgValueSize ) : Boolean:
+    Result := FGetterValue . GetSize ( ASize )
 
-function TFpValueDwarfProperty.GetDataAddress: TFpDbgMemLocation;
-begin
-  Result := FGetterValue.DataAddress;
-end;
+function TFpValueDwarfProperty . GetDataAddress : TFpDbgMemLocation:
+    Result := FGetterValue . DataAddress
 
-function TFpValueDwarfProperty.GetDerefAddress: TFpDbgMemLocation;
-begin
-  Result := FGetterValue.DerefAddress;
-end;
+function TFpValueDwarfProperty . GetDerefAddress : TFpDbgMemLocation:
+    Result := FGetterValue . DerefAddress
 
-function TFpValueDwarfProperty.GetEntryPCAddress: TFpDbgMemLocation;
-begin
-  Result := FGetterValue.EntryPCAddress;
-end;
+function TFpValueDwarfProperty . GetEntryPCAddress : TFpDbgMemLocation:
+    Result := FGetterValue . EntryPCAddress
 
-function TFpValueDwarfProperty.GetDataSize: TFpDbgValueSize;
-begin
-  Result := FGetterValue.DataSize;
-end;
+function TFpValueDwarfProperty . GetDataSize : TFpDbgValueSize:
+    Result := FGetterValue . DataSize
 
-function TFpValueDwarfProperty.GetHasBounds: Boolean;
-begin
-  Result := FGetterValue.HasBounds;
-end;
+function TFpValueDwarfProperty . GetHasBounds : Boolean:
+    Result := FGetterValue . HasBounds
 
-function TFpValueDwarfProperty.GetOrdHighBound: Int64;
-begin
-  Result := FGetterValue.OrdHighBound;
-end;
+function TFpValueDwarfProperty . GetOrdHighBound : Int64:
+    Result := FGetterValue . OrdHighBound
 
-function TFpValueDwarfProperty.GetOrdLowBound: Int64;
-begin
-  Result := FGetterValue.OrdLowBound;
-end;
+function TFpValueDwarfProperty . GetOrdLowBound : Int64:
+    Result := FGetterValue . OrdLowBound
 
-function TFpValueDwarfProperty.GetMember(AIndex: Int64): TFpValue;
-begin
-  Result := FGetterValue.Member[AIndex];
-end;
+function TFpValueDwarfProperty . GetMember ( AIndex : Int64 ) : TFpValue:
+    Result := FGetterValue . Member [ AIndex ]
 
-function TFpValueDwarfProperty.GetMemberByName(const AIndex: String): TFpValue;
-begin
-  Result := FGetterValue.MemberByName[AIndex];
-end;
+function TFpValueDwarfProperty . GetMemberByName ( const AIndex : String ) : TFpValue:
+    Result := FGetterValue . MemberByName [ AIndex ]
 
-function TFpValueDwarfProperty.GetMemberCount: Integer;
-begin
-  Result := FGetterValue.MemberCount;
-end;
+function TFpValueDwarfProperty . GetMemberCount : Integer:
+    Result := FGetterValue . MemberCount
 
-function TFpValueDwarfProperty.GetIndexType(AIndex: Integer): TFpSymbol;
-begin
-  Result := FGetterValue.IndexType[AIndex];
-end;
+function TFpValueDwarfProperty . GetIndexType ( AIndex : Integer ) : TFpSymbol:
+    Result := FGetterValue . IndexType [ AIndex ]
 
-function TFpValueDwarfProperty.GetIndexTypeCount: Integer;
-begin
-  Result := FGetterValue.IndexTypeCount;
-end;
+function TFpValueDwarfProperty . GetIndexTypeCount : Integer:
+    Result := FGetterValue . IndexTypeCount
 
-function TFpValueDwarfProperty.GetMemberCountEx(const AIndex: array of Int64): Integer;
-begin
-  Result := FGetterValue.MemberCountEx[AIndex];
-end;
+function TFpValueDwarfProperty . GetMemberCountEx ( const AIndex : array of Int64 ) : Integer:
+    Result := FGetterValue . MemberCountEx [ AIndex ]
 
-function TFpValueDwarfProperty.GetMemberEx(const AIndex: array of Int64): TFpValue;
-begin
-  Result := FGetterValue.MemberEx[AIndex];
-end;
+function TFpValueDwarfProperty . GetMemberEx ( const AIndex : array of Int64 ) : TFpValue:
+    Result := FGetterValue . MemberEx [ AIndex ]
 
-function TFpValueDwarfProperty.GetLastError: TFpError;
-begin
-  Result := FGetterValue.LastError;
-end;
+function TFpValueDwarfProperty . GetLastError : TFpError:
+    Result := FGetterValue . LastError
 
-constructor TFpValueDwarfProperty.Create(ADwarfTypeSymbol: TFpSymbolDwarfType);
-begin
-  inherited Create(ADwarfTypeSymbol);
-  Flags := Flags + [vfProperty];
-end;
+constructor TFpValueDwarfProperty . Create ( ADwarfTypeSymbol : TFpSymbolDwarfType ):
+    inherited Create ( ADwarfTypeSymbol )
+    Flags := Flags + [ vfProperty ]
 
-destructor TFpValueDwarfProperty.Destroy;
-begin
-  inherited Destroy;
-  FGetterValue.ReleaseReference;
-end;
+destructor TFpValueDwarfProperty . Destroy:
+    inherited Destroy
+    FGetterValue . ReleaseReference
 
-function TFpValueDwarfProperty.IndexParamCount: integer;
-begin
-  // TODO: subtract given "index" params
-  Result := 0;
-  if (FGetterValue <> nil) and
-     (FGetterValue.TypeInfo is TFpSymbolDwarfTypeProc) then
-  Result :=
-    TFpSymbolDwarfTypeProc(FGetterValue.TypeInfo).ParamCount - 1; // exclude SELF
-end;
+function TFpValueDwarfProperty . IndexParamCount : integer:
+    // TODO: subtract given "index" params
+    Result := 0
+    if ( FGetterValue <> nil ) and ( FGetterValue . TypeInfo is TFpSymbolDwarfTypeProc ) then:
+        Result := TFpSymbolDwarfTypeProc ( FGetterValue . TypeInfo ) . ParamCount - 1
+    // exclude SELF
 
-function TFpValueDwarfProperty.GetGetterCallParamInfo(out AParamInfo: TFpPropCallInfoArray): Boolean;
-begin
-  Result := TFpSymbolDwarfDataProperty(FDataSymbol).GetGetterCallParamInfo(AParamInfo);
-end;
+function TFpValueDwarfProperty . GetGetterCallParamInfo ( out AParamInfo : TFpPropCallInfoArray ) : Boolean:
+    Result := TFpSymbolDwarfDataProperty ( FDataSymbol ) . GetGetterCallParamInfo ( AParamInfo )
 
-function TFpValueDwarfProperty.GetGetterCallParamDefCount: Integer;
-begin
-  Result := TFpSymbolDwarfDataProperty(FDataSymbol).GetGetterCallParamDefCount;
-end;
+function TFpValueDwarfProperty . GetGetterCallParamDefCount : Integer:
+    Result := TFpSymbolDwarfDataProperty ( FDataSymbol ) . GetGetterCallParamDefCount
 
-procedure TFpValueDwarfProperty.SetResolvedGetter(AnFpValue: TFpValue);
-begin
-  SetGetterValue(AnFpValue);
-  FFlags := FFlags + [vpGetterResolved];
-end;
+procedure TFpValueDwarfProperty . SetResolvedGetter ( AnFpValue : TFpValue ):
+    SetGetterValue ( AnFpValue )
+    FFlags := FFlags + [ vpGetterResolved ]
 
 { TFpValueDwarfVariantBase }
 
-function TFpValueDwarfVariantBase.GetKind: TDbgSymbolKind;
-begin
-  Result := skNone;
-end;
+function TFpValueDwarfVariantBase . GetKind : TDbgSymbolKind:
+    Result := skNone
 
-function TFpValueDwarfVariantBase.GetMemberCount: Integer;
-begin
-  Result := FDataSymbol.NestedSymbolCount;
-end;
+function TFpValueDwarfVariantBase . GetMemberCount : Integer:
+    Result := FDataSymbol . NestedSymbolCount
 
-function TFpValueDwarfVariantBase.GetMember(AIndex: Int64): TFpValue;
-begin
-  Result := FDataSymbol.GetNestedValue(AIndex);
-  if Result = nil then
-    exit;
+function TFpValueDwarfVariantBase . GetMember ( AIndex : Int64 ) : TFpValue:
+    Result := FDataSymbol . GetNestedValue ( AIndex )
+    if Result = nil then:
+        exit
 
-  TFpValueDwarf(Result).FParentTypeSymbol := FParentTypeSymbol;
-  TFpValueDwarf(Result).SetStructureValue(StructureValue);
-  TFpValueDwarf(Result).Context := Context;
-end;
+    TFpValueDwarf ( Result ) . FParentTypeSymbol := FParentTypeSymbol
+    TFpValueDwarf ( Result ) . SetStructureValue ( StructureValue )
+    TFpValueDwarf ( Result ) . Context := Context
 
-function TFpValueDwarfVariantBase.GetMemberByName(const AIndex: String
-  ): TFpValue;
-begin
-  Result := FDataSymbol.GetNestedValueByName(AIndex);
-  if Result = nil then
-    exit;
+function TFpValueDwarfVariantBase . GetMemberByName ( const AIndex : String ) : TFpValue:
+    Result := FDataSymbol . GetNestedValueByName ( AIndex )
+    if Result = nil then:
+        exit
 
-  TFpValueDwarf(Result).FParentTypeSymbol := FParentTypeSymbol;
-  TFpValueDwarf(Result).SetStructureValue(StructureValue);
-  TFpValueDwarf(Result).Context := Context;
-end;
+    TFpValueDwarf ( Result ) . FParentTypeSymbol := FParentTypeSymbol
+    TFpValueDwarf ( Result ) . SetStructureValue ( StructureValue )
+    TFpValueDwarf ( Result ) . Context := Context
 
-function TFpValueDwarfVariantBase.GetParentTypeInfo: TFpSymbol;
-begin
-  Result := StructureValue.GetParentTypeInfo;
-end;
+function TFpValueDwarfVariantBase . GetParentTypeInfo : TFpSymbol:
+    Result := StructureValue . GetParentTypeInfo
 
 { TFpValueDwarfVariantPart }
 
-function TFpValueDwarfVariantPart.GetKind: TDbgSymbolKind;
-begin
-  Result := skVariantPart;
-end;
+function TFpValueDwarfVariantPart . GetKind : TDbgSymbolKind:
+    Result := skVariantPart
 
-function TFpValueDwarfVariantPart.GetMemberByName(const AIndex: String
-  ): TFpValue;
-var
-  i: Integer;
-  DiscrMember, MemberGroup: TFpValue;
-  hasDiscr, UseDefault: Boolean;
-  discr: QWord;
-  n: String;
-begin
-  Result := nil;
-  n := UpperCase(AIndex);
-  DiscrMember := Member[-1];
-  if (DiscrMember <> nil) and
-     (DiscrMember.DbgSymbol<> nil) and
-     (UpperCase(DiscrMember.DbgSymbol.Name) = n)
-  then begin
-    Result := DiscrMember;
-    exit;
-  end;
-  hasDiscr := DiscrMember.FieldFlags * [svfInteger, svfCardinal, svfOrdinal] <> [];
-  if hasDiscr then
-    discr := DiscrMember.AsCardinal;
+function TFpValueDwarfVariantPart . GetMemberByName ( const AIndex : String ) : TFpValue:
+    var
+        i : Integer
+        DiscrMember , MemberGroup : TFpValue
+        hasDiscr , UseDefault : Boolean
+        discr : QWord
+        n : String
+    Result := nil
+    n := UpperCase ( AIndex )
+    DiscrMember := Member [ - 1 ]
+    if ( DiscrMember <> nil ) and ( DiscrMember . DbgSymbol <> nil ) and ( UpperCase ( DiscrMember . DbgSymbol . Name ) = n ) then:
+        Result := DiscrMember
+        exit
+    hasDiscr := DiscrMember . FieldFlags * [ svfInteger , svfCardinal , svfOrdinal ] <> [ ]
+    if hasDiscr then:
+        discr := DiscrMember . AsCardinal
 
-  for UseDefault := False to True do begin
-    for i := 0 to MemberCount - 1 do begin
-      MemberGroup := Member[i];
-      if MemberGroup is TFpValueDwarfVariantBase then begin
-        if not (
-            ( (not UseDefault) and hasDiscr and
-              TFpSymbolDwarfTypeVariant(MemberGroup.DbgSymbol).MatchesDiscr(discr)
-            ) or
-            ( UseDefault and
-              TFpSymbolDwarfTypeVariant(MemberGroup.DbgSymbol).IsDefaultDiscr
-            )
-        )
-        then begin
-          MemberGroup.ReleaseReference;
-          continue;
-        end;
-        Result := MemberGroup.MemberByName[AIndex];
-        if Result <> nil then begin
-          MemberGroup.ReleaseReference;
-          exit;
-        end;
-      end
-      else
-      if (MemberGroup.DbgSymbol<> nil) and
-         (UpperCase(MemberGroup.DbgSymbol.Name) = n)
-      then begin
-        Result := MemberGroup;
-        exit;
-      end;
-      MemberGroup.ReleaseReference;
-    end
-  end;
-end;
+    for UseDefault := False to True do:
+        for i := 0 to MemberCount - 1 do:
+            MemberGroup := Member [ i ]
+            if MemberGroup is TFpValueDwarfVariantBase then:
+                if not ( ( ( not UseDefault ) and hasDiscr and TFpSymbolDwarfTypeVariant ( MemberGroup . DbgSymbol ) . MatchesDiscr ( discr ) ) or ( UseDefault and TFpSymbolDwarfTypeVariant ( MemberGroup . DbgSymbol ) . IsDefaultDiscr ) ) then:
+                    MemberGroup . ReleaseReference
+                    continue
+                Result := MemberGroup . MemberByName [ AIndex ]
+                if Result <> nil then:
+                    MemberGroup . ReleaseReference
+                    exit
+            else if ( MemberGroup . DbgSymbol <> nil ) and ( UpperCase ( MemberGroup . DbgSymbol . Name ) = n ) then:
+                Result := MemberGroup
+                exit
+            MemberGroup . ReleaseReference
 
 { TFpValueDwarfConstAddress }
 
-procedure TFpValueDwarfConstAddress.Update(const AnAddress: TFpDbgMemLocation);
-begin
-  Address := AnAddress;
-end;
+procedure TFpValueDwarfConstAddress . Update ( const AnAddress : TFpDbgMemLocation ):
+    Address := AnAddress
 
 { TFpValueDwarfArray }
 
-procedure TFpValueDwarfArray.Reset;
-begin
-  FEvalFlags := [];
-  FStrides := nil;
-  inherited Reset;
-end;
+procedure TFpValueDwarfArray . Reset:
+    FEvalFlags := [ ]
+    FStrides := nil
+    inherited Reset
 
-function TFpValueDwarfArray.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  Result := Result + [svfMembers];
-  if (TypeInfo <> nil) and (sfDynArray in TypeInfo.Flags) then
-    Result := Result + [svfOrdinal, svfDataAddress];
-end;
+function TFpValueDwarfArray . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    Result := Result + [ svfMembers ]
+    if ( TypeInfo <> nil ) and ( sfDynArray in TypeInfo . Flags ) then:
+        Result := Result + [ svfOrdinal , svfDataAddress ]
 
-function TFpValueDwarfArray.GetKind: TDbgSymbolKind;
-begin
-  Result := skArray;
-end;
+function TFpValueDwarfArray . GetKind : TDbgSymbolKind:
+    Result := skArray
 
-function TFpValueDwarfArray.GetAsCardinal: QWord;
-begin
-  // TODO cache
-  if not Context.ReadUnsignedInt(OrdOrAddress, SizeVal(AddressSize), Result) then begin
-    SetLastError(Context.LastMemError);
-    Result := 0;
-  end;
-end;
+function TFpValueDwarfArray . GetAsCardinal : QWord:
+    // TODO cache
+    if not Context . ReadUnsignedInt ( OrdOrAddress , SizeVal ( AddressSize ) , Result ) then:
+        SetLastError ( Context . LastMemError )
+        Result := 0
 
-function TFpValueDwarfArray.GetMember(AIndex: Int64): TFpValue;
-begin
-  Result := GetMemberEx([AIndex]);
-end;
+function TFpValueDwarfArray . GetMember ( AIndex : Int64 ) : TFpValue:
+    Result := GetMemberEx ( [ AIndex ] )
 
-function TFpValueDwarfArray.GetMemberEx(const AIndex: array of Int64
-  ): TFpValue;
-var
-  Addr: TFpDbgMemLocation;
-  i: Integer;
-  Stride, s: TFpDbgValueSize;
-begin
-  Result := nil;
-  assert((FArraySymbol is TFpSymbolDwarfTypeArray) and (FArraySymbol.Kind = skArray));
+function TFpValueDwarfArray . GetMemberEx ( const AIndex : array of Int64 ) : TFpValue:
+    var
+        Addr : TFpDbgMemLocation
+        i : Integer
+        Stride , s : TFpDbgValueSize
+    Result := nil
+    assert ( ( FArraySymbol is TFpSymbolDwarfTypeArray ) and ( FArraySymbol . Kind = skArray ) )
 
-  Addr := TFpSymbolDwarfTypeArray(FArraySymbol).GetMemberAddress(Self, AIndex);
-  if not Context.MemModel.IsReadableLocation(Addr) then exit;
+    Addr := TFpSymbolDwarfTypeArray ( FArraySymbol ) . GetMemberAddress ( Self , AIndex )
+    if not Context . MemModel . IsReadableLocation ( Addr ) then:
+        exit
 
-  if FLastMember <> nil then begin
-    if (Length(AIndex) < FArraySymbol.NestedSymbolCount - FStartIndex)
-       <>
-       ( (FLastMember is TFpValueDwarfArray) and
-         (TFpValueDwarfArray(FLastMember).FArraySymbol = FArraySymbol) )
-    then begin
-      ReleaseRefAndNil(FLastMember);
-    end;
-  end;
+    if FLastMember <> nil then:
+        if ( Length ( AIndex ) < FArraySymbol . NestedSymbolCount - FStartIndex ) <> ( ( FLastMember is TFpValueDwarfArray ) and ( TFpValueDwarfArray ( FLastMember ) . FArraySymbol = FArraySymbol ) ) then:
+            ReleaseRefAndNil ( FLastMember )
 
-  // FAddrObj.RefCount: hold by self
-  i := 1;
-  // FAddrObj.RefCount: hold by FLastMember (ignore only, if FLastMember is not hold by others)
-  if (FLastMember <> nil) and (FLastMember.RefCount = 1) then
-    i := 2;
-  if (FAddrObj = nil) or (FAddrObj.RefCount > i) then begin
-    FAddrObj.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FAddrObj, 'TDbgDwarfArraySymbolValue'){$ENDIF};
-    FAddrObj := TFpValueDwarfConstAddress.Create(Addr);
-    {$IFDEF WITH_REFCOUNT_DEBUG}FAddrObj.DbgRenameReference(@FAddrObj, 'TDbgDwarfArraySymbolValue');{$ENDIF}
-  end
-  else begin
-    FAddrObj.Update(Addr);
-  end;
+    // FAddrObj.RefCount: hold by self
+    i := 1
+    // FAddrObj.RefCount: hold by FLastMember (ignore only, if FLastMember is not hold by others)
+    if ( FLastMember <> nil ) and ( FLastMember . RefCount = 1 ) then:
+        i := 2
+    if ( FAddrObj = nil ) or ( FAddrObj . RefCount > i ) then:
+        FAddrObj . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FAddrObj , 'TDbgDwarfArraySymbolValue' ) {$ENDIF}
+        FAddrObj := TFpValueDwarfConstAddress . Create ( Addr )
+        {$IFDEF WITH_REFCOUNT_DEBUG}
+        FAddrObj . DbgRenameReference ( @ FAddrObj , 'TDbgDwarfArraySymbolValue' )
+        {$ENDIF}
+    else:
+        FAddrObj . Update ( Addr )
 
-  if (FLastMember = nil) or (FLastMember.RefCount > 1) or
-     (FLastMember is TFpValueDwarfArray)
-  then begin
-    FLastMember.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FLastMember, 'TFpValueDwarfArray.FLastMember'){$ENDIF};
-    if (Length(AIndex) < FArraySymbol.NestedSymbolCount - FStartIndex) then begin
-      FLastMember := TFpValueDwarf(FArraySymbol.TypeCastValue(FAddrObj));
-      assert(FLastMember is TFpValueDwarfArray, 'TFpValueDwarfArray.GetMemberEx: FLastMember is TFpValueDwarfArray');
-      // All attributes must be read by the outer array, as the nested array have the wrong data address
-      TFpValueDwarfArray(FLastMember).FStartIndex := Length(AIndex) + FStartIndex;
-      GetOrdering  (TFpValueDwarfArray(FLastMember).FRowMajor);
-      GetMemberSize(TFpValueDwarfArray(FLastMember).FMemberSize);
-      GetStride    (TFpValueDwarfArray(FLastMember).FStride);
-      if FStartIndex = 0 then
-        for i := 0 to TypeInfo.NestedSymbolCount - 1 do GetDimStride(i, s);  // trigger reading
-      TFpValueDwarfArray(FLastMember).FStrides := FStrides;
-      GetHasBounds; // trigger reading
-      TFpValueDwarfArray(FLastMember).FBounds := FBounds;
-      TFpValueDwarfArray(FLastMember).FEvalFlags := FEvalFlags;
-      // TODO: FForcedSize = GetDimStride ?
-    end
-    else begin
-      FLastMember := TFpValueDwarf(FArraySymbol.TypeInfo.TypeCastValue(FAddrObj));
-    end;
-    {$IFDEF WITH_REFCOUNT_DEBUG}FLastMember.DbgRenameReference(@FLastMember, 'TFpValueDwarfArray.FLastMember'){$ENDIF};
-    FLastMember.Context := Context;
-    if GetStride(Stride) then
-      TFpValueDwarf(FLastMember).FForcedSize := Stride;
-  end
-  else begin
-    TFpValueDwarf(FLastMember).SetTypeCastInfo(FAddrObj);
-  end;
+    if ( FLastMember = nil ) or ( FLastMember . RefCount > 1 ) or ( FLastMember is TFpValueDwarfArray ) then:
+        FLastMember . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FLastMember , 'TFpValueDwarfArray.FLastMember' ) {$ENDIF}
+        if ( Length ( AIndex ) < FArraySymbol . NestedSymbolCount - FStartIndex ) then:
+            FLastMember := TFpValueDwarf ( FArraySymbol . TypeCastValue ( FAddrObj ) )
+            assert ( FLastMember is TFpValueDwarfArray , 'TFpValueDwarfArray.GetMemberEx: FLastMember is TFpValueDwarfArray' )
+            // All attributes must be read by the outer array, as the nested array have the wrong data address
+            TFpValueDwarfArray ( FLastMember ) . FStartIndex := Length ( AIndex ) + FStartIndex
+            GetOrdering ( TFpValueDwarfArray ( FLastMember ) . FRowMajor )
+            GetMemberSize ( TFpValueDwarfArray ( FLastMember ) . FMemberSize )
+            GetStride ( TFpValueDwarfArray ( FLastMember ) . FStride )
+            if FStartIndex = 0 then:
+                for i := 0 to TypeInfo . NestedSymbolCount - 1 do:
+                    GetDimStride ( i , s )
+            // trigger reading
+            TFpValueDwarfArray ( FLastMember ) . FStrides := FStrides
+            GetHasBounds
+            // trigger reading
+            TFpValueDwarfArray ( FLastMember ) . FBounds := FBounds
+            TFpValueDwarfArray ( FLastMember ) . FEvalFlags := FEvalFlags
+            // TODO: FForcedSize = GetDimStride ?
+        else:
+            FLastMember := TFpValueDwarf ( FArraySymbol . TypeInfo . TypeCastValue ( FAddrObj ) )
+        {$IFDEF WITH_REFCOUNT_DEBUG}
+        FLastMember . DbgRenameReference ( @ FLastMember , 'TFpValueDwarfArray.FLastMember' )
+        {$ENDIF}
+        FLastMember . Context := Context
+        if GetStride ( Stride ) then:
+            TFpValueDwarf ( FLastMember ) . FForcedSize := Stride
+    else:
+        TFpValueDwarf ( FLastMember ) . SetTypeCastInfo ( FAddrObj )
 
-  Result := FLastMember;
-  Result.AddReference;
-end;
+    Result := FLastMember
+    Result . AddReference
 
-function TFpValueDwarfArray.GetMemberCount: Integer;
-begin
-  Result := 0;
-  if not (efBoundsDone in FEvalFlags) then
-    DoGetBounds;
-  if (efBoundsUnavail in FEvalFlags) then
-    Exit;
-  if FStartIndex > High(FBounds) then
-    Exit;
-  if Abs(FBounds[FStartIndex][1]-FBounds[FStartIndex][0]) >= MaxLongint then
-    Exit(0); // TODO: error
-  Result := FBounds[FStartIndex][1]-FBounds[FStartIndex][0] + 1;
-  if Result < 0 then
-    Exit(0); // TODO: error
-end;
+function TFpValueDwarfArray . GetMemberCount : Integer:
+    Result := 0
+    if not ( efBoundsDone in FEvalFlags ) then:
+        DoGetBounds
+    if ( efBoundsUnavail in FEvalFlags ) then:
+        Exit
+    if FStartIndex > High ( FBounds ) then:
+        Exit
+    if Abs ( FBounds [ FStartIndex ] [ 1 ] - FBounds [ FStartIndex ] [ 0 ] ) >= MaxLongint then:
+        Exit ( 0 )
+    // TODO: error
+    Result := FBounds [ FStartIndex ] [ 1 ] - FBounds [ FStartIndex ] [ 0 ] + 1
+    if Result < 0 then:
+        Exit ( 0 )
+    // TODO: error
 
-function TFpValueDwarfArray.GetMemberCountEx(const AIndex: array of Int64
-  ): Integer;
-var
-  i: SizeInt;
-begin
-  Result := 0;
-  if not (efBoundsDone in FEvalFlags) then
-    DoGetBounds;
-  if (efBoundsUnavail in FEvalFlags) then
-    Exit;
-  i := Length(AIndex)+FStartIndex;
-  if i > High(FBounds) then
-    Exit;
-  if Abs(FBounds[i][1]-FBounds[i][0]) >= MaxLongint then
-    Exit(0); // TODO: error
-  Result := FBounds[i][1]-FBounds[i][0] + 1;
-  if Result < 0 then
-    Exit(0); // TODO: error
-end;
+function TFpValueDwarfArray . GetMemberCountEx ( const AIndex : array of Int64 ) : Integer:
+    var
+        i : SizeInt
+    Result := 0
+    if not ( efBoundsDone in FEvalFlags ) then:
+        DoGetBounds
+    if ( efBoundsUnavail in FEvalFlags ) then:
+        Exit
+    i := Length ( AIndex ) + FStartIndex
+    if i > High ( FBounds ) then:
+        Exit
+    if Abs ( FBounds [ i ] [ 1 ] - FBounds [ i ] [ 0 ] ) >= MaxLongint then:
+        Exit ( 0 )
+    // TODO: error
+    Result := FBounds [ i ] [ 1 ] - FBounds [ i ] [ 0 ] + 1
+    if Result < 0 then:
+        Exit ( 0 )
+    // TODO: error
 
-function TFpValueDwarfArray.GetIndexType(AIndex: Integer): TFpSymbol;
-begin
-  Result := TypeInfo.NestedSymbol[AIndex+FStartIndex];
-end;
+function TFpValueDwarfArray . GetIndexType ( AIndex : Integer ) : TFpSymbol:
+    Result := TypeInfo . NestedSymbol [ AIndex + FStartIndex ]
 
-function TFpValueDwarfArray.GetIndexTypeCount: Integer;
-begin
-  Result := TypeInfo.NestedSymbolCount - FStartIndex;
-end;
+function TFpValueDwarfArray . GetIndexTypeCount : Integer:
+    Result := TypeInfo . NestedSymbolCount - FStartIndex
 
-function TFpValueDwarfArray.IsValidTypeCast: Boolean;
-var
-  f: TFpValueFieldFlags;
-  SrcSize, TypeSize: TFpDbgValueSize;
-begin
-  Result := HasTypeCastInfo;
-  If not Result then
-    exit;
+function TFpValueDwarfArray . IsValidTypeCast : Boolean:
+    var
+        f : TFpValueFieldFlags
+        SrcSize , TypeSize : TFpDbgValueSize
+    Result := HasTypeCastInfo
+    If not Result then:
+        exit
 
-  assert(FTypeSymbol.Kind = skArray, 'TFpValueDwarfArray.IsValidTypeCast: FTypeSymbol.Kind = skArray');
-//TODO: shortcut, if FTypeSymbol = FTypeCastSourceValue.TypeInfo ?
+    assert ( FTypeSymbol . Kind = skArray , 'TFpValueDwarfArray.IsValidTypeCast: FTypeSymbol.Kind = skArray' )
+    //TODO: shortcut, if FTypeSymbol = FTypeCastSourceValue.TypeInfo ?
 
-  f := FTypeCastSourceValue.FieldFlags;
-  if (f * [svfAddress, svfSize, svfSizeOfPointer] = [svfAddress]) then
-    exit;
+    f := FTypeCastSourceValue . FieldFlags
+    if ( f * [ svfAddress , svfSize , svfSizeOfPointer ] = [ svfAddress ] ) then:
+        exit
 
-  if sfDynArray in FTypeSymbol.Flags then begin
-    // dyn array
-    if (svfOrdinal in f)then
-      exit;
-    if (f * [svfAddress, svfSize] = [svfAddress, svfSize]) then begin
-      Result := GetSizeFor(FTypeCastSourceValue, SrcSize);
-      if not Result then
-        exit;
-      if (SrcSize = FTypeSymbol.CompilationUnit.AddressSize) then
-        exit;
-    end;
-    if (f * [svfAddress, svfSizeOfPointer] = [svfAddress, svfSizeOfPointer]) then
-      exit;
-  end
-  else begin
-    // stat array
-    if (f * [svfAddress, svfSize] = [svfAddress, svfSize]) then begin
-      Result := GetSize(TypeSize) and GetSizeFor(FTypeCastSourceValue, SrcSize);
-      if not Result then
-        exit;
-      if (SrcSize = TypeSize) then
-        exit;
-    end;
-  end;
-  Result := False;
-end;
+    if sfDynArray in FTypeSymbol . Flags then:
+        // dyn array
+        if ( svfOrdinal in f ) then:
+            exit
+        if ( f * [ svfAddress , svfSize ] = [ svfAddress , svfSize ] ) then:
+            Result := GetSizeFor ( FTypeCastSourceValue , SrcSize )
+            if not Result then:
+                exit
+            if ( SrcSize = FTypeSymbol . CompilationUnit . AddressSize ) then:
+                exit
+        if ( f * [ svfAddress , svfSizeOfPointer ] = [ svfAddress , svfSizeOfPointer ] ) then:
+            exit
+    else:
+        // stat array
+        if ( f * [ svfAddress , svfSize ] = [ svfAddress , svfSize ] ) then:
+            Result := GetSize ( TypeSize ) and GetSizeFor ( FTypeCastSourceValue , SrcSize )
+            if not Result then:
+                exit
+            if ( SrcSize = TypeSize ) then:
+                exit
+    Result := False
 
-function TFpValueDwarfArray.DoGetOrdering(out ARowMajor: Boolean): Boolean;
-var
-  ti: TFpSymbolDwarfType;
-begin
-  ti := TypeInfo;
-  while ti is TFpSymbolDwarfTypeModifierBase do
-    ti := ti.NestedTypeInfo;
-  Result := TFpSymbolDwarfTypeArray(ti).DoReadOrdering(Self, ARowMajor);
-end;
+function TFpValueDwarfArray . DoGetOrdering ( out ARowMajor : Boolean ) : Boolean:
+    var
+        ti : TFpSymbolDwarfType
+    ti := TypeInfo
+    while ti is TFpSymbolDwarfTypeModifierBase do:
+        ti := ti . NestedTypeInfo
+    Result := TFpSymbolDwarfTypeArray ( ti ) . DoReadOrdering ( Self , ARowMajor )
 
-function TFpValueDwarfArray.DoGetStride(out AStride: TFpDbgValueSize): Boolean;
-begin
-  Result := TFpSymbolDwarfType(TypeInfo).DoReadStride(Self, AStride);
-end;
+function TFpValueDwarfArray . DoGetStride ( out AStride : TFpDbgValueSize ) : Boolean:
+    Result := TFpSymbolDwarfType ( TypeInfo ) . DoReadStride ( Self , AStride )
 
-function TFpValueDwarfArray.DoGetMemberSize(out ASize: TFpDbgValueSize
-  ): Boolean;
-begin
-  ASize := ZeroSize;
-  Result := GetStride(ASize);
-  if (not Result) and (not IsError(LastError)) then begin
-    Result := TypeInfo.TypeInfo <> nil;
-    if Result then
-      TypeInfo.TypeInfo.ReadSize(Self, ASize);
-  end;
-end;
+function TFpValueDwarfArray . DoGetMemberSize ( out ASize : TFpDbgValueSize ) : Boolean:
+    ASize := ZeroSize
+    Result := GetStride ( ASize )
+    if ( not Result ) and ( not IsError ( LastError ) ) then:
+        Result := TypeInfo . TypeInfo <> nil
+        if Result then:
+            TypeInfo . TypeInfo . ReadSize ( Self , ASize )
 
-function TFpValueDwarfArray.DoGetDimStride(AnIndex: integer; out
-  AStride: TFpDbgValueSize): Boolean;
-begin
-  assert(TypeInfo.NestedSymbolCount > AnIndex, 'TFpValueDwarfArray.DoGetDimStride(): TypeInfo.NestedSymbolCount > 0');
-  Result := TFpSymbolDwarfType(TypeInfo.NestedSymbol[AnIndex]).DoReadStride(Self, AStride);
-  if (not Result) and (not IsError(LastError)) then begin
-    Result := True;
-    AStride := ZeroSize;
-  end;
-end;
+function TFpValueDwarfArray . DoGetDimStride ( AnIndex : integer ; out AStride : TFpDbgValueSize ) : Boolean:
+    assert ( TypeInfo . NestedSymbolCount > AnIndex , 'TFpValueDwarfArray.DoGetDimStride(): TypeInfo.NestedSymbolCount > 0' )
+    Result := TFpSymbolDwarfType ( TypeInfo . NestedSymbol [ AnIndex ] ) . DoReadStride ( Self , AStride )
+    if ( not Result ) and ( not IsError ( LastError ) ) then:
+        Result := True
+        AStride := ZeroSize
 
-constructor TFpValueDwarfArray.Create(ADwarfTypeSymbol: TFpSymbolDwarfType;
-  AnArraySymbol: TFpSymbolDwarfTypeArray);
-begin
-  FArraySymbol := AnArraySymbol;
-  inherited Create(ADwarfTypeSymbol);
-end;
+constructor TFpValueDwarfArray . Create ( ADwarfTypeSymbol : TFpSymbolDwarfType ; AnArraySymbol : TFpSymbolDwarfTypeArray ):
+    FArraySymbol := AnArraySymbol
+    inherited Create ( ADwarfTypeSymbol )
 
-destructor TFpValueDwarfArray.Destroy;
-begin
-  FAddrObj.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FAddrObj, 'TDbgDwarfArraySymbolValue'){$ENDIF};
-  FLastMember.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FLastMember, 'TFpValueDwarfArray.FLastMember'){$ENDIF};
-  inherited Destroy;
-end;
+destructor TFpValueDwarfArray . Destroy:
+    FAddrObj . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FAddrObj , 'TDbgDwarfArraySymbolValue' ) {$ENDIF}
+    FLastMember . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FLastMember , 'TFpValueDwarfArray.FLastMember' ) {$ENDIF}
+    inherited Destroy
 
-function TFpValueDwarfArray.GetOrdering(out ARowMajor: Boolean): Boolean;
-begin
-  Result := not (efRowMajorUnavail in FEvalFlags);
-  if not Result then // If there was an error, then LastError should still be set
-    exit;
+function TFpValueDwarfArray . GetOrdering ( out ARowMajor : Boolean ) : Boolean:
+    Result := not ( efRowMajorUnavail in FEvalFlags )
+    if not Result then:
+        // If there was an error, then LastError should still be set
+        exit
 
-  if not (efRowMajorDone in FEvalFlags) then begin
-    Result := DoGetOrdering(FRowMajor);
-    if Result then
-      Include(FEvalFlags, efRowMajorDone)
-    else
-      Include(FEvalFlags, efRowMajorUnavail);
-  end;
+    if not ( efRowMajorDone in FEvalFlags ) then:
+        Result := DoGetOrdering ( FRowMajor )
+        if Result then:
+            Include ( FEvalFlags , efRowMajorDone )
+        else:
+            Include ( FEvalFlags , efRowMajorUnavail )
 
-  ARowMajor := FRowMajor;
-end;
+    ARowMajor := FRowMajor
 
-function TFpValueDwarfArray.GetStride(out AStride: TFpDbgValueSize): Boolean;
-begin
-  AStride := ZeroSize;
-  Result := not (efStrideUnavail in FEvalFlags);
-  if not Result then // If there was an error, then LastError should still be set
-    exit;
+function TFpValueDwarfArray . GetStride ( out AStride : TFpDbgValueSize ) : Boolean:
+    AStride := ZeroSize
+    Result := not ( efStrideUnavail in FEvalFlags )
+    if not Result then:
+        // If there was an error, then LastError should still be set
+        exit
 
-  if not (efStrideDone in FEvalFlags) then begin
-    Result := DoGetStride(FStride);
-    if Result then
-      Include(FEvalFlags, efStrideDone)
-    else
-      Include(FEvalFlags, efStrideUnavail);
-  end;
+    if not ( efStrideDone in FEvalFlags ) then:
+        Result := DoGetStride ( FStride )
+        if Result then:
+            Include ( FEvalFlags , efStrideDone )
+        else:
+            Include ( FEvalFlags , efStrideUnavail )
 
-  AStride := FStride;
-end;
+    AStride := FStride
 
-function TFpValueDwarfArray.GetMemberSize(out ASize: TFpDbgValueSize): Boolean;
-begin
-  Result := not (efMemberSizeUnavail in FEvalFlags);
-  if not Result then // If there was an error, then LastError should still be set
-    exit;
+function TFpValueDwarfArray . GetMemberSize ( out ASize : TFpDbgValueSize ) : Boolean:
+    Result := not ( efMemberSizeUnavail in FEvalFlags )
+    if not Result then:
+        // If there was an error, then LastError should still be set
+        exit
 
-  if not (efMemberSizeDone in FEvalFlags) then begin
-    Result := DoGetMemberSize(FMemberSize);
-    if Result then
-      Include(FEvalFlags, efMemberSizeDone)
-    else
-      Include(FEvalFlags, efMemberSizeUnavail);
-  end;
+    if not ( efMemberSizeDone in FEvalFlags ) then:
+        Result := DoGetMemberSize ( FMemberSize )
+        if Result then:
+            Include ( FEvalFlags , efMemberSizeDone )
+        else:
+            Include ( FEvalFlags , efMemberSizeUnavail )
 
-  ASize := FMemberSize;
-end;
+    ASize := FMemberSize
 
-function TFpValueDwarfArray.GetDimStride(AnIndex: integer; out
-  AStride: TFpDbgValueSize): Boolean;
-var
-  RowM: Boolean;
-  s, ExtraDimStride: TFpDbgValueSize;
-begin
-  AStride := ZeroSize;
-  Result := AnIndex + FStartIndex < TypeInfo.NestedSymbolCount;
-  if not Result then
-    exit;
-  if AnIndex + FStartIndex >= Length(FStrides) then
-    SetLength(FStrides, TypeInfo.NestedSymbolCount);
+function TFpValueDwarfArray . GetDimStride ( AnIndex : integer ; out AStride : TFpDbgValueSize ) : Boolean:
+    var
+        RowM : Boolean
+        s , ExtraDimStride : TFpDbgValueSize
+    AStride := ZeroSize
+    Result := AnIndex + FStartIndex < TypeInfo . NestedSymbolCount
+    if not Result then:
+        exit
+    if AnIndex + FStartIndex >= Length ( FStrides ) then:
+        SetLength ( FStrides , TypeInfo . NestedSymbolCount )
 
-  Result := not FStrides[AnIndex + FStartIndex].Unavail;
-  if not Result then
-    exit;
-  if not FStrides[AnIndex].Done then begin
-    assert(FStartIndex=0, 'TFpValueDwarfArray.GetDimStride: FStartIndex=0');
-    Result := GetOrdering(RowM);
-    if Result then
-      Result := DoGetDimStride(AnIndex, ExtraDimStride);
-    if Result then begin
-      // calculate from bounds
-      if RowM then begin
-        DoGetBounds;
-        if AnIndex = TypeInfo.NestedSymbolCount - 1 then begin
-          Result := GetMemberSize(FStrides[AnIndex].Stride);
-          FStrides[AnIndex].Stride := FStrides[AnIndex].Stride + ExtraDimStride;
-        end
-        else begin
-          Result := HasBounds and GetDimStride(AnIndex + 1, s);
-          {$PUSH}{$Q-}
-          FStrides[AnIndex].Stride := s * Int64(FBounds[AnIndex + 1][1]-FBounds[AnIndex + 1][0] + 1)
-            + ExtraDimStride;
-          {$POP}
-        end;
-      end
-      else begin
-        if AnIndex = 0 then begin
-          Result := GetMemberSize(FStrides[AnIndex].Stride);
-          FStrides[AnIndex].Stride := FStrides[AnIndex].Stride + ExtraDimStride;
-        end
-        else begin
-          Result := HasBounds and GetDimStride(AnIndex - 1, s);
-          {$PUSH}{$Q-}
-          FStrides[AnIndex].Stride := s * Int64(FBounds[AnIndex - 1][1]-FBounds[AnIndex - 1][0] + 1)
-            + ExtraDimStride;
-          {$POP}
-        end;
-      end;
-    end;
-    FStrides[AnIndex].Done := Result;
-    FStrides[AnIndex].Unavail := not Result;
-  end;
-  AStride := FStrides[AnIndex + FStartIndex].Stride;
-end;
+    Result := not FStrides [ AnIndex + FStartIndex ] . Unavail
+    if not Result then:
+        exit
+    if not FStrides [ AnIndex ] . Done then:
+        assert ( FStartIndex = 0 , 'TFpValueDwarfArray.GetDimStride: FStartIndex=0' )
+        Result := GetOrdering ( RowM )
+        if Result then:
+            Result := DoGetDimStride ( AnIndex , ExtraDimStride )
+        if Result then:
+            // calculate from bounds
+            if RowM then:
+                DoGetBounds
+                if AnIndex = TypeInfo . NestedSymbolCount - 1 then:
+                    Result := GetMemberSize ( FStrides [ AnIndex ] . Stride )
+                    FStrides [ AnIndex ] . Stride := FStrides [ AnIndex ] . Stride + ExtraDimStride
+                else:
+                    Result := HasBounds and GetDimStride ( AnIndex + 1 , s )
+                    {$PUSH}
+                    {$Q-}
+                    FStrides [ AnIndex ] . Stride := s * Int64 ( FBounds [ AnIndex + 1 ] [ 1 ] - FBounds [ AnIndex + 1 ] [ 0 ] + 1 ) + ExtraDimStride
+                    {$POP}
+            else:
+                if AnIndex = 0 then:
+                    Result := GetMemberSize ( FStrides [ AnIndex ] . Stride )
+                    FStrides [ AnIndex ] . Stride := FStrides [ AnIndex ] . Stride + ExtraDimStride
+                else:
+                    Result := HasBounds and GetDimStride ( AnIndex - 1 , s )
+                    {$PUSH}
+                    {$Q-}
+                    FStrides [ AnIndex ] . Stride := s * Int64 ( FBounds [ AnIndex - 1 ] [ 1 ] - FBounds [ AnIndex - 1 ] [ 0 ] + 1 ) + ExtraDimStride
+                    {$POP}
+        FStrides [ AnIndex ] . Done := Result
+        FStrides [ AnIndex ] . Unavail := not Result
+    AStride := FStrides [ AnIndex + FStartIndex ] . Stride
 
-function TFpValueDwarfArray.GetOrdHighBound: Int64;
-begin
-  if not (efBoundsDone in FEvalFlags) then
-    DoGetBounds;
-  if Length(FBounds) > 0 then
-    Result := FBounds[0][1]
-  else
-    Result := Inherited GetOrdLowBound;
-end;
+function TFpValueDwarfArray . GetOrdHighBound : Int64:
+    if not ( efBoundsDone in FEvalFlags ) then:
+        DoGetBounds
+    if Length ( FBounds ) > 0 then:
+        Result := FBounds [ 0 ] [ 1 ]
+    else:
+        Result := Inherited GetOrdLowBound
 
-function TFpValueDwarfArray.GetOrdLowBound: Int64;
-begin
-  if not (efBoundsDone in FEvalFlags) then
-    DoGetBounds;
-  if Length(FBounds) > 0 then
-    Result := FBounds[0][0]
-  else
-    Result := Inherited GetOrdLowBound;
-end;
+function TFpValueDwarfArray . GetOrdLowBound : Int64:
+    if not ( efBoundsDone in FEvalFlags ) then:
+        DoGetBounds
+    if Length ( FBounds ) > 0 then:
+        Result := FBounds [ 0 ] [ 0 ]
+    else:
+        Result := Inherited GetOrdLowBound
 
-procedure TFpValueDwarfArray.DoGetBounds;
-var
-  t,t2: TFpSymbol;
-  c: Integer;
-  i: Integer;
-begin
-  if not (efBoundsDone in FEvalFlags) then begin
-    Include(FEvalFlags, efBoundsDone);
-    t := TypeInfo;
-    c := t.NestedSymbolCount - FStartIndex;
-    if c < 1 then begin
-      Include(FEvalFlags, efBoundsUnavail);
-      exit;
-      end;
-    SetLength(FBounds, c);
-    for i := 0 to c -1 do begin
-      t2 := t.NestedSymbol[i+FStartIndex];
-      if not t2.GetValueBounds(self, FBounds[i][0], FBounds[i][1]) then
-        Include(FEvalFlags, efBoundsUnavail)
-    end;
-  end;
-end;
+procedure TFpValueDwarfArray . DoGetBounds:
+    var
+        t , t2 : TFpSymbol
+        c : Integer
+        i : Integer
+    if not ( efBoundsDone in FEvalFlags ) then:
+        Include ( FEvalFlags , efBoundsDone )
+        t := TypeInfo
+        c := t . NestedSymbolCount - FStartIndex
+        if c < 1 then:
+            Include ( FEvalFlags , efBoundsUnavail )
+            exit
+        SetLength ( FBounds , c )
+        for i := 0 to c - 1 do:
+            t2 := t . NestedSymbol [ i + FStartIndex ]
+            if not t2 . GetValueBounds ( self , FBounds [ i ] [ 0 ] , FBounds [ i ] [ 1 ] ) then:
+                Include ( FEvalFlags , efBoundsUnavail )
 
-function TFpValueDwarfArray.GetHasBounds: Boolean;
-begin
-  if not (efBoundsDone in FEvalFlags) then
-    DoGetBounds;
-  Result := not (efBoundsUnavail in FEvalFlags)
-    and (FBounds[0][1]>0); // Empty array has no bounds
-end;
+function TFpValueDwarfArray . GetHasBounds : Boolean:
+    if not ( efBoundsDone in FEvalFlags ) then:
+        DoGetBounds
+    Result := not ( efBoundsUnavail in FEvalFlags ) and ( FBounds [ 0 ] [ 1 ] > 0 )
+    // Empty array has no bounds
 
 { TFpValueDwarfString }
 
-function TFpValueDwarfString.GetLenSize(out ASize: TFpDbgValueSize): boolean;
-var
-  t: TFpSymbolDwarfType;
-begin
-  ASize := FLenSize;
-  Result := FHasLenSize;
-  if FLenSizeDone then
-    exit;
+function TFpValueDwarfString . GetLenSize ( out ASize : TFpDbgValueSize ) : boolean:
+    var
+        t : TFpSymbolDwarfType
+    ASize := FLenSize
+    Result := FHasLenSize
+    if FLenSizeDone then:
+        exit
 
-  FLenSize := ZeroSize;
-  FHasLenSize := False;
-  FLenSizeDone := True;
+    FLenSize := ZeroSize
+    FHasLenSize := False
+    FLenSizeDone := True
 
+    t := TypeInfo
+    if t <> nil then:
+        t := TFpSymbolDwarfType ( t . InternalTypeInfo )
+    if ( t = nil ) or not ( t is TFpSymbolDwarfTypeString ) then:
+        exit
 
-  t := TypeInfo;
-  if t <> nil then
-    t := TFpSymbolDwarfType(t.InternalTypeInfo);
-  if (t = nil) or not(t is TFpSymbolDwarfTypeString) then
-    exit;
+    FHasLenSize := TFpSymbolDwarfTypeString ( t ) . DoReadLenSize ( Self , FLenSize )
+    if not FHasLenSize then:
+        FLenSize := SizeVal ( 0 )
 
-  FHasLenSize := TFpSymbolDwarfTypeString(t).DoReadLenSize(Self, FLenSize);
-  if not FHasLenSize then
-    FLenSize := SizeVal(0);
+    ASize := FLenSize
+    Result := FHasLenSize
 
-  ASize  := FLenSize;
-  Result := FHasLenSize;
-end;
+function TFpValueDwarfString . GetStringLen ( out ALen : Int64 ) : boolean:
+    var
+        t : TFpSymbolDwarfType
+        HasLenSize : Boolean
+        LenSize : TFpDbgValueSize
+        ALenLoc : TFpDbgMemLocation
+    Result := False
+    ALen := - 1
 
-function TFpValueDwarfString.GetStringLen(out ALen: Int64): boolean;
-var
-  t: TFpSymbolDwarfType;
-  HasLenSize: Boolean;
-  LenSize: TFpDbgValueSize;
-  ALenLoc: TFpDbgMemLocation;
-begin
-  Result := False;
-  ALen := -1;
+    t := TypeInfo
+    if t <> nil then:
+        t := TFpSymbolDwarfType ( t . InternalTypeInfo )
+    if ( t = nil ) or not ( t is TFpSymbolDwarfTypeString ) then:
+        exit
 
-  t := TypeInfo;
-  if t <> nil then
-    t := TFpSymbolDwarfType(t.InternalTypeInfo);
-  if (t = nil) or not(t is TFpSymbolDwarfTypeString) then
-    exit;
+    HasLenSize := GetLenSize ( LenSize )
 
-  HasLenSize := GetLenSize(LenSize);
+    if TFpSymbolDwarfTypeString ( t ) . DoReadLengthLocation ( Self , ALenLoc ) then:
+        if not HasLenSize then:
+            LenSize := SizeVal ( AddressSize )
+        Result := Context . ReadSignedInt ( ALenLoc , LenSize , ALen )
+        if not Result then:
+            SetLastError ( Context . LastMemError )
+            ALen := - 1
+    else if HasLenSize then:
+        ALen := SizeToFullBytes ( LenSize )
+        Result := True
+    else:
+        SetLastError ( CreateError ( fpErrAnyError ) )
+        ALen := - 1
 
-  if TFpSymbolDwarfTypeString(t).DoReadLengthLocation(Self, ALenLoc) then begin
-    if not HasLenSize then
-      LenSize := SizeVal(AddressSize);
-    Result := Context.ReadSignedInt(ALenLoc, LenSize, ALen);
-    if not Result then begin
-      SetLastError(Context.LastMemError);
-      ALen := -1;
-    end;
-  end
-  else
-  if HasLenSize then begin
-    ALen := SizeToFullBytes(LenSize);
-    Result := True;
-  end
-  else begin
-    SetLastError(CreateError(fpErrAnyError));
-    ALen := -1;
-  end;
-end;
+function TFpValueDwarfString . GetFieldFlags : TFpValueFieldFlags:
+    Result := inherited GetFieldFlags
+    if Kind = skWideString then:
+        Result := Result + [ svfWideString ]
+    else:
+        Result := Result + [ svfString ]
 
-function TFpValueDwarfString.GetFieldFlags: TFpValueFieldFlags;
-begin
-  Result := inherited GetFieldFlags;
-  if Kind = skWideString then
-    Result := Result + [svfWideString]
-  else
-    Result := Result + [svfString];
-end;
+function TFpValueDwarfString . GetAsString : AnsiString:
+    var
+        ALen : Int64
+        WResult : WideString
+        RResult : RawByteString
+    if FValueDone then:
+        exit ( FValue )
 
-function TFpValueDwarfString.GetAsString: AnsiString;
-var
-  ALen: Int64;
-  WResult: WideString;
-  RResult: RawByteString;
-begin
-  if FValueDone then
-    exit(FValue);
+    Result := ''
+    FValue := ''
+    FValueDone := True
 
-  Result := '';
-  FValue := '';
-  FValueDone := True;
+    if not GetStringLen ( ALen ) then:
+        exit
+    // Error should be set by GetStringLen
+    if ALen = 0 then:
+        exit ( '' )
 
-  if not GetStringLen(ALen) then
-    exit; // Error should be set by GetStringLen
-  if ALen = 0 then
-    exit('');
+    if Kind = skWideString then:
+        if not Context . ReadWString ( DataAddress , ALen , WResult ) then:
+            SetLastError ( Context . LastMemError )
+        else:
+            Result := WResult
+    else:
+        if not Context . ReadString ( DataAddress , ALen , RResult ) then:
+            SetLastError ( Context . LastMemError )
+        else:
+            Result := RResult
 
-  if Kind = skWideString then begin
-    if not Context.ReadWString(DataAddress, ALen, WResult) then
-      SetLastError(Context.LastMemError)
-    else
-      Result := WResult;
-  end
-  else begin
-    if not Context.ReadString(DataAddress, ALen, RResult) then
-      SetLastError(Context.LastMemError)
-    else
-      Result := RResult;
-  end;
+    FValue := Result
 
-  FValue := Result;
-end;
+function TFpValueDwarfString . GetAsWideString : WideString:
+    Result := GetAsString
 
-function TFpValueDwarfString.GetAsWideString: WideString;
-begin
-  Result := GetAsString;
-end;
+function TFpValueDwarfString . GetSubString ( AStartIndex , ALen : Int64 ; out ASubStr : AnsiString ; AIgnoreBounds : Boolean ) : Boolean:
+    var
+        AFullLen : Int64
+        WResult : WideString
+        RResult : RawByteString
+    // TODO: if FValueDone, and covers selected range, then use FValue;
+    ASubStr := ''
+    Result := True
+    if ALen <= 0 then:
+        exit
 
-function TFpValueDwarfString.GetSubString(AStartIndex, ALen: Int64; out
-  ASubStr: AnsiString; AIgnoreBounds: Boolean): Boolean;
-var
-  AFullLen: Int64;
-  WResult: WideString;
-  RResult: RawByteString;
-begin
-  // TODO: if FValueDone, and covers selected range, then use FValue;
-  ASubStr := '';
-  Result := True;
-  if ALen <= 0 then
-    exit;
+    dec ( AStartIndex )
+    if AStartIndex < 0 then:
+        // not supported, return partial
+        Result := AIgnoreBounds
+        ALen := ALen + AStartIndex
+        AStartIndex := 0
 
-  dec(AStartIndex);
-  if AStartIndex < 0 then begin // not supported, return partial
-    Result := AIgnoreBounds;
-    ALen := ALen + AStartIndex;
-    AStartIndex := 0;
-  end;
+    if ( not GetStringLen ( AFullLen ) ) or ( AFullLen <= 0 ) then:
+        Result := AIgnoreBounds
+        exit
 
-  if (not GetStringLen(AFullLen)) or (AFullLen <= 0) then begin
-    Result := AIgnoreBounds;
-    exit;
-  end;
+    if AStartIndex + ALen > AFullLen then:
+        Result := AIgnoreBounds
+        ALen := AFullLen - AStartIndex
 
-  if AStartIndex + ALen > AFullLen then begin
-    Result := AIgnoreBounds;
-    ALen := AFullLen - AStartIndex;
-  end;
+    if ALen <= 0 then:
+        exit
 
-  if ALen <= 0 then
-    exit;
+    if Kind = skWideString then:
+        {$PUSH}
+        {$Q-}
+        {$R-}
+        if not Context . ReadWString ( DataAddress + AStartIndex * 2 , ALen , WResult , True ) then:
+            {$POP}
+            SetLastError ( Context . LastMemError )
+        else:
+            ASubStr := WResult
+    else:
+        {$PUSH}
+        {$Q-}
+        {$R-}
+        if not Context . ReadString ( DataAddress + AStartIndex , ALen , RResult , True ) then:
+            {$POP}
+            SetLastError ( Context . LastMemError )
+        else:
+            ASubStr := RResult
 
-  if Kind = skWideString then begin
-    {$PUSH}{$Q-}{$R-}
-    if not Context.ReadWString(DataAddress+AStartIndex*2, ALen, WResult, True) then
-    {$POP}
-      SetLastError(Context.LastMemError)
-    else
-      ASubStr := WResult;
-  end
-  else begin
-    {$PUSH}{$Q-}{$R-}
-    if not Context.ReadString(DataAddress+AStartIndex, ALen, RResult, True) then
-    {$POP}
-      SetLastError(Context.LastMemError)
-    else
-      ASubStr := RResult;
-  end;
-end;
+function TFpValueDwarfString . GetSubWideString ( AStartIndex , ALen : Int64 ; out ASubStr : WideString ; AIgnoreBounds : Boolean ) : Boolean:
+    var
+        AnsiSubStr : AnsiString
+    Result := GetSubString ( AStartIndex , ALen , AnsiSubStr , AIgnoreBounds )
+    ASubStr := AnsiSubStr
 
-function TFpValueDwarfString.GetSubWideString(AStartIndex, ALen: Int64; out ASubStr: WideString;
-  AIgnoreBounds: Boolean): Boolean;
-var
-  AnsiSubStr: AnsiString;
-begin
-  Result := GetSubString(AStartIndex, ALen, AnsiSubStr, AIgnoreBounds);
-  ASubStr := AnsiSubStr;
-end;
-
-procedure TFpValueDwarfString.Reset;
-begin
-  FValueDone := False;
-  FLenSizeDone := False;
-  inherited Reset;
-end;
+procedure TFpValueDwarfString . Reset:
+    FValueDone := False
+    FLenSizeDone := False
+    inherited Reset
 
 { TDbgDwarfIdentifier }
 
-function TFpSymbolDwarf.GetNestedTypeInfo: TFpSymbolDwarfType;
-begin
-// TODO DW_AT_start_scope;
-  Result := FNestedTypeInfo;
-  if (Result <> nil) or (didtTypeRead in FDwarfReadFlags) then
-    exit;
+function TFpSymbolDwarf . GetNestedTypeInfo : TFpSymbolDwarfType:
+    // TODO DW_AT_start_scope;
+    Result := FNestedTypeInfo
+    if ( Result <> nil ) or ( didtTypeRead in FDwarfReadFlags ) then:
+        exit
 
-  include(FDwarfReadFlags, didtTypeRead);
-  FNestedTypeInfo := DoGetNestedTypeInfo;
-  {$IFDEF WITH_REFCOUNT_DEBUG}if FNestedTypeInfo <> nil then FNestedTypeInfo.DbgRenameReference(@FNestedTypeInfo, ClassName+'.FNestedTypeInfo'){$ENDIF};
+    include ( FDwarfReadFlags , didtTypeRead )
+    FNestedTypeInfo := DoGetNestedTypeInfo
+    {$IFDEF WITH_REFCOUNT_DEBUG}
+    if FNestedTypeInfo <> nil then:
+        FNestedTypeInfo . DbgRenameReference ( @ FNestedTypeInfo , ClassName + '.FNestedTypeInfo' )
+    {$ENDIF}
 
-  Result := FNestedTypeInfo;
-end;
+    Result := FNestedTypeInfo
 
-function TFpSymbolDwarf.GetTypeInfo: TFpSymbolDwarfType;
-begin
-  assert((inherited TypeInfo = nil) or (inherited TypeInfo is TFpSymbolDwarfType), 'TFpSymbolDwarf.GetTypeInfo: (inherited TypeInfo = nil) or (inherited TypeInfo is TFpSymbolDwarfType)');
-  Result := TFpSymbolDwarfType(inherited TypeInfo);
-end;
+function TFpSymbolDwarf . GetTypeInfo : TFpSymbolDwarfType:
+    assert ( ( inherited TypeInfo = nil ) or ( inherited TypeInfo is TFpSymbolDwarfType ) , 'TFpSymbolDwarf.GetTypeInfo: (inherited TypeInfo = nil) or (inherited TypeInfo is TFpSymbolDwarfType)' )
+    Result := TFpSymbolDwarfType ( inherited TypeInfo )
 
-function TFpSymbolDwarf.GetSignInfo: TFpDwarfSignInfo;
-var
-  n: TFpSymbolDwarfType;
-begin
-  n := NestedTypeInfo;
-  if (n <> nil) then
-    Result := n.GetSignInfo
-  else
-    Result := sgnNotAvail;
-end;
+function TFpSymbolDwarf . GetSignInfo : TFpDwarfSignInfo:
+    var
+        n : TFpSymbolDwarfType
+    n := NestedTypeInfo
+    if ( n <> nil ) then:
+        Result := n . GetSignInfo
+    else:
+        Result := sgnNotAvail
 
-function TFpSymbolDwarf.DoGetNestedTypeInfo: TFpSymbolDwarfType;
-var
-  FwdInfoPtr: Pointer;
-  FwdCompUint: TDwarfCompilationUnit;
-  InfoEntry: TDwarfInformationEntry;
-begin // Do not access anything that may need forwardSymbol
-  if InformationEntry.ReadReference(DW_AT_type, FwdInfoPtr, FwdCompUint) then begin
-    InfoEntry := TDwarfInformationEntry.Create(FwdCompUint, FwdInfoPtr);
-    Result := TFpSymbolDwarfType.CreateTypeSubClass('', InfoEntry);
-    ReleaseRefAndNil(InfoEntry);
-  end
-  else
-    Result := nil;
-end;
+function TFpSymbolDwarf . DoGetNestedTypeInfo : TFpSymbolDwarfType:
+    var
+        FwdInfoPtr : Pointer
+        FwdCompUint : TDwarfCompilationUnit
+        InfoEntry : TDwarfInformationEntry
+    // Do not access anything that may need forwardSymbol
+    if InformationEntry . ReadReference ( DW_AT_type , FwdInfoPtr , FwdCompUint ) then:
+        InfoEntry := TDwarfInformationEntry . Create ( FwdCompUint , FwdInfoPtr )
+        Result := TFpSymbolDwarfType . CreateTypeSubClass ( '' , InfoEntry )
+        ReleaseRefAndNil ( InfoEntry )
+    else:
+        Result := nil
 
-function TFpSymbolDwarf.ReadMemberVisibility(out
-  AMemberVisibility: TDbgSymbolMemberVisibility): Boolean;
-var
-  Val: Integer;
-begin
-  AMemberVisibility := svUnknown;
-  Result := InformationEntry.ReadValue(DW_AT_external, Val);
-  if Result and (Val <> 0) then begin
-    AMemberVisibility := svPublic;
-    exit;
-  end;
+function TFpSymbolDwarf . ReadMemberVisibility ( out AMemberVisibility : TDbgSymbolMemberVisibility ) : Boolean:
+    var
+        Val : Integer
+    AMemberVisibility := svUnknown
+    Result := InformationEntry . ReadValue ( DW_AT_external , Val )
+    if Result and ( Val <> 0 ) then:
+        AMemberVisibility := svPublic
+        exit
 
-  Result := InformationEntry.ReadValue(DW_AT_accessibility, Val);
-  if not Result then exit;
-  case Val of
-    DW_ACCESS_private:   AMemberVisibility := svPrivate;
-    DW_ACCESS_protected: AMemberVisibility := svProtected;
-    DW_ACCESS_public:    AMemberVisibility := svPublic;
-    else                 AMemberVisibility := svPrivate;
-  end;
-end;
+    Result := InformationEntry . ReadValue ( DW_AT_accessibility , Val )
+    if not Result then:
+        exit
+    case Val of:
+        DW_ACCESS_private:
+            AMemberVisibility := svPrivate
+        DW_ACCESS_protected:
+            AMemberVisibility := svProtected
+        DW_ACCESS_public:
+            AMemberVisibility := svPublic
+        else:
+            AMemberVisibility := svPrivate
 
-function TFpSymbolDwarf.IsArtificial: Boolean;
-begin
-  if not(didtArtificialRead in FDwarfReadFlags) then begin
-    if InformationEntry.IsArtificial then
-      Include(FDwarfReadFlags, didtIsArtifical);
-    Include(FDwarfReadFlags, didtArtificialRead);
-  end;
-  Result := didtIsArtifical in FDwarfReadFlags;
-end;
+function TFpSymbolDwarf . IsArtificial : Boolean:
+    if not ( didtArtificialRead in FDwarfReadFlags ) then:
+        if InformationEntry . IsArtificial then:
+            Include ( FDwarfReadFlags , didtIsArtifical )
+        Include ( FDwarfReadFlags , didtArtificialRead )
+    Result := didtIsArtifical in FDwarfReadFlags
 
-function TFpSymbolDwarf.GetFlags: TDbgSymbolFlags;
-begin
-  Result := inherited GetFlags;
-  if IsArtificial then
-    Include(Result, sfArtificial);
-end;
+function TFpSymbolDwarf . GetFlags : TDbgSymbolFlags:
+    Result := inherited GetFlags
+    if IsArtificial then:
+        Include ( Result , sfArtificial )
 
-procedure TFpSymbolDwarf.NameNeeded;
-var
-  AName: String;
-begin
-  if InformationEntry.ReadName(AName) then
-    SetName(AName)
-  else
-    inherited NameNeeded;
-end;
+procedure TFpSymbolDwarf . NameNeeded:
+    var
+        AName : String
+    if InformationEntry . ReadName ( AName ) then:
+        SetName ( AName )
+    else:
+        inherited NameNeeded
 
-procedure TFpSymbolDwarf.TypeInfoNeeded;
-begin
-  SetTypeInfo(NestedTypeInfo);
-end;
+procedure TFpSymbolDwarf . TypeInfoNeeded:
+    SetTypeInfo ( NestedTypeInfo )
 
-function TFpSymbolDwarf.DoForwardReadSize(const AValueObj: TFpValue; out
-  ASize: TFpDbgValueSize): Boolean;
-begin
-  Result := inherited DoReadSize(AValueObj, ASize);
-end;
+function TFpSymbolDwarf . DoForwardReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    Result := inherited DoReadSize ( AValueObj , ASize )
 
-function TFpSymbolDwarf.DoReadDataSize(const AValueObj: TFpValue; out
-  ADataSize: TFpDbgValueSize): Boolean;
-var
-  t: TFpSymbolDwarfType;
-begin
-  t := NestedTypeInfo;
-  if t <> nil then
-    Result := t.DoReadDataSize(AValueObj, ADataSize)
-  else
-  begin
-    Result := False;
-    ADataSize := ZeroSize;
-  end;
-end;
+function TFpSymbolDwarf . DoReadDataSize ( const AValueObj : TFpValue ; out ADataSize : TFpDbgValueSize ) : Boolean:
+    var
+        t : TFpSymbolDwarfType
+    t := NestedTypeInfo
+    if t <> nil then:
+        Result := t . DoReadDataSize ( AValueObj , ADataSize )
+    else:
+        Result := False
+        ADataSize := ZeroSize
 
-function TFpSymbolDwarf.InitLocationParser(const ALocationParser: TDwarfLocationExpression;
-  AnInitLocParserData: PInitLocParserData): Boolean;
-var
-  ObjDataAddr: TFpDbgMemLocation;
-begin
-  if (AnInitLocParserData <> nil) then begin
-    ObjDataAddr := AnInitLocParserData^.ObjectDataAddress;
-    if IsValidLoc(ObjDataAddr) then begin
-      if ObjDataAddr.MType = mlfConstant then begin
-        DebugLn(DBG_WARNINGS, 'Changing mlfConstant to mlfConstantDeref'); // TODO: Should be done by caller
-        ObjDataAddr.MType := mlfConstantDeref;
-      end;
+function TFpSymbolDwarf . InitLocationParser ( const ALocationParser : TDwarfLocationExpression ; AnInitLocParserData : PInitLocParserData ) : Boolean:
+    var
+        ObjDataAddr : TFpDbgMemLocation
+    if ( AnInitLocParserData <> nil ) then:
+        ObjDataAddr := AnInitLocParserData ^ . ObjectDataAddress
+        if IsValidLoc ( ObjDataAddr ) then:
+            if ObjDataAddr . MType = mlfConstant then:
+                DebugLn ( DBG_WARNINGS , 'Changing mlfConstant to mlfConstantDeref' )
+                // TODO: Should be done by caller
+                ObjDataAddr . MType := mlfConstantDeref
 
-      debugln(FPDBG_DWARF_VERBOSE, ['TFpSymbolDwarf.InitLocationParser CurrentObjectAddress=', dbgs(ObjDataAddr), ' Push=',AnInitLocParserData^.ObjectDataAddrPush]);
-      ALocationParser.CurrentObjectAddress := ObjDataAddr;
-      if AnInitLocParserData^.ObjectDataAddrPush then
-        ALocationParser.Push(ObjDataAddr);
-    end
-    else
-      ALocationParser.CurrentObjectAddress := InvalidLoc
-  end
-  else
-    ALocationParser.CurrentObjectAddress := InvalidLoc;
+            debugln ( FPDBG_DWARF_VERBOSE , [ 'TFpSymbolDwarf.InitLocationParser CurrentObjectAddress=' , dbgs ( ObjDataAddr ) , ' Push=' , AnInitLocParserData ^ . ObjectDataAddrPush ] )
+            ALocationParser . CurrentObjectAddress := ObjDataAddr
+            if AnInitLocParserData ^ . ObjectDataAddrPush then:
+                ALocationParser . Push ( ObjDataAddr )
+        else:
+            ALocationParser . CurrentObjectAddress := InvalidLoc
+    else:
+        ALocationParser . CurrentObjectAddress := InvalidLoc
 
-  Result := True;
-end;
+    Result := True
 
-function TFpSymbolDwarf.ComputeDataMemberAddress(
-  const AnInformationEntry: TDwarfInformationEntry; AValueObj: TFpValueDwarf;
-  var AnAddress: TFpDbgMemLocation): Boolean;
-var
-  AttrData, AttrDataBitSize, AttrDataBitOffset: TDwarfAttribData;
-  Form: Cardinal;
-  ConstOffs: Int64;
-  InitLocParserData: TInitLocParserData;
-  ByteSize: TFpDbgValueSize;
-  BitOffset, BitSize: Int64;
-  IsLocList: Boolean;
-begin
-  Result := True;
-  if AnInformationEntry.GetAttribData(DW_AT_data_member_location, AttrData) then begin
-    Form := AnInformationEntry.AttribForm[AttrData.Idx];
-    Result := False;
+function TFpSymbolDwarf . ComputeDataMemberAddress ( const AnInformationEntry : TDwarfInformationEntry ; AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ) : Boolean:
+    var
+        AttrData , AttrDataBitSize , AttrDataBitOffset : TDwarfAttribData
+        Form : Cardinal
+        ConstOffs : Int64
+        InitLocParserData : TInitLocParserData
+        ByteSize : TFpDbgValueSize
+        BitOffset , BitSize : Int64
+        IsLocList : Boolean
+    Result := True
+    if AnInformationEntry . GetAttribData ( DW_AT_data_member_location , AttrData ) then:
+        Form := AnInformationEntry . AttribForm [ AttrData . Idx ]
+        Result := False
 
-    IsLocList := DW_Form_IsLocationList(Form, CompilationUnit.Version);
-    if (not IsLocList) and
-       (Form in [DW_FORM_data1, DW_FORM_data2, DW_FORM_data4, DW_FORM_data8, DW_FORM_sdata, DW_FORM_udata])
-    then begin
-      if AnInformationEntry.ReadValue(AttrData, ConstOffs) then begin
-        {$PUSH}{$R-}{$Q-} // TODO: check overflow
-        AnAddress.Address := AnAddress.Address + ConstOffs;
-        {$POP}
-         Result := True;
-      end
-      else
-        SetLastError(AValueObj, CreateError(fpErrAnyError));
-    end
+        IsLocList := DW_Form_IsLocationList ( Form , CompilationUnit . Version )
+        if ( not IsLocList ) and ( Form in [ DW_FORM_data1 , DW_FORM_data2 , DW_FORM_data4 , DW_FORM_data8 , DW_FORM_sdata , DW_FORM_udata ] ) then:
+            if AnInformationEntry . ReadValue ( AttrData , ConstOffs ) then:
+                {$PUSH}
+                {$R-}
+                {$Q-}
+                // TODO: check overflow
+                AnAddress . Address := AnAddress . Address + ConstOffs
+                {$POP}
+                Result := True
+            else:
+                SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
 
-    else
-    if IsLocList or (Form in [DW_FORM_block, DW_FORM_block1, DW_FORM_block2, DW_FORM_block4, DW_FORM_exprloc])
-    then begin
-      InitLocParserData.ObjectDataAddress := AnAddress;
-      InitLocParserData.ObjectDataAddrPush := True;
-      Result := LocationFromAttrData(AttrData, AValueObj, AnAddress, @InitLocParserData);
-    end
+        else if IsLocList or ( Form in [ DW_FORM_block , DW_FORM_block1 , DW_FORM_block2 , DW_FORM_block4 , DW_FORM_exprloc ] ) then:
+            InitLocParserData . ObjectDataAddress := AnAddress
+            InitLocParserData . ObjectDataAddrPush := True
+            Result := LocationFromAttrData ( AttrData , AValueObj , AnAddress , @ InitLocParserData )
+        else:
 
-    else begin
-      SetLastError(AValueObj, CreateError(fpErrAnyError));
-    end;
+            SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
 
-    // Bit Offset
-    if Result and AnInformationEntry.GetAttribData(DW_AT_bit_offset, AttrDataBitOffset) then begin
-      // Make sure we have ALL the data needed
-      Result := InformationEntry.GetAttribData(DW_AT_bit_size, AttrDataBitSize);
-      if Result then
-        if InformationEntry.GetAttribData(DW_AT_byte_size, AttrData) then begin
-          ByteSize := ZeroSize;
-          Result := ConstRefOrExprFromAttrData(AttrData, AValueObj as TFpValueDwarf, ByteSize.Size);
-        end
-        else
-          Result := (TypeInfo <> nil) and TypeInfo.ReadSize(AValueObj, ByteSize);
+        // Bit Offset
+        if Result and AnInformationEntry . GetAttribData ( DW_AT_bit_offset , AttrDataBitOffset ) then:
+            // Make sure we have ALL the data needed
+            Result := InformationEntry . GetAttribData ( DW_AT_bit_size , AttrDataBitSize )
+            if Result then:
+                if InformationEntry . GetAttribData ( DW_AT_byte_size , AttrData ) then:
+                    ByteSize := ZeroSize
+                    Result := ConstRefOrExprFromAttrData ( AttrData , AValueObj as TFpValueDwarf , ByteSize . Size )
+                else:
+                    Result := ( TypeInfo <> nil ) and TypeInfo . ReadSize ( AValueObj , ByteSize )
 
-      if Result then
-        Result := ConstRefOrExprFromAttrData(AttrDataBitOffset, AValueObj as TFpValueDwarf, BitOffset) and
-                  ConstRefOrExprFromAttrData(AttrDataBitSize, AValueObj as TFpValueDwarf, BitSize);
+            if Result then:
+                Result := ConstRefOrExprFromAttrData ( AttrDataBitOffset , AValueObj as TFpValueDwarf , BitOffset ) and ConstRefOrExprFromAttrData ( AttrDataBitSize , AValueObj as TFpValueDwarf , BitSize )
 
-    {$PUSH}{$R-}{$Q-}
-      if Result then
-        AnAddress := AddBitOffset(AnAddress + ByteSize, -(BitOffset + BitSize));
-    {$POP}
-    end;
+            {$PUSH}
+            {$R-}
+            {$Q-}
+            if Result then:
+                AnAddress := AddBitOffset ( AnAddress + ByteSize , - ( BitOffset + BitSize ) )
+            {$POP}
 
-    if not Result then
-      SetLastError(AValueObj, CreateError(fpErrAnyError));
-    exit;
-  end;
+        if not Result then:
+            SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
+        exit
 
-  // Dwarf 4
-  if AnInformationEntry.GetAttribData(DW_AT_data_bit_offset, AttrData) then begin
-    Result := ConstRefOrExprFromAttrData(AttrData, AValueObj as TFpValueDwarf, BitOffset);
-    if Result then
-      AnAddress := AddBitOffset(AnAddress, BitOffset);
+    // Dwarf 4
+    if AnInformationEntry . GetAttribData ( DW_AT_data_bit_offset , AttrData ) then:
+        Result := ConstRefOrExprFromAttrData ( AttrData , AValueObj as TFpValueDwarf , BitOffset )
+        if Result then:
+            AnAddress := AddBitOffset ( AnAddress , BitOffset )
 
-    if not Result then
-      SetLastError(AValueObj, CreateError(fpErrAnyError));
-  end;
+        if not Result then:
+            SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
 
-end;
-
-function TFpSymbolDwarf.ConstRefOrExprFromAttrData(
-  const AnAttribData: TDwarfAttribData; AValueObj: TFpValueDwarf; out
-  AValue: Int64; AReadState: PFpDwarfAtEntryDataReadState;
-  ADataSymbol: PFpSymbolDwarfData): Boolean;
-(* See DWARF spec "2.19 Static and Dynamic Properties of Types"
+function TFpSymbolDwarf . ConstRefOrExprFromAttrData ( const AnAttribData : TDwarfAttribData ; AValueObj : TFpValueDwarf ; out AValue : Int64 ; AReadState : PFpDwarfAtEntryDataReadState ; ADataSymbol : PFpSymbolDwarfData ) : Boolean:
+    (* See DWARF spec "2.19 Static and Dynamic Properties of Types"
 *)
-var
-  Form: Cardinal;
-  FwdInfoPtr: Pointer;
-  FwdCompUint: TDwarfCompilationUnit;
-  NewInfo: TDwarfInformationEntry;
-  RefSymbol: TFpSymbolDwarfData;
-  InitLocParserData: TInitLocParserData;
-  t: TFpDbgMemLocation;
-  ValObj: TFpValue;
-begin
-  Form := InformationEntry.AttribForm[AnAttribData.Idx];
-  Result := False;
+    var
+        Form : Cardinal
+        FwdInfoPtr : Pointer
+        FwdCompUint : TDwarfCompilationUnit
+        NewInfo : TDwarfInformationEntry
+        RefSymbol : TFpSymbolDwarfData
+        InitLocParserData : TInitLocParserData
+        t : TFpDbgMemLocation
+        ValObj : TFpValue
+    Form := InformationEntry . AttribForm [ AnAttribData . Idx ]
+    Result := False
 
-  if Form in [DW_FORM_data1, DW_FORM_data2, DW_FORM_data4, DW_FORM_data8,
-              DW_FORM_sdata, DW_FORM_udata]
-  then begin
-    Result := InformationEntry.ReadValue(AnAttribData, AValue);
-    if Result then begin
-      if AReadState <> nil then
-        AReadState^ := rfConst;
-    end
-    else begin
-      if AReadState <> nil then
-        AReadState^ := rfError;
-      SetLastError(AValueObj, CreateError(fpErrAnyError));
-    end;
-  end
+    if Form in [ DW_FORM_data1 , DW_FORM_data2 , DW_FORM_data4 , DW_FORM_data8 , DW_FORM_sdata , DW_FORM_udata ] then:
+        Result := InformationEntry . ReadValue ( AnAttribData , AValue )
+        if Result then:
+            if AReadState <> nil then:
+                AReadState ^ := rfConst
+        else:
+            if AReadState <> nil then:
+                AReadState ^ := rfError
+            SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
 
-  else
-  if Form in [DW_FORM_ref1, DW_FORM_ref2, DW_FORM_ref4, DW_FORM_ref8,
-              DW_FORM_ref_addr, DW_FORM_ref_udata]
-  then begin
-    if AValueObj = nil then
-      exit(False); // keep state rfNotRead;
+    else if Form in [ DW_FORM_ref1 , DW_FORM_ref2 , DW_FORM_ref4 , DW_FORM_ref8 , DW_FORM_ref_addr , DW_FORM_ref_udata ] then:
+        if AValueObj = nil then:
+            exit ( False )
+        // keep state rfNotRead;
 
-    if AReadState <> nil then
-      AReadState^ := rfValue;
+        if AReadState <> nil then:
+            AReadState ^ := rfValue
 
-    Result := InformationEntry.ReadReference(AnAttribData, FwdInfoPtr, FwdCompUint);
-    if Result then begin
-      NewInfo := TDwarfInformationEntry.Create(FwdCompUint, FwdInfoPtr);
-      RefSymbol := TFpSymbolDwarfData.CreateValueSubClass('', NewInfo);
-      NewInfo.ReleaseReference;
-      Result := RefSymbol <> nil;
-      if Result then begin
-        ValObj := RefSymbol.Value;
-        Result := ValObj <> nil;
-        if Result then begin
-          assert(ValObj is TFpValueDwarfBase, 'Result is TFpValueDwarfBase');
-          TFpValueDwarfBase(ValObj).Context := AValueObj.Context;
-          AValue := ValObj.AsInteger;
-          if IsError(ValObj.LastError) then begin
-            Result := False;
-            if AReadState <> nil then
-              AReadState^ := rfError;
-            SetLastError(AValueObj, ValObj.LastError);
-          end;
-          ValObj.ReleaseReference;
+        Result := InformationEntry . ReadReference ( AnAttribData , FwdInfoPtr , FwdCompUint )
+        if Result then:
+            NewInfo := TDwarfInformationEntry . Create ( FwdCompUint , FwdInfoPtr )
+            RefSymbol := TFpSymbolDwarfData . CreateValueSubClass ( '' , NewInfo )
+            NewInfo . ReleaseReference
+            Result := RefSymbol <> nil
+            if Result then:
+                ValObj := RefSymbol . Value
+                Result := ValObj <> nil
+                if Result then:
+                    assert ( ValObj is TFpValueDwarfBase , 'Result is TFpValueDwarfBase' )
+                    TFpValueDwarfBase ( ValObj ) . Context := AValueObj . Context
+                    AValue := ValObj . AsInteger
+                    if IsError ( ValObj . LastError ) then:
+                        Result := False
+                        if AReadState <> nil then:
+                            AReadState ^ := rfError
+                        SetLastError ( AValueObj , ValObj . LastError )
+                    ValObj . ReleaseReference
 
-          if ADataSymbol <> nil then
-            ADataSymbol^ := RefSymbol
-          else
-            RefSymbol.ReleaseReference;
-        end
-        else
-          RefSymbol.ReleaseReference;
-      end;
-    end;
-    if (not Result) and (not HasError(AValueObj)) then begin
-      if AReadState <> nil then
-        AReadState^ := rfError;
-      SetLastError(AValueObj, CreateError(fpErrAnyError));
-    end;
-  end
+                    if ADataSymbol <> nil then:
+                        ADataSymbol ^ := RefSymbol
+                    else:
+                        RefSymbol . ReleaseReference
+                else:
+                    RefSymbol . ReleaseReference
+        if ( not Result ) and ( not HasError ( AValueObj ) ) then:
+            if AReadState <> nil then:
+                AReadState ^ := rfError
+            SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
 
-  else
-  (* Up to DWARF-3: DW_FORM_block
+    (* Up to DWARF-3: DW_FORM_block
      From DWARF-4: DW_FORM_exprloc
   *)
-  if Form in [DW_FORM_block, DW_FORM_block1, DW_FORM_block2, DW_FORM_block4, DW_FORM_exprloc]
-  then begin
-    (* Dwarf Spec:
+    else if Form in [ DW_FORM_block , DW_FORM_block1 , DW_FORM_block2 , DW_FORM_block4 , DW_FORM_exprloc ] then:
+        (* Dwarf Spec:
        "For a block / For an exprloc, the value is interpreted as a DWARF
         expression; evaluation of the expression yields the value of the
         attribute"
@@ -5170,2217 +4287,1754 @@ begin
        - It may be a constant (DW_OP_lit/DW_OP_const), but those should probably
          be DW_FORM_data.
     *)
-    // TODO: until there always will be an AValueObj
-    if AValueObj = nil then begin
-      if AReadState <> nil then
-        AReadState^ := rfNotRead;
-        exit(False);
-    end;
+        // TODO: until there always will be an AValueObj
+        if AValueObj = nil then:
+            if AReadState <> nil then:
+                AReadState ^ := rfNotRead
+            exit ( False )
 
-    if AReadState <> nil then
-      AReadState^ := rfExpression;
+        if AReadState <> nil then:
+            AReadState ^ := rfExpression
 
-    // TODO: (or not todo?) AValueObj may be the pointer (internal ptr to object),
-    // but since that is the nearest actual variable => what would the LocExpr expect?
-    // Maybe we need "AddressFor(type)  // see TFpSymbolDwarfFreePascalTypePointer.DoReadDataSize
-    InitLocParserData.ObjectDataAddress := AValueObj.Address;
-    if not IsValidLoc(InitLocParserData.ObjectDataAddress) then
-      InitLocParserData.ObjectDataAddress := AValueObj.OrdOrAddress;
-    InitLocParserData.ObjectDataAddrPush := False;
-    Result := LocationFromAttrData(AnAttribData, AValueObj, t, @InitLocParserData);
-    if Result then begin
-      assert(t.MType in [mlfTargetMem, mlfConstant], 'TFpSymbolDwarf.ConstRefOrExprFromAttrData: t.MType in [mlfTargetMem, mlfConstant]');
-      AValue := Int64(t.Address);
-    end
-    else begin
-      if AReadState <> nil then
-        AReadState^ := rfError;
-      SetLastError(AValueObj, CreateError(fpErrLocationParser));
-    end;
-  end
+        // TODO: (or not todo?) AValueObj may be the pointer (internal ptr to object),
+        // but since that is the nearest actual variable => what would the LocExpr expect?
+        // Maybe we need "AddressFor(type)  // see TFpSymbolDwarfFreePascalTypePointer.DoReadDataSize
+        InitLocParserData . ObjectDataAddress := AValueObj . Address
+        if not IsValidLoc ( InitLocParserData . ObjectDataAddress ) then:
+            InitLocParserData . ObjectDataAddress := AValueObj . OrdOrAddress
+        InitLocParserData . ObjectDataAddrPush := False
+        Result := LocationFromAttrData ( AnAttribData , AValueObj , t , @ InitLocParserData )
+        if Result then:
+            assert ( t . MType in [ mlfTargetMem , mlfConstant ] , 'TFpSymbolDwarf.ConstRefOrExprFromAttrData: t.MType in [mlfTargetMem, mlfConstant]' )
+            AValue := Int64 ( t . Address )
+        else:
+            if AReadState <> nil then:
+                AReadState ^ := rfError
+            SetLastError ( AValueObj , CreateError ( fpErrLocationParser ) )
+    else:
 
-  else begin
-    if AReadState <> nil then
-      AReadState^ := rfError;
-    SetLastError(AValueObj, CreateError(fpErrAnyError));
-  end;
+        if AReadState <> nil then:
+            AReadState ^ := rfError
+        SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
 
-  if (not Result) and (AReadState <> nil) then
-    AReadState^ := rfError;
-end;
+    if ( not Result ) and ( AReadState <> nil ) then:
+        AReadState ^ := rfError
 
-function TFpSymbolDwarf.LocationExprFromLocationList(
-  const AnAttribData: TDwarfAttribData; AValueObj: TFpValueDwarf; out
-  AValue: TByteDynArray): boolean;
-var
-  LocSect: TDwarfSectionInfo;
-  ValOffs: QWord;
-  LocList, LocListEnd: Pointer;
-  Sz, Len: Integer;
-  BaseAddr, PC: TDBGPtr;
-  LowBnd, HighBnd: TDBGPtr;
-begin
-  Result := False;
-  LocSect := CompilationUnit.DebugFile^.Sections[dsLoc];
-  if (LocSect.RawData = nil) then
-    exit;
+function TFpSymbolDwarf . LocationExprFromLocationList ( const AnAttribData : TDwarfAttribData ; AValueObj : TFpValueDwarf ; out AValue : TByteDynArray ) : boolean:
+    var
+        LocSect : TDwarfSectionInfo
+        ValOffs : QWord
+        LocList , LocListEnd : Pointer
+        Sz , Len : Integer
+        BaseAddr , PC : TDBGPtr
+        LowBnd , HighBnd : TDBGPtr
+    Result := False
+    LocSect := CompilationUnit . DebugFile ^ . Sections [ dsLoc ]
+    if ( LocSect . RawData = nil ) then:
+        exit
 
-  if InformationEntry.ReadValue(AnAttribData, ValOffs) then begin
-    Sz := AValueObj.Context.SizeOfAddress;
-    if ValOffs > LocSect.Size - 2 * Sz - 2 // need at least 1 pair of bounds an a 2 byte len
-    then
-      exit;
-    LocList := LocSect.RawData + ValOffs;
-    LocListEnd := LocList + LocSect.Size - 2 * Sz - 2;
+    if InformationEntry . ReadValue ( AnAttribData , ValOffs ) then:
+        Sz := AValueObj . Context . SizeOfAddress
+        // need at least 1 pair of bounds an a 2 byte len
+        if ValOffs > LocSect . Size - 2 * Sz - 2 then:
+            exit
+        LocList := LocSect . RawData + ValOffs
+        LocListEnd := LocList + LocSect . Size - 2 * Sz - 2
 
-    BaseAddr := 0;
-    if CompilationUnit.Version > 2 then
-      BaseAddr := CompilationUnit.BaseAddress;
-    PC := AValueObj.Context.Address;
+        BaseAddr := 0
+        if CompilationUnit . Version > 2 then:
+            BaseAddr := CompilationUnit . BaseAddress
+        PC := AValueObj . Context . Address
 
-    while LocList < LocListEnd do begin
-      case sz of
-        4: begin
-            LowBnd  := PDWord(LocList)^;
-            HighBnd := PDWord(LocList)[1];
-            LocList := LocList + 2 * sz;
-            if LowBnd = high(DWORD) then begin
-              BaseAddr := HighBnd;
-              continue;
-            end;
-          end;
-        8: begin
-            LowBnd  := PQWord(LocList)^;
-            HighBnd := PQWord(LocList)[1];
-            LocList := LocList + 2 * sz;
-            if LowBnd = high(QWORD) then begin
-              BaseAddr := HighBnd;
-              continue;
-            end;
-          end;
-      end;
+        while LocList < LocListEnd do:
+            case sz of:
+                4:
+                    LowBnd := PDWord ( LocList ) ^
+                    HighBnd := PDWord ( LocList ) [ 1 ]
+                    LocList := LocList + 2 * sz
+                    if LowBnd = high ( DWORD ) then:
+                        BaseAddr := HighBnd
+                        continue
+                8:
+                    LowBnd := PQWord ( LocList ) ^
+                    HighBnd := PQWord ( LocList ) [ 1 ]
+                    LocList := LocList + 2 * sz
+                    if LowBnd = high ( QWORD ) then:
+                        BaseAddr := HighBnd
+                        continue
 
-      if (LowBnd = 0) and (HighBnd = 0) then
-        exit; // not found
+            if ( LowBnd = 0 ) and ( HighBnd = 0 ) then:
+                exit
+            // not found
 
-      Len := PWord(LocList)^;
+            Len := PWord ( LocList ) ^
 
-      LowBnd  := LowBnd + BaseAddr;
-      HighBnd := HighBnd + BaseAddr;
+            LowBnd := LowBnd + BaseAddr
+            HighBnd := HighBnd + BaseAddr
 
-      if (PC >= LowBnd) and (PC < HighBnd) then begin
-        // found
-        SetLength(AValue, Len);
-        if Len > 0 then
-          move((LocList+2)^, AValue[0], Len);
-        Result := True;
-        exit;
-      end;
+            if ( PC >= LowBnd ) and ( PC < HighBnd ) then:
+                // found
+                SetLength ( AValue , Len )
+                if Len > 0 then:
+                    move ( ( LocList + 2 ) ^ , AValue [ 0 ] , Len )
+                Result := True
+                exit
 
-      LocList := LocList + 2 + Len;
-    end;
+            LocList := LocList + 2 + Len
 
-    SetLastError(AValueObj, CreateError(fpErrAnyError));
-  end;
-end;
+        SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
 
-function TFpSymbolDwarf.LocationFromAttrData(
-  const AnAttribData: TDwarfAttribData; AValueObj: TFpValueDwarf;
-  var AnAddress: TFpDbgMemLocation; AnInitLocParserData: PInitLocParserData;
-  AnAdjustAddress: Boolean): Boolean;
-var
-  Val: TByteDynArray;
-  LocationParser: TDwarfLocationExpression;
-  AForm: Cardinal;
-begin
-  //debugln(FPDBG_DWARF_VERBOSE, ['TDbgDwarfIdentifier.LocationFromAttrData', ClassName, '  ',Name, '  ', DwarfAttributeToString(ATag)]);
+function TFpSymbolDwarf . LocationFromAttrData ( const AnAttribData : TDwarfAttribData ; AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; AnInitLocParserData : PInitLocParserData ; AnAdjustAddress : Boolean ) : Boolean:
+    var
+        Val : TByteDynArray
+        LocationParser : TDwarfLocationExpression
+        AForm : Cardinal
+    //debugln(FPDBG_DWARF_VERBOSE, ['TDbgDwarfIdentifier.LocationFromAttrData', ClassName, '  ',Name, '  ', DwarfAttributeToString(ATag)]);
 
-  Result := False;
-  AnAddress := InvalidLoc;
+    Result := False
+    AnAddress := InvalidLoc
 
-  AForm :=  AnAttribData.InformationEntry.AttribForm[AnAttribData.Idx];
-  (* DW_FORM_data4, DW_FORM_data8 should only happen with DWARF-3 or before *)
-  if (AForm = DW_FORM_data4) or (AForm = DW_FORM_data8) or (AForm = DW_FORM_sec_offset) then begin
-    // location list
-    DebugLn((FPDBG_DWARF_VERBOSE or FPDBG_DWARF_WARNINGS or DBG_WARNINGS) and
-            (AForm in [DW_FORM_data4, DW_FORM_data8]) and (CompilationUnit.Version > 3),
-            ['Found location-list via DW_FORM_data# for newer DWARF version']);
-    if not LocationExprFromLocationList(AnAttribData, AValueObj, Val) then begin
-      DebugLn(FPDBG_DWARF_VERBOSE, ['LocationFromAttrData: failed to read DW_AT_location from loc-list']);
-      if not IsError(AValueObj.LastError) then
-        SetLastError(AValueObj, CreateError(fpErrAnyError));
-      exit;
-    end;
-  end
-  else begin
+    AForm := AnAttribData . InformationEntry . AttribForm [ AnAttribData . Idx ]
+    (* DW_FORM_data4, DW_FORM_data8 should only happen with DWARF-3 or before *)
+    if ( AForm = DW_FORM_data4 ) or ( AForm = DW_FORM_data8 ) or ( AForm = DW_FORM_sec_offset ) then:
+        // location list
+        DebugLn ( ( FPDBG_DWARF_VERBOSE or FPDBG_DWARF_WARNINGS or DBG_WARNINGS ) and ( AForm in [ DW_FORM_data4 , DW_FORM_data8 ] ) and ( CompilationUnit . Version > 3 ) , [ 'Found location-list via DW_FORM_data# for newer DWARF version' ] )
+        if not LocationExprFromLocationList ( AnAttribData , AValueObj , Val ) then:
+            DebugLn ( FPDBG_DWARF_VERBOSE , [ 'LocationFromAttrData: failed to read DW_AT_location from loc-list' ] )
+            if not IsError ( AValueObj . LastError ) then:
+                SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
+            exit
+    else:
+        //TODO: avoid copying data
+        // DW_AT_data_member_location in members [ block or const]
+        // DW_AT_location [block or reference] todo: const
+        if not InformationEntry . ReadValue ( AnAttribData , Val ) then:
+            DebugLn ( FPDBG_DWARF_VERBOSE , [ 'LocationFromAttrData: failed to read DW_AT_location' ] )
+            SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
+            exit
+
+    if Length ( Val ) = 0 then:
+        DebugLn ( FPDBG_DWARF_VERBOSE , 'LocationFromAttrData: Warning DW_AT_location empty' )
+        SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
+        //exit;
+
+    LocationParser := TDwarfLocationExpression . Create ( @ Val [ 0 ] , Length ( Val ) , CompilationUnit , AValueObj . Context )
+    InitLocationParser ( LocationParser , AnInitLocParserData )
+    LocationParser . Evaluate
+
+    if IsError ( LocationParser . LastError ) then:
+        SetLastError ( AValueObj , LocationParser . LastError )
+
+    AnAddress := LocationParser . ResultData
+    Result := IsValidLoc ( AnAddress )
+    if IsTargetAddr ( AnAddress ) and AnAdjustAddress then:
+        AnAddress . Address := CompilationUnit . MapAddressToNewValue ( AnAddress . Address )
+    debugln ( FPDBG_DWARF_VERBOSE and ( not Result ) , [ 'TDbgDwarfIdentifier.LocationFromAttrDataFAILED' ] )
+    // TODO
+
+    LocationParser . Free
+
+function TFpSymbolDwarf . LocationFromTag ( ATag : Cardinal ; AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; AnInitLocParserData : PInitLocParserData ; ASucessOnMissingTag : Boolean ) : Boolean:
+    var
+        AttrData : TDwarfAttribData
+    //debugln(FPDBG_DWARF_VERBOSE,['TDbgDwarfIdentifier.LocationFromTag', ClassName, '  ',Name, '  ', DwarfAttributeToString(ATag)]);
+
+    Result := False
     //TODO: avoid copying data
     // DW_AT_data_member_location in members [ block or const]
     // DW_AT_location [block or reference] todo: const
-    if not InformationEntry.ReadValue(AnAttribData, Val) then begin
-      DebugLn(FPDBG_DWARF_VERBOSE, ['LocationFromAttrData: failed to read DW_AT_location']);
-      SetLastError(AValueObj, CreateError(fpErrAnyError));
-      exit;
-    end;
-  end;
-
-  if Length(Val) = 0 then begin
-    DebugLn(FPDBG_DWARF_VERBOSE, 'LocationFromAttrData: Warning DW_AT_location empty');
-    SetLastError(AValueObj, CreateError(fpErrAnyError));
-    //exit;
-  end;
-
-  LocationParser := TDwarfLocationExpression.Create(@Val[0], Length(Val), CompilationUnit,
-    AValueObj.Context);
-  InitLocationParser(LocationParser, AnInitLocParserData);
-  LocationParser.Evaluate;
-
-  if IsError(LocationParser.LastError) then
-    SetLastError(AValueObj, LocationParser.LastError);
-
-  AnAddress := LocationParser.ResultData;
-  Result := IsValidLoc(AnAddress);
-  if IsTargetAddr(AnAddress) and  AnAdjustAddress then
-    AnAddress.Address :=CompilationUnit.MapAddressToNewValue(AnAddress.Address);
-  debugln(FPDBG_DWARF_VERBOSE and (not Result), ['TDbgDwarfIdentifier.LocationFromAttrDataFAILED']); // TODO
-
-  LocationParser.Free;
-end;
-
-function TFpSymbolDwarf.LocationFromTag(ATag: Cardinal;
-  AValueObj: TFpValueDwarf; var AnAddress: TFpDbgMemLocation;
-  AnInitLocParserData: PInitLocParserData; ASucessOnMissingTag: Boolean
-  ): Boolean;
-var
-  AttrData: TDwarfAttribData;
-begin
-  //debugln(FPDBG_DWARF_VERBOSE,['TDbgDwarfIdentifier.LocationFromTag', ClassName, '  ',Name, '  ', DwarfAttributeToString(ATag)]);
-
-  Result := False;
-  //TODO: avoid copying data
-  // DW_AT_data_member_location in members [ block or const]
-  // DW_AT_location [block or reference] todo: const
-  if not InformationEntry.GetAttribData(ATag, AttrData) then begin
-    (* if ASucessOnMissingTag = true AND tag does not exist
+    if not InformationEntry . GetAttribData ( ATag , AttrData ) then:
+        (* if ASucessOnMissingTag = true AND tag does not exist
        then AnAddress will NOT be modified
        this can be used for DW_AT_data_member_location, if it does not exist members are on input location
        TODO: review - better use temp var in caller
     *)
-    Result := ASucessOnMissingTag;
-    if not Result then
-      AnAddress := InvalidLoc;
-    if not Result then
-      DebugLn(FPDBG_DWARF_VERBOSE, ['LocationFromTag: failed to read DW_AT_..._location / ASucessOnMissingTag=', dbgs(ASucessOnMissingTag)]);
-    exit;
-  end;
+        Result := ASucessOnMissingTag
+        if not Result then:
+            AnAddress := InvalidLoc
+        if not Result then:
+            DebugLn ( FPDBG_DWARF_VERBOSE , [ 'LocationFromTag: failed to read DW_AT_..._location / ASucessOnMissingTag=' , dbgs ( ASucessOnMissingTag ) ] )
+        exit
 
-  Result := LocationFromAttrData(AttrData, AValueObj, AnAddress, AnInitLocParserData, ATag = DW_AT_location);
-end;
+    Result := LocationFromAttrData ( AttrData , AValueObj , AnAddress , AnInitLocParserData , ATag = DW_AT_location )
 
-function TFpSymbolDwarf.ConstantFromTag(ATag: Cardinal; out
-  AConstData: TByteDynArray; var AnAddress: TFpDbgMemLocation;
-  AnInformationEntry: TDwarfInformationEntry; ASucessOnMissingTag: Boolean
-  ): Boolean;
-var
-  v: QWord;
-  AttrData: TDwarfAttribData;
-begin
-  AConstData := nil;
-  if InformationEntry.GetAttribData(DW_AT_const_value, AttrData) then
-    case InformationEntry.AttribForm[AttrData.Idx] of
-      DW_FORM_string, DW_FORM_strp,
-      DW_FORM_block, DW_FORM_block1, DW_FORM_block2, DW_FORM_block4: begin
-        Result := InformationEntry.ReadValue(AttrData, AConstData, True);
-        if Result then
-          if Length(AConstData) > 0 then
-            AnAddress := SelfLoc(@AConstData[0])
-          else
-            AnAddress := InvalidLoc; // TODO: ???
-      end;
-      DW_FORM_data1, DW_FORM_data2, DW_FORM_data4, DW_FORM_data8, DW_FORM_sdata, DW_FORM_udata: begin
-        Result := InformationEntry.ReadValue(AttrData, v);
-        if Result then
-          AnAddress := ConstLoc(v);
-      end;
-      else
-        Result := False; // ASucessOnMissingTag ?
-    end
-  else
-    Result := ASucessOnMissingTag;
-end;
+function TFpSymbolDwarf . ConstantFromTag ( ATag : Cardinal ; out AConstData : TByteDynArray ; var AnAddress : TFpDbgMemLocation ; AnInformationEntry : TDwarfInformationEntry ; ASucessOnMissingTag : Boolean ) : Boolean:
+    var
+        v : QWord
+        AttrData : TDwarfAttribData
+    AConstData := nil
+    if InformationEntry . GetAttribData ( DW_AT_const_value , AttrData ) then:
+        case InformationEntry . AttribForm [ AttrData . Idx ] of:
+            DW_FORM_string , DW_FORM_strp , DW_FORM_block , DW_FORM_block1 , DW_FORM_block2 , DW_FORM_block4:
+                Result := InformationEntry . ReadValue ( AttrData , AConstData , True )
+                if Result then:
+                    if Length ( AConstData ) > 0 then:
+                        AnAddress := SelfLoc ( @ AConstData [ 0 ] )
+                    else:
+                        AnAddress := InvalidLoc
+                // TODO: ???
+            DW_FORM_data1 , DW_FORM_data2 , DW_FORM_data4 , DW_FORM_data8 , DW_FORM_sdata , DW_FORM_udata:
+                Result := InformationEntry . ReadValue ( AttrData , v )
+                if Result then:
+                    AnAddress := ConstLoc ( v )
+            else:
+                Result := False
+            // ASucessOnMissingTag ?
+    else:
+        Result := ASucessOnMissingTag
 
-function TFpSymbolDwarf.GetDataAddress(AValueObj: TFpValueDwarf;
-  var AnAddress: TFpDbgMemLocation; ATargetType: TFpSymbolDwarfType): Boolean;
-var
-  ti: TFpSymbolDwarfType;
-  AttrData: TDwarfAttribData;
-  t: Int64;
-  dummy: Boolean;
-begin
-Assert(self is TFpSymbolDwarfType);
-  Result := False;
-  if InformationEntry.GetAttribData(DW_AT_allocated, AttrData) then begin
-    if not ConstRefOrExprFromAttrData(AttrData, AValueObj, t) then
-      exit;
-    if t = 0 then begin
-      AnAddress := NilLoc;
-      exit(True);
-    end;
-  end;
+function TFpSymbolDwarf . GetDataAddress ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; ATargetType : TFpSymbolDwarfType ) : Boolean:
+    var
+        ti : TFpSymbolDwarfType
+        AttrData : TDwarfAttribData
+        t : Int64
+        dummy : Boolean
+    Assert ( self is TFpSymbolDwarfType )
+    Result := False
+    if InformationEntry . GetAttribData ( DW_AT_allocated , AttrData ) then:
+        if not ConstRefOrExprFromAttrData ( AttrData , AValueObj , t ) then:
+            exit
+        if t = 0 then:
+            AnAddress := NilLoc
+            exit ( True )
 
-  if InformationEntry.GetAttribData(DW_AT_associated, AttrData) then begin
-    if not ConstRefOrExprFromAttrData(AttrData, AValueObj, t) then
-      exit;
-    if t = 0 then begin
-      AnAddress := NilLoc;
-      exit(True);
-    end;
-  end;
+    if InformationEntry . GetAttribData ( DW_AT_associated , AttrData ) then:
+        if not ConstRefOrExprFromAttrData ( AttrData , AValueObj , t ) then:
+            exit
+        if t = 0 then:
+            AnAddress := NilLoc
+            exit ( True )
 
-  Result := GetDataAddressNext(AValueObj, AnAddress, dummy, ATargetType);
-  if not Result then
-    exit;
+    Result := GetDataAddressNext ( AValueObj , AnAddress , dummy , ATargetType )
+    if not Result then:
+        exit
 
-  ti := GetNextTypeInfoForDataAddress(ATargetType);
-  if ti = nil then
-    exit;
+    ti := GetNextTypeInfoForDataAddress ( ATargetType )
+    if ti = nil then:
+        exit
 
-  Result := ti.GetDataAddress(AValueObj, AnAddress, ATargetType);
-end;
+    Result := ti . GetDataAddress ( AValueObj , AnAddress , ATargetType )
 
-function TFpSymbolDwarf.GetNextTypeInfoForDataAddress(
-  ATargetType: TFpSymbolDwarfType): TFpSymbolDwarfType;
-begin
-  if (ATargetType = nil) or (ATargetType = self) then
+function TFpSymbolDwarf . GetNextTypeInfoForDataAddress ( ATargetType : TFpSymbolDwarfType ) : TFpSymbolDwarfType:
+    if ( ATargetType = nil ) or ( ATargetType = self ) then:
+        Result := nil
+    else:
+        Result := NestedTypeInfo
+
+function TFpSymbolDwarf . GetDataAddressNext ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; out ADoneWork : Boolean ; ATargetType : TFpSymbolDwarfType ) : Boolean:
+    var
+        AttrData : TDwarfAttribData
+        InitLocParserData : TInitLocParserData
+    Result := True
+    ADoneWork := False
+
+    if InformationEntry . GetAttribData ( DW_AT_data_location , AttrData ) then:
+        ADoneWork := True
+        InitLocParserData . ObjectDataAddress := AnAddress
+        InitLocParserData . ObjectDataAddrPush := False
+        Result := LocationFromAttrData ( AttrData , AValueObj , AnAddress , @ InitLocParserData )
+
+function TFpSymbolDwarf . HasAddress : Boolean:
+    Result := False
+
+function TFpSymbolDwarf . GetNestedValue ( AIndex : Int64 ) : TFpValueDwarf:
+    var
+        OuterSym : TFpSymbolDwarfType
+        sym : TFpSymbol
+    sym := GetNestedSymbolEx ( AIndex , OuterSym )
+    if sym <> nil then:
+        assert ( sym is TFpSymbolDwarfData , 'TFpSymbolDwarf.GetNestedValue: sym is TFpSymbolDwarfData' )
+        Result := TFpValueDwarf ( sym . Value )
+        if Result <> nil then:
+            Result . FParentTypeSymbol := OuterSym
+    else:
+        Result := nil
+
+function TFpSymbolDwarf . GetNestedValueByName ( const AIndex : String ) : TFpValueDwarf:
+    var
+        OuterSym : TFpSymbolDwarfType
+        sym : TFpSymbol
+    sym := GetNestedSymbolExByName ( AIndex , OuterSym )
+    // Ignore third-party extensions that are not supported
+    if ( sym <> nil ) and not ( sym is TFpSymbolDwarfThirdPartyExtension ) then:
+        assert ( sym is TFpSymbolDwarfData , 'TFpSymbolDwarf.GetNestedValueByName: sym is TFpSymbolDwarfData' )
+        Result := TFpValueDwarf ( sym . Value )
+        if Result <> nil then:
+            Result . FParentTypeSymbol := OuterSym
+    else:
+        Result := nil
+
+procedure TFpSymbolDwarf . ResetNestedValueBounds:
+    var
+        i : Integer
+        t : TFpSymbol
+    for i := 0 to NestedSymbolCount - 1 do:
+        t := NestedSymbol [ i ]
+        if t is TFpSymbolDwarf then:
+            TFpSymbolDwarf ( t ) . ResetValueBounds
+
+procedure TFpSymbolDwarf . ResetValueBounds:
+    var
+        t : TFpSymbol
+        ti : TFpSymbolDwarfType
+    if HasForwardToSymbol then:
+        t := GetForwardToSymbol
+        if ( t <> FNestedTypeInfo ) and ( t is TFpSymbolDwarf ) then:
+            TFpSymbolDwarf ( t ) . ResetValueBounds
+
+    // TODO: typeinfo vs nestedtypeinfo
+    if FNestedTypeInfo = nil then:
+        exit
+    ti := NestedTypeInfo
+    if ( ti <> nil ) then:
+        ti . ResetValueBounds
+
+function TFpSymbolDwarf . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    assert ( False , 'TFpSymbolDwarf.GetNestedSymbolEx: False not a structuer' )
     Result := nil
-  else
-    Result := NestedTypeInfo;
-end;
+    AnParentTypeSymbol := nil
 
-function TFpSymbolDwarf.GetDataAddressNext(AValueObj: TFpValueDwarf;
-  var AnAddress: TFpDbgMemLocation; out ADoneWork: Boolean;
-  ATargetType: TFpSymbolDwarfType): Boolean;
-var
-  AttrData: TDwarfAttribData;
-  InitLocParserData: TInitLocParserData;
-begin
-  Result := True;
-  ADoneWork := False;
+function TFpSymbolDwarf . GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    assert ( False , 'TFpSymbolDwarf.GetNestedSymbolExByName: False not a structuer' )
+    Result := nil
+    AnParentTypeSymbol := nil
 
-  if InformationEntry.GetAttribData(DW_AT_data_location, AttrData) then begin
-    ADoneWork := True;
-    InitLocParserData.ObjectDataAddress := AnAddress;
-    InitLocParserData.ObjectDataAddrPush := False;
-    Result := LocationFromAttrData(AttrData, AValueObj, AnAddress, @InitLocParserData);
-  end;
-end;
+function TFpSymbolDwarf . GetNestedSymbol ( AIndex : Int64 ) : TFpSymbol:
+    var
+        dummy : TFpSymbolDwarfType
+    Result := GetNestedSymbolEx ( AIndex , dummy )
 
-function TFpSymbolDwarf.HasAddress: Boolean;
-begin
-  Result := False;
-end;
+function TFpSymbolDwarf . GetNestedSymbolByName ( const AIndex : String ) : TFpSymbol:
+    var
+        dummy : TFpSymbolDwarfType
+    Result := GetNestedSymbolExByName ( AIndex , dummy )
 
-function TFpSymbolDwarf.GetNestedValue(AIndex: Int64): TFpValueDwarf;
-var
-  OuterSym: TFpSymbolDwarfType;
-  sym: TFpSymbol;
-begin
-  sym := GetNestedSymbolEx(AIndex, OuterSym);
-  if sym <> nil then begin
-    assert(sym is TFpSymbolDwarfData, 'TFpSymbolDwarf.GetNestedValue: sym is TFpSymbolDwarfData');
-    Result := TFpValueDwarf(sym.Value);
-    if Result <> nil then
-      Result.FParentTypeSymbol := OuterSym;
-  end
-  else
-    Result := nil;
-end;
+procedure TFpSymbolDwarf . Init:
+    //
 
-function TFpSymbolDwarf.GetNestedValueByName(const AIndex: String
-  ): TFpValueDwarf;
-var
-  OuterSym: TFpSymbolDwarfType;
-  sym: TFpSymbol;
-begin
-  sym := GetNestedSymbolExByName(AIndex, OuterSym);
-  // Ignore third-party extensions that are not supported
-  if (sym <> nil) and not (sym is TFpSymbolDwarfThirdPartyExtension) then begin
-    assert(sym is TFpSymbolDwarfData, 'TFpSymbolDwarf.GetNestedValueByName: sym is TFpSymbolDwarfData');
-    Result := TFpValueDwarf(sym.Value);
-    if Result <> nil then
-      Result.FParentTypeSymbol := OuterSym;
-  end
-  else
-    Result := nil;
-end;
+class function TFpSymbolDwarf . CreateSubClass ( const AName : String ; AnInformationEntry : TDwarfInformationEntry ) : TFpSymbolDwarf:
+    var
+        c : TDbgDwarfSymbolBaseClass
+    c := AnInformationEntry . CompUnit . DwarfSymbolClassMap . GetDwarfSymbolClass ( AnInformationEntry . AbbrevTag )
+    Result := TFpSymbolDwarf ( c . Create ( AName , AnInformationEntry ) )
 
-procedure TFpSymbolDwarf.ResetNestedValueBounds;
-var
-  i: Integer;
-  t: TFpSymbol;
-begin
-  for i := 0 to NestedSymbolCount-1 do begin
-    t := NestedSymbol[i];
-    if t is TFpSymbolDwarf then
-      TFpSymbolDwarf(t).ResetValueBounds;
-  end;
-end;
+destructor TFpSymbolDwarf . Destroy:
+    inherited Destroy
+    FNestedTypeInfo . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FNestedTypeInfo , ClassName + '.FNestedTypeInfo' ) {$ENDIF}
 
-procedure TFpSymbolDwarf.ResetValueBounds;
-var
-  t: TFpSymbol;
-  ti: TFpSymbolDwarfType;
-begin
-  if HasForwardToSymbol then begin
-    t := GetForwardToSymbol;
-    if (t <> FNestedTypeInfo) and (t is TFpSymbolDwarf) then
-      TFpSymbolDwarf(t).ResetValueBounds;
-  end;
-
-// TODO: typeinfo vs nestedtypeinfo
-  if FNestedTypeInfo = nil then
-    exit;
-  ti := NestedTypeInfo;
-  if (ti <> nil) then
-    ti.ResetValueBounds;
-end;
-
-function TFpSymbolDwarf.GetNestedSymbolEx(AIndex: Int64; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  assert(False, 'TFpSymbolDwarf.GetNestedSymbolEx: False not a structuer');
-  Result := nil;
-  AnParentTypeSymbol := nil;
-end;
-
-function TFpSymbolDwarf.GetNestedSymbolExByName(const AIndex: String; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  assert(False, 'TFpSymbolDwarf.GetNestedSymbolExByName: False not a structuer');
-  Result := nil;
-  AnParentTypeSymbol := nil;
-end;
-
-function TFpSymbolDwarf.GetNestedSymbol(AIndex: Int64): TFpSymbol;
-var
-  dummy: TFpSymbolDwarfType;
-begin
-  Result := GetNestedSymbolEx(AIndex, dummy);
-end;
-
-function TFpSymbolDwarf.GetNestedSymbolByName(const AIndex: String): TFpSymbol;
-var
-  dummy: TFpSymbolDwarfType;
-begin
-  Result := GetNestedSymbolExByName(AIndex, dummy);
-end;
-
-procedure TFpSymbolDwarf.Init;
-begin
-  //
-end;
-
-class function TFpSymbolDwarf.CreateSubClass(const AName: String;
-  AnInformationEntry: TDwarfInformationEntry): TFpSymbolDwarf;
-var
-  c: TDbgDwarfSymbolBaseClass;
-begin
-  c := AnInformationEntry.CompUnit.DwarfSymbolClassMap.GetDwarfSymbolClass(AnInformationEntry.AbbrevTag);
-  Result := TFpSymbolDwarf(c.Create(AName, AnInformationEntry));
-end;
-
-destructor TFpSymbolDwarf.Destroy;
-begin
-  inherited Destroy;
-  FNestedTypeInfo.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FNestedTypeInfo, ClassName+'.FNestedTypeInfo'){$ENDIF};
-end;
-
-function TFpSymbolDwarf.StartScope: TDbgPtr;
-begin
-  if not InformationEntry.ReadStartScope(Result) then
-    Result := 0;
-end;
+function TFpSymbolDwarf . StartScope : TDbgPtr:
+    if not InformationEntry . ReadStartScope ( Result ) then:
+        Result := 0
 
 { TFpSymbolDwarfData }
 
-function TFpSymbolDwarfData.GetValueAddress(AValueObj: TFpValueDwarf; out
-  AnAddress: TFpDbgMemLocation): Boolean;
-begin
-  Result := False;
-end;
+function TFpSymbolDwarfData . GetValueAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean:
+    Result := False
 
-procedure TFpSymbolDwarfData.KindNeeded;
-var
-  t: TFpSymbol;
-begin
-  t := TypeInfo;
-  if t = nil then
-    inherited KindNeeded
-  else
-    SetKind(t.Kind);
-end;
+procedure TFpSymbolDwarfData . KindNeeded:
+    var
+        t : TFpSymbol
+    t := TypeInfo
+    if t = nil then:
+        inherited KindNeeded
+    else:
+        SetKind ( t . Kind )
 
-procedure TFpSymbolDwarfData.MemberVisibilityNeeded;
-var
-  Val: TDbgSymbolMemberVisibility;
-begin
-  if ReadMemberVisibility(Val) then
-    SetMemberVisibility(Val)
-  else
-  if TypeInfo <> nil then
-    SetMemberVisibility(TypeInfo.MemberVisibility)
-  else
-    inherited MemberVisibilityNeeded;
-end;
+procedure TFpSymbolDwarfData . MemberVisibilityNeeded:
+    var
+        Val : TDbgSymbolMemberVisibility
+    if ReadMemberVisibility ( Val ) then:
+        SetMemberVisibility ( Val )
+    else if TypeInfo <> nil then:
+        SetMemberVisibility ( TypeInfo . MemberVisibility )
+    else:
+        inherited MemberVisibilityNeeded
 
-function TFpSymbolDwarfData.GetNestedSymbolEx(AIndex: Int64; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  AnParentTypeSymbol := TypeInfo;
-  if AnParentTypeSymbol = nil then begin
-    Result := inherited GetNestedSymbolEx(AIndex, AnParentTypeSymbol);
-    exit;
-  end;
+function TFpSymbolDwarfData . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    AnParentTypeSymbol := TypeInfo
+    if AnParentTypeSymbol = nil then:
+        Result := inherited GetNestedSymbolEx ( AIndex , AnParentTypeSymbol )
+        exit
 
-  // while holding result, until refcount added, do not call any function
-  Result := AnParentTypeSymbol.GetNestedSymbolEx(AIndex, AnParentTypeSymbol);
-  assert((Result = nil) or (Result is TFpSymbolDwarfData), 'TFpSymbolDwarfData.GetMember is Value');
-end;
+    // while holding result, until refcount added, do not call any function
+    Result := AnParentTypeSymbol . GetNestedSymbolEx ( AIndex , AnParentTypeSymbol )
+    assert ( ( Result = nil ) or ( Result is TFpSymbolDwarfData ) , 'TFpSymbolDwarfData.GetMember is Value' )
 
-function TFpSymbolDwarfData.GetNestedSymbolExByName(const AIndex: String; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  AnParentTypeSymbol := TypeInfo;
-  if AnParentTypeSymbol = nil then begin
-    Result := inherited GetNestedSymbolExByName(AIndex, AnParentTypeSymbol);
-    exit;
-  end;
+function TFpSymbolDwarfData . GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    AnParentTypeSymbol := TypeInfo
+    if AnParentTypeSymbol = nil then:
+        Result := inherited GetNestedSymbolExByName ( AIndex , AnParentTypeSymbol )
+        exit
 
-  // while holding result, until refcount added, do not call any function
-  Result := AnParentTypeSymbol.GetNestedSymbolExByName(AIndex, AnParentTypeSymbol);
-  assert((Result = nil) or (Result is TFpSymbolDwarfData), 'TFpSymbolDwarfData.GetMember is Value');
-end;
+    // while holding result, until refcount added, do not call any function
+    Result := AnParentTypeSymbol . GetNestedSymbolExByName ( AIndex , AnParentTypeSymbol )
+    assert ( ( Result = nil ) or ( Result is TFpSymbolDwarfData ) , 'TFpSymbolDwarfData.GetMember is Value' )
 
-function TFpSymbolDwarfData.GetNestedSymbolCount: Integer;
-var
-  ti: TFpSymbol;
-begin
-  ti := TypeInfo;
-  if ti <> nil then
-    Result := ti.NestedSymbolCount
-  else
-    Result := inherited GetNestedSymbolCount;
-end;
+function TFpSymbolDwarfData . GetNestedSymbolCount : Integer:
+    var
+        ti : TFpSymbol
+    ti := TypeInfo
+    if ti <> nil then:
+        Result := ti . NestedSymbolCount
+    else:
+        Result := inherited GetNestedSymbolCount
 
-procedure TFpSymbolDwarfData.Init;
-begin
-  inherited Init;
-  SetSymbolType(stValue);
-end;
+procedure TFpSymbolDwarfData . Init:
+    inherited Init
+    SetSymbolType ( stValue )
 
-class function TFpSymbolDwarfData.CreateValueSubClass(const AName: String;
-  AnInformationEntry: TDwarfInformationEntry): TFpSymbolDwarfData;
-var
-  c: TDbgDwarfSymbolBaseClass;
-begin
-  c := AnInformationEntry.CompUnit.DwarfSymbolClassMap.GetDwarfSymbolClass(AnInformationEntry.AbbrevTag);
+class function TFpSymbolDwarfData . CreateValueSubClass ( const AName : String ; AnInformationEntry : TDwarfInformationEntry ) : TFpSymbolDwarfData:
+    var
+        c : TDbgDwarfSymbolBaseClass
+    c := AnInformationEntry . CompUnit . DwarfSymbolClassMap . GetDwarfSymbolClass ( AnInformationEntry . AbbrevTag )
 
-  if c.InheritsFrom(TFpSymbolDwarfData) then
-    Result := TFpSymbolDwarfDataClass(c).Create(AName, AnInformationEntry)
-  else
-    Result := nil;
-end;
+    if c . InheritsFrom ( TFpSymbolDwarfData ) then:
+        Result := TFpSymbolDwarfDataClass ( c ) . Create ( AName , AnInformationEntry )
+    else:
+        Result := nil
 
 { TFpSymbolDwarfDataWithLocation }
 
-function TFpSymbolDwarfDataWithLocation.GetValueObject: TFpValue;
-var
-  ti: TFpSymbol;
-begin
-  Result := nil;
-  ti := TypeInfo;
-  if (ti = nil) or not (ti.SymbolType = stType) then exit;
+function TFpSymbolDwarfDataWithLocation . GetValueObject : TFpValue:
+    var
+        ti : TFpSymbol
+    Result := nil
+    ti := TypeInfo
+    if ( ti = nil ) or not ( ti . SymbolType = stType ) then:
+        exit
 
-  Result := TFpSymbolDwarfType(ti).GetTypedValueObject(False);
-  if Result <> nil then
-    TFpValueDwarf(Result).SetDataSymbol(self);
-end;
+    Result := TFpSymbolDwarfType ( ti ) . GetTypedValueObject ( False )
+    if Result <> nil then:
+        TFpValueDwarf ( Result ) . SetDataSymbol ( self )
 
 { TFpSymbolDwarfType }
 
-procedure TFpSymbolDwarfType.Init;
-begin
-  inherited Init;
-  SetSymbolType(stType);
-end;
+procedure TFpSymbolDwarfType . Init:
+    inherited Init
+    SetSymbolType ( stType )
 
-procedure TFpSymbolDwarfType.MemberVisibilityNeeded;
-var
-  Val: TDbgSymbolMemberVisibility;
-begin
-  if ReadMemberVisibility(Val) then
-    SetMemberVisibility(Val)
-  else
-    inherited MemberVisibilityNeeded;
-end;
+procedure TFpSymbolDwarfType . MemberVisibilityNeeded:
+    var
+        Val : TDbgSymbolMemberVisibility
+    if ReadMemberVisibility ( Val ) then:
+        SetMemberVisibility ( Val )
+    else:
+        inherited MemberVisibilityNeeded
 
-function TFpSymbolDwarfType.DoReadSize(const AValueObj: TFpValue; out
-  ASize: TFpDbgValueSize): Boolean;
-var
-  AttrData: TDwarfAttribData;
-  Bits: Int64;
-begin
-  ASize := ZeroSize;
-  Result := False;
+function TFpSymbolDwarfType . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    var
+        AttrData : TDwarfAttribData
+        Bits : Int64
+    ASize := ZeroSize
+    Result := False
 
-  if InformationEntry.GetAttribData(DW_AT_bit_size, AttrData) then begin
-    Result := ConstRefOrExprFromAttrData(AttrData, AValueObj as TFpValueDwarf, Bits);
-    if not Result then
-      exit;
-    ASize := SizeFromBits(Bits);
-    exit;
-  end;
+    if InformationEntry . GetAttribData ( DW_AT_bit_size , AttrData ) then:
+        Result := ConstRefOrExprFromAttrData ( AttrData , AValueObj as TFpValueDwarf , Bits )
+        if not Result then:
+            exit
+        ASize := SizeFromBits ( Bits )
+        exit
 
-  if InformationEntry.GetAttribData(DW_AT_byte_size, AttrData) then begin
-    Result := ConstRefOrExprFromAttrData(AttrData, AValueObj as TFpValueDwarf, ASize.Size);
-    if not Result then
-      exit;
-  end;
+    if InformationEntry . GetAttribData ( DW_AT_byte_size , AttrData ) then:
+        Result := ConstRefOrExprFromAttrData ( AttrData , AValueObj as TFpValueDwarf , ASize . Size )
+        if not Result then:
+            exit
 
-  // If it does not have a size => No error
-end;
+    // If it does not have a size => No error
 
-function TFpSymbolDwarfType.DoReadStride(AValueObj: TFpValueDwarf; out
-  AStride: TFpDbgValueSize): Boolean;
-var
-  BitStride: Int64;
-  AttrData: TDwarfAttribData;
-begin
-  AStride := ZeroSize;
-  Result := False;
-  if InformationEntry.GetAttribData(DW_AT_bit_stride, AttrData) then begin
-    Result := ConstRefOrExprFromAttrData(AttrData, AValueObj as TFpValueDwarf, BitStride);
-    AStride := SizeFromBits(BitStride);
-    exit;
-  end;
+function TFpSymbolDwarfType . DoReadStride ( AValueObj : TFpValueDwarf ; out AStride : TFpDbgValueSize ) : Boolean:
+    var
+        BitStride : Int64
+        AttrData : TDwarfAttribData
+    AStride := ZeroSize
+    Result := False
+    if InformationEntry . GetAttribData ( DW_AT_bit_stride , AttrData ) then:
+        Result := ConstRefOrExprFromAttrData ( AttrData , AValueObj as TFpValueDwarf , BitStride )
+        AStride := SizeFromBits ( BitStride )
+        exit
 
-  if InformationEntry.GetAttribData(DW_AT_byte_stride, AttrData) then begin
-    Result := ConstRefOrExprFromAttrData(AttrData, AValueObj as TFpValueDwarf, AStride.Size);
-    exit;
-  end;
-end;
+    if InformationEntry . GetAttribData ( DW_AT_byte_stride , AttrData ) then:
+        Result := ConstRefOrExprFromAttrData ( AttrData , AValueObj as TFpValueDwarf , AStride . Size )
+        exit
 
-function TFpSymbolDwarfType.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-  Result := TFpValueDwarfUnknown.Create(AnOuterType);
-end;
+function TFpSymbolDwarfType . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    Result := TFpValueDwarfUnknown . Create ( AnOuterType )
 
-function TFpSymbolDwarfType.ReadStride(AValueObj: TFpValueDwarf; out
-  AStride: TFpDbgValueSize): Boolean;
-begin
-  Result := DoReadStride(AValueObj, AStride);
-end;
+function TFpSymbolDwarfType . ReadStride ( AValueObj : TFpValueDwarf ; out AStride : TFpDbgValueSize ) : Boolean:
+    Result := DoReadStride ( AValueObj , AStride )
 
-class function TFpSymbolDwarfType.CreateTypeSubClass(const AName: String;
-  AnInformationEntry: TDwarfInformationEntry): TFpSymbolDwarfType;
-var
-  c: TDbgDwarfSymbolBaseClass;
-begin
-  c := AnInformationEntry.CompUnit.DwarfSymbolClassMap.GetDwarfSymbolClass(AnInformationEntry.AbbrevTag);
+class function TFpSymbolDwarfType . CreateTypeSubClass ( const AName : String ; AnInformationEntry : TDwarfInformationEntry ) : TFpSymbolDwarfType:
+    var
+        c : TDbgDwarfSymbolBaseClass
+    c := AnInformationEntry . CompUnit . DwarfSymbolClassMap . GetDwarfSymbolClass ( AnInformationEntry . AbbrevTag )
 
-  if c.InheritsFrom(TFpSymbolDwarfType) then
-    Result := TFpSymbolDwarfTypeClass(c).Create(AName, AnInformationEntry)
-  else
-    Result := nil;
-end;
+    if c . InheritsFrom ( TFpSymbolDwarfType ) then:
+        Result := TFpSymbolDwarfTypeClass ( c ) . Create ( AName , AnInformationEntry )
+    else:
+        Result := nil
 
-function TFpSymbolDwarfType.TypeCastValue(AValue: TFpValue): TFpValue;
-begin
-  Result := GetTypedValueObject(True);
-  If Result = nil then
-    exit;
-  assert(Result is TFpValueDwarf);
-  if not TFpValueDwarf(Result).SetTypeCastInfo(AValue) then
-    ReleaseRefAndNil(Result);
-end;
+function TFpSymbolDwarfType . TypeCastValue ( AValue : TFpValue ) : TFpValue:
+    Result := GetTypedValueObject ( True )
+    If Result = nil then:
+        exit
+    assert ( Result is TFpValueDwarf )
+    if not TFpValueDwarf ( Result ) . SetTypeCastInfo ( AValue ) then:
+        ReleaseRefAndNil ( Result )
 
 { TDbgDwarfBaseTypeIdentifier }
 
-procedure TFpSymbolDwarfTypeBasic.KindNeeded;
-var
-  Encoding: Integer;
-begin
-  if not InformationEntry.ReadValue(DW_AT_encoding, Encoding) then begin
-    DebugLn(FPDBG_DWARF_WARNINGS, ['TFpSymbolDwarfTypeBasic.KindNeeded: Failed reading encoding for ', DwarfTagToString(InformationEntry.AbbrevTag)]);
-    inherited KindNeeded;
-    exit;
-  end;
+procedure TFpSymbolDwarfTypeBasic . KindNeeded:
+    var
+        Encoding : Integer
+    if not InformationEntry . ReadValue ( DW_AT_encoding , Encoding ) then:
+        DebugLn ( FPDBG_DWARF_WARNINGS , [ 'TFpSymbolDwarfTypeBasic.KindNeeded: Failed reading encoding for ' , DwarfTagToString ( InformationEntry . AbbrevTag ) ] )
+        inherited KindNeeded
+        exit
 
-  case Encoding of
-    DW_ATE_address :      SetKind(skPointer);
-    DW_ATE_boolean:       SetKind(skBoolean);
-    //DW_ATE_complex_float:
-    DW_ATE_float:         SetKind(skFloat);
-    DW_ATE_signed:        SetKind(skInteger);
-    DW_ATE_signed_char:   SetKind(skChar);
-    DW_ATE_unsigned:      SetKind(skCardinal);
-    DW_ATE_unsigned_char: SetKind(skChar);
-    DW_ATE_numeric_string:SetKind(skChar); // temporary for widestring
-    else
-      begin
-        DebugLn(FPDBG_DWARF_WARNINGS, ['TFpSymbolDwarfTypeBasic.KindNeeded: Unknown encoding ', DwarfBaseTypeEncodingToString(Encoding), ' for ', DwarfTagToString(InformationEntry.AbbrevTag)]);
-        inherited KindNeeded;
-      end;
-  end;
-end;
+    case Encoding of:
+        DW_ATE_address:
+            SetKind ( skPointer )
+        DW_ATE_boolean:
+            SetKind ( skBoolean )
+        //DW_ATE_complex_float:
+        DW_ATE_float:
+            SetKind ( skFloat )
+        DW_ATE_signed:
+            SetKind ( skInteger )
+        DW_ATE_signed_char:
+            SetKind ( skChar )
+        DW_ATE_unsigned:
+            SetKind ( skCardinal )
+        DW_ATE_unsigned_char:
+            SetKind ( skChar )
+        DW_ATE_numeric_string:
+            SetKind ( skChar )
+        // temporary for widestring
+        else:
+            DebugLn ( FPDBG_DWARF_WARNINGS , [ 'TFpSymbolDwarfTypeBasic.KindNeeded: Unknown encoding ' , DwarfBaseTypeEncodingToString ( Encoding ) , ' for ' , DwarfTagToString ( InformationEntry . AbbrevTag ) ] )
+            inherited KindNeeded
 
-procedure TFpSymbolDwarfTypeBasic.TypeInfoNeeded;
-begin
-  SetTypeInfo(nil);
-end;
+procedure TFpSymbolDwarfTypeBasic . TypeInfoNeeded:
+    SetTypeInfo ( nil )
 
-function TFpSymbolDwarfTypeBasic.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-  case Kind of
-    skPointer:  Result := TFpValueDwarfPointer.Create(AnOuterType);
-    skInteger:  Result := TFpValueDwarfInteger.Create(AnOuterType);
-    skCardinal: Result := TFpValueDwarfCardinal.Create(AnOuterType);
-    skBoolean:  Result := TFpValueDwarfBoolean.Create(AnOuterType);
-    skChar:     Result := TFpValueDwarfChar.Create(AnOuterType);
-    skFloat:    Result := TFpValueDwarfFloat.Create(AnOuterType);
-  end;
-end;
+function TFpSymbolDwarfTypeBasic . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    case Kind of:
+        skPointer:
+            Result := TFpValueDwarfPointer . Create ( AnOuterType )
+        skInteger:
+            Result := TFpValueDwarfInteger . Create ( AnOuterType )
+        skCardinal:
+            Result := TFpValueDwarfCardinal . Create ( AnOuterType )
+        skBoolean:
+            Result := TFpValueDwarfBoolean . Create ( AnOuterType )
+        skChar:
+            Result := TFpValueDwarfChar . Create ( AnOuterType )
+        skFloat:
+            Result := TFpValueDwarfFloat . Create ( AnOuterType )
 
-function TFpSymbolDwarfTypeBasic.GetValueBounds(AValueObj: TFpValue; out
-  ALowBound, AHighBound: Int64): Boolean;
-begin
-  Result := GetValueLowBound(AValueObj, ALowBound); // TODO: ond GetValueHighBound() // but all callers must check result;
-  if not GetValueHighBound(AValueObj, AHighBound) then
-    Result := False;
-end;
+function TFpSymbolDwarfTypeBasic . GetValueBounds ( AValueObj : TFpValue ; out ALowBound , AHighBound : Int64 ) : Boolean:
+    Result := GetValueLowBound ( AValueObj , ALowBound )
+    // TODO: ond GetValueHighBound() // but all callers must check result;
+    if not GetValueHighBound ( AValueObj , AHighBound ) then:
+        Result := False
 
-function TFpSymbolDwarfTypeBasic.GetValueLowBound(AValueObj: TFpValue; out
-  ALowBound: Int64): Boolean;
-var
-  Size: TFpDbgValueSize;
-begin
-  Result := AValueObj.GetSize(Size);
-  if not Result then
-    exit;
-  case Kind of
-    skInteger:  ALowBound := -(int64( high(int64) shr (64 - Min(Size.Size, 8) * 8)))-1;
-    skCardinal: ALowBound := 0;
-    else
-      Result := False;
-  end;
-end;
+function TFpSymbolDwarfTypeBasic . GetValueLowBound ( AValueObj : TFpValue ; out ALowBound : Int64 ) : Boolean:
+    var
+        Size : TFpDbgValueSize
+    Result := AValueObj . GetSize ( Size )
+    if not Result then:
+        exit
+    case Kind of:
+        skInteger:
+            ALowBound := - ( int64 ( high ( int64 ) shr ( 64 - Min ( Size . Size , 8 ) * 8 ) ) ) - 1
+        skCardinal:
+            ALowBound := 0
+        else:
+            Result := False
 
-function TFpSymbolDwarfTypeBasic.GetValueHighBound(AValueObj: TFpValue; out
-  AHighBound: Int64): Boolean;
-var
-  Size: TFpDbgValueSize;
-begin
-  Result := AValueObj.GetSize(Size);
-  if not Result then
-    exit;
-  case Kind of
-    skInteger:  AHighBound := int64( high(int64) shr (64 - Min(Size.Size, 8) * 8));
-    skCardinal: AHighBound := int64( high(qword) shr (64 - Min(Size.Size, 8) * 8));
-    else
-      Result := False;
-  end;
-end;
+function TFpSymbolDwarfTypeBasic . GetValueHighBound ( AValueObj : TFpValue ; out AHighBound : Int64 ) : Boolean:
+    var
+        Size : TFpDbgValueSize
+    Result := AValueObj . GetSize ( Size )
+    if not Result then:
+        exit
+    case Kind of:
+        skInteger:
+            AHighBound := int64 ( high ( int64 ) shr ( 64 - Min ( Size . Size , 8 ) * 8 ) )
+        skCardinal:
+            AHighBound := int64 ( high ( qword ) shr ( 64 - Min ( Size . Size , 8 ) * 8 ) )
+        else:
+            Result := False
 
 { TFpSymbolDwarfTypeModifierBase }
 
-function TFpSymbolDwarfTypeModifierBase.GetNestedSymbolEx(AIndex: Int64; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-var
-  p: TFpSymbol;
-begin
-  p := GetForwardToSymbol;
-  if p <> nil then
-    Result := TFpSymbolDwarfType(p).GetNestedSymbolEx(AIndex, AnParentTypeSymbol)
-  else
-    Result := nil;  //  Result := inherited GetMember(AIndex);
-end;
+function TFpSymbolDwarfTypeModifierBase . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    var
+        p : TFpSymbol
+    p := GetForwardToSymbol
+    if p <> nil then:
+        Result := TFpSymbolDwarfType ( p ) . GetNestedSymbolEx ( AIndex , AnParentTypeSymbol )
+    else:
+        Result := nil
+    //  Result := inherited GetMember(AIndex);
 
-function TFpSymbolDwarfTypeModifierBase.GetNestedSymbolExByName(
-  const AIndex: String; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-var
-  p: TFpSymbol;
-begin
-  p := GetForwardToSymbol;
-  if p <> nil then
-    Result := TFpSymbolDwarfType(p).GetNestedSymbolExByName(AIndex, AnParentTypeSymbol)
-  else
-    Result := nil;  //  Result := inherited GetMember(AIndex);
-end;
+function TFpSymbolDwarfTypeModifierBase . GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    var
+        p : TFpSymbol
+    p := GetForwardToSymbol
+    if p <> nil then:
+        Result := TFpSymbolDwarfType ( p ) . GetNestedSymbolExByName ( AIndex , AnParentTypeSymbol )
+    else:
+        Result := nil
+    //  Result := inherited GetMember(AIndex);
 
-function TFpSymbolDwarfTypeModifierBase.GetNestedSymbol(AIndex: Int64): TFpSymbol;
-var
-  p: TFpSymbol;
-begin
-  p := GetForwardToSymbol;
-  if p <> nil then
-    Result := p.NestedSymbol[AIndex]
-  else
-    Result := nil;  //  Result := inherited GetMember(AIndex);
-end;
+function TFpSymbolDwarfTypeModifierBase . GetNestedSymbol ( AIndex : Int64 ) : TFpSymbol:
+    var
+        p : TFpSymbol
+    p := GetForwardToSymbol
+    if p <> nil then:
+        Result := p . NestedSymbol [ AIndex ]
+    else:
+        Result := nil
+    //  Result := inherited GetMember(AIndex);
 
-function TFpSymbolDwarfTypeModifierBase.GetNestedSymbolByName(
-  const AIndex: String): TFpSymbol;
-var
-  p: TFpSymbol;
-begin
-  p := GetForwardToSymbol;
-  if p <> nil then
-    Result := p.NestedSymbolByName[AIndex]
-  else
-    Result := nil;  //  Result := inherited GetMemberByName(AIndex);
-end;
+function TFpSymbolDwarfTypeModifierBase . GetNestedSymbolByName ( const AIndex : String ) : TFpSymbol:
+    var
+        p : TFpSymbol
+    p := GetForwardToSymbol
+    if p <> nil then:
+        Result := p . NestedSymbolByName [ AIndex ]
+    else:
+        Result := nil
+    //  Result := inherited GetMemberByName(AIndex);
 
 { TFpSymbolDwarfTypeModifier }
 
-function TFpSymbolDwarfTypeModifier.GetInternalTypeInfo: TFpSymbol;
-begin
-  Result := NestedTypeInfo.InternalTypeInfo;
-  if Result = nil then
-    Result := inherited GetInternalTypeInfo;
-end;
+function TFpSymbolDwarfTypeModifier . GetInternalTypeInfo : TFpSymbol:
+    Result := NestedTypeInfo . InternalTypeInfo
+    if Result = nil then:
+        Result := inherited GetInternalTypeInfo
 
-procedure TFpSymbolDwarfTypeModifier.TypeInfoNeeded;
-var
-  p: TFpSymbolDwarfType;
-begin
-  p := NestedTypeInfo;
-  if p <> nil then
-    SetTypeInfo(p.TypeInfo)
-  else
-    SetTypeInfo(nil);
-end;
+procedure TFpSymbolDwarfTypeModifier . TypeInfoNeeded:
+    var
+        p : TFpSymbolDwarfType
+    p := NestedTypeInfo
+    if p <> nil then:
+        SetTypeInfo ( p . TypeInfo )
+    else:
+        SetTypeInfo ( nil )
 
-procedure TFpSymbolDwarfTypeModifier.ForwardToSymbolNeeded;
-begin
-  SetForwardToSymbol(NestedTypeInfo);
-end;
+procedure TFpSymbolDwarfTypeModifier . ForwardToSymbolNeeded:
+    SetForwardToSymbol ( NestedTypeInfo )
 
-function TFpSymbolDwarfTypeModifier.DoReadSize(const AValueObj: TFpValue; out
-  ASize: TFpDbgValueSize): Boolean;
-begin
-  Result := inherited DoForwardReadSize(AValueObj, ASize);
-end;
+function TFpSymbolDwarfTypeModifier . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    Result := inherited DoForwardReadSize ( AValueObj , ASize )
 
-function TFpSymbolDwarfTypeModifier.DoReadStride(AValueObj: TFpValueDwarf; out
-  AStride: TFpDbgValueSize): Boolean;
-var
-  p: TFpSymbol;
-begin
-  p := GetForwardToSymbol;
-  if p <> nil then
-    Result := TFpSymbolDwarfType(p).DoReadStride(AValueObj, AStride)
-  else
-    Result := inherited DoReadStride(AValueObj, AStride);
-end;
+function TFpSymbolDwarfTypeModifier . DoReadStride ( AValueObj : TFpValueDwarf ; out AStride : TFpDbgValueSize ) : Boolean:
+    var
+        p : TFpSymbol
+    p := GetForwardToSymbol
+    if p <> nil then:
+        Result := TFpSymbolDwarfType ( p ) . DoReadStride ( AValueObj , AStride )
+    else:
+        Result := inherited DoReadStride ( AValueObj , AStride )
 
-function TFpSymbolDwarfTypeModifier.GetNextTypeInfoForDataAddress(
-  ATargetType: TFpSymbolDwarfType): TFpSymbolDwarfType;
-begin
-  if (ATargetType = self) then
-    Result := nil
-  else
-    Result := NestedTypeInfo;
-end;
+function TFpSymbolDwarfTypeModifier . GetNextTypeInfoForDataAddress ( ATargetType : TFpSymbolDwarfType ) : TFpSymbolDwarfType:
+    if ( ATargetType = self ) then:
+        Result := nil
+    else:
+        Result := NestedTypeInfo
 
-function TFpSymbolDwarfTypeModifier.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-var
-  ti: TFpSymbolDwarfType;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-  ti := NestedTypeInfo;
-  if ti <> nil then
-    Result := ti.GetTypedValueObject(ATypeCast, AnOuterType)
-  else
-    Result := inherited;
-end;
+function TFpSymbolDwarfTypeModifier . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    var
+        ti : TFpSymbolDwarfType
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    ti := NestedTypeInfo
+    if ti <> nil then:
+        Result := ti . GetTypedValueObject ( ATypeCast , AnOuterType )
+    else:
+        Result := inherited
 
 { TFpSymbolDwarfTypeRef }
 
-function TFpSymbolDwarfTypeRef.GetFlags: TDbgSymbolFlags;
-begin
-  Result := (inherited GetFlags) + [sfInternalRef];
-end;
+function TFpSymbolDwarfTypeRef . GetFlags : TDbgSymbolFlags:
+    Result := ( inherited GetFlags ) + [ sfInternalRef ]
 
-function TFpSymbolDwarfTypeRef.GetDataAddressNext(AValueObj: TFpValueDwarf;
-  var AnAddress: TFpDbgMemLocation; out ADoneWork: Boolean;
-  ATargetType: TFpSymbolDwarfType): Boolean;
-begin
-  Result := inherited GetDataAddressNext(AValueObj, AnAddress, ADoneWork, ATargetType);
-  if (not Result) or ADoneWork then
-    exit;
+function TFpSymbolDwarfTypeRef . GetDataAddressNext ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; out ADoneWork : Boolean ; ATargetType : TFpSymbolDwarfType ) : Boolean:
+    Result := inherited GetDataAddressNext ( AValueObj , AnAddress , ADoneWork , ATargetType )
+    if ( not Result ) or ADoneWork then:
+        exit
 
-  Result := AValueObj.MemManager <> nil;
-  if not Result then begin
-    SetLastError(AValueObj, CreateError(fpErrAnyError));
-    exit;
-  end;
-  AnAddress := AValueObj.Context.ReadAddress(AnAddress, SizeVal(CompilationUnit.AddressSize));
-  Result := IsValidLoc(AnAddress);
+    Result := AValueObj . MemManager <> nil
+    if not Result then:
+        SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
+        exit
+    AnAddress := AValueObj . Context . ReadAddress ( AnAddress , SizeVal ( CompilationUnit . AddressSize ) )
+    Result := IsValidLoc ( AnAddress )
 
-  if (not Result) and
-     IsError(AValueObj.Context.LastMemError)
-  then
-    SetLastError(AValueObj, AValueObj.Context.LastMemError);
-  // Todo: other error
-end;
+    if ( not Result ) and IsError ( AValueObj . Context . LastMemError ) then:
+        SetLastError ( AValueObj , AValueObj . Context . LastMemError )
+    // Todo: other error
 
 { TFpSymbolDwarfTypeSubRange }
 
-procedure TFpSymbolDwarfTypeSubRange.InitEnumIdx;
-var
-  t: TFpSymbolDwarfType;
-  i: Integer;
-  h, l: Int64;
-begin
-  if FEnumIdxValid then
-    exit;
-  FEnumIdxValid := True;
+procedure TFpSymbolDwarfTypeSubRange . InitEnumIdx:
+    var
+        t : TFpSymbolDwarfType
+        i : Integer
+        h , l : Int64
+    if FEnumIdxValid then:
+        exit
+    FEnumIdxValid := True
 
-  t := NestedTypeInfo;
-  i := t.NestedSymbolCount - 1;
-  GetValueBounds(nil, l, h);
+    t := NestedTypeInfo
+    i := t . NestedSymbolCount - 1
+    GetValueBounds ( nil , l , h )
 
-  while (i >= 0) and (t.NestedSymbol[i].OrdinalValue > h) do
-    dec(i);
-  FHighEnumIdx := i;
+    while ( i >= 0 ) and ( t . NestedSymbol [ i ] . OrdinalValue > h ) do:
+        dec ( i )
+    FHighEnumIdx := i
 
-  while (i >= 0) and (t.NestedSymbol[i].OrdinalValue >= l) do
-    dec(i);
-  FLowEnumIdx := i + 1;
-end;
+    while ( i >= 0 ) and ( t . NestedSymbol [ i ] . OrdinalValue >= l ) do:
+        dec ( i )
+    FLowEnumIdx := i + 1
 
-function TFpSymbolDwarfTypeSubRange.DoGetNestedTypeInfo: TFpSymbolDwarfType;
-begin
-  Result := inherited DoGetNestedTypeInfo;
-  if Result <> nil then
-    exit;
+function TFpSymbolDwarfTypeSubRange . DoGetNestedTypeInfo : TFpSymbolDwarfType:
+    Result := inherited DoGetNestedTypeInfo
+    if Result <> nil then:
+        exit
 
-  if FLowBoundState = rfValue then
-    Result := FLowBoundSymbol.TypeInfo as TFpSymbolDwarfType
-  else
-  if FHighBoundState = rfValue then
-    Result := FHighBoundSymbol.TypeInfo as TFpSymbolDwarfType
-  else
-  if FCountState = rfValue then
-    Result := FCountSymbol.TypeInfo as TFpSymbolDwarfType;
-end;
+    if FLowBoundState = rfValue then:
+        Result := FLowBoundSymbol . TypeInfo as TFpSymbolDwarfType
+    else if FHighBoundState = rfValue then:
+        Result := FHighBoundSymbol . TypeInfo as TFpSymbolDwarfType
+    else if FCountState = rfValue then:
+        Result := FCountSymbol . TypeInfo as TFpSymbolDwarfType
 
-procedure TFpSymbolDwarfTypeSubRange.ForwardToSymbolNeeded;
-begin
-  SetForwardToSymbol(NestedTypeInfo);
-end;
+procedure TFpSymbolDwarfTypeSubRange . ForwardToSymbolNeeded:
+    SetForwardToSymbol ( NestedTypeInfo )
 
-procedure TFpSymbolDwarfTypeSubRange.TypeInfoNeeded;
-var
-  p: TFpSymbolDwarfType;
-begin
-  p := NestedTypeInfo;
-  if p <> nil then
-    SetTypeInfo(p.TypeInfo)
-  else
-    SetTypeInfo(nil);
-end;
+procedure TFpSymbolDwarfTypeSubRange . TypeInfoNeeded:
+    var
+        p : TFpSymbolDwarfType
+    p := NestedTypeInfo
+    if p <> nil then:
+        SetTypeInfo ( p . TypeInfo )
+    else:
+        SetTypeInfo ( nil )
 
-procedure TFpSymbolDwarfTypeSubRange.NameNeeded;
-var
-  AName: String;
-begin
-  if InformationEntry.ReadName(AName) then
-    SetName(AName)
-  else
-    SetName('');
-end;
+procedure TFpSymbolDwarfTypeSubRange . NameNeeded:
+    var
+        AName : String
+    if InformationEntry . ReadName ( AName ) then:
+        SetName ( AName )
+    else:
+        SetName ( '' )
 
-procedure TFpSymbolDwarfTypeSubRange.KindNeeded;
-var
-  t: TFpSymbol;
-begin
-// TODO: limit to ordinal types
-  t := NestedTypeInfo;
-  if t = nil then begin
-    SetKind(skInteger);
-  end
-  else
-    SetKind(t.Kind);
-end;
+procedure TFpSymbolDwarfTypeSubRange . KindNeeded:
+    var
+        t : TFpSymbol
+    // TODO: limit to ordinal types
+    t := NestedTypeInfo
+    if t = nil then:
+        SetKind ( skInteger )
+    else:
+        SetKind ( t . Kind )
 
-function TFpSymbolDwarfTypeSubRange.DoReadSize(const AValueObj: TFpValue; out
-  ASize: TFpDbgValueSize): Boolean;
-var
-  t: TFpSymbolDwarfType;
-begin
-  Result := inherited DoReadSize(AValueObj, ASize);
-  if Result or HasError(AValueObj) then
-    exit;
+function TFpSymbolDwarfTypeSubRange . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    var
+        t : TFpSymbolDwarfType
+    Result := inherited DoReadSize ( AValueObj , ASize )
+    if Result or HasError ( AValueObj ) then:
+        exit
 
-  t := NestedTypeInfo;
-  if t = nil then begin
-    Result := False;
-    exit;
-  end;
+    t := NestedTypeInfo
+    if t = nil then:
+        Result := False
+        exit
 
-  Result := t.ReadSize(AValueObj, ASize);
-end;
+    Result := t . ReadSize ( AValueObj , ASize )
 
-function TFpSymbolDwarfTypeSubRange.GetNestedSymbolEx(AIndex: Int64; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  if Kind = skEnum then begin
-    if not FEnumIdxValid then
-      InitEnumIdx;
-    Result := TFpSymbolDwarfType(NestedTypeInfo).GetNestedSymbolEx(AIndex - FLowEnumIdx, AnParentTypeSymbol);
-  end
-  else
-    Result := inherited GetNestedSymbolEx(AIndex, AnParentTypeSymbol);
-end;
+function TFpSymbolDwarfTypeSubRange . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    if Kind = skEnum then:
+        if not FEnumIdxValid then:
+            InitEnumIdx
+        Result := TFpSymbolDwarfType ( NestedTypeInfo ) . GetNestedSymbolEx ( AIndex - FLowEnumIdx , AnParentTypeSymbol )
+    else:
+        Result := inherited GetNestedSymbolEx ( AIndex , AnParentTypeSymbol )
 
-function TFpSymbolDwarfTypeSubRange.GetNestedSymbolCount: Integer;
-begin
-  if Kind = skEnum then begin
-    if not FEnumIdxValid then
-      InitEnumIdx;
-    Result := FHighEnumIdx - FLowEnumIdx + 1;
-  end
-  else
-    Result := inherited GetNestedSymbolCount;
-end;
+function TFpSymbolDwarfTypeSubRange . GetNestedSymbolCount : Integer:
+    if Kind = skEnum then:
+        if not FEnumIdxValid then:
+            InitEnumIdx
+        Result := FHighEnumIdx - FLowEnumIdx + 1
+    else:
+        Result := inherited GetNestedSymbolCount
 
-function TFpSymbolDwarfTypeSubRange.GetFlags: TDbgSymbolFlags;
-begin
-  Result := (inherited GetFlags) + [sfSubRange];
-end;
+function TFpSymbolDwarfTypeSubRange . GetFlags : TDbgSymbolFlags:
+    Result := ( inherited GetFlags ) + [ sfSubRange ]
 
-procedure TFpSymbolDwarfTypeSubRange.ResetValueBounds;
-begin
-  inherited ResetValueBounds;
-  // TODO: keep rfConst? If they were read from DWARF definitions then they will be the same
-  FLowBoundState := rfNotRead;
-  FHighBoundState := rfNotRead;
-  FCountState := rfNotRead;
-end;
+procedure TFpSymbolDwarfTypeSubRange . ResetValueBounds:
+    inherited ResetValueBounds
+    // TODO: keep rfConst? If they were read from DWARF definitions then they will be the same
+    FLowBoundState := rfNotRead
+    FHighBoundState := rfNotRead
+    FCountState := rfNotRead
 
-destructor TFpSymbolDwarfTypeSubRange.Destroy;
-begin
-  FLowBoundSymbol.ReleaseReference;
-  FHighBoundSymbol.ReleaseReference;
-  FCountSymbol.ReleaseReference;
-  inherited Destroy;
-end;
+destructor TFpSymbolDwarfTypeSubRange . Destroy:
+    FLowBoundSymbol . ReleaseReference
+    FHighBoundSymbol . ReleaseReference
+    FCountSymbol . ReleaseReference
+    inherited Destroy
 
-function TFpSymbolDwarfTypeSubRange.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-var
-  ti: TFpSymbolDwarfType;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-  ti := NestedTypeInfo;
-  if ti <> nil then
-    Result := ti.GetTypedValueObject(ATypeCast, AnOuterType)
-  else
-    Result := inherited;
-end;
+function TFpSymbolDwarfTypeSubRange . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    var
+        ti : TFpSymbolDwarfType
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    ti := NestedTypeInfo
+    if ti <> nil then:
+        Result := ti . GetTypedValueObject ( ATypeCast , AnOuterType )
+    else:
+        Result := inherited
 
-function TFpSymbolDwarfTypeSubRange.GetValueBounds(AValueObj: TFpValue; out
-  ALowBound, AHighBound: Int64): Boolean;
-begin
-  Result := GetValueLowBound(AValueObj, ALowBound); // TODO: ond GetValueHighBound() // but all callers must check result;
-  if not GetValueHighBound(AValueObj, AHighBound) then
-    Result := False;
-end;
+function TFpSymbolDwarfTypeSubRange . GetValueBounds ( AValueObj : TFpValue ; out ALowBound , AHighBound : Int64 ) : Boolean:
+    Result := GetValueLowBound ( AValueObj , ALowBound )
+    // TODO: ond GetValueHighBound() // but all callers must check result;
+    if not GetValueHighBound ( AValueObj , AHighBound ) then:
+        Result := False
 
-function TFpSymbolDwarfTypeSubRange.GetValueLowBound(AValueObj: TFpValue;
-  out ALowBound: Int64): Boolean;
-var
-  AttrData: TDwarfAttribData;
-  t: Int64;
-begin
-  assert((AValueObj = nil) or (AValueObj is TFpValueDwarf), 'TFpSymbolDwarfTypeSubRange.GetValueLowBound: AValueObj is TFpValueDwarf(');
-  if FLowBoundState = rfNotRead then begin
-    if InformationEntry.GetAttribData(DW_AT_lower_bound, AttrData) then begin
-      ConstRefOrExprFromAttrData(AttrData, TFpValueDwarf(AValueObj), t, @FLowBoundState, @FLowBoundSymbol);
-      FLowBoundConst := t;
-    end
-    else begin
-      FLowBoundState := rfConst;
-      case CompilationUnit.LanguageId of
-        DW_LANG_Ada83, DW_LANG_Cobol74, DW_LANG_Cobol85,
-        DW_LANG_Fortran77, DW_LANG_Fortran90, DW_LANG_Pascal83,
-        DW_LANG_Modula2, DW_LANG_Ada95, DW_LANG_Fortran95,
-        DW_LANG_PLI:
-          FLowBoundConst := 1;
-        else
-          FLowBoundConst := 0;
-      end;
-    end;
-  end;
+function TFpSymbolDwarfTypeSubRange . GetValueLowBound ( AValueObj : TFpValue ; out ALowBound : Int64 ) : Boolean:
+    var
+        AttrData : TDwarfAttribData
+        t : Int64
+    assert ( ( AValueObj = nil ) or ( AValueObj is TFpValueDwarf ) , 'TFpSymbolDwarfTypeSubRange.GetValueLowBound: AValueObj is TFpValueDwarf(' )
+    if FLowBoundState = rfNotRead then:
+        if InformationEntry . GetAttribData ( DW_AT_lower_bound , AttrData ) then:
+            ConstRefOrExprFromAttrData ( AttrData , TFpValueDwarf ( AValueObj ) , t , @ FLowBoundState , @ FLowBoundSymbol )
+            FLowBoundConst := t
+        else:
+            FLowBoundState := rfConst
+            case CompilationUnit . LanguageId of:
+                DW_LANG_Ada83 , DW_LANG_Cobol74 , DW_LANG_Cobol85 , DW_LANG_Fortran77 , DW_LANG_Fortran90 , DW_LANG_Pascal83 , DW_LANG_Modula2 , DW_LANG_Ada95 , DW_LANG_Fortran95 , DW_LANG_PLI:
+                    FLowBoundConst := 1
+                else:
+                    FLowBoundConst := 0
 
-  Result := FLowBoundState in [rfConst, rfValue, rfExpression];
-  ALowBound := FLowBoundConst;
-end;
+    Result := FLowBoundState in [ rfConst , rfValue , rfExpression ]
+    ALowBound := FLowBoundConst
 
-function TFpSymbolDwarfTypeSubRange.GetValueHighBound(AValueObj: TFpValue;
-  out AHighBound: Int64): Boolean;
-var
-  AttrData: TDwarfAttribData;
-  t: int64;
-begin
-  assert((AValueObj = nil) or (AValueObj is TFpValueDwarf), 'TFpSymbolDwarfTypeSubRange.GetValueHighBound: AValueObj is TFpValueDwarf(');
-  if FHighBoundState = rfNotRead then begin
-    if InformationEntry.GetAttribData(DW_AT_upper_bound, AttrData) then
-      ConstRefOrExprFromAttrData(AttrData, TFpValueDwarf(AValueObj), t, @FHighBoundState, @FHighBoundSymbol)
-    else
-      FHighBoundState := rfNotFound;
-    FHighBoundConst := t;
-  end;
+function TFpSymbolDwarfTypeSubRange . GetValueHighBound ( AValueObj : TFpValue ; out AHighBound : Int64 ) : Boolean:
+    var
+        AttrData : TDwarfAttribData
+        t : int64
+    assert ( ( AValueObj = nil ) or ( AValueObj is TFpValueDwarf ) , 'TFpSymbolDwarfTypeSubRange.GetValueHighBound: AValueObj is TFpValueDwarf(' )
+    if FHighBoundState = rfNotRead then:
+        if InformationEntry . GetAttribData ( DW_AT_upper_bound , AttrData ) then:
+            ConstRefOrExprFromAttrData ( AttrData , TFpValueDwarf ( AValueObj ) , t , @ FHighBoundState , @ FHighBoundSymbol )
+        else:
+            FHighBoundState := rfNotFound
+        FHighBoundConst := t
 
-  Result := FHighBoundState in [rfConst, rfValue, rfExpression];
-  AHighBound := FHighBoundConst;
+    Result := FHighBoundState in [ rfConst , rfValue , rfExpression ]
+    AHighBound := FHighBoundConst
 
-  if FHighBoundState = rfNotFound then begin
-    Result := GetValueLowBound(AValueObj, AHighBound);
-    if Result then begin
-      if FCountState = rfNotRead then begin
-        if InformationEntry.GetAttribData(DW_AT_upper_bound, AttrData) then
-          ConstRefOrExprFromAttrData(AttrData, TFpValueDwarf(AValueObj), t, @FCountState, @FCountSymbol)
-        else
-          FCountState := rfNotFound;
-        FCountConst := t;
-      end;
+    if FHighBoundState = rfNotFound then:
+        Result := GetValueLowBound ( AValueObj , AHighBound )
+        if Result then:
+            if FCountState = rfNotRead then:
+                if InformationEntry . GetAttribData ( DW_AT_upper_bound , AttrData ) then:
+                    ConstRefOrExprFromAttrData ( AttrData , TFpValueDwarf ( AValueObj ) , t , @ FCountState , @ FCountSymbol )
+                else:
+                    FCountState := rfNotFound
+                FCountConst := t
 
-      Result := FCountState in [rfConst, rfValue, rfExpression];
-      {$PUSH}{$R-}{$Q-}
-      AHighBound := AHighBound + FCountConst;
-      {$POP}
-    end;
-  end;
-end;
+            Result := FCountState in [ rfConst , rfValue , rfExpression ]
+            {$PUSH}
+            {$R-}
+            {$Q-}
+            AHighBound := AHighBound + FCountConst
+            {$POP}
 
-procedure TFpSymbolDwarfTypeSubRange.Init;
-begin
-  FLowBoundState := rfNotRead;
-  FHighBoundState := rfNotRead;
-  FCountState := rfNotRead;
-  inherited Init;
-end;
+procedure TFpSymbolDwarfTypeSubRange . Init:
+    FLowBoundState := rfNotRead
+    FHighBoundState := rfNotRead
+    FCountState := rfNotRead
+    inherited Init
 
 { TFpSymbolDwarfTypePointer }
 
-procedure TFpSymbolDwarfTypePointer.KindNeeded;
-begin
-  SetKind(skPointer);
-end;
+procedure TFpSymbolDwarfTypePointer . KindNeeded:
+    SetKind ( skPointer )
 
-function TFpSymbolDwarfTypePointer.DoReadSize(const AValueObj: TFpValue; out
-  ASize: TFpDbgValueSize): Boolean;
-begin
-  ASize := ZeroSize;
-  ASize.Size := CompilationUnit.AddressSize;
-  Result := True;
-end;
+function TFpSymbolDwarfTypePointer . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    ASize := ZeroSize
+    ASize . Size := CompilationUnit . AddressSize
+    Result := True
 
-function TFpSymbolDwarfTypePointer.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-  Result := TFpValueDwarfPointer.Create(AnOuterType);
-end;
+function TFpSymbolDwarfTypePointer . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    Result := TFpValueDwarfPointer . Create ( AnOuterType )
 
 { TFpSymbolDwarfTypeSubroutine }
 
-procedure TFpSymbolDwarfTypeSubroutine.CreateMembers;
-var
-  Info: TDwarfInformationEntry;
-  Info2: TDwarfInformationEntry;
-begin
-  if FProcMembers <> nil then
-    exit;
-  FProcMembers := TRefCntObjList.Create;
-  Info := InformationEntry.Clone;
-  Info.GoChild;
+procedure TFpSymbolDwarfTypeSubroutine . CreateMembers:
+    var
+        Info : TDwarfInformationEntry
+        Info2 : TDwarfInformationEntry
+    if FProcMembers <> nil then:
+        exit
+    FProcMembers := TRefCntObjList . Create
+    Info := InformationEntry . Clone
+    Info . GoChild
 
-  while Info.HasValidScope do begin
-    if ((Info.AbbrevTag = DW_TAG_formal_parameter) or (Info.AbbrevTag = DW_TAG_variable)) //and
-       //not(Info.IsArtificial)
-    then begin
-      Info2 := Info.Clone;
-      FProcMembers.Add(Info2);
-      Info2.ReleaseReference;
-    end;
-    Info.GoNext;
-  end;
+    while Info . HasValidScope do:
+        //and
+        //not(Info.IsArtificial)
+        if ( ( Info . AbbrevTag = DW_TAG_formal_parameter ) or ( Info . AbbrevTag = DW_TAG_variable ) ) then:
+            Info2 := Info . Clone
+            FProcMembers . Add ( Info2 )
+            Info2 . ReleaseReference
+        Info . GoNext
 
-  Info.ReleaseReference;
-end;
+    Info . ReleaseReference
 
-function TFpSymbolDwarfTypeSubroutine.GetNestedSymbolEx(AIndex: Int64; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  CreateMembers;
-  AnParentTypeSymbol := Self;
-  FLastMember.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FLastMember, 'TFpSymbolDwarfDataProc.FLastMember'){$ENDIF};
-  FLastMember := TFpSymbolDwarf.CreateSubClass('', TDwarfInformationEntry(FProcMembers[AIndex]));
-  {$IFDEF WITH_REFCOUNT_DEBUG}FLastMember.DbgRenameReference(@FLastMember, 'TFpSymbolDwarfDataProc.FLastMember');{$ENDIF}
-  Result := FLastMember;
-end;
+function TFpSymbolDwarfTypeSubroutine . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    CreateMembers
+    AnParentTypeSymbol := Self
+    FLastMember . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FLastMember , 'TFpSymbolDwarfDataProc.FLastMember' ) {$ENDIF}
+    FLastMember := TFpSymbolDwarf . CreateSubClass ( '' , TDwarfInformationEntry ( FProcMembers [ AIndex ] ) )
+    {$IFDEF WITH_REFCOUNT_DEBUG}
+    FLastMember . DbgRenameReference ( @ FLastMember , 'TFpSymbolDwarfDataProc.FLastMember' )
+    {$ENDIF}
+    Result := FLastMember
 
-function TFpSymbolDwarfTypeSubroutine.GetNestedSymbolExByName(const AIndex: String;
-  out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-var
-  Info: TDwarfInformationEntry;
-  s: String;
-  i: Integer;
-begin
-  CreateMembers;
-  AnParentTypeSymbol := Self;
-  FLastMember.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FLastMember, 'TFpSymbolDwarfDataProc.FLastMember'){$ENDIF};
-  FLastMember := nil;
-  for i := 0 to FProcMembers.Count - 1 do begin
-    Info := TDwarfInformationEntry(FProcMembers[i]);
-    if Info.ReadName(s) and (CompareText(s, AIndex) = 0) then begin
-      FLastMember := TFpSymbolDwarf.CreateSubClass('', Info);
-      {$IFDEF WITH_REFCOUNT_DEBUG}FLastMember.DbgRenameReference(@FLastMember, 'TFpSymbolDwarfDataProc.FLastMember');{$ENDIF}
-      break;
-    end;
-  end;
-  Result := FLastMember;
-end;
+function TFpSymbolDwarfTypeSubroutine . GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    var
+        Info : TDwarfInformationEntry
+        s : String
+        i : Integer
+    CreateMembers
+    AnParentTypeSymbol := Self
+    FLastMember . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FLastMember , 'TFpSymbolDwarfDataProc.FLastMember' ) {$ENDIF}
+    FLastMember := nil
+    for i := 0 to FProcMembers . Count - 1 do:
+        Info := TDwarfInformationEntry ( FProcMembers [ i ] )
+        if Info . ReadName ( s ) and ( CompareText ( s , AIndex ) = 0 ) then:
+            FLastMember := TFpSymbolDwarf . CreateSubClass ( '' , Info )
+            {$IFDEF WITH_REFCOUNT_DEBUG}
+            FLastMember . DbgRenameReference ( @ FLastMember , 'TFpSymbolDwarfDataProc.FLastMember' )
+            {$ENDIF}
+            break
+    Result := FLastMember
 
-function TFpSymbolDwarfTypeSubroutine.GetNestedSymbolCount: Integer;
-begin
-  CreateMembers;
-  Result := FProcMembers.Count;
-end;
+function TFpSymbolDwarfTypeSubroutine . GetNestedSymbolCount : Integer:
+    CreateMembers
+    Result := FProcMembers . Count
 
-function TFpSymbolDwarfTypeSubroutine.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-  Result := TFpValueDwarfSubroutine.Create(AnOuterType);
-end;
+function TFpSymbolDwarfTypeSubroutine . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    Result := TFpValueDwarfSubroutine . Create ( AnOuterType )
 
-function TFpSymbolDwarfTypeSubroutine.GetDataAddressNext(
-  AValueObj: TFpValueDwarf; var AnAddress: TFpDbgMemLocation; out
-  ADoneWork: Boolean; ATargetType: TFpSymbolDwarfType): Boolean;
-begin
-  Result := inherited GetDataAddressNext(AValueObj, AnAddress, ADoneWork, ATargetType);
-  if (not Result) or ADoneWork then
-    exit;
+function TFpSymbolDwarfTypeSubroutine . GetDataAddressNext ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; out ADoneWork : Boolean ; ATargetType : TFpSymbolDwarfType ) : Boolean:
+    Result := inherited GetDataAddressNext ( AValueObj , AnAddress , ADoneWork , ATargetType )
+    if ( not Result ) or ADoneWork then:
+        exit
 
-  Result := AValueObj.MemManager <> nil;
-  if not Result then begin
-    SetLastError(AValueObj, CreateError(fpErrAnyError));
-    exit;
-  end;
-  AnAddress := AValueObj.Context.ReadAddress(AnAddress, SizeVal(CompilationUnit.AddressSize));
-  Result := IsValidLoc(AnAddress);
+    Result := AValueObj . MemManager <> nil
+    if not Result then:
+        SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
+        exit
+    AnAddress := AValueObj . Context . ReadAddress ( AnAddress , SizeVal ( CompilationUnit . AddressSize ) )
+    Result := IsValidLoc ( AnAddress )
 
-  if not Result then
-    if IsError(AValueObj.Context.LastMemError) then
-      SetLastError(AValueObj, AValueObj.Context.LastMemError);
-  // Todo: other error
-end;
+    if not Result then:
+        if IsError ( AValueObj . Context . LastMemError ) then:
+            SetLastError ( AValueObj , AValueObj . Context . LastMemError )
+    // Todo: other error
 
-procedure TFpSymbolDwarfTypeSubroutine.KindNeeded;
-begin
-  if TypeInfo <> nil then
-    SetKind(skFunctionRef)
-  else
-    SetKind(skProcedureRef);
-end;
+procedure TFpSymbolDwarfTypeSubroutine . KindNeeded:
+    if TypeInfo <> nil then:
+        SetKind ( skFunctionRef )
+    else:
+        SetKind ( skProcedureRef )
 
-function TFpSymbolDwarfTypeSubroutine.DoReadSize(const AValueObj: TFpValue; out
-  ASize: TFpDbgValueSize): Boolean;
-begin
-  ASize := ZeroSize;
-  ASize.Size := CompilationUnit.AddressSize;
-  Result := True;
-end;
+function TFpSymbolDwarfTypeSubroutine . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    ASize := ZeroSize
+    ASize . Size := CompilationUnit . AddressSize
+    Result := True
 
-function TFpSymbolDwarfTypeSubroutine.GetDataAddress(AValueObj: TFpValueDwarf;
-  var AnAddress: TFpDbgMemLocation; ATargetType: TFpSymbolDwarfType): Boolean;
-begin
-  Result := inherited GetDataAddress(AValueObj, AnAddress, ATargetType);
-  AnAddress := AValueObj.Context.MemModel.UpdateLocationToCodeAddress(AnAddress);
-end;
+function TFpSymbolDwarfTypeSubroutine . GetDataAddress ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; ATargetType : TFpSymbolDwarfType ) : Boolean:
+    Result := inherited GetDataAddress ( AValueObj , AnAddress , ATargetType )
+    AnAddress := AValueObj . Context . MemModel . UpdateLocationToCodeAddress ( AnAddress )
 
-destructor TFpSymbolDwarfTypeSubroutine.Destroy;
-begin
-  FreeAndNil(FProcMembers);
-  FLastMember.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FLastMember, 'TFpSymbolDwarfDataProc.FLastMember'){$ENDIF};
-  inherited Destroy;
-end;
+destructor TFpSymbolDwarfTypeSubroutine . Destroy:
+    FreeAndNil ( FProcMembers )
+    FLastMember . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FLastMember , 'TFpSymbolDwarfDataProc.FLastMember' ) {$ENDIF}
+    inherited Destroy
 
-procedure TFpSymbolDwarfTypeSubroutine.ResetValueBounds;
-begin
-  if FProcMembers <> nil then
-    ResetNestedValueBounds;
-  inherited ResetValueBounds;
-end;
+procedure TFpSymbolDwarfTypeSubroutine . ResetValueBounds:
+    if FProcMembers <> nil then:
+        ResetNestedValueBounds
+    inherited ResetValueBounds
 
 { TDbgDwarfIdentifierEnumElement }
 
-function TFpSymbolDwarfDataEnumMember.ReadCardinalValue(out AValue: QWord): Boolean;
-begin
-  AValue := FCardinalValue;
-  Result := FHasCardinalValue;
-  if FCardinalValueRead then
-    exit;
+function TFpSymbolDwarfDataEnumMember . ReadCardinalValue ( out AValue : QWord ) : Boolean:
+    AValue := FCardinalValue
+    Result := FHasCardinalValue
+    if FCardinalValueRead then:
+        exit
 
-  FCardinalValueRead := True;
-  FHasCardinalValue := InformationEntry.ReadValue(DW_AT_const_value, FCardinalValue);
-  AValue := FCardinalValue;
-  Result := FHasCardinalValue;
-end;
+    FCardinalValueRead := True
+    FHasCardinalValue := InformationEntry . ReadValue ( DW_AT_const_value , FCardinalValue )
+    AValue := FCardinalValue
+    Result := FHasCardinalValue
 
-procedure TFpSymbolDwarfDataEnumMember.ReadOrdinalValue;
-  function GetSignInfo: TFpDwarfSignInfo;
-  var
-    ParentInfo: TDwarfInformationEntry;
-    ParentSym: TFpSymbolDwarf;
-  begin
-    Result := FSigned;
-    if FSigned <> sgnUnknown then
-      exit;
-    ParentInfo := InformationEntry.Clone;
-    ParentInfo.GoParent;
-    ParentSym := TFpSymbolDwarf.CreateSubClass('', ParentInfo);
-    ParentInfo.ReleaseReference;
-    if ParentSym is TFpSymbolDwarfTypeEnum then
-      TFpSymbolDwarfTypeEnum(ParentSym).FNstSymForSigned := Self; // don't create a new member
+procedure TFpSymbolDwarfDataEnumMember . ReadOrdinalValue:
+    function GetSignInfo : TFpDwarfSignInfo:
+        var
+            ParentInfo : TDwarfInformationEntry
+            ParentSym : TFpSymbolDwarf
+        Result := FSigned
+        if FSigned <> sgnUnknown then:
+            exit
+        ParentInfo := InformationEntry . Clone
+        ParentInfo . GoParent
+        ParentSym := TFpSymbolDwarf . CreateSubClass ( '' , ParentInfo )
+        ParentInfo . ReleaseReference
+        if ParentSym is TFpSymbolDwarfTypeEnum then:
+            TFpSymbolDwarfTypeEnum ( ParentSym ) . FNstSymForSigned := Self
+        // don't create a new member
 
-    Result := ParentSym.GetSignInfo;
-    FSigned := Result;
+        Result := ParentSym . GetSignInfo
+        FSigned := Result
 
-    ParentSym.ReleaseReference;
-  end;
-var
-  AttrData: TDwarfAttribData;
-begin
-  if FOrdinalValueRead then
-    exit;
+        ParentSym . ReleaseReference
+    var
+        AttrData : TDwarfAttribData
+    if FOrdinalValueRead then:
+        exit
 
-  FOrdinalValueRead := True;
-  FHasOrdinalValue := ReadCardinalValue(QWord(FOrdinalValue));
+    FOrdinalValueRead := True
+    FHasOrdinalValue := ReadCardinalValue ( QWord ( FOrdinalValue ) )
 
-  if FHasOrdinalValue and
-     InformationEntry.GetAttribData(DW_AT_const_value, AttrData) and
-     (AttrData.InformationEntry <> nil)
-  then begin
-    case AttrData.InformationEntry.AttribForm[AttrData.Idx] of
-      DW_FORM_data1: if GetSignInfo in [sgnUnknown, sgnNotAvail, sgnSigned] then
-        FOrdinalValue := SignExtend(QWord(FOrdinalValue), SizeVal(1));
-      DW_FORM_data2: if GetSignInfo in [sgnUnknown, sgnNotAvail, sgnSigned] then
-        FOrdinalValue := SignExtend(QWord(FOrdinalValue), SizeVal(2));
-      DW_FORM_data4: if GetSignInfo in [sgnUnknown, sgnNotAvail, sgnSigned] then
-        FOrdinalValue := SignExtend(QWord(FOrdinalValue), SizeVal(4));
-    end;
-  end;
-end;
+    if FHasOrdinalValue and InformationEntry . GetAttribData ( DW_AT_const_value , AttrData ) and ( AttrData . InformationEntry <> nil ) then:
+        case AttrData . InformationEntry . AttribForm [ AttrData . Idx ] of:
+            DW_FORM_data1:
+                if GetSignInfo in [ sgnUnknown , sgnNotAvail , sgnSigned ] then:
+                    FOrdinalValue := SignExtend ( QWord ( FOrdinalValue ) , SizeVal ( 1 ) )
+            DW_FORM_data2:
+                if GetSignInfo in [ sgnUnknown , sgnNotAvail , sgnSigned ] then:
+                    FOrdinalValue := SignExtend ( QWord ( FOrdinalValue ) , SizeVal ( 2 ) )
+            DW_FORM_data4:
+                if GetSignInfo in [ sgnUnknown , sgnNotAvail , sgnSigned ] then:
+                    FOrdinalValue := SignExtend ( QWord ( FOrdinalValue ) , SizeVal ( 4 ) )
 
-procedure TFpSymbolDwarfDataEnumMember.KindNeeded;
-begin
-  SetKind(skEnumValue);
-end;
+procedure TFpSymbolDwarfDataEnumMember . KindNeeded:
+    SetKind ( skEnumValue )
 
-function TFpSymbolDwarfDataEnumMember.GetHasOrdinalValue: Boolean;
-begin
-  ReadOrdinalValue;
-  Result := FHasOrdinalValue;
-end;
+function TFpSymbolDwarfDataEnumMember . GetHasOrdinalValue : Boolean:
+    ReadOrdinalValue
+    Result := FHasOrdinalValue
 
-function TFpSymbolDwarfDataEnumMember.GetOrdinalValue: Int64;
-begin
-  ReadOrdinalValue;
-  Result := FOrdinalValue;
-end;
+function TFpSymbolDwarfDataEnumMember . GetOrdinalValue : Int64:
+    ReadOrdinalValue
+    Result := FOrdinalValue
 
-procedure TFpSymbolDwarfDataEnumMember.Init;
-begin
-  FOrdinalValueRead := False;
-  inherited Init;
-end;
+procedure TFpSymbolDwarfDataEnumMember . Init:
+    FOrdinalValueRead := False
+    inherited Init
 
-function TFpSymbolDwarfDataEnumMember.GetValueObject: TFpValue;
-begin
-  Result := TFpValueDwarfEnumMember.Create(Self);
-  TFpValueDwarf(Result).SetDataSymbol(self);
-end;
+function TFpSymbolDwarfDataEnumMember . GetValueObject : TFpValue:
+    Result := TFpValueDwarfEnumMember . Create ( Self )
+    TFpValueDwarf ( Result ) . SetDataSymbol ( self )
 
 { TFpSymbolDwarfTypeEnum }
 
-procedure TFpSymbolDwarfTypeEnum.CreateMembers;
-var
-  Info, Info2: TDwarfInformationEntry;
-  sym: TFpSymbolDwarf;
-begin
-  if FMembers <> nil then
-    exit;
-  FMembers := TRefCntObjList.Create;
-  Info := InformationEntry.FirstChild;
-  if Info = nil then exit;
+procedure TFpSymbolDwarfTypeEnum . CreateMembers:
+    var
+        Info , Info2 : TDwarfInformationEntry
+        sym : TFpSymbolDwarf
+    if FMembers <> nil then:
+        exit
+    FMembers := TRefCntObjList . Create
+    Info := InformationEntry . FirstChild
+    if Info = nil then:
+        exit
 
-  while Info.HasValidScope do begin
-    if (Info.AbbrevTag = DW_TAG_enumerator) then begin
-      Info2 := Info.Clone;
-      sym := TFpSymbolDwarf.CreateSubClass('', Info2);
-      if sym is TFpSymbolDwarfDataEnumMember then
-        TFpSymbolDwarfDataEnumMember(sym).FSigned := FSigned;
-      FMembers.Add(sym);
-      sym.ReleaseReference;
-      Info2.ReleaseReference;
-    end;
-    Info.GoNext;
-  end;
+    while Info . HasValidScope do:
+        if ( Info . AbbrevTag = DW_TAG_enumerator ) then:
+            Info2 := Info . Clone
+            sym := TFpSymbolDwarf . CreateSubClass ( '' , Info2 )
+            if sym is TFpSymbolDwarfDataEnumMember then:
+                TFpSymbolDwarfDataEnumMember ( sym ) . FSigned := FSigned
+            FMembers . Add ( sym )
+            sym . ReleaseReference
+            Info2 . ReleaseReference
+        Info . GoNext
 
-  Info.ReleaseReference;
-end;
+    Info . ReleaseReference
 
-function TFpSymbolDwarfTypeEnum.GetSignInfo: TFpDwarfSignInfo;
-var
-  NstType: TFpSymbolDwarfType;
-  InfoEntry: TDwarfInformationEntry;
-  AttrData: TDwarfAttribData;
-  NstSym: TFpSymbolDwarf;
-  Sz: TFpDbgValueSize;
-  MaybeUnsigned: Boolean;
-  Encoding, i, c: Integer;
-  NstVal, SgnMask: QWord;
-  sym: TFpSymbol;
-begin
-  Result := FSigned;
-  if FSigned <> sgnUnknown then
-    exit;
+function TFpSymbolDwarfTypeEnum . GetSignInfo : TFpDwarfSignInfo:
+    var
+        NstType : TFpSymbolDwarfType
+        InfoEntry : TDwarfInformationEntry
+        AttrData : TDwarfAttribData
+        NstSym : TFpSymbolDwarf
+        Sz : TFpDbgValueSize
+        MaybeUnsigned : Boolean
+        Encoding , i , c : Integer
+        NstVal , SgnMask : QWord
+        sym : TFpSymbol
+    Result := FSigned
+    if FSigned <> sgnUnknown then:
+        exit
 
-  try
-    FSigned := sgnNotAvail;
-    NstType := NestedTypeInfo;
-    if NstType <> nil then begin
-      case NstType.Kind of
-        skInteger:  FSigned := sgnSigned;
-        skCardinal: FSigned := sgnUnsigned;
-      end;
-      Result := FSigned;
-      if FSigned <> sgnNotAvail then
-        exit;
-    end;
+    try:
+        FSigned := sgnNotAvail
+        NstType := NestedTypeInfo
+        if NstType <> nil then:
+            case NstType . Kind of:
+                skInteger:
+                    FSigned := sgnSigned
+                skCardinal:
+                    FSigned := sgnUnsigned
+            Result := FSigned
+            if FSigned <> sgnNotAvail then:
+                exit
 
-    // GCC writes DW_AT_encoding - even thought it is not allowed here
-    if InformationEntry.ReadValue(DW_AT_encoding, Encoding) then begin
-      debugln(FPDBG_DWARF_VERBOSE, ['TFpSymbolDwarfTypeEnum.InitSigned found DW_AT_encoding']);
-      case Encoding of
-        DW_ATE_signed,   DW_ATE_signed_char:   FSigned := sgnSigned;
-        DW_ATE_unsigned, DW_ATE_unsigned_char: FSigned := sgnUnsigned;
-      end;
-      Result := FSigned;
-      if FSigned <> sgnNotAvail then
-        exit;
-    end;
+        // GCC writes DW_AT_encoding - even thought it is not allowed here
+        if InformationEntry . ReadValue ( DW_AT_encoding , Encoding ) then:
+            debugln ( FPDBG_DWARF_VERBOSE , [ 'TFpSymbolDwarfTypeEnum.InitSigned found DW_AT_encoding' ] )
+            case Encoding of:
+                DW_ATE_signed , DW_ATE_signed_char:
+                    FSigned := sgnSigned
+                DW_ATE_unsigned , DW_ATE_unsigned_char:
+                    FSigned := sgnUnsigned
+            Result := FSigned
+            if FSigned <> sgnNotAvail then:
+                exit
 
-    // Guess from member data
-    if (FNstSymForSigned <> nil) then begin
-      InfoEntry := FNstSymForSigned.InformationEntry;
-      if (InfoEntry <> nil) and
-         InfoEntry.GetAttribData(DW_AT_const_value, AttrData) and
-         (AttrData.InformationEntry <> nil)
-      then begin
-        case AttrData.InformationEntry.AttribForm[AttrData.Idx] of
-          DW_FORM_sdata: FSigned := sgnSigned; // may be unsigned (llvm), but the enum-member will not sign extend it
-          DW_FORM_udata: FSigned := sgnUnsigned;
-        end;
-      end;
-      Result := FSigned;
-      if FSigned <> sgnNotAvail then
-        exit;
-    end;
-
-    if (FNstSymForSigned <> nil) or (NestedSymbolCount > 0) then begin
-      if ReadSize(nil, Sz) and (not IsZeroSize(Sz)) then begin
-        MaybeUnsigned := True;
-        SgnMask := SignMask(Sz);
-        c := 0;
-        if FNstSymForSigned = nil then
-          c := NestedSymbolCount - 1;
-        for i := 0 to c do begin
-          NstSym := FNstSymForSigned;
-          if NstSym = nil then
-            NstSym := TFpSymbolDwarf(NestedSymbol[i]);
-          if (NstSym <> nil) then begin
-            InfoEntry := NstSym.InformationEntry;
-            if (InfoEntry <> nil) and
-               InfoEntry.GetAttribData(DW_AT_const_value, AttrData) and
-               (AttrData.InformationEntry <> nil)
-            then begin
-              case AttrData.InformationEntry.AttribForm[AttrData.Idx] of
-                DW_FORM_sdata: begin
-                    if TFpSymbolDwarfDataEnumMember(NstSym).ReadCardinalValue(NstVal) then begin
-                      if Int64(NstVal) < 0 then
+        // Guess from member data
+        if ( FNstSymForSigned <> nil ) then:
+            InfoEntry := FNstSymForSigned . InformationEntry
+            if ( InfoEntry <> nil ) and InfoEntry . GetAttribData ( DW_AT_const_value , AttrData ) and ( AttrData . InformationEntry <> nil ) then:
+                case AttrData . InformationEntry . AttribForm [ AttrData . Idx ] of:
+                    DW_FORM_sdata:
                         FSigned := sgnSigned
-                      else
-                      if (NstVal and SgnMask) <> 0 then
-                        FSigned := sgnUnsigned;  // positive value that was not sign extended
-                    end;
-                  end;
-                DW_FORM_udata: FSigned := sgnUnsigned;
-                // If the form is bigger than the size, then use the lead as sign info
-                DW_FORM_data2:
-                  if (SizeToFullBytes(Sz) < 2) then begin
-                    if (NstSym is TFpSymbolDwarfDataEnumMember) and
-                       TFpSymbolDwarfDataEnumMember(NstSym).ReadCardinalValue(NstVal) and
-                       (NstVal and QWord($8000) <> 0)
-                    then
-                      FSigned := sgnSigned;
-                  end
-                  else
-                    MaybeUnsigned := False;
-                DW_FORM_data4:
-                  if (SizeToFullBytes(Sz) < 4) then begin
-                    if (NstSym is TFpSymbolDwarfDataEnumMember) and
-                       TFpSymbolDwarfDataEnumMember(NstSym).ReadCardinalValue(NstVal) and
-                       (NstVal and QWord($80000000) <> 0)
-                    then
-                      FSigned := sgnSigned;
-                  end
-                  else
-                    MaybeUnsigned := False;
-                DW_FORM_data8:
-                  if (SizeToFullBytes(Sz) < 8) then begin
-                    if (NstSym is TFpSymbolDwarfDataEnumMember) and
-                       TFpSymbolDwarfDataEnumMember(NstSym).ReadCardinalValue(NstVal) and
-                       (NstVal and QWord($8000000000000000) <> 0)
-                    then
-                      FSigned := sgnSigned;
-                  end
-                  else
-                    MaybeUnsigned := False;
-                otherwise begin
-                    MaybeUnsigned := False;
-                    break;
-                  end;
-              end;
-            end;
-          end;
+                    // may be unsigned (llvm), but the enum-member will not sign extend it
+                    DW_FORM_udata:
+                        FSigned := sgnUnsigned
+            Result := FSigned
+            if FSigned <> sgnNotAvail then:
+                exit
 
-          Result := FSigned;
-          if FSigned <> sgnNotAvail then
-            exit;
-          if (not MaybeUnsigned) then
-            break;
-        end;
-      end;
-      if MaybeUnsigned and (FSigned = sgnNotAvail) then begin
-        FSigned := sgnUnsigned;
-        Result := FSigned;
-      end;
-    end;
-  finally
-    if (FMembers <> nil) and (FNstSymForSigned = nil) then begin
-      for i := 0 to FMembers.Count - 1 do begin
-        sym := TFpSymbol(FMembers[i]);
-        if sym is TFpSymbolDwarfDataEnumMember then
-          TFpSymbolDwarfDataEnumMember(sym).FSigned := FSigned;
-      end;
-    end;
-  end;
-end;
+        if ( FNstSymForSigned <> nil ) or ( NestedSymbolCount > 0 ) then:
+            if ReadSize ( nil , Sz ) and ( not IsZeroSize ( Sz ) ) then:
+                MaybeUnsigned := True
+                SgnMask := SignMask ( Sz )
+                c := 0
+                if FNstSymForSigned = nil then:
+                    c := NestedSymbolCount - 1
+                for i := 0 to c do:
+                    NstSym := FNstSymForSigned
+                    if NstSym = nil then:
+                        NstSym := TFpSymbolDwarf ( NestedSymbol [ i ] )
+                    if ( NstSym <> nil ) then:
+                        InfoEntry := NstSym . InformationEntry
+                        if ( InfoEntry <> nil ) and InfoEntry . GetAttribData ( DW_AT_const_value , AttrData ) and ( AttrData . InformationEntry <> nil ) then:
+                            case AttrData . InformationEntry . AttribForm [ AttrData . Idx ] of:
+                                DW_FORM_sdata:
+                                    if TFpSymbolDwarfDataEnumMember ( NstSym ) . ReadCardinalValue ( NstVal ) then:
+                                        if Int64 ( NstVal ) < 0 then:
+                                            FSigned := sgnSigned
+                                        else if ( NstVal and SgnMask ) <> 0 then:
+                                            FSigned := sgnUnsigned
+                                        // positive value that was not sign extended
+                                DW_FORM_udata:
+                                    FSigned := sgnUnsigned
+                                // If the form is bigger than the size, then use the lead as sign info
+                                DW_FORM_data2:
+                                    if ( SizeToFullBytes ( Sz ) < 2 ) then:
+                                        if ( NstSym is TFpSymbolDwarfDataEnumMember ) and TFpSymbolDwarfDataEnumMember ( NstSym ) . ReadCardinalValue ( NstVal ) and ( NstVal and QWord ( $8000 ) <> 0 ) then:
+                                            FSigned := sgnSigned
+                                    else:
+                                        MaybeUnsigned := False
+                                DW_FORM_data4:
+                                    if ( SizeToFullBytes ( Sz ) < 4 ) then:
+                                        if ( NstSym is TFpSymbolDwarfDataEnumMember ) and TFpSymbolDwarfDataEnumMember ( NstSym ) . ReadCardinalValue ( NstVal ) and ( NstVal and QWord ( $80000000 ) <> 0 ) then:
+                                            FSigned := sgnSigned
+                                    else:
+                                        MaybeUnsigned := False
+                                DW_FORM_data8:
+                                    if ( SizeToFullBytes ( Sz ) < 8 ) then:
+                                        if ( NstSym is TFpSymbolDwarfDataEnumMember ) and TFpSymbolDwarfDataEnumMember ( NstSym ) . ReadCardinalValue ( NstVal ) and ( NstVal and QWord ( $8000000000000000 ) <> 0 ) then:
+                                            FSigned := sgnSigned
+                                    else:
+                                        MaybeUnsigned := False
+                                otherwise:
+                                    MaybeUnsigned := False
+                                    break
 
-function TFpSymbolDwarfTypeEnum.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-  Result := TFpValueDwarfEnum.Create(AnOuterType);
-end;
+                    Result := FSigned
+                    if FSigned <> sgnNotAvail then:
+                        exit
+                    if ( not MaybeUnsigned ) then:
+                        break
+            if MaybeUnsigned and ( FSigned = sgnNotAvail ) then:
+                FSigned := sgnUnsigned
+                Result := FSigned
+    finally:
+        if ( FMembers <> nil ) and ( FNstSymForSigned = nil ) then:
+            for i := 0 to FMembers . Count - 1 do:
+                sym := TFpSymbol ( FMembers [ i ] )
+                if sym is TFpSymbolDwarfDataEnumMember then:
+                    TFpSymbolDwarfDataEnumMember ( sym ) . FSigned := FSigned
 
-procedure TFpSymbolDwarfTypeEnum.KindNeeded;
-begin
-  SetKind(skEnum);
-end;
+function TFpSymbolDwarfTypeEnum . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    Result := TFpValueDwarfEnum . Create ( AnOuterType )
 
-function TFpSymbolDwarfTypeEnum.DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize
-  ): Boolean;
-var
-  n: TFpSymbolDwarfType;
-begin
-  Result := inherited DoReadSize(AValueObj, ASize);
+procedure TFpSymbolDwarfTypeEnum . KindNeeded:
+    SetKind ( skEnum )
 
-  // Starting with DWARF-5 the size is optional and may be gotten from the embedded type
-  if not Result then begin
-    n := NestedTypeInfo;
-    if n <> nil then
-      Result := n.DoReadSize(AValueObj, ASize);
-  end;
-end;
+function TFpSymbolDwarfTypeEnum . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    var
+        n : TFpSymbolDwarfType
+    Result := inherited DoReadSize ( AValueObj , ASize )
 
-function TFpSymbolDwarfTypeEnum.GetNestedSymbolEx(AIndex: Int64; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  CreateMembers;
-  AnParentTypeSymbol := Self;
-  Result := TFpSymbol(FMembers[AIndex]);
-end;
+    // Starting with DWARF-5 the size is optional and may be gotten from the embedded type
+    if not Result then:
+        n := NestedTypeInfo
+        if n <> nil then:
+            Result := n . DoReadSize ( AValueObj , ASize )
 
-function TFpSymbolDwarfTypeEnum.GetNestedSymbolExByName(const AIndex: String;
-  out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-var
-  i: Integer;
-  s, s1, s2: String;
-begin
-  if AIndex = '' then begin
-    Result := nil;
-    Exit;
-  end;
-  s1 := UTF8UpperCase(AIndex);
-  s2 := UTF8LowerCase(AIndex);
-  CreateMembers;
-  AnParentTypeSymbol := Self;
-  i := FMembers.Count - 1;
-  while i >= 0 do begin
-    Result := TFpSymbol(FMembers[i]);
-    s := Result.Name;
-    if (s <> '') and CompareUtf8BothCase(@s1[1], @s2[1], @s[1]) then
-      exit;
-    dec(i);
-  end;
-  Result := nil;
-end;
+function TFpSymbolDwarfTypeEnum . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    CreateMembers
+    AnParentTypeSymbol := Self
+    Result := TFpSymbol ( FMembers [ AIndex ] )
 
-function TFpSymbolDwarfTypeEnum.GetNestedSymbolCount: Integer;
-begin
-  CreateMembers;
-  Result := FMembers.Count;
-end;
+function TFpSymbolDwarfTypeEnum . GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    var
+        i : Integer
+        s , s1 , s2 : String
+    if AIndex = '' then:
+        Result := nil
+        Exit
+    s1 := UTF8UpperCase ( AIndex )
+    s2 := UTF8LowerCase ( AIndex )
+    CreateMembers
+    AnParentTypeSymbol := Self
+    i := FMembers . Count - 1
+    while i >= 0 do:
+        Result := TFpSymbol ( FMembers [ i ] )
+        s := Result . Name
+        if ( s <> '' ) and CompareUtf8BothCase ( @ s1 [ 1 ] , @ s2 [ 1 ] , @ s [ 1 ] ) then:
+            exit
+        dec ( i )
+    Result := nil
 
-destructor TFpSymbolDwarfTypeEnum.Destroy;
-begin
-  if FMembers <> nil then
-  FreeAndNil(FMembers);
-  inherited Destroy;
-end;
+function TFpSymbolDwarfTypeEnum . GetNestedSymbolCount : Integer:
+    CreateMembers
+    Result := FMembers . Count
 
-procedure TFpSymbolDwarfTypeEnum.ResetValueBounds;
-begin
-  if FMembers <> nil then
-    ResetNestedValueBounds;
-  inherited ResetValueBounds;
-end;
+destructor TFpSymbolDwarfTypeEnum . Destroy:
+    if FMembers <> nil then:
+        FreeAndNil ( FMembers )
+    inherited Destroy
 
-function TFpSymbolDwarfTypeEnum.GetValueBounds(AValueObj: TFpValue; out
-  ALowBound, AHighBound: Int64): Boolean;
-begin
-  Result := GetValueLowBound(AValueObj, ALowBound); // TODO: ond GetValueHighBound() // but all callers must check result;
-  if not GetValueHighBound(AValueObj, AHighBound) then
-    Result := False;
-end;
+procedure TFpSymbolDwarfTypeEnum . ResetValueBounds:
+    if FMembers <> nil then:
+        ResetNestedValueBounds
+    inherited ResetValueBounds
 
-function TFpSymbolDwarfTypeEnum.GetValueLowBound(AValueObj: TFpValue; out
-  ALowBound: Int64): Boolean;
-var
-  c: Integer;
-begin
-  Result := True;
-  c := NestedSymbolCount;
-  if c > 0 then
-    ALowBound := NestedSymbol[0].OrdinalValue
-  else
-    ALowBound := 0;
-end;
+function TFpSymbolDwarfTypeEnum . GetValueBounds ( AValueObj : TFpValue ; out ALowBound , AHighBound : Int64 ) : Boolean:
+    Result := GetValueLowBound ( AValueObj , ALowBound )
+    // TODO: ond GetValueHighBound() // but all callers must check result;
+    if not GetValueHighBound ( AValueObj , AHighBound ) then:
+        Result := False
 
-function TFpSymbolDwarfTypeEnum.GetValueHighBound(AValueObj: TFpValue; out
-  AHighBound: Int64): Boolean;
-var
-  c: Integer;
-begin
-  Result := True;
-  c := NestedSymbolCount;
-  if c > 0 then
-    AHighBound := NestedSymbol[c-1].OrdinalValue
-  else
-    AHighBound := -1;
-end;
+function TFpSymbolDwarfTypeEnum . GetValueLowBound ( AValueObj : TFpValue ; out ALowBound : Int64 ) : Boolean:
+    var
+        c : Integer
+    Result := True
+    c := NestedSymbolCount
+    if c > 0 then:
+        ALowBound := NestedSymbol [ 0 ] . OrdinalValue
+    else:
+        ALowBound := 0
+
+function TFpSymbolDwarfTypeEnum . GetValueHighBound ( AValueObj : TFpValue ; out AHighBound : Int64 ) : Boolean:
+    var
+        c : Integer
+    Result := True
+    c := NestedSymbolCount
+    if c > 0 then:
+        AHighBound := NestedSymbol [ c - 1 ] . OrdinalValue
+    else:
+        AHighBound := - 1
 
 { TFpSymbolDwarfTypeSet }
 
-procedure TFpSymbolDwarfTypeSet.KindNeeded;
-begin
-  SetKind(skSet);
-end;
+procedure TFpSymbolDwarfTypeSet . KindNeeded:
+    SetKind ( skSet )
 
-function TFpSymbolDwarfTypeSet.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-  Result := TFpValueDwarfSet.Create(AnOuterType);
-end;
+function TFpSymbolDwarfTypeSet . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    Result := TFpValueDwarfSet . Create ( AnOuterType )
 
-function TFpSymbolDwarfTypeSet.GetNestedSymbolCount: Integer;
-begin
-  if TypeInfo.Kind = skEnum then
-    Result := TypeInfo.NestedSymbolCount
-  else
-    Result := inherited GetNestedSymbolCount;
-end;
+function TFpSymbolDwarfTypeSet . GetNestedSymbolCount : Integer:
+    if TypeInfo . Kind = skEnum then:
+        Result := TypeInfo . NestedSymbolCount
+    else:
+        Result := inherited GetNestedSymbolCount
 
-function TFpSymbolDwarfTypeSet.GetNestedSymbolEx(AIndex: Int64; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  if TypeInfo.Kind = skEnum then begin
-    Result := TypeInfo.GetNestedSymbolEx(AIndex, AnParentTypeSymbol);
-  end
-  else
-    Result := inherited GetNestedSymbolEx(AIndex, AnParentTypeSymbol);
-end;
+function TFpSymbolDwarfTypeSet . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    if TypeInfo . Kind = skEnum then:
+        Result := TypeInfo . GetNestedSymbolEx ( AIndex , AnParentTypeSymbol )
+    else:
+        Result := inherited GetNestedSymbolEx ( AIndex , AnParentTypeSymbol )
 
 { TFpSymbolDwarfDataMember }
 
-function TFpSymbolDwarfDataMember.DoReadSize(const AValueObj: TFpValue; out
-  ASize: TFpDbgValueSize): Boolean;
-// COPY OF TFpSymbolDwarfType.DoReadSize
-var
-  AttrData: TDwarfAttribData;
-  Bits: Int64;
-begin
-  ASize := ZeroSize;
-  Result := False;
+function TFpSymbolDwarfDataMember . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    // COPY OF TFpSymbolDwarfType.DoReadSize
+    var
+        AttrData : TDwarfAttribData
+        Bits : Int64
+    ASize := ZeroSize
+    Result := False
 
-  if InformationEntry.GetAttribData(DW_AT_bit_size, AttrData) then begin
-    Result := ConstRefOrExprFromAttrData(AttrData, AValueObj as TFpValueDwarf, Bits);
-    if not Result then
-      exit;
-    ASize := SizeFromBits(Bits);
-    exit;
-  end;
+    if InformationEntry . GetAttribData ( DW_AT_bit_size , AttrData ) then:
+        Result := ConstRefOrExprFromAttrData ( AttrData , AValueObj as TFpValueDwarf , Bits )
+        if not Result then:
+            exit
+        ASize := SizeFromBits ( Bits )
+        exit
 
-  if InformationEntry.GetAttribData(DW_AT_byte_size, AttrData) then begin
-    Result := ConstRefOrExprFromAttrData(AttrData, AValueObj as TFpValueDwarf, ASize.Size);
-    if not Result then
-      exit;
-  end;
+    if InformationEntry . GetAttribData ( DW_AT_byte_size , AttrData ) then:
+        Result := ConstRefOrExprFromAttrData ( AttrData , AValueObj as TFpValueDwarf , ASize . Size )
+        if not Result then:
+            exit
 
-  // If it does not have a size => No error
-end;
+    // If it does not have a size => No error
 
-function TFpSymbolDwarfDataMember.GetValueAddress(AValueObj: TFpValueDwarf; out
-  AnAddress: TFpDbgMemLocation): Boolean;
-begin
-  if AValueObj = nil then debugln(FPDBG_DWARF_VERBOSE, ['TFpSymbolDwarfDataMember.InitLocationParser: NO VAl Obj !!!!!!!!!!!!!!!'])
-  else if AValueObj.StructureValue = nil then debugln(FPDBG_DWARF_VERBOSE, ['TFpSymbolDwarfDataMember.InitLocationParser: NO STRUCT Obj !!!!!!!!!!!!!!!']);
+function TFpSymbolDwarfDataMember . GetValueAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean:
+    if AValueObj = nil then:
+        debugln ( FPDBG_DWARF_VERBOSE , [ 'TFpSymbolDwarfDataMember.InitLocationParser: NO VAl Obj !!!!!!!!!!!!!!!' ] )
+    else if AValueObj . StructureValue = nil then:
+        debugln ( FPDBG_DWARF_VERBOSE , [ 'TFpSymbolDwarfDataMember.InitLocationParser: NO STRUCT Obj !!!!!!!!!!!!!!!' ] )
 
-  if InformationEntry.HasAttrib(DW_AT_const_value) then begin
-    // fpc specific => constant members
-    Result := ConstantFromTag(DW_AT_const_value, FConstData, AnAddress);
-    exit;
-    // There should not be a DW_AT_data_member_location
-  end;
+    if InformationEntry . HasAttrib ( DW_AT_const_value ) then:
+        // fpc specific => constant members
+        Result := ConstantFromTag ( DW_AT_const_value , FConstData , AnAddress )
+        exit
+        // There should not be a DW_AT_data_member_location
 
-  AnAddress := InvalidLoc;
-  Result := False;
-  if (AValueObj = nil) then begin
-    debugln(FPDBG_DWARF_ERRORS, ['DWARF ERROR in TFpSymbolDwarfDataMember.InitLocationParser ']);
-    exit;
-  end;
-  if not AValueObj.GetStructureDwarfDataAddress(AnAddress) then
-    exit;
+    AnAddress := InvalidLoc
+    Result := False
+    if ( AValueObj = nil ) then:
+        debugln ( FPDBG_DWARF_ERRORS , [ 'DWARF ERROR in TFpSymbolDwarfDataMember.InitLocationParser ' ] )
+        exit
+    if not AValueObj . GetStructureDwarfDataAddress ( AnAddress ) then:
+        exit
 
-  Result := ComputeDataMemberAddress(InformationEntry, AValueObj, AnAddress);
-  if not Result then
-    exit;
-end;
+    Result := ComputeDataMemberAddress ( InformationEntry , AValueObj , AnAddress )
+    if not Result then:
+        exit
 
-function TFpSymbolDwarfDataMember.HasAddress: Boolean;
-begin
-  // DW_AT_data_member_location defaults to zero => i.e. at the start of the containing structure
-  Result := not (InformationEntry.HasAttrib(DW_AT_const_value));
-            //(InformationEntry.HasAttrib(DW_AT_data_member_location));
-end;
+function TFpSymbolDwarfDataMember . HasAddress : Boolean:
+    // DW_AT_data_member_location defaults to zero => i.e. at the start of the containing structure
+    Result := not ( InformationEntry . HasAttrib ( DW_AT_const_value ) )
+    //(InformationEntry.HasAttrib(DW_AT_data_member_location));
 
 { TFpSymbolDwarfDataProperty }
 
-function TFpSymbolDwarfDataProperty.GetParentScopeIndex: integer;
-var
-  InfoEntry: TDwarfInformationEntry;
-begin
-  InfoEntry := InformationEntry.Clone ;
-  InfoEntry.GoParent;
-  Result := InfoEntry.ScopeIndex;
-  InfoEntry.ReleaseReference;
-end;
+function TFpSymbolDwarfDataProperty . GetParentScopeIndex : integer:
+    var
+        InfoEntry : TDwarfInformationEntry
+    InfoEntry := InformationEntry . Clone
+    InfoEntry . GoParent
+    Result := InfoEntry . ScopeIndex
+    InfoEntry . ReleaseReference
 
-function TFpSymbolDwarfDataProperty.GetGetterInfoEntry: TDwarfInformationEntry;
-var
-  InfoEntry: TDwarfInformationEntry;
-  FwdInfoPtr: Pointer;
-  FwdCompUint: TDwarfCompilationUnit;
-begin
-  Result := FGetterInfoEntry;
-  if Result <> nil then
-    exit;
-  // find DW_TAG_property_getter
-  InfoEntry := InformationEntry.FindChildByTag(DW_TAG_property_getter);
-  if InfoEntry = nil then
-    exit;
+function TFpSymbolDwarfDataProperty . GetGetterInfoEntry : TDwarfInformationEntry:
+    var
+        InfoEntry : TDwarfInformationEntry
+        FwdInfoPtr : Pointer
+        FwdCompUint : TDwarfCompilationUnit
+    Result := FGetterInfoEntry
+    if Result <> nil then:
+        exit
+    // find DW_TAG_property_getter
+    InfoEntry := InformationEntry . FindChildByTag ( DW_TAG_property_getter )
+    if InfoEntry = nil then:
+        exit
 
-  if InfoEntry.ReadReference(DW_AT_property_forward, FwdInfoPtr, FwdCompUint) then
-    FGetterInfoEntry := TDwarfInformationEntry.Create(FwdCompUint, FwdInfoPtr);
+    if InfoEntry . ReadReference ( DW_AT_property_forward , FwdInfoPtr , FwdCompUint ) then:
+        FGetterInfoEntry := TDwarfInformationEntry . Create ( FwdCompUint , FwdInfoPtr )
 
-  InfoEntry.ReleaseReference;
-  Result := FGetterInfoEntry;
-end;
+    InfoEntry . ReleaseReference
+    Result := FGetterInfoEntry
 
-function TFpSymbolDwarfDataProperty.GetGetterDataSymbol: TFpSymbolDwarfData;
-var
-  InfoEntry: TDwarfInformationEntry;
-  AName: String;
-  r: TFpSymbolDwarf;
-begin
-  Result := nil;
-  // find DW_TAG_property_getter
-  InfoEntry := GetGetterInfoEntry;
-  if InfoEntry = nil then
-    exit;
+function TFpSymbolDwarfDataProperty . GetGetterDataSymbol : TFpSymbolDwarfData:
+    var
+        InfoEntry : TDwarfInformationEntry
+        AName : String
+        r : TFpSymbolDwarf
+    Result := nil
+    // find DW_TAG_property_getter
+    InfoEntry := GetGetterInfoEntry
+    if InfoEntry = nil then:
+        exit
 
-  if not InfoEntry.ReadName(AName) then
-    AName := '';
-  r := TFpSymbolDwarf.CreateSubClass(AName, InfoEntry);
-  if r is TFpSymbolDwarfData then
-    Result := TFpSymbolDwarfData(r)
-  else
-    r.ReleaseReference;
-end;
+    if not InfoEntry . ReadName ( AName ) then:
+        AName := ''
+    r := TFpSymbolDwarf . CreateSubClass ( AName , InfoEntry )
+    if r is TFpSymbolDwarfData then:
+        Result := TFpSymbolDwarfData ( r )
+    else:
+        r . ReleaseReference
 
-function TFpSymbolDwarfDataProperty.GetGetterStructSymbol: TFpSymbolDwarfType;
-var
-  InfoEntry: TDwarfInformationEntry;
-  r: TFpSymbolDwarf;
-begin
-  Result := FStructSym;
-  if Result <> nil then
-    exit;
-  // find DW_TAG_property_getter
-  InfoEntry := GetGetterInfoEntry;
-  if InfoEntry = nil then
-    exit;
+function TFpSymbolDwarfDataProperty . GetGetterStructSymbol : TFpSymbolDwarfType:
+    var
+        InfoEntry : TDwarfInformationEntry
+        r : TFpSymbolDwarf
+    Result := FStructSym
+    if Result <> nil then:
+        exit
+    // find DW_TAG_property_getter
+    InfoEntry := GetGetterInfoEntry
+    if InfoEntry = nil then:
+        exit
 
-  InfoEntry := InfoEntry.Clone;
-  try
-    InfoEntry.GoParent;
-    if not InfoEntry.HasValidScope then
-      exit;
+    InfoEntry := InfoEntry . Clone
+    try:
+        InfoEntry . GoParent
+        if not InfoEntry . HasValidScope then:
+            exit
 
-    // Only return, if it is a nested struct
-    if (InformationEntry.CompUnit = InformationEntry.CompUnit) and
-       (InfoEntry.ScopeIndex = GetParentScopeIndex)
-    then
-      exit;
+        // Only return, if it is a nested struct
+        if ( InformationEntry . CompUnit = InformationEntry . CompUnit ) and ( InfoEntry . ScopeIndex = GetParentScopeIndex ) then:
+            exit
 
-    r := TFpSymbolDwarf.CreateSubClass('', InfoEntry);
-    if r is TFpSymbolDwarfType then
-      FStructSym := TFpSymbolDwarfType(r)
-    else
-      r.ReleaseReference;
-  finally
-    InfoEntry.ReleaseReference;
-  end;
-  Result := FStructSym;
-end;
+        r := TFpSymbolDwarf . CreateSubClass ( '' , InfoEntry )
+        if r is TFpSymbolDwarfType then:
+            FStructSym := TFpSymbolDwarfType ( r )
+        else:
+            r . ReleaseReference
+    finally:
+        InfoEntry . ReleaseReference
+    Result := FStructSym
 
-function TFpSymbolDwarfDataProperty.GetGetterCallParamInfo(out AParamInfo: TFpPropCallInfoArray
-  ): Boolean;
-var
-  InfoEntry: TDwarfInformationEntry;
-  l: Integer;
-  AttrData: TDwarfAttribData;
-  AVal: Int64;
-begin
-  AParamInfo := FGetterParamInfo;
-  if AParamInfo <> nil then
-    exit(True);
+function TFpSymbolDwarfDataProperty . GetGetterCallParamInfo ( out AParamInfo : TFpPropCallInfoArray ) : Boolean:
+    var
+        InfoEntry : TDwarfInformationEntry
+        l : Integer
+        AttrData : TDwarfAttribData
+        AVal : Int64
+    AParamInfo := FGetterParamInfo
+    if AParamInfo <> nil then:
+        exit ( True )
 
-  AParamInfo := nil;
-  FGetterParamDefCount := -1;
-  InfoEntry := InformationEntry.FindChildByTag(DW_TAG_property_getter);
-  if InfoEntry = nil then
-    exit;
+    AParamInfo := nil
+    FGetterParamDefCount := - 1
+    InfoEntry := InformationEntry . FindChildByTag ( DW_TAG_property_getter )
+    if InfoEntry = nil then:
+        exit
 
-  l := 0;
-  SetLength(AParamInfo, 10);
-  FGetterParamDefCount := 0;
-  try
-    InfoEntry.GoChild;
-    while InfoEntry.HasValidScope do begin
-      if InfoEntry.AbbrevTag <> DW_TAG_formal_parameter then begin
-        InfoEntry.GoNext;
-        continue;
-      end;
-      if l >= Length(AParamInfo) then
-        SetLength(AParamInfo, l + 10);
-      AParamInfo[l] := nil;
-      if InfoEntry.GetAttribData(DW_AT_default_value, AttrData) then begin
-        // TODO: check if it is a signed DW_FORM
-        if not InformationEntry.ReadValue(AttrData, AVal) then begin
-          FGetterParamDefCount := -1;
-          exit; // Can't read default
-        end;
-        AParamInfo[l] := TFpValueConstNumber.Create(QWord(AVal), True);
-        inc(FGetterParamDefCount);
-      end;
-      inc(l);
-      InfoEntry.GoNext;
-    end;
-  finally
-    InfoEntry.ReleaseReference;
-    SetLength(AParamInfo, l);
-  end;
-  FGetterParamInfo := AParamInfo;
-  Result := True;
-end;
+    l := 0
+    SetLength ( AParamInfo , 10 )
+    FGetterParamDefCount := 0
+    try:
+        InfoEntry . GoChild
+        while InfoEntry . HasValidScope do:
+            if InfoEntry . AbbrevTag <> DW_TAG_formal_parameter then:
+                InfoEntry . GoNext
+                continue
+            if l >= Length ( AParamInfo ) then:
+                SetLength ( AParamInfo , l + 10 )
+            AParamInfo [ l ] := nil
+            if InfoEntry . GetAttribData ( DW_AT_default_value , AttrData ) then:
+                // TODO: check if it is a signed DW_FORM
+                if not InformationEntry . ReadValue ( AttrData , AVal ) then:
+                    FGetterParamDefCount := - 1
+                    exit
+                    // Can't read default
+                AParamInfo [ l ] := TFpValueConstNumber . Create ( QWord ( AVal ) , True )
+                inc ( FGetterParamDefCount )
+            inc ( l )
+            InfoEntry . GoNext
+    finally:
+        InfoEntry . ReleaseReference
+        SetLength ( AParamInfo , l )
+    FGetterParamInfo := AParamInfo
+    Result := True
 
-function TFpSymbolDwarfDataProperty.GetGetterCallParamDefCount: Integer;
-var
-  d: TFpPropCallInfoArray;
-begin
-  GetGetterCallParamInfo(d);
-  Result := FGetterParamDefCount;
-end;
+function TFpSymbolDwarfDataProperty . GetGetterCallParamDefCount : Integer:
+    var
+        d : TFpPropCallInfoArray
+    GetGetterCallParamInfo ( d )
+    Result := FGetterParamDefCount
 
-function TFpSymbolDwarfDataProperty.GetGetterStructAddress(AValueObj: TFpValueDwarf
-  ): TFpDbgMemLocation;
-var
-  InfoEntry: TDwarfInformationEntry;
-  AttrData: TDwarfAttribData;
-  InitLocParserData: TInitLocParserData;
-begin
-  Result := AValueObj.StructureValue.DataAddress; // may be base class
-  InfoEntry := InformationEntry.FindChildByTag(DW_TAG_property_getter);
-  if InfoEntry = nil then
-    exit;
+function TFpSymbolDwarfDataProperty . GetGetterStructAddress ( AValueObj : TFpValueDwarf ) : TFpDbgMemLocation:
+    var
+        InfoEntry : TDwarfInformationEntry
+        AttrData : TDwarfAttribData
+        InitLocParserData : TInitLocParserData
+    Result := AValueObj . StructureValue . DataAddress
+    // may be base class
+    InfoEntry := InformationEntry . FindChildByTag ( DW_TAG_property_getter )
+    if InfoEntry = nil then:
+        exit
 
-  if InfoEntry.GetAttribData(DW_AT_location, AttrData) then begin
-    InitLocParserData.ObjectDataAddress := AValueObj.StructureValue.DataAddress;
-    InitLocParserData.ObjectDataAddrPush := False;
-    if not LocationFromAttrData(AttrData, AValueObj, Result, @InitLocParserData) then
-      Result := InvalidLoc;
-  end;
-  InfoEntry.ReleaseReference;
-end;
+    if InfoEntry . GetAttribData ( DW_AT_location , AttrData ) then:
+        InitLocParserData . ObjectDataAddress := AValueObj . StructureValue . DataAddress
+        InitLocParserData . ObjectDataAddrPush := False
+        if not LocationFromAttrData ( AttrData , AValueObj , Result , @ InitLocParserData ) then:
+            Result := InvalidLoc
+    InfoEntry . ReleaseReference
 
-function TFpSymbolDwarfDataProperty.GetValueObject: TFpValue;
-var
-  g: TFpSymbolDwarfData;
-  v: TFpValue;
-begin
-  Result := nil;
-  g := GetGetterDataSymbol;
-  if g <> nil then begin
-    Result := TFpValueDwarfProperty.Create(nil);
-    v := g.Value;
-    TFpValueDwarfProperty(Result).GetterValue := TFpValueDwarf(v);
-    TFpValueDwarf(Result).SetDataSymbol(self);
-    v.ReleaseReference;
-    g.ReleaseReference;
-  end;
-end;
+function TFpSymbolDwarfDataProperty . GetValueObject : TFpValue:
+    var
+        g : TFpSymbolDwarfData
+        v : TFpValue
+    Result := nil
+    g := GetGetterDataSymbol
+    if g <> nil then:
+        Result := TFpValueDwarfProperty . Create ( nil )
+        v := g . Value
+        TFpValueDwarfProperty ( Result ) . GetterValue := TFpValueDwarf ( v )
+        TFpValueDwarf ( Result ) . SetDataSymbol ( self )
+        v . ReleaseReference
+        g . ReleaseReference
 
-destructor TFpSymbolDwarfDataProperty.Destroy;
-var
-  i: Integer;
-begin
-  inherited Destroy;
-  FGetterInfoEntry.ReleaseReference;
-  FStructSym.ReleaseReference;
-  for i := 0 to high(FGetterParamInfo) do
-    FGetterParamInfo[i].ReleaseReference;
-end;
+destructor TFpSymbolDwarfDataProperty . Destroy:
+    var
+        i : Integer
+    inherited Destroy
+    FGetterInfoEntry . ReleaseReference
+    FStructSym . ReleaseReference
+    for i := 0 to high ( FGetterParamInfo ) do:
+        FGetterParamInfo [ i ] . ReleaseReference
 
 { TFpSymbolDwarfDataMemberVariantPart }
 
-function TFpSymbolDwarfDataMemberVariantPart.GetValueObject: TFpValue;
-begin
-  Result := TFpValueDwarfVariantPart.Create(nil);
-  TFpValueDwarf(Result).SetDataSymbol(self);
-end;
+function TFpSymbolDwarfDataMemberVariantPart . GetValueObject : TFpValue:
+    Result := TFpValueDwarfVariantPart . Create ( nil )
+    TFpValueDwarf ( Result ) . SetDataSymbol ( self )
 
-procedure TFpSymbolDwarfDataMemberVariantPart.CreateMembers;
-var
-  Info: TDwarfInformationEntry;
-  Info2: TDwarfInformationEntry;
-  sym: TFpSymbolDwarf;
-begin
-  if FMembers <> nil then
-    exit;
-  FMembers := TRefCntObjList.Create;
-  Info := InformationEntry.Clone;
-  Info.GoChild;
+procedure TFpSymbolDwarfDataMemberVariantPart . CreateMembers:
+    var
+        Info : TDwarfInformationEntry
+        Info2 : TDwarfInformationEntry
+        sym : TFpSymbolDwarf
+    if FMembers <> nil then:
+        exit
+    FMembers := TRefCntObjList . Create
+    Info := InformationEntry . Clone
+    Info . GoChild
 
-  while Info.HasValidScope do begin
-    if (Info.AbbrevTag = DW_TAG_variant) then begin
-      Info2 := Info.Clone;
-      sym := TFpSymbolDwarf.CreateSubClass('', Info2);
-      FMembers.Add(sym);
-      sym.ReleaseReference;
-      Info2.ReleaseReference;
-    end;
-    Info.GoNext;
-  end;
+    while Info . HasValidScope do:
+        if ( Info . AbbrevTag = DW_TAG_variant ) then:
+            Info2 := Info . Clone
+            sym := TFpSymbolDwarf . CreateSubClass ( '' , Info2 )
+            FMembers . Add ( sym )
+            sym . ReleaseReference
+            Info2 . ReleaseReference
+        Info . GoNext
 
-  Info.ReleaseReference;
-end;
+    Info . ReleaseReference
 
-procedure TFpSymbolDwarfDataMemberVariantPart.KindNeeded;
-begin
-  SetKind(skVariantPart);
-end;
+procedure TFpSymbolDwarfDataMemberVariantPart . KindNeeded:
+    SetKind ( skVariantPart )
 
-function TFpSymbolDwarfDataMemberVariantPart.GetNestedSymbolEx(AIndex: Int64;
-  out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-var
-  FwdInfoPtr: Pointer;
-  FwdCompUint: TDwarfCompilationUnit;
-  InfoEntry: TDwarfInformationEntry;
-begin
-  AnParentTypeSymbol := nil;
+function TFpSymbolDwarfDataMemberVariantPart . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    var
+        FwdInfoPtr : Pointer
+        FwdCompUint : TDwarfCompilationUnit
+        InfoEntry : TDwarfInformationEntry
+    AnParentTypeSymbol := nil
 
-  if AIndex = -1 then begin
-    Result := FOrdinalSym;
-    if FHasOrdinal <> hoUnknown then
-      exit;
+    if AIndex = - 1 then:
+        Result := FOrdinalSym
+        if FHasOrdinal <> hoUnknown then:
+            exit
 
-    FHasOrdinal := hoNo;
-    if InformationEntry.ReadReference(DW_AT_discr, FwdInfoPtr, FwdCompUint) then begin
-      InfoEntry := TDwarfInformationEntry.Create(FwdCompUint, FwdInfoPtr);
-      FOrdinalSym := TFpSymbolDwarf.CreateSubClass('', InfoEntry);
-      Result := FOrdinalSym;
-      ReleaseRefAndNil(InfoEntry);
-      FHasOrdinal := hoYes;
-    end;
-    if (FHasOrdinal = hoNo) and (TypeInfo <> nil) then
-      Result := Self;
-    exit;
-  end;
+        FHasOrdinal := hoNo
+        if InformationEntry . ReadReference ( DW_AT_discr , FwdInfoPtr , FwdCompUint ) then:
+            InfoEntry := TDwarfInformationEntry . Create ( FwdCompUint , FwdInfoPtr )
+            FOrdinalSym := TFpSymbolDwarf . CreateSubClass ( '' , InfoEntry )
+            Result := FOrdinalSym
+            ReleaseRefAndNil ( InfoEntry )
+            FHasOrdinal := hoYes
+        if ( FHasOrdinal = hoNo ) and ( TypeInfo <> nil ) then:
+            Result := Self
+        exit
 
-  CreateMembers;
+    CreateMembers
 
-  Result := TFpSymbol(FMembers[AIndex]);
-end;
+    Result := TFpSymbol ( FMembers [ AIndex ] )
 
-function TFpSymbolDwarfDataMemberVariantPart.GetNestedSymbolCount: Integer;
-begin
-  CreateMembers;
-  Result := FMembers.Count;
-end;
+function TFpSymbolDwarfDataMemberVariantPart . GetNestedSymbolCount : Integer:
+    CreateMembers
+    Result := FMembers . Count
 
-destructor TFpSymbolDwarfDataMemberVariantPart.Destroy;
-begin
-  inherited Destroy;
-  FreeAndNil(FMembers);
-  FOrdinalSym.ReleaseReference;
-end;
+destructor TFpSymbolDwarfDataMemberVariantPart . Destroy:
+    inherited Destroy
+    FreeAndNil ( FMembers )
+    FOrdinalSym . ReleaseReference
 
-procedure TFpSymbolDwarfDataMemberVariantPart.ResetValueBounds;
-begin
-  if FMembers <> nil then
-    ResetNestedValueBounds;
-  inherited ResetValueBounds;
-end;
+procedure TFpSymbolDwarfDataMemberVariantPart . ResetValueBounds:
+    if FMembers <> nil then:
+        ResetNestedValueBounds
+    inherited ResetValueBounds
 
 { TFpSymbolDwarfTypeVariant }
 
-procedure TFpSymbolDwarfTypeVariant.CreateMembers;
-var
-  Info: TDwarfInformationEntry;
-  Info2: TDwarfInformationEntry;
-  sym: TFpSymbolDwarf;
-begin
-  // same as TFpSymbolDwarfTypeStructure.CreateMembers;
-  if FMembers <> nil then
-    exit;
-  FMembers := TRefCntObjList.Create;
-  Info := InformationEntry.Clone;
-  Info.GoChild;
+procedure TFpSymbolDwarfTypeVariant . CreateMembers:
+    var
+        Info : TDwarfInformationEntry
+        Info2 : TDwarfInformationEntry
+        sym : TFpSymbolDwarf
+    // same as TFpSymbolDwarfTypeStructure.CreateMembers;
+    if FMembers <> nil then:
+        exit
+    FMembers := TRefCntObjList . Create
+    Info := InformationEntry . Clone
+    Info . GoChild
 
-  while Info.HasValidScope do begin
-    if (Info.AbbrevTag = DW_TAG_member) or (Info.AbbrevTag = DW_TAG_subprogram) or
-       (Info.AbbrevTag = DW_TAG_variant_part)
-    then begin
-      Info2 := Info.Clone;
-      sym := TFpSymbolDwarf.CreateSubClass('', Info2);
-      FMembers.Add(sym);
-      sym.ReleaseReference;
-      Info2.ReleaseReference;
-    end;
-    Info.GoNext;
-  end;
+    while Info . HasValidScope do:
+        if ( Info . AbbrevTag = DW_TAG_member ) or ( Info . AbbrevTag = DW_TAG_subprogram ) or ( Info . AbbrevTag = DW_TAG_variant_part ) then:
+            Info2 := Info . Clone
+            sym := TFpSymbolDwarf . CreateSubClass ( '' , Info2 )
+            FMembers . Add ( sym )
+            sym . ReleaseReference
+            Info2 . ReleaseReference
+        Info . GoNext
 
-  Info.ReleaseReference;
-end;
+    Info . ReleaseReference
 
-function TFpSymbolDwarfTypeVariant.GetNestedSymbolEx(AIndex: Int64; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  CreateMembers;
+function TFpSymbolDwarfTypeVariant . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    CreateMembers
 
-  AnParentTypeSymbol := nil;
-  Result := TFpSymbol(FMembers[AIndex]);
-end;
+    AnParentTypeSymbol := nil
+    Result := TFpSymbol ( FMembers [ AIndex ] )
 
-function TFpSymbolDwarfTypeVariant.GetNestedSymbolExByName(
-  const AIndex: String; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-var
-  i: Integer;
-  Ident: TDwarfInformationEntry;
-  n: String;
-begin
-  AnParentTypeSymbol := nil;
-  // Todo, maybe create all children?
-  if FLastChildByName <> nil then begin
-    FLastChildByName.ReleaseReference;
-    FLastChildByName := nil;
-  end;
-  Result := nil;
+function TFpSymbolDwarfTypeVariant . GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    var
+        i : Integer
+        Ident : TDwarfInformationEntry
+        n : String
+    AnParentTypeSymbol := nil
+    // Todo, maybe create all children?
+    if FLastChildByName <> nil then:
+        FLastChildByName . ReleaseReference
+        FLastChildByName := nil
+    Result := nil
 
-  if FMembers <> nil then begin
-    n := UpperCase(AIndex);
-    i := FMembers.Count - 1;
-    while i >= 0 do begin
-      if UpperCase(TFpSymbol(FMembers[i]).Name) = n then begin
-        Result := TFpSymbol(FMembers[i]);
-        exit;
-      end;
-      dec(i);
-    end;
-  end;
+    if FMembers <> nil then:
+        n := UpperCase ( AIndex )
+        i := FMembers . Count - 1
+        while i >= 0 do:
+            if UpperCase ( TFpSymbol ( FMembers [ i ] ) . Name ) = n then:
+                Result := TFpSymbol ( FMembers [ i ] )
+                exit
+            dec ( i )
 
-  Ident := InformationEntry.FindNamedChild(AIndex);
-  if Ident <> nil then begin
-    FLastChildByName := TFpSymbolDwarf.CreateSubClass('', Ident);
-    //assert is member ?
-    ReleaseRefAndNil(Ident);
-    Result := FLastChildByName;
-  end;
-end;
+    Ident := InformationEntry . FindNamedChild ( AIndex )
+    if Ident <> nil then:
+        FLastChildByName := TFpSymbolDwarf . CreateSubClass ( '' , Ident )
+        //assert is member ?
+        ReleaseRefAndNil ( Ident )
+        Result := FLastChildByName
 
-function TFpSymbolDwarfTypeVariant.GetNestedSymbolCount: Integer;
-begin
-  CreateMembers;
-  Result := FMembers.Count;
-end;
+function TFpSymbolDwarfTypeVariant . GetNestedSymbolCount : Integer:
+    CreateMembers
+    Result := FMembers . Count
 
-function TFpSymbolDwarfTypeVariant.GetValueObject: TFpValue;
-begin
-  Result := TFpValueDwarfVariantBase.Create(nil);
-  TFpValueDwarf(Result).SetDataSymbol(self);
-end;
+function TFpSymbolDwarfTypeVariant . GetValueObject : TFpValue:
+    Result := TFpValueDwarfVariantBase . Create ( nil )
+    TFpValueDwarf ( Result ) . SetDataSymbol ( self )
 
-destructor TFpSymbolDwarfTypeVariant.Destroy;
-begin
-  inherited Destroy;
-  FreeAndNil(FMembers);
-  FLastChildByName.ReleaseReference;
-end;
+destructor TFpSymbolDwarfTypeVariant . Destroy:
+    inherited Destroy
+    FreeAndNil ( FMembers )
+    FLastChildByName . ReleaseReference
 
-procedure TFpSymbolDwarfTypeVariant.ResetValueBounds;
-begin
-  if FMembers <> nil then
-    ResetNestedValueBounds;
-  inherited ResetValueBounds;
-end;
+procedure TFpSymbolDwarfTypeVariant . ResetValueBounds:
+    if FMembers <> nil then:
+        ResetNestedValueBounds
+    inherited ResetValueBounds
 
-function TFpSymbolDwarfTypeVariant.MatchesDiscr(ADiscr: QWord): Boolean;
-var
-  d: QWord;
-begin
-  // TODO: DW_AT_discr_list;
-  Result := InformationEntry.HasAttrib(DW_AT_discr_value);
-  if not Result then
-    exit;
+function TFpSymbolDwarfTypeVariant . MatchesDiscr ( ADiscr : QWord ) : Boolean:
+    var
+        d : QWord
+    // TODO: DW_AT_discr_list;
+    Result := InformationEntry . HasAttrib ( DW_AT_discr_value )
+    if not Result then:
+        exit
 
-  Result := InformationEntry.ReadValue(DW_AT_discr_value, d) and
-    (ADiscr = d);
-end;
+    Result := InformationEntry . ReadValue ( DW_AT_discr_value , d ) and ( ADiscr = d )
 
-function TFpSymbolDwarfTypeVariant.IsDefaultDiscr: Boolean;
-var
-  d: array of byte;
-begin
-  Result := (not InformationEntry.HasAttrib(DW_AT_discr_value)) and
-            ( (not InformationEntry.HasAttrib(DW_AT_discr_list)) or
-              (not (InformationEntry.ReadValue(DW_AT_discr_list, d))) or
-              (Length(d)=0)
-            )
-            ;
-end;
+function TFpSymbolDwarfTypeVariant . IsDefaultDiscr : Boolean:
+    var
+        d : array of byte
+    Result := ( not InformationEntry . HasAttrib ( DW_AT_discr_value ) ) and ( ( not InformationEntry . HasAttrib ( DW_AT_discr_list ) ) or ( not ( InformationEntry . ReadValue ( DW_AT_discr_list , d ) ) ) or ( Length ( d ) = 0 ) )
 
 { TFpSymbolDwarfTypeStructure }
 
-function TFpSymbolDwarfTypeStructure.GetNestedSymbolExByName(
-  const AIndex: String; out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-var
-  Ident: TDwarfInformationEntry;
-  ti: TFpSymbolDwarfType;
-begin
-  // Todo, maybe create all children?
-  if FLastChildByName <> nil then begin
-    FLastChildByName.ReleaseReference;
-    FLastChildByName := nil;
-  end;
-  Result := nil;
+function TFpSymbolDwarfTypeStructure . GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    var
+        Ident : TDwarfInformationEntry
+        ti : TFpSymbolDwarfType
+    // Todo, maybe create all children?
+    if FLastChildByName <> nil then:
+        FLastChildByName . ReleaseReference
+        FLastChildByName := nil
+    Result := nil
 
-  Ident := InformationEntry.FindNamedChild(AIndex);
-  if Ident <> nil then begin
-    AnParentTypeSymbol := Self;
-    FLastChildByName := TFpSymbolDwarf.CreateSubClass('', Ident);
-    //assert is member ?
-    ReleaseRefAndNil(Ident);
-    Result := FLastChildByName;
+    Ident := InformationEntry . FindNamedChild ( AIndex )
+    if Ident <> nil then:
+        AnParentTypeSymbol := Self
+        FLastChildByName := TFpSymbolDwarf . CreateSubClass ( '' , Ident )
+        //assert is member ?
+        ReleaseRefAndNil ( Ident )
+        Result := FLastChildByName
 
-    exit;
-  end;
+        exit
 
-  ti := TypeInfo; // Parent
-  if ti <> nil then
-    Result := ti.GetNestedSymbolExByName(AIndex, AnParentTypeSymbol);
-end;
+    ti := TypeInfo
+    // Parent
+    if ti <> nil then:
+        Result := ti . GetNestedSymbolExByName ( AIndex , AnParentTypeSymbol )
 
-function TFpSymbolDwarfTypeStructure.GetNestedSymbolCount: Integer;
-var
-  ti: TFpSymbol;
-begin
-  CreateMembers;
-  Result := FMembers.Count;
+function TFpSymbolDwarfTypeStructure . GetNestedSymbolCount : Integer:
+    var
+        ti : TFpSymbol
+    CreateMembers
+    Result := FMembers . Count
 
-  ti := TypeInfo;
-  if ti <> nil then
-    Result := Result + ti.NestedSymbolCount;
-end;
+    ti := TypeInfo
+    if ti <> nil then:
+        Result := Result + ti . NestedSymbolCount
 
-function TFpSymbolDwarfTypeStructure.GetDataAddressNext(
-  AValueObj: TFpValueDwarf; var AnAddress: TFpDbgMemLocation; out
-  ADoneWork: Boolean; ATargetType: TFpSymbolDwarfType): Boolean;
-begin
-  Result := inherited GetDataAddressNext(AValueObj, AnAddress, ADoneWork, ATargetType);
+function TFpSymbolDwarfTypeStructure . GetDataAddressNext ( AValueObj : TFpValueDwarf ; var AnAddress : TFpDbgMemLocation ; out ADoneWork : Boolean ; ATargetType : TFpSymbolDwarfType ) : Boolean:
+    Result := inherited GetDataAddressNext ( AValueObj , AnAddress , ADoneWork , ATargetType )
 
-  // TODO: This should be done via GetNextTypeInfoForDataAddress, which should return the parent class
+    // TODO: This should be done via GetNextTypeInfoForDataAddress, which should return the parent class
 
-  (* We have the DataAddress for this class => stop here, unless ATargetType
+    (* We have the DataAddress for this class => stop here, unless ATargetType
      indicates that we want a parent-class DataAddress
      Adding the InheritanceInfo's DW_AT_data_member_location would normally
      have to be done by the parent class. But then we would need to make it
@@ -7391,1110 +6045,878 @@ begin
         The spec says "handled the same as for members" => might indicate it should
   *)
 
-  if (ATargetType = nil) or (ATargetType = self) then
-    exit;
+    if ( ATargetType = nil ) or ( ATargetType = self ) then:
+        exit
 
-  Result := IsReadableMem(AnAddress);
-  if not Result then
-    exit;
-  InitInheritanceInfo;
+    Result := IsReadableMem ( AnAddress )
+    if not Result then:
+        exit
+    InitInheritanceInfo
 
-  Result := FInheritanceInfo = nil;
-  if Result then
-    exit;
+    Result := FInheritanceInfo = nil
+    if Result then:
+        exit
 
-  Result := ComputeDataMemberAddress(FInheritanceInfo, AValueObj, AnAddress);
-  if not Result then
-    exit;
-end;
+    Result := ComputeDataMemberAddress ( FInheritanceInfo , AValueObj , AnAddress )
+    if not Result then:
+        exit
 
-function TFpSymbolDwarfTypeStructure.GetNestedSymbolEx(AIndex: Int64; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-var
-  i: Int64;
-  ti: TFpSymbolDwarfType;
-begin
-  CreateMembers;
+function TFpSymbolDwarfTypeStructure . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    var
+        i : Int64
+        ti : TFpSymbolDwarfType
+    CreateMembers
 
-  i := AIndex;
-  ti := TypeInfo;
-  if ti <> nil then
-    i := i - ti.NestedSymbolCount;
+    i := AIndex
+    ti := TypeInfo
+    if ti <> nil then:
+        i := i - ti . NestedSymbolCount
 
-  if i < 0 then
-    Result := ti.GetNestedSymbolEX(AIndex, AnParentTypeSymbol)
-  else begin
-    AnParentTypeSymbol := Self;
-    Result := TFpSymbol(FMembers[i]);
-  end;
-end;
+    if i < 0 then:
+        Result := ti . GetNestedSymbolEX ( AIndex , AnParentTypeSymbol )
+    else:
+        AnParentTypeSymbol := Self
+        Result := TFpSymbol ( FMembers [ i ] )
 
-destructor TFpSymbolDwarfTypeStructure.Destroy;
-begin
-  ReleaseRefAndNil(FInheritanceInfo);
-  FreeAndNil(FMembers);
-  FLastChildByName.ReleaseReference;
-  inherited Destroy;
-end;
+destructor TFpSymbolDwarfTypeStructure . Destroy:
+    ReleaseRefAndNil ( FInheritanceInfo )
+    FreeAndNil ( FMembers )
+    FLastChildByName . ReleaseReference
+    inherited Destroy
 
-procedure TFpSymbolDwarfTypeStructure.ResetValueBounds;
-begin
-  if FMembers <> nil then
-    ResetNestedValueBounds;
-  inherited ResetValueBounds;
-end;
+procedure TFpSymbolDwarfTypeStructure . ResetValueBounds:
+    if FMembers <> nil then:
+        ResetNestedValueBounds
+    inherited ResetValueBounds
 
-procedure TFpSymbolDwarfTypeStructure.CreateMembers;
-var
-  Info: TDwarfInformationEntry;
-  Info2: TDwarfInformationEntry;
-  sym: TFpSymbolDwarf;
-begin
-  if FMembers <> nil then
-    exit;
-  FMembers := TRefCntObjList.Create;
-  Info := InformationEntry.Clone;
-  Info.GoChild;
+procedure TFpSymbolDwarfTypeStructure . CreateMembers:
+    var
+        Info : TDwarfInformationEntry
+        Info2 : TDwarfInformationEntry
+        sym : TFpSymbolDwarf
+    if FMembers <> nil then:
+        exit
+    FMembers := TRefCntObjList . Create
+    Info := InformationEntry . Clone
+    Info . GoChild
 
-  while Info.HasValidScope do begin
-    if (Info.AbbrevTag = DW_TAG_member) or (Info.AbbrevTag = DW_TAG_subprogram) or
-       (Info.AbbrevTag = DW_TAG_property) or
-       (Info.AbbrevTag = DW_TAG_variable) or
-       (Info.AbbrevTag = DW_TAG_variant_part)
-    then begin
-      Info2 := Info.Clone;
-      sym := TFpSymbolDwarf.CreateSubClass('', Info2);
-      FMembers.Add(sym);
-      sym.ReleaseReference;
-      Info2.ReleaseReference;
-    end;
-    Info.GoNext;
-  end;
+    while Info . HasValidScope do:
+        if ( Info . AbbrevTag = DW_TAG_member ) or ( Info . AbbrevTag = DW_TAG_subprogram ) or ( Info . AbbrevTag = DW_TAG_property ) or ( Info . AbbrevTag = DW_TAG_variable ) or ( Info . AbbrevTag = DW_TAG_variant_part ) then:
+            Info2 := Info . Clone
+            sym := TFpSymbolDwarf . CreateSubClass ( '' , Info2 )
+            FMembers . Add ( sym )
+            sym . ReleaseReference
+            Info2 . ReleaseReference
+        Info . GoNext
 
-  Info.ReleaseReference;
-end;
+    Info . ReleaseReference
 
-procedure TFpSymbolDwarfTypeStructure.InitInheritanceInfo;
-begin
-  if FInheritanceInfo = nil then
-    FInheritanceInfo := InformationEntry.FindChildByTag(DW_TAG_inheritance);
-end;
+procedure TFpSymbolDwarfTypeStructure . InitInheritanceInfo:
+    if FInheritanceInfo = nil then:
+        FInheritanceInfo := InformationEntry . FindChildByTag ( DW_TAG_inheritance )
 
-function TFpSymbolDwarfTypeStructure.DoGetNestedTypeInfo: TFpSymbolDwarfType;
-var
-  FwdInfoPtr: Pointer;
-  FwdCompUint: TDwarfCompilationUnit;
-  ParentInfo: TDwarfInformationEntry;
-begin
-  Result:= nil;
-  InitInheritanceInfo;
-  if (FInheritanceInfo <> nil) and
-     FInheritanceInfo.ReadReference(DW_AT_type, FwdInfoPtr, FwdCompUint)
-  then begin
-    ParentInfo := TDwarfInformationEntry.Create(FwdCompUint, FwdInfoPtr);
-    //DebugLn(FPDBG_DWARF_SEARCH, ['Inherited from ', dbgs(ParentInfo.FInformationEntry, FwdCompUint) ]);
-    Result := TFpSymbolDwarfType.CreateTypeSubClass('', ParentInfo);
-    ParentInfo.ReleaseReference;
-  end;
-end;
+function TFpSymbolDwarfTypeStructure . DoGetNestedTypeInfo : TFpSymbolDwarfType:
+    var
+        FwdInfoPtr : Pointer
+        FwdCompUint : TDwarfCompilationUnit
+        ParentInfo : TDwarfInformationEntry
+    Result := nil
+    InitInheritanceInfo
+    if ( FInheritanceInfo <> nil ) and FInheritanceInfo . ReadReference ( DW_AT_type , FwdInfoPtr , FwdCompUint ) then:
+        ParentInfo := TDwarfInformationEntry . Create ( FwdCompUint , FwdInfoPtr )
+        //DebugLn(FPDBG_DWARF_SEARCH, ['Inherited from ', dbgs(ParentInfo.FInformationEntry, FwdCompUint) ]);
+        Result := TFpSymbolDwarfType . CreateTypeSubClass ( '' , ParentInfo )
+        ParentInfo . ReleaseReference
 
-procedure TFpSymbolDwarfTypeStructure.KindNeeded;
-begin
-  if (InformationEntry.AbbrevTag = DW_TAG_class_type) then
-    SetKind(skClass)
-  else
-  if (InformationEntry.AbbrevTag = DW_TAG_interface_type) then
-    SetKind(skInterface)
-  else
-    SetKind(skRecord);
-end;
+procedure TFpSymbolDwarfTypeStructure . KindNeeded:
+    if ( InformationEntry . AbbrevTag = DW_TAG_class_type ) then:
+        SetKind ( skClass )
+    else if ( InformationEntry . AbbrevTag = DW_TAG_interface_type ) then:
+        SetKind ( skInterface )
+    else:
+        SetKind ( skRecord )
 
-function TFpSymbolDwarfTypeStructure.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-    Result := TFpValueDwarfStruct.Create(AnOuterType);
-end;
+function TFpSymbolDwarfTypeStructure . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    Result := TFpValueDwarfStruct . Create ( AnOuterType )
 
 { TFpSymbolDwarfTypeArray }
 
-procedure TFpSymbolDwarfTypeArray.CreateMembers;
-var
-  Info, Info2: TDwarfInformationEntry;
-  t: Cardinal;
-  sym: TFpSymbolDwarf;
-begin
-  if FMembers <> nil then
-    exit;
-  FMembers := TRefCntObjList.Create;
+procedure TFpSymbolDwarfTypeArray . CreateMembers:
+    var
+        Info , Info2 : TDwarfInformationEntry
+        t : Cardinal
+        sym : TFpSymbolDwarf
+    if FMembers <> nil then:
+        exit
+    FMembers := TRefCntObjList . Create
 
-  Info := InformationEntry.FirstChild;
-  if Info = nil then exit;
+    Info := InformationEntry . FirstChild
+    if Info = nil then:
+        exit
 
-  while Info.HasValidScope do begin
-    t := Info.AbbrevTag;
-    if (t = DW_TAG_enumeration_type) or (t = DW_TAG_subrange_type) then begin
-      Info2 := Info.Clone;
-      sym := TFpSymbolDwarf.CreateSubClass('', Info2);
-      FMembers.Add(sym);
-      sym.ReleaseReference;
-      Info2.ReleaseReference;
-    end;
-    Info.GoNext;
-  end;
+    while Info . HasValidScope do:
+        t := Info . AbbrevTag
+        if ( t = DW_TAG_enumeration_type ) or ( t = DW_TAG_subrange_type ) then:
+            Info2 := Info . Clone
+            sym := TFpSymbolDwarf . CreateSubClass ( '' , Info2 )
+            FMembers . Add ( sym )
+            sym . ReleaseReference
+            Info2 . ReleaseReference
+        Info . GoNext
 
-  Info.ReleaseReference;
-end;
+    Info . ReleaseReference
 
-procedure TFpSymbolDwarfTypeArray.KindNeeded;
-begin
-  SetKind(skArray); // Todo: static/dynamic?
-end;
+procedure TFpSymbolDwarfTypeArray . KindNeeded:
+    SetKind ( skArray )
+    // Todo: static/dynamic?
 
-function TFpSymbolDwarfTypeArray.DoReadOrdering(AValueObj: TFpValueDwarf; out
-  ARowMajor: Boolean): Boolean;
-var
-  AVal: Integer;
-  AttrData: TDwarfAttribData;
-begin
-  Result := True;
-  ARowMajor := True; // default (at least in pas)
+function TFpSymbolDwarfTypeArray . DoReadOrdering ( AValueObj : TFpValueDwarf ; out ARowMajor : Boolean ) : Boolean:
+    var
+        AVal : Integer
+        AttrData : TDwarfAttribData
+    Result := True
+    ARowMajor := True
+    // default (at least in pas)
 
-  if InformationEntry.GetAttribData(DW_AT_ordering, AttrData) then begin
-    Result := InformationEntry.ReadValue(AttrData, AVal);
-    if Result then
-      ARowMajor := AVal = DW_ORD_row_major
-    else
-      SetLastError(AValueObj, CreateError(fpErrAnyError));
-  end;
-end;
+    if InformationEntry . GetAttribData ( DW_AT_ordering , AttrData ) then:
+        Result := InformationEntry . ReadValue ( AttrData , AVal )
+        if Result then:
+            ARowMajor := AVal = DW_ORD_row_major
+        else:
+            SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
 
-function TFpSymbolDwarfTypeArray.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-  Result := TFpValueDwarfArray.Create(AnOuterType, Self);
-end;
+function TFpSymbolDwarfTypeArray . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    Result := TFpValueDwarfArray . Create ( AnOuterType , Self )
 
-function TFpSymbolDwarfTypeArray.GetFlags: TDbgSymbolFlags;
-  function IsDynSubRange(m: TFpSymbolDwarf; lb: Int64): Boolean;
-  begin
-    Result := sfSubRange in m.Flags;
-    if not Result then exit;
-    while (m <> nil) and not(m is TFpSymbolDwarfTypeSubRange) do
-      m := m.NestedTypeInfo;
-    Result := m <> nil;
-    if not Result then exit; // TODO: should not happen, handle error
-    // dynamic high bound (or yet to be read)
-    Result := (TFpSymbolDwarfTypeSubRange(m).FHighBoundState in [rfNotRead, rfValue, rfExpression]) and
-              ( (TFpSymbolDwarfTypeSubRange(m).FLowBoundState =  rfNotRead) or
-                (lb = 0)
-              );
-  end;
-var
-  m: TFpSymbol;
-  lb, hb: Int64;
-begin
-  Result := inherited GetFlags;
-  if (NestedSymbolCount = 1) then begin   // TODO: move to freepascal specific
-    m := NestedSymbol[0];
-    if (not m.GetValueBounds(nil, lb, hb)) or                // e.g. Subrange with missing upper bound
-       (hb < lb) or
-       (IsDynSubRange(TFpSymbolDwarf(m), lb))
-    then
-      Result := Result + [sfDynArray]
-    else
-      Result := Result + [sfStatArray];
-  end
-  else
-    Result := Result + [sfStatArray];
-end;
+function TFpSymbolDwarfTypeArray . GetFlags : TDbgSymbolFlags:
+    function IsDynSubRange ( m : TFpSymbolDwarf ; lb : Int64 ) : Boolean:
+        Result := sfSubRange in m . Flags
+        if not Result then:
+            exit
+        while ( m <> nil ) and not ( m is TFpSymbolDwarfTypeSubRange ) do:
+            m := m . NestedTypeInfo
+        Result := m <> nil
+        if not Result then:
+            exit
+        // TODO: should not happen, handle error
+        // dynamic high bound (or yet to be read)
+        Result := ( TFpSymbolDwarfTypeSubRange ( m ) . FHighBoundState in [ rfNotRead , rfValue , rfExpression ] ) and ( ( TFpSymbolDwarfTypeSubRange ( m ) . FLowBoundState = rfNotRead ) or ( lb = 0 ) )
+    var
+        m : TFpSymbol
+        lb , hb : Int64
+    Result := inherited GetFlags
+    if ( NestedSymbolCount = 1 ) then:
+        // TODO: move to freepascal specific
+        m := NestedSymbol [ 0 ]
+        // e.g. Subrange with missing upper bound
+        if ( not m . GetValueBounds ( nil , lb , hb ) ) or ( hb < lb ) or ( IsDynSubRange ( TFpSymbolDwarf ( m ) , lb ) ) then:
+            Result := Result + [ sfDynArray ]
+        else:
+            Result := Result + [ sfStatArray ]
+    else:
+        Result := Result + [ sfStatArray ]
 
-function TFpSymbolDwarfTypeArray.GetNestedSymbolEx(AIndex: Int64; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  CreateMembers;
-  AnParentTypeSymbol := Self;
-  Result := TFpSymbol(FMembers[AIndex]);
-end;
+function TFpSymbolDwarfTypeArray . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    CreateMembers
+    AnParentTypeSymbol := Self
+    Result := TFpSymbol ( FMembers [ AIndex ] )
 
-function TFpSymbolDwarfTypeArray.GetNestedSymbolCount: Integer;
-begin
-  CreateMembers;
-  Result := FMembers.Count;
-end;
+function TFpSymbolDwarfTypeArray . GetNestedSymbolCount : Integer:
+    CreateMembers
+    Result := FMembers . Count
 
-function TFpSymbolDwarfTypeArray.GetMemberAddress(AValueObj: TFpValueDwarf;
-  const AnIndex: array of Int64): TFpDbgMemLocation;
-var
-  Idx: Int64;
-  LowBound: int64;
-  i: Integer;
-  m: TFpSymbolDwarf;
-  StrideInBits: TFpDbgValueSize;
-begin
-  assert((AValueObj is TFpValueDwarfArray), 'TFpSymbolDwarfTypeArray.GetMemberAddress AValueObj');
-  Result := InvalidLoc;
+function TFpSymbolDwarfTypeArray . GetMemberAddress ( AValueObj : TFpValueDwarf ; const AnIndex : array of Int64 ) : TFpDbgMemLocation:
+    var
+        Idx : Int64
+        LowBound : int64
+        i : Integer
+        m : TFpSymbolDwarf
+        StrideInBits : TFpDbgValueSize
+    assert ( ( AValueObj is TFpValueDwarfArray ) , 'TFpSymbolDwarfTypeArray.GetMemberAddress AValueObj' )
+    Result := InvalidLoc
 
-  CreateMembers;
-  if Length(AnIndex) > FMembers.Count then
-    exit;
+    CreateMembers
+    if Length ( AnIndex ) > FMembers . Count then:
+        exit
 
-  if AValueObj is TFpValueDwarfArray then begin
-    if not TFpValueDwarfArray(AValueObj).GetDwarfDataAddress(Result) then begin
-      Result := InvalidLoc;
-      Exit;
-    end;
-  end
-  else
-    exit; // TODO error
-  if IsTargetNil(Result) then begin
-    Result := InvalidLoc;
-    SetLastError(AValueObj, CreateError(fpErrAddressIsNil));
-    Exit;
-  end;
-  assert(IsReadableMem(Result), 'DwarfArray MemberAddress');
-  if not IsReadableMem(Result) then begin
-    Result := InvalidLoc;
-    SetLastError(AValueObj, CreateError(fpErrAnyError));
-    Exit;
-  end;
+    if AValueObj is TFpValueDwarfArray then:
+        if not TFpValueDwarfArray ( AValueObj ) . GetDwarfDataAddress ( Result ) then:
+            Result := InvalidLoc
+            Exit
+    else:
+        exit
+    // TODO error
+    if IsTargetNil ( Result ) then:
+        Result := InvalidLoc
+        SetLastError ( AValueObj , CreateError ( fpErrAddressIsNil ) )
+        Exit
+    assert ( IsReadableMem ( Result ) , 'DwarfArray MemberAddress' )
+    if not IsReadableMem ( Result ) then:
+        Result := InvalidLoc
+        SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
+        Exit
 
+    for i := 0 to Length ( AnIndex ) - 1 do:
+        if not TFpValueDwarfArray ( AValueObj ) . GetDimStride ( i , StrideInBits ) then:
+            Result := InvalidLoc
+            SetLastError ( AValueObj , CreateError ( fpErrAnyError ) )
+            exit
+        Idx := AnIndex [ i ]
+        m := TFpSymbolDwarf ( FMembers [ i ] )
+        if m . GetValueLowBound ( AValueObj , LowBound ) then:
+            Idx := Idx - LowBound
+        {$PUSH}
+        {$R-}
+        {$Q-}
+        Result := Result + StrideInBits * Idx
+        {$POP}
 
-  for i := 0 to Length(AnIndex) - 1 do begin
-    if not TFpValueDwarfArray(AValueObj).GetDimStride(i, StrideInBits) then begin
-      Result := InvalidLoc;
-      SetLastError(AValueObj, CreateError(fpErrAnyError));
-      exit;
-    end;
-    Idx := AnIndex[i];
-    m := TFpSymbolDwarf(FMembers[i]);
-    if m.GetValueLowBound(AValueObj, LowBound) then
-      Idx := Idx - LowBound;
-    {$PUSH}{$R-}{$Q-}
-    Result := Result + StrideInBits * Idx;
-    {$POP}
-  end;
-end;
+destructor TFpSymbolDwarfTypeArray . Destroy:
+    FreeAndNil ( FMembers )
+    inherited Destroy
 
-destructor TFpSymbolDwarfTypeArray.Destroy;
-begin
-  FreeAndNil(FMembers);
-  inherited Destroy;
-end;
-
-procedure TFpSymbolDwarfTypeArray.ResetValueBounds;
-var
-  i: Integer;
-begin
-  inherited ResetValueBounds;
-  if FMembers <> nil then
-    for i := 0 to FMembers.Count - 1 do
-      if TObject(FMembers[i]) is TFpSymbolDwarfType then
-        TFpSymbolDwarfType(FMembers[i]).ResetValueBounds;
-end;
+procedure TFpSymbolDwarfTypeArray . ResetValueBounds:
+    var
+        i : Integer
+    inherited ResetValueBounds
+    if FMembers <> nil then:
+        for i := 0 to FMembers . Count - 1 do:
+            if TObject ( FMembers [ i ] ) is TFpSymbolDwarfType then:
+                TFpSymbolDwarfType ( FMembers [ i ] ) . ResetValueBounds
 
 { TFpSymbolDwarfTypeString }
 
-procedure TFpSymbolDwarfTypeString.KindNeeded;
-var
-  t: TFpSymbolDwarfType;
-  CharSize: TFpDbgValueSize;
-begin
-  t := NestedTypeInfo;
-  if (t <> nil) and (t.Kind = skChar) and t.ReadSize(nil, CharSize) then begin
-    if CharSize.Size = 2 then
-      SetKind(skWideString)
-    else
-      SetKind(skString);
-  end
-  else
-    SetKind(skString);
-end;
+procedure TFpSymbolDwarfTypeString . KindNeeded:
+    var
+        t : TFpSymbolDwarfType
+        CharSize : TFpDbgValueSize
+    t := NestedTypeInfo
+    if ( t <> nil ) and ( t . Kind = skChar ) and t . ReadSize ( nil , CharSize ) then:
+        if CharSize . Size = 2 then:
+            SetKind ( skWideString )
+        else:
+            SetKind ( skString )
+    else:
+        SetKind ( skString )
 
-function TFpSymbolDwarfTypeString.DoReadSize(const AValueObj: TFpValue; out ASize: TFpDbgValueSize
-  ): Boolean;
-begin
-  if CompilationUnit.Version >= 5 then
-    Result := inherited
-  else
-    Result := False;
-end;
+function TFpSymbolDwarfTypeString . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    if CompilationUnit . Version >= 5 then:
+        Result := inherited
+    else:
+        Result := False
 
-function TFpSymbolDwarfTypeString.DoReadLenSize(const AValueObj: TFpValue; out
-  ASize: TFpDbgValueSize): Boolean;
-var
-  AttrData: TDwarfAttribData;
-  Bits: Int64;
-begin
-  if CompilationUnit.Version >= 5 then begin
-    ASize := SizeVal(CompilationUnit.AddressSize);
-    Result := True;
+function TFpSymbolDwarfTypeString . DoReadLenSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    var
+        AttrData : TDwarfAttribData
+        Bits : Int64
+    if CompilationUnit . Version >= 5 then:
+        ASize := SizeVal ( CompilationUnit . AddressSize )
+        Result := True
 
-    if InformationEntry.GetAttribData(DW_AT_string_length_bit_size, AttrData) then begin
-      Result := ConstRefOrExprFromAttrData(AttrData, AValueObj as TFpValueDwarf, Bits);
-      if not Result then
-        exit;
-      ASize := SizeFromBits(Bits);
-      exit;
-    end;
+        if InformationEntry . GetAttribData ( DW_AT_string_length_bit_size , AttrData ) then:
+            Result := ConstRefOrExprFromAttrData ( AttrData , AValueObj as TFpValueDwarf , Bits )
+            if not Result then:
+                exit
+            ASize := SizeFromBits ( Bits )
+            exit
 
-    if InformationEntry.GetAttribData(DW_AT_string_length_byte_size, AttrData) then begin
-      Result := ConstRefOrExprFromAttrData(AttrData, AValueObj as TFpValueDwarf, ASize.Size);
-      if not Result then
-        exit;
-    end;
-  end
-  else begin
-    Result := inherited DoReadSize(AValueObj, ASize);
-    if not Result then
-      ASize := SizeVal(CompilationUnit.AddressSize);
-    Result := True;
-  end;
-end;
+        if InformationEntry . GetAttribData ( DW_AT_string_length_byte_size , AttrData ) then:
+            Result := ConstRefOrExprFromAttrData ( AttrData , AValueObj as TFpValueDwarf , ASize . Size )
+            if not Result then:
+                exit
+    else:
+        Result := inherited DoReadSize ( AValueObj , ASize )
+        if not Result then:
+            ASize := SizeVal ( CompilationUnit . AddressSize )
+        Result := True
 
-function TFpSymbolDwarfTypeString.DoReadLengthLocation(
-  const AValueObj: TFpValueDwarf; out ALocation: TFpDbgMemLocation): Boolean;
-var
-  AttrData: TDwarfAttribData;
-  InitLocParserData: TInitLocParserData;
-begin
-  Result := False;
-  if InformationEntry.GetAttribData(DW_AT_string_length, AttrData) then begin
-    ALocation := AValueObj.OrdOrAddress;
-    InitLocParserData.ObjectDataAddress := ALocation;
-    InitLocParserData.ObjectDataAddrPush := False;
-    Result := LocationFromAttrData(AttrData, AValueObj, ALocation, @InitLocParserData);
-  end;
-end;
+function TFpSymbolDwarfTypeString . DoReadLengthLocation ( const AValueObj : TFpValueDwarf ; out ALocation : TFpDbgMemLocation ) : Boolean:
+    var
+        AttrData : TDwarfAttribData
+        InitLocParserData : TInitLocParserData
+    Result := False
+    if InformationEntry . GetAttribData ( DW_AT_string_length , AttrData ) then:
+        ALocation := AValueObj . OrdOrAddress
+        InitLocParserData . ObjectDataAddress := ALocation
+        InitLocParserData . ObjectDataAddrPush := False
+        Result := LocationFromAttrData ( AttrData , AValueObj , ALocation , @ InitLocParserData )
 
-function TFpSymbolDwarfTypeString.GetTypedValueObject(ATypeCast: Boolean;
-  AnOuterType: TFpSymbolDwarfType): TFpValueDwarf;
-begin
-  if AnOuterType = nil then
-    AnOuterType := Self;
-  Result := TFpValueDwarfString.Create(AnOuterType);
-end;
+function TFpSymbolDwarfTypeString . GetTypedValueObject ( ATypeCast : Boolean ; AnOuterType : TFpSymbolDwarfType ) : TFpValueDwarf:
+    if AnOuterType = nil then:
+        AnOuterType := Self
+    Result := TFpValueDwarfString . Create ( AnOuterType )
 
 { TDbgDwarfSymbol }
 
-procedure TFpSymbolDwarfDataProc.AddressNeeded;
-var
-  t: TFpDbgMemLocation;
-begin
-  if (FDwarf = nil) then begin
-    // created without address
+procedure TFpSymbolDwarfDataProc . AddressNeeded:
+    var
+        t : TFpDbgMemLocation
+    if ( FDwarf = nil ) then:
+        // created without address
 
-    // NOTE: Only read address from DW_AT_low_pc in DWARF, no value needed
-    if GetValueAddress(nil, t) then
-      SetAddress(t)
-    else
-      SetAddress(InvalidLoc);
-  end
-  else
-  inherited AddressNeeded;
-end;
+        // NOTE: Only read address from DW_AT_low_pc in DWARF, no value needed
+        if GetValueAddress ( nil , t ) then:
+            SetAddress ( t )
+        else:
+            SetAddress ( InvalidLoc )
+    else:
+        inherited AddressNeeded
 
-constructor TFpSymbolDwarfDataProc.Create(
-  ACompilationUnit: TDwarfCompilationUnit; AInfo: PDwarfAddressInfo;
-  AAddress: TDbgPtr; ADbgInfo: TFpDwarfInfo);
-var
-  InfoEntry: TDwarfInformationEntry;
-begin
-  FAddress := AAddress;
-  FAddressInfo := AInfo;
-  FDwarf := ADbgInfo;
+constructor TFpSymbolDwarfDataProc . Create ( ACompilationUnit : TDwarfCompilationUnit ; AInfo : PDwarfAddressInfo ; AAddress : TDbgPtr ; ADbgInfo : TFpDwarfInfo ):
+    var
+        InfoEntry : TDwarfInformationEntry
+    FAddress := AAddress
+    FAddressInfo := AInfo
+    FDwarf := ADbgInfo
 
-  InfoEntry := TDwarfInformationEntry.Create(ACompilationUnit, nil);
-  InfoEntry.ScopeIndex := AInfo^.ScopeIndex;
+    InfoEntry := TDwarfInformationEntry . Create ( ACompilationUnit , nil )
+    InfoEntry . ScopeIndex := AInfo ^ . ScopeIndex
 
-  inherited Create(
-    String(FAddressInfo^.Name),
-    InfoEntry
-  );
+    inherited Create ( String ( FAddressInfo ^ . Name ) , InfoEntry )
 
-  SetAddress(TargetLoc(FAddressInfo^.StartPC));
+    SetAddress ( TargetLoc ( FAddressInfo ^ . StartPC ) )
 
-  InfoEntry.ReleaseReference;
-//BuildLineInfo(
+    InfoEntry . ReleaseReference
+    //BuildLineInfo(
 
-//   AFile: String = ''; ALine: Integer = -1; AFlags: TDbgSymbolFlags = []; const AReference: TDbgSymbol = nil);
-end;
+    //   AFile: String = ''; ALine: Integer = -1; AFlags: TDbgSymbolFlags = []; const AReference: TDbgSymbol = nil);
 
-destructor TFpSymbolDwarfDataProc.Destroy;
-begin
-  if FProcTypeInfo <> nil then
-    TFpSymbolDwarfTypeProc(FProcTypeInfo).FProcValue := nil;
-  FreeAndNil(FFrameBaseParser);
-  FreeAndNil(FStateMachine);
-  inherited Destroy;
-end;
+destructor TFpSymbolDwarfDataProc . Destroy:
+    if FProcTypeInfo <> nil then:
+        TFpSymbolDwarfTypeProc ( FProcTypeInfo ) . FProcValue := nil
+    FreeAndNil ( FFrameBaseParser )
+    FreeAndNil ( FStateMachine )
+    inherited Destroy
 
-function TFpSymbolDwarfDataProc.CreateSymbolScope(
-  ALocationContext: TFpDbgSimpleLocationContext): TFpDbgSymbolScope;
-begin
-  Result := nil;
-  if FDwarf <> nil then
-    Result := CompilationUnit.DwarfSymbolClassMap.CreateScopeForSymbol
-      (ALocationContext, Self, FDwarf);
-end;
+function TFpSymbolDwarfDataProc . CreateSymbolScope ( ALocationContext : TFpDbgSimpleLocationContext ) : TFpDbgSymbolScope:
+    Result := nil
+    if FDwarf <> nil then:
+        Result := CompilationUnit . DwarfSymbolClassMap . CreateScopeForSymbol ( ALocationContext , Self , FDwarf )
 
-function TFpSymbolDwarfDataProc.CreateSymbolScope(
-  ALocationContext: TFpDbgSimpleLocationContext; ADwarfInfo: TFpDwarfInfo
-  ): TFpDbgSymbolScope;
-begin
-  Result := CompilationUnit.DwarfSymbolClassMap.CreateScopeForSymbol
-    (ALocationContext, Self, ADwarfInfo);
-end;
+function TFpSymbolDwarfDataProc . CreateSymbolScope ( ALocationContext : TFpDbgSimpleLocationContext ; ADwarfInfo : TFpDwarfInfo ) : TFpDbgSymbolScope:
+    Result := CompilationUnit . DwarfSymbolClassMap . CreateScopeForSymbol ( ALocationContext , Self , ADwarfInfo )
 
-function TFpSymbolDwarfDataProc.GetColumn: Cardinal;
-begin
-  if StateMachineValid
-  then Result := FStateMachine.Column
-  else Result := inherited GetColumn;
-end;
+function TFpSymbolDwarfDataProc . GetColumn : Cardinal:
+    if StateMachineValid then:
+        Result := FStateMachine . Column
+    else:
+        Result := inherited GetColumn
 
-function TFpSymbolDwarfDataProc.GetFile: String;
-begin
-  if StateMachineValid
-  then Result := FStateMachine.FileName
-  else Result := inherited GetFile;
-end;
+function TFpSymbolDwarfDataProc . GetFile : String:
+    if StateMachineValid then:
+        Result := FStateMachine . FileName
+    else:
+        Result := inherited GetFile
 
-function TFpSymbolDwarfDataProc.GetLine: Cardinal;
-var
-  sm: TDwarfLineInfoStateMachine;
-begin
-  if StateMachineValid
-  then begin
-    Result := FStateMachine.Line;
-    if Result = 0 then begin // TODO: fpc specific.
-      sm := FStateMachine.Clone;
-      sm.NextLine;
-      Result := sm.Line;
-      sm.Free;
-    end;
-  end
-  else Result := inherited GetLine;
-end;
+function TFpSymbolDwarfDataProc . GetLine : Cardinal:
+    var
+        sm : TDwarfLineInfoStateMachine
+    if StateMachineValid then:
+        Result := FStateMachine . Line
+        if Result = 0 then:
+            // TODO: fpc specific.
+            sm := FStateMachine . Clone
+            sm . NextLine
+            Result := sm . Line
+            sm . Free
+    else:
+        Result := inherited GetLine
 
-function TFpSymbolDwarfDataProc.GetLineEndAddress: TDBGPtr;
-var
-  sm: TDwarfLineInfoStateMachine;
-begin
-  if StateMachineValid
-  then begin
-    sm := FStateMachine.Clone;
-    if sm.NextLine then
-      Result := sm.Address
-    else
-      Result := 0;
-    sm.Free;
-  end
-  else Result := 0;
-end;
+function TFpSymbolDwarfDataProc . GetLineEndAddress : TDBGPtr:
+    var
+        sm : TDwarfLineInfoStateMachine
+    if StateMachineValid then:
+        sm := FStateMachine . Clone
+        if sm . NextLine then:
+            Result := sm . Address
+        else:
+            Result := 0
+        sm . Free
+    else:
+        Result := 0
 
-function TFpSymbolDwarfDataProc.GetLineStartAddress: TDBGPtr;
-begin
-  if StateMachineValid
-  then
-    Result := FStateMachine.Address
-  else
-    Result := 0;
-end;
+function TFpSymbolDwarfDataProc . GetLineStartAddress : TDBGPtr:
+    if StateMachineValid then:
+        Result := FStateMachine . Address
+    else:
+        Result := 0
 
-function TFpSymbolDwarfDataProc.GetLineUnfixed: TDBGPtr;
-begin
-  if StateMachineValid
-  then
-    Result := FStateMachine.Line
-  else
-    Result := inherited GetLine;
-end;
+function TFpSymbolDwarfDataProc . GetLineUnfixed : TDBGPtr:
+    if StateMachineValid then:
+        Result := FStateMachine . Line
+    else:
+        Result := inherited GetLine
 
-function TFpSymbolDwarfDataProc.GetValueObject: TFpValue;
-begin
-  assert(TypeInfo is TFpSymbolDwarfType, 'TFpSymbolDwarfDataProc.GetValueObject: TypeInfo is TFpSymbolDwarfType');
-  Result := TFpValueDwarfSubroutine.Create(TFpSymbolDwarfType(TypeInfo)); // TODO: GetTypedValueObject;
-  TFpValueDwarf(Result).SetDataSymbol(self);
-end;
+function TFpSymbolDwarfDataProc . GetValueObject : TFpValue:
+    assert ( TypeInfo is TFpSymbolDwarfType , 'TFpSymbolDwarfDataProc.GetValueObject: TypeInfo is TFpSymbolDwarfType' )
+    Result := TFpValueDwarfSubroutine . Create ( TFpSymbolDwarfType ( TypeInfo ) )
+    // TODO: GetTypedValueObject;
+    TFpValueDwarf ( Result ) . SetDataSymbol ( self )
 
-function TFpSymbolDwarfDataProc.GetValueAddress(AValueObj: TFpValueDwarf; out
-  AnAddress: TFpDbgMemLocation): Boolean;
-var
-  AttrData: TDwarfAttribData;
-  Addr: TDBGPtr;
-begin
-  AnAddress := InvalidLoc;
-  if InformationEntry.GetAttribData(DW_AT_low_pc, AttrData) then
-    if InformationEntry.ReadAddressValue(AttrData, Addr) then
-      AnAddress := TargetLoc(Addr);
-  //DW_AT_ranges
-  Result := IsValidLoc(AnAddress);
-end;
+function TFpSymbolDwarfDataProc . GetValueAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean:
+    var
+        AttrData : TDwarfAttribData
+        Addr : TDBGPtr
+    AnAddress := InvalidLoc
+    if InformationEntry . GetAttribData ( DW_AT_low_pc , AttrData ) then:
+        if InformationEntry . ReadAddressValue ( AttrData , Addr ) then:
+            AnAddress := TargetLoc ( Addr )
+    //DW_AT_ranges
+    Result := IsValidLoc ( AnAddress )
 
-function TFpSymbolDwarfDataProc.GetEntryPCAddress(AValueObj: TFpValueDwarf; out
-  AnAddress: TFpDbgMemLocation): Boolean;
-var
-  AttrData: TDwarfAttribData;
-  Addr: TDBGPtr;
-  Offs: QWord;
-  f: Cardinal;
-  InitLocParserData: TInitLocParserData;
-begin
-  AnAddress := InvalidLoc;
-  Offs := 0;
+function TFpSymbolDwarfDataProc . GetEntryPCAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean:
+    var
+        AttrData : TDwarfAttribData
+        Addr : TDBGPtr
+        Offs : QWord
+        f : Cardinal
+        InitLocParserData : TInitLocParserData
+    AnAddress := InvalidLoc
+    Offs := 0
 
-  if InformationEntry.GetAttribData(DW_AT_vtable_elem_location, AttrData) then begin
-    f := AttrData.InformationEntry.AttribForm[AttrData.Idx];
-    if f in [DW_FORM_block, DW_FORM_block1, DW_FORM_block2, DW_FORM_block4] then begin
-      if (AValueObj = nil) then begin
-        debugln(FPDBG_DWARF_ERRORS, ['DWARF ERROR in TFpSymbolDwarfDataMember.InitLocationParser ']);
-        Result := False;
-        exit;
-      end;
-      if not AValueObj.GetStructureDwarfDataAddress(AnAddress) then
-        exit;
+    if InformationEntry . GetAttribData ( DW_AT_vtable_elem_location , AttrData ) then:
+        f := AttrData . InformationEntry . AttribForm [ AttrData . Idx ]
+        if f in [ DW_FORM_block , DW_FORM_block1 , DW_FORM_block2 , DW_FORM_block4 ] then:
+            if ( AValueObj = nil ) then:
+                debugln ( FPDBG_DWARF_ERRORS , [ 'DWARF ERROR in TFpSymbolDwarfDataMember.InitLocationParser ' ] )
+                Result := False
+                exit
+            if not AValueObj . GetStructureDwarfDataAddress ( AnAddress ) then:
+                exit
 
-      InitLocParserData.ObjectDataAddress := AnAddress;
-      InitLocParserData.ObjectDataAddrPush := True;
-      Result := LocationFromAttrData(AttrData, AValueObj, AnAddress, @InitLocParserData);
-      if not Result then
-        exit;
-      AnAddress := AValueObj.Context.ReadAddress(AnAddress, SizeVal(CompilationUnit.AddressSize));
-      Result := IsTargetNotNil(AnAddress);
-      exit;
-    end
-    // TODO: loclist
-    else
-      exit(False); // error
-  end;
+            InitLocParserData . ObjectDataAddress := AnAddress
+            InitLocParserData . ObjectDataAddrPush := True
+            Result := LocationFromAttrData ( AttrData , AValueObj , AnAddress , @ InitLocParserData )
+            if not Result then:
+                exit
+            AnAddress := AValueObj . Context . ReadAddress ( AnAddress , SizeVal ( CompilationUnit . AddressSize ) )
+            Result := IsTargetNotNil ( AnAddress )
+            exit
+        else:
+            // TODO: loclist
+            exit ( False )
+        // error
 
-  if InformationEntry.GetAttribData(DW_AT_entry_pc, AttrData) then begin
-    f := AttrData.InformationEntry.AttribForm[AttrData.Idx];
-    if f = DW_FORM_addr then begin
-      Result := InformationEntry.ReadAddressValue(AttrData, Addr);
-      if Result then
-        AnAddress := TargetLoc(Addr);
-      exit;
-    end
-    else
-    // DWARF 5: DW_AT_entry_pc can be an unsigned offset to DW_AT_low_pc
-    if f in [DW_FORM_data1, DW_FORM_data2, DW_FORM_data4, DW_FORM_data8, DW_FORM_sdata, DW_FORM_udata] then begin
-      Result := InformationEntry.ReadValue(AttrData, Offs);
-      if not Result then
-        exit;
-    end
-    else
-      exit(False); // error
-  end;
+    if InformationEntry . GetAttribData ( DW_AT_entry_pc , AttrData ) then:
+        f := AttrData . InformationEntry . AttribForm [ AttrData . Idx ]
+        if f = DW_FORM_addr then:
+            Result := InformationEntry . ReadAddressValue ( AttrData , Addr )
+            if Result then:
+                AnAddress := TargetLoc ( Addr )
+            exit
+        // DWARF 5: DW_AT_entry_pc can be an unsigned offset to DW_AT_low_pc
+        else if f in [ DW_FORM_data1 , DW_FORM_data2 , DW_FORM_data4 , DW_FORM_data8 , DW_FORM_sdata , DW_FORM_udata ] then:
+            Result := InformationEntry . ReadValue ( AttrData , Offs )
+            if not Result then:
+                exit
+        else:
+            exit ( False )
+        // error
 
-  if InformationEntry.GetAttribData(DW_AT_low_pc, AttrData) then
-    if InformationEntry.ReadAddressValue(AttrData, Addr) then
-      {$PUSH}{$R-}{$Q-}
-      AnAddress := TargetLoc(Addr + Offs);
-      {$POP}
-  //DW_AT_ranges
-  Result := IsValidLoc(AnAddress);
-end;
+    if InformationEntry . GetAttribData ( DW_AT_low_pc , AttrData ) then:
+        if InformationEntry . ReadAddressValue ( AttrData , Addr ) then:
+            {$PUSH}
+            {$R-}
+            {$Q-}
+            AnAddress := TargetLoc ( Addr + Offs )
+    {$POP}
+    //DW_AT_ranges
+    Result := IsValidLoc ( AnAddress )
 
-function TFpSymbolDwarfDataProc.GetLinkageName: String;
-var
-  AttrData: TDwarfAttribData;
-begin
-  Result := '';
-  if InformationEntry.GetAttribData(DW_AT_linkage_name, AttrData) then begin
-    if not InformationEntry.ReadValue(AttrData, Result) then
-      Result := '';
-  end;
-end;
+function TFpSymbolDwarfDataProc . GetLinkageName : String:
+    var
+        AttrData : TDwarfAttribData
+    Result := ''
+    if InformationEntry . GetAttribData ( DW_AT_linkage_name , AttrData ) then:
+        if not InformationEntry . ReadValue ( AttrData , Result ) then:
+            Result := ''
 
-function TFpSymbolDwarfDataProc.StateMachineValid: Boolean;
-var
-  SM1, SM2: TDwarfLineInfoStateMachine;
-  SM2val: Boolean;
-  addr: TFpDbgMemLocation;
-begin
-  Result := FStateMachine <> nil;
-  if Result then Exit;
+function TFpSymbolDwarfDataProc . StateMachineValid : Boolean:
+    var
+        SM1 , SM2 : TDwarfLineInfoStateMachine
+        SM2val : Boolean
+        addr : TFpDbgMemLocation
+    Result := FStateMachine <> nil
+    if Result then:
+        Exit
 
-  Result := FAddressInfo <> nil;
-  if not result then begin
-    if afDoneInfo in FAddressFlags then
-      exit;
-    Include(FAddressFlags, afDoneInfo);
-    addr := Address;
-    if not IsValidLoc(addr) then
-      exit;
-    // Address would be the address of the line within the proc, but if AddressInfo in not set, then that wasn't either;
-    // FAddress should be >= Address / so if it was explicitly at nil, then Address should be nil too
-    if FAddress = 0 then
-      FAddress := addr.Address;
+    Result := FAddressInfo <> nil
+    if not result then:
+        if afDoneInfo in FAddressFlags then:
+            exit
+        Include ( FAddressFlags , afDoneInfo )
+        addr := Address
+        if not IsValidLoc ( addr ) then:
+            exit
+        // Address would be the address of the line within the proc, but if AddressInfo in not set, then that wasn't either;
+        // FAddress should be >= Address / so if it was explicitly at nil, then Address should be nil too
+        if FAddress = 0 then:
+            FAddress := addr . Address
 
-    if not CompilationUnit.GetDwarfAddressInfo(FAddress, FAddressInfo) then
-      exit;
-    if FAddress > FAddressInfo^.EndPC then
-      FAddressInfo := nil;
+        if not CompilationUnit . GetDwarfAddressInfo ( FAddress , FAddressInfo ) then:
+            exit
+        if FAddress > FAddressInfo ^ . EndPC then:
+            FAddressInfo := nil
 
-    if FAddressInfo = nil then
-      exit;
-  end;
+        if FAddressInfo = nil then:
+            exit
 
-  Result := False;
-  if FAddressInfo^.StateMachine = nil
-  then begin
-    if afDoneBuild in FAddressFlags then
-      exit;
-    Include(FAddressFlags, afDoneBuild);
-    CompilationUnit.BuildLineInfo(FAddressInfo, False);
-    if FAddressInfo^.StateMachine = nil then Exit;
-  end;
+    Result := False
+    if FAddressInfo ^ . StateMachine = nil then:
+        if afDoneBuild in FAddressFlags then:
+            exit
+        Include ( FAddressFlags , afDoneBuild )
+        CompilationUnit . BuildLineInfo ( FAddressInfo , False )
+        if FAddressInfo ^ . StateMachine = nil then:
+            Exit
 
-  // we cannot restore a statemachine to its current state
-  // so we shouldn't modify FAddressInfo^.StateMachine
-  // so use clones to navigate
-  if FAddress < FAddressInfo^.StateMachine.Address
-  then
-    Exit;    // The address we want to find is before the start of this symbol ??
+    // we cannot restore a statemachine to its current state
+    // so we shouldn't modify FAddressInfo^.StateMachine
+    // so use clones to navigate
+    if FAddress < FAddressInfo ^ . StateMachine . Address then:
+        Exit
+    // The address we want to find is before the start of this symbol ??
 
-  SM1 := FAddressInfo^.StateMachine.Clone;
-  SM2 := FAddressInfo^.StateMachine.Clone;
+    SM1 := FAddressInfo ^ . StateMachine . Clone
+    SM2 := FAddressInfo ^ . StateMachine . Clone
 
-  repeat
-    SM2val := SM2.NextLine;
-    if (not SM1.EndSequence) and
-       ( (FAddress = SM1.Address) or
-         ( (FAddress > SM1.Address) and
-           SM2val and (FAddress < SM2.Address)
-         )
-       )
-    then begin
-      // found
-      FStateMachine := SM1;
-      SM2.Free;
-      Result := True;
-      Exit;
-    end;
-  until not SM1.NextLine;
+    repeat:
+        SM2val := SM2 . NextLine
+        if ( not SM1 . EndSequence ) and ( ( FAddress = SM1 . Address ) or ( ( FAddress > SM1 . Address ) and SM2val and ( FAddress < SM2 . Address ) ) ) then:
+            // found
+            FStateMachine := SM1
+            SM2 . Free
+            Result := True
+            Exit
+    until not SM1 . NextLine
 
-  //if all went well we shouldn't come here
-  SM1.Free;
-  SM2.Free;
-end;
+    //if all went well we shouldn't come here
+    SM1 . Free
+    SM2 . Free
 
-function TFpSymbolDwarfDataProc.ReadVirtuality(out AFlags: TDbgSymbolFlags): Boolean;
-var
-  Val: Integer;
-begin
-  AFlags := [];
-  Result := InformationEntry.ReadValue(DW_AT_virtuality, Val);
-  if not Result then exit;
-  case Val of
-    DW_VIRTUALITY_none:   ;
-    DW_VIRTUALITY_virtual:      AFlags := [sfVirtual];
-    DW_VIRTUALITY_pure_virtual: AFlags := [sfVirtual];
-  end;
-end;
+function TFpSymbolDwarfDataProc . ReadVirtuality ( out AFlags : TDbgSymbolFlags ) : Boolean:
+    var
+        Val : Integer
+    AFlags := [ ]
+    Result := InformationEntry . ReadValue ( DW_AT_virtuality , Val )
+    if not Result then:
+        exit
+    case Val of:
+        DW_VIRTUALITY_none:;
+        DW_VIRTUALITY_virtual:
+            AFlags := [ sfVirtual ]
+        DW_VIRTUALITY_pure_virtual:
+            AFlags := [ sfVirtual ]
 
-procedure TFpSymbolDwarfDataProc.DoReferenceReleased;
-begin
-  inherited DoReferenceReleased;
-  if (sfiTypeInfo in EvaluatedFields) and
-     (RefCount = 1)
-  then
-    NilThenReleaseRef(TFpSymbolDwarfTypeProc(TypeInfo).FLastMember {$IFDEF WITH_REFCOUNT_DEBUG}, 'TFpSymbolDwarfDataProc.FLastMember'{$ENDIF});
-end;
+procedure TFpSymbolDwarfDataProc . DoReferenceReleased:
+    inherited DoReferenceReleased
+    if ( sfiTypeInfo in EvaluatedFields ) and ( RefCount = 1 ) then:
+        NilThenReleaseRef ( TFpSymbolDwarfTypeProc ( TypeInfo ) . FLastMember {$IFDEF WITH_REFCOUNT_DEBUG} , 'TFpSymbolDwarfDataProc.FLastMember' {$ENDIF} )
 
-function TFpSymbolDwarfDataProc.GetFrameBase(AContext: TFpDbgLocationContext; out AnError: TFpError
-  ): TDbgPtr;
-var
-  Val: TByteDynArray;
-  rd: TFpDbgMemLocation;
-begin
-  Result := 0;
-  AnError := nil;
-  if FFrameBaseParser = nil then begin
-    //TODO: avoid copying data
-    if not  InformationEntry.ReadValue(DW_AT_frame_base, Val) then begin
-      // error
-      debugln(FPDBG_DWARF_ERRORS, ['TFpSymbolDwarfDataProc.GetFrameBase failed to read DW_AT_frame_base']);
-      exit;
-    end;
-    if Length(Val) = 0 then begin
-      // error
-      debugln(FPDBG_DWARF_ERRORS, ['TFpSymbolDwarfDataProc.GetFrameBase failed to read DW_AT_location']);
-      exit;
-    end;
+function TFpSymbolDwarfDataProc . GetFrameBase ( AContext : TFpDbgLocationContext ; out AnError : TFpError ) : TDbgPtr:
+    var
+        Val : TByteDynArray
+        rd : TFpDbgMemLocation
+    Result := 0
+    AnError := nil
+    if FFrameBaseParser = nil then:
+        //TODO: avoid copying data
+        if not InformationEntry . ReadValue ( DW_AT_frame_base , Val ) then:
+            // error
+            debugln ( FPDBG_DWARF_ERRORS , [ 'TFpSymbolDwarfDataProc.GetFrameBase failed to read DW_AT_frame_base' ] )
+            exit
+        if Length ( Val ) = 0 then:
+            // error
+            debugln ( FPDBG_DWARF_ERRORS , [ 'TFpSymbolDwarfDataProc.GetFrameBase failed to read DW_AT_location' ] )
+            exit
 
-    FFrameBaseParser := TDwarfLocationExpression.Create(@Val[0], Length(Val), CompilationUnit, AContext);
-    FFrameBaseParser.IsDwAtFrameBase := True;
-    FFrameBaseParser.Evaluate;
-  end;
+        FFrameBaseParser := TDwarfLocationExpression . Create ( @ Val [ 0 ] , Length ( Val ) , CompilationUnit , AContext )
+        FFrameBaseParser . IsDwAtFrameBase := True
+        FFrameBaseParser . Evaluate
 
-  if IsError(FFrameBaseParser.LastError) then begin
-    AnError := FFrameBaseParser.LastError;
-    debugln(FPDBG_DWARF_ERRORS, ['TFpSymbolDwarfDataProc.GetFrameBase location parser failed ', ErrorHandler.ErrorAsString(AnError)]);
-  end
-  else begin
-    rd := FFrameBaseParser.ResultData;
-    // TODO: should mlfConstant be allowed?
-    assert(rd.MType in [mlfTargetMem, mlfConstant], 'TFpSymbolDwarfDataProc.GetFrameBase: rd.MType in [mlfTargetMem, mlfConstant]');
-    if IsValidLoc(rd) then
-      Result := rd.Address;
-    if Result = 0 then
-      debugln(FPDBG_DWARF_ERRORS, ['TFpSymbolDwarfDataProc.GetFrameBase location parser failed. result is 0']);
-  end;
+    if IsError ( FFrameBaseParser . LastError ) then:
+        AnError := FFrameBaseParser . LastError
+        debugln ( FPDBG_DWARF_ERRORS , [ 'TFpSymbolDwarfDataProc.GetFrameBase location parser failed ' , ErrorHandler . ErrorAsString ( AnError ) ] )
+    else:
+        rd := FFrameBaseParser . ResultData
+        // TODO: should mlfConstant be allowed?
+        assert ( rd . MType in [ mlfTargetMem , mlfConstant ] , 'TFpSymbolDwarfDataProc.GetFrameBase: rd.MType in [mlfTargetMem, mlfConstant]' )
+        if IsValidLoc ( rd ) then:
+            Result := rd . Address
+        if Result = 0 then:
+            debugln ( FPDBG_DWARF_ERRORS , [ 'TFpSymbolDwarfDataProc.GetFrameBase location parser failed. result is 0' ] )
 
-end;
+function TFpSymbolDwarfDataProc . GetFlags : TDbgSymbolFlags:
+    var
+        flg : TDbgSymbolFlags
+    Result := inherited GetFlags
+    if StateMachineValid then:
+        Result := Result + [ sfHasLine , sfHasLineAddrRng ]
+    if ReadVirtuality ( flg ) then:
+        Result := Result + flg
 
-function TFpSymbolDwarfDataProc.GetFlags: TDbgSymbolFlags;
-var
-  flg: TDbgSymbolFlags;
-begin
-  Result := inherited GetFlags;
-  if StateMachineValid then
-    Result := Result + [sfHasLine, sfHasLineAddrRng];
-  if ReadVirtuality(flg) then
-    Result := Result + flg;
-end;
+procedure TFpSymbolDwarfDataProc . TypeInfoNeeded:
+    var
+        t : TFpSymbolDwarfTypeProc
+    if FProcTypeInfo <> nil then:
+        TFpSymbolDwarfTypeProc ( FProcTypeInfo ) . FProcValue := nil
 
-procedure TFpSymbolDwarfDataProc.TypeInfoNeeded;
-var
-  t: TFpSymbolDwarfTypeProc;
-begin
-  if FProcTypeInfo <> nil then
-    TFpSymbolDwarfTypeProc(FProcTypeInfo).FProcValue := nil;
+    t := TFpSymbolDwarfTypeProc . Create ( '' , InformationEntry , FAddressInfo )
+    SetTypeInfo ( t )
+    // TODO: avoid adding a reference, already got one....
+    t . ReleaseReference
+    FProcTypeInfo := t
+    TFpSymbolDwarfTypeProc ( FProcTypeInfo ) . FProcValue := Self
 
-  t := TFpSymbolDwarfTypeProc.Create('', InformationEntry, FAddressInfo);
-  SetTypeInfo(t); // TODO: avoid adding a reference, already got one....
-  t.ReleaseReference;
-  FProcTypeInfo := t;
-  TFpSymbolDwarfTypeProc(FProcTypeInfo).FProcValue := Self;
-end;
-
-function TFpSymbolDwarfDataProc.GetParent: TFpSymbol;
-var
-  InfoEntry: TDwarfInformationEntry;
-  tg: Cardinal;
-  c: TDbgDwarfSymbolBaseClass;
-begin
-  // special: search "self"
-  // Todo nested procs
-  Result := nil;
-  InfoEntry := InformationEntry.Clone;
-  InfoEntry.GoParent;
-  tg := InfoEntry.AbbrevTag;
-  if (tg = DW_TAG_class_type) or (tg = DW_TAG_structure_type) then begin
-    c := InfoEntry.CompUnit.DwarfSymbolClassMap.GetDwarfSymbolClass(tg);
-    if c <> nil then
-      Result := c.Create('', InfoEntry);
-  end;
-  InfoEntry.ReleaseReference;
-end;
+function TFpSymbolDwarfDataProc . GetParent : TFpSymbol:
+    var
+        InfoEntry : TDwarfInformationEntry
+        tg : Cardinal
+        c : TDbgDwarfSymbolBaseClass
+    // special: search "self"
+    // Todo nested procs
+    Result := nil
+    InfoEntry := InformationEntry . Clone
+    InfoEntry . GoParent
+    tg := InfoEntry . AbbrevTag
+    if ( tg = DW_TAG_class_type ) or ( tg = DW_TAG_structure_type ) then:
+        c := InfoEntry . CompUnit . DwarfSymbolClassMap . GetDwarfSymbolClass ( tg )
+        if c <> nil then:
+            Result := c . Create ( '' , InfoEntry )
+    InfoEntry . ReleaseReference
 
 var
-  ThisNameInfo, SelfDollarNameInfo, SelfNameInfo: TNameSearchInfo;
-function TFpSymbolDwarfDataProc.GetSelfParameter(AnAddress: TDbgPtr): TFpValueDwarf;
-var
-  InfoEntry: TDwarfInformationEntry;
-  tg: Cardinal;
-  found: Boolean;
-begin
-  // special: search "self"
-  // Todo nested procs
-  // TODO: move to FreePascal unit
-  Result := nil;
-  InfoEntry := InformationEntry.Clone;
-  //StartScopeIdx := InfoEntry.ScopeIndex;
-  InfoEntry.GoParent;
-  tg := InfoEntry.AbbrevTag;
-  if (tg = DW_TAG_class_type) or (tg = DW_TAG_structure_type) then begin
-    InfoEntry.ScopeIndex := InformationEntry.ScopeIndex;
-    found := InfoEntry.GoNamedChild(ThisNameInfo);
-    if found then
-      found := InfoEntry.IsArtificial;
-    if not found then begin
-      InfoEntry.ScopeIndex := InformationEntry.ScopeIndex;
-      found := InfoEntry.GoNamedChild(SelfDollarNameInfo);
-      if found then
-        found := InfoEntry.IsArtificial;
-    end;
-    if not found then begin
-      InfoEntry.ScopeIndex := InformationEntry.ScopeIndex;
-      found := InfoEntry.GoNamedChild(SelfNameInfo);
-    end;
-    if found then begin
-      if ((AnAddress = 0) or InfoEntry.IsAddressInStartScope(AnAddress)) and
-         InfoEntry.IsArtificial
-      then begin
-        Result := TFpValueDwarf(TFpSymbolDwarfData.CreateValueSubClass('self', InfoEntry).Value);
-        if Result <> nil then begin
-          Result.FDataSymbol.ReleaseReference;
-        end;
-        debugln(FPDBG_DWARF_SEARCH, ['TFpSymbolDwarfDataProc.GetSelfParameter ', InfoEntry.ScopeDebugText, DbgSName(Result)]);
-      end;
-    end;
-  end;
-  InfoEntry.ReleaseReference;
-end;
+    ThisNameInfo , SelfDollarNameInfo , SelfNameInfo : TNameSearchInfo
+function TFpSymbolDwarfDataProc . GetSelfParameter ( AnAddress : TDbgPtr ) : TFpValueDwarf:
+    var
+        InfoEntry : TDwarfInformationEntry
+        tg : Cardinal
+        found : Boolean
+    // special: search "self"
+    // Todo nested procs
+    // TODO: move to FreePascal unit
+    Result := nil
+    InfoEntry := InformationEntry . Clone
+    //StartScopeIdx := InfoEntry.ScopeIndex;
+    InfoEntry . GoParent
+    tg := InfoEntry . AbbrevTag
+    if ( tg = DW_TAG_class_type ) or ( tg = DW_TAG_structure_type ) then:
+        InfoEntry . ScopeIndex := InformationEntry . ScopeIndex
+        found := InfoEntry . GoNamedChild ( ThisNameInfo )
+        if found then:
+            found := InfoEntry . IsArtificial
+        if not found then:
+            InfoEntry . ScopeIndex := InformationEntry . ScopeIndex
+            found := InfoEntry . GoNamedChild ( SelfDollarNameInfo )
+            if found then:
+                found := InfoEntry . IsArtificial
+        if not found then:
+            InfoEntry . ScopeIndex := InformationEntry . ScopeIndex
+            found := InfoEntry . GoNamedChild ( SelfNameInfo )
+        if found then:
+            if ( ( AnAddress = 0 ) or InfoEntry . IsAddressInStartScope ( AnAddress ) ) and InfoEntry . IsArtificial then:
+                Result := TFpValueDwarf ( TFpSymbolDwarfData . CreateValueSubClass ( 'self' , InfoEntry ) . Value )
+                if Result <> nil then:
+                    Result . FDataSymbol . ReleaseReference
+                debugln ( FPDBG_DWARF_SEARCH , [ 'TFpSymbolDwarfDataProc.GetSelfParameter ' , InfoEntry . ScopeDebugText , DbgSName ( Result ) ] )
+    InfoEntry . ReleaseReference
 
-function TFpSymbolDwarfDataProc.ResolveInternalFinallySymbol(Process: Pointer
-  ): TFpSymbol;
-begin
-  Result := Self;
-end;
+function TFpSymbolDwarfDataProc . ResolveInternalFinallySymbol ( Process : Pointer ) : TFpSymbol:
+    Result := Self
 
 { TFpSymbolDwarfTypeProc }
 
-procedure TFpSymbolDwarfTypeProc.CreateMembers;
-var
-  Info: TDwarfInformationEntry;
-  Info2: TDwarfInformationEntry;
-begin
-  if FProcMembers <> nil then
-    exit;
-  FParamCnt := 0;
-  FProcMembers := TRefCntObjList.Create;
-  Info := InformationEntry.Clone;
-  Info.GoChild;
+procedure TFpSymbolDwarfTypeProc . CreateMembers:
+    var
+        Info : TDwarfInformationEntry
+        Info2 : TDwarfInformationEntry
+    if FProcMembers <> nil then:
+        exit
+    FParamCnt := 0
+    FProcMembers := TRefCntObjList . Create
+    Info := InformationEntry . Clone
+    Info . GoChild
 
-  while Info.HasValidScope do begin
-    if ((Info.AbbrevTag = DW_TAG_formal_parameter) or (Info.AbbrevTag = DW_TAG_variable)) //and
-       //not(Info.IsArtificial)
-    then begin
-      if (Info.AbbrevTag = DW_TAG_formal_parameter) then
-        inc(FParamCnt);
-      Info2 := Info.Clone;
-      FProcMembers.Add(Info2);
-      Info2.ReleaseReference;
-    end;
-    Info.GoNext;
-  end;
+    while Info . HasValidScope do:
+        //and
+        //not(Info.IsArtificial)
+        if ( ( Info . AbbrevTag = DW_TAG_formal_parameter ) or ( Info . AbbrevTag = DW_TAG_variable ) ) then:
+            if ( Info . AbbrevTag = DW_TAG_formal_parameter ) then:
+                inc ( FParamCnt )
+            Info2 := Info . Clone
+            FProcMembers . Add ( Info2 )
+            Info2 . ReleaseReference
+        Info . GoNext
 
-  Info.ReleaseReference;
-end;
+    Info . ReleaseReference
 
-procedure TFpSymbolDwarfTypeProc.NameNeeded;
-begin
-  case Kind of
-    skFunction:  SetName('function');
-    skProcedure: SetName('procedure');
-    else         SetName('');
-  end;
-end;
+procedure TFpSymbolDwarfTypeProc . NameNeeded:
+    case Kind of:
+        skFunction:
+            SetName ( 'function' )
+        skProcedure:
+            SetName ( 'procedure' )
+        else:
+            SetName ( '' )
 
-procedure TFpSymbolDwarfTypeProc.KindNeeded;
-begin
-  if TypeInfo <> nil then
-    SetKind(skFunction)
-  else
-    SetKind(skProcedure);
-end;
+procedure TFpSymbolDwarfTypeProc . KindNeeded:
+    if TypeInfo <> nil then:
+        SetKind ( skFunction )
+    else:
+        SetKind ( skProcedure )
 
-function TFpSymbolDwarfTypeProc.DoReadSize(const AValueObj: TFpValue; out
-  ASize: TFpDbgValueSize): Boolean;
-begin
-  ASize := ZeroSize;
-  Result := FAddressInfo <> nil;
-  DebugLn(FPDBG_DWARF_WARNINGS, 'function has no address info');
-  if Result then
-    ASize.Size := FAddressInfo^.EndPC - FAddressInfo^.StartPC;
-end;
+function TFpSymbolDwarfTypeProc . DoReadSize ( const AValueObj : TFpValue ; out ASize : TFpDbgValueSize ) : Boolean:
+    ASize := ZeroSize
+    Result := FAddressInfo <> nil
+    DebugLn ( FPDBG_DWARF_WARNINGS , 'function has no address info' )
+    if Result then:
+        ASize . Size := FAddressInfo ^ . EndPC - FAddressInfo ^ . StartPC
 
-function TFpSymbolDwarfTypeProc.GetNestedSymbolEx(AIndex: Int64; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-begin
-  CreateMembers;
-  AnParentTypeSymbol := nil;
-  FLastMember.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FLastMember, 'TFpSymbolDwarfDataProc.FLastMember'){$ENDIF};
-  FLastMember := TFpSymbolDwarf.CreateSubClass('', TDwarfInformationEntry(FProcMembers[AIndex]));
-  {$IFDEF WITH_REFCOUNT_DEBUG}FLastMember.DbgRenameReference(@FLastMember, 'TFpSymbolDwarfDataProc.FLastMember');{$ENDIF}
-  Result := FLastMember;
-end;
+function TFpSymbolDwarfTypeProc . GetNestedSymbolEx ( AIndex : Int64 ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    CreateMembers
+    AnParentTypeSymbol := nil
+    FLastMember . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FLastMember , 'TFpSymbolDwarfDataProc.FLastMember' ) {$ENDIF}
+    FLastMember := TFpSymbolDwarf . CreateSubClass ( '' , TDwarfInformationEntry ( FProcMembers [ AIndex ] ) )
+    {$IFDEF WITH_REFCOUNT_DEBUG}
+    FLastMember . DbgRenameReference ( @ FLastMember , 'TFpSymbolDwarfDataProc.FLastMember' )
+    {$ENDIF}
+    Result := FLastMember
 
-function TFpSymbolDwarfTypeProc.GetNestedSymbolExByName(const AIndex: String;
-  out AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-var
-  Info: TDwarfInformationEntry;
-  s: String;
-  i: Integer;
-begin
-  CreateMembers;
-  AnParentTypeSymbol := nil;
-  FLastMember.ReleaseReference{$IFDEF WITH_REFCOUNT_DEBUG}(@FLastMember, 'TFpSymbolDwarfDataProc.FLastMember'){$ENDIF};
-  FLastMember := nil;
-  for i := 0 to FProcMembers.Count - 1 do begin
-    Info := TDwarfInformationEntry(FProcMembers[i]);
-    if Info.ReadName(s) and (CompareText(s, AIndex) = 0) then begin
-      FLastMember := TFpSymbolDwarf.CreateSubClass('', Info);
-      {$IFDEF WITH_REFCOUNT_DEBUG}FLastMember.DbgRenameReference(@FLastMember, 'TFpSymbolDwarfDataProc.FLastMember');{$ENDIF}
-      break;
-    end;
-  end;
-  Result := FLastMember;
-end;
+function TFpSymbolDwarfTypeProc . GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    var
+        Info : TDwarfInformationEntry
+        s : String
+        i : Integer
+    CreateMembers
+    AnParentTypeSymbol := nil
+    FLastMember . ReleaseReference {$IFDEF WITH_REFCOUNT_DEBUG} ( @ FLastMember , 'TFpSymbolDwarfDataProc.FLastMember' ) {$ENDIF}
+    FLastMember := nil
+    for i := 0 to FProcMembers . Count - 1 do:
+        Info := TDwarfInformationEntry ( FProcMembers [ i ] )
+        if Info . ReadName ( s ) and ( CompareText ( s , AIndex ) = 0 ) then:
+            FLastMember := TFpSymbolDwarf . CreateSubClass ( '' , Info )
+            {$IFDEF WITH_REFCOUNT_DEBUG}
+            FLastMember . DbgRenameReference ( @ FLastMember , 'TFpSymbolDwarfDataProc.FLastMember' )
+            {$ENDIF}
+            break
+    Result := FLastMember
 
-function TFpSymbolDwarfTypeProc.GetNestedSymbolCount: Integer;
-begin
-  CreateMembers;
-  Result := FProcMembers.Count;
-end;
+function TFpSymbolDwarfTypeProc . GetNestedSymbolCount : Integer:
+    CreateMembers
+    Result := FProcMembers . Count
 
-constructor TFpSymbolDwarfTypeProc.Create(const AName: String;
-  AnInformationEntry: TDwarfInformationEntry; AInfo: PDwarfAddressInfo);
-begin
-  FAddressInfo := AInfo;
-  FParamCnt := -1;
-  inherited Create(AName, AnInformationEntry);
-end;
+constructor TFpSymbolDwarfTypeProc . Create ( const AName : String ; AnInformationEntry : TDwarfInformationEntry ; AInfo : PDwarfAddressInfo ):
+    FAddressInfo := AInfo
+    FParamCnt := - 1
+    inherited Create ( AName , AnInformationEntry )
 
-destructor TFpSymbolDwarfTypeProc.Destroy;
-begin
-  FreeAndNil(FProcMembers);
-  NilThenReleaseRef(FLastMember {$IFDEF WITH_REFCOUNT_DEBUG}, 'TFpSymbolDwarfDataProc.FLastMember'{$ENDIF});
-  inherited Destroy;
-end;
+destructor TFpSymbolDwarfTypeProc . Destroy:
+    FreeAndNil ( FProcMembers )
+    NilThenReleaseRef ( FLastMember {$IFDEF WITH_REFCOUNT_DEBUG} , 'TFpSymbolDwarfDataProc.FLastMember' {$ENDIF} )
+    inherited Destroy
 
-procedure TFpSymbolDwarfTypeProc.ResetValueBounds;
-begin
-  if FProcMembers <> nil then
-    ResetNestedValueBounds;
-  inherited ResetValueBounds;
-end;
+procedure TFpSymbolDwarfTypeProc . ResetValueBounds:
+    if FProcMembers <> nil then:
+        ResetNestedValueBounds
+    inherited ResetValueBounds
 
-function TFpSymbolDwarfTypeProc.ParamCount: integer;
-begin
-  Result := FParamCnt;
-  if Result >= 0 then
-    exit;
+function TFpSymbolDwarfTypeProc . ParamCount : integer:
+    Result := FParamCnt
+    if Result >= 0 then:
+        exit
 
-  CreateMembers;
-  Result := FParamCnt;
-end;
+    CreateMembers
+    Result := FParamCnt
 
 { TFpSymbolDwarfDataVariable }
 
-function TFpSymbolDwarfDataVariable.GetValueAddress(AValueObj: TFpValueDwarf; out
-  AnAddress: TFpDbgMemLocation): Boolean;
-var
-  AttrData: TDwarfAttribData;
-begin
-  if InformationEntry.GetAttribData(DW_AT_location, AttrData) then
-    Result := LocationFromAttrData(AttrData, AValueObj, AnAddress, nil, True)
-  else
-    Result := ConstantFromTag(DW_AT_const_value, FConstData, AnAddress);
-end;
+function TFpSymbolDwarfDataVariable . GetValueAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean:
+    var
+        AttrData : TDwarfAttribData
+    if InformationEntry . GetAttribData ( DW_AT_location , AttrData ) then:
+        Result := LocationFromAttrData ( AttrData , AValueObj , AnAddress , nil , True )
+    else:
+        Result := ConstantFromTag ( DW_AT_const_value , FConstData , AnAddress )
 
-function TFpSymbolDwarfDataVariable.HasAddress: Boolean;
-begin
-  // TODO: THis is wrong. It might allow for the @ operator on a const...
-  Result := InformationEntry.HasAttrib(DW_AT_location) or
-            InformationEntry.HasAttrib(DW_AT_const_value);
-end;
+function TFpSymbolDwarfDataVariable . HasAddress : Boolean:
+    // TODO: THis is wrong. It might allow for the @ operator on a const...
+    Result := InformationEntry . HasAttrib ( DW_AT_location ) or InformationEntry . HasAttrib ( DW_AT_const_value )
 
 { TFpSymbolDwarfDataParameter }
 
-function TFpSymbolDwarfDataParameter.GetValueAddress(AValueObj: TFpValueDwarf; out
-  AnAddress: TFpDbgMemLocation): Boolean;
-begin
-  Result := LocationFromTag(DW_AT_location, AValueObj, AnAddress);
-end;
+function TFpSymbolDwarfDataParameter . GetValueAddress ( AValueObj : TFpValueDwarf ; out AnAddress : TFpDbgMemLocation ) : Boolean:
+    Result := LocationFromTag ( DW_AT_location , AValueObj , AnAddress )
 
-function TFpSymbolDwarfDataParameter.HasAddress: Boolean;
-begin
-  Result := InformationEntry.HasAttrib(DW_AT_location);
-end;
+function TFpSymbolDwarfDataParameter . HasAddress : Boolean:
+    Result := InformationEntry . HasAttrib ( DW_AT_location )
 
-function TFpSymbolDwarfDataParameter.GetFlags: TDbgSymbolFlags;
-begin
-  Result := (inherited GetFlags) + [sfParameter];
-end;
+function TFpSymbolDwarfDataParameter . GetFlags : TDbgSymbolFlags:
+    Result := ( inherited GetFlags ) + [ sfParameter ]
 
 { TFpSymbolDwarfUnit }
 
-procedure TFpSymbolDwarfUnit.Init;
-begin
-  inherited Init;
-  SetSymbolType(stNone);
-  SetKind(skUnit);
-end;
+procedure TFpSymbolDwarfUnit . Init:
+    inherited Init
+    SetSymbolType ( stNone )
+    SetKind ( skUnit )
 
-procedure TFpSymbolDwarfUnit.NameNeeded;
-var
-  AName: String;
-begin
-  if CompilationUnit <> nil then
-    SetName(CompilationUnit.UnitName)
-  else
-  if InformationEntry.ReadName(AName) then
-    SetName(LazFileUtils.ExtractFileNameOnly(AName))
-  else
-    inherited NameNeeded;
-end;
+procedure TFpSymbolDwarfUnit . NameNeeded:
+    var
+        AName : String
+    if CompilationUnit <> nil then:
+        SetName ( CompilationUnit . UnitName )
+    else if InformationEntry . ReadName ( AName ) then:
+        SetName ( LazFileUtils . ExtractFileNameOnly ( AName ) )
+    else:
+        inherited NameNeeded
 
-function TFpSymbolDwarfUnit.GetNestedSymbolExByName(const AIndex: String; out
-  AnParentTypeSymbol: TFpSymbolDwarfType): TFpSymbol;
-var
-  Ident: TDwarfInformationEntry;
-begin
-  // Todo, param to only search external.
-  ReleaseRefAndNil(FLastChildByName);
-  Result := nil;
-  AnParentTypeSymbol := nil;
+function TFpSymbolDwarfUnit . GetNestedSymbolExByName ( const AIndex : String ; out AnParentTypeSymbol : TFpSymbolDwarfType ) : TFpSymbol:
+    var
+        Ident : TDwarfInformationEntry
+    // Todo, param to only search external.
+    ReleaseRefAndNil ( FLastChildByName )
+    Result := nil
+    AnParentTypeSymbol := nil
 
-  Ident := InformationEntry.Clone;
-  Ident.GoNamedChildEx(NameInfoForSearch(AIndex));
-  if Ident <> nil then
-    Result := TFpSymbolDwarf.CreateSubClass('', Ident);
-  ReleaseRefAndNil(Ident);
-  FLastChildByName := Result;
-end;
+    Ident := InformationEntry . Clone
+    Ident . GoNamedChildEx ( NameInfoForSearch ( AIndex ) )
+    if Ident <> nil then:
+        Result := TFpSymbolDwarf . CreateSubClass ( '' , Ident )
+    ReleaseRefAndNil ( Ident )
+    FLastChildByName := Result
 
-constructor TFpSymbolDwarfUnit.Create(const AName: String;
-  AnInformationEntry: TDwarfInformationEntry; ADbgInfo: TFpDwarfInfo);
-begin
-  FDwarf := ADbgInfo;
-  inherited Create(AName, AnInformationEntry);
-end;
+constructor TFpSymbolDwarfUnit . Create ( const AName : String ; AnInformationEntry : TDwarfInformationEntry ; ADbgInfo : TFpDwarfInfo ):
+    FDwarf := ADbgInfo
+    inherited Create ( AName , AnInformationEntry )
 
-destructor TFpSymbolDwarfUnit.Destroy;
-begin
-  ReleaseRefAndNil(FLastChildByName);
-  inherited Destroy;
-end;
+destructor TFpSymbolDwarfUnit . Destroy:
+    ReleaseRefAndNil ( FLastChildByName )
+    inherited Destroy
 
-function TFpSymbolDwarfUnit.CreateSymbolScope(
-  ALocationContext: TFpDbgSimpleLocationContext): TFpDbgSymbolScope;
-begin
-  Result := nil;
-  if FDwarf <> nil then
-    Result := CompilationUnit.DwarfSymbolClassMap.CreateScopeForSymbol
-      (ALocationContext, Self, FDwarf);
-end;
+function TFpSymbolDwarfUnit . CreateSymbolScope ( ALocationContext : TFpDbgSimpleLocationContext ) : TFpDbgSymbolScope:
+    Result := nil
+    if FDwarf <> nil then:
+        Result := CompilationUnit . DwarfSymbolClassMap . CreateScopeForSymbol ( ALocationContext , Self , FDwarf )
 
-function TFpSymbolDwarfUnit.CreateSymbolScope(
-  ALocationContext: TFpDbgSimpleLocationContext; ADwarfInfo: TFpDwarfInfo
-  ): TFpDbgSymbolScope;
-begin
-  Result := CompilationUnit.DwarfSymbolClassMap.CreateScopeForSymbol
-    (ALocationContext, Self, ADwarfInfo);
-end;
+function TFpSymbolDwarfUnit . CreateSymbolScope ( ALocationContext : TFpDbgSimpleLocationContext ; ADwarfInfo : TFpDwarfInfo ) : TFpDbgSymbolScope:
+    Result := CompilationUnit . DwarfSymbolClassMap . CreateScopeForSymbol ( ALocationContext , Self , ADwarfInfo )
 
 initialization
-  DwarfSymbolClassMapList.SetDefaultMap(TFpDwarfDefaultSymbolClassMap);
+DwarfSymbolClassMapList . SetDefaultMap ( TFpDwarfDefaultSymbolClassMap )
 
-  DBG_WARNINGS := DebugLogger.FindOrRegisterLogGroup('DBG_WARNINGS' {$IFDEF DBG_WARNINGS} , True {$ENDIF} );
-  FPDBG_DWARF_VERBOSE       := DebugLogger.FindOrRegisterLogGroup('FPDBG_DWARF_VERBOSE' {$IFDEF FPDBG_DWARF_VERBOSE} , True {$ENDIF} );
-  FPDBG_DWARF_ERRORS        := DebugLogger.FindOrRegisterLogGroup('FPDBG_DWARF_ERRORS' {$IFDEF FPDBG_DWARF_ERRORS} , True {$ENDIF} );
-  FPDBG_DWARF_WARNINGS      := DebugLogger.FindOrRegisterLogGroup('FPDBG_DWARF_WARNINGS' {$IFDEF FPDBG_DWARF_WARNINGS} , True {$ENDIF} );
-  FPDBG_DWARF_SEARCH        := DebugLogger.FindOrRegisterLogGroup('FPDBG_DWARF_SEARCH' {$IFDEF FPDBG_DWARF_SEARCH} , True {$ENDIF} );
-  FPDBG_DWARF_DATA_WARNINGS := DebugLogger.FindOrRegisterLogGroup('FPDBG_DWARF_DATA_WARNINGS' {$IFDEF FPDBG_DWARF_DATA_WARNINGS} , True {$ENDIF} );
+DBG_WARNINGS := DebugLogger . FindOrRegisterLogGroup ( 'DBG_WARNINGS' {$IFDEF DBG_WARNINGS} , True {$ENDIF} )
+FPDBG_DWARF_VERBOSE := DebugLogger . FindOrRegisterLogGroup ( 'FPDBG_DWARF_VERBOSE' {$IFDEF FPDBG_DWARF_VERBOSE} , True {$ENDIF} )
+FPDBG_DWARF_ERRORS := DebugLogger . FindOrRegisterLogGroup ( 'FPDBG_DWARF_ERRORS' {$IFDEF FPDBG_DWARF_ERRORS} , True {$ENDIF} )
+FPDBG_DWARF_WARNINGS := DebugLogger . FindOrRegisterLogGroup ( 'FPDBG_DWARF_WARNINGS' {$IFDEF FPDBG_DWARF_WARNINGS} , True {$ENDIF} )
+FPDBG_DWARF_SEARCH := DebugLogger . FindOrRegisterLogGroup ( 'FPDBG_DWARF_SEARCH' {$IFDEF FPDBG_DWARF_SEARCH} , True {$ENDIF} )
+FPDBG_DWARF_DATA_WARNINGS := DebugLogger . FindOrRegisterLogGroup ( 'FPDBG_DWARF_DATA_WARNINGS' {$IFDEF FPDBG_DWARF_DATA_WARNINGS} , True {$ENDIF} )
 
-  ThisNameInfo := NameInfoForSearch('THIS');
-  SelfNameInfo := NameInfoForSearch('SELF');
-  SelfDollarNameInfo := NameInfoForSearch('$SELF');
+ThisNameInfo := NameInfoForSearch ( 'THIS' )
+SelfNameInfo := NameInfoForSearch ( 'SELF' )
+SelfDollarNameInfo := NameInfoForSearch ( '$SELF' )
 
 end.
-

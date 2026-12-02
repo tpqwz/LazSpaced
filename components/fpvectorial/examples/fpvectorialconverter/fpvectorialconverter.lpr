@@ -1,16 +1,13 @@
-program fpvectorialconverter;
+program fpvectorialconverter:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, // this includes the LCL widgetset
-  Forms, fpvc_mainform, fpvectorialpkg;
+    // this includes the LCL widgetset
+    uses Interfaces , Forms , fpvc_mainform , fpvectorialpkg
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TformVectorialConverter, formVectorialConverter);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TformVectorialConverter , formVectorialConverter )
+    Application . Run

@@ -18,19 +18,12 @@
   Boston, MA 02110-1335, USA.
 }
 
-Program cleandirs;
+Program cleandirs:
 
-Uses
-{$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-{$ENDIF}{$ENDIF}
-  daemonapp, lazdaemonapp,
-  sysutils
-  { add your units here }, svcmap, svccleandirs, dircleaner;
+    { add your units here }
+    Uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} daemonapp , lazdaemonapp , sysutils , svcmap , svccleandirs , dircleaner
 
-begin
-  OnGetApplicationName:=@CleanDirApp;
-  Application.Title:='Directory Cleaning service';
-  Application.Initialize;
-  Application.Run;
-end.
+    OnGetApplicationName := @ CleanDirApp
+    Application . Title := 'Directory Cleaning service'
+    Application . Initialize
+    Application . Run

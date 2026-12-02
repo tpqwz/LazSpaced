@@ -9,29 +9,25 @@
   
   This unit registers the TSDFDataset/TFixedFormatDataset components of the FCL.
 }
-unit RegisterSDF;
+unit RegisterSDF
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, sdfdata, LazarusPackageIntf;
+uses Classes , SysUtils , LResources , sdfdata , LazarusPackageIntf
 
-procedure Register;
+procedure Register
 
 implementation
 
 {$R registersdf.res}
 
-procedure RegisterUnitSDF;
-begin
-  RegisterComponents('Data Access',[TSDFDataset,TFixedFormatDataSet]);
-end;
+procedure RegisterUnitSDF:
+    RegisterComponents ( 'Data Access' , [ TSDFDataset , TFixedFormatDataSet ] )
 
-procedure Register;
-begin
-  RegisterUnit('sdfdata',@RegisterUnitSDF);
-end;
+procedure Register:
+    RegisterUnit ( 'sdfdata' , @ RegisterUnitSDF )
 
 end.

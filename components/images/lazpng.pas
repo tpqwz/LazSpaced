@@ -14,17 +14,18 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit LazPNG;
+unit LazPNG
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Graphics;
+uses Graphics
 
 type
-  TPNGImage = TPortableNetworkGraphic; // deprecated
+    TPNGImage = TPortableNetworkGraphic
+    // deprecated
 
 implementation
 

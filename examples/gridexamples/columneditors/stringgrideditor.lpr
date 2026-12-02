@@ -1,6 +1,6 @@
-program stringgrideditor;
+program stringgrideditor:
 
-{ fpc/Lazarus demo of TStringGrid and the associated cell/button types.
+    { fpc/Lazarus demo of TStringGrid and the associated cell/button types.
 
   Copyright (C) 2013 Windsurfer contact via fpc/Lazarus forum
 
@@ -29,18 +29,13 @@ program stringgrideditor;
   along with this library; if not, write to the Free Software Foundation,
   Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 }
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses {$IFDEF UNIX} {$IFDEF UseCThreads}
-  cthreads, {$ENDIF} {$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms { add your units here },
-  main;
+    // this includes the LCL widgetset
+    { add your units here }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , main
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
-
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

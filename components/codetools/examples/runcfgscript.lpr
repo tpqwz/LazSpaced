@@ -23,56 +23,48 @@
   Abstract:
     Demo for automatic indentation.
 }
-program RunCfgScript;
+program RunCfgScript:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils, CodeToolManager, CodeCache, CodeToolsCfgScript, LazFileUtils, LazUTF8;
+    uses SysUtils , CodeToolManager , CodeCache , CodeToolsCfgScript , LazFileUtils , LazUTF8
 
-var
-  Code: TCodeBuffer;
-  Filename: String;
-  Src: String;
-  Engine: TCTConfigScriptEngine;
-  i: Integer;
-begin
-  if Paramcount>0 then begin
-    if Paramcount<>1 then begin
-      writeln('Usage: '+ParamStrUTF8(0)+' filename');
-      exit;
-    end;
-    Filename:=ExpandFileNameUTF8(ParamStrUTF8(1));
+    var
+        Code : TCodeBuffer
+        Filename : String
+        Src : String
+        Engine : TCTConfigScriptEngine
+        i : Integer
+    if Paramcount > 0 then:
+        if Paramcount <> 1 then:
+            writeln ( 'Usage: ' + ParamStrUTF8 ( 0 ) + ' filename' )
+            exit
+        Filename := ExpandFileNameUTF8 ( ParamStrUTF8 ( 1 ) )
 
-    // load the example unit
-    Code:=CodeToolBoss.LoadFile(Filename,false,false);
-    if Code=nil then
-      raise Exception.Create('unable to read '+Filename);
-    Src:=Code.Source;
-  end else begin
-    //Src:='a:=2; b:=3; if a+b=5 then Result:=13';
-    //Src:='if (TargetOS=''win32'') then Result:=3';
-    //Src:='a:=2; b:=3; b+=a;';
-    //Src:='a:=2; b:=''3''; b+=a;';
-    Src:='a:=''1''; if a=1 then b:=3;';
-  end;
+        // load the example unit
+        Code := CodeToolBoss . LoadFile ( Filename , false , false )
+        if Code = nil then:
+            raise Exception . Create ( 'unable to read ' + Filename )
+        Src := Code . Source
+    else:
+        //Src:='a:=2; b:=3; if a+b=5 then Result:=13';
+        //Src:='if (TargetOS=''win32'') then Result:=3';
+        //Src:='a:=2; b:=3; b+=a;';
+        //Src:='a:=2; b:=''3''; b+=a;';
+        Src := 'a:=''1''; if a=1 then b:=3;'
 
-  Engine:=TCTConfigScriptEngine.Create;
-  try
-    //Engine.MaxErrorCount:=0;
-    if not Engine.Execute(Src) then begin
-      writeln('Script failed to run:');
-      for i:=0 to Engine.ErrorCount-1 do
-        writeln(Engine.GetErrorStr(i));
-    end else begin
-      writeln('Result="',Engine.Variables['Result'],'"');
-    end;
-    Engine.Variables.WriteDebugReport('Variables');
-  except
-    on E: Exception do begin
-      writeln(E.Message);
-    end;
-  end;
-  Engine.Free;
-end.
-
+    Engine := TCTConfigScriptEngine . Create
+    try:
+        //Engine.MaxErrorCount:=0;
+        if not Engine . Execute ( Src ) then:
+            writeln ( 'Script failed to run:' )
+            for i := 0 to Engine . ErrorCount - 1 do:
+                writeln ( Engine . GetErrorStr ( i ) )
+        else:
+            writeln ( 'Result="' , Engine . Variables [ 'Result' ] , '"' )
+        Engine . Variables . WriteDebugReport ( 'Variables' )
+    except:
+        on E : Exception do:
+            writeln ( E . Message )
+    Engine . Free

@@ -23,259 +23,203 @@
 // 31.10.2006-Milano: Unit port establishment
 //
 { agg_line_aa_basics.pas }
-unit
- agg_line_aa_basics ;
+unit agg_line_aa_basics
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ;
+uses agg_basics
 
 { TYPES DEFINITION }
 const
- line_subpixel_shift = 8;                         //----line_subpixel_shift
- line_subpixel_size  = 1 shl line_subpixel_shift; //----line_subpixel_size
- line_subpixel_mask  = line_subpixel_size - 1;    //----line_subpixel_mask
+    line_subpixel_shift = 8
+    //----line_subpixel_shift
+    line_subpixel_size = 1 shl line_subpixel_shift
+    //----line_subpixel_size
+    line_subpixel_mask = line_subpixel_size - 1
+    //----line_subpixel_mask
 
- line_mr_subpixel_shift = 4;                            //----line_mr_subpixel_shift
- line_mr_subpixel_size  = 1 shl line_mr_subpixel_shift; //----line_mr_subpixel_size
- line_mr_subpixel_mask  = line_mr_subpixel_size - 1;    //----line_mr_subpixel_mask
+    line_mr_subpixel_shift = 4
+    //----line_mr_subpixel_shift
+    line_mr_subpixel_size = 1 shl line_mr_subpixel_shift
+    //----line_mr_subpixel_size
+    line_mr_subpixel_mask = line_mr_subpixel_size - 1
+    //----line_mr_subpixel_mask
 
 type
- line_parameters_ptr = ^line_parameters;
- line_parameters = object
-   x1, y1, x2, y2, dx, dy, sx, sy : int;
+    line_parameters_ptr = ^ line_parameters
+    line_parameters = object:
+        x1 , y1 , x2 , y2 , dx , dy , sx , sy : int
 
-   vertical : boolean;
+        vertical : boolean
 
-   inc_ ,len ,octant : int;
+        inc_ , len , octant : int
 
-   constructor Construct; overload;
-   constructor Construct(x1_ ,y1_ ,x2_ ,y2_ ,len_ : int ); overload;
+        constructor Construct; overload;
+        constructor Construct ( x1_ , y1_ , x2_ , y2_ , len_ : int ); overload;
+        function orthogonal_quadrant : unsigned
+        function diagonal_quadrant : unsigned
 
-   function  orthogonal_quadrant : unsigned;
-   function  diagonal_quadrant : unsigned;
+        function same_orthogonal_quadrant ( lp : line_parameters_ptr ) : boolean
+        function same_diagonal_quadrant ( lp : line_parameters_ptr ) : boolean
 
-   function  same_orthogonal_quadrant(lp : line_parameters_ptr ) : boolean;
-   function  same_diagonal_quadrant  (lp : line_parameters_ptr ) : boolean;
+    { GLOBAL PROCEDURES }
+function line_mr ( x : int ) : int
+function line_hr ( x : int ) : int
 
-  end;
+function line_dbl_hr ( x : int ) : int
+function line_coord ( x : double ) : int
 
-{ GLOBAL PROCEDURES }
- function  line_mr(x : int ) : int;
- function  line_hr(x : int ) : int;
+procedure bisectrix ( l1 , l2 : line_parameters_ptr ; x , y : int_ptr )
 
- function  line_dbl_hr(x : int ) : int;
- function  line_coord (x : double ) : int;
+procedure fix_degenerate_bisectrix_start ( lp : line_parameters_ptr ; x , y : int_ptr )
+procedure fix_degenerate_bisectrix_end ( lp : line_parameters_ptr ; x , y : int_ptr )
 
- procedure bisectrix(l1 ,l2 : line_parameters_ptr; x ,y : int_ptr );
-
- procedure fix_degenerate_bisectrix_start(lp : line_parameters_ptr; x ,y : int_ptr );
- procedure fix_degenerate_bisectrix_end  (lp : line_parameters_ptr; x ,y : int_ptr );
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 const
-// The number of the octant is determined as a 3-bit value as follows:
-// bit 0 = vertical flag
-// bit 1 = sx < 0
-// bit 2 = sy < 0
-//
-// [N] shows the number of the orthogonal quadrant
-// <M> shows the number of the diagonal quadrant
-//               <1>
-//   [1]          |          [0]
-//       . (3)011 | 001(1) .
-//         .      |      .
-//           .    |    .
-//             .  |  .
-//    (2)010     .|.     000(0)
-// <2> ----------.+.----------- <0>
-//    (6)110   .  |  .   100(4)
-//           .    |    .
-//         .      |      .
-//       .        |        .
-//         (7)111 | 101(5)
-//   [2]          |          [3]
-//               <3>
-//                                                0 ,1 ,2 ,3 ,4 ,5 ,6 ,7
- s_orthogonal_quadrant : array[0..7 ] of int8u = (0 ,0 ,1 ,1 ,3 ,3 ,2 ,2 );
- s_diagonal_quadrant   : array[0..7 ] of int8u = (0 ,1 ,2 ,1 ,0 ,3 ,2 ,3 );
+    // The number of the octant is determined as a 3-bit value as follows:
+    // bit 0 = vertical flag
+    // bit 1 = sx < 0
+    // bit 2 = sy < 0
+    //
+    // [N] shows the number of the orthogonal quadrant
+    // <M> shows the number of the diagonal quadrant
+    //               <1>
+    //   [1]          |          [0]
+    //       . (3)011 | 001(1) .
+    //         .      |      .
+    //           .    |    .
+    //             .  |  .
+    //    (2)010     .|.     000(0)
+    // <2> ----------.+.----------- <0>
+    //    (6)110   .  |  .   100(4)
+    //           .    |    .
+    //         .      |      .
+    //       .        |        .
+    //         (7)111 | 101(5)
+    //   [2]          |          [3]
+    //               <3>
+    //                                                0 ,1 ,2 ,3 ,4 ,5 ,6 ,7
+    s_orthogonal_quadrant : array [ 0 .. 7 ] of int8u = ( 0 , 0 , 1 , 1 , 3 , 3 , 2 , 2 )
+    s_diagonal_quadrant : array [ 0 .. 7 ] of int8u = ( 0 , 1 , 2 , 1 , 0 , 3 , 2 , 3 )
 
-{ UNIT IMPLEMENTATION }
-{ CONSTRUCT }
-constructor line_parameters.Construct;
-begin
-end;
+    { UNIT IMPLEMENTATION }
+    { CONSTRUCT }
+constructor line_parameters . Construct:
 
 { CONSTRUCT }
-constructor line_parameters.Construct(x1_ ,y1_ ,x2_ ,y2_ ,len_ : int );
-begin
- x1:=x1_;
- y1:=y1_;
- x2:=x2_;
- y2:=y2_;
- dx:=Abs(x2_ - x1_ );
- dy:=Abs(y2_ - y1_ );
+constructor line_parameters . Construct ( x1_ , y1_ , x2_ , y2_ , len_ : int ):
+    x1 := x1_
+    y1 := y1_
+    x2 := x2_
+    y2 := y2_
+    dx := Abs ( x2_ - x1_ )
+    dy := Abs ( y2_ - y1_ )
 
- if x2_ > x1_ then
-  sx:=1
- else
-  sx:=-1;
+    if x2_ > x1_ then:
+        sx := 1
+    else:
+        sx := - 1
 
- if y2_ > y1_ then
-  sy:=1
- else
-  sy:=-1;
+    if y2_ > y1_ then:
+        sy := 1
+    else:
+        sy := - 1
 
- vertical:=dy >= dx;
+    vertical := dy >= dx
 
- if vertical then
-  inc_:=sy
- else
-  inc_:=sx;
+    if vertical then:
+        inc_ := sy
+    else:
+        inc_ := sx
 
- len:=len_;
+    len := len_
 
- octant:=(sy and 4 ) or (sx and 2 ) or int(vertical );
-
-end;
+    octant := ( sy and 4 ) or ( sx and 2 ) or int ( vertical )
 
 { ORTHOGONAL_QUADRANT }
-function line_parameters.orthogonal_quadrant;
-begin
- result:=s_orthogonal_quadrant[octant ];
-
-end;
+function line_parameters . orthogonal_quadrant:
+    result := s_orthogonal_quadrant [ octant ]
 
 { DIAGONAL_QUADRANT }
-function line_parameters.diagonal_quadrant;
-begin
- result:=s_diagonal_quadrant[octant ];
-
-end;
+function line_parameters . diagonal_quadrant:
+    result := s_diagonal_quadrant [ octant ]
 
 { SAME_ORTHOGONAL_QUADRANT }
-function line_parameters.same_orthogonal_quadrant;
-begin
- result:=s_orthogonal_quadrant[octant ] = s_orthogonal_quadrant[lp.octant ];
-
-end;
+function line_parameters . same_orthogonal_quadrant:
+    result := s_orthogonal_quadrant [ octant ] = s_orthogonal_quadrant [ lp . octant ]
 
 { SAME_DIAGONAL_QUADRANT }
-function line_parameters.same_diagonal_quadrant;
-begin
- result:=s_diagonal_quadrant[octant ] = s_diagonal_quadrant[lp.octant ];
-
-end;
+function line_parameters . same_diagonal_quadrant:
+    result := s_diagonal_quadrant [ octant ] = s_diagonal_quadrant [ lp . octant ]
 
 { LINE_MR }
-function line_mr;
-begin
- result:=shr_int32(x ,line_subpixel_shift - line_mr_subpixel_shift ); 
-
-end;
+function line_mr:
+    result := shr_int32 ( x , line_subpixel_shift - line_mr_subpixel_shift )
 
 { LINE_HR }
-function line_hr;
-begin
- result:=x shl (line_subpixel_shift - line_mr_subpixel_shift );
-
-end;
+function line_hr:
+    result := x shl ( line_subpixel_shift - line_mr_subpixel_shift )
 
 { LINE_DBL_HR }
-function line_dbl_hr;
-begin
- result:=x shl line_subpixel_shift;
-
-end;
+function line_dbl_hr:
+    result := x shl line_subpixel_shift
 
 { LINE_COORD }
-function line_coord;
-begin
- result:=trunc(x * line_subpixel_size );
-
-end;
+function line_coord:
+    result := trunc ( x * line_subpixel_size )
 
 { BISECTRIX }
-procedure bisectrix;
-var
- k ,tx ,ty ,dx ,dy : double;
+procedure bisectrix:
+    var
+        k , tx , ty , dx , dy : double
 
-begin
- k :=l2.len / l1.len;
- tx:=l2.x2 - (l2.x1 - l1.x1 ) * k;
- ty:=l2.y2 - (l2.y1 - l1.y1 ) * k;
+    k := l2 . len / l1 . len
+    tx := l2 . x2 - ( l2 . x1 - l1 . x1 ) * k
+    ty := l2 . y2 - ( l2 . y1 - l1 . y1 ) * k
 
-//All bisectrices must be on the right of the line
-//If the next point is on the left (l1 => l2.2)
-//then the bisectix should be rotated by 180 degrees.
- if intdbl(l2.x2 - l2.x1 ) * intdbl(l2.y1 - l1.y1 ) <
-    intdbl(l2.y2 - l2.y1 ) * intdbl(l2.x1 - l1.x1 ) + 100.0 then
-  begin
-   tx:=tx - ((tx - l2.x1 ) * 2.0 );
-   ty:=ty - ((ty - l2.y1 ) * 2.0 );
+    //All bisectrices must be on the right of the line
+    //If the next point is on the left (l1 => l2.2)
+    //then the bisectix should be rotated by 180 degrees.
+    if intdbl ( l2 . x2 - l2 . x1 ) * intdbl ( l2 . y1 - l1 . y1 ) < intdbl ( l2 . y2 - l2 . y1 ) * intdbl ( l2 . x1 - l1 . x1 ) + 100.0 then:
+        tx := tx - ( ( tx - l2 . x1 ) * 2.0 )
+        ty := ty - ( ( ty - l2 . y1 ) * 2.0 )
 
-  end;
+    // Check if the bisectrix is too short
+    dx := tx - l2 . x1
+    dy := ty - l2 . y1
 
-// Check if the bisectrix is too short
- dx:=tx - l2.x1;
- dy:=ty - l2.y1;
+    if trunc ( Sqrt ( dx * dx + dy * dy ) ) < line_subpixel_size then:
+        x ^ := shr_int32 ( l2 . x1 + l2 . x1 + ( l2 . y1 - l1 . y1 ) + ( l2 . y2 - l2 . y1 ) , 1 )
+        y ^ := shr_int32 ( l2 . y1 + l2 . y1 - ( l2 . x1 - l1 . x1 ) - ( l2 . x2 - l2 . x1 ) , 1 )
 
- if trunc(Sqrt(dx * dx + dy * dy ) ) < line_subpixel_size then
-  begin
-   x^:=shr_int32(l2.x1 + l2.x1 + (l2.y1 - l1.y1 ) + (l2.y2 - l2.y1 ) ,1 );
-   y^:=shr_int32(l2.y1 + l2.y1 - (l2.x1 - l1.x1 ) - (l2.x2 - l2.x1 ) ,1 );
+        exit
 
-   exit;
-
-  end;
-
- x^:=trunc(tx );
- y^:=trunc(ty );
-
-end;
+    x ^ := trunc ( tx )
+    y ^ := trunc ( ty )
 
 { FIX_DEGENERATE_BISECTRIX_START }
-procedure fix_degenerate_bisectrix_start;
-var
- d : int;
+procedure fix_degenerate_bisectrix_start:
+    var
+        d : int
 
-begin
- d:=trunc(
-  (intdbl(x^ - lp.x2 ) * intdbl(lp.y2 - lp.y1 ) -
-   intdbl(y^ - lp.y2 ) * intdbl(lp.x2 - lp.x1 ) ) / lp.len );
+    d := trunc ( ( intdbl ( x ^ - lp . x2 ) * intdbl ( lp . y2 - lp . y1 ) - intdbl ( y ^ - lp . y2 ) * intdbl ( lp . x2 - lp . x1 ) ) / lp . len )
 
- if d < line_subpixel_size then
-  begin
-   x^:=lp.x1 + (lp.y2 - lp.y1 );
-   y^:=lp.y1 - (lp.x2 - lp.x1 );
-
-  end;
-
-end;
+    if d < line_subpixel_size then:
+        x ^ := lp . x1 + ( lp . y2 - lp . y1 )
+        y ^ := lp . y1 - ( lp . x2 - lp . x1 )
 
 { FIX_DEGENERATE_BISECTRIX_END }
-procedure fix_degenerate_bisectrix_end;
-var
- d : int;
+procedure fix_degenerate_bisectrix_end:
+    var
+        d : int
 
-begin
- d:=trunc(
-  (intdbl(x^ - lp.x2 ) * intdbl(lp.y2 - lp.y1 ) -
-   intdbl(y^ - lp.y2 ) * intdbl(lp.x2 - lp.x1 ) ) / lp.len );
+    d := trunc ( ( intdbl ( x ^ - lp . x2 ) * intdbl ( lp . y2 - lp . y1 ) - intdbl ( y ^ - lp . y2 ) * intdbl ( lp . x2 - lp . x1 ) ) / lp . len )
 
- if d < line_subpixel_size then
-  begin
-   x^:=lp.x2 + (lp.y2 - lp.y1 );
-   y^:=lp.y2 - (lp.x2 - lp.x1 );
+    if d < line_subpixel_size then:
+        x ^ := lp . x2 + ( lp . y2 - lp . y1 )
+        y ^ := lp . y2 - ( lp . x2 - lp . x1 )
 
-  end;
-
-end;
-
-END.
-
+end.

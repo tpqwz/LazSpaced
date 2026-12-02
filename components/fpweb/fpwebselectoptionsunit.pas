@@ -28,34 +28,32 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit fpWebSelectOptionsUnit;
+unit fpWebSelectOptionsUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  StdCtrls;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , StdCtrls
 
 type
 
-  { TfpWebSelectOptionsForm }
+    { TfpWebSelectOptionsForm }
 
-  TfpWebSelectOptionsForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    edtCaption: TEdit;
-    edtValue: TEdit;
-    Label1: TLabel;
-    Label2: TLabel;
-  private
+    TfpWebSelectOptionsForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        edtCaption : TEdit
+        edtValue : TEdit
+        Label1 : TLabel
+        Label2 : TLabel
+        private
 
-  public
-    function HtmlText:string;
-  end;
+        public
+        function HtmlText : string
 
 var
-  fpWebSelectOptionsForm: TfpWebSelectOptionsForm;
+    fpWebSelectOptionsForm : TfpWebSelectOptionsForm
 
 implementation
 
@@ -63,13 +61,10 @@ implementation
 
 { TfpWebSelectOptionsForm }
 
-function TfpWebSelectOptionsForm.HtmlText: string;
-begin
-  Result:='<option ';
-  if edtValue.Text <> '' then
-    Result:=Result + ' value="'+edtValue.Text+'"';
-  Result:=Result + '>'+edtCaption.Text+'</option>';
-end;
+function TfpWebSelectOptionsForm . HtmlText : string:
+    Result := '<option '
+    if edtValue . Text <> '' then:
+        Result := Result + ' value="' + edtValue . Text + '"'
+    Result := Result + '>' + edtCaption . Text + '</option>'
 
 end.
-

@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit JumpToImplementation;
+unit JumpToImplementation
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  CodeToolsExample1, LazarusPackageIntf;
+uses CodeToolsExample1 , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('CodeToolsExample1', @CodeToolsExample1.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'CodeToolsExample1' , @ CodeToolsExample1 . Register )
 
 initialization
-  RegisterPackage('JumpToImplementation', @Register);
+RegisterPackage ( 'JumpToImplementation' , @ Register )
 end.

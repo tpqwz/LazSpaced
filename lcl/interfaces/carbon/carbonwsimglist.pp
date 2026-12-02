@@ -14,31 +14,29 @@
   for details about the license.
  *****************************************************************************
 }
-unit CarbonWSImgList;
+unit CarbonWSImgList
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  ImgList,
 ////////////////////////////////////////////////////
-  WSImgList, WSLCLClasses;
+uses WSImgList , WSLCLClasses
 
 type
 
-  { TCarbonWSCustomImageListResolution }
+    { TCarbonWSCustomImageListResolution }
 
-  TCarbonWSCustomImageListResolution = class(TWSCustomImageListResolution)
-  published
-  end;
-
+    TCarbonWSCustomImageListResolution = class ( TWSCustomImageListResolution ):
+        published
 
 implementation
 

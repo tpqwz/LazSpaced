@@ -23,328 +23,296 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frClarifySpaces;
+unit frClarifySpaces
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls, ExtCtrls, Spin,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , ExtCtrls , Spin , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfClarifySpaces }
+    { TfClarifySpaces }
 
-  TfClarifySpaces = class(TAbstractIDEOptionsEditor)
-    cbAfterAssign: TComboBox;
-    cbAfterSemicolon: TComboBox;
-    cbAfterComma: TComboBox;
-    cbAfterColon: TComboBox;
-    cbBeforeSemicolon: TComboBox;
-    cbBeforeComma: TComboBox;
-    cbBeforeColon: TComboBox;
-    cbFixSpacing: TCheckBox;
-    cbMoveSpacesToBeforeColon: TCheckBox;
-    cbSpacesAroundOperators: TComboBox;
-    cbSpaceClassHeritage: TCheckBox;
-    cbBeforeAssign: TComboBox;
-    gbColon: TGroupBox;
-    lbAfterAssign: TLabel;
-    lbAfterSemicolon: TLabel;
-    lbAfterComma: TLabel;
-    lbAfterColon: TLabel;
-    lbBeforeSemicolon: TLabel;
-    lbBeforeComma: TLabel;
-    lbBeforeColon: TLabel;
-    lbSpacesAroundOperators: TLabel;
-    lblSpaceBeforeColonVar: TLabel;
-    lblSpacesBeforeColonClassVar: TLabel;
-    lblSpaceBeforeColonFn: TLabel;
-    lblSpaceBeforeColonParam: TLabel;
-    eSpaceBeforeColonVar: TSpinEdit;
-    eSpaceBeforeColonParam: TSpinEdit;
-    eSpaceBeforeColonFn: TSpinEdit;
-    eSpacesBeforeColonClassVar: TSpinEdit;
-    gbTabs: TGroupBox;
-    cbTabsToSpaces: TCheckBox;
-    cbSpacesToTabs: TCheckBox;
-    Label1: TLabel;
-    edtSpacesPerTab: TSpinEdit;
-    Label3: TLabel;
-    edtSpacesForTab: TSpinEdit;
-    eSpacesBeforeCaseLabel: TSpinEdit;
-    eSpacesBeforeLabel: TSpinEdit;
-    lblSpacesBeforeCaseLabel: TLabel;
-    lbBeforeAssign: TLabel;
-    lbSpacesBeforeLabel: TLabel;
-    cbMaxSpaces: TCheckBox;
-    edtMaxSpacesInCode: TSpinEdit;
-    GroupBoxInsertSpaceBeforeBracket: TGroupBox;
-    cbInsertSpaceBeforeBracketinFunctionDeclaration: TCheckBox;
-    cbInsertSpaceBeforeBracketinFunctionCall: TCheckBox;
-    cbBeforeOpenSquareBracketInExpression: TCheckBox;
-    GroupBoxSpacesInsideBrackets: TGroupBox;
-    CheckBoxInsertSpaceBeforeEnd: TCheckBox;
-    cbInsertSpaceAfterOpen: TCheckBox;
-    eSpacesBeforeColonGeneric: TSpinEdit;
-    lblSpacesBeforeColonGeneric: TLabel;
-    eSpaceBeforeColonConst: TSpinEdit;
-    lblSpaceBeforeColonConst: TLabel;
-    eSpacesBeforeColonRecordField: TSpinEdit;
-    lblSpacesBeforeColonRecordField: TLabel;
-    procedure cbTabsToSpacesClick(Sender: TObject);
-    procedure cbSpacesToTabsClick(Sender: TObject);
-    procedure cbMaxSpacesClick(Sender: TObject);
-    procedure FrameResize(Sender:TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfClarifySpaces = class ( TAbstractIDEOptionsEditor ):
+        cbAfterAssign : TComboBox
+        cbAfterSemicolon : TComboBox
+        cbAfterComma : TComboBox
+        cbAfterColon : TComboBox
+        cbBeforeSemicolon : TComboBox
+        cbBeforeComma : TComboBox
+        cbBeforeColon : TComboBox
+        cbFixSpacing : TCheckBox
+        cbMoveSpacesToBeforeColon : TCheckBox
+        cbSpacesAroundOperators : TComboBox
+        cbSpaceClassHeritage : TCheckBox
+        cbBeforeAssign : TComboBox
+        gbColon : TGroupBox
+        lbAfterAssign : TLabel
+        lbAfterSemicolon : TLabel
+        lbAfterComma : TLabel
+        lbAfterColon : TLabel
+        lbBeforeSemicolon : TLabel
+        lbBeforeComma : TLabel
+        lbBeforeColon : TLabel
+        lbSpacesAroundOperators : TLabel
+        lblSpaceBeforeColonVar : TLabel
+        lblSpacesBeforeColonClassVar : TLabel
+        lblSpaceBeforeColonFn : TLabel
+        lblSpaceBeforeColonParam : TLabel
+        eSpaceBeforeColonVar : TSpinEdit
+        eSpaceBeforeColonParam : TSpinEdit
+        eSpaceBeforeColonFn : TSpinEdit
+        eSpacesBeforeColonClassVar : TSpinEdit
+        gbTabs : TGroupBox
+        cbTabsToSpaces : TCheckBox
+        cbSpacesToTabs : TCheckBox
+        Label1 : TLabel
+        edtSpacesPerTab : TSpinEdit
+        Label3 : TLabel
+        edtSpacesForTab : TSpinEdit
+        eSpacesBeforeCaseLabel : TSpinEdit
+        eSpacesBeforeLabel : TSpinEdit
+        lblSpacesBeforeCaseLabel : TLabel
+        lbBeforeAssign : TLabel
+        lbSpacesBeforeLabel : TLabel
+        cbMaxSpaces : TCheckBox
+        edtMaxSpacesInCode : TSpinEdit
+        GroupBoxInsertSpaceBeforeBracket : TGroupBox
+        cbInsertSpaceBeforeBracketinFunctionDeclaration : TCheckBox
+        cbInsertSpaceBeforeBracketinFunctionCall : TCheckBox
+        cbBeforeOpenSquareBracketInExpression : TCheckBox
+        GroupBoxSpacesInsideBrackets : TGroupBox
+        CheckBoxInsertSpaceBeforeEnd : TCheckBox
+        cbInsertSpaceAfterOpen : TCheckBox
+        eSpacesBeforeColonGeneric : TSpinEdit
+        lblSpacesBeforeColonGeneric : TLabel
+        eSpaceBeforeColonConst : TSpinEdit
+        lblSpaceBeforeColonConst : TLabel
+        eSpacesBeforeColonRecordField : TSpinEdit
+        lblSpacesBeforeColonRecordField : TLabel
+        procedure cbTabsToSpacesClick ( Sender : TObject )
+        procedure cbSpacesToTabsClick ( Sender : TObject )
+        procedure cbMaxSpacesClick ( Sender : TObject )
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, SettingsTypes, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , SettingsTypes , JcfUIConsts , JcfIdeRegister
 
-constructor TfClarifySpaces.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_SPACES;
-end;
+constructor TfClarifySpaces . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_SPACES;
 
-function TfClarifySpaces.GetTitle: String;
-begin
-  Result := lisSpacesSpaces;
-end;
+function TfClarifySpaces . GetTitle : String:
+    Result := lisSpacesSpaces
 
-procedure TfClarifySpaces.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbFixSpacing.Caption := lisSpacesFixSpacing;
-  cbSpaceClassHeritage.Caption := lisSpacesSpaceBeforeClassHeritage;
+procedure TfClarifySpaces . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbFixSpacing . Caption := lisSpacesFixSpacing
+    cbSpaceClassHeritage . Caption := lisSpacesSpaceBeforeClassHeritage
 
-  gbColon.Caption := lisSpacesSpacesBeforeColonIn;
-  lblSpaceBeforeColonVar.Caption := lisSpacesVarDeclarations;
-  lblSpaceBeforeColonConst.Caption := lisSpacesConstDeclarations;
-  lblSpaceBeforeColonParam.Caption := lisSpacesProcedureParameters;
-  lblSpaceBeforeColonFn.Caption := lisSpacesFunctionReturnTypes;
-  lblSpacesBeforeColonClassVar.Caption := lisSpacesClassVariables;
-  lblSpacesBeforeColonRecordField.Caption := lisSpacesRecordFields;
-  lblSpacesBeforeCaseLabel.Caption := lisSpacesCaseLabel;
-  lbSpacesBeforeLabel.Caption := lisSpacesLabel;
-  lblSpacesBeforeColonGeneric.Caption := lisSpacesInGeneric;
+    gbColon . Caption := lisSpacesSpacesBeforeColonIn
+    lblSpaceBeforeColonVar . Caption := lisSpacesVarDeclarations
+    lblSpaceBeforeColonConst . Caption := lisSpacesConstDeclarations
+    lblSpaceBeforeColonParam . Caption := lisSpacesProcedureParameters
+    lblSpaceBeforeColonFn . Caption := lisSpacesFunctionReturnTypes
+    lblSpacesBeforeColonClassVar . Caption := lisSpacesClassVariables
+    lblSpacesBeforeColonRecordField . Caption := lisSpacesRecordFields
+    lblSpacesBeforeCaseLabel . Caption := lisSpacesCaseLabel
+    lbSpacesBeforeLabel . Caption := lisSpacesLabel
+    lblSpacesBeforeColonGeneric . Caption := lisSpacesInGeneric
 
-  cbMoveSpacesToBeforeColon.Caption := lisSpacesMoveSpacesToBeforeColon;
+    cbMoveSpacesToBeforeColon . Caption := lisSpacesMoveSpacesToBeforeColon
 
-  lbSpacesAroundOperators.Caption := lisSpacesSpacesAroundOperators;
-  cbSpacesAroundOperators.Items[0] := lisSpacesAlways;
-  cbSpacesAroundOperators.Items[1] := lisSpacesLeaveAsIs;
-  cbSpacesAroundOperators.Items[2] := lisSpacesNever;
+    lbSpacesAroundOperators . Caption := lisSpacesSpacesAroundOperators
+    cbSpacesAroundOperators . Items [ 0 ] := lisSpacesAlways
+    cbSpacesAroundOperators . Items [ 1 ] := lisSpacesLeaveAsIs
+    cbSpacesAroundOperators . Items [ 2 ] := lisSpacesNever
 
-  GroupBoxInsertSpaceBeforeBracket.Caption := lisSpacesInsertSpaceBeforeBracket;
-  cbInsertSpaceBeforeBracketinFunctionDeclaration.Caption :=
-    lisSpacesInFunctionDeclaration;
-  cbInsertSpaceBeforeBracketinFunctionCall.Caption := lisSpacesInFunctionCall;
-  cbBeforeOpenSquareBracketInExpression.Caption := lisSpacesBeforeInExpression;
+    GroupBoxInsertSpaceBeforeBracket . Caption := lisSpacesInsertSpaceBeforeBracket
+    cbInsertSpaceBeforeBracketinFunctionDeclaration . Caption := lisSpacesInFunctionDeclaration
+    cbInsertSpaceBeforeBracketinFunctionCall . Caption := lisSpacesInFunctionCall
+    cbBeforeOpenSquareBracketInExpression . Caption := lisSpacesBeforeInExpression
 
-  GroupBoxSpacesInsideBrackets.Caption := lisSpacesInsertSpaceInsideBrackets;
-  cbInsertSpaceAfterOpen.Caption := lisSpacesAfterOpen;
-  CheckBoxInsertSpaceBeforeEnd.Caption := lisSpacesBeforeEnd;
+    GroupBoxSpacesInsideBrackets . Caption := lisSpacesInsertSpaceInsideBrackets
+    cbInsertSpaceAfterOpen . Caption := lisSpacesAfterOpen
+    CheckBoxInsertSpaceBeforeEnd . Caption := lisSpacesBeforeEnd
 
-  gbTabs.Caption := lisSpacesTabCharacters;
-  cbTabsToSpaces.Caption := lisSpacesTurnTabsToSpaces;
-  Label1.Caption := lisSpacesSpacesPerTab;
-  cbSpacesToTabs.Caption := lisSpacesTurnSpacesToTabs;
-  Label3.Caption := lisSpacesSpacesForTab;
+    gbTabs . Caption := lisSpacesTabCharacters
+    cbTabsToSpaces . Caption := lisSpacesTurnTabsToSpaces
+    Label1 . Caption := lisSpacesSpacesPerTab
+    cbSpacesToTabs . Caption := lisSpacesTurnSpacesToTabs
+    Label3 . Caption := lisSpacesSpacesForTab
 
-  cbMaxSpaces.Caption := lisSpacesMaxSpacesInCode;
+    cbMaxSpaces . Caption := lisSpacesMaxSpacesInCode
 
-  lbBeforeAssign.Caption := lisSpacesSpacesBeforeAssign;
-  cbBeforeAssign.Items[0] := lisSpacesAlways;
-  cbBeforeAssign.Items[1] := lisSpacesLeaveAsIs;
-  cbBeforeAssign.Items[2] := lisSpacesNever;
+    lbBeforeAssign . Caption := lisSpacesSpacesBeforeAssign
+    cbBeforeAssign . Items [ 0 ] := lisSpacesAlways
+    cbBeforeAssign . Items [ 1 ] := lisSpacesLeaveAsIs
+    cbBeforeAssign . Items [ 2 ] := lisSpacesNever
 
-  lbAfterAssign.Caption := lisSpacesSpacesAfterAssign;
-  cbAfterAssign.Items[0] := lisSpacesAlways;
-  cbAfterAssign.Items[1] := lisSpacesLeaveAsIs;
-  cbAfterAssign.Items[2] := lisSpacesNever;
+    lbAfterAssign . Caption := lisSpacesSpacesAfterAssign
+    cbAfterAssign . Items [ 0 ] := lisSpacesAlways
+    cbAfterAssign . Items [ 1 ] := lisSpacesLeaveAsIs
+    cbAfterAssign . Items [ 2 ] := lisSpacesNever
 
-  lbBeforeComma.Caption := lisSpacesSpacesBeforeComma;
-  cbBeforeComma.Items[0] := lisSpacesAlways;
-  cbBeforeComma.Items[1] := lisSpacesLeaveAsIs;
-  cbBeforeComma.Items[2] := lisSpacesNever;
+    lbBeforeComma . Caption := lisSpacesSpacesBeforeComma
+    cbBeforeComma . Items [ 0 ] := lisSpacesAlways
+    cbBeforeComma . Items [ 1 ] := lisSpacesLeaveAsIs
+    cbBeforeComma . Items [ 2 ] := lisSpacesNever
 
-  lbAfterComma.Caption := lisSpacesSpacesAfterComma;
-  cbAfterComma.Items[0] := lisSpacesAlways;
-  cbAfterComma.Items[1] := lisSpacesLeaveAsIs;
-  cbAfterComma.Items[2] := lisSpacesNever;
+    lbAfterComma . Caption := lisSpacesSpacesAfterComma
+    cbAfterComma . Items [ 0 ] := lisSpacesAlways
+    cbAfterComma . Items [ 1 ] := lisSpacesLeaveAsIs
+    cbAfterComma . Items [ 2 ] := lisSpacesNever
 
-  lbBeforeColon.Caption := lisSpacesSpacesBeforeColon;
-  cbBeforeColon.Items[0] := lisSpacesAlways;
-  cbBeforeColon.Items[1] := lisSpacesLeaveAsIs;
-  cbBeforeColon.Items[2] := lisSpacesNever;
+    lbBeforeColon . Caption := lisSpacesSpacesBeforeColon
+    cbBeforeColon . Items [ 0 ] := lisSpacesAlways
+    cbBeforeColon . Items [ 1 ] := lisSpacesLeaveAsIs
+    cbBeforeColon . Items [ 2 ] := lisSpacesNever
 
-  lbAfterColon.Caption := lisSpacesSpacesAfterColon;
-  cbAfterColon.Items[0] := lisSpacesAlways;
-  cbAfterColon.Items[1] := lisSpacesLeaveAsIs;
-  cbAfterColon.Items[2] := lisSpacesNever;
+    lbAfterColon . Caption := lisSpacesSpacesAfterColon
+    cbAfterColon . Items [ 0 ] := lisSpacesAlways
+    cbAfterColon . Items [ 1 ] := lisSpacesLeaveAsIs
+    cbAfterColon . Items [ 2 ] := lisSpacesNever
 
-  lbBeforeSemicolon.Caption := lisSpacesSpacesBeforeSemicolon;
-  cbBeforeSemicolon.Items[0] := lisSpacesAlways;
-  cbBeforeSemicolon.Items[1] := lisSpacesLeaveAsIs;
-  cbBeforeSemicolon.Items[2] := lisSpacesNever;
+    lbBeforeSemicolon . Caption := lisSpacesSpacesBeforeSemicolon
+    cbBeforeSemicolon . Items [ 0 ] := lisSpacesAlways
+    cbBeforeSemicolon . Items [ 1 ] := lisSpacesLeaveAsIs
+    cbBeforeSemicolon . Items [ 2 ] := lisSpacesNever
 
-  lbAfterSemicolon.Caption := lisSpacesSpacesAfterSemicolon;
-  cbAfterSemicolon.Items[0] := lisSpacesAlways;
-  cbAfterSemicolon.Items[1] := lisSpacesLeaveAsIs;
-  cbAfterSemicolon.Items[2] := lisSpacesNever;
+    lbAfterSemicolon . Caption := lisSpacesSpacesAfterSemicolon
+    cbAfterSemicolon . Items [ 0 ] := lisSpacesAlways
+    cbAfterSemicolon . Items [ 1 ] := lisSpacesLeaveAsIs
+    cbAfterSemicolon . Items [ 2 ] := lisSpacesNever
 
-  JCFOptionsFrameDialogs[JCFOptionSpaces] := Self;
-end;
+    JCFOptionsFrameDialogs [ JCFOptionSpaces ] := Self
 
 {-------------------------------------------------------------------------------
   worker procs }
 
-procedure TfClarifySpaces.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Spaces do
-  begin
-    cbTabsToSpaces.Checked := TabsToSpaces;
-    cbSpacesToTabs.Checked := SpacesToTabs;
-    edtSpacesPerTab.Value  := SpacesPerTab;
-    edtSpacesForTab.Value  := SpacesForTab;
+procedure TfClarifySpaces . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Spaces do:
+        cbTabsToSpaces . Checked := TabsToSpaces
+        cbSpacesToTabs . Checked := SpacesToTabs
+        edtSpacesPerTab . Value := SpacesPerTab
+        edtSpacesForTab . Value := SpacesForTab
 
-    cbFixSpacing.Checked := FixSpacing;
+        cbFixSpacing . Checked := FixSpacing
 
-    cbSpaceClassHeritage.Checked := SpaceBeforeClassHeritage;
+        cbSpaceClassHeritage . Checked := SpaceBeforeClassHeritage
 
-    eSpaceBeforeColonVar.Value   := SpacesBeforeColonVar;
-    eSpaceBeforeColonConst.Value :=  SpacesBeforeColonConst;
-    eSpaceBeforeColonParam.Value := SpacesBeforeColonParam;
-    eSpaceBeforeColonFn.Value    := SpacesBeforeColonFn;
-    eSpacesBeforeColonClassVar.Value := SpacesBeforeColonClassVar;
+        eSpaceBeforeColonVar . Value := SpacesBeforeColonVar
+        eSpaceBeforeColonConst . Value := SpacesBeforeColonConst
+        eSpaceBeforeColonParam . Value := SpacesBeforeColonParam
+        eSpaceBeforeColonFn . Value := SpacesBeforeColonFn
+        eSpacesBeforeColonClassVar . Value := SpacesBeforeColonClassVar
 
-    eSpacesBeforeColonRecordField.Value := SpacesBeforeColonRecordField;
-    eSpacesBeforeCaseLabel.Value := SpacesBeforeColonCaseLabel;
-    eSpacesBeforeLabel.Value     := SpacesBeforeColonLabel;
-    eSpacesBeforeColonGeneric.Value := SpacesBeforeColonInGeneric;
+        eSpacesBeforeColonRecordField . Value := SpacesBeforeColonRecordField
+        eSpacesBeforeCaseLabel . Value := SpacesBeforeColonCaseLabel
+        eSpacesBeforeLabel . Value := SpacesBeforeColonLabel
+        eSpacesBeforeColonGeneric . Value := SpacesBeforeColonInGeneric
 
-    cbMaxSpaces.Checked      := UseMaxSpacesInCode;
-    edtMaxSpacesInCode.Value := MaxSpacesInCode;
+        cbMaxSpaces . Checked := UseMaxSpacesInCode
+        edtMaxSpacesInCode . Value := MaxSpacesInCode
 
-    cbSpacesAroundOperators.ItemIndex := Ord(SpaceForOperator);
-    cbBeforeAssign.ItemIndex := Ord(SpaceBeforeAssign);
-    cbAfterAssign.ItemIndex := Ord(SpaceAfterAssign);
-    cbBeforeComma.ItemIndex := Ord(SpaceBeforeComma);
-    cbAfterComma.ItemIndex := Ord(SpaceAfterComma);
-    cbBeforeColon.ItemIndex := Ord(SpaceBeforeColon);
-    cbAfterColon.ItemIndex := Ord(SpaceAfterColon);
-    cbBeforeSemicolon.ItemIndex := Ord(SpaceBeforeSemicolon);
-    cbAfterSemicolon.ItemIndex := Ord(SpaceAfterSemicolon);
+        cbSpacesAroundOperators . ItemIndex := Ord ( SpaceForOperator )
+        cbBeforeAssign . ItemIndex := Ord ( SpaceBeforeAssign )
+        cbAfterAssign . ItemIndex := Ord ( SpaceAfterAssign )
+        cbBeforeComma . ItemIndex := Ord ( SpaceBeforeComma )
+        cbAfterComma . ItemIndex := Ord ( SpaceAfterComma )
+        cbBeforeColon . ItemIndex := Ord ( SpaceBeforeColon )
+        cbAfterColon . ItemIndex := Ord ( SpaceAfterColon )
+        cbBeforeSemicolon . ItemIndex := Ord ( SpaceBeforeSemicolon )
+        cbAfterSemicolon . ItemIndex := Ord ( SpaceAfterSemicolon )
 
-    cbInsertSpaceBeforeBracketinFunctionDeclaration.Checked := SpaceBeforeOpenBracketsInFunctionDeclaration;
-    cbInsertSpaceBeforeBracketinFunctionCall.Checked := SpaceBeforeOpenBracketsInFunctionCall;
-    cbBeforeOpenSquareBracketInExpression.Checked := SpaceBeforeOpenSquareBracketsInExpression;
+        cbInsertSpaceBeforeBracketinFunctionDeclaration . Checked := SpaceBeforeOpenBracketsInFunctionDeclaration
+        cbInsertSpaceBeforeBracketinFunctionCall . Checked := SpaceBeforeOpenBracketsInFunctionCall
+        cbBeforeOpenSquareBracketInExpression . Checked := SpaceBeforeOpenSquareBracketsInExpression
 
-    cbInsertSpaceAfterOpen.Checked := SpaceAfterOpenBrackets;
-    CheckBoxInsertSpaceBeforeEnd.Checked := SpaceBeforeCloseBrackets;
+        cbInsertSpaceAfterOpen . Checked := SpaceAfterOpenBrackets
+        CheckBoxInsertSpaceBeforeEnd . Checked := SpaceBeforeCloseBrackets
 
-    cbMoveSpacesToBeforeColon.Checked := MoveSpaceToBeforeColon;
-  end;
+        cbMoveSpacesToBeforeColon . Checked := MoveSpaceToBeforeColon
 
-  cbTabsToSpacesClick(nil);
-  cbSpacesToTabsClick(nil);
-  cbMaxSpacesClick(nil);
-end;
+    cbTabsToSpacesClick ( nil )
+    cbSpacesToTabsClick ( nil )
+    cbMaxSpacesClick ( nil )
 
-procedure TfClarifySpaces.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Spaces do
-  begin
-    TabsToSpaces := cbTabsToSpaces.Checked;
-    SpacesToTabs := cbSpacesToTabs.Checked;
+procedure TfClarifySpaces . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Spaces do:
+        TabsToSpaces := cbTabsToSpaces . Checked
+        SpacesToTabs := cbSpacesToTabs . Checked
 
-    SpacesPerTab := edtSpacesPerTab.Value;
-    SpacesForTab := edtSpacesForTab.Value;
+        SpacesPerTab := edtSpacesPerTab . Value
+        SpacesForTab := edtSpacesForTab . Value
 
-    FixSpacing := cbFixSpacing.Checked;
+        FixSpacing := cbFixSpacing . Checked
 
-    SpaceBeforeClassHeritage := cbSpaceClassHeritage.Checked;
+        SpaceBeforeClassHeritage := cbSpaceClassHeritage . Checked
 
-    SpacesBeforeColonVar   := eSpaceBeforeColonVar.Value;
-    SpacesBeforeColonConst := eSpaceBeforeColonConst.Value;
+        SpacesBeforeColonVar := eSpaceBeforeColonVar . Value
+        SpacesBeforeColonConst := eSpaceBeforeColonConst . Value
 
+        SpacesBeforeColonParam := eSpaceBeforeColonParam . Value
+        SpacesBeforeColonFn := eSpaceBeforeColonFn . Value
+        SpacesBeforeColonClassVar := eSpacesBeforeColonClassVar . Value
 
-    SpacesBeforeColonParam := eSpaceBeforeColonParam.Value;
-    SpacesBeforeColonFn    := eSpaceBeforeColonFn.Value;
-    SpacesBeforeColonClassVar := eSpacesBeforeColonClassVar.Value;
+        SpacesBeforeColonRecordField := eSpacesBeforeColonRecordField . Value
+        SpacesBeforeColonCaseLabel := eSpacesBeforeCaseLabel . Value
+        SpacesBeforeColonLabel := eSpacesBeforeLabel . Value
+        SpacesBeforeColonInGeneric := eSpacesBeforeColonGeneric . Value
 
-    SpacesBeforeColonRecordField := eSpacesBeforeColonRecordField.Value;
-    SpacesBeforeColonCaseLabel := eSpacesBeforeCaseLabel.Value;
-    SpacesBeforeColonLabel := eSpacesBeforeLabel.Value;
-    SpacesBeforeColonInGeneric := eSpacesBeforeColonGeneric.Value;
+        UseMaxSpacesInCode := cbMaxSpaces . Checked
+        MaxSpacesInCode := edtMaxSpacesInCode . Value
 
-    UseMaxSpacesInCode := cbMaxSpaces.Checked;
-    MaxSpacesInCode    := edtMaxSpacesInCode.Value;
+        SpaceForOperator := TTriOptionStyle ( cbSpacesAroundOperators . ItemIndex )
+        SpaceBeforeAssign := TTriOptionStyle ( cbBeforeAssign . ItemIndex )
+        SpaceAfterAssign := TTriOptionStyle ( cbAfterAssign . ItemIndex )
+        SpaceBeforeComma := TTriOptionStyle ( cbBeforeComma . ItemIndex )
+        SpaceAfterComma := TTriOptionStyle ( cbAfterComma . ItemIndex )
+        SpaceBeforeColon := TTriOptionStyle ( cbBeforeColon . ItemIndex )
+        SpaceAfterColon := TTriOptionStyle ( cbAfterColon . ItemIndex )
+        SpaceBeforeSemicolon := TTriOptionStyle ( cbBeforeSemicolon . ItemIndex )
+        SpaceAfterSemicolon := TTriOptionStyle ( cbAfterSemicolon . ItemIndex )
 
-    SpaceForOperator := TTriOptionStyle(cbSpacesAroundOperators.ItemIndex);
-    SpaceBeforeAssign := TTriOptionStyle(cbBeforeAssign.ItemIndex);
-    SpaceAfterAssign := TTriOptionStyle(cbAfterAssign.ItemIndex);
-    SpaceBeforeComma := TTriOptionStyle(cbBeforeComma.ItemIndex);
-    SpaceAfterComma := TTriOptionStyle(cbAfterComma.ItemIndex);
-    SpaceBeforeColon := TTriOptionStyle(cbBeforeColon.ItemIndex);
-    SpaceAfterColon := TTriOptionStyle(cbAfterColon.ItemIndex);
-    SpaceBeforeSemicolon := TTriOptionStyle(cbBeforeSemicolon.ItemIndex);
-    SpaceAfterSemicolon := TTriOptionStyle(cbAfterSemicolon.ItemIndex);
+        SpaceBeforeOpenBracketsInFunctionDeclaration := cbInsertSpaceBeforeBracketinFunctionDeclaration . Checked
+        SpaceBeforeOpenBracketsInFunctionCall := cbInsertSpaceBeforeBracketinFunctionCall . Checked
+        SpaceBeforeOpenSquareBracketsInExpression := cbBeforeOpenSquareBracketInExpression . Checked
 
+        SpaceAfterOpenBrackets := cbInsertSpaceAfterOpen . Checked
+        SpaceBeforeCloseBrackets := CheckBoxInsertSpaceBeforeEnd . Checked
 
-    SpaceBeforeOpenBracketsInFunctionDeclaration := cbInsertSpaceBeforeBracketinFunctionDeclaration.Checked;
-    SpaceBeforeOpenBracketsInFunctionCall := cbInsertSpaceBeforeBracketinFunctionCall.Checked;
-    SpaceBeforeOpenSquareBracketsInExpression := cbBeforeOpenSquareBracketInExpression.Checked;
+        MoveSpaceToBeforeColon := cbMoveSpacesToBeforeColon . Checked
 
-    SpaceAfterOpenBrackets := cbInsertSpaceAfterOpen.Checked;
-    SpaceBeforeCloseBrackets := CheckBoxInsertSpaceBeforeEnd.Checked;
-
-    MoveSpaceToBeforeColon := cbMoveSpacesToBeforeColon.Checked;
-  end;
-end;
-
-class function TfClarifySpaces.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfClarifySpaces . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 {-------------------------------------------------------------------------------
   event handlers }
 
-procedure TfClarifySpaces.cbTabsToSpacesClick(Sender: TObject);
-begin
-  edtSpacesPerTab.Enabled := cbTabsToSpaces.Checked;
-end;
+procedure TfClarifySpaces . cbTabsToSpacesClick ( Sender : TObject ):
+    edtSpacesPerTab . Enabled := cbTabsToSpaces . Checked
 
-procedure TfClarifySpaces.cbSpacesToTabsClick(Sender: TObject);
-begin
-  edtSpacesForTab.Enabled := cbSpacesToTabs.Checked;
-end;
+procedure TfClarifySpaces . cbSpacesToTabsClick ( Sender : TObject ):
+    edtSpacesForTab . Enabled := cbSpacesToTabs . Checked
 
-procedure TfClarifySpaces.cbMaxSpacesClick(Sender: TObject);
-begin
-  edtMaxSpacesInCode.Enabled := cbMaxSpaces.Checked;
-end;
+procedure TfClarifySpaces . cbMaxSpacesClick ( Sender : TObject ):
+    edtMaxSpacesInCode . Enabled := cbMaxSpaces . Checked
 
-procedure TfClarifySpaces.FrameResize(Sender:TObject);
-begin
-  gbColon.Width:=trunc(Width*0.5);
-end;
+procedure TfClarifySpaces . FrameResize ( Sender : TObject ):
+    gbColon . Width := trunc ( Width * 0.5 )
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfClarifySpaces, JCFOptionSpaces, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfClarifySpaces , JCFOptionSpaces , JCFOptionClarify )
 end.

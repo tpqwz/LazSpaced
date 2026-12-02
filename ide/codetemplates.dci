@@ -14,65 +14,58 @@ array[$Param(0)..$Param(1)] of $Param(Type) = (|);
 $(AttributesStart)
 EnableMakros=true
 $(AttributesEnd)
-case $Param(var) of
-  : |;
-  : ;
-end$AddSemicolon()
+case $Param(var) of:
+    : |
+    :
 [be | begin end else begin end]
 $(AttributesStart)
 EnableMakros=true
 $(AttributesEnd)
-begin
-  |
-end else begin
-
-end$AddSemicolon()
+:
+    |
+else:
 [casee | case statement (with else)]
 $(AttributesStart)
 EnableMakros=true
 $(AttributesEnd)
-case $Param(var) of
-  : |;
-  : ;
-else ;
-end$AddSemicolon()
+case $Param(var) of:
+    : |
+    :
+else:
 [classf | class declaration (all parts)]
 $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-$Param(ClassName) = class($Param(InheritedClass))
-private
+$Param(ClassName) = class($Param(InheritedClass)):
+    private
 
-public
-  |
-  constructor Create;
-  destructor Destroy; override;
-end;
+    public
+        |
+        constructor Create
+        destructor Destroy; override
 [classd | class declaration (no parts)]
 $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-$Param(ClassName) = class($Param(InheritedClass))
-  |
-end;
+$Param(ClassName) = class($Param(InheritedClass)):
+    |
 [classc | class declaration (with Create/Destroy overrides)]
 $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-$Param(ClassName) = class($Param(InheritedClass))
-private
+$Param(ClassName) = class($Param(InheritedClass)):
+    private
 
-protected
+    protected
 
-public
-  |
-  constructor Create; override;
-  destructor Destroy; override;
-published
-end;
+    public
+        |
+        constructor Create; override
+        destructor Destroy; override
+    published
 [d | debugln]
 $(AttributesStart)
 EnableMakros=true
@@ -90,18 +83,14 @@ $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-for $Param(CounterVar) := $Param(0) to Pred($Param(Count)) do
-begin
-  |
-end$AddSemicolon()
+for $Param(CounterVar) := $Param(0) to Pred($Param(Count)) do:
+    |
 [function | function declaration]
 $(AttributesStart)
 EnableMakros=true
 $(AttributesEnd)
-function $Param(Name)($Param()): $Param(Type);
-begin
-  |
-end;
+function $Param(Name)($Param()): $Param(Type):
+    |
 [hexc | HexStr(Cardinal(),8)]
 $(AttributesStart)
 EnableMakros=true
@@ -118,10 +107,8 @@ $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-if $Param(Conditional) then
-begin
-  |
-end$AddSemicolon()
+if $Param(Conditional) then:
+    |
 [ife | if then (no begin/end) else (no begin/end)]
 $(AttributesStart)
 EnableMakros=true
@@ -135,20 +122,15 @@ $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-if $Param(Conditional) then
-begin
-  |
-end else begin
-
-end$AddSemicolon()
+if $Param(Conditional) then:
+    |
+else:
 [procedure | procedure declaration]
 $(AttributesStart)
 EnableMakros=true
 $(AttributesEnd)
-procedure $Param(ProcName)($Param());
-begin
-  |
-end;
+procedure $Param(ProcName)($Param()):
+    |
 [ofall | case of all enums]
 $(AttributesStart)
 EnableMakros=true
@@ -159,41 +141,35 @@ of
 $(AttributesStart)
 EnableMakros=true
 $(AttributesEnd)
-try
-  | 
-except
-
-end$AddSemicolon()
+try:
+    |
+except:
 [tryf | try finally]
 $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-try
-  |
-finally
-  $Param(FreeStatement,default)
-end$AddSemicolon()
+try:
+    |
+finally:
+    $Param(FreeStatement,default)
 [trycf | try finally (with Create/Free)]
 $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-$Param(VarName) := $Param(TMyClassName).Create;
-try
-  |
-finally
-  $Param(VarName,Sync=1).Free;
-end;
+$Param(VarName) := $Param(TMyClassName).Create
+try:
+    |
+finally:
+    $Param(VarName,Sync=1).Free
 [whileb | while statement]
 $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-while $Param(LoopCondition) do
-begin
-  |
-end$AddSemicolon()
+while $Param(LoopCondition) do:
+    |
 [whiles | while (no begin)]
 $(AttributesStart)
 EnableMakros=true
@@ -205,17 +181,14 @@ $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-with $Param(Object) do
-begin
-  |
-end$AddSemicolon()
+with $Param(Object) do:
+    |
 [b | begin end]
 $(AttributesStart)
 EnableMakros=true
 $(AttributesEnd)
-begin
-  |
-end$AddSemicolon()
+:
+    |
 [withs | with (no begin)]
 $(AttributesStart)
 EnableMakros=true
@@ -228,16 +201,14 @@ $(AttributesStart)
 EnableMakros=true
 RemoveChar=true
 $(AttributesEnd)
-with $Param(Object) do
-begin
-  Name:='$Param(NameText)';
-  Parent:=Self;
-  Left:=$Param(0);
-  Top:=$Param(0);
-  Width:=$Param(0);
-  Height:=$Param(0);
-  Caption:='$Param(CaptionText)';
-end$AddSemicolon()
+with $Param(Object) do:
+    Name := '$Param(NameText)'
+    Parent := Self
+    Left := $Param(0)
+    Top := $Param(0)
+    Width := $Param(0)
+    Height := $Param(0)
+    Caption := '$Param(CaptionText)'
 |
 [fpc | Conditional FPC Mode]
 $(AttributesStart)

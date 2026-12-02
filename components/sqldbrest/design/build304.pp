@@ -1,4 +1,4 @@
-unit build304;
+unit build304
 
 { ---------------------------------------------------------------------
   This unit is only needed to build with FPC 3.0.4:
@@ -11,14 +11,13 @@ unit build304;
 
   Michael.
   ---------------------------------------------------------------------}
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  sqldbrestcsv ,sqldbrestxml, sqldbrestcds, sqldbrestado,sqldbrestmodule;
+uses sqldbrestcsv , sqldbrestxml , sqldbrestcds , sqldbrestado , sqldbrestmodule
 
 implementation
 
 end.
-

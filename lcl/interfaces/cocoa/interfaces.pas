@@ -15,25 +15,23 @@
   for details about the license.
  *****************************************************************************
 }
-unit Interfaces;
- 
-{$mode objfpc}{$H+} 
+unit Interfaces
+
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses 
-  {$IFNDEF DisableCWString}cwstring,{$ENDIF}
-  InterfaceBase, CocoaWSFactory;
+uses {$IFNDEF DisableCWString} cwstring , {$ENDIF} InterfaceBase , CocoaWSFactory
 
 implementation
 
-uses 
-  CocoaInt, Forms;
+uses CocoaInt , Forms
 
 initialization
-  CreateWidgetset(TCocoaWidgetSet);
+CreateWidgetset ( TCocoaWidgetSet )
 
 finalization
-  FreeWidgetSet;
+FreeWidgetSet
 
 end.

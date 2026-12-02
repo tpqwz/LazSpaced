@@ -13,76 +13,65 @@
 
  **********************************************************************}
 
-unit fpreportdesignreportdata;
+unit fpreportdesignreportdata
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, db, forms, fpjson, fpreport, fpreportData;
+uses Classes , SysUtils , db , forms , fpjson , fpreport , fpreportData
 
-Type
-  EDesignReportData = Class(EReportDataError);
+type
+    EDesignReportData = Class ( EReportDataError )
 
-  { TDesignReportDataHandler }
+    { TDesignReportDataHandler }
 
-  { TReportDataConfigFrame }
+    { TReportDataConfigFrame }
 
-  TReportDataConfigFrame = Class(TFrame)
-  Public
-    Procedure GetConfig(aConfig : TJSONObject); virtual; abstract;
-    Procedure SetConfig(aConfig : TJSONObject); virtual; abstract;
-    Function SaveNotOKMessage : String; virtual;
-  end;
+    TReportDataConfigFrame = Class ( TFrame ):
+        public
+        Procedure GetConfig ( aConfig : TJSONObject ); virtual; abstract;
+        Procedure SetConfig ( aConfig : TJSONObject ); virtual; abstract;
+        Function SaveNotOKMessage : String; virtual;
 
-  { TDesignReportDataManager }
+    { TDesignReportDataManager }
 
-  TDesignReportDataManager = class(TFPCustomReportDataManager)
-  private
-  Public
-    class function HasDesignTypeHandler(aTypeName: String) : Boolean;
-    class function CreateConfigFrame(aTypeName: String; AOwner: TComponent): TReportDataConfigFrame;
-    Property DataDefinitions;
-  end;
+    TDesignReportDataManager = class ( TFPCustomReportDataManager ):
+        private
+        public
+        class function HasDesignTypeHandler ( aTypeName : String ) : Boolean
+        class function CreateConfigFrame ( aTypeName : String ; AOwner : TComponent ) : TReportDataConfigFrame
+        Property DataDefinitions
 
 implementation
 
-Resourcestring
-  SErrNotDesignData = 'The handler for data type %s is registered, but cannot handle visual configuration';
+resourcestring
+    SErrNotDesignData = 'The handler for data type %s is registered, but cannot handle visual configuration'
 
-{ TReportDataConfigFrame }
+    { TReportDataConfigFrame }
 
-function TReportDataConfigFrame.SaveNotOKMessage: String;
-begin
-  Result:='';
-end;
+function TReportDataConfigFrame . SaveNotOKMessage : String:
+    Result := ''
 
 { TDesignReportDataCollection }
 
+class function TDesignReportDataManager . HasDesignTypeHandler ( aTypeName : String ) : Boolean:
 
-class function TDesignReportDataManager.HasDesignTypeHandler(aTypeName: String): Boolean;
+    var
+        C : TComponentClass
 
-Var
-  C: TComponentClass;
+    C := GetConfigFrameClass ( aTypeName )
+    Result := C . InheritsFrom ( TReportDataConfigFrame )
 
-begin
-  C:=GetConfigFrameClass(aTypeName);
-  Result:=C.InheritsFrom(TReportDataConfigFrame);
-end;
+Class function TDesignReportDataManager . CreateConfigFrame ( aTypeName : String ; AOwner : TComponent ) : TReportDataConfigFrame:
 
+    var
+        C : TComponentClass
 
-Class function TDesignReportDataManager.CreateConfigFrame(aTypeName : String; AOwner: TComponent): TReportDataConfigFrame;
-
-Var
-  C: TComponentClass;
-
-begin
-  C:=GetConfigFrameClass(aTypeName);
-  if not C.InheritsFrom(TReportDataConfigFrame) then
-    Raise EDesignReportData.CreateFmt(SErrNotDesignData,[aTypeName]);
-  Result:=TReportDataConfigFrame(C.Create(aOwner));
-end;
+    C := GetConfigFrameClass ( aTypeName )
+    if not C . InheritsFrom ( TReportDataConfigFrame ) then:
+        Raise EDesignReportData . CreateFmt ( SErrNotDesignData , [ aTypeName ] )
+    Result := TReportDataConfigFrame ( C . Create ( aOwner ) )
 
 end.
-

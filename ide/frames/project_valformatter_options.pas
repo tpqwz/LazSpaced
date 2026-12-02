@@ -1,36 +1,32 @@
-unit Project_ValFormatter_Options;
+unit Project_ValFormatter_Options
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, ExtCtrls, StdCtrls,
-  IdeDbgValueFormatterSettingsFrame, IdeDebuggerValueFormatter,
-  IdeDebuggerStringConstants, ProjectDebugLink, LazarusIDEStrConsts, DebugManager, Project,
-  DividerBevel, IDEOptionsIntf, IDEOptEditorIntf, DbgIntfDebuggerBase;
+uses Classes , SysUtils , Forms , Controls , ExtCtrls , StdCtrls , IdeDbgValueFormatterSettingsFrame , IdeDebuggerValueFormatter , IdeDebuggerStringConstants , ProjectDebugLink , LazarusIDEStrConsts , DebugManager , Project , DividerBevel , IDEOptionsIntf , IDEOptEditorIntf , DbgIntfDebuggerBase
 
 type
 
-  { TIdeProjectValueFormatterOptionsFrame }
+    { TIdeProjectValueFormatterOptionsFrame }
 
-  TIdeProjectValueFormatterOptionsFrame = class(TAbstractIDEOptionsEditor)
-    chkStoreInSession: TCheckBox;
-    chkUseGlobalList: TCheckBox;
-    chkUseProjList: TCheckBox;
-    DividerBevel1: TDividerBevel;
-    IdeDbgVarFormatterFrame1: TIdeDbgVarFormatterFrame;
-    Panel1: TPanel;
-  private
-    FValFormatList: TIdeDbgValueFormatterSelectorList;
-  public
-    destructor Destroy; override;
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TIdeProjectValueFormatterOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        chkStoreInSession : TCheckBox
+        chkUseGlobalList : TCheckBox
+        chkUseProjList : TCheckBox
+        DividerBevel1 : TDividerBevel
+        IdeDbgVarFormatterFrame1 : TIdeDbgVarFormatterFrame
+        Panel1 : TPanel
+        private
+        FValFormatList : TIdeDbgValueFormatterSelectorList
+        public
+        destructor Destroy; override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -38,68 +34,50 @@ implementation
 
 { TIdeProjectValueFormatterOptionsFrame }
 
-destructor TIdeProjectValueFormatterOptionsFrame.Destroy;
-begin
-  inherited Destroy;
-  FValFormatList.Free;
-end;
+destructor TIdeProjectValueFormatterOptionsFrame . Destroy:
+    inherited Destroy
+    FValFormatList . Free
 
-function TIdeProjectValueFormatterOptionsFrame.GetTitle: String;
-begin
-  Result := dlgVarFormatterDebugOptions;
-end;
+function TIdeProjectValueFormatterOptionsFrame . GetTitle : String:
+    Result := dlgVarFormatterDebugOptions
 
-procedure TIdeProjectValueFormatterOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  IdeDbgVarFormatterFrame1.Setup;
-  chkStoreInSession.Caption := drsStoreFormatterConfigInSes;
-  chkStoreInSession.Hint := drsThisOnlyAffectsTheListOfFormatter;
-  chkUseGlobalList.Caption := drsUseTheIDEGlobalListOfFormatter;
-  chkUseProjList.Caption := drsUseTheProjectListOfFormatter;
-end;
+procedure TIdeProjectValueFormatterOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    IdeDbgVarFormatterFrame1 . Setup
+    chkStoreInSession . Caption := drsStoreFormatterConfigInSes
+    chkStoreInSession . Hint := drsThisOnlyAffectsTheListOfFormatter
+    chkUseGlobalList . Caption := drsUseTheIDEGlobalListOfFormatter
+    chkUseProjList . Caption := drsUseTheProjectListOfFormatter
 
-procedure TIdeProjectValueFormatterOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  if FValFormatList = nil then
-    FValFormatList := TIdeDbgValueFormatterSelectorList.Create;
-  FValFormatList.Assign(DbgProjectLink.ValueFormatterConfig);
-  FValFormatList.Changed := False;
-  IdeDbgVarFormatterFrame1.ValFormatterList := FValFormatList;
+procedure TIdeProjectValueFormatterOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    if FValFormatList = nil then:
+        FValFormatList := TIdeDbgValueFormatterSelectorList . Create
+    FValFormatList . Assign ( DbgProjectLink . ValueFormatterConfig )
+    FValFormatList . Changed := False
+    IdeDbgVarFormatterFrame1 . ValFormatterList := FValFormatList
 
-  chkStoreInSession.Checked := DbgProjectLink.StoreValueFormatterConfigInSession;
-  chkUseGlobalList.Checked  := DbgProjectLink.UseValueFormatterFromIDE;
-  chkUseProjList.Checked    := DbgProjectLink.UseValueFormatterFromProject;
-end;
+    chkStoreInSession . Checked := DbgProjectLink . StoreValueFormatterConfigInSession
+    chkUseGlobalList . Checked := DbgProjectLink . UseValueFormatterFromIDE
+    chkUseProjList . Checked := DbgProjectLink . UseValueFormatterFromProject
 
-procedure TIdeProjectValueFormatterOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-var
-  HasChg: Boolean;
-begin
-  IdeDbgVarFormatterFrame1.SaveCurrent;
+procedure TIdeProjectValueFormatterOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        HasChg : Boolean
+    IdeDbgVarFormatterFrame1 . SaveCurrent
 
-  HasChg :=
-    (DbgProjectLink.UseValueFormatterFromIDE <> chkUseGlobalList.Checked) or
-    (DbgProjectLink.UseValueFormatterFromProject <> chkUseProjList.Checked) or
-    FValFormatList.Changed;
+    HasChg := ( DbgProjectLink . UseValueFormatterFromIDE <> chkUseGlobalList . Checked ) or ( DbgProjectLink . UseValueFormatterFromProject <> chkUseProjList . Checked ) or FValFormatList . Changed
 
-  DbgProjectLink.StoreValueFormatterConfigInSession := chkStoreInSession.Checked;
-  DbgProjectLink.UseValueFormatterFromIDE := chkUseGlobalList.Checked;
-  DbgProjectLink.UseValueFormatterFromProject := chkUseProjList.Checked;
+    DbgProjectLink . StoreValueFormatterConfigInSession := chkStoreInSession . Checked
+    DbgProjectLink . UseValueFormatterFromIDE := chkUseGlobalList . Checked
+    DbgProjectLink . UseValueFormatterFromProject := chkUseProjList . Checked
 
-  if FValFormatList.Changed or HasChg then begin
-    DbgProjectLink.ValueFormatterConfig.Assign(FValFormatList);
-    DbgProjectLink.ValueFormatterConfig.Changed := True;
+    if FValFormatList . Changed or HasChg then:
+        DbgProjectLink . ValueFormatterConfig . Assign ( FValFormatList )
+        DbgProjectLink . ValueFormatterConfig . Changed := True
 
-  end;
-end;
-
-class function TIdeProjectValueFormatterOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TProjectIDEOptions;
-end;
+class function TIdeProjectValueFormatterOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TProjectIDEOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupProject, TIdeProjectValueFormatterOptionsFrame, ProjectOptionsDbgValueFormatter, ProjectOptionsDebug);
+RegisterIDEOptionsEditor ( GroupProject , TIdeProjectValueFormatterOptionsFrame , ProjectOptionsDbgValueFormatter , ProjectOptionsDebug )
 
 end.
-

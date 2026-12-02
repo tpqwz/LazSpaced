@@ -4,536 +4,401 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program rasterizers2 ;
-{$mode Delphi}
-
-{DEFINE AGG_GRAY8 }
-{$DEFINE AGG_BGR24 }
-{DEFINE AGG_RGB24 }
-{DEFINE AGG_BGRA32 }
-{DEFINE AGG_RGBA32 }
-{DEFINE AGG_ARGB32 }
-{DEFINE AGG_ABGR32 }
-{DEFINE AGG_RGB565 }
-{DEFINE AGG_RGB555 }
-
-uses
- Math ,SysUtils ,
-
- agg_basics ,
- agg_platform_support ,
-
- agg_ctrl ,
- agg_slider_ctrl ,
- agg_cbox_ctrl ,
-
- agg_rasterizer_scanline_aa ,
- agg_rasterizer_outline ,
- agg_rasterizer_outline_aa ,
- agg_scanline ,
- agg_scanline_p ,
-
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_renderer_primitives ,
- agg_renderer_outline_aa ,
- agg_renderer_outline_image ,
- agg_render_scanlines ,
-
- agg_gsv_text ,
- agg_conv_stroke ,
- agg_conv_transform ,
- agg_vertex_source ,
- agg_math_stroke ,
- agg_trans_affine ,
- agg_pattern_filters_rgba ,
- agg_gamma_functions
-
-{$I pixel_formats.inc }
-{$I agg_mode.inc }
-
-const
- flip_y = true;
-
- pixmap_chain : array[0..113 ] of int32u = (
-  16 ,7 ,
-  $00ffffff ,$00ffffff ,$00ffffff ,$00ffffff ,$b4c29999 ,$ff9a5757 ,$ff9a5757 ,
-  $ff9a5757 ,$ff9a5757 ,$ff9a5757 ,$ff9a5757 ,$b4c29999 ,$00ffffff ,$00ffffff ,
-  $00ffffff ,$00ffffff ,$00ffffff ,$00ffffff ,$0cfbf9f9 ,$ff9a5757 ,$ff660000 ,
-  $ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,
-  $b4c29999 ,$00ffffff ,$00ffffff ,$00ffffff ,$00ffffff ,$5ae0cccc ,$ffa46767 ,
-  $ff660000 ,$ff975252 ,$7ed4b8b8 ,$5ae0cccc ,$5ae0cccc ,$5ae0cccc ,$5ae0cccc ,
-  $a8c6a0a0 ,$ff7f2929 ,$ff670202 ,$9ecaa6a6 ,$5ae0cccc ,$00ffffff ,$ff660000 ,
-  $ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,$a4c7a2a2 ,$3affff00 ,
-  $3affff00 ,$ff975151 ,$ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,
-  $ff660000 ,$00ffffff ,$5ae0cccc ,$ffa46767 ,$ff660000 ,$ff954f4f ,$7ed4b8b8 ,
-  $5ae0cccc ,$5ae0cccc ,$5ae0cccc ,$5ae0cccc ,$a8c6a0a0 ,$ff7f2929 ,$ff670202 ,
-  $9ecaa6a6 ,$5ae0cccc ,$00ffffff ,$00ffffff ,$00ffffff ,$0cfbf9f9 ,$ff9a5757 ,
-  $ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,$ff660000 ,
-  $ff660000 ,$b4c29999 ,$00ffffff ,$00ffffff ,$00ffffff ,$00ffffff ,$00ffffff ,
-  $00ffffff ,$00ffffff ,$b4c29999 ,$ff9a5757 ,$ff9a5757 ,$ff9a5757 ,$ff9a5757 ,
-  $ff9a5757 ,$ff9a5757 ,$b4c29999 ,$00ffffff ,$00ffffff ,$00ffffff ,$00ffffff );
-
-type
- pattern_pixmap_argb32 = object(pixel_source )
-   m_pixmap : int32u_ptr;
-
-   constructor Construct(pixmap : int32u_ptr );
-
-   function  _width : unsigned; virtual;
-   function  _height : unsigned; virtual;
-
-   function  pixel(x ,y : int ) : rgba8; virtual;
-
-  end;
-
- spiral = object(vertex_source )
-   m_x ,m_y ,m_r1 ,m_r2 ,
-   m_step   ,m_start_angle ,
-   m_angle  ,m_curr_r ,m_da ,m_dr : double;
-
-   m_start : boolean;
-
-   constructor Construct(x ,y ,r1 ,r2 ,step : double; start_angle : double = 0 );
-
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-  end;
-
- the_application = object(platform_support )
-   m_step   ,
-   m_width  : slider_ctrl;
-   m_test   ,
-   m_rotate ,
+program rasterizers2:
+    {$mode Delphi}
 
-   m_accurate_joins ,
-   m_scale_pattern  : cbox_ctrl;
+    {DEFINE AGG_GRAY8 }
+    {$DEFINE AGG_BGR24 }
+    {DEFINE AGG_RGB24 }
+    {DEFINE AGG_BGRA32 }
+    {DEFINE AGG_RGBA32 }
+    {DEFINE AGG_ARGB32 }
+    {DEFINE AGG_ABGR32 }
+    {DEFINE AGG_RGB565 }
+    {DEFINE AGG_RGB555 }
 
-   m_start_angle : double;
+    uses Math , SysUtils , agg_basics , agg_platform_support , agg_ctrl , agg_slider_ctrl , agg_cbox_ctrl , agg_rasterizer_scanline_aa , agg_rasterizer_outline , agg_rasterizer_outline_aa , agg_scanline , agg_scanline_p , agg_renderer_base , agg_renderer_scanline , agg_renderer_primitives , agg_renderer_outline_aa , agg_renderer_outline_image , agg_render_scanlines , agg_gsv_text , agg_conv_stroke , agg_conv_transform , agg_vertex_source , agg_math_stroke , agg_trans_affine , agg_pattern_filters_rgba , agg_gamma_functions {$I pixel_formats.inc } {$I agg_mode.inc } const flip_y = true
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+    pixmap_chain : array [ 0 .. 113 ] of int32u = ( 16 , 7 , $00ffffff , $00ffffff , $00ffffff , $00ffffff , $b4c29999 , $ff9a5757 , $ff9a5757 , $ff9a5757 , $ff9a5757 , $ff9a5757 , $ff9a5757 , $b4c29999 , $00ffffff , $00ffffff , $00ffffff , $00ffffff , $00ffffff , $00ffffff , $0cfbf9f9 , $ff9a5757 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $b4c29999 , $00ffffff , $00ffffff , $00ffffff , $00ffffff , $5ae0cccc , $ffa46767 , $ff660000 , $ff975252 , $7ed4b8b8 , $5ae0cccc , $5ae0cccc , $5ae0cccc , $5ae0cccc , $a8c6a0a0 , $ff7f2929 , $ff670202 , $9ecaa6a6 , $5ae0cccc , $00ffffff , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $a4c7a2a2 , $3affff00 , $3affff00 , $ff975151 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $00ffffff , $5ae0cccc , $ffa46767 , $ff660000 , $ff954f4f , $7ed4b8b8 , $5ae0cccc , $5ae0cccc , $5ae0cccc , $5ae0cccc , $a8c6a0a0 , $ff7f2929 , $ff670202 , $9ecaa6a6 , $5ae0cccc , $00ffffff , $00ffffff , $00ffffff , $0cfbf9f9 , $ff9a5757 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $ff660000 , $b4c29999 , $00ffffff , $00ffffff , $00ffffff , $00ffffff , $00ffffff , $00ffffff , $00ffffff , $b4c29999 , $ff9a5757 , $ff9a5757 , $ff9a5757 , $ff9a5757 , $ff9a5757 , $ff9a5757 , $b4c29999 , $00ffffff , $00ffffff , $00ffffff , $00ffffff )
 
-   procedure draw_aliased_pix_accuracy   (ras : rasterizer_outline_ptr; prim : renderer_primitives_ptr );
-   procedure draw_aliased_subpix_accuracy(ras : rasterizer_outline_ptr; prim : renderer_primitives_ptr );
+    type
+        pattern_pixmap_argb32 = object ( pixel_source ):
+            m_pixmap : int32u_ptr
 
-   procedure draw_anti_aliased_outline(
-              ras : rasterizer_outline_aa_ptr;
-              ren : renderer_outline_aa_ptr );
+            constructor Construct ( pixmap : int32u_ptr )
 
-   procedure draw_anti_aliased_scanline(
-              ras : rasterizer_scanline_aa_ptr;
-              sl  : scanline_ptr;
-              ren : renderer_scanline_aa_solid_ptr );
+            function _width : unsigned; virtual;
+            function _height : unsigned; virtual;
+            function pixel ( x , y : int ) : rgba8; virtual;
 
-   procedure draw_anti_aliased_outline_img(
-              ras : rasterizer_outline_aa_ptr;
-              ren : renderer_outline_ptr );
+        spiral = object ( vertex_source ):
+            m_x , m_y , m_r1 , m_r2 , m_step , m_start_angle , m_angle , m_curr_r , m_da , m_dr : double
 
-   procedure text(
-              ras : rasterizer_scanline_aa_ptr;
-              sl  : scanline_ptr;
-              ren : renderer_scanline_aa_solid_ptr;
-              x ,y : double; txt : PChar );
+            m_start : boolean
 
-   procedure on_draw; virtual;
-   procedure on_idle; virtual;
+            constructor Construct ( x , y , r1 , r2 , step : double ; start_angle : double = 0 )
 
-   procedure on_ctrl_change; virtual;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+        the_application = object ( platform_support ):
+            m_step , m_width : slider_ctrl
+            m_test , m_rotate , m_accurate_joins , m_scale_pattern : cbox_ctrl
 
-  end;
+            m_start_angle : double
 
-{ CONSTRUCT }
-constructor pattern_pixmap_argb32.Construct;
-begin
- m_pixmap:=pixmap;
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-end;
+            procedure draw_aliased_pix_accuracy ( ras : rasterizer_outline_ptr ; prim : renderer_primitives_ptr )
+            procedure draw_aliased_subpix_accuracy ( ras : rasterizer_outline_ptr ; prim : renderer_primitives_ptr )
 
-{ _WIDTH }
-function pattern_pixmap_argb32._width;
-begin
- result:=m_pixmap^;
+            procedure draw_anti_aliased_outline ( ras : rasterizer_outline_aa_ptr ; ren : renderer_outline_aa_ptr )
 
-end;
+            procedure draw_anti_aliased_scanline ( ras : rasterizer_scanline_aa_ptr ; sl : scanline_ptr ; ren : renderer_scanline_aa_solid_ptr )
 
-{ _HEIGHT }
-function pattern_pixmap_argb32._height;
-begin
- result:=int32u_ptr(ptrcomp(m_pixmap ) + sizeof(int32u ) )^;
+            procedure draw_anti_aliased_outline_img ( ras : rasterizer_outline_aa_ptr ; ren : renderer_outline_ptr )
 
-end;
+            procedure text ( ras : rasterizer_scanline_aa_ptr ; sl : scanline_ptr ; ren : renderer_scanline_aa_solid_ptr ; x , y : double ; txt : PChar )
 
-{ PIXEL }
-function pattern_pixmap_argb32.pixel;
-var
- p : int32u;
+            procedure on_draw; virtual;
+            procedure on_idle; virtual;
+            procedure on_ctrl_change; virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
-begin
- p:=int32u_ptr(ptrcomp(m_pixmap ) + (y * _width + x + 2 ) * sizeof(int32u ) )^;
+        { CONSTRUCT }
+    constructor pattern_pixmap_argb32 . Construct:
+        m_pixmap := pixmap
 
- result.r:=(p shr 16 ) and $FF;
- result.g:=(p shr 8 ) and $FF;
- result.b:=p and $FF;
- result.a:=p shr 24;
+    { _WIDTH }
+    function pattern_pixmap_argb32 . _width:
+        result := m_pixmap ^
 
-end;
+    { _HEIGHT }
+    function pattern_pixmap_argb32 . _height:
+        result := int32u_ptr ( ptrcomp ( m_pixmap ) + sizeof ( int32u ) ) ^
 
-{ ROUNDOFF }
-procedure roundoff(this : trans_affine_ptr; x ,y : double_ptr );
-begin
- x^:=Floor(x^ );
- y^:=Floor(y^ );
+    { PIXEL }
+    function pattern_pixmap_argb32 . pixel:
+        var
+            p : int32u
 
-end;
+        p := int32u_ptr ( ptrcomp ( m_pixmap ) + ( y * _width + x + 2 ) * sizeof ( int32u ) ) ^
 
-{ CONSTRUCT }
-constructor spiral.Construct;
-begin
- m_x :=x;
- m_y :=y;
- m_r1:=r1;
- m_r2:=r2;
+        result . r := ( p shr 16 ) and $FF
+        result . g := ( p shr 8 ) and $FF
+        result . b := p and $FF
+        result . a := p shr 24
 
- m_step       :=step;
- m_start_angle:=start_angle;
- m_angle      :=start_angle;
+    { ROUNDOFF }
+    procedure roundoff ( this : trans_affine_ptr ; x , y : double_ptr ):
+        x ^ := Floor ( x ^ )
+        y ^ := Floor ( y ^ )
 
- m_da:=deg2rad(8.0 );
- m_dr:=m_step / 45.0;
+    { CONSTRUCT }
+    constructor spiral . Construct:
+        m_x := x
+        m_y := y
+        m_r1 := r1
+        m_r2 := r2
 
-end;
+        m_step := step
+        m_start_angle := start_angle
+        m_angle := start_angle
 
-{ REWIND }
-procedure spiral.rewind;
-begin
- m_angle :=m_start_angle;
- m_curr_r:=m_r1;
- m_start :=true;
+        m_da := deg2rad ( 8.0 )
+        m_dr := m_step / 45.0
 
-end;
+    { REWIND }
+    procedure spiral . rewind:
+        m_angle := m_start_angle
+        m_curr_r := m_r1
+        m_start := true
 
-{ VERTEX }
-function spiral.vertex;
-begin
- if m_curr_r > m_r2 then
-  result:=path_cmd_stop
+    { VERTEX }
+    function spiral . vertex:
+        if m_curr_r > m_r2 then:
+            result := path_cmd_stop
+        else:
+            x ^ := m_x + Cos ( m_angle ) * m_curr_r
+            y ^ := m_y + Sin ( m_angle ) * m_curr_r
 
- else
-  begin
-   x^:=m_x + Cos(m_angle ) * m_curr_r;
-   y^:=m_y + Sin(m_angle ) * m_curr_r;
+            m_curr_r := m_curr_r + m_dr
+            m_angle := m_angle + m_da
 
-   m_curr_r:=m_curr_r + m_dr;
-   m_angle :=m_angle + m_da;
+            if m_start then:
+                m_start := false
 
-   if m_start then
-    begin
-     m_start:=false;
+                result := path_cmd_move_to
 
-     result:=path_cmd_move_to;
+            else:
+                result := path_cmd_line_to
 
-    end
-   else
-    result:=path_cmd_line_to;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-  end;
+        m_step . Construct ( 10.0 , 10.0 + 4.0 , 150.0 , 10.0 + 8.0 + 4.0 , not flip_y_ )
+        m_width . Construct ( 150.0 + 10.0 , 10.0 + 4.0 , 400 - 10.0 , 10.0 + 8.0 + 4.0 , not flip_y_ )
+        m_test . Construct ( 10.0 , 10.0 + 4.0 + 16.0 , 'Test Performance' , not flip_y_ )
+        m_rotate . Construct ( 130 + 10.0 , 10.0 + 4.0 + 16.0 , 'Rotate' , not flip_y_ )
 
-end;
+        m_accurate_joins . Construct ( 200 + 10.0 , 10.0 + 4.0 + 16.0 , 'Accurate Joins' , not flip_y_ )
+        m_scale_pattern . Construct ( 310 + 10.0 , 10.0 + 4.0 + 16.0 , 'Scale Pattern' , not flip_y_ )
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+        m_start_angle := 0.0
 
- m_step.Construct  (10.0 ,10.0 + 4.0 ,150.0 ,10.0 + 8.0 + 4.0 ,not flip_y_ );
- m_width.Construct (150.0 + 10.0 ,10.0 + 4.0 ,400 - 10.0 ,10.0 + 8.0 + 4.0 ,not flip_y_ );
- m_test.Construct  (10.0 ,10.0 + 4.0 + 16.0 ,'Test Performance' ,not flip_y_ );
- m_rotate.Construct(130 + 10.0 ,10.0 + 4.0 + 16.0 ,'Rotate' ,not flip_y_ );
+        add_ctrl ( @ m_step )
 
- m_accurate_joins.Construct(200 + 10.0 ,10.0 + 4.0 + 16.0 ,'Accurate Joins' ,not flip_y_ );
- m_scale_pattern.Construct (310 + 10.0 ,10.0 + 4.0 + 16.0 ,'Scale Pattern' ,not flip_y_ );
+        m_step . range_ ( 0.0 , 2.0 )
+        m_step . value_ ( 0.1 )
+        m_step . label_ ( 'Step=%1.2f' )
+        m_step . no_transform
 
- m_start_angle:=0.0;
+        add_ctrl ( @ m_width )
 
- add_ctrl(@m_step );
+        m_width . range_ ( 0.0 , 7.0 )
+        m_width . value_ ( 3.0 )
+        m_width . label_ ( 'Width=%1.2f' )
+        m_width . no_transform
 
- m_step.range_(0.0 ,2.0 );
- m_step.value_(0.1 );
- m_step.label_('Step=%1.2f' );
- m_step.no_transform;
+        add_ctrl ( @ m_test )
 
- add_ctrl(@m_width );
+        m_test . text_size_ ( 9.0 , 7.0 )
+        m_test . no_transform
 
- m_width.range_(0.0 ,7.0 );
- m_width.value_(3.0 );
- m_width.label_('Width=%1.2f' );
- m_width.no_transform;
+        add_ctrl ( @ m_rotate )
 
- add_ctrl(@m_test );
+        m_rotate . text_size_ ( 9.0 , 7.0 )
+        m_rotate . no_transform
 
- m_test.text_size_(9.0 ,7.0 );
- m_test.no_transform;
+        add_ctrl ( @ m_accurate_joins )
 
- add_ctrl(@m_rotate );
+        m_accurate_joins . text_size_ ( 9.0 , 7.0 )
+        m_accurate_joins . no_transform
 
- m_rotate.text_size_(9.0 ,7.0 );
- m_rotate.no_transform;
+        add_ctrl ( @ m_scale_pattern )
 
- add_ctrl(@m_accurate_joins);
+        m_scale_pattern . text_size_ ( 9.0 , 7.0 )
+        m_scale_pattern . status_ ( true )
+        m_scale_pattern . no_transform
 
- m_accurate_joins.text_size_(9.0 ,7.0 );
- m_accurate_joins.no_transform;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
- add_ctrl(@m_scale_pattern );
+        m_step . Destruct
+        m_width . Destruct
+        m_test . Destruct
+        m_rotate . Destruct
 
- m_scale_pattern.text_size_(9.0 ,7.0 );
- m_scale_pattern.status_   (true );
- m_scale_pattern.no_transform;
+        m_accurate_joins . Destruct
+        m_scale_pattern . Destruct
 
-end;
+    { DRAW_ANTI_ALIASED_OUTLINE }
+    procedure the_application . draw_anti_aliased_outline:
+        var
+            s3 : spiral
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+            rgba : aggclr
 
- m_step.Destruct;
- m_width.Destruct;
- m_test.Destruct;
- m_rotate.Destruct;
+        s3 . Construct ( _width / 5 , _height - _height / 4 + 20 , 5 , 70 , 8 , m_start_angle )
 
- m_accurate_joins.Destruct;
- m_scale_pattern.Destruct;
+        rgba . ConstrDbl ( 0.4 , 0.3 , 0.1 )
+        ren . color_ ( @ rgba )
+        ras . add_path ( @ s3 )
 
-end;
+    { DRAW_ANTI_ALIASED_SCANLINE }
+    procedure the_application . draw_anti_aliased_scanline:
+        var
+            s4 : spiral
 
-{ DRAW_ANTI_ALIASED_OUTLINE }
-procedure the_application.draw_anti_aliased_outline;
-var
- s3 : spiral;
+            rgba : aggclr
 
- rgba : aggclr;
+            stroke : conv_stroke
 
-begin
- s3.Construct(_width / 5 ,_height - _height / 4 + 20 ,5 ,70 ,8 ,m_start_angle );
+        s4 . Construct ( _width / 2 , _height - _height / 4 + 20 , 5 , 70 , 8 , m_start_angle )
 
- rgba.ConstrDbl(0.4 ,0.3 ,0.1 );
- ren.color_    (@rgba );
- ras.add_path  (@s3 );
+        stroke . Construct ( @ s4 )
+        stroke . width_ ( m_width . _value )
+        stroke . line_cap_ ( round_cap )
 
-end;
+        rgba . ConstrDbl ( 0.4 , 0.3 , 0.1 )
+        ren . color_ ( @ rgba )
 
-{ DRAW_ANTI_ALIASED_SCANLINE }
-procedure the_application.draw_anti_aliased_scanline;
-var
- s4 : spiral;
+        ras . add_path ( @ stroke )
+        render_scanlines ( ras , sl , ren )
 
- rgba : aggclr;
+        stroke . Destruct
 
- stroke : conv_stroke;
+    { DRAW_ALIASED_PIX_ACCURACY }
+    procedure the_application . draw_aliased_pix_accuracy:
+        var
+            s1 : spiral
+            rn : trans_affine
 
-begin
- s4.Construct(_width / 2 ,_height - _height / 4 + 20 ,5 ,70 ,8 ,m_start_angle );
+            rgba : aggclr
+            trans : conv_transform
 
- stroke.Construct(@s4 );
- stroke.width_   (m_width._value );
- stroke.line_cap_(round_cap );
+        s1 . Construct ( _width / 5 , _height / 4 + 50 , 5 , 70 , 8 , m_start_angle )
+        rn . Construct ( @ roundoff )
 
- rgba.ConstrDbl(0.4 ,0.3 ,0.1 );
- ren.color_    (@rgba );
+        trans . Construct ( @ s1 , @ rn )
 
- ras.add_path    (@stroke );
- render_scanlines(ras ,sl ,ren );
+        rgba . ConstrDbl ( 0.4 , 0.3 , 0.1 )
+        prim . line_color_ ( @ rgba )
+        ras . add_path ( @ trans )
 
- stroke.Destruct;
+    { DRAW_ALIASED_SUBPIX_ACCURACY }
+    procedure the_application . draw_aliased_subpix_accuracy:
+        var
+            s2 : spiral
 
-end;
+            rgba : aggclr
 
-{ DRAW_ALIASED_PIX_ACCURACY }
-procedure the_application.draw_aliased_pix_accuracy;
-var
- s1 : spiral;
- rn : trans_affine;
+        s2 . Construct ( _width / 2 , _height / 4 + 50 , 5 , 70 , 8 , m_start_angle )
 
- rgba  : aggclr;
- trans : conv_transform;
+        rgba . ConstrDbl ( 0.4 , 0.3 , 0.1 )
+        prim . line_color_ ( @ rgba )
+        ras . add_path ( @ s2 )
 
-begin
- s1.Construct(_width / 5 ,_height / 4 + 50 ,5 ,70 ,8 ,m_start_angle );
- rn.Construct(@roundoff );
+    { DRAW_ANTI_ALIASED_OUTLINE_IMG }
+    procedure the_application . draw_anti_aliased_outline_img:
+        var
+            s5 : spiral
 
- trans.Construct(@s1 ,@rn );
+        s5 . Construct ( _width - _width / 5 , _height - _height / 4 + 20 , 5 , 70 , 8 , m_start_angle )
+        ras . add_path ( @ s5 )
 
- rgba.ConstrDbl  (0.4 ,0.3 ,0.1 );
- prim.line_color_(@rgba );
- ras.add_path    (@trans );
+    { TEXT }
+    procedure the_application . text:
+        var
+            t : gsv_text
 
-end;
+            stroke : conv_stroke
+            rgba : aggclr
 
-{ DRAW_ALIASED_SUBPIX_ACCURACY }
-procedure the_application.draw_aliased_subpix_accuracy;
-var
- s2 : spiral;
+        t . Construct
+        t . size_ ( 8 )
+        t . text_ ( txt )
 
- rgba : aggclr;
+        t . start_point_ ( x , y )
+        stroke . Construct ( @ t )
+        stroke . width_ ( 0.7 )
 
-begin
- s2.Construct(_width / 2 ,_height / 4 + 50 ,5 ,70 ,8 ,m_start_angle );
+        ras . add_path ( @ stroke )
+        rgba . ConstrDbl ( 0 , 0 , 0 )
+        ren . color_ ( @ rgba )
 
- rgba.ConstrDbl  (0.4 ,0.3 ,0.1 );
- prim.line_color_(@rgba );
- ras.add_path    (@s2 );
+        render_scanlines ( ras , sl , ren )
 
-end;
+        t . Destruct
+        stroke . Destruct
 
-{ DRAW_ANTI_ALIASED_OUTLINE_IMG }
-procedure the_application.draw_anti_aliased_outline_img;
-var
- s5 : spiral;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pf : pixel_formats
 
-begin
- s5.Construct(_width - _width / 5 ,_height - _height / 4 + 20 ,5 ,70 ,8 ,m_start_angle );
- ras.add_path(@s5 );
+            ren_base : renderer_base
+            ren_aa : renderer_scanline_aa_solid
+            ren_prim : renderer_primitives
+            ras_aa : rasterizer_scanline_aa
+            ras_al : rasterizer_outline
+            sl : scanline_p8
 
-end;
+            rgba : aggclr
 
-{ TEXT }
-procedure the_application.text;
-var
- t : gsv_text;
+            prof : line_profile_aa
+            ren_oaa : renderer_outline_aa
+            ras_oaa : rasterizer_outline_aa
 
- stroke : conv_stroke;
- rgba   : aggclr;
+            filter : pattern_filter_bilinear_rgba
+            src : pattern_pixmap_argb32
+            src_scaled : line_image_scale
+            pattern : line_image_pattern_pow2
 
-begin
- t.Construct;
- t.size_(8 );
- t.text_(txt );
+            ren_img : renderer_outline_image
+            ras_img : rasterizer_outline_aa
 
- t.start_point_  (x ,y );
- stroke.Construct(@t );
- stroke.width_   (0.7 );
+            width_ : double
+            profile : line_profile_aa
+            gm_pw : gamma_power
 
- ras.add_path  (@stroke );
- rgba.ConstrDbl(0 ,0 ,0 );
- ren.color_    (@rgba );
+            pixf : pixel_formats
+            base_ren : renderer_base
+            ren : renderer_outline_aa
+            ras : rasterizer_outline_aa
 
- render_scanlines(ras ,sl ,ren );
+            fltr : pattern_filter_bilinear_rgba
+            patt_src : pattern_pixmap_argb32
+            patt : line_image_pattern_pow2
+            renimg : renderer_outline_image
+            rasimg : rasterizer_outline_aa
 
- t.Destruct;
- stroke.Destruct;
+        // Initialize structures
+        pixfmt ( pf , rbuf_window )
 
-end;
+        ren_base . Construct ( @ pf )
+        ren_aa . Construct ( @ ren_base )
+        ren_prim . Construct ( @ ren_base )
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pf : pixel_formats;
+        ras_aa . Construct
+        sl . Construct
+        ras_al . Construct ( @ ren_prim )
 
- ren_base : renderer_base;
- ren_aa   : renderer_scanline_aa_solid;
- ren_prim : renderer_primitives;
- ras_aa   : rasterizer_scanline_aa;
- ras_al   : rasterizer_outline;
- sl       : scanline_p8;
+        prof . Construct
+        prof . width_ ( m_width . _value )
 
- rgba : aggclr;
+        ren_oaa . Construct ( @ ren_base , @ prof )
+        ras_oaa . Construct ( @ ren_oaa )
 
- prof    : line_profile_aa;
- ren_oaa : renderer_outline_aa;
- ras_oaa : rasterizer_outline_aa;
+        ras_oaa . accurate_join_ ( m_accurate_joins . _status )
+        ras_oaa . round_cap_ ( true )
 
- filter     : pattern_filter_bilinear_rgba;
- src        : pattern_pixmap_argb32;
- src_scaled : line_image_scale;
- pattern    : line_image_pattern_pow2;
+        // Image pattern
+        filter . Construct
+        src . Construct ( @ pixmap_chain )
 
- ren_img : renderer_outline_image;
- ras_img : rasterizer_outline_aa;
+        src_scaled . Construct ( @ src , m_width . _value )
+        pattern . Construct ( @ filter )
 
- width_  : double;
- profile : line_profile_aa;
- gm_pw   : gamma_power;
+        if m_scale_pattern . _status then:
+            pattern . create ( @ src_scaled )
+        else:
+            pattern . create ( @ src )
 
- pixf     : pixel_formats;
- base_ren : renderer_base;
- ren      : renderer_outline_aa;
- ras      : rasterizer_outline_aa;
+        ren_img . Construct ( @ ren_base , @ pattern )
 
- fltr     : pattern_filter_bilinear_rgba;
- patt_src : pattern_pixmap_argb32;
- patt     : line_image_pattern_pow2;
- renimg   : renderer_outline_image;
- rasimg   : rasterizer_outline_aa;
+        if m_scale_pattern . _status then:
+            ren_img . scale_x_ ( m_width . _value / src . _height )
 
-begin
-// Initialize structures
- pixfmt(pf ,rbuf_window );
+        ras_img . Construct ( @ ren_img )
 
- ren_base.Construct(@pf );
- ren_aa.Construct  (@ren_base );
- ren_prim.Construct(@ren_base );
+        // Circles
+        rgba . ConstrDbl ( 1.0 , 1.0 , 0.95 )
+        ren_base . clear ( @ rgba )
 
- ras_aa.Construct;
- sl.Construct;
- ras_al.Construct(@ren_prim );
+        draw_aliased_pix_accuracy ( @ ras_al , @ ren_prim )
+        draw_aliased_subpix_accuracy ( @ ras_al , @ ren_prim )
+        draw_anti_aliased_outline ( @ ras_oaa , @ ren_oaa )
+        draw_anti_aliased_scanline ( @ ras_aa , @ sl , @ ren_aa )
+        draw_anti_aliased_outline_img ( @ ras_img , @ ren_img )
 
- prof.Construct;
- prof.width_(m_width._value );
+        // Text
+        text ( @ ras_aa , @ sl , @ ren_aa , 50 , 80 , 'Bresenham lines,'#13#13'regular accuracy' )
+        text ( @ ras_aa , @ sl , @ ren_aa , _width / 2 - 50 , 80 , 'Bresenham lines,'#13#13'subpixel accuracy' )
+        text ( @ ras_aa , @ sl , @ ren_aa , 50 , _height / 2 + 50 , 'Anti-aliased lines' )
+        text ( @ ras_aa , @ sl , @ ren_aa , _width / 2 - 50 , _height / 2 + 50 , 'Scanline rasterizer' )
+        text ( @ ras_aa , @ sl , @ ren_aa , _width - _width / 5 - 50 , _height / 2 + 50 , 'Arbitrary Image Pattern' )
 
- ren_oaa.Construct(@ren_base ,@prof );
- ras_oaa.Construct(@ren_oaa );
-
- ras_oaa.accurate_join_(m_accurate_joins._status );
- ras_oaa.round_cap_    (true );
-
-// Image pattern
- filter.Construct;
- src.Construct(@pixmap_chain );
-
- src_scaled.Construct(@src ,m_width._value );
- pattern.Construct   (@filter );
-
- if m_scale_pattern._status then
-  pattern.create(@src_scaled )
- else
-  pattern.create(@src );
-
- ren_img.Construct(@ren_base ,@pattern );
-
- if m_scale_pattern._status then
-  ren_img.scale_x_(m_width._value / src._height );
-
- ras_img.Construct(@ren_img );
-
-// Circles
- rgba.ConstrDbl(1.0 ,1.0 ,0.95 );
- ren_base.clear(@rgba );
-
- draw_aliased_pix_accuracy    (@ras_al  ,@ren_prim );
- draw_aliased_subpix_accuracy (@ras_al  ,@ren_prim );
- draw_anti_aliased_outline    (@ras_oaa ,@ren_oaa );
- draw_anti_aliased_scanline   (@ras_aa  ,@sl ,@ren_aa );
- draw_anti_aliased_outline_img(@ras_img ,@ren_img );
-
-// Text
- text(@ras_aa ,@sl ,@ren_aa ,50 ,80 ,'Bresenham lines,'#13#13'regular accuracy' );
- text(@ras_aa ,@sl ,@ren_aa ,_width / 2 - 50 ,80 ,'Bresenham lines,'#13#13'subpixel accuracy' );
- text(@ras_aa ,@sl ,@ren_aa ,50 ,_height / 2 + 50 ,'Anti-aliased lines' );
- text(@ras_aa ,@sl ,@ren_aa ,_width / 2 - 50 ,_height / 2 + 50 ,'Scanline rasterizer' );
- text(@ras_aa ,@sl ,@ren_aa ,_width - _width / 5 - 50 ,_height / 2 + 50 ,'Arbitrary Image Pattern' );
-
-// Render the controls
- render_ctrl(@ras_aa ,@sl ,@ren_aa ,@m_step );
- render_ctrl(@ras_aa ,@sl ,@ren_aa ,@m_width );
- render_ctrl(@ras_aa ,@sl ,@ren_aa ,@m_test );
- render_ctrl(@ras_aa ,@sl ,@ren_aa ,@m_rotate );
- render_ctrl(@ras_aa ,@sl ,@ren_aa ,@m_accurate_joins );
- render_ctrl(@ras_aa ,@sl ,@ren_aa ,@m_scale_pattern );
+        // Render the controls
+        render_ctrl ( @ ras_aa , @ sl , @ ren_aa , @ m_step )
+        render_ctrl ( @ ras_aa , @ sl , @ ren_aa , @ m_width )
+        render_ctrl ( @ ras_aa , @ sl , @ ren_aa , @ m_test )
+        render_ctrl ( @ ras_aa , @ sl , @ ren_aa , @ m_rotate )
+        render_ctrl ( @ ras_aa , @ sl , @ ren_aa , @ m_accurate_joins )
+        render_ctrl ( @ ras_aa , @ sl , @ ren_aa , @ m_scale_pattern )
 
 // An example of using anti-aliased outline rasterizer.
 // Uncomment it to see the result

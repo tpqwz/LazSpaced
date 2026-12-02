@@ -1,32 +1,27 @@
-unit RegLazMiniMap;
+unit RegLazMiniMap
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  CtrlMiniMap, Forms;
+uses CtrlMiniMap , Forms
 
-procedure Register;
+procedure Register
 
 implementation
 
-uses fraMiniMapConfig, IDEOptionsIntf, IDEOptEditorIntf;
+uses fraMiniMapConfig , IDEOptionsIntf , IDEOptEditorIntf
 
 var
-  MiniMapOptionsFrameID : integer = 2100;
+    MiniMapOptionsFrameID : integer = 2100
 
-procedure Register;
+procedure Register:
 
-begin
-  MiniMapController:=TMinimapController.Create(Application);
-  MiniMapController.ConfigFrame:=TMiniMapConfigFrame;
-  MiniMapController.LoadConfig;
-  // add IDE options frame
-  MiniMapOptionsFrameID:=RegisterIDEOptionsEditor(GroupEditor,TMiniMapConfigFrame,
-                                              MiniMapOptionsFrameID)^.Index;
-end;
-
+    MiniMapController := TMinimapController . Create ( Application )
+    MiniMapController . ConfigFrame := TMiniMapConfigFrame
+    MiniMapController . LoadConfig
+    // add IDE options frame
+    MiniMapOptionsFrameID := RegisterIDEOptionsEditor ( GroupEditor , TMiniMapConfigFrame , MiniMapOptionsFrameID ) ^ . Index
 
 end.
-

@@ -24,362 +24,232 @@
 // 13.02.2006-Milano: Unit port establishment
 //
 { agg_renderer_raster_text.pas }
-unit
- agg_renderer_raster_text ;
+unit agg_renderer_raster_text
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_color ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_scanline ,
- agg_glyph_raster_bin ;
+uses agg_basics , agg_color , agg_renderer_base , agg_renderer_scanline , agg_scanline , agg_glyph_raster_bin
 
 { TYPES DEFINITION }
 type
- renderer_raster_htext_solid = object
-   m_ren   : renderer_base_ptr;
-   m_glyph : glyph_raster_bin_ptr;
-   m_color : aggclr;
+    renderer_raster_htext_solid = object:
+        m_ren : renderer_base_ptr
+        m_glyph : glyph_raster_bin_ptr
+        m_color : aggclr
 
-   constructor Construct(ren : renderer_base_ptr; glyph : glyph_raster_bin_ptr );
+        constructor Construct ( ren : renderer_base_ptr ; glyph : glyph_raster_bin_ptr )
 
-   procedure color_(c : aggclr_ptr );
-   function  _color : aggclr_ptr;
+        procedure color_ ( c : aggclr_ptr )
+        function _color : aggclr_ptr
 
-   procedure render_text(x ,y : double; str : PChar; flip : boolean = false );
+        procedure render_text ( x , y : double ; str : PChar ; flip : boolean = false )
 
-  end;
+    renderer_raster_vtext_solid = object:
+        m_ren : renderer_base_ptr
+        m_glyph : glyph_raster_bin_ptr
+        m_color : aggclr
 
- renderer_raster_vtext_solid = object
-   m_ren   : renderer_base_ptr;
-   m_glyph : glyph_raster_bin_ptr;
-   m_color : aggclr;
+        constructor Construct ( ren : renderer_base_ptr ; glyph : glyph_raster_bin_ptr )
 
-   constructor Construct(ren : renderer_base_ptr; glyph : glyph_raster_bin_ptr );
+        procedure color_ ( c : aggclr_ptr )
+        function _color : aggclr_ptr
 
-   procedure color_(c : aggclr_ptr );
-   function  _color : aggclr_ptr;
+        procedure render_text ( x , y : double ; str : PChar ; flip : boolean = false )
 
-   procedure render_text(x ,y : double; str : PChar; flip : boolean = false );
+    const_span_ptr = ^ const_span
+    const_span = object:
+        x , len : int16
+        covers : int8u_ptr
 
-  end;
+        constructor Construct ( x_ : int ; len_ : unsigned ; covers_ : int8u_ptr )
 
- const_span_ptr = ^const_span;
- const_span = object
-   x      ,
-   len    : int16;
-   covers : int8u_ptr;
+    scanline_single_span = object ( scanline ):
+        m_y : int
+        m_span : const_span
 
-   constructor Construct(x_ : int; len_ : unsigned; covers_ : int8u_ptr );
+        constructor Construct ( x_ , y_ : int ; len_ : unsigned ; covers_ : int8u_ptr )
 
-  end;
+        function y : int; virtual;
+        function num_spans : unsigned; virtual;
+        function begin_ : pointer; virtual;
+        function sz_of_span : unsigned; virtual;
 
- scanline_single_span = object(scanline )
-   m_y    : int;
-   m_span : const_span;
+    renderer_raster_htext = object:
+        m_ren : renderer_scanline_ptr
+        m_glyph : glyph_raster_bin_ptr
 
-   constructor Construct(x_ ,y_ : int; len_ : unsigned; covers_ : int8u_ptr );
+        constructor Construct ( ren : renderer_scanline_ptr ; glyph : glyph_raster_bin_ptr )
 
-   function  y : int; virtual;
-   function  num_spans : unsigned; virtual;
-   function  begin_ : pointer; virtual;
+        procedure render_text ( x , y : double ; str : PChar ; flip : boolean = false )
 
-   function  sz_of_span : unsigned; virtual;
+    { GLOBAL PROCEDURES }
 
-  end;
-
- renderer_raster_htext = object
-   m_ren   : renderer_scanline_ptr;
-   m_glyph : glyph_raster_bin_ptr;
-
-   constructor Construct(ren : renderer_scanline_ptr; glyph : glyph_raster_bin_ptr );
-
-   procedure render_text(x ,y : double; str : PChar; flip : boolean = false );
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor renderer_raster_htext_solid.Construct;
-begin
- m_color.Construct;
+constructor renderer_raster_htext_solid . Construct:
+    m_color . Construct
 
- m_ren  :=ren;
- m_glyph:=glyph;
-
-end;
+    m_ren := ren
+    m_glyph := glyph
 
 { COLOR_ }
-procedure renderer_raster_htext_solid.color_;
-begin
- m_color:=c^;
-
-end;
+procedure renderer_raster_htext_solid . color_:
+    m_color := c ^
 
 { _COLOR }
-function renderer_raster_htext_solid._color;
-begin
- result:=@m_color;
-
-end;
+function renderer_raster_htext_solid . _color:
+    result := @ m_color
 
 { RENDER_TEXT }
-procedure renderer_raster_htext_solid.render_text;
-var
- r : glyph_rect;
- i : int;
+procedure renderer_raster_htext_solid . render_text:
+    var
+        r : glyph_rect
+        i : int
 
-begin
- while int8u_ptr(str )^ <> 0 do
-  begin
-   m_glyph.prepare(@r ,x ,y ,int8u_ptr(str )^ ,flip );
+    while int8u_ptr ( str ) ^ <> 0 do:
+        m_glyph . prepare ( @ r , x , y , int8u_ptr ( str ) ^ , flip )
 
-   if r.x2 >= r.x1 then
-    if flip then
-     begin
-      i:=r.y1;
+        if r . x2 >= r . x1 then:
+            if flip then:
+                i := r . y1
 
-      while i <= r.y2 do
-       begin
-        m_ren.blend_solid_hspan(
-         r.x1 ,i ,r.x2 - r.x1 + 1 ,
-         @m_color ,
-         m_glyph.span(r.y2 - i ) );
+                while i <= r . y2 do:
+                    m_ren . blend_solid_hspan ( r . x1 , i , r . x2 - r . x1 + 1 , @ m_color , m_glyph . span ( r . y2 - i ) )
 
-        inc(i );
+                    inc ( i )
 
-       end;
+            else:
+                i := r . y1
 
-     end
-    else
-     begin
-      i:=r.y1;
+                while i <= r . y2 do:
+                    m_ren . blend_solid_hspan ( r . x1 , i , r . x2 - r . x1 + 1 , @ m_color , m_glyph . span ( i - r . y1 ) )
 
-      while i <= r.y2 do
-       begin
-        m_ren.blend_solid_hspan(
-         r.x1 ,i ,r.x2 - r.x1 + 1 ,
-         @m_color ,
-         m_glyph.span(i - r.y1 ) );
+                    inc ( i )
 
-        inc(i );
+        x := x + r . dx
+        y := y + r . dy
 
-       end;
-
-     end;
-
-   x:=x + r.dx;
-   y:=y + r.dy;
-
-   inc(ptrcomp(str ) );
-
-  end;
-
-end;
+        inc ( ptrcomp ( str ) )
 
 { CONSTRUCT }
-constructor renderer_raster_vtext_solid.Construct;
-begin
- m_color.Construct;
+constructor renderer_raster_vtext_solid . Construct:
+    m_color . Construct
 
- m_ren  :=ren;
- m_glyph:=glyph;
-
-end;
+    m_ren := ren
+    m_glyph := glyph
 
 { COLOR_ }
-procedure renderer_raster_vtext_solid.color_;
-begin
- m_color:=c^;
-
-end;
+procedure renderer_raster_vtext_solid . color_:
+    m_color := c ^
 
 { _COLOR }
-function renderer_raster_vtext_solid._color;
-begin
- result:=@m_color;
-
-end;
+function renderer_raster_vtext_solid . _color:
+    result := @ m_color
 
 { RENDER_TEXT }
-procedure renderer_raster_vtext_solid.render_text;
-var
- r : glyph_rect;
- i : int;
+procedure renderer_raster_vtext_solid . render_text:
+    var
+        r : glyph_rect
+        i : int
 
-begin
- while int8u_ptr(str )^ <> 0 do
-  begin
-   m_glyph.prepare(@r ,x ,y ,int8u_ptr(str )^ ,flip );
+    while int8u_ptr ( str ) ^ <> 0 do:
+        m_glyph . prepare ( @ r , x , y , int8u_ptr ( str ) ^ , flip )
 
-   if r.x2 >= r.x1 then
-    if flip then
-     begin
-      i:=r.y1;
+        if r . x2 >= r . x1 then:
+            if flip then:
+                i := r . y1
 
-      while i <= r.y2 do
-       begin
-        m_ren.blend_solid_vspan(
-         i ,r.x1 ,r.x2 - r.x1 + 1 ,
-         @m_color ,
-         m_glyph.span(i - r.y1 ) );
+                while i <= r . y2 do:
+                    m_ren . blend_solid_vspan ( i , r . x1 , r . x2 - r . x1 + 1 , @ m_color , m_glyph . span ( i - r . y1 ) )
 
-        inc(i );
+                    inc ( i )
 
-       end;
+            else:
+                i := r . y1
 
-     end
-    else
-     begin
-      i:=r.y1;
+                while i <= r . y2 do:
+                    m_ren . blend_solid_vspan ( i , r . x1 , r . x2 - r . x1 + 1 , @ m_color , m_glyph . span ( r . y2 - i ) )
 
-      while i <= r.y2 do
-       begin
-        m_ren.blend_solid_vspan(
-         i ,r.x1 ,r.x2 - r.x1 + 1 ,
-         @m_color ,
-         m_glyph.span(r.y2 - i ) );
+                    inc ( i )
 
-        inc(i );
+        x := x + r . dx
+        y := y + r . dy
 
-       end;
-
-     end;
-
-   x:=x + r.dx;
-   y:=y + r.dy;
-
-   inc(ptrcomp(str ) );
-
-  end;
-
-end;
+        inc ( ptrcomp ( str ) )
 
 { CONSTRUCT }
-constructor const_span.Construct;
-begin
- x     :=x_;
- len   :=len_;
- covers:=covers_;
-
-end;
+constructor const_span . Construct:
+    x := x_
+    len := len_
+    covers := covers_
 
 { CONSTRUCT }
-constructor scanline_single_span.Construct;
-begin
- m_y:=y_;
+constructor scanline_single_span . Construct:
+    m_y := y_
 
- m_span.Construct(x_ ,len_ ,covers_ );
-
-end;
+    m_span . Construct ( x_ , len_ , covers_ )
 
 { Y }
-function scanline_single_span.y;
-begin
- result:=m_y;
-
-end;
+function scanline_single_span . y:
+    result := m_y
 
 { NUM_SPANS }
-function scanline_single_span.num_spans;
-begin
- result:=1;
-
-end;
+function scanline_single_span . num_spans:
+    result := 1
 
 { BEGIN_ }
-function scanline_single_span.begin_;
-begin
- result:=@m_span;
-
-end;
+function scanline_single_span . begin_:
+    result := @ m_span
 
 { SZ_OF_SPAN }
-function scanline_single_span.sz_of_span;
-begin
- result:=sizeof(const_span );
-
-end;
+function scanline_single_span . sz_of_span:
+    result := sizeof ( const_span )
 
 { CONSTRUCT }
-constructor renderer_raster_htext.Construct;
-begin
- m_ren  :=ren;
- m_glyph:=glyph;
-
-end;
+constructor renderer_raster_htext . Construct:
+    m_ren := ren
+    m_glyph := glyph
 
 { RENDER_TEXT }
-procedure renderer_raster_htext.render_text;
-var
- r : glyph_rect;
- i : int;
- s : scanline_single_span;
+procedure renderer_raster_htext . render_text:
+    var
+        r : glyph_rect
+        i : int
+        s : scanline_single_span
 
-begin
- while int8u_ptr(str )^ <> 0 do
-  begin
-   m_glyph.prepare(@r ,x ,y ,int8u_ptr(str )^ ,flip );
+    while int8u_ptr ( str ) ^ <> 0 do:
+        m_glyph . prepare ( @ r , x , y , int8u_ptr ( str ) ^ , flip )
 
-   if r.x2 >= r.x1 then
-    begin
-     m_ren.prepare(r.x2 - r.x1 + 1 );
+        if r . x2 >= r . x1 then:
+            m_ren . prepare ( r . x2 - r . x1 + 1 )
 
-     if flip then
-      begin
-       i:=r.y1;
+            if flip then:
+                i := r . y1
 
-       while i <= r.y2 do
-        begin
-         s.Construct(
-          r.x1 ,i ,r.x2 - r.x1 + 1 ,
-          m_glyph.span(r.y2 - i ) );
+                while i <= r . y2 do:
+                    s . Construct ( r . x1 , i , r . x2 - r . x1 + 1 , m_glyph . span ( r . y2 - i ) )
 
-         m_ren.render(@s ); 
+                    m_ren . render ( @ s )
 
-         inc(i );
+                    inc ( i )
 
-        end;
+            else:
+                i := r . y1
 
-      end
-     else
-      begin
-       i:=r.y1;
+                while i <= r . y2 do:
+                    s . Construct ( r . x1 , i , ( r . x2 - r . x1 + 1 ) , m_glyph . span ( i - r . y1 ) )
 
-       while i <= r.y2 do
-        begin
-         s.Construct(
-          r.x1 ,i ,(r.x2 - r.x1 + 1 ) ,
-          m_glyph.span(i - r.y1 ) );
+                    m_ren . render ( @ s )
 
-         m_ren.render(@s ); 
+                    inc ( i )
 
-         inc(i );
+        x := x + r . dx
+        y := y + r . dy
 
-        end;
+        inc ( ptrcomp ( str ) )
 
-      end;
-
-    end;
-
-   x:=x + r.dx;
-   y:=y + r.dy;
-
-   inc(ptrcomp(str ) );
-
-  end;
-
-end;
-
-END.
-
+end.

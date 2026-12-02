@@ -25,7 +25,7 @@ msgstr ""
 
 #: strtestcaseopts.rserrors
 #, object-pascal-format
-msgid "%s    Errors: %s"
+msgid "%s Errors: %s"
 msgstr ""
 
 #: strtestcaseopts.rsexception
@@ -45,7 +45,7 @@ msgstr ""
 
 #: strtestcaseopts.rsfailures
 #, object-pascal-format
-msgid "%s     Failures: %s"
+msgid "%s Failures: %s"
 msgstr ""
 
 #: strtestcaseopts.rsmessage

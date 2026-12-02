@@ -20,146 +20,133 @@
 
   Author: Michael Van Canneyt
 }
-unit LazDEOpts;
+unit LazDEOpts
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
-Interface
+interface
 
-uses SysUtils, IniFiles, LazFileUtils, LazUTF8;
+uses SysUtils , IniFiles , LazFileUtils , LazUTF8
 
-Var
-  SkipEmptyNodes   : Boolean;  
-  ConfirmDelete    : Boolean;
-  CreateBackup     : Boolean;
-  ShowHelpHints    : Boolean;
-  StartMaximized   : Boolean;
-  ReopenLast       : Boolean;
-  MaxRecentUsed    : Integer;
-  BackupExtension  : String;  
-  DefaultExtension : String;
-  CmdMakeSkel      : String;
-  cmdFPDoc         : String;
-  
-Const
-  ImgIndxNew        = 0;
-  ImgIndxEdited     = 1;
-  
-Procedure LoadOptions;
-Procedure SaveOptions;
-Function  GetOptionFileName : String;
-
-Implementation
-uses translations;
+var
+    SkipEmptyNodes : Boolean
+    ConfirmDelete : Boolean
+    CreateBackup : Boolean
+    ShowHelpHints : Boolean
+    StartMaximized : Boolean
+    ReopenLast : Boolean
+    MaxRecentUsed : Integer
+    BackupExtension : String
+    DefaultExtension : String
+    CmdMakeSkel : String
+    cmdFPDoc : String
 
 const
-  DefFilename         = 'fpde.ini';
-  SecPrefs            = 'Preferences';
-  KeySkipEmptyNodes   = 'SkipEmptyNodes';
-  KeyConfirmDelete    = 'ConfirmDelete';
-  KeyCreateBackup     = 'CreateBackup';
-  KeyBackupExtension  = 'BackupExtension';  
-  KeyDefaultExtension = 'DefaultExtension';
-  //KeyMaxRecentUsed    = 'MaxMRUitems';
-  KeyCmdMakeSkel      = 'makeskel';
-  KeyCmdFpdoc         = 'fpdoc';
-  KeyShowHints        = 'ShowHints';
+    ImgIndxNew = 0
+    ImgIndxEdited = 1
 
-{$ifndef MSWindows}
-Function GetOptionFileName : String;
+Procedure LoadOptions
+Procedure SaveOptions
+Function GetOptionFileName : String
 
-Const
-  fpdedir = '.fpde';
+implementation
+uses translations
 
-Var
-  HomeDir : String;
+const
+    DefFilename = 'fpde.ini'
+    SecPrefs = 'Preferences'
+    KeySkipEmptyNodes = 'SkipEmptyNodes'
+    KeyConfirmDelete = 'ConfirmDelete'
+    KeyCreateBackup = 'CreateBackup'
+    KeyBackupExtension = 'BackupExtension'
+    KeyDefaultExtension = 'DefaultExtension'
+    //KeyMaxRecentUsed    = 'MaxMRUitems';
+    KeyCmdMakeSkel = 'makeskel'
+    KeyCmdFpdoc = 'fpdoc'
+    KeyShowHints = 'ShowHints'
 
-begin
-  HomeDir:=GetEnvironmentVariableUTF8('HOME');
-  If (HomeDir<>'') then
-    begin
-    HomeDir:=IncludeTrailingPathDelimiter(HomeDir)+fpdedir;
-    If not DirectoryExistsUTF8(HomeDir) then
-      If Not CreateDirUTF8(HomeDir) then
-        HomeDir:=''
-      else
-        HomeDir:=HomeDir;  
-    end;
-  Result:=IncludeTrailingPathDelimiter(HomeDir)+DefFileName;
-end;
+    {$ifndef MSWindows}
+Function GetOptionFileName : String:
+
+    const
+        fpdedir = '.fpde'
+
+    var
+        HomeDir : String
+
+    HomeDir := GetEnvironmentVariableUTF8 ( 'HOME' )
+    If ( HomeDir <> '' ) then:
+        HomeDir := IncludeTrailingPathDelimiter ( HomeDir ) + fpdedir
+        If not DirectoryExistsUTF8 ( HomeDir ) then:
+            If Not CreateDirUTF8 ( HomeDir ) then:
+                HomeDir := ''
+            else:
+                HomeDir := HomeDir
+    Result := IncludeTrailingPathDelimiter ( HomeDir ) + DefFileName
 
 {$else}
 
-Function GetOptionFileName : String;
+Function GetOptionFileName : String:
 
-begin
-  Result:=ExtractFilePath(ParamStrUTF8(0))+DefFileName;  
-end;
+    Result := ExtractFilePath ( ParamStrUTF8 ( 0 ) ) + DefFileName
 {$endif}
 
-Procedure LoadOptions;
+Procedure LoadOptions:
 
-begin
-  With TInifile.Create(UTF8ToSys(GetOptionFileName)) do
-    Try
-      SkipEmptyNodes:=ReadBool(SecPrefs,KeySkipEmptyNodes,SkipEmptyNodes);
-      ConfirmDelete:=ReadBool(SecPrefs,KeyConfirmDelete,ConfirmDelete);
-      CreateBackup:=ReadBool(SecPrefs,KeyCreateBackup,CreateBackup);
-      ShowHelpHints:=ReadBool(SecPrefs,KeyShowHints,ShowHelpHints);
-      StartMaximized := ReadBool(SecPrefs, 'StartMaximized', StartMaximized);
-      ReopenLast := ReadBool(SecPrefs, 'ReopenLast', ReopenLast);
-      BackupExtension:=ReadString(SecPrefs,KeyBackupExtension,BackupExtension);
-      DefaultExtension:=ReadString(SecPrefs,KeyDefaultExtension,DefaultExtension);
-      CmdMakeSkel:=ReadString(SecPrefs,KeyCmdMakeSkel,cmdMakeSkel);
-      Cmdfpdoc:=ReadString(SecPrefs,KeyCmdfpdoc,cmdfpdoc);
-    finally
-      Free;
-    end;
-end;
+    With TInifile . Create ( UTF8ToSys ( GetOptionFileName ) ) do:
+        try:
+            SkipEmptyNodes := ReadBool ( SecPrefs , KeySkipEmptyNodes , SkipEmptyNodes )
+            ConfirmDelete := ReadBool ( SecPrefs , KeyConfirmDelete , ConfirmDelete )
+            CreateBackup := ReadBool ( SecPrefs , KeyCreateBackup , CreateBackup )
+            ShowHelpHints := ReadBool ( SecPrefs , KeyShowHints , ShowHelpHints )
+            StartMaximized := ReadBool ( SecPrefs , 'StartMaximized' , StartMaximized )
+            ReopenLast := ReadBool ( SecPrefs , 'ReopenLast' , ReopenLast )
+            BackupExtension := ReadString ( SecPrefs , KeyBackupExtension , BackupExtension )
+            DefaultExtension := ReadString ( SecPrefs , KeyDefaultExtension , DefaultExtension )
+            CmdMakeSkel := ReadString ( SecPrefs , KeyCmdMakeSkel , cmdMakeSkel )
+            Cmdfpdoc := ReadString ( SecPrefs , KeyCmdfpdoc , cmdfpdoc )
+        finally:
+            Free
 
-Procedure SaveOptions;
+Procedure SaveOptions:
 
-begin
-  With TInifile.Create(UTF8ToSys(GetOptionFileName)) do
-    Try
-      WriteBool(SecPrefs,KeySkipEmptyNodes,SkipEmptyNodes);
-      WriteBool(SecPrefs,KeyConfirmDelete,ConfirmDelete);
-      WriteBool(SecPrefs,KeyCreateBackup,CreateBackup);
-      WriteBool(SecPrefs,KeyShowHints,ShowHelpHints);
-      WriteBool(SecPrefs, 'StartMaximized', StartMaximized);
-      WriteBool(SecPrefs, 'ReopenLast', ReopenLast);
-      WriteString(SecPrefs,KeyBackupExtension,BackupExtension);
-      WriteString(SecPrefs,KeyDefaultExtension,DefaultExtension);
-      WriteString(SecPrefs,KeyCmdMakeSkel,cmdMakeSkel);
-      WriteString(SecPrefs,KeyCmdfpdoc,cmdfpdoc);
-      UpdateFile;
-    finally
-      Free;
-    end;
-end;
+    With TInifile . Create ( UTF8ToSys ( GetOptionFileName ) ) do:
+        try:
+            WriteBool ( SecPrefs , KeySkipEmptyNodes , SkipEmptyNodes )
+            WriteBool ( SecPrefs , KeyConfirmDelete , ConfirmDelete )
+            WriteBool ( SecPrefs , KeyCreateBackup , CreateBackup )
+            WriteBool ( SecPrefs , KeyShowHints , ShowHelpHints )
+            WriteBool ( SecPrefs , 'StartMaximized' , StartMaximized )
+            WriteBool ( SecPrefs , 'ReopenLast' , ReopenLast )
+            WriteString ( SecPrefs , KeyBackupExtension , BackupExtension )
+            WriteString ( SecPrefs , KeyDefaultExtension , DefaultExtension )
+            WriteString ( SecPrefs , KeyCmdMakeSkel , cmdMakeSkel )
+            WriteString ( SecPrefs , KeyCmdfpdoc , cmdfpdoc )
+            UpdateFile
+        finally:
+            Free
 
-procedure TranslateResStrings;
-var
-  S: String;
-  LangID: TLanguageID;
-begin
-  LangID := GetLanguageID;
-  S:=AppendPathDelim(AppendPathDelim(ExtractFileDir(ParamStr(0))) + 'languages');
-  TranslateUnitResourceStrings('LazDEMsg', S+'lazde.%s.po', LangID.LanguageID, LangID.LanguageCode);
-end;
+procedure TranslateResStrings:
+    var
+        S : String
+        LangID : TLanguageID
+    LangID := GetLanguageID
+    S := AppendPathDelim ( AppendPathDelim ( ExtractFileDir ( ParamStr ( 0 ) ) ) + 'languages' )
+    TranslateUnitResourceStrings ( 'LazDEMsg' , S + 'lazde.%s.po' , LangID . LanguageID , LangID . LanguageCode )
 
-Initialization
-  SkipEmptyNodes   := True;
-  ConfirmDelete    := True;
-  CreateBackup     := True;
-  StartMaximized   := true;
-  ReopenLast       := true;
-  BackupExtension  := '.~xml';
-  DefaultExtension := '.xml';
-  MaxRecentUSed    := 10;
-  CmdMakeSkel      := 'makeskel';
-  cmdfpdoc         := 'fpdoc';
-  ShowHelpHints    := true;
+initialization
+SkipEmptyNodes := True
+ConfirmDelete := True
+CreateBackup := True
+StartMaximized := true
+ReopenLast := true
+BackupExtension := '.~xml'
+DefaultExtension := '.xml'
+MaxRecentUSed := 10
+CmdMakeSkel := 'makeskel'
+cmdfpdoc := 'fpdoc'
+ShowHelpHints := true
 
-  TranslateResStrings;
+TranslateResStrings
 end.

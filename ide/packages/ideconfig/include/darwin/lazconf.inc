@@ -29,17 +29,10 @@
 
 {For Darwin specific implementations.
  General unix implementations are in ../unix/lazbaseconf.inc}
-uses
-  {$IFDEF Linux}
-  BaseUnix,
-  {$ENDIF}
-  Unix;
+uses {$IFDEF Linux} BaseUnix , {$ENDIF} Unix
 
-procedure IfDirectoryExistsAdd(const Directory: string; List: TStrings);
-begin
-  if DirPathExists(Directory) then List.Add(Directory);
-end;
+procedure IfDirectoryExistsAdd ( const Directory : string ; List : TStrings ):
+    if DirPathExists ( Directory ) then:
+        List . Add ( Directory )
 
 {$I ../unix/lazbaseconf.inc}
-
-

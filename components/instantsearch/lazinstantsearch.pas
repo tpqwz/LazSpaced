@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lazinstantsearch;
+unit lazinstantsearch
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  idemcindexer, reginstantsearch, frmInstantSearch, instantsearchstrings, 
-  ideinstantsearch, frainstantsearchoptions, frmSourceTree, LazarusPackageIntf;
+uses idemcindexer , reginstantsearch , frmInstantSearch , instantsearchstrings , ideinstantsearch , frainstantsearchoptions , frmSourceTree , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('reginstantsearch', @reginstantsearch.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'reginstantsearch' , @ reginstantsearch . Register )
 
 initialization
-  RegisterPackage('lazinstantsearch', @Register);
+RegisterPackage ( 'lazinstantsearch' , @ Register )
 end.

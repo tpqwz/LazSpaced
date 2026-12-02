@@ -1,4 +1,4 @@
-unit FileReader;
+unit FileReader
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -48,61 +48,49 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils,
-  CodeReader;
+uses SysUtils , CodeReader
 
 type
-  TFileReader = class(TCodeReader)
-  private
-    { working vars }
-    { property implementation }
-    FsSourceFileName: string;
+    TFileReader = class ( TCodeReader ):
+        private
+        { working vars }
+        { property implementation }
+        FsSourceFileName : string
 
-    procedure SetSourceFileName(const psValue: string);
+        procedure SetSourceFileName ( const psValue : string )
 
-  protected
-    procedure ReadFromSource; override;
-  public
-    procedure Clear; override;
-
-    property SourceFileName: string Read FsSourceFileName Write SetSourceFileName;
-  end;
+        protected
+        procedure ReadFromSource; override;
+        public
+        procedure Clear; override;
+        property SourceFileName : string Read FsSourceFileName Write SetSourceFileName
 
 implementation
 
-uses
-  JclAnsiStrings;
+uses JclAnsiStrings
 
 { TFileReader }
 
-procedure TFileReader.Clear;
-begin
-  inherited;
-  FsSourceFileName := '';
-end;
+procedure TFileReader . Clear:
+    inherited
+    FsSourceFileName := ''
 
-procedure TFileReader.SetSourceFileName(const psValue: string);
-begin
-  FsSourceFileName := psValue;
-end;
+procedure TFileReader . SetSourceFileName ( const psValue : string ):
+    FsSourceFileName := psValue
 
-procedure TFileReader.ReadFromSource;
-begin
-  if fbHasRead then
-    exit;
+procedure TFileReader . ReadFromSource:
+    if fbHasRead then:
+        exit
 
-  // Open the file
-  Assert(FileExists(SourceFileName), 'No file ' + SourceFileName);
+    // Open the file
+    Assert ( FileExists ( SourceFileName ) , 'No file ' + SourceFileName )
 
-  fsSource := FileToString(SourceFileName);
+    fsSource := FileToString ( SourceFileName )
 
-  fiSourceLength := Length(fsSource);
+    fiSourceLength := Length ( fsSource )
 
-  fiReadIndex    := 1;
-  fiBufferLength := 1;
-  fbHasRead      := True;
-end;
-
+    fiReadIndex := 1
+    fiBufferLength := 1
+    fbHasRead := True
 
 end.

@@ -1,13 +1,10 @@
-program imgview;
+program imgview:
 
-uses
-  Forms,
-  frmmain in 'frmmain.pas' {MainForm};
+    {MainForm}
+    uses Forms , frmmain in 'frmmain.pas'
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TMainForm, MainForm);
-  Application.Run;
-end.
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . Run

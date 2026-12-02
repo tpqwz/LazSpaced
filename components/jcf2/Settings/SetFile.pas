@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit SetFile;
+unit SetFile
 
 { settings to do with files
   AFS 29 Dec 1999
@@ -33,49 +33,35 @@ unit SetFile;
 
 interface
 
-uses
-  { local }
-  JcfSetBase, SettingsStream;
+{ local }
+uses JcfSetBase , SettingsStream
 
 type
 
-  TSetFile = class(TSetBase)
-  private
-  protected
+    TSetFile = class ( TSetBase ):
+        private
+        protected
 
-  public
-    constructor Create;
-    destructor Destroy; override;
-
-    procedure WriteToStream(const pcOut: TSettingsOutput); override;
-    procedure ReadFromStream(const pcStream: TSettingsInput); override;
-  end;
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure WriteToStream ( const pcOut : TSettingsOutput ); override;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); override;
 
 implementation
 
-constructor TSetFile.Create;
-begin
-  inherited;
+constructor TSetFile . Create:
+    inherited
 
+    SetSection ( 'File' )
 
-  SetSection('File');
-end;
+destructor TSetFile . Destroy:
+    inherited
 
-destructor TSetFile.Destroy;
-begin
-  inherited;
-end;
+procedure TSetFile . ReadFromStream ( const pcStream : TSettingsInput ):
+    Assert ( pcStream <> nil )
 
-procedure TSetFile.ReadFromStream(const pcStream: TSettingsInput);
-begin
-  Assert(pcStream <> nil);
-
-end;
-
-procedure TSetFile.WriteToStream(const pcOut: TSettingsOutput);
-begin
-  Assert(pcOut <> nil);
-
-end;
+procedure TSetFile . WriteToStream ( const pcOut : TSettingsOutput ):
+    Assert ( pcOut <> nil )
 
 end.

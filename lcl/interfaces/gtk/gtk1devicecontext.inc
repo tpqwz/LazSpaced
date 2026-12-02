@@ -20,10 +20,5 @@
 
 { TGtk1DeviceContext }
 
-function TGtk1DeviceContext.GetFunction: TGdkFunction;
-begin
-  Result := GCValues.thefunction;
-end;
-
-
-
+function TGtk1DeviceContext . GetFunction : TGdkFunction:
+    Result := GCValues . thefunction

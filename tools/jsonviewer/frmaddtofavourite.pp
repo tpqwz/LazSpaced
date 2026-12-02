@@ -1,33 +1,32 @@
-unit frmaddtofavourite;
+unit frmaddtofavourite
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ButtonPanel;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , ButtonPanel
 
 type
 
-  { TSaveRequestDataForm }
+    { TSaveRequestDataForm }
 
-  TSaveRequestDataForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    CBSaveContent: TCheckBox;
-    EName: TEdit;
-    Label1: TLabel;
-  private
-    function GetRN: String;
-    function GetSC: Boolean;
-    procedure SetRN(AValue: String);
-    procedure SetSC(AValue: Boolean);
-  public
-    Property RequestName : String Read GetRN Write SetRN;
-    Property SaveContent : Boolean Read GetSC Write SetSC;
-  end;
+    TSaveRequestDataForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        CBSaveContent : TCheckBox
+        EName : TEdit
+        Label1 : TLabel
+        private
+        function GetRN : String
+        function GetSC : Boolean
+        procedure SetRN ( AValue : String )
+        procedure SetSC ( AValue : Boolean )
+        public
+        Property RequestName : String Read GetRN Write SetRN
+        Property SaveContent : Boolean Read GetSC Write SetSC
 
 var
-  SaveRequestDataForm: TSaveRequestDataForm;
+    SaveRequestDataForm : TSaveRequestDataForm
 
 implementation
 
@@ -35,25 +34,16 @@ implementation
 
 { TSaveRequestDataForm }
 
-function TSaveRequestDataForm.GetRN: String;
-begin
-  Result:=EName.Text;
-end;
+function TSaveRequestDataForm . GetRN : String:
+    Result := EName . Text
 
-function TSaveRequestDataForm.GetSC: Boolean;
-begin
-  Result:=CBSaveContent.Checked;
-end;
+function TSaveRequestDataForm . GetSC : Boolean:
+    Result := CBSaveContent . Checked
 
-procedure TSaveRequestDataForm.SetRN(AValue: String);
-begin
-  EName.Text:=aValue;
-end;
+procedure TSaveRequestDataForm . SetRN ( AValue : String ):
+    EName . Text := aValue
 
-procedure TSaveRequestDataForm.SetSC(AValue: Boolean);
-begin
-  CBSaveContent.Checked:=AValue;
-end;
+procedure TSaveRequestDataForm . SetSC ( AValue : Boolean ):
+    CBSaveContent . Checked := AValue
 
 end.
-

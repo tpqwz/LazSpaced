@@ -1,4 +1,4 @@
-unit SetPreProcessor;
+unit SetPreProcessor
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -32,116 +32,93 @@ interface
 { settings for preprocessor
 }
 
-uses
-  Classes, SysUtils,
-  { local }
-  JcfSetBase, SettingsStream;
+{ local }
+uses Classes , SysUtils , JcfSetBase , SettingsStream
 
 type
-  TSetPreProcessor = class(TSetBase)
-  private
-    fbEnabled: boolean;
-    fcDefinedSymbols: TStringList;
-    fcDefinedOptions: TStringList;
+    TSetPreProcessor = class ( TSetBase ):
+        private
+        fbEnabled : boolean
+        fcDefinedSymbols : TStringList
+        fcDefinedOptions : TStringList
 
-    procedure AddDefaultSymbols;
-    procedure AddDefaultOptions;
-  public
-    constructor Create;
-    destructor Destroy; override;
+        procedure AddDefaultSymbols
+        procedure AddDefaultOptions
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure WriteToStream ( const pcOut : TSettingsOutput ); override;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); override;
+        property Enabled : boolean Read fbEnabled Write fbEnabled
 
-    procedure WriteToStream(const pcOut: TSettingsOutput); override;
-    procedure ReadFromStream(const pcStream: TSettingsInput); override;
+        function OptionIsDefined ( const psOption : string ) : boolean
+        function SymbolIsDefined ( const psSymbol : string ) : boolean
 
-    property Enabled: boolean Read fbEnabled Write fbEnabled;
-
-    function OptionIsDefined(const psOption: string): boolean;
-    function SymbolIsDefined(const psSymbol: string): boolean;
-
-    property DefinedSymbols: TStringList Read fcDefinedSymbols Write fcDefinedSymbols;
-    property DefinedOptions: TStringList Read fcDefinedOptions Write fcDefinedOptions;
-
-  end;
+        property DefinedSymbols : TStringList Read fcDefinedSymbols Write fcDefinedSymbols
+        property DefinedOptions : TStringList Read fcDefinedOptions Write fcDefinedOptions
 
 implementation
 
 const
-  REG_ENABLED = 'Enabled';
-  REG_DEFINED_SYMBOLS = 'DefinedSymbols';
-  REG_DEFINED_OPTIONS = 'DefinedOptions';
+    REG_ENABLED = 'Enabled'
+    REG_DEFINED_SYMBOLS = 'DefinedSymbols'
+    REG_DEFINED_OPTIONS = 'DefinedOptions'
 
-{ TSetPreProcessor }
+    { TSetPreProcessor }
 
-constructor TSetPreProcessor.Create;
-begin
-  inherited;
-  SetSection('PreProcessor');
+constructor TSetPreProcessor . Create:
+    inherited
+    SetSection ( 'PreProcessor' )
 
-  fcDefinedSymbols := TStringList.Create;     // Will compare with CompareText.
-  fcDefinedSymbols.UseLocale := False;
-  //fcDefinedSymbols.Sorted := True;
-  fcDefinedSymbols.Duplicates := dupIgnore;
+    fcDefinedSymbols := TStringList . Create
+    // Will compare with CompareText.
+    fcDefinedSymbols . UseLocale := False
+    //fcDefinedSymbols.Sorted := True;
+    fcDefinedSymbols . Duplicates := dupIgnore
 
-  fcDefinedOptions := TStringList.Create;
-  fcDefinedOptions.UseLocale := False;
-  //fcDefinedOptions.Sorted := True;
-  fcDefinedOptions.Duplicates := dupIgnore;
-end;
+    fcDefinedOptions := TStringList . Create
+    fcDefinedOptions . UseLocale := False
+    //fcDefinedOptions.Sorted := True;
+    fcDefinedOptions . Duplicates := dupIgnore
 
-destructor TSetPreProcessor.Destroy;
-begin
-  FreeAndNil(fcDefinedSymbols);
-  FreeAndNil(fcDefinedOptions);
-  inherited;
-end;
+destructor TSetPreProcessor . Destroy:
+    FreeAndNil ( fcDefinedSymbols )
+    FreeAndNil ( fcDefinedOptions )
+    inherited
 
-procedure TSetPreProcessor.AddDefaultSymbols;
-begin
-  fcDefinedSymbols.Add('MSWINDOWS');
-  fcDefinedSymbols.Add('WIN32');
-  fcDefinedSymbols.Add('DELPHI5_UP');
-end;
+procedure TSetPreProcessor . AddDefaultSymbols:
+    fcDefinedSymbols . Add ( 'MSWINDOWS' )
+    fcDefinedSymbols . Add ( 'WIN32' )
+    fcDefinedSymbols . Add ( 'DELPHI5_UP' )
 
-procedure TSetPreProcessor.AddDefaultOptions;
-begin
+procedure TSetPreProcessor . AddDefaultOptions:
 
-end;
+procedure TSetPreProcessor . ReadFromStream ( const pcStream : TSettingsInput ):
+    Assert ( pcStream <> nil )
 
-procedure TSetPreProcessor.ReadFromStream(const pcStream: TSettingsInput);
-begin
-  Assert(pcStream <> nil);
+    fbEnabled := pcStream . Read ( REG_ENABLED , True )
 
-  fbEnabled := pcStream.Read(REG_ENABLED, True);
+    fcDefinedSymbols . Sorted := False
+    if not pcStream . Read ( REG_DEFINED_SYMBOLS , fcDefinedSymbols ) then:
+        AddDefaultSymbols
+    fcDefinedSymbols . Sorted := True
 
-  fcDefinedSymbols.Sorted := False;
-  if not pcStream.Read(REG_DEFINED_SYMBOLS, fcDefinedSymbols) then
-    AddDefaultSymbols;
-  fcDefinedSymbols.Sorted := True;
+    fcDefinedOptions . Sorted := False
+    if not pcStream . Read ( REG_DEFINED_OPTIONS , fcDefinedOptions ) then:
+        AddDefaultOptions
+    fcDefinedOptions . Sorted := True
 
-  fcDefinedOptions.Sorted := False;
-  if not pcStream.Read(REG_DEFINED_OPTIONS, fcDefinedOptions) then
-    AddDefaultOptions;
-  fcDefinedOptions.Sorted := True;
-end;
+procedure TSetPreProcessor . WriteToStream ( const pcOut : TSettingsOutput ):
+    Assert ( pcOut <> nil )
 
-procedure TSetPreProcessor.WriteToStream(const pcOut: TSettingsOutput);
-begin
-  Assert(pcOut <> nil);
+    pcOut . Write ( REG_ENABLED , fbEnabled )
+    pcOut . Write ( REG_DEFINED_SYMBOLS , fcDefinedSymbols )
+    pcOut . Write ( REG_DEFINED_OPTIONS , fcDefinedOptions )
 
-  pcOut.Write(REG_ENABLED, fbEnabled);
-  pcOut.Write(REG_DEFINED_SYMBOLS, fcDefinedSymbols);
-  pcOut.Write(REG_DEFINED_OPTIONS, fcDefinedOptions);
+function TSetPreProcessor . OptionIsDefined ( const psOption : string ) : boolean:
+    Result := fcDefinedOptions . IndexOf ( psOption ) >= 0
 
-end;
-
-function TSetPreProcessor.OptionIsDefined(const psOption: string): boolean;
-begin
-  Result := fcDefinedOptions.IndexOf(psOption) >= 0;
-end;
-
-function TSetPreProcessor.SymbolIsDefined(const psSymbol: string): boolean;
-begin
-  Result := fcDefinedSymbols.IndexOf(psSymbol) >= 0;
-end;
+function TSetPreProcessor . SymbolIsDefined ( const psSymbol : string ) : boolean:
+    Result := fcDefinedSymbols . IndexOf ( psSymbol ) >= 0
 
 end.

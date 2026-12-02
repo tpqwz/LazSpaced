@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit IdeInspector;
+unit IdeInspector
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  MainInspector, IdeInspectKeyGrapper, LazarusPackageIntf;
+uses MainInspector , IdeInspectKeyGrapper , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('MainInspector', @MainInspector.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'MainInspector' , @ MainInspector . Register )
 
 initialization
-  RegisterPackage('IdeInspector', @Register);
+RegisterPackage ( 'IdeInspector' , @ Register )
 end.

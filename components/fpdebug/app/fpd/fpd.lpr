@@ -33,65 +33,39 @@
  *                                                                         *
  ***************************************************************************
 }
-program fpd;
-{$mode objfpc}{$H+}
-{$APPTYPE CONSOLE}
-uses
-{$ifdef unix}
-  cthreads,
-{$endif}
-  SysUtils,
-  CustApp,
-  FpDbgDwarfFreePascal,
-{$ifdef windows}
-  Windows,
-  FpDbgWinClasses,
-{$endif}
-  FPDCommand,
-  FPDGlobal,
-  FPDLoop,
-  FpDbgClasses,
-  FpDbgDwarfConst,
-  FpDbgDwarf,
-  // The debug classes auto register with initialization, so include them somewhere
-  // The $ifdef below will not work for cross debugging of a remote target
-  {$ifdef DARWIN}FpDbgDarwinClasses,{$endif}
-  {$ifdef LINUX}FpDbgLinuxClasses,{$endif}
-  FpDbgAvrClasses,
-  FpDbgCommon;
+program fpd:
+    {$mode objfpc}
+    {$H+}
+    {$APPTYPE CONSOLE}
+    // The debug classes auto register with initialization, so include them somewhere
+    // The $ifdef below will not work for cross debugging of a remote target
+    uses {$ifdef unix} cthreads , {$endif} SysUtils , CustApp , FpDbgDwarfFreePascal , {$ifdef windows} Windows , FpDbgWinClasses , {$endif} FPDCommand , FPDGlobal , FPDLoop , FpDbgClasses , FpDbgDwarfConst , FpDbgDwarf , {$ifdef DARWIN} FpDbgDarwinClasses , {$endif} {$ifdef LINUX} FpDbgLinuxClasses , {$endif} FpDbgAvrClasses , FpDbgCommon
 
-{$ifdef windows}
-function CtrlCHandler(CtrlType: Cardinal): BOOL; stdcall;
-begin
-  Result := False;
-  case CtrlType of
-    CTRL_C_EVENT,
-    CTRL_BREAK_EVENT: begin
-      if GController.MainProcess = nil then Exit;
-      TDbgWinProcess(GController.MainProcess).Interrupt;
+    {$ifdef windows}
+    function CtrlCHandler ( CtrlType : Cardinal ) : BOOL; stdcall:
+        Result := False
+        case CtrlType of:
+            CTRL_C_EVENT , CTRL_BREAK_EVENT:
+                if GController . MainProcess = nil then:
+                    Exit
+                TDbgWinProcess ( GController . MainProcess ) . Interrupt
 
-      Result := True;
-    end;
-    CTRL_CLOSE_EVENT: begin
-      if (GController.MainProcess <> nil)
-      then TerminateProcess(GController.MainProcess.Handle, 0);
-    end;
-  end;
-end;
-{$endif}
+                Result := True
+            CTRL_CLOSE_EVENT:
+                if ( GController . MainProcess <> nil ) then:
+                    TerminateProcess ( GController . MainProcess . Handle , 0 )
+    {$endif}
 
-begin
-  Write('FPDebugger on ', {$I %FPCTARGETOS%}, ' for ', {$I %FPCTARGETCPU%});
-  WriteLn(' (', {$I %DATE%}, ' ', {$I %TIME%}, ' FPC: ', {$I %FPCVERSION%}, ')' );
-  WriteLn('Copyright (c) 2006-2009 by Marc Weustink');
-  WriteLN('starting....');
-  
-{$ifdef windows}
-  SetConsoleCtrlHandler(@CtrlCHandler, True);
-{$endif}
-  CustomApplication.Initialize;
-  CustomApplication.Run;
-{$ifdef windows}
-  SetConsoleCtrlHandler(@CtrlCHandler, False);
-{$endif}
-end.
+    Write ( 'FPDebugger on ' , {$I %FPCTARGETOS%} , ' for ' , {$I %FPCTARGETCPU%} )
+    WriteLn ( ' (' , {$I %DATE%} , ' ' , {$I %TIME%} , ' FPC: ' , {$I %FPCVERSION%} , ')' )
+    WriteLn ( 'Copyright (c) 2006-2009 by Marc Weustink' )
+    WriteLN ( 'starting....' )
+
+    {$ifdef windows}
+    SetConsoleCtrlHandler ( @ CtrlCHandler , True )
+    {$endif}
+    CustomApplication . Initialize
+    CustomApplication . Run
+    {$ifdef windows}
+    SetConsoleCtrlHandler ( @ CtrlCHandler , False )
+    {$endif}

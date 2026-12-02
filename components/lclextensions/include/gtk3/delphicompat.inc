@@ -1,4 +1,3 @@
-
 {
   GTK3 Interface
 
@@ -6,17 +5,14 @@
 }
 
 type
-  TTimerList = class
-  end;
+    TTimerList = class:
 
 var
-  FTimerList: TTimerList;
-  
-function CF_UNICODETEXT: TClipboardFormat;
-begin
-  //todo
-  Result := TClipboardFormat(0);
-end;
+    FTimerList : TTimerList
+
+function CF_UNICODETEXT : TClipboardFormat:
+    //todo
+    Result := TClipboardFormat ( 0 )
 
 {
   Only a few functions are necessary to compile VirtualTreeView:
@@ -37,23 +33,16 @@ end;
 {.$define HAS_SCROLLWINDOW}
 {.$define HAS_SETBRUSHORGEX}
 
-
 {$i ../generic/stubs.inc}
 {$i ../generic/independentfunctions.inc}
 {$i ../generic/unicodefunctions.inc}
 
+function BitBlt ( DestDC : HDC ; X , Y , Width , Height : Integer ; SrcDC : HDC ; XSrc , YSrc : Integer ; Rop : DWORD ) : Boolean:
+    Result := StretchMaskBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , Width , Height , 0 , 0 , 0 , Rop )
 
-function BitBlt(DestDC: HDC; X, Y, Width, Height: Integer; SrcDC: HDC; XSrc,
-  YSrc: Integer; Rop: DWORD): Boolean;
-begin
-  Result := StretchMaskBlt(DestDC, X, Y, Width, Height, SrcDC, XSrc, YSrc,
-    Width, Height, 0, 0, 0, Rop);
-end;
-
-function GetCurrentObject(hdc: HDC; uObjectType: UINT): HGDIOBJ;
-begin
-  Result := 0;
-{  if GTK2WidgetSet.IsValidDC(hdc) then
+function GetCurrentObject ( hdc : HDC ; uObjectType : UINT ) : HGDIOBJ:
+    Result := 0
+    {  if GTK2WidgetSet.IsValidDC(hdc) then
   with TGtkDeviceContext(hdc) do
   begin
     case uObjectType of
@@ -63,14 +52,10 @@ begin
       OBJ_PEN: Result := {%H-}HGDIOBJ(CurrentPen);
     end;
   end;}
-end;
 
-function KillTimer(hWnd: TLCLHandle; nIDEvent: UINT_PTR):Boolean;
-begin
-  Result := LCLIntf.KillTimer(hWnd, nIDEvent);
-end;
+function KillTimer ( hWnd : TLCLHandle ; nIDEvent : UINT_PTR ) : Boolean:
+    Result := LCLIntf . KillTimer ( hWnd , nIDEvent )
 
-function SetTimer(hWnd: TLCLHandle; nIDEvent: UINT_PTR; uElapse: LongWord; lpTimerFunc: TTimerNotify): UINT_PTR;
-begin
-  Result := LCLIntf.SetTimer(hWnd, nIDEvent, uElapse, nil{lpTimerFunc});
-end;
+function SetTimer ( hWnd : TLCLHandle ; nIDEvent : UINT_PTR ; uElapse : LongWord ; lpTimerFunc : TTimerNotify ) : UINT_PTR:
+    {lpTimerFunc}
+    Result := LCLIntf . SetTimer ( hWnd , nIDEvent , uElapse , nil )

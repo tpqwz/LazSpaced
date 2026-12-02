@@ -1,125 +1,100 @@
-unit schemaeditorconf;
+unit schemaeditorconf
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, inifiles;
+uses Classes , SysUtils , inifiles
 
-Const
-  DefaultDisableMySQLVersionCheck = False;
+const
+    DefaultDisableMySQLVersionCheck = False
 
-Type
+type
 
-  { TSchemaSettings }
+    { TSchemaSettings }
 
-  TSchemaSettings = class(TPersistent)
-  private
-    FCurrentFile: String;
-    FDisableMySQLVersionCheck: Boolean;
-  Public
-    Constructor Create; virtual;
-    Procedure Reset; virtual;
-    Class Function DefaultFileName : String;
-    Procedure LoadFromIni(aIni : TCustomIniFile); virtual;
-    Procedure SaveToIni(aIni : TCustomIniFile); virtual;
-    Procedure LoadFromFile(const aFileName : String);
-    Procedure SaveToFile(const aFileName : String);
-    Property CurrentFile : String Read FCurrentFile;
-  Published
-    Property DisableMySQLVersionCheck : Boolean Read FDisableMySQLVersionCheck Write FDisableMySQLVersionCheck;
-  end;
+    TSchemaSettings = class ( TPersistent ):
+        private
+        FCurrentFile : String
+        FDisableMySQLVersionCheck : Boolean
+        public
+        Constructor Create; virtual;
+        Procedure Reset; virtual;
+        Class Function DefaultFileName : String
+        Procedure LoadFromIni ( aIni : TCustomIniFile ); virtual;
+        Procedure SaveToIni ( aIni : TCustomIniFile ); virtual;
+        Procedure LoadFromFile ( const aFileName : String )
+        Procedure SaveToFile ( const aFileName : String )
+        Property CurrentFile : String Read FCurrentFile
+        published
+        Property DisableMySQLVersionCheck : Boolean Read FDisableMySQLVersionCheck Write FDisableMySQLVersionCheck
 
-Function SchemaSettings : TSchemaSettings;
-
+Function SchemaSettings : TSchemaSettings
 
 implementation
 
 const
-  SConnections = 'SchemaConnections';
-  KeyDisableMySQLVersionCheck = 'DisableMySQLVersionCheck';
+    SConnections = 'SchemaConnections'
+    KeyDisableMySQLVersionCheck = 'DisableMySQLVersionCheck'
 
 var
-  _settings : TSchemaSettings;
+    _settings : TSchemaSettings
 
-Function SchemaSettings : TSchemaSettings;
+Function SchemaSettings : TSchemaSettings:
 
-begin
-  if not assigned(_settings) then
-    _settings:=TSchemaSettings.Create;
-  Result:=_settings;
-end;
+    if not assigned ( _settings ) then:
+        _settings := TSchemaSettings . Create
+    Result := _settings
 
 { TSchemaSettings }
 
-constructor TSchemaSettings.Create;
-begin
-  Reset;
-end;
+constructor TSchemaSettings . Create:
+    Reset
 
-procedure TSchemaSettings.Reset;
+procedure TSchemaSettings . Reset:
 
-begin
-  DisableMySQLVersionCheck:=DefaultDisableMySQLVersionCheck;
-end;
+    DisableMySQLVersionCheck := DefaultDisableMySQLVersionCheck
 
-class function TSchemaSettings.DefaultFileName: String;
-begin
-  Result:=GetAppConfigFile(False);
-end;
+class function TSchemaSettings . DefaultFileName : String:
+    Result := GetAppConfigFile ( False )
 
-procedure TSchemaSettings.LoadFromIni(aIni: TCustomIniFile);
+procedure TSchemaSettings . LoadFromIni ( aIni : TCustomIniFile ):
 
-begin
-  With aIni do
-    begin
-    DisableMySQLVersionCheck:=ReadBool(SConnections,KeyDisableMySQLVersionCheck,DisableMySQLVersionCheck);
-    end;
-end;
+    With aIni do:
+        DisableMySQLVersionCheck := ReadBool ( SConnections , KeyDisableMySQLVersionCheck , DisableMySQLVersionCheck )
 
-procedure TSchemaSettings.SaveToIni(aIni: TCustomIniFile);
+procedure TSchemaSettings . SaveToIni ( aIni : TCustomIniFile ):
 
-begin
-  With aIni do
-    begin
-    WriteBool(SConnections,KeyDisableMySQLVersionCheck,DisableMySQLVersionCheck);
-    end;
-end;
+    With aIni do:
+        WriteBool ( SConnections , KeyDisableMySQLVersionCheck , DisableMySQLVersionCheck )
 
-procedure TSchemaSettings.LoadFromFile(const aFileName: String);
+procedure TSchemaSettings . LoadFromFile ( const aFileName : String ):
 
-var
-  Ini : TMemIniFile;
+    var
+        Ini : TMemIniFile
 
-begin
-  FCurrentFile:=AFileName;
-  Ini:=TMemIniFile.Create(aFileName);
-  try
-    LoadFromIni(Ini);
-  finally
-    Ini.Free;
-  end;
-end;
+    FCurrentFile := AFileName
+    Ini := TMemIniFile . Create ( aFileName )
+    try:
+        LoadFromIni ( Ini )
+    finally:
+        Ini . Free
 
-procedure TSchemaSettings.SaveToFile(const aFileName: String);
-var
-  Ini : TMemIniFile;
+procedure TSchemaSettings . SaveToFile ( const aFileName : String ):
+    var
+        Ini : TMemIniFile
 
-begin
-  FCurrentFile:=AFileName;
-  Ini:=TMemIniFile.Create(aFileName);
-  try
-    SaveToIni(Ini);
-    Ini.UpdateFile;
-  finally
-    Ini.Free;
-  end;
-end;
+    FCurrentFile := AFileName
+    Ini := TMemIniFile . Create ( aFileName )
+    try:
+        SaveToIni ( Ini )
+        Ini . UpdateFile
+    finally:
+        Ini . Free
 
 initialization
 
 finalization
-  _settings.Free;
+_settings . Free
 end.
-

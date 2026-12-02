@@ -2,42 +2,37 @@
 
   Author: Mattias Gaertner
 }
-unit fraTestInsightOpts;
+unit fraTestInsightOpts
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$Inline on}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, StdCtrls, Dialogs, Spin,
-  // LazUtils
-  LazFileCache, LazFileUtils, FileUtil, LazStringUtils,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf, IDEIntfUtils,
-  // FPCUnit
-  TestInsightController, StrTestCaseOpts;
+// LCL
+// LazUtils
+// IdeIntf
+// FPCUnit
+uses Classes , SysUtils , Forms , StdCtrls , Dialogs , Spin , LazFileCache , LazFileUtils , FileUtil , LazStringUtils , IDEOptionsIntf , IDEOptEditorIntf , IDEIntfUtils , TestInsightController , StrTestCaseOpts
 
-Type
-  { TTestInsightOptionsFrame }
+type
+    { TTestInsightOptionsFrame }
 
-  TTestInsightOptionsFrame = class(TAbstractIDEOptionsEditor)
-    cbServerBasePath: TComboBox;
-    cbAutoFetch: TCheckBox;
-    lblBaseURL: TLabel;
-    lblServerPort: TLabel;
-    seServerPort: TSpinEdit;
-  private
-    FDialog: TAbstractOptionsEditorDialog;
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TTestInsightOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        cbServerBasePath : TComboBox
+        cbAutoFetch : TCheckBox
+        lblBaseURL : TLabel
+        lblServerPort : TLabel
+        seServerPort : TSpinEdit
+        private
+        FDialog : TAbstractOptionsEditorDialog
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -45,60 +40,48 @@ implementation
 
 { TTestInsightOptionsFrame }
 
+function TTestInsightOptionsFrame . GetTitle : String:
+    Result := rsTestInsightTitle
 
-function TTestInsightOptionsFrame.GetTitle: String;
-begin
-  Result := rsTestInsightTitle;
-end;
+procedure TTestInsightOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
 
-procedure TTestInsightOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
+    FDialog := aDialog
+    seServerPort . Value := DefaultPort
+    cbServerBasePath . Items . Add ( DefaultBasePath )
+    cbServerBasePath . ItemIndex := 0
 
-begin
-  FDialog:=aDialog;
-  seServerPort.Value:=DefaultPort;
-  cbServerBasePath.Items.Add(DefaultBasePath);
-  cbServerBasePath.ItemIndex:=0;
+    lblServerPort . Caption := rsServerPort
+    lblBaseURL . Caption := rsServerPath
+    cbAutoFetch . Caption := rsAutomaticallyFetchTestListOnOpen
 
-  lblServerPort.Caption:=rsServerPort;
-  lblBaseURL.Caption:=rsServerPath;
-  cbAutoFetch.Caption:=rsAutomaticallyFetchTestListOnOpen;
-end;
+procedure TTestInsightOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
 
-procedure TTestInsightOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
+    var
+        O : TTestInsightOptions
 
-var
-  O : TTestInsightOptions;
+    O := gTestInsightController . Options
+    SetComboBoxText ( cbServerBasePath , O . BasePath , cstCaseInsensitive )
+    seServerPort . Value := O . Port
+    cbAutoFetch . Checked := O . AutoFetchTests
 
-begin
-  O:=gTestInsightController.Options;
-  SetComboBoxText(cbServerBasePath,O.BasePath,cstCaseInsensitive);
-  seServerPort.Value:=O.Port;
-  cbAutoFetch.Checked:=O.AutoFetchTests;
-end;
+procedure TTestInsightOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
 
-procedure TTestInsightOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
+    var
+        O : TTestInsightOptions
+        T : String
 
-var
-  O : TTestInsightOptions;
-  T : String;
+    O := gTestInsightController . Options
+    T := cbServerBasePath . Text
+    If ( T = '' ) then:
+        T := DefaultBasePath
+    else if T [ 1 ] <> '/' then:
+        T := '/' + T
+    O . BasePath := T
+    O . Port := seServerPort . Value
+    O . AutoFetchTests := cbAutoFetch . Checked
+    gTestInsightController . Options . SaveToFile ( TestInsightConfig )
 
-begin
-  O:=gTestInsightController.Options;
-  T:=cbServerBasePath.Text;
-  If (T='') then
-    T:=DefaultBasePath
-  else if T[1]<>'/' then
-    T:='/'+T;
-  O.BasePath:=T;
-  O.Port:=seServerPort.Value;
-  O.AutoFetchTests:=cbAutoFetch.Checked;
-  gTestInsightController.Options.SaveToFile(TestInsightConfig);
-end;
-
-class function TTestInsightOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result:=IDEEditorGroups.GetByIndex(GroupEnvironment)^.GroupClass;
-end;
+class function TTestInsightOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := IDEEditorGroups . GetByIndex ( GroupEnvironment ) ^ . GroupClass
 
 end.
-

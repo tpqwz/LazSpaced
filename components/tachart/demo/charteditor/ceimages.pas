@@ -1,30 +1,27 @@
-unit ceImages;
+unit ceImages
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, TAChartImageList;
+uses Classes , SysUtils , TAChartImageList
 
 type
 
-  { TChartImagesDM }
+    { TChartImagesDM }
 
-  TChartImagesDM = class(TDataModule)
-    ChartImages: TChartImageList;
-  private
+    TChartImagesDM = class ( TDataModule ):
+        ChartImages : TChartImageList
+        private
 
-  public
-
-  end;
+        public
 
 var
-  ChartImagesDM: TChartImagesDM;
+    ChartImagesDM : TChartImagesDM
 
 implementation
 
 {$R *.lfm}
 
 end.
-

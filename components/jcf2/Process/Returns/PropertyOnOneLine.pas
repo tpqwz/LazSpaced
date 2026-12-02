@@ -1,4 +1,4 @@
-unit PropertyOnOneLine;
+unit PropertyOnOneLine
 
 { AFS 8 March 2003
   put a property all on one line
@@ -33,87 +33,69 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SourceToken, SwitchableVisitor;
+uses SourceToken , SwitchableVisitor
 
 type
-  TPropertyOnOneLine = class(TSwitchableVisitor)
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TPropertyOnOneLine = class ( TSwitchableVisitor ):
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses JcfSettings, FormatFlags, Tokens, ParseTreeNodeType;
+uses JcfSettings , FormatFlags , Tokens , ParseTreeNodeType
 
-constructor TPropertyOnOneLine.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eRemoveReturn, eRemoveSpace];
-end;
+constructor TPropertyOnOneLine . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eRemoveReturn , eRemoveSpace ]
 
-function TPropertyOnOneLine.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  lcNext, lcNext2, lcNextSolid: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TPropertyOnOneLine . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        lcNext , lcNext2 , lcNextSolid : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  // never remove a return at the end of a comment like this one! ->
-  if (lcSourceToken.TokenType = ttComment) and
-    (lcSourceToken.CommentStyle = eDoubleSlash) then
-    exit;
+    // never remove a return at the end of a comment like this one! ->
+    if ( lcSourceToken . TokenType = ttComment ) and ( lcSourceToken . CommentStyle = eDoubleSlash ) then:
+        exit
 
-  lcNext := lcSourceToken.NextToken;
-  if lcNext = nil then
-    exit;
+    lcNext := lcSourceToken . NextToken
+    if lcNext = nil then:
+        exit
 
-  { inpsect returns in property defs }
-  if not (lcNext.TokenType = ttReturn) then
-    exit;
+    { inpsect returns in property defs }
+    if not ( lcNext . TokenType = ttReturn ) then:
+        exit
 
-  if not lcNext.HasParentNode(nProperty) then
-    exit;
+    if not lcNext . HasParentNode ( nProperty ) then:
+        exit
 
-  { allow a return before the property starts :)  }
-  lcNextSolid := lcNext.NextSolidToken;
-  if lcNextSolid = nil then
-    exit;
-  if lcNextSolid.TokenType = ttProperty then
-    exit;
+    { allow a return before the property starts :)  }
+    lcNextSolid := lcNext . NextSolidToken
+    if lcNextSolid = nil then:
+        exit
+    if lcNextSolid . TokenType = ttProperty then:
+        exit
 
+    while ( lcNext <> nil ) and ( lcNext . TokenType in [ ttReturn , ttWhiteSpace ] ) and lcNext . HasParentNode ( nProperty ) do:
+        // don't kill returns before a comment
+        lcNext2 := lcNext . NextTokenWithExclusions ( [ ttWhiteSpace ] )
+        if ( lcNext2 = nil ) or ( lcNext2 . TokenType = ttComment ) then:
+            break
 
-  while (lcNext <> nil) and (lcNext.TokenType in [ttReturn, ttWhiteSpace]) and
-    lcNext.HasParentNode(nProperty) do
-  begin
-    // don't kill returns before a comment
-    lcNext2 := lcNext.NextTokenWithExclusions([ttWhiteSpace]);
-    if (lcNext2 = nil) or (lcNext2.TokenType = ttComment) then
-      break;
+        if ( lcNext . TokenType = ttReturn ) then:
+            lcNext . TokenType := ttWhiteSpace
+            lcNext . SourceCode := ' '
+        else if lcNext . TokenType = ttWhiteSpace then:
+            lcNext . SourceCode := ' '
+            //reduce to a single space
 
-    if (lcNext.TokenType = ttReturn) then
-    begin
-      lcNext.TokenType  := ttWhiteSpace;
-      lcNext.SourceCode := ' ';
-    end
-    else if lcNext.TokenType = ttWhiteSpace then
-    begin
-      lcNext.SourceCode := ' '; //reduce to a single space
-    end;
+        lcNext := lcNext . NextToken
 
-    lcNext := lcNext.NextToken;
-  end;
-
-end;
-
-function TPropertyOnOneLine.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Returns.RemovePropertyReturns;
-end;
+function TPropertyOnOneLine . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Returns . RemovePropertyReturns
 
 end.

@@ -11,133 +11,99 @@
  Copyright (c) 2007 by Michael Van Canneyt, member of the Free Pascal development team
 
 }
-unit regdbexport;
+unit regdbexport
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 // XMLXSDExport unit was introduced in FPC 2.5.1.
 {$DEFINE HASXMLXSDEXPORT}
 
 interface
 
-uses
-  Classes, SysUtils, lresources, dbPropEdits, propedits,
-  componenteditors, fpdataexporter, dialogs, sdb_consts;
+uses Classes , SysUtils , lresources , dbPropEdits , propedits , componenteditors , fpdataexporter , dialogs , sdb_consts
 
-Type
-  { TExportFieldProperty }
+type
+    { TExportFieldProperty }
 
-  TExportFieldProperty = class(TFieldProperty)
-  Public
-    procedure FillValues(const Values: TStringList); override;
-  end;
+    TExportFieldProperty = class ( TFieldProperty ):
+        public
+        procedure FillValues ( const Values : TStringList ); override;
 
-  { TDataExporterComponentEditor }
+    { TDataExporterComponentEditor }
 
-  TDataExporterComponentEditor = class(TComponentEditor)
-  private
-    procedure ExecuteExporter(Ex: TFPDataExporter);
-  public
-    function GetVerbCount: Integer; override;
-    function GetVerb(Index: Integer): string; override;
-    procedure ExecuteVerb(Index: Integer); override;
-  end;
+    TDataExporterComponentEditor = class ( TComponentEditor ):
+        private
+        procedure ExecuteExporter ( Ex : TFPDataExporter )
+        public
+        function GetVerbCount : Integer; override;
+        function GetVerb ( Index : Integer ) : string; override;
+        procedure ExecuteVerb ( Index : Integer ); override;
 
-Procedure Register;
+Procedure Register
 
 implementation
 
 {$R dbexportimg.res}
 
-uses
-  fpdbexport,
-  fpstdExports,
-  fpcsvexport,
-  fpfixedexport,
-  fpsimplexmlexport,
-  fpsimplejsonexport,
-  fptexexport,
-  fpsqlexport,
-  fprtfexport,
-  fpdbfexport
-  {$IFDEF HASXMLXSDEXPORT}
-  ,fpxmlxsdexport
-  {$ENDIF}
-  ;
+uses fpdbexport , fpstdExports , fpcsvexport , fpfixedexport , fpsimplexmlexport , fpsimplejsonexport , fptexexport , fpsqlexport , fprtfexport , fpdbfexport {$IFDEF HASXMLXSDEXPORT} , fpxmlxsdexport {$ENDIF}
 
 { TDataExporterComponentEditor }
 
-function TDataExporterComponentEditor.GetVerbCount: Integer;
-begin
-  Result:=1;
-end;
+function TDataExporterComponentEditor . GetVerbCount : Integer:
+    Result := 1
 
-function TDataExporterComponentEditor.GetVerb(Index: Integer): string;
-begin
-  Case Index of
-    0: Result:=SExecute;
-  else
-    Result:=Inherited GetVerb(Index)
-  end;
-end;
+function TDataExporterComponentEditor . GetVerb ( Index : Integer ) : string:
+    Case Index of:
+        0:
+            Result := SExecute
+        else:
+            Result := Inherited GetVerb ( Index )
 
-procedure TDataExporterComponentEditor.ExecuteExporter(Ex : TFPDataExporter);
+procedure TDataExporterComponentEditor . ExecuteExporter ( Ex : TFPDataExporter ):
 
-Var
-  B: Boolean;
+    var
+        B : Boolean
 
-begin
-  If Assigned(Ex) then
-    If Not Assigned(Ex.Dataset) then
-      ShowMessage(SErrNoDatasetAssigned)
-    else
-      begin
-      B:=Not Ex.Dataset.Active;
-      If B then
-        Try
-          Ex.Dataset.Open;
-        except
-          On E : Exception do
-            begin
-            ShowMessage(Format(SErrOpeningDataset,[E.Message]));
-            Exit;
-            end;
-        end;
-      Try
-        Ex.Execute;
-      Finally
-        If B then Ex.Dataset.Close;
-      end;
-      end;
-end;
+    If Assigned ( Ex ) then:
+        If Not Assigned ( Ex . Dataset ) then:
+            ShowMessage ( SErrNoDatasetAssigned )
+        else:
+            B := Not Ex . Dataset . Active
+            If B then:
+                try:
+                    Ex . Dataset . Open
+                except:
+                    On E : Exception do:
+                        ShowMessage ( Format ( SErrOpeningDataset , [ E . Message ] ) )
+                        Exit
+            try:
+                Ex . Execute
+            finally:
+                If B then:
+                    Ex . Dataset . Close
 
-procedure TDataExporterComponentEditor.ExecuteVerb(Index: Integer);
+procedure TDataExporterComponentEditor . ExecuteVerb ( Index : Integer ):
 
-begin
-  Case Index of
-    0 : ExecuteExporter(GetComponent as TFPDataExporter);
-  else
-    Inherited
-  end
-end;
-
+    Case Index of:
+        0:
+            ExecuteExporter ( GetComponent as TFPDataExporter )
+        else:
+            Inherited
 
 { TExportFieldProperty }
 
-procedure TExportFieldProperty.FillValues(const Values: TStringList);
+procedure TExportFieldProperty . FillValues ( const Values : TStringList ):
 
-Var
-  FI : TExportFieldItem;
+    var
+        FI : TExportFieldItem
 
-begin
-  FI:=TExportFieldItem(GetComponent(0));
-  If Assigned(FI.Exporter) and Assigned(FI.Exporter.Dataset) then
-    FI.Exporter.Dataset.GetFieldNames(Values);
-end;
-Procedure Register;
+    FI := TExportFieldItem ( GetComponent ( 0 ) )
+    If Assigned ( FI . Exporter ) and Assigned ( FI . Exporter . Dataset ) then:
+        FI . Exporter . Dataset . GetFieldNames ( Values )
+Procedure Register:
 
-begin
-  RegisterStdFormats;
-{  RegisterFixedExportFormat;
+    RegisterStdFormats
+    {  RegisterFixedExportFormat;
   RegisterSQLExportFormat;
   RegisterSimpleXMLExportFormat;
   RegisterSimpleJSONExportFormat;
@@ -146,22 +112,8 @@ begin
   RegisterRTFExportFormat;
   Register}
 
-  RegisterComponents('Data Export',[TCSVExporter,
-                                    TFixedLengthExporter,
-                                    TSQLExporter,
-                                    {$IFDEF HASXMLXSDEXPORT}
-                                    TXMLXSDExporter,
-                                    {$ENDIF}
-                                    TSimpleXMLExporter,
-                                    TSimpleJSONExporter,
-                                    TFPDBFExport,
-                                    TTexExporter,
-                                    TRTFExporter,
-                                    TStandardExportFormats,
-                                    TFPDataExporter]);
-  RegisterPropertyEditor(TypeInfo(string), TExportFieldItem, 'FieldName', TExportFieldProperty);
-  RegisterComponentEditor(TFPDataExporter,TDataExporterComponentEditor) ;
-end;
+    RegisterComponents ( 'Data Export' , [ TCSVExporter , TFixedLengthExporter , TSQLExporter , {$IFDEF HASXMLXSDEXPORT} TXMLXSDExporter , {$ENDIF} TSimpleXMLExporter , TSimpleJSONExporter , TFPDBFExport , TTexExporter , TRTFExporter , TStandardExportFormats , TFPDataExporter ] )
+    RegisterPropertyEditor ( TypeInfo ( string ) , TExportFieldItem , 'FieldName' , TExportFieldProperty )
+    RegisterComponentEditor ( TFPDataExporter , TDataExporterComponentEditor )
 
 end.
-

@@ -1,4 +1,4 @@
-unit ReduceWhiteSpace;
+unit ReduceWhiteSpace
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -35,36 +35,30 @@ interface
   Obfuscation
 }
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TReduceWhiteSpace = class(TSwitchableVisitor)
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-  end;
-
+    TReduceWhiteSpace = class ( TSwitchableVisitor ):
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
 
 implementation
 
-uses SourceToken, Tokens, FormatFlags;
+uses SourceToken , Tokens , FormatFlags
 
-constructor TReduceWhiteSpace.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eObfuscate];
-end;
+constructor TReduceWhiteSpace . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eObfuscate ]
 
-function TReduceWhiteSpace.EnabledVisitSourceToken(const pcNode: TObject): boolean;
-var
-  lcSourceToken: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TReduceWhiteSpace . EnabledVisitSourceToken ( const pcNode : TObject ) : boolean:
+    var
+        lcSourceToken : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  if lcSourceToken.TokenType = ttWhiteSpace then
-    lcSourceToken.SourceCode := ' ';
-end;
+    if lcSourceToken . TokenType = ttWhiteSpace then:
+        lcSourceToken . SourceCode := ' '
 
 end.

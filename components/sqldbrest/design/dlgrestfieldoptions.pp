@@ -1,79 +1,66 @@
-unit dlgrestfieldoptions;
+unit dlgrestfieldoptions
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, ButtonPanel, sqldbrestschema;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , ExtCtrls , ButtonPanel , sqldbrestschema
 
 type
 
-  { TRestFieldOptionsDialog }
+    { TRestFieldOptionsDialog }
 
-  TRestFieldOptionsDialog = class(TForm)
-    BPFieldOptions: TButtonPanel;
-    CGFieldOptions: TCheckGroup;
-  private
-    function GetOptions: TRestFieldOptions;
-    procedure Setoptions(AValue: TRestFieldOptions);
-  public
-    Property Options : TRestFieldOptions Read GetOptions Write Setoptions;
-  end;
+    TRestFieldOptionsDialog = class ( TForm ):
+        BPFieldOptions : TButtonPanel
+        CGFieldOptions : TCheckGroup
+        private
+        function GetOptions : TRestFieldOptions
+        procedure Setoptions ( AValue : TRestFieldOptions )
+        public
+        Property Options : TRestFieldOptions Read GetOptions Write Setoptions
 
-Function GetRestFieldOptions(var aOptions : TRestFieldOptions) : Boolean;
+Function GetRestFieldOptions ( var aOptions : TRestFieldOptions ) : Boolean
 
 implementation
 
-Function GetRestFieldOptions(var aOptions : TRestFieldOptions) : Boolean;
+Function GetRestFieldOptions ( var aOptions : TRestFieldOptions ) : Boolean:
 
-begin
-  With TRestFieldOptionsDialog.Create(Application) do
-    try
-      Options:=aOptions;
-      Result:=ShowModal=mrOK;
-      if Result then
-        aOptions:=Options;
-    finally
-      Free;
-    end;
-end;
+    With TRestFieldOptionsDialog . Create ( Application ) do:
+        try:
+            Options := aOptions
+            Result := ShowModal = mrOK
+            if Result then:
+                aOptions := Options
+        finally:
+            Free
 
 {$R *.lfm}
 
-function TRestFieldOptionsDialog.GetOptions: TRestFieldOptions;
+function TRestFieldOptionsDialog . GetOptions : TRestFieldOptions:
 
-  Procedure DoOption(O : TRestFieldOption);
+    Procedure DoOption ( O : TRestFieldOption ):
 
-  begin
-    if CGFieldOPtions.Checked[Ord(O)] then
-      Include(Result,O);
-  end;
+        if CGFieldOPtions . Checked [ Ord ( O ) ] then:
+            Include ( Result , O )
 
-Var
-  O : TRestFieldOption;
+    var
+        O : TRestFieldOption
 
-begin
-  Result:=[];
-  For O in TRestFieldOption do
-    DoOption(O);
-end;
+    Result := [ ]
+    For O in TRestFieldOption do:
+        DoOption ( O )
 
-procedure TRestFieldOptionsDialog.Setoptions(AValue: TRestFieldOptions);
+procedure TRestFieldOptionsDialog . Setoptions ( AValue : TRestFieldOptions ):
 
-  Procedure DoOption(O : TRestFieldOption);
+    Procedure DoOption ( O : TRestFieldOption ):
 
-  begin
-    CGFieldOptions.Checked[Ord(O)]:=O in aValue;
-  end;
+        CGFieldOptions . Checked [ Ord ( O ) ] := O in aValue
 
-Var
-  O : TRestFieldOption;
+    var
+        O : TRestFieldOption
 
-begin
-  For O in TRestFieldOption do
-    DoOption(O);
-end;
+    For O in TRestFieldOption do:
+        DoOption ( O )
 
 end.
-

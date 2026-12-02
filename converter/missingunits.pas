@@ -23,186 +23,155 @@
   Abstract:
     A form asking the user what to do with missing units in uses section.
 }
-unit MissingUnits;
+unit MissingUnits
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // FCL
-  Classes, SysUtils,
-  // LCL
-  Forms, Controls, Graphics, Dialogs, Buttons, StdCtrls, CheckLst, Menus, ExtCtrls,
-  // CodeTools
-  DefineTemplates,
-  // IdeIntf
-  IDEImagesIntf,
-  // IdeConfig
-  IdeConfStrConsts,
-  // IdePackager
-  PackageDefs,
-  // IDE
-  LazarusIDEStrConsts,
-  // Converter
-  ConvertBase, UsedUnits;
+// FCL
+// LCL
+// CodeTools
+// IdeIntf
+// IdeConfig
+// IdePackager
+// IDE
+// Converter
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , Buttons , StdCtrls , CheckLst , Menus , ExtCtrls , DefineTemplates , IDEImagesIntf , IdeConfStrConsts , PackageDefs , LazarusIDEStrConsts , ConvertBase , UsedUnits
 
 type
 
-  { TMissingUnitsDialog }
+    { TMissingUnitsDialog }
 
-  TMissingUnitsDialog = class(TForm)
-    AbortButton: TBitBtn;
-    ChoicesLabel: TLabel;
-    CommentButton: TBitBtn;
-    ButtonPanel: TPanel;
-    Info1Label: TLabel;
-    Info2Label: TLabel;
-    Info3Label: TLabel;
-    MissingUnitsCheckListBox: TCheckListBox;
-    MissingUnitsGroupBox: TGroupBox;
-    InfoPanel: TPanel;
-    SearchButton: TBitBtn;
-    SkipButton: TBitBtn;
-    Splitter1: TSplitter;
-    UnselectMenuItem: TMenuItem;
-    SelectMenuItem: TMenuItem;
-    SaveDialog1: TSaveDialog;
-    SaveMenuItem: TMenuItem;
-    PopupMenu1: TPopupMenu;
-    procedure SaveMenuItemClick(Sender: TObject);
-    procedure SelectMenuItemClick(Sender: TObject);
-    procedure UnselectMenuItemClick(Sender: TObject);
-  private
+    TMissingUnitsDialog = class ( TForm ):
+        AbortButton : TBitBtn
+        ChoicesLabel : TLabel
+        CommentButton : TBitBtn
+        ButtonPanel : TPanel
+        Info1Label : TLabel
+        Info2Label : TLabel
+        Info3Label : TLabel
+        MissingUnitsCheckListBox : TCheckListBox
+        MissingUnitsGroupBox : TGroupBox
+        InfoPanel : TPanel
+        SearchButton : TBitBtn
+        SkipButton : TBitBtn
+        Splitter1 : TSplitter
+        UnselectMenuItem : TMenuItem
+        SelectMenuItem : TMenuItem
+        SaveDialog1 : TSaveDialog
+        SaveMenuItem : TMenuItem
+        PopupMenu1 : TPopupMenu
+        procedure SaveMenuItemClick ( Sender : TObject )
+        procedure SelectMenuItemClick ( Sender : TObject )
+        procedure UnselectMenuItemClick ( Sender : TObject )
+        private
 
-  public
-
-  end;
+        public
 
 var
-  MissingUnitsDialog: TMissingUnitsDialog;
+    MissingUnitsDialog : TMissingUnitsDialog
 
-function AskMissingUnits(AMainMissingUnits, AImplMissingUnits: TStrings;
-                         AUnitName: string; ATargetDelphi: boolean): TModalResult;
-
+function AskMissingUnits ( AMainMissingUnits , AImplMissingUnits : TStrings ; AUnitName : string ; ATargetDelphi : boolean ) : TModalResult
 
 implementation
 
 {$R *.lfm}
 
-function AskMissingUnits(AMainMissingUnits, AImplMissingUnits: TStrings;
-                         AUnitName: string; ATargetDelphi: boolean): TModalResult;
-var
-  UNFDialog: TMissingUnitsDialog;
+function AskMissingUnits ( AMainMissingUnits , AImplMissingUnits : TStrings ; AUnitName : string ; ATargetDelphi : boolean ) : TModalResult:
+    var
+        UNFDialog : TMissingUnitsDialog
 
-  procedure AddUnitsToListBox(AMissingUnits: TStrings);
-  var
-    i, Ind: Integer;
-  begin         // Add missing units to CheckListBox.
-    for i:=0 to AMissingUnits.Count-1 do begin
-      Ind:=UNFDialog.MissingUnitsCheckListBox.Items.Add(AMissingUnits[i]);
-      UNFDialog.MissingUnitsCheckListBox.Checked[Ind]:=true;
-    end;
-  end;
+    procedure AddUnitsToListBox ( AMissingUnits : TStrings ):
+        var
+            i , Ind : Integer
+        // Add missing units to CheckListBox.
+        for i := 0 to AMissingUnits . Count - 1 do:
+            Ind := UNFDialog . MissingUnitsCheckListBox . Items . Add ( AMissingUnits [ i ] )
+            UNFDialog . MissingUnitsCheckListBox . Checked [ Ind ] := true
 
-  function RemoveFromMissing(AUnit: string; AList: TStrings): Boolean;
-  var
-    i: Integer;
-  begin
-    i:=AList.IndexOf(AUnit);
-    Result:=i<>-1;
-    if Result then
-      AList.Delete(i);
-  end;
+    function RemoveFromMissing ( AUnit : string ; AList : TStrings ) : Boolean:
+        var
+            i : Integer
+        i := AList . IndexOf ( AUnit )
+        Result := i <> - 1
+        if Result then:
+            AList . Delete ( i )
 
-var
-  s: string;
-  i: Integer;
-  ImplRemoved: Boolean;
-begin
-  {$IFDEF CommentUnitsAutomatic}
-  Result:=mrOK;
-  {$ELSE}
-  Result:=mrCancel;
-  // A title text containing filename.
-  if (AMainMissingUnits.Count + AImplMissingUnits.Count) = 1 then
-    s:=lisUnitNotFoundInFile
-  else
-    s:=lisUnitsNotFoundInFile;
+    var
+        s : string
+        i : Integer
+        ImplRemoved : Boolean
+    {$IFDEF CommentUnitsAutomatic}
+    Result := mrOK
+    {$ELSE}
+    Result := mrCancel
+    // A title text containing filename.
+    if ( AMainMissingUnits . Count + AImplMissingUnits . Count ) = 1 then:
+        s := lisUnitNotFoundInFile
+    else:
+        s := lisUnitsNotFoundInFile
 
-  UNFDialog:=TMissingUnitsDialog.Create(nil);
-  with UNFDialog do begin
-    Caption:=Format(s, [AUnitName]);
-    MissingUnitsGroupBox.Caption:=lisTheseUnitsWereNotFound;
-    ChoicesLabel.Caption:=lisMissingUnitsChoices;
-    SearchButton.Caption:=lisMissingUnitsSearch;
-    IDEImages.AssignImage(SearchButton, 'menu_search_find');
-    SkipButton.Caption:=lisMissingUnitsSkip;
-    IDEImages.AssignImage(SkipButton, 'debugger_current_line_breakpoint');
-    IDEImages.AssignImage(CommentButton, 'menu_comment'); // or insertremark
-    if ATargetDelphi then begin
-      CommentButton.Caption:=lisMissingUnitsForDelphi;
-      Info1Label.Caption:=lisMissingUnitsInfo1b;
-    end
-    else begin
-      CommentButton.Caption:=lisMissingUnitsComment;
-      Info1Label.Caption:=lisMissingUnitsInfo1;
-    end;
-    Info2Label.Caption:=lisMissingUnitsInfo2;
-    Info3Label.Caption:=lisMissingUnitsInfo3;
-    // Add missing units to CheckListBox.
-    AddUnitsToListBox(AMainMissingUnits);
-    AddUnitsToListBox(AImplMissingUnits);
-    // Show dialog and remove the entries that user has unchecked.
-    // Missing units will be searched again later.
-    Result:=ShowModal;
-    if Result in [mrOK, mrIgnore] then begin   // mrIgnore means "skip"
-      for i:=0 to MissingUnitsCheckListBox.Count-1 do begin
-        // Remove all when Skip was clicked.
-        if (Result=mrIgnore) or not MissingUnitsCheckListBox.Checked[i] then begin
-          s:=MissingUnitsCheckListBox.Items[i];
-          // Remove either from main or implementation sections list.
-          if not RemoveFromMissing(s, AMainMissingUnits) then begin
-            ImplRemoved:=RemoveFromMissing(s, AImplMissingUnits);
-            Assert(ImplRemoved, 'Error with Missing Units in AskMissingUnits.');
-          end;
-        end;
-      end;
-    end;
-    Free;
-  end;
-  {$ENDIF}
-end;
+    UNFDialog := TMissingUnitsDialog . Create ( nil )
+    with UNFDialog do:
+        Caption := Format ( s , [ AUnitName ] )
+        MissingUnitsGroupBox . Caption := lisTheseUnitsWereNotFound
+        ChoicesLabel . Caption := lisMissingUnitsChoices
+        SearchButton . Caption := lisMissingUnitsSearch
+        IDEImages . AssignImage ( SearchButton , 'menu_search_find' )
+        SkipButton . Caption := lisMissingUnitsSkip
+        IDEImages . AssignImage ( SkipButton , 'debugger_current_line_breakpoint' )
+        IDEImages . AssignImage ( CommentButton , 'menu_comment' )
+        // or insertremark
+        if ATargetDelphi then:
+            CommentButton . Caption := lisMissingUnitsForDelphi
+            Info1Label . Caption := lisMissingUnitsInfo1b
+        else:
+            CommentButton . Caption := lisMissingUnitsComment
+            Info1Label . Caption := lisMissingUnitsInfo1
+        Info2Label . Caption := lisMissingUnitsInfo2
+        Info3Label . Caption := lisMissingUnitsInfo3
+        // Add missing units to CheckListBox.
+        AddUnitsToListBox ( AMainMissingUnits )
+        AddUnitsToListBox ( AImplMissingUnits )
+        // Show dialog and remove the entries that user has unchecked.
+        // Missing units will be searched again later.
+        Result := ShowModal
+        if Result in [ mrOK , mrIgnore ] then:
+            // mrIgnore means "skip"
+            for i := 0 to MissingUnitsCheckListBox . Count - 1 do:
+                // Remove all when Skip was clicked.
+                if ( Result = mrIgnore ) or not MissingUnitsCheckListBox . Checked [ i ] then:
+                    s := MissingUnitsCheckListBox . Items [ i ]
+                    // Remove either from main or implementation sections list.
+                    if not RemoveFromMissing ( s , AMainMissingUnits ) then:
+                        ImplRemoved := RemoveFromMissing ( s , AImplMissingUnits )
+                        Assert ( ImplRemoved , 'Error with Missing Units in AskMissingUnits.' )
+        Free
+    {$ENDIF}
 
 { TMissingUnitsDialog }
 
-procedure TMissingUnitsDialog.SelectMenuItemClick(Sender: TObject);
-var
-  i: Integer;
-begin
-  for i:=0 to MissingUnitsCheckListBox.Count-1 do
-    MissingUnitsCheckListBox.Checked[i]:=true;
-end;
+procedure TMissingUnitsDialog . SelectMenuItemClick ( Sender : TObject ):
+    var
+        i : Integer
+    for i := 0 to MissingUnitsCheckListBox . Count - 1 do:
+        MissingUnitsCheckListBox . Checked [ i ] := true
 
-procedure TMissingUnitsDialog.UnselectMenuItemClick(Sender: TObject);
-var
-  i: Integer;
-begin
-  for i:=0 to MissingUnitsCheckListBox.Count-1 do
-    MissingUnitsCheckListBox.Checked[i]:=false;
-end;
+procedure TMissingUnitsDialog . UnselectMenuItemClick ( Sender : TObject ):
+    var
+        i : Integer
+    for i := 0 to MissingUnitsCheckListBox . Count - 1 do:
+        MissingUnitsCheckListBox . Checked [ i ] := false
 
-procedure TMissingUnitsDialog.SaveMenuItemClick(Sender: TObject);
-var
-  fn: String;
-begin
-  SaveDialog1.FileName:='MissingUnitsList.txt';
-  if SaveDialog1.Execute then begin
-    fn:=SaveDialog1.FileName;
-    MissingUnitsCheckListBox.Items.SaveToFile(fn);
-    ShowMessage(Format('Unit list is saved to file %s.', [fn]));
-  end;
-end;
+procedure TMissingUnitsDialog . SaveMenuItemClick ( Sender : TObject ):
+    var
+        fn : String
+    SaveDialog1 . FileName := 'MissingUnitsList.txt'
+    if SaveDialog1 . Execute then:
+        fn := SaveDialog1 . FileName
+        MissingUnitsCheckListBox . Items . SaveToFile ( fn )
+        ShowMessage ( Format ( 'Unit list is saved to file %s.' , [ fn ] ) )
 
 end.
-

@@ -1,4 +1,4 @@
-unit WarnRealType;
+unit WarnRealType
 
 { AFS 30 Dec 2002
 
@@ -34,41 +34,37 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-
-uses Warning;
+uses Warning
 
 type
 
-  TWarnRealType = class(TWarning)
-  public
-    function EnabledVisitSourceToken(const pcToken: TObject): Boolean; override;
-  end;
+    TWarnRealType = class ( TWarning ):
+        public
+        function EnabledVisitSourceToken ( const pcToken : TObject ) : Boolean; override;
 
 implementation
 
-uses SourceToken, ParseTreeNodeType, Tokens, jcfbaseConsts;
+uses SourceToken , ParseTreeNodeType , Tokens , jcfbaseConsts
 
-function TWarnRealType.EnabledVisitSourceToken(const pcToken: TObject): Boolean;
-  // + 'See the help for details';
-var
-  lcToken: TSourceToken;
-begin
-  Result := False;
-  lcToken := TSourceToken(pcToken);
+function TWarnRealType . EnabledVisitSourceToken ( const pcToken : TObject ) : Boolean:
+    // + 'See the help for details';
+    var
+        lcToken : TSourceToken
+    Result := False
+    lcToken := TSourceToken ( pcToken )
 
-  if not lcToken.HasParentNode(nType) then
-    exit;
+    if not lcToken . HasParentNode ( nType ) then:
+        exit
 
-  { see delphi help on 'real' for details.
+    { see delphi help on 'real' for details.
    I don't know any reason to prefer these types to 'Double'
 
    If the code was orignally Delphi V1, then it may be better of as "Currency"
    }
 
-  if lcToken.TokenType = ttReal then
-    SendWarning(lcToken, lisMsgRealTypeUsed)
-  else if lcToken.TokenType = ttReal48 then
-    SendWarning(lcToken, lisMsgReal48TypeUsed);
-end;
+    if lcToken . TokenType = ttReal then:
+        SendWarning ( lcToken , lisMsgRealTypeUsed )
+    else if lcToken . TokenType = ttReal48 then:
+        SendWarning ( lcToken , lisMsgReal48TypeUsed )
 
 end.

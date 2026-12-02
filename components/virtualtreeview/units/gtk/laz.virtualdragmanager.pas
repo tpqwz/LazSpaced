@@ -1,581 +1,493 @@
-unit laz.VirtualDragManager;
+unit laz . VirtualDragManager
 {fake unit just to compile - not used under non windows}
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, SysUtils, Types,
-  LCLType;
+uses Classes , SysUtils , Types , LCLType
 
 const
-  // Drag image helpers for Windows 2000 and up.
-  IID_IDropTargetHelper: TGUID = (D1: $4657278B; D2: $411B; D3: $11D2; D4: ($83, $9A, $00, $C0, $4F, $D9, $18, $D0));
-  IID_IDragSourceHelper: TGUID = (D1: $DE5BF786; D2: $477A; D3: $11D2; D4: ($83, $9D, $00, $C0, $4F, $D9, $18, $D0));
-  IID_IDropTarget: TGUID = (D1: $00000122; D2: $0000; D3: $0000; D4: ($C0, $00, $00, $00, $00, $00, $00, $46));
-  CLSID_DragDropHelper: TGUID = (D1: $4657278A; D2: $411B; D3: $11D2; D4: ($83, $9A, $00, $C0, $4F, $D9, $18, $D0));
+    // Drag image helpers for Windows 2000 and up.
+    IID_IDropTargetHelper : TGUID = ( D1 : $4657278B ; D2 : $411B ; D3 : $11D2 ; D4 : ( $83 , $9A , $00 , $C0 , $4F , $D9 , $18 , $D0 ) )
+    IID_IDragSourceHelper : TGUID = ( D1 : $DE5BF786 ; D2 : $477A ; D3 : $11D2 ; D4 : ( $83 , $9D , $00 , $C0 , $4F , $D9 , $18 , $D0 ) )
+    IID_IDropTarget : TGUID = ( D1 : $00000122 ; D2 : $0000 ; D3 : $0000 ; D4 : ( $C0 , $00 , $00 , $00 , $00 , $00 , $00 , $46 ) )
+    CLSID_DragDropHelper : TGUID = ( D1 : $4657278A ; D2 : $411B ; D3 : $11D2 ; D4 : ( $83 , $9A , $00 , $C0 , $4F , $D9 , $18 , $D0 ) )
 
-  SID_IDropTargetHelper = '{4657278B-411B-11D2-839A-00C04FD918D0}';
-  SID_IDragSourceHelper = '{DE5BF786-477A-11D2-839D-00C04FD918D0}';
-  SID_IDropTarget = '{00000122-0000-0000-C000-000000000046}';
-  
-  //Bridge to ActiveX constants
-  
-  TYMED_HGLOBAL = 1;
-  TYMED_ISTREAM = 4;
-  DVASPECT_CONTENT = 1;
-  CLSCTX_INPROC_SERVER = $0010;
-  DROPEFFECT_COPY = 1;
-  DROPEFFECT_LINK = 4;
-  DROPEFFECT_MOVE = 2;
-  DROPEFFECT_NONE = 0;
-  DROPEFFECT_SCROLL = dword($80000000);
-  DATADIR_GET = 1;
-  
+    SID_IDropTargetHelper = '{4657278B-411B-11D2-839A-00C04FD918D0}'
+    SID_IDragSourceHelper = '{DE5BF786-477A-11D2-839D-00C04FD918D0}'
+    SID_IDropTarget = '{00000122-0000-0000-C000-000000000046}'
+
+    //Bridge to ActiveX constants
+
+    TYMED_HGLOBAL = 1
+    TYMED_ISTREAM = 4
+    DVASPECT_CONTENT = 1
+    CLSCTX_INPROC_SERVER = $0010
+    DROPEFFECT_COPY = 1
+    DROPEFFECT_LINK = 4
+    DROPEFFECT_MOVE = 2
+    DROPEFFECT_NONE = 0
+    DROPEFFECT_SCROLL = dword ( $80000000 )
+    DATADIR_GET = 1
+
 type
-  //types from win unit
-  Long = LongInt;
-  WinBool= LongBool;
-  Bool= WinBool;
-  ULONG  = cardinal;
-  LONGLONG  = int64;
-  LPDWORD = ^DWORD;
-  LPVOID  = pointer;
-       
-  TCOLORREF = cardinal;
-       
-  TIID = TGUID;
-  
-  LARGE_INTEGER = record
-  case byte of
-    0: (LowPart : DWORD;
-        HighPart : LONG);
-    1: (QuadPart : LONGLONG);
-  end;
-  PLARGE_INTEGER = ^LARGE_INTEGER;
-  _LARGE_INTEGER = LARGE_INTEGER;
+    //types from win unit
+    Long = LongInt
+    WinBool = LongBool
+    Bool = WinBool
+    ULONG = cardinal
+    LONGLONG = int64
+    LPDWORD = ^ DWORD
+    LPVOID = pointer
 
-  TLargeInteger = Int64;
-  PLargeInteger = ^TLargeInteger;
+    TCOLORREF = cardinal
 
-  ULARGE_INTEGER = record
-  case byte of
-    0: (LowPart : DWORD;
-        HighPart : DWORD);
-    1: (QuadPart : LONGLONG);
-  end;
-  PULARGE_INTEGER = ^ULARGE_INTEGER;
-  _ULARGE_INTEGER = ULARGE_INTEGER;
-     
+    TIID = TGUID
 
-  //activex types
+    LARGE_INTEGER = record:
+        case byte of 0 : ( LowPart : DWORD ; HighPart : LONG )
+        1 : ( QuadPart : LONGLONG )
+    PLARGE_INTEGER = ^ LARGE_INTEGER
+    _LARGE_INTEGER = LARGE_INTEGER
 
-  IMoniker            = Interface;
+    TLargeInteger = Int64
+    PLargeInteger = ^ TLargeInteger
 
-  WINOLEAPI = HResult;
-  TLCID = DWORD;
-  
-  OleChar             = WChar;
-  LPOLESTR            = ^OLECHAR;
-  HMetaFilePict       = Pointer;
-  
-  
-  tagBIND_OPTS                 = Record
-                                  cvStruct,          //  sizeof(BIND_OPTS)
-                                  grfFlags,
-                                  grfMode,
-                                  dwTickCountDeadline : DWord;
-                                 End;
-  TBind_Opts                   = tagBIND_OPTS;
-  TCLIPFORMAT                  = Word;
+    ULARGE_INTEGER = record:
+        case byte of 0 : ( LowPart : DWORD ; HighPart : DWORD )
+        1 : ( QuadPart : LONGLONG )
+    PULARGE_INTEGER = ^ ULARGE_INTEGER
+    _ULARGE_INTEGER = ULARGE_INTEGER
 
-  tagDVTARGETDEVICE            = Record
-                                    tdSize                     : DWord;
-                                    tdDriverNameOffset,
-                                    tdDeviceNameOffset,
-                                    tdPortNameOffset,
-                                    tdExtDevmodeOffset         : Word;
-                                    Data                       : Record End;
-                                    End;
-  DVTARGETDEVICE               = TagDVTARGETDEVICE;
-  PDVTARGETDEVICE              = ^tagDVTARGETDEVICE;
+    //activex types
 
+    IMoniker = Interface
 
+    WINOLEAPI = HResult
+    TLCID = DWORD
 
-  tagFORMATETC                 = Record
-                                  CfFormat :  Word {TCLIPFORMAT};
-                                  Ptd      : PDVTARGETDEVICE;
-                                  dwAspect : DWORD;
-                                  lindex   : Long;
-                                  tymed    : DWORD;
-                                  End;
-  FORMATETC                    = TagFORMATETC;
-  TFORMATETC                   = FORMATETC;
-  LPFORMATETC                  = ^FORMATETC;
-  PFormatEtc                   = LPFORMATETC;
+    OleChar = WChar
+    LPOLESTR = ^ OLECHAR
+    HMetaFilePict = Pointer
 
-  tagSTATDATA                  = Record
-                                                                // field used by:
-                                    FORMATETC   : Tformatetc;   // EnumAdvise, EnumData (cache), EnumFormats
-                                    advf        : DWord;        // EnumAdvise, EnumData (cache)
-                                    padvSink    : Pointer {IAdviseSink};  // EnumAdvise
-                                    dwConnection: DWord;        // EnumAdvise
-                                 End;
-  STATDATA                     = TagStatData;
+    tagBIND_OPTS = Record:
+        //  sizeof(BIND_OPTS)
+        cvStruct , grfFlags , grfMode , dwTickCountDeadline : DWord
+    TBind_Opts = tagBIND_OPTS
+    TCLIPFORMAT = Word
 
+    tagDVTARGETDEVICE = Record:
+        tdSize : DWord
+        tdDriverNameOffset , tdDeviceNameOffset , tdPortNameOffset , tdExtDevmodeOffset : Word
+        Data : Record End
+    DVTARGETDEVICE = TagDVTARGETDEVICE
+    PDVTARGETDEVICE = ^ tagDVTARGETDEVICE
 
-  TagSTGMEDIUM                 = Record
-                                    Tymed : DWord;
-                                    Case Integer Of
-                                      0 : (HBITMAP             : hBitmap;       PUnkForRelease :  Pointer {IUnknown});
-                                      1 : (HMETAFILEPICT       : hMetaFilePict );
-                                      2 : (HENHMETAFILE        : hEnhMetaFile  );
-                                      3 : (HGLOBAL             : hGlobal       );
-                                      4 : (lpszFileName        : LPOLESTR    );
-                                      5 : (pstm                : Pointer{IStream}  );
-                                      6 : (pstg                : Pointer{IStorage} );
-                                      End;
-  USTGMEDIUM                   = TagSTGMEDIUM;
-  STGMEDIUM                    = USTGMEDIUM;
-  TStgMedium                                                                           = TagSTGMEDIUM;
-  PStgMedium                   = ^TStgMedium;
-  LPSTGMEDIUM                  = ^STGMEDIUM;
+    tagFORMATETC = Record:
+        {TCLIPFORMAT}
+        CfFormat : Word
+        Ptd : PDVTARGETDEVICE
+        dwAspect : DWORD
+        lindex : Long
+        tymed : DWORD
+    FORMATETC = TagFORMATETC
+    TFORMATETC = FORMATETC
+    LPFORMATETC = ^ FORMATETC
+    PFormatEtc = LPFORMATETC
 
-  IEnumString = Interface (IUnknown)
-       ['{00000101-0000-0000-C000-000000000046}']
-       Function Next(Celt:ULong;Out xcelt;Out Celtfetched:ULong):HResult; StdCall;
-//     Function RemoteNext(Celt:ULong; Out celt;Out Celtfetched:ULong):HResult; StdCall;
-       Function Skip (Celt:ULong):Hresult;StdCall;
-       Function Reset:HResult;StdCall;
-       Function Clone(Out penum:IEnumString):HResult;StdCall;
-       End;
-       
+    // field used by:
+    tagSTATDATA = Record:
+        FORMATETC : Tformatetc
+        // EnumAdvise, EnumData (cache), EnumFormats
+        advf : DWord
+        // EnumAdvise, EnumData (cache)
+        {IAdviseSink}
+        padvSink : Pointer
+        // EnumAdvise
+        dwConnection : DWord
+        // EnumAdvise
+    STATDATA = TagStatData
 
-    IEnumMoniker = Interface (IUnknown)
-       ['{00000102-0000-0000-C000-000000000046}']
-       Function Next(celt:ULong; out Elt;out celftfetched: ULong):HResult; StdCall;
-//     Function RemoteNext(Celt:ULong; Out rgelt;out celtfetched :ULong):Hresult; StdCall;
-       Function Skip(celt:Ulong):HResult; StdCall;
-       Function Reset:HResult; StdCall;
-       Function Close(out penum:IEnumMoniker):HResult;StdCall;
-       End;
+    TagSTGMEDIUM = Record:
+        Tymed : DWord
+        {IUnknown}
+        Case Integer Of 0 : ( HBITMAP : hBitmap ; PUnkForRelease : Pointer )
+        1 : ( HMETAFILEPICT : hMetaFilePict )
+        2 : ( HENHMETAFILE : hEnhMetaFile )
+        3 : ( HGLOBAL : hGlobal )
+        4 : ( lpszFileName : LPOLESTR )
+        {IStream}
+        5 : ( pstm : Pointer )
+        {IStorage}
+        6 : ( pstg : Pointer )
+    USTGMEDIUM = TagSTGMEDIUM
+    STGMEDIUM = USTGMEDIUM
+    TStgMedium = TagSTGMEDIUM
+    PStgMedium = ^ TStgMedium
+    LPSTGMEDIUM = ^ STGMEDIUM
 
-   IEnumSTATDATA = Interface (IUnknown)
-    ['{00000105-0000-0000-C000-000000000046}']
-    Function Next(Celt:ULong;Out Rgelt:statdata;Out pceltFetched:ULong):HResult; StdCall;
-//      Function RemoteNext(Celt:ULong;Out Rgelt:statdata;Out pceltFetched:ULong):HResult; StdCall;
-    Function Skip(Celt:ULong):HResult;StdCall;
-    Function Reset:HResult;StdCall;
-    Function Clone(out penum:IEnumstatdata):HResult;StdCall;
-    End;
+    IEnumString = Interface ( IUnknown ):
+        [ '{00000101-0000-0000-C000-000000000046}' ] Function Next ( Celt : ULong ; Out xcelt ; Out Celtfetched : ULong ) : HResult
+        StdCall
+        //     Function RemoteNext(Celt:ULong; Out celt;Out Celtfetched:ULong):HResult; StdCall;
+        Function Skip ( Celt : ULong ) : Hresult; StdCall;
+        Function Reset : HResult; StdCall;
+        Function Clone ( Out penum : IEnumString ) : HResult; StdCall;
 
-   IEnumFORMATETC = Interface (IUnknown)
-   ['{00000103-0000-0000-C000-000000000046}']
-   Function Next(Celt:ULong;Out Rgelt:FormatEtc;Out pceltFetched:ULong):HResult; StdCall;
-//     Function RemoteNext(Celt:ULong;Out Rgelt:FormatEtc;Out pceltFetched:ULong):HResult; StdCall;
-   Function Skip(Celt:ULong):HResult;StdCall;
-   Function Reset:HResult;StdCall;
-   Function Clone(out penum:IEnumFORMATETC):HResult;StdCall;
-   End;
-   
+    IEnumMoniker = Interface ( IUnknown ):
+        [ '{00000102-0000-0000-C000-000000000046}' ] Function Next ( celt : ULong ; out Elt ; out celftfetched : ULong ) : HResult
+        StdCall
+        //     Function RemoteNext(Celt:ULong; Out rgelt;out celtfetched :ULong):Hresult; StdCall;
+        Function Skip ( celt : Ulong ) : HResult; StdCall;
+        Function Reset : HResult; StdCall;
+        Function Close ( out penum : IEnumMoniker ) : HResult; StdCall;
 
-   
-    IPersist = Interface (IUnknown)
-       ['{0000010c-0000-0000-C000-000000000046}']
-       Function GetClassId(clsid:TClsId):HResult; StdCall;
-       End;
+    IEnumSTATDATA = Interface ( IUnknown ):
+        [ '{00000105-0000-0000-C000-000000000046}' ] Function Next ( Celt : ULong ; Out Rgelt : statdata ; Out pceltFetched : ULong ) : HResult
+        StdCall
+        //      Function RemoteNext(Celt:ULong;Out Rgelt:statdata;Out pceltFetched:ULong):HResult; StdCall;
+        Function Skip ( Celt : ULong ) : HResult; StdCall;
+        Function Reset : HResult; StdCall;
+        Function Clone ( out penum : IEnumstatdata ) : HResult; StdCall;
 
-    IPersistStream = Interface(IPersist)
-       ['{00000109-0000-0000-C000-000000000046}']
-       Function IsDirty:HResult; StdCall;
-       Function Load(Const stm: IStream):HResult; StdCall;
-       Function Save(Const stm: IStream;fClearDirty:Bool):HResult;StdCall;
-       Function GetSizeMax(Out cbSize:ULarge_Integer):HResult; StdCall;
-       End;
-   
-   
-    IRunningObjectTable = Interface (IUnknown)
-       ['{00000010-0000-0000-C000-000000000046}']
-       Function Register  (grfFlags :DWord;const unkobject:IUnknown;Const mkObjectName:IMoniker;Out dwregister:DWord):HResult;StdCall;
-       Function Revoke    (dwRegister:DWord):HResult; StdCall;
-       Function IsRunning (Const mkObjectName: IMoniker):HResult;StdCall;
-       Function GetObject (Const mkObjectName: IMoniker; Out punkObject:IUnknown):HResult; StdCall;
-       Function NoteChangeTime(dwRegister :DWord;Const FileTime: TFileTime):HResult;StdCall;
-       Function GetTimeOfLastChange(Const mkObjectName:IMoniker;Out filetime:TFileTime):HResult; StdCall;
-       Function EnumRunning (Out enumMoniker: IEnumMoniker):HResult; StdCall;
-       End;
+    IEnumFORMATETC = Interface ( IUnknown ):
+        [ '{00000103-0000-0000-C000-000000000046}' ] Function Next ( Celt : ULong ; Out Rgelt : FormatEtc ; Out pceltFetched : ULong ) : HResult
+        StdCall
+        //     Function RemoteNext(Celt:ULong;Out Rgelt:FormatEtc;Out pceltFetched:ULong):HResult; StdCall;
+        Function Skip ( Celt : ULong ) : HResult; StdCall;
+        Function Reset : HResult; StdCall;
+        Function Clone ( out penum : IEnumFORMATETC ) : HResult; StdCall;
 
-   
-    IBindCtx = Interface (IUnknown)
-       ['{0000000e-0000-0000-C000-000000000046}']
-       Function RegisterObjectBound(Const punk:IUnknown):HResult; stdCall;
-       Function RevokeObjectBound (Const Punk:IUnknown):HResult;  stdCall;
-       Function ReleaseBoundObjects :HResult;  StdCall;
-       Function SetBindOptions(Const bindOpts:TBind_Opts):HResult;  stdCall;
-//       Function RemoteSetBindOptions(Const bind_opts: TBind_Opts2):HResult;StdCall;
-       Function GetBindOptions(var BindOpts:TBind_Opts):HResult;  stdCall;
-//       Function RemoteGetBindOptions(Var bind_opts: TBind_Opts2):HResult;StdCall;
-       Function GetRunningObjectTable(Out rot : IRunningObjectTable):Hresult; StdCall;
-       Function RegisterObjectParam(Const pszkey:LPOleStr;const punk:IUnknown):HResult;
-       Function GetObjectParam(Const pszkey:LPOleStr; out punk: IUnknown):HResult; StdCall;
-       Function EnumObjectParam (out enum:IEnumString):Hresult;StdCall;
-       Function RevokeObjectParam(pszKey:LPOleStr):HResult;StdCall;
-       End;
+    IPersist = Interface ( IUnknown ):
+        [ '{0000010c-0000-0000-C000-000000000046}' ] Function GetClassId ( clsid : TClsId ) : HResult
+        StdCall
 
-   
-    PIMoniker = ^IMoniker;
-    IMoniker = Interface (IPersistStream)
-      ['{0000000f-0000-0000-C000-000000000046}']
-      Function BindToObject (const pbc:IBindCtx;const mktoleft:IMoniker; RiidResult:TIID;Out vresult):HResult;StdCall;
-//    Function RemoteBindToObject (const pbc:IBindCtx;const mktoleft:IMoniker;RiidResult:TIID;Out vresult):HResult;StdCall;
-      Function BindToStorage(Const Pbc:IBindCtx;Const mktoLeft:IMoniker; Riid:TIID;Out vobj):HResult; StdCall;
-//    Function RemoteBindToStorage(Const Pbc:IBindCtx;Const mktoLeft:IMoniker; Riid:TIID;Out vobj):HResult; StdCall;
-      Function Reduce (const pbc:IBindCtx; dwReduceHowFar:DWord; mktoLeft: PIMoniker; Out mkReduced:IMoniker):HResult; StdCall;
-      Function ComposeWith(Const MkRight:IMoniker;fOnlyIfNotGeneric:BOOL; OUT mkComposite:IMoniker):HResult; StdCall;
-      Function Enum(fForward:Bool;Out enumMoniker:IEnumMoniker):HResult;StdCall;
-      Function IsEqual(Const mkOtherMoniker:IMoniker):HResult;StdCall;
-      Function Hash   (Out dwHash:Dword):HResult;StdCall;
-      Function IsRunning(Const bc:IBindCtx;Const MkToLeft:IMoniker;Const mknewlyRunning:IMoniker):HResult;StdCall;
-      Function GetTimeOfLastChange(Const bc:IBindCtx;Const mkToLeft:IMoniker; out ft : FileTime):HResult; StdCall;
-      Function Inverse(out mk : IMoniker):HResult; StdCall;
-      Function CommonPrefixWith (Const mkOther:IMoniker):HResult; StdCall;
-      Function RelativePathTo(Const mkother:IMoniker; Out mkRelPath : IMoniker):HResult;StdCall;
-      Function GetDisplayName(Const bc:IMoniker;const mktoleft:IMoniker;Out szDisplayName: pOleStr):HResult; StdCall;
-      Function ParseDisplayName(Const bc:IBindCtx;Const mkToLeft:IMoniker;szDisplayName:POleStr;out cheaten:ULong;out mkOut:IMoniker):HResult; StdCall;
-      Function IsSystemMonitor(Out dwMkSys:DWord):HResult;StdCall;
-      End;
+    IPersistStream = Interface ( IPersist ):
+        [ '{00000109-0000-0000-C000-000000000046}' ] Function IsDirty : HResult
+        StdCall
+        Function Load ( Const stm : IStream ) : HResult; StdCall;
+        Function Save ( Const stm : IStream ; fClearDirty : Bool ) : HResult; StdCall;
+        Function GetSizeMax ( Out cbSize : ULarge_Integer ) : HResult; StdCall;
 
+    IRunningObjectTable = Interface ( IUnknown ):
+        [ '{00000010-0000-0000-C000-000000000046}' ] Function Register ( grfFlags : DWord ; const unkobject : IUnknown ; Const mkObjectName : IMoniker ; Out dwregister : DWord ) : HResult
+        StdCall
+        Function Revoke ( dwRegister : DWord ) : HResult; StdCall;
+        Function IsRunning ( Const mkObjectName : IMoniker ) : HResult; StdCall;
+        Function GetObject ( Const mkObjectName : IMoniker ; Out punkObject : IUnknown ) : HResult; StdCall;
+        Function NoteChangeTime ( dwRegister : DWord ; Const FileTime : TFileTime ) : HResult; StdCall;
+        Function GetTimeOfLastChange ( Const mkObjectName : IMoniker ; Out filetime : TFileTime ) : HResult; StdCall;
+        Function EnumRunning ( Out enumMoniker : IEnumMoniker ) : HResult; StdCall;
 
-    IAdviseSink = Interface (IUnknown)
-        ['{0000010f-0000-0000-C000-000000000046}']
-    {$ifdef midl500} ['{00000150-0000-0000-C000-000000000046}'] {$endif}
-        Procedure OnDataChange (Const pformatetc : Formatetc;const pstgmed : STGMEDIUM); StdCall;
-        Procedure OnViewChange (dwAspect : DWord; lindex : Long); StdCall;
-        Procedure OnRename (Const pmk : IMoniker); StdCall;
+    IBindCtx = Interface ( IUnknown ):
+        [ '{0000000e-0000-0000-C000-000000000046}' ] Function RegisterObjectBound ( Const punk : IUnknown ) : HResult
+        stdCall
+        Function RevokeObjectBound ( Const Punk : IUnknown ) : HResult; stdCall;
+        Function ReleaseBoundObjects : HResult; StdCall;
+        //       Function RemoteSetBindOptions(Const bind_opts: TBind_Opts2):HResult;StdCall;
+        Function SetBindOptions ( Const bindOpts : TBind_Opts ) : HResult; stdCall;
+        //       Function RemoteGetBindOptions(Var bind_opts: TBind_Opts2):HResult;StdCall;
+        Function GetBindOptions ( var BindOpts : TBind_Opts ) : HResult; stdCall;
+        Function GetRunningObjectTable ( Out rot : IRunningObjectTable ) : Hresult; StdCall;
+        Function RegisterObjectParam ( Const pszkey : LPOleStr ; const punk : IUnknown ) : HResult
+        Function GetObjectParam ( Const pszkey : LPOleStr ; out punk : IUnknown ) : HResult; StdCall;
+        Function EnumObjectParam ( out enum : IEnumString ) : Hresult; StdCall;
+        Function RevokeObjectParam ( pszKey : LPOleStr ) : HResult; StdCall;
+
+    PIMoniker = ^ IMoniker
+    IMoniker = Interface ( IPersistStream ):
+        [ '{0000000f-0000-0000-C000-000000000046}' ] Function BindToObject ( const pbc : IBindCtx ; const mktoleft : IMoniker ; RiidResult : TIID ; Out vresult ) : HResult
+        StdCall
+        //    Function RemoteBindToObject (const pbc:IBindCtx;const mktoleft:IMoniker;RiidResult:TIID;Out vresult):HResult;StdCall;
+        //    Function RemoteBindToStorage(Const Pbc:IBindCtx;Const mktoLeft:IMoniker; Riid:TIID;Out vobj):HResult; StdCall;
+        Function BindToStorage ( Const Pbc : IBindCtx ; Const mktoLeft : IMoniker ; Riid : TIID ; Out vobj ) : HResult; StdCall;
+        Function Reduce ( const pbc : IBindCtx ; dwReduceHowFar : DWord ; mktoLeft : PIMoniker ; Out mkReduced : IMoniker ) : HResult; StdCall;
+        Function ComposeWith ( Const MkRight : IMoniker ; fOnlyIfNotGeneric : BOOL ; OUT mkComposite : IMoniker ) : HResult; StdCall;
+        Function Enum ( fForward : Bool ; Out enumMoniker : IEnumMoniker ) : HResult; StdCall;
+        Function IsEqual ( Const mkOtherMoniker : IMoniker ) : HResult; StdCall;
+        Function Hash ( Out dwHash : Dword ) : HResult; StdCall;
+        Function IsRunning ( Const bc : IBindCtx ; Const MkToLeft : IMoniker ; Const mknewlyRunning : IMoniker ) : HResult; StdCall;
+        Function GetTimeOfLastChange ( Const bc : IBindCtx ; Const mkToLeft : IMoniker ; out ft : FileTime ) : HResult; StdCall;
+        Function Inverse ( out mk : IMoniker ) : HResult; StdCall;
+        Function CommonPrefixWith ( Const mkOther : IMoniker ) : HResult; StdCall;
+        Function RelativePathTo ( Const mkother : IMoniker ; Out mkRelPath : IMoniker ) : HResult; StdCall;
+        Function GetDisplayName ( Const bc : IMoniker ; const mktoleft : IMoniker ; Out szDisplayName : pOleStr ) : HResult; StdCall;
+        Function ParseDisplayName ( Const bc : IBindCtx ; Const mkToLeft : IMoniker ; szDisplayName : POleStr ; out cheaten : ULong ; out mkOut : IMoniker ) : HResult; StdCall;
+        Function IsSystemMonitor ( Out dwMkSys : DWord ) : HResult; StdCall;
+
+    IAdviseSink = Interface ( IUnknown ):
+        [ '{0000010f-0000-0000-C000-000000000046}' ] {$ifdef midl500} [ '{00000150-0000-0000-C000-000000000046}' ] {$endif} Procedure OnDataChange ( Const pformatetc : Formatetc ; const pstgmed : STGMEDIUM )
+        StdCall
+        Procedure OnViewChange ( dwAspect : DWord ; lindex : Long ); StdCall;
+        Procedure OnRename ( Const pmk : IMoniker ); StdCall;
         Procedure OnSave; StdCall;
         Procedure OnClose; StdCall;
-     End;
 
+    //Fake interfaces
+    IDataObject = Interface ( IUnknown ):
+        [ '{0000010e-0000-0000-C000-000000000046}' ] Function GetData ( Const formatetcIn : FORMATETC ; Out medium : STGMEDIUM ) : HRESULT
+        STDCALL
+        Function GetDataHere ( CONST pformatetc : FormatETC ; Out medium : STGMEDIUM ) : HRESULT; STDCALL;
+        Function QueryGetData ( const pformatetc : FORMATETC ) : HRESULT; STDCALL;
+        Function GetCanonicalFormatTEtc ( const pformatetcIn : FORMATETC ; Out pformatetcOut : FORMATETC ) : HResult; STDCALl;
+        Function SetData ( Const pformatetc : FORMATETC ; var medium : STGMEDIUM ; FRelease : BOOL ) : HRESULT; StdCall;
+        Function EnumFormatEtc ( dwDirection : DWord ; OUT enumformatetcpara : IENUMFORMATETC ) : HRESULT; StdCall;
+        Function DAdvise ( const formatetc : FORMATETC ; advf : DWORD ; CONST AdvSink : IAdviseSink ; OUT dwConnection : DWORD ) : HRESULT; StdCall;
+        Function DUnadvise ( dwconnection : DWord ) : HRESULT; StdCall;
+        Function EnumDAvise ( Out enumAdvise : IEnumStatData ) : HResult; StdCall;
 
-  //Fake interfaces
-  IDataObject = Interface (IUnknown)
-   ['{0000010e-0000-0000-C000-000000000046}']
-   Function GetData(Const formatetcIn : FORMATETC;Out medium : STGMEDIUM):HRESULT; STDCALL;
-   Function GetDataHere(CONST pformatetc : FormatETC; Out medium : STGMEDIUM):HRESULT; STDCALL;
-   Function QueryGetData(const pformatetc : FORMATETC):HRESULT; STDCALL;
-   Function GetCanonicalFormatTEtc(const pformatetcIn : FORMATETC;Out pformatetcOut : FORMATETC):HResult; STDCALl;
-   Function SetData (Const pformatetc : FORMATETC; var medium:STGMEDIUM;
-     FRelease : BOOL):HRESULT; StdCall;
-   Function EnumFormatEtc(dwDirection : DWord; OUT enumformatetcpara : IENUMFORMATETC):HRESULT; StdCall;
-   Function DAdvise(const formatetc : FORMATETC;advf :DWORD; CONST AdvSink : IAdviseSink;OUT dwConnection:DWORD):HRESULT;StdCall;
-   Function DUnadvise(dwconnection :DWord) :HRESULT;StdCall;
-   Function EnumDAvise(Out enumAdvise : IEnumStatData):HResult;StdCall;
-   End;
+    IDropTarget = interface ( IUnknown ):
+        [ '{00000122-0000-0000-C000-000000000046}' ] function DragEnter ( const dataObj : IDataObject ; grfKeyState : DWORD ; pt : TPoint ; var dwEffect : DWORD ) : HResult
+        StdCall
+        function DragOver ( grfKeyState : DWORD ; pt : TPoint ; var dwEffect : DWORD ) : HResult; StdCall;
+        function DragLeave : HResult; StdCall;
+        function Drop ( const dataObj : IDataObject ; grfKeyState : DWORD ; pt : TPoint ; var dwEffect : DWORD ) : HResult; StdCall;
 
- IDropTarget = interface(IUnknown)
-    ['{00000122-0000-0000-C000-000000000046}']
-    function DragEnter(const dataObj: IDataObject; grfKeyState: DWORD; pt: TPoint; var dwEffect: DWORD): HResult;StdCall;
-    function DragOver(grfKeyState: DWORD; pt: TPoint; var dwEffect: DWORD): HResult;StdCall;
-    function DragLeave: HResult;StdCall;
-    function Drop(const dataObj: IDataObject; grfKeyState: DWORD; pt: TPoint; var dwEffect: DWORD):HResult;StdCall;
-  end;
+    IDropSource = interface ( IUnknown ):
+        [ '{00000121-0000-0000-C000-000000000046}' ] function QueryContinueDrag ( fEscapePressed : BOOL ; grfKeyState : LongWord ) : HResult
+        StdCall
+        function GiveFeedback ( dwEffect : LongWord ) : HResult; StdCall;
 
+    IDataAdviseHolder = Interface ( IUnknown ):
+        [ '{00000110-0000-0000-C000-000000000046}' ] Function Advise ( CONST pdataObject : IDataObject ; CONST fetc : FORMATETC ; advf : DWORD ; Const pAdvise : IAdviseSink ; Out DwConnection : DWord ) : HResult
+        StdCall
+        Function Unadvise ( dwConnection : Dword ) : HResult; StdCall;
+        Function EnumAdvise ( out penumAdvise : IEnumStatData ) : HResult; StdCall;
+        Function SendOnDataChange ( const pDataObject : IDataObject ; DwReserved , advf : DWord ) : HResult; StdCall;
 
-  IDropSource = interface(IUnknown)
-    ['{00000121-0000-0000-C000-000000000046}']
-    function QueryContinueDrag(fEscapePressed: BOOL;
-      grfKeyState: LongWord):HResult;StdCall;
-    function GiveFeedback(dwEffect: LongWord): HResult;StdCall;
-  end;
-  
-  
-  IDataAdviseHolder = Interface (IUnknown)
-       ['{00000110-0000-0000-C000-000000000046}']
-       Function Advise    (CONST pdataObject : IDataObject;CONST fetc:FORMATETC;advf : DWORD;Const pAdvise:IAdviseSink;Out DwConnection:DWord):HResult; StdCall;
-       Function Unadvise  (dwConnection:Dword):HResult; StdCall;
-       Function EnumAdvise(out penumAdvise : IEnumStatData):HResult;StdCall;
-       Function SendOnDataChange(const pDataObject :IDataObject;DwReserved,advf : DWord):HResult; StdCall;
-       End;
+    // OLE drag'n drop support
+    TFormatEtcArray = array of TFormatEtc
+    TFormatArray = array of Word
 
-  
+    // IDataObject.SetData support
+    TInternalStgMedium = packed record:
+        Format : TClipFormat
+        Medium : TStgMedium
+    TInternalStgMediumArray = array of TInternalStgMedium
 
-  // OLE drag'n drop support
-  TFormatEtcArray = array of TFormatEtc;
-  TFormatArray = array of Word;
+    TEnumFormatEtc = class ( TInterfacedObject , IEnumFormatEtc ):
+        private
+        FTree : TObject
+        FFormatEtcArray : TFormatEtcArray
+        FCurrentIndex : Integer
+        public
+        constructor Create ( Tree : TObject ; AFormatEtcArray : TFormatEtcArray )
+        function Clone ( out Enum : IEnumFormatEtc ) : HResult; stdcall;
+        function Next ( celt : LongWord ; out elt : FormatEtc ; out pceltFetched : LongWord ) : HResult; stdcall;
+        function Reset : HResult; stdcall;
+        function Skip ( celt : LongWord ) : HResult; stdcall;
 
-  // IDataObject.SetData support
-  TInternalStgMedium = packed record
-    Format: TClipFormat;
-    Medium: TStgMedium;
-  end;
-  TInternalStgMediumArray = array of TInternalStgMedium;
+    IDropTargetHelper = interface ( IUnknown ):
+        [ SID_IDropTargetHelper ] function DragEnter ( hwndTarget : HWND ; pDataObject : IDataObject ; var ppt : TPoint ; dwEffect : LongWord ) : HRESULT
+        stdcall
+        function DragLeave : HRESULT; stdcall;
+        function DragOver ( var ppt : TPoint ; dwEffect : LongWord ) : HRESULT; stdcall;
+        function Drop ( pDataObject : IDataObject ; var ppt : TPoint ; dwEffect : LongWord ) : HRESULT; stdcall;
+        function Show ( fShow : Boolean ) : HRESULT; stdcall;
 
-  TEnumFormatEtc = class(TInterfacedObject, IEnumFormatEtc)
-  private
-    FTree: TObject;
-    FFormatEtcArray: TFormatEtcArray;
-    FCurrentIndex: Integer;
-  public
-    constructor Create(Tree: TObject; AFormatEtcArray: TFormatEtcArray);
-    function Clone(out Enum: IEnumFormatEtc): HResult; stdcall;
-    function Next(celt: LongWord; out elt: FormatEtc; out pceltFetched: LongWord): HResult; stdcall;
-    function Reset: HResult; stdcall;
-    function Skip(celt: LongWord): HResult; stdcall;
-  end;
+    PSHDragImage = ^ TSHDragImage
+    TSHDragImage = packed record:
+        sizeDragImage : TSize
+        ptOffset : TPoint
+        hbmpDragImage : HBITMAP
+        ColorRef : TColorRef
 
-  IDropTargetHelper = interface(IUnknown)
-    [SID_IDropTargetHelper]
-    function DragEnter(hwndTarget: HWND; pDataObject: IDataObject; var ppt: TPoint; dwEffect: LongWord): HRESULT; stdcall;
-    function DragLeave: HRESULT; stdcall;
-    function DragOver(var ppt: TPoint; dwEffect: LongWord): HRESULT; stdcall;
-    function Drop(pDataObject: IDataObject; var ppt: TPoint; dwEffect: LongWord): HRESULT; stdcall;
-    function Show(fShow: Boolean): HRESULT; stdcall;
-  end;
+    IDragSourceHelper = interface ( IUnknown ):
+        [ SID_IDragSourceHelper ] function InitializeFromBitmap ( var SHDragImage : TSHDragImage ; pDataObject : IDataObject ) : HRESULT
+        stdcall
+        function InitializeFromWindow ( Window : HWND ; var ppt : TPoint ; pDataObject : IDataObject ) : HRESULT; stdcall;
 
-  PSHDragImage = ^TSHDragImage;
-  TSHDragImage = packed record
-    sizeDragImage: TSize;
-    ptOffset: TPoint;
-    hbmpDragImage: HBITMAP;
-    ColorRef: TColorRef;
-  end;
+    IVTDragManager = interface ( IUnknown ):
+        [ '{C4B25559-14DA-446B-8901-0C879000EB16}' ] procedure ForceDragLeave
+        stdcall
+        function GetDataObject : IDataObject; stdcall;
+        function GetDragSource : TObject; stdcall;
+        function GetDropTargetHelperSupported : Boolean; stdcall;
+        function GetIsDropTarget : Boolean; stdcall;
+        property DataObject : IDataObject read GetDataObject
+        property DragSource : TObject read GetDragSource
+        property DropTargetHelperSupported : Boolean read GetDropTargetHelperSupported
+        property IsDropTarget : Boolean read GetIsDropTarget
 
-  IDragSourceHelper = interface(IUnknown)
-    [SID_IDragSourceHelper]
-    function InitializeFromBitmap(var SHDragImage: TSHDragImage; pDataObject: IDataObject): HRESULT; stdcall;
-    function InitializeFromWindow(Window: HWND; var ppt: TPoint; pDataObject: IDataObject): HRESULT; stdcall;
-  end;
+    // This data object is used in two different places. One is for clipboard operations and the other while dragging.
+    TVTDataObject = class ( TInterfacedObject , IDataObject ):
+        private
+        //FOwner: TBaseVirtualTree;          // The tree which provides clipboard or drag data.
+        FOwner : TObject
+        // The tree which provides clipboard or drag data.
+        FForClipboard : Boolean
+        // Determines which data to render with GetData.
+        FFormatEtcArray : TFormatEtcArray
+        FInternalStgMediumArray : TInternalStgMediumArray
+        // The available formats in the DataObject
+        FAdviseHolder : IDataAdviseHolder
+        // Reference to an OLE supplied implementation for advising.
+        protected
+        function CanonicalIUnknown ( TestUnknown : IUnknown ) : IUnknown
+        function EqualFormatEtc ( FormatEtc1 , FormatEtc2 : TFormatEtc ) : Boolean
+        function FindFormatEtc ( TestFormatEtc : TFormatEtc ; const FormatEtcArray : TFormatEtcArray ) : integer
+        function FindInternalStgMedium ( Format : TClipFormat ) : PStgMedium
+        function HGlobalClone ( HGlobal : TLCLHandle ) : TLCLHandle
+        function RenderInternalOLEData ( const FormatEtcIn : TFormatEtc ; var Medium : TStgMedium ; var OLEResult : HResult ) : Boolean
+        function StgMediumIncRef ( const InStgMedium : TStgMedium ; var OutStgMedium : TStgMedium ; CopyInMedium : Boolean ; DataObject : IDataObject ) : HRESULT
 
+        property ForClipboard : Boolean read FForClipboard
+        property FormatEtcArray : TFormatEtcArray read FFormatEtcArray write FFormatEtcArray
+        property InternalStgMediumArray : TInternalStgMediumArray read FInternalStgMediumArray write FInternalStgMediumArray
+        property Owner : TObject read FOwner
+        public
+        constructor Create ( AOwner : TObject ; ForClipboard : Boolean ); virtual;
+        destructor Destroy; override;
+        function DAdvise ( const FormatEtc : TFormatEtc ; advf : DWord ; const advSink : IAdviseSink ; out dwConnection : DWord ) : HResult; virtual; stdcall;
+        function DUnadvise ( dwConnection : DWord ) : HResult; virtual; stdcall;
+        Function EnumDAvise ( Out enumAdvise : IEnumStatData ) : HResult; virtual; StdCall;
+        function EnumFormatEtc ( Direction : DWord ; out EnumFormatEtc : IEnumFormatEtc ) : HResult; virtual; stdcall;
+        Function GetCanonicalFormatTEtc ( const pformatetcIn : FORMATETC ; Out pformatetcOut : FORMATETC ) : HResult; virtual; STDCALl;
+        function GetData ( const FormatEtcIn : TFormatEtc ; out Medium : TStgMedium ) : HResult; virtual; stdcall;
+        function GetDataHere ( const FormatEtc : TFormatEtc ; out Medium : TStgMedium ) : HResult; virtual; stdcall;
+        function QueryGetData ( const FormatEtc : TFormatEtc ) : HResult; virtual; stdcall;
+        function SetData ( const FormatEtc : TFormatEtc ; var Medium : TStgMedium ; DoRelease : BOOL ) : HResult; virtual; stdcall;
 
+    // TVTDragManager is a class to manage drag and drop in a Virtual Treeview.
+    TVTDragManager = class ( TInterfacedObject , IVTDragManager , IDropSource , IDropTarget ):
+        private
+        // The tree which is responsible for drag management.
+        FOwner , FDragSource : TObject
+        // Reference to the source tree if the source was a VT, might be different than
+        // the owner tree.
+        FIsDropTarget : Boolean
+        // True if the owner is currently the drop target.
+        FDataObject : IDataObject
+        // A reference to the data object passed in by DragEnter (only used when the owner
+        // tree is the current drop target).
+        FDropTargetHelper : IDropTargetHelper
+        // Win2k > Drag image support
+        FFullDragging : BOOL
+        // True, if full dragging is currently enabled in the system.
 
-  IVTDragManager = interface(IUnknown)
-    ['{C4B25559-14DA-446B-8901-0C879000EB16}']
-    procedure ForceDragLeave; stdcall;
-    function GetDataObject: IDataObject; stdcall;
-    function GetDragSource: TObject; stdcall;
-    function GetDropTargetHelperSupported: Boolean; stdcall;
-    function GetIsDropTarget: Boolean; stdcall;
+        function GetDataObject : IDataObject; stdcall;
+        function GetDragSource : TObject; stdcall;
+        function GetDropTargetHelperSupported : Boolean; stdcall;
+        function GetIsDropTarget : Boolean; stdcall;
+        public
+        constructor Create ( AOwner : TObject ); virtual;
+        destructor Destroy; override;
+        function DragEnter ( const DataObject : IDataObject ; KeyState : LongWord ; Pt : TPoint ; var Effect : LongWord ) : HResult; stdcall;
+        function DragLeave : HResult; stdcall;
+        function DragOver ( KeyState : LongWord ; Pt : TPoint ; var Effect : LongWord ) : HResult; stdcall;
+        function Drop ( const DataObject : IDataObject ; KeyState : LongWord ; Pt : TPoint ; var Effect : LongWord ) : HResult; stdcall;
+        procedure ForceDragLeave; stdcall;
+        function GiveFeedback ( Effect : LongWord ) : HResult; stdcall;
+        function QueryContinueDrag ( EscapePressed : BOOL ; KeyState : LongWord ) : HResult; stdcall;
 
-    property DataObject: IDataObject read GetDataObject;
-    property DragSource: TObject read GetDragSource;
-    property DropTargetHelperSupported: Boolean read GetDropTargetHelperSupported;
-    property IsDropTarget: Boolean read GetIsDropTarget;
-  end;
+    //Ole helper functions
 
-  // This data object is used in two different places. One is for clipboard operations and the other while dragging.
-  TVTDataObject = class(TInterfacedObject, IDataObject)
-  private
-    //FOwner: TBaseVirtualTree;          // The tree which provides clipboard or drag data.
-    FOwner: TObject;          // The tree which provides clipboard or drag data.
-    FForClipboard: Boolean;            // Determines which data to render with GetData.
-    FFormatEtcArray: TFormatEtcArray;
-    FInternalStgMediumArray: TInternalStgMediumArray;  // The available formats in the DataObject
-    FAdviseHolder: IDataAdviseHolder;  // Reference to an OLE supplied implementation for advising.
-  protected
-    function CanonicalIUnknown(TestUnknown: IUnknown): IUnknown;
-    function EqualFormatEtc(FormatEtc1, FormatEtc2: TFormatEtc): Boolean;
-    function FindFormatEtc(TestFormatEtc: TFormatEtc; const FormatEtcArray: TFormatEtcArray): integer;
-    function FindInternalStgMedium(Format: TClipFormat): PStgMedium;
-    function HGlobalClone(HGlobal: TLCLHandle): TLCLHandle;
-    function RenderInternalOLEData(const FormatEtcIn: TFormatEtc; var Medium: TStgMedium; var OLEResult: HResult): Boolean;
-    function StgMediumIncRef(const InStgMedium: TStgMedium; var OutStgMedium: TStgMedium;
-      CopyInMedium: Boolean; DataObject: IDataObject): HRESULT;
+function Succeeded ( Status : HRESULT ) : BOOLEAN
 
-    property ForClipboard: Boolean read FForClipboard;
-    property FormatEtcArray: TFormatEtcArray read FFormatEtcArray write FFormatEtcArray;
-    property InternalStgMediumArray: TInternalStgMediumArray read FInternalStgMediumArray write FInternalStgMediumArray;
-    property Owner: TObject read FOwner;
-  public
-    constructor Create(AOwner: TObject; ForClipboard: Boolean); virtual;
-    destructor Destroy; override;
+function Failed ( Status : HRESULT ) : BOOLEAN
 
-    function DAdvise(const FormatEtc: TFormatEtc; advf: DWord; const advSink: IAdviseSink; out dwConnection: DWord):
-      HResult; virtual; stdcall;
-    function DUnadvise(dwConnection: DWord): HResult; virtual; stdcall;
-    Function EnumDAvise(Out enumAdvise : IEnumStatData):HResult;virtual;StdCall;
-    function EnumFormatEtc(Direction: DWord; out EnumFormatEtc: IEnumFormatEtc): HResult; virtual; stdcall;
-    Function GetCanonicalFormatTEtc(const pformatetcIn : FORMATETC;Out pformatetcOut : FORMATETC):HResult; virtual; STDCALl;
-    function GetData(const FormatEtcIn: TFormatEtc; out Medium: TStgMedium): HResult; virtual; stdcall;
-    function GetDataHere(const FormatEtc: TFormatEtc; out Medium: TStgMedium): HResult; virtual; stdcall;
-    function QueryGetData(const FormatEtc: TFormatEtc): HResult; virtual; stdcall;
-    function SetData(const FormatEtc: TFormatEtc; var Medium: TStgMedium;
-      DoRelease: BOOL): HResult; virtual; stdcall;
-  end;
+//ActiveX functions that have wrong calling convention in fpc
 
-  // TVTDragManager is a class to manage drag and drop in a Virtual Treeview.
-  TVTDragManager = class(TInterfacedObject, IVTDragManager, IDropSource, IDropTarget)
-  private
-    FOwner,                            // The tree which is responsible for drag management.
-    FDragSource: TObject;     // Reference to the source tree if the source was a VT, might be different than
-                                       // the owner tree.
-    FIsDropTarget: Boolean;            // True if the owner is currently the drop target.
-    FDataObject: IDataObject;          // A reference to the data object passed in by DragEnter (only used when the owner
-                                       // tree is the current drop target).
-    FDropTargetHelper: IDropTargetHelper; // Win2k > Drag image support
-    FFullDragging: BOOL;               // True, if full dragging is currently enabled in the system.
+function RegisterDragDrop ( hwnd : HWND ; pDropTarget : IDropTarget ) : WINOLEAPI; stdcall;
+function RevokeDragDrop ( hwnd : HWND ) : WINOLEAPI; stdcall;
+function DoDragDrop ( pDataObj : IDataObject ; pDropSource : IDropSource ; dwOKEffects : DWORD ; pdwEffect : LPDWORD ) : WINOLEAPI
 
-    function GetDataObject: IDataObject; stdcall;
-    function GetDragSource: TObject; stdcall;
-    function GetDropTargetHelperSupported: Boolean; stdcall;
-    function GetIsDropTarget: Boolean; stdcall;
-  public
-    constructor Create(AOwner: TObject); virtual;
-    destructor Destroy; override;
+function OleInitialize ( pvReserved : LPVOID ) : WINOLEAPI; stdcall;
+procedure OleUninitialize; stdcall;
+procedure ReleaseStgMedium ( _para1 : LPSTGMEDIUM ); stdcall;
+function OleSetClipboard ( pDataObj : IDataObject ) : WINOLEAPI; stdcall;
+function OleGetClipboard ( out ppDataObj : IDataObject ) : WINOLEAPI; stdcall;
+function OleFlushClipboard : WINOLEAPI; stdcall;
+function OleIsCurrentClipboard ( pDataObj : IDataObject ) : WINOLEAPI; stdcall;
+function CreateStreamOnHGlobal ( hGlobal : HGLOBAL ; fDeleteOnRelease : BOOL ; out stm : IStream ) : WINOLEAPI; stdcall;
+//helper functions to isolate windows/OLE specific code
+function CoCreateInstance ( const _para1 : TCLSID ; _para2 : IUnknown ; _para3 : DWORD ; const _para4 : TIID ; out _para5 ) : HRESULT; stdcall;
+function RenderOLEData ( Tree : TObject ; const FormatEtcIn : TFormatEtc ; out Medium : TStgMedium ; ForClipboard : Boolean ) : HResult
 
-    function DragEnter(const DataObject: IDataObject; KeyState: LongWord; Pt: TPoint;
-      var Effect: LongWord): HResult; stdcall;
-    function DragLeave: HResult; stdcall;
-    function DragOver(KeyState: LongWord; Pt: TPoint; var Effect: LongWord): HResult; stdcall;
-    function Drop(const DataObject: IDataObject; KeyState: LongWord; Pt: TPoint; var Effect: LongWord): HResult; stdcall;
-    procedure ForceDragLeave; stdcall;
-    function GiveFeedback(Effect: LongWord): HResult; stdcall;
-    function QueryContinueDrag(EscapePressed: BOOL; KeyState: LongWord): HResult; stdcall;
-  end;
-  
-  //Ole helper functions
+function GetStreamFromMedium ( Medium : TStgMedium ) : TStream
 
-  function Succeeded(Status : HRESULT) : BOOLEAN;
+procedure UnlockMediumData ( Medium : TStgMedium )
 
-  function Failed(Status : HRESULT) : BOOLEAN;
-  
-  //ActiveX functions that have wrong calling convention in fpc
-  
-  function RegisterDragDrop(hwnd:HWND; pDropTarget:IDropTarget):WINOLEAPI;stdcall;
+function GetTreeFromDataObject ( const DataObject : IDataObject ; var Format : TFormatEtc ) : TObject
 
-  function RevokeDragDrop(hwnd:HWND):WINOLEAPI;stdcall;
-
-  function DoDragDrop(pDataObj:IDataObject; pDropSource:IDropSource; dwOKEffects:DWORD; pdwEffect:LPDWORD):WINOLEAPI;
-
-  function OleInitialize(pvReserved:LPVOID):WINOLEAPI;stdcall;
-
-  procedure OleUninitialize;stdcall;
-
-  procedure ReleaseStgMedium(_para1:LPSTGMEDIUM);stdcall;
-
-  function OleSetClipboard(pDataObj:IDataObject):WINOLEAPI;stdcall;
-
-  function OleGetClipboard(out ppDataObj:IDataObject):WINOLEAPI;stdcall;
-
-  function OleFlushClipboard:WINOLEAPI;stdcall;
-
-  function OleIsCurrentClipboard(pDataObj:IDataObject):WINOLEAPI;stdcall;
-
-  function CreateStreamOnHGlobal(hGlobal:HGLOBAL; fDeleteOnRelease:BOOL;out stm:IStream):WINOLEAPI;stdcall;
-  
-  function CoCreateInstance(const _para1:TCLSID; _para2:IUnknown; _para3:DWORD;const _para4:TIID;out _para5):HRESULT;stdcall;
-
-  //helper functions to isolate windows/OLE specific code
-  
-  function RenderOLEData(Tree: TObject; const FormatEtcIn: TFormatEtc; out Medium: TStgMedium;
-    ForClipboard: Boolean): HResult;
-    
-  function GetStreamFromMedium(Medium:TStgMedium):TStream;
-  
-  procedure UnlockMediumData(Medium:TStgMedium);
-  
-  function GetTreeFromDataObject(const DataObject: IDataObject; var Format: TFormatEtc): TObject;
-  
-  function AllocateGlobal(Data: Pointer; DataSize:Cardinal): HGLOBAL;
+function AllocateGlobal ( Data : Pointer ; DataSize : Cardinal ) : HGLOBAL
 
 implementation
 
-uses
-  laz.VirtualTrees, Controls {$ifdef DEBUG_VTV}, laz.VTLogger{$endif};
-  
+uses laz . VirtualTrees , Controls {$ifdef DEBUG_VTV} , laz . VTLogger {$endif}
+
 type
-  TVirtualTreeAccess = class (TBaseVirtualTree)
-  end;
+    TVirtualTreeAccess = class ( TBaseVirtualTree ):
 
-function Succeeded(Status : HRESULT) : BOOLEAN;
-  begin
-     Succeeded:=Status and HRESULT($80000000)=0;
-  end;
+function Succeeded ( Status : HRESULT ) : BOOLEAN:
+    Succeeded := Status and HRESULT ( $80000000 ) = 0
 
-function Failed(Status : HRESULT) : BOOLEAN;
-  begin
-     Failed:=Status and HRESULT($80000000)<>0;
-  end;
+function Failed ( Status : HRESULT ) : BOOLEAN:
+    Failed := Status and HRESULT ( $80000000 ) <> 0
 
-function RegisterDragDrop(hwnd: HWND; pDropTarget: IDropTarget): WINOLEAPI;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+function RegisterDragDrop ( hwnd : HWND ; pDropTarget : IDropTarget ) : WINOLEAPI:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-function RevokeDragDrop(hwnd: HWND): WINOLEAPI;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+function RevokeDragDrop ( hwnd : HWND ) : WINOLEAPI:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-function DoDragDrop(pDataObj: IDataObject; pDropSource: IDropSource;
-  dwOKEffects: DWORD; pdwEffect: LPDWORD): WINOLEAPI;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+function DoDragDrop ( pDataObj : IDataObject ; pDropSource : IDropSource ; dwOKEffects : DWORD ; pdwEffect : LPDWORD ) : WINOLEAPI:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-function OleInitialize(pvReserved: LPVOID): WINOLEAPI;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+function OleInitialize ( pvReserved : LPVOID ) : WINOLEAPI:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-procedure OleUninitialize;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+procedure OleUninitialize:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-procedure ReleaseStgMedium(_para1: LPSTGMEDIUM);
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+procedure ReleaseStgMedium ( _para1 : LPSTGMEDIUM ):
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-function OleSetClipboard(pDataObj: IDataObject): WINOLEAPI;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+function OleSetClipboard ( pDataObj : IDataObject ) : WINOLEAPI:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-function OleGetClipboard(out ppDataObj: IDataObject): WINOLEAPI;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+function OleGetClipboard ( out ppDataObj : IDataObject ) : WINOLEAPI:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-function OleFlushClipboard: WINOLEAPI;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+function OleFlushClipboard : WINOLEAPI:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-function OleIsCurrentClipboard(pDataObj: IDataObject): WINOLEAPI;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+function OleIsCurrentClipboard ( pDataObj : IDataObject ) : WINOLEAPI:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-function CreateStreamOnHGlobal(hGlobal: HGLOBAL; fDeleteOnRelease: BOOL; out
-  stm: IStream): WINOLEAPI;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+function CreateStreamOnHGlobal ( hGlobal : HGLOBAL ; fDeleteOnRelease : BOOL ; out stm : IStream ) : WINOLEAPI:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-function CoCreateInstance(const _para1: TCLSID; _para2: IUnknown;
-  _para3: DWORD; const _para4: TIID; out _para5): HRESULT;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-end;
+function CoCreateInstance ( const _para1 : TCLSID ; _para2 : IUnknown ; _para3 : DWORD ; const _para4 : TIID ; out _para5 ) : HRESULT:
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
 
-
-function RenderOLEData(Tree: TObject; const FormatEtcIn: TFormatEtc; out
-  Medium: TStgMedium; ForClipboard: Boolean): HResult;
-{
+function RenderOLEData ( Tree : TObject ; const FormatEtcIn : TFormatEtc ; out Medium : TStgMedium ; ForClipboard : Boolean ) : HResult:
+    {
   //--------------- local function --------------------------------------------
 
   procedure WriteNodes(Stream: TStream);
@@ -598,17 +510,17 @@ function RenderOLEData(Tree: TObject; const FormatEtcIn: TFormatEtc; out
 
   //--------------- end local function ----------------------------------------
 }
-var
-  Data: PCardinal;
-  ResPointer: Pointer;
-  ResSize: Integer;
-  OLEStream: IStream;
-  VCLStream: TStream;
-  
-begin
- {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    var
+        Data : PCardinal
+        ResPointer : Pointer
+        ResSize : Integer
+        OLEStream : IStream
+        VCLStream : TStream
+
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   VCLStream := nil;
   try
     Medium.PunkForRelease := nil;
@@ -658,36 +570,31 @@ begin
     VCLStream.Free;
   end;
   }
-end;
-
 
 type
-  // needed to handle OLE global memory objects
-  TOLEMemoryStream = class(TCustomMemoryStream)
-  public
-    function Write(const Buffer; Count: Integer): Longint; override;
-  end;
+    // needed to handle OLE global memory objects
+    TOLEMemoryStream = class ( TCustomMemoryStream ):
+        public
+        function Write ( const Buffer ; Count : Integer ) : Longint; override;
 
-//----------------------------------------------------------------------------------------------------------------------
+    //----------------------------------------------------------------------------------------------------------------------
 
-function TOLEMemoryStream.Write(const Buffer; Count: Integer): Integer;
+function TOLEMemoryStream . Write ( const Buffer ; Count : Integer ) : Integer:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-   // raise EStreamError.CreateRes(PResStringRec(@SCantWriteResourceStreamError));
-end;
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    // raise EStreamError.CreateRes(PResStringRec(@SCantWriteResourceStreamError));
 
+function GetStreamFromMedium ( Medium : TStgMedium ) : TStream:
 
-function GetStreamFromMedium(Medium: TStgMedium): TStream;
-
-var
-  Data: Pointer;
-  I: Integer;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-{
+    var
+        Data : Pointer
+        I : Integer
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Result := nil;
   if Medium.tymed = TYMED_ISTREAM then
     Result := TOLEStream.Create(IUnknown(Medium.Pstm) as IStream)
@@ -704,29 +611,26 @@ begin
     end;
   end;
 }
-end;
 
-procedure UnlockMediumData(Medium: TStgMedium);
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-{
+procedure UnlockMediumData ( Medium : TStgMedium ):
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   if Medium.tymed = TYMED_HGLOBAL then
     GlobalUnlock(Medium.hGlobal);
  }
-end;
 
-function GetTreeFromDataObject(const DataObject: IDataObject;
-  var Format: TFormatEtc): TObject;
-  
-var
-  Medium: TStgMedium;
-  Data: PVTReference;
-  
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+function GetTreeFromDataObject ( const DataObject : IDataObject ; var Format : TFormatEtc ) : TObject:
+
+    var
+        Medium : TStgMedium
+        Data : PVTReference
+
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Result := nil;
   if Assigned(DataObject) then
   begin
@@ -744,21 +648,19 @@ begin
     end;
   end;
   }
-end;
 
-function AllocateGlobal(Data: Pointer; DataSize: Cardinal): HGLOBAL;
-var
-  P:Pointer;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+function AllocateGlobal ( Data : Pointer ; DataSize : Cardinal ) : HGLOBAL:
+    var
+        P : Pointer
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Result := GlobalAlloc(GHND or GMEM_SHARE, DataSize);
   P := GlobalLock(Result);
   Move(Data^, P^, DataSize);
   GlobalUnlock(Result);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -768,15 +670,15 @@ end;
 
 //----------------- TEnumFormatEtc -------------------------------------------------------------------------------------
 
-constructor TEnumFormatEtc.Create(Tree: TObject; AFormatEtcArray: TFormatEtcArray);
+constructor TEnumFormatEtc . Create ( Tree : TObject ; AFormatEtcArray : TFormatEtcArray ):
 
-var
-  I: Integer;
+    var
+        I : Integer
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   inherited Create;
 
   FTree := Tree;
@@ -785,19 +687,18 @@ begin
   for I := 0 to High(AFormatEtcArray) do
     FFormatEtcArray[I] := AFormatEtcArray[I];
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TEnumFormatEtc.Clone(out Enum: IEnumFormatEtc): HResult;
+function TEnumFormatEtc . Clone ( out Enum : IEnumFormatEtc ) : HResult:
 
-var
-  AClone: TEnumFormatEtc;
+    var
+        AClone : TEnumFormatEtc
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
    Result := S_OK;
   try
     AClone := TEnumFormatEtc.Create(nil, FFormatEtcArray);
@@ -807,19 +708,18 @@ begin
     Result := E_FAIL;
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TEnumFormatEtc.Next(celt: LongWord; out elt: FormatEtc; out pceltFetched: LongWord): HResult;
+function TEnumFormatEtc . Next ( celt : LongWord ; out elt : FormatEtc ; out pceltFetched : LongWord ) : HResult:
 
-var
-  CopyCount: LongWord;
+    var
+        CopyCount : LongWord
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
    Result := S_FALSE;
   CopyCount := Length(FFormatEtcArray) - FCurrentIndex;
   if celt < CopyCount then
@@ -836,29 +736,27 @@ begin
   if @pceltFetched <> nil then
     pceltFetched := CopyCount;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TEnumFormatEtc.Reset: HResult;
+function TEnumFormatEtc . Reset : HResult:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   FCurrentIndex := 0;
   Result := S_OK;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TEnumFormatEtc.Skip(celt: LongWord): HResult;
+function TEnumFormatEtc . Skip ( celt : LongWord ) : HResult:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   if FCurrentIndex + celt < High(FFormatEtcArray) then
   begin
     Inc(FCurrentIndex, celt);
@@ -867,37 +765,34 @@ begin
   else
     Result := S_FALSE;
   }
-end;
-
 
 //----------------- TVTDataObject --------------------------------------------------------------------------------------
 
-constructor TVTDataObject.Create(AOwner: TObject; ForClipboard: Boolean);
+constructor TVTDataObject . Create ( AOwner : TObject ; ForClipboard : Boolean ):
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   inherited Create;
 
   FOwner := AOwner;
   FForClipboard := ForClipboard;
   TVirtualTreeAccess(FOwner).GetNativeClipboardFormats(FFormatEtcArray);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-destructor TVTDataObject.Destroy;
+destructor TVTDataObject . Destroy:
 
-var
-  I: Integer;
-  StgMedium: PStgMedium;
+    var
+        I : Integer
+        StgMedium : PStgMedium
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   // Cancel a pending clipboard operation if this data object was created for the clipboard and
   // is freed because something else is placed there.
   if FForClipboard and not (tsClipboardFlushing in TVirtualTreeAccess(FOwner).TreeStates) then
@@ -914,19 +809,18 @@ begin
   FormatEtcArray := nil;
   inherited;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.CanonicalIUnknown(TestUnknown: IUnknown): IUnknown;
+function TVTDataObject . CanonicalIUnknown ( TestUnknown : IUnknown ) : IUnknown:
 
-// Uses COM object identity: An explicit call to the IUnknown::QueryInterface method, requesting the IUnknown
-// interface, will always return the same pointer.
+    // Uses COM object identity: An explicit call to the IUnknown::QueryInterface method, requesting the IUnknown
+    // interface, will always return the same pointer.
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   if Assigned(TestUnknown) then
   begin
     if TestUnknown.QueryInterface(IUnknown, Result) = 0 then
@@ -937,34 +831,32 @@ begin
   else
     Result := TestUnknown
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.EqualFormatEtc(FormatEtc1, FormatEtc2: TFormatEtc): Boolean;
+function TVTDataObject . EqualFormatEtc ( FormatEtc1 , FormatEtc2 : TFormatEtc ) : Boolean:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Result := (FormatEtc1.cfFormat = FormatEtc2.cfFormat) and (FormatEtc1.ptd = FormatEtc2.ptd) and
     (FormatEtc1.dwAspect = FormatEtc2.dwAspect) and (FormatEtc1.lindex = FormatEtc2.lindex) and
     (FormatEtc1.tymed and FormatEtc2.tymed <> 0);
     
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.FindFormatEtc(TestFormatEtc: TFormatEtc; const FormatEtcArray: TFormatEtcArray): integer;
+function TVTDataObject . FindFormatEtc ( TestFormatEtc : TFormatEtc ; const FormatEtcArray : TFormatEtcArray ) : integer:
 
-var
-  I: integer;
+    var
+        I : integer
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Result := -1;
   for I := 0 to High(FormatEtcArray) do
   begin
@@ -975,18 +867,17 @@ begin
     end
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.FindInternalStgMedium(Format: TClipFormat): PStgMedium;
+function TVTDataObject . FindInternalStgMedium ( Format : TClipFormat ) : PStgMedium:
 
-var
-  I: integer;
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    var
+        I : integer
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Result := nil;
   for I := 0 to High(InternalStgMediumArray) do
   begin
@@ -997,23 +888,21 @@ begin
     end
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.HGlobalClone(HGlobal: TLCLHandle): TLCLHandle;
+function TVTDataObject . HGlobalClone ( HGlobal : TLCLHandle ) : TLCLHandle:
 
-// Returns a global memory block that is a copy of the passed memory block.
+    // Returns a global memory block that is a copy of the passed memory block.
 
-var
-  Size: Cardinal;
-  Data,
-  NewData: PChar;
+    var
+        Size : Cardinal
+        Data , NewData : PChar
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Size := GlobalSize(HGlobal);
   Result := GlobalAlloc(GPTR, Size);
   Data := GlobalLock(hGlobal);
@@ -1028,23 +917,21 @@ begin
     GlobalUnLock(hGlobal);
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.RenderInternalOLEData(const FormatEtcIn: TFormatEtc; var Medium: TStgMedium;
-  var OLEResult: HResult): Boolean;
+function TVTDataObject . RenderInternalOLEData ( const FormatEtcIn : TFormatEtc ; var Medium : TStgMedium ; var OLEResult : HResult ) : Boolean:
 
-// Tries to render one of the formats which have been stored via the SetData method.
-// Since this data is already there it is just copied or its reference count is increased (depending on storage medium).
+    // Tries to render one of the formats which have been stored via the SetData method.
+    // Since this data is already there it is just copied or its reference count is increased (depending on storage medium).
 
-var
-  InternalMedium: PStgMedium;
+    var
+        InternalMedium : PStgMedium
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   
   Result := True;
   InternalMedium := FindInternalStgMedium(FormatEtcIn.cfFormat);
@@ -1053,30 +940,28 @@ begin
   else
     Result := False;
    }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.StgMediumIncRef(const InStgMedium: TStgMedium; var OutStgMedium: TStgMedium;
-  CopyInMedium: Boolean; DataObject: IDataObject): HRESULT;
+function TVTDataObject . StgMediumIncRef ( const InStgMedium : TStgMedium ; var OutStgMedium : TStgMedium ; CopyInMedium : Boolean ; DataObject : IDataObject ) : HRESULT:
 
-// InStgMedium is the data that is requested, OutStgMedium is the data that we are to return either a copy of or
-// increase the IDataObject's reference and send ourselves back as the data (unkForRelease). The InStgMedium is usually
-// the result of a call to find a particular FormatEtc that has been stored locally through a call to SetData.
-// If CopyInMedium is not true we already have a local copy of the data when the SetData function was called (during
-// that call the CopyInMedium must be true). Then as the caller asks for the data through GetData we do not have to make
-// copy of the data for the caller only to have them destroy it then need us to copy it again if necessary.
-// This way we increase the reference count to ourselves and pass the STGMEDIUM structure initially stored in SetData.
-// This way when the caller frees the structure it sees the unkForRelease is not nil and calls Release on the object
-// instead of destroying the actual data.
+    // InStgMedium is the data that is requested, OutStgMedium is the data that we are to return either a copy of or
+    // increase the IDataObject's reference and send ourselves back as the data (unkForRelease). The InStgMedium is usually
+    // the result of a call to find a particular FormatEtc that has been stored locally through a call to SetData.
+    // If CopyInMedium is not true we already have a local copy of the data when the SetData function was called (during
+    // that call the CopyInMedium must be true). Then as the caller asks for the data through GetData we do not have to make
+    // copy of the data for the caller only to have them destroy it then need us to copy it again if necessary.
+    // This way we increase the reference count to ourselves and pass the STGMEDIUM structure initially stored in SetData.
+    // This way when the caller frees the structure it sees the unkForRelease is not nil and calls Release on the object
+    // instead of destroying the actual data.
 
-var
-  Len: Integer;
+    var
+        Len : Integer
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Result := S_OK;
 
   // Simply copy all fields to start with.
@@ -1134,69 +1019,64 @@ begin
   if (Result = S_OK) and Assigned(OutStgMedium.PunkForRelease) then
     IUnknown(OutStgMedium.PunkForRelease)._AddRef;
     }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.DAdvise(const FormatEtc: TFormatEtc; advf: DWord; const advSink: IAdviseSink;
-  out dwConnection: DWord): HResult;
+function TVTDataObject . DAdvise ( const FormatEtc : TFormatEtc ; advf : DWord ; const advSink : IAdviseSink ; out dwConnection : DWord ) : HResult:
 
-// Advise sink management is greatly simplified by the IDataAdviseHolder interface.
-// We use this interface and forward all concerning calls to it.
+    // Advise sink management is greatly simplified by the IDataAdviseHolder interface.
+    // We use this interface and forward all concerning calls to it.
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Result := S_OK;
   if FAdviseHolder = nil then
     Result := CreateDataAdviseHolder(FAdviseHolder);
   if Result = S_OK then
     Result := FAdviseHolder.Advise(Self as IDataObject, FormatEtc, advf, advSink, dwConnection);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.DUnadvise(dwConnection: DWord): HResult;
+function TVTDataObject . DUnadvise ( dwConnection : DWord ) : HResult:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   if FAdviseHolder = nil then
     Result := E_NOTIMPL
   else
     Result := FAdviseHolder.Unadvise(dwConnection);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.EnumDAvise(Out enumAdvise : IEnumStatData):HResult;
+function TVTDataObject . EnumDAvise ( Out enumAdvise : IEnumStatData ) : HResult:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   if FAdviseHolder = nil then
     Result := OLE_E_ADVISENOTSUPPORTED
   else
     Result := FAdviseHolder.EnumAdvise(enumAdvise);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.EnumFormatEtc(Direction: DWord; out EnumFormatEtc: IEnumFormatEtc): HResult;
+function TVTDataObject . EnumFormatEtc ( Direction : DWord ; out EnumFormatEtc : IEnumFormatEtc ) : HResult:
 
-var
-  NewList: TEnumFormatEtc;
+    var
+        NewList : TEnumFormatEtc
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Result := E_FAIL;
   if Direction = DATADIR_GET then
   begin
@@ -1209,34 +1089,32 @@ begin
   if EnumFormatEtc = nil then
     Result := OLE_S_USEREG;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-Function TVTDataObject.GetCanonicalFormatTEtc(const pformatetcIn : FORMATETC;Out pformatetcOut : FORMATETC):HResult;
+Function TVTDataObject . GetCanonicalFormatTEtc ( const pformatetcIn : FORMATETC ; Out pformatetcOut : FORMATETC ) : HResult:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  //Result := DATA_S_SAMEFORMATETC;
-end;
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    //Result := DATA_S_SAMEFORMATETC;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.GetData(const FormatEtcIn: TFormatEtc; out Medium: TStgMedium): HResult;
+function TVTDataObject . GetData ( const FormatEtcIn : TFormatEtc ; out Medium : TStgMedium ) : HResult:
 
-// Data is requested by clipboard or drop target. This method dispatchs the call
-// depending on the data being requested.
+    // Data is requested by clipboard or drop target. This method dispatchs the call
+    // depending on the data being requested.
 
-var
-  I: Integer;
-  Data: PVTReference;
+    var
+        I : Integer
+        Data : PVTReference
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  // The tree reference format is always supported and returned from here.
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    // The tree reference format is always supported and returned from here.
+    {
   if FormatEtcIn.cfFormat = CF_VTREFERENCE then
   begin
     // Note: this format is not used while flushing the clipboard to avoid a dangling reference
@@ -1278,29 +1156,27 @@ begin
     end;
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.GetDataHere(const FormatEtc: TFormatEtc; out Medium: TStgMedium): HResult;
+function TVTDataObject . GetDataHere ( const FormatEtc : TFormatEtc ; out Medium : TStgMedium ) : HResult:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  //Result := E_NOTIMPL;
-end;
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    //Result := E_NOTIMPL;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.QueryGetData(const FormatEtc: TFormatEtc): HResult;
+function TVTDataObject . QueryGetData ( const FormatEtc : TFormatEtc ) : HResult:
 
-var
-  I: Integer;
+    var
+        I : Integer
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   Result := DV_E_CLIPFORMAT;
   for I := 0 to High(FFormatEtcArray) do
   begin
@@ -1326,24 +1202,22 @@ begin
     end;
   end
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDataObject.SetData(const FormatEtc: TFormatEtc; var Medium: TStgMedium;
-  DoRelease: BOOL): HResult;
+function TVTDataObject . SetData ( const FormatEtc : TFormatEtc ; var Medium : TStgMedium ; DoRelease : BOOL ) : HResult:
 
-// Allows dynamic adding to the IDataObject during its existance. Most noteably it is used to implement
-// IDropSourceHelper and allows to set a special format for optimized moves during a shell transfer.
+    // Allows dynamic adding to the IDataObject during its existance. Most noteably it is used to implement
+    // IDropSourceHelper and allows to set a special format for optimized moves during a shell transfer.
 
-var
-  Index: Integer;
-  LocalStgMedium: PStgMedium;
+    var
+        Index : Integer
+        LocalStgMedium : PStgMedium
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   // See if we already have a format of that type available.
   Index := FindFormatEtc(FormatEtc, FormatEtcArray);
   if Index > - 1 then
@@ -1395,17 +1269,15 @@ begin
   if Assigned(FAdviseHolder) then
     FAdviseHolder.SendOnDataChange(Self as IDataObject, 0, 0);
   }
-end;
-
 
 //----------------- TVTDragManager -------------------------------------------------------------------------------------
 
-constructor TVTDragManager.Create(AOwner: TObject);
+constructor TVTDragManager . Create ( AOwner : TObject ):
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   inherited Create;
   FOwner := AOwner;
 
@@ -1413,31 +1285,29 @@ begin
   // not support this interface (everything below Windows 2000);
   CoCreateInstance(CLSID_DragDropHelper, nil, CLSCTX_INPROC_SERVER, IID_IDropTargetHelper, FDropTargetHelper);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-destructor TVTDragManager.Destroy;
+destructor TVTDragManager . Destroy:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   // Set the owner's reference to us to nil otherwise it will access an invalid pointer
   // after our desctruction is complete.
   TVirtualTreeAccess(FOwner).FreeDragManager;
   inherited;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.GetDataObject: IDataObject;
+function TVTDragManager . GetDataObject : IDataObject:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   // When the owner tree starts a drag operation then it gets a data object here to pass it to the OLE subsystem.
   // In this case there is no local reference to a data object and one is created (but not stored).
   // If there is a local reference then the owner tree is currently the drop target and the stored interface is
@@ -1451,47 +1321,42 @@ begin
       Result := TVTDataObject.Create(FOwner, False) as IDataObject;
   end;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.GetDragSource: TObject;
+function TVTDragManager . GetDragSource : TObject:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  //Result := FDragSource;
-end;
-
-//----------------------------------------------------------------------------------------------------------------------
-
-function TVTDragManager.GetDropTargetHelperSupported: Boolean;
-
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  //Result := Assigned(FDropTargetHelper);
-end;
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    //Result := FDragSource;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.GetIsDropTarget: Boolean;
+function TVTDragManager . GetDropTargetHelperSupported : Boolean:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  //Result := FIsDropTarget;
-end;
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    //Result := Assigned(FDropTargetHelper);
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.DragEnter(const DataObject: IDataObject; KeyState: LongWord; Pt: TPoint;
-  var Effect: LongWord): HResult;
+function TVTDragManager . GetIsDropTarget : Boolean:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    //Result := FIsDropTarget;
+
+//----------------------------------------------------------------------------------------------------------------------
+
+function TVTDragManager . DragEnter ( const DataObject : IDataObject ; KeyState : LongWord ; Pt : TPoint ; var Effect : LongWord ) : HResult:
+
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   FDataObject := DataObject;
   FIsDropTarget := True;
 
@@ -1506,16 +1371,15 @@ begin
   FDragSource := TVirtualTreeAccess(FOwner).GetTreeFromDataObject(DataObject);
   Result := TVirtualTreeAccess(FOwner).DragEnter(KeyState, Pt, Effect);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.DragLeave: HResult;
+function TVTDragManager . DragLeave : HResult:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   if Assigned(FDropTargetHelper) and FFullDragging then
     FDropTargetHelper.DragLeave;
 
@@ -1525,32 +1389,29 @@ begin
   FDataObject := nil;
   Result := NOERROR;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.DragOver(KeyState: LongWord; Pt: TPoint; var Effect: LongWord): HResult;
+function TVTDragManager . DragOver ( KeyState : LongWord ; Pt : TPoint ; var Effect : LongWord ) : HResult:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   if Assigned(FDropTargetHelper) and FFullDragging then
     FDropTargetHelper.DragOver(Pt, Effect);
 
   Result := TVirtualTreeAccess(FOwner).DragOver(FDragSource, KeyState, dsDragMove, Pt, Effect);
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.Drop(const DataObject: IDataObject; KeyState: LongWord; Pt: TPoint;
-  var Effect: LongWord): HResult;
+function TVTDragManager . Drop ( const DataObject : IDataObject ; KeyState : LongWord ; Pt : TPoint ; var Effect : LongWord ) : HResult:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   if Assigned(FDropTargetHelper) and FFullDragging then
     FDropTargetHelper.Drop(DataObject, Pt, Effect);
 
@@ -1558,47 +1419,43 @@ begin
   FIsDropTarget := False;
   FDataObject := nil;
   }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-procedure TVTDragManager.ForceDragLeave;
+procedure TVTDragManager . ForceDragLeave:
 
-// Some drop targets, e.g. Internet Explorer leave a drag image on screen instead removing it when they receive
-// a drop action. This method calls the drop target helper's DragLeave method to ensure it removes the drag image from
-// screen. Unfortunately, sometimes not even this does help (e.g. when dragging text from VT to a text field in IE).
+    // Some drop targets, e.g. Internet Explorer leave a drag image on screen instead removing it when they receive
+    // a drop action. This method calls the drop target helper's DragLeave method to ensure it removes the drag image from
+    // screen. Unfortunately, sometimes not even this does help (e.g. when dragging text from VT to a text field in IE).
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   if Assigned(FDropTargetHelper) and FFullDragging then
     FDropTargetHelper.DragLeave;
     }
-end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.GiveFeedback(Effect: LongWord): HResult;
+function TVTDragManager . GiveFeedback ( Effect : LongWord ) : HResult:
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  //Result := DRAGDROP_S_USEDEFAULTCURSORS;
-end;
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    //Result := DRAGDROP_S_USEDEFAULTCURSORS;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-function TVTDragManager.QueryContinueDrag(EscapePressed: BOOL; KeyState: LongWord): HResult;
+function TVTDragManager . QueryContinueDrag ( EscapePressed : BOOL ; KeyState : LongWord ) : HResult:
 
-var
-  RButton,
-  LButton: Boolean;
+    var
+        RButton , LButton : Boolean
 
-begin
-  {$ifdef DEBUG_VTV}Logger.SendError([lcOle],'Ole function called in Linux');{$endif}
-  {$ifdef DEBUG_VTV}Logger.SendCallStack([lcOle],'Stack');{$endif}
-  {
+    {$ifdef DEBUG_VTV}
+    Logger . SendError ( [ lcOle ] , 'Ole function called in Linux' ) ; {$endif} {$ifdef DEBUG_VTV} Logger . SendCallStack ( [ lcOle ] , 'Stack' )
+    {$endif}
+    {
   LButton := (KeyState and MK_LBUTTON) <> 0;
   RButton := (KeyState and MK_RBUTTON) <> 0;
 
@@ -1612,8 +1469,5 @@ begin
     else
       Result := S_OK;
   }
-end;
-
 
 end.
-

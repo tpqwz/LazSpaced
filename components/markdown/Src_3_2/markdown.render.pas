@@ -13,566 +13,432 @@
 
  **********************************************************************}
 
-unit Markdown.Render;
+unit Markdown . Render
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-{$IFDEF FPC_DOTTEDUNITS}
-  System.Classes, System.SysUtils, System.Contnrs,
-{$ELSE}
-  Classes, SysUtils, Contnrs,
-{$ENDIF}
-  Markdown.Elements,
-  Markdown.Utils;
+uses {$IFDEF FPC_DOTTEDUNITS} System . Classes , System . SysUtils , System . Contnrs , {$ELSE} Classes , SysUtils , Contnrs , {$ENDIF} Markdown . Elements , Markdown . Utils
 
-Type
-  TMarkdownElementRenderer = Class;
-  TMarkdownElementRendererClass = class of TMarkdownElementRenderer;
+type
+    TMarkdownElementRenderer = Class
+    TMarkdownElementRendererClass = class of TMarkdownElementRenderer
 
-  TMarkdownBlockRenderer = class;
-  TMarkdownBlockRendererClass = class of TMarkdownBlockRenderer;
-  TMarkdownElementRendererArray = array of TMarkdownElementRenderer;
+    TMarkdownBlockRenderer = class
+    TMarkdownBlockRendererClass = class of TMarkdownBlockRenderer
+    TMarkdownElementRendererArray = array of TMarkdownElementRenderer
 
-  TMarkdownTextRenderer = class;
-  TMarkdownTextRendererClass = class of TMarkdownTextRenderer;
+    TMarkdownTextRenderer = class
+    TMarkdownTextRendererClass = class of TMarkdownTextRenderer
 
+    { TMarkdownRenderer }
 
-  { TMarkdownRenderer }
+    TMarkdownRenderer = class ( TComponent ):
+        private
+        FSkipUnknownElements : Boolean
+        FTextRenderer : TMarkdownTextRenderer
+        FRenderStack : TFPList
+        function GetParentElementRenderer : TMarkdownElementRenderer
+        protected
+        function CreateRendererInstance ( aClass : TMarkdownBlockRendererClass ) : TMarkdownBlockRenderer; virtual;
+        function CreateRendererForBlock ( aBlock : TMarkdownBlock ) : TMarkdownBlockRenderer; virtual;
+        function CreateTextRendererInstance ( aClass : TMarkdownTextRendererClass ) : TMarkdownTextRenderer; virtual;
+        function GetTextRenderer : TMarkdownTextRenderer
+        Property ParentElementRenderer : TMarkdownElementRenderer Read GetParentElementRenderer
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor destroy; override;
+        Procedure RenderText ( aText : TMarkdownTextNode ); virtual;
+        Procedure RenderTextNodes ( aTextNodes : TMarkdownTextNodeList )
+        Procedure RenderBlock ( aBlock : TMarkdownBlock ); virtual;
+        procedure RenderCodeBlock ( aBlock : TMarkdownBlock ; const aLang : string ); virtual;
+        procedure RenderChildren ( aBlock : TMarkdownContainerBlock ); virtual;
+        Procedure RenderDocument ( aDocument : TMarkdownDocument ); virtual; abstract;
+        published
+        Property SkipUnknownElements : Boolean read FSkipUnknownElements Write FSkipUnknownElements
+    TMarkdownRendererClass = class of TMarkdownRenderer
 
-  TMarkdownRenderer = class(TComponent)
-  private
-    FSkipUnknownElements: Boolean;
-    FTextRenderer : TMarkdownTextRenderer;
-    FRenderStack : TFPList;
-    function GetParentElementRenderer: TMarkdownElementRenderer;
-  protected
-    function CreateRendererInstance(aClass : TMarkdownBlockRendererClass) : TMarkdownBlockRenderer; virtual;
-    function CreateRendererForBlock(aBlock : TMarkdownBlock) : TMarkdownBlockRenderer; virtual;
-    function CreateTextRendererInstance(aClass : TMarkdownTextRendererClass): TMarkdownTextRenderer; virtual;
-    function GetTextRenderer : TMarkdownTextRenderer;
-    Property ParentElementRenderer: TMarkdownElementRenderer Read GetParentElementRenderer;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor destroy; override;
-    Procedure RenderText(aText : TMarkdownTextNode); virtual;
-    Procedure RenderTextNodes(aTextNodes : TMarkdownTextNodeList);
-    Procedure RenderBlock(aBlock : TMarkdownBlock); virtual;
-    procedure RenderCodeBlock(aBlock: TMarkdownBlock; const aLang: string); virtual;
-    procedure RenderChildren(aBlock : TMarkdownContainerBlock); virtual;
-    Procedure RenderDocument(aDocument : TMarkdownDocument); virtual; abstract;
-  published
-    Property SkipUnknownElements : Boolean read FSkipUnknownElements Write FSkipUnknownElements;
-  end;
-  TMarkdownRendererClass = class of TMarkdownRenderer;
+    { TMarkdownElementRenderer }
 
-  { TMarkdownElementRenderer }
+    TMarkdownElementRenderer = Class ( TObject ):
+        private
+        FRenderer : TMarkdownRenderer
+        function GetParentElementRenderer : TMarkdownElementRenderer
+        protected
+        function GetParentRenderers : TMarkdownElementRendererArray
+        function GetFirstParentWithClass ( aClass : TMarkdownElementRendererClass ) : TMarkdownElementRenderer
+        Property Renderer : TMarkdownRenderer read FRenderer
+        Property ParentElementRenderer : TMarkdownElementRenderer read GetParentElementRenderer
+        public
+        constructor create ( aRenderer : TMarkdownRenderer )
+        procedure reset; virtual;
 
-  TMarkdownElementRenderer = Class (TObject)
-  private
-    FRenderer: TMarkdownRenderer;
-    function GetParentElementRenderer: TMarkdownElementRenderer;
-  protected
-    function GetParentRenderers : TMarkdownElementRendererArray;
-    function GetFirstParentWithClass(aClass : TMarkdownElementRendererClass) : TMarkdownElementRenderer;
-    Property Renderer : TMarkdownRenderer read FRenderer;
-    Property ParentElementRenderer : TMarkdownElementRenderer read GetParentElementRenderer;
-  public
-    constructor create(aRenderer : TMarkdownRenderer);
-    procedure reset; virtual;
-  end;
+    { TMarkdownBlockRenderer }
 
+    TMarkdownBlockRenderer = Class ( TMarkdownElementRenderer ):
+        protected
+        procedure DoRender ( aBlock : TMarkdownBlock ); virtual; abstract;
+        public
+        class function BlockClass : TMarkdownBlockClass; virtual; abstract;
+        class procedure RegisterRenderer ( aRendererClass : TMarkdownRendererClass )
+        procedure Render ( aBlock : TMarkdownBlock ); inline;
 
-  { TMarkdownBlockRenderer }
+    { TMarkdownTextRenderer }
 
-  TMarkdownBlockRenderer = Class (TMarkdownElementRenderer)
-  protected
-    procedure DoRender(aBlock: TMarkdownBlock); virtual; abstract;
-  Public
-    class function BlockClass : TMarkdownBlockClass; virtual; abstract;
-    class procedure RegisterRenderer(aRendererClass : TMarkdownRendererClass);
-    procedure Render(aBlock : TMarkdownBlock); inline;
-  end;
+    TMarkdownTextRenderer = class ( TMarkdownElementRenderer ):
+        protected
+        procedure DoRender ( aElement : TMarkdownTextNode ); virtual; abstract;
+        public
+        class procedure RegisterRenderer ( aRendererClass : TMarkdownRendererClass )
+        // Block state management.
+        procedure render ( aElement : TMarkdownTextNode ); inline;
+        procedure BeginBlock; virtual;
+        procedure EndBlock; virtual;
 
-  { TMarkdownTextRenderer }
+    { TNullRenderer }
 
-  TMarkdownTextRenderer = class(TMarkdownElementRenderer)
-  protected
-    procedure DoRender(aElement: TMarkdownTextNode); virtual; abstract;
-  public
-    class procedure RegisterRenderer(aRendererClass : TMarkdownRendererClass);
-    procedure render(aElement : TMarkdownTextNode); inline;
-    // Block state management.
-    procedure BeginBlock; virtual;
-    procedure EndBlock; virtual;
-  end;
+    TNullRenderer = class ( TMarkdownBlockRenderer ):
+        protected
+        procedure DoRender ( aBlock : TMarkdownBlock ); override;
 
-  { TNullRenderer }
+    { TDocumentRenderer }
 
-  TNullRenderer = class(TMarkdownBlockRenderer)
-  protected
-    procedure DoRender(aBlock: TMarkdownBlock); override;
-  end;
+    TDocumentRenderer = class ( TMarkdownBlockRenderer ):
+        class function BlockClass : TMarkdownBlockClass; override;
 
-  { TDocumentRenderer }
+    { TMarkdownRendererFactory }
 
-  TDocumentRenderer = class(TMarkdownBlockRenderer)
-    class function BlockClass : TMarkdownBlockClass; override;
-  end;
+    TMarkdownRendererFactory = class ( TObject ):
+        private
+        class var
+        _Instance : TMarkdownRendererFactory
+        type
+            { TBlockRenderRegistration }
 
+            TBlockRenderRegistration = class:
+                BlockClass : TMarkdownBlockClass
+                RendererClass : TMarkdownBlockRendererClass
+                constructor create ( aBlockClass : TMarkdownBlockClass ; aRendererClass : TMarkdownBlockRendererClass )
+            TBlockRenderRegistrationList = Specialize TGFPObjectList < TBlockRenderRegistration >
 
-  { TMarkdownRendererFactory }
+            { TRenderBlockRenderers }
 
-  TMarkdownRendererFactory = class(TObject)
-  private
-    class var _Instance : TMarkdownRendererFactory;
-  type
-    { TBlockRenderRegistration }
+            TRenderBlockRenderers = class ( TObject ):
+                Renderer : TMarkdownRendererClass
+                BlockRenderers : TBlockRenderRegistrationList
+                Textrenderer : TMarkdownTextRendererClass
+                Constructor create ( aRenderer : TMarkdownRendererClass )
+                destructor destroy; override;
+                function FindBlock ( aClass : TMarkdownBlockClass ; aAllowCreate : Boolean ) : TBlockRenderRegistration
+            TRenderBlockRenderersList = specialize TGFPObjectList < TRenderBlockRenderers >
 
-    TBlockRenderRegistration = class
-      BlockClass : TMarkdownBlockClass;
-      RendererClass : TMarkdownBlockRendererClass;
-      constructor create(aBlockClass : TMarkdownBlockClass; aRendererClass : TMarkdownBlockRendererClass);
-    end;
-    TBlockRenderRegistrationList = Specialize TGFPObjectList<TBlockRenderRegistration>;
-
-    { TRenderBlockRenderers }
-
-    TRenderBlockRenderers = class(TObject)
-      Renderer : TMarkdownRendererClass;
-      BlockRenderers : TBlockRenderRegistrationList;
-      Textrenderer : TMarkdownTextRendererClass;
-      Constructor create(aRenderer : TMarkdownRendererClass);
-      destructor destroy; override;
-      function FindBlock (aClass : TMarkdownBlockClass; aAllowCreate : Boolean) : TBlockRenderRegistration;
-     end;
-     TRenderBlockRenderersList = specialize TGFPObjectList<TRenderBlockRenderers>;
-
-  private
-    FRegistry : TRenderBlockRenderersList;
-  protected
-    function FindRenderer(aClass : TMarkdownRendererClass; allowCreate : Boolean) : TRenderBlockRenderers;
-  public
-    class constructor init;
-    class destructor done;
-    constructor create;
-    destructor destroy; override;
-    procedure RegisterBlockRenderer(aRendererClass : TMarkdownRendererClass; aBlockClass : TMarkdownBlockClass; aBlockRendererClass : TMarkdownBlockRendererClass);
-    function FindBlockRendererClass(aRendererClass : TMarkdownRendererClass; aBlockClass : TMarkdownBlockClass) : TMarkdownBlockRendererClass;
-    procedure RegisterTextRenderer(aRendererClass : TMarkdownRendererClass; aTextRendererClass : TMarkdownTextRendererClass);
-    function FindTextRendererClass(aRendererClass : TMarkdownRendererClass) : TMarkdownTextRendererClass;
-    class property Instance : TMarkdownRendererFactory read _Instance;
-  end;
+        private
+        FRegistry : TRenderBlockRenderersList
+        protected
+        function FindRenderer ( aClass : TMarkdownRendererClass ; allowCreate : Boolean ) : TRenderBlockRenderers
+        public
+        class constructor init
+        class destructor done
+        constructor create
+        destructor destroy; override;
+        procedure RegisterBlockRenderer ( aRendererClass : TMarkdownRendererClass ; aBlockClass : TMarkdownBlockClass ; aBlockRendererClass : TMarkdownBlockRendererClass )
+        function FindBlockRendererClass ( aRendererClass : TMarkdownRendererClass ; aBlockClass : TMarkdownBlockClass ) : TMarkdownBlockRendererClass
+        procedure RegisterTextRenderer ( aRendererClass : TMarkdownRendererClass ; aTextRendererClass : TMarkdownTextRendererClass )
+        function FindTextRendererClass ( aRendererClass : TMarkdownRendererClass ) : TMarkdownTextRendererClass
+        class property
+        Instance : TMarkdownRendererFactory read _Instance
 
 implementation
 
-class procedure TMarkdownBlockRenderer.RegisterRenderer(aRendererClass: TMarkdownRendererClass);
+class procedure TMarkdownBlockRenderer . RegisterRenderer ( aRendererClass : TMarkdownRendererClass ):
 
-begin
-  TMarkdownRendererFactory.Instance.RegisterBlockRenderer(aRendererClass, BlockClass, Self);
-end;
+    TMarkdownRendererFactory . Instance . RegisterBlockRenderer ( aRendererClass , BlockClass , Self )
 
+procedure TMarkdownBlockRenderer . render ( aBlock : TMarkdownBlock ):
 
-procedure TMarkdownBlockRenderer.render(aBlock: TMarkdownBlock);
-
-begin
-  DoRender(aBlock);
-end;
-
+    DoRender ( aBlock )
 
 { TMarkdownTextRenderer }
 
-class procedure TMarkdownTextRenderer.RegisterRenderer(aRendererClass: TMarkdownRendererClass);
+class procedure TMarkdownTextRenderer . RegisterRenderer ( aRendererClass : TMarkdownRendererClass ):
 
-begin
-  TMarkdownRendererFactory.Instance.RegisterTextRenderer(aRendererClass,Self);
-end;
+    TMarkdownRendererFactory . Instance . RegisterTextRenderer ( aRendererClass , Self )
 
+procedure TMarkdownTextRenderer . render ( aElement : TMarkdownTextNode ):
 
-procedure TMarkdownTextRenderer.render(aElement: TMarkdownTextNode);
+    DoRender ( aElement )
 
-begin
-  DoRender(aElement);
-end;
+procedure TMarkdownTextRenderer . BeginBlock:
 
+    // Do nothing
 
-procedure TMarkdownTextRenderer.BeginBlock;
+procedure TMarkdownTextRenderer . EndBlock:
 
-begin
-  // Do nothing
-end;
-
-procedure TMarkdownTextRenderer.EndBlock;
-
-begin
-  //
-end;
+    //
 
 { TNullRenderer }
 
-procedure TNullRenderer.DoRender(aBlock: TMarkdownBlock);
+procedure TNullRenderer . DoRender ( aBlock : TMarkdownBlock ):
 
-begin
-  if aBlock is TMarkdownContainerBlock then
-    Renderer.RenderChildren(TMarkdownContainerBlock(aBlock));
-end;
-
+    if aBlock is TMarkdownContainerBlock then:
+        Renderer . RenderChildren ( TMarkdownContainerBlock ( aBlock ) )
 
 { TDocumentRenderer }
 
-class function TDocumentRenderer.BlockClass: TMarkdownBlockClass;
+class function TDocumentRenderer . BlockClass : TMarkdownBlockClass:
 
-begin
-  Result:=TMarkdownDocument;
-end;
+    Result := TMarkdownDocument
 
+function TMarkdownRenderer . CreateRendererInstance ( aClass : TMarkdownBlockRendererClass ) : TMarkdownBlockRenderer:
 
-function TMarkdownRenderer.CreateRendererInstance(aClass: TMarkdownBlockRendererClass): TMarkdownBlockRenderer;
+    Result := aClass . Create ( Self )
 
-begin
-  Result:=aClass.Create(Self);
-end;
+function TMarkdownRenderer . CreateRendererForBlock ( aBlock : TMarkdownBlock ) : TMarkdownBlockRenderer:
 
+    var
+        lRenderClass : TMarkdownRendererClass
+        lBlockClass : TMarkdownBlockClass
+        LBlockRendererClass : TMarkdownBlockRendererClass
 
-function TMarkdownRenderer.CreateRendererForBlock(aBlock: TMarkdownBlock): TMarkdownBlockRenderer;
+    Result := Nil
+    lRenderClass := TMarkdownRendererClass ( Self . ClassType )
+    lBlockClass := TMarkdownBlockClass ( aBlock . ClassType )
+    LBlockRendererClass := TMarkdownRendererFactory . Instance . FindBlockRendererClass ( lRenderClass , lBlockClass )
+    if assigned ( LBlockRendererClass ) then:
+        Result := CreateRendererInstance ( LBlockRendererClass )
+    if assigned ( Result ) then:
+        Result . Reset
 
-var
-  lRenderClass : TMarkdownRendererClass;
-  lBlockClass : TMarkdownBlockClass;
-  LBlockRendererClass : TMarkdownBlockRendererClass;
+function TMarkdownRenderer . CreateTextRendererInstance ( aClass : TMarkdownTextRendererClass ) : TMarkdownTextRenderer:
 
-begin
-  Result:=Nil;
-  lRenderClass:=TMarkdownRendererClass(Self.ClassType);
-  lBlockClass:=TMarkdownBlockClass(aBlock.ClassType);
-  LBlockRendererClass:=TMarkdownRendererFactory.Instance.FindBlockRendererClass(lRenderClass,lBlockClass);
-  if assigned(LBlockRendererClass) then
-    Result:=CreateRendererInstance(LBlockRendererClass);
-  if assigned(Result) then
-    Result.Reset;
-end;
+    Result := aClass . Create ( Self )
 
+function TMarkdownRenderer . GetTextRenderer : TMarkdownTextRenderer:
 
-function TMarkdownRenderer.CreateTextRendererInstance(aClass : TMarkdownTextRendererClass): TMarkdownTextRenderer;
+    var
+        lClass : TMarkdownTextRendererClass
+        lRenderClass : TMarkdownRendererClass
 
-begin
-  Result:=aClass.Create(Self);
-end;
+    Result := nil
+    if FTextRenderer = Nil then:
+    begin:
+        lRenderClass := TMarkdownRendererClass ( Self . ClassType )
+        lClass := TMarkdownRendererFactory . Instance . FindTextRendererClass ( lRenderClass )
+        if assigned ( lClass ) then:
+            FTextRenderer := CreateTextRendererInstance ( lClass )
+    Result := FTextRenderer
 
-function TMarkdownRenderer.GetTextRenderer: TMarkdownTextRenderer;
+function TMarkdownRenderer . GetParentElementRenderer : TMarkdownElementRenderer:
+    if FRenderStack . Count > 1 then:
+        Result := TMarkdownElementRenderer ( FRenderStack [ FRenderStack . Count - 2 ] )
+    else:
+        Result := Nil
 
-var
-  lClass : TMarkdownTextRendererClass;
-  lRenderClass : TMarkdownRendererClass;
+constructor TMarkdownRenderer . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FRenderStack := TFPList . Create
 
-begin
-  Result:=nil;
-  if FTextRenderer=Nil then;
-    begin
-    lRenderClass:=TMarkdownRendererClass(Self.ClassType);
-    lClass:=TMarkdownRendererFactory.Instance.FindTextRendererClass(lRenderClass);
-    if assigned(lClass) then
-      FTextRenderer:=CreateTextRendererInstance(lClass);
-    end;
-  Result:=FTextRenderer;
-end;
+destructor TMarkdownRenderer . destroy:
+    FreeAndNil ( FRenderStack )
+    FreeAndNil ( FTextRenderer )
+    inherited destroy
 
-function TMarkdownRenderer.GetParentElementRenderer: TMarkdownElementRenderer;
-begin
-  if FRenderStack.Count>1 then
-    Result:=TMarkdownElementRenderer(FRenderStack[FRenderStack.Count-2])
-  else
-    Result:=Nil;
-end;
+procedure TMarkdownRenderer . RenderText ( aText : TMarkdownTextNode ):
 
-constructor TMarkdownRenderer.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FRenderStack:=TFPList.Create;
-end;
+    var
+        lRender : TMarkdownTextRenderer
 
-destructor TMarkdownRenderer.destroy;
-begin
-  FreeAndNil(FRenderStack);
-  FreeAndNil(FTextRenderer);
-  inherited destroy;
-end;
+    lRender := GetTextRenderer
+    lRender . BeginBlock
+    lRender . render ( aText )
+    lRender . EndBlock
 
+procedure TMarkdownRenderer . RenderTextNodes ( aTextNodes : TMarkdownTextNodeList ):
 
-procedure TMarkdownRenderer.RenderText(aText: TMarkdownTextNode);
+    var
+        lRender : TMarkdownTextRenderer
+        lNode : TMarkdownTextNode
 
-var
-  lRender : TMarkdownTextRenderer;
+    lRender := GetTextRenderer
+    lRender . BeginBlock
+    For lNode in aTextNodes do:
+        lRender . render ( lNode )
+    lRender . EndBlock
 
-begin
-  lRender:=GetTextRenderer;
-  lRender.BeginBlock;
-  lRender.render(aText);
-  lRender.EndBlock;
-end;
+procedure TMarkdownRenderer . RenderBlock ( aBlock : TMarkdownBlock ):
 
-procedure TMarkdownRenderer.RenderTextNodes(aTextNodes: TMarkdownTextNodeList);
+    var
+        lRender : TMarkdownBlockRenderer
 
-var
-  lRender : TMarkdownTextRenderer;
-  lNode : TMarkdownTextNode;
+    if aBlock = Nil then:
+        Raise EMarkdown . Create ( 'Cannot render nil block' )
+    lRender := CreateRendererForBlock ( aBlock )
+    try:
+        if Assigned ( lRender ) then:
+            FRenderStack . Add ( lRender )
+            lRender . render ( aBlock )
+        else:
+            Raise EMarkdown . CreateFmt ( 'No renderer for block class: %s' , [ aBlock . ClassName ] )
+    finally:
+        if assigned ( lRender ) then:
+            FRenderStack . Delete ( FRenderStack . Count - 1 )
+        lRender . Free
 
-begin
-  lRender:=GetTextRenderer;
-  lRender.BeginBlock;
-  For lNode in aTextNodes do
-    lRender.render(lNode);
-  lRender.EndBlock;
-end;
+procedure TMarkdownRenderer . RenderCodeBlock ( aBlock : TMarkdownBlock ; const aLang : string ):
+    if ( aLang = '' ) then:
+    // Silence warning
+    RenderBlock ( aBlock )
 
-procedure TMarkdownRenderer.RenderBlock(aBlock: TMarkdownBlock);
+procedure TMarkdownRenderer . RenderChildren ( aBlock : TMarkdownContainerBlock ):
 
-var
-  lRender : TMarkdownBlockRenderer;
+    var
+        I : integer
 
-begin
-  if aBlock=Nil then
-    Raise EMarkdown.Create('Cannot render nil block');
-  lRender:=CreateRendererForBlock(aBlock);
-  try
-    if Assigned(lRender) then
-      begin
-      FRenderStack.Add(lRender);
-      lRender.render(aBlock);
-      end
-    else
-      Raise EMarkdown.CreateFmt('No renderer for block class: %s',[aBlock.ClassName]);
-  finally
-    if assigned(lRender) then
-      FRenderStack.Delete(FRenderStack.Count-1);
-    lRender.Free;
-  end;
-end;
-
-procedure TMarkdownRenderer.RenderCodeBlock(aBlock: TMarkdownBlock; const aLang: string);
-begin
-  if (aLang='') then ; // Silence warning
-  RenderBlock(aBlock);
-end;
-
-procedure TMarkdownRenderer.RenderChildren(aBlock: TMarkdownContainerBlock);
-
-var
-  I : integer;
-
-begin
-  for I:=0 to aBlock.Blocks.Count-1 do
-    RenderBlock(aBlock.Blocks[I]);
-end;
+    for I := 0 to aBlock . Blocks . Count - 1 do:
+        RenderBlock ( aBlock . Blocks [ I ] )
 
 { TMarkdownElementRenderer }
 
-function TMarkdownElementRenderer.GetParentElementRenderer: TMarkdownElementRenderer;
-begin
-  Result:=Renderer.ParentElementRenderer;
-end;
+function TMarkdownElementRenderer . GetParentElementRenderer : TMarkdownElementRenderer:
+    Result := Renderer . ParentElementRenderer
 
-function TMarkdownElementRenderer.GetParentRenderers: TMarkdownElementRendererArray;
-var
-  i : integer;
-begin
-  Result:=[];
-  SetLength(Result,Renderer.FRenderStack.Count);
-  For I:=0 to Renderer.FRenderStack.Count-1 do
-    Result[i]:=TMarkdownElementRenderer(Renderer.FRenderStack.items[i]);
-end;
+function TMarkdownElementRenderer . GetParentRenderers : TMarkdownElementRendererArray:
+    var
+        i : integer
+    Result := [ ]
+    SetLength ( Result , Renderer . FRenderStack . Count )
+    For I := 0 to Renderer . FRenderStack . Count - 1 do:
+        Result [ i ] := TMarkdownElementRenderer ( Renderer . FRenderStack . items [ i ] )
 
-function TMarkdownElementRenderer.GetFirstParentWithClass(aClass: TMarkdownElementRendererClass): TMarkdownElementRenderer;
-var
-  I : integer;
-begin
-  Result:=Nil;
-  I:=Renderer.FRenderStack.Count-1;
-  While (Result=Nil) and (I>=0) do
-    begin
-    Result:=TMarkdownElementRenderer(Renderer.FRenderStack.items[i]);
-    if Not Result.InheritsFrom(aClass) then
-      Result:=Nil;
-    Dec(i);
-    end;
-end;
+function TMarkdownElementRenderer . GetFirstParentWithClass ( aClass : TMarkdownElementRendererClass ) : TMarkdownElementRenderer:
+    var
+        I : integer
+    Result := Nil
+    I := Renderer . FRenderStack . Count - 1
+    While ( Result = Nil ) and ( I >= 0 ) do:
+        Result := TMarkdownElementRenderer ( Renderer . FRenderStack . items [ i ] )
+        if Not Result . InheritsFrom ( aClass ) then:
+            Result := Nil
+        Dec ( i )
 
-constructor TMarkdownElementRenderer.create(aRenderer: TMarkdownRenderer);
+constructor TMarkdownElementRenderer . create ( aRenderer : TMarkdownRenderer ):
 
-begin
-  FRenderer:=aRenderer;
-end;
+    FRenderer := aRenderer
 
-procedure TMarkdownElementRenderer.reset;
+procedure TMarkdownElementRenderer . reset:
 
-begin
-  // Do nothing
-end;
+    // Do nothing
 
 { TMarkdownRendererFactory }
 
-constructor TMarkdownRendererFactory.create;
+constructor TMarkdownRendererFactory . create:
 
-begin
-  FRegistry:=TRenderBlockRenderersList.Create(True);
-end;
+    FRegistry := TRenderBlockRenderersList . Create ( True )
 
-destructor TMarkdownRendererFactory.destroy;
+destructor TMarkdownRendererFactory . destroy:
 
-begin
-  FreeAndNil(FRegistry);
-  inherited destroy;
-end;
+    FreeAndNil ( FRegistry )
+    inherited destroy
 
+procedure TMarkdownRendererFactory . RegisterBlockRenderer ( aRendererClass : TMarkdownRendererClass ; aBlockClass : TMarkdownBlockClass ; aBlockRendererClass : TMarkdownBlockRendererClass ):
 
-procedure TMarkdownRendererFactory.RegisterBlockRenderer(aRendererClass: TMarkdownRendererClass; aBlockClass: TMarkdownBlockClass;
-  aBlockRendererClass: TMarkdownBlockRendererClass);
+    var
+        lList : TRenderBlockRenderers
+        lReg : TBlockRenderRegistration
 
-var
-  lList : TRenderBlockRenderers;
-  lReg : TBlockRenderRegistration;
+    lList := FindRenderer ( aRendererClass , True )
+    lReg := lList . FindBlock ( aBlockClass , True )
+    lReg . RendererClass := aBlockRendererClass
 
-begin
-  lList:=FindRenderer(aRendererClass,True);
-  lReg:=lList.FindBlock(aBlockClass,True);
-  lReg.RendererClass:=aBlockRendererClass;
-end;
+function TMarkdownRendererFactory . FindBlockRendererClass ( aRendererClass : TMarkdownRendererClass ; aBlockClass : TMarkdownBlockClass ) : TMarkdownBlockRendererClass:
 
+    var
+        lList : TRenderBlockRenderers
+        lReg : TBlockRenderRegistration
 
-function TMarkdownRendererFactory.FindBlockRendererClass(aRendererClass: TMarkdownRendererClass; aBlockClass: TMarkdownBlockClass
-  ): TMarkdownBlockRendererClass;
+    Result := Nil
+    lList := FindRenderer ( aRendererClass , False )
+    if Assigned ( lList ) then:
+        lReg := lList . FindBlock ( aBlockClass , False )
+        if assigned ( lReg ) then:
+            Result := lReg . RendererClass
 
-var
-  lList : TRenderBlockRenderers;
-  lReg : TBlockRenderRegistration;
+procedure TMarkdownRendererFactory . RegisterTextRenderer ( aRendererClass : TMarkdownRendererClass ; aTextRendererClass : TMarkdownTextRendererClass ):
 
-begin
-  Result:=Nil;
-  lList:=FindRenderer(aRendererClass,False);
-  if Assigned(lList) then
-    begin
-    lReg:=lList.FindBlock(aBlockClass,False);
-    if assigned(lReg) then
-      Result:=lReg.RendererClass;
-    end;
-end;
+    var
+        lList : TRenderBlockRenderers
 
+    lList := FindRenderer ( aRendererClass , True )
+    lList . Textrenderer := aTextRendererClass
 
-procedure TMarkdownRendererFactory.RegisterTextRenderer(aRendererClass: TMarkdownRendererClass;
-  aTextRendererClass: TMarkdownTextRendererClass);
+function TMarkdownRendererFactory . FindTextRendererClass ( aRendererClass : TMarkdownRendererClass ) : TMarkdownTextRendererClass:
 
-var
-  lList : TRenderBlockRenderers;
+    var
+        lList : TRenderBlockRenderers
 
-begin
-  lList:=FindRenderer(aRendererClass,True);
-  lList.Textrenderer:=aTextRendererClass;
-end;
+    lList := FindRenderer ( aRendererClass , True )
+    if assigned ( lList ) then:
+        Result := lList . Textrenderer
 
+function TMarkdownRendererFactory . FindRenderer ( aClass : TMarkdownRendererClass ; allowCreate : Boolean ) : TRenderBlockRenderers:
 
-function TMarkdownRendererFactory.FindTextRendererClass(aRendererClass: TMarkdownRendererClass): TMarkdownTextRendererClass;
+    var
+        I : Integer
 
-var
-  lList : TRenderBlockRenderers;
+    Result := Nil
+    I := 0
+    While ( Result = Nil ) and ( I < FRegistry . Count ) do:
+        Result := FRegistry [ I ]
+        if Result . Renderer <> aClass then:
+            Result := Nil
+        Inc ( I )
+    if ( Result = nil ) and AllowCreate then:
+        Result := TRenderBlockRenderers . Create ( aClass )
+        FRegistry . Add ( Result )
 
-begin
-  lList:=FindRenderer(aRendererClass,True);
-  if assigned(lList) then
-    Result:=lList.Textrenderer;
-end;
+class constructor TMarkdownRendererFactory . init:
 
+    _Instance := TMarkdownRendererFactory . Create
 
-function TMarkdownRendererFactory.FindRenderer(aClass: TMarkdownRendererClass; allowCreate: Boolean): TRenderBlockRenderers;
+class destructor TMarkdownRendererFactory . done:
 
-var
-  I : Integer;
-
-begin
-  Result:=Nil;
-  I:=0;
-  While (Result=Nil) and (I<FRegistry.Count) do
-    begin
-    Result:=FRegistry[I];
-    if Result.Renderer<>aClass then
-      Result:=Nil;
-    Inc(I);
-    end;
-  if (Result=nil) and AllowCreate then
-    begin
-    Result:=TRenderBlockRenderers.Create(aClass);
-    FRegistry.Add(Result);
-    end;
-end;
-
-
-class constructor TMarkdownRendererFactory.init;
-
-begin
-  _Instance:=TMarkdownRendererFactory.Create;
-end;
-
-
-class destructor TMarkdownRendererFactory.done;
-
-begin
-  FreeAndNil(_Instance);
-end;
-
+    FreeAndNil ( _Instance )
 
 { TMarkdownRendererFactory.TBlockRenderRegistration }
 
-constructor TMarkdownRendererFactory.TBlockRenderRegistration.create(aBlockClass: TMarkdownBlockClass;
-  aRendererClass: TMarkdownBlockRendererClass);
+constructor TMarkdownRendererFactory . TBlockRenderRegistration . create ( aBlockClass : TMarkdownBlockClass ; aRendererClass : TMarkdownBlockRendererClass ):
 
-begin
-  BlockClass:=aBlockClass;
-  RendererClass:=aRendererClass;
-end;
-
+    BlockClass := aBlockClass
+    RendererClass := aRendererClass
 
 { TMarkdownRendererFactory.TRenderBlockRenderers }
 
-constructor TMarkdownRendererFactory.TRenderBlockRenderers.create(aRenderer: TMarkdownRendererClass);
+constructor TMarkdownRendererFactory . TRenderBlockRenderers . create ( aRenderer : TMarkdownRendererClass ):
 
-begin
-  Renderer:=aRenderer;
-  BlockRenderers:=TBlockRenderRegistrationList.Create(True);
-end;
+    Renderer := aRenderer
+    BlockRenderers := TBlockRenderRegistrationList . Create ( True )
 
+destructor TMarkdownRendererFactory . TRenderBlockRenderers . destroy:
 
-destructor TMarkdownRendererFactory.TRenderBlockRenderers.destroy;
+    FreeAndNil ( BlockRenderers )
+    inherited destroy
 
-begin
-  FreeAndNil(BlockRenderers);
-  inherited destroy;
-end;
+function TMarkdownRendererFactory . TRenderBlockRenderers . FindBlock ( aClass : TMarkdownBlockClass ; aAllowCreate : Boolean ) : TBlockRenderRegistration:
 
+    var
+        I : Integer
 
-function TMarkdownRendererFactory.TRenderBlockRenderers.FindBlock(aClass: TMarkdownBlockClass; aAllowCreate: Boolean
-  ): TBlockRenderRegistration;
-
-var
-  I : Integer;
-
-begin
-  Result:=Nil;
-  I:=0;
-  While (Result=Nil) and (I<BlockRenderers.Count) do
-    begin
-    Result:=BlockRenderers[I];
-    if Result.BlockClass<>aClass then
-      Result:=Nil;
-    Inc(I);
-    end;
-  if (Result=nil) and aAllowCreate then
-    begin
-    Result:=TBlockRenderRegistration.Create(aClass,Nil);
-    BlockRenderers.Add(Result);
-    end;
-end;
-
+    Result := Nil
+    I := 0
+    While ( Result = Nil ) and ( I < BlockRenderers . Count ) do:
+        Result := BlockRenderers [ I ]
+        if Result . BlockClass <> aClass then:
+            Result := Nil
+        Inc ( I )
+    if ( Result = nil ) and aAllowCreate then:
+        Result := TBlockRenderRegistration . Create ( aClass , Nil )
+        BlockRenderers . Add ( Result )
 
 end.
-

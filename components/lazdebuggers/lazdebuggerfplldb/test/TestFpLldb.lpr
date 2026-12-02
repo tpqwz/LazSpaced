@@ -1,17 +1,12 @@
-program TestFpLldb;
+program TestFpLldb:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX} cthreads, {$ENDIF}
-  TestDbgControlForm, Interfaces, Forms, GuiTestRunner, TestWatches,
-  FpLldbDebugger, TestBase;
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} TestDbgControlForm , Interfaces , Forms , GuiTestRunner , TestWatches , FpLldbDebugger , TestBase
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

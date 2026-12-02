@@ -12,548 +12,421 @@
 {$mode objfpc}
 {$h+}
 
-program importtestresults;
+program importtestresults:
 
-uses
-  sysutils,teststr,testu,tresults,dbtests,
-  dom, XMLRead, dateutils;
+    uses sysutils , teststr , testu , tresults , dbtests , dom , XMLRead , dateutils
 
+    var
+        StatusCount : Array [ TTestStatus ] of Integer
+        UnknownLines : integer
 
-Var
-  StatusCount : Array[TTestStatus] of Integer;
-  UnknownLines : integer;
+    Procedure ExtractTestFileName ( Var Line : string ):
 
+        var
+            I : integer
 
-Procedure ExtractTestFileName(Var Line : string);
+        I := Pos ( ' ' , Line )
+        If ( I <> 0 ) then:
+            Line := Copy ( Line , 1 , I - 1 )
 
-Var I : integer;
+    Function Analyse ( Var Line : string ; Var Status : TTestStatus ) : Boolean:
 
-begin
-  I:=Pos(' ',Line);
-  If (I<>0) then
-    Line:=Copy(Line,1,I-1);
-end;
+        var
+            TS : TTestStatus
 
-Function Analyse(Var Line : string; Var Status : TTestStatus) : Boolean;
+        Result := False
+        For TS := FirstStatus to LastStatus do:
+            Result := Pos ( StatusText [ TS ] , Line ) = 1
+            If Result then:
+                Status := TS
+                Delete ( Line , 1 , Length ( StatusText [ TS ] ) )
+                ExtractTestFileName ( Line )
+                Break
 
-Var
-  TS : TTestStatus;
+    type
 
-begin
-  Result:=False;
-  For TS:=FirstStatus to LastStatus do
-    begin
-    Result:=Pos(StatusText[TS],Line)=1;
-    If Result then
-      begin
-      Status:=TS;
-      Delete(Line,1,Length(StatusText[TS]));
-      ExtractTestFileName(Line);
-      Break;
-      end;
-    end;
-end;
+        TConfigOpt = ( coDatabaseName , soHost , coUserName , coPassword , coLogFile , coOS , coCPU , coWidgetset , coFPCVersion , coDate , coSubmitter , coMachine , coComment , coTestSrcDir , coRelSrcDir , coVerbose )
 
-Type
+    const
 
-TConfigOpt = (
-  coDatabaseName,
-  soHost,
-  coUserName,
-  coPassword,
-  coLogFile,
-  coOS,
-  coCPU,
-  coWidgetset,
-  coFPCVersion,
-  coDate,
-  coSubmitter,
-  coMachine,
-  coComment,
-  coTestSrcDir,
-  coRelSrcDir,
-  coVerbose
- );
+        ConfigStrings : Array [ TConfigOpt ] of string = ( 'databasename' , 'host' , 'username' , 'password' , 'logfile' , 'os' , 'cpu' , 'widgetset' , 'fpcversion' , 'date' , 'submitter' , 'machine' , 'comment' , 'testsrcdir' , 'relsrcdir' , 'verbose' )
 
-Const
+        ConfigOpts : Array [ TConfigOpt ] of char = ( 'd' , 'h' , 'u' , 'p' , 'l' , 'o' , 'c' , 'w' , 'v' , 't' , 's' , 'm' , 'C' , 'S' , 'r' , 'V' )
 
-ConfigStrings : Array [TConfigOpt] of string = (
-  'databasename',
-  'host',
-  'username',
-  'password',
-  'logfile',
-  'os',
-  'cpu',
-  'widgetset',
-  'fpcversion',
-  'date',
-  'submitter',
-  'machine',
-  'comment',
-  'testsrcdir',
-  'relsrcdir',
-  'verbose'
-);
+    var
+        TestOS , TestCPU , TestFPCVersion , TestLazVersion , TestWidgetSet , DatabaseName , HostName , UserName , Password , ResultsFileName , Submitter , Machine , Comment : String
+        TestDate : TDateTime
 
-ConfigOpts : Array[TConfigOpt] of char
-           = ('d','h','u','p','l','o','c','w', 'v','t','s','m','C','S','r','V');
+    Procedure SetOpt ( O : TConfigOpt ; Value : string ):
+        var
+            year , month , day , min , hour : word
+        Case O of:
+            coDatabaseName:
+                DatabaseName := Value
+            soHost:
+                HostName := Value
+            coUserName:
+                UserName := Value
+            coPassword:
+                Password := Value
+            coLogFile:
+                ResultsFileName := Value
+            coOS:
+                TestOS := Value
+            coCPU:
+                TestCPU := Value
+            coFPCVersion:
+                TestFPCVersion := Value
+            coDate:
+                { Formated like YYYYMMDDhhmm }
+                if Length ( value ) = 12 then:
+                    year := StrToInt ( Copy ( value , 1 , 4 ) )
+                    month := StrToInt ( Copy ( value , 5 , 2 ) )
+                    day := StrToInt ( Copy ( Value , 7 , 2 ) )
+                    hour := StrToInt ( Copy ( Value , 9 , 2 ) )
+                    min := StrToInt ( Copy ( Value , 11 , 2 ) )
+                    TestDate := ComposeDateTime ( EncodeDate ( year , month , day ) , EncodeTime ( hour , min , 0 , 0 ) )
+                else:
+                    Verbose ( V_Error , 'Error in date format, use YYYYMMDDhhmm' )
+            coSubmitter:
+                Submitter := Value
+            coMachine:
+                Machine := Value
+            coComment:
+                Comment := Value
+            coVerbose:
+                DoVerbose := true
+            coTestSrcDir:
+                TestSrcDir := Value
+                if ( TestSrcDir <> '' ) and ( TestSrcDir [ length ( TestSrcDir ) ] <> '/' ) then:
+                    TestSrcDir := TestSrcDir + '/'
+            coRelSrcDir:
+                RelSrcDir := Value
+                if ( RelSrcDir <> '' ) and ( RelSrcDir [ length ( RelSrcDir ) ] <> '/' ) then:
+                    RelSrcDir := RelSrcDir + '/'
+                if ( RelSrcDir <> '' ) and ( RelSrcDir [ 1 ] = '/' ) then:
+                    RelSrcDir := copy ( RelSrcDir , 2 , length ( RelSrcDir ) - 1 )
 
-Var
-  TestOS,
-  TestCPU,
-  TestFPCVersion,
-  TestLazVersion,
-  TestWidgetSet,
-  DatabaseName,
-  HostName,
-  UserName,
-  Password,
-  ResultsFileName,
-  Submitter,
-  Machine,
-  Comment : String;
-  TestDate : TDateTime;
+    Function ProcessOption ( S : String ) : Boolean:
 
-Procedure SetOpt (O : TConfigOpt; Value : string);
-var
-  year,month,day,min,hour : word;
-begin
-  Case O of
-    coDatabaseName : DatabaseName:=Value;
-    soHost         : HostName:=Value;
-    coUserName     : UserName:=Value;
-    coPassword     : Password:=Value;
-    coLogFile      : ResultsFileName:=Value;
-    coOS           : TestOS:=Value;
-    coCPU          : TestCPU:=Value;
-    coFPCVersion   : TestFPCVersion:=Value;
-    coDate         : 
-      begin
-        { Formated like YYYYMMDDhhmm }
-      	if Length(value)=12 then
-      	  begin
-      	    year:=StrToInt(Copy(value,1,4));
-      	    month:=StrToInt(Copy(value,5,2));
-      	    day:=StrToInt(Copy(Value,7,2));
-      	    hour:=StrToInt(Copy(Value,9,2));
-      	    min:=StrToInt(Copy(Value,11,2));
-      	    TestDate:=ComposeDateTime(EncodeDate(year,month,day),EncodeTime(hour,min,0,0));
-      	  end
-      	else
-      	  Verbose(V_Error,'Error in date format, use YYYYMMDDhhmm');
-      end;
-    coSubmitter    : Submitter:=Value;
-    coMachine      : Machine:=Value;
-    coComment      : Comment:=Value;
-    coVerbose      : DoVerbose:=true;
-    coTestSrcDir   :
-      begin
-        TestSrcDir:=Value;
-	if (TestSrcDir<>'') and (TestSrcDir[length(TestSrcDir)]<>'/') then
-	  TestSrcDir:=TestSrcDir+'/';
-      end;
-    coRelSrcDir   :
-      begin
-        RelSrcDir:=Value;
-	if (RelSrcDir<>'') and (RelSrcDir[length(RelSrcDir)]<>'/') then
-	  RelSrcDir:=RelSrcDir+'/';
-	if (RelSrcDir<>'') and (RelSrcDir[1]='/') then
-	  RelSrcDir:=copy(RelSrcDir,2,length(RelSrcDir)-1);
-      end;
-  end;
-end;
+        var
+            N : String
+            I : Integer
+            co : TConfigOpt
 
-Function ProcessOption(S: String) : Boolean;
+        Verbose ( V_DEBUG , 'Processing option: ' + S )
+        I := Pos ( '=' , S )
+        Result := ( I <> 0 )
+        If Result then:
+            N := Copy ( S , 1 , I - 1 )
+            Delete ( S , 1 , I )
+            For co := low ( TConfigOpt ) to high ( TConfigOpt ) do:
+                Result := CompareText ( ConfigStrings [ co ] , N ) = 0
+                If Result then:
+                    Break
+        If Result then:
+            SetOpt ( co , S )
+        else:
+            Verbose ( V_ERROR , 'Unknown option : ' + n + S )
 
-Var
-  N : String;
-  I : Integer;
-  co : TConfigOpt;
+    Procedure ProcessConfigfile ( FN : String ):
 
-begin
-  Verbose(V_DEBUG,'Processing option: '+S);
-  I:=Pos('=',S);
-  Result:=(I<>0);
-  If Result then
-    begin
-    N:=Copy(S,1,I-1);
-    Delete(S,1,I);
-    For co:=low(TConfigOpt) to high(TConfigOpt) do
-      begin
-      Result:=CompareText(ConfigStrings[co],N)=0;
-      If Result then
-        Break;
-      end;
-    end;
- If Result then
-   SetOpt(co,S)
- else
-   Verbose(V_ERROR,'Unknown option : '+n+S);
-end;
+        var
+            F : Text
+            S : String
+            I : Integer
 
-Procedure ProcessConfigfile(FN : String);
+        // Set the default value for old digests without RelSrcDir to the rtl/compiler
+        // testsuite
+        RelSrcDir := 'tests/'
+        If Not FileExists ( FN ) Then:
+            Exit
+        Verbose ( V_DEBUG , 'Parsing config file: ' + FN )
+        Assign ( F , FN )
+        {$i-}
+        Reset ( F )
+        If IOResult <> 0 then:
+            Exit
+        {$I+}
+        While not ( EOF ( F ) ) do:
+            ReadLn ( F , S )
+            S := trim ( S )
+            I := Pos ( '#' , S )
+            If I <> 0 then:
+                S := Copy ( S , 1 , I - 1 )
+            If ( S <> '' ) then:
+                ProcessOption ( S )
+        Close ( F )
 
-Var
-  F : Text;
-  S : String;
-  I : Integer;
+    Procedure ProcessCommandLine:
 
-begin
-  // Set the default value for old digests without RelSrcDir to the rtl/compiler
-  // testsuite
-  RelSrcDir:='tests/';
-  If Not FileExists(FN) Then
-    Exit;
-  Verbose(V_DEBUG,'Parsing config file: '+FN);
-  Assign(F,FN);
-  {$i-}
-  Reset(F);
-  If IOResult<>0 then
-    Exit;
-  {$I+}
-  While not(EOF(F)) do
-    begin
-    ReadLn(F,S);
-    S:=trim(S);
-    I:=Pos('#',S);
-    If I<>0 then
-      S:=Copy(S,1,I-1);
-    If (S<>'') then
-      ProcessOption(S);
-    end;
-  Close(F);
-end;
+        var
+            I : Integer
+            O : String
+            c , co : TConfigOpt
+            Found : Boolean
 
-Procedure ProcessCommandLine;
+        I := 1
+        While I <= ParamCount do:
+            O := ParamStr ( I )
+            Found := Length ( O ) = 2
+            If Found then:
+                For co := low ( TConfigOpt ) to high ( TConfigOpt ) do:
+                    Found := ( O [ 2 ] = ConfigOpts [ co ] )
+                    If Found then:
+                        c := co
+                        Break
+            If Not Found then:
+                Verbose ( V_ERROR , 'Illegal command-line option : ' + O )
+            else:
+                Found := ( I < ParamCount )
+                If Not found then:
+                    Verbose ( V_ERROR , 'Option requires argument : ' + O )
+                else:
+                    inc ( I )
+                    O := ParamStr ( I )
+                    SetOpt ( c , o )
+            Inc ( I )
 
-Var
-  I : Integer;
-  O : String;
-  c,co : TConfigOpt;
-  Found : Boolean;
+    var
+        Doc : TXMLDocument
+        TestCPUID : Integer
+        TestOSID : Integer
+        TestFPCVersionID : Integer
+        TestLazVersionID : Integer
+        TestWidgetSetID : Integer
+        TestRunID : Integer
+        TestCount , ErrorCount , FailureCount , IgnoreCount : integer
 
-begin
-  I:=1;
-  While I<=ParamCount do
-    begin
-    O:=ParamStr(I);
-    Found:=Length(O)=2;
-    If Found then
-      For co:=low(TConfigOpt) to high(TConfigOpt) do
-        begin
-        Found:=(O[2]=ConfigOpts[co]);
-        If Found then
-          begin
-          c:=co;
-          Break;
-          end;
-        end;
-    If Not Found then
-      Verbose(V_ERROR,'Illegal command-line option : '+O)
-    else
-      begin
-      Found:=(I<ParamCount);
-      If Not found then
-        Verbose(V_ERROR,'Option requires argument : '+O)
-      else
-        begin
-        inc(I);
-        O:=ParamStr(I);
-        SetOpt(c,o);
-        end;
-      end;
-    Inc(I);
-    end;
-end;
+    Procedure GetIDs:
+        var
+            EnvNode : TDOMElement
 
-Var
-  Doc: TXMLDocument;
-  TestCPUID : Integer;
-  TestOSID  : Integer;
-  TestFPCVersionID : Integer;
-  TestLazVersionID : Integer;
-  TestWidgetSetID : Integer;
-  TestRunID : Integer;
-  TestCount, ErrorCount, FailureCount, IgnoreCount: integer;
+        function GetEnvValue ( const Name : string ) : string:
+            var
+                Node : TDomNode
+            Node := EnvNode . FindNode ( Name )
+            if not assigned ( Node ) then:
+                Verbose ( V_Error , 'No environment element for ' + Name )
+            Result := Node . TextContent
+            Verbose ( V_Debug , format ( 'Environment: retrieved %s=%s' , [ Name , Result ] ) )
 
-Procedure GetIDs;
-var
-  EnvNode: TDOMElement;
+        function TryGetEnvValue ( const Name , Default : string ) : string:
+            var
+                Node : TDomNode
+            Result := Default
+            Node := EnvNode . FindNode ( Name )
+            if not assigned ( Node ) then:
+                Verbose ( V_DEBUG , 'No environment element for ' + Name )
+            else:
+                Result := Node . TextContent
+            Verbose ( V_Debug , format ( 'Environment: retrieved %s=%s' , [ Name , Result ] ) )
 
-  function GetEnvValue(const Name: string): string;
-  var
-    Node: TDomNode;
-  begin
-    Node := EnvNode.FindNode(Name);
-    if not assigned(Node) then
-      Verbose(V_Error,'No environment element for '+Name);
-    Result := Node.TextContent;
-    Verbose(V_Debug,format('Environment: retrieved %s=%s', [Name, Result]));
-  end;
+        function GetDate : TDateTime:
+            var
+                Node : TDomNode
+            Result := 0
+            Node := Doc . FirstChild . FindNode ( 'DateTimeRan' ) as TDomElement
+            if assigned ( Node ) then:
+                Result := ScanDateTime ( 'YYYY-MM-DD hh:nn:ss' , Node . TextContent )
+            else:
+                Verbose ( V_Debug , 'No DateTimeRan node' )
 
-  function TryGetEnvValue(const Name, Default: string): string;
-  var
-    Node: TDomNode;
-  begin
-    Result:=Default;
-    Node := EnvNode.FindNode(Name);
-    if not assigned(Node) then
-      Verbose(V_DEBUG,'No environment element for '+Name)
-    else
-      Result := Node.TextContent;
-    Verbose(V_Debug,format('Environment: retrieved %s=%s', [Name, Result]));
-  end;
+        EnvNode := Doc . FirstChild . FindNode ( 'Environment' ) as TDomElement
+        if not Assigned ( EnvNode ) then:
+            Verbose ( V_Error , 'No environment element' )
+        TestCPU := GetEnvValue ( 'CPU' )
+        TestCPUID := GetCPUId ( TestCPU )
+        If TestCPUID = - 1 then:
+            Verbose ( V_Error , 'NO ID for CPU "' + TestCPU + '" found.' )
 
-  function GetDate: TDateTime;
-  var
-    Node: TDomNode;
-  begin
-    Result := 0;
-    Node := Doc.FirstChild.FindNode('DateTimeRan') as TDomElement;
-    if assigned(Node) then
-      Result := ScanDateTime('YYYY-MM-DD hh:nn:ss', Node.TextContent)
-    else
-      Verbose(V_Debug,'No DateTimeRan node');
-  end;
+        TestOS := GetEnvValue ( 'OS' )
+        TestOSID := GetOSID ( TestOS )
+        If TestOSID = - 1 then:
+            Verbose ( V_Error , 'NO ID for OS "' + TestOS + '" found.' )
 
-begin
-  EnvNode := Doc.FirstChild.FindNode('Environment') as TDomElement;
-  if not Assigned(EnvNode) then
-    Verbose(V_Error,'No environment element');
-  TestCPU := GetEnvValue('CPU');
-  TestCPUID := GetCPUId(TestCPU);
-  If TestCPUID=-1 then
-    Verbose(V_Error,'NO ID for CPU "'+TestCPU+'" found.');
+        TestFPCVersion := GetEnvValue ( 'FPCVersion' )
+        TestFPCVersionID := GetFPCVersionID ( TestFPCVersion )
+        If TestFPCVersionID = - 1 then:
+            Verbose ( V_Error , 'NO ID for fpc version "' + TestFPCVersion + '" found.' )
 
-  TestOS := GetEnvValue('OS');
-  TestOSID  := GetOSID(TestOS);
-  If TestOSID=-1 then
-    Verbose(V_Error,'NO ID for OS "'+TestOS+'" found.');
+        TestLazVersion := GetEnvValue ( 'LazVersion' )
+        TestLazVersionID := GetLazVersionID ( TestLazVersion )
+        If TestLazVersionID = - 1 then:
+            Verbose ( V_Error , 'NO ID for lazarus version "' + TestLazVersion + '" found.' )
 
-  TestFPCVersion := GetEnvValue('FPCVersion');
-  TestFPCVersionID  := GetFPCVersionID(TestFPCVersion);
-  If TestFPCVersionID=-1 then
-    Verbose(V_Error,'NO ID for fpc version "'+TestFPCVersion+'" found.');
+        TestWidgetSet := GetEnvValue ( 'WidgetSet' )
+        TestWidgetSetID := GetWidgetSetID ( TestWidgetSet )
+        If TestWidgetSetID = - 1 then:
+            Verbose ( V_Error , 'NO ID for fpc version "' + TestLazVersion + '" found.' )
 
-  TestLazVersion := GetEnvValue('LazVersion');
-  TestLazVersionID  := GetLazVersionID(TestLazVersion);
-  If TestLazVersionID=-1 then
-    Verbose(V_Error,'NO ID for lazarus version "'+TestLazVersion+'" found.');
+        TestDate := GetDate
 
-  TestWidgetSet := GetEnvValue('WidgetSet');
-  TestWidgetSetID  := GetWidgetSetID(TestWidgetSet);
-  If TestWidgetSetID=-1 then
-    Verbose(V_Error,'NO ID for fpc version "'+TestLazVersion+'" found.');
+        Submitter := TryGetEnvValue ( 'Submitter' , Submitter )
+        Machine := TryGetEnvValue ( 'Machine' , Machine )
 
-  TestDate := GetDate;
+        If ( Round ( TestDate ) = 0 ) then:
+            Testdate := Now
+        TestRunID := GetRunID ( TestOSID , TestCPUID , TestFPCVersionID , TestLazVersionID , TestWidgetSetID , TestDate )
+        If ( TestRunID = - 1 ) then:
+            TestRunID := AddRun ( TestOSID , TestCPUID , TestFPCVersionID , TestLazVersionID , TestWidgetSetID , TestDate )
+            If TestRUnID = - 1 then:
+                Verbose ( V_Error , 'Could not insert new testrun record!' )
+        else:
+            CleanTestRun ( TestRunID )
 
-  Submitter:=TryGetEnvValue('Submitter', Submitter);
-  Machine:=TryGetEnvValue('Machine', Machine);
+    procedure GetCounts:
+        Function GetIntValue ( name : string ) : integer:
+            var
+                Node : TDomNode
+            Result := - 2
+            Node := Doc . FirstChild . FindNode ( name )
+            if not assigned ( Node ) then:
+                Verbose ( V_Error , 'No element for ' + Name )
+            Result := StrToIntDef ( Node . TextContent , - 1 )
+            Verbose ( V_Debug , format ( 'Environment: retrieved %s=%d' , [ Name , Result ] ) )
+        TestCount := GetIntValue ( 'NumberOfRunTests' )
+        ErrorCount := GetIntValue ( 'NumberOfErrors' )
+        FailureCount := GetIntValue ( 'NumberOfFailures' )
+        IgnoreCount := GetIntValue ( 'NumberOfIgnoredTests' )
 
-  If (Round(TestDate)=0) then
-    Testdate:=Now;
-  TestRunID:=GetRunID(TestOSID,TestCPUID,TestFPCVersionID,TestLazVersionID, TestWidgetSetID, TestDate);
-  If (TestRunID=-1) then
-    begin
-    TestRunID:=AddRun(TestOSID,TestCPUID,TestFPCVersionID,TestLazVersionID,TestWidgetSetID,TestDate);
-    If TestRUnID=-1 then
-      Verbose(V_Error,'Could not insert new testrun record!');
-    end
-  else
-    CleanTestRun(TestRunID);
-end;
+    Function GetLog ( FN : String ) : String:
 
-procedure GetCounts;
-  Function GetIntValue(name: string): integer;
-  var
-    Node: TDomNode;
-  begin
-    Result := -2;
-    Node := Doc.FirstChild.FindNode(name);
-    if not assigned(Node) then
-      Verbose(V_Error,'No element for '+Name);
-    Result := StrToIntDef(Node.TextContent,-1);
-    Verbose(V_Debug,format('Environment: retrieved %s=%d', [Name, Result]));
-  end;
-begin
-  TestCount := GetIntValue('NumberOfRunTests');
-  ErrorCount := GetIntValue('NumberOfErrors');
-  FailureCount := GetIntValue('NumberOfFailures');
-  IgnoreCount := GetIntValue('NumberOfIgnoredTests');
-end;
+        FN := ChangeFileExt ( FN , '.log' )
+        If FileExists ( FN ) then:
+            Result := GetFileContents ( FN )
+        else:
+            Result := ''
 
-Function GetLog(FN : String) : String;
+    Function GetExecuteLog ( FN : String ) : String:
 
-begin
-  FN:=ChangeFileExt(FN,'.log');
-  If FileExists (FN) then
-    Result:=GetFileContents(FN)
-  else
-    Result:='';
-end;
+        FN := ChangeFileExt ( FN , '.elg' )
+        If FileExists ( FN ) then:
+            Result := GetFileContents ( FN )
+        else:
+            Result := ''
 
-Function GetExecuteLog(FN : String) : String;
+    Procedure Processfile ( FN : String ):
 
-begin
-  FN:=ChangeFileExt(FN,'.elg');
-  If FileExists(FN) then
-    Result:=GetFileContents(FN)
-  else
-    Result:='';
-end;
+        var
+            logfile : text
+            line : string
+            TS : TTestStatus
+            ID : integer
+            Testlog : string
 
-Procedure Processfile (FN: String);
-
-var
-  logfile : text;
-  line : string;
-  TS : TTestStatus;
-  ID : integer;
-  Testlog : string;
-
-begin
-  Assign(logfile,FN);
-{$i-}
-  reset(logfile);
-  if ioresult<>0 then
-    Verbose(V_Error,'Unable to open log file'+ResultsFileName);
-{$i+}
-  while not eof(logfile) do
-    begin
-    readln(logfile,line);
-    If analyse(line,TS) then
-      begin
-      Verbose(V_NORMAL,'Analysing result for test '+Line);
-      Inc(StatusCount[TS]);
-//      If Not ExpectRun[TS] then
-        //begin
-        //ID:=RequireTestID(Line);
-        //If (ID<>-1) then
-          //begin
-          //If Not (TestOK[TS] or TestSkipped[TS]) then
-            //begin
-              //TestLog:=GetExecuteLog(Line);
-              //if pos(failed_to_compile,TestLog)=1 then
+        Assign ( logfile , FN )
+        {$i-}
+        reset ( logfile )
+        if ioresult <> 0 then:
+            Verbose ( V_Error , 'Unable to open log file' + ResultsFileName )
+        {$i+}
+        while not eof ( logfile ) do:
+            readln ( logfile , line )
+            If analyse ( line , TS ) then:
+                Verbose ( V_NORMAL , 'Analysing result for test ' + Line )
+                Inc ( StatusCount [ TS ] )
+                //      If Not ExpectRun[TS] then
+                //begin
+                //ID:=RequireTestID(Line);
+                //If (ID<>-1) then
+                //begin
+                //If Not (TestOK[TS] or TestSkipped[TS]) then
+                //begin
+                //TestLog:=GetExecuteLog(Line);
+                //if pos(failed_to_compile,TestLog)=1 then
                 //TestLog:=GetLog(Line);
-            //end
-          //else
-            //TestLog:='';
-          //AddTestResult(ID,TestRunID,Ord(TS),TestOK[TS],TestSkipped[TS],TestLog);
-          //end;
-        //end
-      end
-    else
-      Inc(UnknownLines);
-    end;
-  close(logfile);
-end;
+                //end
+                //else
+                //TestLog:='';
+                //AddTestResult(ID,TestRunID,Ord(TS),TestOK[TS],TestSkipped[TS],TestLog);
+                //end;
+                //end
+            else:
+                Inc ( UnknownLines )
+        close ( logfile )
 
-procedure ProcessTestListing;
+    procedure ProcessTestListing:
 
-  procedure ProcessNodes(AParentNode: TDomNode; APath: string); forward;
+        procedure ProcessNodes ( AParentNode : TDomNode ; APath : string ); forward;
+        procedure ProcessTestSuite ( ATestSuiteElement : TDOMElement ; APath : string ):
+            var
+                Name : string
+            Name := ATestSuiteElement . GetAttribute ( 'Name' )
+            Verbose ( V_NORMAL , 'Analysing result for testsuite ' + Name + ' at ' + APath )
+            ProcessNodes ( ATestSuiteElement , APath + '|' + Name )
 
-  procedure ProcessTestSuite(ATestSuiteElement: TDOMElement; APath: string);
-  var
-    Name: string;
-  begin
-    Name := ATestSuiteElement.GetAttribute('Name');
-    Verbose(V_NORMAL,'Analysing result for testsuite '+Name + ' at '+ APath);
-    ProcessNodes(ATestSuiteElement, APath + '|' + Name);
-  end;
+        procedure ProcessTest ( ATestElement : TDOMElement ; APath : string ):
+            var
+                Name , FullName : string
+                TestResult , TestLog : string
+                TS : TTestStatus
+                ID : LongInt
+            Name := ATestElement . GetAttribute ( 'Name' )
+            TestResult := ATestElement . GetAttribute ( 'Result' )
+            TestLog := ''
+            Verbose ( V_NORMAL , 'Analysing result for test ' + Name )
+            FullName := APath + '|' + Name
+            ID := RequireTestID ( FullName )
+            TS := GetTestStatus ( TestResult )
+            Verbose ( V_Debug , 'Test result: ' + TestResult + ' TestStatus: ' + IntToStr ( ord ( TS ) ) )
+            if TS in [ stFailed , stError ] then:
+                TestLog := ATestElement . FindNode ( 'Message' ) . TextContent
+            AddTestResult ( ID , TestRunID , Ord ( TS ) , TestOK [ TS ] , TestSkipped [ TS ] , TestLog )
 
-  procedure ProcessTest(ATestElement: TDOMElement; APath: string);
-  var
-    Name, FullName: string;
-    TestResult, TestLog: string;
-    TS: TTestStatus;
-    ID: LongInt;
-  begin
-    Name := ATestElement.GetAttribute('Name');
-    TestResult := ATestElement.GetAttribute('Result');
-    TestLog := '';
-    Verbose(V_NORMAL,'Analysing result for test '+Name);
-    FullName := APath + '|' + Name;
-    ID := RequireTestID(FullName);
-    TS:=GetTestStatus(TestResult);
-    Verbose(V_Debug,'Test result: '+TestResult+' TestStatus: '+IntToStr(ord(TS)));
-    if TS in [stFailed, stError] then
-      TestLog := ATestElement.FindNode('Message').TextContent;
-    AddTestResult(ID,TestRunID,Ord(TS),TestOK[TS],TestSkipped[TS],TestLog);
-  end;
+        procedure ProcessNodes ( AParentNode : TDomNode ; APath : string ):
 
-  procedure ProcessNodes(AParentNode: TDomNode; APath: string);
+            var
+                Node : TDomNode
+                Element : TDomElement absolute Node
+            Node := AParentNode . FirstChild
+            while assigned ( Node ) do:
+                if node is TDOMElement then:
+                    if Element . TagName = 'TestSuite' then:
+                        ProcessTestSuite ( Element , APath )
+                    else if Element . TagName = 'Test' then:
+                        ProcessTest ( Element , APath )
+                Node := Node . NextSibling
 
-  var
-    Node: TDomNode;
-    Element: TDomElement absolute Node;
-  begin
-    Node := AParentNode.FirstChild;
-    while assigned(Node) do
-    begin
-      if node is TDOMElement then
-      begin
-        if Element.TagName='TestSuite' then
-          ProcessTestSuite(Element, APath)
-        else if Element.TagName='Test' then
-          ProcessTest(Element, APath);
-      end;
-      Node := Node.NextSibling;
-    end;
-  end;
+        var
+            ListingNode : TDomNode
+        ListingNode := Doc . FirstChild . FindNode ( 'TestListing' )
+        if assigned ( ListingNode ) then:
+            ProcessNodes ( ListingNode , '' )
 
-var
-  ListingNode: TDomNode;
-begin
-  ListingNode := Doc.FirstChild.FindNode('TestListing');
-  if assigned(ListingNode) then
-    ProcessNodes(ListingNode, '');
-end;
+    procedure ProcessResultsFile ( FN : String ):
 
-procedure ProcessResultsFile(FN: String);
+        Verbose ( V_Debug , 'Start ProcessResultsFile' )
+        if not FileExists ( FN ) then:
+            Verbose ( V_Error , 'Results file "' + ResultsFileName + '" does not exist.' )
 
-begin
-  Verbose(V_Debug,'Start ProcessResultsFile');
-  if not FileExists(FN) then
-    Verbose(V_Error,'Results file "'+ResultsFileName+'" does not exist.');
+        ReadXMLFile ( Doc , FN )
+        GetIDs
+        GetCounts
+        ProcessTestListing
+        Doc . Free
+        Verbose ( V_Debug , 'End ProcessResultsFile' )
 
-  ReadXMLFile(Doc, FN);
-  GetIDs;
-  GetCounts;
-  ProcessTestListing;
-  Doc.Free;
-  Verbose(V_Debug,'End ProcessResultsFile');
-end;
+    procedure UpdateTestRun:
 
-procedure UpdateTestRun;
+        var
+            qry : string
+            res : TQueryResult
 
-  var
-     qry : string;
-     res : TQueryResult;
+        qry := 'UPDATE TESTRUN SET '
+        //for i:=low(TTestStatus) to high(TTestStatus) do
+        //qry:=qry+format('%s=%d, ',[SQLField[i],StatusCount[i]]);
+        qry := qry + format ( 'TU_TESTCOUNT=%d, TU_ERRORCOUNT=%d, TU_FAILURECOUNT=%d, TU_IGNORECOUNT=%d,' , [ TestCount , ErrorCount , FailureCount , IgnoreCount ] )
+        qry := qry + format ( ' TU_SUBMITTER="%s", TU_MACHINE="%s", TU_COMMENT="%s", TU_DATE="%s"' , [ Submitter , Machine , Comment , SqlDate ( TestDate ) ] )
+        qry := qry + ' WHERE TU_ID=' + format ( '%d' , [ TestRunID ] )
+        RunQuery ( Qry , res )
 
-  begin
-    qry:='UPDATE TESTRUN SET ';
-    //for i:=low(TTestStatus) to high(TTestStatus) do
-      //qry:=qry+format('%s=%d, ',[SQLField[i],StatusCount[i]]);
-    qry:=qry+format('TU_TESTCOUNT=%d, TU_ERRORCOUNT=%d, TU_FAILURECOUNT=%d, TU_IGNORECOUNT=%d,',
-                [TestCount, ErrorCount, FailureCount, IgnoreCount]);
-    qry:=qry+format(' TU_SUBMITTER="%s", TU_MACHINE="%s", TU_COMMENT="%s", TU_DATE="%s"',
-                [Submitter,Machine,Comment,SqlDate(TestDate)]);
-    qry:=qry+' WHERE TU_ID='+format('%d',[TestRunID]);
-    RunQuery(Qry,res)
-  end;
-
-
-begin
-  DoVerbose := true;
-  ProcessConfigFile('dbdigest.cfg');
-  ProcessCommandLine;
-  If ResultsFileName<>'' then
-    begin
-    ConnectToDatabase(DatabaseName,HostName,UserName,Password);
-    ProcessResultsFile(ResultsFileName);
-    UpdateTestRun;
-    end
-  else
-    Verbose(V_ERROR,'Missing log file name');
-end.
+    DoVerbose := true
+    ProcessConfigFile ( 'dbdigest.cfg' )
+    ProcessCommandLine
+    If ResultsFileName <> '' then:
+        ConnectToDatabase ( DatabaseName , HostName , UserName , Password )
+        ProcessResultsFile ( ResultsFileName )
+        UpdateTestRun
+    else:
+        Verbose ( V_ERROR , 'Missing log file name' )

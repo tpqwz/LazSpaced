@@ -20,51 +20,49 @@
 
   Author: Michael Van Canneyt
 }
-unit FrmMakeSkel;
+unit FrmMakeSkel
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  Forms, Controls, Graphics, Dialogs, Buttons, StdCtrls, EditBtn, ButtonPanel, ExtCtrls;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , Buttons , StdCtrls , EditBtn , ButtonPanel , ExtCtrls
 
 type
 
-  { TMakeSkelForm }
+    { TMakeSkelForm }
 
-  TMakeSkelForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    CBDisableArguments: TCheckBox;
-    CBDisableErrors: TCheckBox;
-    CBDisablePrivate: TCheckBox;
-    CBDisableProtected: TCheckBox;
-    CBDisableResults: TCheckBox;
-    CBDisableSeeAlso: TCheckBox;
-    EAdditionalOptions: TEdit;
-    EPackage: TEdit;
-    FEinputFile: TFileNameEdit;
-    FEoutputFIle: TFileNameEdit;
-    Label1: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    LEPackage: TLabel;
-    Panel1: TGroupBox;
-    Panel2: TGroupBox;
-    procedure CheckEnabled(Sender: TObject);
-  private
-    procedure CheckOKEnabled;
-    function InputFileOK: Boolean;
-    function OutputFileOK: Boolean;
-    function PackageOK: Boolean;
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TMakeSkelForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        CBDisableArguments : TCheckBox
+        CBDisableErrors : TCheckBox
+        CBDisablePrivate : TCheckBox
+        CBDisableProtected : TCheckBox
+        CBDisableResults : TCheckBox
+        CBDisableSeeAlso : TCheckBox
+        EAdditionalOptions : TEdit
+        EPackage : TEdit
+        FEinputFile : TFileNameEdit
+        FEoutputFIle : TFileNameEdit
+        Label1 : TLabel
+        Label2 : TLabel
+        Label3 : TLabel
+        LEPackage : TLabel
+        Panel1 : TGroupBox
+        Panel2 : TGroupBox
+        procedure CheckEnabled ( Sender : TObject )
+        private
+        procedure CheckOKEnabled
+        function InputFileOK : Boolean
+        function OutputFileOK : Boolean
+        function PackageOK : Boolean
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  MakeSkelForm: TMakeSkelForm;
+    MakeSkelForm : TMakeSkelForm
 
 implementation
 
@@ -72,33 +70,22 @@ implementation
 
 { TMakeSkelForm }
 
-procedure TMakeSkelForm.CheckEnabled(Sender: TObject);
-begin
-  CheckOKEnabled;
-end;
+procedure TMakeSkelForm . CheckEnabled ( Sender : TObject ):
+    CheckOKEnabled
 
-procedure TMakeSkelForm.CheckOKEnabled;
-begin
-   ButtonPanel1.OkButton.Enabled:=PackageOK and InputFileOK and OutputFileOK;
-end;
+procedure TMakeSkelForm . CheckOKEnabled:
+    ButtonPanel1 . OkButton . Enabled := PackageOK and InputFileOK and OutputFileOK
 
-Function TMakeSkelForm.PackageOK : Boolean;
+Function TMakeSkelForm . PackageOK : Boolean:
 
-begin
-  Result:=IsValidIdent(EPackage.Text);
-end;
+    Result := IsValidIdent ( EPackage . Text )
 
-Function TMakeSkelForm.InputFileOK : Boolean;
+Function TMakeSkelForm . InputFileOK : Boolean:
 
-begin
-  Result:=(FEInputFile.Text<>'') and (FEInputFile.Text<>FEOutputFile.Text)
-end;
+    Result := ( FEInputFile . Text <> '' ) and ( FEInputFile . Text <> FEOutputFile . Text )
 
-Function TMakeSkelForm.OutputFileOK : Boolean;
+Function TMakeSkelForm . OutputFileOK : Boolean:
 
-begin
-  Result:=(FEOutputFile.Text<>'') and (FEInputFile.Text<>FEOutputFile.Text)
-end;
+    Result := ( FEOutputFile . Text <> '' ) and ( FEInputFile . Text <> FEOutputFile . Text )
 
 end.
-

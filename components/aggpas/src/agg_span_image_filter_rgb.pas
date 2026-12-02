@@ -20,7 +20,7 @@
 //
 //----------------------------------------------------------------------------
 //
-// Adaptation for high precision colors has been sponsored by 
+// Adaptation for high precision colors has been sponsored by
 // Liberty Technology Systems, Inc., visit http://lib-sys.com
 //
 // Liberty Technology Systems, Inc. is the provider of
@@ -32,1050 +32,833 @@
 // 01.03.2006-Milano: Unit port establishment
 //
 { agg_span_image_filter_rgb.pas }
-unit
- agg_span_image_filter_rgb ;
+unit agg_span_image_filter_rgb
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 {$Q- }
 {$R- }
-uses
- agg_basics ,
- agg_color ,
- agg_image_filters ,
- agg_span_image_filter ,
- agg_span_allocator ,
- agg_span_interpolator_linear ,
- agg_rendering_buffer ;
+uses agg_basics , agg_color , agg_image_filters , agg_span_image_filter , agg_span_allocator , agg_span_interpolator_linear , agg_rendering_buffer
 
 { TYPES DEFINITION }
 const
- base_shift = agg_color.base_shift;
- base_mask  = agg_color.base_mask;
+    base_shift = agg_color . base_shift
+    base_mask = agg_color . base_mask
 
 type
- span_image_filter_rgb_nn_ptr = ^span_image_filter_rgb_nn;
- span_image_filter_rgb_nn = object(span_image_filter )
-   m_order : order_type;
+    span_image_filter_rgb_nn_ptr = ^ span_image_filter_rgb_nn
+    span_image_filter_rgb_nn = object ( span_image_filter ):
+        m_order : order_type
 
-   constructor Construct(alloc : span_allocator_ptr; order : order_type ); overload;
-   constructor Construct(
-                alloc      : span_allocator_ptr;
-                src        : rendering_buffer_ptr;
-                back_color : aggclr_ptr;
-                inter      : span_interpolator_ptr;
-                order      : order_type ); overload;
+        constructor Construct ( alloc : span_allocator_ptr ; order : order_type ); overload;
+        constructor Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ; back_color : aggclr_ptr ; inter : span_interpolator_ptr ; order : order_type ); overload;
+        function generate ( x , y : int ; len : unsigned ) : aggclr_ptr; virtual;
 
-   function  generate(x ,y : int; len : unsigned ) : aggclr_ptr; virtual;
+    span_image_filter_rgb_bilinear_ptr = ^ span_image_filter_rgb_bilinear
+    span_image_filter_rgb_bilinear = object ( span_image_filter ):
+        m_order : order_type
 
-  end;
+        constructor Construct ( alloc : span_allocator_ptr ; order : order_type ); overload;
+        constructor Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ; back_color : aggclr_ptr ; inter : span_interpolator_ptr ; order : order_type ); overload;
+        function generate ( x , y : int ; len : unsigned ) : aggclr_ptr; virtual;
 
- span_image_filter_rgb_bilinear_ptr = ^span_image_filter_rgb_bilinear;
- span_image_filter_rgb_bilinear = object(span_image_filter )
-   m_order : order_type;
+    span_image_filter_rgb_2x2_ptr = ^ span_image_filter_rgb_2x2
+    span_image_filter_rgb_2x2 = object ( span_image_filter ):
+        m_order : order_type
 
-   constructor Construct(alloc : span_allocator_ptr; order : order_type ); overload;
-   constructor Construct(
-                alloc      : span_allocator_ptr;
-                src        : rendering_buffer_ptr;
-                back_color : aggclr_ptr;
-                inter      : span_interpolator_ptr;
-                order      : order_type ); overload;
+        constructor Construct ( alloc : span_allocator_ptr ; order : order_type ); overload;
+        constructor Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ; back_color : aggclr_ptr ; inter : span_interpolator_ptr ; filter : image_filter_lut_ptr ; order : order_type ); overload;
+        function generate ( x , y : int ; len : unsigned ) : aggclr_ptr; virtual;
 
-   function  generate(x ,y : int; len : unsigned ) : aggclr_ptr; virtual;
+    span_image_filter_rgb_ptr = ^ span_image_filter_rgb
+    span_image_filter_rgb = object ( span_image_filter ):
+        m_order : order_type
 
-  end;
+        constructor Construct ( alloc : span_allocator_ptr ; order : order_type ); overload;
+        constructor Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ; back_color : aggclr_ptr ; inter : span_interpolator_ptr ; filter : image_filter_lut_ptr ; order : order_type ); overload;
+        function generate ( x , y : int ; len : unsigned ) : aggclr_ptr; virtual;
 
- span_image_filter_rgb_2x2_ptr = ^span_image_filter_rgb_2x2;
- span_image_filter_rgb_2x2 = object(span_image_filter )
-   m_order : order_type;
+    { GLOBAL PROCEDURES }
 
-   constructor Construct(alloc : span_allocator_ptr; order : order_type ); overload;
-   constructor Construct(
-                alloc      : span_allocator_ptr;
-                src        : rendering_buffer_ptr;
-                back_color : aggclr_ptr;
-                inter      : span_interpolator_ptr;
-                filter     : image_filter_lut_ptr;
-                order      : order_type ); overload;
-
-   function  generate(x ,y : int; len : unsigned ) : aggclr_ptr; virtual;
-
-  end;
-
- span_image_filter_rgb_ptr = ^span_image_filter_rgb; 
- span_image_filter_rgb = object(span_image_filter )
-   m_order : order_type;
-
-   constructor Construct(alloc : span_allocator_ptr; order : order_type ); overload;
-   constructor Construct(
-                alloc      : span_allocator_ptr;
-                src        : rendering_buffer_ptr;
-                back_color : aggclr_ptr;
-                inter      : span_interpolator_ptr;
-                filter     : image_filter_lut_ptr;
-                order      : order_type ); overload;
-
-   function  generate(x ,y : int; len : unsigned ) : aggclr_ptr; virtual;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor span_image_filter_rgb_nn.Construct(alloc : span_allocator_ptr; order : order_type );
-begin
- inherited Construct(alloc );
+constructor span_image_filter_rgb_nn . Construct ( alloc : span_allocator_ptr ; order : order_type ):
+    inherited Construct ( alloc )
 
- m_order:=order;
-
-end;
+    m_order := order
 
 { CONSTRUCT }
-constructor span_image_filter_rgb_nn.Construct(
-             alloc      : span_allocator_ptr;
-             src        : rendering_buffer_ptr;
-             back_color : aggclr_ptr;
-             inter      : span_interpolator_ptr;
-             order      : order_type );
-begin
- inherited Construct(alloc ,src ,back_color ,inter ,NIL );
+constructor span_image_filter_rgb_nn . Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ; back_color : aggclr_ptr ; inter : span_interpolator_ptr ; order : order_type ):
+    inherited Construct ( alloc , src , back_color , inter , NIL )
 
- m_order:=order;
-
-end;
+    m_order := order
 
 { GENERATE }
-function span_image_filter_rgb_nn.generate;
-var
- fg : array[0..2 ] of unsigned;
+function span_image_filter_rgb_nn . generate:
+    var
+        fg : array [ 0 .. 2 ] of unsigned
 
- src_alpha : unsigned;
+        src_alpha : unsigned
 
- fg_ptr : int8u_ptr;
+        fg_ptr : int8u_ptr
 
- span : aggclr_ptr;
+        span : aggclr_ptr
 
- maxx ,maxy : int;
+        maxx , maxy : int
 
-begin
- _interpolator.begin_(x + filter_dx_dbl ,y + filter_dy_dbl ,len );
+    _interpolator . begin_ ( x + filter_dx_dbl , y + filter_dy_dbl , len )
 
- span:=_allocator.span;
+    span := _allocator . span
 
- maxx:=_source_image._width - 1;
- maxy:=_source_image._height - 1;
+    maxx := _source_image . _width - 1
+    maxy := _source_image . _height - 1
 
- repeat
-  _interpolator.coordinates(@x ,@y );
+    repeat:
+        _interpolator . coordinates ( @ x , @ y )
 
-  x:=shr_int32(x ,image_subpixel_shift );
-  y:=shr_int32(y ,image_subpixel_shift );
+        x := shr_int32 ( x , image_subpixel_shift )
+        y := shr_int32 ( y , image_subpixel_shift )
 
-  if (x >= 0 ) and
-     (y >= 0 ) and
-     (x <= maxx ) and
-     (y <= maxy ) then
-   begin
-    fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y ) ) + (x + x + x ) * sizeof(int8u ) );
+        if ( x >= 0 ) and ( y >= 0 ) and ( x <= maxx ) and ( y <= maxy ) then:
+            fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y ) ) + ( x + x + x ) * sizeof ( int8u ) )
 
-    fg[0 ]:=fg_ptr^; inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    fg[1 ]:=fg_ptr^; inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    fg[2 ]:=fg_ptr^; inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+            fg [ 0 ] := fg_ptr ^
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            fg [ 1 ] := fg_ptr ^
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            fg [ 2 ] := fg_ptr ^
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-    src_alpha:=base_mask;
+            src_alpha := base_mask
 
-   end
-  else
-   begin
-    fg[m_order.R ]:=_background_color.r;
-    fg[m_order.G ]:=_background_color.g;
-    fg[m_order.B ]:=_background_color.b;
-    src_alpha     :=_background_color.a;
+        else:
+            fg [ m_order . R ] := _background_color . r
+            fg [ m_order . G ] := _background_color . g
+            fg [ m_order . B ] := _background_color . b
+            src_alpha := _background_color . a
 
-   end;
+        span . r := int8u ( fg [ m_order . R ] )
+        span . g := int8u ( fg [ m_order . G ] )
+        span . b := int8u ( fg [ m_order . B ] )
+        span . a := int8u ( src_alpha )
 
-  span.r:=int8u(fg[m_order.R ] );
-  span.g:=int8u(fg[m_order.G ] );
-  span.b:=int8u(fg[m_order.B ] );
-  span.a:=int8u(src_alpha );
+        inc ( ptrcomp ( span ) , sizeof ( aggclr ) )
 
-  inc(ptrcomp(span ) ,sizeof(aggclr ) );
+        _interpolator . inc_operator
 
-  _interpolator.inc_operator;
+        dec ( len )
 
-  dec(len );
+    until len = 0
 
- until len = 0;
-
- result:=_allocator.span;
-
-end;
+    result := _allocator . span
 
 { CONSTRUCT }
-constructor span_image_filter_rgb_bilinear.Construct(alloc : span_allocator_ptr; order : order_type );
-begin
- inherited Construct(alloc );
+constructor span_image_filter_rgb_bilinear . Construct ( alloc : span_allocator_ptr ; order : order_type ):
+    inherited Construct ( alloc )
 
- m_order:=order;
-
-end;
+    m_order := order
 
 { CONSTRUCT }
-constructor span_image_filter_rgb_bilinear.Construct(
-             alloc      : span_allocator_ptr;
-             src        : rendering_buffer_ptr;
-             back_color : aggclr_ptr;
-             inter      : span_interpolator_ptr;
-             order      : order_type );
-begin
- inherited Construct(alloc ,src ,back_color ,inter ,NIL );
+constructor span_image_filter_rgb_bilinear . Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ; back_color : aggclr_ptr ; inter : span_interpolator_ptr ; order : order_type ):
+    inherited Construct ( alloc , src , back_color , inter , NIL )
 
- m_order:=order;
-
-end;
+    m_order := order
 
 { GENERATE }
-function span_image_filter_rgb_bilinear.generate;
-var
- fg : array[0..2 ] of unsigned;
+function span_image_filter_rgb_bilinear . generate:
+    var
+        fg : array [ 0 .. 2 ] of unsigned
 
- src_alpha ,weight : unsigned;
+        src_alpha , weight : unsigned
 
- back_r ,back_g ,back_b ,back_a : int8u;
+        back_r , back_g , back_b , back_a : int8u
 
- fg_ptr : int8u_ptr;
+        fg_ptr : int8u_ptr
 
- span : aggclr_ptr;
+        span : aggclr_ptr
 
- maxx ,maxy ,x_hr ,y_hr ,x_lr ,y_lr : int;
+        maxx , maxy , x_hr , y_hr , x_lr , y_lr : int
 
-begin
- _interpolator.begin_(x + filter_dx_dbl ,y + filter_dy_dbl ,len );
+    _interpolator . begin_ ( x + filter_dx_dbl , y + filter_dy_dbl , len )
 
- back_r:=_background_color.r;
- back_g:=_background_color.g;
- back_b:=_background_color.b;
- back_a:=_background_color.a;
+    back_r := _background_color . r
+    back_g := _background_color . g
+    back_b := _background_color . b
+    back_a := _background_color . a
 
- span:=_allocator.span;
+    span := _allocator . span
 
- maxx:=_source_image._width - 1;
- maxy:=_source_image._height - 1;
+    maxx := _source_image . _width - 1
+    maxy := _source_image . _height - 1
 
- repeat
-  _interpolator.coordinates(@x_hr ,@y_hr );
+    repeat:
+        _interpolator . coordinates ( @ x_hr , @ y_hr )
 
-  dec(x_hr ,filter_dx_int );
-  dec(y_hr ,filter_dy_int );
+        dec ( x_hr , filter_dx_int )
+        dec ( y_hr , filter_dy_int )
 
-  x_lr:=shr_int32(x_hr ,image_subpixel_shift );
-  y_lr:=shr_int32(y_hr ,image_subpixel_shift );
+        x_lr := shr_int32 ( x_hr , image_subpixel_shift )
+        y_lr := shr_int32 ( y_hr , image_subpixel_shift )
 
-  if (x_lr >= 0 ) and
-     (y_lr >= 0 ) and
-     (x_lr < maxx ) and
-     (y_lr < maxy ) then
-   begin
-    fg[0 ]:=image_subpixel_size * image_subpixel_size div 2;
-    fg[1 ]:=fg[0 ];
-    fg[2 ]:=fg[0 ];
+        if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr < maxx ) and ( y_lr < maxy ) then:
+            fg [ 0 ] := image_subpixel_size * image_subpixel_size div 2
+            fg [ 1 ] := fg [ 0 ]
+            fg [ 2 ] := fg [ 0 ]
 
-    x_hr:=x_hr and image_subpixel_mask;
-    y_hr:=y_hr and image_subpixel_mask;
+            x_hr := x_hr and image_subpixel_mask
+            y_hr := y_hr and image_subpixel_mask
 
-    fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr ) ) + (x_lr + x_lr + x_lr ) * sizeof(int8u ) );
-    weight:=(image_subpixel_size - x_hr ) * (image_subpixel_size - y_hr );
+            fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + ( x_lr + x_lr + x_lr ) * sizeof ( int8u ) )
+            weight := ( image_subpixel_size - x_hr ) * ( image_subpixel_size - y_hr )
 
-    inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+            inc ( fg [ 0 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 1 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 2 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-    weight:=x_hr * (image_subpixel_size - y_hr );
+            weight := x_hr * ( image_subpixel_size - y_hr )
 
-    inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+            inc ( fg [ 0 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 1 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 2 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-    fg_ptr:=_source_image.next_row(int8u_ptr(ptrcomp(fg_ptr ) - 6 * sizeof(int8u ) ) );
-    weight:=(image_subpixel_size - x_hr ) * y_hr;
+            fg_ptr := _source_image . next_row ( int8u_ptr ( ptrcomp ( fg_ptr ) - 6 * sizeof ( int8u ) ) )
+            weight := ( image_subpixel_size - x_hr ) * y_hr
 
-    inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+            inc ( fg [ 0 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 1 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 2 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-    weight:=x_hr * y_hr;
+            weight := x_hr * y_hr
 
-    inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+            inc ( fg [ 0 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 1 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 2 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-    fg[0 ]:=fg[0 ] shr (image_subpixel_shift * 2 );
-    fg[1 ]:=fg[1 ] shr (image_subpixel_shift * 2 );
-    fg[2 ]:=fg[2 ] shr (image_subpixel_shift * 2 );
+            fg [ 0 ] := fg [ 0 ] shr ( image_subpixel_shift * 2 )
+            fg [ 1 ] := fg [ 1 ] shr ( image_subpixel_shift * 2 )
+            fg [ 2 ] := fg [ 2 ] shr ( image_subpixel_shift * 2 )
 
-    src_alpha:=base_mask;
+            src_alpha := base_mask
 
-   end
-  else
-   begin
-    if (x_lr < -1 ) or
-       (y_lr < -1 ) or
-       (x_lr > maxx ) or
-       (y_lr > maxy ) then
-     begin
-      fg[m_order.R ]:=back_r;
-      fg[m_order.G ]:=back_g;
-      fg[m_order.B ]:=back_b;
-      src_alpha     :=back_a;
+        else:
+            if ( x_lr < - 1 ) or ( y_lr < - 1 ) or ( x_lr > maxx ) or ( y_lr > maxy ) then:
+                fg [ m_order . R ] := back_r
+                fg [ m_order . G ] := back_g
+                fg [ m_order . B ] := back_b
+                src_alpha := back_a
 
-     end
-    else
-     begin
-      fg[0 ]   :=image_subpixel_size * image_subpixel_size div 2;
-      fg[1 ]   :=fg[0 ];
-      fg[2 ]   :=fg[0 ];
-      src_alpha:=fg[0 ];
+            else:
+                fg [ 0 ] := image_subpixel_size * image_subpixel_size div 2
+                fg [ 1 ] := fg [ 0 ]
+                fg [ 2 ] := fg [ 0 ]
+                src_alpha := fg [ 0 ]
 
-      x_hr:=x_hr and image_subpixel_mask;
-      y_hr:=y_hr and image_subpixel_mask;
+                x_hr := x_hr and image_subpixel_mask
+                y_hr := y_hr and image_subpixel_mask
 
-      weight:=(image_subpixel_size - x_hr ) * (image_subpixel_size - y_hr );
+                weight := ( image_subpixel_size - x_hr ) * ( image_subpixel_size - y_hr )
 
-      if (x_lr >= 0 ) and
-         (y_lr >= 0 ) and
-         (x_lr <= maxx ) and
-         (y_lr <= maxy ) then
-       begin
-        fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr ) ) + (x_lr + x_lr + x_lr ) * sizeof(int8u ) );
+                if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr <= maxx ) and ( y_lr <= maxy ) then:
+                    fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + ( x_lr + x_lr + x_lr ) * sizeof ( int8u ) )
 
-        inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+                    inc ( fg [ 0 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 1 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 2 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-        inc(src_alpha ,weight * base_mask );
+                    inc ( src_alpha , weight * base_mask )
 
-       end
-      else
-       begin
-        inc(fg[m_order.R ] ,back_r * weight );
-        inc(fg[m_order.G ] ,back_g * weight );
-        inc(fg[m_order.B ] ,back_b * weight );
+                else:
+                    inc ( fg [ m_order . R ] , back_r * weight )
+                    inc ( fg [ m_order . G ] , back_g * weight )
+                    inc ( fg [ m_order . B ] , back_b * weight )
 
-        inc(src_alpha ,back_a * weight );
+                    inc ( src_alpha , back_a * weight )
 
-       end;
+                inc ( x_lr )
 
-      inc(x_lr );
+                weight := x_hr * ( image_subpixel_size - y_hr )
 
-      weight:=x_hr * (image_subpixel_size - y_hr );
+                if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr <= maxx ) and ( y_lr <= maxy ) then:
+                    fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + ( x_lr + x_lr + x_lr ) * sizeof ( int8u ) )
 
-      if (x_lr >= 0 ) and
-         (y_lr >= 0 ) and
-         (x_lr <= maxx ) and
-         (y_lr <= maxy ) then
-       begin
-        fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr ) ) + (x_lr + x_lr + x_lr ) * sizeof(int8u ) );
+                    inc ( fg [ 0 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 1 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 2 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-        inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+                    inc ( src_alpha , weight * base_mask )
 
-        inc(src_alpha ,weight * base_mask );
+                else:
+                    inc ( fg [ m_order . R ] , back_r * weight )
+                    inc ( fg [ m_order . G ] , back_g * weight )
+                    inc ( fg [ m_order . B ] , back_b * weight )
 
-       end
-      else
-       begin
-        inc(fg[m_order.R ] ,back_r * weight );
-        inc(fg[m_order.G ] ,back_g * weight );
-        inc(fg[m_order.B ] ,back_b * weight );
+                    inc ( src_alpha , back_a * weight )
 
-        inc(src_alpha ,back_a * weight );
+                dec ( x_lr )
+                inc ( y_lr )
 
-       end;
+                weight := ( image_subpixel_size - x_hr ) * y_hr
 
-      dec(x_lr );
-      inc(y_lr );
+                if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr <= maxx ) and ( y_lr <= maxy ) then:
+                    fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + ( x_lr + x_lr + x_lr ) * sizeof ( int8u ) )
 
-      weight:=(image_subpixel_size - x_hr ) * y_hr;
+                    inc ( fg [ 0 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 1 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 2 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-      if (x_lr >= 0 ) and
-         (y_lr >= 0 ) and
-         (x_lr <= maxx ) and
-         (y_lr <= maxy ) then
-       begin
-        fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr ) ) + (x_lr + x_lr + x_lr ) * sizeof(int8u ) );
+                    inc ( src_alpha , weight * base_mask )
 
-        inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+                else:
+                    inc ( fg [ m_order . R ] , back_r * weight )
+                    inc ( fg [ m_order . G ] , back_g * weight )
+                    inc ( fg [ m_order . B ] , back_b * weight )
 
-        inc(src_alpha ,weight * base_mask );
+                    inc ( src_alpha , back_a * weight )
 
-       end
-      else
-       begin
-        inc(fg[m_order.R ] ,back_r * weight );
-        inc(fg[m_order.G ] ,back_g * weight );
-        inc(fg[m_order.B ] ,back_b * weight );
+                inc ( x_lr )
 
-        inc(src_alpha ,back_a * weight );
+                weight := x_hr * y_hr
 
-       end;
+                if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr <= maxx ) and ( y_lr <= maxy ) then:
+                    fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + ( x_lr + x_lr + x_lr ) * sizeof ( int8u ) )
 
-      inc(x_lr );
+                    inc ( fg [ 0 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 1 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 2 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-      weight:=x_hr * y_hr;
+                    inc ( src_alpha , weight * base_mask )
 
-      if (x_lr >= 0 ) and
-         (y_lr >= 0 ) and
-         (x_lr <= maxx ) and
-         (y_lr <= maxy ) then
-       begin
-        fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr ) ) + (x_lr + x_lr + x_lr ) * sizeof(int8u ) );
+                else:
+                    inc ( fg [ m_order . R ] , back_r * weight )
+                    inc ( fg [ m_order . G ] , back_g * weight )
+                    inc ( fg [ m_order . B ] , back_b * weight )
 
-        inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+                    inc ( src_alpha , back_a * weight )
 
-        inc(src_alpha ,weight * base_mask );
+                fg [ 0 ] := fg [ 0 ] shr ( image_subpixel_shift * 2 )
+                fg [ 1 ] := fg [ 0 ] shr ( image_subpixel_shift * 2 )
+                fg [ 2 ] := fg [ 0 ] shr ( image_subpixel_shift * 2 )
 
-       end
-      else
-       begin
-        inc(fg[m_order.R ] ,back_r * weight );
-        inc(fg[m_order.G ] ,back_g * weight );
-        inc(fg[m_order.B ] ,back_b * weight );
+                src_alpha := src_alpha shr ( image_subpixel_shift * 2 )
 
-        inc(src_alpha ,back_a * weight );
+        span . r := int8u ( fg [ m_order . R ] )
+        span . g := int8u ( fg [ m_order . G ] )
+        span . b := int8u ( fg [ m_order . B ] )
+        span . a := int8u ( src_alpha )
 
-       end;
+        inc ( ptrcomp ( span ) , sizeof ( aggclr ) )
 
-      fg[0 ]:=fg[0 ] shr (image_subpixel_shift * 2 );
-      fg[1 ]:=fg[0 ] shr (image_subpixel_shift * 2 );
-      fg[2 ]:=fg[0 ] shr (image_subpixel_shift * 2 );
+        _interpolator . inc_operator
 
-      src_alpha:=src_alpha shr (image_subpixel_shift * 2 );
+        dec ( len )
 
-     end;
+    until len = 0
 
-   end;
-
-  span.r:=int8u(fg[m_order.R ] );
-  span.g:=int8u(fg[m_order.G ] );
-  span.b:=int8u(fg[m_order.B ] );
-  span.a:=int8u(src_alpha );
-
-  inc(ptrcomp(span ) ,sizeof(aggclr ) );
-
-  _interpolator.inc_operator;
-
-  dec(len );
-
- until len = 0;
-
- result:=_allocator.span;
-
-end;
+    result := _allocator . span
 
 { CONSTRUCT }
-constructor span_image_filter_rgb_2x2.Construct(alloc : span_allocator_ptr; order : order_type );
-begin
- inherited Construct(alloc );
+constructor span_image_filter_rgb_2x2 . Construct ( alloc : span_allocator_ptr ; order : order_type ):
+    inherited Construct ( alloc )
 
- m_order:=order;
-
-end;
+    m_order := order
 
 { CONSTRUCT }
-constructor span_image_filter_rgb_2x2.Construct(
-             alloc      : span_allocator_ptr;
-             src        : rendering_buffer_ptr;
-             back_color : aggclr_ptr;
-             inter      : span_interpolator_ptr;
-             filter     : image_filter_lut_ptr;
-             order      : order_type );
-begin
- inherited Construct(alloc ,src ,back_color ,inter ,filter );
+constructor span_image_filter_rgb_2x2 . Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ; back_color : aggclr_ptr ; inter : span_interpolator_ptr ; filter : image_filter_lut_ptr ; order : order_type ):
+    inherited Construct ( alloc , src , back_color , inter , filter )
 
- m_order:=order;
-
-end;
+    m_order := order
 
 { GENERATE }
-function span_image_filter_rgb_2x2.generate;
-var
- fg : array[0..2 ] of unsigned;
+function span_image_filter_rgb_2x2 . generate:
+    var
+        fg : array [ 0 .. 2 ] of unsigned
 
- src_alpha ,weight : unsigned;
+        src_alpha , weight : unsigned
 
- back_r ,back_g ,back_b ,back_a : int8u;
+        back_r , back_g , back_b , back_a : int8u
 
- fg_ptr : int8u_ptr;
+        fg_ptr : int8u_ptr
 
- span : aggclr_ptr;
+        span : aggclr_ptr
 
- weight_array : int16_ptr;
+        weight_array : int16_ptr
 
- maxx ,maxy ,x_hr ,y_hr ,x_lr ,y_lr : int;
+        maxx , maxy , x_hr , y_hr , x_lr , y_lr : int
 
-begin
- _interpolator.begin_(x + filter_dx_dbl ,y + filter_dy_dbl ,len );
+    _interpolator . begin_ ( x + filter_dx_dbl , y + filter_dy_dbl , len )
 
- back_r:=_background_color.r;
- back_g:=_background_color.g;
- back_b:=_background_color.b;
- back_a:=_background_color.a;
-
- span:=_allocator.span;
-
- weight_array:=
-  int16_ptr(
-   ptrcomp(_filter.weight_array ) +
-   ((_filter.diameter div 2 - 1 ) shl image_subpixel_shift ) * sizeof(int16 ) );
-
- maxx:=_source_image._width - 1;
- maxy:=_source_image._height - 1;
-
- repeat
-  _interpolator.coordinates(@x_hr ,@y_hr );
-
-  dec(x_hr ,filter_dx_int );
-  dec(y_hr ,filter_dy_int );
-
-  x_lr:=shr_int32(x_hr ,image_subpixel_shift );
-  y_lr:=shr_int32(y_hr ,image_subpixel_shift );
-
-  if (x_lr >= 0 ) and
-     (y_lr >= 0 ) and
-     (x_lr < maxx ) and
-     (y_lr < maxy ) then
-   begin
-    fg[0 ]:=image_filter_size div 2;
-    fg[1 ]:=fg[0 ];
-    fg[2 ]:=fg[0 ];
-
-    x_hr:=x_hr and image_subpixel_mask;
-    y_hr:=y_hr and image_subpixel_mask;
-
-    fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr ) ) + (x_lr + x_lr + x_lr ) * sizeof(int8u ) );
-    weight:=
-     shr_int32(
-      int16_ptr(ptrcomp(weight_array ) + (x_hr + image_subpixel_size ) * sizeof(int16 ) )^ *
-      int16_ptr(ptrcomp(weight_array ) + (y_hr + image_subpixel_size ) * sizeof(int16 ) )^ +
-      image_filter_size div 2 ,image_filter_shift );
-
-    inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-
-    weight:=
-     shr_int32(
-      int16_ptr(ptrcomp(weight_array ) + x_hr * sizeof(int16 ) )^ *
-      int16_ptr(ptrcomp(weight_array ) + (y_hr + image_subpixel_size ) * sizeof(int16 ) )^ +
-      image_filter_size div 2 ,image_filter_shift );
-
-    inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-
-    fg_ptr:=_source_image.next_row(int8u_ptr(ptrcomp(fg_ptr ) - 6 * sizeof(int8u ) ) );
-    weight:=
-     shr_int32(
-      int16_ptr(ptrcomp(weight_array ) + (x_hr + image_subpixel_size ) * sizeof(int16 ) )^ *
-      int16_ptr(ptrcomp(weight_array ) + y_hr * sizeof(int16 ) )^ +
-      image_filter_size div 2 ,image_filter_shift );
-
-    inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-
-    weight:=
-     shr_int32(
-      int16_ptr(ptrcomp(weight_array ) + x_hr * sizeof(int16 ) )^ *
-      int16_ptr(ptrcomp(weight_array ) + y_hr * sizeof(int16 ) )^ +
-      image_filter_size div 2 ,image_filter_shift );
-
-    inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-    inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-
-    fg[0 ]:=fg[0 ] shr image_filter_shift;
-    fg[1 ]:=fg[1 ] shr image_filter_shift;
-    fg[2 ]:=fg[2 ] shr image_filter_shift;
-
-    src_alpha:=base_mask;
-
-    if fg[0 ] > base_mask then
-     fg[0 ]:=base_mask;
-
-    if fg[1 ] > base_mask then
-     fg[1 ]:=base_mask;
-
-    if fg[2 ] > base_mask then
-     fg[2 ]:=base_mask;
-
-   end
-  else
-   begin
-    if (x_lr < -1 ) or
-       (y_lr < -1 ) or
-       (x_lr > maxx ) or
-       (y_lr > maxy ) then
-     begin
-      fg[m_order.R ]:=back_r;
-      fg[m_order.G ]:=back_g;
-      fg[m_order.B ]:=back_b;
-      src_alpha     :=back_a;
-
-     end
-    else
-     begin
-      fg[0 ]   :=image_filter_size div 2;
-      fg[1 ]   :=fg[0 ];
-      fg[2 ]   :=fg[0 ];
-      src_alpha:=fg[0 ];
-
-      x_hr:=x_hr and image_subpixel_mask;
-      y_hr:=y_hr and image_subpixel_mask;
-
-      weight:=
-       shr_int32(
-        int16_ptr(ptrcomp(weight_array ) + (x_hr + image_subpixel_size ) * sizeof(int16 ) )^ *
-        int16_ptr(ptrcomp(weight_array ) + (y_hr + image_subpixel_size ) * sizeof(int16 ) )^ +
-        image_filter_size div 2 ,image_filter_shift );
-
-      if (x_lr >= 0 ) and
-         (y_lr >= 0 ) and
-         (x_lr <= maxx ) and
-         (y_lr <= maxy ) then
-       begin
-        fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr ) ) + (x_lr + x_lr + x_lr ) * sizeof(int8u ) );
-
-        inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-
-        inc(src_alpha ,weight * base_mask );
-
-       end
-      else
-       begin
-        inc(fg[m_order.R ] ,back_r * weight );
-        inc(fg[m_order.G ] ,back_g * weight );
-        inc(fg[m_order.B ] ,back_b * weight );
-
-        inc(src_alpha ,back_a * weight );
-
-       end;
-
-      inc(x_lr );
-
-      weight:=
-       shr_int32(
-        int16_ptr(ptrcomp(weight_array ) + x_hr * sizeof(int16 ) )^ *
-        int16_ptr(ptrcomp(weight_array ) + (y_hr + image_subpixel_size ) * sizeof(int16 ) )^ +
-        image_filter_size div 2 ,image_filter_shift );
-
-      if (x_lr >= 0 ) and
-         (y_lr >= 0 ) and
-         (x_lr <= maxx ) and
-         (y_lr <= maxy ) then
-       begin
-        fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr) ) + (x_lr + x_lr + x_lr ) * sizeof(int8u ) );
-
-        inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+    back_r := _background_color . r
+    back_g := _background_color . g
+    back_b := _background_color . b
+    back_a := _background_color . a
 
-        inc(src_alpha ,weight * base_mask );
+    span := _allocator . span
 
-       end
-      else
-       begin
-        inc(fg[m_order.R ] ,back_r * weight );
-        inc(fg[m_order.G ] ,back_g * weight );
-        inc(fg[m_order.B ] ,back_b * weight );
+    weight_array := int16_ptr ( ptrcomp ( _filter . weight_array ) + ( ( _filter . diameter div 2 - 1 ) shl image_subpixel_shift ) * sizeof ( int16 ) )
 
-        inc(src_alpha ,back_a * weight );
+    maxx := _source_image . _width - 1
+    maxy := _source_image . _height - 1
 
-       end;
+    repeat:
+        _interpolator . coordinates ( @ x_hr , @ y_hr )
 
-      dec(x_lr );
-      inc(y_lr );
+        dec ( x_hr , filter_dx_int )
+        dec ( y_hr , filter_dy_int )
 
-      weight:=
-       shr_int32(
-        int16_ptr(ptrcomp(weight_array ) + (x_hr + image_subpixel_size ) * sizeof(int16 ) )^ *
-        int16_ptr(ptrcomp(weight_array ) + y_hr * sizeof(int16 ) )^ +
-        image_filter_size div 2 ,image_filter_shift );
+        x_lr := shr_int32 ( x_hr , image_subpixel_shift )
+        y_lr := shr_int32 ( y_hr , image_subpixel_shift )
 
-      if (x_lr >= 0 ) and
-         (y_lr >= 0 ) and
-         (x_lr <= maxx ) and
-         (y_lr <= maxy ) then
-       begin
-        fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr ) ) + (x_lr + x_lr + x_lr ) * sizeof(int8u ) );
+        if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr < maxx ) and ( y_lr < maxy ) then:
+            fg [ 0 ] := image_filter_size div 2
+            fg [ 1 ] := fg [ 0 ]
+            fg [ 2 ] := fg [ 0 ]
 
-        inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+            x_hr := x_hr and image_subpixel_mask
+            y_hr := y_hr and image_subpixel_mask
 
-        inc(src_alpha ,weight * base_mask );
+            fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + ( x_lr + x_lr + x_lr ) * sizeof ( int8u ) )
+            weight := shr_int32 ( int16_ptr ( ptrcomp ( weight_array ) + ( x_hr + image_subpixel_size ) * sizeof ( int16 ) ) ^ * int16_ptr ( ptrcomp ( weight_array ) + ( y_hr + image_subpixel_size ) * sizeof ( int16 ) ) ^ + image_filter_size div 2 , image_filter_shift )
 
-       end
-      else
-       begin
-        inc(fg[m_order.R ] ,back_r * weight );
-        inc(fg[m_order.G ] ,back_g * weight );
-        inc(fg[m_order.B ] ,back_b * weight );
+            inc ( fg [ 0 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 1 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 2 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-        inc(src_alpha ,back_a * weight );
+            weight := shr_int32 ( int16_ptr ( ptrcomp ( weight_array ) + x_hr * sizeof ( int16 ) ) ^ * int16_ptr ( ptrcomp ( weight_array ) + ( y_hr + image_subpixel_size ) * sizeof ( int16 ) ) ^ + image_filter_size div 2 , image_filter_shift )
 
-       end;
+            inc ( fg [ 0 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 1 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 2 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-      inc(x_lr );
+            fg_ptr := _source_image . next_row ( int8u_ptr ( ptrcomp ( fg_ptr ) - 6 * sizeof ( int8u ) ) )
+            weight := shr_int32 ( int16_ptr ( ptrcomp ( weight_array ) + ( x_hr + image_subpixel_size ) * sizeof ( int16 ) ) ^ * int16_ptr ( ptrcomp ( weight_array ) + y_hr * sizeof ( int16 ) ) ^ + image_filter_size div 2 , image_filter_shift )
 
-      weight:=
-       shr_int32(
-        int16_ptr(ptrcomp(weight_array ) + x_hr * sizeof(int16 ) )^ *
-        int16_ptr(ptrcomp(weight_array ) + y_hr * sizeof(int16 ) )^ +
-        image_filter_size div 2 ,image_filter_shift );
+            inc ( fg [ 0 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 1 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 2 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-      if (x_lr >= 0 ) and
-         (y_lr >= 0 ) and
-         (x_lr <= maxx ) and
-         (y_lr <= maxy ) then
-       begin
-        fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr ) ) + (x_lr + x_lr + x_lr ) * sizeof(int8u ) );
+            weight := shr_int32 ( int16_ptr ( ptrcomp ( weight_array ) + x_hr * sizeof ( int16 ) ) ^ * int16_ptr ( ptrcomp ( weight_array ) + y_hr * sizeof ( int16 ) ) ^ + image_filter_size div 2 , image_filter_shift )
 
-        inc(fg[0 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[1 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-        inc(fg[2 ] ,weight * fg_ptr^ ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+            inc ( fg [ 0 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 1 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+            inc ( fg [ 2 ] , weight * fg_ptr ^ )
+            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-        inc(src_alpha ,weight * base_mask );
+            fg [ 0 ] := fg [ 0 ] shr image_filter_shift
+            fg [ 1 ] := fg [ 1 ] shr image_filter_shift
+            fg [ 2 ] := fg [ 2 ] shr image_filter_shift
 
-       end
-      else
-       begin
-        inc(fg[m_order.R] ,back_r * weight );
-        inc(fg[m_order.G] ,back_g * weight );
-        inc(fg[m_order.B] ,back_b * weight );
+            src_alpha := base_mask
 
-        inc(src_alpha ,back_a * weight );
+            if fg [ 0 ] > base_mask then:
+                fg [ 0 ] := base_mask
 
-       end;
+            if fg [ 1 ] > base_mask then:
+                fg [ 1 ] := base_mask
 
-      fg[0 ]:=fg[0 ] shr image_filter_shift;
-      fg[1 ]:=fg[0 ] shr image_filter_shift;
-      fg[2 ]:=fg[0 ] shr image_filter_shift;
+            if fg [ 2 ] > base_mask then:
+                fg [ 2 ] := base_mask
 
-      src_alpha:=src_alpha shr image_filter_shift;
+        else:
+            if ( x_lr < - 1 ) or ( y_lr < - 1 ) or ( x_lr > maxx ) or ( y_lr > maxy ) then:
+                fg [ m_order . R ] := back_r
+                fg [ m_order . G ] := back_g
+                fg [ m_order . B ] := back_b
+                src_alpha := back_a
 
-      if src_alpha > base_mask then
-       src_alpha:=base_mask;
+            else:
+                fg [ 0 ] := image_filter_size div 2
+                fg [ 1 ] := fg [ 0 ]
+                fg [ 2 ] := fg [ 0 ]
+                src_alpha := fg [ 0 ]
 
-      if fg[0 ] > src_alpha then
-       fg[0 ]:=src_alpha;
+                x_hr := x_hr and image_subpixel_mask
+                y_hr := y_hr and image_subpixel_mask
 
-      if fg[1 ] > src_alpha then
-       fg[1 ]:=src_alpha;
+                weight := shr_int32 ( int16_ptr ( ptrcomp ( weight_array ) + ( x_hr + image_subpixel_size ) * sizeof ( int16 ) ) ^ * int16_ptr ( ptrcomp ( weight_array ) + ( y_hr + image_subpixel_size ) * sizeof ( int16 ) ) ^ + image_filter_size div 2 , image_filter_shift )
 
-      if fg[2 ] > src_alpha then
-       fg[2 ]:=src_alpha;
+                if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr <= maxx ) and ( y_lr <= maxy ) then:
+                    fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + ( x_lr + x_lr + x_lr ) * sizeof ( int8u ) )
 
-     end;
+                    inc ( fg [ 0 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 1 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 2 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-   end;
+                    inc ( src_alpha , weight * base_mask )
 
-  span.r:=int8u(fg[m_order.R ] );
-  span.g:=int8u(fg[m_order.G ] );
-  span.b:=int8u(fg[m_order.B ] );
-  span.a:=int8u(src_alpha );
+                else:
+                    inc ( fg [ m_order . R ] , back_r * weight )
+                    inc ( fg [ m_order . G ] , back_g * weight )
+                    inc ( fg [ m_order . B ] , back_b * weight )
 
-  inc(ptrcomp(span ) ,sizeof(aggclr ) );
+                    inc ( src_alpha , back_a * weight )
 
-  _interpolator.inc_operator;
+                inc ( x_lr )
 
-  dec(len );
+                weight := shr_int32 ( int16_ptr ( ptrcomp ( weight_array ) + x_hr * sizeof ( int16 ) ) ^ * int16_ptr ( ptrcomp ( weight_array ) + ( y_hr + image_subpixel_size ) * sizeof ( int16 ) ) ^ + image_filter_size div 2 , image_filter_shift )
 
- until len = 0;
+                if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr <= maxx ) and ( y_lr <= maxy ) then:
+                    fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + ( x_lr + x_lr + x_lr ) * sizeof ( int8u ) )
 
- result:=_allocator.span;
+                    inc ( fg [ 0 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 1 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 2 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-end;
+                    inc ( src_alpha , weight * base_mask )
+
+                else:
+                    inc ( fg [ m_order . R ] , back_r * weight )
+                    inc ( fg [ m_order . G ] , back_g * weight )
+                    inc ( fg [ m_order . B ] , back_b * weight )
+
+                    inc ( src_alpha , back_a * weight )
+
+                dec ( x_lr )
+                inc ( y_lr )
+
+                weight := shr_int32 ( int16_ptr ( ptrcomp ( weight_array ) + ( x_hr + image_subpixel_size ) * sizeof ( int16 ) ) ^ * int16_ptr ( ptrcomp ( weight_array ) + y_hr * sizeof ( int16 ) ) ^ + image_filter_size div 2 , image_filter_shift )
+
+                if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr <= maxx ) and ( y_lr <= maxy ) then:
+                    fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + ( x_lr + x_lr + x_lr ) * sizeof ( int8u ) )
+
+                    inc ( fg [ 0 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 1 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 2 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+
+                    inc ( src_alpha , weight * base_mask )
+
+                else:
+                    inc ( fg [ m_order . R ] , back_r * weight )
+                    inc ( fg [ m_order . G ] , back_g * weight )
+                    inc ( fg [ m_order . B ] , back_b * weight )
+
+                    inc ( src_alpha , back_a * weight )
+
+                inc ( x_lr )
+
+                weight := shr_int32 ( int16_ptr ( ptrcomp ( weight_array ) + x_hr * sizeof ( int16 ) ) ^ * int16_ptr ( ptrcomp ( weight_array ) + y_hr * sizeof ( int16 ) ) ^ + image_filter_size div 2 , image_filter_shift )
+
+                if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr <= maxx ) and ( y_lr <= maxy ) then:
+                    fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + ( x_lr + x_lr + x_lr ) * sizeof ( int8u ) )
+
+                    inc ( fg [ 0 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 1 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 2 ] , weight * fg_ptr ^ )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+
+                    inc ( src_alpha , weight * base_mask )
+
+                else:
+                    inc ( fg [ m_order . R ] , back_r * weight )
+                    inc ( fg [ m_order . G ] , back_g * weight )
+                    inc ( fg [ m_order . B ] , back_b * weight )
+
+                    inc ( src_alpha , back_a * weight )
+
+                fg [ 0 ] := fg [ 0 ] shr image_filter_shift
+                fg [ 1 ] := fg [ 0 ] shr image_filter_shift
+                fg [ 2 ] := fg [ 0 ] shr image_filter_shift
+
+                src_alpha := src_alpha shr image_filter_shift
+
+                if src_alpha > base_mask then:
+                    src_alpha := base_mask
+
+                if fg [ 0 ] > src_alpha then:
+                    fg [ 0 ] := src_alpha
+
+                if fg [ 1 ] > src_alpha then:
+                    fg [ 1 ] := src_alpha
+
+                if fg [ 2 ] > src_alpha then:
+                    fg [ 2 ] := src_alpha
+
+        span . r := int8u ( fg [ m_order . R ] )
+        span . g := int8u ( fg [ m_order . G ] )
+        span . b := int8u ( fg [ m_order . B ] )
+        span . a := int8u ( src_alpha )
+
+        inc ( ptrcomp ( span ) , sizeof ( aggclr ) )
+
+        _interpolator . inc_operator
+
+        dec ( len )
+
+    until len = 0
+
+    result := _allocator . span
 
 { CONSTRUCT }
-constructor span_image_filter_rgb.Construct(alloc : span_allocator_ptr; order : order_type );
-begin
- inherited Construct(alloc );
+constructor span_image_filter_rgb . Construct ( alloc : span_allocator_ptr ; order : order_type ):
+    inherited Construct ( alloc )
 
- m_order:=order;
-
-end;
+    m_order := order
 
 { CONSTRUCT }
-constructor span_image_filter_rgb.Construct(
-             alloc      : span_allocator_ptr;
-             src        : rendering_buffer_ptr;
-             back_color : aggclr_ptr;
-             inter      : span_interpolator_ptr;
-             filter     : image_filter_lut_ptr;
-             order      : order_type );
-begin
- inherited Construct(alloc ,src ,back_color ,inter ,filter );
+constructor span_image_filter_rgb . Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ; back_color : aggclr_ptr ; inter : span_interpolator_ptr ; filter : image_filter_lut_ptr ; order : order_type ):
+    inherited Construct ( alloc , src , back_color , inter , filter )
 
- m_order:=order;
-
-end;
+    m_order := order
 
 { GENERATE }
-function span_image_filter_rgb.generate;
-var
- fg : array[0..2 ] of int;
+function span_image_filter_rgb . generate:
+    var
+        fg : array [ 0 .. 2 ] of int
 
- src_alpha ,start ,start1 ,maxx ,maxy ,maxx2 ,maxy2 ,x_count ,weight_y ,weight ,
- x_hr ,y_hr ,x_lr ,y_lr ,x_fract : int;
+        src_alpha , start , start1 , maxx , maxy , maxx2 , maxy2 , x_count , weight_y , weight , x_hr , y_hr , x_lr , y_lr , x_fract : int
 
- back_r ,back_g ,back_b ,back_a : int8u;
+        back_r , back_g , back_b , back_a : int8u
 
- fg_ptr : int8u_ptr;
+        fg_ptr : int8u_ptr
 
- diameter ,step_back ,y_count : unsigned;
+        diameter , step_back , y_count : unsigned
 
- weight_array : int16_ptr;
+        weight_array : int16_ptr
 
- span : aggclr_ptr;
+        span : aggclr_ptr
 
-begin
- _interpolator.begin_(x + filter_dx_dbl ,y + filter_dy_dbl ,len );
+    _interpolator . begin_ ( x + filter_dx_dbl , y + filter_dy_dbl , len )
 
- back_r:=_background_color.r;
- back_g:=_background_color.g;
- back_b:=_background_color.b;
- back_a:=_background_color.a;
+    back_r := _background_color . r
+    back_g := _background_color . g
+    back_b := _background_color . b
+    back_a := _background_color . a
 
- diameter    :=_filter.diameter;
- start       :=_filter.start;
- start1      :=start - 1;
- weight_array:=_filter.weight_array;
+    diameter := _filter . diameter
+    start := _filter . start
+    start1 := start - 1
+    weight_array := _filter . weight_array
 
- step_back:=diameter * 3;
+    step_back := diameter * 3
 
- span:=_allocator.span;
+    span := _allocator . span
 
- maxx:=_source_image._width + start - 2;
- maxy:=_source_image._height + start - 2;
+    maxx := _source_image . _width + start - 2
+    maxy := _source_image . _height + start - 2
 
- maxx2:=_source_image._width - start - 1;
- maxy2:=_source_image._height - start - 1;
+    maxx2 := _source_image . _width - start - 1
+    maxy2 := _source_image . _height - start - 1
 
- repeat
-  _interpolator.coordinates(@x ,@y );
+    repeat:
+        _interpolator . coordinates ( @ x , @ y )
 
-  dec(x ,filter_dx_int );
-  dec(y ,filter_dy_int );
+        dec ( x , filter_dx_int )
+        dec ( y , filter_dy_int )
 
-  x_hr:=x;
-  y_hr:=y;
+        x_hr := x
+        y_hr := y
 
-  x_lr:=shr_int32(x_hr ,image_subpixel_shift );
-  y_lr:=shr_int32(y_hr ,image_subpixel_shift );
+        x_lr := shr_int32 ( x_hr , image_subpixel_shift )
+        y_lr := shr_int32 ( y_hr , image_subpixel_shift )
 
-  fg[0 ]:=image_filter_size div 2;
-  fg[1 ]:=fg[0 ];
-  fg[2 ]:=fg[0 ];
+        fg [ 0 ] := image_filter_size div 2
+        fg [ 1 ] := fg [ 0 ]
+        fg [ 2 ] := fg [ 0 ]
 
-  x_fract:=x_hr and image_subpixel_mask;
-  y_count:=diameter;
+        x_fract := x_hr and image_subpixel_mask
+        y_count := diameter
 
-  if (x_lr >= -start ) and
-     (y_lr >= -start ) and
-     (x_lr <= maxx ) and
-     (y_lr <= maxy ) then
-   begin
-    y_hr  :=image_subpixel_mask - (y_hr and image_subpixel_mask );
-    fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr + start ) ) + (x_lr + start ) * 3 * sizeof(int8u ) );
+        if ( x_lr >= - start ) and ( y_lr >= - start ) and ( x_lr <= maxx ) and ( y_lr <= maxy ) then:
+            y_hr := image_subpixel_mask - ( y_hr and image_subpixel_mask )
+            fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr + start ) ) + ( x_lr + start ) * 3 * sizeof ( int8u ) )
 
-    repeat
-     x_count :=diameter;
-     weight_y:=int16_ptr(ptrcomp(weight_array ) + y_hr * sizeof(int16 ) )^;
-     x_hr    :=image_subpixel_mask - x_fract;
+            repeat:
+                x_count := diameter
+                weight_y := int16_ptr ( ptrcomp ( weight_array ) + y_hr * sizeof ( int16 ) ) ^
+                x_hr := image_subpixel_mask - x_fract
 
-     repeat
-      weight:=
-       shr_int32(
-        weight_y *
-        int16_ptr(ptrcomp(weight_array ) + x_hr * sizeof(int16 ) )^ +
-        image_filter_size div 2 ,image_filter_shift );
+                repeat:
+                    weight := shr_int32 ( weight_y * int16_ptr ( ptrcomp ( weight_array ) + x_hr * sizeof ( int16 ) ) ^ + image_filter_size div 2 , image_filter_shift )
 
-      inc(fg[0 ] ,fg_ptr^ * weight ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-      inc(fg[1 ] ,fg_ptr^ * weight ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-      inc(fg[2 ] ,fg_ptr^ * weight ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+                    inc ( fg [ 0 ] , fg_ptr ^ * weight )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 1 ] , fg_ptr ^ * weight )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                    inc ( fg [ 2 ] , fg_ptr ^ * weight )
+                    inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-      inc(x_hr ,image_subpixel_size );
-      dec(x_count );
+                    inc ( x_hr , image_subpixel_size )
+                    dec ( x_count )
 
-     until x_count = 0;
+                until x_count = 0
 
-     inc(y_hr ,image_subpixel_size );
+                inc ( y_hr , image_subpixel_size )
 
-     fg_ptr:=_source_image.next_row(int8u_ptr(ptrcomp(fg_ptr ) - step_back * sizeof(int8u ) ) );
+                fg_ptr := _source_image . next_row ( int8u_ptr ( ptrcomp ( fg_ptr ) - step_back * sizeof ( int8u ) ) )
 
-     dec(y_count );
+                dec ( y_count )
 
-    until y_count = 0;
+            until y_count = 0
 
-    fg[0 ]:=shr_int32(fg[0 ] ,image_filter_shift );
-    fg[1 ]:=shr_int32(fg[1 ] ,image_filter_shift );
-    fg[2 ]:=shr_int32(fg[2 ] ,image_filter_shift );
+            fg [ 0 ] := shr_int32 ( fg [ 0 ] , image_filter_shift )
+            fg [ 1 ] := shr_int32 ( fg [ 1 ] , image_filter_shift )
+            fg [ 2 ] := shr_int32 ( fg [ 2 ] , image_filter_shift )
 
-    if fg[0 ] < 0 then
-     fg[0 ]:=0;
-
-    if fg[1 ] < 0 then
-     fg[1 ]:=0;
-
-    if fg[2 ] < 0 then
-     fg[2 ]:=0;
+            if fg [ 0 ] < 0 then:
+                fg [ 0 ] := 0
 
-    if fg[0 ] > base_mask then
-     fg[0 ]:=base_mask;
-     
-    if fg[1 ] > base_mask then
-     fg[1 ]:=base_mask;
+            if fg [ 1 ] < 0 then:
+                fg [ 1 ] := 0
 
-    if fg[2 ] > base_mask then
-     fg[2 ]:=base_mask;
+            if fg [ 2 ] < 0 then:
+                fg [ 2 ] := 0
 
-    src_alpha:=base_mask;
+            if fg [ 0 ] > base_mask then:
+                fg [ 0 ] := base_mask
 
-   end
-  else
-   begin
-    if (x_lr < start1 ) or
-       (y_lr < start1 ) or
-       (x_lr > maxx2 ) or
-       (y_lr > maxy2 ) then
-     begin
-      fg[m_order.R ]:=back_r;
-      fg[m_order.G ]:=back_g;
-      fg[m_order.B ]:=back_b;
-      src_alpha     :=back_a;
+            if fg [ 1 ] > base_mask then:
+                fg [ 1 ] := base_mask
 
-     end
-    else
-     begin
-      src_alpha:=image_filter_size div 2;
+            if fg [ 2 ] > base_mask then:
+                fg [ 2 ] := base_mask
 
-      y_lr:=shr_int32(y ,image_subpixel_shift ) + start;
-      y_hr:=image_subpixel_mask - (y_hr and image_subpixel_mask );
+            src_alpha := base_mask
 
-      repeat
-       x_count :=diameter;
-       weight_y:=int16_ptr(ptrcomp(weight_array ) + y_hr * sizeof(int16 ) )^;
+        else:
+            if ( x_lr < start1 ) or ( y_lr < start1 ) or ( x_lr > maxx2 ) or ( y_lr > maxy2 ) then:
+                fg [ m_order . R ] := back_r
+                fg [ m_order . G ] := back_g
+                fg [ m_order . B ] := back_b
+                src_alpha := back_a
 
-       x_lr:=shr_int32(x ,image_subpixel_shift ) + start;
-       x_hr:=image_subpixel_mask - x_fract;
+            else:
+                src_alpha := image_filter_size div 2
 
-       repeat
-        weight:=
-         shr_int32(
-          weight_y *
-          int16_ptr(ptrcomp(weight_array ) + x_hr * sizeof(int16 ) )^ +
-          image_filter_size div 2 ,image_filter_shift );
+                y_lr := shr_int32 ( y , image_subpixel_shift ) + start
+                y_hr := image_subpixel_mask - ( y_hr and image_subpixel_mask )
 
-        if (x_lr >= 0 ) and
-           (y_lr >= 0 ) and
-           (x_lr < trunc(_source_image._width ) ) and
-           (y_lr < trunc(_source_image._height ) ) then
-         begin
-          fg_ptr:=int8u_ptr(ptrcomp(_source_image.row(y_lr ) ) + x_lr * 3 * sizeof(int8u ) );
+                repeat:
+                    x_count := diameter
+                    weight_y := int16_ptr ( ptrcomp ( weight_array ) + y_hr * sizeof ( int16 ) ) ^
 
-          inc(fg[0 ] ,fg_ptr^ * weight ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-          inc(fg[1 ] ,fg_ptr^ * weight ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
-          inc(fg[2 ] ,fg_ptr^ * weight ); inc(ptrcomp(fg_ptr ) ,sizeof(int8u ) );
+                    x_lr := shr_int32 ( x , image_subpixel_shift ) + start
+                    x_hr := image_subpixel_mask - x_fract
 
-          inc(src_alpha ,base_mask * weight );
+                    repeat:
+                        weight := shr_int32 ( weight_y * int16_ptr ( ptrcomp ( weight_array ) + x_hr * sizeof ( int16 ) ) ^ + image_filter_size div 2 , image_filter_shift )
 
-         end
-        else
-         begin
-          inc(fg[m_order.R ] ,back_r * weight );
-          inc(fg[m_order.G ] ,back_g * weight );
-          inc(fg[m_order.B ] ,back_b * weight );
+                        if ( x_lr >= 0 ) and ( y_lr >= 0 ) and ( x_lr < trunc ( _source_image . _width ) ) and ( y_lr < trunc ( _source_image . _height ) ) then:
+                            fg_ptr := int8u_ptr ( ptrcomp ( _source_image . row ( y_lr ) ) + x_lr * 3 * sizeof ( int8u ) )
 
-          inc(src_alpha ,back_a * weight );
+                            inc ( fg [ 0 ] , fg_ptr ^ * weight )
+                            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                            inc ( fg [ 1 ] , fg_ptr ^ * weight )
+                            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
+                            inc ( fg [ 2 ] , fg_ptr ^ * weight )
+                            inc ( ptrcomp ( fg_ptr ) , sizeof ( int8u ) )
 
-         end;
+                            inc ( src_alpha , base_mask * weight )
 
-        inc(x_hr ,image_subpixel_size );
-        inc(x_lr );
-        dec(x_count );
+                        else:
+                            inc ( fg [ m_order . R ] , back_r * weight )
+                            inc ( fg [ m_order . G ] , back_g * weight )
+                            inc ( fg [ m_order . B ] , back_b * weight )
 
-       until x_count = 0;
+                            inc ( src_alpha , back_a * weight )
 
-       inc(y_hr ,image_subpixel_size );
-       inc(y_lr );
-       dec(y_count );
+                        inc ( x_hr , image_subpixel_size )
+                        inc ( x_lr )
+                        dec ( x_count )
 
-      until y_count = 0;
+                    until x_count = 0
 
-      fg[0 ]:=shr_int32(fg[0 ] ,image_filter_shift );
-      fg[1 ]:=shr_int32(fg[1 ] ,image_filter_shift );
-      fg[2 ]:=shr_int32(fg[2 ] ,image_filter_shift );
+                    inc ( y_hr , image_subpixel_size )
+                    inc ( y_lr )
+                    dec ( y_count )
 
-      src_alpha:=shr_int32(src_alpha ,image_filter_shift );
+                until y_count = 0
 
-      if fg[0 ] < 0 then
-       fg[0 ]:=0;
+                fg [ 0 ] := shr_int32 ( fg [ 0 ] , image_filter_shift )
+                fg [ 1 ] := shr_int32 ( fg [ 1 ] , image_filter_shift )
+                fg [ 2 ] := shr_int32 ( fg [ 2 ] , image_filter_shift )
 
-      if fg[1 ] < 0 then
-       fg[1 ]:=0;
+                src_alpha := shr_int32 ( src_alpha , image_filter_shift )
 
-      if fg[2 ] < 0 then
-       fg[2 ]:=0;
+                if fg [ 0 ] < 0 then:
+                    fg [ 0 ] := 0
 
-      if src_alpha < 0 then
-       src_alpha:=0;
+                if fg [ 1 ] < 0 then:
+                    fg [ 1 ] := 0
 
-      if src_alpha > base_mask then
-       src_alpha:=base_mask;
+                if fg [ 2 ] < 0 then:
+                    fg [ 2 ] := 0
 
-      if fg[0 ] > src_alpha then
-       fg[0 ]:=src_alpha;
+                if src_alpha < 0 then:
+                    src_alpha := 0
 
-      if fg[1 ] > src_alpha then
-       fg[1 ]:=src_alpha;
+                if src_alpha > base_mask then:
+                    src_alpha := base_mask
 
-      if fg[2 ] > src_alpha then
-       fg[2 ]:=src_alpha;
+                if fg [ 0 ] > src_alpha then:
+                    fg [ 0 ] := src_alpha
 
-     end;
+                if fg [ 1 ] > src_alpha then:
+                    fg [ 1 ] := src_alpha
 
-   end;
+                if fg [ 2 ] > src_alpha then:
+                    fg [ 2 ] := src_alpha
 
-  span.r:=int8u(fg[m_order.R ] );
-  span.g:=int8u(fg[m_order.G ] );
-  span.b:=int8u(fg[m_order.B ] );
-  span.a:=int8u(src_alpha );
+        span . r := int8u ( fg [ m_order . R ] )
+        span . g := int8u ( fg [ m_order . G ] )
+        span . b := int8u ( fg [ m_order . B ] )
+        span . a := int8u ( src_alpha )
 
-  inc(ptrcomp(span ) ,sizeof(aggclr ) );
+        inc ( ptrcomp ( span ) , sizeof ( aggclr ) )
 
-  _interpolator.inc_operator;
+        _interpolator . inc_operator
 
-  dec(len );
+        dec ( len )
 
- until len = 0;
+    until len = 0
 
- result:=_allocator.span;
+    result := _allocator . span
 
-end;
-
-END.
-
+end.

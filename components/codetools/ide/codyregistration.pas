@@ -23,199 +23,141 @@
   Abstract:
     Registering menu items, shortcuts and components in the Lazarus IDE.
 }
-unit CodyRegistration;
+unit CodyRegistration
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LazUtils
-  LazUTF8,
-  // LCL
-  Controls,
-  // IdeIntf
-  MenuIntf, IDEWindowIntf, SrcEditorIntf, IDEOptionsIntf, IDEOptEditorIntf,
-  ProjectIntf, IDECommands,
-  // CodeTools
-  NewIDEWndDlg, CodeToolManager,
-  CodyStrConsts, CodyUtils, CodyCtrls, CodyOpts,
-  PPUListDlg, AddAssignMethodDlg, AddWithBlockDlg, CodyFindOverloads,
-  {$IFDEF EnableCodyExperiments}
-  CodyCopyDeclaration,
-  {$ENDIF}
-  CodyNodeInfoDlg, CodyFrm, DeclareVarDlg, CodyIdentifiersDlg, CodyMiscOptsFrame;
+// LazUtils
+// LCL
+// IdeIntf
+// CodeTools
+uses Classes , SysUtils , LazUTF8 , Controls , MenuIntf , IDEWindowIntf , SrcEditorIntf , IDEOptionsIntf , IDEOptEditorIntf , ProjectIntf , IDECommands , NewIDEWndDlg , CodeToolManager , CodyStrConsts , CodyUtils , CodyCtrls , CodyOpts , PPUListDlg , AddAssignMethodDlg , AddWithBlockDlg , CodyFindOverloads , {$IFDEF EnableCodyExperiments} CodyCopyDeclaration , {$ENDIF} CodyNodeInfoDlg , CodyFrm , DeclareVarDlg , CodyIdentifiersDlg , CodyMiscOptsFrame
 
-procedure Register;
+procedure Register
 
-function CreateRefactorCommand(CmdCatCodeTools: TIDECommandCategory;
-  Name, Description: string;
-  const OnExecuteMethod: TNotifyEvent; const OnExecuteProc: TNotifyProcedure;
-  const MenuCaption: string = ''): TIDECommand;
-function CreateSourceCommand(CmdCatCodeTools: TIDECommandCategory;
-  Name, Description: string;
-  const OnExecuteMethod: TNotifyEvent; const OnExecuteProc: TNotifyProcedure;
-  const MenuCaption: string = ''): TIDECommand;
+function CreateRefactorCommand ( CmdCatCodeTools : TIDECommandCategory ; Name , Description : string ; const OnExecuteMethod : TNotifyEvent ; const OnExecuteProc : TNotifyProcedure ; const MenuCaption : string = '' ) : TIDECommand
+function CreateSourceCommand ( CmdCatCodeTools : TIDECommandCategory ; Name , Description : string ; const OnExecuteMethod : TNotifyEvent ; const OnExecuteProc : TNotifyProcedure ; const MenuCaption : string = '' ) : TIDECommand
 
 implementation
 
 {$R cody.res}
 
-function CreateRefactorCommand(CmdCatCodeTools: TIDECommandCategory;
-  Name, Description: string;
-  const OnExecuteMethod: TNotifyEvent; const OnExecuteProc: TNotifyProcedure;
-  const MenuCaption: string): TIDECommand;
-begin
-  Result:=RegisterIDECommand(CmdCatCodeTools, Name, Description,
-    CleanIDEShortCut,CleanIDEShortCut,OnExecuteMethod,OnExecuteProc);
-  RegisterIDEMenuCommand(SrcEditSubMenuRefactor, 'SrcEditRefactor'+Name,
-    MenuCaption, nil, nil, Result);
-  RegisterIDEMenuCommand(itmRefactorAdvanced, 'BarRefactor'+Name,
-    MenuCaption, nil, nil, Result);
-end;
+function CreateRefactorCommand ( CmdCatCodeTools : TIDECommandCategory ; Name , Description : string ; const OnExecuteMethod : TNotifyEvent ; const OnExecuteProc : TNotifyProcedure ; const MenuCaption : string ) : TIDECommand:
+    Result := RegisterIDECommand ( CmdCatCodeTools , Name , Description , CleanIDEShortCut , CleanIDEShortCut , OnExecuteMethod , OnExecuteProc )
+    RegisterIDEMenuCommand ( SrcEditSubMenuRefactor , 'SrcEditRefactor' + Name , MenuCaption , nil , nil , Result )
+    RegisterIDEMenuCommand ( itmRefactorAdvanced , 'BarRefactor' + Name , MenuCaption , nil , nil , Result )
 
-function CreateSourceCommand(CmdCatCodeTools: TIDECommandCategory; Name,
-  Description: string; const OnExecuteMethod: TNotifyEvent;
-  const OnExecuteProc: TNotifyProcedure; const MenuCaption: string
-  ): TIDECommand;
-begin
-  Result:=RegisterIDECommand(CmdCatCodeTools, Name, Description,
-    CleanIDEShortCut,CleanIDEShortCut,OnExecuteMethod,OnExecuteProc);
-  RegisterIDEMenuCommand(SrcEditSubMenuSource, 'SrcEditSource'+Name,
-    MenuCaption, nil, nil, Result);
-  RegisterIDEMenuCommand(itmSourceInsertions, 'BarSource'+Name,
-    MenuCaption, nil, nil, Result);
-end;
+function CreateSourceCommand ( CmdCatCodeTools : TIDECommandCategory ; Name , Description : string ; const OnExecuteMethod : TNotifyEvent ; const OnExecuteProc : TNotifyProcedure ; const MenuCaption : string ) : TIDECommand:
+    Result := RegisterIDECommand ( CmdCatCodeTools , Name , Description , CleanIDEShortCut , CleanIDEShortCut , OnExecuteMethod , OnExecuteProc )
+    RegisterIDEMenuCommand ( SrcEditSubMenuSource , 'SrcEditSource' + Name , MenuCaption , nil , nil , Result )
+    RegisterIDEMenuCommand ( itmSourceInsertions , 'BarSource' + Name , MenuCaption , nil , nil , Result )
 
-procedure Register;
-var
-  CmdCatProjectMenu: TIDECommandCategory;
-  CmdCatCodeTools: TIDECommandCategory;
-  CmdCatFileMenu: TIDECommandCategory;
-  PPUListCommand: TIDECommand;
-  ShowCodeNodeInfoCommand: TIDECommand;
-  CmdCatView: TIDECommandCategory;
-  ViewCodyWindowCommand: TIDECommand;
-  CmdCatSearchReplace: TIDECommandCategory;
-begin
-  CodyOptions:=TCodyMiscOptions.Create;
-  CodyOptions.LoadSafe;
+procedure Register:
+    var
+        CmdCatProjectMenu : TIDECommandCategory
+        CmdCatCodeTools : TIDECommandCategory
+        CmdCatFileMenu : TIDECommandCategory
+        PPUListCommand : TIDECommand
+        ShowCodeNodeInfoCommand : TIDECommand
+        CmdCatView : TIDECommandCategory
+        ViewCodyWindowCommand : TIDECommand
+        CmdCatSearchReplace : TIDECommandCategory
+    CodyOptions := TCodyMiscOptions . Create
+    CodyOptions . LoadSafe
 
-  CmdCatFileMenu:=IDECommandList.FindCategoryByName('FileMenu');
-  if CmdCatFileMenu=nil then
-    raise Exception.Create('cody: command category FileMenu not found');
-  CmdCatSearchReplace:=IDECommandList.FindCategoryByName('SearchReplace');
-  if CmdCatSearchReplace=nil then
-    raise Exception.Create('cody: command category SearchReplace not found');
-  CmdCatProjectMenu:=IDECommandList.FindCategoryByName('ProjectMenu');
-  if CmdCatProjectMenu=nil then
-    raise Exception.Create('cody: command category ProjectMenu not found');
-  CmdCatCodeTools:=IDECommandList.FindCategoryByName(CommandCategoryCodeTools);
-  if CmdCatCodeTools=nil then
-    raise Exception.Create('cody: command category '+CommandCategoryCodeTools+' not found');
-  CmdCatView:=IDECommandList.FindCategoryByName(CommandCategoryViewName);
-  if CmdCatView=nil then
-    raise Exception.Create('cody: command category '+CommandCategoryViewName+' not found');
+    CmdCatFileMenu := IDECommandList . FindCategoryByName ( 'FileMenu' )
+    if CmdCatFileMenu = nil then:
+        raise Exception . Create ( 'cody: command category FileMenu not found' )
+    CmdCatSearchReplace := IDECommandList . FindCategoryByName ( 'SearchReplace' )
+    if CmdCatSearchReplace = nil then:
+        raise Exception . Create ( 'cody: command category SearchReplace not found' )
+    CmdCatProjectMenu := IDECommandList . FindCategoryByName ( 'ProjectMenu' )
+    if CmdCatProjectMenu = nil then:
+        raise Exception . Create ( 'cody: command category ProjectMenu not found' )
+    CmdCatCodeTools := IDECommandList . FindCategoryByName ( CommandCategoryCodeTools )
+    if CmdCatCodeTools = nil then:
+        raise Exception . Create ( 'cody: command category ' + CommandCategoryCodeTools + ' not found' )
+    CmdCatView := IDECommandList . FindCategoryByName ( CommandCategoryViewName )
+    if CmdCatView = nil then:
+        raise Exception . Create ( 'cody: command category ' + CommandCategoryViewName + ' not found' )
 
-  // Project menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    // Project menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-  // show ppu list of project
-  PPUListCommand:=RegisterIDECommand(CmdCatProjectMenu, 'ShowPPUList',
-    crsShowUsedPpuFiles,
-    CleanIDEShortCut,CleanIDEShortCut,nil,@ShowPPUList);
-  RegisterIDEMenuCommand(itmProjectWindowSection,'PPUList',crsShowUsedPpuFiles,
-    nil,nil,PPUListCommand);
+    // show ppu list of project
+    PPUListCommand := RegisterIDECommand ( CmdCatProjectMenu , 'ShowPPUList' , crsShowUsedPpuFiles , CleanIDEShortCut , CleanIDEShortCut , nil , @ ShowPPUList )
+    RegisterIDEMenuCommand ( itmProjectWindowSection , 'PPUList' , crsShowUsedPpuFiles , nil , nil , PPUListCommand )
 
-  // Source menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    // Source menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-  // insert file at cursor
-  CreateSourceCommand(CmdCatFileMenu,'InsertFileAtCursor',
-    crsInsertFileAtCursor,nil,@InsertFileAtCursor);
+    // insert file at cursor
+    CreateSourceCommand ( CmdCatFileMenu , 'InsertFileAtCursor' , crsInsertFileAtCursor , nil , @ InsertFileAtCursor )
 
-  // add call inherited
-  CreateSourceCommand(CmdCatCodeTools,'InsertCallInherited',
-    crsInsertCallInherited,nil,@InsertCallInherited);
+    // add call inherited
+    CreateSourceCommand ( CmdCatCodeTools , 'InsertCallInherited' , crsInsertCallInherited , nil , @ InsertCallInherited )
 
-  // insert int64 ID
-  CreateSourceCommand(CmdCatCodeTools,'InsertInt64ID',
-    crsInsertInt64IdYYYYDDMMhhnnss, nil, @InsertInt64ID);
+    // insert int64 ID
+    CreateSourceCommand ( CmdCatCodeTools , 'InsertInt64ID' , crsInsertInt64IdYYYYDDMMhhnnss , nil , @ InsertInt64ID )
 
-  // Show unit / identifier dictionary
-  InitUnitDictionary;
-  CreateSourceCommand(CmdCatCodeTools,'ShowUnitDictionary',
-    crsShowUnitIdentifierDictionary,nil,@ShowUnitDictionaryDialog);
+    // Show unit / identifier dictionary
+    InitUnitDictionary
+    CreateSourceCommand ( CmdCatCodeTools , 'ShowUnitDictionary' , crsShowUnitIdentifierDictionary , nil , @ ShowUnitDictionaryDialog )
 
-  // Find overloads
-  CreateSourceCommand(CmdCatCodeTools,'FindProcOverloads',
-    crsFindProcedureMethodOverloads, nil, @ShowFindOverloadsClicked);
+    // Find overloads
+    CreateSourceCommand ( CmdCatCodeTools , 'FindProcOverloads' , crsFindProcedureMethodOverloads , nil , @ ShowFindOverloadsClicked )
 
-  // Refactor menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    // Refactor menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-  // declare variable
-  CreateRefactorCommand(CmdCatCodeTools,'DeclareVariable',
-    crsDeclareVariable,nil,@ShowDeclareVariableDialog,crsDeclareVariable2);
+    // declare variable
+    CreateRefactorCommand ( CmdCatCodeTools , 'DeclareVariable' , crsDeclareVariable , nil , @ ShowDeclareVariableDialog , crsDeclareVariable2 )
 
-  // add Assign method
-  CreateRefactorCommand(CmdCatCodeTools,'AddAssignMethod',
-    crsAddAssignMethod,nil,@ShowAddAssignMethodDialog,crsAddAssignMethod2);
+    // add Assign method
+    CreateRefactorCommand ( CmdCatCodeTools , 'AddAssignMethod' , crsAddAssignMethod , nil , @ ShowAddAssignMethodDialog , crsAddAssignMethod2 )
 
-  // Copy declaration to clipboard
-  {$IFDEF EnableCodyExperiments}
-  CreateRefactorCommand(CmdCatCodeTools,'CopyDeclarationToClipboard',
-    crsCopyDeclarationToClipboard,nil,@CopyDeclarationToClipboard);
-  {$ENDIF}
+    // Copy declaration to clipboard
+    {$IFDEF EnableCodyExperiments}
+    CreateRefactorCommand ( CmdCatCodeTools , 'CopyDeclarationToClipboard' , crsCopyDeclarationToClipboard , nil , @ CopyDeclarationToClipboard )
+    {$ENDIF}
 
-  // Cut declaration to clipboard
-  {$IFDEF EnableCodyExperiments}
-  CreateRefactorCommand(CmdCatCodeTools,'CutDeclarationToClipboard',
-    crsCutDeclarationToClipboard,nil,@CutDeclarationToClipboard);
-  {$ENDIF}
+    // Cut declaration to clipboard
+    {$IFDEF EnableCodyExperiments}
+    CreateRefactorCommand ( CmdCatCodeTools , 'CutDeclarationToClipboard' , crsCutDeclarationToClipboard , nil , @ CutDeclarationToClipboard )
+    {$ENDIF}
 
-  // explode a With block
-  CreateRefactorCommand(CmdCatCodeTools,'ExplodeAWithBlock',
-    crsExplodeAWithBlock,nil,@ExplodeAWithBlockCmd);
-  // add a With block
-  CreateRefactorCommand(CmdCatCodeTools,'AddAWithBlock',
-    crsAddAWithBlock,nil,@ShowAddWithBlockDialog);
+    // explode a With block
+    CreateRefactorCommand ( CmdCatCodeTools , 'ExplodeAWithBlock' , crsExplodeAWithBlock , nil , @ ExplodeAWithBlockCmd )
+    // add a With block
+    CreateRefactorCommand ( CmdCatCodeTools , 'AddAWithBlock' , crsAddAWithBlock , nil , @ ShowAddWithBlockDialog )
 
+    // IDE internals menu - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-  // IDE internals menu - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    // Show CodeTools node info
+    ShowCodeNodeInfoCommand := RegisterIDECommand ( CmdCatCodeTools , 'ShowCodeNodeInfo' , crsShowCodeToolsNodeInfo , CleanIDEShortCut , CleanIDEShortCut , nil , @ ShowCodeNodeInfoDialog )
+    RegisterIDEMenuCommand ( itmViewIDEInternalsWindows , 'ShowCodeNodeInfo' , crsShowCodeToolsNodeInfo , nil , nil , ShowCodeNodeInfoCommand )
 
-  // Show CodeTools node info
-  ShowCodeNodeInfoCommand:=RegisterIDECommand(CmdCatCodeTools, 'ShowCodeNodeInfo',
-    crsShowCodeToolsNodeInfo,
-    CleanIDEShortCut,CleanIDEShortCut,nil,@ShowCodeNodeInfoDialog);
-  RegisterIDEMenuCommand(itmViewIDEInternalsWindows, 'ShowCodeNodeInfo',
-    crsShowCodeToolsNodeInfo, nil, nil, ShowCodeNodeInfoCommand);
+    // View menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    {$IFDEF EnableCodyExperiments}
+    // Cody tool window
+    ViewCodyWindowCommand := RegisterIDECommand ( CmdCatView , 'Cody' , 'Cody' , CleanIDEShortCut , CleanIDEShortCut , nil , @ ShowCodyWindow )
+    RegisterIDEMenuCommand ( itmViewMainWindows , 'ViewCody' , 'Cody' , nil , nil , ViewCodyWindowCommand )
+    {$ENDIF}
 
-  // View menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  {$IFDEF EnableCodyExperiments}
-  // Cody tool window
-  ViewCodyWindowCommand:=RegisterIDECommand(CmdCatView, 'Cody',
-    'Cody', CleanIDEShortCut, CleanIDEShortCut, nil, @ShowCodyWindow);
-  RegisterIDEMenuCommand(itmViewMainWindows, 'ViewCody',
-    'Cody', nil, nil, ViewCodyWindowCommand)
-  {$ENDIF};
+    // Components - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    RegisterComponents ( 'LazControls' , [ TCodyTreeView ] )
 
-  // Components - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  RegisterComponents('LazControls',[TCodyTreeView]);
+    // Windows - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    CodyWindowCreator := IDEWindowCreators . Add ( CodyWindowName , @ CreateCodyWindow , nil , '80%' , '50%' , '+18%' , '+25%' , 'CodeExplorer' , alBottom )
 
-  // Windows - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  CodyWindowCreator:=IDEWindowCreators.Add(CodyWindowName,@CreateCodyWindow,nil,
-    '80%','50%','+18%','+25%','CodeExplorer',alBottom);
+    // File types - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    RegisterProjectFileDescriptor ( TFileDescIDEDockableWindow . Create )
 
-  // File types - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  RegisterProjectFileDescriptor(TFileDescIDEDockableWindow.Create);
+    // Options Frame - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    CodyMiscOptionID := RegisterIDEOptionsEditor ( GroupCodetools , TCodyMiscOptionsFrame , CodyMiscOptionID ) ^ . Index
+    CodyOptions . Apply
 
-  // Options Frame - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  CodyMiscOptionID:=RegisterIDEOptionsEditor(GroupCodetools,
-      TCodyMiscOptionsFrame,CodyMiscOptionID)^.Index;
-  CodyOptions.Apply;
-
-  // Global handlers - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  SourceEditorManagerIntf.RegisterCopyPasteEvent(@Cody.SrcEditCopyPaste);
-end;
+    // Global handlers - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    SourceEditorManagerIntf . RegisterCopyPasteEvent ( @ Cody . SrcEditCopyPaste )
 
 end.
-

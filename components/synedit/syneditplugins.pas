@@ -34,35 +34,32 @@ located at http://SynEdit.SourceForge.net
 Known Issues:
 -------------------------------------------------------------------------------}
 
-unit SynEditPlugins;
+unit SynEditPlugins
 
 {$I synedit.inc}
 
 interface
 
-uses
-  Classes, Menus, LCLType, SysUtils,
-  SynEdit, SynEditKeyCmds, SynEditTypes, SynEditStrConst, SynEditMiscClasses;
+uses Classes , Menus , LCLType , SysUtils , SynEdit , SynEditKeyCmds , SynEditTypes , SynEditStrConst , SynEditMiscClasses
 
 type
 
-  { TLazSynMultiEditPlugin }
+    { TLazSynMultiEditPlugin }
 
-  TLazSynMultiEditPlugin = class(TLazSynEditPlugin)
-  private
-    FEditors: TList;
-    FEditorWasAdded: Boolean;
-    function GetEditorCount: integer;
-    function GetEditors(aIndex: integer): TCustomSynEdit;
-  protected
-    function  IndexOfEditor(const AValue: TCustomSynEdit): integer;
-    procedure BeforeEditorChange; override;
-    procedure AfterEditorChange; override;
-    function  DoRemoveEditor(AValue: TCustomSynEdit): integer;
-    procedure DoEditorDestroyed(const AValue: TCustomSynEdit); override;
-  public
-    destructor Destroy; override;
-    (* Add/RemoveEditor versus Editor
+    TLazSynMultiEditPlugin = class ( TLazSynEditPlugin ):
+        private
+        FEditors : TList
+        FEditorWasAdded : Boolean
+        function GetEditorCount : integer
+        function GetEditors ( aIndex : integer ) : TCustomSynEdit
+        protected
+        function IndexOfEditor ( const AValue : TCustomSynEdit ) : integer
+        procedure BeforeEditorChange; override;
+        procedure AfterEditorChange; override;
+        function DoRemoveEditor ( AValue : TCustomSynEdit ) : integer
+        procedure DoEditorDestroyed ( const AValue : TCustomSynEdit ); override;
+        public
+        (* Add/RemoveEditor versus Editor
        Unless stated otherwise Plugins inherting from TLazSynMultiEditPlugin can
        either use Add/RemoveEditor or Editor (single-editor-property).
        If Editors are added via AddEditor, then an Editor only set via "Editor:="
@@ -71,483 +68,357 @@ type
        current Editor (out of those in the list). This does however depend on the
        inherited class.
     *)
-    function  AddEditor(AValue: TCustomSynEdit): integer;
-    function  RemoveEditor(AValue: TCustomSynEdit): integer;
-    property Editors[aIndex: integer]: TCustomSynEdit read GetEditors;
-    property EditorCount: integer read GetEditorCount;
-  end;
+        destructor Destroy; override;
+        function AddEditor ( AValue : TCustomSynEdit ) : integer
+        function RemoveEditor ( AValue : TCustomSynEdit ) : integer
+        property Editors [ aIndex : integer ] : TCustomSynEdit read GetEditors
+        property EditorCount : integer read GetEditorCount
 
-  TAbstractSynPlugin = TLazSynMultiEditPlugin;
+    TAbstractSynPlugin = TLazSynMultiEditPlugin
 
-  TAbstractSynHookerPlugin = class(TAbstractSynPlugin)
-  protected
-    procedure HookEditor(aEditor: TCustomSynEdit; aCommandID: TSynEditorCommand;
-      aOldShortCut, aNewShortCut: TShortCut; AFlags: THookedCommandFlags = [hcfPreExec, hcfPostExec]);
-    procedure UnHookEditor(aEditor: TCustomSynEdit;
-      aCommandID: TSynEditorCommand; aShortCut: TShortCut);
-    procedure OnCommand(Sender: TObject; AfterProcessing: boolean;
-      var Handled: boolean; var Command: TSynEditorCommand;
-      var aChar: TUTF8Char;
-      Data: pointer; HandlerData: pointer); virtual; abstract;
-  end;
+    TAbstractSynHookerPlugin = class ( TAbstractSynPlugin ):
+        protected
+        procedure HookEditor ( aEditor : TCustomSynEdit ; aCommandID : TSynEditorCommand ; aOldShortCut , aNewShortCut : TShortCut ; AFlags : THookedCommandFlags = [ hcfPreExec , hcfPostExec ] )
+        procedure UnHookEditor ( aEditor : TCustomSynEdit ; aCommandID : TSynEditorCommand ; aShortCut : TShortCut )
+        procedure OnCommand ( Sender : TObject ; AfterProcessing : boolean ; var Handled : boolean ; var Command : TSynEditorCommand ; var aChar : TUTF8Char ; Data : pointer ; HandlerData : pointer ); virtual; abstract;
 
-  TPluginState = (psNone, psExecuting, psAccepting, psCancelling);
+    TPluginState = ( psNone , psExecuting , psAccepting , psCancelling )
 
-  TAbstractSynSingleHookPlugin = class(TAbstractSynHookerPlugin)
-  private
-    fCommandID: TSynEditorCommand;
-    function IsShortCutStored: Boolean;
-    procedure SetShortCut(const Value: TShortCut);
-  protected
-    fState: TPluginState;
-    fCurrentEditor: TCustomSynEdit;
-    fShortCut: TShortCut;
-    class function DefaultShortCut: TShortCut; virtual;
-    procedure DoEditorAdded(aEditor: TCustomSynEdit); override;
-    procedure DoEditorRemoving(aEditor: TCustomSynEdit); override;
-    {}
-    procedure DoExecute; virtual; abstract;
-    procedure DoAccept; virtual; abstract;
-    procedure DoCancel; virtual; abstract;
-  public
-    constructor Create(aOwner: TComponent); override;
-    destructor Destroy; override;
-    property CommandID: TSynEditorCommand read fCommandID;
-    {}
-    property CurrentEditor: TCustomSynEdit read fCurrentEditor;
-    function Executing: boolean;
-    procedure Execute(aEditor: TCustomSynEdit);
-    procedure Accept;
-    procedure Cancel;
-  published
-    property ShortCut: TShortCut read fShortCut write SetShortCut
-      stored IsShortCutStored;
-  end deprecated;
+    TAbstractSynSingleHookPlugin = class ( TAbstractSynHookerPlugin ):
+        private
+        fCommandID : TSynEditorCommand
+        function IsShortCutStored : Boolean
+        procedure SetShortCut ( const Value : TShortCut )
+        protected
+        fState : TPluginState
+        fCurrentEditor : TCustomSynEdit
+        fShortCut : TShortCut
+        class function DefaultShortCut : TShortCut; virtual;
+        procedure DoEditorAdded ( aEditor : TCustomSynEdit ); override;
+        {}
+        procedure DoEditorRemoving ( aEditor : TCustomSynEdit ); override;
+        procedure DoExecute; virtual; abstract;
+        procedure DoAccept; virtual; abstract;
+        procedure DoCancel; virtual; abstract;
+        public
+        constructor Create ( aOwner : TComponent ); override;
+        destructor Destroy; override;
+        property CommandID : TSynEditorCommand read fCommandID
+        {}
+        property CurrentEditor : TCustomSynEdit read fCurrentEditor
+        function Executing : boolean
+        procedure Execute ( aEditor : TCustomSynEdit )
+        procedure Accept
+        procedure Cancel
+        published
+        property ShortCut : TShortCut read fShortCut write SetShortCut stored IsShortCutStored
+    deprecated
 
-  { use TAbstractSynCompletion for non-visual completion }
+    { use TAbstractSynCompletion for non-visual completion }
 
-  TAbstractSynCompletion = class(TAbstractSynSingleHookPlugin)
-  protected
-    fCurrentString: String;
-  protected
-    procedure SetCurrentString(const Value: String); virtual;
-    procedure OnCommand(Sender: TObject; AfterProcessing: boolean;
-      var Handled: boolean; var Command: TSynEditorCommand;
-      var aChar: TUTF8Char;
-      Data: pointer; HandlerData: pointer); override;
-    procedure DoExecute; override;
-    procedure DoAccept; override;
-    procedure DoCancel; override;
-    function GetCurrentEditorString: String; virtual;
-  public
-    procedure AddEditor(aEditor: TCustomSynEdit);
-    property CurrentString: String read fCurrentString write SetCurrentString;
-  end deprecated;
+    TAbstractSynCompletion = class ( TAbstractSynSingleHookPlugin ):
+        protected
+        fCurrentString : String
+        protected
+        procedure SetCurrentString ( const Value : String ); virtual;
+        procedure OnCommand ( Sender : TObject ; AfterProcessing : boolean ; var Handled : boolean ; var Command : TSynEditorCommand ; var aChar : TUTF8Char ; Data : pointer ; HandlerData : pointer ); override;
+        procedure DoExecute; override;
+        procedure DoAccept; override;
+        procedure DoCancel; override;
+        function GetCurrentEditorString : String; virtual;
+        public
+        procedure AddEditor ( aEditor : TCustomSynEdit )
+        property CurrentString : String read fCurrentString write SetCurrentString
+    deprecated
 
-function NewPluginCommand: TSynEditorCommand; deprecated; // Use AllocatePluginKeyRange
-procedure ReleasePluginCommand(aCmd: TSynEditorCommand); deprecated;
-
+// Use AllocatePluginKeyRange
+function NewPluginCommand : TSynEditorCommand; deprecated;
+procedure ReleasePluginCommand ( aCmd : TSynEditorCommand ); deprecated;
 implementation
 
-function NewPluginCommand: TSynEditorCommand;
-begin
-  Result := AllocatePluginKeyRange(1);
-end;
+function NewPluginCommand : TSynEditorCommand:
+    Result := AllocatePluginKeyRange ( 1 )
 
-procedure ReleasePluginCommand(aCmd: TSynEditorCommand);
-begin
-end;
+procedure ReleasePluginCommand ( aCmd : TSynEditorCommand ):
 
 { TLazSynMultiEditPlugin }
 
-function TLazSynMultiEditPlugin.GetEditorCount: integer;
-begin
-  if FEditors = nil then
+function TLazSynMultiEditPlugin . GetEditorCount : integer:
+    if FEditors = nil then:
+        Result := 0
+    else:
+        Result := FEditors . Count
+
+function TLazSynMultiEditPlugin . GetEditors ( aIndex : integer ) : TCustomSynEdit:
+    if FEditors = nil then:
+        Result := nil
+    else:
+        Result := TCustomSynEdit ( FEditors [ aIndex ] )
+
+function TLazSynMultiEditPlugin . IndexOfEditor ( const AValue : TCustomSynEdit ) : integer:
+    if FEditors = nil then:
+        Result := - 1
+    else:
+        Result := FEditors . IndexOf ( AValue )
+
+procedure TLazSynMultiEditPlugin . BeforeEditorChange:
+    if ( Editor = nil ) or FEditorWasAdded then:
+        exit
+
+    // Current Editor was not explicitly added by user via "AddEditor"
+    DoRemoveEditor ( Editor )
+
+procedure TLazSynMultiEditPlugin . AfterEditorChange:
+    if ( Editor = nil ) then:
+        exit
+    FEditorWasAdded := IndexOfEditor ( Editor ) >= 0
+    if FEditorWasAdded then:
+        exit
+
+    // Current Editor was not explicitly added by user via "AddEditor"
+    // Temporary add it
+    AddEditor ( Editor )
+    FEditorWasAdded := False
+    // Reset Flag, after AddEditor
+
+function TLazSynMultiEditPlugin . DoRemoveEditor ( AValue : TCustomSynEdit ) : integer:
+    if IndexOfEditor ( AValue ) < 0 then:
+        Result := - 1
+        Exit
+
+    DoEditorRemoving ( AValue )
+    UnRegisterFromEditor ( AValue )
+    Result := FEditors . Remove ( AValue )
+
+procedure TLazSynMultiEditPlugin . DoEditorDestroyed ( const AValue : TCustomSynEdit ):
+    RemoveEditor ( AValue )
+    if EditorCount = 0 then:
+        inherited DoEditorDestroyed ( nil )
+    // Editor is nil now, so pass nil as param too
+
+function TLazSynMultiEditPlugin . AddEditor ( AValue : TCustomSynEdit ) : integer:
+    if AValue = Editor then:
+        FEditorWasAdded := True
+
+    if IndexOfEditor ( AValue ) >= 0 then:
+        Result := - 1
+        Exit
+
+    if FEditors = nil then:
+        FEditors := TList . Create
+    Result := FEditors . Add ( AValue )
+    RegisterToEditor ( AValue )
+    DoEditorAdded ( AValue )
+
+function TLazSynMultiEditPlugin . RemoveEditor ( AValue : TCustomSynEdit ) : integer:
+    if AValue = Editor then:
+        Editor := nil
+
+    Result := DoRemoveEditor ( AValue )
+
+destructor TLazSynMultiEditPlugin . Destroy:
+    while EditorCount > 0 do:
+        RemoveEditor ( Editors [ 0 ] )
+    FreeAndNil ( FEditors )
+    inherited Destroy
+
+{ TAbstractSynHookerPlugin }
+
+procedure TAbstractSynHookerPlugin . HookEditor ( aEditor : TCustomSynEdit ; aCommandID : TSynEditorCommand ; aOldShortCut , aNewShortCut : TShortCut ; AFlags : THookedCommandFlags = [ hcfPreExec , hcfPostExec ] ):
+    var
+        iIndex : integer
+        iKeystroke : TSynEditKeyStroke
+    Assert ( aNewShortCut <> 0 )
+    { shortcurts aren't created while in design-time }
+    if [ csDesigning ] * ComponentState = [ csDesigning ] then:
+        if TCustomSynEdit ( aEditor ) . KeyStrokes . FindShortcut ( aNewShortCut ) >= 0 then:
+            raise ESynKeyError . Create ( SYNS_EDuplicateShortCut )
+        else:
+            Exit
+    { tries to update old Keystroke }
+    if aOldShortCut <> 0 then:
+        iIndex := TCustomSynEdit ( aEditor ) . KeyStrokes . FindShortcut ( aOldShortCut )
+        if ( iIndex >= 0 ) then:
+            iKeystroke := TCustomSynEdit ( aEditor ) . KeyStrokes [ iIndex ]
+            if iKeystroke . Command = aCommandID then:
+                iKeystroke . ShortCut := aNewShortCut
+                Exit
+    { new Keystroke }
+    iKeystroke := TCustomSynEdit ( aEditor ) . KeyStrokes . Add
+    try:
+        iKeystroke . ShortCut := aNewShortCut
+    except:
+        iKeystroke . Free
+        raise
+    iKeystroke . Command := aCommandID
+
+    if AFlags <> [ ] then:
+        aEditor . RegisterCommandHandler ( @ OnCommand , Self , AFlags )
+
+procedure TAbstractSynHookerPlugin . UnHookEditor ( aEditor : TCustomSynEdit ; aCommandID : TSynEditorCommand ; aShortCut : TShortCut ):
+    var
+        iIndex : integer
+    aEditor . UnregisterCommandHandler ( @ OnCommand )
+    iIndex := TCustomSynEdit ( aEditor ) . KeyStrokes . FindShortcut ( aShortCut )
+    if ( iIndex >= 0 ) and ( TCustomSynEdit ( aEditor ) . KeyStrokes [ iIndex ] . Command = aCommandID ) then:
+        TCustomSynEdit ( aEditor ) . KeyStrokes [ iIndex ] . Free
+
+{ TAbstractSynHookerPlugin }
+
+procedure TAbstractSynSingleHookPlugin . Accept:
+    fState := psAccepting
+    try:
+        DoAccept
+    finally:
+        fCurrentEditor := nil
+        fState := psNone
+
+procedure TAbstractSynSingleHookPlugin . Cancel:
+    fState := psCancelling
+    try:
+        DoCancel
+    finally:
+        fCurrentEditor := nil
+        fState := psNone
+
+constructor TAbstractSynSingleHookPlugin . Create ( aOwner : TComponent ):
+    inherited
+    // TODO: subclasses should implement per class, not per instance
+    fCommandID := AllocatePluginKeyRange ( 1 )
+    fShortCut := DefaultShortCut
+
+class function TAbstractSynSingleHookPlugin . DefaultShortCut : TShortCut:
     Result := 0
-  else
-    Result := FEditors.Count;
-end;
 
-function TLazSynMultiEditPlugin.GetEditors(aIndex: integer): TCustomSynEdit;
-begin
-  if FEditors = nil then
-    Result := nil
-  else
-    Result := TCustomSynEdit(FEditors[aIndex]);
-end;
+destructor TAbstractSynSingleHookPlugin . Destroy:
+    if Executing then:
+        Cancel
+    //ReleasePluginCommand( CommandID );
+    inherited
 
-function TLazSynMultiEditPlugin.IndexOfEditor(const AValue: TCustomSynEdit): integer;
-begin
-  if FEditors = nil then
-    Result := -1
-  else
-    Result := FEditors.IndexOf(AValue);
-end;
+procedure TAbstractSynSingleHookPlugin . DoEditorAdded ( aEditor : TCustomSynEdit ):
+    if ShortCut <> 0 then:
+        HookEditor ( aEditor , CommandID , 0 , ShortCut )
 
-procedure TLazSynMultiEditPlugin.BeforeEditorChange;
-begin
-  if (Editor = nil) or FEditorWasAdded then
-    exit;
+procedure TAbstractSynSingleHookPlugin . Execute ( aEditor : TCustomSynEdit ):
+    if Executing then:
+        Cancel
+    Assert ( fCurrentEditor = nil )
+    fCurrentEditor := aEditor
+    Assert ( fState = psNone )
+    fState := psExecuting
+    try:
+        DoExecute
+    except:
+        Cancel
+        raise
 
-  // Current Editor was not explicitly added by user via "AddEditor"
-  DoRemoveEditor(Editor);
-end;
+function TAbstractSynSingleHookPlugin . Executing : boolean:
+    Result := fState = psExecuting
 
-procedure TLazSynMultiEditPlugin.AfterEditorChange;
-begin
-  if (Editor = nil) then
-    exit;
-  FEditorWasAdded := IndexOfEditor(Editor) >= 0;
-  if FEditorWasAdded  then
-    exit;
+function TAbstractSynSingleHookPlugin . IsShortCutStored : Boolean:
+    Result := fShortCut <> DefaultShortCut
 
-  // Current Editor was not explicitly added by user via "AddEditor"
-  // Temporary add it
-  AddEditor(Editor);
-  FEditorWasAdded := False; // Reset Flag, after AddEditor
-end;
+procedure TAbstractSynSingleHookPlugin . DoEditorRemoving ( aEditor : TCustomSynEdit ):
+    if ShortCut <> 0 then:
+        UnHookEditor ( aEditor , CommandID , ShortCut )
+    if Executing and ( CurrentEditor = aEditor ) then:
+        Cancel
 
-function TLazSynMultiEditPlugin.DoRemoveEditor(AValue: TCustomSynEdit): integer;
-begin
-  if IndexOfEditor(AValue) < 0 then begin
-    Result := -1;
-    Exit;
-  end;
-
-  DoEditorRemoving(AValue);
-  UnRegisterFromEditor(AValue);
-  Result := FEditors.Remove(AValue);
-end;
-
-procedure TLazSynMultiEditPlugin.DoEditorDestroyed(const AValue: TCustomSynEdit);
-begin
-  RemoveEditor(AValue);
-  if EditorCount = 0 then
-    inherited DoEditorDestroyed(nil); // Editor is nil now, so pass nil as param too
-end;
-
-function TLazSynMultiEditPlugin.AddEditor(AValue: TCustomSynEdit): integer;
-begin
-  if AValue = Editor then
-    FEditorWasAdded := True;
-
-  if IndexOfEditor(AValue) >= 0 then begin
-    Result := -1;
-    Exit;
-  end;
-
-  if FEditors = nil then
-    FEditors := TList.Create;
-  Result := FEditors.Add(AValue);
-  RegisterToEditor(AValue);
-  DoEditorAdded(AValue);
-end;
-
-function TLazSynMultiEditPlugin.RemoveEditor(AValue: TCustomSynEdit): integer;
-begin
-  if AValue = Editor then
-    Editor := nil;
-
-  Result := DoRemoveEditor(AValue);
-end;
-
-destructor TLazSynMultiEditPlugin.Destroy;
-begin
-  while EditorCount > 0 do
-    RemoveEditor(Editors[0]);
-  FreeAndNil(FEditors);
-  inherited Destroy;
-end;
-
-
-{ TAbstractSynHookerPlugin }
-
-procedure TAbstractSynHookerPlugin.HookEditor(aEditor: TCustomSynEdit;
-  aCommandID: TSynEditorCommand; aOldShortCut, aNewShortCut: TShortCut;
-  AFlags: THookedCommandFlags = [hcfPreExec, hcfPostExec]);
-var
-  iIndex: integer;
-  iKeystroke: TSynEditKeyStroke;
-begin
-  Assert( aNewShortCut <> 0 );
-  { shortcurts aren't created while in design-time }
-  if [csDesigning] * ComponentState = [csDesigning] then
-  begin
-    if TCustomSynEdit(aEditor).KeyStrokes.FindShortcut( aNewShortCut ) >= 0 then
-      raise ESynKeyError.Create(SYNS_EDuplicateShortCut)
-    else
-      Exit;
-  end;
-  { tries to update old Keystroke }
-  if aOldShortCut <> 0 then
-  begin
-    iIndex := TCustomSynEdit(aEditor).KeyStrokes.FindShortcut( aOldShortCut );
-    if (iIndex >= 0) then
-    begin
-      iKeystroke := TCustomSynEdit(aEditor).KeyStrokes[iIndex];
-      if iKeystroke.Command = aCommandID then
-      begin
-        iKeystroke.ShortCut := aNewShortCut;
-        Exit;
-      end;
-    end;
-  end;
-  { new Keystroke }
-  iKeystroke := TCustomSynEdit(aEditor).KeyStrokes.Add;
-  try
-    iKeystroke.ShortCut := aNewShortCut;
-  except
-    iKeystroke.Free;
-    raise;
-  end;
-  iKeystroke.Command := aCommandID;
-
-  if AFlags <> [] then
-    aEditor.RegisterCommandHandler( @OnCommand, Self, AFlags);
-end;
-
-procedure TAbstractSynHookerPlugin.UnHookEditor(aEditor: TCustomSynEdit;
-  aCommandID: TSynEditorCommand; aShortCut: TShortCut);
-var
-  iIndex: integer;
-begin
-  aEditor.UnregisterCommandHandler( @OnCommand );
-  iIndex := TCustomSynEdit(aEditor).KeyStrokes.FindShortcut( aShortCut );
-  if (iIndex >= 0) and
-    (TCustomSynEdit(aEditor).KeyStrokes[iIndex].Command = aCommandID) then
-    TCustomSynEdit(aEditor).KeyStrokes[iIndex].Free;
-end;
-
-{ TAbstractSynHookerPlugin }
-
-procedure TAbstractSynSingleHookPlugin.Accept;
-begin
-  fState := psAccepting;
-  try
-    DoAccept;
-  finally
-    fCurrentEditor := nil;
-    fState := psNone;
-  end;
-end;
-
-procedure TAbstractSynSingleHookPlugin.Cancel;
-begin
-  fState := psCancelling;
-  try
-    DoCancel;
-  finally
-    fCurrentEditor := nil;
-    fState := psNone;
-  end;
-end;
-
-constructor TAbstractSynSingleHookPlugin.Create(aOwner: TComponent);
-begin
-  inherited;
-  // TODO: subclasses should implement per class, not per instance
-  fCommandID := AllocatePluginKeyRange(1);
-  fShortCut := DefaultShortCut;
-end;
-
-class function TAbstractSynSingleHookPlugin.DefaultShortCut: TShortCut;
-begin
-  Result := 0;
-end;
-
-destructor TAbstractSynSingleHookPlugin.Destroy;
-begin
-  if Executing then
-    Cancel;
-  //ReleasePluginCommand( CommandID );
-  inherited;
-end;
-
-procedure TAbstractSynSingleHookPlugin.DoEditorAdded(
-  aEditor: TCustomSynEdit);
-begin
-  if ShortCut <> 0 then
-    HookEditor( aEditor, CommandID, 0, ShortCut );
-end;
-
-procedure TAbstractSynSingleHookPlugin.Execute(aEditor: TCustomSynEdit);
-begin
-  if Executing then
-    Cancel;
-  Assert( fCurrentEditor = nil );
-  fCurrentEditor := aEditor;
-  Assert( fState = psNone );
-  fState := psExecuting;
-  try
-    DoExecute;
-  except
-    Cancel;
-    raise;
-  end;
-end;
-
-function TAbstractSynSingleHookPlugin.Executing: boolean;
-begin
-  Result := fState = psExecuting;
-end;
-
-function TAbstractSynSingleHookPlugin.IsShortCutStored: Boolean;
-begin
-  Result := fShortCut <> DefaultShortCut;
-end;
-
-procedure TAbstractSynSingleHookPlugin.DoEditorRemoving(aEditor: TCustomSynEdit);
-begin
-  if ShortCut <> 0 then
-    UnHookEditor( aEditor, CommandID, ShortCut );
-  if Executing and (CurrentEditor = aEditor) then
-    Cancel;
-end;
-
-procedure TAbstractSynSingleHookPlugin.SetShortCut(const Value: TShortCut);
-var
-  cEditor: integer;
-begin
-  if fShortCut <> Value then
-  begin
-    if Assigned(fEditors) then
-      if Value <> 0 then
-      begin
-        for cEditor := 0 to fEditors.Count -1 do
-          HookEditor( Editors[cEditor], CommandID, fShortCut, Value );
-      end
-      else
-      begin
-        for cEditor := 0 to fEditors.Count -1 do
-          UnHookEditor( Editors[cEditor], CommandID, fShortCut );
-      end;
-    fShortCut := Value;
-  end;
-end;
+procedure TAbstractSynSingleHookPlugin . SetShortCut ( const Value : TShortCut ):
+    var
+        cEditor : integer
+    if fShortCut <> Value then:
+        if Assigned ( fEditors ) then:
+            if Value <> 0 then:
+                for cEditor := 0 to fEditors . Count - 1 do:
+                    HookEditor ( Editors [ cEditor ] , CommandID , fShortCut , Value )
+            else:
+                for cEditor := 0 to fEditors . Count - 1 do:
+                    UnHookEditor ( Editors [ cEditor ] , CommandID , fShortCut )
+        fShortCut := Value
 
 { TAbstractSynCompletion }
 
-function TAbstractSynCompletion.GetCurrentEditorString: String;
-var
-  iString: String;
-  cCol: integer;
-  iIdentChars: TSynIdentChars;
-begin
-  Result := '';
-  iString := CurrentEditor.LineText;
-  if (CurrentEditor.CaretX > 1) and
-    (CurrentEditor.CaretX -1 <= Length(iString)) then
-  begin
-    iIdentChars := CurrentEditor.IdentChars;
-    cCol := CurrentEditor.CaretX -1;
-    while cCol > 0 do begin
-      if not (iString[cCol] in iIdentChars) then
-        break;
-      dec(cCol);
-    end;
-    Result := Copy( iString, cCol +1, CurrentEditor.CaretX - cCol -1);
-  end;
-end;
+function TAbstractSynCompletion . GetCurrentEditorString : String:
+    var
+        iString : String
+        cCol : integer
+        iIdentChars : TSynIdentChars
+    Result := ''
+    iString := CurrentEditor . LineText
+    if ( CurrentEditor . CaretX > 1 ) and ( CurrentEditor . CaretX - 1 <= Length ( iString ) ) then:
+        iIdentChars := CurrentEditor . IdentChars
+        cCol := CurrentEditor . CaretX - 1
+        while cCol > 0 do:
+            if not ( iString [ cCol ] in iIdentChars ) then:
+                break
+            dec ( cCol )
+        Result := Copy ( iString , cCol + 1 , CurrentEditor . CaretX - cCol - 1 )
 
-procedure TAbstractSynCompletion.DoAccept;
-begin
-  fCurrentString := '';
-end;
+procedure TAbstractSynCompletion . DoAccept:
+    fCurrentString := ''
 
-procedure TAbstractSynCompletion.DoCancel;
-begin
-  fCurrentString := '';
-end;
+procedure TAbstractSynCompletion . DoCancel:
+    fCurrentString := ''
 
-procedure TAbstractSynCompletion.DoExecute;
-begin
-  CurrentString := GetCurrentEditorString;
-end;
+procedure TAbstractSynCompletion . DoExecute:
+    CurrentString := GetCurrentEditorString
 
-procedure TAbstractSynCompletion.OnCommand(Sender: TObject;
-  AfterProcessing: boolean; var Handled: boolean;
-  var Command: TSynEditorCommand;
-  var aChar: TUTF8Char;
-  Data, HandlerData: pointer);
-var
-  iString: String;
-begin
-  if not Executing then
-  begin
-    if (Command = CommandID) then
-    begin
-      Execute( Sender as TCustomSynEdit );
-      Handled := True;
-    end;
-  end
-  else { Executing }
-    if Sender = CurrentEditor then
-    begin
-      if not AfterProcessing then
-      begin
-          case Command of
-            ecChar:
-              if aChar = #27 then
-              begin
-                Cancel;
-                Handled := True;
-              end
-              else
-              begin
-                if (length(aChar) <> 1)
-                or (not (aChar[1] in CurrentEditor.IdentChars)) then
-                  Accept;
-              end;
-            ecLineBreak:
-            begin
-              Accept;
-              Handled := True;
-            end;
-            ecLeft, ecSelLeft, ecColSelLeft:
-              if CurrentString = '' then
-                Handled := True;
-            ecDeleteLastChar:
-              if CurrentString = '' then
-                Handled := True;
-            ecTab:
-              Accept;
-            ecDeleteChar,
-            ecRight, ecSelRight, ecColSelRight:
-              ; {processed on AfterProcessing}
-            else
-              Cancel;
-          end;
-      end
-      else { AfterProcessing }
-        case Command of
-          ecDeleteChar:
-            ;
-          ecDeleteLastChar,
-          ecLeft, ecSelLeft, ecColSelLeft,
-          ecChar:
-            CurrentString := GetCurrentEditorString;
-          ecRight, ecSelRight, ecColSelRight: begin
-            iString := GetCurrentEditorString;
-            if iString = '' then
-              Cancel
-            else
-              CurrentString := iString;
-          end;
-          else
-            if CurrentString <> GetCurrentEditorString then
-              Cancel;
-        end;
-    end; {endif Sender = CurrentEditor}
-end;
+procedure TAbstractSynCompletion . OnCommand ( Sender : TObject ; AfterProcessing : boolean ; var Handled : boolean ; var Command : TSynEditorCommand ; var aChar : TUTF8Char ; Data , HandlerData : pointer ):
+    var
+        iString : String
+    if not Executing then:
+        if ( Command = CommandID ) then:
+            Execute ( Sender as TCustomSynEdit )
+            Handled := True
+    { Executing }
+    else if Sender = CurrentEditor then:
+        if not AfterProcessing then:
+            case Command of:
+                ecChar:
+                    if aChar = #27 then:
+                        Cancel
+                        Handled := True
+                    else:
+                        if ( length ( aChar ) <> 1 ) or ( not ( aChar [ 1 ] in CurrentEditor . IdentChars ) ) then:
+                            Accept
+                ecLineBreak:
+                    Accept
+                    Handled := True
+                ecLeft , ecSelLeft , ecColSelLeft:
+                    if CurrentString = '' then:
+                        Handled := True
+                ecDeleteLastChar:
+                    if CurrentString = '' then:
+                        Handled := True
+                ecTab:
+                    Accept
+                ecDeleteChar , ecRight , ecSelRight , ecColSelRight:;
+                {processed on AfterProcessing}
+                else:
+                    Cancel
+        else:
+            { AfterProcessing }
+            case Command of:
+                ecDeleteChar:;
+                ecDeleteLastChar , ecLeft , ecSelLeft , ecColSelLeft , ecChar:
+                    CurrentString := GetCurrentEditorString
+                ecRight , ecSelRight , ecColSelRight:
+                    iString := GetCurrentEditorString
+                    if iString = '' then:
+                        Cancel
+                    else:
+                        CurrentString := iString
+                else:
+                    if CurrentString <> GetCurrentEditorString then:
+                        Cancel
+    {endif Sender = CurrentEditor}
 
-procedure TAbstractSynCompletion.SetCurrentString(const Value: String);
-begin
-  fCurrentString := Value;
-end;
+procedure TAbstractSynCompletion . SetCurrentString ( const Value : String ):
+    fCurrentString := Value
 
-procedure TAbstractSynCompletion.AddEditor(aEditor: TCustomSynEdit);
-begin
-  inherited AddEditor(aEditor);
-end;
+procedure TAbstractSynCompletion . AddEditor ( aEditor : TCustomSynEdit ):
+    inherited AddEditor ( aEditor )
 
 end.

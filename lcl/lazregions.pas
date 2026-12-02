@@ -3,108 +3,105 @@
 
   Author: Felipe Monteiro de Carvalho
 }
-unit LazRegions;
+unit LazRegions
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, fpcanvas,
-  LCLType, GraphType;
+uses Classes , SysUtils , fpcanvas , LCLType , GraphType
 
 type
-  TLazRegionFillMode = (rfmOddEven, rfmWinding);
+    TLazRegionFillMode = ( rfmOddEven , rfmWinding )
 
-  TPointArray = GraphType.TPointArray;
+    TPointArray = GraphType . TPointArray
 
-  { TLazRegionPart }
+    { TLazRegionPart }
 
-  TLazRegionPart = class
-  public
-    function GetBoundingRect: TRect; virtual;
-    function IsPointInPart(AX, AY: Integer): Boolean; virtual;
-  end;
+    TLazRegionPart = class:
+        public
+        function GetBoundingRect : TRect; virtual;
+        function IsPointInPart ( AX , AY : Integer ) : Boolean; virtual;
 
-  { TLazRegionRect }
+    { TLazRegionRect }
 
-  TLazRegionRect = class(TLazRegionPart)
-  public
-    Rect: TRect;
-    function IsPointInPart(AX, AY: Integer): Boolean; override;
-  end;
+    TLazRegionRect = class ( TLazRegionPart ):
+        public
+        Rect : TRect
+        function IsPointInPart ( AX , AY : Integer ) : Boolean; override;
 
-  { TLazRegionPolygon }
+    { TLazRegionPolygon }
 
-  TLazRegionPolygon = class(TLazRegionPart)
-  public
-    Points: array of TPoint;
-    FillMode: TLazRegionFillMode;
-    function IsPointInPart(AX, AY: Integer): Boolean; override;
-  end;
+    TLazRegionPolygon = class ( TLazRegionPart ):
+        public
+        Points : array of TPoint
+        FillMode : TLazRegionFillMode
+        function IsPointInPart ( AX , AY : Integer ) : Boolean; override;
 
-  { TLazRegionEllipse }
+    { TLazRegionEllipse }
 
-  TLazRegionEllipse = class(TLazRegionPart)
-  public
-    X1, Y1, X2, Y2: Integer;
-    function IsPointInPart(AX, AY: Integer): Boolean; override;
-  end;
+    TLazRegionEllipse = class ( TLazRegionPart ):
+        public
+        X1 , Y1 , X2 , Y2 : Integer
+        function IsPointInPart ( AX , AY : Integer ) : Boolean; override;
 
-  {$if defined(ver2_6)}
-  TFPCustomRegion = class
-    function GetBoundingRect: TRect; virtual; abstract;
-    function IsPointInRegion(AX, AY: Integer): Boolean; virtual; abstract;
-  end;
-  {$endif}
+    {$if defined(ver2_6)}
+    TFPCustomRegion = class:
+        function GetBoundingRect : TRect; virtual; abstract;
+        function IsPointInRegion ( AX , AY : Integer ) : Boolean; virtual; abstract;
+    {$endif}
 
-  TLazRegion = class(TFPCustomRegion)
-  public
-    // The parts of a region should all be inside valid areas of the region
-    // so if a combination operation removes some areas of the region, then
-    // these areas should be removed from all parts of the region
-    // There is no z-order for the parts, they are all validly inside the region area
-    Parts: TFPList; // of TLazRegionPart
-    IsSimpleRectRegion: Boolean; // Indicates whether this region has only 1 rectangular part
-    Rect: TRect; // Used for performance increase when IsSimpleRectRegion is on
-    constructor Create; virtual;
-    destructor Destroy; override;
-    // Management operations
-    procedure Assign(ASrcRegion: TLazRegion);
-    procedure Clear;
-    procedure CombineWith(ASrcRegion: TLazRegion; AOperation: Longint);
-    function GetRegionKind(): Longint;
-    function IsSimpleRectEmpty: Boolean;
-    // Setting the contents
-    procedure AddPart(APart: TLazRegionPart);
-    procedure AddRectangle(ARect: TRect);
-    procedure AddPolygon(var APoints: TPointArray; AFillMode: TLazRegionFillMode);
-    procedure AddEllipse(AX1, AY1, AX2, AY2: Integer);
-    procedure SetAsSimpleRectRegion(ARect: TRect);
-    procedure AddPartsFromRegion(ASrcRegion: TLazRegion);
-    procedure DoChangeToComplexRegion;
-    // Overrides of TFPCustomRegion information query routines
-    function GetBoundingRect: TRect; override;
-    function IsPointInRegion(AX, AY: Integer): Boolean; override;
-  end;
+    TLazRegion = class ( TFPCustomRegion ):
+        public
+        // The parts of a region should all be inside valid areas of the region
+        // so if a combination operation removes some areas of the region, then
+        // these areas should be removed from all parts of the region
+        // There is no z-order for the parts, they are all validly inside the region area
+        Parts : TFPList
+        // of TLazRegionPart
+        IsSimpleRectRegion : Boolean
+        // Indicates whether this region has only 1 rectangular part
+        Rect : TRect
+        // Used for performance increase when IsSimpleRectRegion is on
+        constructor Create; virtual;
+        // Management operations
+        destructor Destroy; override;
+        procedure Assign ( ASrcRegion : TLazRegion )
+        procedure Clear
+        procedure CombineWith ( ASrcRegion : TLazRegion ; AOperation : Longint )
+        function GetRegionKind ( ) : Longint
+        function IsSimpleRectEmpty : Boolean
+        // Setting the contents
+        procedure AddPart ( APart : TLazRegionPart )
+        procedure AddRectangle ( ARect : TRect )
+        procedure AddPolygon ( var APoints : TPointArray ; AFillMode : TLazRegionFillMode )
+        procedure AddEllipse ( AX1 , AY1 , AX2 , AY2 : Integer )
+        procedure SetAsSimpleRectRegion ( ARect : TRect )
+        procedure AddPartsFromRegion ( ASrcRegion : TLazRegion )
+        procedure DoChangeToComplexRegion
+        // Overrides of TFPCustomRegion information query routines
+        function GetBoundingRect : TRect; override;
+        function IsPointInRegion ( AX , AY : Integer ) : Boolean; override;
 
-  { This is a region which can hold other region holders inside it }
+    { This is a region which can hold other region holders inside it }
 
-  { TLazRegionWithChilds }
+    { TLazRegionWithChilds }
 
-  TLazRegionWithChilds = class(TLazRegion)
-  public
-    Parent: TLazRegionWithChilds;
-    // The order in this list is also the Z-Order of the sub regions inside it
-    // The element with index zero is the bottom-most one
-    Childs: TFPList; // of TLazRegionWithChilds
-    UserData: TObject; // available link to another object
-    constructor Create; override;
-    destructor Destroy; override;
-    function IsPointInRegion(AX, AY: Integer): TLazRegionWithChilds; virtual; reintroduce;
-  end;
+    TLazRegionWithChilds = class ( TLazRegion ):
+        public
+        Parent : TLazRegionWithChilds
+        // The order in this list is also the Z-Order of the sub regions inside it
+        // The element with index zero is the bottom-most one
+        Childs : TFPList
+        // of TLazRegionWithChilds
+        UserData : TObject
+        // available link to another object
+        constructor Create; override;
+        destructor Destroy; override;
+        function IsPointInRegion ( AX , AY : Integer ) : TLazRegionWithChilds; virtual; reintroduce;
 
-function IsPointInPolygon(AX, AY: Integer; const APolygon: array of TPoint): Boolean;
+function IsPointInPolygon ( AX , AY : Integer ; const APolygon : array of TPoint ) : Boolean
 
 implementation
 
@@ -116,48 +113,39 @@ implementation
 //  Translation from C by Felipe Monteiro de Carvalho
 //
 //  License: Public Domain
-function IsPointInPolygon(AX, AY: Integer; const APolygon: array of TPoint): Boolean;
-var
-  xnew, ynew: Cardinal;
-  xold,yold: Cardinal;
-  x1,y1: Cardinal;
-  x2,y2: Cardinal;
-  i, npoints: Integer;
-  inside: Integer = 0;
-begin
-  Result := False;
-  npoints := Length(APolygon);
-  if (npoints < 3) then Exit;
-  xold := APolygon[npoints-1].X;
-  yold := APolygon[npoints-1].Y;
-  for i := 0 to npoints - 1 do
-  begin
-    xnew := APolygon[i].X;
-    ynew := APolygon[i].Y;
-    if (xnew > xold) then
-    begin
-      x1:=xold;
-      x2:=xnew;
-      y1:=yold;
-      y2:=ynew;
-    end
-    else
-    begin
-      x1:=xnew;
-      x2:=xold;
-      y1:=ynew;
-      y2:=yold;
-    end;
-    if (((xnew < AX) = (AX <= xold))         // edge "open" at left end
-      and ((AY-y1)*(x2-x1) < (y2-y1)*(AX-x1))) then
-    begin
-      inside := not inside;
-    end;
-    xold:=xnew;
-    yold:=ynew;
-  end;
-  Result := inside <> 0;
-end;
+function IsPointInPolygon ( AX , AY : Integer ; const APolygon : array of TPoint ) : Boolean:
+    var
+        xnew , ynew : Cardinal
+        xold , yold : Cardinal
+        x1 , y1 : Cardinal
+        x2 , y2 : Cardinal
+        i , npoints : Integer
+        inside : Integer = 0
+    Result := False
+    npoints := Length ( APolygon )
+    if ( npoints < 3 ) then:
+        Exit
+    xold := APolygon [ npoints - 1 ] . X
+    yold := APolygon [ npoints - 1 ] . Y
+    for i := 0 to npoints - 1 do:
+        xnew := APolygon [ i ] . X
+        ynew := APolygon [ i ] . Y
+        if ( xnew > xold ) then:
+            x1 := xold
+            x2 := xnew
+            y1 := yold
+            y2 := ynew
+        else:
+            x1 := xnew
+            x2 := xold
+            y1 := ynew
+            y2 := yold
+        // edge "open" at left end
+        if ( ( ( xnew < AX ) = ( AX <= xold ) ) and ( ( AY - y1 ) * ( x2 - x1 ) < ( y2 - y1 ) * ( AX - x1 ) ) ) then:
+            inside := not inside
+        xold := xnew
+        yold := ynew
+    Result := inside <> 0
 
 { TLazRegionEllipse }
 
@@ -173,236 +161,169 @@ end;
 
   ((2 X - (X1+X2)) / (X2-X1))^2 + ((2 Y - (Y1+X2)) / (Y2-Y1))^2 <= 1
 }
-function TLazRegionEllipse.IsPointInPart(AX, AY: Integer): Boolean;
-begin
-  if (X2 < X1) or (Y2 < Y1) then
-    Result := false
-  else
-  if (X1 = X2) then
-    Result := (AX = X1) and (AY >= Y1) and (AY <= Y2)
-  else
-  if (Y1 = Y2) then
-    Result := (AY = Y1) and (AX >= X1) and (AX <= X2)
-  else
-    Result := sqr((AX*2 - (X2+X1)) / (X2-X1)) + sqr((AY*2 - (Y1+Y2)) / (Y2 - Y1)) <= 1;
-end;
+function TLazRegionEllipse . IsPointInPart ( AX , AY : Integer ) : Boolean:
+    if ( X2 < X1 ) or ( Y2 < Y1 ) then:
+        Result := false
+    else if ( X1 = X2 ) then:
+        Result := ( AX = X1 ) and ( AY >= Y1 ) and ( AY <= Y2 )
+    else if ( Y1 = Y2 ) then:
+        Result := ( AY = Y1 ) and ( AX >= X1 ) and ( AX <= X2 )
+    else:
+        Result := sqr ( ( AX * 2 - ( X2 + X1 ) ) / ( X2 - X1 ) ) + sqr ( ( AY * 2 - ( Y1 + Y2 ) ) / ( Y2 - Y1 ) ) <= 1
 
 { TLazRegionPart }
 
-function TLazRegionPart.GetBoundingRect: TRect;
-begin
-  Result := Bounds(0, 0, 0, 0);
-end;
+function TLazRegionPart . GetBoundingRect : TRect:
+    Result := Bounds ( 0 , 0 , 0 , 0 )
 
-function TLazRegionPart.IsPointInPart(AX, AY: Integer): Boolean;
-begin
-  Result := False;
-end;
+function TLazRegionPart . IsPointInPart ( AX , AY : Integer ) : Boolean:
+    Result := False
 
 { TLazRegionRect }
 
-function TLazRegionRect.IsPointInPart(AX, AY: Integer): Boolean;
-begin
-  Result := (AX >= Rect.Left) and (AX <= Rect.Right) and
-    (AY >= Rect.Top) and (AY <= Rect.Bottom);
-end;
+function TLazRegionRect . IsPointInPart ( AX , AY : Integer ) : Boolean:
+    Result := ( AX >= Rect . Left ) and ( AX <= Rect . Right ) and ( AY >= Rect . Top ) and ( AY <= Rect . Bottom )
 
 { TLazRegionPolygon }
 
-function TLazRegionPolygon.IsPointInPart(AX, AY: Integer): Boolean;
-begin
-  Result := IsPointInPolygon(AX, AY, Points);
-end;
+function TLazRegionPolygon . IsPointInPart ( AX , AY : Integer ) : Boolean:
+    Result := IsPointInPolygon ( AX , AY , Points )
 
 { TLazRegion }
 
-constructor TLazRegion.Create;
-begin
-  inherited Create;
-  Parts := TFPList.Create;
-  IsSimpleRectRegion := True;
-end;
+constructor TLazRegion . Create:
+    inherited Create
+    Parts := TFPList . Create
+    IsSimpleRectRegion := True
 
-destructor TLazRegion.Destroy;
-begin
-  Clear;
-  Parts.Free;
-  inherited Destroy;
-end;
+destructor TLazRegion . Destroy:
+    Clear
+    Parts . Free
+    inherited Destroy
 
-procedure TLazRegion.Assign(ASrcRegion: TLazRegion);
-begin
-  Clear;
-  AddPartsFromRegion(ASrcRegion);
-end;
+procedure TLazRegion . Assign ( ASrcRegion : TLazRegion ):
+    Clear
+    AddPartsFromRegion ( ASrcRegion )
 
-procedure TLazRegion.Clear;
-var
-  i: Integer;
-begin
-  // Free all items
-  for i := 0 to Parts.Count - 1 do
-    TLazRegionPart(Parts.Items[i]).Free;
-  Parts.Clear;
+procedure TLazRegion . Clear:
+    var
+        i : Integer
+    // Free all items
+    for i := 0 to Parts . Count - 1 do:
+        TLazRegionPart ( Parts . Items [ i ] ) . Free
+    Parts . Clear
 
-  IsSimpleRectRegion := True;
-  Rect := Bounds(0, 0, 0, 0);
-end;
+    IsSimpleRectRegion := True
+    Rect := Bounds ( 0 , 0 , 0 , 0 )
 
-procedure TLazRegion.CombineWith(ASrcRegion: TLazRegion; AOperation: Longint);
-begin
-  case AOperation of
-    {RGN_AND:
+procedure TLazRegion . CombineWith ( ASrcRegion : TLazRegion ; AOperation : Longint ):
+    case AOperation of:
+        {RGN_AND:
       QRegion_intersected(RSrc1, RDest, RSrc2);}
-    RGN_COPY:
-    begin
-      Assign(ASrcRegion);
-    end;
-{    RGN_DIFF:
+        RGN_COPY:
+            Assign ( ASrcRegion )
+        {    RGN_DIFF:
       QRegion_subtracted(RSrc1, RDest, RSrc2);}
-    RGN_OR:
-      AddPartsFromRegion(ASrcRegion);
-    {RGN_XOR:
+        RGN_OR:
+            AddPartsFromRegion ( ASrcRegion )
+        {RGN_XOR:
       QRegion_xored(RSrc1, RDest, RSrc2);}
-  end;
-end;
 
-function TLazRegion.GetRegionKind: Longint;
-begin
-  if not IsSimpleRectRegion then
-    Result := COMPLEXREGION
-  else if IsSimpleRectEmpty() then
-    Result := NULLREGION
-  else
-    Result := SIMPLEREGION;
-end;
+function TLazRegion . GetRegionKind : Longint:
+    if not IsSimpleRectRegion then:
+        Result := COMPLEXREGION
+    else if IsSimpleRectEmpty ( ) then:
+        Result := NULLREGION
+    else:
+        Result := SIMPLEREGION
 
-function TLazRegion.IsSimpleRectEmpty: Boolean;
-begin
-  Result := (Rect.Bottom - Rect.Top <= 0) or (Rect.Right - Rect.Left <= 0);
-end;
+function TLazRegion . IsSimpleRectEmpty : Boolean:
+    Result := ( Rect . Bottom - Rect . Top <= 0 ) or ( Rect . Right - Rect . Left <= 0 )
 
-procedure TLazRegion.AddPart(APart: TLazRegionPart);
-begin
-  Parts.Add(APart);
-  DoChangeToComplexRegion();
-end;
+procedure TLazRegion . AddPart ( APart : TLazRegionPart ):
+    Parts . Add ( APart )
+    DoChangeToComplexRegion ( )
 
-procedure TLazRegion.AddRectangle(ARect: TRect);
-var
-  lNewRect: TLazRegionRect;
-begin
-  lNewRect := TLazRegionRect.Create;
-  lNewRect.Rect := ARect;
-  AddPart(lNewRect);
-end;
+procedure TLazRegion . AddRectangle ( ARect : TRect ):
+    var
+        lNewRect : TLazRegionRect
+    lNewRect := TLazRegionRect . Create
+    lNewRect . Rect := ARect
+    AddPart ( lNewRect )
 
-procedure TLazRegion.AddPolygon(var APoints: TPointArray;
-  AFillMode: TLazRegionFillMode);
-var
-  lNewPolygon: TLazRegionPolygon;
-begin
-  lNewPolygon := TLazRegionPolygon.Create;
-  lNewPolygon.Points := APoints;
-  lNewPolygon.FillMode := AFillMode;
-  AddPart(lNewPolygon);
-end;
+procedure TLazRegion . AddPolygon ( var APoints : TPointArray ; AFillMode : TLazRegionFillMode ):
+    var
+        lNewPolygon : TLazRegionPolygon
+    lNewPolygon := TLazRegionPolygon . Create
+    lNewPolygon . Points := APoints
+    lNewPolygon . FillMode := AFillMode
+    AddPart ( lNewPolygon )
 
-procedure TLazRegion.AddEllipse(AX1, AY1, AX2, AY2: Integer);
-var
-  lNewEllipse: TLazRegionEllipse;
-begin
-  lNewEllipse := TLazRegionEllipse.Create;
-  lNewEllipse.X1 := AX1;
-  lNewEllipse.Y1 := AY1;
-  lNewEllipse.X2 := AX2;
-  lNewEllipse.Y2 := AY2;
-  AddPart(lNewEllipse);
-end;
+procedure TLazRegion . AddEllipse ( AX1 , AY1 , AX2 , AY2 : Integer ):
+    var
+        lNewEllipse : TLazRegionEllipse
+    lNewEllipse := TLazRegionEllipse . Create
+    lNewEllipse . X1 := AX1
+    lNewEllipse . Y1 := AY1
+    lNewEllipse . X2 := AX2
+    lNewEllipse . Y2 := AY2
+    AddPart ( lNewEllipse )
 
-procedure TLazRegion.AddPartsFromRegion(ASrcRegion: TLazRegion);
-var
-  i: Integer;
-begin
-  if ASrcRegion.IsSimpleRectRegion then
-  begin
-    if IsSimpleRectRegion and IsSimpleRectEmpty() then
-      Rect := ASrcRegion.Rect
-    else
-      AddRectangle(ASrcRegion.Rect);
-  end
-  else
-  begin
-    for i := 0 to ASrcRegion.Parts.Count-1 do
-    begin
-      Parts.Add(ASrcRegion.Parts.Items[i]);
-    end;
-    IsSimpleRectRegion := False;
-  end;
-end;
+procedure TLazRegion . AddPartsFromRegion ( ASrcRegion : TLazRegion ):
+    var
+        i : Integer
+    if ASrcRegion . IsSimpleRectRegion then:
+        if IsSimpleRectRegion and IsSimpleRectEmpty ( ) then:
+            Rect := ASrcRegion . Rect
+        else:
+            AddRectangle ( ASrcRegion . Rect )
+    else:
+        for i := 0 to ASrcRegion . Parts . Count - 1 do:
+            Parts . Add ( ASrcRegion . Parts . Items [ i ] )
+        IsSimpleRectRegion := False
 
-procedure TLazRegion.DoChangeToComplexRegion;
-var
-  OldIsSimpleRectRegion: Boolean;
-begin
-  OldIsSimpleRectRegion := IsSimpleRectRegion; // This avoids an endless loop when calling AddRectangle
-  IsSimpleRectRegion := False;
-  if OldIsSimpleRectRegion and (not IsSimpleRectEmpty()) then
-    AddRectangle(Rect);
-end;
+procedure TLazRegion . DoChangeToComplexRegion:
+    var
+        OldIsSimpleRectRegion : Boolean
+    OldIsSimpleRectRegion := IsSimpleRectRegion
+    // This avoids an endless loop when calling AddRectangle
+    IsSimpleRectRegion := False
+    if OldIsSimpleRectRegion and ( not IsSimpleRectEmpty ( ) ) then:
+        AddRectangle ( Rect )
 
-procedure TLazRegion.SetAsSimpleRectRegion(ARect: TRect);
-begin
-  Clear;
-  IsSimpleRectRegion := True;
-  Rect := ARect;
-end;
+procedure TLazRegion . SetAsSimpleRectRegion ( ARect : TRect ):
+    Clear
+    IsSimpleRectRegion := True
+    Rect := ARect
 
-function TLazRegion.GetBoundingRect: TRect;
-begin
-  Result := Rect;
-end;
+function TLazRegion . GetBoundingRect : TRect:
+    Result := Rect
 
 {
   Checks if a point is inside this region
 }
-function TLazRegion.IsPointInRegion(AX, AY: Integer): Boolean;
-var
-  i: Integer;
-begin
-  if IsSimpleRectRegion then
-  begin
-    Result := (AX >= Rect.Left) and (AX <= Rect.Right) and
-      (AY >= Rect.Top) and (AY <= Rect.Bottom);
-  end
-  else
-  begin
-    Result := False;
-    for i := 0 to Parts.Count-1 do
-    begin
-      // being inside 1 subpart is enough
-      if TLazRegionPart(Parts.Items[i]).IsPointInPart(AX, AY) then
-      begin
-        Result := True;
-        Exit;
-      end;
-    end;
-  end;
-end;
+function TLazRegion . IsPointInRegion ( AX , AY : Integer ) : Boolean:
+    var
+        i : Integer
+    if IsSimpleRectRegion then:
+        Result := ( AX >= Rect . Left ) and ( AX <= Rect . Right ) and ( AY >= Rect . Top ) and ( AY <= Rect . Bottom )
+    else:
+        Result := False
+        for i := 0 to Parts . Count - 1 do:
+            // being inside 1 subpart is enough
+            if TLazRegionPart ( Parts . Items [ i ] ) . IsPointInPart ( AX , AY ) then:
+                Result := True
+                Exit
 
 { TLazRegionWithChilds }
 
-constructor TLazRegionWithChilds.Create;
-begin
-  inherited Create;
-  Childs := TFPList.Create;
-end;
+constructor TLazRegionWithChilds . Create:
+    inherited Create
+    Childs := TFPList . Create
 
-destructor TLazRegionWithChilds.Destroy;
-begin
-  Childs.Free;
-  inherited Destroy;
-end;
+destructor TLazRegionWithChilds . Destroy:
+    Childs . Free
+    inherited Destroy
 
 {
   Returns itself or a child, depending on where the point was found
@@ -410,31 +331,26 @@ end;
 
   Part of the behavior is implemented in TLazRegionWithChilds
 }
-function TLazRegionWithChilds.IsPointInRegion(AX, AY: Integer): TLazRegionWithChilds;
-var
-  i: Integer;
-  lIsInside: Boolean;
-begin
-  Result := nil;
-  // First check if it is inside itself
-  lIsInside := inherited IsPointInRegion(AX, AY);
+function TLazRegionWithChilds . IsPointInRegion ( AX , AY : Integer ) : TLazRegionWithChilds:
+    var
+        i : Integer
+        lIsInside : Boolean
+    Result := nil
+    // First check if it is inside itself
+    lIsInside := inherited IsPointInRegion ( AX , AY )
 
-  // If it is, then check if it is in any of the children
-  if lIsInside then
-  begin
-    Result := nil;
+    // If it is, then check if it is in any of the children
+    if lIsInside then:
+        Result := nil
 
-    // The order here is important to respect the Z-order of controls
-    for i := Childs.Count-1 downto 0 do
-    begin
-      Result := TLazRegionWithChilds(Childs.Items[i]).IsPointInRegion(AX, AY);
-      if Result <> nil then Break;
-    end;
+        // The order here is important to respect the Z-order of controls
+        for i := Childs . Count - 1 downto 0 do:
+            Result := TLazRegionWithChilds ( Childs . Items [ i ] ) . IsPointInRegion ( AX , AY )
+            if Result <> nil then:
+                Break
 
-    // if it wasn't in any sub region, it is really in this region
-    if Result = nil then Result := Self;
-  end;
-end;
+        // if it wasn't in any sub region, it is really in this region
+        if Result = nil then:
+            Result := Self
 
 end.
-

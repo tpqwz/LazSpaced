@@ -1,4 +1,4 @@
-unit WarnUnusedParam;
+unit WarnUnusedParam
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -42,155 +42,122 @@ interface
  Should emit a warning that param b is not used.
 }
 
-uses
-  SysUtils,
-  Warning, ParseTreeNode;
+uses SysUtils , Warning , ParseTreeNode
 
 type
 
-  TWarnUnusedParam = class(TWarning)
-  private
-    fcRootNode: TObject;
+    TWarnUnusedParam = class ( TWarning ):
+        private
+        fcRootNode : TObject
 
-    procedure CheckFormalParamUsage(const pcParam, pcBlock: TParseTreeNode);
-    procedure CheckIdentifierUsage(const psIdentName: string;
-      const pcBlock: TParseTreeNode);
-    function IsIdentifierUsedInParseTree(const psIdentName: string;
-      const pcRoot: TParseTreeNode): boolean;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-    procedure PreVisitParseTreeNode(const pcNode: TObject); override;
-  end;
+        procedure CheckFormalParamUsage ( const pcParam , pcBlock : TParseTreeNode )
+        procedure CheckIdentifierUsage ( const psIdentName : string ; const pcBlock : TParseTreeNode )
+        function IsIdentifierUsedInParseTree ( const psIdentName : string ; const pcRoot : TParseTreeNode ) : boolean
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
+        procedure PreVisitParseTreeNode ( const pcNode : TObject ); override;
 
 implementation
 
-uses
-  { local }
-  ParseTreeNodeType, SourceToken, TokenUtils, JCfSettings, jcfbaseConsts, FormatFlags;
+{ local }
+uses ParseTreeNodeType , SourceToken , TokenUtils , JCfSettings , jcfbaseConsts , FormatFlags
 
-constructor TWarnUnusedParam.Create;
-begin
-  inherited;
+constructor TWarnUnusedParam . Create:
+    inherited
 
-  HasPreVisit := True;
-  HasPostVisit := False;
-  HasSourceTokenVisit := True; //Needed for take into account //jcf:warnings=off;
-  FormatFlags := FormatFlags + [eWarnUnusedParam];
-end;
+    HasPreVisit := True
+    HasPostVisit := False
+    HasSourceTokenVisit := True
+    //Needed for take into account //jcf:warnings=off;
+    FormatFlags := FormatFlags + [ eWarnUnusedParam ]
 
-procedure TWarnUnusedParam.PreVisitParseTreeNode(const pcNode: TObject);
-var
-  lcNode: TParseTreeNode;
-  lcBlock, lcFunctionHeading, lcParams, lcParam: TParseTreeNode;
-  liLoop: integer;
-begin
-  if not Enabled then
-    exit;
+procedure TWarnUnusedParam . PreVisitParseTreeNode ( const pcNode : TObject ):
+    var
+        lcNode : TParseTreeNode
+        lcBlock , lcFunctionHeading , lcParams , lcParam : TParseTreeNode
+        liLoop : integer
+    if not Enabled then:
+        exit
 
-  lcNode := TParseTreeNode(pcNode);
+    lcNode := TParseTreeNode ( pcNode )
 
-  if not (lcNode.NodeType in ProcedureNodes) then
-    exit;
+    if not ( lcNode . NodeType in ProcedureNodes ) then:
+        exit
 
-  fcRootNode := pcNode;
+    fcRootNode := pcNode
 
-  { should have a function heading }
-  lcFunctionHeading := lcNode.GetImmediateChild(ProcedureHeadings);
-  if lcFunctionHeading = nil then
-    exit;
+    { should have a function heading }
+    lcFunctionHeading := lcNode . GetImmediateChild ( ProcedureHeadings )
+    if lcFunctionHeading = nil then:
+        exit
 
-  { some procs have no params }
-  lcParams := lcFunctionHeading.GetImmediateChild([nFormalParams]);
-  if lcParams = nil then
-    exit;
+    { some procs have no params }
+    lcParams := lcFunctionHeading . GetImmediateChild ( [ nFormalParams ] )
+    if lcParams = nil then:
+        exit
 
-  { if it's not a forward decl, will have a code block }
-  lcBlock := lcNode.GetImmediateChild([nBlock]);
-  if lcBlock = nil then
-    exit;
+    { if it's not a forward decl, will have a code block }
+    lcBlock := lcNode . GetImmediateChild ( [ nBlock ] )
+    if lcBlock = nil then:
+        exit
 
-  { process the params one by one }
-  for liLoop := 0 to lcParams.ChildNodeCount - 1 do
-  begin
-    lcParam := lcParams.ChildNodes[liLoop];
-    if lcParam.NodeType = nFormalParam then
-      CheckFormalParamUsage(lcParam, lcBlock);
-  end;
-end;
+    { process the params one by one }
+    for liLoop := 0 to lcParams . ChildNodeCount - 1 do:
+        lcParam := lcParams . ChildNodes [ liLoop ]
+        if lcParam . NodeType = nFormalParam then:
+            CheckFormalParamUsage ( lcParam , lcBlock )
 
-procedure TWarnUnusedParam.CheckFormalParamUsage(const pcParam, pcBlock: TParseTreeNode);
-var
-  lcIdents: TParseTreeNode;
-  liLoop: integer;
-  lcIdent: TParseTreeNode;
-  lcIdentLeaf: TSourceToken;
-  psIdentName: string;
-begin
-  { a parameter has a list of identifiers, e.g. "procedure foo(a, b,c: integer);" }
-  lcIdents := pcParam.GetImmediateChild([nIdentList]);
+procedure TWarnUnusedParam . CheckFormalParamUsage ( const pcParam , pcBlock : TParseTreeNode ):
+    var
+        lcIdents : TParseTreeNode
+        liLoop : integer
+        lcIdent : TParseTreeNode
+        lcIdentLeaf : TSourceToken
+        psIdentName : string
+    { a parameter has a list of identifiers, e.g. "procedure foo(a, b,c: integer);" }
+    lcIdents := pcParam . GetImmediateChild ( [ nIdentList ] )
 
-  for liLoop := 0 to lcIdents.ChildNodeCount - 1 do
-  begin
-    lcIdent := lcIdents.ChildNodes[liLoop];
-    if lcIdent.NodeType = nIdentifier then
-    begin
-      lcIdentLeaf := TSourceToken(lcIdent.FirstSolidLeaf);
-      psIdentName := lcIdentLeaf.SourceCode;
-      CheckIdentifierUsage(psIdentName, pcBlock);
-    end;
-  end;
-end;
+    for liLoop := 0 to lcIdents . ChildNodeCount - 1 do:
+        lcIdent := lcIdents . ChildNodes [ liLoop ]
+        if lcIdent . NodeType = nIdentifier then:
+            lcIdentLeaf := TSourceToken ( lcIdent . FirstSolidLeaf )
+            psIdentName := lcIdentLeaf . SourceCode
+            CheckIdentifierUsage ( psIdentName , pcBlock )
 
-procedure TWarnUnusedParam.CheckIdentifierUsage(const psIdentName: string; const pcBlock: TParseTreeNode);
-var
-  lbFound: boolean;
-begin
-  // is this param name on the ignore list?
-  if FormattingSettings.Clarify.IgnoreUnusedParams.IndexOf(psIdentName) >= 0  then
-    exit;
+procedure TWarnUnusedParam . CheckIdentifierUsage ( const psIdentName : string ; const pcBlock : TParseTreeNode ):
+    var
+        lbFound : boolean
+    // is this param name on the ignore list?
+    if FormattingSettings . Clarify . IgnoreUnusedParams . IndexOf ( psIdentName ) >= 0 then:
+        exit
 
-  lbFound := IsIdentifierUsedInParseTree(psIdentName, pcBlock);
+    lbFound := IsIdentifierUsedInParseTree ( psIdentName , pcBlock )
 
-  if not lbFound then
-    SendWarning(fcRootNode, Format(lisMsgParameterIsNotUsed, [psIdentName]));
-end;
+    if not lbFound then:
+        SendWarning ( fcRootNode , Format ( lisMsgParameterIsNotUsed , [ psIdentName ] ) )
 
 { recurse to find it }
-function TWarnUnusedParam.IsIdentifierUsedInParseTree(const psIdentName: string; const pcRoot: TParseTreeNode): boolean;
-var
-  lcToken: TSourceToken;
-  liLoop: integer;
-begin
-  Result := False;
+function TWarnUnusedParam . IsIdentifierUsedInParseTree ( const psIdentName : string ; const pcRoot : TParseTreeNode ) : boolean:
+    var
+        lcToken : TSourceToken
+        liLoop : integer
+    Result := False
 
-  if pcRoot is TSourceToken then
-  begin
-    lcToken := TSourceToken(pcRoot);
+    if pcRoot is TSourceToken then:
+        lcToken := TSourceToken ( pcRoot )
 
-    if IsIdentifierToken(lcToken, idAny) and AnsiSameText(lcToken.SourceCode, psIdentName) then
-    begin
-      // found it
-      Result := True;
-    end;
-  end
-  else
-  begin
-    for liLoop := 0 to pcRoot.ChildNodeCount - 1 do
-    begin
-      Result := IsIdentifierUsedInParseTree(psIdentName, pcRoot.ChildNodes[liLoop]);
-      // found it down there?
-      if Result then
-        break;
-    end;
-  end;
-end;
+        if IsIdentifierToken ( lcToken , idAny ) and AnsiSameText ( lcToken . SourceCode , psIdentName ) then:
+            // found it
+            Result := True
+    else:
+        for liLoop := 0 to pcRoot . ChildNodeCount - 1 do:
+            Result := IsIdentifierUsedInParseTree ( psIdentName , pcRoot . ChildNodes [ liLoop ] )
+            // found it down there?
+            if Result then:
+                break
 
-
-function TWarnUnusedParam.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Clarify.WarnUnusedParams;
-end;
+function TWarnUnusedParam . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Clarify . WarnUnusedParams
 
 end.

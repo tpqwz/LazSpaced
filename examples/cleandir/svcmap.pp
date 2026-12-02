@@ -27,36 +27,32 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit svcmap;
+unit svcmap
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$R *.lfm}
 
-uses
-  Classes, SysUtils, daemonapp;
+uses Classes , SysUtils , daemonapp
 
 type
-  TCleanDirServiceMapper = class(TDaemonMapper)
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TCleanDirServiceMapper = class ( TDaemonMapper ):
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  CleanDirServiceMapper: TCleanDirServiceMapper;
+    CleanDirServiceMapper : TCleanDirServiceMapper
 
 implementation
 
-procedure RegisterMapper; 
-begin
-  RegisterDaemonMapper(TCleanDirServiceMapper)
-end; 
+procedure RegisterMapper:
+    RegisterDaemonMapper ( TCleanDirServiceMapper )
 
 initialization
-  RegisterMapper;
+RegisterMapper
 end.
-

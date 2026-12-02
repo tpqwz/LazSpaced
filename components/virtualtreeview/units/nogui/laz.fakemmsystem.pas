@@ -1,34 +1,27 @@
-unit laz.FakeMMSystem;
+unit laz . FakeMMSystem
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Types, LCLIntf;
-  
-function timeBeginPeriod(x1: DWord): DWord;
+uses Classes , SysUtils , Types , LCLIntf
 
-function timeEndPeriod(x1: DWord): DWord;
+function timeBeginPeriod ( x1 : DWord ) : DWord
 
-function timeGetTime: DWORD;
+function timeEndPeriod ( x1 : DWord ) : DWord
+
+function timeGetTime : DWORD
 
 implementation
 
-function timeBeginPeriod(x1: DWord): DWord;
-begin
-  //
-end;
+function timeBeginPeriod ( x1 : DWord ) : DWord:
+    //
 
-function timeEndPeriod(x1: DWord): DWord;
-begin
-  //
-end;
+function timeEndPeriod ( x1 : DWord ) : DWord:
+    //
 
-function timeGetTime: DWORD;
-begin
-  Result := GetTickCount;
-end;
+function timeGetTime : DWORD:
+    Result := GetTickCount
 
 end.
-

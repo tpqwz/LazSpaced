@@ -19,11 +19,8 @@
 
 //##apiwiz##sps##   // Do not remove
 
-function TCDWidgetSet.AskUser(const DialogCaption, DialogMessage: string; DialogType:
-   LongInt; Buttons: TDialogButtons; HelpCtx: Longint): LongInt;
-begin
-  Result := 0;
-end;
+function TCDWidgetSet . AskUser ( const DialogCaption , DialogMessage : string ; DialogType : LongInt ; Buttons : TDialogButtons ; HelpCtx : Longint ) : LongInt:
+    Result := 0
 
 (*{------------------------------------------------------------------------------
   Function: CreateEmptyRegion
@@ -150,97 +147,85 @@ begin
   end;
 end;*)
 
-procedure TCDWidgetSet.HideVirtualKeyboard();
-begin
-  DebugLn('[TCDWidgetSet.HideVirtualKeyboard]');
-  // Call the method
-  javaEnvRef^^.CallVoidMethod(javaEnvRef, javaActivityObject, javaMethod_LCLDoHideVirtualKeyboard);
-end;
+procedure TCDWidgetSet . HideVirtualKeyboard ( ):
+    DebugLn ( '[TCDWidgetSet.HideVirtualKeyboard]' )
+    // Call the method
+    javaEnvRef ^ ^ . CallVoidMethod ( javaEnvRef , javaActivityObject , javaMethod_LCLDoHideVirtualKeyboard )
 
-function TCDWidgetSet.IsMobilePlatform: Boolean;
-begin
-  Result := True;
-end;
+function TCDWidgetSet . IsMobilePlatform : Boolean:
+    Result := True
 
-function TCDWidgetSet.PromptUser(const DialogCaption : string;
-                    const DialogMessage : string;
-                          DialogType    : LongInt;
-                          Buttons       : PLongInt;
-                          ButtonCount   : LongInt;
-                          DefaultIndex  : LongInt;
-                          EscapeResult  : LongInt) : LongInt;
-var
-  lJavaString: jstring;
-  BtnIndex, BtnKind: Integer;
-  BtnText: string;
-begin
-  {$ifdef VerboseCDWinAPI}
-    DebugLn(Format('[TCDWidgetSet.PromptUser] javaEnvRef=%x DialogCaption=%s '
-      + 'DialogMessage=%s DialogType=%d ButtonCount=%d',
-      [PtrInt(javaEnvRef), DialogCaption, DialogMessage, DialogType, ButtonCount]));
-  {$endif}
-
-  Result := 0; // The real result goes to Application.OnMessageDialogExecute
-
-  if (javaEnvRef = nil) then Exit;
-
-  // Prepare the input
-  // String fields
-  lJavaString :=javaEnvRef^^.NewStringUTF(javaEnvRef, PChar(DialogMessage));
-  javaEnvRef^^.SetObjectField(javaEnvRef, javaActivityObject, JavaField_lcltext, lJavaString);
-  javaEnvRef^^.DeleteLocalRef(javaEnvRef, lJavaString);
-  //
-  lJavaString :=javaEnvRef^^.NewStringUTF(javaEnvRef, PChar(DialogCaption));
-  javaEnvRef^^.SetObjectField(javaEnvRef, javaActivityObject, JavaField_lcltitle, lJavaString);
-  javaEnvRef^^.DeleteLocalRef(javaEnvRef, lJavaString);
-
-  // Read the buttons
-  javaEnvRef^^.SetIntField(javaEnvRef, javaActivityObject, JavaField_lclbutton1, -1);
-  javaEnvRef^^.SetIntField(javaEnvRef, javaActivityObject, JavaField_lclbutton2, -1);
-  javaEnvRef^^.SetIntField(javaEnvRef, javaActivityObject, JavaField_lclbutton3, -1);
-  for BtnIndex := 0 to ButtonCount - 1 do
-  begin
-    BtnKind := Buttons[BtnIndex];
+function TCDWidgetSet . PromptUser ( const DialogCaption : string ; const DialogMessage : string ; DialogType : LongInt ; Buttons : PLongInt ; ButtonCount : LongInt ; DefaultIndex : LongInt ; EscapeResult : LongInt ) : LongInt:
+    var
+        lJavaString : jstring
+        BtnIndex , BtnKind : Integer
+        BtnText : string
     {$ifdef VerboseCDWinAPI}
-      DebugLn(Format(':[TCDWidgetSet.PromptUser] BtnKind=%d', [BtnKind]));
+    DebugLn ( Format ( '[TCDWidgetSet.PromptUser] javaEnvRef=%x DialogCaption=%s ' + 'DialogMessage=%s DialogType=%d ButtonCount=%d' , [ PtrInt ( javaEnvRef ) , DialogCaption , DialogMessage , DialogType , ButtonCount ] ) )
     {$endif}
-    case BtnKind of
-      idButtonOK:      BtnText := RemoveAccelChars(rsMbOK);
-      idButtonCancel:  BtnText := RemoveAccelChars(rsMbCancel);
-      idButtonAbort:   BtnText := RemoveAccelChars(rsMbAbort);
-      idButtonRetry:   BtnText := RemoveAccelChars(rsMbRetry);
-      idButtonIgnore:  BtnText := RemoveAccelChars(rsMbIgnore);
-      idButtonYes:     BtnText := RemoveAccelChars(rsMbYes);
-      idButtonNo:      BtnText := RemoveAccelChars(rsMbNo);
-      idButtonAll:     BtnText := RemoveAccelChars(rsMbAll);
-      idButtonNoToAll: BtnText := RemoveAccelChars(rsMbNoToAll);
-      idButtonYesToAll:BtnText := RemoveAccelChars(rsMbYesToAll);
-    end;
 
-    lJavaString :=javaEnvRef^^.NewStringUTF(javaEnvRef, PChar(BtnText));
-    case BtnIndex of
-      0:
-      begin
-        javaEnvRef^^.SetObjectField(javaEnvRef, javaActivityObject, JavaField_lclbutton1str, lJavaString);
-        javaEnvRef^^.SetIntField(javaEnvRef, javaActivityObject, JavaField_lclbutton1, BtnKind);
-      end;
-      1:
-      begin
-        javaEnvRef^^.SetObjectField(javaEnvRef, javaActivityObject, JavaField_lclbutton2str, lJavaString);
-        javaEnvRef^^.SetIntField(javaEnvRef, javaActivityObject, JavaField_lclbutton2, BtnKind);
-      end;
-      2:
-      begin
-        javaEnvRef^^.SetObjectField(javaEnvRef, javaActivityObject, JavaField_lclbutton3str, lJavaString);
-        javaEnvRef^^.SetIntField(javaEnvRef, javaActivityObject, JavaField_lclbutton3, BtnKind);
-      end;
-    end;
-    javaEnvRef^^.DeleteLocalRef(javaEnvRef, lJavaString);
-  end;
+    Result := 0
+    // The real result goes to Application.OnMessageDialogExecute
 
-  // Call the method
-  javaEnvRef^^.CallVoidMethod(javaEnvRef, javaActivityObject, javaMethod_LCLDoShowMessageBox);
-end;
+    if ( javaEnvRef = nil ) then:
+        Exit
+
+    // Prepare the input
+    // String fields
+    lJavaString := javaEnvRef ^ ^ . NewStringUTF ( javaEnvRef , PChar ( DialogMessage ) )
+    javaEnvRef ^ ^ . SetObjectField ( javaEnvRef , javaActivityObject , JavaField_lcltext , lJavaString )
+    javaEnvRef ^ ^ . DeleteLocalRef ( javaEnvRef , lJavaString )
+    //
+    lJavaString := javaEnvRef ^ ^ . NewStringUTF ( javaEnvRef , PChar ( DialogCaption ) )
+    javaEnvRef ^ ^ . SetObjectField ( javaEnvRef , javaActivityObject , JavaField_lcltitle , lJavaString )
+    javaEnvRef ^ ^ . DeleteLocalRef ( javaEnvRef , lJavaString )
+
+    // Read the buttons
+    javaEnvRef ^ ^ . SetIntField ( javaEnvRef , javaActivityObject , JavaField_lclbutton1 , - 1 )
+    javaEnvRef ^ ^ . SetIntField ( javaEnvRef , javaActivityObject , JavaField_lclbutton2 , - 1 )
+    javaEnvRef ^ ^ . SetIntField ( javaEnvRef , javaActivityObject , JavaField_lclbutton3 , - 1 )
+    for BtnIndex := 0 to ButtonCount - 1 do:
+        BtnKind := Buttons [ BtnIndex ]
+        {$ifdef VerboseCDWinAPI}
+        DebugLn ( Format ( ':[TCDWidgetSet.PromptUser] BtnKind=%d' , [ BtnKind ] ) )
+        {$endif}
+        case BtnKind of:
+            idButtonOK:
+                BtnText := RemoveAccelChars ( rsMbOK )
+            idButtonCancel:
+                BtnText := RemoveAccelChars ( rsMbCancel )
+            idButtonAbort:
+                BtnText := RemoveAccelChars ( rsMbAbort )
+            idButtonRetry:
+                BtnText := RemoveAccelChars ( rsMbRetry )
+            idButtonIgnore:
+                BtnText := RemoveAccelChars ( rsMbIgnore )
+            idButtonYes:
+                BtnText := RemoveAccelChars ( rsMbYes )
+            idButtonNo:
+                BtnText := RemoveAccelChars ( rsMbNo )
+            idButtonAll:
+                BtnText := RemoveAccelChars ( rsMbAll )
+            idButtonNoToAll:
+                BtnText := RemoveAccelChars ( rsMbNoToAll )
+            idButtonYesToAll:
+                BtnText := RemoveAccelChars ( rsMbYesToAll )
+
+        lJavaString := javaEnvRef ^ ^ . NewStringUTF ( javaEnvRef , PChar ( BtnText ) )
+        case BtnIndex of:
+            0:
+                javaEnvRef ^ ^ . SetObjectField ( javaEnvRef , javaActivityObject , JavaField_lclbutton1str , lJavaString )
+                javaEnvRef ^ ^ . SetIntField ( javaEnvRef , javaActivityObject , JavaField_lclbutton1 , BtnKind )
+            1:
+                javaEnvRef ^ ^ . SetObjectField ( javaEnvRef , javaActivityObject , JavaField_lclbutton2str , lJavaString )
+                javaEnvRef ^ ^ . SetIntField ( javaEnvRef , javaActivityObject , JavaField_lclbutton2 , BtnKind )
+            2:
+                javaEnvRef ^ ^ . SetObjectField ( javaEnvRef , javaActivityObject , JavaField_lclbutton3str , lJavaString )
+                javaEnvRef ^ ^ . SetIntField ( javaEnvRef , javaActivityObject , JavaField_lclbutton3 , BtnKind )
+        javaEnvRef ^ ^ . DeleteLocalRef ( javaEnvRef , lJavaString )
+
+    // Call the method
+    javaEnvRef ^ ^ . CallVoidMethod ( javaEnvRef , javaActivityObject , javaMethod_LCLDoShowMessageBox )
 
 {------------------------------------------------------------------------------
   Function: RawImage_FromDevice
@@ -257,100 +242,89 @@ end;
   MWE: exept for the desktop, there is always a bitmep selected in the DC.
        So get this internal bitmap and pass it to RawImage_FromBitmap
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.RawImage_FromDevice(out ARawImage: TRawImage; ADC: HDC; const ARect: TRect): Boolean;
-begin
-  {$ifdef VerboseCDWinAPI}
-    DebugLn('Trace:> [WinAPI GetRawImageFromDevice] SrcDC: ', dbghex(ADC),
-     ' SrcWidth: ', dbgs(ARect.Right - ARect.Left),
-     ' SrcHeight: ', dbgs(ARect.Bottom - ARect.Top));
-  {$endif}
+function TCDWidgetSet . RawImage_FromDevice ( out ARawImage : TRawImage ; ADC : HDC ; const ARect : TRect ) : Boolean:
+    {$ifdef VerboseCDWinAPI}
+    DebugLn ( 'Trace:> [WinAPI GetRawImageFromDevice] SrcDC: ' , dbghex ( ADC ) , ' SrcWidth: ' , dbgs ( ARect . Right - ARect . Left ) , ' SrcHeight: ' , dbgs ( ARect . Bottom - ARect . Top ) )
+    {$endif}
 
-  // todo: copy only passed rectangle
+    // todo: copy only passed rectangle
 
-  Result := True;
+    Result := True
 
-  ARawImage.Init;
-end;
+    ARawImage . Init
 
-function TCDWidgetset.ShowSelectItemDialog(const AItems: TStrings; APos: TPoint): Boolean;
-var
-  javaAndroidAppAlertDialogBuilderClass: JClass = nil;
-  javaCharSequence: JClass = nil;
-  javaMethod_AlertDialogBuilder_new,
-    javaMethod_AlertDialogBuilder_show: JMethodID;
-  JavaMethod_LCLDoPrepareSelectItemDialog: JMethodID;
-  javaAlertDialog: JObject;
-  javaObjectArray: JObjectArray;
-  // array for the parameters
-  lParams: array[0..2] of JValue;
-  lJavaString: JString;
-  i: Integer;
-begin
-  //{$define VerboseCDShowSelectItemDialog}
-  {$ifdef VerboseCDShowSelectItemDialog}
-  DebugLn(Format('[TCDWidgetset.ShowSelectItemDialog] javaEnvRef=%x', [PtrUInt(javaEnvRef)]));
-  {$endif}
+function TCDWidgetset . ShowSelectItemDialog ( const AItems : TStrings ; APos : TPoint ) : Boolean:
+    var
+        javaAndroidAppAlertDialogBuilderClass : JClass = nil
+        javaCharSequence : JClass = nil
+        javaMethod_AlertDialogBuilder_new , javaMethod_AlertDialogBuilder_show : JMethodID
+        JavaMethod_LCLDoPrepareSelectItemDialog : JMethodID
+        javaAlertDialog : JObject
+        javaObjectArray : JObjectArray
+        // array for the parameters
+        lParams : array [ 0 .. 2 ] of JValue
+        lJavaString : JString
+        i : Integer
+    //{$define VerboseCDShowSelectItemDialog}
+    {$ifdef VerboseCDShowSelectItemDialog}
+    DebugLn ( Format ( '[TCDWidgetset.ShowSelectItemDialog] javaEnvRef=%x' , [ PtrUInt ( javaEnvRef ) ] ) )
+    {$endif}
 
-  // First get the classes
-  javaAndroidAppAlertDialogBuilderClass := javaEnvRef^^.FindClass(javaEnvRef, 'android/app/AlertDialog$Builder');
-  javaCharSequence := javaEnvRef^^.FindClass(javaEnvRef, 'java/lang/String');//'java/lang/CharSequence');
-  {$ifdef VerboseCDShowSelectItemDialog}
-  DebugLn('[TCDWidgetset.ShowSelectItemDialog] 2 javaAndroidAppAlertDialogBuilderClass='+IntToStr(PtrInt(javaAndroidAppAlertDialogBuilderClass)));
-  {$endif}
+    // First get the classes
+    javaAndroidAppAlertDialogBuilderClass := javaEnvRef ^ ^ . FindClass ( javaEnvRef , 'android/app/AlertDialog$Builder' )
+    javaCharSequence := javaEnvRef ^ ^ . FindClass ( javaEnvRef , 'java/lang/String' )
+    //'java/lang/CharSequence');
+    {$ifdef VerboseCDShowSelectItemDialog}
+    DebugLn ( '[TCDWidgetset.ShowSelectItemDialog] 2 javaAndroidAppAlertDialogBuilderClass=' + IntToStr ( PtrInt ( javaAndroidAppAlertDialogBuilderClass ) ) )
+    {$endif}
 
-  // final AlertDialog.Builder ad = new AlertDialog.Builder(this);
-  javaMethod_AlertDialogBuilder_new := javaEnvRef^^.GetMethodID(javaEnvRef, javaAndroidAppAlertDialogBuilderClass, '<init>', '(Landroid/content/Context;)V');
-  lParams[0].l := javaActivityObject;
-  javaAlertDialog := javaEnvRef^^.NewObjectA(javaEnvRef, javaAndroidAppAlertDialogBuilderClass, javaMethod_AlertDialogBuilder_new, @lParams[0]);
-  {$ifdef VerboseCDShowSelectItemDialog}
-  DebugLn(Format('[TCDWidgetset.ShowSelectItemDialog] 3 javaActivityClass=%x', [PtrUInt(javaActivityClass)]));
-  {$endif}
+    // final AlertDialog.Builder ad = new AlertDialog.Builder(this);
+    javaMethod_AlertDialogBuilder_new := javaEnvRef ^ ^ . GetMethodID ( javaEnvRef , javaAndroidAppAlertDialogBuilderClass , '<init>' , '(Landroid/content/Context;)V' )
+    lParams [ 0 ] . l := javaActivityObject
+    javaAlertDialog := javaEnvRef ^ ^ . NewObjectA ( javaEnvRef , javaAndroidAppAlertDialogBuilderClass , javaMethod_AlertDialogBuilder_new , @ lParams [ 0 ] )
+    {$ifdef VerboseCDShowSelectItemDialog}
+    DebugLn ( Format ( '[TCDWidgetset.ShowSelectItemDialog] 3 javaActivityClass=%x' , [ PtrUInt ( javaActivityClass ) ] ) )
+    {$endif}
 
-  // Very strangely in the emulator it crashes if we don't refresh the Activity class here
-  javaActivityClass := javaEnvRef^^.FindClass(javaEnvRef, PChar(CDWidgetset.ActivityClassName));
+    // Very strangely in the emulator it crashes if we don't refresh the Activity class here
+    javaActivityClass := javaEnvRef ^ ^ . FindClass ( javaEnvRef , PChar ( CDWidgetset . ActivityClassName ) )
 
-  // ad.setSingleChoiceItems( adapter, -1, MyOnClickListener);
-  // DialogInterface.OnClickListener lclselectitemcallback;
-  // public AlertDialog.Builder setSingleChoiceItems (CharSequence[] items, int checkedItem, DialogInterface.OnClickListener listener)
-  JavaMethod_LCLDoPrepareSelectItemDialog := javaEnvRef^^.GetMethodID(javaEnvRef, javaActivityClass, 'LCLDoPrepareSelectItemDialog',
-    '([Ljava/lang/CharSequence;ILandroid/app/AlertDialog$Builder;)V');
-  javaObjectArray := javaEnvRef^^.NewObjectArray(javaEnvRef, AItems.Count, javaCharSequence, javaEnvRef^^.NewStringUTF(javaEnvRef, ''));
-  lParams[0].l := javaObjectArray;
-  for i := 0 to AItems.Count-1 do
-  begin
-    lJavaString :=javaEnvRef^^.NewStringUTF(javaEnvRef, PChar(AItems.Strings[i]));
-    javaEnvRef^^.SetObjectArrayElement(javaEnvRef, javaObjectArray, i, lJavaString);
-    __android_log_write(ANDROID_LOG_INFO, 'lclapp', PChar('[TCDWidgetset.ShowSelectItemDialog] Adding string='+AItems.Strings[i]+' lJavaString='+IntToStr(PtrInt(lJavaString))));
-  end;
-  lParams[1].i := -1;
-  lParams[2].l := javaAlertDialog;
-  {$ifdef VerboseCDShowSelectItemDialog}
-  DebugLn('[TCDWidgetset.ShowSelectItemDialog] JavaMethod_LCLDoPrepareSelectItemDialog='+IntToStr(PtrInt(JavaMethod_LCLDoPrepareSelectItemDialog)));
-  DebugLn('[TCDWidgetset.ShowSelectItemDialog] lParams[0].l='+IntToStr(PtrInt(lParams[0].l)));
-  DebugLn('[TCDWidgetset.ShowSelectItemDialog] lParams[1].i='+IntToStr(lParams[1].i));
-  DebugLn('[TCDWidgetset.ShowSelectItemDialog] lParams[2].l='+IntToStr(PtrInt(lParams[2].l)));
-  DebugLn('[TCDWidgetset.ShowSelectItemDialog] javaActivityClass='+IntToStr(PtrInt(javaActivityClass)));
-  {$endif}
-  javaEnvRef^^.CallVoidMethodA(javaEnvRef, javaActivityObject, JavaMethod_LCLDoPrepareSelectItemDialog, @lParams[0]);
+    // ad.setSingleChoiceItems( adapter, -1, MyOnClickListener);
+    // DialogInterface.OnClickListener lclselectitemcallback;
+    // public AlertDialog.Builder setSingleChoiceItems (CharSequence[] items, int checkedItem, DialogInterface.OnClickListener listener)
+    JavaMethod_LCLDoPrepareSelectItemDialog := javaEnvRef ^ ^ . GetMethodID ( javaEnvRef , javaActivityClass , 'LCLDoPrepareSelectItemDialog' , '([Ljava/lang/CharSequence;ILandroid/app/AlertDialog$Builder;)V' )
+    javaObjectArray := javaEnvRef ^ ^ . NewObjectArray ( javaEnvRef , AItems . Count , javaCharSequence , javaEnvRef ^ ^ . NewStringUTF ( javaEnvRef , '' ) )
+    lParams [ 0 ] . l := javaObjectArray
+    for i := 0 to AItems . Count - 1 do:
+        lJavaString := javaEnvRef ^ ^ . NewStringUTF ( javaEnvRef , PChar ( AItems . Strings [ i ] ) )
+        javaEnvRef ^ ^ . SetObjectArrayElement ( javaEnvRef , javaObjectArray , i , lJavaString )
+        __android_log_write ( ANDROID_LOG_INFO , 'lclapp' , PChar ( '[TCDWidgetset.ShowSelectItemDialog] Adding string=' + AItems . Strings [ i ] + ' lJavaString=' + IntToStr ( PtrInt ( lJavaString ) ) ) )
+    lParams [ 1 ] . i := - 1
+    lParams [ 2 ] . l := javaAlertDialog
+    {$ifdef VerboseCDShowSelectItemDialog}
+    DebugLn ( '[TCDWidgetset.ShowSelectItemDialog] JavaMethod_LCLDoPrepareSelectItemDialog=' + IntToStr ( PtrInt ( JavaMethod_LCLDoPrepareSelectItemDialog ) ) )
+    DebugLn ( '[TCDWidgetset.ShowSelectItemDialog] lParams[0].l=' + IntToStr ( PtrInt ( lParams [ 0 ] . l ) ) )
+    DebugLn ( '[TCDWidgetset.ShowSelectItemDialog] lParams[1].i=' + IntToStr ( lParams [ 1 ] . i ) )
+    DebugLn ( '[TCDWidgetset.ShowSelectItemDialog] lParams[2].l=' + IntToStr ( PtrInt ( lParams [ 2 ] . l ) ) )
+    DebugLn ( '[TCDWidgetset.ShowSelectItemDialog] javaActivityClass=' + IntToStr ( PtrInt ( javaActivityClass ) ) )
+    {$endif}
+    javaEnvRef ^ ^ . CallVoidMethodA ( javaEnvRef , javaActivityObject , JavaMethod_LCLDoPrepareSelectItemDialog , @ lParams [ 0 ] )
 
-  // ad.show();
-  {$ifdef VerboseCDShowSelectItemDialog}
-  DebugLn('[TCDWidgetset.ShowSelectItemDialog] 4');
-  {$endif}
-  javaMethod_AlertDialogBuilder_show := javaEnvRef^^.GetMethodID(javaEnvRef, javaAndroidAppAlertDialogBuilderClass, 'show', '()Landroid/app/AlertDialog;');
-  {$ifdef VerboseCDShowSelectItemDialog}
-  __android_log_write(ANDROID_LOG_INFO, 'lclapp', '[TCDWidgetset.ShowSelectItemDialog] 5');
-  {$endif}
-  javaEnvRef^^.CallObjectMethod(javaEnvRef, javaAlertDialog, javaMethod_AlertDialogBuilder_show);
+    // ad.show();
+    {$ifdef VerboseCDShowSelectItemDialog}
+    DebugLn ( '[TCDWidgetset.ShowSelectItemDialog] 4' )
+    {$endif}
+    javaMethod_AlertDialogBuilder_show := javaEnvRef ^ ^ . GetMethodID ( javaEnvRef , javaAndroidAppAlertDialogBuilderClass , 'show' , '()Landroid/app/AlertDialog;' )
+    {$ifdef VerboseCDShowSelectItemDialog}
+    __android_log_write ( ANDROID_LOG_INFO , 'lclapp' , '[TCDWidgetset.ShowSelectItemDialog] 5' )
+    {$endif}
+    javaEnvRef ^ ^ . CallObjectMethod ( javaEnvRef , javaAlertDialog , javaMethod_AlertDialogBuilder_show )
 
-  __android_log_write(ANDROID_LOG_INFO, 'lclapp', '[TCDWidgetset.ShowSelectItemDialog] END');
-end;
+    __android_log_write ( ANDROID_LOG_INFO , 'lclapp' , '[TCDWidgetset.ShowSelectItemDialog] END' )
 
-procedure TCDWidgetSet.ShowVirtualKeyboard;
-begin
-  DebugLn('[TCDWidgetSet.ShowVirtualKeyboard]');
-  // Call the method
-  javaEnvRef^^.CallVoidMethod(javaEnvRef, javaActivityObject, javaMethod_LCLDoShowVirtualKeyboard);
-end;
+procedure TCDWidgetSet . ShowVirtualKeyboard:
+    DebugLn ( '[TCDWidgetSet.ShowVirtualKeyboard]' )
+    // Call the method
+    javaEnvRef ^ ^ . CallVoidMethod ( javaEnvRef , javaActivityObject , javaMethod_LCLDoShowVirtualKeyboard )
 
 //##apiwiz##eps##   // Do not remove, no wizard declaration after this line

@@ -2,32 +2,30 @@
  Test with:
    ./finddeclarationtest --format=plain --suite=TestFindDeclaration_ObjCClass
 }
-unit fdt_objcclass;
+unit fdt_objcclass
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$ModeSwitch objectivec1}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
-  TMyObjCClassA1 = objcclass(NSObject) // ObjCClass with implicit ancestor NSObject
+    // ObjCClass with implicit ancestor NSObject
+    TMyObjCClassA1 = objcclass ( NSObject ):
 
-  end;
-
-procedure DoIt;
+procedure DoIt
 
 implementation
 
-procedure DoIt;
-var
-  a: TMyObjCClassA1;
-begin
-  a:=TMyObjCClassA1.alloc{declaration:objcbase.NSObject.alloc}.init{declaration:objcbase.NSObject.init};
-  a.dealloc;
-end;
+procedure DoIt:
+    var
+        a : TMyObjCClassA1
+    {declaration:objcbase.NSObject.alloc}
+    {declaration:objcbase.NSObject.init}
+    a := TMyObjCClassA1 . alloc . init
+    a . dealloc
 
 end.
-

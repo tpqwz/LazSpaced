@@ -1,4 +1,4 @@
-unit RemoveEmptyComment;
+unit RemoveEmptyComment
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -33,78 +33,58 @@ interface
   Remove empty comments
 }
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TRemoveEmptyComment = class(TSwitchableVisitor)
-  private
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
-
+    TRemoveEmptyComment = class ( TSwitchableVisitor ):
+        private
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { system }
-  SysUtils,
-  { local }
-  JcfStringUtils,
-  FormatFlags, SourceToken, Tokens, TokenUtils, JcfSettings;
+{ system }
+{ local }
+uses SysUtils , JcfStringUtils , FormatFlags , SourceToken , Tokens , TokenUtils , JcfSettings
 
+constructor TRemoveEmptyComment . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eRemoveComments ]
 
-constructor TRemoveEmptyComment.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eRemoveComments];
-end;
+function TRemoveEmptyComment . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        lsCommentText : string
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-function TRemoveEmptyComment.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  lsCommentText: string;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+    case lcSourceToken . CommentStyle of:
+        eDoubleSlash:
+            if FormattingSettings . Comments . RemoveEmptyDoubleSlashComments then:
+                lsCommentText := StrAfter ( '//' , lcSourceToken . SourceCode )
+                lsCommentText := Trim ( lsCommentText )
+                if lsCommentText = '' then:
+                    BlankToken ( lcSourceToken )
+        eCurlyBrace:
+            if FormattingSettings . Comments . RemoveEmptyCurlyBraceComments then:
+                lsCommentText := StrAfter ( '{' , lcSourceToken . SourceCode )
+                lsCommentText := StrBefore ( '}' , lsCommentText )
+                lsCommentText := Trim ( lsCommentText )
+                if lsCommentText = '' then:
+                    BlankToken ( lcSourceToken )
+        eBracketStar , eCompilerDirective:;
+        // always leave these
+        eNotAComment:;
+        // this is not a comment
+        else:
+            // should not be here
+            Assert ( False )
 
-  case lcSourceToken.CommentStyle of
-    eDoubleSlash:
-    begin
-      if FormattingSettings.Comments.RemoveEmptyDoubleSlashComments then
-      begin
-        lsCommentText := StrAfter('//', lcSourceToken.SourceCode);
-        lsCommentText := Trim(lsCommentText);
-        if lsCommentText = '' then
-          BlankToken(lcSourceToken);
-      end;
-    end;
-    eCurlyBrace:
-    begin
-      if FormattingSettings.Comments.RemoveEmptyCurlyBraceComments then
-      begin
-        lsCommentText := StrAfter('{', lcSourceToken.SourceCode);
-        lsCommentText := StrBefore('}', lsCommentText);
-        lsCommentText := Trim(lsCommentText);
-        if lsCommentText = '' then
-          BlankToken(lcSourceToken);
-      end;
-    end;
-    eBracketStar, eCompilerDirective: ; // always leave these
-    eNotAComment: ; // this is not a comment
-    else
-      // should not be here
-      Assert(False);
-  end;
-end;
-
-function TRemoveEmptyComment.IsIncludedInSettings: boolean;
-begin
-  with FormattingSettings.Comments do
-    Result := RemoveEmptyDoubleSlashComments or RemoveEmptyCurlyBraceComments;
-end;
+function TRemoveEmptyComment . IsIncludedInSettings : boolean:
+    with FormattingSettings . Comments do:
+        Result := RemoveEmptyDoubleSlashComments or RemoveEmptyCurlyBraceComments
 
 end.

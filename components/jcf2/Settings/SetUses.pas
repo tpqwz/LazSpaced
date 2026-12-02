@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit SetUses;
+unit SetUses
 
 { AFS 14 October 2K
  Functonality needed at work, so might as well do it generically
@@ -37,128 +37,106 @@ unit SetUses;
 
 interface
 
-uses
-  Classes, SysUtils,
-  { local }
-  JcfSetBase, SettingsStream;
+{ local }
+uses Classes , SysUtils , JcfSetBase , SettingsStream
 
 type
 
-  TSetUses = class(TSetBase)
-  private
-    fbRemoveEnabled, fbInsertInterfaceEnabled, fbInsertImplementationEnabled,
-    fbFindReplaceEnabled: boolean;
+    TSetUses = class ( TSetBase ):
+        private
+        fbRemoveEnabled , fbInsertInterfaceEnabled , fbInsertImplementationEnabled , fbFindReplaceEnabled : boolean
 
-    fsRemove, fsInsertInterface, fsInsertImplementation, fsFind, fsReplace: TStringList;
+        fsRemove , fsInsertInterface , fsInsertImplementation , fsFind , fsReplace : TStringList
 
-  protected
+        protected
 
-  public
-    constructor Create;
-    destructor Destroy; override;
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure WriteToStream ( const pcOut : TSettingsOutput ); override;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); override;
+        function GetReplace : string
 
-    procedure WriteToStream(const pcOut: TSettingsOutput); override;
-    procedure ReadFromStream(const pcStream: TSettingsInput); override;
+        property RemoveEnabled : boolean Read fbRemoveEnabled Write fbRemoveEnabled
+        property InsertInterfaceEnabled : boolean Read fbInsertInterfaceEnabled Write fbInsertInterfaceEnabled
+        property InsertImplementationEnabled : boolean Read fbInsertImplementationEnabled Write fbInsertImplementationEnabled
+        property FindReplaceEnabled : boolean Read fbFindReplaceEnabled Write fbFindReplaceEnabled
 
-    function GetReplace: string;
-
-    property RemoveEnabled: boolean Read fbRemoveEnabled Write fbRemoveEnabled;
-    property InsertInterfaceEnabled: boolean
-      Read fbInsertInterfaceEnabled Write fbInsertInterfaceEnabled;
-    property InsertImplementationEnabled: boolean
-      Read fbInsertImplementationEnabled Write fbInsertImplementationEnabled;
-    property FindReplaceEnabled: boolean Read fbFindReplaceEnabled
-      Write fbFindReplaceEnabled;
-
-    property Remove: TStringList Read fsRemove;
-    property InsertInterface: TStringList Read fsInsertInterface;
-    property InsertImplementation: TStringList Read fsInsertImplementation;
-    property Find: TStringList Read fsFind;
-    property Replace: TStringList Read fsReplace;
-  end;
+        property Remove : TStringList Read fsRemove
+        property InsertInterface : TStringList Read fsInsertInterface
+        property InsertImplementation : TStringList Read fsInsertImplementation
+        property Find : TStringList Read fsFind
+        property Replace : TStringList Read fsReplace
 
 implementation
 
 const
-  REG_REMOVE_ENABLED = 'RemoveEnabled';
-  REG_INSERT_INTERFACE_ENABLED = 'InsertInterfaceEnabled';
-  REG_INSERT_IMPLEMENTATION_ENABLED = 'InsertImplementationEnabled';
-  REG_FIND_REPLACE_ENABLED = 'FindReplaceEnabled';
+    REG_REMOVE_ENABLED = 'RemoveEnabled'
+    REG_INSERT_INTERFACE_ENABLED = 'InsertInterfaceEnabled'
+    REG_INSERT_IMPLEMENTATION_ENABLED = 'InsertImplementationEnabled'
+    REG_FIND_REPLACE_ENABLED = 'FindReplaceEnabled'
 
-  REG_REMOVE  = 'Remove';
-  REG_INSERT_INTERFACE = 'InsertInterface';
-  REG_INSERT_IMPLEMENTATION = 'InsertImplementation';
-  REG_FIND    = 'Find';
-  REG_REPLACE = 'Replace';
+    REG_REMOVE = 'Remove'
+    REG_INSERT_INTERFACE = 'InsertInterface'
+    REG_INSERT_IMPLEMENTATION = 'InsertImplementation'
+    REG_FIND = 'Find'
+    REG_REPLACE = 'Replace'
 
-constructor TSetUses.Create;
-begin
-  inherited;
-  SetSection('Uses');
+constructor TSetUses . Create:
+    inherited
+    SetSection ( 'Uses' )
 
-  fsRemove  := TStringList.Create;
-  fsInsertInterface := TStringList.Create;
-  fsInsertImplementation := TStringList.Create;
-  fsFind    := TStringList.Create;
-  fsReplace := TStringList.Create;
-end;
+    fsRemove := TStringList . Create
+    fsInsertInterface := TStringList . Create
+    fsInsertImplementation := TStringList . Create
+    fsFind := TStringList . Create
+    fsReplace := TStringList . Create
 
-destructor TSetUses.Destroy;
-begin
-  FreeAndNil(fsRemove);
-  FreeAndNil(fsInsertInterface);
-  FreeAndNil(fsInsertImplementation);
-  FreeAndNil(fsFind);
-  FreeAndNil(fsReplace);
+destructor TSetUses . Destroy:
+    FreeAndNil ( fsRemove )
+    FreeAndNil ( fsInsertInterface )
+    FreeAndNil ( fsInsertImplementation )
+    FreeAndNil ( fsFind )
+    FreeAndNil ( fsReplace )
 
-  inherited;
-end;
+    inherited
 
-function TSetUses.GetReplace: string;
-var
-  liLoop: integer;
-begin
-  Result := '';
+function TSetUses . GetReplace : string:
+    var
+        liLoop : integer
+    Result := ''
 
-  for liLoop := 0 to fsReplace.Count - 1 do
-  begin
-    Result := Result + fsReplace[liLoop];
-    if liLoop <> (fsReplace.Count - 1) then
-      Result := Result + ', ';
-  end;
-end;
+    for liLoop := 0 to fsReplace . Count - 1 do:
+        Result := Result + fsReplace [ liLoop ]
+        if liLoop <> ( fsReplace . Count - 1 ) then:
+            Result := Result + ', '
 
-procedure TSetUses.ReadFromStream(const pcStream: TSettingsInput);
-begin
-  Assert(pcStream <> nil);
+procedure TSetUses . ReadFromStream ( const pcStream : TSettingsInput ):
+    Assert ( pcStream <> nil )
 
-  fbRemoveEnabled      := pcStream.Read(REG_REMOVE_ENABLED, False);
-  fbInsertInterfaceEnabled := pcStream.Read(REG_INSERT_INTERFACE_ENABLED, False);
-  fbInsertImplementationEnabled :=
-    pcStream.Read(REG_INSERT_IMPLEMENTATION_ENABLED, False);
-  fbFindReplaceEnabled := pcStream.Read(REG_FIND_REPLACE_ENABLED, False);
+    fbRemoveEnabled := pcStream . Read ( REG_REMOVE_ENABLED , False )
+    fbInsertInterfaceEnabled := pcStream . Read ( REG_INSERT_INTERFACE_ENABLED , False )
+    fbInsertImplementationEnabled := pcStream . Read ( REG_INSERT_IMPLEMENTATION_ENABLED , False )
+    fbFindReplaceEnabled := pcStream . Read ( REG_FIND_REPLACE_ENABLED , False )
 
-  pcStream.Read(REG_REMOVE, fsRemove);
-  pcStream.Read(REG_INSERT_INTERFACE, fsInsertInterface);
-  pcStream.Read(REG_INSERT_IMPLEMENTATION, fsInsertImplementation);
-  pcStream.Read(REG_FIND, fsFind);
-  pcStream.Read(REG_REPLACE, fsReplace);
-end;
+    pcStream . Read ( REG_REMOVE , fsRemove )
+    pcStream . Read ( REG_INSERT_INTERFACE , fsInsertInterface )
+    pcStream . Read ( REG_INSERT_IMPLEMENTATION , fsInsertImplementation )
+    pcStream . Read ( REG_FIND , fsFind )
+    pcStream . Read ( REG_REPLACE , fsReplace )
 
-procedure TSetUses.WriteToStream(const pcOut: TSettingsOutput);
-begin
-  Assert(pcOut <> nil);
+procedure TSetUses . WriteToStream ( const pcOut : TSettingsOutput ):
+    Assert ( pcOut <> nil )
 
-  pcOut.Write(REG_REMOVE_ENABLED, fbRemoveEnabled);
-  pcOut.Write(REG_INSERT_INTERFACE_ENABLED, fbInsertInterfaceEnabled);
-  pcOut.Write(REG_INSERT_IMPLEMENTATION_ENABLED, fbInsertImplementationEnabled);
-  pcOut.Write(REG_FIND_REPLACE_ENABLED, fbFindReplaceEnabled);
+    pcOut . Write ( REG_REMOVE_ENABLED , fbRemoveEnabled )
+    pcOut . Write ( REG_INSERT_INTERFACE_ENABLED , fbInsertInterfaceEnabled )
+    pcOut . Write ( REG_INSERT_IMPLEMENTATION_ENABLED , fbInsertImplementationEnabled )
+    pcOut . Write ( REG_FIND_REPLACE_ENABLED , fbFindReplaceEnabled )
 
-  pcOut.Write(REG_REMOVE, fsRemove);
-  pcOut.Write(REG_INSERT_INTERFACE, fsInsertInterface);
-  pcOut.Write(REG_INSERT_IMPLEMENTATION, fsInsertImplementation);
-  pcOut.Write(REG_FIND, fsFind);
-  pcOut.Write(REG_REPLACE, fsReplace);
-end;
+    pcOut . Write ( REG_REMOVE , fsRemove )
+    pcOut . Write ( REG_INSERT_INTERFACE , fsInsertInterface )
+    pcOut . Write ( REG_INSERT_IMPLEMENTATION , fsInsertImplementation )
+    pcOut . Write ( REG_FIND , fsFind )
+    pcOut . Write ( REG_REPLACE , fsReplace )
 
 end.

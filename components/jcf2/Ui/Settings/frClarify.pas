@@ -23,101 +23,76 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frClarify;
+unit frClarify
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes,
-  StdCtrls, ExtCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , ExtCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfClarify }
+    { TfClarify }
 
-  TfClarify = class(TAbstractIDEOptionsEditor)
-    rgRunOnceOffs: TRadioGroup;
-    mFileExtensions: TMemo;
-    Label1: TLabel;
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-    class function DefaultCollapseChildNodes: Boolean; override;
-  end;
+    TfClarify = class ( TAbstractIDEOptionsEditor ):
+        rgRunOnceOffs : TRadioGroup
+        mFileExtensions : TMemo
+        Label1 : TLabel
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
+        class function DefaultCollapseChildNodes : Boolean; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, SetClarify, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , SetClarify , JcfUIConsts , JcfIdeRegister
 
-constructor TfClarify.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY;
-end;
+constructor TfClarify . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY;
 
-function TfClarify.GetTitle: String;
-begin
-  Result := lisClarifyClarify;
-end;
+function TfClarify . GetTitle : String:
+    Result := lisClarifyClarify
 
-procedure TfClarify.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  Label1.Caption := lisClarifyFileExtensionsToFormat;
-  rgRunOnceOffs.Caption := lisClarifyRunOnceOffs;
-  rgRunOnceOffs.Items[0] := lisClarifyDoNotRun;
-  rgRunOnceOffs.Items[1] := lisClarifyDoRun;
-  rgRunOnceOffs.Items[2] := lisClarifyRunOnlyThese;
-  JCFOptionsFrameDialogs[JCFOptionClarify] := Self;
-end;
-
+procedure TfClarify . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    Label1 . Caption := lisClarifyFileExtensionsToFormat
+    rgRunOnceOffs . Caption := lisClarifyRunOnceOffs
+    rgRunOnceOffs . Items [ 0 ] := lisClarifyDoNotRun
+    rgRunOnceOffs . Items [ 1 ] := lisClarifyDoRun
+    rgRunOnceOffs . Items [ 2 ] := lisClarifyRunOnlyThese
+    JCFOptionsFrameDialogs [ JCFOptionClarify ] := Self
 
 {-------------------------------------------------------------------------------
   worker procs }
 
-procedure TfClarify.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Clarify do
-  begin
-    rgRunOnceOffs.ItemIndex := Ord(OnceOffs);
+procedure TfClarify . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Clarify do:
+        rgRunOnceOffs . ItemIndex := Ord ( OnceOffs )
 
-    mFileExtensions.Lines.Assign(FileExtensions);
-  end;
-end;
+        mFileExtensions . Lines . Assign ( FileExtensions )
 
-procedure TfClarify.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Clarify do
-  begin
-    OnceOffs := TOnceOffsOption(rgRunOnceOffs.ItemIndex);
+procedure TfClarify . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Clarify do:
+        OnceOffs := TOnceOffsOption ( rgRunOnceOffs . ItemIndex )
 
-    FileExtensions.Assign(mFileExtensions.Lines);
-    FileExtensions.Sort;
-  end;
-end;
+        FileExtensions . Assign ( mFileExtensions . Lines )
+        FileExtensions . Sort
 
-class function TfClarify.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfClarify . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
-class function TfClarify.DefaultCollapseChildNodes: Boolean;
-begin
-  Result := True;
-end;
+class function TfClarify . DefaultCollapseChildNodes : Boolean:
+    Result := True
 
 {-------------------------------------------------------------------------------
   event handlers }
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfClarify, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfClarify , JCFOptionClarify )
 end.

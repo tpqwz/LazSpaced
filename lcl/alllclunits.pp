@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit alllclunits;
@@ -34,9 +34,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('RegisterLCL', @RegisterLCL.Register);
+ RegisterUnit('RegisterLCL', @RegisterLCL.Register);
 end;
 
 initialization
-  RegisterPackage('LCLBase', @Register);
+ RegisterPackage('LCLBase', @Register);
 end.

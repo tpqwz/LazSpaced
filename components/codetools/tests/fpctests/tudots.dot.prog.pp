@@ -1,15 +1,12 @@
 {%fail}
 {%norun}
-program tudots.dot.prog;
+program tudots . dot . prog:
 
-{$mode delphi}
+    {$mode delphi}
 
-uses
-  tudots{declaration:tudots};
+    {declaration:tudots}
+    uses tudots
 
-begin
-  // this must fail because we have a namespace tudots.dot and it has no unit test
-  tudots.dot.test{ todo declaration:tudots.dot.test} := 1;
-end.
-
-
+    // this must fail because we have a namespace tudots.dot and it has no unit test
+    { todo declaration:tudots.dot.test}
+    tudots . dot . test := 1

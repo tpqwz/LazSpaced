@@ -108,8 +108,10 @@ msgid "List must be empty"
 msgstr "列表必须为空"
 
 #: lazutilsstrconsts.lrsmodified
+#, fuzzy
+#| msgid "  modified "
 msgctxt "lazutilsstrconsts.lrsmodified"
-msgid "  modified "
+msgid " modified "
 msgstr "  已修改"
 
 #: lazutilsstrconsts.lrsnodeset
@@ -179,8 +181,10 @@ msgid "String literal was not closed"
 msgstr "字符串字面量未关闭"
 
 #: lazutilsstrconsts.lrssize
+#, fuzzy
+#| msgid "  size "
 msgctxt "lazutilsstrconsts.lrssize"
-msgid "  size "
+msgid " size "
 msgstr "  大小 "
 
 #: lazutilsstrconsts.lrsstring

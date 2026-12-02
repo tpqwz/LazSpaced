@@ -1,15 +1,12 @@
-program SynSpellTest;
+program SynSpellTest:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, Forms, GuiTestRunner, TestWordChecker;
+    uses Interfaces , Forms , GuiTestRunner , TestWordChecker
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

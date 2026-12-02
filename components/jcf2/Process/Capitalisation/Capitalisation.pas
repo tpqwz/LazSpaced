@@ -1,4 +1,4 @@
-unit Capitalisation;
+unit Capitalisation
 
 { AFS 30 December 2002
   visitor to do capitalisation according to settings
@@ -33,119 +33,86 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TCapitalisation = class(TSwitchableVisitor)
-  private
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TCapitalisation = class ( TSwitchableVisitor ):
+        private
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { system }
-  SysUtils,
-  { local }
-  JcfStringUtils,
-  SourceToken, SettingsTypes, Tokens,
-  JcfSettings, FormatFlags, TokenUtils;
+{ system }
+{ local }
+uses SysUtils , JcfStringUtils , SourceToken , SettingsTypes , Tokens , JcfSettings , FormatFlags , TokenUtils
 
-procedure FixCaps(const pct: TSourceToken; const caps: TCapitalisationType);
-begin
-  { if it's covered by specific word caps, then don't touch it
+procedure FixCaps ( const pct : TSourceToken ; const caps : TCapitalisationType ):
+    { if it's covered by specific word caps, then don't touch it
     This was happening with 'true' not coming out as 'True'
     even though specific word caps specifically said it was doing that change
     Capitalisation was changing it back!
   }
-  if (FormattingSettings.SpecificWordCaps.Enabled)
-  and FormattingSettings.SpecificWordCaps.HasWord(pct.SourceCode) then
-    exit;
+    if ( FormattingSettings . SpecificWordCaps . Enabled ) and FormattingSettings . SpecificWordCaps . HasWord ( pct . SourceCode ) then:
+        exit
 
-  case caps of
-    ctUpper:
-      pct.SourceCode := AnsiUpperCase(pct.SourceCode);
-    ctLower:
-      pct.SourceCode := AnsiLowerCase(pct.SourceCode);
-    ctMixed:
-      pct.SourceCode := StrSmartCase(AnsiLowerCase(pct.SourceCode), []);
-    ctLeaveAlone: ;
-  end;
-end;
+    case caps of:
+        ctUpper:
+            pct . SourceCode := AnsiUpperCase ( pct . SourceCode )
+        ctLower:
+            pct . SourceCode := AnsiLowerCase ( pct . SourceCode )
+        ctMixed:
+            pct . SourceCode := StrSmartCase ( AnsiLowerCase ( pct . SourceCode ) , [ ] )
+        ctLeaveAlone:;
 
-function TCapitalisation.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Caps.Enabled;
-end;
+function TCapitalisation . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Caps . Enabled
 
-constructor TCapitalisation.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eCapsReservedWord];
-end;
+constructor TCapitalisation . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eCapsReservedWord ]
 
-function TCapitalisation.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  lsTemp: string;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
-  if (lcSourceToken = nil) or (lcSourceToken.SourceCode = '') then
-    exit;
+function TCapitalisation . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        lsTemp : string
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
+    if ( lcSourceToken = nil ) or ( lcSourceToken . SourceCode = '' ) then:
+        exit
 
-  if IsInsideAsm(lcSourceToken) then
-  begin
-    // underneath an "asm" node - use asm caps on opcode and params
-    if HasAsmCaps(lcSourceToken) then
-    begin
-      FixCaps(lcSourceToken, FormattingSettings.SetAsm.Capitalisation);
-    end;
-  end
-  else
-  begin
-    if lcSourceToken.TokenType = ttNumber then
-    begin
-      if lcSourceToken.SourceCode[1] = '$' then   //Hexadecimal number
-      begin
-        FixCaps(lcSourceToken, FormattingSettings.Caps.HexadecimalNumbers);
-        if (FormattingSettings.Caps.HexadecimalNumbers = ctMixed) and (Length(lcSourceToken.SourceCode) > 1) then
-        begin
-          lsTemp := lcSourceToken.SourceCode;
-          lsTemp[2] := UpCase(lsTemp[2]);
-          lcSourceToken.SourceCode := lsTemp;
-        end;
-      end
-      else
-        FixCaps(lcSourceToken, FormattingSettings.Caps.FloatingPointNumbers);
-      exit;
-    end;
-    case lcSourceToken.WordType of
-      wtReservedWord:
-        FixCaps(lcSourceToken, FormattingSettings.Caps.ReservedWords);
+    if IsInsideAsm ( lcSourceToken ) then:
+        // underneath an "asm" node - use asm caps on opcode and params
+        if HasAsmCaps ( lcSourceToken ) then:
+            FixCaps ( lcSourceToken , FormattingSettings . SetAsm . Capitalisation )
+    else:
+        if lcSourceToken . TokenType = ttNumber then:
+            if lcSourceToken . SourceCode [ 1 ] = '$' then:
+                //Hexadecimal number
+                FixCaps ( lcSourceToken , FormattingSettings . Caps . HexadecimalNumbers )
+                if ( FormattingSettings . Caps . HexadecimalNumbers = ctMixed ) and ( Length ( lcSourceToken . SourceCode ) > 1 ) then:
+                    lsTemp := lcSourceToken . SourceCode
+                    lsTemp [ 2 ] := UpCase ( lsTemp [ 2 ] )
+                    lcSourceToken . SourceCode := lsTemp
+            else:
+                FixCaps ( lcSourceToken , FormattingSettings . Caps . FloatingPointNumbers )
+            exit
+        case lcSourceToken . WordType of:
+            wtReservedWord:
+                FixCaps ( lcSourceToken , FormattingSettings . Caps . ReservedWords )
 
-      wtReservedWordDirective:
-      begin
-        if IsDirectiveInContext(lcSourceToken) then
-        begin
-          FixCaps(lcSourceToken, FormattingSettings.Caps.Directives);
-        end
-      end;
+            wtReservedWordDirective:
+                if IsDirectiveInContext ( lcSourceToken ) then:
+                    FixCaps ( lcSourceToken , FormattingSettings . Caps . Directives )
 
-      wtBuiltInConstant:
-        FixCaps(lcSourceToken, FormattingSettings.Caps.Constants);
-      wtOperator:
-        FixCaps(lcSourceToken, FormattingSettings.Caps.Operators);
-      wtBuiltInType:
-        FixCaps(lcSourceToken, FormattingSettings.Caps.Types);
-    end;
-  end;
-
-end;
+            wtBuiltInConstant:
+                FixCaps ( lcSourceToken , FormattingSettings . Caps . Constants )
+            wtOperator:
+                FixCaps ( lcSourceToken , FormattingSettings . Caps . Operators )
+            wtBuiltInType:
+                FixCaps ( lcSourceToken , FormattingSettings . Caps . Types )
 
 end.

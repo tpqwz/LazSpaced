@@ -1,14 +1,11 @@
-program demorestmodule;
+program demorestmodule:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  fphttpapp, dmmyrest, pqconnection;
+    uses fphttpapp , dmmyrest , pqconnection
 
-begin
-  Application.Title:='httpproject1';
-  Application.Port:=8080;
-  Application.Initialize;
-  Application.Run;
-end.
-
+    Application . Title := 'httpproject1'
+    Application . Port := 8080
+    Application . Initialize
+    Application . Run

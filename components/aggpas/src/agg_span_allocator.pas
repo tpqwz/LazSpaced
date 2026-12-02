@@ -23,83 +23,61 @@
 // 27.01.2006-Milano: Unit port establishment
 //
 { agg_span_allocator.pas }
-unit
- agg_span_allocator ;
+unit agg_span_allocator
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_color ;
+uses agg_basics , agg_color
 
 { TYPES DEFINITION }
 type
- span_allocator_ptr = ^span_allocator;
- span_allocator = object
-   m_max_span_len : unsigned;
+    span_allocator_ptr = ^ span_allocator
+    span_allocator = object:
+        m_max_span_len : unsigned
 
-   m_span : aggclr_ptr;
+        m_span : aggclr_ptr
 
-   constructor Construct;
-   destructor  Destruct;
+        constructor Construct
+        destructor Destruct
 
-   function allocate(max_span_len : unsigned ) : aggclr_ptr;
-   function span : aggclr_ptr;
+        function allocate ( max_span_len : unsigned ) : aggclr_ptr
+        function span : aggclr_ptr
 
-  end;
+    { GLOBAL PROCEDURES }
 
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor span_allocator.Construct;
-begin
- m_max_span_len:=0;
+constructor span_allocator . Construct:
+    m_max_span_len := 0
 
- m_span:=NIL;
-
-end;
+    m_span := NIL
 
 { DESTRUCT }
-destructor span_allocator.Destruct;
-begin
- agg_freemem(pointer(m_span ) ,m_max_span_len * sizeof(aggclr ) );
- 
-end;
+destructor span_allocator . Destruct:
+    agg_freemem ( pointer ( m_span ) , m_max_span_len * sizeof ( aggclr ) )
 
 { ALLOCATE }
-function span_allocator.allocate;
-begin
- if max_span_len > m_max_span_len then
-  begin
-   agg_freemem(pointer(m_span ) ,m_max_span_len * sizeof(aggclr ) );
+function span_allocator . allocate:
+    if max_span_len > m_max_span_len then:
+        agg_freemem ( pointer ( m_span ) , m_max_span_len * sizeof ( aggclr ) )
 
-  // To reduce the number of reallocs we align the
-  // span_len to 256 color elements.
-  // Well, I just like this number and it looks reasonable.
-   max_span_len:=((max_span_len + 255 ) shr 8 ) shl 8;
+        // To reduce the number of reallocs we align the
+        // span_len to 256 color elements.
+        // Well, I just like this number and it looks reasonable.
+        max_span_len := ( ( max_span_len + 255 ) shr 8 ) shl 8
 
-   agg_getmem(pointer(m_span ) ,max_span_len * sizeof(aggclr ) );
+        agg_getmem ( pointer ( m_span ) , max_span_len * sizeof ( aggclr ) )
 
-   m_max_span_len:=max_span_len;
+        m_max_span_len := max_span_len
 
-  end;
-
- result:=m_span;
-
-end;
+    result := m_span
 
 { SPAN }
-function span_allocator.span;
-begin
- result:=m_span;
- 
-end;
+function span_allocator . span:
+    result := m_span
 
-END.
-
+end.

@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lazdaemon;
+unit lazdaemon
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  RegLazDaemon, daemonapp, lazdaemonapp, LazarusPackageIntf;
+uses RegLazDaemon , daemonapp , lazdaemonapp , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('RegLazDaemon', @RegLazDaemon.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RegLazDaemon' , @ RegLazDaemon . Register )
 
 initialization
-  RegisterPackage('lazdaemon', @Register);
+RegisterPackage ( 'lazdaemon' , @ Register )
 end.

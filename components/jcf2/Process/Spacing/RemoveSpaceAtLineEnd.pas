@@ -1,4 +1,4 @@
-unit RemoveSpaceAtLineEnd;
+unit RemoveSpaceAtLineEnd
 
 { AFS 10 May 2003
   remove trainling spaces on lines
@@ -33,55 +33,39 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TRemoveSpaceAtLineEnd = class(TSwitchableVisitor)
-  private
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
-
-
+    TRemoveSpaceAtLineEnd = class ( TSwitchableVisitor ):
+        private
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses JcfSettings, FormatFlags, SourceToken, Tokens, TokenUtils;
+uses JcfSettings , FormatFlags , SourceToken , Tokens , TokenUtils
 
+constructor TRemoveSpaceAtLineEnd . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eRemoveSpace ]
 
-constructor TRemoveSpaceAtLineEnd.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eRemoveSpace];
-end;
+function TRemoveSpaceAtLineEnd . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken , lcNext : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-function TRemoveSpaceAtLineEnd.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken, lcNext: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+    { is this white space? }
+    if lcSourceToken . TokenType = ttWhiteSpace then:
+        { is a return next ? }
+        lcNext := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace ] )
+        if ( lcNext <> nil ) and ( lcNext . TokenType = ttReturn ) then:
+            BlankToken ( lcSourceToken )
 
-  { is this white space? }
-  if lcSourceToken.TokenType = ttWhiteSpace then
-  begin
-    { is a return next ? }
-    lcNext := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace]);
-    if (lcNext <> nil) and (lcNext.TokenType = ttReturn) then
-    begin
-      BlankToken(lcSourceToken);
-    end;
-  end;
-
-end;
-
-function TRemoveSpaceAtLineEnd.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Spaces.FixSpacing;
-end;
+function TRemoveSpaceAtLineEnd . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Spaces . FixSpacing
 
 end.

@@ -20,34 +20,32 @@
 
   Author: Michael Van Canneyt
 }
-unit frmNewNode;
+unit frmNewNode
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Forms, StdCtrls, ButtonPanel;
+uses Forms , StdCtrls , ButtonPanel
 
 type
-  { TNewNodeForm }
+    { TNewNodeForm }
 
-  TNewNodeForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    ENodeName: TEdit;
-    LENodeName: TLabel;
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TNewNodeForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        ENodeName : TEdit
+        LENodeName : TLabel
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  NewNodeForm: TNewNodeForm;
+    NewNodeForm : TNewNodeForm
 
 implementation
 
 {$R *.lfm}
 
 end.
-

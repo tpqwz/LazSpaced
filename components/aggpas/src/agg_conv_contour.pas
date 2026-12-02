@@ -23,177 +23,116 @@
 // 12.02.2006-Milano: Unit port establishment
 //
 { agg_conv_contour.pas }
-unit
- agg_conv_contour ;
+unit agg_conv_contour
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_vcgen_contour ,
- agg_conv_adaptor_vcgen ,
- agg_vertex_source ;
+uses agg_basics , agg_vcgen_contour , agg_conv_adaptor_vcgen , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- conv_contour = object(conv_adaptor_vcgen )
-   the_generator : vcgen_contour;
+    conv_contour = object ( conv_adaptor_vcgen ):
+        the_generator : vcgen_contour
 
-   constructor Construct(vs : vertex_source_ptr );
-   destructor  Destruct; virtual;
+        constructor Construct ( vs : vertex_source_ptr )
+        destructor Destruct; virtual;
+        procedure line_join_ ( lj : unsigned )
+        procedure inner_join_ ( ij : unsigned )
 
-   procedure line_join_ (lj : unsigned );
-   procedure inner_join_(ij : unsigned );
+        procedure width_ ( w : double )
 
-   procedure width_(w : double );
+        procedure miter_limit_ ( ml : double )
+        procedure miter_limit_theta_ ( t : double )
+        procedure inner_miter_limit_ ( ml : double )
+        procedure approximation_scale_ ( _as_ : double )
 
-   procedure miter_limit_        (ml : double );
-   procedure miter_limit_theta_  (t : double );
-   procedure inner_miter_limit_  (ml : double );
-   procedure approximation_scale_(_as_ : double );
+        procedure auto_detect_orientation_ ( v : boolean )
 
-   procedure auto_detect_orientation_(v : boolean );
+        function _line_join : unsigned
+        function _inner_join : unsigned
+        function _width : double
+        function _miter_limit : double
+        function _inner_miter_limit : double
+        function _approximation_scale : double
+        function _auto_detect_orientation : boolean
 
-   function  _line_join : unsigned;
-   function  _inner_join : unsigned;
-   function  _width : double;
-   function  _miter_limit : double;
-   function  _inner_miter_limit : double;
-   function  _approximation_scale : double;
-   function  _auto_detect_orientation : boolean;
+    { GLOBAL PROCEDURES }
 
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor conv_contour.Construct;
-begin
- the_generator.Construct;
+constructor conv_contour . Construct:
+    the_generator . Construct
 
- inherited Construct(vs ,@the_generator );
-
-end;
+    inherited Construct ( vs , @ the_generator )
 
 { DESTRUCT }
-destructor conv_contour.Destruct;
-begin
- inherited Destruct;
+destructor conv_contour . Destruct:
+    inherited Destruct
 
- the_generator.Destruct;
-
-end;
+    the_generator . Destruct
 
 { LINE_JOIN_ }
-procedure conv_contour.line_join_;
-begin
- vcgen_contour_ptr(generator ).line_join_(lj );
-
-end;
+procedure conv_contour . line_join_:
+    vcgen_contour_ptr ( generator ) . line_join_ ( lj )
 
 { INNER_JOIN_ }
-procedure conv_contour.inner_join_;
-begin
- vcgen_contour_ptr(generator ).inner_join_(ij );
-
-end;
+procedure conv_contour . inner_join_:
+    vcgen_contour_ptr ( generator ) . inner_join_ ( ij )
 
 { WIDTH_ }
-procedure conv_contour.width_;
-begin
- vcgen_contour_ptr(generator ).width_(w );
-
-end;
+procedure conv_contour . width_:
+    vcgen_contour_ptr ( generator ) . width_ ( w )
 
 { MITER_LIMIT_ }
-procedure conv_contour.miter_limit_;
-begin
- vcgen_contour_ptr(generator ).miter_limit_(ml );
-
-end;
+procedure conv_contour . miter_limit_:
+    vcgen_contour_ptr ( generator ) . miter_limit_ ( ml )
 
 { MITER_LIMIT_THETA_ }
-procedure conv_contour.miter_limit_theta_;
-begin
- vcgen_contour_ptr(generator ).miter_limit_theta_(t );
-
-end;
+procedure conv_contour . miter_limit_theta_:
+    vcgen_contour_ptr ( generator ) . miter_limit_theta_ ( t )
 
 { INNER_MITER_LIMIT_ }
-procedure conv_contour.inner_miter_limit_;
-begin
- vcgen_contour_ptr(generator ).inner_miter_limit_(ml);
-
-end;
+procedure conv_contour . inner_miter_limit_:
+    vcgen_contour_ptr ( generator ) . inner_miter_limit_ ( ml )
 
 { APPROXIMATION_SCALE_ }
-procedure conv_contour.approximation_scale_;
-begin
- vcgen_contour_ptr(generator ).approximation_scale_(_as_ );
-
-end;
+procedure conv_contour . approximation_scale_:
+    vcgen_contour_ptr ( generator ) . approximation_scale_ ( _as_ )
 
 { AUTO_DETECT_ORIENTATION_ }
-procedure conv_contour.auto_detect_orientation_;
-begin
- vcgen_contour_ptr(generator ).auto_detect_orientation_(v );
-
-end;
+procedure conv_contour . auto_detect_orientation_:
+    vcgen_contour_ptr ( generator ) . auto_detect_orientation_ ( v )
 
 { _LINE_JOIN }
-function conv_contour._line_join;
-begin
- result:=vcgen_contour_ptr(generator )._line_join;
-
-end;
+function conv_contour . _line_join:
+    result := vcgen_contour_ptr ( generator ) . _line_join
 
 { _INNER_JOIN }
-function conv_contour._inner_join;
-begin
- result:=vcgen_contour_ptr(generator )._inner_join;
-
-end;
+function conv_contour . _inner_join:
+    result := vcgen_contour_ptr ( generator ) . _inner_join
 
 { _WIDTH }
-function conv_contour._width;
-begin
- result:=vcgen_contour_ptr(generator )._width;
-
-end;
+function conv_contour . _width:
+    result := vcgen_contour_ptr ( generator ) . _width
 
 { _MITER_LIMIT }
-function conv_contour._miter_limit;
-begin
- result:=vcgen_contour_ptr(generator )._miter_limit;
-
-end;
+function conv_contour . _miter_limit:
+    result := vcgen_contour_ptr ( generator ) . _miter_limit
 
 { _INNER_MITER_LIMIT }
-function conv_contour._inner_miter_limit;
-begin
- result:=vcgen_contour_ptr(generator )._inner_miter_limit;
-
-end;
+function conv_contour . _inner_miter_limit:
+    result := vcgen_contour_ptr ( generator ) . _inner_miter_limit
 
 { _APPROXIMATION_SCALE }
-function conv_contour._approximation_scale;
-begin
- result:=vcgen_contour_ptr(generator )._approximation_scale;
-
-end;
+function conv_contour . _approximation_scale:
+    result := vcgen_contour_ptr ( generator ) . _approximation_scale
 
 { _AUTO_DETECT_ORIENTATION }
-function conv_contour._auto_detect_orientation;
-begin
- result:=vcgen_contour_ptr(generator )._auto_detect_orientation;
+function conv_contour . _auto_detect_orientation:
+    result := vcgen_contour_ptr ( generator ) . _auto_detect_orientation
 
-end;
-
-END.
-
+end.

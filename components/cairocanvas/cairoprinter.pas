@@ -28,215 +28,186 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit CairoPrinter;
+unit CairoPrinter
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Graphics, CairoCanvas;
+uses Classes , SysUtils , Graphics , CairoCanvas
 
 type
-  ECairoPrinterException = class(Exception);
+    ECairoPrinterException = class ( Exception )
 
-  TCairoBackend = (cbPDF, cbPS, cbSVG, cbPNG);
-  TCairoStatusItem = (csDoc);
-  TCairoStatus = set of TCairoStatusItem;
-  TCairoPrinterOption = (coAddExtension);
-  TCairoPrinterOptions = set of TCairoPrinterOption;
+    TCairoBackend = ( cbPDF , cbPS , cbSVG , cbPNG )
+    TCairoStatusItem = ( csDoc )
+    TCairoStatus = set of TCairoStatusItem
+    TCairoPrinterOption = ( coAddExtension )
+    TCairoPrinterOptions = set of TCairoPrinterOption
 
-  { TCairoFilePrinter }
+    { TCairoFilePrinter }
 
-  TCairoFilePrinter = class
-  private
+    TCairoFilePrinter = class:
+        private
 
-    fCairoCanvas: TCairoFileCanvas;
-    fCairoBackend: TCairoBackend;
-    fFileName: string;
-    fStatus: TCairoStatus;
-    fStream: TStream;
-    fYDPI,fXDPI: Integer;
-    fOptions: TCairoPrinterOptions;
-    function GetCanvas: TCanvas;
-    function GetPaperHeight: Integer;
-    function GetPaperWidth: Integer;
-    procedure SetCairoBackend(AValue: TCairoBackend);
-    procedure SetFilename(AValue: string);
-    procedure SetOptions(AValue: TCairoPrinterOptions);
-    procedure SetPaperHeight(AValue: Integer);
-    procedure SetPaperWidth(AValue: Integer);
-    procedure SetStream(AValue: TStream);
-    procedure SetXDPI(AValue: Integer);
-    procedure SetYDPI(AValue: Integer);
+        fCairoCanvas : TCairoFileCanvas
+        fCairoBackend : TCairoBackend
+        fFileName : string
+        fStatus : TCairoStatus
+        fStream : TStream
+        fYDPI , fXDPI : Integer
+        fOptions : TCairoPrinterOptions
+        function GetCanvas : TCanvas
+        function GetPaperHeight : Integer
+        function GetPaperWidth : Integer
+        procedure SetCairoBackend ( AValue : TCairoBackend )
+        procedure SetFilename ( AValue : string )
+        procedure SetOptions ( AValue : TCairoPrinterOptions )
+        procedure SetPaperHeight ( AValue : Integer )
+        procedure SetPaperWidth ( AValue : Integer )
+        procedure SetStream ( AValue : TStream )
+        procedure SetXDPI ( AValue : Integer )
+        procedure SetYDPI ( AValue : Integer )
 
-    procedure CheckDoc(Prop: string);
+        procedure CheckDoc ( Prop : string )
 
-  public
+        public
 
-    constructor create;
+        constructor create
 
-    procedure BeginDoc;
-    procedure EndDoc;
-    procedure NewPage;
+        procedure BeginDoc
+        procedure EndDoc
+        procedure NewPage
 
-    property FileName: string read fFileName write SetFilename;
+        property FileName : string read fFileName write SetFilename
 
-    property CairoBackend: TCairoBackend read fCairoBackend write SetCairoBackend;
-    property XDPI: Integer read fXDPI write SetXDPI;
-    property YDPI: Integer read fYDPI write SetYDPI;
-    property Canvas: TCanvas read GetCanvas;
-    property PaperWidth: Integer read GetPaperWidth write SetPaperWidth;
-    property PaperHeight: Integer read GetPaperHeight write SetPaperHeight;
-    property Options: TCairoPrinterOptions read fOptions write SetOptions;
-    property Stream: TStream read fStream write SetStream;
-  end;
+        property CairoBackend : TCairoBackend read fCairoBackend write SetCairoBackend
+        property XDPI : Integer read fXDPI write SetXDPI
+        property YDPI : Integer read fYDPI write SetYDPI
+        property Canvas : TCanvas read GetCanvas
+        property PaperWidth : Integer read GetPaperWidth write SetPaperWidth
+        property PaperHeight : Integer read GetPaperHeight write SetPaperHeight
+        property Options : TCairoPrinterOptions read fOptions write SetOptions
+        property Stream : TStream read fStream write SetStream
 
 implementation
 
-function TCairoFilePrinter.GetCanvas: TCanvas;
-begin
-  result := fCairoCanvas;
-end;
+function TCairoFilePrinter . GetCanvas : TCanvas:
+    result := fCairoCanvas
 
-function TCairoFilePrinter.GetPaperHeight: Integer;
-begin
-  result := fCairoCanvas.PageHeight;
-end;
+function TCairoFilePrinter . GetPaperHeight : Integer:
+    result := fCairoCanvas . PageHeight
 
-function TCairoFilePrinter.GetPaperWidth: Integer;
-begin
-  result := fCairocanvas.PaperWidth;
-end;
+function TCairoFilePrinter . GetPaperWidth : Integer:
+    result := fCairocanvas . PaperWidth
 
-procedure TCairoFilePrinter.SetCairoBackend(AValue: TCairoBackend);
-begin
-  if fCairoBackend=AValue then
-    Exit;
-  CheckDoc('CairoBackend');
-  fCairoBackend := AValue;
-end;
+procedure TCairoFilePrinter . SetCairoBackend ( AValue : TCairoBackend ):
+    if fCairoBackend = AValue then:
+        Exit
+    CheckDoc ( 'CairoBackend' )
+    fCairoBackend := AValue
 
-procedure TCairoFilePrinter.SetFilename(AValue: string);
-begin
-  if fFileName=AValue then
-    Exit;
-  CheckDoc('Filename');
-  fFileName:=AValue;
-end;
+procedure TCairoFilePrinter . SetFilename ( AValue : string ):
+    if fFileName = AValue then:
+        Exit
+    CheckDoc ( 'Filename' )
+    fFileName := AValue
 
-procedure TCairoFilePrinter.SetOptions(AValue: TCairoPrinterOptions);
-begin
-  if fOptions=AValue then
-    Exit;
-  CheckDoc('Options');
-  fOptions:=AValue;
-end;
+procedure TCairoFilePrinter . SetOptions ( AValue : TCairoPrinterOptions ):
+    if fOptions = AValue then:
+        Exit
+    CheckDoc ( 'Options' )
+    fOptions := AValue
 
-procedure TCairoFilePrinter.SetPaperHeight(AValue: Integer);
-begin
-  if AValue=fCairoCanvas.PaperHeight then
-    exit;
-  fCairoCanvas.PaperHeight:=AValue;
-  fCairoCanvas.UpdatePageSize;
-end;
+procedure TCairoFilePrinter . SetPaperHeight ( AValue : Integer ):
+    if AValue = fCairoCanvas . PaperHeight then:
+        exit
+    fCairoCanvas . PaperHeight := AValue
+    fCairoCanvas . UpdatePageSize
 
-procedure TCairoFilePrinter.SetPaperWidth(AValue: Integer);
-begin
-  if Avalue=fCairoCanvas.PaperWidth then
-    exit;
-  fCairocanvas.PaperWidth:=AValue;
-  fCairoCanvas.UpdatePageSize;
-end;
+procedure TCairoFilePrinter . SetPaperWidth ( AValue : Integer ):
+    if Avalue = fCairoCanvas . PaperWidth then:
+        exit
+    fCairocanvas . PaperWidth := AValue
+    fCairoCanvas . UpdatePageSize
 
-procedure TCairoFilePrinter.SetStream(AValue: TStream);
-begin
-  if fStream=AValue then
-    Exit;
-  CheckDoc('Stream');
-  fStream:=AValue;
-end;
+procedure TCairoFilePrinter . SetStream ( AValue : TStream ):
+    if fStream = AValue then:
+        Exit
+    CheckDoc ( 'Stream' )
+    fStream := AValue
 
-procedure TCairoFilePrinter.SetXDPI(AValue: Integer);
-begin
-  if fXDPI=AValue then
-    exit;
-  CheckDoc('XDPI');
-  fXDPI := AValue;
-end;
+procedure TCairoFilePrinter . SetXDPI ( AValue : Integer ):
+    if fXDPI = AValue then:
+        exit
+    CheckDoc ( 'XDPI' )
+    fXDPI := AValue
 
-procedure TCairoFilePrinter.SetYDPI(AValue: Integer);
-begin
-  if YDPI=AValue then
-    exit;
-  CheckDoc('YDPI');
-  fYDPI := AValue;
-end;
+procedure TCairoFilePrinter . SetYDPI ( AValue : Integer ):
+    if YDPI = AValue then:
+        exit
+    CheckDoc ( 'YDPI' )
+    fYDPI := AValue
 
-procedure TCairoFilePrinter.CheckDoc(Prop: string);
-begin
-  if csDoc in fStatus then
-    raise ECairoPrinterException.CreateFmt('Error: Cannot modify %s, doc has started', [Prop]);
-end;
+procedure TCairoFilePrinter . CheckDoc ( Prop : string ):
+    if csDoc in fStatus then:
+        raise ECairoPrinterException . CreateFmt ( 'Error: Cannot modify %s, doc has started' , [ Prop ] )
 
-constructor TCairoFilePrinter.create;
-begin
-  inherited create;
+constructor TCairoFilePrinter . create:
+    inherited create
 
-  fXDPI := 300;
-  fYDPI := 300;
-  fOptions := [coAddExtension];
-end;
+    fXDPI := 300
+    fYDPI := 300
+    fOptions := [ coAddExtension ]
 
-procedure TCairoFilePrinter.BeginDoc;
-var
-  s: string;
-begin
+procedure TCairoFilePrinter . BeginDoc:
+    var
+        s : string
 
-  if (fStream=nil) and (fFileName='') then
-    raise ECairoPrinterException.Create('Error: Filename not specified');
+    if ( fStream = nil ) and ( fFileName = '' ) then:
+        raise ECairoPrinterException . Create ( 'Error: Filename not specified' )
 
-  case fCairoBackend of
-    cbPDF   : fCairoCanvas := TCairoPdfCanvas.Create(nil);
-    cbPS    : fCairoCanvas := TCairoPSCanvas.Create(nil);
-    cbSVG   : fCairoCanvas := TCairoSVGCanvas.Create(nil);
-    cbPNG   : fCairoCanvas := TCairoPNGCanvas.Create(nil);
-  end;
+    case fCairoBackend of:
+        cbPDF:
+            fCairoCanvas := TCairoPdfCanvas . Create ( nil )
+        cbPS:
+            fCairoCanvas := TCairoPSCanvas . Create ( nil )
+        cbSVG:
+            fCairoCanvas := TCairoSVGCanvas . Create ( nil )
+        cbPNG:
+            fCairoCanvas := TCairoPNGCanvas . Create ( nil )
 
-  s := fFileName;
-  if (coAddExtension in fOptions) and (ExtractFileExt(s)='') then
-    case fCairoBackend of
-      cbPDF   : s := s + '.pdf';
-      cbPS    : s := s + '.ps';
-      cbSVG   : s := s + '.svg';
-      cbPNG   : s := s + '.png';
-    end;
+    s := fFileName
+    if ( coAddExtension in fOptions ) and ( ExtractFileExt ( s ) = '' ) then:
+        case fCairoBackend of:
+            cbPDF:
+                s := s + '.pdf'
+            cbPS:
+                s := s + '.ps'
+            cbSVG:
+                s := s + '.svg'
+            cbPNG:
+                s := s + '.png'
 
-  if fStream<>nil then
-    fCairoCanvas.Stream := fStream
-  else
-    fCairoCanvas.OutputFileName:=s;
+    if fStream <> nil then:
+        fCairoCanvas . Stream := fStream
+    else:
+        fCairoCanvas . OutputFileName := s
 
-  Include(fStatus, csDoc);
+    Include ( fStatus , csDoc )
 
-  fCairoCanvas.XDPI:=fXDPI;
-  fCairoCanvas.YDPI:=fYDPI;
-  fCairoCanvas.BeginDoc;
-end;
+    fCairoCanvas . XDPI := fXDPI
+    fCairoCanvas . YDPI := fYDPI
+    fCairoCanvas . BeginDoc
 
-procedure TCairoFilePrinter.EndDoc;
-begin
-  fCairoCanvas.EndDoc;
-  Exclude(fStatus, csDoc);
-  fCairoCanvas.Free;
-  fCairoCanvas:=nil;
-end;
+procedure TCairoFilePrinter . EndDoc:
+    fCairoCanvas . EndDoc
+    Exclude ( fStatus , csDoc )
+    fCairoCanvas . Free
+    fCairoCanvas := nil
 
-procedure TCairoFilePrinter.NewPage;
-begin
-  fCairoCanvas.NewPage;
-end;
-
+procedure TCairoFilePrinter . NewPage:
+    fCairoCanvas . NewPage
 
 end.
-

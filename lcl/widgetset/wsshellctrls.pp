@@ -13,115 +13,94 @@
   for details about the license.
  *****************************************************************************
 }
-unit WSShellCtrls;
+unit WSShellCtrls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$I lcl_defines.inc}
 
 interface
 
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // 1) Only class methods allowed
 // 2) Class methods have to be published and virtual
 // 3) To get as little as posible circles, the uses
-//    clause should contain only those LCL units 
+//    clause should contain only those LCL units
 //    needed for registration. WSxxx units are OK
-// 4) To improve speed, register only classes in the 
-//    initialization section which actually 
+// 4) To improve speed, register only classes in the
+//    initialization section which actually
 //    implement something
 // 5) To enable your XXX widgetset units, look at
 //    the uses clause of the XXXintf.pp
 ////////////////////////////////////////////////////
-uses
-  Classes, Types,
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
-  ShellCtrls, ComCtrls,
 ////////////////////////////////////////////////////
-  WSControls, WSFactory, WSLCLClasses, WSComCtrls;
+uses Classes , Types , ShellCtrls , ComCtrls , WSControls , WSFactory , WSLCLClasses , WSComCtrls
 
 type
 
-  { TWSCustomShellTreeView }
+    { TWSCustomShellTreeView }
 
-  TWSCustomShellTreeView = class(TWSCustomTreeView)
-  published
-    class function DrawBuiltInIcon(ATreeView: TCustomShellTreeView;
-      ANode: TTreeNode; ARect: TRect): TSize; virtual;
-    class function GetBuiltinIconSize: TSize; virtual;
-  end;
-  TWSCustomShellTreeViewClass = class of TWSCustomShellTreeView;
+    TWSCustomShellTreeView = class ( TWSCustomTreeView ):
+        published
+        class function DrawBuiltInIcon ( ATreeView : TCustomShellTreeView ; ANode : TTreeNode ; ARect : TRect ) : TSize; virtual;
+        class function GetBuiltinIconSize : TSize; virtual;
+    TWSCustomShellTreeViewClass = class of TWSCustomShellTreeView
 
-  { TWSCustomShellListView }
+    { TWSCustomShellListView }
 
-  TWSCustomShellListView = class(TWSCustomListView)
-  published
-    class function GetBuiltInImageIndex(AListView: TCustomShellListView;
-      const AFileName: String; ALargeImage: Boolean): Integer; virtual;
-  end;
-  TWSCustomShellListViewClass = class of TWSCustomShellListView;
+    TWSCustomShellListView = class ( TWSCustomListView ):
+        published
+        class function GetBuiltInImageIndex ( AListView : TCustomShellListView ; const AFileName : String ; ALargeImage : Boolean ) : Integer; virtual;
+    TWSCustomShellListViewClass = class of TWSCustomShellListView
 
-procedure RegisterCustomShellTreeView;
-procedure RegisterCustomShellListView;
-
+procedure RegisterCustomShellTreeView
+procedure RegisterCustomShellListView
 
 implementation
 
-uses
-  LResources;
+uses LResources
 
 { TWSCustomShellTreeView }
 
-class function TWSCustomShellTreeView.DrawBuiltInIcon(ATreeView: TCustomShellTreeView;
-  ANode: TTreeNode; ARect: TRect): TSize;
-begin
-  Result.CX := 0;
-  Result.CY := 0;
-end;
+class function TWSCustomShellTreeView . DrawBuiltInIcon ( ATreeView : TCustomShellTreeView ; ANode : TTreeNode ; ARect : TRect ) : TSize:
+    Result . CX := 0
+    Result . CY := 0
 
-class function TWSCustomShellTreeView.GetBuiltinIconSize: TSize;
-begin
-  Result.CX := 0;
-  Result.CY := 0;
-end;
-
+class function TWSCustomShellTreeView . GetBuiltinIconSize : TSize:
+    Result . CX := 0
+    Result . CY := 0
 
 { TWSCustomShellListView }
 
-class function TWSCustomShellListView.GetBuiltInImageIndex(
-  AListView: TCustomShellListView; const AFileName: String;
-  ALargeImage: Boolean): Integer;
-begin
-  Result := -1;
-end;
-
+class function TWSCustomShellListView . GetBuiltInImageIndex ( AListView : TCustomShellListView ; const AFileName : String ; ALargeImage : Boolean ) : Integer:
+    Result := - 1
 
 { Registration }
 
-procedure RegisterCustomShellTreeView;
-const
-  Done: Boolean = False;
-begin
-  if Done then exit;
-  //WSRegisterCustomShellTreeView;
-  if not WSRegisterCustomShellTreeView then
-    RegisterWSComponent(TCustomShellTreeView, TWSCustomShellTreeView);
-  Done := True;
-end;
+procedure RegisterCustomShellTreeView:
+    const
+        Done : Boolean = False
+    if Done then:
+        exit
+    //WSRegisterCustomShellTreeView;
+    if not WSRegisterCustomShellTreeView then:
+        RegisterWSComponent ( TCustomShellTreeView , TWSCustomShellTreeView )
+    Done := True
 
-procedure RegisterCustomShellListView;
-const
-  Done: Boolean = False;
-begin
-  if Done then exit;
-//  WSRegisterCustomShellListView;
-  if not WSRegisterCustomShellListView then
-    RegisterWSComponent(TCustomShellListView, TWSCustomShellListView);
-  Done := True;
-end;
+procedure RegisterCustomShellListView:
+    const
+        Done : Boolean = False
+    if Done then:
+        exit
+    //  WSRegisterCustomShellListView;
+    if not WSRegisterCustomShellListView then:
+        RegisterWSComponent ( TCustomShellListView , TWSCustomShellListView )
+    Done := True
 
 end.

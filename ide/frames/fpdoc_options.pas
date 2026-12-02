@@ -18,45 +18,40 @@
  *                                                                         *
  ***************************************************************************
 }
-unit fpdoc_options;
+unit fpdoc_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils,
-  // LCL
-  Dialogs, StdCtrls, EditBtn, Buttons,
-  // LazUtils
-  LazStringUtils,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf, IDEImagesIntf,
-  // IDE
-  EnvironmentOpts, LazarusIDEStrConsts;
+// LCL
+// LazUtils
+// IdeIntf
+// IDE
+uses SysUtils , Dialogs , StdCtrls , EditBtn , Buttons , LazStringUtils , IDEOptionsIntf , IDEOptEditorIntf , IDEImagesIntf , EnvironmentOpts , LazarusIDEStrConsts
 
 type
 
-  { TFpDocOptionsFrame }
+    { TFpDocOptionsFrame }
 
-  TFpDocOptionsFrame = class(TAbstractIDEOptionsEditor)
-    LazDocAddPathButton: TBitBtn;
-    LazDocDeletePathButton: TBitBtn;
-    LazDocListBox: TListBox;
-    LazDocPathEdit: TDirectoryEdit;
-    LazDocPathsGroupBox: TGroupBox;
-    procedure LazDocDeletePathButtonClick(Sender: TObject);
-    procedure LazDocAddPathButtonClick(Sender: TObject);
-    procedure LazDocListBoxSelectionChange(Sender: TObject; {%H-}User: boolean);
-    procedure LazDocPathEditChange(Sender: TObject);
-  private
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TFpDocOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        LazDocAddPathButton : TBitBtn
+        LazDocDeletePathButton : TBitBtn
+        LazDocListBox : TListBox
+        LazDocPathEdit : TDirectoryEdit
+        LazDocPathsGroupBox : TGroupBox
+        procedure LazDocDeletePathButtonClick ( Sender : TObject )
+        procedure LazDocAddPathButtonClick ( Sender : TObject )
+        procedure LazDocListBoxSelectionChange ( Sender : TObject ; {%H-} User : boolean )
+        procedure LazDocPathEditChange ( Sender : TObject )
+        private
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -64,66 +59,45 @@ implementation
 
 { TFpDocOptionsFrame }
 
-function TFpDocOptionsFrame.GetTitle: String;
-begin
-  Result := lisFPDocEditor;
-end;
+function TFpDocOptionsFrame . GetTitle : String:
+    Result := lisFPDocEditor
 
-procedure TFpDocOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  LazDocPathsGroupBox.Caption := lisCodeHelpGroupBox;
-  LazDocAddPathButton.Caption := lisCodeHelpAddPathButton;
-  IDEImages.AssignImage(LazDocAddPathButton, 'laz_add');
-  LazDocDeletePathButton.Caption := lisCodeHelpDeletePathButton;
-  IDEImages.AssignImage(LazDocDeletePathButton, 'laz_delete');
+procedure TFpDocOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    LazDocPathsGroupBox . Caption := lisCodeHelpGroupBox
+    LazDocAddPathButton . Caption := lisCodeHelpAddPathButton
+    IDEImages . AssignImage ( LazDocAddPathButton , 'laz_add' )
+    LazDocDeletePathButton . Caption := lisCodeHelpDeletePathButton
+    IDEImages . AssignImage ( LazDocDeletePathButton , 'laz_delete' )
 
-  LazDocPathEdit.Clear;
-end;
+    LazDocPathEdit . Clear
 
-procedure TFpDocOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TEnvironmentOptions do
-    SplitString(FPDocPaths, ';', LazDocListBox.Items);
-end;
+procedure TFpDocOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TEnvironmentOptions do:
+        SplitString ( FPDocPaths , ';' , LazDocListBox . Items )
 
-procedure TFpDocOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TEnvironmentOptions do
-    FPDocPaths := StringListToText(LazDocListBox.Items, ';', true);
-end;
+procedure TFpDocOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TEnvironmentOptions do:
+        FPDocPaths := StringListToText ( LazDocListBox . Items , ';' , true )
 
-procedure TFpDocOptionsFrame.LazDocAddPathButtonClick(Sender: TObject);
-begin
-  if LazDocPathEdit.Text <> '' then begin
-    LazDocListBox.Items.Add(LazDocPathEdit.Text);
-    LazDocPathEdit.Text := '';
-  end;
-end;
+procedure TFpDocOptionsFrame . LazDocAddPathButtonClick ( Sender : TObject ):
+    if LazDocPathEdit . Text <> '' then:
+        LazDocListBox . Items . Add ( LazDocPathEdit . Text )
+        LazDocPathEdit . Text := ''
 
-procedure TFpDocOptionsFrame.LazDocDeletePathButtonClick(Sender: TObject);
-begin
-  if LazDocListBox.ItemIndex >= 0 then begin
-    LazDocListBox.Items.Delete(LazDocListBox.ItemIndex);
-    LazDocListBoxSelectionChange(LazDocListBox, True);
-  end;
-end;
+procedure TFpDocOptionsFrame . LazDocDeletePathButtonClick ( Sender : TObject ):
+    if LazDocListBox . ItemIndex >= 0 then:
+        LazDocListBox . Items . Delete ( LazDocListBox . ItemIndex )
+        LazDocListBoxSelectionChange ( LazDocListBox , True )
 
-procedure TFpDocOptionsFrame.LazDocListBoxSelectionChange(Sender: TObject; User: boolean);
-begin
-  LazDocDeletePathButton.Enabled:=(Sender as TListBox).ItemIndex <> -1;
-end;
+procedure TFpDocOptionsFrame . LazDocListBoxSelectionChange ( Sender : TObject ; User : boolean ):
+    LazDocDeletePathButton . Enabled := ( Sender as TListBox ) . ItemIndex <> - 1
 
-procedure TFpDocOptionsFrame.LazDocPathEditChange(Sender: TObject);
-begin
-  LazDocAddPathButton.Enabled:= LazDocPathEdit.Text <> '';
-end;
+procedure TFpDocOptionsFrame . LazDocPathEditChange ( Sender : TObject ):
+    LazDocAddPathButton . Enabled := LazDocPathEdit . Text <> ''
 
-class function TFpDocOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TEnvironmentOptions;
-end;
+class function TFpDocOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TEnvironmentOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupEnvironment, TFpDocOptionsFrame, EnvOptionsFpDoc);
+RegisterIDEOptionsEditor ( GroupEnvironment , TFpDocOptionsFrame , EnvOptionsFpDoc )
 end.
-

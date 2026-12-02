@@ -36,3 +36,11 @@ ide/revision.inc
 link*.res
 .DS_Store
 **/desktop.ini
+/tools/offside
+/tools/ppcx64
+/tools/hostlibs/
+/tools/__pycache__/
+/examples/cleandir/cleandir
+/examples/cleandir/cleandir.rsj
+/examples/cleandir/dircleaner.rsj
+/examples/laz_hello/Laz_Hello

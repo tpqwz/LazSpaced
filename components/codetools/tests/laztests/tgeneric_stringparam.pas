@@ -1,48 +1,39 @@
-program tgeneric_stringparam;
-{$mode objfpc}
-type
+program tgeneric_stringparam:
+    {$mode objfpc}
+    type
 
-  TStringHelper = type helper for string
-    procedure Helping;
-  end;
+        TStringHelper = type helper for string:
+            procedure Helping
 
-  generic TGen<T> = class
-    function Foo: T;
-    procedure bar(param: T);
-  end;
+        generic TGen < T > = class:
+            function Foo : T
+            procedure bar ( param : T )
 
-  TDataItem = class
-    Name, Address: String;
-  end;
+        TDataItem = class:
+            Name , Address : String
 
-  TMyData = specialize TGen<TDataItem>;
-  TMyString = specialize TGen<string>;
+        TMyData = specialize TGen < TDataItem >
+        TMyString = specialize TGen < string >
 
-procedure TStringHelper.Helping;
-begin
-end;
+    procedure TStringHelper . Helping:
 
-function TGen.Foo: T;
-begin
-end;
+    function TGen . Foo : T:
 
-procedure TGen.bar(param: T);
-begin
-end;
+    procedure TGen . bar ( param : T ):
 
-var
-  MyData: TMyData;
-  MyString: TMyString;
+    var
+        MyData : TMyData
+        MyString : TMyString
 
-begin
-  MyData.Foo.{completion:Name,Address,!Helping} ;
-  MyString.Foo.{completion:Helping,!Name,!Address} ;
+    {completion:Name,Address,!Helping}
+    MyData . Foo .
+    {completion:Helping,!Name,!Address}
+    MyString . Foo .
 
-  d1{guesstype:TDataItem} := MyData.Foo;
-  s1{guesstype:string} := MyString.Foo;
+    {guesstype:TDataItem}
+    d1 := MyData . Foo
+    {guesstype:string}
+    s1 := MyString . Foo
 
-  MyData.bar(x);
-  MyString.bar(y);
-end.
-
-
+    MyData . bar ( x )
+    MyString . bar ( y )

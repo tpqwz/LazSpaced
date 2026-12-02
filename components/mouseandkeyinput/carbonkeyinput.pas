@@ -14,67 +14,50 @@
   <http://www.gnu.org/copyleft/gpl.html>. You can also obtain it by writing to the Free Software
   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit CarbonKeyInput;
+unit CarbonKeyInput
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Controls, Forms,
-  FPCMacOSAll, CarbonProc,
-  KeyInputIntf;
-  
+uses Classes , SysUtils , Controls , Forms , FPCMacOSAll , CarbonProc , KeyInputIntf
+
 type
 
-  { TCarbonKeyInput }
+    { TCarbonKeyInput }
 
-  TCarbonKeyInput = class(TKeyInput)
-  protected
-    procedure DoDown(Key: Word); override;
-    procedure DoUp(Key: Word); override;
-  end;
-  
-function InitializeKeyInput: TKeyInput;
+    TCarbonKeyInput = class ( TKeyInput ):
+        protected
+        procedure DoDown ( Key : Word ); override;
+        procedure DoUp ( Key : Word ); override;
+
+function InitializeKeyInput : TKeyInput
 
 implementation
 
-uses
-  LCLType;
+uses LCLType
 
-function InitializeKeyInput: TKeyInput;
-begin
-  Result := TCarbonKeyInput.Create;
-end;
+function InitializeKeyInput : TKeyInput:
+    Result := TCarbonKeyInput . Create
 
-procedure SendKeyInput(Key: Word; Down: Boolean);
-var
-  Char: Word;
-begin
-  Char := 0;
-  if Key in [VK_A .. VK_Z] then
-  begin
-    Char := Ord('A') + Key - VK_A;
-    Key := 0;
-  end;
-  if Key in [VK_0 .. VK_9] then
-  begin
-    Key := VK_NUMPAD0 + Key - VK_0;
-  end;
-  CGPostKeyboardEvent(Char, VirtualKeyCodeToMac(Key), Integer(Down));
-end;
+procedure SendKeyInput ( Key : Word ; Down : Boolean ):
+    var
+        Char : Word
+    Char := 0
+    if Key in [ VK_A .. VK_Z ] then:
+        Char := Ord ( 'A' ) + Key - VK_A
+        Key := 0
+    if Key in [ VK_0 .. VK_9 ] then:
+        Key := VK_NUMPAD0 + Key - VK_0
+    CGPostKeyboardEvent ( Char , VirtualKeyCodeToMac ( Key ) , Integer ( Down ) )
 
 { TCarbonKeyInput }
 
-procedure TCarbonKeyInput.DoDown(Key: Word);
-begin
-  SendKeyInput(Key, True);
-end;
+procedure TCarbonKeyInput . DoDown ( Key : Word ):
+    SendKeyInput ( Key , True )
 
-procedure TCarbonKeyInput.DoUp(Key: Word);
-begin
-  SendKeyInput(Key, False);
-end;
+procedure TCarbonKeyInput . DoUp ( Key : Word ):
+    SendKeyInput ( Key , False )
 
 end.
-

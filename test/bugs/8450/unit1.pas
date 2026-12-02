@@ -1,57 +1,51 @@
-unit Unit1; 
+unit Unit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, Buttons,
-  StdCtrls, ExtCtrls;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , Buttons , StdCtrls , ExtCtrls
 
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    ApplicationProperties1: TApplicationProperties;
-    ComboBox1: TComboBox;
-    procedure ApplicationProperties1Idle(Sender: TObject; var Done: Boolean);
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TForm1 = class ( TForm ):
+        ApplicationProperties1 : TApplicationProperties
+        ComboBox1 : TComboBox
+        procedure ApplicationProperties1Idle ( Sender : TObject ; var Done : Boolean )
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  Form1: TForm1; 
+    Form1 : TForm1
 
 implementation
 
 {$R unit1.lfm}
 
 var
-  InTestRun: boolean;
+    InTestRun : boolean
 
-{ TForm1 }
+    { TForm1 }
 
-procedure TForm1.ApplicationProperties1Idle(Sender: TObject; var Done: Boolean);
-begin
-  ComboBox1.SelStart := 3;
-  ComboBox1.SelLength := 3;
-  if InTestRun then
-    writeln('ComboBox SelText: ', ComboBox1.SelText);
-  ComboBox1.SelText := '1234';
+procedure TForm1 . ApplicationProperties1Idle ( Sender : TObject ; var Done : Boolean ):
+    ComboBox1 . SelStart := 3
+    ComboBox1 . SelLength := 3
+    if InTestRun then:
+        writeln ( 'ComboBox SelText: ' , ComboBox1 . SelText )
+    ComboBox1 . SelText := '1234'
 
-  if InTestRun then begin
-    writeln('ComboBox.Text: ', ComboBox1.Text);
-    writeln('ComboBox.SelText: ', ComboBox1.SelText);
-    Close;
-  end;
-  ApplicationProperties1.OnIdle := nil;
-end;
+    if InTestRun then:
+        writeln ( 'ComboBox.Text: ' , ComboBox1 . Text )
+        writeln ( 'ComboBox.SelText: ' , ComboBox1 . SelText )
+        Close
+    ApplicationProperties1 . OnIdle := nil
 
 initialization
-  InTestRun :=  ParamStr(1)='--runtest';
+InTestRun := ParamStr ( 1 ) = '--runtest'
 
 end.
-

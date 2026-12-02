@@ -1,8 +1,8 @@
-unit star.red1;
+unit star . red1
 
 interface
 
-uses star.green1;
+uses star . green1
 
 implementation
 

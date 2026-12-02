@@ -28,89 +28,77 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit frmlog;
+unit frmlog
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Forms, Dialogs, LazUTF8, StdCtrls, dircleaner;
+uses Forms , Dialogs , LazUTF8 , StdCtrls , dircleaner
 
 type
 
-  { TLogForm }
+    { TLogForm }
 
-  TLogForm = class(TForm)
-    BClose: TButton;
-    BSave: TButton;
-    Label1: TLabel;
-    LBLog: TListBox;
-    SDlog: TSaveDialog;
-    procedure BCloseClick(Sender: TObject);
-    procedure BSaveClick(Sender: TObject);
-    procedure FormShow(Sender: TObject);
-  private
-    FCleaner: TCleanDirs;
-    FRunning : Boolean;
-    procedure SetCleaner(const AValue: TCleanDirs);
-    { private declarations }
-  public
-    { public declarations }
-    Procedure OnLog(Msg : String);
-    Property Cleaner : TCleanDirs Read FCleaner Write SetCleaner;
-  end; 
+    TLogForm = class ( TForm ):
+        BClose : TButton
+        BSave : TButton
+        Label1 : TLabel
+        LBLog : TListBox
+        SDlog : TSaveDialog
+        procedure BCloseClick ( Sender : TObject )
+        procedure BSaveClick ( Sender : TObject )
+        procedure FormShow ( Sender : TObject )
+        private
+        FCleaner : TCleanDirs
+        FRunning : Boolean
+        procedure SetCleaner ( const AValue : TCleanDirs )
+        { private declarations }
+        public
+        { public declarations }
+        Procedure OnLog ( Msg : String )
+        Property Cleaner : TCleanDirs Read FCleaner Write SetCleaner
 
 var
-  LogForm: TLogForm;
+    LogForm : TLogForm
 
 implementation
 
 {$R *.lfm}
 
 resourcestring
-  SClose = '&Close';
-  
-  { TLogForm }
+    SClose = '&Close'
 
-procedure TLogForm.BSaveClick(Sender: TObject);
-begin
-  If SDLog.execute then
-    LBLog.Items.SaveToFile(UTF8ToSys(SDLog.FileName));
-end;
+    { TLogForm }
 
-procedure TLogForm.BCloseClick(Sender: TObject);
-begin
-  if FRunning then
-    FCleaner.Cancel
-  else
-    Close;
-end;
+procedure TLogForm . BSaveClick ( Sender : TObject ):
+    If SDLog . execute then:
+        LBLog . Items . SaveToFile ( UTF8ToSys ( SDLog . FileName ) )
 
-procedure TLogForm.FormShow(Sender: TObject);
-begin
-  FRunning:=True;
-  Try
-    FCleaner.execute;
-    BClose.Caption:=SClose;
-  Finally
-    FRunning:=False;
-  end;
-end;
+procedure TLogForm . BCloseClick ( Sender : TObject ):
+    if FRunning then:
+        FCleaner . Cancel
+    else:
+        Close
 
-procedure TLogForm.SetCleaner(const AValue: TCleanDirs);
-begin
-  if FCleaner=AValue then exit;
-  FCleaner:=AValue;
-  If Assigned(FCleaner) then
-    FCleaner.OnLog:=@Self.OnLog;
-end;
+procedure TLogForm . FormShow ( Sender : TObject ):
+    FRunning := True
+    try:
+        FCleaner . execute
+        BClose . Caption := SClose
+    finally:
+        FRunning := False
 
-procedure TLogForm.OnLog(Msg: String);
-begin
-  LBLog.Items.Add(Msg);
-  Application.ProcessMessages;
-end;
+procedure TLogForm . SetCleaner ( const AValue : TCleanDirs ):
+    if FCleaner = AValue then:
+        exit
+    FCleaner := AValue
+    If Assigned ( FCleaner ) then:
+        FCleaner . OnLog := @ Self . OnLog
+
+procedure TLogForm . OnLog ( Msg : String ):
+    LBLog . Items . Add ( Msg )
+    Application . ProcessMessages
 
 end.
-

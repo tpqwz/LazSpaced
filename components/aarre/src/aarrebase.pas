@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit aarrebase;
+unit aarrebase
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  AarrePkgList, LazarusPackageIntf;
+uses AarrePkgList , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('aarrebase', @Register);
+RegisterPackage ( 'aarrebase' , @ Register )
 end.

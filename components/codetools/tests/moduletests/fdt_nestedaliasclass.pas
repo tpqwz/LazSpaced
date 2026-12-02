@@ -1,54 +1,49 @@
 {
   ./testcodetools --format=plain --suite=TestFindDeclaration_NestedClasses
 }
-unit fdt_nestedaliasclass;
+unit fdt_nestedaliasclass
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
-  TBird = class
-  public type
-    TBirdWing = class
-    public
-      Span: word;
-      procedure Fly; virtual;
-    end;
-  end;
+    TBird = class:
+        public
+        type
+            TBirdWing = class:
+                public
+                Span : word
+                procedure Fly; virtual;
 
-  TEagle = class(TBird)
-  public type
-    TAliasBirdWing = TBirdWing{declaration:fdt_nestedaliasclass.TBird.TBirdWing};
-    TEagleWing = class(TAliasBirdWing{declaration:fdt_nestedaliasclass.TEagle.TAliasBirdWing})
-    public
-      procedure Fly{declaration:fdt_nestedaliasclass.TBird.TBirdWing.Fly}; override;
-    end;
-  end;
+    TEagle = class ( TBird ):
+        public
+        type
+            {declaration:fdt_nestedaliasclass.TBird.TBirdWing}
+            TAliasBirdWing = TBirdWing
+            {declaration:fdt_nestedaliasclass.TEagle.TAliasBirdWing}
+            TEagleWing = class ( TAliasBirdWing ):
+                public
+                {declaration:fdt_nestedaliasclass.TBird.TBirdWing.Fly}
+                procedure Fly; override;
 
 implementation
 
 { TBird.TBirdWing }
 
-procedure TBird.TBirdWing.Fly;
-begin
-
-end;
+procedure TBird . TBirdWing . Fly:
 
 { TEagle.TEagleWing }
 
-procedure TEagle.TEagleWing.Fly;
-begin
-  //Span{declaration:fdt_nestedaliasclass.TBird.TBirdWing.Span}:=3;
-end;
+procedure TEagle . TEagleWing . Fly:
+    //Span{declaration:fdt_nestedaliasclass.TBird.TBirdWing.Span}:=3;
 
 var
-  Wing: TEagle.TEagleWing;
-begin
-  Wing:=TEagle.TEagleWing{declaration:fdt_nestedaliasclass.TEagle.TEagleWing}.Create;
-  // Wing.Fly{declaration:fdt_nestedaliasclass.TEagle.TEagleWing.Fly};
-end.
-
+    Wing : TEagle . TEagleWing
+begin:
+    {declaration:fdt_nestedaliasclass.TEagle.TEagleWing}
+    Wing := TEagle . TEagleWing . Create
+    // Wing.Fly{declaration:fdt_nestedaliasclass.TEagle.TEagleWing.Fly};

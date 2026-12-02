@@ -19,12 +19,10 @@
 
   Constructor for the class.
  ------------------------------------------------------------------------------}
-constructor TGraphicControl.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FCanvas := TControlCanvas.Create;
-  TControlCanvas(FCanvas).Control := Self;
-end;
+constructor TGraphicControl . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FCanvas := TControlCanvas . Create
+    TControlCanvas ( FCanvas ) . Control := Self
 
 {------------------------------------------------------------------------------
   Method: TGraphicControl.Destroy
@@ -33,11 +31,9 @@ end;
 
   Destructor for the class.
  ------------------------------------------------------------------------------}
-destructor TGraphicControl.Destroy;
-begin
-  FreeAndNil(FCanvas);
-  inherited Destroy;
-end;
+destructor TGraphicControl . Destroy:
+    FreeAndNil ( FCanvas )
+    inherited Destroy
 
 {------------------------------------------------------------------------------
   Method: TGraphicControl.WMPaint
@@ -46,42 +42,31 @@ end;
 
   Paint event handler.
  ------------------------------------------------------------------------------}
-procedure TGraphicControl.WMPaint(var Message: TLMPaint);
-begin
-  if Message.DC <> 0 then
-  begin
-    Canvas.Lock;
-    try
-      //debugln('TGraphicControl.WMPaint A ',DbgSName(Self));
-      Canvas.Handle := Message.DC;
-      try
-        Paint;
-      finally
-        Canvas.Handle := 0;
-      end;
-    finally
-      Canvas.Unlock;
-    end;
-  end;
-end;
+procedure TGraphicControl . WMPaint ( var Message : TLMPaint ):
+    if Message . DC <> 0 then:
+        Canvas . Lock
+        try:
+            //debugln('TGraphicControl.WMPaint A ',DbgSName(Self));
+            Canvas . Handle := Message . DC
+            try:
+                Paint
+            finally:
+                Canvas . Handle := 0
+        finally:
+            Canvas . Unlock
 
-class procedure TGraphicControl.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterGraphicControl;
-end;
+class procedure TGraphicControl . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterGraphicControl
 
-procedure TGraphicControl.FontChanged(Sender: TObject);
-begin
-  Canvas.Font.BeginUpdate;
-  try
-    Canvas.Font.PixelsPerInch := Font.PixelsPerInch;
-    Canvas.Font := Font;
-  finally
-    Canvas.Font.EndUpdate;
-  end;
-  inherited FontChanged(Sender);
-end;
+procedure TGraphicControl . FontChanged ( Sender : TObject ):
+    Canvas . Font . BeginUpdate
+    try:
+        Canvas . Font . PixelsPerInch := Font . PixelsPerInch
+        Canvas . Font := Font
+    finally:
+        Canvas . Font . EndUpdate
+    inherited FontChanged ( Sender )
 
 {------------------------------------------------------------------------------
   Method: TGraphicControl.Paint
@@ -90,39 +75,31 @@ end;
 
   Default paint handler. Derived classed should paint themselves 
  ------------------------------------------------------------------------------}
-procedure TGraphicControl.Paint;
-begin
-  //DebugLn(Format('Trace:[TGraphicControl.Paint] %s', [ClassName]));
-  if Assigned(FOnPaint) then FOnPaint(Self);
-end;
+procedure TGraphicControl . Paint:
+    //DebugLn(Format('Trace:[TGraphicControl.Paint] %s', [ClassName]));
+    if Assigned ( FOnPaint ) then:
+        FOnPaint ( Self )
 
-procedure TGraphicControl.DoOnChangeBounds;
-begin
-  inherited DoOnChangeBounds;
-  // reset canvas handle in next access
-  TControlCanvas(Canvas).FreeHandle;
-end;
+procedure TGraphicControl . DoOnChangeBounds:
+    inherited DoOnChangeBounds
+    // reset canvas handle in next access
+    TControlCanvas ( Canvas ) . FreeHandle
 
-procedure TGraphicControl.DoOnParentHandleDestruction;
-begin
-  inherited;
-  TControlCanvas(Canvas).FreeHandle;
-end;
+procedure TGraphicControl . DoOnParentHandleDestruction:
+    inherited
+    TControlCanvas ( Canvas ) . FreeHandle
 
-procedure TGraphicControl.CMCursorChanged(var Message: TLMessage);
-var
-  Pt: TPoint;
-  Ct: TControl;
-begin
-  if not Visible then exit;
-  if Parent <> nil then begin
-    // execute only if the cursor is actually over the control
-    Pt := Parent.ScreenToControl(Mouse.CursorPos);
-    Ct := Parent.ControlAtPos(Pt, True);
-    if (Self = Ct) then
-      SetTempCursor(FCursor);
-  end;
-end;
+procedure TGraphicControl . CMCursorChanged ( var Message : TLMessage ):
+    var
+        Pt : TPoint
+        Ct : TControl
+    if not Visible then:
+        exit
+    if Parent <> nil then:
+        // execute only if the cursor is actually over the control
+        Pt := Parent . ScreenToControl ( Mouse . CursorPos )
+        Ct := Parent . ControlAtPos ( Pt , True )
+        if ( Self = Ct ) then:
+            SetTempCursor ( FCursor )
 
 // included by controls.pp
-

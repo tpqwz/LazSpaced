@@ -14,60 +14,47 @@
   <http://www.gnu.org/copyleft/gpl.html>. You can also obtain it by writing to the Free Software
   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit WinKeyInput;
+unit WinKeyInput
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Controls, Forms,
-  Windows, JwaWinUser,
-  KeyInputIntf;
-  
+uses Classes , SysUtils , Controls , Forms , Windows , JwaWinUser , KeyInputIntf
+
 type
 
-  { TWinKeyInput }
+    { TWinKeyInput }
 
-  TWinKeyInput = class(TKeyInput)
-  protected
-    procedure DoDown(Key: Word); override;
-    procedure DoUp(Key: Word); override;
-  end;
-  
-function InitializeKeyInput: TKeyInput;
+    TWinKeyInput = class ( TKeyInput ):
+        protected
+        procedure DoDown ( Key : Word ); override;
+        procedure DoUp ( Key : Word ); override;
+
+function InitializeKeyInput : TKeyInput
 
 implementation
 
-function InitializeKeyInput: TKeyInput;
-begin
-  Result := TWinKeyInput.Create;
-end;
+function InitializeKeyInput : TKeyInput:
+    Result := TWinKeyInput . Create
 
-procedure SendKeyInput(Flag: DWORD; Key: Word);
-var
-  Input: TInput;
-begin
-  FillChar(Input, SizeOf(Input), 0);
-  Input.type_ := INPUT_KEYBOARD;
-  Input.ki.dwFlags := Flag;
-  Input.ki.wVk := Key;
+procedure SendKeyInput ( Flag : DWORD ; Key : Word ):
+    var
+        Input : TInput
+    FillChar ( Input , SizeOf ( Input ) , 0 )
+    Input . type_ := INPUT_KEYBOARD
+    Input . ki . dwFlags := Flag
+    Input . ki . wVk := Key
 
-  SendInput(1, @Input, SizeOf(Input));
-end;
-
+    SendInput ( 1 , @ Input , SizeOf ( Input ) )
 
 { TWinKeyInput }
 
-procedure TWinKeyInput.DoDown(Key: Word);
-begin
-  SendKeyInput(0, Key);
-end;
+procedure TWinKeyInput . DoDown ( Key : Word ):
+    SendKeyInput ( 0 , Key )
 
-procedure TWinKeyInput.DoUp(Key: Word);
-begin
-  SendKeyInput(KEYEVENTF_KEYUP, Key);
-end;
+procedure TWinKeyInput . DoUp ( Key : Word ):
+    SendKeyInput ( KEYEVENTF_KEYUP , Key )
 
 end.
-

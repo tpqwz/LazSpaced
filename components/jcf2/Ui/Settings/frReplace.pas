@@ -23,103 +23,78 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frReplace;
+unit frReplace
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfReplace }
+    { TfReplace }
 
-  TfReplace = class(TAbstractIDEOptionsEditor)
-    cbEnable: TCheckBox;
-    mWords: TMemo;
-    lblWordList: TLabel;
-    procedure cbEnableClick(Sender: TObject);
-    procedure FrameResize(Sender: TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfReplace = class ( TAbstractIDEOptionsEditor ):
+        cbEnable : TCheckBox
+        mWords : TMemo
+        lblWordList : TLabel
+        procedure cbEnableClick ( Sender : TObject )
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses 
-  JcfSettings, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , JcfUIConsts , JcfIdeRegister
 
 { TfReplace }
 
-constructor TfReplace.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_FIND_AND_REPLACE;
-end;
+constructor TfReplace . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_FIND_AND_REPLACE;
 
-function TfReplace.GetTitle: String;
-begin
-  Result := lisFindReplaceFindAndReplace;
-end;
+function TfReplace . GetTitle : String:
+    Result := lisFindReplaceFindAndReplace
 
-procedure TfReplace.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbEnable.Caption := lisFindReplaceEnableFindAndReplace;
-  lblWordList.Caption := lisFindReplaceWordList;
-  JCFOptionsFrameDialogs[JCFOptionFindAndReplace] := Self;
-end;
+procedure TfReplace . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbEnable . Caption := lisFindReplaceEnableFindAndReplace
+    lblWordList . Caption := lisFindReplaceWordList
+    JCFOptionsFrameDialogs [ JCFOptionFindAndReplace ] := Self
 
-procedure TfReplace.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Replace do
-  begin
-    cbEnable.Checked := Enabled;
-    mWords.Lines.Assign(Words);
-  end;
-  cbEnableClick(nil);
-end;
+procedure TfReplace . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Replace do:
+        cbEnable . Checked := Enabled
+        mWords . Lines . Assign ( Words )
+    cbEnableClick ( nil )
 
-procedure TfReplace.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Replace do
-  begin
-    Enabled := cbEnable.Checked;
-    Words.Assign(mWords.Lines);
-    SplitWords;
-  end;
-end;
+procedure TfReplace . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Replace do:
+        Enabled := cbEnable . Checked
+        Words . Assign ( mWords . Lines )
+        SplitWords
 
-class function TfReplace.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfReplace . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 {-------------------------------------------------------------------------------
   event handlers }
 
-procedure TfReplace.cbEnableClick(Sender: TObject);
-begin
-  mWords.Enabled := cbEnable.Checked;
-end;
+procedure TfReplace . cbEnableClick ( Sender : TObject ):
+    mWords . Enabled := cbEnable . Checked
 
-procedure TfReplace.FrameResize(Sender: TObject);
-const
-  PAD = 4;
-begin
-  mWords.Height := ClientHeight - (lblWordList.Top + lblWordList.Height + PAD);
-end;
+procedure TfReplace . FrameResize ( Sender : TObject ):
+    const
+        PAD = 4
+    mWords . Height := ClientHeight - ( lblWordList . Top + lblWordList . Height + PAD )
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfReplace, JCFOptionFindAndReplace, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfReplace , JCFOptionFindAndReplace , JCFOptionClarify )
 end.

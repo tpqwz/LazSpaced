@@ -1,490 +1,391 @@
-unit regpas2jsvscode;
+unit regpas2jsvscode
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs,
-  ProjectIntf, LazIDEIntf, LazFileUtils;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , ProjectIntf , LazIDEIntf , LazFileUtils
 
 type
 
-  { TVSCodeExtensionProjectDescriptor }
+    { TVSCodeExtensionProjectDescriptor }
 
-  TVSCodeExtensionProjectDescriptor = class(TProjectDescriptor)
-  Private
-    FPackagePublisher : string;
-    FPackageClassName : String;
-    FPackageDir,
-    FPackageLicense,
-    FPackageName,
-    FPackageDescription : String;
-    FKeyWords,
-    FCommands : TStrings;
-    FContributesCommands : TStrings;
-    FFiles : TStrings;
-    procedure AddFileToProject(const aFileName: string);
-    procedure AddGlueFile({%H-}aProject: TLazProject);
-    procedure AddLaunchFile({%H-}aProject: TLazProject);
-    procedure AddPackageJSONFile({%H-}aProject: TLazProject);
-    procedure AddProjectFile(AProject: TLazProject);
-    procedure AddTasksFile({%H-}aProject: TLazProject);
-    procedure CreateProjectDirs;
-    procedure CreateProjectSource(Src: TStrings);
-    procedure DoDefaultReplaceMents(Src: TStrings);
-    procedure InitVars;
-    procedure InsertHandlerDefinitions(Src: TStrings; aIndex, aIndent: Integer);
-    procedure InsertHandlerImplementations(Src: TStrings; aIndex: Integer);
-    procedure InsertHandlerRegistrations(Src: TStrings; aIndex,aIndent: Integer);
-    function LoadDefault(Src: TStrings; aFileName: string): boolean;
-    Function ShowOptionsDialog : TModalResult;
-  public
-    constructor Create(); override;
-    destructor destroy; override;
-    Function DoInitDescriptor : TModalResult; override;
-    function GetLocalizedName: string; override;
-    function GetLocalizedDescription: string; override;
-    function InitProject(AProject: TLazProject) : TModalResult; override;
-    function CreateStartFiles({%H-}AProject: TLazProject) : TModalResult; override;
-  published
-    { Published declarations }
-  end;
+    TVSCodeExtensionProjectDescriptor = class ( TProjectDescriptor ):
+        private
+        FPackagePublisher : string
+        FPackageClassName : String
+        FPackageDir , FPackageLicense , FPackageName , FPackageDescription : String
+        FKeyWords , FCommands : TStrings
+        FContributesCommands : TStrings
+        FFiles : TStrings
+        procedure AddFileToProject ( const aFileName : string )
+        procedure AddGlueFile ( {%H-} aProject : TLazProject )
+        procedure AddLaunchFile ( {%H-} aProject : TLazProject )
+        procedure AddPackageJSONFile ( {%H-} aProject : TLazProject )
+        procedure AddProjectFile ( AProject : TLazProject )
+        procedure AddTasksFile ( {%H-} aProject : TLazProject )
+        procedure CreateProjectDirs
+        procedure CreateProjectSource ( Src : TStrings )
+        procedure DoDefaultReplaceMents ( Src : TStrings )
+        procedure InitVars
+        procedure InsertHandlerDefinitions ( Src : TStrings ; aIndex , aIndent : Integer )
+        procedure InsertHandlerImplementations ( Src : TStrings ; aIndex : Integer )
+        procedure InsertHandlerRegistrations ( Src : TStrings ; aIndex , aIndent : Integer )
+        function LoadDefault ( Src : TStrings ; aFileName : string ) : boolean
+        Function ShowOptionsDialog : TModalResult
+        public
+        constructor Create ( ); override;
+        destructor destroy; override;
+        Function DoInitDescriptor : TModalResult; override;
+        function GetLocalizedName : string; override;
+        function GetLocalizedDescription : string; override;
+        function InitProject ( AProject : TLazProject ) : TModalResult; override;
+        function CreateStartFiles ( {%H-} AProject : TLazProject ) : TModalResult; override;
+        published
+        { Published declarations }
 
-procedure Register;
+procedure Register
 
 implementation
 
-uses
-  fpjson,frmpas2jsvscodeextensionsettings,  CompOptsIntf, pjscontroller,
-  MenuIntf, pjsprojectoptions, pjsdsgnoptions, strpas2jsdesign;
+uses fpjson , frmpas2jsvscodeextensionsettings , CompOptsIntf , pjscontroller , MenuIntf , pjsprojectoptions , pjsdsgnoptions , strpas2jsdesign
 
-Var
-  VSCodeProjDesc:TVSCodeExtensionProjectDescriptor;
+var
+    VSCodeProjDesc : TVSCodeExtensionProjectDescriptor
 
-procedure Register;
+procedure Register:
 
-begin
-  VSCodeProjDesc:=TVSCodeExtensionProjectDescriptor.Create();
-  RegisterProjectDescriptor(VSCodeProjDesc);
-end;
-
+    VSCodeProjDesc := TVSCodeExtensionProjectDescriptor . Create ( )
+    RegisterProjectDescriptor ( VSCodeProjDesc )
 
 { TVSCodeExtensionProjectDescriptor }
 
-function TVSCodeExtensionProjectDescriptor.ShowOptionsDialog : TModalResult;
+function TVSCodeExtensionProjectDescriptor . ShowOptionsDialog : TModalResult:
 
-begin
-  With TVSCodeExtensionSettingsForm.Create(Application) do
-    try
-      PkgDescription:=FPackageDescription;
-      PkgName:=FPackageName;
-      PkgPublisher:=FPackagePublisher;
-      PkgClassName:=FPackageClassName;
-      PkgCommands:=FCommands;
-      PkgContributesCommands:=FContributesCommands;
-      PkgLicense:=FPackageLicense;
-      PkgKeyWords:=FkeyWords.CommaText;
-      PkgDir:=FPackageDir;
-      Result:=ShowModal;
-      if (Result=mrOK) then
-        begin
-        FPackageDescription:=PkgDescription;
-        FPackageName:=PkgName;
-        FPackageClassName:=PkgClassName;
-        FPackagePublisher:=PkgPublisher;
-        FCommands.Assign(PkgCommands);
-        FContributesCommands.Assign(PkgContributesCommands);
-        FPackageLicense:=PkgLicense;
-        FKeyWords.CommaText:=PkgKeyWords;
-        FPackageDir:=IncludeTrailingPathDelimiter(PkgDir);
-        end;
-    finally
-      Free;
-    end;
-end;
+    With TVSCodeExtensionSettingsForm . Create ( Application ) do:
+        try:
+            PkgDescription := FPackageDescription
+            PkgName := FPackageName
+            PkgPublisher := FPackagePublisher
+            PkgClassName := FPackageClassName
+            PkgCommands := FCommands
+            PkgContributesCommands := FContributesCommands
+            PkgLicense := FPackageLicense
+            PkgKeyWords := FkeyWords . CommaText
+            PkgDir := FPackageDir
+            Result := ShowModal
+            if ( Result = mrOK ) then:
+                FPackageDescription := PkgDescription
+                FPackageName := PkgName
+                FPackageClassName := PkgClassName
+                FPackagePublisher := PkgPublisher
+                FCommands . Assign ( PkgCommands )
+                FContributesCommands . Assign ( PkgContributesCommands )
+                FPackageLicense := PkgLicense
+                FKeyWords . CommaText := PkgKeyWords
+                FPackageDir := IncludeTrailingPathDelimiter ( PkgDir )
+        finally:
+            Free
 
+constructor TVSCodeExtensionProjectDescriptor . Create:
+    inherited Create
+    FKeyWords := TStringList . Create
+    FCommands := TStringList . Create
+    FContributesCommands := TStringList . Create
+    FFiles := TStringList . Create
+    InitVars
+    Name := 'pas2jsvscodeextension'
 
-constructor TVSCodeExtensionProjectDescriptor.Create;
-begin
-  inherited Create;
-  FKeyWords:=TStringList.Create;
-  FCommands:=TStringList.Create;
-  FContributesCommands:=TStringList.Create;
-  FFiles:=TStringList.Create;
-  InitVars;
-  Name:='pas2jsvscodeextension';
-end;
+destructor TVSCodeExtensionProjectDescriptor . destroy:
+    FreeAndNil ( FFiles )
+    FreeAndNil ( FCommands )
+    FreeAndNil ( FKeywords )
+    FreeAndNil ( FContributesCommands )
+    Inherited
 
-destructor TVSCodeExtensionProjectDescriptor.destroy;
-begin
-  FreeAndNil(FFiles);
-  FreeAndNil(FCommands);
-  FreeAndNil(FKeywords);
-  FreeAndNil(FContributesCommands);
-  Inherited;
-end;
+function TVSCodeExtensionProjectDescriptor . GetLocalizedName : string:
+    Result := pjsdNewVSCodeExtension
 
+function TVSCodeExtensionProjectDescriptor . GetLocalizedDescription : string:
+    Result := pjsdNewVSCodeExtensionDescr
 
-function TVSCodeExtensionProjectDescriptor.GetLocalizedName: string;
-begin
-  Result:=pjsdNewVSCodeExtension;
-end;
+Procedure TVSCodeExtensionProjectDescriptor . InitVars:
 
-function TVSCodeExtensionProjectDescriptor.GetLocalizedDescription: string;
-begin
-  Result:=pjsdNewVSCodeExtensionDescr;
-end;
+    FPackageDir := GetUserDir + 'myvscodeextension'
+    FPackageClassName := 'TMyVSCodeExtensionApplication'
 
-Procedure TVSCodeExtensionProjectDescriptor.InitVars;
+    FPackageName := 'myvscodeextension'
+    FPackageDescription := 'My VS Code Extension'
+    FPackagePublisher := 'me'
+    FPackageLicense := 'MIT'
+    FKeyWords . Clear
+    FCommands . Clear
+    FContributesCommands . Clear
 
-begin
-  FPackageDir:=GetUserDir+'myvscodeextension';
-  FPackageClassName:='TMyVSCodeExtensionApplication';
+function TVSCodeExtensionProjectDescriptor . DoInitDescriptor : TModalResult:
 
-  FPackageName:='myvscodeextension';
-  FPackageDescription:='My VS Code Extension';
-  FPackagePublisher:='me';
-  FPackageLicense:='MIT';
-  FKeyWords.Clear;
-  FCommands.Clear;
-  FContributesCommands.Clear;
-end;
+    initVars
+    Result := ShowOptionsDialog
 
-function TVSCodeExtensionProjectDescriptor.DoInitDescriptor: TModalResult;
+Procedure TVSCodeExtensionProjectDescriptor . CreateProjectDirs:
 
-begin
-  initVars;
-  Result:=ShowOptionsDialog;
+    const
+        DirCount = 3
+        DefDirs : Array [ 1 .. DirCount ] of string = ( '' , '.vscode' , 'js' )
 
-end;
+    var
+        S : String
 
-Procedure TVSCodeExtensionProjectDescriptor.CreateProjectDirs;
-
-Const
-  DirCount = 3;
-  DefDirs : Array [1..DirCount] of string =
-      ('','.vscode','js');
-
-Var
-  S : String;
-
-begin
-  FPackageDir:=IncludeLeadingPathDelimiter(FPackageDir);
-  For S in DefDirs do
-    If not ForceDirectories(FPackageDir+S) then
-      ShowMessage('Failed to create directory '+FPackageDir+S);
-end;
+    FPackageDir := IncludeLeadingPathDelimiter ( FPackageDir )
+    For S in DefDirs do:
+        If not ForceDirectories ( FPackageDir + S ) then:
+            ShowMessage ( 'Failed to create directory ' + FPackageDir + S )
 
 {$I vscodedefaults.inc}
 
-Procedure TVSCodeExtensionProjectDescriptor.InsertHandlerDefinitions(Src : TStrings; aIndex,aIndent : Integer);
+Procedure TVSCodeExtensionProjectDescriptor . InsertHandlerDefinitions ( Src : TStrings ; aIndex , aIndent : Integer ):
 
-Var
-  I,Cnt : Integer;
-  Prefix,N,V : String;
+    var
+        I , Cnt : Integer
+        Prefix , N , V : String
 
-  procedure AddLn(aLine : String);
+    procedure AddLn ( aLine : String ):
 
-  begin
-    Src.Insert(aIndex+Cnt,aLine);
-    inc(cnt);
-  end;
+        Src . Insert ( aIndex + Cnt , aLine )
+        inc ( cnt )
 
+    cnt := 0
+    Src . Delete ( aIndex )
+    Prefix := StringOfChar ( ' ' , aIndent - 2 )
+    // approximate
+    For I := 0 to FCommands . Count - 1 do:
+        FCommands . GetNameValue ( I , N , V )
+        AddLn ( Prefix + 'function ' + V + '(args : TJSValueDynArray) : JSValue;' )
 
-begin
-  cnt:=0;
-  Src.Delete(aIndex);
-  Prefix:=StringOfChar(' ',aIndent-2); // approximate
-  For I:=0 to FCommands.Count-1 do
-    begin
-    FCommands.GetNameValue(I,N,V);
-    AddLn(Prefix+'function '+V+'(args : TJSValueDynArray) : JSValue;');
-    end;
-end;
+Procedure TVSCodeExtensionProjectDescriptor . InsertHandlerImplementations ( Src : TStrings ; aIndex : Integer ):
 
-Procedure TVSCodeExtensionProjectDescriptor.InsertHandlerImplementations(Src : TStrings; aIndex : Integer);
+    var
+        cnt : Integer
 
-Var
-  cnt : Integer;
+    procedure AddLn ( aLine : String ):
 
-  procedure AddLn(aLine : String);
+        Src . Insert ( aIndex + Cnt , aLine )
+        inc ( cnt )
+    var
+        I : Integer
+        N , V : String
 
-  begin
-    Src.Insert(aIndex+Cnt,aLine);
-    inc(cnt);
-  end;
-Var
-  I : Integer;
-  N,V : String;
+    cnt := 0
+    Src . Delete ( aIndex )
+    For I := 0 to FCommands . Count - 1 do:
+        AddLn ( '' )
+        FCommands . GetNameValue ( I , N , V )
+        AddLn ( 'function ' + FPackageClassName + '.' + V + '(args : TJSValueDynArray) : JSValue;' )
+        AddLn ( '' )
+        AddLn ( 'begin' )
+        AddLn ( ' Result:=null;' )
+        AddLn ( 'end;' )
+        AddLn ( '' )
 
-begin
-  cnt:=0;
-  Src.Delete(aIndex);
-  For I:=0 to FCommands.Count-1 do
-    begin
-    AddLn('');
-    FCommands.GetNameValue(I,N,V);
-    AddLn('function '+FPackageClassName+'.'+V+'(args : TJSValueDynArray) : JSValue;');
-    AddLn('');
-    AddLn('begin');
-    AddLn('  Result:=null;');
-    AddLn('end;');
-    AddLn('');
-    end;
-end;
+Procedure TVSCodeExtensionProjectDescriptor . InsertHandlerRegistrations ( Src : TStrings ; aIndex , aIndent : Integer ):
 
-Procedure TVSCodeExtensionProjectDescriptor.InsertHandlerRegistrations(Src : TStrings; aIndex,aIndent : Integer);
+    var
+        cnt : Integer
 
-Var
-  cnt : Integer;
+    procedure AddLn ( aLine : String ):
 
-  procedure AddLn(aLine : String);
+        Src . Insert ( aIndex + Cnt , Space ( aIndent ) + aLine )
+        inc ( cnt )
+    var
+        I : Integer
+        N , V : String
 
-  begin
-    Src.Insert(aIndex+Cnt,Space(aIndent)+aLine);
-    inc(cnt);
-  end;
-Var
-  I : Integer;
-  N,V : String;
+    Src . Delete ( aIndex )
+    if FCommands . Count = 0 then:
+        exit
+    For I := 0 to FCommands . Count - 1 do:
+        FCommands . GetNameValue ( I , N , V )
+        AddLn ( 'disp:=VSCode.commands.registerCommand(''' + N + ''', @' + V + ');' )
+        AddLn ( 'TJSArray(ExtensionContext.subscriptions).push(disp);' )
 
-begin
-  Src.Delete(aIndex);
-  if FCommands.Count=0 then exit;
-  For I:=0 to FCommands.Count-1 do
-    begin
-    FCommands.GetNameValue(I,N,V);
-    AddLn('disp:=VSCode.commands.registerCommand('''+N+''', @'+V+');');
-    AddLn('TJSArray(ExtensionContext.subscriptions).push(disp);');
-    end;
-end;
+Procedure TVSCodeExtensionProjectDescriptor . DoDefaultReplacements ( Src : TStrings ):
 
-Procedure TVSCodeExtensionProjectDescriptor.DoDefaultReplacements(Src : TStrings);
+    var
+        I , P : Integer
 
-Var
-  I,P : Integer;
+    For I := Src . Count - 1 downto 0 do:
+        Src [ i ] := StringReplace ( Src [ I ] , '%PACKAGENAME%' , FPackageName , [ rfReplaceALl ] )
+        Src [ i ] := StringReplace ( Src [ I ] , '%PACKAGEPROJECTNAME%' , StripNonIdentifierChars ( FPackageName ) , [ rfReplaceALl ] )
+        Src [ i ] := StringReplace ( Src [ I ] , '%CLASSNAME%' , FPackageClassName , [ rfReplaceALl ] )
+        P := pos ( '%PACKAGEHANDLERINTFS%' , Src [ i ] )
+        if P > 0 then:
+            InsertHandlerDefinitions ( Src , I , P )
+        P := pos ( '%PACKAGEHANDLERIMPLS%' , Src [ i ] )
+        if P > 0 then:
+            InsertHandlerImplementations ( Src , I )
+        P := pos ( '%PACKAGEHANDLERREGS%' , Src [ i ] )
+        if P > 0 then:
+            InsertHandlerRegistrations ( Src , I , P )
 
-begin
-  For I:=Src.Count-1 downto 0 do
-    begin
-    Src[i]:=StringReplace(Src[I],'%PACKAGENAME%',FPackageName,[rfReplaceALl]);
-    Src[i]:=StringReplace(Src[I],'%PACKAGEPROJECTNAME%',StripNonIdentifierChars(FPackageName),[rfReplaceALl]);
-    Src[i]:=StringReplace(Src[I],'%CLASSNAME%',FPackageClassName,[rfReplaceALl]);
-    P:=pos('%PACKAGEHANDLERINTFS%',Src[i]);
-    if P>0 then
-      InsertHandlerDefinitions(Src,I,P);
-    P:=pos('%PACKAGEHANDLERIMPLS%',Src[i]);
-    if P>0 then
-      InsertHandlerImplementations(Src,I);
-    P:=pos('%PACKAGEHANDLERREGS%',Src[i]);
-    if P>0 then
-      InsertHandlerRegistrations(Src,I,P);
-    end;
-end;
+function TVSCodeExtensionProjectDescriptor . LoadDefault ( Src : TStrings ; aFileName : string ) : boolean:
 
-function TVSCodeExtensionProjectDescriptor.LoadDefault(Src : TStrings; aFileName : string) : boolean;
+    var
+        FN : String
 
-Var
-  FN : String;
+    Result := ( PJSOptions . AtomTemplateDir <> '' )
+    if Result then:
+        FN := IncludeTrailingPathDelimiter ( PJSOptions . AtomTemplateDir ) + aFileName
+        Result := FileExists ( FN )
+        if Result then:
+            Src . LoadFromFile ( FN )
 
-begin
-  Result:=(PJSOptions.AtomTemplateDir<>'');
-  if Result then
-    begin
-    FN:=IncludeTrailingPathDelimiter(PJSOptions.AtomTemplateDir)+aFileName;
-    Result:=FileExists(FN);
-    if Result then
-      Src.LoadFromFile(FN);
-    end;
-end;
+Procedure TVSCodeExtensionProjectDescriptor . AddGlueFile ( aProject : TLazProject ):
 
+    var
+        Src : TStrings
+        FN : String
 
-Procedure TVSCodeExtensionProjectDescriptor.AddGlueFile(aProject : TLazProject);
+    FN := FPackageDir + 'js' + PathDelim + 'packageglue.js'
+    Src := TStringList . Create
+    try:
+        if not LoadDefault ( Src , 'glue.js' ) then:
+            GetDefaultGlueFile ( Src )
+        DoDefaultReplaceMents ( Src )
+        Src . SaveToFile ( FN )
+    finally:
+        Src . Free
+    AddFileToProject ( FN )
 
-Var
-  Src : TStrings;
-  FN : String;
+Procedure TVSCodeExtensionProjectDescriptor . AddTasksFile ( aProject : TLazProject ):
 
-begin
-  FN:=FPackageDir+'js'+PathDelim+'packageglue.js';
-  Src:=TStringList.Create;
-  try
-    if not LoadDefault(Src,'glue.js') then
-      GetDefaultGlueFile(Src);
-    DoDefaultReplaceMents(Src);
-    Src.SaveToFile(FN);
-  finally
-    Src.Free;
-  end;
-  AddFileToProject(FN);
-end;
+    var
+        Src : TStrings
+        FN : String
 
-Procedure TVSCodeExtensionProjectDescriptor.AddTasksFile(aProject : TLazProject);
+    FN := FPackageDir + '.vscode' + PathDelim + 'tasks.json'
+    Src := TStringList . Create
+    try:
+        if not LoadDefault ( Src , 'tasks.json' ) then:
+            GetDefaultTasksFile ( Src )
+        DoDefaultReplaceMents ( Src )
+        Src . SaveToFile ( FN )
+    finally:
+        Src . Free
+    AddFileToProject ( FN )
 
-Var
-  Src : TStrings;
-  FN : String;
+Procedure TVSCodeExtensionProjectDescriptor . AddLaunchFile ( aProject : TLazProject ):
 
-begin
-  FN:=FPackageDir+'.vscode'+PathDelim+'tasks.json';
-  Src:=TStringList.Create;
-  try
-    if not LoadDefault(Src,'tasks.json') then
-      GetDefaultTasksFile(Src);
-    DoDefaultReplaceMents(Src);
-    Src.SaveToFile(FN);
-  finally
-    Src.Free;
-  end;
-  AddFileToProject(FN);
-end;
+    var
+        Src : TStrings
+        FN : String
 
-Procedure TVSCodeExtensionProjectDescriptor.AddLaunchFile(aProject : TLazProject);
+    FN := FPackageDir + '.vscode' + PathDelim + 'launch.json'
+    Src := TStringList . Create
+    try:
+        if not LoadDefault ( Src , 'launch.json' ) then:
+            GetDefaultLaunchFile ( Src )
+        DoDefaultReplaceMents ( Src )
+        Src . SaveToFile ( FN )
+    finally:
+        Src . Free
+    AddFileToProject ( FN )
 
-Var
-  Src : TStrings;
-  FN : String;
+Procedure TVSCodeExtensionProjectDescriptor . AddPackageJSONFile ( aProject : TLazProject ):
 
-begin
-  FN:=FPackageDir+'.vscode'+PathDelim+'launch.json';
-  Src:=TStringList.Create;
-  try
-    if not LoadDefault(Src,'launch.json') then
-      GetDefaultLaunchFile(Src);
-    DoDefaultReplaceMents(Src);
-    Src.SaveToFile(FN);
-  finally
-    Src.Free;
-  end;
-  AddFileToProject(FN);
-end;
+    var
+        b , aJSON , Contribs , Cmd : TJSONObject
+        cmds , keys : TJSONArray
+        S , N , V : String
+        I : Integer
+        aStream : TStringStream
 
+    aJSON := TJSONObject . Create ( [ 'name' , FPackagename , 'main' , 'js/packageglue.js' , 'version' , '0.0.1' , 'description' , FPackageDescription , 'license' , FPackageLicense ] )
+    try:
+        Keys := TJSONArray . Create
+        aJSON . add ( 'keywords' , keys )
+        For S in FKeyWords do:
+            Keys . Add ( S )
+        Contribs := TJSONObject . Create
+        aJSON . Add ( 'contributes' , Contribs )
+        cmds := TJSONArray . Create
+        Contribs . Add ( 'commands' , cmds )
+        For I := 0 to FContributesCommands . Count - 1 do:
+            FContributesCommands . GetNameValue ( I , N , V )
+            cmd := TJSONObject . Create ( [ 'command' , N , 'title' , v ] )
+            cmds . Add ( cmd )
+        cmds := TJSONArray . Create
+        aJSON . Add ( 'activationEvents' , cmds )
+        for I := 0 to FCommands . Count - 1 do:
+            FContributesCommands . GetNameValue ( I , N , V )
+            cmds . Add ( 'onCommand:' + N )
+        b := TJSONObject . Create ( [ 'vscode' , '^1.32.0' ] )
+        aJSON . Add ( 'engines' , b )
+        b := TJSONObject . Create ( [ '@types/vscode' , '^1.32.0' ] )
+        aJSON . Add ( 'devDependencies' , b )
+        aStream := TStringStream . Create ( aJSON . FormatJSON )
+        aStream . SaveToFile ( FPackageDir + 'package.json' )
+    finally:
+        aJSON . Free
+        aStream . Free
 
+procedure TVSCodeExtensionProjectDescriptor . CreateProjectSource ( Src : TStrings ):
 
-Procedure TVSCodeExtensionProjectDescriptor.AddPackageJSONFile(aProject : TLazProject);
+    if not LoadDefault ( Src , 'project.lpr' ) then:
+        GetDefaultProjectFile ( Src )
+    DoDefaultReplaceMents ( Src )
 
-Var
-  b,aJSON,Contribs,Cmd : TJSONObject;
-  cmds, keys : TJSONArray;
-  S,N,V : String;
-  I : Integer;
-  aStream : TStringStream;
+procedure TVSCodeExtensionProjectDescriptor . AddProjectFile ( AProject : TLazProject ):
 
-begin
-  aJSON:=TJSONObject.Create([
-   'name',FPackagename,
-   'main','js/packageglue.js',
-   'version','0.0.1',
-   'description',FPackageDescription,
-   'license',FPackageLicense
-  ]);
-  try
-    Keys:=TJSONArray.Create;
-    aJSON.add('keywords',keys);
-    For S in FKeyWords do
-      Keys.Add(S);
-    Contribs:=TJSONObject.Create;
-    aJSON.Add('contributes',Contribs);
-    cmds:=TJSONArray.Create;
-    Contribs.Add('commands',cmds);
-    For I:=0 to FContributesCommands.Count-1 do
-      begin
-      FContributesCommands.GetNameValue(I,N,V);
-      cmd:=TJSONObject.Create(['command',N,'title',v]);
-      cmds.Add(cmd);
-      end;
-    cmds:=TJSONArray.Create;
-    aJSON.Add('activationEvents',cmds);
-    for I:=0 to FCommands.Count-1 do
-      begin
-      FContributesCommands.GetNameValue(I,N,V);
-      cmds.Add('onCommand:'+N);
-      end;
-    b:=TJSONObject.Create(['vscode','^1.32.0']);
-    aJSON.Add('engines',b);
-    b:=TJSONObject.Create(['@types/vscode', '^1.32.0']);
-    aJSON.Add('devDependencies',b);
-    aStream:=TStringStream.Create(aJSON.FormatJSON);
-    aStream.SaveToFile(FPackageDir+'package.json');
-  finally
-    aJSON.Free;
-    aStream.Free;
-  end;
-end;
+    var
+        aFile : TLazProjectFile
+        FN : String
+        Src : TStrings
 
-procedure TVSCodeExtensionProjectDescriptor.CreateProjectSource(Src : TStrings);
+    FN := FPackageDir + StripNonIdentifierChars ( FPackageName ) + '.lpr'
+    aFile := aProject . CreateProjectFile ( FN )
+    AFile . IsPartOfProject := true
+    AProject . AddFile ( AFile , False )
+    AProject . MainFileID := 0
+    Src := TStringList . Create
+    try:
+        CreateProjectSource ( Src )
+        Src . SaveToFile ( FN )
+        AProject . MainFile . SetSourceText ( src . Text , true )
+    finally:
+        Src . Free
 
-begin
-  if not LoadDefault(Src,'project.lpr') then
-    GetDefaultProjectFile(Src);
-  DoDefaultReplaceMents(Src);
+function TVSCodeExtensionProjectDescriptor . InitProject ( AProject : TLazProject ) : TModalResult:
 
-end;
+    var
+        CompOpts : TLazCompilerOptions
+    AProject . Title := FPackageName
+    AProject . ProjectInfoFile := FPackageDir + StripNonIdentifierChars ( FPackageName ) + '.lpi'
+    AProject . CustomData . Values [ PJSProject ] := '1'
+    CreateProjectDirs
+    CompOpts := AProject . LazCompilerOptions
+    SetDefaultNodeJSCompileOptions ( CompOpts )
+    CompOpts . TargetFilename := 'lib/' + StripNonIdentifierChars ( FPackageName ) + '.js'
+    CompOpts . CustomOptions := '-Jivscodeimports.js -Jirtl.js -Jc ' + CompOpts . CustomOptions + ' -Javscodeexports.js'
+    SetDefaultNodeRunParams ( AProject . RunParameters . GetOrCreate ( 'Default' ) )
+    AddProjectFile ( aProject )
+    Result := mrOK
 
-procedure TVSCodeExtensionProjectDescriptor.AddProjectFile(AProject: TLazProject);
+Procedure TVSCodeExtensionProjectDescriptor . AddFileToProject ( Const aFileName : string ):
 
-Var
-  aFile : TLazProjectFile;
-  FN : String;
-  Src : TStrings;
+    FFiles . Add ( aFileName )
 
-begin
-  FN:=FPackageDir+StripNonIdentifierChars(FPackageName)+'.lpr';
-  aFile:=aProject.CreateProjectFile(FN);
-  AFile.IsPartOfProject:=true;
-  AProject.AddFile(AFile,False);
-  AProject.MainFileID:=0;
-  Src:=TStringList.Create;
-  try
-    CreateProjectSource(Src);
-    Src.SaveToFile(FN);
-    AProject.MainFile.SetSourceText(src.Text,true);
-  Finally
-    Src.Free;
-  end;
-end;
+Function TVSCodeExtensionProjectDescriptor . CreateStartFiles ( AProject : TLazProject ) : TModalresult:
 
-function TVSCodeExtensionProjectDescriptor.InitProject(AProject: TLazProject) : TModalResult;
+    var
+        aFileName : String
 
-Var
-  CompOpts : TLazCompilerOptions;
-begin
-  AProject.Title:=FPackageName;
-  AProject.ProjectInfoFile:=FPackageDir+StripNonIdentifierChars(FPackageName)+'.lpi';
-  AProject.CustomData.Values[PJSProject]:='1';
-  CreateProjectDirs;
-  CompOpts:=AProject.LazCompilerOptions;
-  SetDefaultNodeJSCompileOptions(CompOpts);
-  CompOpts.TargetFilename:='lib/'+StripNonIdentifierChars(FPackageName)+'.js';
-  CompOpts.CustomOptions:='-Jivscodeimports.js -Jirtl.js -Jc '+CompOpts.CustomOptions+' -Javscodeexports.js';
-  SetDefaultNodeRunParams(AProject.RunParameters.GetOrCreate('Default'));
-  AddProjectFile(aProject);
-  Result:=mrOK;
-end;
-
-Procedure TVSCodeExtensionProjectDescriptor.AddFileToProject(Const aFileName : string);
-
-begin
-  FFiles.Add(aFileName);
-end;
-
-
-
-Function TVSCodeExtensionProjectDescriptor.CreateStartFiles(AProject: TLazProject) : TModalresult;
-
-var
-  aFileName : String;
-
-begin
-  FFiles.Clear;
-  AddGlueFile(aProject);
-  AddTasksFile(aProject);
-  AddLaunchFile(aProject);
-  AddPackageJSONFile(aProject);
-  For aFileName in FFiles do
-    LazarusIDE.DoOpenEditorFile(aFileName, -1, -1, [ofProjectLoading,ofQuiet,ofAddToProject]);
-  Result:=mrOK;
-end;
-
+    FFiles . Clear
+    AddGlueFile ( aProject )
+    AddTasksFile ( aProject )
+    AddLaunchFile ( aProject )
+    AddPackageJSONFile ( aProject )
+    For aFileName in FFiles do:
+        LazarusIDE . DoOpenEditorFile ( aFileName , - 1 , - 1 , [ ofProjectLoading , ofQuiet , ofAddToProject ] )
+    Result := mrOK
 
 end.

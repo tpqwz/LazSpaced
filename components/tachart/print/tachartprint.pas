@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit TAChartPrint;
+unit TAChartPrint
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  TAPrint, LazarusPackageIntf;
+uses TAPrint , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('TAChartPrint', @Register);
+RegisterPackage ( 'TAChartPrint' , @ Register )
 end.

@@ -34,96 +34,37 @@
 // 07.06.2006-Milano: porting
 //
 { expat.pas }
-unit
- expat ;
+unit expat
 
-INTERFACE
+interface
 
-uses
- expat_basics ,
- xmltok ,
- xmlrole ;
+uses expat_basics , xmltok , xmlrole
 
 {$I expat_mode.inc }
 
 { TYPES DEFINITION }
 type
-{$I expat_external.inc }
+    {$I expat_external.inc }
 
- XML_Parser = ^XML_ParserStruct;
+    XML_Parser = ^ XML_ParserStruct
 
- XML_Bool = int8u;
+    XML_Bool = int8u
 
-{ The XML_Status enum gives the possible return values for several API functions. }
- XML_Status = (XML_STATUS_ERROR ,XML_STATUS_OK ,XML_STATUS_SUSPENDED );
+    { The XML_Status enum gives the possible return values for several API functions. }
+    XML_Status = ( XML_STATUS_ERROR , XML_STATUS_OK , XML_STATUS_SUSPENDED )
 
- XML_Error = (
-  XML_ERROR_NONE ,
-  XML_ERROR_NO_MEMORY ,
-  XML_ERROR_SYNTAX ,
-  XML_ERROR_NO_ELEMENTS ,
-  XML_ERROR_INVALID_TOKEN ,
-  XML_ERROR_UNCLOSED_TOKEN ,
-  XML_ERROR_PARTIAL_CHAR ,
-  XML_ERROR_TAG_MISMATCH ,
-  XML_ERROR_DUPLICATE_ATTRIBUTE ,
-  XML_ERROR_JUNK_AFTER_DOC_ELEMENT ,
-  XML_ERROR_PARAM_ENTITY_REF ,
-  XML_ERROR_UNDEFINED_ENTITY ,
-  XML_ERROR_RECURSIVE_ENTITY_REF ,
-  XML_ERROR_ASYNC_ENTITY ,
-  XML_ERROR_BAD_CHAR_REF ,
-  XML_ERROR_BINARY_ENTITY_REF ,
-  XML_ERROR_ATTRIBUTE_EXTERNAL_ENTITY_REF ,
-  XML_ERROR_MISPLACED_XML_PI ,
-  XML_ERROR_UNKNOWN_ENCODING ,
-  XML_ERROR_INCORRECT_ENCODING ,
-  XML_ERROR_UNCLOSED_CDATA_SECTION ,
-  XML_ERROR_EXTERNAL_ENTITY_HANDLING ,
-  XML_ERROR_NOT_STANDALONE ,
-  XML_ERROR_UNEXPECTED_STATE ,
-  XML_ERROR_ENTITY_DECLARED_IN_PE ,
-  XML_ERROR_FEATURE_REQUIRES_XML_DTD ,
-  XML_ERROR_CANT_CHANGE_FEATURE_ONCE_PARSING ,
-  { Added in 1.95.7. }
-  XML_ERROR_UNBOUND_PREFIX ,
-  { Added in 1.95.8. }
-  XML_ERROR_UNDECLARING_PREFIX ,
-  XML_ERROR_INCOMPLETE_PE ,
-  XML_ERROR_XML_DECL ,
-  XML_ERROR_TEXT_DECL ,
-  XML_ERROR_PUBLICID ,
-  XML_ERROR_SUSPENDED ,
-  XML_ERROR_NOT_SUSPENDED ,
-  XML_ERROR_ABORTED ,
-  XML_ERROR_FINISHED ,
-  XML_ERROR_SUSPEND_PE ,
-  { Added in 2.0. }
-  XML_ERROR_RESERVED_PREFIX_XML ,
-  XML_ERROR_RESERVED_PREFIX_XMLNS ,
-  XML_ERROR_RESERVED_NAMESPACE_URI );
+    { Added in 1.95.7. }
+    { Added in 1.95.8. }
+    { Added in 2.0. }
+    XML_Error = ( XML_ERROR_NONE , XML_ERROR_NO_MEMORY , XML_ERROR_SYNTAX , XML_ERROR_NO_ELEMENTS , XML_ERROR_INVALID_TOKEN , XML_ERROR_UNCLOSED_TOKEN , XML_ERROR_PARTIAL_CHAR , XML_ERROR_TAG_MISMATCH , XML_ERROR_DUPLICATE_ATTRIBUTE , XML_ERROR_JUNK_AFTER_DOC_ELEMENT , XML_ERROR_PARAM_ENTITY_REF , XML_ERROR_UNDEFINED_ENTITY , XML_ERROR_RECURSIVE_ENTITY_REF , XML_ERROR_ASYNC_ENTITY , XML_ERROR_BAD_CHAR_REF , XML_ERROR_BINARY_ENTITY_REF , XML_ERROR_ATTRIBUTE_EXTERNAL_ENTITY_REF , XML_ERROR_MISPLACED_XML_PI , XML_ERROR_UNKNOWN_ENCODING , XML_ERROR_INCORRECT_ENCODING , XML_ERROR_UNCLOSED_CDATA_SECTION , XML_ERROR_EXTERNAL_ENTITY_HANDLING , XML_ERROR_NOT_STANDALONE , XML_ERROR_UNEXPECTED_STATE , XML_ERROR_ENTITY_DECLARED_IN_PE , XML_ERROR_FEATURE_REQUIRES_XML_DTD , XML_ERROR_CANT_CHANGE_FEATURE_ONCE_PARSING , XML_ERROR_UNBOUND_PREFIX , XML_ERROR_UNDECLARING_PREFIX , XML_ERROR_INCOMPLETE_PE , XML_ERROR_XML_DECL , XML_ERROR_TEXT_DECL , XML_ERROR_PUBLICID , XML_ERROR_SUSPENDED , XML_ERROR_NOT_SUSPENDED , XML_ERROR_ABORTED , XML_ERROR_FINISHED , XML_ERROR_SUSPEND_PE , XML_ERROR_RESERVED_PREFIX_XML , XML_ERROR_RESERVED_PREFIX_XMLNS , XML_ERROR_RESERVED_NAMESPACE_URI )
 
- XML_Content_Type = (
-  ___SKIP_ZERO____  ,
-  XML_CTYPE_EMPTY ,
-  XML_CTYPE_ANY ,
-  XML_CTYPE_MIXED ,
-  XML_CTYPE_NAME ,
-  XML_CTYPE_CHOICE ,
-  XML_CTYPE_SEQ );
+    XML_Content_Type = ( ___SKIP_ZERO____ , XML_CTYPE_EMPTY , XML_CTYPE_ANY , XML_CTYPE_MIXED , XML_CTYPE_NAME , XML_CTYPE_CHOICE , XML_CTYPE_SEQ )
 
- XML_Content_Quant = (
-  XML_CQUANT_NONE ,
-  XML_CQUANT_OPT ,
-  XML_CQUANT_REP ,
-  XML_CQUANT_PLUS );
+    XML_Content_Quant = ( XML_CQUANT_NONE , XML_CQUANT_OPT , XML_CQUANT_REP , XML_CQUANT_PLUS )
 
- XML_ParamEntityParsing = (
-  XML_PARAM_ENTITY_PARSING_NEVER ,
-  XML_PARAM_ENTITY_PARSING_UNLESS_STANDALONE ,
-  XML_PARAM_ENTITY_PARSING_ALWAYS );
-    
-{ If type == XML_CTYPE_EMPTY or XML_CTYPE_ANY, then quant will be
+    XML_ParamEntityParsing = ( XML_PARAM_ENTITY_PARSING_NEVER , XML_PARAM_ENTITY_PARSING_UNLESS_STANDALONE , XML_PARAM_ENTITY_PARSING_ALWAYS )
+
+    { If type == XML_CTYPE_EMPTY or XML_CTYPE_ANY, then quant will be
   XML_CQUANT_NONE, and the other fields will be zero or NULL.
   If type == XML_CTYPE_MIXED, then quant will be NONE or REP and
   numchildren will contain number of elements that may be mixed in
@@ -139,47 +80,42 @@ type
   of XML_Content cells.
 
   The EMPTY, ANY, and MIXED types will only occur at top level. }
- XML_Content_ptr = ^XML_Content;
+    XML_Content_ptr = ^ XML_Content
 
- XML_cp = record
-   type_ : XML_Content_Type;
-   quant : XML_Content_Quant;
-   name  : XML_Char_ptr;
+    XML_cp = record:
+        type_ : XML_Content_Type
+        quant : XML_Content_Quant
+        name : XML_Char_ptr
 
-   numchildren : unsigned;
-   children    : XML_Content_ptr;
+        numchildren : unsigned
+        children : XML_Content_ptr
 
-  end;
+    XML_Content = XML_cp
 
- XML_Content = XML_cp;
-
-{ This is called for an element declaration. See above for
+    { This is called for an element declaration. See above for
   description of the model argument. It's the caller's responsibility
   to free model when finished with it. }
- XML_ElementDeclHandler = procedure(userData : pointer; name : XML_Char_ptr; model : XML_Content_ptr );
+    XML_ElementDeclHandler = procedure ( userData : pointer ; name : XML_Char_ptr ; model : XML_Content_ptr )
 
-{ The Attlist declaration handler is called for *each* attribute. So
+    { The Attlist declaration handler is called for *each* attribute. So
   a single Attlist declaration with multiple attributes declared will
   generate multiple calls to this handler. The "default" parameter
   may be NULL in the case of the "#IMPLIED" or "#REQUIRED"
   keyword. The "isrequired" parameter will be true and the default
   value will be NULL in the case of "#REQUIRED". If "isrequired" is
   true and default is non-NULL, then this is a "#FIXED" default. }
- XML_AttlistDeclHandler = procedure(
-                           userData : pointer;
-                           elname ,attname ,att_type ,dflt : XML_Char_ptr;
-                           isrequired : int );
+    XML_AttlistDeclHandler = procedure ( userData : pointer ; elname , attname , att_type , dflt : XML_Char_ptr ; isrequired : int )
 
-{ The XML declaration handler is called for *both* XML declarations
+    { The XML declaration handler is called for *both* XML declarations
   and text declarations. The way to distinguish is that the version
   parameter will be NULL for text declarations. The encoding
   parameter may be NULL for XML declarations. The standalone
   parameter will be -1, 0, or 1 indicating respectively that there
   was no standalone parameter in the declaration, that it was given
   as no, or that it was given as yes. }
- XML_XmlDeclHandler = procedure(userData : pointer; version ,encoding : XML_Char_ptr; standalone : int );
+    XML_XmlDeclHandler = procedure ( userData : pointer ; version , encoding : XML_Char_ptr ; standalone : int )
 
-{ This is called for entity declarations. The is_parameter_entity
+    { This is called for entity declarations. The is_parameter_entity
   argument will be non-zero if the entity is a parameter entity, zero
   otherwise.
 
@@ -196,33 +132,26 @@ type
 
   Note that is_parameter_entity can't be changed to XML_Bool, since
   that would break binary compatibility. }
- XML_EntityDeclHandler = procedure(
-                          userData : pointer;
-                          entityName : XML_Char_ptr;
-                          is_parameter_entity : int;
-                          value : XML_Char_ptr;
-                          value_length : int;
-                          base ,systemId ,publicId ,notationName : XML_Char_ptr );
+    XML_EntityDeclHandler = procedure ( userData : pointer ; entityName : XML_Char_ptr ; is_parameter_entity : int ; value : XML_Char_ptr ; value_length : int ; base , systemId , publicId , notationName : XML_Char_ptr )
 
-{ atts is array of name/value pairs, terminated by 0;
+    { atts is array of name/value pairs, terminated by 0;
   names and values are 0 terminated. }
- XML_StartElementHandler = procedure(userData : pointer; name : XML_Char_ptr; atts : XML_Char_ptr_ptr );
- XML_EndElementHandler   = procedure(userData : pointer; name : XML_Char_ptr );
+    XML_StartElementHandler = procedure ( userData : pointer ; name : XML_Char_ptr ; atts : XML_Char_ptr_ptr )
+    XML_EndElementHandler = procedure ( userData : pointer ; name : XML_Char_ptr )
 
-{ s is not 0 terminated. }
- XML_CharacterDataHandler = procedure(userData : pointer; s : XML_Char_ptr; len : int );
+    { s is not 0 terminated. }
+    XML_CharacterDataHandler = procedure ( userData : pointer ; s : XML_Char_ptr ; len : int )
 
-{ target and data are 0 terminated }
- XML_ProcessingInstructionHandler = procedure(userData : pointer; target ,data : XML_Char_ptr );
+    { target and data are 0 terminated }
+    XML_ProcessingInstructionHandler = procedure ( userData : pointer ; target , data : XML_Char_ptr )
 
-{ data is 0 terminated }
- XML_CommentHandler = procedure(userData : pointer; data : XML_Char_ptr );
+    { data is 0 terminated }
+    XML_CommentHandler = procedure ( userData : pointer ; data : XML_Char_ptr )
 
- XML_StartCdataSectionHandler = procedure(userData : pointer );
- XML_EndCdataSectionHandler   = procedure(userData : pointer );
+    XML_StartCdataSectionHandler = procedure ( userData : pointer )
+    XML_EndCdataSectionHandler = procedure ( userData : pointer )
 
-
-{ This is called for any characters in the XML document for which
+    { This is called for any characters in the XML document for which
   there is no applicable handler.  This includes both characters that
   are part of markup which is of a kind that is not reported
   (comments, markup declarations), or characters that are part of a
@@ -234,21 +163,18 @@ type
   guarantees about how characters are divided between calls to the
   default handler: for example, a comment might be split between
   multiple calls. }
- XML_DefaultHandler = procedure(userData : pointer; s : XML_Char_ptr; len : int );
+    XML_DefaultHandler = procedure ( userData : pointer ; s : XML_Char_ptr ; len : int )
 
-{ This is called for the start of the DOCTYPE declaration, before
+    { This is called for the start of the DOCTYPE declaration, before
   any DTD or internal subset is parsed. }
- XML_StartDoctypeDeclHandler = procedure(
-                                userData : pointer;
-                                doctypeName ,sysid ,pubid : XML_Char_ptr;
-                                has_internal_subset : int );
+    XML_StartDoctypeDeclHandler = procedure ( userData : pointer ; doctypeName , sysid , pubid : XML_Char_ptr ; has_internal_subset : int )
 
-{ This is called for the start of the DOCTYPE declaration when the
+    { This is called for the start of the DOCTYPE declaration when the
   closing > is encountered, but after processing any external
   subset. }
- XML_EndDoctypeDeclHandler = procedure(userData : pointer );
+    XML_EndDoctypeDeclHandler = procedure ( userData : pointer )
 
-{ OBSOLETE -- OBSOLETE -- OBSOLETE
+    { OBSOLETE -- OBSOLETE -- OBSOLETE
   This handler has been superceded by the EntityDeclHandler above.
   It is provided here for backward compatibility.
 
@@ -256,26 +182,22 @@ type
   The base argument is whatever was set by XML_SetBase. The
   entityName, systemId and notationName arguments will never be
   NULL. The other arguments may be. }
- XML_UnparsedEntityDeclHandler = procedure(
-                                  userData : pointer;
-                                  entityName ,base ,systemId ,publicId ,notationName : XML_Char_ptr );
+    XML_UnparsedEntityDeclHandler = procedure ( userData : pointer ; entityName , base , systemId , publicId , notationName : XML_Char_ptr )
 
-{ This is called for a declaration of notation.  The base argument is
+    { This is called for a declaration of notation.  The base argument is
   whatever was set by XML_SetBase. The notationName will never be
   NULL.  The other arguments can be. }
- XML_NotationDeclHandler = procedure(
-                            userData : pointer;
-                            notationName ,base ,systemId ,publicId : XML_Char_ptr );
+    XML_NotationDeclHandler = procedure ( userData : pointer ; notationName , base , systemId , publicId : XML_Char_ptr )
 
-{ When namespace processing is enabled, these are called once for
+    { When namespace processing is enabled, these are called once for
   each namespace declaration. The call to the start and end element
   handlers occur between the calls to the start and end namespace
   declaration handlers. For an xmlns attribute, prefix will be
   NULL.  For an xmlns="" attribute, uri will be NULL. }
- XML_StartNamespaceDeclHandler = procedure(userData : pointer; prefix ,uri : XML_Char_ptr );
- XML_EndNamespaceDeclHandler   = procedure(userData : pointer; prefix : XML_Char_ptr );
+    XML_StartNamespaceDeclHandler = procedure ( userData : pointer ; prefix , uri : XML_Char_ptr )
+    XML_EndNamespaceDeclHandler = procedure ( userData : pointer ; prefix : XML_Char_ptr )
 
-{ This is called if the document is not standalone, that is, it has an
+    { This is called if the document is not standalone, that is, it has an
   external subset or a reference to a parameter entity, but does not
   have standalone="yes". If this handler returns XML_STATUS_ERROR,
   then processing will not continue, and the parser will return a
@@ -283,9 +205,9 @@ type
   If parameter entity parsing is enabled, then in addition to the
   conditions above this handler will only be called if the referenced
   entity was actually read. }
- XML_NotStandaloneHandler = function(userData : pointer ) : int;
+    XML_NotStandaloneHandler = function ( userData : pointer ) : int
 
-{ This is called for a reference to an external parsed general
+    { This is called for a reference to an external parsed general
   entity.  The referenced entity is not automatically parsed.  The
   application can parse it immediately or later using
   XML_ExternalEntityParserCreate.
@@ -318,11 +240,9 @@ type
 
   Note that unlike other handlers the first argument is the parser,
   not userData. }
- XML_ExternalEntityRefHandler = function(
-                                 parser : XML_Parser;
-                                 context ,base ,systemId ,publicId : XML_Char_ptr ) : int;
+    XML_ExternalEntityRefHandler = function ( parser : XML_Parser ; context , base , systemId , publicId : XML_Char_ptr ) : int
 
-{ This is called in two situations:
+    { This is called in two situations:
   1) An entity reference is encountered for which no declaration
      has been read *and* this is not an error.
   2) An internal entity reference is read, but not expanded, because
@@ -331,9 +251,9 @@ type
         entities in attribute values cannot be reported, because
         the event would be out of sync with the reporting of the
         declarations or attribute values }
- XML_SkippedEntityHandler = procedure(userData : pointer; entityName : XML_Char_ptr; is_parameter_entity : int );
+    XML_SkippedEntityHandler = procedure ( userData : pointer ; entityName : XML_Char_ptr ; is_parameter_entity : int )
 
-(* This structure is filled in by the XML_UnknownEncodingHandler to
+    (* This structure is filled in by the XML_UnknownEncodingHandler to
   provide information to the parser about encodings that are unknown
   to the parser.
 
@@ -384,17 +304,15 @@ type
 
   4. No Unicode character may be encoded by more than one distinct
      sequence of bytes. *)
- XML_Encoding_ptr = ^XML_Encoding;
- XML_Encoding = record
-   map  : array[0..255 ] of int;
-   data : pointer;
+    XML_Encoding_ptr = ^ XML_Encoding
+    XML_Encoding = record:
+        map : array [ 0 .. 255 ] of int
+        data : pointer
 
-   convert : function (data : pointer; s : char_ptr ) : int;
-   release : procedure(data : pointer );
+        convert : function ( data : pointer ; s : char_ptr ) : int
+        release : procedure ( data : pointer )
 
-  end;
-
-{ This is called for an encoding that is unknown to the parser.
+    { This is called for an encoding that is unknown to the parser.
 
   The encodingHandlerData argument is that which was passed as the
   second argument to XML_SetUnknownEncodingHandler.
@@ -408,136 +326,98 @@ type
 
   If info does not describe a suitable encoding, then the parser will
   return an XML_UNKNOWN_ENCODING error. }
- XML_UnknownEncodingHandler = function(
-                               encodingHandlerData : pointer;
-                               name : XML_Char_ptr;
-                               info : XML_Encoding_ptr ) : int;
+    XML_UnknownEncodingHandler = function ( encodingHandlerData : pointer ; name : XML_Char_ptr ; info : XML_Encoding_ptr ) : int
 
+    XML_Memory_Handling_Suite_ptr = ^ XML_Memory_Handling_Suite
+    XML_Memory_Handling_Suite = record:
+        malloc_fcn : function ( var ptr : pointer ; sz : integer ) : boolean
+        realloc_fcn : function ( var ptr : pointer ; old , sz : integer ) : boolean
+        free_fcn : function ( var ptr : pointer ; sz : integer ) : boolean
 
- XML_Memory_Handling_Suite_ptr = ^XML_Memory_Handling_Suite;
- XML_Memory_Handling_Suite = record
-   malloc_fcn  : function(var ptr : pointer; sz : integer ) : boolean;
-   realloc_fcn : function(var ptr : pointer; old ,sz : integer ) : boolean;
-   free_fcn    : function(var ptr : pointer; sz : integer ) : boolean;
+    KEY = XML_Char_ptr
 
-  end;
+    NAMED_ptr_ptr = ^ NAMED_ptr
+    NAMED_ptr = ^ NAMED
+    NAMED = record:
+        name : KEY
+        alloc : int
 
- KEY = XML_Char_ptr;
+    HASH_TABLE_ptr = ^ HASH_TABLE
+    HASH_TABLE = record:
+        v : NAMED_ptr_ptr
+        a : int
 
- NAMED_ptr_ptr = ^NAMED_ptr;
- NAMED_ptr = ^NAMED;
- NAMED = record
-   name  : KEY;
-   alloc : int;
+        power : int8u
+        size , used : size_t
+        mem : XML_Memory_Handling_Suite_ptr
 
-  end;
+    ENTITY_ptr = ^ ENTITY
+    ENTITY = record:
+        name : XML_Char_ptr
+        alloc : int
 
- HASH_TABLE_ptr = ^HASH_TABLE;
- HASH_TABLE = record
-   v : NAMED_ptr_ptr;
-   a : int;
+        textPtr : XML_Char_ptr
+        { length in XML_Chars }
+        textLen , processed : int
+        { # of processed bytes - when suspended }
+        systemId , base , publicId , notation : XML_Char_ptr
 
-   power : int8u;
-   size  ,
-   used  : size_t;
-   mem   : XML_Memory_Handling_Suite_ptr;
+        open , is_param , is_internal : XML_Bool
+        { true if declared in internal subset outside PE }
 
-  end;
+    OPEN_INTERNAL_ENTITY_ptr = ^ OPEN_INTERNAL_ENTITY
+    OPEN_INTERNAL_ENTITY = record:
+        internalEventPtr , internalEventEndPtr : char_ptr
 
- ENTITY_ptr = ^ENTITY;
- ENTITY = record
-   name  : XML_Char_ptr;
-   alloc : int;
+        next : OPEN_INTERNAL_ENTITY_ptr
+        entity : ENTITY_ptr
 
-   textPtr   : XML_Char_ptr;
-   textLen   ,                { length in XML_Chars }
-   processed : int;           { # of processed bytes - when suspended }
-   systemId  ,
-   base      ,
-   publicId  ,
-   notation  : XML_Char_ptr;
+        startTagLevel : int
+        betweenDecl : XML_Bool
+        { WFC: PE Between Declarations }
 
-   open        ,
-   is_param    ,
-   is_internal : XML_Bool;    { true if declared in internal subset outside PE }
+    CONTENT_SCAFFOLD_ptr = ^ CONTENT_SCAFFOLD
+    CONTENT_SCAFFOLD = record:
+        type_ : XML_Content_Type
+        quant : XML_Content_Quant
+        name : XML_Char_ptr
 
-  end;
+        firstchild , lastchild , childcnt , nextsib : int
 
- OPEN_INTERNAL_ENTITY_ptr = ^OPEN_INTERNAL_ENTITY;
- OPEN_INTERNAL_ENTITY = record
-   internalEventPtr    ,
-   internalEventEndPtr : char_ptr;
+    PREFIX_ptr = ^ PREFIX
 
-   next   : OPEN_INTERNAL_ENTITY_ptr;
-   entity : ENTITY_ptr;
+    ATTRIBUTE_ID_ptr = ^ ATTRIBUTE_ID
+    ATTRIBUTE_ID = record:
+        name : XML_Char_ptr
+        alloc : int
+        prefix : PREFIX_ptr
 
-   startTagLevel : int;
-   betweenDecl   : XML_Bool; { WFC: PE Between Declarations }
+        maybeTokenized , xmlns : XML_Bool
 
-  end;
+    DEFAULT_ATTRIBUTE_ptr = ^ DEFAULT_ATTRIBUTE
+    DEFAULT_ATTRIBUTE = record:
+        id : ATTRIBUTE_ID_ptr
 
- CONTENT_SCAFFOLD_ptr = ^CONTENT_SCAFFOLD;
- CONTENT_SCAFFOLD = record
-   type_ : XML_Content_Type;
-   quant : XML_Content_Quant;
-   name  : XML_Char_ptr;
+        isCdata : XML_Bool
+        value : XML_Char_ptr
 
-   firstchild ,
-   lastchild  ,
-   childcnt   ,
-   nextsib    : int;
+    ELEMENT_TYPE_ptr = ^ ELEMENT_TYPE
+    ELEMENT_TYPE = record:
+        name : XML_Char_ptr
+        alloc : int
+        prefix : PREFIX_ptr
+        idAtt : ATTRIBUTE_ID_ptr
 
-  end;
+        nDefaultAtts , allocDefaultAtts , defaultAttsAlloc : int
 
- PREFIX_ptr = ^PREFIX;
+        defaultAtts : DEFAULT_ATTRIBUTE_ptr
 
- ATTRIBUTE_ID_ptr = ^ATTRIBUTE_ID;
- ATTRIBUTE_ID = record
-   name   : XML_Char_ptr;
-   alloc  : int;
-   prefix : PREFIX_ptr;
+    TAG_NAME_ptr = ^ TAG_NAME
+    TAG_NAME = record:
+        str , localPart , prefix : XML_Char_ptr
+        strLen , uriLen , prefixLen : int
 
-   maybeTokenized ,
-   xmlns          : XML_Bool;
-
-  end;
-
- DEFAULT_ATTRIBUTE_ptr = ^DEFAULT_ATTRIBUTE;
- DEFAULT_ATTRIBUTE = record
-   id : ATTRIBUTE_ID_ptr;
-
-   isCdata : XML_Bool;
-   value   : XML_Char_ptr;
-
-  end;
-
- ELEMENT_TYPE_ptr = ^ELEMENT_TYPE;
- ELEMENT_TYPE = record
-   name   : XML_Char_ptr;
-   alloc  : int;
-   prefix : PREFIX_ptr;
-   idAtt  : ATTRIBUTE_ID_ptr;
-
-   nDefaultAtts     ,
-   allocDefaultAtts ,
-   defaultAttsAlloc : int;
-
-   defaultAtts : DEFAULT_ATTRIBUTE_ptr;
-
-  end;
-
- TAG_NAME_ptr = ^TAG_NAME; 
- TAG_NAME = record
-   str       ,
-   localPart ,
-   prefix    : XML_Char_ptr;
-   strLen    ,
-   uriLen    ,
-   prefixLen : int;
-
-  end; 
-
-{ TAG represents an open element.
+    { TAG represents an open element.
   The name of the element is stored in both the document and API
   encodings.  The memory buffer 'buf' is a separately-allocated
   memory area which stores the name.  During the XML_Parse()/
@@ -549,281 +429,222 @@ type
 
   A parser re-uses these structures, maintaining a list of allocated
   TAG objects in a free list. }
- BINDING_ptr_ptr = ^BINDING_ptr;
- BINDING_ptr = ^BINDING;
+    BINDING_ptr_ptr = ^ BINDING_ptr
+    BINDING_ptr = ^ BINDING
 
- TAG_ptr = ^TAG;
- TAG = record
-   parent  : TAG_ptr;      { parent of this element }
-   rawName : char_ptr;     { tagName in the original encoding }
+    TAG_ptr = ^ TAG
+    TAG = record:
+        parent : TAG_ptr
+        { parent of this element }
+        rawName : char_ptr
+        { tagName in the original encoding }
 
-   rawNameLength : int;
+        rawNameLength : int
 
-   name : TAG_NAME;        { tagName in the API encoding }
+        name : TAG_NAME
+        { tagName in the API encoding }
 
-   buf    ,                { buffer for name components }
-   bufEnd : char_ptr;      { end of the buffer }
-   alloc  : int;
+        { buffer for name components }
+        buf , bufEnd : char_ptr
+        { end of the buffer }
+        alloc : int
 
-   bindings : BINDING_ptr;
+        bindings : BINDING_ptr
 
-  end;
+    BINDING = record:
+        prefix : PREFIX_ptr
 
- BINDING = record
-   prefix : PREFIX_ptr;
+        nextTagBinding , prevPrefixBinding : BINDING_ptr
 
-   nextTagBinding    ,
-   prevPrefixBinding : BINDING_ptr;
+        attId : ATTRIBUTE_ID_ptr
+        uri : XML_Char_ptr
 
-   attId : ATTRIBUTE_ID_ptr;
-   uri   : XML_Char_ptr;
+        uriLen , uriAlloc : int
 
-   uriLen   ,
-   uriAlloc : int;
+    PREFIX = record:
+        name : XML_Char_ptr
+        alloc : int
+        binding : BINDING_ptr
 
-  end;
+    NS_ATT_ptr = ^ NS_ATT
+    NS_ATT = record:
+        version , hash : int32u
+        uriName : XML_Char_ptr
 
- PREFIX = record
-   name    : XML_Char_ptr;
-   alloc   : int;
-   binding : BINDING_ptr;
+    BLOCK_ptr = ^ BLOCK
+    BLOCK = record:
+        next : BLOCK_ptr
+        size , alloc : int
 
-  end;
+        s : array [ 0 .. 0 ] of XML_Char
 
- NS_ATT_ptr = ^NS_ATT;
- NS_ATT = record
-   version ,
-   hash    : int32u;
-   uriName : XML_Char_ptr;
+    STRING_POOL_ptr = ^ STRING_POOL
+    STRING_POOL = record:
+        blocks , freeBlocks : BLOCK_ptr
 
-  end;
+        end_ , ptr , start : XML_Char_ptr
 
- BLOCK_ptr = ^BLOCK;
- BLOCK = record
-   next  : BLOCK_ptr;
-   size  ,
-   alloc : int;
+        mem : XML_Memory_Handling_Suite_ptr
 
-   s : array[0..0 ] of XML_Char;
+    DTD_ptr = ^ DTD
+    DTD = record:
+        generalEntities , elementTypes , attributeIds , prefixes : HASH_TABLE
 
-  end;
+        pool , entityValuePool : STRING_POOL
 
- STRING_POOL_ptr = ^STRING_POOL;
- STRING_POOL = record
-   blocks     ,
-   freeBlocks : BLOCK_ptr;
+        { false once a parameter entity reference has been skipped }
+        keepProcessing : XML_Bool
 
-   end_  ,
-   ptr   ,
-   start : XML_Char_ptr;
-
-   mem : XML_Memory_Handling_Suite_ptr;
-
-  end;
-
- DTD_ptr = ^DTD;
- DTD = record
-   generalEntities ,
-   elementTypes    ,
-   attributeIds    ,
-   prefixes        : HASH_TABLE;
-
-   pool            ,
-   entityValuePool : STRING_POOL;
-
-  { false once a parameter entity reference has been skipped }
-   keepProcessing : XML_Bool;
-
-  { true once an internal or external PE reference has been encountered;
+        { true once an internal or external PE reference has been encountered;
     this includes the reference to an external subset }
-   hasParamEntityRefs ,
-   standalone         : XML_Bool;
+        hasParamEntityRefs , standalone : XML_Bool
 
-  {$IFDEF XML_DTD }
-  { indicates if external PE has been read }
-   paramEntityRead : XML_Bool;
-   paramEntities   : HASH_TABLE;
+        {$IFDEF XML_DTD }
+        { indicates if external PE has been read }
+        paramEntityRead : XML_Bool ; paramEntities : HASH_TABLE
 
-  {$ENDIF }
+        {$ENDIF }
 
-   defaultPrefix : PREFIX;
+        defaultPrefix : PREFIX
 
-  { === scaffolding for building content model === }
-   in_eldecl : XML_Bool;
-   scaffold  : CONTENT_SCAFFOLD_ptr;
+        { === scaffolding for building content model === }
+        in_eldecl : XML_Bool
+        scaffold : CONTENT_SCAFFOLD_ptr
 
-   contentStringLen ,
-   scaffSize        ,
-   scaffCount       : unsigned;
+        contentStringLen , scaffSize , scaffCount : unsigned
 
-   scaffLevel : int;
-   scaffIndex : int_ptr;
-   scaffAlloc : int;
+        scaffLevel : int
+        scaffIndex : int_ptr
+        scaffAlloc : int
 
-  end;
+    XML_Parsing = ( XML_INITIALIZED , XML_PARSING_ , XML_FINISHED , XML_SUSPENDED )
 
- XML_Parsing = (
-  XML_INITIALIZED ,
-  XML_PARSING_    ,
-  XML_FINISHED    ,
-  XML_SUSPENDED   );
+    XML_ParsingStatus = record:
+        parsing : XML_Parsing
+        finalBuffer : XML_Bool
 
- XML_ParsingStatus = record
-   parsing     : XML_Parsing;
-   finalBuffer : XML_Bool;
+    Processor = function ( parser : XML_Parser ; start , end_ : char_ptr ; endPtr : char_ptr_ptr ) : XML_Error
 
-  end;
+    XML_ParserStruct = record:
+        m_userData , m_handlerArg : pointer
 
- Processor = function(parser : XML_Parser; start ,end_ : char_ptr; endPtr : char_ptr_ptr ) : XML_Error;
+        m_buffer : char_ptr
+        m_mem : XML_Memory_Handling_Suite
 
- XML_ParserStruct = record
-   m_userData   ,
-   m_handlerArg : pointer;
+        { first character to be parsed }
+        m_bufferPtr : char_ptr
 
-   m_buffer : char_ptr;
-   m_mem    : XML_Memory_Handling_Suite;
+        { past last character to be parsed }
+        m_bufferEnd : char_ptr
 
-  { first character to be parsed }
-   m_bufferPtr : char_ptr;
+        { allocated end of buffer }
+        m_bufferLim : char_ptr
 
-  { past last character to be parsed }
-   m_bufferEnd : char_ptr;
+        { the size of the allocated buffer }
+        m_bufferAloc : int
 
-  { allocated end of buffer }
-   m_bufferLim : char_ptr;
+        m_parseEndByteIndex : XML_Index
 
-  { the size of the allocated buffer }
-   m_bufferAloc : int;
+        m_parseEndPtr : char_ptr
+        m_dataBuf , m_dataBufEnd : XML_Char_ptr
 
-   m_parseEndByteIndex : XML_Index;
+        { XML Handlers }
+        m_startElementHandler : XML_StartElementHandler
+        m_endElementHandler : XML_EndElementHandler
+        m_characterDataHandler : XML_CharacterDataHandler
+        m_processingInstructionHandler : XML_ProcessingInstructionHandler
+        m_commentHandler : XML_CommentHandler
+        m_startCdataSectionHandler : XML_StartCdataSectionHandler
+        m_endCdataSectionHandler : XML_EndCdataSectionHandler
+        m_defaultHandler : XML_DefaultHandler
+        m_startDoctypeDeclHandler : XML_StartDoctypeDeclHandler
+        m_endDoctypeDeclHandler : XML_EndDoctypeDeclHandler
+        m_unparsedEntityDeclHandler : XML_UnparsedEntityDeclHandler
+        m_notationDeclHandler : XML_NotationDeclHandler
+        m_startNamespaceDeclHandler : XML_StartNamespaceDeclHandler
+        m_endNamespaceDeclHandler : XML_EndNamespaceDeclHandler
+        m_notStandaloneHandler : XML_NotStandaloneHandler
+        m_externalEntityRefHandler : XML_ExternalEntityRefHandler
+        m_externalEntityRefHandlerArg : XML_Parser
+        m_skippedEntityHandler : XML_SkippedEntityHandler
+        m_unknownEncodingHandler : XML_UnknownEncodingHandler
+        m_elementDeclHandler : XML_ElementDeclHandler
+        m_attlistDeclHandler : XML_AttlistDeclHandler
+        m_entityDeclHandler : XML_EntityDeclHandler
+        m_xmlDeclHandler : XML_XmlDeclHandler
 
-   m_parseEndPtr : char_ptr;
-   m_dataBuf     ,
-   m_dataBufEnd  : XML_Char_ptr;
+        m_encoding : ENCODING_ptr
+        m_initEncoding : INIT_ENCODING
+        m_internalEncoding : ENCODING_ptr
+        m_protocolEncodingName : XML_Char_ptr
 
-  { XML Handlers } 
-   m_startElementHandler          : XML_StartElementHandler;
-   m_endElementHandler            : XML_EndElementHandler;
-   m_characterDataHandler         : XML_CharacterDataHandler;
-   m_processingInstructionHandler : XML_ProcessingInstructionHandler;
-   m_commentHandler               : XML_CommentHandler;
-   m_startCdataSectionHandler     : XML_StartCdataSectionHandler;
-   m_endCdataSectionHandler       : XML_EndCdataSectionHandler;
-   m_defaultHandler               : XML_DefaultHandler;
-   m_startDoctypeDeclHandler      : XML_StartDoctypeDeclHandler;
-   m_endDoctypeDeclHandler        : XML_EndDoctypeDeclHandler;
-   m_unparsedEntityDeclHandler    : XML_UnparsedEntityDeclHandler;
-   m_notationDeclHandler          : XML_NotationDeclHandler;
-   m_startNamespaceDeclHandler    : XML_StartNamespaceDeclHandler;
-   m_endNamespaceDeclHandler      : XML_EndNamespaceDeclHandler;
-   m_notStandaloneHandler         : XML_NotStandaloneHandler;
-   m_externalEntityRefHandler     : XML_ExternalEntityRefHandler;
-   m_externalEntityRefHandlerArg  : XML_Parser;
-   m_skippedEntityHandler         : XML_SkippedEntityHandler;
-   m_unknownEncodingHandler       : XML_UnknownEncodingHandler;
-   m_elementDeclHandler           : XML_ElementDeclHandler;
-   m_attlistDeclHandler           : XML_AttlistDeclHandler;
-   m_entityDeclHandler            : XML_EntityDeclHandler;
-   m_xmlDeclHandler               : XML_XmlDeclHandler;
+        m_ns , m_ns_triplets : XML_Bool
 
-   m_encoding             : ENCODING_ptr;
-   m_initEncoding         : INIT_ENCODING;
-   m_internalEncoding     : ENCODING_ptr;
-   m_protocolEncodingName : XML_Char_ptr;
+        m_unknownEncodingMem , m_unknownEncodingData , m_unknownEncodingHandlerData : pointer
+        m_unknownEncodingAlloc : int
 
-   m_ns          ,
-   m_ns_triplets : XML_Bool;
+        m_unknownEncodingRelease : procedure ( void : pointer )
 
-   m_unknownEncodingMem         ,
-   m_unknownEncodingData        ,
-   m_unknownEncodingHandlerData : pointer;
-   m_unknownEncodingAlloc       : int;
+        m_prologState : PROLOG_STATE
+        m_processor : Processor
+        m_errorCode : XML_Error
+        m_eventPtr , m_eventEndPtr , m_positionPtr : char_ptr
 
-   m_unknownEncodingRelease : procedure(void : pointer );
+        m_openInternalEntities , m_freeInternalEntities : OPEN_INTERNAL_ENTITY_ptr
 
-   m_prologState : PROLOG_STATE;
-   m_processor   : Processor;
-   m_errorCode   : XML_Error;
-   m_eventPtr    ,
-   m_eventEndPtr ,
-   m_positionPtr : char_ptr;
+        m_defaultExpandInternalEntities : XML_Bool
 
-   m_openInternalEntities ,
-   m_freeInternalEntities : OPEN_INTERNAL_ENTITY_ptr;
+        m_tagLevel : int
+        m_declEntity : ENTITY_ptr
 
-   m_defaultExpandInternalEntities : XML_Bool;
+        m_doctypeName , m_doctypeSysid , m_doctypePubid , m_declAttributeType , m_declNotationName , m_declNotationPublicId : XML_Char_ptr
 
-   m_tagLevel   : int;
-   m_declEntity : ENTITY_ptr;
+        m_declElementType : ELEMENT_TYPE_ptr
+        m_declAttributeId : ATTRIBUTE_ID_ptr
 
-   m_doctypeName          ,
-   m_doctypeSysid         ,
-   m_doctypePubid         ,
-   m_declAttributeType    ,
-   m_declNotationName     ,
-   m_declNotationPublicId : XML_Char_ptr;
+        m_declAttributeIsCdata , m_declAttributeIsId : XML_Bool
 
-   m_declElementType : ELEMENT_TYPE_ptr;
-   m_declAttributeId : ATTRIBUTE_ID_ptr;
+        m_dtd : DTD_ptr
 
-   m_declAttributeIsCdata ,
-   m_declAttributeIsId    : XML_Bool;
+        m_curBase : XML_Char_ptr
 
-   m_dtd : DTD_ptr;
+        m_tagStack , m_freeTagList : TAG_ptr
 
-   m_curBase : XML_Char_ptr;
+        m_inheritedBindings , m_freeBindingList : BINDING_ptr
 
-   m_tagStack    ,
-   m_freeTagList : TAG_ptr;
+        m_attsSize , m_attsAlloc , m_nsAttsAlloc , m_nSpecifiedAtts , m_idAttIndex : int
 
-   m_inheritedBindings ,
-   m_freeBindingList   : BINDING_ptr;
+        m_atts : ATTRIBUTE_ptr
+        m_nsAtts : NS_ATT_ptr
 
-   m_attsSize       ,
-   m_attsAlloc      ,
-   m_nsAttsAlloc    ,
-   m_nSpecifiedAtts ,
-   m_idAttIndex     : int;
+        m_nsAttsVersion : unsigned
+        m_nsAttsPower : int8u
 
-   m_atts   : ATTRIBUTE_ptr;
-   m_nsAtts : NS_ATT_ptr;
+        m_position : POSITION
+        m_tempPool , m_temp2Pool : STRING_POOL
 
-   m_nsAttsVersion : unsigned;
-   m_nsAttsPower   : int8u;
+        m_groupConnector : char_ptr
+        m_groupSize , m_groupAlloc : unsigned
 
-   m_position  : POSITION;
-   m_tempPool  ,
-   m_temp2Pool : STRING_POOL;
+        m_namespaceSeparator : XML_Char
 
-   m_groupConnector : char_ptr;
-   m_groupSize      ,
-   m_groupAlloc     : unsigned;
+        m_parentParser : XML_Parser
+        m_parsingStatus : XML_ParsingStatus
 
-   m_namespaceSeparator : XML_Char;
+        {$IFDEF XML_DTD }
+        m_isParamEntity , m_useForeignDTD : XML_Bool ; m_paramEntityParsing : XML_ParamEntityParsing
 
-   m_parentParser  : XML_Parser;
-   m_parsingStatus : XML_ParsingStatus;
+        {$ENDIF }
 
-  {$IFDEF XML_DTD }
-   m_isParamEntity ,
-   m_useForeignDTD : XML_Bool;
-
-   m_paramEntityParsing : XML_ParamEntityParsing;
-
-  {$ENDIF }
-
-  end;
-
-{ GLOBAL CONSTANTS }
+    { GLOBAL CONSTANTS }
 const
- XML_TRUE  = 1;
- XML_FALSE = 0;
- 
+    XML_TRUE = 1
+    XML_FALSE = 0
 
-{ GLOBAL PROCEDURES }
-{ Constructs a new parser; encoding is the encoding specified by the
+    { GLOBAL PROCEDURES }
+    { Constructs a new parser; encoding is the encoding specified by the
   external protocol or NIL if there is none specified. }
- function  XML_ParserCreate(const encoding : XML_Char_ptr ) : XML_Parser;
+function XML_ParserCreate ( const encoding : XML_Char_ptr ) : XML_Parser
 
 { Constructs a new parser using the memory management suite referred to
   by memsuite. If memsuite is NULL, then use the standard library memory
@@ -833,22 +654,14 @@ const
 
   All further memory operations used for the created parser will come from
   the given suite. }
- function  XML_ParserCreate_MM(
-            encoding : XML_Char_ptr;
-            memsuite : XML_Memory_Handling_Suite_ptr;
-            namespaceSeparator : XML_Char_ptr ) : XML_Parser;
+function XML_ParserCreate_MM ( encoding : XML_Char_ptr ; memsuite : XML_Memory_Handling_Suite_ptr ; namespaceSeparator : XML_Char_ptr ) : XML_Parser
 
 { This value is passed as the userData argument to callbacks. }
- procedure XML_SetUserData(parser : XML_Parser; userData : pointer );
+procedure XML_SetUserData ( parser : XML_Parser ; userData : pointer )
 
- procedure XML_SetElementHandler(
-            parser : XML_Parser;
-            start  : XML_StartElementHandler;
-            end_   : XML_EndElementHandler );
+procedure XML_SetElementHandler ( parser : XML_Parser ; start : XML_StartElementHandler ; end_ : XML_EndElementHandler )
 
- procedure XML_SetCharacterDataHandler(
-            parser  : XML_Parser;
-            handler : XML_CharacterDataHandler );
+procedure XML_SetCharacterDataHandler ( parser : XML_Parser ; handler : XML_CharacterDataHandler )
 
 { Parses some input. Returns XML_STATUS_ERROR if a fatal error is
   detected.  The last call to XML_Parse must have isFinal true; len
@@ -858,14 +671,14 @@ const
   described as a Boolean value, the implementation, at least for the
   1.95.x series, has always returned exactly one of the XML_Status
   values. }
- function  XML_Parse(parser : XML_Parser; const s : char_ptr; len ,isFinal : int ) : XML_Status;
+function XML_Parse ( parser : XML_Parser ; const s : char_ptr ; len , isFinal : int ) : XML_Status
 
 { If XML_Parse or XML_ParseBuffer have returned XML_STATUS_ERROR, then
   XML_GetErrorCode returns information about the error. }
- function  XML_GetErrorCode(parser : XML_Parser ) : XML_Error;
+function XML_GetErrorCode ( parser : XML_Parser ) : XML_Error
 
 { Returns a string describing the error. }
- function  XML_ErrorString(code : XML_Error ) : XML_LChar_ptr;
+function XML_ErrorString ( code : XML_Error ) : XML_LChar_ptr
 
 { These functions return information about the current parse
   location.  They may be called from any callback called to report
@@ -882,17 +695,14 @@ const
   the location is the location of the character at which the error
   was detected; otherwise the location is the location of the last
   parse event, as described above. }
- function  XML_GetCurrentLineNumber(parser : XML_Parser ) : XML_Size;
+function XML_GetCurrentLineNumber ( parser : XML_Parser ) : XML_Size
 
 { Frees memory used by the parser. }
- procedure XML_ParserFree(parser : XML_Parser );
+procedure XML_ParserFree ( parser : XML_Parser )
 
- 
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 {$I xmlparse.inc }
 
-END.
-
-
+end.

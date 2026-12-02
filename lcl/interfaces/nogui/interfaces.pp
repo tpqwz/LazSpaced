@@ -11,24 +11,23 @@
  *  for details about the license.
  *****************************************************************************
 }
-unit Interfaces;
- 
-{$mode objfpc}{$H+} 
+unit Interfaces
+
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses 
-  InterfaceBase;
+uses InterfaceBase
 
 implementation
 
-uses 
-  NoGUIInt, {%H-}NoGUIWSFactory{%H-}, Forms;
+uses NoGUIInt , {%H-} NoGUIWSFactory {%H-} , Forms
 
 initialization
-  CreateWidgetset(TNoGUIWidgetSet);
+CreateWidgetset ( TNoGUIWidgetSet )
 
 finalization
-  FreeWidgetSet;
+FreeWidgetSet
 
 end.

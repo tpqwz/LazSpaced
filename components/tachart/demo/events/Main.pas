@@ -1,32 +1,26 @@
-unit Main;
+unit Main
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, TAGraph,
-  TASeries, TASources;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , TAGraph , TASeries , TASources
 
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    Chart1: TChart;
-    Chart1BarSeries1: TBarSeries;
-    RandomChartSource1: TRandomChartSource;
-    procedure Chart1BarSeries1BeforeDrawBar({%H-}ASender: TBarSeries;
-      ACanvas: TCanvas; const {%H-}ARect: TRect; APointIndex, {%H-}AStackIndex: Integer;
-      var ADoDefaultDrawing: Boolean);
-    procedure Chart1BeforeDrawBackground({%H-}ASender: TChart; ACanvas: TCanvas;
-      const ARect: TRect; var ADoDefaultDrawing: Boolean);
-    procedure Chart1BeforeDrawBackWall({%H-}ASender: TChart; ACanvas: TCanvas;
-      const ARect: TRect; var ADoDefaultDrawing: Boolean);
-  end;
+    TForm1 = class ( TForm ):
+        Chart1 : TChart
+        Chart1BarSeries1 : TBarSeries
+        RandomChartSource1 : TRandomChartSource
+        procedure Chart1BarSeries1BeforeDrawBar ( {%H-} ASender : TBarSeries ; ACanvas : TCanvas ; const {%H-} ARect : TRect ; APointIndex , {%H-} AStackIndex : Integer ; var ADoDefaultDrawing : Boolean )
+        procedure Chart1BeforeDrawBackground ( {%H-} ASender : TChart ; ACanvas : TCanvas ; const ARect : TRect ; var ADoDefaultDrawing : Boolean )
+        procedure Chart1BeforeDrawBackWall ( {%H-} ASender : TChart ; ACanvas : TCanvas ; const ARect : TRect ; var ADoDefaultDrawing : Boolean )
 
 var
-  Form1: TForm1; 
+    Form1 : TForm1
 
 implementation
 
@@ -34,28 +28,17 @@ implementation
 
 { TForm1 }
 
-procedure TForm1.Chart1BarSeries1BeforeDrawBar(ASender: TBarSeries;
-  ACanvas: TCanvas; const ARect: TRect; APointIndex, AStackIndex: Integer;
-  var ADoDefaultDrawing: Boolean);
-begin
-  if APointIndex mod 2 = 0 then
-    ACanvas.Brush.Style := bsDiagCross;
-  ADoDefaultDrawing := APointIndex <> 4;
-end;
+procedure TForm1 . Chart1BarSeries1BeforeDrawBar ( ASender : TBarSeries ; ACanvas : TCanvas ; const ARect : TRect ; APointIndex , AStackIndex : Integer ; var ADoDefaultDrawing : Boolean ):
+    if APointIndex mod 2 = 0 then:
+        ACanvas . Brush . Style := bsDiagCross
+    ADoDefaultDrawing := APointIndex <> 4
 
-procedure TForm1.Chart1BeforeDrawBackground(ASender: TChart; ACanvas: TCanvas;
-  const ARect: TRect; var ADoDefaultDrawing: Boolean);
-begin
-  ACanvas.GradientFill(ARect, $FFFFFF, $FF8080, gdVertical);
-  ADoDefaultDrawing := false;
-end;
+procedure TForm1 . Chart1BeforeDrawBackground ( ASender : TChart ; ACanvas : TCanvas ; const ARect : TRect ; var ADoDefaultDrawing : Boolean ):
+    ACanvas . GradientFill ( ARect , $FFFFFF , $FF8080 , gdVertical )
+    ADoDefaultDrawing := false
 
-procedure TForm1.Chart1BeforeDrawBackWall(ASender: TChart; ACanvas: TCanvas;
-  const ARect: TRect; var ADoDefaultDrawing: Boolean);
-begin
-  ACanvas.GradientFill(ARect, $FFFFFF, $80FF80, gdVertical);
-  ADoDefaultDrawing := false;
-end;
+procedure TForm1 . Chart1BeforeDrawBackWall ( ASender : TChart ; ACanvas : TCanvas ; const ARect : TRect ; var ADoDefaultDrawing : Boolean ):
+    ACanvas . GradientFill ( ARect , $FFFFFF , $80FF80 , gdVertical )
+    ADoDefaultDrawing := false
 
 end.
-

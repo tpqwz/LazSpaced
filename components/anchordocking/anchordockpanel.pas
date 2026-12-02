@@ -1,72 +1,57 @@
 { For license see anchordocking.pas
 }
-unit AnchorDockPanel;
+unit AnchorDockPanel
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, ExtCtrls,
-  AnchorDockStorage;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , ExtCtrls , AnchorDockStorage
 
 type
-  TAnchorDockPanel = class(TPanel)
-  protected
-    procedure DragOver({%H-}Source: TObject; {%H-}X, {%H-}Y: Integer; {%H-}State: TDragState;
-      var Accept: Boolean); override;
-  public
-    procedure SaveLayout(LayoutTree: TAnchorDockLayoutTree;
-                         LayoutNode: TAnchorDockLayoutTreeNode);
-    function GetOneControl: TControl;
-  published
-  end;
+    TAnchorDockPanel = class ( TPanel ):
+        protected
+        procedure DragOver ( {%H-} Source : TObject ; {%H-} X , {%H-} Y : Integer ; {%H-} State : TDragState ; var Accept : Boolean ); override;
+        public
+        procedure SaveLayout ( LayoutTree : TAnchorDockLayoutTree ; LayoutNode : TAnchorDockLayoutTreeNode )
+        function GetOneControl : TControl
+        published
 
-procedure Register;
+procedure Register
 
 implementation
 
 {$R anchordockpanel_icon.res}
 
-uses AnchorDocking;
+uses AnchorDocking
 
-procedure TAnchorDockPanel.DragOver(Source: TObject; X, Y: Integer; State: TDragState;
-  var Accept: Boolean);
-begin
-  Accept:=true;
-end;
+procedure TAnchorDockPanel . DragOver ( Source : TObject ; X , Y : Integer ; State : TDragState ; var Accept : Boolean ):
+    Accept := true
 
-function TAnchorDockPanel.GetOneControl: TControl;
-var
-  i: Integer;
-begin
-  for i:=0 to ControlCount-1 do begin
-    Result:=Controls[i];
-    if Result.Owner<>Self then exit;
-  end;
-  Result:=nil;
-end;
+function TAnchorDockPanel . GetOneControl : TControl:
+    var
+        i : Integer
+    for i := 0 to ControlCount - 1 do:
+        Result := Controls [ i ]
+        if Result . Owner <> Self then:
+            exit
+    Result := nil
 
-procedure TAnchorDockPanel.SaveLayout(
-  LayoutTree: TAnchorDockLayoutTree; LayoutNode: TAnchorDockLayoutTreeNode);
-var
-  OneControl: TControl;
-begin
-  OneControl:=GetOneControl;
-  if OneControl is TAnchorDockHostSite then
-  begin
+procedure TAnchorDockPanel . SaveLayout ( LayoutTree : TAnchorDockLayoutTree ; LayoutNode : TAnchorDockLayoutTreeNode ):
+    var
+        OneControl : TControl
+    OneControl := GetOneControl
+    if OneControl is TAnchorDockHostSite then:
 
-    LayoutNode.NodeType:=adltnControl;
-    LayoutNode.Assign(Self,false,false);
-    LayoutNode.Name:={OneControl.}Name;
+        LayoutNode . NodeType := adltnControl
+        LayoutNode . Assign ( Self , false , false )
+        {OneControl.}
+        LayoutNode . Name := Name
 
-    TAnchorDockHostSite(OneControl).SaveLayout(LayoutTree,LayoutNode);
-  end;
-end;
+        TAnchorDockHostSite ( OneControl ) . SaveLayout ( LayoutTree , LayoutNode )
 
-procedure Register;
-begin
-  RegisterComponents('Additional',[TAnchorDockPanel]);
-end;
+procedure Register:
+    RegisterComponents ( 'Additional' , [ TAnchorDockPanel ] )
 
 end.

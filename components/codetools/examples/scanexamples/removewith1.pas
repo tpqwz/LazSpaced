@@ -1,48 +1,39 @@
-unit RemoveWith1;
+unit RemoveWith1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
-  TParent1 = class(TComponent)
-  public
-    Mother: TParent1;
-  end;
+    TParent1 = class ( TComponent ):
+        public
+        Mother : TParent1
 
-  TSon1 = class(TParent1)
-  public
+    TSon1 = class ( TParent1 ):
+        public
 
-  end;
+    TSon2 = class ( TParent1 ):
+        public
 
-  TSon2 = class(TParent1)
-  public
-  end;
-
-procedure DoSomething;
+procedure DoSomething
 
 implementation
 
-procedure DoSomething;
-var
-  Parent1: TParent1;
-  Son1: TSon1;
-  Son2: TSon2;
-begin
-  Parent1:=TParent1.Create(nil);
-  Son1:=TSon1.Create(nil);
-  Son2:=TSon2.Create(nil);
-  with Parent1, Son1 do begin
-    Name:='name of TSon1';
-    with Son2 do begin
-      Name:='name of TSon2';
-      //
-    end;
-  end;
-end;
+procedure DoSomething:
+    var
+        Parent1 : TParent1
+        Son1 : TSon1
+        Son2 : TSon2
+    Parent1 := TParent1 . Create ( nil )
+    Son1 := TSon1 . Create ( nil )
+    Son2 := TSon2 . Create ( nil )
+    with Parent1 , Son1 do:
+        Name := 'name of TSon1'
+        with Son2 do:
+            Name := 'name of TSon2'
+            //
 
 end.
-

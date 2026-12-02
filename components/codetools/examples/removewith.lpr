@@ -23,54 +23,48 @@
   Abstract:
     Demonstration how to remove a with block.
 }
-program RemoveWith;
+program RemoveWith:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils, CodeCache, CodeToolManager, LazUTF8,
-  RemoveWith1;
+    uses SysUtils , CodeCache , CodeToolManager , LazUTF8 , RemoveWith1
 
-const
-  ConfigFilename = 'codetools.config';
-var
-  Filename: string;
-  Code: TCodeBuffer;
-  X: Integer;
-  Y: Integer;
-begin
-  if (ParamCount>=1) and (Paramcount<>3) then begin
-    writeln('Usage:');
-    writeln('  ',ParamStr(0));
-    writeln('  ',ParamStr(0),' <filename> <X> <Y>');
-    writeln('  ',ParamStr(0),' scanexamples/removewith1.pas 19 38');
-  end;
+    const
+        ConfigFilename = 'codetools.config'
+    var
+        Filename : string
+        Code : TCodeBuffer
+        X : Integer
+        Y : Integer
+    if ( ParamCount >= 1 ) and ( Paramcount <> 3 ) then:
+        writeln ( 'Usage:' )
+        writeln ( ' ' , ParamStr ( 0 ) )
+        writeln ( ' ' , ParamStr ( 0 ) , ' <filename> <X> <Y>' )
+        writeln ( ' ' , ParamStr ( 0 ) , ' scanexamples/removewith1.pas 19 38' )
 
-  CodeToolBoss.SimpleInit(ConfigFilename);
+    CodeToolBoss . SimpleInit ( ConfigFilename )
 
-  // load the file
-  Filename:='scanexamples/removewith1.pas';
-  X:=19;
-  Y:=38;
-  if Paramcount=3 then begin
-    Filename:=ParamStrUTF8(1);
-    X:=StrToIntDef(ParamStrUTF8(2),1);
-    Y:=StrToIntDef(ParamStrUTF8(3),1);
-  end;
+    // load the file
+    Filename := 'scanexamples/removewith1.pas'
+    X := 19
+    Y := 38
+    if Paramcount = 3 then:
+        Filename := ParamStrUTF8 ( 1 )
+        X := StrToIntDef ( ParamStrUTF8 ( 2 ) , 1 )
+        Y := StrToIntDef ( ParamStrUTF8 ( 3 ) , 1 )
 
-  Filename:=ExpandFileName(SetDirSeparators(Filename));
-  Code:=CodeToolBoss.LoadFile(Filename,false,false);
-  if Code=nil then
-    raise Exception.Create('loading failed: '+Filename);
+    Filename := ExpandFileName ( SetDirSeparators ( Filename ) )
+    Code := CodeToolBoss . LoadFile ( Filename , false , false )
+    if Code = nil then:
+        raise Exception . Create ( 'loading failed: ' + Filename )
 
-  // parse the unit and remove the with variable
-  if not CodeToolBoss.RemoveWithBlock(Code,X,Y) then
-    raise Exception.Create('RemoveWithBlock failed');
+    // parse the unit and remove the with variable
+    if not CodeToolBoss . RemoveWithBlock ( Code , X , Y ) then:
+        raise Exception . Create ( 'RemoveWithBlock failed' )
 
-  // write the new source:
-  writeln('-----------------------------------');
-  writeln('New source:');
-  writeln(Code.Source);
-  writeln('-----------------------------------');
-end.
-
+    // write the new source:
+    writeln ( '-----------------------------------' )
+    writeln ( 'New source:' )
+    writeln ( Code . Source )
+    writeln ( '-----------------------------------' )

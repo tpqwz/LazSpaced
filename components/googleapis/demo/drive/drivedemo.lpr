@@ -1,22 +1,16 @@
-program drivedemo;
+program drivedemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, frmmain, frmselectdownload
-  { you can add units after this };
+    // this includes the LCL widgetset
+    { you can add units after this }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , frmmain , frmselectdownload
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  RequireDerivedFormResource := True;
-  Application.Initialize;
-  Application.CreateForm(TMainForm, MainForm);
-  Application.CreateForm(TSelectDownloadForm, SelectDownloadForm);
-  Application.Run;
-end.
-
+    RequireDerivedFormResource := True
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . CreateForm ( TSelectDownloadForm , SelectDownloadForm )
+    Application . Run

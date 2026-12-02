@@ -4,160 +4,114 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program gouraud ;
-{$mode Delphi}
+program gouraud:
+    {$mode Delphi}
 
-{DEFINE AGG_GRAY8 }
-{$DEFINE AGG_BGR24 }
-{DEFINE AGG_RGB24 }
-{DEFINE AGG_BGRA32 }
-{DEFINE AGG_RGBA32 }
-{DEFINE AGG_ARGB32 }
-{DEFINE AGG_ABGR32 }
-{DEFINE AGG_RGB565 }
-{DEFINE AGG_RGB555 }
+    {DEFINE AGG_GRAY8 }
+    {$DEFINE AGG_BGR24 }
+    {DEFINE AGG_RGB24 }
+    {DEFINE AGG_BGRA32 }
+    {DEFINE AGG_RGBA32 }
+    {DEFINE AGG_ARGB32 }
+    {DEFINE AGG_ABGR32 }
+    {DEFINE AGG_RGB565 }
+    {DEFINE AGG_RGB555 }
 
-uses
- agg_basics ,
- agg_platform_support ,
+    uses agg_basics , agg_platform_support , agg_ctrl , agg_slider_ctrl , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_u , agg_scanline_p , agg_renderer_base , agg_renderer_scanline , agg_render_scanlines , agg_math , agg_dda_line , agg_span_allocator , agg_span_gouraud_rgba , agg_span_gouraud_gray , agg_span_solid , agg_vertex_source , agg_gamma_functions {$I pixel_formats.inc } {$I agg_mode.inc } const flip_y = true
 
- agg_ctrl ,
- agg_slider_ctrl ,
+    type
+        the_application = object ( platform_support ):
+            m_x , m_y : array [ 0 .. 2 ] of double
 
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_u ,
- agg_scanline_p ,
+            m_dx , m_dy : double
 
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_render_scanlines ,
+            m_idx : int
 
- agg_math ,
- agg_dda_line ,
- agg_span_allocator ,
- agg_span_gouraud_rgba ,
- agg_span_gouraud_gray ,
- agg_span_solid ,
- agg_vertex_source ,
- agg_gamma_functions 
+            m_dilation , m_gamma , m_alpha : slider_ctrl
 
-{$I pixel_formats.inc }
-{$I agg_mode.inc }
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-const
- flip_y = true;
+            procedure render_gouraud ( sl : scanline_ptr ; ras : rasterizer_scanline_aa_ptr )
 
-type
- the_application = object(platform_support )
-   m_x ,
-   m_y : array[0..2 ] of double;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_up ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
-   m_dx ,
-   m_dy : double;
+        { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-   m_idx : int;
+        m_dilation . Construct ( 5 , 5 , 400 - 5 , 11 , not flip_y_ )
+        m_gamma . Construct ( 5 , 5 + 15 , 400 - 5 , 11 + 15 , not flip_y_ )
+        m_alpha . Construct ( 5 , 5 + 30 , 400 - 5 , 11 + 30 , not flip_y_ )
 
-   m_dilation ,
-   m_gamma    ,
-   m_alpha    : slider_ctrl;
+        m_idx := - 1
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+        m_x [ 0 ] := 57
+        m_y [ 0 ] := 60
+        m_x [ 1 ] := 369
+        m_y [ 1 ] := 170
+        m_x [ 2 ] := 143
+        m_y [ 2 ] := 310
 
-   procedure render_gouraud(sl : scanline_ptr; ras : rasterizer_scanline_aa_ptr );
+        add_ctrl ( @ m_dilation )
+        add_ctrl ( @ m_gamma )
+        add_ctrl ( @ m_alpha )
 
-   procedure on_draw; virtual;
+        m_dilation . label_ ( 'Dilation=%3.2f' )
+        m_gamma . label_ ( 'Linear gamma=%3.2f' )
+        m_alpha . label_ ( 'Opacity=%3.2f' )
 
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_up  (x ,y : int; flags : unsigned ); virtual;
+        m_dilation . value_ ( 0.175 )
+        m_gamma . value_ ( 0.809 )
+        m_alpha . value_ ( 1.0 )
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-  end;
+        m_dilation . Destruct
+        m_gamma . Destruct
+        m_alpha . Destruct
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+    { RENDER_GOURAUD }
+    procedure the_application . render_gouraud:
+        var
+            alpha , brc , d , xc , yc , x1 , y1 , x2 , y2 , x3 , y3 : double
 
- m_dilation.Construct(5 ,5 ,400 - 5 ,11 ,not flip_y_ );
- m_gamma.Construct   (5 ,5 + 15 ,400 - 5 ,11 + 15 ,not flip_y_ );
- m_alpha.Construct   (5 ,5 + 30 ,400 - 5 ,11 + 30 ,not flip_y_ );
+            pf : pixel_formats
 
- m_idx:=-1;
+            {$IFDEF AGG_GRAY8 }
+            span_gen : span_gouraud_gray ; {$ELSE } span_gen : span_gouraud_rgba
 
- m_x[0 ]:=57;  m_y[0 ]:=60;
- m_x[1 ]:=369; m_y[1 ]:=170;
- m_x[2 ]:=143; m_y[2 ]:=310;
+            {$ENDIF }
 
- add_ctrl(@m_dilation );
- add_ctrl(@m_gamma );
- add_ctrl(@m_alpha );
+            ren_base : renderer_base
+            span_alloc : span_allocator
+            ren_gouraud : renderer_scanline_aa
 
- m_dilation.label_('Dilation=%3.2f' );
- m_gamma.label_   ('Linear gamma=%3.2f' );
- m_alpha.label_   ('Opacity=%3.2f' );
+            gm_li : gamma_linear
 
- m_dilation.value_(0.175 );
- m_gamma.value_   (0.809 );
- m_alpha.value_   (1.0 );
+            rgba , rgbb , rgbc : aggclr
 
-end;
+        alpha := m_alpha . _value
+        brc := 1
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        // Initialize structures
+        pixfmt ( pf , rbuf_window )
 
- m_dilation.Destruct;
- m_gamma.Destruct;
- m_alpha.Destruct;
+        ren_base . Construct ( @ pf )
+        span_alloc . Construct
+        span_gen . Construct ( @ span_alloc )
+        ren_gouraud . Construct ( @ ren_base , @ span_gen )
 
-end;
+        gm_li . Construct ( 0.0 , m_gamma . _value )
+        ras . gamma ( @ gm_li )
 
-{ RENDER_GOURAUD }
-procedure the_application.render_gouraud;
-var
- alpha ,brc ,d ,xc ,yc ,x1 ,y1 ,x2 ,y2 ,x3 ,y3 : double; 
-
- pf : pixel_formats;
-
-{$IFDEF AGG_GRAY8 }
- span_gen : span_gouraud_gray;
-
-{$ELSE }
- span_gen : span_gouraud_rgba;
-
-{$ENDIF } 
-
- ren_base    : renderer_base;
- span_alloc  : span_allocator;
- ren_gouraud : renderer_scanline_aa;
-
- gm_li : gamma_linear;
-
- rgba ,
- rgbb ,
- rgbc : aggclr;
-
-begin
- alpha:=m_alpha._value;
- brc  :=1;
-
-// Initialize structures
- pixfmt(pf ,rbuf_window );
-
- ren_base.Construct   (@pf );
- span_alloc.Construct;
- span_gen.Construct   (@span_alloc );
- ren_gouraud.Construct(@ren_base ,@span_gen );
-
- gm_li.Construct(0.0 ,m_gamma._value );
- ras.gamma      (@gm_li );
-
- d:=m_dilation._value;
+        d := m_dilation . _value
 
 // Single triangle
 { rgba.ConstrDbl   (1 ,0 ,0 ,alpha );

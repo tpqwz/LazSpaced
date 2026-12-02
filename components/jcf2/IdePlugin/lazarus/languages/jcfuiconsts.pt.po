@@ -61,7 +61,9 @@ msgid "Find more information on the web at: %s"
 msgstr "Encontre mais informações na Internet em: %s"
 
 #: jcfuiconsts.lisaboutthisprogramisopensource
-msgid "This program is open source software. It is released under the Mozilla Public Licence (MPL).  http://www.mozilla.org/MPL"
+#, fuzzy
+#| msgid "This program is open source software. It is released under the Mozilla Public Licence (MPL).  http://www.mozilla.org/MPL"
+msgid "This program is open source software. It is released under the Mozilla Public Licence (MPL). http://www.mozilla.org/MPL"
 msgstr "Este programa é de código aberto. É distribuído sob a Mozilla Public Licence (MPL).  http://www.mozilla.org/MPL"
 
 #: jcfuiconsts.lisaboutthisprogramisstillunderdevelopment

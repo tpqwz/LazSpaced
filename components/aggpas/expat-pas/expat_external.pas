@@ -33,20 +33,18 @@
 // 03.05.2006-Milano: Unit port establishment
 //
 { expat_external.pas }
-unit
- expat_external ;
+unit expat_external
 
-INTERFACE
+interface
 
 {$I expat_mode.inc }
 
 { TYPES DEFINITION }
 type
-{$I expat_external.inc }
- 
-IMPLEMENTATION
+    {$I expat_external.inc }
+
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 
-END.
-
+end.

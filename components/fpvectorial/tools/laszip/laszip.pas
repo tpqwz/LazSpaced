@@ -8,10 +8,10 @@
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 }
-program laszip;
+program laszip:
 
-uses SysUtils, Classes;
-{#include <time.h>
+    uses SysUtils , Classes
+    {#include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,120 +19,86 @@ uses SysUtils, Classes;
 #include "lasreader.hpp"
 #include "laswriter.hpp"}
 
-procedure ExitProgram(AWait: Boolean);
-var
-  Str: string;
-begin
-  if AWait then
-  begin
-    WriteLn('<press ENTER>');
-    Read(Str);
-  end;
-  Halt(1);
-end;
+    procedure ExitProgram ( AWait : Boolean ):
+        var
+            Str : string
+        if AWait then:
+            WriteLn ( '<press ENTER>' )
+            Read ( Str )
+        Halt ( 1 )
 
-procedure Usage(AWait: Boolean = True);
-begin
-  WriteLn('usage:');
-  WriteLn('laszip -i lidar.las');
-  WriteLn('laszip -i lidar.laz');
-  WriteLn('laszip -i lidar.las -o lidar_compressed.laz');
-  WriteLn('laszip -h');
-  ExitProgram(AWait);
-end;
+    procedure Usage ( AWait : Boolean = True ):
+        WriteLn ( 'usage:' )
+        WriteLn ( 'laszip -i lidar.las' )
+        WriteLn ( 'laszip -i lidar.laz' )
+        WriteLn ( 'laszip -i lidar.las -o lidar_compressed.laz' )
+        WriteLn ( 'laszip -h' )
+        ExitProgram ( AWait )
 
-//static double taketime()
-//  return (double)(clock())/CLOCKS_PER_SEC;
+    //static double taketime()
+    //  return (double)(clock())/CLOCKS_PER_SEC;
 
-var
-  i: Integer;
-  dry: Boolean = false;
-  verbose: Boolean = false;
-  file_name_in, file_name_out: string;
-  range: Boolean = true;
-  start_time: Double = 0;
-  file_in, file_out: TFileStream;
-begin
-  if ParamCount = 1 then
-  begin
-    WriteLn('enter input file: ');
-    ReadLn(file_name_in);
-    WriteLn('enter output file: ');
-    ReadLn(file_name_out);
-  end;
+    var
+        i : Integer
+        dry : Boolean = false
+        verbose : Boolean = false
+        file_name_in , file_name_out : string
+        range : Boolean = true
+        start_time : Double = 0
+        file_in , file_out : TFileStream
+    if ParamCount = 1 then:
+        WriteLn ( 'enter input file: ' )
+        ReadLn ( file_name_in )
+        WriteLn ( 'enter output file: ' )
+        ReadLn ( file_name_out )
 
-  i := 1;
-  while i < ParamCount do
-  begin
-    if ParamStr(i) = '-dry' then
-    begin
-      dry := true;
-    end
-    else if ParamStr(i) = '-verbose' then
-    begin
-      verbose := true;
-    end
-    else if ParamStr(i) = '-range' then
-    begin
-      range = true;
-    end
-    (*else if (strcmp(argv[i],"-arithmetic") == 0 || strcmp(argv[i],"-arith") == 0)
+    i := 1
+    while i < ParamCount do:
+        if ParamStr ( i ) = '-dry' then:
+            dry := true
+        else if ParamStr ( i ) = '-verbose' then:
+            verbose := true
+        else if ParamStr ( i ) = '-range' then:
+            range = true
+        (*else if (strcmp(argv[i],"-arithmetic") == 0 || strcmp(argv[i],"-arith") == 0)
     begin
       range = false;
     end*)
-    else if ParamStr(i) = '-h' then
-    begin
-      usage();
-    end
-    else if ParamStr(i) = '-i' then
-    begin
-      Inc(i);
-      file_name_in := ParamStr(i);
-    end
-    else if ParamStr(i) = '-o' then
-    begin
-      Inc(i);
-      file_name_out = ParamStr(i);
-    end
-    else
-    begin
-      WriteLn(Format('cannot understand argument "%s"', [ParamStr(i)]));
-      usage();
-    end;
+        else if ParamStr ( i ) = '-h' then:
+            usage ( )
+        else if ParamStr ( i ) = '-i' then:
+            Inc ( i )
+            file_name_in := ParamStr ( i )
+        else if ParamStr ( i ) = '-o' then:
+            Inc ( i )
+            file_name_out = ParamStr ( i )
+        else:
+            WriteLn ( Format ( 'cannot understand argument "%s"' , [ ParamStr ( i ) ] ) )
+            usage ( )
 
-    Inc(i);
-  end;
+        Inc ( i )
 
-  // open input file
+    // open input file
 
-  if file_name_in <> '' then
-  begin
-    try
-      file_in := TFileStream.Create(file_name_in, fmRead);
-    except
-      WriteLn(Format('ERROR: could not open "%s"', [file_name_in]));
-      byebye(ParamCount=1);
-    end;
-  end
-  else
-  begin
-    WriteLn('ERROR: no input specified');
-    usage(ParamCount=1);
-  end;
+    if file_name_in <> '' then:
+        try:
+            file_in := TFileStream . Create ( file_name_in , fmRead )
+        except:
+            WriteLn ( Format ( 'ERROR: could not open "%s"' , [ file_name_in ] ) )
+            byebye ( ParamCount = 1 )
+    else:
+        WriteLn ( 'ERROR: no input specified' )
+        usage ( ParamCount = 1 )
 
-  LASreader* lasreader = new LASreader();
+    LASreader * lasreader = new LASreader ( )
 
-  if (!lasreader->open(file_in))
-  {
+    {
     fprintf(stderr, "ERROR: could not open lasreader\n");
     byebye(argc==1);
   }
-
-  // maybe only a read pass
-
-  if (dry) then
-  begin
-(*    LASpoint point_min;
+    // maybe only a read pass
+    if ( ! lasreader -> open ( file_in ) ) if ( dry ) then:
+        (*    LASpoint point_min;
     LASpoint point_max;
     double gps_time_min = 0;
     double gps_time_max = 0;
@@ -231,13 +197,10 @@ begin
       while (lasreader->read_point());
     }
     fprintf(stderr,"total reading time: %g seconds\n", taketime()-start_time);*)
-  end
-  else
-  begin
-    // create output file name if needed
+    else:
+        // create output file name if needed
 
-    if (file_name_out == 0 && !olas && !olaz)
-    {
+        {
       int len = strlen(file_name_in);
       file_name_out = strdup(file_name_in);
       if (strstr(file_name_in, ".las"))
@@ -285,40 +248,36 @@ begin
         file_name_out[len-3] = '\0';
       }
     }
+        // open output file
+        if ( file_name_out == 0 && ! olas && ! olaz ) int compression = 0
 
-    // open output file
-
-    int compression = 0;
-
-    FILE* file_out = 0;
-    if (file_name_out)
-    {
+        FILE * file_out = 0
+        if ( file_name_out )
+        {
       file_out = fopen(file_name_out, "wb");
       if (strstr(file_name_out, ".laz") || strstr(file_name_out, ".las.lz") || strstr(file_name_out, ".LAZ") || strstr(file_name_out, ".LAS.LZ"))
       {
         compression = 1;
       }
     }
-    else if (olas || olaz)
-    {
+        else if ( olas || olaz )
+        {
       file_out = stdout;
       if (olaz)
       {
         compression = 1;
       }
     }
-    else
-    {
+        {
       fprintf (stderr, "ERROR: no output specified\n");
       usage(argc==1);
     }
 
-    if (verbose) start_time = taketime();
+        else if ( verbose ) start_time = taketime ( )
 
-    LASwriter* laswriter = new LASwriter();
+        LASwriter * laswriter = new LASwriter ( )
 
-    if (compression)
-    {
+        {
       if (range)
       {
         compression = LAS_COMPRESSION_RANGE;
@@ -328,38 +287,28 @@ begin
         compression = LAS_COMPRESSION_ARITHMETIC;
       }
     }
-
-    if (laswriter->open(file_out, &(lasreader->header), compression) == false)
-    {
+        {
       fprintf(stderr, "ERROR: could not open laswriter\n");
       byebye(argc==1);
     }
-
-    // loop over points
-
-    while (lasreader->read_point())
-    {
+        // loop over points
+        {
       if (lasreader->p_count == 40)
       {
         lasreader->p_count = 40;
       }
       laswriter->write_point(&(lasreader->point), lasreader->gps_time, lasreader->rgb);
     }
+        if ( compression ) if ( laswriter -> open ( file_out , & ( lasreader -> header ) , compression ) == false ) while ( lasreader -> read_point ( ) ) int total_bytes = laswriter -> close ( )
 
-    int total_bytes = laswriter->close();
+        if ( verbose ) fprintf ( stderr , "total compression: %g sec %d bytes for %d points of format %d\n" , taketime ( ) - start_time , total_bytes , lasreader -> p_count , lasreader -> header . point_data_format )
 
-    if (verbose) fprintf(stderr,"total compression: %g sec %d bytes for %d points of format %d\n", taketime()-start_time, total_bytes, lasreader->p_count, lasreader->header.point_data_format);
+        delete laswriter
+        fclose ( file_out )
+        } lasreader . close ( )
+        lasreader . Free
+        file_in . Free
 
-    delete laswriter;
-    fclose(file_out);
-  }
+        ExitProgram ( argc == 1 )
 
-  lasreader.close();
-  lasreader.Free;
-  file_in.Free;
-
-  ExitProgram(argc==1);
-
-  //return 0;
-end.
-
+        //return 0;

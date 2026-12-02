@@ -4,453 +4,348 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program aa_demo ;
-{$mode Delphi}
+program aa_demo:
+    {$mode Delphi}
 
-uses
- agg_basics ,
- agg_platform_support ,
- agg_math ,
+    uses agg_basics , agg_platform_support , agg_math , agg_color , agg_pixfmt , agg_pixfmt_rgb , agg_ctrl , agg_slider_ctrl , agg_cbox_ctrl , agg_renderer_base , agg_renderer_scanline , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_p , agg_scanline_u , agg_render_scanlines , agg_gamma_functions , agg_path_storage , agg_conv_stroke , agg_vertex_source
 
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
+    {$I agg_mode.inc }
 
- agg_ctrl ,
- agg_slider_ctrl ,
- agg_cbox_ctrl ,
+    const
+        flip_y = true
 
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_p ,
- agg_scanline_u ,
- agg_render_scanlines ,
+    type
+        square = object:
+            m_size : double
 
- agg_gamma_functions ,
- agg_path_storage ,
- agg_conv_stroke ,
- agg_vertex_source ;
+            constructor Construct ( size : double )
 
-{$I agg_mode.inc }
+            procedure draw ( ras : rasterizer_scanline_aa_ptr ; sl : scanline_ptr ; ren : renderer_scanline_ptr ; x , y : double )
 
-const
- flip_y = true;
+        renderer_enlarged = object ( renderer_scanline ):
+            m_ras : rasterizer_scanline_aa
+            m_sl : scanline_u8
+            m_ren : renderer_scanline_aa_solid_ptr
 
-type
- square = object
-   m_size : double;
+            m_square : square
+            m_color : aggclr
+            m_size : double
 
-   constructor Construct(size : double );
+            constructor Construct ( ren : renderer_scanline_aa_solid_ptr ; size : double )
+            destructor Destruct
 
-   procedure draw(ras : rasterizer_scanline_aa_ptr; sl : scanline_ptr; ren : renderer_scanline_ptr; x ,y : double );
+            procedure color ( c : aggclr_ptr ); virtual;
+            procedure prepare ( u : unsigned ); virtual;
+            procedure render ( sl : scanline_ptr ); virtual;
 
-  end;
+        the_application = object ( platform_support ):
+            m_x , m_y : array [ 0 .. 2 ] of double
 
- renderer_enlarged = object(renderer_scanline )
-   m_ras : rasterizer_scanline_aa;
-   m_sl  : scanline_u8;
-   m_ren : renderer_scanline_aa_solid_ptr;
+            m_dx , m_dy : double
 
-   m_square : square;
-   m_color  : aggclr;
-   m_size   : double;
+            m_idx : int
 
-   constructor Construct(ren : renderer_scanline_aa_solid_ptr; size : double );
-   destructor  Destruct;
+            m_slider1 , m_slider2 : slider_ctrl
 
-   procedure color  (c : aggclr_ptr ); virtual;
-   procedure prepare(u : unsigned ); virtual;
-   procedure render (sl : scanline_ptr ); virtual;
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-  end;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_up ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
- the_application = object(platform_support )
-   m_x ,
-   m_y : array[0..2 ] of double;
+        { CONSTRUCT }
+    constructor square . Construct:
+        m_size := size
 
-   m_dx ,
-   m_dy : double;
+    { DRAW }
+    procedure square . Draw:
+        ras . reset
 
-   m_idx : int;
+        ras . move_to_d ( x * m_size , y * m_size )
+        ras . line_to_d ( x * m_size + m_size , y * m_size )
+        ras . line_to_d ( x * m_size + m_size , y * m_size + m_size )
+        ras . line_to_d ( x * m_size , y * m_size + m_size )
 
-   m_slider1 ,
-   m_slider2 : slider_ctrl;
+        render_scanlines ( ras , sl , ren )
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+    { CONSTRUCT }
+    constructor renderer_enlarged . Construct:
+        m_square . Construct ( size )
 
-   procedure on_draw; virtual;
+        m_ras . Construct
+        m_sl . Construct
+        m_color . Construct
 
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_up  (x ,y : int; flags : unsigned ); virtual;
+        m_ren := ren
+        m_size := size
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+    { DESTRUCT }
+    destructor renderer_enlarged . Destruct:
+        m_ras . Destruct
+        m_sl . Destruct
 
-  end;
+    { COLOR }
+    procedure renderer_enlarged . color:
+        m_color := c ^
 
-{ CONSTRUCT }
-constructor square.Construct;
-begin
- m_size:=size;
+    { PREPARE }
+    procedure renderer_enlarged . prepare:
 
-end;
+    { RENDER }
+    procedure renderer_enlarged . render:
+        var
+            y , x , a , num_pix : int
 
-{ DRAW }
-procedure square.Draw;
-begin
- ras.reset;
+            num_spans : unsigned
 
- ras.move_to_d(x * m_size ,y * m_size );
- ras.line_to_d(x * m_size + m_size ,y * m_size );
- ras.line_to_d(x * m_size + m_size ,y * m_size + m_size );
- ras.line_to_d(x * m_size ,y * m_size + m_size );
+            span : span_u8_ptr
+            covers : int8u_ptr
 
- render_scanlines(ras ,sl ,ren );
+            rgba : aggclr
 
-end;
+        y := sl . y
+        num_spans := sl . num_spans
+        span := sl . begin_
 
-{ CONSTRUCT }
-constructor renderer_enlarged.Construct;
-begin
- m_square.Construct(size );
+        repeat:
+            x := span . x
+            covers := span . covers
+            num_pix := span . len
 
- m_ras.Construct;
- m_sl.Construct;
- m_color.Construct;
+            repeat:
+                a := shr_int32 ( covers ^ * m_color . a , 8 )
 
- m_ren :=ren;
- m_size:=size;
+                inc ( ptrcomp ( covers ) , sizeof ( int8u ) )
 
-end;
+                rgba . ConstrInt ( m_color . r , m_color . g , m_color . b , a )
+                m_ren . color_ ( @ rgba )
+                m_square . draw ( @ m_ras , @ m_sl , m_ren , x , y )
 
-{ DESTRUCT }
-destructor renderer_enlarged.Destruct;
-begin
- m_ras.Destruct;
- m_sl.Destruct;
+                inc ( x )
+                dec ( num_pix )
 
-end;
+            until num_pix = 0
 
-{ COLOR }
-procedure renderer_enlarged.color;
-begin
- m_color:=c^;
+            dec ( num_spans )
 
-end;
+        until num_spans = 0
 
-{ PREPARE }
-procedure renderer_enlarged.prepare;
-begin
-end;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-{ RENDER }
-procedure renderer_enlarged.render;
-var
- y ,x ,a ,
- num_pix : int;
+        m_slider1 . Construct ( 80 , 10 , 600 - 10 , 19 , not flip_y )
+        m_slider2 . Construct ( 80 , 10 + 20 , 600 - 10 , 19 + 20 , not flip_y_ )
 
- num_spans : unsigned;
+        m_idx := - 1
 
- span   : span_u8_ptr;
- covers : int8u_ptr;
+        m_x [ 0 ] := 57
+        m_y [ 0 ] := 100
+        m_x [ 1 ] := 369
+        m_y [ 1 ] := 170
+        m_x [ 2 ] := 143
+        m_y [ 2 ] := 310
 
- rgba : aggclr;
+        add_ctrl ( @ m_slider1 )
+        add_ctrl ( @ m_slider2 )
 
-begin
- y        :=sl.y;
- num_spans:=sl.num_spans;
- span     :=sl.begin_;
+        m_slider1 . range_ ( 8.0 , 100.0 )
+        m_slider1 . num_steps_ ( 23 )
+        m_slider1 . value_ ( 32.0 )
 
- repeat
-  x      :=span.x;
-  covers :=span.covers;
-  num_pix:=span.len;
+        m_slider2 . range_ ( 0.1 , 3.0 )
+        m_slider2 . value_ ( 1.0 )
 
-  repeat
-   a:=shr_int32(covers^ * m_color.a ,8 );
+        m_slider1 . label_ ( 'Pixel size=%1.0f' )
+        m_slider2 . label_ ( 'Gamma=%4.3f' )
 
-   inc(ptrcomp(covers ) ,sizeof(int8u ) );
+        m_slider1 . no_transform
+        m_slider2 . no_transform
 
-   rgba.ConstrInt(m_color.r ,m_color.g ,m_color.b ,a );
-   m_ren.color_  (@rgba );
-   m_square.draw (@m_ras ,@m_sl ,m_ren ,x ,y );
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-   inc(x );
-   dec(num_pix );
+        m_slider1 . Destruct
+        m_slider2 . Destruct
 
-  until num_pix = 0;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            size_mul : int
 
-  dec(num_spans );
+            pixf : pixel_formats
 
- until num_spans = 0;
+            rb : renderer_base
+            ren : renderer_scanline_aa_solid
+            ras : rasterizer_scanline_aa
+            sl : scanline_u8
 
-end;
+            rgba : aggclr
+            gm_no : vertex_source
+            gm_pw : gamma_power
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+            ren_en : renderer_enlarged
 
- m_slider1.Construct(80 ,10 ,600 - 10 ,19 ,not flip_y );
- m_slider2.Construct(80 ,10 + 20 ,600 - 10 ,19 + 20 ,not flip_y_ );
+            ps : path_storage
+            pg : conv_stroke
 
- m_idx:=-1;
+        // Initialize structures
+        pixfmt_bgr24 ( pixf , rbuf_window )
 
- m_x[0 ]:=57;    m_y[0 ]:=100;
- m_x[1 ]:=369;   m_y[1 ]:=170;
- m_x[2 ]:=143;   m_y[2 ]:=310;
+        rb . Construct ( @ pixf )
+        ren . Construct ( @ rb )
 
- add_ctrl(@m_slider1 );
- add_ctrl(@m_slider2 );
+        rgba . ConstrDbl ( 1 , 1 , 1 )
+        rb . clear ( @ rgba )
 
- m_slider1.range_    (8.0 ,100.0 );
- m_slider1.num_steps_(23 );
- m_slider1.value_    (32.0 );
+        sl . Construct
+        ras . Construct
 
- m_slider2.range_(0.1 ,3.0 );
- m_slider2.value_(1.0 );
+        // Draw Zoomed Triangle
+        size_mul := trunc ( m_slider1 . _value )
 
- m_slider1.label_('Pixel size=%1.0f' );
- m_slider2.label_('Gamma=%4.3f' );
+        gm_pw . Construct ( m_slider2 . _value )
+        ras . gamma ( @ gm_pw )
 
- m_slider1.no_transform;
- m_slider2.no_transform;
+        ren_en . Construct ( @ ren , size_mul )
 
-end;
+        rgba . ConstrInt ( 0 , 0 , 0 , 255 )
+        ren_en . color ( @ rgba )
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        ras . reset
+        ras . move_to_d ( m_x [ 0 ] / size_mul , m_y [ 0 ] / size_mul )
+        ras . line_to_d ( m_x [ 1 ] / size_mul , m_y [ 1 ] / size_mul )
+        ras . line_to_d ( m_x [ 2 ] / size_mul , m_y [ 2 ] / size_mul )
 
- m_slider1.Destruct;
- m_slider2.Destruct;
+        render_scanlines ( @ ras , @ sl , @ ren_en )
 
-end;
+        // Draw final triangle bottom-left
+        rgba . ConstrInt ( 0 , 0 , 0 )
+        ren . color_ ( @ rgba )
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- size_mul : int;
+        render_scanlines ( @ ras , @ sl , @ ren )
 
- pixf : pixel_formats;
+        // Draw The Supposed Triangle over
+        gm_no . Construct
+        ras . gamma ( @ gm_no )
 
- rb  : renderer_base;
- ren : renderer_scanline_aa_solid;
- ras : rasterizer_scanline_aa;
- sl  : scanline_u8;
+        ps . Construct
+        pg . Construct ( @ ps )
+        pg . width_ ( 2.0 )
 
- rgba  : aggclr;
- gm_no : vertex_source;
- gm_pw : gamma_power;
+        rgba . ConstrInt ( 0 , 150 , 160 , 200 )
+        ren . color_ ( @ rgba )
 
- ren_en : renderer_enlarged;
+        ps . remove_all
+        ps . move_to ( m_x [ 0 ] , m_y [ 0 ] )
+        ps . line_to ( m_x [ 1 ] , m_y [ 1 ] )
 
- ps : path_storage;
- pg : conv_stroke;
+        ras . add_path ( @ pg )
 
-begin
-// Initialize structures
- pixfmt_bgr24(pixf ,rbuf_window );
+        render_scanlines ( @ ras , @ sl , @ ren )
 
- rb.Construct (@pixf );
- ren.Construct(@rb );
+        ps . remove_all
+        ps . move_to ( m_x [ 1 ] , m_y [ 1 ] )
+        ps . line_to ( m_x [ 2 ] , m_y [ 2 ] )
 
- rgba.ConstrDbl(1 ,1 ,1 );
- rb.clear(@rgba );
+        ras . add_path ( @ pg )
 
- sl.Construct;
- ras.Construct;
+        render_scanlines ( @ ras , @ sl , @ ren )
 
-// Draw Zoomed Triangle
- size_mul:=trunc(m_slider1._value );
+        ps . remove_all
+        ps . move_to ( m_x [ 2 ] , m_y [ 2 ] )
+        ps . line_to ( m_x [ 0 ] , m_y [ 0 ] )
 
- gm_pw.Construct(m_slider2._value );
- ras.gamma      (@gm_pw );
+        ras . add_path ( @ pg )
 
- ren_en.Construct(@ren ,size_mul );
+        render_scanlines ( @ ras , @ sl , @ ren )
 
- rgba.ConstrInt(0 ,0 ,0 ,255 );
- ren_en.color  (@rgba );
+        // Render the controls
+        render_ctrl ( @ ras , @ sl , @ ren , @ m_slider1 )
+        render_ctrl ( @ ras , @ sl , @ ren , @ m_slider2 )
 
- ras.reset;
- ras.move_to_d(m_x[0 ] / size_mul ,m_y[0 ] / size_mul );
- ras.line_to_d(m_x[1 ] / size_mul ,m_y[1 ] / size_mul );
- ras.line_to_d(m_x[2 ] / size_mul ,m_y[2 ] / size_mul );
+        // Free AGG resources
+        ras . Destruct
+        sl . Destruct
 
- render_scanlines(@ras ,@sl ,@ren_en );
+        pg . Destruct
+        ps . Destruct
 
-// Draw final triangle bottom-left
- rgba.ConstrInt(0 ,0 ,0 );
- ren.color_    (@rgba );
+        ren_en . Destruct
 
- render_scanlines(@ras ,@sl ,@ren );
+    { ON_MOUSE_MOVE }
+    procedure the_application . on_mouse_move:
+        var
+            dx , dy : double
 
-// Draw The Supposed Triangle over
- gm_no.Construct;
- ras.gamma(@gm_no );
+        if flags and mouse_left <> 0 then:
+            if m_idx = 3 then:
+                dx := x - m_dx
+                dy := y - m_dy
 
- ps.Construct;
- pg.Construct(@ps );
- pg.width_   (2.0 );
+                m_x [ 1 ] := m_x [ 1 ] - ( m_x [ 0 ] - dx )
+                m_y [ 1 ] := m_y [ 1 ] - ( m_y [ 0 ] - dy )
+                m_x [ 2 ] := m_x [ 2 ] - ( m_x [ 0 ] - dx )
+                m_y [ 2 ] := m_y [ 2 ] - ( m_y [ 0 ] - dy )
+                m_x [ 0 ] := dx
+                m_y [ 0 ] := dy
 
- rgba.ConstrInt(0 ,150 ,160 ,200 );
- ren.color_    (@rgba );
+                force_redraw
+                exit
 
- ps.remove_all;
- ps.move_to(m_x[0 ] ,m_y[0 ] );
- ps.line_to(m_x[1 ] ,m_y[1 ] );
+            if m_idx >= 0 then:
+                m_x [ m_idx ] := x - m_dx
+                m_y [ m_idx ] := y - m_dy
 
- ras.add_path(@pg );
+                force_redraw
 
- render_scanlines(@ras ,@sl ,@ren );
+        else:
+            on_mouse_button_up ( x , y , flags )
 
- ps.remove_all;
- ps.move_to(m_x[1 ] ,m_y[1 ] );
- ps.line_to(m_x[2 ] ,m_y[2 ] );
+    { ON_MOUSE_BUTTON_DOWN }
+    procedure the_application . on_mouse_button_down:
+        var
+            i : unsigned
 
- ras.add_path(@pg );
+        if flags and mouse_left <> 0 then:
+            i := 0
 
- render_scanlines(@ras ,@sl ,@ren );
+            while i < 3 do:
+                if Sqrt ( ( x - m_x [ i ] ) * ( x - m_x [ i ] ) + ( y - m_y [ i ] ) * ( y - m_y [ i ] ) ) < 10.0 then:
+                    m_dx := x - m_x [ i ]
+                    m_dy := y - m_y [ i ]
+                    m_idx := i
 
- ps.remove_all;
- ps.move_to(m_x[2 ] ,m_y[2 ] );
- ps.line_to(m_x[0 ] ,m_y[0 ] );
+                    break
 
- ras.add_path(@pg );
+                inc ( i )
 
- render_scanlines(@ras ,@sl ,@ren );
+            if i = 3 then:
+                if point_in_triangle ( m_x [ 0 ] , m_y [ 0 ] , m_x [ 1 ] , m_y [ 1 ] , m_x [ 2 ] , m_y [ 2 ] , x , y ) then:
+                    m_dx := x - m_x [ 0 ]
+                    m_dy := y - m_y [ 0 ]
+                    m_idx := 3
 
-// Render the controls
- render_ctrl(@ras ,@sl ,@ren ,@m_slider1 );
- render_ctrl(@ras ,@sl ,@ren ,@m_slider2 );
+    { ON_MOUSE_BUTTON_UP }
+    procedure the_application . on_mouse_button_up:
+        m_idx := - 1
 
-// Free AGG resources
- ras.Destruct;
- sl.Destruct;
+    { ON_KEY }
+    procedure the_application . on_key:
+        if key = key_f1 then:
+            message_ ( 'Demonstration of the Anti-Aliasing principle with Subpixel Accuracy.'#13 + 'The triangle is rendered two times, with its "natural" size (at the bottom-left)'#13 + 'and enlarged. To draw the enlarged version there was a special scanline'#13 + 'renderer written (see class renderer_enlarged in the source code).'#13#13 + 'How to play with:'#13#13 + 'You can drag the whole triangle as well as each vertex of it.'#13 + 'Also change "Gamma" to see how it affects the quality of Anti-Aliasing.' + #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory. ' )
 
- pg.Destruct;
- ps.Destruct;
+    var
+        app : the_application
 
- ren_en.Destruct;
+    app . Construct ( pix_format_bgr24 , flip_y )
+    app . caption_ ( 'AGG Example. Anti-Aliasing Demo (F1-Help)' )
 
-end;
+    if app . init ( 600 , 400 , window_resize ) then:
+        app . run
 
-{ ON_MOUSE_MOVE }
-procedure the_application.on_mouse_move;
-var
- dx ,dy : double;
-
-begin
- if flags and mouse_left <> 0 then
-  begin
-   if m_idx = 3 then
-    begin
-     dx:=x - m_dx;
-     dy:=y - m_dy;
-
-     m_x[1 ]:=m_x[1 ] - (m_x[0 ] - dx );
-     m_y[1 ]:=m_y[1 ] - (m_y[0 ] - dy );
-     m_x[2 ]:=m_x[2 ] - (m_x[0 ] - dx );
-     m_y[2 ]:=m_y[2 ] - (m_y[0 ] - dy );
-     m_x[0 ]:= dx;
-     m_y[0 ]:= dy;
-
-     force_redraw;
-     exit;
-
-    end;
-
-   if m_idx >= 0 then
-    begin
-     m_x[m_idx ]:=x - m_dx;
-     m_y[m_idx ]:=y - m_dy;
-
-     force_redraw;
-
-    end; 
-
-  end
- else
-  on_mouse_button_up(x ,y ,flags );
-
-end;
-
-{ ON_MOUSE_BUTTON_DOWN }
-procedure the_application.on_mouse_button_down;
-var
- i : unsigned;
-
-begin
- if flags and mouse_left <> 0 then
-  begin
-   i:=0;
-
-   while i < 3 do
-    begin
-     if Sqrt((x - m_x[ i ] ) * (x - m_x[i ] ) + (y - m_y[i ] ) * (y - m_y[i ] ) ) < 10.0 then
-      begin
-       m_dx :=x - m_x[i ];
-       m_dy :=y - m_y[i ];
-       m_idx:=i;
-
-       break;
-
-      end;
-
-     inc(i );
-
-    end;
-
-   if i = 3 then
-    if point_in_triangle(m_x[0 ] ,m_y[0 ] ,m_x[1 ] ,m_y[1 ] ,m_x[2 ] ,m_y[2 ] ,x ,y ) then
-     begin
-      m_dx :=x - m_x[0 ];
-      m_dy :=y - m_y[0 ];
-      m_idx:=3;
-
-     end;
-
-  end;
-
-end;
-
-{ ON_MOUSE_BUTTON_UP }
-procedure the_application.on_mouse_button_up;
-begin
- m_idx:=-1;
-
-end;
-
-{ ON_KEY }
-procedure the_application.on_key;
-begin
- if key = key_f1 then
-  message_(
-   'Demonstration of the Anti-Aliasing principle with Subpixel Accuracy.'#13 +
-   'The triangle is rendered two times, with its "natural" size (at the bottom-left)'#13 +
-   'and enlarged. To draw the enlarged version there was a special scanline'#13 +
-   'renderer written (see class renderer_enlarged in the source code).'#13#13+
-   'How to play with:'#13#13 +
-   'You can drag the whole triangle as well as each vertex of it.'#13 +
-   'Also change "Gamma" to see how it affects the quality of Anti-Aliasing.' +
-   #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory.  ' );
-
-end;
-
-VAR
- app : the_application;
-
-BEGIN
- app.Construct(pix_format_bgr24 ,flip_y );
- app.caption_ ('AGG Example. Anti-Aliasing Demo (F1-Help)' );
-
- if app.init(600 ,400 ,window_resize ) then
-  app.run;
-
- app.Destruct;
-
-END.
+    app . Destruct

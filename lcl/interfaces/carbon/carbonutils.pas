@@ -18,9 +18,10 @@
  *****************************************************************************
 }
 
-unit CarbonUtils;
+unit CarbonUtils
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$inline on}
 
 interface
@@ -28,39 +29,33 @@ interface
 // defines
 {$I carbondefines.inc}
 
-uses
-  MacOSAll;
+uses MacOSAll
 
 type
-  TFourCC = packed array[0..3] of Char;
+    TFourCC = packed array [ 0 .. 3 ] of Char
 
-// in eventhandlers UInt32 and FourCCs are mixed, so we provide here some fixup wrappers
-function MakeEventSpec(AClass: TFourCC; AKind: UInt32): EventTypeSpec; //inline;
-function MakeEventSpec(AClass, AKind: TFourCC): EventTypeSpec; //inline;
-function MakeEventSpec(AClass, AKind: UInt32): EventTypeSpec; //inline;
+    // in eventhandlers UInt32 and FourCCs are mixed, so we provide here some fixup wrappers
+function MakeEventSpec ( AClass : TFourCC ; AKind : UInt32 ) : EventTypeSpec
+//inline;
+function MakeEventSpec ( AClass , AKind : TFourCC ) : EventTypeSpec
+//inline;
+function MakeEventSpec ( AClass , AKind : UInt32 ) : EventTypeSpec
+//inline;
 
-function MakeFourCC(AFourCC: TFourCC): FourCharCode; //inline;
+function MakeFourCC ( AFourCC : TFourCC ) : FourCharCode
+//inline;
 
 // Some missing macros (params differ)
-function InstallMenuEventHandler(inMenu: MenuRef;
-  inHandler: EventHandlerUPP; inNumTypes: UInt32; inList: EventTypeSpecPtr;
-  inUserData: Pointer; outRef: EventHandlerRefPtr): Boolean;
-function InstallControlEventHandler(inControl: ControlRef;
-  inHandler: EventHandlerUPP; inNumTypes: UInt32; inList: EventTypeSpecPtr;
-  inUserData: Pointer; outRef: EventHandlerRefPtr): Boolean;
-function InstallWindowEventHandler(inWindow: WindowRef;
-  inHandler: EventHandlerUPP; inNumTypes: UInt32; inList: EventTypeSpecPtr;
-  inUserData: Pointer; outRef: EventHandlerRefPtr): Boolean;
-function InstallApplicationEventHandler(inHandler: EventHandlerUPP;
-  inNumTypes: UInt32; inList: EventTypeSpecPtr; inUserData: Pointer;
-  outRef: EventHandlerRefPtr): Boolean;
+function InstallMenuEventHandler ( inMenu : MenuRef ; inHandler : EventHandlerUPP ; inNumTypes : UInt32 ; inList : EventTypeSpecPtr ; inUserData : Pointer ; outRef : EventHandlerRefPtr ) : Boolean
+function InstallControlEventHandler ( inControl : ControlRef ; inHandler : EventHandlerUPP ; inNumTypes : UInt32 ; inList : EventTypeSpecPtr ; inUserData : Pointer ; outRef : EventHandlerRefPtr ) : Boolean
+function InstallWindowEventHandler ( inWindow : WindowRef ; inHandler : EventHandlerUPP ; inNumTypes : UInt32 ; inList : EventTypeSpecPtr ; inUserData : Pointer ; outRef : EventHandlerRefPtr ) : Boolean
+function InstallApplicationEventHandler ( inHandler : EventHandlerUPP ; inNumTypes : UInt32 ; inList : EventTypeSpecPtr ; inUserData : Pointer ; outRef : EventHandlerRefPtr ) : Boolean
 
-function CGRectMake(x, y, width, height: Float32): CGRect;
+function CGRectMake ( x , y , width , height : Float32 ) : CGRect
 
 implementation
 
-uses
-  CarbonProc, CarbonDbgConsts;
+uses CarbonProc , CarbonDbgConsts
 
 {------------------------------------------------------------------------------
   Name:    MakeEventSpec
@@ -68,11 +63,9 @@ uses
            AKind  - Event kind
   Returns: Event type specification
  ------------------------------------------------------------------------------}
-function MakeEventSpec(AClass, AKind: TFourCC): EventTypeSpec;
-begin
-  Result.eventClass := FourCharCode(AClass);
-  Result.eventKind := FourCharCode(AKind);
-end;
+function MakeEventSpec ( AClass , AKind : TFourCC ) : EventTypeSpec:
+    Result . eventClass := FourCharCode ( AClass )
+    Result . eventKind := FourCharCode ( AKind )
 
 {------------------------------------------------------------------------------
   Name:    MakeEventSpec
@@ -80,11 +73,9 @@ end;
            AKind  - Event kind
   Returns: Event type specification
  ------------------------------------------------------------------------------}
-function MakeEventSpec(AClass, AKind: UInt32): EventTypeSpec;
-begin
-  Result.eventClass := AClass;
-  Result.eventKind := AKind;
-end;
+function MakeEventSpec ( AClass , AKind : UInt32 ) : EventTypeSpec:
+    Result . eventClass := AClass
+    Result . eventKind := AKind
 
 {------------------------------------------------------------------------------
   Name:    MakeEventSpec
@@ -92,21 +83,17 @@ end;
            AKind  - Event kind
   Returns: Event type specification
  ------------------------------------------------------------------------------}
-function MakeEventSpec(AClass: TFourCC; AKind: UInt32): EventTypeSpec;
-begin
-  Result.eventClass := FourCharCode(AClass);
-  Result.eventKind := AKind;
-end;
+function MakeEventSpec ( AClass : TFourCC ; AKind : UInt32 ) : EventTypeSpec:
+    Result . eventClass := FourCharCode ( AClass )
+    Result . eventKind := AKind
 
 {------------------------------------------------------------------------------
   Name:    MakeFourCC
   Params:  AFourCC - Four char code
   Returns: Four char code
  ------------------------------------------------------------------------------}
-function MakeFourCC(AFourCC: TFourCC): FourCharCode;
-begin
-  Result := FourCharCode(AFourCC);
-end;
+function MakeFourCC ( AFourCC : TFourCC ) : FourCharCode:
+    Result := FourCharCode ( AFourCC )
 
 {------------------------------------------------------------------------------
   Name:    InstallMenuEventHandler
@@ -120,14 +107,8 @@ end;
 
   Installs the handler for the specified event types on the menu
  ------------------------------------------------------------------------------}
-function InstallMenuEventHandler(inMenu: MenuRef; inHandler: EventHandlerUPP;
-  inNumTypes: UInt32; inList: EventTypeSpecPtr; inUserData: Pointer;
-  outRef: EventHandlerRefPtr): Boolean;
-begin
-  Result := not OSError(
-    InstallEventHandler(GetMenuEventTarget(inMenu), inHandler, inNumTypes,
-      inList, inUserData, outRef), 'InstallMenuEventHandler', SInstallEvent);
-end;
+function InstallMenuEventHandler ( inMenu : MenuRef ; inHandler : EventHandlerUPP ; inNumTypes : UInt32 ; inList : EventTypeSpecPtr ; inUserData : Pointer ; outRef : EventHandlerRefPtr ) : Boolean:
+    Result := not OSError ( InstallEventHandler ( GetMenuEventTarget ( inMenu ) , inHandler , inNumTypes , inList , inUserData , outRef ) , 'InstallMenuEventHandler' , SInstallEvent )
 
 {------------------------------------------------------------------------------
   Name:    InstallControlEventHandler
@@ -141,14 +122,8 @@ end;
   
   Installs the handler for the specified event types on the control
  ------------------------------------------------------------------------------}
-function InstallControlEventHandler(inControl: ControlRef;
-  inHandler: EventHandlerUPP; inNumTypes: UInt32; inList: EventTypeSpecPtr;
-  inUserData: Pointer; outRef: EventHandlerRefPtr): Boolean;
-begin
-  Result := not OSError(
-    InstallEventHandler(GetControlEventTarget(inControl), inHandler, inNumTypes,
-      inList, inUserData, outRef), 'InstallControlEventHandler', SInstallEvent);
-end;
+function InstallControlEventHandler ( inControl : ControlRef ; inHandler : EventHandlerUPP ; inNumTypes : UInt32 ; inList : EventTypeSpecPtr ; inUserData : Pointer ; outRef : EventHandlerRefPtr ) : Boolean:
+    Result := not OSError ( InstallEventHandler ( GetControlEventTarget ( inControl ) , inHandler , inNumTypes , inList , inUserData , outRef ) , 'InstallControlEventHandler' , SInstallEvent )
 
 {------------------------------------------------------------------------------
   Name:    InstallWindowEventHandler
@@ -162,14 +137,8 @@ end;
 
   Installs the handler for the specified event types on the window
  ------------------------------------------------------------------------------}
-function InstallWindowEventHandler(inWindow: WindowRef;
-  inHandler: EventHandlerUPP; inNumTypes: UInt32; inList: EventTypeSpecPtr;
-  inUserData: Pointer; outRef: EventHandlerRefPtr): Boolean;
-begin
-  Result := not OSError(
-    InstallEventHandler(GetWindowEventTarget(inWindow), inHandler, inNumTypes,
-      inList, inUserData, outRef), 'InstallWindowEventHandler', SInstallEvent);
-end;
+function InstallWindowEventHandler ( inWindow : WindowRef ; inHandler : EventHandlerUPP ; inNumTypes : UInt32 ; inList : EventTypeSpecPtr ; inUserData : Pointer ; outRef : EventHandlerRefPtr ) : Boolean:
+    Result := not OSError ( InstallEventHandler ( GetWindowEventTarget ( inWindow ) , inHandler , inNumTypes , inList , inUserData , outRef ) , 'InstallWindowEventHandler' , SInstallEvent )
 
 {------------------------------------------------------------------------------
   Name:    InstallApplicationEventHandler
@@ -182,23 +151,13 @@ end;
 
   Installs the handler for the specified event types on the application
  ------------------------------------------------------------------------------}
-function InstallApplicationEventHandler(inHandler: EventHandlerUPP;
-  inNumTypes: UInt32; inList: EventTypeSpecPtr; inUserData: Pointer;
-  outRef: EventHandlerRefPtr): Boolean;
-begin
-  Result := not OSError(
-    InstallEventHandler(GetApplicationEventTarget, inHandler, inNumTypes,
-      inList, inUserData, outRef), 'InstallApplicationEventHandler',
-    SInstallEvent);
-end;
+function InstallApplicationEventHandler ( inHandler : EventHandlerUPP ; inNumTypes : UInt32 ; inList : EventTypeSpecPtr ; inUserData : Pointer ; outRef : EventHandlerRefPtr ) : Boolean:
+    Result := not OSError ( InstallEventHandler ( GetApplicationEventTarget , inHandler , inNumTypes , inList , inUserData , outRef ) , 'InstallApplicationEventHandler' , SInstallEvent )
 
-
-function CGRectMake(x, y, width, height: Float32): CGRect;
-begin
-  Result.origin.x := x;
-  Result.origin.y := y;
-  Result.size.width := width;
-  Result.size.height := height;
-end;
+function CGRectMake ( x , y , width , height : Float32 ) : CGRect:
+    Result . origin . x := x
+    Result . origin . y := y
+    Result . size . width := width
+    Result . size . height := height
 
 end.

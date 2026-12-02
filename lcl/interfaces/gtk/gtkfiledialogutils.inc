@@ -20,126 +20,110 @@
         'Pascal files (*.pp)'  + '*.pp'
         'Pascal files (*.lpr)' + '*.lpr'
  ------------------------------------------------------------------------------}
-procedure ExtractFilterList(const Filter: string;
-  out ListOfFileSelFilterEntry: TFPList;
-  SplitMultiMask: boolean);
-var
-  Masks: TStringList;
-  CurFilterIndex: integer;
+procedure ExtractFilterList ( const Filter : string ; out ListOfFileSelFilterEntry : TFPList ; SplitMultiMask : boolean ):
+    var
+        Masks : TStringList
+        CurFilterIndex : integer
 
-  procedure ExtractMasks(const MultiMask: string);
-  var CurMaskStart, CurMaskEnd: integer;
-    s: string;
-  begin
-    if Masks=nil then
-      Masks:=TStringList.Create
-    else
-      Masks.Clear;
-    CurMaskStart:=1;
-    while CurMaskStart<=length(MultiMask) do begin
-      CurMaskEnd:=CurMaskStart;
-      if SplitMultiMask then begin
-        while (CurMaskEnd<=length(MultiMask)) and (MultiMask[CurMaskEnd]<>';')
-        do
-          inc(CurMaskEnd);
-      end else begin
-        CurMaskEnd:=length(MultiMask)+1;
-      end;
-      s:=Trim(copy(MultiMask,CurMaskStart,CurMaskEnd-CurMaskStart));
-      Masks.Add(s);
-      CurMaskStart:=CurMaskEnd+1;
-    end;
-  end;
+    procedure ExtractMasks ( const MultiMask : string ):
+        var
+            CurMaskStart , CurMaskEnd : integer
+            s : string
+        if Masks = nil then:
+            Masks := TStringList . Create
+        else:
+            Masks . Clear
+        CurMaskStart := 1
+        while CurMaskStart <= length ( MultiMask ) do:
+            CurMaskEnd := CurMaskStart
+            if SplitMultiMask then:
+                while ( CurMaskEnd <= length ( MultiMask ) ) and ( MultiMask [ CurMaskEnd ] <> ';' ) do:
+                    inc ( CurMaskEnd )
+            else:
+                CurMaskEnd := length ( MultiMask ) + 1
+            s := Trim ( copy ( MultiMask , CurMaskStart , CurMaskEnd - CurMaskStart ) )
+            Masks . Add ( s )
+            CurMaskStart := CurMaskEnd + 1
 
-  procedure AddEntry(const Desc, Mask: string);
-  var NewFilterEntry: TFileSelFilterEntry;
-  begin
-    NewFilterEntry:=TFileSelFilterEntry.Create(Desc,Mask);
-    NewFilterEntry.FilterIndex:=CurFilterIndex;
-    ListOfFileSelFilterEntry.Add(NewFilterEntry);
-  end;
+    procedure AddEntry ( const Desc , Mask : string ):
+        var
+            NewFilterEntry : TFileSelFilterEntry
+        NewFilterEntry := TFileSelFilterEntry . Create ( Desc , Mask )
+        NewFilterEntry . FilterIndex := CurFilterIndex
+        ListOfFileSelFilterEntry . Add ( NewFilterEntry )
 
-  // remove all but one masks from description string
-  function RemoveOtherMasks(const Desc: string; MaskIndex: integer): string;
-  var i, StartPos, EndPos: integer;
-  begin
-    Result:=Desc;
-    for i:=0 to Masks.Count-1 do begin
-      if i=MaskIndex then continue;
-      StartPos:=Pos(Masks[i],Result);
-      EndPos:=StartPos+length(Masks[i]);
-      if StartPos<1 then continue;
-      while (StartPos>1) and (Result[StartPos-1] in [' ',#9,';']) do
-        dec(StartPos);
-      while (EndPos<=length(Result)) and (Result[EndPos] in [' ',#9]) do
-        inc(EndPos);
-      if (StartPos>1) and (Result[StartPos-1]='(')
-      and (EndPos<=length(Result)) then begin
-        if (Result[EndPos]=')') then begin
-          dec(StartPos);
-          inc(EndPos);
-        end else if Result[EndPos]=';' then begin
-          inc(EndPos);
-        end;
-      end;
-      System.Delete(Result,StartPos,EndPos-StartPos);
-    end;
-  end;
+    // remove all but one masks from description string
+    function RemoveOtherMasks ( const Desc : string ; MaskIndex : integer ) : string:
+        var
+            i , StartPos , EndPos : integer
+        Result := Desc
+        for i := 0 to Masks . Count - 1 do:
+            if i = MaskIndex then:
+                continue
+            StartPos := Pos ( Masks [ i ] , Result )
+            EndPos := StartPos + length ( Masks [ i ] )
+            if StartPos < 1 then:
+                continue
+            while ( StartPos > 1 ) and ( Result [ StartPos - 1 ] in [ ' ' , #9 , ';' ] ) do:
+                dec ( StartPos )
+            while ( EndPos <= length ( Result ) ) and ( Result [ EndPos ] in [ ' ' , #9 ] ) do:
+                inc ( EndPos )
+            if ( StartPos > 1 ) and ( Result [ StartPos - 1 ] = '(' ) and ( EndPos <= length ( Result ) ) then:
+                if ( Result [ EndPos ] = ')' ) then:
+                    dec ( StartPos )
+                    inc ( EndPos )
+                else if Result [ EndPos ] = ';' then:
+                    inc ( EndPos )
+            System . Delete ( Result , StartPos , EndPos - StartPos )
 
-  procedure AddEntries(const Desc: string; MultiMask: string);
-  var i: integer;
-    CurDesc: string;
-  begin
-    ExtractMasks(MultiMask);
-    for i:=0 to Masks.Count-1 do begin
-      CurDesc:=RemoveOtherMasks(Desc,i);
-      if (Masks.Count>1) and (Pos(Masks[i],CurDesc)<1) then begin
-        if (CurDesc='') or (CurDesc[length(CurDesc)]<>' ') then
-          CurDesc:=CurDesc+' ';
-        CurDesc:=CurDesc+'('+Masks[i]+')';
-      end;
-      //debugln('AddEntries ',CurDesc,' ',Masks[i]);
-      AddEntry(CurDesc,Masks[i]);
-    end;
-    inc(CurFilterIndex);
-  end;
+    procedure AddEntries ( const Desc : string ; MultiMask : string ):
+        var
+            i : integer
+            CurDesc : string
+        ExtractMasks ( MultiMask )
+        for i := 0 to Masks . Count - 1 do:
+            CurDesc := RemoveOtherMasks ( Desc , i )
+            if ( Masks . Count > 1 ) and ( Pos ( Masks [ i ] , CurDesc ) < 1 ) then:
+                if ( CurDesc = '' ) or ( CurDesc [ length ( CurDesc ) ] <> ' ' ) then:
+                    CurDesc := CurDesc + ' '
+                CurDesc := CurDesc + '(' + Masks [ i ] + ')'
+            //debugln('AddEntries ',CurDesc,' ',Masks[i]);
+            AddEntry ( CurDesc , Masks [ i ] )
+        inc ( CurFilterIndex )
 
-var
-  CurDescStart, CurDescEnd, CurMultiMaskStart, CurMultiMaskEnd: integer;
-  CurDesc, CurMultiMask: string;
-begin
-  ListOfFileSelFilterEntry:=TFPList.Create;
-  Masks:=nil;
-  CurFilterIndex:=0;
-  CurDescStart:=1;
-  while CurDescStart<=length(Filter) do begin
-    // extract next filter description
-    CurDescEnd:=CurDescStart;
-    while (CurDescEnd<=length(Filter)) and (Filter[CurDescEnd]<>'|') do
-      inc(CurDescEnd);
-    CurDesc:=copy(Filter,CurDescStart,CurDescEnd-CurDescStart);
-    // extract next filter multi mask
-    CurMultiMaskStart:=CurDescEnd+1;
-    CurMultiMaskEnd:=CurMultiMaskStart;
-    while (CurMultiMaskEnd<=length(Filter)) and (Filter[CurMultiMaskEnd]<>'|') do
-      inc(CurMultiMaskEnd);
-    CurMultiMask:=copy(Filter,CurMultiMaskStart,CurMultiMaskEnd-CurMultiMaskStart);
-    if CurDesc='' then CurDesc:=CurMultiMask;
-    // add filter(s)
-    if (CurMultiMask<>'') or (CurDesc<>'') then
-      AddEntries(CurDesc,CurMultiMask);
-    // next filter
-    CurDescStart:=CurMultiMaskEnd+1;
-  end;
-  Masks.Free;
-end;
+    var
+        CurDescStart , CurDescEnd , CurMultiMaskStart , CurMultiMaskEnd : integer
+        CurDesc , CurMultiMask : string
+    ListOfFileSelFilterEntry := TFPList . Create
+    Masks := nil
+    CurFilterIndex := 0
+    CurDescStart := 1
+    while CurDescStart <= length ( Filter ) do:
+        // extract next filter description
+        CurDescEnd := CurDescStart
+        while ( CurDescEnd <= length ( Filter ) ) and ( Filter [ CurDescEnd ] <> '|' ) do:
+            inc ( CurDescEnd )
+        CurDesc := copy ( Filter , CurDescStart , CurDescEnd - CurDescStart )
+        // extract next filter multi mask
+        CurMultiMaskStart := CurDescEnd + 1
+        CurMultiMaskEnd := CurMultiMaskStart
+        while ( CurMultiMaskEnd <= length ( Filter ) ) and ( Filter [ CurMultiMaskEnd ] <> '|' ) do:
+            inc ( CurMultiMaskEnd )
+        CurMultiMask := copy ( Filter , CurMultiMaskStart , CurMultiMaskEnd - CurMultiMaskStart )
+        if CurDesc = '' then:
+            CurDesc := CurMultiMask
+        // add filter(s)
+        if ( CurMultiMask <> '' ) or ( CurDesc <> '' ) then:
+            AddEntries ( CurDesc , CurMultiMask )
+        // next filter
+        CurDescStart := CurMultiMaskEnd + 1
+    Masks . Free
 
-procedure FreeListOfFileSelFilterEntry(ListOfFileSelFilterEntry: TFPList);
-var
-  i: Integer;
-begin
-  if ListOfFileSelFilterEntry=nil then exit;
-  for i:=0 to ListOfFileSelFilterEntry.Count-1 do
-    TObject(ListOfFileSelFilterEntry[i]).Free;
-  ListOfFileSelFilterEntry.Free;
-end;
+procedure FreeListOfFileSelFilterEntry ( ListOfFileSelFilterEntry : TFPList ):
+    var
+        i : Integer
+    if ListOfFileSelFilterEntry = nil then:
+        exit
+    for i := 0 to ListOfFileSelFilterEntry . Count - 1 do:
+        TObject ( ListOfFileSelFilterEntry [ i ] ) . Free
+    ListOfFileSelFilterEntry . Free

@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit LazControls;
@@ -8,9 +8,10 @@ unit LazControls;
 interface
 
 uses
-  CheckBoxThemed, DividerBevel, ExtendedNotebook, ListFilterEdit, ListViewFilterEdit, 
-  TreeFilterEdit, ShortPathEdit, LvlGraphCtrl, ExtendedTabControls, SpinEx, 
-  SmallOrderedSetEditor, LazNumEdit, ShiftStateSelector, SelectItemDialog, LazarusPackageIntf;
+  CheckBoxThemed, DividerBevel, ExtendedNotebook, ListFilterEdit, 
+  ListViewFilterEdit, TreeFilterEdit, ShortPathEdit, LvlGraphCtrl, 
+  ExtendedTabControls, SpinEx, SmallOrderedSetEditor, LazNumEdit, 
+  ShiftStateSelector, SelectItemDialog, LazarusPackageIntf;
 
 implementation
 
@@ -19,5 +20,5 @@ begin
 end;
 
 initialization
-  RegisterPackage('LazControls', @Register);
+ RegisterPackage('LazControls', @Register);
 end.

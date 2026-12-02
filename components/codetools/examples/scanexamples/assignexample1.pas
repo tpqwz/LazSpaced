@@ -1,32 +1,27 @@
-unit AssignExample1;
+unit AssignExample1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, sysutils;
+uses Classes , sysutils
 
 type
 
-  { TMyPersistent }
+    { TMyPersistent }
 
-  TMyPersistent = class(TComponent)
-  private
-    FMyInt: integer;
-  public
-    procedure CopyFrom(Src: TMyPersistent);
-    property MyInt: integer read FMyInt write FMyInt;
-  end;
+    TMyPersistent = class ( TComponent ):
+        private
+        FMyInt : integer
+        public
+        procedure CopyFrom ( Src : TMyPersistent )
+        property MyInt : integer read FMyInt write FMyInt
 
 implementation
 
 { TMyPersistent }
 
-procedure TMyPersistent.CopyFrom(Src: TMyPersistent);
-begin
-
-end;
+procedure TMyPersistent . CopyFrom ( Src : TMyPersistent ):
 
 end.
-

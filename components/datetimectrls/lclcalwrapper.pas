@@ -24,92 +24,70 @@ BEST REGARDS TO LAZARUS COMMUNITY!
 - - - - - - - - - - - - - - - - - -
    I do hope the DateTimeCtrls package will be useful.
 }
-unit lclcalwrapper;
+unit lclcalwrapper
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, Controls, Calendar, CalControlWrapper, LMessages;
+uses Classes , Controls , Calendar , CalControlWrapper , LMessages
 
 type
 
-  { TLCLCalendarWrapper }
+    { TLCLCalendarWrapper }
 
-  TLCLCalendarWrapper = class(TCalendarControlWrapper)
-  private
-    PrevCalendarWndProc: TWndMethod;
-    CanClose: Boolean;
-    procedure LCLCalendarWrapperWndProc(var TheMessage: TLMessage);
-  public
-    class function GetCalendarControlClass: TControlClass; override;
-    procedure SetDate(Date: TDate); override;
-    function GetDate: TDate; override;
-    function AreCoordinatesOnDate(X, Y: Integer): Boolean; override;
-    function InMonthView: Boolean; override;
-
-    constructor Create; override;
-    destructor Destroy; override;
-  end;
+    TLCLCalendarWrapper = class ( TCalendarControlWrapper ):
+        private
+        PrevCalendarWndProc : TWndMethod
+        CanClose : Boolean
+        procedure LCLCalendarWrapperWndProc ( var TheMessage : TLMessage )
+        public
+        class function GetCalendarControlClass : TControlClass; override;
+        procedure SetDate ( Date : TDate ); override;
+        function GetDate : TDate; override;
+        function AreCoordinatesOnDate ( X , Y : Integer ) : Boolean; override;
+        function InMonthView : Boolean; override;
+        constructor Create; override;
+        destructor Destroy; override;
 
 implementation
 
 { TLCLCalendarWrapper }
 
-procedure TLCLCalendarWrapper.LCLCalendarWrapperWndProc(
-  var TheMessage: TLMessage);
-begin
-  if TheMessage.msg = LM_LBUTTONDOWN then
-    CanClose := InMonthView;
+procedure TLCLCalendarWrapper . LCLCalendarWrapperWndProc ( var TheMessage : TLMessage ):
+    if TheMessage . msg = LM_LBUTTONDOWN then:
+        CanClose := InMonthView
 
-  if Assigned(PrevCalendarWndProc) then
-    PrevCalendarWndProc(TheMessage);
-end;
+    if Assigned ( PrevCalendarWndProc ) then:
+        PrevCalendarWndProc ( TheMessage )
 
-class function TLCLCalendarWrapper.GetCalendarControlClass: TControlClass;
-begin
-  Result := TCalendar;
-end;
+class function TLCLCalendarWrapper . GetCalendarControlClass : TControlClass:
+    Result := TCalendar
 
-procedure TLCLCalendarWrapper.SetDate(Date: TDate);
-begin
-  TCalendar(GetCalendarControl).DateTime := Date;
-end;
+procedure TLCLCalendarWrapper . SetDate ( Date : TDate ):
+    TCalendar ( GetCalendarControl ) . DateTime := Date
 
-function TLCLCalendarWrapper.GetDate: TDate;
-begin
-  Result := TCalendar(GetCalendarControl).DateTime;
-end;
+function TLCLCalendarWrapper . GetDate : TDate:
+    Result := TCalendar ( GetCalendarControl ) . DateTime
 
-function TLCLCalendarWrapper.AreCoordinatesOnDate(X, Y: Integer): Boolean;
-begin
-  Result :=
-    CanClose and InMonthView and
-    (TCalendar(GetCalendarControl).HitTest(Point(X, Y)) in [cpDate, cpNoWhere]);
+function TLCLCalendarWrapper . AreCoordinatesOnDate ( X , Y : Integer ) : Boolean:
+    Result := CanClose and InMonthView and ( TCalendar ( GetCalendarControl ) . HitTest ( Point ( X , Y ) ) in [ cpDate , cpNoWhere ] )
 
-  CanClose := True;
-end;
+    CanClose := True
 
-function TLCLCalendarWrapper.InMonthView: Boolean;
-begin
-  Result := TCalendar(GetCalendarControl).GetCalendarView = cvMonth;
-end;
+function TLCLCalendarWrapper . InMonthView : Boolean:
+    Result := TCalendar ( GetCalendarControl ) . GetCalendarView = cvMonth
 
-constructor TLCLCalendarWrapper.Create;
-begin
-  inherited Create;
+constructor TLCLCalendarWrapper . Create:
+    inherited Create
 
-  CanClose := True;
-  PrevCalendarWndProc := GetCalendarControl.WindowProc;
-  GetCalendarControl.WindowProc := @LCLCalendarWrapperWndProc;
-end;
+    CanClose := True
+    PrevCalendarWndProc := GetCalendarControl . WindowProc
+    GetCalendarControl . WindowProc := @ LCLCalendarWrapperWndProc
 
-destructor TLCLCalendarWrapper.Destroy;
-begin
-  GetCalendarControl.WindowProc := PrevCalendarWndProc;
-  inherited Destroy;
-end;
+destructor TLCLCalendarWrapper . Destroy:
+    GetCalendarControl . WindowProc := PrevCalendarWndProc
+    inherited Destroy
 
 end.
-

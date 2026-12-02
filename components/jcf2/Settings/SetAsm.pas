@@ -1,4 +1,4 @@
-unit SetAsm;
+unit SetAsm
 {(*}
 (*------------------------------------------------------------------------------
  Delphi Code formatter source code 
@@ -28,99 +28,86 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  JcfSetBase,
-  SettingsTypes, SettingsStream;
+uses JcfSetBase , SettingsTypes , SettingsStream
 
 type
 
-  TSetAsm = class(TSetBase)
-  private
-    feCapitalisation: TCapitalisationType;
-    fiBreaksAfterLabel: integer;
-    fbBreaksAfterLabelEnabled: boolean;
-    fbStatementIndentEnabled: boolean;
-    fiStatementIndent: integer;
-    fbParamsIndentEnabled: boolean;
-    fiParamsIndent: integer;
+    TSetAsm = class ( TSetBase ):
+        private
+        feCapitalisation : TCapitalisationType
+        fiBreaksAfterLabel : integer
+        fbBreaksAfterLabelEnabled : boolean
+        fbStatementIndentEnabled : boolean
+        fiStatementIndent : integer
+        fbParamsIndentEnabled : boolean
+        fiParamsIndent : integer
 
-  protected
-  public
-    constructor Create;
+        protected
+        public
+        constructor Create
 
-    procedure WriteToStream(const pcOut: TSettingsOutput); override;
-    procedure ReadFromStream(const pcStream: TSettingsInput); override;
+        procedure WriteToStream ( const pcOut : TSettingsOutput ); override;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); override;
+        property Capitalisation : TCapitalisationType Read feCapitalisation Write feCapitalisation
+        property BreaksAfterLabel : integer read fiBreaksAfterLabel write fiBreaksAfterLabel
 
-    property Capitalisation: TCapitalisationType Read feCapitalisation Write feCapitalisation;
-    property BreaksAfterLabel: integer read fiBreaksAfterLabel write fiBreaksAfterLabel;
+        property BreaksAfterLabelEnabled : boolean Read fbBreaksAfterLabelEnabled Write fbBreaksAfterLabelEnabled
+        property StatementIndentEnabled : boolean Read fbStatementIndentEnabled Write fbStatementIndentEnabled
+        property ParamsIndentEnabled : boolean Read fbParamsIndentEnabled Write fbParamsIndentEnabled
 
-    property BreaksAfterLabelEnabled: boolean Read fbBreaksAfterLabelEnabled Write fbBreaksAfterLabelEnabled;
-    property StatementIndentEnabled: boolean Read fbStatementIndentEnabled Write fbStatementIndentEnabled;
-    property ParamsIndentEnabled: boolean Read fbParamsIndentEnabled Write fbParamsIndentEnabled;
-
-    property StatementIndent: integer read fiStatementIndent write fiStatementIndent;
-    property ParamsIndent: integer read fiParamsIndent write fiParamsIndent;
- end;
+        property StatementIndent : integer read fiStatementIndent write fiStatementIndent
+        property ParamsIndent : integer read fiParamsIndent write fiParamsIndent
 
 implementation
 
-uses
-  SysUtils;
+uses SysUtils
 
 const
-  REG_CAPS = 'Caps';
-  REG_BREAKS_AFTER_LABEL = 'BreaksAfterLabel';
-  //REG_INDENT_LEVEL = 'Indent_';
-  REG_BREAKS_AFTER_LABEL_ENABLED = 'BreaksAfterLabelEnabled';
+    REG_CAPS = 'Caps'
+    REG_BREAKS_AFTER_LABEL = 'BreaksAfterLabel'
+    //REG_INDENT_LEVEL = 'Indent_';
+    REG_BREAKS_AFTER_LABEL_ENABLED = 'BreaksAfterLabelEnabled'
 
-  REG_STATEMENT_INDENT_ENABLED = 'StatementIndentEnabled';
-  REG_PARAMS_INDENT_ENABLED = 'ParamsIndentEnabled';
+    REG_STATEMENT_INDENT_ENABLED = 'StatementIndentEnabled'
+    REG_PARAMS_INDENT_ENABLED = 'ParamsIndentEnabled'
 
-  REG_STATEMENT_INDENT = 'StatementIndent';
-  REG_PARAMS_INDENT = 'ParamsIndent';
+    REG_STATEMENT_INDENT = 'StatementIndent'
+    REG_PARAMS_INDENT = 'ParamsIndent'
 
-  // these are usually 9 and 17
-  // but it's already indented 2 for being a statement in a proc
-  ASM_STATEMENT_DEFAULT_INDENT = 7;
-  ASM_PARAMS_DEFAULT_INDENT = 15;
+    // these are usually 9 and 17
+    // but it's already indented 2 for being a statement in a proc
+    ASM_STATEMENT_DEFAULT_INDENT = 7
+    ASM_PARAMS_DEFAULT_INDENT = 15
 
+constructor TSetAsm . Create:
+    inherited
+    SetSection ( 'Asm' )
 
-constructor TSetAsm.Create;
-begin
-  inherited;
-  SetSection('Asm');
-end;
+procedure TSetAsm . ReadFromStream ( const pcStream : TSettingsInput ):
+    Assert ( pcStream <> nil )
 
+    feCapitalisation := TCapitalisationType ( pcStream . Read ( REG_CAPS , Ord ( ctLeaveAlone ) ) )
+    fiBreaksAfterLabel := pcStream . Read ( REG_BREAKS_AFTER_LABEL , 2 )
 
-procedure TSetAsm.ReadFromStream(const pcStream: TSettingsInput);
-begin
-  Assert(pcStream <> nil);
+    fbBreaksAfterLabelEnabled := pcStream . Read ( REG_BREAKS_AFTER_LABEL_ENABLED , True )
+    fbStatementIndentEnabled := pcStream . Read ( REG_STATEMENT_INDENT_ENABLED , True )
+    fiStatementIndent := pcStream . Read ( REG_STATEMENT_INDENT , ASM_STATEMENT_DEFAULT_INDENT )
 
-  feCapitalisation := TCapitalisationType(pcStream.Read(REG_CAPS, Ord(ctLeaveAlone)));
-  fiBreaksAfterLabel := pcStream.Read(REG_BREAKS_AFTER_LABEL, 2);
+    fbParamsIndentEnabled := pcStream . Read ( REG_PARAMS_INDENT_ENABLED , True )
+    fiParamsIndent := pcStream . Read ( REG_PARAMS_INDENT , ASM_PARAMS_DEFAULT_INDENT )
 
-  fbBreaksAfterLabelEnabled := pcStream.Read(REG_BREAKS_AFTER_LABEL_ENABLED, True);
-  fbStatementIndentEnabled := pcStream.Read(REG_STATEMENT_INDENT_ENABLED, True);
-  fiStatementIndent := pcStream.Read(REG_STATEMENT_INDENT, ASM_STATEMENT_DEFAULT_INDENT);
+procedure TSetAsm . WriteToStream ( const pcOut : TSettingsOutput ):
+    Assert ( pcOut <> nil )
 
-  fbParamsIndentEnabled := pcStream.Read(REG_PARAMS_INDENT_ENABLED, True);
-  fiParamsIndent := pcStream.Read(REG_PARAMS_INDENT, ASM_PARAMS_DEFAULT_INDENT);
-end;
+    pcOut . Write ( REG_CAPS , Ord ( feCapitalisation ) )
+    pcOut . Write ( REG_BREAKS_AFTER_LABEL , fiBreaksAfterLabel )
 
-procedure TSetAsm.WriteToStream(const pcOut: TSettingsOutput);
-begin
-  Assert(pcOut <> nil);
+    pcOut . Write ( REG_BREAKS_AFTER_LABEL_ENABLED , fbBreaksAfterLabelEnabled )
 
-  pcOut.Write(REG_CAPS, Ord(feCapitalisation));
-  pcOut.Write(REG_BREAKS_AFTER_LABEL, fiBreaksAfterLabel);
+    pcOut . Write ( REG_STATEMENT_INDENT_ENABLED , fbStatementIndentEnabled )
+    pcOut . Write ( REG_STATEMENT_INDENT , fiStatementIndent )
 
-  pcOut.Write(REG_BREAKS_AFTER_LABEL_ENABLED, fbBreaksAfterLabelEnabled);
-
-  pcOut.Write(REG_STATEMENT_INDENT_ENABLED, fbStatementIndentEnabled);
-  pcOut.Write(REG_STATEMENT_INDENT, fiStatementIndent);
-
-  pcOut.Write(REG_PARAMS_INDENT_ENABLED, fbParamsIndentEnabled);
-  pcOut.Write(REG_PARAMS_INDENT, fiParamsIndent);
-end;
+    pcOut . Write ( REG_PARAMS_INDENT_ENABLED , fbParamsIndentEnabled )
+    pcOut . Write ( REG_PARAMS_INDENT , fiParamsIndent )
 
 end.

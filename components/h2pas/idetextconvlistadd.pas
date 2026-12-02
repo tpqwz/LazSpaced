@@ -9,104 +9,81 @@
   Abstract:
     A dialog to choose a TCustomTextConverterToolClass.
 }
-unit IDETextConvListAdd;
+unit IDETextConvListAdd
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, Buttons,
-  StdCtrls, IDETextConverter, h2passtrconsts;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , Buttons , StdCtrls , IDETextConverter , h2passtrconsts
 
 type
 
-  { TIDETextConvListAddDlg }
+    { TIDETextConvListAddDlg }
 
-  TIDETextConvListAddDlg = class(TForm)
-    ClassLabel: TLabel;
-    ClassComboBox: TComboBox;
-    AddButton: TButton;
-    CancelButton: TButton;
-    procedure AddButtonClick(Sender: TObject);
-    procedure ClassComboBoxEditingDone(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-  private
-    FToolClass: TCustomTextConverterToolClass;
-    procedure SetToolClass(const AValue: TCustomTextConverterToolClass);
-    procedure FillClassComboBox;
-  public
-    property ToolClass: TCustomTextConverterToolClass read FToolClass write SetToolClass;
-  end;
+    TIDETextConvListAddDlg = class ( TForm ):
+        ClassLabel : TLabel
+        ClassComboBox : TComboBox
+        AddButton : TButton
+        CancelButton : TButton
+        procedure AddButtonClick ( Sender : TObject )
+        procedure ClassComboBoxEditingDone ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        private
+        FToolClass : TCustomTextConverterToolClass
+        procedure SetToolClass ( const AValue : TCustomTextConverterToolClass )
+        procedure FillClassComboBox
+        public
+        property ToolClass : TCustomTextConverterToolClass read FToolClass write SetToolClass
 
-
-function ShowIDETextConvListAddDlg(out ToolClass: TCustomTextConverterToolClass
-  ): TModalResult;
+function ShowIDETextConvListAddDlg ( out ToolClass : TCustomTextConverterToolClass ) : TModalResult
 
 implementation
 
 {$R idetextconvlistadd.lfm}
 
-function ShowIDETextConvListAddDlg(out ToolClass: TCustomTextConverterToolClass
-  ): TModalResult;
-var
-  IDETextConvListAddDlg: TIDETextConvListAddDlg;
-begin
-  IDETextConvListAddDlg:=TIDETextConvListAddDlg.Create(nil);
-  Result:=IDETextConvListAddDlg.ShowModal;
-  ToolClass:=IDETextConvListAddDlg.ToolClass;
-  IDETextConvListAddDlg.Free;
-end;
+function ShowIDETextConvListAddDlg ( out ToolClass : TCustomTextConverterToolClass ) : TModalResult:
+    var
+        IDETextConvListAddDlg : TIDETextConvListAddDlg
+    IDETextConvListAddDlg := TIDETextConvListAddDlg . Create ( nil )
+    Result := IDETextConvListAddDlg . ShowModal
+    ToolClass := IDETextConvListAddDlg . ToolClass
+    IDETextConvListAddDlg . Free
 
 { TIDETextConvListAddDlg }
 
-procedure TIDETextConvListAddDlg.FormCreate(Sender: TObject);
-begin
-  ClassLabel.Caption := h2pSelectAClass;
-  AddButton.Caption := h2pAdd;
-  CancelButton.Caption := h2pCancel2;
-  
-  FillClassComboBox;
-  ToolClass:=TextConverterToolClasses[0];
-end;
+procedure TIDETextConvListAddDlg . FormCreate ( Sender : TObject ):
+    ClassLabel . Caption := h2pSelectAClass
+    AddButton . Caption := h2pAdd
+    CancelButton . Caption := h2pCancel2
 
-procedure TIDETextConvListAddDlg.ClassComboBoxEditingDone(Sender: TObject);
-begin
-  FToolClass:=TextConverterToolClasses.FindByFirstLineOfClassDescription(
-                                                            ClassComboBox.Text);
-end;
+    FillClassComboBox
+    ToolClass := TextConverterToolClasses [ 0 ]
 
-procedure TIDETextConvListAddDlg.AddButtonClick(Sender: TObject);
-begin
-  if FToolClass=nil then begin
-    MessageDlg(h2pInvalidClass,
-      h2pInvalidClass, mtError, [mbCancel], 0);
-    exit;
-  end;
-  ModalResult:=mrOk;
-end;
+procedure TIDETextConvListAddDlg . ClassComboBoxEditingDone ( Sender : TObject ):
+    FToolClass := TextConverterToolClasses . FindByFirstLineOfClassDescription ( ClassComboBox . Text )
 
-procedure TIDETextConvListAddDlg.SetToolClass(
-  const AValue: TCustomTextConverterToolClass);
-begin
-  if FToolClass=AValue then exit;
-  FToolClass:=AValue;
-  if FToolClass<>nil then
-    ClassComboBox.Text:=FToolClass.FirstLineOfClassDescription;
-end;
+procedure TIDETextConvListAddDlg . AddButtonClick ( Sender : TObject ):
+    if FToolClass = nil then:
+        MessageDlg ( h2pInvalidClass , h2pInvalidClass , mtError , [ mbCancel ] , 0 )
+        exit
+    ModalResult := mrOk
 
-procedure TIDETextConvListAddDlg.FillClassComboBox;
-var
-  i: Integer;
-begin
-  ClassComboBox.Items.BeginUpdate;
-  ClassComboBox.Items.Clear;
-  for i:=0 to TextConverterToolClasses.Count-1 do begin
-    ClassComboBox.Items.Add(
-                       TextConverterToolClasses[i].FirstLineOfClassDescription);
-  end;
-  ClassComboBox.Items.EndUpdate;
-end;
+procedure TIDETextConvListAddDlg . SetToolClass ( const AValue : TCustomTextConverterToolClass ):
+    if FToolClass = AValue then:
+        exit
+    FToolClass := AValue
+    if FToolClass <> nil then:
+        ClassComboBox . Text := FToolClass . FirstLineOfClassDescription
+
+procedure TIDETextConvListAddDlg . FillClassComboBox:
+    var
+        i : Integer
+    ClassComboBox . Items . BeginUpdate
+    ClassComboBox . Items . Clear
+    for i := 0 to TextConverterToolClasses . Count - 1 do:
+        ClassComboBox . Items . Add ( TextConverterToolClasses [ i ] . FirstLineOfClassDescription )
+    ClassComboBox . Items . EndUpdate
 
 end.
-

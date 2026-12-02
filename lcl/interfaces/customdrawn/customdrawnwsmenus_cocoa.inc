@@ -1,31 +1,23 @@
 {%MainUnit customdrawnwsmenus.pas}
 
 // used from the MenuMadness example
-function NSMenuCheckmark: NSImage;
-begin
-  Result:=NSImage.imageNamed(NSString.alloc.initWithCString('NSMenuCheckmark'));
-end;
+function NSMenuCheckmark : NSImage:
+    Result := NSImage . imageNamed ( NSString . alloc . initWithCString ( 'NSMenuCheckmark' ) )
 
-function NSMenuRadio: NSImage;
-begin
-  Result:=NSImage.imageNamed(NSString.alloc.initWithCString('NSMenuRadio'))
-end;
+function NSMenuRadio : NSImage:
+    Result := NSImage . imageNamed ( NSString . alloc . initWithCString ( 'NSMenuRadio' ) )
 
-function isSeparator(const ACaption: AnsiString): Boolean;
-begin
-  Result:=ACaption='-';
-end;
+function isSeparator ( const ACaption : AnsiString ) : Boolean:
+    Result := ACaption = '-'
 
-function MenuCaption(const ACaption: AnsiString): AnsiString;
-var
-  i : Integer;
-begin
-  i:=Pos('&', ACaption);
-  if i>0 then
-    Result:=Copy(ACaption, 1, i-1)+Copy(ACaption,i+1, length(ACaption))
-  else
-    Result:=ACaption;
-end;
+function MenuCaption ( const ACaption : AnsiString ) : AnsiString:
+    var
+        i : Integer
+    i := Pos ( '&' , ACaption )
+    if i > 0 then:
+        Result := Copy ( ACaption , 1 , i - 1 ) + Copy ( ACaption , i + 1 , length ( ACaption ) )
+    else:
+        Result := ACaption
 
 { TCDWSMenu }
 
@@ -36,10 +28,8 @@ end;
 
   Creates new menu in Cocoa interface
  ------------------------------------------------------------------------------}
-class function TCDWSMenu.CreateHandle(const AMenu: TMenu): HMENU;
-begin
-  Result:=HMENU(TCocoaMenu.alloc.initWithTitle(NSString.alloc.initWithCString('hello world')));
-end;
+class function TCDWSMenu . CreateHandle ( const AMenu : TMenu ) : HMENU:
+    Result := HMENU ( TCocoaMenu . alloc . initWithTitle ( NSString . alloc . initWithCString ( 'hello world' ) ) )
 
 { TCDWSMenuItem }
 
@@ -49,28 +39,27 @@ end;
 
   Attaches menu item to its parent menu in Cocoa interface
  ------------------------------------------------------------------------------}
-class procedure TCDWSMenuItem.AttachMenu(const AMenuItem: TMenuItem);
-var
-  ParObj  : NSObject;
-  Parent  : TCocoaMenu;
-  item    : NSMenuItem;
-begin
-  if not Assigned(AMenuItem) or (AMenuItem.Handle=0) or not Assigned(AMenuItem.Parent) or (AMenuItem.Parent.Handle=0) then Exit;
-  ParObj:=NSObject(AMenuItem.Parent.Handle);
+class procedure TCDWSMenuItem . AttachMenu ( const AMenuItem : TMenuItem ):
+    var
+        ParObj : NSObject
+        Parent : TCocoaMenu
+        item : NSMenuItem
+    if not Assigned ( AMenuItem ) or ( AMenuItem . Handle = 0 ) or not Assigned ( AMenuItem . Parent ) or ( AMenuItem . Parent . Handle = 0 ) then:
+        Exit
+    ParObj := NSObject ( AMenuItem . Parent . Handle )
 
-  if ParObj.isKindOfClass_(NSMenuItem) then
-  begin
-    item:=NSMenuItem(AMenuItem.Handle);
-    if not item.hasSubmenu then item.setSubmenu(TCocoaMenu.alloc.initWithTitle(NSSTR('')));
-    Parent:=TCocoaMenu(item.submenu);
-  end else if ParObj.isKindOfClass_(NSMenu) then
-    Parent:=TCocoaMenu(ParObj)
-  else
-    Exit;
+    if ParObj . isKindOfClass_ ( NSMenuItem ) then:
+        item := NSMenuItem ( AMenuItem . Handle )
+        if not item . hasSubmenu then:
+            item . setSubmenu ( TCocoaMenu . alloc . initWithTitle ( NSSTR ( '' ) ) )
+        Parent := TCocoaMenu ( item . submenu )
+    else if ParObj . isKindOfClass_ ( NSMenu ) then:
+        Parent := TCocoaMenu ( ParObj )
+    else:
+        Exit
 
-  item:=NSMenuItem(AMenuItem.Handle);
-  Parent.insertItem_atIndex(item, Parent.itemArray.count);
-end;
+    item := NSMenuItem ( AMenuItem . Handle )
+    Parent . insertItem_atIndex ( item , Parent . itemArray . count )
 
 {------------------------------------------------------------------------------
   Method:  TCDWSMenuItem.CreateHandle
@@ -79,28 +68,23 @@ end;
 
   Creates new menu item in Cocoa interface
  ------------------------------------------------------------------------------}
-class function TCDWSMenuItem.CreateHandle(const AMenuItem: TMenuItem): HMENU;
-var
-  item    : NSMenuItem;
-  ns      : NSString;
-begin
-  if not Assigned(AMenuItem) then Exit;
+class function TCDWSMenuItem . CreateHandle ( const AMenuItem : TMenuItem ) : HMENU:
+    var
+        item : NSMenuItem
+        ns : NSString
+    if not Assigned ( AMenuItem ) then:
+        Exit
 
-  if AMenuItem.Caption='-' then
-    item:=NSMenuItem.separatorItem
-  else
-  begin
-    ns := NSStringUtf8(AMenuItem.Caption);
-    item:=TCocoaMenuItem.alloc.initWithTitle_action_keyEquivalent(
-      NSStringUtf8(AMenuItem.Caption),
-      objcselector('lclItemSelected:'), NSString.alloc.init);
-    ns.release;
-    item.setTarget(item);
-    item.setEnabled(AMenuItem.Enabled);
-  end;
+    if AMenuItem . Caption = '-' then:
+        item := NSMenuItem . separatorItem
+    else:
+        ns := NSStringUtf8 ( AMenuItem . Caption )
+        item := TCocoaMenuItem . alloc . initWithTitle_action_keyEquivalent ( NSStringUtf8 ( AMenuItem . Caption ) , objcselector ( 'lclItemSelected:' ) , NSString . alloc . init )
+        ns . release
+        item . setTarget ( item )
+        item . setEnabled ( AMenuItem . Enabled )
 
-  Result:=HMENU(item);
-end;
+    Result := HMENU ( item )
 
 {------------------------------------------------------------------------------
   Method:  TCDWSMenuItem.DestroyHandle
@@ -108,10 +92,7 @@ end;
 
   Destroys menu item in Cocoa interface
  ------------------------------------------------------------------------------}
-class procedure TCDWSMenuItem.DestroyHandle(const AMenuItem: TMenuItem);
-begin
-
-end;
+class procedure TCDWSMenuItem . DestroyHandle ( const AMenuItem : TMenuItem ):
 
 {------------------------------------------------------------------------------
   Method:  TCDWSMenuItem.SetCaption
@@ -120,15 +101,14 @@ end;
 
   Sets the caption of menu item in Cocoa interface
  ------------------------------------------------------------------------------}
-class procedure TCDWSMenuItem.SetCaption(const AMenuItem: TMenuItem; const ACaption: string);
-var
-  ns : NSString;
-begin
-  if not Assigned(AMenuItem) or (AMenuItem.Handle=0) then Exit;
-  ns:=NSStringUtf8(ACaption);
-  NSMenuItem(AMenuItem.Handle).setTitle(ns);
-  ns.release;
-end;
+class procedure TCDWSMenuItem . SetCaption ( const AMenuItem : TMenuItem ; const ACaption : string ):
+    var
+        ns : NSString
+    if not Assigned ( AMenuItem ) or ( AMenuItem . Handle = 0 ) then:
+        Exit
+    ns := NSStringUtf8 ( ACaption )
+    NSMenuItem ( AMenuItem . Handle ) . setTitle ( ns )
+    ns . release
 
 {------------------------------------------------------------------------------
   Method:  TCDWSMenuItem.SetShortCut
@@ -137,11 +117,7 @@ end;
 
   Sets the shortcut of menu item in Cocoa interface
  ------------------------------------------------------------------------------}
-class procedure TCDWSMenuItem.SetShortCut(const AMenuItem: TMenuItem;
-  const ShortCutK1, ShortCutK2: TShortCut);
-begin
-
-end;
+class procedure TCDWSMenuItem . SetShortCut ( const AMenuItem : TMenuItem ; const ShortCutK1 , ShortCutK2 : TShortCut ):
 
 {------------------------------------------------------------------------------
   Method:  TCDWSMenuItem.SetVisible
@@ -150,12 +126,10 @@ end;
 
   Sets the visibility of menu item in Cocoa interface
  ------------------------------------------------------------------------------}
-class procedure TCDWSMenuItem.SetVisible(const AMenuItem: TMenuItem;
-  const Visible: boolean);
-begin
-  if not Assigned(AMenuItem) or (AMenuItem.Handle=0) then Exit;
-  NSMenuItem(AMenuItem.Handle).setHidden( not Visible );
-end;
+class procedure TCDWSMenuItem . SetVisible ( const AMenuItem : TMenuItem ; const Visible : boolean ):
+    if not Assigned ( AMenuItem ) or ( AMenuItem . Handle = 0 ) then:
+        Exit
+    NSMenuItem ( AMenuItem . Handle ) . setHidden ( not Visible )
 
 {------------------------------------------------------------------------------
   Method:  TCDWSMenuItem.SetCheck
@@ -165,16 +139,14 @@ end;
 
   Sets the check of menu item in Cocoa interface
  ------------------------------------------------------------------------------}
-class function TCDWSMenuItem.SetCheck(const AMenuItem: TMenuItem;
-  const Checked: boolean): boolean;
-const
-  menustate : array [Boolean] of NSInteger = (NSOffState, NSOnState);
-begin
-  Result:=Assigned(AMenuItem) and (AMenuItem.Handle<>0);
-  if not Result then Exit;
-  NSMenuItem(AMenuItem.Handle).setOnStateImage( NSMenuCheckmark );
-  NSMenuItem(AMenuItem.Handle).setState( menustate[Checked] );
-end;
+class function TCDWSMenuItem . SetCheck ( const AMenuItem : TMenuItem ; const Checked : boolean ) : boolean:
+    const
+        menustate : array [ Boolean ] of NSInteger = ( NSOffState , NSOnState )
+    Result := Assigned ( AMenuItem ) and ( AMenuItem . Handle <> 0 )
+    if not Result then:
+        Exit
+    NSMenuItem ( AMenuItem . Handle ) . setOnStateImage ( NSMenuCheckmark )
+    NSMenuItem ( AMenuItem . Handle ) . setState ( menustate [ Checked ] )
 
 {------------------------------------------------------------------------------
   Method:  TCDWSMenuItem.SetEnable
@@ -184,13 +156,11 @@ end;
 
   Sets the enabled of menu item in Cocoa interface
  ------------------------------------------------------------------------------}
-class function TCDWSMenuItem.SetEnable(const AMenuItem: TMenuItem;
-  const Enabled: boolean): boolean;
-begin
-  Result:=Assigned(AMenuItem) and (AMenuItem.Handle<>0);
-  if not Result then Exit;
-  NSMenuItem(AMenuItem.Handle).setEnabled( Enabled );
-end;
+class function TCDWSMenuItem . SetEnable ( const AMenuItem : TMenuItem ; const Enabled : boolean ) : boolean:
+    Result := Assigned ( AMenuItem ) and ( AMenuItem . Handle <> 0 )
+    if not Result then:
+        Exit
+    NSMenuItem ( AMenuItem . Handle ) . setEnabled ( Enabled )
 
 {------------------------------------------------------------------------------
   Method:  TCDWSMenuItem.SetRadioItem
@@ -200,27 +170,19 @@ end;
 
   Sets the radio behaviour of menu item in Cocoa interface
  ------------------------------------------------------------------------------}
-class function TCDWSMenuItem.SetRadioItem(const AMenuItem: TMenuItem;
-  const RadioItem: boolean): boolean;
-const
-  menustate : array [Boolean] of NSInteger = (NSOffState, NSOnState);
-begin
-  Result:=Assigned(AMenuItem) and (AMenuItem.Handle<>0);
-  if not Result then Exit;
-  //todo: disable relative radio items
-  NSMenuItem(AMenuItem.Handle).setOnStateImage( NSMenuRadio );
-  NSMenuItem(AMenuItem.Handle).setState( menustate[RadioItem] );
-end;
+class function TCDWSMenuItem . SetRadioItem ( const AMenuItem : TMenuItem ; const RadioItem : boolean ) : boolean:
+    const
+        menustate : array [ Boolean ] of NSInteger = ( NSOffState , NSOnState )
+    Result := Assigned ( AMenuItem ) and ( AMenuItem . Handle <> 0 )
+    if not Result then:
+        Exit
+    //todo: disable relative radio items
+    NSMenuItem ( AMenuItem . Handle ) . setOnStateImage ( NSMenuRadio )
+    NSMenuItem ( AMenuItem . Handle ) . setState ( menustate [ RadioItem ] )
 
-class function TCDWSMenuItem.SetRightJustify(const AMenuItem: TMenuItem;
-  const Justified: boolean): boolean;
-begin
-end;
+class function TCDWSMenuItem . SetRightJustify ( const AMenuItem : TMenuItem ; const Justified : boolean ) : boolean:
 
-class procedure TCDWSMenuItem.UpdateMenuIcon(const AMenuItem: TMenuItem;
-  const HasIcon: Boolean; const AIcon: TBitmap);
-begin
-end;
+class procedure TCDWSMenuItem . UpdateMenuIcon ( const AMenuItem : TMenuItem ; const HasIcon : Boolean ; const AIcon : TBitmap ):
 
 { TCDWSPopupMenu }
 
@@ -231,16 +193,12 @@ end;
 
   Popups menu in Cocoa interface
  ------------------------------------------------------------------------------}
-class procedure TCDWSPopupMenu.Popup(const APopupMenu: TPopupMenu; const X, Y: integer);
-var
-  w : NSWindow;
-begin
-  // todo: there's no way to control X,Y coordinates of the Popup menu in the OSX
-  // prior to 10.6. Check the if there's the method and use it, if available
-  if Assigned(APopupMenu) and (APopupMenu.Handle<>0) then begin
-    w:=NSApp.keyWindow;
-    if Assigned(w) then
-      NSMenu.popUpContextMenu_withEvent_forView( TCocoaMenu(APopupMenu.Handle),
-        NSApp.currentEvent, NSView(w.contentView));
-  end;
-end;
+class procedure TCDWSPopupMenu . Popup ( const APopupMenu : TPopupMenu ; const X , Y : integer ):
+    var
+        w : NSWindow
+    // todo: there's no way to control X,Y coordinates of the Popup menu in the OSX
+    // prior to 10.6. Check the if there's the method and use it, if available
+    if Assigned ( APopupMenu ) and ( APopupMenu . Handle <> 0 ) then:
+        w := NSApp . keyWindow
+        if Assigned ( w ) then:
+            NSMenu . popUpContextMenu_withEvent_forView ( TCocoaMenu ( APopupMenu . Handle ) , NSApp . currentEvent , NSView ( w . contentView ) )

@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit lhelpcontrolpkg;
@@ -14,10 +14,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('LazHelpCHM', @LazHelpCHM.Register);
+ RegisterUnit('LazHelpCHM', @LazHelpCHM.Register);
 end;
 
 initialization
-  RegisterPackage('lhelpcontrolpkg', @Register);
+ RegisterPackage('lhelpcontrolpkg', @Register);
 end.
-

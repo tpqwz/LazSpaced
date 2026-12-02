@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lazidefpreport;
+unit lazidefpreport
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  lazideregfpreport, frmideselectreportdata, LazarusPackageIntf;
+uses lazideregfpreport , frmideselectreportdata , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('lazideregfpreport', @lazideregfpreport.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'lazideregfpreport' , @ lazideregfpreport . Register )
 
 initialization
-  RegisterPackage('lazidefpreport', @Register);
+RegisterPackage ( 'lazidefpreport' , @ Register )
 end.

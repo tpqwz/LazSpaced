@@ -18,504 +18,417 @@
  *                                                                         *
  ***************************************************************************
 }
-unit editor_general_options;
+unit editor_general_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, math,
-  // LCL
-  LCLType, StdCtrls, Controls, Graphics, ImgList,
-  // LazUtils
-  LazStringUtils,
-  // LazControls
-  DividerBevel,
-  // SynEdit
-  SynEdit, SynHighlighterPas, SynPluginMultiCaret, SynEditTypes,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf, IDEIntfUtils, SrcEditorIntf,
-  // IDE
-  EditorOptions, LazarusIDEStrConsts, SourceMarks;
+// LCL
+// LazUtils
+// LazControls
+// SynEdit
+// IdeIntf
+// IDE
+uses Classes , SysUtils , math , LCLType , StdCtrls , Controls , Graphics , ImgList , LazStringUtils , DividerBevel , SynEdit , SynHighlighterPas , SynPluginMultiCaret , SynEditTypes , IDEOptionsIntf , IDEOptEditorIntf , IDEIntfUtils , SrcEditorIntf , EditorOptions , LazarusIDEStrConsts , SourceMarks
 
 type
-  TPreviewEditor = TSynEdit;
-  { TEditorGeneralOptionsFrame }
+    TPreviewEditor = TSynEdit
+    { TEditorGeneralOptionsFrame }
 
-  TEditorGeneralOptionsFrame = class(TAbstractIDEOptionsEditor)
-    CaretScrollGroupDivider: TDividerBevel;
-    CaretMoveClearsSelectionCheckBox: TCheckBox;
-    rbExtraHScrollNone: TRadioButton;
-    rbExtraHScrollPage: TRadioButton;
-    rbExtraHScrollFixed: TRadioButton;
-    SelectAllNoScrollCheckBox: TCheckBox;
-    PersistentCursorNoBlinkCheckBox: TCheckBox;
-    chkMultiCaretColumnMode: TCheckBox;
-    chkMultiCaretMode: TCheckBox;
-    chkMultiCaretDelSkipCr: TCheckBox;
-    MultiCaretGroupDivider: TDividerBevel;
-    MultiCaretOnColumnSelection: TCheckBox;
-    CursorSkipsTabCheckBox: TCheckBox;
-    CaretGroupDivider: TDividerBevel;
-    BlockGroupDivider: TDividerBevel;
-    ScrollGroupDivider: TDividerBevel;
-    UndoGroupDivider: TDividerBevel;
-    EndKeyJumpsToNearestStartCheckBox: TCheckBox;
-    KeepCursorXCheckBox: TCheckBox;
-    CenterLabel:TLabel;
-    OverwriteBlockCheckBox: TCheckBox;
-    PersistentCursorCheckBox: TCheckBox;
-    AlwaysVisibleCursorCheckBox: TCheckBox;
-    CursorSkipsSelectionCheckBox: TCheckBox;
-    HomeKeyJumpsToNearestStartCheckBox: TCheckBox;
-    PersistentBlockCheckBox: TCheckBox;
-    HalfPageScrollCheckBox: TCheckBox;
-    ScrollPastEndFileCheckBox: TCheckBox;
-    CaretPastEndLineCheckBox: TCheckBox;
-    ScrollByOneLessCheckBox: TCheckBox;
-    UndoAfterSaveCheckBox: TCheckBox;
-    GroupUndoCheckBox: TCheckBox;
-    UndoLimitComboBox: TComboBox;
-    UndoLimitLabel: TLabel;
-    chkScrollHint: TCheckBox;
-    procedure AlwaysVisibleCursorCheckBoxChange(Sender: TObject);
-    procedure CaretMoveClearsSelectionCheckBoxChange(Sender: TObject);
-    procedure CursorSkipsSelectionCheckBoxChange(Sender: TObject);
-    procedure CursorSkipsTabCheckBoxChange(Sender: TObject);
-    procedure EndKeyJumpsToNearestStartCheckBoxChange(Sender: TObject);
-    procedure GroupUndoCheckBoxChange(Sender: TObject);
-    procedure HalfPageScrollCheckBoxChange(Sender: TObject);
-    procedure HomeKeyJumpsToNearestStartCheckBoxChange(Sender: TObject);
-    procedure KeepCursorXCheckBoxChange(Sender: TObject);
-    procedure OverwriteBlockCheckBoxChange(Sender: TObject);
-    procedure PersistentBlockCheckBoxChange(Sender: TObject);
-    procedure PersistentCursorCheckBoxChange(Sender: TObject);
-    procedure PersistentCursorNoBlinkCheckBoxChange(Sender: TObject);
-    procedure ScrollByOneLessCheckBoxChange(Sender: TObject);
-    procedure ScrollPastEndFileCheckBoxChange(Sender: TObject);
-    procedure CaretPastEndLineCheckBoxChange(Sender: TObject);
-  private
-    FDialog: TAbstractOptionsEditorDialog;
-    FPasExtendedKeywordsMode: Boolean;
-    FPasStringKeywordMode: TSynPasStringMode;
-    function DefaultBookmarkImages: TCustomImageList;
-    procedure SetExtendedKeywordsMode(const AValue: Boolean);
-    procedure SetStringKeywordMode(const AValue: TSynPasStringMode);
-  protected
-    procedure CreateHandle; override;
-  public
-    PreviewEdits: array of TPreviewEditor;
-    procedure AddPreviewEdit(AEditor: TPreviewEditor);
-    procedure SetPreviewOption(AValue: Boolean; AnOption: TSynEditorOption); overload;
-    procedure SetPreviewOption(AValue: Boolean; AnOption: TSynEditorOption2); overload;
-    procedure UpdatePreviewEdits;
+    TEditorGeneralOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        CaretScrollGroupDivider : TDividerBevel
+        CaretMoveClearsSelectionCheckBox : TCheckBox
+        rbExtraHScrollNone : TRadioButton
+        rbExtraHScrollPage : TRadioButton
+        rbExtraHScrollFixed : TRadioButton
+        SelectAllNoScrollCheckBox : TCheckBox
+        PersistentCursorNoBlinkCheckBox : TCheckBox
+        chkMultiCaretColumnMode : TCheckBox
+        chkMultiCaretMode : TCheckBox
+        chkMultiCaretDelSkipCr : TCheckBox
+        MultiCaretGroupDivider : TDividerBevel
+        MultiCaretOnColumnSelection : TCheckBox
+        CursorSkipsTabCheckBox : TCheckBox
+        CaretGroupDivider : TDividerBevel
+        BlockGroupDivider : TDividerBevel
+        ScrollGroupDivider : TDividerBevel
+        UndoGroupDivider : TDividerBevel
+        EndKeyJumpsToNearestStartCheckBox : TCheckBox
+        KeepCursorXCheckBox : TCheckBox
+        CenterLabel : TLabel
+        OverwriteBlockCheckBox : TCheckBox
+        PersistentCursorCheckBox : TCheckBox
+        AlwaysVisibleCursorCheckBox : TCheckBox
+        CursorSkipsSelectionCheckBox : TCheckBox
+        HomeKeyJumpsToNearestStartCheckBox : TCheckBox
+        PersistentBlockCheckBox : TCheckBox
+        HalfPageScrollCheckBox : TCheckBox
+        ScrollPastEndFileCheckBox : TCheckBox
+        CaretPastEndLineCheckBox : TCheckBox
+        ScrollByOneLessCheckBox : TCheckBox
+        UndoAfterSaveCheckBox : TCheckBox
+        GroupUndoCheckBox : TCheckBox
+        UndoLimitComboBox : TComboBox
+        UndoLimitLabel : TLabel
+        chkScrollHint : TCheckBox
+        procedure AlwaysVisibleCursorCheckBoxChange ( Sender : TObject )
+        procedure CaretMoveClearsSelectionCheckBoxChange ( Sender : TObject )
+        procedure CursorSkipsSelectionCheckBoxChange ( Sender : TObject )
+        procedure CursorSkipsTabCheckBoxChange ( Sender : TObject )
+        procedure EndKeyJumpsToNearestStartCheckBoxChange ( Sender : TObject )
+        procedure GroupUndoCheckBoxChange ( Sender : TObject )
+        procedure HalfPageScrollCheckBoxChange ( Sender : TObject )
+        procedure HomeKeyJumpsToNearestStartCheckBoxChange ( Sender : TObject )
+        procedure KeepCursorXCheckBoxChange ( Sender : TObject )
+        procedure OverwriteBlockCheckBoxChange ( Sender : TObject )
+        procedure PersistentBlockCheckBoxChange ( Sender : TObject )
+        procedure PersistentCursorCheckBoxChange ( Sender : TObject )
+        procedure PersistentCursorNoBlinkCheckBoxChange ( Sender : TObject )
+        procedure ScrollByOneLessCheckBoxChange ( Sender : TObject )
+        procedure ScrollPastEndFileCheckBoxChange ( Sender : TObject )
+        procedure CaretPastEndLineCheckBoxChange ( Sender : TObject )
+        private
+        FDialog : TAbstractOptionsEditorDialog
+        FPasExtendedKeywordsMode : Boolean
+        FPasStringKeywordMode : TSynPasStringMode
+        function DefaultBookmarkImages : TCustomImageList
+        procedure SetExtendedKeywordsMode ( const AValue : Boolean )
+        procedure SetStringKeywordMode ( const AValue : TSynPasStringMode )
+        protected
+        procedure CreateHandle; override;
+        public
+        PreviewEdits : array of TPreviewEditor
+        procedure AddPreviewEdit ( AEditor : TPreviewEditor )
+        procedure SetPreviewOption ( AValue : Boolean ; AnOption : TSynEditorOption ); overload;
+        procedure SetPreviewOption ( AValue : Boolean ; AnOption : TSynEditorOption2 ); overload;
+        procedure UpdatePreviewEdits
 
-    constructor Create(AOwner: TComponent); override;
-    function GetTitle: String; override;
-    procedure Setup(ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-    // current previewmode
-    property PasExtendedKeywordsMode: Boolean
-             read FPasExtendedKeywordsMode write SetExtendedKeywordsMode default False;
-    property PasStringKeywordMode: TSynPasStringMode
-             read FPasStringKeywordMode write SetStringKeywordMode default spsmDefault;
-  end;
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        // current previewmode
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
+        property PasExtendedKeywordsMode : Boolean read FPasExtendedKeywordsMode write SetExtendedKeywordsMode default False
+        property PasStringKeywordMode : TSynPasStringMode read FPasStringKeywordMode write SetStringKeywordMode default spsmDefault
 
 implementation
-uses editor_markup_options, editor_pascal_options, editor_sql_options;
+uses editor_markup_options , editor_pascal_options , editor_sql_options
 
 {$R *.lfm}
 
 { TEditorGeneralOptionsFrame }
 
-function TEditorGeneralOptionsFrame.GetTitle: String;
-begin
-  Result := lisGeneral;
-end;
+function TEditorGeneralOptionsFrame . GetTitle : String:
+    Result := lisGeneral
 
-procedure TEditorGeneralOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  FDialog := ADialog;
+procedure TEditorGeneralOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    FDialog := ADialog
 
-  // undo
-  UndoGroupDivider.Caption := dlgUndoGroupOptions;
-  UndoAfterSaveCheckBox.Caption := dlgUndoAfterSave;
-  GroupUndoCheckBox.Caption := dlgGroupUndo;
-  UndoLimitLabel.Caption := dlgUndoLimit;
-
-  // scroll
-  ScrollGroupDivider.Caption := dlgScrollGroupOptions;
-  HalfPageScrollCheckBox.Caption := dlgHalfPageScroll;
-  ScrollByOneLessCheckBox.Caption := dlgScrollByOneLess;
-  ScrollPastEndFileCheckBox.Caption := dlgScrollPastEndFile;
-  chkScrollHint.Caption := dlgScrollHint;
-
-  // caret past eol
-  CaretScrollGroupDivider.Caption := dlgCaretScrollGroupOptions;
-  CaretPastEndLineCheckBox.Caption := dlgScrollPastEndLine;
-  rbExtraHScrollNone.Caption := dlgScrollBarPastEOLNone;
-  rbExtraHScrollPage.Caption := dlgScrollBarPastEOLPage;
-  rbExtraHScrollFixed.Caption := dlgScrollBarPastEOLFixed;
-
-  // caret + key navigation
-  CaretGroupDivider.Caption := dlgCaretGroupOptions;
-  KeepCursorXCheckBox.Caption := dlgKeepCursorX;
-  PersistentCursorCheckBox.Caption := dlgPersistentCursor;
-  PersistentCursorNoBlinkCheckBox.Caption := dlgPersistentCursorNoBlink;
-  AlwaysVisibleCursorCheckBox.Caption := dlgAlwaysVisibleCursor;
-  CursorSkipsSelectionCheckBox.Caption := dlgCursorSkipsSelection;
-  CaretMoveClearsSelectionCheckBox.Caption := dlgCursorMoveClearsSelection;
-  //dlgCursorMoveClearsSelection
-  CursorSkipsTabCheckBox.Caption := dlgCursorSkipsTab;
-  HomeKeyJumpsToNearestStartCheckBox.Caption := dlgHomeKeyJumpsToNearestStart;
-  EndKeyJumpsToNearestStartCheckBox.Caption := dlgEndKeyJumpsToNearestStart;
-  SelectAllNoScrollCheckBox.Caption := dlgSelectAllNoScroll;
-
-  // multi caret
-  MultiCaretGroupDivider.Caption := dlgMultiCaretGroupOptions;
-  MultiCaretOnColumnSelection.Caption := dlgMultiCaretOnColumnSelection;
-  chkMultiCaretColumnMode.Caption := dlgMultiCaretColumnMode;
-  chkMultiCaretMode.Caption := dlgMultiCaretMode;
-  chkMultiCaretDelSkipCr.Caption := dlgMultiCaretDelSkipCr;
-
-  // Block
-  BlockGroupDivider.Caption := dlgBlockGroupOptions;
-  PersistentBlockCheckBox.Caption := dlgPersistentBlock;
-  OverwriteBlockCheckBox.Caption := dlgOverwriteBlock;
-end;
-
-procedure TEditorGeneralOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-var
-  i: integer;
-begin
-  with AOptions as TEditorOptions do
-  begin
     // undo
-    UndoAfterSaveCheckBox.Checked := UndoAfterSave;
-    GroupUndoCheckBox.Checked := eoGroupUndo in SynEditOptions;
-    SetComboBoxText(UndoLimitComboBox, IntToStr(UndoLimit), cstCaseInsensitive);
+    UndoGroupDivider . Caption := dlgUndoGroupOptions
+    UndoAfterSaveCheckBox . Caption := dlgUndoAfterSave
+    GroupUndoCheckBox . Caption := dlgGroupUndo
+    UndoLimitLabel . Caption := dlgUndoLimit
 
     // scroll
-    HalfPageScrollCheckBox.Checked := eoHalfPageScroll in SynEditOptions;
-    ScrollByOneLessCheckBox.Checked := eoScrollByOneLess in SynEditOptions;
-    ScrollPastEndFileCheckBox.Checked := eoScrollPastEoF in SynEditOptions;
-    chkScrollHint.Checked := eoShowScrollHint in SynEditOptions;
+    ScrollGroupDivider . Caption := dlgScrollGroupOptions
+    HalfPageScrollCheckBox . Caption := dlgHalfPageScroll
+    ScrollByOneLessCheckBox . Caption := dlgScrollByOneLess
+    ScrollPastEndFileCheckBox . Caption := dlgScrollPastEndFile
+    chkScrollHint . Caption := dlgScrollHint
 
     // caret past eol
-    CaretPastEndLineCheckBox.Checked := eoScrollPastEoL in SynEditOptions;
-    rbExtraHScrollNone.Enabled := CaretPastEndLineCheckBox.Checked;
-    rbExtraHScrollPage.Enabled := CaretPastEndLineCheckBox.Checked;
-    rbExtraHScrollFixed.Enabled := CaretPastEndLineCheckBox.Checked;
-    rbExtraHScrollNone.Checked  := ScrollPastEolMode = optScrollNone;
-    rbExtraHScrollPage.Checked  := ScrollPastEolMode = optScrollPage;
-    rbExtraHScrollFixed.Checked := ScrollPastEolMode = optScrollFixed;
+    CaretScrollGroupDivider . Caption := dlgCaretScrollGroupOptions
+    CaretPastEndLineCheckBox . Caption := dlgScrollPastEndLine
+    rbExtraHScrollNone . Caption := dlgScrollBarPastEOLNone
+    rbExtraHScrollPage . Caption := dlgScrollBarPastEOLPage
+    rbExtraHScrollFixed . Caption := dlgScrollBarPastEOLFixed
 
-    // cursor
-    KeepCursorXCheckBox.Checked := eoKeepCaretX in SynEditOptions;
-    PersistentCursorCheckBox.Checked := eoPersistentCaret in SynEditOptions;
-    PersistentCursorNoBlinkCheckBox.Checked := eoPersistentCaretStopBlink in SynEditOptions2;
-    AlwaysVisibleCursorCheckBox.Checked := eoAlwaysVisibleCaret in SynEditOptions2;
-    CursorSkipsSelectionCheckBox.Checked := eoCaretSkipsSelection in SynEditOptions2;
-    CaretMoveClearsSelectionCheckBox.Checked := eoCaretMoveEndsSelection in SynEditOptions2;
-    CursorSkipsTabCheckBox.Checked := eoCaretSkipTab in SynEditOptions2;
-    HomeKeyJumpsToNearestStartCheckBox.Checked := eoEnhanceHomeKey in SynEditOptions;
-    EndKeyJumpsToNearestStartCheckBox.Checked := eoEnhanceEndKey in SynEditOptions2;
-    MultiCaretOnColumnSelection.Checked := MultiCaretOnColumnSelect;
-    chkMultiCaretColumnMode.Checked := MultiCaretDefaultColumnSelectMode = mcmMoveAllCarets;
-    chkMultiCaretMode.Checked := MultiCaretDefaultMode = mcmMoveAllCarets;
-    chkMultiCaretDelSkipCr.Checked := MultiCaretDeleteSkipLineBreak;
-    SelectAllNoScrollCheckBox.Checked := eoNoScrollOnSelectRange in SynEditOptions2;
+    // caret + key navigation
+    CaretGroupDivider . Caption := dlgCaretGroupOptions
+    KeepCursorXCheckBox . Caption := dlgKeepCursorX
+    PersistentCursorCheckBox . Caption := dlgPersistentCursor
+    PersistentCursorNoBlinkCheckBox . Caption := dlgPersistentCursorNoBlink
+    AlwaysVisibleCursorCheckBox . Caption := dlgAlwaysVisibleCursor
+    CursorSkipsSelectionCheckBox . Caption := dlgCursorSkipsSelection
+    CaretMoveClearsSelectionCheckBox . Caption := dlgCursorMoveClearsSelection
+    //dlgCursorMoveClearsSelection
+    CursorSkipsTabCheckBox . Caption := dlgCursorSkipsTab
+    HomeKeyJumpsToNearestStartCheckBox . Caption := dlgHomeKeyJumpsToNearestStart
+    EndKeyJumpsToNearestStartCheckBox . Caption := dlgEndKeyJumpsToNearestStart
+    SelectAllNoScrollCheckBox . Caption := dlgSelectAllNoScroll
 
-    // block
-    PersistentBlockCheckBox.Checked := eoPersistentBlock in SynEditOptions2;
-    OverwriteBlockCheckBox.Checked := eoOverwriteBlock in SynEditOptions2;
+    // multi caret
+    MultiCaretGroupDivider . Caption := dlgMultiCaretGroupOptions
+    MultiCaretOnColumnSelection . Caption := dlgMultiCaretOnColumnSelection
+    chkMultiCaretColumnMode . Caption := dlgMultiCaretColumnMode
+    chkMultiCaretMode . Caption := dlgMultiCaretMode
+    chkMultiCaretDelSkipCr . Caption := dlgMultiCaretDelSkipCr
 
-    for i := Low(PreviewEdits) to High(PreviewEdits) do
-      if PreviewEdits[i] <> nil then
-        GetSynEditPreviewSettings(PreviewEdits[i]);
-  end;
-end;
+    // Block
+    BlockGroupDivider . Caption := dlgBlockGroupOptions
+    PersistentBlockCheckBox . Caption := dlgPersistentBlock
+    OverwriteBlockCheckBox . Caption := dlgOverwriteBlock
 
-procedure TEditorGeneralOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
+procedure TEditorGeneralOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        i : integer
+    with AOptions as TEditorOptions do:
+        // undo
+        UndoAfterSaveCheckBox . Checked := UndoAfterSave
+        GroupUndoCheckBox . Checked := eoGroupUndo in SynEditOptions
+        SetComboBoxText ( UndoLimitComboBox , IntToStr ( UndoLimit ) , cstCaseInsensitive )
 
-  procedure UpdateOptionFromBool(AValue: Boolean; AnOption: TSynEditorOption); overload;
-  begin
-    if AValue then
-      TEditorOptions(AOptions).SynEditOptions := TEditorOptions(AOptions).SynEditOptions + [AnOption]
-    else
-      TEditorOptions(AOptions).SynEditOptions := TEditorOptions(AOptions).SynEditOptions - [AnOption];
-  end;
+        // scroll
+        HalfPageScrollCheckBox . Checked := eoHalfPageScroll in SynEditOptions
+        ScrollByOneLessCheckBox . Checked := eoScrollByOneLess in SynEditOptions
+        ScrollPastEndFileCheckBox . Checked := eoScrollPastEoF in SynEditOptions
+        chkScrollHint . Checked := eoShowScrollHint in SynEditOptions
 
-  procedure UpdateOptionFromBool(AValue: Boolean; AnOption: TSynEditorOption2); overload;
-  begin
-    if AValue then
-      TEditorOptions(AOptions).SynEditOptions2 := TEditorOptions(AOptions).SynEditOptions2 + [AnOption]
-    else
-      TEditorOptions(AOptions).SynEditOptions2 := TEditorOptions(AOptions).SynEditOptions2 - [AnOption];
-  end;
+        // caret past eol
+        CaretPastEndLineCheckBox . Checked := eoScrollPastEoL in SynEditOptions
+        rbExtraHScrollNone . Enabled := CaretPastEndLineCheckBox . Checked
+        rbExtraHScrollPage . Enabled := CaretPastEndLineCheckBox . Checked
+        rbExtraHScrollFixed . Enabled := CaretPastEndLineCheckBox . Checked
+        rbExtraHScrollNone . Checked := ScrollPastEolMode = optScrollNone
+        rbExtraHScrollPage . Checked := ScrollPastEolMode = optScrollPage
+        rbExtraHScrollFixed . Checked := ScrollPastEolMode = optScrollFixed
 
-var
-  i: integer;
-begin
-  with AOptions as TEditorOptions do
-  begin
-    // undo
-    UndoAfterSave := UndoAfterSaveCheckBox.Checked;
-    UpdateOptionFromBool(GroupUndoCheckBox.Checked, eoGroupUndo);
-    i := StrToIntDef(UndoLimitComboBox.Text, 32767);
-    if i < 1 then
-      i := 1;
-    if i > 32767 then
-      i := 32767;
-    UndoLimit := i;
+        // cursor
+        KeepCursorXCheckBox . Checked := eoKeepCaretX in SynEditOptions
+        PersistentCursorCheckBox . Checked := eoPersistentCaret in SynEditOptions
+        PersistentCursorNoBlinkCheckBox . Checked := eoPersistentCaretStopBlink in SynEditOptions2
+        AlwaysVisibleCursorCheckBox . Checked := eoAlwaysVisibleCaret in SynEditOptions2
+        CursorSkipsSelectionCheckBox . Checked := eoCaretSkipsSelection in SynEditOptions2
+        CaretMoveClearsSelectionCheckBox . Checked := eoCaretMoveEndsSelection in SynEditOptions2
+        CursorSkipsTabCheckBox . Checked := eoCaretSkipTab in SynEditOptions2
+        HomeKeyJumpsToNearestStartCheckBox . Checked := eoEnhanceHomeKey in SynEditOptions
+        EndKeyJumpsToNearestStartCheckBox . Checked := eoEnhanceEndKey in SynEditOptions2
+        MultiCaretOnColumnSelection . Checked := MultiCaretOnColumnSelect
+        chkMultiCaretColumnMode . Checked := MultiCaretDefaultColumnSelectMode = mcmMoveAllCarets
+        chkMultiCaretMode . Checked := MultiCaretDefaultMode = mcmMoveAllCarets
+        chkMultiCaretDelSkipCr . Checked := MultiCaretDeleteSkipLineBreak
+        SelectAllNoScrollCheckBox . Checked := eoNoScrollOnSelectRange in SynEditOptions2
 
-    // scroll
-    UpdateOptionFromBool(HalfPageScrollCheckBox.Checked, eoHalfPageScroll);
-    UpdateOptionFromBool(ScrollByOneLessCheckBox.Checked, eoScrollByOneLess);
-    UpdateOptionFromBool(ScrollPastEndFileCheckBox.Checked, eoScrollPastEoF);
-    UpdateOptionFromBool(chkScrollHint.Checked, eoShowScrollHint);
+        // block
+        PersistentBlockCheckBox . Checked := eoPersistentBlock in SynEditOptions2
+        OverwriteBlockCheckBox . Checked := eoOverwriteBlock in SynEditOptions2
 
-    // caret past eol
-    UpdateOptionFromBool(CaretPastEndLineCheckBox.Checked, eoScrollPastEoL);
-    if rbExtraHScrollNone.Checked then ScrollPastEolMode := optScrollNone;
-    if rbExtraHScrollPage.Checked then ScrollPastEolMode := optScrollPage;
-    if rbExtraHScrollFixed.Checked then ScrollPastEolMode := optScrollFixed;
+        for i := Low ( PreviewEdits ) to High ( PreviewEdits ) do:
+            if PreviewEdits [ i ] <> nil then:
+                GetSynEditPreviewSettings ( PreviewEdits [ i ] )
 
-    // cursor
-    UpdateOptionFromBool(KeepCursorXCheckBox.Checked, eoKeepCaretX);
-    UpdateOptionFromBool(PersistentCursorCheckBox.Checked, eoPersistentCaret);
-    UpdateOptionFromBool(PersistentCursorNoBlinkCheckBox.Checked, eoPersistentCaretStopBlink);
-    UpdateOptionFromBool(AlwaysVisibleCursorCheckBox.Checked, eoAlwaysVisibleCaret);
-    UpdateOptionFromBool(CursorSkipsSelectionCheckBox.Checked, eoCaretSkipsSelection);
-    UpdateOptionFromBool(CaretMoveClearsSelectionCheckBox.Checked, eoCaretMoveEndsSelection);
-    UpdateOptionFromBool(CursorSkipsTabCheckBox.Checked, eoCaretSkipTab);
-    UpdateOptionFromBool(HomeKeyJumpsToNearestStartCheckBox.Checked, eoEnhanceHomeKey);
-    UpdateOptionFromBool(EndKeyJumpsToNearestStartCheckBox.Checked, eoEnhanceEndKey);
-    MultiCaretOnColumnSelect := MultiCaretOnColumnSelection.Checked;
-    if chkMultiCaretColumnMode.Checked then
-      MultiCaretDefaultColumnSelectMode := mcmMoveAllCarets
-    else
-      MultiCaretDefaultColumnSelectMode := mcmCancelOnCaretMove;
-    if chkMultiCaretMode.Checked then
-      MultiCaretDefaultMode := mcmMoveAllCarets
-    else
-      MultiCaretDefaultMode := mcmCancelOnCaretMove;
-    MultiCaretDeleteSkipLineBreak := chkMultiCaretDelSkipCr.Checked;
-    UpdateOptionFromBool(SelectAllNoScrollCheckBox.Checked, eoNoScrollOnSelectRange);
+procedure TEditorGeneralOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
 
-    // block
-    UpdateOptionFromBool(PersistentBlockCheckBox.Checked, eoPersistentBlock);
-    UpdateOptionFromBool(OverwriteBlockCheckBox.Checked, eoOverwriteBlock);
-  end;
-end;
+    procedure UpdateOptionFromBool ( AValue : Boolean ; AnOption : TSynEditorOption ); overload:
+        if AValue then:
+            TEditorOptions ( AOptions ) . SynEditOptions := TEditorOptions ( AOptions ) . SynEditOptions + [ AnOption ]
+        else:
+            TEditorOptions ( AOptions ) . SynEditOptions := TEditorOptions ( AOptions ) . SynEditOptions - [ AnOption ]
 
-class function TEditorGeneralOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TEditorOptions;
-end;
+    procedure UpdateOptionFromBool ( AValue : Boolean ; AnOption : TSynEditorOption2 ); overload:
+        if AValue then:
+            TEditorOptions ( AOptions ) . SynEditOptions2 := TEditorOptions ( AOptions ) . SynEditOptions2 + [ AnOption ]
+        else:
+            TEditorOptions ( AOptions ) . SynEditOptions2 := TEditorOptions ( AOptions ) . SynEditOptions2 - [ AnOption ]
 
-procedure TEditorGeneralOptionsFrame.SetPreviewOption(AValue: Boolean; AnOption: TSynEditorOption);
-var
-  a: Integer;
-begin
-  for a := Low(PreviewEdits) to High(PreviewEdits) do
-  begin
-    if PreviewEdits[a] <> nil then
-      if AValue then
-        PreviewEdits[a].Options := PreviewEdits[a].Options + [AnOption]
-      else
-        PreviewEdits[a].Options := PreviewEdits[a].Options - [AnOption];
-  end;
-end;
+    var
+        i : integer
+    with AOptions as TEditorOptions do:
+        // undo
+        UndoAfterSave := UndoAfterSaveCheckBox . Checked
+        UpdateOptionFromBool ( GroupUndoCheckBox . Checked , eoGroupUndo )
+        i := StrToIntDef ( UndoLimitComboBox . Text , 32767 )
+        if i < 1 then:
+            i := 1
+        if i > 32767 then:
+            i := 32767
+        UndoLimit := i
 
-procedure TEditorGeneralOptionsFrame.SetPreviewOption(AValue: Boolean; AnOption: TSynEditorOption2);
-var
-  a: Integer;
-begin
-  for a := Low(PreviewEdits) to High(PreviewEdits) do
-  begin
-    if PreviewEdits[a] <> nil then
-      if AValue then
-        PreviewEdits[a].Options2 := PreviewEdits[a].Options2 + [AnOption]
-      else
-        PreviewEdits[a].Options2 := PreviewEdits[a].Options2 - [AnOption];
-  end;
-end;
+        // scroll
+        UpdateOptionFromBool ( HalfPageScrollCheckBox . Checked , eoHalfPageScroll )
+        UpdateOptionFromBool ( ScrollByOneLessCheckBox . Checked , eoScrollByOneLess )
+        UpdateOptionFromBool ( ScrollPastEndFileCheckBox . Checked , eoScrollPastEoF )
+        UpdateOptionFromBool ( chkScrollHint . Checked , eoShowScrollHint )
 
-procedure TEditorGeneralOptionsFrame.UpdatePreviewEdits;
-var
-  a: Integer;
-  MrkUpFrm: TEditorMarkupOptionsFrame;
-  PasOptFrm: TEditorPascalOptionsFrame;
-  SqlOptFrm: TEditorSqlOptionsFrame;
-begin
-  for a := Low(PreviewEdits) to High(PreviewEdits) do
-    if PreviewEdits[a].Highlighter is TSynPasSyn then begin
-      TSynPasSyn(PreviewEdits[a].Highlighter).ExtendedKeywordsMode := PasExtendedKeywordsMode;
-      TSynPasSyn(PreviewEdits[a].Highlighter).StringKeywordMode := PasStringKeywordMode;
-    end;
+        // caret past eol
+        UpdateOptionFromBool ( CaretPastEndLineCheckBox . Checked , eoScrollPastEoL )
+        if rbExtraHScrollNone . Checked then:
+            ScrollPastEolMode := optScrollNone
+        if rbExtraHScrollPage . Checked then:
+            ScrollPastEolMode := optScrollPage
+        if rbExtraHScrollFixed . Checked then:
+            ScrollPastEolMode := optScrollFixed
 
-  MrkUpFrm := TEditorMarkupOptionsFrame(FDialog.FindEditor(TEditorMarkupOptionsFrame));
-  if MrkUpFrm <> nil then MrkUpFrm.UpdatePreviews;
-  PasOptFrm := TEditorPascalOptionsFrame(FDialog.FindEditor(TEditorPascalOptionsFrame));
-  if PasOptFrm <> nil then PasOptFrm.UpdatePreviews;
-  SqlOptFrm := TEditorSqlOptionsFrame(FDialog.FindEditor(TEditorSqlOptionsFrame));
-  if SqlOptFrm <> nil then SqlOptFrm.UpdatePreviews;
-end;
+        // cursor
+        UpdateOptionFromBool ( KeepCursorXCheckBox . Checked , eoKeepCaretX )
+        UpdateOptionFromBool ( PersistentCursorCheckBox . Checked , eoPersistentCaret )
+        UpdateOptionFromBool ( PersistentCursorNoBlinkCheckBox . Checked , eoPersistentCaretStopBlink )
+        UpdateOptionFromBool ( AlwaysVisibleCursorCheckBox . Checked , eoAlwaysVisibleCaret )
+        UpdateOptionFromBool ( CursorSkipsSelectionCheckBox . Checked , eoCaretSkipsSelection )
+        UpdateOptionFromBool ( CaretMoveClearsSelectionCheckBox . Checked , eoCaretMoveEndsSelection )
+        UpdateOptionFromBool ( CursorSkipsTabCheckBox . Checked , eoCaretSkipTab )
+        UpdateOptionFromBool ( HomeKeyJumpsToNearestStartCheckBox . Checked , eoEnhanceHomeKey )
+        UpdateOptionFromBool ( EndKeyJumpsToNearestStartCheckBox . Checked , eoEnhanceEndKey )
+        MultiCaretOnColumnSelect := MultiCaretOnColumnSelection . Checked
+        if chkMultiCaretColumnMode . Checked then:
+            MultiCaretDefaultColumnSelectMode := mcmMoveAllCarets
+        else:
+            MultiCaretDefaultColumnSelectMode := mcmCancelOnCaretMove
+        if chkMultiCaretMode . Checked then:
+            MultiCaretDefaultMode := mcmMoveAllCarets
+        else:
+            MultiCaretDefaultMode := mcmCancelOnCaretMove
+        MultiCaretDeleteSkipLineBreak := chkMultiCaretDelSkipCr . Checked
+        UpdateOptionFromBool ( SelectAllNoScrollCheckBox . Checked , eoNoScrollOnSelectRange )
 
-procedure TEditorGeneralOptionsFrame.AlwaysVisibleCursorCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(AlwaysVisibleCursorCheckBox.Checked, eoAlwaysVisibleCaret);
-end;
+        // block
+        UpdateOptionFromBool ( PersistentBlockCheckBox . Checked , eoPersistentBlock )
+        UpdateOptionFromBool ( OverwriteBlockCheckBox . Checked , eoOverwriteBlock )
 
-procedure TEditorGeneralOptionsFrame.CaretMoveClearsSelectionCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(CaretMoveClearsSelectionCheckBox.Checked, eoCaretMoveEndsSelection);
-end;
+class function TEditorGeneralOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TEditorOptions
 
-procedure TEditorGeneralOptionsFrame.CursorSkipsSelectionCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(CursorSkipsSelectionCheckBox.Checked, eoCaretSkipsSelection);
-end;
+procedure TEditorGeneralOptionsFrame . SetPreviewOption ( AValue : Boolean ; AnOption : TSynEditorOption ):
+    var
+        a : Integer
+    for a := Low ( PreviewEdits ) to High ( PreviewEdits ) do:
+        if PreviewEdits [ a ] <> nil then:
+            if AValue then:
+                PreviewEdits [ a ] . Options := PreviewEdits [ a ] . Options + [ AnOption ]
+            else:
+                PreviewEdits [ a ] . Options := PreviewEdits [ a ] . Options - [ AnOption ]
 
-procedure TEditorGeneralOptionsFrame.CursorSkipsTabCheckBoxChange(Sender: TObject);
-begin
-  SetPreviewOption(CursorSkipsTabCheckBox.Checked, eoCaretSkipTab);
-end;
+procedure TEditorGeneralOptionsFrame . SetPreviewOption ( AValue : Boolean ; AnOption : TSynEditorOption2 ):
+    var
+        a : Integer
+    for a := Low ( PreviewEdits ) to High ( PreviewEdits ) do:
+        if PreviewEdits [ a ] <> nil then:
+            if AValue then:
+                PreviewEdits [ a ] . Options2 := PreviewEdits [ a ] . Options2 + [ AnOption ]
+            else:
+                PreviewEdits [ a ] . Options2 := PreviewEdits [ a ] . Options2 - [ AnOption ]
 
-procedure TEditorGeneralOptionsFrame.EndKeyJumpsToNearestStartCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(EndKeyJumpsToNearestStartCheckBox.Checked, eoEnhanceEndKey);
-end;
+procedure TEditorGeneralOptionsFrame . UpdatePreviewEdits:
+    var
+        a : Integer
+        MrkUpFrm : TEditorMarkupOptionsFrame
+        PasOptFrm : TEditorPascalOptionsFrame
+        SqlOptFrm : TEditorSqlOptionsFrame
+    for a := Low ( PreviewEdits ) to High ( PreviewEdits ) do:
+        if PreviewEdits [ a ] . Highlighter is TSynPasSyn then:
+            TSynPasSyn ( PreviewEdits [ a ] . Highlighter ) . ExtendedKeywordsMode := PasExtendedKeywordsMode
+            TSynPasSyn ( PreviewEdits [ a ] . Highlighter ) . StringKeywordMode := PasStringKeywordMode
 
-procedure TEditorGeneralOptionsFrame.GroupUndoCheckBoxChange(Sender: TObject);
-begin
-  SetPreviewOption(GroupUndoCheckBox.Checked, eoGroupUndo);
-end;
+    MrkUpFrm := TEditorMarkupOptionsFrame ( FDialog . FindEditor ( TEditorMarkupOptionsFrame ) )
+    if MrkUpFrm <> nil then:
+        MrkUpFrm . UpdatePreviews
+    PasOptFrm := TEditorPascalOptionsFrame ( FDialog . FindEditor ( TEditorPascalOptionsFrame ) )
+    if PasOptFrm <> nil then:
+        PasOptFrm . UpdatePreviews
+    SqlOptFrm := TEditorSqlOptionsFrame ( FDialog . FindEditor ( TEditorSqlOptionsFrame ) )
+    if SqlOptFrm <> nil then:
+        SqlOptFrm . UpdatePreviews
 
-procedure TEditorGeneralOptionsFrame.HalfPageScrollCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(HalfPageScrollCheckBox.Checked, eoHalfPageScroll);
-end;
+procedure TEditorGeneralOptionsFrame . AlwaysVisibleCursorCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( AlwaysVisibleCursorCheckBox . Checked , eoAlwaysVisibleCaret )
 
-procedure TEditorGeneralOptionsFrame.HomeKeyJumpsToNearestStartCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(HomeKeyJumpsToNearestStartCheckBox.Checked, eoEnhanceHomeKey);
-end;
+procedure TEditorGeneralOptionsFrame . CaretMoveClearsSelectionCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( CaretMoveClearsSelectionCheckBox . Checked , eoCaretMoveEndsSelection )
 
-procedure TEditorGeneralOptionsFrame.KeepCursorXCheckBoxChange(Sender: TObject);
-begin
-  SetPreviewOption(KeepCursorXCheckBox.Checked, eoKeepCaretX);
-end;
+procedure TEditorGeneralOptionsFrame . CursorSkipsSelectionCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( CursorSkipsSelectionCheckBox . Checked , eoCaretSkipsSelection )
 
-procedure TEditorGeneralOptionsFrame.OverwriteBlockCheckBoxChange(Sender: TObject);
-begin
-  SetPreviewOption(KeepCursorXCheckBox.Checked, eoOverwriteBlock);
-end;
+procedure TEditorGeneralOptionsFrame . CursorSkipsTabCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( CursorSkipsTabCheckBox . Checked , eoCaretSkipTab )
 
-procedure TEditorGeneralOptionsFrame.PersistentBlockCheckBoxChange(Sender: TObject);
-begin
-  SetPreviewOption(PersistentBlockCheckBox.Checked, eoPersistentBlock);
-end;
+procedure TEditorGeneralOptionsFrame . EndKeyJumpsToNearestStartCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( EndKeyJumpsToNearestStartCheckBox . Checked , eoEnhanceEndKey )
 
-procedure TEditorGeneralOptionsFrame.PersistentCursorCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(PersistentCursorCheckBox.Checked, eoPersistentCaret);
-end;
+procedure TEditorGeneralOptionsFrame . GroupUndoCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( GroupUndoCheckBox . Checked , eoGroupUndo )
 
-procedure TEditorGeneralOptionsFrame.PersistentCursorNoBlinkCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(PersistentCursorNoBlinkCheckBox.Checked, eoPersistentCaretStopBlink);
-end;
+procedure TEditorGeneralOptionsFrame . HalfPageScrollCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( HalfPageScrollCheckBox . Checked , eoHalfPageScroll )
 
-procedure TEditorGeneralOptionsFrame.ScrollByOneLessCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(ScrollByOneLessCheckBox.Checked, eoScrollByOneLess);
-end;
+procedure TEditorGeneralOptionsFrame . HomeKeyJumpsToNearestStartCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( HomeKeyJumpsToNearestStartCheckBox . Checked , eoEnhanceHomeKey )
 
-procedure TEditorGeneralOptionsFrame.ScrollPastEndFileCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(ScrollPastEndFileCheckBox.Checked, eoScrollPastEoF);
-end;
+procedure TEditorGeneralOptionsFrame . KeepCursorXCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( KeepCursorXCheckBox . Checked , eoKeepCaretX )
 
-procedure TEditorGeneralOptionsFrame.CaretPastEndLineCheckBoxChange(
-  Sender: TObject);
-begin
-  SetPreviewOption(CaretPastEndLineCheckBox.Checked, eoScrollPastEolAutoCaret);
-  SetPreviewOption(CaretPastEndLineCheckBox.Checked and rbExtraHScrollPage.Checked, eoScrollPastEolAddPage);
-  SetPreviewOption(CaretPastEndLineCheckBox.Checked and rbExtraHScrollFixed.Checked, eoScrollPastEoL);
+procedure TEditorGeneralOptionsFrame . OverwriteBlockCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( KeepCursorXCheckBox . Checked , eoOverwriteBlock )
 
-  rbExtraHScrollNone.Enabled := CaretPastEndLineCheckBox.Checked;
-  rbExtraHScrollPage.Enabled := CaretPastEndLineCheckBox.Checked;
-  rbExtraHScrollFixed.Enabled := CaretPastEndLineCheckBox.Checked;
-end;
+procedure TEditorGeneralOptionsFrame . PersistentBlockCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( PersistentBlockCheckBox . Checked , eoPersistentBlock )
 
-function TEditorGeneralOptionsFrame.DefaultBookmarkImages: TCustomImageList;
-begin
-  Result := SourceEditorMarks.ImgList;
-end;
+procedure TEditorGeneralOptionsFrame . PersistentCursorCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( PersistentCursorCheckBox . Checked , eoPersistentCaret )
 
-procedure TEditorGeneralOptionsFrame.SetExtendedKeywordsMode(const AValue: Boolean);
-begin
-  if FPasExtendedKeywordsMode = AValue then exit;
-  FPasExtendedKeywordsMode := AValue;
-  UpdatePreviewEdits;
-end;
+procedure TEditorGeneralOptionsFrame . PersistentCursorNoBlinkCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( PersistentCursorNoBlinkCheckBox . Checked , eoPersistentCaretStopBlink )
 
-procedure TEditorGeneralOptionsFrame.SetStringKeywordMode(const AValue: TSynPasStringMode);
-begin
-  if FPasStringKeywordMode = AValue then exit;
-  FPasStringKeywordMode := AValue;
-  UpdatePreviewEdits;
-end;
+procedure TEditorGeneralOptionsFrame . ScrollByOneLessCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( ScrollByOneLessCheckBox . Checked , eoScrollByOneLess )
 
-procedure TEditorGeneralOptionsFrame.CreateHandle;
-var
-  i, w: Integer;
-  c: TControl;
-begin
-  inherited;
-  w := 150;
-  for i := 0 to ControlCount - 1 do begin
-    c := Controls[i];
-    if not (c is TCheckBox) then Continue;
-    w := Max(w, Canvas.TextExtent(c.Caption).cx);
-  end;
-  Constraints.MinWidth := 2 * w + 60;
-end;
+procedure TEditorGeneralOptionsFrame . ScrollPastEndFileCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( ScrollPastEndFileCheckBox . Checked , eoScrollPastEoF )
 
-procedure TEditorGeneralOptionsFrame.AddPreviewEdit(AEditor: TPreviewEditor);
-begin
-  SetLength(PreviewEdits, Length(PreviewEdits) + 1);
-  PreviewEdits[Length(PreviewEdits)-1] := AEditor;
-  if AEditor.BookMarkOptions.BookmarkImages = nil then
-    AEditor.BookMarkOptions.BookmarkImages := DefaultBookmarkImages;
-end;
+procedure TEditorGeneralOptionsFrame . CaretPastEndLineCheckBoxChange ( Sender : TObject ):
+    SetPreviewOption ( CaretPastEndLineCheckBox . Checked , eoScrollPastEolAutoCaret )
+    SetPreviewOption ( CaretPastEndLineCheckBox . Checked and rbExtraHScrollPage . Checked , eoScrollPastEolAddPage )
+    SetPreviewOption ( CaretPastEndLineCheckBox . Checked and rbExtraHScrollFixed . Checked , eoScrollPastEoL )
 
-constructor TEditorGeneralOptionsFrame.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  PreviewEdits := nil;
-  if EditorOpts <> nil then begin
-    FPasExtendedKeywordsMode := EditorOpts.PasExtendedKeywordsMode;
-    FPasStringKeywordMode := EditorOpts.PasStringKeywordMode;
-  end;
-end;
+    rbExtraHScrollNone . Enabled := CaretPastEndLineCheckBox . Checked
+    rbExtraHScrollPage . Enabled := CaretPastEndLineCheckBox . Checked
+    rbExtraHScrollFixed . Enabled := CaretPastEndLineCheckBox . Checked
+
+function TEditorGeneralOptionsFrame . DefaultBookmarkImages : TCustomImageList:
+    Result := SourceEditorMarks . ImgList
+
+procedure TEditorGeneralOptionsFrame . SetExtendedKeywordsMode ( const AValue : Boolean ):
+    if FPasExtendedKeywordsMode = AValue then:
+        exit
+    FPasExtendedKeywordsMode := AValue
+    UpdatePreviewEdits
+
+procedure TEditorGeneralOptionsFrame . SetStringKeywordMode ( const AValue : TSynPasStringMode ):
+    if FPasStringKeywordMode = AValue then:
+        exit
+    FPasStringKeywordMode := AValue
+    UpdatePreviewEdits
+
+procedure TEditorGeneralOptionsFrame . CreateHandle:
+    var
+        i , w : Integer
+        c : TControl
+    inherited
+    w := 150
+    for i := 0 to ControlCount - 1 do:
+        c := Controls [ i ]
+        if not ( c is TCheckBox ) then:
+            Continue
+        w := Max ( w , Canvas . TextExtent ( c . Caption ) . cx )
+    Constraints . MinWidth := 2 * w + 60
+
+procedure TEditorGeneralOptionsFrame . AddPreviewEdit ( AEditor : TPreviewEditor ):
+    SetLength ( PreviewEdits , Length ( PreviewEdits ) + 1 )
+    PreviewEdits [ Length ( PreviewEdits ) - 1 ] := AEditor
+    if AEditor . BookMarkOptions . BookmarkImages = nil then:
+        AEditor . BookMarkOptions . BookmarkImages := DefaultBookmarkImages
+
+constructor TEditorGeneralOptionsFrame . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    PreviewEdits := nil
+    if EditorOpts <> nil then:
+        FPasExtendedKeywordsMode := EditorOpts . PasExtendedKeywordsMode
+        FPasStringKeywordMode := EditorOpts . PasStringKeywordMode
 
 initialization
-  RegisterIDEOptionsEditor(GroupEditor, TEditorGeneralOptionsFrame, EdtOptionsGeneral);
+RegisterIDEOptionsEditor ( GroupEditor , TEditorGeneralOptionsFrame , EdtOptionsGeneral )
 end.
-

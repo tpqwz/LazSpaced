@@ -14,127 +14,104 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit frmExploreMenu;
+unit frmExploreMenu
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, ComCtrls,
-  StdCtrls, Buttons, menuintf, ExtCtrls;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , ComCtrls , StdCtrls , Buttons , menuintf , ExtCtrls
 
 type
 
-  { TExploreIDEMenuForm }
+    { TExploreIDEMenuForm }
 
-  TExploreIDEMenuForm = class(TForm)
-    BCLose: TBitBtn;
-    LTree: TLabel;
-    LPAth: TMemo;
-    Splitter1: TSplitter;
-    TVIDEMenu: TTreeView;
-    procedure FormCreate(Sender: TObject);
-    procedure TVIDEMenuChange(Sender: TObject; Node: TTreeNode);
-  private
-    { private declarations }
-     procedure AddMenuItem(ParentNode : TTreeNode;Item : TIDEMenuItem);
-  public
-    { public declarations }
-  end; 
+    TExploreIDEMenuForm = class ( TForm ):
+        BCLose : TBitBtn
+        LTree : TLabel
+        LPAth : TMemo
+        Splitter1 : TSplitter
+        TVIDEMenu : TTreeView
+        procedure FormCreate ( Sender : TObject )
+        procedure TVIDEMenuChange ( Sender : TObject ; Node : TTreeNode )
+        private
+        { private declarations }
+        procedure AddMenuItem ( ParentNode : TTreeNode ; Item : TIDEMenuItem )
+        public
+        { public declarations }
 
 var
-  ExploreIDEMenuForm: TExploreIDEMenuForm;
+    ExploreIDEMenuForm : TExploreIDEMenuForm
 
-Procedure Register;
+Procedure Register
 
 implementation
 
 {$R *.lfm}
 
-Const
-  SExploreIDEMEnu = 'ExploreIDEMEnu';
-  
-Resourcestring
-  SExploreIDEMenUCaption = 'Explore IDE menus ...';
-  SSelectedPath = 'Path of selected item: ';
-  
-Procedure ShowMenu(Sender : TObject);
+const
+    SExploreIDEMEnu = 'ExploreIDEMEnu'
 
-begin
-  if Sender=nil then ;
-  With TExploreIDEMenuForm.Create(Application) do
-    try
-      ShowModal;
-    Finally
-      Free;
-    end;
-end;
+resourcestring
+    SExploreIDEMenUCaption = 'Explore IDE menus ...'
+    SSelectedPath = 'Path of selected item: '
 
-Procedure Register;
+Procedure ShowMenu ( Sender : TObject ):
 
-begin
-  RegisterIDEMenuCommand(itmViewSecondaryWindows,SExploreIDEMEnu,
-                         SExploreIDEMenuCaption,nil,@ShowMenu,nil,'');
-end;
+    if Sender = nil then:
+    With TExploreIDEMenuForm . Create ( Application ) do:
+        try:
+            ShowModal
+        finally:
+            Free
 
+Procedure Register:
+
+    RegisterIDEMenuCommand ( itmViewSecondaryWindows , SExploreIDEMEnu , SExploreIDEMenuCaption , nil , @ ShowMenu , nil , '' )
 
 { TExploreIDEMenuForm }
 
-procedure TExploreIDEMenuForm.FormCreate(Sender: TObject);
+procedure TExploreIDEMenuForm . FormCreate ( Sender : TObject ):
 
-Var
-  I : Integer;
+    var
+        I : Integer
 
-begin
-  if Sender=nil then ;
-  With TVIDEMenu.Items do
-    begin
-    BeginUpdate;
-    Try
-      Clear;
-      For I:=0 to IDEMenuRoots.Count-1 do
-        AddMenuItem(Nil,IDEMenuRoots[I]);
-    Finally
-      EndUpdate;
-    end;
-    end;
-end;
+    if Sender = nil then:
+    With TVIDEMenu . Items do:
+        BeginUpdate
+        try:
+            Clear
+            For I := 0 to IDEMenuRoots . Count - 1 do:
+                AddMenuItem ( Nil , IDEMenuRoots [ I ] )
+        finally:
+            EndUpdate
 
-procedure TExploreIDEMenuForm.TVIDEMenuChange(Sender: TObject; Node: TTreeNode);
+procedure TExploreIDEMenuForm . TVIDEMenuChange ( Sender : TObject ; Node : TTreeNode ):
 
-Var
-  N : TTreeNode;
+    var
+        N : TTreeNode
 
-begin
-  if Sender=nil then ;
-  if Node=nil then ;
-  N:=TVIDEMenu.Selected;
-  If Assigned(N) and Assigned(N.Data) then
-    With TIDEMenuItem(N.Data) do
-      LPath.Text:=SSelectedPath+GetPath;
-end;
+    if Sender = nil then:
+    if Node = nil then:
+    N := TVIDEMenu . Selected
+    If Assigned ( N ) and Assigned ( N . Data ) then:
+        With TIDEMenuItem ( N . Data ) do:
+            LPath . Text := SSelectedPath + GetPath
 
-procedure TExploreIDEMenuForm.AddMenuItem(ParentNode : TTreeNode; Item : TIDEMenuItem);
+procedure TExploreIDEMenuForm . AddMenuItem ( ParentNode : TTreeNode ; Item : TIDEMenuItem ):
 
-Var
-  N : TTreeNode;
-  I : Integer;
-  Sec : TIDEMenuSection;
-  
-begin
-  With Item do
-    begin
-    N:=TVIDEMenu.Items.AddChild(ParentNode,Format('%s (%s)',[Caption,Name]));
-    N.Data:=Item;
-    end;
-  if Item is TIDEMenuSection then
-    begin
-    Sec:=(Item as TIDEMenuSection);
-    For I:=0 to Sec.Count-1 do
-      AddMenuItem(N,Sec.Items[I]);
-    end;
-end;
+    var
+        N : TTreeNode
+        I : Integer
+        Sec : TIDEMenuSection
+
+    With Item do:
+        N := TVIDEMenu . Items . AddChild ( ParentNode , Format ( '%s (%s)' , [ Caption , Name ] ) )
+        N . Data := Item
+    if Item is TIDEMenuSection then:
+        Sec := ( Item as TIDEMenuSection )
+        For I := 0 to Sec . Count - 1 do:
+            AddMenuItem ( N , Sec . Items [ I ] )
 
 end.
-

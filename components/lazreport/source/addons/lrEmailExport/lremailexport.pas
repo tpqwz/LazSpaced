@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lrEmailExport;
+unit lrEmailExport
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  lrEmailExportFilter, lrEmailExportFilterSetup, lrEmailAppFreeSoft, 
-  LazarusPackageIntf;
+uses lrEmailExportFilter , lrEmailExportFilterSetup , lrEmailAppFreeSoft , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('lrEmailExportFilter', @lrEmailExportFilter.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'lrEmailExportFilter' , @ lrEmailExportFilter . Register )
 
 initialization
-  RegisterPackage('lrEmailExport', @Register);
+RegisterPackage ( 'lrEmailExport' , @ Register )
 end.

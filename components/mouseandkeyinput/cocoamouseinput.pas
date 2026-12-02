@@ -14,77 +14,62 @@
   <http://www.gnu.org/copyleft/gpl.html>. You can also obtain it by writing to the Free Software
   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit CocoaMouseInput;
+unit CocoaMouseInput
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Controls, Forms,
-  CocoaUtils, CocoaAll, CGGeometry, CGEvent, CGEventTypes, CFBase,
-  MouseInputIntf;
+uses Classes , SysUtils , Controls , Forms , CocoaUtils , CocoaAll , CGGeometry , CGEvent , CGEventTypes , CFBase , MouseInputIntf
 
 type
 
-  { TCocoaMouseInput }
+    { TCocoaMouseInput }
 
-  TCocoaMouseInput = class(TMouseInput)
-  protected
-    procedure DoDown(Button: TMouseButton); override;
-    procedure DoMove(ScreenX, ScreenY: Integer); override;
-    procedure DoUp(Button: TMouseButton); override;
-  end;
+    TCocoaMouseInput = class ( TMouseInput ):
+        protected
+        procedure DoDown ( Button : TMouseButton ); override;
+        procedure DoMove ( ScreenX , ScreenY : Integer ); override;
+        procedure DoUp ( Button : TMouseButton ); override;
 
-function InitializeMouseInput: TMouseInput;
-
+function InitializeMouseInput : TMouseInput
 
 implementation
 
-function InitializeMouseInput: TMouseInput;
-begin
-  Result := TCocoaMouseInput.Create;
-end;
+function InitializeMouseInput : TMouseInput:
+    Result := TCocoaMouseInput . Create
 
 const
-  MouseButtonToCocoaButton: array [TMouseButton] of Integer =
-    (kCGMouseButtonLeft, kCGMouseButtonRight, kCGMouseButtonCenter,3,4);
+    MouseButtonToCocoaButton : array [ TMouseButton ] of Integer = ( kCGMouseButtonLeft , kCGMouseButtonRight , kCGMouseButtonCenter , 3 , 4 )
 
+    { TCocoaMouseInput }
 
-{ TCocoaMouseInput }
+procedure TCocoaMouseInput . DoDown ( Button : TMouseButton ):
+    var
+        MyMouseEvent : CGEventRef
+    if Button = mbLeft then:
+        MyMouseEvent := CGEventCreateMouseEvent ( nil , 1 , CGPointMake ( Mouse . CursorPos . x , Mouse . CursorPos . y ) , MouseButtonToCocoaButton [ Button ] )
+    else:
+        MyMouseEvent := CGEventCreateMouseEvent ( nil , 3 , CGPointMake ( Mouse . CursorPos . x , Mouse . CursorPos . y ) , MouseButtonToCocoaButton [ Button ] )
+    CGEventPost ( kCGHIDEventTap , MyMouseEvent )
+    CFRelease ( MyMouseEvent )
 
-procedure TCocoaMouseInput.DoDown(Button: TMouseButton);
-var
-  MyMouseEvent : CGEventRef;
-begin
-     if Button = mbLeft then
-        MyMouseEvent := CGEventCreateMouseEvent(nil, 1, CGPointMake(Mouse.CursorPos.x, Mouse.CursorPos.y), MouseButtonToCocoaButton[Button])
-     else
-        MyMouseEvent := CGEventCreateMouseEvent(nil, 3, CGPointMake(Mouse.CursorPos.x, Mouse.CursorPos.y), MouseButtonToCocoaButton[Button]);
-     CGEventPost(kCGHIDEventTap,MyMouseEvent);
-     CFRelease(MyMouseEvent);
-end;
+procedure TCocoaMouseInput . DoMove ( ScreenX , ScreenY : Integer ):
+    var
+        MyMouseEvent : CGEventRef
+    MyMouseEvent := CGEventCreateMouseEvent ( nil , 5 , CGPointMake ( ScreenX , ScreenY ) , MouseButtonToCocoaButton [ mbLeft ] )
+    CGEventPost ( kCGHIDEventTap , MyMouseEvent )
+    CFRelease ( MyMouseEvent )
 
-procedure TCocoaMouseInput.DoMove(ScreenX, ScreenY: Integer);
-var
-  MyMouseEvent : CGEventRef;
-begin
-     MyMouseEvent := CGEventCreateMouseEvent(nil, 5, CGPointMake(ScreenX, ScreenY), MouseButtonToCocoaButton[mbLeft]);
-     CGEventPost(kCGHIDEventTap,MyMouseEvent);
-     CFRelease(MyMouseEvent);
-end;
-
-procedure TCocoaMouseInput.DoUp(Button: TMouseButton);
-var
-  MyMouseEvent : CGEventRef;
-begin
-     if Button = mbLeft then
-        MyMouseEvent := CGEventCreateMouseEvent(nil, 2, CGPointMake(Mouse.CursorPos.x, Mouse.CursorPos.y), MouseButtonToCocoaButton[Button])
-     else
-        MyMouseEvent := CGEventCreateMouseEvent(nil, 4, CGPointMake(Mouse.CursorPos.x, Mouse.CursorPos.y), MouseButtonToCocoaButton[Button]);
-     CGEventPost(kCGHIDEventTap,MyMouseEvent);
-     CFRelease(MyMouseEvent);
-end;
+procedure TCocoaMouseInput . DoUp ( Button : TMouseButton ):
+    var
+        MyMouseEvent : CGEventRef
+    if Button = mbLeft then:
+        MyMouseEvent := CGEventCreateMouseEvent ( nil , 2 , CGPointMake ( Mouse . CursorPos . x , Mouse . CursorPos . y ) , MouseButtonToCocoaButton [ Button ] )
+    else:
+        MyMouseEvent := CGEventCreateMouseEvent ( nil , 4 , CGPointMake ( Mouse . CursorPos . x , Mouse . CursorPos . y ) , MouseButtonToCocoaButton [ Button ] )
+    CGEventPost ( kCGHIDEventTap , MyMouseEvent )
+    CFRelease ( MyMouseEvent )
 
 end.
-

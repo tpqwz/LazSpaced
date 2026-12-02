@@ -1,43 +1,37 @@
-unit package_i18n_options;
+unit package_i18n_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils,
-  // LazUtils
-  FileUtil,
-  // LCL
-  Forms, StdCtrls, EditBtn,
-  // BuildIntf
-  IDEOptionsIntf,
-  // IdeIntf
-  IDEOptEditorIntf, IDEImagesIntf, IDEDialogs,
-  // IDE
-  LazarusIDEStrConsts, PackageDefs;
+// LazUtils
+// LCL
+// BuildIntf
+// IdeIntf
+// IDE
+uses SysUtils , FileUtil , Forms , StdCtrls , EditBtn , IDEOptionsIntf , IDEOptEditorIntf , IDEImagesIntf , IDEDialogs , LazarusIDEStrConsts , PackageDefs
 
 type
 
-  { TPackageI18NOptionsFrame }
+    { TPackageI18NOptionsFrame }
 
-  TPackageI18NOptionsFrame = class(TAbstractIDEOptionsEditor)
-    EnableI18NCheckBox: TCheckBox;
-    I18NGroupBox: TGroupBox;
-    POOutDirEdit: TEditButton;
-    PoOutDirLabel: TLabel;
-    PoForFormsCheckBox: TCheckBox;
-    procedure EnableI18NCheckBoxChange(Sender: TObject);
-    procedure POOutDirButtonClick(Sender: TObject);
-  private
-    FLazPackage: TLazPackage;
-  public
-    function GetTitle: string; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TPackageI18NOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        EnableI18NCheckBox : TCheckBox
+        I18NGroupBox : TGroupBox
+        POOutDirEdit : TEditButton
+        PoOutDirLabel : TLabel
+        PoForFormsCheckBox : TCheckBox
+        procedure EnableI18NCheckBoxChange ( Sender : TObject )
+        procedure POOutDirButtonClick ( Sender : TObject )
+        private
+        FLazPackage : TLazPackage
+        public
+        function GetTitle : string; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -45,63 +39,49 @@ implementation
 
 { TPackageI18NOptionsFrame }
 
-procedure TPackageI18NOptionsFrame.EnableI18NCheckBoxChange(Sender: TObject);
-begin
-  I18NGroupBox.Enabled := EnableI18NCheckBox.Checked;
-end;
+procedure TPackageI18NOptionsFrame . EnableI18NCheckBoxChange ( Sender : TObject ):
+    I18NGroupBox . Enabled := EnableI18NCheckBox . Checked
 
-procedure TPackageI18NOptionsFrame.POOutDirButtonClick(Sender: TObject);
-var
-  NewDirectory: string;
-begin
-  NewDirectory := LazSelectDirectory(lisPOChoosePoFileDirectory, FLazPackage.Directory);
-  if NewDirectory = '' then
-    exit;
-  FLazPackage.ShortenFilename(NewDirectory, True);
-  POOutDirEdit.Text := NewDirectory;
-end;
+procedure TPackageI18NOptionsFrame . POOutDirButtonClick ( Sender : TObject ):
+    var
+        NewDirectory : string
+    NewDirectory := LazSelectDirectory ( lisPOChoosePoFileDirectory , FLazPackage . Directory )
+    if NewDirectory = '' then:
+        exit
+    FLazPackage . ShortenFilename ( NewDirectory , True )
+    POOutDirEdit . Text := NewDirectory
 
-function TPackageI18NOptionsFrame.GetTitle: string;
-begin
-  Result := dlgPOI18n;
-end;
+function TPackageI18NOptionsFrame . GetTitle : string:
+    Result := dlgPOI18n
 
-procedure TPackageI18NOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  EnableI18NCheckBox.Caption := rsEnableI18n;
-  I18NGroupBox.Caption := rsI18nOptions;
-  PoOutDirlabel.Caption := rsPOOutputDirectory;
-  PoForFormsCheckBox.Caption := lisCreateUpdatePoFileWhenSavingALfmFile;
-  PoForFormsCheckBox.Hint := lisYouCanDisableThisForIndividualFormsViaThePackageEd;
-end;
+procedure TPackageI18NOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    EnableI18NCheckBox . Caption := rsEnableI18n
+    I18NGroupBox . Caption := rsI18nOptions
+    PoOutDirlabel . Caption := rsPOOutputDirectory
+    PoForFormsCheckBox . Caption := lisCreateUpdatePoFileWhenSavingALfmFile
+    PoForFormsCheckBox . Hint := lisYouCanDisableThisForIndividualFormsViaThePackageEd
 
-procedure TPackageI18NOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  FLazPackage := (AOptions as TPackageIDEOptions).Package;
-  EnableI18NCheckBox.Checked := FLazPackage.EnableI18N;
-  I18NGroupBox.Enabled := FLazPackage.EnableI18N;
-  POOutDirEdit.Text := FLazPackage.POOutputDirectory;
-  PoForFormsCheckBox.Checked:=FLazPackage.EnableI18NForLFM;
+procedure TPackageI18NOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    FLazPackage := ( AOptions as TPackageIDEOptions ) . Package
+    EnableI18NCheckBox . Checked := FLazPackage . EnableI18N
+    I18NGroupBox . Enabled := FLazPackage . EnableI18N
+    POOutDirEdit . Text := FLazPackage . POOutputDirectory
+    PoForFormsCheckBox . Checked := FLazPackage . EnableI18NForLFM
 
-  IDEImages.AssignImage(POOutDirEdit.Button, ResBtnSelDir); //DirectoryEdit
-end;
+    IDEImages . AssignImage ( POOutDirEdit . Button , ResBtnSelDir )
+    //DirectoryEdit
 
-procedure TPackageI18NOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-var
-  LazPackage: TLazPackage;
-begin
-  LazPackage := (AOptions as TPackageIDEOptions).Package;
-  LazPackage.EnableI18N := EnableI18NCheckBox.Checked;
-  LazPackage.POOutputDirectory := POOutDirEdit.Text;
-  LazPackage.EnableI18NForLFM := PoForFormsCheckBox.Checked;
-end;
+procedure TPackageI18NOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        LazPackage : TLazPackage
+    LazPackage := ( AOptions as TPackageIDEOptions ) . Package
+    LazPackage . EnableI18N := EnableI18NCheckBox . Checked
+    LazPackage . POOutputDirectory := POOutDirEdit . Text
+    LazPackage . EnableI18NForLFM := PoForFormsCheckBox . Checked
 
-class function TPackageI18NOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TPackageIDEOptions;
-end;
+class function TPackageI18NOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TPackageIDEOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupPackage, TPackageI18NOptionsFrame, PackageOptionsI18N);
+RegisterIDEOptionsEditor ( GroupPackage , TPackageI18NOptionsFrame , PackageOptionsI18N )
 end.
-

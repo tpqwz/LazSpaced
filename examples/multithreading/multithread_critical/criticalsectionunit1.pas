@@ -32,46 +32,43 @@
                But note that heaptrc does not work with cmem so comment it out
                while testing/debugging.
 }
-unit CriticalSectionUnit1;
+unit CriticalSectionUnit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Buttons,
-  StdCtrls, LCLProc, LCLType, LCLIntf;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , Buttons , StdCtrls , LCLProc , LCLType , LCLIntf
 
 type
 
-  { TMyThread }
+    { TMyThread }
 
-  TMyThread = class(TThread)
-  private
-    FAFinished: boolean;
-  public
-    procedure Execute; override;
-    property AFinished: boolean read FAFinished write FAFinished;
-  end;
+    TMyThread = class ( TThread ):
+        private
+        FAFinished : boolean
+        public
+        procedure Execute; override;
+        property AFinished : boolean read FAFinished write FAFinished
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    CountWithoutCritSecButton: TButton;
-    CountWithCritSecButton: TButton;
-    Label1: TLabel;
-    procedure CountWithCritSecButtonClick(Sender: TObject);
-    procedure CountWithoutCritSecButtonClick(Sender: TObject);
-  private
-  public
-    CriticalSection: TCriticalSection;
-    Counter: integer;
-    UseCriticalSection: boolean;
-    procedure DoCounting;
-  end; 
+    TForm1 = class ( TForm ):
+        CountWithoutCritSecButton : TButton
+        CountWithCritSecButton : TButton
+        Label1 : TLabel
+        procedure CountWithCritSecButtonClick ( Sender : TObject )
+        procedure CountWithoutCritSecButtonClick ( Sender : TObject )
+        private
+        public
+        CriticalSection : TCriticalSection
+        Counter : integer
+        UseCriticalSection : boolean
+        procedure DoCounting
 
 var
-  Form1: TForm1; 
+    Form1 : TForm1
 
 implementation
 
@@ -79,77 +76,67 @@ implementation
 
 { TForm1 }
 
-procedure TForm1.CountWithCritSecButtonClick(Sender: TObject);
-begin
-  UseCriticalSection:=true;
-  DoCounting;
-end;
+procedure TForm1 . CountWithCritSecButtonClick ( Sender : TObject ):
+    UseCriticalSection := true
+    DoCounting
 
-procedure TForm1.CountWithoutCritSecButtonClick(Sender: TObject);
-begin
-  UseCriticalSection:=false;
-  DoCounting;
-end;
+procedure TForm1 . CountWithoutCritSecButtonClick ( Sender : TObject ):
+    UseCriticalSection := false
+    DoCounting
 
-procedure TForm1.DoCounting;
-var
-  i: Integer;
-  Threads: array[1..5] of TMyThread;
-  AllFinished: Boolean;
-begin
-  Counter:=0;
-  
-  // create the CriticalSection
-  InitializeCriticalSection(CriticalSection);
+procedure TForm1 . DoCounting:
+    var
+        i : Integer
+        Threads : array [ 1 .. 5 ] of TMyThread
+        AllFinished : Boolean
+    Counter := 0
 
-  // start 5 threads
-  for i:=Low(Threads) to High(Threads) do
-    Threads[i]:=TMyThread.Create(false);
-  // wait till all threads finished
-  repeat
-    AllFinished:=true;
-    for i:=Low(Threads) to High(Threads) do
-      if not Threads[i].AFinished then AllFinished:=false;
-  until AllFinished;
-  // free the threads
-  for i:=Low(Threads) to High(Threads) do
-    Threads[i].Free;
+    // create the CriticalSection
+    InitializeCriticalSection ( CriticalSection )
 
-  // free the CriticalSection
-  DeleteCriticalSection(CriticalSection);
-  
-  // show the Counter
-  Label1.Caption:='Counter='+IntToStr(Counter);
-end;
+    // start 5 threads
+    for i := Low ( Threads ) to High ( Threads ) do:
+        Threads [ i ] := TMyThread . Create ( false )
+    // wait till all threads finished
+    repeat:
+        AllFinished := true
+        for i := Low ( Threads ) to High ( Threads ) do:
+            if not Threads [ i ] . AFinished then:
+                AllFinished := false
+    until AllFinished
+    // free the threads
+    for i := Low ( Threads ) to High ( Threads ) do:
+        Threads [ i ] . Free
+
+    // free the CriticalSection
+    DeleteCriticalSection ( CriticalSection )
+
+    // show the Counter
+    Label1 . Caption := 'Counter=' + IntToStr ( Counter )
 
 { TMyThread }
 
-procedure TMyThread.Execute;
-var
-  i: Integer;
-  CurCounter: LongInt;
-  j: Integer;
-begin
-  FAFinished:=false;
-  // increment the counter many times
-  // Because the other threads are doing the same, it will frequently happen,
-  // that 2 (or more) threads read the same number, increment it by one and
-  // write the result back, overwriting the result of the other threads.
-  for i:=1 to 100000 do begin
-    if Form1.UseCriticalSection then
-      EnterCriticalSection(Form1.CriticalSection);
-    try
-      CurCounter:=Form1.Counter;
-      for j:=1 to 1000 do ;
-      inc(CurCounter);
-      Form1.Counter:=CurCounter;
-    finally
-      if Form1.UseCriticalSection then
-        LeaveCriticalSection(Form1.CriticalSection);
-    end;
-  end;
-  FAFinished:=true;
-end;
+procedure TMyThread . Execute:
+    var
+        i : Integer
+        CurCounter : LongInt
+        j : Integer
+    FAFinished := false
+    // increment the counter many times
+    // Because the other threads are doing the same, it will frequently happen,
+    // that 2 (or more) threads read the same number, increment it by one and
+    // write the result back, overwriting the result of the other threads.
+    for i := 1 to 100000 do:
+        if Form1 . UseCriticalSection then:
+            EnterCriticalSection ( Form1 . CriticalSection )
+        try:
+            CurCounter := Form1 . Counter
+            for j := 1 to 1000 do:
+            inc ( CurCounter )
+            Form1 . Counter := CurCounter
+        finally:
+            if Form1 . UseCriticalSection then:
+                LeaveCriticalSection ( Form1 . CriticalSection )
+    FAFinished := true
 
 end.
-

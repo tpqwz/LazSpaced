@@ -1,6 +1,7 @@
-unit LazCHMHelpRegister;
+unit LazCHMHelpRegister
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 { Registers Lazarus CHM Help menu shortcuts into the IDE }
 { This source is free software; you can redistribute it and/or modify it under
@@ -21,52 +22,42 @@ unit LazCHMHelpRegister;
 
 interface
 
-uses
-  { rtl }
-  SysUtils, Classes,
-  { lcl }
-  LCLType, FileUtil, LResources,
-  PropEdits, Controls;
+{ rtl }
+{ lcl }
+uses SysUtils , Classes , LCLType , FileUtil , LResources , PropEdits , Controls
 
-procedure Register;
+procedure Register
 
 implementation
 
-uses
-  { lazarus }
-  LazIDEIntf, MenuIntf, IdeCommands,
-  { local }
-  LazCHMHelp;
+{ lazarus }
+{ local }
+uses LazIDEIntf , MenuIntf , IdeCommands , LazCHMHelp
 
 const
-  HELP_CURRENT_NAME  = 'chpHelp';
-  HELP_CATEGORY_IDECMD_NAME = 'chpFormat';
+    HELP_CURRENT_NAME = 'chpHelp'
+    HELP_CATEGORY_IDECMD_NAME = 'chpFormat'
 
-// Register package
-procedure Register;
-var
-  Cat: TIDECommandCategory;
-  {
+    // Register package
+procedure Register:
+    var
+        Cat : TIDECommandCategory
+        {
   Key: TIDEShortCut;
   }
-  CmdHelpCommand: TIDECommand;
-  AChmViewer: TChmHelpViewer;
-begin
-  // We can't put this in an initialization section because IDEChmHelp requires
-  // some IDE features, which are only available in "Register".
-  AChmViewer := ChmViewerInstance();
-  Cat := IDECommandList.CreateCategory(nil, HELP_CATEGORY_IDECMD_NAME,
-    HELP_CATEGORY_IDECMD, IDECmdScopeSrcEditOnly);
-  {
+        CmdHelpCommand : TIDECommand
+        AChmViewer : TChmHelpViewer
+    // We can't put this in an initialization section because IDEChmHelp requires
+    // some IDE features, which are only available in "Register".
+    AChmViewer := ChmViewerInstance ( )
+    Cat := IDECommandList . CreateCategory ( nil , HELP_CATEGORY_IDECMD_NAME , HELP_CATEGORY_IDECMD , IDECmdScopeSrcEditOnly )
+    {
   // Assign F1 key
   Key := IDEShortCut(VK_F1, [], VK_UNKNOWN, []);
   CmdHelpCommand := RegisterIDECommand(Cat, HELP_CURRENT_NAME, HELP_CURRENT_IDECMD, Key,
     @IDECHMHelp.ShowAllHelp);
   }
-  CmdHelpCommand := RegisterIDECommand(Cat, HELP_CURRENT_NAME, HELP_CURRENT_IDECMD,
-    @AChmViewer.ShowAllHelp);
-  RegisterIDEMenuCommand(mnuHelp, HELP_CURRENT_NAME, HELP_CURRENT_MENU,
-    @AChmViewer.ShowAllHelp, nil, CmdHelpCommand);
-end;
+    CmdHelpCommand := RegisterIDECommand ( Cat , HELP_CURRENT_NAME , HELP_CURRENT_IDECMD , @ AChmViewer . ShowAllHelp )
+    RegisterIDEMenuCommand ( mnuHelp , HELP_CURRENT_NAME , HELP_CURRENT_MENU , @ AChmViewer . ShowAllHelp , nil , CmdHelpCommand )
 
 end.

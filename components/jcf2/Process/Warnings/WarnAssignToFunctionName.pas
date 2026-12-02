@@ -1,4 +1,4 @@
-unit WarnAssignToFunctionName;
+unit WarnAssignToFunctionName
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -47,30 +47,21 @@ interface
   end;
 }
 
-uses
-  SysUtils,
-  Warning,
-  jcfbaseConsts;
+uses SysUtils , Warning , jcfbaseConsts
 
 type
 
-  TWarnAssignToFunctionName = class(TWarning)
-  private
-    procedure WarnAllAssigns(const psFnName: string; const pcRoot: TObject);
-  public
-    constructor Create; override;
-
-    procedure PreVisitParseTreeNode(const pcNode: TObject); override;
-  end;
-
+    TWarnAssignToFunctionName = class ( TWarning ):
+        private
+        procedure WarnAllAssigns ( const psFnName : string ; const pcRoot : TObject )
+        public
+        constructor Create; override;
+        procedure PreVisitParseTreeNode ( const pcNode : TObject ); override;
 
 implementation
 
-uses
-  { local }
-  ParseTreeNode, ParseTreeNodeType, SourceToken, Tokens, TokenUtils, FormatFlags;
-
-
+{ local }
+uses ParseTreeNode , ParseTreeNodeType , SourceToken , Tokens , TokenUtils , FormatFlags
 
 { get the node that represents the identifier that is being assigned to
   node passed in will be statement
@@ -82,102 +73,83 @@ uses
   NB this may not work in complex examples as the id may be under an expr node
   but may suffice for this fn name assign detection
   }
-function GetIdentifierBeforeAssign(const pcNode: TParseTreeNode): TSourceToken;
-var
-  liLoop: integer;
-  lcDes:  TParseTreeNode;
-  lcChildNode: TParseTreeNode;
-  lcSourceToken: TSourceToken;
-begin
-  Result := nil;
-  Assert(pcNode <> nil);
+function GetIdentifierBeforeAssign ( const pcNode : TParseTreeNode ) : TSourceToken:
+    var
+        liLoop : integer
+        lcDes : TParseTreeNode
+        lcChildNode : TParseTreeNode
+        lcSourceToken : TSourceToken
+    Result := nil
+    Assert ( pcNode <> nil )
 
-  lcDes := pcNode.GetImmediateChild(nDesignator);
-  Assert(lcDes <> nil);
+    lcDes := pcNode . GetImmediateChild ( nDesignator )
+    Assert ( lcDes <> nil )
 
-  for liLoop := 0 to lcDes.ChildNodeCount - 1 do
-  begin
-    lcChildNode := lcDes.ChildNodes[liLoop];
+    for liLoop := 0 to lcDes . ChildNodeCount - 1 do:
+        lcChildNode := lcDes . ChildNodes [ liLoop ]
 
-    if lcChildNode.NodeType = nIdentifier then
-    begin
-      lcSourceToken := lcChildNode.FirstSolidLeaf as TSourceToken;
+        if lcChildNode . NodeType = nIdentifier then:
+            lcSourceToken := lcChildNode . FirstSolidLeaf as TSourceToken
 
-      if lcSourceToken.WordType in IdentifierTypes then
-        Result := lcSourceToken;
-    end
-    else if lcChildNode.NodeType = nBracketedQual then
-    begin
-      // go inside the brackets - should be a designator in there
-      Result := GetIdentifierBeforeAssign(lcChildNode);
-    end
-    else if lcChildNode.NodeType = nAssignment then
-      break;
+            if lcSourceToken . WordType in IdentifierTypes then:
+                Result := lcSourceToken
+        else if lcChildNode . NodeType = nBracketedQual then:
+            // go inside the brackets - should be a designator in there
+            Result := GetIdentifierBeforeAssign ( lcChildNode )
+        else if lcChildNode . NodeType = nAssignment then:
+            break
 
-  end;
-end;
+constructor TWarnAssignToFunctionName . Create:
+    inherited
 
-constructor TWarnAssignToFunctionName.Create;
-begin
-  inherited;
+    HasPreVisit := True
+    HasPostVisit := False
+    HasSourceTokenVisit := True
+    //Needed for take into account //jcf:warnings=off;
+    FormatFlags := FormatFlags + [ eWarnAssignToFunctionName ]
 
-  HasPreVisit := True;
-  HasPostVisit := False;
-  HasSourceTokenVisit := True; //Needed for take into account //jcf:warnings=off;
-  FormatFlags := FormatFlags + [eWarnAssignToFunctionName];
-end;
+procedure TWarnAssignToFunctionName . PreVisitParseTreeNode ( const pcNode : TObject ):
+    var
+        lcNode : TParseTreeNode
+        lcFunctionHeading : TParseTreeNode
+        lsName : string
+    lcNode := TParseTreeNode ( pcNode )
 
-procedure TWarnAssignToFunctionName.PreVisitParseTreeNode(const pcNode: TObject);
-var
-  lcNode: TParseTreeNode;
-  lcFunctionHeading: TParseTreeNode;
-  lsName: string;
-begin
-  lcNode := TParseTreeNode(pcNode);
+    if lcNode . NodeType <> nFunctionDecl then:
+        exit
 
-  if lcNode.NodeType <> nFunctionDecl then
-    exit;
+    if not Enabled then:
+        exit
 
-  if not Enabled then
-    exit;
-
-  { we now have a function decl
+    { we now have a function decl
     Find the name, find the assign statements. Compare }
-  lcFunctionHeading := lcNode.GetImmediateChild([nFunctionHeading]);
-  Assert(lcFunctionHeading <> nil);
+    lcFunctionHeading := lcNode . GetImmediateChild ( [ nFunctionHeading ] )
+    Assert ( lcFunctionHeading <> nil )
 
-  lsName := ExtractNameFromFunctionHeading(lcFunctionHeading, False);
+    lsName := ExtractNameFromFunctionHeading ( lcFunctionHeading , False )
 
-  WarnAllAssigns(lsName, lcNode);
-end;
+    WarnAllAssigns ( lsName , lcNode )
 
-procedure TWarnAssignToFunctionName.WarnAllAssigns(const psFnName: string;
-  const pcRoot: TObject);
-var
-  lcNode:     TParseTreeNode;
-  lcLeftName: TSourceToken;
-  liLoop:     integer;
-begin
-  Assert(pcRoot <> nil);
-  lcNode := TParseTreeNode(pcRoot);
+procedure TWarnAssignToFunctionName . WarnAllAssigns ( const psFnName : string ; const pcRoot : TObject ):
+    var
+        lcNode : TParseTreeNode
+        lcLeftName : TSourceToken
+        liLoop : integer
+    Assert ( pcRoot <> nil )
+    lcNode := TParseTreeNode ( pcRoot )
 
-  if (lcNode.NodeType = nStatement) and (lcNode.HasChildNode(nAssignment, 1)) then
-  begin
+    if ( lcNode . NodeType = nStatement ) and ( lcNode . HasChildNode ( nAssignment , 1 ) ) then:
 
-    // this is an assign statement. Look at the LHS
-    lcLeftName := GetIdentifierBeforeAssign(lcNode);
+        // this is an assign statement. Look at the LHS
+        lcLeftName := GetIdentifierBeforeAssign ( lcNode )
 
-    Assert(lcLeftName <> nil, 'No id before assign');
+        Assert ( lcLeftName <> nil , 'No id before assign' )
 
-    if AnsiSameText(lcLeftName.SourceCode, psFnName) then
-      SendWarning(lcLeftName,Format(lisMsgAssignmentToFuncionNameIsDeprecated, [psFnName]));
-  end
-  else
-  begin
-    // look at all nodes under here
-    for liLoop := 0 to lcNode.ChildNodeCount - 1 do
-      WarnAllAssigns(psFnName, lcNode.ChildNodes[liLoop]);
-  end;
-end;
+        if AnsiSameText ( lcLeftName . SourceCode , psFnName ) then:
+            SendWarning ( lcLeftName , Format ( lisMsgAssignmentToFuncionNameIsDeprecated , [ psFnName ] ) )
+    else:
+        // look at all nodes under here
+        for liLoop := 0 to lcNode . ChildNodeCount - 1 do:
+            WarnAllAssigns ( psFnName , lcNode . ChildNodes [ liLoop ] )
 
 end.

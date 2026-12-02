@@ -1,49 +1,42 @@
-unit JcfUiTools;
+unit JcfUiTools
 
 {$mode ObjFPC}
 
 interface
 
-uses
-  Classes, SysUtils, System.UITypes, ParseTreeNode;
+uses Classes , SysUtils , System . UITypes , ParseTreeNode
 
 type
 
-  TJcfUIBase=class
-  public
-    procedure UpdateGUI(aCounter:integer=0;aUpdateInterval:integer=512);virtual;abstract;
-    function MessageDlgUI(const aMessage:string):TModalResult;virtual;abstract;
-    procedure ShowErrorMessageUI(const aMessage:string);virtual;abstract;
-    procedure SetWaitCursorUI;virtual;abstract;
-    procedure RestoreCursorUI;virtual;abstract;
-    procedure ShowParseTreeUI(const pcRoot: TParseTreeNode);virtual;abstract;
-    function  OpenDocumentUI(const aPath:string):boolean;virtual;abstract;
-  end;
+    TJcfUIBase = class:
+        public
+        procedure UpdateGUI ( aCounter : integer = 0 ; aUpdateInterval : integer = 512 ); virtual; abstract;
+        function MessageDlgUI ( const aMessage : string ) : TModalResult; virtual; abstract;
+        procedure ShowErrorMessageUI ( const aMessage : string ); virtual; abstract;
+        procedure SetWaitCursorUI; virtual; abstract;
+        procedure RestoreCursorUI; virtual; abstract;
+        procedure ShowParseTreeUI ( const pcRoot : TParseTreeNode ); virtual; abstract;
+        function OpenDocumentUI ( const aPath : string ) : boolean; virtual; abstract;
 
-procedure SetJcfUiClass(AUI:TJcfUIBase);
-function GetUI:TJcfUIBase;
+procedure SetJcfUiClass ( AUI : TJcfUIBase )
+function GetUI : TJcfUIBase
 
 implementation
 
 var
-  gJcfUI:TJcfUIBase=nil;
+    gJcfUI : TJcfUIBase = nil
 
-procedure SetJcfUiClass(AUI:TJcfUIBase);
-begin
-  if Assigned(gJcfUI) and (gJcfUI<>AUI) then
-    gJcfUI.Free;
-  gJcfUI:=aUI;
-end;
+procedure SetJcfUiClass ( AUI : TJcfUIBase ):
+    if Assigned ( gJcfUI ) and ( gJcfUI <> AUI ) then:
+        gJcfUI . Free
+    gJcfUI := aUI
 
-function GetUI:TJcfUIBase;
-begin
-  if gJcfUI=nil then
-    raise Exception.Create('JCF User interface class not assigned, you must call SetJcfUiClass(TJcfUI_xxx.Create) at program start.');
-  result:=gJcfUI;
-end;
+function GetUI : TJcfUIBase:
+    if gJcfUI = nil then:
+        raise Exception . Create ( 'JCF User interface class not assigned, you must call SetJcfUiClass(TJcfUI_xxx.Create) at program start.' )
+    result := gJcfUI
 
 finalization
-  gJcfUI.Free;
-  gJcfUI:=nil;
+gJcfUI . Free
+gJcfUI := nil
 end.
-

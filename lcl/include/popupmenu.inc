@@ -11,31 +11,24 @@
  *****************************************************************************
 }
 
-function TPopupMenu.GetHelpContext: THelpContext;
-begin
-  Result := Items.HelpContext;
-end;
+function TPopupMenu . GetHelpContext : THelpContext:
+    Result := Items . HelpContext
 
-procedure TPopupMenu.SetHelpContext(const AValue: THelpContext);
-begin
-  Items.HelpContext := AValue;
-end;
+procedure TPopupMenu . SetHelpContext ( const AValue : THelpContext ):
+    Items . HelpContext := AValue
 
-class procedure TPopupMenu.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterPopupMenu;
-end;
+class procedure TPopupMenu . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterPopupMenu
 
 {------------------------------------------------------------------------------
   procedure TPopupMenu.DoPopup(Sender: TObject);
 
   Creates the popup window and shows it.
  ------------------------------------------------------------------------------}
-procedure TPopupMenu.DoPopup(Sender: TObject);
-begin
-  if Assigned(FOnPopup) then FOnPopup(Sender);
-end;
+procedure TPopupMenu . DoPopup ( Sender : TObject ):
+    if Assigned ( FOnPopup ) then:
+        FOnPopup ( Sender )
 
 {------------------------------------------------------------------------------
   Method: TPopupMenu.Create
@@ -44,60 +37,46 @@ end;
 
   Constructor for the class.
  ------------------------------------------------------------------------------}
-constructor TPopupMenu.Create(AOwner : TComponent);
-begin
-  inherited Create(AOwner);
-  FCompStyle := csPopupMenu; 
-  FAutoPopup := True;
-end;
+constructor TPopupMenu . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FCompStyle := csPopupMenu
+    FAutoPopup := True
 
-destructor TPopupMenu.Destroy;
-begin
-  DestroyHandle;
-  Close;
-  inherited Destroy;
-end;
+destructor TPopupMenu . Destroy:
+    DestroyHandle
+    Close
+    inherited Destroy
 
-procedure TPopupMenu.PopUp;
-var
-  MousePos: TPoint;
-begin
-  GetCursorPos(MousePos);
-  PopUp(MousePos.x, MousePos.y);
-end;
+procedure TPopupMenu . PopUp:
+    var
+        MousePos : TPoint
+    GetCursorPos ( MousePos )
+    PopUp ( MousePos . x , MousePos . y )
 
-procedure TPopupMenu.PopUp(X, Y: Integer);
-begin
-  if ActivePopupMenu <> nil then ActivePopupMenu.Close;
-  SetPopupPoint(Point(X, Y));
-  ReleaseCapture;
-  DoPopup(Self);
-  if Items.Count = 0 then exit;
-  ActivePopupMenu := Self;
-  Items.InitiateActions;
-  DestroyHandle;
-  CreateHandle;
-  if Assigned(OnMenuPopupHandler) then OnMenuPopupHandler(Self);
-  TWSPopupMenuClass(WidgetSetClass).Popup(Self, FPopupPoint.X, FPopupPoint.Y);
-end;
+procedure TPopupMenu . PopUp ( X , Y : Integer ):
+    if ActivePopupMenu <> nil then:
+        ActivePopupMenu . Close
+    SetPopupPoint ( Point ( X , Y ) )
+    ReleaseCapture
+    DoPopup ( Self )
+    if Items . Count = 0 then:
+        exit
+    ActivePopupMenu := Self
+    Items . InitiateActions
+    DestroyHandle
+    CreateHandle
+    if Assigned ( OnMenuPopupHandler ) then:
+        OnMenuPopupHandler ( Self )
+    TWSPopupMenuClass ( WidgetSetClass ) . Popup ( Self , FPopupPoint . X , FPopupPoint . Y )
 
-procedure TPopupMenu.SetPopupPoint(APopupPoint: TPoint);
-begin
-  FPopupPoint := APopupPoint;
-end;
+procedure TPopupMenu . SetPopupPoint ( APopupPoint : TPoint ):
+    FPopupPoint := APopupPoint
 
-procedure TPopupMenu.Close;
-begin
-  if ActivePopupMenu = Self then
-  begin
-    DoClose;
-    ActivePopupMenu := nil;
-  end;
-end;
+procedure TPopupMenu . Close:
+    if ActivePopupMenu = Self then:
+        DoClose
+        ActivePopupMenu := nil
 
-procedure TPopupMenu.DoClose;
-begin
-  if Assigned(OnClose) then OnClose(Self);
-end;
-
-
+procedure TPopupMenu . DoClose:
+    if Assigned ( OnClose ) then:
+        OnClose ( Self )

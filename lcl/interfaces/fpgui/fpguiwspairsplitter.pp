@@ -14,63 +14,55 @@
   for details about the license.
  *****************************************************************************
 }
-unit FpGuiWSPairSplitter;
+unit FpGuiWSPairSplitter
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  PairSplitter,
 ////////////////////////////////////////////////////
-  fpguiwsprivate, fpg_panel,
-  Controls, LCLType,
-  WSPairSplitter, WSLCLClasses;
+uses fpguiwsprivate , fpg_panel , Controls , LCLType , WSPairSplitter , WSLCLClasses
 
 type
 
-  { TFpGuiWSPairSplitterSide }
+    { TFpGuiWSPairSplitterSide }
 
-  TFpGuiWSPairSplitterSide = class(TWSPairSplitterSide)
-  private
-  protected
-  public
-  published
-    class function CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    TFpGuiWSPairSplitterSide = class ( TWSPairSplitterSide ):
+        private
+        protected
+        public
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TFpGuiWSCustomPairSplitter }
+    { TFpGuiWSCustomPairSplitter }
 
-  TFpGuiWSCustomPairSplitter = class(TWSCustomPairSplitter)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomPairSplitter = class ( TWSCustomPairSplitter ):
+        private
+        protected
+        public
 
 implementation
 
 { TFpGuiWSPairSplitterSide }
 
-class function TFpGuiWSPairSplitterSide.CreateHandle(
-  const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-var
-  lCustomPanel: TFPGUIPrivateCustomPanel;
-begin
-  {$ifdef VerboseFPGUIIntf}
-    WriteLn(Self.ClassName,'.CreateHandle ',AWinControl.Name);
-  {$endif}
+class function TFpGuiWSPairSplitterSide . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCustomPanel : TFPGUIPrivateCustomPanel
+    {$ifdef VerboseFPGUIIntf}
+    WriteLn ( Self . ClassName , '.CreateHandle ' , AWinControl . Name )
+    {$endif}
 
-  lCustomPanel := TFPGUIPrivateCustomPanel.Create(AWinControl, AParams);
-  lCustomPanel.Panel.Style:=bsFlat;
-  Result := TLCLHandle(lCustomPanel);
-end;
+    lCustomPanel := TFPGUIPrivateCustomPanel . Create ( AWinControl , AParams )
+    lCustomPanel . Panel . Style := bsFlat
+    Result := TLCLHandle ( lCustomPanel )
 
 initialization
 

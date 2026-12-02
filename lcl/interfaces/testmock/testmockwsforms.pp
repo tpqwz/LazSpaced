@@ -14,72 +14,61 @@
   for details about the license.
  *****************************************************************************
 }
-unit TestMockWSForms;
+unit TestMockWSForms
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$OPTIMIZATION NOREMOVEEMPTYPROCS}
 
 interface
 
-uses
-  Forms, Controls, LCLType, Classes, Types,
-  WSForms, WSProc, WSLCLClasses,
-  InterfaceBase;
+uses Forms , Controls , LCLType , Classes , Types , WSForms , WSProc , WSLCLClasses , InterfaceBase
 
 type
 
-  { TTestMockWSScrollingWinControl }
+    { TTestMockWSScrollingWinControl }
 
-  TTestMockWSScrollingWinControl = class(TWSScrollingWinControl)
-  published
-  end;
+    TTestMockWSScrollingWinControl = class ( TWSScrollingWinControl ):
+        published
 
-  { TTestMockWSScrollBox }
+    { TTestMockWSScrollBox }
 
-  TTestMockWSScrollBox = class(TWSScrollBox)
-  published
-  end;
+    TTestMockWSScrollBox = class ( TWSScrollBox ):
+        published
 
-  { TTestMockWSCustomFrame }
+    { TTestMockWSCustomFrame }
 
-  TTestMockWSCustomFrame = class(TWSCustomFrame)
-  published
-  end;
+    TTestMockWSCustomFrame = class ( TWSCustomFrame ):
+        published
 
-  { TTestMockWSFrame }
+    { TTestMockWSFrame }
 
-  TTestMockWSFrame = class(TWSFrame)
-  published
-  end;
+    TTestMockWSFrame = class ( TWSFrame ):
+        published
 
-  { TTestMockWSCustomForm }
+    { TTestMockWSCustomForm }
 
-  TTestMockWSCustomForm = class(TWSCustomForm)
-  published
-  end;
+    TTestMockWSCustomForm = class ( TWSCustomForm ):
+        published
 
-  { TTestMockWSForm }
+    { TTestMockWSForm }
 
-  TTestMockWSForm = class(TWSForm)
-  published
-  end;
+    TTestMockWSForm = class ( TWSForm ):
+        published
 
-  { TTestMockWSHintWindow }
+    { TTestMockWSHintWindow }
 
-  TTestMockWSHintWindow = class(TWSHintWindow)
-  end;
+    TTestMockWSHintWindow = class ( TWSHintWindow ):
 
-  { TTestMockWSScreen }
+    { TTestMockWSScreen }
 
-  TTestMockWSScreen = class(TWSScreen)
-  published
-  end;
+    TTestMockWSScreen = class ( TWSScreen ):
+        published
 
-  { TTestMockWSApplicationProperties }
+    { TTestMockWSApplicationProperties }
 
-  TTestMockWSApplicationProperties = class(TWSApplicationProperties)
-  published
-  end;
+    TTestMockWSApplicationProperties = class ( TWSApplicationProperties ):
+        published
 
 implementation
 

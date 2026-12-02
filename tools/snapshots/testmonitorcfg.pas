@@ -1,61 +1,51 @@
-unit TestMonitorCfg;
+unit TestMonitorCfg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, fpcunit, testregistry, monitorcfg;
+uses Classes , SysUtils , fpcunit , testregistry , monitorcfg
 
 type
 
-  { TTestMonitorCfg }
+    { TTestMonitorCfg }
 
-  TTestMonitorCfg= class(TTestCase)
-  private
-    FMonitorCfg: TMonitorConfig;
-  protected
-    procedure SetUp; override; 
-    procedure TearDown; override; 
-  published
-    procedure Test;
-    procedure TestVersion;
-  end; 
+    TTestMonitorCfg = class ( TTestCase ):
+        private
+        FMonitorCfg : TMonitorConfig
+        protected
+        procedure SetUp; override;
+        procedure TearDown; override;
+        published
+        procedure Test
+        procedure TestVersion
 
 implementation
 
-procedure TTestMonitorCfg.Test;
-var
-  Server : TServer;
-begin
-  AssertEquals('Wrong number of servers', 1, FMonitorCfg.ServerCount);
-  Server := FMonitorCfg.Servers[0];
-  AssertEquals(ord(stFtp), ord(Server.ServerType));
-  AssertEquals('Snapshot on scenergy', Server.Description);
-  AssertEquals('Wrong number of files', 18, Server.FileCount);
-end;
+procedure TTestMonitorCfg . Test:
+    var
+        Server : TServer
+    AssertEquals ( 'Wrong number of servers' , 1 , FMonitorCfg . ServerCount )
+    Server := FMonitorCfg . Servers [ 0 ]
+    AssertEquals ( ord ( stFtp ) , ord ( Server . ServerType ) )
+    AssertEquals ( 'Snapshot on scenergy' , Server . Description )
+    AssertEquals ( 'Wrong number of files' , 18 , Server . FileCount )
 
-procedure TTestMonitorCfg.TestVersion;
-begin
-  AssertEquals('Wrong Lazarus Version', '0.9.31', FMonitorCfg.LazVersion);
-  AssertEquals('Wrong FPC Release Version', '2.6.0', FMonitorCfg.FPCReleaseVersion);
-  AssertEquals('Wrong FPC Fixes Version', '2.6.1', FMonitorCfg.FPCFixesVersion);
-  AssertEquals('Wrong FPC Devel Version', '2.7.1', FMonitorCfg.FPCDevelVersion);
-end;
+procedure TTestMonitorCfg . TestVersion:
+    AssertEquals ( 'Wrong Lazarus Version' , '0.9.31' , FMonitorCfg . LazVersion )
+    AssertEquals ( 'Wrong FPC Release Version' , '2.6.0' , FMonitorCfg . FPCReleaseVersion )
+    AssertEquals ( 'Wrong FPC Fixes Version' , '2.6.1' , FMonitorCfg . FPCFixesVersion )
+    AssertEquals ( 'Wrong FPC Devel Version' , '2.7.1' , FMonitorCfg . FPCDevelVersion )
 
-procedure TTestMonitorCfg.SetUp; 
-begin
-  FMonitorCfg := TMonitorConfig.Create;
-  FMonitorCfg.Load('monitorconfig.xml');
-end;
+procedure TTestMonitorCfg . SetUp:
+    FMonitorCfg := TMonitorConfig . Create
+    FMonitorCfg . Load ( 'monitorconfig.xml' )
 
-procedure TTestMonitorCfg.TearDown; 
-begin
-  FMonitorCfg.Free;
-end; 
+procedure TTestMonitorCfg . TearDown:
+    FMonitorCfg . Free
 
 initialization
 
-  //RegisterTest(TTestMonitorCfg);
+//RegisterTest(TTestMonitorCfg);
 end.
-

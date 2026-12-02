@@ -1,4 +1,4 @@
-unit AddBlockEndSemicolon;
+unit AddBlockEndSemicolon
 {(*}
 (*------------------------------------------------------------------------------
  Delphi Code formatter source code 
@@ -28,77 +28,65 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses BaseVisitor;
+uses BaseVisitor
 
 type
-  TBlockEndSemicolon = class(TBaseTreeNodeVisitor)
-  private
+    TBlockEndSemicolon = class ( TBaseTreeNodeVisitor ):
+        private
 
-  protected
-  public
-    constructor Create; override;
-
-    procedure PostVisitParseTreeNode(const pcNode: TObject); override;
-    function IsIncludedInSettings: boolean; override;
-  end;
+        protected
+        public
+        constructor Create; override;
+        procedure PostVisitParseTreeNode ( const pcNode : TObject ); override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses ParseTreeNode, ParseTreeNodeType,
-  JcfSettings, SourceToken, Tokens, TokenUtils;
+uses ParseTreeNode , ParseTreeNodeType , JcfSettings , SourceToken , Tokens , TokenUtils
 
-constructor TBlockEndSemicolon.Create;
-begin
-  inherited;
+constructor TBlockEndSemicolon . Create:
+    inherited
 
-  HasPostVisit := True;
-  HasSourceTokenVisit := False;
-end;
+    HasPostVisit := True
+    HasSourceTokenVisit := False
 
-procedure TBlockEndSemicolon.PostVisitParseTreeNode(const pcNode: TObject);
-var
-  lcNode: TParseTreeNode;
-  lcStatementList: TParseTreeNode;
-  lcEnd: TSourceToken;
-  lcNew: TSourceToken;
-begin
-  lcNode := TParseTreeNode(pcNode);
+procedure TBlockEndSemicolon . PostVisitParseTreeNode ( const pcNode : TObject ):
+    var
+        lcNode : TParseTreeNode
+        lcStatementList : TParseTreeNode
+        lcEnd : TSourceToken
+        lcNew : TSourceToken
+    lcNode := TParseTreeNode ( pcNode )
 
-  { looking for a compound statement with begin..end }
-  if lcNode.NodeType <> nCompoundStatement then
-    exit;
-  if not lcNode.HasChildNode(ttBegin, 1) then
-    exit;
-  if not lcNode.HasChildNode(ttEnd, 1) then
-    exit;
+    { looking for a compound statement with begin..end }
+    if lcNode . NodeType <> nCompoundStatement then:
+        exit
+    if not lcNode . HasChildNode ( ttBegin , 1 ) then:
+        exit
+    if not lcNode . HasChildNode ( ttEnd , 1 ) then:
+        exit
 
-  { extract the statement list between the begin & end }
-  lcStatementList := lcNode.GetImmediateChild(nStatementList);
-  if lcStatementList = nil then
-    exit;
+    { extract the statement list between the begin & end }
+    lcStatementList := lcNode . GetImmediateChild ( nStatementList )
+    if lcStatementList = nil then:
+        exit
 
-  { what's the last source token in this block ? }
-  lcEnd := TSourceToken(lcStatementList.LastLeaf);
-  if lcEnd = nil then
-    exit;
-    
-  if not lcEnd.IsSolid then
-    lcEnd := lcEnd.PriorSolidToken;
+    { what's the last source token in this block ? }
+    lcEnd := TSourceToken ( lcStatementList . LastLeaf )
+    if lcEnd = nil then:
+        exit
 
-  if lcEnd.TokenType <> ttSemiColon then
-  begin
-    lcNew := TSourceToken.Create;
-    lcNew.SourceCode := ';';
-    lcNew.TokenType := ttSemiColon;
-    
-    InsertTokenAfter(lcEnd, lcNew);
-  end;
-end;
+    if not lcEnd . IsSolid then:
+        lcEnd := lcEnd . PriorSolidToken
 
+    if lcEnd . TokenType <> ttSemiColon then:
+        lcNew := TSourceToken . Create
+        lcNew . SourceCode := ';'
+        lcNew . TokenType := ttSemiColon
 
-function TBlockEndSemicolon.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Transform.AddBlockEndSemiColon;
-end;
+        InsertTokenAfter ( lcEnd , lcNew )
+
+function TBlockEndSemicolon . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Transform . AddBlockEndSemiColon
 
 end.

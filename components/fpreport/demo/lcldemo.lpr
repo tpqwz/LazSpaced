@@ -1,16 +1,10 @@
-program lcldemo;
+program lcldemo:
 
-uses
-  udapp, fpextfuncs, regreports, rptcolumns, rptdataset, rptexpressions, rptframes,
-  rptgrouping, rptimages, rptmasterdetail, rptmasterdetaildataset, rptshapes,
-  rptsimplelist, rptttf;
+    uses udapp , fpextfuncs , regreports , rptcolumns , rptdataset , rptexpressions , rptframes , rptgrouping , rptimages , rptmasterdetail , rptmasterdetaildataset , rptshapes , rptsimplelist , rptttf
 
-Var
-  Application : TReportDemoApplication;
+    var
+        Application : TReportDemoApplication
 
-begin
-  Application:=TReportDemoApplication.Create(Nil);
-  Application.Initialize;
-  Application.Run;
-end.
-
+    Application := TReportDemoApplication . Create ( Nil )
+    Application . Initialize
+    Application . Run

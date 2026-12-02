@@ -1,26 +1,17 @@
-program IconViewer_Demo;
+program IconViewer_Demo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}
-  cthreads,
-  {$ENDIF}
-  {$IFDEF HASAMIGA}
-  athreads,
-  {$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, main
-  { you can add units after this };
+    // this includes the LCL widgetset
+    { you can add units after this }
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} {$IFDEF HASAMIGA} athreads , {$ENDIF} Interfaces , Forms , main
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  RequireDerivedFormResource:=True;
-  Application.Scaled:=True;
-  Application.{%H-}MainFormOnTaskbar:=True;
-  Application.Initialize;
-  Application.CreateForm(TMainForm, MainForm);
-  Application.Run;
-end.
-
+    RequireDerivedFormResource := True
+    Application . Scaled := True
+    Application . {%H-} MainFormOnTaskbar := True
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . Run

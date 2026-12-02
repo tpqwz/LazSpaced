@@ -12,33 +12,32 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
  **********************************************************************}
-unit frmfpreportpreviewdata;
+unit frmfpreportpreviewdata
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, db, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel, DbCtrls, DBGrids, reportdesignbaseforms;
+uses Classes , SysUtils , db , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , DbCtrls , DBGrids , reportdesignbaseforms
 
 type
-  TForm = TBaseReportDataPreviewForm;
+    TForm = TBaseReportDataPreviewForm
 
-  { TReportDataPreviewForm }
+    { TReportDataPreviewForm }
 
-  TReportDataPreviewForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    DSPreview: TDataSource;
-    GPreview: TDBGrid;
-    NPreview: TDBNavigator;
-    procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
-    procedure FormShow(Sender: TObject);
-  protected
-    procedure SetDataSet(AValue: TDataset); override;
-  end;
+    TReportDataPreviewForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        DSPreview : TDataSource
+        GPreview : TDBGrid
+        NPreview : TDBNavigator
+        procedure FormClose ( Sender : TObject ; var CloseAction : TCloseAction )
+        procedure FormShow ( Sender : TObject )
+        protected
+        procedure SetDataSet ( AValue : TDataset ); override;
 
 var
-  ReportDataPreviewForm: TReportDataPreviewForm;
+    ReportDataPreviewForm : TReportDataPreviewForm
 
 implementation
 
@@ -46,30 +45,22 @@ implementation
 
 { TReportDataPreviewForm }
 
-procedure TReportDataPreviewForm.FormShow(Sender: TObject);
+procedure TReportDataPreviewForm . FormShow ( Sender : TObject ):
 
-Var
-  I : integer;
+    var
+        I : integer
 
-begin
-  PreviewDataset.Open;
-  For I:=0 To GPreview.Columns.Count-1 do
-    if GPreview.Columns[i].Width>200 then
-      GPreview.Columns[i].Width:=200;
-end;
+    PreviewDataset . Open
+    For I := 0 To GPreview . Columns . Count - 1 do:
+        if GPreview . Columns [ i ] . Width > 200 then:
+            GPreview . Columns [ i ] . Width := 200
 
-procedure TReportDataPreviewForm.FormClose(Sender: TObject; var CloseAction: TCloseAction);
-begin
-  CloseAction:=caFree;
-end;
+procedure TReportDataPreviewForm . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    CloseAction := caFree
 
-procedure TReportDataPreviewForm.SetDataSet(AValue: TDataset);
-begin
-  Inherited;
-  DSPreview.DataSet:=PreviewDataset;
-end;
+procedure TReportDataPreviewForm . SetDataSet ( AValue : TDataset ):
+    Inherited
+    DSPreview . DataSet := PreviewDataset
 
-begin
-  ReportDataPreviewClass:=TReportDataPreviewForm;
-end.
-
+begin:
+    ReportDataPreviewClass := TReportDataPreviewForm

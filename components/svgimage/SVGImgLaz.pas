@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit SVGImgLaz;
+unit SVGImgLaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  SVGImg, LazarusPackageIntf;
+uses SVGImg , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('SVGImgLaz', @Register);
+RegisterPackage ( 'SVGImgLaz' , @ Register )
 end.

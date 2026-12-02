@@ -28,229 +28,176 @@
   Abstract:
     - THelpOptions
 }
-unit HelpOptions;
+unit HelpOptions
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  LazHelpIntf,
-  // LazUtils
-  LazFileUtils, Laz2_XMLCfg, LazFileCache, LazLoggerBase,
-  // BuildIntf
-  MacroIntf, IDEOptionsIntf,
-  // IdeIntf
-  IdeIntfStrConsts, IDEOptEditorIntf,
-  // IdeConfig
-  IDEOptionDefs, LazConf;
+// LCL
+// LazUtils
+// BuildIntf
+// IdeIntf
+// IdeConfig
+uses Classes , SysUtils , LazHelpIntf , LazFileUtils , Laz2_XMLCfg , LazFileCache , LazLoggerBase , MacroIntf , IDEOptionsIntf , IdeIntfStrConsts , IDEOptEditorIntf , IDEOptionDefs , LazConf
 
 type
-  { THelpOptions }
+    { THelpOptions }
 
-  THelpOptions = class(TAbstractIDEHelpOptions)
-  private
-    FFilename: string;
-    FFPCDocsHTMLDirectory: string;
-    procedure SetFPCDocsHTMLDirectory(const AValue: string);
-    procedure SetFilename(const AValue: string);
-  public
-    class function GetGroupCaption:string; override;
-    class function GetInstance: TAbstractIDEOptions; override;
-    procedure DoAfterWrite(Restore: boolean); override;
-  public
-    constructor Create;
-    procedure Clear;
-    procedure Load;
-    procedure Save;
-    procedure SetDefaultFilename;
-    procedure Assign(Source: TPersistent); override;
-    function IsEqual(HelpOpts: THelpOptions): boolean;
-    function CreateCopy: THelpOptions;
-  public
-    property Filename: string read FFilename write SetFilename;
-    function GetEffectiveFPCDocsHTMLDirectory: string;
-  published
-    property FPCDocsHTMLDirectory: string read FFPCDocsHTMLDirectory
-                                          write SetFPCDocsHTMLDirectory;
-  end;
-  
+    THelpOptions = class ( TAbstractIDEHelpOptions ):
+        private
+        FFilename : string
+        FFPCDocsHTMLDirectory : string
+        procedure SetFPCDocsHTMLDirectory ( const AValue : string )
+        procedure SetFilename ( const AValue : string )
+        public
+        class function GetGroupCaption : string; override;
+        class function GetInstance : TAbstractIDEOptions; override;
+        procedure DoAfterWrite ( Restore : boolean ); override;
+        public
+        constructor Create
+        procedure Clear
+        procedure Load
+        procedure Save
+        procedure SetDefaultFilename
+        procedure Assign ( Source : TPersistent ); override;
+        function IsEqual ( HelpOpts : THelpOptions ) : boolean
+        function CreateCopy : THelpOptions
+        public
+        property Filename : string read FFilename write SetFilename
+        function GetEffectiveFPCDocsHTMLDirectory : string
+        published
+        property FPCDocsHTMLDirectory : string read FFPCDocsHTMLDirectory write SetFPCDocsHTMLDirectory
+
 var
-  HelpOpts: THelpOptions; // set by the IDE
+    HelpOpts : THelpOptions
+    // set by the IDE
 
 const
-  HelpOptionsVersion = 1;
-  DefaultHelpOptsFile = 'helpoptions.xml';
+    HelpOptionsVersion = 1
+    DefaultHelpOptsFile = 'helpoptions.xml'
 
 implementation
 
 { THelpOptions }
 
-procedure THelpOptions.SetFilename(const AValue: string);
-begin
-  if FFilename = AValue then Exit;
-  FFilename := AValue;
-end;
+procedure THelpOptions . SetFilename ( const AValue : string ):
+    if FFilename = AValue then:
+        Exit
+    FFilename := AValue
 
-procedure THelpOptions.SetFPCDocsHTMLDirectory(const AValue: string);
-begin
-  if FFPCDocsHTMLDirectory = AValue then Exit;
-  FFPCDocsHTMLDirectory := AValue;
-end;
+procedure THelpOptions . SetFPCDocsHTMLDirectory ( const AValue : string ):
+    if FFPCDocsHTMLDirectory = AValue then:
+        Exit
+    FFPCDocsHTMLDirectory := AValue
 
-constructor THelpOptions.Create;
-begin
-  Clear;
-end;
+constructor THelpOptions . Create:
+    Clear
 
-class function THelpOptions.GetGroupCaption: string;
-begin
-  Result := lisHelp;
-end;
+class function THelpOptions . GetGroupCaption : string:
+    Result := lisHelp
 
-class function THelpOptions.GetInstance: TAbstractIDEOptions;
-begin
-  Result := HelpOpts;
-end;
+class function THelpOptions . GetInstance : TAbstractIDEOptions:
+    Result := HelpOpts
 
-procedure THelpOptions.DoAfterWrite(Restore: boolean);
-begin
-  if not Restore then
-    Save;
-end;
+procedure THelpOptions . DoAfterWrite ( Restore : boolean ):
+    if not Restore then:
+        Save
 
-procedure THelpOptions.Clear;
-begin
-  FFPCDocsHTMLDirectory := '';
-end;
+procedure THelpOptions . Clear:
+    FFPCDocsHTMLDirectory := ''
 
-procedure THelpOptions.Load;
-var
-  XMLConfig: TXMLConfig;
-  FileVersion: integer;
-  Storage: TXMLOptionsStorage;
-begin
-  try
-    XMLConfig := TXMLConfig.Create(FFileName);
-    try
-      FileVersion := XMLConfig.GetValue('HelpOptions/Version/Value',0);
-      if (FileVersion <> 0) and (FileVersion < HelpOptionsVersion) then
-        DebugLn('Note: Loading old Help options file', FFileName);
-      FPCDocsHTMLDirectory:=
-                    XMLConfig.GetValue('HelpOptions/FPCDocs/HTML/Directory','');
-        
-      if HelpViewers <> nil then
-      begin
-        Storage := TXMLOptionsStorage.Create(XMLConfig, 'Viewers');
-        try
-          HelpViewers.Load(Storage);
-        finally
-          FreeAndNil(Storage);
-        end;
-      end;
+procedure THelpOptions . Load:
+    var
+        XMLConfig : TXMLConfig
+        FileVersion : integer
+        Storage : TXMLOptionsStorage
+    try:
+        XMLConfig := TXMLConfig . Create ( FFileName )
+        try:
+            FileVersion := XMLConfig . GetValue ( 'HelpOptions/Version/Value' , 0 )
+            if ( FileVersion <> 0 ) and ( FileVersion < HelpOptionsVersion ) then:
+                DebugLn ( 'Note: Loading old Help options file' , FFileName )
+            FPCDocsHTMLDirectory := XMLConfig . GetValue ( 'HelpOptions/FPCDocs/HTML/Directory' , '' )
 
-      if HelpDatabases <> nil then
-      begin
-        Storage := TXMLOptionsStorage.Create(XMLConfig,'Databases');
-        try
-          HelpDatabases.Load(Storage);
-        finally
-          FreeAndNil(Storage);
-        end;
-      end;
+            if HelpViewers <> nil then:
+                Storage := TXMLOptionsStorage . Create ( XMLConfig , 'Viewers' )
+                try:
+                    HelpViewers . Load ( Storage )
+                finally:
+                    FreeAndNil ( Storage )
 
-    finally
-      XMLConfig.Free;
-    end;
-  except
-    on E: Exception do
-      DebugLn('[THelpOptions.Load]  error reading "',FFilename,'": ',E.Message);
-  end;
-end;
+            if HelpDatabases <> nil then:
+                Storage := TXMLOptionsStorage . Create ( XMLConfig , 'Databases' )
+                try:
+                    HelpDatabases . Load ( Storage )
+                finally:
+                    FreeAndNil ( Storage )
 
-procedure THelpOptions.Save;
-var
-  XMLConfig: TXMLConfig;
-  Storage: TXMLOptionsStorage;
-begin
-  try
-    InvalidateFileStateCache;
-    XMLConfig:=TXMLConfig.CreateClean(FFileName);
-    try
-      XMLConfig.SetValue('HelpOptions/Version/Value',HelpOptionsVersion);
-      XMLConfig.SetDeleteValue('HelpOptions/FPCDocs/HTML/Directory',
-                               FPCDocsHTMLDirectory,'');
+        finally:
+            XMLConfig . Free
+    except:
+        on E : Exception do DebugLn ( '[THelpOptions.Load] error reading "' , FFilename , '": ' , E . Message )
 
-      if HelpViewers <> nil then
-      begin
-        Storage := TXMLOptionsStorage.Create(XMLConfig,'Viewers');
-        try
-          HelpViewers.Save(Storage);
-        finally
-          FreeAndNil(Storage);
-        end;
-      end;
+procedure THelpOptions . Save:
+    var
+        XMLConfig : TXMLConfig
+        Storage : TXMLOptionsStorage
+    try:
+        InvalidateFileStateCache
+        XMLConfig := TXMLConfig . CreateClean ( FFileName )
+        try:
+            XMLConfig . SetValue ( 'HelpOptions/Version/Value' , HelpOptionsVersion )
+            XMLConfig . SetDeleteValue ( 'HelpOptions/FPCDocs/HTML/Directory' , FPCDocsHTMLDirectory , '' )
 
-      if HelpDatabases <> nil then
-      begin
-        Storage := TXMLOptionsStorage.Create(XMLConfig,'Databases');
-        try
-          HelpDatabases.Save(Storage);
-        finally
-          FreeAndNil(Storage);
-        end;
-      end;
+            if HelpViewers <> nil then:
+                Storage := TXMLOptionsStorage . Create ( XMLConfig , 'Viewers' )
+                try:
+                    HelpViewers . Save ( Storage )
+                finally:
+                    FreeAndNil ( Storage )
 
-      XMLConfig.Flush;
-    finally
-      XMLConfig.Free;
-    end;
-  except
-    on E: Exception do
-      DebugLn('[THelpOptions.Save]  error writing "',FFilename,'": ',E.Message);
-  end;
-end;
+            if HelpDatabases <> nil then:
+                Storage := TXMLOptionsStorage . Create ( XMLConfig , 'Databases' )
+                try:
+                    HelpDatabases . Save ( Storage )
+                finally:
+                    FreeAndNil ( Storage )
 
-procedure THelpOptions.SetDefaultFilename;
-var
-  ConfFileName: string;
-begin
-  ConfFileName := AppendPathDelim(GetPrimaryConfigPath)+DefaultHelpOptsFile;
-  CopySecondaryConfigFile(DefaultHelpOptsFile);
-  if (not FileExistsUTF8(ConfFileName)) then
-    DebugLn('NOTE: help options config file not found - using defaults');
-  FFilename := ConfFilename;
-end;
+            XMLConfig . Flush
+        finally:
+            XMLConfig . Free
+    except:
+        on E : Exception do DebugLn ( '[THelpOptions.Save] error writing "' , FFilename , '": ' , E . Message )
 
-procedure THelpOptions.Assign(Source: TPersistent);
-begin
-  if Source is THelpOptions then
-    FPCDocsHTMLDirectory := THelpOptions(Source).FPCDocsHTMLDirectory
-  else
-    inherited Assign(Source);
-end;
+procedure THelpOptions . SetDefaultFilename:
+    var
+        ConfFileName : string
+    ConfFileName := AppendPathDelim ( GetPrimaryConfigPath ) + DefaultHelpOptsFile
+    CopySecondaryConfigFile ( DefaultHelpOptsFile )
+    if ( not FileExistsUTF8 ( ConfFileName ) ) then:
+        DebugLn ( 'NOTE: help options config file not found - using defaults' )
+    FFilename := ConfFilename
 
-function THelpOptions.IsEqual(HelpOpts: THelpOptions): boolean;
-begin
-  Result := FPCDocsHTMLDirectory = HelpOpts.FPCDocsHTMLDirectory;
-end;
+procedure THelpOptions . Assign ( Source : TPersistent ):
+    if Source is THelpOptions then:
+        FPCDocsHTMLDirectory := THelpOptions ( Source ) . FPCDocsHTMLDirectory
+    else:
+        inherited Assign ( Source )
 
-function THelpOptions.CreateCopy: THelpOptions;
-begin
-  Result := THelpOptions.Create;
-  Result.Assign(Self);
-end;
+function THelpOptions . IsEqual ( HelpOpts : THelpOptions ) : boolean:
+    Result := FPCDocsHTMLDirectory = HelpOpts . FPCDocsHTMLDirectory
 
-function THelpOptions.GetEffectiveFPCDocsHTMLDirectory: string;
-begin
-  Result:=FPCDocsHTMLDirectory;
-  IDEMacros.SubstituteMacros(Result);
-  Result:=AppendURLPathDelim(Result);
-end;
+function THelpOptions . CreateCopy : THelpOptions:
+    Result := THelpOptions . Create
+    Result . Assign ( Self )
+
+function THelpOptions . GetEffectiveFPCDocsHTMLDirectory : string:
+    Result := FPCDocsHTMLDirectory
+    IDEMacros . SubstituteMacros ( Result )
+    Result := AppendURLPathDelim ( Result )
 
 initialization
-  RegisterIDEOptionsGroup(GroupHelp, THelpOptions);
+RegisterIDEOptionsGroup ( GroupHelp , THelpOptions )
 end.
-

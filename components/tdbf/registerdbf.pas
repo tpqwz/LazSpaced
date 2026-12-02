@@ -9,19 +9,19 @@
   
   This unit registers the TDBF component of the FCL.
 }
-unit RegisterDBF;
+unit RegisterDBF
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Dbf, LazarusPackageIntf, PropEdits, MacroIntf;
+uses Classes , SysUtils , LResources , Dbf , LazarusPackageIntf , PropEdits , MacroIntf
 
 resourcestring
-  dbfsAllDbasefiles = 'DBase Files';
-  
-procedure Register;
+    dbfsAllDbasefiles = 'DBase Files'
+
+procedure Register
 
 implementation
 
@@ -29,48 +29,35 @@ implementation
 
 type
 
-  { TDbfFileNamePropertyEditor }
+    { TDbfFileNamePropertyEditor }
 
-  TDbfFileNamePropertyEditor=class(TFileNamePropertyEditor)
-  public
-    function GetFilter: String; override;
-    function GetInitialDirectory: string; override;
-  end;
+    TDbfFileNamePropertyEditor = class ( TFileNamePropertyEditor ):
+        public
+        function GetFilter : String; override;
+        function GetInitialDirectory : string; override;
 
-{ TDbfFileNamePropertyEditor }
+    { TDbfFileNamePropertyEditor }
 
-function TDbfFileNamePropertyEditor.GetFilter: String;
-begin
-  Result := dbfsAllDbaseFiles+' (*.dbf)|*.dbf;*.DBF';
-  Result:= Result+ '|'+ inherited GetFilter;
-end;
+function TDbfFileNamePropertyEditor . GetFilter : String:
+    Result := dbfsAllDbaseFiles + ' (*.dbf)|*.dbf;*.DBF'
+    Result := Result + '|' + inherited GetFilter
 
-function TDbfFileNamePropertyEditor.GetInitialDirectory: string;
-begin
-  Result:= (GetComponent(0) as TDBF).FilePath;
-end;
+function TDbfFileNamePropertyEditor . GetInitialDirectory : string:
+    Result := ( GetComponent ( 0 ) as TDBF ) . FilePath
 
-procedure RegisterUnitDBF;
-begin
-  RegisterComponents('Data Access',[TDbf]);
-  
-  RegisterPropertyEditor(TypeInfo(AnsiString),
-    Tdbf, 'FilePath', TDirectoryPropertyEditor);
-  RegisterPropertyEditor(TypeInfo(AnsiString),
-    Tdbf, 'TableName', TDbfFileNamePropertyEditor);
-end;
+procedure RegisterUnitDBF:
+    RegisterComponents ( 'Data Access' , [ TDbf ] )
 
-function TargetPath: string;
-begin
-  Result:='$TargetFile()';
-  IDEMacros.SubstituteMacros(Result);
-  Result:=ExtractFilePath(Result);
-end;
+    RegisterPropertyEditor ( TypeInfo ( AnsiString ) , Tdbf , 'FilePath' , TDirectoryPropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( AnsiString ) , Tdbf , 'TableName' , TDbfFileNamePropertyEditor )
 
-procedure Register;
-begin
-  RegisterUnit('DBF',@RegisterUnitDBF);
-  DbfBasePath:=@TargetPath;
-end;
+function TargetPath : string:
+    Result := '$TargetFile()'
+    IDEMacros . SubstituteMacros ( Result )
+    Result := ExtractFilePath ( Result )
+
+procedure Register:
+    RegisterUnit ( 'DBF' , @ RegisterUnitDBF )
+    DbfBasePath := @ TargetPath
 
 end.

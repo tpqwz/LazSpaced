@@ -4,112 +4,106 @@
 
   See Themes.pas for licencing and other further information.
 }
-unit CocoaThemes;
+unit CocoaThemes
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$modeswitch objectivec1}
 {$interfaces corba}
 
 interface
 
-uses
-  // rtl
-  Types, Classes, SysUtils,
-  // carbon bindings
-  MacOSAll, // For HiTheme
-  // cocoa bindings
-  CocoaAll,
-  // lcl
-  LCLType, LCLProc, LCLIntf, Graphics, Themes, TmSchema,
-  customdrawndrawers,
-  // widgetset
-  CocoaUtils, CocoaGDIObjects, CocoaConst;
+// rtl
+// carbon bindings
+// For HiTheme
+// cocoa bindings
+// lcl
+// widgetset
+uses Types , Classes , SysUtils , MacOSAll , CocoaAll , LCLType , LCLProc , LCLIntf , Graphics , Themes , TmSchema , customdrawndrawers , CocoaUtils , CocoaGDIObjects , CocoaConst
 
 type
 
-  { ICocoaThemeObserver }
+    { ICocoaThemeObserver }
 
-  ICocoaThemeObserver = Interface
-    procedure onThemeChanged;
-  end;
+    ICocoaThemeObserver = Interface:
+        procedure onThemeChanged
 
-  { TCocoaThemeServices }
+    { TCocoaThemeServices }
 
-  TCocoaThemeServices = class(TThemeServices)
-  private
-  protected
-    BtnCell      : NSButtonCell;
-    hdrCell      : NSTableHeaderCell;
-    function SetButtonCellType(btn: NSButtonCell; Details: TThemedElementDetails): Boolean;
-    procedure SetButtonCellToDetails(btn: NSButtonCell; Details: TThemedElementDetails);
+    TCocoaThemeServices = class ( TThemeServices ):
+        private
+        protected
+        BtnCell : NSButtonCell
+        hdrCell : NSTableHeaderCell
+        function SetButtonCellType ( btn : NSButtonCell ; Details : TThemedElementDetails ) : Boolean
+        procedure SetButtonCellToDetails ( btn : NSButtonCell ; Details : TThemedElementDetails )
 
-    procedure CellDrawStart(dst: TCocoaContext; const r: Trect; out cur: NSGraphicsContext; out dstRect: NSRect);
-    procedure CellDrawFrame(cell: NSCell; const dst: NSRect);
-    procedure CellDrawEnd(dst: TCocoaContext; cur: NSGraphicsContext);
+        procedure CellDrawStart ( dst : TCocoaContext ; const r : Trect ; out cur : NSGraphicsContext ; out dstRect : NSRect )
+        procedure CellDrawFrame ( cell : NSCell ; const dst : NSRect )
+        procedure CellDrawEnd ( dst : TCocoaContext ; cur : NSGraphicsContext )
 
-    function InitThemes: Boolean; override;
-    function UseThemes: Boolean; override;
-    function ThemedControlsEnabled: Boolean; override;
-(*
+        function InitThemes : Boolean; override;
+        function UseThemes : Boolean; override;
+        (*
     procedure InternalDrawParentBackground({%H-}Window: HWND; {%H-}Target: HDC; {%H-}Bounds: PRect); override;
 *)
-    function GetDrawState(Details: TThemedElementDetails): ThemeDrawState;
-    function DrawButtonElement(DC: TCocoaContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-(*    function DrawComboBoxElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
+        function ThemedControlsEnabled : Boolean; override;
+        function GetDrawState ( Details : TThemedElementDetails ) : ThemeDrawState
+        function DrawButtonElement ( DC : TCocoaContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        (*    function DrawComboBoxElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
 *)
-    function DrawHeaderElement(DC: TCocoaContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-(*    function DrawRebarElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;*)
-    function DrawToolBarElement(DC: TCocoaContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-    function DrawTreeviewElement(DC: TCocoaContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-(*    function DrawWindowElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
+        function DrawHeaderElement ( DC : TCocoaContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        (*    function DrawRebarElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;*)
+        function DrawToolBarElement ( DC : TCocoaContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        function DrawTreeviewElement ( DC : TCocoaContext ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        (*    function DrawWindowElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
 *)
-    function GetCellForDetails(Details: TThemedElementDetails): NSCell;
-  public
-    BezelToolBar : NSBezelStyle;
-    BezelButton  : NSBezelStyle;
-    constructor Create;
-    destructor Destroy; override;
-    procedure DrawElement(DC: HDC; Details: TThemedElementDetails; const R: TRect; ClipRect: PRect); override;
-(*
+        function GetCellForDetails ( Details : TThemedElementDetails ) : NSCell
+        public
+        BezelToolBar : NSBezelStyle
+        BezelButton : NSBezelStyle
+        constructor Create
+        destructor Destroy; override;
+        (*
     procedure DrawEdge({%H-}DC: HDC; {%H-}Details: TThemedElementDetails; const {%H-}R: TRect; {%H-}Edge, {%H-}Flags: Cardinal; {%H-}AContentRect: PRect); override;
     procedure DrawIcon({%H-}DC: HDC; {%H-}Details: TThemedElementDetails; const {%H-}R: TRect; {%H-}himl: HIMAGELIST; {%H-}Index: Integer); override;
     procedure DrawText({%H-}DC: HDC; {%H-}Details: TThemedElementDetails; const {%H-}S: String; {%H-}R: TRect; {%H-}Flags, {%H-}Flags2: Cardinal); override;
 *)
-    procedure DrawText(ACanvas: TPersistent; Details: TThemedElementDetails; const S: String; R: TRect; Flags, Flags2: Cardinal); override;
-(*
+        procedure DrawElement ( DC : HDC ; Details : TThemedElementDetails ; const R : TRect ; ClipRect : PRect ); override;
+        (*
     function ContentRect({%H-}DC: HDC; Details: TThemedElementDetails; BoundingRect: TRect): TRect; override;
     function HasTransparentParts({%H-}Details: TThemedElementDetails): Boolean; override;
 *)
-    function GetDetailSizeForPPI(Details: TThemedElementDetails; PPI: Integer): TSize; override;
-    function GetOption(AOption: TThemeOption): Integer; override;
-  private
-    _observers: TFPList;
-    procedure doDarwinThemeChangedNotify;
-  public
-    class procedure addObserver( const observer: ICocoaThemeObserver );
-    class procedure removeObserver( const observer: ICocoaThemeObserver );
-    class procedure darwinThemeChangedNotify;
-    class function isDark: Boolean;
-    function IsDarkTheme: boolean; override;
-  end;
+        procedure DrawText ( ACanvas : TPersistent ; Details : TThemedElementDetails ; const S : String ; R : TRect ; Flags , Flags2 : Cardinal ); override;
+        function GetDetailSizeForPPI ( Details : TThemedElementDetails ; PPI : Integer ) : TSize; override;
+        function GetOption ( AOption : TThemeOption ) : Integer; override;
+        private
+        _observers : TFPList
+        procedure doDarwinThemeChangedNotify
+        public
+        class procedure addObserver ( const observer : ICocoaThemeObserver )
+        class procedure removeObserver ( const observer : ICocoaThemeObserver )
+        class procedure darwinThemeChangedNotify
+        class function isDark : Boolean
+        function IsDarkTheme : boolean; override;
 
 implementation
 
 type
-  TCocoaContextAccess = class(TCocoaContext);
+    TCocoaContextAccess = class ( TCocoaContext )
 
 const
-  IntBool : array [Boolean] of NSInteger = (0,1);
+    IntBool : array [ Boolean ] of NSInteger = ( 0 , 1 )
 
-{ TCocoaThemeServices }
+    { TCocoaThemeServices }
 
-{------------------------------------------------------------------------------
+    {------------------------------------------------------------------------------
   Method:  TCocoaThemeServices.GetDrawState
   Params:  Details - Details for themed element
   Returns: Draw state of the themed element passed
  ------------------------------------------------------------------------------}
-function TCocoaThemeServices.GetDrawState(Details: TThemedElementDetails): ThemeDrawState;
-{
+function TCocoaThemeServices . GetDrawState ( Details : TThemedElementDetails ) : ThemeDrawState:
+    {
 	kThemeStateInactive = 0;
 	kThemeStateActive = 1;
 	kThemeStatePressed = 2;
@@ -121,18 +115,14 @@ function TCocoaThemeServices.GetDrawState(Details: TThemedElementDetails): Theme
 	kThemeStatePressedDown = 3;      draw with down pressed (increment/decrement buttons)
 
 }
-begin
-  if IsDisabled(Details) then
-    Result := kThemeStateInactive
-  else
-  if IsPushed(Details) then
-    Result := kThemeStatePressed
-  else
-  if IsHot(Details) then
-    Result := kThemeStateRollover
-  else
-    Result := kThemeStateActive;
-end;
+    if IsDisabled ( Details ) then:
+        Result := kThemeStateInactive
+    else if IsPushed ( Details ) then:
+        Result := kThemeStatePressed
+    else if IsHot ( Details ) then:
+        Result := kThemeStateRollover
+    else:
+        Result := kThemeStateActive
 (*
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawComboBoxElement
@@ -200,69 +190,61 @@ end;*)
   BP_USERBUTTON  kThemeRoundedBevelButton
  ------------------------------------------------------------------------------}
 
+function TCocoaThemeServices . DrawButtonElement ( DC : TCocoaContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        lCanvas : TCanvas
+        lSize : TSize
+        lCDButton : TCDButtonStateEx
+        lState : TCDControlState = [ ]
+        lDrawer : TCDDrawer
+        lPt : TPoint
+        cur : NSGraphicsContext
+        nsr : NSRect
+        b : NSButtonCell
+    b := NSButtonCell . alloc . initTextCell ( NSString . string_ )
+    try:
+        // ideally, all uttons are drawn via Cocoa
+        if SetButtonCellType ( b , Details ) then:
+            SetButtonCellToDetails ( b , Details )
+            CellDrawStart ( DC , R , cur , nsr )
+            // don't set backgroundColor for PushButton, CheckBox and RadioButton
+            if ( Details . Part <> BP_PUSHBUTTON ) and ( Details . Part <> BP_CHECKBOX ) and ( Details . Part <> BP_RADIOBUTTON ) then:
+                b . setBackgroundColor ( NSColor . controlBackgroundColor )
+            CellDrawFrame ( b , nsr )
+            CellDrawEnd ( DC , cur )
+            Exit
+    finally:
+        b . release
 
-function TCocoaThemeServices.DrawButtonElement(DC: TCocoaContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  lCanvas: TCanvas;
-  lSize: TSize;
-  lCDButton: TCDButtonStateEx;
-  lState: TCDControlState = [];
-  lDrawer: TCDDrawer;
-  lPt: TPoint;
-  cur : NSGraphicsContext;
-  nsr : NSRect;
-  b   : NSButtonCell;
-begin
-  b := NSButtonCell.alloc.initTextCell(NSString.string_);
-  try
-    // ideally, all uttons are drawn via Cocoa
-    if SetButtonCellType(b, Details) then
-    begin
-      SetButtonCellToDetails(b, Details);
-      CellDrawStart(DC, R, cur, nsr);
-      // don't set backgroundColor for PushButton, CheckBox and RadioButton
-      if (Details.Part<>BP_PUSHBUTTON) and (Details.Part<>BP_CHECKBOX) and (Details.Part<>BP_RADIOBUTTON) then
-        b.setBackgroundColor( NSColor.controlBackgroundColor );
-      CellDrawFrame(b, nsr);
-      CellDrawEnd(DC, cur);
-      Exit;
-    end;
-  finally
-    b.release;
-  end;
+    lCDButton := TCDButtonStateEx . Create
+    lCanvas := TCanvas . Create
+    try:
+        lSize . CX := R . Right - R . Left
+        lSize . CY := R . Bottom - R . Top
 
-  lCDButton := TCDButtonStateEx.Create;
-  lCanvas := TCanvas.Create;
-  try
-    lSize.CX := R.Right - R.Left;
-    lSize.CY := R.Bottom - R.Top;
+        if IsHot ( Details ) then:
+            lState += [ csfMouseOver ]
+        if IsPushed ( Details ) then:
+            lState += [ csfSunken ]
+        if IsChecked ( Details ) then:
+            lState += [ csfSunken ]
+        if not IsDisabled ( Details ) then:
+            lState += [ csfEnabled ]
 
-    if IsHot(Details) then
-      lState += [csfMouseOver];
-    if IsPushed(Details) then
-      lState += [csfSunken];
-    if IsChecked(Details) then
-      lState += [csfSunken];
-    if not IsDisabled(Details) then
-      lState += [csfEnabled];
+        lDrawer := GetDrawer ( dsMacOSX )
+        lCanvas . Handle := HDC ( DC )
 
-    lDrawer := GetDrawer(dsMacOSX);
-    lCanvas.Handle := HDC(DC);
+        lPt := Types . Point ( R . Left , R . Top )
+        if Details . Part = BP_GROUPBOX then:
+            lDrawer . DrawGroupBox ( lCanvas , lPt , lSize , lState , lCDButton )
+        else:
+            lDrawer . DrawButton ( lCanvas , lPt , lSize , lState , lCDButton )
 
-    lPt := Types.Point(R.Left, R.Top);
-    if Details.Part = BP_GROUPBOX then
-      lDrawer.DrawGroupBox(lCanvas, lPt, lSize, lState, lCDButton)
-    else
-      lDrawer.DrawButton(lCanvas, lPt, lSize, lState, lCDButton);
-
-    Result := R;
-  finally
-    lCDButton.Free;
-    lCanvas.Handle := 0;
-    lCanvas.Free;
-  end;
-end;
+        Result := R
+    finally:
+        lCDButton . Free
+        lCanvas . Handle := 0
+        lCanvas . Free
 
 {------------------------------------------------------------------------------
   Method:  TCocoaThemeServices.DrawHeaderElement
@@ -274,30 +256,25 @@ end;
 
   Draws a header (THeaderControl same as ListView header) element with native macOS look
  ------------------------------------------------------------------------------}
-function TCocoaThemeServices.DrawHeaderElement(DC: TCocoaContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  cur : NSGraphicsContext;
-  nsr : NSRect;
-begin
-  if (HdrCell=nil) then
-  begin
-    hdrCell := NSTableHeaderCell.alloc.initTextCell(NSSTR_EMPTY);
-  end;
-  CellDrawStart(DC, R, cur, nsr);
+function TCocoaThemeServices . DrawHeaderElement ( DC : TCocoaContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        cur : NSGraphicsContext
+        nsr : NSRect
+    if ( HdrCell = nil ) then:
+        hdrCell := NSTableHeaderCell . alloc . initTextCell ( NSSTR_EMPTY )
+    CellDrawStart ( DC , R , cur , nsr )
 
-  // this draws a header background
-  hdrCell.setDrawsBackground(true);
-  hdrCell.drawInteriorWithFrame_inView(nsr,nil);
-  hdrCell.highlight_withFrame_inView(true, nsr, nil);
+    // this draws a header background
+    hdrCell . setDrawsBackground ( true )
+    hdrCell . drawInteriorWithFrame_inView ( nsr , nil )
+    hdrCell . highlight_withFrame_inView ( true , nsr , nil )
 
-  // this draws a nice cell separator
-  hdrCell.setDrawsBackground(false);
-  CellDrawFrame(hdrCell, nsr);
+    // this draws a nice cell separator
+    hdrCell . setDrawsBackground ( false )
+    CellDrawFrame ( hdrCell , nsr )
 
-  CellDrawEnd(DC, cur);
-  Result := R;
-end;
+    CellDrawEnd ( DC , cur )
+    Result := R
 
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawRebarElement
@@ -309,7 +286,7 @@ end;
 
   Draws a rebar element (splitter) with native Carbon look
  ------------------------------------------------------------------------------}
- (*
+(*
 function TCarbonThemeServices.DrawRebarElement(DC: TCarbonDeviceContext;
   Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
 var
@@ -354,210 +331,193 @@ end;*)
 
   Draws a tool bar element with native Carbon look
  ------------------------------------------------------------------------------}
-function TCocoaThemeServices.DrawToolBarElement(DC: TCocoaContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  lCanvas: TCanvas;
-  lSize: TSize;
-  lCDToolbarItem: TCDToolBarItem;
-  lCDToolbar: TCDToolBarStateEx;
-  lDrawer: TCDDrawer;
-  cur : NSGraphicsContext;
-  nsr : NSRect;
-begin
-  lCDToolbarItem := TCDToolBarItem.Create;
-  lCDToolbar := TCDToolBarStateEx.Create;
-  lCanvas := TCanvas.Create;
-  try
-    lSize.CX := R.Right - R.Left;
-    lSize.CY := R.Bottom - R.Top;
-    case Details.Part of
-      TP_BUTTON, TP_DROPDOWNBUTTON, TP_SPLITBUTTON:
-      begin
-        lCDToolbarItem.Kind := tikButton;
-        lCDToolbarItem.Width := lSize.CX;
-      end;
-      TP_SPLITBUTTONDROPDOWN:
-      begin
-        lCDToolbarItem.Kind := tikDropDownButton;
-        lCDToolbarItem.SubpartKind := tiskArrow;
-        lCDToolbarItem.Width := -1;
-      end
-      //TP_SEPARATOR, TP_SEPARATORVERT, TP_DROPDOWNBUTTONGLYPH: // tikSeparator, tikDivider
-    else
-      Exit;
-    end;
-    lCDToolbarItem.Down := IsChecked(Details);
+function TCocoaThemeServices . DrawToolBarElement ( DC : TCocoaContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        lCanvas : TCanvas
+        lSize : TSize
+        lCDToolbarItem : TCDToolBarItem
+        lCDToolbar : TCDToolBarStateEx
+        lDrawer : TCDDrawer
+        cur : NSGraphicsContext
+        nsr : NSRect
+    lCDToolbarItem := TCDToolBarItem . Create
+    lCDToolbar := TCDToolBarStateEx . Create
+    lCanvas := TCanvas . Create
+    try:
+        lSize . CX := R . Right - R . Left
+        lSize . CY := R . Bottom - R . Top
+        case Details . Part of:
+            TP_BUTTON , TP_DROPDOWNBUTTON , TP_SPLITBUTTON:
+                lCDToolbarItem . Kind := tikButton
+                lCDToolbarItem . Width := lSize . CX
+            TP_SPLITBUTTONDROPDOWN:
+                lCDToolbarItem . Kind := tikDropDownButton
+                lCDToolbarItem . SubpartKind := tiskArrow
+                lCDToolbarItem . Width := - 1
+            //TP_SEPARATOR, TP_SEPARATORVERT, TP_DROPDOWNBUTTONGLYPH: // tikSeparator, tikDivider
+            else:
+                Exit
+        lCDToolbarItem . Down := IsChecked ( Details )
 
-    lCDToolbarItem.State := [];
-    if IsHot(Details) then
-      lCDToolbarItem.State := lCDToolbarItem.State + [csfMouseOver];
-    if IsPushed(Details) then
-      lCDToolbarItem.State := lCDToolbarItem.State + [csfSunken];
-    if IsChecked(Details) then
-      lCDToolbarItem.State := lCDToolbarItem.State + [csfOn];
-    if not IsDisabled(Details) then
-      lCDToolbarItem.State := lCDToolbarItem.State + [csfEnabled];
+        lCDToolbarItem . State := [ ]
+        if IsHot ( Details ) then:
+            lCDToolbarItem . State := lCDToolbarItem . State + [ csfMouseOver ]
+        if IsPushed ( Details ) then:
+            lCDToolbarItem . State := lCDToolbarItem . State + [ csfSunken ]
+        if IsChecked ( Details ) then:
+            lCDToolbarItem . State := lCDToolbarItem . State + [ csfOn ]
+        if not IsDisabled ( Details ) then:
+            lCDToolbarItem . State := lCDToolbarItem . State + [ csfEnabled ]
 
-    lCDToolbar.ToolBarHeight := lSize.CY;
+        lCDToolbar . ToolBarHeight := lSize . CY
 
-    lDrawer := GetDrawer(dsMacOSX);
-    lCanvas.Handle := HDC(DC);
-    lDrawer.DrawToolBarItem(lCanvas, lSize, lCDToolbarItem, R.Left, R.Top, lCDToolbarItem.State, lCDToolbar);
+        lDrawer := GetDrawer ( dsMacOSX )
+        lCanvas . Handle := HDC ( DC )
+        lDrawer . DrawToolBarItem ( lCanvas , lSize , lCDToolbarItem , R . Left , R . Top , lCDToolbarItem . State , lCDToolbar )
 
-    Result := R;
-  finally
-    lCDToolbarItem.Free;
-    lCDToolbar.Free;
-    lCanvas.Handle := 0;
-    lCanvas.Free;
-  end;
-end;
+        Result := R
+    finally:
+        lCDToolbarItem . Free
+        lCDToolbar . Free
+        lCanvas . Handle := 0
+        lCanvas . Free
 
-function TCocoaThemeServices.DrawTreeviewElement(DC: TCocoaContext;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  ButtonDrawInfo: HIThemeButtonDrawInfo;
-  LabelRect: HIRect;
-  lBrush: TCocoaBrush;
-  lOldBrush: HBRUSH;
-  lPen: TCocoaPen;
-  lOldPen: HGDIOBJ;
-  lColor: NSColor;
-  lPoints: array of TPoint;
-begin
-  case Details.Part of
-    TVP_TREEITEM:
-    begin
-      case Details.State of
-        TREIS_NORMAL: lColor := TCocoaColorUtil.toColor(clWindow);
-        TREIS_HOT: lColor := TCocoaColorUtil.toColor(clHotLight);
-        TREIS_SELECTED: lColor := NSColor.alternateSelectedControlColor;
-        TREIS_DISABLED: lColor := TCocoaColorUtil.toColor(clWindow);
-        TREIS_SELECTEDNOTFOCUS: lColor := NSColor.secondarySelectedControlColor;
-        TREIS_HOTSELECTED: lColor := TCocoaColorUtil.toColor(clHighlight);
-      else
-        lColor := NSColor.blackColor;
-      end;
-      lBrush := TCocoaBrush.Create(lColor, False);
-      DC.Rectangle(R.Left, R.Top, R.Right, R.Bottom, True, lBrush);
-      lBrush.Free;
+function TCocoaThemeServices . DrawTreeviewElement ( DC : TCocoaContext ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        ButtonDrawInfo : HIThemeButtonDrawInfo
+        LabelRect : HIRect
+        lBrush : TCocoaBrush
+        lOldBrush : HBRUSH
+        lPen : TCocoaPen
+        lOldPen : HGDIOBJ
+        lColor : NSColor
+        lPoints : array of TPoint
+    case Details . Part of:
+        TVP_TREEITEM:
+            case Details . State of:
+                TREIS_NORMAL:
+                    lColor := TCocoaColorUtil . toColor ( clWindow )
+                TREIS_HOT:
+                    lColor := TCocoaColorUtil . toColor ( clHotLight )
+                TREIS_SELECTED:
+                    lColor := NSColor . alternateSelectedControlColor
+                TREIS_DISABLED:
+                    lColor := TCocoaColorUtil . toColor ( clWindow )
+                TREIS_SELECTEDNOTFOCUS:
+                    lColor := NSColor . secondarySelectedControlColor
+                TREIS_HOTSELECTED:
+                    lColor := TCocoaColorUtil . toColor ( clHighlight )
+                else:
+                    lColor := NSColor . blackColor
+            lBrush := TCocoaBrush . Create ( lColor , False )
+            DC . Rectangle ( R . Left , R . Top , R . Right , R . Bottom , True , lBrush )
+            lBrush . Free
 
-      Result := R;
-    end;
-    TVP_GLYPH, TVP_HOTGLYPH:
-    begin
-      // HIThemeDrawButton exists only in 32-bits and there is no Cocoa alternative =(
-      {.$define CocoaUseHITheme}
-      {$ifdef CocoaUseHITheme}
-      {$ifdef CPU386}
-      ButtonDrawInfo.version := 0;
-      ButtonDrawInfo.State := GetDrawState(Details);
-      ButtonDrawInfo.kind := kThemeDisclosureTriangle;
-      if Details.State = GLPS_CLOSED then
-        ButtonDrawInfo.value := kThemeDisclosureRight
-      else
-        ButtonDrawInfo.value := kThemeDisclosureDown;
+            Result := R
+        TVP_GLYPH , TVP_HOTGLYPH:
+            // HIThemeDrawButton exists only in 32-bits and there is no Cocoa alternative =(
+            {.$define CocoaUseHITheme}
+            {$ifdef CocoaUseHITheme}
+            {$ifdef CPU386}
+            ButtonDrawInfo . version := 0 ; ButtonDrawInfo . State := GetDrawState ( Details ) ; ButtonDrawInfo . kind := kThemeDisclosureTriangle
+            if Details . State = GLPS_CLOSED then:
+                ButtonDrawInfo . value := kThemeDisclosureRight
+            else:
+                ButtonDrawInfo . value := kThemeDisclosureDown
 
-      ButtonDrawInfo.adornment := kThemeAdornmentNone;
-      LabelRect := RectToCGRect(R);
-      // Felipe: Manual calibration to make TTreeView look right, strange that this is needed =/
-      LabelRect.origin.x := LabelRect.origin.x - 2;
-      LabelRect.origin.y := LabelRect.origin.y - 1;
+            ButtonDrawInfo . adornment := kThemeAdornmentNone
+            LabelRect := RectToCGRect ( R )
+            // Felipe: Manual calibration to make TTreeView look right, strange that this is needed =/
+            LabelRect . origin . x := LabelRect . origin . x - 2
+            LabelRect . origin . y := LabelRect . origin . y - 1
 
-      HIThemeDrawButton(LabelRect, ButtonDrawInfo, DC.CGContext(),
-        kHIThemeOrientationNormal, @LabelRect);
+            HIThemeDrawButton ( LabelRect , ButtonDrawInfo , DC . CGContext ( ) , kHIThemeOrientationNormal , @ LabelRect )
 
-      Result := CGRectToRect(LabelRect);
-      {$endif}
-      {$else}
-      SetLength(lPoints, 3);
+            Result := CGRectToRect ( LabelRect )
+            {$endif}
+            {$else}
+            SetLength ( lPoints , 3 )
 
-      // face right
-      if Details.State = GLPS_CLOSED then
-      begin
-        lPoints[0] := Types.Point(R.Left+1, R.Top);
-        lPoints[1] := Types.Point(R.Left+1, R.Bottom-2);
-        lPoints[2] := Types.Point(R.Right-1, (R.Top + R.Bottom-2) div 2);
-      end
-      // face down
-      else
-      begin
-        lPoints[0] := Types.Point(R.Left, R.Top);
-        lPoints[1] := Types.Point(R.Right-2, R.Top);
-        lPoints[2] := Types.Point((R.Left + R.Right-2) div 2, R.Bottom-2);
-      end;
+            // face right
+            if Details . State = GLPS_CLOSED then:
+                lPoints [ 0 ] := Types . Point ( R . Left + 1 , R . Top )
+                lPoints [ 1 ] := Types . Point ( R . Left + 1 , R . Bottom - 2 )
+                lPoints [ 2 ] := Types . Point ( R . Right - 1 , ( R . Top + R . Bottom - 2 ) div 2 )
+            else:
+                // face down
+                lPoints [ 0 ] := Types . Point ( R . Left , R . Top )
+                lPoints [ 1 ] := Types . Point ( R . Right - 2 , R . Top )
+                lPoints [ 2 ] := Types . Point ( ( R . Left + R . Right - 2 ) div 2 , R . Bottom - 2 )
 
-      // select the appropriate brush & pen
-      lColor := TCocoaColorUtil.toColor(Graphics.RGBToColor(121, 121, 121));
-      lBrush := TCocoaBrush.Create(lColor, False);
-      lOldBrush := LCLIntf.SelectObject(HDC(DC), HGDIOBJ(lBrush));
+            // select the appropriate brush & pen
+            lColor := TCocoaColorUtil . toColor ( Graphics . RGBToColor ( 121 , 121 , 121 ) )
+            lBrush := TCocoaBrush . Create ( lColor , False )
+            lOldBrush := LCLIntf . SelectObject ( HDC ( DC ) , HGDIOBJ ( lBrush ) )
 
-      lPen := TCocoaPen.Create(Graphics.RGBToColor(121, 121, 121), False);
-      lOldPen := LCLIntf.SelectObject(HDC(DC), HGDIOBJ(lPen));
+            lPen := TCocoaPen . Create ( Graphics . RGBToColor ( 121 , 121 , 121 ) , False )
+            lOldPen := LCLIntf . SelectObject ( HDC ( DC ) , HGDIOBJ ( lPen ) )
 
-      // Draw the triangle
-      DC.Polygon(lPoints, 3, True);
+            // Draw the triangle
+            DC . Polygon ( lPoints , 3 , True )
 
-      // restore the old brush and pen
-      LCLIntf.SelectObject(HDC(DC), lOldBrush);
-      LCLIntf.SelectObject(HDC(DC), lOldPen);
-      lBrush.Free;
-      lPen.Free;
+            // restore the old brush and pen
+            LCLIntf . SelectObject ( HDC ( DC ) , lOldBrush )
+            LCLIntf . SelectObject ( HDC ( DC ) , lOldPen )
+            lBrush . Free
+            lPen . Free
 
-      Result := R;
-      {$endif}
-    end;
-  else
-    Result := Bounds(0,0,0,0);
-  end;
-end;
+            Result := R
+            {$endif}
+        else:
+            Result := Bounds ( 0 , 0 , 0 , 0 )
 
-function TCocoaThemeServices.GetCellForDetails(Details: TThemedElementDetails): NSCell;
-var
-  btn  : NSButtonCell;
-  cocoaBtn : Integer;
-begin
-  //todo: instead of recreating btn all the time, should it be cached instead?
-  //      typically as soon as a themed drawing stared, it would be ongoing
-  //      (i.e. customly drawn/themed controls)
-  Result := nil;
-  if Details.Element <> teButton then Exit;
+function TCocoaThemeServices . GetCellForDetails ( Details : TThemedElementDetails ) : NSCell:
+    var
+        btn : NSButtonCell
+        cocoaBtn : Integer
+    //todo: instead of recreating btn all the time, should it be cached instead?
+    //      typically as soon as a themed drawing stared, it would be ongoing
+    //      (i.e. customly drawn/themed controls)
+    Result := nil
+    if Details . Element <> teButton then:
+        Exit
 
-  case Details.Part of
-    BP_CHECKBOX:    cocoaBtn := NSSwitchButton;
-    BP_RADIOBUTTON: cocoaBtn := NSRadioButton;
-    BP_PUSHBUTTON:  cocoaBtn := NSMomentaryLightButton;
-  else
-    cocoaBtn := -1;
-  end;
-  if cocoaBtn < 0 then Exit; // unsupported button type
+    case Details . Part of:
+        BP_CHECKBOX:
+            cocoaBtn := NSSwitchButton
+        BP_RADIOBUTTON:
+            cocoaBtn := NSRadioButton
+        BP_PUSHBUTTON:
+            cocoaBtn := NSMomentaryLightButton
+        else:
+            cocoaBtn := - 1
+    if cocoaBtn < 0 then:
+        Exit
+    // unsupported button type
 
-  btn := NSButtonCell(NSButtonCell.alloc).initTextCell(NSSTR_EMPTY);
-  btn.setButtonType(NSButtonType(cocoaBtn));
+    btn := NSButtonCell ( NSButtonCell . alloc ) . initTextCell ( NSSTR_EMPTY )
+    btn . setButtonType ( NSButtonType ( cocoaBtn ) )
 
-  SetButtonCellToDetails(btn, Details);
+    SetButtonCellToDetails ( btn , Details )
 
-  btn.autorelease;
-  Result := btn;
-end;
+    btn . autorelease
+    Result := btn
 
-constructor TCocoaThemeServices.Create;
-begin
-  inherited Create;
-  BtnCell := NSButtonCell.alloc.initTextCell(NSSTR_EMPTY);
-  BezelToolBar := NSSmallSquareBezelStyle; // can be resized at any size
-  BezelButton := NSSmallSquareBezelStyle;
-  _observers := TFPList.Create;
-end;
+constructor TCocoaThemeServices . Create:
+    inherited Create
+    BtnCell := NSButtonCell . alloc . initTextCell ( NSSTR_EMPTY )
+    BezelToolBar := NSSmallSquareBezelStyle
+    // can be resized at any size
+    BezelButton := NSSmallSquareBezelStyle
+    _observers := TFPList . Create
 
-destructor TCocoaThemeServices.Destroy;
-begin
-  if (HdrCell<>nil) then hdrCell.Release;
-  if (BtnCell<>nil) then BtnCell.Release;
-  _observers.Free;
-  inherited Destroy;
-end;
+destructor TCocoaThemeServices . Destroy:
+    if ( HdrCell <> nil ) then:
+        hdrCell . Release
+    if ( BtnCell <> nil ) then:
+        BtnCell . Release
+    _observers . Free
+    inherited Destroy
 
 (*function TCarbonThemeServices.DrawWindowElement(DC: TCarbonDeviceContext;
   Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
@@ -632,28 +592,22 @@ end;
   Method:  TCocoaThemeServices.InitThemes
   Returns: If the themes are initialized
  ------------------------------------------------------------------------------}
-function TCocoaThemeServices.InitThemes: Boolean;
-begin
-  Result := True;
-end;
+function TCocoaThemeServices . InitThemes : Boolean:
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCocoaThemeServices.InitThemes
   Returns: If the themes have to be used
  ------------------------------------------------------------------------------}
-function TCocoaThemeServices.UseThemes: Boolean;
-begin
-  Result := True;
-end;
+function TCocoaThemeServices . UseThemes : Boolean:
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCocoaThemeServices.ThemedControlsEnabled
   Returns: If the themed controls are enabled
  ------------------------------------------------------------------------------}
-function TCocoaThemeServices.ThemedControlsEnabled: Boolean;
-begin
-  Result := True;
-end;
+function TCocoaThemeServices . ThemedControlsEnabled : Boolean:
+    Result := True
 (*
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.ContentRect
@@ -701,49 +655,41 @@ end;
 
   Draws an element with native Aqua look
  ------------------------------------------------------------------------------}
-procedure TCocoaThemeServices.DrawElement(DC: HDC;
-  Details: TThemedElementDetails; const R: TRect; ClipRect: PRect);
-var
-  Context: TCocoaContext absolute DC;
-begin
-  if TCocoaGDIUtil.checkDC(DC, 'TCocoaThemeServices.DrawElement') then
-  begin
-    case Details.Element of
-      //teComboBox: DrawComboBoxElement(Context, Details, R, ClipRect);
-      teButton: DrawButtonElement(Context, Details, R, ClipRect);
-      teHeader: DrawHeaderElement(Context, Details, R, ClipRect);
-      {teRebar: DrawRebarElement(Context, Details, R, ClipRect);}
-      teToolBar: DrawToolBarElement(Context, Details, R, ClipRect);
-      teTreeview: DrawTreeviewElement(Context, Details, R, ClipRect);
-//      teWindow: DrawWindowElement(Context, Details, R, ClipRect);
-    else
-      //inherited DrawElement(DC, Details, R, ClipRect); this generates an endless loop
-    end;
-  end;
-end;
+procedure TCocoaThemeServices . DrawElement ( DC : HDC ; Details : TThemedElementDetails ; const R : TRect ; ClipRect : PRect ):
+    var
+        Context : TCocoaContext absolute DC
+    if TCocoaGDIUtil . checkDC ( DC , 'TCocoaThemeServices.DrawElement' ) then:
+        case Details . Element of:
+            //teComboBox: DrawComboBoxElement(Context, Details, R, ClipRect);
+            teButton:
+                DrawButtonElement ( Context , Details , R , ClipRect )
+            teHeader:
+                DrawHeaderElement ( Context , Details , R , ClipRect )
+            {teRebar: DrawRebarElement(Context, Details, R, ClipRect);}
+            teToolBar:
+                DrawToolBarElement ( Context , Details , R , ClipRect )
+            teTreeview:
+                DrawTreeviewElement ( Context , Details , R , ClipRect )
+            //      teWindow: DrawWindowElement(Context, Details, R, ClipRect);
+            else:
+            //inherited DrawElement(DC, Details, R, ClipRect); this generates an endless loop
 
-function TCocoaThemeServices.GetDetailSizeForPPI(Details: TThemedElementDetails;
-  PPI: Integer): TSize;
-var
-  cl : NSCell;
-  sz : NSSize;
-begin
-  cl := GetCellForDetails(Details);
-  if Assigned(cl) then
-  begin
-    sz:=cl.cellSize;
-    Result.cx:=Round(sz.width);
-    Result.cy:=Round(sz.height);
-    // FixMe: Is scaling already included?
-  end
-  else
-  if (Details.Element=teHeader) and (Details.Part=HP_HEADERSORTARROW) then
-  begin
-    Result.cx:=-1; // not supported yet
-    Result.cy:=-1;
-  end else
-    Result:=inherited GetDetailSizeForPPI(Details, PPI);
-end;
+function TCocoaThemeServices . GetDetailSizeForPPI ( Details : TThemedElementDetails ; PPI : Integer ) : TSize:
+    var
+        cl : NSCell
+        sz : NSSize
+    cl := GetCellForDetails ( Details )
+    if Assigned ( cl ) then:
+        sz := cl . cellSize
+        Result . cx := Round ( sz . width )
+        Result . cy := Round ( sz . height )
+        // FixMe: Is scaling already included?
+    else if ( Details . Element = teHeader ) and ( Details . Part = HP_HEADERSORTARROW ) then:
+        Result . cx := - 1
+        // not supported yet
+        Result . cy := - 1
+    else:
+        Result := inherited GetDetailSizeForPPI ( Details , PPI )
 
 (*
 {------------------------------------------------------------------------------
@@ -828,27 +774,20 @@ begin
 end;
 *)
 
-function TCocoaThemeServices.GetOption(AOption: TThemeOption): Integer;
-begin
-  case AOption of
-    toShowButtonImages: Result := 0;
-    toShowMenuImages: Result := 0;
-  else
-    Result := inherited GetOption(AOption);
-  end;
-end;
+function TCocoaThemeServices . GetOption ( AOption : TThemeOption ) : Integer:
+    case AOption of:
+        toShowButtonImages:
+            Result := 0
+        toShowMenuImages:
+            Result := 0
+        else:
+            Result := inherited GetOption ( AOption )
 
-class procedure TCocoaThemeServices.addObserver(
-  const observer: ICocoaThemeObserver);
-begin
-  TCocoaThemeServices(ThemeServices)._observers.Add( observer );
-end;
+class procedure TCocoaThemeServices . addObserver ( const observer : ICocoaThemeObserver ):
+    TCocoaThemeServices ( ThemeServices ) . _observers . Add ( observer )
 
-class procedure TCocoaThemeServices.removeObserver(
-  const observer: ICocoaThemeObserver);
-begin
-  TCocoaThemeServices(ThemeServices)._observers.Remove( observer );
-end;
+class procedure TCocoaThemeServices . removeObserver ( const observer : ICocoaThemeObserver ):
+    TCocoaThemeServices ( ThemeServices ) . _observers . Remove ( observer )
 
 (*
 {------------------------------------------------------------------------------
@@ -883,149 +822,112 @@ begin
 end;
 *)
 
-procedure TCocoaThemeServices.DrawText(ACanvas: TPersistent;
-  Details: TThemedElementDetails; const S: String; R: TRect;
-  Flags, Flags2: Cardinal);
-var
-  Canvas: TCanvas absolute ACanvas;
-  OldColor: TColor;
-begin
-  if (Details.Element = teTreeview) and (Details.Part = TVP_TREEITEM) and
-     (Details.State = TREIS_SELECTED) then
-  begin
-    OldColor := Canvas.Font.Color;
-    Canvas.Font.Color := TCocoaColorUtil.toColorRefWithAnyColor(NSColor.alternateSelectedControlTextColor);
-    Details.Part := 0; // Keep inherited from changing font color
-    inherited;
-    Canvas.Font.Color := OldColor;
-  end
-  else
-    inherited;
-end;
+procedure TCocoaThemeServices . DrawText ( ACanvas : TPersistent ; Details : TThemedElementDetails ; const S : String ; R : TRect ; Flags , Flags2 : Cardinal ):
+    var
+        Canvas : TCanvas absolute ACanvas
+        OldColor : TColor
+    if ( Details . Element = teTreeview ) and ( Details . Part = TVP_TREEITEM ) and ( Details . State = TREIS_SELECTED ) then:
+        OldColor := Canvas . Font . Color
+        Canvas . Font . Color := TCocoaColorUtil . toColorRefWithAnyColor ( NSColor . alternateSelectedControlTextColor )
+        Details . Part := 0
+        // Keep inherited from changing font color
+        inherited
+        Canvas . Font . Color := OldColor
+    else:
+        inherited
 
-function TCocoaThemeServices.SetButtonCellType(btn: NSButtonCell; Details: TThemedElementDetails): Boolean;
-var
-  BtnType    : NSButtonType;
-  BezelStyle : NSBezelStyle;
-  useBezel   : Boolean;
-begin
-  Result := true;
-  BtnType := NSMomentaryPushButton;
-  BezelStyle := NSRoundedBezelStyle;
-  useBezel := false;
-  if Details.Element = teToolBar then
-  begin
-    BtnType := NSToggleButton;  // it used to be NSOnOffButton, but NSOnOffButton is not transparent.
-    BezelStyle := BezelToolBar;
-    useBezel := true;
-  end else if Details.Element = teButton then
-  begin
-    useBezel := false;
-    case Details.Part of
-      BP_CHECKBOX:    BtnType := NSSwitchButton;
-      BP_RADIOBUTTON: BtnType := NSRadioButton;
-      BP_PUSHBUTTON:
-      begin
-        BtnType := NSPushOnPushOffButton;
-        BezelStyle := BezelButton;
-        useBezel := true;
-        if IsPushed(Details) then
-          btn.setBackgroundColor(NSColor.selectedTextBackgroundColor);
-      end;
-    else
-      Result := false;
-    end;
-  end else
-    Result := false;
+function TCocoaThemeServices . SetButtonCellType ( btn : NSButtonCell ; Details : TThemedElementDetails ) : Boolean:
+    var
+        BtnType : NSButtonType
+        BezelStyle : NSBezelStyle
+        useBezel : Boolean
+    Result := true
+    BtnType := NSMomentaryPushButton
+    BezelStyle := NSRoundedBezelStyle
+    useBezel := false
+    if Details . Element = teToolBar then:
+        BtnType := NSToggleButton
+        // it used to be NSOnOffButton, but NSOnOffButton is not transparent.
+        BezelStyle := BezelToolBar
+        useBezel := true
+    else if Details . Element = teButton then:
+        useBezel := false
+        case Details . Part of:
+            BP_CHECKBOX:
+                BtnType := NSSwitchButton
+            BP_RADIOBUTTON:
+                BtnType := NSRadioButton
+            BP_PUSHBUTTON:
+                BtnType := NSPushOnPushOffButton
+                BezelStyle := BezelButton
+                useBezel := true
+                if IsPushed ( Details ) then:
+                    btn . setBackgroundColor ( NSColor . selectedTextBackgroundColor )
+            else:
+                Result := false
+    else:
+        Result := false
 
-  if Result then
-  begin
-    btn.setButtonType(BtnType);
-    btn.setBezelStyle(BezelStyle);
-    btn.setBezeled(useBezel);
-  end;
+    if Result then:
+        btn . setButtonType ( BtnType )
+        btn . setBezelStyle ( BezelStyle )
+        btn . setBezeled ( useBezel )
 
-end;
+procedure TCocoaThemeServices . SetButtonCellToDetails ( btn : NSButtonCell ; Details : TThemedElementDetails ):
+    btn . setCellAttribute_to ( NSCellAllowsMixedState , 1 )
+    btn . setCellAttribute_to ( NSCellDisabled , IntBool [ IsDisabled ( Details ) ] )
+    //btn.setHighlighted( IsHot(Details) );
+    btn . setHighlighted ( IsPushed ( Details ) )
 
-procedure TCocoaThemeServices.SetButtonCellToDetails(btn: NSButtonCell; Details: TThemedElementDetails);
-begin
-  btn.setCellAttribute_to(NSCellAllowsMixedState, 1);
-  btn.setCellAttribute_to(NSCellDisabled, IntBool[IsDisabled(Details)]);
-  //btn.setHighlighted( IsHot(Details) );
-  btn.setHighlighted( IsPushed(Details));
+    if ( ( Details . Element = teToolBar ) and ( not IsPushed ( Details ) ) and ( not IsChecked ( Details ) ) ) or ( ( Details . Element = teButton ) and ( Details . Part = BP_PUSHBUTTON ) and IsPushed ( Details ) ) or ( ( Details . Element = teButton ) and ( Details . Part = BP_CHECKBOX ) ) or ( ( Details . Element = teButton ) and ( Details . Part = BP_RADIOBUTTON ) ) then:
+        // this is "flat" mode. So unpushed state should draw no borders
+        btn . setBordered ( false )
+    else:
+        btn . setBordered ( true )
 
-  if ((Details.Element = teToolBar) and (not IsPushed(Details)) and (not IsChecked(Details)))
-    or ((Details.Element = teButton) and (Details.Part = BP_PUSHBUTTON) and IsPushed(Details))
-    or ((Details.Element = teButton) and (Details.Part = BP_CHECKBOX))
-    or ((Details.Element = teButton) and (Details.Part = BP_RADIOBUTTON))
-  then
-    // this is "flat" mode. So unpushed state should draw no borders
-    btn.setBordered(false)
-  else
-    btn.setBordered(true);
+    if IsMixed ( Details ) then:
+        btn . setState ( NSMixedState )
+    else if IsChecked ( Details ) then:
+        btn . setIntValue ( 1 )
+    else:
+        btn . setIntValue ( 0 )
 
-  if IsMixed(Details) then begin
-    btn.setState(NSMixedState);
-  end else if IsChecked(Details) then begin
-    btn.setIntValue(1)
-  end
-  else
-    btn.setIntValue(0);
-end;
+procedure TCocoaThemeServices . CellDrawStart ( dst : TCocoaContext ; const r : Trect ; out cur : NSGraphicsContext ; out dstRect : NSRect ):
+    CGContextSaveGState ( dst . ctx . CGContext )
+    cur := NSGraphicsContext . currentContext
+    NSGraphicsContext . setCurrentContext ( dst . ctx )
 
-procedure TCocoaThemeServices.CellDrawStart(dst: TCocoaContext; const r: Trect; out cur: NSGraphicsContext; out dstRect: NSRect);
-begin
-  CGContextSaveGState(dst.ctx.CGContext);
-  cur := NSGraphicsContext.currentContext;
-  NSGraphicsContext.setCurrentContext(dst.ctx);
+    if NOT dst . ctx . isFlipped then:
+        CGContextTranslateCTM ( dst . ctx . CGContext , 0 , dst . Size . cy )
+        CGContextScaleCTM ( dst . ctx . CGContext , 1 , - 1 )
+        dstRect := TCocoaTypeUtil . toRect ( R , dst . size . cy )
+    else:
+        dstRect := TCocoaTypeUtil . toRect ( R )
 
-  if NOT dst.ctx.isFlipped then begin
-    CGContextTranslateCTM(dst.ctx.CGContext, 0, dst.Size.cy);
-    CGContextScaleCTM(dst.ctx.CGContext, 1, -1);
-    dstRect:= TCocoaTypeUtil.toRect(R, dst.size.cy);
-  end else begin
-    dstRect:= TCocoaTypeUtil.toRect(R);
-  end;
-end;
+procedure TCocoaThemeServices . CellDrawFrame ( cell : NSCell ; const dst : NSRect ):
+    cell . drawWithFrame_inView ( dst , nil )
 
-procedure TCocoaThemeServices.CellDrawFrame(cell: NSCell; const dst: NSRect);
-begin
-  cell.drawWithFrame_inView(dst, nil);
-end;
+procedure TCocoaThemeServices . CellDrawEnd ( dst : TCocoaContext ; cur : NSGraphicsContext ):
+    NSGraphicsContext . setCurrentContext ( cur )
+    CGContextRestoreGState ( dst . ctx . lclCGContext )
 
-procedure TCocoaThemeServices.CellDrawEnd(dst: TCocoaContext; cur: NSGraphicsContext);
-begin
-  NSGraphicsContext.setCurrentContext(cur);
-  CGContextRestoreGState(dst.ctx.lclCGContext);
-end;
+procedure TCocoaThemeServices . doDarwinThemeChangedNotify:
+    var
+        i : Integer
+    self . UpdateThemes
+    Graphics . UpdateHandleObjects ( True )
+    self . IntfDoOnThemeChange
 
-procedure TCocoaThemeServices.doDarwinThemeChangedNotify;
-var
-  i: Integer;
-begin
-  self.UpdateThemes;
-  Graphics.UpdateHandleObjects(True);
-  self.IntfDoOnThemeChange;
+    for i := 0 to _observers . Count - 1 do:
+        ICocoaThemeObserver ( _observers [ i ] ) . onThemeChanged
 
-  for i:= 0 to _observers.Count-1 do begin
-    ICocoaThemeObserver(_observers[i]).onThemeChanged;
-  end;
-end;
+class procedure TCocoaThemeServices . darwinThemeChangedNotify:
+    TCocoaThemeServices ( ThemeServices ) . doDarwinThemeChangedNotify
 
-class procedure TCocoaThemeServices.darwinThemeChangedNotify;
-begin
-  TCocoaThemeServices(ThemeServices).doDarwinThemeChangedNotify;
-end;
+class function TCocoaThemeServices . isDark : Boolean:
+    Result := TCocoaThemeUtil . isDark
 
-class function TCocoaThemeServices.isDark: Boolean;
-begin
-  Result:= TCocoaThemeUtil.isDark;
-end;
-
-function TCocoaThemeServices.IsDarkTheme: boolean;
-begin
-  Result:= TCocoaThemeUtil.isDark;
-end;
+function TCocoaThemeServices . IsDarkTheme : boolean:
+    Result := TCocoaThemeUtil . isDark
 
 end.
-

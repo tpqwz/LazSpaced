@@ -1,15 +1,12 @@
-program TestAnchorDocking;
+program TestAnchorDocking:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, Forms, GuiTestRunner, TestADRestore, anchordockpkg;
+    uses Interfaces , Forms , GuiTestRunner , TestADRestore , anchordockpkg
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

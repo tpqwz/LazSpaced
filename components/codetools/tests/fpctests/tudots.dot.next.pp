@@ -1,14 +1,13 @@
-unit tudots.dot.next;
+unit tudots . dot . next
 
 interface
 
 type
-  ttest=byte;
+    ttest = byte
 
 var
-  test: integer;
+    test : integer
 
 implementation
 
 end.
-

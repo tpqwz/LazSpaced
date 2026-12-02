@@ -14,235 +14,202 @@
   for details about the license.
  *****************************************************************************
 }
-unit CarbonWSStdCtrls;
+unit CarbonWSStdCtrls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 // defines
 {$I carbondefines.inc}
 
-uses
-  // libs
-  MacOSAll,
-  // LCL
-  Classes, Controls, StdCtrls, LCLType, LCLProc, Graphics,
-  // widgetset
-  WSStdCtrls, WSLCLClasses,
-  // LCL Carbon
-  CarbonDef, CarbonPrivate, CarbonBars, CarbonButtons, CarbonEdits,
-  CarbonListViews;
-  
+// libs
+// LCL
+// widgetset
+// LCL Carbon
+uses MacOSAll , Classes , Controls , StdCtrls , LCLType , LCLProc , Graphics , WSStdCtrls , WSLCLClasses , CarbonDef , CarbonPrivate , CarbonBars , CarbonButtons , CarbonEdits , CarbonListViews
+
 type
 
-  { TCarbonWSScrollBar }
+    { TCarbonWSScrollBar }
 
-  TCarbonWSScrollBar = class(TWSScrollBar)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure SetParams(const AScrollBar: TCustomScrollBar); override;
-  end;
+    TCarbonWSScrollBar = class ( TWSScrollBar ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure SetParams ( const AScrollBar : TCustomScrollBar ); override;
 
-  { TCarbonWSCustomGroupBox }
+    { TCarbonWSCustomGroupBox }
 
-  TCarbonWSCustomGroupBox = class(TWSCustomGroupBox)
-  published
-    class function CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    TCarbonWSCustomGroupBox = class ( TWSCustomGroupBox ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TCarbonWSGroupBox }
+    { TCarbonWSGroupBox }
 
-  TCarbonWSGroupBox = class(TWSGroupBox)
-  published
-  end;
+    TCarbonWSGroupBox = class ( TWSGroupBox ):
+        published
 
-  { TCarbonWSCustomComboBox }
+    { TCarbonWSCustomComboBox }
 
-  TCarbonWSCustomComboBox = class(TWSCustomComboBox)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class function  GetSelStart(const ACustomComboBox: TCustomComboBox): integer; override;
-    class function  GetSelLength(const ACustomComboBox: TCustomComboBox): integer; override;
-    class function  GetItemIndex(const ACustomComboBox: TCustomComboBox): integer; override;
-    class function  GetMaxLength(const ACustomComboBox: TCustomComboBox): integer; override;
+    TCarbonWSCustomComboBox = class ( TWSCustomComboBox ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class function GetSelStart ( const ACustomComboBox : TCustomComboBox ) : integer; override;
+        class function GetSelLength ( const ACustomComboBox : TCustomComboBox ) : integer; override;
+        class function GetItemIndex ( const ACustomComboBox : TCustomComboBox ) : integer; override;
+        class function GetMaxLength ( const ACustomComboBox : TCustomComboBox ) : integer; override;
+        class procedure SetSelStart ( const ACustomComboBox : TCustomComboBox ; NewStart : integer ); override;
+        class procedure SetSelLength ( const ACustomComboBox : TCustomComboBox ; NewLength : integer ); override;
+        class procedure SetItemIndex ( const ACustomComboBox : TCustomComboBox ; NewIndex : integer ); override;
+        class procedure SetMaxLength ( const ACustomComboBox : TCustomComboBox ; NewLength : integer ); override;
+        class procedure SetStyle ( const ACustomComboBox : TCustomComboBox ; {%H-} NewStyle : TComboBoxStyle ); override;
+        class function GetItems ( const ACustomComboBox : TCustomComboBox ) : TStrings; override;
+        class procedure Sort ( const ACustomComboBox : TCustomComboBox ; AList : TStrings ; IsSorted : boolean ); override;
+        class function GetDroppedDown ( const ACustomComboBox : TCustomComboBox ) : Boolean; override;
+        class procedure SetDroppedDown ( const ACustomComboBox : TCustomComboBox ; ADroppedDown : Boolean ); override;
 
-    class procedure SetSelStart(const ACustomComboBox: TCustomComboBox; NewStart: integer); override;
-    class procedure SetSelLength(const ACustomComboBox: TCustomComboBox; NewLength: integer); override;
-    class procedure SetItemIndex(const ACustomComboBox: TCustomComboBox; NewIndex: integer); override;
-    class procedure SetMaxLength(const ACustomComboBox: TCustomComboBox; NewLength: integer); override;
-    class procedure SetStyle(const ACustomComboBox: TCustomComboBox; {%H-}NewStyle: TComboBoxStyle); override;
+    { TCarbonWSComboBox }
 
-    class function  GetItems(const ACustomComboBox: TCustomComboBox): TStrings; override;
-    class procedure Sort(const ACustomComboBox: TCustomComboBox; AList: TStrings; IsSorted: boolean); override;
+    TCarbonWSComboBox = class ( TWSComboBox ):
+        published
 
-    class function GetDroppedDown(const ACustomComboBox: TCustomComboBox): Boolean; override;
-    class procedure SetDroppedDown(const ACustomComboBox: TCustomComboBox; ADroppedDown: Boolean); override;
-  end;
+    { TCarbonWSCustomListBox }
 
-  { TCarbonWSComboBox }
+    TCarbonWSCustomListBox = class ( TWSCustomListBox ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class function GetIndexAtXY ( const ACustomListBox : TCustomListBox ; X , Y : integer ) : integer; override;
+        class function GetItemIndex ( const ACustomListBox : TCustomListBox ) : integer; override;
+        class function GetItemRect ( const ACustomListBox : TCustomListBox ; Index : integer ; var ARect : TRect ) : boolean; override;
+        class function GetSelCount ( const ACustomListBox : TCustomListBox ) : integer; override;
+        class function GetSelected ( const ACustomListBox : TCustomListBox ; const AIndex : integer ) : boolean; override;
+        class function GetStrings ( const ACustomListBox : TCustomListBox ) : TStrings; override;
+        class function GetTopIndex ( const ACustomListBox : TCustomListBox ) : integer; override;
+        class procedure SelectItem ( const ACustomListBox : TCustomListBox ; AIndex : integer ; ASelected : boolean ); override;
+        //class procedure SetBorder(const ACustomListBox: TCustomListBox); override;
+        class procedure SetBorderStyle ( const AWinControl : TWinControl ; const ABorderStyle : TBorderStyle ); override;
+        class procedure SetItemIndex ( const ACustomListBox : TCustomListBox ; const AIndex : integer ); override;
+        class procedure SetScrollWidth ( const ACustomListBox : TCustomListBox ; const AScrollWidth : Integer ); override;
+        class procedure SetSelectionMode ( const ACustomListBox : TCustomListBox ; const AExtendedSelect , AMultiSelect : boolean ); override;
+        class procedure SetStyle ( const ACustomListBox : TCustomListBox ); override;
+        class procedure SetSorted ( const ACustomListBox : TCustomListBox ; AList : TStrings ; ASorted : boolean ); override;
+        class procedure SetTopIndex ( const ACustomListBox : TCustomListBox ; const NewTopIndex : integer ); override;
 
-  TCarbonWSComboBox = class(TWSComboBox)
-  published
-  end;
+    { TCarbonWSListBox }
 
-  { TCarbonWSCustomListBox }
+    TCarbonWSListBox = class ( TWSListBox ):
+        published
 
-  TCarbonWSCustomListBox = class(TWSCustomListBox)
-  published
-    class function CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class function GetIndexAtXY(const ACustomListBox: TCustomListBox; X, Y: integer): integer; override;
-    class function GetItemIndex(const ACustomListBox: TCustomListBox): integer; override;
-    class function GetItemRect(const ACustomListBox: TCustomListBox; Index: integer; var ARect: TRect): boolean; override;
-    class function GetSelCount(const ACustomListBox: TCustomListBox): integer; override;
-    class function GetSelected(const ACustomListBox: TCustomListBox; const AIndex: integer): boolean; override;
-    class function GetStrings(const ACustomListBox: TCustomListBox): TStrings; override;
-    class function GetTopIndex(const ACustomListBox: TCustomListBox): integer; override;
+    { TCarbonWSCustomEdit }
 
-    class procedure SelectItem(const ACustomListBox: TCustomListBox; AIndex: integer; ASelected: boolean); override;
-    class procedure SetBorderStyle(const AWinControl: TWinControl; const ABorderStyle: TBorderStyle); override;
-    //class procedure SetBorder(const ACustomListBox: TCustomListBox); override;
-    class procedure SetItemIndex(const ACustomListBox: TCustomListBox; const AIndex: integer); override;
-    class procedure SetScrollWidth(const ACustomListBox: TCustomListBox; const AScrollWidth: Integer); override;
-    class procedure SetSelectionMode(const ACustomListBox: TCustomListBox; const AExtendedSelect, AMultiSelect: boolean); override;
-    class procedure SetStyle(const ACustomListBox: TCustomListBox); override;
-    class procedure SetSorted(const ACustomListBox: TCustomListBox; AList: TStrings; ASorted: boolean); override;
-    class procedure SetTopIndex(const ACustomListBox: TCustomListBox; const NewTopIndex: integer); override;
-  end;
+    TCarbonWSCustomEdit = class ( TWSCustomEdit ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class function GetCanUndo ( const ACustomEdit : TCustomEdit ) : Boolean; override;
+        class function GetSelStart ( const ACustomEdit : TCustomEdit ) : integer; override;
+        class function GetSelLength ( const ACustomEdit : TCustomEdit ) : integer; override;
+        class procedure SetCharCase ( const {%H-} ACustomEdit : TCustomEdit ; {%H-} NewCase : TEditCharCase ); override;
+        class procedure SetEchoMode ( const {%H-} ACustomEdit : TCustomEdit ; {%H-} NewMode : TEchoMode ); override;
+        class procedure SetMaxLength ( const ACustomEdit : TCustomEdit ; NewLength : integer ); override;
+        class procedure SetPasswordChar ( const ACustomEdit : TCustomEdit ; NewChar : char ); override;
+        class procedure SetReadOnly ( const ACustomEdit : TCustomEdit ; NewReadOnly : boolean ); override;
+        class procedure SetSelStart ( const ACustomEdit : TCustomEdit ; NewStart : integer ); override;
+        class procedure SetSelLength ( const ACustomEdit : TCustomEdit ; NewLength : integer ); override;
+        class function GetCaretPos ( const ACustomEdit : TCustomEdit ) : TPoint; override;
+        class procedure Cut ( const ACustomEdit : TCustomEdit ); override;
+        class procedure Copy ( const ACustomEdit : TCustomEdit ); override;
+        class procedure Paste ( const ACustomEdit : TCustomEdit ); override;
+        class procedure Undo ( const ACustomEdit : TCustomEdit ); override;
 
-  { TCarbonWSListBox }
+    { TCarbonWSCustomMemo }
 
-  TCarbonWSListBox = class(TWSListBox)
-  published
-  end;
+    TCarbonWSCustomMemo = class ( TWSCustomMemo ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class function GetStrings ( const ACustomMemo : TCustomMemo ) : TStrings; override;
+        class procedure AppendText ( const ACustomMemo : TCustomMemo ; const AText : string ); override;
+        class procedure SetAlignment ( const ACustomEdit : TCustomEdit ; const AAlignment : TAlignment ); override;
+        class procedure SetScrollbars ( const ACustomMemo : TCustomMemo ; const NewScrollbars : TScrollStyle ); override;
+        class procedure SetWordWrap ( const ACustomMemo : TCustomMemo ; const NewWordWrap : boolean ); override;
+        class procedure SetBorderStyle ( const AWinControl : TWinControl ; const ABorderStyle : TBorderStyle ); override;
 
-  { TCarbonWSCustomEdit }
+    { TCarbonWSEdit }
 
-  TCarbonWSCustomEdit = class(TWSCustomEdit)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class function GetCanUndo(const ACustomEdit: TCustomEdit): Boolean; override;
-    class function  GetSelStart(const ACustomEdit: TCustomEdit): integer; override;
-    class function  GetSelLength(const ACustomEdit: TCustomEdit): integer; override;
+    TCarbonWSEdit = class ( TWSEdit ):
+        published
 
-    class procedure SetCharCase(const {%H-}ACustomEdit: TCustomEdit; {%H-}NewCase: TEditCharCase); override;
-    class procedure SetEchoMode(const {%H-}ACustomEdit: TCustomEdit; {%H-}NewMode: TEchoMode); override;
-    class procedure SetMaxLength(const ACustomEdit: TCustomEdit; NewLength: integer); override;
-    class procedure SetPasswordChar(const ACustomEdit: TCustomEdit; NewChar: char); override;
-    class procedure SetReadOnly(const ACustomEdit: TCustomEdit; NewReadOnly: boolean); override;
-    class procedure SetSelStart(const ACustomEdit: TCustomEdit; NewStart: integer); override;
-    class procedure SetSelLength(const ACustomEdit: TCustomEdit; NewLength: integer); override;
-    class function GetCaretPos(const ACustomEdit: TCustomEdit): TPoint; override;
+    { TCarbonWSMemo }
 
-    class procedure Cut(const ACustomEdit: TCustomEdit); override;
-    class procedure Copy(const ACustomEdit: TCustomEdit); override;
-    class procedure Paste(const ACustomEdit: TCustomEdit); override;
-    class procedure Undo(const ACustomEdit: TCustomEdit); override;
-  end;
-  
-  { TCarbonWSCustomMemo }
+    TCarbonWSMemo = class ( TWSMemo ):
+        published
 
-  TCarbonWSCustomMemo = class(TWSCustomMemo)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class function  GetStrings(const ACustomMemo: TCustomMemo): TStrings; override;
+    { TCarbonWSCustomLabel }
 
-    class procedure AppendText(const ACustomMemo: TCustomMemo; const AText: string); override;
-    class procedure SetAlignment(const ACustomEdit: TCustomEdit; const AAlignment: TAlignment); override;
-    class procedure SetScrollbars(const ACustomMemo: TCustomMemo; const NewScrollbars: TScrollStyle); override;
-    class procedure SetWordWrap(const ACustomMemo: TCustomMemo; const NewWordWrap: boolean); override;
-
-    class procedure SetBorderStyle(const AWinControl: TWinControl; const ABorderStyle: TBorderStyle); override;
-  end;
-
-  { TCarbonWSEdit }
-
-  TCarbonWSEdit = class(TWSEdit)
-  published
-  end;
-
-  { TCarbonWSMemo }
-
-  TCarbonWSMemo = class(TWSMemo)
-  published
-  end;
-
-  { TCarbonWSCustomLabel }
-
-  {TCarbonWSCustomLabel = class(TWSCustomLabel)
+    {TCarbonWSCustomLabel = class(TWSCustomLabel)
   published
   end;}
 
-  { TCarbonWSLabel }
+    { TCarbonWSLabel }
 
-  {TCarbonWSLabel = class(TWSLabel)
+    {TCarbonWSLabel = class(TWSLabel)
   published
   end;}
 
-  { TCarbonWSButtonControl }
+    { TCarbonWSButtonControl }
 
-  TCarbonWSButtonControl = class(TWSButtonControl)
-  published
-  end;
+    TCarbonWSButtonControl = class ( TWSButtonControl ):
+        published
 
-  { TCarbonWSButton }
+    { TCarbonWSButton }
 
-  TCarbonWSButton = class(TWSButton)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure SetDefault(const AButton: TCustomButton; {%H-}ADefault: Boolean); override;
-  end;
+    TCarbonWSButton = class ( TWSButton ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure SetDefault ( const AButton : TCustomButton ; {%H-} ADefault : Boolean ); override;
 
-  { TCarbonWSCustomCheckBox }
+    { TCarbonWSCustomCheckBox }
 
-  TCarbonWSCustomCheckBox = class(TWSCustomCheckBox)
-  public
-    class procedure UpdateValue(Sender: TObject; OldValue: Integer; var ANewValue: Integer);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class function  RetrieveState(const ACustomCheckBox: TCustomCheckBox): TCheckBoxState; override;
-    class procedure SetState(const ACustomCheckBox: TCustomCheckBox; const NewState: TCheckBoxState); override;
-  end;
+    TCarbonWSCustomCheckBox = class ( TWSCustomCheckBox ):
+        public
+        class procedure UpdateValue ( Sender : TObject ; OldValue : Integer ; var ANewValue : Integer )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class function RetrieveState ( const ACustomCheckBox : TCustomCheckBox ) : TCheckBoxState; override;
+        class procedure SetState ( const ACustomCheckBox : TCustomCheckBox ; const NewState : TCheckBoxState ); override;
 
-  { TCarbonWSCheckBox }
+    { TCarbonWSCheckBox }
 
-  TCarbonWSCheckBox = class(TWSCheckBox)
-  published
-  end;
+    TCarbonWSCheckBox = class ( TWSCheckBox ):
+        published
 
-  { TCarbonWSToggleBox }
+    { TCarbonWSToggleBox }
 
-  TCarbonWSToggleBox = class(TWSToggleBox)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    TCarbonWSToggleBox = class ( TWSToggleBox ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TCarbonWSRadioButton }
+    { TCarbonWSRadioButton }
 
-  TCarbonWSRadioButton = class(TWSRadioButton)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    TCarbonWSRadioButton = class ( TWSRadioButton ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TCarbonWSCustomStaticText }
+    { TCarbonWSCustomStaticText }
 
-  TCarbonWSCustomStaticText = class(TWSCustomStaticText)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure SetAlignment(const ACustomStaticText: TCustomStaticText; const NewAlignment: TAlignment); override;
-  end;
+    TCarbonWSCustomStaticText = class ( TWSCustomStaticText ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure SetAlignment ( const ACustomStaticText : TCustomStaticText ; const NewAlignment : TAlignment ); override;
 
-  { TCarbonWSStaticText }
+    { TCarbonWSStaticText }
 
-  TCarbonWSStaticText = class(TWSStaticText)
-  published
-  end;
-  
+    TCarbonWSStaticText = class ( TWSStaticText ):
+        published
 
 implementation
 
-uses
-  CarbonProc, CarbonStrings;
+uses CarbonProc , CarbonStrings
 
 { TCarbonWSScrollBar }
 
@@ -254,11 +221,8 @@ uses
 
   Creates new scroll bar in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSScrollBar.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TCarbonScrollBar.Create(AWinControl, AParams));
-end;
+class function TCarbonWSScrollBar . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TCarbonScrollBar . Create ( AWinControl , AParams ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSScrollBar.SetParams
@@ -267,12 +231,11 @@ end;
   Sets the parameters (Min, Max, PageSize, Position) of scroll bar in Carbon
   interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSScrollBar.SetParams(const AScrollBar: TCustomScrollBar);
-begin
-  if not CheckHandle(AScrollBar, Self, 'SetParams') then Exit;
-  
-  TCarbonScrollBar(AScrollBar.Handle).SetParams;
-end;
+class procedure TCarbonWSScrollBar . SetParams ( const AScrollBar : TCustomScrollBar ):
+    if not CheckHandle ( AScrollBar , Self , 'SetParams' ) then:
+        Exit
+
+    TCarbonScrollBar ( AScrollBar . Handle ) . SetParams
 
 { TCarbonWSCustomGroupBox }
 
@@ -284,12 +247,9 @@ end;
 
   Creates new group box in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomGroupBox.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TCarbonGroupBox.Create(AWinControl, AParams));
-  TCarbonGroupBox(Result).SetColor(AWinControl.Color);
-end;
+class function TCarbonWSCustomGroupBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TCarbonGroupBox . Create ( AWinControl , AParams ) )
+    TCarbonGroupBox ( Result ) . SetColor ( AWinControl . Color )
 
 { TCarbonWSCustomComboBox }
 
@@ -301,71 +261,60 @@ end;
 
   Creates new combo box in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomComboBox.CreateHandle(
-  const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-var
-  sz : TPoint;
-begin
-  Result := TLCLHandle(TCarbonComboBox.Create(AWinControl, AParams));
-  sz:=TCarbonComboBox(Result).GetPreferredSize;
-  AWinControl.Constraints.SetInterfaceConstraints(0,0,0, sz.Y);
-end;
+class function TCarbonWSCustomComboBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        sz : TPoint
+    Result := TLCLHandle ( TCarbonComboBox . Create ( AWinControl , AParams ) )
+    sz := TCarbonComboBox ( Result ) . GetPreferredSize
+    AWinControl . Constraints . SetInterfaceConstraints ( 0 , 0 , 0 , sz . Y )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.GetSelStart
   Params:  ACustomComboBox - LCL custom combo box
   Returns: Position of selection start of combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomComboBox.GetSelStart(
-  const ACustomComboBox: TCustomComboBox): integer;
-begin
-  Result := 0;
-  if not CheckHandle(ACustomComboBox, Self, 'GetSelStart') then Exit;
+class function TCarbonWSCustomComboBox . GetSelStart ( const ACustomComboBox : TCustomComboBox ) : integer:
+    Result := 0
+    if not CheckHandle ( ACustomComboBox , Self , 'GetSelStart' ) then:
+        Exit
 
-  TCarbonComboBox(ACustomComboBox.Handle).GetSelStart(Result);
-end;
+    TCarbonComboBox ( ACustomComboBox . Handle ) . GetSelStart ( Result )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.GetSelLength
   Params:  ACustomComboBox - LCL custom combo box
   Returns: Length of selection of combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomComboBox.GetSelLength(
-  const ACustomComboBox: TCustomComboBox): integer;
-begin
-  Result := 0;
-  if not CheckHandle(ACustomComboBox, Self, 'GetSelLength') then Exit;
+class function TCarbonWSCustomComboBox . GetSelLength ( const ACustomComboBox : TCustomComboBox ) : integer:
+    Result := 0
+    if not CheckHandle ( ACustomComboBox , Self , 'GetSelLength' ) then:
+        Exit
 
-  TCarbonComboBox(ACustomComboBox.Handle).GetSelLength(Result);
-end;
+    TCarbonComboBox ( ACustomComboBox . Handle ) . GetSelLength ( Result )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.GetItemIndex
   Params:  ACustomComboBox - LCL custom combo box
   Returns: Selected item index of combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomComboBox.GetItemIndex(
-  const ACustomComboBox: TCustomComboBox): integer;
-begin
-  Result := -1;
-  if not CheckHandle(ACustomComboBox, Self, 'GetItemIndex') then Exit;
+class function TCarbonWSCustomComboBox . GetItemIndex ( const ACustomComboBox : TCustomComboBox ) : integer:
+    Result := - 1
+    if not CheckHandle ( ACustomComboBox , Self , 'GetItemIndex' ) then:
+        Exit
 
-  Result := TCarbonComboBox(ACustomComboBox.Handle).GetItemIndex;
-end;
+    Result := TCarbonComboBox ( ACustomComboBox . Handle ) . GetItemIndex
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.GetMaxLength
   Params:  ACustomComboBox - LCL custom combo box
   Returns: Maximal length of text of combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomComboBox.GetMaxLength(
-  const ACustomComboBox: TCustomComboBox): integer;
-begin
-  Result := 0;
-  if not CheckHandle(ACustomComboBox, Self, 'GetMaxLength') then Exit;
+class function TCarbonWSCustomComboBox . GetMaxLength ( const ACustomComboBox : TCustomComboBox ) : integer:
+    Result := 0
+    if not CheckHandle ( ACustomComboBox , Self , 'GetMaxLength' ) then:
+        Exit
 
-  Result := TCarbonComboBox(ACustomComboBox.Handle).MaxLength;
-end;
+    Result := TCarbonComboBox ( ACustomComboBox . Handle ) . MaxLength
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.SetSelStart
@@ -374,13 +323,11 @@ end;
 
   Sets the new position of selection start of combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomComboBox.SetSelStart(
-  const ACustomComboBox: TCustomComboBox; NewStart: integer);
-begin
-  if not CheckHandle(ACustomComboBox, Self, 'SetSelStart') then Exit;
+class procedure TCarbonWSCustomComboBox . SetSelStart ( const ACustomComboBox : TCustomComboBox ; NewStart : integer ):
+    if not CheckHandle ( ACustomComboBox , Self , 'SetSelStart' ) then:
+        Exit
 
-  TCarbonComboBox(ACustomComboBox.Handle).SetSelStart(NewStart);
-end;
+    TCarbonComboBox ( ACustomComboBox . Handle ) . SetSelStart ( NewStart )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.SetSelLength
@@ -389,13 +336,11 @@ end;
 
   Sets the new length of selection of combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomComboBox.SetSelLength(
-  const ACustomComboBox: TCustomComboBox; NewLength: integer);
-begin
-  if not CheckHandle(ACustomComboBox, Self, 'SetSelLength') then Exit;
+class procedure TCarbonWSCustomComboBox . SetSelLength ( const ACustomComboBox : TCustomComboBox ; NewLength : integer ):
+    if not CheckHandle ( ACustomComboBox , Self , 'SetSelLength' ) then:
+        Exit
 
-  TCarbonComboBox(ACustomComboBox.Handle).SetSelLength(NewLength);
-end;
+    TCarbonComboBox ( ACustomComboBox . Handle ) . SetSelLength ( NewLength )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.SetItemIndex
@@ -404,13 +349,11 @@ end;
 
   Selects the item with index in combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomComboBox.SetItemIndex(
-  const ACustomComboBox: TCustomComboBox; NewIndex: integer);
-begin
-  if not CheckHandle(ACustomComboBox, Self, 'SetItemIndex') then Exit;
+class procedure TCarbonWSCustomComboBox . SetItemIndex ( const ACustomComboBox : TCustomComboBox ; NewIndex : integer ):
+    if not CheckHandle ( ACustomComboBox , Self , 'SetItemIndex' ) then:
+        Exit
 
-  TCarbonComboBox(ACustomComboBox.Handle).SetItemIndex(NewIndex);
-end;
+    TCarbonComboBox ( ACustomComboBox . Handle ) . SetItemIndex ( NewIndex )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.SetMaxLength
@@ -419,14 +362,12 @@ end;
 
   Sets the new maximal length of text of combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomComboBox.SetMaxLength(
-  const ACustomComboBox: TCustomComboBox; NewLength: integer);
-begin
-  if not CheckHandle(ACustomComboBox, Self, 'SetMaxLength') then Exit;
+class procedure TCarbonWSCustomComboBox . SetMaxLength ( const ACustomComboBox : TCustomComboBox ; NewLength : integer ):
+    if not CheckHandle ( ACustomComboBox , Self , 'SetMaxLength' ) then:
+        Exit
 
-  // text is cropped in callback
-  TCarbonComboBox(ACustomComboBox.Handle).MaxLength := NewLength;
-end;
+    // text is cropped in callback
+    TCarbonComboBox ( ACustomComboBox . Handle ) . MaxLength := NewLength
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.SetStyle
@@ -435,30 +376,27 @@ end;
 
   Sets the style of combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomComboBox.SetStyle(const ACustomComboBox: TCustomComboBox;
-  NewStyle: TComboBoxStyle);
-var
-  sz : TPoint;
-begin
-  if not CheckHandle(ACustomComboBox, Self, 'SetStyle') then Exit;
+class procedure TCarbonWSCustomComboBox . SetStyle ( const ACustomComboBox : TCustomComboBox ; NewStyle : TComboBoxStyle ):
+    var
+        sz : TPoint
+    if not CheckHandle ( ACustomComboBox , Self , 'SetStyle' ) then:
+        Exit
 
-  TCarbonComboBox(ACustomComboBox.Handle).SetReadOnly(not ACustomComboBox.Style.HasEditBox);
-  sz:=TCarbonComboBox(ACustomComboBox.Handle).GetPreferredSize;
-  ACustomComboBox.Constraints.SetInterfaceConstraints(0,0,0,sz.Y);
-end;
+    TCarbonComboBox ( ACustomComboBox . Handle ) . SetReadOnly ( not ACustomComboBox . Style . HasEditBox )
+    sz := TCarbonComboBox ( ACustomComboBox . Handle ) . GetPreferredSize
+    ACustomComboBox . Constraints . SetInterfaceConstraints ( 0 , 0 , 0 , sz . Y )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.GetItems
   Params:  ACustomEdit - LCL custom combo box
   Returns: Items of combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomComboBox.GetItems(const ACustomComboBox: TCustomComboBox): TStrings;
-begin
-  Result := nil;
-  if not CheckHandle(ACustomComboBox, Self, 'GetItems') then Exit;
+class function TCarbonWSCustomComboBox . GetItems ( const ACustomComboBox : TCustomComboBox ) : TStrings:
+    Result := nil
+    if not CheckHandle ( ACustomComboBox , Self , 'GetItems' ) then:
+        Exit
 
-  Result := TCarbonComboBoxStrings.Create(TCarbonComboBox(ACustomComboBox.Handle));
-end;
+    Result := TCarbonComboBoxStrings . Create ( TCarbonComboBox ( ACustomComboBox . Handle ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.Sort
@@ -468,27 +406,23 @@ end;
 
   Sorts the items in combo box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomComboBox.Sort(
-  const ACustomComboBox: TCustomComboBox; AList: TStrings; IsSorted: boolean);
-begin
-  if not CheckHandle(ACustomComboBox, Self, 'Sort') then Exit;
-  
-  TCarbonComboBoxStrings(AList).Sorted := IsSorted;
-end;
+class procedure TCarbonWSCustomComboBox . Sort ( const ACustomComboBox : TCustomComboBox ; AList : TStrings ; IsSorted : boolean ):
+    if not CheckHandle ( ACustomComboBox , Self , 'Sort' ) then:
+        Exit
 
+    TCarbonComboBoxStrings ( AList ) . Sorted := IsSorted
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.GetDroppedDown
   Returns: True if the combobox is dropped down
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomComboBox.GetDroppedDown(const ACustomComboBox: TCustomComboBox): Boolean;
-begin
-  Result := false;
+class function TCarbonWSCustomComboBox . GetDroppedDown ( const ACustomComboBox : TCustomComboBox ) : Boolean:
+    Result := false
 
-  if not CheckHandle(ACustomComboBox, Self, 'GetDroppedDown') then Exit;
+    if not CheckHandle ( ACustomComboBox , Self , 'GetDroppedDown' ) then:
+        Exit
 
-  TCarbonComboBox(ACustomComboBox.Handle).IsDroppedDown;
-end;
+    TCarbonComboBox ( ACustomComboBox . Handle ) . IsDroppedDown
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomComboBox.SetDroppedDown
@@ -497,13 +431,11 @@ end;
 
   Shows or hides the combo box list
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomComboBox.SetDroppedDown(const ACustomComboBox: TCustomComboBox;
-  ADroppedDown: Boolean);
-begin
-  if not CheckHandle(ACustomComboBox, Self, 'SetDroppedDown') then Exit;
+class procedure TCarbonWSCustomComboBox . SetDroppedDown ( const ACustomComboBox : TCustomComboBox ; ADroppedDown : Boolean ):
+    if not CheckHandle ( ACustomComboBox , Self , 'SetDroppedDown' ) then:
+        Exit
 
-  TCarbonComboBox(ACustomComboBox.Handle).DropDown(ADroppedDown);
-end;
+    TCarbonComboBox ( ACustomComboBox . Handle ) . DropDown ( ADroppedDown )
 
 { TCarbonWSCustomListBox }
 
@@ -515,11 +447,8 @@ end;
 
   Creates new list box in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomListBox.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TCarbonListBox.Create(AWinControl, AParams));
-end;
+class function TCarbonWSCustomListBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TCarbonListBox . Create ( AWinControl , AParams ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.GetIndexAtXY
@@ -528,27 +457,24 @@ end;
            Y              - Y coordinate
   Returns: The list box item at the specified position or -1
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomListBox.GetIndexAtXY(
-  const ACustomListBox: TCustomListBox; X, Y: integer): integer;
-begin
-  Result := -1;
-  if not CheckHandle(ACustomListBox, Self, 'GetIndexAtXY') then Exit;
+class function TCarbonWSCustomListBox . GetIndexAtXY ( const ACustomListBox : TCustomListBox ; X , Y : integer ) : integer:
+    Result := - 1
+    if not CheckHandle ( ACustomListBox , Self , 'GetIndexAtXY' ) then:
+        Exit
 
-  Result := TCarbonListBox(ACustomListBox.Handle).GetItemAt(X, Y);
-end;
+    Result := TCarbonListBox ( ACustomListBox . Handle ) . GetItemAt ( X , Y )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.GetSelCount
   Params:  ACustomListBox - LCL custom list box
   Returns: Count of selected items in list box in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomListBox.GetSelCount(const ACustomListBox: TCustomListBox): integer;
-begin
-  Result := 0;
-  if not CheckHandle(ACustomListBox, Self, 'GetSelCount') then Exit;
-  
-  Result := TCarbonListBox(ACustomListBox.Handle).GetSelCount;
-end;
+class function TCarbonWSCustomListBox . GetSelCount ( const ACustomListBox : TCustomListBox ) : integer:
+    Result := 0
+    if not CheckHandle ( ACustomListBox , Self , 'GetSelCount' ) then:
+        Exit
+
+    Result := TCarbonListBox ( ACustomListBox . Handle ) . GetSelCount
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.GetSelected
@@ -556,41 +482,36 @@ end;
            AIndex         - Item index
   Returns: If the specified item in list box in Carbon interface is selected
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomListBox.GetSelected(const ACustomListBox: TCustomListBox;
-  const AIndex: integer): boolean;
-begin
-  Result := False;
-  if not CheckHandle(ACustomListBox, Self, 'GetSelected') then Exit;
+class function TCarbonWSCustomListBox . GetSelected ( const ACustomListBox : TCustomListBox ; const AIndex : integer ) : boolean:
+    Result := False
+    if not CheckHandle ( ACustomListBox , Self , 'GetSelected' ) then:
+        Exit
 
-  Result := TCarbonListBox(ACustomListBox.Handle).GetItemSelected(AIndex);
-end;
+    Result := TCarbonListBox ( ACustomListBox . Handle ) . GetItemSelected ( AIndex )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.GetStrings
   Params:  ACustomListBox - LCL custom list box
   Returns: Items of list box in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomListBox.GetStrings(const ACustomListBox: TCustomListBox): TStrings;
-begin
-  Result := nil;
-  if not CheckHandle(ACustomListBox, Self, 'GetStrings') then Exit;
-  
-  Result := TCarbonListBoxStrings.Create(TCarbonListBox(ACustomListBox.Handle), ACustomListBox);
-end;
+class function TCarbonWSCustomListBox . GetStrings ( const ACustomListBox : TCustomListBox ) : TStrings:
+    Result := nil
+    if not CheckHandle ( ACustomListBox , Self , 'GetStrings' ) then:
+        Exit
+
+    Result := TCarbonListBoxStrings . Create ( TCarbonListBox ( ACustomListBox . Handle ) , ACustomListBox )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.GetItemIndex
   Params:  ACustomListBox - LCL custom list box
   Returns: Index of selected item of list box in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomListBox.GetItemIndex(
-  const ACustomListBox: TCustomListBox): integer;
-begin
-  Result := -1;
-  if not CheckHandle(ACustomListBox, Self, 'GetItemIndex') then Exit;
-  
-  Result := TCarbonListBox(ACustomListBox.Handle).GetItemIndex;
-end;
+class function TCarbonWSCustomListBox . GetItemIndex ( const ACustomListBox : TCustomListBox ) : integer:
+    Result := - 1
+    if not CheckHandle ( ACustomListBox , Self , 'GetItemIndex' ) then:
+        Exit
+
+    Result := TCarbonListBox ( ACustomListBox . Handle ) . GetItemIndex
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.GetItemRect
@@ -602,29 +523,25 @@ end;
   Retrieves the bounding rect of the specified item of list box in Carbon
   interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomListBox.GetItemRect(const ACustomListBox: TCustomListBox;
-  Index: integer; var ARect: TRect): boolean;
-begin
-  Result := False;
-  if not CheckHandle(ACustomListBox, Self, 'GetItemRect') then Exit;
+class function TCarbonWSCustomListBox . GetItemRect ( const ACustomListBox : TCustomListBox ; Index : integer ; var ARect : TRect ) : boolean:
+    Result := False
+    if not CheckHandle ( ACustomListBox , Self , 'GetItemRect' ) then:
+        Exit
 
-  ARect := TCarbonListBox(ACustomListBox.Handle).GetItemRect(Index);
-  Result := True;
-end;
+    ARect := TCarbonListBox ( ACustomListBox . Handle ) . GetItemRect ( Index )
+    Result := True
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.GetTopIndex
   Params:  ACustomListBox - LCL custom list box
   Returns: Index of top visible item of list box in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomListBox.GetTopIndex(
-  const ACustomListBox: TCustomListBox): integer;
-begin
-  Result := 0;
-  if not CheckHandle(ACustomListBox, Self, 'GetTopIndex') then Exit;
+class function TCarbonWSCustomListBox . GetTopIndex ( const ACustomListBox : TCustomListBox ) : integer:
+    Result := 0
+    if not CheckHandle ( ACustomListBox , Self , 'GetTopIndex' ) then:
+        Exit
 
-  Result := TCarbonListBox(ACustomListBox.Handle).GetTopItem;
-end;
+    Result := TCarbonListBox ( ACustomListBox . Handle ) . GetTopItem
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.SelectItem
@@ -635,13 +552,11 @@ end;
   Changes selection of item with the specified index of list box in Carbon
   interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomListBox.SelectItem(
-  const ACustomListBox: TCustomListBox; AIndex: integer; ASelected: boolean);
-begin
-  if not CheckHandle(ACustomListBox, Self, 'SelectItem') then Exit;
+class procedure TCarbonWSCustomListBox . SelectItem ( const ACustomListBox : TCustomListBox ; AIndex : integer ; ASelected : boolean ):
+    if not CheckHandle ( ACustomListBox , Self , 'SelectItem' ) then:
+        Exit
 
-  TCarbonListBox(ACustomListBox.Handle).SelectItem(AIndex, ASelected);
-end;
+    TCarbonListBox ( ACustomListBox . Handle ) . SelectItem ( AIndex , ASelected )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.SetBorderStyle
@@ -650,13 +565,11 @@ end;
 
   Changes border style of list box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomListBox.SetBorderStyle(const AWinControl: TWinControl;
-  const ABorderStyle: TBorderStyle);
-begin
-  if not CheckHandle(AWinControl, Self, 'SetBorderStyle') then Exit;
+class procedure TCarbonWSCustomListBox . SetBorderStyle ( const AWinControl : TWinControl ; const ABorderStyle : TBorderStyle ):
+    if not CheckHandle ( AWinControl , Self , 'SetBorderStyle' ) then:
+        Exit
 
-  TCarbonListBox(AWinControl.Handle).SetBorderStyle(ABorderStyle);
-end;
+    TCarbonListBox ( AWinControl . Handle ) . SetBorderStyle ( ABorderStyle )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.SetItemIndex
@@ -665,14 +578,12 @@ end;
 
   Sets item index of list box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomListBox.SetItemIndex(const ACustomListBox: TCustomListBox;
-  const AIndex: integer);
-begin
-  if not CheckHandle(ACustomListBox, Self, 'SetItemIndex') then Exit;
+class procedure TCarbonWSCustomListBox . SetItemIndex ( const ACustomListBox : TCustomListBox ; const AIndex : integer ):
+    if not CheckHandle ( ACustomListBox , Self , 'SetItemIndex' ) then:
+        Exit
 
-  TCarbonListBox(ACustomListBox.Handle).SetItemIndex(AIndex);
-  TCarbonListBox(ACustomListBox.Handle).ShowItem(AIndex, False);
-end;
+    TCarbonListBox ( ACustomListBox . Handle ) . SetItemIndex ( AIndex )
+    TCarbonListBox ( ACustomListBox . Handle ) . ShowItem ( AIndex , False )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.SetScrollWidth
@@ -681,13 +592,11 @@ end;
 
   Sets scroll width of list box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomListBox.SetScrollWidth(
-  const ACustomListBox: TCustomListBox; const AScrollWidth: Integer);
-begin
-  if not CheckHandle(ACustomListBox, Self, 'SetScrollWidth') then Exit;
+class procedure TCarbonWSCustomListBox . SetScrollWidth ( const ACustomListBox : TCustomListBox ; const AScrollWidth : Integer ):
+    if not CheckHandle ( ACustomListBox , Self , 'SetScrollWidth' ) then:
+        Exit
 
-  TCarbonListBox(ACustomListBox.Handle).SetScrollWidth(AScrollWidth);
-end;
+    TCarbonListBox ( ACustomListBox . Handle ) . SetScrollWidth ( AScrollWidth )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.SetSelectionMode
@@ -697,13 +606,11 @@ end;
 
   Changes selection mode of list box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomListBox.SetSelectionMode(const ACustomListBox: TCustomListBox;
-  const AExtendedSelect, AMultiSelect: boolean);
-begin
-  if not CheckHandle(ACustomListBox, Self, 'SetSelectionMode') then Exit;
+class procedure TCarbonWSCustomListBox . SetSelectionMode ( const ACustomListBox : TCustomListBox ; const AExtendedSelect , AMultiSelect : boolean ):
+    if not CheckHandle ( ACustomListBox , Self , 'SetSelectionMode' ) then:
+        Exit
 
-  TCarbonListBox(ACustomListBox.Handle).SetSelectionMode(AExtendedSelect, AMultiSelect);
-end;
+    TCarbonListBox ( ACustomListBox . Handle ) . SetSelectionMode ( AExtendedSelect , AMultiSelect )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.SetStyle
@@ -711,12 +618,11 @@ end;
 
   Changes style (standard, ownerdrawn...) of list box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomListBox.SetStyle(const ACustomListBox: TCustomListBox);
-begin
-  if not CheckHandle(ACustomListBox, Self, 'SetStyle') then Exit;
+class procedure TCarbonWSCustomListBox . SetStyle ( const ACustomListBox : TCustomListBox ):
+    if not CheckHandle ( ACustomListBox , Self , 'SetStyle' ) then:
+        Exit
 
-  TCarbonListBox(ACustomListBox.Handle).SetOwnerDraw(ACustomListBox.Style <> lbStandard);
-end;
+    TCarbonListBox ( ACustomListBox . Handle ) . SetOwnerDraw ( ACustomListBox . Style <> lbStandard )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.SetSorted
@@ -726,13 +632,11 @@ end;
 
   Sorts items of list box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomListBox.SetSorted(const ACustomListBox: TCustomListBox;
-  AList: TStrings; ASorted: boolean);
-begin
-  if not CheckHandle(ACustomListBox, Self, 'SetSorted') then Exit;
-  
-  TCarbonListBoxStrings(AList).Sorted := ASorted;
-end;
+class procedure TCarbonWSCustomListBox . SetSorted ( const ACustomListBox : TCustomListBox ; AList : TStrings ; ASorted : boolean ):
+    if not CheckHandle ( ACustomListBox , Self , 'SetSorted' ) then:
+        Exit
+
+    TCarbonListBoxStrings ( AList ) . Sorted := ASorted
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomListBox.SetTopIndex
@@ -741,13 +645,11 @@ end;
 
   Sets top visible item of list box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomListBox.SetTopIndex(const ACustomListBox: TCustomListBox;
-  const NewTopIndex: integer);
-begin
-  if not CheckHandle(ACustomListBox, Self, 'SetTopIndex') then Exit;
+class procedure TCarbonWSCustomListBox . SetTopIndex ( const ACustomListBox : TCustomListBox ; const NewTopIndex : integer ):
+    if not CheckHandle ( ACustomListBox , Self , 'SetTopIndex' ) then:
+        Exit
 
-  TCarbonListBox(ACustomListBox.Handle).SetTopItem(NewTopIndex);
-end;
+    TCarbonListBox ( ACustomListBox . Handle ) . SetTopItem ( NewTopIndex )
 
 { TCarbonWSCustomEdit }
 
@@ -759,45 +661,37 @@ end;
 
   Creates new edit in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomEdit.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TCarbonEdit.Create(AWinControl, AParams));
-end;
+class function TCarbonWSCustomEdit . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TCarbonEdit . Create ( AWinControl , AParams ) )
 
-class function TCarbonWSCustomEdit.GetCanUndo(const ACustomEdit: TCustomEdit
-  ): Boolean;
-begin
-  if not CheckHandle(ACustomEdit, Self, 'GetSelStart') then
-    Exit(False);
-  Result := TCarbonEdit(ACustomEdit.Handle).GetCanUndo;
-end;
+class function TCarbonWSCustomEdit . GetCanUndo ( const ACustomEdit : TCustomEdit ) : Boolean:
+    if not CheckHandle ( ACustomEdit , Self , 'GetSelStart' ) then:
+        Exit ( False )
+    Result := TCarbonEdit ( ACustomEdit . Handle ) . GetCanUndo
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomEdit.GetSelStart
   Params:  ACustomEdit - LCL custom edit
   Returns: Position of selection start of edit in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomEdit.GetSelStart(const ACustomEdit: TCustomEdit): integer;
-begin
-  Result := 0;
-  if not CheckHandle(ACustomEdit, Self, 'GetSelStart') then Exit;
+class function TCarbonWSCustomEdit . GetSelStart ( const ACustomEdit : TCustomEdit ) : integer:
+    Result := 0
+    if not CheckHandle ( ACustomEdit , Self , 'GetSelStart' ) then:
+        Exit
 
-  TCarbonEdit(ACustomEdit.Handle).GetSelStart(Result);
-end;
+    TCarbonEdit ( ACustomEdit . Handle ) . GetSelStart ( Result )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomEdit.GetSelLength
   Params:  ACustomEdit - LCL custom edit
   Returns: Length of selection of edit in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomEdit.GetSelLength(const ACustomEdit: TCustomEdit): integer;
-begin
-  Result := 0;
-  if not CheckHandle(ACustomEdit, Self, 'GetSelLength') then Exit;
+class function TCarbonWSCustomEdit . GetSelLength ( const ACustomEdit : TCustomEdit ) : integer:
+    Result := 0
+    if not CheckHandle ( ACustomEdit , Self , 'GetSelLength' ) then:
+        Exit
 
-  TCarbonEdit(ACustomEdit.Handle).GetSelLength(Result);
-end;
+    TCarbonEdit ( ACustomEdit . Handle ) . GetSelLength ( Result )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomEdit.SetCharCase
@@ -806,11 +700,8 @@ end;
 
   Sets the new char case of edit in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomEdit.SetCharCase(const ACustomEdit: TCustomEdit;
-  NewCase: TEditCharCase);
-begin
- // TODO
-end;
+class procedure TCarbonWSCustomEdit . SetCharCase ( const ACustomEdit : TCustomEdit ; NewCase : TEditCharCase ):
+    // TODO
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomEdit.SetEchoMode
@@ -819,11 +710,8 @@ end;
 
   Sets the new echo mode of edit in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomEdit.SetEchoMode(const ACustomEdit: TCustomEdit;
-  NewMode: TEchoMode);
-begin
-  // TODO
-end;
+class procedure TCarbonWSCustomEdit . SetEchoMode ( const ACustomEdit : TCustomEdit ; NewMode : TEchoMode ):
+    // TODO
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomEdit.SetMaxLength
@@ -832,14 +720,12 @@ end;
 
   Sets the new max length of edit in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomEdit.SetMaxLength(const ACustomEdit: TCustomEdit;
-  NewLength: integer);
-begin
-  if not CheckHandle(ACustomEdit, Self, 'SetMaxLength') then Exit;
+class procedure TCarbonWSCustomEdit . SetMaxLength ( const ACustomEdit : TCustomEdit ; NewLength : integer ):
+    if not CheckHandle ( ACustomEdit , Self , 'SetMaxLength' ) then:
+        Exit
 
-  // text is cropped in callback
-  TCarbonEdit(ACustomEdit.Handle).MaxLength := NewLength;
-end;
+    // text is cropped in callback
+    TCarbonEdit ( ACustomEdit . Handle ) . MaxLength := NewLength
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomEdit.SetPasswordChar
@@ -848,13 +734,11 @@ end;
 
   Sets the new password char of edit in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomEdit.SetPasswordChar(const ACustomEdit: TCustomEdit;
-  NewChar: char);
-begin
-  if not CheckHandle(ACustomEdit, Self, 'SetPasswordChar') then Exit;
+class procedure TCarbonWSCustomEdit . SetPasswordChar ( const ACustomEdit : TCustomEdit ; NewChar : char ):
+    if not CheckHandle ( ACustomEdit , Self , 'SetPasswordChar' ) then:
+        Exit
 
-  TCarbonCustomEdit(ACustomEdit.Handle).SetPasswordChar(NewChar);
-end;
+    TCarbonCustomEdit ( ACustomEdit . Handle ) . SetPasswordChar ( NewChar )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomEdit.SetReadOnly
@@ -863,13 +747,11 @@ end;
 
   Sets the read only behavior of edit in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomEdit.SetReadOnly(const ACustomEdit: TCustomEdit;
-  NewReadOnly: boolean);
-begin
-  if not CheckHandle(ACustomEdit, Self, 'SetReadOnly') then Exit;
+class procedure TCarbonWSCustomEdit . SetReadOnly ( const ACustomEdit : TCustomEdit ; NewReadOnly : boolean ):
+    if not CheckHandle ( ACustomEdit , Self , 'SetReadOnly' ) then:
+        Exit
 
-  TCarbonEdit(ACustomEdit.Handle).SetReadOnly(NewReadOnly);
-end;
+    TCarbonEdit ( ACustomEdit . Handle ) . SetReadOnly ( NewReadOnly )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomEdit.SetSelStart
@@ -878,13 +760,11 @@ end;
 
   Sets the new position of selection start of edit in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomEdit.SetSelStart(const ACustomEdit: TCustomEdit;
-  NewStart: integer);
-begin
-  if not CheckHandle(ACustomEdit, Self, 'SetSelStart') then Exit;
+class procedure TCarbonWSCustomEdit . SetSelStart ( const ACustomEdit : TCustomEdit ; NewStart : integer ):
+    if not CheckHandle ( ACustomEdit , Self , 'SetSelStart' ) then:
+        Exit
 
-  TCarbonEdit(ACustomEdit.Handle).SetSelStart(NewStart);
-end;
+    TCarbonEdit ( ACustomEdit . Handle ) . SetSelStart ( NewStart )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomEdit.SetSelLength
@@ -893,13 +773,11 @@ end;
 
   Sets the new length of selection of edit in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomEdit.SetSelLength(const ACustomEdit: TCustomEdit;
-  NewLength: integer);
-begin
-  if not CheckHandle(ACustomEdit, Self, 'SetSelLength') then Exit;
+class procedure TCarbonWSCustomEdit . SetSelLength ( const ACustomEdit : TCustomEdit ; NewLength : integer ):
+    if not CheckHandle ( ACustomEdit , Self , 'SetSelLength' ) then:
+        Exit
 
-  TCarbonEdit(ACustomEdit.Handle).SetSelLength(NewLength);
-end;
+    TCarbonEdit ( ACustomEdit . Handle ) . SetSelLength ( NewLength )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomEdit.SetSelLength
@@ -907,36 +785,31 @@ end;
 
   Returns caret's position
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomEdit.GetCaretPos(const ACustomEdit: TCustomEdit): TPoint;
-begin
-  if not CheckHandle(ACustomEdit, Self, 'GetCaretPos') then Exit;
+class function TCarbonWSCustomEdit . GetCaretPos ( const ACustomEdit : TCustomEdit ) : TPoint:
+    if not CheckHandle ( ACustomEdit , Self , 'GetCaretPos' ) then:
+        Exit
 
-  Result := TCarbonCustomEdit(ACustomEdit.Handle).GetCaretPos;
-end;
+    Result := TCarbonCustomEdit ( ACustomEdit . Handle ) . GetCaretPos
 
-class procedure TCarbonWSCustomEdit.Cut(const ACustomEdit: TCustomEdit);
-begin
-  if not CheckHandle(ACustomEdit, Self, 'Cut') then Exit;
-  TCarbonCustomEdit(ACustomEdit.Handle).CutToClip;
-end;
+class procedure TCarbonWSCustomEdit . Cut ( const ACustomEdit : TCustomEdit ):
+    if not CheckHandle ( ACustomEdit , Self , 'Cut' ) then:
+        Exit
+    TCarbonCustomEdit ( ACustomEdit . Handle ) . CutToClip
 
-class procedure TCarbonWSCustomEdit.Copy(const ACustomEdit: TCustomEdit);
-begin
-  if not CheckHandle(ACustomEdit, Self, 'Copy') then Exit;
-  TCarbonCustomEdit(ACustomEdit.Handle).CopyToClip;
-end;
+class procedure TCarbonWSCustomEdit . Copy ( const ACustomEdit : TCustomEdit ):
+    if not CheckHandle ( ACustomEdit , Self , 'Copy' ) then:
+        Exit
+    TCarbonCustomEdit ( ACustomEdit . Handle ) . CopyToClip
 
-class procedure TCarbonWSCustomEdit.Paste(const ACustomEdit: TCustomEdit);
-begin
-  if not CheckHandle(ACustomEdit, Self, 'Paste') then Exit;
-  TCarbonCustomEdit(ACustomEdit.Handle).PasteFromClip;
-end;
+class procedure TCarbonWSCustomEdit . Paste ( const ACustomEdit : TCustomEdit ):
+    if not CheckHandle ( ACustomEdit , Self , 'Paste' ) then:
+        Exit
+    TCarbonCustomEdit ( ACustomEdit . Handle ) . PasteFromClip
 
-class procedure TCarbonWSCustomEdit.Undo(const ACustomEdit: TCustomEdit);
-begin
-  if not CheckHandle(ACustomEdit, Self, 'Undo') then Exit;
-  TCarbonCustomEdit(ACustomEdit.Handle).UndoClip;
-end;
+class procedure TCarbonWSCustomEdit . Undo ( const ACustomEdit : TCustomEdit ):
+    if not CheckHandle ( ACustomEdit , Self , 'Undo' ) then:
+        Exit
+    TCarbonCustomEdit ( ACustomEdit . Handle ) . UndoClip
 
 { TCarbonWSCustomMemo }
 
@@ -948,30 +821,25 @@ end;
 
   Creates new memo in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomMemo.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  Memo  : TCarbonMemo;
-begin
-  Memo:=TCarbonMemo.Create(AWinControl, AParams);
-  Memo.SetWordWrap(TCustomMemo(AWinControl).WordWrap);
-  Memo.SetBorderVisible(TCustomMemo(AWinControl).BorderStyle=bsSingle);
-  Result := TLCLHandle(Memo);
-end;
+class function TCarbonWSCustomMemo . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        Memo : TCarbonMemo
+    Memo := TCarbonMemo . Create ( AWinControl , AParams )
+    Memo . SetWordWrap ( TCustomMemo ( AWinControl ) . WordWrap )
+    Memo . SetBorderVisible ( TCustomMemo ( AWinControl ) . BorderStyle = bsSingle )
+    Result := TLCLHandle ( Memo )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomMemo.GetStrings
   Params:  ACustomMemo - LCL custom memo
   Returns: Strings of memo in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomMemo.GetStrings(const ACustomMemo: TCustomMemo
-  ): TStrings;
-begin
-  Result := nil;
-  if not CheckHandle(ACustomMemo, Self, 'GetStrings') then Exit;
+class function TCarbonWSCustomMemo . GetStrings ( const ACustomMemo : TCustomMemo ) : TStrings:
+    Result := nil
+    if not CheckHandle ( ACustomMemo , Self , 'GetStrings' ) then:
+        Exit
 
-  Result := TCarbonMemoStrings.Create(TCarbonMemo(ACustomMemo.Handle));
-end;
+    Result := TCarbonMemoStrings . Create ( TCarbonMemo ( ACustomMemo . Handle ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomMemo.AppendText
@@ -980,19 +848,15 @@ end;
 
   Appends the specified text to memo in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomMemo.AppendText(const ACustomMemo: TCustomMemo;
-  const AText: string);
-var
-  S: String;
-begin
-  if not CheckHandle(ACustomMemo, Self, 'AppendText') then Exit;
+class procedure TCarbonWSCustomMemo . AppendText ( const ACustomMemo : TCustomMemo ; const AText : string ):
+    var
+        S : String
+    if not CheckHandle ( ACustomMemo , Self , 'AppendText' ) then:
+        Exit
 
-  if Length(AText) > 0 then
-  begin
-    if TCarbonMemo(ACustomMemo.Handle).GetText(S{%H-}) then
-      TCarbonMemo(ACustomMemo.Handle).SetText(S + AText);
-  end;
-end;
+    if Length ( AText ) > 0 then:
+        if TCarbonMemo ( ACustomMemo . Handle ) . GetText ( S {%H-} ) then:
+            TCarbonMemo ( ACustomMemo . Handle ) . SetText ( S + AText )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomMemo.SetAlignment
@@ -1001,19 +865,17 @@ end;
 
   Sets the alignment of memo in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomMemo.SetAlignment(const ACustomEdit: TCustomEdit;
-  const AAlignment: TAlignment);
-begin
-  if not CheckHandle(ACustomEdit, Self, 'SetAlignment') then Exit;
+class procedure TCarbonWSCustomMemo . SetAlignment ( const ACustomEdit : TCustomEdit ; const AAlignment : TAlignment ):
+    if not CheckHandle ( ACustomEdit , Self , 'SetAlignment' ) then:
+        Exit
 
-  { changing the justification (alignment) using TXNSetTXNObjectControls() is
+    { changing the justification (alignment) using TXNSetTXNObjectControls() is
     not possible if the object has been marked as read-only }
-  if ACustomEdit.ReadOnly then
-    TCarbonMemo(ACustomEdit.Handle).SetReadOnly(False);
-  TCarbonMemo(ACustomEdit.Handle).SetAlignment(AAlignment);
-  if ACustomEdit.ReadOnly then
-    TCarbonMemo(ACustomEdit.Handle).SetReadOnly(True);
-end;
+    if ACustomEdit . ReadOnly then:
+        TCarbonMemo ( ACustomEdit . Handle ) . SetReadOnly ( False )
+    TCarbonMemo ( ACustomEdit . Handle ) . SetAlignment ( AAlignment )
+    if ACustomEdit . ReadOnly then:
+        TCarbonMemo ( ACustomEdit . Handle ) . SetReadOnly ( True )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomMemo.SetScrollbars
@@ -1022,13 +884,11 @@ end;
 
   Sets the new scrollbars style of memo in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomMemo.SetScrollbars(const ACustomMemo: TCustomMemo;
-  const NewScrollbars: TScrollStyle);
-begin
-  if not CheckHandle(ACustomMemo, Self, 'SetScrollbars') then Exit;
-  
-  TCarbonMemo(ACustomMemo.Handle).ScrollBars := NewScrollbars;
-end;
+class procedure TCarbonWSCustomMemo . SetScrollbars ( const ACustomMemo : TCustomMemo ; const NewScrollbars : TScrollStyle ):
+    if not CheckHandle ( ACustomMemo , Self , 'SetScrollbars' ) then:
+        Exit
+
+    TCarbonMemo ( ACustomMemo . Handle ) . ScrollBars := NewScrollbars
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomMemo.SetWordWrap
@@ -1037,21 +897,17 @@ end;
 
   Sets the word wrap of memo in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomMemo.SetWordWrap(const ACustomMemo: TCustomMemo;
-  const NewWordWrap: boolean);
-begin
-  if not CheckHandle(ACustomMemo, Self, 'SetWordWrap') then Exit;
+class procedure TCarbonWSCustomMemo . SetWordWrap ( const ACustomMemo : TCustomMemo ; const NewWordWrap : boolean ):
+    if not CheckHandle ( ACustomMemo , Self , 'SetWordWrap' ) then:
+        Exit
 
-  TCarbonMemo(ACustomMemo.Handle).SetWordWrap(NewWordWrap);
-end;
+    TCarbonMemo ( ACustomMemo . Handle ) . SetWordWrap ( NewWordWrap )
 
-class procedure TCarbonWSCustomMemo.SetBorderStyle(const AWinControl:TWinControl;
-  const ABorderStyle:TBorderStyle);
-begin
-  if not CheckHandle(AWinControl, Self, 'SetBorderStyle') then Exit;
+class procedure TCarbonWSCustomMemo . SetBorderStyle ( const AWinControl : TWinControl ; const ABorderStyle : TBorderStyle ):
+    if not CheckHandle ( AWinControl , Self , 'SetBorderStyle' ) then:
+        Exit
 
-  TCarbonMemo(AWinControl.Handle).SetBorderVisible(ABorderStyle=bsSingle);
-end;
+    TCarbonMemo ( AWinControl . Handle ) . SetBorderVisible ( ABorderStyle = bsSingle )
 
 { TCarbonWSButton }
 
@@ -1063,12 +919,9 @@ end;
 
   Creates new button control in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSButton.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  // create the Carbon button widget
-  Result := TLCLHandle(TCarbonButton.Create(AWinControl, AParams));
-end;
+class function TCarbonWSButton . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    // create the Carbon button widget
+    Result := TLCLHandle ( TCarbonButton . Create ( AWinControl , AParams ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSButton.SetDefault
@@ -1081,12 +934,10 @@ end;
   SetDefault is called if button is default or if button is focused.
   So default is switched based on TButton.Default property
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSButton.SetDefault(const AButton: TCustomButton;
-  ADefault: Boolean);
-begin
-  if not CheckHandle(AButton, Self, 'SetDefault') then Exit;
-  TCarbonCustomButton(AButton.Handle).SetDefault(AButton.Default);
-end;
+class procedure TCarbonWSButton . SetDefault ( const AButton : TCustomButton ; ADefault : Boolean ):
+    if not CheckHandle ( AButton , Self , 'SetDefault' ) then:
+        Exit
+    TCarbonCustomButton ( AButton . Handle ) . SetDefault ( AButton . Default )
 
 { TCarbonWSCustomCheckBox }
 
@@ -1100,17 +951,12 @@ end;
   The method is called, only if the it's being updated by User, rather than
   explicit SetState method
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomCheckBox.UpdateValue(Sender: TObject; OldValue: Integer; var ANewValue: Integer);
-var
-  cb: TCarbonCheckBox;
-begin
-  cb:=TCarbonCheckBox(Sender);
-  if (TCustomCheckBox(cb.LCLObject).AllowGrayed) and (OldValue=kControlCheckBoxUncheckedValue)
-    and (ANewValue=kControlCheckBoxCheckedValue) then
-  begin
-    ANewValue:=kControlCheckBoxMixedValue;
-  end;
-end;
+class procedure TCarbonWSCustomCheckBox . UpdateValue ( Sender : TObject ; OldValue : Integer ; var ANewValue : Integer ):
+    var
+        cb : TCarbonCheckBox
+    cb := TCarbonCheckBox ( Sender )
+    if ( TCustomCheckBox ( cb . LCLObject ) . AllowGrayed ) and ( OldValue = kControlCheckBoxUncheckedValue ) and ( ANewValue = kControlCheckBoxCheckedValue ) then:
+        ANewValue := kControlCheckBoxMixedValue
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomCheckBox.CreateHandle
@@ -1120,15 +966,12 @@ end;
 
   Creates new check box in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomCheckBox.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  cb : TCarbonCheckBox;
-begin
-  cb:=TCarbonCheckBox.Create(AWinControl, AParams);
-  cb.UpdateValue:=@UpdateValue;
-  Result := TLCLHandle(cb);
-end;
+class function TCarbonWSCustomCheckBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        cb : TCarbonCheckBox
+    cb := TCarbonCheckBox . Create ( AWinControl , AParams )
+    cb . UpdateValue := @ UpdateValue
+    Result := TLCLHandle ( cb )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomCheckBox.RetrieveState
@@ -1137,19 +980,19 @@ end;
 
   Retrieves the state of check box in Carbon interface
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomCheckBox.RetrieveState(
-  const ACustomCheckBox: TCustomCheckBox): TCheckBoxState;
-begin
-  Result := cbUnchecked;
-  
-  if not CheckHandle(ACustomCheckBox, Self, 'RetrieveState') then Exit;
+class function TCarbonWSCustomCheckBox . RetrieveState ( const ACustomCheckBox : TCustomCheckBox ) : TCheckBoxState:
+    Result := cbUnchecked
 
-  case TCarbonCustomCheckBox(ACustomCheckBox.Handle).RetrieveState of
-    kControlCheckBoxUncheckedValue : Result := cbUnchecked;
-  	kControlCheckBoxCheckedValue   : Result := cbChecked;
-  	kControlCheckBoxMixedValue     : Result := cbGrayed;
-  end;
-end;
+    if not CheckHandle ( ACustomCheckBox , Self , 'RetrieveState' ) then:
+        Exit
+
+    case TCarbonCustomCheckBox ( ACustomCheckBox . Handle ) . RetrieveState of:
+        kControlCheckBoxUncheckedValue:
+            Result := cbUnchecked
+        kControlCheckBoxCheckedValue:
+            Result := cbChecked
+        kControlCheckBoxMixedValue:
+            Result := cbGrayed
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomCheckBox.SetState
@@ -1158,16 +1001,12 @@ end;
 
   Sets the new state of check box in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomCheckBox.SetState(
-  const ACustomCheckBox: TCustomCheckBox; const NewState: TCheckBoxState);
-const
-  CarbonBtnState : array [TCheckBoxState] of LongWord =
-    (kControlCheckBoxUncheckedValue, kControlCheckBoxCheckedValue, kControlCheckBoxMixedValue);
-begin
-  if not CheckHandle(ACustomCheckBox, Self, 'SetState') then Exit;
-  TCarbonCustomCheckBox(ACustomCheckBox.Handle).SetState(CarbonBtnState[NewState], False);
-end;
-
+class procedure TCarbonWSCustomCheckBox . SetState ( const ACustomCheckBox : TCustomCheckBox ; const NewState : TCheckBoxState ):
+    const
+        CarbonBtnState : array [ TCheckBoxState ] of LongWord = ( kControlCheckBoxUncheckedValue , kControlCheckBoxCheckedValue , kControlCheckBoxMixedValue )
+    if not CheckHandle ( ACustomCheckBox , Self , 'SetState' ) then:
+        Exit
+    TCarbonCustomCheckBox ( ACustomCheckBox . Handle ) . SetState ( CarbonBtnState [ NewState ] , False )
 
 { TCarbonWSToggleBox }
 
@@ -1180,11 +1019,8 @@ end;
   Creates new toggle push button in Carbon interface with the specified
   parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSToggleBox.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TCarbonToggleBox.Create(AWinControl, AParams));
-end;
+class function TCarbonWSToggleBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TCarbonToggleBox . Create ( AWinControl , AParams ) )
 
 { TCarbonWSRadioButton }
 
@@ -1196,11 +1032,8 @@ end;
 
   Creates new radio button in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSRadioButton.CreateHandle(
-  const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TCarbonRadioButton.Create(AWinControl, AParams));
-end;
+class function TCarbonWSRadioButton . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TCarbonRadioButton . Create ( AWinControl , AParams ) )
 
 { TCarbonWSCustomStaticText }
 
@@ -1212,11 +1045,8 @@ end;
 
   Creates new static text in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomStaticText.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TCarbonStaticText.Create(AWinControl, AParams));
-end;
+class function TCarbonWSCustomStaticText . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TCarbonStaticText . Create ( AWinControl , AParams ) )
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWSCustomStaticText.SetAlignment
@@ -1225,12 +1055,10 @@ end;
 
   Sets the new caption alignment of static text in Carbon interface
  ------------------------------------------------------------------------------}
-class procedure TCarbonWSCustomStaticText.SetAlignment(
-  const ACustomStaticText: TCustomStaticText; const NewAlignment: TAlignment);
-begin
-  if not CheckHandle(ACustomStaticText, Self, 'SetAlignment') then Exit;
+class procedure TCarbonWSCustomStaticText . SetAlignment ( const ACustomStaticText : TCustomStaticText ; const NewAlignment : TAlignment ):
+    if not CheckHandle ( ACustomStaticText , Self , 'SetAlignment' ) then:
+        Exit
 
-  TCarbonStaticText(ACustomStaticText.Handle).SetAlignment(NewAlignment);
-end;
+    TCarbonStaticText ( ACustomStaticText . Handle ) . SetAlignment ( NewAlignment )
 
 end.

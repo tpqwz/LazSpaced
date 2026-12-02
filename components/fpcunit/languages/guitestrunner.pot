@@ -7,7 +7,7 @@ msgstr ""
 
 #: guitestrunner.rserrors
 #, object-pascal-format
-msgid "%s    Errors: %s"
+msgid "%s Errors: %s"
 msgstr ""
 
 #: guitestrunner.rsexception
@@ -27,7 +27,7 @@ msgstr ""
 
 #: guitestrunner.rsfailures
 #, object-pascal-format
-msgid "%s     Failures: %s"
+msgid "%s Failures: %s"
 msgstr ""
 
 #: guitestrunner.rsmessage
@@ -37,7 +37,7 @@ msgstr ""
 
 #: guitestrunner.rsnumberofexec
 #, object-pascal-format
-msgid "Number of executed tests: %s  Time elapsed: %s"
+msgid "Number of executed tests: %s Time elapsed: %s"
 msgstr ""
 
 #: guitestrunner.rsrunning

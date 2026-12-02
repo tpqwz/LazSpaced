@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit IdeSynEdit;
@@ -8,7 +8,8 @@ unit IdeSynEdit;
 interface
 
 uses
-  etSrcEditMarks, SourceMarks, SourceSynEditor, IdeSynEditStrings, LazarusPackageIntf;
+  etSrcEditMarks, SourceMarks, SourceSynEditor, IdeSynEditStrings, 
+  LazarusPackageIntf;
 
 implementation
 
@@ -17,5 +18,5 @@ begin
 end;
 
 initialization
-  RegisterPackage('IdeSynEdit', @Register);
+ RegisterPackage('IdeSynEdit', @Register);
 end.

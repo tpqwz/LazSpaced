@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lazplotfunction;
+unit lazplotfunction
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  regplotpanel, exprplotpanel, plotpanel, LazarusPackageIntf;
+uses regplotpanel , exprplotpanel , plotpanel , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('regplotpanel', @regplotpanel.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'regplotpanel' , @ regplotpanel . Register )
 
 initialization
-  RegisterPackage('lazplotfunction', @Register);
+RegisterPackage ( 'lazplotfunction' , @ Register )
 end.

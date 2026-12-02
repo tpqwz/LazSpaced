@@ -1,4 +1,3 @@
-
 {*****************************************}
 {                                         }
 {             FastReport v2.3             }
@@ -8,68 +7,55 @@
 {                                         }
 {*****************************************}
 
-unit LR_GrpEd;
+unit LR_GrpEd
 
 interface
 
 {$I LR_Vers.inc}
 
-uses
-  SysUtils,
-  Forms, Controls, Dialogs, StdCtrls, ButtonPanel, EditBtn,
-  LR_Class, LR_Const;
+uses SysUtils , Forms , Controls , Dialogs , StdCtrls , ButtonPanel , EditBtn , LR_Class , LR_Const
 
 type
 
-  { TfrGroupEditorForm }
+    { TfrGroupEditorForm }
 
-  TfrGroupEditorForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    Edit1: TEditButton;
-    GB1: TGroupBox;
-    procedure frSpeedButton1Click(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-  private
-    { Private declarations }
-  public
-    { Public declarations }
-    procedure ShowEditor(t: TfrView);
-  end;
+    TfrGroupEditorForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        Edit1 : TEditButton
+        GB1 : TGroupBox
+        procedure frSpeedButton1Click ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        private
+        { Private declarations }
+        public
+        { Public declarations }
+        procedure ShowEditor ( t : TfrView )
 
 var
-  frGroupEditorForm: TfrGroupEditorForm;
+    frGroupEditorForm : TfrGroupEditorForm
 
 implementation
 
 {$R *.lfm}
 
-uses LR_Flds;
+uses LR_Flds
 
-procedure TfrGroupEditorForm.ShowEditor(t: TfrView);
-begin
-  Edit1.Text := (t as TfrBandView).GroupCondition;
-  if ShowModal = mrOk then
-  begin
-    frDesigner.BeforeChange;
-    (t as TfrBandView).GroupCondition := Edit1.Text;
-  end;
-end;
+procedure TfrGroupEditorForm . ShowEditor ( t : TfrView ):
+    Edit1 . Text := ( t as TfrBandView ) . GroupCondition
+    if ShowModal = mrOk then:
+        frDesigner . BeforeChange
+        ( t as TfrBandView ) . GroupCondition := Edit1 . Text
 
-procedure TfrGroupEditorForm.frSpeedButton1Click(Sender: TObject);
-begin
-  frFieldsForm := TfrFieldsForm.Create(nil);
-  with frFieldsForm do
-  if ShowModal = mrOk then
-    Edit1.Text := DBField;
-  frFieldsForm.Free;
-end;
+procedure TfrGroupEditorForm . frSpeedButton1Click ( Sender : TObject ):
+    frFieldsForm := TfrFieldsForm . Create ( nil )
+    with frFieldsForm do:
+        if ShowModal = mrOk then:
+            Edit1 . Text := DBField
+    frFieldsForm . Free
 
-procedure TfrGroupEditorForm.FormCreate(Sender: TObject);
-begin
-  Caption := sGroupEditorFormCapt;
-  GB1.Caption := sGroupEditorFormCond;
-  Edit1.ButtonHint := sGroupEditorFormAddDbField;
-end;
+procedure TfrGroupEditorForm . FormCreate ( Sender : TObject ):
+    Caption := sGroupEditorFormCapt
+    GB1 . Caption := sGroupEditorFormCond
+    Edit1 . ButtonHint := sGroupEditorFormAddDbField
 
 end.
-

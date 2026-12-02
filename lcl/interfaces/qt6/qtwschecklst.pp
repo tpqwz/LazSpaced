@@ -13,144 +13,112 @@
   for details about the license.
  *****************************************************************************
 }
-unit QtWSCheckLst;
+unit QtWSCheckLst
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$I qtdefines.inc}
 
-uses
-  // Bindings
-  qt6,
-  qtprivate, qtwidgets,
-  // LCL
-  SysUtils, Classes, StdCtrls, Controls, Graphics, CheckLst,  LCLType,
-  // Widgetset
-  WSCheckLst, WSLCLClasses;
+// Bindings
+// LCL
+// Widgetset
+uses qt6 , qtprivate , qtwidgets , SysUtils , Classes , StdCtrls , Controls , Graphics , CheckLst , LCLType , WSCheckLst , WSLCLClasses
 
 type
 
-  { TQtWSCheckListBox }
+    { TQtWSCheckListBox }
 
-  { TQtWSCustomCheckListBox }
+    { TQtWSCustomCheckListBox }
 
-  TQtWSCustomCheckListBox = class(TWSCustomCheckListBox)
-  published
-    class function CreateHandle(const AWinControl: TWinControl;
-     const AParams: TCreateParams): TLCLHandle; override;
-    class function GetItemEnabled(const ACheckListBox: TCustomCheckListBox;
-      const AIndex: integer): Boolean; override;
-    class function GetState(const ACheckListBox: TCustomCheckListBox;
-      const AIndex: integer): TCheckBoxState; override;
-    class procedure SetItemEnabled(const ACheckListBox: TCustomCheckListBox;
-      const AIndex: integer; const AEnabled: Boolean); override;
-    class procedure SetState(const ACheckListBox: TCustomCheckListBox;
-      const AIndex: integer; const AState: TCheckBoxState); override;
-  end;
-
+    TQtWSCustomCheckListBox = class ( TWSCustomCheckListBox ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class function GetItemEnabled ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ) : Boolean; override;
+        class function GetState ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ) : TCheckBoxState; override;
+        class procedure SetItemEnabled ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ; const AEnabled : Boolean ); override;
+        class procedure SetState ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ; const AState : TCheckBoxState ); override;
 
 implementation
-uses WSProc;
+uses WSProc
 
 const
-  LCLCheckStateToQtCheckStateMap: array[TCheckBoxState] of QtCheckState =
-  (
-{cbUnchecked} QtUnchecked,
-{cbChecked  } QtChecked,
-{cbGrayed   } QtPartiallyChecked
-  );
-  
-  QtCheckStateToLCLCheckStateMap: array[QtCheckState] of TCheckBoxState =
-  (
-{QtUnchecked       } cbUnchecked,
-{QtPartiallyChecked} cbGrayed,
-{QtChecked         } cbChecked
-  );
+    {cbUnchecked}
+    {cbChecked  }
+    {cbGrayed   }
+    LCLCheckStateToQtCheckStateMap : array [ TCheckBoxState ] of QtCheckState = ( QtUnchecked , QtChecked , QtPartiallyChecked )
 
-class function TQtWSCustomCheckListBox.CreateHandle(
-  const AWinControl: TWinControl; const AParams: TCreateParams
-  ): TLCLHandle;
-var
-  QtListWidget: TQtCheckListBox;
-  SelMode: QAbstractItemViewSelectionMode;
-begin
-  QtListWidget := TQtCheckListBox.Create(AWinControl, AParams);
+    {QtUnchecked       }
+    {QtPartiallyChecked}
+    {QtChecked         }
+    QtCheckStateToLCLCheckStateMap : array [ QtCheckState ] of TCheckBoxState = ( cbUnchecked , cbGrayed , cbChecked )
 
-  QtListWidget.Checkable := True;
+class function TQtWSCustomCheckListBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        QtListWidget : TQtCheckListBox
+        SelMode : QAbstractItemViewSelectionMode
+    QtListWidget := TQtCheckListBox . Create ( AWinControl , AParams )
 
-  if TCheckListBox(AWinControl).MultiSelect then
-    if TCheckListBox(AWinControl).ExtendedSelect then
-      SelMode := QAbstractItemViewExtendedSelection
-    else
-      SelMode := QAbstractItemViewMultiSelection
-  else
-    SelMode := QAbstractItemViewSingleSelection;
+    QtListWidget . Checkable := True
 
-  QtListWidget.setSelectionMode(SelMode);
-  QtListWidget.AllowGrayed := TCustomCheckListBox(AWinControl).AllowGrayed;
+    if TCheckListBox ( AWinControl ) . MultiSelect then:
+        if TCheckListBox ( AWinControl ) . ExtendedSelect then:
+            SelMode := QAbstractItemViewExtendedSelection
+        else:
+            SelMode := QAbstractItemViewMultiSelection
+    else:
+        SelMode := QAbstractItemViewSingleSelection
 
-  QtListWidget.AttachEvents;
+    QtListWidget . setSelectionMode ( SelMode )
+    QtListWidget . AllowGrayed := TCustomCheckListBox ( AWinControl ) . AllowGrayed
 
-  // create our FList helper
-  QtListWidget.FList := TQtListStrings.Create(AWinControl, QtListWidget);
+    QtListWidget . AttachEvents
 
-  QtListWidget.OwnerDrawn := TCheckListBox(AWinControl).Style in [lbOwnerDrawFixed, lbOwnerDrawVariable];
+    // create our FList helper
+    QtListWidget . FList := TQtListStrings . Create ( AWinControl , QtListWidget )
 
-  Result := TLCLHandle(QtListWidget);
-end;
+    QtListWidget . OwnerDrawn := TCheckListBox ( AWinControl ) . Style in [ lbOwnerDrawFixed , lbOwnerDrawVariable ]
 
-class function TQtWSCustomCheckListBox.GetItemEnabled(
-  const ACheckListBox: TCustomCheckListBox; const AIndex: integer): Boolean;
-var
-  QtListWidget: TQtCheckListBox;
-begin
-  if not WSCheckHandleAllocated(ACheckListBox, 'GetItemEnabled') then
-    Exit(False);
-  QtListWidget := TQtCheckListBox(ACheckListBox.Handle);
-  Result := QtListWidget.Enabled[AIndex];
-end;
+    Result := TLCLHandle ( QtListWidget )
 
-class function TQtWSCustomCheckListBox.GetState(
-  const ACheckListBox: TCustomCheckListBox; const AIndex: integer): TCheckBoxState;
-var
-  QtListWidget: TQtCheckListBox;
-begin
-  if not WSCheckHandleAllocated(ACheckListBox, 'GetState') then
-    Exit(cbUnchecked);
-  QtListWidget := TQtCheckListBox(ACheckListBox.Handle);
-  QtListWidget.AllowGrayed := ACheckListBox.AllowGrayed;
-  Result := QtCheckStateToLCLCheckStateMap[QtListWidget.ItemCheckState[AIndex]];
-end;
+class function TQtWSCustomCheckListBox . GetItemEnabled ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ) : Boolean:
+    var
+        QtListWidget : TQtCheckListBox
+    if not WSCheckHandleAllocated ( ACheckListBox , 'GetItemEnabled' ) then:
+        Exit ( False )
+    QtListWidget := TQtCheckListBox ( ACheckListBox . Handle )
+    Result := QtListWidget . Enabled [ AIndex ]
 
-class procedure TQtWSCustomCheckListBox.SetItemEnabled(
-  const ACheckListBox: TCustomCheckListBox; const AIndex: integer;
-  const AEnabled: Boolean);
-var
-  QtListWidget: TQtCheckListBox;
-begin
-  if not WSCheckHandleAllocated(ACheckListBox, 'SetItemEnabled') then
-    Exit;
-  QtListWidget := TQtCheckListBox(ACheckListBox.Handle);
-  QtListWidget.BeginUpdate;
-  QtListWidget.Enabled[AIndex] := AEnabled;
-  QtListWidget.EndUpdate;
-end;
+class function TQtWSCustomCheckListBox . GetState ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ) : TCheckBoxState:
+    var
+        QtListWidget : TQtCheckListBox
+    if not WSCheckHandleAllocated ( ACheckListBox , 'GetState' ) then:
+        Exit ( cbUnchecked )
+    QtListWidget := TQtCheckListBox ( ACheckListBox . Handle )
+    QtListWidget . AllowGrayed := ACheckListBox . AllowGrayed
+    Result := QtCheckStateToLCLCheckStateMap [ QtListWidget . ItemCheckState [ AIndex ] ]
 
-class procedure TQtWSCustomCheckListBox.SetState(
-  const ACheckListBox: TCustomCheckListBox; const AIndex: integer;
-  const AState: TCheckBoxState);
-var
-  QtListWidget: TQtCheckListBox;
-begin
-  if not WSCheckHandleAllocated(ACheckListBox, 'SetState') then
-    Exit;
-  QtListWidget := TQtCheckListBox(ACheckListBox.Handle);
-  QtListWidget.AllowGrayed := ACheckListBox.AllowGrayed;
-  QtListWidget.BeginUpdate;
-  QtListWidget.ItemCheckState[AIndex] := LCLCheckStateToQtCheckStateMap[AState];
-  QtListWidget.EndUpdate;
-end;
+class procedure TQtWSCustomCheckListBox . SetItemEnabled ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ; const AEnabled : Boolean ):
+    var
+        QtListWidget : TQtCheckListBox
+    if not WSCheckHandleAllocated ( ACheckListBox , 'SetItemEnabled' ) then:
+        Exit
+    QtListWidget := TQtCheckListBox ( ACheckListBox . Handle )
+    QtListWidget . BeginUpdate
+    QtListWidget . Enabled [ AIndex ] := AEnabled
+    QtListWidget . EndUpdate
+
+class procedure TQtWSCustomCheckListBox . SetState ( const ACheckListBox : TCustomCheckListBox ; const AIndex : integer ; const AState : TCheckBoxState ):
+    var
+        QtListWidget : TQtCheckListBox
+    if not WSCheckHandleAllocated ( ACheckListBox , 'SetState' ) then:
+        Exit
+    QtListWidget := TQtCheckListBox ( ACheckListBox . Handle )
+    QtListWidget . AllowGrayed := ACheckListBox . AllowGrayed
+    QtListWidget . BeginUpdate
+    QtListWidget . ItemCheckState [ AIndex ] := LCLCheckStateToQtCheckStateMap [ AState ]
+    QtListWidget . EndUpdate
 
 end.

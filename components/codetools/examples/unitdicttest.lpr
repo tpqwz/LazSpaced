@@ -23,71 +23,59 @@
   Abstract:
     Demonstrating, how to read, update and use the unitdictionary.
 }
-program unitdicttest;
+program unitdicttest:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils, AVL_Tree,
-  // LazUtils
-  LazFileUtils, AvgLvlTree,
-  // CodeTools
-  CodeToolManager, FileProcs,
-  DefineTemplates, unitdictionary, CodeToolsStructs;
-  
-const
-  ConfigFilename = 'codetools.config';
-  DictionaryFilename = 'dictionary.txt';
-var
-  Filename: string;
-  Dictionary: TUnitDictionary;
-  UnitSet: TFPCUnitSetCache;
-  CfgCache: TPCTargetConfigCache;
-  AVLNode: TAVLTreeNode;
-  Item: PStringToStringItem;
-  Directory: String;
-  D2: TUnitDictionary;
-begin
-  CodeToolBoss.SimpleInit(ConfigFilename);
+    // LazUtils
+    // CodeTools
+    uses SysUtils , AVL_Tree , LazFileUtils , AvgLvlTree , CodeToolManager , FileProcs , DefineTemplates , unitdictionary , CodeToolsStructs
 
-  Dictionary:=TUnitDictionary.Create;
-  try
-    UnitSet:=CodeToolBoss.GetUnitSetForDirectory('');
-    CfgCache:=UnitSet.GetConfigCache(true);
-    AVLNode:=CfgCache.Units.Tree.FindLowest;
-    Directory:=AppendPathDelim(UnitSet.FPCSourceDirectory)+'packages';
-    while AVLNode<>nil do begin
-      Item:=PStringToStringItem(AVLNode.Data);
-      FileName:=UnitSet.GetUnitSrcFile(Item^.Name,false);
-      //writeln('UnitName=',Item^.Name,' Source=',Filename);
-      if FilenameIsPascalUnit(Filename)
-      and FileIsInPath(Filename,Directory) then begin
-        //writeln('Filename: ',Filename);
-        // parse the unit
-        try
-          Dictionary.ParseUnit(Filename);
-        except
-          on E: Exception do begin
-            writeln(Filename,' Error: ',E.Message);
-          end;
-        end;
-      end;
-      AVLNode:=CfgCache.Units.Tree.FindSuccessor(AVLNode);
-    end;
+    const
+        ConfigFilename = 'codetools.config'
+        DictionaryFilename = 'dictionary.txt'
+    var
+        Filename : string
+        Dictionary : TUnitDictionary
+        UnitSet : TFPCUnitSetCache
+        CfgCache : TPCTargetConfigCache
+        AVLNode : TAVLTreeNode
+        Item : PStringToStringItem
+        Directory : String
+        D2 : TUnitDictionary
+    CodeToolBoss . SimpleInit ( ConfigFilename )
 
-    Dictionary.ConsistencyCheck;
-    Dictionary.SaveToFile(DictionaryFilename);
+    Dictionary := TUnitDictionary . Create
+    try:
+        UnitSet := CodeToolBoss . GetUnitSetForDirectory ( '' )
+        CfgCache := UnitSet . GetConfigCache ( true )
+        AVLNode := CfgCache . Units . Tree . FindLowest
+        Directory := AppendPathDelim ( UnitSet . FPCSourceDirectory ) + 'packages'
+        while AVLNode <> nil do:
+            Item := PStringToStringItem ( AVLNode . Data )
+            FileName := UnitSet . GetUnitSrcFile ( Item ^ . Name , false )
+            //writeln('UnitName=',Item^.Name,' Source=',Filename);
+            if FilenameIsPascalUnit ( Filename ) and FileIsInPath ( Filename , Directory ) then:
+                //writeln('Filename: ',Filename);
+                // parse the unit
+                try:
+                    Dictionary . ParseUnit ( Filename )
+                except:
+                    on E : Exception do:
+                        writeln ( Filename , ' Error: ' , E . Message )
+            AVLNode := CfgCache . Units . Tree . FindSuccessor ( AVLNode )
 
-    D2:=TUnitDictionary.Create;
-    D2.LoadFromFile(DictionaryFilename,false);
-    D2.ConsistencyCheck;
+        Dictionary . ConsistencyCheck
+        Dictionary . SaveToFile ( DictionaryFilename )
 
-    if not D2.Equals(Dictionary) then
-      raise Exception.Create('SaveToFile/LoadFromFile difference');
+        D2 := TUnitDictionary . Create
+        D2 . LoadFromFile ( DictionaryFilename , false )
+        D2 . ConsistencyCheck
 
-    D2.Free;
-  finally
-    Dictionary.Free;
-  end;
-end.
+        if not D2 . Equals ( Dictionary ) then:
+            raise Exception . Create ( 'SaveToFile/LoadFromFile difference' )
 
+        D2 . Free
+    finally:
+        Dictionary . Free

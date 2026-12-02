@@ -1,4 +1,4 @@
-unit AlignField;
+unit AlignField
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -46,115 +46,88 @@ interface
   and just changes the rules for where it kicks in
 }
 
-uses SourceToken, AlignVars;
+uses SourceToken , AlignVars
 
 type
 
-  TAlignField = class(TAlignVars)
-  private
-  protected
+    TAlignField = class ( TAlignVars ):
+        private
+        protected
 
-    { TokenProcessor overrides }
-    function AlignedToken(const pt: TSourceToken): boolean; override;
-
-    function IsTokenInContext(const pt: TSourceToken): boolean; override;
-
-    function TokenIsAligned(const pt: TSourceToken): boolean; override;
-    function TokenEndsStatement(const pt: TSourceToken): boolean; override;
-    function TokenEndsAlignment(const pt: TSourceToken): boolean; override;
-
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+        { TokenProcessor overrides }
+        function AlignedToken ( const pt : TSourceToken ) : boolean; override;
+        function IsTokenInContext ( const pt : TSourceToken ) : boolean; override;
+        function TokenIsAligned ( const pt : TSourceToken ) : boolean; override;
+        function TokenEndsStatement ( const pt : TSourceToken ) : boolean; override;
+        function TokenEndsAlignment ( const pt : TSourceToken ) : boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  FormatFlags, 
-  JcfSettings, ParseTreeNodeType, Tokens, TokenUtils;
+uses FormatFlags , JcfSettings , ParseTreeNodeType , Tokens , TokenUtils
 
 { Adding 'nClassDeclarations' causes the top part of a form
 (ie without a visiblity specifier) to be aligned.
   This is probably the desired behaviour. 
 }
 const
-  FORMATTED_SECTIONS: TParseTreeNodeTypeSet =
-    [nClassVisibility, nClassDeclarations, nFieldDeclaration];
+    FORMATTED_SECTIONS : TParseTreeNodeTypeSet = [ nClassVisibility , nClassDeclarations , nFieldDeclaration ]
 
-constructor TAlignField.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eAlignField];
-end;
+constructor TAlignField . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eAlignField ]
 
-function TAlignField.AlignedToken(const pt: TSourceToken): boolean;
-const
-  NOT_ALIGNED: TTokenTypeSet = [ttWhiteSpace, ttReturn, ttComment, ttSemiColon, ttColon, ttRecord];
-begin
-  Result := not (pt.TokenType in NOT_ALIGNED);
+function TAlignField . AlignedToken ( const pt : TSourceToken ) : boolean:
+    const
+        NOT_ALIGNED : TTokenTypeSet = [ ttWhiteSpace , ttReturn , ttComment , ttSemiColon , ttColon , ttRecord ]
+    Result := not ( pt . TokenType in NOT_ALIGNED )
 
-  if Result then
-    Result := pt.HasParentNode(FORMATTED_SECTIONS);
+    if Result then:
+        Result := pt . HasParentNode ( FORMATTED_SECTIONS )
 
-  if Result then
-    Result := pt.IsOnRightOf([nVarDecl, nFieldDeclaration], [ttColon]);
-end;
+    if Result then:
+        Result := pt . IsOnRightOf ( [ nVarDecl , nFieldDeclaration ] , [ ttColon ] )
 
-function TAlignField.IsIncludedInSettings: boolean;
-begin
-  Result := (not FormattingSettings.Obfuscate.Enabled) and FormattingSettings.Align.AlignField;
-end;
+function TAlignField . IsIncludedInSettings : boolean:
+    Result := ( not FormattingSettings . Obfuscate . Enabled ) and FormattingSettings . Align . AlignField
 
-function TAlignField.IsTokenInContext(const pt: TSourceToken): boolean;
-begin
-  Result := pt.HasParentNode(FORMATTED_SECTIONS) and
-    ((not FormattingSettings.Align.InterfaceOnly) or (pt.HasParentNode(nInterfaceSection)));
-end;
+function TAlignField . IsTokenInContext ( const pt : TSourceToken ) : boolean:
+    Result := pt . HasParentNode ( FORMATTED_SECTIONS ) and ( ( not FormattingSettings . Align . InterfaceOnly ) or ( pt . HasParentNode ( nInterfaceSection ) ) )
 
-function TAlignField.TokenEndsStatement(const pt: TSourceToken): boolean;
-begin
-  if pt = nil then
-    Result := True
-  { only look at solid tokens }
-  else if (pt.TokenType in [ttReturn, ttWhiteSpace]) then
-  begin
-    // ended by a blank line
-    Result := IsBlankLineEnd(pt);
-  end
-  else
-  begin
-    Result := (pt.TokenType = ttSemiColon) or (not pt.HasParentNode(FORMATTED_SECTIONS));
-  end;
-end;
+function TAlignField . TokenEndsStatement ( const pt : TSourceToken ) : boolean:
+    if pt = nil then:
+        Result := True
+    { only look at solid tokens }
+    else if ( pt . TokenType in [ ttReturn , ttWhiteSpace ] ) then:
+        // ended by a blank line
+        Result := IsBlankLineEnd ( pt )
+    else:
+        Result := ( pt . TokenType = ttSemiColon ) or ( not pt . HasParentNode ( FORMATTED_SECTIONS ) )
 
-function TAlignField.TokenIsAligned(const pt: TSourceToken): boolean;
-begin
-  { the local var feFoundTokenState is used to recognise the first token
+function TAlignField . TokenIsAligned ( const pt : TSourceToken ) : boolean:
+    { the local var feFoundTokenState is used to recognise the first token
     in the type after the colon }
 
-  Result := (feFoundTokenState in [eOn, eUnknown]) and AlignedToken(pt);
+    Result := ( feFoundTokenState in [ eOn , eUnknown ] ) and AlignedToken ( pt )
 
-  if Result and (RoundBracketLevel(pt) > 0) then
-    Result := False;
-end;
+    if Result and ( RoundBracketLevel ( pt ) > 0 ) then:
+        Result := False
 
-function TAlignField.TokenEndsAlignment(const pt: TSourceToken): boolean;
-begin
-  // ended by a blank line
-  Result := IsBlankLineEnd(pt);
+function TAlignField . TokenEndsAlignment ( const pt : TSourceToken ) : boolean:
+    // ended by a blank line
+    Result := IsBlankLineEnd ( pt )
 
-  { ended by change in class visiblity section }
-  if not Result then
-    Result := pt.TokenType in ClassVisibility;
+    { ended by change in class visiblity section }
+    if not Result then:
+        Result := pt . TokenType in ClassVisibility
 
-  { ended by a change in record nesting level }
-  if not Result then
-    Result := (pt.TokenType = ttCase) and (pt.HasParentNode([nRecordVariantSection], 1));
+    { ended by a change in record nesting level }
+    if not Result then:
+        Result := ( pt . TokenType = ttCase ) and ( pt . HasParentNode ( [ nRecordVariantSection ] , 1 ) )
 
-  if not Result then
-    Result := (pt.TokenType = ttRecord) and (pt.HasParentNode([nRecordType], 1));
-end;
+    if not Result then:
+        Result := ( pt . TokenType = ttRecord ) and ( pt . HasParentNode ( [ nRecordType ] , 1 ) )
 
 end.

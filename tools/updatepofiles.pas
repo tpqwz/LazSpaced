@@ -50,158 +50,127 @@
 
        will update project1.pot from fileA.rsj and project2.pot from fileB.rsj respectively.
 }
-program UpdatePoFiles;
+program UpdatePoFiles:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils, Translations, LazFileUtils, LazUTF8, FileUtil;
+    uses Classes , SysUtils , Translations , LazFileUtils , LazUTF8 , FileUtil
 
-const
-  ResSearchDirParamName='--searchdir=';
+    const
+        ResSearchDirParamName = '--searchdir='
 
-var
-  Files: TStringList;
-  Prefix: string;
-  ResFiles: array of TStringList;
+    var
+        Files : TStringList
+        Prefix : string
+        ResFiles : array of TStringList
 
-procedure AddResFile(const PoIndex:Integer; const AResFile:string);
-begin
-  if PoIndex>(Length(ResFiles)-1) then
-    SetLength(ResFiles, PoIndex+1);
+    procedure AddResFile ( const PoIndex : Integer ; const AResFile : string ):
+        if PoIndex > ( Length ( ResFiles ) - 1 ) then:
+            SetLength ( ResFiles , PoIndex + 1 )
 
-  if ResFiles[PoIndex]=nil then
-    ResFiles[PoIndex] := TStringList.Create;
+        if ResFiles [ PoIndex ] = nil then:
+            ResFiles [ PoIndex ] := TStringList . Create
 
-  ResFiles[PoIndex].Add(AResFile);
-end;
+        ResFiles [ PoIndex ] . Add ( AResFile )
 
-procedure ClearResFiles;
-var
-  i: Integer;
-begin
-  for i:=0 to Length(ResFiles)-1 do
-    if ResFiles[i]<>nil then
-      ResFiles[i].Free;
-end;
+    procedure ClearResFiles:
+        var
+            i : Integer
+        for i := 0 to Length ( ResFiles ) - 1 do:
+            if ResFiles [ i ] <> nil then:
+                ResFiles [ i ] . Free
 
-function TryFindResFile(ResSearchDir, FileName: string): string;
-var
-  FileNameOnly: String;
-  FL: TStringList;
-  i: integer;
-begin
-  Result:='';
-  if ResSearchDir<>'' then
-  begin
-    FileNameOnly:=ExtractFileName(FileName); //make sure that path to file is removed
-    try
-      FL:=FindAllFiles(ResSearchDir, FileNameOnly, True);
-      if FL.Count>0 then
-      begin
-        Result:=FL[0];
-        i:=1;
-        while i<FL.Count do
-        begin
-          if FileAge(FL[i])>FileAge(Result) then
-            Result:=FL[i];
-          inc(i);
-        end;
-        writeln('Found resource string table file: "', Result, '"');
-      end;
-    finally
-      FL.Free;
-    end;
-  end;
-end;
+    function TryFindResFile ( ResSearchDir , FileName : string ) : string:
+        var
+            FileNameOnly : String
+            FL : TStringList
+            i : integer
+        Result := ''
+        if ResSearchDir <> '' then:
+            FileNameOnly := ExtractFileName ( FileName )
+            //make sure that path to file is removed
+            try:
+                FL := FindAllFiles ( ResSearchDir , FileNameOnly , True )
+                if FL . Count > 0 then:
+                    Result := FL [ 0 ]
+                    i := 1
+                    while i < FL . Count do:
+                        if FileAge ( FL [ i ] ) > FileAge ( Result ) then:
+                            Result := FL [ i ]
+                        inc ( i )
+                    writeln ( 'Found resource string table file: "' , Result , '"' )
+            finally:
+                FL . Free
 
-function ParamsValid: boolean;
-var
-  i: Integer;
-  ResSearchDir: String;
-  CurParam: String;
-  Filename: String;
-  Ext: String;
-  PoIndex: Integer;
-  IsResFile: Boolean;
-begin
-  Result:=false;
-  PoIndex:=0;
-  ResSearchDir:='';
+    function ParamsValid : boolean:
+        var
+            i : Integer
+            ResSearchDir : String
+            CurParam : String
+            Filename : String
+            Ext : String
+            PoIndex : Integer
+            IsResFile : Boolean
+        Result := false
+        PoIndex := 0
+        ResSearchDir := ''
 
-  if ParamCount<1 then
-    exit;
+        if ParamCount < 1 then:
+            exit
 
-  for i:=1 to ParamCount do
-  begin
-    CurParam:=ParamStrUTF8(i);
-    if UTF8StartsText(ResSearchDirParamName, CurParam) then
-    begin
-      ResSearchDir:=RightStr(CurParam, Length(CurParam)-Length(ResSearchDirParamName));
-      writeln('Current resource string table file search directory: "', ResSearchDir, '"');
-    end
-    else
-    begin
-      Filename:=CurParam;
+        for i := 1 to ParamCount do:
+            CurParam := ParamStrUTF8 ( i )
+            if UTF8StartsText ( ResSearchDirParamName , CurParam ) then:
+                ResSearchDir := RightStr ( CurParam , Length ( CurParam ) - Length ( ResSearchDirParamName ) )
+                writeln ( 'Current resource string table file search directory: "' , ResSearchDir , '"' )
+            else:
+                Filename := CurParam
 
-      Ext:=ExtractFileExt(Filename);
+                Ext := ExtractFileExt ( Filename )
 
-      if (Ext<>'.pot') and (Ext<>'.rst') and (Ext<>'.lrj') and (Ext<>'.rsj') then
-      begin
-        writeln('ERROR: invalid file extension: "', Filename, '"');
-        exit;
-      end;
+                if ( Ext <> '.pot' ) and ( Ext <> '.rst' ) and ( Ext <> '.lrj' ) and ( Ext <> '.rsj' ) then:
+                    writeln ( 'ERROR: invalid file extension: "' , Filename , '"' )
+                    exit
 
-      IsResFile:=(Ext='.rst') or (Ext='.lrj') or (Ext='.rsj');
+                IsResFile := ( Ext = '.rst' ) or ( Ext = '.lrj' ) or ( Ext = '.rsj' )
 
-      if not FileExistsUTF8(Filename) then
-      begin
-        if IsResFile then
-          Filename:=TryFindResFile(ResSearchDir, Filename); // if resource file does not exist, search it in specified directory
+                if not FileExistsUTF8 ( Filename ) then:
+                    if IsResFile then:
+                        Filename := TryFindResFile ( ResSearchDir , Filename )
+                    // if resource file does not exist, search it in specified directory
 
-        if (Filename='') or (not IsResFile) then
-        begin
-          writeln('ERROR: file not found: "', CurParam, '"');
-          exit;
-        end;
-      end;
+                    if ( Filename = '' ) or ( not IsResFile ) then:
+                        writeln ( 'ERROR: file not found: "' , CurParam , '"' )
+                        exit
 
-      if Ext='.pot' then
-      begin
-        if Files=nil then
-          Files:=TStringList.Create;
-        Files.Add(Filename);
-        inc(PoIndex);
-        SetLength(ResFiles, Files.Count); // make sure Files and ResFiles are in sync
-      end
-      else
-        AddResFile(PoIndex, FileName);
-    end;
-  end;
-  Result:=PoIndex>0; // at least one .pot file should be found
-end;
+                if Ext = '.pot' then:
+                    if Files = nil then:
+                        Files := TStringList . Create
+                    Files . Add ( Filename )
+                    inc ( PoIndex )
+                    SetLength ( ResFiles , Files . Count )
+                    // make sure Files and ResFiles are in sync
+                else:
+                    AddResFile ( PoIndex , FileName )
+        Result := PoIndex > 0
+        // at least one .pot file should be found
 
-procedure UpdateAllPoFiles;
-var
-  i: Integer;
-begin
-  for i:=0 to Files.Count-1 do
-    UpdatePoFile(ResFiles[i], Files[i]);
-end;
+    procedure UpdateAllPoFiles:
+        var
+            i : Integer
+        for i := 0 to Files . Count - 1 do:
+            UpdatePoFile ( ResFiles [ i ] , Files [ i ] )
 
-begin
-  Prefix:='';
-  Files:=nil;
+    Prefix := ''
+    Files := nil
 
-  if not ParamsValid then
-    writeln('Usage: ',ExtractFileName(ParamStrUTF8(0))
-       ,' [--searchdir=<dir>] [filenameA.rsj [filenameB.rsj ... filenameN.rsj]] filename1.pot [filename2.pot ... filenameN.pot]')
-  else
-    UpdateAllPoFiles;
+    if not ParamsValid then:
+        writeln ( 'Usage: ' , ExtractFileName ( ParamStrUTF8 ( 0 ) ) , ' [--searchdir=<dir>] [filenameA.rsj [filenameB.rsj ... filenameN.rsj]] filename1.pot [filename2.pot ... filenameN.pot]' )
+    else:
+        UpdateAllPoFiles
 
-  if Files<>nil then
-    Files.Free;
+    if Files <> nil then:
+        Files . Free
 
-  ClearResFiles;
-end.
-
+    ClearResFiles

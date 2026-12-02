@@ -1,83 +1,62 @@
-program TestStacktrace1;
+program TestStacktrace1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils;
+    uses Classes , SysUtils
 
-type
-
-  { TMainClass }
-
-  TMainClass = class
-  public
     type
 
-      { TSubClass }
+        { TMainClass }
 
-      TSubClass = class
-      public
-        constructor Create;
-        destructor Destroy; override;
-        procedure RaiseSomething(Msg: string);
-      end;
-  public
-    Sub: TSubClass;
-    constructor Create;
-    destructor Destroy; override;
-    function CallSub(i: integer): TSubClass;
-  end;
+        TMainClass = class:
+            public
+            type
 
-procedure SimpleCall;
-var
-  c: TMainClass;
-begin
-  c:=TMainClass.Create;
-  try
-    c.CallSub(123);
-  finally
-    c.Free;
-  end;
-end;
+                { TSubClass }
 
-{ TMainClass.TSubClass }
+                TSubClass = class:
+                    public
+                    constructor Create
+                    destructor Destroy; override;
+                    procedure RaiseSomething ( Msg : string )
+            public
+            Sub : TSubClass
+            constructor Create
+            destructor Destroy; override;
+            function CallSub ( i : integer ) : TSubClass
 
-constructor TMainClass.TSubClass.Create;
-begin
+    procedure SimpleCall:
+        var
+            c : TMainClass
+        c := TMainClass . Create
+        try:
+            c . CallSub ( 123 )
+        finally:
+            c . Free
 
-end;
+    { TMainClass.TSubClass }
 
-destructor TMainClass.TSubClass.Destroy;
-begin
-  inherited Destroy;
-end;
+    constructor TMainClass . TSubClass . Create:
 
-procedure TMainClass.TSubClass.RaiseSomething(Msg: string);
-begin
-  if (length(Msg) div (length(Msg) div 10000))=0 then ;
-end;
+    destructor TMainClass . TSubClass . Destroy:
+        inherited Destroy
 
-{ TMainClass }
+    procedure TMainClass . TSubClass . RaiseSomething ( Msg : string ):
+        if ( length ( Msg ) div ( length ( Msg ) div 10000 ) ) = 0 then:
 
-constructor TMainClass.Create;
-begin
-  Sub:=TSubClass.Create;
-end;
+    { TMainClass }
 
-destructor TMainClass.Destroy;
-begin
-  FreeAndNil(Sub);
-  inherited Destroy;
-end;
+    constructor TMainClass . Create:
+        Sub := TSubClass . Create
 
-function TMainClass.CallSub(i: integer): TSubClass;
-begin
-  if i=0 then ;
-  Sub.RaiseSomething('');
-  Result:=nil;
-end;
+    destructor TMainClass . Destroy:
+        FreeAndNil ( Sub )
+        inherited Destroy
 
-begin
-  SimpleCall;
-end.
+    function TMainClass . CallSub ( i : integer ) : TSubClass:
+        if i = 0 then:
+        Sub . RaiseSomething ( '' )
+        Result := nil
 
+    SimpleCall

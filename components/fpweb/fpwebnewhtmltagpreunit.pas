@@ -28,36 +28,34 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit fpWebNewHtmlTagPreUnit;
+unit fpWebNewHtmlTagPreUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  ComCtrls, StdCtrls;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , ComCtrls , StdCtrls
 
 type
 
-  { TfpWebNewHtmlTagPreForm }
+    { TfpWebNewHtmlTagPreForm }
 
-  TfpWebNewHtmlTagPreForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    ComboBox1: TComboBox;
-    Label1: TLabel;
-    PageControl1: TPageControl;
-    TabSheet1: TTabSheet;
-    TabSheet2: TTabSheet;
-    TabSheet3: TTabSheet;
-  private
+    TfpWebNewHtmlTagPreForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        ComboBox1 : TComboBox
+        Label1 : TLabel
+        PageControl1 : TPageControl
+        TabSheet1 : TTabSheet
+        TabSheet2 : TTabSheet
+        TabSheet3 : TTabSheet
+        private
 
-  public
-    function HtmlText(const S:string):string;
-  end;
+        public
+        function HtmlText ( const S : string ) : string
 
 var
-  fpWebNewHtmlTagPreForm: TfpWebNewHtmlTagPreForm;
+    fpWebNewHtmlTagPreForm : TfpWebNewHtmlTagPreForm
 
 implementation
 
@@ -65,14 +63,11 @@ implementation
 
 { TfpWebNewHtmlTagPreForm }
 
-function TfpWebNewHtmlTagPreForm.HtmlText(const S:string): string;
-begin
-  Result:='<DIV ';
-  if ComboBox1.Text <> '' then
-    Result:=Result + ' align="'+ComboBox1.Text+'"';
+function TfpWebNewHtmlTagPreForm . HtmlText ( const S : string ) : string:
+    Result := '<DIV '
+    if ComboBox1 . Text <> '' then:
+        Result := Result + ' align="' + ComboBox1 . Text + '"'
 
-  Result:=Result + '>'+S+'</DIV>';
-end;
+    Result := Result + '>' + S + '</DIV>'
 
 end.
-

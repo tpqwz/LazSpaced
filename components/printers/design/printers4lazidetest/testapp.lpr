@@ -16,22 +16,15 @@
   Boston, MA 02110-1335, USA.
 }
 
-program testapp;
+program testapp:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { add your units here }, main, SourcePrinter, Printer4Lazarus,
-  printers4lazide;
+    // this includes the LCL widgetset
+    { add your units here }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , main , SourcePrinter , Printer4Lazarus , printers4lazide
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

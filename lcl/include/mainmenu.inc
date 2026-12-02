@@ -11,17 +11,13 @@
  *****************************************************************************
 }
 
-procedure TMainMenu.SetWindowHandle(const AValue: HWND);
-begin
-  FWindowHandle := AValue;
-  if HandleAllocated then
-  begin
-    SetMenu(FWindowHandle, Handle);
-    BidiModeChanged;
-  end
-  else
-    SetMenu(FWindowHandle, 0);
-end;
+procedure TMainMenu . SetWindowHandle ( const AValue : HWND ):
+    FWindowHandle := AValue
+    if HandleAllocated then:
+        SetMenu ( FWindowHandle , Handle )
+        BidiModeChanged
+    else:
+        SetMenu ( FWindowHandle , 0 )
 
 {------------------------------------------------------------------------------
   Method: TMainMenu.ItemChanged
@@ -30,40 +26,30 @@ end;
 
   Called whenever
  ------------------------------------------------------------------------------}
-procedure TMainMenu.ItemChanged;
-begin
-  MenuChanged(nil, nil, False);
-end;
+procedure TMainMenu . ItemChanged:
+    MenuChanged ( nil , nil , False )
 
-class procedure TMainMenu.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterMainMenu;
-  RegisterPropertyToSkip(TMainMenu, 'AutoMerge', 'VCL compatibility property', '');
-end;
+class procedure TMainMenu . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterMainMenu
+    RegisterPropertyToSkip ( TMainMenu , 'AutoMerge' , 'VCL compatibility property' , '' )
 
-procedure TMainMenu.MenuChanged(Sender: TObject; Source: TMenuItem; Rebuild: Boolean);
-begin
-  // pass CM_MENUCANGED to the form which own the menu
-  if WindowHandle <> 0 then
-    SendMessage(WindowHandle, CM_MENUCHANGED, 0, 0);
-  Self.FPONotifyObservers(Sender, ooChange, nil);
-  inherited MenuChanged(Sender, Source, Rebuild);
-end;
+procedure TMainMenu . MenuChanged ( Sender : TObject ; Source : TMenuItem ; Rebuild : Boolean ):
+    // pass CM_MENUCANGED to the form which own the menu
+    if WindowHandle <> 0 then:
+        SendMessage ( WindowHandle , CM_MENUCHANGED , 0 , 0 )
+    Self . FPONotifyObservers ( Sender , ooChange , nil )
+    inherited MenuChanged ( Sender , Source , Rebuild )
 
-procedure TMainMenu.Merge(Menu: TMainMenu);
-begin
-  if Assigned(Menu) then
-    Items.MergeWith(Menu.Items)
-  else
-    Items.MergeWith(nil);
-end;
+procedure TMainMenu . Merge ( Menu : TMainMenu ):
+    if Assigned ( Menu ) then:
+        Items . MergeWith ( Menu . Items )
+    else:
+        Items . MergeWith ( nil )
 
-procedure TMainMenu.Unmerge(Menu: TMainMenu);
-begin
-  if Assigned(Menu) and (Items.Merged = Menu.Items) then
-    Items.MergeWith(nil);
-end;
+procedure TMainMenu . Unmerge ( Menu : TMainMenu ):
+    if Assigned ( Menu ) and ( Items . Merged = Menu . Items ) then:
+        Items . MergeWith ( nil )
 
 {------------------------------------------------------------------------------
   Method: TMainMenu.Create
@@ -72,17 +58,12 @@ end;
 
   Constructor for the class.
  ------------------------------------------------------------------------------}
-constructor TMainMenu.Create(AOwner : TComponent);
-begin
-  FCompStyle := csMainMenu;
-  FWindowHandle := 0;
-  inherited Create(AOwner);
-end;
+constructor TMainMenu . Create ( AOwner : TComponent ):
+    FCompStyle := csMainMenu
+    FWindowHandle := 0
+    inherited Create ( AOwner )
 
-function TMainMenu.GetHeight: Integer;
-begin
-  Result := GetSystemMetrics(SM_CYMENU);
-end;
+function TMainMenu . GetHeight : Integer:
+    Result := GetSystemMetrics ( SM_CYMENU )
 
 // included by menus.pp
-

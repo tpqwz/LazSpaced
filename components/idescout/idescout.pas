@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit idescout;
+unit idescout
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  RegIDEScout, frmscout, IDEScoutOptions, IDEScoutStrConsts, LazarusPackageIntf;
+uses RegIDEScout , frmscout , IDEScoutOptions , IDEScoutStrConsts , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('RegIDEScout', @RegIDEScout.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RegIDEScout' , @ RegIDEScout . Register )
 
 initialization
-  RegisterPackage('idescout', @Register);
+RegisterPackage ( 'idescout' , @ Register )
 end.

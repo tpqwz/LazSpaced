@@ -23,35 +23,33 @@
     ipro browser component to show local html files
 }
 
-unit HtmlHelp2Unit1;
+unit HtmlHelp2Unit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs,
-  LazHelpHTML, StdCtrls, Buttons, HelpIntfs, HtmlHelp2Viewer;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , LazHelpHTML , StdCtrls , Buttons , HelpIntfs , HtmlHelp2Viewer
 
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    HelpButton: TButton;
-    Edit1: TEdit;
-    Edit2: TEdit;
-    HTMLHelpDatabase1: THTMLHelpDatabase;
-    procedure FormCreate(Sender: TObject);
-    procedure HelpButtonClick(Sender: TObject);
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end;
+    TForm1 = class ( TForm ):
+        HelpButton : TButton
+        Edit1 : TEdit
+        Edit2 : TEdit
+        HTMLHelpDatabase1 : THTMLHelpDatabase
+        procedure FormCreate ( Sender : TObject )
+        procedure HelpButtonClick ( Sender : TObject )
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  Form1: TForm1; 
+    Form1 : TForm1
 
 implementation
 
@@ -59,17 +57,14 @@ implementation
 
 { TForm1 }
 
-procedure TForm1.HelpButtonClick(Sender: TObject);
-begin
-  // This demonstrates how to show a help item manually:
-  ShowHelpOrErrorForKeyword('','HTML/index.html');  // HTML is case sensitive
-end;
+procedure TForm1 . HelpButtonClick ( Sender : TObject ):
+    // This demonstrates how to show a help item manually:
+    ShowHelpOrErrorForKeyword ( '' , 'HTML/index.html' )
+    // HTML is case sensitive
 
-procedure TForm1.FormCreate(Sender: TObject);
-begin
-  HtmlHelp2Viewer.RegisterHelpViewer;  // This registers the help viewer
-                                       // using the iPro viewer
-end;
+procedure TForm1 . FormCreate ( Sender : TObject ):
+    HtmlHelp2Viewer . RegisterHelpViewer
+    // This registers the help viewer
+    // using the iPro viewer
 
 end.
-

@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit CopyFormAsPascalDemoPkg;
+unit CopyFormAsPascalDemoPkg
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  CopyAsPasDemoUnit1, LazarusPackageIntf;
+uses CopyAsPasDemoUnit1 , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('CopyAsPasDemoUnit1', @CopyAsPasDemoUnit1.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'CopyAsPasDemoUnit1' , @ CopyAsPasDemoUnit1 . Register )
 
 initialization
-  RegisterPackage('CopyFormAsPascalDemoPkg', @Register);
+RegisterPackage ( 'CopyFormAsPascalDemoPkg' , @ Register )
 end.

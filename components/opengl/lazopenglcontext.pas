@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit LazOpenGLContext;
+unit LazOpenGLContext
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  OpenGLContext, LazarusPackageIntf;
+uses OpenGLContext , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('OpenGLContext', @OpenGLContext.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'OpenGLContext' , @ OpenGLContext . Register )
 
 initialization
-  RegisterPackage('LazOpenGLContext', @Register);
+RegisterPackage ( 'LazOpenGLContext' , @ Register )
 end.

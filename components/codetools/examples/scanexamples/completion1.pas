@@ -22,31 +22,31 @@
   
   This is an example unit to demonstrate some features of the code completion.
 }
-unit Completion1;
+unit Completion1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
+uses Classes , SysUtils
 
 implementation
 
-procedure DoSomething;
-begin
-  // put the cursor at the beginning of this comment and code completion will
-  // add DoSomething to the interface
-  
-  Str:='Path'+PathDelim; // put the cursor on 'Str' and code completion will
-            // insert a local variable 'var Str: String' in front of the 'begin'
+procedure DoSomething:
+    // put the cursor at the beginning of this comment and code completion will
+    // add DoSomething to the interface
 
-  NewProcedure(12345,LineEnding,PathDelim); // put the cursor on 'NewProcedure'
-                             // and code completion will create a new procedure
+    Str := 'Path' + PathDelim
+    // put the cursor on 'Str' and code completion will
+    // insert a local variable 'var Str: String' in front of the 'begin'
 
-  TimeToStr(aTime); // put cursor on 'aTime' and code completion will insert
-     // insert a local variable 'var aTime: TDateTime' in front of the 'begin'
-end;
+    NewProcedure ( 12345 , LineEnding , PathDelim )
+    // put the cursor on 'NewProcedure'
+    // and code completion will create a new procedure
+
+    TimeToStr ( aTime )
+    // put cursor on 'aTime' and code completion will insert
+    // insert a local variable 'var aTime: TDateTime' in front of the 'begin'
 
 end.
-

@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit TAChartAggPas;
+unit TAChartAggPas
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  TADrawerAggPas, TAGUIConnectorAggPas, LazarusPackageIntf;
+uses TADrawerAggPas , TAGUIConnectorAggPas , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('TAGUIConnectorAggPas', @TAGUIConnectorAggPas.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'TAGUIConnectorAggPas' , @ TAGUIConnectorAggPas . Register )
 
 initialization
-  RegisterPackage('TAChartAggPas', @Register);
+RegisterPackage ( 'TAChartAggPas' , @ Register )
 end.

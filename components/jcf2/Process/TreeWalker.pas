@@ -1,4 +1,4 @@
-unit TreeWalker;
+unit TreeWalker
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -44,120 +44,100 @@ interface
   The first being generating the parse tree
 }
 
-uses
-  SysUtils,
-  ParseTreeNode, BaseVisitor;
+uses SysUtils , ParseTreeNode , BaseVisitor
 
 type
-  TTreeWalker = class(TObject)
-  private
-    { flags about the current visitor's needs
+    TTreeWalker = class ( TObject ):
+        private
+        { flags about the current visitor's needs
       Almost all visitors use the infix walk of leaf nodes
       Few look at the interior nodes }
 
-    { does it do the prefix walk of interior nodes? }
-    fbHasPreVisit: Boolean;
-    { does it do the postfix walk of interior nodes? }
-    fbHasPostVisit: Boolean;
+        { does it do the prefix walk of interior nodes? }
+        fbHasPreVisit : Boolean
+        { does it do the postfix walk of interior nodes? }
+        fbHasPostVisit : Boolean
 
-    { does it visit the leaves - almost all do }
-    fbHasSourceTokenVisit: Boolean;
+        { does it visit the leaves - almost all do }
+        fbHasSourceTokenVisit : Boolean
 
-    { flag set true when a a visitor request that the current item be deleted,
+        { flag set true when a a visitor request that the current item be deleted,
       and the index is thereafter wrong }
-    fbRecalcIndex: Boolean;
+        fbRecalcIndex : Boolean
 
-    fcVisitor: TBaseTreeNodeVisitor;
+        fcVisitor : TBaseTreeNodeVisitor
 
-    procedure InitialiseFlags;
-    procedure VisitTree(const pcNode: TParseTreeNode);
+        procedure InitialiseFlags
+        procedure VisitTree ( const pcNode : TParseTreeNode )
 
-  public
-    procedure Visit(const pcRoot: TParseTreeNode; const pcVisitor: TBaseTreeNodeVisitor);
-  end;
+        public
+        procedure Visit ( const pcRoot : TParseTreeNode ; const pcVisitor : TBaseTreeNodeVisitor )
 
 implementation
 
-uses
-  jcfbaseConsts;
+uses jcfbaseConsts
 
-procedure TTreeWalker.InitialiseFlags;
-begin
-  { read these once only for speed  }
+procedure TTreeWalker . InitialiseFlags:
+    { read these once only for speed  }
 
-  fbHasPreVisit := fcVisitor.HasPreVisit;
-  fbHasPostVisit := fcVisitor.HasPostVisit;
-  fbHasSourceTokenVisit := fcVisitor.HasSourceTokenVisit;
-end;
+    fbHasPreVisit := fcVisitor . HasPreVisit
+    fbHasPostVisit := fcVisitor . HasPostVisit
+    fbHasSourceTokenVisit := fcVisitor . HasSourceTokenVisit
 
-procedure TTreeWalker.VisitTree(const pcNode: TParseTreeNode);
-const
-  { if a node has more than this number of direct children, then something is very wrong
+procedure TTreeWalker . VisitTree ( const pcNode : TParseTreeNode ):
+    const
+        { if a node has more than this number of direct children, then something is very wrong
    can have lots in some "header" units that just list a lot of consts
    AFS 8 Oct 2006 upped it for Sourceforge bug 1558885 }
-  MAX_NODE_CHILDREN = 4194304;
-var
-  liLoop: Integer;
-  lcChildNode: TParseTreeNode;
-  liNewIndex: Integer;
-begin
-  if pcNode.IsLeaf then
-  begin
-    if fbHasSourceTokenVisit then
-      fbRecalcIndex := fcVisitor.VisitSourceToken(pcNode);
-  end
-  else
-  begin
-    { not leaf - visit children }
-    if fbHasPreVisit then
-      fcVisitor.PreVisitParseTreeNode(pcNode);
+        MAX_NODE_CHILDREN = 4194304
+    var
+        liLoop : Integer
+        lcChildNode : TParseTreeNode
+        liNewIndex : Integer
+    if pcNode . IsLeaf then:
+        if fbHasSourceTokenVisit then:
+            fbRecalcIndex := fcVisitor . VisitSourceToken ( pcNode )
+    else:
+        { not leaf - visit children }
+        if fbHasPreVisit then:
+            fcVisitor . PreVisitParseTreeNode ( pcNode )
 
-    if pcNode.ChildNodeCount > MAX_NODE_CHILDREN then
-    begin
-      // some parse or insert process has gone bezerk
-      raise Exception.Create(Format(lisMsgTooManyChildNodes, [pcNode.ChildNodeCount]));
-    end;
+        if pcNode . ChildNodeCount > MAX_NODE_CHILDREN then:
+            // some parse or insert process has gone bezerk
+            raise Exception . Create ( Format ( lisMsgTooManyChildNodes , [ pcNode . ChildNodeCount ] ) )
 
-    liLoop := 0;
-    while liLoop < pcNode.ChildNodeCount do
-    begin
-      lcChildNode := pcNode.ChildNodes[liLoop];
-      VisitTree(lcChildNode);
+        liLoop := 0
+        while liLoop < pcNode . ChildNodeCount do:
+            lcChildNode := pcNode . ChildNodes [ liLoop ]
+            VisitTree ( lcChildNode )
 
-      { fbRecalcIndex flag is for speed
+            { fbRecalcIndex flag is for speed
         need to deal with shifting indexes when an item is moved or deleted
         but only then. The rest of the time it just slows us down }
-      if fbRecalcIndex then
-      begin
-        { has this node been moved or removed?
+            if fbRecalcIndex then:
+                { has this node been moved or removed?
         if so, don't increment counter, as the next item will now be in this slot }
-        liNewIndex := pcNode.IndexOfChild(lcChildNode);
-        fbRecalcIndex := False;
+                liNewIndex := pcNode . IndexOfChild ( lcChildNode )
+                fbRecalcIndex := False
 
-        if liNewIndex >= 0 then
-          // proceed to next one
-          liLoop := liNewIndex + 1;
-          { else case is that liNewIndex is -1 as the current item has been deleted.
+                if liNewIndex >= 0 then:
+                    // proceed to next one
+                    liLoop := liNewIndex + 1
+                { else case is that liNewIndex is -1 as the current item has been deleted.
             Stay at same index as the next item will now be in this slot }
-      end
-      else
-        inc(liLoop);
-    end;
+            else:
+                inc ( liLoop )
 
-    if fbHasPostVisit then
-      fcVisitor.PostVisitParseTreeNode(pcNode);
-  end;
-end;
+        if fbHasPostVisit then:
+            fcVisitor . PostVisitParseTreeNode ( pcNode )
 
-procedure TTreeWalker.Visit(const pcRoot: TParseTreeNode; const pcVisitor: TBaseTreeNodeVisitor);
-begin
-  Assert(pcRoot <> nil);
-  Assert(pcVisitor <> nil);
-  fcVisitor := pcVisitor;
+procedure TTreeWalker . Visit ( const pcRoot : TParseTreeNode ; const pcVisitor : TBaseTreeNodeVisitor ):
+    Assert ( pcRoot <> nil )
+    Assert ( pcVisitor <> nil )
+    fcVisitor := pcVisitor
 
-  InitialiseFlags;
+    InitialiseFlags
 
-  VisitTree(pcRoot);
-end;
+    VisitTree ( pcRoot )
 
 end.

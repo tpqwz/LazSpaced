@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit SetReplace;
+unit SetReplace
 
 { settings for finding and replacing text
   AFS 17 Jan 2K
@@ -33,143 +33,114 @@ unit SetReplace;
 
 interface
 
-uses
-  Classes, SysUtils,
-  { local }
-  JcfSetBase, SettingsStream;
+{ local }
+uses Classes , SysUtils , JcfSetBase , SettingsStream
 
 type
 
-  TSetReplace = class(TSetBase)
-  private
-    fbEnabled: boolean;
-    fcWords: TStringList;
+    TSetReplace = class ( TSetBase ):
+        private
+        fbEnabled : boolean
+        fcWords : TStringList
 
-    fcLeftWords, fcRightWords: TStringList;
+        fcLeftWords , fcRightWords : TStringList
 
-    procedure SplitWord(const ps: string; out psOut1, psOut2: string);
+        procedure SplitWord ( const ps : string ; out psOut1 , psOut2 : string )
 
-  protected
-  public
-    constructor Create;
-    destructor Destroy; override;
+        protected
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure WriteToStream ( const pcOut : TSettingsOutput ); override;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); override;
+        function Replace ( const psWord : string ) : string
+        function HasWord ( const psWord : string ) : boolean
+        procedure SplitWords
 
-    procedure WriteToStream(const pcOut: TSettingsOutput); override;
-    procedure ReadFromStream(const pcStream: TSettingsInput); override;
-
-    function Replace(const psWord: string): string;
-    function HasWord(const psWord: string): boolean;
-    procedure SplitWords;
-
-    property Enabled: boolean Read fbEnabled Write fbEnabled;
-    property Words: TStringList Read fcWords;
-
-  end;
+        property Enabled : boolean Read fbEnabled Write fbEnabled
+        property Words : TStringList Read fcWords
 
 implementation
 
-uses
-  { locals }
-  JcfStringUtils;
+{ locals }
+uses JcfStringUtils
 
 const
-  REG_ENABLED = 'Enabled';
-  REG_WORDS   = 'Words';
+    REG_ENABLED = 'Enabled'
+    REG_WORDS = 'Words'
 
-  { TSetReplace }
+    { TSetReplace }
 
-constructor TSetReplace.Create;
-begin
-  inherited;
-  SetSection('Replace');
-  fcWords := TStringList.Create;
+constructor TSetReplace . Create:
+    inherited
+    SetSection ( 'Replace' )
+    fcWords := TStringList . Create
 
-  fcLeftWords := TStringList.Create;        // Will compare with CompareText.
-  fcLeftWords.UseLocale := False;
-  fcRightWords := TStringList.Create;
-  fcRightWords.UseLocale := False;
-end;
+    fcLeftWords := TStringList . Create
+    // Will compare with CompareText.
+    fcLeftWords . UseLocale := False
+    fcRightWords := TStringList . Create
+    fcRightWords . UseLocale := False
 
-destructor TSetReplace.Destroy;
-begin
-  FreeAndNil(fcWords);
-  FreeAndNil(fcLeftWords);
-  FreeAndNil(fcRightWords);
-  inherited;
-end;
+destructor TSetReplace . Destroy:
+    FreeAndNil ( fcWords )
+    FreeAndNil ( fcLeftWords )
+    FreeAndNil ( fcRightWords )
+    inherited
 
+procedure TSetReplace . ReadFromStream ( const pcStream : TSettingsInput ):
+    Assert ( pcStream <> nil )
 
-procedure TSetReplace.ReadFromStream(const pcStream: TSettingsInput);
-begin
-  Assert(pcStream <> nil);
+    fbEnabled := pcStream . Read ( REG_ENABLED , False )
+    pcStream . Read ( REG_WORDS , fcWords )
 
-  fbEnabled := pcStream.Read(REG_ENABLED, False);
-  pcStream.Read(REG_WORDS, fcWords);
+    SplitWords
 
-  SplitWords;
-end;
+procedure TSetReplace . WriteToStream ( const pcOut : TSettingsOutput ):
+    Assert ( pcOut <> nil )
 
-procedure TSetReplace.WriteToStream(const pcOut: TSettingsOutput);
-begin
-  Assert(pcOut <> nil);
+    pcOut . Write ( REG_ENABLED , fbEnabled )
+    pcOut . Write ( REG_WORDS , fcWords )
 
-  pcOut.Write(REG_ENABLED, fbEnabled);
-  pcOut.Write(REG_WORDS, fcWords);
-end;
+procedure TSetReplace . SplitWord ( const ps : string ; out psOut1 , psOut2 : string ):
+    var
+        liPos : integer
+    psOut1 := ''
+    psOut2 := ''
 
-procedure TSetReplace.SplitWord(const ps: string; out psOut1, psOut2: string);
-var
-  liPos: integer;
-begin
-  psOut1 := '';
-  psOut2 := '';
-
-  liPos := Pos(';', ps);
-  if liPos > 0 then
-  begin
-    psOut1 := Trim(StrLeft(ps, liPos - 1));
-    psOut2 := Trim(StrRestOf(ps, liPos + 1));
-  end;
-end;
+    liPos := Pos ( ';' , ps )
+    if liPos > 0 then:
+        psOut1 := Trim ( StrLeft ( ps , liPos - 1 ) )
+        psOut2 := Trim ( StrRestOf ( ps , liPos + 1 ) )
 
 { split the input into left & right words - the find & replace parts }
-procedure TSetReplace.SplitWords;
-var
-  liLoop:   integer;
-  ls1, ls2: string;
-begin
-  fcLeftWords.Clear;
-  fcRightWords.Clear;
+procedure TSetReplace . SplitWords:
+    var
+        liLoop : integer
+        ls1 , ls2 : string
+    fcLeftWords . Clear
+    fcRightWords . Clear
 
-  for liLoop := 0 to fcWords.Count - 1 do
-  begin
-    SplitWord(fcWords.Strings[liLoop], ls1, ls2);
-    if (ls1 <> '') and (ls2 <> '') then
-    begin
-      fcLeftWords.Add(ls1);
-      fcRightWords.Add(ls2);
-    end;
-  end;
-end;
+    for liLoop := 0 to fcWords . Count - 1 do:
+        SplitWord ( fcWords . Strings [ liLoop ] , ls1 , ls2 )
+        if ( ls1 <> '' ) and ( ls2 <> '' ) then:
+            fcLeftWords . Add ( ls1 )
+            fcRightWords . Add ( ls2 )
 
-function TSetReplace.Replace(const psWord: string): string;
-var
-  liIndex: integer;
-begin
-  Result := psWord;
+function TSetReplace . Replace ( const psWord : string ) : string:
+    var
+        liIndex : integer
+    Result := psWord
 
-  if fcLeftWords.Count = 0 then
-    exit;
+    if fcLeftWords . Count = 0 then:
+        exit
 
-  { replace left with right - it is case-insensitive }
-  liIndex := fcLeftWords.IndexOf(psWord);
-  if liIndex >= 0 then
-    Result := fcRightWords[liIndex];
-end;
+    { replace left with right - it is case-insensitive }
+    liIndex := fcLeftWords . IndexOf ( psWord )
+    if liIndex >= 0 then:
+        Result := fcRightWords [ liIndex ]
 
-function TSetReplace.HasWord(const psWord: string): boolean;
-begin
-  Result := (fcLeftWords.IndexOf(psWord) > -1);
-end;
+function TSetReplace . HasWord ( const psWord : string ) : boolean:
+    Result := ( fcLeftWords . IndexOf ( psWord ) > - 1 )
 
 end.

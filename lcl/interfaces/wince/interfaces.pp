@@ -16,24 +16,23 @@
  *****************************************************************************
 }
 
-unit Interfaces;
+unit Interfaces
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
-interface 
+interface
 
-uses
-  InterfaceBase;
+uses InterfaceBase
 
 implementation
 
-uses
-  Windows,WinCEInt, Forms;
+uses Windows , WinCEInt , Forms
 
 initialization
-  CreateWidgetset(TWinCEWidgetSet);
+CreateWidgetset ( TWinCEWidgetSet )
 
 finalization
-  FreeWidgetSet;
+FreeWidgetSet
 
 end.

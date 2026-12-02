@@ -14,237 +14,194 @@
   for details about the license.
  *****************************************************************************
 }
-unit FpGuiWSExtCtrls;
+unit FpGuiWSExtCtrls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // Bindings
-  fpguiwsprivate,
-  // LCL
-  Classes,
-  ExtCtrls, Controls, LCLType,
-  // Widgetset
-  WSExtCtrls, WSLCLClasses;
+// Bindings
+// LCL
+// Widgetset
+uses fpguiwsprivate , Classes , ExtCtrls , Controls , LCLType , WSExtCtrls , WSLCLClasses
 
 type
 
-  { TFpGuiWSPage }
+    { TFpGuiWSPage }
 
-  TFpGuiWSPage = class(TWSPage)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSPage = class ( TWSPage ):
+        private
+        protected
+        public
 
-  { TFpGuiWSNotebook }
+    { TFpGuiWSNotebook }
 
-  TFpGuiWSNotebook = class(TWSNotebook)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSNotebook = class ( TWSNotebook ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomShape }
+    { TFpGuiWSCustomShape }
 
-  TFpGuiWSCustomShape = class(TWSCustomShape)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomShape = class ( TWSCustomShape ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomSplitter }
+    { TFpGuiWSCustomSplitter }
 
-  TFpGuiWSCustomSplitter = class(TWSCustomSplitter)
-  private
-  protected
-  public
-  published
-    class function CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-  end;
+    TFpGuiWSCustomSplitter = class ( TWSCustomSplitter ):
+        private
+        protected
+        public
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
 
-  { TFpGuiWSSplitter }
+    { TFpGuiWSSplitter }
 
-  TFpGuiWSSplitter = class(TWSSplitter)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSSplitter = class ( TWSSplitter ):
+        private
+        protected
+        public
 
-  { TFpGuiWSPaintBox }
+    { TFpGuiWSPaintBox }
 
-  TFpGuiWSPaintBox = class(TWSPaintBox)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSPaintBox = class ( TWSPaintBox ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomImage }
+    { TFpGuiWSCustomImage }
 
-  TFpGuiWSCustomImage = class(TWSCustomImage)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomImage = class ( TWSCustomImage ):
+        private
+        protected
+        public
 
-  { TFpGuiWSImage }
+    { TFpGuiWSImage }
 
-  TFpGuiWSImage = class(TWSImage)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSImage = class ( TWSImage ):
+        private
+        protected
+        public
 
-  { TFpGuiWSBevel }
+    { TFpGuiWSBevel }
 
-  TFpGuiWSBevel = class(TWSBevel)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSBevel = class ( TWSBevel ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomRadioGroup }
+    { TFpGuiWSCustomRadioGroup }
 
-  TFpGuiWSCustomRadioGroup = class(TWSCustomRadioGroup)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomRadioGroup = class ( TWSCustomRadioGroup ):
+        private
+        protected
+        public
 
-  { TFpGuiWSRadioGroup }
+    { TFpGuiWSRadioGroup }
 
-  TFpGuiWSRadioGroup = class(TWSRadioGroup)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSRadioGroup = class ( TWSRadioGroup ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomCheckGroup }
+    { TFpGuiWSCustomCheckGroup }
 
-  TFpGuiWSCustomCheckGroup = class(TWSCustomCheckGroup)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomCheckGroup = class ( TWSCustomCheckGroup ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCheckGroup }
+    { TFpGuiWSCheckGroup }
 
-  TFpGuiWSCheckGroup = class(TWSCheckGroup)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCheckGroup = class ( TWSCheckGroup ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomLabeledEdit }
+    { TFpGuiWSCustomLabeledEdit }
 
-  TFpGuiWSCustomLabeledEdit = class(TWSCustomLabeledEdit)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomLabeledEdit = class ( TWSCustomLabeledEdit ):
+        private
+        protected
+        public
 
-  { TFpGuiWSLabeledEdit }
+    { TFpGuiWSLabeledEdit }
 
-  TFpGuiWSLabeledEdit = class(TWSLabeledEdit)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSLabeledEdit = class ( TWSLabeledEdit ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomPanel }
+    { TFpGuiWSCustomPanel }
 
-  TFpGuiWSCustomPanel = class(TWSCustomPanel)
-  private
-  protected
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): HWND; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-  end;
+    TFpGuiWSCustomPanel = class ( TWSCustomPanel ):
+        private
+        protected
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
 
-  { TFpGuiWSPanel }
+    { TFpGuiWSPanel }
 
-  TFpGuiWSPanel = class(TWSPanel)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSPanel = class ( TWSPanel ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomTrayIcon }
+    { TFpGuiWSCustomTrayIcon }
 
-  TFpGuiWSCustomTrayIcon = class(TWSCustomTrayIcon)
-  published
-    class function Hide(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class function Show(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class procedure InternalUpdate(const ATrayIcon: TCustomTrayIcon); override;
-    class function ShowBalloonHint(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class function GetPosition(const ATrayIcon: TCustomTrayIcon): TPoint; override;
-  end;
+    TFpGuiWSCustomTrayIcon = class ( TWSCustomTrayIcon ):
+        published
+        class function Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class function Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class procedure InternalUpdate ( const ATrayIcon : TCustomTrayIcon ); override;
+        class function ShowBalloonHint ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class function GetPosition ( const ATrayIcon : TCustomTrayIcon ) : TPoint; override;
 
 implementation
 
-uses
-  fpg_panel;
+uses fpg_panel
 
 { TFpGuiWSCustomSplitter }
 
-class function TFpGuiWSCustomSplitter.CreateHandle(
-  const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TFPGUIPrivateSplitter.Create(AWinControl, AParams));
-end;
+class function TFpGuiWSCustomSplitter . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TFPGUIPrivateSplitter . Create ( AWinControl , AParams ) )
 
-class procedure TFpGuiWSCustomSplitter.DestroyHandle(
-  const AWinControl: TWinControl);
-begin
-  inherited DestroyHandle(AWinControl);
-end;
+class procedure TFpGuiWSCustomSplitter . DestroyHandle ( const AWinControl : TWinControl ):
+    inherited DestroyHandle ( AWinControl )
 
 { TFpGuiWSCustomTrayIcon }
 
-class function TFpGuiWSCustomTrayIcon.Hide(const ATrayIcon: TCustomTrayIcon): Boolean;
-begin
-  Result:=inherited Hide(ATrayIcon);
-end;
+class function TFpGuiWSCustomTrayIcon . Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    Result := inherited Hide ( ATrayIcon )
 
-class function TFpGuiWSCustomTrayIcon.Show(const ATrayIcon: TCustomTrayIcon): Boolean;
-begin
-  Result:=inherited Show(ATrayIcon);
-end;
+class function TFpGuiWSCustomTrayIcon . Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    Result := inherited Show ( ATrayIcon )
 
-class procedure TFpGuiWSCustomTrayIcon.InternalUpdate(
-  const ATrayIcon: TCustomTrayIcon);
-begin
-  inherited InternalUpdate(ATrayIcon);
-end;
+class procedure TFpGuiWSCustomTrayIcon . InternalUpdate ( const ATrayIcon : TCustomTrayIcon ):
+    inherited InternalUpdate ( ATrayIcon )
 
-class function TFpGuiWSCustomTrayIcon.ShowBalloonHint(
-  const ATrayIcon: TCustomTrayIcon): Boolean;
-begin
-  Result:=inherited ShowBalloonHint(ATrayIcon);
-end;
+class function TFpGuiWSCustomTrayIcon . ShowBalloonHint ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    Result := inherited ShowBalloonHint ( ATrayIcon )
 
-class function TFpGuiWSCustomTrayIcon.GetPosition(
-  const ATrayIcon: TCustomTrayIcon): TPoint;
-begin
-  Result:=inherited GetPosition(ATrayIcon);
-end;
+class function TFpGuiWSCustomTrayIcon . GetPosition ( const ATrayIcon : TCustomTrayIcon ) : TPoint:
+    Result := inherited GetPosition ( ATrayIcon )
 
 { TFpGuiWSCustomPanel }
 
-class function TFpGuiWSCustomPanel.CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): HWND;
-var
-  lPanel: TfpgPanel;
-begin
-  Result := TLCLHandle(TFPGUIPrivateCustomPanel.Create(AWinControl, AParams));
+class function TFpGuiWSCustomPanel . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND:
+    var
+        lPanel : TfpgPanel
+    Result := TLCLHandle ( TFPGUIPrivateCustomPanel . Create ( AWinControl , AParams ) )
 
-  lPanel := TFPGUIPrivateCustomPanel(Result).Panel;
-  lPanel.Style := bsFlat;
+    lPanel := TFPGUIPrivateCustomPanel ( Result ) . Panel
+    lPanel . Style := bsFlat
 
-  (*
+    (*
   case TCustomPanel(AWinControl).BevelOuter of
     bvLowered:  begin
       lPanel.Style := bsLowered;
@@ -256,12 +213,9 @@ begin
     bvSpace:    lPanel.Style := bsFlat;
   end;
   *)
-end;
 
-class procedure TFpGuiWSCustomPanel.DestroyHandle(const AWinControl: TWinControl);
-begin
-  TFPGUIPrivateCustomPanel(AWinControl.Handle).Free;
-  AWinControl.Handle := 0;
-end;
+class procedure TFpGuiWSCustomPanel . DestroyHandle ( const AWinControl : TWinControl ):
+    TFPGUIPrivateCustomPanel ( AWinControl . Handle ) . Free
+    AWinControl . Handle := 0
 
 end.

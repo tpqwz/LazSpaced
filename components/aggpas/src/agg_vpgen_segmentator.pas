@@ -23,183 +23,133 @@
 // 25.01.2006-Milano: Unit port establishment
 //
 { agg_vpgen_segmentator.pas }
-unit
- agg_vpgen_segmentator ;
+unit agg_vpgen_segmentator
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_vertex_source ;
+uses agg_basics , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- vpgen_segmentator_ptr = ^vpgen_segmentator;
- vpgen_segmentator = object(vertex_source )
-   m_approximation_scale ,
+    vpgen_segmentator_ptr = ^ vpgen_segmentator
+    vpgen_segmentator = object ( vertex_source ):
+        m_approximation_scale , m_x1 , m_y1 , m_dx , m_dy , m_dl , m_ddl : double
+        m_cmd : unsigned
 
-   m_x1  ,
-   m_y1  ,
-   m_dx  ,
-   m_dy  ,
-   m_dl  ,
-   m_ddl : double;
-   m_cmd : unsigned;
+        constructor Construct
 
-   constructor Construct;
+        procedure approximation_scale_ ( s : double )
+        function _approximation_scale : double
 
-   procedure approximation_scale_(s : double );
-   function  _approximation_scale : double;
+        function _auto_close : boolean
+        function _auto_unclose : boolean
 
-   function  _auto_close : boolean;
-   function  _auto_unclose : boolean;
+        procedure reset
+        procedure move_to ( x , y : double )
+        procedure line_to ( x , y : double )
 
-   procedure reset;
-   procedure move_to(x ,y : double );
-   procedure line_to(x ,y : double );
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+    { GLOBAL PROCEDURES }
 
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor vpgen_segmentator.Construct;
-begin
- m_approximation_scale:=1.0;
+constructor vpgen_segmentator . Construct:
+    m_approximation_scale := 1.0
 
- m_x1 :=0;
- m_y1 :=0;
- m_dx :=0;
- m_dy :=0;
- m_dl :=0;
- m_ddl:=0;
- m_cmd:=0;
-
-end;
+    m_x1 := 0
+    m_y1 := 0
+    m_dx := 0
+    m_dy := 0
+    m_dl := 0
+    m_ddl := 0
+    m_cmd := 0
 
 { APPROXIMATION_SCALE_ }
-procedure vpgen_segmentator.approximation_scale_;
-begin
- m_approximation_scale:=s;
-
-end;
+procedure vpgen_segmentator . approximation_scale_:
+    m_approximation_scale := s
 
 { _APPROXIMATION_SCALE }
-function vpgen_segmentator._approximation_scale;
-begin
- result:=m_approximation_scale;
-
-end;
+function vpgen_segmentator . _approximation_scale:
+    result := m_approximation_scale
 
 { _AUTO_CLOSE }
-function vpgen_segmentator._auto_close;
-begin
- result:=false
-
-end;
+function vpgen_segmentator . _auto_close:
+    result := false
 
 { _AUTO_UNCLOSE }
-function vpgen_segmentator._auto_unclose;
-begin
- result:=false
-
-end;
+function vpgen_segmentator . _auto_unclose:
+    result := false
 
 { RESET }
-procedure vpgen_segmentator.reset;
-begin
- m_cmd:=path_cmd_stop;
-
-end;
+procedure vpgen_segmentator . reset:
+    m_cmd := path_cmd_stop
 
 { MOVE_TO }
-procedure vpgen_segmentator.move_to;
-begin
- m_x1 :=x;
- m_y1 :=y;
- m_dx :=0.0;
- m_dy :=0.0;
- m_dl :=2.0;
- m_ddl:=2.0;
- m_cmd:=path_cmd_move_to;
-
-end;
+procedure vpgen_segmentator . move_to:
+    m_x1 := x
+    m_y1 := y
+    m_dx := 0.0
+    m_dy := 0.0
+    m_dl := 2.0
+    m_ddl := 2.0
+    m_cmd := path_cmd_move_to
 
 { LINE_TO }
-procedure vpgen_segmentator.line_to;
-var
- len : double;
+procedure vpgen_segmentator . line_to:
+    var
+        len : double
 
-begin
- m_x1:=m_x1 + m_dx;
- m_y1:=m_y1 + m_dy;
- m_dx:=x - m_x1;
- m_dy:=y - m_y1;
+    m_x1 := m_x1 + m_dx
+    m_y1 := m_y1 + m_dy
+    m_dx := x - m_x1
+    m_dy := y - m_y1
 
- len:=Sqrt(m_dx * m_dx + m_dy * m_dy ) * m_approximation_scale;
+    len := Sqrt ( m_dx * m_dx + m_dy * m_dy ) * m_approximation_scale
 
- if len < 1e-30 then
-  len:=1e-30;
+    if len < 1e-30 then:
+        len := 1e-30
 
- m_ddl:=1.0 / len;
+    m_ddl := 1.0 / len
 
- if m_cmd = path_cmd_move_to then
-  m_dl:=0.0
- else
-  m_dl:=m_ddl;
+    if m_cmd = path_cmd_move_to then:
+        m_dl := 0.0
+    else:
+        m_dl := m_ddl
 
- if m_cmd = path_cmd_stop then
-  m_cmd:=path_cmd_line_to;
-
-end;
+    if m_cmd = path_cmd_stop then:
+        m_cmd := path_cmd_line_to
 
 { VERTEX }
-function vpgen_segmentator.vertex;
-var
- cmd : unsigned;
+function vpgen_segmentator . vertex:
+    var
+        cmd : unsigned
 
-begin
- if m_cmd = path_cmd_stop then
-  result:=path_cmd_stop
+    if m_cmd = path_cmd_stop then:
+        result := path_cmd_stop
+    else:
+        cmd := m_cmd
+        m_cmd := path_cmd_line_to
 
- else
-  begin
-   cmd  :=m_cmd;
-   m_cmd:=path_cmd_line_to;
+        if m_dl >= 1.0 - m_ddl then:
+            m_dl := 1.0
+            m_cmd := path_cmd_stop
 
-   if m_dl >= 1.0 - m_ddl then
-    begin
-     m_dl :=1.0;
-     m_cmd:=path_cmd_stop;
+            x ^ := m_x1 + m_dx
+            y ^ := m_y1 + m_dy
 
-     x^:=m_x1 + m_dx;
-     y^:=m_y1 + m_dy;
+            result := cmd
 
-     result:=cmd;
+        else:
+            x ^ := m_x1 + m_dx * m_dl
+            y ^ := m_y1 + m_dy * m_dl
 
-    end
-   else
-    begin
-     x^:=m_x1 + m_dx * m_dl;
-     y^:=m_y1 + m_dy * m_dl;
+            m_dl := m_dl + m_ddl
 
-     m_dl:=m_dl + m_ddl;
+            result := cmd
 
-     result:=cmd;
-
-    end;
-
-  end;
-
-end;
-
-END.
-
+end.

@@ -1,34 +1,32 @@
-unit Unit1;
+unit Unit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, TAGraph,
-  TASeries, TASources;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , TAGraph , TASeries , TASources
 
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    Chart1: TChart;
-    LabelsChartSource: TListChartSource;
-    RedBarSeries: TBarSeries;
-    BlueBarSeries: TBarSeries;
-    YellowBarSeries: TBarSeries;
-    RedChartSource: TRandomChartSource;
-    BlueChartSource: TRandomChartSource;
-    YellowChartSource: TRandomChartSource;
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end;
+    TForm1 = class ( TForm ):
+        Chart1 : TChart
+        LabelsChartSource : TListChartSource
+        RedBarSeries : TBarSeries
+        BlueBarSeries : TBarSeries
+        YellowBarSeries : TBarSeries
+        RedChartSource : TRandomChartSource
+        BlueChartSource : TRandomChartSource
+        YellowChartSource : TRandomChartSource
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  Form1: TForm1;
+    Form1 : TForm1
 
 implementation
 

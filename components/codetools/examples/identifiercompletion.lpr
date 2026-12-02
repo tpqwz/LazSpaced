@@ -23,73 +23,65 @@
   Abstract:
     Demonstrating, how to add invoke identifier completion.
 }
-program IdentifierCompletion;
+program IdentifierCompletion:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils,
-  // LazUtils
-  LazFileUtils,
-  // CodeTools
-  CodeCache, CodeToolManager;
+    // LazUtils
+    // CodeTools
+    uses SysUtils , LazFileUtils , CodeCache , CodeToolManager
 
-const
-  ConfigFilename = 'codetools.config';
-var
-  Filename: string;
-  Code: TCodeBuffer;
-  X: Integer;
-  Y: Integer;
-  Cnt: longint;
-  i: Integer;
-  Line: String;
-begin
-  if (ParamCount>=1) and (Paramcount<3) then begin
-    writeln('Usage:');
-    writeln('  ',ParamStr(0));
-    writeln('  ',ParamStr(0),' <filename> <X> <Y>');
-    exit;
-  end;
+    const
+        ConfigFilename = 'codetools.config'
+    var
+        Filename : string
+        Code : TCodeBuffer
+        X : Integer
+        Y : Integer
+        Cnt : longint
+        i : Integer
+        Line : String
+    if ( ParamCount >= 1 ) and ( Paramcount < 3 ) then:
+        writeln ( 'Usage:' )
+        writeln ( ' ' , ParamStr ( 0 ) )
+        writeln ( ' ' , ParamStr ( 0 ) , ' <filename> <X> <Y>' )
+        exit
 
-  CodeToolBoss.SimpleInit(ConfigFilename);
+    CodeToolBoss . SimpleInit ( ConfigFilename )
 
-  // optional: ProjectDir and TestPascalFile exists only to easily test some things.
-  Filename:=TrimFilename(SetDirSeparators(GetCurrentDir+'/scanexamples/identcomplexample.pas'));
-  X:=20;
-  Y:=11;
+    // optional: ProjectDir and TestPascalFile exists only to easily test some things.
+    Filename := TrimFilename ( SetDirSeparators ( GetCurrentDir + '/scanexamples/identcomplexample.pas' ) )
+    X := 20
+    Y := 11
 
-  if (ParamCount>=3) then begin
-    Filename:=ExpandFileName(ParamStr(1));
-    X:=StrToInt(ParamStr(2));
-    Y:=StrToInt(ParamStr(3));
-    writeln('File: ',Filename,' Line=',Y,' Column=',X);
-  end;
+    if ( ParamCount >= 3 ) then:
+        Filename := ExpandFileName ( ParamStr ( 1 ) )
+        X := StrToInt ( ParamStr ( 2 ) )
+        Y := StrToInt ( ParamStr ( 3 ) )
+        writeln ( 'File: ' , Filename , ' Line=' , Y , ' Column=' , X )
 
-  // load the file
-  Code:=CodeToolBoss.LoadFile(Filename,false,false);
-  if Code=nil then
-    raise Exception.Create('loading failed '+Filename);
+    // load the file
+    Code := CodeToolBoss . LoadFile ( Filename , false , false )
+    if Code = nil then:
+        raise Exception . Create ( 'loading failed ' + Filename )
 
-  //CodeToolBoss.Explore(Code,Tool,false,true);
-  //Tool.WriteDebugTreeReport;
+    //CodeToolBoss.Explore(Code,Tool,false,true);
+    //Tool.WriteDebugTreeReport;
 
-  // gather identifiers:
-  writeln('GatherIdentifiers ',Code.Filename,'(X=',X,',Y=',Y,')');
-  Line:=Code.GetLine(Y-1);
-  writeln('Line ',Y,': ',copy(Line,1,X-1),'|',copy(Line,X,length(Line)));
-  if CodeToolBoss.GatherIdentifiers(Code,X,Y) then
-  begin
-    writeln('Identifiers found: Count=',CodeToolBoss.IdentifierList.Count,' FilteredCount=',CodeToolBoss.IdentifierList.GetFilteredCount);
-    Cnt:=CodeToolBoss.IdentifierList.GetFilteredCount;
-    if Cnt>10 then Cnt:=10;
-    for i:=0 to Cnt-1 do
-      writeln(i,'/',CodeToolBoss.IdentifierList.GetFilteredCount,': ',CodeToolBoss.IdentifierList.FilteredItems[i].AsString);
-  end else begin
-    if CodeToolBoss.ErrorMessage<>'' then
-      writeln('Parse error: ',CodeToolBoss.ErrorMessage)
-    else
-      writeln('Error: no context');
-  end;
-end.
-
+    // gather identifiers:
+    writeln ( 'GatherIdentifiers ' , Code . Filename , '(X=' , X , ',Y=' , Y , ')' )
+    Line := Code . GetLine ( Y - 1 )
+    writeln ( 'Line ' , Y , ': ' , copy ( Line , 1 , X - 1 ) , '|' , copy ( Line , X , length ( Line ) ) )
+    if CodeToolBoss . GatherIdentifiers ( Code , X , Y ) then:
+        writeln ( 'Identifiers found: Count=' , CodeToolBoss . IdentifierList . Count , ' FilteredCount=' , CodeToolBoss . IdentifierList . GetFilteredCount )
+        Cnt := CodeToolBoss . IdentifierList . GetFilteredCount
+        if Cnt > 10 then:
+            Cnt := 10
+        for i := 0 to Cnt - 1 do:
+            writeln ( i , '/' , CodeToolBoss . IdentifierList . GetFilteredCount , ': ' , CodeToolBoss . IdentifierList . FilteredItems [ i ] . AsString )
+    else:
+        if CodeToolBoss . ErrorMessage <> '' then:
+            writeln ( 'Parse error: ' , CodeToolBoss . ErrorMessage )
+        else:
+            writeln ( 'Error: no context' )

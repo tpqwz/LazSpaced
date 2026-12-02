@@ -1,50 +1,40 @@
-unit PublishedMethods1;
+unit PublishedMethods1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, PublishedMethods2;
+uses Classes , SysUtils , PublishedMethods2
 
 type
-  TPoint = PublishedMethods2.Point;
-  TMyMethodWithTPoint = procedure (x: TPoint) of object;
+    TPoint = PublishedMethods2 . Point
+    TMyMethodWithTPoint = procedure ( x : TPoint ) of object
 
-function Point: TPoint; // <- it is not TypeDefinition of "Point"
+function Point : TPoint
+// <- it is not TypeDefinition of "Point"
 
 type
-  TMyMethodWithAnInteger = procedure (x:T) of object;
-  T = char;
-  TMyMethodWithAnChar = procedure (x:T) of object;
+    TMyMethodWithAnInteger = procedure ( x : T ) of object
+    T = char
+    TMyMethodWithAnChar = procedure ( x : T ) of object
 
-  { TMyClass }
-  {$M+}
-  TMyClass = class
-  published
-    procedure F(x: T);
-    procedure DoPoint(x: TPoint);
-  end;
-  {$M-}
+    { TMyClass }
+    {$M+}
+    TMyClass = class:
+        published
+        procedure F ( x : T )
+        procedure DoPoint ( x : TPoint )
+    {$M-}
 
 implementation
 
-function Point: TPoint;
-begin
-
-end;
+function Point : TPoint:
 
 { TMyClass }
 
-procedure TMyClass.F(x: T);
-begin
+procedure TMyClass . F ( x : T ):
 
-end;
-
-procedure TMyClass.DoPoint(x: TPoint);
-begin
-
-end;
+procedure TMyClass . DoPoint ( x : TPoint ):
 
 end.
-

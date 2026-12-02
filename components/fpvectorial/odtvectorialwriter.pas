@@ -46,371 +46,266 @@ http://odf-validator2.rhcloud.com/odf-validator2/
 
 AUTHORS: Felipe Monteiro de Carvalho
 }
-unit odtvectorialwriter;
+unit odtvectorialwriter
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  zipper, zstream, {NOTE: might require zipper from FPC 2.6.2+ }
-  fpimage, fpcanvas,
-  fpvectorial, fpvutils, lazutf8;
+{NOTE: might require zipper from FPC 2.6.2+ }
+uses Classes , SysUtils , zipper , zstream , fpimage , fpcanvas , fpvectorial , fpvutils , lazutf8
 
 type
 
-  // Forward declarations
-  TvODTVectorialWriter = class;
+    // Forward declarations
+    TvODTVectorialWriter = class
 
-  { TListStyle_Style }
+    { TListStyle_Style }
 
-  TListStyle_Style = Class
-    Style : TvStyle;
-    ListStyle : TvListStyle;
-  End;
+    TListStyle_Style = Class:
+        Style : TvStyle
+        ListStyle : TvListStyle
 
-  { TListStyle_StyleList }
+    { TListStyle_StyleList }
 
-  TListStyle_StyleList = Class(TFPList)
-    Writer : TvODTVectorialWriter;
-    Data : TvVectorialDocument;
+    TListStyle_StyleList = Class ( TFPList ):
+        Writer : TvODTVectorialWriter
+        Data : TvVectorialDocument
 
-    destructor Destroy; override;
+        destructor Destroy; override;
+        function AddCrossReference ( AStyle : TvStyle ; AListStyle : TvListStyle ) : Integer
+        function AsText ( AIndex : Integer ) : String
 
-    function AddCrossReference(AStyle : TvStyle; AListStyle: TvListStyle) : Integer;
-    function AsText(AIndex : Integer) : String;
-  End;
+    { TvODTVectorialWriter }
 
-  { TvODTVectorialWriter }
+    // Writes ODT 1.2 with LibreOffice extensions...
+    TvODTVectorialWriter = class ( TvCustomVectorialWriter ):
+        private
+        FDateCount : Integer
+        // Used to track Date Style Formats...
+        FPointSeparator : TFormatSettings
+        // Strings with the contents of files
+        FMeta , FSettings , FStyles , FContent , FMimetype : string
+        FAutomaticStyles , FMasterStyles : string
+        // built during writedocument, used during writestyle
+        FAutomaticStyleID : Integer
+        FContentAutomaticStyles : string
+        // built during writedocument, used during writedocument
 
-  // Writes ODT 1.2 with LibreOffice extensions...
-  TvODTVectorialWriter = class(TvCustomVectorialWriter)
-  private
-    FDateCount : Integer; // Used to track Date Style Formats...
-    FPointSeparator: TFormatSettings;
-    // Strings with the contents of files
-    FMeta, FSettings, FStyles, FContent, FMimetype: string;
-    FAutomaticStyles, FMasterStyles: string; // built during writedocument, used during writestyle
-    FAutomaticStyleID : Integer;
-    FContentAutomaticStyles : string; // built during writedocument, used during writedocument
+        FRasterImageFileNames : TStringList
 
-    FRasterImageFileNames:TStringList;
+        FList_StyleCrossRef : TListStyle_StyleList
 
-    FList_StyleCrossRef : TListStyle_StyleList;
+        FNewPageSequence : Boolean
 
-    FNewPageSequence : Boolean;
+        FMetaInfManifest , FManifestRDF : string
+        // helper routines
+        function StyleNameToODTStyleName ( AData : TvVectorialDocument ; AStyleIndex : Integer ; AToContentAutoStyle : Boolean = False ) : string; overload;
+        function StyleNameToODTStyleName ( AData : TvVectorialDocument ; AStyle : TvStyle ; AToContentAutoStyle : Boolean = False ) : string; overload;
+        function ListStyleNameToODTText ( AData : TvVectorialDocument ; AListStyle : TvListStyle ) : string
+        function FloatToODTText ( AFloat : Double ) : string
+        function BordersToString ( ATableBorders , ACellBorders : TvTableBorders ; ATopCell , ABottomCell , ALeftCell , ARightCell : Boolean ) : String
+        function TextPropertiesToString ( AStyle : TvStyle ) : String
+        // Routines to write those files
+        procedure WriteMimetype
+        procedure WriteMetaInfManifest
+        procedure WriteManifestRDF
+        procedure WriteMeta
+        procedure WriteSettings
+        procedure WriteStyles ( AData : TvVectorialDocument )
+        procedure WriteDocument ( AData : TvVectorialDocument )
+        procedure WritePage ( ACurPage : TvTextPageSequence ; AData : TvVectorialDocument )
+        //
+        procedure WriteParagraph ( AEntity : TvParagraph ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument )
+        procedure WriteTable ( ATable : TvTable ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument )
+        procedure WriteTextSpan ( AEntity : TvText ; AParagraph : TvParagraph ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument )
+        procedure WriteField ( AEntity : TvField ; AParagraph : TvParagraph ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument )
+        procedure WriteList ( AEntity : TvList ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument )
 
-    FMetaInfManifest, FManifestRDF: string;
-    // helper routines
-    function StyleNameToODTStyleName(AData: TvVectorialDocument; AStyleIndex: Integer; AToContentAutoStyle: Boolean = False): string; overload;
-    function StyleNameToODTStyleName(AData: TvVectorialDocument; AStyle: TvStyle; AToContentAutoStyle: Boolean = False): string; overload;
-    function ListStyleNameToODTText(AData: TvVectorialDocument; AListStyle : TvListStyle) : string;
-    function FloatToODTText(AFloat: Double): string;
-    function BordersToString(ATableBorders, ACellBorders: TvTableBorders; ATopCell,
-      ABottomCell, ALeftCell, ARightCell: Boolean): String;
-    function TextPropertiesToString(AStyle: TvStyle): String;
-    // Routines to write those files
-    procedure WriteMimetype;
-    procedure WriteMetaInfManifest;
-    procedure WriteManifestRDF;
-    procedure WriteMeta;
-    procedure WriteSettings;
-    procedure WriteStyles(AData: TvVectorialDocument);
-    procedure WriteDocument(AData: TvVectorialDocument);
-    procedure WritePage(ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
-    //
-    procedure WriteParagraph(AEntity: TvParagraph; ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
-    procedure WriteTable(ATable: TvTable; ACurPage: TvTextPageSequence;
-      AData: TvVectorialDocument);
-    procedure WriteTextSpan(AEntity: TvText; AParagraph: TvParagraph;
-      ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
-    procedure WriteField(AEntity: TvField; AParagraph: TvParagraph;
-      ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
-    procedure WriteList(AEntity: TvList; ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
+        procedure WriteRasterImage ( AEntity : TvRasterImage ; AParagraph : TvParagraph ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument )
 
-    procedure WriteRasterImage(AEntity:TvRasterImage; AParagraph: TvParagraph;
-      ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
-
-    // Routines to write parts of those files
-    function WriteStylesXMLAsString: string;
-    //
-  public
-    { General reading methods }
-    constructor Create; override;
-    destructor Destroy; override;
-    procedure WriteToFile(AFileName: string; AData: TvVectorialDocument); override;
-    procedure WriteToStream(AStream: TStream; AData: TvVectorialDocument); override;
-  end;
+        // Routines to write parts of those files
+        function WriteStylesXMLAsString : string
+        //
+        public
+        { General reading methods }
+        constructor Create; override;
+        destructor Destroy; override;
+        procedure WriteToFile ( AFileName : string ; AData : TvVectorialDocument ); override;
+        procedure WriteToStream ( AStream : TStream ; AData : TvVectorialDocument ); override;
 
 implementation
 
-uses
-  htmlelements, FPWritePNG, Math;
+uses htmlelements , FPWritePNG , Math
 
 const
-  { OpenDocument general XML constants }
-  XML_HEADER           = '<?xml version="1.0" encoding="utf-8" ?>';
+    { OpenDocument general XML constants }
+    XML_HEADER = '<?xml version="1.0" encoding="utf-8" ?>'
 
-  { OpenDocument Directory structure constants }
-  OPENDOC_PATH_CONTENT   = 'content.xml';
-  OPENDOC_PATH_META      = 'meta.xml';
-  OPENDOC_PATH_SETTINGS  = 'settings.xml';
-  OPENDOC_PATH_STYLES    = 'styles.xml';
-  OPENDOC_PATH_MIMETYPE  = 'mimetype';
-  OPENDOC_PATH_METAINF = 'META-INF' + '/';
-  OPENDOC_PATH_METAINF_MANIFEST = 'META-INF' + '/' + 'manifest.xml';
-  OPENDOC_PATH_MANIFESTRDF = 'manifest.rdf';
+    { OpenDocument Directory structure constants }
+    OPENDOC_PATH_CONTENT = 'content.xml'
+    OPENDOC_PATH_META = 'meta.xml'
+    OPENDOC_PATH_SETTINGS = 'settings.xml'
+    OPENDOC_PATH_STYLES = 'styles.xml'
+    OPENDOC_PATH_MIMETYPE = 'mimetype'
+    OPENDOC_PATH_METAINF = 'META-INF' + '/'
+    OPENDOC_PATH_METAINF_MANIFEST = 'META-INF' + '/' + 'manifest.xml'
+    OPENDOC_PATH_MANIFESTRDF = 'manifest.rdf'
 
-  { OpenDocument schemas constants }
-  SCHEMAS_XMLNS          = 'http://schemas.openxmlformats.org/officeDocument/2006/extended-properties';
-  SCHEMAS_XMLNS_CALCEXT  = 'urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0';
-  SCHEMAS_XMLNS_CHART    = 'urn:oasis:names:tc:opendocument:xmlns:chart:1.0';
-  SCHEMAS_XMLNS_CONFIG   = 'urn:oasis:names:tc:opendocument:xmlns:config:1.0';
-  SCHEMAS_XMLNS_CSS3T    = 'http://www.w3.org/TR/css3-text/';
-  SCHEMAS_XMLNS_DC       = 'http://purl.org/dc/elements/1.1/';
-  SCHEMAS_XMLNS_DCTERMS  = 'http://purl.org/dc/terms/';
-  SCHEMAS_XMLNS_DOM      = 'http://www.w3.org/2001/xml-events';
-  SCHEMAS_XMLNS_DR3D     = 'urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0';
-  SCHEMAS_XMLNS_DRAW     = 'urn:oasis:names:tc:opendocument:xmlns:drawing:1.0';
-  SCHEMAS_XMLNS_DRAWOOO  = 'http://openoffice.org/2010/draw';
-  SCHEMAS_XMLNS_FIELD    = 'urn:openoffice:names:experimental:ooo-ms-interop:xmlns:field:1.0';
-  SCHEMAS_XMLNS_FO       = 'urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0';
-  SCHEMAS_XMLNS_FORM     = 'urn:oasis:names:tc:opendocument:xmlns:form:1.0';
-  SCHEMAS_XMLNS_FORMX    = 'urn:openoffice:names:experimental:ooxml-odf-interop:xmlns:form:1.0';
-  SCHEMAS_XMLNS_GRDDL    = 'http://www.w3.org/2003/g/data-view#';
-  SCHEMAS_XMLNS_MANIFEST = 'urn:oasis:names:tc:opendocument:xmlns:manifest:1.0';
-  SCHEMAS_XMLNS_MATH     = 'http://www.w3.org/1998/Math/MathML';
-  SCHEMAS_XMLNS_META     = 'urn:oasis:names:tc:opendocument:xmlns:meta:1.0';
-  SCHEMAS_XMLNS_NUMBER   = 'urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0';
-  SCHEMAS_XMLNS_OF       = 'urn:oasis:names:tc:opendocument:xmlns:of:1.2';
-  SCHEMAS_XMLNS_OFFICE   = 'urn:oasis:names:tc:opendocument:xmlns:office:1.0';
-  SCHEMAS_XMLNS_OFFICEOOO= 'http://openoffice.org/2009/office';
-  SCHEMAS_XMLNS_OOO      = 'http://openoffice.org/2004/office';
-  SCHEMAS_XMLNS_OOOC     = 'http://openoffice.org/2004/calc';
-  SCHEMAS_XMLNS_OOOW     = 'http://openoffice.org/2004/writer';
-  SCHEMAS_XMLNS_RPT      = 'http://openoffice.org/2005/report';
-  SCHEMAS_XMLNS_SCRIPT   = 'urn:oasis:names:tc:opendocument:xmlns:script:1.0';
-  SCHEMAS_XMLNS_STYLE    = 'urn:oasis:names:tc:opendocument:xmlns:style:1.0';
-  SCHEMAS_XMLNS_SVG      = 'urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0';
-  SCHEMAS_XMLNS_TABLE    = 'urn:oasis:names:tc:opendocument:xmlns:table:1.0';
-  SCHEMAS_XMLNS_TABLEOOO = 'http://openoffice.org/2009/table';
-  SCHEMAS_XMLNS_TEXT     = 'urn:oasis:names:tc:opendocument:xmlns:text:1.0';
-  SCHEMAS_XMLNS_V        = 'urn:schemas-microsoft-com:vml';
-  SCHEMAS_XMLNS_XFORMS   = 'http://www.w3.org/2002/xforms';
-  SCHEMAS_XMLNS_XHTML    = 'http://www.w3.org/1999/xhtml';
-  SCHEMAS_XMLNS_XLINK    = 'http://www.w3.org/1999/xlink';
-  SCHEMAS_XMLNS_XSD      = 'http://www.w3.org/2001/XMLSchema';
-  SCHEMAS_XMLNS_XSI      = 'http://www.w3.org/2001/XMLSchema-instance';
+    { OpenDocument schemas constants }
+    SCHEMAS_XMLNS = 'http://schemas.openxmlformats.org/officeDocument/2006/extended-properties'
+    SCHEMAS_XMLNS_CALCEXT = 'urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0'
+    SCHEMAS_XMLNS_CHART = 'urn:oasis:names:tc:opendocument:xmlns:chart:1.0'
+    SCHEMAS_XMLNS_CONFIG = 'urn:oasis:names:tc:opendocument:xmlns:config:1.0'
+    SCHEMAS_XMLNS_CSS3T = 'http://www.w3.org/TR/css3-text/'
+    SCHEMAS_XMLNS_DC = 'http://purl.org/dc/elements/1.1/'
+    SCHEMAS_XMLNS_DCTERMS = 'http://purl.org/dc/terms/'
+    SCHEMAS_XMLNS_DOM = 'http://www.w3.org/2001/xml-events'
+    SCHEMAS_XMLNS_DR3D = 'urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0'
+    SCHEMAS_XMLNS_DRAW = 'urn:oasis:names:tc:opendocument:xmlns:drawing:1.0'
+    SCHEMAS_XMLNS_DRAWOOO = 'http://openoffice.org/2010/draw'
+    SCHEMAS_XMLNS_FIELD = 'urn:openoffice:names:experimental:ooo-ms-interop:xmlns:field:1.0'
+    SCHEMAS_XMLNS_FO = 'urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0'
+    SCHEMAS_XMLNS_FORM = 'urn:oasis:names:tc:opendocument:xmlns:form:1.0'
+    SCHEMAS_XMLNS_FORMX = 'urn:openoffice:names:experimental:ooxml-odf-interop:xmlns:form:1.0'
+    SCHEMAS_XMLNS_GRDDL = 'http://www.w3.org/2003/g/data-view#'
+    SCHEMAS_XMLNS_MANIFEST = 'urn:oasis:names:tc:opendocument:xmlns:manifest:1.0'
+    SCHEMAS_XMLNS_MATH = 'http://www.w3.org/1998/Math/MathML'
+    SCHEMAS_XMLNS_META = 'urn:oasis:names:tc:opendocument:xmlns:meta:1.0'
+    SCHEMAS_XMLNS_NUMBER = 'urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0'
+    SCHEMAS_XMLNS_OF = 'urn:oasis:names:tc:opendocument:xmlns:of:1.2'
+    SCHEMAS_XMLNS_OFFICE = 'urn:oasis:names:tc:opendocument:xmlns:office:1.0'
+    SCHEMAS_XMLNS_OFFICEOOO = 'http://openoffice.org/2009/office'
+    SCHEMAS_XMLNS_OOO = 'http://openoffice.org/2004/office'
+    SCHEMAS_XMLNS_OOOC = 'http://openoffice.org/2004/calc'
+    SCHEMAS_XMLNS_OOOW = 'http://openoffice.org/2004/writer'
+    SCHEMAS_XMLNS_RPT = 'http://openoffice.org/2005/report'
+    SCHEMAS_XMLNS_SCRIPT = 'urn:oasis:names:tc:opendocument:xmlns:script:1.0'
+    SCHEMAS_XMLNS_STYLE = 'urn:oasis:names:tc:opendocument:xmlns:style:1.0'
+    SCHEMAS_XMLNS_SVG = 'urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0'
+    SCHEMAS_XMLNS_TABLE = 'urn:oasis:names:tc:opendocument:xmlns:table:1.0'
+    SCHEMAS_XMLNS_TABLEOOO = 'http://openoffice.org/2009/table'
+    SCHEMAS_XMLNS_TEXT = 'urn:oasis:names:tc:opendocument:xmlns:text:1.0'
+    SCHEMAS_XMLNS_V = 'urn:schemas-microsoft-com:vml'
+    SCHEMAS_XMLNS_XFORMS = 'http://www.w3.org/2002/xforms'
+    SCHEMAS_XMLNS_XHTML = 'http://www.w3.org/1999/xhtml'
+    SCHEMAS_XMLNS_XLINK = 'http://www.w3.org/1999/xlink'
+    SCHEMAS_XMLNS_XSD = 'http://www.w3.org/2001/XMLSchema'
+    SCHEMAS_XMLNS_XSI = 'http://www.w3.org/2001/XMLSchema-instance'
 
-  // SVG requires hardcoding a DPI value
+    // SVG requires hardcoding a DPI value
 
-  // The Opera Browser and Inkscape use 90 DPI, so we follow that
+    // The Opera Browser and Inkscape use 90 DPI, so we follow that
 
-  // 1 Inch = 25.4 milimiters
-  // 90 inches per pixel = (1 / 90) * 25.4 = 0.2822
-  // FLOAT_MILIMETERS_PER_PIXEL = 0.3528; // DPI 72 = 1 / 72 inches per pixel
+    // 1 Inch = 25.4 milimiters
+    // 90 inches per pixel = (1 / 90) * 25.4 = 0.2822
+    // FLOAT_MILIMETERS_PER_PIXEL = 0.3528; // DPI 72 = 1 / 72 inches per pixel
 
-  FLOAT_MILIMETERS_PER_PIXEL = 0.2822; // DPI 90 = 1 / 90 inches per pixel
-  FLOAT_PIXELS_PER_MILIMETER = 3.5433; // DPI 90 = 1 / 90 inches per pixel
+    FLOAT_MILIMETERS_PER_PIXEL = 0.2822
+    // DPI 90 = 1 / 90 inches per pixel
+    FLOAT_PIXELS_PER_MILIMETER = 3.5433
+    // DPI 90 = 1 / 90 inches per pixel
 
-  // Lookups
-  LU_ALIGN: Array [TvStyleAlignment] Of String =
-    ('start', 'end', 'justify', 'center');
+    // Lookups
+    LU_ALIGN : Array [ TvStyleAlignment ] Of String = ( 'start' , 'end' , 'justify' , 'center' )
 
-  LU_V_ALIGN: Array[TvVerticalAlignment] Of String =
-    ('top', 'bottom', 'middle', 'automatic');
+    LU_V_ALIGN : Array [ TvVerticalAlignment ] Of String = ( 'top' , 'bottom' , 'middle' , 'automatic' )
 
-  LU_NUMBERFORMAT: Array [TvNumberFormat] Of String =
-    ('1', 'a', 'i', 'A', 'I');
+    LU_NUMBERFORMAT : Array [ TvNumberFormat ] Of String = ( '1' , 'a' , 'i' , 'A' , 'I' )
 
-  LU_BORDERTYPE: Array[TvTableBorderType] Of String =
-    ('solid', 'dashed', 'solid', 'none', 'default');
-//  ('solid', 'dashed', 'double', 'none', 'default');  // NOTE: double not supported
+    LU_BORDERTYPE : Array [ TvTableBorderType ] Of String = ( 'solid' , 'dashed' , 'solid' , 'none' , 'default' )
+    //  ('solid', 'dashed', 'double', 'none', 'default');  // NOTE: double not supported
 
-function FPColorToHTML(AColor: TFPColor): String;
-begin
-  Result := Format('#%.2x%.2x%.2x', [AColor.Red shr 8, AColor.Green shr 8, AColor.Blue shr 8]);
-end;
+function FPColorToHTML ( AColor : TFPColor ) : String:
+    Result := Format ( '#%.2x%.2x%.2x' , [ AColor . Red shr 8 , AColor . Green shr 8 , AColor . Blue shr 8 ] )
 
 { TListStyle_StyleList }
 
-destructor TListStyle_StyleList.Destroy;
-begin
-  while (Count>0) do
-  begin
-    TListStyle_Style(Last).Free;
-    Delete(Count-1);
-  end;
+destructor TListStyle_StyleList . Destroy:
+    while ( Count > 0 ) do:
+        TListStyle_Style ( Last ) . Free
+        Delete ( Count - 1 )
 
-  inherited destroy;
-end;
+    inherited destroy
 
-function TListStyle_StyleList.AddCrossReference(AStyle: TvStyle;
-  AListStyle: TvListStyle): Integer;
-Var
-  i : Integer;
-  oCrossRef : TListStyle_Style;
+function TListStyle_StyleList . AddCrossReference ( AStyle : TvStyle ; AListStyle : TvListStyle ) : Integer:
+    var
+        i : Integer
+        oCrossRef : TListStyle_Style
 
-begin
-  // Only add unique instances of the cross references
-  Result := -1;
+    // Only add unique instances of the cross references
+    Result := - 1
 
-  for i := 0 To Count-1 Do
-  begin
-    oCrossRef := TListStyle_Style(Items[i]);
+    for i := 0 To Count - 1 Do:
+        oCrossRef := TListStyle_Style ( Items [ i ] )
 
-    if (oCrossRef.Style = AStyle) And (oCrossRef.ListStyle=AListStyle) Then
-      exit(i);
-  end;
+        if ( oCrossRef . Style = AStyle ) And ( oCrossRef . ListStyle = AListStyle ) Then:
+            exit ( i )
 
-  // We will only get here if the supplied combination is not already in the list
-  oCrossRef := TListStyle_Style.Create;
-  oCrossRef.Style := AStyle;
-  oCrossRef.ListStyle := AListStyle;
+    // We will only get here if the supplied combination is not already in the list
+    oCrossRef := TListStyle_Style . Create
+    oCrossRef . Style := AStyle
+    oCrossRef . ListStyle := AListStyle
 
-  Result := Add(oCrossRef);
-end;
+    Result := Add ( oCrossRef )
 
-function TListStyle_StyleList.AsText(AIndex: Integer): String;
-begin
-  if (AIndex>=0) And (AIndex<Count) Then
-    with (TListStyle_Style(Items[AIndex])) Do
-      Result := Writer.StyleNameToODTStyleName(Data, Style, False) + '_' +
-                Writer.ListStyleNameToODTText(Data, ListStyle)
-  else
-    raise exception.create('index out of bounds');
-end;
+function TListStyle_StyleList . AsText ( AIndex : Integer ) : String:
+    if ( AIndex >= 0 ) And ( AIndex < Count ) Then:
+        with ( TListStyle_Style ( Items [ AIndex ] ) ) Do:
+            Result := Writer . StyleNameToODTStyleName ( Data , Style , False ) + '_' + Writer . ListStyleNameToODTText ( Data , ListStyle )
+    else:
+        raise exception . create ( 'index out of bounds' )
 
-function TvODTVectorialWriter.StyleNameToODTStyleName(
-  AData: TvVectorialDocument; AStyleIndex: Integer; AToContentAutoStyle: Boolean): string;
-var
-  lStyle: TvStyle;
-begin
-  lStyle := AData.GetStyle(AStyleIndex);
-  if AToContentAutoStyle then
-  begin
-    Result := 'P' + IntToStr(AStyleIndex);
-  end
-  else
-  begin
-    Result := StringReplace(lStyle.Name, ' ', '_', [rfReplaceAll, rfIgnoreCase]);
-  end;
-end;
+function TvODTVectorialWriter . StyleNameToODTStyleName ( AData : TvVectorialDocument ; AStyleIndex : Integer ; AToContentAutoStyle : Boolean ) : string:
+    var
+        lStyle : TvStyle
+    lStyle := AData . GetStyle ( AStyleIndex )
+    if AToContentAutoStyle then:
+        Result := 'P' + IntToStr ( AStyleIndex )
+    else:
+        Result := StringReplace ( lStyle . Name , ' ' , '_' , [ rfReplaceAll , rfIgnoreCase ] )
 
-function TvODTVectorialWriter.StyleNameToODTStyleName(
-  AData: TvVectorialDocument; AStyle: TvStyle; AToContentAutoStyle: Boolean
-  ): string;
-var
-  lStyleIndex: Integer;
-begin
-  lStyleIndex := AData.FindStyleIndex(AStyle);
-  Result := StyleNameToODTStyleName(AData, lStyleIndex, AToContentAutoStyle);
-end;
+function TvODTVectorialWriter . StyleNameToODTStyleName ( AData : TvVectorialDocument ; AStyle : TvStyle ; AToContentAutoStyle : Boolean ) : string:
+    var
+        lStyleIndex : Integer
+    lStyleIndex := AData . FindStyleIndex ( AStyle )
+    Result := StyleNameToODTStyleName ( AData , lStyleIndex , AToContentAutoStyle )
 
-function TvODTVectorialWriter.ListStyleNameToODTText(
-  AData: TvVectorialDocument; AListStyle: TvListStyle): string;
-begin
-  Result := StringReplace(AListStyle.Name, ' ', '', [rfReplaceAll]);
+function TvODTVectorialWriter . ListStyleNameToODTText ( AData : TvVectorialDocument ; AListStyle : TvListStyle ) : string:
+    Result := StringReplace ( AListStyle . Name , ' ' , '' , [ rfReplaceAll ] )
 
-  If Result='' Then
-    Result := Format('List_%d', [AData.FindListStyleIndex(AListStyle)]);
-end;
+    If Result = '' Then:
+        Result := Format ( 'List_%d' , [ AData . FindListStyleIndex ( AListStyle ) ] )
 
-function TvODTVectorialWriter.FloatToODTText(AFloat: Double): string;
-begin
-  Result := FloatToStr(AFloat, FPointSeparator);
-end;
+function TvODTVectorialWriter . FloatToODTText ( AFloat : Double ) : string:
+    Result := FloatToStr ( AFloat , FPointSeparator )
 
-procedure TvODTVectorialWriter.WriteMimetype;
-begin
-  FMimetype := 'application/vnd.oasis.opendocument.text';
-end;
+procedure TvODTVectorialWriter . WriteMimetype:
+    FMimetype := 'application/vnd.oasis.opendocument.text'
 
-procedure TvODTVectorialWriter.WriteMetaInfManifest;
-var
-  i:integer;
-begin
-  FMetaInfManifest :=
-   XML_HEADER + LineEnding +
-   '<manifest:manifest xmlns:manifest="' + SCHEMAS_XMLNS_MANIFEST + '"  manifest:version="1.2">' + LineEnding +
-   '  <manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text" />' + LineEnding; // manifest:version="1.2"
+procedure TvODTVectorialWriter . WriteMetaInfManifest:
+    var
+        i : integer
+    FMetaInfManifest := XML_HEADER + LineEnding + '<manifest:manifest xmlns:manifest="' + SCHEMAS_XMLNS_MANIFEST + '" manifest:version="1.2">' + LineEnding + ' <manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text" />' + LineEnding
+    // manifest:version="1.2"
 
-  for i:= 0 to FRasterImageFileNames.Count-1 do
-  begin
-    FMetaInfManifest := FMetaInfManifest+
-    '  <manifest:file-entry manifest:media-type="image/png" manifest:full-path="'+FRasterImageFileNames[i]+'" />' + LineEnding;
-  end;
+    for i := 0 to FRasterImageFileNames . Count - 1 do:
+        FMetaInfManifest := FMetaInfManifest + ' <manifest:file-entry manifest:media-type="image/png" manifest:full-path="' + FRasterImageFileNames [ i ] + '" />' + LineEnding
 
-  FMetaInfManifest := FMetaInfManifest+
-   '  <manifest:file-entry manifest:media-type="text/xml" manifest:full-path="content.xml" />' + LineEnding +
-   '  <manifest:file-entry manifest:media-type="text/xml" manifest:full-path="styles.xml" />' + LineEnding +
-   '  <manifest:file-entry manifest:media-type="text/xml" manifest:full-path="meta.xml" />' + LineEnding +
-   '  <manifest:file-entry manifest:media-type="text/xml" manifest:full-path="settings.xml" />' + LineEnding +
-   '  <manifest:file-entry manifest:full-path="manifest.rdf" manifest:media-type="application/rdf+xml"/>' + LineEnding +
-   '</manifest:manifest>';
+    FMetaInfManifest := FMetaInfManifest + ' <manifest:file-entry manifest:media-type="text/xml" manifest:full-path="content.xml" />' + LineEnding + ' <manifest:file-entry manifest:media-type="text/xml" manifest:full-path="styles.xml" />' + LineEnding + ' <manifest:file-entry manifest:media-type="text/xml" manifest:full-path="meta.xml" />' + LineEnding + ' <manifest:file-entry manifest:media-type="text/xml" manifest:full-path="settings.xml" />' + LineEnding + ' <manifest:file-entry manifest:full-path="manifest.rdf" manifest:media-type="application/rdf+xml"/>' + LineEnding + '</manifest:manifest>'
 
-end;
+procedure TvODTVectorialWriter . WriteManifestRDF:
+    FManifestRDF := XML_HEADER + LineEnding + '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' + LineEnding + ' <rdf:Description rdf:about="styles.xml">' + LineEnding + ' <rdf:type rdf:resource="http://docs.oasis-open.org/ns/office/1.2/meta/odf#StylesFile"/>' + LineEnding + ' </rdf:Description>' + LineEnding + ' <rdf:Description rdf:about="">' + LineEnding + ' <ns0:hasPart xmlns:ns0="http://docs.oasis-open.org/ns/office/1.2/meta/pkg#" rdf:resource="styles.xml"/>' + LineEnding + ' </rdf:Description>' + LineEnding + ' <rdf:Description rdf:about="content.xml">' + LineEnding + ' <rdf:type rdf:resource="http://docs.oasis-open.org/ns/office/1.2/meta/odf#ContentFile"/>' + LineEnding + ' </rdf:Description>' + LineEnding + ' <rdf:Description rdf:about="">' + LineEnding + ' <ns0:hasPart xmlns:ns0="http://docs.oasis-open.org/ns/office/1.2/meta/pkg#" rdf:resource="content.xml"/>' + LineEnding + ' </rdf:Description>' + LineEnding + ' <rdf:Description rdf:about="">' + LineEnding + ' <rdf:type rdf:resource="http://docs.oasis-open.org/ns/office/1.2/meta/pkg#Document"/>' + LineEnding + ' </rdf:Description>' + LineEnding + '</rdf:RDF>' + LineEnding
 
-procedure TvODTVectorialWriter.WriteManifestRDF;
-begin
-  FManifestRDF :=
-   XML_HEADER + LineEnding +
-   '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' + LineEnding +
-   '  <rdf:Description rdf:about="styles.xml">' + LineEnding +
-   '    <rdf:type rdf:resource="http://docs.oasis-open.org/ns/office/1.2/meta/odf#StylesFile"/>' + LineEnding +
-   '  </rdf:Description>' + LineEnding +
-   '  <rdf:Description rdf:about="">' + LineEnding +
-   '    <ns0:hasPart xmlns:ns0="http://docs.oasis-open.org/ns/office/1.2/meta/pkg#" rdf:resource="styles.xml"/>' + LineEnding +
-   '  </rdf:Description>' + LineEnding +
-   '  <rdf:Description rdf:about="content.xml">' + LineEnding +
-   '    <rdf:type rdf:resource="http://docs.oasis-open.org/ns/office/1.2/meta/odf#ContentFile"/>' + LineEnding +
-   '  </rdf:Description>' + LineEnding +
-   '  <rdf:Description rdf:about="">' + LineEnding +
-   '    <ns0:hasPart xmlns:ns0="http://docs.oasis-open.org/ns/office/1.2/meta/pkg#" rdf:resource="content.xml"/>' + LineEnding +
-   '  </rdf:Description>' + LineEnding +
-   '  <rdf:Description rdf:about="">' + LineEnding +
-   '    <rdf:type rdf:resource="http://docs.oasis-open.org/ns/office/1.2/meta/pkg#Document"/>' + LineEnding +
-   '  </rdf:Description>' + LineEnding +
-   '</rdf:RDF>' + LineEnding;
-end;
+procedure TvODTVectorialWriter . WriteMeta:
+    //    <meta:creation-date>2013-07-21T09:29:41.06</meta:creation-date>
+    //    <dc:date>2013-07-21T20:13:32.29</dc:date>
+    //    <meta:document-statistic meta:table-count="0" meta:image-count="0" meta:object-count="0" meta:page-count="1" meta:paragraph-count="19" meta:word-count="312" meta:character-count="2028" meta:non-whitespace-character-count="2028" />
+    FMeta := XML_HEADER + LineEnding + '<office:document-meta xmlns:office="' + SCHEMAS_XMLNS_OFFICE + '"' + ' xmlns:xlink="' + SCHEMAS_XMLNS_XLINK + '"' + ' xmlns:dc="' + SCHEMAS_XMLNS_DC + '"' + ' xmlns:ooo="' + SCHEMAS_XMLNS_OOO + '"' + ' xmlns:grddl="' + SCHEMAS_XMLNS_GRDDL + '"' + ' xmlns:meta="' + SCHEMAS_XMLNS_META + '"' + ' xmlns="' + SCHEMAS_XMLNS + '"' + ' xmlns:ex="' + SCHEMAS_XMLNS + '" office:version="1.2">' + LineEnding + ' <office:meta>' + LineEnding + ' <meta:generator>FPVectorial Library</meta:generator>' + LineEnding + ' </office:meta>' + LineEnding + '</office:document-meta>'
 
-procedure TvODTVectorialWriter.WriteMeta;
-begin
-  FMeta :=
-   XML_HEADER + LineEnding +
-   '<office:document-meta xmlns:office="' + SCHEMAS_XMLNS_OFFICE + '"' +
-     ' xmlns:xlink="' + SCHEMAS_XMLNS_XLINK + '"' +
-     ' xmlns:dc="' + SCHEMAS_XMLNS_DC + '"' +
-     ' xmlns:ooo="' + SCHEMAS_XMLNS_OOO + '"' +
-     ' xmlns:grddl="' + SCHEMAS_XMLNS_GRDDL + '"' +
-     ' xmlns:meta="' + SCHEMAS_XMLNS_META + '"' +
-     ' xmlns="' + SCHEMAS_XMLNS + '"' +
-     ' xmlns:ex="' + SCHEMAS_XMLNS + '" office:version="1.2">' + LineEnding +
-   '  <office:meta>' + LineEnding +
-//    <meta:creation-date>2013-07-21T09:29:41.06</meta:creation-date>
-//    <dc:date>2013-07-21T20:13:32.29</dc:date>
-   '    <meta:generator>FPVectorial Library</meta:generator>' + LineEnding +
-//    <meta:document-statistic meta:table-count="0" meta:image-count="0" meta:object-count="0" meta:page-count="1" meta:paragraph-count="19" meta:word-count="312" meta:character-count="2028" meta:non-whitespace-character-count="2028" />
-   '  </office:meta>' + LineEnding +
-   '</office:document-meta>';
-end;
-
-procedure TvODTVectorialWriter.WriteSettings;
-begin
-  FSettings :=
-   XML_HEADER + LineEnding +
-   '<office:document-settings xmlns:office="' + SCHEMAS_XMLNS_OFFICE + '"' +
-     ' xmlns:xlink="' + SCHEMAS_XMLNS_XLINK + '"' +
-     ' xmlns:config="' + SCHEMAS_XMLNS_CONFIG + '"' +
-     ' xmlns:ooo="' + SCHEMAS_XMLNS_OOO + '" office:version="1.2">' + LineEnding +
-   '<office:settings>' + LineEnding +
-   '  <config:config-item-set config:name="ooo:view-settings">' + LineEnding +
-   '    <config:config-item config:name="ViewAreaTop" config:type="int">0</config:config-item>' + LineEnding +
-   '    <config:config-item config:name="ViewAreaLeft" config:type="int">0</config:config-item>' + LineEnding +
-   '    <config:config-item config:name="ViewAreaWidth" config:type="int">25534</config:config-item>' + LineEnding +
-   '    <config:config-item config:name="ViewAreaHeight" config:type="int">9289</config:config-item>' + LineEnding +
-{
+procedure TvODTVectorialWriter . WriteSettings:
+    {
       <config:config-item config:name="ShowRedlineChanges" config:type="boolean">true</config:config-item>
       <config:config-item config:name="InBrowseMode" config:type="boolean">false</config:config-item>
       <config:config-item-map-indexed config:name="Views">
@@ -431,10 +326,7 @@ begin
       </config:config-item-map-indexed>
     </config:config-item-set>
 }
-   '  </config:config-item-set>' + LineEnding +
-   '  <config:config-item-set config:name="ooo:configuration-settings">' + LineEnding +
-   '    <config:config-item config:name="ChartAutoUpdate" config:type="boolean">true</config:config-item>' + LineEnding +
-{
+    {
       <config:config-item config:name="IsLabelDocument" config:type="boolean">false</config:config-item>
       <config:config-item config:name="MathBaselineAlignment" config:type="boolean">true</config:config-item>
       <config:config-item config:name="Rsid" config:type="int">490666</config:config-item>
@@ -512,154 +404,80 @@ begin
       <config:config-item config:name="AddParaTableSpacingAtStart" config:type="boolean">true</config:config-item>
     </config:config-item-set>
 }
-   '  </config:config-item-set>' + LineEnding +
-   '  </office:settings>' + LineEnding +
-   '</office:document-settings>';
-end;
+    FSettings := XML_HEADER + LineEnding + '<office:document-settings xmlns:office="' + SCHEMAS_XMLNS_OFFICE + '"' + ' xmlns:xlink="' + SCHEMAS_XMLNS_XLINK + '"' + ' xmlns:config="' + SCHEMAS_XMLNS_CONFIG + '"' + ' xmlns:ooo="' + SCHEMAS_XMLNS_OOO + '" office:version="1.2">' + LineEnding + '<office:settings>' + LineEnding + ' <config:config-item-set config:name="ooo:view-settings">' + LineEnding + ' <config:config-item config:name="ViewAreaTop" config:type="int">0</config:config-item>' + LineEnding + ' <config:config-item config:name="ViewAreaLeft" config:type="int">0</config:config-item>' + LineEnding + ' <config:config-item config:name="ViewAreaWidth" config:type="int">25534</config:config-item>' + LineEnding + ' <config:config-item config:name="ViewAreaHeight" config:type="int">9289</config:config-item>' + LineEnding + ' </config:config-item-set>' + LineEnding + ' <config:config-item-set config:name="ooo:configuration-settings">' + LineEnding + ' <config:config-item config:name="ChartAutoUpdate" config:type="boolean">true</config:config-item>' + LineEnding + ' </config:config-item-set>' + LineEnding + ' </office:settings>' + LineEnding + '</office:document-settings>'
 
-procedure TvODTVectorialWriter.WriteStyles(AData: TvVectorialDocument);
-var
-  i: Integer;
-  CurStyle: TvStyle;
-  lTextPropsStr, lParagraphPropsStr, lCurStyleTmpStr, CurStyleParent : string;
-  CurListStyle: TvListStyle;
-  j: Integer;
-  CurListLevelStyle: TvListLevelStyle;
-  CurLevel, sLevelAttr: String;
-begin
-  FStyles :=
-   XML_HEADER + LineEnding +
-   '<office:document-styles xmlns:office="' + SCHEMAS_XMLNS_OFFICE + '"' +
-     ' xmlns:style="' + SCHEMAS_XMLNS_STYLE + '"' +
-     ' xmlns:text="' + SCHEMAS_XMLNS_TEXT + '"' +
-     ' xmlns:table="' + SCHEMAS_XMLNS_TABLE + '"' +
-     ' xmlns:draw="' + SCHEMAS_XMLNS_DRAW + '"' +
-     ' xmlns:fo="' + SCHEMAS_XMLNS_FO + '"' +
-     ' xmlns:xlink="' + SCHEMAS_XMLNS_XLINK + '"' +
-     ' xmlns:dc="' + SCHEMAS_XMLNS_DC + '"' +
-     ' xmlns:meta="' + SCHEMAS_XMLNS_META + '"' +
-     ' xmlns:number="' + SCHEMAS_XMLNS_NUMBER + '"' +
-     ' xmlns:svg="' + SCHEMAS_XMLNS_SVG + '"' +
-     ' xmlns:chart="' + SCHEMAS_XMLNS_CHART + '"' +
-     ' xmlns:dr3d="' + SCHEMAS_XMLNS_DR3D + '"' +
-     ' xmlns:math="' + SCHEMAS_XMLNS_MATH + '"' +
-     ' xmlns:form="' + SCHEMAS_XMLNS_FORM + '"' +
-     ' xmlns:script="' + SCHEMAS_XMLNS_SCRIPT + '"' +
-     ' xmlns:ooo="' + SCHEMAS_XMLNS_OOO + '"' +
-     ' xmlns:ooow="' + SCHEMAS_XMLNS_OOOW + '"' +
-     ' xmlns:oooc="' + SCHEMAS_XMLNS_OOOC + '"' +
-     ' xmlns:dom="' + SCHEMAS_XMLNS_DOM + '"' +
-     ' xmlns:rpt="' + SCHEMAS_XMLNS_RPT + '"' +
-     ' xmlns:of="' + SCHEMAS_XMLNS_OF + '"' +
-     ' xmlns:xhtml="' + SCHEMAS_XMLNS_XHTML + '"' +
-     ' xmlns:grddl="' + SCHEMAS_XMLNS_GRDDL + '"' +
-     ' xmlns:officeooo="' + SCHEMAS_XMLNS_OFFICEOOO + '"' +
-     ' xmlns:tableooo="' + SCHEMAS_XMLNS_TABLEOOO + '"' +
-     ' xmlns:drawooo="' + SCHEMAS_XMLNS_DRAWOOO + '"' +
-     ' xmlns:calcext="' + SCHEMAS_XMLNS_CALCEXT + '"' +
-     ' xmlns:css3t="' + SCHEMAS_XMLNS_CSS3T + '"' +
-     ' office:version="1.2">' + LineEnding;
+procedure TvODTVectorialWriter . WriteStyles ( AData : TvVectorialDocument ):
+    var
+        i : Integer
+        CurStyle : TvStyle
+        lTextPropsStr , lParagraphPropsStr , lCurStyleTmpStr , CurStyleParent : string
+        CurListStyle : TvListStyle
+        j : Integer
+        CurListLevelStyle : TvListLevelStyle
+        CurLevel , sLevelAttr : String
+    FStyles := XML_HEADER + LineEnding + '<office:document-styles xmlns:office="' + SCHEMAS_XMLNS_OFFICE + '"' + ' xmlns:style="' + SCHEMAS_XMLNS_STYLE + '"' + ' xmlns:text="' + SCHEMAS_XMLNS_TEXT + '"' + ' xmlns:table="' + SCHEMAS_XMLNS_TABLE + '"' + ' xmlns:draw="' + SCHEMAS_XMLNS_DRAW + '"' + ' xmlns:fo="' + SCHEMAS_XMLNS_FO + '"' + ' xmlns:xlink="' + SCHEMAS_XMLNS_XLINK + '"' + ' xmlns:dc="' + SCHEMAS_XMLNS_DC + '"' + ' xmlns:meta="' + SCHEMAS_XMLNS_META + '"' + ' xmlns:number="' + SCHEMAS_XMLNS_NUMBER + '"' + ' xmlns:svg="' + SCHEMAS_XMLNS_SVG + '"' + ' xmlns:chart="' + SCHEMAS_XMLNS_CHART + '"' + ' xmlns:dr3d="' + SCHEMAS_XMLNS_DR3D + '"' + ' xmlns:math="' + SCHEMAS_XMLNS_MATH + '"' + ' xmlns:form="' + SCHEMAS_XMLNS_FORM + '"' + ' xmlns:script="' + SCHEMAS_XMLNS_SCRIPT + '"' + ' xmlns:ooo="' + SCHEMAS_XMLNS_OOO + '"' + ' xmlns:ooow="' + SCHEMAS_XMLNS_OOOW + '"' + ' xmlns:oooc="' + SCHEMAS_XMLNS_OOOC + '"' + ' xmlns:dom="' + SCHEMAS_XMLNS_DOM + '"' + ' xmlns:rpt="' + SCHEMAS_XMLNS_RPT + '"' + ' xmlns:of="' + SCHEMAS_XMLNS_OF + '"' + ' xmlns:xhtml="' + SCHEMAS_XMLNS_XHTML + '"' + ' xmlns:grddl="' + SCHEMAS_XMLNS_GRDDL + '"' + ' xmlns:officeooo="' + SCHEMAS_XMLNS_OFFICEOOO + '"' + ' xmlns:tableooo="' + SCHEMAS_XMLNS_TABLEOOO + '"' + ' xmlns:drawooo="' + SCHEMAS_XMLNS_DRAWOOO + '"' + ' xmlns:calcext="' + SCHEMAS_XMLNS_CALCEXT + '"' + ' xmlns:css3t="' + SCHEMAS_XMLNS_CSS3T + '"' + ' office:version="1.2">' + LineEnding
 
-  // TODO:  Parse Styles for Fonts not included in the list below...
-  FStyles := FStyles +
-   '<office:font-face-decls>' + LineEnding +
-   '  <style:font-face style:name="Mangal1" svg:font-family="Mangal" />' + LineEnding +
-   '  <style:font-face style:name="OpenSymbol" svg:font-family="OpenSymbol" />' + LineEnding +
-   '  <style:font-face style:name="Times New Roman" svg:font-family="Times New Roman" style:font-family-generic="roman" style:font-pitch="variable" />' + LineEnding +
-   '  <style:font-face style:name="Arial" svg:font-family="Arial" />' + LineEnding +
-   '  <style:font-face style:name="Verdana" svg:font-family="Verdana" />' + LineEnding +
-   '  <style:font-face style:name="Calibri" svg:font-family="Calibri" />' + LineEnding +
-   '  <style:font-face style:name="Courier New" svg:font-family="Courier New" />' + LineEnding +
-   '  <style:font-face style:name="Mangal" svg:font-family="Mangal" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding +
-   '  <style:font-face style:name="Microsoft YaHei" svg:font-family="''Microsoft YaHei''" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding +
-   '  <style:font-face style:name="SimSun" svg:font-family="SimSun" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding +
-   '</office:font-face-decls>' + LineEnding;
+    // TODO:  Parse Styles for Fonts not included in the list below...
+    FStyles := FStyles + '<office:font-face-decls>' + LineEnding + ' <style:font-face style:name="Mangal1" svg:font-family="Mangal" />' + LineEnding + ' <style:font-face style:name="OpenSymbol" svg:font-family="OpenSymbol" />' + LineEnding + ' <style:font-face style:name="Times New Roman" svg:font-family="Times New Roman" style:font-family-generic="roman" style:font-pitch="variable" />' + LineEnding + ' <style:font-face style:name="Arial" svg:font-family="Arial" />' + LineEnding + ' <style:font-face style:name="Verdana" svg:font-family="Verdana" />' + LineEnding + ' <style:font-face style:name="Calibri" svg:font-family="Calibri" />' + LineEnding + ' <style:font-face style:name="Courier New" svg:font-family="Courier New" />' + LineEnding + ' <style:font-face style:name="Mangal" svg:font-family="Mangal" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding + ' <style:font-face style:name="Microsoft YaHei" svg:font-family="''Microsoft YaHei''" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding + ' <style:font-face style:name="SimSun" svg:font-family="SimSun" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding + '</office:font-face-decls>' + LineEnding
 
-  // ----------------------------
-  // Styles
-  // ----------------------------
+    // ----------------------------
+    // Styles
+    // ----------------------------
 
-  FStyles := FStyles +
-   '<office:styles>' + LineEnding;
+    FStyles := FStyles + '<office:styles>' + LineEnding
 
-  FStyles := FStyles +
-   '  <style:default-style style:family="graphic">' + LineEnding +
-   '    <style:graphic-properties svg:stroke-color="#3465af" draw:fill-color="#729fcf" fo:wrap-option="no-wrap" draw:shadow-offset-x="0.3cm" draw:shadow-offset-y="0.3cm" draw:start-line-spacing-horizontal="0.283cm" draw:start-line-spacing-vertical="0.283cm" draw:end-line-spacing-horizontal="0.283cm" draw:end-line-spacing-vertical="0.283cm" style:flow-with-text="false" />' + LineEnding +
-   '    <style:paragraph-properties style:text-autospace="ideograph-alpha" style:line-break="strict" style:writing-mode="lr-tb" style:font-independent-line-spacing="false">' + LineEnding +
-   '      <style:tab-stops />' + LineEnding +
-   '    </style:paragraph-properties>' + LineEnding +
-   '    <style:text-properties style:use-window-font-color="true" fo:font-size="12pt" fo:language="fi" fo:country="FI" style:letter-kerning="true" style:font-size-asian="10.5pt" style:language-asian="zh" style:country-asian="CN" style:font-size-complex="12pt" style:language-complex="hi" style:country-complex="IN" />' + LineEnding +
-   '  </style:default-style>' + LineEnding +
-   '  <style:default-style style:family="paragraph">' + LineEnding +
-   '    <style:paragraph-properties fo:hyphenation-ladder-count="no-limit" style:text-autospace="ideograph-alpha" style:punctuation-wrap="hanging" style:line-break="strict" style:tab-stop-distance="1.251cm" style:writing-mode="page" />' + LineEnding +
-   '    <style:text-properties style:use-window-font-color="true" style:font-name="Times New Roman" fo:font-size="12pt" fo:language="fi" fo:country="FI" style:letter-kerning="true" style:font-name-asian="SimSun" style:font-size-asian="10.5pt" style:language-asian="zh" style:country-asian="CN" style:font-name-complex="Mangal" style:font-size-complex="12pt" style:language-complex="hi" style:country-complex="IN" fo:hyphenate="false" fo:hyphenation-remain-char-count="2" fo:hyphenation-push-char-count="2" />' + LineEnding +
-   '  </style:default-style>' + LineEnding +
-   '  <style:default-style style:family="table">' + LineEnding +
-   '    <style:table-properties table:border-model="collapsing" />' + LineEnding +
-   '  </style:default-style>' + LineEnding +
-   '  <style:default-style style:family="table-row">' + LineEnding +
-   '    <style:table-row-properties fo:keep-together="auto" />' + LineEnding +
-   '  </style:default-style>' + LineEnding;
+    FStyles := FStyles + ' <style:default-style style:family="graphic">' + LineEnding + ' <style:graphic-properties svg:stroke-color="#3465af" draw:fill-color="#729fcf" fo:wrap-option="no-wrap" draw:shadow-offset-x="0.3cm" draw:shadow-offset-y="0.3cm" draw:start-line-spacing-horizontal="0.283cm" draw:start-line-spacing-vertical="0.283cm" draw:end-line-spacing-horizontal="0.283cm" draw:end-line-spacing-vertical="0.283cm" style:flow-with-text="false" />' + LineEnding + ' <style:paragraph-properties style:text-autospace="ideograph-alpha" style:line-break="strict" style:writing-mode="lr-tb" style:font-independent-line-spacing="false">' + LineEnding + ' <style:tab-stops />' + LineEnding + ' </style:paragraph-properties>' + LineEnding + ' <style:text-properties style:use-window-font-color="true" fo:font-size="12pt" fo:language="fi" fo:country="FI" style:letter-kerning="true" style:font-size-asian="10.5pt" style:language-asian="zh" style:country-asian="CN" style:font-size-complex="12pt" style:language-complex="hi" style:country-complex="IN" />' + LineEnding + ' </style:default-style>' + LineEnding + ' <style:default-style style:family="paragraph">' + LineEnding + ' <style:paragraph-properties fo:hyphenation-ladder-count="no-limit" style:text-autospace="ideograph-alpha" style:punctuation-wrap="hanging" style:line-break="strict" style:tab-stop-distance="1.251cm" style:writing-mode="page" />' + LineEnding + ' <style:text-properties style:use-window-font-color="true" style:font-name="Times New Roman" fo:font-size="12pt" fo:language="fi" fo:country="FI" style:letter-kerning="true" style:font-name-asian="SimSun" style:font-size-asian="10.5pt" style:language-asian="zh" style:country-asian="CN" style:font-name-complex="Mangal" style:font-size-complex="12pt" style:language-complex="hi" style:country-complex="IN" fo:hyphenate="false" fo:hyphenation-remain-char-count="2" fo:hyphenation-push-char-count="2" />' + LineEnding + ' </style:default-style>' + LineEnding + ' <style:default-style style:family="table">' + LineEnding + ' <style:table-properties table:border-model="collapsing" />' + LineEnding + ' </style:default-style>' + LineEnding + ' <style:default-style style:family="table-row">' + LineEnding + ' <style:table-row-properties fo:keep-together="auto" />' + LineEnding + ' </style:default-style>' + LineEnding
 
-  FStyles := FStyles +
-   '  <style:style style:name="Standard" style:family="paragraph" style:class="text" />' + LineEnding;
+    FStyles := FStyles + ' <style:style style:name="Standard" style:family="paragraph" style:class="text" />' + LineEnding
 
-  for i := 0 to AData.GetStyleCount() - 1 do
-  begin
-    lParagraphPropsStr := '';
-    CurStyle := AData.GetStyle(i);
+    for i := 0 to AData . GetStyleCount ( ) - 1 do:
+        lParagraphPropsStr := ''
+        CurStyle := AData . GetStyle ( i )
 
-    if CurStyle.Parent = nil then CurStyleParent := 'Standard'
-    else CurStyleParent := StyleNameToODTStyleName(AData, AData.FindStyleIndex(CurStyle.Parent), False);
+        if CurStyle . Parent = nil then:
+            CurStyleParent := 'Standard'
+        else:
+            CurStyleParent := StyleNameToODTStyleName ( AData , AData . FindStyleIndex ( CurStyle . Parent ) , False )
 
-    lTextPropsStr := TextPropertiesToString(CurStyle);
+        lTextPropsStr := TextPropertiesToString ( CurStyle )
 
-    if CurStyle.GetKind() = vskTextSpan then
-    begin
-      {
+        if CurStyle . GetKind ( ) = vskTextSpan then:
+            {
       <style:style style:name="MT2" style:family="text">
         <style:text-properties fo:font-style="italic" fo:font-weight="normal" officeooo:rsid="0009f49c" style:font-style-asian="italic" style:font-weight-asian="normal" style:font-style-complex="italic" style:font-weight-complex="normal" />
       </style:style>
       }
-      lCurStyleTmpStr := // tmp string to help see the text in the debugger
-       '  <style:style style:name="'+StyleNameToODTStyleName(AData, i, False)+'" style:display-name="'+ CurStyle.Name +'" style:family="text" style:parent-style-name="'+CurStyleParent+'" >' + LineEnding +
-       '    <style:text-properties '+lTextPropsStr+' />' + LineEnding +
-       '  </style:style>' + LineEnding;
-      FStyles := FStyles + lCurStyleTmpStr;
-    end
-    // Paragraph kind
-    else
-    begin
-      lParagraphPropsStr := '';
+            // tmp string to help see the text in the debugger
+            lCurStyleTmpStr := ' <style:style style:name="' + StyleNameToODTStyleName ( AData , i , False ) + '" style:display-name="' + CurStyle . Name + '" style:family="text" style:parent-style-name="' + CurStyleParent + '" >' + LineEnding + ' <style:text-properties ' + lTextPropsStr + ' />' + LineEnding + ' </style:style>' + LineEnding
+            FStyles := FStyles + lCurStyleTmpStr
+        else:
+            // Paragraph kind
+            lParagraphPropsStr := ''
 
-      // If any one value in here is set, then ALL inherited values are overridden
-      // In other words, we must fully define the style paragraph properties,
-      // we can't rely on LibreOffice Style Inheritance...
-      // TODO: Confirm if this applies to Text Properties as well...
+            // If any one value in here is set, then ALL inherited values are overridden
+            // In other words, we must fully define the style paragraph properties,
+            // we can't rely on LibreOffice Style Inheritance...
+            // TODO: Confirm if this applies to Text Properties as well...
 
-      if sseMarginTop in CurStyle.SetElements then
-        lParagraphPropsStr := lParagraphPropsStr + 'fo:margin-top="'+FloatToODTText(CurStyle.MarginTop)+'mm" ';
-      if sseMarginBottom in CurStyle.SetElements then
-        lParagraphPropsStr := lParagraphPropsStr + 'fo:margin-bottom="'+FloatToODTText(CurStyle.MarginBottom)+'mm" ';
-      if sseMarginLeft in CurStyle.SetElements then
-        lParagraphPropsStr := lParagraphPropsStr + 'fo:margin-left="'+FloatToODTText(CurStyle.MarginLeft)+'mm" ';
-      if sseMarginRight in CurStyle.SetElements then
-        lParagraphPropsStr := lParagraphPropsStr + 'fo:margin-right="'+FloatToODTText(CurStyle.MarginRight)+'mm" ';
-      if (spbfAlignment in CurStyle.SetElements) then
-        lParagraphPropsStr := lParagraphPropsStr + 'fo:text-align="'+LU_ALIGN[CurStyle.Alignment]+'" ';
-      if CurStyle.SuppressSpacingBetweenSameParagraphs then
-        lParagraphPropsStr := lParagraphPropsStr + 'style:contextual-spacing="true" ';
-      //else
-      //  lParagraphPropsStr := lParagraphPropsStr + 'style:contextual-spacing="false" ';
+            if sseMarginTop in CurStyle . SetElements then:
+                lParagraphPropsStr := lParagraphPropsStr + 'fo:margin-top="' + FloatToODTText ( CurStyle . MarginTop ) + 'mm" '
+            if sseMarginBottom in CurStyle . SetElements then:
+                lParagraphPropsStr := lParagraphPropsStr + 'fo:margin-bottom="' + FloatToODTText ( CurStyle . MarginBottom ) + 'mm" '
+            if sseMarginLeft in CurStyle . SetElements then:
+                lParagraphPropsStr := lParagraphPropsStr + 'fo:margin-left="' + FloatToODTText ( CurStyle . MarginLeft ) + 'mm" '
+            if sseMarginRight in CurStyle . SetElements then:
+                lParagraphPropsStr := lParagraphPropsStr + 'fo:margin-right="' + FloatToODTText ( CurStyle . MarginRight ) + 'mm" '
+            if ( spbfAlignment in CurStyle . SetElements ) then:
+                lParagraphPropsStr := lParagraphPropsStr + 'fo:text-align="' + LU_ALIGN [ CurStyle . Alignment ] + '" '
+            if CurStyle . SuppressSpacingBetweenSameParagraphs then:
+                lParagraphPropsStr := lParagraphPropsStr + 'style:contextual-spacing="true" '
+            //else
+            //  lParagraphPropsStr := lParagraphPropsStr + 'style:contextual-spacing="false" ';
 
-      lCurStyleTmpStr := // tmp string to help see the text in the debugger
-       '  <style:style style:name="'+StyleNameToODTStyleName(AData, i, False)+'" style:display-name="'+ CurStyle.Name +'" style:family="paragraph" style:parent-style-name="'+CurStyleParent+'" style:class="text">' + LineEnding +
-       '    <style:paragraph-properties '+lParagraphPropsStr+' />' + LineEnding +
-       '    <style:text-properties '+lTextPropsStr+' />' + LineEnding +
-       '  </style:style>' + LineEnding;
-      FStyles := FStyles + lCurStyleTmpStr;
-    end;
-{
+            // tmp string to help see the text in the debugger
+            lCurStyleTmpStr := ' <style:style style:name="' + StyleNameToODTStyleName ( AData , i , False ) + '" style:display-name="' + CurStyle . Name + '" style:family="paragraph" style:parent-style-name="' + CurStyleParent + '" style:class="text">' + LineEnding + ' <style:paragraph-properties ' + lParagraphPropsStr + ' />' + LineEnding + ' <style:text-properties ' + lTextPropsStr + ' />' + LineEnding + ' </style:style>' + LineEnding
+            FStyles := FStyles + lCurStyleTmpStr
+        {
     <style:style style:name="Heading" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Text_20_body" style:class="text">
       <style:paragraph-properties fo:margin-top="0.423cm" fo:margin-bottom="0.212cm" style:contextual-spacing="false" fo:keep-with-next="always" />
       <style:text-properties style:font-name="Arial" fo:font-size="14pt" style:font-name-asian="Microsoft YaHei" style:font-size-asian="14pt" style:font-name-complex="Mangal" style:font-size-complex="14pt" />
@@ -688,432 +506,236 @@ begin
       <style:text-properties fo:color="#000080" fo:language="zxx" fo:country="none" style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color" style:language-asian="zxx" style:country-asian="none" style:language-complex="zxx" style:country-complex="none" />
     </style:style>
     }
-  end;
 
-  FStyles := FStyles +
-   '  <style:style style:name="Bullet_20_Symbols" style:display-name="Bullet Symbols" style:family="text">' + LineEnding +
-   '    <style:text-properties style:font-name="OpenSymbol" style:font-name-asian="OpenSymbol" style:font-name-complex="OpenSymbol" />' + LineEnding +
-   '  </style:style>' + LineEnding;
+    FStyles := FStyles + ' <style:style style:name="Bullet_20_Symbols" style:display-name="Bullet Symbols" style:family="text">' + LineEnding + ' <style:text-properties style:font-name="OpenSymbol" style:font-name-asian="OpenSymbol" style:font-name-complex="OpenSymbol" />' + LineEnding + ' </style:style>' + LineEnding
 
-  FStyles := FStyles +
-   '  <text:outline-style style:name="Outline">' + LineEnding +
-   '    <text:outline-level-style text:level="1" style:num-format="">' + LineEnding +
-   '      <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-   '        <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="0.762cm" fo:text-indent="-0.762cm" fo:margin-left="0.762cm" />' + LineEnding +
-   '      </style:list-level-properties>' + LineEnding +
-   '    </text:outline-level-style>' + LineEnding +
-   '    <text:outline-level-style text:level="2" style:num-format="">' + LineEnding +
-   '      <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-   '        <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="1.016cm" fo:text-indent="-1.016cm" fo:margin-left="1.016cm" />' + LineEnding +
-   '      </style:list-level-properties>' + LineEnding +
-   '    </text:outline-level-style>' + LineEnding +
-   '    <text:outline-level-style text:level="3" style:num-format="">' + LineEnding +
-   '      <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-   '        <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="1.27cm" fo:text-indent="-1.27cm" fo:margin-left="1.27cm" />' + LineEnding +
-   '      </style:list-level-properties>' + LineEnding +
-   '    </text:outline-level-style>' + LineEnding +
-   '    <text:outline-level-style text:level="4" style:num-format="">' + LineEnding +
-   '      <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-   '        <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="1.524cm" fo:text-indent="-1.524cm" fo:margin-left="1.524cm" />' + LineEnding +
-   '      </style:list-level-properties>' + LineEnding +
-   '    </text:outline-level-style>' + LineEnding +
-   '    <text:outline-level-style text:level="5" style:num-format="">' + LineEnding +
-   '      <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-   '        <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="1.778cm" fo:text-indent="-1.778cm" fo:margin-left="1.778cm" />' + LineEnding +
-   '      </style:list-level-properties>' + LineEnding +
-   '    </text:outline-level-style>' + LineEnding +
-   '    <text:outline-level-style text:level="6" style:num-format="">' + LineEnding +
-   '      <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-   '        <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="2.032cm" fo:text-indent="-2.032cm" fo:margin-left="2.032cm" />' + LineEnding +
-   '      </style:list-level-properties>' + LineEnding +
-   '    </text:outline-level-style>' + LineEnding +
-   '    <text:outline-level-style text:level="7" style:num-format="">' + LineEnding +
-   '      <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-   '        <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="2.286cm" fo:text-indent="-2.286cm" fo:margin-left="2.286cm" />' + LineEnding +
-   '      </style:list-level-properties>' + LineEnding +
-   '    </text:outline-level-style>' + LineEnding +
-   '    <text:outline-level-style text:level="8" style:num-format="">' + LineEnding +
-   '      <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-   '        <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="2.54cm" fo:text-indent="-2.54cm" fo:margin-left="2.54cm" />' + LineEnding +
-   '      </style:list-level-properties>' + LineEnding +
-   '    </text:outline-level-style>' + LineEnding +
-   '    <text:outline-level-style text:level="9" style:num-format="">' + LineEnding +
-   '      <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-   '        <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="2.794cm" fo:text-indent="-2.794cm" fo:margin-left="2.794cm" />' + LineEnding +
-   '      </style:list-level-properties>' + LineEnding +
-   '    </text:outline-level-style>' + LineEnding +
-   '    <text:outline-level-style text:level="10" style:num-format="">' + LineEnding +
-   '      <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-   '        <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="3.048cm" fo:text-indent="-3.048cm" fo:margin-left="3.048cm" />' + LineEnding +
-   '      </style:list-level-properties>' + LineEnding +
-   '    </text:outline-level-style>' + LineEnding +
-   '  </text:outline-style>' + LineEnding;
+    FStyles := FStyles + ' <text:outline-style style:name="Outline">' + LineEnding + ' <text:outline-level-style text:level="1" style:num-format="">' + LineEnding + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="0.762cm" fo:text-indent="-0.762cm" fo:margin-left="0.762cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding + ' </text:outline-level-style>' + LineEnding + ' <text:outline-level-style text:level="2" style:num-format="">' + LineEnding + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="1.016cm" fo:text-indent="-1.016cm" fo:margin-left="1.016cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding + ' </text:outline-level-style>' + LineEnding + ' <text:outline-level-style text:level="3" style:num-format="">' + LineEnding + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="1.27cm" fo:text-indent="-1.27cm" fo:margin-left="1.27cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding + ' </text:outline-level-style>' + LineEnding + ' <text:outline-level-style text:level="4" style:num-format="">' + LineEnding + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="1.524cm" fo:text-indent="-1.524cm" fo:margin-left="1.524cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding + ' </text:outline-level-style>' + LineEnding + ' <text:outline-level-style text:level="5" style:num-format="">' + LineEnding + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="1.778cm" fo:text-indent="-1.778cm" fo:margin-left="1.778cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding + ' </text:outline-level-style>' + LineEnding + ' <text:outline-level-style text:level="6" style:num-format="">' + LineEnding + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="2.032cm" fo:text-indent="-2.032cm" fo:margin-left="2.032cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding + ' </text:outline-level-style>' + LineEnding + ' <text:outline-level-style text:level="7" style:num-format="">' + LineEnding + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="2.286cm" fo:text-indent="-2.286cm" fo:margin-left="2.286cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding + ' </text:outline-level-style>' + LineEnding + ' <text:outline-level-style text:level="8" style:num-format="">' + LineEnding + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="2.54cm" fo:text-indent="-2.54cm" fo:margin-left="2.54cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding + ' </text:outline-level-style>' + LineEnding + ' <text:outline-level-style text:level="9" style:num-format="">' + LineEnding + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="2.794cm" fo:text-indent="-2.794cm" fo:margin-left="2.794cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding + ' </text:outline-level-style>' + LineEnding + ' <text:outline-level-style text:level="10" style:num-format="">' + LineEnding + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="3.048cm" fo:text-indent="-3.048cm" fo:margin-left="3.048cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding + ' </text:outline-level-style>' + LineEnding + ' </text:outline-style>' + LineEnding
 
-  // Build up the List definitions - store in Styles.xml, not content.xml
-   For i := 0 To AData.GetListStyleCount-1 Do
-   begin
-     CurListStyle := AData.GetListStyle(i);
+    // Build up the List definitions - store in Styles.xml, not content.xml
+    For i := 0 To AData . GetListStyleCount - 1 Do:
+        CurListStyle := AData . GetListStyle ( i )
 
-     FStyles := FStyles +
-       '    <text:list-style style:name="'+ListStyleNameToODTText(AData, CurListStyle)+'">' + LineEnding;
+        FStyles := FStyles + ' <text:list-style style:name="' + ListStyleNameToODTText ( AData , CurListStyle ) + '">' + LineEnding
 
-     For j := 0 To CurListStyle.GetListLevelStyleCount-1 Do
-     Begin
-       CurListLevelStyle := CurListStyle.GetListLevelStyle(j);
-       CurLevel := IntToStr(CurListLevelStyle.Level+1); // Note the +1...
+        For j := 0 To CurListStyle . GetListLevelStyleCount - 1 Do:
+            CurListLevelStyle := CurListStyle . GetListLevelStyle ( j )
+            CurLevel := IntToStr ( CurListLevelStyle . Level + 1 )
+            // Note the +1...
 
-       // Open Bullet or Number...
-       If CurListLevelStyle.Kind=vlskBullet Then
-         FStyles := FStyles +
-           '      <text:list-level-style-bullet text:level="'+CurLevel+'" '+
-                     'text:style-name="Bullet_20_Symbols" '+
-                     'text:bullet-char="'+CurListLevelStyle.Bullet+'">' + LineEnding
+            // Open Bullet or Number...
+            If CurListLevelStyle . Kind = vlskBullet Then:
+                FStyles := FStyles + ' <text:list-level-style-bullet text:level="' + CurLevel + '" ' + 'text:style-name="Bullet_20_Symbols" ' + 'text:bullet-char="' + CurListLevelStyle . Bullet + '">' + LineEnding
+            else:
+                sLevelAttr := 'text:level="' + CurLevel + '" '
 
-       Else
-       Begin
-         sLevelAttr:='text:level="'+CurLevel+'" ';
+                If CurListLevelStyle . Prefix <> '' Then:
+                    sLevelAttr := Format ( '%s style:num-prefix="%s"' , [ sLevelAttr , CurListLevelStyle . Prefix ] )
 
-         If CurListLevelStyle.Prefix<>'' Then
-           sLevelAttr := Format('%s style:num-prefix="%s"', [sLevelAttr, CurListLevelStyle.Prefix]);
+                If CurListLevelStyle . Suffix <> '' Then:
+                    sLevelAttr := Format ( '%s style:num-suffix="%s"' , [ sLevelAttr , CurListLevelStyle . Suffix ] )
 
-         If CurListLevelStyle.Suffix<>'' Then
-           sLevelAttr := Format('%s style:num-suffix="%s"', [sLevelAttr, CurListLevelStyle.Suffix]);
+                sLevelAttr := sLevelAttr + ' style:num-format="' + LU_NUMBERFORMAT [ CurListLevelStyle . NumberFormat ] + '"'
 
-         sLevelAttr := sLevelAttr + ' style:num-format="'+LU_NUMBERFORMAT[CurListLevelStyle.NumberFormat]+'"';
+                // Display previous levels in Leader?
+                If ( CurListLevelStyle . DisplayLevels ) And ( CurLevel <> '1' ) Then:
+                    sLevelAttr := Format ( '%s text:display-levels="%s"' , [ sLevelAttr , CurLevel ] )
 
-         // Display previous levels in Leader?
-         If (CurListLevelStyle.DisplayLevels) And (CurLevel<>'1') Then
-           sLevelAttr := Format('%s text:display-levels="%s"', [sLevelAttr, CurLevel]);
+                FStyles := FStyles + ' <text:list-level-style-number ' + sLevelAttr + '>' + LineEnding
 
-         FStyles := FStyles +
-           '      <text:list-level-style-number ' + sLevelAttr +'>' + LineEnding;
-       End;
+            // Common Level properties
+            // 'text:list-tab-stop-position="'+FloatToODTText(CurListLevelStyle.MarginLeft/10)+'cm" '+
+            FStyles := FStyles + ' <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding + ' <style:list-level-label-alignment text:label-followed-by="listtab" ' + 'fo:text-indent="-' + FloatToODTText ( CurListLevelStyle . HangingIndent / 10 ) + 'cm" ' + 'fo:margin-left="' + FloatToODTText ( CurListLevelStyle . MarginLeft / 10 ) + 'cm" />' + LineEnding + ' </style:list-level-properties>' + LineEnding
 
-       // Common Level properties
-       FStyles:=FStyles +
-           '        <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">' + LineEnding +
-           '          <style:list-level-label-alignment text:label-followed-by="listtab" '+
-                       // 'text:list-tab-stop-position="'+FloatToODTText(CurListLevelStyle.MarginLeft/10)+'cm" '+
-                        'fo:text-indent="-'+FloatToODTText(CurListLevelStyle.HangingIndent/10)+'cm" '+
-                        'fo:margin-left="'+FloatToODTText(CurListLevelStyle.MarginLeft/10)+'cm" />' + LineEnding +
-           '        </style:list-level-properties>' + LineEnding;
+            // Close Bullet or Number
+            If CurListLevelStyle . Kind = vlskBullet Then:
+                FStyles := FStyles + ' </text:list-level-style-bullet>' + LineEnding
+            else:
+                FStyles := FStyles + ' </text:list-level-style-number>' + LineEnding
 
-       // Close Bullet or Number
-       If CurListLevelStyle.Kind=vlskBullet Then
-         FStyles:=FStyles + '      </text:list-level-style-bullet>' + LineEnding
-       Else
-         FStyles:=FStyles + '      </text:list-level-style-number>' + LineEnding
-     end;
+        FStyles := FStyles + ' </text:list-style>' + LineEnding
 
-     FStyles := FStyles +    '    </text:list-style>' + LineEnding;
-   end;
+    FStyles := FStyles + ' <text:notes-configuration text:note-class="footnote" style:num-format="1" text:start-value="0" text:footnotes-position="page" text:start-numbering-at="document" />' + LineEnding
+    FStyles := FStyles + ' <text:notes-configuration text:note-class="endnote" style:num-format="i" text:start-value="0" />' + LineEnding
+    FStyles := FStyles + ' <text:linenumbering-configuration text:number-lines="false" text:offset="0.499cm" style:num-format="1" text:number-position="left" text:increment="5" />' + LineEnding
+    FStyles := FStyles + '</office:styles>' + LineEnding
 
-   FStyles := FStyles +
-   '  <text:notes-configuration text:note-class="footnote" style:num-format="1" text:start-value="0" text:footnotes-position="page" text:start-numbering-at="document" />' + LineEnding;
-  FStyles := FStyles +
-   '  <text:notes-configuration text:note-class="endnote" style:num-format="i" text:start-value="0" />' + LineEnding;
-  FStyles := FStyles +
-   '  <text:linenumbering-configuration text:number-lines="false" text:offset="0.499cm" style:num-format="1" text:number-position="left" text:increment="5" />' + LineEnding;
-  FStyles := FStyles +
-   '</office:styles>' + LineEnding;
+    // ----------------------------
+    // Automatic Styles
+    // ----------------------------
 
-  // ----------------------------
-  // Automatic Styles
-  // ----------------------------
+    FStyles := FStyles + '<office:automatic-styles>' + LineEnding + FAutomaticStyles + LineEnding + '</office:automatic-styles>' + LineEnding
 
-  FStyles := FStyles +
-   '<office:automatic-styles>' + LineEnding +
-     FAutomaticStyles + LineEnding +
-   '</office:automatic-styles>' + LineEnding;
+    FStyles := FStyles + '<office:master-styles>' + LineEnding + FMasterStyles + LineEnding + '</office:master-styles>' + LineEnding
 
-  FStyles := FStyles +
-   '<office:master-styles>' + LineEnding +
-     FMasterStyles + LineEnding +
-   '</office:master-styles>' + LineEnding;
+    FStyles := FStyles + '</office:document-styles>'
 
-  FStyles := FStyles +
-   '</office:document-styles>';
-end;
+procedure TvODTVectorialWriter . WriteDocument ( AData : TvVectorialDocument ):
+    var
+        i : Integer
+        sPrefix : String
+        sAutomaticStyles : String
+        CurPage : TvPage
+        CurTextPage : TvTextPageSequence absolute CurPage
+        oCrossRef : TListStyle_Style
 
-procedure TvODTVectorialWriter.WriteDocument(AData: TvVectorialDocument);
-var
-  i: Integer;
-  sPrefix : String;
-  sAutomaticStyles : String;
-  CurPage: TvPage;
-  CurTextPage: TvTextPageSequence absolute CurPage;
-  oCrossRef: TListStyle_Style;
+    // content.xml will be built up by
+    //    sPrefix + sAutomaticStyles + FContent
 
-begin
-  // content.xml will be built up by
-  //    sPrefix + sAutomaticStyles + FContent
+    sPrefix := XML_HEADER + LineEnding + '<office:document-content xmlns:office="' + SCHEMAS_XMLNS_OFFICE + '"' + ' xmlns:style="' + SCHEMAS_XMLNS_STYLE + '"' + ' xmlns:text="' + SCHEMAS_XMLNS_TEXT + '"' + ' xmlns:table="' + SCHEMAS_XMLNS_TABLE + '"' + ' xmlns:draw="' + SCHEMAS_XMLNS_DRAW + '"' + ' xmlns:fo="' + SCHEMAS_XMLNS_FO + '"' + ' xmlns:xlink="' + SCHEMAS_XMLNS_XLINK + '"' + ' xmlns:dc="' + SCHEMAS_XMLNS_DC + '"' + ' xmlns:meta="' + SCHEMAS_XMLNS_META + '"' + ' xmlns:number="' + SCHEMAS_XMLNS_NUMBER + '"' + ' xmlns:svg="' + SCHEMAS_XMLNS_SVG + '"' + ' xmlns:chart="' + SCHEMAS_XMLNS_CHART + '"' + ' xmlns:dr3D="' + SCHEMAS_XMLNS_DR3D + '"' + ' xmlns:math="' + SCHEMAS_XMLNS_MATH + '"' + ' xmlns:form="' + SCHEMAS_XMLNS_FORM + '"' + ' xmlns:script="' + SCHEMAS_XMLNS_SCRIPT + '"' + ' xmlns:ooo="' + SCHEMAS_XMLNS_OOO + '"' + ' xmlns:oooc="' + SCHEMAS_XMLNS_OOOC + '"' + ' xmlns:xforms="' + SCHEMAS_XMLNS_XFORMS + '"' + ' xmlns:xsi="' + SCHEMAS_XMLNS_XSI + '"' + ' xmlns:rpt="' + SCHEMAS_XMLNS_RPT + '"' + ' xmlns:of="' + SCHEMAS_XMLNS_OF + '"' + ' xmlns:xhtml="' + SCHEMAS_XMLNS_XHTML + '"' + ' xmlns:grddl="' + SCHEMAS_XMLNS_GRDDL + '"' + ' xmlns:officeooo="' + SCHEMAS_XMLNS_OFFICEOOO + '"' + ' xmlns:tableooo="' + SCHEMAS_XMLNS_TABLEOOO + '"' + ' xmlns:drawooo="' + SCHEMAS_XMLNS_DRAWOOO + '"' + ' xmlns:calcext="' + SCHEMAS_XMLNS_CALCEXT + '"' + ' xmlns:field="' + SCHEMAS_XMLNS_FIELD + '"' + ' xmlns:formx="' + SCHEMAS_XMLNS_FORMX + '"' + ' xmlns:css3t="' + SCHEMAS_XMLNS_CSS3T + '"' + ' office:version="1.2">' + LineEnding
+    sPrefix := sPrefix + ' <office:scripts />' + LineEnding
+    sPrefix := sPrefix + ' <office:font-face-decls>' + LineEnding + ' <style:font-face style:name="Mangal1" svg:font-family="Mangal" />' + LineEnding + ' <style:font-face style:name="OpenSymbol" svg:font-family="OpenSymbol" />' + LineEnding + ' <style:font-face style:name="Times New Roman" svg:font-family="''Times New Roman''" style:font-family-generic="roman" style:font-pitch="variable" />' + LineEnding + ' <style:font-face style:name="Arial" svg:font-family="Arial" style:font-family-generic="swiss" style:font-pitch="variable" />' + LineEnding + ' <style:font-face style:name="Mangal" svg:font-family="Mangal" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding + ' <style:font-face style:name="Microsoft YaHei" svg:font-family="''Microsoft YaHei''" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding + ' <style:font-face style:name="SimSun" svg:font-family="SimSun" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding + ' <style:font-face style:name="Segoe UI" svg:font-family="Segoe UI" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding + ' <style:font-face style:name="Calibri" svg:font-family="Calibri" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding + ' <style:font-face style:name="Calibri Light" svg:font-family="Calibri Light" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding + ' </office:font-face-decls>' + LineEnding
 
-  sPrefix :=
-   XML_HEADER + LineEnding +
-   '<office:document-content xmlns:office="' + SCHEMAS_XMLNS_OFFICE + '"' +
-     ' xmlns:style="' + SCHEMAS_XMLNS_STYLE + '"' +
-     ' xmlns:text="' + SCHEMAS_XMLNS_TEXT + '"' +
-     ' xmlns:table="' + SCHEMAS_XMLNS_TABLE + '"' +
-     ' xmlns:draw="' + SCHEMAS_XMLNS_DRAW + '"' +
-     ' xmlns:fo="' + SCHEMAS_XMLNS_FO + '"' +
-     ' xmlns:xlink="' + SCHEMAS_XMLNS_XLINK + '"' +
-     ' xmlns:dc="' + SCHEMAS_XMLNS_DC + '"' +
-     ' xmlns:meta="' + SCHEMAS_XMLNS_META + '"' +
-     ' xmlns:number="' + SCHEMAS_XMLNS_NUMBER + '"' +
-     ' xmlns:svg="' + SCHEMAS_XMLNS_SVG + '"' +
-     ' xmlns:chart="' + SCHEMAS_XMLNS_CHART + '"' +
-     ' xmlns:dr3D="' + SCHEMAS_XMLNS_DR3D + '"' +
-     ' xmlns:math="' + SCHEMAS_XMLNS_MATH + '"' +
-     ' xmlns:form="' + SCHEMAS_XMLNS_FORM + '"' +
-     ' xmlns:script="' + SCHEMAS_XMLNS_SCRIPT + '"' +
-     ' xmlns:ooo="' + SCHEMAS_XMLNS_OOO + '"' +
-     ' xmlns:oooc="' + SCHEMAS_XMLNS_OOOC + '"' +
-     ' xmlns:xforms="' + SCHEMAS_XMLNS_XFORMS + '"' +
-     ' xmlns:xsi="' + SCHEMAS_XMLNS_XSI + '"' +
-     ' xmlns:rpt="' + SCHEMAS_XMLNS_RPT + '"' +
-     ' xmlns:of="' + SCHEMAS_XMLNS_OF + '"' +
-     ' xmlns:xhtml="' + SCHEMAS_XMLNS_XHTML + '"' +
-     ' xmlns:grddl="' + SCHEMAS_XMLNS_GRDDL + '"' +
-     ' xmlns:officeooo="' + SCHEMAS_XMLNS_OFFICEOOO + '"' +
-     ' xmlns:tableooo="' + SCHEMAS_XMLNS_TABLEOOO + '"' +
-     ' xmlns:drawooo="' + SCHEMAS_XMLNS_DRAWOOO + '"' +
-     ' xmlns:calcext="' + SCHEMAS_XMLNS_CALCEXT + '"' +
-     ' xmlns:field="' + SCHEMAS_XMLNS_FIELD + '"' +
-     ' xmlns:formx="' + SCHEMAS_XMLNS_FORMX + '"' +
-     ' xmlns:css3t="' + SCHEMAS_XMLNS_CSS3T + '"' +
-     ' office:version="1.2">' + LineEnding;
-  sPrefix := sPrefix +
-     '  <office:scripts />' + LineEnding;
-  sPrefix := sPrefix +
-     '  <office:font-face-decls>' + LineEnding +
-     '    <style:font-face style:name="Mangal1" svg:font-family="Mangal" />' + LineEnding +
-     '    <style:font-face style:name="OpenSymbol" svg:font-family="OpenSymbol" />' + LineEnding +
-     '    <style:font-face style:name="Times New Roman" svg:font-family="''Times New Roman''" style:font-family-generic="roman" style:font-pitch="variable" />' + LineEnding +
-     '    <style:font-face style:name="Arial" svg:font-family="Arial" style:font-family-generic="swiss" style:font-pitch="variable" />' + LineEnding +
-     '    <style:font-face style:name="Mangal" svg:font-family="Mangal" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding +
-     '    <style:font-face style:name="Microsoft YaHei" svg:font-family="''Microsoft YaHei''" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding +
-     '    <style:font-face style:name="SimSun" svg:font-family="SimSun" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding +
-     '    <style:font-face style:name="Segoe UI" svg:font-family="Segoe UI" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding +
-     '    <style:font-face style:name="Calibri" svg:font-family="Calibri" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding +
-     '    <style:font-face style:name="Calibri Light" svg:font-family="Calibri Light" style:font-family-generic="system" style:font-pitch="variable" />' + LineEnding +
-     '  </office:font-face-decls>' + LineEnding;
+    // Build the main content of the document
+    FContent := ' <office:body>' + LineEnding
 
-  // Build the main content of the document
-  FContent := '  <office:body>' + LineEnding;
+    FContent := FContent + ' <office:text>' + LineEnding
 
-  FContent := FContent +
-     '    <office:text>' + LineEnding;
+    FContent := FContent + ' <text:sequence-decls>' + LineEnding + ' <text:sequence-decl text:display-outline-level="0" text:name="Illustration" />' + LineEnding + ' <text:sequence-decl text:display-outline-level="0" text:name="Table" />' + LineEnding + ' <text:sequence-decl text:display-outline-level="0" text:name="Text" />' + LineEnding + ' <text:sequence-decl text:display-outline-level="0" text:name="Drawing" />' + LineEnding + ' </text:sequence-decls>' + LineEnding
 
-  FContent := FContent +
-     '      <text:sequence-decls>' + LineEnding +
-     '        <text:sequence-decl text:display-outline-level="0" text:name="Illustration" />' + LineEnding +
-     '        <text:sequence-decl text:display-outline-level="0" text:name="Table" />' + LineEnding +
-     '        <text:sequence-decl text:display-outline-level="0" text:name="Text" />' + LineEnding +
-     '        <text:sequence-decl text:display-outline-level="0" text:name="Drawing" />' + LineEnding +
-     '      </text:sequence-decls>' + LineEnding;
+    FNewPageSequence := False
 
-  FNewPageSequence := False;
+    // During each WritePage (and nested calls) FContentAutomaticStyles gets built up
+    for i := 0 to AData . GetPageCount ( ) - 1 do:
+        CurPage := AData . GetPage ( i )
+        if CurPage is TvTextPageSequence then:
+            WritePage ( CurTextPage , AData )
 
-  // During each WritePage (and nested calls) FContentAutomaticStyles gets built up
-  for i := 0 to AData.GetPageCount()-1 do
-  begin
-    CurPage := AData.GetPage(i);
-    if CurPage is TvTextPageSequence then
-      WritePage(CurTextPage, AData);
-  end;
+    FContent := FContent + ' </office:text>' + LineEnding
+    FContent := FContent + ' </office:body>' + LineEnding
+    FContent := FContent + '</office:document-content>' + LineEnding
 
-  FContent := FContent +
-     '    </office:text>' + LineEnding;
-  FContent := FContent +
-     '  </office:body>' + LineEnding;
-  FContent := FContent +
-     '</office:document-content>' + LineEnding;
+    // Build up the automatic styles detailed in the content.xml
+    sAutomaticStyles := ' <office:automatic-styles>' + LineEnding
 
-  // Build up the automatic styles detailed in the content.xml
-  sAutomaticStyles := '  <office:automatic-styles>' + LineEnding;
+    // Add all the List Definition / Paragraph Style
+    // cross references
 
-  // Add all the List Definition / Paragraph Style
-  // cross references
+    for i := 0 to FList_StyleCrossRef . Count - 1 Do:
+        oCrossRef := TListStyle_Style ( FList_StyleCrossRef [ i ] )
 
-  for i := 0 to FList_StyleCrossRef.Count-1 Do
-  begin
-    oCrossRef := TListStyle_Style(FList_StyleCrossRef[i]);
+        sAutomaticStyles := sAutomaticStyles + ' <style:style style:name="' + FList_StyleCrossRef . AsText ( i ) + '" ' + 'style:family="paragraph" ' + 'style:parent-style-name="' + StyleNameToODTStyleName ( AData , oCrossRef . Style , False ) + '" ' + 'style:list-style-name="' + ListStyleNameToODTText ( AData , oCrossRef . ListStyle ) + '" />' + LineEnding
 
-    sAutomaticStyles := sAutomaticStyles +
-      '    <style:style style:name="'+FList_StyleCrossRef.AsText(i)+'" '+
-                       'style:family="paragraph" '+
-                       'style:parent-style-name="'+StyleNameToODTStyleName(AData, oCrossRef.Style, False)+'" '+
-                       'style:list-style-name="'+ListStyleNameToODTText(AData, oCrossRef.ListStyle)+'" />' + LineEnding;
-  end;
+    // Now add any Automatic Styles built during WritePage..
+    sAutomaticStyles := sAutomaticStyles + FContentAutomaticStyles
 
-  // Now add any Automatic Styles built during WritePage..
-  sAutomaticStyles := sAutomaticStyles + FContentAutomaticStyles;
+    sAutomaticStyles := sAutomaticStyles + ' </office:automatic-styles>' + LineEnding
 
-  sAutomaticStyles := sAutomaticStyles +
-    '  </office:automatic-styles>' + LineEnding;
+    // Now piece it all together
+    FContent := sPrefix + sAutomaticStyles + FContent
 
-  // Now piece it all together
-  FContent := sPrefix + sAutomaticStyles + FContent;
-end;
+procedure TvODTVectorialWriter . WritePage ( ACurPage : TvTextPageSequence ; AData : TvVectorialDocument ):
+    var
+        i : Integer
+        lCurEntity : TvEntity
+    FNewPageSequence := True
+    for i := 0 to ACurPage . GetEntitiesCount ( ) - 1 do:
+        lCurEntity := ACurPage . GetEntity ( i )
 
-procedure TvODTVectorialWriter.WritePage(ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
-var
-  i: Integer;
-  lCurEntity: TvEntity;
-begin
-  FNewPageSequence := True;
-  for i := 0 to ACurPage.GetEntitiesCount()-1 do
-  begin
-    lCurEntity := ACurPage.GetEntity(i);
+        if ( lCurEntity is TvParagraph ) then:
+            WriteParagraph ( TvParagraph ( lCurEntity ) , ACurPage , AData )
+        if ( lCurEntity is TvList ) then:
+            WriteList ( TvList ( lCurEntity ) , ACurPage , AData )
+        if ( lCurEntity is TvTable ) then:
+            WriteTable ( TvTable ( lCurEntity ) , ACurPage , AData )
 
-    if (lCurEntity is TvParagraph) then
-      WriteParagraph(TvParagraph(lCurEntity), ACurPage, AData);
-    if (lCurEntity is TvList) then
-      WriteList(TvList(lCurEntity), ACurPage, AData);
-    if (lCurEntity is TvTable) then
-      WriteTable(TvTable(lCurEntity), ACurPage, AData);
-  end;
-end;
+procedure TvODTVectorialWriter . WriteParagraph ( AEntity : TvParagraph ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument ):
+    var
+        EntityKindName , AEntityStyleName , lOutlineLevel : string
+        sAutoStyleName , sPageMasterName , sPageLayoutName : String
+        sOrientation : String
+        i : Integer
+        lCurEntity : TvEntity
+        dWidth , dHeight : Double
+    lOutlineLevel := ''
+    if AEntity . Style = nil then:
+        EntityKindName := 'p'
+        AEntityStyleName := 'Standard'
+    else:
+        case AEntity . Style . GetKind ( ) of:
+            vskHeading:
+                EntityKindName := 'h'
+                lOutlineLevel := 'text:outline-level="' + IntToStr ( AEntity . Style . HeadingLevel ) + '" '
+            else:
+                // vskTextBody;
+                EntityKindName := 'p'
 
-procedure TvODTVectorialWriter.WriteParagraph(AEntity: TvParagraph;
-  ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
-var
-  EntityKindName, AEntityStyleName, lOutlineLevel: string;
-  sAutoStyleName, sPageMasterName, sPageLayoutName : String;
-  sOrientation : String;
-  i: Integer;
-  lCurEntity: TvEntity;
-  dWidth, dHeight : Double;
-begin
-  lOutlineLevel := '';
-  if AEntity.Style = nil then
-  begin
-    EntityKindName := 'p';
-    AEntityStyleName := 'Standard';
-  end
-  else
-  begin
-    case AEntity.Style.GetKind() of
-    vskHeading:
-    begin
-      EntityKindName := 'h';
-      lOutlineLevel := 'text:outline-level="'+IntToStr(AEntity.Style.HeadingLevel)+'" ';
-    end;
-    else // vskTextBody;
-      EntityKindName := 'p';
-    end;
+        AEntityStyleName := StyleNameToODTStyleName ( AData , AEntity . Style , False )
 
-    AEntityStyleName := StyleNameToODTStyleName(AData, AEntity.Style, False);
-  end;
+    If FNewPageSequence Then:
+        // Create an automatic style in both content.xml and style.xml
+        // and reference the newly created style in the text we're just
+        // about to write
+        // TODO: Find out how to deal with new Page Sequences with other
+        //       objects at the start of the page...
 
-  If FNewPageSequence Then
-  begin
-    // Create an automatic style in both content.xml and style.xml
-    // and reference the newly created style in the text we're just
-    // about to write
-    // TODO: Find out how to deal with new Page Sequences with other
-    //       objects at the start of the page...
+        Inc ( FAutomaticStyleID )
+        i := AData . GetPageIndex ( ACurPage )
 
-    Inc(FAutomaticStyleID);
-    i := AData.GetPageIndex(ACurPage);
+        sAutoStyleName := AEntityStyleName + '_P' + IntToStr ( FAutomaticStyleID )
+        sPageMasterName := 'Page_Sequence_' + IntToStr ( i + 1 )
+        sPageLayoutName := 'MPM' + IntToStr ( i + 1 )
 
-    sAutoStyleName := AEntityStyleName+'_P' + IntToStr(FAutomaticStyleID);
-    sPageMasterName := 'Page_Sequence_'+IntToStr(i+1);
-    sPageLayoutName := 'MPM'+IntToStr(i+1);
+        // Create an automatic style descended from AEntityStyleName
+        FContentAutomaticStyles := FContentAutomaticStyles + '<style:style style:name="' + sAutoStyleName + '"' + ' style:family="paragraph"' + ' style:master-page-name="' + sPageMasterName + '"' + ' style:parent-style-name="' + AEntityStyleName + '">' + LineEnding + '</style:style>' + LineEnding
 
-    // Create an automatic style descended from AEntityStyleName
-    FContentAutomaticStyles := FContentAutomaticStyles +
-      '<style:style style:name="'+sAutoStyleName+'"' +
-                  ' style:family="paragraph"' +
-                  ' style:master-page-name="'+sPageMasterName+'"' +
-                  ' style:parent-style-name="'+ AEntityStyleName +'">' +
-                  LineEnding +
-      '</style:style>'+ LineEnding;
+        // Define the MasterStyles in Styles.xml
+        // TODO: Add Header and Footer content to FMasterStyles
+        FMasterStyles := FMasterStyles + '<style:master-page style:name="' + sPageMasterName + '" style:display-name="Standard' + '" style:page-layout-name="' + sPageLayoutName + '"/>' + LineEnding
 
+        dWidth := ACurPage . Width
+        If dWidth = 0 Then:
+            dWidth := AData . Width
+        If dWidth = 0 Then:
+            dWidth := 210
+        // Default A4
 
-    // Define the MasterStyles in Styles.xml
-    // TODO: Add Header and Footer content to FMasterStyles
-    FMasterStyles := FMasterStyles +
-      '<style:master-page style:name="' + sPageMasterName + '" style:display-name="Standard' +
-      '" style:page-layout-name="' + sPageLayoutName + '"/>' + LineEnding;
+        dHeight := ACurPage . Height
+        If dHeight = 0 Then:
+            dHeight := AData . Height
+        If dHeight = 0 Then:
+            dHeight := 297
+        // Default A4
 
-    dWidth := ACurPage.Width;
-    If dWidth=0 Then
-      dWidth := AData.Width;
-    If dWidth=0 Then
-      dWidth := 210; // Default A4
+        If dWidth > dHeight Then:
+            sOrientation := 'landscape'
+        else:
+            sOrientation := 'portrait'
 
-    dHeight := ACurPage.Height;
-    If dHeight=0 Then
-      dHeight := AData.Height;
-    If dHeight=0 Then
-      dHeight := 297; // Default A4
+        // Define the page layout in Styles.xml
+        FAutomaticStyles := FAutomaticStyles + '<style:page-layout style:name="' + sPageLayoutName + '">' + LineEnding + ' <style:page-layout-properties ' + ' fo:page-width="' + FloatToODTText ( dWidth ) + 'mm"' + ' fo:page-height="' + FloatToODTText ( dHeight ) + 'mm"' + ' style:print-orientation="' + sOrientation + '"' + ' style:num-format="1"' + ' fo:margin-top="' + IntToStr ( ACurPage . MarginTop ) + 'mm"' + ' fo:margin-bottom="' + IntToStr ( ACurPage . MarginBottom ) + 'mm"' + ' fo:margin-left="' + IntToStr ( ACurPage . MarginLeft ) + 'mm"' + ' fo:margin-right="' + IntToStr ( ACurPage . MarginRight ) + 'mm"' + ' style:writing-mode="lr-tb"' + ' style:footnote-max-height="0in">' + LineEnding
 
-    If dWidth>dHeight Then
-      sOrientation := 'landscape'
-    else
-      sOrientation := 'portrait';
+        FAutomaticStyles := FAutomaticStyles + ' <style:footnote-sep style:width="0.0071in" style:distance-before-sep="0.0398in" style:distance-after-sep="0.0398in" style:line-style="solid" style:adjustment="left" style:rel-width="25%" style:color="#000000"/>' + LineEnding + ' </style:page-layout-properties>' + LineEnding + ' <style:header-style/>' + LineEnding + ' <style:footer-style/>' + LineEnding + '</style:page-layout>' + LineEnding
 
-    // Define the page layout in Styles.xml
-    FAutomaticStyles := FAutomaticStyles +
-      '<style:page-layout style:name="'+sPageLayoutName+'">'+ LineEnding+
-      '  <style:page-layout-properties '+
-                ' fo:page-width="'+FloatToODTText(dWidth)+'mm"'+
-                ' fo:page-height="'+FloatToODTText(dHeight)+'mm"'+
-                ' style:print-orientation="'+sOrientation+'"'+
-                ' style:num-format="1"' +
-                ' fo:margin-top="' + IntToStr(ACurPage.MarginTop) + 'mm"' +
-                ' fo:margin-bottom="' + IntToStr(ACurPage.MarginBottom) + 'mm"' +
-                ' fo:margin-left="' + IntToStr(ACurPage.MarginLeft) + 'mm"' +
-                ' fo:margin-right="' + IntToStr(ACurPage.MarginRight) + 'mm"' +
-                ' style:writing-mode="lr-tb"' +
-                ' style:footnote-max-height="0in">'+ LineEnding;
+        // Ensure the text is written out using the new Automatic Style
+        AEntityStyleName := sAutoStyleName
+        FNewPageSequence := False
 
-    FAutomaticStyles := FAutomaticStyles +
-      '	  <style:footnote-sep style:width="0.0071in" style:distance-before-sep="0.0398in" style:distance-after-sep="0.0398in" style:line-style="solid" style:adjustment="left" style:rel-width="25%" style:color="#000000"/>'+ LineEnding+
-      '	</style:page-layout-properties>'+ LineEnding+
-      '  <style:header-style/>'+ LineEnding+
-      '  <style:footer-style/>'+ LineEnding+
-      '</style:page-layout>' + LineEnding;
+    FContent := FContent + ' <text:' + EntityKindName + ' text:style-name="' + AEntityStyleName + '" ' + lOutlineLevel + '>'
 
-    // Ensure the text is written out using the new Automatic Style
-    AEntityStyleName:=sAutoStyleName;
-    FNewPageSequence:=False;
-  end;
+    for i := 0 to AEntity . GetEntitiesCount ( ) - 1 do:
+        lCurEntity := AEntity . GetEntity ( i )
 
-  FContent := FContent +
-    '    <text:'+EntityKindName+' text:style-name="'+AEntityStyleName+'" ' + lOutlineLevel +'>';
+        if ( lCurEntity is TvText ) then:
+            WriteTextSpan ( TvText ( lCurEntity ) , AEntity , ACurPage , AData )
+        else if ( lCurEntity is TvField ) then:
+            WriteField ( TvField ( lCurEntity ) , AEntity , ACurPage , AData )
+        else if ( lCurEntity is TvRasterImage ) then:
+            WriteRasterImage ( TvRasterImage ( lCurEntity ) , AEntity , ACurPage , AData )
+        else:
+            raise exception . create ( 'TvParagraph subentity ' + lCurEntity . ClassName + ' not handled' )
 
-  for i := 0 to AEntity.GetEntitiesCount()-1 do
-  begin
-    lCurEntity := AEntity.GetEntity(i);
+    FContent := FContent + '</text:' + EntityKindName + '>' + LineEnding
 
-    if (lCurEntity is TvText) then
-      WriteTextSpan(TvText(lCurEntity), AEntity, ACurPage, AData)
-    else if (lCurEntity is TvField) then
-      WriteField(TvField(lCurEntity), AEntity, ACurPage, AData)
-    else if (lCurEntity is TvRasterImage) then
-      WriteRasterImage(TvRasterImage(lCurEntity), AEntity, ACurPage, AData)
-    else
-      raise exception.create('TvParagraph subentity '+lCurEntity.ClassName+' not handled');
-  end;
-
-  FContent := FContent +
-    '</text:'+EntityKindName+'>' + LineEnding;
-end;
-
-procedure TvODTVectorialWriter.WriteTextSpan(AEntity: TvText; AParagraph: TvParagraph;
-  ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
-var
-  AEntityStyleName: string;
-  lStyle: TvStyle;
-  sText: String;
-begin
-  lStyle := AEntity.Style;
-  If lStyle<>Nil Then
-    AEntityStyleName:=StyleNameToODTStyleName(AData, lStyle, False);
-// No need to all GetCombinedStyle as Paragraph Style already applied in text:p tag
-(*
+procedure TvODTVectorialWriter . WriteTextSpan ( AEntity : TvText ; AParagraph : TvParagraph ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument ):
+    var
+        AEntityStyleName : string
+        lStyle : TvStyle
+        sText : String
+    lStyle := AEntity . Style
+    If lStyle <> Nil Then:
+        AEntityStyleName := StyleNameToODTStyleName ( AData , lStyle , False )
+    // No need to all GetCombinedStyle as Paragraph Style already applied in text:p tag
+    (*
   lStyle := AEntity.GetCombinedStyle(AParagraph);
   if lStyle = nil then
   begin
@@ -1124,7 +746,7 @@ begin
     AEntityStyleName := StyleNameToODTStyleName(AData, lStyle, False);
   end;
 *)
-  {
+    {
   <text:p text:style-name="P2">
     Lazaru
     <text:span text:style-name="T2">s is a fre</text:span>
@@ -1133,173 +755,128 @@ begin
     the Free Pascal compiler, which is also free and open source.
   </text:p>
   }
-  // Note that here we write only text spans!
-  sText :=  EscapeHTML(AEntity.Value.Text);
+    // Note that here we write only text spans!
+    sText := EscapeHTML ( AEntity . Value . Text )
 
-  sText := StringReplace(sText, '  ', ' <text:s/>', [rfReplaceAll]);
-  sText := StringReplace(sText, #09, '<text:tab/>', [rfReplaceAll]);
-  sText := StringReplace(sText, #13, '<text:line-break/>', [rfReplaceAll]);
-  sText := StringReplace(sText, #10, '', [rfReplaceAll]);
+    sText := StringReplace ( sText , ' ' , ' <text:s/>' , [ rfReplaceAll ] )
+    sText := StringReplace ( sText , #09 , '<text:tab/>' , [ rfReplaceAll ] )
+    sText := StringReplace ( sText , #13 , '<text:line-break/>' , [ rfReplaceAll ] )
+    sText := StringReplace ( sText , #10 , '' , [ rfReplaceAll ] )
 
-  If lStyle <> nil Then
-    sText := Format('<text:span text:style-name="%s">%s</text:span>', [
-      AEntityStyleName, sText])
-  else
-    sText := Format('<text:span>%s</text:span>', [sText]);
+    If lStyle <> nil Then:
+        sText := Format ( '<text:span text:style-name="%s">%s</text:span>' , [ AEntityStyleName , sText ] )
+    else:
+        sText := Format ( '<text:span>%s</text:span>' , [ sText ] )
 
-  FContent := FContent + sText;
-end;
+    FContent := FContent + sText
 
-procedure TvODTVectorialWriter.WriteField(AEntity: TvField;
-  AParagraph: TvParagraph; ACurPage: TvTextPageSequence;
-  AData: TvVectorialDocument);
-Var
-  sDateStyleName : String;
-  i: Integer;
-  cCurrChar: Char;
-  cPrevChar: Char;
-  sTag: String;
-  iLen: Integer;
-begin
-//		<number:day number:calendar="gregorian"/>
-//		<number:text>/</number:text>
-//		<number:month number:style="long" number:calendar="gregorian"/>
-//		<number:text>/</number:text>
-//		<number:year number:style="long" number:calendar="gregorian"/>
-//		<number:text> </number:text>
-//		<number:hours/>
-//		<number:text>:</number:text>
-//		<number:minutes number:style="long"/>
-//		<number:text> </number:text>
-//		<number:am-pm/>
-  if AEntity.Kind in [vfkDate, vfkDateCreated] Then
-  begin
-    inc(FDateCount);
-    sDateStyleName := Format('Date_%d', [FDateCount]);
+procedure TvODTVectorialWriter . WriteField ( AEntity : TvField ; AParagraph : TvParagraph ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument ):
+    var
+        sDateStyleName : String
+        i : Integer
+        cCurrChar : Char
+        cPrevChar : Char
+        sTag : String
+        iLen : Integer
+    //		<number:day number:calendar="gregorian"/>
+    //		<number:text>/</number:text>
+    //		<number:month number:style="long" number:calendar="gregorian"/>
+    //		<number:text>/</number:text>
+    //		<number:year number:style="long" number:calendar="gregorian"/>
+    //		<number:text> </number:text>
+    //		<number:hours/>
+    //		<number:text>:</number:text>
+    //		<number:minutes number:style="long"/>
+    //		<number:text> </number:text>
+    //		<number:am-pm/>
+    if AEntity . Kind in [ vfkDate , vfkDateCreated ] Then:
+        inc ( FDateCount )
+        sDateStyleName := Format ( 'Date_%d' , [ FDateCount ] )
 
-    FContentAutomaticStyles:=FContentAutomaticStyles +
-     '    <number:date-style style:name="'+sDateStyleName+'"> '+LineEnding;
+        FContentAutomaticStyles := FContentAutomaticStyles + ' <number:date-style style:name="' + sDateStyleName + '"> ' + LineEnding
 
-    cPrevChar := Chr(0);
-    i := 1;
-    while (i<=Length(AEntity.DateFormat)) do
-    begin
-      cCurrChar := AEntity.DateFormat[i];
+        cPrevChar := Chr ( 0 )
+        i := 1
+        while ( i <= Length ( AEntity . DateFormat ) ) do:
+            cCurrChar := AEntity . DateFormat [ i ]
 
-      iLen := 1;
-      if cCurrChar<>cPrevChar Then
-      begin
-        // Find out how many characters repeat in a row...
-        while (i+iLen<=Length(AEntity.DateFormat)) And (AEntity.DateFormat[i+iLen]=cCurrChar) do
-          inc(iLen);
+            iLen := 1
+            if cCurrChar <> cPrevChar Then:
+                // Find out how many characters repeat in a row...
+                while ( i + iLen <= Length ( AEntity . DateFormat ) ) And ( AEntity . DateFormat [ i + iLen ] = cCurrChar ) do:
+                    inc ( iLen )
 
-        sTag := '';
+                sTag := ''
 
-        case cCurrChar Of
-          'd' :
-          begin
-            Case iLen Of
-              1 : sTag := '<number:day/>';
-              2 : sTag := '<number:day number:style="long"/>';
-              3 : sTag := '<number:day-of-week/>';
-            else
-              sTag := '<number:day-of-week number:style="long"/>';
-            end;
-          end;
-          'M' :
-          begin
-            case iLen Of
-              1 : sTag := '<number:month/>';
-              2 : sTag := '<number:month number:style="long"/>';
-              3 : sTag := '<number:month number:textual="true"/>';
-            else
-              sTag := '<number:month number:textual="true" number:style="long"/>';
-            end;
-          end;
-          'y' :
-          begin
-            if iLen=2 then
-              sTag := '<number:year/>'
-            else
-              sTag := '<number:year number:style="long"/>';
-          end;
-          'h' :
-          begin
-            if iLen=1 then
-              sTag := '<number:hours/>'
-            else
-              sTag := '<number:hours number:style="long"/>';
-          end;
-          'm' :
-          begin
-            if iLen=1 then
-              sTag := '<number:minutes/>'
-            else
-              sTag := '<number:minutes number:style="long"/>';
-          end;
-          's' :
-          begin
-            if iLen=1 then
-              sTag := '<number:seconds/>'
-            else
-              sTag := '<number:seconds number:style="long"/>';
-          end;
-          'a' :
-          begin
-            sTag := '<number:am-pm/>';
-            iLen := 5;
-          end;
-        else
-          sTag := '<number:text>'+cCurrChar+'</number:text>';
-        end;
+                case cCurrChar Of:
+                    'd':
+                        Case iLen Of:
+                            1:
+                                sTag := '<number:day/>'
+                            2:
+                                sTag := '<number:day number:style="long"/>'
+                            3:
+                                sTag := '<number:day-of-week/>'
+                            else:
+                                sTag := '<number:day-of-week number:style="long"/>'
+                    'M':
+                        case iLen Of:
+                            1:
+                                sTag := '<number:month/>'
+                            2:
+                                sTag := '<number:month number:style="long"/>'
+                            3:
+                                sTag := '<number:month number:textual="true"/>'
+                            else:
+                                sTag := '<number:month number:textual="true" number:style="long"/>'
+                    'y':
+                        if iLen = 2 then:
+                            sTag := '<number:year/>'
+                        else:
+                            sTag := '<number:year number:style="long"/>'
+                    'h':
+                        if iLen = 1 then:
+                            sTag := '<number:hours/>'
+                        else:
+                            sTag := '<number:hours number:style="long"/>'
+                    'm':
+                        if iLen = 1 then:
+                            sTag := '<number:minutes/>'
+                        else:
+                            sTag := '<number:minutes number:style="long"/>'
+                    's':
+                        if iLen = 1 then:
+                            sTag := '<number:seconds/>'
+                        else:
+                            sTag := '<number:seconds number:style="long"/>'
+                    'a':
+                        sTag := '<number:am-pm/>'
+                        iLen := 5
+                    else:
+                        sTag := '<number:text>' + cCurrChar + '</number:text>'
 
-        cPrevChar := cCurrChar;
-      end;
+                cPrevChar := cCurrChar
 
-     FContentAutomaticStyles:=FContentAutomaticStyles +
-       '      '+sTag + LineEnding;
+            FContentAutomaticStyles := FContentAutomaticStyles + ' ' + sTag + LineEnding
 
-     Inc(i, iLen);
-    end;
+            Inc ( i , iLen )
 
-    FContentAutomaticStyles:=FContentAutomaticStyles +
-     '    </number:date-style> '+LineEnding;
-  end;
+        FContentAutomaticStyles := FContentAutomaticStyles + ' </number:date-style> ' + LineEnding
 
-  case AEntity.Kind of
-    vfkNumPages:
-    begin
-      FContent:=FContent +
-        '<text:page-count style:num-format="'+LU_NUMBERFORMAT[AEntity.NumberFormat]+
-        '">'+IntToStr(AData.GetPageCount)+'</text:page-count>';
-    end;
-    vfkPage:
-    begin
-      FContent:=FContent +
-        '<text:page-number style:num-format="'+LU_NUMBERFORMAT[AEntity.NumberFormat]+
-        '" text:fixed="false">'+IntToStr(AData.GetPageIndex(ACurPage))+'</text:page-number>';
-    end;
-    vfkAuthor:
-    begin
-      FContent:=FContent +
-        '<text:initial-creator text:fixed="false">FPVECTORIAL</text:initial-creator>';
-    end;
-    vfkDateCreated:
-    begin
-      FContent:=FContent +
-        '<text:creation-date style:data-style-name="'+sDateStyleName+'">'+DateToStr(Now)+'</text:creation-date>';
-    end;
-    vfkDate:
-    begin
-      FContent:=FContent +
-        '<text:date style:data-style-name="'+sDateStyleName+'">'+DateToStr(Now)+'</text:date>';
-    end;
-  end;
-end;
+    case AEntity . Kind of:
+        vfkNumPages:
+            FContent := FContent + '<text:page-count style:num-format="' + LU_NUMBERFORMAT [ AEntity . NumberFormat ] + '">' + IntToStr ( AData . GetPageCount ) + '</text:page-count>'
+        vfkPage:
+            FContent := FContent + '<text:page-number style:num-format="' + LU_NUMBERFORMAT [ AEntity . NumberFormat ] + '" text:fixed="false">' + IntToStr ( AData . GetPageIndex ( ACurPage ) ) + '</text:page-number>'
+        vfkAuthor:
+            FContent := FContent + '<text:initial-creator text:fixed="false">FPVECTORIAL</text:initial-creator>'
+        vfkDateCreated:
+            FContent := FContent + '<text:creation-date style:data-style-name="' + sDateStyleName + '">' + DateToStr ( Now ) + '</text:creation-date>'
+        vfkDate:
+            FContent := FContent + '<text:date style:data-style-name="' + sDateStyleName + '">' + DateToStr ( Now ) + '</text:date>'
 
-function TvODTVectorialWriter.BordersToString(ATableBorders, ACellBorders : TvTableBorders;
-  ATopCell, ABottomCell, ALeftCell, ARightCell : Boolean):String;
-(*
+function TvODTVectorialWriter . BordersToString ( ATableBorders , ACellBorders : TvTableBorders ; ATopCell , ABottomCell , ALeftCell , ARightCell : Boolean ) : String:
+    (*
   double line thickness requires a completely different configuration, so for now, we won't
   support it...
 
@@ -1326,32 +903,25 @@ function TvODTVectorialWriter.BordersToString(ATableBorders, ACellBorders : TvTa
     width style of double for the same border is undefined.
 *)
 
-  Function BorderToString(AAttrib : String; ABorder: TvTableBorder) : String;
-  Begin
-    Result := '';
-    If ABorder.LineType<>tbtDefault Then
-    Begin
-      If ABorder.LineType=tbtNone Then
-        Result := 'none'
-      Else
-      Begin
-        If ABorder.Width <> 0 Then
-          Result := Format('%s %smm', [Result, FloatToODTText(ABorder.Width)])
-        Else
-          Result := Format('%s 0.05pt', [Result]);
+    Function BorderToString ( AAttrib : String ; ABorder : TvTableBorder ) : String:
+        Result := ''
+        If ABorder . LineType <> tbtDefault Then:
+            If ABorder . LineType = tbtNone Then:
+                Result := 'none'
+            else:
+                If ABorder . Width <> 0 Then:
+                    Result := Format ( '%s %smm' , [ Result , FloatToODTText ( ABorder . Width ) ] )
+                else:
+                    Result := Format ( '%s 0.05pt' , [ Result ] )
 
-        Result := Format('%s %s', [Result, LU_BORDERTYPE[ABorder.LineType]]);
+                Result := Format ( '%s %s' , [ Result , LU_BORDERTYPE [ ABorder . LineType ] ] )
 
-        Result := Format('%s #%s', [Result, FPColorToRGBHexString(ABorder.Color)]);
-      end;
+                Result := Format ( '%s #%s' , [ Result , FPColorToRGBHexString ( ABorder . Color ) ] )
 
-      Result := Format('%s="%s"', [AAttrib, Trim(Result)]);
-    end;
-  end;
-Var
-  sLeft, sRight, sTop, sBottom : String;
-Begin
-(*
+            Result := Format ( '%s="%s"' , [ AAttrib , Trim ( Result ) ] )
+    var
+        sLeft , sRight , sTop , sBottom : String
+    (*
    OpenDocument does not support setting borders at the Table Level,
    only at the cell level.  For end user convenience, FPVectorial supports
    setting borders at the table level, but allows the end user fine control,
@@ -1371,262 +941,208 @@ Begin
    for us)
 *)
 
-  sLeft := BorderToString('fo:border-left',   ACellBorders.Left);
-  if sLeft='' then
-  begin
-    if ALeftCell then
-      sLeft := BorderToString('fo:border-left',   ATableBorders.Left)
-    else
-      // Really need to look at cell to the left and determine if it has overriding Cell.Borders.Right :-(
-      sLeft := BorderToString('fo:border-left',   ATableBorders.InsideVert);
-  end;
+    sLeft := BorderToString ( 'fo:border-left' , ACellBorders . Left )
+    if sLeft = '' then:
+        if ALeftCell then:
+            sLeft := BorderToString ( 'fo:border-left' , ATableBorders . Left )
+        else:
+            // Really need to look at cell to the left and determine if it has overriding Cell.Borders.Right :-(
+            sLeft := BorderToString ( 'fo:border-left' , ATableBorders . InsideVert )
 
-  sRight := BorderToString('fo:border-right',   ACellBorders.Right);
-  if sRight='' then
-  begin
-    if ARightCell then
-      sRight := BorderToString('fo:border-right',   ATableBorders.Right)
-    else
-      sRight := 'fo:border-right="none"';
-  end;
+    sRight := BorderToString ( 'fo:border-right' , ACellBorders . Right )
+    if sRight = '' then:
+        if ARightCell then:
+            sRight := BorderToString ( 'fo:border-right' , ATableBorders . Right )
+        else:
+            sRight := 'fo:border-right="none"'
 
-  sTop := BorderToString('fo:border-top',   ACellBorders.Top);
-  if sTop='' then
-  begin
-    if ATopCell then
-      sTop := BorderToString('fo:border-top',   ATableBorders.Top)
-    else
-      sTop := 'fo:border-top="none"';
-  end;
+    sTop := BorderToString ( 'fo:border-top' , ACellBorders . Top )
+    if sTop = '' then:
+        if ATopCell then:
+            sTop := BorderToString ( 'fo:border-top' , ATableBorders . Top )
+        else:
+            sTop := 'fo:border-top="none"'
 
-  sBottom := BorderToString('fo:border-bottom',   ACellBorders.Bottom);
-  if sBottom='' then
-  begin
-    if ABottomCell then
-      sBottom := BorderToString('fo:border-bottom',   ATableBorders.Bottom)
-    else
-      // Really need to look at cell below, and determine if it has overriding Cell.Borders.Top :-(
-      sBottom := BorderToString('fo:border-bottom',   ATableBorders.InsideHoriz);
-  end;
+    sBottom := BorderToString ( 'fo:border-bottom' , ACellBorders . Bottom )
+    if sBottom = '' then:
+        if ABottomCell then:
+            sBottom := BorderToString ( 'fo:border-bottom' , ATableBorders . Bottom )
+        else:
+            // Really need to look at cell below, and determine if it has overriding Cell.Borders.Top :-(
+            sBottom := BorderToString ( 'fo:border-bottom' , ATableBorders . InsideHoriz )
 
-  Result := Format('%s %s %s %s', [sLeft, sRight, sTop, sBottom]);
-end;
+    Result := Format ( '%s %s %s %s' , [ sLeft , sRight , sTop , sBottom ] )
 
-function TvODTVectorialWriter.TextPropertiesToString(AStyle: TvStyle): String;
-var
-  fontStyleChanged: Boolean;
-begin
-  Result := '';
-  fontStyleChanged := false;
+function TvODTVectorialWriter . TextPropertiesToString ( AStyle : TvStyle ) : String:
+    var
+        fontStyleChanged : Boolean
+    Result := ''
+    fontStyleChanged := false
 
-  if spbfFontSize in AStyle.SetElements then
-  begin
-    Result := Result + ' fo:font-size="'+FloatToODTText(AStyle.Font.Size)+'pt" ';
-    Result := Result + ' fo:font-size-asian="'+FloatToODTText(AStyle.Font.Size)+'pt" ';
-    Result := Result + ' fo:font-size-complex="'+FloatToODTText(AStyle.Font.Size)+'pt" ';
-  end;
+    if spbfFontSize in AStyle . SetElements then:
+        Result := Result + ' fo:font-size="' + FloatToODTText ( AStyle . Font . Size ) + 'pt" '
+        Result := Result + ' fo:font-size-asian="' + FloatToODTText ( AStyle . Font . Size ) + 'pt" '
+        Result := Result + ' fo:font-size-complex="' + FloatToODTText ( AStyle . Font . Size ) + 'pt" '
 
-  if spbfFontName in AStyle.SetElements then
-  begin
-    Result := Result + ' style:font-name="'+AStyle.Font.Name+'" ';
-    Result := Result + ' style:font-name-asian="Microsoft YaHei" ';
-    Result := Result + ' style:font-name-complex="Mangal" ';
-  end;
+    if spbfFontName in AStyle . SetElements then:
+        Result := Result + ' style:font-name="' + AStyle . Font . Name + '" '
+        Result := Result + ' style:font-name-asian="Microsoft YaHei" '
+        Result := Result + ' style:font-name-complex="Mangal" '
 
-  if (spbfFontColor in AStyle.SetElements) then
-  begin
-    Result := Result + Format(' fo:color="%s" loext:opacity="100%%"',
-      [FPColorToHtml(AStyle.Font.Color)]);
-  end;
+    if ( spbfFontColor in AStyle . SetElements ) then:
+        Result := Result + Format ( ' fo:color="%s" loext:opacity="100%%"' , [ FPColorToHtml ( AStyle . Font . Color ) ] )
 
-  if (spbfFontBold in AStyle.SetElements) then
-  begin
-    if AStyle.Font.Bold then
-    begin
-      Result := Result + ' fo:font-weight="bold" ';
-      Result := Result + ' style:font-weight-asian="bold" ';
-      Result := Result + ' style:font-weight-complex="bold" ';
-      fontStyleChanged := true;
-    end;
-  end;
+    if ( spbfFontBold in AStyle . SetElements ) then:
+        if AStyle . Font . Bold then:
+            Result := Result + ' fo:font-weight="bold" '
+            Result := Result + ' style:font-weight-asian="bold" '
+            Result := Result + ' style:font-weight-complex="bold" '
+            fontStyleChanged := true
 
-  if (spbfFontItalic in AStyle.SetElements) then
-  begin
-    if AStyle.Font.Italic then
-    begin
-      Result := Result + ' fo:font-style="italic" ';
-      Result := Result + ' style:font-style-asian="italic" ';
-      Result := Result + ' style:font-style-complex="italic" ';
-      fontStyleChanged := true;
-    end;
-  end;
+    if ( spbfFontItalic in AStyle . SetElements ) then:
+        if AStyle . Font . Italic then:
+            Result := Result + ' fo:font-style="italic" '
+            Result := Result + ' style:font-style-asian="italic" '
+            Result := Result + ' style:font-style-complex="italic" '
+            fontStyleChanged := true
 
-  if (spbfFontUnderline in AStyle.SetElements) then
-  begin
-    if AStyle.Font.Underline then
-    begin
-      Result := Result + ' style:text-underline-style="solid"';
-      Result := Result + ' style:text-underline-width="auto"';
-      Result := Result + ' style:text-underline-color="font-color"';
-      fontStyleChanged := true;
-    end;
-  end;
+    if ( spbfFontUnderline in AStyle . SetElements ) then:
+        if AStyle . Font . Underline then:
+            Result := Result + ' style:text-underline-style="solid"'
+            Result := Result + ' style:text-underline-width="auto"'
+            Result := Result + ' style:text-underline-color="font-color"'
+            fontStyleChanged := true
 
-  if (spbfFontStrikeThrough in AStyle.SetElements) then
-  begin
-    if AStyle.Font.StrikeThrough then
-    begin
-      Result := Result + ' style:text-line-through-style="solid" ';
-      fontStyleChanged := true;
-    end;
-  end;
+    if ( spbfFontStrikeThrough in AStyle . SetElements ) then:
+        if AStyle . Font . StrikeThrough then:
+            Result := Result + ' style:text-line-through-style="solid" '
+            fontStyleChanged := true
 
-  if not fontStyleChanged then
-  begin
-    Result := Result + ' fo:font-weight="normal" ';
-    Result := Result + ' style:font-weight-asian="normal" ';
-    Result := Result + ' style:font-weight-complex="normal" ';
-  end;
-end;
+    if not fontStyleChanged then:
+        Result := Result + ' fo:font-weight="normal" '
+        Result := Result + ' style:font-weight-asian="normal" '
+        Result := Result + ' style:font-weight-complex="normal" '
 
-procedure TvODTVectorialWriter.WriteTable(ATable: TvTable;
-  ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
-  procedure AddBody(AString : String);
-  begin
-    FContent := FContent + '    ' + AString + LineEnding;
-  end;
-  procedure AddStyle(AString : String);
-  begin
-    FContentAutomaticStyles:=FContentAutomaticStyles + '    ' + AString + LineEnding;
-  end;
-Var
-  iRow, iCell, iCol, k: Integer;
-  oRow: TvTableRow;
-  oCell: TvTableCell;
-  lCurEntity: TvEntity;
-  sTableName : String;
-  iColCount : Integer;
-  sTableStyle,
-  sColStyle,
-  sRowStyle,
-  sCellStyle,
-  sTemp, sTemp2: String;
-  bInHeader: Boolean;
+procedure TvODTVectorialWriter . WriteTable ( ATable : TvTable ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument ):
+    procedure AddBody ( AString : String ):
+        FContent := FContent + ' ' + AString + LineEnding
+    procedure AddStyle ( AString : String ):
+        FContentAutomaticStyles := FContentAutomaticStyles + ' ' + AString + LineEnding
+    var
+        iRow , iCell , iCol , k : Integer
+        oRow : TvTableRow
+        oCell : TvTableCell
+        lCurEntity : TvEntity
+        sTableName : String
+        iColCount : Integer
+        sTableStyle , sColStyle , sRowStyle , sCellStyle , sTemp , sTemp2 : String
+        bInHeader : Boolean
 
-Begin
-  // TODO: Add support for TvTableBorder.Spacing
-  // TODO: Add support for TvTableRow.CellSpacing
-  // TODO: Add support for TvTable.CellSpacing
+    // TODO: Add support for TvTableBorder.Spacing
+    // TODO: Add support for TvTableRow.CellSpacing
+    // TODO: Add support for TvTable.CellSpacing
 
-  if ATable.GetRowCount=0 Then
-    Exit;
+    if ATable . GetRowCount = 0 Then:
+        Exit
 
-  // Style information stored in content.xml -> office:automatic-styles
-  // Table information stored in content.xml -> office:body
+    // Style information stored in content.xml -> office:automatic-styles
+    // Table information stored in content.xml -> office:body
 
-  sTableName := Trim(ATable.Name);
-  If sTableName='' Then
-    sTableName := Format('Table_%d.%d', [AData.GetPageIndex(ACurPage)+1, ACurPage.GetEntityIndex(ATable)+1]);
-  sTableStyle := sTableName;
+    sTableName := Trim ( ATable . Name )
+    If sTableName = '' Then:
+        sTableName := Format ( 'Table_%d.%d' , [ AData . GetPageIndex ( ACurPage ) + 1 , ACurPage . GetEntityIndex ( ATable ) + 1 ] )
+    sTableStyle := sTableName
 
-  // Table meta properties
-  AddStyle('<style:style style:name="'+sTableStyle+'" style:family="table">');
-  Case ATable.PreferredWidth.Units of
-    dimMillimeter: sTemp := 'style:width="'+FloatToODTText(ATable.PreferredWidth.Value)+'mm"';
-    dimPoint:      sTemp := 'style:width="'+FloatToODTText(ATable.PreferredWidth.Value)+'pt"';
-    dimPercent:    sTemp := 'style:rel-width="'+FloatToODTText(ATable.PreferredWidth.Value)+'%"';
-  End;
-  if ATable.BackgroundColor <> FPColor(0, 0, 0, 0) Then
-    sTemp := sTemp + ' fo:background-color="#'+FPColorToRGBHexString(ATable.BackgroundColor)+'"';
+    // Table meta properties
+    AddStyle ( '<style:style style:name="' + sTableStyle + '" style:family="table">' )
+    Case ATable . PreferredWidth . Units of:
+        dimMillimeter:
+            sTemp := 'style:width="' + FloatToODTText ( ATable . PreferredWidth . Value ) + 'mm"'
+        dimPoint:
+            sTemp := 'style:width="' + FloatToODTText ( ATable . PreferredWidth . Value ) + 'pt"'
+        dimPercent:
+            sTemp := 'style:rel-width="' + FloatToODTText ( ATable . PreferredWidth . Value ) + '%"'
+    if ATable . BackgroundColor <> FPColor ( 0 , 0 , 0 , 0 ) Then:
+        sTemp := sTemp + ' fo:background-color="#' + FPColorToRGBHexString ( ATable . BackgroundColor ) + '"'
 
-  AddStyle('  <style:table-properties '+sTemp+' table:align="margins"/>');
-  AddStyle('</style:style>');
+    AddStyle ( ' <style:table-properties ' + sTemp + ' table:align="margins"/>' )
+    AddStyle ( '</style:style>' )
 
-  AddBody(Format('<table:table table:name="%s" table:style-name="%s">', [sTableName, sTableStyle]));
+    AddBody ( Format ( '<table:table table:name="%s" table:style-name="%s">' , [ sTableName , sTableStyle ] ) )
 
-  // Now define any column specific properties
-  If Length(ATable.ColWidths)>0 Then
-    iColCount := Length(ATable.ColWidths)
-  Else
-    // No ColWidths defined means simple tables only (no merged cells)
-    iColCount := TvTableRow(ATable.GetRow(0)).GetCellCount;
+    // Now define any column specific properties
+    If Length ( ATable . ColWidths ) > 0 Then:
+        iColCount := Length ( ATable . ColWidths )
+    else:
+        // No ColWidths defined means simple tables only (no merged cells)
+        iColCount := TvTableRow ( ATable . GetRow ( 0 ) ) . GetCellCount
 
-  For iCol := 0 To iColCount-1 Do
-  Begin
-    sColStyle := Format('%s.Col_%d', [sTableStyle, iCol+1]);
+    For iCol := 0 To iColCount - 1 Do:
+        sColStyle := Format ( '%s.Col_%d' , [ sTableStyle , iCol + 1 ] )
 
-    If Length(ATable.ColWidths)>0 Then
-    begin
-      AddStyle('<style:style style:name="'+sColStyle+'" style:family="table-column">');
-      Case ATable.ColWidthsUnits Of
-        dimMillimeter: sTemp := 'style:column-width="'+FloatToODTText(ATable.ColWidths[iCol])+'mm"';
-        dimPoint:      sTemp := 'style:column-width="'+FloatToODTText(ATable.ColWidths[iCol])+'pt"';
-        dimPercent:    sTemp := 'style:rel-column-width="'+FloatToODTText(65535 * ATable.ColWidths[iCol] / 100)+'*"';
-      End;
+        If Length ( ATable . ColWidths ) > 0 Then:
+            AddStyle ( '<style:style style:name="' + sColStyle + '" style:family="table-column">' )
+            Case ATable . ColWidthsUnits Of:
+                dimMillimeter:
+                    sTemp := 'style:column-width="' + FloatToODTText ( ATable . ColWidths [ iCol ] ) + 'mm"'
+                dimPoint:
+                    sTemp := 'style:column-width="' + FloatToODTText ( ATable . ColWidths [ iCol ] ) + 'pt"'
+                dimPercent:
+                    sTemp := 'style:rel-column-width="' + FloatToODTText ( 65535 * ATable . ColWidths [ iCol ] / 100 ) + '*"'
 
-      AddStyle('  <style:table-column-properties '+sTemp+'/>');
-      AddStyle('</style:style>');
-    end;
+            AddStyle ( ' <style:table-column-properties ' + sTemp + '/>' )
+            AddStyle ( '</style:style>' )
 
-    AddBody('  <table:table-column table:style-name="'+sColStyle+'" table:number-columns-repeated="1"/>');
-  end;
+        AddBody ( ' <table:table-column table:style-name="' + sColStyle + '" table:number-columns-repeated="1"/>' )
 
-  // Write out the table row by row, defining row and cell styles as we go..
-  bInHeader := False;
-  For iRow := 0 To ATable.GetRowCount-1 Do
-  Begin
-    oRow := ATable.GetRow(iRow);
+    // Write out the table row by row, defining row and cell styles as we go..
+    bInHeader := False
+    For iRow := 0 To ATable . GetRowCount - 1 Do:
+        oRow := ATable . GetRow ( iRow )
 
-    // Current Header functionality will only work
-    // if header rows correctly defined...
-    If (bInHeader) And not (oRow.Header) Then
-    Begin
-      bInHeader := False;
-      // Close header rows...
-      AddBody('  </table:table-header-rows>');
-    end;
+        // Current Header functionality will only work
+        // if header rows correctly defined...
+        If ( bInHeader ) And not ( oRow . Header ) Then:
+            bInHeader := False
+            // Close header rows...
+            AddBody ( ' </table:table-header-rows>' )
 
-    If (oRow.Header) And (iRow=0) Then
-    Begin
-      bInHeader := True;
-      // Open header rows
-      AddBody('  <table:table-header-rows>');
-    end;
+        If ( oRow . Header ) And ( iRow = 0 ) Then:
+            bInHeader := True
+            // Open header rows
+            AddBody ( ' <table:table-header-rows>' )
 
-    sTemp := '';
-    sRowStyle := Format('%s.Row_%d', [sTableStyle, iRow+1]);
+        sTemp := ''
+        sRowStyle := Format ( '%s.Row_%d' , [ sTableStyle , iRow + 1 ] )
 
-    if oRow.BackgroundColor <> FPColor(0, 0, 0, 0) Then
-      sTemp := sTemp + ' fo:background-color="#'+FPColorToRGBHexString(oRow.BackgroundColor)+'"';
+        if oRow . BackgroundColor <> FPColor ( 0 , 0 , 0 , 0 ) Then:
+            sTemp := sTemp + ' fo:background-color="#' + FPColorToRGBHexString ( oRow . BackgroundColor ) + '"'
 
-    If oRow.Height<>0 Then
-      sTemp := sTemp + ' style:row-height="'+FloatToODTText(oRow.Height)+'mm"';
+        If oRow . Height <> 0 Then:
+            sTemp := sTemp + ' style:row-height="' + FloatToODTText ( oRow . Height ) + 'mm"'
 
-    if Not oRow.AllowSplitAcrossPage Then
-      sTemp := sTemp + ' fo:keep-together="always"';
-//    else
-//      sTemp := sTemp + ' fo:keep-together="auto"';
+        if Not oRow . AllowSplitAcrossPage Then:
+            sTemp := sTemp + ' fo:keep-together="always"'
+        //    else
+        //      sTemp := sTemp + ' fo:keep-together="auto"';
 
-    // Only define the style if it is required...
-    If sTemp<>'' Then
-    begin
-      AddStyle('<style:style style:name="'+sRowStyle+'" style:family="table-row">');
-      AddStyle('  <style:table-row-properties '+sTemp+'/>');
-      AddStyle('</style:style>');
+        // Only define the style if it is required...
+        If sTemp <> '' Then:
+            AddStyle ( '<style:style style:name="' + sRowStyle + '" style:family="table-row">' )
+            AddStyle ( ' <style:table-row-properties ' + sTemp + '/>' )
+            AddStyle ( '</style:style>' )
 
-      AddBody('  <table:table-row table:style-name="'+sRowStyle+'">');
-    end
-    Else
-      AddBody('  <table:table-row>');
+            AddBody ( ' <table:table-row table:style-name="' + sRowStyle + '">' )
+        else:
+            AddBody ( ' <table:table-row>' )
 
-    For iCell := 0 To oRow.GetCellCount-1 Do
-    Begin
-      oCell := oRow.GetCell(iCell);
+        For iCell := 0 To oRow . GetCellCount - 1 Do:
+            oCell := oRow . GetCell ( iCell )
 
-      sTemp := '';
-      sCellStyle := Format('%s.Cell_%dx%d', [sTableStyle, iRow + 1, iCell + 1]);
+            sTemp := ''
+            sCellStyle := Format ( '%s.Cell_%dx%d' , [ sTableStyle , iRow + 1 , iCell + 1 ] )
 
-(*    // I cannot find a mechanism for setting cell width in ODT...
+            (*    // I cannot find a mechanism for setting cell width in ODT...
       If oCell.PreferredWidth.Value<>0 Then
       Begin
         Case oCell.PreferredWidth.Units Of
@@ -1636,287 +1152,241 @@ Begin
         End;
       end;
 *)
-      // Top is default in LibreOffice Write
-      If oCell.VerticalAlignment<>vaTop Then
-        sTemp := sTemp + ' style:vertical-align="'+LU_V_ALIGN[oCell.VerticalAlignment]+'"';
+            // Top is default in LibreOffice Write
+            If oCell . VerticalAlignment <> vaTop Then:
+                sTemp := sTemp + ' style:vertical-align="' + LU_V_ALIGN [ oCell . VerticalAlignment ] + '"'
 
-      if oCell.BackgroundColor <> FPColor(0, 0, 0, 0) Then
-        sTemp := sTemp + ' fo:background-color="#'+FPColorToRGBHexString(oCell.BackgroundColor)+'"';
+            if oCell . BackgroundColor <> FPColor ( 0 , 0 , 0 , 0 ) Then:
+                sTemp := sTemp + ' fo:background-color="#' + FPColorToRGBHexString ( oCell . BackgroundColor ) + '"'
 
-      sTemp := sTemp + ' ' + BordersToString(ATable.Borders, oCell.Borders,
-                                             iRow=0, iRow=ATable.GetRowCount-1,
-                                             iCell=0, iCell=oRow.GetCellCount-1);
+            sTemp := sTemp + ' ' + BordersToString ( ATable . Borders , oCell . Borders , iRow = 0 , iRow = ATable . GetRowCount - 1 , iCell = 0 , iCell = oRow . GetCellCount - 1 )
 
-      // set cell spacing (padding)
-      sTemp := sTemp + ' fo:padding-left="' + StringReplace(oCell.SpacingLeft.ToString, ',', '.', [rfReplaceAll]) + 'mm" fo:padding-right="' + StringReplace(oCell.SpacingRight.ToString, ',', '.', [rfReplaceAll]) +
-        'mm" fo:padding-top="' + StringReplace(oCell.SpacingTop.ToString, ',', '.', [rfReplaceAll]) + 'mm" fo:padding-bottom="' + StringReplace(oCell.SpacingBottom.ToString, ',', '.', [rfReplaceAll]) + 'mm"';
+            // set cell spacing (padding)
+            sTemp := sTemp + ' fo:padding-left="' + StringReplace ( oCell . SpacingLeft . ToString , ',' , '.' , [ rfReplaceAll ] ) + 'mm" fo:padding-right="' + StringReplace ( oCell . SpacingRight . ToString , ',' , '.' , [ rfReplaceAll ] ) + 'mm" fo:padding-top="' + StringReplace ( oCell . SpacingTop . ToString , ',' , '.' , [ rfReplaceAll ] ) + 'mm" fo:padding-bottom="' + StringReplace ( oCell . SpacingBottom . ToString , ',' , '.' , [ rfReplaceAll ] ) + 'mm"'
 
-      sTemp2 := '';
+            sTemp2 := ''
 
-      If oCell.SpannedCols>1 Then
-        sTemp2 := 'table:number-columns-spanned="'+IntToStr(oCell.SpannedCols)+'" ';
+            If oCell . SpannedCols > 1 Then:
+                sTemp2 := 'table:number-columns-spanned="' + IntToStr ( oCell . SpannedCols ) + '" '
 
-      // Only define the style if it is required...
-      sTemp := Trim(sTemp);
-      if sTemp<>'' Then
-      begin
-        AddStyle('<style:style style:name="'+sCellStyle+'" style:family="table-cell">');
-        AddStyle('  <style:table-cell-properties '+sTemp+'/>');
-        AddStyle('</style:style>');
+            // Only define the style if it is required...
+            sTemp := Trim ( sTemp )
+            if sTemp <> '' Then:
+                AddStyle ( '<style:style style:name="' + sCellStyle + '" style:family="table-cell">' )
+                AddStyle ( ' <style:table-cell-properties ' + sTemp + '/>' )
+                AddStyle ( '</style:style>' )
 
-        AddBody('    <table:table-cell table:style-name="'+sCellStyle+'" '+sTemp2+'office:value-type="string">');
-      end
-      Else
-        AddBody('    <table:table-cell '+sTemp2+'office:value-type="string">');
+                AddBody ( ' <table:table-cell table:style-name="' + sCellStyle + '" ' + sTemp2 + 'office:value-type="string">' )
+            else:
+                AddBody ( ' <table:table-cell ' + sTemp2 + 'office:value-type="string">' )
 
-      FContent := FContent + '          ';
+            FContent := FContent + ' '
 
-      // oCell is a TvRichText descendant, so process it similarly...
-      for k := 0 to oCell.GetEntitiesCount()-1 do
-      begin
-        lCurEntity := oCell.GetEntity(k);
+            // oCell is a TvRichText descendant, so process it similarly...
+            for k := 0 to oCell . GetEntitiesCount ( ) - 1 do:
+                lCurEntity := oCell . GetEntity ( k )
 
-        if (lCurEntity is TvParagraph) then
-          WriteParagraph(TvParagraph(lCurEntity), ACurPage, AData);
-        if (lCurEntity is TvList) then
-          WriteList(TvList(lCurEntity), ACurPage, AData);
-        if (lCurEntity is TvTable) then
-          WriteTable(TvTable(lCurEntity), ACurPage, AData);
-      end;
+                if ( lCurEntity is TvParagraph ) then:
+                    WriteParagraph ( TvParagraph ( lCurEntity ) , ACurPage , AData )
+                if ( lCurEntity is TvList ) then:
+                    WriteList ( TvList ( lCurEntity ) , ACurPage , AData )
+                if ( lCurEntity is TvTable ) then:
+                    WriteTable ( TvTable ( lCurEntity ) , ACurPage , AData )
 
-      AddBody('    </table:table-cell>');
+            AddBody ( ' </table:table-cell>' )
 
-      // FPVectorial doesn't directly support covered (merged) cells,
-      // instead they're implied by SpannedCols count > 1
-      for k := 2 to oCell.SpannedCols Do
-        AddBody('<table:covered-table-cell />');
-    end;
+            // FPVectorial doesn't directly support covered (merged) cells,
+            // instead they're implied by SpannedCols count > 1
+            for k := 2 to oCell . SpannedCols Do:
+                AddBody ( '<table:covered-table-cell />' )
 
-    AddBody('  </table:table-row>');
-  end;
-  AddBody('</table:table>');
-end;
+        AddBody ( ' </table:table-row>' )
+    AddBody ( '</table:table>' )
 
-procedure TvODTVectorialWriter.WriteList(AEntity: TvList;
-  ACurPage: TvTextPageSequence; AData: TvVectorialDocument);
-var
-  i, j: Integer;
-  lCurEntity, lCurSubEntity: TvEntity;
-  lCurParagraph: TvParagraph;
-  iCrossRef: Integer;
-begin
-  // See http://docs.oasis-open.org/office/v1.1/OS/OpenDocument-v1.1.pdf
-  // page 75 "Example: Lists and sublists"
+procedure TvODTVectorialWriter . WriteList ( AEntity : TvList ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument ):
+    var
+        i , j : Integer
+        lCurEntity , lCurSubEntity : TvEntity
+        lCurParagraph : TvParagraph
+        iCrossRef : Integer
+    // See http://docs.oasis-open.org/office/v1.1/OS/OpenDocument-v1.1.pdf
+    // page 75 "Example: Lists and sublists"
 
-  FContent := FContent +
-     '    <text:list  text:style-name="'+ListStyleNameToODTText(AData, AEntity.ListStyle)+'">' + LineEnding;
+    FContent := FContent + ' <text:list text:style-name="' + ListStyleNameToODTText ( AData , AEntity . ListStyle ) + '">' + LineEnding
 
-  for i := 0 to AEntity.GetEntitiesCount()-1 do
-  begin
-    lCurEntity := AEntity.GetEntity(i);
+    for i := 0 to AEntity . GetEntitiesCount ( ) - 1 do:
+        lCurEntity := AEntity . GetEntity ( i )
 
-    FContent := FContent +
-      '      <text:list-item>' + LineEnding;
+        FContent := FContent + ' <text:list-item>' + LineEnding
 
-    if (lCurEntity is TvParagraph) then
-    begin
-      lCurParagraph := lCurEntity as TvParagraph;
+        if ( lCurEntity is TvParagraph ) then:
+            lCurParagraph := lCurEntity as TvParagraph
 
-      iCrossRef := FList_StyleCrossRef.AddCrossReference(AEntity.Style, AEntity.ListStyle);
+            iCrossRef := FList_StyleCrossRef . AddCrossReference ( AEntity . Style , AEntity . ListStyle )
 
-      // Special Style correlating the Paragraph Style and the List style
-      // should be added to Content.xml Automatic Styles
-      FContent := FContent +
-          '        <text:p text:style-name="'+FList_StyleCrossRef.AsText(iCrossRef)+'">';
+            // Special Style correlating the Paragraph Style and the List style
+            // should be added to Content.xml Automatic Styles
+            FContent := FContent + ' <text:p text:style-name="' + FList_StyleCrossRef . AsText ( iCrossRef ) + '">'
 
-      for j := 0 to lCurParagraph.GetEntitiesCount()-1 do
-      begin
-        lCurSubEntity := lCurParagraph.GetEntity(j);
+            for j := 0 to lCurParagraph . GetEntitiesCount ( ) - 1 do:
+                lCurSubEntity := lCurParagraph . GetEntity ( j )
 
-        if (lCurSubEntity is TvText) then
-          WriteTextSpan(TvText(lCurSubEntity), lCurParagraph, ACurPage, AData);
-      end;
+                if ( lCurSubEntity is TvText ) then:
+                    WriteTextSpan ( TvText ( lCurSubEntity ) , lCurParagraph , ACurPage , AData )
 
-      FContent := FContent +
-        '        </text:p>' + LineEnding;
-    end
-    else if lCurEntity Is TvList Then
-      WriteList(TvList(lCurEntity), ACurPage, AData);
+            FContent := FContent + ' </text:p>' + LineEnding
+        else if lCurEntity Is TvList Then:
+            WriteList ( TvList ( lCurEntity ) , ACurPage , AData )
 
-    FContent := FContent +
-      '      </text:list-item>' + LineEnding;
-  end;
+        FContent := FContent + ' </text:list-item>' + LineEnding
 
-  FContent := FContent +
-    '    </text:list>' + LineEnding;
-end;
+    FContent := FContent + ' </text:list>' + LineEnding
 
-procedure TvODTVectorialWriter.WriteRasterImage(AEntity: TvRasterImage;  AParagraph: TvParagraph;
-  ACurPage: TvTextPageSequence;  AData: TvVectorialDocument);
-var
-  FRasterImageName:string;
-  FRasterImageHeight:double;
-  FRasterImageWidth:double;
-begin
-  if AEntity.RasterImage=nil then
-    Exit;
+procedure TvODTVectorialWriter . WriteRasterImage ( AEntity : TvRasterImage ; AParagraph : TvParagraph ; ACurPage : TvTextPageSequence ; AData : TvVectorialDocument ):
+    var
+        FRasterImageName : string
+        FRasterImageHeight : double
+        FRasterImageWidth : double
+    if AEntity . RasterImage = nil then:
+        Exit
 
-  if IsZero(AEntity.Height) then
-    FRasterImageHeight:=RoundTo((AEntity.RasterImage.Height*2.54)/96,-3) // default 96 dpi of document, unit used cm
-  else
-    FRasterImageHeight:=AEntity.Height;
+    if IsZero ( AEntity . Height ) then:
+        FRasterImageHeight := RoundTo ( ( AEntity . RasterImage . Height * 2.54 ) / 96 , - 3 )
+    // default 96 dpi of document, unit used cm
+    else:
+        FRasterImageHeight := AEntity . Height
 
-  if IsZero(AEntity.Width) then
-    FRasterImageWidth:=RoundTo((AEntity.RasterImage.Width*2.54)/96,-3) // default 96 dpi of document, unit used cm
-  else
-    FRasterImageWidth:=AEntity.Width;
+    if IsZero ( AEntity . Width ) then:
+        FRasterImageWidth := RoundTo ( ( AEntity . RasterImage . Width * 2.54 ) / 96 , - 3 )
+    // default 96 dpi of document, unit used cm
+    else:
+        FRasterImageWidth := AEntity . Width
 
-  FRasterImageName:='Pictures/'+IntTostr(FRasterImageFileNames.Count+1)+'.png';
-  FContent:=FContent+'<draw:frame draw:name="Image'+IntTostr(FRasterImageFileNames.Count+1)+'" svg:width="'+FloatToODTText(FRasterImageWidth)+'cm" svg:height="'+FloatToODTText(FRasterImageHeight)+'cm" text:anchor-type="as-char" draw:z-index="2">';
-  FContent:=FContent+'<draw:image xlink:href="'+FRasterImageName+'" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>';
-  FContent:=FContent+'</draw:frame>';
+    FRasterImageName := 'Pictures/' + IntTostr ( FRasterImageFileNames . Count + 1 ) + '.png'
+    FContent := FContent + '<draw:frame draw:name="Image' + IntTostr ( FRasterImageFileNames . Count + 1 ) + '" svg:width="' + FloatToODTText ( FRasterImageWidth ) + 'cm" svg:height="' + FloatToODTText ( FRasterImageHeight ) + 'cm" text:anchor-type="as-char" draw:z-index="2">'
+    FContent := FContent + '<draw:image xlink:href="' + FRasterImageName + '" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>'
+    FContent := FContent + '</draw:frame>'
 
-  FRasterImageFileNames.AddObject(FRasterImageName,AEntity);
-end;
+    FRasterImageFileNames . AddObject ( FRasterImageName , AEntity )
 
-function TvODTVectorialWriter.WriteStylesXMLAsString: string;
-begin
+function TvODTVectorialWriter . WriteStylesXMLAsString : string:
 
-end;
+constructor TvODTVectorialWriter . Create:
+    inherited Create
 
-constructor TvODTVectorialWriter.Create;
-begin
-  inherited Create;
+    FPointSeparator := DefaultFormatSettings
+    FPointSeparator . DecimalSeparator := '.'
+    FPointSeparator . ThousandSeparator := '#'
+    // disable the thousand separator
 
-  FPointSeparator := DefaultFormatSettings;
-  FPointSeparator.DecimalSeparator := '.';
-  FPointSeparator.ThousandSeparator := '#';// disable the thousand separator
+    FAutomaticStyles := ''
+    FMasterStyles := ''
 
-  FAutomaticStyles := '';
-  FMasterStyles := '';
+    FList_StyleCrossRef := TListStyle_StyleList . Create
+    FList_StyleCrossRef . Writer := Self
 
-  FList_StyleCrossRef := TListStyle_StyleList.Create;
-  FList_StyleCrossRef.Writer := Self;
+    FDateCount := 0
 
-  FDateCount := 0;
+    FRasterImageFileNames := TStringList . Create
 
-  FRasterImageFileNames:=TStringList.Create;
-end;
+destructor TvODTVectorialWriter . Destroy:
+    FRasterImageFileNames . Free
+    FList_StyleCrossRef . Free
 
-destructor TvODTVectorialWriter.Destroy;
-begin
-  FRasterImageFileNames.Free;
-  FList_StyleCrossRef.Free;
+    inherited Destroy
 
-  inherited Destroy;
-end;
+procedure TvODTVectorialWriter . WriteToFile ( AFileName : string ; AData : TvVectorialDocument ):
+    var
+        oStream : TFileStream
+    If ExtractFileExt ( AFilename ) = '' Then:
+        AFilename := AFilename + STR_ODT_EXTENSION
 
-procedure TvODTVectorialWriter.WriteToFile(AFileName: string;
-  AData: TvVectorialDocument);
-Var
-  oStream: TFileStream;
-Begin
-  If ExtractFileExt(AFilename) = '' Then
-    AFilename := AFilename + STR_ODT_EXTENSION;
+    oStream := TFileStream . Create ( AFileName , fmCreate )
+    try:
+        WriteToStream ( oStream , AData )
+    finally:
+        FreeAndNil ( oStream )
 
-  oStream := TFileStream.Create(AFileName, fmCreate);
-  Try
-    WriteToStream(oStream, AData);
-  Finally
-    FreeAndNil(oStream);
-  End;
-End;
+procedure TvODTVectorialWriter . WriteToStream ( AStream : TStream ; AData : TvVectorialDocument ):
+    var
+        FZip : TZipper
+        // Streams with the contents of files
+        FSMeta , FSSettings , FSStyles , FSContent , FSMimetype : TStringStream
+        FSMetaInfManifest , FSManifestRDF : TStringStream
+        FSRasterImage : TMemoryStream
+        i : integer
+        WriterPNG : TFPWriterPNG
+        FRasterImageStreamList : TFPList
+    FList_StyleCrossRef . Data := AData
 
-procedure TvODTVectorialWriter.WriteToStream(AStream: TStream;
-  AData: TvVectorialDocument);
-var
-  FZip: TZipper;
-  // Streams with the contents of files
-  FSMeta, FSSettings, FSStyles, FSContent, FSMimetype: TStringStream;
-  FSMetaInfManifest, FSManifestRDF: TStringStream;
-  FSRasterImage:TMemoryStream;
-  i:integer;
-  WriterPNG:TFPWriterPNG;
-  FRasterImageStreamList:TFPList;
-begin
-  FList_StyleCrossRef.Data := AData;
+    { Fill the strings with the contents of the files }
+    WriteMimetype ( )
+    WriteManifestRDF ( )
+    WriteMeta ( )
+    WriteSettings ( )
+    // Reversed order of Document and Styles to allow embedding Automatic Styles
+    // built up during WriteDocument...
+    WriteDocument ( AData )
+    WriteStyles ( AData )
+    WriteMetaInfManifest ( )
 
-  { Fill the strings with the contents of the files }
-  WriteMimetype();
-  WriteManifestRDF();
-  WriteMeta();
-  WriteSettings();
-  // Reversed order of Document and Styles to allow embedding Automatic Styles
-  // built up during WriteDocument...
-  WriteDocument(AData);
-  WriteStyles(AData);
-  WriteMetaInfManifest();
+    { Write the data to streams }
 
-  { Write the data to streams }
+    FSMeta := TStringStream . Create ( FMeta )
+    FSSettings := TStringStream . Create ( FSettings )
+    FSStyles := TStringStream . Create ( FStyles )
+    FSContent := TStringStream . Create ( FContent )
+    FSMimetype := TStringStream . Create ( FMimetype )
+    FSMetaInfManifest := TStringStream . Create ( FMetaInfManifest )
+    FSManifestRDF := TStringStream . Create ( FManifestRDF )
 
-  FSMeta := TStringStream.Create(FMeta);
-  FSSettings := TStringStream.Create(FSettings);
-  FSStyles := TStringStream.Create(FStyles);
-  FSContent := TStringStream.Create(FContent);
-  FSMimetype := TStringStream.Create(FMimetype);
-  FSMetaInfManifest := TStringStream.Create(FMetaInfManifest);
-  FSManifestRDF := TStringStream.Create(FManifestRDF);
+    FRasterImageStreamList := nil
 
+    WriterPNG := TFPWriterPNG . Create
+    WriterPNG . UseAlpha := true
 
-  FRasterImageStreamList:=nil;
+    { Now compress the files }
+    FZip := TZipper . Create
+    try:
+        // MimeType must be first file, and should be uncompressed
+        // TODO: CompressionLevel is not working.  Bug, or misuse?
+        //  See http://mantis.freepascal.org/view.php?id=24897 for patch...
+        FZip . Entries . AddFileEntry ( FSMimetype , OPENDOC_PATH_MIMETYPE ) . CompressionLevel := clNone
 
-  WriterPNG:=TFPWriterPNG.Create;
-  WriterPNG.UseAlpha:=true;
+        FZip . Entries . AddFileEntry ( FSMeta , OPENDOC_PATH_META )
+        FZip . Entries . AddFileEntry ( FSSettings , OPENDOC_PATH_SETTINGS )
+        FZip . Entries . AddFileEntry ( FSStyles , OPENDOC_PATH_STYLES )
+        FZip . Entries . AddFileEntry ( FSContent , OPENDOC_PATH_CONTENT )
+        FZip . Entries . AddFileEntry ( FSMetaInfManifest , OPENDOC_PATH_METAINF_MANIFEST )
+        FZip . Entries . AddFileEntry ( FSManifestRDF , OPENDOC_PATH_MANIFESTRDF )
 
-  { Now compress the files }
-  FZip := TZipper.Create;
-  try
-    // MimeType must be first file, and should be uncompressed
-    // TODO: CompressionLevel is not working.  Bug, or misuse?
-    //  See http://mantis.freepascal.org/view.php?id=24897 for patch...
-    FZip.Entries.AddFileEntry(FSMimetype, OPENDOC_PATH_MIMETYPE).CompressionLevel:=clNone;
+        FRasterImageStreamList := TFPList . Create
 
-    FZip.Entries.AddFileEntry(FSMeta, OPENDOC_PATH_META);
-    FZip.Entries.AddFileEntry(FSSettings, OPENDOC_PATH_SETTINGS);
-    FZip.Entries.AddFileEntry(FSStyles, OPENDOC_PATH_STYLES);
-    FZip.Entries.AddFileEntry(FSContent, OPENDOC_PATH_CONTENT);
-    FZip.Entries.AddFileEntry(FSMetaInfManifest, OPENDOC_PATH_METAINF_MANIFEST);
-    FZip.Entries.AddFileEntry(FSManifestRDF, OPENDOC_PATH_MANIFESTRDF);
+        for i := 0 to FRasterImageFileNames . Count - 1 do:
+            FSRasterImage := TMemoryStream . Create
+            TvRasterImage ( FRasterImageFileNames . Objects [ i ] ) . RasterImage . SaveToStream ( FSRasterImage , WriterPNG )
+            FRasterImageStreamList . Add ( FSRasterImage )
+            FSRasterImage . Seek ( 0 , soFromBeginning )
+            FZip . Entries . AddFileEntry ( FSRasterImage , FRasterImageFileNames [ i ] )
 
-    FRasterImageStreamList:=TFPList.Create;
-
-    for i:=0 to FRasterImageFileNames.Count-1 do
-    begin
-      FSRasterImage:=TMemoryStream.Create;
-      TvRasterImage(FRasterImageFileNames.Objects[i]).RasterImage.SaveToStream(FSRasterImage,WriterPNG);
-      FRasterImageStreamList.Add(FSRasterImage);
-      FSRasterImage.Seek(0,soFromBeginning);
-      FZip.Entries.AddFileEntry(FSRasterImage, FRasterImageFileNames[i]);
-    end;
-
-    FZip.SaveToStream(AStream);
-  finally
-    if FRasterImageStreamList<> nil then
-    begin
-      for i:=0 to FRasterImageStreamList.Count-1 do
-        TvRasterImage(FRasterImageStreamList[i]).Free;
-      FRasterImageStreamList.Free;
-    end;
-    FZip.Free;
-    FSMeta.Free;
-    FSSettings.Free;
-    FSStyles.Free;
-    FSContent.Free;
-    FSMimetype.Free;
-    FSMetaInfManifest.Free;
-    FSManifestRDF.Free;
-    WriterPNG.Free;
-  end;
-end;
+        FZip . SaveToStream ( AStream )
+    finally:
+        if FRasterImageStreamList <> nil then:
+            for i := 0 to FRasterImageStreamList . Count - 1 do:
+                TvRasterImage ( FRasterImageStreamList [ i ] ) . Free
+            FRasterImageStreamList . Free
+        FZip . Free
+        FSMeta . Free
+        FSSettings . Free
+        FSStyles . Free
+        FSContent . Free
+        FSMimetype . Free
+        FSMetaInfManifest . Free
+        FSManifestRDF . Free
+        WriterPNG . Free
 
 initialization
 
-  RegisterVectorialWriter(TvODTVectorialWriter, vfODT);
+RegisterVectorialWriter ( TvODTVectorialWriter , vfODT )
 
 end.
-

@@ -746,7 +746,9 @@ msgid "Packager Units Directory"
 msgstr "Тека модулів менеджера пакунків"
 
 #: codetoolsstrconsts.ctspointhintprocstartat
-msgid ".  Hint: proc start at "
+#, fuzzy
+#| msgid ".  Hint: proc start at "
+msgid ". Hint: proc start at "
 msgstr ". Порада: процедура починається з "
 
 #: codetoolsstrconsts.ctspointstartat

@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit IDEIntf;
@@ -15,13 +15,13 @@ uses
   FieldsList, FileFilterPropEditor, FormEditingIntf, frmSelectProps, 
   GraphicPropEdit, GraphPropEdits, HeaderControlPropEdit, HelpFPDoc, 
   IDECommands, IdeDebuggerConsolePlugInIntf, IdeDebuggerValueFormatterIntf, 
-  IdeDebuggerWatchValueIntf, 
-  IDEDialogs, IDEHelpIntf, IDEImagesIntf, IdeIntfStrConsts, IDEIntfUtils, 
-  IDEMsgIntf, IDEOptEditorIntf, IDETextConverter, IDEUtils, IDEWindowIntf, 
-  ImageListEditor, KeyValPropEditDlg, LazIDEIntf, LazStringGridEdit, 
-  ListViewPropEdit, MaskPropEdit, MenuIntf, NewField, ObjectInspector, 
-  ObjInspStrConsts, OIFavoriteProperties, PropEditConfig, PropEdits, 
-  PropEditUtils, selectdatasetdlg, SelEdits, SrcEditorIntf, StatusBarPropEdit, 
+  IdeDebuggerWatchValueIntf, IDEDialogs, IDEHelpIntf, IDEImagesIntf, 
+  IdeIntfStrConsts, IDEIntfUtils, IDEMsgIntf, IDEOptEditorIntf, 
+  IDETextConverter, IDEUtils, IDEWindowIntf, ImageListEditor, 
+  KeyValPropEditDlg, LazIDEIntf, LazStringGridEdit, ListViewPropEdit, 
+  MaskPropEdit, MenuIntf, NewField, ObjectInspector, ObjInspStrConsts, 
+  OIFavoriteProperties, PropEditConfig, PropEdits, PropEditUtils, 
+  selectdatasetdlg, SelEdits, SrcEditorIntf, StatusBarPropEdit, 
   StringsPropEditDlg, ToolBarIntf, TreeViewPropEdit, UnitResources, 
   IdeDebuggerPlugInIntf, LazarusPackageIntf;
 
@@ -29,9 +29,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('IDEWindowIntf', @IDEWindowIntf.Register);
+ RegisterUnit('IDEWindowIntf', @IDEWindowIntf.Register);
 end;
 
 initialization
-  RegisterPackage('IDEIntf', @Register);
+ RegisterPackage('IDEIntf', @Register);
 end.

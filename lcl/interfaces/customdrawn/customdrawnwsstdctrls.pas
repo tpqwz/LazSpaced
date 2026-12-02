@@ -13,7 +13,7 @@
   for details about the license.
  *****************************************************************************
 }
-unit CustomDrawnWSStdCtrls;
+unit CustomDrawnWSStdCtrls
 
 {$mode delphi}
 
@@ -21,167 +21,137 @@ interface
 
 {$include customdrawndefines.inc}
 
-uses
-  // RTL
-  math,
-  // LCL
-  Classes, Types, StdCtrls, Controls, Forms, SysUtils, InterfaceBase, LCLType,
-  Clipbrd, LazUTF8,
-  customdrawncontrols, LCLProc,
-  // Widgetset
-  WSProc, WSStdCtrls, WSLCLClasses, CustomDrawnWsControls, customdrawnproc,
-  customdrawnprivate;
+// RTL
+// LCL
+// Widgetset
+uses math , Classes , Types , StdCtrls , Controls , Forms , SysUtils , InterfaceBase , LCLType , Clipbrd , LazUTF8 , customdrawncontrols , LCLProc , WSProc , WSStdCtrls , WSLCLClasses , CustomDrawnWsControls , customdrawnproc , customdrawnprivate
 
 type
 
-  { TCDWSScrollBar }
+    { TCDWSScrollBar }
 
-  TCDWSScrollBar = class(TWSScrollBar)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure SetKind(const AScrollBar: TCustomScrollBar; const AIsHorizontal: Boolean); override;
-    class procedure SetParams(const AScrollBar: TCustomScrollBar); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-  end;
+    TCDWSScrollBar = class ( TWSScrollBar ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure SetKind ( const AScrollBar : TCustomScrollBar ; const AIsHorizontal : Boolean ); override;
+        class procedure SetParams ( const AScrollBar : TCustomScrollBar ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
 
-  { TCDWSCustomGroupBox }
+    { TCDWSCustomGroupBox }
 
-  TCDWSCustomGroupBox = class(TWSCustomGroupBox) // Receives direct rendering, so no control injection
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-{    class function GetDefaultClientRect(const AWinControl: TWinControl;
+    // Receives direct rendering, so no control injection
+    TCDWSCustomGroupBox = class ( TWSCustomGroupBox ):
+        published
+        {    class function GetDefaultClientRect(const AWinControl: TWinControl;
              const aLeft, aTop, aWidth, aHeight: integer; var aClientRect: TRect
              ): boolean; override;}
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-  end;
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
 
-  { TCDWSGroupBox }
+    { TCDWSGroupBox }
 
-  TCDWSGroupBox = class(TWSGroupBox)
-  published
-  end;
+    TCDWSGroupBox = class ( TWSGroupBox ):
+        published
 
-  { TCDWSCustomComboBox }
+    { TCDWSCustomComboBox }
 
-  TCDWSCustomComboBox = class(TWSCustomComboBox)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    // TWSWinControl
-    class function CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): HWND; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-
-    // TWSCustomComboBox
-{    class function GetDroppedDown(const ACustomComboBox: TCustomComboBox
+    TCDWSCustomComboBox = class ( TWSCustomComboBox ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        // TWSWinControl
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        // TWSCustomComboBox
+        {    class function GetDroppedDown(const ACustomComboBox: TCustomComboBox
        ): Boolean; override;}
-    class function GetItemIndex(const ACustomComboBox: TCustomComboBox): integer; override;
-    class function GetItems(const ACustomComboBox: TCustomComboBox): TStrings; override;
-    class procedure FreeItems(var AItems: TStrings); override;
-//    class function GetMaxLength(const ACustomComboBox: TCustomComboBox): integer; override;
-    class procedure GetPreferredSize(const AWinControl: TWinControl;
-      var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean); override;
-    class function GetSelStart(const ACustomComboBox: TCustomComboBox): integer; override;
-    class function GetSelLength(const ACustomComboBox: TCustomComboBox): integer; override;
-    class procedure SetSelStart(const ACustomComboBox: TCustomComboBox; NewStart: integer); override;
-    class procedure SetSelLength(const ACustomComboBox: TCustomComboBox; NewLength: integer); override;
-    class function  GetText(const AWinControl: TWinControl; var AText: String): Boolean; override;
-    class procedure SetText(const AWinControl: TWinControl; const AText: String); override;
-{
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class function GetItemIndex ( const ACustomComboBox : TCustomComboBox ) : integer; override;
+        class function GetItems ( const ACustomComboBox : TCustomComboBox ) : TStrings; override;
+        //    class function GetMaxLength(const ACustomComboBox: TCustomComboBox): integer; override;
+        class procedure FreeItems ( var AItems : TStrings ); override;
+        class procedure GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ); override;
+        class function GetSelStart ( const ACustomComboBox : TCustomComboBox ) : integer; override;
+        class function GetSelLength ( const ACustomComboBox : TCustomComboBox ) : integer; override;
+        class procedure SetSelStart ( const ACustomComboBox : TCustomComboBox ; NewStart : integer ); override;
+        class procedure SetSelLength ( const ACustomComboBox : TCustomComboBox ; NewLength : integer ); override;
+        class function GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean; override;
+        {
     class procedure SetArrowKeysTraverseList(const ACustomComboBox: TCustomComboBox;
       NewTraverseList: boolean); override;
     class procedure SetDropDownCount(const ACustomComboBox: TCustomComboBox; NewCount: Integer); override;
     class procedure SetDroppedDown(const ACustomComboBox: TCustomComboBox;
        ADroppedDown: Boolean); override;}
-    class procedure SetItemIndex(const ACustomComboBox: TCustomComboBox; NewIndex: integer); override;
-    {class procedure SetMaxLength(const ACustomComboBox: TCustomComboBox; NewLength: integer); override;
+        class procedure SetText ( const AWinControl : TWinControl ; const AText : String ); override;
+        {class procedure SetMaxLength(const ACustomComboBox: TCustomComboBox; NewLength: integer); override;
     class procedure SetStyle(const ACustomComboBox: TCustomComboBox; NewStyle: TComboBoxStyle); override;
     class procedure Sort(const ACustomComboBox: TCustomComboBox; AList: TStrings; IsSorted: boolean); override;}
+        class procedure SetItemIndex ( const ACustomComboBox : TCustomComboBox ; NewIndex : integer ); override;
+        //class procedure SetItemHeight(const ACustomComboBox: TCustomComboBox; const AItemHeight: Integer); override;
+        class function GetItemHeight ( const ACustomComboBox : TCustomComboBox ) : Integer; override;
 
-    class function GetItemHeight(const ACustomComboBox: TCustomComboBox): Integer; override;
-    //class procedure SetItemHeight(const ACustomComboBox: TCustomComboBox; const AItemHeight: Integer); override;
-  end;
+    { TCDWSComboBox }
 
-  { TCDWSComboBox }
+    TCDWSComboBox = class ( TWSComboBox ):
+        published
 
-  TCDWSComboBox = class(TWSComboBox)
-  published
-  end;
+    { TCDWSCustomListBox }
 
-  { TCDWSCustomListBox }
+    TCDWSCustomListBox = class ( TWSCustomListBox ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        // TWSWinControl
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        // TWSCustomListBox
+        class procedure GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ); override;
+        class function GetIndexAtXY ( const ACustomListBox : TCustomListBox ; X , Y : integer ) : integer; override;
+        class function GetItemIndex ( const ACustomListBox : TCustomListBox ) : integer; override;
+        class function GetItemRect ( const ACustomListBox : TCustomListBox ; Index : integer ; var ARect : TRect ) : boolean; override;
+        class function GetSelCount ( const ACustomListBox : TCustomListBox ) : integer; override;
+        class function GetSelected ( const ACustomListBox : TCustomListBox ; const AIndex : integer ) : boolean; override;
+        class function GetStrings ( const ACustomListBox : TCustomListBox ) : TStrings; override;
+        class procedure FreeStrings ( var AStrings : TStrings ); override;
+        class function GetTopIndex ( const ACustomListBox : TCustomListBox ) : integer; override;
+        class procedure SelectItem ( const ACustomListBox : TCustomListBox ; AIndex : integer ; ASelected : boolean ); override;
+        class procedure SelectRange ( const ACustomListBox : TCustomListBox ; ALow , AHigh : integer ; ASelected : boolean ); override;
+        class procedure SetItemIndex ( const ACustomListBox : TCustomListBox ; const AIndex : integer ); override;
+        class procedure SetSelectionMode ( const ACustomListBox : TCustomListBox ; const AExtendedSelect , AMultiSelect : boolean ); override;
+        class procedure SetSorted ( const ACustomListBox : TCustomListBox ; AList : TStrings ; ASorted : boolean ); override;
+        class procedure SetTopIndex ( const ACustomListBox : TCustomListBox ; const NewTopIndex : integer ); override;
 
-  TCDWSCustomListBox = class(TWSCustomListBox)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl;
-      var ACDControlField: TCDControl);
-  published
-    // TWSWinControl
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-    class procedure GetPreferredSize(const AWinControl: TWinControl;
-      var PreferredWidth, PreferredHeight: integer;
-      WithThemeSpace: Boolean); override;
-    // TWSCustomListBox
-    class function GetIndexAtXY(const ACustomListBox: TCustomListBox; X, Y: integer): integer; override;
-    class function GetItemIndex(const ACustomListBox: TCustomListBox): integer; override;
-    class function GetItemRect(const ACustomListBox: TCustomListBox; Index: integer; var ARect: TRect): boolean; override;
-    class function GetSelCount(const ACustomListBox: TCustomListBox): integer; override;
-    class function GetSelected(const ACustomListBox: TCustomListBox; const AIndex: integer): boolean; override;
-    class function GetStrings(const ACustomListBox: TCustomListBox): TStrings; override;
-    class procedure FreeStrings(var AStrings: TStrings); override;
-    class function GetTopIndex(const ACustomListBox: TCustomListBox): integer; override;
-    class procedure SelectItem(const ACustomListBox: TCustomListBox; AIndex: integer; ASelected: boolean); override;
-    class procedure SelectRange(const ACustomListBox: TCustomListBox; ALow, AHigh: integer; ASelected: boolean); override;
-    class procedure SetItemIndex(const ACustomListBox: TCustomListBox; const AIndex: integer); override;
-    class procedure SetSelectionMode(const ACustomListBox: TCustomListBox;
-      const AExtendedSelect, AMultiSelect: boolean); override;
-    class procedure SetSorted(const ACustomListBox: TCustomListBox; AList: TStrings; ASorted: boolean); override;
-    class procedure SetTopIndex(const ACustomListBox: TCustomListBox; const NewTopIndex: integer); override;
-  end;
+    { TCDWSListBox }
 
-  { TCDWSListBox }
+    TCDWSListBox = class ( TWSListBox ):
+        published
 
-  TCDWSListBox = class(TWSListBox)
-  published
-  end;
+    { TCDWSCustomEdit }
 
-  { TCDWSCustomEdit }
-
-  TCDWSCustomEdit = class(TWSCustomEdit)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    // TWSWinControl
-    class function CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): HWND; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure GetPreferredSize(const AWinControl: TWinControl;
-      var PreferredWidth, PreferredHeight: integer;
-      WithThemeSpace: Boolean); override;
-
-{    //class function  CanFocus(const AWincontrol: TWinControl): Boolean; override;
+    TCDWSCustomEdit = class ( TWSCustomEdit ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        // TWSWinControl
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        {    //class function  CanFocus(const AWincontrol: TWinControl): Boolean; override;
 
   class function  GetClientBounds(const AWincontrol: TWinControl; var ARect: TRect): Boolean; override;
   class function  GetClientRect(const AWincontrol: TWinControl; var ARect: TRect): Boolean; override;
   class procedure GetPreferredSize(const AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean); override;
   class function  GetDefaultClientRect(const AWinControl: TWinControl; const aLeft, aTop, aWidth, aHeight: integer; var aClientRect: TRect): boolean; override;
   class function GetDesignInteractive(const AWinControl: TWinControl; AClientPos: TPoint): Boolean; override;}
-    class function  GetText(const AWinControl: TWinControl; var AText: String): Boolean; override;
-//  class function  GetTextLen(const AWinControl: TWinControl; var ALength: Integer): Boolean; override;
-
-    class procedure Cut(const ACustomEdit: TCustomEdit); override;
-    class procedure Copy(const ACustomEdit: TCustomEdit); override;
-    class procedure Paste(const ACustomEdit: TCustomEdit); override;
-
-{  class procedure SetBiDiMode(const AWinControl: TWinControl; UseRightToLeftAlign, UseRightToLeftReading, UseRightToLeftScrollBar : Boolean); override;
+        class procedure GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ); override;
+        //  class function  GetTextLen(const AWinControl: TWinControl; var ALength: Integer): Boolean; override;
+        class function GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean; override;
+        class procedure Cut ( const ACustomEdit : TCustomEdit ); override;
+        class procedure Copy ( const ACustomEdit : TCustomEdit ); override;
+        {  class procedure SetBiDiMode(const AWinControl: TWinControl; UseRightToLeftAlign, UseRightToLeftReading, UseRightToLeftScrollBar : Boolean); override;
   class procedure SetBorderStyle(const AWinControl: TWinControl; const ABorderStyle: TBorderStyle); override;
   class procedure SetBounds(const AWinControl: TWinControl; const ALeft, ATop, AWidth, AHeight: Integer); override;
   class procedure SetColor(const AWinControl: TWinControl); override;
@@ -189,320 +159,269 @@ type
   class procedure SetFont(const AWinControl: TWinControl; const AFont: TFont); override;
   class procedure SetPos(const AWinControl: TWinControl; const ALeft, ATop: Integer); override;
   class procedure SetSize(const AWinControl: TWinControl; const AWidth, AHeight: Integer); override;}
-  class procedure SetText(const AWinControl: TWinControl; const AText: String); override;
-{  class procedure SetCursor(const AWinControl: TWinControl; const ACursor: HCursor); override;
+        class procedure Paste ( const ACustomEdit : TCustomEdit ); override;
+        {  class procedure SetCursor(const AWinControl: TWinControl; const ACursor: HCursor); override;
   class procedure SetShape(const AWinControl: TWinControl; const AShape: HBITMAP); override;}
-
-{  class procedure AdaptBounds(const AWinControl: TWinControl;
+        {  class procedure AdaptBounds(const AWinControl: TWinControl;
         var Left, Top, Width, Height: integer; var SuppressMove: boolean); override;
 
   class procedure ConstraintsChange(const AWinControl: TWinControl); override;
   class procedure DefaultWndHandler(const AWinControl: TWinControl; var AMessage); override;
   class procedure Invalidate(const AWinControl: TWinControl); override;
   class procedure PaintTo(const AWinControl: TWinControl; ADC: HDC; X, Y: Integer); override;}
-  class procedure ShowHide(const AWinControl: TWinControl); override;
-
-  // TWSCustomEdit
-
-//    class procedure SetAlignment(const ACustomEdit: TCustomEdit; const AAlignment: TAlignment); override;
-    class function GetCaretPos(const ACustomEdit: TCustomEdit): TPoint; override;
-//    class function GetCanUndo(const ACustomEdit: TCustomEdit): Boolean; override;
-    class procedure SetCaretPos(const ACustomEdit: TCustomEdit; const NewPos: TPoint); override;
-{    class procedure SetEchoMode(const ACustomEdit: TCustomEdit; NewMode: TEchoMode); override;
+        class procedure SetText ( const AWinControl : TWinControl ; const AText : String ); override;
+        // TWSCustomEdit
+        //    class procedure SetAlignment(const ACustomEdit: TCustomEdit; const AAlignment: TAlignment); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        //    class function GetCanUndo(const ACustomEdit: TCustomEdit): Boolean; override;
+        class function GetCaretPos ( const ACustomEdit : TCustomEdit ) : TPoint; override;
+        {    class procedure SetEchoMode(const ACustomEdit: TCustomEdit; NewMode: TEchoMode); override;
     class procedure SetMaxLength(const ACustomEdit: TCustomEdit; NewLength: integer); override;}
-    class procedure SetReadOnly(const ACustomEdit: TCustomEdit; NewReadOnly: boolean); override;
-    class function GetSelStart(const ACustomEdit: TCustomEdit): integer; override;
-    class function GetSelLength(const ACustomEdit: TCustomEdit): integer; override;
-    class procedure SetSelStart(const ACustomEdit: TCustomEdit; NewStart: integer); override;
-    class procedure SetSelLength(const ACustomEdit: TCustomEdit; NewLength: integer); override;
-
-{    //class procedure SetPasswordChar(const ACustomEdit: TCustomEdit; NewChar: char); override;
+        class procedure SetCaretPos ( const ACustomEdit : TCustomEdit ; const NewPos : TPoint ); override;
+        class procedure SetReadOnly ( const ACustomEdit : TCustomEdit ; NewReadOnly : boolean ); override;
+        class function GetSelStart ( const ACustomEdit : TCustomEdit ) : integer; override;
+        class function GetSelLength ( const ACustomEdit : TCustomEdit ) : integer; override;
+        class procedure SetSelStart ( const ACustomEdit : TCustomEdit ; NewStart : integer ); override;
+        {    //class procedure SetPasswordChar(const ACustomEdit: TCustomEdit; NewChar: char); override;
     class procedure Cut(const ACustomEdit: TCustomEdit); override;
     class procedure Copy(const ACustomEdit: TCustomEdit); override;
     class procedure Paste(const ACustomEdit: TCustomEdit); override;
     class procedure Undo(const ACustomEdit: TCustomEdit); override;}
-  end;
+        class procedure SetSelLength ( const ACustomEdit : TCustomEdit ; NewLength : integer ); override;
 
-  { TCDWSCustomMemo }
+    { TCDWSCustomMemo }
 
-  TCDWSCustomMemo = class(TWSCustomMemo)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    // TWSWinControl
-    class function CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): HWND; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-
-    class procedure AppendText(const ACustomMemo: TCustomMemo; const AText: string); override;
-    class function GetStrings(const ACustomMemo: TCustomMemo): TStrings; override;
-    class procedure FreeStrings(var AStrings: TStrings); override;
-{    class procedure SetAlignment(const ACustomEdit: TCustomEdit; const AAlignment: TAlignment); override;
+    TCDWSCustomMemo = class ( TWSCustomMemo ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        // TWSWinControl
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure AppendText ( const ACustomMemo : TCustomMemo ; const AText : string ); override;
+        class function GetStrings ( const ACustomMemo : TCustomMemo ) : TStrings; override;
+        {    class procedure SetAlignment(const ACustomEdit: TCustomEdit; const AAlignment: TAlignment); override;
     class procedure SetScrollbars(const ACustomMemo: TCustomMemo; const NewScrollbars: TScrollStyle); override;
     class procedure SetWantReturns(const ACustomMemo: TCustomMemo; const NewWantReturns: boolean); override;
     class procedure SetWantTabs(const ACustomMemo: TCustomMemo; const NewWantTabs: boolean); override;
     class procedure SetWordWrap(const ACustomMemo: TCustomMemo; const NewWordWrap: boolean); override;}
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-  end;
+        class procedure FreeStrings ( var AStrings : TStrings ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
 
-  { TCDWSEdit }
+    { TCDWSEdit }
 
-  TCDWSEdit = class(TWSEdit)
-  published
-  end;
+    TCDWSEdit = class ( TWSEdit ):
+        published
 
-  { TCDWSMemo }
+    { TCDWSMemo }
 
-  TCDWSMemo = class(TWSMemo)
-  published
-  end;
+    TCDWSMemo = class ( TWSMemo ):
+        published
 
-  { TCDWSButtonControl }
+    { TCDWSButtonControl }
 
-  TCDWSButtonControl = class(TWSButtonControl)
-  published
-  end;
+    TCDWSButtonControl = class ( TWSButtonControl ):
+        published
 
-  { TCDWSButton }
+    { TCDWSButton }
 
-  TCDWSButton = class(TWSButton)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-//    class procedure SetDefault(const AButton: TCustomButton; ADefault: Boolean); override;
-//    class procedure SetShortcut(const AButton: TCustomButton; const ShortCutK1, ShortCutK2: TShortcut); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-    class function  GetText(const AWinControl: TWinControl; var AText: String): Boolean; override;
-    class procedure SetText(const AWinControl: TWinControl; const AText: String); override;
-  end;
+    TCDWSButton = class ( TWSButton ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        //    class procedure SetDefault(const AButton: TCustomButton; ADefault: Boolean); override;
+        //    class procedure SetShortcut(const AButton: TCustomButton; const ShortCutK1, ShortCutK2: TShortcut); override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class function GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean; override;
+        class procedure SetText ( const AWinControl : TWinControl ; const AText : String ); override;
 
-  { TCDWSCustomCheckBox }
+    { TCDWSCustomCheckBox }
 
-  TCDWSCustomCheckBox = class(TWSCustomCheckBox)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-
-    class procedure GetPreferredSize(const AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean); override;
-
-{    class procedure SetShortCut(const ACustomCheckBox: TCustomCheckBox; const ShortCutK1, ShortCutK2: TShortCut); override;
+    TCDWSCustomCheckBox = class ( TWSCustomCheckBox ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        {    class procedure SetShortCut(const ACustomCheckBox: TCustomCheckBox; const ShortCutK1, ShortCutK2: TShortCut); override;
     class procedure SetState(const ACustomCheckBox: TCustomCheckBox; const NewState: TCheckBoxState); override;
 
     class function RetrieveState(const ACustomCheckBox: TCustomCheckBox): TCheckBoxState; override;}
-  end;
+        class procedure GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ); override;
 
-  { TCDWSCheckBox }
+    { TCDWSCheckBox }
 
-  TCDWSCheckBox = class(TWSCheckBox)
-  published
-  end;
+    TCDWSCheckBox = class ( TWSCheckBox ):
+        published
 
-  { TCDWSToggleBox }
+    { TCDWSToggleBox }
 
-  TCDWSToggleBox = class(TWSToggleBox)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-    class procedure GetPreferredSize(const AWinControl: TWinControl;
-      var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean); override;
-    class procedure SetState(const ACustomCheckBox: TCustomCheckBox; const NewState: TCheckBoxState); override;
-    class function  RetrieveState(const ACustomCheckBox: TCustomCheckBox): TCheckBoxState; override;
-  end;
+    TCDWSToggleBox = class ( TWSToggleBox ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class procedure GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ); override;
+        class procedure SetState ( const ACustomCheckBox : TCustomCheckBox ; const NewState : TCheckBoxState ); override;
+        class function RetrieveState ( const ACustomCheckBox : TCustomCheckBox ) : TCheckBoxState; override;
 
-  { TCDWSRadioButton }
+    { TCDWSRadioButton }
 
-  // Make sure to override all methods from TCDWSCustomCheckBox which call CreateCDControl
-  TCDWSRadioButton = class(TWSRadioButton)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
+    // Make sure to override all methods from TCDWSCustomCheckBox which call CreateCDControl
+    TCDWSRadioButton = class ( TWSRadioButton ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
+        class procedure GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ); override;
+        class procedure SetShortCut ( const ACustomCheckBox : TCustomCheckBox ; const ShortCutK1 , ShortCutK2 : TShortCut ); override;
+        class procedure SetState ( const ACustomCheckBox : TCustomCheckBox ; const NewState : TCheckBoxState ); override;
+        class function RetrieveState ( const ACustomCheckBox : TCustomCheckBox ) : TCheckBoxState; override;
 
-    class procedure GetPreferredSize(const AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean); override;
+    { TCDWSCustomStaticText }
 
-    class procedure SetShortCut(const ACustomCheckBox: TCustomCheckBox; const ShortCutK1, ShortCutK2: TShortCut); override;
-    class procedure SetState(const ACustomCheckBox: TCustomCheckBox; const NewState: TCheckBoxState); override;
-    class function RetrieveState(const ACustomCheckBox: TCustomCheckBox): TCheckBoxState; override;
-  end;
-
-  { TCDWSCustomStaticText }
-
-  TCDWSCustomStaticText = class(TWSCustomStaticText)
-  public
-    class procedure InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-
-{    class procedure SetAlignment(const ACustomStaticText: TCustomStaticText; const NewAlignment: TAlignment); override;
+    TCDWSCustomStaticText = class ( TWSCustomStaticText ):
+        public
+        class procedure InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl )
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        {    class procedure SetAlignment(const ACustomStaticText: TCustomStaticText; const NewAlignment: TAlignment); override;
     class procedure SetStaticBorderStyle(const ACustomStaticText: TCustomStaticText; const NewBorderStyle: TStaticBorderStyle); override;}
-  end;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
 
-  { TCDWSStaticText }
+    { TCDWSStaticText }
 
-  TCDWSStaticText = class(TWSStaticText)
-  published
-  end;
-
+    TCDWSStaticText = class ( TWSStaticText ):
+        published
 
 implementation
 
 { TCDWSCustomMemo }
 
-class procedure TCDWSCustomMemo.InjectCDControl(const AWinControl: TWinControl;
-  var ACDControlField: TCDControl);
-begin
-  TCDIntfEdit(ACDControlField).LCLControl := TCustomEdit(AWinControl);
-  TCDIntfEdit(ACDControlField).MultiLine := True;
-  ACDControlField.Caption := AWinControl.Caption;
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
-end;
+class procedure TCDWSCustomMemo . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    TCDIntfEdit ( ACDControlField ) . LCLControl := TCustomEdit ( AWinControl )
+    TCDIntfEdit ( ACDControlField ) . MultiLine := True
+    ACDControlField . Caption := AWinControl . Caption
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
-class function TCDWSCustomMemo.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): HWND;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-  lCDWinControl.CDControl := TCDIntfEdit.Create(AWinControl);
-end;
+class function TCDWSCustomMemo . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
+    lCDWinControl . CDControl := TCDIntfEdit . Create ( AWinControl )
 
-class procedure TCDWSCustomMemo.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSCustomMemo . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSCustomMemo.AppendText(const ACustomMemo: TCustomMemo;
-  const AText: string);
-begin
+class procedure TCDWSCustomMemo . AppendText ( const ACustomMemo : TCustomMemo ; const AText : string ):
 
-end;
+class function TCDWSCustomMemo . GetStrings ( const ACustomMemo : TCustomMemo ) : TStrings:
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomMemo . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    Result := TCDIntfEdit ( lCDWinControl . CDControl ) . Lines
 
-class function TCDWSCustomMemo.GetStrings(const ACustomMemo: TCustomMemo): TStrings;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomMemo.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  Result := TCDIntfEdit(lCDWinControl.CDControl).Lines;
-end;
+class procedure TCDWSCustomMemo . FreeStrings ( var AStrings : TStrings ):
+    // Don't free it in the WS!
 
-class procedure TCDWSCustomMemo.FreeStrings(var AStrings: TStrings);
-begin
-  // Don't free it in the WS!
-end;
+class procedure TCDWSCustomMemo . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-class procedure TCDWSCustomMemo.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  TCDWSWinControl.ShowHide(AWinControl);
-
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
 { TCDWSScrollBar }
 
-class procedure TCDWSScrollBar.InjectCDControl(const AWinControl: TWinControl;
-  var ACDControlField: TCDControl);
-var
-  CDIntf: TCDIntfScrollBar;
-  LCL: TCustomScrollBar;
-begin
-  CDIntf := TCDIntfScrollBar(ACDControlField);
-  LCL := TCustomScrollBar(AWinControl);
-  CDIntf.LCLControl := LCL;
-  { Propagate Kind from the LCL TScrollBar -- without this, the drawer
+class procedure TCDWSScrollBar . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    var
+        CDIntf : TCDIntfScrollBar
+        LCL : TCustomScrollBar
+    CDIntf := TCDIntfScrollBar ( ACDControlField )
+    LCL := TCustomScrollBar ( AWinControl )
+    CDIntf . LCLControl := LCL
+    { Propagate Kind from the LCL TScrollBar -- without this, the drawer
     paints horizontally regardless of orientation (TCDScrollBar's own
     FKind defaults to sbHorizontal in its Create). }
-  CDIntf.Kind := LCL.Kind;
-  { Sync range / page / position / increments from the LCL side.
+    CDIntf . Kind := LCL . Kind
+    { Sync range / page / position / increments from the LCL side.
     Injection runs lazily on first ShowHide, well after the host
     (TCDScrollBars or LCL property setters) has populated the LCL
     fields, so the inner state would otherwise stay at TCDScrollBar's
     construction defaults (Min=0, Max=100, FSmallChange=1,
     FLargeChange=5). With grid pages of ~150 those defaults turn
     trough-clicks into 5-px nudges instead of one-page jumps. }
-  CDIntf.Min := LCL.Min;
-  CDIntf.Max := LCL.Max;
-  CDIntf.Position := LCL.Position;
-  CDIntf.PageSize := LCL.PageSize;
-  CDIntf.SetIncrements(LCL.SmallChange, LCL.LargeChange);
-  { Wire user-driven position changes back to the LCL TScrollBar so
+    CDIntf . Min := LCL . Min
+    CDIntf . Max := LCL . Max
+    CDIntf . Position := LCL . Position
+    CDIntf . PageSize := LCL . PageSize
+    CDIntf . SetIncrements ( LCL . SmallChange , LCL . LargeChange )
+    { Wire user-driven position changes back to the LCL TScrollBar so
     OnScroll fires and parents see LM_HSCROLL/LM_VSCROLL. The drawer
     only mutates its own FPosition otherwise; nothing reaches the LCL
     side. }
-  CDIntf.OnChangeByUser := CDIntf.HandleChangeByUser;
-  ACDControlField.Caption := AWinControl.Caption;
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
-end;
+    CDIntf . OnChangeByUser := CDIntf . HandleChangeByUser
+    ACDControlField . Caption := AWinControl . Caption
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
-class function TCDWSScrollBar.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-  lCDWinControl.CDControl := TCDIntfScrollBar.Create(AWinControl);
-end;
+class function TCDWSScrollBar . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
+    lCDWinControl . CDControl := TCDIntfScrollBar . Create ( AWinControl )
 
-class procedure TCDWSScrollBar.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSScrollBar . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSScrollBar.SetKind(const AScrollBar: TCustomScrollBar;
-  const AIsHorizontal: Boolean);
-var
-  CDIntf: TCDIntfScrollBar;
-begin
-  if not WSCheckHandleAllocated(AScrollBar, 'SetKind') then Exit;
-  CDIntf := TCDIntfScrollBar(TCDWinControl(AScrollBar.Handle).CDControl);
-  if CDIntf = nil then Exit;
-  if AIsHorizontal then CDIntf.Kind := sbHorizontal
-                   else CDIntf.Kind := sbVertical;
-end;
+class procedure TCDWSScrollBar . SetKind ( const AScrollBar : TCustomScrollBar ; const AIsHorizontal : Boolean ):
+    var
+        CDIntf : TCDIntfScrollBar
+    if not WSCheckHandleAllocated ( AScrollBar , 'SetKind' ) then:
+        Exit
+    CDIntf := TCDIntfScrollBar ( TCDWinControl ( AScrollBar . Handle ) . CDControl )
+    if CDIntf = nil then:
+        Exit
+    if AIsHorizontal then:
+        CDIntf . Kind := sbHorizontal
+    else:
+        CDIntf . Kind := sbVertical
 
-class procedure TCDWSScrollBar.SetParams(const AScrollBar: TCustomScrollBar);
-{var
+class procedure TCDWSScrollBar . SetParams ( const AScrollBar : TCustomScrollBar ):
+    {var
   QtScrollBar: TQtScrollBar;   }
-begin
-{  if not WSCheckHandleAllocated(AScrollBar, 'SetParams') then
+    {  if not WSCheckHandleAllocated(AScrollBar, 'SetParams') then
     Exit;
   QtScrollBar := TQtScrollBar(AScrollBar.Handle);
 
@@ -542,22 +461,17 @@ begin
   finally
     QtScrollbar.EndUpdate;
   end;}
-end;
 
-class procedure TCDWSScrollBar.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSScrollBar . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
 { TCDWSCustomGroupBox }
 
@@ -568,14 +482,11 @@ end;
 
   Allocates memory and resources for the control and shows it
  ------------------------------------------------------------------------------}
-class function TCDWSCustomGroupBox.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-end;
+class function TCDWSCustomGroupBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
 
 (*class function TCDWSCustomGroupBox.GetDefaultClientRect(
   const AWinControl: TWinControl; const aLeft, aTop, aWidth, aHeight: integer;
@@ -600,17 +511,15 @@ begin
   end;
 end;*)
 
-class procedure TCDWSCustomGroupBox.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSCustomGroupBox . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-// if lCDWinControl.CDControl = nil then
-//    CreateCDControl(AWinControl, lCDWinControl.CDControl);
-end;
+    // if lCDWinControl.CDControl = nil then
+    //    CreateCDControl(AWinControl, lCDWinControl.CDControl);
 
 (*{ TCDWSCustomComboBox }
 
@@ -833,116 +742,88 @@ end;*)
 
 { TCDWSCustomComboBox }
 
-class procedure TCDWSCustomComboBox.InjectCDControl(
-  const AWinControl: TWinControl; var ACDControlField: TCDControl);
-begin
-  TCDIntfComboBox(ACDControlField).LCLControl := TCustomComboBox(AWinControl);
-  ACDControlField.Caption := AWinControl.Caption;
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
-end;
+class procedure TCDWSCustomComboBox . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    TCDIntfComboBox ( ACDControlField ) . LCLControl := TCustomComboBox ( AWinControl )
+    ACDControlField . Caption := AWinControl . Caption
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
-class function TCDWSCustomComboBox.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): HWND;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-  lCDWinControl.CDControl := TCDIntfComboBox.Create(AWinControl);
-end;
+class function TCDWSCustomComboBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
+    lCDWinControl . CDControl := TCDIntfComboBox . Create ( AWinControl )
 
-class procedure TCDWSCustomComboBox.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSCustomComboBox . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSCustomComboBox.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSCustomComboBox . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-class function TCDWSCustomComboBox.GetItemIndex(
-  const ACustomComboBox: TCustomComboBox): integer;
-var
-  lCDWinControl: TCDWinControl;
-  lIntfComboBox: TCDIntfComboBox;
-begin
-  lCDWinControl := TCDWinControl(ACustomComboBox.Handle);
-  lIntfComboBox := TCDIntfComboBox(lCDWinControl.CDControl);
-  Result := lIntfComboBox.ItemIndex;
-end;
+class function TCDWSCustomComboBox . GetItemIndex ( const ACustomComboBox : TCustomComboBox ) : integer:
+    var
+        lCDWinControl : TCDWinControl
+        lIntfComboBox : TCDIntfComboBox
+    lCDWinControl := TCDWinControl ( ACustomComboBox . Handle )
+    lIntfComboBox := TCDIntfComboBox ( lCDWinControl . CDControl )
+    Result := lIntfComboBox . ItemIndex
 
-class function TCDWSCustomComboBox.GetItems(
-  const ACustomComboBox: TCustomComboBox): TStrings;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomComboBox.Handle);
-  Result := TCDComboBox(lCDWinControl.CDControl).Items;
-end;
+class function TCDWSCustomComboBox . GetItems ( const ACustomComboBox : TCustomComboBox ) : TStrings:
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomComboBox . Handle )
+    Result := TCDComboBox ( lCDWinControl . CDControl ) . Items
 
-class procedure TCDWSCustomComboBox.FreeItems(var AItems: TStrings);
-begin
-  //Widgetset atomatically frees the items, so override
-  //and do not call inherited.
-end;
+class procedure TCDWSCustomComboBox . FreeItems ( var AItems : TStrings ):
+    //Widgetset atomatically frees the items, so override
+    //and do not call inherited.
 
 {------------------------------------------------------------------------------
   Set's the size of a TComboBox when autosized
  ------------------------------------------------------------------------------}
-class procedure TCDWSCustomComboBox.GetPreferredSize(
-  const AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer;
-  WithThemeSpace: Boolean);
-var
-  lCDWinControl: TCDWinControl;
-  lIntfComboBox: TCDIntfComboBox;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lIntfComboBox := TCDIntfComboBox(lCDWinControl.CDControl);
-  lIntfComboBox.LCLWSCalculatePreferredSize(PreferredWidth, PreferredHeight, WithThemeSpace, False, False);
+class procedure TCDWSCustomComboBox . GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ):
+    var
+        lCDWinControl : TCDWinControl
+        lIntfComboBox : TCDIntfComboBox
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lIntfComboBox := TCDIntfComboBox ( lCDWinControl . CDControl )
+    lIntfComboBox . LCLWSCalculatePreferredSize ( PreferredWidth , PreferredHeight , WithThemeSpace , False , False )
 
-  // The correct behavior for the LCL is not forcing any specific value for
-  // TComboBox.Width, so widgetsets should set PreferredWidth to zero to
-  // use the user-provided value.
-  //
-  // But in LCL-CustomDrawn something strange happens (probably due to control injection)
-  // that requires setting PreferredWidth or else a default 50 will be used,
-  // this default size 50x75 is set at TControl.GetControlClassDefaultSize
-  PreferredWidth := AWinControl.Width;
-end;
+    // The correct behavior for the LCL is not forcing any specific value for
+    // TComboBox.Width, so widgetsets should set PreferredWidth to zero to
+    // use the user-provided value.
+    //
+    // But in LCL-CustomDrawn something strange happens (probably due to control injection)
+    // that requires setting PreferredWidth or else a default 50 will be used,
+    // this default size 50x75 is set at TControl.GetControlClassDefaultSize
+    PreferredWidth := AWinControl . Width
 
-class procedure TCDWSCustomComboBox.SetItemIndex(
-  const ACustomComboBox: TCustomComboBox; NewIndex: integer);
-var
-  lCDWinControl: TCDWinControl;
-  lIntfComboBox: TCDIntfComboBox;
-begin
-  lCDWinControl := TCDWinControl(ACustomComboBox.Handle);
-  lIntfComboBox := TCDIntfComboBox(lCDWinControl.CDControl);
-  lIntfComboBox.ItemIndex := NewIndex;
-end;
+class procedure TCDWSCustomComboBox . SetItemIndex ( const ACustomComboBox : TCustomComboBox ; NewIndex : integer ):
+    var
+        lCDWinControl : TCDWinControl
+        lIntfComboBox : TCDIntfComboBox
+    lCDWinControl := TCDWinControl ( ACustomComboBox . Handle )
+    lIntfComboBox := TCDIntfComboBox ( lCDWinControl . CDControl )
+    lIntfComboBox . ItemIndex := NewIndex
 
-class function TCDWSCustomComboBox.GetItemHeight(
-  const ACustomComboBox: TCustomComboBox): Integer;
-begin
-  Result := 25;
-end;
+class function TCDWSCustomComboBox . GetItemHeight ( const ACustomComboBox : TCustomComboBox ) : Integer:
+    Result := 25
 
 { Bridge LCL TCustomComboBox.SelStart/SelLength to the injected
   TCDIntfComboBox's edit-state. Without these the base TWSCustomComboBox
@@ -950,46 +831,41 @@ end;
   Ctrl+C copies nothing. (TCDComboBox IS-A TCDEdit, so the underlying
   GetSelStartX / GetSelLength methods come from TCDEdit.) }
 
-class function TCDWSCustomComboBox.GetSelStart(const ACustomComboBox: TCustomComboBox): integer;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := 0;
-  lCDWinControl := TCDWinControl(ACustomComboBox.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  Result := TCDIntfComboBox(lCDWinControl.CDControl).GetSelStartX();
-end;
+class function TCDWSCustomComboBox . GetSelStart ( const ACustomComboBox : TCustomComboBox ) : integer:
+    var
+        lCDWinControl : TCDWinControl
+    Result := 0
+    lCDWinControl := TCDWinControl ( ACustomComboBox . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    Result := TCDIntfComboBox ( lCDWinControl . CDControl ) . GetSelStartX ( )
 
-class function TCDWSCustomComboBox.GetSelLength(const ACustomComboBox: TCustomComboBox): integer;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := 0;
-  lCDWinControl := TCDWinControl(ACustomComboBox.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  Result := TCDIntfComboBox(lCDWinControl.CDControl).GetSelLength();
-  if Result < 0 then Result := -Result;
-end;
+class function TCDWSCustomComboBox . GetSelLength ( const ACustomComboBox : TCustomComboBox ) : integer:
+    var
+        lCDWinControl : TCDWinControl
+    Result := 0
+    lCDWinControl := TCDWinControl ( ACustomComboBox . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    Result := TCDIntfComboBox ( lCDWinControl . CDControl ) . GetSelLength ( )
+    if Result < 0 then:
+        Result := - Result
 
-class procedure TCDWSCustomComboBox.SetSelStart(const ACustomComboBox: TCustomComboBox;
-  NewStart: integer);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomComboBox.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  TCDIntfComboBox(lCDWinControl.CDControl).SetSelStartX(NewStart);
-end;
+class procedure TCDWSCustomComboBox . SetSelStart ( const ACustomComboBox : TCustomComboBox ; NewStart : integer ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomComboBox . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    TCDIntfComboBox ( lCDWinControl . CDControl ) . SetSelStartX ( NewStart )
 
-class procedure TCDWSCustomComboBox.SetSelLength(const ACustomComboBox: TCustomComboBox;
-  NewLength: integer);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomComboBox.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  TCDIntfComboBox(lCDWinControl.CDControl).SetSelLength(NewLength);
-end;
+class procedure TCDWSCustomComboBox . SetSelLength ( const ACustomComboBox : TCustomComboBox ; NewLength : integer ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomComboBox . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    TCDIntfComboBox ( lCDWinControl . CDControl ) . SetSelLength ( NewLength )
 
 { Bridge LCL TCustomComboBox.Text to the injected TCDIntfComboBox's
   edit text. Without these, RealSetText -> WSSetText falls to the
@@ -998,28 +874,24 @@ end;
   control's visible text doesn't change. This mirrors
   TCDWSCustomEdit.GetText / SetText. }
 
-class function TCDWSCustomComboBox.GetText(const AWinControl: TWinControl;
-  var AText: String): Boolean;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := False;
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  AText := TCDIntfComboBox(lCDWinControl.CDControl).Text;
-  Result := True;
-end;
+class function TCDWSCustomComboBox . GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean:
+    var
+        lCDWinControl : TCDWinControl
+    Result := False
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    AText := TCDIntfComboBox ( lCDWinControl . CDControl ) . Text
+    Result := True
 
-class procedure TCDWSCustomComboBox.SetText(const AWinControl: TWinControl;
-  const AText: String);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  TCDIntfComboBox(lCDWinControl.CDControl).Lines.Text := AText;
-  TCDIntfComboBox(lCDWinControl.CDControl).Invalidate();
-end;
+class procedure TCDWSCustomComboBox . SetText ( const AWinControl : TWinControl ; const AText : String ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    TCDIntfComboBox ( lCDWinControl . CDControl ) . Lines . Text := AText
+    TCDIntfComboBox ( lCDWinControl . CDControl ) . Invalidate ( )
 
 (*{ TCDWSCustomListBox }
 
@@ -1423,98 +1295,78 @@ end;*)
 
 { TCDWSCustomEdit }
 
-class procedure TCDWSCustomEdit.InjectCDControl(const AWinControl: TWinControl;
-  var ACDControlField: TCDControl);
-begin
-  TCDIntfEdit(ACDControlField).LCLControl := TCustomEdit(AWinControl);
-  ACDControlField.Caption := AWinControl.Caption;
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
-  TCDIntfEdit(ACDControlField).ReadOnly := TCustomEdit(AWinControl).ReadOnly;
-end;
+class procedure TCDWSCustomEdit . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    TCDIntfEdit ( ACDControlField ) . LCLControl := TCustomEdit ( AWinControl )
+    ACDControlField . Caption := AWinControl . Caption
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
+    TCDIntfEdit ( ACDControlField ) . ReadOnly := TCustomEdit ( AWinControl ) . ReadOnly
 
 {------------------------------------------------------------------------------
   Method: TCDWSCustomEdit.CreateHandle
   Params:  None
   Returns: Nothing
  ------------------------------------------------------------------------------}
-class function TCDWSCustomEdit.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): HWND;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-  lCDWinControl.CDControl := TCDIntfEdit.Create(AWinControl);
-end;
+class function TCDWSCustomEdit . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
+    lCDWinControl . CDControl := TCDIntfEdit . Create ( AWinControl )
 
-class procedure TCDWSCustomEdit.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSCustomEdit . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSCustomEdit.GetPreferredSize(
-  const AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer;
-  WithThemeSpace: Boolean);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  if (lCDWinControl = nil) or (lCDWinControl.CDControl = nil) then Exit;
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-  lCDWinControl.CDControl.LCLWSCalculatePreferredSize(
-    PreferredWidth, PreferredHeight, WithThemeSpace, AWinControl.AutoSize, False);
-  { LCL convention for edit-style controls: don't force a width. }
-  PreferredWidth := 0;
-end;
+class procedure TCDWSCustomEdit . GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    if ( lCDWinControl = nil ) or ( lCDWinControl . CDControl = nil ) then:
+        Exit
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
+    lCDWinControl . CDControl . LCLWSCalculatePreferredSize ( PreferredWidth , PreferredHeight , WithThemeSpace , AWinControl . AutoSize , False )
+    { LCL convention for edit-style controls: don't force a width. }
+    PreferredWidth := 0
 
-class function TCDWSCustomEdit.GetText(const AWinControl: TWinControl;
-  var AText: String): Boolean;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := False;
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  AText := TCDIntfEdit(lCDWinControl.CDControl).Text;
-  //DebugLn('[TCDWSCustomEdit.GetText] AWinControl=' + AWinControl.Name + ' AText='+AText);
-  Result := True;
-end;
+class function TCDWSCustomEdit . GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean:
+    var
+        lCDWinControl : TCDWinControl
+    Result := False
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    AText := TCDIntfEdit ( lCDWinControl . CDControl ) . Text
+    //DebugLn('[TCDWSCustomEdit.GetText] AWinControl=' + AWinControl.Name + ' AText='+AText);
+    Result := True
 
-class procedure TCDWSCustomEdit.SetText(const AWinControl: TWinControl;
-  const AText: String);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  TCDIntfEdit(lCDWinControl.CDControl).Lines.Text := AText;
-  TCDIntfEdit(lCDWinControl.CDControl).Invalidate();
-end;
+class procedure TCDWSCustomEdit . SetText ( const AWinControl : TWinControl ; const AText : String ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    TCDIntfEdit ( lCDWinControl . CDControl ) . Lines . Text := AText
+    TCDIntfEdit ( lCDWinControl . CDControl ) . Invalidate ( )
 
-class procedure TCDWSCustomEdit.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSCustomEdit . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
 (*class procedure TCDWSCustomEdit.SetAlignment(const ACustomEdit: TCustomEdit;
   const AAlignment: TAlignment);
@@ -1524,14 +1376,13 @@ begin
   TQtLineEdit(ACustomEdit.Handle).setAlignment(AlignmentMap[AAlignment]);
 end;*)
 
-class function TCDWSCustomEdit.GetCaretPos(const ACustomEdit: TCustomEdit): TPoint;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomEdit.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  Result := TCDIntfEdit(lCDWinControl.CDControl).CaretPos;
-end;
+class function TCDWSCustomEdit . GetCaretPos ( const ACustomEdit : TCustomEdit ) : TPoint:
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomEdit . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    Result := TCDIntfEdit ( lCDWinControl . CDControl ) . CaretPos
 
 (*class function TCDWSCustomEdit.GetCanUndo(const ACustomEdit: TCustomEdit): Boolean;
 var
@@ -1546,15 +1397,13 @@ begin
     Result := QtEdit.isUndoAvailable;
 end;*)
 
-class procedure TCDWSCustomEdit.SetCaretPos(const ACustomEdit: TCustomEdit;
-  const NewPos: TPoint);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomEdit.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  TCDIntfEdit(lCDWinControl.CDControl).CaretPos := NewPos;
-end;
+class procedure TCDWSCustomEdit . SetCaretPos ( const ACustomEdit : TCustomEdit ; const NewPos : TPoint ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomEdit . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    TCDIntfEdit ( lCDWinControl . CDControl ) . CaretPos := NewPos
 
 (*{------------------------------------------------------------------------------
   Method: TCDWSCustomEdit.SetEchoMode
@@ -1605,143 +1454,119 @@ end;*)
   Params:  None
   Returns: Nothing
  ------------------------------------------------------------------------------}
-class procedure TCDWSCustomEdit.SetReadOnly(const ACustomEdit: TCustomEdit; NewReadOnly: boolean);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomEdit.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  TCDIntfEdit(lCDWinControl.CDControl).ReadOnly := NewReadOnly;
-end;
+class procedure TCDWSCustomEdit . SetReadOnly ( const ACustomEdit : TCustomEdit ; NewReadOnly : boolean ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomEdit . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    TCDIntfEdit ( lCDWinControl . CDControl ) . ReadOnly := NewReadOnly
 
-class function TCDWSCustomEdit.GetSelStart(const ACustomEdit: TCustomEdit): integer;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomEdit.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  Result := TCDIntfEdit(lCDWinControl.CDControl).GetSelStartX();
-end;
+class function TCDWSCustomEdit . GetSelStart ( const ACustomEdit : TCustomEdit ) : integer:
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomEdit . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    Result := TCDIntfEdit ( lCDWinControl . CDControl ) . GetSelStartX ( )
 
-class function TCDWSCustomEdit.GetSelLength(const ACustomEdit: TCustomEdit): integer;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomEdit.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  Result := TCDIntfEdit(lCDWinControl.CDControl).GetSelLength();
-  if Result < 0 then Result := -1 * Result;
-end;
+class function TCDWSCustomEdit . GetSelLength ( const ACustomEdit : TCustomEdit ) : integer:
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomEdit . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    Result := TCDIntfEdit ( lCDWinControl . CDControl ) . GetSelLength ( )
+    if Result < 0 then:
+        Result := - 1 * Result
 
-class procedure TCDWSCustomEdit.SetSelStart(const ACustomEdit: TCustomEdit;
-  NewStart: integer);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomEdit.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  TCDIntfEdit(lCDWinControl.CDControl).SetSelStartX(NewStart);
-end;
+class procedure TCDWSCustomEdit . SetSelStart ( const ACustomEdit : TCustomEdit ; NewStart : integer ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomEdit . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    TCDIntfEdit ( lCDWinControl . CDControl ) . SetSelStartX ( NewStart )
 
-class procedure TCDWSCustomEdit.SetSelLength(const ACustomEdit: TCustomEdit;
-  NewLength: integer);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(ACustomEdit.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  TCDIntfEdit(lCDWinControl.CDControl).SetSelLength(NewLength);
-end;
+class procedure TCDWSCustomEdit . SetSelLength ( const ACustomEdit : TCustomEdit ; NewLength : integer ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( ACustomEdit . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    TCDIntfEdit ( lCDWinControl . CDControl ) . SetSelLength ( NewLength )
 
-class procedure TCDWSCustomEdit.Copy(const ACustomEdit: TCustomEdit);
-begin
-  if ACustomEdit.SelText <> '' then
-    Clipboard.AsText := ACustomEdit.SelText;
-end;
+class procedure TCDWSCustomEdit . Copy ( const ACustomEdit : TCustomEdit ):
+    if ACustomEdit . SelText <> '' then:
+        Clipboard . AsText := ACustomEdit . SelText
 
-class procedure TCDWSCustomEdit.Cut(const ACustomEdit: TCustomEdit);
-var
-  OldStart: Integer;
-begin
-  if ACustomEdit.ReadOnly then Exit;
-  if ACustomEdit.SelText <> '' then
-  begin
-    OldStart := ACustomEdit.SelStart;
-    Clipboard.AsText := ACustomEdit.SelText;
-    ACustomEdit.SelText := '';   { replaces the selection with empty }
-    ACustomEdit.SelStart := OldStart;
-    ACustomEdit.SelLength := 0;
-  end;
-end;
+class procedure TCDWSCustomEdit . Cut ( const ACustomEdit : TCustomEdit ):
+    var
+        OldStart : Integer
+    if ACustomEdit . ReadOnly then:
+        Exit
+    if ACustomEdit . SelText <> '' then:
+        OldStart := ACustomEdit . SelStart
+        Clipboard . AsText := ACustomEdit . SelText
+        ACustomEdit . SelText := ''
+        { replaces the selection with empty }
+        ACustomEdit . SelStart := OldStart
+        ACustomEdit . SelLength := 0
 
-class procedure TCDWSCustomEdit.Paste(const ACustomEdit: TCustomEdit);
-var
-  S: string;
-  NewStart: Integer;
-begin
-  if ACustomEdit.ReadOnly then Exit;
-  S := Clipboard.AsText;
-  if S <> '' then
-  begin
-    NewStart := ACustomEdit.SelStart + UTF8Length(S);
-    ACustomEdit.SelText := S;     { replaces selection (or inserts at caret if none) }
-    ACustomEdit.SelStart := NewStart;
-    ACustomEdit.SelLength := 0;
-  end;
-end;
-
+class procedure TCDWSCustomEdit . Paste ( const ACustomEdit : TCustomEdit ):
+    var
+        S : string
+        NewStart : Integer
+    if ACustomEdit . ReadOnly then:
+        Exit
+    S := Clipboard . AsText
+    if S <> '' then:
+        NewStart := ACustomEdit . SelStart + UTF8Length ( S )
+        ACustomEdit . SelText := S
+        { replaces selection (or inserts at caret if none) }
+        ACustomEdit . SelStart := NewStart
+        ACustomEdit . SelLength := 0
 
 { TCDWSStaticText }
 
-class procedure TCDWSCustomStaticText.InjectCDControl(
-  const AWinControl: TWinControl; var ACDControlField: TCDControl);
-begin
-  ACDControlField := TCDIntfStaticText.Create(AWinControl);
-  TCDIntfStaticText(ACDControlField).LCLControl := TStaticText(AWinControl);
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Caption := AWinControl.Caption;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
-end;
+class procedure TCDWSCustomStaticText . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    ACDControlField := TCDIntfStaticText . Create ( AWinControl )
+    TCDIntfStaticText ( ACDControlField ) . LCLControl := TStaticText ( AWinControl )
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Caption := AWinControl . Caption
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
 {------------------------------------------------------------------------------
   Method: TCDWSCustomStaticText.CreateHandle
   Params:  None
   Returns: Nothing
  ------------------------------------------------------------------------------}
-class function TCDWSCustomStaticText.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-end;
+class function TCDWSCustomStaticText . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
 
-class procedure TCDWSCustomStaticText.DestroyHandle(
-  const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSCustomStaticText . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSCustomStaticText.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSCustomStaticText . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
 (*{------------------------------------------------------------------------------
   Method: TCDWSCustomStaticText.SetAlignment
@@ -1764,14 +1589,14 @@ end;*)
 
 { TCDWSButton }
 
-class procedure TCDWSButton.InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-begin
-  TCDIntfButton(ACDControlField).LCLControl := TCustomButton(AWinControl);
-  ACDControlField.Caption := AWinControl.Caption;
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
-end;
+class procedure TCDWSButton . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    TCDIntfButton ( ACDControlField ) . LCLControl := TCustomButton ( AWinControl )
+    ACDControlField . Caption := AWinControl . Caption
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
 {------------------------------------------------------------------------------
   Function: TCDWSButton.CreateHandle
@@ -1780,59 +1605,46 @@ end;
 
   Allocates memory and resources for the control and shows it
  ------------------------------------------------------------------------------}
-class function TCDWSButton.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-  lCDWinControl.CDControl := TCDIntfButton.Create(AWinControl);
-end;
+class function TCDWSButton . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
+    lCDWinControl . CDControl := TCDIntfButton . Create ( AWinControl )
 
-class procedure TCDWSButton.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSButton . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSButton.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  TCDWSWinControl.ShowHide(AWinControl);
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+class procedure TCDWSButton . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    TCDWSWinControl . ShowHide ( AWinControl )
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-class function TCDWSButton.GetText(const AWinControl: TWinControl;
-  var AText: String): Boolean;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := False;
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  AText := TCDIntfButton(lCDWinControl.CDControl).Caption;
-  Result := True;
-end;
+class function TCDWSButton . GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean:
+    var
+        lCDWinControl : TCDWinControl
+    Result := False
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    AText := TCDIntfButton ( lCDWinControl . CDControl ) . Caption
+    Result := True
 
-class procedure TCDWSButton.SetText(const AWinControl: TWinControl;
-  const AText: String);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  TCDIntfButton(lCDWinControl.CDControl).Caption := AText;
-end;
+class procedure TCDWSButton . SetText ( const AWinControl : TWinControl ; const AText : String ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    TCDIntfButton ( lCDWinControl . CDControl ) . Caption := AText
 
 (*class procedure TCDWSButton.SetDefault(const AButton: TCustomButton;
   ADefault: Boolean);
@@ -1854,15 +1666,15 @@ end;*)
 
 { TCDWSCustomCheckBox }
 
-class procedure TCDWSCustomCheckBox.InjectCDControl(const AWinControl: TWinControl; var ACDControlField: TCDControl);
-begin
-  ACDControlField := TCDIntfCheckBox.Create(AWinControl);
-  TCDIntfCheckBox(ACDControlField).LCLControl := TCustomCheckBox(AWinControl);
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Caption := AWinControl.Caption;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
-end;
+class procedure TCDWSCustomCheckBox . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    ACDControlField := TCDIntfCheckBox . Create ( AWinControl )
+    TCDIntfCheckBox ( ACDControlField ) . LCLControl := TCustomCheckBox ( AWinControl )
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Caption := AWinControl . Caption
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
 {------------------------------------------------------------------------------
   Method: TCDWSCustomCheckBox.CreateHandle
@@ -1871,84 +1683,68 @@ end;
 
   Allocates memory and resources for the control and shows it
  ------------------------------------------------------------------------------}
-class function TCDWSCustomCheckBox.CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-end;
+class function TCDWSCustomCheckBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
 
-class procedure TCDWSCustomCheckBox.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSCustomCheckBox . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSCustomCheckBox.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSCustomCheckBox . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-class procedure TCDWSCustomCheckBox.GetPreferredSize(
-  const AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer;
-  WithThemeSpace: Boolean);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSCustomCheckBox . GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-  lCDWinControl.CDControl.LCLWSCalculatePreferredSize(
-    PreferredWidth, PreferredHeight, WithThemeSpace, AWinControl.AutoSize, False);
-  DebugLn(Format('[TCDWSCustomCheckBox.GetPreferredSize] Width=%d Height=%d', [PreferredWidth, PreferredHeight]));
-end;
+    lCDWinControl . CDControl . LCLWSCalculatePreferredSize ( PreferredWidth , PreferredHeight , WithThemeSpace , AWinControl . AutoSize , False )
+    DebugLn ( Format ( '[TCDWSCustomCheckBox.GetPreferredSize] Width=%d Height=%d' , [ PreferredWidth , PreferredHeight ] ) )
 
 { TCDWSRadioButton }
 
-class procedure TCDWSRadioButton.InjectCDControl(
-  const AWinControl: TWinControl; var ACDControlField: TCDControl);
-var
-  lParent: TWinControl;
-  i: Integer;
-  Sibling: TControl;
-  AnyTabbable: Boolean;
-  FirstRadio: TRadioButton;
-begin
-  ACDControlField := TCDIntfRadioButton.Create(AWinControl);
-  TCDIntfRadioButton(ACDControlField).LCLControl := TCustomCheckBox(AWinControl);
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Caption := AWinControl.Caption;
-  ACDControlField.Align := alClient;
-  {$ifdef VerboseCDInjectedControlNames}ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;{$endif}
+class procedure TCDWSRadioButton . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    var
+        lParent : TWinControl
+        i : Integer
+        Sibling : TControl
+        AnyTabbable : Boolean
+        FirstRadio : TRadioButton
+    ACDControlField := TCDIntfRadioButton . Create ( AWinControl )
+    TCDIntfRadioButton ( ACDControlField ) . LCLControl := TCustomCheckBox ( AWinControl )
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Caption := AWinControl . Caption
+    ACDControlField . Align := alClient
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
-  { Sync from the LCL Checked property. TCDRadioButton.Create defaults
+    { Sync from the LCL Checked property. TCDRadioButton.Create defaults
     every fresh radio to "first in group = checked" (against the wrong
     Parent.Controls list -- see TCDIntfRadioButton.DoButtonUp), so
     without this every newly-injected radio renders as visually checked
     regardless of what the LCL says. }
-  TCDIntfRadioButton(ACDControlField).Checked :=
-    TRadioButton(AWinControl).Checked;
+    TCDIntfRadioButton ( ACDControlField ) . Checked := TRadioButton ( AWinControl ) . Checked
 
-  { Win32 LCL relies on BS_AUTORADIOBUTTON to keep the first radio of
+    { Win32 LCL relies on BS_AUTORADIOBUTTON to keep the first radio of
     an all-unchecked group tab-focusable so the user can always reach
     the group via Tab. Customdrawn has no equivalent: TRadioButton.Create
     leaves TabStop=False (TCheckBox.Create sets True; TRadioButton does
@@ -1959,28 +1755,20 @@ begin
     Picked by Controls[] order so the choice is deterministic regardless
     of ShowHide / injection order (otherwise whichever sibling's handle
     materialised first won, e.g. RadioD before RadioC). }
-  lParent := AWinControl.Parent;
-  if lParent <> nil then
-  begin
-    AnyTabbable := False;
-    FirstRadio := nil;
-    for i := 0 to lParent.ControlCount - 1 do
-    begin
-      Sibling := lParent.Controls[i];
-      if Sibling is TRadioButton then
-      begin
-        if FirstRadio = nil then FirstRadio := TRadioButton(Sibling);
-        if TRadioButton(Sibling).TabStop then
-        begin
-          AnyTabbable := True;
-          Break;
-        end;
-      end;
-    end;
-    if (not AnyTabbable) and (FirstRadio <> nil) then
-      FirstRadio.TabStop := True;
-  end;
-end;
+    lParent := AWinControl . Parent
+    if lParent <> nil then:
+        AnyTabbable := False
+        FirstRadio := nil
+        for i := 0 to lParent . ControlCount - 1 do:
+            Sibling := lParent . Controls [ i ]
+            if Sibling is TRadioButton then:
+                if FirstRadio = nil then:
+                    FirstRadio := TRadioButton ( Sibling )
+                if TRadioButton ( Sibling ) . TabStop then:
+                    AnyTabbable := True
+                    Break
+        if ( not AnyTabbable ) and ( FirstRadio <> nil ) then:
+            FirstRadio . TabStop := True
 
 {------------------------------------------------------------------------------
   Method: TCDWSRadioButton.CreateHandle
@@ -1989,87 +1777,67 @@ end;
 
   Allocates memory and resources for the control and shows it
  ------------------------------------------------------------------------------}
-class function TCDWSRadioButton.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-  lCDWinControl.CDControl := nil;
-end;
+class function TCDWSRadioButton . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
+    lCDWinControl . CDControl := nil
 
-class procedure TCDWSRadioButton.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSRadioButton . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSRadioButton.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSRadioButton . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  TCDWSWinControl.ShowHide(AWinControl);
+    TCDWSWinControl . ShowHide ( AWinControl )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-class procedure TCDWSRadioButton.GetPreferredSize(
-  const AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer;
-  WithThemeSpace: Boolean);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
+class procedure TCDWSRadioButton . GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
 
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-  lCDWinControl.CDControl.LCLWSCalculatePreferredSize(
-    PreferredWidth, PreferredHeight, WithThemeSpace, AWinControl.AutoSize, False);
-  DebugLn(Format('[TCDWSRadioButton.GetPreferredSize] Width=%d Height=%d', [PreferredWidth, PreferredHeight]));
-end;
+    lCDWinControl . CDControl . LCLWSCalculatePreferredSize ( PreferredWidth , PreferredHeight , WithThemeSpace , AWinControl . AutoSize , False )
+    DebugLn ( Format ( '[TCDWSRadioButton.GetPreferredSize] Width=%d Height=%d' , [ PreferredWidth , PreferredHeight ] ) )
 
 {------------------------------------------------------------------------------
   Method: TCDWSRadioButton.RetrieveState
   Params:  None
   Returns: The state of the control
  ------------------------------------------------------------------------------}
-class function TCDWSRadioButton.RetrieveState(const ACustomCheckBox: TCustomCheckBox): TCheckBoxState;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := cbUnchecked;
-  lCDWinControl := TCDWinControl(ACustomCheckBox.Handle);
-  if lCDWinControl.CDControl = nil then Exit;
-  if TCDIntfRadioButton(lCDWinControl.CDControl).Checked then
-    Result := cbChecked
-  else
-    Result := cbUnchecked;
-end;
+class function TCDWSRadioButton . RetrieveState ( const ACustomCheckBox : TCustomCheckBox ) : TCheckBoxState:
+    var
+        lCDWinControl : TCDWinControl
+    Result := cbUnchecked
+    lCDWinControl := TCDWinControl ( ACustomCheckBox . Handle )
+    if lCDWinControl . CDControl = nil then:
+        Exit
+    if TCDIntfRadioButton ( lCDWinControl . CDControl ) . Checked then:
+        Result := cbChecked
+    else:
+        Result := cbUnchecked
 
 {------------------------------------------------------------------------------
   Method: TCDWSRadioButton.SetShortCut
   Params:  None
   Returns: Nothing
  ------------------------------------------------------------------------------}
-class procedure TCDWSRadioButton.SetShortCut(const ACustomCheckBox: TCustomCheckBox;
-  const ShortCutK1, ShortCutK2: TShortCut);
-begin
-//  TQtRadioButton(ACustomCheckBox.Handle).setShortcut(ShortCutK1, ShortCutK2);
-end;
+class procedure TCDWSRadioButton . SetShortCut ( const ACustomCheckBox : TCustomCheckBox ; const ShortCutK1 , ShortCutK2 : TShortCut ):
+    //  TQtRadioButton(ACustomCheckBox.Handle).setShortcut(ShortCutK1, ShortCutK2);
 
 {------------------------------------------------------------------------------
   Method: TCDWSRadioButton.SetState
@@ -2078,338 +1846,275 @@ end;
 
   Sets the state of the control
  ------------------------------------------------------------------------------}
-class procedure TCDWSRadioButton.SetState(const ACustomCheckBox: TCustomCheckBox;
-  const NewState: TCheckBoxState);
-var
-  lCDWinControl: TCDWinControl;
-  lInj: TCDIntfRadioButton;
-begin
-  { Propagate LCL Checked changes to the injected control. Without this,
+class procedure TCDWSRadioButton . SetState ( const ACustomCheckBox : TCustomCheckBox ; const NewState : TCheckBoxState ):
+    var
+        lCDWinControl : TCDWinControl
+        lInj : TCDIntfRadioButton
+    { Propagate LCL Checked changes to the injected control. Without this,
     the LCL's TCustomCheckBox.SetChecked -> ApplyChanges -> SetState
     chain ends here as a no-op and the injected radio's visual state
     never tracks the LCL property. Combined with TCDRadioButton's
     constructor default of "first in group = checked" (computed against
     the wrong Parent.Controls list -- see TCDIntfRadioButton.DoButtonUp),
     that produced "both radios checked at startup". }
-  if ACustomCheckBox.Handle = 0 then Exit;
-  lCDWinControl := TCDWinControl(ACustomCheckBox.Handle);
-  if not (lCDWinControl.CDControl is TCDIntfRadioButton) then Exit;
-  lInj := TCDIntfRadioButton(lCDWinControl.CDControl);
-  lInj.Checked := (NewState = cbChecked);
-  lInj.Invalidate;
-end;
+    if ACustomCheckBox . Handle = 0 then:
+        Exit
+    lCDWinControl := TCDWinControl ( ACustomCheckBox . Handle )
+    if not ( lCDWinControl . CDControl is TCDIntfRadioButton ) then:
+        Exit
+    lInj := TCDIntfRadioButton ( lCDWinControl . CDControl )
+    lInj . Checked := ( NewState = cbChecked )
+    lInj . Invalidate
 
 { TCDWSToggleBox }
 
-class procedure TCDWSToggleBox.InjectCDControl(
-  const AWinControl: TWinControl; var ACDControlField: TCDControl);
-begin
-  ACDControlField := TCDIntfToggleBox.Create(AWinControl);
-  TCDIntfToggleBox(ACDControlField).LCLControl := TCustomCheckBox(AWinControl);
-  ACDControlField.Parent := AWinControl;
-  ACDControlField.Caption := AWinControl.Caption;
-  ACDControlField.Align := alClient;
-  { Sync the LCL Checked state up front so a design-time-set State
+class procedure TCDWSToggleBox . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    ACDControlField := TCDIntfToggleBox . Create ( AWinControl )
+    TCDIntfToggleBox ( ACDControlField ) . LCLControl := TCustomCheckBox ( AWinControl )
+    ACDControlField . Parent := AWinControl
+    ACDControlField . Caption := AWinControl . Caption
+    ACDControlField . Align := alClient
+    { Sync the LCL Checked state up front so a design-time-set State
     actually shows on first paint. Without this the injected control
     starts with csfOff regardless of the LCL property. }
-  TCDIntfToggleBox(ACDControlField).State := TCustomCheckBox(AWinControl).State;
-  {$ifdef VerboseCDInjectedControlNames}
-  ACDControlField.Name := 'CustomDrawnInternal_' + AWinControl.Name;
-  {$endif}
-end;
+    TCDIntfToggleBox ( ACDControlField ) . State := TCustomCheckBox ( AWinControl ) . State
+    {$ifdef VerboseCDInjectedControlNames}
+    ACDControlField . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
-class function TCDWSToggleBox.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-end;
+class function TCDWSToggleBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
 
-class procedure TCDWSToggleBox.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSToggleBox . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSToggleBox.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  TCDWSWinControl.ShowHide(AWinControl);
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+class procedure TCDWSToggleBox . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    TCDWSWinControl . ShowHide ( AWinControl )
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-class procedure TCDWSToggleBox.GetPreferredSize(const AWinControl: TWinControl;
-  var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-  lCDWinControl.CDControl.LCLWSCalculatePreferredSize(
-    PreferredWidth, PreferredHeight, WithThemeSpace, AWinControl.AutoSize, False);
-end;
+class procedure TCDWSToggleBox . GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
+    lCDWinControl . CDControl . LCLWSCalculatePreferredSize ( PreferredWidth , PreferredHeight , WithThemeSpace , AWinControl . AutoSize , False )
 
-class procedure TCDWSToggleBox.SetState(const ACustomCheckBox: TCustomCheckBox;
-  const NewState: TCheckBoxState);
-var
-  lCDWinControl: TCDWinControl;
-  lInj: TCDIntfToggleBox;
-begin
-  if ACustomCheckBox.Handle = 0 then Exit;
-  lCDWinControl := TCDWinControl(ACustomCheckBox.Handle);
-  if not (lCDWinControl.CDControl is TCDIntfToggleBox) then Exit;
-  lInj := TCDIntfToggleBox(lCDWinControl.CDControl);
-  lInj.State := NewState;
-  lInj.Invalidate;
-end;
+class procedure TCDWSToggleBox . SetState ( const ACustomCheckBox : TCustomCheckBox ; const NewState : TCheckBoxState ):
+    var
+        lCDWinControl : TCDWinControl
+        lInj : TCDIntfToggleBox
+    if ACustomCheckBox . Handle = 0 then:
+        Exit
+    lCDWinControl := TCDWinControl ( ACustomCheckBox . Handle )
+    if not ( lCDWinControl . CDControl is TCDIntfToggleBox ) then:
+        Exit
+    lInj := TCDIntfToggleBox ( lCDWinControl . CDControl )
+    lInj . State := NewState
+    lInj . Invalidate
 
-class function TCDWSToggleBox.RetrieveState(
-  const ACustomCheckBox: TCustomCheckBox): TCheckBoxState;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := cbUnchecked;
-  if ACustomCheckBox.Handle = 0 then Exit;
-  lCDWinControl := TCDWinControl(ACustomCheckBox.Handle);
-  if not (lCDWinControl.CDControl is TCDIntfToggleBox) then Exit;
-  Result := TCDIntfToggleBox(lCDWinControl.CDControl).State;
-end;
+class function TCDWSToggleBox . RetrieveState ( const ACustomCheckBox : TCustomCheckBox ) : TCheckBoxState:
+    var
+        lCDWinControl : TCDWinControl
+    Result := cbUnchecked
+    if ACustomCheckBox . Handle = 0 then:
+        Exit
+    lCDWinControl := TCDWinControl ( ACustomCheckBox . Handle )
+    if not ( lCDWinControl . CDControl is TCDIntfToggleBox ) then:
+        Exit
+    Result := TCDIntfToggleBox ( lCDWinControl . CDControl ) . State
 
 { TCDWSCustomListBox }
 
-class procedure TCDWSCustomListBox.InjectCDControl(const AWinControl: TWinControl;
-  var ACDControlField: TCDControl);
-var
-  LCLLB: TCustomListBox;
-  Inj:   TCDIntfListBox;
-begin
-  LCLLB := TCustomListBox(AWinControl);
-  Inj := TCDIntfListBox(ACDControlField);
-  Inj.LCLControl := LCLLB;
-  Inj.Parent := AWinControl;
-  Inj.Align := alClient;
-  { TCustomListBox.InitializeWnd does NOT call SetSelectionMode, so
+class procedure TCDWSCustomListBox . InjectCDControl ( const AWinControl : TWinControl ; var ACDControlField : TCDControl ):
+    var
+        LCLLB : TCustomListBox
+        Inj : TCDIntfListBox
+    LCLLB := TCustomListBox ( AWinControl )
+    Inj := TCDIntfListBox ( ACDControlField )
+    Inj . LCLControl := LCLLB
+    Inj . Parent := AWinControl
+    Inj . Align := alClient
+    { TCustomListBox.InitializeWnd does NOT call SetSelectionMode, so
     user-set MultiSelect / ExtendedSelect / Sorted at design-time
     never reach the WS class via the normal property-setter path
     (those setters early-out if HandleAllocated is False). Copy them
     over here, right after the injected control is created. Also
     seed Items from the LCL's draft list. }
-  Inj.MultiSelect    := LCLLB.MultiSelect;
-  Inj.ExtendedSelect := LCLLB.ExtendedSelect;
-  Inj.Sorted         := LCLLB.Sorted;
-  if LCLLB.ItemIndex >= 0 then Inj.ItemIndex := LCLLB.ItemIndex;
-  {$ifdef VerboseCDInjectedControlNames}
-  Inj.Name := 'CustomDrawnInternal_' + AWinControl.Name;
-  {$endif}
-end;
+    Inj . MultiSelect := LCLLB . MultiSelect
+    Inj . ExtendedSelect := LCLLB . ExtendedSelect
+    Inj . Sorted := LCLLB . Sorted
+    if LCLLB . ItemIndex >= 0 then:
+        Inj . ItemIndex := LCLLB . ItemIndex
+    {$ifdef VerboseCDInjectedControlNames}
+    Inj . Name := 'CustomDrawnInternal_' + AWinControl . Name
+    {$endif}
 
-class function TCDWSCustomListBox.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-  lCDWinControl.CDControl := TCDIntfListBox.Create(AWinControl);
-end;
+class function TCDWSCustomListBox . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
+    lCDWinControl . CDControl := TCDIntfListBox . Create ( AWinControl )
 
-class procedure TCDWSCustomListBox.DestroyHandle(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDWinControl.CDControl.Free;
-  lCDWinControl.Free;
-end;
+class procedure TCDWSCustomListBox . DestroyHandle ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDWinControl . CDControl . Free
+    lCDWinControl . Free
 
-class procedure TCDWSCustomListBox.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl: TCDWinControl;
-begin
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  TCDWSWinControl.ShowHide(AWinControl);
-  if not lCDWinControl.CDControlInjected then
-  begin
-    InjectCDControl(AWinControl, lCDWinControl.CDControl);
-    lCDWinControl.CDControlInjected := True;
-  end;
-end;
+class procedure TCDWSCustomListBox . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl : TCDWinControl
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    TCDWSWinControl . ShowHide ( AWinControl )
+    if not lCDWinControl . CDControlInjected then:
+        InjectCDControl ( AWinControl , lCDWinControl . CDControl )
+        lCDWinControl . CDControlInjected := True
 
-class procedure TCDWSCustomListBox.GetPreferredSize(const AWinControl: TWinControl;
-  var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean);
-begin
-  { Don't autosize the listbox -- otherwise it collapses to a tiny
+class procedure TCDWSCustomListBox . GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ):
+    { Don't autosize the listbox -- otherwise it collapses to a tiny
     one-row strip. Returning zeros keeps the user's design-time bounds. }
-  PreferredWidth := 0;
-  PreferredHeight := 0;
-end;
+    PreferredWidth := 0
+    PreferredHeight := 0
 
 { Helper: pull the injected TCDListBox out of the LCL TCustomListBox.
   Returns nil pre-handle (e.g. during property defaults loading). }
-function CDListBoxFromLCL(const ACustomListBox: TCustomListBox): TCDListBox;
-var
-  WSCtrl: TCDWinControl;
-begin
-  Result := nil;
-  if (ACustomListBox = nil) or (ACustomListBox.Handle = 0) then Exit;
-  WSCtrl := TCDWinControl(ACustomListBox.Handle);
-  if (WSCtrl = nil) or (WSCtrl.CDControl = nil) then Exit;
-  if WSCtrl.CDControl is TCDListBox then
-    Result := TCDListBox(WSCtrl.CDControl);
-end;
+function CDListBoxFromLCL ( const ACustomListBox : TCustomListBox ) : TCDListBox:
+    var
+        WSCtrl : TCDWinControl
+    Result := nil
+    if ( ACustomListBox = nil ) or ( ACustomListBox . Handle = 0 ) then:
+        Exit
+    WSCtrl := TCDWinControl ( ACustomListBox . Handle )
+    if ( WSCtrl = nil ) or ( WSCtrl . CDControl = nil ) then:
+        Exit
+    if WSCtrl . CDControl is TCDListBox then:
+        Result := TCDListBox ( WSCtrl . CDControl )
 
-class function TCDWSCustomListBox.GetIndexAtXY(
-  const ACustomListBox: TCustomListBox; X, Y: integer): integer;
-var
-  L: TCDListBox;
-begin
-  Result := -1;
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then Result := L.ItemAtPos(X, Y);
-end;
+class function TCDWSCustomListBox . GetIndexAtXY ( const ACustomListBox : TCustomListBox ; X , Y : integer ) : integer:
+    var
+        L : TCDListBox
+    Result := - 1
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        Result := L . ItemAtPos ( X , Y )
 
-class function TCDWSCustomListBox.GetItemIndex(
-  const ACustomListBox: TCustomListBox): integer;
-var
-  L: TCDListBox;
-begin
-  Result := -1;
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then Result := L.ItemIndex;
-end;
+class function TCDWSCustomListBox . GetItemIndex ( const ACustomListBox : TCustomListBox ) : integer:
+    var
+        L : TCDListBox
+    Result := - 1
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        Result := L . ItemIndex
 
-class function TCDWSCustomListBox.GetItemRect(
-  const ACustomListBox: TCustomListBox; Index: integer; var ARect: TRect): boolean;
-var
-  L: TCDListBox;
-begin
-  Result := False;
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L = nil then Exit;
-  ARect := L.ItemRect(Index);
-  Result := (ARect.Right - ARect.Left) > 0;
-end;
+class function TCDWSCustomListBox . GetItemRect ( const ACustomListBox : TCustomListBox ; Index : integer ; var ARect : TRect ) : boolean:
+    var
+        L : TCDListBox
+    Result := False
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L = nil then:
+        Exit
+    ARect := L . ItemRect ( Index )
+    Result := ( ARect . Right - ARect . Left ) > 0
 
-class function TCDWSCustomListBox.GetSelCount(
-  const ACustomListBox: TCustomListBox): integer;
-var
-  L: TCDListBox;
-begin
-  Result := 0;
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then Result := L.GetSelCount;
-end;
+class function TCDWSCustomListBox . GetSelCount ( const ACustomListBox : TCustomListBox ) : integer:
+    var
+        L : TCDListBox
+    Result := 0
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        Result := L . GetSelCount
 
-class function TCDWSCustomListBox.GetSelected(
-  const ACustomListBox: TCustomListBox; const AIndex: integer): boolean;
-var
-  L: TCDListBox;
-begin
-  Result := False;
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then Result := L.GetSelected(AIndex);
-end;
+class function TCDWSCustomListBox . GetSelected ( const ACustomListBox : TCustomListBox ; const AIndex : integer ) : boolean:
+    var
+        L : TCDListBox
+    Result := False
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        Result := L . GetSelected ( AIndex )
 
-class function TCDWSCustomListBox.GetStrings(
-  const ACustomListBox: TCustomListBox): TStrings;
-var
-  L: TCDListBox;
-begin
-  { LCL caches the result of this exactly once per handle, then user
+class function TCDWSCustomListBox . GetStrings ( const ACustomListBox : TCustomListBox ) : TStrings:
+    var
+        L : TCDListBox
+    { LCL caches the result of this exactly once per handle, then user
     code modifies it via Items.Add/Insert/Delete/Clear. Our Items
     TStringList has OnChange wired to Invalidate (see TCDListBox.Create),
     so the visible list refreshes automatically. }
-  Result := nil;
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then Result := L.Items;
-end;
+    Result := nil
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        Result := L . Items
 
-class procedure TCDWSCustomListBox.FreeStrings(var AStrings: TStrings);
-begin
-  { TCDListBox owns its Items; the LCL must NOT free what GetStrings
+class procedure TCDWSCustomListBox . FreeStrings ( var AStrings : TStrings ):
+    { TCDListBox owns its Items; the LCL must NOT free what GetStrings
     returned. Clear the caller's reference. }
-  AStrings := nil;
-end;
+    AStrings := nil
 
-class function TCDWSCustomListBox.GetTopIndex(
-  const ACustomListBox: TCustomListBox): integer;
-var
-  L: TCDListBox;
-begin
-  Result := 0;
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then Result := L.TopIndex;
-end;
+class function TCDWSCustomListBox . GetTopIndex ( const ACustomListBox : TCustomListBox ) : integer:
+    var
+        L : TCDListBox
+    Result := 0
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        Result := L . TopIndex
 
-class procedure TCDWSCustomListBox.SelectItem(
-  const ACustomListBox: TCustomListBox; AIndex: integer; ASelected: boolean);
-var
-  L: TCDListBox;
-begin
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then L.SetSelected(AIndex, ASelected);
-end;
+class procedure TCDWSCustomListBox . SelectItem ( const ACustomListBox : TCustomListBox ; AIndex : integer ; ASelected : boolean ):
+    var
+        L : TCDListBox
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        L . SetSelected ( AIndex , ASelected )
 
-class procedure TCDWSCustomListBox.SelectRange(
-  const ACustomListBox: TCustomListBox; ALow, AHigh: integer; ASelected: boolean);
-var
-  L: TCDListBox;
-begin
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then L.SelectRange(ALow, AHigh, ASelected);
-end;
+class procedure TCDWSCustomListBox . SelectRange ( const ACustomListBox : TCustomListBox ; ALow , AHigh : integer ; ASelected : boolean ):
+    var
+        L : TCDListBox
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        L . SelectRange ( ALow , AHigh , ASelected )
 
-class procedure TCDWSCustomListBox.SetItemIndex(
-  const ACustomListBox: TCustomListBox; const AIndex: integer);
-var
-  L: TCDListBox;
-begin
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then L.ItemIndex := AIndex;
-end;
+class procedure TCDWSCustomListBox . SetItemIndex ( const ACustomListBox : TCustomListBox ; const AIndex : integer ):
+    var
+        L : TCDListBox
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        L . ItemIndex := AIndex
 
-class procedure TCDWSCustomListBox.SetSelectionMode(
-  const ACustomListBox: TCustomListBox; const AExtendedSelect, AMultiSelect: boolean);
-var
-  L: TCDListBox;
-begin
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L = nil then Exit;
-  L.MultiSelect := AMultiSelect;
-  L.ExtendedSelect := AExtendedSelect;
-end;
+class procedure TCDWSCustomListBox . SetSelectionMode ( const ACustomListBox : TCustomListBox ; const AExtendedSelect , AMultiSelect : boolean ):
+    var
+        L : TCDListBox
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L = nil then:
+        Exit
+    L . MultiSelect := AMultiSelect
+    L . ExtendedSelect := AExtendedSelect
 
-class procedure TCDWSCustomListBox.SetSorted(
-  const ACustomListBox: TCustomListBox; AList: TStrings; ASorted: boolean);
-var
-  L: TCDListBox;
-begin
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then L.Sorted := ASorted;
-end;
+class procedure TCDWSCustomListBox . SetSorted ( const ACustomListBox : TCustomListBox ; AList : TStrings ; ASorted : boolean ):
+    var
+        L : TCDListBox
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        L . Sorted := ASorted
 
-class procedure TCDWSCustomListBox.SetTopIndex(
-  const ACustomListBox: TCustomListBox; const NewTopIndex: integer);
-var
-  L: TCDListBox;
-begin
-  L := CDListBoxFromLCL(ACustomListBox);
-  if L <> nil then L.TopIndex := NewTopIndex;
-end;
+class procedure TCDWSCustomListBox . SetTopIndex ( const ACustomListBox : TCustomListBox ; const NewTopIndex : integer ):
+    var
+        L : TCDListBox
+    L := CDListBoxFromLCL ( ACustomListBox )
+    if L <> nil then:
+        L . TopIndex := NewTopIndex
 
 end.

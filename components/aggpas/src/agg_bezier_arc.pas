@@ -29,479 +29,366 @@
 // 18.12.2005-Milano: Unit port establishment
 //
 { agg_bezier_arc.pas }
-unit
- agg_bezier_arc ;
+unit agg_bezier_arc
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- Math ,
- agg_basics ,
- agg_vertex_source ,
- agg_trans_affine ;
+uses Math , agg_basics , agg_vertex_source , agg_trans_affine
 
 { TYPES DEFINITION }
 type
- bezier_arc_ptr = ^bezier_arc;
- bezier_arc = object(vertex_source )
-   m_vertex       ,
-   m_num_vertices : unsigned;
+    bezier_arc_ptr = ^ bezier_arc
+    bezier_arc = object ( vertex_source ):
+        m_vertex , m_num_vertices : unsigned
 
-   m_vertices : double_26;
+        m_vertices : double_26
 
-   m_cmd : unsigned;
+        m_cmd : unsigned
 
-   constructor Construct; overload;
-   constructor Construct(x ,y ,rx ,ry ,start_angle ,sweep_angle : double ); overload;
+        constructor Construct; overload;
+        constructor Construct ( x , y , rx , ry , start_angle , sweep_angle : double ); overload;
+        procedure init ( x , y , rx , ry , start_angle , sweep_angle : double )
 
-   procedure init(x ,y ,rx ,ry ,start_angle ,sweep_angle : double );
+        procedure rewind ( path_id : unsigned ); virtual;
+        // Supplemantary functions. num_vertices() actually returns doubled
+        // number of vertices. That is, for 1 vertex it returns 2.
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
+        function num_vertices : unsigned
+        function vertices : double_26_ptr
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+    //==========================================================bezier_arc_svg
+    // Compute an SVG-style bezier arc.
+    //
+    // Computes an elliptical arc from (x1, y1) to (x2, y2). The size and
+    // orientation of the ellipse are defined by two radii (rx, ry)
+    // and an x-axis-rotation, which indicates how the ellipse as a whole
+    // is rotated relative to the current coordinate system. The center
+    // (cx, cy) of the ellipse is calculated automatically to satisfy the
+    // constraints imposed by the other parameters.
+    // large-arc-flag and sweep-flag contribute to the automatic calculations
+    // and help determine how the arc is drawn.
+    bezier_arc_svg_ptr = ^ bezier_arc_svg
+    bezier_arc_svg = object ( bezier_arc ):
+        m_radii_ok : boolean
 
-  // Supplemantary functions. num_vertices() actually returns doubled
-  // number of vertices. That is, for 1 vertex it returns 2.
-   function  num_vertices : unsigned;
-   function  vertices : double_26_ptr;
+        constructor Construct; overload;
+        constructor Construct ( x1 , y1 , rx , ry , angle : double ; large_arc_flag , sweep_flag : boolean ; x2 , y2 : double ); overload;
+        procedure init ( x0 , y0 , rx , ry , angle : double ; large_arc_flag , sweep_flag : boolean ; x2 , y2 : double )
 
-  end;
+        function radii_ok : boolean
 
-//==========================================================bezier_arc_svg
-// Compute an SVG-style bezier arc.
-//
-// Computes an elliptical arc from (x1, y1) to (x2, y2). The size and
-// orientation of the ellipse are defined by two radii (rx, ry)
-// and an x-axis-rotation, which indicates how the ellipse as a whole
-// is rotated relative to the current coordinate system. The center
-// (cx, cy) of the ellipse is calculated automatically to satisfy the
-// constraints imposed by the other parameters.
-// large-arc-flag and sweep-flag contribute to the automatic calculations
-// and help determine how the arc is drawn.
- bezier_arc_svg_ptr = ^bezier_arc_svg;
- bezier_arc_svg = object(bezier_arc )
-   m_radii_ok : boolean;
+    { GLOBAL PROCEDURES }
+procedure arc_to_bezier ( cx , cy , rx , ry , start_angle , sweep_angle : double ; curve : double_8_ptr )
 
-   constructor Construct; overload;
-   constructor Construct(x1 ,y1 ,rx ,ry ,angle : double; large_arc_flag ,sweep_flag : boolean; x2 ,y2 : double ); overload;
-
-   procedure init(x0 ,y0 ,rx ,ry ,angle : double; large_arc_flag ,sweep_flag : boolean; x2 ,y2 : double );
-
-   function  radii_ok : boolean;
-
-  end;
-
-{ GLOBAL PROCEDURES }
- procedure arc_to_bezier(cx ,cy ,rx ,ry ,start_angle ,sweep_angle : double; curve : double_8_ptr );
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 const
- bezier_arc_angle_epsilon = 0.01;
+    bezier_arc_angle_epsilon = 0.01
 
-{ UNIT IMPLEMENTATION }
-{ ARC_TO_BEZIER }
-procedure arc_to_bezier;
-var
- i : unsigned;
+    { UNIT IMPLEMENTATION }
+    { ARC_TO_BEZIER }
+procedure arc_to_bezier:
+    var
+        i : unsigned
 
- sn ,cs ,
- x0 ,y0 ,
- tx ,ty : double;
- px ,py : array[0..3 ] of double;
+        sn , cs , x0 , y0 , tx , ty : double
+        px , py : array [ 0 .. 3 ] of double
 
-begin
- sincos(sweep_angle / 2.0, y0, x0);
- tx:=(1.0 - x0 ) * 4.0 / 3.0;
- ty:=y0 - tx * x0 / y0;
+    sincos ( sweep_angle / 2.0 , y0 , x0 )
+    tx := ( 1.0 - x0 ) * 4.0 / 3.0
+    ty := y0 - tx * x0 / y0
 
- px[0 ]:=x0;
- py[0 ]:=-y0;
- px[1 ]:=x0 + tx;
- py[1 ]:=-ty;
- px[2 ]:=x0 + tx;
- py[2 ]:=ty;
- px[3 ]:=x0;
- py[3 ]:=y0;
+    px [ 0 ] := x0
+    py [ 0 ] := - y0
+    px [ 1 ] := x0 + tx
+    py [ 1 ] := - ty
+    px [ 2 ] := x0 + tx
+    py [ 2 ] := ty
+    px [ 3 ] := x0
+    py [ 3 ] := y0
 
- sincos(start_angle + sweep_angle / 2.0, sn, cs);
+    sincos ( start_angle + sweep_angle / 2.0 , sn , cs )
 
- for i:=0 to 3 do
-  begin
-   curve[i * 2 ]    :=cx + rx * (px[i ] * cs - py[i ] * sn );
-   curve[i * 2 + 1 ]:=cy + ry * (px[i ] * sn + py[i ] * cs );
-
-  end;
-
-end;
+    for i := 0 to 3 do:
+        curve [ i * 2 ] := cx + rx * ( px [ i ] * cs - py [ i ] * sn )
+        curve [ i * 2 + 1 ] := cy + ry * ( px [ i ] * sn + py [ i ] * cs )
 
 { CONSTRUCT }
-constructor bezier_arc.Construct;
-begin
- m_vertex:=26;
+constructor bezier_arc . Construct:
+    m_vertex := 26
 
- m_num_vertices:=0;
+    m_num_vertices := 0
 
- m_cmd:=path_cmd_line_to;
-
-end;
+    m_cmd := path_cmd_line_to
 
 { CONSTRUCT }
-constructor bezier_arc.Construct(x ,y ,rx ,ry ,start_angle ,sweep_angle : double );
-begin
- init(x ,y ,rx ,ry ,start_angle ,sweep_angle );
-
-end;
+constructor bezier_arc . Construct ( x , y , rx , ry , start_angle , sweep_angle : double ):
+    init ( x , y , rx , ry , start_angle , sweep_angle )
 
 { INIT }
-procedure bezier_arc.init;
-var
- i : int;
- f : double;
+procedure bezier_arc . init:
+    var
+        i : int
+        f : double
 
- total_sweep ,
- local_sweep ,
- prev_sweep  : double;
- sinangle, cosangle: double;
+        total_sweep , local_sweep , prev_sweep : double
+        sinangle , cosangle : double
 
- done : boolean;
+        done : boolean
 
-begin
- i:=trunc(start_angle / (2.0 * pi ) );
- f:=start_angle - (i * 2.0 * pi );
+    i := trunc ( start_angle / ( 2.0 * pi ) )
+    f := start_angle - ( i * 2.0 * pi )
 
- start_angle:=f;
+    start_angle := f
 
- if sweep_angle >= 2.0 * pi then
-  sweep_angle:=2.0 * pi;
+    if sweep_angle >= 2.0 * pi then:
+        sweep_angle := 2.0 * pi
 
- if sweep_angle <= -2.0 * pi then
-  sweep_angle:=-2.0 * pi;
+    if sweep_angle <= - 2.0 * pi then:
+        sweep_angle := - 2.0 * pi
 
- if Abs(sweep_angle ) < 1e-10 then
-  begin
-   m_num_vertices:=4;
+    if Abs ( sweep_angle ) < 1e-10 then:
+        m_num_vertices := 4
 
-   m_cmd:=path_cmd_line_to;
+        m_cmd := path_cmd_line_to
 
-   sincos(start_angle, sinangle, cosangle);
-   m_vertices[0 ]:=x + rx * cosangle;
-   m_vertices[1 ]:=y + ry * sinangle;
-   sincos(start_angle + sweep_angle, sinangle, cosangle);
-   m_vertices[2 ]:=x + rx * cosangle;
-   m_vertices[3 ]:=y + ry * sinangle;
+        sincos ( start_angle , sinangle , cosangle )
+        m_vertices [ 0 ] := x + rx * cosangle
+        m_vertices [ 1 ] := y + ry * sinangle
+        sincos ( start_angle + sweep_angle , sinangle , cosangle )
+        m_vertices [ 2 ] := x + rx * cosangle
+        m_vertices [ 3 ] := y + ry * sinangle
 
-   exit;
+        exit
 
-  end;
+    total_sweep := 0.0
+    local_sweep := 0.0
 
- total_sweep:=0.0;
- local_sweep:=0.0;
+    m_num_vertices := 2
 
- m_num_vertices:=2;
+    m_cmd := path_cmd_curve4
+    done := false
 
- m_cmd:=path_cmd_curve4;
- done :=false;
+    repeat:
+        if sweep_angle < 0.0 then:
+            prev_sweep := total_sweep
+            local_sweep := - pi * 0.5
+            total_sweep := total_sweep - ( pi * 0.5 )
 
- repeat
-  if sweep_angle < 0.0 then
-   begin
-    prev_sweep :=total_sweep;
-    local_sweep:=-pi * 0.5;
-    total_sweep:=total_sweep - (pi * 0.5 );
+            if total_sweep <= sweep_angle + bezier_arc_angle_epsilon then:
+                local_sweep := sweep_angle - prev_sweep
 
-    if total_sweep <= sweep_angle + bezier_arc_angle_epsilon  then
-     begin
-      local_sweep:=sweep_angle - prev_sweep;
+                done := true
 
-      done:=true;
+        else:
+            prev_sweep := total_sweep
+            local_sweep := pi * 0.5
+            total_sweep := total_sweep + ( pi * 0.5 )
 
-     end;
+            if total_sweep >= sweep_angle - bezier_arc_angle_epsilon then:
+                local_sweep := sweep_angle - prev_sweep
 
-   end
-  else
-   begin
-    prev_sweep :=total_sweep;
-    local_sweep:=pi * 0.5;
-    total_sweep:=total_sweep + (pi * 0.5 );
+                done := true
 
-    if total_sweep >= sweep_angle - bezier_arc_angle_epsilon then
-     begin
-      local_sweep:=sweep_angle - prev_sweep;
+        arc_to_bezier ( x , y , rx , ry , start_angle , local_sweep , @ m_vertices [ m_num_vertices - 2 ] )
 
-      done:=true;
+        m_num_vertices := m_num_vertices + 6
+        start_angle := start_angle + local_sweep
 
-     end;
-
-   end;
-
-  arc_to_bezier(
-   x ,y ,rx ,ry ,
-   start_angle ,local_sweep ,
-   @m_vertices[m_num_vertices - 2 ] );
-
-  m_num_vertices:=m_num_vertices + 6;
-  start_angle   :=start_angle + local_sweep;
-
- until done or (m_num_vertices >= 26 );
-
-end;
+    until done or ( m_num_vertices >= 26 )
 
 { REWIND }
-procedure bezier_arc.rewind;
-begin
- m_vertex:=0;
- 
-end;
+procedure bezier_arc . rewind:
+    m_vertex := 0
 
 { VERTEX }
-function bezier_arc.vertex;
-begin
- if m_vertex >= m_num_vertices then
-  begin
-   result:=path_cmd_stop;
+function bezier_arc . vertex:
+    if m_vertex >= m_num_vertices then:
+        result := path_cmd_stop
 
-   exit;
+        exit
 
-  end;
+    x ^ := m_vertices [ m_vertex ]
+    y ^ := m_vertices [ m_vertex + 1 ]
 
- x^:=m_vertices[m_vertex ];
- y^:=m_vertices[m_vertex + 1 ];
+    inc ( m_vertex , 2 )
 
- inc(m_vertex ,2 );
-
- if m_vertex = 2 then
-  result:=path_cmd_move_to
- else
-  result:=m_cmd;
-
-end;
+    if m_vertex = 2 then:
+        result := path_cmd_move_to
+    else:
+        result := m_cmd
 
 { NUM_VERTICES }
-function bezier_arc.num_vertices;
-begin
- result:=m_num_vertices;
-
-end;
+function bezier_arc . num_vertices:
+    result := m_num_vertices
 
 { VERTICES }
-function bezier_arc.vertices;
-begin
- result:=@m_vertices;
-
-end;
+function bezier_arc . vertices:
+    result := @ m_vertices
 
 { CONSTRUCT }
-constructor bezier_arc_svg.Construct;
-begin
- inherited Construct;
+constructor bezier_arc_svg . Construct:
+    inherited Construct
 
- m_radii_ok:=false;
-
-end;
+    m_radii_ok := false
 
 { CONSTRUCT }
-constructor bezier_arc_svg.Construct(x1 ,y1 ,rx ,ry ,angle : double; large_arc_flag ,sweep_flag : boolean; x2 ,y2 : double );
-begin
- inherited Construct;
+constructor bezier_arc_svg . Construct ( x1 , y1 , rx , ry , angle : double ; large_arc_flag , sweep_flag : boolean ; x2 , y2 : double ):
+    inherited Construct
 
- m_radii_ok:=false;
+    m_radii_ok := false
 
- init(x1 ,y1 ,rx ,ry ,angle ,large_arc_flag ,sweep_flag ,x2 ,y2 );
-
-end;
+    init ( x1 , y1 , rx , ry , angle , large_arc_flag , sweep_flag , x2 , y2 )
 
 { INIT }
-procedure bezier_arc_svg.init;
-var
- i : unsigned;
+procedure bezier_arc_svg . init:
+    var
+        i : unsigned
 
- v ,
- p , n ,
+        v , p , n , sq , x1 , y1 , cx , cy , ux , uy , vx , vy , dx2 , dy2 , prx , pry , px1 , py1 , cx1 , cy1 , sx2 , sy2 , sign , coef , radii_check , start_angle , sweep_angle , cos_a , sin_a : double
 
- sq ,
- x1 ,y1 ,
- cx ,cy ,
- ux ,uy ,
- vx ,vy ,
+        mtx : trans_affine_rotation
+        trn : trans_affine_translation
 
- dx2 ,dy2 ,
- prx ,pry ,
- px1 ,py1 ,
- cx1 ,cy1 ,
- sx2 ,sy2 ,
+    m_radii_ok := true
 
- sign ,coef ,
+    if rx < 0.0 then:
+        rx := - rx
 
- radii_check ,
- start_angle ,
- sweep_angle ,
+    if ry < 0.0 then:
+        ry := - rx
 
- cos_a ,sin_a : double;
+    // Calculate the middle point between
+    // the current and the final points
+    dx2 := ( x0 - x2 ) / 2.0
+    dy2 := ( y0 - y2 ) / 2.0
 
- mtx : trans_affine_rotation;
- trn : trans_affine_translation; 
+    // Convert angle from degrees to radians
+    sincos ( angle , sin_a , cos_a )
 
-begin
- m_radii_ok:=true;
+    // Calculate (x1, y1)
+    x1 := cos_a * dx2 + sin_a * dy2
+    y1 := - sin_a * dx2 + cos_a * dy2
 
- if rx < 0.0 then
-  rx:=-rx;
+    // Ensure radii are large enough
+    prx := rx * rx
+    pry := ry * ry
+    px1 := x1 * x1
+    py1 := y1 * y1
 
- if ry < 0.0 then
-  ry:=-rx;
+    // Check that radii are large enough
+    radii_check := px1 / prx + py1 / pry
 
-// Calculate the middle point between
-// the current and the final points
- dx2:=(x0 - x2 ) / 2.0;
- dy2:=(y0 - y2 ) / 2.0;
+    if radii_check > 1.0 then:
+        rx := sqrt ( radii_check ) * rx
+        ry := sqrt ( radii_check ) * ry
+        prx := rx * rx
+        pry := ry * ry
 
-// Convert angle from degrees to radians
- sincos(angle, sin_a, cos_a);
+        if radii_check > 10.0 then:
+            m_radii_ok := false
 
-// Calculate (x1, y1)
- x1:= cos_a * dx2 + sin_a * dy2;
- y1:=-sin_a * dx2 + cos_a * dy2;
+    // Calculate (cx1, cy1)
+    if large_arc_flag = sweep_flag then:
+        sign := - 1.0
+    else:
+        sign := 1.0
 
-// Ensure radii are large enough
- prx:=rx * rx;
- pry:=ry * ry;
- px1:=x1 * x1;
- py1:=y1 * y1;
+    sq := ( prx * pry - prx * py1 - pry * px1 ) / ( prx * py1 + pry * px1 )
 
-// Check that radii are large enough
- radii_check:=px1 / prx + py1 / pry;
+    if sq < 0 then:
+        coef := sign * sqrt ( 0 )
+    else:
+        coef := sign * sqrt ( sq )
 
- if radii_check > 1.0 then
-  begin
-   rx :=sqrt(radii_check ) * rx;
-   ry :=sqrt(radii_check ) * ry;
-   prx:=rx * rx;
-   pry:=ry * ry;
+    cx1 := coef * ( ( rx * y1 ) / ry )
+    cy1 := coef * - ( ( ry * x1 ) / rx )
 
-   if radii_check > 10.0 then
-    m_radii_ok:=false;
+    // Calculate (cx, cy) from (cx1, cy1)
+    sx2 := ( x0 + x2 ) / 2.0
+    sy2 := ( y0 + y2 ) / 2.0
+    cx := sx2 + ( cos_a * cx1 - sin_a * cy1 )
+    cy := sy2 + ( sin_a * cx1 + cos_a * cy1 )
 
-  end;
+    // Calculate the start_angle (angle1) and the sweep_angle (dangle)
+    ux := ( x1 - cx1 ) / rx
+    uy := ( y1 - cy1 ) / ry
+    vx := ( - x1 - cx1 ) / rx
+    vy := ( - y1 - cy1 ) / ry
 
-// Calculate (cx1, cy1)
- if large_arc_flag = sweep_flag then
-  sign:=-1.0
- else
-  sign:=1.0;
+    // Calculate the angle start
+    n := sqrt ( ux * ux + uy * uy )
+    p := ux
+    // (1 * ux ) + (0 * uy )
 
- sq:=(prx * pry - prx * py1 - pry * px1 ) / (prx * py1 + pry * px1 );
+    if uy < 0 then:
+        sign := - 1.0
+    else:
+        sign := 1.0
 
- if sq < 0 then
-  coef:=sign * sqrt(0 )
- else
-  coef:=sign * sqrt(sq );
+    v := p / n
 
- cx1:=coef *  ((rx * y1 ) / ry );
- cy1:=coef * -((ry * x1 ) / rx );
+    if v < - 1.0 then:
+        v := - 1.0
 
-// Calculate (cx, cy) from (cx1, cy1)
- sx2:=(x0 + x2 ) / 2.0;
- sy2:=(y0 + y2 ) / 2.0;
- cx :=sx2 + (cos_a * cx1 - sin_a * cy1 );
- cy :=sy2 + (sin_a * cx1 + cos_a * cy1 );
+    if v > 1.0 then:
+        v := 1.0
 
-// Calculate the start_angle (angle1) and the sweep_angle (dangle)
- ux:= (x1 - cx1 ) / rx;
- uy:= (y1 - cy1 ) / ry;
- vx:=(-x1 - cx1 ) / rx;
- vy:=(-y1 - cy1 ) / ry;
+    start_angle := sign * ArcCos ( v )
 
-// Calculate the angle start
- n:=sqrt(ux * ux + uy * uy );
- p:=ux; // (1 * ux ) + (0 * uy )
+    // Calculate the sweep angle
+    n := sqrt ( ( ux * ux + uy * uy ) * ( vx * vx + vy * vy ) )
+    p := ux * vx + uy * vy
 
- if uy < 0 then
-  sign:=-1.0
- else
-  sign:=1.0;
+    if ux * vy - uy * vx < 0 then:
+        sign := - 1.0
+    else:
+        sign := 1.0
 
- v:=p / n;
+    v := p / n
 
- if v < -1.0 then
-  v:=-1.0;
+    if v < - 1.0 then:
+        v := - 1.0
 
- if v > 1.0 then
-  v:=1.0;
+    if v > 1.0 then:
+        v := 1.0
 
- start_angle:=sign * ArcCos(v );
+    sweep_angle := sign * ArcCos ( v )
 
-// Calculate the sweep angle
- n:=sqrt((ux * ux + uy * uy ) * (vx * vx + vy * vy ) );
- p:=ux * vx + uy * vy;
+    if ( not sweep_flag ) and ( sweep_angle > 0 ) then:
+        sweep_angle := sweep_angle - pi * 2.0
+    else if sweep_flag and ( sweep_angle < 0 ) then:
+        sweep_angle := sweep_angle + pi * 2.0
 
- if ux * vy - uy * vx < 0 then
-  sign:=-1.0
- else
-  sign:=1.0;
+    // We can now build and transform the resulting arc
+    inherited init ( 0.0 , 0.0 , rx , ry , start_angle , sweep_angle )
 
- v:=p / n;
+    mtx . Construct ( angle )
+    trn . Construct ( cx , cy )
 
- if v < -1.0 then
-  v:=-1.0;
+    mtx . multiply ( @ trn )
 
- if v > 1.0 then
-  v:=1.0;
+    i := 2
 
- sweep_angle:=sign * ArcCos(v );
+    while i < num_vertices - 2 do:
+        //mtx.transform(@m_arc.vertices[i ] ,@m_arc.vertices[i + 1 ] );
+        mtx . transform ( @ mtx , double_ptr ( ptrcomp ( vertices ) + i * sizeof ( double ) ) , double_ptr ( ptrcomp ( vertices ) + ( i + 1 ) * sizeof ( double ) ) )
 
- if (not sweep_flag ) and
-    (sweep_angle > 0 ) then
-  sweep_angle:=sweep_angle - pi * 2.0
- else
-  if sweep_flag and
-     (sweep_angle < 0 ) then
-   sweep_angle:=sweep_angle + pi * 2.0;
+        inc ( i , 2 )
 
-// We can now build and transform the resulting arc
- inherited init(0.0 ,0.0 ,rx ,ry ,start_angle ,sweep_angle );
+    // We must make sure that the starting and ending points
+    // exactly coincide with the initial (x0,y0) and (x2,y2)
+    vertices [ 0 ] := x0
+    vertices [ 1 ] := y0
 
- mtx.Construct(angle );
- trn.Construct(cx ,cy );
-
- mtx.multiply(@trn );
-
- i:=2;
-
- while i < num_vertices - 2 do
-  begin
- //mtx.transform(@m_arc.vertices[i ] ,@m_arc.vertices[i + 1 ] );
-   mtx.transform(
-    @mtx ,
-    double_ptr(ptrcomp(vertices ) + i * sizeof(double ) ) ,
-    double_ptr(ptrcomp(vertices ) + (i + 1 ) * sizeof(double ) ) );
-
-   inc(i ,2 );
-
-  end;
-
-// We must make sure that the starting and ending points
-// exactly coincide with the initial (x0,y0) and (x2,y2)
- vertices[0 ]:=x0;
- vertices[1 ]:=y0;
-
- if num_vertices > 2 then
-  begin
-   vertices[num_vertices - 2 ]:=x2;
-   vertices[num_vertices - 1 ]:=y2;
-
-  end;
-
-end;
+    if num_vertices > 2 then:
+        vertices [ num_vertices - 2 ] := x2
+        vertices [ num_vertices - 1 ] := y2
 
 { RADII_OK }
-function bezier_arc_svg.radii_ok;
-begin
- result:=m_radii_ok;
+function bezier_arc_svg . radii_ok:
+    result := m_radii_ok
 
-end;
-
-END.
-
+end.

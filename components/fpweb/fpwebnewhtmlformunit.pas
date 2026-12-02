@@ -28,101 +28,87 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit fpwebNewHTMLFormUnit;
+unit fpwebNewHTMLFormUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  ComCtrls, StdCtrls, EditBtn;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , ComCtrls , StdCtrls , EditBtn
 
 type
 
-  { TfpwebNewHTMLFormForm }
+    { TfpwebNewHTMLFormForm }
 
-  TfpwebNewHTMLFormForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    cbAction: TComboBox;
-    cbMetod: TComboBox;
-    cbEncType: TComboBox;
-    cbTarget: TComboBox;
-    cbAcceptCharset: TComboBox;
-    ComboBox6: TComboBox;
-    ComboBox7: TComboBox;
-    ComboBox8: TComboBox;
-    ComboBox9: TComboBox;
-    EditButton1: TEditButton;
-    Label1: TLabel;
-    Label10: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    Label4: TLabel;
-    Label5: TLabel;
-    Label6: TLabel;
-    Label7: TLabel;
-    Label8: TLabel;
-    Label9: TLabel;
-    PageControl1: TPageControl;
-    TabSheet1: TTabSheet;
-    TabSheet2: TTabSheet;
-    TabSheet3: TTabSheet;
-    procedure FormCreate(Sender: TObject);
-  private
-    procedure FillActionList;
-  public
-    function HtmlText(const S:string): string;
-  end; 
+    TfpwebNewHTMLFormForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        cbAction : TComboBox
+        cbMetod : TComboBox
+        cbEncType : TComboBox
+        cbTarget : TComboBox
+        cbAcceptCharset : TComboBox
+        ComboBox6 : TComboBox
+        ComboBox7 : TComboBox
+        ComboBox8 : TComboBox
+        ComboBox9 : TComboBox
+        EditButton1 : TEditButton
+        Label1 : TLabel
+        Label10 : TLabel
+        Label2 : TLabel
+        Label3 : TLabel
+        Label4 : TLabel
+        Label5 : TLabel
+        Label6 : TLabel
+        Label7 : TLabel
+        Label8 : TLabel
+        Label9 : TLabel
+        PageControl1 : TPageControl
+        TabSheet1 : TTabSheet
+        TabSheet2 : TTabSheet
+        TabSheet3 : TTabSheet
+        procedure FormCreate ( Sender : TObject )
+        private
+        procedure FillActionList
+        public
+        function HtmlText ( const S : string ) : string
 
 var
-  fpwebNewHTMLFormForm: TfpwebNewHTMLFormForm;
+    fpwebNewHTMLFormForm : TfpwebNewHTMLFormForm
 
 implementation
-uses fpWeb;
+uses fpWeb
 
 {$R *.lfm}
 
 { TfpwebNewHTMLFormForm }
 
-procedure TfpwebNewHTMLFormForm.FormCreate(Sender: TObject);
-begin
-  cbAction.Items.Clear;
-  FillActionList;
-end;
+procedure TfpwebNewHTMLFormForm . FormCreate ( Sender : TObject ):
+    cbAction . Items . Clear
+    FillActionList
 
-procedure TfpwebNewHTMLFormForm.FillActionList;
-var
-  i, j:integer;
-  WD:TFPWebModule;
-begin
-  for i:=0 to Screen.DataModuleCount - 1 do
-  begin
-    if Screen.DataModules[i] is TFPWebModule then
-    begin
-      WD:=Screen.DataModules[i] as TFPWebModule;
-      for j:=0 to WD.Actions.Count - 1 do
-        cbAction.Items.Add(WD.ActionVar +'='+ WD.Actions[j].Name);
-    end;
-  end;
-end;
+procedure TfpwebNewHTMLFormForm . FillActionList:
+    var
+        i , j : integer
+        WD : TFPWebModule
+    for i := 0 to Screen . DataModuleCount - 1 do:
+        if Screen . DataModules [ i ] is TFPWebModule then:
+            WD := Screen . DataModules [ i ] as TFPWebModule
+            for j := 0 to WD . Actions . Count - 1 do:
+                cbAction . Items . Add ( WD . ActionVar + '=' + WD . Actions [ j ] . Name )
 
-function TfpwebNewHTMLFormForm.HtmlText(const S:string): string;
-begin
-  Result:='<FORM action="?'+cbAction.Text+
-          '" method="'+cbMetod.Text+'"';
+function TfpwebNewHTMLFormForm . HtmlText ( const S : string ) : string:
+    Result := '<FORM action="?' + cbAction . Text + '" method="' + cbMetod . Text + '"'
 
-  if cbEncType.Text<>'' then
-    Result:=Result +' enctype="' + cbEncType.Text+ '"';
+    if cbEncType . Text <> '' then:
+        Result := Result + ' enctype="' + cbEncType . Text + '"'
 
-  if cbTarget.Text <> '' then
-    Result:=Result +' target="' + cbTarget.Text + '"';
+    if cbTarget . Text <> '' then:
+        Result := Result + ' target="' + cbTarget . Text + '"'
 
-  if cbAcceptCharset.Text <> '' then
-    Result:=Result +' accept-charset="' + cbAcceptCharset.Text + '">';
+    if cbAcceptCharset . Text <> '' then:
+        Result := Result + ' accept-charset="' + cbAcceptCharset . Text + '">'
 
-  Result:=Result +'>' + LineEnding + S+ LineEnding + '</FORM>';
-end;
+    Result := Result + '>' + LineEnding + S + LineEnding + '</FORM>'
 
 end.
-

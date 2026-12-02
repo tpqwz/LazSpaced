@@ -18,33 +18,30 @@
  *                                                                         *
  ***************************************************************************
 }
-unit ListFilterUnit;
+unit ListFilterUnit
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls
 
 type
 
-  { TListFilterForm }
+    { TListFilterForm }
 
-  TListFilterForm = class(TForm)
-    Label1: TLabel;
-  private
+    TListFilterForm = class ( TForm ):
+        Label1 : TLabel
+        private
 
-  public
-
-  end;
+        public
 
 var
-  ListFilterForm: TListFilterForm;
+    ListFilterForm : TListFilterForm
 
 implementation
 
 {$R *.lfm}
 
 end.
-

@@ -31,105 +31,86 @@
     Currently just for MaskEdit property editor.
 
 }
-unit PropEditConfig;
+unit PropEditConfig
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // RTL + LCL
-  Classes, SysUtils,
-  // LazUtils
-  LazFileUtils, LazLoggerBase, LazUTF8, Laz2_XMLCfg,
-  // IdeIntf
-  PropEdits;
+// RTL + LCL
+// LazUtils
+// IdeIntf
+uses Classes , SysUtils , LazFileUtils , LazLoggerBase , LazUTF8 , Laz2_XMLCfg , PropEdits
 
 const
-  DefaultFilename = 'propeditconfig.xml';
-  PropEditConfigVersion = 0;
-  pSampleMaskEditFile = 'MaskEdit/SampleEditMaskFile';
+    DefaultFilename = 'propeditconfig.xml'
+    PropEditConfigVersion = 0
+    pSampleMaskEditFile = 'MaskEdit/SampleEditMaskFile'
 
 type
 
-  { TPropEditConfigs }
+    { TPropEditConfigs }
 
-  TPropEditConfigs = class
-  private
-    FFilename: String;
-    FSampleEditMaskFilename: String;
-  protected
-    procedure LoadFromXMLConfig(XMLConfig: TXMLConfig; const Path: string);
-    procedure SaveToXMLConfig(XMLConfig: TXMLConfig; const Path: string);
-  public
-    constructor Create;
-    procedure Load;
-    procedure Save;
+    TPropEditConfigs = class:
+        private
+        FFilename : String
+        FSampleEditMaskFilename : String
+        protected
+        procedure LoadFromXMLConfig ( XMLConfig : TXMLConfig ; const Path : string )
+        procedure SaveToXMLConfig ( XMLConfig : TXMLConfig ; const Path : string )
+        public
+        constructor Create
+        procedure Load
+        procedure Save
 
-    property Filename: String read FFilename;
-    property SampleEditMaskFilename: string read FSampleEditMaskFilename write FSampleEditMaskFilename;
-  end;
-
+        property Filename : String read FFilename
+        property SampleEditMaskFilename : string read FSampleEditMaskFilename write FSampleEditMaskFilename
 
 var
-  PropEditConfigs: TPropEditConfigs = nil;  // do NOT free yourself, it'll be auto-destroyed at finalization
+    PropEditConfigs : TPropEditConfigs = nil
+    // do NOT free yourself, it'll be auto-destroyed at finalization
 
 implementation
 
 { TPropEditConfigs }
 
-procedure TPropEditConfigs.LoadFromXMLConfig(XMLConfig: TXMLConfig; const Path: string);
-begin
-  FSampleEditMaskFilename := XMLConfig.GetValue(Path + pSampleMaskEditFile,'');
-end;
+procedure TPropEditConfigs . LoadFromXMLConfig ( XMLConfig : TXMLConfig ; const Path : string ):
+    FSampleEditMaskFilename := XMLConfig . GetValue ( Path + pSampleMaskEditFile , '' )
 
-procedure TPropEditConfigs.SaveToXMLConfig(XMLConfig: TXMLConfig; const Path: string);
-begin
-  XMLConfig.SetValue(Path + pSampleMaskEditFile,FSampleEditMaskFilename);
-end;
+procedure TPropEditConfigs . SaveToXMLConfig ( XMLConfig : TXMLConfig ; const Path : string ):
+    XMLConfig . SetValue ( Path + pSampleMaskEditFile , FSampleEditMaskFilename )
 
-constructor TPropEditConfigs.Create;
-begin
-  FFilename := GlobalDesignHook.GetPrivateDirectory + DefaultFilename;
-end;
+constructor TPropEditConfigs . Create:
+    FFilename := GlobalDesignHook . GetPrivateDirectory + DefaultFilename
 
-procedure TPropEditConfigs.Load;
-var
-  XMLConfig: TXMLConfig;
-begin
-  try
-    XMLConfig := TXMLConfig.Create(FFileName);
-    LoadFromXMLConfig(XMLConfig,'PropEditConfig/');
-    XMLConfig.Free;
-  except
-    on E: Exception do
-    begin
-      DebugLn('[TPropEditConfigs.Load]  error reading "',FFilename,'" ',E.Message);
-    end;
-  end;
-end;
+procedure TPropEditConfigs . Load:
+    var
+        XMLConfig : TXMLConfig
+    try:
+        XMLConfig := TXMLConfig . Create ( FFileName )
+        LoadFromXMLConfig ( XMLConfig , 'PropEditConfig/' )
+        XMLConfig . Free
+    except:
+        on E : Exception do:
+            DebugLn ( '[TPropEditConfigs.Load] error reading "' , FFilename , '" ' , E . Message )
 
-procedure TPropEditConfigs.Save;
-var
-  XMLConfig: TXMLConfig;
-begin
-  try
-    InvalidateFileStateCache;
-    XMLConfig:=TXMLConfig.CreateClean(FFileName);
+procedure TPropEditConfigs . Save:
+    var
+        XMLConfig : TXMLConfig
+    try:
+        InvalidateFileStateCache
+        XMLConfig := TXMLConfig . CreateClean ( FFileName )
 
-    XMLConfig.SetDeleteValue('PropEditConfig/PropEditConfigVersion/',PropEditConfigVersion,0);
-    SaveToXMLConfig(XMLConfig,'PropEditConfig/');
-    XMLConfig.Flush;
-    XMLConfig.Free;
-  except
-    on E: Exception do
-    begin
-      DebugLn('[TInputHistories.Save]  error writing "',FFilename,'" ',E.Message);
-    end;
-  end;
-end;
+        XMLConfig . SetDeleteValue ( 'PropEditConfig/PropEditConfigVersion/' , PropEditConfigVersion , 0 )
+        SaveToXMLConfig ( XMLConfig , 'PropEditConfig/' )
+        XMLConfig . Flush
+        XMLConfig . Free
+    except:
+        on E : Exception do:
+            DebugLn ( '[TInputHistories.Save] error writing "' , FFilename , '" ' , E . Message )
 
 finalization
-  FreeandNil(PropEditConfigs);
+FreeandNil ( PropEditConfigs )
 
 end.

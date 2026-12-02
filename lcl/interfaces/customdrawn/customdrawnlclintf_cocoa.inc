@@ -19,10 +19,7 @@
 
 //##apiwiz##sps##   // Do not remove
 
-function TCDWidgetSet.AskUser(const DialogCaption, DialogMessage: string;
-  DialogType: LongInt; Buttons: TDialogButtons; HelpCtx: Longint): LongInt;
-begin
-end;
+function TCDWidgetSet . AskUser ( const DialogCaption , DialogMessage : string ; DialogType : LongInt ; Buttons : TDialogButtons ; HelpCtx : Longint ) : LongInt:
 
 (*{------------------------------------------------------------------------------
   Function: CreateEmptyRegion
@@ -102,30 +99,17 @@ begin
   end;
 end;*)
 
-procedure TCDWidgetSet.HideVirtualKeyboard();
-begin
+procedure TCDWidgetSet . HideVirtualKeyboard ( ):
 
-end;
-
-function TCDWidgetSet.IsMobilePlatform: Boolean;
-begin
-  Result := Application.ApplicationType in [atPDA, atKeyPadDevice, atTV, atMobileEmulator];
-end;
+function TCDWidgetSet . IsMobilePlatform : Boolean:
+    Result := Application . ApplicationType in [ atPDA , atKeyPadDevice , atTV , atMobileEmulator ]
 
 {------------------------------------------------------------------------------
   Function: PromptUser
   Params:
   Returns:
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.PromptUser(const DialogCaption : string;
-                                 const DialogMessage : string;
-                                       DialogType    : LongInt;
-                                       Buttons       : PLongInt;
-                                       ButtonCount   : LongInt;
-                                       DefaultIndex  : LongInt;
-                                       EscapeResult  : LongInt) : LongInt;
-begin
-end;
+function TCDWidgetSet . PromptUser ( const DialogCaption : string ; const DialogMessage : string ; DialogType : LongInt ; Buttons : PLongInt ; ButtonCount : LongInt ; DefaultIndex : LongInt ; EscapeResult : LongInt ) : LongInt:
 
 {------------------------------------------------------------------------------
   Function: RawImage_FromDevice
@@ -155,36 +139,33 @@ end;
   CFDataRef
   http://developer.apple.com/library/ios/#DOCUMENTATION/CoreFoundation/Reference/CFDataRef/Reference/reference.html
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.RawImage_FromDevice(out ARawImage: TRawImage; ADC: HDC; const ARect: TRect): Boolean;
-var
-  screenshotImage: CGImageRef;
-  lRect: CGRect;
-  lScreenRawImage: TRawImage;
-  lDataLength: SizeInt;
-begin
-  Result := True;
+function TCDWidgetSet . RawImage_FromDevice ( out ARawImage : TRawImage ; ADC : HDC ; const ARect : TRect ) : Boolean:
+    var
+        screenshotImage : CGImageRef
+        lRect : CGRect
+        lScreenRawImage : TRawImage
+        lDataLength : SizeInt
+    Result := True
 
-  ARawImage.Init;
-  ARawImage.Description.Init_BPP32_A8R8G8B8_BIO_TTB(ScreenBitmapWidth, ScreenBitmapHeight);
+    ARawImage . Init
+    ARawImage . Description . Init_BPP32_A8R8G8B8_BIO_TTB ( ScreenBitmapWidth , ScreenBitmapHeight )
 
-  // Take the screenshot
-  {$IF not defined(MAC_OS_X_VERSION_MIN_REQUIRED) or (MAC_OS_X_VERSION_MIN_REQUIRED >= 1060)}
-  screenshotImage := CGDisplayCreateImage(CGMainDisplayID()); // Requires 10.6+
-  {$ENDIF}
+    // Take the screenshot
+    {$IF not defined(MAC_OS_X_VERSION_MIN_REQUIRED) or (MAC_OS_X_VERSION_MIN_REQUIRED >= 1060)}
+    screenshotImage := CGDisplayCreateImage ( CGMainDisplayID ( ) )
+    // Requires 10.6+
+    {$ENDIF}
 
-  // Draw it to our screen bitmap
-  lRect := CGRectMake(0, 0, ScreenBitmapWidth, ScreenBitmapHeight);
-  CGContextDrawImage(ScreenBitmapContext, lRect, screenshotImage);
+    // Draw it to our screen bitmap
+    lRect := CGRectMake ( 0 , 0 , ScreenBitmapWidth , ScreenBitmapHeight )
+    CGContextDrawImage ( ScreenBitmapContext , lRect , screenshotImage )
 
-  // Now copy the data
-  ScreenImage.GetRawImage(lScreenRawImage, False);
-  ARawImage.CreateData(False);
-  lDataLength := Min(Int64(lScreenRawImage.DataSize), Int64(ARawImage.DataSize));
-  System.Move(lScreenRawImage.Data^, ARawImage.Data^, lDataLength);
-end;
+    // Now copy the data
+    ScreenImage . GetRawImage ( lScreenRawImage , False )
+    ARawImage . CreateData ( False )
+    lDataLength := Min ( Int64 ( lScreenRawImage . DataSize ) , Int64 ( ARawImage . DataSize ) )
+    System . Move ( lScreenRawImage . Data ^ , ARawImage . Data ^ , lDataLength )
 
-procedure TCDWidgetset.ShowVirtualKeyboard();
-begin
-end;
+procedure TCDWidgetset . ShowVirtualKeyboard ( ):
 
 //##apiwiz##eps##   // Do not remove, no wizard declaration after this line

@@ -23,117 +23,104 @@
   Abstract:
     Dialog to choose an IDE keymapping scheme.
 }
-unit KeymapSchemeDlg;
+unit KeymapSchemeDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ExtCtrls, Buttons, KeyMapping, LazarusIDEStrConsts, ButtonPanel;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , ExtCtrls , Buttons , KeyMapping , LazarusIDEStrConsts , ButtonPanel
 
 type
 
-  { TChooseKeySchemeDlg }
+    { TChooseKeySchemeDlg }
 
-  TChooseKeySchemeDlg = class(TForm)
-    ButtonPanel: TButtonPanel;
-    NoteLabel: TLABEL;
-    SchemeRadiogroup: TRADIOGROUP;
-    procedure ChooseKeySchemeDlgCREATE(Sender: TObject);
-  private
-    function GetKeymapScheme: string;
-    procedure SetKeymapScheme(const AValue: string);
-    procedure UpdateColumns;
-  public
-    property KeymapScheme: string read GetKeymapScheme write SetKeymapScheme;// untranslated
-  end;
+    TChooseKeySchemeDlg = class ( TForm ):
+        ButtonPanel : TButtonPanel
+        NoteLabel : TLABEL
+        SchemeRadiogroup : TRADIOGROUP
+        procedure ChooseKeySchemeDlgCREATE ( Sender : TObject )
+        private
+        function GetKeymapScheme : string
+        procedure SetKeymapScheme ( const AValue : string )
+        procedure UpdateColumns
+        public
+        property KeymapScheme : string read GetKeymapScheme write SetKeymapScheme
+        // untranslated
 
-function ShowChooseKeySchemeDialog(var NewScheme: string): TModalResult;
+function ShowChooseKeySchemeDialog ( var NewScheme : string ) : TModalResult
 
 implementation
 
 {$R *.lfm}
 
-function ShowChooseKeySchemeDialog(var NewScheme: string): TModalResult;
-var
-  ChooseKeySchemeDlg: TChooseKeySchemeDlg;
-begin
-  ChooseKeySchemeDlg:=TChooseKeySchemeDlg.Create(nil);
-  ChooseKeySchemeDlg.KeymapScheme:=NewScheme;
-  Result:=ChooseKeySchemeDlg.ShowModal;
-  if Result=mrOk then
-    NewScheme:=ChooseKeySchemeDlg.KeymapScheme;
-  ChooseKeySchemeDlg.Free;
-end;
+function ShowChooseKeySchemeDialog ( var NewScheme : string ) : TModalResult:
+    var
+        ChooseKeySchemeDlg : TChooseKeySchemeDlg
+    ChooseKeySchemeDlg := TChooseKeySchemeDlg . Create ( nil )
+    ChooseKeySchemeDlg . KeymapScheme := NewScheme
+    Result := ChooseKeySchemeDlg . ShowModal
+    if Result = mrOk then:
+        NewScheme := ChooseKeySchemeDlg . KeymapScheme
+    ChooseKeySchemeDlg . Free
 
 { TChooseKeySchemeDlg }
 
-procedure TChooseKeySchemeDlg.ChooseKeySchemeDlgCREATE(Sender: TObject);
-var
-  i : integer;
-begin
-  Caption:=lisKMChooseKeymappingScheme;
-  NoteLabel.Caption:=lisKMNoteAllKeysWillBeSetToTheValuesOfTheChosenScheme;
-  SchemeRadiogroup.Caption:=lisKMKeymappingScheme;
+procedure TChooseKeySchemeDlg . ChooseKeySchemeDlgCREATE ( Sender : TObject ):
+    var
+        i : integer
+    Caption := lisKMChooseKeymappingScheme
+    NoteLabel . Caption := lisKMNoteAllKeysWillBeSetToTheValuesOfTheChosenScheme
+    SchemeRadiogroup . Caption := lisKMKeymappingScheme
 
-  with SchemeRadiogroup.Items do begin
-    Clear;
-    // keep order of TKeyMapScheme
-    Add(lisKMLazarusDefault);
-    Add(lisKMClassic);
-    Add(lisKMMacOSXApple);
-    Add(lisKMMacOSXLaz);
-    Add(lisKMDefaultToOSX);
-    // do not add custom
-  end;
-  // searching configuration files on the main thread is not really good
-  LoadCustomKeySchemas;
+    with SchemeRadiogroup . Items do:
+        Clear
+        // keep order of TKeyMapScheme
+        Add ( lisKMLazarusDefault )
+        Add ( lisKMClassic )
+        Add ( lisKMMacOSXApple )
+        Add ( lisKMMacOSXLaz )
+        Add ( lisKMDefaultToOSX )
+        // do not add custom
+    // searching configuration files on the main thread is not really good
+    LoadCustomKeySchemas
 
-  for i:=0 to CustomKeySchemas.Count-1 do
-    SchemeRadiogroup.Items.Add(CustomKeySchemas[i]);
-  UpdateColumns;
-end;
+    for i := 0 to CustomKeySchemas . Count - 1 do:
+        SchemeRadiogroup . Items . Add ( CustomKeySchemas [ i ] )
+    UpdateColumns
 
-function TChooseKeySchemeDlg.GetKeymapScheme: string;
-begin
-  if SchemeRadiogroup.ItemIndex<0 then
-    Result:=KeyMapSchemeNames[kmsLazarus]
-  else if SchemeRadiogroup.ItemIndex<ord(kmsCustom) then
-    Result:=KeyMapSchemeNames[TKeyMapScheme(SchemeRadiogroup.ItemIndex)]
-  else
-    Result:=SchemeRadiogroup.Items[SchemeRadiogroup.ItemIndex];
-end;
+function TChooseKeySchemeDlg . GetKeymapScheme : string:
+    if SchemeRadiogroup . ItemIndex < 0 then:
+        Result := KeyMapSchemeNames [ kmsLazarus ]
+    else if SchemeRadiogroup . ItemIndex < ord ( kmsCustom ) then:
+        Result := KeyMapSchemeNames [ TKeyMapScheme ( SchemeRadiogroup . ItemIndex ) ]
+    else:
+        Result := SchemeRadiogroup . Items [ SchemeRadiogroup . ItemIndex ]
 
-procedure TChooseKeySchemeDlg.SetKeymapScheme(const AValue: string);
-var
-  kms: TKeyMapScheme;
-  i : integer;
-begin
-  kms:=KeySchemeNameToSchemeType(AValue);
-  if kms=kmsCustom then begin
-    i := CustomKeySchemas.IndexOf(AValue);
-    if i < 0 then begin
-      if (SchemeRadiogroup.Items.IndexOf(AValue)<0) then
-        i := SchemeRadiogroup.Items.Add(AValue)
-      else
-        i := SchemeRadiogroup.Items.Count-1;
-    end else
-      i := i + Ord(kmsCustom);
-  end else
-    i := ord(kms);
-  SchemeRadiogroup.ItemIndex:=i;
-  UpdateColumns;
-end;
+procedure TChooseKeySchemeDlg . SetKeymapScheme ( const AValue : string ):
+    var
+        kms : TKeyMapScheme
+        i : integer
+    kms := KeySchemeNameToSchemeType ( AValue )
+    if kms = kmsCustom then:
+        i := CustomKeySchemas . IndexOf ( AValue )
+        if i < 0 then:
+            if ( SchemeRadiogroup . Items . IndexOf ( AValue ) < 0 ) then:
+                i := SchemeRadiogroup . Items . Add ( AValue )
+            else:
+                i := SchemeRadiogroup . Items . Count - 1
+        else:
+            i := i + Ord ( kmsCustom )
+    else:
+        i := ord ( kms )
+    SchemeRadiogroup . ItemIndex := i
+    UpdateColumns
 
-procedure TChooseKeySchemeDlg.UpdateColumns;
-begin
-  if (SchemeRadiogroup.Items.Count>8) then
-    SchemeRadiogroup.Columns := 2
-  else
-    SchemeRadiogroup.Columns := 1;
-end;
+procedure TChooseKeySchemeDlg . UpdateColumns:
+    if ( SchemeRadiogroup . Items . Count > 8 ) then:
+        SchemeRadiogroup . Columns := 2
+    else:
+        SchemeRadiogroup . Columns := 1
 
 end.
-

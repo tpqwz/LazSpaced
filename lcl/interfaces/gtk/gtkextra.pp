@@ -21,9 +21,10 @@
  *****************************************************************************
  }
 
-unit GtkExtra;
+unit GtkExtra
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
@@ -37,11 +38,9 @@ interface
 {$I gtk2extrah.inc}
 {$endif}
 
-
 implementation
 
-uses
-  LazUtilities;
+uses LazUtilities
 
 {$ifdef gtk1}
 {$I gtk1extra.inc}

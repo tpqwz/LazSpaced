@@ -20,30 +20,26 @@ AUTHORS: Felipe Monteiro de Carvalho
 License: The same modified LGPL as the Free Pascal RTL
          See the file COPYING.modifiedLGPL for more details
 }
-unit lazvectorialreader;
+unit lazvectorialreader
 
 {$ifdef fpc}
-  {$mode delphi}
+{$mode delphi}
 {$endif}
 
 {$define FPVECTORIALDEBUG_LAS}
 
 interface
 
-uses
-  Classes, SysUtils, dateutils,
-  fpcanvas, fpimage,
-  //avisozlib,
-  fpvectorial, lasvectorialreader;
+//avisozlib,
+uses Classes , SysUtils , dateutils , fpcanvas , fpimage , fpvectorial , lasvectorialreader
 
 type
-  { TvLAZVectorialReader }
+    { TvLAZVectorialReader }
 
-  TvLAZVectorialReader = class(TvLASVectorialReader)
-  public
-    { General reading methods }
-    //procedure ReadFromStream(AStream: TStream; AData: TvVectorialDocument); override;
-  end;
+    TvLAZVectorialReader = class ( TvLASVectorialReader ):
+        public
+        { General reading methods }
+        //procedure ReadFromStream(AStream: TStream; AData: TvVectorialDocument); override;
 
 implementation
 
@@ -171,4 +167,3 @@ initialization
 //  RegisterVectorialWriter(TvLAZVectorialWriter, vfLAZ);
 
 end.
-

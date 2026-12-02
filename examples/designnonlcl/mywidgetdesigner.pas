@@ -25,263 +25,190 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit MyWidgetDesigner;
+unit MyWidgetDesigner
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  LCLProc, LCLType, Classes, SysUtils, FormEditingIntf, LCLIntf, Graphics,
-  ProjectIntf, MyWidgetSet;
+uses LCLProc , LCLType , Classes , SysUtils , FormEditingIntf , LCLIntf , Graphics , ProjectIntf , MyWidgetSet
 
 type
 
-  { TMyWidgetMediator }
+    { TMyWidgetMediator }
 
-  TMyWidgetMediator = class(TDesignerMediator,IMyWidgetDesigner)
-  private
-    FMyForm: TMyForm;
-  protected
-    procedure Notification(AComponent: TComponent; Operation: TOperation);
-      override;
-  public
-    // needed by the Lazarus form editor
-    class function CreateMediator(TheOwner, aForm: TComponent): TDesignerMediator;
-      override;
-    class function FormClass: TComponentClass; override;
-    procedure GetBounds(AComponent: TComponent; out CurBounds: TRect); override;
-    procedure SetBounds(AComponent: TComponent; NewBounds: TRect); override;
-    procedure GetClientArea(AComponent: TComponent; out
-            CurClientArea: TRect; out ScrollOffset: TPoint); override;
-    procedure Paint; override;
-    function ComponentIsIcon(AComponent: TComponent): boolean; override;
-    function ParentAcceptsChild(Parent: TComponent;
-                Child: TComponentClass): boolean; override;
-  public
-    // needed by TMyWidget
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-    procedure InvalidateRect(Sender: TObject; ARect: TRect; Erase: boolean);
-    property MyForm: TMyForm read FMyForm;
-  public
-    procedure GetObjInspNodeImageIndex(APersistent: TPersistent; var AIndex: integer); override;
-  end;
+    TMyWidgetMediator = class ( TDesignerMediator , IMyWidgetDesigner ):
+        private
+        FMyForm : TMyForm
+        protected
+        procedure Notification ( AComponent : TComponent ; Operation : TOperation ); override;
+        public
+        // needed by the Lazarus form editor
+        class function CreateMediator ( TheOwner , aForm : TComponent ) : TDesignerMediator; override;
+        class function FormClass : TComponentClass; override;
+        procedure GetBounds ( AComponent : TComponent ; out CurBounds : TRect ); override;
+        procedure SetBounds ( AComponent : TComponent ; NewBounds : TRect ); override;
+        procedure GetClientArea ( AComponent : TComponent ; out CurClientArea : TRect ; out ScrollOffset : TPoint ); override;
+        procedure Paint; override;
+        function ComponentIsIcon ( AComponent : TComponent ) : boolean; override;
+        function ParentAcceptsChild ( Parent : TComponent ; Child : TComponentClass ) : boolean; override;
+        public
+        // needed by TMyWidget
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        procedure InvalidateRect ( Sender : TObject ; ARect : TRect ; Erase : boolean )
+        property MyForm : TMyForm read FMyForm
+        public
+        procedure GetObjInspNodeImageIndex ( APersistent : TPersistent ; var AIndex : integer ); override;
 
-  { TFileDescPascalUnitWithMyForm }
+    { TFileDescPascalUnitWithMyForm }
 
-  TFileDescPascalUnitWithMyForm = class(TFileDescPascalUnitWithResource)
-  public
-    constructor Create; override;
-    function GetInterfaceUsesSection: string; override;
-    function GetLocalizedName: string; override;
-    function GetLocalizedDescription: string; override;
-  end;
+    TFileDescPascalUnitWithMyForm = class ( TFileDescPascalUnitWithResource ):
+        public
+        constructor Create; override;
+        function GetInterfaceUsesSection : string; override;
+        function GetLocalizedName : string; override;
+        function GetLocalizedDescription : string; override;
 
-
-procedure Register;
+procedure Register
 
 implementation
 
-procedure Register;
-begin
-  FormEditingHook.RegisterDesignerMediator(TMyWidgetMediator);
-  RegisterComponents('MyWidgets',[TMyButton,TMyGroupBox]);
-  RegisterProjectFileDescriptor(TFileDescPascalUnitWithMyForm.Create,
-                                FileDescGroupName);
-end;
+procedure Register:
+    FormEditingHook . RegisterDesignerMediator ( TMyWidgetMediator )
+    RegisterComponents ( 'MyWidgets' , [ TMyButton , TMyGroupBox ] )
+    RegisterProjectFileDescriptor ( TFileDescPascalUnitWithMyForm . Create , FileDescGroupName )
 
 { TMyWidgetMediator }
 
-constructor TMyWidgetMediator.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-end;
+constructor TMyWidgetMediator . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
 
-destructor TMyWidgetMediator.Destroy;
-begin
-  if FMyForm<>nil then FMyForm.Designer:=nil;
-  FMyForm:=nil;
-  inherited Destroy;
-end;
+destructor TMyWidgetMediator . Destroy:
+    if FMyForm <> nil then:
+        FMyForm . Designer := nil
+    FMyForm := nil
+    inherited Destroy
 
-procedure TMyWidgetMediator.Notification(AComponent: TComponent;
-  Operation: TOperation);
-begin
-  inherited Notification(AComponent, Operation);
-  if Operation=opRemove then
-  begin
-    if FMyForm=AComponent then
-    begin
-      FMyForm.Designer:=nil;
-      FMyForm:=nil;
-    end;
-  end;
-end;
+procedure TMyWidgetMediator . Notification ( AComponent : TComponent ; Operation : TOperation ):
+    inherited Notification ( AComponent , Operation )
+    if Operation = opRemove then:
+        if FMyForm = AComponent then:
+            FMyForm . Designer := nil
+            FMyForm := nil
 
-class function TMyWidgetMediator.CreateMediator(TheOwner, aForm: TComponent
-  ): TDesignerMediator;
-var
-  Mediator: TMyWidgetMediator;
-begin
-  Result:=inherited CreateMediator(TheOwner,aForm);
-  Mediator:=TMyWidgetMediator(Result);
-  Mediator.FMyForm:=aForm as TMyForm;
-  Mediator.FMyForm.FreeNotification(Mediator);
-  Mediator.FMyForm.Designer:=Mediator;
-end;
+class function TMyWidgetMediator . CreateMediator ( TheOwner , aForm : TComponent ) : TDesignerMediator:
+    var
+        Mediator : TMyWidgetMediator
+    Result := inherited CreateMediator ( TheOwner , aForm )
+    Mediator := TMyWidgetMediator ( Result )
+    Mediator . FMyForm := aForm as TMyForm
+    Mediator . FMyForm . FreeNotification ( Mediator )
+    Mediator . FMyForm . Designer := Mediator
 
-class function TMyWidgetMediator.FormClass: TComponentClass;
-begin
-  Result:=TMyForm;
-end;
+class function TMyWidgetMediator . FormClass : TComponentClass:
+    Result := TMyForm
 
-procedure TMyWidgetMediator.GetBounds(AComponent: TComponent; out
-  CurBounds: TRect);
-var
-  w: TMyWidget;
-begin
-  if AComponent is TMyWidget then begin
-    w:=TMyWidget(AComponent);
-    CurBounds:=Bounds(w.Left,w.Top,w.Width,w.Height);
-  end else
-    inherited GetBounds(AComponent,CurBounds);
-end;
+procedure TMyWidgetMediator . GetBounds ( AComponent : TComponent ; out CurBounds : TRect ):
+    var
+        w : TMyWidget
+    if AComponent is TMyWidget then:
+        w := TMyWidget ( AComponent )
+        CurBounds := Bounds ( w . Left , w . Top , w . Width , w . Height )
+    else:
+        inherited GetBounds ( AComponent , CurBounds )
 
-procedure TMyWidgetMediator.InvalidateRect(Sender: TObject; ARect: TRect;
-  Erase: boolean);
-begin
-  if (LCLForm=nil) or (not LCLForm.HandleAllocated) then exit;
-  LCLIntf.InvalidateRect(LCLForm.Handle,@ARect,Erase);
-end;
+procedure TMyWidgetMediator . InvalidateRect ( Sender : TObject ; ARect : TRect ; Erase : boolean ):
+    if ( LCLForm = nil ) or ( not LCLForm . HandleAllocated ) then:
+        exit
+    LCLIntf . InvalidateRect ( LCLForm . Handle , @ ARect , Erase )
 
-procedure TMyWidgetMediator.GetObjInspNodeImageIndex(APersistent: TPersistent;
-  var AIndex: integer);
-begin
-  if Assigned(APersistent) then
-  begin
-    if (APersistent is TMyWidget) and (TMyWidget(APersistent).AcceptChildrenAtDesignTime) then
-      AIndex := FormEditingHook.GetCurrentObjectInspector.ComponentTree.ImgIndexBox
-    else
-    if (APersistent is TMyWidget) then
-      AIndex := FormEditingHook.GetCurrentObjectInspector.ComponentTree.ImgIndexControl
-    else
-      inherited;
-  end
-end;
+procedure TMyWidgetMediator . GetObjInspNodeImageIndex ( APersistent : TPersistent ; var AIndex : integer ):
+    if Assigned ( APersistent ) then:
+        if ( APersistent is TMyWidget ) and ( TMyWidget ( APersistent ) . AcceptChildrenAtDesignTime ) then:
+            AIndex := FormEditingHook . GetCurrentObjectInspector . ComponentTree . ImgIndexBox
+        else if ( APersistent is TMyWidget ) then:
+            AIndex := FormEditingHook . GetCurrentObjectInspector . ComponentTree . ImgIndexControl
+        else:
+            inherited
 
-procedure TMyWidgetMediator.SetBounds(AComponent: TComponent; NewBounds: TRect);
-begin
-  if AComponent is TMyWidget then begin
-    TMyWidget(AComponent).SetBounds(NewBounds.Left,NewBounds.Top,
-      NewBounds.Right-NewBounds.Left,NewBounds.Bottom-NewBounds.Top);
-  end else
-    inherited SetBounds(AComponent,NewBounds);
-end;
+procedure TMyWidgetMediator . SetBounds ( AComponent : TComponent ; NewBounds : TRect ):
+    if AComponent is TMyWidget then:
+        TMyWidget ( AComponent ) . SetBounds ( NewBounds . Left , NewBounds . Top , NewBounds . Right - NewBounds . Left , NewBounds . Bottom - NewBounds . Top )
+    else:
+        inherited SetBounds ( AComponent , NewBounds )
 
-procedure TMyWidgetMediator.GetClientArea(AComponent: TComponent; out
-  CurClientArea: TRect; out ScrollOffset: TPoint);
-var
-  Widget: TMyWidget;
-begin
-  if AComponent is TMyWidget then begin
-    Widget:=TMyWidget(AComponent);
-    CurClientArea:=Rect(Widget.BorderLeft,Widget.BorderTop,
-                        Widget.Width-Widget.BorderRight,
-                        Widget.Height-Widget.BorderBottom);
-    ScrollOffset:=Point(0,0);
-  end else
-    inherited GetClientArea(AComponent, CurClientArea, ScrollOffset);
-end;
+procedure TMyWidgetMediator . GetClientArea ( AComponent : TComponent ; out CurClientArea : TRect ; out ScrollOffset : TPoint ):
+    var
+        Widget : TMyWidget
+    if AComponent is TMyWidget then:
+        Widget := TMyWidget ( AComponent )
+        CurClientArea := Rect ( Widget . BorderLeft , Widget . BorderTop , Widget . Width - Widget . BorderRight , Widget . Height - Widget . BorderBottom )
+        ScrollOffset := Point ( 0 , 0 )
+    else:
+        inherited GetClientArea ( AComponent , CurClientArea , ScrollOffset )
 
-procedure TMyWidgetMediator.Paint;
+procedure TMyWidgetMediator . Paint:
 
-  procedure PaintWidget(AWidget: TMyWidget);
-  var
-    i: Integer;
-    Child: TMyWidget;
-  begin
-    with LCLForm.Canvas do begin
-      // fill background
-      Brush.Style:=bsSolid;
-      Brush.Color:=clLtGray;
-      FillRect(0,0,AWidget.Width,AWidget.Height);
-      // outer frame
-      Pen.Color:=clRed;
-      Rectangle(0,0,AWidget.Width,AWidget.Height);
-      // inner frame
-      if AWidget.AcceptChildrenAtDesignTime then begin
-        Pen.Color:=clMaroon;
-        Rectangle(AWidget.BorderLeft-1,AWidget.BorderTop-1,
-                  AWidget.Width-AWidget.BorderRight+1,
-                  AWidget.Height-AWidget.BorderBottom+1);
-      end;
-      // caption
-      TextOut(5,2,AWidget.Caption);
-      // children
-      if AWidget.ChildCount>0 then begin
-        SaveHandleState;
-        // clip client area
-        MoveWindowOrgEx(Handle,AWidget.BorderLeft,AWidget.BorderTop);
-        if IntersectClipRect(Handle, 0, 0, AWidget.Width-AWidget.BorderLeft-AWidget.BorderRight,
-                             AWidget.Height-AWidget.BorderTop-AWidget.BorderBottom)<>NullRegion
-        then begin
-          for i:=0 to AWidget.ChildCount-1 do begin
-            SaveHandleState;
-            Child:=AWidget.Children[i];
-            // clip child area
-            MoveWindowOrgEx(Handle,Child.Left,Child.Top);
-            if IntersectClipRect(Handle,0,0,Child.Width,Child.Height)<>NullRegion then
-              PaintWidget(Child);
-            RestoreHandleState;
-          end;
-        end;
-        RestoreHandleState;
-      end;
-    end;
-  end;
+    procedure PaintWidget ( AWidget : TMyWidget ):
+        var
+            i : Integer
+            Child : TMyWidget
+        with LCLForm . Canvas do:
+            // fill background
+            Brush . Style := bsSolid
+            Brush . Color := clLtGray
+            FillRect ( 0 , 0 , AWidget . Width , AWidget . Height )
+            // outer frame
+            Pen . Color := clRed
+            Rectangle ( 0 , 0 , AWidget . Width , AWidget . Height )
+            // inner frame
+            if AWidget . AcceptChildrenAtDesignTime then:
+                Pen . Color := clMaroon
+                Rectangle ( AWidget . BorderLeft - 1 , AWidget . BorderTop - 1 , AWidget . Width - AWidget . BorderRight + 1 , AWidget . Height - AWidget . BorderBottom + 1 )
+            // caption
+            TextOut ( 5 , 2 , AWidget . Caption )
+            // children
+            if AWidget . ChildCount > 0 then:
+                SaveHandleState
+                // clip client area
+                MoveWindowOrgEx ( Handle , AWidget . BorderLeft , AWidget . BorderTop )
+                if IntersectClipRect ( Handle , 0 , 0 , AWidget . Width - AWidget . BorderLeft - AWidget . BorderRight , AWidget . Height - AWidget . BorderTop - AWidget . BorderBottom ) <> NullRegion then:
+                    for i := 0 to AWidget . ChildCount - 1 do:
+                        SaveHandleState
+                        Child := AWidget . Children [ i ]
+                        // clip child area
+                        MoveWindowOrgEx ( Handle , Child . Left , Child . Top )
+                        if IntersectClipRect ( Handle , 0 , 0 , Child . Width , Child . Height ) <> NullRegion then:
+                            PaintWidget ( Child )
+                        RestoreHandleState
+                RestoreHandleState
 
-begin
-  PaintWidget(MyForm);
-  inherited Paint;
-end;
+    PaintWidget ( MyForm )
+    inherited Paint
 
-function TMyWidgetMediator.ComponentIsIcon(AComponent: TComponent): boolean;
-begin
-  Result:=not (AComponent is TMyWidget);
-end;
+function TMyWidgetMediator . ComponentIsIcon ( AComponent : TComponent ) : boolean:
+    Result := not ( AComponent is TMyWidget )
 
-function TMyWidgetMediator.ParentAcceptsChild(Parent: TComponent;
-  Child: TComponentClass): boolean;
-begin
-  Result:=(Parent is TMyWidget) and (Child.InheritsFrom(TMyWidget))
-    and (TMyWidget(Parent).AcceptChildrenAtDesignTime);
-end;
+function TMyWidgetMediator . ParentAcceptsChild ( Parent : TComponent ; Child : TComponentClass ) : boolean:
+    Result := ( Parent is TMyWidget ) and ( Child . InheritsFrom ( TMyWidget ) ) and ( TMyWidget ( Parent ) . AcceptChildrenAtDesignTime )
 
 { TFileDescPascalUnitWithMyForm }
 
-constructor TFileDescPascalUnitWithMyForm.Create;
-begin
-  inherited Create;
-  Name:='MyForm';
-  ResourceClass:=TMyForm;
-  UseCreateFormStatements:=true;
-end;
+constructor TFileDescPascalUnitWithMyForm . Create:
+    inherited Create
+    Name := 'MyForm'
+    ResourceClass := TMyForm
+    UseCreateFormStatements := true
 
-function TFileDescPascalUnitWithMyForm.GetInterfaceUsesSection: string;
-begin
-  Result:='Classes, SysUtils, MyWidgetSet';
-end;
+function TFileDescPascalUnitWithMyForm . GetInterfaceUsesSection : string:
+    Result := 'Classes, SysUtils, MyWidgetSet'
 
-function TFileDescPascalUnitWithMyForm.GetLocalizedName: string;
-begin
-  Result:='MyForm';
-end;
+function TFileDescPascalUnitWithMyForm . GetLocalizedName : string:
+    Result := 'MyForm'
 
-function TFileDescPascalUnitWithMyForm.GetLocalizedDescription: string;
-begin
-  Result:='Create a new MyForm from example package NotLCLDesigner';
-end;
+function TFileDescPascalUnitWithMyForm . GetLocalizedDescription : string:
+    Result := 'Create a new MyForm from example package NotLCLDesigner'
 
 end.
-

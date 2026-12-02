@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit TAChartOpenGL;
+unit TAChartOpenGL
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  TADrawerOpenGL, TAOpenGL, LazarusPackageIntf;
+uses TADrawerOpenGL , TAOpenGL , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('TAChartOpenGL', @Register);
+RegisterPackage ( 'TAChartOpenGL' , @ Register )
 end.

@@ -1,22 +1,16 @@
-program WikiSearchDemo;
+program WikiSearchDemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}
-  cthreads,
-  {$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, WikiSearchMain, WikiHelpManager, WikiSearchOptions
-  { you can add units after this };
+    // this includes the LCL widgetset
+    { you can add units after this }
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} Interfaces , Forms , WikiSearchMain , WikiHelpManager , WikiSearchOptions
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Title:='project1';
-  RequireDerivedFormResource := True;
-  Application.Initialize;
-  Application.CreateForm(TWikiSearchDemoForm, WikiSearchDemoForm);
-  Application.Run;
-end.
-
+    Application . Title := 'project1'
+    RequireDerivedFormResource := True
+    Application . Initialize
+    Application . CreateForm ( TWikiSearchDemoForm , WikiSearchDemoForm )
+    Application . Run

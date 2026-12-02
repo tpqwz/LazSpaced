@@ -1,29 +1,27 @@
-unit fppkg_aboutfrm;
+unit fppkg_aboutfrm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ButtonPanel, fppkg_const;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , StdCtrls , ButtonPanel , fppkg_const
 
 type
 
-  { TFppkgAboutForm }
+    { TFppkgAboutForm }
 
-  TFppkgAboutForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    Memo1: TMemo;
-    procedure FormCreate(Sender: TObject);
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TFppkgAboutForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        Memo1 : TMemo
+        procedure FormCreate ( Sender : TObject )
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  FppkgAboutForm: TFppkgAboutForm;
+    FppkgAboutForm : TFppkgAboutForm
 
 implementation
 
@@ -31,10 +29,7 @@ implementation
 
 { TFppkgAboutForm }
 
-procedure TFppkgAboutForm.FormCreate(Sender: TObject);
-begin
-  Caption := rsAboutForm;
-end;
+procedure TFppkgAboutForm . FormCreate ( Sender : TObject ):
+    Caption := rsAboutForm
 
 end.
-

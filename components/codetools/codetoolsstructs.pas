@@ -25,165 +25,146 @@
     string. But some creates lists of data.
     This unit provides structures for complex results.
 }
-unit CodeToolsStructs;
+unit CodeToolsStructs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, AVL_Tree,
-  // LazUtils
-  LazUtilities, LazDbgLog, AvgLvlTree,
-  // Codetools
-  BasicCodeTools;
+// LazUtils
+// Codetools
+uses Classes , SysUtils , AVL_Tree , LazUtilities , LazDbgLog , AvgLvlTree , BasicCodeTools
 
 type
-  TResourcestringInsertPolicy = (
-    rsipNone,          // do not add/insert
-    rsipAppend,        // append at end
-    rsipAlphabetically,// insert alphabetically
-    rsipContext        // insert context sensitive
-    );
+    // do not add/insert
+    // append at end
+    // insert alphabetically
+    // insert context sensitive
+    TResourcestringInsertPolicy = ( rsipNone , rsipAppend , rsipAlphabetically , rsipContext )
 
-  TPascalClassSection = (
-    pcsPrivate,
-    pcsProtected,
-    pcsPublic,
-    pcsPublished
-    );
-  TPascalClassSections = set of TPascalClassSection;
-  
+    TPascalClassSection = ( pcsPrivate , pcsProtected , pcsPublic , pcsPublished )
+    TPascalClassSections = set of TPascalClassSection
+
 const
-  AllPascalClassSections = [low(TPascalClassSection)..high(TPascalClassSection)];
-  
+    AllPascalClassSections = [ low ( TPascalClassSection ) .. high ( TPascalClassSection ) ]
+
 const
-  PascalClassSectionKeywords: array[TPascalClassSection] of string = (
-    'private',
-    'protected',
-    'public',
-    'published'
-    );
+    PascalClassSectionKeywords : array [ TPascalClassSection ] of string = ( 'private' , 'protected' , 'public' , 'published' )
 
 type
 
-  { TMTAVLTreeNodeMemManager }
+    { TMTAVLTreeNodeMemManager }
 
-  TMTAVLTreeNodeMemManager = class(TAVLTreeNodeMemManager)
-  public
-    procedure DisposeNode(ANode: TAVLTreeNode); override;
-    function NewNode: TAVLTreeNode; override;
-  end;
+    TMTAVLTreeNodeMemManager = class ( TAVLTreeNodeMemManager ):
+        public
+        procedure DisposeNode ( ANode : TAVLTreeNode ); override;
+        function NewNode : TAVLTreeNode; override;
 
-  { TMTAVLTree - TAVLTree with a multithreaded node manager }
+    { TMTAVLTree - TAVLTree with a multithreaded node manager }
 
-  TMTAVLTree = class(TAVLTree)
-  protected
-    fNodeManager: TAVLTreeNodeMemManager;
-  public
-    constructor Create(OnCompareMethod: TListSortCompare);
-    destructor Destroy; override;
-  end;
+    TMTAVLTree = class ( TAVLTree ):
+        protected
+        fNodeManager : TAVLTreeNodeMemManager
+        public
+        constructor Create ( OnCompareMethod : TListSortCompare )
+        destructor Destroy; override;
 
-  TPointerToPointerItem = record
-    Key, Value: Pointer;
-  end;
-  PPointerToPointerItem = ^TPointerToPointerItem;
+    TPointerToPointerItem = record:
+        Key , Value : Pointer
+    PPointerToPointerItem = ^ TPointerToPointerItem
 
-  { TPointerToPointerTree }
+    { TPointerToPointerTree }
 
-  TPointerToPointerTree = class
-  private
-    FTree: TAVLTree;// tree of PPointerToPointerItem
-    function GetItems(Key: Pointer): Pointer;
-    procedure SetItems(Key: Pointer; AValue: Pointer);
-  protected
-    procedure DisposeItem(p: PPointerToPointerItem); virtual;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear; virtual;
-    function Contains(Key: Pointer): boolean;
-    procedure Remove(Key: Pointer); virtual;
-    property Tree: TAVLTree read FTree; // tree of PPointerToPointerItem
-    function GetNodeData(AVLNode: TAVLTreeNode): PPointerToPointerItem; inline;
-    function Count: integer;
-    function FindNode(Key: Pointer): TAVLTreeNode;
-    procedure Add(Key, Value: Pointer); virtual;
-    property Items[Key: Pointer]: Pointer read GetItems write SetItems; default;
-  end;
+    TPointerToPointerTree = class:
+        private
+        FTree : TAVLTree
+        // tree of PPointerToPointerItem
+        function GetItems ( Key : Pointer ) : Pointer
+        procedure SetItems ( Key : Pointer ; AValue : Pointer )
+        protected
+        procedure DisposeItem ( p : PPointerToPointerItem ); virtual;
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Clear; virtual;
+        function Contains ( Key : Pointer ) : boolean
+        procedure Remove ( Key : Pointer ); virtual;
+        property Tree : TAVLTree read FTree
+        // tree of PPointerToPointerItem
+        function GetNodeData ( AVLNode : TAVLTreeNode ) : PPointerToPointerItem; inline;
+        function Count : integer
+        function FindNode ( Key : Pointer ) : TAVLTreeNode
+        procedure Add ( Key , Value : Pointer ); virtual;
+        property Items [ Key : Pointer ] : Pointer read GetItems write SetItems
+        default
 
-  { TIdentStringToStringTree }
+    { TIdentStringToStringTree }
 
-  TIdentStringToStringTree = class(TStringToStringTree)
-  private
-  protected
-  public
-    function FindNodeWithIdentifierAsPrefix(P: PChar): TAVLTreeNode;
-  end;
+    TIdentStringToStringTree = class ( TStringToStringTree ):
+        private
+        protected
+        public
+        function FindNodeWithIdentifierAsPrefix ( P : PChar ) : TAVLTreeNode
 
-  TStringTree = class;
+    TStringTree = class
 
-  { TStringTreeEnumerator }
+    { TStringTreeEnumerator }
 
-  TStringTreeEnumerator = class
-  private
-    FTree: TStringTree;
-    FCurrent: TAVLTreeNode;
-    function GetCurrent: string;
-  public
-    constructor Create(Tree: TStringTree);
-    function MoveNext: boolean;
-    property Current: string read GetCurrent;
-  end;
+    TStringTreeEnumerator = class:
+        private
+        FTree : TStringTree
+        FCurrent : TAVLTreeNode
+        function GetCurrent : string
+        public
+        constructor Create ( Tree : TStringTree )
+        function MoveNext : boolean
+        property Current : string read GetCurrent
 
-  { TStringTree }
+    { TStringTree }
 
-  TStringTree = class
-  public
-    Tree: TAVLTree;
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear;
-    function FindNode(const s: string): TAVLTreeNode; inline;
-    procedure ReplaceString(var s: string);
-    function CalcMemSize: PtrUInt;
-    function GetEnumerator: TStringTreeEnumerator;
-  end;
+    TStringTree = class:
+        public
+        Tree : TAVLTree
+        constructor Create
+        destructor Destroy; override;
+        procedure Clear
+        function FindNode ( const s : string ) : TAVLTreeNode; inline;
+        procedure ReplaceString ( var s : string )
+        function CalcMemSize : PtrUInt
+        function GetEnumerator : TStringTreeEnumerator
 
 type
-  TCTComponentAccess = class(TComponent);
+    TCTComponentAccess = class ( TComponent )
 
-  { TComponentChildCollector }
+    { TComponentChildCollector }
 
-  TComponentChildCollector = class
-  private
-    FChildren: TFPList;
-    FRoot: TComponent;
-    procedure AddChildComponent(Child: TComponent);
-  public
-    constructor Create;
-    destructor Destroy; override;
-    function GetComponents(RootComponent: TComponent; AddRoot: boolean = true): TFPList;
-    property Children: TFPList read FChildren;
-    property Root: TComponent read FRoot;
-  end;
+    TComponentChildCollector = class:
+        private
+        FChildren : TFPList
+        FRoot : TComponent
+        procedure AddChildComponent ( Child : TComponent )
+        public
+        constructor Create
+        destructor Destroy; override;
+        function GetComponents ( RootComponent : TComponent ; AddRoot : boolean = true ) : TFPList
+        property Children : TFPList read FChildren
+        property Root : TComponent read FRoot
 
-
-function ComparePointerToPointerItems(Data1, Data2: Pointer): integer;
-function ComparePointerAndP2PItem(Key, Data: Pointer): integer;
+function ComparePointerToPointerItems ( Data1 , Data2 : Pointer ) : integer
+function ComparePointerAndP2PItem ( Key , Data : Pointer ) : integer
 
 // case sensitive
 //function CompareStringToStringItems(Data1, Data2: Pointer): integer;
 //function CompareStringAndStringToStringTreeItem(Key, Data: Pointer): integer;
 //function CompareIdentifierAndStringToStringTreeItem(Identifier, Data: Pointer): integer;
-function CompareIdentifierPrefixAndStringToStringTreeItem(Identifier, Data: Pointer): integer;
+function CompareIdentifierPrefixAndStringToStringTreeItem ( Identifier , Data : Pointer ) : integer
 
 // case insensitive
 //function CompareStringToStringItemsI(Data1, Data2: Pointer): integer;
 //function CompareStringAndStringToStringTreeItemI(Key, Data: Pointer): integer;
 //function CompareIdentifierAndStringToStringTreeItemI(Identifier, Data: Pointer): integer;
-function CompareIdentifierPrefixAndStringToStringTreeItemI(Identifier, Data: Pointer): integer;
+function CompareIdentifierPrefixAndStringToStringTreeItemI ( Identifier , Data : Pointer ) : integer
 
 //function CompareFilenameToStringItems(Data1, Data2: Pointer): integer;
 //function CompareFilenameAndFilenameToStringTreeItem(Key, Data: Pointer): integer;
@@ -191,27 +172,22 @@ function CompareIdentifierPrefixAndStringToStringTreeItemI(Identifier, Data: Poi
 //function CompareFilenameToStringItemsI(Data1, Data2: Pointer): integer;
 //function CompareFilenameAndFilenameToStringTreeItemI(Key, Data: Pointer): integer;
 
-function CompareAnsiStringPtrs(Data1, Data2: Pointer): integer;
+function CompareAnsiStringPtrs ( Data1 , Data2 : Pointer ) : integer
 
-function AVLFindPointer(Tree: TAVLTree; Data: Pointer): TAVLTreeNode; inline;
-procedure AVLRemovePointer(Tree: TAVLTree; Data: Pointer); inline;
-
+function AVLFindPointer ( Tree : TAVLTree ; Data : Pointer ) : TAVLTreeNode; inline;
+procedure AVLRemovePointer ( Tree : TAVLTree ; Data : Pointer ); inline;
 implementation
 
-function ComparePointerToPointerItems(Data1, Data2: Pointer): integer;
-var
-  P2PItem1: PPointerToPointerItem absolute Data1;
-  P2PItem2: PPointerToPointerItem absolute Data2;
-begin
-  Result:=ComparePointers(P2PItem1^.Key,P2PItem2^.Key);
-end;
+function ComparePointerToPointerItems ( Data1 , Data2 : Pointer ) : integer:
+    var
+        P2PItem1 : PPointerToPointerItem absolute Data1
+        P2PItem2 : PPointerToPointerItem absolute Data2
+    Result := ComparePointers ( P2PItem1 ^ . Key , P2PItem2 ^ . Key )
 
-function ComparePointerAndP2PItem(Key, Data: Pointer): integer;
-var
-  P2PItem: PPointerToPointerItem absolute Data;
-begin
-  Result:=ComparePointers(Key,P2PItem^.Key);
-end;
+function ComparePointerAndP2PItem ( Key , Data : Pointer ) : integer:
+    var
+        P2PItem : PPointerToPointerItem absolute Data
+    Result := ComparePointers ( Key , P2PItem ^ . Key )
 {
 function CompareStringToStringItems(Data1, Data2: Pointer): integer;
 begin
@@ -257,13 +233,11 @@ begin
   end;
 end;
 }
-function CompareIdentifierPrefixAndStringToStringTreeItem(Identifier, Data: Pointer): integer;
-var
-  Id: PChar absolute Identifier;
-  Item: PStringToStringItem absolute Data;
-begin
-  Result:=-CompareIdentifiersCaseSensitive(Id,PChar(Item^.Name));
-end;
+function CompareIdentifierPrefixAndStringToStringTreeItem ( Identifier , Data : Pointer ) : integer:
+    var
+        Id : PChar absolute Identifier
+        Item : PStringToStringItem absolute Data
+    Result := - CompareIdentifiersCaseSensitive ( Id , PChar ( Item ^ . Name ) )
 {
 function CompareStringAndStringToStringTreeItemI(Key, Data: Pointer): integer;
 begin
@@ -291,13 +265,11 @@ begin
   end;
 end;
 }
-function CompareIdentifierPrefixAndStringToStringTreeItemI(Identifier, Data: Pointer): integer;
-var
-  Id: PChar absolute Identifier;
-  Item: PStringToStringItem absolute Data;
-begin
-  Result:=-CompareIdentifiers(Id,PChar(Item^.Name));
-end;
+function CompareIdentifierPrefixAndStringToStringTreeItemI ( Identifier , Data : Pointer ) : integer:
+    var
+        Id : PChar absolute Identifier
+        Item : PStringToStringItem absolute Data
+    Result := - CompareIdentifiers ( Id , PChar ( Item ^ . Name ) )
 {
 function CompareFilenameAndFilenameToStringTreeItem(Key, Data: Pointer): integer;
 begin
@@ -316,286 +288,209 @@ begin
                                      PStringToStringTreeItem(Data)^.Name);
 end;
 }
-function CompareAnsiStringPtrs(Data1, Data2: Pointer): integer;
-begin
-  Result:=CompareStr(AnsiString(Data1),AnsiString(Data2));
-end;
+function CompareAnsiStringPtrs ( Data1 , Data2 : Pointer ) : integer:
+    Result := CompareStr ( AnsiString ( Data1 ) , AnsiString ( Data2 ) )
 
-function AVLFindPointer(Tree: TAVLTree; Data: Pointer): TAVLTreeNode;
-begin
-  Result:=Tree.FindPointer(Data);
-end;
+function AVLFindPointer ( Tree : TAVLTree ; Data : Pointer ) : TAVLTreeNode:
+    Result := Tree . FindPointer ( Data )
 
-procedure AVLRemovePointer(Tree: TAVLTree; Data: Pointer);
-begin
-  Tree.RemovePointer(Data);
-end;
+procedure AVLRemovePointer ( Tree : TAVLTree ; Data : Pointer ):
+    Tree . RemovePointer ( Data )
 
 { TPointerToPointerTree }
 
-function TPointerToPointerTree.GetItems(Key: Pointer): Pointer;
-var
-  Node: TAVLTreeNode;
-begin
-  Node:=FindNode(Key);
-  if Node<>nil then
-    Result:=PPointerToPointerItem(Node.Data)^.Value
-  else
-    Result:=nil;
-end;
+function TPointerToPointerTree . GetItems ( Key : Pointer ) : Pointer:
+    var
+        Node : TAVLTreeNode
+    Node := FindNode ( Key )
+    if Node <> nil then:
+        Result := PPointerToPointerItem ( Node . Data ) ^ . Value
+    else:
+        Result := nil
 
-procedure TPointerToPointerTree.SetItems(Key: Pointer; AValue: Pointer);
-var
-  Node: TAVLTreeNode;
-  NewItem: PPointerToPointerItem;
-begin
-  Node:=FindNode(Key);
-  if Node<>nil then begin
-    PPointerToPointerItem(Node.Data)^.Value:=AValue;
-  end else begin
-    New(NewItem);
-    NewItem^.Key:=Key;
-    NewItem^.Value:=AValue;
-    FTree.Add(NewItem);
-  end;
-end;
+procedure TPointerToPointerTree . SetItems ( Key : Pointer ; AValue : Pointer ):
+    var
+        Node : TAVLTreeNode
+        NewItem : PPointerToPointerItem
+    Node := FindNode ( Key )
+    if Node <> nil then:
+        PPointerToPointerItem ( Node . Data ) ^ . Value := AValue
+    else:
+        New ( NewItem )
+        NewItem ^ . Key := Key
+        NewItem ^ . Value := AValue
+        FTree . Add ( NewItem )
 
-procedure TPointerToPointerTree.DisposeItem(p: PPointerToPointerItem);
-begin
-  Dispose(p);
-end;
+procedure TPointerToPointerTree . DisposeItem ( p : PPointerToPointerItem ):
+    Dispose ( p )
 
-constructor TPointerToPointerTree.Create;
-begin
-  FTree:=TMTAVLTree.Create(@ComparePointerToPointerItems);
-end;
+constructor TPointerToPointerTree . Create:
+    FTree := TMTAVLTree . Create ( @ ComparePointerToPointerItems )
 
-destructor TPointerToPointerTree.Destroy;
-begin
-  Clear;
-  FreeAndNil(FTree);
-  inherited Destroy;
-end;
+destructor TPointerToPointerTree . Destroy:
+    Clear
+    FreeAndNil ( FTree )
+    inherited Destroy
 
-procedure TPointerToPointerTree.Clear;
-var
-  Node: TAVLTreeNode;
-begin
-  Node:=FTree.FindLowest;
-  while Node<>nil do begin
-    DisposeItem(PPointerToPointerItem(Node.Data));
-    Node:=FTree.FindSuccessor(Node);
-  end;
-  FTree.Clear;
-end;
+procedure TPointerToPointerTree . Clear:
+    var
+        Node : TAVLTreeNode
+    Node := FTree . FindLowest
+    while Node <> nil do:
+        DisposeItem ( PPointerToPointerItem ( Node . Data ) )
+        Node := FTree . FindSuccessor ( Node )
+    FTree . Clear
 
-function TPointerToPointerTree.Contains(Key: Pointer): boolean;
-begin
-  Result:=FindNode(Key)<>nil;
-end;
+function TPointerToPointerTree . Contains ( Key : Pointer ) : boolean:
+    Result := FindNode ( Key ) <> nil
 
-procedure TPointerToPointerTree.Remove(Key: Pointer);
-var
-  Node: TAVLTreeNode;
-  Item: PPointerToPointerItem;
-begin
-  Node:=FindNode(Key);
-  if Node<>nil then begin
-    Item:=PPointerToPointerItem(Node.Data);
-    FTree.Delete(Node);
-    DisposeItem(Item);
-  end;
-end;
+procedure TPointerToPointerTree . Remove ( Key : Pointer ):
+    var
+        Node : TAVLTreeNode
+        Item : PPointerToPointerItem
+    Node := FindNode ( Key )
+    if Node <> nil then:
+        Item := PPointerToPointerItem ( Node . Data )
+        FTree . Delete ( Node )
+        DisposeItem ( Item )
 
-function TPointerToPointerTree.GetNodeData(AVLNode: TAVLTreeNode): PPointerToPointerItem;
-begin
-  Result:=PPointerToPointerItem(AVLNode.Data);
-end;
+function TPointerToPointerTree . GetNodeData ( AVLNode : TAVLTreeNode ) : PPointerToPointerItem:
+    Result := PPointerToPointerItem ( AVLNode . Data )
 
-function TPointerToPointerTree.Count: integer;
-begin
-  Result:=FTree.Count;
-end;
+function TPointerToPointerTree . Count : integer:
+    Result := FTree . Count
 
-function TPointerToPointerTree.FindNode(Key: Pointer): TAVLTreeNode;
-begin
-  Result:=FTree.FindKey(Key,@ComparePointerAndP2PItem);
-end;
+function TPointerToPointerTree . FindNode ( Key : Pointer ) : TAVLTreeNode:
+    Result := FTree . FindKey ( Key , @ ComparePointerAndP2PItem )
 
-procedure TPointerToPointerTree.Add(Key, Value: Pointer);
-begin
-  Items[Key]:=Value;
-end;
+procedure TPointerToPointerTree . Add ( Key , Value : Pointer ):
+    Items [ Key ] := Value
 
 { TMTAVLTree }
 
-constructor TMTAVLTree.Create(OnCompareMethod: TListSortCompare);
-begin
-  inherited Create(OnCompareMethod);
-  fNodeManager:=TMTAVLTreeNodeMemManager.Create;
-  SetNodeManager(fNodeManager);
-end;
+constructor TMTAVLTree . Create ( OnCompareMethod : TListSortCompare ):
+    inherited Create ( OnCompareMethod )
+    fNodeManager := TMTAVLTreeNodeMemManager . Create
+    SetNodeManager ( fNodeManager )
 
-destructor TMTAVLTree.Destroy;
-begin
-  inherited Destroy;
-  FreeAndNil(fNodeManager);
-end;
+destructor TMTAVLTree . Destroy:
+    inherited Destroy
+    FreeAndNil ( fNodeManager )
 
 { TMTAVLTreeNodeMemManager }
 
-procedure TMTAVLTreeNodeMemManager.DisposeNode(ANode: TAVLTreeNode);
-begin
-  ANode.Free;
-end;
+procedure TMTAVLTreeNodeMemManager . DisposeNode ( ANode : TAVLTreeNode ):
+    ANode . Free
 
-function TMTAVLTreeNodeMemManager.NewNode: TAVLTreeNode;
-begin
-  Result:=TAVLTreeNode.Create;
-end;
+function TMTAVLTreeNodeMemManager . NewNode : TAVLTreeNode:
+    Result := TAVLTreeNode . Create
 
 { TIdentStringToStringTree }
 
-function TIdentStringToStringTree.FindNodeWithIdentifierAsPrefix(P: PChar): TAVLTreeNode;
-begin
-  if CaseSensitive then
-    Result:=Tree.FindKey(p,@CompareIdentifierPrefixAndStringToStringTreeItem)
-  else
-    Result:=Tree.FindKey(p,@CompareIdentifierPrefixAndStringToStringTreeItemI);
-end;
+function TIdentStringToStringTree . FindNodeWithIdentifierAsPrefix ( P : PChar ) : TAVLTreeNode:
+    if CaseSensitive then:
+        Result := Tree . FindKey ( p , @ CompareIdentifierPrefixAndStringToStringTreeItem )
+    else:
+        Result := Tree . FindKey ( p , @ CompareIdentifierPrefixAndStringToStringTreeItemI )
 
 { TStringTreeEnumerator }
 
-function TStringTreeEnumerator.GetCurrent: string;
-begin
-  Result:=AnsiString(FCurrent.Data);
-end;
+function TStringTreeEnumerator . GetCurrent : string:
+    Result := AnsiString ( FCurrent . Data )
 
-constructor TStringTreeEnumerator.Create(Tree: TStringTree);
-begin
-  FTree:=Tree;
-end;
+constructor TStringTreeEnumerator . Create ( Tree : TStringTree ):
+    FTree := Tree
 
-function TStringTreeEnumerator.MoveNext: boolean;
-begin
-  if FCurrent=nil then
-    FCurrent:=FTree.Tree.FindLowest
-  else
-    FCurrent:=FTree.Tree.FindSuccessor(FCurrent);
-  Result:=FCurrent<>nil;
-end;
+function TStringTreeEnumerator . MoveNext : boolean:
+    if FCurrent = nil then:
+        FCurrent := FTree . Tree . FindLowest
+    else:
+        FCurrent := FTree . Tree . FindSuccessor ( FCurrent )
+    Result := FCurrent <> nil
 
 { TStringTree }
 
-constructor TStringTree.Create;
-begin
-  Tree:=TMTAVLTree.Create(@CompareAnsiStringPtrs);
-end;
+constructor TStringTree . Create:
+    Tree := TMTAVLTree . Create ( @ CompareAnsiStringPtrs )
 
-destructor TStringTree.Destroy;
-begin
-  Clear;
-  FreeAndNil(Tree);
-  inherited Destroy;
-end;
+destructor TStringTree . Destroy:
+    Clear
+    FreeAndNil ( Tree )
+    inherited Destroy
 
-procedure TStringTree.Clear;
-var
-  Node: TAVLTreeNode;
-begin
-  Node:=Tree.FindLowest;
-  while Node<>nil do begin
-    AnsiString(Node.Data):='';
-    Node:=Tree.FindSuccessor(Node);
-  end;
-  Tree.Clear;
-end;
+procedure TStringTree . Clear:
+    var
+        Node : TAVLTreeNode
+    Node := Tree . FindLowest
+    while Node <> nil do:
+        AnsiString ( Node . Data ) := ''
+        Node := Tree . FindSuccessor ( Node )
+    Tree . Clear
 
-function TStringTree.FindNode(const s: string): TAVLTreeNode;
-begin
-  Result:=Tree.Find(Pointer(s));
-end;
+function TStringTree . FindNode ( const s : string ) : TAVLTreeNode:
+    Result := Tree . Find ( Pointer ( s ) )
 
-procedure TStringTree.ReplaceString(var s: string);
-var
-  Node: TAVLTreeNode;
-  h: String;
-begin
-  if GetStringRefCount(s)<=0 then exit;
-  Node:=FindNode(s);
-  if Node=nil then begin
-    // increase refcount
-    h:=s;
-    Tree.Add(Pointer(h));
-    Pointer(h):=nil; // keep refcount
-    //debugln(['TStringTree.ReplaceString new string: refcount=',GetStringRefCount(s)]);
-    //debugln(['TStringTree.ReplaceString NewString="',dbgstr(s),'"']);
-  end else begin
-    s:=AnsiString(Node.Data);
-    //debugln(['TStringTree.ReplaceString old string: refcount=',GetStringRefCount(s)]);
-    //debugln(['TStringTree.ReplaceString OldString="',dbgstr(s),'"']);
-  end;
-  //debugln(['TStringTree.ReplaceString ',GetStringRefCount(s),' ',Node<>nil]);
-end;
+procedure TStringTree . ReplaceString ( var s : string ):
+    var
+        Node : TAVLTreeNode
+        h : String
+    if GetStringRefCount ( s ) <= 0 then:
+        exit
+    Node := FindNode ( s )
+    if Node = nil then:
+        // increase refcount
+        h := s
+        Tree . Add ( Pointer ( h ) )
+        Pointer ( h ) := nil
+        // keep refcount
+        //debugln(['TStringTree.ReplaceString new string: refcount=',GetStringRefCount(s)]);
+        //debugln(['TStringTree.ReplaceString NewString="',dbgstr(s),'"']);
+    else:
+        s := AnsiString ( Node . Data )
+        //debugln(['TStringTree.ReplaceString old string: refcount=',GetStringRefCount(s)]);
+        //debugln(['TStringTree.ReplaceString OldString="',dbgstr(s),'"']);
+    //debugln(['TStringTree.ReplaceString ',GetStringRefCount(s),' ',Node<>nil]);
 
-function TStringTree.CalcMemSize: PtrUInt;
-var
-  Node: TAVLTreeNode;
-begin
-  Result:=PtrUInt(InstanceSize)
-    +PtrUInt(Tree.InstanceSize)
-    +PtrUInt(TAVLTreeNode.InstanceSize)*PtrUInt(Tree.Count);
-  Node:=Tree.FindLowest;
-  while Node<>nil do begin
-    inc(Result,MemSizeString(AnsiString(Node.Data)));
-    Node:=Tree.FindSuccessor(Node);
-  end;
-end;
+function TStringTree . CalcMemSize : PtrUInt:
+    var
+        Node : TAVLTreeNode
+    Result := PtrUInt ( InstanceSize ) + PtrUInt ( Tree . InstanceSize ) + PtrUInt ( TAVLTreeNode . InstanceSize ) * PtrUInt ( Tree . Count )
+    Node := Tree . FindLowest
+    while Node <> nil do:
+        inc ( Result , MemSizeString ( AnsiString ( Node . Data ) ) )
+        Node := Tree . FindSuccessor ( Node )
 
-function TStringTree.GetEnumerator: TStringTreeEnumerator;
-begin
-  Result:=TStringTreeEnumerator.Create(Self);
-end;
+function TStringTree . GetEnumerator : TStringTreeEnumerator:
+    Result := TStringTreeEnumerator . Create ( Self )
 
 { TComponentChildCollector }
 
-procedure TComponentChildCollector.AddChildComponent(Child: TComponent);
-var
-  OldRoot: TComponent;
-begin
-  //debugln(['TComponentChildCollector.AddChildComponent ',DbgSName(Child)]);
-  Children.Add(Child);
-  OldRoot := Root;
-  try
-    if csInline in Child.ComponentState then
-      FRoot := Child;
-    TCTComponentAccess(Child).GetChildren(@AddChildComponent,Root);
-  finally
-    FRoot := OldRoot;
-  end;
-end;
+procedure TComponentChildCollector . AddChildComponent ( Child : TComponent ):
+    var
+        OldRoot : TComponent
+    //debugln(['TComponentChildCollector.AddChildComponent ',DbgSName(Child)]);
+    Children . Add ( Child )
+    OldRoot := Root
+    try:
+        if csInline in Child . ComponentState then:
+            FRoot := Child
+        TCTComponentAccess ( Child ) . GetChildren ( @ AddChildComponent , Root )
+    finally:
+        FRoot := OldRoot
 
-constructor TComponentChildCollector.Create;
-begin
-  FChildren:=TFPList.Create;
-end;
+constructor TComponentChildCollector . Create:
+    FChildren := TFPList . Create
 
-destructor TComponentChildCollector.Destroy;
-begin
-  FreeAndNil(FChildren);
-  inherited Destroy;
-end;
+destructor TComponentChildCollector . Destroy:
+    FreeAndNil ( FChildren )
+    inherited Destroy
 
-function TComponentChildCollector.GetComponents(RootComponent: TComponent;
-  AddRoot: boolean): TFPList;
-begin
-  Children.Clear;
-  if AddRoot then
-    Children.Add(RootComponent);
-  FRoot:=RootComponent;
-  TCTComponentAccess(RootComponent).GetChildren(@AddChildComponent,FRoot);
-  Result:=Children;
-end;
+function TComponentChildCollector . GetComponents ( RootComponent : TComponent ; AddRoot : boolean ) : TFPList:
+    Children . Clear
+    if AddRoot then:
+        Children . Add ( RootComponent )
+    FRoot := RootComponent
+    TCTComponentAccess ( RootComponent ) . GetChildren ( @ AddChildComponent , FRoot )
+    Result := Children
 
 end.
-

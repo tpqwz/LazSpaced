@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit SQLDBLaz;
@@ -15,9 +15,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('registersqldb', @registersqldb.Register);
+ RegisterUnit('registersqldb', @registersqldb.Register);
 end;
 
 initialization
-  RegisterPackage('SQLDBLaz', @Register);
+ RegisterPackage('SQLDBLaz', @Register);
 end.

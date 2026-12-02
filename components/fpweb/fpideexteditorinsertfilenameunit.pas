@@ -27,84 +27,65 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit fpIDEExtEditorInsertFileNameUnit;
+unit fpIDEExtEditorInsertFileNameUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LazFileUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ButtonPanel;
+uses Classes , SysUtils , LazFileUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , ButtonPanel
 
 type
 
-  { TfpIDEExtEditorInsertFileNameForm }
+    { TfpIDEExtEditorInsertFileNameForm }
 
-  TfpIDEExtEditorInsertFileNameForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    CBFullPath: TCheckBox;
-    EFileName: TEdit;
-    LEFileName: TLabel;
-    LBFiles: TListBox;
-    procedure FormCreate(Sender: TObject);
-    procedure LBFilesDblClick(Sender: TObject);
-  private
-    procedure FillFilesList;
-  public
-    function SelectedFile:string;
-  end; 
+    TfpIDEExtEditorInsertFileNameForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        CBFullPath : TCheckBox
+        EFileName : TEdit
+        LEFileName : TLabel
+        LBFiles : TListBox
+        procedure FormCreate ( Sender : TObject )
+        procedure LBFilesDblClick ( Sender : TObject )
+        private
+        procedure FillFilesList
+        public
+        function SelectedFile : string
 
 var
-  fpIDEExtEditorInsertFileNameForm: TfpIDEExtEditorInsertFileNameForm;
+    fpIDEExtEditorInsertFileNameForm : TfpIDEExtEditorInsertFileNameForm
 
 implementation
-uses fpWebStrConsts, SrcEditorIntf, ProjectIntf, LazIDEIntf;
+uses fpWebStrConsts , SrcEditorIntf , ProjectIntf , LazIDEIntf
 
 {$R *.lfm}
 
 { TfpIDEExtEditorInsertFileNameForm }
 
-procedure TfpIDEExtEditorInsertFileNameForm.FormCreate(Sender: TObject);
-begin
-  FillFilesList;
-end;
+procedure TfpIDEExtEditorInsertFileNameForm . FormCreate ( Sender : TObject ):
+    FillFilesList
 
-procedure TfpIDEExtEditorInsertFileNameForm.LBFilesDblClick(Sender: TObject);
-begin
-  ModalResult:=mrOk;
-end;
+procedure TfpIDEExtEditorInsertFileNameForm . LBFilesDblClick ( Sender : TObject ):
+    ModalResult := mrOk
 
-procedure TfpIDEExtEditorInsertFileNameForm.FillFilesList;
-var
-  i:integer;
-  S:string;
-begin
-  LBFiles.Items.Clear;
-  if Assigned(LazarusIDE) and Assigned(LazarusIDE.ActiveProject) then
-  begin
-    for i:=0 to LazarusIDE.ActiveProject.FileCount - 1 do
-    begin
-      if LazarusIDE.ActiveProject.Files[i].IsPartOfProject then
-      begin
-        S:=LazarusIDE.ActiveProject.Files[i].Filename;
-        LBFiles.Items.Add(S);
-      end;
-    end;
-  end;
-end;
+procedure TfpIDEExtEditorInsertFileNameForm . FillFilesList:
+    var
+        i : integer
+        S : string
+    LBFiles . Items . Clear
+    if Assigned ( LazarusIDE ) and Assigned ( LazarusIDE . ActiveProject ) then:
+        for i := 0 to LazarusIDE . ActiveProject . FileCount - 1 do:
+            if LazarusIDE . ActiveProject . Files [ i ] . IsPartOfProject then:
+                S := LazarusIDE . ActiveProject . Files [ i ] . Filename
+                LBFiles . Items . Add ( S )
 
-function TfpIDEExtEditorInsertFileNameForm.SelectedFile: string;
-begin
-  if (LBFiles.Items.Count>0) and (LBFiles.ItemIndex>-1) and (LBFiles.ItemIndex < LBFiles.Items.Count) then
-  begin
-    Result:=LBFiles.Items[LBFiles.ItemIndex];
-    if not CBFullPath.Checked then
-      Result:=ExtractFileNameOnly(Result);
-  end
-  else
-    Result:='';
-end;
+function TfpIDEExtEditorInsertFileNameForm . SelectedFile : string:
+    if ( LBFiles . Items . Count > 0 ) and ( LBFiles . ItemIndex > - 1 ) and ( LBFiles . ItemIndex < LBFiles . Items . Count ) then:
+        Result := LBFiles . Items [ LBFiles . ItemIndex ]
+        if not CBFullPath . Checked then:
+            Result := ExtractFileNameOnly ( Result )
+    else:
+        Result := ''
 
 end.
-

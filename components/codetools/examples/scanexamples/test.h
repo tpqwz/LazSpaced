@@ -117,7 +117,6 @@ typedef struct {
         } value;
 } uuid_t;
 
-
 #define SDP_IS_UUID(x) ((x) == SDP_UUID16 || (x) == SDP_UUID32 || (x) ==SDP_UUID128)
 
 typedef struct struct1 struct2;
@@ -147,7 +146,6 @@ int func2(int=3); // function taking an int argument or no argument; returns an 
 unsigned short unsigned_short;
 unsigned long long unsigned_long_long;
 
-
 #define MACRO_CONCATENATION(a,b) a##b
 
 // const or not const
@@ -172,10 +170,8 @@ const struct AVOption *option;
 void av_log(void*, int level, const char *fmt, ...) __attribute__ ((__format__ (__printf__, 3, 4)));
 struct SwsContext; // SwsContext = record end;
 
-
 #ifdef __cplusplus
 }
 #endif
 
 #endif
-

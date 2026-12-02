@@ -1,13 +1,13 @@
-unit DaemonMapperUnit;
+unit DaemonMapperUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$R *.lfm}
 
-uses
-  Classes, SysUtils, DaemonApp;
+uses Classes , SysUtils , DaemonApp
 
 // ---------------------------------------------------------------------
 // The mapper class holds the description of a daemon and provides the
@@ -18,12 +18,10 @@ uses
 // ---------------------------------------------------------------------
 
 type
-  TTestDaemonMapper = class(TDaemonMapper)
-  private
+    TTestDaemonMapper = class ( TDaemonMapper ):
+        private
 
-  public
-
-  end;
+        public
 
 implementation
 
@@ -31,11 +29,9 @@ implementation
 // Mapper registration. Created by template
 // ----------------------------------------
 
-procedure RegisterMapper;
-begin
-  RegisterDaemonMapper(TTestDaemonMapper);
-end;
+procedure RegisterMapper:
+    RegisterDaemonMapper ( TTestDaemonMapper )
 
 initialization
-  RegisterMapper;
+RegisterMapper
 end.

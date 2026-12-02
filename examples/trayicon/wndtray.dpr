@@ -14,26 +14,19 @@
 
  Author: Felipe Monteiro de Carvalho
 }
-program wndtray;
+program wndtray:
 
-{$ifdef fpc}
-  {$mode objfpc}{$H+}
-{$endif}
+    {$ifdef fpc}
+    {$mode objfpc}
+    {$H+}
+    {$endif}
 
-uses
-{$ifdef fpc}
-  Interfaces,
-{$endif}
-  Forms,
-  frmtest in 'frmtest.pas';
+    uses {$ifdef fpc} Interfaces , {$endif} Forms , frmtest in 'frmtest.pas'
 
-{ add your units here }
+    { add your units here }
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TfrmTrayTest, frmTrayTest);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TfrmTrayTest , frmTrayTest )
+    Application . Run

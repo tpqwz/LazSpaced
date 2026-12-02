@@ -7,147 +7,114 @@
   for details about the license.
  *****************************************************************************
 }
-unit JSONPropStorage;
+unit JSONPropStorage
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, JSONConf, LazUTF8;
+uses Classes , SysUtils , Forms , JSONConf , LazUTF8
 
 type
-{ TCustomJSONPropStorage }
-  TCustomJSONPropStorage = class(TFormPropertyStorage)
-  private
-    FCount : Integer;
-    FJSONFileName: string;
-    FRootObjectPath: String;
-    FJSONConf: TJSONConfig;
-    FFormatted: Boolean;
-  protected
-    function GetJSONFileName: String; virtual;
-    function RootSection: String; override;
-    function GetFormatted: Boolean;
-    procedure SetFormatted(Value: Boolean);
-    function FixPath(const APath: String): String; virtual;
+    { TCustomJSONPropStorage }
+    TCustomJSONPropStorage = class ( TFormPropertyStorage ):
+        private
+        FCount : Integer
+        FJSONFileName : string
+        FRootObjectPath : String
+        FJSONConf : TJSONConfig
+        FFormatted : Boolean
+        protected
+        function GetJSONFileName : String; virtual;
+        function RootSection : String; override;
+        function GetFormatted : Boolean
+        procedure SetFormatted ( Value : Boolean )
+        function FixPath ( const APath : String ) : String; virtual;
+        property JSONConf : TJSONConfig read FJSONConf
+        public
+        procedure StorageNeeded ( ReadOnly : Boolean ); override;
+        procedure FreeStorage; override;
+        function DoReadString ( const Section , Ident , Default : String ) : String; override;
+        procedure DoWriteString ( const Section , Ident , Value : String ); override;
+        procedure DoEraseSections ( const ARootObjectPath : String ); override;
+        public
+        property JSONFileName : String read FJSONFileName write FJSONFileName
+        property RootObjectPath : String read FRootObjectPath write FRootObjectPath
+        property Formatted : Boolean read GetFormatted write SetFormatted
 
-    property JSONConf: TJSONConfig read FJSONConf;
-  public
-    procedure StorageNeeded(ReadOnly: Boolean); override;
-    procedure FreeStorage; override;
-    function  DoReadString(const Section, Ident, Default: String): String; override;
-    procedure DoWriteString(const Section, Ident, Value: String); override;
-    procedure DoEraseSections(const ARootObjectPath : String); override;
-  public
-    property JSONFileName: String read FJSONFileName write FJSONFileName;
-    property RootObjectPath: String read FRootObjectPath write FRootObjectPath;
-    property Formatted: Boolean read GetFormatted write SetFormatted;
-  end;
+    { TJSONPropStorage }
+    TJSONPropStorage = class ( TCustomJSONPropStorage ):
+        published
+        property StoredValues
+        property JSONFileName
+        property Formatted
+        property Active
+        property OnSavingProperties
+        property OnSaveProperties
+        property OnRestoringProperties
+        property OnRestoreProperties
 
-{ TJSONPropStorage }
-  TJSONPropStorage = class(TCustomJSONPropStorage)
-  published
-    property StoredValues;
-    property JSONFileName;
-    property Formatted;
-    property Active;
-    property OnSavingProperties;
-    property OnSaveProperties;
-    property OnRestoringProperties;
-    property OnRestoreProperties;
-  end;
-
-procedure Register;
+procedure Register
 
 implementation
 
-procedure Register;
-begin
-  RegisterComponents('Misc',[TJSONPropStorage]);
-end;
+procedure Register:
+    RegisterComponents ( 'Misc' , [ TJSONPropStorage ] )
 
 { TCustomJSONPropStorage }
 
-function TCustomJSONPropStorage.GetJSONFileName: String;
-begin
-  If (FJSONFileName<>'') then
-    Result:=FJSONFileName
-  else if csDesigning in ComponentState then
-    raise Exception.Create('TCustomJSONPropStorage.GetJSONFileName: missing Filename')
-  else
-{$ifdef unix}
-    Result:=IncludeTrailingPathDelimiter(GetEnvironmentVariableUTF8('HOME'))
-            +'.'+ExtractFileName(Application.ExeName);
+function TCustomJSONPropStorage . GetJSONFileName : String:
+    If ( FJSONFileName <> '' ) then:
+        Result := FJSONFileName
+    else if csDesigning in ComponentState then:
+        raise Exception . Create ( 'TCustomJSONPropStorage.GetJSONFileName: missing Filename' )
+    else:
+        {$ifdef unix}
+        Result := IncludeTrailingPathDelimiter ( GetEnvironmentVariableUTF8 ( 'HOME' ) ) + '.' + ExtractFileName ( Application . ExeName )
 
-{$else}
-    Result:=ChangeFileExt(Application.ExeName,'.json');
-{$endif}
-end;
+        {$else}
+        Result := ChangeFileExt ( Application . ExeName , '.json' )
+        {$endif}
 
-function TCustomJSONPropStorage.RootSection: String;
-begin
-  if (FRootObjectPath<>'') then
-    Result := FRootObjectPath
-  else
-    Result := inherited RootSection;
-  Result := FixPath(Result);
-end;
+function TCustomJSONPropStorage . RootSection : String:
+    if ( FRootObjectPath <> '' ) then:
+        Result := FRootObjectPath
+    else:
+        Result := inherited RootSection
+    Result := FixPath ( Result )
 
-function TCustomJSONPropStorage.GetFormatted: Boolean;
-begin
-  Result := FFormatted;
-end;
+function TCustomJSONPropStorage . GetFormatted : Boolean:
+    Result := FFormatted
 
-procedure TCustomJSONPropStorage.SetFormatted(Value: Boolean);
-begin
-  FFormatted := Value;
-  if (FJSONConf<>nil) then
-    FJSONConf.Formatted := Value;
-end;
+procedure TCustomJSONPropStorage . SetFormatted ( Value : Boolean ):
+    FFormatted := Value
+    if ( FJSONConf <> nil ) then:
+        FJSONConf . Formatted := Value
 
-function TCustomJSONPropStorage.FixPath(const APath: String): String;
-begin
-  Result:=StringReplace(APath,'.','/',[rfReplaceAll]);
-end;
+function TCustomJSONPropStorage . FixPath ( const APath : String ) : String:
+    Result := StringReplace ( APath , '.' , '/' , [ rfReplaceAll ] )
 
-procedure TCustomJSONPropStorage.StorageNeeded(ReadOnly: Boolean);
-begin
-  if (FJSONConf=nil) and not (csDesigning in ComponentState) then
-  begin
-    FJSONConf := TJSONConfig.Create(nil);
-    FJSONConf.Formatted := FFormatted;
-    FJSONConf.Filename := GetJSONFileName;
-  end;
-  Inc(FCount);
-end;
+procedure TCustomJSONPropStorage . StorageNeeded ( ReadOnly : Boolean ):
+    if ( FJSONConf = nil ) and not ( csDesigning in ComponentState ) then:
+        FJSONConf := TJSONConfig . Create ( nil )
+        FJSONConf . Formatted := FFormatted
+        FJSONConf . Filename := GetJSONFileName
+    Inc ( FCount )
 
-procedure TCustomJSONPropStorage.FreeStorage;
-begin
-  Dec(FCount);
-  if (FCount<=0) then
-  begin
-    FCount:=0;
-    FreeAndNil(FJSONConf);
-  end;
-end;
+procedure TCustomJSONPropStorage . FreeStorage:
+    Dec ( FCount )
+    if ( FCount <= 0 ) then:
+        FCount := 0
+        FreeAndNil ( FJSONConf )
 
-function TCustomJSONPropStorage.DoReadString(const Section, Ident,
-  Default: String): String;
-begin
-  Result := UTF16ToUTF8(FJSONConf.GetValue(UTF8ToUTF16(FixPath(Section)+'/'+FixPath(Ident)),
-                                           UTF8ToUTF16(Default)));
-end;
+function TCustomJSONPropStorage . DoReadString ( const Section , Ident , Default : String ) : String:
+    Result := UTF16ToUTF8 ( FJSONConf . GetValue ( UTF8ToUTF16 ( FixPath ( Section ) + '/' + FixPath ( Ident ) ) , UTF8ToUTF16 ( Default ) ) )
 
-procedure TCustomJSONPropStorage.DoWriteString(const Section, Ident,
-  Value: String);
-begin
-  FJSONConf.SetValue(UTF8ToUTF16(FixPath(Section)+'/'+FixPath(Ident)), UTF8ToUTF16(Value));
-end;
+procedure TCustomJSONPropStorage . DoWriteString ( const Section , Ident , Value : String ):
+    FJSONConf . SetValue ( UTF8ToUTF16 ( FixPath ( Section ) + '/' + FixPath ( Ident ) ) , UTF8ToUTF16 ( Value ) )
 
-procedure TCustomJSONPropStorage.DoEraseSections(const ARootObjectPath: String);
-begin
-  FJSONConf.DeletePath(UTF8ToUTF16(FixPath(ARootObjectPath)));
-end;
+procedure TCustomJSONPropStorage . DoEraseSections ( const ARootObjectPath : String ):
+    FJSONConf . DeletePath ( UTF8ToUTF16 ( FixPath ( ARootObjectPath ) ) )
 
 end.

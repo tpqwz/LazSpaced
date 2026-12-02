@@ -27,1168 +27,855 @@
 // 15.11.2005-Milano: Unit port establishment
 //
 { agg_array.pas }
-unit
- agg_array ;
+unit agg_array
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ;
+uses agg_basics
 
 { TYPES DEFINITION }
 type
- func_less  = function(e1 ,e2 : pointer ) : boolean;
- func_equal = function(e1 ,e2 : pointer ) : boolean;
+    func_less = function ( e1 , e2 : pointer ) : boolean
+    func_equal = function ( e1 , e2 : pointer ) : boolean
 
- array_base_ptr = ^array_base;
- array_base = object
-   function  size : unsigned; virtual; abstract;
-   function  entry : unsigned; virtual; abstract;
-   function  array_operator(i : unsigned ) : pointer; virtual; abstract;
+    array_base_ptr = ^ array_base
+    array_base = object:
+        function size : unsigned; virtual; abstract;
+        function entry : unsigned; virtual; abstract;
+        function array_operator ( i : unsigned ) : pointer; virtual; abstract;
+        function at ( i : unsigned ) : pointer; virtual;
 
-   function  at(i : unsigned ) : pointer; virtual;
+    //----------------------------------------------------------range_adaptor
+    range_adaptor = object ( array_base ):
+        private
+        m_array : array_base_ptr
+        m_start , m_size : unsigned
 
-  end;
+        public
+        constructor Construct ( array_ : array_base_ptr ; start , size_ : unsigned )
 
-//----------------------------------------------------------range_adaptor
- range_adaptor = object(array_base )
-  private
-   m_array : array_base_ptr;
-   m_start ,
-   m_size  : unsigned;
+        function size : unsigned; virtual;
+        function entry : unsigned; virtual;
+        function array_operator ( i : unsigned ) : pointer; virtual;
 
-  public
-   constructor Construct(array_ : array_base_ptr; start ,size_ : unsigned );
+    //-------------------------------------------------------pod_array_adaptor
+    pod_array_adaptor_ptr = ^ pod_array_adaptor
+    pod_array_adaptor = object ( array_base ):
+        m_array : pointer
+        m_size , m_entry : unsigned
 
-   function  size : unsigned; virtual;
-   function  entry : unsigned; virtual;
-   function  array_operator(i : unsigned ) : pointer; virtual;
+        constructor Construct ( array_ : pointer ; size_ , entry_ : unsigned )
 
-  end;
+        function size : unsigned; virtual;
+        function entry : unsigned; virtual;
+        function array_operator ( i : unsigned ) : pointer; virtual;
+        function at ( i : unsigned ) : pointer; virtual;
 
-//-------------------------------------------------------pod_array_adaptor
- pod_array_adaptor_ptr = ^pod_array_adaptor;
- pod_array_adaptor = object(array_base )
-   m_array : pointer;
-   m_size  ,
-   m_entry : unsigned;
+    //---------------------------------------------------------pod_auto_array
+    pod_auto_array_ptr = ^ pod_auto_array
+    pod_auto_array = object ( array_base ):
+        m_size , m_entry_sz : unsigned
 
-   constructor Construct(array_ : pointer; size_ ,entry_ : unsigned );
+        m_array : pointer
 
-   function  size : unsigned; virtual;
-   function  entry : unsigned; virtual;
-   function  array_operator(i : unsigned ) : pointer; virtual;
-   
-   function  at(i : unsigned ) : pointer; virtual;
+        constructor Construct ( size_ , entry_sz : unsigned )
+        destructor Destruct
 
-  end;
+        function size : unsigned; virtual;
+        function entry : unsigned; virtual;
+        function array_operator ( i : unsigned ) : pointer; virtual;
 
-//---------------------------------------------------------pod_auto_array
- pod_auto_array_ptr = ^pod_auto_array;
- pod_auto_array = object(array_base )
-   m_size     ,
-   m_entry_sz : unsigned;
+    //---------------------------------------------------------------pod_array
+    // A simple class template to store Plain Old Data, a vector
+    // of a fixed size. The data is continous in memory
+    //------------------------------------------------------------------------
+    pod_array = object ( array_base ):
+        m_entry_sz , m_size , m_capacity : unsigned
 
-   m_array : pointer;
+        m_array : pointer
 
-   constructor Construct(size_ ,entry_sz : unsigned );
-   destructor  Destruct;
+        constructor Construct ( entry_sz : unsigned ); overload;
+        constructor Construct ( entry_sz , size_ : unsigned ); overload;
+        constructor Create ( entry_sz , size_ : unsigned )
+        destructor Destruct
 
-   function  size : unsigned; virtual;
-   function  entry : unsigned; virtual;
-   function  array_operator(i : unsigned ) : pointer; virtual;
+        procedure allocate ( size_ : unsigned ; extra_tail : unsigned = 0 )
+        procedure resize ( new_size : unsigned )
+        procedure capacity ( cap , extra_tail : unsigned )
 
-  end;
+        procedure zero
+        procedure add ( v : pointer )
+        function data : pointer
 
-//---------------------------------------------------------------pod_array
-// A simple class template to store Plain Old Data, a vector
-// of a fixed size. The data is continous in memory
-//------------------------------------------------------------------------
- pod_array = object(array_base )
-   m_entry_sz ,
-   m_size     ,
-   m_capacity : unsigned;
+        function size : unsigned; virtual;
+        function entry : unsigned; virtual;
+        function array_operator ( i : unsigned ) : pointer; virtual;
 
-   m_array : pointer;
+    pod_vector = pod_array
 
-   constructor Construct(entry_sz : unsigned ); overload;
-   constructor Construct(entry_sz ,size_ : unsigned ); overload;
-   constructor Create   (entry_sz ,size_ : unsigned );
-   destructor  Destruct;
+    //---------------------------------------------------------------pod_deque
+    // A simple class template to store Plain Old Data, similar to std::deque
+    // It doesn't reallocate memory but instead, uses blocks of data of size
+    // of (1 << S), that is, power of two. The data is NOT contiguous in memory,
+    // so the only valid access method is operator [] or curr(), prev(), next()
+    //
+    // There reallocs occur only when the pool of pointers to blocks needs
+    // to be extended (it happens very rarely). You can control the value
+    // of increment to reallocate the pointer buffer. See the second constructor.
+    // By default, the incremeent value equals (1 << S), i.e., the block size.
+    //------------------------------------------------------------------------
+    pod_deque_ptr = ^ pod_deque
+    pod_deque = object ( array_base ):
+        block_shift , block_size , block_mask : unsigned
 
-   procedure allocate(size_ : unsigned; extra_tail : unsigned = 0 );
-   procedure resize  (new_size : unsigned );
-   procedure capacity(cap ,extra_tail : unsigned );
+        m_size , m_num_blocks , m_max_blocks , m_block_ptr_inc : unsigned
 
-   procedure zero;
-   procedure add(v : pointer );
-   function  data : pointer;
+        m_blocks : pointer
 
-   function  size : unsigned; virtual;
-   function  entry : unsigned; virtual;
-   function  array_operator(i : unsigned ) : pointer; virtual;
+        m_entry_sz : unsigned
 
-  end;
+        constructor Construct ( entry_sz : unsigned ; s_ : unsigned = 6 ); overload;
+        constructor Construct ( block_ptr_inc , entry_sz : unsigned ; s_ : unsigned ); overload;
+        destructor Destruct
 
- pod_vector = pod_array;
+        procedure remove_all
+        procedure remove_last
 
-//---------------------------------------------------------------pod_deque
-// A simple class template to store Plain Old Data, similar to std::deque
-// It doesn't reallocate memory but instead, uses blocks of data of size
-// of (1 << S), that is, power of two. The data is NOT contiguous in memory,
-// so the only valid access method is operator [] or curr(), prev(), next()
-//
-// There reallocs occur only when the pool of pointers to blocks needs
-// to be extended (it happens very rarely). You can control the value
-// of increment to reallocate the pointer buffer. See the second constructor.
-// By default, the incremeent value equals (1 << S), i.e., the block size.
-//------------------------------------------------------------------------
- pod_deque_ptr = ^pod_deque;
- pod_deque = object(array_base )
-   block_shift ,
-   block_size  ,
-   block_mask  : unsigned;
+        procedure add ( val : pointer )
+        procedure modify_last ( val : pointer )
 
-   m_size          ,
-   m_num_blocks    ,
-   m_max_blocks    ,
-   m_block_ptr_inc : unsigned;
+        procedure cut_at ( size_ : unsigned )
 
-   m_blocks : pointer;
+        function size : unsigned; virtual;
+        function entry : unsigned; virtual;
+        function array_operator ( i : unsigned ) : pointer; virtual;
+        procedure assign_operator ( v : pod_deque_ptr )
 
-   m_entry_sz : unsigned;
+        function curr ( idx : unsigned ) : pointer
+        function prev ( idx : unsigned ) : pointer
+        function next ( idx : unsigned ) : pointer
+        function last : pointer
 
-   constructor Construct(entry_sz : unsigned; s_ : unsigned = 6 ); overload;
-   constructor Construct(block_ptr_inc ,entry_sz : unsigned; s_ : unsigned ); overload;
-   destructor  Destruct;
+        function allocate_continuous_block ( num_elements : unsigned ) : int
+        procedure allocate_block ( nb : unsigned )
 
-   procedure remove_all;
-   procedure remove_last;
+        function data_ptr : pointer
 
-   procedure add        (val : pointer );
-   procedure modify_last(val : pointer );
+    pod_bvector_ptr = ^ pod_bvector
+    pod_bvector = pod_deque
 
-   procedure cut_at(size_ : unsigned );
+    //-----------------------------------------------------------pod_allocator
+    // Allocator for arbitrary POD data. Most usable in different cache
+    // systems for efficient memory allocations.
+    // Memory is allocated with blocks of fixed size ("block_size" in
+    // the constructor). If required size exceeds the block size the allocator
+    // creates a new block of the required size. However, the most efficient
+    // use is when the average reqired size is much less than the block size.
+    //------------------------------------------------------------------------
+    pod_alloc_ptr = ^ pod_alloc
+    pod_alloc = record:
+        ptr : int8u_ptr
+        sz : unsigned
 
-   function  size : unsigned; virtual;
-   function  entry : unsigned; virtual;
+    pod_allocator = object:
+        m_block_size , m_block_ptr_inc , m_num_blocks , m_max_blocks : unsigned
 
-   function  array_operator (i : unsigned ) : pointer; virtual;
-   procedure assign_operator(v : pod_deque_ptr );
+        m_blocks : pod_alloc_ptr
+        m_buf_ptr : int8u_ptr
 
-   function  curr(idx : unsigned ) : pointer;
-   function  prev(idx : unsigned ) : pointer;
-   function  next(idx : unsigned ) : pointer;
-   function  last : pointer;
+        m_rest : unsigned
 
-   function  allocate_continuous_block(num_elements : unsigned ) : int;
-   procedure allocate_block           (nb : unsigned );
+        constructor Construct ( block_size : unsigned ; block_ptr_inc : unsigned = 256 - 8 )
+        destructor Destruct
 
-   function  data_ptr : pointer;
+        procedure remove_all
 
-  end;
+        function allocate ( size : unsigned ; alignment : unsigned = 1 ) : int8u_ptr
 
- pod_bvector_ptr = ^pod_bvector; 
- pod_bvector = pod_deque; 
+        procedure allocate_block ( size : unsigned )
 
-//-----------------------------------------------------------pod_allocator
-// Allocator for arbitrary POD data. Most usable in different cache
-// systems for efficient memory allocations.
-// Memory is allocated with blocks of fixed size ("block_size" in
-// the constructor). If required size exceeds the block size the allocator
-// creates a new block of the required size. However, the most efficient
-// use is when the average reqired size is much less than the block size.
-//------------------------------------------------------------------------
- pod_alloc_ptr = ^pod_alloc;
- pod_alloc = record
-   ptr : int8u_ptr;
-   sz  : unsigned;
+    { GLOBAL VARIABLES & CONSTANTS }
+    { GLOBAL PROCEDURES }
+procedure quick_sort ( arr : array_base_ptr ; less : func_less )
+function remove_duplicates ( arr : array_base_ptr ; equal : func_equal ) : unsigned
 
-  end;
+function int_less ( a , b : pointer ) : boolean
+function int_greater ( a , b : pointer ) : boolean
 
- pod_allocator = object
-   m_block_size    ,
-   m_block_ptr_inc ,
-   m_num_blocks    ,
-   m_max_blocks    : unsigned;
+function unsigned_less ( a , b : pointer ) : boolean
+function unsigned_greater ( a , b : pointer ) : boolean
 
-   m_blocks  : pod_alloc_ptr;
-   m_buf_ptr : int8u_ptr;
-
-   m_rest : unsigned;
-
-   constructor Construct(block_size : unsigned; block_ptr_inc : unsigned = 256 - 8 );
-   destructor  Destruct;
-
-   procedure remove_all;
-
-   function  allocate(size : unsigned; alignment : unsigned = 1 ) : int8u_ptr;
-
-   procedure allocate_block(size : unsigned );
-
-  end;
-
-{ GLOBAL VARIABLES & CONSTANTS }
-{ GLOBAL PROCEDURES }
- procedure quick_sort       (arr : array_base_ptr; less : func_less );
- function  remove_duplicates(arr : array_base_ptr; equal : func_equal ) : unsigned;
-
- function  int_less   (a ,b : pointer ) : boolean;
- function  int_greater(a ,b : pointer ) : boolean;
-
- function  unsigned_less   (a ,b : pointer ) : boolean;
- function  unsigned_greater(a ,b : pointer ) : boolean;
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { QUICK_SORT }
-procedure quick_sort;
-const
- quick_sort_threshold = 9;
+procedure quick_sort:
+    const
+        quick_sort_threshold = 9
 
-type
- int80_ptr = ^int80;
- int80 = array[0..79 ] of int;
+    type
+        int80_ptr = ^ int80
+        int80 = array [ 0 .. 79 ] of int
 
-var
- temp ,e1 ,e2 : pointer;
+    var
+        temp , e1 , e2 : pointer
 
- swap : unsigned;
+        swap : unsigned
 
- stack : int80;
+        stack : int80
 
- top : int80_ptr;
+        top : int80_ptr
 
- limit ,base ,len ,i ,j ,pivot : int;
+        limit , base , len , i , j , pivot : int
 
-begin
- if arr.size < 2 then
-  exit;
+    if arr . size < 2 then:
+        exit
 
- agg_getmem(temp ,arr.entry );
+    agg_getmem ( temp , arr . entry )
 
- swap :=arr.entry;
- top  :=@stack;
- limit:=arr.size;
- base :=0;
+    swap := arr . entry
+    top := @ stack
+    limit := arr . size
+    base := 0
 
- repeat
-  len:=limit - base;
+    repeat:
+        len := limit - base
 
-  if len > quick_sort_threshold then
-   begin
-   // we use base + len/2 as the pivot
-    pivot:=base + len div 2;
+        if len > quick_sort_threshold then:
+            // we use base + len/2 as the pivot
+            pivot := base + len div 2
 
-   // swap_elements(arr[base], arr[pivot]);
-    move(arr.at(base )^ ,temp^ ,swap );
-    move(arr.at(pivot )^ ,arr.at(base )^ ,swap );
-    move(temp^ ,arr.at(pivot )^ ,swap );
+            // swap_elements(arr[base], arr[pivot]);
+            move ( arr . at ( base ) ^ , temp ^ , swap )
+            move ( arr . at ( pivot ) ^ , arr . at ( base ) ^ , swap )
+            move ( temp ^ , arr . at ( pivot ) ^ , swap )
 
-    i:=base + 1;
-    j:=limit - 1;
+            i := base + 1
+            j := limit - 1
 
-   // now ensure that *i <= *base <= *j
-    e1:=arr.at(j );
-    e2:=arr.at(i );
+            // now ensure that *i <= *base <= *j
+            e1 := arr . at ( j )
+            e2 := arr . at ( i )
 
-    if less(e1 ,e2 ) then
-     begin
-     // swap_elements(*e1, *e2);
-      move(e1^ ,temp^ ,swap );
-      move(e2^ ,e1^ ,swap );
-      move(temp^ ,e2^ ,swap );
+            if less ( e1 , e2 ) then:
+                // swap_elements(*e1, *e2);
+                move ( e1 ^ , temp ^ , swap )
+                move ( e2 ^ , e1 ^ , swap )
+                move ( temp ^ , e2 ^ , swap )
 
-     end;
+            e1 := arr . at ( base )
+            e2 := arr . at ( i )
 
-    e1:=arr.at(base );
-    e2:=arr.at(i );
+            if less ( e1 , e2 ) then:
+                // swap_elements(*e1, *e2);
+                move ( e1 ^ , temp ^ , swap )
+                move ( e2 ^ , e1 ^ , swap )
+                move ( temp ^ , e2 ^ , swap )
 
-    if less(e1 ,e2 ) then
-     begin
-     // swap_elements(*e1, *e2);
-      move(e1^ ,temp^ ,swap );
-      move(e2^ ,e1^ ,swap );
-      move(temp^ ,e2^ ,swap );
+            e1 := arr . at ( j )
+            e2 := arr . at ( base )
 
-     end;
+            if less ( e1 , e2 ) then:
+                // swap_elements(*e1, *e2);
+                move ( e1 ^ , temp ^ , swap )
+                move ( e2 ^ , e1 ^ , swap )
+                move ( temp ^ , e2 ^ , swap )
 
-    e1:=arr.at(j );
-    e2:=arr.at(base );
+            repeat:
+                repeat:
+                    inc ( i )
+                until not less ( arr . at ( i ) , arr . at ( base ) )
 
-    if less(e1 ,e2 ) then
-     begin
-     // swap_elements(*e1, *e2);
-      move(e1^ ,temp^ ,swap );
-      move(e2^ ,e1^ ,swap );
-      move(temp^ ,e2^ ,swap );
+                repeat:
+                    dec ( j )
 
-     end;
+                until not less ( arr . at ( base ) , arr . at ( j ) )
 
-    repeat
-     repeat
-      inc(i )
+                if i > j then:
+                    break
 
-     until not less(arr.at(i ) ,arr.at(base ) );
+                // swap_elements(arr[i], arr[j]);
+                move ( arr . at ( i ) ^ , temp ^ , swap )
+                move ( arr . at ( j ) ^ , arr . at ( i ) ^ , swap )
+                move ( temp ^ , arr . at ( j ) ^ , swap )
 
-     repeat
-      dec(j );
+            until false
 
-     until not less(arr.at(base ) ,arr.at(j ) );
+            // swap_elements(arr[base], arr[j]);
+            move ( arr . at ( base ) ^ , temp ^ , swap )
+            move ( arr . at ( j ) ^ , arr . at ( base ) ^ , swap )
+            move ( temp ^ , arr . at ( j ) ^ , swap )
 
-     if i > j then
-      break;
+            // now, push the largest sub-array
+            if j - base > limit - i then:
+                top ^ [ 0 ] := base
+                top ^ [ 1 ] := j
+                base := i
 
-    // swap_elements(arr[i], arr[j]);
-     move(arr.at(i )^ ,temp^ ,swap );
-     move(arr.at(j )^ ,arr.at(i )^ ,swap );
-     move(temp^ ,arr.at(j )^ ,swap );
+            else:
+                top ^ [ 0 ] := i
+                top ^ [ 1 ] := limit
+                limit := j
 
-    until false;
+            inc ( ptrcomp ( top ) , 2 * sizeof ( int ) )
 
-   // swap_elements(arr[base], arr[j]);
-    move(arr.at(base )^ ,temp^ ,swap );
-    move(arr.at(j )^ ,arr.at(base )^ ,swap );
-    move(temp^ ,arr.at(j )^ ,swap );
+        else:
+            // the sub-array is small, perform insertion sort
+            j := base
+            i := j + 1
 
-   // now, push the largest sub-array
-    if j - base > limit - i then
-     begin
-      top^[0 ]:=base;
-      top^[1 ]:=j;
-      base    :=i;
-      
-     end
-    else
-     begin
-      top^[0 ]:=i;
-      top^[1 ]:=limit;
-      limit   :=j;
+            while i < limit do:
+                e1 := arr . at ( j + 1 )
+                e2 := arr . at ( j )
 
-     end;
+                while less ( e1 , e2 ) do:
+                    // swap_elements(*e1, *e2);
+                    move ( e1 ^ , temp ^ , swap )
+                    move ( e2 ^ , e1 ^ , swap )
+                    move ( temp ^ , e2 ^ , swap )
 
-    inc(ptrcomp(top ) ,2 * sizeof(int ) );
+                    if j = base then:
+                        break
 
-   end
-  else
-   begin
-   // the sub-array is small, perform insertion sort
-    j:=base;
-    i:=j + 1;
+                    dec ( j )
 
-    while i < limit do
-     begin
-      e1:=arr.at(j + 1 );
-      e2:=arr.at(j );
+                    e1 := arr . at ( j + 1 )
+                    e2 := arr . at ( j )
 
-      while less(e1 ,e2 ) do
-       begin
-       // swap_elements(*e1, *e2);
-        move(e1^ ,temp^ ,swap );
-        move(e2^ ,e1^ ,swap );
-        move(temp^ ,e2^ ,swap );
+                j := i
 
-        if j = base then
-         break;
+                inc ( i )
 
-        dec(j );
+            if ptrcomp ( top ) > ptrcomp ( @ stack ) then:
+                dec ( ptrcomp ( top ) , 2 * sizeof ( int ) )
 
-        e1:=arr.at(j + 1 );
-        e2:=arr.at(j );
+                base := top ^ [ 0 ]
+                limit := top ^ [ 1 ]
 
-       end;
+            else:
+                break
 
-      j:=i;
+    until false
 
-      inc(i );
-
-     end;
-
-    if ptrcomp(top ) > ptrcomp(@stack ) then
-     begin
-      dec(ptrcomp(top ) ,2 * sizeof(int ) );
-
-      base :=top^[0 ];
-      limit:=top^[1 ];
-
-     end
-    else
-     break;
-
-   end;
-
- until false;
-
- agg_freemem(temp ,arr.entry );
-
-end;
+    agg_freemem ( temp , arr . entry )
 
 { REMOVE_DUPLICATES }
 // Remove duplicates from a sorted array. It doesn't cut the
 // tail of the array, it just returns the number of remaining elements.
-function remove_duplicates(arr : array_base_ptr; equal : func_equal ) : unsigned;
-var
- i ,j : unsigned;
+function remove_duplicates ( arr : array_base_ptr ; equal : func_equal ) : unsigned:
+    var
+        i , j : unsigned
 
- e : pointer;
+        e : pointer
 
-begin
- if arr.size < 2 then
-  begin
-   result:=arr.size;
+    if arr . size < 2 then:
+        result := arr . size
 
-   exit;
+        exit
 
-  end;
+    i := 1
+    j := 1
 
- i:=1;
- j:=1;
+    while i < arr . size do:
+        e := arr . array_operator ( i )
 
- while i < arr.size do
-  begin
-   e:=arr.array_operator(i );
+        if not equal ( e , arr . array_operator ( i - 1 ) ) then:
+            move ( e ^ , arr . array_operator ( j ) ^ , arr . entry )
+            inc ( j )
 
-   if not equal(e ,arr.array_operator(i - 1 ) ) then
-    begin
-     move(e^ ,arr.array_operator(j )^ ,arr.entry );
-     inc (j );
+        inc ( i )
 
-    end;
-
-   inc(i );
-
-  end;
-
- result:=j;
-
-end;
+    result := j
 
 { INT_LESS }
-function int_less(a ,b : pointer ) : boolean;
-begin
- result:=int_ptr(a )^ < int_ptr(b )^;
-
-end;
+function int_less ( a , b : pointer ) : boolean:
+    result := int_ptr ( a ) ^ < int_ptr ( b ) ^
 
 { INT_GREATER }
-function int_greater(a ,b : pointer ) : boolean;
-begin
- result:=int_ptr(a )^ > int_ptr(b )^;
-
-end;
+function int_greater ( a , b : pointer ) : boolean:
+    result := int_ptr ( a ) ^ > int_ptr ( b ) ^
 
 { UNSIGNED_LESS }
-function unsigned_less(a ,b : pointer ) : boolean;
-begin
- result:=unsigned_ptr(a )^ < unsigned_ptr(b )^;
-
-end;
+function unsigned_less ( a , b : pointer ) : boolean:
+    result := unsigned_ptr ( a ) ^ < unsigned_ptr ( b ) ^
 
 { UNSIGNED_GREATER }
-function unsigned_greater(a ,b : pointer ) : boolean;
-begin
- result:=unsigned_ptr(a )^ > unsigned_ptr(b )^;
-
-end;
+function unsigned_greater ( a , b : pointer ) : boolean:
+    result := unsigned_ptr ( a ) ^ > unsigned_ptr ( b ) ^
 
 { UNIT IMPLEMENTATION }
 { AT }
-function array_base.at;
-begin
- at:=array_operator(i );
-
-end;
+function array_base . at:
+    at := array_operator ( i )
 
 { CONSTRUCT }
-constructor range_adaptor.Construct(array_ : array_base_ptr; start ,size_ : unsigned );
-begin
- m_array:=array_;
- m_start:=start;
- m_size :=size_;
-
-end;
+constructor range_adaptor . Construct ( array_ : array_base_ptr ; start , size_ : unsigned ):
+    m_array := array_
+    m_start := start
+    m_size := size_
 
 { SIZE }
-function range_adaptor.size : unsigned;
-begin
- result:=m_size;
-
-end;
+function range_adaptor . size : unsigned:
+    result := m_size
 
 { ENTRY }
-function range_adaptor.entry : unsigned;
-begin
- result:=m_array.entry;
-
-end;
+function range_adaptor . entry : unsigned:
+    result := m_array . entry
 
 { ARRAY_OPERATOR }
-function range_adaptor.array_operator(i : unsigned ) : pointer;
-begin
- result:=m_array.array_operator(m_start + i );
-
-end;
+function range_adaptor . array_operator ( i : unsigned ) : pointer:
+    result := m_array . array_operator ( m_start + i )
 
 { CONSTRUCT }
-constructor pod_array_adaptor.Construct;
-begin
- m_array:=array_;
- m_size :=size_;
- m_entry:=entry_;
-
-end;
+constructor pod_array_adaptor . Construct:
+    m_array := array_
+    m_size := size_
+    m_entry := entry_
 
 { SIZE }
-function pod_array_adaptor.size;
-begin
- result:=m_size;
-
-end;
+function pod_array_adaptor . size:
+    result := m_size
 
 { ENTRY }
-function pod_array_adaptor.entry;
-begin
- result:=m_entry;
-
-end;
+function pod_array_adaptor . entry:
+    result := m_entry
 
 { ARRAY_OPERATOR }
-function pod_array_adaptor.array_operator;
-begin
- result:=pointer(ptrcomp(m_array ) + i * sizeof(m_entry ) );
-
-end;
+function pod_array_adaptor . array_operator:
+    result := pointer ( ptrcomp ( m_array ) + i * sizeof ( m_entry ) )
 
 { AT }
-function pod_array_adaptor.at;
-begin
- result:=pointer(ptrcomp(m_array ) + i * m_entry );
-
-end;
+function pod_array_adaptor . at:
+    result := pointer ( ptrcomp ( m_array ) + i * m_entry )
 
 { CONSTRUCT }
-constructor pod_auto_array.Construct;
-begin
- m_size    :=size_;
- m_entry_sz:=entry_sz;
+constructor pod_auto_array . Construct:
+    m_size := size_
+    m_entry_sz := entry_sz
 
- agg_getmem(m_array ,m_size * m_entry_sz );
-
-end;
+    agg_getmem ( m_array , m_size * m_entry_sz )
 
 { DESTRUCT }
-destructor pod_auto_array.Destruct;
-begin
- agg_freemem(m_array ,m_size * m_entry_sz );
-
-end;
+destructor pod_auto_array . Destruct:
+    agg_freemem ( m_array , m_size * m_entry_sz )
 
 { SIZE }
-function pod_auto_array.size;
-begin
- result:=m_size;
-
-end;
+function pod_auto_array . size:
+    result := m_size
 
 { ENTRY }
-function pod_auto_array.entry;
-begin
- result:=m_entry_sz;
-
-end;
+function pod_auto_array . entry:
+    result := m_entry_sz
 
 { ARRAY_OPERATOR }
-function pod_auto_array.array_operator;
-begin
- result:=pointer(ptrcomp(m_array ) + i * m_entry_sz );
-
-end;
+function pod_auto_array . array_operator:
+    result := pointer ( ptrcomp ( m_array ) + i * m_entry_sz )
 
 { CONSTRUCT }
-constructor pod_array.Construct(entry_sz : unsigned );
-begin
- m_entry_sz:=entry_sz;
- m_size    :=0;
- m_capacity:=0;
+constructor pod_array . Construct ( entry_sz : unsigned ):
+    m_entry_sz := entry_sz
+    m_size := 0
+    m_capacity := 0
 
- m_array:=NIL;
-
-end;
+    m_array := NIL
 
 { CONSTRUCT }
-constructor pod_array.Construct(entry_sz ,size_ : unsigned );
-begin
- Construct(entry_sz );
- allocate (size_ );
-
-end;
+constructor pod_array . Construct ( entry_sz , size_ : unsigned ):
+    Construct ( entry_sz )
+    allocate ( size_ )
 
 { CREATE }
-constructor pod_array.Create(entry_sz ,size_ : unsigned );
-begin
- Construct(entry_sz );
- capacity (size_ ,0 );
-
-end;
+constructor pod_array . Create ( entry_sz , size_ : unsigned ):
+    Construct ( entry_sz )
+    capacity ( size_ , 0 )
 
 { DESTRUCT }
-destructor pod_array.Destruct;
-begin
- if m_array <> NIL then
-  agg_freemem(m_array ,m_capacity * m_entry_sz );
-
-end;
+destructor pod_array . Destruct:
+    if m_array <> NIL then:
+        agg_freemem ( m_array , m_capacity * m_entry_sz )
 
 { ALLOCATE }
 // Allocate n elements. All data is lost,
 // but elements can be accessed in range 0...size-1.
-procedure pod_array.allocate;
-begin
- capacity(size_ ,extra_tail );
+procedure pod_array . allocate:
+    capacity ( size_ , extra_tail )
 
- m_size:=size_;
-
-end;
+    m_size := size_
 
 { RESIZE }
 // Resize keeping the content.
-procedure pod_array.resize;
-var
- buff : pointer;
+procedure pod_array . resize:
+    var
+        buff : pointer
 
-begin
- if new_size > m_size then
-  if new_size > m_capacity then
-   begin
-    agg_getmem(buff ,new_size * m_entry_sz );
+    if new_size > m_size then:
+        if new_size > m_capacity then:
+            agg_getmem ( buff , new_size * m_entry_sz )
 
-    if m_array <> NIL then
-     begin
-      move(m_array^ ,buff^ ,m_size * m_entry_sz );
+            if m_array <> NIL then:
+                move ( m_array ^ , buff ^ , m_size * m_entry_sz )
 
-      agg_freemem(m_array ,m_capacity * m_entry_sz );
+                agg_freemem ( m_array , m_capacity * m_entry_sz )
 
-     end; 
+            m_array := buff
+            m_capacity := new_size
 
-    m_array   :=buff;
-    m_capacity:=new_size;
-
-   end
-  else
- else
-  m_size:=new_size;
-
-end;
+        else:
+    else:
+        m_size := new_size
 
 { CAPACITY }
-procedure pod_array.capacity;
-begin
- m_size:=0;
+procedure pod_array . capacity:
+    m_size := 0
 
- if cap > m_capacity then
-  begin
-   agg_freemem(m_array ,m_capacity * m_entry_sz );
+    if cap > m_capacity then:
+        agg_freemem ( m_array , m_capacity * m_entry_sz )
 
-   m_capacity:=cap + extra_tail;
+        m_capacity := cap + extra_tail
 
-   if m_capacity > 0 then
-    agg_getmem(m_array ,m_capacity * m_entry_sz )
-   else
-    m_array:=0;
-
-  end;
-
-end;
+        if m_capacity > 0 then:
+            agg_getmem ( m_array , m_capacity * m_entry_sz )
+        else:
+            m_array := 0
 
 { ZERO }
-procedure pod_array.zero;
-begin
- fillchar(m_array^ ,m_entry_sz * m_size ,0 );
-
-end;
+procedure pod_array . zero:
+    fillchar ( m_array ^ , m_entry_sz * m_size , 0 )
 
 { ADD }
-procedure pod_array.add(v : pointer );
-begin
- move(v^ ,pointer(ptrcomp(m_array ) + m_size  * m_entry_sz )^ ,m_entry_sz );
- inc (m_size );
-
-end;
+procedure pod_array . add ( v : pointer ):
+    move ( v ^ , pointer ( ptrcomp ( m_array ) + m_size * m_entry_sz ) ^ , m_entry_sz )
+    inc ( m_size )
 
 { DATA }
-function pod_array.data;
-begin
- result:=m_array;
-
-end;
+function pod_array . data:
+    result := m_array
 
 { SIZE }
-function pod_array.size;
-begin
- result:=m_size;
-
-end;
+function pod_array . size:
+    result := m_size
 
 { ENTRY }
-function pod_array.entry;
-begin
- result:=m_entry_sz;
-
-end;
+function pod_array . entry:
+    result := m_entry_sz
 
 { ARRAY_OPERATOR }
-function pod_array.array_operator(i : unsigned ) : pointer;
-begin
- result:=pointer(ptrcomp(m_array ) + i * m_entry_sz );
-
-end;
+function pod_array . array_operator ( i : unsigned ) : pointer:
+    result := pointer ( ptrcomp ( m_array ) + i * m_entry_sz )
 
 { CONSTRUCT }
-constructor pod_deque.Construct(entry_sz : unsigned; s_ : unsigned = 6 );
-begin
- block_shift:=s_;
- block_size :=1 shl block_shift;
- block_mask :=block_size - 1;
+constructor pod_deque . Construct ( entry_sz : unsigned ; s_ : unsigned = 6 ):
+    block_shift := s_
+    block_size := 1 shl block_shift
+    block_mask := block_size - 1
 
- m_size         :=0;
- m_num_blocks   :=0;
- m_max_blocks   :=0;
- m_blocks       :=0;
- m_block_ptr_inc:=block_size;
+    m_size := 0
+    m_num_blocks := 0
+    m_max_blocks := 0
+    m_blocks := 0
+    m_block_ptr_inc := block_size
 
- m_entry_sz:=entry_sz;
-
-end;
+    m_entry_sz := entry_sz
 
 { CONSTRUCT }
-constructor pod_deque.Construct(block_ptr_inc ,entry_sz : unsigned; s_ : unsigned );
-begin
- Construct(entry_sz ,s_ );
+constructor pod_deque . Construct ( block_ptr_inc , entry_sz : unsigned ; s_ : unsigned ):
+    Construct ( entry_sz , s_ )
 
- m_block_ptr_inc:=block_ptr_inc;
-
-end;
+    m_block_ptr_inc := block_ptr_inc
 
 { DESTRUCT }
-destructor pod_deque.Destruct;
-var
- blk : pointer;
+destructor pod_deque . Destruct:
+    var
+        blk : pointer
 
-begin
- if m_num_blocks <> 0 then
-  begin
-   blk:=pointer(ptrcomp(m_blocks ) + (m_num_blocks - 1 ) * sizeof(pointer ) );
+    if m_num_blocks <> 0 then:
+        blk := pointer ( ptrcomp ( m_blocks ) + ( m_num_blocks - 1 ) * sizeof ( pointer ) )
 
-   while m_num_blocks <> 0 do
-    begin
-     agg_freemem(p32(blk^ ).ptr ,block_size * m_entry_sz );
+        while m_num_blocks <> 0 do:
+            agg_freemem ( p32 ( blk ^ ) . ptr , block_size * m_entry_sz )
 
-     dec(ptrcomp(blk ) ,sizeof(pointer ) );
-     dec(m_num_blocks );
+            dec ( ptrcomp ( blk ) , sizeof ( pointer ) )
+            dec ( m_num_blocks )
 
-    end;
-
-   agg_freemem(m_blocks ,m_max_blocks * sizeof(pointer ) );
-
-  end;
-
-end;
+        agg_freemem ( m_blocks , m_max_blocks * sizeof ( pointer ) )
 
 { REMOVE_ALL }
-procedure pod_deque.remove_all;
-begin
- m_size:=0;
-
-end;
+procedure pod_deque . remove_all:
+    m_size := 0
 
 { REMOVE_LAST }
-procedure pod_deque.remove_last;
-begin
- if m_size <> 0 then
-  dec(m_size );
-
-end;
+procedure pod_deque . remove_last:
+    if m_size <> 0 then:
+        dec ( m_size )
 
 { ADD }
-procedure pod_deque.add;
-var
- p : pointer;
+procedure pod_deque . add:
+    var
+        p : pointer
 
-begin
- p:=data_ptr;
+    p := data_ptr
 
- move(val^ ,p^ ,m_entry_sz );
- inc (m_size );
-
-end;
+    move ( val ^ , p ^ , m_entry_sz )
+    inc ( m_size )
 
 { MODIFY_LAST }
-procedure pod_deque.modify_last;
-begin
- remove_last;
- add(val );
-
-end;
+procedure pod_deque . modify_last:
+    remove_last
+    add ( val )
 
 { CUT_AT }
-procedure pod_deque.cut_at(size_ : unsigned );
-begin
- if size_ < m_size then
-  m_size:=size_;
-
-end;
+procedure pod_deque . cut_at ( size_ : unsigned ):
+    if size_ < m_size then:
+        m_size := size_
 
 { SIZE }
-function pod_deque.size;
-begin
- result:=m_size;
-
-end;
+function pod_deque . size:
+    result := m_size
 
 { ENTRY }
-function pod_deque.entry;
-begin
- result:=m_entry_sz;
-
-end;
+function pod_deque . entry:
+    result := m_entry_sz
 
 { ARRAY_OPERATOR }
-function pod_deque.array_operator;
-begin
- result:=
-  pointer(
-   p32(pointer(ptrcomp(m_blocks ) + (i shr block_shift ) * sizeof(pointer ) )^ ).int
-   + (i and block_mask ) * m_entry_sz );
-
-end;
+function pod_deque . array_operator:
+    result := pointer ( p32 ( pointer ( ptrcomp ( m_blocks ) + ( i shr block_shift ) * sizeof ( pointer ) ) ^ ) . int + ( i and block_mask ) * m_entry_sz )
 
 { ASSIGN_OPERATOR }
-procedure pod_deque.assign_operator;
-var
- i   : unsigned;
- src ,
- dst : pointer;
+procedure pod_deque . assign_operator:
+    var
+        i : unsigned
+        src , dst : pointer
 
-begin
- Destruct;
+    Destruct
 
- block_shift:=v.block_shift;
- block_size :=v.block_size;
- block_mask :=v.block_mask;
+    block_shift := v . block_shift
+    block_size := v . block_size
+    block_mask := v . block_mask
 
- m_size    :=v.m_size;
- m_entry_sz:=v.m_entry_sz;
+    m_size := v . m_size
+    m_entry_sz := v . m_entry_sz
 
- m_num_blocks:=v.m_num_blocks;
- m_max_blocks:=v.m_max_blocks;
+    m_num_blocks := v . m_num_blocks
+    m_max_blocks := v . m_max_blocks
 
- m_block_ptr_inc:=v.m_block_ptr_inc;
+    m_block_ptr_inc := v . m_block_ptr_inc
 
- if m_max_blocks <> 0 then
-  agg_getmem(m_blocks ,m_max_blocks * sizeof(pointer ) )
- else
-  m_blocks:=NIL;
+    if m_max_blocks <> 0 then:
+        agg_getmem ( m_blocks , m_max_blocks * sizeof ( pointer ) )
+    else:
+        m_blocks := NIL
 
+    src := v . m_blocks
+    dst := m_blocks
+    i := 0
 
- src:=v.m_blocks;
- dst:=m_blocks;
- i  :=0;
+    while i < m_num_blocks do:
+        agg_getmem ( p32 ( dst ^ ) . ptr , block_size * m_entry_sz )
 
- while i < m_num_blocks do
-  begin
-   agg_getmem(p32(dst^ ).ptr ,block_size * m_entry_sz );
+        move ( p32 ( src ^ ) . ptr ^ , p32 ( dst ^ ) . ptr ^ , block_size * m_entry_sz )
 
-   move(
-    p32(src^ ).ptr^ ,
-    p32(dst^ ).ptr^ ,
-    block_size * m_entry_sz );
-
-   inc(ptrcomp(src ) ,sizeof(pointer ) );
-   inc(ptrcomp(dst ) ,sizeof(pointer ) );
-   inc(i );
-
-  end;
-
-end;
+        inc ( ptrcomp ( src ) , sizeof ( pointer ) )
+        inc ( ptrcomp ( dst ) , sizeof ( pointer ) )
+        inc ( i )
 
 { CURR }
-function pod_deque.curr;
-begin
- result:=array_operator(idx );
-
-end;
+function pod_deque . curr:
+    result := array_operator ( idx )
 
 { PREV }
-function pod_deque.prev;
-begin
- result:=array_operator((idx + m_size - 1 ) mod m_size );
-
-end;
+function pod_deque . prev:
+    result := array_operator ( ( idx + m_size - 1 ) mod m_size )
 
 { NEXT }
-function pod_deque.next;
-begin
- result:=array_operator((idx + 1 ) mod m_size );
-
-end;
+function pod_deque . next:
+    result := array_operator ( ( idx + 1 ) mod m_size )
 
 { LAST }
-function pod_deque.last : pointer;
-begin
- result:=array_operator(m_size - 1 );
-
-end;
+function pod_deque . last : pointer:
+    result := array_operator ( m_size - 1 )
 
 { ALLOCATE_CONTINUOUS_BLOCK }
-function pod_deque.allocate_continuous_block;
-var
- rest ,index : unsigned;
+function pod_deque . allocate_continuous_block:
+    var
+        rest , index : unsigned
 
-begin
- if num_elements < block_size then
-  begin
-   data_ptr; // Allocate initial block if necessary
+    if num_elements < block_size then:
+        data_ptr
+        // Allocate initial block if necessary
 
-   rest:=block_size - (m_size and block_mask );
+        rest := block_size - ( m_size and block_mask )
 
-   if num_elements <= rest then
-    begin
-    // The rest of the block is good, we can use it
-     index:=m_size;
+        if num_elements <= rest then:
+            // The rest of the block is good, we can use it
+            index := m_size
 
-     inc(m_size ,num_elements );
+            inc ( m_size , num_elements )
 
-     result:=index;
+            result := index
 
-     exit;
+            exit
 
-    end;
+        // New block
+        inc ( m_size , rest )
 
-  // New block
-   inc(m_size ,rest );
+        data_ptr
 
-   data_ptr;
+        index := m_size
 
-   index:=m_size;
+        inc ( m_size , num_elements )
 
-   inc(m_size ,num_elements );
+        result := index
 
-   result:=index;
+        exit
 
-   exit;
-
-  end;
-
- result:=-1; // Impossible to allocate
-
-end;
+    result := - 1
+    // Impossible to allocate
 
 { ALLOCATE_BLOCK }
-procedure pod_deque.allocate_block;
-var
- new_blocks : pointer;
+procedure pod_deque . allocate_block:
+    var
+        new_blocks : pointer
 
-begin
- if nb >= m_max_blocks then
-  begin
-   agg_getmem(new_blocks ,(m_max_blocks + m_block_ptr_inc ) * sizeof(pointer ) );
+    if nb >= m_max_blocks then:
+        agg_getmem ( new_blocks , ( m_max_blocks + m_block_ptr_inc ) * sizeof ( pointer ) )
 
-   if m_blocks <> NIL then
-    begin
-     move(
-      m_blocks^ ,
-      new_blocks^ ,
-      m_num_blocks * sizeof(pointer ) );
+        if m_blocks <> NIL then:
+            move ( m_blocks ^ , new_blocks ^ , m_num_blocks * sizeof ( pointer ) )
 
-     agg_freemem(m_blocks ,m_max_blocks * sizeof(pointer ) );
+            agg_freemem ( m_blocks , m_max_blocks * sizeof ( pointer ) )
 
-    end;
+        m_blocks := new_blocks
 
-   m_blocks:=new_blocks;
+        inc ( m_max_blocks , m_block_ptr_inc )
 
-   inc(m_max_blocks ,m_block_ptr_inc );
+    agg_getmem ( p32 ( pointer ( ptrcomp ( m_blocks ) + nb * sizeof ( pointer ) ) ^ ) . ptr , block_size * m_entry_sz )
 
-  end;
-
- agg_getmem(
-  p32(pointer(ptrcomp(m_blocks ) + nb * sizeof(pointer ) )^ ).ptr ,
-  block_size * m_entry_sz );
-
- inc(m_num_blocks );
-
-end;
+    inc ( m_num_blocks )
 
 { DATA_PTR }
-function pod_deque.data_ptr;
-var
- nb : unsigned;
+function pod_deque . data_ptr:
+    var
+        nb : unsigned
 
-begin
- nb:=m_size shr block_shift;
+    nb := m_size shr block_shift
 
- if nb >= m_num_blocks then
-  allocate_block(nb );
+    if nb >= m_num_blocks then:
+        allocate_block ( nb )
 
- result:=
-  pointer(
-   p32(pointer(ptrcomp(m_blocks ) + nb * sizeof(pointer ) )^ ).int
-   + (m_size and block_mask ) * m_entry_sz );
-
-end;
+    result := pointer ( p32 ( pointer ( ptrcomp ( m_blocks ) + nb * sizeof ( pointer ) ) ^ ) . int + ( m_size and block_mask ) * m_entry_sz )
 
 { CONSTRUCT }
-constructor pod_allocator.Construct;
-begin
- m_block_size   :=block_size;
- m_block_ptr_inc:=block_ptr_inc;
+constructor pod_allocator . Construct:
+    m_block_size := block_size
+    m_block_ptr_inc := block_ptr_inc
 
- m_num_blocks:=0;
- m_max_blocks:=0;
+    m_num_blocks := 0
+    m_max_blocks := 0
 
- m_blocks :=NIL;
- m_buf_ptr:=NIL;
- m_rest   :=0;
-
-end;
+    m_blocks := NIL
+    m_buf_ptr := NIL
+    m_rest := 0
 
 { DESTRUCT }
-destructor pod_allocator.Destruct;
-begin
- remove_all;
-
-end;
+destructor pod_allocator . Destruct:
+    remove_all
 
 { REMOVE_ALL }
-procedure pod_allocator.remove_all;
-var
- blk : pod_alloc_ptr;
+procedure pod_allocator . remove_all:
+    var
+        blk : pod_alloc_ptr
 
-begin
- if m_num_blocks <> 0 then
-  begin
-   blk:=pod_alloc_ptr(ptrcomp(m_blocks ) + (m_num_blocks - 1 ) * sizeof(pod_alloc ) );
+    if m_num_blocks <> 0 then:
+        blk := pod_alloc_ptr ( ptrcomp ( m_blocks ) + ( m_num_blocks - 1 ) * sizeof ( pod_alloc ) )
 
-   while m_num_blocks <> 0 do
-    begin
-     agg_freemem(pointer(blk.ptr ) ,blk.sz );
+        while m_num_blocks <> 0 do:
+            agg_freemem ( pointer ( blk . ptr ) , blk . sz )
 
-     dec(ptrcomp(blk ) ,sizeof(pod_alloc ) );
-     dec(m_num_blocks );
+            dec ( ptrcomp ( blk ) , sizeof ( pod_alloc ) )
+            dec ( m_num_blocks )
 
-    end;
+        agg_freemem ( pointer ( m_blocks ) , m_max_blocks * sizeof ( pod_alloc ) )
 
-   agg_freemem(pointer(m_blocks ) ,m_max_blocks * sizeof(pod_alloc ) );
+    m_num_blocks := 0
+    m_max_blocks := 0
 
-  end;
-
- m_num_blocks:=0;
- m_max_blocks:=0;
-
- m_blocks :=NIL;
- m_buf_ptr:=NIL;
- m_rest   :=0;
-
-end;
+    m_blocks := NIL
+    m_buf_ptr := NIL
+    m_rest := 0
 
 { ALLOCATE }
-function pod_allocator.allocate;
-var
- ptr   : int8u_ptr;
- align : unsigned;
+function pod_allocator . allocate:
+    var
+        ptr : int8u_ptr
+        align : unsigned
 
-begin
- if size = 0 then
-  begin
-   result:=0;
+    if size = 0 then:
+        result := 0
 
-   exit;
+        exit
 
-  end;
+    if size <= m_rest then:
+        ptr := m_buf_ptr
 
- if size <= m_rest then
-  begin
-   ptr:=m_buf_ptr;
+        if alignment > 1 then:
+            align := ( alignment - unsigned ( int32u ( ptr ) ) mod alignment ) mod alignment
 
-   if alignment > 1 then
-    begin
-     align:=(alignment - unsigned(int32u(ptr ) ) mod alignment ) mod alignment;
+            inc ( size , align )
+            inc ( ptrcomp ( ptr ) , align )
 
-     inc(size ,align );
-     inc(ptrcomp(ptr ) ,align );
+            if size <= m_rest then:
+                dec ( m_rest , size )
+                inc ( ptrcomp ( m_buf_ptr ) , size )
 
-     if size <= m_rest then
-      begin
-       dec(m_rest ,size );
-       inc(ptrcomp(m_buf_ptr ) ,size );
+                result := ptr
 
-       result:=ptr;
+                exit
 
-       exit;
+            allocate_block ( size )
 
-      end;
+            result := allocate ( size - align , alignment )
 
-     allocate_block(size );
+            exit
 
-     result:=allocate(size - align ,alignment );
+        dec ( m_rest , size )
+        inc ( ptrcomp ( m_buf_ptr ) , size )
 
-     exit;
+        result := ptr
 
-    end;
+        exit
 
-   dec(m_rest ,size );
-   inc(ptrcomp(m_buf_ptr ) ,size );
+    allocate_block ( size + alignment - 1 )
 
-   result:=ptr;
-
-   exit;
-
-  end;
-
- allocate_block(size + alignment - 1 );
-
- result:=allocate(size ,alignment );
-
-end;
+    result := allocate ( size , alignment )
 
 { ALLOCATE_BLOCK }
-procedure pod_allocator.allocate_block;
-var
- new_blocks : pod_alloc_ptr;
+procedure pod_allocator . allocate_block:
+    var
+        new_blocks : pod_alloc_ptr
 
-begin
- if size < m_block_size then
-  size:=m_block_size;
+    if size < m_block_size then:
+        size := m_block_size
 
- if m_num_blocks >= m_max_blocks then
-  begin
-   agg_getmem(pointer(new_blocks ) ,(m_max_blocks + m_block_ptr_inc ) * sizeof(pod_alloc ) );
+    if m_num_blocks >= m_max_blocks then:
+        agg_getmem ( pointer ( new_blocks ) , ( m_max_blocks + m_block_ptr_inc ) * sizeof ( pod_alloc ) )
 
-   if m_blocks <> NIL then
-    begin
-     move(m_blocks^ ,new_blocks^ ,m_num_blocks * sizeof(pod_alloc ) );
+        if m_blocks <> NIL then:
+            move ( m_blocks ^ , new_blocks ^ , m_num_blocks * sizeof ( pod_alloc ) )
 
-     agg_freemem(pointer(m_blocks ) ,m_max_blocks * sizeof(pod_alloc ) );
+            agg_freemem ( pointer ( m_blocks ) , m_max_blocks * sizeof ( pod_alloc ) )
 
-    end;
+        m_blocks := new_blocks
 
-   m_blocks:=new_blocks;
+        inc ( m_max_blocks , m_block_ptr_inc )
 
-   inc(m_max_blocks ,m_block_ptr_inc );
+    agg_getmem ( pointer ( m_buf_ptr ) , size * sizeof ( int8u ) )
 
-  end;
+    pod_alloc_ptr ( ptrcomp ( m_blocks ) + m_num_blocks * sizeof ( pod_alloc ) ) . ptr := m_buf_ptr
+    pod_alloc_ptr ( ptrcomp ( m_blocks ) + m_num_blocks * sizeof ( pod_alloc ) ) . sz := size
 
- agg_getmem(pointer(m_buf_ptr ) ,size * sizeof(int8u ) );
+    inc ( m_num_blocks )
 
- pod_alloc_ptr(ptrcomp(m_blocks ) + m_num_blocks * sizeof(pod_alloc ) ).ptr:=m_buf_ptr;
- pod_alloc_ptr(ptrcomp(m_blocks ) + m_num_blocks * sizeof(pod_alloc ) ).sz :=size;
+    m_rest := size
 
- inc(m_num_blocks );
-
- m_rest:=size;
-
-end;
-
-END.
-
+end.

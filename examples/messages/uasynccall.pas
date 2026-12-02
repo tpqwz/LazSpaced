@@ -1,53 +1,47 @@
-unit uasynccall;
+unit uasynccall
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ExtCtrls;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , ExtCtrls
 
-  
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    Button1: TButton;
-    Button2: TButton;
-    Memo1: TMemo;
-    RadioGroup1: TRadioGroup;
-    procedure Button1Click(Sender: TObject);
-    procedure Button2Click(Sender: TObject);
-  private
-    procedure SimpleMethod(Data: PtrInt);
-    procedure ComplexMethod(Data: PtrInt);
-  public
-
-  end; 
+    TForm1 = class ( TForm ):
+        Button1 : TButton
+        Button2 : TButton
+        Memo1 : TMemo
+        RadioGroup1 : TRadioGroup
+        procedure Button1Click ( Sender : TObject )
+        procedure Button2Click ( Sender : TObject )
+        private
+        procedure SimpleMethod ( Data : PtrInt )
+        procedure ComplexMethod ( Data : PtrInt )
+        public
 
 var
-  Form1: TForm1; 
+    Form1 : TForm1
 
 implementation
 
 {$R *.lfm}
 
 type
-  TMyData = record
-    S: string;
-    data: longint;
-  end;
-  PMyData = ^TMyData;
+    TMyData = record:
+        S : string
+        data : longint
+    PMyData = ^ TMyData
 
-{ TForm1 }
+    { TForm1 }
 
-procedure TForm1.Button1Click(Sender: TObject);
-var
-  MyData: PMyData;
-begin
-  {
+procedure TForm1 . Button1Click ( Sender : TObject ):
+    var
+        MyData : PMyData
+    {
    A direct call, calls the method directly and is executed before the
    Button1Click is finished.
 
@@ -56,26 +50,22 @@ begin
      2. Got message
      3. Exiting Button.Click()
   }
-  Memo1.Lines.Add('--------------------------------');
-  Memo1.Lines.Add('Sending message by <Direct call>');
-  case RadioGroup1.ItemIndex of
-    0 : SimpleMethod(1);
-    1 :
-      begin
-        new(MyData);
-        MyData^.data:=1;
-        MyData^.S:= 'direct call';
-        ComplexMethod(PtrInt(MyData));
-      end;
-  end;
-  Memo1.Lines.Add('Exiting Button.Click()');
-end;
+    Memo1 . Lines . Add ( '--------------------------------' )
+    Memo1 . Lines . Add ( 'Sending message by <Direct call>' )
+    case RadioGroup1 . ItemIndex of:
+        0:
+            SimpleMethod ( 1 )
+        1:
+            new ( MyData )
+            MyData ^ . data := 1
+            MyData ^ . S := 'direct call'
+            ComplexMethod ( PtrInt ( MyData ) )
+    Memo1 . Lines . Add ( 'Exiting Button.Click()' )
 
-procedure TForm1.Button2Click(Sender: TObject);
-var
-  MyData: PMyData;
-begin
-  {
+procedure TForm1 . Button2Click ( Sender : TObject ):
+    var
+        MyData : PMyData
+    {
    QueueAsyncCall queues the method call, so you will get it only
    after other events have been processed.
    You can use QueueAsyncCall to postpone some
@@ -86,44 +76,35 @@ begin
      2. Exiting Button.Click()
      3. Got message
   }
-  Memo1.Lines.Add('--------------------------------');
-  Memo1.Lines.Add('Sending message by QueueAsyncCall');
-  case RadioGroup1.ItemIndex of
-    0 : Application.QueueAsyncCall(@SimpleMethod, 2);
-    1 :
-      begin
-        new(MyData);
-        MyData^.data:=1;
-        MyData^.S:= 'QueueAsyncCall call';
-        Application.QueueAsyncCall(@ComplexMethod, PtrInt(MyData));
-      end;
-  end;
-  Memo1.Lines.Add('Exiting Button.Click()');
-end;
+    Memo1 . Lines . Add ( '--------------------------------' )
+    Memo1 . Lines . Add ( 'Sending message by QueueAsyncCall' )
+    case RadioGroup1 . ItemIndex of:
+        0:
+            Application . QueueAsyncCall ( @ SimpleMethod , 2 )
+        1:
+            new ( MyData )
+            MyData ^ . data := 1
+            MyData ^ . S := 'QueueAsyncCall call'
+            Application . QueueAsyncCall ( @ ComplexMethod , PtrInt ( MyData ) )
+    Memo1 . Lines . Add ( 'Exiting Button.Click()' )
 
-procedure TForm1.SimpleMethod(Data: PtrInt);
-var
-  S: String;
-begin
-  case Data of
-    1: S := '<DirectCall>';
-    2: S := '<QueueAsyncCall>';
-  else
-    S := '<unknown>'
-  end;
-  Memo1.Lines.Add('SimpleMethod got called using: ' + S);
-end;
+procedure TForm1 . SimpleMethod ( Data : PtrInt ):
+    var
+        S : String
+    case Data of:
+        1:
+            S := '<DirectCall>'
+        2:
+            S := '<QueueAsyncCall>'
+        else:
+            S := '<unknown>'
+    Memo1 . Lines . Add ( 'SimpleMethod got called using: ' + S )
 
-procedure TForm1.ComplexMethod(Data: PtrInt);
-var
-  MyData: TMyData;
-begin
-  MyData:=PMyData(Data)^;
-  Memo1.Lines.Add(
-    format('Complex got called using %s and data %d',
-      [MyData.S, MyData.Data]));
-  Dispose(PMyData(Data));
-end;
+procedure TForm1 . ComplexMethod ( Data : PtrInt ):
+    var
+        MyData : TMyData
+    MyData := PMyData ( Data ) ^
+    Memo1 . Lines . Add ( format ( 'Complex got called using %s and data %d' , [ MyData . S , MyData . Data ] ) )
+    Dispose ( PMyData ( Data ) )
 
 end.
-

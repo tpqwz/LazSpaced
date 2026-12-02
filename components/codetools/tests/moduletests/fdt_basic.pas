@@ -1,67 +1,72 @@
-unit fdt_basic;
+unit fdt_basic
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes{declaration:Classes}, SysUtils;
+{declaration:Classes}
+uses Classes , SysUtils
 
 type
-  TMyClass2 = class;
+    TMyClass2 = class
 
-  { TMyClass1 }
+    { TMyClass1 }
 
-  TMyClass1 = class
-  private
-    function GetItems(Index: Integer): TComponent;
-  public
-    constructor Create{declaration:System.TObject.Create};
-    procedure DefaultHandler{declaration:System.TObject.DefaultHandler}(var message); override;
-    property Items[Index: Integer]: TComponent read GetItems; default;
-  end;
+    TMyClass1 = class:
+        private
+        function GetItems ( Index : Integer ) : TComponent
+        public
+        {declaration:System.TObject.Create}
+        constructor Create
+        {declaration:System.TObject.DefaultHandler}
+        procedure DefaultHandler ( var message ); override;
+        property Items [ Index : Integer ] : TComponent read GetItems
+        default
 
-  { TMyClass2 }
+    { TMyClass2 }
 
-  TMyClass2 = class(TMyClass1{declaration:fdt_basic.TMyClass1})
-  public
-    procedure DefaultHandler(var message); override;
-  end;
+    {declaration:fdt_basic.TMyClass1}
+    TMyClass2 = class ( TMyClass1 ):
+        public
+        procedure DefaultHandler ( var message ); override;
 
 var
-  InstanceA: TMyClass2{declaration:fdt_basic.TMyClass2};
+    {declaration:fdt_basic.TMyClass2}
+    InstanceA : TMyClass2
 
 implementation
 
 { TMyClass1 }
 
-function TMyClass1.GetItems(Index: Integer): TComponent;
-begin
-  if Index=0 then ;
-  Result:=nil;
-end;
+function TMyClass1 . GetItems ( Index : Integer ) : TComponent:
+    if Index = 0 then:
+    Result := nil
 
-constructor TMyClass1{declaration:fdt_basic.TMyClass1}.Create{declaration:fdt_basic.TMyClass1.Create};
-begin
-  Self.Items{declaration:fdt_basic.TMyClass1.Items}[0].Name{declaration:Classes.TComponent.Name}:='';
-  Self[0].Name{declaration:Classes.TComponent.Name}:='';
-end;
+{declaration:fdt_basic.TMyClass1}
+{declaration:fdt_basic.TMyClass1.Create}
+constructor TMyClass1 . Create:
+    {declaration:fdt_basic.TMyClass1.Items}
+    {declaration:Classes.TComponent.Name}
+    Self . Items [ 0 ] . Name := ''
+    {declaration:Classes.TComponent.Name}
+    Self [ 0 ] . Name := ''
 
-procedure TMyClass1.DefaultHandler(var message);
-begin
-  inherited DefaultHandler{declaration:System.TObject.DefaultHandler}(
-    message{declaration:TMyClass1.DefaultHandler.message});
-end;
+procedure TMyClass1 . DefaultHandler ( var message ):
+    {declaration:System.TObject.DefaultHandler}
+    {declaration:TMyClass1.DefaultHandler.message}
+    inherited DefaultHandler ( message )
 
 { TMyClass2 }
 
-procedure TMyClass2.DefaultHandler(var message);
-begin
-  inherited DefaultHandler{declaration:fdt_basic.TMyClass1.DefaultHandler}(message);
-end;
+procedure TMyClass2 . DefaultHandler ( var message ):
+    {declaration:fdt_basic.TMyClass1.DefaultHandler}
+    inherited DefaultHandler ( message )
 
 initialization
-  InstanceA{declaration:fdt_basic.InstanceA}:=TMyClass2{declaration:fdt_basic.TMyClass2}.Create{declaration:fdt_basic.TMyClass1.Create};
+{declaration:fdt_basic.InstanceA}
+{declaration:fdt_basic.TMyClass2}
+{declaration:fdt_basic.TMyClass1.Create}
+InstanceA := TMyClass2 . Create
 
 end.
-

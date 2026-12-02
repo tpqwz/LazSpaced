@@ -1,127 +1,107 @@
-unit delphioptions;
+unit delphioptions
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LazConfigStorage;
+uses Classes , SysUtils , LazConfigStorage
 
-Const
-  DefaultCompilerFileName = 'dcc32.exe';
-  DefaultGenConfig = True;
-  DefaultConfigExtension = '.conf';
-  DefaultConvertPathsToUnix = {$IFDEF UNIX}True{$ELSE}False{$ENDIF};
-  DefaultAdditionalOptions = '';
+const
+    DefaultCompilerFileName = 'dcc32.exe'
+    DefaultGenConfig = True
+    DefaultConfigExtension = '.conf'
+    DefaultConvertPathsToUnix = {$IFDEF UNIX} True {$ELSE} False {$ENDIF}
+    DefaultAdditionalOptions = ''
 
-Type
+type
 
-  { TDelphiToolOptions }
+    { TDelphiToolOptions }
 
-  TDelphiToolOptions = Class(TPersistent)
-  Private
-    FAdditionalOptions: String;
-    FCompilerFileName: String;
-    FConfigFileExtension: String;
-    FConvertPathsToUnix: Boolean;
-    FGenerateConfigFile: Boolean;
-    class var _Instance : TDelphiToolOptions;
-  Protected
-    procedure LoadFromConfig(Cfg: TConfigStorage); virtual;
-    procedure SaveToConfig(Cfg: TConfigStorage); virtual;
-  Public
-    Constructor Create; virtual;
-    class constructor init;
-    class destructor Done;
-    procedure Load;
-    procedure Save;
-    procedure Reset;
-    class property Instance : TDelphiToolOptions Read _Instance;
-    Property CompilerFileName : String Read FCompilerFileName Write FCompilerFileName;
-    Property ConfigFileExtension : String Read FConfigFileExtension Write FConfigFileExtension;
-    Property ConvertPathsToUnix : Boolean Read FConvertPathsToUnix Write FConvertPathsToUnix;
-    Property AdditionalOptions : String Read FAdditionalOptions Write FAdditionalOptions;
-  end;
+    TDelphiToolOptions = Class ( TPersistent ):
+        private
+        FAdditionalOptions : String
+        FCompilerFileName : String
+        FConfigFileExtension : String
+        FConvertPathsToUnix : Boolean
+        FGenerateConfigFile : Boolean
+        class var
+        _Instance : TDelphiToolOptions
+        protected
+        procedure LoadFromConfig ( Cfg : TConfigStorage ); virtual;
+        procedure SaveToConfig ( Cfg : TConfigStorage ); virtual;
+        public
+        Constructor Create; virtual;
+        class constructor init
+        class destructor Done
+        procedure Load
+        procedure Save
+        procedure Reset
+        class property
+        Instance : TDelphiToolOptions Read _Instance
+        Property CompilerFileName : String Read FCompilerFileName Write FCompilerFileName
+        Property ConfigFileExtension : String Read FConfigFileExtension Write FConfigFileExtension
+        Property ConvertPathsToUnix : Boolean Read FConvertPathsToUnix Write FConvertPathsToUnix
+        Property AdditionalOptions : String Read FAdditionalOptions Write FAdditionalOptions
 
-Function DelphiToolOptions : TDelphiToolOptions;
+Function DelphiToolOptions : TDelphiToolOptions
 
 implementation
 
-uses BaseIDEIntf, strdelphitool;
+uses BaseIDEIntf , strdelphitool
 
-function DelphiToolOptions: TDelphiToolOptions;
-begin
-  Result:=TDelphiToolOptions.Instance;
-end;
+function DelphiToolOptions : TDelphiToolOptions:
+    Result := TDelphiToolOptions . Instance
 
 { TDelphiToolOptions }
 
-procedure TDelphiToolOptions.LoadFromConfig(Cfg: TConfigStorage);
-begin
-  CompilerFilename:=Cfg.GetValue(KeyCompiler, CompilerFilename);
-  ConfigFileExtension:=Cfg.GetValue(KeyConfigFileExt, ConfigFileExtension);
-  ConvertPathsToUnix:=Cfg.GetValue(KeyConvertPaths, ConvertPathsToUnix);
-  AdditionalOptions:=Cfg.GetValue(KeyAdditionalOptions, AdditionalOptions);
-end;
+procedure TDelphiToolOptions . LoadFromConfig ( Cfg : TConfigStorage ):
+    CompilerFilename := Cfg . GetValue ( KeyCompiler , CompilerFilename )
+    ConfigFileExtension := Cfg . GetValue ( KeyConfigFileExt , ConfigFileExtension )
+    ConvertPathsToUnix := Cfg . GetValue ( KeyConvertPaths , ConvertPathsToUnix )
+    AdditionalOptions := Cfg . GetValue ( KeyAdditionalOptions , AdditionalOptions )
 
-procedure TDelphiToolOptions.SaveToConfig(Cfg: TConfigStorage);
-begin
-  Cfg.SetDeleteValue(KeyCompiler, CompilerFilename, DefaultCompilerFileName);
-  Cfg.SetDeleteValue(KeyConfigFileExt, ConfigFileExtension, DefaultConfigExtension);
-  Cfg.SetDeleteValue(KeyConvertPaths, ConvertPathsToUnix, DefaultConvertPathsToUnix);
-  Cfg.SetDeleteValue(KeyAdditionalOptions, AdditionalOptions, DefaultAdditionalOptions);
-end;
+procedure TDelphiToolOptions . SaveToConfig ( Cfg : TConfigStorage ):
+    Cfg . SetDeleteValue ( KeyCompiler , CompilerFilename , DefaultCompilerFileName )
+    Cfg . SetDeleteValue ( KeyConfigFileExt , ConfigFileExtension , DefaultConfigExtension )
+    Cfg . SetDeleteValue ( KeyConvertPaths , ConvertPathsToUnix , DefaultConvertPathsToUnix )
+    Cfg . SetDeleteValue ( KeyAdditionalOptions , AdditionalOptions , DefaultAdditionalOptions )
 
-constructor TDelphiToolOptions.Create;
-begin
-  Reset;
-end;
+constructor TDelphiToolOptions . Create:
+    Reset
 
-class constructor TDelphiToolOptions.init;
-begin
-  _Instance:=TDelphiToolOptions.Create;
-end;
+class constructor TDelphiToolOptions . init:
+    _Instance := TDelphiToolOptions . Create
 
-class destructor TDelphiToolOptions.Done;
-begin
-  FreeAndNil(_Instance)
-end;
+class destructor TDelphiToolOptions . Done:
+    FreeAndNil ( _Instance )
 
-procedure TDelphiToolOptions.Load;
+procedure TDelphiToolOptions . Load:
 
-var
-  Cfg: TConfigStorage;
+    var
+        Cfg : TConfigStorage
 
-begin
-  Cfg:=GetIDEConfigStorage(DelphiToolsOptionsFile,true);
-  try
-    LoadFromConfig(Cfg);
-  finally
-    Cfg.Free;
-  end;
-end;
+    Cfg := GetIDEConfigStorage ( DelphiToolsOptionsFile , true )
+    try:
+        LoadFromConfig ( Cfg )
+    finally:
+        Cfg . Free
 
-procedure TDelphiToolOptions.Save;
+procedure TDelphiToolOptions . Save:
 
-var
-  Cfg: TConfigStorage;
+    var
+        Cfg : TConfigStorage
 
-begin
-  Cfg:=GetIDEConfigStorage(DelphiToolsOptionsFile,false);
-  try
-    SaveToConfig(Cfg);
-  finally
-    Cfg.Free;
-  end;
-end;
+    Cfg := GetIDEConfigStorage ( DelphiToolsOptionsFile , false )
+    try:
+        SaveToConfig ( Cfg )
+    finally:
+        Cfg . Free
 
-procedure TDelphiToolOptions.Reset;
-begin
-  CompilerFileName:=DefaultCompilerFileName;
-  ConfigFileExtension:=DefaultConfigExtension;
-  ConvertPathsToUnix:=DefaultConvertPathsToUnix;
-  AdditionalOptions:=DefaultAdditionalOptions;
-end;
+procedure TDelphiToolOptions . Reset:
+    CompilerFileName := DefaultCompilerFileName
+    ConfigFileExtension := DefaultConfigExtension
+    ConvertPathsToUnix := DefaultConvertPathsToUnix
+    AdditionalOptions := DefaultAdditionalOptions
 
 end.
-

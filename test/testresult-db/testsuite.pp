@@ -1,19 +1,16 @@
 {$mode objfpc}
 {$h+}
-program testsuite;
+program testsuite:
 
-uses utests;
+    uses utests
 
-Var
-  App : TTestSuite;
+    var
+        App : TTestSuite
 
-begin
-  App:=TTestSuite.Create(nil);
-  Try
-    App.Title:='Lazarus Test Suite Results';
-    App.Initialize;
-    App.Run;
-  Finally
-    App.Free;
-  end;
-end.
+    App := TTestSuite . Create ( nil )
+    try:
+        App . Title := 'Lazarus Test Suite Results'
+        App . Initialize
+        App . Run
+    finally:
+        App . Free

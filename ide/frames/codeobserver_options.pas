@@ -18,213 +18,172 @@
  *                                                                         *
  ***************************************************************************
 }
-unit codeobserver_options;
+unit codeobserver_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, Graphics, ExtCtrls, Spin, StdCtrls,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf,
-  // IDE
-  LazarusIDEStrConsts, CodeExplOpts;
+// LCL
+// IdeIntf
+// IDE
+uses Classes , SysUtils , Forms , Graphics , ExtCtrls , Spin , StdCtrls , IDEOptionsIntf , IDEOptEditorIntf , LazarusIDEStrConsts , CodeExplOpts
 
 type
 
-  { TCodeObserverOptionsFrame }
+    { TCodeObserverOptionsFrame }
 
-  TCodeObserverOptionsFrame = class(TAbstractIDEOptionsEditor)
-    UnnamedCharConstCheckBox: TCheckBox;
-    CodeObsCategoriesCheckGroup: TCheckGroup;
-    CodeObsIgnoreConstantsLabel: TLabel;
-    COIgnoreConstInFuncsLabel: TLabel;
-    LongProcLineCountLabel: TLabel;
-    LongParamListCountLabel: TLabel;
-    CodeObsIgnoreConstantsMemo: TMemo;
-    COIgnoreConstInFuncsMemo: TMemo;
-    NestedProcCountLabel: TLabel;
-    LongProcLineCountSpinEdit: TSpinEdit;
-    LongParamListCountSpinEdit: TSpinEdit;
-    NestedProcCountSpinEdit: TSpinEdit;
-    CodeObsLeftPanel: TPanel;
-    UnnamedCharConstLabel: TLabel;
-    procedure CodeObsCategoriesCheckGroupItemClick(Sender: TObject;
-      Index: integer);
-  private
-    FCategoryCheckBoxes: array [TCEObserverCategory] of TCheckBox;
-    FGroupCheckBoxes: array [TCEObserverCategoryGroup] of TCheckBox;
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TCodeObserverOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        UnnamedCharConstCheckBox : TCheckBox
+        CodeObsCategoriesCheckGroup : TCheckGroup
+        CodeObsIgnoreConstantsLabel : TLabel
+        COIgnoreConstInFuncsLabel : TLabel
+        LongProcLineCountLabel : TLabel
+        LongParamListCountLabel : TLabel
+        CodeObsIgnoreConstantsMemo : TMemo
+        COIgnoreConstInFuncsMemo : TMemo
+        NestedProcCountLabel : TLabel
+        LongProcLineCountSpinEdit : TSpinEdit
+        LongParamListCountSpinEdit : TSpinEdit
+        NestedProcCountSpinEdit : TSpinEdit
+        CodeObsLeftPanel : TPanel
+        UnnamedCharConstLabel : TLabel
+        procedure CodeObsCategoriesCheckGroupItemClick ( Sender : TObject ; Index : integer )
+        private
+        FCategoryCheckBoxes : array [ TCEObserverCategory ] of TCheckBox
+        FGroupCheckBoxes : array [ TCEObserverCategoryGroup ] of TCheckBox
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
 const
-  GroupCategories: array [TCEObserverCategoryGroup] of TCEObserverCategories = (
-    [cefcLongProcs, cefcLongParamLists, cefcNestedProcs],
-    [cefcEmptyProcs, cefcEmptyBlocks, cefcEmptyClassSections],
-    [cefcUnnamedConsts, cefcUnsortedClassVisibility, cefcUnsortedClassMembers],
-    [cefcPublishedPropWithoutDefault, cefcWrongIndentation, cefcToDos]);
+    GroupCategories : array [ TCEObserverCategoryGroup ] of TCEObserverCategories = ( [ cefcLongProcs , cefcLongParamLists , cefcNestedProcs ] , [ cefcEmptyProcs , cefcEmptyBlocks , cefcEmptyClassSections ] , [ cefcUnnamedConsts , cefcUnsortedClassVisibility , cefcUnsortedClassMembers ] , [ cefcPublishedPropWithoutDefault , cefcWrongIndentation , cefcToDos ] )
 
-function GroupName(AGroup: TCEObserverCategoryGroup): String;
-begin
-  case AGroup of
-    ocgComplexity: Result := lisCEComplexityGroup;
-    ocgEmpty: Result := lisCEEmptyGroup;
-    ocgStyle: Result := lisCEStyleGroup;
-    ocgOther: Result := lisCEOtherGroup;
-    else Result := '?';
-  end;
-end;
+function GroupName ( AGroup : TCEObserverCategoryGroup ) : String:
+    case AGroup of:
+        ocgComplexity:
+            Result := lisCEComplexityGroup
+        ocgEmpty:
+            Result := lisCEEmptyGroup
+        ocgStyle:
+            Result := lisCEStyleGroup
+        ocgOther:
+            Result := lisCEOtherGroup
+        else:
+            Result := '?'
 
 { TCodeObserverOptionsFrame }
 
-procedure TCodeObserverOptionsFrame.CodeObsCategoriesCheckGroupItemClick(
-  Sender: TObject; Index: integer);
-var
-  c: TCEObserverCategory;
-  g: TCEObserverCategoryGroup;
-  hasState: array [Boolean] of Boolean;
-begin
-  CodeObsCategoriesCheckGroup.OnItemClick := nil;
-  try
-    for g := Low(g) to High(g) do begin
-      hasState[true] := false;
-      hasState[false] := false;
-      for c := Low(c) to High(c) do
-        if c in GroupCategories[g] then
-          hasState[FCategoryCheckBoxes[c].Checked] := true;
-      if (Sender <> nil)
-      and (FGroupCheckBoxes[g] = CodeObsCategoriesCheckGroup.Components[Index])
-      then begin
-        // Check/uncheck all categories in group
-        for c := Low(c) to High(c) do
-          if c in GroupCategories[g] then
-            FCategoryCheckBoxes[c].Checked := hasState[false];
-        FGroupCheckBoxes[g].Checked := hasState[false]
-      end
-      else if hasState[true] and hasState[false] then
-        FGroupCheckBoxes[g].State := cbGrayed
-      else
-        FGroupCheckBoxes[g].Checked := not hasState[false];
-    end;
-  finally
-    CodeObsCategoriesCheckGroup.OnItemClick :=
-      @CodeObsCategoriesCheckGroupItemClick;
-  end;
-end;
+procedure TCodeObserverOptionsFrame . CodeObsCategoriesCheckGroupItemClick ( Sender : TObject ; Index : integer ):
+    var
+        c : TCEObserverCategory
+        g : TCEObserverCategoryGroup
+        hasState : array [ Boolean ] of Boolean
+    CodeObsCategoriesCheckGroup . OnItemClick := nil
+    try:
+        for g := Low ( g ) to High ( g ) do:
+            hasState [ true ] := false
+            hasState [ false ] := false
+            for c := Low ( c ) to High ( c ) do:
+                if c in GroupCategories [ g ] then:
+                    hasState [ FCategoryCheckBoxes [ c ] . Checked ] := true
+            if ( Sender <> nil ) and ( FGroupCheckBoxes [ g ] = CodeObsCategoriesCheckGroup . Components [ Index ] ) then:
+                // Check/uncheck all categories in group
+                for c := Low ( c ) to High ( c ) do:
+                    if c in GroupCategories [ g ] then:
+                        FCategoryCheckBoxes [ c ] . Checked := hasState [ false ]
+                FGroupCheckBoxes [ g ] . Checked := hasState [ false ]
+            else if hasState [ true ] and hasState [ false ] then:
+                FGroupCheckBoxes [ g ] . State := cbGrayed
+            else:
+                FGroupCheckBoxes [ g ] . Checked := not hasState [ false ]
+    finally:
+        CodeObsCategoriesCheckGroup . OnItemClick := @ CodeObsCategoriesCheckGroupItemClick
 
-function TCodeObserverOptionsFrame.GetTitle: String;
-begin
-  Result := lisCodeObserver;
-end;
+function TCodeObserverOptionsFrame . GetTitle : String:
+    Result := lisCodeObserver
 
-procedure TCodeObserverOptionsFrame.Setup(
-  ADialog: TAbstractOptionsEditorDialog);
-var
-  c: TCEObserverCategory;
-  g: TCEObserverCategoryGroup;
+procedure TCodeObserverOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    var
+        c : TCEObserverCategory
+        g : TCEObserverCategoryGroup
 
-  function AddCheckBox(ACaption: String): TCheckBox;
-  begin
-    with CodeObsCategoriesCheckGroup do
-      Result := TCheckBox(Components[Items.Add(ACaption)]);
-  end;
+    function AddCheckBox ( ACaption : String ) : TCheckBox:
+        with CodeObsCategoriesCheckGroup do:
+            Result := TCheckBox ( Components [ Items . Add ( ACaption ) ] )
 
-begin
-  CodeObsCategoriesCheckGroup.Caption := lisCEShowCodeObserver;
-  CodeObsCategoriesCheckGroup.OnItemClick := nil;
-  try
-    for g := Low(g) to High(g) do begin
-      FGroupCheckBoxes[g] := AddCheckBox(GroupName(g) + ':');
-      with FGroupCheckBoxes[g] do begin
-        AllowGrayed := true;
-        State := cbGrayed;
-        Font.Style := [fsItalic];
-      end;
-      for c := Low(c) to High(c) do
-        if c in GroupCategories[g] then
-          FCategoryCheckBoxes[c] :=
-            AddCheckBox('   ' + CodeExplorerLocalizedString(c));
-    end;
-  finally
-    CodeObsCategoriesCheckGroup.OnItemClick :=
-      @CodeObsCategoriesCheckGroupItemClick;
-  end;
+    CodeObsCategoriesCheckGroup . Caption := lisCEShowCodeObserver
+    CodeObsCategoriesCheckGroup . OnItemClick := nil
+    try:
+        for g := Low ( g ) to High ( g ) do:
+            FGroupCheckBoxes [ g ] := AddCheckBox ( GroupName ( g ) + ':' )
+            with FGroupCheckBoxes [ g ] do:
+                AllowGrayed := true
+                State := cbGrayed
+                Font . Style := [ fsItalic ]
+            for c := Low ( c ) to High ( c ) do:
+                if c in GroupCategories [ g ] then:
+                    FCategoryCheckBoxes [ c ] := AddCheckBox ( ' ' + CodeExplorerLocalizedString ( c ) )
+    finally:
+        CodeObsCategoriesCheckGroup . OnItemClick := @ CodeObsCategoriesCheckGroupItemClick
 
-  LongProcLineCountLabel.Caption := lisCELongProcLineCount;
-  LongParamListCountLabel.Caption := lisCELongParamListCount;
-  NestedProcCountLabel.Caption := lisCENestedProcCount;
-  UnnamedCharConstLabel.Caption := lisCodeObsCharConst;
-  UnnamedCharConstCheckBox.Caption := lisShow;
-  CodeObsIgnoreConstantsLabel.Caption := lisCodeObsIgnoreeConstants;
-  COIgnoreConstInFuncsLabel.Caption := lisCodeObIgnoreConstInFuncs;
-end;
+    LongProcLineCountLabel . Caption := lisCELongProcLineCount
+    LongParamListCountLabel . Caption := lisCELongParamListCount
+    NestedProcCountLabel . Caption := lisCENestedProcCount
+    UnnamedCharConstLabel . Caption := lisCodeObsCharConst
+    UnnamedCharConstCheckBox . Caption := lisShow
+    CodeObsIgnoreConstantsLabel . Caption := lisCodeObsIgnoreeConstants
+    COIgnoreConstInFuncsLabel . Caption := lisCodeObIgnoreConstInFuncs
 
-procedure TCodeObserverOptionsFrame.ReadSettings(
-  AOptions: TAbstractIDEOptions);
-var
-  c: TCEObserverCategory;
-  Tmp: TStrings;
-begin
-  with TCodeExplorerOptions(AOptions) do
-  begin
-    for c := Low(c) to High(c) do
-      FCategoryCheckBoxes[c].Checked := c in ObserverCategories;
-    CodeObsCategoriesCheckGroupItemClick(nil, -1);
+procedure TCodeObserverOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        c : TCEObserverCategory
+        Tmp : TStrings
+    with TCodeExplorerOptions ( AOptions ) do:
+        for c := Low ( c ) to High ( c ) do:
+            FCategoryCheckBoxes [ c ] . Checked := c in ObserverCategories
+        CodeObsCategoriesCheckGroupItemClick ( nil , - 1 )
 
-    LongProcLineCountSpinEdit.Value := LongProcLineCount;
-    LongParamListCountSpinEdit.Value := LongParamListCount;
-    NestedProcCountSpinEdit.Value := NestedProcCount;
-    UnnamedCharConstCheckBox.Checked := ObserveCharConst;
-    Tmp := CreateListOfCOIgnoreConstants;
-    CodeObsIgnoreConstantsMemo.Lines.Assign(Tmp);
-    Tmp.Free;
-    Tmp := CreateListOfCOIgnoreConstInFuncs;
-    COIgnoreConstInFuncsMemo.Lines.Assign(Tmp);
-    Tmp.Free;
-  end;
-end;
+        LongProcLineCountSpinEdit . Value := LongProcLineCount
+        LongParamListCountSpinEdit . Value := LongParamListCount
+        NestedProcCountSpinEdit . Value := NestedProcCount
+        UnnamedCharConstCheckBox . Checked := ObserveCharConst
+        Tmp := CreateListOfCOIgnoreConstants
+        CodeObsIgnoreConstantsMemo . Lines . Assign ( Tmp )
+        Tmp . Free
+        Tmp := CreateListOfCOIgnoreConstInFuncs
+        COIgnoreConstInFuncsMemo . Lines . Assign ( Tmp )
+        Tmp . Free
 
-procedure TCodeObserverOptionsFrame.WriteSettings(
-  AOptions: TAbstractIDEOptions);
-var
-  NewCategories: TCEObserverCategories;
-  c: TCEObserverCategory;
-begin
-  NewCategories := [];
-  for c := Low(c) to high(c) do
-    if FCategoryCheckBoxes[c].Checked then
-      Include(NewCategories, c);
-  with TCodeExplorerOptions(AOptions) do
-  begin
-    ObserverCategories := NewCategories;
-    LongProcLineCount := LongProcLineCountSpinEdit.Value;
-    LongParamListCount := LongParamListCountSpinEdit.Value;
-    NestedProcCount := NestedProcCountSpinEdit.Value;
-    ObserveCharConst := UnnamedCharConstCheckBox.Checked;
-    SetListOf_COIgnoreConstants(CodeObsIgnoreConstantsMemo.Lines, False);
-    SetListOf_COIgnoreConstInFuncs(COIgnoreConstInFuncsMemo.Lines, False);
-  end;
-end;
+procedure TCodeObserverOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        NewCategories : TCEObserverCategories
+        c : TCEObserverCategory
+    NewCategories := [ ]
+    for c := Low ( c ) to high ( c ) do:
+        if FCategoryCheckBoxes [ c ] . Checked then:
+            Include ( NewCategories , c )
+    with TCodeExplorerOptions ( AOptions ) do:
+        ObserverCategories := NewCategories
+        LongProcLineCount := LongProcLineCountSpinEdit . Value
+        LongParamListCount := LongParamListCountSpinEdit . Value
+        NestedProcCount := NestedProcCountSpinEdit . Value
+        ObserveCharConst := UnnamedCharConstCheckBox . Checked
+        SetListOf_COIgnoreConstants ( CodeObsIgnoreConstantsMemo . Lines , False )
+        SetListOf_COIgnoreConstInFuncs ( COIgnoreConstInFuncsMemo . Lines , False )
 
-class function TCodeObserverOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TCodeExplorerOptions;
-end;
+class function TCodeObserverOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TCodeExplorerOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupCodeExplorer, TCodeObserverOptionsFrame, cdeOptionsFigures);
+RegisterIDEOptionsEditor ( GroupCodeExplorer , TCodeObserverOptionsFrame , cdeOptionsFigures )
 
 end.
-

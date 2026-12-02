@@ -7,10 +7,10 @@
  headers included with XCode 2.4.1
  The original copyright note of is kept on each include file
 }
-unit lobjc;
+unit lobjc
 
 {$ifdef fpc}
-  {$mode objfpc}
+{$mode objfpc}
 {$endif}
 
 {$Packrecords c}
@@ -19,7 +19,7 @@ unit lobjc;
 
 interface
 
-uses unix;
+uses unix
 
 {$include lobjc-api.inc}
 {$include lobjc.inc}
@@ -27,7 +27,8 @@ uses unix;
 
 {$include lobjc-auto.inc}
 {$include lobjc-exception.inc}
-{.$include lobjc-load.inc} // This module is obsolete
+{.$include lobjc-load.inc}
+// This module is obsolete
 {$include lobjc-runtime.inc}
 {$include lobjc-sync.inc}
 
@@ -42,16 +43,12 @@ uses unix;
 implementation
 
 { Macros from error.h }
-procedure NX_RAISE(code: cint; const data1, data2: Pointer);
-begin
-  //the function is not avaialbe in OX 10.5
-  //todo: (use objcrtl?)
-  //_NXRaiseError(code, data1, data2);
-end;
+procedure NX_RAISE ( code : cint ; const data1 , data2 : Pointer ):
+    //the function is not avaialbe in OX 10.5
+    //todo: (use objcrtl?)
+    //_NXRaiseError(code, data1, data2);
 
-procedure NX_RERAISE();
-begin
-//  _NXRaiseError(NXLocalHandler.code, NXLocalHandler.data1, NXLocalHandler.data2);
-end;
+procedure NX_RERAISE ( ):
+    //  _NXRaiseError(NXLocalHandler.code, NXLocalHandler.data1, NXLocalHandler.data2);
 
 end.

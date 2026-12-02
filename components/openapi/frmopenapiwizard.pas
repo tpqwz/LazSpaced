@@ -1,44 +1,43 @@
-unit frmopenapiwizard;
+unit frmopenapiwizard
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ButtonPanel, ExtCtrls, EditBtn, StdCtrls, fraopenapisettings, fpopenapi.codegen;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , ButtonPanel , ExtCtrls , EditBtn , StdCtrls , fraopenapisettings , fpopenapi . codegen
 
 type
 
-  { TOpenapiWizardForm }
+    { TOpenapiWizardForm }
 
-  TOpenapiWizardForm = class(TForm)
-    bpOpenAPICodegen: TButtonPanel;
-    edtBaseFileName: TFileNameEdit;
-    fraSettings: TGeneratorSettingsFrame;
-    lblBaseOutput: TLabel;
-    pnlBottom: TPanel;
-    procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
-    procedure FormCreate(Sender: TObject);
-  private
-    FGenerator: TOpenAPICodeGen;
-    function GetAddToProject: Boolean;
-    function GetBaseFileName: String;
-    function GetOpenAPIFileName: String;
-    function GetOpenGeneratedFiles: Boolean;
-    procedure SetBaseFileName(AValue: String);
-    procedure SetGenerator(AValue: TOpenAPICodeGen);
-    procedure SetOpenAPIFileName(AValue: String);
-  public
-    procedure InitFileNameEdits(const aBaseDir: String);
-    Property Generator : TOpenAPICodeGen read FGenerator Write SetGenerator;
-    Property BaseFileName : String Read GetBaseFileName Write SetBaseFileName;
-    Property OpenAPIFileName : String Read GetOpenAPIFileName Write SetOpenAPIFileName;
-    Property OpenGeneratedFiles : Boolean Read GetOpenGeneratedFiles;
-    Property AddToProject : Boolean Read GetAddToProject;
-  end;
+    TOpenapiWizardForm = class ( TForm ):
+        bpOpenAPICodegen : TButtonPanel
+        edtBaseFileName : TFileNameEdit
+        fraSettings : TGeneratorSettingsFrame
+        lblBaseOutput : TLabel
+        pnlBottom : TPanel
+        procedure FormClose ( Sender : TObject ; var CloseAction : TCloseAction )
+        procedure FormCreate ( Sender : TObject )
+        private
+        FGenerator : TOpenAPICodeGen
+        function GetAddToProject : Boolean
+        function GetBaseFileName : String
+        function GetOpenAPIFileName : String
+        function GetOpenGeneratedFiles : Boolean
+        procedure SetBaseFileName ( AValue : String )
+        procedure SetGenerator ( AValue : TOpenAPICodeGen )
+        procedure SetOpenAPIFileName ( AValue : String )
+        public
+        procedure InitFileNameEdits ( const aBaseDir : String )
+        Property Generator : TOpenAPICodeGen read FGenerator Write SetGenerator
+        Property BaseFileName : String Read GetBaseFileName Write SetBaseFileName
+        Property OpenAPIFileName : String Read GetOpenAPIFileName Write SetOpenAPIFileName
+        Property OpenGeneratedFiles : Boolean Read GetOpenGeneratedFiles
+        Property AddToProject : Boolean Read GetAddToProject
 
 var
-  OpenapiWizardForm: TOpenapiWizardForm;
+    OpenapiWizardForm : TOpenapiWizardForm
 
 implementation
 
@@ -46,61 +45,41 @@ implementation
 
 { TOpenapiWizardForm }
 
-procedure TOpenapiWizardForm.FormCreate(Sender: TObject);
-begin
-  OpenAPIFileName:='';
-  BaseFileName:='';
-end;
+procedure TOpenapiWizardForm . FormCreate ( Sender : TObject ):
+    OpenAPIFileName := ''
+    BaseFileName := ''
 
-procedure TOpenapiWizardForm.FormClose(Sender: TObject; var CloseAction: TCloseAction);
-begin
-  if ModalResult=mrOK then
-    FraSettings.SaveSettings;
-end;
+procedure TOpenapiWizardForm . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    if ModalResult = mrOK then:
+        FraSettings . SaveSettings
 
-function TOpenapiWizardForm.GetBaseFileName: String;
-begin
-  Result:=edtBaseFileName.FileName;
-end;
+function TOpenapiWizardForm . GetBaseFileName : String:
+    Result := edtBaseFileName . FileName
 
-function TOpenapiWizardForm.GetAddToProject: Boolean;
-begin
-  Result:=fraSettings.AddFilesToProject;
-end;
+function TOpenapiWizardForm . GetAddToProject : Boolean:
+    Result := fraSettings . AddFilesToProject
 
-function TOpenapiWizardForm.GetOpenAPIFileName: String;
-begin
-  Result:=fraSettings.OpenAPIFileName;
-end;
+function TOpenapiWizardForm . GetOpenAPIFileName : String:
+    Result := fraSettings . OpenAPIFileName
 
-function TOpenapiWizardForm.GetOpenGeneratedFiles: Boolean;
-begin
-  Result:=fraSettings.OpenGeneratedFiles;
-end;
+function TOpenapiWizardForm . GetOpenGeneratedFiles : Boolean:
+    Result := fraSettings . OpenGeneratedFiles
 
-procedure TOpenapiWizardForm.SetBaseFileName(AValue: String);
-begin
-  edtBaseFileName.FileName:=aValue;
-end;
+procedure TOpenapiWizardForm . SetBaseFileName ( AValue : String ):
+    edtBaseFileName . FileName := aValue
 
-procedure TOpenapiWizardForm.SetGenerator(AValue: TOpenAPICodeGen);
-begin
-  if FGenerator=AValue then Exit;
-  FGenerator:=AValue;
-  fraSettings.Generator:=AValue;
-  fraSettings.ShowSettings;
-end;
+procedure TOpenapiWizardForm . SetGenerator ( AValue : TOpenAPICodeGen ):
+    if FGenerator = AValue then:
+        Exit
+    FGenerator := AValue
+    fraSettings . Generator := AValue
+    fraSettings . ShowSettings
 
-procedure TOpenapiWizardForm.SetOpenAPIFileName(AValue: String);
-begin
-  fraSettings.OpenAPIFileName:=aValue;
-end;
+procedure TOpenapiWizardForm . SetOpenAPIFileName ( AValue : String ):
+    fraSettings . OpenAPIFileName := aValue
 
-procedure TOpenapiWizardForm.InitFileNameEdits(const aBaseDir: String);
-begin
-  fraSettings.InitFileNameEdits(aBaseDir);
-  edtBaseFileName.InitialDir:=aBaseDir;
-end;
+procedure TOpenapiWizardForm . InitFileNameEdits ( const aBaseDir : String ):
+    fraSettings . InitFileNameEdits ( aBaseDir )
+    edtBaseFileName . InitialDir := aBaseDir
 
 end.
-

@@ -1,5 +1,6 @@
-unit UglyIFDEFs;
-{$mode objfpc}{$H+}
+unit UglyIFDEFs
+{$mode objfpc}
+{$H+}
 
 {$ifndef MPI_INCLUDED}
 {$define MPI_INCLUDED}
@@ -12,28 +13,28 @@ unit UglyIFDEFs;
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 {$define HAVE_MPI_OFFSET}
 
 {$if !defined(MPI_BUILD_PROFILING)}
-var c: char;
-{$ENDIF}
+var
+    c : char
+    {$ENDIF}
 
-{$define HAVE_MPI_GREQUEST}
-{$ifndef HAVE_MPI_GREQUEST}
-{$endif}
+    {$define HAVE_MPI_GREQUEST}
+    {$ifndef HAVE_MPI_GREQUEST}
+    {$endif}
 
-{$undef MPI_File_f2c}
+    {$undef MPI_File_f2c}
 
-{$IFDEF Bla}
+    {$IFDEF Bla}
 
-{$ELSE}
-var i: integer;
-{$ENDIF}
+    {$ELSE}
+var
+    i : integer
+    {$ENDIF}
 
 implementation
 
 end.
-

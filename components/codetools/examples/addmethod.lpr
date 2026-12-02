@@ -23,78 +23,65 @@
   Abstract:
     Simple demonstrating, how to add a method to a class.
 }
-program AddMethod;
+program AddMethod:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils,
-  // LazUtils
-  LazFileUtils,
-  // CodeTools
-  CodeCache, CodeToolsConfig, CodeToolManager, CodeCompletionTool, SimpleUnit1;
-  
-const
-  ConfigFilename = 'codetools.config';
-type
-  TMyMethodType = function(Sender: TObject; AValue: integer): string of object;
+    // LazUtils
+    // CodeTools
+    uses SysUtils , LazFileUtils , CodeCache , CodeToolsConfig , CodeToolManager , CodeCompletionTool , SimpleUnit1
 
-var
-  Filename: string;
-  Code: TCodeBuffer;
-  Tool: TCodeTool;
-  AClassName: String;
-  MethodName: String;
-  MethodDefinition: String;
-  CleanMethodDefinition: String;
-  i: Integer;
-begin
-  // Example: find declaration of 'TObject'
+    const
+        ConfigFilename = 'codetools.config'
+    type
+        TMyMethodType = function ( Sender : TObject ; AValue : integer ) : string of object
 
-  // init the codetools
-  CodeToolBoss.SimpleInit(ConfigFilename);
+    var
+        Filename : string
+        Code : TCodeBuffer
+        Tool : TCodeTool
+        AClassName : String
+        MethodName : String
+        MethodDefinition : String
+        CleanMethodDefinition : String
+        i : Integer
+    // Example: find declaration of 'TObject'
 
-  // load the file
-  Filename:=AppendPathDelim(GetCurrentDir)+'scanexamples'+PathDelim
-    +'simpleunit1.pas';
-  Code:=CodeToolBoss.LoadFile(Filename,false,false);
-  if Code=nil then
-    raise Exception.Create('loading failed '+Filename);
+    // init the codetools
+    CodeToolBoss . SimpleInit ( ConfigFilename )
 
-  // Example 1: add a method compatible to TMyMethodType
-  if CodeToolBoss.CreatePublishedMethod(Code,'TMyClass','NewMethod',
-    typeinfo(TMyMethodType),true) then
-  begin
-    writeln('Method added: ');
-    writeln(Code.Source);
-  end else begin
-    raise Exception.Create('Adding method failed');
-  end;
+    // load the file
+    Filename := AppendPathDelim ( GetCurrentDir ) + 'scanexamples' + PathDelim + 'simpleunit1.pas'
+    Code := CodeToolBoss . LoadFile ( Filename , false , false )
+    if Code = nil then:
+        raise Exception . Create ( 'loading failed ' + Filename )
 
-  // Example 2: adding methods directly, but several at a time
-  AClassName:='TMyClass';
-  if not CodeToolBoss.InitClassCompletion(Code,UpperCase(AClassName),Tool) then
-    raise Exception.Create('Explore failed');
+    // Example 1: add a method compatible to TMyMethodType
+    if CodeToolBoss . CreatePublishedMethod ( Code , 'TMyClass' , 'NewMethod' , typeinfo ( TMyMethodType ) , true ) then:
+        writeln ( 'Method added: ' )
+        writeln ( Code . Source )
+    else:
+        raise Exception . Create ( 'Adding method failed' )
 
-  for i:=1 to 3 do begin
-    MethodName:='NewProc'+IntToStr(i);
-    MethodDefinition:='procedure '+MethodName
-                                +'(Sender:TObject; AValue:integer);';
-    // check, to not add an already existing method.
-    // Create a search mask: only method names, parameter types and semicolon.
-    // no class name, no 'procedure' keyword, no comments, no defaults,
-    // no unneeded spaces, no result type, no parameter names, uppercase,
-    // no modifiers (e.g. virtual)
-    CleanMethodDefinition:=UpperCase(MethodName+'(:TObject;:integer);');
-    if not Tool.ProcExistsInCodeCompleteClass(CleanMethodDefinition) then
-      Tool.AddClassInsertion(CleanMethodDefinition, MethodDefinition, MethodName,
-                             ncpPublishedProcs);
-  end;
+    // Example 2: adding methods directly, but several at a time
+    AClassName := 'TMyClass'
+    if not CodeToolBoss . InitClassCompletion ( Code , UpperCase ( AClassName ) , Tool ) then:
+        raise Exception . Create ( 'Explore failed' )
 
-  if not Tool.ApplyClassCompletion(true) then
-    raise Exception.Create('Explore failed');
-  writeln('Method added: ');
-  writeln(Code.Source);
-end.
+    for i := 1 to 3 do:
+        MethodName := 'NewProc' + IntToStr ( i )
+        MethodDefinition := 'procedure ' + MethodName + '(Sender:TObject; AValue:integer);'
+        // check, to not add an already existing method.
+        // Create a search mask: only method names, parameter types and semicolon.
+        // no class name, no 'procedure' keyword, no comments, no defaults,
+        // no unneeded spaces, no result type, no parameter names, uppercase,
+        // no modifiers (e.g. virtual)
+        CleanMethodDefinition := UpperCase ( MethodName + '(:TObject;:integer);' )
+        if not Tool . ProcExistsInCodeCompleteClass ( CleanMethodDefinition ) then:
+            Tool . AddClassInsertion ( CleanMethodDefinition , MethodDefinition , MethodName , ncpPublishedProcs )
 
-
+    if not Tool . ApplyClassCompletion ( true ) then:
+        raise Exception . Create ( 'Explore failed' )
+    writeln ( 'Method added: ' )
+    writeln ( Code . Source )

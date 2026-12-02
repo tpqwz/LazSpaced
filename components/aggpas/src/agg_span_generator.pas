@@ -23,68 +23,47 @@
 // 27.01.2006-Milano: Unit port establishment
 //
 { agg_span_generator.pas }
-unit
- agg_span_generator ;
+unit agg_span_generator
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_span_allocator ,
- agg_vertex_source ,
- agg_color ;
+uses agg_basics , agg_span_allocator , agg_vertex_source , agg_color
 
 { TYPES DEFINITION }
 type
- span_generator_ptr = ^span_generator;
- span_generator = object(vertex_source )
-   m_alloc : span_allocator_ptr;
+    span_generator_ptr = ^ span_generator
+    span_generator = object ( vertex_source ):
+        m_alloc : span_allocator_ptr
 
-   constructor Construct(alloc : span_allocator_ptr );
+        constructor Construct ( alloc : span_allocator_ptr )
 
-   procedure allocator_(alloc : span_allocator_ptr );
-   function  _allocator : span_allocator_ptr;
+        procedure allocator_ ( alloc : span_allocator_ptr )
+        function _allocator : span_allocator_ptr
 
-   procedure prepare (max_span_len : unsigned ); virtual;
-   function  generate(x ,y : int; len : unsigned ) : aggclr_ptr; virtual; abstract;
+        procedure prepare ( max_span_len : unsigned ); virtual;
+        function generate ( x , y : int ; len : unsigned ) : aggclr_ptr; virtual; abstract;
 
-  end;
+    { GLOBAL PROCEDURES }
 
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor span_generator.Construct;
-begin
- m_alloc:=alloc;
-
-end;
+constructor span_generator . Construct:
+    m_alloc := alloc
 
 { ALLOCATOR_ }
-procedure span_generator.allocator_;
-begin
- m_alloc:=alloc;
-
-end;
+procedure span_generator . allocator_:
+    m_alloc := alloc
 
 { _ALLOCATOR }
-function span_generator._allocator;
-begin
- result:=m_alloc;
-
-end;
+function span_generator . _allocator:
+    result := m_alloc
 
 { PREPARE }
-procedure span_generator.prepare;
-begin
- m_alloc.allocate(max_span_len );
+procedure span_generator . prepare:
+    m_alloc . allocate ( max_span_len )
 
-end;
-
-END.
-
+end.

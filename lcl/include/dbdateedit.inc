@@ -10,154 +10,108 @@
 
 { Private Methods }
 
-procedure TDBDateEdit.DataChange(Sender: TObject);
-begin
-  if (FDataLink.Field <> nil) and (not FDataLink.Field.IsNull) then
-    Self.Date := FDataLink.Field.AsDateTime
-  else
-    Text := '';
-end;
+procedure TDBDateEdit . DataChange ( Sender : TObject ):
+    if ( FDataLink . Field <> nil ) and ( not FDataLink . Field . IsNull ) then:
+        Self . Date := FDataLink . Field . AsDateTime
+    else:
+        Text := ''
 
-procedure TDBDateEdit.UpdateData(Sender: TObject);
-begin
-  if Text = '' then
-    FDataLink.Field.Clear
-  else
-    FDataLink.Field.AsDateTime := Self.Date;
-end;
+procedure TDBDateEdit . UpdateData ( Sender : TObject ):
+    if Text = '' then:
+        FDataLink . Field . Clear
+    else:
+        FDataLink . Field . AsDateTime := Self . Date
 
-function TDBDateEdit.GetDataField: string;
-begin
-  Result := FDataLink.FieldName;
-end;
+function TDBDateEdit . GetDataField : string:
+    Result := FDataLink . FieldName
 
-function TDBDateEdit.GetDataSource: TDataSource;
-begin
-  Result := FDataLink.DataSource;
-end;
+function TDBDateEdit . GetDataSource : TDataSource:
+    Result := FDataLink . DataSource
 
-function TDBDateEdit.GetField: TField;
-begin
-  Result := FDataLink.Field;
-end;
+function TDBDateEdit . GetField : TField:
+    Result := FDataLink . Field
 
-procedure TDBDateEdit.SetDataField(const Value: string);
-begin
-  FDataLink.FieldName := Value;
-end;
+procedure TDBDateEdit . SetDataField ( const Value : string ):
+    FDataLink . FieldName := Value
 
-procedure TDBDateEdit.SetDataSource(Value: TDataSource);
-begin
-  ChangeDataSource(Self, FDataLink, Value);
-end;
+procedure TDBDateEdit . SetDataSource ( Value : TDataSource ):
+    ChangeDataSource ( Self , FDataLink , Value )
 
-procedure TDBDateEdit.CMGetDataLink(var Message: TLMessage);
-begin
-  Message.Result := PtrUInt(FDataLink);
-end;
+procedure TDBDateEdit . CMGetDataLink ( var Message : TLMessage ):
+    Message . Result := PtrUInt ( FDataLink )
 
 { Protected Methods}
-procedure TDBDateEdit.Notification(AComponent: TComponent; Operation: TOperation);
-begin
-  inherited;
-  if Operation=opRemove then
-    if assigned(FDataLink) and (AComponent=DataSource) then
-      DataSource:=nil;
-end;
+procedure TDBDateEdit . Notification ( AComponent : TComponent ; Operation : TOperation ):
+    inherited
+    if Operation = opRemove then:
+        if assigned ( FDataLink ) and ( AComponent = DataSource ) then:
+            DataSource := nil
 
-function TDBDateEdit.EditCanModify: Boolean;
-begin
-  Result := FDataLink.CanModify;
-end;
+function TDBDateEdit . EditCanModify : Boolean:
+    Result := FDataLink . CanModify
 
-procedure TDBDateEdit.EditEnter;
-begin
-  inherited;
-  if not FDataLink.Editing then
-    FDataLink.Reset;
-end;
+procedure TDBDateEdit . EditEnter:
+    inherited
+    if not FDataLink . Editing then:
+        FDataLink . Reset
 
-procedure TDBDateEdit.EditKeyDown(var Key: Word; Shift: TShiftState);
-begin
-  inherited;
-  case Key of
-    VK_ESCAPE:
-      //cancel out of editing by reset on Esc
-      if FDataLink.Editing then begin
-        FDataLink.Reset;
-        Key := VK_UNKNOWN;
-      end;
-    VK_DELETE, VK_BACK:
-      if not FDataLink.Edit then
-        Key := VK_UNKNOWN;
-  end;
-end;
+procedure TDBDateEdit . EditKeyDown ( var Key : Word ; Shift : TShiftState ):
+    inherited
+    case Key of:
+        VK_ESCAPE:
+            //cancel out of editing by reset on Esc
+            if FDataLink . Editing then:
+                FDataLink . Reset
+                Key := VK_UNKNOWN
+        VK_DELETE , VK_BACK:
+            if not FDataLink . Edit then:
+                Key := VK_UNKNOWN
 
-procedure TDBDateEdit.EditKeyPress(var Key: Char);
-begin
-  inherited;
-  case Key of
-    #32..#255: //standard keys
-      if not assigned(FDataLink.Field) or not Field.IsValidChar(Key) or not FDataLink.Edit then
-        Key:=#0;
-  end;
-end;
+procedure TDBDateEdit . EditKeyPress ( var Key : Char ):
+    inherited
+    case Key of:
+        #32 .. #255:
+            //standard keys
+            if not assigned ( FDataLink . Field ) or not Field . IsValidChar ( Key ) or not FDataLink . Edit then:
+                Key := #0
 
-procedure TDBDateEdit.ButtonClick;
-begin
-  if not Focused then
-    SetFocus;
-  if FDataLink.CanModify then
-    FDataLink.Edit;
-  inherited;
-end;
+procedure TDBDateEdit . ButtonClick:
+    if not Focused then:
+        SetFocus
+    if FDataLink . CanModify then:
+        FDataLink . Edit
+    inherited
 
-procedure TDBDateEdit.EditChange;
-begin
-  if FDataLink.Editing then
-    FDataLink.Modified;
-  inherited;
-end;
+procedure TDBDateEdit . EditChange:
+    if FDataLink . Editing then:
+        FDataLink . Modified
+    inherited
 
-procedure TDBDateEdit.EditExit;
-begin
-  inherited;
-  if FDataLink.Editing then
-    FDataLink.UpdateRecord
-  else
-    FDataLink.Reset;
-end;
+procedure TDBDateEdit . EditExit:
+    inherited
+    if FDataLink . Editing then:
+        FDataLink . UpdateRecord
+    else:
+        FDataLink . Reset
 
-procedure TDBDateEdit.Reset;
-begin
-  FDataLink.Reset;
-  inherited;
-end;
+procedure TDBDateEdit . Reset:
+    FDataLink . Reset
+    inherited
 
 { Public Methods }
-constructor TDBDateEdit.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FDataLink := TFieldDataLink.Create;
-  FDataLink.Control := Self;
-  FDataLink.OnDataChange := @DataChange;
-  FDataLink.OnUpdateData := @UpdateData;
-end;
+constructor TDBDateEdit . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FDataLink := TFieldDataLink . Create
+    FDataLink . Control := Self
+    FDataLink . OnDataChange := @ DataChange
+    FDataLink . OnUpdateData := @ UpdateData
 
-destructor TDBDateEdit.Destroy;
-begin
-  FDataLink.Destroy;
-  inherited Destroy;
-end;
+destructor TDBDateEdit . Destroy:
+    FDataLink . Destroy
+    inherited Destroy
 
-function TDBDateEdit.ExecuteAction(AAction: TBasicAction): Boolean;
-begin
-  Result := inherited ExecuteAction(AAction) or
-            assigned(FDataLink) and FDataLink.ExecuteAction(AAction);
-end;
+function TDBDateEdit . ExecuteAction ( AAction : TBasicAction ) : Boolean:
+    Result := inherited ExecuteAction ( AAction ) or assigned ( FDataLink ) and FDataLink . ExecuteAction ( AAction )
 
-function TDBDateEdit.UpdateAction(AAction: TBasicAction): Boolean;
-begin
-  Result := inherited UpdateAction(AAction) or
-            assigned(FDataLink) and FDataLink.UpdateAction(AAction);
-end;
+function TDBDateEdit . UpdateAction ( AAction : TBasicAction ) : Boolean:
+    Result := inherited UpdateAction ( AAction ) or assigned ( FDataLink ) and FDataLink . UpdateAction ( AAction )

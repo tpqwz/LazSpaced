@@ -28,26 +28,23 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit reglazmru;
+unit reglazmru
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, mrumanager, lresources;
+uses Classes , SysUtils , mrumanager , lresources
 
-procedure Register;
+procedure Register
 
 implementation
 
 {$R regmru.res}
 
-procedure Register;
+procedure Register:
 
-begin
-  RegisterComponents('Misc',[TMRUMenuManager]);
-end;
+    RegisterComponents ( 'Misc' , [ TMRUMenuManager ] )
 
 end.
-

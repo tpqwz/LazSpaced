@@ -1,17 +1,13 @@
-program TestFpGdbmi;
+program TestFpGdbmi:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  TestDbgControlForm,
-  Interfaces, Forms, GuiTestRunner, TestWatches, FpGdbmiDebugger, TestBase;
+    uses TestDbgControlForm , Interfaces , Forms , GuiTestRunner , TestWatches , FpGdbmiDebugger , TestBase
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  TestBase.TestGdbClass := TFpGDBMIDebugger;
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    TestBase . TestGdbClass := TFpGDBMIDebugger
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

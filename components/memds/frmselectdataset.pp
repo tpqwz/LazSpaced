@@ -9,210 +9,169 @@
 
   This unit registers the TMemDataset components of the FCL.
 }
-unit frmSelectDataset;
+unit frmSelectDataset
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, DB, LResources, Forms, Controls, Graphics, Dialogs,
-  StdCtrls, Buttons, MemDS, ComponentEditors, PropEdits, LazarusPackageIntf;
+uses Classes , SysUtils , DB , LResources , Forms , Controls , Graphics , Dialogs , StdCtrls , Buttons , MemDS , ComponentEditors , PropEdits , LazarusPackageIntf
 
-Type
+type
 
-  { TMemDatasetEditor }
+    { TMemDatasetEditor }
 
-  TMemDatasetEditor = Class(TComponentEditor)
-  private
-    DefaultEditor: TBaseComponentEditor;
-  Public
-    constructor Create(AComponent: TComponent; ADesigner: TComponentEditorDesigner); override;
-    destructor Destroy; override;
-    procedure ExecuteVerb(Index: Integer); override;
-    function GetVerb(Index: Integer): string; override;
-    function GetVerbCount: Integer; override;
-    Function GetMemDataset : TMemDataset;
-    Procedure CopyDataset; virtual;
-    Procedure CreateTable; virtual;
-  end;
+    TMemDatasetEditor = Class ( TComponentEditor ):
+        private
+        DefaultEditor : TBaseComponentEditor
+        public
+        constructor Create ( AComponent : TComponent ; ADesigner : TComponentEditorDesigner ); override;
+        destructor Destroy; override;
+        procedure ExecuteVerb ( Index : Integer ); override;
+        function GetVerb ( Index : Integer ) : string; override;
+        function GetVerbCount : Integer; override;
+        Function GetMemDataset : TMemDataset
+        Procedure CopyDataset; virtual;
+        Procedure CreateTable; virtual;
 
-  { TSelectSrcDatasetForm }
+    { TSelectSrcDatasetForm }
 
-  TSelectSrcDatasetForm = class(TForm)
-    BOK: TButton;
-    BCancel: TButton;
-    CBMetaDataOnly: TCheckBox;
-    LLBDatasets: TLabel;
-    LBDatasets: TListBox;
-    procedure BOKClick(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-    procedure LBDatasetsClick(Sender: TObject);
-  private
-  public
-  end;
+    TSelectSrcDatasetForm = class ( TForm ):
+        BOK : TButton
+        BCancel : TButton
+        CBMetaDataOnly : TCheckBox
+        LLBDatasets : TLabel
+        LBDatasets : TListBox
+        procedure BOKClick ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        procedure LBDatasetsClick ( Sender : TObject )
+        private
+        public
 
-Resourcestring
-  SErrComponentNotFound = 'Error: Component "%s" not found';
-  SMenuCreateDataset    = 'Create dataset';
-  SMenuCopyDataset      = 'Copy data from Dataset';
-  SErrSelectDataset = 'Please select a dataset first';
+resourcestring
+    SErrComponentNotFound = 'Error: Component "%s" not found'
+    SMenuCreateDataset = 'Create dataset'
+    SMenuCopyDataset = 'Copy data from Dataset'
+    SErrSelectDataset = 'Please select a dataset first'
 
-  SCaption = 'Select dataset to copy from';
-  SCopyMeta = 'Copy only metadata';
-  SDataset = '&Dataset to copy from:';
-  SOkBtn  = 'OK';
-  SCancelBtn = 'Cancel';
+    SCaption = 'Select dataset to copy from'
+    SCopyMeta = 'Copy only metadata'
+    SDataset = '&Dataset to copy from:'
+    SOkBtn = 'OK'
+    SCancelBtn = 'Cancel'
 
 var
-  SelectSrcDatasetForm: TSelectSrcDatasetForm;
+    SelectSrcDatasetForm : TSelectSrcDatasetForm
 
-procedure Register;
-
+procedure Register
 
 implementation
 
 {$R *.lfm}
 {$R memdsicons.res}
 
-procedure RegisterUnitMemDS;
-begin
-  RegisterComponents('Data Access',[TMemDataset]);
-end;
+procedure RegisterUnitMemDS:
+    RegisterComponents ( 'Data Access' , [ TMemDataset ] )
 
-procedure Register;
-begin
-  RegisterUnit('MemDS',@RegisterUnitMemDS);
-  RegisterComponentEditor(TMemDataset,TMemdatasetEditor) ;
-  RegisterPropertyEditor(TypeInfo(String),TMemDataset,'FileName',
-                         TFileNamePropertyEditor);
-end;
+procedure Register:
+    RegisterUnit ( 'MemDS' , @ RegisterUnitMemDS )
+    RegisterComponentEditor ( TMemDataset , TMemdatasetEditor )
+    RegisterPropertyEditor ( TypeInfo ( String ) , TMemDataset , 'FileName' , TFileNamePropertyEditor )
 
 { TMemDatasetEditor }
 
-constructor TMemDatasetEditor.Create(AComponent: TComponent;
-  ADesigner: TComponentEditorDesigner);
-var
-  CompClass: TClass;
-begin
-  inherited Create(AComponent, ADesigner);
-  CompClass := PClass(Acomponent)^;
-  try
-    PClass(AComponent)^ := TDataSet;
-    DefaultEditor := GetComponentEditor(AComponent, ADesigner);
-  finally
-    PClass(AComponent)^ := CompClass;
-  end;
-end;
+constructor TMemDatasetEditor . Create ( AComponent : TComponent ; ADesigner : TComponentEditorDesigner ):
+    var
+        CompClass : TClass
+    inherited Create ( AComponent , ADesigner )
+    CompClass := PClass ( Acomponent ) ^
+    try:
+        PClass ( AComponent ) ^ := TDataSet
+        DefaultEditor := GetComponentEditor ( AComponent , ADesigner )
+    finally:
+        PClass ( AComponent ) ^ := CompClass
 
-destructor TMemDatasetEditor.Destroy;
-begin
-  DefaultEditor.Free;
-  inherited Destroy;
-end;
+destructor TMemDatasetEditor . Destroy:
+    DefaultEditor . Free
+    inherited Destroy
 
-procedure TMemDatasetEditor.ExecuteVerb(Index: Integer);
+procedure TMemDatasetEditor . ExecuteVerb ( Index : Integer ):
 
-begin
-  if Index < DefaultEditor.GetVerbCount then
-    DefaultEditor.ExecuteVerb(Index)
-  else
-  begin
-    case Index - DefaultEditor.GetVerbCount of
-      0 : CreateTable;
-      1 : CopyDataset;
-    end;
-  end;
-end;
+    if Index < DefaultEditor . GetVerbCount then:
+        DefaultEditor . ExecuteVerb ( Index )
+    else:
+        case Index - DefaultEditor . GetVerbCount of:
+            0:
+                CreateTable
+            1:
+                CopyDataset
 
-function TMemDatasetEditor.GetVerb(Index: Integer): string;
-begin
-  if Index < DefaultEditor.GetVerbCount then
-    Result := DefaultEditor.GetVerb(Index)
-  else
-  begin
-    case Index - DefaultEditor.GetVerbCount of
-      0 : Result:=SMenuCreateDataset;
-      1 : Result:=SMenuCopyDataset;
-    end;
-  end;
-end;
+function TMemDatasetEditor . GetVerb ( Index : Integer ) : string:
+    if Index < DefaultEditor . GetVerbCount then:
+        Result := DefaultEditor . GetVerb ( Index )
+    else:
+        case Index - DefaultEditor . GetVerbCount of:
+            0:
+                Result := SMenuCreateDataset
+            1:
+                Result := SMenuCopyDataset
 
-function TMemDatasetEditor.GetVerbCount: Integer;
-begin
-  Result:=DefaultEditor.GetVerbCount + 2;
-end;
+function TMemDatasetEditor . GetVerbCount : Integer:
+    Result := DefaultEditor . GetVerbCount + 2
 
-function TMemDatasetEditor.GetMemDataset: TMemDataset;
-begin
-  Result:=GetComponent as TMemDataset;
-end;
+function TMemDatasetEditor . GetMemDataset : TMemDataset:
+    Result := GetComponent as TMemDataset
 
-procedure TMemDatasetEditor.CopyDataset;
+procedure TMemDatasetEditor . CopyDataset:
 
-Var
-  DSN : String;
-  DS  : TDataset;
-  I   : integer;
-  F   : TComponent;
-begin
-  With TSelectSrcDatasetForm.Create(Application) do
-    Try
-      F:=GetDesigner.Form;
-      For I:=0 to F.ComponentCount-1 do
-        if (F.Components[i] is TDataset) and
-           (F.Components[i]<>GetComponent) then
-          LBDatasets.Items.Add(F.Components[i].Name);
-      If ShowModal=mrOK then
-        begin
-        With LBDatasets do
-          DSN:=Items[ItemIndex];
-        DS:=Nil;
-        I:=0;
-        While (DS=Nil) and (I<F.ComponentCount) do
-          if (F.Components[i] is TDataset) and
-             (F.Components[i].Name=DSN) then
-            DS:=F.Components[i] as TDataset
-          else
-            Inc(I);
-        If (DS=Nil) then
-          Raise Exception.CreateFmt(SErrComponentNotFound,[DSN]);
-        GetMemDataset.CopyFromDataSet(DS,Not CBMetaDataOnly.Checked);
-        // Modified;
-        end;
-    Finally
-      Free;
-    end;
-end;
+    var
+        DSN : String
+        DS : TDataset
+        I : integer
+        F : TComponent
+    With TSelectSrcDatasetForm . Create ( Application ) do:
+        try:
+            F := GetDesigner . Form
+            For I := 0 to F . ComponentCount - 1 do:
+                if ( F . Components [ i ] is TDataset ) and ( F . Components [ i ] <> GetComponent ) then:
+                    LBDatasets . Items . Add ( F . Components [ i ] . Name )
+            If ShowModal = mrOK then:
+                With LBDatasets do:
+                    DSN := Items [ ItemIndex ]
+                DS := Nil
+                I := 0
+                While ( DS = Nil ) and ( I < F . ComponentCount ) do:
+                    if ( F . Components [ i ] is TDataset ) and ( F . Components [ i ] . Name = DSN ) then:
+                        DS := F . Components [ i ] as TDataset
+                    else:
+                        Inc ( I )
+                If ( DS = Nil ) then:
+                    Raise Exception . CreateFmt ( SErrComponentNotFound , [ DSN ] )
+                GetMemDataset . CopyFromDataSet ( DS , Not CBMetaDataOnly . Checked )
+                // Modified;
+        finally:
+            Free
 
-procedure TMemDatasetEditor.CreateTable;
-begin
-  GetMemdataset.CreateTable;
-end;
+procedure TMemDatasetEditor . CreateTable:
+    GetMemdataset . CreateTable
 
 { TSelectSrcDatasetForm }
 
-procedure TSelectSrcDatasetForm.LBDatasetsClick(Sender: TObject);
-begin
-  if Sender=nil then ;
-  BOK.Enabled:=True;
-end;
+procedure TSelectSrcDatasetForm . LBDatasetsClick ( Sender : TObject ):
+    if Sender = nil then:
+    BOK . Enabled := True
 
-procedure TSelectSrcDatasetForm.BOKClick(Sender: TObject);
-begin
-  if Sender=nil then ;
-  If LBDatasets.ItemIndex=-1 then
-    Raise Exception.Create(SErrSelectDataset)
-end;
+procedure TSelectSrcDatasetForm . BOKClick ( Sender : TObject ):
+    if Sender = nil then:
+    If LBDatasets . ItemIndex = - 1 then:
+        Raise Exception . Create ( SErrSelectDataset )
 
-procedure TSelectSrcDatasetForm.FormCreate(Sender: TObject);
-begin
-  Caption := SCaption;
-  CBMetaDataOnly.Caption := SCopyMeta;
-  LLBDatasets.Caption := SDataset;
-  BOK.Caption := SOkBtn;
-  BCancel.Caption := SCancelBtn;
-end;
+procedure TSelectSrcDatasetForm . FormCreate ( Sender : TObject ):
+    Caption := SCaption
+    CBMetaDataOnly . Caption := SCopyMeta
+    LLBDatasets . Caption := SDataset
+    BOK . Caption := SOkBtn
+    BCancel . Caption := SCancelBtn
 
 end.
-

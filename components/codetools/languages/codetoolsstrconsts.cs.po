@@ -743,7 +743,9 @@ msgid "Packager Units Directory"
 msgstr "Adresář jednotek balíčkovače"
 
 #: codetoolsstrconsts.ctspointhintprocstartat
-msgid ".  Hint: proc start at "
+#, fuzzy
+#| msgid ".  Hint: proc start at "
+msgid ". Hint: proc start at "
 msgstr ".  Pokyn: procedura začíná na "
 
 #: codetoolsstrconsts.ctspointstartat

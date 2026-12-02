@@ -27,73 +27,69 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit MainUnit;
+unit MainUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, math, FileUtil, LazFileUtils, LazLoggerBase, LazUTF8, SynEdit,
-  SynHighlighterXML, AnchorDocking, AnchorDockStorage, ADLayoutViewer, Forms,
-  Controls, Graphics, Dialogs, ComCtrls, ExtCtrls, Buttons, StdCtrls,
-  XMLPropStorage;
+uses Classes , SysUtils , math , FileUtil , LazFileUtils , LazLoggerBase , LazUTF8 , SynEdit , SynHighlighterXML , AnchorDocking , AnchorDockStorage , ADLayoutViewer , Forms , Controls , Graphics , Dialogs , ComCtrls , ExtCtrls , Buttons , StdCtrls , XMLPropStorage
 
 type
 
-  { TADRestDbg }
+    { TADRestDbg }
 
-  TADRestDbg = class(TForm)
-    OriginalFileLabel: TLabel;
-    OriginalLayoutPanel: TPanel;
-    OriginalLayoutToolBar: TPanel;
-    OriginalZoomTrackBar: TTrackBar;
-    RestoredFileLabel: TLabel;
-    RestoredLayoutPanel: TPanel;
-    RestoredLayoutToolBar: TPanel;
-    RestoredZoomLabel: TLabel;
-    RestoredZoomTrackBar: TTrackBar;
-    SplitterXMLLayout: TSplitter;
-    SplitterBetweenXML: TSplitter;
-    OriginalSynEdit: TSynEdit;
-    RestoredSynEdit: TSynEdit;
-    SplitterBetweenLayouts: TSplitter;
-    SynXMLSyn1: TSynXMLSyn;
-    MainToolBar: TToolBar;
-    OpenToolButton: TToolButton;
-    OpenRecentToolButton: TToolButton;
-    OriginalZoomLabel: TLabel;
-    procedure FormClose(Sender: TObject; var {%H-}CloseAction: TCloseAction);
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
-    procedure OpenRecentToolButtonClick(Sender: TObject);
-    procedure OpenToolButtonClick(Sender: TObject);
-    procedure OriginalZoomTrackBarChange(Sender: TObject);
-    procedure RestoredZoomTrackBarChange(Sender: TObject);
-  private
-    FConfigFilename: string;
-    FOriginalFilename: string;
-    FSettings: TAnchorDockSettings;
-    function GetOriginalLayout: TAnchorDockLayoutTree;
-    function GetRestoredLayout: TAnchorDockLayoutTree;
-    procedure LoadConfig;
-    procedure SaveConfig;
-  public
-    OriginalView: TADLayoutTreeView;
-    RestoredView: TADLayoutTreeView;
-    procedure OpenLayout(Filename: string);
-    procedure LoadSettingsFromOriginalSynedit;
-    procedure ComputeRestoredLayout;
-    procedure LoadRestoredXML;
-    property Settings: TAnchorDockSettings read FSettings;
-    property OriginalLayout: TAnchorDockLayoutTree read GetOriginalLayout;
-    property OriginalFilename: string read FOriginalFilename;
-    property RestoredLayout: TAnchorDockLayoutTree read GetRestoredLayout;
-    property ConfigFilename: string read FConfigFilename write FConfigFilename;
-  end;
+    TADRestDbg = class ( TForm ):
+        OriginalFileLabel : TLabel
+        OriginalLayoutPanel : TPanel
+        OriginalLayoutToolBar : TPanel
+        OriginalZoomTrackBar : TTrackBar
+        RestoredFileLabel : TLabel
+        RestoredLayoutPanel : TPanel
+        RestoredLayoutToolBar : TPanel
+        RestoredZoomLabel : TLabel
+        RestoredZoomTrackBar : TTrackBar
+        SplitterXMLLayout : TSplitter
+        SplitterBetweenXML : TSplitter
+        OriginalSynEdit : TSynEdit
+        RestoredSynEdit : TSynEdit
+        SplitterBetweenLayouts : TSplitter
+        SynXMLSyn1 : TSynXMLSyn
+        MainToolBar : TToolBar
+        OpenToolButton : TToolButton
+        OpenRecentToolButton : TToolButton
+        OriginalZoomLabel : TLabel
+        procedure FormClose ( Sender : TObject ; var {%H-} CloseAction : TCloseAction )
+        procedure FormCreate ( Sender : TObject )
+        procedure FormDestroy ( Sender : TObject )
+        procedure OpenRecentToolButtonClick ( Sender : TObject )
+        procedure OpenToolButtonClick ( Sender : TObject )
+        procedure OriginalZoomTrackBarChange ( Sender : TObject )
+        procedure RestoredZoomTrackBarChange ( Sender : TObject )
+        private
+        FConfigFilename : string
+        FOriginalFilename : string
+        FSettings : TAnchorDockSettings
+        function GetOriginalLayout : TAnchorDockLayoutTree
+        function GetRestoredLayout : TAnchorDockLayoutTree
+        procedure LoadConfig
+        procedure SaveConfig
+        public
+        OriginalView : TADLayoutTreeView
+        RestoredView : TADLayoutTreeView
+        procedure OpenLayout ( Filename : string )
+        procedure LoadSettingsFromOriginalSynedit
+        procedure ComputeRestoredLayout
+        procedure LoadRestoredXML
+        property Settings : TAnchorDockSettings read FSettings
+        property OriginalLayout : TAnchorDockLayoutTree read GetOriginalLayout
+        property OriginalFilename : string read FOriginalFilename
+        property RestoredLayout : TAnchorDockLayoutTree read GetRestoredLayout
+        property ConfigFilename : string read FConfigFilename write FConfigFilename
 
 var
-  ADRestDbg: TADRestDbg;
+    ADRestDbg : TADRestDbg
 
 implementation
 
@@ -101,205 +97,158 @@ implementation
 
 { TADRestDbg }
 
-procedure TADRestDbg.FormCreate(Sender: TObject);
-begin
-  FConfigFilename:=GetAppConfigFileUTF8(false);
-  DebugLn(['TADRestDbg.FormCreate ',FConfigFilename]);
+procedure TADRestDbg . FormCreate ( Sender : TObject ):
+    FConfigFilename := GetAppConfigFileUTF8 ( false )
+    DebugLn ( [ 'TADRestDbg.FormCreate ' , FConfigFilename ] )
 
-  Caption:='Anchordocking Restore Debugger';
-  FSettings:=TAnchorDockSettings.Create;
+    Caption := 'Anchordocking Restore Debugger'
+    FSettings := TAnchorDockSettings . Create
 
-  OriginalFileLabel.Caption:='Original: '+OriginalFilename;
-  RestoredFileLabel.Caption:='Restored as XML:';
-  OpenToolButton.Caption:='Open Config File';
-  OpenRecentToolButton.Caption:='Open Recent';
+    OriginalFileLabel . Caption := 'Original: ' + OriginalFilename
+    RestoredFileLabel . Caption := 'Restored as XML:'
+    OpenToolButton . Caption := 'Open Config File'
+    OpenRecentToolButton . Caption := 'Open Recent'
 
-  OriginalView:=TADLayoutTreeView.Create(Self);
-  with OriginalView do begin
-    Name:='OriginalView';
-    Parent:=OriginalLayoutPanel;
-    Align:=alClient;
-    ZoomTrackbar:=OriginalZoomTrackBar;
-  end;
+    OriginalView := TADLayoutTreeView . Create ( Self )
+    with OriginalView do:
+        Name := 'OriginalView'
+        Parent := OriginalLayoutPanel
+        Align := alClient
+        ZoomTrackbar := OriginalZoomTrackBar
 
-  RestoredView:=TADLayoutTreeView.Create(Self);
-  with RestoredView do begin
-    Name:='RestoredView';
-    Parent:=RestoredLayoutPanel;
-    Align:=alClient;
-    ZoomTrackbar:=RestoredZoomTrackBar;
-  end;
+    RestoredView := TADLayoutTreeView . Create ( Self )
+    with RestoredView do:
+        Name := 'RestoredView'
+        Parent := RestoredLayoutPanel
+        Align := alClient
+        ZoomTrackbar := RestoredZoomTrackBar
 
-  LoadConfig;
+    LoadConfig
 
-  if Paramcount>0 then
-    OpenLayout(ParamStrUTF8(1));
-end;
+    if Paramcount > 0 then:
+        OpenLayout ( ParamStrUTF8 ( 1 ) )
 
-procedure TADRestDbg.FormClose(Sender: TObject; var CloseAction: TCloseAction);
-begin
-  SaveConfig;
-end;
+procedure TADRestDbg . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    SaveConfig
 
-procedure TADRestDbg.FormDestroy(Sender: TObject);
-begin
-  FreeAndNil(FSettings);
-end;
+procedure TADRestDbg . FormDestroy ( Sender : TObject ):
+    FreeAndNil ( FSettings )
 
-procedure TADRestDbg.OpenRecentToolButtonClick(Sender: TObject);
-begin
-  ShowMessage('Not implemented yet');
-end;
+procedure TADRestDbg . OpenRecentToolButtonClick ( Sender : TObject ):
+    ShowMessage ( 'Not implemented yet' )
 
-procedure TADRestDbg.OpenToolButtonClick(Sender: TObject);
-begin
-  ShowMessage('not implemented yet');
-end;
+procedure TADRestDbg . OpenToolButtonClick ( Sender : TObject ):
+    ShowMessage ( 'not implemented yet' )
 
-procedure TADRestDbg.OriginalZoomTrackBarChange(Sender: TObject);
-begin
-  OriginalZoomLabel.Caption:=FloatToStrF(OriginalView.Scale,ffGeneral,6,3);
-end;
+procedure TADRestDbg . OriginalZoomTrackBarChange ( Sender : TObject ):
+    OriginalZoomLabel . Caption := FloatToStrF ( OriginalView . Scale , ffGeneral , 6 , 3 )
 
-procedure TADRestDbg.RestoredZoomTrackBarChange(Sender: TObject);
-begin
-  RestoredZoomLabel.Caption:=FloatToStrF(RestoredView.Scale,ffGeneral,6,3);
-end;
+procedure TADRestDbg . RestoredZoomTrackBarChange ( Sender : TObject ):
+    RestoredZoomLabel . Caption := FloatToStrF ( RestoredView . Scale , ffGeneral , 6 , 3 )
 
-function TADRestDbg.GetOriginalLayout: TAnchorDockLayoutTree;
-begin
-  Result:=OriginalView.Layout;
-end;
+function TADRestDbg . GetOriginalLayout : TAnchorDockLayoutTree:
+    Result := OriginalView . Layout
 
-function TADRestDbg.GetRestoredLayout: TAnchorDockLayoutTree;
-begin
-  Result:=RestoredView.Layout;
-end;
+function TADRestDbg . GetRestoredLayout : TAnchorDockLayoutTree:
+    Result := RestoredView . Layout
 
-procedure TADRestDbg.LoadConfig;
-var
-  Cfg: TXMLConfigStorage;
-  NewBounds: TRect;
-begin
-  try
-    Cfg:=TXMLConfigStorage.Create(ConfigFilename,true);
-    try
-      Cfg.GetValue('Bounds',NewBounds,Rect(0,0,0,0));
-      if (NewBounds.Right>NewBounds.Left)
-      and (NewBounds.Bottom>NewBounds.Top) then
-        BoundsRect:=NewBounds;
-      SplitterXMLLayout.Left:=Max(1,Cfg.GetValue('Splitter/BetweenXMLAndLayout/Left',SplitterXMLLayout.Left));
-      SplitterBetweenXML.Top:=Max(1,Cfg.GetValue('Splitter/BetweenXML/Top',SplitterBetweenXML.Top));
-      SplitterBetweenLayouts.Top:=Max(1,Cfg.GetValue('Splitter/BetweenLayout/Top',SplitterBetweenLayouts.Top));
-      OriginalView.Scale:=Cfg.GetValue('Original/Layout/Scale',250)/1000;
-      RestoredView.Scale:=Cfg.GetValue('Restored/Layout/Scale',250)/1000;
-    finally
-      Cfg.Free;
-    end;
-  except
-    on E:Exception do begin
-      debugln(['TADRestDbg.LoadConfig ',E.Message]);
-    end;
-  end;
-end;
+procedure TADRestDbg . LoadConfig:
+    var
+        Cfg : TXMLConfigStorage
+        NewBounds : TRect
+    try:
+        Cfg := TXMLConfigStorage . Create ( ConfigFilename , true )
+        try:
+            Cfg . GetValue ( 'Bounds' , NewBounds , Rect ( 0 , 0 , 0 , 0 ) )
+            if ( NewBounds . Right > NewBounds . Left ) and ( NewBounds . Bottom > NewBounds . Top ) then:
+                BoundsRect := NewBounds
+            SplitterXMLLayout . Left := Max ( 1 , Cfg . GetValue ( 'Splitter/BetweenXMLAndLayout/Left' , SplitterXMLLayout . Left ) )
+            SplitterBetweenXML . Top := Max ( 1 , Cfg . GetValue ( 'Splitter/BetweenXML/Top' , SplitterBetweenXML . Top ) )
+            SplitterBetweenLayouts . Top := Max ( 1 , Cfg . GetValue ( 'Splitter/BetweenLayout/Top' , SplitterBetweenLayouts . Top ) )
+            OriginalView . Scale := Cfg . GetValue ( 'Original/Layout/Scale' , 250 ) / 1000
+            RestoredView . Scale := Cfg . GetValue ( 'Restored/Layout/Scale' , 250 ) / 1000
+        finally:
+            Cfg . Free
+    except:
+        on E : Exception do:
+            debugln ( [ 'TADRestDbg.LoadConfig ' , E . Message ] )
 
-procedure TADRestDbg.SaveConfig;
-var
-  Cfg: TXMLConfigStorage;
-begin
-  if not ForceDirectoriesUTF8(ExtractFilePath(ConfigFilename)) then begin
-    debugln(['WARNING: TADRestDbg.SaveConfig: can not create directory  ',ExtractFilePath(ConfigFilename)]);
-  end;
-  try
-    Cfg:=TXMLConfigStorage.Create(ConfigFilename,false);
-    try
-      Cfg.SetDeleteValue('Bounds',BoundsRect,Rect(0,0,0,0));
-      Cfg.SetDeleteValue('Splitter/BetweenXMLAndLayout/Left',SplitterXMLLayout.Left,-1);
-      Cfg.SetDeleteValue('Splitter/BetweenXML/Top',SplitterBetweenXML.Top,-1);
-      Cfg.SetDeleteValue('Splitter/BetweenLayout/Top',SplitterBetweenLayouts.Top,-1);
-      Cfg.SetDeleteValue('Original/Layout/Scale',round(OriginalView.Scale*1000),250);
-      Cfg.SetDeleteValue('Restored/Layout/Scale',round(RestoredView.Scale*1000),250);
-    finally
-      Cfg.Free;
-    end;
-  except
-    on E:Exception do begin
-      debugln(['TADRestDbg.SaveConfig ',E.Message]);
-    end;
-  end;
-end;
+procedure TADRestDbg . SaveConfig:
+    var
+        Cfg : TXMLConfigStorage
+    if not ForceDirectoriesUTF8 ( ExtractFilePath ( ConfigFilename ) ) then:
+        debugln ( [ 'WARNING: TADRestDbg.SaveConfig: can not create directory ' , ExtractFilePath ( ConfigFilename ) ] )
+    try:
+        Cfg := TXMLConfigStorage . Create ( ConfigFilename , false )
+        try:
+            Cfg . SetDeleteValue ( 'Bounds' , BoundsRect , Rect ( 0 , 0 , 0 , 0 ) )
+            Cfg . SetDeleteValue ( 'Splitter/BetweenXMLAndLayout/Left' , SplitterXMLLayout . Left , - 1 )
+            Cfg . SetDeleteValue ( 'Splitter/BetweenXML/Top' , SplitterBetweenXML . Top , - 1 )
+            Cfg . SetDeleteValue ( 'Splitter/BetweenLayout/Top' , SplitterBetweenLayouts . Top , - 1 )
+            Cfg . SetDeleteValue ( 'Original/Layout/Scale' , round ( OriginalView . Scale * 1000 ) , 250 )
+            Cfg . SetDeleteValue ( 'Restored/Layout/Scale' , round ( RestoredView . Scale * 1000 ) , 250 )
+        finally:
+            Cfg . Free
+    except:
+        on E : Exception do:
+            debugln ( [ 'TADRestDbg.SaveConfig ' , E . Message ] )
 
-procedure TADRestDbg.OpenLayout(Filename: string);
-begin
-  if Filename='' then exit;
-  Filename:=TrimAndExpandFilename(Filename);
-  if (not FileExistsUTF8(Filename)) or (DirPathExists(Filename)) then begin
-    MessageDlg('Unable to load','File does not exist: "'+Filename+'"',mtError,
-      [mbCancel],0);
-    exit;
-  end;
-  FOriginalFilename:=Filename;
-  try
-    OriginalSynEdit.Lines.LoadFromFile(Filename);
-  except
-    on E: Exception do begin
-      MessageDlg('Unable to load','File: "'+Filename+'"'#13+E.Message,mtError,
-        [mbCancel],0);
-      exit;
-    end;
-  end;
-  OriginalFileLabel.Caption:='Original: '+Filename;
-  LoadSettingsFromOriginalSynedit;
-  ComputeRestoredLayout;
-  LoadRestoredXML;
-end;
+procedure TADRestDbg . OpenLayout ( Filename : string ):
+    if Filename = '' then:
+        exit
+    Filename := TrimAndExpandFilename ( Filename )
+    if ( not FileExistsUTF8 ( Filename ) ) or ( DirPathExists ( Filename ) ) then:
+        MessageDlg ( 'Unable to load' , 'File does not exist: "' + Filename + '"' , mtError , [ mbCancel ] , 0 )
+        exit
+    FOriginalFilename := Filename
+    try:
+        OriginalSynEdit . Lines . LoadFromFile ( Filename )
+    except:
+        on E : Exception do:
+            MessageDlg ( 'Unable to load' , 'File: "' + Filename + '"'#13 + E . Message , mtError , [ mbCancel ] , 0 )
+            exit
+    OriginalFileLabel . Caption := 'Original: ' + Filename
+    LoadSettingsFromOriginalSynedit
+    ComputeRestoredLayout
+    LoadRestoredXML
 
-procedure TADRestDbg.LoadSettingsFromOriginalSynedit;
-var
-  ms: TMemoryStream;
-  Config: TXMLConfigStorage;
-begin
-  ms:=TMemoryStream.Create;
-  Config:=nil;
-  try
-    OriginalSynEdit.Lines.SaveToStream(ms);
-    ms.Position:=0;
-    Config:=TXMLConfigStorage.Create(ms);
-    FSettings.LoadFromConfig(Config);
-    Config.AppendBasePath('MainConfig/');
-    OriginalLayout.LoadFromConfig(Config);
-    Config.UndoAppendBasePath;
-  finally
-    Config.Free;
-    ms.Free;
-    OriginalView.LayoutChanged;
-  end;
-end;
+procedure TADRestDbg . LoadSettingsFromOriginalSynedit:
+    var
+        ms : TMemoryStream
+        Config : TXMLConfigStorage
+    ms := TMemoryStream . Create
+    Config := nil
+    try:
+        OriginalSynEdit . Lines . SaveToStream ( ms )
+        ms . Position := 0
+        Config := TXMLConfigStorage . Create ( ms )
+        FSettings . LoadFromConfig ( Config )
+        Config . AppendBasePath ( 'MainConfig/' )
+        OriginalLayout . LoadFromConfig ( Config )
+        Config . UndoAppendBasePath
+    finally:
+        Config . Free
+        ms . Free
+        OriginalView . LayoutChanged
 
-procedure TADRestDbg.ComputeRestoredLayout;
-begin
-  RestoredLayout.Assign(OriginalLayout);
-  // ToDo
-  RestoredView.LayoutChanged;
-end;
+procedure TADRestDbg . ComputeRestoredLayout:
+    RestoredLayout . Assign ( OriginalLayout )
+    // ToDo
+    RestoredView . LayoutChanged
 
-procedure TADRestDbg.LoadRestoredXML;
-var
-  Config: TXMLConfigStorage;
-  ms: TMemoryStream;
-begin
-  ms:=TMemoryStream.Create;
-  Config:=TXMLConfigStorage.Create('dummy.xml',false);
-  try
-    RestoredLayout.SaveToConfig(Config);
-    Config.SaveToStream(ms);
-    ms.Position:=0;
-    RestoredSynEdit.Lines.LoadFromStream(ms);
-  finally
-    Config.Free;
-    ms.Free;
-  end;
-end;
+procedure TADRestDbg . LoadRestoredXML:
+    var
+        Config : TXMLConfigStorage
+        ms : TMemoryStream
+    ms := TMemoryStream . Create
+    Config := TXMLConfigStorage . Create ( 'dummy.xml' , false )
+    try:
+        RestoredLayout . SaveToConfig ( Config )
+        Config . SaveToStream ( ms )
+        ms . Position := 0
+        RestoredSynEdit . Lines . LoadFromStream ( ms )
+    finally:
+        Config . Free
+        ms . Free
 
 end.
-

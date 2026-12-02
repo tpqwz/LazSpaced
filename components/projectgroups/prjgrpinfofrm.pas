@@ -1,52 +1,46 @@
-unit PrjGrpInfoFrm;
+unit PrjGrpInfoFrm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ButtonPanel,
-  ProjectGroup, LazStringUtils, ProjectGroupStrConst;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , ButtonPanel , ProjectGroup , LazStringUtils , ProjectGroupStrConst
 
 type
 
-  { TPrjGrpInfoForm }
+    { TPrjGrpInfoForm }
 
-  TPrjGrpInfoForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    Memo1: TMemo;
-  private
-  public
-  end;
+    TPrjGrpInfoForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        Memo1 : TMemo
+        private
+        public
 
-procedure ShowPrgGrpInfo(Target: TIDECompileTarget);
+procedure ShowPrgGrpInfo ( Target : TIDECompileTarget )
 
 implementation
 
-procedure ShowPrgGrpInfo(Target: TIDECompileTarget);
-var
-  PrjGrpInfoForm: TPrjGrpInfoForm;
-  sl: TStringList;
-  s: String;
-begin
-  sl:=TStringList.Create;
-  PrjGrpInfoForm:=TPrjGrpInfoForm.Create(nil);
-  try
-    if Target<>nil then
-      ;// ToDo: show only SrcPath for this target
-    PrjGrpInfoForm.Caption:=lisInfo;
-    sl.Add(lisSourceDirectoriesOfProjectGroup);
-    s:=IDEProjectGroupManager.GetSrcPaths;
-    SplitString(s,';',sl,false);
-    PrjGrpInfoForm.Memo1.Lines.Assign(sl);
-    PrjGrpInfoForm.ShowModal;
-  finally
-    PrjGrpInfoForm.Free;
-    sl.Free;
-  end;
-end;
+procedure ShowPrgGrpInfo ( Target : TIDECompileTarget ):
+    var
+        PrjGrpInfoForm : TPrjGrpInfoForm
+        sl : TStringList
+        s : String
+    sl := TStringList . Create
+    PrjGrpInfoForm := TPrjGrpInfoForm . Create ( nil )
+    try:
+        if Target <> nil then:
+        // ToDo: show only SrcPath for this target
+        PrjGrpInfoForm . Caption := lisInfo
+        sl . Add ( lisSourceDirectoriesOfProjectGroup )
+        s := IDEProjectGroupManager . GetSrcPaths
+        SplitString ( s , ';' , sl , false )
+        PrjGrpInfoForm . Memo1 . Lines . Assign ( sl )
+        PrjGrpInfoForm . ShowModal
+    finally:
+        PrjGrpInfoForm . Free
+        sl . Free
 
 {$R *.lfm}
 
 end.
-

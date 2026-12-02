@@ -8,10 +8,8 @@
   for details about the license.
  *****************************************************************************
 }
-constructor TAction.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  DisableIfNoHandler := True;
-end;
+constructor TAction . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    DisableIfNoHandler := True
 
 // included by actnlist.pas

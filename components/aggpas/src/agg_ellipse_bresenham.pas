@@ -27,149 +27,111 @@
 // 31.01.2006-Milano: Unit port establishment
 //
 { agg_ellipse_bresenham.pas }
-unit
- agg_ellipse_bresenham ;
+unit agg_ellipse_bresenham
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ;
+uses agg_basics
 
 { TYPES DEFINITION }
 type
- ellipse_bresenham_interpolator = object
-   m_rx2 ,
-   m_ry2 ,
+    ellipse_bresenham_interpolator = object:
+        m_rx2 , m_ry2 , m_two_rx2 , m_two_ry2 , m_dx , m_dy , m_inc_x , m_inc_y , m_cur_f : int
 
-   m_two_rx2 ,
-   m_two_ry2 ,
+        constructor Construct ( rx , ry : int )
 
-   m_dx ,
-   m_dy ,
+        function _dx : int
+        function _dy : int
 
-   m_inc_x ,
-   m_inc_y ,
-   m_cur_f : int;
+        procedure inc_operator
 
-   constructor Construct(rx ,ry : int );
+    { GLOBAL PROCEDURES }
 
-   function _dx : int;
-   function _dy : int;
-
-   procedure inc_operator;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor ellipse_bresenham_interpolator.Construct;
-begin
- m_rx2:=rx * rx;
- m_ry2:=ry * ry;
+constructor ellipse_bresenham_interpolator . Construct:
+    m_rx2 := rx * rx
+    m_ry2 := ry * ry
 
- m_two_rx2:=m_rx2 shl 1;
- m_two_ry2:=m_ry2 shl 1;
+    m_two_rx2 := m_rx2 shl 1
+    m_two_ry2 := m_ry2 shl 1
 
- m_dx:=0;
- m_dy:=0;
+    m_dx := 0
+    m_dy := 0
 
- m_inc_x:=0;
- m_inc_y:=-ry * m_two_rx2;
- m_cur_f:=0;
-
-end;
+    m_inc_x := 0
+    m_inc_y := - ry * m_two_rx2
+    m_cur_f := 0
 
 { _DX }
-function ellipse_bresenham_interpolator._dx;
-begin
- result:=m_dx;
-
-end;
+function ellipse_bresenham_interpolator . _dx:
+    result := m_dx
 
 { _DY }
-function ellipse_bresenham_interpolator._dy;
-begin
- result:=m_dy;
-
-end;
+function ellipse_bresenham_interpolator . _dy:
+    result := m_dy
 
 { INC_OPERATOR }
-procedure ellipse_bresenham_interpolator.inc_operator;
-var
- mx ,my ,mxy ,min_m ,fx ,fy ,fxy : int;
+procedure ellipse_bresenham_interpolator . inc_operator:
+    var
+        mx , my , mxy , min_m , fx , fy , fxy : int
 
- flag : boolean;
+        flag : boolean
 
-begin
- mx:=m_cur_f + m_inc_x + m_ry2;
- fx:=mx;
+    mx := m_cur_f + m_inc_x + m_ry2
+    fx := mx
 
- if mx < 0 then
-  mx:=-mx;
+    if mx < 0 then:
+        mx := - mx
 
- my:=m_cur_f + m_inc_y + m_rx2;
- fy:=my;
+    my := m_cur_f + m_inc_y + m_rx2
+    fy := my
 
- if my < 0 then
-  my:=-my;
+    if my < 0 then:
+        my := - my
 
- mxy:=m_cur_f + m_inc_x + m_ry2 + m_inc_y + m_rx2;
- fxy:=mxy;
+    mxy := m_cur_f + m_inc_x + m_ry2 + m_inc_y + m_rx2
+    fxy := mxy
 
- if mxy < 0 then
-  mxy:=-mxy;
+    if mxy < 0 then:
+        mxy := - mxy
 
- min_m:=mx;
- flag :=true;
+    min_m := mx
+    flag := true
 
- if min_m > my then
-  begin
-   min_m:=my;
-   flag :=false;
+    if min_m > my then:
+        min_m := my
+        flag := false
 
-  end;
+    m_dx := 0
+    m_dy := 0
 
- m_dx:=0;
- m_dy:=0;
+    if min_m > mxy then:
+        inc ( m_inc_x , m_two_ry2 )
+        inc ( m_inc_y , m_two_rx2 )
 
- if min_m > mxy then
-  begin
-   inc(m_inc_x ,m_two_ry2 );
-   inc(m_inc_y ,m_two_rx2 );
+        m_cur_f := fxy
 
-   m_cur_f:=fxy;
+        m_dx := 1
+        m_dy := 1
 
-   m_dx:=1;
-   m_dy:=1;
+        exit
 
-   exit;
+    if flag then:
+        inc ( m_inc_x , m_two_ry2 )
 
-  end;
+        m_cur_f := fx
+        m_dx := 1
 
- if flag then
-  begin
-   inc(m_inc_x ,m_two_ry2 );
+        exit
 
-   m_cur_f:=fx;
-   m_dx   :=1;
+    inc ( m_inc_y , m_two_rx2 )
 
-   exit;
+    m_cur_f := fy
+    m_dy := 1
 
-  end;
-
- inc(m_inc_y ,m_two_rx2 );
-
- m_cur_f:=fy;
- m_dy   :=1;
-
-end;
-
-END.
-
+end.

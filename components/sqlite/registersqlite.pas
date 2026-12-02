@@ -4,35 +4,28 @@
   for details about the license.
  *****************************************************************************
 }
-unit registersqlite;
+unit registersqlite
 
 {$Mode ObjFpc}
 {$H+}
 
 interface
 
-uses 
-  Classes, SysUtils, LResources, LazarusPackageIntf, PropEdits,
-  ComponentEditors, sqliteds, SqliteComponentEditor;
-  
-procedure Register;
+uses Classes , SysUtils , LResources , LazarusPackageIntf , PropEdits , ComponentEditors , sqliteds , SqliteComponentEditor
+
+procedure Register
 
 implementation
 
 {$R sqliteicon.res}
 
-procedure RegisterUnitSqliteds;
-begin
-  RegisterComponents('Data Access',[TSqliteDataset]);
-end;  
+procedure RegisterUnitSqliteds:
+    RegisterComponents ( 'Data Access' , [ TSqliteDataset ] )
 
-procedure Register;
+procedure Register:
 
-begin
-  RegisterUnit('sqliteds',@RegisterUnitSqliteds);
-  RegisterComponentEditor(TSqliteDataset,TSqliteEditor) ;
-  RegisterPropertyEditor(TypeInfo(String),TSqliteDataset,'FileName',
-                         TFileNamePropertyEditor);
-end; 
+    RegisterUnit ( 'sqliteds' , @ RegisterUnitSqliteds )
+    RegisterComponentEditor ( TSqliteDataset , TSqliteEditor )
+    RegisterPropertyEditor ( TypeInfo ( String ) , TSqliteDataset , 'FileName' , TFileNamePropertyEditor )
 
 end.

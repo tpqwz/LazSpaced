@@ -18,10 +18,8 @@
 
 { TCDWidgetSet }
 
-function TCDWidgetSet.GetAppHandle: TLCLHandle;
-begin
-  Result := TLCLHandle(NSApp);
-end;
+function TCDWidgetSet . GetAppHandle : TLCLHandle:
+    Result := TLCLHandle ( NSApp )
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.AppInit
@@ -29,97 +27,88 @@ end;
 
   Initialize Carbon Widget Set
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppInit(var ScreenInfo: TScreenInfo);
-begin
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.AppInit');
-  {$ENDIF}
+procedure TCDWidgetSet . AppInit ( var ScreenInfo : TScreenInfo ):
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.AppInit' )
+    {$ENDIF}
 
-  if Application.ApplicationType = atDefault then
-    Application.ApplicationType := atDesktop;
+    if Application . ApplicationType = atDefault then:
+        Application . ApplicationType := atDesktop
 
-  if Application.LayoutAdjustmentPolicy = lapDefault then
-    Application.LayoutAdjustmentPolicy := lapFixedLayout;
+    if Application . LayoutAdjustmentPolicy = lapDefault then:
+        Application . LayoutAdjustmentPolicy := lapFixedLayout
 
-  Application.ExtendedKeysSupport := True;
+    Application . ExtendedKeysSupport := True
 
-  delegate:=TCDAppDelegate.alloc;
+    delegate := TCDAppDelegate . alloc
 
-  { Creates the application NSApp object }
-  NsApp := NSApplication.sharedApplication;
-  NSApp.setDelegate(delegate);
+    { Creates the application NSApp object }
+    NsApp := NSApplication . sharedApplication
+    NSApp . setDelegate ( delegate )
 
-  // Generic
-  GenericAppInit();
-end;
+    // Generic
+    GenericAppInit ( )
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.AppRun
   Params:  ALoop
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppRun(const ALoop: TApplicationMainLoop);
-begin
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.AppRun');
-  {$ENDIF}
+procedure TCDWidgetSet . AppRun ( const ALoop : TApplicationMainLoop ):
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.AppRun' )
+    {$ENDIF}
 
-  if LCLIntf.IsMobilePlatform() and (Application.MainForm <> nil) then
-    TCDWSCustomForm.DoShowHide(Application.MainForm);
+    if LCLIntf . IsMobilePlatform ( ) and ( Application . MainForm <> nil ) then:
+        TCDWSCustomForm . DoShowHide ( Application . MainForm )
 
-  { Enters main message loop }
-  NSApp.run;
-end;
+    { Enters main message loop }
+    NSApp . run
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.AppProcessMessages
 
   Handle all pending messages
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppProcessMessages;
-var
-  event : NSEvent;
-begin
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.AppProcessMessages');
-  {$ENDIF}
+procedure TCDWidgetSet . AppProcessMessages:
+    var
+        event : NSEvent
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.AppProcessMessages' )
+    {$ENDIF}
 
-  event:=NSApp.nextEventMatchingMask_untilDate_inMode_dequeue(NSAnyEventMask, nil, NSDefaultRunLoopMode, true);
-  NSApp.sendEvent(event);
+    event := NSApp . nextEventMatchingMask_untilDate_inMode_dequeue ( NSAnyEventMask , nil , NSDefaultRunLoopMode , true )
+    NSApp . sendEvent ( event )
 
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.AppProcessMessages END');
-  {$ENDIF}
-end;
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.AppProcessMessages END' )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.AppWaitMessage
 
   Passes execution control to Cocoa
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppWaitMessage;
-var
-  event : NSEvent;
-begin
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.AppWaitMessage');
-  {$ENDIF}
-  event:=NSApp.nextEventMatchingMask_untilDate_inMode_dequeue(NSAnyEventMask, NSDate.distantFuture, NSDefaultRunLoopMode, true);
-  NSApp.sendEvent(event);
-end;
+procedure TCDWidgetSet . AppWaitMessage:
+    var
+        event : NSEvent
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.AppWaitMessage' )
+    {$ENDIF}
+    event := NSApp . nextEventMatchingMask_untilDate_inMode_dequeue ( NSAnyEventMask , NSDate . distantFuture , NSDefaultRunLoopMode , true )
+    NSApp . sendEvent ( event )
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.Create
 
   Constructor for the class
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.BackendCreate;
-begin
-  {  Creates the AutoreleasePool }
-  pool := NSAutoreleasePool(NSAutoreleasePool.alloc).init;
+procedure TCDWidgetSet . BackendCreate:
+    {  Creates the AutoreleasePool }
+    pool := NSAutoreleasePool ( NSAutoreleasePool . alloc ) . init
 
-  { Prepares the Native DC for the ScreenDC }
+    { Prepares the Native DC for the ScreenDC }
 
-  { NSImage / NSBitmapImageRep are very limited. They simply don't support
+    { NSImage / NSBitmapImageRep are very limited. They simply don't support
     drawing to the image representation. You can draw to the NSImage, but
     that doesn't modify the raw pixels =(
     They also don't support us sending our own buffer. If we do so, then it
@@ -133,103 +122,85 @@ begin
 
     see: http://lists.apple.com/archives/carbon-dev/2006/Jan/msg01055.html
   }
-  ScreenBitmapWidth := Round(NSScreen.mainScreen.frame.size.width);
-  ScreenBitmapHeight := Round(NSScreen.mainScreen.frame.size.height);
-  ScreenBitmapRawImage.Description.Init_BPP32_A8R8G8B8_BIO_TTB(ScreenBitmapWidth, ScreenBitmapHeight);
-  ScreenBitmapRawImage.CreateData(True);
-  ScreenBitmapContext := CGBitmapContextCreate(
-   ScreenBitmapRawImage.Data,
-   ScreenBitmapWidth,
-   ScreenBitmapHeight,
-   8,
-   ScreenBitmapWidth * 4,
-   CGColorSpaceCreateDeviceRGB(),
-   kCGImageAlphaNoneSkipFirst//,kCGImageAlphaPremultipliedFirst
-   );
-  ScreenImage := TLazIntfImage.Create(ScreenBitmapRawImage, True);
-  ScreenDC := TLazCanvas.Create(ScreenImage);
-  ScreenDC.NativeDC := PtrInt(TCocoaContext.Create);
-  TCocoaContext(ScreenDC.NativeDC).cgctx := ScreenBitmapContext; //NSGraphicsContext.graphicsContextWithBitmapImageRep(ScreenBitmap.imagerep);
-  ScreenFormat := clfRGB24UpsideDown;
-end;
+    ScreenBitmapWidth := Round ( NSScreen . mainScreen . frame . size . width )
+    ScreenBitmapHeight := Round ( NSScreen . mainScreen . frame . size . height )
+    ScreenBitmapRawImage . Description . Init_BPP32_A8R8G8B8_BIO_TTB ( ScreenBitmapWidth , ScreenBitmapHeight )
+    ScreenBitmapRawImage . CreateData ( True )
+    //,kCGImageAlphaPremultipliedFirst
+    ScreenBitmapContext := CGBitmapContextCreate ( ScreenBitmapRawImage . Data , ScreenBitmapWidth , ScreenBitmapHeight , 8 , ScreenBitmapWidth * 4 , CGColorSpaceCreateDeviceRGB ( ) , kCGImageAlphaNoneSkipFirst )
+    ScreenImage := TLazIntfImage . Create ( ScreenBitmapRawImage , True )
+    ScreenDC := TLazCanvas . Create ( ScreenImage )
+    ScreenDC . NativeDC := PtrInt ( TCocoaContext . Create )
+    TCocoaContext ( ScreenDC . NativeDC ) . cgctx := ScreenBitmapContext
+    //NSGraphicsContext.graphicsContextWithBitmapImageRep(ScreenBitmap.imagerep);
+    ScreenFormat := clfRGB24UpsideDown
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.Destroy
 
   Destructor for the class
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.BackendDestroy;
-begin
-  {  Releases the AutoreleasePool }
-  pool.release;
+procedure TCDWidgetSet . BackendDestroy:
+    {  Releases the AutoreleasePool }
+    pool . release
 
-  { Release the screen DC and Image }
-  ScreenDC.Free;
-  ScreenImage.Free;
-//  ScreenBitmap.Free;
-end;
+    { Release the screen DC and Image }
+    ScreenDC . Free
+    ScreenImage . Free
+    //  ScreenBitmap.Free;
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.AppTerminate
 
   Tells Carbon to halt the application
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppTerminate;
-begin
-  if FTerminating then Exit;
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.AppTerminate');
-  {$ENDIF}
+procedure TCDWidgetSet . AppTerminate:
+    if FTerminating then:
+        Exit
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.AppTerminate' )
+    {$ENDIF}
 
-  NSApp.terminate(nil);
-end;
+    NSApp . terminate ( nil )
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.AppMinimize
 
   Minimizes the whole application to the taskbar
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppMinimize;
-begin
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.AppMinimize');
-  {$ENDIF}
-  NSApp.miniaturizeAll(nil);
-end;
+procedure TCDWidgetSet . AppMinimize:
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.AppMinimize' )
+    {$ENDIF}
+    NSApp . miniaturizeAll ( nil )
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.AppRestore
 
   Restores the whole minimized application from the taskbar
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppRestore;
-begin
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.AppRestore');
-  {$ENDIF}
-  NSApp.activateIgnoringOtherApps(False);
-end;
+procedure TCDWidgetSet . AppRestore:
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.AppRestore' )
+    {$ENDIF}
+    NSApp . activateIgnoringOtherApps ( False )
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.AppBringToFront
 
   Brings the entire application on top of all other non-topmost programs
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppBringToFront;
-begin
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.AppBringToFront');
-  {$ENDIF}
-  NSApp.activateIgnoringOtherApps(True);
-end;
+procedure TCDWidgetSet . AppBringToFront:
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.AppBringToFront' )
+    {$ENDIF}
+    NSApp . activateIgnoringOtherApps ( True )
 
-procedure TCDWidgetSet.AppSetIcon(const Small, Big: HICON);
-begin
-  if Big <> 0 then
-    NSApp.setApplicationIconImage(TCocoaBitmap(Big).image)
-  else
-    NSApp.setApplicationIconImage(nil);
-end;
+procedure TCDWidgetSet . AppSetIcon ( const Small , Big : HICON ):
+    if Big <> 0 then:
+        NSApp . setApplicationIconImage ( TCocoaBitmap ( Big ) . image )
+    else:
+        NSApp . setApplicationIconImage ( nil )
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.AppSetTitle
@@ -237,11 +208,10 @@ end;
 
   Changes the application title
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppSetTitle(const ATitle: string);
-var
-  ns: NSString;
-begin
-{  if not Assigned(NSApp.dockTile) then Exit;
+procedure TCDWidgetSet . AppSetTitle ( const ATitle : string ):
+    var
+        ns : NSString
+    {  if not Assigned(NSApp.dockTile) then Exit;
   //todo: setBadgeLabel is for 10.5 only, should be removed
   if NSApp.dockTile.respondsToSelector_(objcselector('setBadgeLabel:')) then
   begin
@@ -249,63 +219,48 @@ begin
     NSApp.dockTile.setBadgeLabel(NSStringUtf8(ATitle));
     ns.release;
   end;}
-end;
 
-procedure TCDWidgetSet.AppSetVisible(const AVisible: Boolean);
-begin
-end;
+procedure TCDWidgetSet . AppSetVisible ( const AVisible : Boolean ):
 
-function TCDWidgetSet.AppRemoveStayOnTopFlags(const ASystemTopAlso: Boolean = False): Boolean;
-begin
-end;
+function TCDWidgetSet . AppRemoveStayOnTopFlags ( const ASystemTopAlso : Boolean = False ) : Boolean:
 
-function TCDWidgetSet.AppRestoreStayOnTopFlags(const ASystemTopAlso: Boolean = False): Boolean;
-begin
-end;
+function TCDWidgetSet . AppRestoreStayOnTopFlags ( const ASystemTopAlso : Boolean = False ) : Boolean:
 
-procedure TCDWidgetSet.AppSetMainFormOnTaskBar(const DoSet: Boolean);
-begin
+procedure TCDWidgetSet . AppSetMainFormOnTaskBar ( const DoSet : Boolean ):
 
-end;
+function TCDWidgetSet . CreateTimer ( Interval : integer ; TimerFunc : TWSTimerProc ) : TLCLHandle:
+    var
+        timer : NSTimer
+        user : TCDTimerObject
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.CreateTimer' )
+    {$ENDIF}
+    user := TCDTimerObject . initWithFunc ( TimerFunc )
 
-function TCDWidgetSet.CreateTimer(Interval: integer; TimerFunc: TWSTimerProc): TLCLHandle;
-var
-  timer : NSTimer;
-  user  : TCDTimerObject;
-begin
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.CreateTimer');
-  {$ENDIF}
-  user:=TCDTimerObject.initWithFunc(TimerFunc);
+    timer := NSTimer . timerWithTimeInterval_target_selector_userInfo_repeats ( Interval / 1000 , user , objcselector ( user . timerEvent ) , user , True )
 
-  timer:=NSTimer.timerWithTimeInterval_target_selector_userInfo_repeats(
-    Interval/1000, user, objcselector(user.timerEvent), user, True);
+    NSRunLoop . currentRunLoop . addTimer_forMode ( timer , NSDefaultRunLoopMode )
 
-  NSRunLoop.currentRunLoop.addTimer_forMode(timer, NSDefaultRunLoopMode);
+    {user is retained (twice, because it's target), by the timer and }
+    {released (twice) on timer invalidation}
+    user . release
 
-  {user is retained (twice, because it's target), by the timer and }
-  {released (twice) on timer invalidation}
-  user.release;
+    Result := TLCLHandle ( timer )
 
-  Result:=TLCLHandle(timer);
-end;
-
-function TCDWidgetSet.DestroyTimer(TimerHandle: TLCLHandle): boolean;
-var
-  obj : NSObject;
-begin
-  {$IFDEF VerboseObject}
-    DebugLn('TCDWidgetSet.DestroyTimer');
-  {$ENDIF}
-  obj:=NSObject(TimerHandle);
-  try
-    Result:= Assigned(obj) and obj.isKindOfClass_(NSTimer);
-  except
-    Result:=false;
-  end;
-  if not Result then Exit;
-  NSTimer(obj).invalidate;
-end;
+function TCDWidgetSet . DestroyTimer ( TimerHandle : TLCLHandle ) : boolean:
+    var
+        obj : NSObject
+    {$IFDEF VerboseObject}
+    DebugLn ( 'TCDWidgetSet.DestroyTimer' )
+    {$ENDIF}
+    obj := NSObject ( TimerHandle )
+    try:
+        Result := Assigned ( obj ) and obj . isKindOfClass_ ( NSTimer )
+    except:
+        Result := false
+    if not Result then:
+        Exit
+    NSTimer ( obj ) . invalidate
 
 {------------------------------------------------------------------------------
   Method:  TCDWidgetSet.GetAppHandle
@@ -361,23 +316,18 @@ end;*)
 
 { TCDAppDelegate }
 
-function TCDAppDelegate.applicationShouldTerminate(sender: NSApplication): NSApplicationTerminateReply;
-begin
-  Result := NSTerminateNow;
-end;
+function TCDAppDelegate . applicationShouldTerminate ( sender : NSApplication ) : NSApplicationTerminateReply:
+    Result := NSTerminateNow
 
 { TCDTimerObject }
 
-procedure TCDTimerObject.timerEvent;
-begin
-  if Assigned(@func) then func;
-end;
+procedure TCDTimerObject . timerEvent:
+    if Assigned ( @ func ) then:
+        func
 
-class function TCDTimerObject.initWithFunc(afunc: TWSTimerProc): TCDTimerObject;
-begin
-  Result:=alloc;
-  Result.func:=afunc;
-end;
+class function TCDTimerObject . initWithFunc ( afunc : TWSTimerProc ) : TCDTimerObject:
+    Result := alloc
+    Result . func := afunc
 
 {------------------------------------------------------------------------------
   Method:  TCarbonWidgetSet.RawImage_DescriptionFromCarbonBitmap
@@ -598,5 +548,3 @@ begin
 
   Result := True;
 end;*)
-
-

@@ -28,82 +28,61 @@
 // 30.01.2006-Milano: Unit port establishment
 //
 { agg_span_solid.pas }
-unit
- agg_span_solid ;
+unit agg_span_solid
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_span_allocator ,
- agg_span_generator ,
- agg_color ;
+uses agg_basics , agg_span_allocator , agg_span_generator , agg_color
 
 { TYPES DEFINITION }
 type
- span_solid_ptr = ^span_solid;
- span_solid = object(span_generator )
-   m_color : aggclr;
+    span_solid_ptr = ^ span_solid
+    span_solid = object ( span_generator ):
+        m_color : aggclr
 
-   constructor Construct(alloc : span_allocator_ptr );
+        constructor Construct ( alloc : span_allocator_ptr )
 
-   procedure color_(c : aggclr_ptr );
-   function  _color : aggclr_ptr;
+        procedure color_ ( c : aggclr_ptr )
+        function _color : aggclr_ptr
 
-   function  generate(x ,y : int; len : unsigned ) : aggclr_ptr; virtual;
+        function generate ( x , y : int ; len : unsigned ) : aggclr_ptr; virtual;
 
-  end;
+    { GLOBAL PROCEDURES }
 
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor span_solid.Construct;
-begin
- inherited Construct(alloc );
+constructor span_solid . Construct:
+    inherited Construct ( alloc )
 
- m_color.Construct;
-
-end;
+    m_color . Construct
 
 { COLOR_ }
-procedure span_solid.color_;
-begin
- m_color:=c^;
-
-end;
+procedure span_solid . color_:
+    m_color := c ^
 
 { _COLOR }
-function span_solid._color;
-begin
- result:=@m_color;
-
-end;
+function span_solid . _color:
+    result := @ m_color
 
 { GENERATE }
-function span_solid.generate;
-var
- span : aggclr_ptr;
+function span_solid . generate:
+    var
+        span : aggclr_ptr
 
-begin
- span:=_allocator.span;
+    span := _allocator . span
 
- repeat
-  span^:=m_color;
+    repeat:
+        span ^ := m_color
 
-  inc(ptrcomp(span ) ,sizeof(aggclr ) );
-  dec(len );
+        inc ( ptrcomp ( span ) , sizeof ( aggclr ) )
+        dec ( len )
 
- until len = 0;
+    until len = 0
 
- result:=_allocator.span;
+    result := _allocator . span
 
-end;
-
-END.
-
+end.

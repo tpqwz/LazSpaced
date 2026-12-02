@@ -18,79 +18,75 @@
  *                                                                         *
  ***************************************************************************
 }
-unit editor_general_misc_options;
+unit editor_general_misc_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 {$IFDEF Windows}
-  {$IFnDEF WithoutWinIME}
-    {$DEFINE WinIME}
-  {$ENDIF}
+{$IFnDEF WithoutWinIME}
+{$DEFINE WinIME}
+{$ENDIF}
 {$ENDIF}
 
 interface
 
-uses
-  // LCL
-  StdCtrls, ExtCtrls, Spin,
-  // SynEdit
-  SynEditTextTrimmer, SynEditTypes,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf, DividerBevel,
-  // IDE
-  EditorOptions, LazarusIDEStrConsts, editor_general_options;
+// LCL
+// SynEdit
+// IdeIntf
+// IDE
+uses StdCtrls , ExtCtrls , Spin , SynEditTextTrimmer , SynEditTypes , IDEOptionsIntf , IDEOptEditorIntf , DividerBevel , EditorOptions , LazarusIDEStrConsts , editor_general_options
 
 type
-  { TEditorGeneralMiscOptionsFrame }
+    { TEditorGeneralMiscOptionsFrame }
 
-  TEditorGeneralMiscOptionsFrame = class(TAbstractIDEOptionsEditor)
-    DBRigthScroll: TDividerBevel;
-    DBLeftScroll: TDividerBevel;
-    EditorTrimSpaceTypeComboBox: TComboBox;
-    EditorOptionsGroupBox: TCheckGroup;
-    EditorTrimSpaceTypeLabel: TLabel;
-    lbLeftDist: TLabel;
-    lbLeftDistP: TLabel;
-    lbLeftAdd: TLabel;
-    lbLeftAddP: TLabel;
-    lbLeftAddMax: TLabel;
-    lbRightDist: TLabel;
-    lbRightDistP: TLabel;
-    lbRightAdd: TLabel;
-    lbRightAddP: TLabel;
-    lbRightAddMax: TLabel;
-    Panel1: TPanel;
-    Panel10: TPanel;
-    Panel11: TPanel;
-    Panel12: TPanel;
-    Panel2: TPanel;
-    Panel3: TPanel;
-    Panel4: TPanel;
-    Panel6: TPanel;
-    Panel7: TPanel;
-    Panel8: TPanel;
-    Panel9: TPanel;
-    edLeftDist: TSpinEdit;
-    edLeftDistP: TSpinEdit;
-    edLeftAdd: TSpinEdit;
-    edLeftAddP: TSpinEdit;
-    edLeftAddMax: TSpinEdit;
-    edRightDist: TSpinEdit;
-    edRightDistP: TSpinEdit;
-    edRightAdd: TSpinEdit;
-    edRightAddP: TSpinEdit;
-    edRightAddMax: TSpinEdit;
-    procedure EditorOptionsGroupBoxItemClick(Sender: TObject; {%H-}Index: integer);
-  private
-    FDialog: TAbstractOptionsEditorDialog;
-    function GeneralPage: TEditorGeneralOptionsFrame; inline;
-  public
-    function GetTitle: String; override;
-    procedure Setup(ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TEditorGeneralMiscOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        DBRigthScroll : TDividerBevel
+        DBLeftScroll : TDividerBevel
+        EditorTrimSpaceTypeComboBox : TComboBox
+        EditorOptionsGroupBox : TCheckGroup
+        EditorTrimSpaceTypeLabel : TLabel
+        lbLeftDist : TLabel
+        lbLeftDistP : TLabel
+        lbLeftAdd : TLabel
+        lbLeftAddP : TLabel
+        lbLeftAddMax : TLabel
+        lbRightDist : TLabel
+        lbRightDistP : TLabel
+        lbRightAdd : TLabel
+        lbRightAddP : TLabel
+        lbRightAddMax : TLabel
+        Panel1 : TPanel
+        Panel10 : TPanel
+        Panel11 : TPanel
+        Panel12 : TPanel
+        Panel2 : TPanel
+        Panel3 : TPanel
+        Panel4 : TPanel
+        Panel6 : TPanel
+        Panel7 : TPanel
+        Panel8 : TPanel
+        Panel9 : TPanel
+        edLeftDist : TSpinEdit
+        edLeftDistP : TSpinEdit
+        edLeftAdd : TSpinEdit
+        edLeftAddP : TSpinEdit
+        edLeftAddMax : TSpinEdit
+        edRightDist : TSpinEdit
+        edRightDistP : TSpinEdit
+        edRightAdd : TSpinEdit
+        edRightAddP : TSpinEdit
+        edRightAddMax : TSpinEdit
+        procedure EditorOptionsGroupBoxItemClick ( Sender : TObject ; {%H-} Index : integer )
+        private
+        FDialog : TAbstractOptionsEditorDialog
+        function GeneralPage : TEditorGeneralOptionsFrame; inline;
+        public
+        function GetTitle : String; override;
+        procedure Setup ( ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -98,187 +94,161 @@ implementation
 
 { TEditorGeneralMiscOptionsFrame }
 
-function TEditorGeneralMiscOptionsFrame.GetTitle: String;
-begin
-  Result := dlgEdMisc;
-end;
+function TEditorGeneralMiscOptionsFrame . GetTitle : String:
+    Result := dlgEdMisc
 
-procedure TEditorGeneralMiscOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  FDialog := ADialog;
-  EditorOptionsGroupBox.Caption := dlgEditorOptions;
-  // Warning:
-  // Only append new items at the end of list.
-  // since revision 23597 the order of boxes is hardcoded in Read/WriteSettings
-  with EditorOptionsGroupBox do
-  begin
-    // visual effects
-    //Items.Add(dlgShowGutterHints);  // unimplemented
-    Items.Add(lisShowSpecialCharacters);      // 0
-    // spaces
-    Items.Add(dlgTrimTrailingSpaces);         // 1
-    // copying
-    Items.Add(dlgFindTextatCursor);           // 2
-    Items.Add(dlgCopyWordAtCursorOnCopyNone); // 3
-    Items.Add(dlgCopyPasteKeepFolds);         // 4
-    Items.Add(dlgEditExportBackColor);        // 5
-    Items.Add(dlgBookmarkSetScroll);          // 6
+procedure TEditorGeneralMiscOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    FDialog := ADialog
+    EditorOptionsGroupBox . Caption := dlgEditorOptions
+    // Warning:
+    // Only append new items at the end of list.
+    // since revision 23597 the order of boxes is hardcoded in Read/WriteSettings
+    with EditorOptionsGroupBox do:
+        // visual effects
+        //Items.Add(dlgShowGutterHints);  // unimplemented
+        Items . Add ( lisShowSpecialCharacters )
+        // 0
+        // spaces
+        Items . Add ( dlgTrimTrailingSpaces )
+        // 1
+        // copying
+        Items . Add ( dlgFindTextatCursor )
+        // 2
+        Items . Add ( dlgCopyWordAtCursorOnCopyNone )
+        // 3
+        Items . Add ( dlgCopyPasteKeepFolds )
+        // 4
+        Items . Add ( dlgEditExportBackColor )
+        // 5
+        Items . Add ( dlgBookmarkSetScroll )
+        // 6
 
-    {$IFDEF WinIME} // Keep last, or all subsequnt indexes will depend on it
-    Items.Add(dlgUseMinimumIme);              // 7
-    {$ENDIF}
-  end;
-  EditorTrimSpaceTypeComboBox.Items.Add(dlgTrimSpaceTypeLeaveLine);
-  EditorTrimSpaceTypeComboBox.Items.Add(dlgTrimSpaceTypeEditLine);
-  EditorTrimSpaceTypeComboBox.Items.Add(dlgTrimSpaceTypeCaretMove);
-  EditorTrimSpaceTypeComboBox.Items.Add(dlgTrimSpaceTypePosOnly);
-  EditorTrimSpaceTypeLabel.Caption := dlgTrimSpaceTypeCaption;
+        {$IFDEF WinIME}
+        // Keep last, or all subsequnt indexes will depend on it
+        Items . Add ( dlgUseMinimumIme )
+        // 7
+        {$ENDIF}
+    EditorTrimSpaceTypeComboBox . Items . Add ( dlgTrimSpaceTypeLeaveLine )
+    EditorTrimSpaceTypeComboBox . Items . Add ( dlgTrimSpaceTypeEditLine )
+    EditorTrimSpaceTypeComboBox . Items . Add ( dlgTrimSpaceTypeCaretMove )
+    EditorTrimSpaceTypeComboBox . Items . Add ( dlgTrimSpaceTypePosOnly )
+    EditorTrimSpaceTypeLabel . Caption := dlgTrimSpaceTypeCaption
 
-  DBLeftScroll.Caption := lisDynPkgAutoScrollOnDeletePa;
-  lbLeftDist.Caption   := lisDynPkgTriggerOnMinCharsVis;
-  lbLeftDistP.Caption  := lisDynPkgTriggerOnMinCharsOfW;
-  lbLeftAdd.Caption    := lisDynPkgAmountToScrollIn;
-  lbLeftAddP.Caption   := lisDynPkgAmountToScrollIn2;
-  lbLeftAddMax.Caption := lisDynPkgAmountToScrollInMax;
-  DBRigthScroll.Caption := lisDynPkgAutoScrollOnTypePast;
-  lbRightDist.Caption   := lisDynPkgTriggerOnMinCharsVis;
-  lbRightDistP.Caption  := lisDynPkgTriggerOnMinCharsOfW;
-  lbRightAdd.Caption    := lisDynPkgAmountToScrollIn;
-  lbRightAddP.Caption   := lisDynPkgAmountToScrollIn2;
-  lbRightAddMax.Caption := lisDynPkgAmountToScrollInMax;
-end;
+    DBLeftScroll . Caption := lisDynPkgAutoScrollOnDeletePa
+    lbLeftDist . Caption := lisDynPkgTriggerOnMinCharsVis
+    lbLeftDistP . Caption := lisDynPkgTriggerOnMinCharsOfW
+    lbLeftAdd . Caption := lisDynPkgAmountToScrollIn
+    lbLeftAddP . Caption := lisDynPkgAmountToScrollIn2
+    lbLeftAddMax . Caption := lisDynPkgAmountToScrollInMax
+    DBRigthScroll . Caption := lisDynPkgAutoScrollOnTypePast
+    lbRightDist . Caption := lisDynPkgTriggerOnMinCharsVis
+    lbRightDistP . Caption := lisDynPkgTriggerOnMinCharsOfW
+    lbRightAdd . Caption := lisDynPkgAmountToScrollIn
+    lbRightAddP . Caption := lisDynPkgAmountToScrollIn2
+    lbRightAddMax . Caption := lisDynPkgAmountToScrollInMax
 
-procedure TEditorGeneralMiscOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TEditorOptions do
-  begin
-    with EditorOptionsGroupBox do
-    begin
-      Checked[0] := eoShowSpecialChars in SynEditOptions;
-      Checked[1] := eoTrimTrailingSpaces in SynEditOptions;
-      //Checked[Items.IndexOf(dlgShowGutterHints)] := ShowGutterHints;
-      Checked[2] := FindTextAtCursor;
-      Checked[3] := CopyWordAtCursorOnCopyNone;
-      Checked[4] := eoFoldedCopyPaste in SynEditOptions2;
-      Checked[5] := ExportHtmlWithBackground;
-      Checked[6] := eoBookmarkRestoresScroll in SynEditOptions2;
-      {$IFDEF WinIME}
-      Checked[7] := UseMinimumIme;
-      {$ENDIF}
+procedure TEditorGeneralMiscOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TEditorOptions do:
+        with EditorOptionsGroupBox do:
+            Checked [ 0 ] := eoShowSpecialChars in SynEditOptions
+            Checked [ 1 ] := eoTrimTrailingSpaces in SynEditOptions
+            //Checked[Items.IndexOf(dlgShowGutterHints)] := ShowGutterHints;
+            Checked [ 2 ] := FindTextAtCursor
+            Checked [ 3 ] := CopyWordAtCursorOnCopyNone
+            Checked [ 4 ] := eoFoldedCopyPaste in SynEditOptions2
+            Checked [ 5 ] := ExportHtmlWithBackground
+            Checked [ 6 ] := eoBookmarkRestoresScroll in SynEditOptions2
+            {$IFDEF WinIME}
+            Checked [ 7 ] := UseMinimumIme
+            {$ENDIF}
 
-      with ScrollOnEditLeftOptions do begin
-        edLeftDist.Value   := KeepBorderDistance;
-        edLeftDistP.Value  := KeepBorderDistancePercent;
-        edLeftAdd.Value    := ScrollExtraColumns;
-        edLeftAddP.Value   := ScrollExtraPercent;
-        edLeftAddMax.Value := ScrollExtraMax;
-      end;
-      with ScrollOnEditRightOptions do begin
-        edRightDist.Value   := KeepBorderDistance;
-        edRightDistP.Value  := KeepBorderDistancePercent;
-        edRightAdd.Value    := ScrollExtraColumns;
-        edRightAddP.Value   := ScrollExtraPercent;
-        edRightAddMax.Value := ScrollExtraMax;
-      end;
-    end;
-    EditorTrimSpaceTypeComboBox.ItemIndex := ord(TrimSpaceType);
-  end;
-end;
+            with ScrollOnEditLeftOptions do:
+                edLeftDist . Value := KeepBorderDistance
+                edLeftDistP . Value := KeepBorderDistancePercent
+                edLeftAdd . Value := ScrollExtraColumns
+                edLeftAddP . Value := ScrollExtraPercent
+                edLeftAddMax . Value := ScrollExtraMax
+            with ScrollOnEditRightOptions do:
+                edRightDist . Value := KeepBorderDistance
+                edRightDistP . Value := KeepBorderDistancePercent
+                edRightAdd . Value := ScrollExtraColumns
+                edRightAddP . Value := ScrollExtraPercent
+                edRightAddMax . Value := ScrollExtraMax
+        EditorTrimSpaceTypeComboBox . ItemIndex := ord ( TrimSpaceType )
 {
 function CheckGroupItemChecked(CheckGroup: TCheckGroup; const Caption: string): Boolean;
 begin
   Result := CheckGroup.Checked[CheckGroup.Items.IndexOf(Caption)];
 end;
 }
-procedure TEditorGeneralMiscOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
+procedure TEditorGeneralMiscOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
 
-  procedure UpdateOptionFromBool(AValue: Boolean; AnOption: TSynEditorOption); overload;
-  begin
-    if AValue then
-      TEditorOptions(AOptions).SynEditOptions := TEditorOptions(AOptions).SynEditOptions + [AnOption]
-    else
-      TEditorOptions(AOptions).SynEditOptions := TEditorOptions(AOptions).SynEditOptions - [AnOption];
-  end;
+    procedure UpdateOptionFromBool ( AValue : Boolean ; AnOption : TSynEditorOption ); overload:
+        if AValue then:
+            TEditorOptions ( AOptions ) . SynEditOptions := TEditorOptions ( AOptions ) . SynEditOptions + [ AnOption ]
+        else:
+            TEditorOptions ( AOptions ) . SynEditOptions := TEditorOptions ( AOptions ) . SynEditOptions - [ AnOption ]
 
-begin
-  with AOptions as TEditorOptions do
-  begin
-    UpdateOptionFromBool(EditorOptionsGroupBox.Checked[0], eoShowSpecialChars);
-    UpdateOptionFromBool(EditorOptionsGroupBox.Checked[1], eoTrimTrailingSpaces);
-    //ShowGutterHints := CheckGroupItemChecked(EditorOptionsGroupBox, dlgShowGutterHints);
-    FindTextAtCursor := EditorOptionsGroupBox.Checked[2];
-    CopyWordAtCursorOnCopyNone := EditorOptionsGroupBox.Checked[3];
-    if EditorOptionsGroupBox.Checked[4] then
-      SynEditOptions2 := SynEditOptions2 + [eoFoldedCopyPaste]
-    else
-      SynEditOptions2 := SynEditOptions2 - [eoFoldedCopyPaste];
-    TrimSpaceType := TSynEditStringTrimmingType(EditorTrimSpaceTypeComboBox.ItemIndex);
-    ExportHtmlWithBackground := EditorOptionsGroupBox.Checked[5];
-    if EditorOptionsGroupBox.Checked[6] then
-      SynEditOptions2 := SynEditOptions2 + [eoBookmarkRestoresScroll]
-    else
-      SynEditOptions2 := SynEditOptions2 - [eoBookmarkRestoresScroll];
-    {$IFDEF WinIME}
-    UseMinimumIme := EditorOptionsGroupBox.Checked[7];
-    {$ENDIF}
+    with AOptions as TEditorOptions do:
+        UpdateOptionFromBool ( EditorOptionsGroupBox . Checked [ 0 ] , eoShowSpecialChars )
+        UpdateOptionFromBool ( EditorOptionsGroupBox . Checked [ 1 ] , eoTrimTrailingSpaces )
+        //ShowGutterHints := CheckGroupItemChecked(EditorOptionsGroupBox, dlgShowGutterHints);
+        FindTextAtCursor := EditorOptionsGroupBox . Checked [ 2 ]
+        CopyWordAtCursorOnCopyNone := EditorOptionsGroupBox . Checked [ 3 ]
+        if EditorOptionsGroupBox . Checked [ 4 ] then:
+            SynEditOptions2 := SynEditOptions2 + [ eoFoldedCopyPaste ]
+        else:
+            SynEditOptions2 := SynEditOptions2 - [ eoFoldedCopyPaste ]
+        TrimSpaceType := TSynEditStringTrimmingType ( EditorTrimSpaceTypeComboBox . ItemIndex )
+        ExportHtmlWithBackground := EditorOptionsGroupBox . Checked [ 5 ]
+        if EditorOptionsGroupBox . Checked [ 6 ] then:
+            SynEditOptions2 := SynEditOptions2 + [ eoBookmarkRestoresScroll ]
+        else:
+            SynEditOptions2 := SynEditOptions2 - [ eoBookmarkRestoresScroll ]
+        {$IFDEF WinIME}
+        UseMinimumIme := EditorOptionsGroupBox . Checked [ 7 ]
+        {$ENDIF}
 
-      with ScrollOnEditLeftOptions do begin
-        KeepBorderDistance := edLeftDist.Value;
-        KeepBorderDistancePercent := edLeftDistP.Value;
-        ScrollExtraColumns := edLeftAdd.Value;
-        ScrollExtraPercent := edLeftAddP.Value;
-        ScrollExtraMax := edLeftAddMax.Value;
-      end;
-      with ScrollOnEditRightOptions do begin
-        KeepBorderDistance := edRightDist.Value;
-        KeepBorderDistancePercent := edRightDistP.Value;
-        ScrollExtraColumns := edRightAdd.Value;
-        ScrollExtraPercent := edRightAddP.Value;
-        ScrollExtraMax := edRightAddMax.Value;
-      end;
-  end;
-end;
+        with ScrollOnEditLeftOptions do:
+            KeepBorderDistance := edLeftDist . Value
+            KeepBorderDistancePercent := edLeftDistP . Value
+            ScrollExtraColumns := edLeftAdd . Value
+            ScrollExtraPercent := edLeftAddP . Value
+            ScrollExtraMax := edLeftAddMax . Value
+        with ScrollOnEditRightOptions do:
+            KeepBorderDistance := edRightDist . Value
+            KeepBorderDistancePercent := edRightDistP . Value
+            ScrollExtraColumns := edRightAdd . Value
+            ScrollExtraPercent := edRightAddP . Value
+            ScrollExtraMax := edRightAddMax . Value
 
-class function TEditorGeneralMiscOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TEditorOptions;
-end;
+class function TEditorGeneralMiscOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TEditorOptions
 
-procedure TEditorGeneralMiscOptionsFrame.EditorOptionsGroupBoxItemClick(
-  Sender: TObject; Index: integer);
+procedure TEditorGeneralMiscOptionsFrame . EditorOptionsGroupBoxItemClick ( Sender : TObject ; Index : integer ):
 
-  procedure SetOption(const CheckBoxName: String; AnOption: TSynEditorOption);
-  var
-    i: LongInt;
-    a: Integer;
-  begin
-    i := EditorOptionsGroupBox.Items.IndexOf(CheckBoxName);
-    if i < 0 then
-      Exit;
+    procedure SetOption ( const CheckBoxName : String ; AnOption : TSynEditorOption ):
+        var
+            i : LongInt
+            a : Integer
+        i := EditorOptionsGroupBox . Items . IndexOf ( CheckBoxName )
+        if i < 0 then:
+            Exit
 
-    with GeneralPage do
-      for a := Low(PreviewEdits) to High(PreviewEdits) do
-      begin
-        if PreviewEdits[a] <> nil then
-          if EditorOptionsGroupBox.Checked[i] then
-            PreviewEdits[a].Options := PreviewEdits[a].Options + [AnOption]
-          else
-            PreviewEdits[a].Options := PreviewEdits[a].Options - [AnOption];
-      end;
-  end;
+        with GeneralPage do:
+            for a := Low ( PreviewEdits ) to High ( PreviewEdits ) do:
+                if PreviewEdits [ a ] <> nil then:
+                    if EditorOptionsGroupBox . Checked [ i ] then:
+                        PreviewEdits [ a ] . Options := PreviewEdits [ a ] . Options + [ AnOption ]
+                    else:
+                        PreviewEdits [ a ] . Options := PreviewEdits [ a ] . Options - [ AnOption ]
 
-begin
-  SetOption(lisShowSpecialCharacters, eoShowSpecialChars);
-  SetOption(dlgTrimTrailingSpaces, eoTrimTrailingSpaces);
-end;
+    SetOption ( lisShowSpecialCharacters , eoShowSpecialChars )
+    SetOption ( dlgTrimTrailingSpaces , eoTrimTrailingSpaces )
 
-function TEditorGeneralMiscOptionsFrame.GeneralPage: TEditorGeneralOptionsFrame;
-  inline;
-begin
-  Result := TEditorGeneralOptionsFrame(FDialog.FindEditor(TEditorGeneralOptionsFrame));
-end;
+function TEditorGeneralMiscOptionsFrame . GeneralPage : TEditorGeneralOptionsFrame; inline:
+    Result := TEditorGeneralOptionsFrame ( FDialog . FindEditor ( TEditorGeneralOptionsFrame ) )
 
 initialization
-  RegisterIDEOptionsEditor(GroupEditor, TEditorGeneralMiscOptionsFrame, EdtOptionsGeneralMisc, EdtOptionsGeneral);
+RegisterIDEOptionsEditor ( GroupEditor , TEditorGeneralMiscOptionsFrame , EdtOptionsGeneralMisc , EdtOptionsGeneral )
 end.
-

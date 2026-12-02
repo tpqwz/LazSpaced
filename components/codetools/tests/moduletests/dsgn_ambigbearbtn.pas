@@ -1,20 +1,18 @@
-unit Dsgn_AmbigBearBtn;
+unit Dsgn_AmbigBearBtn
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
 
-  { TBearButton }
+    { TBearButton }
 
-  TBearButton = class(TComponent)
-  end;
+    TBearButton = class ( TComponent ):
 
 implementation
 
 end.
-

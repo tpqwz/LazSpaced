@@ -2,31 +2,19 @@
   This source is only used to compile and install the package.
  }
 
-unit weblaz;
+unit weblaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  extjsjson, extjsxml, fpcgi, fpdatasetform, fpextdirect, fpextjs, fphtml, 
-  fphttp, fpIDEExtEditorInsertFileNameUnit, fpjsonrpc, fpTemplate, fpWeb, 
-  fpwebdata, fpWebFieldSetTagUnit, fpWebHREFEditUnit, fpWebHtmlTagLegendUnit, 
-  fpWebNewHTMLFileUnit, fpwebNewHTMLFormUnit, fpwebNewHTMLImgUnit, 
-  fpwebNewHTMLInputUnit, fpwebNewHTMLListUnit, fpWebNewHtmlTableUnit, 
-  fpWebNewHtmlTagPreUnit, fpwebNewHtmlTagTDUnit, fpwebNewHtmlTagTRUnit, 
-  fpWebSelectOptionsUnit, fpWebSelectTagUnit, fpWebStrConsts, fpWebToolsUnit, 
-  frmnewhttpapp, frmrpcmoduleoptions, HTMLDefs, htmlelements, htmlwriter, 
-  HTTPDefs, iniwebsession, lazweb, sqldbwebdata, webjsonrpc, WebLazIDEIntf, 
-  webutil, LazarusPackageIntf;
+uses extjsjson , extjsxml , fpcgi , fpdatasetform , fpextdirect , fpextjs , fphtml , fphttp , fpIDEExtEditorInsertFileNameUnit , fpjsonrpc , fpTemplate , fpWeb , fpwebdata , fpWebFieldSetTagUnit , fpWebHREFEditUnit , fpWebHtmlTagLegendUnit , fpWebNewHTMLFileUnit , fpwebNewHTMLFormUnit , fpwebNewHTMLImgUnit , fpwebNewHTMLInputUnit , fpwebNewHTMLListUnit , fpWebNewHtmlTableUnit , fpWebNewHtmlTagPreUnit , fpwebNewHtmlTagTDUnit , fpwebNewHtmlTagTRUnit , fpWebSelectOptionsUnit , fpWebSelectTagUnit , fpWebStrConsts , fpWebToolsUnit , frmnewhttpapp , frmrpcmoduleoptions , HTMLDefs , htmlelements , htmlwriter , HTTPDefs , iniwebsession , lazweb , sqldbwebdata , webjsonrpc , WebLazIDEIntf , webutil , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('fpWebToolsUnit', @fpWebToolsUnit.Register);
-  RegisterUnit('WebLazIDEIntf', @WebLazIDEIntf.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'fpWebToolsUnit' , @ fpWebToolsUnit . Register )
+    RegisterUnit ( 'WebLazIDEIntf' , @ WebLazIDEIntf . Register )
 
 initialization
-  RegisterPackage('weblaz', @Register);
+RegisterPackage ( 'weblaz' , @ Register )
 end.

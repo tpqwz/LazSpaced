@@ -1,32 +1,30 @@
-unit frmselectdownload;
+unit frmselectdownload
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  ExtCtrls;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , ExtCtrls
 
 type
 
-  { TSelectDownloadForm }
+    { TSelectDownloadForm }
 
-  TSelectDownloadForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    RGFormat: TRadioGroup;
-  private
-    function GetFormats: TStrings;
-    function GetSelected: String;
-    { private declarations }
-  public
-    { public declarations }
-    Property Formats : TStrings Read GetFormats;
-    Property Selected : String Read GetSelected;
-  end;
+    TSelectDownloadForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        RGFormat : TRadioGroup
+        private
+        function GetFormats : TStrings
+        function GetSelected : String
+        { private declarations }
+        public
+        { public declarations }
+        Property Formats : TStrings Read GetFormats
+        Property Selected : String Read GetSelected
 
 var
-  SelectDownloadForm: TSelectDownloadForm;
+    SelectDownloadForm : TSelectDownloadForm
 
 implementation
 
@@ -34,15 +32,10 @@ implementation
 
 { TSelectDownloadForm }
 
-function TSelectDownloadForm.GetFormats: TStrings;
-begin
-  Result:=RGFormat.Items;
-end;
+function TSelectDownloadForm . GetFormats : TStrings:
+    Result := RGFormat . Items
 
-function TSelectDownloadForm.GetSelected: String;
-begin
-  Result:=RGFormat.Items[RGFormat.ItemIndex];
-end;
+function TSelectDownloadForm . GetSelected : String:
+    Result := RGFormat . Items [ RGFormat . ItemIndex ]
 
 end.
-

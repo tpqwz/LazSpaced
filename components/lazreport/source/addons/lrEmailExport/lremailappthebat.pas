@@ -1,58 +1,51 @@
-unit lrEmailAppTheBat;
+unit lrEmailAppTheBat
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, lrEmailExportFilter;
+uses Classes , SysUtils , lrEmailExportFilter
 
 type
 
-  { TEmailAppTheBat }
+    { TEmailAppTheBat }
 
-  TEmailAppTheBat = class(TEmailApp)
-  protected
-    class function AppFileName:string;override;
-    function MakeParams:string;override;
-  public
-    class function AppName:string;override;
-  end;
+    TEmailAppTheBat = class ( TEmailApp ):
+        protected
+        class function AppFileName : string; override;
+        function MakeParams : string; override;
+        public
+        class function AppName : string; override;
 
 implementation
-uses registry, LCLProc, LazUTF8;
+uses registry , LCLProc , LazUTF8
 
 { TEmailAppTheBat }
 
-class function TEmailAppTheBat.AppFileName: string;
-{$IFDEF WINDOWS}
-var
-  R:TRegistry;
-{$ENDIF}
-begin
-  {$IFDEF WINDOWS}
-  R:=TRegistry.Create;
-  R.Access     := KEY_READ;
-  R.RootKey    := HKEY_CURRENT_USER;
-  Result:='';
-  try
-    if R.OpenKeyReadOnly('Software\RIT\The Bat!') then
-      Result:=R.ReadString('EXE path');
-    R.CloseKey;
-  finally
-    R.Free;
-  end;
-  {$ELSE}
-  ..
-  {$ENDIF}
-end;
+class function TEmailAppTheBat . AppFileName : string:
+    {$IFDEF WINDOWS}
+    var
+        R : TRegistry
+        {$ENDIF}
+    {$IFDEF WINDOWS}
+    R := TRegistry . Create ; R . Access := KEY_READ ; R . RootKey := HKEY_CURRENT_USER
+    Result := ''
+    try:
+        if R . OpenKeyReadOnly ( 'Software\RIT\The Bat!' ) then:
+            Result := R . ReadString ( 'EXE path' )
+        R . CloseKey
+    finally:
+        R . Free
+    {$ELSE}
+    ..
+    {$ENDIF}
 
-function TEmailAppTheBat.MakeParams: string;
-var
-  FBodyTxt, S:string;
-  F:TFileStream;
-begin
-{
+function TEmailAppTheBat . MakeParams : string:
+    var
+        FBodyTxt , S : string
+        F : TFileStream
+    {
   Result:='"mailto:' + FFilter.Email +
      '?subject='+FFilter.MessageSubject;
   if Trim(FFilter.MessageBody.Text)<>'' then
@@ -60,7 +53,7 @@ begin
   Result:=Result + '&attach='+FFilter.EmailAttachFileName+'"';
 }
 
-{
+    {
 Автоматизированное создание сообщения - команда /MAIL
 
 Команда /MAIL используется для автоматизированного создания сообщения из шаблона, текстового файла и/или набора присоединенных файлов на определенный адрес. Эта команда чрезвычайно полезна для приложений, которые требуют посылки сообщений электронной почты без вмешательства пользователя, в соответствии со стандартами сети Интернет.
@@ -104,35 +97,26 @@ ATTACH=значение или FILE=значение или A=значение.
   Вы должны использовать апострофы (символ " ' ").
 }
 
-  if Trim(FFilter.MessageBody.Text)<>'' then
-  begin
-    FBodyTxt:=GetTempDir(false)+'tmp_EmailAppTheBat_body.txt';
-    F:=TFileStream.Create(FBodyTxt, fmCreate);
-    try
-      S:=UTF8ToSys(FFilter.MessageBody.Text);
-      F.Write(S[1], Length(S));
-    finally
-      F.Free;
-    end;
-  end
-  else
-    FBodyTxt:='';
+    if Trim ( FFilter . MessageBody . Text ) <> '' then:
+        FBodyTxt := GetTempDir ( false ) + 'tmp_EmailAppTheBat_body.txt'
+        F := TFileStream . Create ( FBodyTxt , fmCreate )
+        try:
+            S := UTF8ToSys ( FFilter . MessageBody . Text )
+            F . Write ( S [ 1 ] , Length ( S ) )
+        finally:
+            F . Free
+    else:
+        FBodyTxt := ''
 
-  Result:= '/MAIL:'+ //[parameter1[;parameter2[;parameter3 [...]]]
-          'TO='+FFilter.Email+';'+
-          'SUBJECT='''+FFilter.MessageSubject+''';';
-  if FBodyTxt<>'' then
-    Result:=Result+'CONTENTS='''+SysToUTF8(FBodyTxt)+''';';
-  Result:=Result+'ATTACH='+FFilter.EmailAttachFileName;
+    //[parameter1[;parameter2[;parameter3 [...]]]
+    Result := '/MAIL:' + 'TO=' + FFilter . Email + ';' + 'SUBJECT=''' + FFilter . MessageSubject + ''';'
+    if FBodyTxt <> '' then:
+        Result := Result + 'CONTENTS=''' + SysToUTF8 ( FBodyTxt ) + ''';'
+    Result := Result + 'ATTACH=' + FFilter . EmailAttachFileName
 
-end;
-
-class function TEmailAppTheBat.AppName: string;
-begin
-  Result:='The Bat!';
-end;
+class function TEmailAppTheBat . AppName : string:
+    Result := 'The Bat!'
 
 initialization
-  RegisterEmailApp(TEmailAppTheBat);
+RegisterEmailApp ( TEmailAppTheBat )
 end.
-

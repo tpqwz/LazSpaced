@@ -27,30 +27,29 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit lclvlc;
+unit lclvlc
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, libvlc, vlc, controls;
+uses Classes , SysUtils , libvlc , vlc , controls
 
-Type
+type
 
-  { TLCLVLCPlayer }
+    { TLCLVLCPlayer }
 
-  TLCLVLCPlayer = Class(TVLCMediaPlayer)
-  private
-    FParentWindow: TWinControl;
-    procedure SetLCLParentWindow(AValue: TWinControl);
-  Protected
-    procedure Notification(AComponent: TComponent; Operation: TOperation); override;
-    Procedure SetParentWindow; override;
-    Procedure SetParentWindowSize(AWidth,AHeight : Cardinal); override;
-  Published
-    Property ParentWindow : TWinControl Read FParentWindow Write SetLCLParentWindow;
-  end;
+    TLCLVLCPlayer = Class ( TVLCMediaPlayer ):
+        private
+        FParentWindow : TWinControl
+        procedure SetLCLParentWindow ( AValue : TWinControl )
+        protected
+        procedure Notification ( AComponent : TComponent ; Operation : TOperation ); override;
+        Procedure SetParentWindow; override;
+        Procedure SetParentWindowSize ( AWidth , AHeight : Cardinal ); override;
+        published
+        Property ParentWindow : TWinControl Read FParentWindow Write SetLCLParentWindow
 
 implementation
 
@@ -65,44 +64,34 @@ implementation
 
 { TLCLVLCPlayer }
 
-procedure TLCLVLCPlayer.SetLCLParentWindow(AValue: TWinControl);
-begin
-  if FParentWindow=AValue then Exit;
-  If Assigned(FParentWindow) then
-    FParentWindow.RemoveFreeNotification(Self);
-  FParentWindow:=AValue;
-  If Assigned(FParentWindow) then
-    FParentWindow.FreeNotification(Self);
-end;
+procedure TLCLVLCPlayer . SetLCLParentWindow ( AValue : TWinControl ):
+    if FParentWindow = AValue then:
+        Exit
+    If Assigned ( FParentWindow ) then:
+        FParentWindow . RemoveFreeNotification ( Self )
+    FParentWindow := AValue
+    If Assigned ( FParentWindow ) then:
+        FParentWindow . FreeNotification ( Self )
 
-procedure TLCLVLCPlayer.Notification(AComponent: TComponent;
-  Operation: TOperation);
-begin
-  inherited Notification(AComponent, Operation);
-  if (Operation=opRemove) and (AComponent=FParentWindow) then
-    FParentWindow:=Nil;
-end;
+procedure TLCLVLCPlayer . Notification ( AComponent : TComponent ; Operation : TOperation ):
+    inherited Notification ( AComponent , Operation )
+    if ( Operation = opRemove ) and ( AComponent = FParentWindow ) then:
+        FParentWindow := Nil
 
-procedure TLCLVLCPlayer.SetParentWindow;
-begin
-  if Assigned(ParentWindow) then
-    begin
-    {$IFDEF UNIX}
-    libvlc_media_player_set_xwindow(Instance, GetXHandle(ParentWindow));
-    {$else}
-    {$IFDEF MSWINDOWS}
-    libvlc_media_player_set_hwnd(Instance, Pointer(ParentWindow.Handle));
-    {$else}
-    {$ERROR This platform is currently not supported by the VLC player component}
-    {$ENDIF}
-    {$endif}
-    end;
-end;
+procedure TLCLVLCPlayer . SetParentWindow:
+    if Assigned ( ParentWindow ) then:
+        {$IFDEF UNIX}
+        libvlc_media_player_set_xwindow ( Instance , GetXHandle ( ParentWindow ) )
+        {$else}
+        {$IFDEF MSWINDOWS}
+        libvlc_media_player_set_hwnd ( Instance , Pointer ( ParentWindow . Handle ) )
+        {$else}
+        {$ERROR This platform is currently not supported by the VLC player component}
+        {$ENDIF}
+        {$endif}
 
-procedure TLCLVLCPlayer.SetParentWindowSize(AWidth, AHeight: Cardinal);
-begin
-  if AWidth=0 then ;
-  if AHeight=0 then ;
-end;
+procedure TLCLVLCPlayer . SetParentWindowSize ( AWidth , AHeight : Cardinal ):
+    if AWidth = 0 then:
+    if AHeight = 0 then:
 
 end.

@@ -20,10 +20,7 @@
 
 //##apiwiz##sps##   // Do not remove
 
-function TCDWidgetSet.AskUser(const DialogCaption, DialogMessage: string;
-  DialogType: LongInt; Buttons: TDialogButtons; HelpCtx: Longint): LongInt;
-begin
-end;
+function TCDWidgetSet . AskUser ( const DialogCaption , DialogMessage : string ; DialogType : LongInt ; Buttons : TDialogButtons ; HelpCtx : Longint ) : LongInt:
 
 (*{------------------------------------------------------------------------------
   Function: CreateEmptyRegion
@@ -103,114 +100,92 @@ begin
   end;
 end;*)
 
-procedure TCDWidgetSet.HideVirtualKeyboard();
-begin
+procedure TCDWidgetSet . HideVirtualKeyboard ( ):
 
-end;
-
-function TCDWidgetSet.IsMobilePlatform: Boolean;
-begin
-  Result := Application.ApplicationType in [atPDA, atKeyPadDevice, atTV, atMobileEmulator];
-end;
+function TCDWidgetSet . IsMobilePlatform : Boolean:
+    Result := Application . ApplicationType in [ atPDA , atKeyPadDevice , atTV , atMobileEmulator ]
 
 {------------------------------------------------------------------------------
   Function: PromptUser
   Params:
   Returns:
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.PromptUser(const DialogCaption : string;
-                                 const DialogMessage : string;
-                                       DialogType    : LongInt;
-                                       Buttons       : PLongInt;
-                                       ButtonCount   : LongInt;
-                                       DefaultIndex  : LongInt;
-                                       EscapeResult  : LongInt) : LongInt;
-var
-  i: Integer;
-  Caption: String;
-  TaskConfig: TTASKDIALOGCONFIG;
-  DialogButtons: PTASKDIALOG_BUTTON;
-  State: TApplicationState;
-begin
-  //TaskDialogIndirect is available in Vista and up, but only if app was built with manifest.
-  //The check for the latter is done by checking for ComCtlVersionIE6 (which is set in the manifest)
-  //The availability of TaskDialogIndirect does not depend on the status of ThemeServices
-  //Issue #0027664
-  if (WindowsVersion >= wvVista) and (GetFileVersion(comctl32) >= ComCtlVersionIE6) then
-  begin
-    FillChar(TaskConfig, SizeOf(TaskConfig), 0);
-    TaskConfig.cbSize := SizeOf(TaskConfig);
-    // if we skip hwndParent our form will be a root window - with the taskbar item and icon
-    // this is unwanted
-    if Assigned(Screen.ActiveCustomForm) then
-      TaskConfig.hwndParent := Screen.ActiveCustomForm.Handle
-    else
-    if Assigned(Application.MainForm) then
-      TaskConfig.hwndParent := Application.MainFormHandle
-    else
-      TaskConfig.hwndParent := AppHandle;
-    TaskConfig.hInstance := HInstance;
-    TaskConfig.dwFlags := TDF_ALLOW_DIALOG_CANCELLATION;
-    if DialogCaption <> '' then
-      Caption := DialogCaption
-    else
-    case DialogType of
-      idDialogConfirm,
-      idDialogInfo,
-      idDialogWarning,
-      idDialogError: Caption := GetDialogCaption(DialogType);
-    else
-      Caption := Application.Title;
-    end;
-    TaskConfig.pszWindowTitle := PWideChar(UTF8ToUTF16(Caption));
+function TCDWidgetSet . PromptUser ( const DialogCaption : string ; const DialogMessage : string ; DialogType : LongInt ; Buttons : PLongInt ; ButtonCount : LongInt ; DefaultIndex : LongInt ; EscapeResult : LongInt ) : LongInt:
+    var
+        i : Integer
+        Caption : String
+        TaskConfig : TTASKDIALOGCONFIG
+        DialogButtons : PTASKDIALOG_BUTTON
+        State : TApplicationState
+    //TaskDialogIndirect is available in Vista and up, but only if app was built with manifest.
+    //The check for the latter is done by checking for ComCtlVersionIE6 (which is set in the manifest)
+    //The availability of TaskDialogIndirect does not depend on the status of ThemeServices
+    //Issue #0027664
+    if ( WindowsVersion >= wvVista ) and ( GetFileVersion ( comctl32 ) >= ComCtlVersionIE6 ) then:
+        FillChar ( TaskConfig , SizeOf ( TaskConfig ) , 0 )
+        TaskConfig . cbSize := SizeOf ( TaskConfig )
+        // if we skip hwndParent our form will be a root window - with the taskbar item and icon
+        // this is unwanted
+        if Assigned ( Screen . ActiveCustomForm ) then:
+            TaskConfig . hwndParent := Screen . ActiveCustomForm . Handle
+        else if Assigned ( Application . MainForm ) then:
+            TaskConfig . hwndParent := Application . MainFormHandle
+        else:
+            TaskConfig . hwndParent := AppHandle
+        TaskConfig . hInstance := HInstance
+        TaskConfig . dwFlags := TDF_ALLOW_DIALOG_CANCELLATION
+        if DialogCaption <> '' then:
+            Caption := DialogCaption
+        else:
+            case DialogType of:
+                idDialogConfirm , idDialogInfo , idDialogWarning , idDialogError:
+                    Caption := GetDialogCaption ( DialogType )
+                else:
+                    Caption := Application . Title
+        TaskConfig . pszWindowTitle := PWideChar ( UTF8ToUTF16 ( Caption ) )
 
-    case DialogType of
-      idDialogConfirm:
-        begin
-          TaskConfig.hMainIcon := Windows.LoadIcon(0, IDI_QUESTION);
-          TaskConfig.dwFlags := TaskConfig.dwFlags or TDF_USE_HICON_MAIN;
-        end;
-      idDialogInfo: TaskConfig.pszMainIcon := TD_INFORMATION_ICON;
-      idDialogWarning: TaskConfig.pszMainIcon := TD_WARNING_ICON;
-      idDialogError: TaskConfig.pszMainIcon := TD_ERROR_ICON;
-      idDialogShield: TaskConfig.pszMainIcon := TD_SHIELD_ICON;
-    else
-      TaskConfig.dwFlags := TaskConfig.dwFlags or TDF_USE_HICON_MAIN;
-    end;
+        case DialogType of:
+            idDialogConfirm:
+                TaskConfig . hMainIcon := Windows . LoadIcon ( 0 , IDI_QUESTION )
+                TaskConfig . dwFlags := TaskConfig . dwFlags or TDF_USE_HICON_MAIN
+            idDialogInfo:
+                TaskConfig . pszMainIcon := TD_INFORMATION_ICON
+            idDialogWarning:
+                TaskConfig . pszMainIcon := TD_WARNING_ICON
+            idDialogError:
+                TaskConfig . pszMainIcon := TD_ERROR_ICON
+            idDialogShield:
+                TaskConfig . pszMainIcon := TD_SHIELD_ICON
+            else:
+                TaskConfig . dwFlags := TaskConfig . dwFlags or TDF_USE_HICON_MAIN
 
-    TaskConfig.pszContent := PWideChar(UTF8ToUTF16(DialogMessage));
+        TaskConfig . pszContent := PWideChar ( UTF8ToUTF16 ( DialogMessage ) )
 
-    TaskConfig.cButtons := ButtonCount;
-    GetMem(DialogButtons, SizeOf(TTASKDIALOG_BUTTON) * ButtonCount);
-    for i := 0 to ButtonCount - 1 do
-    begin
-      DialogButtons[i].nButtonID := Buttons[i];
-      DialogButtons[i].pszButtonText := UTF8StringToPWideChar(GetButtonCaption(Buttons[i]));
-    end;
-    TaskConfig.pButtons := DialogButtons;
-    //we need idButtonXX value
-    if DefaultIndex < ButtonCount then
-      TaskConfig.nDefaultButton := Buttons[DefaultIndex]
-    else
-      TaskConfig.nDefaultButton := 0;
+        TaskConfig . cButtons := ButtonCount
+        GetMem ( DialogButtons , SizeOf ( TTASKDIALOG_BUTTON ) * ButtonCount )
+        for i := 0 to ButtonCount - 1 do:
+            DialogButtons [ i ] . nButtonID := Buttons [ i ]
+            DialogButtons [ i ] . pszButtonText := UTF8StringToPWideChar ( GetButtonCaption ( Buttons [ i ] ) )
+        TaskConfig . pButtons := DialogButtons
+        //we need idButtonXX value
+        if DefaultIndex < ButtonCount then:
+            TaskConfig . nDefaultButton := Buttons [ DefaultIndex ]
+        else:
+            TaskConfig . nDefaultButton := 0
 
-    State := SaveApplicationState;
-    try
-      Result := IDCANCEL;
-      TaskDialogIndirect(@TaskConfig, @Result, nil, nil);
-      if Result = IDCANCEL then
-        Result := EscapeResult;
-    finally
-      RestoreApplicationState(State);
-      for i := 0 to ButtonCount - 1 do
-        FreeMem(DialogButtons[i].pszButtonText);
-      FreeMem(DialogButtons);
-    end;
-  end
-  else
-    Result := inherited PromptUser(DialogCaption, DialogMessage, DialogType,
-      Buttons, ButtonCount, DefaultIndex, EscapeResult);
-end;
+        State := SaveApplicationState
+        try:
+            Result := IDCANCEL
+            TaskDialogIndirect ( @ TaskConfig , @ Result , nil , nil )
+            if Result = IDCANCEL then:
+                Result := EscapeResult
+        finally:
+            RestoreApplicationState ( State )
+            for i := 0 to ButtonCount - 1 do:
+                FreeMem ( DialogButtons [ i ] . pszButtonText )
+            FreeMem ( DialogButtons )
+    else:
+        Result := inherited PromptUser ( DialogCaption , DialogMessage , DialogType , Buttons , ButtonCount , DefaultIndex , EscapeResult )
 
 {------------------------------------------------------------------------------
   Function: RawImage_FromDevice
@@ -227,15 +202,11 @@ end;
   MWE: exept for the desktop, there is always a bitmep selected in the DC.
        So get this internal bitmap and pass it to RawImage_FromBitmap
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.RawImage_FromDevice(out ARawImage: TRawImage; ADC: HDC; const ARect: TRect): Boolean;
-begin
-  Result := True;
+function TCDWidgetSet . RawImage_FromDevice ( out ARawImage : TRawImage ; ADC : HDC ; const ARect : TRect ) : Boolean:
+    Result := True
 
-  ARawImage.Init;
-end;
+    ARawImage . Init
 
-procedure TCDWidgetset.ShowVirtualKeyboard();
-begin
-end;
+procedure TCDWidgetset . ShowVirtualKeyboard ( ):
 
 //##apiwiz##eps##   // Do not remove, no wizard declaration after this line

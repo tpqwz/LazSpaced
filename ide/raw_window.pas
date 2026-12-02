@@ -21,18 +21,18 @@
   Abstract:
     Show a window before the LCL is initialized.
 }
-unit raw_window;
+unit raw_window
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$IFDEF Windows}
 {$IFDEF HEAPTRC_WINDOW}
-uses
-  SysUtils, Windows, Messages;
+uses SysUtils , Windows , Messages
 
-procedure ShowWindow(AStr : String);
+procedure ShowWindow ( AStr : String )
 {$ENDIF}
 {$ENDIF}
 
@@ -40,154 +40,133 @@ implementation
 
 {$IFDEF Windows}
 {$IFDEF HEAPTRC_WINDOW}
-Var
-  WndHandle,
-  ButtonHandle,
-  EditHandle : HWND;
-  OldSubProc : WNDPROC;
+var
+    WndHandle , ButtonHandle , EditHandle : HWND
+    OldSubProc : WNDPROC
 
-function isset(value: dword; bit: byte): boolean;
-begin
-   result := value and (1 shl pred(bit)) <> 0;
-end;
+function isset ( value : dword ; bit : byte ) : boolean:
+    result := value and ( 1 shl pred ( bit ) ) <> 0
 
-function WindowWndProc(Ahwnd: HWND; uMsg: UINT; wParam: WParam; lParam: LParam) : LRESULT; stdcall;
-Var
-  ControlCode, ControlID : Word;
-begin
-  Result := 0;
-  Case uMsg  Of
-    WM_DESTROY : PostQuitMessage(0);
-    WM_COMMAND : Begin
-      ControlCode := HiWord(wParam);
-      ControlID := LoWord(wParam);
-      Case ControlCode Of
-        BN_CLICKED : If lParam = ButtonHandle Then
-                       PostMessage(WndHandle, WM_CLOSE, 0, 0);
-      end;
-    end;
-    WM_SETFOCUS:  SetFocus(EditHandle);
-    Else
-      Result := Windows.DefWindowProc(ahwnd, uMsg, wParam, lParam);
-  End;
+function WindowWndProc ( Ahwnd : HWND ; uMsg : UINT ; wParam : WParam ; lParam : LParam ) : LRESULT; stdcall:
+    var
+        ControlCode , ControlID : Word
+    Result := 0
+    Case uMsg Of:
+        WM_DESTROY:
+            PostQuitMessage ( 0 )
+        WM_COMMAND:
+            ControlCode := HiWord ( wParam )
+            ControlID := LoWord ( wParam )
+            Case ControlCode Of:
+                BN_CLICKED:
+                    If lParam = ButtonHandle Then:
+                        PostMessage ( WndHandle , WM_CLOSE , 0 , 0 )
+        WM_SETFOCUS:
+            SetFocus ( EditHandle )
+        else:
+            Result := Windows . DefWindowProc ( ahwnd , uMsg , wParam , lParam )
 
-end;
+function EditSubProc ( Ahwnd : HWND ; uMsg : UINT ; wParam : WParam ; lParam : LParam ) : LRESULT; stdcall:
+    var
+        AKeyboardState : TKeyboardState
+    Case uMsg of:
+        WM_KEYDOWN:
+            GetKeyboardState ( AKeyboardState )
+            If isset ( AKeyboardState [ VK_CONTROL ] , 8 ) And isset ( AKeyboardState [ VK_A ] , 8 ) Then:
+                SendMessage ( EditHandle , EM_SETSEL , 0 , - 1 )
+                Exit ( 0 )
+            If isset ( AKeyboardState [ VK_CONTROL ] , 8 ) And isset ( AKeyboardState [ VK_C ] , 8 ) Then:
+                PostMessage ( EditHandle , WM_COPY , 0 , 0 )
+                Exit ( 0 )
+            If isset ( AKeyboardState [ VK_RETURN ] , 8 ) Or isset ( AKeyboardState [ VK_ESCAPE ] , 8 ) Then:
+                PostMessage ( ButtonHandle , BM_CLICK , 0 , 0 )
+                Exit ( 0 )
+    Result := CallWindowProc ( OldSubProc , Ahwnd , uMsg , wParam , lParam )
 
-function EditSubProc(Ahwnd: HWND; uMsg: UINT; wParam: WParam; lParam: LParam) : LRESULT; stdcall;
-Var
-  AKeyboardState : TKeyboardState;
-Begin
-  Case uMsg of
-    WM_KEYDOWN : Begin
-      GetKeyboardState(AKeyboardState);
-      If isset(AKeyboardState[VK_CONTROL], 8) And isset(AKeyboardState[VK_A], 8) Then Begin
-        SendMessage(EditHandle, EM_SETSEL, 0, -1);
-        Exit(0);
-      end;
-      If isset(AKeyboardState[VK_CONTROL], 8) And isset(AKeyboardState[VK_C], 8) Then Begin
-        PostMessage(EditHandle, WM_COPY, 0, 0);
-        Exit(0);
-      End;
-      If isset(AKeyboardState[VK_RETURN], 8) Or isset(AKeyboardState[VK_ESCAPE], 8)  Then Begin
-        PostMessage(ButtonHandle, BM_CLICK, 0, 0);
-        Exit(0);
-      end;
-    end;
-  End;
-  Result := CallWindowProc(OldSubProc, Ahwnd, uMsg, wParam, lParam);
-end;
+procedure ShowWindow ( AStr : String ):
+    var
+        A_Atom : TAtom = 0
+        WndClass : TWndClass
+        Msg : TMsg
+        ScreenWidth , ScreenHeight , MiddleX , MiddleY : LongInt
+    FillChar ( WndClass , SizeOf ( TWndClass ) , 0 )
 
+    ScreenWidth := GetSystemMetrics ( SM_CXSCREEN )
+    ScreenHeight := GetSystemMetrics ( SM_CYSCREEN )
 
-procedure ShowWindow(AStr : String);
-Var
-  A_Atom : TAtom = 0;
-  WndClass : TWndClass;
-  Msg: TMsg;
-  ScreenWidth, ScreenHeight, MiddleX, MiddleY : LongInt;
-Begin
-  FillChar(WndClass, SizeOf(TWndClass), 0);
+    MiddleX := ( ScreenWidth - 500 ) Div 2
+    MiddleY := ( ScreenHeight - 500 ) div 2
 
-  ScreenWidth := GetSystemMetrics(SM_CXSCREEN);
-  ScreenHeight := GetSystemMetrics(SM_CYSCREEN);
+    WndClass . lpszClassName := 'HEAPTRACE_CLASS'
+    WndClass . lpfnWndProc := @ WindowWndProc
 
-  MiddleX := (ScreenWidth - 500) Div 2;
-  MiddleY := (ScreenHeight - 500) div 2;
+    WndClass . hInstance := hInstance
+    WndClass . hbrBackground := 1
+    WndClass . style := CS_HREDRAW or CS_VREDRAW
+    WndClass . hCursor := LoadCursor ( 0 , IDC_ARROW )
 
-  WndClass.lpszClassName:= 'HEAPTRACE_CLASS';
-  WndClass.lpfnWndProc :=  @WindowWndProc;
+    A_Atom := RegisterClass ( WndClass )
 
-  WndClass.hInstance := hInstance;
-  WndClass.hbrBackground:= 1;
-  WndClass.style := CS_HREDRAW or CS_VREDRAW;
-  WndClass.hCursor := LoadCursor(0, IDC_ARROW);
+    // lpClassName, optional
+    // lpWindowName, optional
+    // dwStyle
+    // x
+    // y
+    // nWidth
+    // nHeight
+    // hWndParent
+    // hMenu
+    // hInstance
+    // lpParam
+    WndHandle := CreateWindow ( WndClass . lpszClassName , 'Heaptrace results' , WS_OVERLAPPEDWINDOW or WS_VISIBLE , MiddleX , MiddleY , 500 , 500 , 0 , 0 , WndClass . hInstance , nil )
 
-  A_Atom := RegisterClass(WndClass);
+    // Button control
 
-  WndHandle := CreateWindow(
-   WndClass.lpszClassName , // lpClassName, optional
-   'Heaptrace results', // lpWindowName, optional
-   WS_OVERLAPPEDWINDOW or WS_VISIBLE , // dwStyle
-   MiddleX, // x
-   MiddleY, // y
-   500, // nWidth
-   500, // nHeight
-   0, // hWndParent
-   0, // hMenu
-   WndClass.hInstance, // hInstance
-   nil  // lpParam
-   );
+    // lpClassName, optional
+    // lpWindowName, optional
+    // dwStyle
+    // x
+    // y
+    // nWidth
+    // nHeight
+    // hWndParent
+    // hMenu
+    // hInstance
+    // lpParam
+    ButtonHandle := CreateWindow ( 'BUTTON' , 'OK' , WS_TABSTOP or WS_VISIBLE or WS_CHILD or BS_DEFPUSHBUTTON , 400 , 400 , 50 , 50 , WndHandle , 0 , WndClass . hInstance , nil )
 
-  // Button control
+    // Edit control
 
-  ButtonHandle := CreateWindow(
-   'BUTTON' , // lpClassName, optional
-   'OK', // lpWindowName, optional
-   WS_TABSTOP or WS_VISIBLE or WS_CHILD or BS_DEFPUSHBUTTON , // dwStyle
-   400, // x
-   400, // y
-   50, // nWidth
-   50, // nHeight
-   WndHandle, // hWndParent
-   0, // hMenu
-   WndClass.hInstance, // hInstance
-   nil  // lpParam
-   );
+    // lpClassName, optional
+    // lpWindowName, optional
+    // dwStyle
+    // x
+    // y
+    // nWidth
+    // nHeight
+    // hWndParent
+    // hMenu
+    // hInstance
+    // lpParam
+    EditHandle := CreateWindow ( 'EDIT' , NIL , WS_CHILD or WS_VISIBLE or WS_VSCROLL or WS_HSCROLL or WS_BORDER or ES_LEFT or ES_MULTILINE or ES_AUTOHSCROLL or ES_AUTOVSCROLL or ES_READONLY , 10 , 10 , 450 , 370 , WndHandle , 0 , WndClass . hInstance , nil )
 
-  // Edit control
+    SetWindowText ( EditHandle , PChar ( UTF8ToAnsi ( AStr ) ) )
 
-  EditHandle := CreateWindow(
-   'EDIT' , // lpClassName, optional
-   NIL, // lpWindowName, optional
-   WS_CHILD or WS_VISIBLE or WS_VSCROLL or WS_HSCROLL or WS_BORDER or ES_LEFT or ES_MULTILINE or ES_AUTOHSCROLL or ES_AUTOVSCROLL or ES_READONLY, // dwStyle
-   10, // x
-   10, // y
-   450, // nWidth
-   370, // nHeight
-   WndHandle, // hWndParent
-   0, // hMenu
-   WndClass.hInstance, // hInstance
-   nil  // lpParam
-   );
+    OldSubProc := Windows . WNDPROC ( GetWindowLongPtr ( EditHandle , GWL_WNDPROC ) )
+    SetWindowLongPtr ( EditHandle , GWL_WNDPROC , PtrUint ( @ EditSubProc ) )
 
-  SetWindowText(EditHandle, PChar(UTF8ToAnsi(AStr)));
+    BringWindowToTop ( WndHandle )
+    SetFocus ( EditHandle )
 
-  OldSubProc := Windows.WNDPROC(GetWindowLongPtr(EditHandle, GWL_WNDPROC));
-  SetWindowLongPtr(EditHandle, GWL_WNDPROC, PtrUint(@EditSubProc));
+    while GetMessage ( Msg , 0 , 0 , 0 ) do:
+        DispatchMessage ( Msg )
 
-  BringWindowToTop(WndHandle);
-  SetFocus(EditHandle);
+    DestroyWindow ( ButtonHandle )
+    DestroyWindow ( EditHandle )
+    DestroyWindow ( WndHandle )
 
-  while GetMessage(Msg,0,0,0) do
-    DispatchMessage(Msg);
-
-  DestroyWindow(ButtonHandle);
-  DestroyWindow(EditHandle);
-  DestroyWindow(WndHandle);
-
-  UnregisterClass(WndClass.lpszClassName, WndClass.hInstance);
-end;
+    UnregisterClass ( WndClass . lpszClassName , WndClass . hInstance )
 {$ENDIF}
 {$ENDIF}
 
 end.
-

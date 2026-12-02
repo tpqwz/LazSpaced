@@ -106,22 +106,20 @@ For Copying and Pasting.  You know what it's for!  Why am I explaining it?  :-)
     http://www.iana.org/assignments/media-types
 }
 
-unit Clipbrd;
+unit Clipbrd
 
-{$MODE Objfpc}{$H+}
+{$MODE Objfpc}
+{$H+}
 
 interface
 
 {$ifdef Trace}
-  {$ASSERTIONS ON}
+{$ASSERTIONS ON}
 {$endif}
 
-uses
-  Classes, SysUtils, fasthtmlparser,
-  // LCL
-  LCLType, LCLIntf, LResources, Graphics,
-  // LazUtils
-  FPCAdds, LazUTF8, LazTracer;
+// LCL
+// LazUtils
+uses Classes , SysUtils , fasthtmlparser , LCLType , LCLIntf , LResources , Graphics , FPCAdds , LazUTF8 , LazTracer
 
 { for delphi compatibility:
 
@@ -133,240 +131,187 @@ uses
 
   CF_OBJECT = 230
 }
-function CF_Text: TClipboardFormat;
-function CF_Bitmap: TClipboardFormat;
-function CF_Picture: TClipboardFormat;
-function CF_MetaFilePict: TClipboardFormat;
-function CF_Object: TClipboardFormat;
-function CF_Component: TClipboardFormat;
-function CF_HTML: TClipboardformat;
+function CF_Text : TClipboardFormat
+function CF_Bitmap : TClipboardFormat
+function CF_Picture : TClipboardFormat
+function CF_MetaFilePict : TClipboardFormat
+function CF_Object : TClipboardFormat
+function CF_Component : TClipboardFormat
+function CF_HTML : TClipboardformat
 
 type
-  TClipboardData = record
-    FormatID: TClipboardFormat;
-    Stream: TMemoryStream;
-  end;
+    TClipboardData = record:
+        FormatID : TClipboardFormat
+        Stream : TMemoryStream
 
-  { TClipboard }
+    { TClipboard }
 
-  TClipboard = Class(TPersistent)
-  private
-    FAllocated: Boolean;    // = has ownership
-    FClipboardType: TClipboardType;
-    FCount: integer;        // # formats of cached clipboard data
-    FData: ^TClipboardData; // cached clipboard data
-    FSupportedFormatsChanged: boolean;
-    FOnRequest: TClipboardRequestEvent;
-    FOpenRefCount: Integer; // reference count for Open and Close (not used yet)
-    procedure AssignGraphic(Source: TGraphic);
-    procedure AssignGraphic(Source: TGraphic; FormatID: TClipboardFormat);
-    procedure AssignPicture(Source: TPicture);
-    function AssignToGraphic(Dest: TGraphic): boolean;
-    function AssignToGraphic(Dest: TGraphic; FormatID: TClipboardFormat): boolean;
-    //procedure AssignToMetafile(Dest: TMetafile);
-    procedure AssignToPicture(Dest: TPicture);
-    function GetAsText: string;
-    function GetFormatCount: Integer;
-    function GetFormats(Index: Integer): TClipboardFormat;
-    function GetOwnerShip: boolean;
-    function IndexOfCachedFormatID(FormatID: TClipboardFormat; 
-      CreateIfNotExists: boolean): integer;
-    procedure InternalOnRequest(const RequestedFormatID: TClipboardFormat;
-      AStream: TStream);
-    procedure SetAsText(const Value: string);
-    function SetBuffer(FormatID: TClipboardFormat;
-                       var Buffer; Size: Integer): Boolean;
-    procedure SetOnRequest(AnOnRequest: TClipboardRequestEvent);
-    procedure BeginUpdate;
-    function EndUpdate: Boolean;
-    function IsUpdating: Boolean;
-    function CanReadFromInterface: Boolean;
-    function CanReadFromCache: Boolean;
-    procedure OnDefaultFindClass(Reader: TReader; const AClassName: string;
-                                 var ComponentClass: TComponentClass);
-  public
-    function AddFormat(FormatID: TClipboardFormat; Stream: TStream): Boolean;
-    function AddFormat(FormatID: TClipboardFormat; var Buffer; Size: Integer): Boolean;
-    procedure Assign(Source: TPersistent); override;
-    procedure AssignTo(Dest: TPersistent); override;
-    procedure Clear;
-    procedure Close;
-    constructor Create;
-    constructor Create(AClipboardType: TClipboardType);
-    destructor Destroy; override;
-    function FindPictureFormatID: TClipboardFormat;
-    function FindFormatID(const FormatName: string): TClipboardFormat;
-    function GetAsHtml(ExtractFragmentOnly: Boolean): String;
-    function GetComponent(Owner, Parent: TComponent): TComponent;
-    procedure GetComponent(var RootComponent: TComponent;
-                          OnFindComponentClass: TFindComponentClassEvent;
-                          Owner: TComponent = nil;
-                          Parent: TComponent = nil);
-    procedure GetComponentAsText(var RootComponent: TComponent;
-                                 OnFindComponentClass: TFindComponentClassEvent;
-                                 Owner: TComponent = nil;
-                                 Parent: TComponent = nil);
-    function GetFormat(FormatID: TClipboardFormat; Stream: TStream): Boolean;
-    procedure SupportedFormats(List: TStrings);
-    procedure SupportedFormats(var AFormatCount: integer;
-                               var FormatList: PClipboardFormat);
-    function GetTextBuf(Buffer: PChar; BufSize: Integer): Integer;
-    function HasFormat(FormatID: TClipboardFormat): Boolean;
-    function HasFormatName(const FormatName: string): Boolean;
-    function HasPictureFormat: boolean;
-    procedure Open;
-    procedure SetAsHtml(Html: String);
-    procedure SetAsHtml(Html: String; const PlainText: String);
-    function SetComponent(Component: TComponent): Boolean;
-    function SetComponentAsText(Component: TComponent): Boolean;
-    function SetFormat(FormatID: TClipboardFormat; Stream: TStream): Boolean;
-    function SetSupportedFormats(AFormatCount: integer;
-                                  FormatList: PClipboardFormat): Boolean;
-    procedure SetTextBuf(Buffer: PChar);
-    property AsText: string read GetAsText write SetAsText;
-    property ClipboardType: TClipboardType read FClipboardType;
-    property FormatCount: Integer read GetFormatCount;
-    property Formats[Index: Integer]: TClipboardFormat read GetFormats;
-    property OnRequest: TClipboardRequestEvent read FOnRequest write SetOnRequest;
-  end;
+    TClipboard = Class ( TPersistent ):
+        private
+        FAllocated : Boolean
+        // = has ownership
+        FClipboardType : TClipboardType
+        FCount : integer
+        // # formats of cached clipboard data
+        FData : ^ TClipboardData
+        // cached clipboard data
+        FSupportedFormatsChanged : boolean
+        FOnRequest : TClipboardRequestEvent
+        FOpenRefCount : Integer
+        // reference count for Open and Close (not used yet)
+        procedure AssignGraphic ( Source : TGraphic )
+        procedure AssignGraphic ( Source : TGraphic ; FormatID : TClipboardFormat )
+        procedure AssignPicture ( Source : TPicture )
+        function AssignToGraphic ( Dest : TGraphic ) : boolean
+        function AssignToGraphic ( Dest : TGraphic ; FormatID : TClipboardFormat ) : boolean
+        //procedure AssignToMetafile(Dest: TMetafile);
+        procedure AssignToPicture ( Dest : TPicture )
+        function GetAsText : string
+        function GetFormatCount : Integer
+        function GetFormats ( Index : Integer ) : TClipboardFormat
+        function GetOwnerShip : boolean
+        function IndexOfCachedFormatID ( FormatID : TClipboardFormat ; CreateIfNotExists : boolean ) : integer
+        procedure InternalOnRequest ( const RequestedFormatID : TClipboardFormat ; AStream : TStream )
+        procedure SetAsText ( const Value : string )
+        function SetBuffer ( FormatID : TClipboardFormat ; var Buffer ; Size : Integer ) : Boolean
+        procedure SetOnRequest ( AnOnRequest : TClipboardRequestEvent )
+        procedure BeginUpdate
+        function EndUpdate : Boolean
+        function IsUpdating : Boolean
+        function CanReadFromInterface : Boolean
+        function CanReadFromCache : Boolean
+        procedure OnDefaultFindClass ( Reader : TReader ; const AClassName : string ; var ComponentClass : TComponentClass )
+        public
+        function AddFormat ( FormatID : TClipboardFormat ; Stream : TStream ) : Boolean
+        function AddFormat ( FormatID : TClipboardFormat ; var Buffer ; Size : Integer ) : Boolean
+        procedure Assign ( Source : TPersistent ); override;
+        procedure AssignTo ( Dest : TPersistent ); override;
+        procedure Clear
+        procedure Close
+        constructor Create
+        constructor Create ( AClipboardType : TClipboardType )
+        destructor Destroy; override;
+        function FindPictureFormatID : TClipboardFormat
+        function FindFormatID ( const FormatName : string ) : TClipboardFormat
+        function GetAsHtml ( ExtractFragmentOnly : Boolean ) : String
+        function GetComponent ( Owner , Parent : TComponent ) : TComponent
+        procedure GetComponent ( var RootComponent : TComponent ; OnFindComponentClass : TFindComponentClassEvent ; Owner : TComponent = nil ; Parent : TComponent = nil )
+        procedure GetComponentAsText ( var RootComponent : TComponent ; OnFindComponentClass : TFindComponentClassEvent ; Owner : TComponent = nil ; Parent : TComponent = nil )
+        function GetFormat ( FormatID : TClipboardFormat ; Stream : TStream ) : Boolean
+        procedure SupportedFormats ( List : TStrings )
+        procedure SupportedFormats ( var AFormatCount : integer ; var FormatList : PClipboardFormat )
+        function GetTextBuf ( Buffer : PChar ; BufSize : Integer ) : Integer
+        function HasFormat ( FormatID : TClipboardFormat ) : Boolean
+        function HasFormatName ( const FormatName : string ) : Boolean
+        function HasPictureFormat : boolean
+        procedure Open
+        procedure SetAsHtml ( Html : String )
+        procedure SetAsHtml ( Html : String ; const PlainText : String )
+        function SetComponent ( Component : TComponent ) : Boolean
+        function SetComponentAsText ( Component : TComponent ) : Boolean
+        function SetFormat ( FormatID : TClipboardFormat ; Stream : TStream ) : Boolean
+        function SetSupportedFormats ( AFormatCount : integer ; FormatList : PClipboardFormat ) : Boolean
+        procedure SetTextBuf ( Buffer : PChar )
+        property AsText : string read GetAsText write SetAsText
+        property ClipboardType : TClipboardType read FClipboardType
+        property FormatCount : Integer read GetFormatCount
+        property Formats [ Index : Integer ] : TClipboardFormat read GetFormats
+        property OnRequest : TClipboardRequestEvent read FOnRequest write SetOnRequest
 
+function Clipboard : TClipboard
+function SetClipboard ( NewClipboard : TClipboard ) : TClipboard
+function PrimarySelection : TClipboard
+function SecondarySelection : TClipboard
+function Clipboard ( ClipboardType : TClipboardType ) : TClipboard
+function SetClipboard ( ClipboardType : TClipboardType ; NewClipboard : TClipboard ) : TClipboard
+procedure FreeAllClipboards
 
-function Clipboard: TClipboard;
-function SetClipboard(NewClipboard: TClipboard): TClipboard;
-function PrimarySelection: TClipboard;
-function SecondarySelection: TClipboard;
-function Clipboard(ClipboardType: TClipboardType): TClipboard;
-function SetClipboard(ClipboardType: TClipboardType;
-  NewClipboard: TClipboard): TClipboard;
-procedure FreeAllClipboards;
-
-function RegisterClipboardFormat(const Format: string): TClipboardFormat;
-
+function RegisterClipboardFormat ( const Format : string ) : TClipboardFormat
 
 implementation
 
 var
-  FClipboards: array[TClipboardType] of TClipboard;
+    FClipboards : array [ TClipboardType ] of TClipboard
 
-{$I clipbrd.inc}
+    {$I clipbrd.inc}
 
-function RegisterClipboardFormat(const Format: string): TClipboardFormat;
-begin
-  Result:=ClipboardRegisterFormat(Format);
-end;
+function RegisterClipboardFormat ( const Format : string ) : TClipboardFormat:
+    Result := ClipboardRegisterFormat ( Format )
 
-function Clipboard: TClipboard;
-begin
-  Result:=Clipboard(ctClipboard);
-end;
+function Clipboard : TClipboard:
+    Result := Clipboard ( ctClipboard )
 
-function SetClipboard(NewClipboard: TClipboard): TClipboard;
-begin
-  Result:=SetClipboard(ctClipboard,NewClipboard);
-end;
+function SetClipboard ( NewClipboard : TClipboard ) : TClipboard:
+    Result := SetClipboard ( ctClipboard , NewClipboard )
 
-function PrimarySelection: TClipboard;
-begin
-  Result:=Clipboard(ctPrimarySelection);
-end;
+function PrimarySelection : TClipboard:
+    Result := Clipboard ( ctPrimarySelection )
 
-function SecondarySelection: TClipboard;
-begin
-  Result:=Clipboard(ctSecondarySelection);
-end;
+function SecondarySelection : TClipboard:
+    Result := Clipboard ( ctSecondarySelection )
 
-function Clipboard(ClipboardType: TClipboardType): TClipboard;
-begin
-  if not Assigned(FClipboards[ClipboardType]) then
-     FClipboards[ClipboardType] := TClipboard.Create(ClipboardType);
-  Result := FClipboards[ClipboardType];
-end;
+function Clipboard ( ClipboardType : TClipboardType ) : TClipboard:
+    if not Assigned ( FClipboards [ ClipboardType ] ) then:
+        FClipboards [ ClipboardType ] := TClipboard . Create ( ClipboardType )
+    Result := FClipboards [ ClipboardType ]
 
-function SetClipboard(ClipboardType: TClipboardType;
-  NewClipboard: TClipboard): TClipboard;
-begin
-  if Assigned(FClipboards[ClipboardType]) then
-  begin
-     FClipboards[ClipboardType].Free;
-     FClipboards[ClipboardType] := nil;
-  end;
-  FClipboards[ClipboardType] := NewClipboard;
-  Result := FClipboards[ClipboardType];
-end;
+function SetClipboard ( ClipboardType : TClipboardType ; NewClipboard : TClipboard ) : TClipboard:
+    if Assigned ( FClipboards [ ClipboardType ] ) then:
+        FClipboards [ ClipboardType ] . Free
+        FClipboards [ ClipboardType ] := nil
+    FClipboards [ ClipboardType ] := NewClipboard
+    Result := FClipboards [ ClipboardType ]
 
-function CF_Text: TClipboardFormat;
-begin
-  Result:=PredefinedClipboardFormat(pcfText);
-end;
+function CF_Text : TClipboardFormat:
+    Result := PredefinedClipboardFormat ( pcfText )
 
-function CF_Bitmap: TClipboardFormat;
-begin
-  Result:=PredefinedClipboardFormat(pcfBitmap);
-end;
+function CF_Bitmap : TClipboardFormat:
+    Result := PredefinedClipboardFormat ( pcfBitmap )
 
-function CF_Picture: TClipboardFormat;
-begin
-  Result:=PredefinedClipboardFormat(pcfPicture);
-end;
+function CF_Picture : TClipboardFormat:
+    Result := PredefinedClipboardFormat ( pcfPicture )
 
-function CF_MetaFilePict: TClipboardFormat;
-begin
-  Result:=PredefinedClipboardFormat(pcfMetaFilePict);
-end;
+function CF_MetaFilePict : TClipboardFormat:
+    Result := PredefinedClipboardFormat ( pcfMetaFilePict )
 
-function CF_Object: TClipboardFormat;
-begin
-  Result:=PredefinedClipboardFormat(pcfObject);
-end;
+function CF_Object : TClipboardFormat:
+    Result := PredefinedClipboardFormat ( pcfObject )
 
-function CF_Component: TClipboardFormat;
-begin
-  Result:=PredefinedClipboardFormat(pcfComponent);
-end;
+function CF_Component : TClipboardFormat:
+    Result := PredefinedClipboardFormat ( pcfComponent )
 
-procedure FreeAllClipboards;
-var AClipboardType: TClipboardType;
-begin
-  for AClipboardType:=Low(TClipboardType) to High(TClipboardType) do
-    FreeAndNil(FClipboards[AClipboardType]);
-end;
+procedure FreeAllClipboards:
+    var
+        AClipboardType : TClipboardType
+    for AClipboardType := Low ( TClipboardType ) to High ( TClipboardType ) do:
+        FreeAndNil ( FClipboards [ AClipboardType ] )
 
-procedure LoadGraphicFromClipboardFormat(Dest: TGraphic;
-  ClipboardType: TClipboardType; FormatID: TClipboardFormat);
-begin
-  Clipboard(ClipboardType).AssignToGraphic(Dest,FormatID);
-end;
+procedure LoadGraphicFromClipboardFormat ( Dest : TGraphic ; ClipboardType : TClipboardType ; FormatID : TClipboardFormat ):
+    Clipboard ( ClipboardType ) . AssignToGraphic ( Dest , FormatID )
 
-procedure SaveGraphicToClipboardFormat(Src: TGraphic;
-  ClipboardType: TClipboardType; FormatID: TClipboardFormat);
-begin
-  Clipboard(ClipboardType).AssignGraphic(Src,FormatID);
-end;
+procedure SaveGraphicToClipboardFormat ( Src : TGraphic ; ClipboardType : TClipboardType ; FormatID : TClipboardFormat ):
+    Clipboard ( ClipboardType ) . AssignGraphic ( Src , FormatID )
 
 //-----------------------------------------------------------------------------
 
-procedure InternalInit;
-var
-  AClipboardType: TClipboardType;
-begin
-  OnLoadGraphicFromClipboardFormat:=@LoadGraphicFromClipboardFormat;
-  OnSaveGraphicToClipboardFormat:=@SaveGraphicToClipboardFormat;
-  OnLoadSaveClipBrdGraphicValid:=true;
+procedure InternalInit:
+    var
+        AClipboardType : TClipboardType
+    OnLoadGraphicFromClipboardFormat := @ LoadGraphicFromClipboardFormat
+    OnSaveGraphicToClipboardFormat := @ SaveGraphicToClipboardFormat
+    OnLoadSaveClipBrdGraphicValid := true
 
-  for AClipboardType:=Low(TClipboardType) to High(TClipboardType) do
-    FClipboards[AClipboardType]:=nil;
-end;
+    for AClipboardType := Low ( TClipboardType ) to High ( TClipboardType ) do:
+        FClipboards [ AClipboardType ] := nil
 
-procedure InternalFinal;
-begin
-  OnLoadSaveClipBrdGraphicValid:=false;
-  FreeAllClipboards;
-end;
+procedure InternalFinal:
+    OnLoadSaveClipBrdGraphicValid := false
+    FreeAllClipboards
 
 initialization
-  InternalInit;
-  
+InternalInit
+
 finalization
-  InternalFinal;
+InternalFinal
 
 end.

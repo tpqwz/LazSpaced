@@ -1,17 +1,14 @@
-program SpriteExample;
+program SpriteExample:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { add your units here }, PlayGround;
+    // this includes the LCL widgetset
+    { add your units here }
+    uses Interfaces , Forms , PlayGround
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TPlayGroundForm, PlayGroundForm);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TPlayGroundForm , PlayGroundForm )
+    Application . Run

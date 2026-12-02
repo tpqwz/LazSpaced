@@ -1,20 +1,14 @@
-program aggpasdemo;
+program aggpasdemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, Main;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , Main
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Title:='';
-  Application.Initialize;
-  Application.CreateForm(TMainForm, MainForm);
-  Application.Run;
-end.
-
+    Application . Title := ''
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . Run

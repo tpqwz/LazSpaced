@@ -16,112 +16,104 @@
   Used units may have to be amended according to the choice.
  *****************************************************************************
 }
-unit LazEditHighlighter;
+unit LazEditHighlighter
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, fgl, SysUtils, math,
-  // LazEdit
-  LazEditTextAttributes, LazEditLineItemLists, LazEditHighlighterUtils, LazClasses, LazEditTypes,
-  LazEditMiscProcs;
+// LazEdit
+uses Classes , fgl , SysUtils , math , LazEditTextAttributes , LazEditLineItemLists , LazEditHighlighterUtils , LazClasses , LazEditTypes , LazEditMiscProcs
 
 type
 
-  TLazEditHighlighterAttributes = class(TLazEditTextAttribute)
-  published
-    property Foreground;
-    property Background;
-    property FrameColor;
+    TLazEditHighlighterAttributes = class ( TLazEditTextAttribute ):
+        published
+        property Foreground
+        property Background
+        property FrameColor
 
-    property ForePriority;
-    property BackPriority;
-    property FramePriority;
+        property ForePriority
+        property BackPriority
+        property FramePriority
 
-    property FrameStyle;
-    property FrameEdges;
+        property FrameStyle
+        property FrameEdges
 
-    property Style;
-    property BoldPriority;
-    property ItalicPriority;
-    property UnderlinePriority;
-    property StrikeOutPriority;
+        property Style
+        property BoldPriority
+        property ItalicPriority
+        property UnderlinePriority
+        property StrikeOutPriority
 
-    property OnChange;
-  end;
-  TLazEditHighlighterAttributesClass = class of TLazEditHighlighterAttributes;
+        property OnChange
+    TLazEditHighlighterAttributesClass = class of TLazEditHighlighterAttributes
 
-  TLazEditHighlighterAttributesModifier = class(TLazEditTextAttributeModifier)
-  published
-    property Foreground;
-    property Background;
-    property FrameColor;
+    TLazEditHighlighterAttributesModifier = class ( TLazEditTextAttributeModifier ):
+        published
+        property Foreground
+        property Background
+        property FrameColor
 
-    property ForePriority;
-    property BackPriority;
-    property FramePriority;
+        property ForePriority
+        property BackPriority
+        property FramePriority
 
-    property FrameStyle;
-    property FrameEdges;
+        property FrameStyle
+        property FrameEdges
 
-    property Style;
-    property BoldPriority;
-    property ItalicPriority;
-    property UnderlinePriority;
-    property StrikeOutPriority;
+        property Style
+        property BoldPriority
+        property ItalicPriority
+        property UnderlinePriority
+        property StrikeOutPriority
 
-    property OnChange;
-  published
-    property BackAlpha;
-    property ForeAlpha;
-    property FrameAlpha;
+        property OnChange
+        published
+        property BackAlpha
+        property ForeAlpha
+        property FrameAlpha
 
-    property StyleMask;
-  end;
-  TLazEditHighlighterAttributesModifierClass = class of TLazEditHighlighterAttributesModifier;
+        property StyleMask
+    TLazEditHighlighterAttributesModifierClass = class of TLazEditHighlighterAttributesModifier
 
-  TLazEditHighlighterAttributes_Eol = class(TLazEditHighlighterAttributes)
-  published
-    property ExtendPastEol;
-  end;
+    TLazEditHighlighterAttributes_Eol = class ( TLazEditHighlighterAttributes ):
+        published
+        property ExtendPastEol
 
-  TLazEditHighlighterAttributesModifier_Eol = class(TLazEditHighlighterAttributesModifier)
-  published
-    property ExtendPastEol;
-  end;
+    TLazEditHighlighterAttributesModifier_Eol = class ( TLazEditHighlighterAttributesModifier ):
+        published
+        property ExtendPastEol
 
-  { TLazEditStringsBase }
+    { TLazEditStringsBase }
 
-  TLazEditStringsBase = class(specialize TFreeNotifyingGeneric<TStrings>)
-  protected
-    function GetRange(Index: Pointer): TLazEditLineItems; virtual; abstract;
-    procedure PutRange(Index: Pointer; const ARange: TLazEditLineItems); virtual; abstract;
-  public
-    destructor Destroy; override;
-    procedure SendHighlightChanged(aIndex, aCount: Integer); virtual; abstract;
-    procedure SendHighlightAttributeChanged; virtual; abstract;
-    procedure SendHighlightRescanNeeded; virtual; abstract;
-    function  GetPChar(ALineIndex: Integer): PChar;                                       // experimental
-    function  GetPChar(ALineIndex: Integer; out ALen: Integer): PChar; virtual; abstract; // experimental
-    property Ranges[Index: Pointer]: TLazEditLineItems read GetRange write PutRange;
-  end;
+    TLazEditStringsBase = class ( specialize TFreeNotifyingGeneric < TStrings > ):
+        protected
+        function GetRange ( Index : Pointer ) : TLazEditLineItems; virtual; abstract;
+        procedure PutRange ( Index : Pointer ; const ARange : TLazEditLineItems ); virtual; abstract;
+        public
+        destructor Destroy; override;
+        procedure SendHighlightChanged ( aIndex , aCount : Integer ); virtual; abstract;
+        procedure SendHighlightAttributeChanged; virtual; abstract;
+        procedure SendHighlightRescanNeeded; virtual; abstract;
+        function GetPChar ( ALineIndex : Integer ) : PChar
+        // experimental
+        // experimental
+        function GetPChar ( ALineIndex : Integer ; out ALen : Integer ) : PChar; virtual; abstract;
+        property Ranges [ Index : Pointer ] : TLazEditLineItems read GetRange write PutRange
 
+    // If absent, then close
+    // no open/close, e.g. quote
+    // NestLevel is not known, the field in Info will be used as variable to count
+    // bracket but match is missing
+    // match must be on same line
+    // e.g. in comment or text, higher likelihood of being unbalanced
+    // Set by FindBracketPos if it knows the token can not be found on further lines
+    TLazEditBracketInfoFlag = ( bfOpen , bfUniform , bfUnknownNestLevel , bfNotNestable , bfUnmatched , bfSingleLine , bfNoLanguageContext , bfForceStopSearch )
+    TLazEditBracketInfoFlags = set of TLazEditBracketInfoFlag
 
-  TLazEditBracketInfoFlag = (
-    bfOpen,              // If absent, then close
-    bfUniform,           // no open/close, e.g. quote
-    bfUnknownNestLevel,  // NestLevel is not known, the field in Info will be used as variable to count
-    bfNotNestable,
-    bfUnmatched,         // bracket but match is missing
-    bfSingleLine,        // match must be on same line
-    bfNoLanguageContext, // e.g. in comment or text, higher likelihood of being unbalanced
-    bfForceStopSearch    // Set by FindBracketPos if it knows the token can not be found on further lines
-  );
-  TLazEditBracketInfoFlags = set of TLazEditBracketInfoFlag;
-
-  (* TLazEditTokenClass, TLazEditTokenDetails
+    (* TLazEditTokenClass, TLazEditTokenDetails
      - This info is optional for Highlighters to provide.
      - TLazEditTokenDetails: absence of a detail is only meaningful if the detail
                              appears in the mask.
@@ -129,1083 +121,841 @@ type
      - GetTokenDetailsMask: A HL may provide different masks for different tokens.
      - GetTokenClassAttribute[Ex]: may ignore details
   *)
-  TLazEditTokenClass = (
-    tcUnknown,
-    tcWhiteSpace,
-    tcSymbol,
-    tcDirective,
-    tcNumber,
-    tcString,
-    tcComment,
-    tcIdentifier,
-    tcKeyword,
-    tcVariable,
-    tcHeader,
-    tcError,
-    tcEmbedded
-  );
-  TLazEditTokenDetail = (
+    TLazEditTokenClass = ( tcUnknown , tcWhiteSpace , tcSymbol , tcDirective , tcNumber , tcString , tcComment , tcIdentifier , tcKeyword , tcVariable , tcHeader , tcError , tcEmbedded )
     // tcWhiteSpace
-    tdFunctionalSpace, // e.g. indent in Python
+    // e.g. indent in Python
     // tcIdentifier, tcKeyword
-    tdKnownWord,    // Word is defined in the language (e.g. Keyword "begin", or non-keyword "stdcall", "break")
-    tdReservedWord, // Usually any Keyword, hardcoded in the language
+    // Word is defined in the language (e.g. Keyword "begin", or non-keyword "stdcall", "break")
+    // Usually any Keyword, hardcoded in the language
     // tcSymbol
-    tdBracket,
     // tcSymbol, tcIdentifier, tcKeyword
-    tdOperator,
-    tdAssignment, // can be together with tdOperator: either both, or not known which
+    // can be together with tdOperator: either both, or not known which
     // tcString, tcComment
-    tdMultiLine
-  );
-  TLazEditTokenDetails = set of TLazEditTokenDetail;
+    TLazEditTokenDetail = ( tdFunctionalSpace , tdKnownWord , tdReservedWord , tdBracket , tdOperator , tdAssignment , tdMultiLine )
+    TLazEditTokenDetails = set of TLazEditTokenDetail
 
-  TCharSet=set of char;
+    TCharSet = set of char
 
-  { TLazEditCustomHighlighter }
-  {$WriteableConst off}
+    { TLazEditCustomHighlighter }
+    {$WriteableConst off}
 
-  TLazEditCustomHighlighter = class(TLazEditAttributeOwner)
-  private type
-    TLazEditHlUpdateFlag = (ufConfigChanged, ufAttribChanged, ufRescanNeeded);
-    TLazEditHlUpdateFlags = set of TLazEditHlUpdateFlag;
-  protected type
-    TLazEditHighlighterAttachedLines = specialize TFPGList<TLazEditStringsBase>;
-  private const
-    BRACKET_KIND_TOKEN_COUNT = 5;
-    BRACKET_KIND_TOKEN_QUOTE_START = 3;
-    BRACKET_KIND_TOKENS: array [Boolean, 0..BRACKET_KIND_TOKEN_COUNT-1] of string =
-      ( (')', ']', '}', '"', ''''),
-        ('(', '[', '{', '"', '''')
-      );
-    IDENTIFIER_CHARS = TCharSet(['A'..'Z', 'a'..'z', '0'..'9', '_']);
-    WORD_BREAK_CHARS = TCharSet([#33..#127] - IDENTIFIER_CHARS - ['#', '$']);
-  strict private
-    FUpdateLock: integer;
-    FUpdateFlags: TLazEditHlUpdateFlags;
+    TLazEditCustomHighlighter = class ( TLazEditAttributeOwner ):
+        private
+        type
+            TLazEditHlUpdateFlag = ( ufConfigChanged , ufAttribChanged , ufRescanNeeded )
+            TLazEditHlUpdateFlags = set of TLazEditHlUpdateFlag
+        protected
+        type
+            TLazEditHighlighterAttachedLines = specialize TFPGList < TLazEditStringsBase >
+        private
+        const BRACKET_KIND_TOKEN_COUNT = 5
+        BRACKET_KIND_TOKEN_QUOTE_START = 3
+        BRACKET_KIND_TOKENS : array [ Boolean , 0 .. BRACKET_KIND_TOKEN_COUNT - 1 ] of string = ( ( ')' , ']' , '}' , '"' , '''' ) , ( '(' , '[' , '{' , '"' , '''' ) )
+        IDENTIFIER_CHARS = TCharSet ( [ 'A' .. 'Z' , 'a' .. 'z' , '0' .. '9' , '_' ] )
+        WORD_BREAK_CHARS = TCharSet ( [ #33 .. #127 ] - IDENTIFIER_CHARS - [ '#' , '$' ] )
+        strict private
+        FUpdateLock : integer
+        FUpdateFlags : TLazEditHlUpdateFlags
 
-    FAttachedLines: TLazEditHighlighterAttachedLines;
-    FCurrentLines: TLazEditStringsBase;
+        FAttachedLines : TLazEditHighlighterAttachedLines
+        FCurrentLines : TLazEditStringsBase
 
-  private
-    FLineIndex: TLineIdx;
-  strict private
-    FLineText: String;
-    FLinePtr: Pchar;
-    F_IsInNextToEOL: Boolean;
+        private
+        FLineIndex : TLineIdx
+        strict private
+        FLineText : String
+        FLinePtr : Pchar
+        F_IsInNextToEOL : Boolean
 
-    FTokenAttributeMergeResult: TLazEditTextAttributeMergeResult;
-    FTokenAttributeList: TLazCustomEditTextAttributeArray;
+        FTokenAttributeMergeResult : TLazEditTextAttributeMergeResult
+        FTokenAttributeList : TLazCustomEditTextAttributeArray
 
-    FDefaultFileFilterMask: string;
+        FDefaultFileFilterMask : string
 
-    function GetIsUpdating: boolean; inline;
-    procedure InternalEndUpdate;
+        function GetIsUpdating : boolean; inline;
+        procedure InternalEndUpdate
 
-    function IsFilterFilterMaskStored: Boolean;
-  protected
-    function __OLD_FileFilterDefaultMask: string; virtual; deprecated 'to be removed in 5.99';
-  private
-    procedure SetCurrentLines(AValue: TLazEditStringsBase); virtual;
-    procedure DoAttachedLinesFreed(Sender: TObject);
-    procedure SendRescanNeededNotification; virtual;
-
-    procedure DoStartAtLine; virtual;
-  protected
-    procedure DoBeginUpdate; virtual;
-    procedure DoEndUpdate; virtual;
-
-  protected
-    (* ------------------ *
+        function IsFilterFilterMaskStored : Boolean
+        protected
+        function __OLD_FileFilterDefaultMask : string; virtual; deprecated 'to be removed in 5.99';
+        private
+        procedure SetCurrentLines ( AValue : TLazEditStringsBase ); virtual;
+        procedure DoAttachedLinesFreed ( Sender : TObject )
+        procedure SendRescanNeededNotification; virtual;
+        procedure DoStartAtLine; virtual;
+        protected
+        procedure DoBeginUpdate; virtual;
+        procedure DoEndUpdate; virtual;
+        protected
+        (* ------------------ *
      * Lines / RangesList *
      * ------------------ *)
-    procedure DoAttachedToLines(Lines: TLazEditStringsBase); virtual;
-    procedure DoDetachingFromLines(Lines: TLazEditStringsBase); virtual;
-    procedure DoCurrentLinesChanged; virtual;
-    procedure RequestFullRescan;
+        procedure DoAttachedToLines ( Lines : TLazEditStringsBase ); virtual;
+        procedure DoDetachingFromLines ( Lines : TLazEditStringsBase ); virtual;
+        procedure DoCurrentLinesChanged; virtual;
+        procedure RequestFullRescan
 
-    property AttachedLines: TLazEditHighlighterAttachedLines read FAttachedLines;
+        property AttachedLines : TLazEditHighlighterAttachedLines read FAttachedLines
 
-    (* ------------------ *
+        (* ------------------ *
      * Current Line       *
      * ------------------ *)
-    procedure InitForScanningLine; virtual;
-    property  CurrentLineText: string read FLineText;
-    property  LinePtr: Pchar read FLinePtr;
+        procedure InitForScanningLine; virtual;
+        property CurrentLineText : string read FLineText
+        property LinePtr : Pchar read FLinePtr
 
-    property FIsInNextToEOL: Boolean read F_IsInNextToEOL;  deprecated 'use IsInNextToEOL / to be removed in 5.99';
-    property IsInNextToEOL: Boolean read F_IsInNextToEOL write F_IsInNextToEOL;
+        property FIsInNextToEOL : Boolean read F_IsInNextToEOL
+        deprecated 'use IsInNextToEOL / to be removed in 5.99'
+        property IsInNextToEOL : Boolean read F_IsInNextToEOL write F_IsInNextToEOL
 
-  protected
-    (* ------------------ *
+        protected
+        (* ------------------ *
      * Token / Attributes *
      * ------------------ *)
-    procedure SendAttributeChangeNotification;
-    procedure DoConfigChanged; virtual;
-    procedure DefHighlightChange(Sender: TObject);
+        procedure SendAttributeChangeNotification
+        procedure DoConfigChanged; virtual;
+        procedure DefHighlightChange ( Sender : TObject )
 
-    procedure MergeModifierToTokenAttribute(
-      var ACurrentResultAttrib: TLazCustomEditTextAttribute;
-      AModifierAttrib: TLazCustomEditTextAttribute;
-      AModifierLeftCol: integer = -2;
-      AModifierRightCol: integer = -2;
-      ASkipResultBounds: boolean = False
-    );
+        procedure MergeModifierToTokenAttribute ( var ACurrentResultAttrib : TLazCustomEditTextAttribute ; AModifierAttrib : TLazCustomEditTextAttribute ; AModifierLeftCol : integer = - 2 ; AModifierRightCol : integer = - 2 ; ASkipResultBounds : boolean = False )
 
-    function GetDrawDivider(Index: integer): TLazEditDividerDrawConfigSetting; virtual;
-    function GetDividerDrawConfig(Index: Integer): TLazEditDividerDrawConfig; virtual;
-    function GetDividerDrawConfigCount: Integer; virtual;
-
-    (* ------------------ *
+        function GetDrawDivider ( Index : integer ) : TLazEditDividerDrawConfigSetting; virtual;
+        function GetDividerDrawConfig ( Index : Integer ) : TLazEditDividerDrawConfig; virtual;
+        (* ------------------ *
      * Brackets           *
      * ------------------ *)
-    // *** CurrentLines may NOT be set for BracketKinds ***
-    function GetBracketKinds(AnIndex: integer; AnOpeningToken: boolean): String; virtual;
-  protected
-    (* ------------------ *
+        // *** CurrentLines may NOT be set for BracketKinds ***
+        function GetDividerDrawConfigCount : Integer; virtual;
+        function GetBracketKinds ( AnIndex : integer ; AnOpeningToken : boolean ) : String; virtual;
+        protected
+        (* ------------------ *
      * Language info      *
      * ------------------ *)
-    function GetInstanceLanguageName: string; virtual;
-    function GetInitialDefaultFileFilterMask: string; virtual;
-    function GetIdentChars: TCharSet; virtual;
-    function GetSampleSource: string; virtual;
-    function GetWordBreakChars: TCharSet; virtual;
-  public
-    constructor Create(AnOwner: TComponent); override;
-    destructor Destroy; override;
-    procedure Assign(ASource: TPersistent); override;
+        function GetInstanceLanguageName : string; virtual;
+        function GetInitialDefaultFileFilterMask : string; virtual;
+        function GetIdentChars : TCharSet; virtual;
+        function GetSampleSource : string; virtual;
+        function GetWordBreakChars : TCharSet; virtual;
+        public
+        constructor Create ( AnOwner : TComponent ); override;
+        destructor Destroy; override;
+        procedure Assign ( ASource : TPersistent ); override;
+        procedure BeginUpdate; inline;
+        procedure EndUpdate; inline;
+        property IsUpdating : boolean read GetIsUpdating
 
-    procedure BeginUpdate; inline;
-    procedure EndUpdate; inline;
-    property IsUpdating: boolean read GetIsUpdating;
+        procedure ConfigChanged
 
-    procedure ConfigChanged;
-
-    (* ------------------ *
+        (* ------------------ *
      * Lines / RangesList *
      * ------------------ *)
 
-    procedure AttachToLines(ALines: TLazEditStringsBase); virtual;
-    procedure DetachFromLines(ALines: TLazEditStringsBase); virtual;
-    property CurrentLines: TLazEditStringsBase read FCurrentLines write SetCurrentLines;
+        procedure AttachToLines ( ALines : TLazEditStringsBase ); virtual;
+        procedure DetachFromLines ( ALines : TLazEditStringsBase ); virtual;
+        property CurrentLines : TLazEditStringsBase read FCurrentLines write SetCurrentLines
 
-  public
-    (* ------------------ *
+        public
+        (* ------------------ *
      * Current Line       *
      * ------------------ *)
-    procedure StartAtLineIndex(ALineIdx: TLineIdx);  // 0 based
-    procedure ContinueNextLine;  // To be called at EOL; does not read the range
-    procedure SetAlternativeLineTextForGetTokens(const AnInjectedText: String; ALineIdx: TLineIdx); experimental;
-    property  LineIndex: TLineIdx read FLineIndex;
+        procedure StartAtLineIndex ( ALineIdx : TLineIdx )
+        // 0 based
+        procedure ContinueNextLine
+        // To be called at EOL; does not read the range
+        procedure SetAlternativeLineTextForGetTokens ( const AnInjectedText : String ; ALineIdx : TLineIdx )
+        experimental
+        property LineIndex : TLineIdx read FLineIndex
 
-    procedure Next; virtual; abstract;
-    procedure NextToEol;
-    function NextToLogX(ALogX: IntPos; ARestartLineIfNeeded: Boolean = False): boolean;
-    function GetEol: Boolean; virtual; abstract;
-
-    (* ------------------ *
+        procedure Next; virtual; abstract;
+        procedure NextToEol
+        function NextToLogX ( ALogX : IntPos ; ARestartLineIfNeeded : Boolean = False ) : boolean
+        (* ------------------ *
      * Scan               *
      * ------------------ *)
-    function PrepareLines(AMinimumRequiredLineIdx: IntIdx = -1; AMaxTime: integer = 0): boolean; virtual; // true = all done
-    procedure MarkUnprepared(AFirstLineIdx: IntIdx = 0; ALastLineIdx: IntIdx = -1); virtual;
-    function FirstUnpreparedLine: IntIdx; virtual;
-
-    (* ------------------ *
+        function GetEol : Boolean; virtual; abstract;
+        // true = all done
+        function PrepareLines ( AMinimumRequiredLineIdx : IntIdx = - 1 ; AMaxTime : integer = 0 ) : boolean; virtual;
+        procedure MarkUnprepared ( AFirstLineIdx : IntIdx = 0 ; ALastLineIdx : IntIdx = - 1 ); virtual;
+        (* ------------------ *
      * Token / Attributes *
      * ------------------ *)
-
-    function GetTokenKind: integer; virtual; abstract;
-    function GetToken: String; virtual; abstract;
-    function GetTokenPos: Integer; virtual; abstract; // 0-based
-    function GetTokenLen: Integer; virtual;
-    procedure GetTokenEx(out TokenStart: PChar; out TokenLength: integer); virtual; abstract;
-    function GetTokenClass: TLazEditTokenClass; virtual;
-    function GetTokenDetails: TLazEditTokenDetails; virtual;
-    function GetTokenDetailsMask: TLazEditTokenDetails; virtual;
-    (* GetTokenAttribute / GetEndOfLineAttribute
+        function FirstUnpreparedLine : IntIdx; virtual;
+        function GetTokenKind : integer; virtual; abstract;
+        function GetToken : String; virtual; abstract;
+        // 0-based
+        function GetTokenPos : Integer; virtual; abstract;
+        function GetTokenLen : Integer; virtual;
+        procedure GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ); virtual; abstract;
+        function GetTokenClass : TLazEditTokenClass; virtual;
+        function GetTokenDetails : TLazEditTokenDetails; virtual;
+        (* GetTokenAttribute / GetEndOfLineAttribute
        The base attribute
      * GetTokenAttributeEx / GetEndOfLineAttributeEx
        The final attribute with merged modifiers (if HL has modifiers)
     *)
-    function GetTokenAttribute: TLazEditTextAttribute; virtual; abstract;
-    function GetTokenAttributeEx: TLazCustomEditTextAttribute; virtual;
-    function GetTokenAttributeList: TLazCustomEditTextAttributeArray;
-    function GetEndOfLineAttribute: TLazEditTextAttribute; virtual; // valid after line was scanned to EOL
-    function GetEndOfLineAttributeEx: TLazCustomEditTextAttribute; virtual; // valid after line was scanned to EOL
-    function GetTokenClassAttribute(ATkClass: TLazEditTokenClass; ATkDetails: TLazEditTokenDetails = []): TLazEditTextAttribute; virtual;
-    function GetTokenClassAttributeEx(ATkClass: TLazEditTokenClass; ATkDetails: TLazEditTokenDetails = []): TLazCustomEditTextAttribute; virtual;
-
-    (* ------------------ *
+        function GetTokenDetailsMask : TLazEditTokenDetails; virtual;
+        function GetTokenAttribute : TLazEditTextAttribute; virtual; abstract;
+        function GetTokenAttributeEx : TLazCustomEditTextAttribute; virtual;
+        function GetTokenAttributeList : TLazCustomEditTextAttributeArray
+        // valid after line was scanned to EOL
+        function GetEndOfLineAttribute : TLazEditTextAttribute; virtual;
+        // valid after line was scanned to EOL
+        function GetEndOfLineAttributeEx : TLazCustomEditTextAttribute; virtual;
+        function GetTokenClassAttribute ( ATkClass : TLazEditTokenClass ; ATkDetails : TLazEditTokenDetails = [ ] ) : TLazEditTextAttribute; virtual;
+        (* ------------------ *
      * Divider            *
      * ------------------ *)
-    property DrawDivider[Index: integer]: TLazEditDividerDrawConfigSetting read GetDrawDivider;
-    property DividerDrawConfig[Index: Integer]: TLazEditDividerDrawConfig
-      read GetDividerDrawConfig;
-    property DividerDrawConfigCount: Integer read GetDividerDrawConfigCount;
-    (* ------------------ *
+        function GetTokenClassAttributeEx ( ATkClass : TLazEditTokenClass ; ATkDetails : TLazEditTokenDetails = [ ] ) : TLazCustomEditTextAttribute; virtual;
+        property DrawDivider [ Index : integer ] : TLazEditDividerDrawConfigSetting read GetDrawDivider
+        property DividerDrawConfig [ Index : Integer ] : TLazEditDividerDrawConfig read GetDividerDrawConfig
+        property DividerDrawConfigCount : Integer read GetDividerDrawConfigCount
+        (* ------------------ *
      * Brackets           *
      * ------------------ *)
-    function GetBracketContextAt(const ALineIdx: TLineIdx;
-                                 const ALogX: IntPos; const AByteLen: Integer; const AKind: integer;
-                                 var AFlags: TLazEditBracketInfoFlags; // caller should set bfOpen
-                                 out AContext, ANestLevel: Integer;
-                                 var InternalInfo: PtrUInt
-                                 ): Boolean; virtual;
-    function BracketKindCount: integer; virtual;
-    property BracketKinds[AnIndex: integer; AnOpeningToken: boolean] : String read GetBracketKinds;
-    (* ------------------ *
+        // caller should set bfOpen
+        function GetBracketContextAt ( const ALineIdx : TLineIdx ; const ALogX : IntPos ; const AByteLen : Integer ; const AKind : integer ; var AFlags : TLazEditBracketInfoFlags ; out AContext , ANestLevel : Integer ; var InternalInfo : PtrUInt ) : Boolean; virtual;
+        function BracketKindCount : integer; virtual;
+        property BracketKinds [ AnIndex : integer ; AnOpeningToken : boolean ] : String read GetBracketKinds
+        (* ------------------ *
      * Language info      *
      * ------------------ *)
-    function IsKeyword(const AKeyword: string): boolean; virtual;
-    class function GetLanguageName: string; virtual;
-    property LanguageName: string read GetInstanceLanguageName;
-    property IdentChars: TCharSet read GetIdentChars;
-    property WordBreakChars: TCharSet read GetWordBreakChars;
-    property SampleSource: string read GetSampleSource;
-  published
-    property DefaultFilter: string read FDefaultFileFilterMask write FDefaultFileFilterMask stored IsFilterFilterMaskStored;
+        function IsKeyword ( const AKeyword : string ) : boolean; virtual;
+        class function GetLanguageName : string; virtual;
+        property LanguageName : string read GetInstanceLanguageName
+        property IdentChars : TCharSet read GetIdentChars
+        property WordBreakChars : TCharSet read GetWordBreakChars
+        property SampleSource : string read GetSampleSource
+        published
+        property DefaultFilter : string read FDefaultFileFilterMask write FDefaultFileFilterMask stored IsFilterFilterMaskStored
 
-  end;
+    TLazEditCustomHighlighterClass = class of TLazEditCustomHighlighter
 
-  TLazEditCustomHighlighterClass = class of TLazEditCustomHighlighter;
+    { TLazEditCustomRangesHighlighter }
 
-  { TLazEditCustomRangesHighlighter }
+    TLazEditCustomRangesHighlighter = class ( TLazEditCustomHighlighter ):
+        strict private
+        FCurrentRanges : TLazHighlighterLineRangeList
+        FRangesChangeStamp : QWord
+        FIsScanning : Boolean
 
-  TLazEditCustomRangesHighlighter = class(TLazEditCustomHighlighter)
-  strict private
-    FCurrentRanges: TLazHighlighterLineRangeList;
-    FRangesChangeStamp: QWord;
-    FIsScanning: Boolean;
-
-  private
-    procedure SetCurrentLines(AValue: TLazEditStringsBase); override;
-    procedure SendRescanNeededNotification; override;
-
-    (* ------------------ *
+        private
+        procedure SetCurrentLines ( AValue : TLazEditStringsBase ); override;
+        (* ------------------ *
      * Current Line       *
      * ------------------ *)
-    procedure DoStartAtLine; override;
-
-  protected
-    (* ------------------ *
+        procedure SendRescanNeededNotification; override;
+        procedure DoStartAtLine; override;
+        protected
+        (* ------------------ *
      * RangesList         *
      * ------------------ *)
-    function GetRangeIdentifier: Pointer; virtual;
-    function CreateRangeList(ALines: TLazEditStringsBase): TLazHighlighterLineRangeList; virtual;
-    procedure DoAttachedToLines(Lines: TLazEditStringsBase; ARangeList: TLazHighlighterLineRangeList); reintroduce; virtual;
-    procedure DoDetachingFromLines(Lines: TLazEditStringsBase; ARangeList: TLazHighlighterLineRangeList); reintroduce; virtual;
+        function GetRangeIdentifier : Pointer; virtual;
+        function CreateRangeList ( ALines : TLazEditStringsBase ) : TLazHighlighterLineRangeList; virtual;
+        procedure DoAttachedToLines ( Lines : TLazEditStringsBase ; ARangeList : TLazHighlighterLineRangeList ); reintroduce; virtual;
+        procedure DoDetachingFromLines ( Lines : TLazEditStringsBase ; ARangeList : TLazHighlighterLineRangeList ); reintroduce; virtual;
+        property CurrentRanges : TLazHighlighterLineRangeList read FCurrentRanges
 
-    property CurrentRanges: TLazHighlighterLineRangeList read FCurrentRanges;
-
-    (* ------------------ *
+        (* ------------------ *
      * Scan               *
      * ------------------ *)
-    function UpdateRangeInfoAtEOL: Boolean; virtual; // Returns true if range changed
-    function UpdateRangeInfoAtLine(Index: Integer): Boolean; virtual; deprecated 'use UpdateRangeInfoAtEOL / to be removed in 5.99';
-    // DoPrepareLines: Result := LastScannedLine + 1 // aka next line to be scanned
-    function DoPrepareLines(AFirstLineIdx: IntIdx; AMinimumRequiredLineIdx: IntIdx = -1; AMaxTime: integer = 0): integer; virtual;
-  public
-    (* ------------------ *
+        // Returns true if range changed
+        function UpdateRangeInfoAtEOL : Boolean; virtual;
+        // DoPrepareLines: Result := LastScannedLine + 1 // aka next line to be scanned
+        function UpdateRangeInfoAtLine ( Index : Integer ) : Boolean; virtual; deprecated 'use UpdateRangeInfoAtEOL / to be removed in 5.99';
+        function DoPrepareLines ( AFirstLineIdx : IntIdx ; AMinimumRequiredLineIdx : IntIdx = - 1 ; AMaxTime : integer = 0 ) : integer; virtual;
+        public
+        (* ------------------ *
      * Scan               *
      * ------------------ *)
-    // NOTE: should be protected, but historically...
-    function  GetRange: Pointer; virtual; abstract;
-    procedure SetRange(Value: Pointer); virtual; abstract;
-    procedure ResetRange; virtual; abstract;
+        // NOTE: should be protected, but historically...
+        function GetRange : Pointer; virtual; abstract;
+        procedure SetRange ( Value : Pointer ); virtual; abstract;
+        procedure ResetRange; virtual; abstract;
+        function PrepareLines ( AMinimumRequiredLineIdx : IntIdx = - 1 ; AMaxTime : integer = 0 ) : boolean; override;
+        procedure MarkUnprepared ( AFirstLineIdx : IntIdx = 0 ; ALastLineIdx : IntIdx = - 1 ); override;
+        function FirstUnpreparedLine : IntIdx; override;
+        property IsScanning : Boolean read FIsScanning
 
-    function PrepareLines(AMinimumRequiredLineIdx: IntIdx = -1; AMaxTime: integer = 0): boolean; override;
-    procedure MarkUnprepared(AFirstLineIdx: IntIdx = 0; ALastLineIdx: IntIdx = - 1); override;
-    function FirstUnpreparedLine: IntIdx; override;
-    property IsScanning: Boolean read FIsScanning;
-
-    (* ------------------ *
+        (* ------------------ *
      * Lines / RangesList *
      * ------------------ *)
-    procedure AttachToLines(ALines: TLazEditStringsBase); override; final;
-    procedure DetachFromLines(ALines: TLazEditStringsBase); override; final;
-  end;
+        procedure AttachToLines ( ALines : TLazEditStringsBase ); override;
+        final
+        procedure DetachFromLines ( ALines : TLazEditStringsBase ); override;
+        final
 
-  { TLazEditEmptyHighlighter - A base-class that returns each line "as is" without any Token/Attributes }
+    { TLazEditEmptyHighlighter - A base-class that returns each line "as is" without any Token/Attributes }
 
-  TLazEditEmptyHighlighter = class(TLazEditCustomHighlighter)
-  private
-    FPos: integer;
-  protected
-    procedure InitForScanningLine; override;
-    procedure Next; override;
-    function GetEol: Boolean; override;
-    function GetToken: String; override;
-    function GetTokenPos: Integer; override;
-    function GetTokenKind: integer; override;
-    procedure GetTokenEx(out TokenStart: PChar; out TokenLength: integer); override;
-    function GetTokenAttribute: TLazEditTextAttribute; override;
-  end;
+    TLazEditEmptyHighlighter = class ( TLazEditCustomHighlighter ):
+        private
+        FPos : integer
+        protected
+        procedure InitForScanningLine; override;
+        procedure Next; override;
+        function GetEol : Boolean; override;
+        function GetToken : String; override;
+        function GetTokenPos : Integer; override;
+        function GetTokenKind : integer; override;
+        procedure GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ); override;
+        function GetTokenAttribute : TLazEditTextAttribute; override;
 
 var
-  UnknownLanguageName: String = 'no name'; // User app can set their default here
+    UnknownLanguageName : String = 'no name'
+    // User app can set their default here
 
 implementation
 
 { TLazEditStringsBase }
 
-destructor TLazEditStringsBase.Destroy;
-begin
-  inherited Destroy;
-  DoDestroy;
-end;
+destructor TLazEditStringsBase . Destroy:
+    inherited Destroy
+    DoDestroy
 
-function TLazEditStringsBase.GetPChar(ALineIndex: Integer): PChar;
-var
-  l: Integer;
-begin
-  Result := GetPChar(ALineIndex, l);
-end;
+function TLazEditStringsBase . GetPChar ( ALineIndex : Integer ) : PChar:
+    var
+        l : Integer
+    Result := GetPChar ( ALineIndex , l )
 
 { TLazEditCustomHighlighter }
 
-procedure TLazEditCustomHighlighter.DoAttachedLinesFreed(Sender: TObject);
-begin
-  if Sender = FCurrentLines then
-    CurrentLines := nil;
-  FAttachedLines.Remove(TLazEditStringsBase(Sender));
-end;
-
-procedure TLazEditCustomHighlighter.SendRescanNeededNotification;
-var
-  i: Integer;
-begin
-  for i := 0 to AttachedLines.Count - 1 do
-    AttachedLines[i].SendHighlightRescanNeeded;
-end;
-
-procedure TLazEditCustomHighlighter.DoStartAtLine;
-begin
-  InitForScanningLine;
-end;
-
-procedure TLazEditCustomHighlighter.DoBeginUpdate;
-begin
-  //
-end;
-
-procedure TLazEditCustomHighlighter.DoEndUpdate;
-begin
-  //
-end;
-
-procedure TLazEditCustomHighlighter.SetCurrentLines(AValue: TLazEditStringsBase);
-begin
-  if AValue = FCurrentLines then
-    exit;
-
-  FCurrentLines := AValue;
-  FLineIndex := -1;
-  FLineText  := '';
-  FLinePtr   := nil;
-  DoCurrentLinesChanged;
-end;
-
-function TLazEditCustomHighlighter.GetIsUpdating: boolean;
-begin
-  Result := FUpdateLock > 0;
-end;
-
-procedure TLazEditCustomHighlighter.InternalEndUpdate;
-begin
-  DoEndUpdate;
-  if ufConfigChanged in FUpdateFlags then ConfigChanged;
-  if ufAttribChanged in FUpdateFlags then SendAttributeChangeNotification;
-  if ufRescanNeeded in FUpdateFlags then RequestFullRescan;
-  FUpdateFlags := [];
-end;
-
-function TLazEditCustomHighlighter.IsFilterFilterMaskStored: Boolean;
-begin
-  Result := FDefaultFileFilterMask <> GetInitialDefaultFileFilterMask;
-
-  // set by old code, instead of overriding GetInitialDefaultFileFilterMask;
-  if (GetInitialDefaultFileFilterMask = '') and
-     (__OLD_FileFilterDefaultMask <> '')
-  then
-    Result := FDefaultFileFilterMask <> __OLD_FileFilterDefaultMask;
-end;
-
-function TLazEditCustomHighlighter.__OLD_FileFilterDefaultMask: string;
-begin
-  Result := '';
-end;
-
-class function TLazEditCustomHighlighter.GetLanguageName: string;
-begin
-  Result := UnknownLanguageName;
-end;
-
-procedure TLazEditCustomHighlighter.DoAttachedToLines(Lines: TLazEditStringsBase);
-begin
-  //
-end;
-
-procedure TLazEditCustomHighlighter.DoDetachingFromLines(Lines: TLazEditStringsBase);
-begin
-  //
-end;
-
-procedure TLazEditCustomHighlighter.DoCurrentLinesChanged;
-begin
-  //
-end;
-
-procedure TLazEditCustomHighlighter.RequestFullRescan;
-begin
-  if IsUpdating then begin
-    Include(FUpdateFlags, ufRescanNeeded);
-    exit;
-  end;
-  Exclude(FUpdateFlags, ufRescanNeeded);
-
-  SendRescanNeededNotification;
-end;
-
-procedure TLazEditCustomHighlighter.InitForScanningLine;
-begin
-  //
-end;
-
-procedure TLazEditCustomHighlighter.SendAttributeChangeNotification;
-var
-  i: Integer;
-begin
-  if IsUpdating then begin
-    Include(FUpdateFlags, ufAttribChanged);
-    exit;
-  end;
-  Exclude(FUpdateFlags, ufAttribChanged);
-
-  for i := 0 to AttachedLines.Count - 1 do
-    AttachedLines[i].SendHighlightAttributeChanged;
-end;
-
-procedure TLazEditCustomHighlighter.DoConfigChanged;
-begin
-  //
-end;
-
-procedure TLazEditCustomHighlighter.DefHighlightChange(Sender: TObject);
-begin
-  ConfigChanged;
-end;
-
-procedure TLazEditCustomHighlighter.MergeModifierToTokenAttribute(
-  var ACurrentResultAttrib: TLazCustomEditTextAttribute;
-  AModifierAttrib: TLazCustomEditTextAttribute; AModifierLeftCol: integer;
-  AModifierRightCol: integer; ASkipResultBounds: boolean);
-var
-  tp: Integer;
-  b: TLazEditDisplayTokenBound;
-begin
-  if FTokenAttributeMergeResult = nil then
-    FTokenAttributeMergeResult := TLazEditTextAttributeMergeResult.Create;
-
-  if ACurrentResultAttrib <> FTokenAttributeMergeResult then begin
-    if FTokenAttributeList <> nil then
-      FTokenAttributeList[0] := ACurrentResultAttrib;
-    // first call, replace the callers result
-    FTokenAttributeMergeResult.Assign(ACurrentResultAttrib);
-    if not ASkipResultBounds then begin
-      tp := GetTokenPos+1;
-      FTokenAttributeMergeResult.SetFrameBoundsLog(tp, tp+GetTokenLen);
-    end;
-    ACurrentResultAttrib := FTokenAttributeMergeResult;
-  end;
-
-  if FTokenAttributeList <> nil then begin
-    tp := Length(FTokenAttributeList);
-    SetLength(FTokenAttributeList, tp+1);
-    FTokenAttributeList[tp] := AModifierAttrib;
-  end;
-
-  if AModifierLeftCol <> -2 then begin
-    b.Init(-1, AModifierLeftCol);
-    AModifierAttrib.StartX := b;
-  end;
-  if AModifierRightCol <> -2 then begin
-    b.Init(-1, AModifierRightCol);
-    AModifierAttrib.EndX := b;
-  end;
-
-  FTokenAttributeMergeResult.Merge(AModifierAttrib);
-end;
-
-function TLazEditCustomHighlighter.GetDrawDivider(Index: integer
-  ): TLazEditDividerDrawConfigSetting;
-begin
-  Result := SynEmptyDividerDrawConfigSetting;
-end;
-
-function TLazEditCustomHighlighter.GetDividerDrawConfig(Index: Integer): TLazEditDividerDrawConfig;
-begin
-  Result := nil;
-end;
-
-function TLazEditCustomHighlighter.GetDividerDrawConfigCount: Integer;
-begin
-  Result := 0;
-end;
-
-function TLazEditCustomHighlighter.GetBracketKinds(AnIndex: integer; AnOpeningToken: boolean
-  ): String;
-begin
-  Result := BRACKET_KIND_TOKENS[AnOpeningToken, AnIndex]
-end;
-
-function TLazEditCustomHighlighter.GetInstanceLanguageName: string;
-begin
-  Result := GetLanguageName;
-end;
-
-function TLazEditCustomHighlighter.GetInitialDefaultFileFilterMask: string;
-begin
-  Result := '';
-end;
-
-function TLazEditCustomHighlighter.GetIdentChars: TCharSet;
-begin
-  Result := IDENTIFIER_CHARS;
-end;
-
-function TLazEditCustomHighlighter.GetSampleSource: string;
-begin
-  Result := '';
-end;
-
-function TLazEditCustomHighlighter.GetWordBreakChars: TCharSet;
-begin
-  Result := WORD_BREAK_CHARS;
-end;
-
-constructor TLazEditCustomHighlighter.Create(AnOwner: TComponent);
-begin
-  FAttachedLines := TLazEditHighlighterAttachedLines.Create;
-  if FDefaultFileFilterMask = '' then // TODO: remove if condition in 5.99
-    FDefaultFileFilterMask := GetInitialDefaultFileFilterMask;
-  inherited Create(AnOwner);
-end;
-
-destructor TLazEditCustomHighlighter.Destroy;
-begin
-  inherited Destroy;
-  FTokenAttributeMergeResult.Free;
-  FAttachedLines.Free;
-end;
-
-procedure TLazEditCustomHighlighter.Assign(ASource: TPersistent);
-var
-  Src: TLazEditCustomHighlighter absolute ASource;
-  i: Integer;
-begin
-  inherited Assign(ASource);
-  AssignAttributesByName(Src);
-
-  if not (ASource is TLazEditCustomHighlighter) then exit;
-
-  if ASource.ClassType = ClassType then
-    for i := 0 to DividerDrawConfigCount - 1 do
-      DividerDrawConfig[i].Assign(Src.DividerDrawConfig[i]);
-
-  FDefaultFileFilterMask := Src.FDefaultFileFilterMask;
-end;
-
-procedure TLazEditCustomHighlighter.BeginUpdate;
-begin
-  if FUpdateLock = 0 then
-    DoBeginUpdate;
-  inc(FUpdateLock);
-end;
-
-procedure TLazEditCustomHighlighter.EndUpdate;
-begin
-  if FUpdateLock = 0 then begin
-    assert(False, 'TLazEditCustomHighlighter.EndUpdate: UpdateLock > 0');
-    exit;
-  end;
-
-  dec(FUpdateLock);
-  if FUpdateLock = 0 then
-    InternalEndUpdate;
-end;
-
-procedure TLazEditCustomHighlighter.ConfigChanged;
-begin
-  if IsUpdating then begin
-    Include(FUpdateFlags, ufConfigChanged);
-    exit;
-  end;
-
-  Exclude(FUpdateFlags, ufConfigChanged);
-  DoConfigChanged;
-  SendAttributeChangeNotification;
-end;
-
-procedure TLazEditCustomHighlighter.AttachToLines(ALines: TLazEditStringsBase);
-begin
-  FAttachedLines.Add(ALines);
-  ALines.AddFreeNotification(@DoAttachedLinesFreed);
-  DoAttachedToLines(ALines);
-  FCurrentLines := nil;
-end;
-
-procedure TLazEditCustomHighlighter.DetachFromLines(ALines: TLazEditStringsBase);
-begin
-  DoDetachingFromLines(ALines);
-  FAttachedLines.Remove(ALines);
-  if FAttachedLines.IndexOf(ALines) < 0 then
-    ALines.RemoveFreeNotification(@DoAttachedLinesFreed);
-end;
-
-procedure TLazEditCustomHighlighter.StartAtLineIndex(ALineIdx: TLineIdx);
-begin
-  FLineIndex := ALineIdx;
-  FLineText := CurrentLines[ALineIdx];
-  FLinePtr := PChar(FLineText);
-  F_IsInNextToEOL := False;
-
-  DoStartAtLine;
-  InitForScanningLine;
-end;
-
-procedure TLazEditCustomHighlighter.ContinueNextLine;
-begin
-  inc(FLineIndex);
-  FLineText := CurrentLines[FLineIndex];
-  FLinePtr := PChar(FLineText);
-  F_IsInNextToEOL := False;
-
-  InitForScanningLine;
-end;
-
-procedure TLazEditCustomHighlighter.SetAlternativeLineTextForGetTokens(const AnInjectedText: String;
-  ALineIdx: TLineIdx);
-begin
-  FLineIndex := ALineIdx;
-  FLineText := AnInjectedText;
-  FLinePtr := PChar(FLineText);
-  F_IsInNextToEOL := False;
-
-  DoStartAtLine;
-  InitForScanningLine;
-end;
-
-procedure TLazEditCustomHighlighter.NextToEol;
-begin
-  if not GetEol then begin
-    F_IsInNextToEOL := True;
-    repeat
-      Next;
-    until GetEol;
-    F_IsInNextToEOL := False;
-  end;
-end;
-
-function TLazEditCustomHighlighter.NextToLogX(ALogX: IntPos; ARestartLineIfNeeded: Boolean
-  ): boolean;
-var
-  Start: Integer;
-begin
-  Result := False;
-  ALogX := ToIdx(ALogX);
-  if ARestartLineIfNeeded then begin
-    if GetEol or (GetTokenPos > ALogX) then
-      StartAtLineIndex(FLineIndex); // TODO: avoid re-fetching CurrentLineText
-  end;
-
-  while not GetEol do begin
-    Start := GetTokenPos;
-    if Start > ALogX then
-      exit;
-    if ALogX < Start + GetTokenLen then
-      exit(True);
-    Next;
-  end;
-end;
-
-function TLazEditCustomHighlighter.PrepareLines(AMinimumRequiredLineIdx: IntIdx; AMaxTime: integer
-  ): boolean;
-begin
-  Result := True;
-end;
-
-procedure TLazEditCustomHighlighter.MarkUnprepared(AFirstLineIdx: IntIdx; ALastLineIdx: IntIdx);
-begin
-  //
-end;
-
-function TLazEditCustomHighlighter.FirstUnpreparedLine: IntIdx;
-begin
-  Result := -1;
-end;
-
-function TLazEditCustomHighlighter.GetTokenLen: Integer;
-var
-  p: PChar;
-begin
-  GetTokenEx(p, Result);
-end;
-
-function TLazEditCustomHighlighter.GetTokenClass: TLazEditTokenClass;
-var
-  a: TLazEditTextAttribute;
-begin
-  Result := tcUnknown;
-
-  a := GetTokenAttribute;
-  if a = nil then
-    exit;
-
-  for Result in TLazEditTokenClass do
-    if a = GetTokenClassAttribute(Result) then
-      exit;
-
-  Result := tcUnknown;
-end;
-
-function TLazEditCustomHighlighter.GetTokenDetails: TLazEditTokenDetails;
-begin
-  Result := [];
-end;
-
-function TLazEditCustomHighlighter.GetTokenDetailsMask: TLazEditTokenDetails;
-begin
-  Result := [];
-end;
-
-function TLazEditCustomHighlighter.GetTokenAttributeEx: TLazCustomEditTextAttribute;
-var
-  tp: Integer;
-begin
-  Result := GetTokenAttribute;
-  if Result <> nil then begin
-    // Highlighter that need different bounds must implement their own GetTokenAttributeEx;
-    tp := GetTokenPos+1;
-    Result.SetFrameBoundsLog(tp, tp+GetTokenLen);
-  end;
-end;
-
-function TLazEditCustomHighlighter.GetTokenAttributeList: TLazCustomEditTextAttributeArray;
-var
-  r: TLazCustomEditTextAttribute;
-begin
-  SetLength(FTokenAttributeList,1);
-  FTokenAttributeList[0] := nil;
-  r := GetTokenAttributeEx;
-  if FTokenAttributeList[0] = nil then begin
-    if r = nil then
-      SetLength(FTokenAttributeList, 0)
-    else
-      FTokenAttributeList[0] := r;
-  end;
-  Result := FTokenAttributeList;
-  SetLength(FTokenAttributeList, 0)
-end;
-
-function TLazEditCustomHighlighter.GetEndOfLineAttribute: TLazEditTextAttribute;
-begin
-  Result := nil;
-end;
-
-function TLazEditCustomHighlighter.GetEndOfLineAttributeEx: TLazCustomEditTextAttribute;
-begin
-  Result := GetEndOfLineAttribute;
-end;
-
-function TLazEditCustomHighlighter.GetTokenClassAttribute(ATkClass: TLazEditTokenClass;
-  ATkDetails: TLazEditTokenDetails): TLazEditTextAttribute;
-begin
-  Result := nil;
-end;
-
-function TLazEditCustomHighlighter.GetTokenClassAttributeEx(ATkClass: TLazEditTokenClass;
-  ATkDetails: TLazEditTokenDetails): TLazCustomEditTextAttribute;
-begin
-  Result := GetTokenClassAttributeEx(ATkClass, ATkDetails);
-end;
-
-function TLazEditCustomHighlighter.GetBracketContextAt(const ALineIdx: TLineIdx;
-  const ALogX: IntPos; const AByteLen: Integer; const AKind: integer;
-  var AFlags: TLazEditBracketInfoFlags; out AContext, ANestLevel: Integer;
-  var InternalInfo: PtrUInt): Boolean;
-begin
-  if LineIndex <> ALineIdx then
-    StartAtLineIndex(ALineIdx);
-  NextToLogX(ALogX, True);
-
-  AContext := GetTokenKind;
-  ANestLevel := 0;
-  if AKind >= BRACKET_KIND_TOKEN_QUOTE_START then
-    AFlags := AFlags + [bfUniform, bfNotNestable, bfSingleLine, bfNoLanguageContext] - [bfOpen]
-  else
-    AFlags := AFlags + [bfUnknownNestLevel, bfNoLanguageContext];
-  Result := True;
-end;
-
-function TLazEditCustomHighlighter.BracketKindCount: integer;
-begin
-  Result := BRACKET_KIND_TOKEN_COUNT;
-end;
-
-function TLazEditCustomHighlighter.IsKeyword(const AKeyword: string): boolean;
-begin
-  Result := False;
-end;
+procedure TLazEditCustomHighlighter . DoAttachedLinesFreed ( Sender : TObject ):
+    if Sender = FCurrentLines then:
+        CurrentLines := nil
+    FAttachedLines . Remove ( TLazEditStringsBase ( Sender ) )
+
+procedure TLazEditCustomHighlighter . SendRescanNeededNotification:
+    var
+        i : Integer
+    for i := 0 to AttachedLines . Count - 1 do:
+        AttachedLines [ i ] . SendHighlightRescanNeeded
+
+procedure TLazEditCustomHighlighter . DoStartAtLine:
+    InitForScanningLine
+
+procedure TLazEditCustomHighlighter . DoBeginUpdate:
+    //
+
+procedure TLazEditCustomHighlighter . DoEndUpdate:
+    //
+
+procedure TLazEditCustomHighlighter . SetCurrentLines ( AValue : TLazEditStringsBase ):
+    if AValue = FCurrentLines then:
+        exit
+
+    FCurrentLines := AValue
+    FLineIndex := - 1
+    FLineText := ''
+    FLinePtr := nil
+    DoCurrentLinesChanged
+
+function TLazEditCustomHighlighter . GetIsUpdating : boolean:
+    Result := FUpdateLock > 0
+
+procedure TLazEditCustomHighlighter . InternalEndUpdate:
+    DoEndUpdate
+    if ufConfigChanged in FUpdateFlags then:
+        ConfigChanged
+    if ufAttribChanged in FUpdateFlags then:
+        SendAttributeChangeNotification
+    if ufRescanNeeded in FUpdateFlags then:
+        RequestFullRescan
+    FUpdateFlags := [ ]
+
+function TLazEditCustomHighlighter . IsFilterFilterMaskStored : Boolean:
+    Result := FDefaultFileFilterMask <> GetInitialDefaultFileFilterMask
+
+    // set by old code, instead of overriding GetInitialDefaultFileFilterMask;
+    if ( GetInitialDefaultFileFilterMask = '' ) and ( __OLD_FileFilterDefaultMask <> '' ) then:
+        Result := FDefaultFileFilterMask <> __OLD_FileFilterDefaultMask
+
+function TLazEditCustomHighlighter . __OLD_FileFilterDefaultMask : string:
+    Result := ''
+
+class function TLazEditCustomHighlighter . GetLanguageName : string:
+    Result := UnknownLanguageName
+
+procedure TLazEditCustomHighlighter . DoAttachedToLines ( Lines : TLazEditStringsBase ):
+    //
+
+procedure TLazEditCustomHighlighter . DoDetachingFromLines ( Lines : TLazEditStringsBase ):
+    //
+
+procedure TLazEditCustomHighlighter . DoCurrentLinesChanged:
+    //
+
+procedure TLazEditCustomHighlighter . RequestFullRescan:
+    if IsUpdating then:
+        Include ( FUpdateFlags , ufRescanNeeded )
+        exit
+    Exclude ( FUpdateFlags , ufRescanNeeded )
+
+    SendRescanNeededNotification
+
+procedure TLazEditCustomHighlighter . InitForScanningLine:
+    //
+
+procedure TLazEditCustomHighlighter . SendAttributeChangeNotification:
+    var
+        i : Integer
+    if IsUpdating then:
+        Include ( FUpdateFlags , ufAttribChanged )
+        exit
+    Exclude ( FUpdateFlags , ufAttribChanged )
+
+    for i := 0 to AttachedLines . Count - 1 do:
+        AttachedLines [ i ] . SendHighlightAttributeChanged
+
+procedure TLazEditCustomHighlighter . DoConfigChanged:
+    //
+
+procedure TLazEditCustomHighlighter . DefHighlightChange ( Sender : TObject ):
+    ConfigChanged
+
+procedure TLazEditCustomHighlighter . MergeModifierToTokenAttribute ( var ACurrentResultAttrib : TLazCustomEditTextAttribute ; AModifierAttrib : TLazCustomEditTextAttribute ; AModifierLeftCol : integer ; AModifierRightCol : integer ; ASkipResultBounds : boolean ):
+    var
+        tp : Integer
+        b : TLazEditDisplayTokenBound
+    if FTokenAttributeMergeResult = nil then:
+        FTokenAttributeMergeResult := TLazEditTextAttributeMergeResult . Create
+
+    if ACurrentResultAttrib <> FTokenAttributeMergeResult then:
+        if FTokenAttributeList <> nil then:
+            FTokenAttributeList [ 0 ] := ACurrentResultAttrib
+        // first call, replace the callers result
+        FTokenAttributeMergeResult . Assign ( ACurrentResultAttrib )
+        if not ASkipResultBounds then:
+            tp := GetTokenPos + 1
+            FTokenAttributeMergeResult . SetFrameBoundsLog ( tp , tp + GetTokenLen )
+        ACurrentResultAttrib := FTokenAttributeMergeResult
+
+    if FTokenAttributeList <> nil then:
+        tp := Length ( FTokenAttributeList )
+        SetLength ( FTokenAttributeList , tp + 1 )
+        FTokenAttributeList [ tp ] := AModifierAttrib
+
+    if AModifierLeftCol <> - 2 then:
+        b . Init ( - 1 , AModifierLeftCol )
+        AModifierAttrib . StartX := b
+    if AModifierRightCol <> - 2 then:
+        b . Init ( - 1 , AModifierRightCol )
+        AModifierAttrib . EndX := b
+
+    FTokenAttributeMergeResult . Merge ( AModifierAttrib )
+
+function TLazEditCustomHighlighter . GetDrawDivider ( Index : integer ) : TLazEditDividerDrawConfigSetting:
+    Result := SynEmptyDividerDrawConfigSetting
+
+function TLazEditCustomHighlighter . GetDividerDrawConfig ( Index : Integer ) : TLazEditDividerDrawConfig:
+    Result := nil
+
+function TLazEditCustomHighlighter . GetDividerDrawConfigCount : Integer:
+    Result := 0
+
+function TLazEditCustomHighlighter . GetBracketKinds ( AnIndex : integer ; AnOpeningToken : boolean ) : String:
+    Result := BRACKET_KIND_TOKENS [ AnOpeningToken , AnIndex ]
+
+function TLazEditCustomHighlighter . GetInstanceLanguageName : string:
+    Result := GetLanguageName
+
+function TLazEditCustomHighlighter . GetInitialDefaultFileFilterMask : string:
+    Result := ''
+
+function TLazEditCustomHighlighter . GetIdentChars : TCharSet:
+    Result := IDENTIFIER_CHARS
+
+function TLazEditCustomHighlighter . GetSampleSource : string:
+    Result := ''
+
+function TLazEditCustomHighlighter . GetWordBreakChars : TCharSet:
+    Result := WORD_BREAK_CHARS
+
+constructor TLazEditCustomHighlighter . Create ( AnOwner : TComponent ):
+    FAttachedLines := TLazEditHighlighterAttachedLines . Create
+    if FDefaultFileFilterMask = '' then:
+        // TODO: remove if condition in 5.99
+        FDefaultFileFilterMask := GetInitialDefaultFileFilterMask
+    inherited Create ( AnOwner )
+
+destructor TLazEditCustomHighlighter . Destroy:
+    inherited Destroy
+    FTokenAttributeMergeResult . Free
+    FAttachedLines . Free
+
+procedure TLazEditCustomHighlighter . Assign ( ASource : TPersistent ):
+    var
+        Src : TLazEditCustomHighlighter absolute ASource
+        i : Integer
+    inherited Assign ( ASource )
+    AssignAttributesByName ( Src )
+
+    if not ( ASource is TLazEditCustomHighlighter ) then:
+        exit
+
+    if ASource . ClassType = ClassType then:
+        for i := 0 to DividerDrawConfigCount - 1 do:
+            DividerDrawConfig [ i ] . Assign ( Src . DividerDrawConfig [ i ] )
+
+    FDefaultFileFilterMask := Src . FDefaultFileFilterMask
+
+procedure TLazEditCustomHighlighter . BeginUpdate:
+    if FUpdateLock = 0 then:
+        DoBeginUpdate
+    inc ( FUpdateLock )
+
+procedure TLazEditCustomHighlighter . EndUpdate:
+    if FUpdateLock = 0 then:
+        assert ( False , 'TLazEditCustomHighlighter.EndUpdate: UpdateLock > 0' )
+        exit
+
+    dec ( FUpdateLock )
+    if FUpdateLock = 0 then:
+        InternalEndUpdate
+
+procedure TLazEditCustomHighlighter . ConfigChanged:
+    if IsUpdating then:
+        Include ( FUpdateFlags , ufConfigChanged )
+        exit
+
+    Exclude ( FUpdateFlags , ufConfigChanged )
+    DoConfigChanged
+    SendAttributeChangeNotification
+
+procedure TLazEditCustomHighlighter . AttachToLines ( ALines : TLazEditStringsBase ):
+    FAttachedLines . Add ( ALines )
+    ALines . AddFreeNotification ( @ DoAttachedLinesFreed )
+    DoAttachedToLines ( ALines )
+    FCurrentLines := nil
+
+procedure TLazEditCustomHighlighter . DetachFromLines ( ALines : TLazEditStringsBase ):
+    DoDetachingFromLines ( ALines )
+    FAttachedLines . Remove ( ALines )
+    if FAttachedLines . IndexOf ( ALines ) < 0 then:
+        ALines . RemoveFreeNotification ( @ DoAttachedLinesFreed )
+
+procedure TLazEditCustomHighlighter . StartAtLineIndex ( ALineIdx : TLineIdx ):
+    FLineIndex := ALineIdx
+    FLineText := CurrentLines [ ALineIdx ]
+    FLinePtr := PChar ( FLineText )
+    F_IsInNextToEOL := False
+
+    DoStartAtLine
+    InitForScanningLine
+
+procedure TLazEditCustomHighlighter . ContinueNextLine:
+    inc ( FLineIndex )
+    FLineText := CurrentLines [ FLineIndex ]
+    FLinePtr := PChar ( FLineText )
+    F_IsInNextToEOL := False
+
+    InitForScanningLine
+
+procedure TLazEditCustomHighlighter . SetAlternativeLineTextForGetTokens ( const AnInjectedText : String ; ALineIdx : TLineIdx ):
+    FLineIndex := ALineIdx
+    FLineText := AnInjectedText
+    FLinePtr := PChar ( FLineText )
+    F_IsInNextToEOL := False
+
+    DoStartAtLine
+    InitForScanningLine
+
+procedure TLazEditCustomHighlighter . NextToEol:
+    if not GetEol then:
+        F_IsInNextToEOL := True
+        repeat:
+            Next
+        until GetEol
+        F_IsInNextToEOL := False
+
+function TLazEditCustomHighlighter . NextToLogX ( ALogX : IntPos ; ARestartLineIfNeeded : Boolean ) : boolean:
+    var
+        Start : Integer
+    Result := False
+    ALogX := ToIdx ( ALogX )
+    if ARestartLineIfNeeded then:
+        if GetEol or ( GetTokenPos > ALogX ) then:
+            StartAtLineIndex ( FLineIndex )
+        // TODO: avoid re-fetching CurrentLineText
+
+    while not GetEol do:
+        Start := GetTokenPos
+        if Start > ALogX then:
+            exit
+        if ALogX < Start + GetTokenLen then:
+            exit ( True )
+        Next
+
+function TLazEditCustomHighlighter . PrepareLines ( AMinimumRequiredLineIdx : IntIdx ; AMaxTime : integer ) : boolean:
+    Result := True
+
+procedure TLazEditCustomHighlighter . MarkUnprepared ( AFirstLineIdx : IntIdx ; ALastLineIdx : IntIdx ):
+    //
+
+function TLazEditCustomHighlighter . FirstUnpreparedLine : IntIdx:
+    Result := - 1
+
+function TLazEditCustomHighlighter . GetTokenLen : Integer:
+    var
+        p : PChar
+    GetTokenEx ( p , Result )
+
+function TLazEditCustomHighlighter . GetTokenClass : TLazEditTokenClass:
+    var
+        a : TLazEditTextAttribute
+    Result := tcUnknown
+
+    a := GetTokenAttribute
+    if a = nil then:
+        exit
+
+    for Result in TLazEditTokenClass do:
+        if a = GetTokenClassAttribute ( Result ) then:
+            exit
+
+    Result := tcUnknown
+
+function TLazEditCustomHighlighter . GetTokenDetails : TLazEditTokenDetails:
+    Result := [ ]
+
+function TLazEditCustomHighlighter . GetTokenDetailsMask : TLazEditTokenDetails:
+    Result := [ ]
+
+function TLazEditCustomHighlighter . GetTokenAttributeEx : TLazCustomEditTextAttribute:
+    var
+        tp : Integer
+    Result := GetTokenAttribute
+    if Result <> nil then:
+        // Highlighter that need different bounds must implement their own GetTokenAttributeEx;
+        tp := GetTokenPos + 1
+        Result . SetFrameBoundsLog ( tp , tp + GetTokenLen )
+
+function TLazEditCustomHighlighter . GetTokenAttributeList : TLazCustomEditTextAttributeArray:
+    var
+        r : TLazCustomEditTextAttribute
+    SetLength ( FTokenAttributeList , 1 )
+    FTokenAttributeList [ 0 ] := nil
+    r := GetTokenAttributeEx
+    if FTokenAttributeList [ 0 ] = nil then:
+        if r = nil then:
+            SetLength ( FTokenAttributeList , 0 )
+        else:
+            FTokenAttributeList [ 0 ] := r
+    Result := FTokenAttributeList
+    SetLength ( FTokenAttributeList , 0 )
+
+function TLazEditCustomHighlighter . GetEndOfLineAttribute : TLazEditTextAttribute:
+    Result := nil
+
+function TLazEditCustomHighlighter . GetEndOfLineAttributeEx : TLazCustomEditTextAttribute:
+    Result := GetEndOfLineAttribute
+
+function TLazEditCustomHighlighter . GetTokenClassAttribute ( ATkClass : TLazEditTokenClass ; ATkDetails : TLazEditTokenDetails ) : TLazEditTextAttribute:
+    Result := nil
+
+function TLazEditCustomHighlighter . GetTokenClassAttributeEx ( ATkClass : TLazEditTokenClass ; ATkDetails : TLazEditTokenDetails ) : TLazCustomEditTextAttribute:
+    Result := GetTokenClassAttributeEx ( ATkClass , ATkDetails )
+
+function TLazEditCustomHighlighter . GetBracketContextAt ( const ALineIdx : TLineIdx ; const ALogX : IntPos ; const AByteLen : Integer ; const AKind : integer ; var AFlags : TLazEditBracketInfoFlags ; out AContext , ANestLevel : Integer ; var InternalInfo : PtrUInt ) : Boolean:
+    if LineIndex <> ALineIdx then:
+        StartAtLineIndex ( ALineIdx )
+    NextToLogX ( ALogX , True )
+
+    AContext := GetTokenKind
+    ANestLevel := 0
+    if AKind >= BRACKET_KIND_TOKEN_QUOTE_START then:
+        AFlags := AFlags + [ bfUniform , bfNotNestable , bfSingleLine , bfNoLanguageContext ] - [ bfOpen ]
+    else:
+        AFlags := AFlags + [ bfUnknownNestLevel , bfNoLanguageContext ]
+    Result := True
+
+function TLazEditCustomHighlighter . BracketKindCount : integer:
+    Result := BRACKET_KIND_TOKEN_COUNT
+
+function TLazEditCustomHighlighter . IsKeyword ( const AKeyword : string ) : boolean:
+    Result := False
 
 { TLazEditCustomRangesHighlighter }
 
-procedure TLazEditCustomRangesHighlighter.SetCurrentLines(AValue: TLazEditStringsBase);
-begin
-  if AValue = CurrentLines then
-    exit;
+procedure TLazEditCustomRangesHighlighter . SetCurrentLines ( AValue : TLazEditStringsBase ):
+    if AValue = CurrentLines then:
+        exit
 
-  if AValue <> nil then begin
-    FCurrentRanges := TLazHighlighterLineRangeList(AValue.Ranges[GetRangeIdentifier]);
-    CurrentRanges.ValidatedChangeStamp := FRangesChangeStamp;
-  end
-  else
-    FCurrentRanges := nil;
+    if AValue <> nil then:
+        FCurrentRanges := TLazHighlighterLineRangeList ( AValue . Ranges [ GetRangeIdentifier ] )
+        CurrentRanges . ValidatedChangeStamp := FRangesChangeStamp
+    else:
+        FCurrentRanges := nil
 
-  inherited SetCurrentLines(AValue);
-end;
+    inherited SetCurrentLines ( AValue )
 
-procedure TLazEditCustomRangesHighlighter.SendRescanNeededNotification;
-begin
-  {$PUSH}{$R-}{$Q-}
-  inc(FRangesChangeStamp);
-  {$POP}
-  if CurrentRanges <> nil then
-    CurrentRanges.ValidatedChangeStamp := FRangesChangeStamp;
+procedure TLazEditCustomRangesHighlighter . SendRescanNeededNotification:
+    {$PUSH}
+    {$R-}
+    {$Q-}
+    inc ( FRangesChangeStamp )
+    {$POP}
+    if CurrentRanges <> nil then:
+        CurrentRanges . ValidatedChangeStamp := FRangesChangeStamp
 
-  inherited SendRescanNeededNotification;
-end;
+    inherited SendRescanNeededNotification
 
-procedure TLazEditCustomRangesHighlighter.DoStartAtLine;
-begin
-  if LineIndex = 0 then
-    ResetRange
-  else
-    SetRange(CurrentRanges[LineIndex - 1]);
+procedure TLazEditCustomRangesHighlighter . DoStartAtLine:
+    if LineIndex = 0 then:
+        ResetRange
+    else:
+        SetRange ( CurrentRanges [ LineIndex - 1 ] )
 
-  //inherited DoStartAtLine;
-end;
+    //inherited DoStartAtLine;
 
-function TLazEditCustomRangesHighlighter.GetRangeIdentifier: Pointer;
-begin
-  Result := Self;
-end;
+function TLazEditCustomRangesHighlighter . GetRangeIdentifier : Pointer:
+    Result := Self
 
-function TLazEditCustomRangesHighlighter.CreateRangeList(ALines: TLazEditStringsBase
-  ): TLazHighlighterLineRangeList;
-begin
-  Result := TLazHighlighterLineRangeShiftList.Create;
-end;
+function TLazEditCustomRangesHighlighter . CreateRangeList ( ALines : TLazEditStringsBase ) : TLazHighlighterLineRangeList:
+    Result := TLazHighlighterLineRangeShiftList . Create
 
-procedure TLazEditCustomRangesHighlighter.DoAttachedToLines(Lines: TLazEditStringsBase;
-  ARangeList: TLazHighlighterLineRangeList);
-begin
-  //
-end;
+procedure TLazEditCustomRangesHighlighter . DoAttachedToLines ( Lines : TLazEditStringsBase ; ARangeList : TLazHighlighterLineRangeList ):
+    //
 
-procedure TLazEditCustomRangesHighlighter.DoDetachingFromLines(Lines: TLazEditStringsBase;
-  ARangeList: TLazHighlighterLineRangeList);
-begin
-  //
-end;
+procedure TLazEditCustomRangesHighlighter . DoDetachingFromLines ( Lines : TLazEditStringsBase ; ARangeList : TLazHighlighterLineRangeList ):
+    //
 
-function TLazEditCustomRangesHighlighter.UpdateRangeInfoAtEOL: Boolean;
-var
-  NewRange: Pointer;
-begin
-// TOOD: separate update / compare
-  NewRange := GetRange;
-  Result := NewRange <> CurrentRanges[LineIndex];
-  if Result then
-    CurrentRanges[LineIndex] := NewRange;
-end;
+function TLazEditCustomRangesHighlighter . UpdateRangeInfoAtEOL : Boolean:
+    var
+        NewRange : Pointer
+    // TOOD: separate update / compare
+    NewRange := GetRange
+    Result := NewRange <> CurrentRanges [ LineIndex ]
+    if Result then:
+        CurrentRanges [ LineIndex ] := NewRange
 
-function TLazEditCustomRangesHighlighter.UpdateRangeInfoAtLine(Index: Integer): Boolean;
-var
-  i: TLineIdx;
-begin
-  i := FLineIndex;
-  FLineIndex := Index;
-  Result := UpdateRangeInfoAtEOL;
-  FLineIndex := i;
-end;
+function TLazEditCustomRangesHighlighter . UpdateRangeInfoAtLine ( Index : Integer ) : Boolean:
+    var
+        i : TLineIdx
+    i := FLineIndex
+    FLineIndex := Index
+    Result := UpdateRangeInfoAtEOL
+    FLineIndex := i
 
-function TLazEditCustomRangesHighlighter.DoPrepareLines(AFirstLineIdx: IntIdx;
-  AMinimumRequiredLineIdx: IntIdx; AMaxTime: integer): integer;
-var
-  EndTime: QWord;
-begin
-  Result := CurrentRanges.Count;
-  if AFirstLineIdx >= Result then
-    exit;
+function TLazEditCustomRangesHighlighter . DoPrepareLines ( AFirstLineIdx : IntIdx ; AMinimumRequiredLineIdx : IntIdx ; AMaxTime : integer ) : integer:
+    var
+        EndTime : QWord
+    Result := CurrentRanges . Count
+    if AFirstLineIdx >= Result then:
+        exit
 
-  if AMinimumRequiredLineIdx < 0 then
-    AMinimumRequiredLineIdx := CurrentRanges.LastInvalidLine + 1;
-  if (AMinimumRequiredLineIdx >= Result) then
-    AMinimumRequiredLineIdx := Result - 1;
+    if AMinimumRequiredLineIdx < 0 then:
+        AMinimumRequiredLineIdx := CurrentRanges . LastInvalidLine + 1
+    if ( AMinimumRequiredLineIdx >= Result ) then:
+        AMinimumRequiredLineIdx := Result - 1
 
-  if AMaxTime > 0 then
-    EndTime := GetTickCount64 + AMaxTime;
+    if AMaxTime > 0 then:
+        EndTime := GetTickCount64 + AMaxTime
 
-  StartAtLineIndex(AFirstLineIdx);
-  NextToEol;
-  while UpdateRangeInfoAtEOL or (LineIndex < AMinimumRequiredLineIdx) do begin
-    if (LineIndex = Result-1) or
-       (AMaxTime > 0) and (GetTickCount64 >= EndTime)
-    then
-      break;
-    ContinueNextLine;
-    NextToEol;
-  end;
+    StartAtLineIndex ( AFirstLineIdx )
+    NextToEol
+    while UpdateRangeInfoAtEOL or ( LineIndex < AMinimumRequiredLineIdx ) do:
+        if ( LineIndex = Result - 1 ) or ( AMaxTime > 0 ) and ( GetTickCount64 >= EndTime ) then:
+            break
+        ContinueNextLine
+        NextToEol
 
-  Result := LineIndex + 1;
-end;
+    Result := LineIndex + 1
 
-function TLazEditCustomRangesHighlighter.PrepareLines(AMinimumRequiredLineIdx: IntIdx;
-  AMaxTime: integer): boolean;
-var
-  FirstInvalidLineIdx, NextUnscannedLineIdx: IntIdx;
-begin
-  Result := True; // all scanned
+function TLazEditCustomRangesHighlighter . PrepareLines ( AMinimumRequiredLineIdx : IntIdx ; AMaxTime : integer ) : boolean:
+    var
+        FirstInvalidLineIdx , NextUnscannedLineIdx : IntIdx
+    Result := True
+    // all scanned
 
-  FirstInvalidLineIdx := CurrentRanges.FirstInvalidLine;
-  if (FirstInvalidLineIdx < 0) or
-     ( (AMinimumRequiredLineIdx >= 0) and (AMinimumRequiredLineIdx < FirstInvalidLineIdx) )
-  then
-    exit;
+    FirstInvalidLineIdx := CurrentRanges . FirstInvalidLine
+    if ( FirstInvalidLineIdx < 0 ) or ( ( AMinimumRequiredLineIdx >= 0 ) and ( AMinimumRequiredLineIdx < FirstInvalidLineIdx ) ) then:
+        exit
 
-  FIsScanning := True;
-  try
-    NextUnscannedLineIdx :=  DoPrepareLines(FirstInvalidLineIdx, AMinimumRequiredLineIdx, AMaxTime);
-  finally
-    FIsScanning := False;
-  end;
+    FIsScanning := True
+    try:
+        NextUnscannedLineIdx := DoPrepareLines ( FirstInvalidLineIdx , AMinimumRequiredLineIdx , AMaxTime )
+    finally:
+        FIsScanning := False
 
-  FirstInvalidLineIdx := CurrentRanges.UnsentValidationStartLine;
-  Result := (NextUnscannedLineIdx  > CurrentRanges.LastInvalidLine + 1) or
-            (NextUnscannedLineIdx >= CurrentRanges.Count);
-  if Result then
-    CurrentRanges.ValidateAll
-  else
-    CurrentRanges.UpdateFirstInvalidLine(NextUnscannedLineIdx);
+    FirstInvalidLineIdx := CurrentRanges . UnsentValidationStartLine
+    Result := ( NextUnscannedLineIdx > CurrentRanges . LastInvalidLine + 1 ) or ( NextUnscannedLineIdx >= CurrentRanges . Count )
+    if Result then:
+        CurrentRanges . ValidateAll
+    else:
+        CurrentRanges . UpdateFirstInvalidLine ( NextUnscannedLineIdx )
 
-  if Result or (AMaxTime <= 0) or
-     ( (AMinimumRequiredLineIdx >= 0) and (NextUnscannedLineIdx >= AMinimumRequiredLineIdx) )
-  then begin
-    if (NextUnscannedLineIdx >= CurrentRanges.Count) then
-      NextUnscannedLineIdx := CurrentRanges.Count;
-    CurrentLines.SendHighlightChanged(FirstInvalidLineIdx, Max(0, NextUnscannedLineIdx - FirstInvalidLineIdx));
-  end;
-end;
+    if Result or ( AMaxTime <= 0 ) or ( ( AMinimumRequiredLineIdx >= 0 ) and ( NextUnscannedLineIdx >= AMinimumRequiredLineIdx ) ) then:
+        if ( NextUnscannedLineIdx >= CurrentRanges . Count ) then:
+            NextUnscannedLineIdx := CurrentRanges . Count
+        CurrentLines . SendHighlightChanged ( FirstInvalidLineIdx , Max ( 0 , NextUnscannedLineIdx - FirstInvalidLineIdx ) )
 
-procedure TLazEditCustomRangesHighlighter.MarkUnprepared(AFirstLineIdx: IntIdx;
-  ALastLineIdx: IntIdx);
-begin
-  if AFirstLineIdx < AFirstLineIdx then
-    ALastLineIdx := CurrentRanges.Count -1;
-  CurrentRanges.Invalidate(AFirstLineIdx, ALastLineIdx);
-end;
+procedure TLazEditCustomRangesHighlighter . MarkUnprepared ( AFirstLineIdx : IntIdx ; ALastLineIdx : IntIdx ):
+    if AFirstLineIdx < AFirstLineIdx then:
+        ALastLineIdx := CurrentRanges . Count - 1
+    CurrentRanges . Invalidate ( AFirstLineIdx , ALastLineIdx )
 
-function TLazEditCustomRangesHighlighter.FirstUnpreparedLine: IntIdx;
-begin
-  Result := CurrentRanges.FirstInvalidLine;
-end;
+function TLazEditCustomRangesHighlighter . FirstUnpreparedLine : IntIdx:
+    Result := CurrentRanges . FirstInvalidLine
 
-procedure TLazEditCustomRangesHighlighter.AttachToLines(ALines: TLazEditStringsBase);
-var
-  r: TLazHighlighterLineRangeList;
-begin
-  // Don't call inherited, since DoAttachedToLines needs to be called differently / and adding to list is only happening once per lines
-  r := TLazHighlighterLineRangeList(ALines.Ranges[GetRangeIdentifier]);
-  if assigned(r) then begin
-    r.IncRefCount;
-  end
-  else begin
-    r := CreateRangeList(ALines);
-    ALines.Ranges[GetRangeIdentifier] := r;
-    r.InvalidateAll;
-    r.ValidatedChangeStamp := FRangesChangeStamp;
-    AttachedLines.Add(ALines);
-    ALines.AddFreeNotification(@DoAttachedLinesFreed);
-  end;
-  DoAttachedToLines(ALines, r);
-  CurrentLines := nil;
-end;
+procedure TLazEditCustomRangesHighlighter . AttachToLines ( ALines : TLazEditStringsBase ):
+    var
+        r : TLazHighlighterLineRangeList
+    // Don't call inherited, since DoAttachedToLines needs to be called differently / and adding to list is only happening once per lines
+    r := TLazHighlighterLineRangeList ( ALines . Ranges [ GetRangeIdentifier ] )
+    if assigned ( r ) then:
+        r . IncRefCount
+    else:
+        r := CreateRangeList ( ALines )
+        ALines . Ranges [ GetRangeIdentifier ] := r
+        r . InvalidateAll
+        r . ValidatedChangeStamp := FRangesChangeStamp
+        AttachedLines . Add ( ALines )
+        ALines . AddFreeNotification ( @ DoAttachedLinesFreed )
+    DoAttachedToLines ( ALines , r )
+    CurrentLines := nil
 
-procedure TLazEditCustomRangesHighlighter.DetachFromLines(ALines: TLazEditStringsBase);
-var
-  r: TLazHighlighterLineRangeList;
-begin
-  r := TLazHighlighterLineRangeList(ALines.Ranges[GetRangeIdentifier]);
-  if not assigned(r) then
-    exit;
+procedure TLazEditCustomRangesHighlighter . DetachFromLines ( ALines : TLazEditStringsBase ):
+    var
+        r : TLazHighlighterLineRangeList
+    r := TLazHighlighterLineRangeList ( ALines . Ranges [ GetRangeIdentifier ] )
+    if not assigned ( r ) then:
+        exit
 
-  r.DecRefCount;
-  DoDetachingFromLines(ALines, r);
-  if r.RefCount = 0 then begin
-    ALines.Ranges[GetRangeIdentifier] := nil;
-    if FCurrentRanges = r then begin
-      FCurrentRanges := nil;
-      CurrentLines := nil;
-    end;
-    r.Free;
-    AttachedLines.Remove(ALines);
-    ALines.RemoveFreeNotification(@DoAttachedLinesFreed);
-  end;
-end;
+    r . DecRefCount
+    DoDetachingFromLines ( ALines , r )
+    if r . RefCount = 0 then:
+        ALines . Ranges [ GetRangeIdentifier ] := nil
+        if FCurrentRanges = r then:
+            FCurrentRanges := nil
+            CurrentLines := nil
+        r . Free
+        AttachedLines . Remove ( ALines )
+        ALines . RemoveFreeNotification ( @ DoAttachedLinesFreed )
 
 { TLazEditEmptyHighlighter }
 
-procedure TLazEditEmptyHighlighter.InitForScanningLine;
-begin
-  inherited InitForScanningLine;
-  FPos := 0;
-end;
+procedure TLazEditEmptyHighlighter . InitForScanningLine:
+    inherited InitForScanningLine
+    FPos := 0
 
-procedure TLazEditEmptyHighlighter.Next;
-begin
-  FPos := Length(CurrentLineText);
-end;
+procedure TLazEditEmptyHighlighter . Next:
+    FPos := Length ( CurrentLineText )
 
-function TLazEditEmptyHighlighter.GetEol: Boolean;
-begin
-  Result := FPos <> 0;
-end;
+function TLazEditEmptyHighlighter . GetEol : Boolean:
+    Result := FPos <> 0
 
-function TLazEditEmptyHighlighter.GetToken: String;
-begin
-  Result := CurrentLineText;
-end;
+function TLazEditEmptyHighlighter . GetToken : String:
+    Result := CurrentLineText
 
-function TLazEditEmptyHighlighter.GetTokenPos: Integer;
-begin
-  Result := FPos;
-end;
+function TLazEditEmptyHighlighter . GetTokenPos : Integer:
+    Result := FPos
 
-function TLazEditEmptyHighlighter.GetTokenKind: integer;
-begin
-  Result := 0;
-end;
+function TLazEditEmptyHighlighter . GetTokenKind : integer:
+    Result := 0
 
-procedure TLazEditEmptyHighlighter.GetTokenEx(out TokenStart: PChar; out TokenLength: integer);
-begin
-  TokenStart := PChar(CurrentLineText);
-  TokenLength := Length(CurrentLineText);
-end;
+procedure TLazEditEmptyHighlighter . GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ):
+    TokenStart := PChar ( CurrentLineText )
+    TokenLength := Length ( CurrentLineText )
 
-function TLazEditEmptyHighlighter.GetTokenAttribute: TLazEditTextAttribute;
-begin
-  Result := nil;
-end;
+function TLazEditEmptyHighlighter . GetTokenAttribute : TLazEditTextAttribute:
+    Result := nil
 
 end.
-

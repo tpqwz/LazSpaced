@@ -1,4 +1,4 @@
-unit SpaceBeforeColon;
+unit SpaceBeforeColon
 
 { AFS 6 March 2003
   spaces (or not) before colon
@@ -33,171 +33,115 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TSpaceBeforeColon = class(TSwitchableVisitor)
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TSpaceBeforeColon = class ( TSwitchableVisitor ):
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils,
-  JcfSettings, SettingsTypes, SetSpaces, SourceToken, Tokens, ParseTreeNodeType,
-  FormatFlags, TokenUtils;
+{ local }
+uses JcfStringUtils , JcfSettings , SettingsTypes , SetSpaces , SourceToken , Tokens , ParseTreeNodeType , FormatFlags , TokenUtils
 
-function SpacesBefore(const pt: TSourceToken): integer;
-var
-  lcSpaces: TSetSpaces;
-begin
-  Assert(pt.TokenType = ttColon);
+function SpacesBefore ( const pt : TSourceToken ) : integer:
+    var
+        lcSpaces : TSetSpaces
+    Assert ( pt . TokenType = ttColon )
 
-  lcSpaces := FormattingSettings.Spaces;
-  if pt.PriorSolidTokenType=ttAlias then
-    exit(lcSpaces.SpacesBeforeColonParam);
+    lcSpaces := FormattingSettings . Spaces
+    if pt . PriorSolidTokenType = ttAlias then:
+        exit ( lcSpaces . SpacesBeforeColonParam )
 
-  if pt.HasParentNode(nFormalParams) and InRoundBrackets(pt) then
-  begin
-    { in procedure params }
-    Result := lcSpaces.SpacesBeforeColonParam;
-  end
-  else if pt.HasParentNode(nFunctionHeading) and not
-    (pt.HasParentNode(nFormalParams)) then
-  begin
-    // function result type
-    Result := lcSpaces.SpacesBeforeColonFn;
-  end
-  else if pt.HasParentNode(nVarSection) then
-  begin
-    // variable decl
-    Result := lcSpaces.SpacesBeforeColonVar;
-  end
+    if pt . HasParentNode ( nFormalParams ) and InRoundBrackets ( pt ) then:
+        { in procedure params }
+        Result := lcSpaces . SpacesBeforeColonParam
+    else if pt . HasParentNode ( nFunctionHeading ) and not ( pt . HasParentNode ( nFormalParams ) ) then:
+        // function result type
+        Result := lcSpaces . SpacesBeforeColonFn
+    else if pt . HasParentNode ( nVarSection ) then:
+        // variable decl
+        Result := lcSpaces . SpacesBeforeColonVar
 
-  else if pt.HasParentNode(nConstSection) then
-  begin
-    // variable/const/type decl
-    Result := lcSpaces.SpacesBeforeColonConst;
-  end
+    else if pt . HasParentNode ( nConstSection ) then:
+        // variable/const/type decl
+        Result := lcSpaces . SpacesBeforeColonConst
 
-  else if pt.HasParentNode(nTypeSection) then
-  begin
-    // type decl uses =, but there are colons in the fields of record defs and object types
-    if pt.HasParentNode(ObjectTypes) then
-    begin
-      Result := lcSpaces.SpacesBeforeColonClassVar;
-    end
-    else if pt.HasParentNode(nRecordType) then
-    begin
-      Result := lcSpaces.SpacesBeforeColonRecordField;
-    end
-    else
-    if pt.HasParentNode(nGeneric) then
-    begin
-      Result := lcSpaces.SpacesBeforeColonInGeneric;
-    end
-    else
-    begin
-      Result := 0;
-      Assert(False, 'No context for colon ' + pt.DescribePosition);
-    end;
-  end
-  else if pt.HasParentNode(nLabelDeclSection) then
-  begin
-    Result := lcSpaces.SpacesBeforeColonLabel;
-  end
-  else if InStatements(pt) then
-  begin
-    if IsCaseColon(pt) then
-      Result := lcSpaces.SpacesBeforeColonCaseLabel
-    else if IsLabelColon(pt) then
-      Result := lcSpaces.SpacesBeforeColonLabel
-    else
-      Result := lcSpaces.SpacesBeforeColonLabel;
-  end
-  else if pt.HasParentNode(nAsm) then
-  begin
-    Result := 0; // !!!
-  end
-  else if pt.HasParentNode(nAttribute) then
-  begin
-    // Delphi.Net attribute
-    Result := 0;
-  end
-  else if pt.HasParentNode(nGeneric) then
-  begin
-    Result:=0; //tricky parse tree in generic with const.
-  end
-  else
-  begin
-    Result := 0;
-    // assertion failure brings the house down
-    Assert(False, 'No context for colon ' + pt.DescribePosition);
-  end;
-end;
+    else if pt . HasParentNode ( nTypeSection ) then:
+        // type decl uses =, but there are colons in the fields of record defs and object types
+        if pt . HasParentNode ( ObjectTypes ) then:
+            Result := lcSpaces . SpacesBeforeColonClassVar
+        else if pt . HasParentNode ( nRecordType ) then:
+            Result := lcSpaces . SpacesBeforeColonRecordField
+        else if pt . HasParentNode ( nGeneric ) then:
+            Result := lcSpaces . SpacesBeforeColonInGeneric
+        else:
+            Result := 0
+            Assert ( False , 'No context for colon ' + pt . DescribePosition )
+    else if pt . HasParentNode ( nLabelDeclSection ) then:
+        Result := lcSpaces . SpacesBeforeColonLabel
+    else if InStatements ( pt ) then:
+        if IsCaseColon ( pt ) then:
+            Result := lcSpaces . SpacesBeforeColonCaseLabel
+        else if IsLabelColon ( pt ) then:
+            Result := lcSpaces . SpacesBeforeColonLabel
+        else:
+            Result := lcSpaces . SpacesBeforeColonLabel
+    else if pt . HasParentNode ( nAsm ) then:
+        Result := 0
+        // !!!
+    else if pt . HasParentNode ( nAttribute ) then:
+        // Delphi.Net attribute
+        Result := 0
+    else if pt . HasParentNode ( nGeneric ) then:
+        Result := 0
+        //tricky parse tree in generic with const.
+    else:
+        Result := 0
+        // assertion failure brings the house down
+        Assert ( False , 'No context for colon ' + pt . DescribePosition )
 
+constructor TSpaceBeforeColon . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eAddSpace , eRemoveSpace ]
 
-constructor TSpaceBeforeColon.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eAddSpace, eRemoveSpace];
-end;
+function TSpaceBeforeColon . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken , lcPrev : TSourceToken
+        liSpaces : integer
+    Result := False
+    if pcNode = nil then:
+        exit
 
-function TSpaceBeforeColon.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken, lcPrev: TSourceToken;
-  liSpaces: integer;
-begin
-  Result := False;
-  if pcNode = nil then
-    exit;
+    lcSourceToken := TSourceToken ( pcNode )
 
-  lcSourceToken := TSourceToken(pcNode);
+    if lcSourceToken . TokenType <> ttColon then:
+        exit
 
-  if lcSourceToken.TokenType <> ttColon then
-    exit;
+    lcPrev := lcSourceToken . PriorToken
+    if lcPrev = nil then:
+        exit
 
-  lcPrev := lcSourceToken.PriorToken;
-  if lcPrev = nil then
-    exit;
+    liSpaces := SpacesBefore ( lcSourceToken )
 
-  liSpaces := SpacesBefore(lcSourceToken);
+    if liSpaces > 0 then:
+        { modify the existing previous space, or make a new one? }
+        if ( lcPrev . TokenType = ttWhiteSpace ) then:
+            lcPrev . SourceCode := StrRepeat ( NativeSpace , liSpaces )
+        else:
+            Result := True
+            InsertTokenBefore ( lcSourceToken , NewSpace ( liSpaces ) )
+    else:
+        { remove the space }
+        if ( lcPrev . TokenType = ttWhiteSpace ) then:
+            lcPrev . SourceCode := ''
+        { else we are already right }
 
-  if liSpaces > 0 then
-  begin
-    { modify the existing previous space, or make a new one? }
-    if (lcPrev.TokenType = ttWhiteSpace) then
-    begin
-      lcPrev.SourceCode := StrRepeat(NativeSpace, liSpaces);
-    end
-    else
-    begin
-      Result := True;
-      InsertTokenBefore(lcSourceToken, NewSpace(liSpaces));
-    end;
-  end
-  else
-  begin
-    { remove the space }
-    if (lcPrev.TokenType = ttWhiteSpace) then
-    begin
-      lcPrev.SourceCode := '';
-    end
-    { else we are already right }
-  end;
-
-end;
-
-function TSpaceBeforeColon.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Spaces.FixSpacing
-    and (FormattingSettings.Spaces.SpaceBeforeColon=eAlways);
-end;
+function TSpaceBeforeColon . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Spaces . FixSpacing and ( FormattingSettings . Spaces . SpaceBeforeColon = eAlways )
 
 end.

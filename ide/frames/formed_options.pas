@@ -18,83 +18,67 @@
  *                                                                         *
  ***************************************************************************
 }
-unit formed_options;
+unit formed_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Graphics, Forms, StdCtrls, Dialogs, Spin, ColorBox,
-  // BuildIntf
-  IDEOptionsIntf,
-  // IdeIntf
-  IDEOptEditorIntf,
-  // IdeConfig
-  EnvironmentOpts,
-  // IDE
-  EnvGuiOptions, LazarusIDEStrConsts;
+// LCL
+// BuildIntf
+// IdeIntf
+// IdeConfig
+// IDE
+uses Classes , SysUtils , Graphics , Forms , StdCtrls , Dialogs , Spin , ColorBox , IDEOptionsIntf , IDEOptEditorIntf , EnvironmentOpts , EnvGuiOptions , LazarusIDEStrConsts
 
 type
-  TDesignerColor = (
-    dcGrid,
-    dcBorderSpacing,
-    dcGridLinesLeftTop,
-    dcGridLinesRightBottom,
-    dcGrabber,
-    dcMarker,
-    dcRuberbandSelection,
-    dcRuberbandCreation,
-    dcNonFormBackgroundColor
-  );
+    TDesignerColor = ( dcGrid , dcBorderSpacing , dcGridLinesLeftTop , dcGridLinesRightBottom , dcGrabber , dcMarker , dcRuberbandSelection , dcRuberbandCreation , dcNonFormBackgroundColor )
 
-  { TFormEditorOptionsFrame }
+    { TFormEditorOptionsFrame }
 
-  TFormEditorOptionsFrame = class(TAbstractIDEOptionsEditor)
-    FormTitleBarChangesObjectInspectorCheckBox: TCheckBox;
-    ForceDPIScalingInDesignTimeCheckBox: TCheckBox;
-    SwitchToFavoritesOITabCheckBox:TCheckBox;
-    CheckPackagesOnFormCreateCheckBox: TCheckBox;
-    OpenDesignerOnOpenUnitCheckBox: TCheckBox;
-    ColorBox: TColorBox;
-    ColorsListBox: TColorListBox;
-    CreateCompFocusNameCheckBox: TCheckBox;
-    FormEditMiscGroupBox: TGroupBox;
-    GridGroupBox: TGroupBox;
-    GridSizeXSpinEdit: TSpinEdit;
-    GridSizeXLabel: TLabel;
-    GridSizeYSpinEdit: TSpinEdit;
-    GridSizeYLabel: TLabel;
-    GuideLinesGroupBox: TGroupBox;
-    DesignerColorsGroupBox: TGroupBox;
-    RightClickSelectsCheckBox: TCheckBox;
-    RubberbandSelectsGrandChildsCheckBox: TCheckBox;
-    ShowBorderSpaceCheckBox: TCheckBox;
-    ShowComponentCaptionsCheckBox: TCheckBox;
-    ShowNonVisualComponentsCheckBox: TCheckBox;
-    ShowEditorHintsCheckBox: TCheckBox;
-    ShowGridCheckBox: TCheckBox;
-    ShowGuideLinesCheckBox: TCheckBox;
-    SnapToGridCheckBox: TCheckBox;
-    SnapToGuideLinesCheckBox: TCheckBox;
-    procedure ColorBoxChange(Sender: TObject);
-    procedure ColorsListBoxGetColors(Sender: TCustomColorListBox; Items: TStrings);
-    procedure ColorsListBoxSelectionChange(Sender: TObject; User: boolean);
-    procedure ShowNonVisualComponentsCheckBoxChange(Sender: TObject);
-    procedure CreateCompFocusNameCheckBoxChange(Sender: TObject);
-    procedure FrameResize(Sender: TObject);
-  private
-    FLoaded: Boolean;
-    procedure ChangeColor(AIndex: Integer; NewColor: TColor);
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TFormEditorOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        FormTitleBarChangesObjectInspectorCheckBox : TCheckBox
+        ForceDPIScalingInDesignTimeCheckBox : TCheckBox
+        SwitchToFavoritesOITabCheckBox : TCheckBox
+        CheckPackagesOnFormCreateCheckBox : TCheckBox
+        OpenDesignerOnOpenUnitCheckBox : TCheckBox
+        ColorBox : TColorBox
+        ColorsListBox : TColorListBox
+        CreateCompFocusNameCheckBox : TCheckBox
+        FormEditMiscGroupBox : TGroupBox
+        GridGroupBox : TGroupBox
+        GridSizeXSpinEdit : TSpinEdit
+        GridSizeXLabel : TLabel
+        GridSizeYSpinEdit : TSpinEdit
+        GridSizeYLabel : TLabel
+        GuideLinesGroupBox : TGroupBox
+        DesignerColorsGroupBox : TGroupBox
+        RightClickSelectsCheckBox : TCheckBox
+        RubberbandSelectsGrandChildsCheckBox : TCheckBox
+        ShowBorderSpaceCheckBox : TCheckBox
+        ShowComponentCaptionsCheckBox : TCheckBox
+        ShowNonVisualComponentsCheckBox : TCheckBox
+        ShowEditorHintsCheckBox : TCheckBox
+        ShowGridCheckBox : TCheckBox
+        ShowGuideLinesCheckBox : TCheckBox
+        SnapToGridCheckBox : TCheckBox
+        SnapToGuideLinesCheckBox : TCheckBox
+        procedure ColorBoxChange ( Sender : TObject )
+        procedure ColorsListBoxGetColors ( Sender : TCustomColorListBox ; Items : TStrings )
+        procedure ColorsListBoxSelectionChange ( Sender : TObject ; User : boolean )
+        procedure ShowNonVisualComponentsCheckBoxChange ( Sender : TObject )
+        procedure CreateCompFocusNameCheckBoxChange ( Sender : TObject )
+        procedure FrameResize ( Sender : TObject )
+        private
+        FLoaded : Boolean
+        procedure ChangeColor ( AIndex : Integer ; NewColor : TColor )
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -102,215 +86,179 @@ implementation
 
 { TFormEditorOptionsFrame }
 
-function TFormEditorOptionsFrame.GetTitle: String;
-begin
-  Result := dlgFrmEditor;
-end;
+function TFormEditorOptionsFrame . GetTitle : String:
+    Result := dlgFrmEditor
 
-procedure TFormEditorOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-  procedure SetupGridGroupBox;
-  begin
-    ShowGridCheckBox.Caption:=dlgQShowGrid;
-    ShowGridCheckBox.Hint:=dlgGridConsistsOfSmallDots;
-    ShowBorderSpaceCheckBox.Caption:=dlgQShowBorderSpacing;
-    ShowBorderSpaceCheckBox.Hint:=dlgBorderSpaceCanBeSetInAnchorEditor;
-    SnapToGridCheckBox.Caption:=dlgQSnapToGrid;
-    SnapToGridCheckBox.Hint:=dlgDistanceBetweenGridPointsIsSmallestStep;
-    GridSizeXSpinEdit.Hint:=dlgGridXHint;
-    GridSizeXLabel.Caption:=dlgGridX;
-    GridSizeYSpinEdit.Hint:=dlgGridYHint;
-    GridSizeYLabel.Caption:=dlgGridY;
-  end;
+procedure TFormEditorOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    procedure SetupGridGroupBox:
+        ShowGridCheckBox . Caption := dlgQShowGrid
+        ShowGridCheckBox . Hint := dlgGridConsistsOfSmallDots
+        ShowBorderSpaceCheckBox . Caption := dlgQShowBorderSpacing
+        ShowBorderSpaceCheckBox . Hint := dlgBorderSpaceCanBeSetInAnchorEditor
+        SnapToGridCheckBox . Caption := dlgQSnapToGrid
+        SnapToGridCheckBox . Hint := dlgDistanceBetweenGridPointsIsSmallestStep
+        GridSizeXSpinEdit . Hint := dlgGridXHint
+        GridSizeXLabel . Caption := dlgGridX
+        GridSizeYSpinEdit . Hint := dlgGridYHint
+        GridSizeYLabel . Caption := dlgGridY
 
-  procedure SetupGuideLinesGroupBox;
-  begin
-    ShowGuideLinesCheckBox.Caption:=dlgGuideLines;
-    ShowGuideLinesCheckBox.Hint:=dlgGuideLinesHint;
-    SnapToGuideLinesCheckBox.Caption:=dlgSnapGuideLines;
-    SnapToGuideLinesCheckBox.Hint:=dlgSnapGuideLinesHint;
-  end;
+    procedure SetupGuideLinesGroupBox:
+        ShowGuideLinesCheckBox . Caption := dlgGuideLines
+        ShowGuideLinesCheckBox . Hint := dlgGuideLinesHint
+        SnapToGuideLinesCheckBox . Caption := dlgSnapGuideLines
+        SnapToGuideLinesCheckBox . Hint := dlgSnapGuideLinesHint
 
-  procedure SetupMiscGroupBox;
-  begin
-    RubberbandSelectsGrandChildsCheckBox.Caption:=dlgRubberbandSelectsGrandChildren;
-    RubberbandSelectsGrandChildsCheckBox.Hint:=dlgSelectAllChildControls;
-    ShowNonVisualComponentsCheckBox.Caption:=lisDsgShowNonVisualComponents;
-    ShowNonVisualComponentsCheckBox.Hint:=lisDsgToggleShowingNonVisualComponents;
-    ShowComponentCaptionsCheckBox.Caption:=dlgShowCaptionsOfNonVisuals;
-    ShowComponentCaptionsCheckBox.Hint:=dlgDrawComponentsNameBelowIt;
-    ShowEditorHintsCheckBox.Caption:=dlgShowDesignerHints;
-    ShowEditorHintsCheckBox.Hint:=dlgShowDesignerHintsHint;
-    OpenDesignerOnOpenUnitCheckBox.Caption:=lisOpenDesignerOnOpenUnit;
-    OpenDesignerOnOpenUnitCheckBox.Hint:=lisOpenDesignerOnOpenUnitHint;
-    RightClickSelectsCheckBox.Caption:=dlgRightClickSelects;
-    RightClickSelectsCheckBox.Hint:=dlgComponentUnderMouseCursorIsFirstSelected;
-    CreateCompFocusNameCheckBox.Caption:=lisAskNameOnCreate;
-    CreateCompFocusNameCheckBox.Hint:=lisAskForComponentNameAfterPuttingItOnForm;
-    SwitchToFavoritesOITabCheckBox.Caption:=lisOFESwitchToObjectInspectorFavoritesTab;
-    SwitchToFavoritesOITabCheckBox.Hint:=lisSwitchToFavoritesTabAfterAsking;
-    CheckPackagesOnFormCreateCheckBox.Caption:=dlgCheckPackagesOnFormCreate;
-    CheckPackagesOnFormCreateCheckBox.Hint:=dlgCheckPackagesOnFormCreateHint;
-    FormTitleBarChangesObjectInspectorCheckBox.Caption:=dlgFormTitleBarChangesObjectInspector;
-    FormTitleBarChangesObjectInspectorCheckBox.Hint:=dlgFormTitleBarChangesObjectInspectorHint;
-    ForceDPIScalingInDesignTimeCheckBox.Caption:=dlgForceDPIScalingInDesignTime;
-    ForceDPIScalingInDesignTimeCheckBox.Hint:=dlgForceDPIScalingInDesignTimeHint;
-  end;
-begin
-  GridGroupBox.Caption := dlgEnvGrid;
-  GuideLinesGroupBox.Caption := dlgEnvLGuideLines;
-  FormEditMiscGroupBox.Caption := dlgEnvMisc;
-  DesignerColorsGroupBox.Caption := dlgColors;
-  SetupGridGroupBox;
-  SetupGuideLinesGroupBox;
-  SetupMiscGroupBox;
-  FLoaded := False;
-end;
+    procedure SetupMiscGroupBox:
+        RubberbandSelectsGrandChildsCheckBox . Caption := dlgRubberbandSelectsGrandChildren
+        RubberbandSelectsGrandChildsCheckBox . Hint := dlgSelectAllChildControls
+        ShowNonVisualComponentsCheckBox . Caption := lisDsgShowNonVisualComponents
+        ShowNonVisualComponentsCheckBox . Hint := lisDsgToggleShowingNonVisualComponents
+        ShowComponentCaptionsCheckBox . Caption := dlgShowCaptionsOfNonVisuals
+        ShowComponentCaptionsCheckBox . Hint := dlgDrawComponentsNameBelowIt
+        ShowEditorHintsCheckBox . Caption := dlgShowDesignerHints
+        ShowEditorHintsCheckBox . Hint := dlgShowDesignerHintsHint
+        OpenDesignerOnOpenUnitCheckBox . Caption := lisOpenDesignerOnOpenUnit
+        OpenDesignerOnOpenUnitCheckBox . Hint := lisOpenDesignerOnOpenUnitHint
+        RightClickSelectsCheckBox . Caption := dlgRightClickSelects
+        RightClickSelectsCheckBox . Hint := dlgComponentUnderMouseCursorIsFirstSelected
+        CreateCompFocusNameCheckBox . Caption := lisAskNameOnCreate
+        CreateCompFocusNameCheckBox . Hint := lisAskForComponentNameAfterPuttingItOnForm
+        SwitchToFavoritesOITabCheckBox . Caption := lisOFESwitchToObjectInspectorFavoritesTab
+        SwitchToFavoritesOITabCheckBox . Hint := lisSwitchToFavoritesTabAfterAsking
+        CheckPackagesOnFormCreateCheckBox . Caption := dlgCheckPackagesOnFormCreate
+        CheckPackagesOnFormCreateCheckBox . Hint := dlgCheckPackagesOnFormCreateHint
+        FormTitleBarChangesObjectInspectorCheckBox . Caption := dlgFormTitleBarChangesObjectInspector
+        FormTitleBarChangesObjectInspectorCheckBox . Hint := dlgFormTitleBarChangesObjectInspectorHint
+        ForceDPIScalingInDesignTimeCheckBox . Caption := dlgForceDPIScalingInDesignTime
+        ForceDPIScalingInDesignTimeCheckBox . Hint := dlgForceDPIScalingInDesignTimeHint
+    GridGroupBox . Caption := dlgEnvGrid
+    GuideLinesGroupBox . Caption := dlgEnvLGuideLines
+    FormEditMiscGroupBox . Caption := dlgEnvMisc
+    DesignerColorsGroupBox . Caption := dlgColors
+    SetupGridGroupBox
+    SetupGuideLinesGroupBox
+    SetupMiscGroupBox
+    FLoaded := False
 
-procedure TFormEditorOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-var
-  EnvOpt: TEnvironmentOptions;
-  EnvGui: TIDESubOptions;
-begin
-  EnvOpt := AOptions as TEnvironmentOptions;
-  EnvGui := EnvOpt.GetSubConfigObj(TEnvGuiOptions);
-  //Assert(Assigned(EnvGui), 'TFormEditorOptionsFrame.ReadSettings: EnvGui=Nil');
-  with EnvGui as TEnvGuiOptions do
-  begin
-    // read colors
-    ColorsListBox.Items.Objects[Ord(dcGrid)] := TObject(PtrInt(GridColor));
-    ColorsListBox.Items.Objects[Ord(dcBorderSpacing)] := TObject(PtrInt(BorderSpacingColor));
-    ColorsListBox.Items.Objects[Ord(dcGridLinesLeftTop)] := TObject(PtrInt(GuideLineColorLeftTop));
-    ColorsListBox.Items.Objects[Ord(dcGridLinesRightBottom)] := TObject(PtrInt(GuideLineColorRightBottom));
-    ColorsListBox.Items.Objects[Ord(dcGrabber)] := TObject(PtrInt(GrabberColor));
-    ColorsListBox.Items.Objects[Ord(dcMarker)] := TObject(PtrInt(MarkerColor));
-    ColorsListBox.Items.Objects[Ord(dcNonFormBackgroundColor)] := TObject(PtrInt(NonFormBackgroundColor));
-    ColorsListBox.Items.Objects[Ord(dcRuberbandSelection)] := TObject(PtrInt(RubberbandSelectionColor));
-    ColorsListBox.Items.Objects[Ord(dcRuberbandCreation)] := TObject(PtrInt(RubberbandCreationColor));
+procedure TFormEditorOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        EnvOpt : TEnvironmentOptions
+        EnvGui : TIDESubOptions
+    EnvOpt := AOptions as TEnvironmentOptions
+    EnvGui := EnvOpt . GetSubConfigObj ( TEnvGuiOptions )
+    //Assert(Assigned(EnvGui), 'TFormEditorOptionsFrame.ReadSettings: EnvGui=Nil');
+    with EnvGui as TEnvGuiOptions do:
+        // read colors
+        ColorsListBox . Items . Objects [ Ord ( dcGrid ) ] := TObject ( PtrInt ( GridColor ) )
+        ColorsListBox . Items . Objects [ Ord ( dcBorderSpacing ) ] := TObject ( PtrInt ( BorderSpacingColor ) )
+        ColorsListBox . Items . Objects [ Ord ( dcGridLinesLeftTop ) ] := TObject ( PtrInt ( GuideLineColorLeftTop ) )
+        ColorsListBox . Items . Objects [ Ord ( dcGridLinesRightBottom ) ] := TObject ( PtrInt ( GuideLineColorRightBottom ) )
+        ColorsListBox . Items . Objects [ Ord ( dcGrabber ) ] := TObject ( PtrInt ( GrabberColor ) )
+        ColorsListBox . Items . Objects [ Ord ( dcMarker ) ] := TObject ( PtrInt ( MarkerColor ) )
+        ColorsListBox . Items . Objects [ Ord ( dcNonFormBackgroundColor ) ] := TObject ( PtrInt ( NonFormBackgroundColor ) )
+        ColorsListBox . Items . Objects [ Ord ( dcRuberbandSelection ) ] := TObject ( PtrInt ( RubberbandSelectionColor ) )
+        ColorsListBox . Items . Objects [ Ord ( dcRuberbandCreation ) ] := TObject ( PtrInt ( RubberbandCreationColor ) )
 
-    ShowBorderSpaceCheckBox.Checked := ShowBorderSpacing;
-    ShowGridCheckBox.Checked := ShowGrid;
-    SnapToGridCheckBox.Checked := SnapToGrid;
-    GridSizeXSpinEdit.Value := GridSizeX;
-    GridSizeYSpinEdit.Value := GridSizeY;
-    ShowGuideLinesCheckBox.Checked := ShowGuideLines;
-    SnapToGuideLinesCheckBox.Checked := SnapToGuideLines;
-    ShowNonVisualComponentsCheckBox.Checked := ShowNonVisualComponents;
-    ShowComponentCaptionsCheckBox.Checked := ShowComponentCaptions;
-    ShowComponentCaptionsCheckBox.Enabled := ShowNonVisualComponentsCheckBox.Checked;
-    ShowEditorHintsCheckBox.Checked := ShowEditorHints;
-    OpenDesignerOnOpenUnitCheckBox.Checked := AutoCreateFormsOnOpen;
-    CheckPackagesOnFormCreateCheckBox.Checked := CheckPackagesOnFormCreate;
-    RightClickSelectsCheckBox.Checked := RightClickSelects;
-    RubberbandSelectsGrandChildsCheckBox.Checked := RubberbandSelectsGrandChilds;
-    CreateCompFocusNameCheckBox.Checked := CreateComponentFocusNameProperty;
-    SwitchToFavoritesOITabCheckBox.Checked := SwitchToFavoritesOITab;
-    SwitchToFavoritesOITabCheckBox.Enabled := CreateCompFocusNameCheckBox.Checked;
-    FormTitleBarChangesObjectInspectorCheckBox.Checked := FormTitleBarChangesObjectInspector;
-    ForceDPIScalingInDesignTimeCheckBox.Checked := ForceDPIScalingInDesignTime;
-  end;
-  FLoaded := True;
-end;
+        ShowBorderSpaceCheckBox . Checked := ShowBorderSpacing
+        ShowGridCheckBox . Checked := ShowGrid
+        SnapToGridCheckBox . Checked := SnapToGrid
+        GridSizeXSpinEdit . Value := GridSizeX
+        GridSizeYSpinEdit . Value := GridSizeY
+        ShowGuideLinesCheckBox . Checked := ShowGuideLines
+        SnapToGuideLinesCheckBox . Checked := SnapToGuideLines
+        ShowNonVisualComponentsCheckBox . Checked := ShowNonVisualComponents
+        ShowComponentCaptionsCheckBox . Checked := ShowComponentCaptions
+        ShowComponentCaptionsCheckBox . Enabled := ShowNonVisualComponentsCheckBox . Checked
+        ShowEditorHintsCheckBox . Checked := ShowEditorHints
+        OpenDesignerOnOpenUnitCheckBox . Checked := AutoCreateFormsOnOpen
+        CheckPackagesOnFormCreateCheckBox . Checked := CheckPackagesOnFormCreate
+        RightClickSelectsCheckBox . Checked := RightClickSelects
+        RubberbandSelectsGrandChildsCheckBox . Checked := RubberbandSelectsGrandChilds
+        CreateCompFocusNameCheckBox . Checked := CreateComponentFocusNameProperty
+        SwitchToFavoritesOITabCheckBox . Checked := SwitchToFavoritesOITab
+        SwitchToFavoritesOITabCheckBox . Enabled := CreateCompFocusNameCheckBox . Checked
+        FormTitleBarChangesObjectInspectorCheckBox . Checked := FormTitleBarChangesObjectInspector
+        ForceDPIScalingInDesignTimeCheckBox . Checked := ForceDPIScalingInDesignTime
+    FLoaded := True
 
-procedure TFormEditorOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-var
-  EnvOpt: TEnvironmentOptions;
-  EnvGui: TIDESubOptions;
-begin
-  EnvOpt := AOptions as TEnvironmentOptions;
-  EnvGui := EnvOpt.GetSubConfigObj(TEnvGuiOptions);
-  with EnvGui as TEnvGuiOptions do
-  begin
-    // write colors
-    GridColor := ColorsListBox.Colors[Ord(dcGrid)];
-    BorderSpacingColor := ColorsListBox.Colors[Ord(dcBorderSpacing)];
-    GuideLineColorLeftTop := ColorsListBox.Colors[Ord(dcGridLinesLeftTop)];
-    GuideLineColorRightBottom := ColorsListBox.Colors[Ord(dcGridLinesRightBottom)];
-    GrabberColor := ColorsListBox.Colors[Ord(dcGrabber)];
-    MarkerColor := ColorsListBox.Colors[Ord(dcMarker)];
-    NonFormBackgroundColor := ColorsListBox.Colors[Ord(dcNonFormBackgroundColor)];
-    RubberbandSelectionColor := ColorsListBox.Colors[Ord(dcRuberbandSelection)];
-    RubberbandCreationColor := ColorsListBox.Colors[Ord(dcRuberbandCreation)];
+procedure TFormEditorOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        EnvOpt : TEnvironmentOptions
+        EnvGui : TIDESubOptions
+    EnvOpt := AOptions as TEnvironmentOptions
+    EnvGui := EnvOpt . GetSubConfigObj ( TEnvGuiOptions )
+    with EnvGui as TEnvGuiOptions do:
+        // write colors
+        GridColor := ColorsListBox . Colors [ Ord ( dcGrid ) ]
+        BorderSpacingColor := ColorsListBox . Colors [ Ord ( dcBorderSpacing ) ]
+        GuideLineColorLeftTop := ColorsListBox . Colors [ Ord ( dcGridLinesLeftTop ) ]
+        GuideLineColorRightBottom := ColorsListBox . Colors [ Ord ( dcGridLinesRightBottom ) ]
+        GrabberColor := ColorsListBox . Colors [ Ord ( dcGrabber ) ]
+        MarkerColor := ColorsListBox . Colors [ Ord ( dcMarker ) ]
+        NonFormBackgroundColor := ColorsListBox . Colors [ Ord ( dcNonFormBackgroundColor ) ]
+        RubberbandSelectionColor := ColorsListBox . Colors [ Ord ( dcRuberbandSelection ) ]
+        RubberbandCreationColor := ColorsListBox . Colors [ Ord ( dcRuberbandCreation ) ]
 
-    ShowBorderSpacing := ShowBorderSpaceCheckBox.Checked;
-    ShowGrid := ShowGridCheckBox.Checked;
-    SnapToGrid := SnapToGridCheckBox.Checked;
-    GridSizeX := GridSizeXSpinEdit.Value;
-    GridSizeY := GridSizeYSpinEdit.Value;
-    ShowGuideLines := ShowGuideLinesCheckBox.Checked;
-    SnapToGuideLines := SnapToGuideLinesCheckBox.Checked;
-    ShowNonVisualComponents := ShowNonVisualComponentsCheckBox.Checked;
-    ShowComponentCaptions := ShowComponentCaptionsCheckBox.Checked;
-    ShowEditorHints := ShowEditorHintsCheckBox.Checked;
-    AutoCreateFormsOnOpen := OpenDesignerOnOpenUnitCheckBox.Checked;
-    CheckPackagesOnFormCreate := CheckPackagesOnFormCreateCheckBox.Checked;
-    RightClickSelects := RightClickSelectsCheckBox.Checked;
-    RubberbandSelectsGrandChilds := RubberbandSelectsGrandChildsCheckBox.Checked;
-    CreateComponentFocusNameProperty := CreateCompFocusNameCheckBox.Checked;
-    SwitchToFavoritesOITab := SwitchToFavoritesOITabCheckBox.Checked;
-    FormTitleBarChangesObjectInspector := FormTitleBarChangesObjectInspectorCheckBox.Checked;
-    ForceDPIScalingInDesignTime := ForceDPIScalingInDesignTimeCheckBox.Checked;
-  end;
-end;
+        ShowBorderSpacing := ShowBorderSpaceCheckBox . Checked
+        ShowGrid := ShowGridCheckBox . Checked
+        SnapToGrid := SnapToGridCheckBox . Checked
+        GridSizeX := GridSizeXSpinEdit . Value
+        GridSizeY := GridSizeYSpinEdit . Value
+        ShowGuideLines := ShowGuideLinesCheckBox . Checked
+        SnapToGuideLines := SnapToGuideLinesCheckBox . Checked
+        ShowNonVisualComponents := ShowNonVisualComponentsCheckBox . Checked
+        ShowComponentCaptions := ShowComponentCaptionsCheckBox . Checked
+        ShowEditorHints := ShowEditorHintsCheckBox . Checked
+        AutoCreateFormsOnOpen := OpenDesignerOnOpenUnitCheckBox . Checked
+        CheckPackagesOnFormCreate := CheckPackagesOnFormCreateCheckBox . Checked
+        RightClickSelects := RightClickSelectsCheckBox . Checked
+        RubberbandSelectsGrandChilds := RubberbandSelectsGrandChildsCheckBox . Checked
+        CreateComponentFocusNameProperty := CreateCompFocusNameCheckBox . Checked
+        SwitchToFavoritesOITab := SwitchToFavoritesOITabCheckBox . Checked
+        FormTitleBarChangesObjectInspector := FormTitleBarChangesObjectInspectorCheckBox . Checked
+        ForceDPIScalingInDesignTime := ForceDPIScalingInDesignTimeCheckBox . Checked
 
-procedure TFormEditorOptionsFrame.FrameResize(Sender: TObject);
-var
-  w: Integer;
-begin
-  w := ((ClientWidth - 3 * 5) * 5) div 10;
-  GridGroupBox.Width := w;
-  FormEditMiscGroupBox.Width := GridGroupBox.Width;
-end;
+procedure TFormEditorOptionsFrame . FrameResize ( Sender : TObject ):
+    var
+        w : Integer
+    w := ( ( ClientWidth - 3 * 5 ) * 5 ) div 10
+    GridGroupBox . Width := w
+    FormEditMiscGroupBox . Width := GridGroupBox . Width
 
-procedure TFormEditorOptionsFrame.ChangeColor(AIndex: Integer; NewColor: TColor);
-begin
-  ColorsListBox.Items.Objects[AIndex] := TObject(PtrInt(NewColor));
-end;
+procedure TFormEditorOptionsFrame . ChangeColor ( AIndex : Integer ; NewColor : TColor ):
+    ColorsListBox . Items . Objects [ AIndex ] := TObject ( PtrInt ( NewColor ) )
 
-procedure TFormEditorOptionsFrame.ColorsListBoxGetColors(
-  Sender: TCustomColorListBox; Items: TStrings);
-begin
-  Items.Add(dlgGridColor);
-  Items.Add(dlgBorderSpacingColor);
-  Items.Add(dlgLeftTopClr);
-  Items.Add(dlgRightBottomClr);
-  Items.Add(dlgGrabberColor);
-  Items.Add(dlgMarkerColor);
-  Items.Add(dlgRuberbandSelectionColor);
-  Items.Add(dlgRuberbandCreationColor);
-  Items.Add(dlgNonFormBackgroundColor);
-end;
+procedure TFormEditorOptionsFrame . ColorsListBoxGetColors ( Sender : TCustomColorListBox ; Items : TStrings ):
+    Items . Add ( dlgGridColor )
+    Items . Add ( dlgBorderSpacingColor )
+    Items . Add ( dlgLeftTopClr )
+    Items . Add ( dlgRightBottomClr )
+    Items . Add ( dlgGrabberColor )
+    Items . Add ( dlgMarkerColor )
+    Items . Add ( dlgRuberbandSelectionColor )
+    Items . Add ( dlgRuberbandCreationColor )
+    Items . Add ( dlgNonFormBackgroundColor )
 
-procedure TFormEditorOptionsFrame.ColorBoxChange(Sender: TObject);
-begin
-  if not FLoaded or (ColorsListBox.ItemIndex < 0) then
-    Exit;
-  ChangeColor(ColorsListBox.ItemIndex, ColorBox.Selected);
-  ColorsListBox.Invalidate;
-end;
+procedure TFormEditorOptionsFrame . ColorBoxChange ( Sender : TObject ):
+    if not FLoaded or ( ColorsListBox . ItemIndex < 0 ) then:
+        Exit
+    ChangeColor ( ColorsListBox . ItemIndex , ColorBox . Selected )
+    ColorsListBox . Invalidate
 
-procedure TFormEditorOptionsFrame.ColorsListBoxSelectionChange(Sender: TObject; User: boolean);
-begin
-  if not (FLoaded and User) then
-    Exit;
-  ColorBox.Selected := ColorsListBox.Selected;
-end;
+procedure TFormEditorOptionsFrame . ColorsListBoxSelectionChange ( Sender : TObject ; User : boolean ):
+    if not ( FLoaded and User ) then:
+        Exit
+    ColorBox . Selected := ColorsListBox . Selected
 
-procedure TFormEditorOptionsFrame.ShowNonVisualComponentsCheckBoxChange(Sender: TObject);
-begin
-  ShowComponentCaptionsCheckBox.Enabled := ShowNonVisualComponentsCheckBox.Checked;
-end;
+procedure TFormEditorOptionsFrame . ShowNonVisualComponentsCheckBoxChange ( Sender : TObject ):
+    ShowComponentCaptionsCheckBox . Enabled := ShowNonVisualComponentsCheckBox . Checked
 
-procedure TFormEditorOptionsFrame.CreateCompFocusNameCheckBoxChange(Sender: TObject);
-begin
-  SwitchToFavoritesOITabCheckBox.Enabled := CreateCompFocusNameCheckBox.Checked;
-end;
+procedure TFormEditorOptionsFrame . CreateCompFocusNameCheckBoxChange ( Sender : TObject ):
+    SwitchToFavoritesOITabCheckBox . Enabled := CreateCompFocusNameCheckBox . Checked
 
-class function TFormEditorOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TEnvironmentOptions;
-end;
+class function TFormEditorOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TEnvironmentOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupEnvironment, TFormEditorOptionsFrame, EnvOptionsFormEd);
+RegisterIDEOptionsEditor ( GroupEnvironment , TFormEditorOptionsFrame , EnvOptionsFormEd )
 end.
-

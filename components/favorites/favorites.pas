@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit favorites;
+unit favorites
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  favorites_impl, favoritesstr, LazarusPackageIntf;
+uses favorites_impl , favoritesstr , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('favorites_impl', @favorites_impl.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'favorites_impl' , @ favorites_impl . Register )
 
 initialization
-  RegisterPackage('favorites', @Register);
+RegisterPackage ( 'favorites' , @ Register )
 end.

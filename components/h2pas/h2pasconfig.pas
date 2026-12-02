@@ -17,68 +17,63 @@
 
   Abstract: Options
 }
-unit H2PasConfig;
+unit H2PasConfig
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LazConfigStorage;
-  
+uses Classes , SysUtils , LazConfigStorage
+
 type
-  TH2PasProject = class;
+    TH2PasProject = class
 
-  TH2PasFile = class(TPersistent)
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear;
-    procedure Assign(Source: TPersistent); override;
-    procedure Load(Config: TConfigStorage);
-    procedure Save(Config: TConfigStorage);
-  public
-    property Project: TH2PasProject;
-    property Filename: string;
-    property Enabled: boolean read FEnabled write FEnabled;
-    property Modified: boolean;
-  end;
+    TH2PasFile = class ( TPersistent ):
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Clear
+        procedure Assign ( Source : TPersistent ); override;
+        procedure Load ( Config : TConfigStorage )
+        procedure Save ( Config : TConfigStorage )
+        public
+        property Project : TH2PasProject
+        property Filename : string
+        property Enabled : boolean read FEnabled write FEnabled
+        property Modified : boolean
 
-  TH2PasProject = class(TPersistent)
-  private
-    FCHeaderFiles: TFPList;// list of TH2PasFile
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear;
-    procedure Assign(Source: TPersistent); override;
-    procedure Load(Config: TConfigStorage);
-    procedure Save(Config: TConfigStorage);
-  public
-    property CHeaderFileCount: integer read GetCHeaderFileCount;
-    property CHeaderFiles[Index: integer]: TH2PasFile read GetCHeaderFiles;
-    property Modified: boolean;
-  end;
-  
-  TH2PasOptions = class(TPersistent)
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear;
-    procedure Assign(Source: TPersistent); override;
-    procedure Load(Config: TConfigStorage);
-    procedure Save(Config: TConfigStorage);
-  public
-    property ProjectHistory: TStrings;
-    property CurrentProjectFilename: string read FCurrentProjectFilename
-                                            write FCurrentProjectFilename;
-    property WindowSize: TPoint;
-    property AutoOpenLastProject: boolean read FAutoOpenLastProject
-                                          write FAutoOpenLastProject;
-    property Modified: boolean read FModified write FModified;
-  end;
+    TH2PasProject = class ( TPersistent ):
+        private
+        FCHeaderFiles : TFPList
+        // list of TH2PasFile
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Clear
+        procedure Assign ( Source : TPersistent ); override;
+        procedure Load ( Config : TConfigStorage )
+        procedure Save ( Config : TConfigStorage )
+        public
+        property CHeaderFileCount : integer read GetCHeaderFileCount
+        property CHeaderFiles [ Index : integer ] : TH2PasFile read GetCHeaderFiles
+        property Modified : boolean
+
+    TH2PasOptions = class ( TPersistent ):
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Clear
+        procedure Assign ( Source : TPersistent ); override;
+        procedure Load ( Config : TConfigStorage )
+        procedure Save ( Config : TConfigStorage )
+        public
+        property ProjectHistory : TStrings
+        property CurrentProjectFilename : string read FCurrentProjectFilename write FCurrentProjectFilename
+        property WindowSize : TPoint
+        property AutoOpenLastProject : boolean read FAutoOpenLastProject write FAutoOpenLastProject
+        property Modified : boolean read FModified write FModified
 
 implementation
 
 end.
-

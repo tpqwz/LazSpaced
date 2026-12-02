@@ -18,19 +18,16 @@
  *                                                                         *
  ***************************************************************************
 }
-program addrbook;
+program addrbook:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, frmmain, Forms, dbflaz;
+    uses Interfaces , frmmain , Forms , dbflaz
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Scaled:=True;
-  Application.Initialize;
-  Application.CreateForm(TMainForm, MainForm);
-  Application.Run;
-end.
-
+    Application . Scaled := True
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . Run

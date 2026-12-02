@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit DesignBaseClassDemoPkg;
+unit DesignBaseClassDemoPkg
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  CustomComponentClass, LazarusPackageIntf;
+uses CustomComponentClass , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('CustomComponentClass', @CustomComponentClass.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'CustomComponentClass' , @ CustomComponentClass . Register )
 
 initialization
-  RegisterPackage('DesignBaseClassDemoPkg', @Register);
+RegisterPackage ( 'DesignBaseClassDemoPkg' , @ Register )
 end.

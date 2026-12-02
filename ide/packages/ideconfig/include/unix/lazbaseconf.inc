@@ -24,117 +24,77 @@
 }
 
 const
-  DefaultFPCSrcDirs: array[1..16] of string = (
     // search first for sources with right version
-    '/usr/share/fpcsrc/$(FPCVer)',
-    '/usr/local/share/fpcsrc/$(FPCVer)',
     // then search for global paths
-    '/usr/share/fpcsrc',
-    '/usr/local/share/fpcsrc',
-    '/usr/fpcsrc',
-    '/usr/share/fpc/src',
-    '/usr/fpc/src',
-    '/usr/local/fpc/src',
-    '/usr/local/share/fpc/src',
-    '/usr/local/src/fpc',
-    '/usr/lib/fpc/src',
-    '/usr/local/lib/fpc/src',
-    '/vol/fpc/src',
-    '/vol/lib/fpc/src',
     // These paths are created by the fpc rpm creation script and do not
     // contain all sources. So, they are searched last.
-    '/usr/src/fpc',
-    '/vol/src/fpc'
-    );
+    DefaultFPCSrcDirs : array [ 1 .. 16 ] of string = ( '/usr/share/fpcsrc/$(FPCVer)' , '/usr/local/share/fpcsrc/$(FPCVer)' , '/usr/share/fpcsrc' , '/usr/local/share/fpcsrc' , '/usr/fpcsrc' , '/usr/share/fpc/src' , '/usr/fpc/src' , '/usr/local/fpc/src' , '/usr/local/share/fpc/src' , '/usr/local/src/fpc' , '/usr/lib/fpc/src' , '/usr/local/lib/fpc/src' , '/vol/fpc/src' , '/vol/lib/fpc/src' , '/usr/src/fpc' , '/vol/src/fpc' )
 
-  DefaultLazarusSrcDirs: array[1..8] of string = (
-    '/usr/share/lazarus',
-    '/usr/local/share/lazarus',
-    '/usr/local/lib/lazarus',
-    '/usr/local/lazarus',
-    '/usr/lib/lazarus',
-    '/usr/lib/lazarus/'+LazarusVersionStr,
-    '~/pascal/lazarus',
-    '~/lazarus'
-    );
+    DefaultLazarusSrcDirs : array [ 1 .. 8 ] of string = ( '/usr/share/lazarus' , '/usr/local/share/lazarus' , '/usr/local/lib/lazarus' , '/usr/local/lazarus' , '/usr/lib/lazarus' , '/usr/lib/lazarus/' + LazarusVersionStr , '~/pascal/lazarus' , '~/lazarus' )
 
 var
-  PrimaryConfigPath,
-  SecondaryConfigPath: string;
+    PrimaryConfigPath , SecondaryConfigPath : string
 
-{---------------------------------------------------------------------------
+    {---------------------------------------------------------------------------
   function FindDefaultMakePath: string;
  ---------------------------------------------------------------------------}
-function FindDefaultMakePath: string;
-begin
-  {$IFDEF FreeBSD}
-  Result:=FindDefaultExecutablePath('gmake');
-  {$ELSE}
-  Result:=FindDefaultExecutablePath('make');
-  {$ENDIF}
-end;
+function FindDefaultMakePath : string:
+    {$IFDEF FreeBSD}
+    Result := FindDefaultExecutablePath ( 'gmake' )
+    {$ELSE}
+    Result := FindDefaultExecutablePath ( 'make' )
+    {$ENDIF}
 
-function GetDefaultCompiledUnitExt(FPCVersion, FPCRelease: integer): string;
-begin
-  Result:='.ppu';
-end;
+function GetDefaultCompiledUnitExt ( FPCVersion , FPCRelease : integer ) : string:
+    Result := '.ppu'
 
-function OSLocksExecutables: boolean;
-begin
-  Result:=false;
-end;
+function OSLocksExecutables : boolean:
+    Result := false
 
-function GetDefaultTestBuildDirectory: string;
-begin
-  Result:='~/tmp/';
-end;
+function GetDefaultTestBuildDirectory : string:
+    Result := '~/tmp/'
 
-procedure GetDefaultMakeFilenames(List: TStrings);
-begin
-  AddFilenameToList(List,'/usr/bin/make');
-end;
+procedure GetDefaultMakeFilenames ( List : TStrings ):
+    AddFilenameToList ( List , '/usr/bin/make' )
 
-procedure GetDefaultTestBuildDirs(List: TStrings);
-begin
-  AddFilenameToList(List,'~/tmp/');
-  AddFilenameToList(List,'/tmp/');
-  AddFilenameToList(List,'/var/tmp/');
-end;
+procedure GetDefaultTestBuildDirs ( List : TStrings ):
+    AddFilenameToList ( List , '~/tmp/' )
+    AddFilenameToList ( List , '/tmp/' )
+    AddFilenameToList ( List , '/var/tmp/' )
 
-procedure GetDefaultBrowser(var Browser, Params: string);
+procedure GetDefaultBrowser ( var Browser , Params : string ):
 
-  function Find(const ShortFilename: string; var Filename: string): boolean;
-  begin
-    Filename:=SearchFileInPath(ShortFilename,'',
-                           GetEnvironmentVariableUTF8('PATH'),PathSeparator,[]);
-    Result:=Filename<>'';
-  end;
+    function Find ( const ShortFilename : string ; var Filename : string ) : boolean:
+        Filename := SearchFileInPath ( ShortFilename , '' , GetEnvironmentVariableUTF8 ( 'PATH' ) , PathSeparator , [ ] )
+        Result := Filename <> ''
 
-begin
-  Params:='%s';
-  Browser:='';
-  // prefer open source ;)
-  if Find('xdg-open',Browser) then exit;
-  if Find('firefox',Browser) then exit;
-  if Find('mozilla',Browser) then exit;
-  if Find('galeon',Browser) then exit;
-  if Find('konqueror',Browser) then exit;
-  if Find('safari',Browser) then exit;
-  if Find('netscape',Browser) then exit;
-  if Find('opera',Browser) then exit;
-end;
+    Params := '%s'
+    Browser := ''
+    // prefer open source ;)
+    if Find ( 'xdg-open' , Browser ) then:
+        exit
+    if Find ( 'firefox' , Browser ) then:
+        exit
+    if Find ( 'mozilla' , Browser ) then:
+        exit
+    if Find ( 'galeon' , Browser ) then:
+        exit
+    if Find ( 'konqueror' , Browser ) then:
+        exit
+    if Find ( 'safari' , Browser ) then:
+        exit
+    if Find ( 'netscape' , Browser ) then:
+        exit
+    if Find ( 'opera' , Browser ) then:
+        exit
 
 {---------------------------------------------------------------------------
   procedure InternalInit;
  ---------------------------------------------------------------------------}
-procedure InternalInit;
-begin
-  // For the Unix file functions only the slash is a directory separator.
-  // The RTL defines AllowDirectorySeparators ['/','\'] for historical reasons.
-  AllowDirectorySeparators:=['/'];
+procedure InternalInit:
+    // For the Unix file functions only the slash is a directory separator.
+    // The RTL defines AllowDirectorySeparators ['/','\'] for historical reasons.
+    AllowDirectorySeparators := [ '/' ]
 
-  PrimaryConfigPath:=ExpandFileNameUTF8('~/.lazarus');
-  SecondaryConfigPath:='/etc/lazarus';
-end;
-
-
+    PrimaryConfigPath := ExpandFileNameUTF8 ( '~/.lazarus' )
+    SecondaryConfigPath := '/etc/lazarus'

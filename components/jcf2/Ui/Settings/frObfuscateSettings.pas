@@ -23,118 +23,95 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frObfuscateSettings;
+unit frObfuscateSettings
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls, ExtCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf, JcfIdeRegister;
+uses Classes , StdCtrls , ExtCtrls , IDEOptionsIntf , IDEOptEditorIntf , JcfIdeRegister
 
 type
-  { TfObfuscateSettings }
+    { TfObfuscateSettings }
 
-  TfObfuscateSettings = class(TAbstractIDEOptionsEditor)
-    cbRemoveWhiteSpace: TCheckBox;
-    cbRemoveComments: TCheckBox;
-    rgObfuscateCaps: TRadioGroup;
-    cbRebreak: TCheckBox;
-    cbRemoveIndent: TCheckBox;
-    cbEnabled: TCheckBox;
-    procedure cbEnabledChange(Sender: TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfObfuscateSettings = class ( TAbstractIDEOptionsEditor ):
+        cbRemoveWhiteSpace : TCheckBox
+        cbRemoveComments : TCheckBox
+        rgObfuscateCaps : TRadioGroup
+        cbRebreak : TCheckBox
+        cbRemoveIndent : TCheckBox
+        cbEnabled : TCheckBox
+        procedure cbEnabledChange ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, SettingsTypes, JcfUIConsts;
+uses JcfSettings , SettingsTypes , JcfUIConsts
 
 { TfObfuscateSettings }
 
-procedure TfObfuscateSettings.cbEnabledChange(Sender: TObject);
-var
-  b: Boolean;
-begin
-  b := (Sender as TCheckBox).Checked;
-  rgObfuscateCaps.Enabled := b;
-  cbRemoveWhiteSpace.Enabled := b;
-  cbRemoveComments.Enabled := b;
-  cbRemoveIndent.Enabled := b;
-  cbRebreak.Enabled := b;
-end;
+procedure TfObfuscateSettings . cbEnabledChange ( Sender : TObject ):
+    var
+        b : Boolean
+    b := ( Sender as TCheckBox ) . Checked
+    rgObfuscateCaps . Enabled := b
+    cbRemoveWhiteSpace . Enabled := b
+    cbRemoveComments . Enabled := b
+    cbRemoveIndent . Enabled := b
+    cbRebreak . Enabled := b
 
-constructor TfObfuscateSettings.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_OBFUSCATE_SETTINGS;
-end;
+constructor TfObfuscateSettings . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_OBFUSCATE_SETTINGS;
 
-function TfObfuscateSettings.GetTitle: String;
-begin
-  Result := lisObfsObfuscate;
-end;
+function TfObfuscateSettings . GetTitle : String:
+    Result := lisObfsObfuscate
 
-procedure TfObfuscateSettings.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbEnabled.Caption := lisObfsObfuscateMode;
+procedure TfObfuscateSettings . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbEnabled . Caption := lisObfsObfuscateMode
 
-  rgObfuscateCaps.Caption := lisObfsObfuscateWordCaps;
-  rgObfuscateCaps.Items[0] := lisObfsAllCapitals;
-  rgObfuscateCaps.Items[1] := lisObfsAllLowerCase;
-  rgObfuscateCaps.Items[2] := lisObfsMixedCase;
-  rgObfuscateCaps.Items[3] := lisObfsLeaveAlone;
+    rgObfuscateCaps . Caption := lisObfsObfuscateWordCaps
+    rgObfuscateCaps . Items [ 0 ] := lisObfsAllCapitals
+    rgObfuscateCaps . Items [ 1 ] := lisObfsAllLowerCase
+    rgObfuscateCaps . Items [ 2 ] := lisObfsMixedCase
+    rgObfuscateCaps . Items [ 3 ] := lisObfsLeaveAlone
 
-  cbRemoveWhiteSpace.Caption := lisObfsRemoveWhiteSpace;
-  cbRemoveComments.Caption := lisObfsRemoveComments;
-  cbRemoveIndent.Caption := lisObfsRemoveIndent;
-  cbRebreak.Caption := lisObfsRebreakLines;
-  cbEnabledChange(cbEnabled);
-  JCFOptionsFrameDialogs[JCFOptionObfuscate] := Self;
-end;
+    cbRemoveWhiteSpace . Caption := lisObfsRemoveWhiteSpace
+    cbRemoveComments . Caption := lisObfsRemoveComments
+    cbRemoveIndent . Caption := lisObfsRemoveIndent
+    cbRebreak . Caption := lisObfsRebreakLines
+    cbEnabledChange ( cbEnabled )
+    JCFOptionsFrameDialogs [ JCFOptionObfuscate ] := Self
 
-procedure TfObfuscateSettings.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Obfuscate do
-  begin
-    cbEnabled.Checked      := Enabled;
-    rgObfuscateCaps.ItemIndex := Ord(Caps);
-    cbRemoveWhiteSpace.Checked := RemoveWhiteSpace;
-    cbRemoveComments.Checked := RemoveComments;
-    cbRemoveIndent.Checked := RemoveIndent;
-    cbRebreak.Checked      := RebreakLines;
-  end;
-end;
+procedure TfObfuscateSettings . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Obfuscate do:
+        cbEnabled . Checked := Enabled
+        rgObfuscateCaps . ItemIndex := Ord ( Caps )
+        cbRemoveWhiteSpace . Checked := RemoveWhiteSpace
+        cbRemoveComments . Checked := RemoveComments
+        cbRemoveIndent . Checked := RemoveIndent
+        cbRebreak . Checked := RebreakLines
 
-procedure TfObfuscateSettings.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Obfuscate do
-  begin
-    Enabled := cbEnabled.Checked;
-    Caps    := TCapitalisationType(rgObfuscateCaps.ItemIndex);
-    RemoveWhiteSpace := cbRemoveWhiteSpace.Checked;
-    RemoveComments := cbRemoveComments.Checked;
-    RemoveIndent := CbRemoveIndent.Checked;
-    RebreakLines := cbRebreak.Checked;
-  end;
-end;
+procedure TfObfuscateSettings . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Obfuscate do:
+        Enabled := cbEnabled . Checked
+        Caps := TCapitalisationType ( rgObfuscateCaps . ItemIndex )
+        RemoveWhiteSpace := cbRemoveWhiteSpace . Checked
+        RemoveComments := cbRemoveComments . Checked
+        RemoveIndent := CbRemoveIndent . Checked
+        RebreakLines := cbRebreak . Checked
 
-class function TfObfuscateSettings.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfObfuscateSettings . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfObfuscateSettings, JCFOptionObfuscate);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfObfuscateSettings , JCFOptionObfuscate )
 end.

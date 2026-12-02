@@ -25,114 +25,89 @@
     that kills the IDE, it will not open it automatically again the next time.
 
 }
-unit IDEProtocol;
+unit IDEProtocol
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LazUtils
-  LazConfigStorage, LazFileUtils, LazLoggerBase,
-  // BuildIntf
-  BaseIDEIntf,
-  // IdeConfig
-  LazConf;
+// LazUtils
+// BuildIntf
+// IdeConfig
+uses Classes , SysUtils , LazConfigStorage , LazFileUtils , LazLoggerBase , BaseIDEIntf , LazConf
 
 const
-  IDEProtocolOptsVersion: integer = 1;
-  IDEProtocolFilename = 'protocol.xml';
+    IDEProtocolOptsVersion : integer = 1
+    IDEProtocolFilename = 'protocol.xml'
 
 type
 
-  { TIDEProtocol }
+    { TIDEProtocol }
 
-  TIDEProtocol = class
-  private
-    FFilename: string;
-    FLastProjectLoadingCrashed: boolean;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Load;
-    procedure Save;
-    procedure LoadFromConfig(Config: TConfigStorage; const Path: string);
-    procedure SaveToConfig(Config: TConfigStorage; const Path: string);
-  public
-    property Filename: string read FFilename write FFilename;
-    property LastProjectLoadingCrashed: boolean read FLastProjectLoadingCrashed
-                                               write FLastProjectLoadingCrashed;
-  end;
-  
+    TIDEProtocol = class:
+        private
+        FFilename : string
+        FLastProjectLoadingCrashed : boolean
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Load
+        procedure Save
+        procedure LoadFromConfig ( Config : TConfigStorage ; const Path : string )
+        procedure SaveToConfig ( Config : TConfigStorage ; const Path : string )
+        public
+        property Filename : string read FFilename write FFilename
+        property LastProjectLoadingCrashed : boolean read FLastProjectLoadingCrashed write FLastProjectLoadingCrashed
+
 var
-  IDEProtocolOpts: TIDEProtocol;
+    IDEProtocolOpts : TIDEProtocol
 
 implementation
 
 { TIDEProtocol }
 
-constructor TIDEProtocol.Create;
-begin
-end;
+constructor TIDEProtocol . Create:
 
-destructor TIDEProtocol.Destroy;
-begin
-  inherited Destroy;
-end;
+destructor TIDEProtocol . Destroy:
+    inherited Destroy
 
-procedure TIDEProtocol.Load;
-var
-  Config: TConfigStorage;
-begin
-  if Filename='' then
-    Filename:=AppendPathDelim(GetPrimaryConfigPath)+IDEProtocolFilename;
-  try
-    Config:=DefaultConfigClass.Create(Filename,true);
-    try
-      LoadFromConfig(Config,'Protocol/');
-    finally
-      Config.Free;
-    end;
-  except
-    on E: Exception do begin
-      DebugLn('[TIDEProtocol.Load]  error reading "',Filename,'": ',E.Message);
-    end;
-  end;
-end;
+procedure TIDEProtocol . Load:
+    var
+        Config : TConfigStorage
+    if Filename = '' then:
+        Filename := AppendPathDelim ( GetPrimaryConfigPath ) + IDEProtocolFilename
+    try:
+        Config := DefaultConfigClass . Create ( Filename , true )
+        try:
+            LoadFromConfig ( Config , 'Protocol/' )
+        finally:
+            Config . Free
+    except:
+        on E : Exception do:
+            DebugLn ( '[TIDEProtocol.Load] error reading "' , Filename , '": ' , E . Message )
 
-procedure TIDEProtocol.Save;
-var
-  Config: TConfigStorage;
-begin
-  if Filename='' then
-    Filename:=AppendPathDelim(GetPrimaryConfigPath)+IDEProtocolFilename;
-  try
-    Config:=DefaultConfigClass.Create(Filename,false);
-    try
-      SaveToConfig(Config,'Protocol/');
-      Config.WriteToDisk;
-    finally
-      Config.Free;
-    end;
-  except
-    on E: Exception do begin
-      DebugLn('[TIDEProtocol.Save]  error writing "',Filename,'": ',E.Message);
-    end;
-  end;
-end;
+procedure TIDEProtocol . Save:
+    var
+        Config : TConfigStorage
+    if Filename = '' then:
+        Filename := AppendPathDelim ( GetPrimaryConfigPath ) + IDEProtocolFilename
+    try:
+        Config := DefaultConfigClass . Create ( Filename , false )
+        try:
+            SaveToConfig ( Config , 'Protocol/' )
+            Config . WriteToDisk
+        finally:
+            Config . Free
+    except:
+        on E : Exception do:
+            DebugLn ( '[TIDEProtocol.Save] error writing "' , Filename , '": ' , E . Message )
 
-procedure TIDEProtocol.LoadFromConfig(Config: TConfigStorage; const Path: string);
-begin
-  FLastProjectLoadingCrashed:=Config.GetValue(Path+'LastProjectLoading/Failed',false);
-end;
+procedure TIDEProtocol . LoadFromConfig ( Config : TConfigStorage ; const Path : string ):
+    FLastProjectLoadingCrashed := Config . GetValue ( Path + 'LastProjectLoading/Failed' , false )
 
-procedure TIDEProtocol.SaveToConfig(Config: TConfigStorage; const Path: string);
-begin
-  Config.SetValue(Path+'Version',IDEProtocolOptsVersion);
-  Config.SetDeleteValue(Path+'LastProjectLoading/Failed',
-                        FLastProjectLoadingCrashed,false);
-end;
+procedure TIDEProtocol . SaveToConfig ( Config : TConfigStorage ; const Path : string ):
+    Config . SetValue ( Path + 'Version' , IDEProtocolOptsVersion )
+    Config . SetDeleteValue ( Path + 'LastProjectLoading/Failed' , FLastProjectLoadingCrashed , false )
 
 end.
-

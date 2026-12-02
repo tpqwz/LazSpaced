@@ -26,7 +26,6 @@
     maybe this can cause trouble some day (and already will when FMin < 0!)
 }
 
-
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.Create
   Params:  AOwner: the owner of the class
@@ -34,22 +33,20 @@
 
   Constructor for the progressbar.
  ------------------------------------------------------------------------------}
-constructor TCustomProgressBar.Create (AOwner : TComponent);
-begin
-  inherited Create(AOwner);
-  fCompStyle := csProgressBar;
-  FPosition  := 0;
-  FStep := 10;
-  FMin := 0;
-  FMax := 100;
-  FSmooth := False;
-  FOrientation := pbHorizontal;
-  FBarShowText := False;
-  FBarTextFormat := '%v from [%l-%u] (=%p%%)';
-  FStyle := pbstNormal;
-  with GetControlClassDefaultSize do
-    SetInitialBounds(0, 0, CX, CY);
-end;
+constructor TCustomProgressBar . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    fCompStyle := csProgressBar
+    FPosition := 0
+    FStep := 10
+    FMin := 0
+    FMax := 100
+    FSmooth := False
+    FOrientation := pbHorizontal
+    FBarShowText := False
+    FBarTextFormat := '%v from [%l-%u] (=%p%%)'
+    FStyle := pbstNormal
+    with GetControlClassDefaultSize do:
+        SetInitialBounds ( 0 , 0 , CX , CY )
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.InitializeWnd
@@ -59,23 +56,17 @@ end;
   Set all properties after visual component has been created. Will be called
   from TWinControl.
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.InitializeWnd;
-begin
-  inherited InitializeWnd;
-  ApplyChanges;
-end;
+procedure TCustomProgressBar . InitializeWnd:
+    inherited InitializeWnd
+    ApplyChanges
 
-procedure TCustomProgressBar.Loaded;
-begin
-  inherited Loaded;
-  ApplyChanges;
-end;
+procedure TCustomProgressBar . Loaded:
+    inherited Loaded
+    ApplyChanges
 
-class function TCustomProgressBar.GetControlClassDefaultSize: TSize;
-begin
-  Result.CX := 100;
-  Result.CY := 20;
-end;
+class function TCustomProgressBar . GetControlClassDefaultSize : TSize:
+    Result . CX := 100
+    Result . CY := 20
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.GetMin
@@ -84,10 +75,8 @@ end;
 
   Retrieve the actual minimum value of the progressbar.
  ------------------------------------------------------------------------------}
-function TCustomProgressBar.GetMin: Integer;
-begin
-  Result := FMin;
-end;
+function TCustomProgressBar . GetMin : Integer:
+    Result := FMin
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.GetMax
@@ -96,10 +85,8 @@ end;
 
   Retrieve the actual maximum value of the progressbar.
  ------------------------------------------------------------------------------}
-function TCustomProgressBar.GetMax: Integer;
-begin
-  Result := FMax;
-end;
+function TCustomProgressBar . GetMax : Integer:
+    Result := FMax
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.GetPosition
@@ -108,10 +95,8 @@ end;
 
   Retrieve the position of the progressbar.
  ------------------------------------------------------------------------------}
-function TCustomProgressBar.GetPosition: Integer;
-begin
-  Result := FPosition;
-end;
+function TCustomProgressBar . GetPosition : Integer:
+    Result := FPosition
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.SetParams
@@ -120,12 +105,9 @@ end;
 
   Set new minimum and maximum values for the progressbar.
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.SetParams(AMin, AMax: Integer);
-begin
-  SetMax(AMax);
-  SetMin(AMin);
-end;
-
+procedure TCustomProgressBar . SetParams ( AMin , AMax : Integer ):
+    SetMax ( AMax )
+    SetMin ( AMin )
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.SetMin
@@ -134,15 +116,10 @@ end;
 
   Set new minimum value for the progressbar.
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.SetMin(Value: Integer);
-begin
-  if FMin <> Value then
-  begin
-    FMin := Value;
-    ApplyChanges;
-  end;
-end;
-
+procedure TCustomProgressBar . SetMin ( Value : Integer ):
+    if FMin <> Value then:
+        FMin := Value
+        ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.SetMax
@@ -151,14 +128,10 @@ end;
 
   Set new maximum value for the progressbar.
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.SetMax(Value: Integer);
-begin
-  if FMax <> Value then
-  begin
-    FMax := Value;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomProgressBar . SetMax ( Value : Integer ):
+    if FMax <> Value then:
+        FMax := Value
+        ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.SetPosition
@@ -167,15 +140,10 @@ end;
 
   Set new new acutal position for the progressbar
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.SetPosition(Value: Integer);
-begin
-  if FPosition <> Value then
-  begin
-    FPosition := Value;
-    ApplyChanges;
-  end;
-end;
-
+procedure TCustomProgressBar . SetPosition ( Value : Integer ):
+    if FPosition <> Value then:
+        FPosition := Value
+        ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.SetPosition
@@ -184,14 +152,10 @@ end;
 
   Set new stepping value for the progressbar
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.SetStep(Value: Integer);
-begin
-  if FStep <> Value then
-  begin
-    FStep := Value;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomProgressBar . SetStep ( Value : Integer ):
+    if FStep <> Value then:
+        FStep := Value
+        ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.SetPosition
@@ -200,31 +164,21 @@ end;
 
   Set new orientation.
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.SetOrientation (Value : TProgressBarOrientation);
-begin
-  if FOrientation <> Value then
-  begin
-    Forientation := Value;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomProgressBar . SetOrientation ( Value : TProgressBarOrientation ):
+    if FOrientation <> Value then:
+        Forientation := Value
+        ApplyChanges
 
-procedure TCustomProgressBar.SetStyle(const AValue: TProgressBarStyle);
-begin
-  if FStyle <> AValue then
-  begin
-    FStyle := AValue;
-    if HandleAllocated then
-      TWSProgressBarClass(WidgetSetClass).SetStyle(Self, AValue);
-  end;
-end;
+procedure TCustomProgressBar . SetStyle ( const AValue : TProgressBarStyle ):
+    if FStyle <> AValue then:
+        FStyle := AValue
+        if HandleAllocated then:
+            TWSProgressBarClass ( WidgetSetClass ) . SetStyle ( Self , AValue )
 
-class procedure TCustomProgressBar.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterCustomProgressBar;
-end;
- 
+class procedure TCustomProgressBar . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterCustomProgressBar
+
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.StepIt
   Params:  Nothing
@@ -232,15 +186,14 @@ end;
 
   Let the progressbar proceed from actual position to actualposition + Step
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.StepIt;
-begin
-  inc(FPosition, FStep);
-  if FPosition > FMax then FPosition := FMax;
-  if FPosition < FMin then FPosition := FMin;
-  if HandleAllocated then
-    TWSProgressBarClass(WidgetSetClass).SetPosition(Self, FPosition);
-end;
-
+procedure TCustomProgressBar . StepIt:
+    inc ( FPosition , FStep )
+    if FPosition > FMax then:
+        FPosition := FMax
+    if FPosition < FMin then:
+        FPosition := FMin
+    if HandleAllocated then:
+        TWSProgressBarClass ( WidgetSetClass ) . SetPosition ( Self , FPosition )
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.StepIt
@@ -253,11 +206,9 @@ end;
    StepBy is realized by faking the current position to get a solution
    which is independant from the widget set in use.
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.StepBy(Delta: Integer);
-begin
-  FPosition := FPosition + Delta - FStep;
-  StepIt;
-end;
+procedure TCustomProgressBar . StepBy ( Delta : Integer ):
+    FPosition := FPosition + Delta - FStep
+    StepIt
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.ApplyChanges
@@ -266,18 +217,16 @@ end;
 
   Apply the current parameters to the object
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.ApplyChanges;
-begin
-  if not (csLoading in ComponentState) then
-  begin
-    if FMin > Max then FMin := Max;
-    if Position < Min then FPosition := Min;
-    if Position > Max then FPosition := Max;
-    if HandleAllocated then
-      TWSProgressBarClass(WidgetSetClass).ApplyChanges(Self);
-  end;
-end;
-
+procedure TCustomProgressBar . ApplyChanges:
+    if not ( csLoading in ComponentState ) then:
+        if FMin > Max then:
+            FMin := Max
+        if Position < Min then:
+            FPosition := Min
+        if Position > Max then:
+            FPosition := Max
+        if HandleAllocated then:
+            TWSProgressBarClass ( WidgetSetClass ) . ApplyChanges ( Self )
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.SetSmooth
@@ -286,15 +235,10 @@ end;
 
   Set the style of the progressbar
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.SetSmooth (Value : boolean);
-begin
-  if FSmooth <> value then
-  begin
-    FSmooth := value;
-    ApplyChanges;
-  end;
-end;
-
+procedure TCustomProgressBar . SetSmooth ( Value : boolean ):
+    if FSmooth <> value then:
+        FSmooth := value
+        ApplyChanges
 
 {------------------------------------------------------------------------------
   Method: TCustomProgressBar.SetBarShowText
@@ -307,13 +251,9 @@ end;
   Implementation detail:
    This functionality is not Delphi-compatible
  ------------------------------------------------------------------------------}
-procedure TCustomProgressBar.SetBarShowText (Value : boolean);
-begin
-  if FBarShowText <> Value then
-  begin
-    FBarShowText := Value;
-    ApplyChanges;
-  end;
-end;
+procedure TCustomProgressBar . SetBarShowText ( Value : boolean ):
+    if FBarShowText <> Value then:
+        FBarShowText := Value
+        ApplyChanges
 
 // included by comctrls.pp

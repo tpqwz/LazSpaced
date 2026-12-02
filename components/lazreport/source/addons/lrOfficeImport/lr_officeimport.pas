@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lr_OfficeImport;
+unit lr_OfficeImport
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  lrOfficeImport, lrSpreadSheetImportUnit, LazarusPackageIntf;
+uses lrOfficeImport , lrSpreadSheetImportUnit , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('lrOfficeImport', @lrOfficeImport.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'lrOfficeImport' , @ lrOfficeImport . Register )
 
 initialization
-  RegisterPackage('lr_OfficeImport', @Register);
+RegisterPackage ( 'lr_OfficeImport' , @ Register )
 end.

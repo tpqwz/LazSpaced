@@ -4,349 +4,276 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program pattern_fill ;
-{$mode Delphi}
-
-{$DEFINE AGG_BGR24 }
-
-uses
- agg_basics ,
- agg_platform_support ,
- agg_pixfmt_rgba ,
-
- agg_ctrl ,
- agg_rbox_ctrl ,
- agg_cbox_ctrl ,
- agg_slider_ctrl ,
-
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_p ,
-
- agg_rendering_buffer ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_render_scanlines ,
-
- agg_path_storage ,
- agg_trans_affine ,
- agg_conv_stroke ,
- agg_conv_transform ,
- agg_conv_smooth_poly1 ,
- agg_span_allocator ,
- agg_span_pattern ,
- agg_span_pattern_rgba
-
-{$I pixel_formats.inc }
-{$I agg_mode.inc }
-{$Q- }
-{$R- }
-const
- flip_y = true;
-
-type
- the_application = object(platform_support )
-   m_polygon_angle ,
-   m_polygon_scale ,
-   m_pattern_angle ,
-   m_pattern_size  ,
-   m_pattern_alpha : slider_ctrl;
-
-   m_rotate_polygon ,
-   m_rotate_pattern ,
-   m_tie_pattern    : cbox_ctrl;
-
-   m_polygon_cx ,
-   m_polygon_cy ,
-
-   m_dx ,
-   m_dy : double;
-
-   m_flag : int;
-
-   m_pattern : int8u_ptr;
-   m_pt_aloc : unsigned;
-
-   m_pattern_rbuf : rendering_buffer;
-
-   m_ras : rasterizer_scanline_aa;
-   m_sl  : scanline_p8;
-   m_ps  : path_storage;
-
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
-
-   procedure create_star(xc ,yc ,r1 ,r2 : double; n : unsigned; start_angle : double = 2.0 );
-   procedure generate_pattern;
-
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
+program pattern_fill:
+    {$mode Delphi}
+
+    {$DEFINE AGG_BGR24 }
 
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_up  (x ,y : int; flags : unsigned ); virtual;
+    uses agg_basics , agg_platform_support , agg_pixfmt_rgba , agg_ctrl , agg_rbox_ctrl , agg_cbox_ctrl , agg_slider_ctrl , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_p , agg_rendering_buffer , agg_renderer_base , agg_renderer_scanline , agg_render_scanlines , agg_path_storage , agg_trans_affine , agg_conv_stroke , agg_conv_transform , agg_conv_smooth_poly1 , agg_span_allocator , agg_span_pattern , agg_span_pattern_rgba {$I pixel_formats.inc } {$I agg_mode.inc } {$Q- } {$R- } const flip_y = true
 
-   procedure on_ctrl_change; virtual;
-   procedure on_idle; virtual;
+    type
+        the_application = object ( platform_support ):
+            m_polygon_angle , m_polygon_scale , m_pattern_angle , m_pattern_size , m_pattern_alpha : slider_ctrl
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+            m_rotate_polygon , m_rotate_pattern , m_tie_pattern : cbox_ctrl
 
-  end;
+            m_polygon_cx , m_polygon_cy , m_dx , m_dy : double
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
-
- m_polygon_angle.Construct (5 ,5 ,145 ,12 ,not flip_y_ );
- m_polygon_scale.Construct (5 ,5 + 14 ,145 ,12 + 14 ,not flip_y_ );
- m_pattern_angle.Construct (155 ,5 ,300 ,12 ,not flip_y_ );
- m_pattern_size.Construct  (155 ,5 + 14 ,300 ,12 + 14 ,not flip_y_ );
- m_pattern_alpha.Construct (310 ,5 ,460 ,12 ,not flip_y_ );
- m_rotate_polygon.Construct(5 ,5 + 14 + 14 ,'Rotate Polygon' ,not flip_y_ );
- m_rotate_pattern.Construct(5 ,5 + 14 + 14 + 14 ,'Rotate Pattern' ,not flip_y_ );
- m_tie_pattern.Construct   (155 ,5 + 14 + 14 ,'Tie pattern to polygon' ,not flip_y_ );
+            m_flag : int
 
- m_pattern_rbuf.Construct;
+            m_pattern : int8u_ptr
+            m_pt_aloc : unsigned
 
- m_ras.Construct;
- m_sl.Construct;
- m_ps.Construct;
+            m_pattern_rbuf : rendering_buffer
 
- m_flag   :=0;
- m_pattern:=NIL;
- m_pt_aloc:=0;
+            m_ras : rasterizer_scanline_aa
+            m_sl : scanline_p8
+            m_ps : path_storage
 
- add_ctrl(@m_polygon_angle );
- add_ctrl(@m_polygon_scale );
- add_ctrl(@m_pattern_angle );
- add_ctrl(@m_pattern_size );
- add_ctrl(@m_pattern_alpha );
- add_ctrl(@m_rotate_polygon );
- add_ctrl(@m_rotate_pattern );
- add_ctrl(@m_tie_pattern );
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
- m_polygon_angle.label_('Polygon Angle=%3.2f' );
- m_polygon_angle.range_(-180.0 ,180.0 );
+            procedure create_star ( xc , yc , r1 , r2 : double ; n : unsigned ; start_angle : double = 2.0 )
+            procedure generate_pattern
 
- m_polygon_scale.label_('Polygon Scale=%3.2f' );
- m_polygon_scale.range_(0.1 ,5.0 );
- m_polygon_scale.value_(1.0 );
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_up ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_ctrl_change; virtual;
+            procedure on_idle; virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
- m_pattern_angle.label_('Pattern Angle=%3.2f' );
- m_pattern_angle.range_(-180.0 ,180.0 );
+        { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
- m_pattern_size.label_('Pattern Size=%3.2f' );
- m_pattern_size.range_(10 ,40 );
- m_pattern_size.value_(30 );
+        m_polygon_angle . Construct ( 5 , 5 , 145 , 12 , not flip_y_ )
+        m_polygon_scale . Construct ( 5 , 5 + 14 , 145 , 12 + 14 , not flip_y_ )
+        m_pattern_angle . Construct ( 155 , 5 , 300 , 12 , not flip_y_ )
+        m_pattern_size . Construct ( 155 , 5 + 14 , 300 , 12 + 14 , not flip_y_ )
+        m_pattern_alpha . Construct ( 310 , 5 , 460 , 12 , not flip_y_ )
+        m_rotate_polygon . Construct ( 5 , 5 + 14 + 14 , 'Rotate Polygon' , not flip_y_ )
+        m_rotate_pattern . Construct ( 5 , 5 + 14 + 14 + 14 , 'Rotate Pattern' , not flip_y_ )
+        m_tie_pattern . Construct ( 155 , 5 + 14 + 14 , 'Tie pattern to polygon' , not flip_y_ )
 
- m_pattern_alpha.label_('Background Alpha=%.2f' );
- m_pattern_alpha.value_(0.1 );
+        m_pattern_rbuf . Construct
 
-end;
+        m_ras . Construct
+        m_sl . Construct
+        m_ps . Construct
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        m_flag := 0
+        m_pattern := NIL
+        m_pt_aloc := 0
 
- m_polygon_angle.Destruct;
- m_polygon_scale.Destruct;
- m_pattern_angle.Destruct;
- m_pattern_size.Destruct;
- m_pattern_alpha.Destruct;
- m_rotate_polygon.Destruct;
- m_rotate_pattern.Destruct;
- m_tie_pattern.Destruct;
+        add_ctrl ( @ m_polygon_angle )
+        add_ctrl ( @ m_polygon_scale )
+        add_ctrl ( @ m_pattern_angle )
+        add_ctrl ( @ m_pattern_size )
+        add_ctrl ( @ m_pattern_alpha )
+        add_ctrl ( @ m_rotate_polygon )
+        add_ctrl ( @ m_rotate_pattern )
+        add_ctrl ( @ m_tie_pattern )
 
- m_pattern_rbuf.Destruct;
+        m_polygon_angle . label_ ( 'Polygon Angle=%3.2f' )
+        m_polygon_angle . range_ ( - 180.0 , 180.0 )
 
- m_ras.Destruct;
- m_sl.Destruct;
- m_ps.Destruct;
+        m_polygon_scale . label_ ( 'Polygon Scale=%3.2f' )
+        m_polygon_scale . range_ ( 0.1 , 5.0 )
+        m_polygon_scale . value_ ( 1.0 )
 
- agg_freemem(pointer(m_pattern ) ,m_pt_aloc );
+        m_pattern_angle . label_ ( 'Pattern Angle=%3.2f' )
+        m_pattern_angle . range_ ( - 180.0 , 180.0 )
 
-end;
+        m_pattern_size . label_ ( 'Pattern Size=%3.2f' )
+        m_pattern_size . range_ ( 10 , 40 )
+        m_pattern_size . value_ ( 30 )
 
-{ CREATE_STAR }
-procedure the_application.create_star;
-var
- i : unsigned;
+        m_pattern_alpha . label_ ( 'Background Alpha=%.2f' )
+        m_pattern_alpha . value_ ( 0.1 )
 
- a ,dx ,dy : double;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-begin
- m_ps.remove_all;
+        m_polygon_angle . Destruct
+        m_polygon_scale . Destruct
+        m_pattern_angle . Destruct
+        m_pattern_size . Destruct
+        m_pattern_alpha . Destruct
+        m_rotate_polygon . Destruct
+        m_rotate_pattern . Destruct
+        m_tie_pattern . Destruct
 
- start_angle:=start_angle * pi / 180.0;
+        m_pattern_rbuf . Destruct
 
- i:=0;
+        m_ras . Destruct
+        m_sl . Destruct
+        m_ps . Destruct
 
- while i < n do
-  begin
-   a :=pi * 2.0 * i / n - pi / 2.0;
-   dx:=Cos(a + start_angle );
-   dy:=Sin(a + start_angle );
+        agg_freemem ( pointer ( m_pattern ) , m_pt_aloc )
 
-   if i and 1 <> 0 then
-    m_ps.line_to(xc + dx * r1 ,yc + dy * r1 )
-   else
-    if i <> 0 then
-     m_ps.line_to(xc + dx * r2 ,yc + dy * r2 )
-    else
-     m_ps.move_to(xc + dx * r2 ,yc + dy * r2 );
+    { CREATE_STAR }
+    procedure the_application . create_star:
+        var
+            i : unsigned
 
-   inc(i );  
+            a , dx , dy : double
 
-  end;
+        m_ps . remove_all
 
- m_ps.close_polygon;
+        start_angle := start_angle * pi / 180.0
 
-end;
+        i := 0
 
-{ GENERATE_PATTERN }
-procedure the_application.generate_pattern;
-var
- size : unsigned;
- pixf : pixel_formats;
- rgba : aggclr;
+        while i < n do:
+            a := pi * 2.0 * i / n - pi / 2.0
+            dx := Cos ( a + start_angle )
+            dy := Sin ( a + start_angle )
 
- smooth : conv_smooth_poly1_curve;
- stroke : conv_stroke;
+            if i and 1 <> 0 then:
+                m_ps . line_to ( xc + dx * r1 , yc + dy * r1 )
+            else if i <> 0 then:
+                m_ps . line_to ( xc + dx * r2 , yc + dy * r2 )
+            else:
+                m_ps . move_to ( xc + dx * r2 , yc + dy * r2 )
 
- rb : renderer_base;
- rs : renderer_scanline_aa_solid;
+            inc ( i )
 
-begin
- size:=trunc(m_pattern_size._value );
+        m_ps . close_polygon
 
- create_star(
-  m_pattern_size._value / 2.0 ,
-  m_pattern_size._value / 2.0 ,
-  m_pattern_size._value / 2.5 ,
-  m_pattern_size._value / 6.0 ,
-  6 ,
-  m_pattern_angle._value );
+    { GENERATE_PATTERN }
+    procedure the_application . generate_pattern:
+        var
+            size : unsigned
+            pixf : pixel_formats
+            rgba : aggclr
 
- smooth.Construct(@m_ps );
- stroke.Construct(@smooth );
+            smooth : conv_smooth_poly1_curve
+            stroke : conv_stroke
 
- smooth.smooth_value_       (0.0 );
- smooth.approximation_scale_(4.0 );
+            rb : renderer_base
+            rs : renderer_scanline_aa_solid
 
- stroke.width_(m_pattern_size._value / 15.0);
+        size := trunc ( m_pattern_size . _value )
 
- agg_freemem(pointer(m_pattern ) ,m_pt_aloc );
+        create_star ( m_pattern_size . _value / 2.0 , m_pattern_size . _value / 2.0 , m_pattern_size . _value / 2.5 , m_pattern_size . _value / 6.0 , 6 , m_pattern_angle . _value )
 
- m_pt_aloc:=size * size * 4 * sizeof(int8u );
+        smooth . Construct ( @ m_ps )
+        stroke . Construct ( @ smooth )
 
- agg_getmem(pointer(m_pattern ) ,m_pt_aloc );
+        smooth . smooth_value_ ( 0.0 )
+        smooth . approximation_scale_ ( 4.0 )
 
- m_pattern_rbuf.attach(m_pattern ,size ,size ,size * 4 );
+        stroke . width_ ( m_pattern_size . _value / 15.0 )
 
- pixfmt_rgba32(pixf ,@m_pattern_rbuf );
- rb.Construct (@pixf );
- rs.Construct (@rb );
+        agg_freemem ( pointer ( m_pattern ) , m_pt_aloc )
 
- rgba.ConstrDbl(0.4 ,0.0 ,0.1 ,m_pattern_alpha._value ); // Pattern background color
- rb.clear      (@rgba );
+        m_pt_aloc := size * size * 4 * sizeof ( int8u )
 
- m_ras.add_path  (@smooth );
- rgba.ConstrInt  (110 ,130 ,50 );
- rs.color_       (@rgba );
- render_scanlines(@m_ras ,@m_sl ,@rs );
+        agg_getmem ( pointer ( m_pattern ) , m_pt_aloc )
 
- m_ras.add_path  (@stroke );
- rgba.ConstrInt  (0 ,50 ,80 );
- rs.color_       (@rgba );
- render_scanlines(@m_ras ,@m_sl ,@rs );
+        m_pattern_rbuf . attach ( m_pattern , size , size , size * 4 )
 
- smooth.Destruct;
- stroke.Destruct;
+        pixfmt_rgba32 ( pixf , @ m_pattern_rbuf )
+        rb . Construct ( @ pixf )
+        rs . Construct ( @ rb )
 
-end;
+        rgba . ConstrDbl ( 0.4 , 0.0 , 0.1 , m_pattern_alpha . _value )
+        // Pattern background color
+        rb . clear ( @ rgba )
 
-{ ON_INIT }
-procedure the_application.on_init;
-begin
- m_polygon_cx:=_initial_width / 2.0;
- m_polygon_cy:=_initial_height / 2.0;
+        m_ras . add_path ( @ smooth )
+        rgba . ConstrInt ( 110 , 130 , 50 )
+        rs . color_ ( @ rgba )
+        render_scanlines ( @ m_ras , @ m_sl , @ rs )
 
- generate_pattern;
+        m_ras . add_path ( @ stroke )
+        rgba . ConstrInt ( 0 , 50 , 80 )
+        rs . color_ ( @ rgba )
+        render_scanlines ( @ m_ras , @ m_sl , @ rs )
 
-end;
+        smooth . Destruct
+        stroke . Destruct
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- width_ ,height_ : double;
+    { ON_INIT }
+    procedure the_application . on_init:
+        m_polygon_cx := _initial_width / 2.0
+        m_polygon_cy := _initial_height / 2.0
 
- pixf : pixel_formats;
- rgba : aggclr;
+        generate_pattern
 
- rb : renderer_base;
- rs : renderer_scanline_aa_solid;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            width_ , height_ : double
 
- polygon_mtx : trans_affine;
+            pixf : pixel_formats
+            rgba : aggclr
 
- tat : trans_affine_translation;
- tar : trans_affine_rotation;
- tas : trans_affine_scaling;
+            rb : renderer_base
+            rs : renderer_scanline_aa_solid
 
- r : double;
+            polygon_mtx : trans_affine
 
- offset_x ,offset_y : unsigned;
+            tat : trans_affine_translation
+            tar : trans_affine_rotation
+            tas : trans_affine_scaling
 
- tr : conv_transform;
- wx ,
- wy : wrap_mode_reflect_auto_pow2;
- sa : span_allocator;
- sg : span_pattern_rgba;
- rp : renderer_scanline_aa;
+            r : double
 
-begin
-// Initialize structures
- width_ :=rbuf_window._width;
- height_:=rbuf_window._height;
+            offset_x , offset_y : unsigned
 
- pixfmt(pixf ,rbuf_window );
+            tr : conv_transform
+            wx , wy : wrap_mode_reflect_auto_pow2
+            sa : span_allocator
+            sg : span_pattern_rgba
+            rp : renderer_scanline_aa
 
- rb.Construct(@pixf );
- rs.Construct(@rb );
+        // Initialize structures
+        width_ := rbuf_window . _width
+        height_ := rbuf_window . _height
 
- rgba.ConstrDbl(1.0 ,1.0 ,1.0 );
- rb.clear      (@rgba );
+        pixfmt ( pixf , rbuf_window )
 
-// Render
- polygon_mtx.Construct;
+        rb . Construct ( @ pixf )
+        rs . Construct ( @ rb )
 
- tat.Construct(-m_polygon_cx ,-m_polygon_cy );        polygon_mtx.multiply(@tat );
- tar.Construct(m_polygon_angle._value * pi / 180.0 ); polygon_mtx.multiply(@tar );
- tas.Construct(m_polygon_scale._value );              polygon_mtx.multiply(@tas );
- tat.Construct(m_polygon_cx ,m_polygon_cy );          polygon_mtx.multiply(@tat );
+        rgba . ConstrDbl ( 1.0 , 1.0 , 1.0 )
+        rb . clear ( @ rgba )
 
- r:=_initial_width / 3.0 - 8.0;
+        // Render
+        polygon_mtx . Construct
 
- create_star(m_polygon_cx ,m_polygon_cy ,r ,r / 1.45 ,14 );
+        tat . Construct ( - m_polygon_cx , - m_polygon_cy )
+        polygon_mtx . multiply ( @ tat )
+        tar . Construct ( m_polygon_angle . _value * pi / 180.0 )
+        polygon_mtx . multiply ( @ tar )
+        tas . Construct ( m_polygon_scale . _value )
+        polygon_mtx . multiply ( @ tas )
+        tat . Construct ( m_polygon_cx , m_polygon_cy )
+        polygon_mtx . multiply ( @ tat )
 
- tr.Construct(@m_ps ,@polygon_mtx );
+        r := _initial_width / 3.0 - 8.0
 
- offset_x:=0;
- offset_y:=0;
+        create_star ( m_polygon_cx , m_polygon_cy , r , r / 1.45 , 14 )
 
- if m_tie_pattern._status then
-  begin
-   offset_x:=trunc(width_ - m_polygon_cx );
-   offset_y:=trunc(height_ - m_polygon_cy );
+        tr . Construct ( @ m_ps , @ polygon_mtx )
 
-  end;
+        offset_x := 0
+        offset_y := 0
 
- sa.Construct;
- wx.Construct;
- wy.Construct;
- sg.Construct(@sa ,@m_pattern_rbuf ,offset_x ,offset_y ,@wx ,@wy ,rgba_order );
- rp.Construct(@rb ,@sg );
+        if m_tie_pattern . _status then:
+            offset_x := trunc ( width_ - m_polygon_cx )
+            offset_y := trunc ( height_ - m_polygon_cy )
+
+        sa . Construct
+        wx . Construct
+        wy . Construct
+        sg . Construct ( @ sa , @ m_pattern_rbuf , offset_x , offset_y , @ wx , @ wy , rgba_order )
+        rp . Construct ( @ rb , @ sg )
 
 { m_ras.clip_box (-1 ,0 ,width_ ,height_ );
  m_ras.move_to_d(-1 ,100 );

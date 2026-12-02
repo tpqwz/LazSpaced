@@ -1,8 +1,8 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
-unit lazprojectgroups;
+unit LazProjectGroups;
 
 {$warn 5023 off : no warning about unused units}
 interface
@@ -15,9 +15,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('RegProjectGroup', @RegProjectGroup.Register);
+ RegisterUnit('RegProjectGroup', @RegProjectGroup.Register);
 end;
 
 initialization
-  RegisterPackage('lazprojectgroups', @Register);
+ RegisterPackage('LazProjectGroups', @Register);
 end.

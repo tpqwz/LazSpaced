@@ -6,50 +6,44 @@
 {                                                       }
 {*******************************************************}
 
-unit frFuncSQL;
+unit frFuncSQL
 
 interface
 
-uses
-  SysUtils;
+uses SysUtils
 
- function frCreateStr(cStr :String) :String;
- function frCreateNum(cNum :String ) :String;
- function frCreateDate(cDate :String; cFFormatDate: String) :String;
-
+function frCreateStr ( cStr : String ) : String
+function frCreateNum ( cNum : String ) : String
+function frCreateDate ( cDate : String ; cFFormatDate : String ) : String
 
 {.$I FR.inc}
 
-
- // StLib
+// StLib
 
 implementation
 
-uses
-   frFuncStr, frFuncDate;
-   
+uses frFuncStr , frFuncDate
+
 {--------------------------------------------------------------------}
 { Return quoted string cStr creating SQL request                     }
 {--------------------------------------------------------------------}
-function frCreateStr(cStr :String) :String;
-begin
- if Trim(cStr) = '' then
-   Result := 'null'
- else
-   Result := CHR(39)+cStr+CHR(39);
-end; { frCreateStr }
+function frCreateStr ( cStr : String ) : String:
+    if Trim ( cStr ) = '' then:
+        Result := 'null'
+    else:
+        Result := CHR ( 39 ) + cStr + CHR ( 39 )
+{ frCreateStr }
 
 {--------------------------------------------------------------------}
 { Return prepared string with number for creating SQL request.       }
 { Possible comma in string is changed by point.                      }
 {--------------------------------------------------------------------}
-function frCreateNum(cNum :String) :String;
-begin
- if Trim(cNum) = '' then
-   Result := 'null'
- else
-   Result := frReplaceStr(cNum,DecimalSeparator,'.');
-end; { frCreateNum }
+function frCreateNum ( cNum : String ) : String:
+    if Trim ( cNum ) = '' then:
+        Result := 'null'
+    else:
+        Result := frReplaceStr ( cNum , DecimalSeparator , '.' )
+{ frCreateNum }
 
 {--------------------------------------------------------------------}
 { Return prepared quoted string cDate                                }
@@ -59,14 +53,13 @@ end; { frCreateNum }
 { cFFormatDate  this format date specified by SQL server.            }
 {               Example 'yyyy/mm/dd'                                 }
 {--------------------------------------------------------------------}
-function frCreateDate(cDate :String; cFFormatDate: String) :String;
-begin
+function frCreateDate ( cDate : String ; cFFormatDate : String ) : String:
 
- if not frValidDate(cDate) then
-   Result := 'null'
- else
-   Result := CHR(39)+FormatDateTime( cFFormatDate, StrToDateTime(cDate) )+CHR(39);
+    if not frValidDate ( cDate ) then:
+        Result := 'null'
+    else:
+        Result := CHR ( 39 ) + FormatDateTime ( cFFormatDate , StrToDateTime ( cDate ) ) + CHR ( 39 )
 
-end; { frCreateDate }
+{ frCreateDate }
 
 end.

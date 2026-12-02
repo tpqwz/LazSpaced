@@ -4,690 +4,510 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program bezier_div ;
-{$mode Delphi}
-
-uses
- Math ,SysUtils ,
-
- agg_basics ,
- agg_platform_support ,
-
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
-
- agg_ctrl ,
- agg_slider_ctrl ,
- agg_rbox_ctrl ,
- agg_cbox_ctrl ,
- agg_bezier_ctrl ,
-
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_u ,
- agg_render_scanlines ,
- agg_renderer_outline_aa ,
- agg_renderer_outline_image ,
-
- agg_conv_transform ,
- agg_conv_stroke ,
- agg_conv_dash ,
- agg_pattern_filters_rgba ,
- agg_arc ,
- agg_array ,
- agg_curves ,
- agg_bezier_arc ,
- agg_vertex_sequence ,
- agg_math ,
- agg_math_stroke ,
- agg_path_storage ,
- agg_gsv_text ,
- agg_ellipse ;
-
-{$I agg_mode.inc }
-{$I- }
-const
- flip_y = true;
-
-type
- curve_point_ptr = ^curve_point;
- curve_point = object
-   x ,y ,dist ,mu : double;
-
-   constructor Construct; overload;
-   constructor Construct(x1 ,y1 ,mu1 : double ); overload;
-
-  end;
-
- the_application = object(platform_support )
-   m_ctrl_color : aggclr;
-
-   m_curve1 : bezier_ctrl;
-
-   m_angle_tolerance     ,
-   m_approximation_scale ,
-   m_cusp_limit          ,
-   m_width               : slider_ctrl;
-
-   m_show_points  ,
-   m_show_outline : cbox_ctrl;
-   m_curve_type   ,
-   m_case_type    ,
-   m_inner_join   ,
-   m_line_join    ,
-   m_line_cap     : rbox_ctrl;
-
-   m_cur_case_type : int;
-
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
-
-   function  measure_time(curve : curve_ptr ) : double;
-   function  find_point  (path : pod_deque_ptr; dist : double; i ,j : unsigned_ptr ) : boolean;
-
-   function  calc_max_error(curve : curve_ptr; scale : double; max_angle_error : double_ptr ) : double;
-
-   procedure on_draw; virtual;
-
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
-   procedure on_ctrl_change; virtual;
-
-  end;
-
-{ BEZIER4_POINT }
-procedure bezier4_point(
-           x1 ,y1 ,x2 ,y2 ,x3 ,y3 ,x4 ,y4 ,mu : double;
-           x ,y : double_ptr );
-var
- mum1 ,mum13 ,mu3 : double;
-
-begin
- mum1 :=1 - mu;
- mum13:=mum1 * mum1 * mum1;
- mu3  :=mu * mu * mu;
-
- x^:=mum13 * x1 + 3 * mu * mum1 * mum1 * x2 + 3 * mu * mu * mum1 * x3 + mu3 * x4;
- y^:=mum13 * y1 + 3 * mu * mum1 * mum1 * y2 + 3 * mu * mu * mum1 * y3 + mu3 * y4;
-
-end;
-
-{ CONSTRUCT }
-constructor curve_point.Construct;
-begin
- x   :=0;
- y   :=0;
- dist:=0;
- mu  :=0;
+program bezier_div:
+    {$mode Delphi}
+
+    uses Math , SysUtils , agg_basics , agg_platform_support , agg_color , agg_pixfmt , agg_pixfmt_rgb , agg_ctrl , agg_slider_ctrl , agg_rbox_ctrl , agg_cbox_ctrl , agg_bezier_ctrl , agg_renderer_base , agg_renderer_scanline , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_u , agg_render_scanlines , agg_renderer_outline_aa , agg_renderer_outline_image , agg_conv_transform , agg_conv_stroke , agg_conv_dash , agg_pattern_filters_rgba , agg_arc , agg_array , agg_curves , agg_bezier_arc , agg_vertex_sequence , agg_math , agg_math_stroke , agg_path_storage , agg_gsv_text , agg_ellipse
+
+    {$I agg_mode.inc }
+    {$I- }
+    const
+        flip_y = true
+
+    type
+        curve_point_ptr = ^ curve_point
+        curve_point = object:
+            x , y , dist , mu : double
+
+            constructor Construct; overload;
+            constructor Construct ( x1 , y1 , mu1 : double ); overload;
+
+        the_application = object ( platform_support ):
+            m_ctrl_color : aggclr
+
+            m_curve1 : bezier_ctrl
+
+            m_angle_tolerance , m_approximation_scale , m_cusp_limit , m_width : slider_ctrl
+
+            m_show_points , m_show_outline : cbox_ctrl
+            m_curve_type , m_case_type , m_inner_join , m_line_join , m_line_cap : rbox_ctrl
 
-end;
+            m_cur_case_type : int
 
-{ CONSTRUCT }
-constructor curve_point.Construct(x1 ,y1 ,mu1 : double );
-begin
- x   :=x1;
- y   :=y1;
- dist:=0;
- mu  :=mu1;
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-end;
+            function measure_time ( curve : curve_ptr ) : double
+            function find_point ( path : pod_deque_ptr ; dist : double ; i , j : unsigned_ptr ) : boolean
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+            function calc_max_error ( curve : curve_ptr ; scale : double ; max_angle_error : double_ptr ) : double
 
- m_ctrl_color.ConstrDbl(0 ,0.3 ,0.5 ,0.8 );
+            procedure on_draw; virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
+            procedure on_ctrl_change; virtual;
 
- m_angle_tolerance.Construct    (5.0 ,5.0 ,240.0 ,12.0 ,not flip_y_ );
- m_approximation_scale.Construct(5.0 ,17 + 5.0 , 240.0 ,17 + 12.0 ,not flip_y_ );
- m_cusp_limit.Construct         (5.0 ,17 + 17 + 5.0 ,240.0 ,17 + 17 + 12.0 ,not flip_y_ );
- m_width.Construct              (245.0 ,5.0 ,495.0 ,12.0 ,not flip_y_ );
- m_show_points.Construct        (250.0 ,15 + 5 ,'Show Points' ,not flip_y_ );
- m_show_outline.Construct       (250.0 ,30 + 5 ,'Show Stroke Outline' ,not flip_y_ );
- m_curve_type.Construct         (535.0 ,5.0 ,535.0 + 115.0 ,55.0 ,not flip_y_ );
- m_case_type.Construct          (535.0 ,60.0 ,535.0 + 115.0 ,195.0 ,not flip_y_ );
- m_inner_join.Construct         (535.0 ,200.0 ,535.0 + 115.0 ,290.0 ,not flip_y_ );
- m_line_join.Construct          (535.0 ,295.0 ,535.0 + 115.0 ,385.0 ,not flip_y_ );
- m_line_cap.Construct           (535.0 ,395.0 ,535.0 + 115.0 ,455.0 ,not flip_y_ );
+        { BEZIER4_POINT }
+    procedure bezier4_point ( x1 , y1 , x2 , y2 , x3 , y3 , x4 , y4 , mu : double ; x , y : double_ptr ):
+        var
+            mum1 , mum13 , mu3 : double
 
- m_cur_case_type:=-1;
+        mum1 := 1 - mu
+        mum13 := mum1 * mum1 * mum1
+        mu3 := mu * mu * mu
 
- m_curve1.Construct;
- m_curve1.line_color_(@m_ctrl_color );
+        x ^ := mum13 * x1 + 3 * mu * mum1 * mum1 * x2 + 3 * mu * mu * mum1 * x3 + mu3 * x4
+        y ^ := mum13 * y1 + 3 * mu * mum1 * mum1 * y2 + 3 * mu * mu * mum1 * y3 + mu3 * y4
 
- m_curve1.curve_(170 ,424 ,13 ,87 ,488 ,423 ,26 ,333 );
- //m_curve1.curve_(26.000 ,333.000 ,276.000 ,126.000 ,402.000 ,479.000 ,26.000 ,333.000 ); // Loop with p1==p4
- //m_curve1.curve_(378.000 ,439.000 ,378.000 ,497.000 ,487.000 ,432.000 ,14.000 ,338.000 ); // Narrow loop
- //m_curve1.curve_(288.000 ,283.000 ,232.000 ,89.000 ,66.000 ,197.000 ,456.000 ,241.000 ); // Loop
- //m_curve1.curve_(519.000 ,142.000 ,97.000 ,147.000 ,69.000 ,147.000 ,30.000 ,144.000 ); // Almost straight
- //m_curve1.curve_(100 ,100 ,200 ,100 ,100 ,200 ,200 ,200 ); // A "Z" case
- //m_curve1.curve_(150 ,150 ,350 ,150 ,150 ,150 ,350 ,150 ); // Degenerate
- //m_curve1.curve_(409 ,330 ,300 ,200 ,200 ,200 ,401 ,263 ); // Strange cusp
- //m_curve1.curve_(129 ,233 ,172 ,320 ,414 ,253 ,344 ,236 ); // Curve cap
- //m_curve1.curve_(100 ,100 ,100 ,200 ,100 ,100 ,110 ,100 ); // A "boot"
- //m_curve1.curve_(225 ,150 ,60 ,150 ,460 ,150 ,295 ,150 ); // 2----1----4----3
- //m_curve1.curve_(162.2 ,248.801 ,162.2 ,248.801 ,266 ,284 ,394 ,335 );  // Coinciding 1-2
- //m_curve1.curve_(162.200 ,248.801 ,162.200 ,248.801 ,257.000 ,301.000 ,394.000 ,335.000 ); // Coinciding 1-2
- //m_curve1.curve_(394.000 ,335.000 ,257.000 ,301.000 ,162.200 ,248.801 ,162.200 ,248.801 ); // Coinciding 3-4
- //m_curve1.curve_(84.200000 ,302.80100 ,84.200000 ,302.80100 ,79.000000 ,292.40100 ,97.001000 ,304.40100 ); // From tiger.svg
- //m_curve1.curve_(97.001000 ,304.40100 ,79.000000 ,292.40100 ,84.200000 ,302.80100 ,84.200000 ,302.80100 ); // From tiger.svg opposite dir
- //m_curve1.curve_(475 ,157 ,200 ,100 ,453 ,100 ,222 ,157 ); // Cusp, failure for Adobe SVG
+    { CONSTRUCT }
+    constructor curve_point . Construct:
+        x := 0
+        y := 0
+        dist := 0
+        mu := 0
 
- add_ctrl(@m_curve1 );
+    { CONSTRUCT }
+    constructor curve_point . Construct ( x1 , y1 , mu1 : double ):
+        x := x1
+        y := y1
+        dist := 0
+        mu := mu1
 
- m_curve1.no_transform;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
- m_angle_tolerance.label_('Angle Tolerance=%.0f deg' );
- m_angle_tolerance.range_(0 ,90 );
- m_angle_tolerance.value_(15 );
+        m_ctrl_color . ConstrDbl ( 0 , 0.3 , 0.5 , 0.8 )
 
- add_ctrl(@m_angle_tolerance );
+        m_angle_tolerance . Construct ( 5.0 , 5.0 , 240.0 , 12.0 , not flip_y_ )
+        m_approximation_scale . Construct ( 5.0 , 17 + 5.0 , 240.0 , 17 + 12.0 , not flip_y_ )
+        m_cusp_limit . Construct ( 5.0 , 17 + 17 + 5.0 , 240.0 , 17 + 17 + 12.0 , not flip_y_ )
+        m_width . Construct ( 245.0 , 5.0 , 495.0 , 12.0 , not flip_y_ )
+        m_show_points . Construct ( 250.0 , 15 + 5 , 'Show Points' , not flip_y_ )
+        m_show_outline . Construct ( 250.0 , 30 + 5 , 'Show Stroke Outline' , not flip_y_ )
+        m_curve_type . Construct ( 535.0 , 5.0 , 535.0 + 115.0 , 55.0 , not flip_y_ )
+        m_case_type . Construct ( 535.0 , 60.0 , 535.0 + 115.0 , 195.0 , not flip_y_ )
+        m_inner_join . Construct ( 535.0 , 200.0 , 535.0 + 115.0 , 290.0 , not flip_y_ )
+        m_line_join . Construct ( 535.0 , 295.0 , 535.0 + 115.0 , 385.0 , not flip_y_ )
+        m_line_cap . Construct ( 535.0 , 395.0 , 535.0 + 115.0 , 455.0 , not flip_y_ )
 
- m_angle_tolerance.no_transform;
+        m_cur_case_type := - 1
 
- m_approximation_scale.label_('Approximation Scale=%.3f' );
- m_approximation_scale.range_(0.1 ,5 );
- m_approximation_scale.value_(1.0 );
+        m_curve1 . Construct
+        m_curve1 . line_color_ ( @ m_ctrl_color )
 
- add_ctrl(@m_approximation_scale );
+        m_curve1 . curve_ ( 170 , 424 , 13 , 87 , 488 , 423 , 26 , 333 )
+        //m_curve1.curve_(26.000 ,333.000 ,276.000 ,126.000 ,402.000 ,479.000 ,26.000 ,333.000 ); // Loop with p1==p4
+        //m_curve1.curve_(378.000 ,439.000 ,378.000 ,497.000 ,487.000 ,432.000 ,14.000 ,338.000 ); // Narrow loop
+        //m_curve1.curve_(288.000 ,283.000 ,232.000 ,89.000 ,66.000 ,197.000 ,456.000 ,241.000 ); // Loop
+        //m_curve1.curve_(519.000 ,142.000 ,97.000 ,147.000 ,69.000 ,147.000 ,30.000 ,144.000 ); // Almost straight
+        //m_curve1.curve_(100 ,100 ,200 ,100 ,100 ,200 ,200 ,200 ); // A "Z" case
+        //m_curve1.curve_(150 ,150 ,350 ,150 ,150 ,150 ,350 ,150 ); // Degenerate
+        //m_curve1.curve_(409 ,330 ,300 ,200 ,200 ,200 ,401 ,263 ); // Strange cusp
+        //m_curve1.curve_(129 ,233 ,172 ,320 ,414 ,253 ,344 ,236 ); // Curve cap
+        //m_curve1.curve_(100 ,100 ,100 ,200 ,100 ,100 ,110 ,100 ); // A "boot"
+        //m_curve1.curve_(225 ,150 ,60 ,150 ,460 ,150 ,295 ,150 ); // 2----1----4----3
+        //m_curve1.curve_(162.2 ,248.801 ,162.2 ,248.801 ,266 ,284 ,394 ,335 );  // Coinciding 1-2
+        //m_curve1.curve_(162.200 ,248.801 ,162.200 ,248.801 ,257.000 ,301.000 ,394.000 ,335.000 ); // Coinciding 1-2
+        //m_curve1.curve_(394.000 ,335.000 ,257.000 ,301.000 ,162.200 ,248.801 ,162.200 ,248.801 ); // Coinciding 3-4
+        //m_curve1.curve_(84.200000 ,302.80100 ,84.200000 ,302.80100 ,79.000000 ,292.40100 ,97.001000 ,304.40100 ); // From tiger.svg
+        //m_curve1.curve_(97.001000 ,304.40100 ,79.000000 ,292.40100 ,84.200000 ,302.80100 ,84.200000 ,302.80100 ); // From tiger.svg opposite dir
+        //m_curve1.curve_(475 ,157 ,200 ,100 ,453 ,100 ,222 ,157 ); // Cusp, failure for Adobe SVG
 
- m_approximation_scale.no_transform;
+        add_ctrl ( @ m_curve1 )
 
- m_cusp_limit.label_('Cusp Limit=%.0f deg' );
- m_cusp_limit.range_(0 ,90);
- m_cusp_limit.value_(0 );
+        m_curve1 . no_transform
 
- add_ctrl(@m_cusp_limit );
+        m_angle_tolerance . label_ ( 'Angle Tolerance=%.0f deg' )
+        m_angle_tolerance . range_ ( 0 , 90 )
+        m_angle_tolerance . value_ ( 15 )
 
- m_cusp_limit.no_transform;
+        add_ctrl ( @ m_angle_tolerance )
 
- m_width.label_('Width=%.2f' );
- m_width.range_(0.0 ,100 );
- m_width.value_(50.0 );
+        m_angle_tolerance . no_transform
 
- add_ctrl(@m_width );
+        m_approximation_scale . label_ ( 'Approximation Scale=%.3f' )
+        m_approximation_scale . range_ ( 0.1 , 5 )
+        m_approximation_scale . value_ ( 1.0 )
 
- m_width.no_transform;
+        add_ctrl ( @ m_approximation_scale )
 
- add_ctrl(@m_show_points );
+        m_approximation_scale . no_transform
 
- m_show_points.no_transform;
- m_show_points.status_(true );
+        m_cusp_limit . label_ ( 'Cusp Limit=%.0f deg' )
+        m_cusp_limit . range_ ( 0 , 90 )
+        m_cusp_limit . value_ ( 0 )
 
- add_ctrl(@m_show_outline );
+        add_ctrl ( @ m_cusp_limit )
 
- m_show_outline.no_transform;
- m_show_outline.status_(true );
+        m_cusp_limit . no_transform
 
- m_curve_type.add_item ('Incremental' );
- m_curve_type.add_item ('Subdiv' );
- m_curve_type.cur_item_(1 );
+        m_width . label_ ( 'Width=%.2f' )
+        m_width . range_ ( 0.0 , 100 )
+        m_width . value_ ( 50.0 )
 
- add_ctrl(@m_curve_type );
+        add_ctrl ( @ m_width )
 
- m_curve_type.no_transform;
+        m_width . no_transform
 
- m_case_type.text_size_     (7 );
- m_case_type.text_thickness_(1.0 );
+        add_ctrl ( @ m_show_points )
 
- m_case_type.add_item('Random' );
- m_case_type.add_item('13---24' );
- m_case_type.add_item('Smooth Cusp 1' );
- m_case_type.add_item('Smooth Cusp 2' );
- m_case_type.add_item('Real Cusp 1' );
- m_case_type.add_item('Real Cusp 2' );
- m_case_type.add_item('Fancy Stroke' );
- m_case_type.add_item('Jaw' );
- m_case_type.add_item('Ugly Jaw' );
+        m_show_points . no_transform
+        m_show_points . status_ ( true )
 
- add_ctrl(@m_case_type );
+        add_ctrl ( @ m_show_outline )
 
- m_case_type.no_transform;
+        m_show_outline . no_transform
+        m_show_outline . status_ ( true )
 
- m_inner_join.text_size_(8 );
+        m_curve_type . add_item ( 'Incremental' )
+        m_curve_type . add_item ( 'Subdiv' )
+        m_curve_type . cur_item_ ( 1 )
 
- m_inner_join.add_item ('Inner Bevel' );
- m_inner_join.add_item ('Inner Miter' );
- m_inner_join.add_item ('Inner Jag' );
- m_inner_join.add_item ('Inner Round' );
- m_inner_join.cur_item_(3 );
+        add_ctrl ( @ m_curve_type )
 
- add_ctrl(@m_inner_join );
+        m_curve_type . no_transform
 
- m_inner_join.no_transform;
+        m_case_type . text_size_ ( 7 )
+        m_case_type . text_thickness_ ( 1.0 )
 
- m_line_join.text_size_(8 );
+        m_case_type . add_item ( 'Random' )
+        m_case_type . add_item ( '13---24' )
+        m_case_type . add_item ( 'Smooth Cusp 1' )
+        m_case_type . add_item ( 'Smooth Cusp 2' )
+        m_case_type . add_item ( 'Real Cusp 1' )
+        m_case_type . add_item ( 'Real Cusp 2' )
+        m_case_type . add_item ( 'Fancy Stroke' )
+        m_case_type . add_item ( 'Jaw' )
+        m_case_type . add_item ( 'Ugly Jaw' )
 
- m_line_join.add_item ('Miter Join' );
- m_line_join.add_item ('Miter Revert' );
- m_line_join.add_item ('Miter Round' );
- m_line_join.add_item ('Round Join' );
- m_line_join.add_item ('Bevel Join' );
- m_line_join.cur_item_(1 );
+        add_ctrl ( @ m_case_type )
 
- add_ctrl(@m_line_join );
+        m_case_type . no_transform
 
- m_line_join.no_transform;
+        m_inner_join . text_size_ ( 8 )
 
- m_line_cap.text_size_(8 );
+        m_inner_join . add_item ( 'Inner Bevel' )
+        m_inner_join . add_item ( 'Inner Miter' )
+        m_inner_join . add_item ( 'Inner Jag' )
+        m_inner_join . add_item ( 'Inner Round' )
+        m_inner_join . cur_item_ ( 3 )
 
- m_line_cap.add_item ('Butt Cap' );
- m_line_cap.add_item ('Square Cap' );
- m_line_cap.add_item ('Round Cap' );
- m_line_cap.cur_item_(0 );
+        add_ctrl ( @ m_inner_join )
 
- add_ctrl(@m_line_cap );
+        m_inner_join . no_transform
 
- m_line_cap.no_transform;
+        m_line_join . text_size_ ( 8 )
 
-end;
+        m_line_join . add_item ( 'Miter Join' )
+        m_line_join . add_item ( 'Miter Revert' )
+        m_line_join . add_item ( 'Miter Round' )
+        m_line_join . add_item ( 'Round Join' )
+        m_line_join . add_item ( 'Bevel Join' )
+        m_line_join . cur_item_ ( 1 )
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        add_ctrl ( @ m_line_join )
 
- m_angle_tolerance.Destruct;
- m_approximation_scale.Destruct;
- m_cusp_limit.Destruct;
- m_width.Destruct;
- m_show_points.Destruct;
- m_show_outline.Destruct;
- m_curve_type.Destruct;
- m_case_type.Destruct;
- m_inner_join.Destruct;
- m_line_join.Destruct;
- m_line_cap.Destruct;
- m_curve1.Destruct;
+        m_line_join . no_transform
 
-end;
+        m_line_cap . text_size_ ( 8 )
 
-{ MEASURE_TIME }
-function the_application.measure_time;
-var
- i : int;
+        m_line_cap . add_item ( 'Butt Cap' )
+        m_line_cap . add_item ( 'Square Cap' )
+        m_line_cap . add_item ( 'Round Cap' )
+        m_line_cap . cur_item_ ( 0 )
 
- x ,y : double;
+        add_ctrl ( @ m_line_cap )
 
-begin
- start_timer;
+        m_line_cap . no_transform
 
- for i:=0 to 99 do
-  begin
-   curve.init4(
-    m_curve1._x1 ,m_curve1._y1 ,
-    m_curve1._x2 ,m_curve1._y2 ,
-    m_curve1._x3 ,m_curve1._y3 ,
-    m_curve1._x4 ,m_curve1._y4 );
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-   curve.rewind(0 );
+        m_angle_tolerance . Destruct
+        m_approximation_scale . Destruct
+        m_cusp_limit . Destruct
+        m_width . Destruct
+        m_show_points . Destruct
+        m_show_outline . Destruct
+        m_curve_type . Destruct
+        m_case_type . Destruct
+        m_inner_join . Destruct
+        m_line_join . Destruct
+        m_line_cap . Destruct
+        m_curve1 . Destruct
 
-   while not is_stop(curve.vertex(@x ,@y ) ) do;
+    { MEASURE_TIME }
+    function the_application . measure_time:
+        var
+            i : int
 
-  end;
+            x , y : double
 
- result:=elapsed_time * 10;
+        start_timer
 
-end;
+        for i := 0 to 99 do:
+            curve . init4 ( m_curve1 . _x1 , m_curve1 . _y1 , m_curve1 . _x2 , m_curve1 . _y2 , m_curve1 . _x3 , m_curve1 . _y3 , m_curve1 . _x4 , m_curve1 . _y4 )
 
-{ FIND_POINT }
-function the_application.find_point;
-var
- k : int;
+            curve . rewind ( 0 )
 
-begin
- j^:=path.size - 1;
- i^:=0;
+            while not is_stop ( curve . vertex ( @ x , @ y ) ) do:
 
- while j^ - i^ > 1 do
-  begin
-   k:=shr_int32(i^ + j^ ,1 );
+        result := elapsed_time * 10
 
-   if dist < vertex_dist_ptr(path.array_operator(k ) ).dist then
-    j^:=k
-   else
-    i^:=k;
+    { FIND_POINT }
+    function the_application . find_point:
+        var
+            k : int
 
-  end;
+        j ^ := path . size - 1
+        i ^ := 0
 
- result:=true;
+        while j ^ - i ^ > 1 do:
+            k := shr_int32 ( i ^ + j ^ , 1 )
 
-end;
+            if dist < vertex_dist_ptr ( path . array_operator ( k ) ) . dist then:
+                j ^ := k
+            else:
+                i ^ := k
 
-{ CALC_MAX_ERROR }
-function the_application.calc_max_error;
-var
- cmd ,i ,idx1 ,idx2 : unsigned;
+        result := true
 
- x ,y ,curve_dist ,mu ,reference_dist ,max_error ,err ,aerr ,a1 ,a2 ,da : double;
+    { CALC_MAX_ERROR }
+    function the_application . calc_max_error:
+        var
+            cmd , i , idx1 , idx2 : unsigned
 
- curve_points ,reference_points : pod_deque;
+            x , y , curve_dist , mu , reference_dist , max_error , err , aerr , a1 , a2 , da : double
 
- vd : vertex_dist;
- cp : curve_point;
+            curve_points , reference_points : pod_deque
 
-begin
- curve_points.Construct    (sizeof(vertex_dist ) ,8 );
- reference_points.Construct(sizeof(curve_point ) ,8 );
+            vd : vertex_dist
+            cp : curve_point
 
- curve.approximation_scale_(m_approximation_scale._value * scale );
+        curve_points . Construct ( sizeof ( vertex_dist ) , 8 )
+        reference_points . Construct ( sizeof ( curve_point ) , 8 )
 
- curve.init4(
-  m_curve1._x1 ,m_curve1._y1 ,
-  m_curve1._x2 ,m_curve1._y2 ,
-  m_curve1._x3 ,m_curve1._y3 ,
-  m_curve1._x4 ,m_curve1._y4 );
+        curve . approximation_scale_ ( m_approximation_scale . _value * scale )
 
- curve.rewind(0 );
+        curve . init4 ( m_curve1 . _x1 , m_curve1 . _y1 , m_curve1 . _x2 , m_curve1 . _y2 , m_curve1 . _x3 , m_curve1 . _y3 , m_curve1 . _x4 , m_curve1 . _y4 )
 
- vd.dist:=0;
+        curve . rewind ( 0 )
 
- cmd:=curve.vertex(@x ,@y );
+        vd . dist := 0
 
- while not is_stop(cmd ) do
-  begin
-   if is_vertex(cmd ) then
-    begin
-     vd.x:=x;
-     vd.y:=y;
+        cmd := curve . vertex ( @ x , @ y )
 
-     curve_points.add(@vd );
+        while not is_stop ( cmd ) do:
+            if is_vertex ( cmd ) then:
+                vd . x := x
+                vd . y := y
 
-    end;
+                curve_points . add ( @ vd )
 
-   cmd:=curve.vertex(@x ,@y );
+            cmd := curve . vertex ( @ x , @ y )
 
-  end;
+        curve_dist := 0
 
- curve_dist:=0;
+        i := 1
 
- i:=1;
+        while i < curve_points . size do:
+            vertex_dist_ptr ( curve_points . array_operator ( i - 1 ) ) . dist := curve_dist
 
- while i < curve_points.size do
-  begin
-   vertex_dist_ptr(curve_points.array_operator(i - 1 ) ).dist:=curve_dist;
+            curve_dist := curve_dist + calc_distance ( vertex_dist_ptr ( curve_points . array_operator ( i - 1 ) ) . x , vertex_dist_ptr ( curve_points . array_operator ( i - 1 ) ) . y , vertex_dist_ptr ( curve_points . array_operator ( i ) ) . x , vertex_dist_ptr ( curve_points . array_operator ( i ) ) . y )
 
-   curve_dist:=
-    curve_dist +
-    calc_distance(
-     vertex_dist_ptr(curve_points.array_operator(i - 1 ) ).x ,
-     vertex_dist_ptr(curve_points.array_operator(i - 1 ) ).y ,
-     vertex_dist_ptr(curve_points.array_operator(i ) ).x ,
-     vertex_dist_ptr(curve_points.array_operator(i ) ).y );
+            inc ( i )
 
-   inc(i );
+        vertex_dist_ptr ( curve_points . array_operator ( curve_points . size - 1 ) ) . dist := curve_dist
 
-  end;
+        for i := 0 to 4095 do:
+            mu := i / 4095.0
 
- vertex_dist_ptr(curve_points.array_operator(curve_points.size - 1 ) ).dist:=curve_dist;
+            bezier4_point ( m_curve1 . _x1 , m_curve1 . _y1 , m_curve1 . _x2 , m_curve1 . _y2 , m_curve1 . _x3 , m_curve1 . _y3 , m_curve1 . _x4 , m_curve1 . _y4 , mu , @ x , @ y )
 
- for i:=0 to 4095 do
-  begin
-   mu:=i / 4095.0;
+            cp . Construct ( x , y , mu )
 
-   bezier4_point(
-    m_curve1._x1 , m_curve1._y1 ,
-    m_curve1._x2 , m_curve1._y2 ,
-    m_curve1._x3 , m_curve1._y3 ,
-    m_curve1._x4 , m_curve1._y4 ,
-    mu ,@x ,@y );
+            reference_points . add ( @ cp )
 
-   cp.Construct(x ,y ,mu );
+        reference_dist := 0
 
-   reference_points.add(@cp );
+        i := 1
 
-  end;
+        while i < reference_points . size do:
+            curve_point_ptr ( reference_points . array_operator ( i - 1 ) ) . dist := reference_dist
 
- reference_dist:=0;
+            reference_dist := reference_dist + calc_distance ( curve_point_ptr ( reference_points . array_operator ( i - 1 ) ) . x , curve_point_ptr ( reference_points . array_operator ( i - 1 ) ) . y , curve_point_ptr ( reference_points . array_operator ( i ) ) . x , curve_point_ptr ( reference_points . array_operator ( i ) ) . y )
 
- i:=1;
+            inc ( i )
 
- while i < reference_points.size do
-  begin
-   curve_point_ptr(reference_points.array_operator(i - 1 ) ).dist:=reference_dist;
+        curve_point_ptr ( reference_points . array_operator ( reference_points . size - 1 ) ) . dist := reference_dist
 
-   reference_dist:=
-    reference_dist +
-    calc_distance(
-     curve_point_ptr(reference_points.array_operator(i - 1 ) ).x ,
-     curve_point_ptr(reference_points.array_operator(i - 1 ) ).y ,
-     curve_point_ptr(reference_points.array_operator(i ) ).x ,
-     curve_point_ptr(reference_points.array_operator(i ) ).y );
+        idx1 := 0
+        idx2 := 1
 
-   inc(i );
+        max_error := 0
 
-  end;
+        i := 0
 
- curve_point_ptr(reference_points.array_operator(reference_points.size - 1 ) ).dist:=reference_dist;
+        while i < reference_points . size do:
+            if find_point ( @ curve_points , curve_point_ptr ( reference_points . array_operator ( i ) ) . dist , @ idx1 , @ idx2 ) then:
+                err := Abs ( calc_line_point_distance ( vertex_dist_ptr ( curve_points . array_operator ( idx1 ) ) . x , vertex_dist_ptr ( curve_points . array_operator ( idx1 ) ) . y , vertex_dist_ptr ( curve_points . array_operator ( idx2 ) ) . x , vertex_dist_ptr ( curve_points . array_operator ( idx2 ) ) . y , curve_point_ptr ( reference_points . array_operator ( i ) ) . x , curve_point_ptr ( reference_points . array_operator ( i ) ) . y ) )
 
- idx1:=0;
- idx2:=1;
+                if err > max_error then:
+                    max_error := err
 
- max_error:=0;
+            inc ( i )
 
- i:=0;
+        aerr := 0
 
- while i < reference_points.size do
-  begin
-   if find_point(
-       @curve_points ,
-       curve_point_ptr(reference_points.array_operator(i ) ).dist ,
-       @idx1 ,@idx2 ) then
-    begin
-     err:=
-      Abs(
-       calc_line_point_distance(
-        vertex_dist_ptr(curve_points.array_operator(idx1 ) ).x ,
-        vertex_dist_ptr(curve_points.array_operator(idx1 ) ).y ,
-        vertex_dist_ptr(curve_points.array_operator(idx2 ) ).x ,
-        vertex_dist_ptr(curve_points.array_operator(idx2 ) ).y ,
-        curve_point_ptr(reference_points.array_operator(i ) ).x ,
-        curve_point_ptr(reference_points.array_operator(i ) ).y ) );
+        i := 2
 
-     if err > max_error then
-      max_error:=err;
+        while i < curve_points . size do:
+            a1 := ArcTan2 ( vertex_dist_ptr ( curve_points . array_operator ( i - 1 ) ) . y - vertex_dist_ptr ( curve_points . array_operator ( i - 2 ) ) . y , vertex_dist_ptr ( curve_points . array_operator ( i - 1 ) ) . x - vertex_dist_ptr ( curve_points . array_operator ( i - 2 ) ) . x )
 
-    end;
+            a2 := ArcTan2 ( vertex_dist_ptr ( curve_points . array_operator ( i ) ) . y - vertex_dist_ptr ( curve_points . array_operator ( i - 1 ) ) . y , vertex_dist_ptr ( curve_points . array_operator ( i ) ) . x - vertex_dist_ptr ( curve_points . array_operator ( i - 1 ) ) . x )
 
-   inc(i );
+            da := Abs ( a1 - a2 )
 
-  end;
+            if da >= pi then:
+                da := 2 * pi - da
 
- aerr:=0;
+            if da > aerr then:
+                aerr := da
 
- i:=2;
+            inc ( i )
 
- while i < curve_points.size do
-  begin
-   a1:=
-    ArcTan2(
-     vertex_dist_ptr(curve_points.array_operator(i - 1 ) ).y -
-     vertex_dist_ptr(curve_points.array_operator(i - 2 ) ).y ,
-     vertex_dist_ptr(curve_points.array_operator(i - 1 ) ).x -
-     vertex_dist_ptr(curve_points.array_operator(i - 2 ) ).x );
+        max_angle_error ^ := aerr * 180.0 / pi
 
-   a2:=
-    ArcTan2(
-     vertex_dist_ptr(curve_points.array_operator(i ) ).y -
-     vertex_dist_ptr(curve_points.array_operator(i - 1 ) ).y ,
-     vertex_dist_ptr(curve_points.array_operator(i ) ).x -
-     vertex_dist_ptr(curve_points.array_operator(i - 1 ) ).x );
+        result := max_error * scale
 
-   da:=Abs(a1 - a2 );
+        curve_points . Destruct
+        reference_points . Destruct
 
-   if da >= pi then
-    da:=2 * pi - da;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            ren_base : renderer_base
+            rgba : aggclr
 
-   if da > aerr then
-    aerr:=da;
+            pf : pixel_formats
+            ren : renderer_scanline_aa_solid
+            ras : rasterizer_scanline_aa
+            sl : scanline_u8
 
-   inc(i );
+            path : path_storage
+            curve : curve4
+            stroke , stroke2 : conv_stroke
 
-  end;
+            ell : ellipse
+            buf : array [ 0 .. 511 ] of char
 
- max_angle_error^:=aerr * 180.0 / pi;
+            t : gsv_text
+            pt : conv_stroke
 
- result:=max_error * scale;
+            cmd , num_points1 : unsigned
 
- curve_points.Destruct;
- reference_points.Destruct;
+            x , y , curve_time , max_angle_error_01 , max_angle_error_1 , max_angle_error1 , max_angle_error_10 , max_angle_error_100 , max_error_01 , max_error_1 , max_error1 , max_error_10 , max_error_100 : double
 
-end;
+            a : ellipse
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- ren_base : renderer_base;
- rgba     : aggclr;
+        // Initialize structures
+        pixfmt_bgr24 ( pf , rbuf_window )
 
- pf  : pixel_formats;
- ren : renderer_scanline_aa_solid;
- ras : rasterizer_scanline_aa;
- sl  : scanline_u8;
+        ren_base . Construct ( @ pf )
+        rgba . ConstrDbl ( 1.0 , 1.0 , 0.95 )
+        ren_base . clear ( @ rgba )
 
- path    : path_storage;
- curve   : curve4;
- stroke  ,
- stroke2 : conv_stroke;
+        ren . Construct ( @ ren_base )
 
- ell : ellipse;
- buf : array[0..511 ] of char;
+        ras . Construct
+        sl . Construct
 
- t  : gsv_text;
- pt : conv_stroke;
+        // Render Curve
+        path . Construct
 
- cmd ,num_points1 : unsigned;
+        curve_time := 0
 
- x ,y ,curve_time ,
+        path . remove_all
+        curve . Construct
 
- max_angle_error_01  ,
- max_angle_error_1   ,
- max_angle_error1    ,
- max_angle_error_10  ,
- max_angle_error_100 ,
+        curve . approximation_method_ ( curve_approximation_method_e ( m_curve_type . _cur_item ) )
+        curve . approximation_scale_ ( m_approximation_scale . _value )
 
- max_error_01  ,
- max_error_1   ,
- max_error1    ,
- max_error_10  ,
- max_error_100 : double;
+        curve . angle_tolerance_ ( deg2rad ( m_angle_tolerance . _value ) )
+        curve . cusp_limit_ ( deg2rad ( m_cusp_limit . _value ) )
 
- a : ellipse;
+        curve_time := measure_time ( @ curve )
 
-begin
-// Initialize structures
- pixfmt_bgr24(pf ,rbuf_window );
+        max_angle_error_01 := 0
+        max_angle_error_1 := 0
+        max_angle_error1 := 0
+        max_angle_error_10 := 0
+        max_angle_error_100 := 0
+        max_error_01 := 0
+        max_error_1 := 0
+        max_error1 := 0
+        max_error_10 := 0
+        max_error_100 := 0
 
- ren_base.Construct(@pf );
- rgba.ConstrDbl    (1.0 ,1.0 ,0.95 );
- ren_base.clear    (@rgba );
+        max_error_01 := calc_max_error ( @ curve , 0.01 , @ max_angle_error_01 )
+        max_error_1 := calc_max_error ( @ curve , 0.1 , @ max_angle_error_1 )
+        max_error1 := calc_max_error ( @ curve , 1 , @ max_angle_error1 )
+        max_error_10 := calc_max_error ( @ curve , 10 , @ max_angle_error_10 )
+        max_error_100 := calc_max_error ( @ curve , 100 , @ max_angle_error_100 )
 
- ren.Construct(@ren_base );
+        curve . approximation_scale_ ( m_approximation_scale . _value )
+        curve . angle_tolerance_ ( deg2rad ( m_angle_tolerance . _value ) )
+        curve . cusp_limit_ ( deg2rad ( m_cusp_limit . _value ) )
 
- ras.Construct;
- sl.Construct;
+        curve . init4 ( m_curve1 . _x1 , m_curve1 . _y1 , m_curve1 . _x2 , m_curve1 . _y2 , m_curve1 . _x3 , m_curve1 . _y3 , m_curve1 . _x4 , m_curve1 . _y4 )
 
-// Render Curve
- path.Construct;
+        path . add_path ( @ curve , 0 , false )
 
- curve_time:=0;
+        stroke . Construct ( @ path )
+        stroke . width_ ( m_width . _value )
 
- path.remove_all;
- curve.Construct;
+        stroke . line_join_ ( m_line_join . _cur_item )
+        stroke . line_cap_ ( m_line_cap . _cur_item )
+        stroke . inner_join_ ( m_inner_join . _cur_item )
+        stroke . inner_miter_limit_ ( 1.01 )
 
- curve.approximation_method_(curve_approximation_method_e(m_curve_type._cur_item ) );
- curve.approximation_scale_ (m_approximation_scale._value );
+        ras . add_path ( @ stroke )
+        rgba . ConstrDbl ( 0 , 0.5 , 0 , 0.5 )
+        ren . color_ ( @ rgba )
+        render_scanlines ( @ ras , @ sl , @ ren )
 
- curve.angle_tolerance_(deg2rad(m_angle_tolerance._value ) );
- curve.cusp_limit_     (deg2rad(m_cusp_limit._value ) );
+        // Render internal points
+        num_points1 := 0
 
- curve_time:=measure_time(@curve );
+        path . rewind ( 0 )
 
- max_angle_error_01 :=0;
- max_angle_error_1  :=0;
- max_angle_error1   :=0;
- max_angle_error_10 :=0;
- max_angle_error_100:=0;
- max_error_01       :=0;
- max_error_1        :=0;
- max_error1         :=0;
- max_error_10       :=0;
- max_error_100      :=0;
+        cmd := path . vertex ( @ x , @ y )
 
- max_error_01 :=calc_max_error(@curve ,0.01 ,@max_angle_error_01 );
- max_error_1  :=calc_max_error(@curve ,0.1  ,@max_angle_error_1 );
- max_error1   :=calc_max_error(@curve ,1    ,@max_angle_error1 );
- max_error_10 :=calc_max_error(@curve ,10   ,@max_angle_error_10 );
- max_error_100:=calc_max_error(@curve ,100  ,@max_angle_error_100 );
+        while not is_stop ( cmd ) do:
+            if m_show_points . _status then:
+                ell . Construct ( x , y , 1.5 , 1.5 , 8 )
 
- curve.approximation_scale_(m_approximation_scale._value );
- curve.angle_tolerance_    (deg2rad(m_angle_tolerance._value ) );
- curve.cusp_limit_         (deg2rad(m_cusp_limit._value ) );
+                ras . add_path ( @ ell )
+                rgba . ConstrDbl ( 0 , 0 , 0 , 0.5 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ ras , @ sl , @ ren )
 
- curve.init4(
-  m_curve1._x1 ,m_curve1._y1 ,
-  m_curve1._x2 ,m_curve1._y2 ,
-  m_curve1._x3 ,m_curve1._y3 ,
-  m_curve1._x4 ,m_curve1._y4 );
+            inc ( num_points1 )
 
- path.add_path(@curve ,0 ,false );
+            cmd := path . vertex ( @ x , @ y )
 
- stroke.Construct(@path );
- stroke.width_   (m_width._value );
-
- stroke.line_join_        (m_line_join._cur_item );
- stroke.line_cap_         (m_line_cap._cur_item );
- stroke.inner_join_       (m_inner_join._cur_item );
- stroke.inner_miter_limit_(1.01 );
-
- ras.add_path    (@stroke );
- rgba.ConstrDbl  (0 ,0.5 ,0 ,0.5 );
- ren.color_      (@rgba );
- render_scanlines(@ras ,@sl ,@ren );
-
-// Render internal points
- num_points1:=0;
-
- path.rewind(0 );
-
- cmd:=path.vertex(@x ,@y );
-
- while not is_stop(cmd ) do
-  begin
-   if m_show_points._status then
-    begin
-     ell.Construct(x ,y ,1.5 ,1.5 ,8 );
-
-     ras.add_path    (@ell );
-     rgba.ConstrDbl  (0 ,0 ,0 ,0.5 );
-     ren.color_      (@rgba );
-     render_scanlines(@ras ,@sl ,@ren );
-
-    end;
-
-   inc(num_points1 );
-
-   cmd:=path.vertex(@x ,@y );
-
-  end;
-
-// Render outline
- if m_show_outline._status then
-  begin
-  // Draw a stroke of the stroke to see the internals
-   stroke2.Construct(@stroke );
-   ras.add_path     (@stroke2 );
-   rgba.ConstrDbl   (0 ,0 ,0 ,0.5 );
-   ren.color_       (@rgba);
-   render_scanlines (@ras ,@sl ,@ren );
-
-  end;
+        // Render outline
+        if m_show_outline . _status then:
+            // Draw a stroke of the stroke to see the internals
+            stroke2 . Construct ( @ stroke )
+            ras . add_path ( @ stroke2 )
+            rgba . ConstrDbl ( 0 , 0 , 0 , 0.5 )
+            ren . color_ ( @ rgba )
+            render_scanlines ( @ ras , @ sl , @ ren )
 
 // Check ellipse and arc for the number of points
- {a.Construct     (100 ,100 ,m_width.value ,m_width.value ,0 );
+{a.Construct     (100 ,100 ,m_width.value ,m_width.value ,0 );
  ras.add_path    (@a );
  rgba.ConstrDbl  (0.5 ,0 ,0 ,0.5 );
  ren.color       (@rgba );

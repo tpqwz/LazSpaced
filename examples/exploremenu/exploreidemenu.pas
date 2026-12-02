@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit exploreidemenu;
+unit exploreidemenu
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  frmExploreMenu, LazarusPackageIntf;
+uses frmExploreMenu , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('frmExploreMenu', @frmExploreMenu.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'frmExploreMenu' , @ frmExploreMenu . Register )
 
 initialization
-  RegisterPackage('exploreidemenu', @Register);
+RegisterPackage ( 'exploreidemenu' , @ Register )
 end.

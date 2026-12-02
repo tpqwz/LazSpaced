@@ -16,27 +16,23 @@
  *****************************************************************************
 }
 
-unit Interfaces;
+unit Interfaces
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
-interface 
+interface
 
-uses
-  {$IFnDEF DisableUTF8RTL}
-  LazUTF8,
-  {$ENDIF}
-  InterfaceBase;
+uses {$IFnDEF DisableUTF8RTL} LazUTF8 , {$ENDIF} InterfaceBase
 
 implementation
 
-uses
-  Win32Int, Forms;
+uses Win32Int , Forms
 
 initialization
-  CreateWidgetset(TWin32WidgetSet);
+CreateWidgetset ( TWin32WidgetSet )
 
 finalization
-  FreeWidgetSet;
+FreeWidgetSet
 
 end.

@@ -44,92 +44,86 @@
   editor page so it is split horizontal, whatever.
 
 }
-unit pgEditor;
+unit pgEditor
 
 {$mode objfpc}
 {$h+}
 
 interface
 
-uses SysUtils, Classes, dom, xmlread, xmlwrite, Forms, Controls, ExtCtrls,
-     ComCtrls, Dialogs, freditor, frpeditor, fpdeutil, LazFileUtils, LazUTF8;
+uses SysUtils , Classes , dom , xmlread , xmlwrite , Forms , Controls , ExtCtrls , ComCtrls , Dialogs , freditor , frpeditor , fpdeutil , LazFileUtils , LazUTF8
 
 type
-  TEditorPageNew = class(TFrame)
+    TEditorPageNew = class ( TFrame ):
 
-  end;
+type
 
-Type
-
-  { TEditorPage }
-  TEditorPage = Class(TTabSheet)
-  Private
-    FDocument : TXMLDocument;
-    FPackages : TPackageEditor;
-    FElement : TElementEditor;
-    FSplitter : TSplitter;
-    FFileNAme : String;
-    Procedure ElementSelected(Node : TDomElement) ;
-    function FindElement(const ElementName: String; Out PE,ME : TDomElement): TDomElement;
-    function FindElementNode(AParent: TDomElement; const ANodeName: String;
-      const AElementName: string): TDomElement;
-    Procedure TopicSelected(Node : TDomElement) ;
-    Procedure ModuleSelected(Node : TDomElement) ;
-    Procedure PackageSelected(Node : TDomElement) ;
-//    Procedure SelectionChanged(Sender : TObject; Node : TDomElement) ;
-//    Procedure ElementDeSelected(Sender : TObject; Node : TDomElement) ;
-    Function GetCurrentSelection : String;
-    Function GetCurrentPackage : TDomElement;
-    Function GetCurrentModule : TDomElement;
-    Function GetCurrentTopic : TDomElement;
-    Function GetCurrentElement : TDomElement;
-    Procedure SetCurrentModule(Value : TDomElement);
-    Procedure SetCurrentTopic(Value : TDomElement);
-    Procedure SetCurrentPackage(Value : TDomElement);
-    Procedure SetCurrentElement(Value : TDomElement);
-    Procedure SetModified(Value : Boolean);
-    Function  GetModified : Boolean;
-    Function MakeBackup(FN : String) : Boolean;
-    Procedure DisplayDocument(Const AStartNode : String = '');
-    Procedure ElementChanged(Sender: TObject);
-  protected
-    procedure SetParent(NewParent: TWinControl); override;
-  Public
-    constructor Create(AOwner : TComponent); override;
-    Function  FirstPackage : TDomElement;
-    Function  FirstModule(APackage : TDomElement) : TDomElement;
-    Procedure LoadFromFile(FN : String; Const AStartNode : String = '');
-    Procedure LoadFromStream(S : TStream);
-    Procedure SaveToFile(FN : String);
-    Procedure SetFileName(FN : String);
-    Procedure InsertTag(TagType : TTagType);
-    Procedure InsertLink(LinkTarget,LinkText : String);
-    Procedure InsertTable(Cols,Rows : Integer; UseHeader : Boolean);
-    Procedure InsertShortPrintLink(pLinkTarget: string);
-    Procedure InsertItemizeList(ItemsCount: Integer);
-    Procedure InsertEnumerateList(ItemsCount: Integer);
-    Procedure NewPackage(APackageName : String);
-    Procedure NewModule(AModuleName : String);
-    Procedure NewTopic(ATopicName : String);
-    procedure NewElement(AElementName: String);
-    Procedure GetElementList(List : TStrings);
-    function  GetInitialDir: String;
-    Procedure ClearDocument;
-    procedure UpdateTree;
-    Function CanInsertTag(TagType : TTagType) : Boolean;
-    Property FileName : String Read FFileName;
-    Property CurrentSelection : String Read GetCurrentSelection;
-    Property CurrentPackage : TDomElement Read GetCurrentPackage Write SetCurrentPackage;
-    Property CurrentModule : TDomElement Read GetCurrentModule Write SetCurrentModule;
-    Property CurrentTopic : TDomElement Read GetCurrentTopic Write SetCurrentTopic;
-    Property CurrentElement : TDomElement Read GetCurrentElement Write SetCurrentElement;
-    Property Modified : Boolean Read GetModified Write SetModified;
-  end;
-
+    { TEditorPage }
+    TEditorPage = Class ( TTabSheet ):
+        private
+        FDocument : TXMLDocument
+        FPackages : TPackageEditor
+        FElement : TElementEditor
+        FSplitter : TSplitter
+        FFileNAme : String
+        Procedure ElementSelected ( Node : TDomElement )
+        function FindElement ( const ElementName : String ; Out PE , ME : TDomElement ) : TDomElement
+        function FindElementNode ( AParent : TDomElement ; const ANodeName : String ; const AElementName : string ) : TDomElement
+        Procedure TopicSelected ( Node : TDomElement )
+        Procedure ModuleSelected ( Node : TDomElement )
+        Procedure PackageSelected ( Node : TDomElement )
+        //    Procedure SelectionChanged(Sender : TObject; Node : TDomElement) ;
+        //    Procedure ElementDeSelected(Sender : TObject; Node : TDomElement) ;
+        Function GetCurrentSelection : String
+        Function GetCurrentPackage : TDomElement
+        Function GetCurrentModule : TDomElement
+        Function GetCurrentTopic : TDomElement
+        Function GetCurrentElement : TDomElement
+        Procedure SetCurrentModule ( Value : TDomElement )
+        Procedure SetCurrentTopic ( Value : TDomElement )
+        Procedure SetCurrentPackage ( Value : TDomElement )
+        Procedure SetCurrentElement ( Value : TDomElement )
+        Procedure SetModified ( Value : Boolean )
+        Function GetModified : Boolean
+        Function MakeBackup ( FN : String ) : Boolean
+        Procedure DisplayDocument ( Const AStartNode : String = '' )
+        Procedure ElementChanged ( Sender : TObject )
+        protected
+        procedure SetParent ( NewParent : TWinControl ); override;
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        Function FirstPackage : TDomElement
+        Function FirstModule ( APackage : TDomElement ) : TDomElement
+        Procedure LoadFromFile ( FN : String ; Const AStartNode : String = '' )
+        Procedure LoadFromStream ( S : TStream )
+        Procedure SaveToFile ( FN : String )
+        Procedure SetFileName ( FN : String )
+        Procedure InsertTag ( TagType : TTagType )
+        Procedure InsertLink ( LinkTarget , LinkText : String )
+        Procedure InsertTable ( Cols , Rows : Integer ; UseHeader : Boolean )
+        Procedure InsertShortPrintLink ( pLinkTarget : string )
+        Procedure InsertItemizeList ( ItemsCount : Integer )
+        Procedure InsertEnumerateList ( ItemsCount : Integer )
+        Procedure NewPackage ( APackageName : String )
+        Procedure NewModule ( AModuleName : String )
+        Procedure NewTopic ( ATopicName : String )
+        procedure NewElement ( AElementName : String )
+        Procedure GetElementList ( List : TStrings )
+        function GetInitialDir : String
+        Procedure ClearDocument
+        procedure UpdateTree
+        Function CanInsertTag ( TagType : TTagType ) : Boolean
+        Property FileName : String Read FFileName
+        Property CurrentSelection : String Read GetCurrentSelection
+        Property CurrentPackage : TDomElement Read GetCurrentPackage Write SetCurrentPackage
+        Property CurrentModule : TDomElement Read GetCurrentModule Write SetCurrentModule
+        Property CurrentTopic : TDomElement Read GetCurrentTopic Write SetCurrentTopic
+        Property CurrentElement : TDomElement Read GetCurrentElement Write SetCurrentElement
+        Property Modified : Boolean Read GetModified Write SetModified
 
 implementation
 
-uses lazdeopts,lazdemsg;
+uses lazdeopts , lazdemsg
 
 {$R *.lfm}
 
@@ -137,505 +131,377 @@ uses lazdeopts,lazdemsg;
   TPageEditor
   ---------------------------------------------------------------------}
 
-constructor TEditorPage.Create(AOwner : TComponent);
-begin
-  inherited;
-  FPackages:=TPackageEditor.Create(Self);
-  FPackages.Parent:=Self;
-  FPackages.Align:=alLeft;
-  FPackages.OnSelectElement:=@ElementSelected;
-  FPackages.OnSelectModule:=@ModuleSelected;
-  FPackages.OnSelectPackage:=@PackageSelected;
-  FPackages.OnSelectTopic:=@TopicSelected;
-
-  FSplitter:=TSplitter.Create(Self);
-  FSPlitter.Parent:=Self;
-  FSplitter.Align:=alLeft;
-  FSplitter.Left:=1;
-  FSplitter.Width:=5;
-
-  FElement:=TElementEditor.Create(Self);
-  FElement.Parent:=Self;
-  FElement.Align:=AlClient;
-  FElement.OnGetElementList:=@GetELementList;
-  FElement.OnGetInitialDir:=@GetInitialDir;
-  FElement.OnChange:=@ElementChanged;
-end;
-
-
-
-Procedure TEditorPage.ClearDocument;
-
-begin
-  if (FDocument<>nil) then
-    begin
-    FDocument.Free;
-    FDocument:=Nil;
-    end;
-end;
-
-procedure TEditorPage.UpdateTree;
-begin
-  FPackages.UpdateTree;
-end;
-
-function TEditorPage.CanInsertTag(TagType: TTagType): Boolean;
-begin
-  Result:=FElement.CanInsertTag(TagType);
-end;
-
-Procedure TEditorPage.LoadFromFile(FN : String; Const AStartNode : String = '');
-
-Var
-  F : TFileStream;
-
-begin
-  ClearDocument;
-  F:=TFileStream.Create(UTF8ToSys(FN),fmOpenRead);
-  Try
-    SetFileName(FN);
-    ReadXMLFile(FDocument,F);
-    DisplayDocument(AStartNode);
-    FPackages.ExpandTree;
-  finally
-    F.Free;
-  end;
-end;
-
-Procedure TEditorPage.LoadFromStream(S : TStream);
-
-begin
-  ClearDocument;
-  ReadXMLFile(FDocument,S);
-  SetFileName(SNewDocument);
-  DisplayDocument;
-end;
-
-Procedure TEditorPage.SetFileName(FN : String);
-
-begin
-  FFileName:=FN;
-  Caption:=ChangeFileExt(ExtractFileName(FN),'');
-end;
-
-Function TEditorPage.MakeBackup(FN : String) : Boolean;
-
-Var
-  BN : String;
-
-begin
-  Result:=Not CreateBackup;
-  If not Result then
-    begin
-    BN:=ChangeFileExt(FN,BackupExtension);
-    Result:=RenameFileUTF8(FN,BN);
-    end;
-end;
-
-Procedure TEditorPage.SaveToFile(FN : String);
-begin
-  MakeBackup(FN);
-  if FN <> FFileName then SetFileName(FN);
-  If FElement.Modified then FElement.Save;
-  WriteXMLFile(FDocument, FN);
-  Modified :=False;
-  FElement.Refresh;
-end;
-
-function TEditorPage.FindElementNode(AParent : TDomElement; Const ANodeName : String; Const AElementName : string) : TDomElement;
-
-Var
-  N : TDomNode;
-
-begin
-  Result:=Nil;
-  N:=AParent.FirstChild;
-  While (Result=Nil) and (N<>Nil) do
-    begin
-    if (N.NodeType=ELEMENT_NODE) and (N.NodeName=ANodeName) then
-       If (AElementName='') or (CompareText((N as TDomElement).AttribStrings['name'],AElementName)=0) then
-         Result:=N as TDomElement;
-    N:=N.NextSibling;
-    end;
-end;
-
-
-function TEditorPage.FindElement(Const ElementName : String; Out PE,ME : TDomElement) : TDomElement;
-
-  Function GetNextPart(Var N : String) : String;
-
-  Var
-    p : integer;
-
-  begin
-    P:=Pos('.',N);
-    if P=0 then
-      P:=Length(N)+1;
-    Result:=Copy(N,1,P-1);
-    Delete(N,1,P);
-  end;
-
-Var
-  PN,N : String;
-
-begin
-  Result:=Nil;
-  PE:=Nil;
-  ME:=Nil;
-  N:=ElementName;
-  // Extract package name.
-  PN:=GetNextPart(N);
-  // Search package node
-  PE:=FindElementNode(FDocument.DocumentElement,'package',PN);
-  // if not found, assume first part is modulename in first package.
-  if (PE=Nil) then
-    begin
-    PE:=FindElementNode(FDocument.DocumentElement,'package','');
-    N:=ElementName;
-    end;
-  if (PE=Nil) then // No package node !
-    exit;
-  // Extract Module name
-  PN:=GetNextPart(N);
-  ME:=FindElementNode(PE,'module',PN);
-  // if not found, assume elementname is element in first module.
-  if (ME=Nil) then
-    begin
-    ME:=FindElementNode(PE,'module','');
-    N:=ElementName;
-    end;
-  if (ME=Nil) then // No module node !
-    exit;
-  Result:=FindElementNode(ME,'element',N);
-end;
-
-Procedure TEditorPage.DisplayDocument(Const AStartNode : String = '');
-
-Var
-  PE,ME,EE : TDomElement;
-
-begin
-  EE:=Nil;
-  if (AStartNode <> '') then
-    begin
-    EE:=FindElement(AStartNode,PE,ME);
-    If (EE=Nil) then
-      ShowMessage(Format(SStartNodeNotFound,[AStartNode]));
-    end;
-  FPackages.DescriptionNode:=FDocument.DocumentElement;
-  if (EE<>Nil) then
-    begin
-    FPackages.CurrentPackage:=PE;
-    FPackages.CurrentModule:=ME;
-    FPackages.CurrentElement:=EE;
-    end;
-end;
-
-procedure TEditorPage.ElementChanged(Sender: TObject);
-begin
-  if Sender=nil then ;
-  TPackageEditor(FPackages).UpdateSelectedNodeStatus;
-end;
-
-procedure TEditorPage.SetParent(NewParent: TWinControl);
-begin
-  inherited SetParent(NewParent);
-  if Assigned(NewParent) then
-    FSplitter.Width:=5;
-end;
-
-
-
-Procedure TEditorPage.ElementSelected(Node : TDomElement) ;
-
-Var
-  OldNode : TDomElement;
-
-begin
-  OldNode:=FElement.Element;
-  If OldNode<>Node then
-    FElement.Element:=Node;
-end;
-
-Procedure TEditorPage.PackageSelected(Node : TDomElement) ;
-
-begin
-  ElementSelected(Node);
-end;
-
-Procedure TEditorPage.ModuleSelected(Node : TDomElement) ;
-
-begin
-  ElementSelected(Node);
-end;
-
-Procedure TEditorPage.TopicSelected(Node : TDomElement) ;
-
-begin
-  ElementSelected(Node);
-end;
-
-
-Procedure TEditorPage.InsertTag(TagType : TTagType);
-
-begin
-  FElement.InsertTag(TagType)
-end;
-
-Procedure TEditorPage.InsertLink(LinkTarget,LinkText : String);
-
-begin
-  FElement.InsertLink(LinkTarget,LinkText);
-end;
-
-
-Procedure TEditorPage.InsertTable(Cols,Rows : Integer; UseHeader : Boolean);
-
-begin
-  Felement.InsertTable(Cols,Rows,UseHeader);
-end;
-
-
-procedure TEditorPage.InsertShortPrintLink(pLinkTarget: string);
-begin
-  FElement.InsertPrintShortLink(pLinkTarget);
-end;
-
-procedure TEditorPage.InsertItemizeList(ItemsCount: Integer);
-begin
-  Felement.InsertItemizeList(ItemsCount);
-end;
-
-procedure TEditorPage.InsertEnumerateList(ItemsCount: Integer);
-begin
-  Felement.InsertEnumerateList(ItemsCount);
-end;
-
-
-Function TEditorPage.GetCurrentSelection : String;
-
-begin
-  Result:=FElement.CurrentSelection;
-end;
-
-Procedure TEditorPage.NewPackage(APackageName : String);
-
-Var
-  P : TDomElement;
-
-begin
-  P:=FDocument.CreateElement('package');
-  P['name']:=APAckageName;
-  FDocument.DocumentElement.AppendChild(P);
-  FPackages.Refresh;
-  FPackages.Modified:=True;
-  CurrentPackage:=P;
-end;
-
-Function TEditorPage.FirstPackage : TDomElement;
-
-Var
-  N : TDomNode;
-
-begin
-  N:=FDocument.DocumentElement.FirstChild;
-  While (N<>Nil) and Not IsPackageNode(N) do
-    N:=N.NextSibling;
-  Result:=TDomElement(N);
-end;
-
-Function TEditorPage.FirstModule(APackage : TDomElement) : TDomElement;
-
-Var 
-  N : TDomNode;
-
-begin
-  N:=APAckage.FirstChild;
-  While (N<>Nil) and Not IsModuleNode(N) do
-      N:=N.NextSibling;
-  Result:=TDomElement(N);
-end;
-
-Procedure TEditorPage.NewModule(AModuleName : String);
-
-Var 
-  M,P : TDomElement;
-  
-begin
-  If CurrentPackage<>Nil then
-    P:=CurrentPackage
-  else
-    P:=FirstPackage;
-  If (P=Nil) then  
-    Raise Exception.CreateFmt(SErrNoPackageForModule,[AModuleName]);
-  M:=FDocument.CreateElement('module');
-  M['name']:=AModuleName;
-  P.AppendChild(M);
-  FPackages.Refresh;
-  FPackages.Modified:=True;
-  CurrentModule:=M;
-end;
-
-Procedure TEditorPage.NewTopic(ATopicName : String);
-
-Var 
-  T,M,P : TDomElement;
-  
-begin
-  { 
+constructor TEditorPage . Create ( AOwner : TComponent ):
+    inherited
+    FPackages := TPackageEditor . Create ( Self )
+    FPackages . Parent := Self
+    FPackages . Align := alLeft
+    FPackages . OnSelectElement := @ ElementSelected
+    FPackages . OnSelectModule := @ ModuleSelected
+    FPackages . OnSelectPackage := @ PackageSelected
+    FPackages . OnSelectTopic := @ TopicSelected
+
+    FSplitter := TSplitter . Create ( Self )
+    FSPlitter . Parent := Self
+    FSplitter . Align := alLeft
+    FSplitter . Left := 1
+    FSplitter . Width := 5
+
+    FElement := TElementEditor . Create ( Self )
+    FElement . Parent := Self
+    FElement . Align := AlClient
+    FElement . OnGetElementList := @ GetELementList
+    FElement . OnGetInitialDir := @ GetInitialDir
+    FElement . OnChange := @ ElementChanged
+
+Procedure TEditorPage . ClearDocument:
+
+    if ( FDocument <> nil ) then:
+        FDocument . Free
+        FDocument := Nil
+
+procedure TEditorPage . UpdateTree:
+    FPackages . UpdateTree
+
+function TEditorPage . CanInsertTag ( TagType : TTagType ) : Boolean:
+    Result := FElement . CanInsertTag ( TagType )
+
+Procedure TEditorPage . LoadFromFile ( FN : String ; Const AStartNode : String = '' ):
+
+    var
+        F : TFileStream
+
+    ClearDocument
+    F := TFileStream . Create ( UTF8ToSys ( FN ) , fmOpenRead )
+    try:
+        SetFileName ( FN )
+        ReadXMLFile ( FDocument , F )
+        DisplayDocument ( AStartNode )
+        FPackages . ExpandTree
+    finally:
+        F . Free
+
+Procedure TEditorPage . LoadFromStream ( S : TStream ):
+
+    ClearDocument
+    ReadXMLFile ( FDocument , S )
+    SetFileName ( SNewDocument )
+    DisplayDocument
+
+Procedure TEditorPage . SetFileName ( FN : String ):
+
+    FFileName := FN
+    Caption := ChangeFileExt ( ExtractFileName ( FN ) , '' )
+
+Function TEditorPage . MakeBackup ( FN : String ) : Boolean:
+
+    var
+        BN : String
+
+    Result := Not CreateBackup
+    If not Result then:
+        BN := ChangeFileExt ( FN , BackupExtension )
+        Result := RenameFileUTF8 ( FN , BN )
+
+Procedure TEditorPage . SaveToFile ( FN : String ):
+    MakeBackup ( FN )
+    if FN <> FFileName then:
+        SetFileName ( FN )
+    If FElement . Modified then:
+        FElement . Save
+    WriteXMLFile ( FDocument , FN )
+    Modified := False
+    FElement . Refresh
+
+function TEditorPage . FindElementNode ( AParent : TDomElement ; Const ANodeName : String ; Const AElementName : string ) : TDomElement:
+
+    var
+        N : TDomNode
+
+    Result := Nil
+    N := AParent . FirstChild
+    While ( Result = Nil ) and ( N <> Nil ) do:
+        if ( N . NodeType = ELEMENT_NODE ) and ( N . NodeName = ANodeName ) then:
+            If ( AElementName = '' ) or ( CompareText ( ( N as TDomElement ) . AttribStrings [ 'name' ] , AElementName ) = 0 ) then:
+                Result := N as TDomElement
+        N := N . NextSibling
+
+function TEditorPage . FindElement ( Const ElementName : String ; Out PE , ME : TDomElement ) : TDomElement:
+
+    Function GetNextPart ( Var N : String ) : String:
+
+        var
+            p : integer
+
+        P := Pos ( '.' , N )
+        if P = 0 then:
+            P := Length ( N ) + 1
+        Result := Copy ( N , 1 , P - 1 )
+        Delete ( N , 1 , P )
+
+    var
+        PN , N : String
+
+    Result := Nil
+    PE := Nil
+    ME := Nil
+    N := ElementName
+    // Extract package name.
+    PN := GetNextPart ( N )
+    // Search package node
+    PE := FindElementNode ( FDocument . DocumentElement , 'package' , PN )
+    // if not found, assume first part is modulename in first package.
+    if ( PE = Nil ) then:
+        PE := FindElementNode ( FDocument . DocumentElement , 'package' , '' )
+        N := ElementName
+    if ( PE = Nil ) then:
+        // No package node !
+        exit
+    // Extract Module name
+    PN := GetNextPart ( N )
+    ME := FindElementNode ( PE , 'module' , PN )
+    // if not found, assume elementname is element in first module.
+    if ( ME = Nil ) then:
+        ME := FindElementNode ( PE , 'module' , '' )
+        N := ElementName
+    if ( ME = Nil ) then:
+        // No module node !
+        exit
+    Result := FindElementNode ( ME , 'element' , N )
+
+Procedure TEditorPage . DisplayDocument ( Const AStartNode : String = '' ):
+
+    var
+        PE , ME , EE : TDomElement
+
+    EE := Nil
+    if ( AStartNode <> '' ) then:
+        EE := FindElement ( AStartNode , PE , ME )
+        If ( EE = Nil ) then:
+            ShowMessage ( Format ( SStartNodeNotFound , [ AStartNode ] ) )
+    FPackages . DescriptionNode := FDocument . DocumentElement
+    if ( EE <> Nil ) then:
+        FPackages . CurrentPackage := PE
+        FPackages . CurrentModule := ME
+        FPackages . CurrentElement := EE
+
+procedure TEditorPage . ElementChanged ( Sender : TObject ):
+    if Sender = nil then:
+    TPackageEditor ( FPackages ) . UpdateSelectedNodeStatus
+
+procedure TEditorPage . SetParent ( NewParent : TWinControl ):
+    inherited SetParent ( NewParent )
+    if Assigned ( NewParent ) then:
+        FSplitter . Width := 5
+
+Procedure TEditorPage . ElementSelected ( Node : TDomElement ):
+
+    var
+        OldNode : TDomElement
+
+    OldNode := FElement . Element
+    If OldNode <> Node then:
+        FElement . Element := Node
+
+Procedure TEditorPage . PackageSelected ( Node : TDomElement ):
+
+    ElementSelected ( Node )
+
+Procedure TEditorPage . ModuleSelected ( Node : TDomElement ):
+
+    ElementSelected ( Node )
+
+Procedure TEditorPage . TopicSelected ( Node : TDomElement ):
+
+    ElementSelected ( Node )
+
+Procedure TEditorPage . InsertTag ( TagType : TTagType ):
+
+    FElement . InsertTag ( TagType )
+
+Procedure TEditorPage . InsertLink ( LinkTarget , LinkText : String ):
+
+    FElement . InsertLink ( LinkTarget , LinkText )
+
+Procedure TEditorPage . InsertTable ( Cols , Rows : Integer ; UseHeader : Boolean ):
+
+    Felement . InsertTable ( Cols , Rows , UseHeader )
+
+procedure TEditorPage . InsertShortPrintLink ( pLinkTarget : string ):
+    FElement . InsertPrintShortLink ( pLinkTarget )
+
+procedure TEditorPage . InsertItemizeList ( ItemsCount : Integer ):
+    Felement . InsertItemizeList ( ItemsCount )
+
+procedure TEditorPage . InsertEnumerateList ( ItemsCount : Integer ):
+    Felement . InsertEnumerateList ( ItemsCount )
+
+Function TEditorPage . GetCurrentSelection : String:
+
+    Result := FElement . CurrentSelection
+
+Procedure TEditorPage . NewPackage ( APackageName : String ):
+
+    var
+        P : TDomElement
+
+    P := FDocument . CreateElement ( 'package' )
+    P [ 'name' ] := APAckageName
+    FDocument . DocumentElement . AppendChild ( P )
+    FPackages . Refresh
+    FPackages . Modified := True
+    CurrentPackage := P
+
+Function TEditorPage . FirstPackage : TDomElement:
+
+    var
+        N : TDomNode
+
+    N := FDocument . DocumentElement . FirstChild
+    While ( N <> Nil ) and Not IsPackageNode ( N ) do:
+        N := N . NextSibling
+    Result := TDomElement ( N )
+
+Function TEditorPage . FirstModule ( APackage : TDomElement ) : TDomElement:
+
+    var
+        N : TDomNode
+
+    N := APAckage . FirstChild
+    While ( N <> Nil ) and Not IsModuleNode ( N ) do:
+        N := N . NextSibling
+    Result := TDomElement ( N )
+
+Procedure TEditorPage . NewModule ( AModuleName : String ):
+
+    var
+        M , P : TDomElement
+
+    If CurrentPackage <> Nil then:
+        P := CurrentPackage
+    else:
+        P := FirstPackage
+    If ( P = Nil ) then:
+        Raise Exception . CreateFmt ( SErrNoPackageForModule , [ AModuleName ] )
+    M := FDocument . CreateElement ( 'module' )
+    M [ 'name' ] := AModuleName
+    P . AppendChild ( M )
+    FPackages . Refresh
+    FPackages . Modified := True
+    CurrentModule := M
+
+Procedure TEditorPage . NewTopic ( ATopicName : String ):
+
+    var
+        T , M , P : TDomElement
+
+    { 
     If currently a topic is selected, make a subtopic, or a sibling topic.
     If no topic is selected, then make a topic under the current module or 
     package. A menu to move topics up/down is needed...
   }
-  if (CurrentTopic<>Nil) then
-    begin
-    M:=CurrentTopic.ParentNode as TDomElement;
-    If (M.NodeName='module') or (M.NodeName='topic') then
-      P:=M
-    else
-      P:=CurrentTopic;
-    end
-  else if (CurrentModule<>Nil) then
-    P:=CurrentModule
-  else if (CurrentPackage<>Nil) then
-    P:=CurrentPackage
-  else
-    P:=FirstPackage;
-  If (P=Nil) then  
-    Raise Exception.CreateFmt(SErrNoNodeForTopic,[ATopicName]);
-  T:=FDocument.CreateElement('topic');
-  T['name']:=ATopicName;
-  P.AppendChild(T);
-  FPackages.Refresh;
-  FPackages.Modified:=True;
-  CurrentTopic:=T;
-end;
+    if ( CurrentTopic <> Nil ) then:
+        M := CurrentTopic . ParentNode as TDomElement
+        If ( M . NodeName = 'module' ) or ( M . NodeName = 'topic' ) then:
+            P := M
+        else:
+            P := CurrentTopic
+    else if ( CurrentModule <> Nil ) then:
+        P := CurrentModule
+    else if ( CurrentPackage <> Nil ) then:
+        P := CurrentPackage
+    else:
+        P := FirstPackage
+    If ( P = Nil ) then:
+        Raise Exception . CreateFmt ( SErrNoNodeForTopic , [ ATopicName ] )
+    T := FDocument . CreateElement ( 'topic' )
+    T [ 'name' ] := ATopicName
+    P . AppendChild ( T )
+    FPackages . Refresh
+    FPackages . Modified := True
+    CurrentTopic := T
 
-Procedure TEditorPage.NewElement(AElementName : String);
+Procedure TEditorPage . NewElement ( AElementName : String ):
 
-Var 
-  P,E,M : TDomElement;
+    var
+        P , E , M : TDomElement
 
-begin
-  If CurrentModule<>Nil then
-    M:=CurrentModule
-  else
-    begin
-    P:=FirstPackage;
-    If P<>Nil then
-      M:=FirstModule(P)
-    else
-      M:=Nil;
-    If M<>Nil then
-      CurrentModule:=M;  
-    end;
-  If (M=Nil) then  
-    Raise Exception.CreateFmt(SErrNoModuleForElement,[AElementName]);
-  E:=FDocument.CreateElement('element');
-  E['name']:=AElementName;
-  M.AppendChild(E);
-  FPackages.AddElement(E);
-end;
+    If CurrentModule <> Nil then:
+        M := CurrentModule
+    else:
+        P := FirstPackage
+        If P <> Nil then:
+            M := FirstModule ( P )
+        else:
+            M := Nil
+        If M <> Nil then:
+            CurrentModule := M
+    If ( M = Nil ) then:
+        Raise Exception . CreateFmt ( SErrNoModuleForElement , [ AElementName ] )
+    E := FDocument . CreateElement ( 'element' )
+    E [ 'name' ] := AElementName
+    M . AppendChild ( E )
+    FPackages . AddElement ( E )
 
-Function TEditorPage.GetCurrentPackage : TDomElement;
+Function TEditorPage . GetCurrentPackage : TDomElement:
 
-begin
-  Result:=FPackages.CurrentPackage;
-end;
+    Result := FPackages . CurrentPackage
 
+Function TEditorPage . GetCurrentModule : TDomElement:
 
-Function TEditorPage.GetCurrentModule : TDomElement;
+    Result := FPackages . CurrentModule
 
-begin
-  Result:=FPackages.CurrentModule;
-end;
+Function TEditorPage . GetCurrentTopic : TDomElement:
 
+    Result := FPackages . CurrentTopic
 
-Function TEditorPage.GetCurrentTopic : TDomElement;
+Function TEditorPage . GetCurrentElement : TDomElement:
+    Result := FElement . Element
 
-begin
-  Result:=FPackages.CurrentTopic;
-end;
+Procedure TEditorPage . SetCurrentElement ( Value : TDomElement ):
 
+    FPackages . CurrentElement := Value
 
-Function TEditorPage.GetCurrentElement : TDomElement;
-begin
-  Result:=FElement.Element;
-end;
+Procedure TEditorPage . SetCurrentModule ( Value : TDomElement ):
 
-Procedure TEditorPage.SetCurrentElement(Value : TDomElement);
+    FPackages . CurrentModule := Value
 
-begin
-  FPackages.CurrentElement:=Value;
-end;
+Procedure TEditorPage . SetCurrentTopic ( Value : TDomElement ):
 
+    FPackages . CurrentTopic := Value
 
-Procedure TEditorPage.SetCurrentModule(Value : TDomElement);
+Procedure TEditorPage . SetCurrentPackage ( Value : TDomElement ):
 
-begin
-  FPackages.CurrentModule:=Value;
-end;
+    FPackages . CurrentPackage := Value
 
+Procedure TEditorPage . SetModified ( Value : Boolean ):
 
-Procedure TEditorPage.SetCurrentTopic(Value : TDomElement);
+    If Not Value then:
+        FPackages . Modified := False
+        FElement . Modified := False
+        FElement . SavedNode := False
 
-begin
-  FPackages.CurrentTopic:=Value;
-end;
+Function TEditorPage . GetModified : Boolean:
 
+    Result := FPackages . Modified or FElement . Modified or FElement . SavedNode
 
-Procedure TEditorPage.SetCurrentPackage(Value : TDomElement);
+Procedure TEditorPage . GetElementList ( List : TStrings ):
 
-begin
-  FPackages.CurrentPackage:=Value;
-end;
+    var
+        N : TDOmNode
 
-Procedure TEditorPage.SetModified(Value : Boolean);
+    With List do:
+        Clear
+        If Assigned ( CurrentModule ) then:
+            N := Currentmodule . FirstChild
+            While ( N <> Nil ) do:
+                If ( N is TDomElement ) and ( N . NodeName = 'element' ) then:
+                    Add ( TDomElement ( N ) [ 'name' ] )
+                N := N . NextSibling
 
-begin
-  If Not Value then
-    begin
-    FPackages.Modified:=False;
-    FElement.Modified:=False;
-    FElement.SavedNode:=False;
-    end;
-end;
-
-Function TEditorPage.GetModified : Boolean;
-
-begin
-  Result:=FPackages.Modified or
-          FElement.Modified or
-          FElement.SavedNode;
-end;
-
-Procedure TEditorPage.GetElementList(List : TStrings);
-
-Var
-  N : TDOmNode;
-
-begin
- With List do
-   begin
-   Clear;
-   If Assigned(CurrentModule) then
-     begin
-     N:=Currentmodule.FirstChild;
-     While (N<>Nil) do
-       begin
-       If (N is TDomElement) and (N.NodeName='element') then
-         Add(TDomElement(N)['name']);
-       N:=N.NextSibling;  
-       end;
-     end;  
-   end;
-end;
-
-function TEditorPage.GetInitialDir: String;
-begin
-  result := '';
-  if FileExistsUTF8(FFileName) then
-    Result := ExtractFilePath(FFileName);
-end;
+function TEditorPage . GetInitialDir : String:
+    result := ''
+    if FileExistsUTF8 ( FFileName ) then:
+        Result := ExtractFilePath ( FFileName )
 
 end.

@@ -1,16 +1,16 @@
 { %fail }
-unit tudots.test;
+unit tudots . test
 
 interface
 
 // this must fail
 var
-  test: tudots.dot.next.ttest{ todo declaration:-};
+    { todo declaration:-}
+    test : tudots . dot . next . ttest
 
 implementation
 
-uses
-  tudots.dot.next{declaration:tudots.dot.next};
+{declaration:tudots.dot.next}
+uses tudots . dot . next
 
 end.
-

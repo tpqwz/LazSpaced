@@ -17,436 +17,347 @@
  *****************************************************************************
 }
 
-unit CarbonCaret;
-{$mode objfpc}{$H+}
+unit CarbonCaret
+{$mode objfpc}
+{$H+}
 
 interface
 
 // defines
 {$I carbondefines.inc}
 
-uses
-  // Free Pascal
-  Classes, SysUtils, Types,
-  // Widgetset
-  CarbonDef, CarbonGDIObjects,
-  // LCL
-  LCLType, LCLIntf, LCLProc, Graphics, ExtCtrls, Forms;
+// Free Pascal
+// Widgetset
+// LCL
+uses Classes , SysUtils , Types , CarbonDef , CarbonGDIObjects , LCLType , LCLIntf , LCLProc , Graphics , ExtCtrls , Forms
 
 type
-  { TEmulatedCaret }
+    { TEmulatedCaret }
 
-  TEmulatedCaret = class(TComponent)
-  private
-    FTimer: TTimer;
-    FOldRect: TRect;
-    FWidget: TCarbonWidget;
-    FBitmap: TCarbonBitmap;
-    FWidth, FHeight: Integer;
-    FPos: TPoint;
-    FVisible: Boolean;
-    FVisibleRealized: Boolean;
-    FVisibleState: Boolean;
-    FRespondToFocus: Boolean;
-    FCaretCS: System.PRTLCriticalSection;
-    FWidgetSetReleased: Boolean;
-    procedure SetPos(const Value: TPoint);
-    procedure UpdateCall({%H-}Data: PtrInt);
-  protected
-    procedure DoTimer(Sender: TObject);
-    procedure DrawCaret; virtual;
-    procedure SetWidget(AWidget: TCarbonWidget);
-    procedure UpdateCaret;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-    
-    procedure Lock;
-    procedure UnLock;
+    TEmulatedCaret = class ( TComponent ):
+        private
+        FTimer : TTimer
+        FOldRect : TRect
+        FWidget : TCarbonWidget
+        FBitmap : TCarbonBitmap
+        FWidth , FHeight : Integer
+        FPos : TPoint
+        FVisible : Boolean
+        FVisibleRealized : Boolean
+        FVisibleState : Boolean
+        FRespondToFocus : Boolean
+        FCaretCS : System . PRTLCriticalSection
+        FWidgetSetReleased : Boolean
+        procedure SetPos ( const Value : TPoint )
+        procedure UpdateCall ( {%H-} Data : PtrInt )
+        protected
+        procedure DoTimer ( Sender : TObject )
+        procedure DrawCaret; virtual;
+        procedure SetWidget ( AWidget : TCarbonWidget )
+        procedure UpdateCaret
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        procedure Lock
+        procedure UnLock
 
-    function CreateCaret(AWidget: TCarbonWidget; Bitmap: PtrUInt; Width, Height: Integer): Boolean;
-    function DestroyCaret: Boolean;
+        function CreateCaret ( AWidget : TCarbonWidget ; Bitmap : PtrUInt ; Width , Height : Integer ) : Boolean
+        function DestroyCaret : Boolean
 
-    function IsValid: Boolean;
+        function IsValid : Boolean
 
-    function Show(AWidget: TCarbonWidget): Boolean;
-    function Hide: Boolean;
+        function Show ( AWidget : TCarbonWidget ) : Boolean
+        function Hide : Boolean
 
-    property Timer: TTimer read FTimer;
-    property Pos: TPoint read FPos write SetPos;
-    property RespondToFocus: Boolean read FRespondToFocus write FRespondToFocus;
-  end;
+        property Timer : TTimer read FTimer
+        property Pos : TPoint read FPos write SetPos
+        property RespondToFocus : Boolean read FRespondToFocus write FRespondToFocus
 
-function CreateCaret(Widget: TCarbonWidget; Bitmap: PtrUInt; Width, Height: Integer): Boolean; overload;
-function HideCaret({%H-}Widget: TCarbonWidget): Boolean;
-function ShowCaret(Widget: TCarbonWidget): Boolean;
-function SetCaretPos(X, Y: Integer): Boolean;
-function GetCaretPos(var P: TPoint): Boolean;
-function GetCarbonCaretRespondToFocus: Boolean;
-procedure SetCarbonCaretRespondToFocus(Value: Boolean);
-function DestroyCaret: Boolean;
-procedure DrawCaret;
-procedure DestroyGlobalCaret;
+function CreateCaret ( Widget : TCarbonWidget ; Bitmap : PtrUInt ; Width , Height : Integer ) : Boolean; overload;
+function HideCaret ( {%H-} Widget : TCarbonWidget ) : Boolean
+function ShowCaret ( Widget : TCarbonWidget ) : Boolean
+function SetCaretPos ( X , Y : Integer ) : Boolean
+function GetCaretPos ( var P : TPoint ) : Boolean
+function GetCarbonCaretRespondToFocus : Boolean
+procedure SetCarbonCaretRespondToFocus ( Value : Boolean )
+function DestroyCaret : Boolean
+procedure DrawCaret
+procedure DestroyGlobalCaret
 //todo: make a better solution for the Widgetset released before GlobalCaret
-procedure CaretWidgetSetReleased;
+procedure CaretWidgetSetReleased
 
 implementation
 
-uses CarbonCanvas;
+uses CarbonCanvas
 
 var
-  GlobalCaret: TEmulatedCaret = nil;
-  
-procedure GlobalCaretNeeded;
-begin
-  if GlobalCaret = nil then GlobalCaret := TEmulatedCaret.Create(nil);
-end;
+    GlobalCaret : TEmulatedCaret = nil
 
-procedure DrawCaret;
-begin
-  GlobalCaretNeeded;
-  if Assigned(GlobalCaret) then
-  begin
-    GlobalCaret.Lock;
-    try
-      GlobalCaret.DrawCaret;
-    finally
-      GlobalCaret.UnLock;
-    end;
-  end;
-end;
+procedure GlobalCaretNeeded:
+    if GlobalCaret = nil then:
+        GlobalCaret := TEmulatedCaret . Create ( nil )
 
-procedure DestroyGlobalCaret;
-begin
-  FreeAndNil(GlobalCaret);
-end;
+procedure DrawCaret:
+    GlobalCaretNeeded
+    if Assigned ( GlobalCaret ) then:
+        GlobalCaret . Lock
+        try:
+            GlobalCaret . DrawCaret
+        finally:
+            GlobalCaret . UnLock
 
-function CreateCaret(Widget: TCarbonWidget; Bitmap: PtrUInt; Width, Height: Integer): Boolean;
-begin
-  GlobalCaretNeeded;
+procedure DestroyGlobalCaret:
+    FreeAndNil ( GlobalCaret )
 
-  if Assigned(GlobalCaret) then
-  begin
-    GlobalCaret.Lock;
-    try
-      Result := GlobalCaret.CreateCaret(Widget, Bitmap, Width, Height);
-    finally
-      GlobalCaret.UnLock;
-    end;
-  end;
-end;
+function CreateCaret ( Widget : TCarbonWidget ; Bitmap : PtrUInt ; Width , Height : Integer ) : Boolean:
+    GlobalCaretNeeded
 
-function GetCaretBlinkTime: Cardinal;
-begin
-  // TODO: use MacOSAll.GetCaretTime
-  Result := 600; // our default value
-end;
+    if Assigned ( GlobalCaret ) then:
+        GlobalCaret . Lock
+        try:
+            Result := GlobalCaret . CreateCaret ( Widget , Bitmap , Width , Height )
+        finally:
+            GlobalCaret . UnLock
 
-function HideCaret(Widget: TCarbonWidget): Boolean;
-begin
-  Result := False;
-  GlobalCaretNeeded;
-  
-  if Assigned(GlobalCaret) then
-  begin
-    GlobalCaret.Lock;
-    try
-      Result := GlobalCaret.Hide;
-    finally
-      GlobalCaret.UnLock;
-    end;
-  end;
-end;
+function GetCaretBlinkTime : Cardinal:
+    // TODO: use MacOSAll.GetCaretTime
+    Result := 600
+    // our default value
 
-function ShowCaret(Widget: TCarbonWidget): Boolean;
-begin
-  Result := False;
-  GlobalCaretNeeded;
+function HideCaret ( Widget : TCarbonWidget ) : Boolean:
+    Result := False
+    GlobalCaretNeeded
 
-  if Assigned(GlobalCaret) then
-  begin
-    GlobalCaret.Lock;
-    try
-      Result := GlobalCaret.Show(Widget);
-    finally
-      GlobalCaret.UnLock;
-    end;
-  end;
-end;
+    if Assigned ( GlobalCaret ) then:
+        GlobalCaret . Lock
+        try:
+            Result := GlobalCaret . Hide
+        finally:
+            GlobalCaret . UnLock
 
-function SetCaretPos(X, Y: Integer): Boolean;
-begin
-  Result := True;
-  GlobalCaretNeeded;
+function ShowCaret ( Widget : TCarbonWidget ) : Boolean:
+    Result := False
+    GlobalCaretNeeded
 
-  if Assigned(GlobalCaret) then
-  begin
-    GlobalCaret.Lock;
-    try
-      GlobalCaret.Pos := Classes.Point(X, Y);
-    finally
-      GlobalCaret.UnLock;
-    end;
-  end;
-end;
+    if Assigned ( GlobalCaret ) then:
+        GlobalCaret . Lock
+        try:
+            Result := GlobalCaret . Show ( Widget )
+        finally:
+            GlobalCaret . UnLock
 
-function GetCaretPos(var P: TPoint): Boolean;
-begin
-  Result := True;
-  GlobalCaretNeeded;
-  
-  if Assigned(GlobalCaret) then
-  begin
-    GlobalCaret.Lock;
-    try
-      with GlobalCaret.Pos do
-      begin
-        P.x := X;
-        P.y := Y;
-      end;
-    finally
-      GlobalCaret.UnLock;
-    end;
-  end;
-end;
+function SetCaretPos ( X , Y : Integer ) : Boolean:
+    Result := True
+    GlobalCaretNeeded
 
-function GetCarbonCaretRespondToFocus: Boolean;
-begin
-  Result := GlobalCaret.RespondToFocus;
-end;
+    if Assigned ( GlobalCaret ) then:
+        GlobalCaret . Lock
+        try:
+            GlobalCaret . Pos := Classes . Point ( X , Y )
+        finally:
+            GlobalCaret . UnLock
 
-procedure SetCarbonCaretRespondToFocus(Value: Boolean);
-begin
-  GlobalCaret.RespondToFocus := Value;
-end;
+function GetCaretPos ( var P : TPoint ) : Boolean:
+    Result := True
+    GlobalCaretNeeded
 
-function DestroyCaret: Boolean;
-begin
-  Result := False;
-   
-  if Assigned(GlobalCaret) then
-  begin
-    GlobalCaret.Lock;
-    try
-      Result := GlobalCaret.DestroyCaret;
-    finally
-      GlobalCaret.UnLock;
-    end;
-  end;
-end;
+    if Assigned ( GlobalCaret ) then:
+        GlobalCaret . Lock
+        try:
+            with GlobalCaret . Pos do:
+                P . x := X
+                P . y := Y
+        finally:
+            GlobalCaret . UnLock
+
+function GetCarbonCaretRespondToFocus : Boolean:
+    Result := GlobalCaret . RespondToFocus
+
+procedure SetCarbonCaretRespondToFocus ( Value : Boolean ):
+    GlobalCaret . RespondToFocus := Value
+
+function DestroyCaret : Boolean:
+    Result := False
+
+    if Assigned ( GlobalCaret ) then:
+        GlobalCaret . Lock
+        try:
+            Result := GlobalCaret . DestroyCaret
+        finally:
+            GlobalCaret . UnLock
 
 { TEmulatedCaret }
 
-constructor TEmulatedCaret.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
+constructor TEmulatedCaret . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
 
-  FOldRect := Rect(0, 0, 1, 1);
-  
-  FTimer := TTimer.Create(self);
-  FTimer.Enabled := False;
-  FTimer.Interval := GetCaretBlinkTime;
-  FTimer.OnTimer := @DoTimer;
-  FVisibleRealized := True;
-  
-  FRespondToFocus := False;
-  
-  New(FCaretCS);
-  System.InitCriticalSection(FCaretCS^);
-end;
+    FOldRect := Rect ( 0 , 0 , 1 , 1 )
 
-destructor TEmulatedCaret.Destroy;
-begin
-  DestroyCaret;
-  
-  System.DoneCriticalsection(FCaretCS^);
-  Dispose(FCaretCS);
+    FTimer := TTimer . Create ( self )
+    FTimer . Enabled := False
+    FTimer . Interval := GetCaretBlinkTime
+    FTimer . OnTimer := @ DoTimer
+    FVisibleRealized := True
 
-  inherited Destroy;
-end;
+    FRespondToFocus := False
 
-procedure TEmulatedCaret.Lock;
-begin
-  System.EnterCriticalsection(FCaretCS^);
-end;
+    New ( FCaretCS )
+    System . InitCriticalSection ( FCaretCS ^ )
 
-procedure TEmulatedCaret.UnLock;
-begin
-  System.LeaveCriticalsection(FCaretCS^);
-end;
+destructor TEmulatedCaret . Destroy:
+    DestroyCaret
 
-function TEmulatedCaret.CreateCaret(AWidget: TCarbonWidget; Bitmap: PtrUInt;
-  Width, Height: Integer): Boolean;
-begin
-  DestroyCaret;
-  SetWidget(AWidget);
-  
-  FWidth := Width;
-  FHeight := Height;
-  if Bitmap > 1 then
-    FBitmap := TCarbonBitmap.Create(TCarbonBitmap(Bitmap))
-  else
-    FBitmap := nil;
+    System . DoneCriticalsection ( FCaretCS ^ )
+    Dispose ( FCaretCS )
 
-  Result := IsValid;
-end;
+    inherited Destroy
 
-function TEmulatedCaret.DestroyCaret: Boolean;
-begin
-  if FTimer<>nil then FTimer.Enabled := False;
-  FVisible := False;
-  FVisibleRealized := False;
-  FVisibleState := False;
-  UpdateCaret;
-  
-  if Assigned(FBitmap) then FBitmap.Free;
-  FWidget := nil;
-  FBitmap := nil;
-  FWidth := 0;
-  FHeight := 0;
-  Result := not IsValid;
-end;
+procedure TEmulatedCaret . Lock:
+    System . EnterCriticalsection ( FCaretCS ^ )
 
-procedure TEmulatedCaret.DrawCaret;
-begin
-  //DebugLn('DrawCaret ' + DbgSName(FWidget.LCLObject) + ' ' + DbgS(FPos) + ' ' + DbgS(FVisible) + ' ' + DbgS(FVisibleState));
-  if IsValid and FVisible and FVisibleState and FWidget.Painting then
-  begin
-    if FBitmap = nil then
-      (FWidget.Context as TCarbonDeviceContext).InvertRectangle(FPos.X, FPos.Y,
-        FPos.X + FWidth, FPos.Y + FHeight)
-    else
-      (FWidget.Context as TCarbonDeviceContext).DrawCGImage(FPos.X, FPos.Y,
-        FBitmap.Width, FBitmap.Height, FBitmap.CGImage);
-  end;
-end;
+procedure TEmulatedCaret . UnLock:
+    System . LeaveCriticalsection ( FCaretCS ^ )
 
-function TEmulatedCaret.Show(AWidget: TCarbonWidget): Boolean;
-begin
-  Result := False;
-  if AWidget = nil then Exit;
+function TEmulatedCaret . CreateCaret ( AWidget : TCarbonWidget ; Bitmap : PtrUInt ; Width , Height : Integer ) : Boolean:
+    DestroyCaret
+    SetWidget ( AWidget )
 
-  //DebugLn('ShowCaret ' + DbgSName(AWidget.LCLObject));
-  
-  if FWidget <> AWidget then
-  begin
-    Hide;
-    SetWidget(AWidget);
-    
-    UpdateCaret;
-  end;
-  
-  Result := IsValid;
-  
-  if Result then
-  begin
-    if FVisible then Exit;
-    
-    FVisible := True;
-    FTimer.Enabled := False;
-    FTimer.Enabled := True;
-    if FVisibleRealized then
-    begin
-      FVisibleState := True;
-      FVisibleRealized := True;
-    end;
+    FWidth := Width
+    FHeight := Height
+    if Bitmap > 1 then:
+        FBitmap := TCarbonBitmap . Create ( TCarbonBitmap ( Bitmap ) )
+    else:
+        FBitmap := nil
 
-    UpdateCaret;
-  end;
-end;
+    Result := IsValid
 
-function TEmulatedCaret.Hide: Boolean;
-begin
-  Result := IsValid;
-  
-  if FVisible then
-  begin
-    FTimer.Enabled := False;
-    FVisible := False;
-    UpdateCaret;
-    FVisibleRealized := (FWidget = nil) or not FWidget.Painting;
-  end;
-end;
+function TEmulatedCaret . DestroyCaret : Boolean:
+    if FTimer <> nil then:
+        FTimer . Enabled := False
+    FVisible := False
+    FVisibleRealized := False
+    FVisibleState := False
+    UpdateCaret
 
-procedure TEmulatedCaret.SetPos(const Value: TPoint);
-begin
-  //DebugLn('SetCaretPos ' + DbgSName(FWidget.LCLObject));
-  if FWidget = nil then
-  begin
-    FPos.X := 0;
-    FPos.Y := 0;
-    Exit;
-  end;
-  
-  if ((FPos.x <> Value.x) or (FPos.y <> Value.y)) then
-  begin
-    FPos := Value;
-    FTimer.Enabled := False;
-    FTimer.Enabled := True;
-    if not FWidget.Painting then FVisibleState := True;
-    UpdateCaret;
-  end;
-end;
+    if Assigned ( FBitmap ) then:
+        FBitmap . Free
+    FWidget := nil
+    FBitmap := nil
+    FWidth := 0
+    FHeight := 0
+    Result := not IsValid
 
-procedure TEmulatedCaret.DoTimer(Sender: TObject);
-begin
-  FVisibleState := not FVisibleState;
-  if FVisible then UpdateCaret;
-end;
+procedure TEmulatedCaret . DrawCaret:
+    //DebugLn('DrawCaret ' + DbgSName(FWidget.LCLObject) + ' ' + DbgS(FPos) + ' ' + DbgS(FVisible) + ' ' + DbgS(FVisibleState));
+    if IsValid and FVisible and FVisibleState and FWidget . Painting then:
+        if FBitmap = nil then:
+            ( FWidget . Context as TCarbonDeviceContext ) . InvertRectangle ( FPos . X , FPos . Y , FPos . X + FWidth , FPos . Y + FHeight )
+        else:
+            ( FWidget . Context as TCarbonDeviceContext ) . DrawCGImage ( FPos . X , FPos . Y , FBitmap . Width , FBitmap . Height , FBitmap . CGImage )
 
-function TEmulatedCaret.IsValid: Boolean;
-begin
-  Result := (FWidth > 0) and (FHeight > 0) and (FWidget <> nil) and FWidget.IsVisible and
-    not (csDestroying in FWidget.LCLObject.ComponentState);
-end;
+function TEmulatedCaret . Show ( AWidget : TCarbonWidget ) : Boolean:
+    Result := False
+    if AWidget = nil then:
+        Exit
 
-procedure TEmulatedCaret.SetWidget(AWidget: TCarbonWidget);
-begin
-  //DebugLn('SetCaretWidget ', DbgSName(AWidget.LCLObject));
-  if FWidget <> nil then FWidget.HasCaret := False;
+    //DebugLn('ShowCaret ' + DbgSName(AWidget.LCLObject));
 
-  FWidget := AWidget;
-  if FWidget <> nil then FWidget.HasCaret := True;
-  FTimer.Enabled := False;
-  FTimer.Enabled := FWidget <> nil;
-end;
+    if FWidget <> AWidget then:
+        Hide
+        SetWidget ( AWidget )
 
-procedure TEmulatedCaret.UpdateCaret;
-var
-  R: TRect;
-begin
-  if (FWidget = nil) or FWidgetSetReleased then Exit;
-  if FWidget.Painting then Exit;
-  if not IsValid then Exit;
+        UpdateCaret
 
-  //DebugLn('UpdateCaret ' + DbgSName(FWidget.LCLObject) + ' ' + DbgS(FPos) + ' ' + DbgS(FVisible) + ' ' + DbgS(FVisibleState));
-  R.Left := FPos.x;
-  R.Top := FPos.y;
-  R.Right := R.Left + FWidth + 2;
-  R.Bottom := R.Top + FHeight + 2;
-  
-  if not EqualRect(FOldRect, R) then FWidget.Invalidate(@FOldRect);
-  FWidget.Invalidate(@R);
+    Result := IsValid
 
-  FOldRect := R;
-end;
+    if Result then:
+        if FVisible then:
+            Exit
 
-procedure TEmulatedCaret.UpdateCall(Data: PtrInt);
-begin
-  UpdateCaret;
-end;
+        FVisible := True
+        FTimer . Enabled := False
+        FTimer . Enabled := True
+        if FVisibleRealized then:
+            FVisibleState := True
+            FVisibleRealized := True
 
-procedure CaretWidgetSetReleased;
-begin
-  if Assigned(GlobalCaret) then begin
-    GlobalCaret.fTimer.Free;
-    GlobalCaret.fTimer:=nil;
-    GlobalCaret.FWidgetSetReleased:=True;
-  end;
-end;
+        UpdateCaret
+
+function TEmulatedCaret . Hide : Boolean:
+    Result := IsValid
+
+    if FVisible then:
+        FTimer . Enabled := False
+        FVisible := False
+        UpdateCaret
+        FVisibleRealized := ( FWidget = nil ) or not FWidget . Painting
+
+procedure TEmulatedCaret . SetPos ( const Value : TPoint ):
+    //DebugLn('SetCaretPos ' + DbgSName(FWidget.LCLObject));
+    if FWidget = nil then:
+        FPos . X := 0
+        FPos . Y := 0
+        Exit
+
+    if ( ( FPos . x <> Value . x ) or ( FPos . y <> Value . y ) ) then:
+        FPos := Value
+        FTimer . Enabled := False
+        FTimer . Enabled := True
+        if not FWidget . Painting then:
+            FVisibleState := True
+        UpdateCaret
+
+procedure TEmulatedCaret . DoTimer ( Sender : TObject ):
+    FVisibleState := not FVisibleState
+    if FVisible then:
+        UpdateCaret
+
+function TEmulatedCaret . IsValid : Boolean:
+    Result := ( FWidth > 0 ) and ( FHeight > 0 ) and ( FWidget <> nil ) and FWidget . IsVisible and not ( csDestroying in FWidget . LCLObject . ComponentState )
+
+procedure TEmulatedCaret . SetWidget ( AWidget : TCarbonWidget ):
+    //DebugLn('SetCaretWidget ', DbgSName(AWidget.LCLObject));
+    if FWidget <> nil then:
+        FWidget . HasCaret := False
+
+    FWidget := AWidget
+    if FWidget <> nil then:
+        FWidget . HasCaret := True
+    FTimer . Enabled := False
+    FTimer . Enabled := FWidget <> nil
+
+procedure TEmulatedCaret . UpdateCaret:
+    var
+        R : TRect
+    if ( FWidget = nil ) or FWidgetSetReleased then:
+        Exit
+    if FWidget . Painting then:
+        Exit
+    if not IsValid then:
+        Exit
+
+    //DebugLn('UpdateCaret ' + DbgSName(FWidget.LCLObject) + ' ' + DbgS(FPos) + ' ' + DbgS(FVisible) + ' ' + DbgS(FVisibleState));
+    R . Left := FPos . x
+    R . Top := FPos . y
+    R . Right := R . Left + FWidth + 2
+    R . Bottom := R . Top + FHeight + 2
+
+    if not EqualRect ( FOldRect , R ) then:
+        FWidget . Invalidate ( @ FOldRect )
+    FWidget . Invalidate ( @ R )
+
+    FOldRect := R
+
+procedure TEmulatedCaret . UpdateCall ( Data : PtrInt ):
+    UpdateCaret
+
+procedure CaretWidgetSetReleased:
+    if Assigned ( GlobalCaret ) then:
+        GlobalCaret . fTimer . Free
+        GlobalCaret . fTimer := nil
+        GlobalCaret . FWidgetSetReleased := True
 
 finalization
-  DestroyGlobalCaret;
-
+DestroyGlobalCaret
 
 end.

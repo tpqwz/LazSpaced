@@ -6,9 +6,10 @@
   for details about the license.
  *****************************************************************************
 }
-unit CodepagesCommon;
+unit CodepagesCommon
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 

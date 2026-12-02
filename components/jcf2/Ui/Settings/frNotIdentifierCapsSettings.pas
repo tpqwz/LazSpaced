@@ -23,96 +23,69 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frNotIdentifierCapsSettings;
+unit frNotIdentifierCapsSettings
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfNotIdentifierCapsSettings }
+    { TfNotIdentifierCapsSettings }
 
-  TfNotIdentifierCapsSettings = class(TAbstractIDEOptionsEditor)
-    Label1: TLabel;
-    cbEnableAnyWords: TCheckBox;
-    mWords: TMemo;
-    procedure cbEnableAnyWordsClick(Sender: TObject);
-    procedure FrameResize(Sender: TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfNotIdentifierCapsSettings = class ( TAbstractIDEOptionsEditor ):
+        Label1 : TLabel
+        cbEnableAnyWords : TCheckBox
+        mWords : TMemo
+        procedure cbEnableAnyWordsClick ( Sender : TObject )
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses 
-  JcfSettings, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , JcfUIConsts , JcfIdeRegister
 
-constructor TfNotIdentifierCapsSettings.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_CAPITALISATION;
-end;
+constructor TfNotIdentifierCapsSettings . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_CAPITALISATION;
 
-function TfNotIdentifierCapsSettings.GetTitle: String;
-begin
-  Result := lisCapsNotIdentifiersNotIdentifiers;
-end;
+function TfNotIdentifierCapsSettings . GetTitle : String:
+    Result := lisCapsNotIdentifiersNotIdentifiers
 
-procedure TfNotIdentifierCapsSettings.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbEnableAnyWords.Caption := lisCapsAnyWordEnable;
-  Label1.Caption := lisCapsNotIdentifiersSetCapitalisationOnTheseNonIdentifiers;
-  JCFOptionsFrameDialogs[JCFOptionNotIdentifiers] := Self;
-end;
+procedure TfNotIdentifierCapsSettings . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbEnableAnyWords . Caption := lisCapsAnyWordEnable
+    Label1 . Caption := lisCapsNotIdentifiersSetCapitalisationOnTheseNonIdentifiers
+    JCFOptionsFrameDialogs [ JCFOptionNotIdentifiers ] := Self
 
+procedure TfNotIdentifierCapsSettings . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . NotIdentifierCaps do:
+        cbEnableAnyWords . Checked := Enabled
+        mWords . Lines . Assign ( Words )
 
-procedure TfNotIdentifierCapsSettings.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.NotIdentifierCaps do
-  begin
-    cbEnableAnyWords.Checked := Enabled;
-    mWords.Lines.Assign(Words);
-  end;
-end;
+procedure TfNotIdentifierCapsSettings . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . NotIdentifierCaps do:
+        Enabled := cbEnableAnyWords . Checked
+        Words . Assign ( mWords . Lines )
 
-procedure TfNotIdentifierCapsSettings.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.NotIdentifierCaps do
-  begin
-    Enabled := cbEnableAnyWords.Checked;
-    Words.Assign(mWords.Lines);
-  end;
-end;
+class function TfNotIdentifierCapsSettings . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
-class function TfNotIdentifierCapsSettings.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+procedure TfNotIdentifierCapsSettings . cbEnableAnyWordsClick ( Sender : TObject ):
+    mWords . Enabled := cbEnableAnyWords . Checked
 
-procedure TfNotIdentifierCapsSettings.cbEnableAnyWordsClick(Sender: TObject);
-begin
-  mWords.Enabled := cbEnableAnyWords.Checked;
-end;
-
-procedure TfNotIdentifierCapsSettings.FrameResize(Sender: TObject);
-begin
-  mWords.Height := ClientHeight -
-    (cbEnableAnyWords.Top + cbEnableAnyWords.Height + GUI_PAD);
-end;
+procedure TfNotIdentifierCapsSettings . FrameResize ( Sender : TObject ):
+    mWords . Height := ClientHeight - ( cbEnableAnyWords . Top + cbEnableAnyWords . Height + GUI_PAD )
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfNotIdentifierCapsSettings, JCFOptionNotIdentifiers, JCFOptionObjectPascal);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfNotIdentifierCapsSettings , JCFOptionNotIdentifiers , JCFOptionObjectPascal )
 end.

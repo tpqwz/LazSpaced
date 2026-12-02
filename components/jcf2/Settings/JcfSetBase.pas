@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit JcfSetBase;
+unit JcfSetBase
 
 { base class for a group of settings
   AFS 29 Dec 1999
@@ -34,31 +34,26 @@ unit JcfSetBase;
 
 interface
 
-uses
-  { local }
-  SettingsStream;
+{ local }
+uses SettingsStream
 
 type
 
-  TSetBase = class(TObject)
-  private
-    fsSection: string;
+    TSetBase = class ( TObject ):
+        private
+        fsSection : string
 
-  protected
-    procedure SetSection(const ps: string);
+        protected
+        procedure SetSection ( const ps : string )
 
-  public
-    procedure WriteToStream(const pcStream: TSettingsOutput); virtual; abstract;
-    procedure ReadFromStream(const pcStream: TSettingsInput); virtual; abstract;
-
-    property Section: string Read fsSection;
-  end;
+        public
+        procedure WriteToStream ( const pcStream : TSettingsOutput ); virtual; abstract;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); virtual; abstract;
+        property Section : string Read fsSection
 
 implementation
 
-procedure TSetBase.SetSection(const ps: string);
-begin
-  fsSection := ps;
-end;
+procedure TSetBase . SetSection ( const ps : string ):
+    fsSection := ps
 
 end.

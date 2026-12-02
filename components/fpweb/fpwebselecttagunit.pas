@@ -28,54 +28,52 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit fpWebSelectTagUnit;
+unit fpWebSelectTagUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  ComCtrls, StdCtrls, Spin, Grids;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , ComCtrls , StdCtrls , Spin , Grids
 
 type
 
-  { TfpWebSelectTagForm }
+    { TfpWebSelectTagForm }
 
-  TfpWebSelectTagForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    CBMultiple: TCheckBox;
-    CBDisabled: TCheckBox;
-    CBOnFocus: TComboBox;
-    ComboBox2: TComboBox;
-    CBOnChange: TComboBox;
-    edtName: TEdit;
-    EdtTab: TEdit;
-    Label1: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    Label4: TLabel;
-    Label5: TLabel;
-    Label6: TLabel;
-    Label7: TLabel;
-    PageControl1: TPageControl;
-    edtSize: TSpinEdit;
-    SECount: TSpinEdit;
-    StringGrid1: TStringGrid;
-    TabSheet1: TTabSheet;
-    TabSheet2: TTabSheet;
-    TabSheet3: TTabSheet;
-    TabSheet4: TTabSheet;
-    procedure FormCreate(Sender: TObject);
-    procedure SECountChange(Sender: TObject);
-  private
+    TfpWebSelectTagForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        CBMultiple : TCheckBox
+        CBDisabled : TCheckBox
+        CBOnFocus : TComboBox
+        ComboBox2 : TComboBox
+        CBOnChange : TComboBox
+        edtName : TEdit
+        EdtTab : TEdit
+        Label1 : TLabel
+        Label2 : TLabel
+        Label3 : TLabel
+        Label4 : TLabel
+        Label5 : TLabel
+        Label6 : TLabel
+        Label7 : TLabel
+        PageControl1 : TPageControl
+        edtSize : TSpinEdit
+        SECount : TSpinEdit
+        StringGrid1 : TStringGrid
+        TabSheet1 : TTabSheet
+        TabSheet2 : TTabSheet
+        TabSheet3 : TTabSheet
+        TabSheet4 : TTabSheet
+        procedure FormCreate ( Sender : TObject )
+        procedure SECountChange ( Sender : TObject )
+        private
 
-  public
-    function HtmlText:string;
-  end;
+        public
+        function HtmlText : string
 
 var
-  fpWebSelectTagForm: TfpWebSelectTagForm;
+    fpWebSelectTagForm : TfpWebSelectTagForm
 
 implementation
 
@@ -83,38 +81,29 @@ implementation
 
 { TfpWebSelectTagForm }
 
-procedure TfpWebSelectTagForm.FormCreate(Sender: TObject);
-begin
-  SECountChange(nil);
-end;
+procedure TfpWebSelectTagForm . FormCreate ( Sender : TObject ):
+    SECountChange ( nil )
 
-procedure TfpWebSelectTagForm.SECountChange(Sender: TObject);
-begin
-  StringGrid1.RowCount:=SECount.Value + 1;
-end;
+procedure TfpWebSelectTagForm . SECountChange ( Sender : TObject ):
+    StringGrid1 . RowCount := SECount . Value + 1
 
-function TfpWebSelectTagForm.HtmlText: string;
-var
-  i:integer;
-begin
-  Result:='<SELECT name="'+edtName.Text+'"';
-  if EdtTab.Text <> '' then
-    Result:=Result + ' tabindex="'+EdtTab.Text+'"';
+function TfpWebSelectTagForm . HtmlText : string:
+    var
+        i : integer
+    Result := '<SELECT name="' + edtName . Text + '"'
+    if EdtTab . Text <> '' then:
+        Result := Result + ' tabindex="' + EdtTab . Text + '"'
 
-  if edtSize.Value > 1 then
-    Result:=Result + ' size="'+IntToStr(edtSize.Value)+'"';
+    if edtSize . Value > 1 then:
+        Result := Result + ' size="' + IntToStr ( edtSize . Value ) + '"'
 
-  Result:=Result + '>'+LineEnding;
+    Result := Result + '>' + LineEnding
 
-  for i:=0 to SECount.Value - 1  do
-  begin
-     Result:=Result + '  <option';
-     if StringGrid1.Cells[1, i+1]<>'' then
-       Result:=Result + ' value="'+StringGrid1.Cells[1, i+1]+'"';
-     Result:=Result + '>'+StringGrid1.Cells[0, i+1]+'</option>'+LineEnding;
-  end;
-  Result:=Result + '</SELECT>';
-end;
+    for i := 0 to SECount . Value - 1 do:
+        Result := Result + ' <option'
+        if StringGrid1 . Cells [ 1 , i + 1 ] <> '' then:
+            Result := Result + ' value="' + StringGrid1 . Cells [ 1 , i + 1 ] + '"'
+        Result := Result + '>' + StringGrid1 . Cells [ 0 , i + 1 ] + '</option>' + LineEnding
+    Result := Result + '</SELECT>'
 
 end.
-

@@ -12,113 +12,86 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
  **********************************************************************}
-unit fpsvg.fonts.provider;
+unit fpsvg . fonts . provider
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$IFDEF UNICODERTL}
 {$modeswitch unicodestrings}
 {$ENDIF}
 
 {$IF defined(DARWIN) and not defined(SVGFREETYPE)}
-  {$DEFINE SVGCORETEXT}
+{$DEFINE SVGCORETEXT}
 {$ENDIF}
 {$IF defined(WINDOWS) and not defined(SVGFREETYPE)}
-  {$DEFINE SVGGDI}
+{$DEFINE SVGGDI}
 {$ENDIF}
 {$IF not defined(SVGCORETEXT) and not defined(SVGGDI)}
-  {$DEFINE SVGFREETYPEFONTS}
+{$DEFINE SVGFREETYPEFONTS}
 {$ENDIF}
 
 interface
 
-uses fpsvg.types
-{$IFDEF SVGCORETEXT}
-  , fpsvg.coretext
-{$ENDIF}
-{$IFDEF SVGGDI}
-  , fpsvg.gdi
-{$ENDIF}
-{$IFDEF SVGFREETYPEFONTS}
-  , fpsvg.freetype
-{$ENDIF}
-  ;
+uses fpsvg . types {$IFDEF SVGCORETEXT} , fpsvg . coretext {$ENDIF} {$IFDEF SVGGDI} , fpsvg . gdi {$ENDIF} {$IFDEF SVGFREETYPEFONTS} , fpsvg . freetype {$ENDIF}
 
 type
-{$IFDEF SVGCORETEXT}
-  TSVGPlatformFontProvider = TSVGCoreTextProvider;
-{$ENDIF}
-{$IFDEF SVGGDI}
-  TSVGPlatformFontProvider = TSVGGDIProvider;
-{$ENDIF}
-{$IFDEF SVGFREETYPEFONTS}
-  TSVGPlatformFontProvider = TSVGFreeTypeProvider;
-{$ENDIF}
+    {$IFDEF SVGCORETEXT}
+    TSVGPlatformFontProvider = TSVGCoreTextProvider
+    {$ENDIF}
+    {$IFDEF SVGGDI}
+    TSVGPlatformFontProvider = TSVGGDIProvider
+    {$ENDIF}
+    {$IFDEF SVGFREETYPEFONTS}
+    TSVGPlatformFontProvider = TSVGFreeTypeProvider
+    {$ENDIF}
 
-// The engine the provider draws on: Core Text, GDI or freetype.
-function SVGPlatformFontEngine: String;
+    // The engine the provider draws on: Core Text, GDI or freetype.
+function SVGPlatformFontEngine : String
 { The font provider of this platform, created on first use and owned by
   this unit. Core Text on macOS, the GDI font calls on Windows, freetype
   elsewhere; define SVGFREETYPE to use freetype on all three. A freetype
   provider is given the system font directories and the coverage source of
   fpsvg.fonts.support. Nil when no face can be resolved at all. }
-function SVGPlatformFontProvider: ISVGFontProvider;
+function SVGPlatformFontProvider : ISVGFontProvider
 
 implementation
 
 {$IFDEF FPC_DOTTEDUNITS}
-uses System.SysUtils
-{$ELSE FPC_DOTTEDUNITS}
-uses sysutils
-{$ENDIF FPC_DOTTEDUNITS}
-{$IFDEF SVGFREETYPEFONTS}
-  , fpsvg.fonts.support
+uses System . SysUtils {$ELSE FPC_DOTTEDUNITS} uses sysutils {$ENDIF FPC_DOTTEDUNITS} {$IFDEF SVGFREETYPEFONTS} , fpsvg . fonts . support
 {$ENDIF}
-  ;
 
 var
-  GInstance: TSVGPlatformFontProvider = nil;
-  GProvider: ISVGFontProvider = nil;
-  GCreated: Boolean = False;
+    GInstance : TSVGPlatformFontProvider = nil
+    GProvider : ISVGFontProvider = nil
+    GCreated : Boolean = False
 
+function SVGPlatformFontEngine : String:
 
-function SVGPlatformFontEngine: String;
+    {$IFDEF SVGCORETEXT}
+    Result := 'Core Text'
+    {$ENDIF}
+    {$IFDEF SVGGDI}
+    Result := 'GDI'
+    {$ENDIF}
+    {$IFDEF SVGFREETYPEFONTS}
+    Result := 'freetype'
+    {$ENDIF}
 
-begin
-  {$IFDEF SVGCORETEXT}
-  Result := 'Core Text';
-  {$ENDIF}
-  {$IFDEF SVGGDI}
-  Result := 'GDI';
-  {$ENDIF}
-  {$IFDEF SVGFREETYPEFONTS}
-  Result := 'freetype';
-  {$ENDIF}
-end;
+function SVGPlatformFontProvider : ISVGFontProvider:
 
-
-function SVGPlatformFontProvider: ISVGFontProvider;
-
-begin
-  if not GCreated then
-    begin
-    GCreated := True;
-    GInstance := TSVGPlatformFontProvider.Create;
-    if GInstance.Available then
-      begin
-      {$IFDEF SVGFREETYPEFONTS}
-      GInstance.AddSystemFonts;
-      GInstance.Coverage := SVGPlatformCoverage;
-      {$ENDIF}
-      GProvider := GInstance;
-      end
-    else
-      FreeAndNil(GInstance);
-    end;
-  Result := GProvider;
-end;
-
+    if not GCreated then:
+        GCreated := True
+        GInstance := TSVGPlatformFontProvider . Create
+        if GInstance . Available then:
+            {$IFDEF SVGFREETYPEFONTS}
+            GInstance . AddSystemFonts ; GInstance . Coverage := SVGPlatformCoverage
+            {$ENDIF}
+            GProvider := GInstance
+        else:
+            FreeAndNil ( GInstance )
+    Result := GProvider
 
 finalization
-  GProvider := nil;
-  GInstance.Free;
+GProvider := nil
+GInstance . Free
 end.

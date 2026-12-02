@@ -19,44 +19,36 @@
 { TGtk2WSCustomTrayIcon }
 
 type
-  { TGtk2TrayIconHandle }
+    { TGtk2TrayIconHandle }
 
-  TGtk2TrayIconHandle = class
-  private
-    plug: PGtkWidget;
-    DrawingArea: PGtkWidget;
-    Tips: PGtkTooltips;
-    fEmbedded: Boolean;
-    fTrayIcon: TCustomTrayIcon;
-{$ifdef UseStatusIcon}
-    FStatusIcon: PGtkStatusIcon;
-{$endif}
-{$ifdef HasGdk2X}
-    fDisplay: PDisplay;
-    fWindow: TWindow;
-    fScreen: PScreen;
-    fScreenID: longint;
-    fTrayParent: TWindow;
-    function SendMessage(window: TWindow; msg: Integer; data1, data2, data3: Integer): Boolean;
-    procedure SetEmbedded;
-{$endif HasGdk2X}
-  public
-    constructor Create(const wsTrayIcon: TCustomTrayIcon);
-    destructor Destroy; override;
-    procedure Show;
-    function GetPosition: TPoint;
-    procedure Update(NewPixBuf: PGdkPixbuf; const NewHint: String);
-  end;
+    TGtk2TrayIconHandle = class:
+        private
+        plug : PGtkWidget
+        DrawingArea : PGtkWidget
+        Tips : PGtkTooltips
+        fEmbedded : Boolean
+        fTrayIcon : TCustomTrayIcon
+        {$ifdef UseStatusIcon}
+        FStatusIcon : PGtkStatusIcon ; {$endif} {$ifdef HasGdk2X} fDisplay : PDisplay ; fWindow : TWindow ; fScreen : PScreen ; fScreenID : longint ; fTrayParent : TWindow
+        function SendMessage ( window : TWindow ; msg : Integer ; data1 , data2 , data3 : Integer ) : Boolean
+        procedure SetEmbedded
+        {$endif HasGdk2X}
+        public
+        constructor Create ( const wsTrayIcon : TCustomTrayIcon )
+        destructor Destroy; override;
+        procedure Show
+        function GetPosition : TPoint
+        procedure Update ( NewPixBuf : PGdkPixbuf ; const NewHint : String )
 
 const
-  SYSTEM_TRAY_REQUEST_DOCK   = 0;
-  //SYSTEM_TRAY_BEGIN_MESSAGE  = 1;
-  //SYSTEM_TRAY_CANCEL_MESSAGE = 2;
+    SYSTEM_TRAY_REQUEST_DOCK = 0
+    //SYSTEM_TRAY_BEGIN_MESSAGE  = 1;
+    //SYSTEM_TRAY_CANCEL_MESSAGE = 2;
 
-{$ifdef HasGdk2X}
+    {$ifdef HasGdk2X}
 var
-  XError: Integer;
-{*******************************************************************
+    XError : Integer
+    {*******************************************************************
 *  TempX11ErrorHandler ()
 *
 *  DESCRIPTION:    Temp ErrorHandler
@@ -66,12 +58,10 @@ var
 *  RETURNS:        ?
 *
 *******************************************************************}
-function TempX11ErrorHandler({%H-}Display:PDisplay; ErrorEv:PXErrorEvent):longint;cdecl;
-begin
-  XError := ErrorEv^.error_code;
-  WriteLn('Error: ' + IntToStr(XError));
-  Result:=0;
-end;
+function TempX11ErrorHandler ( {%H-} Display : PDisplay ; ErrorEv : PXErrorEvent ) : longint; cdecl:
+    XError := ErrorEv ^ . error_code
+    WriteLn ( 'Error: ' + IntToStr ( XError ) )
+    Result := 0
 
 {*******************************************************************
 *  TGtk2TrayIconHandle.Send_Message ()
@@ -83,28 +73,26 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-function TGtk2TrayIconHandle.SendMessage(window: TWindow; msg: Integer; data1, data2, data3: Integer): Boolean;
-var
-  Ev: TXEvent;
-begin
-  FillChar(Ev{%H-}, SizeOf(TXEvent), 0);
+function TGtk2TrayIconHandle . SendMessage ( window : TWindow ; msg : Integer ; data1 , data2 , data3 : Integer ) : Boolean:
+    var
+        Ev : TXEvent
+    FillChar ( Ev {%H-} , SizeOf ( TXEvent ) , 0 )
 
-  ev.xclient._type := ClientMessage;
-  ev.xclient.window := window;
-  ev.xclient.message_type := XInternAtom (fDisplay, '_NET_SYSTEM_TRAY_OPCODE', False);
-  ev.xclient.format := 32;
-  ev.xclient.data.l[0] := CurrentTime;
-  ev.xclient.data.l[1] := msg;
-  ev.xclient.data.l[2] := data1;
-  ev.xclient.data.l[3] := data2;
-  ev.xclient.data.l[4] := data3;
+    ev . xclient . _type := ClientMessage
+    ev . xclient . window := window
+    ev . xclient . message_type := XInternAtom ( fDisplay , '_NET_SYSTEM_TRAY_OPCODE' , False )
+    ev . xclient . format := 32
+    ev . xclient . data . l [ 0 ] := CurrentTime
+    ev . xclient . data . l [ 1 ] := msg
+    ev . xclient . data . l [ 2 ] := data1
+    ev . xclient . data . l [ 3 ] := data2
+    ev . xclient . data . l [ 4 ] := data3
 
-  XError := 0;
-  XSendEvent(fDisplay, fTrayParent, False, NoEventMask, @ev);
-  XSync(fDisplay, False);
-  Result := XError = 0;
-  XError := 0;
-end;
+    XError := 0
+    XSendEvent ( fDisplay , fTrayParent , False , NoEventMask , @ ev )
+    XSync ( fDisplay , False )
+    Result := XError = 0
+    XError := 0
 
 {*******************************************************************
 *  TGtk2TrayIconHandle.SetEmbedded ()
@@ -116,34 +104,30 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-procedure TGtk2TrayIconHandle.SetEmbedded;
-var
-  old_error: TXErrorHandler;
-  buf: array [0..32] of char;
-  selection_atom : TAtom;
-begin
-  if fEmbedded then
-    Exit;
-  old_error := XSetErrorHandler(@TempX11ErrorHandler);
+procedure TGtk2TrayIconHandle . SetEmbedded:
+    var
+        old_error : TXErrorHandler
+        buf : array [ 0 .. 32 ] of char
+        selection_atom : TAtom
+    if fEmbedded then:
+        Exit
+    old_error := XSetErrorHandler ( @ TempX11ErrorHandler )
 
-  xsync(fdisplay,true);
-  buf :=  PChar('_NET_SYSTEM_TRAY_S' + IntToStr(fScreenID));
-  selection_atom := XInternAtom(fDisplay, buf, false);
-  XGrabServer(fDisplay);
+    xsync ( fdisplay , true )
+    buf := PChar ( '_NET_SYSTEM_TRAY_S' + IntToStr ( fScreenID ) )
+    selection_atom := XInternAtom ( fDisplay , buf , false )
+    XGrabServer ( fDisplay )
 
-  fTrayParent := XGetSelectionOwner(fDisplay, selection_atom);
-  if fTrayParent <> None then
-  begin
-    XSelectInput(fDisplay, fTrayParent, StructureNotifyMask);
-  end;
+    fTrayParent := XGetSelectionOwner ( fDisplay , selection_atom )
+    if fTrayParent <> None then:
+        XSelectInput ( fDisplay , fTrayParent , StructureNotifyMask )
 
-  XUngrabServer(fDisplay);
-  XFlush(fDisplay);
-  if fTrayParent <> None then
-    fEmbedded := SendMessage(fTrayParent, SYSTEM_TRAY_REQUEST_DOCK, fWindow, 0, 0);
+    XUngrabServer ( fDisplay )
+    XFlush ( fDisplay )
+    if fTrayParent <> None then:
+        fEmbedded := SendMessage ( fTrayParent , SYSTEM_TRAY_REQUEST_DOCK , fWindow , 0 , 0 )
 
-  XSetErrorHandler(old_error);
-end;
+    XSetErrorHandler ( old_error )
 {$endif HasGdk2X}
 
 {*******************************************************************
@@ -157,27 +141,24 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-procedure realize_cb({%H-}widget: PGtkWidget; user_data: gpointer); cdecl;
-var
-  wsTrayIcon: TCustomTrayIcon absolute user_data;
-begin
-  with TGtk2TrayIconHandle(wsTrayIcon.Handle) do
-  begin
-    {$ifdef HasGdk2X}
-    fDisplay := GDK_WINDOW_XDISPLAY(plug^.window);
-    fWindow := GDK_WINDOW_XWINDOW(plug^.window);
+procedure realize_cb ( {%H-} widget : PGtkWidget ; user_data : gpointer ); cdecl:
+    var
+        wsTrayIcon : TCustomTrayIcon absolute user_data
+    with TGtk2TrayIconHandle ( wsTrayIcon . Handle ) do:
+        {$ifdef HasGdk2X}
+        fDisplay := GDK_WINDOW_XDISPLAY ( plug ^ . window )
+        fWindow := GDK_WINDOW_XWINDOW ( plug ^ . window )
 
-{  Does not work
+        {  Does not work
 
     gdk_screen := gtk_widget_get_screen(plug);
     fScreen := GDK_SCREEN_XSCREEN(gdk_screen); // get the real screen}
 
-    fScreen := XDefaultScreenOfDisplay(fDisplay);
-    fScreenID := XScreenNumberOfScreen(fScreen); // and it's number
-    SetEmbedded;
-    {$endif}
-  end;
-end;
+        fScreen := XDefaultScreenOfDisplay ( fDisplay )
+        fScreenID := XScreenNumberOfScreen ( fScreen )
+        // and it's number
+        SetEmbedded
+        {$endif}
 
 {*******************************************************************
 *  button_release_cb ()
@@ -189,33 +170,27 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-function button_release_cb({%H-}widget: PGtkWidget; event: PGdkEventButton;
- user_data: gpointer): gboolean; cdecl;
-var
-  vwsTrayIcon: TCustomTrayIcon absolute user_data;
-begin
-  Result := False;
-  
-  case event^.button of
-    1:
-    begin
-      if Assigned(vwsTrayIcon.OnClick) then vwsTrayIcon.OnClick(vwsTrayIcon);
-      if Assigned(vwsTrayIcon.OnMouseUp) then
-       vwsTrayIcon.OnMouseUp(vwsTrayIcon, mbLeft, [], Round(event^.X), Round(event^.Y));
-    end;
-    
-    2: if Assigned(vwsTrayIcon.OnMouseUp) then
-        vwsTrayIcon.OnMouseUp(vwsTrayIcon, mbMiddle, [], Round(event^.X), Round(event^.Y));
+function button_release_cb ( {%H-} widget : PGtkWidget ; event : PGdkEventButton ; user_data : gpointer ) : gboolean; cdecl:
+    var
+        vwsTrayIcon : TCustomTrayIcon absolute user_data
+    Result := False
 
-    3:
-    begin
-      if Assigned(vwsTrayIcon.OnMouseUp) then
-       vwsTrayIcon.OnMouseUp(vwsTrayIcon, mbRight, [], Round(event^.X), Round(event^.Y));
-      if Assigned(vwsTrayIcon.PopUpMenu) then
-       vwsTrayIcon.PopUpMenu.PopUp(Mouse.CursorPos.X, Mouse.CursorPos.Y);
-     end;
-  end;
-end;
+    case event ^ . button of:
+        1:
+            if Assigned ( vwsTrayIcon . OnClick ) then:
+                vwsTrayIcon . OnClick ( vwsTrayIcon )
+            if Assigned ( vwsTrayIcon . OnMouseUp ) then:
+                vwsTrayIcon . OnMouseUp ( vwsTrayIcon , mbLeft , [ ] , Round ( event ^ . X ) , Round ( event ^ . Y ) )
+
+        2:
+            if Assigned ( vwsTrayIcon . OnMouseUp ) then:
+                vwsTrayIcon . OnMouseUp ( vwsTrayIcon , mbMiddle , [ ] , Round ( event ^ . X ) , Round ( event ^ . Y ) )
+
+        3:
+            if Assigned ( vwsTrayIcon . OnMouseUp ) then:
+                vwsTrayIcon . OnMouseUp ( vwsTrayIcon , mbRight , [ ] , Round ( event ^ . X ) , Round ( event ^ . Y ) )
+            if Assigned ( vwsTrayIcon . PopUpMenu ) then:
+                vwsTrayIcon . PopUpMenu . PopUp ( Mouse . CursorPos . X , Mouse . CursorPos . Y )
 
 {*******************************************************************
 *  button_press_cb ()
@@ -227,29 +202,26 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-function button_press_cb({%H-}widget: PGtkWidget; event: PGdkEventButton;
- user_data: gpointer): gboolean; cdecl;
-var
-  vwsTrayIcon: TCustomTrayIcon absolute user_data;
-begin
-  Result := False;
+function button_press_cb ( {%H-} widget : PGtkWidget ; event : PGdkEventButton ; user_data : gpointer ) : gboolean; cdecl:
+    var
+        vwsTrayIcon : TCustomTrayIcon absolute user_data
+    Result := False
 
-  if (event^._type = GDK_2BUTTON_PRESS) and Assigned(vwsTrayIcon.OnDblClick) then
-   vwsTrayIcon.OnDblClick(vwsTrayIcon)
-  else
-  begin
-    case event^.button of
-      1: if Assigned(vwsTrayIcon.OnMouseDown) then
-          vwsTrayIcon.OnMouseDown(vwsTrayIcon, mbLeft, [], Round(event^.X), Round(event^.Y));
+    if ( event ^ . _type = GDK_2BUTTON_PRESS ) and Assigned ( vwsTrayIcon . OnDblClick ) then:
+        vwsTrayIcon . OnDblClick ( vwsTrayIcon )
+    else:
+        case event ^ . button of:
+            1:
+                if Assigned ( vwsTrayIcon . OnMouseDown ) then:
+                    vwsTrayIcon . OnMouseDown ( vwsTrayIcon , mbLeft , [ ] , Round ( event ^ . X ) , Round ( event ^ . Y ) )
 
-      2: if Assigned(vwsTrayIcon.OnMouseDown) then
-          vwsTrayIcon.OnMouseDown(vwsTrayIcon, mbMiddle, [], Round(event^.X), Round(event^.Y));
+            2:
+                if Assigned ( vwsTrayIcon . OnMouseDown ) then:
+                    vwsTrayIcon . OnMouseDown ( vwsTrayIcon , mbMiddle , [ ] , Round ( event ^ . X ) , Round ( event ^ . Y ) )
 
-      3: if Assigned(vwsTrayIcon.OnMouseDown) then
-          vwsTrayIcon.OnMouseDown(vwsTrayIcon, mbRight, [], Round(event^.X), Round(event^.Y));
-    end;
-  end;
-end;
+            3:
+                if Assigned ( vwsTrayIcon . OnMouseDown ) then:
+                    vwsTrayIcon . OnMouseDown ( vwsTrayIcon , mbRight , [ ] , Round ( event ^ . X ) , Round ( event ^ . Y ) )
 
 {*******************************************************************
 *  popup_cb ()
@@ -261,15 +233,13 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-function popup_cb({%H-}widget: PGtkWidget; user_data: gpointer): Boolean; cdecl;
-var
-  vwsTrayIcon: TCustomTrayIcon absolute user_data;
-begin
-  Result := True;
+function popup_cb ( {%H-} widget : PGtkWidget ; user_data : gpointer ) : Boolean; cdecl:
+    var
+        vwsTrayIcon : TCustomTrayIcon absolute user_data
+    Result := True
 
-  if Assigned(vwsTrayIcon.PopUpMenu) then
-    vwsTrayIcon.PopUpMenu.PopUp(Mouse.CursorPos.X, Mouse.CursorPos.Y);
-end;
+    if Assigned ( vwsTrayIcon . PopUpMenu ) then:
+        vwsTrayIcon . PopUpMenu . PopUp ( Mouse . CursorPos . X , Mouse . CursorPos . Y )
 
 {*******************************************************************
 *  motion_cb ()
@@ -281,234 +251,189 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-function motion_cb({%H-}widget: PGtkWidget; event: PGdkEventMotion; user_data: gpointer): Boolean; cdecl;
-var
-  vwsTrayIcon: TCustomTrayIcon absolute user_data;
-begin
-  Result := False;
+function motion_cb ( {%H-} widget : PGtkWidget ; event : PGdkEventMotion ; user_data : gpointer ) : Boolean; cdecl:
+    var
+        vwsTrayIcon : TCustomTrayIcon absolute user_data
+    Result := False
 
-  if Assigned(vwsTrayIcon.OnMouseMove) then
-   vwsTrayIcon.OnMouseMove(vwsTrayIcon, [], Round(event^.X), Round(event^.Y));
-end;
+    if Assigned ( vwsTrayIcon . OnMouseMove ) then:
+        vwsTrayIcon . OnMouseMove ( vwsTrayIcon , [ ] , Round ( event ^ . X ) , Round ( event ^ . Y ) )
 
 {$ifdef UseStatusIcon}
-procedure activate_cb_statusicon({%H-}status_icon: PGtkStatusIcon; user_data: gpointer); cdecl;
-var
-  vwsTrayIcon: TCustomTrayIcon absolute user_data;
-begin
-  if Assigned(vwsTrayIcon.OnMouseDown) then
-    with Mouse.CursorPos do
-      vwsTrayIcon.OnMouseDown(vwsTrayIcon, mbLeft, [], X, Y);
-end;
+procedure activate_cb_statusicon ( {%H-} status_icon : PGtkStatusIcon ; user_data : gpointer ); cdecl:
+    var
+        vwsTrayIcon : TCustomTrayIcon absolute user_data
+    if Assigned ( vwsTrayIcon . OnMouseDown ) then:
+        with Mouse . CursorPos do:
+            vwsTrayIcon . OnMouseDown ( vwsTrayIcon , mbLeft , [ ] , X , Y )
 
-procedure popup_cb_statusicon({%H-}status_icon: PGtkStatusIcon; {%H-}button: guint;
-                {%H-}activate_time: guint; user_data: gpointer); cdecl;
-var
-  vwsTrayIcon: TCustomTrayIcon absolute user_data;
-begin
-  if Assigned(vwsTrayIcon.PopUpMenu) then
-    vwsTrayIcon.PopUpMenu.PopUp(Mouse.CursorPos.X, Mouse.CursorPos.Y);
-end;
+procedure popup_cb_statusicon ( {%H-} status_icon : PGtkStatusIcon ; {%H-} button : guint ; {%H-} activate_time : guint ; user_data : gpointer ); cdecl:
+    var
+        vwsTrayIcon : TCustomTrayIcon absolute user_data
+    if Assigned ( vwsTrayIcon . PopUpMenu ) then:
+        vwsTrayIcon . PopUpMenu . PopUp ( Mouse . CursorPos . X , Mouse . CursorPos . Y )
 
-function button_press_cb_statusicon({%H-}status_icon: PGtkStatusIcon;
-  event: PGdkEvent; user_data: gpointer): gboolean; cdecl;
-var
-  vwsTrayIcon: TCustomTrayIcon absolute user_data;
-begin
-  Result := False;
+function button_press_cb_statusicon ( {%H-} status_icon : PGtkStatusIcon ; event : PGdkEvent ; user_data : gpointer ) : gboolean; cdecl:
+    var
+        vwsTrayIcon : TCustomTrayIcon absolute user_data
+    Result := False
 
-  if (PGdkEventButton(event)^._type = GDK_2BUTTON_PRESS) and Assigned(vwsTrayIcon.OnDblClick) then
-   vwsTrayIcon.OnDblClick(vwsTrayIcon)
-  else
-  begin
-    case PGdkEventButton(event)^.button of
-      1: if Assigned(vwsTrayIcon.OnMouseDown) then
-          vwsTrayIcon.OnMouseDown(vwsTrayIcon, mbLeft, [], Round(PGdkEventButton(event)^.X), Round(PGdkEventButton(event)^.Y));
+    if ( PGdkEventButton ( event ) ^ . _type = GDK_2BUTTON_PRESS ) and Assigned ( vwsTrayIcon . OnDblClick ) then:
+        vwsTrayIcon . OnDblClick ( vwsTrayIcon )
+    else:
+        case PGdkEventButton ( event ) ^ . button of:
+            1:
+                if Assigned ( vwsTrayIcon . OnMouseDown ) then:
+                    vwsTrayIcon . OnMouseDown ( vwsTrayIcon , mbLeft , [ ] , Round ( PGdkEventButton ( event ) ^ . X ) , Round ( PGdkEventButton ( event ) ^ . Y ) )
 
-      2: if Assigned(vwsTrayIcon.OnMouseDown) then
-          vwsTrayIcon.OnMouseDown(vwsTrayIcon, mbMiddle, [], Round(PGdkEventButton(event)^.X), Round(PGdkEventButton(event)^.Y));
+            2:
+                if Assigned ( vwsTrayIcon . OnMouseDown ) then:
+                    vwsTrayIcon . OnMouseDown ( vwsTrayIcon , mbMiddle , [ ] , Round ( PGdkEventButton ( event ) ^ . X ) , Round ( PGdkEventButton ( event ) ^ . Y ) )
 
-      3: if Assigned(vwsTrayIcon.OnMouseDown) then
-          vwsTrayIcon.OnMouseDown(vwsTrayIcon, mbRight, [], Round(PGdkEventButton(event)^.X), Round(PGdkEventButton(event)^.Y));
-    end;
-  end;
-end;
+            3:
+                if Assigned ( vwsTrayIcon . OnMouseDown ) then:
+                    vwsTrayIcon . OnMouseDown ( vwsTrayIcon , mbRight , [ ] , Round ( PGdkEventButton ( event ) ^ . X ) , Round ( PGdkEventButton ( event ) ^ . Y ) )
 
-function button_release_cb_statusicon({%H-}status_icon: PGtkStatusIcon;
-  event: PGdkEvent; user_data: gpointer): gboolean; cdecl;
-var
-  vwsTrayIcon: TCustomTrayIcon absolute user_data;
-begin
-  Result := False;
-  case PGdkEventButton(event)^.button of
-    1:
-    begin
-      if Assigned(vwsTrayIcon.OnClick) then vwsTrayIcon.OnClick(vwsTrayIcon);
-      if Assigned(vwsTrayIcon.OnMouseUp) then
-       vwsTrayIcon.OnMouseUp(vwsTrayIcon, mbLeft, [], Round(PGdkEventButton(event)^.X), Round(PGdkEventButton(event)^.Y));
-    end;
-    
-    2: if Assigned(vwsTrayIcon.OnMouseUp) then
-        vwsTrayIcon.OnMouseUp(vwsTrayIcon, mbMiddle, [], Round(PGdkEventButton(event)^.X), Round(PGdkEventButton(event)^.Y));
+function button_release_cb_statusicon ( {%H-} status_icon : PGtkStatusIcon ; event : PGdkEvent ; user_data : gpointer ) : gboolean; cdecl:
+    var
+        vwsTrayIcon : TCustomTrayIcon absolute user_data
+    Result := False
+    case PGdkEventButton ( event ) ^ . button of:
+        1:
+            if Assigned ( vwsTrayIcon . OnClick ) then:
+                vwsTrayIcon . OnClick ( vwsTrayIcon )
+            if Assigned ( vwsTrayIcon . OnMouseUp ) then:
+                vwsTrayIcon . OnMouseUp ( vwsTrayIcon , mbLeft , [ ] , Round ( PGdkEventButton ( event ) ^ . X ) , Round ( PGdkEventButton ( event ) ^ . Y ) )
 
-    3:
-    begin
-      if Assigned(vwsTrayIcon.OnMouseUp) then
-       vwsTrayIcon.OnMouseUp(vwsTrayIcon, mbRight, [], Round(PGdkEventButton(event)^.X), Round(PGdkEventButton(event)^.Y));
-      if Assigned(vwsTrayIcon.PopUpMenu) then
-       vwsTrayIcon.PopUpMenu.PopUp(Mouse.CursorPos.X, Mouse.CursorPos.Y);
-     end;
-  end;
-end;
+        2:
+            if Assigned ( vwsTrayIcon . OnMouseUp ) then:
+                vwsTrayIcon . OnMouseUp ( vwsTrayIcon , mbMiddle , [ ] , Round ( PGdkEventButton ( event ) ^ . X ) , Round ( PGdkEventButton ( event ) ^ . Y ) )
 
-function query_tooltip_cb_statusicon({%H-}status_icon: PGtkStatusIcon;
-  x: guint; y: guint; {%H-}keyboard_mode: gboolean; {%H-}tooltip: gpointer{PGtkTooltip}; user_data: gpointer): gboolean; cdecl;
-var
-  vwsTrayIcon: TCustomTrayIcon absolute user_data;
-begin
-  Result := FALSE;
+        3:
+            if Assigned ( vwsTrayIcon . OnMouseUp ) then:
+                vwsTrayIcon . OnMouseUp ( vwsTrayIcon , mbRight , [ ] , Round ( PGdkEventButton ( event ) ^ . X ) , Round ( PGdkEventButton ( event ) ^ . Y ) )
+            if Assigned ( vwsTrayIcon . PopUpMenu ) then:
+                vwsTrayIcon . PopUpMenu . PopUp ( Mouse . CursorPos . X , Mouse . CursorPos . Y )
 
-  if Assigned(vwsTrayIcon.OnMouseMove) then
-   vwsTrayIcon.OnMouseMove(vwsTrayIcon, [], x, y);
-end;
+{PGtkTooltip}
+function query_tooltip_cb_statusicon ( {%H-} status_icon : PGtkStatusIcon ; x : guint ; y : guint ; {%H-} keyboard_mode : gboolean ; {%H-} tooltip : gpointer ; user_data : gpointer ) : gboolean; cdecl:
+    var
+        vwsTrayIcon : TCustomTrayIcon absolute user_data
+    Result := FALSE
+
+    if Assigned ( vwsTrayIcon . OnMouseMove ) then:
+        vwsTrayIcon . OnMouseMove ( vwsTrayIcon , [ ] , x , y )
 {$endif}
 
-constructor TGtk2TrayIconHandle.Create(const wsTrayIcon: TCustomTrayIcon);
-begin
-  fTrayIcon := wsTrayIcon;
+constructor TGtk2TrayIconHandle . Create ( const wsTrayIcon : TCustomTrayIcon ):
+    fTrayIcon := wsTrayIcon
 
-{$ifdef UseStatusIcon}
-  FStatusIcon := nil;
-  if Available_GtkStatusIcon_2_10 then
-  begin
-    FStatusIcon := gtk_status_icon_new();
-    gtk_status_icon_set_from_pixbuf(FStatusIcon, {%H-}PGdkPixbuf(FTrayIcon.Icon.Handle));
-    {$IF FPC_FULLVERSION>30300}
-    gtk_status_icon_set_tooltip_text(FStatusIcon, PChar(FTrayIcon.Hint));
-    {$ELSE}
-    gtk_status_icon_set_tooltip(FStatusIcon, PChar(FTrayIcon.Hint));
-    {$ENDIF}
-    g_object_set(PGObject(FStatusIcon), 'has-tooltip', gTRUE, nil);
-    fEmbedded := gtk_status_icon_is_embedded(FStatusIcon);
+    {$ifdef UseStatusIcon}
+    FStatusIcon := nil
+    if Available_GtkStatusIcon_2_10 then:
+        FStatusIcon := gtk_status_icon_new ( )
+        gtk_status_icon_set_from_pixbuf ( FStatusIcon , {%H-} PGdkPixbuf ( FTrayIcon . Icon . Handle ) )
+        {$IF FPC_FULLVERSION>30300}
+        gtk_status_icon_set_tooltip_text ( FStatusIcon , PChar ( FTrayIcon . Hint ) )
+        {$ELSE}
+        gtk_status_icon_set_tooltip ( FStatusIcon , PChar ( FTrayIcon . Hint ) )
+        {$ENDIF}
+        g_object_set ( PGObject ( FStatusIcon ) , 'has-tooltip' , gTRUE , nil )
+        fEmbedded := gtk_status_icon_is_embedded ( FStatusIcon )
 
-    g_signal_connect(FStatusIcon, 'activate', TGCallback(@activate_cb_statusicon), fTrayIcon);
-    g_signal_connect(FStatusIcon, 'popup-menu', TGCallback(@popup_cb_statusicon), fTrayIcon);
-    g_signal_connect(FStatusIcon, 'button-press-event', TGCallback(@button_press_cb_statusicon), fTrayIcon);
-    g_signal_connect(FStatusIcon, 'button-release-event', TGCallback(@button_release_cb_statusicon), fTrayIcon);
-    g_signal_connect(FStatusIcon, 'query-tooltip', TGCallback(@query_tooltip_cb_statusicon), fTrayIcon);
-  end
-  else
-{$endif}
-  begin
-    //  Creates the GtkPlug
-    plug := gtk_plug_new(0);
-    Tips := gtk_tooltips_new;
-    g_object_ref(Tips);
-    gtk_object_sink(GTK_OBJECT(Tips));
-    gtk_tooltips_set_tip(GTK_TOOLTIPS(Tips), plug, PChar(wsTrayIcon.Hint), '');
+        g_signal_connect ( FStatusIcon , 'activate' , TGCallback ( @ activate_cb_statusicon ) , fTrayIcon )
+        g_signal_connect ( FStatusIcon , 'popup-menu' , TGCallback ( @ popup_cb_statusicon ) , fTrayIcon )
+        g_signal_connect ( FStatusIcon , 'button-press-event' , TGCallback ( @ button_press_cb_statusicon ) , fTrayIcon )
+        g_signal_connect ( FStatusIcon , 'button-release-event' , TGCallback ( @ button_release_cb_statusicon ) , fTrayIcon )
+        g_signal_connect ( FStatusIcon , 'query-tooltip' , TGCallback ( @ query_tooltip_cb_statusicon ) , fTrayIcon )
+    else:
+        {$endif}
+        begin:
+            //  Creates the GtkPlug
+            plug := gtk_plug_new ( 0 )
+            Tips := gtk_tooltips_new
+            g_object_ref ( Tips )
+            gtk_object_sink ( GTK_OBJECT ( Tips ) )
+            gtk_tooltips_set_tip ( GTK_TOOLTIPS ( Tips ) , plug , PChar ( wsTrayIcon . Hint ) , '' )
 
-    //  Connects the signals
-    gtk_widget_add_events(plug, GDK_ALL_EVENTS_MASK);
-    g_signal_connect(plug, 'realize', TGCallback(@realize_cb), wsTrayIcon);
-    g_signal_connect(plug, 'popup-menu', TGCallback(@popup_cb), wsTrayIcon);
-    g_signal_connect(plug, 'motion-notify-event', TGCallback(@motion_cb), wsTrayIcon);
-    g_signal_connect(plug, 'button-press-event', TGCallback(@button_press_cb), wsTrayIcon);
-    g_signal_connect(plug, 'button-release-event', TGCallback(@button_release_cb), wsTrayIcon);
+            //  Connects the signals
+            gtk_widget_add_events ( plug , GDK_ALL_EVENTS_MASK )
+            g_signal_connect ( plug , 'realize' , TGCallback ( @ realize_cb ) , wsTrayIcon )
+            g_signal_connect ( plug , 'popup-menu' , TGCallback ( @ popup_cb ) , wsTrayIcon )
+            g_signal_connect ( plug , 'motion-notify-event' , TGCallback ( @ motion_cb ) , wsTrayIcon )
+            g_signal_connect ( plug , 'button-press-event' , TGCallback ( @ button_press_cb ) , wsTrayIcon )
+            g_signal_connect ( plug , 'button-release-event' , TGCallback ( @ button_release_cb ) , wsTrayIcon )
 
-    //  Draws the icon
-    with wsTrayIcon do
-    begin
-      DrawingArea := gtk_image_new_from_pixbuf({%H-}PGdkPixbuf(Icon.Handle));
-      gtk_container_add(GTK_CONTAINER(plug), DrawingArea);
-      gtk_widget_show(DrawingArea);
-    end;
-  end;
-end;
+            //  Draws the icon
+            with wsTrayIcon do:
+                DrawingArea := gtk_image_new_from_pixbuf ( {%H-} PGdkPixbuf ( Icon . Handle ) )
+                gtk_container_add ( GTK_CONTAINER ( plug ) , DrawingArea )
+                gtk_widget_show ( DrawingArea )
 
-destructor TGtk2TrayIconHandle.Destroy;
-begin
-{$ifdef UseStatusIcon}
-  if FStatusIcon <> nil then
-  begin
-    gtk_status_icon_set_visible(FStatusIcon, False);
-    g_object_unref(FStatusIcon);
-    FStatusIcon := nil;
-  end
-  else
-{$endif}
-  begin
-    gtk_widget_destroy(plug);
-    plug := nil;
+destructor TGtk2TrayIconHandle . Destroy:
+    {$ifdef UseStatusIcon}
+    if FStatusIcon <> nil then:
+        gtk_status_icon_set_visible ( FStatusIcon , False )
+        g_object_unref ( FStatusIcon )
+        FStatusIcon := nil
+    else:
+        {$endif}
+        begin:
+            gtk_widget_destroy ( plug )
+            plug := nil
 
-    g_object_unref(Tips);
-    Tips := nil;
-  end;
-end;
+            g_object_unref ( Tips )
+            Tips := nil
 
-procedure TGtk2TrayIconHandle.Show;
-begin
-{$ifdef UseStatusIcon}
-  if FStatusIcon <> nil then
-    gtk_status_icon_set_visible(FStatusIcon, True)
-  else
-{$endif}
-    gtk_widget_show(plug);
-end;
+procedure TGtk2TrayIconHandle . Show:
+    {$ifdef UseStatusIcon}
+    if FStatusIcon <> nil then:
+        gtk_status_icon_set_visible ( FStatusIcon , True )
+    else:
+        {$endif}
+        gtk_widget_show ( plug )
 
-function TGtk2TrayIconHandle.GetPosition: TPoint;
-var
-{$ifdef UseStatusIcon}
-  AScreen: PGdkScreen;
-  AArea: TGdkRectangle;
-  AOrientation: TGtkOrientation;
-{$endif}
-  WindowHandle: PGDKWindow;
-begin
-{$ifdef UseStatusIcon}
-  if FStatusIcon <> nil then
-  begin
-{$T-} // PPGdkScreen = PGdkScreen; in FPC libs. @AScreen should be OK.
-    gtk_status_icon_get_geometry(FStatusIcon, @AScreen, @AArea, @AOrientation);
-{$T+}
-    Result.x := AArea.x;
-    Result.y := AArea.y;
-  end
-  else
-{$endif}
-  begin
-    if Assigned(plug) then
-    begin
-      WindowHandle := plug^.window;
-      if Assigned(WindowHandle) then
-        gdk_window_get_origin(WindowHandle, @Result.X, @Result.Y);
-    end;
-  end;
-end;
+function TGtk2TrayIconHandle . GetPosition : TPoint:
+    var
+        {$ifdef UseStatusIcon}
+        AScreen : PGdkScreen ; AArea : TGdkRectangle ; AOrientation : TGtkOrientation
+        {$endif}
+        WindowHandle : PGDKWindow
+    {$ifdef UseStatusIcon}
+    if FStatusIcon <> nil then:
+        {$T-}
+        // PPGdkScreen = PGdkScreen; in FPC libs. @AScreen should be OK.
+        gtk_status_icon_get_geometry ( FStatusIcon , @ AScreen , @ AArea , @ AOrientation )
+        {$T+}
+        Result . x := AArea . x
+        Result . y := AArea . y
+    else:
+        {$endif}
+        begin:
+            if Assigned ( plug ) then:
+                WindowHandle := plug ^ . window
+                if Assigned ( WindowHandle ) then:
+                    gdk_window_get_origin ( WindowHandle , @ Result . X , @ Result . Y )
 
-procedure TGtk2TrayIconHandle.Update(NewPixBuf: PGdkPixbuf; const NewHint: String);
-begin
-{$ifdef UseStatusIcon}
-  if FStatusIcon <> nil then
-  begin
-    gtk_status_icon_set_from_pixbuf(FStatusIcon, NewPixBuf);
-    {$IF FPC_FULLVERSION>30300}
-    gtk_status_icon_set_tooltip_text(FStatusIcon, PChar(NewHint));
-    {$ELSE}
-    gtk_status_icon_set_tooltip(FStatusIcon, PChar(NewHint));
-    {$ENDIF}
-    g_object_set(PGObject(FStatusIcon), 'has-tooltip', gTRUE, nil);
-  end
-  else
-{$endif}
-  begin
-    // Updates the tooltips
-    if Assigned(Tips) then
-      gtk_tooltips_set_tip(GTK_TOOLTIPS(Tips), plug, PChar(NewHint), '');
-    // Updates the icon
-    if Assigned(DrawingArea) then
-      gtk_image_set_from_pixbuf(GTK_IMAGE(DrawingArea), NewPixbuf);
-  end;
-end;
+procedure TGtk2TrayIconHandle . Update ( NewPixBuf : PGdkPixbuf ; const NewHint : String ):
+    {$ifdef UseStatusIcon}
+    if FStatusIcon <> nil then:
+        gtk_status_icon_set_from_pixbuf ( FStatusIcon , NewPixBuf )
+        {$IF FPC_FULLVERSION>30300}
+        gtk_status_icon_set_tooltip_text ( FStatusIcon , PChar ( NewHint ) )
+        {$ELSE}
+        gtk_status_icon_set_tooltip ( FStatusIcon , PChar ( NewHint ) )
+        {$ENDIF}
+        g_object_set ( PGObject ( FStatusIcon ) , 'has-tooltip' , gTRUE , nil )
+    else:
+        {$endif}
+        begin:
+            // Updates the tooltips
+            if Assigned ( Tips ) then:
+                gtk_tooltips_set_tip ( GTK_TOOLTIPS ( Tips ) , plug , PChar ( NewHint ) , '' )
+            // Updates the icon
+            if Assigned ( DrawingArea ) then:
+                gtk_image_set_from_pixbuf ( GTK_IMAGE ( DrawingArea ) , NewPixbuf )
 
 {*******************************************************************
 *  TGtk2WSCustomTrayIcon.Hide ()
@@ -520,16 +445,14 @@ end;
 *  RETURNS:        True if sucessfull, otherwise False
 *
 *******************************************************************}
-class function TGtk2WSCustomTrayIcon.Hide(const ATrayIcon: TCustomTrayIcon): Boolean;
-begin
-  Result := False;
+class function TGtk2WSCustomTrayIcon . Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    Result := False
 
-  { Free and nil the handle }
-  TGtk2TrayIconHandle(ATrayIcon.Handle).Free;
-  ATrayIcon.Handle := 0;
+    { Free and nil the handle }
+    TGtk2TrayIconHandle ( ATrayIcon . Handle ) . Free
+    ATrayIcon . Handle := 0
 
-  Result := True;
-end;
+    Result := True
 
 {*******************************************************************
 *  TGtk2WSCustomTrayIcon.Show ()
@@ -541,27 +464,25 @@ end;
 *  RETURNS:        True if sucessfull, otherwise False
 *
 *******************************************************************}
-class function TGtk2WSCustomTrayIcon.Show(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  TrayIconHandle: TGtk2TrayIconHandle;
-begin
-  Result := False;
+class function TGtk2WSCustomTrayIcon . Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        TrayIconHandle : TGtk2TrayIconHandle
+    Result := False
 
-  TrayIconHandle := TGtk2TrayIconHandle.Create(ATrayIcon);
-  ATrayIcon.Handle := HWND(TrayIconHandle);
-  {*******************************************************************
+    TrayIconHandle := TGtk2TrayIconHandle . Create ( ATrayIcon )
+    ATrayIcon . Handle := HWND ( TrayIconHandle )
+    {*******************************************************************
   *  Now shows the GtkPlug
   *******************************************************************}
-  TrayIconHandle.Show;
-  {$ifdef UseStatusIcon}
-  Result := True;
-  {$else}
-  if TrayIconHandle.fEmbedded then
+    TrayIconHandle . Show
+    {$ifdef UseStatusIcon}
     Result := True
-  else
-    Hide(ATrayIcon);
-  {$endif}
-end;
+    {$else}
+    if TrayIconHandle . fEmbedded then:
+        Result := True
+    else:
+        Hide ( ATrayIcon )
+    {$endif}
 
 {*******************************************************************
 *  TGtk2WSCustomTrayIcon.InternalUpdate ()
@@ -574,11 +495,9 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-class procedure TGtk2WSCustomTrayIcon.InternalUpdate(const ATrayIcon: TCustomTrayIcon);
-begin
-  if ATrayIcon.Handle <> 0 then
-    TGtk2TrayIconHandle(ATrayIcon.Handle).Update({%H-}PGdkPixbuf(ATrayIcon.Icon.Handle), ATrayIcon.Hint);
-end;
+class procedure TGtk2WSCustomTrayIcon . InternalUpdate ( const ATrayIcon : TCustomTrayIcon ):
+    if ATrayIcon . Handle <> 0 then:
+        TGtk2TrayIconHandle ( ATrayIcon . Handle ) . Update ( {%H-} PGdkPixbuf ( ATrayIcon . Icon . Handle ) , ATrayIcon . Hint )
 
 {*******************************************************************
 *  TGtk2WSCustomTrayIcon.GetPosition ()
@@ -592,10 +511,7 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-class function TGtk2WSCustomTrayIcon.GetPosition(const ATrayIcon: TCustomTrayIcon): TPoint;
-begin
-  Result := Point(0, 0);
-  if ATrayIcon.Handle <> 0 then
-    Result := TGtk2TrayIconHandle(ATrayIcon.Handle).GetPosition;
-end;
-
+class function TGtk2WSCustomTrayIcon . GetPosition ( const ATrayIcon : TCustomTrayIcon ) : TPoint:
+    Result := Point ( 0 , 0 )
+    if ATrayIcon . Handle <> 0 then:
+        Result := TGtk2TrayIconHandle ( ATrayIcon . Handle ) . GetPosition

@@ -1,62 +1,52 @@
-unit dlgeditorsettings;
+unit dlgeditorsettings
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ButtonPanel;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , ButtonPanel
 
 type
 
-  { TSchemaEditorSettingsDialog }
+    { TSchemaEditorSettingsDialog }
 
-  TSchemaEditorSettingsDialog = class(TForm)
-    BPSettings: TButtonPanel;
-    cbDisableVersionCheck: TCheckBox;
-    GBConnections: TGroupBox;
-    procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
-    procedure FormShow(Sender: TObject);
-  private
+    TSchemaEditorSettingsDialog = class ( TForm ):
+        BPSettings : TButtonPanel
+        cbDisableVersionCheck : TCheckBox
+        GBConnections : TGroupBox
+        procedure FormClose ( Sender : TObject ; var CloseAction : TCloseAction )
+        procedure FormShow ( Sender : TObject )
+        private
 
-  public
-    Procedure LoadSettings;
-    Procedure SaveSettings;
-  end;
+        public
+        Procedure LoadSettings
+        Procedure SaveSettings
 
 var
-  SchemaEditorSettingsDialog: TSchemaEditorSettingsDialog;
+    SchemaEditorSettingsDialog : TSchemaEditorSettingsDialog
 
 implementation
 
-uses schemaeditorconf;
+uses schemaeditorconf
 
 {$R *.lfm}
 
 { TSchemaEditorSettingsDialog }
 
-procedure TSchemaEditorSettingsDialog.FormShow(Sender: TObject);
-begin
-  LoadSettings;
-end;
+procedure TSchemaEditorSettingsDialog . FormShow ( Sender : TObject ):
+    LoadSettings
 
-procedure TSchemaEditorSettingsDialog.LoadSettings;
-begin
-  cbDisableVersionCheck.Checked:=SchemaSettings.DisableMySQLVersionCheck;
-end;
+procedure TSchemaEditorSettingsDialog . LoadSettings:
+    cbDisableVersionCheck . Checked := SchemaSettings . DisableMySQLVersionCheck
 
-procedure TSchemaEditorSettingsDialog.SaveSettings;
-begin
-  SchemaSettings.DisableMySQLVersionCheck:=cbDisableVersionCheck.Checked;
-  if SchemaSettings.CurrentFile<>'' then
-    SchemaSettings.SaveToFile(SchemaSettings.CurrentFile);
-end;
+procedure TSchemaEditorSettingsDialog . SaveSettings:
+    SchemaSettings . DisableMySQLVersionCheck := cbDisableVersionCheck . Checked
+    if SchemaSettings . CurrentFile <> '' then:
+        SchemaSettings . SaveToFile ( SchemaSettings . CurrentFile )
 
-procedure TSchemaEditorSettingsDialog.FormClose(Sender: TObject; var CloseAction: TCloseAction);
-begin
-  if ModalResult=mrOK then
-    SaveSettings;
-end;
+procedure TSchemaEditorSettingsDialog . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    if ModalResult = mrOK then:
+        SaveSettings
 
 end.
-

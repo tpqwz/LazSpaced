@@ -2,77 +2,65 @@
  Test with:
    ./finddeclarationtest --format=plain --suite=TestFindDeclaration_ObjCCategory
 }
-unit fdt_objccategory;
+unit fdt_objccategory
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$ModeSwitch objectivec1}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
 
-  { TMyObjCClassB1 }
+    { TMyObjCClassB1 }
 
-  TMyObjCClassB1 = objcclass(NSObject)
-  end;
+    TMyObjCClassB1 = objcclass ( NSObject ):
 
-  { TCategoryA }
+    { TCategoryA }
 
-  TCategoryA = objccategory(NSObject)
-    procedure categoryAmethod; message 'categoryAmethod';
-  end;
+    TCategoryA = objccategory ( NSObject ):
+        procedure categoryAmethod; message 'categoryAmethod';
 
-  { TCategoryB }
+    { TCategoryB }
 
-  TCategoryB = objccategory(TMyObjCClassB1)
-    procedure categoryBmethod; message 'categoryBmethod';
-  end;
+    TCategoryB = objccategory ( TMyObjCClassB1 ):
+        procedure categoryBmethod; message 'categoryBmethod';
 
-  { TCategoryC }
+    { TCategoryC }
 
-  TCategoryC = objccategory(TMyObjCClassB1)
     // contrary to helpers there can be multiple ObjCCategory active for a class
-    procedure categoryCmethod; message 'categoryCmethod';
-  end;
+    TCategoryC = objccategory ( TMyObjCClassB1 ):
+        procedure categoryCmethod; message 'categoryCmethod';
 
-procedure DoIt;
+procedure DoIt
 
 implementation
 
-procedure DoIt;
-var
-  a: TMyObjCClassB1;
-begin
-  a:=TMyObjCClassB1.alloc.init{declaration:objcbase.NSObject.init};
-  a.categoryAmethod{declaration:fdt_objccategory.TCategoryA.categoryAmethod};
-  a.categoryBmethod{declaration:fdt_objccategory.TCategoryB.categoryBmethod};
-  a.categoryCmethod{declaration:fdt_objccategory.TCategoryC.categoryCmethod};
-  a.dealloc;
-end;
+procedure DoIt:
+    var
+        a : TMyObjCClassB1
+    {declaration:objcbase.NSObject.init}
+    a := TMyObjCClassB1 . alloc . init
+    {declaration:fdt_objccategory.TCategoryA.categoryAmethod}
+    a . categoryAmethod
+    {declaration:fdt_objccategory.TCategoryB.categoryBmethod}
+    a . categoryBmethod
+    {declaration:fdt_objccategory.TCategoryC.categoryCmethod}
+    a . categoryCmethod
+    a . dealloc
 
 { TCategoryA }
 
-procedure TCategoryA.categoryAmethod;
-begin
-
-end;
+procedure TCategoryA . categoryAmethod:
 
 { TCategoryB }
 
-procedure TCategoryB.categoryBmethod;
-begin
-
-end;
+procedure TCategoryB . categoryBmethod:
 
 { TCategoryC }
 
-procedure TCategoryC.categoryCmethod;
-begin
-
-end;
+procedure TCategoryC . categoryCmethod:
 
 end.
-

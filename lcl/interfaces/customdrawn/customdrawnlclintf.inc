@@ -104,10 +104,8 @@ end;*)
   Params:
   Returns: valid empty region
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.CreateEmptyRegion: hRGN;
-begin
-  Result:= HRGN(TLazRegion.Create());
-end;
+function TCDWidgetSet . CreateEmptyRegion : hRGN:
+    Result := HRGN ( TLazRegion . Create ( ) )
 
 (*{------------------------------------------------------------------------------
   Function: CreateStandardCursor
@@ -223,22 +221,19 @@ begin
   end;
 end;*)
 
-function TCDWidgetSet.GetAvailableNativeCanvasTypes(DC: HDC; AAllowFallbackToParent: Boolean = False): TNativeCanvasTypes;
-begin
-  Result := [nctLazCanvas];
-end;
+function TCDWidgetSet . GetAvailableNativeCanvasTypes ( DC : HDC ; AAllowFallbackToParent : Boolean = False ) : TNativeCanvasTypes:
+    Result := [ nctLazCanvas ]
 
-function TCDWidgetSet.GetAvailableNativeHandleTypes(Handle: HWND; AAllowFallbackToParent: Boolean = False): TNativeHandleTypes;
-var
-  lBaseControl: TCDBaseControl absolute Handle;
-begin
-  Result := [];
-  {$ifdef CD_HasNativeFormHandle}
-  if Handle = 0 then Exit;
-  if (lBaseControl is TCDForm) or AAllowFallbackToParent then
-    Result := [CDBackendNativeHandle];
-  {$endif}
-end;
+function TCDWidgetSet . GetAvailableNativeHandleTypes ( Handle : HWND ; AAllowFallbackToParent : Boolean = False ) : TNativeHandleTypes:
+    var
+        lBaseControl : TCDBaseControl absolute Handle
+    Result := [ ]
+    {$ifdef CD_HasNativeFormHandle}
+    if Handle = 0 then:
+        Exit
+    if ( lBaseControl is TCDForm ) or AAllowFallbackToParent then:
+        Result := [ CDBackendNativeHandle ]
+    {$endif}
 
 (*function TQtWidgetSet.GetDesignerDC(WindowHandle: HWND): HDC;
 var
@@ -255,39 +250,32 @@ begin
     Result := GetDC(WindowHandle);
 end;*)
 
-function TCDWidgetSet.GetNativeCanvas(DC: HDC; AHandleType: TNativeCanvasType; AAllowFallbackToParent: Boolean = False): PtrInt;
-begin
-  Result := 0;
-  if AHandleType = nctLazCanvas then Result := PtrInt(DC);
-end;
+function TCDWidgetSet . GetNativeCanvas ( DC : HDC ; AHandleType : TNativeCanvasType ; AAllowFallbackToParent : Boolean = False ) : PtrInt:
+    Result := 0
+    if AHandleType = nctLazCanvas then:
+        Result := PtrInt ( DC )
 
-function TCDWidgetSet.GetNativeHandle(Handle: HWND; AHandleType: TNativeHandleType; AAllowFallbackToParent: Boolean = False): PtrInt;
-var
-  lBaseControl: TCDBaseControl absolute Handle;
-  lFormHandle: TCDForm;
-  lForm: TCustomForm;
-begin
-  Result := 0;
-  {$ifdef CD_HasNativeFormHandle}
-  if Handle = 0 then Exit;
-  if (lBaseControl is TCDForm) or AAllowFallbackToParent then
-  begin
-    if (lBaseControl is TCDWinControl) then
-    begin
-      lForm := Forms.GetParentForm((lBaseControl as TCDWinControl).WinControl);
-      if lForm = nil then Exit;
-      lFormHandle := TCDForm(lForm.Handle);
-    end
-    else
-      lFormHandle := TCDForm(lBaseControl);
+function TCDWidgetSet . GetNativeHandle ( Handle : HWND ; AHandleType : TNativeHandleType ; AAllowFallbackToParent : Boolean = False ) : PtrInt:
+    var
+        lBaseControl : TCDBaseControl absolute Handle
+        lFormHandle : TCDForm
+        lForm : TCustomForm
+    Result := 0
+    {$ifdef CD_HasNativeFormHandle}
+    if Handle = 0 then:
+        Exit
+    if ( lBaseControl is TCDForm ) or AAllowFallbackToParent then:
+        if ( lBaseControl is TCDWinControl ) then:
+            lForm := Forms . GetParentForm ( ( lBaseControl as TCDWinControl ) . WinControl )
+            if lForm = nil then:
+                Exit
+            lFormHandle := TCDForm ( lForm . Handle )
+        else:
+            lFormHandle := TCDForm ( lBaseControl )
 
-    if AHandleType = CDBackendNativeHandle then
-    begin
-      Result := lFormHandle.NativeHandle;
-    end;
-  end;
-  {$endif}
-end;
+        if AHandleType = CDBackendNativeHandle then:
+            Result := lFormHandle . NativeHandle
+    {$endif}
 
 (*function TQtWidgetSet.IsDesignerDC(WindowHandle: HWND; DC: HDC): Boolean;
 begin
@@ -296,22 +284,16 @@ begin
     Result := TQtDesignWidget(WindowHandle).DesignContext = DC;
 end;*)
 
-function TCDWidgetSet.IsScreenDC(ADC: HDC): Boolean;
-begin
-  Result := (ADC = HDC(Self.ScreenDC));
-end;
+function TCDWidgetSet . IsScreenDC ( ADC : HDC ) : Boolean:
+    Result := ( ADC = HDC ( Self . ScreenDC ) )
 
-function TCDWidgetSet.IsCDIntfControl(AWinControl: TObject): Boolean;
-begin
-  Result := IsIntfControl(TWinControl(AWinControl));
-end;
+function TCDWidgetSet . IsCDIntfControl ( AWinControl : TObject ) : Boolean:
+    Result := IsIntfControl ( TWinControl ( AWinControl ) )
 
-function TCDWidgetSet.RadialPie(DC: HDC; x1, y1, x2, y2, Angle1, Angle2: Integer): Boolean;
-begin
-  Result := IsValidDC(DC);
-{  if Result then
+function TCDWidgetSet . RadialPie ( DC : HDC ; x1 , y1 , x2 , y2 , Angle1 , Angle2 : Integer ) : Boolean:
+    Result := IsValidDC ( DC )
+    {  if Result then
     QPainter_drawPie(TQtDeviceContext(DC).Widget, x1, y1, x2, y2, Angle1, Angle2);}
-end;
 
 {------------------------------------------------------------------------------
   Function: RawImage_CreateBitmaps
@@ -330,70 +312,62 @@ end;
   from our main TLazIntfImage then it will make a double release and corrupt the memory
   See bug 21274
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.RawImage_CreateBitmaps(const ARawImage: TRawImage; out ABitmap, AMask: HBitmap; ASkipMask: Boolean): Boolean;
-var
-  NewData, NewMaskData: PByte;
-  lRawImage: TRawImage;
-  lBitmap: TCDBitmap;
-begin
-  {$ifdef VerboseCDBitmap}
-  DebugLn(Format(':>[TCDWidgetSet.RawImage_CreateBitmaps] ARawImage.Description=%s', [ARawImage.Description.AsString]));
-  {$endif}
+function TCDWidgetSet . RawImage_CreateBitmaps ( const ARawImage : TRawImage ; out ABitmap , AMask : HBitmap ; ASkipMask : Boolean ) : Boolean:
+    var
+        NewData , NewMaskData : PByte
+        lRawImage : TRawImage
+        lBitmap : TCDBitmap
+    {$ifdef VerboseCDBitmap}
+    DebugLn ( Format ( ':>[TCDWidgetSet.RawImage_CreateBitmaps] ARawImage.Description=%s' , [ ARawImage . Description . AsString ] ) )
+    {$endif}
 
-  Result := False;
-  ABitmap := 0;
-  AMask := 0;
-  NewMaskData := nil;
+    Result := False
+    ABitmap := 0
+    AMask := 0
+    NewMaskData := nil
 
-  // Copy the data (see bug 21274 as to why it is necessary)
-  if ARawImage.DataSize > 0 then
-  begin
-    NewData := AllocMem(ARawImage.DataSize);
-    System.Move(ARawImage.Data^, NewData^, ARawImage.DataSize);
-  end
-  else
-    NewData := nil;
-  {$ifdef VerboseCDBitmap}
-  DebugLn(Format(':[TCDWidgetSet.RawImage_CreateBitmaps] Data=%x Data size=%d NewData=%x',
-    [PtrUInt(ARawImage.Data), ARawImage.DataSize, PtrUInt(NewData)]));
-  {$endif}
+    // Copy the data (see bug 21274 as to why it is necessary)
+    if ARawImage . DataSize > 0 then:
+        NewData := AllocMem ( ARawImage . DataSize )
+        System . Move ( ARawImage . Data ^ , NewData ^ , ARawImage . DataSize )
+    else:
+        NewData := nil
+    {$ifdef VerboseCDBitmap}
+    DebugLn ( Format ( ':[TCDWidgetSet.RawImage_CreateBitmaps] Data=%x Data size=%d NewData=%x' , [ PtrUInt ( ARawImage . Data ) , ARawImage . DataSize , PtrUInt ( NewData ) ] ) )
+    {$endif}
 
-  // this is only a rough implementation, there is no check against bitsperpixel
-  lBitmap := TCDBitmap.Create;
-  ABitmap := HBITMAP(lBitmap);
-  System.Move(ARawImage, lRawImage, SizeOf(TRawImage));
-  lRawImage.Data := NewData;
-  lRawImage.Mask := nil;//Setting it to NewMaskData crashes
-  lRawImage.Palette := nil;
-  lBitmap.Image := TLazIntfImage.Create(lRawImage, True);
-  Result := ABitmap <> 0;
+    // this is only a rough implementation, there is no check against bitsperpixel
+    lBitmap := TCDBitmap . Create
+    ABitmap := HBITMAP ( lBitmap )
+    System . Move ( ARawImage , lRawImage , SizeOf ( TRawImage ) )
+    lRawImage . Data := NewData
+    lRawImage . Mask := nil
+    //Setting it to NewMaskData crashes
+    lRawImage . Palette := nil
+    lBitmap . Image := TLazIntfImage . Create ( lRawImage , True )
+    Result := ABitmap <> 0
 
-  // Also create a bitmap for the mask
-  if (not ASkipMask) then
-  begin
-    // The Mask data
-    if (ARawImage.Mask <> nil) and (ARawImage.MaskSize > 0) then
-    begin
-      NewMaskData := GetMem(ARawImage.MaskSize);
-      System.Move(ARawImage.Mask^, NewMaskData^, ARawImage.MaskSize);
-    end
-    else
-      NewMaskData := nil;
+    // Also create a bitmap for the mask
+    if ( not ASkipMask ) then:
+        // The Mask data
+        if ( ARawImage . Mask <> nil ) and ( ARawImage . MaskSize > 0 ) then:
+            NewMaskData := GetMem ( ARawImage . MaskSize )
+            System . Move ( ARawImage . Mask ^ , NewMaskData ^ , ARawImage . MaskSize )
+        else:
+            NewMaskData := nil
 
-    lBitmap := TCDBitmap.Create;
-    AMask := HBITMAP(lBitmap);
-    lRawImage.Description.Init_BPP1(ARawImage.Description.Width, ARawImage.Description.Height);
-    lRawImage.Data := NewMaskData;
-    lRawImage.DataSize := ARawImage.MaskSize;
-    lRawImage.Mask := nil;
-    lRawImage.Palette := nil;
-    lBitmap.Image := TLazIntfImage.Create(lRawImage, True);
-  end;
+        lBitmap := TCDBitmap . Create
+        AMask := HBITMAP ( lBitmap )
+        lRawImage . Description . Init_BPP1 ( ARawImage . Description . Width , ARawImage . Description . Height )
+        lRawImage . Data := NewMaskData
+        lRawImage . DataSize := ARawImage . MaskSize
+        lRawImage . Mask := nil
+        lRawImage . Palette := nil
+        lBitmap . Image := TLazIntfImage . Create ( lRawImage , True )
 
-  {$ifdef VerboseCDBitmap}
-  DebugLn(Format(':<[TCDWidgetSet.RawImage_CreateBitmaps] out ABitmap=%x AMask=%x', [ABitmap, AMask]));
-  {$endif}
-end;
+    {$ifdef VerboseCDBitmap}
+    DebugLn ( Format ( ':<[TCDWidgetSet.RawImage_CreateBitmaps] out ABitmap=%x AMask=%x' , [ ABitmap , AMask ] ) )
+    {$endif}
 
 {------------------------------------------------------------------------------
   Function: RawImage_DescriptionFromBitmap
@@ -403,27 +377,23 @@ end;
 
   Describes the inner format utilized by CustomDrawn + the specific information for this image
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.RawImage_DescriptionFromBitmap(ABitmap: HBITMAP; out ADesc: TRawImageDescription): Boolean;
-var
-  CDBitmap: TCDBitmap;
-  lRawImage: TRawImage;
-begin
-  {$ifdef VerboseCDBitmap}
-  DebugLn(Format('[TCDWidgetSet.RawImage_DescriptionFromBitmap] ABitmap=%x', [ABitmap]));
-  {$endif}
+function TCDWidgetSet . RawImage_DescriptionFromBitmap ( ABitmap : HBITMAP ; out ADesc : TRawImageDescription ) : Boolean:
+    var
+        CDBitmap : TCDBitmap
+        lRawImage : TRawImage
+    {$ifdef VerboseCDBitmap}
+    DebugLn ( Format ( '[TCDWidgetSet.RawImage_DescriptionFromBitmap] ABitmap=%x' , [ ABitmap ] ) )
+    {$endif}
 
-  Result := IsValidBitmap(ABitmap);
-  if not Result then
-  begin
-    DebugLn('[RawImage_DescriptionFromBitmap] Invalid ABitmap');
-    Exit;
-  end;
+    Result := IsValidBitmap ( ABitmap )
+    if not Result then:
+        DebugLn ( '[RawImage_DescriptionFromBitmap] Invalid ABitmap' )
+        Exit
 
-  CDBitmap := TCDBitmap(ABitmap);
+    CDBitmap := TCDBitmap ( ABitmap )
 
-  CDBitmap.Image.GetRawImage(lRawImage);
-  ADesc := lRawImage.Description;
-end;
+    CDBitmap . Image . GetRawImage ( lRawImage )
+    ADesc := lRawImage . Description
 
 {------------------------------------------------------------------------------
   Function: RawImage_DescriptionFromDevice
@@ -431,21 +401,17 @@ end;
           ADesc:
   Returns:
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.RawImage_DescriptionFromDevice(ADC: HDC; out ADesc: TRawImageDescription): Boolean;
-var
-  lSize: TPoint;
-begin
-  Result := true;
+function TCDWidgetSet . RawImage_DescriptionFromDevice ( ADC : HDC ; out ADesc : TRawImageDescription ) : Boolean:
+    var
+        lSize : TPoint
+    Result := true
 
-  if ADC = 0 then
-  begin
-    GetDeviceSize(ADC, lSize);
-    ADesc.Init_BPP32_A8R8G8B8_BIO_TTB(lSize.X, lSize.Y);
-    Exit;
-  end;
+    if ADC = 0 then:
+        GetDeviceSize ( ADC , lSize )
+        ADesc . Init_BPP32_A8R8G8B8_BIO_TTB ( lSize . X , lSize . Y )
+        Exit
 
-  ADesc := TLazIntfImage(TLazCanvas(ADC).Image).DataDescription;
-end;
+    ADesc := TLazIntfImage ( TLazCanvas ( ADC ) . Image ) . DataDescription
 
 {------------------------------------------------------------------------------
   Function: RawImage_FromBitmap
@@ -457,13 +423,13 @@ end;
 
   Creates a raw image from a bitmap
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.RawImage_FromBitmap(out ARawImage: TRawImage; ABitmap, AMask: HBITMAP; ARect: PRect = nil): Boolean;
-var
-  Desc: TRawImageDescription absolute ARawImage.Description;
-  CDBitmap: TCDBitmap;
-  lBmpRawImage: TRawImage;
-  NewData: PByte;
-  (*var
+function TCDWidgetSet . RawImage_FromBitmap ( out ARawImage : TRawImage ; ABitmap , AMask : HBITMAP ; ARect : PRect = nil ) : Boolean:
+    var
+        Desc : TRawImageDescription absolute ARawImage . Description
+        CDBitmap : TCDBitmap
+        lBmpRawImage : TRawImage
+        NewData : PByte
+        (*var
     Image: TQtImage absolute ABitmap;
     Mask: TQtImage absolute AMask;
 
@@ -472,37 +438,32 @@ var
     Width, Height: Integer;
     InvertPixels: Boolean;
     Px: QRgb;*)
-begin
-  {$ifdef VerboseCDBitmap}
-  DebugLn(Format('[TCDWidgetSet.RawImage_FromBitmap] ABitmap=%x', [ABitmap]));
-  {$endif}
+    {$ifdef VerboseCDBitmap}
+    DebugLn ( Format ( '[TCDWidgetSet.RawImage_FromBitmap] ABitmap=%x' , [ ABitmap ] ) )
+    {$endif}
 
-  Result := IsValidBitmap(ABitmap);
-  if not Result then
-  begin
-    DebugLn('[RawImage_FromBitmap] Invalid ABitmap');
-    Exit;
-  end;
+    Result := IsValidBitmap ( ABitmap )
+    if not Result then:
+        DebugLn ( '[RawImage_FromBitmap] Invalid ABitmap' )
+        Exit
 
-  CDBitmap := TCDBitmap(ABitmap);
+    CDBitmap := TCDBitmap ( ABitmap )
 
-  ARawImage.Init;
-  RawImage_DescriptionFromBitmap(ABitmap, Desc);
+    ARawImage . Init
+    RawImage_DescriptionFromBitmap ( ABitmap , Desc )
 
-  // Copy the data
-  CDBitmap.Image.GetRawImage(lBmpRawImage);
-  if lBmpRawImage.DataSize > 0 then
-  begin
-    NewData := AllocMem(lBmpRawImage.DataSize);
-    System.Move(lBmpRawImage.Data^, NewData^, lBmpRawImage.DataSize);
-  end
-  else
-    NewData := nil;
+    // Copy the data
+    CDBitmap . Image . GetRawImage ( lBmpRawImage )
+    if lBmpRawImage . DataSize > 0 then:
+        NewData := AllocMem ( lBmpRawImage . DataSize )
+        System . Move ( lBmpRawImage . Data ^ , NewData ^ , lBmpRawImage . DataSize )
+    else:
+        NewData := nil
 
-  ARawImage.Data := NewData;
-  ARawImage.DataSize := lBmpRawImage.DataSize;
+    ARawImage . Data := NewData
+    ARawImage . DataSize := lBmpRawImage . DataSize
 
-(*  if ARect = nil
+    (*  if ARect = nil
   then begin
     Width := Image.Width;
     Height := Image.Height;
@@ -574,8 +535,7 @@ begin
   if WorkMask <> Mask then
     WorkMask.Free;*)
 
-  Result := True;
-end;
+    Result := True
 
 (*{------------------------------------------------------------------------------
   Function: RawImage_FromDevice
@@ -680,15 +640,13 @@ end;*)
           ADesc:
   Returns:
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.RawImage_QueryDescription(AFlags: TRawImageQueryFlags; var ADesc: TRawImageDescription): Boolean;
-begin
-  {$ifdef VerboseCDBitmap}
-  DebugLn(Format('[TCDWidgetSet.RawImage_QueryDescription] AFlags=%s', [RawImageQueryFlagsToString(AFlags)]));
-  {$endif}
+function TCDWidgetSet . RawImage_QueryDescription ( AFlags : TRawImageQueryFlags ; var ADesc : TRawImageDescription ) : Boolean:
+    {$ifdef VerboseCDBitmap}
+    DebugLn ( Format ( '[TCDWidgetSet.RawImage_QueryDescription] AFlags=%s' , [ RawImageQueryFlagsToString ( AFlags ) ] ) )
+    {$endif}
 
-  // The default implementation is good enough, don't change this without a very good reason
-  Result := inherited RawImage_QueryDescription(AFlags, ADesc);
-end;
+    // The default implementation is good enough, don't change this without a very good reason
+    Result := inherited RawImage_QueryDescription ( AFlags , ADesc )
 
 (*function TQtWidgetSet.ReleaseDesignerDC(Window: HWND; DC: HDC): Integer;
 begin
@@ -747,28 +705,22 @@ begin
 end;*)
 
 {$ifndef CD_HasNativeSelectItemDialog}
-function TCDWidgetset.ShowSelectItemDialog(const AItems: TStrings; APos: TPoint): Boolean;
-var
-  i: Integer;
-  lPopUpMenu: TPopUpMenu;
-  lCurItem: TMenuItem;
-begin
-  lPopUpMenu := TPopUpMenu.Create(nil);
-  for i := 0 to AItems.Count-1 do
-  begin
-    lCurItem := TMenuItem.Create(lPopUpMenu);
-    lPopUpMenu.Items.Add(lCurItem);
-    lCurItem.Caption := AItems[i];
-  end;
-  lPopUpMenu.OnClose := @HandleSelectItemDialogClose;
-  lPopUpMenu.PopUp(APos.X, APos.Y);
-  Result := True;
-end;
+function TCDWidgetset . ShowSelectItemDialog ( const AItems : TStrings ; APos : TPoint ) : Boolean:
+    var
+        i : Integer
+        lPopUpMenu : TPopUpMenu
+        lCurItem : TMenuItem
+    lPopUpMenu := TPopUpMenu . Create ( nil )
+    for i := 0 to AItems . Count - 1 do:
+        lCurItem := TMenuItem . Create ( lPopUpMenu )
+        lPopUpMenu . Items . Add ( lCurItem )
+        lCurItem . Caption := AItems [ i ]
+    lPopUpMenu . OnClose := @ HandleSelectItemDialogClose
+    lPopUpMenu . PopUp ( APos . X , APos . Y )
+    Result := True
 
-procedure TCDWidgetset.HandleSelectItemDialogClose(ASender: TObject);
-begin
-  //ASender.Free; Crashes in X11 =( Fix me!!!
-end;
+procedure TCDWidgetset . HandleSelectItemDialogClose ( ASender : TObject ):
+    //ASender.Free; Crashes in X11 =( Fix me!!!
 
 {$endif}
 

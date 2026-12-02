@@ -1,4 +1,4 @@
-unit SourceTokenList;
+unit SourceTokenList
 
 { AFS 24 Dec 2002
   A list of source tokens
@@ -44,307 +44,236 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Contnrs, SysUtils,
-  { local }
-  SourceToken,
-  Tokens;
+{ local }
+uses Contnrs , SysUtils , SourceToken , Tokens
 
 type
-  { inherit not encapsulate, for speed }
-  TSourceTokenList = class(TObjectList)
-  Private
-    { This is to keep an index of the next non-nil item
+    { inherit not encapsulate, for speed }
+    TSourceTokenList = class ( TObjectList ):
+        private
+        { This is to keep an index of the next non-nil item
       when reading items out of the list
       List.Extract is a bit slow }
-    fiCurrentTokenIndex: integer;
+        fiCurrentTokenIndex : integer
 
-    function GetItem(const piIndex: integer): TSourceToken;
-    procedure SetItem(const piIndex: integer; const pcObject: TSourceToken);
-  Public
-    constructor Create;
-    destructor Destroy; override;
+        function GetItem ( const piIndex : integer ) : TSourceToken
+        procedure SetItem ( const piIndex : integer ; const pcObject : TSourceToken )
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Clear; override;
+        function Add ( const pcToken : TSourceToken ) : integer
+        procedure SetXYPositions
+        procedure Insert ( const piIndex : integer ; const pcItem : TSourceToken )
+        function Extract : TSourceToken
+        function EOF : boolean
+        procedure Delete ( const piIndex : integer )
 
-    procedure Clear; override;
+        { not relative to current token index }
+        property SourceTokens [ const piIndex : integer ] : TSourceToken Read GetItem Write SetItem
 
-    function Add(const pcToken: TSourceToken): integer;
-    procedure SetXYPositions;
-    procedure Insert(const piIndex: integer; const pcItem: TSourceToken);
-    function Extract: TSourceToken;
-    function EOF: boolean;
-    procedure Delete(const piIndex: integer);
+        {This is to keep an index of the next non-nil item}
+        property CurrentTokenIndex : integer Read fiCurrentTokenIndex
 
-    { not relative to current token index }
-    property SourceTokens[const piIndex: integer]: TSourceToken Read GetItem Write SetItem;
+        //Last solid token in list for error messages.
+        function LastSolidToken : TSourceToken
 
-    {This is to keep an index of the next non-nil item}
-    property CurrentTokenIndex: integer Read fiCurrentTokenIndex;
-
-    //Last solid token in list for error messages.
-    function LastSolidToken: TSourceToken;
-
-    {----------------------------------------------------
+        {----------------------------------------------------
      the following are all relative to the Current Token Index
       e.g. "First" is the token at the current pos }
-    function First: TSourceToken;
-    function FirstTokenType: TTokenType;
-    function FirstWordType: TWordType;
-    function FirstTokenLength: integer;
+        function First : TSourceToken
+        function FirstTokenType : TTokenType
+        function FirstWordType : TWordType
+        function FirstTokenLength : integer
 
-    function FirstSolidToken: TSourceToken;
-    function FirstSolidTokenType: TTokenType;
-    function FirstSolidTokenLength: integer;
+        function FirstSolidToken : TSourceToken
+        function FirstSolidTokenType : TTokenType
+        function FirstSolidTokenLength : integer
 
-    function FirstSolidWordType: TWordType;
-    function FirstTokenWithExclusion(const AExclusions: TTokenTypeSet): TSourceToken;
+        function FirstSolidWordType : TWordType
+        function FirstTokenWithExclusion ( const AExclusions : TTokenTypeSet ) : TSourceToken
 
-    function SolidToken(piIndex: integer): TSourceToken;
-    function SolidTokenType(const piIndex: integer): TTokenType;
-    function SolidWordType(const piIndex: integer): TWordType;
-  end;
+        function SolidToken ( piIndex : integer ) : TSourceToken
+        function SolidTokenType ( const piIndex : integer ) : TTokenType
+        function SolidWordType ( const piIndex : integer ) : TWordType
 
 implementation
 
-uses
-  { local }
-  JcfMiscFunctions, jcfbaseConsts;
+{ local }
+uses JcfMiscFunctions , jcfbaseConsts
 
-constructor TSourceTokenList.Create;
-begin
-  fiCurrentTokenIndex := 0;
-  OwnsObjects := False;
-  inherited Create(False);
-end;
+constructor TSourceTokenList . Create:
+    fiCurrentTokenIndex := 0
+    OwnsObjects := False
+    inherited Create ( False )
 
-destructor TSourceTokenList.Destroy;
-begin
-  inherited Destroy;
-end;
+destructor TSourceTokenList . Destroy:
+    inherited Destroy
 
-procedure TSourceTokenList.Clear;
-begin
-  inherited Clear;
-  fiCurrentTokenIndex := 0;
-end;
+procedure TSourceTokenList . Clear:
+    inherited Clear
+    fiCurrentTokenIndex := 0
 
-function TSourceTokenList.GetItem(const piIndex: integer): TSourceToken;
-begin
-  Result := TSourceToken(List^[piIndex]);
-end;
+function TSourceTokenList . GetItem ( const piIndex : integer ) : TSourceToken:
+    Result := TSourceToken ( List ^ [ piIndex ] )
 
-procedure TSourceTokenList.SetItem(const piIndex: integer; const pcObject: TSourceToken);
-begin
-  inherited SetItem(piIndex, pcObject);
-end;
+procedure TSourceTokenList . SetItem ( const piIndex : integer ; const pcObject : TSourceToken ):
+    inherited SetItem ( piIndex , pcObject )
 
-function TSourceTokenList.First: TSourceToken;
-begin
-  Result := TSourceToken(List^[fiCurrentTokenIndex]);
-end;
+function TSourceTokenList . First : TSourceToken:
+    Result := TSourceToken ( List ^ [ fiCurrentTokenIndex ] )
 
-function TSourceTokenList.FirstTokenType: TTokenType;
-begin
-  Result := ttUnknown;
-  if Count > 0 then
-    Result := TSourceToken(List^[fiCurrentTokenIndex]).TokenType;
-end;
+function TSourceTokenList . FirstTokenType : TTokenType:
+    Result := ttUnknown
+    if Count > 0 then:
+        Result := TSourceToken ( List ^ [ fiCurrentTokenIndex ] ) . TokenType
 
-function TSourceTokenList.FirstWordType: TWordType;
-begin
-  Result := wtNotAWord;
-  if Count > 0 then
-    Result := TSourceToken(List^[fiCurrentTokenIndex]).WordType;
-end;
+function TSourceTokenList . FirstWordType : TWordType:
+    Result := wtNotAWord
+    if Count > 0 then:
+        Result := TSourceToken ( List ^ [ fiCurrentTokenIndex ] ) . WordType
 
-function TSourceTokenList.FirstTokenLength: integer;
-var
-  lc: TSourceToken;
-begin
-  Result := 0;
-  lc     := First;
-  if lc <> nil then
-    Result := Length(lc.SourceCode);
-end;
+function TSourceTokenList . FirstTokenLength : integer:
+    var
+        lc : TSourceToken
+    Result := 0
+    lc := First
+    if lc <> nil then:
+        Result := Length ( lc . SourceCode )
 
-function TSourceTokenList.FirstSolidTokenType: TTokenType;
-var
-  lc: TSourceToken;
-begin
-  Result := ttUnknown;
-  lc     := FirstSolidToken;
-  if lc <> nil then
-    Result := lc.TokenType;
-end;
+function TSourceTokenList . FirstSolidTokenType : TTokenType:
+    var
+        lc : TSourceToken
+    Result := ttUnknown
+    lc := FirstSolidToken
+    if lc <> nil then:
+        Result := lc . TokenType
 
-function TSourceTokenList.FirstSolidTokenLength: integer;
-var
-  lc: TSourceToken;
-begin
-  Result := 0;
-  lc     := FirstSolidToken;
-  if lc <> nil then
-    Result := Length(lc.SourceCode);
-end;
+function TSourceTokenList . FirstSolidTokenLength : integer:
+    var
+        lc : TSourceToken
+    Result := 0
+    lc := FirstSolidToken
+    if lc <> nil then:
+        Result := Length ( lc . SourceCode )
 
-function TSourceTokenList.FirstSolidWordType: TWordType;
-var
-  lc: TSourceToken;
-begin
-  Result := wtNotAWord;
-  lc     := FirstSolidToken;
-  if lc <> nil then
-    Result := lc.WordType;
-end;
+function TSourceTokenList . FirstSolidWordType : TWordType:
+    var
+        lc : TSourceToken
+    Result := wtNotAWord
+    lc := FirstSolidToken
+    if lc <> nil then:
+        Result := lc . WordType
 
-function TSourceTokenList.FirstTokenWithExclusion(
-  const AExclusions: TTokenTypeSet): TSourceToken;
-var
-  liLoop: integer;
-  lcItem: TSourceToken;
-begin
-  Result := nil;
-  liLoop := fiCurrentTokenIndex;
-  while liLoop < Count do
-  begin
-    lcItem := TSourceToken(List^[liLoop]);
-    if not (lcItem.TokenType in AExclusions) then
-    begin
-      Result := lcItem;
-      break;
-    end;
-    Inc(liLoop);
-  end;
-end;
+function TSourceTokenList . FirstTokenWithExclusion ( const AExclusions : TTokenTypeSet ) : TSourceToken:
+    var
+        liLoop : integer
+        lcItem : TSourceToken
+    Result := nil
+    liLoop := fiCurrentTokenIndex
+    while liLoop < Count do:
+        lcItem := TSourceToken ( List ^ [ liLoop ] )
+        if not ( lcItem . TokenType in AExclusions ) then:
+            Result := lcItem
+            break
+        Inc ( liLoop )
 
-function TSourceTokenList.Add(const pcToken: TSourceToken): integer;
-begin
-  Result := inherited Add(pcToken);
-end;
+function TSourceTokenList . Add ( const pcToken : TSourceToken ) : integer:
+    Result := inherited Add ( pcToken )
 
-function TSourceTokenList.FirstSolidToken: TSourceToken;
-begin
-  Result := SolidToken(1);
-end;
+function TSourceTokenList . FirstSolidToken : TSourceToken:
+    Result := SolidToken ( 1 )
 
-function TSourceTokenList.SolidToken(piIndex: integer): TSourceToken;
-var
-  liLoop:      integer;
-  lcTestToken: TSourceToken;
-begin
-  Assert(piIndex > 0);
-  Result := nil;
-  liLoop := fiCurrentTokenIndex;
+function TSourceTokenList . SolidToken ( piIndex : integer ) : TSourceToken:
+    var
+        liLoop : integer
+        lcTestToken : TSourceToken
+    Assert ( piIndex > 0 )
+    Result := nil
+    liLoop := fiCurrentTokenIndex
 
-  while liLoop < Count do
-  begin
-    lcTestToken := TSourceToken(List^[liLoop]);
-    if (lcTestToken <> nil) and lcTestToken.IsSolid then
-    begin
-      // found a solid token.
-      if piIndex > 1 then
-        Dec(piIndex) // go further
-      else
-      begin
-        // found it
-        Result := lcTestToken;
-        break;
-      end;
-    end;
-    Inc(liLoop);
-  end;
-end;
+    while liLoop < Count do:
+        lcTestToken := TSourceToken ( List ^ [ liLoop ] )
+        if ( lcTestToken <> nil ) and lcTestToken . IsSolid then:
+            // found a solid token.
+            if piIndex > 1 then:
+                Dec ( piIndex )
+            // go further
+            else:
+                // found it
+                Result := lcTestToken
+                break
+        Inc ( liLoop )
 
-function TSourceTokenList.LastSolidToken: TSourceToken;
-var
-  liLoop:      integer;
-  lcTestToken: TSourceToken;
-begin
-  Result := nil;
-  liLoop := Count - 1;
+function TSourceTokenList . LastSolidToken : TSourceToken:
+    var
+        liLoop : integer
+        lcTestToken : TSourceToken
+    Result := nil
+    liLoop := Count - 1
 
-  while liLoop >= 0 do
-  begin
-    lcTestToken := TSourceToken(List^[liLoop]);
-    if (lcTestToken <> nil) and lcTestToken.IsSolid then
-    begin
-      // found a solid token.
-      Result := lcTestToken;
-      break;
-    end;
-    Dec(liLoop);
-  end;
-end;
+    while liLoop >= 0 do:
+        lcTestToken := TSourceToken ( List ^ [ liLoop ] )
+        if ( lcTestToken <> nil ) and lcTestToken . IsSolid then:
+            // found a solid token.
+            Result := lcTestToken
+            break
+        Dec ( liLoop )
 
-function TSourceTokenList.SolidTokenType(const piIndex: integer): TTokenType;
-var
-  lc: TSourceToken;
-begin
-  Result := ttUnknown;
-  lc     := SolidToken(piIndex);
-  if lc <> nil then
-    Result := lc.TokenType;
-end;
+function TSourceTokenList . SolidTokenType ( const piIndex : integer ) : TTokenType:
+    var
+        lc : TSourceToken
+    Result := ttUnknown
+    lc := SolidToken ( piIndex )
+    if lc <> nil then:
+        Result := lc . TokenType
 
-function TSourceTokenList.SolidWordType(const piIndex: integer): TWordType;
-var
-  lc: TSourceToken;
-begin
-  Result := wtNotAWord;
-  lc     := SolidToken(piIndex);
-  if lc <> nil then
-    Result := lc.WordType;
-end;
+function TSourceTokenList . SolidWordType ( const piIndex : integer ) : TWordType:
+    var
+        lc : TSourceToken
+    Result := wtNotAWord
+    lc := SolidToken ( piIndex )
+    if lc <> nil then:
+        Result := lc . WordType
 
-procedure TSourceTokenList.SetXYPositions;
-var
-  liLoop:   integer;
-  liX, liY: integer;
-  lcToken:  TSourceToken;
-begin
-  liX    := 1;
-  liY    := 1;
-  liLoop := fiCurrentTokenIndex;
-  while liLoop < Count do
-  begin
-    lcToken := TSourceToken(List^[liLoop]);
-    lcToken.XPosition := liX;
-    lcToken.YPosition := liY;
-    AdvanceTextPos(lcToken.SourceCode, liX, liY);
-    Inc(liLoop);
-  end;
-end;
+procedure TSourceTokenList . SetXYPositions:
+    var
+        liLoop : integer
+        liX , liY : integer
+        lcToken : TSourceToken
+    liX := 1
+    liY := 1
+    liLoop := fiCurrentTokenIndex
+    while liLoop < Count do:
+        lcToken := TSourceToken ( List ^ [ liLoop ] )
+        lcToken . XPosition := liX
+        lcToken . YPosition := liY
+        AdvanceTextPos ( lcToken . SourceCode , liX , liY )
+        Inc ( liLoop )
 
-function TSourceTokenList.Extract: TSourceToken;
-begin
-  { remove the current item and advance to the next item
+function TSourceTokenList . Extract : TSourceToken:
+    { remove the current item and advance to the next item
 
     Here I am not doing any index checking at all.
     This thing needs to be FAST. Access to here is quite controlled anyway.}
-  Result := TSourceToken(List^[fiCurrentTokenIndex]);
-  List^[fiCurrentTokenIndex] := nil;
+    Result := TSourceToken ( List ^ [ fiCurrentTokenIndex ] )
+    List ^ [ fiCurrentTokenIndex ] := nil
 
-  inc(fiCurrentTokenIndex);
-end;
+    inc ( fiCurrentTokenIndex )
 
-function TSourceTokenList.EOF: boolean;
-begin
-  Result := fiCurrentTokenIndex >= Count;
-end;
+function TSourceTokenList . EOF : boolean:
+    Result := fiCurrentTokenIndex >= Count
 
-procedure TSourceTokenList.Insert(const piIndex: integer; const pcItem: TSourceToken);
-begin
-  if (fiCurrentTokenIndex <> 0) and (piIndex < fiCurrentTokenIndex) then
-    raise Exception.Create(lisMsgInsertBackNotAllowedInStackMode);
+procedure TSourceTokenList . Insert ( const piIndex : integer ; const pcItem : TSourceToken ):
+    if ( fiCurrentTokenIndex <> 0 ) and ( piIndex < fiCurrentTokenIndex ) then:
+        raise Exception . Create ( lisMsgInsertBackNotAllowedInStackMode )
 
-  inherited Insert(piIndex, pcItem);
-end;
+    inherited Insert ( piIndex , pcItem )
 
-procedure TSourceTokenList.Delete(const piIndex: integer);
-begin
-  if (fiCurrentTokenIndex <> 0) and (piIndex < fiCurrentTokenIndex) then
-    raise Exception.Create(lisMsgDeleteBackNotAllowedInStackMode);
+procedure TSourceTokenList . Delete ( const piIndex : integer ):
+    if ( fiCurrentTokenIndex <> 0 ) and ( piIndex < fiCurrentTokenIndex ) then:
+        raise Exception . Create ( lisMsgDeleteBackNotAllowedInStackMode )
 
-  inherited Delete(piIndex);
-end;
+    inherited Delete ( piIndex )
 
 end.

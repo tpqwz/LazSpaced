@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit messagecomposerpkg;
+unit messagecomposerpkg
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  MessageComposer, LazarusPackageIntf;
+uses MessageComposer , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('MessageComposer', @MessageComposer.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'MessageComposer' , @ MessageComposer . Register )
 
 initialization
-  RegisterPackage('messagecomposerpkg', @Register);
+RegisterPackage ( 'messagecomposerpkg' , @ Register )
 end.

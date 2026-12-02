@@ -46,67 +46,59 @@
   run-time.
 }
 
-unit Main;
+unit Main
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Dialogs, ExtCtrls, StdCtrls, LCLTranslator, LocalizedForms;
+uses SysUtils , Dialogs , ExtCtrls , StdCtrls , LCLTranslator , LocalizedForms
 
 type
 
-  { TMainForm }
+    { TMainForm }
 
-  // inherit from TLocalizedForm, .lfm file begins with "inherited" instead of "object"
-  TMainForm = class(TLocalizedForm)
-    Bevel1: TBevel;
-    Button1: TButton;
-    Button2: TButton;
-    CbLanguage: TComboBox;
-    Label1: TLabel;
-    LblCurrentSelection: TLabel;
-    RgDrinks: TRadioGroup;
-    procedure Button1Click(Sender: TObject);
-    procedure Button2Click(Sender: TObject);
-    procedure CbLanguageChange(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-    procedure RgDrinksClick(Sender: TObject);
-  private
-    FSelectionTime: TTime;
-    procedure SelectLanguage(ALang: String);
-  protected
-    procedure UpdateTranslation(ALang: String); override;
-  public
-
-  end;
+    // inherit from TLocalizedForm, .lfm file begins with "inherited" instead of "object"
+    TMainForm = class ( TLocalizedForm ):
+        Bevel1 : TBevel
+        Button1 : TButton
+        Button2 : TButton
+        CbLanguage : TComboBox
+        Label1 : TLabel
+        LblCurrentSelection : TLabel
+        RgDrinks : TRadioGroup
+        procedure Button1Click ( Sender : TObject )
+        procedure Button2Click ( Sender : TObject )
+        procedure CbLanguageChange ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        procedure RgDrinksClick ( Sender : TObject )
+        private
+        FSelectionTime : TTime
+        procedure SelectLanguage ( ALang : String )
+        protected
+        procedure UpdateTranslation ( ALang : String ); override;
+        public
 
 var
-  MainForm: TMainForm;
+    MainForm : TMainForm
 
 implementation
 
 {$R *.lfm}
 
-uses
-  Unit2, StringsUnit;
+uses Unit2 , StringsUnit
 
-procedure TMainForm.Button1Click(Sender: TObject);
-begin
-  Form2.Show;
-end;
+procedure TMainForm . Button1Click ( Sender : TObject ):
+    Form2 . Show
 
 { This example demonstrates how a translated string can be composed of other
   words in phrases. }
-procedure TMainForm.Button2Click(Sender: TObject);
-begin
-  if RgDrinks.ItemIndex = -1 then
-    MessageDlg(LblCurrentSelection.Caption, mtInformation, [mbClose], 0)
-  else
-    MessageDlg(Format(rsYouSelectedAt, [
-      RgDrinks.Items[RgDrinks.ItemIndex], TimeToStr(FSelectionTime)]),
-      mtInformation, [mbClose], 0);
+procedure TMainForm . Button2Click ( Sender : TObject ):
+    if RgDrinks . ItemIndex = - 1 then:
+        MessageDlg ( LblCurrentSelection . Caption , mtInformation , [ mbClose ] , 0 )
+    else:
+        MessageDlg ( Format ( rsYouSelectedAt , [ RgDrinks . Items [ RgDrinks . ItemIndex ] , TimeToStr ( FSelectionTime ) ] ) , mtInformation , [ mbClose ] , 0 )
     { The format mask rsYouSelectedAt ('You selected %0:s at %1:s.') contains
       two format placeholders %0:s and %1:s. The former one is replaced by the
       string with index 0 in the parameter list, the latter one by the string
@@ -119,47 +111,40 @@ begin
       LCL/DefaultTranslater then includes these strings as well. Please note that
       we did not copy these files in this demo project to avoid duplication of
       Lazarus files. }
-end;
 
 { Event handler fired when a new language is selected in the language combobox.
   We extract the language code from the selected combobox item, and call the
   procedure "SelectLanguage". }
-procedure TMainForm.CbLanguageChange(Sender: TObject);
-var
-  lang: String;
-  p: Integer;
-begin
-  if CbLanguage.ItemIndex > -1 then begin
-    lang := CbLanguage.Items[CbLanguage.ItemIndex];
-    p := pos(' ', lang);
-    if p = 0 then p := pos('-', lang);
-    if p = 0 then
-      raise Exception.Create('Language items are not properly formatted');
-      { This string is essentially meant as a message to the programmer, it
+procedure TMainForm . CbLanguageChange ( Sender : TObject ):
+    var
+        lang : String
+        p : Integer
+    if CbLanguage . ItemIndex > - 1 then:
+        lang := CbLanguage . Items [ CbLanguage . ItemIndex ]
+        p := pos ( ' ' , lang )
+        if p = 0 then:
+            p := pos ( '-' , lang )
+        if p = 0 then:
+            raise Exception . Create ( 'Language items are not properly formatted' )
+        { This string is essentially meant as a message to the programmer, it
         will - hopefully - never make its way to the user. Therefore, there is
         not need to use a resourcestring and activate if for translation. }
-    lang := copy(lang, 1, p-1);
-    SelectLanguage(lang);
-  end;
-end;
+        lang := copy ( lang , 1 , p - 1 )
+        SelectLanguage ( lang )
 
-procedure TMainForm.FormCreate(Sender: TObject);
-begin
-  { Lets start the program with English translation by default. You could also
+procedure TMainForm . FormCreate ( Sender : TObject ):
+    { Lets start the program with English translation by default. You could also
     store language in a configuration file and apply that selection here. }
-  SelectLanguage('en');
-  { OR: Start the program with system's default language:
+    SelectLanguage ( 'en' )
+    { OR: Start the program with system's default language:
   SelectLanguage(''); }
-end;
 
 { Another example how to combine translated strings, in this case  for a
   label caption. }
-procedure TMainForm.RgDrinksClick(Sender: TObject);
-begin
-  if RgDrinks.ItemIndex > -1 then
-    LblCurrentSelection.Caption := Format(rsYouSelected, [RgDrinks.Items[RgDrinks.ItemIndex]]);
-  FSelectionTime := time();
-end;
+procedure TMainForm . RgDrinksClick ( Sender : TObject ):
+    if RgDrinks . ItemIndex > - 1 then:
+        LblCurrentSelection . Caption := Format ( rsYouSelected , [ RgDrinks . Items [ RgDrinks . ItemIndex ] ] )
+    FSelectionTime := time ( )
 
 { This is the main procedure that has to be called when changing language:
   - It replaces resourcestrings with the translated ones.
@@ -168,65 +153,57 @@ end;
   - It calls "UpdateTranslation" for itself and for each form of the project -
     this way, the forms can do things that are not done automatically.
   - It updates the language selector combobox }
-procedure TMainForm.SelectLanguage(ALang: String);
-var
-  i, p: Integer;
-  lang: String;
-begin
-  // Switch language - this is in LCLTranslator
-  lang := SetDefaultLang(ALang);
+procedure TMainForm . SelectLanguage ( ALang : String ):
+    var
+        i , p : Integer
+        lang : String
+    // Switch language - this is in LCLTranslator
+    lang := SetDefaultLang ( ALang )
 
-  if lang <> '' then
-  begin
-    // Switch default settings by calling the procedure provided in BasicLocalizedForm.pas.
-    UpdateFormatSettings(ALang);
+    if lang <> '' then:
+        // Switch default settings by calling the procedure provided in BasicLocalizedForm.pas.
+        UpdateFormatSettings ( ALang )
 
-    // Adjust BiDiMode to new language
-    UpdateBiDiMode(ALang);
+        // Adjust BiDiMode to new language
+        UpdateBiDiMode ( ALang )
 
-    // Update items not automatically translated.
-    UpdateTranslation(ALang);
+        // Update items not automatically translated.
+        UpdateTranslation ( ALang )
 
-    // Select the new language in the language combobox.
-    ALang := lowercase(ALang);
-    for i:=0 to CbLanguage.Items.Count-1 do begin
-      lang := CbLanguage.Items[i];
-      p := pos(' ', lang);
-      if p = 0 then p := pos('-', lang);
-      if p = 0 then
-        raise Exception.Create('Language items are not properly formatted.');
-      lang := lowercase(copy(lang, 1, p-1));
-      if lang = ALang then begin
-        CbLanguage.ItemIndex := i;
-        break;
-      end;
-    end;
+        // Select the new language in the language combobox.
+        ALang := lowercase ( ALang )
+        for i := 0 to CbLanguage . Items . Count - 1 do:
+            lang := CbLanguage . Items [ i ]
+            p := pos ( ' ' , lang )
+            if p = 0 then:
+                p := pos ( '-' , lang )
+            if p = 0 then:
+                raise Exception . Create ( 'Language items are not properly formatted.' )
+            lang := lowercase ( copy ( lang , 1 , p - 1 ) )
+            if lang = ALang then:
+                CbLanguage . ItemIndex := i
+                break
 
-    { Remember the new language. Forms may want to check in UpdateTranslation
+        { Remember the new language. Forms may want to check in UpdateTranslation
       whether the new language has a different BiDiMode. }
-    CurrentLang := ALang;
-  end;
-end;
+        CurrentLang := ALang
 
 { This method is inherited from LocalizedForm and manually inserts translated
   strings in cases where LCL/DefaultTranslator cannot do this. }
-procedure TMainForm.UpdateTranslation(ALang: String);
-begin
-  inherited;
+procedure TMainForm . UpdateTranslation ( ALang : String ):
+    inherited
 
-  { The items of the radiogroup are not automatically handled by
+    { The items of the radiogroup are not automatically handled by
     LCL/DefaultTranslator. Therefore, we have to assign the strings to the
     translated versions explicitly. }
-  RgDrinks.Items[0] := rsBeer;
-  RgDrinks.Items[1] := rsWine;
-  RgDrinks.Items[2] := rsWater;
+    RgDrinks . Items [ 0 ] := rsBeer
+    RgDrinks . Items [ 1 ] := rsWine
+    RgDrinks . Items [ 2 ] := rsWater
 
-  { The label LblCurrentSelection is created by a Format statement. Since
+    { The label LblCurrentSelection is created by a Format statement. Since
     LCL/DefaultTranslator does not execute code we have to update the translation
     of the label here. It is sufficient to call RgDrinksClick here where the
     caption is re-composed by means of the Format statement. }
-  RgDrinksClick(nil);
-end;
+    RgDrinksClick ( nil )
 
 end.
-

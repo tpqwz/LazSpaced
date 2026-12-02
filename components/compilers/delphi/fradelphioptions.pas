@@ -1,113 +1,94 @@
-unit fradelphioptions;
+unit fradelphioptions
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, StdCtrls,
-  // LazUtils
-  LazFileCache, LazFileUtils, LazStringUtils, FileUtil,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf, IDEIntfUtils, IDEDialogs,
-  DelphiOptions;
+// LazUtils
+// IdeIntf
+uses Classes , SysUtils , Forms , Controls , StdCtrls , LazFileCache , LazFileUtils , LazStringUtils , FileUtil , IDEOptionsIntf , IDEOptEditorIntf , IDEIntfUtils , IDEDialogs , DelphiOptions
 
 type
 
-  { TDelphiOptionsFrame }
+    { TDelphiOptionsFrame }
 
-  TDelphiOptionsFrame = class(TAbstractIDEOptionsEditor)
-    cbConfigFileExtension: TComboBox;
-    cbAdditionalOptions: TComboBox;
-    cbConvertDosToUnix: TCheckBox;
-    lblConfigFileExtension: TLabel;
-    lblAdditionalOptions: TLabel;
-    DelphiPathBrowseButton: TButton;
-    cbDelphiPath: TComboBox;
-    lblDelphiPath: TLabel;
-    procedure DelphiPathBrowseButtonClick(Sender: TObject);
-  private
+    TDelphiOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        cbConfigFileExtension : TComboBox
+        cbAdditionalOptions : TComboBox
+        cbConvertDosToUnix : TCheckBox
+        lblConfigFileExtension : TLabel
+        lblAdditionalOptions : TLabel
+        DelphiPathBrowseButton : TButton
+        cbDelphiPath : TComboBox
+        lblDelphiPath : TLabel
+        procedure DelphiPathBrowseButtonClick ( Sender : TObject )
+        private
 
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
-uses dialogs, strdelphitool;
+uses dialogs , strdelphitool
 
 {$R *.lfm}
 
 { TDelphiOptionsFrame }
 
-procedure TDelphiOptionsFrame.DelphiPathBrowseButtonClick(Sender: TObject);
-var
-  OpenDialog: TOpenDialog;
-  AFilename: String;
-begin
-  OpenDialog:=TOpenDialog.Create(nil);
-  try
-    //InputHistories.ApplyFileDialogSettings(OpenDialog);
-    OpenDialog.Options:=OpenDialog.Options+[ofPathMustExist];
-    OpenDialog.Title:=SSelectDelphiExecutable;
-    OpenDialog.FileName:=cbDelphiPath.Text;
-    if OpenDialog.Execute then begin
-      AFilename:=CleanAndExpandFilename(OpenDialog.Filename);
-      SetComboBoxText(cbDelphiPath,AFilename,cstFilename,30);
-    end;
-  finally
-    OpenDialog.Free;
-  end;
-end;
+procedure TDelphiOptionsFrame . DelphiPathBrowseButtonClick ( Sender : TObject ):
+    var
+        OpenDialog : TOpenDialog
+        AFilename : String
+    OpenDialog := TOpenDialog . Create ( nil )
+    try:
+        //InputHistories.ApplyFileDialogSettings(OpenDialog);
+        OpenDialog . Options := OpenDialog . Options + [ ofPathMustExist ]
+        OpenDialog . Title := SSelectDelphiExecutable
+        OpenDialog . FileName := cbDelphiPath . Text
+        if OpenDialog . Execute then:
+            AFilename := CleanAndExpandFilename ( OpenDialog . Filename )
+            SetComboBoxText ( cbDelphiPath , AFilename , cstFilename , 30 )
+    finally:
+        OpenDialog . Free
 
-function TDelphiOptionsFrame.GetTitle: String;
-begin
-  Result:=SDelphiLocalizedParserName;
-end;
+function TDelphiOptionsFrame . GetTitle : String:
+    Result := SDelphiLocalizedParserName
 
-procedure TDelphiOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  lblDelphiPath.Caption:=SDelphiCompilerFileNameCaption;
-  lblConfigFileExtension.Caption:=SConfigFileExtensionCaption;
-  cbConvertDosToUnix.Caption:=SConvertDosToUnixCaption;
-  cbConvertDosToUnix.Enabled:={$IFDEF UNIX}True{$ELSE}False{$ENDIF};
-  lblAdditionalOptions.Caption:=SDelphiCompilerArgs;
-end;
+procedure TDelphiOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    lblDelphiPath . Caption := SDelphiCompilerFileNameCaption
+    lblConfigFileExtension . Caption := SConfigFileExtensionCaption
+    cbConvertDosToUnix . Caption := SConvertDosToUnixCaption
+    cbConvertDosToUnix . Enabled := {$IFDEF UNIX} True {$ELSE} False {$ENDIF}
+    lblAdditionalOptions . Caption := SDelphiCompilerArgs
 
-procedure TDelphiOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
+procedure TDelphiOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
 
-var
-  Opts : TDelphiToolOptions;
+    var
+        Opts : TDelphiToolOptions
 
-begin
-  Opts:=DelphiToolOptions;
-  cbConvertDosToUnix.Checked:=Opts.ConvertPathsToUnix;
-  cbDelphiPath.Text:=Opts.CompilerFileName;
-  cbConfigFileExtension.Text:=Opts.ConfigFileExtension;
-  cbAdditionalOptions.Text:=Opts.AdditionalOptions;
-end;
+    Opts := DelphiToolOptions
+    cbConvertDosToUnix . Checked := Opts . ConvertPathsToUnix
+    cbDelphiPath . Text := Opts . CompilerFileName
+    cbConfigFileExtension . Text := Opts . ConfigFileExtension
+    cbAdditionalOptions . Text := Opts . AdditionalOptions
 
-procedure TDelphiOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-var
-  Opts : TDelphiToolOptions;
+procedure TDelphiOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        Opts : TDelphiToolOptions
 
-begin
-  Opts:=DelphiToolOptions;
-  Opts.ConvertPathsToUnix:=cbConvertDosToUnix.Checked;
-  Opts.CompilerFileName:=cbDelphiPath.Text;
-  Opts.ConfigFileExtension:=cbConfigFileExtension.Text;
-  Opts.AdditionalOptions:=cbAdditionalOptions.Text;
-  Opts.Save;
-end;
+    Opts := DelphiToolOptions
+    Opts . ConvertPathsToUnix := cbConvertDosToUnix . Checked
+    Opts . CompilerFileName := cbDelphiPath . Text
+    Opts . ConfigFileExtension := cbConfigFileExtension . Text
+    Opts . AdditionalOptions := cbAdditionalOptions . Text
+    Opts . Save
 
-class function TDelphiOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result:=IDEEditorGroups.GetByIndex(GroupEnvironment)^.GroupClass;
-end;
+class function TDelphiOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := IDEEditorGroups . GetByIndex ( GroupEnvironment ) ^ . GroupClass
 
 end.
-

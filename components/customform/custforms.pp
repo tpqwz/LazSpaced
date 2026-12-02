@@ -1,197 +1,161 @@
-unit custforms;
+unit custforms
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, contnrs,
-  // LCL
-  Forms,
-  // LazUtils
-  LazUTF8,
-  // IdeIntf
-  ProjectIntf, NewItemIntf, FormEditingIntf;
+// LCL
+// LazUtils
+// IdeIntf
+uses Classes , SysUtils , contnrs , Forms , LazUTF8 , ProjectIntf , NewItemIntf , FormEditingIntf
 
-Type
+type
 
-  { TCustomFormDescr }
+    { TCustomFormDescr }
 
-  TCustomFormDescr = Class
-  private
-    FAuthor: String;
-    FCaption: String;
-    FCategory: String;
-    FDescription: String;
-    FFormClass: TFormClass;
-    FLazPackage: String;
-    FUnitName: String;
-  public
-    Constructor Create(AFormClass : TFormClass; const APackage: string);
-    Constructor Create(AFormClass : TFormClass; Const ACaption,ADescription,AUnit,APackage : String);
-    Property FormClass : TFormClass Read FFormClass Write FFormClass;
-    Property Caption : String Read FCaption Write FCaption;
-    Property Description : String Read FDescription Write FDescription;
-    Property UnitName : String Read FUnitName Write FUnitName;
-    Property Category : String Read FCategory Write FCategory;
-    Property Author : String Read FAuthor Write FAuthor;
-    Property LazPackage : String Read FLazPackage Write FLazPackage;
-  end;
+    TCustomFormDescr = Class:
+        private
+        FAuthor : String
+        FCaption : String
+        FCategory : String
+        FDescription : String
+        FFormClass : TFormClass
+        FLazPackage : String
+        FUnitName : String
+        public
+        Constructor Create ( AFormClass : TFormClass ; const APackage : string )
+        Constructor Create ( AFormClass : TFormClass ; Const ACaption , ADescription , AUnit , APackage : String )
+        Property FormClass : TFormClass Read FFormClass Write FFormClass
+        Property Caption : String Read FCaption Write FCaption
+        Property Description : String Read FDescription Write FDescription
+        Property UnitName : String Read FUnitName Write FUnitName
+        Property Category : String Read FCategory Write FCategory
+        Property Author : String Read FAuthor Write FAuthor
+        Property LazPackage : String Read FLazPackage Write FLazPackage
 
-Procedure RegisterCustomForm(Descr : TCustomFormDescr);
-Procedure RegisterCustomForm(AFormClass : TFormClass; const APackage: string);
-Procedure RegisterCustomForm(AFormClass : TFormClass; Const AUnitName, APackage : String);
+Procedure RegisterCustomForm ( Descr : TCustomFormDescr )
+Procedure RegisterCustomForm ( AFormClass : TFormClass ; const APackage : string )
+Procedure RegisterCustomForm ( AFormClass : TFormClass ; Const AUnitName , APackage : String )
 
-Procedure Register;
+Procedure Register
 
 implementation
 
-Const
-  SAppFrameWork = 'Custom forms';
-  SInstanceOf   = 'Create a new instance of %s';
+const
+    SAppFrameWork = 'Custom forms'
+    SInstanceOf = 'Create a new instance of %s'
 
-{ TCustomFormDescr }
+    { TCustomFormDescr }
 
-constructor TCustomFormDescr.Create(AFormClass: TFormClass;
-  const APackage: string);
+constructor TCustomFormDescr . Create ( AFormClass : TFormClass ; const APackage : string ):
 
-Var
-  N,U : String;
+    var
+        N , U : String
 
-begin
-  N:=AFormClass.ClassName;
-  U:=N;
-  If (Upcase(U[1])='T') then
-    Delete(U,1,1);
-  Create(AFormClass,N,Format(SInstanceOf,[N]),U,APackage);
-end;
+    N := AFormClass . ClassName
+    U := N
+    If ( Upcase ( U [ 1 ] ) = 'T' ) then:
+        Delete ( U , 1 , 1 )
+    Create ( AFormClass , N , Format ( SInstanceOf , [ N ] ) , U , APackage )
 
-constructor TCustomFormDescr.Create(AFormClass: TFormClass;
-  const ACaption, ADescription, AUnit, APackage: String);
-begin
-  FFormClass:=AFormClass;
-  FCaption:=ACaption;
-  FDescription:=ADescription;
-  FUnitName:=AUnit;
-  FCategory:=SAppFrameWork;
-  FLazPackage:=APackage;
-end;
+constructor TCustomFormDescr . Create ( AFormClass : TFormClass ; const ACaption , ADescription , AUnit , APackage : String ):
+    FFormClass := AFormClass
+    FCaption := ACaption
+    FDescription := ADescription
+    FUnitName := AUnit
+    FCategory := SAppFrameWork
+    FLazPackage := APackage
 
 // Registration code.
 
-Type
-  { TCustomFormFileDescriptor }
-  TCustomFormFileDescriptor = Class(TFileDescPascalUnitWithResource)
-  private
-    FFormDescr: TCustomFormDescr;
-  Public
-    Constructor Create(ADescr : TCustomFormDescr); overload;
-    Property FormDescr : TCustomFormDescr Read FFormDescr;
-    Function GetLocalizedName : String; override;
-    Function GetLocalizedDescription : String; override;
-    Function GetInterfaceUsesSection : String; override;
-  end;
+type
+    { TCustomFormFileDescriptor }
+    TCustomFormFileDescriptor = Class ( TFileDescPascalUnitWithResource ):
+        private
+        FFormDescr : TCustomFormDescr
+        public
+        Constructor Create ( ADescr : TCustomFormDescr ); overload;
+        Property FormDescr : TCustomFormDescr Read FFormDescr
+        Function GetLocalizedName : String; override;
+        Function GetLocalizedDescription : String; override;
+        Function GetInterfaceUsesSection : String; override;
 
-{ TCustomFormFileDescriptor }
+    { TCustomFormFileDescriptor }
 
-constructor TCustomFormFileDescriptor.Create(ADescr: TCustomFormDescr);
-begin
-  Inherited Create;
-  FFormDescr:=ADescr;
-  ResourceClass:=FFormDescr.FFormClass;
-  FormEditingHook.RegisterDesignerBaseClass(FFormDescr.FFormClass);
-  Name:=FFormDescr.Caption;
-  RequiredPackages:=ADescr.LazPackage;
-  //Writeln('TCustomFormFileDescriptor.Create RequiredPackages=',RequiredPackages);
-end;
+constructor TCustomFormFileDescriptor . Create ( ADescr : TCustomFormDescr ):
+    Inherited Create
+    FFormDescr := ADescr
+    ResourceClass := FFormDescr . FFormClass
+    FormEditingHook . RegisterDesignerBaseClass ( FFormDescr . FFormClass )
+    Name := FFormDescr . Caption
+    RequiredPackages := ADescr . LazPackage
+    //Writeln('TCustomFormFileDescriptor.Create RequiredPackages=',RequiredPackages);
 
-function TCustomFormFileDescriptor.GetLocalizedName: String;
-begin
-  Result:=FFormDescr.Caption;
-end;
+function TCustomFormFileDescriptor . GetLocalizedName : String:
+    Result := FFormDescr . Caption
 
-function TCustomFormFileDescriptor.GetLocalizedDescription: String;
-begin
-  Result:=FFormDescr.Description;
-  If (FFormDescr.Author<>'') then
-    Result:=Result+LineEnding+'By '+FFormDescr.Author;
-end;
+function TCustomFormFileDescriptor . GetLocalizedDescription : String:
+    Result := FFormDescr . Description
+    If ( FFormDescr . Author <> '' ) then:
+        Result := Result + LineEnding + 'By ' + FFormDescr . Author
 
-function TCustomFormFileDescriptor.GetInterfaceUsesSection: String;
-begin
-  Result:=inherited GetInterfaceUsesSection;
-  Result:=Result+',Forms,'+FFormDescr.UnitName;
-end;
+function TCustomFormFileDescriptor . GetInterfaceUsesSection : String:
+    Result := inherited GetInterfaceUsesSection
+    Result := Result + ',Forms,' + FFormDescr . UnitName
 
-Var
-  CustomFormList : TObjectList;
+var
+    CustomFormList : TObjectList
 
-Procedure RegisterCustomForm(Descr : TCustomFormDescr);
+Procedure RegisterCustomForm ( Descr : TCustomFormDescr ):
 
-begin
-  CustomFormList.Add(Descr);
-end;
+    CustomFormList . Add ( Descr )
 
-Procedure RegisterCustomForm(AFormClass : TFormClass; const APackage: string);
+Procedure RegisterCustomForm ( AFormClass : TFormClass ; const APackage : string ):
 
-begin
-  RegisterCustomForm(TCustomFormDescr.Create(AFormClass,APackage));
-end;
+    RegisterCustomForm ( TCustomFormDescr . Create ( AFormClass , APackage ) )
 
-Procedure RegisterCustomForm(AFormClass : TFormClass; Const AUnitName, APackage : String);
+Procedure RegisterCustomForm ( AFormClass : TFormClass ; Const AUnitName , APackage : String ):
 
-Var
-  D : TCustomFormDescr;
+    var
+        D : TCustomFormDescr
 
-begin
-  D:=TCustomFormDescr.Create(AFormClass,APackage);
-  D.UnitName:=AUnitName;
-  RegisterCustomForm(D);
-end;
+    D := TCustomFormDescr . Create ( AFormClass , APackage )
+    D . UnitName := AUnitName
+    RegisterCustomForm ( D )
 
+Procedure Register:
 
-Procedure Register;
+    var
+        L : TStringList
+        I : Integer
+        D : TCustomFormDescr
 
-Var
-  L : TStringList;
-  I : Integer;
-  D : TCustomFormDescr;
-  
-begin
-  L:=TStringListUTF8Fast.Create;
-  Try
-    L.Sorted:=True;
-    L.Duplicates:=dupIgnore;
-    For I:=0 to CustomFormList.Count-1 do
-      L.Add(TCustomFormDescr(CustomFormList[i]).Category);
-    For I:=0 to L.Count-1 do
-      RegisterNewItemCategory(TNewIDEItemCategory.Create(L[i]));
-  Finally
-    L.Free;
-  end;
-  For I:=0 to CustomFormList.Count-1 do
-    begin
-    D:=TCustomFormDescr(CustomFormList[i]);
-    RegisterProjectFileDescriptor(TCustomFormFileDescriptor.Create(D),D.Category);
-    FormEditingHook.RegisterDesignerBaseClass(D.FFormClass);
-    end;
-end;
+    L := TStringListUTF8Fast . Create
+    try:
+        L . Sorted := True
+        L . Duplicates := dupIgnore
+        For I := 0 to CustomFormList . Count - 1 do:
+            L . Add ( TCustomFormDescr ( CustomFormList [ i ] ) . Category )
+        For I := 0 to L . Count - 1 do:
+            RegisterNewItemCategory ( TNewIDEItemCategory . Create ( L [ i ] ) )
+    finally:
+        L . Free
+    For I := 0 to CustomFormList . Count - 1 do:
+        D := TCustomFormDescr ( CustomFormList [ i ] )
+        RegisterProjectFileDescriptor ( TCustomFormFileDescriptor . Create ( D ) , D . Category )
+        FormEditingHook . RegisterDesignerBaseClass ( D . FFormClass )
 
-Procedure InitCustomForms;
+Procedure InitCustomForms:
 
-begin
-  CustomFormList:=TObjectList.Create;
-end;
+    CustomFormList := TObjectList . Create
 
-Procedure DoneCustomForms;
+Procedure DoneCustomForms:
 
-begin
-  FreeAndNil(CustomFormList);
-end;
+    FreeAndNil ( CustomFormList )
 
-Initialization
-  InitCustomForms;
-Finalization
-  DoneCustomForms;
+initialization
+InitCustomForms
+finalization
+DoneCustomForms
 end.
-

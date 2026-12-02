@@ -1,65 +1,54 @@
-unit getterexample1;
+unit getterexample1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
 
-  { TOldest }
+    { TOldest }
 
-  TOldest = class
-  private
-    FBar: integer;
-    function GetBar: integer; virtual;
-  public
-    property Bar: integer read GetBar;
-  end;
+    TOldest = class:
+        private
+        FBar : integer
+        function GetBar : integer; virtual;
+        public
+        property Bar : integer read GetBar
 
-  { TOlder }
+    { TOlder }
 
-  TOlder = class(TOldest)
-  private
-    function GetBar: integer; override;
-  public
-    procedure DoSomething;
-    function GetOldest(Older: TOlder): TOldest;
-  end;
+    TOlder = class ( TOldest ):
+        private
+        function GetBar : integer; override;
+        public
+        procedure DoSomething
+        function GetOldest ( Older : TOlder ) : TOldest
 
 implementation
 
 { TOldest }
 
-function TOldest.GetBar: integer;
-begin
-  Result:=FBar;
-end;
+function TOldest . GetBar : integer:
+    Result := FBar
 
 { TOlder }
 
-function TOlder.GetBar: integer;
-begin
-  Result:=FBar;
-end;
+function TOlder . GetBar : integer:
+    Result := FBar
 
-procedure TOlder.DoSomething;
-var
-  Older: TOlder;
-begin
-  Older:=TOlder.Create;
-  with TOlder(Older) do
-    writeln(Bar);
-  with Older.GetOldest(Self) do
-    writeln(Bar);
-end;
+procedure TOlder . DoSomething:
+    var
+        Older : TOlder
+    Older := TOlder . Create
+    with TOlder ( Older ) do:
+        writeln ( Bar )
+    with Older . GetOldest ( Self ) do:
+        writeln ( Bar )
 
-function TOlder.GetOldest(Older: TOlder): TOldest;
-begin
-  Result:=Older;
-end;
+function TOlder . GetOldest ( Older : TOlder ) : TOldest:
+    Result := Older
 
 end.
-

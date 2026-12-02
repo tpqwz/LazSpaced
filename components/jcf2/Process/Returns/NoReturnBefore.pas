@@ -1,4 +1,4 @@
-unit NoReturnBefore;
+unit NoReturnBefore
 
 { AFS 11 Jan 2003
   Some tokens should not have a return before them for fomatting
@@ -33,181 +33,145 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TNoReturnBefore = class(TSwitchableVisitor)
-  private
-    fbSafeToRemoveReturn: boolean;
+    TNoReturnBefore = class ( TSwitchableVisitor ):
+        private
+        fbSafeToRemoveReturn : boolean
 
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses SourceToken, TokenUtils, Tokens, ParseTreeNodeType,
-  JcfSettings, FormatFlags, ParseTreeNode, SettingsTypes;
+uses SourceToken , TokenUtils , Tokens , ParseTreeNodeType , JcfSettings , FormatFlags , ParseTreeNode , SettingsTypes
 
-function HasNoReturnBefore(const pt: TSourceToken): boolean;
-const
-  // add ttTo for "reference to procedure/function"
-  NoReturnTokens: TTokenTypeSet    = [ttAssign, ttColon, ttSemiColon, ttPlusAssign, ttMinusAssign, ttTimesAssign, ttFloatDivAssign, ttTo];
-  ProcNoReturnWords: TTokenTypeSet = [ttThen, ttDo];
-var
-  lcPrev: TParseTreeNode;
-  lcP:TSourceToken;
-begin
-  Result := False;
+function HasNoReturnBefore ( const pt : TSourceToken ) : boolean:
+    const
+        // add ttTo for "reference to procedure/function"
+        NoReturnTokens : TTokenTypeSet = [ ttAssign , ttColon , ttSemiColon , ttPlusAssign , ttMinusAssign , ttTimesAssign , ttFloatDivAssign , ttTo ]
+        ProcNoReturnWords : TTokenTypeSet = [ ttThen , ttDo ]
+    var
+        lcPrev : TParseTreeNode
+        lcP : TSourceToken
+    Result := False
 
-  if pt = nil then
-    exit;
+    if pt = nil then:
+        exit
 
-  if pt.TokenType=ttReference then
-    exit(true);
+    if pt . TokenType = ttReference then:
+        exit ( true )
 
-  { after record ... end align XX; }
-  if (pt.TokenType = ttAlign) and pt.HasParentNode(nRecordType, 1) then
-    exit(true);
+    { after record ... end align XX; }
+    if ( pt . TokenType = ttAlign ) and pt . HasParentNode ( nRecordType , 1 ) then:
+        exit ( true )
 
-  // referencce to procedure/function
-  if (pt.TokenType in [ttFunction,ttProcedure]) and (pt.PriorSolidTokenType=ttTo) then
-    exit(true);
+    // referencce to procedure/function
+    if ( pt . TokenType in [ ttFunction , ttProcedure ] ) and ( pt . PriorSolidTokenType = ttTo ) then:
+        exit ( true )
 
-  //var
-  //  Test : function: Integer; // No New Line
-  //type
-  //  TTestFunc = function: Integer; // No New Line
-  if (pt .TokenType in [ttProcedure,ttFunction])
-    and (pt.PriorSolidTokenType in [ttEquals, ttColon]) then
-  begin
-    exit(true);
-  end;
+    //var
+    //  Test : function: Integer; // No New Line
+    //type
+    //  TTestFunc = function: Integer; // No New Line
+    if ( pt . TokenType in [ ttProcedure , ttFunction ] ) and ( pt . PriorSolidTokenType in [ ttEquals , ttColon ] ) then:
+        exit ( true )
 
-  if pt.HasParentNode(nAsm) then
-  begin
-    //end registers list   end ['eax', 'ebx']
-    if pt.HasParentNode(nArrayConstant) then
-      exit(true);
-    exit;
-  end;
+    if pt . HasParentNode ( nAsm ) then:
+        //end registers list   end ['eax', 'ebx']
+        if pt . HasParentNode ( nArrayConstant ) then:
+            exit ( true )
+        exit
 
-  { a semicolon should have a return before it if it is the only token in the statement
+    { a semicolon should have a return before it if it is the only token in the statement
     e.g.
     begin
      ;
     end
     }
 
-  if (pt.TokenType = ttSemiColon) then
-  begin
-    lcPrev := pt.Parent.FirstNodeBefore(pt);
-    if (lcPrev <> nil) and (lcPrev.NodeType = nStatement) then
-      exit;
-  end;
+    if ( pt . TokenType = ttSemiColon ) then:
+        lcPrev := pt . Parent . FirstNodeBefore ( pt )
+        if ( lcPrev <> nil ) and ( lcPrev . NodeType = nStatement ) then:
+            exit
 
-  if (pt.TokenType in NoReturnTokens + Operators) then
-    exit(True);
+    if ( pt . TokenType in NoReturnTokens + Operators ) then:
+        exit ( True )
 
-  { class helper declaration }
-  if IsClassHelperWords(pt) then
-    exit(True);
+    { class helper declaration }
+    if IsClassHelperWords ( pt ) then:
+        exit ( True )
 
-  { no return before then and do  in procedure body }
-  if (pt.TokenType in ProcNoReturnWords) and InStatements(pt) then
-    exit(True);
+    { no return before then and do  in procedure body }
+    if ( pt . TokenType in ProcNoReturnWords ) and InStatements ( pt ) then:
+        exit ( True )
 
-  { no return in record def before the record keyword, likewise class & interface
+    { no return in record def before the record keyword, likewise class & interface
     be carefull with the word 'class' as it also denotes (static) class fns. }
-  if pt.HasParentNode(nTypeDecl) and (pt.TokenType in StructuredTypeWords) and
-    ( not pt.HasParentNode(nClassVisibility)) then
-    exit(True);
+    if pt . HasParentNode ( nTypeDecl ) and ( pt . TokenType in StructuredTypeWords ) and ( not pt . HasParentNode ( nClassVisibility ) ) then:
+        exit ( True )
 
-  if (pt.TokenType = ttCloseSquareBracket) then
-  begin
-    // end of guid in interface
-    if pt.HasParentNode(nInterfaceTypeGuid, 1) then
-      exit(True);
+    if ( pt . TokenType = ttCloseSquareBracket ) then:
+        // end of guid in interface
+        if pt . HasParentNode ( nInterfaceTypeGuid , 1 ) then:
+            exit ( True )
 
-    if pt.HasParentNode(nAttribute) then
-      exit(True);
-  end;
-  if (pt.CommentStyle = eCompilerDirective) then
-  begin
-    if (CompilerDirectiveLineBreak(pt, True) = eNever) then
-    begin
-      // remove spaces
-      lcP:=pt.PriorToken;
-      while (lcP<>nil) and (lcP.TokenType in [ttReturn,ttWhiteSpace]) do
-      begin
-        BlankToken(lcP);
-        lcP:=lcP.PriorToken;
-      end;
-      exit(True);
-    end
-    else
-      exit(False);
-  end;
+        if pt . HasParentNode ( nAttribute ) then:
+            exit ( True )
+    if ( pt . CommentStyle = eCompilerDirective ) then:
+        if ( CompilerDirectiveLineBreak ( pt , True ) = eNever ) then:
+            // remove spaces
+            lcP := pt . PriorToken
+            while ( lcP <> nil ) and ( lcP . TokenType in [ ttReturn , ttWhiteSpace ] ) do:
+                BlankToken ( lcP )
+                lcP := lcP . PriorToken
+            exit ( True )
+        else:
+            exit ( False )
 
-  // "foo in  Foo.pas, " has return only after the comma
-  if InFilesUses(pt) then
-  begin
-    if (pt.TokenType in [ttComma, ttWord, ttQuotedLiteralString]) or
-      ((pt.TokenType = ttComment) and (pt.CommentStyle = eCurlyBrace)) then
-      exit(True);
-  end;
+    // "foo in  Foo.pas, " has return only after the comma
+    if InFilesUses ( pt ) then:
+        if ( pt . TokenType in [ ttComma , ttWord , ttQuotedLiteralString ] ) or ( ( pt . TokenType = ttComment ) and ( pt . CommentStyle = eCurlyBrace ) ) then:
+            exit ( True )
 
-end;
+constructor TNoReturnBefore . Create:
+    inherited
+    fbSafeToRemoveReturn := True
+    FormatFlags := FormatFlags + [ eRemoveReturn ]
 
-constructor TNoReturnBefore.Create;
-begin
-  inherited;
-  fbSafeToRemoveReturn := True;
-  FormatFlags := FormatFlags + [eRemoveReturn];
-end;
+function TNoReturnBefore . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        lcNext , lcNextComment : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-function TNoReturnBefore.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  lcNext, lcNextComment: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+    // not safe to remove return at a comment like this
+    if ( lcSourceToken . TokenType = ttComment ) then:
+        if ( lcSourceToken . CommentStyle = eDoubleSlash ) then:
+            fbSafeToRemoveReturn := False
+        else if lcSourceToken . CommentStyle = eCompilerDirective then:
+            if CompilerDirectiveLineBreak ( lcSourceToken , True ) = eNever then:
+                fbSafeToRemoveReturn := true
+            else:
+                fbSafeToRemoveReturn := false
+    else if ( lcSourceToken . TokenType <> ttReturn ) then:
+        fbSafeToRemoveReturn := True
+    // safe again after the next return
 
-  // not safe to remove return at a comment like this
-  if (lcSourceToken.TokenType = ttComment)then
-  begin
-    if (lcSourceToken.CommentStyle = eDoubleSlash) then
-      fbSafeToRemoveReturn := False
-    else if lcSourceToken.CommentStyle = eCompilerDirective then
-    begin
-      if CompilerDirectiveLineBreak(lcSourceToken, True) = eNever then
-        fbSafeToRemoveReturn := true
-      else
-        fbSafeToRemoveReturn := false;
-    end;
-  end
-  else if (lcSourceToken.TokenType <> ttReturn) then
-    fbSafeToRemoveReturn := True;
-  // safe again after the next return
+    if ( lcSourceToken . TokenType = ttReturn ) and fbSafeToRemoveReturn then:
+        lcNext := lcSourceToken . NextTokenWithExclusions ( [ ttReturn , ttWhiteSpace ] )
 
-  if (lcSourceToken.TokenType = ttReturn) and fbSafeToRemoveReturn then
-  begin
-    lcNext := lcSourceToken.NextTokenWithExclusions([ttReturn, ttWhiteSpace]);
+        // skip past regular comments
+        while ( lcNext <> nil ) and ( lcNext . TokenType = ttComment ) and ( lcNext . CommentStyle <> eCompilerDirective ) do:
+            lcNext := lcNext . NextTokenWithExclusions ( [ ttReturn , ttWhiteSpace ] )
 
-    // skip past regular comments
-    while (lcNext <> nil) and (lcNext.TokenType = ttComment) and
-      (lcNext.CommentStyle <> eCompilerDirective) do
-        lcNext := lcNext.NextTokenWithExclusions([ttReturn, ttWhiteSpace]);
-
-    if (lcNext <> nil) and HasNoReturnBefore(lcNext) then
-    begin
-      { must still check for the case of
+        if ( lcNext <> nil ) and HasNoReturnBefore ( lcNext ) then:
+            { must still check for the case of
           try
             Statement;
           except
@@ -219,19 +183,11 @@ begin
 
       This does not hold in a program files uses clause or before a compiler directive
       }
-      lcNextComment := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace, ttReturn]);
-      if (lcNextComment <> nil) and
-        ((lcNextComment.TokenType <> ttComment) or
-         (lcNextComment.CommentStyle = eCompilerDirective) or
-         (InFilesUses(lcNextComment))) then
-        BlankToken(lcSourceToken);
-    end;
-  end;
-end;
+            lcNextComment := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace , ttReturn ] )
+            if ( lcNextComment <> nil ) and ( ( lcNextComment . TokenType <> ttComment ) or ( lcNextComment . CommentStyle = eCompilerDirective ) or ( InFilesUses ( lcNextComment ) ) ) then:
+                BlankToken ( lcSourceToken )
 
-function TNoReturnBefore.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Returns.RemoveBadReturns;
-end;
+function TNoReturnBefore . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Returns . RemoveBadReturns
 
 end.

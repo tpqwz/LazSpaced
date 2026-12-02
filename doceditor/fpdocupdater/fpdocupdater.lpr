@@ -1,20 +1,13 @@
-program FPDocUpdater;
+program FPDocUpdater:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms,
-  MainUnit, UnitMove, UnitSummary, FPDocFiles;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , MainUnit , UnitMove , UnitSummary , FPDocFiles
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TFormMain, FormMain);
-  Application.CreateForm(TFormMove, FormMove);
-  Application.CreateForm(TFormSummary, FormSummary);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TFormMain , FormMain )
+    Application . CreateForm ( TFormMove , FormMove )
+    Application . CreateForm ( TFormSummary , FormSummary )
+    Application . Run

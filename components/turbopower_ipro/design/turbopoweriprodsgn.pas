@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit TurboPowerIProDsgn;
@@ -14,9 +14,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('IPIDEHTMLControl', @IPIDEHTMLControl.Register);
+ RegisterUnit('IPIDEHTMLControl', @IPIDEHTMLControl.Register);
 end;
 
 initialization
-  RegisterPackage('TurboPowerIProDsgn', @Register);
+ RegisterPackage('TurboPowerIProDsgn', @Register);
 end.

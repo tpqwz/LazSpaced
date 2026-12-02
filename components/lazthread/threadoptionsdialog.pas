@@ -5,30 +5,29 @@
  *****************************************************************************
 }
 
-unit ThreadOptionsDialog;
+unit ThreadOptionsDialog
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, StdCtrls, lazthreadstrconst;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , StdCtrls , lazthreadstrconst
 
 type
 
-  { TThreadOptionsDialog }
+    { TThreadOptionsDialog }
 
-  TThreadOptionsDialog = class(TForm)
-    CreateUnitButton: TButton;
-    ThreadNameLabel: TLabel;
-    ThreadNameEdit: TEdit;
-    OptionsGroupBox: TGroupBox;
-  private
-    { private declarations }
-  public
-    { public declarations }
-    constructor Create(AOwner: TComponent);override;
-  end; 
+    TThreadOptionsDialog = class ( TForm ):
+        CreateUnitButton : TButton
+        ThreadNameLabel : TLabel
+        ThreadNameEdit : TEdit
+        OptionsGroupBox : TGroupBox
+        private
+        { private declarations }
+        public
+        { public declarations }
+        constructor Create ( AOwner : TComponent ); override;
 
 implementation
 
@@ -37,14 +36,11 @@ implementation
 { TThreadOptionsDialog }
 
 //--------------------------------------------------------//
-constructor TThreadOptionsDialog.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  Caption := SThreadDialogTitle;
-  OptionsGroupBox.Caption  := SOptionsGroupBoxCaption;
-  ThreadNameLabel.Caption  := SThreadNameLabelCaption;
-  CreateUnitButton.Caption := SCreateUnitButtonCaption;
-end;
+constructor TThreadOptionsDialog . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    Caption := SThreadDialogTitle
+    OptionsGroupBox . Caption := SOptionsGroupBoxCaption
+    ThreadNameLabel . Caption := SThreadNameLabelCaption
+    CreateUnitButton . Caption := SCreateUnitButtonCaption
 
 end.
-

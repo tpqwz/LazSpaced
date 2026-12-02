@@ -4,353 +4,289 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program simple_blur ;
-{$mode Delphi}
+program simple_blur:
+    {$mode Delphi}
 
-uses
- agg_basics ,
- agg_platform_support ,
+    uses agg_basics , agg_platform_support , agg_color , agg_pixfmt , agg_pixfmt_rgb , agg_rendering_buffer , agg_renderer_base , agg_renderer_scanline , agg_renderer_outline_aa , agg_rasterizer_scanline_aa , agg_rasterizer_outline_aa , agg_scanline , agg_scanline_u , agg_scanline_p , agg_render_scanlines , agg_ellipse , agg_path_storage , agg_conv_stroke , agg_conv_transform , agg_bounding_rect , agg_span_generator , agg_trans_affine , agg_span_allocator , parse_lion_
 
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
+    {$I agg_mode.inc }
 
- agg_rendering_buffer ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_renderer_outline_aa ,
- agg_rasterizer_scanline_aa ,
- agg_rasterizer_outline_aa ,
- agg_scanline ,
- agg_scanline_u ,
- agg_scanline_p ,
- agg_render_scanlines ,
+    const
+        flip_y = true
 
- agg_ellipse ,
- agg_path_storage ,
- agg_conv_stroke ,
- agg_conv_transform ,
- agg_bounding_rect ,
- agg_span_generator ,
- agg_trans_affine ,
- agg_span_allocator ,
- parse_lion_ ;
+    var
+        g_path : path_storage
+        g_colors : array [ 0 .. 99 ] of aggclr
+        g_path_idx : array [ 0 .. 99 ] of unsigned
 
-{$I agg_mode.inc }
+        g_npaths : unsigned
 
-const
- flip_y = true;
+        g_x1 , g_y1 , g_x2 , g_y2 , g_base_dx , g_base_dy , g_angle , g_scale , g_skew_x , g_skew_y : double
 
-var 
- g_path     : path_storage;
- g_colors   : array[0..99 ] of aggclr;
- g_path_idx : array[0..99 ] of unsigned;
+        g_nclick : int
 
- g_npaths : unsigned;
+    type
+        span_simple_blur_rgb24 = object ( span_generator ):
+            m_source_image : rendering_buffer_ptr
 
- g_x1 ,g_y1 ,g_x2 ,g_y2 ,
- g_base_dx  ,g_base_dy  ,
- g_angle    ,g_scale    ,
- g_skew_x   ,g_skew_y   : double;
+            constructor Construct ( alloc : span_allocator_ptr ); overload;
+            constructor Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ); overload;
+            procedure _source_image ( src : rendering_buffer_ptr )
+            function source_image : rendering_buffer_ptr
 
- g_nclick : int;
+            function generate ( x , y : int ; len : unsigned ) : aggclr_ptr; virtual;
 
-type
- span_simple_blur_rgb24 = object(span_generator )
-   m_source_image : rendering_buffer_ptr;
+        the_application = object ( platform_support ):
+            m_cx , m_cy : double
 
-   constructor Construct(alloc : span_allocator_ptr ); overload;
-   constructor Construct(alloc : span_allocator_ptr; src : rendering_buffer_ptr ); overload;
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-   procedure _source_image(src : rendering_buffer_ptr );
-   function  source_image : rendering_buffer_ptr;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
-   function  generate(x ,y : int; len : unsigned ) : aggclr_ptr; virtual;
+        { CONSTRUCT }
+    constructor span_simple_blur_rgb24 . Construct ( alloc : span_allocator_ptr ):
+        inherited Construct ( alloc )
 
-  end;
+        m_source_image := NIL
 
- the_application = object(platform_support )
-   m_cx ,
-   m_cy : double;
+    { CONSTRUCT }
+    constructor span_simple_blur_rgb24 . Construct ( alloc : span_allocator_ptr ; src : rendering_buffer_ptr ):
+        inherited Construct ( alloc )
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+        m_source_image := src
 
-   procedure on_draw; virtual;
+    { _SOURCE_IMAGE }
+    procedure span_simple_blur_rgb24 . _source_image:
+        m_source_image := src
 
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
+    { SOURCE_IMAGE }
+    function span_simple_blur_rgb24 . source_image:
+        result := m_source_image
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+    { GENERATE }
+    function span_simple_blur_rgb24 . generate:
+        var
+            span : aggclr_ptr
+            color : array [ 0 .. 3 ] of int
 
-  end;
+            i : int
+            ptr : int8u_ptr
 
-{ CONSTRUCT }
-constructor span_simple_blur_rgb24.Construct(alloc : span_allocator_ptr );
-begin
- inherited Construct(alloc );
+        span := _allocator . span
 
- m_source_image:=NIL;
+        if ( y < 1 ) or ( y >= m_source_image . _height - 1 ) then:
+            repeat:
+                span . ConstrInt ( 0 , 0 , 0 , 0 )
 
-end;
+                inc ( integer ( span ) , sizeof ( aggclr ) )
+                dec ( len )
 
-{ CONSTRUCT }
-constructor span_simple_blur_rgb24.Construct(alloc : span_allocator_ptr; src : rendering_buffer_ptr );
-begin
- inherited Construct(alloc );
+            until len = 0
 
- m_source_image:=src;
+            result := _allocator . span
 
-end;
+            exit
 
-{ _SOURCE_IMAGE }
-procedure span_simple_blur_rgb24._source_image;
-begin
- m_source_image:=src;
+        repeat:
+            color [ 0 ] := 0
+            color [ 1 ] := 0
+            color [ 2 ] := 0
+            color [ 3 ] := 0
 
-end;
+            if ( x > 0 ) and ( x < m_source_image . _width - 1 ) then:
+                i := 3
 
-{ SOURCE_IMAGE }
-function span_simple_blur_rgb24.source_image;
-begin
- result:=m_source_image;
+                repeat:
+                    ptr := int8u_ptr ( integer ( m_source_image . row ( y - i + 2 ) ) + ( ( x - 1 ) * 3 ) * sizeof ( int8u ) )
 
-end;
+                    inc ( color [ 0 ] , ptr ^ )
+                    inc ( integer ( ptr ) , sizeof ( int8u ) )
+                    inc ( color [ 1 ] , ptr ^ )
+                    inc ( integer ( ptr ) , sizeof ( int8u ) )
+                    inc ( color [ 2 ] , ptr ^ )
+                    inc ( integer ( ptr ) , sizeof ( int8u ) )
+                    inc ( color [ 3 ] , 255 )
 
-{ GENERATE }
-function span_simple_blur_rgb24.generate;
-var
- span  : aggclr_ptr;
- color : array[0..3 ] of int;
+                    inc ( color [ 0 ] , ptr ^ )
+                    inc ( integer ( ptr ) , sizeof ( int8u ) )
+                    inc ( color [ 1 ] , ptr ^ )
+                    inc ( integer ( ptr ) , sizeof ( int8u ) )
+                    inc ( color [ 2 ] , ptr ^ )
+                    inc ( integer ( ptr ) , sizeof ( int8u ) )
+                    inc ( color [ 3 ] , 255 )
 
- i   : int;
- ptr : int8u_ptr;
+                    inc ( color [ 0 ] , ptr ^ )
+                    inc ( integer ( ptr ) , sizeof ( int8u ) )
+                    inc ( color [ 1 ] , ptr ^ )
+                    inc ( integer ( ptr ) , sizeof ( int8u ) )
+                    inc ( color [ 2 ] , ptr ^ )
+                    inc ( integer ( ptr ) , sizeof ( int8u ) )
+                    inc ( color [ 3 ] , 255 )
 
-begin
- span:=_allocator.span;
+                    dec ( i )
 
- if (y < 1 ) or
-    (y >= m_source_image._height - 1 ) then
-  begin
-   repeat
-    span.ConstrInt(0 ,0 ,0 ,0 );
+                until i = 0
 
-    inc(integer(span ) ,sizeof(aggclr ) );
-    dec(len );
+                color [ 0 ] := color [ 0 ] div 9
+                color [ 1 ] := color [ 1 ] div 9
+                color [ 2 ] := color [ 2 ] div 9
+                color [ 3 ] := color [ 3 ] div 9
 
-   until len = 0;
+            span . ConstrInt ( color [ 2 ] , color [ 1 ] , color [ 0 ] , color [ 3 ] )
 
-   result:=_allocator.span;
+            inc ( integer ( span ) , sizeof ( aggclr ) )
+            inc ( x )
+            dec ( len )
 
-   exit;
+        until len = 0
 
-  end;
+        result := _allocator . span
 
- repeat
-  color[0 ]:=0;
-  color[1 ]:=0;
-  color[2 ]:=0;
-  color[3 ]:=0;
+    { _PARSE_LION_ }
+    procedure _parse_lion_:
+        g_npaths := parse_lion ( @ g_path , @ g_colors , @ g_path_idx )
 
-  if (x > 0 ) and
-     (x < m_source_image._width - 1 ) then
-   begin
-    i:=3;
+        bounding_rect ( @ g_path , @ g_path_idx , 0 , g_npaths , @ g_x1 , @ g_y1 , @ g_x2 , @ g_y2 )
 
-    repeat
-     ptr:=int8u_ptr(integer(m_source_image.row(y - i + 2 ) ) + ((x - 1 ) * 3 ) * sizeof(int8u ) );
+        g_base_dx := ( g_x2 - g_x1 ) / 2.0
+        g_base_dy := ( g_y2 - g_y1 ) / 2.0
 
-     inc(color[0 ] ,ptr^ ); inc(integer(ptr ) ,sizeof(int8u ) );
-     inc(color[1 ] ,ptr^ ); inc(integer(ptr ) ,sizeof(int8u ) );
-     inc(color[2 ] ,ptr^ ); inc(integer(ptr ) ,sizeof(int8u ) );
-     inc(color[3 ] ,255 );
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-     inc(color[0 ] ,ptr^ ); inc(integer(ptr ) ,sizeof(int8u ) );
-     inc(color[1 ] ,ptr^ ); inc(integer(ptr ) ,sizeof(int8u ) );
-     inc(color[2 ] ,ptr^ ); inc(integer(ptr ) ,sizeof(int8u ) );
-     inc(color[3 ] ,255 );
+        m_cx := 100
+        m_cy := 102
 
-     inc(color[0 ] ,ptr^ ); inc(integer(ptr ) ,sizeof(int8u ) );
-     inc(color[1 ] ,ptr^ ); inc(integer(ptr ) ,sizeof(int8u ) );
-     inc(color[2 ] ,ptr^ ); inc(integer(ptr ) ,sizeof(int8u ) );
-     inc(color[3 ] ,255 );
+        _parse_lion_
 
-     dec(i );
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-    until i = 0;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pixf : pixel_formats
 
-    color[0 ]:=color[0 ] div 9;
-    color[1 ]:=color[1 ] div 9;
-    color[2 ]:=color[2 ] div 9;
-    color[3 ]:=color[3 ] div 9;
+            rb : renderer_base
+            rs : renderer_scanline_aa_solid
 
-   end;
+            rgba : aggclr
+            trans : conv_transform
 
-  span.ConstrInt(color[2 ] ,color[1 ] ,color[0 ] ,color[3 ] );
+            mtx , inv : trans_affine
+            tat : trans_affine_translation
+            tas : trans_affine_scaling
+            tar : trans_affine_rotation
+            taw : trans_affine_skewing
 
-  inc(integer(span ) ,sizeof(aggclr ) );
-  inc(x );
-  dec(len );
+            ras2 : rasterizer_scanline_aa
+            sl : scanline_p8
+            sl2 : scanline_u8
 
- until len = 0;
+            profile : line_profile_aa
 
- result:=_allocator.span;
+            rp : renderer_outline_aa
+            ras : rasterizer_outline_aa
 
-end;
+            ell : ellipse
 
-{ _PARSE_LION_ }
-procedure _parse_lion_;
-begin
- g_npaths:=parse_lion(@g_path ,@g_colors ,@g_path_idx );
+            ell_stroke1 , ell_stroke2 : conv_stroke
 
- bounding_rect(@g_path ,@g_path_idx ,0 ,g_npaths ,@g_x1 ,@g_y1 ,@g_x2 ,@g_y2 );
+            sa : span_allocator
+            sg : span_simple_blur_rgb24
 
- g_base_dx:=(g_x2 - g_x1 ) / 2.0;
- g_base_dy:=(g_y2 - g_y1 ) / 2.0;
+            rblur : renderer_scanline_aa
 
-end;
+        // Initialize structures
+        pixfmt_bgr24 ( pixf , rbuf_window )
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+        rb . Construct ( @ pixf )
+        rs . Construct ( @ rb )
 
- m_cx:=100;
- m_cy:=102;
+        rgba . ConstrDbl ( 1 , 1 , 1 )
+        rb . clear ( @ rgba )
 
- _parse_lion_;
+        mtx . Construct
+        trans . Construct ( @ g_path , @ mtx )
 
-end;
+        tat . Construct ( - g_base_dx , - g_base_dy )
+        mtx . multiply ( @ tat )
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        tas . Construct ( g_scale , g_scale )
+        mtx . multiply ( @ tas )
 
-end;
+        tar . Construct ( g_angle + pi )
+        mtx . multiply ( @ tar )
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pixf : pixel_formats;
+        taw . Construct ( g_skew_x / 1000.0 , g_skew_y / 1000.0 )
+        mtx . multiply ( @ taw )
 
- rb : renderer_base;
- rs : renderer_scanline_aa_solid;
+        tat . Construct ( _initial_width / 4 , _initial_height / 2 )
+        mtx . multiply ( @ tat )
 
- rgba  : aggclr;
- trans : conv_transform;
+        mtx . multiply ( _trans_affine_resizing )
 
- mtx ,
- inv : trans_affine;
- tat : trans_affine_translation;
- tas : trans_affine_scaling;
- tar : trans_affine_rotation;
- taw : trans_affine_skewing;
+        ras2 . Construct
+        sl . Construct
+        sl2 . Construct
 
- ras2 : rasterizer_scanline_aa;
- sl   : scanline_p8;
- sl2  : scanline_u8;
+        // Full lion
+        render_all_paths ( @ ras2 , @ sl , @ rs , @ trans , @ g_colors , @ g_path_idx , g_npaths )
 
- profile : line_profile_aa;
+        // Outline Lion
+        inv . Construct
+        inv . assign ( _trans_affine_resizing )
 
- rp  : renderer_outline_aa;
- ras : rasterizer_outline_aa;
+        inv . invert
+        mtx . multiply ( @ inv )
 
- ell : ellipse;
+        tat . Construct ( _initial_width / 2 , 0 )
+        mtx . multiply ( @ tat )
 
- ell_stroke1 ,
- ell_stroke2 : conv_stroke;
+        mtx . multiply ( _trans_affine_resizing )
 
- sa : span_allocator;
- sg : span_simple_blur_rgb24;
+        profile . Construct
+        profile . width_ ( 1.0 )
 
- rblur : renderer_scanline_aa;
+        rp . Construct ( @ rb , @ profile )
+        ras . Construct ( @ rp )
 
-begin
-// Initialize structures
- pixfmt_bgr24(pixf ,rbuf_window );
+        ras . round_cap_ ( true )
+        ras . accurate_join_ ( true )
 
- rb.Construct(@pixf );
- rs.Construct(@rb );
+        ras . render_all_paths ( @ trans , @ g_colors , @ g_path_idx , g_npaths )
 
- rgba.ConstrDbl(1 ,1 ,1 );
- rb.clear      (@rgba );
+        // Ellipses
+        ell . Construct ( m_cx , m_cy , 100.0 , 100.0 , 100 )
 
- mtx.Construct;
- trans.Construct(@g_path ,@mtx );
+        ell_stroke1 . Construct ( @ ell )
+        ell_stroke1 . width_ ( 6.0 )
+        ell_stroke2 . Construct ( @ ell_stroke1 )
+        ell_stroke2 . width_ ( 2.0 )
 
- tat.Construct(-g_base_dx ,-g_base_dy );
- mtx.multiply (@tat );
+        rgba . ConstrDbl ( 0 , 0.2 , 0 )
+        rs . color_ ( @ rgba )
 
- tas.Construct(g_scale ,g_scale );
- mtx.multiply (@tas );
+        ras2 . add_path ( @ ell_stroke2 )
+        render_scanlines ( @ ras2 , @ sl , @ rs )
 
- tar.Construct(g_angle + pi );
- mtx.multiply (@tar );
+        // Blur
+        sa . Construct
+        sg . Construct ( @ sa )
 
- taw.Construct(g_skew_x / 1000.0 ,g_skew_y / 1000.0 );
- mtx.multiply (@taw );
+        rblur . Construct ( @ rb , @ sg )
+        sg . _source_image ( rbuf_img ( 0 ) )
 
- tat.Construct(_initial_width / 4 ,_initial_height / 2 );
- mtx.multiply (@tat );
+        ras2 . add_path ( @ ell )
 
- mtx.multiply(_trans_affine_resizing );
-
- ras2.Construct;
- sl.Construct;
- sl2.Construct;
-
-// Full lion
- render_all_paths(@ras2 ,@sl ,@rs ,@trans ,@g_colors ,@g_path_idx ,g_npaths );
-
-// Outline Lion
- inv.Construct;
- inv.assign(_trans_affine_resizing );
-
- inv.invert;
- mtx.multiply(@inv );
-
- tat.Construct(_initial_width / 2 ,0 );
- mtx.multiply(@tat );
-
- mtx.multiply(_trans_affine_resizing );
-
- profile.Construct;
- profile.width_(1.0 );
-
- rp.Construct (@rb ,@profile );
- ras.Construct(@rp );
-
- ras.round_cap_    (true );
- ras.accurate_join_(true );
-
- ras.render_all_paths(@trans ,@g_colors ,@g_path_idx ,g_npaths );
-
-// Ellipses
- ell.Construct(m_cx ,m_cy ,100.0 ,100.0 ,100 );
-
- ell_stroke1.Construct(@ell );
- ell_stroke1.width_   (6.0 );
- ell_stroke2.Construct(@ell_stroke1 );
- ell_stroke2.width_   (2.0 );
-
- rgba.ConstrDbl(0,0.2,0);
- rs.color_     (@rgba );
-
- ras2.add_path   (@ell_stroke2 );
- render_scanlines(@ras2 ,@sl ,@rs );
-
-// Blur
- sa.Construct;
- sg.Construct(@sa );
-
- rblur.Construct (@rb ,@sg );
- sg._source_image(rbuf_img(0 ) );
-
- ras2.add_path(@ell );
-
- copy_window_to_img(0 );
- render_scanlines  (@ras2 ,@sl2 ,@rblur );
+        copy_window_to_img ( 0 )
+        render_scanlines ( @ ras2 , @ sl2 , @ rblur )
 
 // More blur if desired :-)
 { copy_window_to_img(0 );

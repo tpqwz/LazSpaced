@@ -32,91 +32,84 @@
  Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit lrSpreadSheetExp;
+unit lrSpreadSheetExp
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, le_e_spreadsheet_types, LR_Class;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , le_e_spreadsheet_types , LR_Class
 
 type
 
-  { TlrSpreadSheetExport }
+    { TlrSpreadSheetExport }
 
-  TlrSpreadSheetExport = class(TComponent)
-  private
-    FBandTypes: TfrBandTypes;
-    FDataGrouping: TlreDataGrouping;
-    FDataGroupingChunks: integer;
-    FDeleteEmptyRow: boolean;
-    FExportImages: boolean;
-    FExportPrintRange: boolean;
-    FExportURL: boolean;
-    FMergeCell: boolean;
-    FOpenAfterExport: boolean;
-    FShowSetupForm: boolean;
-    { Private declarations }
-  protected
-    { Protected declarations }
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-  published
-    property DataGrouping:TlreDataGrouping read FDataGrouping write FDataGrouping;
-    property DataGroupingChunks:integer read FDataGroupingChunks write FDataGroupingChunks;
-    property OpenAfterExport:boolean read FOpenAfterExport write FOpenAfterExport;
-    property DeleteEmptyRow:boolean read FDeleteEmptyRow write FDeleteEmptyRow;
-    property MergeCell:boolean read FMergeCell write FMergeCell;
-    property ShowSetupForm:boolean read FShowSetupForm write FShowSetupForm;
-    property ExportURL:boolean read FExportURL write FExportURL default false;
-    property ExportPrintRange:boolean read FExportPrintRange write FExportPrintRange default false;
-    property BandTypes:TfrBandTypes read FBandTypes write FBandTypes;
-    property ExportImages:boolean read FExportImages write FExportImages;
-  end;
+    TlrSpreadSheetExport = class ( TComponent ):
+        private
+        FBandTypes : TfrBandTypes
+        FDataGrouping : TlreDataGrouping
+        FDataGroupingChunks : integer
+        FDeleteEmptyRow : boolean
+        FExportImages : boolean
+        FExportPrintRange : boolean
+        FExportURL : boolean
+        FMergeCell : boolean
+        FOpenAfterExport : boolean
+        FShowSetupForm : boolean
+        { Private declarations }
+        protected
+        { Protected declarations }
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        published
+        property DataGrouping : TlreDataGrouping read FDataGrouping write FDataGrouping
+        property DataGroupingChunks : integer read FDataGroupingChunks write FDataGroupingChunks
+        property OpenAfterExport : boolean read FOpenAfterExport write FOpenAfterExport
+        property DeleteEmptyRow : boolean read FDeleteEmptyRow write FDeleteEmptyRow
+        property MergeCell : boolean read FMergeCell write FMergeCell
+        property ShowSetupForm : boolean read FShowSetupForm write FShowSetupForm
+        property ExportURL : boolean read FExportURL write FExportURL default false
+        property ExportPrintRange : boolean read FExportPrintRange write FExportPrintRange default false
+        property BandTypes : TfrBandTypes read FBandTypes write FBandTypes
+        property ExportImages : boolean read FExportImages write FExportImages
 
-procedure Register;
+procedure Register
 
 var
-  lrSpreadSheetExportComponent:TlrSpreadSheetExport = nil;
+    lrSpreadSheetExportComponent : TlrSpreadSheetExport = nil
 
 implementation
-uses le_e_spreadsheet, le_e_spreadsheet_consts;
+uses le_e_spreadsheet , le_e_spreadsheet_consts
 
 {$R lrspreadsheetexp.res}
 
-procedure Register;
-begin
-  RegisterComponents('LazReport',[TlrSpreadSheetExport]);
-end;
+procedure Register:
+    RegisterComponents ( 'LazReport' , [ TlrSpreadSheetExport ] )
 
 { TlrSpreadSheetExport }
 
-constructor TlrSpreadSheetExport.Create(AOwner: TComponent);
-begin
-  if Assigned(lrSpreadSheetExportComponent) then
-    raise Exception.Create(sOnlyOneComponent);
-  inherited Create(AOwner);
-  lrSpreadSheetExportComponent:=Self;
+constructor TlrSpreadSheetExport . Create ( AOwner : TComponent ):
+    if Assigned ( lrSpreadSheetExportComponent ) then:
+        raise Exception . Create ( sOnlyOneComponent )
+    inherited Create ( AOwner )
+    lrSpreadSheetExportComponent := Self
 
-  FDataGrouping:=ldgLikeReport;
-  FDataGroupingChunks:=50;
-  FOpenAfterExport:=true;
-  FMergeCell:=true;
-  FDeleteEmptyRow:=false;
-  FExportURL:=false;
-  FExportPrintRange:=false;
-  FShowSetupForm:=true;
-  FBandTypes:=[btReportTitle..btNone];
-end;
+    FDataGrouping := ldgLikeReport
+    FDataGroupingChunks := 50
+    FOpenAfterExport := true
+    FMergeCell := true
+    FDeleteEmptyRow := false
+    FExportURL := false
+    FExportPrintRange := false
+    FShowSetupForm := true
+    FBandTypes := [ btReportTitle .. btNone ]
 
-destructor TlrSpreadSheetExport.Destroy;
-begin
-  lrSpreadSheetExportComponent:=nil;
-  inherited Destroy;
-end;
+destructor TlrSpreadSheetExport . Destroy:
+    lrSpreadSheetExportComponent := nil
+    inherited Destroy
 
 finalization
-  lrSpreadSheetExportComponent:=nil;
+lrSpreadSheetExportComponent := nil
 end.

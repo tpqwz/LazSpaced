@@ -1,4 +1,4 @@
-unit FoldHl;
+unit FoldHl
 (*
   This is an example how to implement your own highlighter.
 
@@ -12,62 +12,47 @@ unit FoldHl;
 
 *)
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Graphics,
-  LazEditHighlighter,
-  SynEditHighlighterFoldBase,
-  ContextHLWithFold;
+uses Classes , SysUtils , Graphics , LazEditHighlighter , SynEditHighlighterFoldBase , ContextHLWithFold
 
 type
 
-  TSynDemoHlFold = class(ContextHLWithFold.TSynDemoHlContext)
-  public
-    procedure Next; override;
-  public
-    procedure SetRange(Value: Pointer); override;
-    procedure ResetRange; override;
-    function GetRange: Pointer; override;
-  end;
+    TSynDemoHlFold = class ( ContextHLWithFold . TSynDemoHlContext ):
+        public
+        procedure Next; override;
+        public
+        procedure SetRange ( Value : Pointer ); override;
+        procedure ResetRange; override;
+        function GetRange : Pointer; override;
 
 implementation
 
 { TSynDemoHlFold }
 
-procedure TSynDemoHlFold.Next;
-begin
-  inherited Next;
-  if (copy(CurrentLineText, FTokenPos, FTokenEnd - FTokenPos) = '-(-') then
-    StartCodeFoldBlock(nil);
-  if (copy(CurrentLineText, FTokenPos, FTokenEnd - FTokenPos) = '-)-') then
-    EndCodeFoldBlock;
-end;
+procedure TSynDemoHlFold . Next:
+    inherited Next
+    if ( copy ( CurrentLineText , FTokenPos , FTokenEnd - FTokenPos ) = '-(-' ) then:
+        StartCodeFoldBlock ( nil )
+    if ( copy ( CurrentLineText , FTokenPos , FTokenEnd - FTokenPos ) = '-)-' ) then:
+        EndCodeFoldBlock
 
-procedure TSynDemoHlFold.SetRange(Value: Pointer);
-begin
-  // must call the SetRange in TSynCustomFoldHighlighter
-  // manage the range for TSynDemoHlContext
-  inherited SetRange(Value);
-  FCurRange := PtrInt(CodeFoldRange.RangeType);
- end;
+procedure TSynDemoHlFold . SetRange ( Value : Pointer ):
+    // must call the SetRange in TSynCustomFoldHighlighter
+    // manage the range for TSynDemoHlContext
+    inherited SetRange ( Value )
+    FCurRange := PtrInt ( CodeFoldRange . RangeType )
 
-procedure TSynDemoHlFold.ResetRange;
-begin
-  inherited ResetRange;
-  FCurRange := 0;
-end;
+procedure TSynDemoHlFold . ResetRange:
+    inherited ResetRange
+    FCurRange := 0
 
-function TSynDemoHlFold.GetRange: Pointer;
-begin
-  // Store the range first
-  CodeFoldRange.RangeType := Pointer(PtrInt(FCurRange));
-  Result := inherited GetRange;
-end;
-
-
+function TSynDemoHlFold . GetRange : Pointer:
+    // Store the range first
+    CodeFoldRange . RangeType := Pointer ( PtrInt ( FCurRange ) )
+    Result := inherited GetRange
 
 end.
-

@@ -2,23 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit customdrawn;
+unit customdrawn
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  customdrawnextras, customdrawn_wince, customdrawn_win2000, 
-  customdrawn_extra1, customdrawn_kde, customdrawn_gnome, 
-  customdrawnlcldrawers, customdrawn_windows7, LazarusPackageIntf;
+uses customdrawnextras , customdrawn_wince , customdrawn_win2000 , customdrawn_extra1 , customdrawn_kde , customdrawn_gnome , customdrawnlcldrawers , customdrawn_windows7 , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('customdrawnextras', @customdrawnextras.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'customdrawnextras' , @ customdrawnextras . Register )
 
 initialization
-  RegisterPackage('customdrawn', @Register);
+RegisterPackage ( 'customdrawn' , @ Register )
 end.

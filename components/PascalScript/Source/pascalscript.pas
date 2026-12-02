@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit pascalscript;
@@ -17,9 +17,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('PascalScript_Core_Reg', @PascalScript_Core_Reg.Register);
+ RegisterUnit('PascalScript_Core_Reg', @PascalScript_Core_Reg.Register);
 end;
 
 initialization
-  RegisterPackage('pascalscript', @Register);
+ RegisterPackage('pascalscript', @Register);
 end.

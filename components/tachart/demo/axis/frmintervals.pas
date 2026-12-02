@@ -1,24 +1,21 @@
-unit frmIntervals;
+unit frmIntervals
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, TAGraph;
+uses Classes , SysUtils , Forms , Controls , TAGraph
 
 type
-  TIntervalsFrame = class(TFrame)
-    ChartIntervals: TChart;
-  private
+    TIntervalsFrame = class ( TFrame ):
+        ChartIntervals : TChart
+        private
 
-  public
-
-  end;
+        public
 
 implementation
 
 {$R *.lfm}
 
 end.
-

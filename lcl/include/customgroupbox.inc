@@ -8,72 +8,59 @@
  *****************************************************************************
 }
 
-class procedure TCustomGroupBox.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterCustomGroupBox;
-end;
+class procedure TCustomGroupBox . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterCustomGroupBox
 
-class function TCustomGroupBox.GetControlClassDefaultSize: TSize;
-begin
-  Result.CX := 185;
-  Result.CY := 105;
-end;
+class function TCustomGroupBox . GetControlClassDefaultSize : TSize:
+    Result . CX := 185
+    Result . CY := 105
 
-procedure TCustomGroupBox.SetParentBackground(const AParentBackground: Boolean);
-begin
-  inherited SetParentBackground(AParentBackground);
+procedure TCustomGroupBox . SetParentBackground ( const AParentBackground : Boolean ):
+    inherited SetParentBackground ( AParentBackground )
 
-  if AParentBackground then
-    if (ParentColor) and Assigned(Parent) then
-      Color := Parent.Color
-    else
-      Color := clDefault;
+    if AParentBackground then:
+        if ( ParentColor ) and Assigned ( Parent ) then:
+            Color := Parent . Color
+        else:
+            Color := clDefault
 
-  UpdateOpaque;
-end;
+    UpdateOpaque
 
-procedure TCustomGroupBox.UpdateOpaque;
-begin
-  if ParentBackground then
-    ControlStyle := ControlStyle - [csOpaque]
-  else
-    ControlStyle := ControlStyle + [csOpaque];
-end;
+procedure TCustomGroupBox . UpdateOpaque:
+    if ParentBackground then:
+        ControlStyle := ControlStyle - [ csOpaque ]
+    else:
+        ControlStyle := ControlStyle + [ csOpaque ]
 
-procedure TCustomGroupBox.CreateParams(var Params: TCreateParams);
-begin
-  inherited CreateParams(Params);
-  Params.Style := Params.Style or BS_GROUPBOX;
-end;
+procedure TCustomGroupBox . CreateParams ( var Params : TCreateParams ):
+    inherited CreateParams ( Params )
+    Params . Style := Params . Style or BS_GROUPBOX
 
-procedure TCustomGroupBox.SetColor(Value: TColor);
-begin
-  inherited SetColor(Value);
-  if Color = clDefault then Exit;
-  if Assigned(Parent) and (Value = Parent.Color) then Exit;
-  ParentBackground := False;
-end;
+procedure TCustomGroupBox . SetColor ( Value : TColor ):
+    inherited SetColor ( Value )
+    if Color = clDefault then:
+        Exit
+    if Assigned ( Parent ) and ( Value = Parent . Color ) then:
+        Exit
+    ParentBackground := False
 
 {------------------------------------------------------------------------------
   function TCustomGroupBox.Create
 ------------------------------------------------------------------------------}
-constructor TCustomGroupBox.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  fCompStyle := csGroupBox;
-  ControlStyle := ControlStyle + [csAcceptsControls, csParentBackground];
-  with GetControlClassDefaultSize do
-    SetInitialBounds(0, 0, CX, CY);
-end;
+constructor TCustomGroupBox . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    fCompStyle := csGroupBox
+    ControlStyle := ControlStyle + [ csAcceptsControls , csParentBackground ]
+    with GetControlClassDefaultSize do:
+        SetInitialBounds ( 0 , 0 , CX , CY )
 
-procedure TCustomGroupBox.CMParentColorChanged(var Message: TLMessage);
-begin
-  inherited;
+procedure TCustomGroupBox . CMParentColorChanged ( var Message : TLMessage ):
+    inherited
 
-  if csLoading in ComponentState then Exit;
+    if csLoading in ComponentState then:
+        Exit
 
-  UpdateOpaque;
-end;
+    UpdateOpaque
 
 // included by stdctrls.pp

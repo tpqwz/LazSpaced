@@ -7,164 +7,126 @@
   for details about the license.
  *****************************************************************************
 }
-constructor TBevel.Create(AOwner:TComponent);
-begin
-  inherited Create(AOwner);
-  ControlStyle := ControlStyle - [csSetCaption,csOpaque];
-  FStyle := bsLowered;
-  FShape := bsBox;
+constructor TBevel . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    ControlStyle := ControlStyle - [ csSetCaption , csOpaque ]
+    FStyle := bsLowered
+    FShape := bsBox
 
-  with GetControlClassDefaultSize do
-    SetInitialBounds(0, 0, CX, CY);
-end;
+    with GetControlClassDefaultSize do:
+        SetInitialBounds ( 0 , 0 , CX , CY )
 
-destructor TBevel.Destroy;
-begin
-  inherited Destroy;
-end;
+destructor TBevel . Destroy:
+    inherited Destroy
 
-procedure TBevel.Assign(Source: TPersistent);
-begin
-  if Source is TBevel then
-  begin
-    FShape := TBevel(Source).Shape;
-    FStyle := TBevel(Source).Style;
-  end else
-    inherited;
-end;
+procedure TBevel . Assign ( Source : TPersistent ):
+    if Source is TBevel then:
+        FShape := TBevel ( Source ) . Shape
+        FStyle := TBevel ( Source ) . Style
+    else:
+        inherited
 
-procedure TBevel.SetStyle(AStyle: TBevelStyle);
-begin
-  if FStyle <> AStyle Then
-  begin
-    FStyle := AStyle;
-    Invalidate;
-  end;
-end;
+procedure TBevel . SetStyle ( AStyle : TBevelStyle ):
+    if FStyle <> AStyle Then:
+        FStyle := AStyle
+        Invalidate
 
-procedure TBevel.SetShape(AShape:TBevelShape);
-begin
-  if FShape <> AShape then
-  begin
-    FShape := AShape;
-    Invalidate;
-  end;
-end;
+procedure TBevel . SetShape ( AShape : TBevelShape ):
+    if FShape <> AShape then:
+        FShape := AShape
+        Invalidate
 
-class procedure TBevel.WSRegisterClass;
-begin
-  RegisterPropertyToSkip(Self, 'ParentCustomHint', 'VCL compatibility property', '');
-  inherited WSRegisterClass;
-  RegisterBevel;
-end;
+class procedure TBevel . WSRegisterClass:
+    RegisterPropertyToSkip ( Self , 'ParentCustomHint' , 'VCL compatibility property' , '' )
+    inherited WSRegisterClass
+    RegisterBevel
 
-class function TBevel.GetControlClassDefaultSize: TSize;
-begin
-  Result.CX := 50;
-  Result.CY := 50;
-end;
+class function TBevel . GetControlClassDefaultSize : TSize:
+    Result . CX := 50
+    Result . CY := 50
 
-procedure TBevel.Paint;
-var
-  Colora, Colorb: TColor;
-  ALeft, ATop: integer;
-  AWidth: LongInt;
-  AHeight: LongInt;
-begin
-  case Style of
-    bsRaised:
-      begin
-        Colora := cl3DHilight;
-        Colorb := cl3DShadow;
-      end;
-    bsLowered:
-      begin
-        Colora := cl3DShadow;
-        Colorb := cl3DHilight;
-      end;
-  end;
-  Canvas.Pen.Width:=1;
-  
-  ALeft := 0;
-  ATop := 0;
-  AWidth := Width;
-  AHeight := Height;
-  
-  case Shape of
-    bsBox:
-      with Canvas do
-      begin
-        Pen.Color:=Colora;
-        MoveTo(ALeft, ATop + AHeight - 1);
-        LineTo(ALeft, ATop);
-        LineTo(ALeft + AWidth - 1, ATop);
-        Pen.Color:=Colorb;
-        LineTo(ALeft + AWidth - 1, ATop + AHeight - 1);
-        LineTo(ALeft , ATop + AHeight - 1);
-      end;
-    bsFrame:
-      with Canvas do
-      begin
-        Pen.Color:=Colora;
-        MoveTo(ALeft, ATop + AHeight - 1);
-        LineTo(ALeft, ATop);
-        LineTo(ALeft + AWidth - 1, ATop);
-        MoveTo(ALeft + AWidth - 2, ATop + 1);
-        LineTo(ALeft + AWidth - 2, ATop + AHeight - 2);
-        LineTo(ALeft + 1, ATop + AHeight - 2);
-        Pen.Color:=Colorb;
-        MoveTo(ALeft + 1, ATop + AHeight - 2);
-        LineTo(ALeft + 1, ATop + 1);
-        LineTo(ALeft + AWidth - 2, ATop + 1);
-        MoveTo(ALeft + AWidth - 1, ATop);
-        LineTo(ALeft + AWidth - 1, ATop + AHeight - 1);
-        LineTo(ALeft, ATop + AHeight - 1);
-      end;
-    bsTopLine:
-      with Canvas do
-      begin
-        Pen.Color:=Colora;
-        MoveTo(ALeft, ATop);
-        LineTo(ALeft + AWidth - 1, ATop);
-        Pen.Color:=Colorb;
-        MoveTo(ALeft, ATop + 1);
-        LineTo(ALeft + AWidth - 1, ATop + 1);
-      end;
-    bsBottomLine:
-      with Canvas do
-      begin
-        Pen.Color:=Colorb;
-        MoveTo(ALeft, ATop + AHeight - 1);
-        LineTo(ALeft + AWidth - 1, ATop + AHeight - 1);
-        Pen.Color:=Colora;
-        MoveTo(ALeft, ATop + AHeight - 2);
-        LineTo(ALeft + AWidth - 1, ATop + AHeight - 2);
-      end;
-    bsLeftLine:
-      with Canvas do
-      begin
-        Pen.Color:=Colora;
-        MoveTo(ALeft, ATop);
-        LineTo(ALeft, ATop + AHeight - 1);
-        Pen.Color:=Colorb;
-        MoveTo(ALeft + 1, ATop);
-        LineTo(ALeft + 1, ATop + AHeight - 1);
-      end;
-    bsRightLine:
-      with Canvas do
-      begin
-        Pen.Color:=Colorb;
-        MoveTo(ALeft + AWidth - 1, ATop);
-        LineTo(ALeft + AWidth - 1, ATop + AHeight - 1);
-        Pen.Color:=Colora;
-        MoveTo(ALeft + AWidth - 2, ATop);
-        LineTo(ALeft + AWidth - 2, ATop + AHeight);
-      end;
-    bsSpacer: ;//nothing
-  end;
-  
-  inherited Paint;
-end;
+procedure TBevel . Paint:
+    var
+        Colora , Colorb : TColor
+        ALeft , ATop : integer
+        AWidth : LongInt
+        AHeight : LongInt
+    case Style of:
+        bsRaised:
+            Colora := cl3DHilight
+            Colorb := cl3DShadow
+        bsLowered:
+            Colora := cl3DShadow
+            Colorb := cl3DHilight
+    Canvas . Pen . Width := 1
+
+    ALeft := 0
+    ATop := 0
+    AWidth := Width
+    AHeight := Height
+
+    case Shape of:
+        bsBox:
+            with Canvas do:
+                Pen . Color := Colora
+                MoveTo ( ALeft , ATop + AHeight - 1 )
+                LineTo ( ALeft , ATop )
+                LineTo ( ALeft + AWidth - 1 , ATop )
+                Pen . Color := Colorb
+                LineTo ( ALeft + AWidth - 1 , ATop + AHeight - 1 )
+                LineTo ( ALeft , ATop + AHeight - 1 )
+        bsFrame:
+            with Canvas do:
+                Pen . Color := Colora
+                MoveTo ( ALeft , ATop + AHeight - 1 )
+                LineTo ( ALeft , ATop )
+                LineTo ( ALeft + AWidth - 1 , ATop )
+                MoveTo ( ALeft + AWidth - 2 , ATop + 1 )
+                LineTo ( ALeft + AWidth - 2 , ATop + AHeight - 2 )
+                LineTo ( ALeft + 1 , ATop + AHeight - 2 )
+                Pen . Color := Colorb
+                MoveTo ( ALeft + 1 , ATop + AHeight - 2 )
+                LineTo ( ALeft + 1 , ATop + 1 )
+                LineTo ( ALeft + AWidth - 2 , ATop + 1 )
+                MoveTo ( ALeft + AWidth - 1 , ATop )
+                LineTo ( ALeft + AWidth - 1 , ATop + AHeight - 1 )
+                LineTo ( ALeft , ATop + AHeight - 1 )
+        bsTopLine:
+            with Canvas do:
+                Pen . Color := Colora
+                MoveTo ( ALeft , ATop )
+                LineTo ( ALeft + AWidth - 1 , ATop )
+                Pen . Color := Colorb
+                MoveTo ( ALeft , ATop + 1 )
+                LineTo ( ALeft + AWidth - 1 , ATop + 1 )
+        bsBottomLine:
+            with Canvas do:
+                Pen . Color := Colorb
+                MoveTo ( ALeft , ATop + AHeight - 1 )
+                LineTo ( ALeft + AWidth - 1 , ATop + AHeight - 1 )
+                Pen . Color := Colora
+                MoveTo ( ALeft , ATop + AHeight - 2 )
+                LineTo ( ALeft + AWidth - 1 , ATop + AHeight - 2 )
+        bsLeftLine:
+            with Canvas do:
+                Pen . Color := Colora
+                MoveTo ( ALeft , ATop )
+                LineTo ( ALeft , ATop + AHeight - 1 )
+                Pen . Color := Colorb
+                MoveTo ( ALeft + 1 , ATop )
+                LineTo ( ALeft + 1 , ATop + AHeight - 1 )
+        bsRightLine:
+            with Canvas do:
+                Pen . Color := Colorb
+                MoveTo ( ALeft + AWidth - 1 , ATop )
+                LineTo ( ALeft + AWidth - 1 , ATop + AHeight - 1 )
+                Pen . Color := Colora
+                MoveTo ( ALeft + AWidth - 2 , ATop )
+                LineTo ( ALeft + AWidth - 2 , ATop + AHeight )
+        bsSpacer:;
+        //nothing
+
+    inherited Paint
 
 // included by extctrls.pp
 
@@ -256,4 +218,3 @@ Begin
   End;
 End;
 }
-

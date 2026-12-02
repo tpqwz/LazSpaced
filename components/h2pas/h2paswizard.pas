@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit H2PasWizard;
+unit H2PasWizard
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  H2PasConvert, H2PasDlg, H2PasStrConsts, IDETextConvListEdit, 
-  IDETextConvListAdd, LazarusPackageIntf;
+uses H2PasConvert , H2PasDlg , H2PasStrConsts , IDETextConvListEdit , IDETextConvListAdd , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('H2PasDlg', @H2PasDlg.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'H2PasDlg' , @ H2PasDlg . Register )
 
 initialization
-  RegisterPackage('H2PasWizard', @Register);
+RegisterPackage ( 'H2PasWizard' , @ Register )
 end.

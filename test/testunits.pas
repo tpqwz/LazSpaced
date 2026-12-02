@@ -20,26 +20,18 @@
   to the Free Software Foundation, Inc., 51 Franklin Street - Fifth Floor,
   Boston, MA 02110-1335, USA.
 }
-unit TestUnits;
+unit TestUnits
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  TestLpi, BugTestCase,
-  bug8432, TestFileUtil,
-  // lazutils
-  TestLazUtils, TestLazFileUtils, TestLazUTF8, TestLazUTF16, TestLConvEncoding, TestAvgLvlTree,
-  // lcltests
-  TestPen, TestPreferredSize, TestTextStrings, TestListView, TestGraphUtil
-  {$IFNDEF NoSemiAutomatedTests}
-  // semi-automatic tests
-  , testpagecontrol, idesemiautotests, lclsemiautotests
-  {$endif}
-  ;
+// lazutils
+// lcltests
+// semi-automatic tests
+uses TestLpi , BugTestCase , bug8432 , TestFileUtil , TestLazUtils , TestLazFileUtils , TestLazUTF8 , TestLazUTF16 , TestLConvEncoding , TestAvgLvlTree , TestPen , TestPreferredSize , TestTextStrings , TestListView , TestGraphUtil {$IFNDEF NoSemiAutomatedTests} , testpagecontrol , idesemiautotests , lclsemiautotests {$endif}
 
 implementation
 
 end.
-

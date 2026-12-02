@@ -1,38 +1,32 @@
-program tclass_search_order.pas;
-{$Mode objfpc}
+program tclass_search_order . pas:
+    {$Mode objfpc}
 
-(*
+    (*
   - Find own class name, before identifier in base class
 
 *)
 
-type
+    type
 
-  TBar = class
-  public type
-    TFoo = word;
-  end;
+        TBar = class:
+            public
+            type
+                TFoo = word
 
-  TFoo = class(TBar)
-  public type
-    TMe  = TFoo{declaration:TFoo};
-    TOrd = TBar.TFoo{declaration:TBar.TFoo};
-  public
-    FMe: TMe;
-    FVal: TOrd;
-    procedure n;
-  end;
+        TFoo = class ( TBar ):
+            public
+            type
+                {declaration:TFoo}
+                TMe = TFoo
+                {declaration:TBar.TFoo}
+                TOrd = TBar . TFoo
+            public
+            FMe : TMe
+            FVal : TOrd
+            procedure n
 
-{ TFoo }
+        { TFoo }
 
-procedure TFoo.n;
-begin
-  FMe := nil;
-  FVal := 1;
-end;
-
-
-begin
-
-end.
-
+    procedure TFoo . n:
+        FMe := nil
+        FVal := 1

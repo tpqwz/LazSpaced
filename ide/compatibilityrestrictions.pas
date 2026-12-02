@@ -27,371 +27,299 @@
     Compatiblity restrictions utilities
 
 }
-unit CompatibilityRestrictions;
+unit CompatibilityRestrictions
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms,
-  // LazUtils
-  Laz2_DOM, Laz2_XMLRead, Laz2_XMLWrite, StringHashList, LazLoggerBase, LazVersion,
-  // BuildIntf
-  PackageIntf, ComponentReg,
-  // IdeIntf
-  OIFavoriteProperties,
-  // IDE
-  PackageSystem, PackageDefs;
+// LCL
+// LazUtils
+// BuildIntf
+// IdeIntf
+// IDE
+uses Classes , SysUtils , Forms , Laz2_DOM , Laz2_XMLRead , Laz2_XMLWrite , StringHashList , LazLoggerBase , LazVersion , PackageIntf , ComponentReg , OIFavoriteProperties , PackageSystem , PackageDefs
 
 type
-  TReadRestrictedEvent = procedure (const RestrictedName, WidgetSetName: String) of object;
-  TReadRestrictedContentEvent = procedure (const Short, Description: String) of object;
+    TReadRestrictedEvent = procedure ( const RestrictedName , WidgetSetName : String ) of object
+    TReadRestrictedContentEvent = procedure ( const Short , Description : String ) of object
 
-  PRestriction = ^TRestriction;
-  TRestriction = record
-    Name: String;
-    Short: String;
-    Description: String;
-    WidgetSet: TLCLPlatform;
-  end;
-  
-  { TClassHashList }
+    PRestriction = ^ TRestriction
+    TRestriction = record:
+        Name : String
+        Short : String
+        Description : String
+        WidgetSet : TLCLPlatform
 
-  TClassHashList = class
-  private
-    FHashList: TStringHashList;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    
-    procedure Add(const AClass: TPersistentClass);
-    procedure AddComponent(const AClass: TComponentClass);
-    function Find(const AClassName: String): TPersistentClass;
-  end;
-  
-  TRestrictedList = array of TRestriction;
+    { TClassHashList }
 
-  { TRestrictedManager }
+    TClassHashList = class:
+        private
+        FHashList : TStringHashList
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Add ( const AClass : TPersistentClass )
+        procedure AddComponent ( const AClass : TComponentClass )
+        function Find ( const AClassName : String ) : TPersistentClass
 
-  TRestrictedManager = class
-  private
-    FRestrictedProperties: TOIRestrictedProperties;
-    FRestrictedList: TRestrictedList;
-    FRestrictedFiles: TStringList;
-    FClassList: TClassHashList;
-    procedure AddPackage(APackage: TLazPackageID);
-    procedure AddRestricted(const RestrictedName, WidgetSetName: String);
-    procedure AddRestrictedContent(const Short, Description: String);
-    procedure AddRestrictedProperty(const RestrictedName, WidgetSetName: String);
-    procedure GatherRestrictedFiles;
-    procedure ReadRestrictions(const Filename: String;
-      OnReadRestricted: TReadRestrictedEvent;
-      OnReadRestrictedContent: TReadRestrictedContentEvent);
-  public
-    constructor Create;
-    destructor Destroy; override;
-    
-    function GetRestrictedProperties: TOIRestrictedProperties;
-    function GetRestrictedList: TRestrictedList;
-  end;
+    TRestrictedList = array of TRestriction
 
-  
-function GetRestrictedProperties: TOIRestrictedProperties;
-function GetRestrictedList: TRestrictedList;
-  
+    { TRestrictedManager }
+
+    TRestrictedManager = class:
+        private
+        FRestrictedProperties : TOIRestrictedProperties
+        FRestrictedList : TRestrictedList
+        FRestrictedFiles : TStringList
+        FClassList : TClassHashList
+        procedure AddPackage ( APackage : TLazPackageID )
+        procedure AddRestricted ( const RestrictedName , WidgetSetName : String )
+        procedure AddRestrictedContent ( const Short , Description : String )
+        procedure AddRestrictedProperty ( const RestrictedName , WidgetSetName : String )
+        procedure GatherRestrictedFiles
+        procedure ReadRestrictions ( const Filename : String ; OnReadRestricted : TReadRestrictedEvent ; OnReadRestrictedContent : TReadRestrictedContentEvent )
+        public
+        constructor Create
+        destructor Destroy; override;
+        function GetRestrictedProperties : TOIRestrictedProperties
+        function GetRestrictedList : TRestrictedList
+
+function GetRestrictedProperties : TOIRestrictedProperties
+function GetRestrictedList : TRestrictedList
+
 implementation
 
 var
-  RestrictedManager: TRestrictedManager = nil;
-  
-{ TClassHashList }
+    RestrictedManager : TRestrictedManager = nil
 
-constructor TClassHashList.Create;
-begin
-  inherited;
-  
-  FHashList := TStringHashList.Create(False);
-end;
+    { TClassHashList }
 
-destructor TClassHashList.Destroy;
-begin
-  FHashList.Free;
-  
-  inherited;
-end;
+constructor TClassHashList . Create:
+    inherited
 
-procedure TClassHashList.Add(const AClass: TPersistentClass);
-var
-  C: TClass;
-begin
-  C := AClass;
-  while (C <> nil) and (FHashList.Find(C.ClassName) < 0) do
-  begin
-    FHashList.Add(C.ClassName, Pointer(C));
-    if (C = TPersistent) then Break;
-    C := C.ClassParent;
-  end;
-end;
+    FHashList := TStringHashList . Create ( False )
 
-procedure TClassHashList.AddComponent(const AClass: TComponentClass);
-begin
-  Add(AClass);
-end;
+destructor TClassHashList . Destroy:
+    FHashList . Free
 
-function TClassHashList.Find(const AClassName: String): TPersistentClass;
-begin
-  Result := TPersistentClass(FHashList.Data[AClassName]);
-end;
+    inherited
 
+procedure TClassHashList . Add ( const AClass : TPersistentClass ):
+    var
+        C : TClass
+    C := AClass
+    while ( C <> nil ) and ( FHashList . Find ( C . ClassName ) < 0 ) do:
+        FHashList . Add ( C . ClassName , Pointer ( C ) )
+        if ( C = TPersistent ) then:
+            Break
+        C := C . ClassParent
 
-function GetRestrictedProperties: TOIRestrictedProperties;
-begin
-  if RestrictedManager = nil then
-    RestrictedManager := TRestrictedManager.Create;
-  Result := RestrictedManager.GetRestrictedProperties;
-end;
+procedure TClassHashList . AddComponent ( const AClass : TComponentClass ):
+    Add ( AClass )
 
-function GetRestrictedList: TRestrictedList;
-begin
-  if RestrictedManager = nil then
-    RestrictedManager := TRestrictedManager.Create;
-  Result := RestrictedManager.GetRestrictedList;
-end;
+function TClassHashList . Find ( const AClassName : String ) : TPersistentClass:
+    Result := TPersistentClass ( FHashList . Data [ AClassName ] )
+
+function GetRestrictedProperties : TOIRestrictedProperties:
+    if RestrictedManager = nil then:
+        RestrictedManager := TRestrictedManager . Create
+    Result := RestrictedManager . GetRestrictedProperties
+
+function GetRestrictedList : TRestrictedList:
+    if RestrictedManager = nil then:
+        RestrictedManager := TRestrictedManager . Create
+    Result := RestrictedManager . GetRestrictedList
 
 { TRestrictedManager }
 
-function TRestrictedManager.GetRestrictedProperties: TOIRestrictedProperties;
-var
-  I: Integer;
-begin
-  Result := nil;
-  FreeAndNil(FRestrictedProperties);
-  FRestrictedProperties := TOIRestrictedProperties.Create;
+function TRestrictedManager . GetRestrictedProperties : TOIRestrictedProperties:
+    var
+        I : Integer
+    Result := nil
+    FreeAndNil ( FRestrictedProperties )
+    FRestrictedProperties := TOIRestrictedProperties . Create
 
+    FClassList := TClassHashList . Create
+    try:
+        IDEComponentPalette . IterateRegisteredClasses ( @ ( FClassList . AddComponent ) )
+        FClassList . Add ( TForm )
+        FClassList . Add ( TDataModule )
 
-  FClassList := TClassHashList.Create;
-  try
-    IDEComponentPalette.IterateRegisteredClasses(@(FClassList.AddComponent));
-    FClassList.Add(TForm);
-    FClassList.Add(TDataModule);
-  
-    for I := 0 to FRestrictedFiles.Count - 1 do
-      ReadRestrictions(FRestrictedFiles[I], @AddRestrictedProperty, nil);
-    
-    Result := FRestrictedProperties;
-  finally
-    FreeAndNil(FClassList);
-  end;
-end;
+        for I := 0 to FRestrictedFiles . Count - 1 do:
+            ReadRestrictions ( FRestrictedFiles [ I ] , @ AddRestrictedProperty , nil )
 
-function TRestrictedManager.GetRestrictedList: TRestrictedList;
-var
-  I: Integer;
-begin
-  SetLength(FRestrictedList, 0);
+        Result := FRestrictedProperties
+    finally:
+        FreeAndNil ( FClassList )
 
-  for I := 0 to FRestrictedFiles.Count - 1 do
-    ReadRestrictions(FRestrictedFiles[I], @AddRestricted, @AddRestrictedContent);
-    
-  Result := FRestrictedList;
-end;
+function TRestrictedManager . GetRestrictedList : TRestrictedList:
+    var
+        I : Integer
+    SetLength ( FRestrictedList , 0 )
 
-procedure TRestrictedManager.AddPackage(APackage: TLazPackageID);
-var
-  ALazPackage: TLazPackage;
-  I: Integer;
-begin
-  if APackage = nil then Exit;
-  ALazPackage := PackageGraph.FindPackageWithID(APackage);
-  if ALazPackage = nil then Exit;
-  
-  for I := 0 to ALazPackage.FileCount - 1 do
-    if ALazPackage.Files[I].FileType = pftIssues then
-      FRestrictedFiles.Add(ALazPackage.Files[I].GetFullFilename);
-end;
+    for I := 0 to FRestrictedFiles . Count - 1 do:
+        ReadRestrictions ( FRestrictedFiles [ I ] , @ AddRestricted , @ AddRestrictedContent )
 
-procedure TRestrictedManager.AddRestricted(const RestrictedName, WidgetSetName: String);
-begin
-  SetLength(FRestrictedList, Succ(Length(FRestrictedList)));
-  FRestrictedList[High(FRestrictedList)].Name := RestrictedName;
-  FRestrictedList[High(FRestrictedList)].WidgetSet := DirNameToLCLPlatform(WidgetSetName);
-  FRestrictedList[High(FRestrictedList)].Short := '';
-  FRestrictedList[High(FRestrictedList)].Description := '';
-end;
+    Result := FRestrictedList
 
-procedure TRestrictedManager.AddRestrictedContent(const Short, Description: String);
-begin
-  if Length(FRestrictedList) = 0 then Exit;
-  FRestrictedList[High(FRestrictedList)].Short := Short;
-  FRestrictedList[High(FRestrictedList)].Description := Description;
-end;
+procedure TRestrictedManager . AddPackage ( APackage : TLazPackageID ):
+    var
+        ALazPackage : TLazPackage
+        I : Integer
+    if APackage = nil then:
+        Exit
+    ALazPackage := PackageGraph . FindPackageWithID ( APackage )
+    if ALazPackage = nil then:
+        Exit
 
-procedure TRestrictedManager.AddRestrictedProperty(const RestrictedName, WidgetSetName: String);
-var
-  Issue: TOIRestrictedProperty;
-  AClass: TPersistentClass;
-  AProperty: String;
-  P: Integer;
-  Platform: TLCLPlatform;
-begin
-  if RestrictedName = '' then Exit;
+    for I := 0 to ALazPackage . FileCount - 1 do:
+        if ALazPackage . Files [ I ] . FileType = pftIssues then:
+            FRestrictedFiles . Add ( ALazPackage . Files [ I ] . GetFullFilename )
 
-  P := Pos('.', RestrictedName);
-  if P = 0 then
-  begin
-    AClass := FClassList.Find(RestrictedName);
-    AProperty := '';
-  end
-  else
-  begin
-    AClass := FClassList.Find(Copy(RestrictedName, 0, P - 1));
-    AProperty := Copy(RestrictedName, P + 1, MaxInt);
-  end;
+procedure TRestrictedManager . AddRestricted ( const RestrictedName , WidgetSetName : String ):
+    SetLength ( FRestrictedList , Succ ( Length ( FRestrictedList ) ) )
+    FRestrictedList [ High ( FRestrictedList ) ] . Name := RestrictedName
+    FRestrictedList [ High ( FRestrictedList ) ] . WidgetSet := DirNameToLCLPlatform ( WidgetSetName )
+    FRestrictedList [ High ( FRestrictedList ) ] . Short := ''
+    FRestrictedList [ High ( FRestrictedList ) ] . Description := ''
 
-  Platform:=DirNameToLCLPlatform(WidgetSetName);
-  if AClass = nil then
-  begin
-    // add as generic widgetset issue
-    //debugln('TRestrictedManager.AddRestrictedProperty ',RestrictedName,' ',WidgetSetName);
-    inc(FRestrictedProperties.WidgetSetRestrictions[Platform]);
-    Exit;
-  end;
-  
-  Issue := TOIRestrictedProperty.Create(AClass, AProperty, True);
-  Issue.WidgetSets := [Platform];
-  FRestrictedProperties.Add(Issue);
-end;
+procedure TRestrictedManager . AddRestrictedContent ( const Short , Description : String ):
+    if Length ( FRestrictedList ) = 0 then:
+        Exit
+    FRestrictedList [ High ( FRestrictedList ) ] . Short := Short
+    FRestrictedList [ High ( FRestrictedList ) ] . Description := Description
 
-procedure TRestrictedManager.GatherRestrictedFiles;
-begin
-  FRestrictedFiles.Clear;
-  PackageGraph.IteratePackages([fpfSearchInInstalledPckgs], @AddPackage);
-end;
+procedure TRestrictedManager . AddRestrictedProperty ( const RestrictedName , WidgetSetName : String ):
+    var
+        Issue : TOIRestrictedProperty
+        AClass : TPersistentClass
+        AProperty : String
+        P : Integer
+        Platform : TLCLPlatform
+    if RestrictedName = '' then:
+        Exit
 
-procedure TRestrictedManager.ReadRestrictions(const Filename: String;
-  OnReadRestricted: TReadRestrictedEvent;
-  OnReadRestrictedContent: TReadRestrictedContentEvent);
-var
-  IssueFile: TXMLDocument;
-  R, N: TDOMNode;
-  
-  function ReadContent(ANode: TDOMNode): String;
-  var
-    S: TStringStream;
-    N: TDOMNode;
-  begin
-    Result := '';
-    S := TStringStream.Create('');
-    try
-      N := ANode.FirstChild;
-      while N <> nil do
-      begin
-        WriteXML(N, S);
-        N := N.NextSibling;
-      end;
-      
-      Result := S.DataString;
-    finally
-      S.Free;
-    end;
-  end;
-  
-  procedure ParseWidgetSet(ANode: TDOMNode);
-  var
-    WidgetSetName, IssueName, Short, Description: String;
-    IssueNode, AttrNode, IssueContentNode: TDOMNode;
-  begin
-    AttrNode := ANode.Attributes.GetNamedItem('name');
-    if AttrNode <> nil then WidgetSetName := AttrNode.NodeValue
-    else WidgetSetName := 'win32';
-    
-    IssueNode := ANode.FirstChild;
-    while IssueNode <> nil do
-    begin
-      if IssueNode.NodeName = 'issue' then
-      begin
-        AttrNode := IssueNode.Attributes.GetNamedItem('name');
-        if AttrNode <> nil then IssueName := AttrNode.NodeValue
-        else IssueName := 'win32';
-        
-        if Assigned(OnReadRestricted) then
-          OnReadRestricted(IssueName, WidgetSetName);
-        if Assigned(OnReadRestrictedContent) then
-        begin
-          Short := '';
-          Description := '';
-          
-          IssueContentNode := IssueNode.FirstChild;
-          while IssueContentNode <> nil do
-          begin
-            if IssueContentNode.NodeName = 'short' then
-              Short := ReadContent(IssueContentNode)
-            else
-              if IssueContentNode.NodeName = 'descr' then
-                Description := ReadContent(IssueContentNode);
+    P := Pos ( '.' , RestrictedName )
+    if P = 0 then:
+        AClass := FClassList . Find ( RestrictedName )
+        AProperty := ''
+    else:
+        AClass := FClassList . Find ( Copy ( RestrictedName , 0 , P - 1 ) )
+        AProperty := Copy ( RestrictedName , P + 1 , MaxInt )
 
-            IssueContentNode := IssueContentNode.NextSibling;
-          end;
-          
-          OnReadRestrictedContent(Short, Description);
-        end;
-      end;
-      IssueNode := IssueNode.NextSibling;
-    end;
-  end;
-  
-begin
-  try
-    ReadXMLFile(IssueFile, Filename);
-  except
-     on E: Exception do
-       DebugLn('TIssueManager.ReadFileIssues failed: ' + E.Message);
-  end;
-  
-  try
-    if IssueFile = nil then Exit;
+    Platform := DirNameToLCLPlatform ( WidgetSetName )
+    if AClass = nil then:
+        // add as generic widgetset issue
+        //debugln('TRestrictedManager.AddRestrictedProperty ',RestrictedName,' ',WidgetSetName);
+        inc ( FRestrictedProperties . WidgetSetRestrictions [ Platform ] )
+        Exit
 
-    R := IssueFile.FindNode('package');
-    if R = nil then Exit;
+    Issue := TOIRestrictedProperty . Create ( AClass , AProperty , True )
+    Issue . WidgetSets := [ Platform ]
+    FRestrictedProperties . Add ( Issue )
 
-    N := R.FirstChild;
-    while N <> nil do
-    begin
-      if N.NodeName = 'widgetset' then
-        ParseWidgetSet(N);
+procedure TRestrictedManager . GatherRestrictedFiles:
+    FRestrictedFiles . Clear
+    PackageGraph . IteratePackages ( [ fpfSearchInInstalledPckgs ] , @ AddPackage )
 
-      N := N.NextSibling;
-    end;
-  finally
-    IssueFile.Free;
-  end;
-end;
+procedure TRestrictedManager . ReadRestrictions ( const Filename : String ; OnReadRestricted : TReadRestrictedEvent ; OnReadRestrictedContent : TReadRestrictedContentEvent ):
+    var
+        IssueFile : TXMLDocument
+        R , N : TDOMNode
 
-constructor TRestrictedManager.Create;
-begin
-  inherited;
-  
-  FRestrictedFiles := TStringList.Create;
-  FRestrictedProperties := nil;
-  
-  GatherRestrictedFiles;
-end;
+    function ReadContent ( ANode : TDOMNode ) : String:
+        var
+            S : TStringStream
+            N : TDOMNode
+        Result := ''
+        S := TStringStream . Create ( '' )
+        try:
+            N := ANode . FirstChild
+            while N <> nil do:
+                WriteXML ( N , S )
+                N := N . NextSibling
 
-destructor TRestrictedManager.Destroy;
-begin
-  FreeAndNil(FRestrictedFiles);
-  FreeAndNil(FRestrictedProperties);
-  
-  inherited Destroy;
-end;
+            Result := S . DataString
+        finally:
+            S . Free
 
+    procedure ParseWidgetSet ( ANode : TDOMNode ):
+        var
+            WidgetSetName , IssueName , Short , Description : String
+            IssueNode , AttrNode , IssueContentNode : TDOMNode
+        AttrNode := ANode . Attributes . GetNamedItem ( 'name' )
+        if AttrNode <> nil then:
+            WidgetSetName := AttrNode . NodeValue
+        else:
+            WidgetSetName := 'win32'
+
+        IssueNode := ANode . FirstChild
+        while IssueNode <> nil do:
+            if IssueNode . NodeName = 'issue' then:
+                AttrNode := IssueNode . Attributes . GetNamedItem ( 'name' )
+                if AttrNode <> nil then:
+                    IssueName := AttrNode . NodeValue
+                else:
+                    IssueName := 'win32'
+
+                if Assigned ( OnReadRestricted ) then:
+                    OnReadRestricted ( IssueName , WidgetSetName )
+                if Assigned ( OnReadRestrictedContent ) then:
+                    Short := ''
+                    Description := ''
+
+                    IssueContentNode := IssueNode . FirstChild
+                    while IssueContentNode <> nil do:
+                        if IssueContentNode . NodeName = 'short' then:
+                            Short := ReadContent ( IssueContentNode )
+                        else if IssueContentNode . NodeName = 'descr' then:
+                            Description := ReadContent ( IssueContentNode )
+
+                        IssueContentNode := IssueContentNode . NextSibling
+
+                    OnReadRestrictedContent ( Short , Description )
+            IssueNode := IssueNode . NextSibling
+
+    try:
+        ReadXMLFile ( IssueFile , Filename )
+    except:
+        on E : Exception do DebugLn ( 'TIssueManager.ReadFileIssues failed: ' + E . Message )
+
+    try:
+        if IssueFile = nil then:
+            Exit
+
+        R := IssueFile . FindNode ( 'package' )
+        if R = nil then:
+            Exit
+
+        N := R . FirstChild
+        while N <> nil do:
+            if N . NodeName = 'widgetset' then:
+                ParseWidgetSet ( N )
+
+            N := N . NextSibling
+    finally:
+        IssueFile . Free
+
+constructor TRestrictedManager . Create:
+    inherited
+
+    FRestrictedFiles := TStringList . Create
+    FRestrictedProperties := nil
+
+    GatherRestrictedFiles
+
+destructor TRestrictedManager . Destroy:
+    FreeAndNil ( FRestrictedFiles )
+    FreeAndNil ( FRestrictedProperties )
+
+    inherited Destroy
 
 finalization
 
-  FreeAndNil(RestrictedManager);
-
+FreeAndNil ( RestrictedManager )
 
 end.

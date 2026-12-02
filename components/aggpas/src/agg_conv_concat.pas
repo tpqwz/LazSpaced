@@ -28,114 +28,79 @@
 // 26.02.2006-Milano: Unit port establishment
 //
 { agg_conv_concat.pas }
-unit
- agg_conv_concat ;
+unit agg_conv_concat
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_vertex_source ;
+uses agg_basics , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- conv_concat = object(vertex_source )
-   m_source1 ,
-   m_source2 : vertex_source_ptr;
-   m_status  : int;
+    conv_concat = object ( vertex_source ):
+        m_source1 , m_source2 : vertex_source_ptr
+        m_status : int
 
-   constructor Construct(source1 ,source2 : vertex_source_ptr );
+        constructor Construct ( source1 , source2 : vertex_source_ptr )
 
-   procedure set_source1(source : vertex_source_ptr );
-   procedure set_source2(source : vertex_source_ptr );
+        procedure set_source1 ( source : vertex_source_ptr )
+        procedure set_source2 ( source : vertex_source_ptr )
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+        procedure rewind ( path_id : unsigned ); virtual;
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-  end;
+    { GLOBAL PROCEDURES }
 
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor conv_concat.Construct;
-begin
- m_source1:=source1;
- m_source2:=source2;
- m_status :=2;
-
-end;
+constructor conv_concat . Construct:
+    m_source1 := source1
+    m_source2 := source2
+    m_status := 2
 
 { SET_SOURCE1 }
-procedure conv_concat.set_source1;
-begin
- m_source1:=source;
-
-end;
+procedure conv_concat . set_source1:
+    m_source1 := source
 
 { SET_SOURCE2 }
-procedure conv_concat.set_source2;
-begin
- m_source2:=source;
-
-end;
+procedure conv_concat . set_source2:
+    m_source2 := source
 
 { REWIND }
-procedure conv_concat.rewind;
-begin
- m_source1.rewind(path_id );
- m_source2.rewind(0 );
+procedure conv_concat . rewind:
+    m_source1 . rewind ( path_id )
+    m_source2 . rewind ( 0 )
 
- m_status:=0;
-
-end;
+    m_status := 0
 
 { VERTEX }
-function conv_concat.vertex;
-var
- cmd : unsigned;
+function conv_concat . vertex:
+    var
+        cmd : unsigned
 
-begin
- if m_status = 0 then
-  begin
-   cmd:=m_source1.vertex(x ,y );
+    if m_status = 0 then:
+        cmd := m_source1 . vertex ( x , y )
 
-   if not is_stop(cmd ) then
-    begin
-     result:=cmd;
+        if not is_stop ( cmd ) then:
+            result := cmd
 
-     exit;
+            exit
 
-    end;
+        m_status := 1
 
-   m_status:=1;
+    if m_status = 1 then:
+        cmd := m_source2 . vertex ( x , y )
 
-  end;
+        if not is_stop ( cmd ) then:
+            result := cmd
 
- if m_status = 1 then
-  begin
-   cmd:=m_source2.vertex(x ,y );
+            exit
 
-   if not is_stop(cmd ) then
-    begin
-     result:=cmd;
+        m_status := 2
 
-     exit;
+    result := path_cmd_stop
 
-    end;
-
-   m_status:=2;
-
-  end;
-
- result:=path_cmd_stop;
-
-end;
-
-END.
-
+end.

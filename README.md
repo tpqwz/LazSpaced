@@ -1,68 +1,37 @@
-Welcome to Lazarus
-==================
+# LazSpaced
 
-Lazarus is a Rapid Application Development Tool for Free Pascal.
-It comes with the LCL - Lazarus component library, which contains platform
-independent visual components like buttons, windows, checkbox, treeview and
-many, many more. The LCL is platform independent, so you can write an
-application once and then compile for various platforms without changing code.
+LazSpaced 0.1.0-alpha.1 is Lazarus with the sources, the editor, the examples, and the new-unit templates written in spaced Pascal. The compiler is still Free Pascal. [Offside](https://github.com/tpqwz/offside) turns the spaced text into host Pascal before `ppcx64` runs.
 
-[Free Pascal](https://www.freepascal.org) is a fast Object Pascal compiler,
-that runs on more than 20 platforms (Linux, Windows, BSD, OS/2, DOS, PowerPC,
-and many more).
+![Source editor showing spaced Pascal](docs/screenshots/editor.png)
 
-The LCL currently supports:
-* Linux/FreeBSD (Gtk2, Gtk3, Qt4, Qt5, Qt6)
-* all flavors of Windows (even WinCE)
-* macOS (Cocoa, Carbon, Gtk2, Qt4, Qt5, Qt6)
+A routine body is a colon and an indent. `begin` and `end` come back when the file is emitted. Extensions stay `.pas`, `.pp`, `.inc`, `.lpr`, and `.dpr`. Form files (`.lfm`) and package files (`.lpi`, `.lpk`) are unchanged. Qt C++ bindings stay host C++. One C file, one header, and one Java file that Lazarus ships as samples are spaced too.
 
-The LCL still contains code for Gtk1 (although this target is obsolete).
+This tree starts from Lazarus 5.0 RC1, commit `fd75cedfd95e600a842565503fb6e124a4f77900`. Upstream is [gitlab.com/freepascal.org/lazarus/lazarus](https://gitlab.com/freepascal.org/lazarus/lazarus).
 
-### Compilation
+The IDE is GPL-2.0. The LCL is the modified LGPL. SynEdit is MPL. `COPYING.txt` is the map. The license texts are `COPYING.GPL.txt`, `COPYING.LGPL.txt`, and `COPYING.modifiedLGPL.txt`.
 
-You don't need ```./configure```, just do  
-```make clean bigide``` (```gmake clean bigide``` in BSD).
+## Build
 
-This will create the Lazarus executable with a lot of packages.
-Start it and enjoy.
+You need Free Pascal 3.2.2 (`ppcx64` on `PATH`) and a built Offside binary.
 
-If the above gives an error, you can try to build a minimal IDE with  
-```make clean all``` (```gmake clean all``` in BSD).
+```bash
+git clone https://github.com/tpqwz/offside.git ../offside
+make -C ../offside/c
 
-### Installation and Requirements
-
-See [Lazarus Wiki](https://wiki.freepascal.org/Category:Install) for details.
-
-### Usage
-
-Start the IDE with:
-```shell
-cd your/lazarus/directory
+make bigide
 ./lazarus
 ```
 
-### Documentation
+`make` reads `GNUmakefile`, which points `FPC` at `tools/fpc` before the generated `Makefile`. That driver emits a shadow tree under `~/.cache/offside-lazspaced` and compiles the shadow with `ppcx64`. Set `OFFSIDE_FPC` or `REAL_FPC`, or point `tools/ppcx64` at the compiler, when `ppcx64` is not on `PATH`. Set `OFFSIDE` when the Offside binary is not `tools/offside` and not `../offside/c/build/offside`.
 
-The official site is www.lazarus-ide.org.
-Documents about specific topics can be found at 
-https://wiki.freepascal.org/Lazarus_Documentation.
-Examples on how to use the LCL can be found in the [examples](examples) directory.
-Help, documents and files about Free Pascal are at www.freepascal.org.
+`tools/space-tree` converts a tree once. It leaves a file alone when that file is already spaced.
 
-### Mailing list and Forum
+Layout and the compile driver are described in [SPACED.md](SPACED.md).
 
-There are very active and helpful forum and mailing list for Lazarus, where the
-developers interact, share ideas, discuss problems, and of course answer
-questions.
+## What Lazarus is
 
-You can subscribe to mailing list at
-http://lists.lazarus.freepascal.org/mailman/listinfo/lazarus.
+Lazarus is a rapid application development tool for Free Pascal. The LCL is the Lazarus Component Library: buttons, windows, and the rest of the visual set, written so one program can be compiled for more than one widgetset.
 
-Forum is available at
-https://forum.lazarus.freepascal.org/.
+The LCL widgetsets in this tree include Gtk2 and Gtk3, Qt4, Qt5, and Qt6, the Windows widgetset, and Cocoa. Gtk1 is still in the tree and is obsolete.
 
-### How to help Lazarus
-
-If you find bugs, don't hesitate to use issue tracker,
-or send an email to the list.
-Lazarus source code and issue tracker are located at [GitLab](https://gitlab.com/freepascal.org/lazarus/lazarus).
+Build notes above replace the upstream `make clean bigide` line. Installation notes for Free Pascal itself are on the [Lazarus wiki](https://wiki.freepascal.org/Category:Install). The upstream site is [lazarus-ide.org](https://www.lazarus-ide.org/). The forum is [forum.lazarus.freepascal.org](https://forum.lazarus.freepascal.org/).

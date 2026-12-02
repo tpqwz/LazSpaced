@@ -50,2072 +50,1635 @@
 // 12.12.2005-Milano: Unit port establishment
 //
 { agg_platform_support.pas }
-unit
- agg_platform_support ;
+unit agg_platform_support
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 {$I- }
-uses
- Windows ,Messages ,
- agg_basics ,
- agg_ctrl ,
- agg_rendering_buffer ,
- agg_trans_affine ,
- agg_trans_viewport ,
- agg_win32_bmp ,
- agg_color_conv ;
+uses Windows , Messages , agg_basics , agg_ctrl , agg_rendering_buffer , agg_trans_affine , agg_trans_viewport , agg_win32_bmp , agg_color_conv
 
 { TYPES DEFINITION }
 const
-//----------------------------------------------------------window_flag_e
-// These are flags used in method init(). Not all of them are
-// applicable on different platforms, for example the win32_api
-// cannot use a hardware buffer (window_hw_buffer).
-// The implementation should simply ignore unsupported flags.
- window_resize            = 1;
- window_hw_buffer         = 2;
- window_keep_aspect_ratio = 4;
- window_process_all_keys  = 8;
+    //----------------------------------------------------------window_flag_e
+    // These are flags used in method init(). Not all of them are
+    // applicable on different platforms, for example the win32_api
+    // cannot use a hardware buffer (window_hw_buffer).
+    // The implementation should simply ignore unsupported flags.
+    window_resize = 1
+    window_hw_buffer = 2
+    window_keep_aspect_ratio = 4
+    window_process_all_keys = 8
 
 type
-//-----------------------------------------------------------pix_format_e
-// Possible formats of the rendering buffer. Initially I thought that it's
-// reasonable to create the buffer and the rendering functions in
-// accordance with the native pixel format of the system because it
-// would have no overhead for pixel format conersion.
-// But eventually I came to a conclusion that having a possibility to
-// convert pixel formats on demand is a good idea. First, it was X11 where
-// there lots of different formats and visuals and it would be great to
-// render everything in, say, RGB-24 and display it automatically without
-// any additional efforts. The second reason is to have a possibility to
-// debug renderers for different pixel formats and colorspaces having only
-// one computer and one system.
-//
-// This stuff is not included into the basic AGG functionality because the
-// number of supported pixel formats (and/or colorspaces) can be great and
-// if one needs to add new format it would be good only to add new
-// rendering files without having to modify any existing ones (a general
-// principle of incapsulation and isolation).
-//
-// Using a particular pixel format doesn't obligatory mean the necessity
-// of software conversion. For example, win32 API can natively display
-// gray8, 15-bit RGB, 24-bit BGR, and 32-bit BGRA formats.
-// This list can be (and will be!) extended in future.
- pix_format_e = (
-
-  pix_format_undefined ,     // By default. No conversions are applied
-  pix_format_bw,             // 1 bit per color B/W
-  pix_format_gray8,          // Simple 256 level grayscale
-  pix_format_gray16,         // Simple 65535 level grayscale
-  pix_format_rgb555,         // 15 bit rgb. Depends on the byte ordering!
-  pix_format_rgb565,         // 16 bit rgb. Depends on the byte ordering!
-  pix_format_rgbAAA,         // 30 bit rgb. Depends on the byte ordering!
-  pix_format_rgbBBA,         // 32 bit rgb. Depends on the byte ordering!
-  pix_format_bgrAAA,         // 30 bit bgr. Depends on the byte ordering!
-  pix_format_bgrABB,         // 32 bit bgr. Depends on the byte ordering!
-  pix_format_rgb24,          // R-G-B, one byte per color component
-  pix_format_bgr24,          // B-G-R, native win32 BMP format.
-  pix_format_rgba32,         // R-G-B-A, one byte per color component
-  pix_format_argb32,         // A-R-G-B, native MAC format
-  pix_format_abgr32,         // A-B-G-R, one byte per color component
-  pix_format_bgra32,         // B-G-R-A, native win32 BMP format
-  pix_format_rgb48,          // R-G-B, 16 bits per color component
-  pix_format_bgr48,          // B-G-R, native win32 BMP format.
-  pix_format_rgba64,         // R-G-B-A, 16 bits byte per color component
-  pix_format_argb64,         // A-R-G-B, native MAC format
-  pix_format_abgr64,         // A-B-G-R, one byte per color component
-  pix_format_bgra64,         // B-G-R-A, native win32 BMP format
-
-  end_of_pix_formats );
+    //-----------------------------------------------------------pix_format_e
+    // Possible formats of the rendering buffer. Initially I thought that it's
+    // reasonable to create the buffer and the rendering functions in
+    // accordance with the native pixel format of the system because it
+    // would have no overhead for pixel format conersion.
+    // But eventually I came to a conclusion that having a possibility to
+    // convert pixel formats on demand is a good idea. First, it was X11 where
+    // there lots of different formats and visuals and it would be great to
+    // render everything in, say, RGB-24 and display it automatically without
+    // any additional efforts. The second reason is to have a possibility to
+    // debug renderers for different pixel formats and colorspaces having only
+    // one computer and one system.
+    //
+    // This stuff is not included into the basic AGG functionality because the
+    // number of supported pixel formats (and/or colorspaces) can be great and
+    // if one needs to add new format it would be good only to add new
+    // rendering files without having to modify any existing ones (a general
+    // principle of incapsulation and isolation).
+    //
+    // Using a particular pixel format doesn't obligatory mean the necessity
+    // of software conversion. For example, win32 API can natively display
+    // gray8, 15-bit RGB, 24-bit BGR, and 32-bit BGRA formats.
+    // This list can be (and will be!) extended in future.
+    // By default. No conversions are applied
+    // 1 bit per color B/W
+    // Simple 256 level grayscale
+    // Simple 65535 level grayscale
+    // 15 bit rgb. Depends on the byte ordering!
+    // 16 bit rgb. Depends on the byte ordering!
+    // 30 bit rgb. Depends on the byte ordering!
+    // 32 bit rgb. Depends on the byte ordering!
+    // 30 bit bgr. Depends on the byte ordering!
+    // 32 bit bgr. Depends on the byte ordering!
+    // R-G-B, one byte per color component
+    // B-G-R, native win32 BMP format.
+    // R-G-B-A, one byte per color component
+    // A-R-G-B, native MAC format
+    // A-B-G-R, one byte per color component
+    // B-G-R-A, native win32 BMP format
+    // R-G-B, 16 bits per color component
+    // B-G-R, native win32 BMP format.
+    // R-G-B-A, 16 bits byte per color component
+    // A-R-G-B, native MAC format
+    // A-B-G-R, one byte per color component
+    // B-G-R-A, native win32 BMP format
+    pix_format_e = ( pix_format_undefined , pix_format_bw , pix_format_gray8 , pix_format_gray16 , pix_format_rgb555 , pix_format_rgb565 , pix_format_rgbAAA , pix_format_rgbBBA , pix_format_bgrAAA , pix_format_bgrABB , pix_format_rgb24 , pix_format_bgr24 , pix_format_rgba32 , pix_format_argb32 , pix_format_abgr32 , pix_format_bgra32 , pix_format_rgb48 , pix_format_bgr48 , pix_format_rgba64 , pix_format_argb64 , pix_format_abgr64 , pix_format_bgra64 , end_of_pix_formats )
 
 const
-//-------------------------------------------------------------input_flag_e
-// Mouse and keyboard flags. They can be different on different platforms
-// and the ways they are obtained are also different. But in any case
-// the system dependent flags should be mapped into these ones. The meaning
-// of that is as follows. For example, if kbd_ctrl is set it means that the
-// ctrl key is pressed and being held at the moment. They are also used in
-// the overridden methods such as on_mouse_move(), on_mouse_button_down(),
-// on_mouse_button_dbl_click(), on_mouse_button_up(), on_key().
-// In the method on_mouse_button_up() the mouse flags have different
-// meaning. They mean that the respective button is being released, but
-// the meaning of the keyboard flags remains the same.
-// There's absolut minimal set of flags is used because they'll be most
-// probably supported on different platforms. Even the mouse_right flag
-// is restricted because Mac's mice have only one button, but AFAIK
-// it can be simulated with holding a special key on the keydoard.
- mouse_left  = 1;
- mouse_right = 2;
- kbd_shift   = 4;
- kbd_ctrl    = 8;
+    //-------------------------------------------------------------input_flag_e
+    // Mouse and keyboard flags. They can be different on different platforms
+    // and the ways they are obtained are also different. But in any case
+    // the system dependent flags should be mapped into these ones. The meaning
+    // of that is as follows. For example, if kbd_ctrl is set it means that the
+    // ctrl key is pressed and being held at the moment. They are also used in
+    // the overridden methods such as on_mouse_move(), on_mouse_button_down(),
+    // on_mouse_button_dbl_click(), on_mouse_button_up(), on_key().
+    // In the method on_mouse_button_up() the mouse flags have different
+    // meaning. They mean that the respective button is being released, but
+    // the meaning of the keyboard flags remains the same.
+    // There's absolut minimal set of flags is used because they'll be most
+    // probably supported on different platforms. Even the mouse_right flag
+    // is restricted because Mac's mice have only one button, but AFAIK
+    // it can be simulated with holding a special key on the keydoard.
+    mouse_left = 1
+    mouse_right = 2
+    kbd_shift = 4
+    kbd_ctrl = 8
 
-//--------------------------------------------------------------key_code_e
-// Keyboard codes. There's also a restricted set of codes that are most
-// probably supported on different platforms. Any platform dependent codes
-// should be converted into these ones. There're only those codes are
-// defined that cannot be represented as printable ASCII-characters.
-// All printable ASCII-set can be used in a regilar C/C++ manner:
-// ' ', 'A', '0' '+' and so on.
-// Since the clasas is used for creating very simple demo-applications
-// we don't need very rich possibilities here, just basic ones.
-// Actually the numeric key codes are taken from the SDL library, so,
-// the implementation of the SDL support does not require any mapping.
-// ASCII set. Should be supported everywhere
- key_backspace      = 8;
- key_tab            = 9;
- key_clear          = 12;
- key_return         = 13;
- key_pause          = 19;
- key_escape         = 27;
+    //--------------------------------------------------------------key_code_e
+    // Keyboard codes. There's also a restricted set of codes that are most
+    // probably supported on different platforms. Any platform dependent codes
+    // should be converted into these ones. There're only those codes are
+    // defined that cannot be represented as printable ASCII-characters.
+    // All printable ASCII-set can be used in a regilar C/C++ manner:
+    // ' ', 'A', '0' '+' and so on.
+    // Since the clasas is used for creating very simple demo-applications
+    // we don't need very rich possibilities here, just basic ones.
+    // Actually the numeric key codes are taken from the SDL library, so,
+    // the implementation of the SDL support does not require any mapping.
+    // ASCII set. Should be supported everywhere
+    key_backspace = 8
+    key_tab = 9
+    key_clear = 12
+    key_return = 13
+    key_pause = 19
+    key_escape = 27
 
-// Keypad
- key_delete         = 127;
- key_kp0            = 256;
- key_kp1            = 257;
- key_kp2            = 258;
- key_kp3            = 259;
- key_kp4            = 260;
- key_kp5            = 261;
- key_kp6            = 262;
- key_kp7            = 263;
- key_kp8            = 264;
- key_kp9            = 265;
- key_kp_period      = 266;
- key_kp_divide      = 267;
- key_kp_multiply    = 268;
- key_kp_minus       = 269;
- key_kp_plus        = 270;
- key_kp_enter       = 271;
- key_kp_equals      = 272;
+    // Keypad
+    key_delete = 127
+    key_kp0 = 256
+    key_kp1 = 257
+    key_kp2 = 258
+    key_kp3 = 259
+    key_kp4 = 260
+    key_kp5 = 261
+    key_kp6 = 262
+    key_kp7 = 263
+    key_kp8 = 264
+    key_kp9 = 265
+    key_kp_period = 266
+    key_kp_divide = 267
+    key_kp_multiply = 268
+    key_kp_minus = 269
+    key_kp_plus = 270
+    key_kp_enter = 271
+    key_kp_equals = 272
 
-// Arrow-keys and stuff
- key_up             = 273;
- key_down           = 274;
- key_right          = 275;
- key_left           = 276;
- key_insert         = 277;
- key_home           = 278;
- key_end            = 279;
- key_page_up        = 280;
- key_page_down      = 281;
+    // Arrow-keys and stuff
+    key_up = 273
+    key_down = 274
+    key_right = 275
+    key_left = 276
+    key_insert = 277
+    key_home = 278
+    key_end = 279
+    key_page_up = 280
+    key_page_down = 281
 
-// Functional keys. You'd better avoid using
-// f11...f15 in your applications if you want
-// the applications to be portable
- key_f1             = 282;
- key_f2             = 283;
- key_f3             = 284;
- key_f4             = 285;
- key_f5             = 286;
- key_f6             = 287;
- key_f7             = 288;
- key_f8             = 289;
- key_f9             = 290;
- key_f10            = 291;
- key_f11            = 292;
- key_f12            = 293;
- key_f13            = 294;
- key_f14            = 295;
- key_f15            = 296;
+    // Functional keys. You'd better avoid using
+    // f11...f15 in your applications if you want
+    // the applications to be portable
+    key_f1 = 282
+    key_f2 = 283
+    key_f3 = 284
+    key_f4 = 285
+    key_f5 = 286
+    key_f6 = 287
+    key_f7 = 288
+    key_f8 = 289
+    key_f9 = 290
+    key_f10 = 291
+    key_f11 = 292
+    key_f12 = 293
+    key_f13 = 294
+    key_f14 = 295
+    key_f15 = 296
 
-// The possibility of using these keys is
-// very restricted. Actually it's guaranteed
-// only in win32_api and win32_sdl implementations
- key_numlock        = 300;
- key_capslock       = 301;
- key_scrollock      = 302;
+    // The possibility of using these keys is
+    // very restricted. Actually it's guaranteed
+    // only in win32_api and win32_sdl implementations
+    key_numlock = 300
+    key_capslock = 301
+    key_scrollock = 302
 
- max_ctrl = 128;
+    max_ctrl = 128
 
 type
-//----------------------------------------------------------ctrl_container
-// A helper class that contains pointers to a number of controls.
-// This class is used to ease the event handling with controls.
-// The implementation should simply call the appropriate methods
-// of this class when appropriate events occur.
- crtl_container_ptr = ^ctrl_container;
- ctrl_container = object
-   m_ctrl : array[0..max_ctrl - 1 ] of ctrl_ptr;
+    //----------------------------------------------------------ctrl_container
+    // A helper class that contains pointers to a number of controls.
+    // This class is used to ease the event handling with controls.
+    // The implementation should simply call the appropriate methods
+    // of this class when appropriate events occur.
+    crtl_container_ptr = ^ ctrl_container
+    ctrl_container = object:
+        m_ctrl : array [ 0 .. max_ctrl - 1 ] of ctrl_ptr
 
-   m_num_ctrl : unsigned;
-   m_cur_ctrl : int;
+        m_num_ctrl : unsigned
+        m_cur_ctrl : int
 
-   constructor Construct;
-   destructor  Destruct;
+        constructor Construct
+        destructor Destruct
 
-   procedure add(c : ctrl_ptr );
+        procedure add ( c : ctrl_ptr )
 
-   function  in_rect(x ,y : double ) : boolean;
+        function in_rect ( x , y : double ) : boolean
 
-   function  on_mouse_button_down(x ,y : double ) : boolean;
-   function  on_mouse_button_up  (x ,y : double ) : boolean;
+        function on_mouse_button_down ( x , y : double ) : boolean
+        function on_mouse_button_up ( x , y : double ) : boolean
 
-   function  on_mouse_move(x ,y : double; button_flag : boolean ) : boolean;
-   function  on_arrow_keys(left ,right ,down ,up : boolean ) : boolean;
+        function on_mouse_move ( x , y : double ; button_flag : boolean ) : boolean
+        function on_arrow_keys ( left , right , down , up : boolean ) : boolean
 
-   function  set_cur(x ,y : double ) : boolean;
+        function set_cur ( x , y : double ) : boolean
 
-  end;
-
-//---------------------------------------------------------platform_support
-// This class is a base one to the apllication classes. It can be used
-// as follows:
-//
-//  the_application = object(platform_support )
-//
-//      constructor Construct(bpp : unsigned; flip_y : boolean );
-//      . . .
-//
-//      //override stuff . . .
-//      procedure on_init; virtual;
-//      procedure on_draw; virtual;
-//      procedure on_resize(sx ,sy : int ); virtual;
-//      // . . . and so on, see virtual functions
-//
-//      //any your own stuff . . .
-//  };
-//
-//  VAR
-//   app : the_application;
-//
-//  BEGIN
-//   app.Construct(pix_format_rgb24 ,true );
-//   app.caption  ("AGG Example. Lion" );
-//
-//   if app.init(500 ,400 ,window_resize ) then
-//    app.run;
-//
-//   app.Destruct;
-//
-//  END.
-//
+    //---------------------------------------------------------platform_support
+    // This class is a base one to the apllication classes. It can be used
+    // as follows:
+    //
+    //  the_application = object(platform_support )
+    //
+    //      constructor Construct(bpp : unsigned; flip_y : boolean );
+    //      . . .
+    //
+    //      //override stuff . . .
+    //      procedure on_init; virtual;
+    //      procedure on_draw; virtual;
+    //      procedure on_resize(sx ,sy : int ); virtual;
+    //      // . . . and so on, see virtual functions
+    //
+    //      //any your own stuff . . .
+    //  };
+    //
+    //  VAR
+    //   app : the_application;
+    //
+    //  BEGIN
+    //   app.Construct(pix_format_rgb24 ,true );
+    //   app.caption  ("AGG Example. Lion" );
+    //
+    //   if app.init(500 ,400 ,window_resize ) then
+    //    app.run;
+    //
+    //   app.Destruct;
+    //
+    //  END.
+    //
 const
- max_images = 16;
+    max_images = 16
 
 var
-// Hmmm, I had to rip the fields below out of the platform_specific object,
-// because being them the part of that object/class, the corresponding
-// Windows API calls QueryPerformanceXXX are working NOT!.
-// Anyway, since we use usually only one instance of platform_specific in
-// our agg demos, it's okay to do that this way. See {hack}.
- m_sw_freq  ,
- m_sw_start : int64;
+    // Hmmm, I had to rip the fields below out of the platform_specific object,
+    // because being them the part of that object/class, the corresponding
+    // Windows API calls QueryPerformanceXXX are working NOT!.
+    // Anyway, since we use usually only one instance of platform_specific in
+    // our agg demos, it's okay to do that this way. See {hack}.
+    m_sw_freq , m_sw_start : int64
 
 type
- platform_specific_ptr = ^platform_specific;
- platform_specific = object
-   m_format     ,
-   m_sys_format : pix_format_e;
+    platform_specific_ptr = ^ platform_specific
+    platform_specific = object:
+        m_format , m_sys_format : pix_format_e
 
-   m_flip_y  : boolean;
-   m_bpp     ,
-   m_sys_bpp : unsigned;
-   m_hwnd    : HWND;
+        m_flip_y : boolean
+        m_bpp , m_sys_bpp : unsigned
+        m_hwnd : HWND
 
-   m_pmap_window : pixel_map;
-   m_pmap_img    : array[0..max_images - 1 ] of pixel_map;
+        m_pmap_window : pixel_map
+        m_pmap_img : array [ 0 .. max_images - 1 ] of pixel_map
 
-   m_keymap : array[0..255 ] of unsigned;
+        m_keymap : array [ 0 .. 255 ] of unsigned
 
-   m_last_translated_key : unsigned;
+        m_last_translated_key : unsigned
 
-   m_cur_x ,
-   m_cur_y : int;
+        m_cur_x , m_cur_y : int
 
-   m_input_flags : unsigned;
-   m_redraw_flag : boolean;
-   m_current_dc  : HDC;
+        m_input_flags : unsigned
+        m_redraw_flag : boolean
+        m_current_dc : HDC
 
-   //m_sw_freq  ,
-   //m_sw_start : int64;{hack}
+        //m_sw_freq  ,
+        //m_sw_start : int64;{hack}
 
-   constructor Construct(format : pix_format_e; flip_y : boolean );
-   destructor  Destruct; {OpenCPL++} virtual; {/OpenCPL++}
+        constructor Construct ( format : pix_format_e ; flip_y : boolean )
+        {OpenCPL++}
+        {/OpenCPL++}
+        destructor Destruct; virtual;
+        {OpenCPL++}
+        {/OpenCPL++}
+        procedure create_pmap ( width , height : unsigned ; wnd : rendering_buffer_ptr ); virtual;
+        {OpenCPL++}
+        {/OpenCPL++}
+        procedure display_pmap ( dc : HDC ; src : rendering_buffer_ptr ); virtual;
+        function load_pmap ( fn : shortstring ; idx : unsigned ; dst : rendering_buffer_ptr ) : boolean
+        function save_pmap ( fn : shortstring ; idx : unsigned ; src : rendering_buffer_ptr ) : boolean
 
-   procedure create_pmap (width ,height : unsigned; wnd : rendering_buffer_ptr ); {OpenCPL++} virtual; {/OpenCPL++}
-   procedure display_pmap(dc : HDC; src : rendering_buffer_ptr ); {OpenCPL++} virtual; {/OpenCPL++}
+        function translate ( keycode : unsigned ) : unsigned
 
-   function  load_pmap(fn : shortstring; idx : unsigned; dst : rendering_buffer_ptr ) : boolean;
-   function  save_pmap(fn : shortstring; idx : unsigned; src : rendering_buffer_ptr ) : boolean;
+    platform_support_ptr = ^ platform_support
+    platform_support = object:
+        m_specific : platform_specific_ptr
+        m_ctrls : ctrl_container
 
-   function  translate(keycode : unsigned ) : unsigned;
+        m_format : pix_format_e
 
-  end;
+        m_bpp : unsigned
 
- platform_support_ptr = ^platform_support;
- platform_support = object
-   m_specific : platform_specific_ptr;
-   m_ctrls    : ctrl_container;
+        m_rbuf_window : rendering_buffer
+        m_rbuf_img : array [ 0 .. max_images - 1 ] of rendering_buffer
 
-   m_format : pix_format_e;
+        m_window_flags : unsigned
+        m_wait_mode , m_flip_y : boolean
+        // flip_y - true if you want to have the Y-axis flipped vertically
+        m_caption : shortstring
+        m_resize_mtx : trans_affine
 
-   m_bpp : unsigned;
+        m_initial_width , m_initial_height : int
 
-   m_rbuf_window : rendering_buffer;
-   m_rbuf_img    : array[0..max_images - 1 ] of rendering_buffer;
+        {OpenCPL++}
+        {/OpenCPL++}
+        constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean ; specific : platform_specific_ptr = NIL )
+        destructor Destruct
 
-   m_window_flags : unsigned;
-   m_wait_mode    ,
-   m_flip_y       : boolean;        // flip_y - true if you want to have the Y-axis flipped vertically
-   m_caption      : shortstring;
-   m_resize_mtx   : trans_affine;
+        // Setting the windows caption (title). Should be able
+        // to be called at least before calling init().
+        // It's perfect if they can be called anytime.
+        procedure caption_ ( cap : shortstring )
 
-   m_initial_width  ,
-   m_initial_height : int;
+        // These 3 methods handle working with images. The image
+        // formats are the simplest ones, such as .BMP in Windows or
+        // .ppm in Linux. In the applications the names of the files
+        // should not have any file extensions. Method load_img() can
+        // be called before init(), so, the application could be able
+        // to determine the initial size of the window depending on
+        // the size of the loaded image.
+        // The argument "idx" is the number of the image 0...max_images-1
+        function load_img ( idx : unsigned ; file_ : shortstring ) : boolean
+        function save_img ( idx : unsigned ; file_ : shortstring ) : boolean
+        function create_img ( idx : unsigned ; width_ : unsigned = 0 ; height_ : unsigned = 0 ) : boolean
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean; {OpenCPL++} specific : platform_specific_ptr = NIL {/OpenCPL++} );
-   destructor  Destruct;
+        // init() and run(). See description before the class for details.
+        // The necessity of calling init() after creation is that it's
+        // impossible to call the overridden virtual function (on_init())
+        // from the constructor. On the other hand it's very useful to have
+        // some on_init() event handler when the window is created but
+        // not yet displayed. The rbuf_window() method (see below) is
+        // accessible from on_init().
+        function init ( width_ , height_ , flags : unsigned ) : boolean
+        function run : int
+        procedure quit
 
-  // Setting the windows caption (title). Should be able
-  // to be called at least before calling init().
-  // It's perfect if they can be called anytime.
-   procedure caption_(cap : shortstring );
+        // The very same parameters that were used in the constructor
+        function _format : pix_format_e
+        function _flip_y : boolean
+        function _bpp : unsigned
 
-  // These 3 methods handle working with images. The image
-  // formats are the simplest ones, such as .BMP in Windows or
-  // .ppm in Linux. In the applications the names of the files
-  // should not have any file extensions. Method load_img() can
-  // be called before init(), so, the application could be able
-  // to determine the initial size of the window depending on
-  // the size of the loaded image.
-  // The argument "idx" is the number of the image 0...max_images-1
-   function  load_img  (idx : unsigned; file_ : shortstring ) : boolean;
-   function  save_img  (idx : unsigned; file_ : shortstring ) : boolean;
-   function  create_img(idx : unsigned; width_ : unsigned = 0; height_ : unsigned = 0 ) : boolean;
+        // The following provides a very simple mechanism of doing someting
+        // in background. It's not multitheading. When whait_mode is true
+        // the class waits for the events and it does not ever call on_idle().
+        // When it's false it calls on_idle() when the event queue is empty.
+        // The mode can be changed anytime. This mechanism is satisfactory
+        // for creation very simple animations.
+        function _wait_mode : boolean
+        procedure wait_mode_ ( wait_mode : boolean )
 
-  // init() and run(). See description before the class for details.
-  // The necessity of calling init() after creation is that it's
-  // impossible to call the overridden virtual function (on_init())
-  // from the constructor. On the other hand it's very useful to have
-  // some on_init() event handler when the window is created but
-  // not yet displayed. The rbuf_window() method (see below) is
-  // accessible from on_init().
-   function  init(width_ ,height_ ,flags : unsigned ) : boolean;
-   function  run : int;
-   procedure quit;
+        // These two functions control updating of the window.
+        // force_redraw() is an analog of the Win32 InvalidateRect() function.
+        // Being called it sets a flag (or sends a message) which results
+        // in calling on_draw() and updating the content of the window
+        // when the next event cycle comes.
+        // update_window() results in just putting immediately the content
+        // of the currently rendered buffer to the window without calling
+        // on_draw().
+        procedure force_redraw
+        procedure update_window
 
-  // The very same parameters that were used in the constructor
-   function  _format : pix_format_e;
-   function  _flip_y : boolean;
-   function  _bpp : unsigned;
+        // So, finally, how to draw anythig with AGG? Very simple.
+        // rbuf_window() returns a reference to the main rendering
+        // buffer which can be attached to any rendering class.
+        // rbuf_img() returns a reference to the previously created
+        // or loaded image buffer (see load_img()). The image buffers
+        // are not displayed directly, they should be copied to or
+        // combined somehow with the rbuf_window(). rbuf_window() is
+        // the only buffer that can be actually displayed.
+        function rbuf_window : rendering_buffer_ptr
+        function rbuf_img ( idx : unsigned ) : rendering_buffer_ptr
 
-  // The following provides a very simple mechanism of doing someting
-  // in background. It's not multitheading. When whait_mode is true
-  // the class waits for the events and it does not ever call on_idle().
-  // When it's false it calls on_idle() when the event queue is empty.
-  // The mode can be changed anytime. This mechanism is satisfactory
-  // for creation very simple animations.
-   function  _wait_mode : boolean;
-   procedure wait_mode_(wait_mode : boolean );
+        // Returns file extension used in the implemenation for the particular
+        // system.
+        function _img_ext : shortstring
 
-  // These two functions control updating of the window.
-  // force_redraw() is an analog of the Win32 InvalidateRect() function.
-  // Being called it sets a flag (or sends a message) which results
-  // in calling on_draw() and updating the content of the window
-  // when the next event cycle comes.
-  // update_window() results in just putting immediately the content
-  // of the currently rendered buffer to the window without calling
-  // on_draw().
-   procedure force_redraw;
-   procedure update_window;
+        //
+        procedure copy_img_to_window ( idx : unsigned )
+        procedure copy_window_to_img ( idx : unsigned )
+        procedure copy_img_to_img ( idx_to , idx_from : unsigned )
 
-  // So, finally, how to draw anythig with AGG? Very simple.
-  // rbuf_window() returns a reference to the main rendering
-  // buffer which can be attached to any rendering class.
-  // rbuf_img() returns a reference to the previously created
-  // or loaded image buffer (see load_img()). The image buffers
-  // are not displayed directly, they should be copied to or
-  // combined somehow with the rbuf_window(). rbuf_window() is
-  // the only buffer that can be actually displayed.
-   function  rbuf_window : rendering_buffer_ptr;
-   function  rbuf_img(idx : unsigned ) : rendering_buffer_ptr;
+        // Event handlers. They are not pure functions, so you don't have
+        // to override them all.
+        // In my demo applications these functions are defined inside
+        // the the_application class
+        procedure on_init; virtual;
+        procedure on_resize ( sx , sy : int ); virtual;
+        procedure on_idle; virtual;
+        procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+        procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+        procedure on_mouse_button_up ( x , y : int ; flags : unsigned ); virtual;
+        procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
+        procedure on_ctrl_change; virtual;
+        procedure on_draw; virtual;
+        // Adding control elements. A control element once added will be
+        // working and reacting to the mouse and keyboard events. Still, you
+        // will have to render them in the on_draw() using function
+        // render_ctrl() because platform_support doesn't know anything about
+        // renderers you use. The controls will be also scaled automatically
+        // if they provide a proper scaling mechanism (all the controls
+        // included into the basic AGG package do).
+        // If you don't need a particular control to be scaled automatically
+        // call ctrl::no_transform() after adding.
+        procedure on_post_draw ( raw_handler : pointer ); virtual;
+        procedure add_ctrl ( c : ctrl_ptr )
 
-  // Returns file extension used in the implemenation for the particular
-  // system.
-   function  _img_ext : shortstring;
+        // Auxiliary functions. trans_affine_resizing() modifier sets up the resizing
+        // matrix on the basis of the given width and height and the initial
+        // width and height of the window. The implementation should simply
+        // call this function every time when it catches the resizing event
+        // passing in the new values of width and height of the window.
+        // Nothing prevents you from "cheating" the scaling matrix if you
+        // call this function from somewhere with wrong arguments.
+        // trans_affine_resizing() accessor simply returns current resizing matrix
+        // which can be used to apply additional scaling of any of your
+        // stuff when the window is being resized.
+        // width(), height(), initial_width(), and initial_height() must be
+        // clear to understand with no comments :-)
+        procedure trans_affine_resizing_ ( width_ , height_ : int )
+        function _trans_affine_resizing : trans_affine_ptr
 
-  //
-   procedure copy_img_to_window(idx : unsigned );
-   procedure copy_window_to_img(idx : unsigned );
-   procedure copy_img_to_img   (idx_to ,idx_from : unsigned );
+        function _width : double
+        function _height : double
+        function _initial_width : double
+        function _initial_height : double
+        function _window_flags : unsigned
 
-  // Event handlers. They are not pure functions, so you don't have
-  // to override them all.
-  // In my demo applications these functions are defined inside
-  // the the_application class
-   procedure on_init; virtual;
-   procedure on_resize(sx ,sy : int ); virtual;
-   procedure on_idle; virtual;
+        // Get raw display handler depending on the system.
+        // For win32 its an HDC, for other systems it can be a pointer to some
+        // structure. See the implementation files for detals.
+        // It's provided "as is", so, first you should check if it's not null.
+        // If it's null the raw_display_handler is not supported. Also, there's
+        // no guarantee that this function is implemented, so, in some
+        // implementations you may have simply an unresolved symbol when linking.
+        function _raw_display_handler : pointer
 
-   procedure on_mouse_move(x ,y : int; flags : unsigned ); virtual;
+        // display message box or print the message to the console
+        // (depending on implementation)
+        procedure message_ ( msg : PChar )
 
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_up  (x ,y : int; flags : unsigned ); virtual;
+        // Stopwatch functions. Function elapsed_time() returns time elapsed
+        // since the latest start_timer() invocation in millisecods.
+        // The resolutoin depends on the implementation.
+        // In Win32 it uses QueryPerformanceFrequency() / QueryPerformanceCounter().
+        procedure start_timer
+        function elapsed_time : double
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
-   procedure on_ctrl_change; virtual;
-   procedure on_draw; virtual;
-   procedure on_post_draw(raw_handler : pointer ); virtual;
+        // Get the full file name. In most cases it simply returns
+        // file_name. As it's appropriate in many systems if you open
+        // a file by its name without specifying the path, it tries to
+        // open it in the current directory. The demos usually expect
+        // all the supplementary files to be placed in the current
+        // directory, that is usually coincides with the directory where
+        // the the executable is. However, in some systems (BeOS) it's not so.
+        // For those kinds of systems full_file_name() can help access files
+        // preserving commonly used policy.
+        // So, it's a good idea to use in the demos the following:
+        // FILE* fd = fopen(full_file_name("some.file"), "r");
+        // instead of
+        // FILE* fd = fopen("some.file", "r");
+        function full_file_name ( file_name : shortstring ) : shortstring
+        function file_source ( path , fname : shortstring ) : shortstring
 
-  // Adding control elements. A control element once added will be
-  // working and reacting to the mouse and keyboard events. Still, you
-  // will have to render them in the on_draw() using function
-  // render_ctrl() because platform_support doesn't know anything about
-  // renderers you use. The controls will be also scaled automatically
-  // if they provide a proper scaling mechanism (all the controls
-  // included into the basic AGG package do).
-  // If you don't need a particular control to be scaled automatically
-  // call ctrl::no_transform() after adding.
-   procedure add_ctrl(c : ctrl_ptr );
+    { GLOBAL PROCEDURES }
 
-  // Auxiliary functions. trans_affine_resizing() modifier sets up the resizing
-  // matrix on the basis of the given width and height and the initial
-  // width and height of the window. The implementation should simply
-  // call this function every time when it catches the resizing event
-  // passing in the new values of width and height of the window.
-  // Nothing prevents you from "cheating" the scaling matrix if you
-  // call this function from somewhere with wrong arguments.
-  // trans_affine_resizing() accessor simply returns current resizing matrix
-  // which can be used to apply additional scaling of any of your
-  // stuff when the window is being resized.
-  // width(), height(), initial_width(), and initial_height() must be
-  // clear to understand with no comments :-)
-   procedure trans_affine_resizing_(width_ ,height_ : int );
-   function  _trans_affine_resizing : trans_affine_ptr;
-
-   function  _width : double;
-   function  _height : double;
-   function  _initial_width : double;
-   function  _initial_height : double;
-   function  _window_flags : unsigned;
-
-  // Get raw display handler depending on the system.
-  // For win32 its an HDC, for other systems it can be a pointer to some
-  // structure. See the implementation files for detals.
-  // It's provided "as is", so, first you should check if it's not null.
-  // If it's null the raw_display_handler is not supported. Also, there's
-  // no guarantee that this function is implemented, so, in some
-  // implementations you may have simply an unresolved symbol when linking.
-   function  _raw_display_handler : pointer;
-
-  // display message box or print the message to the console
-  // (depending on implementation)
-   procedure message_(msg : PChar );
-
-  // Stopwatch functions. Function elapsed_time() returns time elapsed
-  // since the latest start_timer() invocation in millisecods.
-  // The resolutoin depends on the implementation.
-  // In Win32 it uses QueryPerformanceFrequency() / QueryPerformanceCounter().
-   procedure start_timer;
-   function  elapsed_time : double;
-
-  // Get the full file name. In most cases it simply returns
-  // file_name. As it's appropriate in many systems if you open
-  // a file by its name without specifying the path, it tries to
-  // open it in the current directory. The demos usually expect
-  // all the supplementary files to be placed in the current
-  // directory, that is usually coincides with the directory where
-  // the the executable is. However, in some systems (BeOS) it's not so.
-  // For those kinds of systems full_file_name() can help access files
-  // preserving commonly used policy.
-  // So, it's a good idea to use in the demos the following:
-  // FILE* fd = fopen(full_file_name("some.file"), "r");
-  // instead of
-  // FILE* fd = fopen("some.file", "r");
-   function  full_file_name(file_name : shortstring ) : shortstring;
-   function  file_source   (path ,fname : shortstring ) : shortstring;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor ctrl_container.Construct;
-begin
- m_num_ctrl:=0;
- m_cur_ctrl:=-1;
-
-end;
+constructor ctrl_container . Construct:
+    m_num_ctrl := 0
+    m_cur_ctrl := - 1
 
 { DESTRUCT }
-destructor ctrl_container.Destruct;
-begin
-end;
+destructor ctrl_container . Destruct:
 
 { ADD }
-procedure ctrl_container.add;
-begin
- if m_num_ctrl < max_ctrl then
-  begin
-   m_ctrl[m_num_ctrl ]:=c;
+procedure ctrl_container . add:
+    if m_num_ctrl < max_ctrl then:
+        m_ctrl [ m_num_ctrl ] := c
 
-   inc(m_num_ctrl );
-
-  end;
-
-end;
+        inc ( m_num_ctrl )
 
 { IN_RECT }
-function ctrl_container.in_rect;
-var
- i : unsigned;
+function ctrl_container . in_rect:
+    var
+        i : unsigned
 
-begin
- result:=false;
+    result := false
 
- if m_num_ctrl > 0 then
-  for i:=0 to m_num_ctrl - 1 do
-   if m_ctrl[i ].in_rect(x ,y ) then
-    begin
-     result:=true;
+    if m_num_ctrl > 0 then:
+        for i := 0 to m_num_ctrl - 1 do:
+            if m_ctrl [ i ] . in_rect ( x , y ) then:
+                result := true
 
-     exit;
-
-    end;
-
-end;
+                exit
 
 { ON_MOUSE_BUTTON_DOWN }
-function ctrl_container.on_mouse_button_down;
-var
- i : unsigned;
+function ctrl_container . on_mouse_button_down:
+    var
+        i : unsigned
 
-begin
- result:=false;
+    result := false
 
- if m_num_ctrl > 0 then
-  for i:=0 to m_num_ctrl - 1 do
-   if m_ctrl[i ].on_mouse_button_down(x ,y ) then
-    begin
-     result:=true;
+    if m_num_ctrl > 0 then:
+        for i := 0 to m_num_ctrl - 1 do:
+            if m_ctrl [ i ] . on_mouse_button_down ( x , y ) then:
+                result := true
 
-     exit;
-
-    end;
-
-end;
+                exit
 
 { ON_MOUSE_BUTTON_UP }
-function ctrl_container.on_mouse_button_up;
-var
- i : unsigned;
+function ctrl_container . on_mouse_button_up:
+    var
+        i : unsigned
 
-begin
- result:=false;
+    result := false
 
- if m_num_ctrl > 0 then
-  for i:=0 to m_num_ctrl - 1 do
-   if m_ctrl[i ].on_mouse_button_up(x ,y ) then
-    begin
-     result:=true;
+    if m_num_ctrl > 0 then:
+        for i := 0 to m_num_ctrl - 1 do:
+            if m_ctrl [ i ] . on_mouse_button_up ( x , y ) then:
+                result := true
 
-     exit;
-
-    end;
-
-end;
+                exit
 
 { ON_MOUSE_MOVE }
-function ctrl_container.on_mouse_move;
-var
- i : unsigned;
+function ctrl_container . on_mouse_move:
+    var
+        i : unsigned
 
-begin
- result:=false;
+    result := false
 
- if m_num_ctrl > 0 then
-  for i:=0 to m_num_ctrl - 1 do
-   if m_ctrl[i ].on_mouse_move(x ,y ,button_flag ) then
-    begin
-     result:=true;
+    if m_num_ctrl > 0 then:
+        for i := 0 to m_num_ctrl - 1 do:
+            if m_ctrl [ i ] . on_mouse_move ( x , y , button_flag ) then:
+                result := true
 
-     exit;
-
-    end;
-
-end;
+                exit
 
 { ON_ARROW_KEYS }
-function ctrl_container.on_arrow_keys;
-begin
- result:=false;
+function ctrl_container . on_arrow_keys:
+    result := false
 
- if m_cur_ctrl >= 0 then
-  result:=m_ctrl[m_cur_ctrl ].on_arrow_keys(left ,right ,down ,up );
-
-end;
+    if m_cur_ctrl >= 0 then:
+        result := m_ctrl [ m_cur_ctrl ] . on_arrow_keys ( left , right , down , up )
 
 { SET_CUR }
-function ctrl_container.set_cur;
-var
- i : unsigned;
+function ctrl_container . set_cur:
+    var
+        i : unsigned
 
-begin
- result:=false;
+    result := false
 
- if m_num_ctrl > 0 then
-  for i:=0 to m_num_ctrl - 1 do
-   if m_ctrl[i ].in_rect(x ,y ) then
-    begin
-     if m_cur_ctrl <> i then
-      begin
-       m_cur_ctrl:=i;
+    if m_num_ctrl > 0 then:
+        for i := 0 to m_num_ctrl - 1 do:
+            if m_ctrl [ i ] . in_rect ( x , y ) then:
+                if m_cur_ctrl <> i then:
+                    m_cur_ctrl := i
 
-       result:=true;
+                    result := true
 
-      end;
+                exit
 
-     exit;
+    if m_cur_ctrl <> - 1 then:
+        m_cur_ctrl := - 1
 
-    end;
-
- if m_cur_ctrl <> -1 then
-  begin
-   m_cur_ctrl:=-1;
-
-   result:=true;
-
-  end;
-
-end;
+        result := true
 
 { CONSTRUCT }
-constructor platform_specific.Construct;
-var
- i : unsigned;
+constructor platform_specific . Construct:
+    var
+        i : unsigned
 
-begin
- m_pmap_window.Construct;
+    m_pmap_window . Construct
 
- for i:=0 to max_images - 1 do
-  m_pmap_img[i ].Construct;
+    for i := 0 to max_images - 1 do:
+        m_pmap_img [ i ] . Construct
 
- m_format    :=format;
- m_sys_format:=pix_format_undefined;
+    m_format := format
+    m_sys_format := pix_format_undefined
 
- m_flip_y :=flip_y;
- m_bpp    :=0;
- m_sys_bpp:=0;
- m_hwnd   :=0;
+    m_flip_y := flip_y
+    m_bpp := 0
+    m_sys_bpp := 0
+    m_hwnd := 0
 
- m_last_translated_key:=0;
+    m_last_translated_key := 0
 
- m_cur_x:=0;
- m_cur_y:=0;
+    m_cur_x := 0
+    m_cur_y := 0
 
- m_input_flags:=0;
- m_redraw_flag:=true;
- m_current_dc :=0;
+    m_input_flags := 0
+    m_redraw_flag := true
+    m_current_dc := 0
 
- fillchar(m_keymap[0 ] ,sizeof(m_keymap ) ,0 );
+    fillchar ( m_keymap [ 0 ] , sizeof ( m_keymap ) , 0 )
 
- m_keymap[VK_PAUSE ]:=key_pause;
- m_keymap[VK_CLEAR ]:=key_clear;
+    m_keymap [ VK_PAUSE ] := key_pause
+    m_keymap [ VK_CLEAR ] := key_clear
 
- m_keymap[VK_NUMPAD0 ] :=key_kp0;
- m_keymap[VK_NUMPAD1 ] :=key_kp1;
- m_keymap[VK_NUMPAD2 ] :=key_kp2;
- m_keymap[VK_NUMPAD3 ] :=key_kp3;
- m_keymap[VK_NUMPAD4 ] :=key_kp4;
- m_keymap[VK_NUMPAD5 ] :=key_kp5;
- m_keymap[VK_NUMPAD6 ] :=key_kp6;
- m_keymap[VK_NUMPAD7 ] :=key_kp7;
- m_keymap[VK_NUMPAD8 ] :=key_kp8;
- m_keymap[VK_NUMPAD9 ] :=key_kp9;
- m_keymap[VK_DECIMAL ] :=key_kp_period;
- m_keymap[VK_DIVIDE ]  :=key_kp_divide;
- m_keymap[VK_MULTIPLY ]:=key_kp_multiply;
- m_keymap[VK_SUBTRACT ]:=key_kp_minus;
- m_keymap[VK_ADD ]     :=key_kp_plus;
+    m_keymap [ VK_NUMPAD0 ] := key_kp0
+    m_keymap [ VK_NUMPAD1 ] := key_kp1
+    m_keymap [ VK_NUMPAD2 ] := key_kp2
+    m_keymap [ VK_NUMPAD3 ] := key_kp3
+    m_keymap [ VK_NUMPAD4 ] := key_kp4
+    m_keymap [ VK_NUMPAD5 ] := key_kp5
+    m_keymap [ VK_NUMPAD6 ] := key_kp6
+    m_keymap [ VK_NUMPAD7 ] := key_kp7
+    m_keymap [ VK_NUMPAD8 ] := key_kp8
+    m_keymap [ VK_NUMPAD9 ] := key_kp9
+    m_keymap [ VK_DECIMAL ] := key_kp_period
+    m_keymap [ VK_DIVIDE ] := key_kp_divide
+    m_keymap [ VK_MULTIPLY ] := key_kp_multiply
+    m_keymap [ VK_SUBTRACT ] := key_kp_minus
+    m_keymap [ VK_ADD ] := key_kp_plus
 
- m_keymap[VK_UP ]    :=key_up;
- m_keymap[VK_DOWN ]  :=key_down;
- m_keymap[VK_RIGHT ] :=key_right;
- m_keymap[VK_LEFT ]  :=key_left;
- m_keymap[VK_INSERT ]:=key_insert;
- m_keymap[VK_DELETE ]:=key_delete;
- m_keymap[VK_HOME ]  :=key_home;
- m_keymap[VK_END ]   :=key_end;
- m_keymap[VK_PRIOR ] :=key_page_up;
- m_keymap[VK_NEXT ]  :=key_page_down;
+    m_keymap [ VK_UP ] := key_up
+    m_keymap [ VK_DOWN ] := key_down
+    m_keymap [ VK_RIGHT ] := key_right
+    m_keymap [ VK_LEFT ] := key_left
+    m_keymap [ VK_INSERT ] := key_insert
+    m_keymap [ VK_DELETE ] := key_delete
+    m_keymap [ VK_HOME ] := key_home
+    m_keymap [ VK_END ] := key_end
+    m_keymap [ VK_PRIOR ] := key_page_up
+    m_keymap [ VK_NEXT ] := key_page_down
 
- m_keymap[VK_F1 ] :=key_f1;
- m_keymap[VK_F2 ] :=key_f2;
- m_keymap[VK_F3 ] :=key_f3;
- m_keymap[VK_F4 ] :=key_f4;
- m_keymap[VK_F5 ] :=key_f5;
- m_keymap[VK_F6 ] :=key_f6;
- m_keymap[VK_F7 ] :=key_f7;
- m_keymap[VK_F8 ] :=key_f8;
- m_keymap[VK_F9 ] :=key_f9;
- m_keymap[VK_F10 ]:=key_f10;
- m_keymap[VK_F11 ]:=key_f11;
- m_keymap[VK_F12 ]:=key_f12;
- m_keymap[VK_F13 ]:=key_f13;
- m_keymap[VK_F14 ]:=key_f14;
- m_keymap[VK_F15 ]:=key_f15;
+    m_keymap [ VK_F1 ] := key_f1
+    m_keymap [ VK_F2 ] := key_f2
+    m_keymap [ VK_F3 ] := key_f3
+    m_keymap [ VK_F4 ] := key_f4
+    m_keymap [ VK_F5 ] := key_f5
+    m_keymap [ VK_F6 ] := key_f6
+    m_keymap [ VK_F7 ] := key_f7
+    m_keymap [ VK_F8 ] := key_f8
+    m_keymap [ VK_F9 ] := key_f9
+    m_keymap [ VK_F10 ] := key_f10
+    m_keymap [ VK_F11 ] := key_f11
+    m_keymap [ VK_F12 ] := key_f12
+    m_keymap [ VK_F13 ] := key_f13
+    m_keymap [ VK_F14 ] := key_f14
+    m_keymap [ VK_F15 ] := key_f15
 
- m_keymap[VK_NUMLOCK ]:=key_numlock;
- m_keymap[VK_CAPITAL ]:=key_capslock;
- m_keymap[VK_SCROLL ] :=key_scrollock;
+    m_keymap [ VK_NUMLOCK ] := key_numlock
+    m_keymap [ VK_CAPITAL ] := key_capslock
+    m_keymap [ VK_SCROLL ] := key_scrollock
 
- case m_format of
-  pix_format_bw :
-   begin
-    m_sys_format:=pix_format_bw;
-    m_bpp       :=1;
-    m_sys_bpp   :=1;
+    case m_format of:
+        pix_format_bw:
+            m_sys_format := pix_format_bw
+            m_bpp := 1
+            m_sys_bpp := 1
 
-   end;
+        pix_format_gray8:
+            m_sys_format := pix_format_bgr24
+            //pix_format_gray8;{hack}
+            m_bpp := 8
+            m_sys_bpp := 24
+            //8;
 
-  pix_format_gray8 :
-   begin
-    m_sys_format:=pix_format_bgr24;//pix_format_gray8;{hack}
-    m_bpp       :=8;
-    m_sys_bpp   :=24;//8;
+        pix_format_gray16:
+            m_sys_format := pix_format_gray8
+            m_bpp := 16
+            m_sys_bpp := 8
 
-   end;
+        pix_format_rgb565 , pix_format_rgb555:
+            m_sys_format := pix_format_rgb555
+            m_bpp := 16
+            m_sys_bpp := 16
 
-  pix_format_gray16 :
-   begin
-    m_sys_format:=pix_format_gray8;
-    m_bpp       :=16;
-    m_sys_bpp   :=8;
+        pix_format_rgbAAA , pix_format_bgrAAA , pix_format_rgbBBA , pix_format_bgrABB:
+            m_sys_format := pix_format_bgr24
+            m_bpp := 32
+            m_sys_bpp := 24
 
-   end;
+        pix_format_rgb24 , pix_format_bgr24:
+            m_sys_format := pix_format_bgr24
+            m_bpp := 24
+            m_sys_bpp := 24
 
-  pix_format_rgb565 ,
-  pix_format_rgb555 :
-   begin
-    m_sys_format:=pix_format_rgb555;
-    m_bpp       :=16;
-    m_sys_bpp   :=16;
+        pix_format_rgb48 , pix_format_bgr48:
+            m_sys_format := pix_format_bgr24
+            m_bpp := 48
+            m_sys_bpp := 24
 
-   end;
+        pix_format_bgra32 , pix_format_abgr32 , pix_format_argb32 , pix_format_rgba32:
+            m_sys_format := pix_format_bgra32
+            m_bpp := 32
+            m_sys_bpp := 32
 
-  pix_format_rgbAAA ,
-  pix_format_bgrAAA ,
-  pix_format_rgbBBA ,
-  pix_format_bgrABB :
-   begin
-    m_sys_format:=pix_format_bgr24;
-    m_bpp       :=32;
-    m_sys_bpp   :=24;
-   
-   end;
+        pix_format_bgra64 , pix_format_abgr64 , pix_format_argb64 , pix_format_rgba64:
+            m_sys_format := pix_format_bgra32
+            m_bpp := 64
+            m_sys_bpp := 32
 
-  pix_format_rgb24 ,
-  pix_format_bgr24 :
-   begin
-    m_sys_format:=pix_format_bgr24;
-    m_bpp       :=24;
-    m_sys_bpp   :=24;
-
-   end;
-
-  pix_format_rgb48 ,
-  pix_format_bgr48 :
-   begin
-    m_sys_format:=pix_format_bgr24;
-    m_bpp       :=48;
-    m_sys_bpp   :=24;
-
-   end;
-
-  pix_format_bgra32 ,
-  pix_format_abgr32 ,
-  pix_format_argb32 ,
-  pix_format_rgba32 :
-   begin
-    m_sys_format:=pix_format_bgra32;
-    m_bpp       :=32;
-    m_sys_bpp   :=32;
-
-   end;
-
-  pix_format_bgra64 ,
-  pix_format_abgr64 ,
-  pix_format_argb64 ,
-  pix_format_rgba64 :
-   begin
-    m_sys_format:=pix_format_bgra32;
-    m_bpp       :=64;
-    m_sys_bpp   :=32;
-
-   end;
-
- end;
-
- QueryPerformanceFrequency(m_sw_freq );{hack}
- QueryPerformanceCounter  (m_sw_start );
-
-end;
+    QueryPerformanceFrequency ( m_sw_freq )
+    {hack}
+    QueryPerformanceCounter ( m_sw_start )
 
 { DESTRUCT }
-destructor platform_specific.Destruct;
-var
- i : unsigned;
+destructor platform_specific . Destruct:
+    var
+        i : unsigned
 
-begin
- m_pmap_window.Destruct;
+    m_pmap_window . Destruct
 
- for i:=0 to max_images - 1 do
-  m_pmap_img[i ].Destruct;
-
-end;
+    for i := 0 to max_images - 1 do:
+        m_pmap_img [ i ] . Destruct
 
 { CREATE_PMAP }
-procedure platform_specific.create_pmap;
-begin
- m_pmap_window.create(width ,height ,m_bpp );
+procedure platform_specific . create_pmap:
+    m_pmap_window . create ( width , height , m_bpp )
 
- if m_flip_y then
-  wnd.attach(
-   m_pmap_window._buf ,
-   m_pmap_window._width ,
-   m_pmap_window._height ,
-   m_pmap_window._stride )
-
- else
-  wnd.attach(
-   m_pmap_window._buf ,
-   m_pmap_window._width ,
-   m_pmap_window._height ,
-   -m_pmap_window._stride )
-
-end;
+    if m_flip_y then:
+        wnd . attach ( m_pmap_window . _buf , m_pmap_window . _width , m_pmap_window . _height , m_pmap_window . _stride )
+    else:
+        wnd . attach ( m_pmap_window . _buf , m_pmap_window . _width , m_pmap_window . _height , - m_pmap_window . _stride )
 
 { convert_pmap }
-procedure convert_pmap(dst ,src : rendering_buffer_ptr; format : pix_format_e );
-begin
- case format of
-  pix_format_gray8 :
-   color_conv(dst ,src ,color_conv_gray8_to_bgr24 );
+procedure convert_pmap ( dst , src : rendering_buffer_ptr ; format : pix_format_e ):
+    case format of:
+        pix_format_gray8:
+            color_conv ( dst , src , color_conv_gray8_to_bgr24 )
 
-  pix_format_gray16 :
-   color_conv(dst ,src ,color_conv_gray16_to_gray8 );
+        pix_format_gray16:
+            color_conv ( dst , src , color_conv_gray16_to_gray8 )
 
-  pix_format_rgb565 :
-   color_conv(dst ,src ,color_conv_rgb565_to_rgb555 );
+        pix_format_rgb565:
+            color_conv ( dst , src , color_conv_rgb565_to_rgb555 )
 
-  pix_format_rgbAAA :
-   color_conv(dst ,src ,color_conv_rgbAAA_to_bgr24 );
+        pix_format_rgbAAA:
+            color_conv ( dst , src , color_conv_rgbAAA_to_bgr24 )
 
-  pix_format_bgrAAA :
-   color_conv(dst ,src ,color_conv_bgrAAA_to_bgr24 );
+        pix_format_bgrAAA:
+            color_conv ( dst , src , color_conv_bgrAAA_to_bgr24 )
 
-  pix_format_rgbBBA :
-   color_conv(dst ,src ,color_conv_rgbBBA_to_bgr24 );
+        pix_format_rgbBBA:
+            color_conv ( dst , src , color_conv_rgbBBA_to_bgr24 )
 
-  pix_format_bgrABB :
-   color_conv(dst ,src ,color_conv_bgrABB_to_bgr24 );
+        pix_format_bgrABB:
+            color_conv ( dst , src , color_conv_bgrABB_to_bgr24 )
 
-  pix_format_rgb24 :
-   color_conv(dst ,src ,color_conv_rgb24_to_bgr24 );
+        pix_format_rgb24:
+            color_conv ( dst , src , color_conv_rgb24_to_bgr24 )
 
-  pix_format_rgb48 :
-   color_conv(dst ,src ,color_conv_rgb48_to_bgr24 );
+        pix_format_rgb48:
+            color_conv ( dst , src , color_conv_rgb48_to_bgr24 )
 
-  pix_format_bgr48 :
-   color_conv(dst ,src ,color_conv_bgr48_to_bgr24 );
+        pix_format_bgr48:
+            color_conv ( dst , src , color_conv_bgr48_to_bgr24 )
 
-  pix_format_abgr32 :
-   color_conv(dst ,src ,color_conv_abgr32_to_bgra32 );
+        pix_format_abgr32:
+            color_conv ( dst , src , color_conv_abgr32_to_bgra32 )
 
-  pix_format_argb32 :
-   color_conv(dst ,src ,color_conv_argb32_to_bgra32 );
+        pix_format_argb32:
+            color_conv ( dst , src , color_conv_argb32_to_bgra32 )
 
-  pix_format_rgba32 :
-   color_conv(dst ,src ,color_conv_rgba32_to_bgra32 );
+        pix_format_rgba32:
+            color_conv ( dst , src , color_conv_rgba32_to_bgra32 )
 
-  pix_format_bgra64 :
-   color_conv(dst ,src ,color_conv_bgra64_to_bgra32 );
+        pix_format_bgra64:
+            color_conv ( dst , src , color_conv_bgra64_to_bgra32 )
 
-  pix_format_abgr64 :
-   color_conv(dst ,src ,color_conv_abgr64_to_bgra32 );
+        pix_format_abgr64:
+            color_conv ( dst , src , color_conv_abgr64_to_bgra32 )
 
-  pix_format_argb64 :
-   color_conv(dst ,src ,color_conv_argb64_to_bgra32 );
+        pix_format_argb64:
+            color_conv ( dst , src , color_conv_argb64_to_bgra32 )
 
-  pix_format_rgba64 :
-   color_conv(dst ,src ,color_conv_rgba64_to_bgra32 );
-
- end;
-
-end;
+        pix_format_rgba64:
+            color_conv ( dst , src , color_conv_rgba64_to_bgra32 )
 
 { DISPLAY_PMAP }
-procedure platform_specific.display_pmap;
-var
- pmap_tmp : pixel_map;
- rbuf_tmp : rendering_buffer;
+procedure platform_specific . display_pmap:
+    var
+        pmap_tmp : pixel_map
+        rbuf_tmp : rendering_buffer
 
-begin
- if m_sys_format = m_format then
-  m_pmap_window.draw(dc )
-  
- else
-  begin
-   pmap_tmp.Construct;
-   pmap_tmp.create(m_pmap_window._width ,m_pmap_window._height ,m_sys_bpp );
+    if m_sys_format = m_format then:
+        m_pmap_window . draw ( dc )
+    else:
+        pmap_tmp . Construct
+        pmap_tmp . create ( m_pmap_window . _width , m_pmap_window . _height , m_sys_bpp )
 
-   rbuf_tmp.Construct;
+        rbuf_tmp . Construct
 
-   if m_flip_y then
-    rbuf_tmp.attach(pmap_tmp._buf ,pmap_tmp._width ,pmap_tmp._height ,pmap_tmp._stride )
-   else
-    rbuf_tmp.attach(pmap_tmp._buf ,pmap_tmp._width ,pmap_tmp._height ,-pmap_tmp._stride );
+        if m_flip_y then:
+            rbuf_tmp . attach ( pmap_tmp . _buf , pmap_tmp . _width , pmap_tmp . _height , pmap_tmp . _stride )
+        else:
+            rbuf_tmp . attach ( pmap_tmp . _buf , pmap_tmp . _width , pmap_tmp . _height , - pmap_tmp . _stride )
 
-   convert_pmap (@rbuf_tmp ,src ,m_format );
-   pmap_tmp.draw(dc );
+        convert_pmap ( @ rbuf_tmp , src , m_format )
+        pmap_tmp . draw ( dc )
 
-   rbuf_tmp.Destruct;
-   pmap_tmp.Destruct;
-
-  end;
-
-end;
+        rbuf_tmp . Destruct
+        pmap_tmp . Destruct
 
 { LOAD_PMAP }
-function platform_specific.load_pmap;
-var
- pmap_tmp : pixel_map;
- rbuf_tmp : rendering_buffer;
+function platform_specific . load_pmap:
+    var
+        pmap_tmp : pixel_map
+        rbuf_tmp : rendering_buffer
 
-begin
- pmap_tmp.Construct;
+    pmap_tmp . Construct
 
- if not pmap_tmp.load_from_bmp(fn ) then
-  begin
-   result:=false;
+    if not pmap_tmp . load_from_bmp ( fn ) then:
+        result := false
 
-   pmap_tmp.Destruct;
-   exit;
+        pmap_tmp . Destruct
+        exit
 
-  end;
+    rbuf_tmp . Construct
 
- rbuf_tmp.Construct;
+    if m_flip_y then:
+        rbuf_tmp . attach ( pmap_tmp . _buf , pmap_tmp . _width , pmap_tmp . _height , pmap_tmp . _stride )
+    else:
+        rbuf_tmp . attach ( pmap_tmp . _buf , pmap_tmp . _width , pmap_tmp . _height , - pmap_tmp . _stride )
 
- if m_flip_y then
-  rbuf_tmp.attach(pmap_tmp._buf ,pmap_tmp._width ,pmap_tmp._height ,pmap_tmp._stride )
- else
-  rbuf_tmp.attach(pmap_tmp._buf ,pmap_tmp._width ,pmap_tmp._height ,-pmap_tmp._stride );
+    m_pmap_img [ idx ] . create ( pmap_tmp . _width , pmap_tmp . _height , m_bpp , 0 )
 
- m_pmap_img[idx ].create(pmap_tmp._width ,pmap_tmp._height ,m_bpp ,0 );
+    if m_flip_y then:
+        dst . attach ( m_pmap_img [ idx ] . _buf , m_pmap_img [ idx ] . _width , m_pmap_img [ idx ] . _height , m_pmap_img [ idx ] . _stride )
+    else:
+        dst . attach ( m_pmap_img [ idx ] . _buf , m_pmap_img [ idx ] . _width , m_pmap_img [ idx ] . _height , - m_pmap_img [ idx ] . _stride )
 
- if m_flip_y then
-  dst.attach(
-   m_pmap_img[idx ]._buf ,
-   m_pmap_img[idx ]._width ,
-   m_pmap_img[idx ]._height ,
-   m_pmap_img[idx ]._stride )
- else
-  dst.attach(
-   m_pmap_img[idx ]._buf ,
-   m_pmap_img[idx ]._width ,
-   m_pmap_img[idx ]._height ,
-   -m_pmap_img[idx ]._stride );
+    case m_format of:
+        pix_format_gray8:
+            case pmap_tmp . _bpp of:
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_gray8 )
 
- case m_format of
-  pix_format_gray8 :
-   case pmap_tmp._bpp of
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_gray8 );
+        pix_format_gray16:
+            case pmap_tmp . _bpp of:
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_gray16 )
 
-   end;
+        pix_format_rgb555:
+            case pmap_tmp . _bpp of:
+                16:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_rgb555_to_rgb555 )
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_rgb555 )
+                32:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgra32_to_rgb555 )
 
-  pix_format_gray16 :
-   case pmap_tmp._bpp of
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_gray16 );
+        pix_format_rgb565:
+            case pmap_tmp . _bpp of:
+                16:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_rgb555_to_rgb565 )
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_rgb565 )
+                32:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgra32_to_rgb565 )
 
-   end;
+        pix_format_rgb24:
+            case pmap_tmp . _bpp of:
+                16:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_rgb555_to_rgb24 )
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_rgb24 )
+                32:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgra32_to_rgb24 )
 
-  pix_format_rgb555 :
-   case pmap_tmp._bpp of
-    16 : color_conv(dst ,@rbuf_tmp ,color_conv_rgb555_to_rgb555 );
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_rgb555 );
-    32 : color_conv(dst ,@rbuf_tmp ,color_conv_bgra32_to_rgb555 );
+        pix_format_bgr24:
+            case pmap_tmp . _bpp of:
+                16:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_rgb555_to_bgr24 )
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_bgr24 )
+                32:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgra32_to_bgr24 )
 
-   end;
+        pix_format_rgb48:
+            case pmap_tmp . _bpp of:
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_rgb48 )
 
-  pix_format_rgb565 :
-   case pmap_tmp._bpp of
-    16 : color_conv(dst ,@rbuf_tmp ,color_conv_rgb555_to_rgb565 );
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_rgb565 );
-    32 : color_conv(dst ,@rbuf_tmp ,color_conv_bgra32_to_rgb565 );
+        pix_format_bgr48:
+            case pmap_tmp . _bpp of:
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_bgr48 )
 
-   end;
+        pix_format_abgr32:
+            case pmap_tmp . _bpp of:
+                16:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_rgb555_to_abgr32 )
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_abgr32 )
+                32:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgra32_to_abgr32 )
 
-  pix_format_rgb24 :
-   case pmap_tmp._bpp of
-    16 : color_conv(dst ,@rbuf_tmp ,color_conv_rgb555_to_rgb24 );
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_rgb24 );
-    32 : color_conv(dst ,@rbuf_tmp ,color_conv_bgra32_to_rgb24 );
+        pix_format_argb32:
+            case pmap_tmp . _bpp of:
+                16:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_rgb555_to_argb32 )
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_argb32 )
+                32:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgra32_to_argb32 )
 
-   end;
+        pix_format_bgra32:
+            case pmap_tmp . _bpp of:
+                16:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_rgb555_to_bgra32 )
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_bgra32 )
+                32:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgra32_to_bgra32 )
 
-  pix_format_bgr24 :
-   case pmap_tmp._bpp of
-    16 : color_conv(dst ,@rbuf_tmp ,color_conv_rgb555_to_bgr24 );
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_bgr24 );
-    32 : color_conv(dst ,@rbuf_tmp ,color_conv_bgra32_to_bgr24 );
+        pix_format_rgba32:
+            case pmap_tmp . _bpp of:
+                16:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_rgb555_to_rgba32 )
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_rgba32 )
+                32:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgra32_to_rgba32 )
 
-   end;
+        pix_format_abgr64:
+            case pmap_tmp . _bpp of:
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_abgr64 )
 
-  pix_format_rgb48 :
-   case pmap_tmp._bpp of
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_rgb48 );
+        pix_format_argb64:
+            case pmap_tmp . _bpp of:
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_argb64 )
 
-   end;
+        pix_format_bgra64:
+            case pmap_tmp . _bpp of:
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_bgra64 )
 
-  pix_format_bgr48 :
-   case pmap_tmp._bpp of
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_bgr48 );
+        pix_format_rgba64:
+            case pmap_tmp . _bpp of:
+                24:
+                    color_conv ( dst , @ rbuf_tmp , color_conv_bgr24_to_rgba64 )
 
-   end;
+    pmap_tmp . Destruct
+    rbuf_tmp . Destruct
 
-  pix_format_abgr32 :
-   case pmap_tmp._bpp of
-    16 : color_conv(dst ,@rbuf_tmp ,color_conv_rgb555_to_abgr32 );
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_abgr32 );
-    32 : color_conv(dst ,@rbuf_tmp ,color_conv_bgra32_to_abgr32 );
-
-   end;
-
-  pix_format_argb32 :
-   case pmap_tmp._bpp of
-    16 : color_conv(dst ,@rbuf_tmp ,color_conv_rgb555_to_argb32 );
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_argb32 );
-    32 : color_conv(dst ,@rbuf_tmp ,color_conv_bgra32_to_argb32 );
-
-   end;
-
-  pix_format_bgra32 :
-   case pmap_tmp._bpp of
-    16 : color_conv(dst ,@rbuf_tmp ,color_conv_rgb555_to_bgra32 );
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_bgra32 );
-    32 : color_conv(dst ,@rbuf_tmp ,color_conv_bgra32_to_bgra32 );
-
-   end;
-
-  pix_format_rgba32 :
-   case pmap_tmp._bpp of
-    16 : color_conv(dst ,@rbuf_tmp ,color_conv_rgb555_to_rgba32 );
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_rgba32 );
-    32 : color_conv(dst ,@rbuf_tmp ,color_conv_bgra32_to_rgba32 );
-
-   end;
-
-  pix_format_abgr64 :
-   case pmap_tmp._bpp of
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_abgr64 );
-
-   end;
-
-  pix_format_argb64 :
-   case pmap_tmp._bpp of
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_argb64 );
-
-   end;
-
-  pix_format_bgra64 :
-   case pmap_tmp._bpp of
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_bgra64 );
-
-   end;
-
-  pix_format_rgba64 :
-   case pmap_tmp._bpp of
-    24 : color_conv(dst ,@rbuf_tmp ,color_conv_bgr24_to_rgba64 );
-
-   end;
-
- end;
-
- pmap_tmp.Destruct;
- rbuf_tmp.Destruct;
-
- result:=true;
-
-end;
+    result := true
 
 { SAVE_PMAP }
-function platform_specific.save_pmap;
-var
- pmap_tmp : pixel_map;
- rbuf_tmp : rendering_buffer;
+function platform_specific . save_pmap:
+    var
+        pmap_tmp : pixel_map
+        rbuf_tmp : rendering_buffer
 
-begin
- if m_sys_format = m_format then
-  begin
-   result:=m_pmap_img[idx ].save_as_bmp(fn );
+    if m_sys_format = m_format then:
+        result := m_pmap_img [ idx ] . save_as_bmp ( fn )
 
-   exit;
+        exit
 
-  end;
+    pmap_tmp . Construct
+    pmap_tmp . create ( m_pmap_img [ idx ] . _width , m_pmap_img [ idx ] . _height , m_sys_bpp )
 
- pmap_tmp.Construct;
- pmap_tmp.create(
-  m_pmap_img[idx ]._width ,
-  m_pmap_img[idx ]._height ,
-  m_sys_bpp );
+    rbuf_tmp . Construct
 
- rbuf_tmp.Construct;
+    if m_flip_y then:
+        rbuf_tmp . attach ( pmap_tmp . _buf , pmap_tmp . _width , pmap_tmp . _height , pmap_tmp . _stride )
+    else:
+        rbuf_tmp . attach ( pmap_tmp . _buf , pmap_tmp . _width , pmap_tmp . _height , - pmap_tmp . _stride )
 
- if m_flip_y then
-  rbuf_tmp.attach(pmap_tmp._buf ,pmap_tmp._width ,pmap_tmp._height ,pmap_tmp._stride )
- else
-  rbuf_tmp.attach(pmap_tmp._buf ,pmap_tmp._width ,pmap_tmp._height ,-pmap_tmp._stride );
+    convert_pmap ( @ rbuf_tmp , src , m_format )
 
- convert_pmap(@rbuf_tmp ,src ,m_format );
+    result := pmap_tmp . save_as_bmp ( fn )
 
- result:=pmap_tmp.save_as_bmp(fn );
-
- rbuf_tmp.Destruct;
- pmap_tmp.Destruct;
-
-end;
+    rbuf_tmp . Destruct
+    pmap_tmp . Destruct
 
 { TRANSLATE }
-function platform_specific.translate;
-begin
- if keycode > 255 then
-  m_last_translated_key:=0
- else
-  m_last_translated_key:=m_keymap[keycode ];
-
-end;
+function platform_specific . translate:
+    if keycode > 255 then:
+        m_last_translated_key := 0
+    else:
+        m_last_translated_key := m_keymap [ keycode ]
 
 { CONSTRUCT }
-constructor platform_support.Construct;
-var
- i : unsigned;
+constructor platform_support . Construct:
+    var
+        i : unsigned
 
-begin
-{OpenCPL++}
- if specific <> NIL then
-  m_specific:=specific
+    {OpenCPL++}
+    if specific <> NIL then:
+        m_specific := specific
+    else:
+        {/OpenCPL++}
+        new ( m_specific , Construct ( format_ , flip_y_ ) )
 
- else
-{/OpenCPL++}
-  new(m_specific ,Construct(format_ ,flip_y_ ) );
+    m_ctrls . Construct
+    m_rbuf_window . Construct
 
- m_ctrls.Construct;
- m_rbuf_window.Construct;
+    for i := 0 to max_images - 1 do:
+        m_rbuf_img [ i ] . Construct
 
- for i:=0 to max_images - 1 do
-  m_rbuf_img[i ].Construct;
+    m_resize_mtx . Construct
 
- m_resize_mtx.Construct;
+    m_format := format_
 
- m_format:=format_;
+    m_bpp := m_specific . m_bpp
 
- m_bpp:=m_specific.m_bpp;
+    m_window_flags := 0
+    m_wait_mode := true
+    m_flip_y := flip_y_
 
- m_window_flags:=0;
- m_wait_mode   :=true;
- m_flip_y      :=flip_y_;
+    m_initial_width := 10
+    m_initial_height := 10
 
- m_initial_width :=10;
- m_initial_height:=10;
-
- m_caption:='Anti-Grain Geometry Application'#0;
-
-end;
+    m_caption := 'Anti-Grain Geometry Application'#0
 
 { DESTRUCT }
-destructor platform_support.Destruct;
-var
- i : unsigned;
+destructor platform_support . Destruct:
+    var
+        i : unsigned
 
-begin
- dispose(m_specific ,Destruct );
- 
- m_ctrls.Destruct;
- m_rbuf_window.Destruct;
+    dispose ( m_specific , Destruct )
 
- for i:=0 to max_images - 1 do
-  m_rbuf_img[i ].Destruct;
+    m_ctrls . Destruct
+    m_rbuf_window . Destruct
 
-end;
+    for i := 0 to max_images - 1 do:
+        m_rbuf_img [ i ] . Destruct
 
 { CAPTION_ }
-procedure platform_support.caption_;
-begin
- m_caption:=cap + #0;
+procedure platform_support . caption_:
+    m_caption := cap + #0
 
- dec(byte(m_caption[0 ] ) );
+    dec ( byte ( m_caption [ 0 ] ) )
 
- if m_specific.m_hwnd <> 0 then
-  SetWindowText(m_specific.m_hwnd ,@m_caption[1 ] );
-
-end;
+    if m_specific . m_hwnd <> 0 then:
+        SetWindowText ( m_specific . m_hwnd , @ m_caption [ 1 ] )
 
 { LOAD_IMG }
-function platform_support.load_img;
-var
- f : file;
+function platform_support . load_img:
+    var
+        f : file
 
-begin
- if idx < max_images then
-  begin
-   file_:=file_ + _img_ext;
+    if idx < max_images then:
+        file_ := file_ + _img_ext
 
-   AssignFile(f ,file_ );
-   reset     (f ,1 );
+        AssignFile ( f , file_ )
+        reset ( f , 1 )
 
-   if ioresult <> 0 then
-    file_:='bmp\' + file_;
+        if ioresult <> 0 then:
+            file_ := 'bmp\' + file_
 
-   close(f );
+        close ( f )
 
-   result:=m_specific.load_pmap(file_ ,idx ,@m_rbuf_img[idx ] );
+        result := m_specific . load_pmap ( file_ , idx , @ m_rbuf_img [ idx ] )
 
-  end
- else
-  result:=true;
-
-end;
+    else:
+        result := true
 
 { SAVE_IMG }
-function platform_support.save_img;
-begin
- if idx < max_images then
-  result:=m_specific.save_pmap(file_ ,idx ,@m_rbuf_img[idx ] )
- else
-  result:=true;
-
-end;
+function platform_support . save_img:
+    if idx < max_images then:
+        result := m_specific . save_pmap ( file_ , idx , @ m_rbuf_img [ idx ] )
+    else:
+        result := true
 
 { CREATE_IMG }
-function platform_support.create_img;
-begin
- if idx < max_images then
-  begin
-   if width_ = 0 then
-    width_:=m_specific.m_pmap_window._width;
+function platform_support . create_img:
+    if idx < max_images then:
+        if width_ = 0 then:
+            width_ := m_specific . m_pmap_window . _width
 
-   if height_ = 0 then
-    height_:=m_specific.m_pmap_window._height;
+        if height_ = 0 then:
+            height_ := m_specific . m_pmap_window . _height
 
-   m_specific.m_pmap_img[idx ].create(width_ ,height_ ,m_specific.m_bpp );
+        m_specific . m_pmap_img [ idx ] . create ( width_ , height_ , m_specific . m_bpp )
 
-   if m_flip_y then
-    m_rbuf_img[idx ].attach(
-     m_specific.m_pmap_img[idx ]._buf ,
-     m_specific.m_pmap_img[idx ]._width ,
-     m_specific.m_pmap_img[idx ]._height ,
-     m_specific.m_pmap_img[idx ]._stride )
-   else
-    m_rbuf_img[idx ].attach(
-     m_specific.m_pmap_img[idx ]._buf ,
-     m_specific.m_pmap_img[idx ]._width ,
-     m_specific.m_pmap_img[idx ]._height ,
-     -m_specific.m_pmap_img[idx ]._stride );
+        if m_flip_y then:
+            m_rbuf_img [ idx ] . attach ( m_specific . m_pmap_img [ idx ] . _buf , m_specific . m_pmap_img [ idx ] . _width , m_specific . m_pmap_img [ idx ] . _height , m_specific . m_pmap_img [ idx ] . _stride )
+        else:
+            m_rbuf_img [ idx ] . attach ( m_specific . m_pmap_img [ idx ] . _buf , m_specific . m_pmap_img [ idx ] . _width , m_specific . m_pmap_img [ idx ] . _height , - m_specific . m_pmap_img [ idx ] . _stride )
 
-   result:=true;
+        result := true
 
-  end
- else
-  result:=false;
-
-end;
+    else:
+        result := false
 
 { get_key_flags }
-function get_key_flags(wflags : int ) : unsigned;
-var
- flags : unsigned;
+function get_key_flags ( wflags : int ) : unsigned:
+    var
+        flags : unsigned
 
-begin
- flags:=0;
+    flags := 0
 
- if wflags and MK_LBUTTON <> 0 then
-  flags:=flags or mouse_left;
+    if wflags and MK_LBUTTON <> 0 then:
+        flags := flags or mouse_left
 
- if wflags and MK_RBUTTON <> 0 then
-  flags:=flags or mouse_right;
+    if wflags and MK_RBUTTON <> 0 then:
+        flags := flags or mouse_right
 
- if wflags and MK_SHIFT <> 0 then
-  flags:=flags or kbd_shift;
+    if wflags and MK_SHIFT <> 0 then:
+        flags := flags or kbd_shift
 
- if wflags and MK_CONTROL <> 0 then
-  flags:=flags or kbd_ctrl;
+    if wflags and MK_CONTROL <> 0 then:
+        flags := flags or kbd_ctrl
 
- result:=flags;
-
-end;
+    result := flags
 
 { window_proc }
-function window_proc(Wnd : HWND; Msg : UINT; WPar : WParam; LPar : LParam ) : LResult; stdcall;
-var
- ps  : TPaintStruct;
- app : platform_support_ptr;
- ret : LResult;
+function window_proc ( Wnd : HWND ; Msg : UINT ; WPar : WParam ; LPar : LParam ) : LResult; stdcall:
+    var
+        ps : TPaintStruct
+        app : platform_support_ptr
+        ret : LResult
 
- dc ,paintDC : HDC;
+        dc , paintDC : HDC
 
- left ,up ,right ,down : boolean;
+        left , up , right , down : boolean
 
- ss : shortstring;
+        ss : shortstring
 
-begin
- app:=platform_support_ptr(GetWindowLong(Wnd ,GWL_USERDATA ) );
+    app := platform_support_ptr ( GetWindowLong ( Wnd , GWL_USERDATA ) )
 
- if app = NIL then
-  begin
-   if Msg = WM_DESTROY then
-    begin
-     PostQuitMessage(0 );
+    if app = NIL then:
+        if Msg = WM_DESTROY then:
+            PostQuitMessage ( 0 )
 
-     result:=0;
+            result := 0
 
-     exit;
+            exit
 
-    end;
+        result := DefWindowProc ( Wnd , msg , WPar , LPar )
 
-   result:=DefWindowProc(Wnd ,msg ,WPar ,LPar );
+        exit
 
-   exit;
+    dc := GetDC ( app . m_specific . m_hwnd )
 
-  end;
+    app . m_specific . m_current_dc := dc
 
- dc:=GetDC(app.m_specific.m_hwnd );
+    ret := 0
 
- app.m_specific.m_current_dc:=dc;
+    case Msg of:
+        WM_CREATE:
+            NoP
 
- ret:=0;
+        WM_SIZE:
+            app . m_specific . create_pmap ( int16 ( int32u_ ( LPar ) . low ) , int16 ( int32u_ ( LPar ) . high ) , app . rbuf_window )
+            app . trans_affine_resizing_ ( int16 ( int32u_ ( LPar ) . low ) , int16 ( int32u_ ( LPar ) . high ) )
 
- case Msg of
-  WM_CREATE :
-   NoP;
+            app . on_resize ( int16 ( int32u_ ( LPar ) . low ) , int16 ( int32u_ ( LPar ) . high ) )
+            app . force_redraw
 
-  WM_SIZE :
-   begin
-    app.m_specific.create_pmap(int16(int32u_(LPar ).low ) ,int16(int32u_(LPar ).high ) ,app.rbuf_window );
-    app.trans_affine_resizing_(int16(int32u_(LPar ).low ) ,int16(int32u_(LPar ).high ) );
+        WM_ERASEBKGND:
+            NoP
 
-    app.on_resize(int16(int32u_(LPar ).low ) ,int16(int32u_(LPar ).high ) );
-    app.force_redraw;
+        WM_LBUTTONDOWN:
+            SetCapture ( app . m_specific . m_hwnd )
 
-   end;
+            app . m_specific . m_cur_x := int16 ( int32u_ ( LPar ) . low )
 
-  WM_ERASEBKGND :
-   NoP;
+            if app . _flip_y then:
+                app . m_specific . m_cur_y := int ( app . rbuf_window . _height ) - int16 ( int32u_ ( LPar ) . high )
+            else:
+                app . m_specific . m_cur_y := int16 ( int32u_ ( LPar ) . high )
 
-  WM_LBUTTONDOWN :
-   begin
-    SetCapture(app.m_specific.m_hwnd );
+            app . m_specific . m_input_flags := mouse_left or get_key_flags ( WPar )
 
-    app.m_specific.m_cur_x:=int16(int32u_(LPar ).low );
+            app . m_ctrls . set_cur ( app . m_specific . m_cur_x , app . m_specific . m_cur_y )
 
-    if app._flip_y then
-     app.m_specific.m_cur_y:=int(app.rbuf_window._height ) - int16(int32u_(LPar ).high )
-    else
-     app.m_specific.m_cur_y:=int16(int32u_(LPar ).high );
+            if app . m_ctrls . on_mouse_button_down ( app . m_specific . m_cur_x , app . m_specific . m_cur_y ) then:
+                app . on_ctrl_change
+                app . force_redraw
 
-    app.m_specific.m_input_flags:=mouse_left or get_key_flags(WPar );
+            else if app . m_ctrls . in_rect ( app . m_specific . m_cur_x , app . m_specific . m_cur_y ) then:
+                if app . m_ctrls . set_cur ( app . m_specific . m_cur_x , app . m_specific . m_cur_y ) then:
+                    app . on_ctrl_change
+                    app . force_redraw
 
-    app.m_ctrls.set_cur(app.m_specific.m_cur_x ,app.m_specific.m_cur_y );
+                else:
+            else:
+                app . on_mouse_button_down ( app . m_specific . m_cur_x , app . m_specific . m_cur_y , app . m_specific . m_input_flags )
 
-    if app.m_ctrls.on_mouse_button_down(app.m_specific.m_cur_x ,app.m_specific.m_cur_y ) then
-     begin
-      app.on_ctrl_change;
-      app.force_redraw;
+        WM_LBUTTONUP:
+            ReleaseCapture
 
-     end
-    else
-     if app.m_ctrls.in_rect(app.m_specific.m_cur_x ,app.m_specific.m_cur_y ) then
-      if app.m_ctrls.set_cur(app.m_specific.m_cur_x ,app.m_specific.m_cur_y ) then
-       begin
-        app.on_ctrl_change;
-        app.force_redraw;
+            app . m_specific . m_cur_x := int16 ( int32u_ ( LPar ) . low )
 
-       end
-      else
-     else
-      app.on_mouse_button_down(
-       app.m_specific.m_cur_x ,
-       app.m_specific.m_cur_y ,
-       app.m_specific.m_input_flags );
+            if app . _flip_y then:
+                app . m_specific . m_cur_y := int ( app . rbuf_window . _height ) - int16 ( int32u_ ( LPar ) . high )
+            else:
+                app . m_specific . m_cur_y := int16 ( int32u_ ( LPar ) . high )
 
-   end;
+            app . m_specific . m_input_flags := mouse_left or get_key_flags ( WPar )
 
-  WM_LBUTTONUP :
-   begin
-    ReleaseCapture;
+            if app . m_ctrls . on_mouse_button_up ( app . m_specific . m_cur_x , app . m_specific . m_cur_y ) then:
+                app . on_ctrl_change
+                app . force_redraw
 
-    app.m_specific.m_cur_x:=int16(int32u_(LPar ).low );
+            app . on_mouse_button_up ( app . m_specific . m_cur_x , app . m_specific . m_cur_y , app . m_specific . m_input_flags )
 
-    if app._flip_y then
-     app.m_specific.m_cur_y:=int(app.rbuf_window._height ) - int16(int32u_(LPar ).high )
-    else
-     app.m_specific.m_cur_y:=int16(int32u_(LPar ).high );
+        WM_RBUTTONDOWN:
+            SetCapture ( app . m_specific . m_hwnd )
 
-    app.m_specific.m_input_flags:=mouse_left or get_key_flags(WPar ); 
-
-    if app.m_ctrls.on_mouse_button_up(app.m_specific.m_cur_x ,app.m_specific.m_cur_y ) then
-     begin
-      app.on_ctrl_change;
-      app.force_redraw;
+            app . m_specific . m_cur_x := int16 ( int32u_ ( LPar ) . low )
 
-     end;
+            if app . _flip_y then:
+                app . m_specific . m_cur_y := int ( app . rbuf_window . _height ) - int16 ( int32u_ ( LPar ) . high )
+            else:
+                app . m_specific . m_cur_y := int16 ( int32u_ ( LPar ) . high )
 
-    app.on_mouse_button_up(
-     app.m_specific.m_cur_x ,
-     app.m_specific.m_cur_y ,
-     app.m_specific.m_input_flags );
-
-   end;
+            app . m_specific . m_input_flags := mouse_right or get_key_flags ( WPar )
 
-  WM_RBUTTONDOWN :
-   begin
-    SetCapture(app.m_specific.m_hwnd );
+            app . on_mouse_button_down ( app . m_specific . m_cur_x , app . m_specific . m_cur_y , app . m_specific . m_input_flags )
 
-    app.m_specific.m_cur_x:=int16(int32u_(LPar ).low );
+        WM_RBUTTONUP:
+            ReleaseCapture
 
-    if app._flip_y then
-     app.m_specific.m_cur_y:=int(app.rbuf_window._height ) - int16(int32u_(LPar ).high )
-    else
-     app.m_specific.m_cur_y:=int16(int32u_(LPar ).high );
+            app . m_specific . m_cur_x := int16 ( int32u_ ( LPar ) . low )
 
-    app.m_specific.m_input_flags:=mouse_right or get_key_flags(WPar );
+            if app . _flip_y then:
+                app . m_specific . m_cur_y := int ( app . rbuf_window . _height ) - int16 ( int32u_ ( LPar ) . high )
+            else:
+                app . m_specific . m_cur_y := int16 ( int32u_ ( LPar ) . high )
 
-    app.on_mouse_button_down(
-     app.m_specific.m_cur_x ,
-     app.m_specific.m_cur_y ,
-     app.m_specific.m_input_flags );
+            app . m_specific . m_input_flags := mouse_right or get_key_flags ( WPar )
 
-   end;
+            app . on_mouse_button_up ( app . m_specific . m_cur_x , app . m_specific . m_cur_y , app . m_specific . m_input_flags )
 
-  WM_RBUTTONUP :
-   begin
-    ReleaseCapture;
+        WM_MOUSEMOVE:
+            app . m_specific . m_cur_x := int16 ( int32u_ ( LPar ) . low )
 
-    app.m_specific.m_cur_x:=int16(int32u_(LPar ).low );
+            if app . _flip_y then:
+                app . m_specific . m_cur_y := int ( app . rbuf_window . _height ) - int16 ( int32u_ ( LPar ) . high )
+            else:
+                app . m_specific . m_cur_y := int16 ( int32u_ ( LPar ) . high )
 
-    if app._flip_y then
-     app.m_specific.m_cur_y:=int(app.rbuf_window._height ) - int16(int32u_(LPar ).high )
-    else
-     app.m_specific.m_cur_y:=int16(int32u_(LPar ).high );
-
-    app.m_specific.m_input_flags:=mouse_right or get_key_flags(WPar );
-
-    app.on_mouse_button_up(
-     app.m_specific.m_cur_x ,
-     app.m_specific.m_cur_y ,
-     app.m_specific.m_input_flags );
-
-   end;
-
-  WM_MOUSEMOVE :
-   begin
-    app.m_specific.m_cur_x:=int16(int32u_(LPar ).low );
-
-    if app._flip_y then
-     app.m_specific.m_cur_y:=int(app.rbuf_window._height ) - int16(int32u_(LPar ).high )
-    else
-     app.m_specific.m_cur_y:=int16(int32u_(LPar ).high );
-
-    app.m_specific.m_input_flags:=get_key_flags(WPar );
-
-    if app.m_ctrls.on_mouse_move(
-        app.m_specific.m_cur_x ,
-        app.m_specific.m_cur_y ,
-        ((app.m_specific.m_input_flags and mouse_left ) <> 0 ) ) then
-     begin
-      app.on_ctrl_change;
-      app.force_redraw;
-     
-     end
-    else
-     if not app.m_ctrls.in_rect(app.m_specific.m_cur_x ,app.m_specific.m_cur_y ) then
-      app.on_mouse_move(
-       app.m_specific.m_cur_x ,
-       app.m_specific.m_cur_y ,
-       app.m_specific.m_input_flags );
-
-   end;
-
-  WM_SYSKEYDOWN ,WM_KEYDOWN :
-   begin
-    app.m_specific.m_last_translated_key:=0;
-
-    case WPar of
-     VK_CONTROL :
-      app.m_specific.m_input_flags:=app.m_specific.m_input_flags or kbd_ctrl;
-
-     VK_SHIFT :
-      app.m_specific.m_input_flags:=app.m_specific.m_input_flags or kbd_shift;
+            app . m_specific . m_input_flags := get_key_flags ( WPar )
 
-     VK_F4 :
-      if LPar and $20000000 <> 0 then
-       app.quit
-      else
-       app.m_specific.translate(WPar );
+            if app . m_ctrls . on_mouse_move ( app . m_specific . m_cur_x , app . m_specific . m_cur_y , ( ( app . m_specific . m_input_flags and mouse_left ) <> 0 ) ) then:
+                app . on_ctrl_change
+                app . force_redraw
 
-     else
-      app.m_specific.translate(WPar );
+            else if not app . m_ctrls . in_rect ( app . m_specific . m_cur_x , app . m_specific . m_cur_y ) then:
+                app . on_mouse_move ( app . m_specific . m_cur_x , app . m_specific . m_cur_y , app . m_specific . m_input_flags )
 
-    end;
+        WM_SYSKEYDOWN , WM_KEYDOWN:
+            app . m_specific . m_last_translated_key := 0
 
-    if app.m_specific.m_last_translated_key <> 0 then
-     begin
-      left :=false;
-      up   :=false;
-      right:=false;
-      down :=false;
+            case WPar of:
+                VK_CONTROL:
+                    app . m_specific . m_input_flags := app . m_specific . m_input_flags or kbd_ctrl
 
-      case app.m_specific.m_last_translated_key of
-       key_left :
-        left:=true;
+                VK_SHIFT:
+                    app . m_specific . m_input_flags := app . m_specific . m_input_flags or kbd_shift
 
-       key_up :
-        up:=true;
+                VK_F4:
+                    if LPar and $20000000 <> 0 then:
+                        app . quit
+                    else:
+                        app . m_specific . translate ( WPar )
 
-       key_right :
-        right:=true;
+                else:
+                    app . m_specific . translate ( WPar )
 
-       key_down :
-        down:=true;
+            if app . m_specific . m_last_translated_key <> 0 then:
+                left := false
+                up := false
+                right := false
+                down := false
 
-       key_f2 :
-        begin
-         app.copy_window_to_img(max_images - 1 );
-         app.save_img          (max_images - 1 ,'screenshot.bmp' );
+                case app . m_specific . m_last_translated_key of:
+                    key_left:
+                        left := true
 
-        end;
+                    key_up:
+                        up := true
 
-      end;
+                    key_right:
+                        right := true
 
-      if app._window_flags and window_process_all_keys <> 0 then
-       app.on_key(
-        app.m_specific.m_cur_x ,
-        app.m_specific.m_cur_y ,
-        app.m_specific.m_last_translated_key ,
-        app.m_specific.m_input_flags )
-        
-      else
-       if app.m_ctrls.on_arrow_keys(left ,right ,down ,up ) then
-        begin
-         app.on_ctrl_change;
-         app.force_redraw;
+                    key_down:
+                        down := true
 
-        end
-       else
-        app.on_key(
-         app.m_specific.m_cur_x ,
-         app.m_specific.m_cur_y ,
-         app.m_specific.m_last_translated_key ,
-         app.m_specific.m_input_flags );
+                    key_f2:
+                        app . copy_window_to_img ( max_images - 1 )
+                        app . save_img ( max_images - 1 , 'screenshot.bmp' )
 
-     end;
+                if app . _window_flags and window_process_all_keys <> 0 then:
+                    app . on_key ( app . m_specific . m_cur_x , app . m_specific . m_cur_y , app . m_specific . m_last_translated_key , app . m_specific . m_input_flags )
+                else if app . m_ctrls . on_arrow_keys ( left , right , down , up ) then:
+                    app . on_ctrl_change
+                    app . force_redraw
 
-   end;
+                else:
+                    app . on_key ( app . m_specific . m_cur_x , app . m_specific . m_cur_y , app . m_specific . m_last_translated_key , app . m_specific . m_input_flags )
 
-  WM_SYSKEYUP ,WM_KEYUP :
-   begin
-    app.m_specific.m_last_translated_key:=0;
+        WM_SYSKEYUP , WM_KEYUP:
+            app . m_specific . m_last_translated_key := 0
 
-    case WPar of
-     VK_CONTROL :
-      app.m_specific.m_input_flags:=app.m_specific.m_input_flags and (not kbd_ctrl );
+            case WPar of:
+                VK_CONTROL:
+                    app . m_specific . m_input_flags := app . m_specific . m_input_flags and ( not kbd_ctrl )
 
-     VK_SHIFT :
-      app.m_specific.m_input_flags:=app.m_specific.m_input_flags and (not kbd_shift );
+                VK_SHIFT:
+                    app . m_specific . m_input_flags := app . m_specific . m_input_flags and ( not kbd_shift )
 
-    end;
+        WM_CHAR , WM_SYSCHAR:
+            if app . m_specific . m_last_translated_key = 0 then:
+                app . on_key ( app . m_specific . m_cur_x , app . m_specific . m_cur_y , WPar , app . m_specific . m_input_flags )
 
-   end;
+        WM_PAINT:
+            paintDC := BeginPaint ( Wnd , ps )
 
-  WM_CHAR ,WM_SYSCHAR :
-   if app.m_specific.m_last_translated_key = 0 then
-    app.on_key(
-     app.m_specific.m_cur_x ,
-     app.m_specific.m_cur_y ,
-     WPar ,
-     app.m_specific.m_input_flags );
+            app . m_specific . m_current_dc := paintDC
 
-  WM_PAINT :
-   begin
-    paintDC:=BeginPaint(Wnd ,ps );
+            if app . m_specific . m_redraw_flag then:
+                app . on_draw
 
-    app.m_specific.m_current_dc:=paintDC;
+                app . m_specific . m_redraw_flag := false
 
-    if app.m_specific.m_redraw_flag then
-     begin
-      app.on_draw;
+            app . m_specific . display_pmap ( paintDC , app . rbuf_window )
+            app . on_post_draw ( pointer ( @ paintDC ) )
 
-      app.m_specific.m_redraw_flag:=false;
+            app . m_specific . m_current_dc := 0
 
-     end;
+            EndPaint ( Wnd , ps )
 
-    app.m_specific.display_pmap(paintDC ,app.rbuf_window ); 
-    app.on_post_draw           (pointer(@paintDC ) );
+        WM_COMMAND:
+            NoP
 
-    app.m_specific.m_current_dc:=0;
+        WM_DESTROY:
+            PostQuitMessage ( 0 )
 
-    EndPaint(Wnd ,ps );
+        else:
+            ret := DefWindowProc ( Wnd , Msg , WPar , LPar )
 
-   end;
+    app . m_specific . m_current_dc := 0
 
-  WM_COMMAND :
-   NoP;
+    ReleaseDC ( app . m_specific . m_hwnd , dc )
 
-  WM_DESTROY :
-   PostQuitMessage(0 );
-
-  else
-   ret:=DefWindowProc(Wnd ,Msg ,WPar ,LPar );
-
- end;
-
- app.m_specific.m_current_dc:=0;
-
- ReleaseDC(app.m_specific.m_hwnd ,dc );
-
- result:=ret;
-
-end;
+    result := ret
 
 { INIT }
-function platform_support.init;
-var
- wc  : WNDCLASS;
- rct : TRect;
+function platform_support . init:
+    var
+        wc : WNDCLASS
+        rct : TRect
 
- wflags : int;
+        wflags : int
 
-begin
- result:=false;
+    result := false
 
- if m_specific.m_sys_format = pix_format_undefined then
-  exit;
+    if m_specific . m_sys_format = pix_format_undefined then:
+        exit
 
- m_window_flags:=flags;
+    m_window_flags := flags
 
- wflags:=CS_OWNDC or CS_VREDRAW or CS_HREDRAW;
+    wflags := CS_OWNDC or CS_VREDRAW or CS_HREDRAW
 
- wc.lpszClassName:='AGGAppClass';
- wc.lpfnWndProc  :=@window_proc;
- wc.style        :=wflags;
- wc.hInstance    :=hInstance;
- wc.hIcon        :=LoadIcon  (0, IDI_APPLICATION);
- wc.hCursor      :=LoadCursor(0, IDC_ARROW);
- wc.hbrBackground:=COLOR_WINDOW + 1;
- wc.lpszMenuName :='AGGAppMenu';
- wc.cbClsExtra   :=0;
- wc.cbWndExtra   :=0;
+    wc . lpszClassName := 'AGGAppClass'
+    wc . lpfnWndProc := @ window_proc
+    wc . style := wflags
+    wc . hInstance := hInstance
+    wc . hIcon := LoadIcon ( 0 , IDI_APPLICATION )
+    wc . hCursor := LoadCursor ( 0 , IDC_ARROW )
+    wc . hbrBackground := COLOR_WINDOW + 1
+    wc . lpszMenuName := 'AGGAppMenu'
+    wc . cbClsExtra := 0
+    wc . cbWndExtra := 0
 
- RegisterClass(wc );
+    RegisterClass ( wc )
 
- wflags:=WS_OVERLAPPED or WS_CAPTION or WS_SYSMENU or WS_MINIMIZEBOX;
+    wflags := WS_OVERLAPPED or WS_CAPTION or WS_SYSMENU or WS_MINIMIZEBOX
 
- if m_window_flags and window_resize <> 0 then
-  wflags:=wflags or WS_THICKFRAME or WS_MAXIMIZEBOX;
+    if m_window_flags and window_resize <> 0 then:
+        wflags := wflags or WS_THICKFRAME or WS_MAXIMIZEBOX
 
- m_specific.m_hwnd:=
-  CreateWindow(
-   'AGGAppClass' ,@m_caption[1 ] ,wflags ,
-   10 ,10 ,width_ ,height_ ,
-   0 ,0 ,hInstance ,0 );
+    m_specific . m_hwnd := CreateWindow ( 'AGGAppClass' , @ m_caption [ 1 ] , wflags , 10 , 10 , width_ , height_ , 0 , 0 , hInstance , 0 )
 
- if m_specific.m_hwnd = 0 then
-  exit;
+    if m_specific . m_hwnd = 0 then:
+        exit
 
- GetClientRect(m_specific.m_hwnd ,rct );
+    GetClientRect ( m_specific . m_hwnd , rct )
 
- MoveWindow(
-  m_specific.m_hwnd ,    // handle to window
-  10 ,                  // horizontal position
-  10 ,                  // vertical position
-  width_ + (width_ - (rct.right - rct.left ) ) ,
-  height_ + (height_ - (rct.bottom - rct.top ) ) ,
-  false );
+    // handle to window
+    // horizontal position
+    // vertical position
+    MoveWindow ( m_specific . m_hwnd , 10 , 10 , width_ + ( width_ - ( rct . right - rct . left ) ) , height_ + ( height_ - ( rct . bottom - rct . top ) ) , false )
 
- SetWindowLong(m_specific.m_hwnd ,GWL_USERDATA ,ptrcomp(@self ) );
+    SetWindowLong ( m_specific . m_hwnd , GWL_USERDATA , ptrcomp ( @ self ) )
 
- m_specific.create_pmap(width_ ,height_ ,@m_rbuf_window );
+    m_specific . create_pmap ( width_ , height_ , @ m_rbuf_window )
 
- m_initial_width :=width_;
- m_initial_height:=height_;
+    m_initial_width := width_
+    m_initial_height := height_
 
- on_init;
+    on_init
 
- m_specific.m_redraw_flag:=true;
+    m_specific . m_redraw_flag := true
 
- ShowWindow(m_specific.m_hwnd ,SW_SHOW );
+    ShowWindow ( m_specific . m_hwnd , SW_SHOW )
 
- result:=true;
-
-end;
+    result := true
 
 { RUN }
-function platform_support.run;
-var
- msg : TMsg;
+function platform_support . run:
+    var
+        msg : TMsg
 
-begin
- repeat
-  if m_wait_mode then
-   begin
-    if not GetMessage(msg ,0 ,0 ,0 ) then
-     break;
+    repeat:
+        if m_wait_mode then:
+            if not GetMessage ( msg , 0 , 0 , 0 ) then:
+                break
 
-    TranslateMessage(msg );
-    DispatchMessage (msg );
+            TranslateMessage ( msg )
+            DispatchMessage ( msg )
 
-   end
-  else
-   if PeekMessage(msg ,0 ,0 ,0 ,PM_REMOVE ) then
-    begin
-     TranslateMessage(msg );
+        else if PeekMessage ( msg , 0 , 0 , 0 , PM_REMOVE ) then:
+            TranslateMessage ( msg )
 
-     if msg.message = WM_QUIT then
-      break;
+            if msg . message = WM_QUIT then:
+                break
 
-     DispatchMessage(msg ); 
+            DispatchMessage ( msg )
 
-    end
-   else
-    on_idle;
+        else:
+            on_idle
 
- until false;
+    until false
 
- result:=msg.wParam;
-
-end;
+    result := msg . wParam
 
 { QUIT }
-procedure platform_support.quit;
-begin
- if m_specific.m_hwnd <> 0 then
-  DestroyWindow(m_specific.m_hwnd );
+procedure platform_support . quit:
+    if m_specific . m_hwnd <> 0 then:
+        DestroyWindow ( m_specific . m_hwnd )
 
- PostQuitMessage(0 );
-
-end;
+    PostQuitMessage ( 0 )
 
 { _FORMAT }
-function platform_support._format;
-begin
- result:=m_format;
-
-end;
+function platform_support . _format:
+    result := m_format
 
 { _FLIP_Y }
-function platform_support._flip_y;
-begin
- result:=m_flip_y;
-
-end;
+function platform_support . _flip_y:
+    result := m_flip_y
 
 { _BPP }
-function platform_support._bpp;
-begin
- result:=m_bpp;
-
-end;
+function platform_support . _bpp:
+    result := m_bpp
 
 { _WAIT_MODE }
-function platform_support._wait_mode;
-begin
- result:=m_wait_mode;
-
-end;
+function platform_support . _wait_mode:
+    result := m_wait_mode
 
 { WAIT_MODE_ }
-procedure platform_support.wait_mode_;
-begin
- m_wait_mode:=wait_mode;
-
-end;
+procedure platform_support . wait_mode_:
+    m_wait_mode := wait_mode
 
 { FORCE_REDRAW }
-procedure platform_support.force_redraw;
-begin
- m_specific.m_redraw_flag:=true;
+procedure platform_support . force_redraw:
+    m_specific . m_redraw_flag := true
 
- InvalidateRect(m_specific.m_hwnd ,0 ,false );
-
-end;
+    InvalidateRect ( m_specific . m_hwnd , 0 , false )
 
 { UPDATE_WINDOW }
-procedure platform_support.update_window;
-var
- dc : HDC;
+procedure platform_support . update_window:
+    var
+        dc : HDC
 
-begin
- dc:=GetDC(m_specific.m_hwnd );
+    dc := GetDC ( m_specific . m_hwnd )
 
- m_specific.display_pmap(dc ,@m_rbuf_window );
+    m_specific . display_pmap ( dc , @ m_rbuf_window )
 
- ReleaseDC(m_specific.m_hwnd ,dc );
-
-end;
+    ReleaseDC ( m_specific . m_hwnd , dc )
 
 { RBUF_WINDOW }
-function platform_support.rbuf_window;
-begin
- result:=@m_rbuf_window;
-
-end;
+function platform_support . rbuf_window:
+    result := @ m_rbuf_window
 
 { RBUF_IMG }
-function platform_support.rbuf_img;
-begin
- result:=@m_rbuf_img[idx ];
-
-end;
+function platform_support . rbuf_img:
+    result := @ m_rbuf_img [ idx ]
 
 { _IMG_EXT }
-function platform_support._img_ext;
-begin
- result:='.bmp';
-
-end;
+function platform_support . _img_ext:
+    result := '.bmp'
 
 { COPY_IMG_TO_WINDOW }
-procedure platform_support.copy_img_to_window;
-begin
- if (idx < max_images ) and
-    (rbuf_img(idx )._buf <> NIL ) then
-  rbuf_window.copy_from(rbuf_img(idx ) );
-
-end;
+procedure platform_support . copy_img_to_window:
+    if ( idx < max_images ) and ( rbuf_img ( idx ) . _buf <> NIL ) then:
+        rbuf_window . copy_from ( rbuf_img ( idx ) )
 
 { COPY_WINDOW_TO_IMG }
-procedure platform_support.copy_window_to_img;
-begin
- if idx < max_images then
-  begin
-   create_img(idx ,rbuf_window._width ,rbuf_window._height );
-   rbuf_img  (idx ).copy_from(rbuf_window );
-
-  end;
-
-end;
+procedure platform_support . copy_window_to_img:
+    if idx < max_images then:
+        create_img ( idx , rbuf_window . _width , rbuf_window . _height )
+        rbuf_img ( idx ) . copy_from ( rbuf_window )
 
 { COPY_IMG_TO_IMG }
-procedure platform_support.copy_img_to_img;
-begin
- if (idx_from < max_images ) and
-    (idx_to < max_images ) and
-    (rbuf_img(idx_from )._buf <> NIL ) then
-  begin
-   create_img(
-    idx_to ,
-    rbuf_img(idx_from )._width ,
-    rbuf_img(idx_from )._height );
+procedure platform_support . copy_img_to_img:
+    if ( idx_from < max_images ) and ( idx_to < max_images ) and ( rbuf_img ( idx_from ) . _buf <> NIL ) then:
+        create_img ( idx_to , rbuf_img ( idx_from ) . _width , rbuf_img ( idx_from ) . _height )
 
-   rbuf_img(idx_to ).copy_from(rbuf_img(idx_from ) );
-
-  end;
-
-end;
+        rbuf_img ( idx_to ) . copy_from ( rbuf_img ( idx_from ) )
 
 { ON_INIT }
-procedure platform_support.on_init;
-begin
-end;
+procedure platform_support . on_init:
 
 { ON_RESIZE }
-procedure platform_support.on_resize;
-begin
-end;
+procedure platform_support . on_resize:
 
 { ON_IDLE }
-procedure platform_support.on_idle;
-begin
-end;
+procedure platform_support . on_idle:
 
 { ON_MOUSE_MOVE }
-procedure platform_support.on_mouse_move;
-begin
-end;
+procedure platform_support . on_mouse_move:
 
 { ON_MOUSE_BUTTON_DOWN }
-procedure platform_support.on_mouse_button_down;
-begin
-end;
+procedure platform_support . on_mouse_button_down:
 
 { ON_MOUSE_BUTTON_UP }
-procedure platform_support.on_mouse_button_up;
-begin
-end;
+procedure platform_support . on_mouse_button_up:
 
 { ON_KEY }
-procedure platform_support.on_key;
-begin
-end;
+procedure platform_support . on_key:
 
 { ON_CTRL_CHANGE }
-procedure platform_support.on_ctrl_change;
-begin
-end;
+procedure platform_support . on_ctrl_change:
 
 { ON_DRAW }
-procedure platform_support.on_draw;
-begin
-end;
+procedure platform_support . on_draw:
 
 { ON_POST_DRAW }
-procedure platform_support.on_post_draw;
-begin
-end;
+procedure platform_support . on_post_draw:
 
 { ADD_CTRL }
-procedure platform_support.add_ctrl;
-begin
- m_ctrls.add(c );
+procedure platform_support . add_ctrl:
+    m_ctrls . add ( c )
 
- c.transform(@m_resize_mtx );
-
-end;
+    c . transform ( @ m_resize_mtx )
 
 { TRANS_AFFINE_RESIZING_ }
-procedure platform_support.trans_affine_resizing_;
-var
- vp : trans_viewport;
- ts : trans_affine_scaling;
+procedure platform_support . trans_affine_resizing_:
+    var
+        vp : trans_viewport
+        ts : trans_affine_scaling
 
-begin
- if m_window_flags and window_keep_aspect_ratio <> 0 then
-  begin
-   //double sx = double(width) / double(m_initial_width);
-   //double sy = double(height) / double(m_initial_height);
-   //if(sy < sx) sx = sy;
-   //m_resize_mtx = trans_affine_scaling(sx, sx);
+    if m_window_flags and window_keep_aspect_ratio <> 0 then:
+        //double sx = double(width) / double(m_initial_width);
+        //double sy = double(height) / double(m_initial_height);
+        //if(sy < sx) sx = sy;
+        //m_resize_mtx = trans_affine_scaling(sx, sx);
 
-   vp.Construct;
-   vp.preserve_aspect_ratio(0.5 ,0.5 ,aspect_ratio_meet );
+        vp . Construct
+        vp . preserve_aspect_ratio ( 0.5 , 0.5 , aspect_ratio_meet )
 
-   vp.device_viewport(0 ,0 ,width_ ,height_ );
-   vp.world_viewport (0 ,0 ,m_initial_width ,m_initial_height );
+        vp . device_viewport ( 0 , 0 , width_ , height_ )
+        vp . world_viewport ( 0 , 0 , m_initial_width , m_initial_height )
 
-   vp.to_affine(@m_resize_mtx );
+        vp . to_affine ( @ m_resize_mtx )
 
-  end
- else
-  begin
-   ts.Construct(
-    width_ / m_initial_width ,
-    height_ / m_initial_height );
+    else:
+        ts . Construct ( width_ / m_initial_width , height_ / m_initial_height )
 
-   m_resize_mtx.assign(@ts );
-
-  end;
-
-end;
+        m_resize_mtx . assign ( @ ts )
 
 { _TRANS_AFFINE_RESIZING }
-function platform_support._trans_affine_resizing;
-begin
- result:=@m_resize_mtx;
-
-end;
+function platform_support . _trans_affine_resizing:
+    result := @ m_resize_mtx
 
 { _WIDTH }
-function platform_support._width;
-begin
- result:=m_rbuf_window._width;
-
-end;
+function platform_support . _width:
+    result := m_rbuf_window . _width
 
 { _HEIGHT }
-function platform_support._height;
-begin
- result:=m_rbuf_window._height;
-
-end;
+function platform_support . _height:
+    result := m_rbuf_window . _height
 
 { _INITIAL_WIDTH }
-function platform_support._initial_width;
-begin
- result:=m_initial_width;
-
-end;
+function platform_support . _initial_width:
+    result := m_initial_width
 
 { _INITIAL_HEIGHT }
-function platform_support._initial_height;
-begin
- result:=m_initial_height;
-
-end;
+function platform_support . _initial_height:
+    result := m_initial_height
 
 { _WINDOW_FLAGS }
-function platform_support._window_flags;
-begin
- result:=m_window_flags;
-
-end;
+function platform_support . _window_flags:
+    result := m_window_flags
 
 { _RAW_DISPLAY_HANDLER }
-function platform_support._raw_display_handler;
-begin
- result:=@m_specific.m_current_dc;
-
-end;
+function platform_support . _raw_display_handler:
+    result := @ m_specific . m_current_dc
 
 { MESSAGE_ }
-procedure platform_support.message_;
-begin
- MessageBox(m_specific.m_hwnd ,@msg[0 ] ,'AGG Message' ,MB_OK );
-
-end;
+procedure platform_support . message_:
+    MessageBox ( m_specific . m_hwnd , @ msg [ 0 ] , 'AGG Message' , MB_OK )
 
 { START_TIMER }
-procedure platform_support.start_timer;
-begin
- QueryPerformanceCounter({m_specific.}m_sw_start );{hack}
-
-end;
+procedure platform_support . start_timer:
+    {m_specific.}
+    QueryPerformanceCounter ( m_sw_start )
+    {hack}
 
 { ELAPSED_TIME }
-function platform_support.elapsed_time;
-var
- stop : TLargeInteger;
+function platform_support . elapsed_time:
+    var
+        stop : TLargeInteger
 
-begin
- QueryPerformanceCounter(stop );
+    QueryPerformanceCounter ( stop )
 
- result:=(stop - {m_specific.}m_sw_start ) * 1000.0 / {m_specific.}m_sw_freq;{hack}
-
-end;
+    {m_specific.}
+    {m_specific.}
+    result := ( stop - m_sw_start ) * 1000.0 / m_sw_freq
+    {hack}
 
 { FULL_FILE_NAME }
-function platform_support.full_file_name;
-begin
- result:=file_name;
-
-end;
+function platform_support . full_file_name:
+    result := file_name
 
 { FILE_SOURCE }
-function platform_support.file_source;
-var
- f : file;
- e : integer;
+function platform_support . file_source:
+    var
+        f : file
+        e : integer
 
-begin
- result:=fname;
+    result := fname
 
- e:=ioresult;
+    e := ioresult
 
- AssignFile(f ,result );
- reset     (f ,1 );
+    AssignFile ( f , result )
+    reset ( f , 1 )
 
- if ioresult <> 0 then
-  result:=path + '\' + fname;
+    if ioresult <> 0 then:
+        result := path + '\' + fname
 
- close(f );
+    close ( f )
 
- e:=ioresult;
+    e := ioresult
 
-end;
-
-END.
-
+end.

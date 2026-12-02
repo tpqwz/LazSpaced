@@ -1,31 +1,20 @@
-unit AbstractClass1; 
+unit AbstractClass1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
-  
+uses Classes , SysUtils
+
 type
-  TAbstractClass = class(TStrings)
-  public
-    procedure Increase; virtual; abstract;
-    procedure Decrease; virtual; abstract;
-  end;
-  
-  TMyClass = class(TAbstractClass)
-  end;
+    TAbstractClass = class ( TStrings ):
+        public
+        procedure Increase; virtual; abstract;
+        procedure Decrease; virtual; abstract;
+
+    TMyClass = class ( TAbstractClass ):
 
 implementation
 
 end.
-
- 
- 
- 
- 
- 
- 
- 
- 

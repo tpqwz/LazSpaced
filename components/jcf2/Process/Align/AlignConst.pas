@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit AlignConst;
+unit AlignConst
 
 { AFS 3 Feb 2K
  Align the RHS of consecutive = signs in a const section
@@ -33,72 +33,49 @@ unit AlignConst;
 
 interface
 
-uses SourceToken, AlignBase;
+uses SourceToken , AlignBase
 
 type
 
-  TAlignConst = class(TAlignBase)
-  private
-  protected
-    { TokenProcessor overrides }
-    function IsTokenInContext(const pt: TSourceToken): boolean; override;
-
-      { AlignStatements overrides }
-    function TokenIsAligned(const pt: TSourceToken): boolean; override;
-    function TokenEndsStatement(const pt: TSourceToken): boolean; override;
-
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TAlignConst = class ( TAlignBase ):
+        private
+        protected
+        { TokenProcessor overrides }
+        { AlignStatements overrides }
+        function IsTokenInContext ( const pt : TSourceToken ) : boolean; override;
+        function TokenIsAligned ( const pt : TSourceToken ) : boolean; override;
+        function TokenEndsStatement ( const pt : TSourceToken ) : boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { local}
-  FormatFlags, JcfSettings,
-  Tokens, ParseTreeNodeType, TokenUtils;
+{ local}
+uses FormatFlags , JcfSettings , Tokens , ParseTreeNodeType , TokenUtils
 
+constructor TAlignConst . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eAlignConst ]
 
-constructor TAlignConst.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eAlignConst];
-end;
-
-function TAlignConst.IsIncludedInSettings: boolean;
-begin
-  Result := (not FormattingSettings.Obfuscate.Enabled) and FormattingSettings.Align.AlignConst;
-end;
+function TAlignConst . IsIncludedInSettings : boolean:
+    Result := ( not FormattingSettings . Obfuscate . Enabled ) and FormattingSettings . Align . AlignConst
 
 { a token that ends an const block }
-function TAlignConst.TokenEndsStatement(const pt: TSourceToken): boolean;
-begin
-  if pt = nil then
-    Result := True
-  { only look at solid tokens }
-  else if (pt.TokenType in [ttReturn, ttWhiteSpace]) then
-  begin
-    // ended by a blank line
-    Result := IsBlankLineEnd(pt);
-  end
-  else
-  begin
-    Result := ( not pt.HasParentNode(nConstSection)) or
-      (pt.TokenType in [ttSemiColon]) or (pt.WordType = wtReservedWord);
-  end;
-end;
+function TAlignConst . TokenEndsStatement ( const pt : TSourceToken ) : boolean:
+    if pt = nil then:
+        Result := True
+    { only look at solid tokens }
+    else if ( pt . TokenType in [ ttReturn , ttWhiteSpace ] ) then:
+        // ended by a blank line
+        Result := IsBlankLineEnd ( pt )
+    else:
+        Result := ( not pt . HasParentNode ( nConstSection ) ) or ( pt . TokenType in [ ttSemiColon ] ) or ( pt . WordType = wtReservedWord )
 
-function TAlignConst.IsTokenInContext(const pt: TSourceToken): boolean;
-begin
-  Result := (pt <> nil) and (pt.HasParentNode(nConstSection)) and
-    ((not FormattingSettings.Align.InterfaceOnly)) or (pt.HasParentNode(nInterfaceSection));
-end;
+function TAlignConst . IsTokenInContext ( const pt : TSourceToken ) : boolean:
+    Result := ( pt <> nil ) and ( pt . HasParentNode ( nConstSection ) ) and ( ( not FormattingSettings . Align . InterfaceOnly ) ) or ( pt . HasParentNode ( nInterfaceSection ) )
 
-function TAlignConst.TokenIsAligned(const pt: TSourceToken): boolean;
-begin
-  Result := (pt.TokenType = ttEquals) and (not pt.HasParentNode(nLiteralString));
-end;
+function TAlignConst . TokenIsAligned ( const pt : TSourceToken ) : boolean:
+    Result := ( pt . TokenType = ttEquals ) and ( not pt . HasParentNode ( nLiteralString ) )
 
 end.

@@ -4,343 +4,254 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program alpha_mask ;
-{$mode Delphi}
+program alpha_mask:
+    {$mode Delphi}
 
-uses
- Math ,
+    uses Math , agg_basics , agg_platform_support , agg_color , agg_pixfmt , agg_pixfmt_rgb , agg_pixfmt_gray , agg_rendering_buffer , agg_renderer_base , agg_renderer_scanline , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_u , agg_scanline_p , agg_render_scanlines , agg_ellipse , agg_path_storage , agg_conv_transform , agg_bounding_rect , agg_alpha_mask_u8 , agg_trans_affine , parse_lion_
 
- agg_basics ,
- agg_platform_support ,
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
- agg_pixfmt_gray ,
+    {$I agg_mode.inc }
 
- agg_rendering_buffer ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_u ,
- agg_scanline_p ,
- agg_render_scanlines ,
+    const
+        flip_y = true
 
- agg_ellipse ,
- agg_path_storage ,
- agg_conv_transform ,
- agg_bounding_rect ,
- agg_alpha_mask_u8 ,
- agg_trans_affine ,
- parse_lion_ ;
+    var
+        g_path : path_storage
+        g_colors : array [ 0 .. 99 ] of aggclr
+        g_path_idx : array [ 0 .. 99 ] of unsigned
 
-{$I agg_mode.inc }
+        g_npaths : unsigned
 
-const
- flip_y = true;
+        g_x1 , g_y1 , g_x2 , g_y2 , g_base_dx , g_base_dy , g_angle , g_scale , g_skew_x , g_skew_y : double
 
-var
- g_path     : path_storage;
- g_colors   : array[0..99 ] of aggclr;
- g_path_idx : array[0..99 ] of unsigned;
+        g_nclick : int
 
- g_npaths : unsigned;
+        g_alpha_mask_rbuf : rendering_buffer
+        g_alpha_mask : alpha_mask_gray8
+        g_rasterizer : rasterizer_scanline_aa
 
- g_x1 ,g_y1 ,g_x2 ,g_y2 ,
- g_base_dx  ,g_base_dy  ,
- g_angle    ,g_scale    ,
- g_skew_x   ,g_skew_y   : double;
+    type
+        the_application = object ( platform_support ):
+            m_alpha_size : unsigned
+            m_alpha_buf : char_ptr
+            m_alpha_rbuf : rendering_buffer
 
- g_nclick : int;
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
- g_alpha_mask_rbuf : rendering_buffer;
- g_alpha_mask      : alpha_mask_gray8;
- g_rasterizer      : rasterizer_scanline_aa;
+            procedure generate_alpha_mask ( cx , cy : int )
 
-type
- the_application = object(platform_support )
-   m_alpha_size : unsigned;
-   m_alpha_buf  : char_ptr;
-   m_alpha_rbuf : rendering_buffer;
+            procedure on_resize ( sx , sy : int ); virtual;
+            procedure on_draw; virtual;
+            procedure transform ( width_ , height_ , x , y : double )
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
-   procedure generate_alpha_mask(cx ,cy : int );
+        { _PARSE_LION_ }
+    procedure _parse_lion_:
+        g_npaths := parse_lion ( @ g_path , @ g_colors , @ g_path_idx )
 
-   procedure on_resize(sx ,sy : int ); virtual;
-   procedure on_draw; virtual;
+        bounding_rect ( @ g_path , @ g_path_idx , 0 , g_npaths , @ g_x1 , @ g_y1 , @ g_x2 , @ g_y2 )
 
-   procedure transform(width_ ,height_ ,x ,y : double );
+        g_base_dx := ( g_x2 - g_x1 ) / 2.0
+        g_base_dy := ( g_y2 - g_y1 ) / 2.0
 
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+        m_alpha_size := 0
+        m_alpha_buf := NIL
 
-  end;
+        _parse_lion_
 
-{ _PARSE_LION_ }
-procedure _parse_lion_;
-begin
- g_npaths:=parse_lion(@g_path ,@g_colors ,@g_path_idx );
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
- bounding_rect(@g_path ,@g_path_idx ,0 ,g_npaths ,@g_x1 ,@g_y1 ,@g_x2 ,@g_y2 );
+        agg_freemem ( pointer ( m_alpha_buf ) , m_alpha_size )
 
- g_base_dx:=(g_x2 - g_x1 ) / 2.0;
- g_base_dy:=(g_y2 - g_y1 ) / 2.0;
+    { GENERATE_ALPHA_MASK }
+    procedure the_application . generate_alpha_mask:
+        var
+            pixf : pixel_formats
+            rgba : aggclr
 
-end;
+            rb : renderer_base
+            r : renderer_scanline_aa_solid
+            sl : scanline_p8
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+            ell : ellipse
 
- m_alpha_size:=0;
- m_alpha_buf :=NIL;
+            i : unsigned
 
- _parse_lion_;
+        agg_freemem ( pointer ( m_alpha_buf ) , m_alpha_size )
 
-end;
+        m_alpha_size := cx * cy
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        agg_getmem ( pointer ( m_alpha_buf ) , m_alpha_size )
 
- agg_freemem(pointer(m_alpha_buf ) ,m_alpha_size );
+        g_alpha_mask_rbuf . attach ( int8u_ptr ( m_alpha_buf ) , cx , cy , cx )
 
-end;
+        pixfmt_gray8 ( pixf , @ g_alpha_mask_rbuf )
+        rb . Construct ( @ pixf )
+        r . Construct ( @ rb )
+        sl . Construct
 
-{ GENERATE_ALPHA_MASK }
-procedure the_application.generate_alpha_mask;
-var
- pixf : pixel_formats;
- rgba : aggclr;
+        rgba . ConstrInt ( 0 )
+        rb . clear ( @ rgba )
 
- rb : renderer_base;
- r  : renderer_scanline_aa_solid;
- sl : scanline_p8;
+        ell . Construct
 
- ell : ellipse;
+        for i := 0 to 9 do:
+            ell . init ( Random ( $7fff ) mod cx , Random ( $7fff ) mod cy , Random ( $7fff ) mod 100 + 20 , Random ( $7fff ) mod 100 + 20 , 100 )
 
- i : unsigned;
+            g_rasterizer . add_path ( @ ell )
 
-begin
- agg_freemem(pointer(m_alpha_buf ) ,m_alpha_size );
+            rgba . ConstrInt ( Random ( $7fff ) and $FF , Random ( $7fff ) and $FF )
+            r . color_ ( @ rgba )
 
- m_alpha_size:=cx * cy;
+            render_scanlines ( @ g_rasterizer , @ sl , @ r )
 
- agg_getmem(pointer(m_alpha_buf ) ,m_alpha_size );
+        sl . Destruct
 
- g_alpha_mask_rbuf.attach(int8u_ptr(m_alpha_buf ) ,cx ,cy ,cx );
+    { ON_RESIZE }
+    procedure the_application . on_resize:
+        generate_alpha_mask ( sx , sy )
 
- pixfmt_gray8(pixf ,@g_alpha_mask_rbuf );
- rb.Construct(@pixf );
- r.Construct (@rb );
- sl.Construct;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            width_ , height_ : int
 
- rgba.ConstrInt(0 );
- rb.clear      (@rgba );
+            pixf : pixel_formats
 
- ell.Construct;
+            rb : renderer_base
+            r : renderer_scanline_aa_solid
+            sl : scanline_u8_am
 
- for i:=0 to 9 do
-  begin
-   ell.init(
-    Random($7fff ) mod cx ,
-    Random($7fff ) mod cy ,
-    Random($7fff ) mod 100 + 20 ,
-    Random($7fff ) mod 100 + 20 ,100 );
+            rgba : aggclr
+            trans : conv_transform
 
-   g_rasterizer.add_path(@ell );
+            mtx : trans_affine
+            tat : trans_affine_translation
+            tas : trans_affine_scaling
+            tar : trans_affine_rotation
+            taw : trans_affine_skewing
 
-   rgba.ConstrInt(Random($7fff ) and $FF ,Random($7fff ) and $FF );
-   r.color_      (@rgba );
+        width_ := rbuf_window . _width
+        height_ := rbuf_window . _height
 
-   render_scanlines(@g_rasterizer ,@sl ,@r );
+        // Initialize structures
+        pixfmt_bgr24 ( pixf , rbuf_window )
 
-  end;
+        rb . Construct ( @ pixf )
+        r . Construct ( @ rb )
+        sl . Construct ( @ g_alpha_mask )
 
- sl.Destruct;
+        rgba . ConstrInt ( 255 , 255 , 255 )
+        rb . clear ( @ rgba )
 
-end;
+        // Transform lion
+        mtx . Construct
 
-{ ON_RESIZE }
-procedure the_application.on_resize;
-begin
- generate_alpha_mask(sx ,sy );
+        tat . Construct ( - g_base_dx , - g_base_dy )
+        mtx . multiply ( @ tat )
 
-end;
+        tas . Construct ( g_scale , g_scale )
+        mtx . multiply ( @ tas )
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- width_ ,height_ : int;
+        tar . Construct ( g_angle + pi )
+        mtx . multiply ( @ tar )
 
- pixf : pixel_formats;
+        taw . Construct ( g_skew_x / 1000.0 , g_skew_y / 1000.0 )
+        mtx . multiply ( @ taw )
 
- rb : renderer_base;
- r  : renderer_scanline_aa_solid;
- sl : scanline_u8_am;
+        tat . Construct ( width_ / 2 , height_ / 2 )
+        mtx . multiply ( @ tat )
 
- rgba  : aggclr;
- trans : conv_transform;
+        // This code renders the lion
+        trans . Construct ( @ g_path , @ mtx )
 
- mtx : trans_affine;
- tat : trans_affine_translation;
- tas : trans_affine_scaling;
- tar : trans_affine_rotation;
- taw : trans_affine_skewing;
+        render_all_paths ( @ g_rasterizer , @ sl , @ r , @ trans , @ g_colors , @ g_path_idx , g_npaths )
 
-begin
- width_ :=rbuf_window._width;
- height_:=rbuf_window._height;
+        // Free AGG resources
+        sl . Destruct
 
-// Initialize structures
- pixfmt_bgr24(pixf ,rbuf_window );
+    { TRANSFORM }
+    procedure the_application . transform:
+        x := x - width_ / 2
+        y := y - height_ / 2
 
- rb.Construct(@pixf );
- r.Construct (@rb );
- sl.Construct(@g_alpha_mask );
+        g_angle := ArcTan2 ( y , x )
+        g_scale := Sqrt ( y * y + x * x ) / 100.0
 
- rgba.ConstrInt(255 ,255 ,255 );
- rb.clear      (@rgba );
+    { ON_MOUSE_MOVE }
+    procedure the_application . on_mouse_move:
+        on_mouse_button_down ( x , y , flags )
 
-// Transform lion
- mtx.Construct;
+    { ON_MOUSE_BUTTON_DOWN }
+    procedure the_application . on_mouse_button_down:
+        var
+            width_ , height_ : int
 
- tat.Construct(-g_base_dx ,-g_base_dy );
- mtx.multiply (@tat );
+        if flags and mouse_left <> 0 then:
+            width_ := rbuf_window . _width
+            height_ := rbuf_window . _height
 
- tas.Construct(g_scale ,g_scale );
- mtx.multiply (@tas );
+            transform ( width_ , height_ , x , y )
 
- tar.Construct(g_angle + pi );
- mtx.multiply (@tar );
+            force_redraw
 
- taw.Construct(g_skew_x / 1000.0 ,g_skew_y / 1000.0 );
- mtx.multiply (@taw );
+        if flags and mouse_right <> 0 then:
+            g_skew_x := x
+            g_skew_y := y
 
- tat.Construct(width_ / 2 ,height_ / 2 );
- mtx.multiply (@tat );
+            force_redraw
 
-// This code renders the lion
- trans.Construct(@g_path ,@mtx );
+    { ON_KEY }
+    procedure the_application . on_key:
+        if key = key_f1 then:
+            message_ ( 'Alpha-mask is a simple method of clipping and masking polygons to a number'#13 + 'of other arbitrary polygons. Alpha mask is a buffer that is mixed to the '#13 + 'scanline container and controls the Anti-Aliasing values in it. It''s not the '#13 + 'perfect mechanism of clipping, but it allows you not only to clip the polygons, '#13 + 'but also to change the opacity in certain areas, i.e., the clipping can be '#13 + 'translucent. '#13#13 + 'How to play with:'#13#13 + 'Press and drag the left mouse button to scale and rotate the lion.'#13 + 'Resize the window to generate new alpha-mask.'#13 + 'Use the right mouse button to skew the lion.' + #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory. ' )
 
- render_all_paths(@g_rasterizer ,@sl ,@r ,@trans ,@g_colors ,@g_path_idx ,g_npaths );
+    var
+        app : the_application
 
-// Free AGG resources
- sl.Destruct;
+    // Rendering
+    g_path . Construct
 
-end;
+    g_npaths := 0
 
-{ TRANSFORM }
-procedure the_application.transform;
-begin
- x:=x - width_ / 2;
- y:=y - height_ / 2;
+    g_x1 := 0
+    g_y1 := 0
+    g_x2 := 0
+    g_y2 := 0
 
- g_angle:=ArcTan2(y ,x );
- g_scale:=Sqrt(y * y + x * x ) / 100.0;
+    g_base_dx := 0
+    g_base_dy := 0
 
-end;
+    g_angle := 0
+    g_scale := 1.0
 
-{ ON_MOUSE_MOVE }
-procedure the_application.on_mouse_move;
-begin
- on_mouse_button_down(x ,y ,flags );
+    g_skew_x := 0
+    g_skew_y := 0
+    g_nclick := 0
 
-end;
+    g_alpha_mask_rbuf . Construct
+    g_alpha_mask . Construct ( @ g_alpha_mask_rbuf )
+    g_rasterizer . Construct
 
-{ ON_MOUSE_BUTTON_DOWN }
-procedure the_application.on_mouse_button_down;
-var
- width_ ,height_ : int;
+    // App
+    app . Construct ( pix_format_bgr24 , flip_y )
+    app . caption_ ( 'AGG Example. Lion with Alpha-Masking (F1-Help)' )
 
-begin
- if flags and mouse_left <> 0 then
-  begin
-   width_ :=rbuf_window._width;
-   height_:=rbuf_window._height;
+    if app . init ( 512 , 400 , window_resize ) then:
+        app . run
 
-   transform(width_ ,height_ ,x ,y );
+    app . Destruct
 
-   force_redraw;
-
-  end;
-
- if flags and mouse_right <> 0 then
-  begin
-   g_skew_x:=x;
-   g_skew_y:=y;
-
-   force_redraw;
-
-  end;
-
-end;
-
-{ ON_KEY }
-procedure the_application.on_key;
-begin
- if key = key_f1 then
-  message_(
-   'Alpha-mask is a simple method of clipping and masking polygons to a number'#13 +
-   'of other arbitrary polygons. Alpha mask is a buffer that is mixed to the '#13 +
-   'scanline container and controls the Anti-Aliasing values in it. It''s not the '#13 +
-   'perfect mechanism of clipping, but it allows you not only to clip the polygons, '#13 +
-   'but also to change the opacity in certain areas, i.e., the clipping can be '#13 +
-   'translucent. '#13#13 +
-   'How to play with:'#13#13 +
-   'Press and drag the left mouse button to scale and rotate the lion.'#13 +
-   'Resize the window to generate new alpha-mask.'#13 +
-   'Use the right mouse button to skew the lion.' +
-   #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory.  ' );
-
-end;
-
-VAR
- app : the_application;
-
-BEGIN
-// Rendering
- g_path.Construct;
-
- g_npaths:=0;
-
- g_x1:=0;
- g_y1:=0;
- g_x2:=0;
- g_y2:=0;
-
- g_base_dx:=0;
- g_base_dy:=0;
-
- g_angle:=0;
- g_scale:=1.0;
-
- g_skew_x:=0;
- g_skew_y:=0;
- g_nclick:=0;
-
- g_alpha_mask_rbuf.Construct;
- g_alpha_mask.Construct(@g_alpha_mask_rbuf );
- g_rasterizer.Construct;
-
-// App
- app.Construct(pix_format_bgr24 ,flip_y );
- app.caption_ ('AGG Example. Lion with Alpha-Masking (F1-Help)' );
-
- if app.init(512 ,400 ,window_resize ) then
-  app.run;
-
- app.Destruct;
-
-// Free
- g_path.Destruct;
- g_alpha_mask_rbuf.Destruct;
- g_rasterizer.Destruct;
-
-END.
+    // Free
+    g_path . Destruct
+    g_alpha_mask_rbuf . Destruct
+    g_rasterizer . Destruct

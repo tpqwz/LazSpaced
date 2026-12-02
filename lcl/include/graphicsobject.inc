@@ -11,29 +11,19 @@
  *****************************************************************************
 }
 
-procedure TGraphicsObject.DoChange(var msg);
-begin
-  Changed;
-end;
+procedure TGraphicsObject . DoChange ( var msg ):
+    Changed
 
-procedure TGraphicsObject.Changing;
-begin
-  //DebugLn(Format('Trace:[TgraphicsObject.Changing] %s', [ClassName]));
-  if Assigned(FOnChanging) then FOnChanging(Self);
-end;
+procedure TGraphicsObject . Changing:
+    //DebugLn(Format('Trace:[TgraphicsObject.Changing] %s', [ClassName]));
+    if Assigned ( FOnChanging ) then:
+        FOnChanging ( Self )
 
-procedure TGraphicsObject.Changed;
-begin
-  //DebugLn(Format('Trace:[TgraphicsObject.Changed] %s', [ClassName]));
-  if Assigned(FOnChange) then FOnChange(Self);
-end;
+procedure TGraphicsObject . Changed:
+    //DebugLn(Format('Trace:[TgraphicsObject.Changed] %s', [ClassName]));
+    if Assigned ( FOnChange ) then:
+        FOnChange ( Self )
 
-procedure TGraphicsObject.Lock;
-begin
+procedure TGraphicsObject . Lock:
 
-end;
-
-procedure TGraphicsObject.UnLock;
-begin
-
-end;
+procedure TGraphicsObject . UnLock:

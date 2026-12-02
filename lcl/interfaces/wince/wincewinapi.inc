@@ -83,10 +83,8 @@ end;}
   The BitBlt function copies a bitmap from a source context into a destination
   context using the specified raster operation.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.BitBlt(DestDC: HDC; X, Y, Width, Height: Integer; SrcDC: HDC; XSrc, YSrc: Integer; Rop: DWORD): Boolean;
-begin
-  Result := Boolean(Windows.BitBlt(DestDC, X, Y, Width, Height, SrcDC, XSrc, YSrc, Rop));
-end;
+function TWinCEWidgetSet . BitBlt ( DestDC : HDC ; X , Y , Width , Height : Integer ; SrcDC : HDC ; XSrc , YSrc : Integer ; Rop : DWORD ) : Boolean:
+    Result := Boolean ( Windows . BitBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , Rop ) )
 
 {------------------------------------------------------------------------------
   Method:  BeginPaint
@@ -97,10 +95,8 @@ end;
   The BeginPaint function prepares the specified window for painting and fills
   a PAINTSTRUCT structure with information about the painting.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.BeginPaint(Handle: HWND; var PS: TPaintStruct): HDC;
-begin
-  Result := Windows.BeginPaint(Handle, @PS);
-end;
+function TWinCEWidgetSet . BeginPaint ( Handle : HWND ; var PS : TPaintStruct ) : HDC:
+    Result := Windows . BeginPaint ( Handle , @ PS )
 
 {------------------------------------------------------------------------------
   Method:  CallDefaultWndHandler
@@ -111,95 +107,87 @@ end;
   Called by TWinControl.DefaultHandler to let the interface call some default
   functions for the message.
  ------------------------------------------------------------------------------}
-procedure TWinCEWidgetSet.CallDefaultWndHandler(Sender: TObject; var Message);
-var
-  Handle: HWND;
+procedure TWinCEWidgetSet . CallDefaultWndHandler ( Sender : TObject ; var Message ):
+    var
+        Handle : HWND
 
-  procedure CallWinCEPaintHandler;
-  var
-    ClientBoundRect: TRect;
-    PaintMsg: TLMPaint absolute Message;
-    Point: TPoint;
-  begin
-    // the LCL creates paint messages, with a DC origin set to the client
-    // origin of the emitting control. The paint handler of win32 expects the
-    // DC origin at the origin of the control.
-    // -> move the windoworigin
-    ClientBoundRect:= Classes.Rect(0,0,0,0);
-    if Sender is TWinControl then
-      if not GetClientBounds(Handle,ClientBoundRect) then exit;
+    procedure CallWinCEPaintHandler:
+        var
+            ClientBoundRect : TRect
+            PaintMsg : TLMPaint absolute Message
+            Point : TPoint
+        // the LCL creates paint messages, with a DC origin set to the client
+        // origin of the emitting control. The paint handler of win32 expects the
+        // DC origin at the origin of the control.
+        // -> move the windoworigin
+        ClientBoundRect := Classes . Rect ( 0 , 0 , 0 , 0 )
+        if Sender is TWinControl then:
+            if not GetClientBounds ( Handle , ClientBoundRect ) then:
+                exit
 
-    {$ifdef DEBUG_WINDOW_ORG}
-    DebugLn(
-      Format(':> [TWinCEWidgetSet.CallDefaultWndHandler] Sender=%s DC=%d DX=%d DY=%d',
-      [TControl(Sender).Name, PaintMsg.DC,-ClientBoundRect.Left,-ClientBoundRect.Top]));
-    {$endif}
+        {$ifdef DEBUG_WINDOW_ORG}
+        DebugLn ( Format ( ':> [TWinCEWidgetSet.CallDefaultWndHandler] Sender=%s DC=%d DX=%d DY=%d' , [ TControl ( Sender ) . Name , PaintMsg . DC , - ClientBoundRect . Left , - ClientBoundRect . Top ] ) )
+        {$endif}
 
-    // Using MoveWindowOrgEx here causes the following bugs:
-    // http://bugs.freepascal.org/view.php?id=15654
-    // * Group Box caption doesn't show
-    // * Label x position inside group box is too small
-    // * Windows control y position inside group box is too highe
-    // See: http://wiki.lazarus.freepascal.org/Windows_CE_Development_Notes#Regressions
+        // Using MoveWindowOrgEx here causes the following bugs:
+        // http://bugs.freepascal.org/view.php?id=15654
+        // * Group Box caption doesn't show
+        // * Label x position inside group box is too small
+        // * Windows control y position inside group box is too highe
+        // See: http://wiki.lazarus.freepascal.org/Windows_CE_Development_Notes#Regressions
 
-    MoveWindowOrgEx(PaintMsg.DC,-ClientBoundRect.Left,-ClientBoundRect.Top);
-    try
-      {$IFDEF DEBUG_WINCE_LABELS}
-      DebugLn('Before CallDefaultWindowProc WindowOrg Temporarely set to 0,0');
-      {$ENDIF}
-      // call wince paint handler
-      CallDefaultWindowProc(Handle, WM_PAINT, PaintMsg.DC, 0);
-    finally
-      // restore DC origin
-      MoveWindowOrgEx(PaintMsg.DC, ClientBoundRect.Left, ClientBoundRect.Top);
-    end;
-    {$IFDEF DEBUG_WINCE_LABELS}
-    DebugLn(Format('After CallDefaultWindowProc WindowOrg: %d,%d',
-      [Point.X, Point.Y]));
-    {$ENDIF}
-  end;
+        MoveWindowOrgEx ( PaintMsg . DC , - ClientBoundRect . Left , - ClientBoundRect . Top )
+        try:
+            {$IFDEF DEBUG_WINCE_LABELS}
+            DebugLn ( 'Before CallDefaultWindowProc WindowOrg Temporarely set to 0,0' )
+            {$ENDIF}
+            // call wince paint handler
+            CallDefaultWindowProc ( Handle , WM_PAINT , PaintMsg . DC , 0 )
+        finally:
+            // restore DC origin
+            MoveWindowOrgEx ( PaintMsg . DC , ClientBoundRect . Left , ClientBoundRect . Top )
+        {$IFDEF DEBUG_WINCE_LABELS}
+        DebugLn ( Format ( 'After CallDefaultWindowProc WindowOrg: %d,%d' , [ Point . X , Point . Y ] ) )
+        {$ENDIF}
 
-  procedure DrawCheckListBoxItem(CheckListBox: TCheckListBox; Data: PDrawItemStruct);
-  const
-    ThemeStateMap: array[TCheckBoxState, Boolean] of TThemedButton =
-    (
-     {cbUnchecked} (tbCheckBoxUncheckedDisabled, tbCheckBoxUncheckedNormal),
-     {cbChecked  } (tbCheckBoxCheckedDisabled, tbCheckBoxCheckedNormal),
-     {cbGrayed   } (tbCheckBoxMixedDisabled, tbCheckBoxMixedNormal)
-    );
-  var
-    Enabled, Selected: Boolean;
-    lgBrush: LOGBRUSH;
-    Brush: HBRUSH;
-    Rect: Windows.Rect;
-    Details: TThemedElementDetails;
-    OldColor: COLORREF;
-    OldBkMode: Integer;
-    WideBuffer: widestring;
-  begin
-    Selected := (Data^.itemState AND ODS_SELECTED)>0;
-    Enabled := CheckListBox.Enabled;
+    procedure DrawCheckListBoxItem ( CheckListBox : TCheckListBox ; Data : PDrawItemStruct ):
+        const
+            {cbUnchecked}
+            {cbChecked  }
+            {cbGrayed   }
+            ThemeStateMap : array [ TCheckBoxState , Boolean ] of TThemedButton = ( ( tbCheckBoxUncheckedDisabled , tbCheckBoxUncheckedNormal ) , ( tbCheckBoxCheckedDisabled , tbCheckBoxCheckedNormal ) , ( tbCheckBoxMixedDisabled , tbCheckBoxMixedNormal ) )
+        var
+            Enabled , Selected : Boolean
+            lgBrush : LOGBRUSH
+            Brush : HBRUSH
+            Rect : Windows . Rect
+            Details : TThemedElementDetails
+            OldColor : COLORREF
+            OldBkMode : Integer
+            WideBuffer : widestring
+        Selected := ( Data ^ . itemState AND ODS_SELECTED ) > 0
+        Enabled := CheckListBox . Enabled
 
-    { fill the background }
-    Rect := Data^.rcItem;
-    if Selected then
-      Windows.FillRect(Data^._HDC, Rect, GetSysColorBrush(COLOR_HIGHLIGHT))
-    else
-      Windows.FillRect(Data^._HDC, Rect, CheckListBox.Brush.Reference.Handle);
+        { fill the background }
+        Rect := Data ^ . rcItem
+        if Selected then:
+            Windows . FillRect ( Data ^ . _HDC , Rect , GetSysColorBrush ( COLOR_HIGHLIGHT ) )
+        else:
+            Windows . FillRect ( Data ^ . _HDC , Rect , CheckListBox . Brush . Reference . Handle )
 
-    // draw checkbox
-    InflateRect(Rect, -1, -1);
-    Rect.Right := Rect.Left + Rect.Bottom - Rect.Top;
+        // draw checkbox
+        InflateRect ( Rect , - 1 , - 1 )
+        Rect . Right := Rect . Left + Rect . Bottom - Rect . Top
 
-    // draw all through ThemeServices. ThemeServices can decide itself hot to perform actual draw
-    Details := ThemeServices.GetElementDetails(ThemeStateMap[CheckListBox.State[Data^.ItemID], Enabled]);
-    ThemeServices.DrawElement(Data^._HDC, Details, Rect);
+        // draw all through ThemeServices. ThemeServices can decide itself hot to perform actual draw
+        Details := ThemeServices . GetElementDetails ( ThemeStateMap [ CheckListBox . State [ Data ^ . ItemID ] , Enabled ] )
+        ThemeServices . DrawElement ( Data ^ . _HDC , Details , Rect )
 
-    // draw text
-    Rect := Windows.Rect(Data^.rcItem);
-    Rect.Left := Rect.Left + Rect.Bottom - Rect.Top + 5;
+        // draw text
+        Rect := Windows . Rect ( Data ^ . rcItem )
+        Rect . Left := Rect . Left + Rect . Bottom - Rect . Top + 5
 
-    { VERY IMPORTANT: (see bug 13387)
+        { VERY IMPORTANT: (see bug 13387)
 
       Don't suppose anything about the current background color
       or text color in Windows CE. Always set them.
@@ -208,73 +196,53 @@ var
       because the LCLIntf version makes sure that SYS_COLOR_INDEX_FLAG
       is added to the constant.
     }
-    OldBkMode := Windows.SetBkMode(Data^._HDC, TRANSPARENT);
+        OldBkMode := Windows . SetBkMode ( Data ^ . _HDC , TRANSPARENT )
 
-    if not Enabled then
-      OldColor := Windows.SetTextColor(Data^._HDC, LCLIntf.GetSysColor(COLOR_GRAYTEXT))  // $00BFBFBF
-    else if Selected then
-      OldColor := Windows.SetTextColor(Data^._HDC, LCLIntf.GetSysColor(COLOR_HIGHLIGHTTEXT))
-    else
-    begin
-      OldColor := CheckListBox.Font.Color;
-      if OldColor = clDefault then
-        OldColor := CheckListBox.GetDefaultColor(dctFont);
-      OldColor := Windows.SetTextColor(Data^._HDC, TColor(ColorToRGB(OldColor)));
-    end;
+        if not Enabled then:
+            OldColor := Windows . SetTextColor ( Data ^ . _HDC , LCLIntf . GetSysColor ( COLOR_GRAYTEXT ) )
+        // $00BFBFBF
+        else if Selected then:
+            OldColor := Windows . SetTextColor ( Data ^ . _HDC , LCLIntf . GetSysColor ( COLOR_HIGHLIGHTTEXT ) )
+        else:
+            OldColor := CheckListBox . Font . Color
+            if OldColor = clDefault then:
+                OldColor := CheckListBox . GetDefaultColor ( dctFont )
+            OldColor := Windows . SetTextColor ( Data ^ . _HDC , TColor ( ColorToRGB ( OldColor ) ) )
 
-    WideBuffer := UTF8Decode(CheckListBox.Items[Data^.ItemID]);
-    Windows.DrawTextW(Data^._HDC, PWideChar(WideBuffer), -1,
-       Rect, DT_SINGLELINE or DT_VCENTER or DT_NOPREFIX);
+        WideBuffer := UTF8Decode ( CheckListBox . Items [ Data ^ . ItemID ] )
+        Windows . DrawTextW ( Data ^ . _HDC , PWideChar ( WideBuffer ) , - 1 , Rect , DT_SINGLELINE or DT_VCENTER or DT_NOPREFIX )
 
-    // Return to default text and background colors
-    Windows.SetTextColor(Data^._HDC, OldColor);
-    Windows.SetBkMode(Data^._HDC, OldBkMode);
-  end;
+        // Return to default text and background colors
+        Windows . SetTextColor ( Data ^ . _HDC , OldColor )
+        Windows . SetBkMode ( Data ^ . _HDC , OldBkMode )
 
-begin
-  Handle := ObjectToHwnd(Sender);
-  case TLMessage(Message).Msg of
+    Handle := ObjectToHwnd ( Sender )
+    case TLMessage ( Message ) . Msg of:
 
-    LM_PAINT:
-      CallWinCEPaintHandler;
+        LM_PAINT:
+            CallWinCEPaintHandler
 
-    LM_DRAWITEM:
-    begin
-      with TLMDrawItems(Message) do
-      begin
-        if Sender is TCheckListBox then
-        begin
-          // ItemID not UINT(-1)
-          if DrawItemStruct^.ItemID <> DWORD($FFFFFFFF) then
-            DrawCheckListBoxItem(TCheckListBox(Sender), DrawItemStruct);
-        end;
-      end;
-    end;
+        LM_DRAWITEM:
+            with TLMDrawItems ( Message ) do:
+                if Sender is TCheckListBox then:
+                    // ItemID not UINT(-1)
+                    if DrawItemStruct ^ . ItemID <> DWORD ( $FFFFFFFF ) then:
+                        DrawCheckListBoxItem ( TCheckListBox ( Sender ) , DrawItemStruct )
 
-    LM_MEASUREITEM:
-    begin
-      with TLMMeasureItem(Message).MeasureItemStruct^ do
-      begin
-        if Sender is TCustomListBox then
-        begin
-          itemHeight := TCustomListBox(Sender).ItemHeight;
-          if TCustomListBox(Sender).Style = lbOwnerDrawVariable then
-            TCustomListBox(Sender).MeasureItem(Integer(itemID), integer(itemHeight));
-        end;
-      end;
-    end;
+        LM_MEASUREITEM:
+            with TLMMeasureItem ( Message ) . MeasureItemStruct ^ do:
+                if Sender is TCustomListBox then:
+                    itemHeight := TCustomListBox ( Sender ) . ItemHeight
+                    if TCustomListBox ( Sender ) . Style = lbOwnerDrawVariable then:
+                        TCustomListBox ( Sender ) . MeasureItem ( Integer ( itemID ) , integer ( itemHeight ) )
 
-    LM_GETDLGCODE:
-    begin
-      TLMessage(Message).Result := CallDefaultWindowProc(Handle, WM_GETDLGCODE, TLMessage(Message).WParam, 0);
-    end;
+        LM_GETDLGCODE:
+            TLMessage ( Message ) . Result := CallDefaultWindowProc ( Handle , WM_GETDLGCODE , TLMessage ( Message ) . WParam , 0 )
 
-  else
-    if TLMessage(Message).Msg >= WM_USER then
-    with TLMessage(Message) do
-      Result := CallDefaultWindowProc(Handle, Msg, WParam, LParam);
-  end;
-end;
+        else:
+            if TLMessage ( Message ) . Msg >= WM_USER then:
+                with TLMessage ( Message ) do:
+                    Result := CallDefaultWindowProc ( Handle , Msg , WParam , LParam )
 
 {------------------------------------------------------------------------------
   Method:  CallNextHookEx
@@ -303,11 +271,8 @@ end;}
 
   Passes message information to the specified window procedure
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.CallWindowProc(LPPrevWndFunc: TFarProc; Handle: HWND;
-    Msg: UINT; WParam: WParam; LParam: LParam): Integer;
-begin
-  Result := Windows.CallWindowProc(WNDPROC(LPPrevWndFunc), Handle, Msg, Windows.WPARAM(WParam), Windows.LPARAM(LParam));
-end;
+function TWinCEWidgetSet . CallWindowProc ( LPPrevWndFunc : TFarProc ; Handle : HWND ; Msg : UINT ; WParam : WParam ; LParam : LParam ) : Integer:
+    Result := Windows . CallWindowProc ( WNDPROC ( LPPrevWndFunc ) , Handle , Msg , Windows . WPARAM ( WParam ) , Windows . LPARAM ( LParam ) )
 
 {------------------------------------------------------------------------------
   Method:  ClientToScreen
@@ -317,33 +282,31 @@ end;
 
   Converts client coordinates to screen coordinates
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ClientToScreen(Handle: HWND; var P: TPoint): Boolean;
-var
-  ORect: TRect;
-begin
-  Result := Boolean(Windows.ClientToScreen(Handle, @P));
-  if not Result then exit;
-  Result := GetLCLClientBoundsOffset(Handle, ORect);
-  if not Result then exit;
-  inc(P.X, ORect.Left);
-  inc(P.Y, ORect.Top);
-end;
+function TWinCEWidgetSet . ClientToScreen ( Handle : HWND ; var P : TPoint ) : Boolean:
+    var
+        ORect : TRect
+    Result := Boolean ( Windows . ClientToScreen ( Handle , @ P ) )
+    if not Result then:
+        exit
+    Result := GetLCLClientBoundsOffset ( Handle , ORect )
+    if not Result then:
+        exit
+    inc ( P . X , ORect . Left )
+    inc ( P . Y , ORect . Top )
 
 {------------------------------------------------------------------------------
   Method:  ClipboardFormatToMimeType
   Params:  FormatID - a registered format identifier (0 is invalid)
   Returns: the corresponding mime type as string
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ClipboardFormatToMimeType(FormatID: TClipboardFormat): string;
-var
-  FormatLength: Integer;
-  WideStr: widestring;
-begin
-  SetLength(WideStr, 1000);
-  FormatLength:= Windows.GetClipboardFormatNameW(FormatID, PWideChar(WideStr), 1000);
-  SetLength(WideStr, FormatLength);
-  Result := UTF16ToUTF8(WideStr);
-end;
+function TWinCEWidgetSet . ClipboardFormatToMimeType ( FormatID : TClipboardFormat ) : string:
+    var
+        FormatLength : Integer
+        WideStr : widestring
+    SetLength ( WideStr , 1000 )
+    FormatLength := Windows . GetClipboardFormatNameW ( FormatID , PWideChar ( WideStr ) , 1000 )
+    SetLength ( WideStr , FormatLength )
+    Result := UTF16ToUTF8 ( WideStr )
 
 {------------------------------------------------------------------------------
   Method:  ClipboardGetData
@@ -353,94 +316,71 @@ end;
                            stream
   Returns: true on success
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ClipboardGetData(ClipboardType: TClipboardType;
-  FormatID: TClipboardFormat; Stream: TStream): boolean;
-var
-  DataHandle: HGLOBAL;
-  Data: pointer;
-  Size: integer;
-  Bitmap: TBitmap;
-  BufferStream: TMemoryStream;
-  BufferWideString: widestring;
-  BufferString: ansistring;
+function TWinCEWidgetSet . ClipboardGetData ( ClipboardType : TClipboardType ; FormatID : TClipboardFormat ; Stream : TStream ) : boolean:
+    var
+        DataHandle : HGLOBAL
+        Data : pointer
+        Size : integer
+        Bitmap : TBitmap
+        BufferStream : TMemoryStream
+        BufferWideString : widestring
+        BufferString : ansistring
 
-  function ReadClipboardToStream(DestStream: TStream): Boolean;
-  begin
-    Result := false;
+    function ReadClipboardToStream ( DestStream : TStream ) : Boolean:
+        Result := false
 
-    DataHandle := Windows.GetClipboardData(FormatID);
-    if DataHandle<>HWND(0) then
-    begin
-      Size := Windows.GlobalSize(DataHandle);
-      if Size>0 then
-      begin
-        Data := Windows.GlobalLock(DataHandle);
-        try
-          DestStream.Write(Data^, Size);
-        finally
-          Windows.GlobalUnlock(DataHandle);
-        end;
-        Result := true;
-      end;
-    end;
-  end;
+        DataHandle := Windows . GetClipboardData ( FormatID )
+        if DataHandle <> HWND ( 0 ) then:
+            Size := Windows . GlobalSize ( DataHandle )
+            if Size > 0 then:
+                Data := Windows . GlobalLock ( DataHandle )
+                try:
+                    DestStream . Write ( Data ^ , Size )
+                finally:
+                    Windows . GlobalUnlock ( DataHandle )
+                Result := true
 
-begin
-  //DebugLn('TWin32WidgetSet.ClipboardGetData - Start');
-  Result := false;
-  if (FormatID=0) or (Stream=nil) or
-    not Windows.IsClipboardFormatAvailable(FormatID) then exit;
+    //DebugLn('TWin32WidgetSet.ClipboardGetData - Start');
+    Result := false
+    if ( FormatID = 0 ) or ( Stream = nil ) or not Windows . IsClipboardFormatAvailable ( FormatID ) then:
+        exit
 
-  if Windows.OpenClipboard(Windows.HWND(nil)) then
-    try
-      case FormatID of
-      Windows.CF_BITMAP:
-        begin
-          Bitmap:= TBitmap.Create;
-          Bitmap.TransparentColor := clNone;
-          DataHandle := Windows.GetClipboardData(FormatID);
-          Bitmap.SetHandles(DataHandle, 0);
-          Bitmap.SaveToStream(Stream);
-          Bitmap.Free;
-          Result := true;
-        end;
-      { In the case of unicode text, it's necessary to
+    if Windows . OpenClipboard ( Windows . HWND ( nil ) ) then:
+        try:
+            case FormatID of:
+                Windows . CF_BITMAP:
+                    Bitmap := TBitmap . Create
+                    Bitmap . TransparentColor := clNone
+                    DataHandle := Windows . GetClipboardData ( FormatID )
+                    Bitmap . SetHandles ( DataHandle , 0 )
+                    Bitmap . SaveToStream ( Stream )
+                    Bitmap . Free
+                    Result := true
+                { In the case of unicode text, it's necessary to
         convert it from UTF-16 to UTF-8 }
-      Windows.CF_UNICODETEXT, Windows.CF_TEXT:
-        begin
-          BufferStream := TMemoryStream.Create;
-          try
-            Result := ReadClipboardToStream(BufferStream);
+                Windows . CF_UNICODETEXT , Windows . CF_TEXT:
+                    BufferStream := TMemoryStream . Create
+                    try:
+                        Result := ReadClipboardToStream ( BufferStream )
 
-            if Size>0 then
-            begin
-              BufferStream.Position := 0;
-              if FormatID=Windows.CF_UNICODETEXT then
-              begin
-                SetLength(BufferWideString, Size div 2);
-                BufferStream.Read(BufferWideString[1], Size);
-                BufferString := UTF16ToUTF8(BufferWideString);
-              end
-              else
-              begin
-                SetLength(BufferString, Size);
-                BufferStream.Read(BufferString[1], Size);
-                BufferString := AnsiToUtf8(BufferString);
-              end;
-              Stream.Write(BufferString[1], Length(BufferString));
-            end;
-          finally
-            BufferStream.Free;
-          end;
-        end
-      else
-        Result := ReadClipboardToStream(Stream)
-      end;
-    finally
-      Windows.CloseClipboard;
-    end;
-  //DebugLn('TWin32WidgetSet.ClipboardGetData - Exit');
-end;
+                        if Size > 0 then:
+                            BufferStream . Position := 0
+                            if FormatID = Windows . CF_UNICODETEXT then:
+                                SetLength ( BufferWideString , Size div 2 )
+                                BufferStream . Read ( BufferWideString [ 1 ] , Size )
+                                BufferString := UTF16ToUTF8 ( BufferWideString )
+                            else:
+                                SetLength ( BufferString , Size )
+                                BufferStream . Read ( BufferString [ 1 ] , Size )
+                                BufferString := AnsiToUtf8 ( BufferString )
+                            Stream . Write ( BufferString [ 1 ] , Length ( BufferString ) )
+                    finally:
+                        BufferStream . Free
+                else:
+                    Result := ReadClipboardToStream ( Stream )
+        finally:
+            Windows . CloseClipboard
+    //DebugLn('TWin32WidgetSet.ClipboardGetData - Exit');
 
 {------------------------------------------------------------------------------
   Method:  ClipboardGetFormats
@@ -450,42 +390,36 @@ end;
                            (you must free it yourself)
   Returns: true on success
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ClipboardGetFormats(ClipboardType: TClipboardType;
-  var Count: integer; var List: PClipboardFormat): boolean;
-var
-  FormatID: UINT;
-  c: integer;
-begin
-  Result := false;
-  List := nil;
-//  {$IFDEF VerboseWin32Clipbrd}
-//  debugln('TWin32WidgetSet.ClipboardGetData ');
-//  {$ENDIF}
-  if not Windows.OpenClipboard(HWND(AppHandle)) then begin
-//    {$IFDEF VerboseWin32Clipbrd}
-//    debugln('TWin32WidgetSet.ClipboardGetData OpenClipboard failed');
-//    {$ENDIF}
-    exit;
-  end;
-  Count := CountClipboardFormats;
-  GetMem(List, Count * SizeOf(TClipboardFormat));
-  try
-    c := 0;
-    FormatID := 0;
-    repeat
-      FormatID := EnumClipboardFormats(FormatID);
-      if (FormatID<>0) then begin
-        List[c] := FormatID;
-        inc(c);
-      end;
-    until (c>=Count) or (FormatID=0);
-    Count := c;
-  finally
-    Windows.CloseClipboard;
-  end;
+function TWinCEWidgetSet . ClipboardGetFormats ( ClipboardType : TClipboardType ; var Count : integer ; var List : PClipboardFormat ) : boolean:
+    var
+        FormatID : UINT
+        c : integer
+    Result := false
+    List := nil
+    //  {$IFDEF VerboseWin32Clipbrd}
+    //  debugln('TWin32WidgetSet.ClipboardGetData ');
+    //  {$ENDIF}
+    if not Windows . OpenClipboard ( HWND ( AppHandle ) ) then:
+        //    {$IFDEF VerboseWin32Clipbrd}
+        //    debugln('TWin32WidgetSet.ClipboardGetData OpenClipboard failed');
+        //    {$ENDIF}
+        exit
+    Count := CountClipboardFormats
+    GetMem ( List , Count * SizeOf ( TClipboardFormat ) )
+    try:
+        c := 0
+        FormatID := 0
+        repeat:
+            FormatID := EnumClipboardFormats ( FormatID )
+            if ( FormatID <> 0 ) then:
+                List [ c ] := FormatID
+                inc ( c )
+        until ( c >= Count ) or ( FormatID = 0 )
+        Count := c
+    finally:
+        Windows . CloseClipboard
 
-  Result := true;
-end;
+    Result := true
 
 {------------------------------------------------------------------------------
   Method:  ClipboardGetOwnerShip
@@ -505,168 +439,138 @@ end;
   if someone else requests the ownership, the OnRequestProc will be executed
   with the invalid FormatID 0 to notify the old owner of the lost of ownership.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ClipboardGetOwnerShip(ClipboardType: TClipboardType;
-  OnRequestProc: TClipboardRequestEvent; FormatCount: integer;
-  Formats: PClipboardFormat): boolean;
+function TWinCEWidgetSet . ClipboardGetOwnerShip ( ClipboardType : TClipboardType ; OnRequestProc : TClipboardRequestEvent ; FormatCount : integer ; Formats : PClipboardFormat ) : boolean:
 
-  procedure WriteStreamToClipBoard(FormatID: integer; SourceStream: TStream);
-  var
-    DataHandle : THandle;//Windows.HGLOBAL;
-    DataPtr: pointer;
-  begin
-    DataHandle := Windows.GlobalAlloc(Windows.GMEM_MOVEABLE, SourceStream.Size);
-    if (DataHandle=HWND(0)) then begin
-      debugln('TWin32WidgetSet.ClipboardGetOwnerShip DataHandle=',dbgs(DataHandle),' DataSize=',dbgs(SourceStream.Size));
-      Result := false;
-      exit;
-    end;
-    DataPtr := GlobalLock(DataHandle);
-    try
-      SourceStream.Read(DataPtr^, SourceStream.Size);
-    finally
-      Windows.GlobalUnlock(DataHandle);
-    end;
-    Windows.SetClipboardData(FormatID, DataHandle);
-  end;
+    procedure WriteStreamToClipBoard ( FormatID : integer ; SourceStream : TStream ):
+        var
+            DataHandle : THandle
+            //Windows.HGLOBAL;
+            DataPtr : pointer
+        DataHandle := Windows . GlobalAlloc ( Windows . GMEM_MOVEABLE , SourceStream . Size )
+        if ( DataHandle = HWND ( 0 ) ) then:
+            debugln ( 'TWin32WidgetSet.ClipboardGetOwnerShip DataHandle=' , dbgs ( DataHandle ) , ' DataSize=' , dbgs ( SourceStream . Size ) )
+            Result := false
+            exit
+        DataPtr := GlobalLock ( DataHandle )
+        try:
+            SourceStream . Read ( DataPtr ^ , SourceStream . Size )
+        finally:
+            Windows . GlobalUnlock ( DataHandle )
+        Windows . SetClipboardData ( FormatID , DataHandle )
 
-  procedure PutOnClipBoard(FormatID: integer);
-  var
-    DataStream, BufferStream: TStream;
-    Bitmap: TBitmap;
-    BufferWideString: widestring;
-    BufferString: ansistring;
-    ScreenDC, MemDC: HDC;
-    OldBitmap, NewBitmap, Mask: HBitmap;
-  begin
-    DataStream := TMemoryStream.Create;
-    BufferStream := TMemoryStream.Create;
-    try
-      OnClipBoardRequest(FormatID, DataStream);
-      DataStream.Position:=0;
-      case FormatID of
-      CF_BITMAP:
-        begin
-          Bitmap:= TBitmap.Create;
-          try
-            Bitmap.LoadFromStream(DataStream);
-            ScreenDC := GetDC(0);
-            try
-              MemDC := Windows.CreateCompatibleDC(ScreenDC);
-              NewBitmap := Windows.CreateCompatibleBitmap(ScreenDC, Bitmap.Width, Bitmap.Height);
-              OldBitmap := Windows.SelectObject(MemDC, NewBitmap);
-              if Bitmap.Masked then
-                Mask := Bitmap.MaskHandle
-              else
-                Mask := 0;
-              StretchMaskBlt(MemDC, 0, 0, Bitmap.Width, Bitmap.Height,
-                Bitmap.Canvas.Handle, 0, 0, Bitmap.Width, Bitmap.Height,
-                Mask, 0, 0, SRCCOPY);
-              Windows.SelectObject(MemDC, OldBitmap);
-              Windows.DeleteDC(MemDC);
-              Windows.SetClipboardData(FormatID, NewBitmap);
-              // GDI objects count does not vary if we delete it or not
-              // DeleteObject(NewBitmap);
-            finally
-              ReleaseDC(0, ScreenDC);
-            end;
-          finally
-            Bitmap.Free;
-          end;
-        end;
-      Windows.CF_UNICODETEXT, Windows.CF_TEXT:
-        // CF_UNICODETEXT is used by UnicodeEnabledOS, CF_TEXT by others
-        // we need to convert it from UTF8 to UTF16 or Ansi
-        begin
-          if DataStream.Size>0 then begin
-            SetLength(BufferString, DataStream.Size);
-            DataStream.Read(BufferString[1], DataStream.Size);
-            if FormatID=Windows.CF_UNICODETEXT then
-            begin
-              BufferWideString := UTF8ToUTF16(BufferString);
-              if BufferWideString<>'' then  // bufferstring may contain invalid UTF8
-                BufferStream.Write(BufferWideString[1], Length(BufferWideString) * 2);
-            end
-            else
-            begin
-              BufferString := Utf8ToAnsi(BufferString);
-              if BufferString<>'' then  // original string may contain invalid UTF8
-                BufferStream.Write(BufferString[1], Length(BufferString));
-            end;
-            BufferStream.Position := 0;
-          end;
-          WriteStreamToClipBoard(FormatID, BufferStream);
-        end
-      else
-        begin
-          WriteStreamToClipBoard(FormatID, DataStream);
-        end;
-      end;
-    finally
-      DataStream.Free;
-      BufferStream.Free;
-    end;
-  end;
+    procedure PutOnClipBoard ( FormatID : integer ):
+        var
+            DataStream , BufferStream : TStream
+            Bitmap : TBitmap
+            BufferWideString : widestring
+            BufferString : ansistring
+            ScreenDC , MemDC : HDC
+            OldBitmap , NewBitmap , Mask : HBitmap
+        DataStream := TMemoryStream . Create
+        BufferStream := TMemoryStream . Create
+        try:
+            OnClipBoardRequest ( FormatID , DataStream )
+            DataStream . Position := 0
+            case FormatID of:
+                CF_BITMAP:
+                    Bitmap := TBitmap . Create
+                    try:
+                        Bitmap . LoadFromStream ( DataStream )
+                        ScreenDC := GetDC ( 0 )
+                        try:
+                            MemDC := Windows . CreateCompatibleDC ( ScreenDC )
+                            NewBitmap := Windows . CreateCompatibleBitmap ( ScreenDC , Bitmap . Width , Bitmap . Height )
+                            OldBitmap := Windows . SelectObject ( MemDC , NewBitmap )
+                            if Bitmap . Masked then:
+                                Mask := Bitmap . MaskHandle
+                            else:
+                                Mask := 0
+                            StretchMaskBlt ( MemDC , 0 , 0 , Bitmap . Width , Bitmap . Height , Bitmap . Canvas . Handle , 0 , 0 , Bitmap . Width , Bitmap . Height , Mask , 0 , 0 , SRCCOPY )
+                            Windows . SelectObject ( MemDC , OldBitmap )
+                            Windows . DeleteDC ( MemDC )
+                            Windows . SetClipboardData ( FormatID , NewBitmap )
+                        // GDI objects count does not vary if we delete it or not
+                        // DeleteObject(NewBitmap);
+                        finally:
+                            ReleaseDC ( 0 , ScreenDC )
+                    finally:
+                        Bitmap . Free
+                Windows . CF_UNICODETEXT , Windows . CF_TEXT:
+                    // CF_UNICODETEXT is used by UnicodeEnabledOS, CF_TEXT by others
+                    // we need to convert it from UTF8 to UTF16 or Ansi
+                    if DataStream . Size > 0 then:
+                        SetLength ( BufferString , DataStream . Size )
+                        DataStream . Read ( BufferString [ 1 ] , DataStream . Size )
+                        if FormatID = Windows . CF_UNICODETEXT then:
+                            BufferWideString := UTF8ToUTF16 ( BufferString )
+                            if BufferWideString <> '' then:
+                                // bufferstring may contain invalid UTF8
+                                BufferStream . Write ( BufferWideString [ 1 ] , Length ( BufferWideString ) * 2 )
+                        else:
+                            BufferString := Utf8ToAnsi ( BufferString )
+                            if BufferString <> '' then:
+                                // original string may contain invalid UTF8
+                                BufferStream . Write ( BufferString [ 1 ] , Length ( BufferString ) )
+                        BufferStream . Position := 0
+                    WriteStreamToClipBoard ( FormatID , BufferStream )
+                else:
+                    WriteStreamToClipBoard ( FormatID , DataStream )
+        finally:
+            DataStream . Free
+            BufferStream . Free
 
-var
-  I: Integer;
-begin
-  Result := false;
+    var
+        I : Integer
+    Result := false
 
-//  {$IFDEF VerboseWin32Clipbrd}
-//  debugln('TWin32WidgetSet.ClipboardGetOwnerShip START FormatCount=',dbgs(FormatCount),' OnRequestProc=',dbgs(OnRequestProc=nil));
-//  {$ENDIF}
+    //  {$IFDEF VerboseWin32Clipbrd}
+    //  debugln('TWin32WidgetSet.ClipboardGetOwnerShip START FormatCount=',dbgs(FormatCount),' OnRequestProc=',dbgs(OnRequestProc=nil));
+    //  {$ENDIF}
 
-  if ClipboardType<>ctClipBoard then begin
-  { the win32 interface does not support this kind of clipboard,
+    if ClipboardType <> ctClipBoard then:
+        { the win32 interface does not support this kind of clipboard,
     so the application can have the ownership at any time.
     The TClipboard in clipbrd.pp has an internal cache system, so that an
     application can use all types of clipboards even if the underlying
     platform does not support it.
     Of course this will only be a local clipboard, invisible to other
     applications. }
-//    {$IFDEF VerboseWin32Clipbrd}
-//    debugln('TWin32WidgetSet.ClipboardGetOwnerShip unsupported ClipboardType under win32');
-//    {$ENDIF}
-    Result := true;
-    exit;
-  end;
+        //    {$IFDEF VerboseWin32Clipbrd}
+        //    debugln('TWin32WidgetSet.ClipboardGetOwnerShip unsupported ClipboardType under win32');
+        //    {$ENDIF}
+        Result := true
+        exit
 
-  if (FormatCount=0) or (OnRequestProc=nil) then begin
-  { The LCL indicates it doesn't have the clipboard data anymore
+    if ( FormatCount = 0 ) or ( OnRequestProc = nil ) then:
+        { The LCL indicates it doesn't have the clipboard data anymore
     and the interface can't use the OnRequestProc anymore.}
-//    {$IFDEF VerboseWin32Clipbrd}
-//    debugln('TWin32WidgetSet.ClipboardGetOwnerShip clearing OnClipBoardRequest');
-//    {$ENDIF}
-    OnClipBoardRequest := nil;
-    Result := true;
-  end else begin
-  { clear OnClipBoardRequest to prevent destroying the LCL clipboard,
+        //    {$IFDEF VerboseWin32Clipbrd}
+        //    debugln('TWin32WidgetSet.ClipboardGetOwnerShip clearing OnClipBoardRequest');
+        //    {$ENDIF}
+        OnClipBoardRequest := nil
+        Result := true
+    else:
+        { clear OnClipBoardRequest to prevent destroying the LCL clipboard,
     when emptying the clipboard}
-    OnClipBoardRequest := nil;
-    if not Windows.OpenClipboard(FAppHandle) then begin
-//      {$IFDEF VerboseWin32Clipbrd}
-//      debugln('TWin32WidgetSet.ClipboardGetOwnerShip A OpenClipboard failed');
-//      {$ENDIF}
-      exit;
-    end;
-    try
-      if not Windows.EmptyClipboard then begin
-//        debugln('TWin32WidgetSet.ClipboardGetOwnerShip A EmptyClipboard failed');
-        exit;
-      end;
-      Result := true;
-      OnClipBoardRequest := OnRequestProc;
-      for I := 0 To FormatCount-1 do begin
-//        {$IFDEF VerboseWin32Clipbrd}
-//        debugln('TWin32WidgetSet.ClipboardGetOwnerShip A Formats['+dbgs(i)+']=',dbgs(Formats[i]));
-//        {$ENDIF}
-        PutOnClipBoard(Formats[i]);
-      end;
-    finally
-      Windows.CloseClipboard();
-    end;
-  end;
-end;
+        OnClipBoardRequest := nil
+        if not Windows . OpenClipboard ( FAppHandle ) then:
+            //      {$IFDEF VerboseWin32Clipbrd}
+            //      debugln('TWin32WidgetSet.ClipboardGetOwnerShip A OpenClipboard failed');
+            //      {$ENDIF}
+            exit
+        try:
+            if not Windows . EmptyClipboard then:
+                //        debugln('TWin32WidgetSet.ClipboardGetOwnerShip A EmptyClipboard failed');
+                exit
+            Result := true
+            OnClipBoardRequest := OnRequestProc
+            for I := 0 To FormatCount - 1 do:
+                //        {$IFDEF VerboseWin32Clipbrd}
+                //        debugln('TWin32WidgetSet.ClipboardGetOwnerShip A Formats['+dbgs(i)+']=',dbgs(Formats[i]));
+                //        {$ENDIF}
+                PutOnClipBoard ( Formats [ i ] )
+        finally:
+            Windows . CloseClipboard ( )
 
 {------------------------------------------------------------------------------
   Method:  ClipboardRegisterFormat
@@ -674,20 +578,16 @@ end;
                        type to register
   Returns: the registered Format identifier (TClipboardFormat)
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ClipboardRegisterFormat(const AMimeType: string): TClipboardFormat;
-var
-  WideStr: widestring;
-begin
-  if AMimeType=PredefinedClipboardMimeTypes[pcfText] then
-    Result := Windows.CF_UNICODETEXT
-  else if (AMimeType=PredefinedClipboardMimeTypes[pcfBitmap]) then
-    Result := Windows.CF_BITMAP
-  else
-  begin
-    WideStr := UTF8ToUTF16(AMimeType);
-    Result := Windows.RegisterClipboardFormatW(PWideChar(WideStr));
-  end;
-end;
+function TWinCEWidgetSet . ClipboardRegisterFormat ( const AMimeType : string ) : TClipboardFormat:
+    var
+        WideStr : widestring
+    if AMimeType = PredefinedClipboardMimeTypes [ pcfText ] then:
+        Result := Windows . CF_UNICODETEXT
+    else if ( AMimeType = PredefinedClipboardMimeTypes [ pcfBitmap ] ) then:
+        Result := Windows . CF_BITMAP
+    else:
+        WideStr := UTF8ToUTF16 ( AMimeType )
+        Result := Windows . RegisterClipboardFormatW ( PWideChar ( WideStr ) )
 
 {------------------------------------------------------------------------------
   Function: CombineRgn
@@ -719,10 +619,8 @@ end;
       ComplexRegion
 
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.CombineRgn(Dest, Src1, Src2 : HRGN; fnCombineMode : Longint) : Longint;
-begin
-  Result := Windows.CombineRgn(Dest, Src1, Src2, fnCombineMode);
-end;
+function TWinCEWidgetSet . CombineRgn ( Dest , Src1 , Src2 : HRGN ; fnCombineMode : Longint ) : Longint:
+    Result := Windows . CombineRgn ( Dest , Src1 , Src2 , fnCombineMode )
 
 {------------------------------------------------------------------------------
   Method:  CreateBitmap
@@ -736,32 +634,31 @@ end;
   The CreateBitmap function creates a bitmap with the specified width, height,
   and color format (color planes and bits per pixel).
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.CreateBitmap(Width, Height: Integer; Planes, BitCount: LongInt; BitmapBits: Pointer): HBITMAP;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.CreateBitmap] Width: %d, Height: %d, Planes: %d, BitCount: %d, BitmapBits: 0x%x', [Width, Height, Planes, BitCount, Longint(BitmapBits)]));
-  Result := Windows.CreateBitmap(Width, Height, Planes, BitCount, BitmapBits);
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.CreateBitmap] --> 0x%x', [Integer(Result)]));
-end;
+function TWinCEWidgetSet . CreateBitmap ( Width , Height : Integer ; Planes , BitCount : LongInt ; BitmapBits : Pointer ) : HBITMAP:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.CreateBitmap] Width: %d, Height: %d, Planes: %d, BitCount: %d, BitmapBits: 0x%x', [Width, Height, Planes, BitCount, Longint(BitmapBits)]));
+    Result := Windows . CreateBitmap ( Width , Height , Planes , BitCount , BitmapBits )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.CreateBitmap] --> 0x%x', [Integer(Result)]));
 
-function TWinCEWidgetSet.CreateBrushIndirect(const LogBrush: TLogBrush): HBRUSH;
-var
-  LB: Windows.LogBrush;
-begin
-  LB.lbStyle := LogBrush.lbStyle;
-  LB.lbColor := ColorToRGB(LogBrush.lbColor);
-  LB.lbHatch := LogBrush.lbHatch;
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.CreateBrushIndirect]  Style: %d, Color: %8x', [lb.lbStyle, lb.lbColor]));
+function TWinCEWidgetSet . CreateBrushIndirect ( const LogBrush : TLogBrush ) : HBRUSH:
+    var
+        LB : Windows . LogBrush
+    LB . lbStyle := LogBrush . lbStyle
+    LB . lbColor := ColorToRGB ( LogBrush . lbColor )
+    LB . lbHatch := LogBrush . lbHatch
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.CreateBrushIndirect]  Style: %d, Color: %8x', [lb.lbStyle, lb.lbColor]));
 
-  case lb.lbStyle of
-    BS_NULL: Result := Windows.GetStockObject(NULL_BRUSH);
-    BS_DIBPATTERNPT: Result := CreateDIBPatternBrushPt(pointer(lb.lbHatch), lb.lbColor);
-    BS_PATTERN: Result := CreatePatternBrush(lb.lbHatch);
-  else { lb.lbStyle = BS_SOLID }
-    Result := Windows.CreateSolidBrush(LB.lbColor)
-  end
+    case lb . lbStyle of:
+        BS_NULL:
+            Result := Windows . GetStockObject ( NULL_BRUSH )
+        BS_DIBPATTERNPT:
+            Result := CreateDIBPatternBrushPt ( pointer ( lb . lbHatch ) , lb . lbColor )
+        BS_PATTERN:
+            Result := CreatePatternBrush ( lb . lbHatch )
+        else:
+            { lb.lbStyle = BS_SOLID }
+            Result := Windows . CreateSolidBrush ( LB . lbColor )
 
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.CreateBrushIndirect] Got --> %x', [Result]));
-end;
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.CreateBrushIndirect] Got --> %x', [Result]));
 
 {------------------------------------------------------------------------------
   Method:  CreateCaret
@@ -774,14 +671,12 @@ end;
   Creates a new shape for the system caret and assigns ownership of the caret
   to the specified window
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.CreateCaret(Handle: HWND; Bitmap: HBITMAP; Width, Height: Integer): Boolean;
-begin
-{$ifdef DEBUG_CARET}
-  DebugLn('[CreateCaret] for window ', IntToHex(Handle, 8));
-{$endif}
-  Result := Boolean(Windows.CreateCaret(Handle, Bitmap, Width, Height));
-  //DebugLn('Trace:TODO: [TWinCEWidgetSet.CreateCaret] Finish');
-end;
+function TWinCEWidgetSet . CreateCaret ( Handle : HWND ; Bitmap : HBITMAP ; Width , Height : Integer ) : Boolean:
+    {$ifdef DEBUG_CARET}
+    DebugLn ( '[CreateCaret] for window ' , IntToHex ( Handle , 8 ) )
+    {$endif}
+    Result := Boolean ( Windows . CreateCaret ( Handle , Bitmap , Width , Height ) )
+    //DebugLn('Trace:TODO: [TWinCEWidgetSet.CreateCaret] Finish');
 
 {------------------------------------------------------------------------------
   Method:  CreateCompatibleBitmap
@@ -792,13 +687,10 @@ end;
 
   Creates a bitmap compatible with the specified device context.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.CreateCompatibleBitmap(DC: HDC; Width, Height: Integer): HBITMAP;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.CreateCompatibleBitmap] DC: 0x%x, W: %d, H: %d', [DC, Width, Height]));
-  Result := Windows.CreateCompatibleBitmap(DC, Width, Height);
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.CreateCompatibleBitmap] DC: 0x%x --> 0x%x', [DC, Result]));
-end;
-
+function TWinCEWidgetSet . CreateCompatibleBitmap ( DC : HDC ; Width , Height : Integer ) : HBITMAP:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.CreateCompatibleBitmap] DC: 0x%x, W: %d, H: %d', [DC, Width, Height]));
+    Result := Windows . CreateCompatibleBitmap ( DC , Width , Height )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.CreateCompatibleBitmap] DC: 0x%x --> 0x%x', [DC, Result]));
 
 {------------------------------------------------------------------------------
   Method:  CreateCompatibleDC
@@ -807,11 +699,9 @@ end;
 
   Creates a memory device context (DC) compatible with the specified device.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.CreateCompatibleDC(DC: HDC): HDC;
-begin
-  Result := Windows.CreateCompatibleDC(DC);
-  //DebugLn(Format('Trace:[TWinCEWidgetSet.CreateCompatibleDC] DC: 0x%x --> 0x%x', [Integer(DC), Integer(Result)]));
-end;
+function TWinCEWidgetSet . CreateCompatibleDC ( DC : HDC ) : HDC:
+    Result := Windows . CreateCompatibleDC ( DC )
+    //DebugLn(Format('Trace:[TWinCEWidgetSet.CreateCompatibleDC] DC: 0x%x --> 0x%x', [Integer(DC), Integer(Result)]));
 
 {------------------------------------------------------------------------------
   Method:  CreateFontIndirect
@@ -821,19 +711,15 @@ end;
   Creates a logical font that has the characteristics specified in the
   specified record.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.CreateFontIndirect(const LogFont: TLogFont): HFONT;
-var
-  TempLogFont: TLogFont;
-begin
-  TempLogFont := LogFont;
-  if String(TempLogFont.lfFaceName) = DefFontData.Name then
-  begin
-    Move(FMetrics.lfMessageFont.lfFaceName, TempLogFont.lfFaceName, LF_FACESIZE);
-    if TempLogFont.lfHeight = 0 then
-      TempLogFont.lfHeight := FMetrics.lfMessageFont.lfHeight;
-  end;
-  Result := Windows.CreateFontIndirect(@TempLogFont);
-end;
+function TWinCEWidgetSet . CreateFontIndirect ( const LogFont : TLogFont ) : HFONT:
+    var
+        TempLogFont : TLogFont
+    TempLogFont := LogFont
+    if String ( TempLogFont . lfFaceName ) = DefFontData . Name then:
+        Move ( FMetrics . lfMessageFont . lfFaceName , TempLogFont . lfFaceName , LF_FACESIZE )
+        if TempLogFont . lfHeight = 0 then:
+            TempLogFont . lfHeight := FMetrics . lfMessageFont . lfHeight
+    Result := Windows . CreateFontIndirect ( @ TempLogFont )
 
 {------------------------------------------------------------------------------
   Method:  CreateIconIndirect
@@ -842,10 +728,8 @@ end;
 
   Creates an icon / cursor by color and mask bitmaps and other indo.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.CreateIconIndirect(IconInfo: PIconInfo): HICON;
-begin
-  Result := Windows.CreateIconIndirect(IconInfo);
-end;
+function TWinCEWidgetSet . CreateIconIndirect ( IconInfo : PIconInfo ) : HICON:
+    Result := Windows . CreateIconIndirect ( IconInfo )
 
 {function TWinCEWidgetSet.CreateFontIndirectEx(const LogFont: TLogFont;
   const LongFontName: string): HFONT;
@@ -859,10 +743,8 @@ begin
   Result:=inherited CreatePalette(LogPalette);
 end;}
 
-function TWinCEWidgetSet.CreatePatternBrush(ABitmap: HBITMAP): HBRUSH;
-begin
-  Result := Windows.CreatePatternBrush(ABitmap);
-end;
+function TWinCEWidgetSet . CreatePatternBrush ( ABitmap : HBITMAP ) : HBRUSH:
+    Result := Windows . CreatePatternBrush ( ABitmap )
 
 {------------------------------------------------------------------------------
   Method:  CreatePenIndirect
@@ -872,16 +754,14 @@ end;
   Creates a logical cosmetic pen that has the style, width, and color specified
   in a record.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.CreatePenIndirect(const LogPen: TLogPen): HPEN;
-var
-  LP: TLogPen;
-begin
-  //DebugLn('Trace:[TWinCEWidgetSet.CreatePenIndirect]');
-  LP := LogPen;
-  LP.lopnColor := ColorToRGB(LP.lopnColor);
-  LP.lopnStyle := LP.lopnStyle and PS_STYLE_MASK;
-  Result := Windows.CreatePenIndirect(Windows.LOGPEN(LP));
-end;
+function TWinCEWidgetSet . CreatePenIndirect ( const LogPen : TLogPen ) : HPEN:
+    var
+        LP : TLogPen
+    //DebugLn('Trace:[TWinCEWidgetSet.CreatePenIndirect]');
+    LP := LogPen
+    LP . lopnColor := ColorToRGB ( LP . lopnColor )
+    LP . lopnStyle := LP . lopnStyle and PS_STYLE_MASK
+    Result := Windows . CreatePenIndirect ( Windows . LOGPEN ( LP ) )
 
 {------------------------------------------------------------------------------
   Method:  CreatePolygonRgn
@@ -912,11 +792,8 @@ end;}
 
   Creates a rectangular region.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.CreateRectRgn(X1, Y1, X2, Y2: Integer): HRGN;
-begin
-  Result := Windows.CreateRectRgn(X1, Y1, X2, Y2);
-end;
-
+function TWinCEWidgetSet . CreateRectRgn ( X1 , Y1 , X2 , Y2 : Integer ) : HRGN:
+    Result := Windows . CreateRectRgn ( X1 , Y1 , X2 , Y2 )
 
 {------------------------------------------------------------------------------
   Method:  DeleteDC
@@ -925,10 +802,8 @@ end;
 
   Deletes the specified device context (DC).
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.DeleteDC(HDC: HDC): Boolean;
-begin
-  Result := Boolean(Windows.DeleteDC(HDC));
-end;
+function TWinCEWidgetSet . DeleteDC ( HDC : HDC ) : Boolean:
+    Result := Boolean ( Windows . DeleteDC ( HDC ) )
 
 {------------------------------------------------------------------------------
   Method:  DeleteObject
@@ -938,11 +813,9 @@ end;
   Deletes a graphic object, freeing all system resources associated with the
   object.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.DeleteObject(GDIObject: HGDIOBJ): Boolean;
-begin
-  { Find out if we want to release internal GDI object }
-  Result := Boolean(Windows.DeleteObject(GDIObject));
-end;
+function TWinCEWidgetSet . DeleteObject ( GDIObject : HGDIOBJ ) : Boolean:
+    { Find out if we want to release internal GDI object }
+    Result := Boolean ( Windows . DeleteObject ( GDIObject ) )
 {------------------------------------------------------------------------------
   Method:  DestroyCaret
   Params:  Handle - handle to the window with a caret (on Windows, there is
@@ -951,10 +824,8 @@ end;
 
   Destroys the caret but doesn't free the bitmap.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.DestroyCaret(Handle: HWND): Boolean;
-begin
-  Result := Boolean(Windows.DestroyCaret);
-end;
+function TWinCEWidgetSet . DestroyCaret ( Handle : HWND ) : Boolean:
+    Result := Boolean ( Windows . DestroyCaret )
 
 {------------------------------------------------------------------------------
   Method:  DestroyCursor
@@ -963,16 +834,12 @@ end;
 
   Destroys the cursor
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.DestroyCursor(Handle: hCursor): Boolean;
-begin
-  Result := False;
-  //Result := Boolean(Windows.DestroyCursor(Handle));
-end;
+function TWinCEWidgetSet . DestroyCursor ( Handle : hCursor ) : Boolean:
+    Result := False
+    //Result := Boolean(Windows.DestroyCursor(Handle));
 
-function TWinCEWidgetSet.DestroyIcon(Handle: HICON): Boolean;
-begin
-  Result := Windows.DestroyIcon(Handle);
-end;
+function TWinCEWidgetSet . DestroyIcon ( Handle : HICON ) : Boolean:
+    Result := Windows . DestroyIcon ( Handle )
 
 {------------------------------------------------------------------------------
   Method:  DrawFrameControl
@@ -984,35 +851,28 @@ end;
 
   Draws a frame control of the specified type and style.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.DrawFrameControl(DC: HDC; const Rect: TRect; uType, uState: Cardinal): Boolean;
-var
-  OldBrush, OldPen: HGDIOBJ;
-begin
-  // Some WinCE elements have a very bad looking native look,
-  // which causes trouble with controls which are painted
-  // using this routine, such as TSpeedButton
-  // So here we override some native frames
-  if (uType = DFC_BUTTON) then
-  begin
-    if (uState = DFCS_BUTTONPUSH or DFCS_PUSHED) then
-    begin
-      // We draw the pushed button as a gray background and a black frame
-      // The native look is a black background, which is ugly and doesn't
-      // allow the text to be seen.
-      OldBrush := Windows.SelectObject(DC, Windows.GetStockObject(GRAY_BRUSH));
-      OldPen := Windows.SelectObject(DC, Windows.GetStockObject(BLACK_PEN));
-      Windows.Rectangle(DC, Rect.Left, Rect.Top, Rect.Right, Rect.Bottom);
-      Windows.SelectObject(DC, OldBrush);
-      Windows.SelectObject(DC, OldPen);
-      Exit(True);
-    end;
-    // implement DFCS_INACTIVE too?
-  end;
+function TWinCEWidgetSet . DrawFrameControl ( DC : HDC ; const Rect : TRect ; uType , uState : Cardinal ) : Boolean:
+    var
+        OldBrush , OldPen : HGDIOBJ
+    // Some WinCE elements have a very bad looking native look,
+    // which causes trouble with controls which are painted
+    // using this routine, such as TSpeedButton
+    // So here we override some native frames
+    if ( uType = DFC_BUTTON ) then:
+        if ( uState = DFCS_BUTTONPUSH or DFCS_PUSHED ) then:
+            // We draw the pushed button as a gray background and a black frame
+            // The native look is a black background, which is ugly and doesn't
+            // allow the text to be seen.
+            OldBrush := Windows . SelectObject ( DC , Windows . GetStockObject ( GRAY_BRUSH ) )
+            OldPen := Windows . SelectObject ( DC , Windows . GetStockObject ( BLACK_PEN ) )
+            Windows . Rectangle ( DC , Rect . Left , Rect . Top , Rect . Right , Rect . Bottom )
+            Windows . SelectObject ( DC , OldBrush )
+            Windows . SelectObject ( DC , OldPen )
+            Exit ( True )
+        // implement DFCS_INACTIVE too?
 
-  // Default native look for other cases
-  Result := Boolean(Windows.DrawFrameControl(DC, @Rect, UType, UState));
-end;
-
+    // Default native look for other cases
+    Result := Boolean ( Windows . DrawFrameControl ( DC , @ Rect , UType , UState ) )
 
 {------------------------------------------------------------------------------
   Method:  DrawEdge
@@ -1025,12 +885,10 @@ end;
   Draws one or more edges of a rectangle, not including the
   right and bottom edge.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.DrawEdge(DC: HDC; var ARect: TRect; Edge: Cardinal; GrfFlags: Cardinal): Boolean;
-begin
-  //DebugLn(Format('trace:> [TWinCEWidgetSet.DrawEdge] DC:0x%x, Rect = %d,%d,%d,%d', [DC, ARect.Left, ARect.Top, ARect.Right, ARect.Bottom]));
-  Result := Boolean(Windows.DrawEdge(DC, @ARect, edge, grfFlags));
-  //DebugLn(Format('trace:< [TWinCEWidgetSet.DrawEdge] DC:0x%x, Rect = %d,%d,%d,%d', [DC, ARect.Left, ARect.Top, ARect.Right, ARect.Bottom]));
-end;
+function TWinCEWidgetSet . DrawEdge ( DC : HDC ; var ARect : TRect ; Edge : Cardinal ; GrfFlags : Cardinal ) : Boolean:
+    //DebugLn(Format('trace:> [TWinCEWidgetSet.DrawEdge] DC:0x%x, Rect = %d,%d,%d,%d', [DC, ARect.Left, ARect.Top, ARect.Right, ARect.Bottom]));
+    Result := Boolean ( Windows . DrawEdge ( DC , @ ARect , edge , grfFlags ) )
+    //DebugLn(Format('trace:< [TWinCEWidgetSet.DrawEdge] DC:0x%x, Rect = %d,%d,%d,%d', [DC, ARect.Left, ARect.Top, ARect.Right, ARect.Bottom]));
 
 {------------------------------------------------------------------------------
   Method:  DrawText
@@ -1038,44 +896,33 @@ end;
   Returns: if the string was drawn, or CalcRect run
 
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.DrawText(DC: HDC; Str: PChar; Count: Integer; var Rect: TRect; Flags: Cardinal): Integer;
-var
-  s: AnsiString;
-  w: WideString;
-  {$IFDEF DEBUG_WINCE_LABELS}
-  Point: TPoint;
-  {$ENDIF}
-begin
-  {$IFDEF DEBUG_WINCE_LABELS}
-  LCLIntf.GetWindowOrgEx(DC, @Point);
-  DebugLn(
-    Format('trace:> [TWinCEWidgetSet.DrawText] DC:0x%x, Str:''%s'','
-    + 'Count: %d, Rect = %d,%d,%d,%d, Flags:%d WindowOrg: %d:%d',
-    [DC, Str, Count, Rect.Left, Rect.Top, Rect.Right, Rect.Bottom, Flags,
-    Point.X, Point.Y]));
-  {$ENDIF}
+function TWinCEWidgetSet . DrawText ( DC : HDC ; Str : PChar ; Count : Integer ; var Rect : TRect ; Flags : Cardinal ) : Integer:
+    var
+        s : AnsiString
+        w : WideString
+        {$IFDEF DEBUG_WINCE_LABELS}
+        Point : TPoint
+        {$ENDIF}
+    {$IFDEF DEBUG_WINCE_LABELS}
+    LCLIntf . GetWindowOrgEx ( DC , @ Point )
+    DebugLn ( Format ( 'trace:> [TWinCEWidgetSet.DrawText] DC:0x%x, Str:''%s'',' + 'Count: %d, Rect = %d,%d,%d,%d, Flags:%d WindowOrg: %d:%d' , [ DC , Str , Count , Rect . Left , Rect . Top , Rect . Right , Rect . Bottom , Flags , Point . X , Point . Y ] ) )
+    {$ENDIF}
 
-  // use temp buffer, if count is set, there might be no null terminator
-  if count = -1 then
-    s := str
-  else
-  begin
-    SetLength(s, count);
-    move(str^, s[1], count);
-  end;
-  // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
+    // use temp buffer, if count is set, there might be no null terminator
+    if count = - 1 then:
+        s := str
+    else:
+        SetLength ( s , count )
+        move ( str ^ , s [ 1 ] , count )
+    // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
 
-  // TODO: use the real number of chars (and not the lenght)
-  W := Utf8Decode(S);
-  Result := Windows.DrawTextW(DC, PWideChar(W), Length(W), @Rect, Flags);
+    // TODO: use the real number of chars (and not the lenght)
+    W := Utf8Decode ( S )
+    Result := Windows . DrawTextW ( DC , PWideChar ( W ) , Length ( W ) , @ Rect , Flags )
 
-  {$IFDEF DEBUG_WINCE_LABELS}
-  DebugLn(
-    Format('trace:< [TWinCEWidgetSet.DrawText] DC:0x%x, Str:''%s'','
-    + 'Count: %d, Rect = %d,%d,%d,%d, Flags:%d',
-    [DC, Str, Count, Rect.Left, Rect.Top, Rect.Right, Rect.Bottom, Flags]));
-  {$ENDIF}
-end;
+    {$IFDEF DEBUG_WINCE_LABELS}
+    DebugLn ( Format ( 'trace:< [TWinCEWidgetSet.DrawText] DC:0x%x, Str:''%s'',' + 'Count: %d, Rect = %d,%d,%d,%d, Flags:%d' , [ DC , Str , Count , Rect . Left , Rect . Top , Rect . Right , Rect . Bottom , Flags ] ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:   Ellipse
@@ -1089,10 +936,8 @@ end;
 
   Use Ellipse to draw a filled circle or ellipse.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.Ellipse(DC: HDC; x1, y1, x2, y2: Integer): Boolean;
-begin
-  Result := Boolean(Windows.Ellipse(DC, X1, Y1, X2, Y2));
-end;
+function TWinCEWidgetSet . Ellipse ( DC : HDC ; x1 , y1 , x2 , y2 : Integer ) : Boolean:
+    Result := Boolean ( Windows . Ellipse ( DC , X1 , Y1 , X2 , Y2 ) )
 {------------------------------------------------------------------------------
   Method:  EnableScrollBar
   Params:  Wnd      - handle to window or scroll bar
@@ -1117,11 +962,9 @@ end;
   Enables or disables mouse and keyboard input to the specified window or
   control.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.EnableWindow(hWnd: HWND; bEnable: Boolean): Boolean;
-begin
-  //DebugLn(Format('Trace:[TWinCEWidgetSet.EnableWindow] HWnd: 0x%x, BEnable: %s', [HWnd, BoolToStr(BEnable)]));
-  Result := Boolean(Windows.EnableWindow(HWnd, BEnable));
-end;
+function TWinCEWidgetSet . EnableWindow ( hWnd : HWND ; bEnable : Boolean ) : Boolean:
+    //DebugLn(Format('Trace:[TWinCEWidgetSet.EnableWindow] HWnd: 0x%x, BEnable: %s', [HWnd, BoolToStr(BEnable)]));
+    Result := Boolean ( Windows . EnableWindow ( HWnd , BEnable ) )
 
 {------------------------------------------------------------------------------
   Method:  EndPaint
@@ -1133,15 +976,11 @@ end;
   This function is required for each call to the BeginPaint function, but only
   after painting is complete.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.EndPaint(Handle : hwnd; var PS : TPaintStruct): Integer;
-begin
-  Result := Integer(Windows.EndPaint(Handle, @PS));
-end;
+function TWinCEWidgetSet . EndPaint ( Handle : hwnd ; var PS : TPaintStruct ) : Integer:
+    Result := Integer ( Windows . EndPaint ( Handle , @ PS ) )
 
-function TWinCEWidgetSet.EnumDisplayMonitors(hdc: HDC; lprcClip: PRect; lpfnEnum: MonitorEnumProc; dwData: LPARAM): LongBool;
-begin
-  Result := WinCEDef.EnumDisplayMonitors(hdc, lprcClip, lpfnEnum, dwData);
-end;
+function TWinCEWidgetSet . EnumDisplayMonitors ( hdc : HDC ; lprcClip : PRect ; lpfnEnum : MonitorEnumProc ; dwData : LPARAM ) : LongBool:
+    Result := WinCEDef . EnumDisplayMonitors ( hdc , lprcClip , lpfnEnum , dwData )
 
 {function TWinCEWidgetSet.EnumFontFamilies(DC: HDC; Family: Pchar;
   EnumFontFamProc: FontEnumProc; LParam: Lparam): longint;
@@ -1171,10 +1010,8 @@ end;}
 
 
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ExcludeClipRect(dc: hdc;  Left, Top, Right, Bottom: Integer): Integer;
-begin
-  Result := Windows.ExcludeClipRect(dc, Left, Top, Right, Bottom);
-end;
+function TWinCEWidgetSet . ExcludeClipRect ( dc : hdc ; Left , Top , Right , Bottom : Integer ) : Integer:
+    Result := Windows . ExcludeClipRect ( dc , Left , Top , Right , Bottom )
 
 {------------------------------------------------------------------------------
   Method:  ExtTextOut
@@ -1190,28 +1027,24 @@ end;
 
   Draws a character string by using the currently selected font.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ExtTextOut(DC: HDC; X, Y: Integer; Options: Longint; Rect: PRect; Str: PChar; Count: Longint; Dx: PInteger): Boolean;
-var
-  s: AnsiString;
-  w: WideString;
-begin
-  //DebugLn(Format('trace:> [TWinCEWidgetSet.ExtTextOut] DC:0x%x, X:%d, Y:%d, Options:%d, Str:''%s'', Count: %d', [DC, X, Y, Options, Str, Count]));
+function TWinCEWidgetSet . ExtTextOut ( DC : HDC ; X , Y : Integer ; Options : Longint ; Rect : PRect ; Str : PChar ; Count : Longint ; Dx : PInteger ) : Boolean:
+    var
+        s : AnsiString
+        w : WideString
+    //DebugLn(Format('trace:> [TWinCEWidgetSet.ExtTextOut] DC:0x%x, X:%d, Y:%d, Options:%d, Str:''%s'', Count: %d', [DC, X, Y, Options, Str, Count]));
 
-  // use temp buffer, if count is set, there might be no null terminator
-  if count = -1 then
-   s := str
-  else
-  begin
-    SetLength(s, count);
-    move(str^, s[1], count);
-  end;
-  // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
+    // use temp buffer, if count is set, there might be no null terminator
+    if count = - 1 then:
+        s := str
+    else:
+        SetLength ( s , count )
+        move ( str ^ , s [ 1 ] , count )
+    // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
 
-  // TODO: use the real number of chars (and not the lenght)
-  W := Utf8Decode(S);
-  Result := Windows.ExtTextOutW(DC, X, Y, Options, LPRECT(Rect), PWideChar(W), Length(W), Dx);
-  //DebugLn(Format('trace:< [TWinCEWidgetSet.ExtTextOut] DC:0x%x, X:%d, Y:%d, Options:%d, Str:''%s'', Count: %d', [DC, X, Y, Options, Str, Count]));
-end;
+    // TODO: use the real number of chars (and not the lenght)
+    W := Utf8Decode ( S )
+    Result := Windows . ExtTextOutW ( DC , X , Y , Options , LPRECT ( Rect ) , PWideChar ( W ) , Length ( W ) , Dx )
+    //DebugLn(Format('trace:< [TWinCEWidgetSet.ExtTextOut] DC:0x%x, X:%d, Y:%d, Options:%d, Str:''%s'', Count: %d', [DC, X, Y, Options, Str, Count]));
 
 {------------------------------------------------------------------------------
   Function: ExtSelectClipRGN
@@ -1243,11 +1076,8 @@ end;
 
 
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ExtSelectClipRGN(dc: hdc; rgn: hrgn; Mode: Longint
-  ): Integer;
-begin
-  Result:=inherited ExtSelectClipRGN(dc, rgn, Mode);
-end;
+function TWinCEWidgetSet . ExtSelectClipRGN ( dc : hdc ; rgn : hrgn ; Mode : Longint ) : Integer:
+    Result := inherited ExtSelectClipRGN ( dc , rgn , Mode )
 
 {------------------------------------------------------------------------------
   Method:  FillRect
@@ -1260,15 +1090,13 @@ end;
   This function includes the left and top borders, but excludes the right and
   bottom borders of the rectangle.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.FillRect(DC: HDC; const Rect: TRect; Brush: HBRUSH): Boolean;
-var
-  R: TRect;
-begin
-  R := Rect;
-  //DebugLn(Format('trace:> [TWinCEWidgetSet.FillRect] DC: 0x%x; Rect: ((%d,%d)(%d,%d)); Brush: %x', [Integer(DC), R.left, R.top, R.right, R.bottom, brush]));
-  Result := Boolean(Windows.FillRect(DC, Windows.RECT(r), Brush));
-  //DebugLn(Format('trace:< [TWinCEWidgetSet.FillRect] DC: 0x%x; Rect: ((%d,%d)(%d,%d)); Brush: %x', [Integer(DC), R.left, R.top, R.right, R.bottom, brush]));
-end;
+function TWinCEWidgetSet . FillRect ( DC : HDC ; const Rect : TRect ; Brush : HBRUSH ) : Boolean:
+    var
+        R : TRect
+    R := Rect
+    //DebugLn(Format('trace:> [TWinCEWidgetSet.FillRect] DC: 0x%x; Rect: ((%d,%d)(%d,%d)); Brush: %x', [Integer(DC), R.left, R.top, R.right, R.bottom, brush]));
+    Result := Boolean ( Windows . FillRect ( DC , Windows . RECT ( r ) , Brush ) )
+    //DebugLn(Format('trace:< [TWinCEWidgetSet.FillRect] DC: 0x%x; Rect: ((%d,%d)(%d,%d)); Brush: %x', [Integer(DC), R.left, R.top, R.right, R.bottom, brush]));
 
 {------------------------------------------------------------------------------
   Method: Frame3D
@@ -1281,44 +1109,34 @@ end;
   Draws a 3D border in native style.
   NOTE: This function is mapped to DrawEdge on Windows.
 ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.Frame3D(DC: HDC; var ARect: TRect;
-  const FrameWidth: Integer; const Style: TBevelCut): Boolean;
-const
-  Edge: array[TBevelCut] of Integer =
-  (
-{bvNone   } 0,
-{bvLowered} BDR_SUNKENOUTER,
-{bvRaised } BDR_RAISEDINNER,
-{bvSpace  } 0
-  );
-var
-  I: Integer;
-begin
-  for I := 0 to FrameWidth - 1 do
-    Result := Boolean(DrawEdge(DC, ARect, Edge[Style], BF_RECT or BF_ADJUST));
-end;
+function TWinCEWidgetSet . Frame3D ( DC : HDC ; var ARect : TRect ; const FrameWidth : Integer ; const Style : TBevelCut ) : Boolean:
+    const
+        {bvNone   }
+        {bvLowered}
+        {bvRaised }
+        {bvSpace  }
+        Edge : array [ TBevelCut ] of Integer = ( 0 , BDR_SUNKENOUTER , BDR_RAISEDINNER , 0 )
+    var
+        I : Integer
+    for I := 0 to FrameWidth - 1 do:
+        Result := Boolean ( DrawEdge ( DC , ARect , Edge [ Style ] , BF_RECT or BF_ADJUST ) )
 
-function TWinCEWidgetSet.FrameRect(DC: HDC; const ARect: TRect;
-  hBr: HBRUSH) : integer;
-var
-  res: Boolean;
-  OldBrush: HBRUSH;
-begin
-  res := True;
-  if (ARect.Top <= ARect.Bottom) and (ARect.Left <= ARect.Right) then
-  begin
-    OldBrush := Windows.SelectObject(DC, hBr);
-    res := res and FillRect(DC, Rect(ARect.Left, ARect.Top, ARect.Right, ARect.Top+1), hBr);
-    res := res and FillRect(DC, Rect(ARect.Left, ARect.Bottom-1, ARect.Right, ARect.Bottom), hBr);
-    res := res and FillRect(DC, Rect(ARect.Right-1, ARect.Top, ARect.Right, ARect.Bottom), hBr);
-    res := res and FillRect(DC, Rect(ARect.Left, ARect.Top, ARect.Left+1, ARect.Bottom), hBr);
-    Windows.SelectObject(DC, OldBrush);
-  end;
-  if res then
-    Result := 1
-  else
-    Result := 0;
-end;
+function TWinCEWidgetSet . FrameRect ( DC : HDC ; const ARect : TRect ; hBr : HBRUSH ) : integer:
+    var
+        res : Boolean
+        OldBrush : HBRUSH
+    res := True
+    if ( ARect . Top <= ARect . Bottom ) and ( ARect . Left <= ARect . Right ) then:
+        OldBrush := Windows . SelectObject ( DC , hBr )
+        res := res and FillRect ( DC , Rect ( ARect . Left , ARect . Top , ARect . Right , ARect . Top + 1 ) , hBr )
+        res := res and FillRect ( DC , Rect ( ARect . Left , ARect . Bottom - 1 , ARect . Right , ARect . Bottom ) , hBr )
+        res := res and FillRect ( DC , Rect ( ARect . Right - 1 , ARect . Top , ARect . Right , ARect . Bottom ) , hBr )
+        res := res and FillRect ( DC , Rect ( ARect . Left , ARect . Top , ARect . Left + 1 , ARect . Bottom ) , hBr )
+        Windows . SelectObject ( DC , OldBrush )
+    if res then:
+        Result := 1
+    else:
+        Result := 0
 
 {------------------------------------------------------------------------------
   Method:  GetActiveWindow
@@ -1328,10 +1146,8 @@ end;
   Retrieves the window handle to the active window associated with the thread
   that calls the function.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetActiveWindow: HWND;
-begin
-  Result := Windows.GetActiveWindow;
-end;
+function TWinCEWidgetSet . GetActiveWindow : HWND:
+    Result := Windows . GetActiveWindow
 
 {function TWinCEWidgetSet.GetBitmapBits(Bitmap: HBITMAP; Count: Longint;
   Bits: Pointer): Longint;
@@ -1351,10 +1167,8 @@ end;}
 
   Retrieves the handle of the window (if any) that has captured the mouse.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetCapture: HWND;
-begin
-  Result := Windows.GetCapture;
-end;
+function TWinCEWidgetSet . GetCapture : HWND:
+    Result := Windows . GetCapture
 
 {------------------------------------------------------------------------------
   Method:  GetCaretPos
@@ -1363,10 +1177,8 @@ end;
 
   Gets the caret's position, in client coordinates.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetCaretPos(var lpPoint: TPoint): Boolean;
-begin
-  Result := Boolean(Windows.GetCaretPos(@LPPoint));
-end;
+function TWinCEWidgetSet . GetCaretPos ( var lpPoint : TPoint ) : Boolean:
+    Result := Boolean ( Windows . GetCaretPos ( @ LPPoint ) )
 
 {function TWinCEWidgetSet.GetCaretRespondToFocus(handle: HWND;
   var ShowHideOnFocus: boolean): Boolean;
@@ -1388,18 +1200,18 @@ end;
 
   Retrieves the coordinates of a window's client area.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetClientBounds(Handle: HWND; var Rect: TRect): Boolean;
-var
-  ARect: TRect;
-begin
-  Result := Boolean(Windows.GetClientRect(Handle, @Rect));
-  if not Result then exit;
-  if not GetLCLClientBoundsOffset(Handle, ARect) then exit;
-  Inc(Rect.Left, ARect.Left);
-  Inc(Rect.Top, ARect.Top);
-  Inc(Rect.Right, ARect.Right);
-  Inc(Rect.Bottom, ARect.Bottom);
-end;
+function TWinCEWidgetSet . GetClientBounds ( Handle : HWND ; var Rect : TRect ) : Boolean:
+    var
+        ARect : TRect
+    Result := Boolean ( Windows . GetClientRect ( Handle , @ Rect ) )
+    if not Result then:
+        exit
+    if not GetLCLClientBoundsOffset ( Handle , ARect ) then:
+        exit
+    Inc ( Rect . Left , ARect . Left )
+    Inc ( Rect . Top , ARect . Top )
+    Inc ( Rect . Right , ARect . Right )
+    Inc ( Rect . Bottom , ARect . Bottom )
 
 {------------------------------------------------------------------------------
   Method:  GetClientRect
@@ -1410,11 +1222,9 @@ end;
   Retrieves the dimension of a window's client area.
   Left and Top are always 0,0
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetClientRect(Handle: HWND; var Rect: TRect): Boolean;
-begin
-  Result := GetClientBounds(Handle, Rect);
-  OffsetRect(Rect, -Rect.Left, -Rect.Top);
-end;
+function TWinCEWidgetSet . GetClientRect ( Handle : HWND ; var Rect : TRect ) : Boolean:
+    Result := GetClientBounds ( Handle , Rect )
+    OffsetRect ( Rect , - Rect . Left , - Rect . Top )
 
 {------------------------------------------------------------------------------
   Function: GetClipBox
@@ -1432,10 +1242,8 @@ end;
 
 
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetClipBox(DC : hDC; lpRect : PRect) : Longint;
-begin
-  Result := Windows.GetClipBox(DC, Windows.LPRECT(lpRect));
-end;
+function TWinCEWidgetSet . GetClipBox ( DC : hDC ; lpRect : PRect ) : Longint:
+    Result := Windows . GetClipBox ( DC , Windows . LPRECT ( lpRect ) )
 
 {------------------------------------------------------------------------------
   Function: GetClipRGN
@@ -1452,10 +1260,8 @@ end;
 
 
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetClipRGN(DC : hDC; RGN : hRGN) : Integer;
-begin
-  Result := Windows.GetClipRGN(DC, RGN);
-end;
+function TWinCEWidgetSet . GetClipRGN ( DC : hDC ; RGN : hRGN ) : Integer:
+    Result := Windows . GetClipRGN ( DC , RGN )
 
 {------------------------------------------------------------------------------
   Method: GetCurrentObject
@@ -1466,20 +1272,16 @@ end;
     If the function fails, the return value is NULL.
  ------------------------------------------------------------------------------}
 
-function TWinCEWidgetSet.GetCurrentObject(DC: HDC; uObjectType: UINT): HGDIOBJ;
-begin
-  Result := Windows.GetCurrentObject(DC, uObjectType);
-end;
+function TWinCEWidgetSet . GetCurrentObject ( DC : HDC ; uObjectType : UINT ) : HGDIOBJ:
+    Result := Windows . GetCurrentObject ( DC , uObjectType )
 
 {function TWinCEWidgetSet.GetCmdLineParamDescForInterface: TStringList;
 begin
   Result:=inherited GetCmdLineParamDescForInterface;
 end;}
 
-function TWinCEWidgetSet.GetCursorPos(var lpPoint: TPoint): Boolean;
-begin
-  Result := Boolean(Windows.GetCursorPos(@LPPoint));
-end;
+function TWinCEWidgetSet . GetCursorPos ( var lpPoint : TPoint ) : Boolean:
+    Result := Boolean ( Windows . GetCursorPos ( @ LPPoint ) )
 
 {------------------------------------------------------------------------------
   Method:  GetDC
@@ -1490,31 +1292,22 @@ end;
   Retrieves a handle of a display device context (DC) for the client area of
   the specified window.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetDC(HWnd: HWND): HDC;
-var
-  ORect: TRect;
-  {$ifdef DEBUG_WINDOW_ORG}
-  lControl: TControl;
-  Point: TPoint;
-  {$endif}
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.GetDC] HWND: 0x%x', [HWnd]));
-  Result := Windows.GetDC(HWnd);
-  if (Result<>0) and (HWnd<>0) and GetLCLClientBoundsOffset(HWnd, ORect) then
-  begin
-    {$ifdef DEBUG_WINDOW_ORG}
-    lControl := TControl(LCLIntf.GetLCLOwnerObject(HWnd));
-    LCLIntf.GetWindowOrgEx(Result, @Point);
-    DebugLn(
-      Format(':> [TWinCEWidgetSet.GetDC] Name=%s DC=%s Moving WindowOrg From %d,%d By %d,%d',
-      [lControl.Name, IntToHex(Result, 8), Point.X, Point.Y, ORect.Left, ORect.Top]));
-    {$endif}
+function TWinCEWidgetSet . GetDC ( HWnd : HWND ) : HDC:
+    var
+        ORect : TRect
+        {$ifdef DEBUG_WINDOW_ORG}
+        lControl : TControl ; Point : TPoint
+        {$endif}
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.GetDC] HWND: 0x%x', [HWnd]));
+    Result := Windows . GetDC ( HWnd )
+    if ( Result <> 0 ) and ( HWnd <> 0 ) and GetLCLClientBoundsOffset ( HWnd , ORect ) then:
+        {$ifdef DEBUG_WINDOW_ORG}
+        lControl := TControl ( LCLIntf . GetLCLOwnerObject ( HWnd ) ) ; LCLIntf . GetWindowOrgEx ( Result , @ Point )
+        DebugLn ( Format ( ':> [TWinCEWidgetSet.GetDC] Name=%s DC=%s Moving WindowOrg From %d,%d By %d,%d' , [ lControl . Name , IntToHex ( Result , 8 ) , Point . X , Point . Y , ORect . Left , ORect . Top ] ) )
+        {$endif}
 
-    MoveWindowOrgEx(Result, ORect.Left, ORect.Top);
-  end;
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.GetDC] Got 0x%x', [Result]));
-end;
-
+        MoveWindowOrgEx ( Result , ORect . Left , ORect . Top )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.GetDC] Got 0x%x', [Result]));
 
 {function TWinCEWidgetSet.GetDCOriginRelativeToWindow(PaintDC: HDC;
   WindowHandle: HWND; var OriginDiff: TPoint): boolean;
@@ -1535,146 +1328,127 @@ end;}
 
   Returns device specific information
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetDeviceCaps(DC: HDC; Index: Integer): Integer;
-begin
-  Result := Windows.GetDeviceCaps(DC, Index);
-end;
+function TWinCEWidgetSet . GetDeviceCaps ( DC : HDC ; Index : Integer ) : Integer:
+    Result := Windows . GetDeviceCaps ( DC , Index )
 
-function TWinCEWidgetSet.GetDCOriginRelativeToWindow(PaintDC: HDC;
-  WindowHandle: HWND; var OriginDiff: TPoint): boolean;
-var
-  DCOrg, winOrg: Windows.POINT;
-  ORect: TRect;
-begin
-  OriginDiff.X := 0;
-  OriginDiff.Y := 0;
-  //roozbeh changed
-  //Result := Windows.GetDCOrgEx(PaintDC, DCOrg);
-  DCOrg.X := 0;
-  DCOrg.Y := 0;
-  Result:=true;
-  if not Result then exit;
-  winOrg.X := 0;
-  winOrg.Y := 0;
-  Result := Windows.ClientToScreen(WindowHandle, @winOrg);
-  if not Result then exit;
-  Result := GetLCLClientBoundsOffset(WindowHandle, ORect);
-  if not Result then exit;
-  OriginDiff.X := DCOrg.X - winOrg.X - ORect.Left;
-  OriginDiff.Y := DCOrg.Y - winOrg.Y - ORect.Top;
-  Result := LCLIntf.GetWindowOrgEx(PaintDC, @winOrg) <> 0;
-  if not Result then
-  begin
-    winOrg.X := 0;
-    winOrg.Y := 0;
-  end;
-  dec(OriginDiff.X, winOrg.X);
-  dec(OriginDiff.Y, winOrg.Y);
-end;
+function TWinCEWidgetSet . GetDCOriginRelativeToWindow ( PaintDC : HDC ; WindowHandle : HWND ; var OriginDiff : TPoint ) : boolean:
+    var
+        DCOrg , winOrg : Windows . POINT
+        ORect : TRect
+    OriginDiff . X := 0
+    OriginDiff . Y := 0
+    //roozbeh changed
+    //Result := Windows.GetDCOrgEx(PaintDC, DCOrg);
+    DCOrg . X := 0
+    DCOrg . Y := 0
+    Result := true
+    if not Result then:
+        exit
+    winOrg . X := 0
+    winOrg . Y := 0
+    Result := Windows . ClientToScreen ( WindowHandle , @ winOrg )
+    if not Result then:
+        exit
+    Result := GetLCLClientBoundsOffset ( WindowHandle , ORect )
+    if not Result then:
+        exit
+    OriginDiff . X := DCOrg . X - winOrg . X - ORect . Left
+    OriginDiff . Y := DCOrg . Y - winOrg . Y - ORect . Top
+    Result := LCLIntf . GetWindowOrgEx ( PaintDC , @ winOrg ) <> 0
+    if not Result then:
+        winOrg . X := 0
+        winOrg . Y := 0
+    dec ( OriginDiff . X , winOrg . X )
+    dec ( OriginDiff . Y , winOrg . Y )
 
-function TWinCEWidgetSet.CreateDIBitmap(DC: HDC; var InfoHeader: TBitmapInfoHeader;
-  dwUsage: DWORD; InitBits: PChar; var InitInfo: TBitmapInfo;
-  wUsage: UINT): HBITMAP;
-var
-  hbit{,htargetbit} : HBITMAP;
-  lpDestBits : PChar;
-  dwLen : longint;
-  lpH:TBitmapInfoHeader;
-  orig_bitcount,nPadWidth,pad:integer;
-  i, dwError: longint;
-  d:PByte;
-  s{,s0}:PWord;
-//  pixel:word;
-//  dc2:HDC;
-begin
-  nPadWidth := 4;
-  lpH := InfoHeader;
-  lpH.biSize:=sizeof(TBitmapInfoHeader);
+function TWinCEWidgetSet . CreateDIBitmap ( DC : HDC ; var InfoHeader : TBitmapInfoHeader ; dwUsage : DWORD ; InitBits : PChar ; var InitInfo : TBitmapInfo ; wUsage : UINT ) : HBITMAP:
+    var
+        {,htargetbit}
+        hbit : HBITMAP
+        lpDestBits : PChar
+        dwLen : longint
+        lpH : TBitmapInfoHeader
+        orig_bitcount , nPadWidth , pad : integer
+        i , dwError : longint
+        d : PByte
+        {,s0}
+        s : PWord
+        //  pixel:word;
+        //  dc2:HDC;
+    nPadWidth := 4
+    lpH := InfoHeader
+    lpH . biSize := sizeof ( TBitmapInfoHeader )
 
-  if lpH.biWidth mod nPadWidth <> 0  then
-  pad := nPadWidth - lpH.biWidth mod nPadWidth;
-  // there are problems with padding. i do not know the rules
-  // anymore...
-  pad := 0;
-  // This is wrong when the infoheader is followed by color data...
-  // We hope that biSizeImage is set then...
-  dwLen := ((lpH.biWidth+pad) * abs(lpH.biHeight) * lpH.biBitCount) div 8;
-  // includes colordata, if any...
-  if lpH.biSizeImage <> 0 then
-  dwLen := lpH.biSizeImage;
-  orig_bitcount := lpH.biBitCount;
+    if lpH . biWidth mod nPadWidth <> 0 then:
+        pad := nPadWidth - lpH . biWidth mod nPadWidth
+    // there are problems with padding. i do not know the rules
+    // anymore...
+    pad := 0
+    // This is wrong when the infoheader is followed by color data...
+    // We hope that biSizeImage is set then...
+    dwLen := ( ( lpH . biWidth + pad ) * abs ( lpH . biHeight ) * lpH . biBitCount ) div 8
+    // includes colordata, if any...
+    if lpH . biSizeImage <> 0 then:
+        dwLen := lpH . biSizeImage
+    orig_bitcount := lpH . biBitCount
 
-  {if unaligned(InitInfo.bmiHeader.biBitCount) = 16 then
+    {if unaligned(InitInfo.bmiHeader.biBitCount) = 16 then
   unaligned(InitInfo.bmiHeader.biBitCount) := 24;}
 
-  {hbit := windows.CreateDIBSection( dc, windows.PBITMAPINFO(@lph)^,
+    {hbit := windows.CreateDIBSection( dc, windows.PBITMAPINFO(@lph)^,
           DIB_RGB_COLORS, lpDestBits, 0, 0);}
-  //getmem(lpDestBits,dwLen);
-  hbit := Windows.CreateBitmap( lpH.biWidth, abs(lpH.biHeight),1,InitInfo.bmiHeader.biBitCount,InitBits);
+    //getmem(lpDestBits,dwLen);
+    hbit := Windows . CreateBitmap ( lpH . biWidth , abs ( lpH . biHeight ) , 1 , InitInfo . bmiHeader . biBitCount , InitBits )
 
-  //dc2:=windows.getdc(0);
-  //htargetbit := Windows.CreateCompatibleBitmap( dc2,lpH.biWidth, abs(lpH.biHeight));
+    //dc2:=windows.getdc(0);
+    //htargetbit := Windows.CreateCompatibleBitmap( dc2,lpH.biWidth, abs(lpH.biHeight));
 
-  //SelectObject(dc,hbit);
-  //SelectObject(dc2,htargetbit);
-  //BitBlt(dc2,0, 0, lpH.biWidth, abs(lpH.biHeight), Dc, 0, 0, SRCPAINT);
-  result := hbit;
-  //DeleteObject(dc2);
-  //DeleteObject(hbit);
+    //SelectObject(dc,hbit);
+    //SelectObject(dc2,htargetbit);
+    //BitBlt(dc2,0, 0, lpH.biWidth, abs(lpH.biHeight), Dc, 0, 0, SRCPAINT);
+    result := hbit
+    //DeleteObject(dc2);
+    //DeleteObject(hbit);
 
-  exit;
+    exit
 
-  //hbit := CreateDIBSection(dc, InitInfo, DIB_RGB_COLORS, lpDestBits, 0, 0);
-  //if (hbit <> 0) then
-  begin
+    //hbit := CreateDIBSection(dc, InitInfo, DIB_RGB_COLORS, lpDestBits, 0, 0);
+    //if (hbit <> 0) then
+    begin:
 
-   if (orig_bitcount = 16) then
-    begin
-      if  (lpH.biCompression = BI_RGB) then
-        begin
-          s := PWord(InitBits);
-	  d := PByte(lpDestBits);
-	  //s0 := PWord(lpDestBits);
-		// There is a bug in this code when padding was used!
-		// how do you get the full color range from 5 bits???
-		// shifting left seems to be ok...
-          dwLen := dwLen shr 1;
-	  for i := 0 to  dwLen-1 do
-            begin
-              d^ := ((s^ shr 0) and $1F) shl 3;
-              inc(d);
-              d^ := ((s^ shr 5) and $1F) shl 3;
-              inc(d);
-              d^ := ((s^ shr 10) and $1F) shl 3;
-              inc(d);
-              s:=s+2;
-            end;
-	  end else begin
-                move(lpDestBits^, InitBits^, dwLen);
+        if ( orig_bitcount = 16 ) then:
+            if ( lpH . biCompression = BI_RGB ) then:
+                s := PWord ( InitBits )
+                d := PByte ( lpDestBits )
+                //s0 := PWord(lpDestBits);
+                // There is a bug in this code when padding was used!
+                // how do you get the full color range from 5 bits???
+                // shifting left seems to be ok...
+                dwLen := dwLen shr 1
+                for i := 0 to dwLen - 1 do:
+                    d ^ := ( ( s ^ shr 0 ) and $1F ) shl 3
+                    inc ( d )
+                    d ^ := ( ( s ^ shr 5 ) and $1F ) shl 3
+                    inc ( d )
+                    d ^ := ( ( s ^ shr 10 ) and $1F ) shl 3
+                    inc ( d )
+                    s := s + 2
+            else:
+                move ( lpDestBits ^ , InitBits ^ , dwLen )
                 //fillchar(lpDestBits^,100,dwlen);
-            end;
-	end else begin
-	    move(lpDestBits^, InitBits^, dwLen);
-        end;
+        else:
+            move ( lpDestBits ^ , InitBits ^ , dwLen )
 
-        hbit := Windows.CreateBitmap( lpH.biWidth, abs(lpH.biHeight), InitInfo.bmiHeader.biPlanes,
-                               InitInfo.bmiHeader.biBitCount, lpDestBits );
-	result := hbit;
-        freemem(lpDestBits);
-        exit;
-    end;
-    dwError := GetLastError();
+        hbit := Windows . CreateBitmap ( lpH . biWidth , abs ( lpH . biHeight ) , InitInfo . bmiHeader . biPlanes , InitInfo . bmiHeader . biBitCount , lpDestBits )
+        result := hbit
+        freemem ( lpDestBits )
+        exit
+    dwError := GetLastError ( )
     //writeln('Cannot create bitmap: %d');
-    result := HBITMAP(GDI_ERROR);
-end;
+    result := HBITMAP ( GDI_ERROR )
 
-
-
-function TWinCEWidgetSet.CreateDIBSection(DC: HDC; const p2: tagBitmapInfo; p3: UINT;
-  var p4: Pointer; p5: THandle; p6: DWORD): HBITMAP;
-begin
-  Result := Windows.CreateDIBSection(DC, Windows.PBitmapInfo(@p2)^,  p3, p4, p5, p6)
-end;
+function TWinCEWidgetSet . CreateDIBSection ( DC : HDC ; const p2 : tagBitmapInfo ; p3 : UINT ; var p4 : Pointer ; p5 : THandle ; p6 : DWORD ) : HBITMAP:
+    Result := Windows . CreateDIBSection ( DC , Windows . PBitmapInfo ( @ p2 ) ^ , p3 , p4 , p5 , p6 )
 
 {------------------------------------------------------------------------------
   Function: GetDoubleClickTime
@@ -1682,11 +1456,8 @@ end;
   Returns:
 
  ------------------------------------------------------------------------------}
-function TWinceWidgetSet.GetDoubleClickTime: UINT;
-begin
-  Result := Windows.GetDoubleClickTime;
-end;
-
+function TWinceWidgetSet . GetDoubleClickTime : UINT:
+    Result := Windows . GetDoubleClickTime
 
 {------------------------------------------------------------------------------
   Method:  GetFocus
@@ -1695,10 +1466,8 @@ end;
 
   The GetFocus function retrieves the handle of the window that has the focus.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetFocus: HWND;
-begin
-  Result := Windows.GetFocus;
-end;
+function TWinCEWidgetSet . GetFocus : HWND:
+    Result := Windows . GetFocus
 
 {------------------------------------------------------------------------------
   Method:  GetForegroundWindow
@@ -1708,36 +1477,28 @@ end;
   The GetForegroundWindow function returns the window that the user is
   currently working with, session wide.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetForegroundWindow: HWND;
-begin
-  Result := Windows.GetForegroundWindow;
-end;
+function TWinCEWidgetSet . GetForegroundWindow : HWND:
+    Result := Windows . GetForegroundWindow
 {function TWinCEWidgetSet.GetFontLanguageInfo(DC: HDC): DWord;
 begin
   Result:=inherited GetFontLanguageInfo(DC);
 end;}
 
-function TWinCEWidgetSet.GetKeyState(nVirtKey: Integer): Smallint;
-begin
-  Result := Windows.GetKeyState(nVirtKey);
-end;
+function TWinCEWidgetSet . GetKeyState ( nVirtKey : Integer ) : Smallint:
+    Result := Windows . GetKeyState ( nVirtKey )
 
-function TWinCEWidgetSet.GetMonitorInfo(hMonitor: HMONITOR; lpmi: PMonitorInfo): Boolean;
-var
-  LocalInfo: TMonitorInfoExW;
-begin
-  if (lpmi <> nil) and (lpmi^.cbSize >= SizeOf(TMonitorInfoEx)) then
-  begin
-    LocalInfo.cbSize := SizeOf(TMonitorInfoExW);
-    Result := WinCEDef.GetMonitorInfoW(hMonitor, @LocalInfo);
-    lpmi^.rcMonitor := LocalInfo.rcMonitor;
-    lpmi^.rcWork := LocalInfo.rcWork;
-    lpmi^.dwFlags := LocalInfo.dwFlags;
-    PMonitorInfoEx(lpmi)^.szDevice := UTF16ToUTF8(LocalInfo.szDevice);
-  end
-  else
-    Result := WinCEDef.GetMonitorInfoW(hMonitor, lpmi);
-end;
+function TWinCEWidgetSet . GetMonitorInfo ( hMonitor : HMONITOR ; lpmi : PMonitorInfo ) : Boolean:
+    var
+        LocalInfo : TMonitorInfoExW
+    if ( lpmi <> nil ) and ( lpmi ^ . cbSize >= SizeOf ( TMonitorInfoEx ) ) then:
+        LocalInfo . cbSize := SizeOf ( TMonitorInfoExW )
+        Result := WinCEDef . GetMonitorInfoW ( hMonitor , @ LocalInfo )
+        lpmi ^ . rcMonitor := LocalInfo . rcMonitor
+        lpmi ^ . rcWork := LocalInfo . rcWork
+        lpmi ^ . dwFlags := LocalInfo . dwFlags
+        PMonitorInfoEx ( lpmi ) ^ . szDevice := UTF16ToUTF8 ( LocalInfo . szDevice )
+    else:
+        Result := WinCEDef . GetMonitorInfoW ( hMonitor , lpmi )
 
 {------------------------------------------------------------------------------
   Method:  GetObject
@@ -1748,11 +1509,9 @@ end;
 
   Gets information about a specified graphics object.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetObject(GDIObj: HGDIOBJ; BufSize: Integer; Buf: Pointer): Integer;
-begin
-  //DebugLn('Trace:[TWinCEWidgetSet.GetObject]');
-  Result := Windows.GetObject(GDIObj, BufSize, Buf);
-end;
+function TWinCEWidgetSet . GetObject ( GDIObj : HGDIOBJ ; BufSize : Integer ; Buf : Pointer ) : Integer:
+    //DebugLn('Trace:[TWinCEWidgetSet.GetObject]');
+    Result := Windows . GetObject ( GDIObj , BufSize , Buf )
 
 {------------------------------------------------------------------------------
   Method:  GetParent
@@ -1761,10 +1520,8 @@ end;
 
   Retrieves the handle of the specified child window's parent window.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetParent(Handle: HWND): HWND;
-begin
-  Result := Windows.GetParent(Handle);
-end;
+function TWinCEWidgetSet . GetParent ( Handle : HWND ) : HWND:
+    Result := Windows . GetParent ( Handle )
 
 {------------------------------------------------------------------------------
   Method:  GetProp
@@ -1774,17 +1531,15 @@ end;
 
   Retrieves a pointer to data from the property list of the given window.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetProp(Handle: hwnd; Str: PChar): Pointer;
-var
-  WideStr: widestring;
-begin
-  WideStr := UTF8Decode(String(str));
-  {$ifdef win32}
-  Result := Pointer(Windows.GetPropW(Handle, PWideChar(WideStr)));
-  {$else}
-  Result := Pointer(Windows.GetProp(Handle, PWideChar(WideStr)));
-  {$endif}
-end;
+function TWinCEWidgetSet . GetProp ( Handle : hwnd ; Str : PChar ) : Pointer:
+    var
+        WideStr : widestring
+    WideStr := UTF8Decode ( String ( str ) )
+    {$ifdef win32}
+    Result := Pointer ( Windows . GetPropW ( Handle , PWideChar ( WideStr ) ) )
+    {$else}
+    Result := Pointer ( Windows . GetProp ( Handle , PWideChar ( WideStr ) ) )
+    {$endif}
 
 {function TWinCEWidgetSet.GetRawImageFromDevice(SrcDC: HDC;
   const SrcRect: TRect; var NewRawImage: TRawImage): boolean;
@@ -1824,22 +1579,21 @@ begin
   Result:=inherited GetScrollBarSize(Handle, BarKind);
 end;}
 
-function TWinCEWidgetSet.GetScrollbarVisible(Handle: HWND; SBStyle: Integer
-  ): boolean;
-var
-  dwStyle: DWORD;
-begin
-  Result := False;
-  dwStyle := GetWindowLong(Handle, GWL_STYLE);
+function TWinCEWidgetSet . GetScrollbarVisible ( Handle : HWND ; SBStyle : Integer ) : boolean:
+    var
+        dwStyle : DWORD
+    Result := False
+    dwStyle := GetWindowLong ( Handle , GWL_STYLE )
 
-  case SBStyle of
-    SB_BOTH: Result := (dwStyle and (WS_VSCROLL or WS_HSCROLL)) <> 0;
-    SB_VERT: Result := (dwStyle and WS_VSCROLL) <> 0;
-    SB_HORZ: Result := (dwStyle and WS_HSCROLL) <> 0;
-  else
-    Result := False;
-  end;
-end;
+    case SBStyle of:
+        SB_BOTH:
+            Result := ( dwStyle and ( WS_VSCROLL or WS_HSCROLL ) ) <> 0
+        SB_VERT:
+            Result := ( dwStyle and WS_VSCROLL ) <> 0
+        SB_HORZ:
+            Result := ( dwStyle and WS_HSCROLL ) <> 0
+        else:
+            Result := False
 
 {------------------------------------------------------------------------------
   Method:  GetScrollInfo
@@ -1850,12 +1604,10 @@ end;
 
   Retrieves the parameters of a scroll bar.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetScrollInfo(Handle: HWND; BarFlag: Integer; var ScrollInfo: TScrollInfo): Boolean;
-begin
-  ScrollInfo.cbSize:=sizeof(ScrollInfo);
-  //DebugLn('Trace:TODO: [TWinCEWidgetSet.GetScrollInfo]');
-  Result := Boolean(Windows.GetScrollInfo(Handle, BarFlag, @ScrollInfo));
-end;
+function TWinCEWidgetSet . GetScrollInfo ( Handle : HWND ; BarFlag : Integer ; var ScrollInfo : TScrollInfo ) : Boolean:
+    ScrollInfo . cbSize := sizeof ( ScrollInfo )
+    //DebugLn('Trace:TODO: [TWinCEWidgetSet.GetScrollInfo]');
+    Result := Boolean ( Windows . GetScrollInfo ( Handle , BarFlag , @ ScrollInfo ) )
 
 {------------------------------------------------------------------------------
   Method:  GetStockObject
@@ -1864,12 +1616,10 @@ end;
 
   Retrieves a handle to one of the predefined stock objects.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetStockObject(Value: Integer): THandle;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.GetStockObject] %d ', [Value]));
-  Result := Windows.GetStockObject(Value);
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.GetStockObject] %d --> 0x%x', [Value, Result]));
-end;
+function TWinCEWidgetSet . GetStockObject ( Value : Integer ) : THandle:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.GetStockObject] %d ', [Value]));
+    Result := Windows . GetStockObject ( Value )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.GetStockObject] %d --> 0x%x', [Value, Result]));
 
 {------------------------------------------------------------------------------
   Method:  GetSysColor
@@ -1878,20 +1628,16 @@ end;
 
   Retrieves the current color of the specified display element.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetSysColor(NIndex: Integer): DWORD;
-begin
-  if NIndex = COLOR_FORM then
-    NIndex := COLOR_BTNFACE;
-  { SYS_COLOR_INDEX_FLAG is indispensable on Windows CE }
-  Result := Windows.GetSysColor(nIndex or SYS_COLOR_INDEX_FLAG);
-end;
+function TWinCEWidgetSet . GetSysColor ( NIndex : Integer ) : DWORD:
+    if NIndex = COLOR_FORM then:
+        NIndex := COLOR_BTNFACE
+    { SYS_COLOR_INDEX_FLAG is indispensable on Windows CE }
+    Result := Windows . GetSysColor ( nIndex or SYS_COLOR_INDEX_FLAG )
 
-function TWinCEWidgetSet.GetSysColorBrush(nIndex: Integer): HBrush;
-begin
-  if NIndex = COLOR_FORM then
-    NIndex := COLOR_BTNFACE;
-  Result := Windows.GetSysColorBrush(nIndex or SYS_COLOR_INDEX_FLAG);
-end;
+function TWinCEWidgetSet . GetSysColorBrush ( nIndex : Integer ) : HBrush:
+    if NIndex = COLOR_FORM then:
+        NIndex := COLOR_BTNFACE
+    Result := Windows . GetSysColorBrush ( nIndex or SYS_COLOR_INDEX_FLAG )
 
 {------------------------------------------------------------------------------
   Method:  GetSystemMetrics
@@ -1900,21 +1646,17 @@ end;
 
   Retrieves various system metrics.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetSystemMetrics(NIndex: Integer): Integer;
-begin
-  //DebugLn(Format('Trace:[TWinCEWidgetSet.GetSystemMetrics] %s', [IntToStr(NIndex)]));
-  case NIndex of
-  SM_LCLHasFormAlphaBlend: Result := 1;
-  else
-    Result := Windows.GetSystemMetrics(NIndex);
-  end;
-  //DebugLn(Format('Trace:[TWinCEWidgetSet.GetSystemMetrics] %s --> 0x%S (%s)', [IntToStr(NIndex), IntToHex(Result, 8), IntToStr(Result)]));
-end;
+function TWinCEWidgetSet . GetSystemMetrics ( NIndex : Integer ) : Integer:
+    //DebugLn(Format('Trace:[TWinCEWidgetSet.GetSystemMetrics] %s', [IntToStr(NIndex)]));
+    case NIndex of:
+        SM_LCLHasFormAlphaBlend:
+            Result := 1
+        else:
+            Result := Windows . GetSystemMetrics ( NIndex )
+    //DebugLn(Format('Trace:[TWinCEWidgetSet.GetSystemMetrics] %s --> 0x%S (%s)', [IntToStr(NIndex), IntToHex(Result, 8), IntToStr(Result)]));
 
-function TWinCEWidgetSet.GetTextColor(DC: HDC): TColorRef;
-begin
-  Result := Windows.GetTextColor(DC);
-end;
+function TWinCEWidgetSet . GetTextColor ( DC : HDC ) : TColorRef:
+    Result := Windows . GetTextColor ( DC )
 
 {------------------------------------------------------------------------------
   Function: RedrawWindow
@@ -1925,15 +1667,11 @@ end;
   Returns:
 
  ------------------------------------------------------------------------------}
-function TWinceWidgetSet.RedrawWindow(Wnd: HWND; lprcUpdate: PRECT; hrgnUpdate: HRGN; flags: UINT): Boolean;
-begin
-  Result := Windows.RedrawWindow(Wnd,lprcUpdate,hrgnUpdate,flags);
-end;
+function TWinceWidgetSet . RedrawWindow ( Wnd : HWND ; lprcUpdate : PRECT ; hrgnUpdate : HRGN ; flags : UINT ) : Boolean:
+    Result := Windows . RedrawWindow ( Wnd , lprcUpdate , hrgnUpdate , flags )
 
-function TWinCEWidgetSet.UpdateWindow(Handle: HWND): Boolean;
-begin
-Result := Windows.UpdateWindow(Handle);
-end;
+function TWinCEWidgetSet . UpdateWindow ( Handle : HWND ) : Boolean:
+    Result := Windows . UpdateWindow ( Handle )
 {------------------------------------------------------------------------------
   Method:  GetTextExtentPoint
   Params:  DC    - handle of device context
@@ -1946,28 +1684,23 @@ end;
   Computes the width and height of the specified string of text.
  ------------------------------------------------------------------------------}
 
-function TWinCEWidgetSet.GetTextExtentPoint(DC: HDC; Str: PChar; Count: Integer; var Size: TSize): Boolean;
-var
-  s: AnsiString;
-  w: WideString;
-begin
-  //DebugLn('Trace:[TWinCEWidgetSet.GetTextExtentPoint] - Start');
-  if count = -1 then
-    s := str
-  else
-  begin
-    SetLength(s, count);
-    move(str^, s[1], count);
-  end;
-  // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
+function TWinCEWidgetSet . GetTextExtentPoint ( DC : HDC ; Str : PChar ; Count : Integer ; var Size : TSize ) : Boolean:
+    var
+        s : AnsiString
+        w : WideString
+    //DebugLn('Trace:[TWinCEWidgetSet.GetTextExtentPoint] - Start');
+    if count = - 1 then:
+        s := str
+    else:
+        SetLength ( s , count )
+        move ( str ^ , s [ 1 ] , count )
+    // the length of utf8 vs Wide/Ansi the strings differ, so recalc.
 
-  // TODO: use the real number of chars (and not the lenght)
-  w := Utf8Decode(S);
-  Result := Windows.GetTextExtentPoint32W(DC, PWideChar(W), Length(W),
-   {$ifdef Win32}@Size{$else}Size{$endif});
-//  Result := Boolean(Windows.GetTextExtentExPointW(DC, WideStr, Count, 0,nil,nil,@Size));
-  //DebugLn('Trace:[TWinCEWidgetSet.GetTextExtentPoint] - Exit');
-end;
+    // TODO: use the real number of chars (and not the lenght)
+    w := Utf8Decode ( S )
+    Result := Windows . GetTextExtentPoint32W ( DC , PWideChar ( W ) , Length ( W ) , {$ifdef Win32} @ Size {$else} Size {$endif} )
+    //  Result := Boolean(Windows.GetTextExtentExPointW(DC, WideStr, Count, 0,nil,nil,@Size));
+    //DebugLn('Trace:[TWinCEWidgetSet.GetTextExtentPoint] - Exit');
 
 {------------------------------------------------------------------------------
   Method:  GetTextMetrics
@@ -1977,81 +1710,71 @@ end;
 
   Fills the specified buffer with the metrics for the currently selected font.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetTextMetrics(DC: HDC; var TM: TTextMetric): Boolean;
-var
-  tmw: TTextMetricW;
-begin
-  //DebugLn(Format('Trace:> TODO FINISH[TWinCEWidgetSet.GetTextMetrics] DC: 0x%x', [DC]));
-  Result := Boolean(Windows.GetTextMetrics(DC, @TMw));
-  TM.tmHeight:= TMW.tmHeight;
-  TM.tmAscent:= TMW.tmAscent;
-  TM.tmDescent:= TMW.tmDescent;
-  TM.tmInternalLeading:= TMW.tmInternalLeading;
-  TM.tmExternalLeading:= TMW.tmExternalLeading;
-  TM.tmAveCharWidth:= TMW.tmAveCharWidth;
-  TM.tmMaxCharWidth:= TMW.tmMaxCharWidth;
-  TM.tmWeight:= TMW.tmWeight;
-  TM.tmOverhang:= TMW.tmOverhang;
-  TM.tmDigitizedAspectX:= TMW.tmDigitizedAspectX;
-  TM.tmDigitizedAspectY:= TMW.tmDigitizedAspectY;
-  TM.tmFirstChar:= TMW.tmFirstChar;
-  TM.tmLastChar:= TMW.tmLastChar;
-  TM.tmDefaultChar:= TMW.tmDefaultChar;
-  TM.tmBreakChar:= TMW.tmBreakChar;
-  TM.tmItalic:= TMW.tmItalic;
-  TM.tmUnderlined:= TMW.tmUnderlined;
-  TM.tmStruckOut:= TMW.tmStruckOut;
-  TM.tmPitchAndFamily:= TMW.tmPitchAndFamily;
-  TM.tmCharSet:= TMW.tmCharSet;
-  //DebugLn(Format('Trace:< TODO FINISH[TWinCEWidgetSet.GetTextMetrics] DC: 0x%x', [DC]));
-end;
+function TWinCEWidgetSet . GetTextMetrics ( DC : HDC ; var TM : TTextMetric ) : Boolean:
+    var
+        tmw : TTextMetricW
+    //DebugLn(Format('Trace:> TODO FINISH[TWinCEWidgetSet.GetTextMetrics] DC: 0x%x', [DC]));
+    Result := Boolean ( Windows . GetTextMetrics ( DC , @ TMw ) )
+    TM . tmHeight := TMW . tmHeight
+    TM . tmAscent := TMW . tmAscent
+    TM . tmDescent := TMW . tmDescent
+    TM . tmInternalLeading := TMW . tmInternalLeading
+    TM . tmExternalLeading := TMW . tmExternalLeading
+    TM . tmAveCharWidth := TMW . tmAveCharWidth
+    TM . tmMaxCharWidth := TMW . tmMaxCharWidth
+    TM . tmWeight := TMW . tmWeight
+    TM . tmOverhang := TMW . tmOverhang
+    TM . tmDigitizedAspectX := TMW . tmDigitizedAspectX
+    TM . tmDigitizedAspectY := TMW . tmDigitizedAspectY
+    TM . tmFirstChar := TMW . tmFirstChar
+    TM . tmLastChar := TMW . tmLastChar
+    TM . tmDefaultChar := TMW . tmDefaultChar
+    TM . tmBreakChar := TMW . tmBreakChar
+    TM . tmItalic := TMW . tmItalic
+    TM . tmUnderlined := TMW . tmUnderlined
+    TM . tmStruckOut := TMW . tmStruckOut
+    TM . tmPitchAndFamily := TMW . tmPitchAndFamily
+    TM . tmCharSet := TMW . tmCharSet
+    //DebugLn(Format('Trace:< TODO FINISH[TWinCEWidgetSet.GetTextMetrics] DC: 0x%x', [DC]));
 
-function TWinCEWidgetSet.GetViewPortExtEx(DC: HDC; Size: PSize): Integer;
-begin
-  {$ifdef Win32}
-    Result := Integer(Windows.GetViewPortExtEx(DC, LPSize(Size)));
-  {$else}
-    Result := 0;
-  {$endif}
-end;
+function TWinCEWidgetSet . GetViewPortExtEx ( DC : HDC ; Size : PSize ) : Integer:
+    {$ifdef Win32}
+    Result := Integer ( Windows . GetViewPortExtEx ( DC , LPSize ( Size ) ) )
+    {$else}
+    Result := 0
+    {$endif}
 
-function TWinCEWidgetSet.MoveWindowOrgEx(dc : hdc; dX,dY : Integer): boolean;
-var
-  P: TPoint;
-  lResult: Integer;
-Begin
-  lResult := GetViewPortOrgEx(dc, @P);
-  if lResult <> 0 then
-    Result := SetViewPortOrgEx(dc, P.x+dX, P.y+dY, @P)
-  else
-    Result := False;
-end;
+function TWinCEWidgetSet . MoveWindowOrgEx ( dc : hdc ; dX , dY : Integer ) : boolean:
+    var
+        P : TPoint
+        lResult : Integer
+    lResult := GetViewPortOrgEx ( dc , @ P )
+    if lResult <> 0 then:
+        Result := SetViewPortOrgEx ( dc , P . x + dX , P . y + dY , @ P )
+    else:
+        Result := False
 
 { This routine isn't used directly by the LCL
   We implent it with SetViewPortOrgEx because GetViewPortOrgEx is
   only available in Windows Mobile 5.0 +
 }
-function TWinCEWidgetSet.GetViewPortOrgEx(DC: HDC; P: PPoint): Integer;
-begin
-  {$ifdef Win32}
-    Result := Integer(Windows.GetViewPortOrgEx(DC, LPPoint(P)));
-  {$else}
-    Result := 0;
-    if P = nil then Exit;
-    Result := Integer(SetViewPortOrgEx(DC, 0, 0, P));
-    SetViewPortOrgEx(DC, P^.x, P^.y, nil);
-  {$endif}
-end;
+function TWinCEWidgetSet . GetViewPortOrgEx ( DC : HDC ; P : PPoint ) : Integer:
+    {$ifdef Win32}
+    Result := Integer ( Windows . GetViewPortOrgEx ( DC , LPPoint ( P ) ) )
+    {$else}
+    Result := 0
+    if P = nil then:
+        Exit
+    Result := Integer ( SetViewPortOrgEx ( DC , 0 , 0 , P ) )
+    SetViewPortOrgEx ( DC , P ^ . x , P ^ . y , nil )
+    {$endif}
 
-function TWinCEWidgetSet.GetWindowExtEx(DC: HDC; Size: PSize): Integer;
-begin
-  {$ifdef Win32}
-    Result := Integer(Windows.GetWindowExtEx(DC, LPSize(Size)));
-  {$else}
-    Result := 0;
-  {$endif}
-end;
-
+function TWinCEWidgetSet . GetWindowExtEx ( DC : HDC ; Size : PSize ) : Integer:
+    {$ifdef Win32}
+    Result := Integer ( Windows . GetWindowExtEx ( DC , LPSize ( Size ) ) )
+    {$else}
+    Result := 0
+    {$endif}
 
 {------------------------------------------------------------------------------
   Method:  GetWindowLong
@@ -2061,13 +1784,11 @@ end;
 
   Retrieves information about the specified window.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetWindowLong(Handle: HWND; Int: Integer): PtrInt;
-begin
-  //TODO:Started but not finished
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.GETWINDOWLONG] HWND: 0x%x, int: 0x%x (%d)', [Handle, int, int]));
-  Result := Windows.GetWindowLong(Handle, int);
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.GETWINDOWLONG] HWND: 0x%x, int: 0x%x (%d) --> 0x%x (%d)', [Handle, int, int, Result, Result]));
-end;
+function TWinCEWidgetSet . GetWindowLong ( Handle : HWND ; Int : Integer ) : PtrInt:
+    //TODO:Started but not finished
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.GETWINDOWLONG] HWND: 0x%x, int: 0x%x (%d)', [Handle, int, int]));
+    Result := Windows . GetWindowLong ( Handle , int )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.GETWINDOWLONG] HWND: 0x%x, int: 0x%x (%d) --> 0x%x (%d)', [Handle, int, int, Result, Result]));
 
 {------------------------------------------------------------------------------
   Method:  GetWindowOrgEx
@@ -2078,17 +1799,15 @@ end;
   Retrieves the x-coordinates and y-coordinates of the window origin for the
   specified device context.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetWindowOrgEx(DC: HDC; P: PPoint): Integer;
-begin
-  {$ifdef Win32}
-    Result := Integer(Windows.GetWindowOrgEx(DC, P));
-  {$else}
-  if WinExt.GetWindowOrgEx <> nil then
-    Result := Integer(WinExt.GetWindowOrgEx(DC, P))
-  else
-    Result := 0;
-  {$endif}
-end;
+function TWinCEWidgetSet . GetWindowOrgEx ( DC : HDC ; P : PPoint ) : Integer:
+    {$ifdef Win32}
+    Result := Integer ( Windows . GetWindowOrgEx ( DC , P ) )
+    {$else}
+    if WinExt . GetWindowOrgEx <> nil then:
+        Result := Integer ( WinExt . GetWindowOrgEx ( DC , P ) )
+    else:
+        Result := 0
+    {$endif}
 
 {------------------------------------------------------------------------------
   Method:  GetWindowRect
@@ -2099,10 +1818,8 @@ end;
 
   Retrieves the dimensions of the bounding rectangle of the specified window.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetWindowRect(Handle: HWND; var Rect: TRect): Integer;
-begin
-  Result := Integer(Windows.GetWindowRect(Handle, @Rect));
-end;
+function TWinCEWidgetSet . GetWindowRect ( Handle : HWND ; var Rect : TRect ) : Integer:
+    Result := Integer ( Windows . GetWindowRect ( Handle , @ Rect ) )
 
 {------------------------------------------------------------------------------
   Function: GetWindowRelativePosition
@@ -2112,37 +1829,32 @@ end;
   returns the current widget Left, Top, relative to the client origin of its
   parent
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetWindowRelativePosition(Handle : HWND;
-  var Left, Top:integer): boolean;
-var
-  LeftTop:TPoint;
-  R: TRect;
-  ParentHandle: THandle;
-//  WindowInfo: PWindowInfo;
-begin
-  Result:=False;
-//  WindowInfo := GetWindowInfo(Handle);
-//  if (WindowInfo^.WinControl is TCustomFloatSpinEdit) then
-//    Handle := Windows.SendMessage(Handle, UDM_GETBUDDY, 0, 0);
-  if not Windows.GetWindowRect(Handle,@R) then Exit;
-  LeftTop.X:=R.Left;
-  LeftTop.Y:=R.Top;
-  if (GetWindowLong(Handle, GWL_STYLE) and WS_CHILD) <> 0 then
-  begin
-    ParentHandle:=Windows.GetParent(Handle);
-    if ParentHandle<>0 then
-    begin
-      if not Windows.ScreenToClient(ParentHandle,@LeftTop) then Exit;
-      if not GetLCLClientBoundsOffset(ParentHandle, R) then
-        Exit;
-      Dec(LeftTop.X, R.Left);
-      Dec(LeftTop.Y, R.Top);
-    end;
-  end;
-  Left:=LeftTop.X;
-  Top:=LeftTop.Y;
-  Result:=True;
-end;
+function TWinCEWidgetSet . GetWindowRelativePosition ( Handle : HWND ; var Left , Top : integer ) : boolean:
+    var
+        LeftTop : TPoint
+        R : TRect
+        ParentHandle : THandle
+        //  WindowInfo: PWindowInfo;
+    Result := False
+    //  WindowInfo := GetWindowInfo(Handle);
+    //  if (WindowInfo^.WinControl is TCustomFloatSpinEdit) then
+    //    Handle := Windows.SendMessage(Handle, UDM_GETBUDDY, 0, 0);
+    if not Windows . GetWindowRect ( Handle , @ R ) then:
+        Exit
+    LeftTop . X := R . Left
+    LeftTop . Y := R . Top
+    if ( GetWindowLong ( Handle , GWL_STYLE ) and WS_CHILD ) <> 0 then:
+        ParentHandle := Windows . GetParent ( Handle )
+        if ParentHandle <> 0 then:
+            if not Windows . ScreenToClient ( ParentHandle , @ LeftTop ) then:
+                Exit
+            if not GetLCLClientBoundsOffset ( ParentHandle , R ) then:
+                Exit
+            Dec ( LeftTop . X , R . Left )
+            Dec ( LeftTop . Y , R . Top )
+    Left := LeftTop . X
+    Top := LeftTop . Y
+    Result := True
 
 {------------------------------------------------------------------------------
   Function: GetWindowSize
@@ -2156,126 +1868,111 @@ end;
 
   Also GetWindowPlacement doesnt exist
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.GetWindowSize(Handle : hwnd;
-  var Width, Height: integer): boolean;
-var
-  R: TRect;
-  WindowInfo: PWindowInfo;
-  Style, ExStyle: longint;
-  {$IFDEF VerboseSizeMsg}
-  lName: string;
-  {$ENDIF}
+function TWinCEWidgetSet . GetWindowSize ( Handle : hwnd ; var Width , Height : integer ) : boolean:
+    var
+        R : TRect
+        WindowInfo : PWindowInfo
+        Style , ExStyle : longint
+        {$IFDEF VerboseSizeMsg}
+        lName : string
+        {$ENDIF}
 
-  // This is for TCustomFloatSpinEdit
-  // and the Buddy is the Edit component
-  // the main component is the Spin
-  // The total Width is from Buddy(=Edit) Left to Main(=Spin) Right
-  procedure AdjustForBuddySize;
-  {$IFDEF WinCE}
-  var
-    BuddyHandle: HWND;
-    BuddyR: TRect;
-  begin
-    BuddyHandle := Windows.SendMessage(Handle, UDM_GETBUDDY, 0, 0);
-    if (BuddyHandle<>HWND(nil)) then
-      if Windows.GetWindowRect(BuddyHandle, BuddyR) then
-        Width := R.Right - BuddyR.Left;
-  end;
-  {$ELSE}
-  var
-    BuddyHandle: HWND;
-    BuddyWP, WP: WINDOWPLACEMENT;
-  begin
-    WP.length := SizeOf(WP);
-    Windows.GetWindowPlacement(Handle, WP);
-    BuddyHandle := Windows.SendMessage(Handle, UDM_GETBUDDY, 0, 0);
-    if (BuddyHandle<>HWND(nil)) and Windows.GetWindowPlacement(BuddyHandle, BuddyWP)
-      then Width := WP.rcNormalPosition.Right - BuddyWP.rcNormalPosition.Left;
-  end;
-  {$ENDIF}
+        // This is for TCustomFloatSpinEdit
+        // and the Buddy is the Edit component
+        // the main component is the Spin
+        // The total Width is from Buddy(=Edit) Left to Main(=Spin) Right
+    procedure AdjustForBuddySize:
+        {$IFDEF WinCE}
+        var
+            BuddyHandle : HWND
+            BuddyR : TRect
+        begin:
+            BuddyHandle := Windows . SendMessage ( Handle , UDM_GETBUDDY , 0 , 0 )
+            if ( BuddyHandle <> HWND ( nil ) ) then:
+                if Windows . GetWindowRect ( BuddyHandle , BuddyR ) then:
+                    Width := R . Right - BuddyR . Left
+        {$ELSE}
+        var
+            BuddyHandle : HWND
+            BuddyWP , WP : WINDOWPLACEMENT
+        begin:
+            WP . length := SizeOf ( WP )
+            Windows . GetWindowPlacement ( Handle , WP )
+            BuddyHandle := Windows . SendMessage ( Handle , UDM_GETBUDDY , 0 , 0 )
+            if ( BuddyHandle <> HWND ( nil ) ) and Windows . GetWindowPlacement ( BuddyHandle , BuddyWP ) then:
+                Width := WP . rcNormalPosition . Right - BuddyWP . rcNormalPosition . Left
+        {$ENDIF}
 
-begin
-  Result := Boolean(Windows.GetWindowRect(Handle, R));
+    Result := Boolean ( Windows . GetWindowRect ( Handle , R ) )
 
-  if not Result then Exit;
+    if not Result then:
+        Exit
 
-  // No special handling for maximized windows
-  // they do not exist in WinCE anyway, they are
-  // emulated by calculating the desktop size
-  Width := R.Right - R.Left;
-  Height := R.Bottom - R.Top;
+    // No special handling for maximized windows
+    // they do not exist in WinCE anyway, they are
+    // emulated by calculating the desktop size
+    Width := R . Right - R . Left
+    Height := R . Bottom - R . Top
 
-  WindowInfo := winceproc.GetWindowInfo(Handle);
+    WindowInfo := winceproc . GetWindowInfo ( Handle )
 
-  if WindowInfo <> nil then
-  begin
-    // convert top level lcl window coordinaties to win32 coord
-    Style := Windows.GetWindowLongW(Handle, GWL_STYLE);
-    ExStyle := Windows.GetWindowLongW(Handle, GWL_EXSTYLE);
+    if WindowInfo <> nil then:
+        // convert top level lcl window coordinaties to win32 coord
+        Style := Windows . GetWindowLongW ( Handle , GWL_STYLE )
+        ExStyle := Windows . GetWindowLongW ( Handle , GWL_EXSTYLE )
 
-    // Windows CE doesn't reliably return the styles, so
-    // it returns form related styles for comboboxes for example
-    // This extra check avoids problems with that
-    if (WindowInfo^.WinControl is TCustomForm) then
-    begin
-      // The borders are not given by the same constants in Win32 and WinCE
-      // Bug https://bugs.freepascal.org/view.php?id=11456
-      //     https://bugs.freepascal.org/view.php?id=25966
-      //
-      // SM_CXSIZEFRAME,SM_CYSIZEFRAME are not supported on Windows CE
-      // SM_CXSIZEFRAME returns 3 in my tests, but the real border
-      // is only 1 pixel wide, like SM_CXBORDER
-      {$IFDEF WinCE}
-        if ((Style and WS_THICKFRAME) <> 0) {bsSizeable} or
-           ((Style and (WS_BORDER or WS_POPUP)) = (WS_BORDER or WS_POPUP)) {bsDialog} then
-        begin
-          // thick, sizing border
-          // add twice, top+bottom border
-          Dec(Width, 2*Windows.GetSystemMetrics(SM_CXFIXEDFRAME));
-          Dec(Height, 2*Windows.GetSystemMetrics(SM_CYFIXEDFRAME));
-        end else
-        if (Style and WS_BORDER) <> 0 then
-        begin
-          // thin, non-sizing border
-          Dec(Width, 2*Windows.GetSystemMetrics(SM_CXBORDER));
-          Dec(Height, 2*Windows.GetSystemMetrics(SM_CYBORDER));
-        end;
-      {$ELSE}
-        if (Style and (WS_CHILD or WS_THICKFRAME)) = WS_THICKFRAME then
-        begin
-          // thick, sizing border
-          // add twice, top+bottom border
-          Dec(Width, 2*Windows.GetSystemMetrics(SM_CXSIZEFRAME));
-          Dec(Height, 2*Windows.GetSystemMetrics(SM_CYSIZEFRAME));
-        end else
-        if (Style and (WS_CHILD or WS_BORDER)) = WS_BORDER then
-        begin
-          // thin, non-sizing border
-          Dec(Width, 2*Windows.GetSystemMetrics(SM_CXFIXEDFRAME));
-          Dec(Height, 2*Windows.GetSystemMetrics(SM_CYFIXEDFRAME));
-        end;
-      {$ENDIF}
+        // Windows CE doesn't reliably return the styles, so
+        // it returns form related styles for comboboxes for example
+        // This extra check avoids problems with that
+        if ( WindowInfo ^ . WinControl is TCustomForm ) then:
+            // The borders are not given by the same constants in Win32 and WinCE
+            // Bug https://bugs.freepascal.org/view.php?id=11456
+            //     https://bugs.freepascal.org/view.php?id=25966
+            //
+            // SM_CXSIZEFRAME,SM_CYSIZEFRAME are not supported on Windows CE
+            // SM_CXSIZEFRAME returns 3 in my tests, but the real border
+            // is only 1 pixel wide, like SM_CXBORDER
+            {$IFDEF WinCE}
+            {bsSizeable}
+            {bsDialog}
+            if ( ( Style and WS_THICKFRAME ) <> 0 ) or ( ( Style and ( WS_BORDER or WS_POPUP ) ) = ( WS_BORDER or WS_POPUP ) ) then:
+                // thick, sizing border
+                // add twice, top+bottom border
+                Dec ( Width , 2 * Windows . GetSystemMetrics ( SM_CXFIXEDFRAME ) )
+                Dec ( Height , 2 * Windows . GetSystemMetrics ( SM_CYFIXEDFRAME ) )
+            else if ( Style and WS_BORDER ) <> 0 then:
+                // thin, non-sizing border
+                Dec ( Width , 2 * Windows . GetSystemMetrics ( SM_CXBORDER ) )
+                Dec ( Height , 2 * Windows . GetSystemMetrics ( SM_CYBORDER ) )
+            {$ELSE}
+            if ( Style and ( WS_CHILD or WS_THICKFRAME ) ) = WS_THICKFRAME then:
+                // thick, sizing border
+                // add twice, top+bottom border
+                Dec ( Width , 2 * Windows . GetSystemMetrics ( SM_CXSIZEFRAME ) )
+                Dec ( Height , 2 * Windows . GetSystemMetrics ( SM_CYSIZEFRAME ) )
+            else if ( Style and ( WS_CHILD or WS_BORDER ) ) = WS_BORDER then:
+                // thin, non-sizing border
+                Dec ( Width , 2 * Windows . GetSystemMetrics ( SM_CXFIXEDFRAME ) )
+                Dec ( Height , 2 * Windows . GetSystemMetrics ( SM_CYFIXEDFRAME ) )
+            {$ENDIF}
 
-      // ExcludeCaption
-      if ((Style and WS_CAPTION) <> 0) then
-        if (ExStyle and WS_EX_TOOLWINDOW) <> 0 then
-          Dec(Height, Windows.GetSystemMetrics(SM_CYSMCAPTION))
-        else
-          Dec(Height, Windows.GetSystemMetrics(SM_CYCAPTION));
-    end;
+            // ExcludeCaption
+            if ( ( Style and WS_CAPTION ) <> 0 ) then:
+                if ( ExStyle and WS_EX_TOOLWINDOW ) <> 0 then:
+                    Dec ( Height , Windows . GetSystemMetrics ( SM_CYSMCAPTION ) )
+                else:
+                    Dec ( Height , Windows . GetSystemMetrics ( SM_CYCAPTION ) )
 
-    if (WindowInfo^.WinControl is TCustomFloatSpinEdit) then
-      AdjustForBuddySize;
-  end;
+        if ( WindowInfo ^ . WinControl is TCustomFloatSpinEdit ) then:
+            AdjustForBuddySize
 
-  {$IFDEF VerboseSizeMsg}
-  if (WindowInfo <> nil) and (WindowInfo^.WinControl <> nil) then
-   lName := WindowInfo^.WinControl.Name
-  else lName := 'NIL';
-  DebugLn(Format('[TWinCEWidgetSet.GetWindowSize]: Name:%s %d:%d',
-    [lName, Width, Height]));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseSizeMsg}
+    if ( WindowInfo <> nil ) and ( WindowInfo ^ . WinControl <> nil ) then:
+        lName := WindowInfo ^ . WinControl . Name
+    else:
+        lName := 'NIL'
+    DebugLn ( Format ( '[TWinCEWidgetSet.GetWindowSize]: Name:%s %d:%d' , [ lName , Width , Height ] ) )
+    {$ENDIF}
 
 {
 function TWinCEWidgetSet.GradientFill(DC: HDC; Vertices: PTriVertex;
@@ -2293,10 +1990,8 @@ end;}
 
   Removes the caret from the screen.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.HideCaret(hWnd: HWND): Boolean;
-begin
-  Result := Boolean(Windows.HideCaret(hWnd));
-end;
+function TWinCEWidgetSet . HideCaret ( hWnd : HWND ) : Boolean:
+    Result := Boolean ( Windows . HideCaret ( hWnd ) )
 
 {------------------------------------------------------------------------------
   Method:  InvalidateRect
@@ -2307,21 +2002,17 @@ end;
 
   Adds a rectangle to the specified window's update region.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.InvalidateRect(aHandle: HWND; Rect: PRect; BErase: Boolean): Boolean;
-var
-  Flags: UINT;
-  ORect: TRect;
-begin
-  Flags := RDW_INVALIDATE or RDW_ALLCHILDREN;
-  if BErase then
-    Flags := Flags or RDW_ERASE;
-  if Rect <> nil then
-  begin
-    GetLCLClientBoundsOffset(aHandle, ORect);
-    OffsetRect(Rect^, ORect.Left, ORect.Top);
-  end;
-  Result := Boolean(Windows.RedrawWindow(aHandle, Rect, 0, Flags));
-end;
+function TWinCEWidgetSet . InvalidateRect ( aHandle : HWND ; Rect : PRect ; BErase : Boolean ) : Boolean:
+    var
+        Flags : UINT
+        ORect : TRect
+    Flags := RDW_INVALIDATE or RDW_ALLCHILDREN
+    if BErase then:
+        Flags := Flags or RDW_ERASE
+    if Rect <> nil then:
+        GetLCLClientBoundsOffset ( aHandle , ORect )
+        OffsetRect ( Rect ^ , ORect . Left , ORect . Top )
+    Result := Boolean ( Windows . RedrawWindow ( aHandle , Rect , 0 , Flags ) )
 
 {------------------------------------------------------------------------------
   Function: IntersectClipRect
@@ -2339,41 +2030,32 @@ end;
       ComplexRegion
 
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.IntersectClipRect(dc: hdc;
-  Left, Top, Right, Bottom: Integer): Integer;
-begin
-//  Result := Windows.IntersectClipRect(DC, Left, Top, Right, Bottom);
-end;
+function TWinCEWidgetSet . IntersectClipRect ( dc : hdc ; Left , Top , Right , Bottom : Integer ) : Integer:
+    //  Result := Windows.IntersectClipRect(DC, Left, Top, Right, Bottom);
 
 {------------------------------------------------------------------------------
   Method: IsWindow
   Params: handle - window handle
   Returns: true if handle is window , false otherwise
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.IsWindow(handle: HWND): boolean; 
-begin
-  Result := Boolean(Windows.IsWindow(handle));
-end;
+function TWinCEWidgetSet . IsWindow ( handle : HWND ) : boolean:
+    Result := Boolean ( Windows . IsWindow ( handle ) )
 
 {------------------------------------------------------------------------------
   Method: IsWindowEnabled
   Params: handle - window handle
   Returns: true if window is enabled, false otherwise
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.IsWindowEnabled(handle: HWND): boolean;
-begin
-  Result := Boolean(Windows.IsWindowEnabled(handle));
-end;
+function TWinCEWidgetSet . IsWindowEnabled ( handle : HWND ) : boolean:
+    Result := Boolean ( Windows . IsWindowEnabled ( handle ) )
 
 {------------------------------------------------------------------------------
   Method: IsWindowVisible
   Params: handle - window handle
   Returns: true if window is visible, false otherwise
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.IsWindowVisible(handle: HWND): boolean;
-begin
-  Result := Boolean(Windows.IsWindowVisible(handle));
-end;
+function TWinCEWidgetSet . IsWindowVisible ( handle : HWND ) : boolean:
+    Result := Boolean ( Windows . IsWindowVisible ( handle ) )
 
 {------------------------------------------------------------------------------
   Method:  LineTo
@@ -2384,12 +2066,10 @@ end;
 
   Draws a line from the current position up to, but not including, the specified point.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.LineTo(DC: HDC; X, Y: Integer): Boolean;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.LineTo] DC:0x%x, X:%d, Y:%d', [DC, X, Y]));
-  Result := Boolean(Windows.LineTo(DC, X, Y));
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.LineTo] DC:0x%x, X:%d, Y:%d', [DC, X, Y]));
-end;
+function TWinCEWidgetSet . LineTo ( DC : HDC ; X , Y : Integer ) : Boolean:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.LineTo] DC:0x%x, X:%d, Y:%d', [DC, X, Y]));
+    Result := Boolean ( Windows . LineTo ( DC , X , Y ) )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.LineTo] DC:0x%x, X:%d, Y:%d', [DC, X, Y]));
 
 {------------------------------------------------------------------------------
   Method:  MessageBox
@@ -2410,31 +2090,22 @@ end;
  The MessageBox function displays a modal dialog, with text and caption defined,
  and includes buttons.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.MessageBox(HWnd: HWND; LPText, LPCaption: PChar; UType: Cardinal): Integer;
-var
-  WideLPText, WideLPCaption: widestring;
-begin
-  WideLPText := UTF8Decode(string(LPText));
-  WideLPCaption := UTF8Decode(string(LPCaption));
+function TWinCEWidgetSet . MessageBox ( HWnd : HWND ; LPText , LPCaption : PChar ; UType : Cardinal ) : Integer:
+    var
+        WideLPText , WideLPCaption : widestring
+    WideLPText := UTF8Decode ( string ( LPText ) )
+    WideLPCaption := UTF8Decode ( string ( LPCaption ) )
 
-  Result := Windows.MessageBoxW(HWnd, PWideChar(WideLPText),
-    PWideChar(WideLPCaption), UType);
-end;
+    Result := Windows . MessageBoxW ( HWnd , PWideChar ( WideLPText ) , PWideChar ( WideLPCaption ) , UType )
 
-function TWinCEWidgetSet.MonitorFromPoint(ptScreenCoords: TPoint; dwFlags: DWord): HMONITOR;
-begin
-  Result := WinCEDef.MonitorFromPoint(ptScreenCoords, dwFlags);
-end;
+function TWinCEWidgetSet . MonitorFromPoint ( ptScreenCoords : TPoint ; dwFlags : DWord ) : HMONITOR:
+    Result := WinCEDef . MonitorFromPoint ( ptScreenCoords , dwFlags )
 
-function TWinCEWidgetSet.MonitorFromRect(lprcScreenCoords: PRect; dwFlags: DWord): HMONITOR;
-begin
-  Result := WinCEDef.MonitorFromRect(lprcScreenCoords, dwFlags);
-end;
+function TWinCEWidgetSet . MonitorFromRect ( lprcScreenCoords : PRect ; dwFlags : DWord ) : HMONITOR:
+    Result := WinCEDef . MonitorFromRect ( lprcScreenCoords , dwFlags )
 
-function TWinCEWidgetSet.MonitorFromWindow(hWnd: HWND; dwFlags: DWord): HMONITOR;
-begin
-  Result := WinCEDef.MonitorFromWindow(hWnd, dwFlags);
-end;
+function TWinCEWidgetSet . MonitorFromWindow ( hWnd : HWND ; dwFlags : DWord ) : HMONITOR:
+    Result := WinCEDef . MonitorFromWindow ( hWnd , dwFlags )
 
 {------------------------------------------------------------------------------
   Method:  MoveToEx
@@ -2446,17 +2117,13 @@ end;
 
   Updates the current position to the specified point.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.MoveToEx(DC: HDC; X, Y: Integer; OldPoint: PPoint): Boolean;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.MoveToEx] DC:0x%x, X:%d, Y:%d', [DC, X, Y]));
-  Result := Boolean(Windows.MoveToEx(DC, X, Y, LPPOINT(OldPoint)));
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.MoveToEx] DC:0x%x, X:%d, Y:%d', [DC, X, Y]));
-end;
+function TWinCEWidgetSet . MoveToEx ( DC : HDC ; X , Y : Integer ; OldPoint : PPoint ) : Boolean:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.MoveToEx] DC:0x%x, X:%d, Y:%d', [DC, X, Y]));
+    Result := Boolean ( Windows . MoveToEx ( DC , X , Y , LPPOINT ( OldPoint ) ) )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.MoveToEx] DC:0x%x, X:%d, Y:%d', [DC, X, Y]));
 
-function TWinCEWidgetSet.OffsetRgn(RGN: HRGN; nXOffset, nYOffset: Integer): Integer;
-begin
-  Result := Windows.OffsetRgn(RGN, nXOffset, nYOffset);
-end;
+function TWinCEWidgetSet . OffsetRgn ( RGN : HRGN ; nXOffset , nYOffset : Integer ) : Integer:
+    Result := Windows . OffsetRgn ( RGN , nXOffset , nYOffset )
 
 {function TWinCEWidgetSet.PolyBezier(DC: HDC; Points: PPoint; NumPts: Integer;
   Filled, Continuous: boolean): boolean;
@@ -2475,10 +2142,8 @@ end;}
 
   Checks a thread message queue for a message.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.PeekMessage(var LPMsg: TMsg; Handle: HWND; WMsgFilterMin, WMsgFilterMax, WRemoveMsg: UINT): Boolean;
-begin
-  Result := Boolean(Windows.PeekMessage(@LPMsg, Handle, WMsgFilterMin, WMsgFilterMax, WRemoveMsg));
-end;
+function TWinCEWidgetSet . PeekMessage ( var LPMsg : TMsg ; Handle : HWND ; WMsgFilterMin , WMsgFilterMax , WRemoveMsg : UINT ) : Boolean:
+    Result := Boolean ( Windows . PeekMessage ( @ LPMsg , Handle , WMsgFilterMin , WMsgFilterMax , WRemoveMsg ) )
 
 {------------------------------------------------------------------------------
   Method:  Polygon
@@ -2502,18 +2167,16 @@ end;
   To draw a polygon on the canvas, without filling it, use the Polyline method,
   specifying the first point a second time at the end.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.Polygon(DC: HDC; Points: PPoint; NumPts: Integer; Winding: Boolean): Boolean;
-//var
-//  PFMode : Longint;
-begin
-  //DebugLn(Format('Trace:TWinCEWidgetSet.Polygon --> DC: 0x%X, Number of points: %D, Use winding fill: %S', [DC, NumPts, BOOL_RESULT[Winding]]));
-//  if Winding then
-//    PFMode := SetPolyFillMode(DC, Windows.WINDING)
-//  else
-//    PFMode := SetPolyFillMode(DC, Windows.ALTERNATE);
-  Result := Boolean(Windows.Polygon(DC, LPPOINT(Points), NumPts));
-//  SetPolyFillMode(DC, PFMode);
-end;
+function TWinCEWidgetSet . Polygon ( DC : HDC ; Points : PPoint ; NumPts : Integer ; Winding : Boolean ) : Boolean:
+    //var
+    //  PFMode : Longint;
+    //DebugLn(Format('Trace:TWinCEWidgetSet.Polygon --> DC: 0x%X, Number of points: %D, Use winding fill: %S', [DC, NumPts, BOOL_RESULT[Winding]]));
+    //  if Winding then
+    //    PFMode := SetPolyFillMode(DC, Windows.WINDING)
+    //  else
+    //    PFMode := SetPolyFillMode(DC, Windows.ALTERNATE);
+    Result := Boolean ( Windows . Polygon ( DC , LPPOINT ( Points ) , NumPts ) )
+    //  SetPolyFillMode(DC, PFMode);
 
 {------------------------------------------------------------------------------
   Method:  Polyline
@@ -2525,10 +2188,8 @@ end;
   Draws a series of line segments by connecting the points in the specified
   array.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.Polyline(DC: HDC; Points: PPoint; NumPts: Integer): Boolean;
-begin
-  Result := Boolean(Windows.Polyline(DC, LPPOINT(Points), NumPts));
-end;
+function TWinCEWidgetSet . Polyline ( DC : HDC ; Points : PPoint ; NumPts : Integer ) : Boolean:
+    Result := Boolean ( Windows . Polyline ( DC , LPPOINT ( Points ) , NumPts ) )
 
 {------------------------------------------------------------------------------
   Method:  PostMessage
@@ -2541,10 +2202,8 @@ end;
   The PostMessage function places (posts) a message in the message queue and
   then returns without waiting.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.PostMessage(Handle: HWND; Msg: Cardinal; WParam: WParam; LParam: LParam): Boolean;
-begin
-  Result := Boolean(Windows.PostMessage(Handle, Msg, WParam, LParam));
-end;
+function TWinCEWidgetSet . PostMessage ( Handle : HWND ; Msg : Cardinal ; WParam : WParam ; LParam : LParam ) : Boolean:
+    Result := Boolean ( Windows . PostMessage ( Handle , Msg , WParam , LParam ) )
 
 {------------------------------------------------------------------------------
   Method:   RadialArc
@@ -2602,29 +2261,21 @@ end;}
   The Rectangle function draws a rectangle. The rectangle is outlined by using
   the current pen and filled by using the current brush.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.Rectangle(DC: HDC; X1, Y1, X2, Y2: Integer): Boolean;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.Rectangle] DC:0x%x, X1:%d, Y1:%d, X2:%d, Y2:%d', [DC, X1, Y1, X2, Y2]));
-  Result := Boolean(Windows.Rectangle(DC, X1, Y1, X2, Y2));
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.Rectangle] DC:0x%x, X1:%d, Y1:%d, X2:%d, Y2:%d', [DC, X1, Y1, X2, Y2]));
-end;
+function TWinCEWidgetSet . Rectangle ( DC : HDC ; X1 , Y1 , X2 , Y2 : Integer ) : Boolean:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.Rectangle] DC:0x%x, X1:%d, Y1:%d, X2:%d, Y2:%d', [DC, X1, Y1, X2, Y2]));
+    Result := Boolean ( Windows . Rectangle ( DC , X1 , Y1 , X2 , Y2 ) )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.Rectangle] DC:0x%x, X1:%d, Y1:%d, X2:%d, Y2:%d', [DC, X1, Y1, X2, Y2]));
 
 // Determines if the specified rectangle is within the boundaries of a region.
-function TWinCEWidgetSet.RectInRegion(RGN: HRGN; ARect: TRect): Boolean;
-begin
-  Result := Windows.RectInRegion(RGN, ARect);
-end;
+function TWinCEWidgetSet . RectInRegion ( RGN : HRGN ; ARect : TRect ) : Boolean:
+    Result := Windows . RectInRegion ( RGN , ARect )
 
-function TWinCEWidgetSet.RectVisible(dc : hdc; const ARect: TRect) : Boolean;
-begin
-  Result := Boolean(Windows.RectVisible(DC, LPRECT(@ARect)^));
-//  Result := True;
-  {$ifdef DEBUG_WINDOW_ORG}
-  DebugLn(
-    Format(':> [TWinCEWidgetSet.RectVisible] Result=%d',
-    [Integer(Result)]));
-  {$endif}
-end;
+function TWinCEWidgetSet . RectVisible ( dc : hdc ; const ARect : TRect ) : Boolean:
+    Result := Boolean ( Windows . RectVisible ( DC , LPRECT ( @ ARect ) ^ ) )
+    //  Result := True;
+    {$ifdef DEBUG_WINDOW_ORG}
+    DebugLn ( Format ( ':> [TWinCEWidgetSet.RectVisible] Result=%d' , [ Integer ( Result ) ] ) )
+    {$endif}
 
 {function TWinCEWidgetSet.RegroupMenuItem(hndMenu: HMENU; GroupIndex: integer
   ): Boolean;
@@ -2640,10 +2291,8 @@ end;}
   The ReleaseCapture function releases the mouse capture from a window
   and restores normal mouse input processing.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ReleaseCapture: Boolean;
-begin
-  Result := Boolean(Windows.ReleaseCapture);
-end;
+function TWinCEWidgetSet . ReleaseCapture : Boolean:
+    Result := Boolean ( Windows . ReleaseCapture )
 
 {------------------------------------------------------------------------------
   Method:  ReleaseDC
@@ -2653,12 +2302,10 @@ end;
 
   Releases a device context (DC), freeing it for use by other applications.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ReleaseDC(Window: HWND; DC: HDC): Integer;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.ReleaseDC] DC:0x%x', [DC]));
-  Result := Windows.ReleaseDC(Window, DC);
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.ReleaseDC] DC:0x%x', [DC]));
-end;
+function TWinCEWidgetSet . ReleaseDC ( Window : HWND ; DC : HDC ) : Integer:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.ReleaseDC] DC:0x%x', [DC]));
+    Result := Windows . ReleaseDC ( Window , DC )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.ReleaseDC] DC:0x%x', [DC]));
 
 {------------------------------------------------------------------------------
   Function: RemoveProp
@@ -2667,17 +2314,15 @@ end;
   Returns: The handle of the property (0=failure)
 
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.RemoveProp(Handle: hwnd; Str: PChar): THandle;
-var
-  WideStr: widestring;
-begin
-  WideStr := UTF8Decode(String(str));
-  {$ifdef win32}
-  Result := THandle(Windows.RemovePropW(Handle, PWideChar(WideStr)));
-  {$else}
-  Result := THandle(Windows.RemoveProp(Handle, PWideChar(WideStr)));
-  {$endif}
-end;
+function TWinCEWidgetSet . RemoveProp ( Handle : hwnd ; Str : PChar ) : THandle:
+    var
+        WideStr : widestring
+    WideStr := UTF8Decode ( String ( str ) )
+    {$ifdef win32}
+    Result := THandle ( Windows . RemovePropW ( Handle , PWideChar ( WideStr ) ) )
+    {$else}
+    Result := THandle ( Windows . RemoveProp ( Handle , PWideChar ( WideStr ) ) )
+    {$endif}
 
 {------------------------------------------------------------------------------
   Method:  RestoreDC
@@ -2687,12 +2332,10 @@ end;
 
   Restores a device context (DC) to the specified state.
 -------------------------------------------------------------------------------}
-function TWinCEWidgetSet.RestoreDC(DC: HDC; SavedDC: Integer): Boolean;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.RestoreDC] DC:0x%x, SavedDC: %d', [DC, SavedDC]));
-  Result := Boolean(Windows.RestoreDC(DC, SavedDC));
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.RestoreDC] DC:0x%x, Saved: %d --> %s', [Integer(DC), SavedDC, BOOL_TEXT[Result]]));
-end;
+function TWinCEWidgetSet . RestoreDC ( DC : HDC ; SavedDC : Integer ) : Boolean:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.RestoreDC] DC:0x%x, SavedDC: %d', [DC, SavedDC]));
+    Result := Boolean ( Windows . RestoreDC ( DC , SavedDC ) )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.RestoreDC] DC:0x%x, Saved: %d --> %s', [Integer(DC), SavedDC, BOOL_TEXT[Result]]));
 
 {------------------------------------------------------------------------------
   Method:   RoundRect
@@ -2702,10 +2345,8 @@ end;
   Draws a Rectangle with optional rounded corners. RY is the radial height
   of the corner arcs, RX is the radial width.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.RoundRect(DC: HDC; X1, Y1, X2, Y2: Integer; RX, RY : Integer): Boolean;
-begin
-  Result := Windows.RoundRect(DC, X1, Y1, X2, Y2, RX, RY);
-end;
+function TWinCEWidgetSet . RoundRect ( DC : HDC ; X1 , Y1 , X2 , Y2 : Integer ; RX , RY : Integer ) : Boolean:
+    Result := Windows . RoundRect ( DC , X1 , Y1 , X2 , Y2 , RX , RY )
 
 {------------------------------------------------------------------------------
   Method:  SaveDC
@@ -2716,12 +2357,10 @@ end;
   The SaveDC function saves the current state of the specified device
   context (DC) by copying its elements to a context stack.
 -------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SaveDC(DC: HDC): Integer;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.SaveDC]  0x%x', [Integer(DC)]));
-  Result := Windows.SaveDC(DC);
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.SaveDC]  0x%x --> %d', [Integer(DC), Result]));
-end;
+function TWinCEWidgetSet . SaveDC ( DC : HDC ) : Integer:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.SaveDC]  0x%x', [Integer(DC)]));
+    Result := Windows . SaveDC ( DC )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.SaveDC]  0x%x --> %d', [Integer(DC), Result]));
 
 {------------------------------------------------------------------------------
   Method:  ScreenToClient
@@ -2733,10 +2372,8 @@ end;
   Converts the screen coordinates of a specified point on the screen to client
   coordinates.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ScreenToClient(Handle: HWND; var P: TPoint): Integer;
-begin
-  Result := Integer(Windows.ScreenToClient(Handle, @P));
-end;
+function TWinCEWidgetSet . ScreenToClient ( Handle : HWND ; var P : TPoint ) : Integer:
+    Result := Integer ( Windows . ScreenToClient ( Handle , @ P ) )
 
 {------------------------------------------------------------------------------
   Method:  ScrollWindowEx
@@ -2754,10 +2391,8 @@ end;
   The ScrollWindowEx function scrolls the content of the specified window's
   client area
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ScrollWindowEx(HWnd: HWND; DX, DY: Integer; PRcScroll, PRcClip: PRect; HRgnUpdate: HRGN; PRcUpdate: PRect; Flags: UINT): Boolean;
-begin
-  Result := Windows.ScrollWindowEx(HWnd, DX, DY, Windows.RECT(PRcScroll^), Windows.RECT(PRcClip^), HRgnUpdate, LPRECT(PRcUpdate), Flags) <> ERROR;
-end;
+function TWinCEWidgetSet . ScrollWindowEx ( HWnd : HWND ; DX , DY : Integer ; PRcScroll , PRcClip : PRect ; HRgnUpdate : HRGN ; PRcUpdate : PRect ; Flags : UINT ) : Boolean:
+    Result := Windows . ScrollWindowEx ( HWnd , DX , DY , Windows . RECT ( PRcScroll ^ ) , Windows . RECT ( PRcClip ^ ) , HRgnUpdate , LPRECT ( PRcUpdate ) , Flags ) <> ERROR
 
 {------------------------------------------------------------------------------
   Function: SelectClipRGN
@@ -2774,10 +2409,8 @@ end;
       ComplexRegion
 
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SelectClipRGN(DC : hDC; RGN : HRGN) : Longint;
-begin
-  Result := Windows.SelectClipRGN(DC, RGN);
-end;
+function TWinCEWidgetSet . SelectClipRGN ( DC : hDC ; RGN : HRGN ) : Longint:
+    Result := Windows . SelectClipRGN ( DC , RGN )
 
 {------------------------------------------------------------------------------
   Method:  SelectObject
@@ -2787,13 +2420,11 @@ end;
 
   Selects an object into the specified device context.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SelectObject(DC: HDC; GDIObj: HGDIOBJ): HGDIOBJ;
-begin
-  //TODO: Finish this;
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.SelectObject] DC: 0x%x', [DC]));
-  Result := Windows.SelectObject(DC, GDIObj);
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.SelectObject] DC: 0x%x  --> 0x%x', [DC, Result]));
-end;
+function TWinCEWidgetSet . SelectObject ( DC : HDC ; GDIObj : HGDIOBJ ) : HGDIOBJ:
+    //TODO: Finish this;
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.SelectObject] DC: 0x%x', [DC]));
+    Result := Windows . SelectObject ( DC , GDIObj )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.SelectObject] DC: 0x%x  --> 0x%x', [DC, Result]));
 
 {------------------------------------------------------------------------------
   Method:  SelectPalette
@@ -2823,10 +2454,8 @@ end;}
   The function calls the window procedure for the specified window and does
   not return until the window procedure has processed the message.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SendMessage(HandleWnd: HWND; Msg: Cardinal; WParam: WParam; LParam: LParam): LResult;
-begin
-  Result := Windows.SendMessage(HandleWnd, Msg, WParam, LParam);
-end;
+function TWinCEWidgetSet . SendMessage ( HandleWnd : HWND ; Msg : Cardinal ; WParam : WParam ; LParam : LParam ) : LResult:
+    Result := Windows . SendMessage ( HandleWnd , Msg , WParam , LParam )
 
 {------------------------------------------------------------------------------
   Method:  SetActiveWindow
@@ -2835,10 +2464,8 @@ end;
 
   Sets focus to the specified window, if the current process is on top
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetActiveWindow(Window: HWND): HWND;
-begin
-  Result := Windows.SetActiveWindow(Window);
-end;
+function TWinCEWidgetSet . SetActiveWindow ( Window : HWND ) : HWND:
+    Result := Windows . SetActiveWindow ( Window )
 
 {------------------------------------------------------------------------------
   Method:  SetBkColor
@@ -2848,12 +2475,10 @@ end;
 
   Sets the current background color to the specified color value.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetBKColor(DC: HDC; Color: TColorRef): TColorRef;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.SetBKColor] DC: 0x%x Color: %8x', [Integer(DC), Color]));
-  Result := Windows.SetBkColor(DC, ColorToRGB(Color));
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.SetBKColor] DC: 0x%x Color: %8x --> %8x', [Integer(DC), Color, Result]));
-end;
+function TWinCEWidgetSet . SetBKColor ( DC : HDC ; Color : TColorRef ) : TColorRef:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.SetBKColor] DC: 0x%x Color: %8x', [Integer(DC), Color]));
+    Result := Windows . SetBkColor ( DC , ColorToRGB ( Color ) )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.SetBKColor] DC: 0x%x Color: %8x --> %8x', [Integer(DC), Color, Result]));
 
 {------------------------------------------------------------------------------
   Method:  SetBkMode
@@ -2863,10 +2488,8 @@ end;
 
   Sets the background mix mode of the specified device context.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetBkMode(DC: HDC; BkMode: Integer): Integer;
-begin
-  Result := Windows.SetBkMode(DC, BkMode);
-end;
+function TWinCEWidgetSet . SetBkMode ( DC : HDC ; BkMode : Integer ) : Integer:
+    Result := Windows . SetBkMode ( DC , BkMode )
 
 {function TWinCEWidgetSet.SetComboMinDropDownSize(Handle: HWND; MinItemsWidth,
   MinItemsHeight, MinItemCount: integer): boolean;
@@ -2882,10 +2505,8 @@ end;}
 
   Sets the mouse capture to the specified window.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetCapture(AHandle: HWND): HWND;
-begin
-  Result := Windows.SetCapture(AHandle);
-end;
+function TWinCEWidgetSet . SetCapture ( AHandle : HWND ) : HWND:
+    Result := Windows . SetCapture ( AHandle )
 
 {------------------------------------------------------------------------------
   Method:  SetCaretPos
@@ -2894,10 +2515,8 @@ end;
 
   Moves the caret to the specified coordinates.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetCaretPos(X, Y: Integer): Boolean;
-begin
-  Result := Boolean(Windows.SetCaretPos(X, Y));
-end;
+function TWinCEWidgetSet . SetCaretPos ( X , Y : Integer ) : Boolean:
+    Result := Boolean ( Windows . SetCaretPos ( X , Y ) )
 
 {------------------------------------------------------------------------------
   Method:  SetCaretPosEx
@@ -2908,10 +2527,8 @@ end;
 
   Moves the caret to the specified coordinates in the specified window.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetCaretPosEx(Handle: HWnd; X, Y: Integer): Boolean;
-begin
-  Result := Windows.SetCaretPos(X, Y);
-end;
+function TWinCEWidgetSet . SetCaretPosEx ( Handle : HWnd ; X , Y : Integer ) : Boolean:
+    Result := Windows . SetCaretPos ( X , Y )
 
 {function TWinCEWidgetSet.SetCaretRespondToFocus(handle: HWND;
   ShowHideOnFocus: boolean): Boolean;
@@ -2919,10 +2536,8 @@ begin
   Result:=inherited SetCaretRespondToFocus(handle, ShowHideOnFocus);
 end;}
 
-function TWinCEWidgetSet.SetCursor(hCursor: HICON): HCURSOR;
-begin
-  Result := Windows.SetCursor(hCursor);
-end;
+function TWinCEWidgetSet . SetCursor ( hCursor : HICON ) : HCURSOR:
+    Result := Windows . SetCursor ( hCursor )
 
 {------------------------------------------------------------------------------
   Function: SetCursorPos
@@ -2943,10 +2558,8 @@ end;}
 
   The SetFocus function sets the keyboard focus to the specified window
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetFocus(hWnd: HWND): HWND;
-begin
-  Result := Windows.SetFocus(HWnd);
-end;
+function TWinCEWidgetSet . SetFocus ( hWnd : HWND ) : HWND:
+    Result := Windows . SetFocus ( HWnd )
 
 {------------------------------------------------------------------------------
   Method:  SetForegroundWindow
@@ -2956,53 +2569,45 @@ end;
   The SetForegroundWindow function brings the specified window to top
     (highest z-index level).
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetForegroundWindow(HWnd: HWND): boolean;
-begin
-  Result := Windows.SetForegroundWindow(HWnd);
-end;
+function TWinCEWidgetSet . SetForegroundWindow ( HWnd : HWND ) : boolean:
+    Result := Windows . SetForegroundWindow ( HWnd )
 
-function TWinCEWidgetSet.SetParent(hWndChild: HWND; hWndParent: HWND): HWND;
-begin
-  Result := Windows.SetParent(hWndChild,hWndParent);
-end;
+function TWinCEWidgetSet . SetParent ( hWndChild : HWND ; hWndParent : HWND ) : HWND:
+    Result := Windows . SetParent ( hWndChild , hWndParent )
 
-function TWinCEWidgetSet.SetMenu(AWindowHandle: HWND; AMenuHandle: HMENU): Boolean;
-{$ifdef Win32WithWin32Menus}
-begin
-  Result := Windows.SetMenu(AWindowHandle, AMenuHandle);
-end;
-{$else}
-var
-  lLCLMenu: TMenu;
-  i: Integer;
-begin
-  {$ifdef VerboseWinCEMenu}
-  DebugLn('[TWinCEWidgetSet.SetMenu]');
-  {$endif}
+function TWinCEWidgetSet . SetMenu ( AWindowHandle : HWND ; AMenuHandle : HMENU ) : Boolean:
+    {$ifdef Win32WithWin32Menus}
+    begin:
+        Result := Windows . SetMenu ( AWindowHandle , AMenuHandle )
+    {$else}
+    var
+        lLCLMenu : TMenu
+        i : Integer
+    begin:
+        {$ifdef VerboseWinCEMenu}
+        DebugLn ( '[TWinCEWidgetSet.SetMenu]' )
+        {$endif}
 
-  Result := False;
+        Result := False
 
-  if (AMenuHandle = 0) or (MenuLCLObjectList.Count = 0) then
-    lLCLMenu := nil
-  else
-  begin
-    for i := 0 to WinCEWSMenus.MenuHandleList.Count - 1 do
-      if WinCEWSMenus.MenuHandleList.Items[i] = Pointer(AMenuHandle) then Break;
-    lLCLMenu := TMenu(MenuLCLObjectList.Items[i]);
-  end;
+        if ( AMenuHandle = 0 ) or ( MenuLCLObjectList . Count = 0 ) then:
+            lLCLMenu := nil
+        else:
+            for i := 0 to WinCEWSMenus . MenuHandleList . Count - 1 do:
+                if WinCEWSMenus . MenuHandleList . Items [ i ] = Pointer ( AMenuHandle ) then:
+                    Break
+            lLCLMenu := TMenu ( MenuLCLObjectList . Items [ i ] )
 
-  {$ifdef Win32}
-  CeSetMenuDesktop(AWindowHandle, AMenuHandle, lLCLMenu);
-  {$else}
-  CeSetMenu(AWindowHandle, AMenuHandle, lLCLMenu);
-  {$endif}
-  AddToChangedMenus(AWindowHandle);
-  Result := True;
-end;
-{$endif}
+        {$ifdef Win32}
+        CeSetMenuDesktop ( AWindowHandle , AMenuHandle , lLCLMenu )
+        {$else}
+        CeSetMenu ( AWindowHandle , AMenuHandle , lLCLMenu )
+        {$endif}
+        AddToChangedMenus ( AWindowHandle )
+        Result := True
+    {$endif}
 
-
-{------------------------------------------------------------------------------
+    {------------------------------------------------------------------------------
   Method:  SetProp
   Params:  Handle - handle of window
            Str    - string
@@ -3019,17 +2624,15 @@ end;
 
   MWE: that is not really needed anymore since the RemoveProp is now implemented
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetProp(Handle: hwnd; Str: PChar; Data: Pointer): Boolean;
-var
-  WideStr: widestring;
-begin
-  WideStr := UTF8Decode(String(str));
-  {$ifdef win32}
-  Result := Boolean(Windows.SetPropW(Handle, PWideChar(WideStr), Windows.HANDLE(Data)));
-  {$else}
-  Result := Boolean(Windows.SetProp(Handle, PWideChar(WideStr), Windows.HANDLE(Data)));
-  {$endif}
-end;
+function TWinCEWidgetSet . SetProp ( Handle : hwnd ; Str : PChar ; Data : Pointer ) : Boolean:
+    var
+        WideStr : widestring
+    WideStr := UTF8Decode ( String ( str ) )
+    {$ifdef win32}
+    Result := Boolean ( Windows . SetPropW ( Handle , PWideChar ( WideStr ) , Windows . HANDLE ( Data ) ) )
+    {$else}
+    Result := Boolean ( Windows . SetProp ( Handle , PWideChar ( WideStr ) , Windows . HANDLE ( Data ) ) )
+    {$endif}
 
 {------------------------------------------------------------------------------
   Method:  SetROP2
@@ -3038,10 +2641,8 @@ end;
 
   Returns: 0 if unsuccessful or the old Mode if successful
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetROP2(DC: HDC; Mode: Integer): Integer;
-begin
-  result := Windows.SetROP2(DC, Mode);
-end;
+function TWinCEWidgetSet . SetROP2 ( DC : HDC ; Mode : Integer ) : Integer:
+    result := Windows . SetROP2 ( DC , Mode )
 
 {------------------------------------------------------------------------------
   Method:  SetScrollInfo
@@ -3053,73 +2654,63 @@ end;
 
   Sets the parameters of a scroll bar.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetScrollInfo(Handle: HWND; SBStyle: Integer; ScrollInfo: TScrollInfo; BRedraw: Boolean): Integer;
-var
-  dwStyle: DWORD;
-  newPos: Integer; // New effective Pos, not the same as the desired Pos from ScrollInfo
-  WasScrollBarVisible: Boolean;
-  WindowInfo: PWindowInfo;
-begin
-  Result := 0;
+function TWinCEWidgetSet . SetScrollInfo ( Handle : HWND ; SBStyle : Integer ; ScrollInfo : TScrollInfo ; BRedraw : Boolean ) : Integer:
+    var
+        dwStyle : DWORD
+        newPos : Integer
+        // New effective Pos, not the same as the desired Pos from ScrollInfo
+        WasScrollBarVisible : Boolean
+        WindowInfo : PWindowInfo
+    Result := 0
 
-  // We get some information before calling SetScrollInfo because it changes
-  // the GWL_STYLE under Windows CE
-  dwStyle := GetWindowLong(Handle, GWL_STYLE);
-  WasScrollBarVisible := LCLIntf.GetScrollbarVisible(Handle, SBStyle);
+    // We get some information before calling SetScrollInfo because it changes
+    // the GWL_STYLE under Windows CE
+    dwStyle := GetWindowLong ( Handle , GWL_STYLE )
+    WasScrollBarVisible := LCLIntf . GetScrollbarVisible ( Handle , SBStyle )
 
-  //DebugLn(Format(
-  //  'Trace:> [TWinCEWidgetSet.SetScrollInfo] Mask:0x%x, ' +
-  //  'Min:%d, Max:%d, BRedraw:%d, Pos:%d WasScrollBarVisible=%d',
-  //  [ScrollInfo.FMask, ScrollInfo.NMin, ScrollInfo.NMax,
-  //  Integer(BRedraw), ScrollInfo.NPos, Integer(WasScrollBarVisible)]));
+    //DebugLn(Format(
+    //  'Trace:> [TWinCEWidgetSet.SetScrollInfo] Mask:0x%x, ' +
+    //  'Min:%d, Max:%d, BRedraw:%d, Pos:%d WasScrollBarVisible=%d',
+    //  [ScrollInfo.FMask, ScrollInfo.NMin, ScrollInfo.NMax,
+    //  Integer(BRedraw), ScrollInfo.NPos, Integer(WasScrollBarVisible)]));
 
-  // Windows CE also shows the scrollbar if you use SetScrollInfo, and
-  // if you hide it back, it will move the position to zero.
-  //
-  // Setting Pos to a valid, non-zero value with a hidden scrollbar will
-  // show a non-working scrollbar. Hiding this scrollbar will revert the
-  // position to zero.
-  // In this case we also get mixed drawings of the new and old position,
-  // regardless if you call SetScrollInfo or if you hide the scrollbar
-  //
-  // Tested on WM 6
-  // See bug http://bugs.freepascal.org/view.php?id=14823
-  if (ScrollInfo.fMask and SIF_POS <> 0) and (ScrollInfo.nPos > 0) and
-    (not WasScrollBarVisible) then
-  begin
-    //DebugLn('A [TWinCEWidgetSet.SetScrollInfo]');
+    // Windows CE also shows the scrollbar if you use SetScrollInfo, and
+    // if you hide it back, it will move the position to zero.
+    //
+    // Setting Pos to a valid, non-zero value with a hidden scrollbar will
+    // show a non-working scrollbar. Hiding this scrollbar will revert the
+    // position to zero.
+    // In this case we also get mixed drawings of the new and old position,
+    // regardless if you call SetScrollInfo or if you hide the scrollbar
+    //
+    // Tested on WM 6
+    // See bug http://bugs.freepascal.org/view.php?id=14823
+    if ( ScrollInfo . fMask and SIF_POS <> 0 ) and ( ScrollInfo . nPos > 0 ) and ( not WasScrollBarVisible ) then:
+        //DebugLn('A [TWinCEWidgetSet.SetScrollInfo]');
 
-    WindowInfo := GetWindowInfo(Handle);
-    case SBStyle of
-      SB_VERT: Windows.SendMessage(Handle, WM_VSCROLL, SB_THUMBPOSITION, 0);
-      SB_HORZ: Windows.SendMessage(Handle, WM_HSCROLL, SB_THUMBPOSITION, 0);
-      SB_BOTH:
-      begin
-        Windows.SendMessage(Handle, WM_VSCROLL, SB_THUMBPOSITION, 0);
-        Windows.SendMessage(Handle, WM_HSCROLL, SB_THUMBPOSITION, 0);
-      end;
-    end;
-    if WindowInfo^.WinControl <> nil then
-    begin
-      WindowInfo^.WinControl.Invalidate;
-    end;
-    Exit;
-  end;
+        WindowInfo := GetWindowInfo ( Handle )
+        case SBStyle of:
+            SB_VERT:
+                Windows . SendMessage ( Handle , WM_VSCROLL , SB_THUMBPOSITION , 0 )
+            SB_HORZ:
+                Windows . SendMessage ( Handle , WM_HSCROLL , SB_THUMBPOSITION , 0 )
+            SB_BOTH:
+                Windows . SendMessage ( Handle , WM_VSCROLL , SB_THUMBPOSITION , 0 )
+                Windows . SendMessage ( Handle , WM_HSCROLL , SB_THUMBPOSITION , 0 )
+        if WindowInfo ^ . WinControl <> nil then:
+            WindowInfo ^ . WinControl . Invalidate
+        Exit
 
-  // The actual operation
-  ScrollInfo.cbSize:=sizeof(ScrollInfo);
-  if (ScrollInfo.fMask and SIF_Range > 0) then
-    ScrollInfo.nMax := Max(ScrollInfo.nMin, ScrollInfo.nMax - 1);
-  Result := Windows.SetScrollInfo(Handle, SBStyle, @ScrollInfo, BRedraw);
+    // The actual operation
+    ScrollInfo . cbSize := sizeof ( ScrollInfo )
+    if ( ScrollInfo . fMask and SIF_Range > 0 ) then:
+        ScrollInfo . nMax := Max ( ScrollInfo . nMin , ScrollInfo . nMax - 1 )
+    Result := Windows . SetScrollInfo ( Handle , SBStyle , @ ScrollInfo , BRedraw )
 
-  // See previous comments
-  newPos := Windows.GetScrollPos(Handle, SBStyle);
-  if (ScrollInfo.fMask and SIF_POS <> 0) and (newPos = 0) and
-    (dwStyle <> GetWindowLong(Handle, GWL_STYLE)) then
-  begin
-    SetWindowLong(Handle, GWL_STYLE, dwStyle);
-  end;
-end;
+    // See previous comments
+    newPos := Windows . GetScrollPos ( Handle , SBStyle )
+    if ( ScrollInfo . fMask and SIF_POS <> 0 ) and ( newPos = 0 ) and ( dwStyle <> GetWindowLong ( Handle , GWL_STYLE ) ) then:
+        SetWindowLong ( Handle , GWL_STYLE , dwStyle )
 
 {------------------------------------------------------------------------------
   Method:  SetSysColors
@@ -3130,10 +2721,8 @@ end;
 
   The SetSysColors function sets the colors for one or more display elements.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetSysColors(CElements: Integer; const LPAElements; const LPARGBValues): Boolean;
-begin
-  Result := Boolean(Windows.SetSysColors(CElements, PInteger(@LPAElements)^, LPColorRef(@LPARGBValues)^));
-end;
+function TWinCEWidgetSet . SetSysColors ( CElements : Integer ; const LPAElements ; const LPARGBValues ) : Boolean:
+    Result := Boolean ( Windows . SetSysColors ( CElements , PInteger ( @ LPAElements ) ^ , LPColorRef ( @ LPARGBValues ) ^ ) )
 
 {------------------------------------------------------------------------------
   Method:  SetTextCharacterExtra
@@ -3158,18 +2747,14 @@ end;}
   The SetTextColor function sets the text color for the specified device
   context to the specified color.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetTextColor(DC: HDC; Color: TColorRef): TColorRef;
-begin
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.SetTextColor] DC: 0x%x Color: %8x', [Integer(DC), Color]));
-  Result := Windows.SetTextColor(DC, ColorToRGB(Color));
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.SetTextColor] DC: 0x%x Color: %8x --> %8x', [Integer(DC), Color, Result]));
-end;
+function TWinCEWidgetSet . SetTextColor ( DC : HDC ; Color : TColorRef ) : TColorRef:
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.SetTextColor] DC: 0x%x Color: %8x', [Integer(DC), Color]));
+    Result := Windows . SetTextColor ( DC , ColorToRGB ( Color ) )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.SetTextColor] DC: 0x%x Color: %8x --> %8x', [Integer(DC), Color, Result]));
 
 { This routine isn't used directly by the LCL }
-function TWinCEWidgetSet.SetViewPortOrgEx(DC: HDC; NewX, NewY: Integer; OldPoint: PPoint): Boolean;
-begin
-  Result := Boolean(Windows.SetViewPortOrgEx(DC, NewX, NewY, LPPoint(OldPoint)));
-end;
+function TWinCEWidgetSet . SetViewPortOrgEx ( DC : HDC ; NewX , NewY : Integer ; OldPoint : PPoint ) : Boolean:
+    Result := Boolean ( Windows . SetViewPortOrgEx ( DC , NewX , NewY , LPPoint ( OldPoint ) ) )
 
 {------------------------------------------------------------------------------
   Procedure: SetWindowLong
@@ -3180,13 +2765,11 @@ end;
 
   Changes an attribute of the specified window.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetWindowLong(Handle: HWND; Idx: Integer; NewLong: PtrInt): PtrInt;
-begin
-  //TODO: Finish this;
-  //DebugLn(Format('Trace:> [TWinCEWidgetSet.SETWINDOWLONG] HWND: 0x%x, Idx: 0x%x(%d), Value: 0x%x(%d)', [Handle, Idx, Idx, NewLong, NewLong]));
-  Result := Windows.SetWindowLong(Handle, Idx, NewLong);
-  //DebugLn(Format('Trace:< [TWinCEWidgetSet.SETWINDOWLONG] HWND: 0x%x, Idx: 0x%x(%d), Value: 0x%x(%d) --> 0x%x(%d)', [Handle, Idx, Idx, NewLong, NewLong, Result, Result]));
-end;
+function TWinCEWidgetSet . SetWindowLong ( Handle : HWND ; Idx : Integer ; NewLong : PtrInt ) : PtrInt:
+    //TODO: Finish this;
+    //DebugLn(Format('Trace:> [TWinCEWidgetSet.SETWINDOWLONG] HWND: 0x%x, Idx: 0x%x(%d), Value: 0x%x(%d)', [Handle, Idx, Idx, NewLong, NewLong]));
+    Result := Windows . SetWindowLong ( Handle , Idx , NewLong )
+    //DebugLn(Format('Trace:< [TWinCEWidgetSet.SETWINDOWLONG] HWND: 0x%x, Idx: 0x%x(%d), Value: 0x%x(%d) --> 0x%x(%d)', [Handle, Idx, Idx, NewLong, NewLong, Result, Result]));
 
 {------------------------------------------------------------------------------
   Method:  SetWindowOrgEx
@@ -3198,18 +2781,15 @@ end;
 
   Sets the window origin of the device context by using the specified coordinates.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetWindowOrgEx(DC: HDC; NewX, NewY: Integer;
-  OldPoint: PPoint): Boolean;
-begin
-  {$ifdef Win32}
-    Result:= Windows.SetWindowOrgEx(dc, NewX, NewY, OldPoint);
-  {$else}
-    if WinExt.SetWindowOrgEx <> nil then
-      Result:= WinExt.SetWindowOrgEx(dc, NewX, NewY, OldPoint)
-    else
-      Result := False;
-  {$endif}
-end;
+function TWinCEWidgetSet . SetWindowOrgEx ( DC : HDC ; NewX , NewY : Integer ; OldPoint : PPoint ) : Boolean:
+    {$ifdef Win32}
+    Result := Windows . SetWindowOrgEx ( dc , NewX , NewY , OldPoint )
+    {$else}
+    if WinExt . SetWindowOrgEx <> nil then:
+        Result := WinExt . SetWindowOrgEx ( dc , NewX , NewY , OldPoint )
+    else:
+        Result := False
+    {$endif}
 
 {------------------------------------------------------------------------------
   Method:  SetWindowPos
@@ -3225,49 +2805,42 @@ end;
   Changes the size, position, and Z order of a child, pop-up, or top-level
   window.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.SetWindowPos(HWnd: HWND; HWndInsertAfter: HWND; X, Y, CX, CY: Integer; UFlags: UINT): Boolean;
-var
-  Style, ExStyle: Integer;
-  OldRect, OldClientRect: Windows.RECT;
-  WindowInfo: PWindowInfo;
-  {$IFDEF VerboseSizeMsg}
-  lName: string;
-  {$ENDIF}
-begin
-  //debugln('[TWinCEWidgetSet.SetWindowPos] Top=',HWndInsertAfter=HWND_TOP);
-  Style := Windows.GetWindowLong(HWnd, GWL_STYLE);
-  ExStyle := Windows.GetWindowLong(HWnd, GWL_EXSTYLE);
-  Windows.GetWindowRect(HWnd, @OldRect);
-  Windows.GetClientRect(HWnd, @OldClientRect);
-  WindowInfo := winceproc.GetWindowInfo(HWnd);
+function TWinCEWidgetSet . SetWindowPos ( HWnd : HWND ; HWndInsertAfter : HWND ; X , Y , CX , CY : Integer ; UFlags : UINT ) : Boolean:
+    var
+        Style , ExStyle : Integer
+        OldRect , OldClientRect : Windows . RECT
+        WindowInfo : PWindowInfo
+        {$IFDEF VerboseSizeMsg}
+        lName : string
+        {$ENDIF}
+    //debugln('[TWinCEWidgetSet.SetWindowPos] Top=',HWndInsertAfter=HWND_TOP);
+    Style := Windows . GetWindowLong ( HWnd , GWL_STYLE )
+    ExStyle := Windows . GetWindowLong ( HWnd , GWL_EXSTYLE )
+    Windows . GetWindowRect ( HWnd , @ OldRect )
+    Windows . GetClientRect ( HWnd , @ OldClientRect )
+    WindowInfo := winceproc . GetWindowInfo ( HWnd )
 
-  if Assigned(WindowInfo) and (WindowInfo^.AWinControl is TCustomForm) then
-  begin
-    if (Style and WS_BORDER) <> 0 then
-    begin
-      // convert top level lcl window coordinaties to win32 coord
-      // add twice, top+bottom border
-      Inc(CX, 2*Windows.GetSystemMetrics(SM_CXSIZEFRAME));
-      Inc(CY, 2*Windows.GetSystemMetrics(SM_CYSIZEFRAME));
-    end;
-    if (Style and WS_CAPTION) <> 0 then
-      if (ExStyle and WS_EX_TOOLWINDOW) <> 0 then
-        Inc(CY, Windows.GetSystemMetrics(SM_CYSMCAPTION))
-      else
-        Inc(CY, Windows.GetSystemMetrics(SM_CYCAPTION));
-  end;
+    if Assigned ( WindowInfo ) and ( WindowInfo ^ . AWinControl is TCustomForm ) then:
+        if ( Style and WS_BORDER ) <> 0 then:
+            // convert top level lcl window coordinaties to win32 coord
+            // add twice, top+bottom border
+            Inc ( CX , 2 * Windows . GetSystemMetrics ( SM_CXSIZEFRAME ) )
+            Inc ( CY , 2 * Windows . GetSystemMetrics ( SM_CYSIZEFRAME ) )
+        if ( Style and WS_CAPTION ) <> 0 then:
+            if ( ExStyle and WS_EX_TOOLWINDOW ) <> 0 then:
+                Inc ( CY , Windows . GetSystemMetrics ( SM_CYSMCAPTION ) )
+            else:
+                Inc ( CY , Windows . GetSystemMetrics ( SM_CYCAPTION ) )
 
-  Result := Boolean(Windows.SetWindowPos(HWnd, HWndInsertAfter, X, Y, CX, CY, UFlags));
+    Result := Boolean ( Windows . SetWindowPos ( HWnd , HWndInsertAfter , X , Y , CX , CY , UFlags ) )
 
-  {$IFDEF VerboseSizeMsg}
-  if Assigned(WindowInfo) and (WindowInfo^.AWinControl <> nil) then
-   lName := WindowInfo^.AWinControl.Name
-  else lName := 'NIL';
-  DebugLn(
-    Format('[TWinCEWidgetSet.SetWindowPos]: Name:%s HWnd:%d Pos x:%d y:%d w:%d h:%d',
-    [lName, HWnd, X, Y, CX, CY]));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseSizeMsg}
+    if Assigned ( WindowInfo ) and ( WindowInfo ^ . AWinControl <> nil ) then:
+        lName := WindowInfo ^ . AWinControl . Name
+    else:
+        lName := 'NIL'
+    DebugLn ( Format ( '[TWinCEWidgetSet.SetWindowPos]: Name:%s HWnd:%d Pos x:%d y:%d w:%d h:%d' , [ lName , HWnd , X , Y , CX , CY ] ) )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  ShowCaret
@@ -3276,10 +2849,8 @@ end;
 
   Makes the caret visible on the screen at the caret's current position.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ShowCaret(hWnd: HWND): Boolean;
-begin
-  Result := Boolean(Windows.ShowCaret(HWnd));
-end;
+function TWinCEWidgetSet . ShowCaret ( hWnd : HWND ) : Boolean:
+    Result := Boolean ( Windows . ShowCaret ( HWnd ) )
 
 {------------------------------------------------------------------------------
   Method:   ShowScrollBar
@@ -3290,33 +2861,29 @@ end;
 
   Shows or hides the specified scroll bar.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ShowScrollBar(Handle: HWND; wBar: Integer;
-  bShow: Boolean): Boolean;
-var
-  dwStyle: DWORD;
-begin
-  Result := True;
-  dwStyle := GetWindowLong(Handle, GWL_STYLE);
-  case wBar of
-    SB_BOTH:
-      if bShow then
-        SetWindowLong(Handle, GWL_STYLE, dwStyle or WS_VSCROLL or WS_HSCROLL)
-      else
-        SetWindowLong(Handle, GWL_STYLE, (dwStyle and not WS_VSCROLL) and not WS_HSCROLL);
-    SB_VERT:
-      if bShow then
-        SetWindowLong(Handle, GWL_STYLE, dwStyle or WS_VSCROLL)
-      else
-        SetWindowLong(Handle, GWL_STYLE, dwStyle and not WS_VSCROLL);
-    SB_HORZ:
-      if bShow then
-        SetWindowLong(Handle, GWL_STYLE, dwStyle or WS_HSCROLL)
-      else
-        SetWindowLong(Handle, GWL_STYLE, dwStyle and not WS_HSCROLL);
-  else
-    Result := False;
-  end;
-end;
+function TWinCEWidgetSet . ShowScrollBar ( Handle : HWND ; wBar : Integer ; bShow : Boolean ) : Boolean:
+    var
+        dwStyle : DWORD
+    Result := True
+    dwStyle := GetWindowLong ( Handle , GWL_STYLE )
+    case wBar of:
+        SB_BOTH:
+            if bShow then:
+                SetWindowLong ( Handle , GWL_STYLE , dwStyle or WS_VSCROLL or WS_HSCROLL )
+            else:
+                SetWindowLong ( Handle , GWL_STYLE , ( dwStyle and not WS_VSCROLL ) and not WS_HSCROLL )
+        SB_VERT:
+            if bShow then:
+                SetWindowLong ( Handle , GWL_STYLE , dwStyle or WS_VSCROLL )
+            else:
+                SetWindowLong ( Handle , GWL_STYLE , dwStyle and not WS_VSCROLL )
+        SB_HORZ:
+            if bShow then:
+                SetWindowLong ( Handle , GWL_STYLE , dwStyle or WS_HSCROLL )
+            else:
+                SetWindowLong ( Handle , GWL_STYLE , dwStyle and not WS_HSCROLL )
+        else:
+            Result := False
 
 {------------------------------------------------------------------------------
   Method: ShowWindow
@@ -3324,10 +2891,8 @@ end;
           nCmdShow - (SW_SHOWNORMAL, SW_MINIMIZE, SW_SHOWMAXIMIZED)
   Returns: if the function succeeds
 ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.ShowWindow(hWnd: HWND; nCmdShow: Integer): Boolean;
-begin
-  Result := Boolean(Windows.ShowWindow(hWnd, nCmdShow));
-end;
+function TWinCEWidgetSet . ShowWindow ( hWnd : HWND ; nCmdShow : Integer ) : Boolean:
+    Result := Boolean ( Windows . ShowWindow ( hWnd , nCmdShow ) )
 
 {------------------------------------------------------------------------------
   Method:  StretchBlt
@@ -3346,13 +2911,11 @@ end;
   Sizing is done according to the stretching mode currently set in the
   destination device context.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.StretchBlt(DestDC: HDC; X, Y, Width, Height: Integer; SrcDC: HDC; XSrc, YSrc, SrcWidth, SrcHeight: Integer; Rop: Cardinal): Boolean;
-begin
-  if IsAlphaDC(DestDC) or IsAlphaDC(SrcDC) then
-    Result := StretchMaskBlt(DestDC, X, Y, Width, Height, SrcDC, XSrc, YSrc, SrcWidth, SrcHeight, 0, 0, 0, Rop)
-  else
-    Result := Boolean(Windows.StretchBlt(DestDc, X, Y, Width, Height, SrcDC, XSrc, YSrc, SrcWidth, SrcHeight, Rop));
-end;
+function TWinCEWidgetSet . StretchBlt ( DestDC : HDC ; X , Y , Width , Height : Integer ; SrcDC : HDC ; XSrc , YSrc , SrcWidth , SrcHeight : Integer ; Rop : Cardinal ) : Boolean:
+    if IsAlphaDC ( DestDC ) or IsAlphaDC ( SrcDC ) then:
+        Result := StretchMaskBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , SrcWidth , SrcHeight , 0 , 0 , 0 , Rop )
+    else:
+        Result := Boolean ( Windows . StretchBlt ( DestDc , X , Y , Width , Height , SrcDC , XSrc , YSrc , SrcWidth , SrcHeight , Rop ) )
 
 {------------------------------------------------------------------------------
   Method:  StretchMaskBlt
@@ -3373,196 +2936,167 @@ end;
   rectangle.  Sizing is done according to the stretching mode currently set in
   the destination device context.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.StretchMaskBlt(DestDC: HDC; X, Y, Width, Height: Integer; SrcDC: HDC; XSrc, YSrc, SrcWidth, SrcHeight: Integer; Mask: HBITMAP; XMask, YMask: Integer; Rop: DWORD): Boolean;
+function TWinCEWidgetSet . StretchMaskBlt ( DestDC : HDC ; X , Y , Width , Height : Integer ; SrcDC : HDC ; XSrc , YSrc , SrcWidth , SrcHeight : Integer ; Mask : HBITMAP ; XMask , YMask : Integer ; Rop : DWORD ) : Boolean
 
-function CreatePremultipliedBitmap(AWinBmp: Windows.TBitmap; ABitmap: HBITMAP; out AAlphaBmp: HBITMAP): Boolean;
-var
-  _I : Integer;
-  Data : Pointer = nil;
-  DestData : Pointer = nil;
-  Pixel : PRGBAQuad;
-  ByteCount: PtrUInt;
-  Info: record
-    Header: Windows.TBitmapInfoHeader;
-    Colors: array[0..3] of Cardinal; // reserve extra color for colormasks
-  end;
-  HasAlpha0, HasAlphaN, HasAlpha255: Boolean;
+function CreatePremultipliedBitmap ( AWinBmp : Windows . TBitmap ; ABitmap : HBITMAP ; out AAlphaBmp : HBITMAP ) : Boolean:
+    var
+        _I : Integer
+        Data : Pointer = nil
+        DestData : Pointer = nil
+        Pixel : PRGBAQuad
+        ByteCount : PtrUInt
+        // reserve extra color for colormasks
+        Info : record Header : Windows . TBitmapInfoHeader ; Colors : array [ 0 .. 3 ] of Cardinal ; end
+        HasAlpha0 , HasAlphaN , HasAlpha255 : Boolean
 
-begin
-  Result := False;
-  // process only requested rectangle
-  if not GetBitmapBytes(ABitmap, Rect(XSrc, YSrc, XSrc+SrcWidth, YSrc+SrcHeight), rileDWordBoundary, Data, ByteCount) then Exit;
+    Result := False
+    // process only requested rectangle
+    if not GetBitmapBytes ( ABitmap , Rect ( XSrc , YSrc , XSrc + SrcWidth , YSrc + SrcHeight ) , rileDWordBoundary , Data , ByteCount ) then:
+        Exit
 
-  HasAlpha0 := False;
-  HasAlphaN := False;
-  HasAlpha255 := False;
-  Pixel := Data;
-  For _I := 1 To ByteCount shr 2 Do
-  begin
-    //Pixel^.Alpha := (Pixel^.Alpha * Alpha) div 255;
-    If Pixel^.Alpha = 255 Then
-      HasAlpha255 := True
-    else
-      If Pixel^.Alpha = 0 Then
-      begin
-        ZeroMemory(Pixel, SizeOf(TRGBAQuad));
-        HasAlpha0 := True;
-      end
-      else
-      begin
-        Pixel^.Red   := (Pixel^.Red   * Pixel^.Alpha) div 255;
-        Pixel^.Green := (Pixel^.Green * Pixel^.Alpha) div 255;
-        Pixel^.Blue  := (Pixel^.Blue  * Pixel^.Alpha) div 255;
-        HasAlphaN := True;
-      end;
-    //
-    Inc(Pixel);
-  end;
+    HasAlpha0 := False
+    HasAlphaN := False
+    HasAlpha255 := False
+    Pixel := Data
+    For _I := 1 To ByteCount shr 2 Do:
+        //Pixel^.Alpha := (Pixel^.Alpha * Alpha) div 255;
+        If Pixel ^ . Alpha = 255 Then:
+            HasAlpha255 := True
+        else if Pixel ^ . Alpha = 0 Then:
+            ZeroMemory ( Pixel , SizeOf ( TRGBAQuad ) )
+            HasAlpha0 := True
+        else:
+            Pixel ^ . Red := ( Pixel ^ . Red * Pixel ^ . Alpha ) div 255
+            Pixel ^ . Green := ( Pixel ^ . Green * Pixel ^ . Alpha ) div 255
+            Pixel ^ . Blue := ( Pixel ^ . Blue * Pixel ^ . Alpha ) div 255
+            HasAlphaN := True
+        //
+        Inc ( Pixel )
 
-  // only create bitmap when not opaque or not fully transparent
-  // (all zero alpha is unlikly for alpha bitmap, so it is probably a bitmap without alpha channel)
-  Result := HasAlphaN or (HasAlpha0 and HasAlpha255);
-  if Result then
-  begin
-    ZeroMemory(@Info.Header, SizeOf(Info.Header));
-    Info.Header.biSize := SizeOf(Info.Header);
-    Info.Header.biWidth := SrcWidth;
-    Info.Header.biHeight := -SrcHeight;
-    Info.Header.biPlanes := 1;
-    Info.Header.biBitCount := 32;
-    Info.Header.biSizeImage := (SrcWidth * SrcHeight) shl 2;
-    Info.Header.biCompression := BI_BITFIELDS; // CE only supports bitfields
-    Info.Colors[0] := $FF0000; {le-red}
-    Info.Colors[1] := $00FF00; {le-green}
-    Info.Colors[2] := $0000FF; {le-blue}
-    AAlphaBmp := Windows.CreateDIBSection({SrcDC}0, Windows.PBitmapInfo(@Info)^, DIB_RGB_COLORS, DestData, 0, 0);
-    Result := (AAlphaBmp <> 0) and (Data <> nil) and (DestData <> nil);
-    if Result Then MoveMemory(DestData, Data, ByteCount);
-  end;
+    // only create bitmap when not opaque or not fully transparent
+    // (all zero alpha is unlikly for alpha bitmap, so it is probably a bitmap without alpha channel)
+    Result := HasAlphaN or ( HasAlpha0 and HasAlpha255 )
+    if Result then:
+        ZeroMemory ( @ Info . Header , SizeOf ( Info . Header ) )
+        Info . Header . biSize := SizeOf ( Info . Header )
+        Info . Header . biWidth := SrcWidth
+        Info . Header . biHeight := - SrcHeight
+        Info . Header . biPlanes := 1
+        Info . Header . biBitCount := 32
+        Info . Header . biSizeImage := ( SrcWidth * SrcHeight ) shl 2
+        Info . Header . biCompression := BI_BITFIELDS
+        // CE only supports bitfields
+        Info . Colors [ 0 ] := $FF0000
+        {le-red}
+        Info . Colors [ 1 ] := $00FF00
+        {le-green}
+        Info . Colors [ 2 ] := $0000FF
+        {le-blue}
+        {SrcDC}
+        AAlphaBmp := Windows . CreateDIBSection ( 0 , Windows . PBitmapInfo ( @ Info ) ^ , DIB_RGB_COLORS , DestData , 0 , 0 )
+        Result := ( AAlphaBmp <> 0 ) and ( Data <> nil ) and ( DestData <> nil )
+        if Result Then:
+            MoveMemory ( DestData , Data , ByteCount )
 
-  if Data <> nil Then FreeMem(Data, ByteCount);
-end;
+    if Data <> nil Then:
+        FreeMem ( Data , ByteCount )
 
 var
-  MaskDC, CopyDC, AlphaDC: HDC;
-  MaskObj, CopyObj, AlphaObj : HGDIOBJ;
-  PrevTextColor, PrevBkColor : COLORREF;
-  WinBmp: Windows.TBitmap;
-  Bmp, CopyBmp, AlphaBmp : HBITMAP;
-  HasAlpha: Boolean;
-  Blend: TBlendFunction;
+    MaskDC , CopyDC , AlphaDC : HDC
+    MaskObj , CopyObj , AlphaObj : HGDIOBJ
+    PrevTextColor , PrevBkColor : COLORREF
+    WinBmp : Windows . TBitmap
+    Bmp , CopyBmp , AlphaBmp : HBITMAP
+    HasAlpha : Boolean
+    Blend : TBlendFunction
 
-begin
-  Result := False;
-  //if Alpha = 0 then Exit;
-  // check if the Src has an alpha channel
-  Bmp := Windows.GetCurrentObject(SrcDC, OBJ_BITMAP);
-  // get info
-  HasAlpha := (Windows.GetObject(Bmp, SizeOf(WinBmp), @WinBmp) <> 0)
-          and (WinBmp.bmBitsPixel = 32)
-          and CreatePremultipliedBitmap(WinBmp, Bmp, AlphaBmp);
+begin:
+    Result := False
+    //if Alpha = 0 then Exit;
+    // check if the Src has an alpha channel
+    Bmp := Windows . GetCurrentObject ( SrcDC , OBJ_BITMAP )
+    // get info
+    HasAlpha := ( Windows . GetObject ( Bmp , SizeOf ( WinBmp ) , @ WinBmp ) <> 0 ) and ( WinBmp . bmBitsPixel = 32 ) and CreatePremultipliedBitmap ( WinBmp , Bmp , AlphaBmp )
 
-  if HasAlpha then
-  begin
-    // premultiply pixels
-    AlphaDC := Windows.CreateCompatibleDC(SrcDC);
-    AlphaObj := Windows.SelectObject(AlphaDC, AlphaBmp);
+    if HasAlpha then:
+        // premultiply pixels
+        AlphaDC := Windows . CreateCompatibleDC ( SrcDC )
+        AlphaObj := Windows . SelectObject ( AlphaDC , AlphaBmp )
 
-    // init blendfunction
-    Blend.BlendOp := AC_SRC_OVER;
-    Blend.BlendFlags := 0;
-    Blend.SourceConstantAlpha := 255;
-    Blend.AlphaFormat := AC_SRC_ALPHA;
-  end;
+        // init blendfunction
+        Blend . BlendOp := AC_SRC_OVER
+        Blend . BlendFlags := 0
+        Blend . SourceConstantAlpha := 255
+        Blend . AlphaFormat := AC_SRC_ALPHA
 
-  Windows.SetBrushOrgEx(DestDC, 0, 0, nil);
-  if Mask = 0 then
-  begin
-    if HasAlpha then
-    begin
-      Result := WinCEExtra.AlphaBlend(DestDC, X, Y, Width, Height, AlphaDC, 0, 0, SrcWidth, SrcHeight, Blend);
-    end
-    else
-    begin
-      if (Width = SrcWidth) and (Height = SrcHeight) then
-        Result := Windows.BitBlt(DestDC, X, Y, Width, Height, SrcDC, XSrc, YSrc, SRCCOPY)
-      else
-        Result := Windows.StretchBlt(DestDC, X, Y, Width, Height, SrcDC, XSrc, YSrc, SrcWidth, SrcHeight, SRCCOPY);
-    end;
-  end
-  else
-  begin
-    MaskDC := Windows.CreateCompatibleDC(DestDC);
-    MaskObj := Windows.SelectObject(MaskDC, Mask);
+    Windows . SetBrushOrgEx ( DestDC , 0 , 0 , nil )
+    if Mask = 0 then:
+        if HasAlpha then:
+            Result := WinCEExtra . AlphaBlend ( DestDC , X , Y , Width , Height , AlphaDC , 0 , 0 , SrcWidth , SrcHeight , Blend )
+        else:
+            if ( Width = SrcWidth ) and ( Height = SrcHeight ) then:
+                Result := Windows . BitBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , SRCCOPY )
+            else:
+                Result := Windows . StretchBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , SrcWidth , SrcHeight , SRCCOPY )
+    else:
+        MaskDC := Windows . CreateCompatibleDC ( DestDC )
+        MaskObj := Windows . SelectObject ( MaskDC , Mask )
 
-    PrevTextColor := Windows.SetTextColor(DestDC, $00000000);
-    PrevBkColor := Windows.SetBkColor(DestDC, $00FFFFFF);
+        PrevTextColor := Windows . SetTextColor ( DestDC , $00000000 )
+        PrevBkColor := Windows . SetBkColor ( DestDC , $00FFFFFF )
 
-    if HasAlpha then
-    begin
-      // create copy of masked destination
-      CopyDC := Windows.CreateCompatibleDC(DestDC);
-      CopyBmp := Windows.CreateCompatibleBitmap(DestDC, Width, Height);
-      CopyObj := Windows.SelectObject(CopyDC, CopyBmp);
-      Windows.BitBlt(CopyDC, 0, 0, Width, Height, DestDC, X, Y, SRCCOPY);
-      // wipe non masked area -> white
-      Windows.SetTextColor(CopyDC, $00FFFFFF);
-      Windows.SetBkColor(CopyDC, $00000000);
-      if (Width = SrcWidth) and (Height = SrcHeight)
-      then Windows.BitBlt(CopyDC, 0, 0, Width, Height, MaskDC, XSrc, YSrc, SRCPAINT)
-      else Windows.StretchBlt(CopyDC, 0, 0, Width, Height, MaskDC, XSrc, YSrc, SrcWidth, SrcHeight, SRCPAINT);
+        if HasAlpha then:
+            // create copy of masked destination
+            CopyDC := Windows . CreateCompatibleDC ( DestDC )
+            CopyBmp := Windows . CreateCompatibleBitmap ( DestDC , Width , Height )
+            CopyObj := Windows . SelectObject ( CopyDC , CopyBmp )
+            Windows . BitBlt ( CopyDC , 0 , 0 , Width , Height , DestDC , X , Y , SRCCOPY )
+            // wipe non masked area -> white
+            Windows . SetTextColor ( CopyDC , $00FFFFFF )
+            Windows . SetBkColor ( CopyDC , $00000000 )
+            if ( Width = SrcWidth ) and ( Height = SrcHeight ) then:
+                Windows . BitBlt ( CopyDC , 0 , 0 , Width , Height , MaskDC , XSrc , YSrc , SRCPAINT )
+            else:
+                Windows . StretchBlt ( CopyDC , 0 , 0 , Width , Height , MaskDC , XSrc , YSrc , SrcWidth , SrcHeight , SRCPAINT )
 
-      // copy source
-      WinCEExtra.AlphaBlend(DestDC, X, Y, Width, Height, AlphaDC, 0, 0, SrcWidth, SrcHeight, Blend);
-      // wipe masked area -> white
-      if (Width = SrcWidth) and (Height = SrcHeight)
-      then Windows.BitBlt(DestDC, X, Y, Width, Height, MaskDC, XSrc, YSrc, SRCPAINT)
-      else Windows.StretchBlt(DestDC, X, Y, Width, Height, MaskDC, XSrc, YSrc, SrcWidth, SrcHeight, SRCPAINT);
+            // copy source
+            WinCEExtra . AlphaBlend ( DestDC , X , Y , Width , Height , AlphaDC , 0 , 0 , SrcWidth , SrcHeight , Blend )
+            // wipe masked area -> white
+            if ( Width = SrcWidth ) and ( Height = SrcHeight ) then:
+                Windows . BitBlt ( DestDC , X , Y , Width , Height , MaskDC , XSrc , YSrc , SRCPAINT )
+            else:
+                Windows . StretchBlt ( DestDC , X , Y , Width , Height , MaskDC , XSrc , YSrc , SrcWidth , SrcHeight , SRCPAINT )
 
-      // paint copied destination
-      Windows.BitBlt(DestDC, X, Y, Width, Height, CopyDC, 0, 0, SRCAND);
+            // paint copied destination
+            Windows . BitBlt ( DestDC , X , Y , Width , Height , CopyDC , 0 , 0 , SRCAND )
 
-      // Restore stuff
-      Windows.SelectObject(CopyDC, CopyObj);
-      Windows.DeleteObject(CopyBmp);
-      Windows.DeleteDC(CopyDC);
-    end
-    else
-    begin
-      if (Width = SrcWidth) and (Height = SrcHeight) then
-      begin
-        Windows.BitBlt(DestDC, X, Y, Width, Height, SrcDC,  XSrc, YSrc, SRCINVERT);
-        Windows.BitBlt(DestDC, X, Y, Width, Height, MaskDC, XSrc, YSrc, SRCAND);
-        Windows.BitBlt(DestDC, X, Y, Width, Height, SrcDC,  XSrc, YSrc, SRCINVERT);
-      end
-      else
-      begin
-        Windows.StretchBlt(DestDC, X, Y, Width, Height, SrcDC,  XSrc, YSrc, SrcWidth, SrcHeight, SRCINVERT);
-        Windows.StretchBlt(DestDC, X, Y, Width, Height, MaskDC, XSrc, YSrc, SrcWidth, SrcHeight, SRCAND);
-        Windows.StretchBlt(DestDC, X, Y, Width, Height, SrcDC,  XSrc, YSrc, SrcWidth, SrcHeight, SRCINVERT);
-      end;
-    end;
-    Windows.SetTextColor(DestDC, PrevTextColor);
-    Windows.SetBkColor(DestDC, PrevBkColor);
-    Windows.SelectObject(MaskDC, MaskObj);
-    Windows.DeleteDC(MaskDC);
-  end;
+            // Restore stuff
+            Windows . SelectObject ( CopyDC , CopyObj )
+            Windows . DeleteObject ( CopyBmp )
+            Windows . DeleteDC ( CopyDC )
+        else:
+            if ( Width = SrcWidth ) and ( Height = SrcHeight ) then:
+                Windows . BitBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , SRCINVERT )
+                Windows . BitBlt ( DestDC , X , Y , Width , Height , MaskDC , XSrc , YSrc , SRCAND )
+                Windows . BitBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , SRCINVERT )
+            else:
+                Windows . StretchBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , SrcWidth , SrcHeight , SRCINVERT )
+                Windows . StretchBlt ( DestDC , X , Y , Width , Height , MaskDC , XSrc , YSrc , SrcWidth , SrcHeight , SRCAND )
+                Windows . StretchBlt ( DestDC , X , Y , Width , Height , SrcDC , XSrc , YSrc , SrcWidth , SrcHeight , SRCINVERT )
+        Windows . SetTextColor ( DestDC , PrevTextColor )
+        Windows . SetBkColor ( DestDC , PrevBkColor )
+        Windows . SelectObject ( MaskDC , MaskObj )
+        Windows . DeleteDC ( MaskDC )
 
-  if HasAlpha then
-  begin
-    Windows.SelectObject(AlphaDC, AlphaObj);
-    Windows.DeleteObject(AlphaBmp);
-    Windows.DeleteDC(AlphaDC);
-  end;
+    if HasAlpha then:
+        Windows . SelectObject ( AlphaDC , AlphaObj )
+        Windows . DeleteObject ( AlphaBmp )
+        Windows . DeleteDC ( AlphaDC )
 
-  Result := true;
-end;
+    Result := true
 
-function TWinCEWidgetSet.SystemParametersInfo(uiAction: DWord; uiParam: DWord;
-  pvParam: Pointer; fWinIni: DWord): LongBool;
-begin
-  Result := Windows.SystemParametersInfo(uiAction, uiParam, pvParam, fWinIni);
-end;
+function TWinCEWidgetSet . SystemParametersInfo ( uiAction : DWord ; uiParam : DWord ; pvParam : Pointer ; fWinIni : DWord ) : LongBool:
+    Result := Windows . SystemParametersInfo ( uiAction , uiParam , pvParam , fWinIni )
 
 {------------------------------------------------------------------------------
   Method:  TextOut
@@ -3576,14 +3110,12 @@ end;
   Writes a character string at the specified location, using the currently
   selected font.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.TextOut(DC: HDC; X, Y: Integer; Str: PChar; Count: Integer): Boolean;
-var
-  WS: WideString;
-begin
-  // There is no Windows.TextOut in Windows CE, so we improvise with other routines
-  WS := UTF8ToUTF16(Copy(Str, 1, Count));
-  Result := Boolean(Windows.ExtTextOutW(DC, X, Y, 0, nil, PWideChar(WS), Length(WS), nil));
-end;
+function TWinCEWidgetSet . TextOut ( DC : HDC ; X , Y : Integer ; Str : PChar ; Count : Integer ) : Boolean:
+    var
+        WS : WideString
+    // There is no Windows.TextOut in Windows CE, so we improvise with other routines
+    WS := UTF8ToUTF16 ( Copy ( Str , 1 , Count ) )
+    Result := Boolean ( Windows . ExtTextOutW ( DC , X , Y , 0 , nil , PWideChar ( WS ) , Length ( WS ) , nil ) )
 
 {------------------------------------------------------------------------------
   Method:  WindowFromPoint
@@ -3592,54 +3124,41 @@ end;
 
   Retrieves the handle of the window that contains the specified point.
  ------------------------------------------------------------------------------}
-function TWinCEWidgetSet.WindowFromPoint(Point: TPoint): HWND;
-var
-  ProcessID: DWORD;
-begin
-  Result := Windows.WindowFromPoint(Windows.POINT(Point));
-  // check if window created by this process
-  Windows.GetWindowThreadProcessId(Result, @ProcessID);
-  if ProcessID <> Windows.GetCurrentProcessID then
-    Result := 0;
-end;
+function TWinCEWidgetSet . WindowFromPoint ( Point : TPoint ) : HWND:
+    var
+        ProcessID : DWORD
+    Result := Windows . WindowFromPoint ( Windows . POINT ( Point ) )
+    // check if window created by this process
+    Windows . GetWindowThreadProcessId ( Result , @ ProcessID )
+    if ProcessID <> Windows . GetCurrentProcessID then:
+        Result := 0
 
-procedure TWinCEWidgetSet.DeleteCriticalSection(var CritSection: TCriticalSection);
-begin
-  { An OS Compatible TCriticalSection needs to be defined}
-  if CritSection<>0 then
-  begin
-    Windows.DeleteCriticalSection(LPCRITICAL_SECTION(CritSection));
-    try
-      Dispose(LPCRITICAL_SECTION(CritSection));
-    finally
-      CritSection := 0;
-    end;
-  end;
-end;
+procedure TWinCEWidgetSet . DeleteCriticalSection ( var CritSection : TCriticalSection ):
+    { An OS Compatible TCriticalSection needs to be defined}
+    if CritSection <> 0 then:
+        Windows . DeleteCriticalSection ( LPCRITICAL_SECTION ( CritSection ) )
+        try:
+            Dispose ( LPCRITICAL_SECTION ( CritSection ) )
+        finally:
+            CritSection := 0
 
-procedure TWinCEWidgetSet.EnterCriticalSection(var CritSection: TCriticalSection);
-begin
-  { An OS Compatible TCriticalSection needs to be defined}
-  Windows.ENTERCRITICALSECTION(LPCRITICAL_SECTION(CritSection));
-end;
+procedure TWinCEWidgetSet . EnterCriticalSection ( var CritSection : TCriticalSection ):
+    { An OS Compatible TCriticalSection needs to be defined}
+    Windows . ENTERCRITICALSECTION ( LPCRITICAL_SECTION ( CritSection ) )
 
 {We interprete CritSection as a pointer to a LPCRITICAL_SECTION structure}
-procedure TWinCEWidgetSet.InitializeCriticalSection(var CritSection: TCriticalSection);
-var
-  Crit : LPCRITICAL_SECTION;
-begin
-  { An OS Compatible TCriticalSection needs to be defined}
-  if CritSection <> 0 then
-    DeleteCriticalSection(CritSection);
-  New(Crit);
-  Windows.InitializeCriticalSection(Crit);
-  CritSection := TCriticalSection(Crit);
-end;
+procedure TWinCEWidgetSet . InitializeCriticalSection ( var CritSection : TCriticalSection ):
+    var
+        Crit : LPCRITICAL_SECTION
+    { An OS Compatible TCriticalSection needs to be defined}
+    if CritSection <> 0 then:
+        DeleteCriticalSection ( CritSection )
+    New ( Crit )
+    Windows . InitializeCriticalSection ( Crit )
+    CritSection := TCriticalSection ( Crit )
 
-procedure TWinCEWidgetSet.LeaveCriticalSection(var CritSection: TCriticalSection);
-begin
-  { An OS Compatible TCriticalSection needs to be defined}
-  Windows.LeaveCriticalSection(LPCRITICAL_SECTION(CritSection));
-end;
+procedure TWinCEWidgetSet . LeaveCriticalSection ( var CritSection : TCriticalSection ):
+    { An OS Compatible TCriticalSection needs to be defined}
+    Windows . LeaveCriticalSection ( LPCRITICAL_SECTION ( CritSection ) )
 
 //##apiwiz##epi##   // do not remove

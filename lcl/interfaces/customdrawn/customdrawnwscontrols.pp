@@ -13,82 +13,67 @@
   for details about the license.
  *****************************************************************************
 }
-unit CustomDrawnWSControls;
+unit CustomDrawnWSControls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 {$I customdrawndefines.inc}
 
 interface
 
-uses
-  // LCL
-  SysUtils, Classes, Types,
-  //
-  Controls, LCLType, LCLProc, Forms, Graphics,
-  lazcanvas, lazregions,
-  // Widgetset
-  InterfaceBase, WSProc, WSControls, WSLCLClasses, customdrawnint,
-  customdrawnproc;
+// LCL
+//
+// Widgetset
+uses SysUtils , Classes , Types , Controls , LCLType , LCLProc , Forms , Graphics , lazcanvas , lazregions , InterfaceBase , WSProc , WSControls , WSLCLClasses , customdrawnint , customdrawnproc
 
 type
 
-  { TCDWSDragImageListResolution }
+    { TCDWSDragImageListResolution }
 
-  TCDWSDragImageListResolution = class(TWSDragImageListResolution)
-  published
-{    class function BeginDrag(const ADragImageList: TDragImageListResolution; Window: HWND; AIndex, X, Y: Integer): Boolean; override;
+    TCDWSDragImageListResolution = class ( TWSDragImageListResolution ):
+        published
+        {    class function BeginDrag(const ADragImageList: TDragImageListResolution; Window: HWND; AIndex, X, Y: Integer): Boolean; override;
     class function DragMove(const ADragImageList: TDragImageListResolution; X, Y: Integer): Boolean; override;
     class procedure EndDrag(const ADragImageList: TDragImageListResolution); override;
     class function HideDragImage(const ADragImageList: TDragImageListResolution;
       ALockedWindow: HWND; DoUnLock: Boolean): Boolean; override;
     class function ShowDragImage(const ADragImageList: TDragImageListResolution;
       ALockedWindow: HWND; X, Y: Integer; DoLock: Boolean): Boolean; override;}
-  end;
 
-  { TCDWSLazAccessibleObject }
+    { TCDWSLazAccessibleObject }
 
-  TCDWSLazAccessibleObject = class(TWSLazAccessibleObject)
-  public
-    class function CreateHandle(const AObject: TLazAccessibleObject): HWND; override;
-    class procedure DestroyHandle(const AObject: TLazAccessibleObject); override;
-    class procedure SetAccessibleDescription(const AObject: TLazAccessibleObject; const ADescription: string); override;
-    class procedure SetAccessibleValue(const AObject: TLazAccessibleObject; const AValue: string); override;
-    class procedure SetAccessibleRole(const AObject: TLazAccessibleObject; const ARole: TLazAccessibilityRole); override;
-  end;
+    TCDWSLazAccessibleObject = class ( TWSLazAccessibleObject ):
+        public
+        class function CreateHandle ( const AObject : TLazAccessibleObject ) : HWND; override;
+        class procedure DestroyHandle ( const AObject : TLazAccessibleObject ); override;
+        class procedure SetAccessibleDescription ( const AObject : TLazAccessibleObject ; const ADescription : string ); override;
+        class procedure SetAccessibleValue ( const AObject : TLazAccessibleObject ; const AValue : string ); override;
+        class procedure SetAccessibleRole ( const AObject : TLazAccessibleObject ; const ARole : TLazAccessibilityRole ); override;
 
-  { TCDWSControl }
+    { TCDWSControl }
 
-  TCDWSControl = class(TWSControl)
-  published
-  end;
+    TCDWSControl = class ( TWSControl ):
+        published
 
-  { TCDWSWinControl }
+    { TCDWSWinControl }
 
-  TCDWSWinControl = class(TWSWinControl)
-  published
-    //class procedure AddControl(const AControl: TControl); override;
+    TCDWSWinControl = class ( TWSWinControl ):
+        published
+        //class procedure AddControl(const AControl: TControl); override;
 
-    class function  GetText(const AWinControl: TWinControl; var AText: String): Boolean; override;
-
-
-    class procedure SetBounds(const AWinControl: TWinControl; const ALeft, ATop, AWidth, AHeight: Integer); override;
-    class procedure SetBorderStyle(const AWinControl: TWinControl; const ABorderStyle: TBorderStyle); override;
-    class procedure SetChildZPosition(const AWinControl, AChild: TWinControl;
-                                      const AOldPos, ANewPos: Integer;
-                                      const AChildren: TFPList); override;
-    class procedure SetColor(const AWinControl: TWinControl); override;
-    class procedure SetFont(const AWinControl: TWinControl; const AFont: TFont); override;
-    class procedure SetText(const AWinControl: TWinControl; const AText: string); override;
-
-    class procedure ConstraintsChange(const AWinControl: TWinControl); override;
-    class function  CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): HWND; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure Invalidate(const AWinControl: TWinControl); override;
-    class procedure ShowHide(const AWinControl: TWinControl); override;
-
-{    class function  CanFocus(const AWinControl: TWinControl): Boolean; override;
+        class function GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean; override;
+        class procedure SetBounds ( const AWinControl : TWinControl ; const ALeft , ATop , AWidth , AHeight : Integer ); override;
+        class procedure SetBorderStyle ( const AWinControl : TWinControl ; const ABorderStyle : TBorderStyle ); override;
+        class procedure SetChildZPosition ( const AWinControl , AChild : TWinControl ; const AOldPos , ANewPos : Integer ; const AChildren : TFPList ); override;
+        class procedure SetColor ( const AWinControl : TWinControl ); override;
+        class procedure SetFont ( const AWinControl : TWinControl ; const AFont : TFont ); override;
+        class procedure SetText ( const AWinControl : TWinControl ; const AText : string ); override;
+        class procedure ConstraintsChange ( const AWinControl : TWinControl ); override;
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure Invalidate ( const AWinControl : TWinControl ); override;
+        {    class function  CanFocus(const AWinControl: TWinControl): Boolean; override;
     class function  CreateHandle(const AWinControl: TWinControl;
           const AParams: TCreateParams): TLCLHandle; override;
     class procedure DestroyHandle(const AWinControl: TWinControl); override;
@@ -121,140 +106,91 @@ type
 
     class procedure ConstraintsChange(const AWinControl: TWinControl); override;
     class procedure PaintTo(const AWinControl: TWinControl; ADC: HDC; X, Y: Integer); override;}
-  end;
+        class procedure ShowHide ( const AWinControl : TWinControl ); override;
 
-  { TCDWSGraphicControl }
+    { TCDWSGraphicControl }
 
-  TCDWSGraphicControl = class(TWSGraphicControl)
-  published
-  end;
+    TCDWSGraphicControl = class ( TWSGraphicControl ):
+        published
 
-  { TCDWSCustomControl }
+    { TCDWSCustomControl }
 
-  TCDWSCustomControl = class(TWSCustomControl)
-  published
-//    class function CreateHandle(const AWinControl: TWinControl;
-//          const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    TCDWSCustomControl = class ( TWSCustomControl ):
+        published
+        //    class function CreateHandle(const AWinControl: TWinControl;
+        //          const AParams: TCreateParams): TLCLHandle; override;
 
-  { TCDWSImageList }
+    { TCDWSImageList }
 
-  TCDWSImageList = class(TWSImageList)
-  published
-  end;
+    TCDWSImageList = class ( TWSImageList ):
+        published
 
 implementation
 
-uses
-  {$ifdef CD_Cocoa}
-  customdrawn_cocoaproc,
-  {$endif}
-  customdrawnwsforms;
+uses {$ifdef CD_Cocoa} customdrawn_cocoaproc , {$endif} customdrawnwsforms
 
 { TCDWSLazAccessibleObject }
 
 {$ifdef CD_Cocoa}
-class function TCDWSLazAccessibleObject.CreateHandle(
-  const AObject: TLazAccessibleObject): HWND;
-begin
-  Result := 0;
-  if AObject = nil then Exit;
+class function TCDWSLazAccessibleObject . CreateHandle ( const AObject : TLazAccessibleObject ) : HWND:
+    Result := 0
+    if AObject = nil then:
+        Exit
 
-  // If this is a top-level window, then use the window Handle
-  if AObject.OwnerControl is TCustomForm then
-  begin
-    Result := HWND(TCocoaWindow(TCustomForm(AObject.OwnerControl).Handle).CocoaForm);
-    Exit;
-  end;
+    // If this is a top-level window, then use the window Handle
+    if AObject . OwnerControl is TCustomForm then:
+        Result := HWND ( TCocoaWindow ( TCustomForm ( AObject . OwnerControl ) . Handle ) . CocoaForm )
+        Exit
 
-  // Otherwise create a new handle
-  Result := HWND(TCocoaAccessibleObject.alloc.init);
-  TCocoaAccessibleObject(Result).LCLAcc := AObject;
-  TCocoaAccessibleObject(Result).LCLControl := AObject.OwnerControl;
-  TCocoaAccessibleObject(Result).LCLInjectedControl := nil;
-end;
+    // Otherwise create a new handle
+    Result := HWND ( TCocoaAccessibleObject . alloc . init )
+    TCocoaAccessibleObject ( Result ) . LCLAcc := AObject
+    TCocoaAccessibleObject ( Result ) . LCLControl := AObject . OwnerControl
+    TCocoaAccessibleObject ( Result ) . LCLInjectedControl := nil
 
-class procedure TCDWSLazAccessibleObject.DestroyHandle(
-  const AObject: TLazAccessibleObject);
-var
-  lAccessibleHandle: TCocoaAccessibleObject;
-begin
-  if AObject.OwnerControl is TCustomForm then
-    Exit;
+class procedure TCDWSLazAccessibleObject . DestroyHandle ( const AObject : TLazAccessibleObject ):
+    var
+        lAccessibleHandle : TCocoaAccessibleObject
+    if AObject . OwnerControl is TCustomForm then:
+        Exit
 
-  lAccessibleHandle := TCocoaAccessibleObject(AObject.Handle);
-  lAccessibleHandle.release;
-end;
+    lAccessibleHandle := TCocoaAccessibleObject ( AObject . Handle )
+    lAccessibleHandle . release
 
-class procedure TCDWSLazAccessibleObject.SetAccessibleDescription(
-  const AObject: TLazAccessibleObject; const ADescription: string);
-begin
+class procedure TCDWSLazAccessibleObject . SetAccessibleDescription ( const AObject : TLazAccessibleObject ; const ADescription : string ):
 
-end;
+class procedure TCDWSLazAccessibleObject . SetAccessibleValue ( const AObject : TLazAccessibleObject ; const AValue : string ):
 
-class procedure TCDWSLazAccessibleObject.SetAccessibleValue(
-  const AObject: TLazAccessibleObject; const AValue: string);
-begin
+class procedure TCDWSLazAccessibleObject . SetAccessibleRole ( const AObject : TLazAccessibleObject ; const ARole : TLazAccessibilityRole ):
 
-end;
-
-class procedure TCDWSLazAccessibleObject.SetAccessibleRole(
-  const AObject: TLazAccessibleObject; const ARole: TLazAccessibilityRole);
-begin
-
-end;
 {$else}
-class function TCDWSLazAccessibleObject.CreateHandle(
-  const AObject: TLazAccessibleObject): HWND;
-begin
-  Result := 0;
-end;
+class function TCDWSLazAccessibleObject . CreateHandle ( const AObject : TLazAccessibleObject ) : HWND:
+    Result := 0
 
-class procedure TCDWSLazAccessibleObject.DestroyHandle(
-  const AObject: TLazAccessibleObject);
-begin
-end;
+class procedure TCDWSLazAccessibleObject . DestroyHandle ( const AObject : TLazAccessibleObject ):
 
-class procedure TCDWSLazAccessibleObject.SetAccessibleDescription(
-  const AObject: TLazAccessibleObject; const ADescription: string);
-begin
+class procedure TCDWSLazAccessibleObject . SetAccessibleDescription ( const AObject : TLazAccessibleObject ; const ADescription : string ):
 
-end;
+class procedure TCDWSLazAccessibleObject . SetAccessibleValue ( const AObject : TLazAccessibleObject ; const AValue : string ):
 
-class procedure TCDWSLazAccessibleObject.SetAccessibleValue(
-  const AObject: TLazAccessibleObject; const AValue: string);
-begin
+class procedure TCDWSLazAccessibleObject . SetAccessibleRole ( const AObject : TLazAccessibleObject ; const ARole : TLazAccessibilityRole ):
 
-end;
-
-class procedure TCDWSLazAccessibleObject.SetAccessibleRole(
-  const AObject: TLazAccessibleObject; const ARole: TLazAccessibilityRole);
-begin
-
-end;
 {$endif}
 
-class function  TCDWSWinControl.GetText(const AWinControl: TWinControl; var AText: String): Boolean;
-begin
-  AText := '';
-  Result := false;
-end;
+class function TCDWSWinControl . GetText ( const AWinControl : TWinControl ; var AText : String ) : Boolean:
+    AText := ''
+    Result := false
 
-class procedure TCDWSWinControl.SetBorderStyle(const AWinControl: TWinControl; const ABorderStyle: TBorderStyle);
-begin
-  RecreateWnd(AWinControl);
-end;
+class procedure TCDWSWinControl . SetBorderStyle ( const AWinControl : TWinControl ; const ABorderStyle : TBorderStyle ):
+    RecreateWnd ( AWinControl )
 
-class procedure TCDWSWinControl.SetChildZPosition(
-  const AWinControl, AChild: TWinControl; const AOldPos, ANewPos: Integer;
-  const AChildren: TFPList);
-begin
-  if not WSCheckHandleAllocated(AWincontrol, 'SetChildZPosition')
-  then Exit;
-  if not WSCheckHandleAllocated(AChild, 'SetChildZPosition (child)')
-  then Exit;
+class procedure TCDWSWinControl . SetChildZPosition ( const AWinControl , AChild : TWinControl ; const AOldPos , ANewPos : Integer ; const AChildren : TFPList ):
+    if not WSCheckHandleAllocated ( AWincontrol , 'SetChildZPosition' ) then:
+        Exit
+    if not WSCheckHandleAllocated ( AChild , 'SetChildZPosition (child)' ) then:
+        Exit
 
-{  if ANewPos = 0 // bottom
+    {  if ANewPos = 0 // bottom
   then AfterWnd := HWND_BOTTOM
   else if ANewPos >= AChildren.Count - 1
   then AfterWnd := HWND_TOP
@@ -283,7 +219,6 @@ begin
   Windows.SetWindowPos(AChild.Handle, AfterWnd, 0, 0, 0, 0,
     SWP_NOACTIVATE or SWP_NOMOVE or SWP_NOOWNERZORDER or
     SWP_NOSIZE or SWP_NOSENDCHANGING);}
-end;
 
 {------------------------------------------------------------------------------
   Method:  SetBounds
@@ -294,82 +229,61 @@ end;
 
   Resize a window
  ------------------------------------------------------------------------------}
-class procedure TCDWSWinControl.SetBounds(const AWinControl: TWinControl;
-  const ALeft, ATop, AWidth, AHeight: Integer);
-var
-  lCDWinControl: TCDWinControl;
-  lFormPos: TPoint;
-begin
-  //WriteLn(Format('[TCDWSWinControl.SetBounds Control=%s:%s x=%d y=%d w=%d h=%d',
-  //  [AWinControl.Name, AWinControl.ClassName, ALeft, ATop, AWidth, AHeight]));
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  { Region must be in form-relative coords because that is the space
+class procedure TCDWSWinControl . SetBounds ( const AWinControl : TWinControl ; const ALeft , ATop , AWidth , AHeight : Integer ):
+    var
+        lCDWinControl : TCDWinControl
+        lFormPos : TPoint
+    //WriteLn(Format('[TCDWSWinControl.SetBounds Control=%s:%s x=%d y=%d w=%d h=%d',
+    //  [AWinControl.Name, AWinControl.ClassName, ALeft, ATop, AWidth, AHeight]));
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    { Region must be in form-relative coords because that is the space
     FindControlWhichReceivedEvent / Region.IsPointInRegion use, and the
     space CreateHandle initialised the region in (via
     FindControlPositionRelativeToTheForm). ALeft/ATop here are
     parent-relative; using them directly puts the region in the wrong
     space and breaks hit-testing for any control whose parent is not
     the form. }
-  lFormPos := FindControlPositionRelativeToTheForm(AWinControl);
-  lCDWinControl.Region.SetAsSimpleRectRegion(Bounds(lFormPos.X, lFormPos.Y, AWidth, AHeight));
-  Invalidate(AWinControl);
-end;
+    lFormPos := FindControlPositionRelativeToTheForm ( AWinControl )
+    lCDWinControl . Region . SetAsSimpleRectRegion ( Bounds ( lFormPos . X , lFormPos . Y , AWidth , AHeight ) )
+    Invalidate ( AWinControl )
 
-class procedure TCDWSWinControl.SetColor(const AWinControl: TWinControl);
-begin
-end;
+class procedure TCDWSWinControl . SetColor ( const AWinControl : TWinControl ):
 
-class procedure TCDWSWinControl.SetFont(const AWinControl: TWinControl; const AFont: TFont);
-begin
-end;
+class procedure TCDWSWinControl . SetFont ( const AWinControl : TWinControl ; const AFont : TFont ):
 
-class procedure TCDWSWinControl.SetText(const AWinControl: TWinControl; const AText: string);
-begin
-end;
+class procedure TCDWSWinControl . SetText ( const AWinControl : TWinControl ; const AText : string ):
 
-class procedure TCDWSWinControl.ConstraintsChange(const AWinControl: TWinControl);
-begin
-end;
+class procedure TCDWSWinControl . ConstraintsChange ( const AWinControl : TWinControl ):
 
-class function TCDWSWinControl.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): HWND;
-var
-  lCDWinControl, lCDParent: TCDWinControl;
-  lControlPosInForm: TPoint;
-begin
-  lCDWinControl := TCDWinControl.Create;
-  lCDWinControl.WinControl := AWinControl;
-  lCDWinControl.Region := TLazRegionWithChilds.Create;
-  lCDWinControl.Region.UserData := AWinControl;
-  lControlPosInForm := FindControlPositionRelativeToTheForm(AWinControl);
-  lCDWinControl.Region.SetAsSimpleRectRegion(Bounds(lControlPosInForm.X, lControlPosInForm.Y, AParams.Width, AParams.Height));
+class function TCDWSWinControl . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND:
+    var
+        lCDWinControl , lCDParent : TCDWinControl
+        lControlPosInForm : TPoint
+    lCDWinControl := TCDWinControl . Create
+    lCDWinControl . WinControl := AWinControl
+    lCDWinControl . Region := TLazRegionWithChilds . Create
+    lCDWinControl . Region . UserData := AWinControl
+    lControlPosInForm := FindControlPositionRelativeToTheForm ( AWinControl )
+    lCDWinControl . Region . SetAsSimpleRectRegion ( Bounds ( lControlPosInForm . X , lControlPosInForm . Y , AParams . Width , AParams . Height ) )
 
-  Result := HWND(lCDWinControl);
+    Result := HWND ( lCDWinControl )
 
-  // Adding on a form
-  if AWinControl.Parent is TCustomForm then
-  begin
-    AddCDWinControlToForm(TCustomForm(AWinControl.Parent), lCDWinControl);
-  end
-  // Adding on another control
-  else if AWinControl.Parent is TWinControl then
-  begin
-    lCDParent := TCDWinControl(AWinControl.Parent.Handle);
-    if lCDParent.Children = nil then lCDParent.Children := TFPList.Create;
-    lCDParent.Children.Add(lCDWinControl);
-    lCDParent.Region.Childs.Add(lCDWinControl.Region);
-  end;
-end;
+    // Adding on a form
+    if AWinControl . Parent is TCustomForm then:
+        AddCDWinControlToForm ( TCustomForm ( AWinControl . Parent ) , lCDWinControl )
+    // Adding on another control
+    else if AWinControl . Parent is TWinControl then:
+        lCDParent := TCDWinControl ( AWinControl . Parent . Handle )
+        if lCDParent . Children = nil then:
+            lCDParent . Children := TFPList . Create
+        lCDParent . Children . Add ( lCDWinControl )
+        lCDParent . Region . Childs . Add ( lCDWinControl . Region )
 
-class procedure TCDWSWinControl.DestroyHandle(const AWinControl: TWinControl);
-begin
-end;
+class procedure TCDWSWinControl . DestroyHandle ( const AWinControl : TWinControl ):
 
-class procedure TCDWSWinControl.Invalidate(const AWinControl: TWinControl);
-begin
-  // lpRect = nil updates entire client area of window
-  CDWidgetset.InvalidateRect(AWinControl.Handle, nil, true);
-end;
+class procedure TCDWSWinControl . Invalidate ( const AWinControl : TWinControl ):
+    // lpRect = nil updates entire client area of window
+    CDWidgetset . InvalidateRect ( AWinControl . Handle , nil , true )
 
 { Maintain region-tree consistency on visibility change. The region
   tree under TCDWinControl is purely geometric (TLazRegionWithChilds in
@@ -389,35 +303,35 @@ end;
   the form's owned-components list. CreateHandle already
   excludes this case by routing form-parented controls through
   AddCDWinControlToForm rather than parent.Region.Childs.Add. }
-class procedure TCDWSWinControl.ShowHide(const AWinControl: TWinControl);
-var
-  lCDWinControl, lCDParent: TCDWinControl;
-  idx: Integer;
-begin
-  if csDestroyingHandle in AWinControl.ControlState then Exit;
-  if csDestroying in AWinControl.ComponentState then Exit;
-  if not AWinControl.HandleAllocated then Exit;
-  if not (AWinControl.Parent is TWinControl) then Exit;
-  if AWinControl.Parent is TCustomForm then Exit;
-  if csDestroying in AWinControl.Parent.ComponentState then Exit;
-  if not AWinControl.Parent.HandleAllocated then Exit;
-  lCDWinControl := TCDWinControl(AWinControl.Handle);
-  lCDParent := TCDWinControl(AWinControl.Parent.Handle);
-  if (lCDWinControl = nil) or (lCDParent = nil)
-    or (lCDWinControl.Region = nil) or (lCDParent.Region = nil)
-    or (lCDParent.Region.Childs = nil) then Exit;
+class procedure TCDWSWinControl . ShowHide ( const AWinControl : TWinControl ):
+    var
+        lCDWinControl , lCDParent : TCDWinControl
+        idx : Integer
+    if csDestroyingHandle in AWinControl . ControlState then:
+        Exit
+    if csDestroying in AWinControl . ComponentState then:
+        Exit
+    if not AWinControl . HandleAllocated then:
+        Exit
+    if not ( AWinControl . Parent is TWinControl ) then:
+        Exit
+    if AWinControl . Parent is TCustomForm then:
+        Exit
+    if csDestroying in AWinControl . Parent . ComponentState then:
+        Exit
+    if not AWinControl . Parent . HandleAllocated then:
+        Exit
+    lCDWinControl := TCDWinControl ( AWinControl . Handle )
+    lCDParent := TCDWinControl ( AWinControl . Parent . Handle )
+    if ( lCDWinControl = nil ) or ( lCDParent = nil ) or ( lCDWinControl . Region = nil ) or ( lCDParent . Region = nil ) or ( lCDParent . Region . Childs = nil ) then:
+        Exit
 
-  idx := lCDParent.Region.Childs.IndexOf(lCDWinControl.Region);
-  if AWinControl.Visible then
-  begin
-    if idx < 0 then
-      lCDParent.Region.Childs.Add(lCDWinControl.Region);
-  end
-  else
-  begin
-    if idx >= 0 then
-      lCDParent.Region.Childs.Delete(idx);
-  end;
-end;
+    idx := lCDParent . Region . Childs . IndexOf ( lCDWinControl . Region )
+    if AWinControl . Visible then:
+        if idx < 0 then:
+            lCDParent . Region . Childs . Add ( lCDWinControl . Region )
+    else:
+        if idx >= 0 then:
+            lCDParent . Region . Childs . Delete ( idx )
 
 end.

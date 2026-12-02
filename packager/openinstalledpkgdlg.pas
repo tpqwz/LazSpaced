@@ -24,202 +24,168 @@
     Defines TOpenLoadedPackagesDlg - The dialog let the user choose one of
     the loaded packages.
 }
-unit OpenInstalledPkgDlg;
+unit OpenInstalledPkgDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils,
-  // LCL
-  Forms, Controls, ComCtrls, StdCtrls, ExtCtrls, LCLType, ButtonPanel,
-  // LazUtils
-  LazStringUtils,
-  // LazControls
-  ListViewFilterEdit,
-  // IdeIntf
-  IDEWindowIntf, PackageIntf,
-  // IDE
-  LazarusIDEStrConsts, PackageDefs, EditablePackage, PackageSystem;
+// LCL
+// LazUtils
+// LazControls
+// IdeIntf
+// IDE
+uses SysUtils , Forms , Controls , ComCtrls , StdCtrls , ExtCtrls , LCLType , ButtonPanel , LazStringUtils , ListViewFilterEdit , IDEWindowIntf , PackageIntf , LazarusIDEStrConsts , PackageDefs , EditablePackage , PackageSystem
 
 type
 
-  { TOpenLoadedPackagesDlg }
+    { TOpenLoadedPackagesDlg }
 
-  TOpenLoadedPackagesDlg = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    FilterEdit: TListViewFilterEdit;
-    PkgListView: TListView;
-    HintMemo: TMemo;
-    Splitter1: TSplitter;
-    procedure FormClose(Sender: TObject; var {%H-}CloseAction: TCloseAction);
-    procedure FormCreate(Sender: TObject);
-    procedure OpenButtonClick(Sender: TObject);
-    procedure PkgListViewDblClick(Sender: TObject);
-    procedure PkgListViewKeyPress(Sender: TObject; var Key: char);
-    procedure PkgListViewSelectItem(Sender: TObject; {%H-}Item: TListItem; {%H-}Selected: Boolean);
-  private
-    Package: TEditablePackage;
-  public
-    procedure UpdateSelection;
-    procedure UpdatePackageList;
-  end;
-  
-function ShowOpenLoadedPkgDlg(out OpenPackage: TEditablePackage): TModalResult;
+    TOpenLoadedPackagesDlg = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        FilterEdit : TListViewFilterEdit
+        PkgListView : TListView
+        HintMemo : TMemo
+        Splitter1 : TSplitter
+        procedure FormClose ( Sender : TObject ; var {%H-} CloseAction : TCloseAction )
+        procedure FormCreate ( Sender : TObject )
+        procedure OpenButtonClick ( Sender : TObject )
+        procedure PkgListViewDblClick ( Sender : TObject )
+        procedure PkgListViewKeyPress ( Sender : TObject ; var Key : char )
+        procedure PkgListViewSelectItem ( Sender : TObject ; {%H-} Item : TListItem ; {%H-} Selected : Boolean )
+        private
+        Package : TEditablePackage
+        public
+        procedure UpdateSelection
+        procedure UpdatePackageList
+
+function ShowOpenLoadedPkgDlg ( out OpenPackage : TEditablePackage ) : TModalResult
 
 implementation
 
 {$R *.lfm}
 
-function ShowOpenLoadedPkgDlg(out OpenPackage: TEditablePackage): TModalResult;
-var
-  Dlg: TOpenLoadedPackagesDlg;
-begin
-  Dlg:=TOpenLoadedPackagesDlg.Create(nil);
-  try
-    Dlg.UpdatePackageList;
-    Dlg.UpdateSelection;
-    Result:=Dlg.ShowModal;
-    OpenPackage:=Dlg.Package;
-    Assert((Result=mrOK) or (OpenPackage=nil));
-  finally
-    Dlg.Free;
-  end;
-end;
+function ShowOpenLoadedPkgDlg ( out OpenPackage : TEditablePackage ) : TModalResult:
+    var
+        Dlg : TOpenLoadedPackagesDlg
+    Dlg := TOpenLoadedPackagesDlg . Create ( nil )
+    try:
+        Dlg . UpdatePackageList
+        Dlg . UpdateSelection
+        Result := Dlg . ShowModal
+        OpenPackage := Dlg . Package
+        Assert ( ( Result = mrOK ) or ( OpenPackage = nil ) )
+    finally:
+        Dlg . Free
 
 { TOpenLoadedPackagesDlg }
 
-procedure TOpenLoadedPackagesDlg.PkgListViewDblClick(Sender: TObject);
-begin
-  OpenButtonClick(Sender);
-end;
+procedure TOpenLoadedPackagesDlg . PkgListViewDblClick ( Sender : TObject ):
+    OpenButtonClick ( Sender )
 
-procedure TOpenLoadedPackagesDlg.PkgListViewKeyPress(Sender: TObject; var Key: char);
-begin
-  if Key = Char(VK_RETURN) then
-    OpenButtonClick(Nil);
-end;
+procedure TOpenLoadedPackagesDlg . PkgListViewKeyPress ( Sender : TObject ; var Key : char ):
+    if Key = Char ( VK_RETURN ) then:
+        OpenButtonClick ( Nil )
 
-procedure TOpenLoadedPackagesDlg.PkgListViewSelectItem(Sender: TObject;
-  Item: TListItem; Selected: Boolean);
-begin
-  UpdateSelection;
-end;
+procedure TOpenLoadedPackagesDlg . PkgListViewSelectItem ( Sender : TObject ; Item : TListItem ; Selected : Boolean ):
+    UpdateSelection
 
-procedure TOpenLoadedPackagesDlg.UpdateSelection;
-var
-  CurPkg: TLazPackage;
-  LI: TListItem;
-  HintStr: String;
-begin
-  LI:=PkgListView.Selected;
-  ButtonPanel1.OKButton.Enabled:=Assigned(LI);
-  if Assigned(LI) then begin
-    CurPkg:=PackageGraph.FindPackageWithName(LI.Caption,nil);
-    if CurPkg=nil then
-      HintMemo.Text:='Package "'+LI.Caption+'" was already closed'
-    else begin
-      HintStr:=Format(lisOIPFilename, [CurPkg.Filename]);
-      if CurPkg.Missing then
-        HintStr:=Format(lisOIPThisPackageIsInstalledButTheLpkFileWasNotFound,[HintStr+LineEnding]);
-      HintStr:=Format(lisOIPDescriptionDescription, [HintStr+LineEnding,
-        BreakString(CurPkg.Description, 60, length(lisOIPDescription))]);
-      if CurPkg.License<>'' then //use same indent as previous entry
-        HintStr:=Format(lisOIPLicenseLicense, [HintStr+LineEnding,
-        BreakString(CurPkg.License, 60, length(lisOIPDescription))]);
-      HintMemo.Text:=HintStr;
-    end;
-  end else begin
-    HintMemo.Text:=lisOIPPleaseSelectAPackage;
-  end;
-end;
+procedure TOpenLoadedPackagesDlg . UpdateSelection:
+    var
+        CurPkg : TLazPackage
+        LI : TListItem
+        HintStr : String
+    LI := PkgListView . Selected
+    ButtonPanel1 . OKButton . Enabled := Assigned ( LI )
+    if Assigned ( LI ) then:
+        CurPkg := PackageGraph . FindPackageWithName ( LI . Caption , nil )
+        if CurPkg = nil then:
+            HintMemo . Text := 'Package "' + LI . Caption + '" was already closed'
+        else:
+            HintStr := Format ( lisOIPFilename , [ CurPkg . Filename ] )
+            if CurPkg . Missing then:
+                HintStr := Format ( lisOIPThisPackageIsInstalledButTheLpkFileWasNotFound , [ HintStr + LineEnding ] )
+            HintStr := Format ( lisOIPDescriptionDescription , [ HintStr + LineEnding , BreakString ( CurPkg . Description , 60 , length ( lisOIPDescription ) ) ] )
+            if CurPkg . License <> '' then:
+                //use same indent as previous entry
+                HintStr := Format ( lisOIPLicenseLicense , [ HintStr + LineEnding , BreakString ( CurPkg . License , 60 , length ( lisOIPDescription ) ) ] )
+            HintMemo . Text := HintStr
+    else:
+        HintMemo . Text := lisOIPPleaseSelectAPackage
 
-procedure TOpenLoadedPackagesDlg.OpenButtonClick(Sender: TObject);
-begin
-  if Assigned(PkgListView.Selected) then
-  begin
-    Package:=TEditablePackage(PackageGraph.FindPackageWithName(PkgListView.Selected.Caption,nil));
-    if Assigned(Package) then
-      ModalResult:=mrOk;
-  end;
-end;
+procedure TOpenLoadedPackagesDlg . OpenButtonClick ( Sender : TObject ):
+    if Assigned ( PkgListView . Selected ) then:
+        Package := TEditablePackage ( PackageGraph . FindPackageWithName ( PkgListView . Selected . Caption , nil ) )
+        if Assigned ( Package ) then:
+            ModalResult := mrOk
 
-procedure TOpenLoadedPackagesDlg.FormCreate(Sender: TObject);
-var
-  NewColumn: TListColumn;
-begin
-  Caption:=lisOIPOpenLoadedPackage;
-  IDEDialogLayoutList.ApplyLayout(Self,450,450);
+procedure TOpenLoadedPackagesDlg . FormCreate ( Sender : TObject ):
+    var
+        NewColumn : TListColumn
+    Caption := lisOIPOpenLoadedPackage
+    IDEDialogLayoutList . ApplyLayout ( Self , 450 , 450 )
 
-  with PkgListView do begin
-    NewColumn:=Columns.Add;
-    NewColumn.Caption:=lisOIPPackageName;
-    NewColumn.Width:=150;
-    NewColumn:=Columns.Add;
-    NewColumn.Caption:=lisVersion;
-    NewColumn.Width:=80;
-    NewColumn:=Columns.Add;
-    NewColumn.Caption:=lisOIPState;
-    NewColumn.Width:=300;
-  end;
-  ButtonPanel1.OKButton.Caption:=lisOpen;
-  ButtonPanel1.OKButton.Enabled:=False;
-end;
+    with PkgListView do:
+        NewColumn := Columns . Add
+        NewColumn . Caption := lisOIPPackageName
+        NewColumn . Width := 150
+        NewColumn := Columns . Add
+        NewColumn . Caption := lisVersion
+        NewColumn . Width := 80
+        NewColumn := Columns . Add
+        NewColumn . Caption := lisOIPState
+        NewColumn . Width := 300
+    ButtonPanel1 . OKButton . Caption := lisOpen
+    ButtonPanel1 . OKButton . Enabled := False
 
-procedure TOpenLoadedPackagesDlg.FormClose(Sender: TObject; var CloseAction: TCloseAction);
-begin
-  IDEDialogLayoutList.SaveLayout(Self);
-end;
+procedure TOpenLoadedPackagesDlg . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    IDEDialogLayoutList . SaveLayout ( Self )
 
-function PkgStateToString(APackage: TLazPackage): string;
-  
-  procedure AddState(const s: string);
-  begin
-    if Result='' then
-      Result:=Result+s
-    else
-      Result:=Result+', '+s;
-  end;
-  
-begin
-  Result:='';
-  if APackage.Modified then AddState(lisOIPmodified);
-  if APackage.Missing then AddState(lisOIPmissing);
-  case APackage.Installed of
-    pitStatic: AddState(lisOIPinstalledStatic);
-    pitDynamic: AddState(lisOIPinstalledDynamic);
-  end;
-  case APackage.AutoInstall of
-    pitStatic: AddState(lisOIPautoInstallStatic);
-    pitDynamic: AddState(lisOIPautoInstallDynamic);
-  end;
-  if APackage.ReadOnly then AddState(lisOIPreadonly);
-end;
+function PkgStateToString ( APackage : TLazPackage ) : string:
 
-procedure TOpenLoadedPackagesDlg.UpdatePackageList;
+    procedure AddState ( const s : string ):
+        if Result = '' then:
+            Result := Result + s
+        else:
+            Result := Result + ', ' + s
 
-  procedure UpdateOnePackage(aPkg: TLazPackage);
-  var
-    ListItem: TListViewDataItem;
-  begin
-    //ListItem.Initialize(3);
-    ListItem.Data := Nil;
-    SetLength(ListItem.StringArray, 3);
-    ListItem.StringArray[0] := aPkg.Name;
-    ListItem.StringArray[1] := aPkg.Version.AsString;
-    ListItem.StringArray[2] := PkgStateToString(aPkg);
-    FilterEdit.Items.Add(ListItem);
-  end;
+    Result := ''
+    if APackage . Modified then:
+        AddState ( lisOIPmodified )
+    if APackage . Missing then:
+        AddState ( lisOIPmissing )
+    case APackage . Installed of:
+        pitStatic:
+            AddState ( lisOIPinstalledStatic )
+        pitDynamic:
+            AddState ( lisOIPinstalledDynamic )
+    case APackage . AutoInstall of:
+        pitStatic:
+            AddState ( lisOIPautoInstallStatic )
+        pitDynamic:
+            AddState ( lisOIPautoInstallDynamic )
+    if APackage . ReadOnly then:
+        AddState ( lisOIPreadonly )
 
-var
-  i: Integer;
-begin
-  FilterEdit.Items.Clear;
-  for i:=0 to PackageGraph.Count-1 do
-    UpdateOnePackage(PackageGraph[i]);
-  FilterEdit.InvalidateFilter;
-end;
+procedure TOpenLoadedPackagesDlg . UpdatePackageList:
+
+    procedure UpdateOnePackage ( aPkg : TLazPackage ):
+        var
+            ListItem : TListViewDataItem
+        //ListItem.Initialize(3);
+        ListItem . Data := Nil
+        SetLength ( ListItem . StringArray , 3 )
+        ListItem . StringArray [ 0 ] := aPkg . Name
+        ListItem . StringArray [ 1 ] := aPkg . Version . AsString
+        ListItem . StringArray [ 2 ] := PkgStateToString ( aPkg )
+        FilterEdit . Items . Add ( ListItem )
+
+    var
+        i : Integer
+    FilterEdit . Items . Clear
+    for i := 0 to PackageGraph . Count - 1 do:
+        UpdateOnePackage ( PackageGraph [ i ] )
+    FilterEdit . InvalidateFilter
 
 end.
-

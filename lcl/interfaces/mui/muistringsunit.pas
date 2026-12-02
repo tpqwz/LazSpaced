@@ -1,19 +1,19 @@
-unit muistringsunit;
+unit muistringsunit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
+uses Classes , SysUtils
 type
-  TStringPtrs= array of PChar;
-  PStringPtrs= ^TStringPtrs;
-  { TMUIStrings }
+    TStringPtrs = array of PChar
+    PStringPtrs = ^ TStringPtrs
+    { TMUIStrings }
 
-  TMUIStrings = TStringList;
+    TMUIStrings = TStringList
 
-  {
+    {
   TMUIStrings = class(TStringList)
   private
     FStrings: TStringPtrs;
@@ -31,7 +31,6 @@ type
     property OnChanged: TNotifyEvent read FOnChanged write FOnChanged;
   end;
    }
-
 
 implementation
 
@@ -159,4 +158,3 @@ begin
 end; *)
 
 end.
-

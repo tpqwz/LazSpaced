@@ -24,149 +24,109 @@
 // 24.04.2006-Milano: Unit port establishment
 //
 { agg_svg_exception.pas }
-unit
- agg_svg_exception ;
+unit agg_svg_exception
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- SysUtils ,
- agg_basics ;
+uses SysUtils , agg_basics
 
 { TYPES DEFINITION }
 type
- svg_exception_ptr = ^svg_exception;
- svg_exception = class(Exception )
-   m_msg : pointer;
+    svg_exception_ptr = ^ svg_exception
+    svg_exception = class ( Exception ):
+        m_msg : pointer
 
-   constructor Construct; overload;
-   constructor Construct(fmt : PChar ); overload;
-   constructor Construct(exc : svg_exception_ptr ); overload;
+        constructor Construct; overload;
+        constructor Construct ( fmt : PChar ); overload;
+        constructor Construct ( exc : svg_exception_ptr ); overload;
+        procedure Free
+        function _msg : char_ptr
 
-   procedure Free;
-   function  _msg : char_ptr;
+    { GLOBAL PROCEDURES }
+function get_double ( ptr : agg_basics . char_ptr ) : double
 
-  end;
-
-{ GLOBAL PROCEDURES }
- function  get_double(ptr : agg_basics.char_ptr ) : double;
- 
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor svg_exception.Construct;
-begin
- m_msg:=NIL;
-
-end;
+constructor svg_exception . Construct:
+    m_msg := NIL
 
 { CONSTRUCT }
-constructor svg_exception.Construct(fmt : PChar );
-var
- max : int;
+constructor svg_exception . Construct ( fmt : PChar ):
+    var
+        max : int
 
-begin
- m_msg:=NIL;
+    m_msg := NIL
 
- if agg_getmem(m_msg ,4096 ) then
-  begin
-   max:=StrLen(fmt );
+    if agg_getmem ( m_msg , 4096 ) then:
+        max := StrLen ( fmt )
 
-   if max > 4095 then
-    max:=4095;
+        if max > 4095 then:
+            max := 4095
 
-   move(fmt[0 ] ,m_msg^ ,max );
+        move ( fmt [ 0 ] , m_msg ^ , max )
 
-   int8_ptr(ptrcomp(m_msg ) + max )^:=0;
-
-  end;
-
-end;
+        int8_ptr ( ptrcomp ( m_msg ) + max ) ^ := 0
 
 { CONSTRUCT }
-constructor svg_exception.Construct(exc : svg_exception_ptr );
-var
- max : int;
+constructor svg_exception . Construct ( exc : svg_exception_ptr ):
+    var
+        max : int
 
-begin
- m_msg:=NIL;
+    m_msg := NIL
 
- if (exc <> NIL ) and
-    (exc.m_msg <> NIL ) then
-  if agg_getmem(m_msg ,4096 ) then
-   begin
-    max:=StrLen(exc.m_msg );
+    if ( exc <> NIL ) and ( exc . m_msg <> NIL ) then:
+        if agg_getmem ( m_msg , 4096 ) then:
+            max := StrLen ( exc . m_msg )
 
-    if max > 4095 then
-     max:=4095;
+            if max > 4095 then:
+                max := 4095
 
-    move(exc.m_msg^ ,m_msg^ ,max );
+            move ( exc . m_msg ^ , m_msg ^ , max )
 
-    int8_ptr(ptrcomp(m_msg ) + max )^:=0;
-
-   end;
-
-end;
+            int8_ptr ( ptrcomp ( m_msg ) + max ) ^ := 0
 
 { FREE }
-procedure svg_exception.Free;
-begin
- if m_msg <> NIL then
-  agg_freemem(m_msg ,4096 );
-
-end;
+procedure svg_exception . Free:
+    if m_msg <> NIL then:
+        agg_freemem ( m_msg , 4096 )
 
 { _MSG }
-function svg_exception._msg;
-begin
- result:=char_ptr(m_msg );
-
-end;
+function svg_exception . _msg:
+    result := char_ptr ( m_msg )
 
 { GET_DOUBLE }
-function get_double;
-var
- buf : array[0..49 ] of char;
- dst ,
- max : char_ptr;
- {%H-}err : integer;
+function get_double:
+    var
+        buf : array [ 0 .. 49 ] of char
+        dst , max : char_ptr
+        {%H-}
+        err : integer
 
-begin
- dst:=@buf[0 ];
- max:=@buf[48 ];
+    dst := @ buf [ 0 ]
+    max := @ buf [ 48 ]
 
- while ptr^ <> #0 do
-  begin
-   case ptr^ of
-    '-' ,'.' ,'0'..'9' :
-     if dst <> max then
-      begin
-       dst^:=ptr^;
+    while ptr ^ <> #0 do:
+        case ptr ^ of:
+            '-' , '.' , '0' .. '9':
+                if dst <> max then:
+                    dst ^ := ptr ^
 
-       inc(ptrcomp(dst ) );
+                    inc ( ptrcomp ( dst ) )
 
-      end
-     else
-      break;
+                else:
+                    break
 
-    else
-     break;
+            else:
+                break
 
-   end;
+        inc ( ptrcomp ( ptr ) )
 
-   inc(ptrcomp(ptr ) );
+    dst ^ := #0
 
-  end;
+    val ( PChar ( @ buf [ 0 ] ) , result , err )
 
- dst^:=#0; 
-
- val(PChar(@buf[0 ] ) ,result ,err );
-
-end;
-
-END.
-
+end.

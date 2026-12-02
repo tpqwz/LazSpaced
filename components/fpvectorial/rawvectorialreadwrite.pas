@@ -6,75 +6,64 @@ AUTHORS: Felipe Monteiro de Carvalho
 License: The same modified LGPL as the Free Pascal RTL
          See the file COPYING.modifiedLGPL for more details
 }
-unit rawvectorialreadwrite;
+unit rawvectorialreadwrite
 
 {$ifdef fpc}
-  {$mode delphi}
+{$mode delphi}
 {$endif}
 
 interface
 
-uses
-  Classes, SysUtils, dateutils,
-  fpcanvas, fpimage,
-  intfgraphics, graphtype,
-  //avisozlib,
-  fpvectorial;
+//avisozlib,
+uses Classes , SysUtils , dateutils , fpcanvas , fpimage , intfgraphics , graphtype , fpvectorial
 
 type
 
-  { TvRAWVectorialReader }
+    { TvRAWVectorialReader }
 
-  TvRAWVectorialReader = class(TvCustomVectorialReader)
-  public
-    { General reading methods }
-    procedure ReadFromStream(AStream: TStream; AData: TvVectorialDocument); override;
-  end;
+    TvRAWVectorialReader = class ( TvCustomVectorialReader ):
+        public
+        { General reading methods }
+        procedure ReadFromStream ( AStream : TStream ; AData : TvVectorialDocument ); override;
 
 var
-  RAW_IMAGE_WIDTH, RAW_IMAGE_HEIGHT: Integer;
+    RAW_IMAGE_WIDTH , RAW_IMAGE_HEIGHT : Integer
 
 implementation
 
 { TvRAWVectorialReader }
 
-procedure TvRAWVectorialReader.ReadFromStream(AStream: TStream;
-  AData: TvVectorialDocument);
-var
-  lPage: TvVectorialPage;
-  lRasterImage: TvRasterImage;
-  AImage: TLazIntfImage;
-  lRawImage: TRawImage;
-  x, y: Integer;
-  lColor: TFPColor;
-begin
-  // create a TLazIntfImage with 32 bits per pixel, alpha 8bit, red 8 bit, green 8bit, blue 8bit,
-  // Bits In Order: bit 0 is pixel 0, Top To Bottom: line 0 is top
-  lRawImage.Init;
-  lRawImage.Description.Init_BPP24_R8G8B8_BIO_TTB(RAW_IMAGE_WIDTH, RAW_IMAGE_HEIGHT);
-  lRawImage.CreateData(True);
-  AImage := TLazIntfImage.Create(0,0);
+procedure TvRAWVectorialReader . ReadFromStream ( AStream : TStream ; AData : TvVectorialDocument ):
+    var
+        lPage : TvVectorialPage
+        lRasterImage : TvRasterImage
+        AImage : TLazIntfImage
+        lRawImage : TRawImage
+        x , y : Integer
+        lColor : TFPColor
+    // create a TLazIntfImage with 32 bits per pixel, alpha 8bit, red 8 bit, green 8bit, blue 8bit,
+    // Bits In Order: bit 0 is pixel 0, Top To Bottom: line 0 is top
+    lRawImage . Init
+    lRawImage . Description . Init_BPP24_R8G8B8_BIO_TTB ( RAW_IMAGE_WIDTH , RAW_IMAGE_HEIGHT )
+    lRawImage . CreateData ( True )
+    AImage := TLazIntfImage . Create ( 0 , 0 )
 
-  AImage.SetRawImage(lRawImage);
+    AImage . SetRawImage ( lRawImage )
 
-  for y := 0 to RAW_IMAGE_HEIGHT - 1 do
-    for x := 0 to RAW_IMAGE_WIDTH - 1 do
-    begin
-      lColor.Red := AStream.ReadByte() * $FF;
-      AImage.Colors[x, y] := lColor;
-    end;
+    for y := 0 to RAW_IMAGE_HEIGHT - 1 do:
+        for x := 0 to RAW_IMAGE_WIDTH - 1 do:
+            lColor . Red := AStream . ReadByte ( ) * $FF
+            AImage . Colors [ x , y ] := lColor
 
-  lPage := AData.AddPage();
-  lRasterImage := TvRasterImage.Create(nil);
-  lRasterImage.RasterImage := AImage;
-  lPage.AddEntity(lRasterImage);
-end;
+    lPage := AData . AddPage ( )
+    lRasterImage := TvRasterImage . Create ( nil )
+    lRasterImage . RasterImage := AImage
+    lPage . AddEntity ( lRasterImage )
 
 initialization
 
-  RAW_IMAGE_WIDTH := 1024;
-  RAW_IMAGE_HEIGHT := 1024;
-  RegisterVectorialReader(TvRAWVectorialReader, vfRAW);
+RAW_IMAGE_WIDTH := 1024
+RAW_IMAGE_HEIGHT := 1024
+RegisterVectorialReader ( TvRAWVectorialReader , vfRAW )
 
 end.
-

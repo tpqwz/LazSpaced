@@ -16,26 +16,23 @@
  *****************************************************************************
 }
 
+unit interfaces
 
-unit interfaces;
- 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses 
-  {$IFDEF UNIX}{$IFNDEF DisableCWString}cwstring,{$ENDIF}{$ENDIF}
-  InterfaceBase;
+uses {$IFDEF UNIX} {$IFNDEF DisableCWString} cwstring , {$ENDIF} {$ENDIF} InterfaceBase
 
 implementation
 
-uses 
-  gtk3int, Forms;
+uses gtk3int , Forms
 
 initialization
-  CreateWidgetset(TGtk3WidgetSet);
+CreateWidgetset ( TGtk3WidgetSet )
 
 finalization
-  FreeWidgetset;
+FreeWidgetset
 
 end.

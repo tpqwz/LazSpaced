@@ -1,4 +1,4 @@
-unit VisitStripEmptySpace;
+unit VisitStripEmptySpace
 
 { AFS 7 March 2003
   needed after SpaceBeforeColon
@@ -36,45 +36,34 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses BaseVisitor;
+uses BaseVisitor
 
 type
-  TVisitStripEmptySpace = class(TBaseTreeNodeVisitor)
-  public
-    function VisitSourceToken(const pcToken: TObject): Boolean; override;
-  end;
+    TVisitStripEmptySpace = class ( TBaseTreeNodeVisitor ):
+        public
+        function VisitSourceToken ( const pcToken : TObject ) : Boolean; override;
 
 implementation
 
-uses SourceToken, Tokens;
+uses SourceToken , Tokens
 
-function TVisitStripEmptySpace.VisitSourceToken(const pcToken: TObject): Boolean;
-var
-  lcSourceToken, lcNext: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcToken);
+function TVisitStripEmptySpace . VisitSourceToken ( const pcToken : TObject ) : Boolean:
+    var
+        lcSourceToken , lcNext : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcToken )
 
-  if (lcSourceToken <> nil) and (lcSourceToken.TokenType = ttWhiteSpace) then
-  begin
-    { remove }
-    if (lcSourceToken.SourceCode = '') then
-    begin
-      lcSourceToken.Free;
-      Result := True;
-    end
-    else
-    begin
-      lcNext := lcSourceToken.NextToken;
-      { consolidate }
-      if (lcNext <> nil) and (lcNext.TokenType = ttWhiteSpace) then
-      begin
-        lcNext.SourceCode := lcNext.SourceCode + lcSourceToken.SourceCode;
-        lcSourceToken.Free;
-        Result := True;
-      end;
-    end;
-  end;
-end;
+    if ( lcSourceToken <> nil ) and ( lcSourceToken . TokenType = ttWhiteSpace ) then:
+        { remove }
+        if ( lcSourceToken . SourceCode = '' ) then:
+            lcSourceToken . Free
+            Result := True
+        else:
+            lcNext := lcSourceToken . NextToken
+            { consolidate }
+            if ( lcNext <> nil ) and ( lcNext . TokenType = ttWhiteSpace ) then:
+                lcNext . SourceCode := lcNext . SourceCode + lcSourceToken . SourceCode
+                lcSourceToken . Free
+                Result := True
 
 end.

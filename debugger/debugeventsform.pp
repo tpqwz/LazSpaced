@@ -26,311 +26,248 @@
  *                                                                         *
  ***************************************************************************
 }
-unit DebugEventsForm;
+unit DebugEventsForm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Controls, ComCtrls, ActnList, StdActns, ClipBrd, Menus, Dialogs,
-  // LazUtils
-  LazFileUtils,
-  // IdeIntf
-  IDEWindowIntf, IDEImagesIntf, LazIDEIntf,
-  // IdeUtils
-  InputHistory,
-  // DebuggerIntf
-  DbgIntfDebuggerBase,
-  // IdeDebugger
-  BaseDebugManager, Debugger, DebuggerDlg, IdeDebuggerStringConstants, EnvDebuggerOptions,
-  // IDE
-  debugger_eventlog_options;
+// LCL
+// LazUtils
+// IdeIntf
+// IdeUtils
+// DebuggerIntf
+// IdeDebugger
+// IDE
+uses Classes , SysUtils , Controls , ComCtrls , ActnList , StdActns , ClipBrd , Menus , Dialogs , LazFileUtils , IDEWindowIntf , IDEImagesIntf , LazIDEIntf , InputHistory , DbgIntfDebuggerBase , BaseDebugManager , Debugger , DebuggerDlg , IdeDebuggerStringConstants , EnvDebuggerOptions , debugger_eventlog_options
 
 type
-  { TDbgEventsForm }
+    { TDbgEventsForm }
 
-  TDbgEventsForm = class(TDebuggerDlg)
-    actClear: TAction;
-    actAddComment: TAction;
-    actOptions: TAction;
-    actSave: TAction;
-    ActionList1: TActionList;
-    EditCopy1: TEditCopy;
-    imlMain: TImageList;
-    MenuItem1: TMenuItem;
-    MenuItem2: TMenuItem;
-    MenuItem3: TMenuItem;
-    MenuItem4: TMenuItem;
-    MenuItem5: TMenuItem;
-    PopupMenu1: TPopupMenu;
-    tvFilteredEvents: TTreeView;
-    procedure actAddCommentExecute(Sender: TObject);
-    procedure actClearExecute(Sender: TObject);
-    procedure actOptionsExecute(Sender: TObject);
-    procedure actSaveExecute(Sender: TObject);
-    procedure EditCopy1Execute(Sender: TObject);
-    procedure EditCopy1Update(Sender: TObject);
-    procedure tvFilteredEventsAdvancedCustomDrawItem(Sender: TCustomTreeView;
-      Node: TTreeNode; State: TCustomDrawState; Stage: TCustomDrawStage;
-      var {%H-}PaintImages, DefaultDraw: Boolean);
-  private
-    function GetFilter: TDBGEventCategories;
-  private
-    FEvents: TStringList;
-    procedure UpdateFilteredList;
-    property Filter: TDBGEventCategories read GetFilter;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-    procedure SetEvents(const AEvents: TStrings);
-    procedure GetEvents(const AResultEvents: TStrings);
-    procedure Clear;
-    procedure AddEvent(const ACategory: TDBGEventCategory; const AEventType: TDBGEventType; const AText: String);
-  end; 
+    TDbgEventsForm = class ( TDebuggerDlg ):
+        actClear : TAction
+        actAddComment : TAction
+        actOptions : TAction
+        actSave : TAction
+        ActionList1 : TActionList
+        EditCopy1 : TEditCopy
+        imlMain : TImageList
+        MenuItem1 : TMenuItem
+        MenuItem2 : TMenuItem
+        MenuItem3 : TMenuItem
+        MenuItem4 : TMenuItem
+        MenuItem5 : TMenuItem
+        PopupMenu1 : TPopupMenu
+        tvFilteredEvents : TTreeView
+        procedure actAddCommentExecute ( Sender : TObject )
+        procedure actClearExecute ( Sender : TObject )
+        procedure actOptionsExecute ( Sender : TObject )
+        procedure actSaveExecute ( Sender : TObject )
+        procedure EditCopy1Execute ( Sender : TObject )
+        procedure EditCopy1Update ( Sender : TObject )
+        procedure tvFilteredEventsAdvancedCustomDrawItem ( Sender : TCustomTreeView ; Node : TTreeNode ; State : TCustomDrawState ; Stage : TCustomDrawStage ; var {%H-} PaintImages , DefaultDraw : Boolean )
+        private
+        function GetFilter : TDBGEventCategories
+        private
+        FEvents : TStringList
+        procedure UpdateFilteredList
+        property Filter : TDBGEventCategories read GetFilter
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        procedure SetEvents ( const AEvents : TStrings )
+        procedure GetEvents ( const AResultEvents : TStrings )
+        procedure Clear
+        procedure AddEvent ( const ACategory : TDBGEventCategory ; const AEventType : TDBGEventType ; const AText : String )
 
 implementation
 
 {$R *.lfm}
 
 var
-  EventsDlgWindowCreator: TIDEWindowCreator;
+    EventsDlgWindowCreator : TIDEWindowCreator
 
 type
-  TCustomTreeViewAccess = class(TCustomTreeView);
+    TCustomTreeViewAccess = class ( TCustomTreeView )
 
-{ TDbgEventsForm }
+    { TDbgEventsForm }
 
-procedure TDbgEventsForm.tvFilteredEventsAdvancedCustomDrawItem(
-  Sender: TCustomTreeView; Node: TTreeNode; State: TCustomDrawState;
-  Stage: TCustomDrawStage; var PaintImages, DefaultDraw: Boolean);
-var
-  Rec: TDBGEventRec;
-  NodeRect, TextRect: TRect;
-  TextY: Integer;
-begin
-  DefaultDraw := Stage <> cdPrePaint;
-  if DefaultDraw then Exit;
+procedure TDbgEventsForm . tvFilteredEventsAdvancedCustomDrawItem ( Sender : TCustomTreeView ; Node : TTreeNode ; State : TCustomDrawState ; Stage : TCustomDrawStage ; var PaintImages , DefaultDraw : Boolean ):
+    var
+        Rec : TDBGEventRec
+        NodeRect , TextRect : TRect
+        TextY : Integer
+    DefaultDraw := Stage <> cdPrePaint
+    if DefaultDraw then:
+        Exit
 
-  Rec.Ptr := Node.Data;
+    Rec . Ptr := Node . Data
 
-  if cdsSelected in State then
-  begin
-    Sender.Canvas.Brush.Color := EnvironmentDebugOpts.DebuggerEventLogColors[TDBGEventType(Rec.EventType)].Foreground;
-    Sender.Canvas.Font.Color := EnvironmentDebugOpts.DebuggerEventLogColors[TDBGEventType(Rec.EventType)].Background;
-  end
-  else
-  begin
-    Sender.Canvas.Brush.Color := EnvironmentDebugOpts.DebuggerEventLogColors[TDBGEventType(Rec.EventType)].Background;
-    Sender.Canvas.Font.Color := EnvironmentDebugOpts.DebuggerEventLogColors[TDBGEventType(Rec.EventType)].Foreground;
-  end;
+    if cdsSelected in State then:
+        Sender . Canvas . Brush . Color := EnvironmentDebugOpts . DebuggerEventLogColors [ TDBGEventType ( Rec . EventType ) ] . Foreground
+        Sender . Canvas . Font . Color := EnvironmentDebugOpts . DebuggerEventLogColors [ TDBGEventType ( Rec . EventType ) ] . Background
+    else:
+        Sender . Canvas . Brush . Color := EnvironmentDebugOpts . DebuggerEventLogColors [ TDBGEventType ( Rec . EventType ) ] . Background
+        Sender . Canvas . Font . Color := EnvironmentDebugOpts . DebuggerEventLogColors [ TDBGEventType ( Rec . EventType ) ] . Foreground
 
-  NodeRect := Node.DisplayRect(False);
-  TextRect := Node.DisplayRect(True);
-  TextY := (TextRect.Top + TextRect.Bottom - Sender.Canvas.TextHeight(Node.Text)) div 2;
-  Sender.Canvas.FillRect(NodeRect);
-  imlMain.Draw(Sender.Canvas, TCustomTreeViewAccess(Sender).Indent shr 2 + 1 - TCustomTreeViewAccess(Sender).ScrolledLeft, (NodeRect.Top + NodeRect.Bottom - imlMain.Height) div 2,
-      Node.ImageIndex, True);
-  Sender.Canvas.TextOut(TextRect.Left, TextY, Node.Text);
-end;
+    NodeRect := Node . DisplayRect ( False )
+    TextRect := Node . DisplayRect ( True )
+    TextY := ( TextRect . Top + TextRect . Bottom - Sender . Canvas . TextHeight ( Node . Text ) ) div 2
+    Sender . Canvas . FillRect ( NodeRect )
+    imlMain . Draw ( Sender . Canvas , TCustomTreeViewAccess ( Sender ) . Indent shr 2 + 1 - TCustomTreeViewAccess ( Sender ) . ScrolledLeft , ( NodeRect . Top + NodeRect . Bottom - imlMain . Height ) div 2 , Node . ImageIndex , True )
+    Sender . Canvas . TextOut ( TextRect . Left , TextY , Node . Text )
 
-function TDbgEventsForm.GetFilter: TDBGEventCategories;
-begin
-  Result := [];
-  if EnvironmentDebugOpts.DebuggerEventLogShowBreakpoint then
-    Include(Result, ecBreakpoint);
-  if EnvironmentDebugOpts.DebuggerEventLogShowProcess then
-    Include(Result, ecProcess);
-  if EnvironmentDebugOpts.DebuggerEventLogShowThread then
-    Include(Result, ecThread);
-  if EnvironmentDebugOpts.DebuggerEventLogShowModule then
-    Include(Result, ecModule);
-  if EnvironmentDebugOpts.DebuggerEventLogShowOutput then
-    Include(Result, ecOutput);
-  if EnvironmentDebugOpts.DebuggerEventLogShowWindows then
-    Include(Result, ecWindows);
-  if EnvironmentDebugOpts.DebuggerEventLogShowDebugger then
-    Include(Result, ecDebugger);
-end;
+function TDbgEventsForm . GetFilter : TDBGEventCategories:
+    Result := [ ]
+    if EnvironmentDebugOpts . DebuggerEventLogShowBreakpoint then:
+        Include ( Result , ecBreakpoint )
+    if EnvironmentDebugOpts . DebuggerEventLogShowProcess then:
+        Include ( Result , ecProcess )
+    if EnvironmentDebugOpts . DebuggerEventLogShowThread then:
+        Include ( Result , ecThread )
+    if EnvironmentDebugOpts . DebuggerEventLogShowModule then:
+        Include ( Result , ecModule )
+    if EnvironmentDebugOpts . DebuggerEventLogShowOutput then:
+        Include ( Result , ecOutput )
+    if EnvironmentDebugOpts . DebuggerEventLogShowWindows then:
+        Include ( Result , ecWindows )
+    if EnvironmentDebugOpts . DebuggerEventLogShowDebugger then:
+        Include ( Result , ecDebugger )
 
-procedure TDbgEventsForm.EditCopy1Execute(Sender: TObject);
-begin
-  Clipboard.Open;
-  Clipboard.AsText := tvFilteredEvents.Selected.Text;
-  Clipboard.Close;
-end;
+procedure TDbgEventsForm . EditCopy1Execute ( Sender : TObject ):
+    Clipboard . Open
+    Clipboard . AsText := tvFilteredEvents . Selected . Text
+    Clipboard . Close
 
-procedure TDbgEventsForm.actClearExecute(Sender: TObject);
-begin
-  Clear;
-end;
+procedure TDbgEventsForm . actClearExecute ( Sender : TObject ):
+    Clear
 
-procedure TDbgEventsForm.actOptionsExecute(Sender: TObject);
-begin
-  LazarusIDE.DoOpenIDEOptions(TDebuggerEventLogOptionsFrame);
-end;
+procedure TDbgEventsForm . actOptionsExecute ( Sender : TObject ):
+    LazarusIDE . DoOpenIDEOptions ( TDebuggerEventLogOptionsFrame )
 
-procedure TDbgEventsForm.actAddCommentExecute(Sender: TObject);
-var
-  S: String;
-begin
-  S := '';
-  if InputQuery(lisMenuViewDebugEvents, lisEventsLogAddComment2, S) then
-    AddEvent(ecDebugger, etDefault, S);
-end;
+procedure TDbgEventsForm . actAddCommentExecute ( Sender : TObject ):
+    var
+        S : String
+    S := ''
+    if InputQuery ( lisMenuViewDebugEvents , lisEventsLogAddComment2 , S ) then:
+        AddEvent ( ecDebugger , etDefault , S )
 
-procedure TDbgEventsForm.actSaveExecute(Sender: TObject);
-var
-  SaveDialog: TSaveDialog;
-  AFilename: String;
-begin
-  SaveDialog := TSaveDialog.Create(nil);
-  try
-    InputHistories.ApplyFileDialogSettings(SaveDialog);
-    SaveDialog.Title   := lisMVSaveMessagesToFileTxt;
-    SaveDialog.Options := SaveDialog.Options + [ofPathMustExist];
-    if SaveDialog.Execute then
-    begin
-      AFilename := CleanAndExpandFilename(SaveDialog.Filename);
-      if ExtractFileExt(AFilename) = '' then
-        AFilename := AFilename + '.txt';
-      FEvents.SaveToFile(AFilename);
-    end;
-    InputHistories.StoreFileDialogSettings(SaveDialog);
-  finally
-    SaveDialog.Free;
-  end;
-end;
+procedure TDbgEventsForm . actSaveExecute ( Sender : TObject ):
+    var
+        SaveDialog : TSaveDialog
+        AFilename : String
+    SaveDialog := TSaveDialog . Create ( nil )
+    try:
+        InputHistories . ApplyFileDialogSettings ( SaveDialog )
+        SaveDialog . Title := lisMVSaveMessagesToFileTxt
+        SaveDialog . Options := SaveDialog . Options + [ ofPathMustExist ]
+        if SaveDialog . Execute then:
+            AFilename := CleanAndExpandFilename ( SaveDialog . Filename )
+            if ExtractFileExt ( AFilename ) = '' then:
+                AFilename := AFilename + '.txt'
+            FEvents . SaveToFile ( AFilename )
+        InputHistories . StoreFileDialogSettings ( SaveDialog )
+    finally:
+        SaveDialog . Free
 
-procedure TDbgEventsForm.EditCopy1Update(Sender: TObject);
-begin
-  EditCopy1.Enabled := Assigned(tvFilteredEvents.Selected);
-end;
+procedure TDbgEventsForm . EditCopy1Update ( Sender : TObject ):
+    EditCopy1 . Enabled := Assigned ( tvFilteredEvents . Selected )
 
-procedure TDbgEventsForm.UpdateFilteredList;
-const
-  CategoryImages: array [TDBGEventCategory] of Integer = (
-    { ecBreakpoint } 0,
-    { ecProcess    } 1,
-    { ecThread     } 2,
-    { ecModule     } 3,
-    { ecOutput     } 4,
-    { ecWindows    } 5,
-    { ecDebugger   } 6
-  );
+procedure TDbgEventsForm . UpdateFilteredList:
+    const
+        { ecBreakpoint }
+        { ecProcess    }
+        { ecThread     }
+        { ecModule     }
+        { ecOutput     }
+        { ecWindows    }
+        { ecDebugger   }
+        CategoryImages : array [ TDBGEventCategory ] of Integer = ( 0 , 1 , 2 , 3 , 4 , 5 , 6 )
 
-var
-  i: Integer;
-  Item: TTreeNode;
-  Rec: TDBGEventRec;
-  Cat: TDBGEventCategory;
-begin
-  tvFilteredEvents.BeginUpdate;
-  try
-    tvFilteredEvents.Items.Clear;
-    for i := 0 to FEvents.Count -1 do
-    begin
-      Rec.Ptr := FEvents.Objects[i];
-      Cat := TDBGEventCategory(Rec.Category);
+    var
+        i : Integer
+        Item : TTreeNode
+        Rec : TDBGEventRec
+        Cat : TDBGEventCategory
+    tvFilteredEvents . BeginUpdate
+    try:
+        tvFilteredEvents . Items . Clear
+        for i := 0 to FEvents . Count - 1 do:
+            Rec . Ptr := FEvents . Objects [ i ]
+            Cat := TDBGEventCategory ( Rec . Category )
 
-      if Cat in Filter then
-      begin
-        Item := tvFilteredEvents.Items.AddChild(nil, FEvents[i]);
-        Item.Data := FEvents.Objects[i];
-        Item.ImageIndex := CategoryImages[Cat];
-        Item.SelectedIndex := CategoryImages[Cat];
-      end;
-    end;
-  finally
-    tvFilteredEvents.EndUpdate;
-  end;
-  // To be a smarter and restore the active Item, we would have to keep a link
-  //between the lstFilteredEvents item and FEvents index, and account items
-  //removed from FEvents because of log limit.
-  // Also, TopItem and GetItemAt(0,0) both return nil in gtk2.
-  if tvFilteredEvents.Items.Count <> 0 then
-  begin
-    tvFilteredEvents.Items[tvFilteredEvents.Items.Count - 1].MakeVisible;
-    tvFilteredEvents.Selected := tvFilteredEvents.Items[tvFilteredEvents.Items.Count - 1];
-  end;
-end;
+            if Cat in Filter then:
+                Item := tvFilteredEvents . Items . AddChild ( nil , FEvents [ i ] )
+                Item . Data := FEvents . Objects [ i ]
+                Item . ImageIndex := CategoryImages [ Cat ]
+                Item . SelectedIndex := CategoryImages [ Cat ]
+    finally:
+        tvFilteredEvents . EndUpdate
+    // To be a smarter and restore the active Item, we would have to keep a link
+    //between the lstFilteredEvents item and FEvents index, and account items
+    //removed from FEvents because of log limit.
+    // Also, TopItem and GetItemAt(0,0) both return nil in gtk2.
+    if tvFilteredEvents . Items . Count <> 0 then:
+        tvFilteredEvents . Items [ tvFilteredEvents . Items . Count - 1 ] . MakeVisible
+        tvFilteredEvents . Selected := tvFilteredEvents . Items [ tvFilteredEvents . Items . Count - 1 ]
 
-procedure TDbgEventsForm.SetEvents(const AEvents: TStrings);
-begin
-  if AEvents <> nil then
-    FEvents.Assign(AEvents)
-  else
-    FEvents.Clear;
+procedure TDbgEventsForm . SetEvents ( const AEvents : TStrings ):
+    if AEvents <> nil then:
+        FEvents . Assign ( AEvents )
+    else:
+        FEvents . Clear
 
-  UpdateFilteredList;
-end;
+    UpdateFilteredList
 
-procedure TDbgEventsForm.GetEvents(const AResultEvents: TStrings);
-begin
-  AResultEvents.Assign(FEvents);
-end;
+procedure TDbgEventsForm . GetEvents ( const AResultEvents : TStrings ):
+    AResultEvents . Assign ( FEvents )
 
-procedure TDbgEventsForm.Clear;
-begin
-  FEvents.Clear;
-  tvFilteredEvents.Items.Clear;
-end;
+procedure TDbgEventsForm . Clear:
+    FEvents . Clear
+    tvFilteredEvents . Items . Clear
 
-constructor TDbgEventsForm.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  Caption := lisMenuViewDebugEvents;
-  actClear.Caption := lisEventLogClear;
-  actSave.Caption := lisEventLogSaveToFile;
-  actAddComment.Caption := lisEventsLogAddComment;
-  actOptions.Caption := lisEventLogOptions;
-  FEvents := TStringList.Create;
-  PopupMenu1.Images := IDEImages.Images_16;
-  actOptions.ImageIndex := IDEImages.LoadImage('menu_environment_options');
-end;
+constructor TDbgEventsForm . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    Caption := lisMenuViewDebugEvents
+    actClear . Caption := lisEventLogClear
+    actSave . Caption := lisEventLogSaveToFile
+    actAddComment . Caption := lisEventsLogAddComment
+    actOptions . Caption := lisEventLogOptions
+    FEvents := TStringList . Create
+    PopupMenu1 . Images := IDEImages . Images_16
+    actOptions . ImageIndex := IDEImages . LoadImage ( 'menu_environment_options' )
 
-destructor TDbgEventsForm.Destroy;
-begin
-  FreeAndNil(FEvents);
-  inherited Destroy;
-end;
+destructor TDbgEventsForm . Destroy:
+    FreeAndNil ( FEvents )
+    inherited Destroy
 
-procedure TDbgEventsForm.AddEvent(const ACategory: TDBGEventCategory; const AEventType: TDBGEventType; const AText: String);
-var
-  Item: TTreeNode;
-  Rec: TDBGEventRec;
-begin
-  if EnvironmentDebugOpts.DebuggerEventLogCheckLineLimit then
-  begin
-    tvFilteredEvents.BeginUpdate;
-    try
-      while tvFilteredEvents.Items.Count >= EnvironmentDebugOpts.DebuggerEventLogLineLimit do
-        tvFilteredEvents.Items.Delete(tvFilteredEvents.Items[0]);
-    finally
-      tvFilteredEvents.EndUpdate;
-    end;
-  end;
-  Rec.Category := Ord(ACategory);
-  Rec.EventType := Ord(AEventType);
-  FEvents.AddObject(AText, TObject(Rec.Ptr));
-  if ACategory in Filter then
-  begin
-    Item := tvFilteredEvents.Items.AddChild(nil, AText);
-    Item.ImageIndex := Rec.Category;
-    Item.SelectedIndex := Rec.Category;
-    Item.Data := Rec.Ptr;
-    Item.MakeVisible;
-    tvFilteredEvents.Selected := Item;
-  end;
-end;
+procedure TDbgEventsForm . AddEvent ( const ACategory : TDBGEventCategory ; const AEventType : TDBGEventType ; const AText : String ):
+    var
+        Item : TTreeNode
+        Rec : TDBGEventRec
+    if EnvironmentDebugOpts . DebuggerEventLogCheckLineLimit then:
+        tvFilteredEvents . BeginUpdate
+        try:
+            while tvFilteredEvents . Items . Count >= EnvironmentDebugOpts . DebuggerEventLogLineLimit do:
+                tvFilteredEvents . Items . Delete ( tvFilteredEvents . Items [ 0 ] )
+        finally:
+            tvFilteredEvents . EndUpdate
+    Rec . Category := Ord ( ACategory )
+    Rec . EventType := Ord ( AEventType )
+    FEvents . AddObject ( AText , TObject ( Rec . Ptr ) )
+    if ACategory in Filter then:
+        Item := tvFilteredEvents . Items . AddChild ( nil , AText )
+        Item . ImageIndex := Rec . Category
+        Item . SelectedIndex := Rec . Category
+        Item . Data := Rec . Ptr
+        Item . MakeVisible
+        tvFilteredEvents . Selected := Item
 
 initialization
 
-  EventsDlgWindowCreator := IDEWindowCreators.Add(DebugDialogNames[ddtEvents]);
-  EventsDlgWindowCreator.OnCreateFormProc := @CreateDebugDialog;
-  EventsDlgWindowCreator.CreateSimpleLayout;
+EventsDlgWindowCreator := IDEWindowCreators . Add ( DebugDialogNames [ ddtEvents ] )
+EventsDlgWindowCreator . OnCreateFormProc := @ CreateDebugDialog
+EventsDlgWindowCreator . CreateSimpleLayout
 
 end.
-

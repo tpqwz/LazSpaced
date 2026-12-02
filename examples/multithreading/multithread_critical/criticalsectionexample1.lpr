@@ -1,18 +1,12 @@
-program CriticalSectionExample1;
+program CriticalSectionExample1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}
-  cmem, cthreads,
-  {$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { add your units here }, CriticalSectionUnit1;
+    // this includes the LCL widgetset
+    { add your units here }
+    uses {$IFDEF UNIX} cmem , cthreads , {$ENDIF} Interfaces , Forms , CriticalSectionUnit1
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

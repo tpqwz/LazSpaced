@@ -14,89 +14,80 @@
   for details about the license.
  *****************************************************************************
 }
-unit FpGuiWSExtDlgs;
+unit FpGuiWSExtDlgs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  ExtDlgs,
 ////////////////////////////////////////////////////
-  WSExtDlgs, WSLCLClasses;
+uses WSExtDlgs , WSLCLClasses
 
 type
 
-  { TFpGuiWSPreviewFileControl }
+    { TFpGuiWSPreviewFileControl }
 
-  TFpGuiWSPreviewFileControl = class(TWSPreviewFileControl)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSPreviewFileControl = class ( TWSPreviewFileControl ):
+        private
+        protected
+        public
 
-  { TFpGuiWSPreviewFileDialog }
+    { TFpGuiWSPreviewFileDialog }
 
-  TFpGuiWSPreviewFileDialog = class(TWSPreviewFileDialog)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSPreviewFileDialog = class ( TWSPreviewFileDialog ):
+        private
+        protected
+        public
 
-  { TFpGuiWSOpenPictureDialog }
+    { TFpGuiWSOpenPictureDialog }
 
-  TFpGuiWSOpenPictureDialog = class(TWSOpenPictureDialog)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSOpenPictureDialog = class ( TWSOpenPictureDialog ):
+        private
+        protected
+        public
 
-  { TFpGuiWSSavePictureDialog }
+    { TFpGuiWSSavePictureDialog }
 
-  TFpGuiWSSavePictureDialog = class(TWSSavePictureDialog)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSSavePictureDialog = class ( TWSSavePictureDialog ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCalculatorDialog }
+    { TFpGuiWSCalculatorDialog }
 
-  TFpGuiWSCalculatorDialog = class(TWSCalculatorDialog)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCalculatorDialog = class ( TWSCalculatorDialog ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCalculatorForm }
+    { TFpGuiWSCalculatorForm }
 
-  TFpGuiWSCalculatorForm = class(TWSCalculatorForm)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCalculatorForm = class ( TWSCalculatorForm ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCalendarDialogForm }
+    { TFpGuiWSCalendarDialogForm }
 
-  TFpGuiWSCalendarDialogForm = class(TWSCalendarDialogForm)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCalendarDialogForm = class ( TWSCalendarDialogForm ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCalendarDialog }
+    { TFpGuiWSCalendarDialog }
 
-  TFpGuiWSCalendarDialog = class(TWSCalendarDialog)
-  private
-  protected
-  public
-  end;
-
+    TFpGuiWSCalendarDialog = class ( TWSCalendarDialog ):
+        private
+        protected
+        public
 
 implementation
 

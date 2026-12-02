@@ -23,109 +23,84 @@
   Abstract:
     Define types and an interface needed for editing projects and packages.
 }
-unit ProjPackEditing;
+unit ProjPackEditing
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, ComCtrls,
-  // LazControls
-  TreeFilterEdit,
-  // BuildIntf
-  PackageIntf,
-  // IDE
-  PackageDefs;
+// LCL
+// LazControls
+// BuildIntf
+// IDE
+uses Classes , SysUtils , Forms , ComCtrls , TreeFilterEdit , PackageIntf , PackageDefs
 
 type
 
-  TPENodeType = (
-    penFile,
-    penDependency
-    );
+    TPENodeType = ( penFile , penDependency )
 
-  { TPENodeData }
+    { TPENodeData }
 
-  TPENodeData = class(TTFENodeData)
-  public
-    Typ: TPENodeType;
-    Name: string; // file or package name
-    Removed: boolean;
-    FileType: TPkgFileType;
-    Next: TPENodeData;
-    constructor Create(aTyp: TPENodeType; aName: string; aRemoved: boolean);
-  end;
+    TPENodeData = class ( TTFENodeData ):
+        public
+        Typ : TPENodeType
+        Name : string
+        // file or package name
+        Removed : boolean
+        FileType : TPkgFileType
+        Next : TPENodeData
+        constructor Create ( aTyp : TPENodeType ; aName : string ; aRemoved : boolean )
 
-  { IFilesEditorInterface
+    { IFilesEditorInterface
     An editor with a TTreeView with files and dependencies }
 
-  IFilesEditorInterface = interface
-    function FilesEditTreeView: TTreeView;
-    function TVNodeFiles: TTreeNode;
-    function TVNodeRequiredPackages: TTreeNode;
-    function FilesEditForm: TCustomForm;
-    function FilesOwner: TObject; // TProject or TLazPackage
-    function FilesOwnerName: string; // for debugging purposes
-    procedure BeginUpdate;
-    procedure EndUpdate;
-    function GetNodeDataItem(TVNode: TTreeNode; out NodeData: TPENodeData;
-      out Item: TObject): boolean;
-    function GetNodeFilename(Node: TTreeNode): string;
-    function IsDirectoryNode(Node: TTreeNode): boolean;
-    function FilesBaseDirectory: string;
-    function FilesOwnerReadOnly: boolean;
-    function FirstRequiredDependency: TPkgDependency;
-    function ExtendUnitSearchPath(NewUnitPaths: string): boolean;
-    function ExtendIncSearchPath(NewIncPaths: string): boolean;
-    procedure UpdateAll(Immediately: boolean = false);
-  end;
+    IFilesEditorInterface = interface:
+        function FilesEditTreeView : TTreeView
+        function TVNodeFiles : TTreeNode
+        function TVNodeRequiredPackages : TTreeNode
+        function FilesEditForm : TCustomForm
+        function FilesOwner : TObject
+        // TProject or TLazPackage
+        function FilesOwnerName : string
+        // for debugging purposes
+        procedure BeginUpdate
+        procedure EndUpdate
+        function GetNodeDataItem ( TVNode : TTreeNode ; out NodeData : TPENodeData ; out Item : TObject ) : boolean
+        function GetNodeFilename ( Node : TTreeNode ) : string
+        function IsDirectoryNode ( Node : TTreeNode ) : boolean
+        function FilesBaseDirectory : string
+        function FilesOwnerReadOnly : boolean
+        function FirstRequiredDependency : TPkgDependency
+        function ExtendUnitSearchPath ( NewUnitPaths : string ) : boolean
+        function ExtendIncSearchPath ( NewIncPaths : string ) : boolean
+        procedure UpdateAll ( Immediately : boolean = false )
 
-  TPEFlag = (
-    pefNeedUpdateTitle,
-    pefNeedUpdateFiles,
-    pefNeedUpdateRemovedFiles,
-    pefNeedUpdateRequiredPkgs,
-    pefNeedUpdateProperties,
-    pefNeedUpdateButtons,
-    pefNeedUpdateApplyDependencyButton,
-    pefNeedUpdateStatusBar
-    );
-  TPEFlags = set of TPEFlag;
+    TPEFlag = ( pefNeedUpdateTitle , pefNeedUpdateFiles , pefNeedUpdateRemovedFiles , pefNeedUpdateRequiredPkgs , pefNeedUpdateProperties , pefNeedUpdateButtons , pefNeedUpdateApplyDependencyButton , pefNeedUpdateStatusBar )
+    TPEFlags = set of TPEFlag
 
-function dbgs(const Flag: TPEFlag): string; overload;
-function dbgs(const Flags: TPEFlags): string; overload;
-
+function dbgs ( const Flag : TPEFlag ) : string; overload;
+function dbgs ( const Flags : TPEFlags ) : string; overload;
 implementation
 
-function dbgs(const Flag: TPEFlag): string;
-begin
-  str(Flag,Result);
-end;
+function dbgs ( const Flag : TPEFlag ) : string:
+    str ( Flag , Result )
 
-function dbgs(const Flags: TPEFlags): string;
-var
-  f: TPEFlag;
-begin
-  Result:='';
-  for f in Flags do
-  begin
-    if Result<>'' then Result+=',';
-    Result+=dbgs(f);
-  end;
-  Result:='['+Result+']';
-end;
+function dbgs ( const Flags : TPEFlags ) : string:
+    var
+        f : TPEFlag
+    Result := ''
+    for f in Flags do:
+        if Result <> '' then:
+            Result += ','
+        Result += dbgs ( f )
+    Result := '[' + Result + ']'
 
 { TPENodeData }
 
-constructor TPENodeData.Create(aTyp: TPENodeType; aName: string; aRemoved: boolean);
-begin
-  Typ:=aTyp;
-  Name:=aName;
-  Removed:=aRemoved;
-end;
+constructor TPENodeData . Create ( aTyp : TPENodeType ; aName : string ; aRemoved : boolean ):
+    Typ := aTyp
+    Name := aName
+    Removed := aRemoved
 
 end.
-

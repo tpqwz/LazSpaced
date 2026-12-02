@@ -19,18 +19,16 @@
 
   Constructor for the class.
  ------------------------------------------------------------------------------}
-constructor TCustomStaticText.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  fCompStyle := csStaticText;
-  fAlignment := taLeftJustify;
-  FShowAccelChar:= true;
-  FStaticBorderStyle:=sbsNone;
-  ControlStyle := ControlStyle + [csReplicatable];
-  Transparent := True;
-  with GetControlClassDefaultSize do
-    SetInitialBounds(0, 0, CX, CY);
-end;
+constructor TCustomStaticText . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    fCompStyle := csStaticText
+    fAlignment := taLeftJustify
+    FShowAccelChar := true
+    FStaticBorderStyle := sbsNone
+    ControlStyle := ControlStyle + [ csReplicatable ]
+    Transparent := True
+    with GetControlClassDefaultSize do:
+        SetInitialBounds ( 0 , 0 , CX , CY )
 
 {------------------------------------------------------------------------------
   Method: TCustomStaticText.GetLabelText
@@ -38,29 +36,24 @@ end;
   Returns: Nothing
 
  ------------------------------------------------------------------------------}
-function TCustomStaticText.GetLabelText: String;
-begin
-  Result := Caption;  
-end;
+function TCustomStaticText . GetLabelText : String:
+    Result := Caption
 
-procedure TCustomStaticText.RealSetText(const AValue: TCaption);
-begin
-  if Text=AValue then exit;
-  inherited RealSetText(AValue);
-  InvalidatePreferredSize;
-  AdjustSize;
-end;
+procedure TCustomStaticText . RealSetText ( const AValue : TCaption ):
+    if Text = AValue then:
+        exit
+    inherited RealSetText ( AValue )
+    InvalidatePreferredSize
+    AdjustSize
 
 {------------------------------------------------------------------------------
   procedure TCustomStaticText.Notification(AComponent: TComponent;
     Operation: TOperation);
  ------------------------------------------------------------------------------}
-procedure TCustomStaticText.Notification(AComponent: TComponent; Operation: TOperation);
-begin
-  inherited Notification(AComponent, Operation);
-  if (AComponent = FFocusControl) and (Operation = opRemove) then
-    FFocusControl:= nil;
-end;
+procedure TCustomStaticText . Notification ( AComponent : TComponent ; Operation : TOperation ):
+    inherited Notification ( AComponent , Operation )
+    if ( AComponent = FFocusControl ) and ( Operation = opRemove ) then:
+        FFocusControl := nil
 
 {------------------------------------------------------------------------------
   Method: TCustomStaticText.SetAlignment
@@ -68,19 +61,14 @@ end;
   Returns: Nothing
 
  ------------------------------------------------------------------------------}
-procedure TCustomStaticText.SetAlignment(Value: TAlignment);
-begin
-  if fAlignment <> value then begin
-    fAlignment:= value;
-    if HandleAllocated then
-      TWSCustomStaticTextClass(WidgetSetClass).SetAlignment(Self, Value);
-  end;
-end;
+procedure TCustomStaticText . SetAlignment ( Value : TAlignment ):
+    if fAlignment <> value then:
+        fAlignment := value
+        if HandleAllocated then:
+            TWSCustomStaticTextClass ( WidgetSetClass ) . SetAlignment ( Self , Value )
 
-function TCustomStaticText.GetTransparent: Boolean;
-begin
-  Result := not (csOpaque in ControlStyle);
-end;
+function TCustomStaticText . GetTransparent : Boolean:
+    Result := not ( csOpaque in ControlStyle )
 
 {------------------------------------------------------------------------------
   Method: TCustomStaticText.SetFocusControl
@@ -88,17 +76,13 @@ end;
   Returns: Nothing
 
  ------------------------------------------------------------------------------}
-procedure TCustomStaticText.SetFocusControl(Val: TWinControl);
-begin
-  if Val <> FFocusControl then 
-  begin
-    if FFocusControl <> nil then
-      FFocusControl.RemoveFreeNotification(Self);
-    FFocusControl := Val;
-    if Val <> nil then 
-      Val.FreeNotification(Self);
-  end;
-end;
+procedure TCustomStaticText . SetFocusControl ( Val : TWinControl ):
+    if Val <> FFocusControl then:
+        if FFocusControl <> nil then:
+            FFocusControl . RemoveFreeNotification ( Self )
+        FFocusControl := Val
+        if Val <> nil then:
+            Val . FreeNotification ( Self )
 
 {------------------------------------------------------------------------------
   Method: TCustomStaticText.SetShowAccelChar
@@ -106,61 +90,41 @@ end;
   Returns: Nothing
 
  ------------------------------------------------------------------------------}
-procedure TCustomStaticText.SetShowAccelChar(Val: boolean);
-begin
-  if Val <> FShowAccelChar then begin
-    FShowAccelChar:= Val;
-    if HandleAllocated then begin
-      TWSWinControlClass(WidgetSetClass).SetText(Self,Caption);
-      InvalidatePreferredSize;
-    end;
-  end;
-end;
+procedure TCustomStaticText . SetShowAccelChar ( Val : boolean ):
+    if Val <> FShowAccelChar then:
+        FShowAccelChar := Val
+        if HandleAllocated then:
+            TWSWinControlClass ( WidgetSetClass ) . SetText ( Self , Caption )
+            InvalidatePreferredSize
 
-function TCustomStaticText.DialogChar(var Message: TLMKey): boolean;
-begin
-  if IsAccel(Message.CharCode, Caption)
-  and (FFocusControl <> nil) and (FFocusControl.CanFocus) then
-  begin
-    FFocusControl.SetFocus;
-    Result := true;
-  end else
-    Result := inherited;
-end;
+function TCustomStaticText . DialogChar ( var Message : TLMKey ) : boolean:
+    if IsAccel ( Message . CharCode , Caption ) and ( FFocusControl <> nil ) and ( FFocusControl . CanFocus ) then:
+        FFocusControl . SetFocus
+        Result := true
+    else:
+        Result := inherited
 
-class function TCustomStaticText.GetControlClassDefaultSize: TSize;
-begin
-  Result.CX := 65;
-  Result.CY := 17;
-end;
+class function TCustomStaticText . GetControlClassDefaultSize : TSize:
+    Result . CX := 65
+    Result . CY := 17
 
-procedure TCustomStaticText.SetStaticBorderStyle(Value : TStaticBorderStyle);
-begin
-  if FStaticBorderStyle <> Value then
-  begin
-    FStaticBorderStyle := Value;
-    if HandleAllocated then
-    begin
-      TWSCustomStaticTextClass(WidgetsetClass).SetStaticBorderStyle(Self, Value);
-      if AutoSize then
-      begin
-        InvalidatePreferredSize;
-        AdjustSize;
-      end;
-    end;
-  end;
-end;
+procedure TCustomStaticText . SetStaticBorderStyle ( Value : TStaticBorderStyle ):
+    if FStaticBorderStyle <> Value then:
+        FStaticBorderStyle := Value
+        if HandleAllocated then:
+            TWSCustomStaticTextClass ( WidgetsetClass ) . SetStaticBorderStyle ( Self , Value )
+            if AutoSize then:
+                InvalidatePreferredSize
+                AdjustSize
 
-procedure TCustomStaticText.SetTransparent(const AValue: Boolean);
-begin
-  if Transparent = AValue then
-    Exit;
-  if AValue then
-    ControlStyle := ControlStyle - [csOpaque]
-  else
-    ControlStyle := ControlStyle + [csOpaque];
-  Invalidate;
-end;
+procedure TCustomStaticText . SetTransparent ( const AValue : Boolean ):
+    if Transparent = AValue then:
+        Exit
+    if AValue then:
+        ControlStyle := ControlStyle - [ csOpaque ]
+    else:
+        ControlStyle := ControlStyle + [ csOpaque ]
+    Invalidate
 
 {------------------------------------------------------------------------------
   Method: TCustomStaticText.WMActivate
@@ -169,16 +133,12 @@ end;
 
   Received when the label has a registered activation shortcut for focuscontrol.
  ------------------------------------------------------------------------------}
-procedure TCustomStaticText.WMActivate(var Message: TLMActivate);
-begin
-  if (FFocusControl <> nil) and (FFocusControl.CanFocus) then
-    FFocusControl.SetFocus;
-end;
+procedure TCustomStaticText . WMActivate ( var Message : TLMActivate ):
+    if ( FFocusControl <> nil ) and ( FFocusControl . CanFocus ) then:
+        FFocusControl . SetFocus
 
-class procedure TCustomStaticText.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterCustomStaticText;
-end;
+class procedure TCustomStaticText . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterCustomStaticText
 
 // included by stdctrls.pp

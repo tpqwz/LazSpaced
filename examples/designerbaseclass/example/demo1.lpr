@@ -1,16 +1,10 @@
-program Demo1;
+program Demo1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, Unit1, DesignBaseClassDemoPkg;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , Unit1 , DesignBaseClassDemoPkg
 
-begin
-  Application.Initialize;
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . Run

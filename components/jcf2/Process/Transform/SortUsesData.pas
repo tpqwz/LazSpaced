@@ -1,4 +1,4 @@
-unit SortUsesData;
+unit SortUsesData
 {(*}
 (*------------------------------------------------------------------------------
  Delphi Code formatter source code
@@ -28,410 +28,314 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Contnrs, Classes, Math, SysUtils,
-  { local }
-  SourceToken, ParseTreeNode;
+{ local }
+uses Contnrs , Classes , Math , SysUtils , SourceToken , ParseTreeNode
 
 { some classes used in sorting a uses clause }
 
 type
-  { stores a uses unit name and some trailing tokens }
-  TUsesItem = class(TObject)
-  private
-    fcItems: TObjectList;
-    
-    function GetItem(const piIndex: integer): TSourceToken;
+    { stores a uses unit name and some trailing tokens }
+    TUsesItem = class ( TObject ):
+        private
+        fcItems : TObjectList
 
-  public
-    constructor Create;
-    destructor Destroy; override;
+        function GetItem ( const piIndex : integer ) : TSourceToken
 
-    function Count: integer;
-    function SortKey: string;
-    function Text: string;
-    function IndentifierIndex: integer;
+        public
+        constructor Create
+        destructor Destroy; override;
+        function Count : integer
+        function SortKey : string
+        function Text : string
+        function IndentifierIndex : integer
 
-    procedure Add(const pcItem: TSourceToken);
-    procedure AttachTo(const pcNode: TParseTreeNode; const pbAllowCommaFirst: boolean);
+        procedure Add ( const pcItem : TSourceToken )
+        procedure AttachTo ( const pcNode : TParseTreeNode ; const pbAllowCommaFirst : boolean )
 
-    property Items[const piIndex: integer]: TSourceToken read GetItem;
-  end;
+        property Items [ const piIndex : integer ] : TSourceToken read GetItem
 
-  { a section is one of two things
+    { a section is one of two things
     - It is a list of uses items, to be sorted
     - breaking tokens between these lists. Not sorted  }
-  TUsesSection = class(TObject)
-  private
-    fbSorted: boolean;
-    fcItems: TObjectList;
+    TUsesSection = class ( TObject ):
+        private
+        fbSorted : boolean
+        fcItems : TObjectList
 
-    function GetItem(const piIndex: integer): TUsesItem;
-  public
-    constructor Create;
-    destructor Destroy; override;
+        function GetItem ( const piIndex : integer ) : TUsesItem
+        public
+        constructor Create
+        destructor Destroy; override;
+        function Count : integer
+        function Text : string
 
-    function Count: integer;
-    function Text: string;
+        procedure Sort ( Compare : TListSortCompare )
 
-    procedure Sort(Compare: TListSortCompare);
+        procedure AddUsesItem
+        procedure AddToken ( const pcItem : TSourceToken )
+        procedure AttachTo ( const pcNode : TParseTreeNode ; pbAllowCommaFirst : boolean )
 
-    procedure AddUsesItem;
-    procedure AddToken(const pcItem: TSourceToken);
-    procedure AttachTo(const pcNode: TParseTreeNode; pbAllowCommaFirst: boolean);
+        property Sorted : boolean read fbSorted write fbSorted
 
-    property Sorted: boolean read fbSorted write fbSorted;
+        property Items [ const piIndex : integer ] : TUsesItem read GetItem
 
-    property Items[const piIndex: integer]: TUsesItem read GetItem;
-  end;
-
-function AlphaNameSort(Item1, Item2: Pointer): integer;
-function ReverseAlphaNameSort(Item1, Item2: Pointer): integer;
-function LengthNameSort(Item1, Item2: Pointer): integer;
-function ReverseLengthNameSort(Item1, Item2: Pointer): integer;
-
+function AlphaNameSort ( Item1 , Item2 : Pointer ) : integer
+function ReverseAlphaNameSort ( Item1 , Item2 : Pointer ) : integer
+function LengthNameSort ( Item1 , Item2 : Pointer ) : integer
+function ReverseLengthNameSort ( Item1 , Item2 : Pointer ) : integer
 
 implementation
 
-uses
-  {local }
-  ParseTreeNodeType, Tokens, TokenUtils;
+{local }
+uses ParseTreeNodeType , Tokens , TokenUtils
 
-function AlphaNameSort(Item1, Item2: Pointer): integer;
-var
-  lcItem1, lcItem2: TUsesItem;
-begin
-  lcItem1 := TUsesItem(Item1);
-  lcItem2 := TUsesItem(Item2);
+function AlphaNameSort ( Item1 , Item2 : Pointer ) : integer:
+    var
+        lcItem1 , lcItem2 : TUsesItem
+    lcItem1 := TUsesItem ( Item1 )
+    lcItem2 := TUsesItem ( Item2 )
 
-  if lcItem1 = nil then
-    Result := -1
-  else if lcItem2 = nil then
-    Result := 1
-  else
-  begin
-    Result := CompareText(lcItem1.SortKey, lcItem2.SortKey);
-  end;
-end;
+    if lcItem1 = nil then:
+        Result := - 1
+    else if lcItem2 = nil then:
+        Result := 1
+    else:
+        Result := CompareText ( lcItem1 . SortKey , lcItem2 . SortKey )
 
-function ReverseAlphaNameSort(Item1, Item2: Pointer): integer;
-begin
-  Result := AlphaNameSort(Item1, Item2) * -1;
-end;
+function ReverseAlphaNameSort ( Item1 , Item2 : Pointer ) : integer:
+    Result := AlphaNameSort ( Item1 , Item2 ) * - 1
 
-function LengthNameSort(Item1, Item2: Pointer): integer;
-var
-  lcItem1, lcItem2: TUsesItem;
-begin
-  lcItem1 := TUsesItem(Item1);
-  lcItem2 := TUsesItem(Item2);
+function LengthNameSort ( Item1 , Item2 : Pointer ) : integer:
+    var
+        lcItem1 , lcItem2 : TUsesItem
+    lcItem1 := TUsesItem ( Item1 )
+    lcItem2 := TUsesItem ( Item2 )
 
-  if lcItem1 = nil then
-    Result := -1
-  else if lcItem2 = nil then
-    Result := 1
-  else
-  begin
-    Result := Sign(Length(lcItem1.SortKey) - Length(lcItem2.SortKey));
+    if lcItem1 = nil then:
+        Result := - 1
+    else if lcItem2 = nil then:
+        Result := 1
+    else:
+        Result := Sign ( Length ( lcItem1 . SortKey ) - Length ( lcItem2 . SortKey ) )
 
-    { Length has more sort collisions that alphabetic
+        { Length has more sort collisions that alphabetic
       same length -> Alphabetic sort }
-    if Result = 0 then
-      Result := CompareText(lcItem1.SortKey, lcItem2.SortKey);
-  end;
-end;
+        if Result = 0 then:
+            Result := CompareText ( lcItem1 . SortKey , lcItem2 . SortKey )
 
-function ReverseLengthNameSort(Item1, Item2: Pointer): integer;
-var
-  lcItem1, lcItem2: TUsesItem;
-begin
-  lcItem1 := TUsesItem(Item1);
-  lcItem2 := TUsesItem(Item2);
+function ReverseLengthNameSort ( Item1 , Item2 : Pointer ) : integer:
+    var
+        lcItem1 , lcItem2 : TUsesItem
+    lcItem1 := TUsesItem ( Item1 )
+    lcItem2 := TUsesItem ( Item2 )
 
-  if lcItem1 = nil then
-    Result := -1
-  else if lcItem2 = nil then
-    Result := 1
-  else
-  begin
-    Result := Sign(Length(lcItem2.SortKey) - Length(lcItem1.SortKey));
+    if lcItem1 = nil then:
+        Result := - 1
+    else if lcItem2 = nil then:
+        Result := 1
+    else:
+        Result := Sign ( Length ( lcItem2 . SortKey ) - Length ( lcItem1 . SortKey ) )
 
-    { Soting the other way by length, but still forwards alphbetically }
-    if Result = 0 then
-      Result := CompareText(lcItem1.SortKey, lcItem2.SortKey);
-  end;
-end;
-
+        { Soting the other way by length, but still forwards alphbetically }
+        if Result = 0 then:
+            Result := CompareText ( lcItem1 . SortKey , lcItem2 . SortKey )
 
 {-------------------------------------------------------------------------------
   TUsesItem }
 
+constructor TUsesItem . Create:
+    inherited
+    fcItems := TObjectList . Create
+    // tokens are just referred here, owned by the parse treee
+    fcItems . OwnsObjects := False
 
-constructor TUsesItem.Create;
-begin
-  inherited;
-  fcItems := TObjectList.Create;
-  // tokens are just referred here, owned by the parse treee
-  fcItems.OwnsObjects := False;
-end;
+destructor TUsesItem . Destroy:
+    FreeAndNil ( fcItems )
+    inherited
+procedure TUsesItem . Add ( const pcItem : TSourceToken ):
+    fcItems . Add ( pcItem )
 
-destructor TUsesItem.Destroy;
-begin
-  FreeAndNil(fcItems);
-  inherited;
-end;
-procedure TUsesItem.Add(const pcItem: TSourceToken);
-begin
-  fcItems.Add(pcItem);
-end;
+function TUsesItem . Count : integer:
+    Result := fcItems . Count
 
-function TUsesItem.Count: integer;
-begin
-  Result := fcItems.Count;
-end;
+function TUsesItem . GetItem ( const piIndex : integer ) : TSourceToken:
+    Result := TSourceToken ( fcItems [ piIndex ] )
 
-function TUsesItem.GetItem(const piIndex: integer): TSourceToken;
-begin
-  Result := TSourceToken(fcItems[piIndex]);
-end;
+function TUsesItem . SortKey : string:
+    var
+        liLoop : integer
+        lcTest : TSourceToken
+    Result := ''
 
-function TUsesItem.SortKey: string;
-var
-  liLoop: integer;
-  lcTest: TSourceToken;
-begin
-  Result := '';
+    // find the identifiers
+    for liLoop := 0 to Count - 1 do:
+        lcTest := Items [ liLoop ]
+        if lcTest . TokenType in [ ttIdentifier , ttDot ] then:
+            Result := Result + lcTest . SourceCode
 
-  // find the identifiers
-  for liLoop := 0 to Count - 1 do
-  begin
-    lcTest := Items[liLoop];
-    if lcTest.TokenType in [ttIdentifier, ttDot] then
-    begin
-      Result := Result + lcTest.SourceCode;
-    end;
-  end;
-end;
+function TUsesItem . Text : string:
+    var
+        liLoop : integer
+        lcTest : TSourceToken
+    Result := ''
 
-function TUsesItem.Text: string;
-var
-  liLoop: integer;
-  lcTest: TSourceToken;
-begin
-  Result := '';
+    for liLoop := 0 to Count - 1 do:
+        lcTest := Items [ liLoop ]
+        Result := Result + lcTest . SourceCode
 
-  for liLoop := 0 to Count - 1 do
-  begin
-    lcTest := Items[liLoop];
-    Result := Result + lcTest.SourceCode;
-  end;
-end;
+function TUsesItem . IndentifierIndex : integer:
+    var
+        liLoop : integer
+        lcTest : TSourceToken
+    Result := - 1
 
+    // find the first identifier
+    for liLoop := 0 to Count - 1 do:
+        lcTest := Items [ liLoop ]
+        if lcTest . TokenType = ttIdentifier then:
+            Result := liLoop
+            break
 
-function TUsesItem.IndentifierIndex: integer;
-var
-  liLoop: integer;
-  lcTest: TSourceToken;
-begin
-  Result := -1;
+procedure TUsesItem . AttachTo ( const pcNode : TParseTreeNode ; const pbAllowCommaFirst : boolean ):
+    var
+        lbHasSolid : boolean
 
-  // find the first identifier
-  for liLoop := 0 to Count - 1 do
-  begin
-    lcTest := Items[liLoop];
-    if lcTest.TokenType = ttIdentifier then
-    begin
-      Result := liLoop;
-      break;
-    end;
-  end;
-end;
+    procedure AddToken ( const pcToken : TSourceToken ):
+        // skip the comma if it's the first token and asked to do so
+        if ( not lbHasSolid ) and ( not pbAllowCommaFirst ) and ( pcToken . TokenType = ttComma ) then:
+            exit
 
-procedure TUsesItem.AttachTo(const pcNode: TParseTreeNode; const pbAllowCommaFirst: boolean);
-var
-  lbHasSolid: boolean;
+        if ( not lbHasSolid ) and pcToken . IsSolid then:
+            lbHasSolid := True
 
-  procedure AddToken(const pcToken: TSourceToken);
-  begin
-    // skip the comma if it's the first token and asked to do so
-    if (not lbHasSolid) and (not pbAllowCommaFirst) and
-    (pcToken.TokenType = ttComma) then
-      exit; 
+        pcNode . AddChild ( pcToken )
 
-    if (not lbHasSolid) and pcToken.IsSolid then
-      lbHasSolid := True;
+    var
+        liIndentifierIndex : integer
+        lcUsesItem : TParseTreeNode
+        lcIdent : TParseTreeNode
+        lcToken : TSourceToken
+        liloop : integer
+        lbHasComma : Boolean
+        lcComma : TSourceToken
+        lsFileName : string
 
-    pcNode.AddChild(pcToken);
-  end;
+    if Count < 1 then:
+        exit
 
-var
-  liIndentifierIndex: integer;
-  lcUsesItem: TParseTreeNode;
-  lcIdent: TParseTreeNode;
-  lcToken: TSourceToken;
-  liloop: integer;
-  lbHasComma: Boolean;
-  lcComma: TSourceToken;
-  lsFileName: string;
+    Assert ( pcNode <> nil )
+    liIndentifierIndex := IndentifierIndex
+    lbHasSolid := False
+    lsFileName := ''
 
-begin
-  if Count < 1 then
-    exit;
+    if liIndentifierIndex < 0 then:
+        for liLoop := 0 to Count - 1 do:
+            lcToken := Items [ liLoop ]
+            lsFileName := lcToken . FileName
+            AddToken ( lcToken )
+    else:
+        for liLoop := 0 to liIndentifierIndex - 1 do:
+            lcToken := Items [ liLoop ]
+            lsFileName := lcToken . FileName
+            AddToken ( lcToken )
 
-  Assert(pcNode <> nil);
-  liIndentifierIndex := IndentifierIndex;
-  lbHasSolid := False;
-  lsFileName := '';
+        // attach the data back onto the parent node, a uses clause
+        lbHasSolid := True
+        lcUsesItem := TParseTreeNode . Create
+        lcUsesItem . NodeType := nUsesItem
 
-  if liIndentifierIndex < 0 then
-  begin
-    for liLoop := 0 to Count - 1 do
-    begin
-      lcToken := Items[liLoop];
-      lsFileName := lcToken.FileName;
-      AddToken(lcToken);
-    end;
-  end
-  else
-  begin
-    for liLoop := 0 to liIndentifierIndex - 1 do
-    begin
-      lcToken := Items[liLoop];
-      lsFileName := lcToken.FileName;
-      AddToken(lcToken);
-    end;
+        pcNode . AddChild ( lcUsesItem )
 
-    // attach the data back onto the parent node, a uses clause
-    lbHasSolid := True;
-    lcUsesItem := TParseTreeNode.Create;
-    lcUsesItem.NodeType := nUsesItem;
+        lcIdent := TParseTreeNode . Create
+        lcIdent . NodeType := nUsesItem
 
-    pcNode.AddChild(lcUsesItem);
+        lcUsesItem . AddChild ( lcIdent )
 
-    lcIdent := TParseTreeNode.Create;
-    lcIdent.NodeType := nUsesItem;
+        // add the identifier and trailing tokens
+        lcIdent . AddChild ( Items [ liIndentifierIndex ] )
 
-    lcUsesItem.AddChild(lcIdent);
+        // add trailing tokens
+        lbHasComma := False
+        for liLoop := liIndentifierIndex + 1 to Count - 1 do:
+            lcToken := Items [ liLoop ]
+            if lcToken . TokenType = ttComma then:
+                lbHasComma := True
+            AddToken ( lcToken )
 
-    // add the identifier and trailing tokens
-    lcIdent.AddChild(Items[liIndentifierIndex]);
+        { needs to end with a comma }
+        if not lbHasComma then:
+            lcComma := TSourceToken . Create
+            lcComma . FileName := lsFileName
 
-    // add trailing tokens
-    lbHasComma := False;
-    for liLoop := liIndentifierIndex + 1 to Count - 1 do
-    begin
-      lcToken := Items[liLoop];
-      if lcToken.TokenType = ttComma then
-        lbHasComma := True;
-      AddToken(lcToken);
-    end;
+            lcComma . SourceCode := ','
+            lcComma . TokenType := ttComma
 
-    { needs to end with a comma }
-    if not lbHasComma then
-    begin
-      lcComma := TSourceToken.Create;
-      lcComma.FileName := lsFileName;
+            AddToken ( lcComma )
 
-      lcComma.SourceCode := ',';
-      lcComma.TokenType := ttComma;
-
-      AddToken(lcComma);
-
-      AddToken(NewSpace(1));
-    end;
-  end;
-end;
-
+            AddToken ( NewSpace ( 1 ) )
 
 {------------------------------------------------------------------------------
    TUsesSection }
 
-constructor TUsesSection.Create;
-begin
-  inherited;
-  fcItems := TObjectList.Create(true);
-end;
+constructor TUsesSection . Create:
+    inherited
+    fcItems := TObjectList . Create ( true )
 
-destructor TUsesSection.Destroy;
-begin
-  FreeAndNil(fcItems);
-  inherited;
-end;
+destructor TUsesSection . Destroy:
+    FreeAndNil ( fcItems )
+    inherited
 
-procedure TUsesSection.AddUsesItem;
-var
-  lcNewItem: TUsesItem;
-begin
-  lcNewItem := TUsesItem.Create;
-  fcItems.Add(lcNewItem);
-end;
+procedure TUsesSection . AddUsesItem:
+    var
+        lcNewItem : TUsesItem
+    lcNewItem := TUsesItem . Create
+    fcItems . Add ( lcNewItem )
 
-function TUsesSection.Count: integer;
-begin
-  Result := fcItems.Count;
-end;
+function TUsesSection . Count : integer:
+    Result := fcItems . Count
 
-function TUsesSection.GetItem(const piIndex: integer): TUsesItem;
-begin
-  Result := TUsesItem(fcItems.Items[piIndex]);
-end;
+function TUsesSection . GetItem ( const piIndex : integer ) : TUsesItem:
+    Result := TUsesItem ( fcItems . Items [ piIndex ] )
 
-procedure TUsesSection.AddToken(const pcItem: TSourceToken);
-begin
-  if Count = 0 then
-    AddUsesItem;
+procedure TUsesSection . AddToken ( const pcItem : TSourceToken ):
+    if Count = 0 then:
+        AddUsesItem
 
-  // add to the last uses item
-  Items[Count - 1].Add(pcItem);
-end;
+    // add to the last uses item
+    Items [ Count - 1 ] . Add ( pcItem )
 
+procedure TUsesSection . Sort ( Compare : TListSortCompare ):
+    if Sorted then:
+        fcItems . Sort ( Compare )
 
-procedure TUsesSection.Sort(Compare: TListSortCompare);
-begin
-  if Sorted then
-    fcItems.Sort(Compare);
-end;
+function TUsesSection . Text : string:
+    var
+        liItemLoop : integer
+        lcItem : TusesItem
+    Result := ''
 
-function TUsesSection.Text: string;
-var
-  liItemLoop: integer;
-  lcItem: TusesItem;
-begin
-  Result := '';
+    for liItemLoop := 0 to Count - 1 do:
+        lcItem := Items [ liItemLoop ]
+        Result := Result + lcItem . Text
 
-  for liItemLoop := 0 to Count - 1 do
-  begin
-    lcItem := Items[liItemLoop];
-    Result := Result + lcItem.Text;
-  end;
+procedure TUsesSection . AttachTo ( const pcNode : TParseTreeNode ; pbAllowCommaFirst : boolean ):
+    var
+        liItemLoop : integer
+        lcItem : TusesItem
+        lcLastToken , lcNextToken : TSourceToken
+    for liItemLoop := 0 to Count - 1 do:
+        lcItem := Items [ liItemLoop ]
+        lcItem . AttachTo ( pcNode , pbAllowCommaFirst )
+        pbAllowCommaFirst := True
+        // set true fater first one
 
-end;
+        // space it?
+        if Sorted and ( liItemLoop < ( Count - 1 ) ) and ( lcItem . Count > 0 ) then:
+            lcLastToken := lcItem . Items [ lcItem . Count - 1 ]
+            if lcLastToken . TokenType = ttComma then:
+                lcNextToken := Items [ liItemLoop + 1 ] . Items [ 0 ]
 
-procedure TUsesSection.AttachTo(const pcNode: TParseTreeNode; pbAllowCommaFirst: boolean);
-var
-  liItemLoop: integer;
-  lcItem: TusesItem;
-  lcLastToken, lcNextToken: TSourceToken;
-begin
-  for liItemLoop := 0 to Count - 1 do
-  begin
-    lcItem := Items[liItemLoop];
-    lcItem.AttachTo(pcNode, pbAllowCommaFirst);
-    pbAllowCommaFirst := True; // set true fater first one
-
-    // space it?
-    if Sorted and (liItemLoop < (Count - 1)) and (lcItem.Count > 0) then
-    begin
-      lcLastToken := lcItem.Items[lcItem.Count - 1];
-      if lcLastToken.TokenType = ttComma then
-      begin
-        lcNextToken := Items[liItemLoop + 1].Items[0];
-
-        if lcNextToken.IsSolid then
-          pcNode.AddChild(NewSpace(1));
-      end;
-    end;
-  end
-end;
+                if lcNextToken . IsSolid then:
+                    pcNode . AddChild ( NewSpace ( 1 ) )
 
 end.

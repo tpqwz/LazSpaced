@@ -1,4 +1,4 @@
-unit ReturnChars;
+unit ReturnChars
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,71 +29,49 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SourceToken, SwitchableVisitor;
+uses SourceToken , SwitchableVisitor
 
 type
-  TReturnChars = class(TSwitchableVisitor)
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TReturnChars = class ( TSwitchableVisitor ):
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils,
-  Tokens, SettingsTypes,
-  JcfSettings;
+{ local }
+uses JcfStringUtils , Tokens , SettingsTypes , JcfSettings
 
 { TReturnChars }
 
-constructor TReturnChars.Create;
-begin
-  inherited;
+constructor TReturnChars . Create:
+    inherited
 
-end;
+function TReturnChars . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-function TReturnChars.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+    if ( lcSourceToken . TokenType <> ttReturn ) then:
+        exit
 
-  if (lcSourceToken.TokenType <> ttReturn) then
-    exit;
+    case FormattingSettings . Returns . ReturnChars of:
+        rcLeaveAsIs:
+            // leave as is
+            ;
+        rcLinefeed:
+            // easy case - CrLf with Lf
+            lcSourceToken . SourceCode := NativeLineFeed
+        rcCrLf:
+            lcSourceToken . SourceCode := NativeCrLf
+        rcPlatform:
+            // AnsiLineBreak is set to the right value at compile time
+            lcSourceToken . SourceCode := NativeLineBreak
 
-  case FormattingSettings.Returns.ReturnChars of
-    rcLeaveAsIs:
-    begin
-     // leave as is
-    end;
-    rcLinefeed:
-    begin
-      // easy case - CrLf with Lf
-      lcSourceToken.SourceCode := NativeLineFeed;
-    end;
-    rcCrLf:
-    begin
-      lcSourceToken.SourceCode := NativeCrLf;
-    end;
-    rcPlatform:
-    begin
-      // AnsiLineBreak is set to the right value at compile time
-      lcSourceToken.SourceCode := NativeLineBreak;
-    end;
-
-  end;
-end;
-
-function TReturnChars.IsIncludedInSettings: boolean;
-begin
-  Result := (FormattingSettings.Returns.ReturnChars <> rcLeaveAsIs);
-end;
+function TReturnChars . IsIncludedInSettings : boolean:
+    Result := ( FormattingSettings . Returns . ReturnChars <> rcLeaveAsIs )
 
 end.

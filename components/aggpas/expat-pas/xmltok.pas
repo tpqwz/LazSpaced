@@ -38,293 +38,262 @@
 // 22.06.2006-Milano: -"-
 //
 { xmltok.pas }
-unit
- xmltok ;
+unit xmltok
 
-INTERFACE
+interface
 
-uses
- expat_basics ,
- expat_external ;
+uses expat_basics , expat_external
 
 {$I expat_mode.inc }
 
 { CONSTANTS DEFINITION }
 const
-{ The following token may be returned by XmlContentTok }
- XML_TOK_TRAILING_RSQB = -5; { ] or ]] at the end of the scan; might be
+    { The following token may be returned by XmlContentTok }
+    XML_TOK_TRAILING_RSQB = - 5
+    { ] or ]] at the end of the scan; might be
                                start of illegal ]]> sequence }
 
-{ The following tokens may be returned by both XmlPrologTok and XmlContentTok. }
- XML_TOK_NONE         = -4;  { The string to be scanned is empty }
- XML_TOK_TRAILING_CR  = -3;  { A CR at the end of the scan;
+    { The following tokens may be returned by both XmlPrologTok and XmlContentTok. }
+    XML_TOK_NONE = - 4
+    { The string to be scanned is empty }
+    XML_TOK_TRAILING_CR = - 3
+    { A CR at the end of the scan;
                                     might be part of CRLF sequence }
- XML_TOK_PARTIAL_CHAR = -2;  { only part of a multibyte sequence }
- XML_TOK_PARTIAL      = -1;  { only part of a token }
- XML_TOK_INVALID      = 0;
+    XML_TOK_PARTIAL_CHAR = - 2
+    { only part of a multibyte sequence }
+    XML_TOK_PARTIAL = - 1
+    { only part of a token }
+    XML_TOK_INVALID = 0
 
-{ The following tokens are returned by XmlContentTok; some are also
+    { The following tokens are returned by XmlContentTok; some are also
   returned by XmlAttributeValueTok, XmlEntityTok, XmlCdataSectionTok. }
- XML_TOK_START_TAG_WITH_ATTS     = 1;
- XML_TOK_START_TAG_NO_ATTS       = 2;
- XML_TOK_EMPTY_ELEMENT_WITH_ATTS = 3;  { empty element tag <e/> }
- XML_TOK_EMPTY_ELEMENT_NO_ATTS   = 4;
- XML_TOK_END_TAG                 = 5;
- XML_TOK_DATA_CHARS              = 6;
- XML_TOK_DATA_NEWLINE            = 7;
- XML_TOK_CDATA_SECT_OPEN         = 8;
- XML_TOK_ENTITY_REF              = 9;
- XML_TOK_CHAR_REF                = 10; { numeric character reference }
+    XML_TOK_START_TAG_WITH_ATTS = 1
+    XML_TOK_START_TAG_NO_ATTS = 2
+    XML_TOK_EMPTY_ELEMENT_WITH_ATTS = 3
+    { empty element tag <e/> }
+    XML_TOK_EMPTY_ELEMENT_NO_ATTS = 4
+    XML_TOK_END_TAG = 5
+    XML_TOK_DATA_CHARS = 6
+    XML_TOK_DATA_NEWLINE = 7
+    XML_TOK_CDATA_SECT_OPEN = 8
+    XML_TOK_ENTITY_REF = 9
+    XML_TOK_CHAR_REF = 10
+    { numeric character reference }
 
-{ The following tokens may be returned by both XmlPrologTok and XmlContentTok. }
- XML_TOK_PI       = 11;                { processing instruction }
- XML_TOK_XML_DECL = 12;                { XML decl or text decl }
- XML_TOK_COMMENT  = 13;
- XML_TOK_BOM      = 14;                { Byte order mark }
+    { The following tokens may be returned by both XmlPrologTok and XmlContentTok. }
+    XML_TOK_PI = 11
+    { processing instruction }
+    XML_TOK_XML_DECL = 12
+    { XML decl or text decl }
+    XML_TOK_COMMENT = 13
+    XML_TOK_BOM = 14
+    { Byte order mark }
 
-{ The following tokens are returned only by XmlPrologTok }
- XML_TOK_PROLOG_S         = 15;
- XML_TOK_DECL_OPEN        = 16;        { <!foo }
- XML_TOK_DECL_CLOSE       = 17;        { > }
- XML_TOK_NAME             = 18;
- XML_TOK_NMTOKEN          = 19;
- XML_TOK_POUND_NAME       = 20;        { #name }
- XML_TOK_OR               = 21;        { | }
- XML_TOK_PERCENT          = 22;
- XML_TOK_OPEN_PAREN       = 23;
- XML_TOK_CLOSE_PAREN      = 24;
- XML_TOK_OPEN_BRACKET     = 25;
- XML_TOK_CLOSE_BRACKET    = 26;
- XML_TOK_LITERAL          = 27;
- XML_TOK_PARAM_ENTITY_REF = 28;
- XML_TOK_INSTANCE_START   = 29;
+    { The following tokens are returned only by XmlPrologTok }
+    XML_TOK_PROLOG_S = 15
+    XML_TOK_DECL_OPEN = 16
+    { <!foo }
+    XML_TOK_DECL_CLOSE = 17
+    { > }
+    XML_TOK_NAME = 18
+    XML_TOK_NMTOKEN = 19
+    XML_TOK_POUND_NAME = 20
+    { #name }
+    XML_TOK_OR = 21
+    { | }
+    XML_TOK_PERCENT = 22
+    XML_TOK_OPEN_PAREN = 23
+    XML_TOK_CLOSE_PAREN = 24
+    XML_TOK_OPEN_BRACKET = 25
+    XML_TOK_CLOSE_BRACKET = 26
+    XML_TOK_LITERAL = 27
+    XML_TOK_PARAM_ENTITY_REF = 28
+    XML_TOK_INSTANCE_START = 29
 
-{ The following occur only in element type declarations }
- XML_TOK_NAME_QUESTION        = 30;    { name? }
- XML_TOK_NAME_ASTERISK        = 31;    { name* }
- XML_TOK_NAME_PLUS            = 32;    { name+ }
- XML_TOK_COND_SECT_OPEN       = 33;    { <![ }
- XML_TOK_COND_SECT_CLOSE      = 34;    { ]]> }
- XML_TOK_CLOSE_PAREN_QUESTION = 35;    { )? }
- XML_TOK_CLOSE_PAREN_ASTERISK = 36;    { )* }
- XML_TOK_CLOSE_PAREN_PLUS     = 37;    { )+ }
- XML_TOK_COMMA                = 38;
+    { The following occur only in element type declarations }
+    XML_TOK_NAME_QUESTION = 30
+    { name? }
+    XML_TOK_NAME_ASTERISK = 31
+    { name* }
+    XML_TOK_NAME_PLUS = 32
+    { name+ }
+    XML_TOK_COND_SECT_OPEN = 33
+    { <![ }
+    XML_TOK_COND_SECT_CLOSE = 34
+    { ]]> }
+    XML_TOK_CLOSE_PAREN_QUESTION = 35
+    { )? }
+    XML_TOK_CLOSE_PAREN_ASTERISK = 36
+    { )* }
+    XML_TOK_CLOSE_PAREN_PLUS = 37
+    { )+ }
+    XML_TOK_COMMA = 38
 
-{ The following token is returned only by XmlAttributeValueTok }
- XML_TOK_ATTRIBUTE_VALUE_S = 39;
+    { The following token is returned only by XmlAttributeValueTok }
+    XML_TOK_ATTRIBUTE_VALUE_S = 39
 
-{ The following token is returned only by XmlCdataSectionTok }
- XML_TOK_CDATA_SECT_CLOSE = 40;
+    { The following token is returned only by XmlCdataSectionTok }
+    XML_TOK_CDATA_SECT_CLOSE = 40
 
-{ With namespace processing this is returned by XmlPrologTok for a
+    { With namespace processing this is returned by XmlPrologTok for a
   name with a colon. }
- XML_TOK_PREFIXED_NAME = 41;
+    XML_TOK_PREFIXED_NAME = 41
 
-{$IFDEF XML_DTD }
- XML_TOK_IGNORE_SECT = 42;
+    {$IFDEF XML_DTD }
+    XML_TOK_IGNORE_SECT = 42 ; {$ENDIF } {$IFDEF XML_DTD } XML_N_STATES = 4 ; {$ELSE } XML_N_STATES = 3
 
-{$ENDIF }
+    {$ENDIF }
 
-{$IFDEF XML_DTD }
- XML_N_STATES = 4;
+    XML_PROLOG_STATE = 0
+    XML_CONTENT_STATE = 1
+    XML_CDATA_SECTION_STATE = 2
 
-{$ELSE }
- XML_N_STATES = 3;
+    {$IFDEF XML_DTD }
+    XML_IGNORE_SECTION_STATE = 3
 
-{$ENDIF }
+    {$ENDIF }
 
- XML_PROLOG_STATE        = 0;
- XML_CONTENT_STATE       = 1;
- XML_CDATA_SECTION_STATE = 2;
+    XML_N_LITERAL_TYPES = 2
+    XML_ATTRIBUTE_VALUE_LITERAL = 0
+    XML_ENTITY_VALUE_LITERAL = 1
 
-{$IFDEF XML_DTD }
- XML_IGNORE_SECTION_STATE = 3;
+    { The size of the buffer passed to XmlUtf8Encode must be at least this. }
+    XML_UTF8_ENCODE_MAX = 4
 
-{$ENDIF }
+    { The size of the buffer passed to XmlUtf16Encode must be at least this. }
+    XML_UTF16_ENCODE_MAX = 2
 
- XML_N_LITERAL_TYPES         = 2;
- XML_ATTRIBUTE_VALUE_LITERAL = 0;
- XML_ENTITY_VALUE_LITERAL    = 1;
-
-{ The size of the buffer passed to XmlUtf8Encode must be at least this. }
- XML_UTF8_ENCODE_MAX = 4;
-
-{ The size of the buffer passed to XmlUtf16Encode must be at least this. }
- XML_UTF16_ENCODE_MAX = 2;
-
-{ TYPES DEFINITION }
+    { TYPES DEFINITION }
 type
- POSITION_ptr = ^POSITION;
- POSITION = record
-  { first line and first column are 0 not 1 }
-   lineNumber   ,
-   columnNumber : XML_Size;
+    POSITION_ptr = ^ POSITION
+    { first line and first column are 0 not 1 }
+    POSITION = record:
+        lineNumber , columnNumber : XML_Size
 
-  end;
+    ATTRIBUTE_ptr = ^ ATTRIBUTE
+    ATTRIBUTE = record:
+        name , valuePtr , valueEnd : char_ptr
+        normalized : char
 
- ATTRIBUTE_ptr = ^ATTRIBUTE;
- ATTRIBUTE = record
-   name       ,
-   valuePtr   ,
-   valueEnd   : char_ptr;
-   normalized : char;
+    ENCODING_ptr_ptr = ^ ENCODING_ptr
+    ENCODING_ptr = ^ ENCODING
 
-  end;
+    SCANNER = function ( p1 : ENCODING_ptr ; p2 , p3 : char_ptr ; p4 : char_ptr_ptr ) : int
 
- ENCODING_ptr_ptr = ^ENCODING_ptr;
- ENCODING_ptr = ^ENCODING;
+    ENCODING = record:
+        scanners : array [ 0 .. XML_N_STATES - 1 ] of SCANNER
+        literalScanners : array [ 0 .. XML_N_LITERAL_TYPES - 1 ] of SCANNER
 
- SCANNER = function(p1 : ENCODING_ptr; p2 ,p3 : char_ptr; p4 : char_ptr_ptr ) : int;
+        sameName : function ( p1 : ENCODING_ptr ; p2 , p3 : char_ptr ) : int
+        nameMatchesAscii : function ( p1 : ENCODING_ptr ; p2 , p3 , p4 : char_ptr ) : int
+        nameLength : function ( p1 : ENCODING_ptr ; p2 : char_ptr ) : int
+        skipS : function ( p1 : ENCODING_ptr ; p2 : char_ptr ) : char_ptr
+        getAtts : function ( enc : ENCODING_ptr ; ptr : char_ptr ; attsMax : int ; atts : ATTRIBUTE_ptr ) : int
+        charRefNumber : function ( enc : ENCODING_ptr ; ptr : char_ptr ) : int
+        predefinedEntityName : function ( p1 : ENCODING_ptr ; p2 , p3 : char_ptr ) : int
+        updatePosition : procedure ( p1 : ENCODING_ptr ; ptr , end_ : char_ptr ; p4 : POSITION_ptr )
+        isPublicId : function ( enc : ENCODING_ptr ; ptr , end_ : char_ptr ; badPtr : char_ptr_ptr ) : int
+        utf8Convert : procedure ( enc : ENCODING_ptr ; fromP : char_ptr_ptr ; fromLim : char_ptr ; toP : char_ptr_ptr ; toLim : char_ptr )
+        utf16Convert : procedure ( enc : ENCODING_ptr ; fromP : char_ptr_ptr ; fromLim : char_ptr ; toP : int16u_ptr_ptr ; toLim : int16u_ptr )
 
- ENCODING = record
-   scanners        : array[0..XML_N_STATES - 1 ] of SCANNER;
-   literalScanners : array[0..XML_N_LITERAL_TYPES - 1 ] of SCANNER;
+        minBytesPerChar : int
 
-   sameName             : function (p1 : ENCODING_ptr; p2 ,p3 : char_ptr ) : int;
-   nameMatchesAscii     : function (p1 : ENCODING_ptr; p2 ,p3 ,p4 : char_ptr ) : int;
-   nameLength           : function (p1 : ENCODING_ptr; p2 : char_ptr ) : int;
-   skipS                : function (p1 : ENCODING_ptr; p2 : char_ptr ) : char_ptr;
-   getAtts              : function (enc : ENCODING_ptr; ptr : char_ptr; attsMax : int; atts : ATTRIBUTE_ptr ) : int;
-   charRefNumber        : function (enc : ENCODING_ptr; ptr : char_ptr ) : int;
-   predefinedEntityName : function (p1 : ENCODING_ptr; p2 ,p3 : char_ptr ) : int;
-   updatePosition       : procedure(p1 : ENCODING_ptr; ptr ,end_ : char_ptr; p4 : POSITION_ptr );
-   isPublicId           : function (enc : ENCODING_ptr; ptr ,end_ : char_ptr; badPtr : char_ptr_ptr ) : int;
-   utf8Convert          : procedure(enc : ENCODING_ptr; fromP : char_ptr_ptr; fromLim : char_ptr; toP : char_ptr_ptr; toLim : char_ptr );
-   utf16Convert         : procedure(enc : ENCODING_ptr; fromP : char_ptr_ptr; fromLim : char_ptr; toP : int16u_ptr_ptr; toLim : int16u_ptr );
+        isUtf8 , isUtf16 : char
 
-   minBytesPerChar : int;
+    INIT_ENCODING_ptr = ^ INIT_ENCODING
+    INIT_ENCODING = record:
+        initEnc : ENCODING
+        encPtr : ENCODING_ptr_ptr
 
-   isUtf8  ,
-   isUtf16 : char;
+    { GLOBAL PROCEDURES }
+function XmlInitEncoding ( p : INIT_ENCODING_ptr ; encPtr : ENCODING_ptr_ptr ; name : char_ptr ) : int
+function XmlInitEncodingNS ( p : INIT_ENCODING_ptr ; encPtr : ENCODING_ptr_ptr ; name : char_ptr ) : int
 
-  end;
+function XmlGetInternalEncoding : ENCODING_ptr
+function XmlGetInternalEncodingNS : ENCODING_ptr
 
- INIT_ENCODING_ptr = ^INIT_ENCODING;
- INIT_ENCODING = record
-   initEnc : ENCODING;
-   encPtr  : ENCODING_ptr_ptr;
+function XmlTok_ ( enc : ENCODING_ptr ; state : int ; ptr , end_ : char_ptr ; nextTokPtr : char_ptr_ptr ) : int
+function XmlPrologTok ( enc : ENCODING_ptr ; ptr , end_ : char_ptr ; nextTokPtr : char_ptr_ptr ) : int
+function XmlContentTok ( enc : ENCODING_ptr ; ptr , end_ : char_ptr ; nextTokPtr : char_ptr_ptr ) : int
+function XmlIsPublicId ( enc : ENCODING_ptr ; ptr , end_ : char_ptr ; badPtr : char_ptr_ptr ) : int
 
-  end;
+procedure XmlUtf8Convert ( enc : ENCODING_ptr ; fromP : char_ptr_ptr ; fromLim : char_ptr ; toP : char_ptr_ptr ; toLim : char_ptr )
+procedure XmlUtf16Convert ( enc : ENCODING_ptr ; fromP : char_ptr_ptr ; fromLim : char_ptr ; toP : int16u_ptr_ptr ; toLim : int16u_ptr )
 
-{ GLOBAL PROCEDURES }
- function  XmlInitEncoding  (p : INIT_ENCODING_ptr; encPtr : ENCODING_ptr_ptr; name : char_ptr ) : int;
- function  XmlInitEncodingNS(p : INIT_ENCODING_ptr; encPtr : ENCODING_ptr_ptr; name : char_ptr ) : int;
-
- function  XmlGetInternalEncoding : ENCODING_ptr;
- function  XmlGetInternalEncodingNS : ENCODING_ptr;
-
- function  XmlTok_      (enc : ENCODING_ptr; state : int; ptr, end_ : char_ptr; nextTokPtr : char_ptr_ptr ) : int;
- function  XmlPrologTok (enc : ENCODING_ptr; ptr, end_ : char_ptr; nextTokPtr : char_ptr_ptr ) : int;
- function  XmlContentTok(enc : ENCODING_ptr; ptr, end_ : char_ptr; nextTokPtr : char_ptr_ptr ) : int;
- function  XmlIsPublicId(enc : ENCODING_ptr; ptr ,end_ : char_ptr; badPtr : char_ptr_ptr ) : int;
-
- procedure XmlUtf8Convert (enc : ENCODING_ptr; fromP : char_ptr_ptr; fromLim : char_ptr; toP : char_ptr_ptr; toLim : char_ptr );
- procedure XmlUtf16Convert(enc : ENCODING_ptr; fromP : char_ptr_ptr; fromLim : char_ptr; toP : int16u_ptr_ptr; toLim : int16u_ptr );
-
- function  XmlUtf8Encode (charNumber : int; buf : char_ptr ) : int;
- function  XmlUtf16Encode(charNumber : int; buf : int16u_ptr ) : int;
+function XmlUtf8Encode ( charNumber : int ; buf : char_ptr ) : int
+function XmlUtf16Encode ( charNumber : int ; buf : int16u_ptr ) : int
 
 { This is used for performing a 2nd-level tokenization on the content
   of a literal that has already been returned by XmlTok. }
- function  XmlLiteralTok          (enc : ENCODING_ptr; literalType : int; ptr ,end_ : char_ptr; nextTokPtr : char_ptr_ptr ) : int;
- function  XmlAttributeValueTok   (enc : ENCODING_ptr; ptr ,end_ : char_ptr; nextTokPtr : char_ptr_ptr ) : int;
- function  XmlEntityValueTok      (enc : ENCODING_ptr; ptr ,end_ : char_ptr; nextTokPtr : char_ptr_ptr ) : int;
- function  XmlSameName            (enc : ENCODING_ptr; ptr1 ,ptr2 : char_ptr ) : int;
- function  XmlNameMatchesAscii    (enc : ENCODING_ptr; ptr1 ,end1 ,ptr2 : char_ptr ) : int;
- function  XmlNameLength          (enc : ENCODING_ptr; ptr : char_ptr ) : int;
- function  XmlGetAttributes       (enc : ENCODING_ptr; ptr : char_ptr; attsMax : int; atts : ATTRIBUTE_ptr ) : int;
- function  XmlCharRefNumber       (enc : ENCODING_ptr; ptr : char_ptr ) : int;
- function  XmlPredefinedEntityName(enc : ENCODING_ptr; ptr ,end_ : char_ptr ) : int;
+function XmlLiteralTok ( enc : ENCODING_ptr ; literalType : int ; ptr , end_ : char_ptr ; nextTokPtr : char_ptr_ptr ) : int
+function XmlAttributeValueTok ( enc : ENCODING_ptr ; ptr , end_ : char_ptr ; nextTokPtr : char_ptr_ptr ) : int
+function XmlEntityValueTok ( enc : ENCODING_ptr ; ptr , end_ : char_ptr ; nextTokPtr : char_ptr_ptr ) : int
+function XmlSameName ( enc : ENCODING_ptr ; ptr1 , ptr2 : char_ptr ) : int
+function XmlNameMatchesAscii ( enc : ENCODING_ptr ; ptr1 , end1 , ptr2 : char_ptr ) : int
+function XmlNameLength ( enc : ENCODING_ptr ; ptr : char_ptr ) : int
+function XmlGetAttributes ( enc : ENCODING_ptr ; ptr : char_ptr ; attsMax : int ; atts : ATTRIBUTE_ptr ) : int
+function XmlCharRefNumber ( enc : ENCODING_ptr ; ptr : char_ptr ) : int
+function XmlPredefinedEntityName ( enc : ENCODING_ptr ; ptr , end_ : char_ptr ) : int
 
- function  XmlParseXmlDecl(
-            isGeneralTextEntity : int;
-            enc : ENCODING_ptr;
-            ptr ,end_ : char_ptr;
-            badPtr ,versionPtr ,versionEndPtr ,encodingNamePtr : char_ptr_ptr;
-            namedEncodingPtr : ENCODING_ptr_ptr;
-            standalonePtr : int_ptr ) : int;
+function XmlParseXmlDecl ( isGeneralTextEntity : int ; enc : ENCODING_ptr ; ptr , end_ : char_ptr ; badPtr , versionPtr , versionEndPtr , encodingNamePtr : char_ptr_ptr ; namedEncodingPtr : ENCODING_ptr_ptr ; standalonePtr : int_ptr ) : int
 
- function  XmlParseXmlDeclNS(
-            isGeneralTextEntity : int;
-            enc : ENCODING_ptr;
-            ptr ,end_ : char_ptr;
-            badPtr ,versionPtr ,versionEndPtr ,encodingNamePtr : char_ptr_ptr;
-            namedEncodingPtr : ENCODING_ptr_ptr;
-            standalonePtr : int_ptr ) : int;
+function XmlParseXmlDeclNS ( isGeneralTextEntity : int ; enc : ENCODING_ptr ; ptr , end_ : char_ptr ; badPtr , versionPtr , versionEndPtr , encodingNamePtr : char_ptr_ptr ; namedEncodingPtr : ENCODING_ptr_ptr ; standalonePtr : int_ptr ) : int
 
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 type
- encodingFinder_func = function(enc : ENCODING_ptr; ptr ,end_ : char_ptr ) : ENCODING_ptr;
+    encodingFinder_func = function ( enc : ENCODING_ptr ; ptr , end_ : char_ptr ) : ENCODING_ptr
 
 const
-{$I ascii.inc }
+    {$I ascii.inc }
 
- KW_version : array[0..7 ] of char = (
-  ASCII_vl ,ASCII_el ,ASCII_rl ,ASCII_sl ,ASCII_il ,ASCII_ol ,ASCII_nl ,#0 );
+    KW_version : array [ 0 .. 7 ] of char = ( ASCII_vl , ASCII_el , ASCII_rl , ASCII_sl , ASCII_il , ASCII_ol , ASCII_nl , #0 )
 
- KW_encoding : array[0..8 ] of char = (
-  ASCII_el ,ASCII_nl ,ASCII_cl ,ASCII_ol ,ASCII_dl ,ASCII_il ,ASCII_nl ,ASCII_gl ,#0 );
+    KW_encoding : array [ 0 .. 8 ] of char = ( ASCII_el , ASCII_nl , ASCII_cl , ASCII_ol , ASCII_dl , ASCII_il , ASCII_nl , ASCII_gl , #0 )
 
- KW_standalone : array[0..10 ] of char = (
-  ASCII_sl ,ASCII_tl ,ASCII_al ,ASCII_nl ,ASCII_dl ,ASCII_al ,ASCII_ll ,ASCII_ol ,
-  ASCII_nl ,ASCII_el ,#0 );
+    KW_standalone : array [ 0 .. 10 ] of char = ( ASCII_sl , ASCII_tl , ASCII_al , ASCII_nl , ASCII_dl , ASCII_al , ASCII_ll , ASCII_ol , ASCII_nl , ASCII_el , #0 )
 
- KW_yes : array[0..3 ] of char = (ASCII_yl ,ASCII_el ,ASCII_sl ,#0 );
+    KW_yes : array [ 0 .. 3 ] of char = ( ASCII_yl , ASCII_el , ASCII_sl , #0 )
 
- KW_no : array[0..2 ] of char = (ASCII_nl ,ASCII_ol ,#0 );
+    KW_no : array [ 0 .. 2 ] of char = ( ASCII_nl , ASCII_ol , #0 )
 
-{ MINBPC }
-function MINBPC(enc : ENCODING_ptr ) : int;
-begin
-{$IFDEF XML_MIN_SIZE }
- result:=enc.minBytesPerChar;
+    { MINBPC }
+function MINBPC ( enc : ENCODING_ptr ) : int:
+    {$IFDEF XML_MIN_SIZE }
+    result := enc . minBytesPerChar
 
-{$ELSE }
- result:=1;
+    {$ELSE }
+    result := 1
 
-{$ENDIF }
+    {$ENDIF }
 
-end;
+{ utf8_toUtf8 }
+{unicode}
+procedure utf8_toUtf8 ( enc : ENCODING_ptr ; fromP : char_ptr_ptr ; fromLim : char_ptr ; toP : char_ptr_ptr ; toLim : char_ptr ):
+    var
+        to_ , from : char_ptr
 
-{ utf8_toUtf8 }{unicode}
-procedure utf8_toUtf8(enc : ENCODING_ptr; fromP : char_ptr_ptr; fromLim : char_ptr; toP : char_ptr_ptr; toLim : char_ptr );
-var
- to_ ,from : char_ptr;
+    { Avoid copying partial characters. }
+    if ptrcomp ( fromLim ) - ptrcomp ( fromP ^ ) > ptrcomp ( toLim ) - ptrcomp ( toP ^ ) then:
+        fromLim := char_ptr ( ptrcomp ( fromP ^ ) + ( ptrcomp ( toLim ) - ptrcomp ( toP ^ ) ) )
 
-begin
-{ Avoid copying partial characters. }
- if ptrcomp(fromLim ) - ptrcomp(fromP^ ) > ptrcomp(toLim ) - ptrcomp(toP^) then
-  begin
-   fromLim:=char_ptr(ptrcomp(fromP^ ) + (ptrcomp(toLim ) - ptrcomp(toP^ ) ) );
+        while ptrcomp ( fromLim ) > ptrcomp ( fromP ^ ) do:
+            if int8u ( char_ptr ( ptrcomp ( fromLim ) - 1 ) ^ ) and $c0 <> $80 then:
+                break
 
-   while ptrcomp(fromLim ) > ptrcomp(fromP^ ) do
-    begin
-     if int8u(char_ptr(ptrcomp(fromLim ) -1 )^ ) and $c0 <> $80 then
-      break;
+            dec ( ptrcomp ( fromLim ) )
 
-     dec(ptrcomp(fromLim ) );
+    to_ := toP ^
+    from := fromP ^
 
-    end;
+    while ptrcomp ( from ) <> ptrcomp ( fromLim ) do:
+        to_ ^ := from ^
 
-  end;
+        inc ( ptrcomp ( from ) )
+        inc ( ptrcomp ( to_ ) )
 
- to_ :=toP^;
- from:=fromP^;
-
- while ptrcomp(from ) <> ptrcomp(fromLim ) do
-  begin
-   to_^:=from^;
-
-   inc(ptrcomp(from ) );
-   inc(ptrcomp(to_ ) );
-
-  end;
-
- fromP^:=from;
- toP^  :=to_;
-
-end;
+    fromP ^ := from
+    toP ^ := to_
 
 { utf8_toUtf16 {..}{unicode}
 procedure utf8_toUtf16(enc : ENCODING_ptr; fromP : char_ptr_ptr; fromLim : char_ptr; toP : int16u_ptr_ptr; toLim : int16u_ptr );
@@ -1595,4 +1564,3 @@ end;
 END.
 
 {unicode}
-

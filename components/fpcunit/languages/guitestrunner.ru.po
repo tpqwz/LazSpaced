@@ -16,8 +16,9 @@ msgid "All Tests"
 msgstr "Все тесты"
 
 #: guitestrunner.rserrors
-#, object-pascal-format
-msgid "%s    Errors: %s"
+#, object-pascal-format, fuzzy
+#| msgid "%s    Errors: %s"
+msgid "%s Errors: %s"
 msgstr "%s    Ошибок: %s"
 
 #: guitestrunner.rsexception
@@ -36,8 +37,9 @@ msgid "Exception message: %s"
 msgstr "Сообщение исключения: %s"
 
 #: guitestrunner.rsfailures
-#, object-pascal-format
-msgid "%s     Failures: %s"
+#, object-pascal-format, fuzzy
+#| msgid "%s     Failures: %s"
+msgid "%s Failures: %s"
 msgstr "%s     Неудач: %s"
 
 #: guitestrunner.rsmessage
@@ -46,8 +48,9 @@ msgid "Message: %s"
 msgstr "Сообщение: %s"
 
 #: guitestrunner.rsnumberofexec
-#, object-pascal-format
-msgid "Number of executed tests: %s  Time elapsed: %s"
+#, object-pascal-format, fuzzy
+#| msgid "Number of executed tests: %s  Time elapsed: %s"
+msgid "Number of executed tests: %s Time elapsed: %s"
 msgstr "Количество выполненных тестов: %s  Прошедшее время: %s"
 
 #: guitestrunner.rsrunning

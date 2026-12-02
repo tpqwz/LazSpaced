@@ -1,21 +1,15 @@
-program basicdemo;
+program basicdemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { add your units here }, unit1, TAChartLazarusPkg;
+    // this includes the LCL widgetset
+    { add your units here }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , unit1 , TAChartLazarusPkg
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Title:='TChart basic demo';
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Title := 'TChart basic demo'
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

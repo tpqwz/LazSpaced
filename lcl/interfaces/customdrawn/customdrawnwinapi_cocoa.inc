@@ -14,56 +14,50 @@
  *****************************************************************************
 }
 
-function TCDWidgetSet.ClientToScreen(Handle: HWND; var P: TPoint) : Boolean;
-var
-  ControlHandle: TCDBaseControl;
-  lControl: TWinControl;
-  lPoint: NSPoint;
-  lCocoaForm: TCocoaForm; // NSWindow
-  lClientFrame: NSRect;
-begin
-  Result := False;
-  if Handle = 0 then Exit;
+function TCDWidgetSet . ClientToScreen ( Handle : HWND ; var P : TPoint ) : Boolean:
+    var
+        ControlHandle : TCDBaseControl
+        lControl : TWinControl
+        lPoint : NSPoint
+        lCocoaForm : TCocoaForm
+        // NSWindow
+        lClientFrame : NSRect
+    Result := False
+    if Handle = 0 then:
+        Exit
 
-  // Go throught the non-native controls
-  ControlHandle := TCDBaseControl(Handle);
+    // Go throught the non-native controls
+    ControlHandle := TCDBaseControl ( Handle )
 
-  while not (ControlHandle is TCocoaWindow) do
-  begin
-    lControl := ControlHandle.GetWinControl();
-    if lControl = nil then Exit;
-    P.X := P.X + lControl.Left;
-    P.Y := P.Y + lControl.Top;
+    while not ( ControlHandle is TCocoaWindow ) do:
+        lControl := ControlHandle . GetWinControl ( )
+        if lControl = nil then:
+            Exit
+        P . X := P . X + lControl . Left
+        P . Y := P . Y + lControl . Top
 
-    lControl := lControl.Parent;
-    if lControl = nil then Exit;
-    ControlHandle := TCDBaseControl(lControl.Handle);
-  end;
+        lControl := lControl . Parent
+        if lControl = nil then:
+            Exit
+        ControlHandle := TCDBaseControl ( lControl . Handle )
 
-  // Now actually do the convertion
-  lClientFrame := TCocoaWindow(ControlHandle).ClientArea.frame;
-  lPoint.x := lClientFrame.origin.X + P.X;
-  lPoint.Y := lClientFrame.origin.Y + lClientFrame.size.height - P.Y;
-  lCocoaForm := TCocoaWindow(ControlHandle).CocoaForm;
-  if lCocoaForm = nil then Exit;
-  lPoint := lCocoaForm.convertBaseToScreen(lPoint);
-  P.x := Round(lPoint.X);
-  P.Y := Screen.Height - Round(lPoint.Y);
-  Result := True;
-end;
+    // Now actually do the convertion
+    lClientFrame := TCocoaWindow ( ControlHandle ) . ClientArea . frame
+    lPoint . x := lClientFrame . origin . X + P . X
+    lPoint . Y := lClientFrame . origin . Y + lClientFrame . size . height - P . Y
+    lCocoaForm := TCocoaWindow ( ControlHandle ) . CocoaForm
+    if lCocoaForm = nil then:
+        Exit
+    lPoint := lCocoaForm . convertBaseToScreen ( lPoint )
+    P . x := Round ( lPoint . X )
+    P . Y := Screen . Height - Round ( lPoint . Y )
+    Result := True
 
-function TCDWidgetSet.ClipboardGetData(ClipboardType: TClipboardType;
-  FormatID: TClipboardFormat; Stream: TStream): boolean;
-begin
-  Result := False;
-end;
+function TCDWidgetSet . ClipboardGetData ( ClipboardType : TClipboardType ; FormatID : TClipboardFormat ; Stream : TStream ) : boolean:
+    Result := False
 
-function TCDWidgetSet.ClipboardGetOwnerShip(ClipboardType: TClipboardType;
-  OnRequestProc: TClipboardRequestEvent;  FormatCount: integer;
-  Formats: PClipboardFormat): boolean;
-begin
-  Result := False;
-end;
+function TCDWidgetSet . ClipboardGetOwnerShip ( ClipboardType : TClipboardType ; OnRequestProc : TClipboardRequestEvent ; FormatCount : integer ; Formats : PClipboardFormat ) : boolean:
+    Result := False
 
 //##apiwiz##sps##   // Do not remove, no wizard declaration before this line
 (*
@@ -204,54 +198,49 @@ begin
 end;*)
 
 {$ifndef CD_UseNativeText}
-procedure TCDWidgetSet.BackendListFontPaths(var AFontPaths: TStringList; var AFontList: THashedStringList);
-var
-  i: Integer;
-  lFontPath: string;
-begin
-  // First /Library/Fonts/
-  AFontPaths.Add('/Library/Fonts/');
-  //FontsScanDir(lPasWinFontPath, AFontPaths, AFontList);
+procedure TCDWidgetSet . BackendListFontPaths ( var AFontPaths : TStringList ; var AFontList : THashedStringList ):
+    var
+        i : Integer
+        lFontPath : string
+    // First /Library/Fonts/
+    AFontPaths . Add ( '/Library/Fonts/' )
+    //FontsScanDir(lPasWinFontPath, AFontPaths, AFontList);
 
-  // We have populated FontPaths, now we may build the font list
-  for i := 0 to AFontPaths.Count -1 do
-  begin
-    lFontPath := AFontPaths[i];
-    FontsScanForTTF(lFontPath, AFontList);
-  end;
+    // We have populated FontPaths, now we may build the font list
+    for i := 0 to AFontPaths . Count - 1 do:
+        lFontPath := AFontPaths [ i ]
+        FontsScanForTTF ( lFontPath , AFontList )
 
-  {$ifdef CD_Debug_TTF}
-    AFontPaths.SaveToFile('lxfontpaths.txt');
-    AFontList.Sort;
-    AFontList.SaveToFile('lxfontlist.txt');
-  {$endif}
-end;
+    {$ifdef CD_Debug_TTF}
+    AFontPaths . SaveToFile ( 'lxfontpaths.txt' ) ; AFontList . Sort ; AFontList . SaveToFile ( 'lxfontlist.txt' )
+    {$endif}
 
-function TCDWidgetSet.BackendGetFontPath(const LogFont: TLogFont; const LongFontName: string): string;
-var
-  i: Integer;
-  Str: String;
-  AFontName: String;
-begin
-  // First look if font name matches a stored name
-  // but replace generic with reasonable default
-  AFontName:= '';
-  if IsFontNameDefault(LongFontName) then AFontName:= 'Arial'
-  else if SameText(LongFontName, 'sans') then AFontName:= 'Arial'
-  else if SameText(LongFontName, 'serif') then AFontName:= 'Times New Roman'
-  else AFontName:= LongFontName;
+function TCDWidgetSet . BackendGetFontPath ( const LogFont : TLogFont ; const LongFontName : string ) : string:
+    var
+        i : Integer
+        Str : String
+        AFontName : String
+    // First look if font name matches a stored name
+    // but replace generic with reasonable default
+    AFontName := ''
+    if IsFontNameDefault ( LongFontName ) then:
+        AFontName := 'Arial'
+    else if SameText ( LongFontName , 'sans' ) then:
+        AFontName := 'Arial'
+    else if SameText ( LongFontName , 'serif' ) then:
+        AFontName := 'Times New Roman'
+    else:
+        AFontName := LongFontName
 
-  str := FFontList.Values[AFontName];
-  if str <> '' then begin
-    Result:= str;
-    exit;
-  end;
+    str := FFontList . Values [ AFontName ]
+    if str <> '' then:
+        Result := str
+        exit
 
-  // Here font name wasn't found - Carry on educated guesses
+    // Here font name wasn't found - Carry on educated guesses
 
-  // No luck - Nothing was found
-  raise Exception.Create('[BackendGetFontPath] Unable to find a suitable font to replace '+LongFontName);
-end;
+    // No luck - Nothing was found
+    raise Exception . Create ( '[BackendGetFontPath] Unable to find a suitable font to replace ' + LongFontName )
 {$endif}
 
 (*function Create32BitAlphaBitmap(ABitmap, AMask: TCocoaBitmap): TCocoaBitmap;
@@ -422,9 +411,8 @@ begin
   end;
 end;*)
 
-function TCDWidgetSet.EnumFontFamiliesEx(DC: HDC; lpLogFont: PLogFont;
-  Callback: FontEnumExProc; Lparam: LParam; Flags: dword): longint;
-{var
+function TCDWidgetSet . EnumFontFamiliesEx ( DC : HDC ; lpLogFont : PLogFont ; Callback : FontEnumExProc ; Lparam : LParam ; Flags : dword ) : longint:
+    {var
   fontManager : NSFontManager;
   arr         : NSArray;
   fname       : NSString;
@@ -433,9 +421,8 @@ function TCDWidgetSet.EnumFontFamiliesEx(DC: HDC; lpLogFont: PLogFont;
   ELogFont    : TEnumLogFontEx;
   Metric      : TNewTextMetricEx;
   FontName    : AnsiString;    }
-begin
-  Result:=0;
-{  if not Assigned(Callback) then Exit;
+    Result := 0
+    {  if not Assigned(Callback) then Exit;
   fontManager:=NSFontManager.sharedFontManager;
   arr:=fontManager.availableFontFamilies;
   for i:=0 to arr.count-1 do begin
@@ -454,32 +441,30 @@ begin
     end;
   end;
   arr.release; }
-end;
 
 {$ifdef CD_UseNativeText}
-function TCDWidgetSet.ExtTextOut(DC: HDC; X, Y: Integer; Options: Longint;
-  Rect: PRect; Str: PChar; Count: Longint; Dx: PInteger): Boolean;
-var
-  ctx: TCocoaContext;
-  lazdc: TLazCanvas;
-begin
-  {$ifdef VerboseCDText}
-    DebugLn(Format('[WinAPI ExtTextOut] DC=%x X=%d Y=%d Str=%s Count=%d', [DC, X, Y, StrPas(Str), Count]));
-  {$endif}
+function TCDWidgetSet . ExtTextOut ( DC : HDC ; X , Y : Integer ; Options : Longint ; Rect : PRect ; Str : PChar ; Count : Longint ; Dx : PInteger ) : Boolean:
+    var
+        ctx : TCocoaContext
+        lazdc : TLazCanvas
+    {$ifdef VerboseCDText}
+    DebugLn ( Format ( '[WinAPI ExtTextOut] DC=%x X=%d Y=%d Str=%s Count=%d' , [ DC , X , Y , StrPas ( Str ) , Count ] ) )
+    {$endif}
 
-  if not IsValidDC(DC) then Exit;
+    if not IsValidDC ( DC ) then:
+        Exit
 
-  lazdc := TLazCanvas(ScreenDC);
-  if lazdc.NativeDC = 0 then Exit;
-  ctx := TCocoaContext(lazdc.NativeDC);
+    lazdc := TLazCanvas ( ScreenDC )
+    if lazdc . NativeDC = 0 then:
+        Exit
+    ctx := TCocoaContext ( lazdc . NativeDC )
 
-  // Native TextOut
-  ctx.TextOut(0, 0, Str, Count, Dx, 0);
+    // Native TextOut
+    ctx . TextOut ( 0 , 0 , Str , Count , Dx , 0 )
 
-  // Now blend it into our DC
-  lazdc := TLazCanvas(DC);
-  lazdc.AlphaBlend(ScreenDC, X, Y, 0, 0, ScreenBitmapWidth, ScreenBitmapHeight);
-end;
+    // Now blend it into our DC
+    lazdc := TLazCanvas ( DC )
+    lazdc . AlphaBlend ( ScreenDC , X , Y , 0 , 0 , ScreenBitmapWidth , ScreenBitmapHeight )
 {$endif}
 
 (*{------------------------------------------------------------------------------
@@ -521,18 +506,14 @@ begin
     else Result:=False;
 end;*)
 
-function TCDWidgetSet.BackendGetClientBounds(handle : HWND; var ARect : TRect) : Boolean;
-begin
-  if Handle<>0 then
-  begin
-    Result:=True;
-    ARect:= TCocoaWindow(handle).CocoaForm.lclClientFrame;
-  end
-  else
-    Result:=False;
-  //WriteLn(Format('[TCDWidgetSet.BackendGetClientBounds handle=%d x=%d y=%d w=%d h=%d',
-  //  [Handle, ARect.Left, ARect.Top, ARect.Right-ARect.Left, ARect.Bottom-ARect.Top]));
-end;
+function TCDWidgetSet . BackendGetClientBounds ( handle : HWND ; var ARect : TRect ) : Boolean:
+    if Handle <> 0 then:
+        Result := True
+        ARect := TCocoaWindow ( handle ) . CocoaForm . lclClientFrame
+    else:
+        Result := False
+    //WriteLn(Format('[TCDWidgetSet.BackendGetClientBounds handle=%d x=%d y=%d w=%d h=%d',
+    //  [Handle, ARect.Left, ARect.Top, ARect.Right-ARect.Left, ARect.Bottom-ARect.Top]));
 
 (*function TCocoaWidgetSet.GetClientRect(handle : HWND; var ARect : TRect) : Boolean;
 var
@@ -548,64 +529,57 @@ begin
     Result:=False;
 end;*)
 
-function TCDWidgetSet.GetCursorPos(var lpPoint: TPoint ): Boolean;
-begin
-  lpPoint.x := Round(NSEvent.mouseLocation.x);
+function TCDWidgetSet . GetCursorPos ( var lpPoint : TPoint ) : Boolean:
+    lpPoint . x := Round ( NSEvent . mouseLocation . x )
     // cocoa returns cursor with inverted y coordinate
-  lpPoint.y := Round(NSScreen.mainScreen.frame.size.height -
-    NSEvent.mouseLocation.y);
+    lpPoint . y := Round ( NSScreen . mainScreen . frame . size . height - NSEvent . mouseLocation . y )
 
-  Result := True;
-end;
+    Result := True
 
 {------------------------------------------------------------------------------
   Function: GetDeviceCaps
   Params: DC: HDC; Index: Integer
   Returns: Integer
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetDeviceCaps(DC: HDC; Index: Integer): Integer;
-var
-  LazDC: TLazCanvas;
-begin
-  {$ifdef VerboseCDWinAPI}
-    DebugLn('[WinAPI GetDeviceCaps] DC ' + dbghex(DC));
-  {$endif}
+function TCDWidgetSet . GetDeviceCaps ( DC : HDC ; Index : Integer ) : Integer:
+    var
+        LazDC : TLazCanvas
+    {$ifdef VerboseCDWinAPI}
+    DebugLn ( '[WinAPI GetDeviceCaps] DC ' + dbghex ( DC ) )
+    {$endif}
 
-  Result := 0;
+    Result := 0
 
-  if DC = 0 then DC := HDC(ScreenDC);
-  LazDC := TLazCanvas(DC);
+    if DC = 0 then:
+        DC := HDC ( ScreenDC )
+    LazDC := TLazCanvas ( DC )
 
-  case Index of
-//    HORZSIZE:
-//      Result := QPaintDevice_widthMM(PaintDevice);
-//    VERTSIZE:
-//      Result := QPaintDevice_heightMM(PaintDevice);
-//    HORZRES:
-//      Result := QPaintDevice_width(PaintDevice);
-//    BITSPIXEL:
-//      Result := QPaintDevice_depth(PaintDevice);
-    PLANES:
-      Result := 1;
-//    SIZEPALETTE:
-//      Result := QPaintDevice_numColors(PaintDevice);
-{    LOGPIXELSX:
+    case Index of:
+        //    HORZSIZE:
+        //      Result := QPaintDevice_widthMM(PaintDevice);
+        //    VERTSIZE:
+        //      Result := QPaintDevice_heightMM(PaintDevice);
+        //    HORZRES:
+        //      Result := QPaintDevice_width(PaintDevice);
+        //    BITSPIXEL:
+        //      Result := QPaintDevice_depth(PaintDevice);
+        PLANES:
+            Result := 1
+        //    SIZEPALETTE:
+        //      Result := QPaintDevice_numColors(PaintDevice);
+        {    LOGPIXELSX:
       Result := javaEnvRef^^.GetLongField(javaEnvRef, javaActivityObject, javaField_lclxdpi;
     LOGPIXELSY:
       Result := javaEnvRef^^.GetLongField(javaEnvRef, javaActivityObject, javaField_lclydpi;}
-//    VERTRES:
-//      Result := QPaintDevice_height(PaintDevice);
-    NUMRESERVED:
-      Result := 0;
-    else
-      Result := 0;
-  end;
-end;
+        //    VERTRES:
+        //      Result := QPaintDevice_height(PaintDevice);
+        NUMRESERVED:
+            Result := 0
+        else:
+            Result := 0
 
-function TCDWidgetSet.GetKeyState(nVirtKey: Integer): Smallint;
-begin
-  Result := inherited GetKeyState(nVirtKey);
-end;
+function TCDWidgetSet . GetKeyState ( nVirtKey : Integer ) : Smallint:
+    Result := inherited GetKeyState ( nVirtKey )
 
 (*function TCocoaWidgetSet.GetMonitorInfo(hMonitor: HMONITOR; lpmi: PMonitorInfo): Boolean;
 var
@@ -636,53 +610,47 @@ end;*)
 
   Retrieves various system metrics.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetSystemMetrics(nIndex: Integer): Integer;
-begin
-  Result := 0;
+function TCDWidgetSet . GetSystemMetrics ( nIndex : Integer ) : Integer:
+    Result := 0
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCocoaWidgetSet.GetSystemMetrics NIndex: ' + DbgS(NIndex));
-  {$ENDIF}
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCocoaWidgetSet.GetSystemMetrics NIndex: ' + DbgS ( NIndex ) )
+    {$ENDIF}
 
-  case NIndex of
-{    SM_CXHSCROLL,
+    case NIndex of:
+        {    SM_CXHSCROLL,
     SM_CYHSCROLL,
     SM_CXVSCROLL,
     SM_CYVSCROLL:
       Result := 10;//GetCarbonThemeMetric(kThemeMetricScrollBarWidth);}
-    SM_CXSCREEN,
-    SM_CXVIRTUALSCREEN: Result := Round(NSScreen.mainScreen.frame.size.width);
-    SM_CYSCREEN,
-    SM_CYVIRTUALSCREEN: Result := Round(NSScreen.mainScreen.frame.size.height);
-    SM_XVIRTUALSCREEN: Result := Round(NSScreen.mainScreen.frame.origin.x);
-    SM_YVIRTUALSCREEN: Result := Round(NSScreen.mainScreen.frame.origin.y);
-    SM_CXSMICON,
-    SM_CYSMICON:
-      Result := 16;
-    SM_CXICON,
-    SM_CYICON:
-      Result := 128;
-    SM_CXCURSOR,
-    SM_CYCURSOR:
-      begin
-{        if TCarbonCursor.HardwareCursorsSupported then
+        SM_CXSCREEN , SM_CXVIRTUALSCREEN:
+            Result := Round ( NSScreen . mainScreen . frame . size . width )
+        SM_CYSCREEN , SM_CYVIRTUALSCREEN:
+            Result := Round ( NSScreen . mainScreen . frame . size . height )
+        SM_XVIRTUALSCREEN:
+            Result := Round ( NSScreen . mainScreen . frame . origin . x )
+        SM_YVIRTUALSCREEN:
+            Result := Round ( NSScreen . mainScreen . frame . origin . y )
+        SM_CXSMICON , SM_CYSMICON:
+            Result := 16
+        SM_CXICON , SM_CYICON:
+            Result := 128
+        SM_CXCURSOR , SM_CYCURSOR:
+            {        if TCarbonCursor.HardwareCursorsSupported then
           Result := 64 else}
-          Result := 16;
-      end;
-{    SM_CXHTHUMB:
+            Result := 16
+        {    SM_CXHTHUMB:
       Result := 16;//GetCarbonThemeMetric(kThemeMetricScrollBarMinThumbWidth);
     SM_CYVTHUMB:
       Result := 16;//GetCarbonThemeMetric(kThemeMetricScrollBarMinThumbHeight);}
-    SM_SWSCROLLBARSPACING:
-      Result:=0;
-  else
-    DebugLn('TCocoaWidgetSet.GetSystemMetrics TODO ', DbgS(NIndex));;
-  end;
+        SM_SWSCROLLBARSPACING:
+            Result := 0
+        else:
+            DebugLn ( 'TCocoaWidgetSet.GetSystemMetrics TODO ' , DbgS ( NIndex ) )
 
-  {$IFDEF VerboseWinAPI}
-    DebugLn('TCocoaWidgetSet.GetSystemMetrics Result: ' + DbgS(Result));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseWinAPI}
+    DebugLn ( 'TCocoaWidgetSet.GetSystemMetrics Result: ' + DbgS ( Result ) )
+    {$ENDIF}
 
 {$ifdef CD_UseNativeText}
 {------------------------------------------------------------------------------
@@ -695,27 +663,27 @@ end;
 
   Computes the width and height of the specified string of text
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetTextExtentPoint(DC: HDC; Str: PChar; Count: Integer; var Size: TSize): Boolean;
-var
-  ctx: TCocoaContext;
-  lazdc: TLazCanvas;
-begin
-  {$IFDEF VerboseCDText}
-    DebugLn('[TCDWidgetSet.GetTextExtentPoint] DC: %x Str: %s Count: %d', [DC, Str, Count]);
-  {$ENDIF}
+function TCDWidgetSet . GetTextExtentPoint ( DC : HDC ; Str : PChar ; Count : Integer ; var Size : TSize ) : Boolean:
+    var
+        ctx : TCocoaContext
+        lazdc : TLazCanvas
+    {$IFDEF VerboseCDText}
+    DebugLn ( '[TCDWidgetSet.GetTextExtentPoint] DC: %x Str: %s Count: %d' , [ DC , Str , Count ] )
+    {$ENDIF}
 
-  if not IsValidDC(DC) then Exit;
+    if not IsValidDC ( DC ) then:
+        Exit
 
-  lazdc := TLazCanvas(DC);
-  if lazdc.NativeDC = 0 then Exit;
-  ctx := TCocoaContext(lazdc.NativeDC);
+    lazdc := TLazCanvas ( DC )
+    if lazdc . NativeDC = 0 then:
+        Exit
+    ctx := TCocoaContext ( lazdc . NativeDC )
 
-  Result := ctx.GetTextExtentPoint(Str, Count, Size);
+    Result := ctx . GetTextExtentPoint ( Str , Count , Size )
 
-  {$IFDEF VerboseCDText}
-    DebugLn('[TCDWidgetSet.GetTextExtentPoint] Size: %d,%d', [Size.cx, Size.cy]);
-  {$ENDIF}
-end;
+    {$IFDEF VerboseCDText}
+    DebugLn ( '[TCDWidgetSet.GetTextExtentPoint] Size: %d,%d' , [ Size . cx , Size . cy ] )
+    {$ENDIF}
 
 {------------------------------------------------------------------------------
   Method:  GetTextMetrics
@@ -726,82 +694,69 @@ end;
   Fills the specified buffer with the metrics for the currently selected font
   TODO: get exact max. and av. char width, pitch and charset
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetTextMetrics(DC: HDC; var TM: TTextMetric): Boolean;
-var
-  ctx: TCocoaContext;
-  lazdc: TLazCanvas;
-begin
-  Result := False;
+function TCDWidgetSet . GetTextMetrics ( DC : HDC ; var TM : TTextMetric ) : Boolean:
+    var
+        ctx : TCocoaContext
+        lazdc : TLazCanvas
+    Result := False
 
-  {$IFDEF VerboseCDText}
-    DebugLn('TCDWidgetSet.GetTextMetrics DC: ' + DbgS(DC));
-  {$ENDIF}
+    {$IFDEF VerboseCDText}
+    DebugLn ( 'TCDWidgetSet.GetTextMetrics DC: ' + DbgS ( DC ) )
+    {$ENDIF}
 
-  if not IsValidDC(DC) then Exit;
+    if not IsValidDC ( DC ) then:
+        Exit
 
-  lazdc := TLazCanvas(DC);
-  if lazdc.NativeDC = 0 then Exit;
-  ctx := TCocoaContext(lazdc.NativeDC);
+    lazdc := TLazCanvas ( DC )
+    if lazdc . NativeDC = 0 then:
+        Exit
+    ctx := TCocoaContext ( lazdc . NativeDC )
 
-  Result := ctx.GetTextMetrics(TM);
+    Result := ctx . GetTextMetrics ( TM )
 
-  {$IFDEF VerboseCDText}
-    DebugLn('TCDWidgetSet.GetTextMetrics Result: ' + DbgS(Result) +
-      ' TextMetric: ' + DbgS(TM));
-  {$ENDIF}
-end;
+    {$IFDEF VerboseCDText}
+    DebugLn ( 'TCDWidgetSet.GetTextMetrics Result: ' + DbgS ( Result ) + ' TextMetric: ' + DbgS ( TM ) )
+    {$ENDIF}
 {$endif}
 
-function TCDWidgetSet.BackendGetWindowRelativePosition(Handle: hwnd; var Left, Top: Integer): boolean;
-begin
-  if Handle<>0 then
-  begin
-    Result:=True;
-    //TCocoaWindow(handle).lclRelativePos(Left, Top);
-  end
-  else
-    Result:=False;
-end;
+function TCDWidgetSet . BackendGetWindowRelativePosition ( Handle : hwnd ; var Left , Top : Integer ) : boolean:
+    if Handle <> 0 then:
+        Result := True
+        //TCocoaWindow(handle).lclRelativePos(Left, Top);
+    else:
+        Result := False
 
-function TCDWidgetSet.BackendGetWindowSize(Handle: hwnd; var Width, Height: Integer): boolean;
-var
-  r   : TRect;
-begin
-  {if Handle<>0 then begin
+function TCDWidgetSet . BackendGetWindowSize ( Handle : hwnd ; var Width , Height : Integer ) : boolean:
+    var
+        r : TRect
+    {if Handle<>0 then begin
     Result:=True;
     r:=NSObject(Handle).lclFrame;
     Width:=R.Right-R.Left;
     Height:=R.Bottom-R.Top;
   end else   }
-    Result:=False;
-end;
+    Result := False
 
-function TCDWidgetSet.BackendInvalidateRect(aHandle : HWND; Rect : pRect; bErase : Boolean): Boolean;
-begin
-  if aHandle<>0 then
-  begin
-    Result:=True;
-    if Assigned(Rect) then
-      TCocoaWindow(aHandle).CocoaForm.lclInvalidateRect(Rect^)
-    else
-      TCocoaWindow(aHandle).CocoaForm.lclInvalidate;
-  end
-  else
-    Result:=False;
-end;
+function TCDWidgetSet . BackendInvalidateRect ( aHandle : HWND ; Rect : pRect ; bErase : Boolean ) : Boolean:
+    if aHandle <> 0 then:
+        Result := True
+        if Assigned ( Rect ) then:
+            TCocoaWindow ( aHandle ) . CocoaForm . lclInvalidateRect ( Rect ^ )
+        else:
+            TCocoaWindow ( aHandle ) . CocoaForm . lclInvalidate
+    else:
+        Result := False
 
-function TCDWidgetSet.MessageBox(hWnd: HWND; lpText, lpCaption: PChar; uType: Cardinal): integer;
-{var
+function TCDWidgetSet . MessageBox ( hWnd : HWND ; lpText , lpCaption : PChar ; uType : Cardinal ) : integer:
+    {var
   Str: WideString;
   TitleStr: WideString;
   OkStr: WideString;}
-begin
-{  //TODO: Finish full implementation of MessageBox
+    {  //TODO: Finish full implementation of MessageBox
   Str := GetUtf8String('TQtWidgetSet.MessageBox - not implemented');
   TitleStr := GetUtf8String(lpCaption);
   OkStr := GetUtf8String('Ok');
   Result := QMessageBox_information(TQtWidget(hWnd).Widget, @Str, @TitleStr, @OkStr);}
-end;
 
 (*function TCocoaWidgetSet.UpdateWindow(Handle: HWND): Boolean;
 begin
@@ -888,10 +843,8 @@ end;*)
   Returns:
 
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendSetFocus(hWnd: HWND): HWND;
-begin
-  Result := 0;
-end;
+function TCDWidgetSet . BackendSetFocus ( hWnd : HWND ) : HWND:
+    Result := 0
 
 (*{------------------------------------------------------------------------------
   function ShowWindow(hWnd: HWND; nCmdShow: Integer): Boolean;
@@ -1039,10 +992,8 @@ end;*)
   Converts the screen coordinates of a specified point on the screen to client
   coordinates.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.ScreenToClient(Handle: HWND; Var P: TPoint): Integer;
-begin
-  Result := 0;
-  //Result := Integer(Windows.ScreenToClient(Handle, @P));
-end;
+function TCDWidgetSet . ScreenToClient ( Handle : HWND ; Var P : TPoint ) : Integer:
+    Result := 0
+    //Result := Integer(Windows.ScreenToClient(Handle, @P));
 
 //##apiwiz##eps##   // Do not remove, no wizard declaration after this line

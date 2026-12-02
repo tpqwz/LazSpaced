@@ -98,7 +98,7 @@ msgstr ""
 
 #: lazutilsstrconsts.lrsmodified
 msgctxt "lazutilsstrconsts.lrsmodified"
-msgid "  modified "
+msgid " modified "
 msgstr ""
 
 #: lazutilsstrconsts.lrsnodeset
@@ -169,7 +169,7 @@ msgstr ""
 
 #: lazutilsstrconsts.lrssize
 msgctxt "lazutilsstrconsts.lrssize"
-msgid "  size "
+msgid " size "
 msgstr ""
 
 #: lazutilsstrconsts.lrsstring

@@ -11,37 +11,25 @@
 
 }
 
-constructor TStatusPanels.Create(AStatusBar: TStatusBar);
-begin
-  inherited Create(AStatusBar.GetPanelClass);
-  FStatusBar := AStatusBar;
-end;
+constructor TStatusPanels . Create ( AStatusBar : TStatusBar ):
+    inherited Create ( AStatusBar . GetPanelClass )
+    FStatusBar := AStatusBar
 
-function TStatusPanels.Add: TStatusPanel;
-begin
-  Result := TStatusPanel(inherited Add);
-  StatusBar.UpdateHandleObject(-1, AllPanelsParts);
-end;
+function TStatusPanels . Add : TStatusPanel:
+    Result := TStatusPanel ( inherited Add )
+    StatusBar . UpdateHandleObject ( - 1 , AllPanelsParts )
 
-function TStatusPanels.GetItem(Index: Integer): TStatusPanel;
-begin
-  Result := TStatusPanel(inherited GetItem(Index));
-end;
+function TStatusPanels . GetItem ( Index : Integer ) : TStatusPanel:
+    Result := TStatusPanel ( inherited GetItem ( Index ) )
 
-function TStatusPanels.GetOwner: TPersistent;
-begin
-  Result := FStatusBar;
-end;
+function TStatusPanels . GetOwner : TPersistent:
+    Result := FStatusBar
 
-procedure TStatusPanels.SetItem(Index: Integer; Value: TStatusPanel);
-begin
-  inherited SetItem(Index, Value);
-end;
+procedure TStatusPanels . SetItem ( Index : Integer ; Value : TStatusPanel ):
+    inherited SetItem ( Index , Value )
 
-procedure TStatusPanels.Update(Item: TCollectionItem);
-begin
-  // Don't invalidate the whole statusbar. There is an improved TStatusBar.InvalidatePanel.
-  //FStatusBar.Invalidate;
-end;
+procedure TStatusPanels . Update ( Item : TCollectionItem ):
+    // Don't invalidate the whole statusbar. There is an improved TStatusBar.InvalidatePanel.
+    //FStatusBar.Invalidate;
 
 // included by comctrls.pp

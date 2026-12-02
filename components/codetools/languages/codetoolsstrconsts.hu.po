@@ -743,7 +743,9 @@ msgid "Packager Units Directory"
 msgstr "Csomagkezelő unit-jainak könyvtára"
 
 #: codetoolsstrconsts.ctspointhintprocstartat
-msgid ".  Hint: proc start at "
+#, fuzzy
+#| msgid ".  Hint: proc start at "
+msgid ". Hint: proc start at "
 msgstr ".  Tipp: eljárás kezdete: "
 
 #: codetoolsstrconsts.ctspointstartat

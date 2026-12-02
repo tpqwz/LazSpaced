@@ -736,7 +736,9 @@ msgid "Packager Units Directory"
 msgstr "Pakettihallinnan käännösyksikköjen hakemisto"
 
 #: codetoolsstrconsts.ctspointhintprocstartat
-msgid ".  Hint: proc start at "
+#, fuzzy
+#| msgid ".  Hint: proc start at "
+msgid ". Hint: proc start at "
 msgstr ".  Vihje: proc alkaa kohdassa "
 
 #: codetoolsstrconsts.ctspointstartat

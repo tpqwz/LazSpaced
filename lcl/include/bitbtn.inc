@@ -12,424 +12,305 @@
 {------------------------------------------------------------------------------
        TCustomBitBtn Constructor
 ------------------------------------------------------------------------------}
-constructor TCustomBitBtn.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-  FCompStyle := csBitBtn;
-  FDefaultCaption := False;
-  FKind := bkCustom;
-  FLayout := blGlyphLeft;
-  FSpacing := 4;
-  FMargin := -1;
-  FButtonGlyph := TButtonGlyph.Create;
-  FButtonGlyph.NumGlyphs := 1;
-  FButtonGlyph.OnChange := @GlyphChanged;
-  FButtonGlyph.IsDesigning := csDesigning in ComponentState;
-  FImageChangeLink := TChangeLink.Create;
-  FImageChangeLink.OnChange := @ImageListChange;
-  Align := alNone;
-end;
+constructor TCustomBitBtn . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
+    FCompStyle := csBitBtn
+    FDefaultCaption := False
+    FKind := bkCustom
+    FLayout := blGlyphLeft
+    FSpacing := 4
+    FMargin := - 1
+    FButtonGlyph := TButtonGlyph . Create
+    FButtonGlyph . NumGlyphs := 1
+    FButtonGlyph . OnChange := @ GlyphChanged
+    FButtonGlyph . IsDesigning := csDesigning in ComponentState
+    FImageChangeLink := TChangeLink . Create
+    FImageChangeLink . OnChange := @ ImageListChange
+    Align := alNone
 
 {------------------------------------------------------------------------------
        TCustomBitBtn destructor
 ------------------------------------------------------------------------------}
-destructor TCustomBitBtn.Destroy;
-begin
-  FreeThenNil(FButtonGlyph);
-  FreeAndNil(FImageChangeLink);
-  inherited Destroy;
-end;
+destructor TCustomBitBtn . Destroy:
+    FreeThenNil ( FButtonGlyph )
+    FreeAndNil ( FImageChangeLink )
+    inherited Destroy
 
-procedure TCustomBitBtn.Click;
-var
-  Form : TCustomForm;
-begin
-  { A TBitBtn with Kind = bkClose should
+procedure TCustomBitBtn . Click:
+    var
+        Form : TCustomForm
+    { A TBitBtn with Kind = bkClose should
     - Close the ParentForm if ModalResult = mrNone.
       It should not set ParentForm.ModalResult in this case
     - Close a non-modal ParentForm if ModalResult in [mrNone, mrClose]
     - on nested forms it will close the non docked form
     - In all other cases it should behave like any other TBitBtn
   }
-  if (FKind = bkClose) then
-  begin
-    Form := GetTopFormSkipNonDocked(Self);
-    if (Form <> nil) then
-    begin
-      if (ModalResult = mrNone) or
-         ((ModalResult = mrClose) and not (fsModal in Form.FormState)) then
-      begin
-        Form.Close;
-        Exit;
-      end;
-    end;
-  end;
-  inherited Click;
-end;
+    if ( FKind = bkClose ) then:
+        Form := GetTopFormSkipNonDocked ( Self )
+        if ( Form <> nil ) then:
+            if ( ModalResult = mrNone ) or ( ( ModalResult = mrClose ) and not ( fsModal in Form . FormState ) ) then:
+                Form . Close
+                Exit
+    inherited Click
 
-procedure TCustomBitBtn.LoadGlyphFromResourceName(Instance: TLCLHandle; const AName: String);
-begin
-  Buttons.LoadGlyphFromResourceName(FButtonGlyph, Instance, AName);
-end;
+procedure TCustomBitBtn . LoadGlyphFromResourceName ( Instance : TLCLHandle ; const AName : String ):
+    Buttons . LoadGlyphFromResourceName ( FButtonGlyph , Instance , AName )
 
-procedure TCustomBitBtn.LoadGlyphFromLazarusResource(const AName: String);
-begin
-  Buttons.LoadGlyphFromLazarusResource(FButtonGlyph, AName);
-end;
+procedure TCustomBitBtn . LoadGlyphFromLazarusResource ( const AName : String ):
+    Buttons . LoadGlyphFromLazarusResource ( FButtonGlyph , AName )
 
-procedure TCustomBitBtn.LoadGlyphFromResource(idButton: TButtonImage);
-begin
-  Buttons.LoadGlyphFromResource(FButtonGlyph, idButton);
-end;
+procedure TCustomBitBtn . LoadGlyphFromResource ( idButton : TButtonImage ):
+    Buttons . LoadGlyphFromResource ( FButtonGlyph , idButton )
 
-procedure TCustomBitBtn.LoadGlyphFromStock(idButton: Integer);
-begin
-  Buttons.LoadGlyphFromStock(FButtonGlyph, idButton);
-end;
+procedure TCustomBitBtn . LoadGlyphFromStock ( idButton : Integer ):
+    Buttons . LoadGlyphFromStock ( FButtonGlyph , idButton )
 
-procedure TCustomBitBtn.Notification(AComponent: TComponent;
-  Operation: TOperation);
-begin
-  inherited Notification(AComponent, Operation);
-  if (Operation = opRemove) and (FButtonGlyph <> nil) and (AComponent = FButtonGlyph.ExternalImages) then
-    Images := nil;
-end;
+procedure TCustomBitBtn . Notification ( AComponent : TComponent ; Operation : TOperation ):
+    inherited Notification ( AComponent , Operation )
+    if ( Operation = opRemove ) and ( FButtonGlyph <> nil ) and ( AComponent = FButtonGlyph . ExternalImages ) then:
+        Images := nil
 
-function TCustomBitBtn.CanShowGlyph(const AWithShowMode: Boolean): Boolean;
-begin
-  Result := FButtonGlyph.CanShowGlyph;
-  if AWithShowMode then
-    Result := Result and FButtonGlyph.CanShow;
-end;
+function TCustomBitBtn . CanShowGlyph ( const AWithShowMode : Boolean ) : Boolean:
+    Result := FButtonGlyph . CanShowGlyph
+    if AWithShowMode then:
+        Result := Result and FButtonGlyph . CanShow
 
-function TCustomBitBtn.GetDrawEffectsEnabled: TGlyphDrawEffectsEnabled;
-begin
-  Result := FButtonGlyph.DrawEffectsEnabled;
-end;
+function TCustomBitBtn . GetDrawEffectsEnabled : TGlyphDrawEffectsEnabled:
+    Result := FButtonGlyph . DrawEffectsEnabled
 
-function TCustomBitBtn.GetGlyph : TBitmap;
-begin
-  Result := FButtonGlyph.Glyph;
-end;
+function TCustomBitBtn . GetGlyph : TBitmap:
+    Result := FButtonGlyph . Glyph
 
-function TCustomBitBtn.GetGlyphImageLayout: TGlyphImageLayout;
-begin
-  Result := FButtonGlyph.GlyphImageLayout;
-end;
+function TCustomBitBtn . GetGlyphImageLayout : TGlyphImageLayout:
+    Result := FButtonGlyph . GlyphImageLayout
 
-function TCustomBitBtn.GetGlyphShowMode: TGlyphShowMode;
-begin
-  Result := FButtonGlyph.ShowMode;
-end;
+function TCustomBitBtn . GetGlyphShowMode : TGlyphShowMode:
+    Result := FButtonGlyph . ShowMode
 
-function TCustomBitBtn.GetImageIndex(AState: TButtonState): TImageIndex;
-begin
-  Result := FButtonGlyph.FExternalImageIndexes[AState];
-end;
+function TCustomBitBtn . GetImageIndex ( AState : TButtonState ) : TImageIndex:
+    Result := FButtonGlyph . FExternalImageIndexes [ AState ]
 
-function TCustomBitBtn.GetImages: TCustomImageList;
-begin
-  Result := FButtonGlyph.ExternalImages;
-end;
+function TCustomBitBtn . GetImages : TCustomImageList:
+    Result := FButtonGlyph . ExternalImages
 
-function TCustomBitBtn.GetImageWidth: Integer;
-begin
-  Result := FButtonGlyph.ExternalImageWidth;
-end;
+function TCustomBitBtn . GetImageWidth : Integer:
+    Result := FButtonGlyph . ExternalImageWidth
 
-function TCustomBitBtn.GetNumGlyphs: Integer;
-begin
-  Result := FButtonGlyph.FNumGlyphs;
-end;
+function TCustomBitBtn . GetNumGlyphs : Integer:
+    Result := FButtonGlyph . FNumGlyphs
 
-function TCustomBitBtn.IsGlyphStored: Boolean;
-var
-  act: TCustomAction;
-begin
-  if Action <> nil then
-  begin
-    result := true;
-    act := TCustomAction(Action);
-    if (act.ActionList <> nil) and (act.ActionList.Images <> nil) and
-      (act.ImageIndex >= 0) and (act.ImageIndex < act.ActionList.Images.Count) then
-        result := false;
-  end 
-  else Result := (Kind = bkCustom) and (FButtonGlyph.Glyph <> nil)
-    and (not FButtonGlyph.Glyph.Empty)
-      and (FButtonGlyph.Glyph.Width>0) and (FButtonGlyph.Glyph.Height>0);
-end;
+function TCustomBitBtn . IsGlyphStored : Boolean:
+    var
+        act : TCustomAction
+    if Action <> nil then:
+        result := true
+        act := TCustomAction ( Action )
+        if ( act . ActionList <> nil ) and ( act . ActionList . Images <> nil ) and ( act . ImageIndex >= 0 ) and ( act . ImageIndex < act . ActionList . Images . Count ) then:
+            result := false
+    else:
+        Result := ( Kind = bkCustom ) and ( FButtonGlyph . Glyph <> nil ) and ( not FButtonGlyph . Glyph . Empty ) and ( FButtonGlyph . Glyph . Width > 0 ) and ( FButtonGlyph . Glyph . Height > 0 )
 
-procedure TCustomBitBtn.SetDrawEffectsEnabled(AValue: TGlyphDrawEffectsEnabled);
-begin
-  FButtonGlyph.DrawEffectsEnabled := AValue;
-  RecreateWnd(Self);
-end;
+procedure TCustomBitBtn . SetDrawEffectsEnabled ( AValue : TGlyphDrawEffectsEnabled ):
+    FButtonGlyph . DrawEffectsEnabled := AValue
+    RecreateWnd ( Self )
 
-procedure TCustomBitBtn.SetGlyph(AValue: TBitmap);
-begin
-  Kind := bkCustom;
-  FButtonGlyph.Glyph := AValue;
-  InvalidatePreferredSize;
-  AdjustSize;
-end;
+procedure TCustomBitBtn . SetGlyph ( AValue : TBitmap ):
+    Kind := bkCustom
+    FButtonGlyph . Glyph := AValue
+    InvalidatePreferredSize
+    AdjustSize
 
-procedure TCustomBitBtn.SetGlyphImageLayout(AValue: TGlyphImageLayout);
-begin
-  if FButtonGlyph.GlyphImageLayout <> AValue then
-    FButtonGlyph.GlyphImageLayout := AValue;
-end;
+procedure TCustomBitBtn . SetGlyphImageLayout ( AValue : TGlyphImageLayout ):
+    if FButtonGlyph . GlyphImageLayout <> AValue then:
+        FButtonGlyph . GlyphImageLayout := AValue
 
-procedure TCustomBitBtn.SetGlyphShowMode(const AValue: TGlyphShowMode);
-begin
-  FButtonGlyph.ShowMode := AValue;
-end;
+procedure TCustomBitBtn . SetGlyphShowMode ( const AValue : TGlyphShowMode ):
+    FButtonGlyph . ShowMode := AValue
 
-procedure TCustomBitBtn.SetImageIndex(AState: TButtonState;
-  const AImageIndex: TImageIndex);
-begin
-  FButtonGlyph.SetExternalImageIndex(AState, AImageIndex);
-end;
+procedure TCustomBitBtn . SetImageIndex ( AState : TButtonState ; const AImageIndex : TImageIndex ):
+    FButtonGlyph . SetExternalImageIndex ( AState , AImageIndex )
 
-procedure TCustomBitBtn.SetImages(const aImages: TCustomImageList);
-begin
-  if FButtonGlyph.ExternalImages <> nil then
-  begin
-    FButtonGlyph.ExternalImages.UnRegisterChanges(FImageChangeLink);
-    FButtonGlyph.ExternalImages.RemoveFreeNotification(Self);
-  end;
-  FButtonGlyph.ExternalImages := aImages;
-  if FButtonGlyph.ExternalImages <> nil then
-  begin
-    FButtonGlyph.ExternalImages.FreeNotification(Self);
-    FButtonGlyph.ExternalImages.RegisterChanges(FImageChangeLink);
-  end;
-  InvalidatePreferredSize;
-  AdjustSize;
-end;
+procedure TCustomBitBtn . SetImages ( const aImages : TCustomImageList ):
+    if FButtonGlyph . ExternalImages <> nil then:
+        FButtonGlyph . ExternalImages . UnRegisterChanges ( FImageChangeLink )
+        FButtonGlyph . ExternalImages . RemoveFreeNotification ( Self )
+    FButtonGlyph . ExternalImages := aImages
+    if FButtonGlyph . ExternalImages <> nil then:
+        FButtonGlyph . ExternalImages . FreeNotification ( Self )
+        FButtonGlyph . ExternalImages . RegisterChanges ( FImageChangeLink )
+    InvalidatePreferredSize
+    AdjustSize
 
-procedure TCustomBitBtn.SetImageWidth(const aImageWidth: Integer);
-begin
-  FButtonGlyph.ExternalImageWidth := aImageWidth;
-  InvalidatePreferredSize;
-  AdjustSize;
-end;
+procedure TCustomBitBtn . SetImageWidth ( const aImageWidth : Integer ):
+    FButtonGlyph . ExternalImageWidth := aImageWidth
+    InvalidatePreferredSize
+    AdjustSize
 
-procedure TCustomBitBtn.GlyphChanged(Sender: TObject);
-begin
-  if HandleAllocated then
-    TWSBitBtnClass(WidgetSetClass).SetGlyph(Self, FButtonGlyph);
-  InvalidatePreferredSize;
-  AdjustSize;
-end;
+procedure TCustomBitBtn . GlyphChanged ( Sender : TObject ):
+    if HandleAllocated then:
+        TWSBitBtnClass ( WidgetSetClass ) . SetGlyph ( Self , FButtonGlyph )
+    InvalidatePreferredSize
+    AdjustSize
 
-procedure TCustomBitBtn.ImageListChange(Sender: TObject);
-begin
-  if Sender = Images then
-    GlyphChanged(Sender);
-end;
+procedure TCustomBitBtn . ImageListChange ( Sender : TObject ):
+    if Sender = Images then:
+        GlyphChanged ( Sender )
 
-procedure TCustomBitBtn.ActionChange(Sender: TObject; CheckDefaults: Boolean);
-var
-  NewAct: TCustomAction;
-  Imgs: TCustomImageList;
-begin
-  inherited ActionChange(Sender,CheckDefaults);
-  if Sender is TCustomAction then
-  begin
-    NewAct := TCustomAction(Sender);
-    if (NewAct.ActionList = nil) or (NewAct.ImageIndex < 0) then Exit;
-    Imgs := NewAct.ActionList.Images;
-    if (Imgs = nil) or (NewAct.ImageIndex >= Imgs.Count) then Exit;
-    Images := Imgs;
-    ImageIndex := NewAct.ImageIndex;
-  end;
-end;
+procedure TCustomBitBtn . ActionChange ( Sender : TObject ; CheckDefaults : Boolean ):
+    var
+        NewAct : TCustomAction
+        Imgs : TCustomImageList
+    inherited ActionChange ( Sender , CheckDefaults )
+    if Sender is TCustomAction then:
+        NewAct := TCustomAction ( Sender )
+        if ( NewAct . ActionList = nil ) or ( NewAct . ImageIndex < 0 ) then:
+            Exit
+        Imgs := NewAct . ActionList . Images
+        if ( Imgs = nil ) or ( NewAct . ImageIndex >= Imgs . Count ) then:
+            Exit
+        Images := Imgs
+        ImageIndex := NewAct . ImageIndex
 
-procedure TCustomBitBtn.SetKind(AValue: TBitBtnKind);
-begin
-  if FKind = AValue then Exit;
-  FKind := AValue;
-  if (FKind <> bkCustom) and not (csLoading in ComponentState) then
-    RealizeKind(True);
-  if not (csLoading in ComponentState) then
-    FDefaultCaption := FKind <> bkCustom;
-end;
+procedure TCustomBitBtn . SetKind ( AValue : TBitBtnKind ):
+    if FKind = AValue then:
+        Exit
+    FKind := AValue
+    if ( FKind <> bkCustom ) and not ( csLoading in ComponentState ) then:
+        RealizeKind ( True )
+    if not ( csLoading in ComponentState ) then:
+        FDefaultCaption := FKind <> bkCustom
 
-procedure TCustomBitBtn.SetLayout(AValue: TButtonLayout);
-begin
-  if FLayout = AValue then Exit;
-  FLayout := AValue;
-  if HandleAllocated then
-  begin
-    TWSBitBtnClass(WidgetSetClass).SetLayout(Self, FLayout);
-    InvalidatePreferredSize;
-  end;
-  AdjustSize;
-end;
+procedure TCustomBitBtn . SetLayout ( AValue : TButtonLayout ):
+    if FLayout = AValue then:
+        Exit
+    FLayout := AValue
+    if HandleAllocated then:
+        TWSBitBtnClass ( WidgetSetClass ) . SetLayout ( Self , FLayout )
+        InvalidatePreferredSize
+    AdjustSize
 
-procedure TCustomBitBtn.SetMargin(const AValue: integer);
-begin
-  if FMargin = AValue then Exit;
-  FMargin := AValue;
-  if HandleAllocated  then
-    TWSBitBtnClass(WidgetSetClass).SetMargin(Self, FMargin);
-  AdjustSize;
-  if csDesigning in ComponentState then
-    Invalidate;
-end;
+procedure TCustomBitBtn . SetMargin ( const AValue : integer ):
+    if FMargin = AValue then:
+        Exit
+    FMargin := AValue
+    if HandleAllocated then:
+        TWSBitBtnClass ( WidgetSetClass ) . SetMargin ( Self , FMargin )
+    AdjustSize
+    if csDesigning in ComponentState then:
+        Invalidate
 
-procedure TCustomBitBtn.SetNumGlyphs(AValue: Integer);
-begin
-  if AValue < Low(TNumGlyphs) then AValue := Low(TNumGlyphs);
-  if AValue > High(TNumGlyphs) then AValue := High(TNumGlyphs);
+procedure TCustomBitBtn . SetNumGlyphs ( AValue : Integer ):
+    if AValue < Low ( TNumGlyphs ) then:
+        AValue := Low ( TNumGlyphs )
+    if AValue > High ( TNumGlyphs ) then:
+        AValue := High ( TNumGlyphs )
 
-  if AValue <> FButtonGlyph.NumGlyphs then
-  Begin
-    FButtonGlyph.NumGlyphs := TNumGlyphs(AValue);
-    Invalidate;
-  end;
-end;
+    if AValue <> FButtonGlyph . NumGlyphs then:
+        FButtonGlyph . NumGlyphs := TNumGlyphs ( AValue )
+        Invalidate
 
-procedure TCustomBitBtn.SetSpacing(AValue: Integer);
-begin
-  if (FSpacing = AValue) or (AValue < -1) then Exit;
-  FSpacing := AValue;
-  if HandleAllocated then
-    TWSBitBtnClass(WidgetSetClass).SetSpacing(Self, FSpacing);
-  AdjustSize;
-  if csDesigning in ComponentState then
-    Invalidate;
-end;
+procedure TCustomBitBtn . SetSpacing ( AValue : Integer ):
+    if ( FSpacing = AValue ) or ( AValue < - 1 ) then:
+        Exit
+    FSpacing := AValue
+    if HandleAllocated then:
+        TWSBitBtnClass ( WidgetSetClass ) . SetSpacing ( Self , FSpacing )
+    AdjustSize
+    if csDesigning in ComponentState then:
+        Invalidate
 
-procedure TCustomBitBtn.RealizeKind(ForceDefaults: Boolean);
-var
-  GlyphValid, Handled: Boolean;
-  CustomGlyph: TGraphic;
-  BitmapHandle, MaskHandle: HBitmap;
-  idButton: LongInt;
-begin
-  if (Kind <> bkCustom) then
-  begin
-    GlyphValid := False;
-    
-    // first let the user override
-    if GetDefaultBitBtnGlyph <> nil then
-    begin
-      Handled := False;
-      CustomGlyph := GetDefaultBitBtnGlyph(Kind, Handled);
-      if Handled then
-      begin
-        Glyph.Assign(CustomGlyph);
-        CustomGlyph.Free;
-        GlyphValid := True;
-      end;
-    end;
+procedure TCustomBitBtn . RealizeKind ( ForceDefaults : Boolean ):
+    var
+        GlyphValid , Handled : Boolean
+        CustomGlyph : TGraphic
+        BitmapHandle , MaskHandle : HBitmap
+        idButton : LongInt
+    if ( Kind <> bkCustom ) then:
+        GlyphValid := False
 
-    // then ask the widgetset
-    if not GlyphValid then 
-    begin
-      if ThemeServices.GetStockImage(BitBtnImages[Kind], BitmapHandle, MaskHandle) then
-      begin
-        Glyph.Handle := BitmapHandle;
-        Glyph.MaskHandle := MaskHandle;
-        GlyphValid := True;
-      end;
-    end;
-    
-    if not GlyphValid then
-    begin
-      if ForceDefaults or (Images=nil) then
-      begin
-        idButton := BitBtnImages[Kind];
-        if (idButton >= Low(BitBtnResNames)) and (idButton <= High(BitBtnResNames))
-        and (BitBtnResNames[idButton] <> '') then
-          FButtonGlyph.LCLGlyphName := BitBtnResNames[idButton]
-        else
-          ImageIndex := -1;
-        GlyphValid := True;
-      end;
-    end;
-  end;
+        // first let the user override
+        if GetDefaultBitBtnGlyph <> nil then:
+            Handled := False
+            CustomGlyph := GetDefaultBitBtnGlyph ( Kind , Handled )
+            if Handled then:
+                Glyph . Assign ( CustomGlyph )
+                CustomGlyph . Free
+                GlyphValid := True
 
-  if ForceDefaults then
-  begin
-    Caption := GetCaptionOfKind(Kind);
-    ModalResult := BitBtnModalResults[Kind];
-    Default := Kind in [bkOk, bkYes];
-    Cancel := Kind in [bkCancel, bkNo];
-  end;
-end;
+        // then ask the widgetset
+        if not GlyphValid then:
+            if ThemeServices . GetStockImage ( BitBtnImages [ Kind ] , BitmapHandle , MaskHandle ) then:
+                Glyph . Handle := BitmapHandle
+                Glyph . MaskHandle := MaskHandle
+                GlyphValid := True
 
-procedure TCustomBitBtn.SetDefaultCaption(const AValue: Boolean);
-begin
-  if FDefaultCaption = AValue then Exit;
-  FDefaultCaption := AValue;
-  if (Kind <> bkCustom) and DefaultCaption then
-  begin
-    Caption := GetCaptionOfKind(FKind); // will trigger TextChanged
-    FDefaultCaption := True;
-  end;
-end;
+        if not GlyphValid then:
+            if ForceDefaults or ( Images = nil ) then:
+                idButton := BitBtnImages [ Kind ]
+                if ( idButton >= Low ( BitBtnResNames ) ) and ( idButton <= High ( BitBtnResNames ) ) and ( BitBtnResNames [ idButton ] <> '' ) then:
+                    FButtonGlyph . LCLGlyphName := BitBtnResNames [ idButton ]
+                else:
+                    ImageIndex := - 1
+                GlyphValid := True
+
+    if ForceDefaults then:
+        Caption := GetCaptionOfKind ( Kind )
+        ModalResult := BitBtnModalResults [ Kind ]
+        Default := Kind in [ bkOk , bkYes ]
+        Cancel := Kind in [ bkCancel , bkNo ]
+
+procedure TCustomBitBtn . SetDefaultCaption ( const AValue : Boolean ):
+    if FDefaultCaption = AValue then:
+        Exit
+    FDefaultCaption := AValue
+    if ( Kind <> bkCustom ) and DefaultCaption then:
+        Caption := GetCaptionOfKind ( FKind )
+        // will trigger TextChanged
+        FDefaultCaption := True
 
 { Return the caption associated with the akind value.
   This function replaces BitBtnCaption const because the localizing
   do not work with an const array }
-function TCustomBitBtn.GetCaptionOfKind(AKind: TBitBtnKind): String;
-begin
-  Result := GetButtonCaption(BitBtnImages[AKind]);
-  if Result = '?' then
-    Result := '';
-end;
+function TCustomBitBtn . GetCaptionOfKind ( AKind : TBitBtnKind ) : String:
+    Result := GetButtonCaption ( BitBtnImages [ AKind ] )
+    if Result = '?' then:
+        Result := ''
 
-class procedure TCustomBitBtn.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterCustomBitBtn;
-end;
+class procedure TCustomBitBtn . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterCustomBitBtn
 
-procedure TCustomBitBtn.InitializeWnd;
-begin
-  inherited InitializeWnd;
-  TWSBitBtnClass(WidgetSetClass).SetGlyph(Self, FButtonGlyph);
-  TWSBitBtnClass(WidgetSetClass).SetLayout(Self, FLayout);
-  TWSBitBtnClass(WidgetSetClass).SetMargin(Self, FMargin);  
-  TWSBitBtnClass(WidgetSetClass).SetSpacing(Self, FSpacing);  
-end;
+procedure TCustomBitBtn . InitializeWnd:
+    inherited InitializeWnd
+    TWSBitBtnClass ( WidgetSetClass ) . SetGlyph ( Self , FButtonGlyph )
+    TWSBitBtnClass ( WidgetSetClass ) . SetLayout ( Self , FLayout )
+    TWSBitBtnClass ( WidgetSetClass ) . SetMargin ( Self , FMargin )
+    TWSBitBtnClass ( WidgetSetClass ) . SetSpacing ( Self , FSpacing )
 
-function TCustomBitBtn.IsCaptionStored: Boolean;
-begin
-  Result := inherited IsCaptionStored and not DefaultCaption;
-end;
+function TCustomBitBtn . IsCaptionStored : Boolean:
+    Result := inherited IsCaptionStored and not DefaultCaption
 
-procedure TCustomBitBtn.Loaded;
-begin
-  inherited Loaded;
-  if (Kind <> bkCustom) then
-    RealizeKind(False);
-  if (Kind <> bkCustom) and DefaultCaption and (Caption = '') then
-  begin
-    Caption := GetCaptionOfKind(Kind); // Will trigger TextChanged
-    FDefaultCaption := True;
-  end;
-end;
+procedure TCustomBitBtn . Loaded:
+    inherited Loaded
+    if ( Kind <> bkCustom ) then:
+        RealizeKind ( False )
+    if ( Kind <> bkCustom ) and DefaultCaption and ( Caption = '' ) then:
+        Caption := GetCaptionOfKind ( Kind )
+        // Will trigger TextChanged
+        FDefaultCaption := True
 
-procedure TCustomBitBtn.TextChanged;
-begin
-  inherited TextChanged;
-  AdjustSize;
-  FDefaultCaption := False;
-end;
+procedure TCustomBitBtn . TextChanged:
+    inherited TextChanged
+    AdjustSize
+    FDefaultCaption := False
 
-class function TCustomBitBtn.GetControlClassDefaultSize: TSize;
-begin
-  Result.CX := 75;
-  Result.CY := 30;
-end;
+class function TCustomBitBtn . GetControlClassDefaultSize : TSize:
+    Result . CX := 75
+    Result . CY := 30
 
-procedure TCustomBitBtn.CMAppShowBtnGlyphChanged(var Message: TLMessage);
-begin
-  if GlyphShowMode = gsmApplication then
-    FButtonGlyph.Refresh;
-end;
+procedure TCustomBitBtn . CMAppShowBtnGlyphChanged ( var Message : TLMessage ):
+    if GlyphShowMode = gsmApplication then:
+        FButtonGlyph . Refresh
 
 // included by buttons.pp

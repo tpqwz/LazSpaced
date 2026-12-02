@@ -1,4 +1,4 @@
-unit StringsReader;
+unit StringsReader
 
 {
   AFS 1 Jan 2003
@@ -34,52 +34,42 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Classes,
-  { local }
-  CodeReader;
+{ local }
+uses Classes , CodeReader
 
 type
-  TStringsReader = class(TCodeReader)
-  private
-    { property implementation }
-    FcInputStrings: TStrings;
+    TStringsReader = class ( TCodeReader ):
+        private
+        { property implementation }
+        FcInputStrings : TStrings
 
-
-  protected
-    procedure ReadFromSource; override;
-  public
-    procedure Clear; override;
-
-    property InputStrings: TStrings Read FcInputStrings Write FcInputStrings;
-  end;
-
+        protected
+        procedure ReadFromSource; override;
+        public
+        procedure Clear; override;
+        property InputStrings : TStrings Read FcInputStrings Write FcInputStrings
 
 implementation
 
 { TSTringsReader }
 
-procedure TStringsReader.Clear;
-begin
-  inherited;
-  FcInputStrings := nil;
-end;
+procedure TStringsReader . Clear:
+    inherited
+    FcInputStrings := nil
 
-procedure TStringsReader.ReadFromSource;
-begin
-  if fbHasRead then
-    exit;
+procedure TStringsReader . ReadFromSource:
+    if fbHasRead then:
+        exit
 
-  // Open the file
-  Assert((FcInputStrings <> nil), 'No source strings');
+    // Open the file
+    Assert ( ( FcInputStrings <> nil ) , 'No source strings' )
 
-  fsSource := FcInputStrings.Text;
+    fsSource := FcInputStrings . Text
 
-  fiSourceLength := Length(fsSource);
+    fiSourceLength := Length ( fsSource )
 
-  fiReadIndex    := 1;
-  fiBufferLength := 1;
-  fbHasRead      := True;
-end;
+    fiReadIndex := 1
+    fiBufferLength := 1
+    fbHasRead := True
 
 end.

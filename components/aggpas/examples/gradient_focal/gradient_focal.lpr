@@ -4,434 +4,345 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program gradient_focal ;
-{$mode Delphi}
-
-uses
- agg_basics ,
- agg_platform_support ,
- agg_ctrl ,
- agg_slider_ctrl ,
- agg_cbox_ctrl ,
- agg_rendering_buffer ,
- agg_rasterizer_scanline_aa ,
- agg_scanline_u ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_span_allocator ,
- agg_span_gradient ,
- agg_gamma_lut ,
- agg_span_interpolator_linear ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
- agg_color ,
- agg_trans_affine ,
- agg_render_scanlines ,
- agg_ellipse ,
- agg_conv_stroke ,
- agg_conv_transform ,
- agg_gsv_text ,
- agg_gradient_lut ;
+program gradient_focal:
+    {$mode Delphi}
 
-{$I agg_mode.inc }
+    uses agg_basics , agg_platform_support , agg_ctrl , agg_slider_ctrl , agg_cbox_ctrl , agg_rendering_buffer , agg_rasterizer_scanline_aa , agg_scanline_u , agg_renderer_base , agg_renderer_scanline , agg_span_allocator , agg_span_gradient , agg_gamma_lut , agg_span_interpolator_linear , agg_pixfmt , agg_pixfmt_rgb , agg_color , agg_trans_affine , agg_render_scanlines , agg_ellipse , agg_conv_stroke , agg_conv_transform , agg_gsv_text , agg_gradient_lut
 
-const
- flip_y = true;
+    {$I agg_mode.inc }
 
-type
- the_application = object(platform_support )
-  private
-   m_gamma  : slider_ctrl;
-   m_extend ,
-   m_frwave : cbox_ctrl;
+    const
+        flip_y = true
 
-   m_scanline   : scanline_u8;
-   m_rasterizer : rasterizer_scanline_aa;
-   m_alloc      : span_allocator;
+    type
+        the_application = object ( platform_support ):
+            private
+            m_gamma : slider_ctrl
+            m_extend , m_frwave : cbox_ctrl
 
-   m_gradient_lut : gradient_lut;
-   m_gamma_lut    : gamma_lut;
+            m_scanline : scanline_u8
+            m_rasterizer : rasterizer_scanline_aa
+            m_alloc : span_allocator
 
-   m_mouse_x   ,
-   m_mouse_y   ,
-   m_old_gamma : double;
+            m_gradient_lut : gradient_lut
+            m_gamma_lut : gamma_lut
 
-  public
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+            m_mouse_x , m_mouse_y , m_old_gamma : double
 
-   procedure build_gradient_lut;
+            public
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
+            procedure build_gradient_lut
 
-   procedure on_mouse_move(x ,y : int; flags : unsigned ); virtual;
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
+            procedure on_ctrl_change; virtual;
 
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
+        { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
-   procedure on_ctrl_change; virtual;
+        m_gamma . Construct ( 5.0 , 5.0 , 340.0 , 12.0 , not flip_y_ )
+        m_extend . Construct ( 10 , 25 , 'Extended radial focus' , not flip_y_ )
+        m_frwave . Construct ( 10 , 45 , 'Wavelength radial' , not flip_y_ )
 
-  end;
+        m_scanline . Construct
+        m_rasterizer . Construct
+        m_alloc . Construct
+        m_gradient_lut . Construct ( 1024 )
+        m_gamma_lut . Construct_
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+        m_mouse_x := 200
+        m_mouse_y := 200
 
- m_gamma.Construct(5.0 ,5.0 ,340.0 ,12.0 ,not flip_y_ );
- m_extend.Construct(10 ,25 ,'Extended radial focus' ,not flip_y_ );
- m_frwave.Construct(10 ,45 ,'Wavelength radial' ,not flip_y_ );
+        m_gamma . range_ ( 0.5 , 2.5 )
+        m_gamma . value_ ( 1.8 )
+        m_gamma . label_ ( 'Gamma = %.3f' )
 
- m_scanline.Construct;
- m_rasterizer.Construct;
- m_alloc.Construct;
- m_gradient_lut.Construct(1024 );
- m_gamma_lut.Construct_;
+        add_ctrl ( @ m_gamma )
 
- m_mouse_x:=200;
- m_mouse_y:=200;
+        m_gamma . no_transform
 
- m_gamma.range_(0.5 ,2.5 );
- m_gamma.value_(1.8 );
- m_gamma.label_('Gamma = %.3f' );
+        m_gamma_lut . gamma_ ( m_gamma . _value )
 
- add_ctrl(@m_gamma );
+        add_ctrl ( @ m_extend )
 
- m_gamma.no_transform;
+        m_extend . no_transform
 
- m_gamma_lut.gamma_(m_gamma._value );
+        add_ctrl ( @ m_frwave )
 
- add_ctrl(@m_extend );
+        m_frwave . no_transform
 
- m_extend.no_transform;
+        m_old_gamma := m_gamma . _value
 
- add_ctrl(@m_frwave );
+        build_gradient_lut
 
- m_frwave.no_transform;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
- m_old_gamma:=m_gamma._value;
+        m_gamma . Destruct
+        m_extend . Destruct
+        m_frwave . Destruct
 
- build_gradient_lut;
+        m_scanline . Destruct
+        m_rasterizer . Destruct
+        m_alloc . Destruct
+        m_gradient_lut . Destruct
+        m_gamma_lut . Destruct
 
-end;
+    { BUILD_GRADIENT_LUT }
+    procedure the_application . build_gradient_lut:
+        var
+            rgba : aggclr
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        m_gradient_lut . remove_all
 
- m_gamma.Destruct;
- m_extend.Destruct;
- m_frwave.Destruct;
+        if not m_frwave . _status then:
+            rgba . ConstrInt ( m_gamma_lut . dir ( 0 ) , m_gamma_lut . dir ( 255 ) , m_gamma_lut . dir ( 0 ) )
+            m_gradient_lut . add_color ( 0.0 , @ rgba )
 
- m_scanline.Destruct;
- m_rasterizer.Destruct;
- m_alloc.Destruct;
- m_gradient_lut.Destruct;
- m_gamma_lut.Destruct;
+            rgba . ConstrInt ( m_gamma_lut . dir ( 120 ) , m_gamma_lut . dir ( 0 ) , m_gamma_lut . dir ( 0 ) )
+            m_gradient_lut . add_color ( 0.2 , @ rgba )
 
-end;
+            rgba . ConstrInt ( m_gamma_lut . dir ( 120 ) , m_gamma_lut . dir ( 120 ) , m_gamma_lut . dir ( 0 ) )
+            m_gradient_lut . add_color ( 0.7 , @ rgba )
 
-{ BUILD_GRADIENT_LUT }
-procedure the_application.build_gradient_lut;
-var
- rgba : aggclr;
+            rgba . ConstrInt ( m_gamma_lut . dir ( 0 ) , m_gamma_lut . dir ( 0 ) , m_gamma_lut . dir ( 255 ) )
+            m_gradient_lut . add_color ( 1.0 , @ rgba )
 
-begin
- m_gradient_lut.remove_all;
+        else:
+            rgba . from_wavelength ( 380 , m_gamma . _value )
+            m_gradient_lut . add_color ( 0.0 , @ rgba )
 
- if not m_frwave._status then
-  begin
-   rgba.ConstrInt          (m_gamma_lut.dir(0 ) ,m_gamma_lut.dir(255 ) ,m_gamma_lut.dir(0 ) );
-   m_gradient_lut.add_color(0.0 ,@rgba );
+            rgba . from_wavelength ( 420 , m_gamma . _value )
+            m_gradient_lut . add_color ( 0.1 , @ rgba )
 
-   rgba.ConstrInt          (m_gamma_lut.dir(120 ) ,m_gamma_lut.dir(0 ) ,m_gamma_lut.dir(0 ) );
-   m_gradient_lut.add_color(0.2 ,@rgba );
+            rgba . from_wavelength ( 460 , m_gamma . _value )
+            m_gradient_lut . add_color ( 0.2 , @ rgba )
 
-   rgba.ConstrInt          (m_gamma_lut.dir(120 ) ,m_gamma_lut.dir(120 ) ,m_gamma_lut.dir(0 ) );
-   m_gradient_lut.add_color(0.7 ,@rgba );
+            rgba . from_wavelength ( 500 , m_gamma . _value )
+            m_gradient_lut . add_color ( 0.3 , @ rgba )
 
-   rgba.ConstrInt          (m_gamma_lut.dir(0 ) ,m_gamma_lut.dir(0 ) ,m_gamma_lut.dir(255 ) );
-   m_gradient_lut.add_color(1.0 ,@rgba );
+            rgba . from_wavelength ( 540 , m_gamma . _value )
+            m_gradient_lut . add_color ( 0.4 , @ rgba )
 
-  end
- else
-  begin
-   rgba.from_wavelength    (380 ,m_gamma._value );
-   m_gradient_lut.add_color(0.0 ,@rgba );
+            rgba . from_wavelength ( 580 , m_gamma . _value )
+            m_gradient_lut . add_color ( 0.5 , @ rgba )
 
-   rgba.from_wavelength    (420 ,m_gamma._value );
-   m_gradient_lut.add_color(0.1 ,@rgba );
+            rgba . from_wavelength ( 620 , m_gamma . _value )
+            m_gradient_lut . add_color ( 0.6 , @ rgba )
 
-   rgba.from_wavelength    (460 ,m_gamma._value );
-   m_gradient_lut.add_color(0.2 ,@rgba );
+            rgba . from_wavelength ( 660 , m_gamma . _value )
+            m_gradient_lut . add_color ( 0.7 , @ rgba )
 
-   rgba.from_wavelength    (500 ,m_gamma._value );
-   m_gradient_lut.add_color(0.3 ,@rgba );
+            rgba . from_wavelength ( 700 , m_gamma . _value )
+            m_gradient_lut . add_color ( 0.8 , @ rgba )
 
-   rgba.from_wavelength    (540 ,m_gamma._value );
-   m_gradient_lut.add_color(0.4 ,@rgba );
+            rgba . from_wavelength ( 740 , m_gamma . _value )
+            m_gradient_lut . add_color ( 0.9 , @ rgba )
 
-   rgba.from_wavelength    (580 ,m_gamma._value );
-   m_gradient_lut.add_color(0.5 ,@rgba );
+            rgba . from_wavelength ( 780 , m_gamma . _value )
+            m_gradient_lut . add_color ( 1.0 , @ rgba )
 
-   rgba.from_wavelength    (620 ,m_gamma._value );
-   m_gradient_lut.add_color(0.6 ,@rgba );
+        m_gradient_lut . build_lut
 
-   rgba.from_wavelength    (660 ,m_gamma._value );
-   m_gradient_lut.add_color(0.7 ,@rgba );
+    { ON_INIT }
+    procedure the_application . on_init:
+        m_mouse_y := _initial_height / 2
+        m_mouse_x := _initial_width / 2
 
-   rgba.from_wavelength    (700 ,m_gamma._value );
-   m_gradient_lut.add_color(0.8 ,@rgba );
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pixf : pixel_formats
+            rgba : aggclr
 
-   rgba.from_wavelength    (740 ,m_gamma._value );
-   m_gradient_lut.add_color(0.9 ,@rgba );
+            rb : renderer_base
+            rs : renderer_scanline_aa_solid
+            rg : renderer_scanline_aa
 
-   rgba.from_wavelength    (780 ,m_gamma._value );
-   m_gradient_lut.add_color(1.0 ,@rgba );
+            e : ellipse
 
-  end;
+            estr : conv_stroke
+            etrans : conv_transform
 
- m_gradient_lut.build_lut;
+            cx , cy , r , fx , fy , tm : double
 
-end;
+            gf_std : gradient_radial_focus
+            gf_ext : gradient_radial_focus_extended
 
-{ ON_INIT }
-procedure the_application.on_init;
-begin
- m_mouse_y:=_initial_height / 2;
- m_mouse_x:=_initial_width / 2;
+            gradient_adaptor : gradient_reflect_adaptor
 
-end;
+            gradient_mtx : trans_affine
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pixf : pixel_formats;
- rgba : aggclr;
+            the_interpolator : span_interpolator_linear
 
- rb : renderer_base;
- rs : renderer_scanline_aa_solid;
- rg : renderer_scanline_aa;
+            the_gradient : span_gradient
 
- e : ellipse;
+            buf : array [ 0 .. 63 ] of char
 
- estr   : conv_stroke;
- etrans : conv_transform;
+            t : gsv_text
+            pt : conv_stroke
 
- cx ,cy ,r ,fx ,fy ,tm : double;
+        // Initialize structures
+        pixfmt_bgr24 ( pixf , rbuf_window )
 
- gf_std : gradient_radial_focus;
- gf_ext : gradient_radial_focus_extended;
+        rb . Construct ( @ pixf )
+        rs . Construct ( @ rb )
 
- gradient_adaptor : gradient_reflect_adaptor;
+        rgba . ConstrDbl ( 1 , 1 , 1 )
+        rb . clear ( @ rgba )
 
- gradient_mtx : trans_affine;
+        // Gradient center. All gradient functions assume the
+        // center being in the origin (0,0) and you can't
+        // change it. But you can apply arbitrary transformations
+        // to the gradient (see below).
+        cx := _initial_width / 2
+        cy := _initial_height / 2
+        r := 100
 
- the_interpolator : span_interpolator_linear;
+        // Focal center. Defined in the gradient coordinates,
+        // that is, with respect to the origin (0,0)
+        fx := m_mouse_x - cx
+        fy := m_mouse_y - cy
 
- the_gradient : span_gradient;
+        if m_extend . _status then:
+            gf_ext . Construct ( r , fx , fy )
+            gradient_adaptor . Construct ( @ gf_ext )
 
- buf : array[0..63 ] of char;
+        else:
+            gf_std . Construct ( r , fx , fy )
+            gradient_adaptor . Construct ( @ gf_std )
 
- t  : gsv_text;
- pt : conv_stroke;
+        gradient_mtx . Construct
 
-begin
-// Initialize structures
- pixfmt_bgr24(pixf ,rbuf_window );
+        // Making the affine matrix. Move to (cx,cy),
+        // apply the resizing transformations and invert
+        // the matrix. Gradients and images always assume the
+        // inverse transformations.
+        gradient_mtx . translate ( cx , cy )
+        gradient_mtx . multiply ( _trans_affine_resizing )
+        gradient_mtx . invert
 
- rb.Construct(@pixf );
- rs.Construct(@rb );
+        the_interpolator . Construct ( @ gradient_mtx )
+        the_gradient . Construct ( @ m_alloc , @ the_interpolator , @ gradient_adaptor , @ m_gradient_lut , 0 , r )
 
- rgba.ConstrDbl(1 ,1 ,1 );
- rb.clear      (@rgba );
+        // Form the simple rectangle
+        m_rasterizer . reset
+        m_rasterizer . move_to_d ( 0 , 0 )
+        m_rasterizer . line_to_d ( _width , 0 )
+        m_rasterizer . line_to_d ( _width , _height )
+        m_rasterizer . line_to_d ( 0 , _height )
 
-// Gradient center. All gradient functions assume the
-// center being in the origin (0,0) and you can't
-// change it. But you can apply arbitrary transformations
-// to the gradient (see below).
- cx:=_initial_width / 2;
- cy:=_initial_height / 2;
- r :=100;
+        // Render the gradient to the whole screen and measure the time
+        start_timer
 
-// Focal center. Defined in the gradient coordinates,
-// that is, with respect to the origin (0,0)
- fx:=m_mouse_x - cx;
- fy:=m_mouse_y - cy;
+        rg . Construct ( @ rb , @ the_gradient )
+        render_scanlines ( @ m_rasterizer , @ m_scanline , @ rg )
 
- if m_extend._status then
-  begin
-   gf_ext.Construct          (r ,fx ,fy );
-   gradient_adaptor.Construct(@gf_ext );
+        tm := elapsed_time
 
-  end
- else
-  begin
-   gf_std.Construct          (r ,fx ,fy );
-   gradient_adaptor.Construct(@gf_std );
+        // Draw the transformed circle that shows the gradient boundary
+        e . Construct ( cx , cy , r , r )
+        estr . Construct ( @ e )
+        etrans . Construct ( @ estr , _trans_affine_resizing )
 
-  end;
+        m_rasterizer . add_path ( @ etrans )
 
- gradient_mtx.Construct;
+        rgba . ConstrDbl ( 1 , 1 , 1 )
+        rs . color_ ( @ rgba )
 
-// Making the affine matrix. Move to (cx,cy),
-// apply the resizing transformations and invert
-// the matrix. Gradients and images always assume the
-// inverse transformations.
- gradient_mtx.translate(cx ,cy );
- gradient_mtx.multiply (_trans_affine_resizing );
- gradient_mtx.invert;
+        render_scanlines ( @ m_rasterizer , @ m_scanline , @ rs )
 
- the_interpolator.Construct(@gradient_mtx );
- the_gradient.Construct(
-  @m_alloc ,
-  @the_interpolator ,
-  @gradient_adaptor ,
-  @m_gradient_lut ,
-  0 ,r );
+        // Show the gradient time
+        t . Construct
+        t . size_ ( 10.0 )
 
-// Form the simple rectangle
- m_rasterizer.reset;
- m_rasterizer.move_to_d(0 ,0 );
- m_rasterizer.line_to_d(_width ,0 );
- m_rasterizer.line_to_d(_width ,_height );
- m_rasterizer.line_to_d(0 ,_height );
+        pt . Construct ( @ t )
+        pt . width_ ( 1.5 )
 
-// Render the gradient to the whole screen and measure the time
- start_timer;
+        sprintf ( @ buf [ 0 ] , '%3.2f ms' , tm )
 
- rg.Construct    (@rb ,@the_gradient );
- render_scanlines(@m_rasterizer ,@m_scanline ,@rg );
+        t . start_point_ ( 25.0 , 70.0 )
+        t . text_ ( @ buf [ 0 ] )
 
- tm:=elapsed_time;
+        m_rasterizer . add_path ( @ pt )
 
-// Draw the transformed circle that shows the gradient boundary
- e.Construct     (cx ,cy ,r ,r );
- estr.Construct  (@e );
- etrans.Construct(@estr ,_trans_affine_resizing );
+        rgba . ConstrDbl ( 0 , 0 , 0 )
+        rs . color_ ( @ rgba )
 
- m_rasterizer.add_path(@etrans );
+        render_scanlines ( @ m_rasterizer , @ m_scanline , @ rs )
 
- rgba.ConstrDbl(1 ,1 ,1 );
- rs.color_     (@rgba );
+        // Render the controls
+        render_ctrl ( @ m_rasterizer , @ m_scanline , @ rs , @ m_gamma )
+        render_ctrl ( @ m_rasterizer , @ m_scanline , @ rs , @ m_extend )
+        render_ctrl ( @ m_rasterizer , @ m_scanline , @ rs , @ m_frwave )
 
- render_scanlines(@m_rasterizer ,@m_scanline ,@rs );
+        // Apply the inverse gamma to the whole buffer
+        // (transform the colors to the perceptually uniform space)
+        pixf . apply_gamma_inv ( @ m_gamma_lut , bgr_order )
 
-// Show the gradient time
- t.Construct;
- t.size_(10.0 );
+        // Free AGG resources
+        the_gradient . Destruct
+        estr . Destruct
+        t . Destruct
+        pt . Destruct
 
- pt.Construct(@t );
- pt.width_   (1.5 );
+    { ON_MOUSE_MOVE }
+    procedure the_application . on_mouse_move:
+        var
+            tar : trans_affine_ptr
 
- sprintf(@buf[0 ] ,'%3.2f ms' ,tm );
+        if flags and mouse_left <> 0 then:
+            m_mouse_x := x
+            m_mouse_y := y
 
- t.start_point_(25.0 ,70.0 );
- t.text_       (@buf[0 ] );
+            tar := _trans_affine_resizing
 
- m_rasterizer.add_path(@pt );
+            tar . inverse_transform ( tar , @ m_mouse_x , @ m_mouse_y )
 
- rgba.ConstrDbl(0 ,0 ,0 );
- rs.color_     (@rgba );
+            force_redraw
 
- render_scanlines(@m_rasterizer ,@m_scanline ,@rs );
+    { ON_MOUSE_BUTTON_DOWN }
+    procedure the_application . on_mouse_button_down:
+        var
+            tar : trans_affine_ptr
 
-// Render the controls
- render_ctrl(@m_rasterizer ,@m_scanline ,@rs ,@m_gamma );
- render_ctrl(@m_rasterizer ,@m_scanline ,@rs ,@m_extend );
- render_ctrl(@m_rasterizer ,@m_scanline ,@rs ,@m_frwave );
+        if flags and mouse_left <> 0 then:
+            m_mouse_x := x
+            m_mouse_y := y
 
-// Apply the inverse gamma to the whole buffer
-// (transform the colors to the perceptually uniform space)
- pixf.apply_gamma_inv(@m_gamma_lut ,bgr_order );
+            tar := _trans_affine_resizing
 
-// Free AGG resources
- the_gradient.Destruct;
- estr.Destruct;
- t.Destruct;
- pt.Destruct;
+            tar . inverse_transform ( tar , @ m_mouse_x , @ m_mouse_y )
 
-end;
+            force_redraw
 
-{ ON_MOUSE_MOVE }
-procedure the_application.on_mouse_move;
-var
- tar : trans_affine_ptr;
+    { ON_KEY }
+    procedure the_application . on_key:
+        if key = key_f1 then:
+            message_ ( 'This demo evolved from testing code and performance measurements. '#13 + 'In particular, it shows you how to calculate the parameters'#13 + 'of a radial gradient with a separate focal point, considering '#13 + 'arbitrary affine transformations. In this example window resizing '#13 + 'transformations are taken into account. It also demonstrates '#13 + 'the use case of gradient_lut and gamma correction.' )
 
-begin
- if flags and mouse_left <> 0 then
-  begin
-   m_mouse_x:=x;
-   m_mouse_y:=y;
+    { ON_CTRL_CHANGE }
+    procedure the_application . on_ctrl_change:
+        m_gamma_lut . gamma_ ( m_gamma . _value )
 
-   tar:=_trans_affine_resizing;
+        build_gradient_lut
 
-   tar.inverse_transform(tar ,@m_mouse_x ,@m_mouse_y );
+        m_old_gamma := m_gamma . _value
 
-   force_redraw;
+    var
+        app : the_application
 
-  end;
+    app . Construct ( pix_format_bgr24 , flip_y )
+    app . caption_ ( 'AGG Example. PDF linear and radial gradients (F1-Help)' )
 
-end;
+    if app . init ( 600 , 400 , window_resize ) then:
+        app . run
 
-{ ON_MOUSE_BUTTON_DOWN }
-procedure the_application.on_mouse_button_down;
-var
- tar : trans_affine_ptr;
-
-begin
- if flags and mouse_left <> 0 then
-  begin
-   m_mouse_x:=x;
-   m_mouse_y:=y;
-
-   tar:=_trans_affine_resizing;
-
-   tar.inverse_transform(tar ,@m_mouse_x ,@m_mouse_y );
-
-   force_redraw;
-
-  end;
-
-end;
-
-{ ON_KEY }
-procedure the_application.on_key;
-begin
- if key = key_f1 then
-  message_(
-   'This demo evolved from testing code and performance measurements.   '#13 +
-   'In particular, it shows you how to calculate the parameters'#13 +
-   'of a radial gradient with a separate focal point, considering '#13 +
-   'arbitrary affine transformations. In this example window resizing '#13 +
-   'transformations are taken into account. It also demonstrates '#13 +
-   'the use case of gradient_lut and gamma correction.' );
-
-end;
-
-{ ON_CTRL_CHANGE }
-procedure the_application.on_ctrl_change;
-begin
- m_gamma_lut.gamma_(m_gamma._value );
-
- build_gradient_lut;
-
- m_old_gamma:=m_gamma._value;
-
-end;
-
-VAR
- app : the_application;
-
-BEGIN
- app.Construct(pix_format_bgr24 ,flip_y );
- app.caption_ ('AGG Example. PDF linear and radial gradients (F1-Help)' );
-
- if app.init(600 ,400 ,window_resize ) then
-  app.run;
-
- app.Destruct;
-
-END.
+    app . Destruct

@@ -27,49 +27,45 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit IDEScoutOptions;
+unit IDEScoutOptions
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$Inline on}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, StdCtrls, Dialogs, Spin, ExtCtrls, ColorBox,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf, frmScout, IDEScoutStrConsts;
+// LCL
+// IdeIntf
+uses Classes , SysUtils , Forms , StdCtrls , Dialogs , Spin , ExtCtrls , ColorBox , IDEOptionsIntf , IDEOptEditorIntf , frmScout , IDEScoutStrConsts
 
+type
+    { TIDEScoutOptionsFrame }
 
-Type
-  { TIDEScoutOptionsFrame }
-
-  TIDEScoutOptionsFrame = class(TAbstractIDEOptionsEditor)
-    CGSearch: TCheckGroup;
-    CBShowShortCut: TCheckBox;
-    CBMatchColor: TColorBox;
-    CBShortCutColor: TColorBox;
-    CBShowCategory: TCheckBox;
-    CBSelectComponent: TCheckBox;
-    GBColors: TGroupBox;
-    GBComponents: TGroupBox;
-    LSEComponentDefaultWidth: TLabel;
-    LSEComponentDefaultHeight: TLabel;
-    LCBShortCut: TLabel;
-    LCBMatchColor: TLabel;
-    GBOptions: TGroupBox;
-    SEComponentDefaultWidth: TSpinEdit;
-    SEComponentDefaultHeight: TSpinEdit;
-    procedure CGSearchItemClick(Sender: TObject; Index: integer);
-  private
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TIDEScoutOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        CGSearch : TCheckGroup
+        CBShowShortCut : TCheckBox
+        CBMatchColor : TColorBox
+        CBShortCutColor : TColorBox
+        CBShowCategory : TCheckBox
+        CBSelectComponent : TCheckBox
+        GBColors : TGroupBox
+        GBComponents : TGroupBox
+        LSEComponentDefaultWidth : TLabel
+        LSEComponentDefaultHeight : TLabel
+        LCBShortCut : TLabel
+        LCBMatchColor : TLabel
+        GBOptions : TGroupBox
+        SEComponentDefaultWidth : TSpinEdit
+        SEComponentDefaultHeight : TSpinEdit
+        procedure CGSearchItemClick ( Sender : TObject ; Index : integer )
+        private
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -77,85 +73,71 @@ implementation
 
 { TIDEScoutOptionsFrame }
 
-procedure TIDEScoutOptionsFrame.CGSearchItemClick(Sender: TObject;
-  Index: integer);
-begin
-  if Index=Ord(stComponents) then
-    GBComponents.Enabled:=CGsearch.Checked[Index];
-end;
+procedure TIDEScoutOptionsFrame . CGSearchItemClick ( Sender : TObject ; Index : integer ):
+    if Index = Ord ( stComponents ) then:
+        GBComponents . Enabled := CGsearch . Checked [ Index ]
 
-function TIDEScoutOptionsFrame.GetTitle: String;
-begin
-  Result:=isrsIDEScout;
-end;
+function TIDEScoutOptionsFrame . GetTitle : String:
+    Result := isrsIDEScout
 
-procedure TIDEScoutOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  CGSearch.Caption:=isrsSearchScope;
-  CGSearch.Items[0]:=isrsCommands;
-  CGSearch.Items[1]:=isrsRecentProjects;
-  CGSearch.Items[2]:=isrsRecentFiles;
-  CGSearch.Items[3]:=isrsRecentPackages;
-  CGSearch.Items[4]:=isrsComponents;
+procedure TIDEScoutOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    CGSearch . Caption := isrsSearchScope
+    CGSearch . Items [ 0 ] := isrsCommands
+    CGSearch . Items [ 1 ] := isrsRecentProjects
+    CGSearch . Items [ 2 ] := isrsRecentFiles
+    CGSearch . Items [ 3 ] := isrsRecentPackages
+    CGSearch . Items [ 4 ] := isrsComponents
 
-  GBOptions.Caption:=isrsOptions;
-  CBShowShortCut.Caption:=isrsShowShOrtcutWhenAvailable;
-  CBShowCategory.Caption:=isrsShowCategoryWhenAvailable;
+    GBOptions . Caption := isrsOptions
+    CBShowShortCut . Caption := isrsShowShOrtcutWhenAvailable
+    CBShowCategory . Caption := isrsShowCategoryWhenAvailable
 
-  GBColors.Caption:=isrsColors;
-  LCBMatchColor.Caption:=isrsMatches;
-  LCBShortCut.Caption:=isrsShortcut;
+    GBColors . Caption := isrsColors
+    LCBMatchColor . Caption := isrsMatches
+    LCBShortCut . Caption := isrsShortcut
 
-  GBComponents.Caption:=isrsComponents;
-  CBSelectComponent.Caption:=isrsOnlySelectOnComponentPalette;
-  LSEComponentDefaultWidth.Caption:=isrsDefaultWidth;
-  LSEComponentDefaultHeight.Caption:=isrsDefaultHeight;
-end;
+    GBComponents . Caption := isrsComponents
+    CBSelectComponent . Caption := isrsOnlySelectOnComponentPalette
+    LSEComponentDefaultWidth . Caption := isrsDefaultWidth
+    LSEComponentDefaultHeight . Caption := isrsDefaultHeight
 
-procedure TIDEScoutOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
+procedure TIDEScoutOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
 
-Var
-  st : TScoutTerrain;
+    var
+        st : TScoutTerrain
 
-begin
-  for St in TScoutTerrain do
-    CGSearch.Checked[Ord(St)]:=St in ScoutTerrains;
-  CBSelectComponent.Checked:=Not TComponentItem.Drop;
-  SEComponentDefaultHeight.Value:=TComponentItem.DefaultHeight;
-  SEComponentDefaultWidth.Value:=TComponentItem.DefaultWidth;
-  CBShowCategory.Checked  := ShowCmdCategory;
-  CBShowShortCut.Checked  := ShowShortCutKey;
-  CBMatchColor.Selected   := MatchColor;
-  CBShortCutColor.Selected := KeyStrokeColor;
-end;
+    for St in TScoutTerrain do:
+        CGSearch . Checked [ Ord ( St ) ] := St in ScoutTerrains
+    CBSelectComponent . Checked := Not TComponentItem . Drop
+    SEComponentDefaultHeight . Value := TComponentItem . DefaultHeight
+    SEComponentDefaultWidth . Value := TComponentItem . DefaultWidth
+    CBShowCategory . Checked := ShowCmdCategory
+    CBShowShortCut . Checked := ShowShortCutKey
+    CBMatchColor . Selected := MatchColor
+    CBShortCutColor . Selected := KeyStrokeColor
 
-procedure TIDEScoutOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
+procedure TIDEScoutOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
 
-Var
-  st : TScoutTerrain;
-  STS : TScoutTerrains;
+    var
+        st : TScoutTerrain
+        STS : TScoutTerrains
 
-begin
-  STS:=[];
-  for ST in TScoutTerrain do
-    if CGSearch.Checked[Ord(ST)] then
-      Include(STS,ST);
-  ScoutTerrains:=STS;
-  TComponentItem.Drop:=not CBSelectComponent.Checked;
-  TComponentItem.DefaultHeight:=SEComponentDefaultHeight.Value;
-  TComponentItem.DefaultWidth:=SEComponentDefaultWidth.Value;
-  ShowCmdCategory:=CBShowCategory.Checked;
-  ShowShortCutKey:=CBShowShortCut.Checked;
-  MatchColor:=CBMatchColor.Selected;
-  KeyStrokeColor:=CBShortCutColor.Selected;
-  SaveScoutOptions;
-  ApplyScoutOptions;
-end;
+    STS := [ ]
+    for ST in TScoutTerrain do:
+        if CGSearch . Checked [ Ord ( ST ) ] then:
+            Include ( STS , ST )
+    ScoutTerrains := STS
+    TComponentItem . Drop := not CBSelectComponent . Checked
+    TComponentItem . DefaultHeight := SEComponentDefaultHeight . Value
+    TComponentItem . DefaultWidth := SEComponentDefaultWidth . Value
+    ShowCmdCategory := CBShowCategory . Checked
+    ShowShortCutKey := CBShowShortCut . Checked
+    MatchColor := CBMatchColor . Selected
+    KeyStrokeColor := CBShortCutColor . Selected
+    SaveScoutOptions
+    ApplyScoutOptions
 
-class function TIDEScoutOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result:=IDEEditorGroups.GetByIndex(GroupEnvironment)^.GroupClass;
-end;
+class function TIDEScoutOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := IDEEditorGroups . GetByIndex ( GroupEnvironment ) ^ . GroupClass
 
 end.
-

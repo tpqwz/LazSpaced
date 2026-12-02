@@ -14,59 +14,44 @@
   <http://www.gnu.org/copyleft/gpl.html>. You can also obtain it by writing to the Free Software
   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit CarbonMouseInput;
+unit CarbonMouseInput
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Controls, Forms,
-  FPCMacOSAll, CarbonProc,
-  MouseInputIntf;
-  
+uses Classes , SysUtils , Controls , Forms , FPCMacOSAll , CarbonProc , MouseInputIntf
+
 type
 
-  { TCarbonMouseInput }
+    { TCarbonMouseInput }
 
-  TCarbonMouseInput = class(TMouseInput)
-  protected
-    procedure DoDown(Button: TMouseButton); override;
-    procedure DoMove(ScreenX, ScreenY: Integer); override;
-    procedure DoUp(Button: TMouseButton); override;
-  end;
-  
-function InitializeMouseInput: TMouseInput;
+    TCarbonMouseInput = class ( TMouseInput ):
+        protected
+        procedure DoDown ( Button : TMouseButton ); override;
+        procedure DoMove ( ScreenX , ScreenY : Integer ); override;
+        procedure DoUp ( Button : TMouseButton ); override;
 
+function InitializeMouseInput : TMouseInput
 
 implementation
 
-function InitializeMouseInput: TMouseInput;
-begin
-  Result := TCarbonMouseInput.Create;
-end;
+function InitializeMouseInput : TMouseInput:
+    Result := TCarbonMouseInput . Create
 
 const
-  MouseButtonToCarbonButton: array [TMouseButton] of Integer =
-    (kCGMouseButtonLeft, kCGMouseButtonRight, kCGMouseButtonCenter);
-  
+    MouseButtonToCarbonButton : array [ TMouseButton ] of Integer = ( kCGMouseButtonLeft , kCGMouseButtonRight , kCGMouseButtonCenter )
 
-{ TCarbonMouseInput }
+    { TCarbonMouseInput }
 
-procedure TCarbonMouseInput.DoDown(Button: TMouseButton);
-begin
-  CGPostMouseEvent(PointToHIPoint(Mouse.CursorPos), 0, 1, 1, MouseButtonToCarbonButton[Button]);
-end;
+procedure TCarbonMouseInput . DoDown ( Button : TMouseButton ):
+    CGPostMouseEvent ( PointToHIPoint ( Mouse . CursorPos ) , 0 , 1 , 1 , MouseButtonToCarbonButton [ Button ] )
 
-procedure TCarbonMouseInput.DoMove(ScreenX, ScreenY: Integer);
-begin
-  CGPostMouseEvent(GetHIPoint(ScreenX, ScreenY), 1, 1, 0, 0);
-end;
+procedure TCarbonMouseInput . DoMove ( ScreenX , ScreenY : Integer ):
+    CGPostMouseEvent ( GetHIPoint ( ScreenX , ScreenY ) , 1 , 1 , 0 , 0 )
 
-procedure TCarbonMouseInput.DoUp(Button: TMouseButton);
-begin
-  CGPostMouseEvent(PointToHIPoint(Mouse.CursorPos), 0, 1, 0, MouseButtonToCarbonButton[Button]);
-end;
+procedure TCarbonMouseInput . DoUp ( Button : TMouseButton ):
+    CGPostMouseEvent ( PointToHIPoint ( Mouse . CursorPos ) , 0 , 1 , 0 , MouseButtonToCarbonButton [ Button ] )
 
 end.
-

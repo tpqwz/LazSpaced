@@ -14,29 +14,25 @@
   for details about the license.
  *****************************************************************************
 }
-unit WinCEWSGrids;
+unit WinCEWSGrids
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // RTL, FCL
-  Windows,
-  // LCL
-  LCLType, LazUTF8, Controls,
-  // Widgetset
-  WSGrids, WinCEWSControls, WinCEInt;
+// RTL, FCL
+// LCL
+// Widgetset
+uses Windows , LCLType , LazUTF8 , Controls , WSGrids , WinCEWSControls , WinCEInt
 
 type
-  { TWinCEWSCustomGrid }
+    { TWinCEWSCustomGrid }
 
-  TWinCEWSCustomGrid = class(TWSCustomGrid)
-  published
-    class function CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-//    class procedure SendCharToEditor(AEditor:TWinControl; Ch: TUTF8Char); override;
-  end;
+    TWinCEWSCustomGrid = class ( TWSCustomGrid ):
+        published
+        //    class procedure SendCharToEditor(AEditor:TWinControl; Ch: TUTF8Char); override;
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
 implementation
 
@@ -48,27 +44,22 @@ implementation
 // adding a TScrollBar. See here:
 // http://bugs.freepascal.org/view.php?id=16576
 // http://social.msdn.microsoft.com/forums/en-US/vssmartdevicesnative/thread/af5813e7-236e-4a06-bda9-945d6f88e3c4/
-class function TWinCEWSCustomGrid.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  Params: TCreateWindowExParams;
-begin
-  {$ifdef VerboseWinCE}
-  DebugLn(' TWinCEWSWinControl.CreateHandle ');
-  {$endif}
-  // general initialization of Params
-  PrepareCreateWindow(AWinControl, AParams, Params);
-  // customization of Params
-  with Params do
-  begin
-    pClassName := @ClsName;
-    WindowTitle := StrCaption;
-    SubClassWndProc := nil;
-    Flags := (Flags and not WS_VSCROLL) and not WS_HSCROLL;
-  end;
-  // create window
-  FinishCreateWindow(AWinControl, Params, false);
-  Result := Params.Window;
-end;
+class function TWinCEWSCustomGrid . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        Params : TCreateWindowExParams
+    {$ifdef VerboseWinCE}
+    DebugLn ( ' TWinCEWSWinControl.CreateHandle ' )
+    {$endif}
+    // general initialization of Params
+    PrepareCreateWindow ( AWinControl , AParams , Params )
+    // customization of Params
+    with Params do:
+        pClassName := @ ClsName
+        WindowTitle := StrCaption
+        SubClassWndProc := nil
+        Flags := ( Flags and not WS_VSCROLL ) and not WS_HSCROLL
+    // create window
+    FinishCreateWindow ( AWinControl , Params , false )
+    Result := Params . Window
 
 end.

@@ -43,12 +43,10 @@
 
   Create a new TRadioButton
  ------------------------------------------------------------------------------}
-constructor TRadioButton.Create(TheOwner : TComponent);
-begin
-  inherited Create(TheOwner);
-  fCompStyle := csRadioButton;
-  AutoSize := True;
-end;
+constructor TRadioButton . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
+    fCompStyle := csRadioButton
+    AutoSize := True
 
 {------------------------------------------------------------------------------
   Method: TRadioButton.RealSetText
@@ -57,71 +55,51 @@ end;
 
   Change the caption, and then recreate to update, then call to AutoSize
  ------------------------------------------------------------------------------}
-procedure TRadioButton.RealSetText(const Value: TCaption);
-begin
-  if Text = Value then
-    Exit;
-  inherited RealSetText(Value);
-  InvalidatePreferredSize;
-  AdjustSize;
-end;
+procedure TRadioButton . RealSetText ( const Value : TCaption ):
+    if Text = Value then:
+        Exit
+    inherited RealSetText ( Value )
+    InvalidatePreferredSize
+    AdjustSize
 
-procedure TRadioButton.DoClickOnChange;
-begin
-  TabStop := FState = cbChecked;
-  //inherited calls DoOnChange
-  if FState = cbChecked then
-    inherited DoClickOnChange
-  else
-    DoOnChange;
-end;
+procedure TRadioButton . DoClickOnChange:
+    TabStop := FState = cbChecked
+    //inherited calls DoOnChange
+    if FState = cbChecked then:
+        inherited DoClickOnChange
+    else:
+        DoOnChange
 
-procedure TRadioButton.CreateParams(var Params: TCreateParams);
-begin
-  inherited CreateParams(Params);
-  // BS_AUTORADIOBUTTON may hang the application,
-  // if the radiobuttons are not consecutive controls.
-  Params.Style := (Params.Style and not BS_3STATE) or BS_RADIOBUTTON;
-end;
+procedure TRadioButton . CreateParams ( var Params : TCreateParams ):
+    inherited CreateParams ( Params )
+    // BS_AUTORADIOBUTTON may hang the application,
+    // if the radiobuttons are not consecutive controls.
+    Params . Style := ( Params . Style and not BS_3STATE ) or BS_RADIOBUTTON
 
-class procedure TRadioButton.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterRadioButton;
-end;
+class procedure TRadioButton . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterRadioButton
 
-procedure TRadioButton.ApplyChanges;
-var
-  Sibling: TControl;
-  i: Integer;
-begin
-  inherited ApplyChanges;
-  //the siblings are unchecked by the widgetset. When the handle is not allocated,
-  //the widgetset is not notified so it cannot update the siblings
-  if not HandleAllocated and (FState = cbChecked) and
-   (Parent <> nil) and (not (csLoading in ComponentState)) then
-  begin
-    for i := 0 to Parent.ControlCount - 1 do
-    begin
-      Sibling := Parent.Controls[i];
-      if (Sibling is TRadioButton) and (Sibling <> Self) then
-        TRadioButton(Sibling).Checked := False;
-    end;
-  end;
-end;
+procedure TRadioButton . ApplyChanges:
+    var
+        Sibling : TControl
+        i : Integer
+    inherited ApplyChanges
+    //the siblings are unchecked by the widgetset. When the handle is not allocated,
+    //the widgetset is not notified so it cannot update the siblings
+    if not HandleAllocated and ( FState = cbChecked ) and ( Parent <> nil ) and ( not ( csLoading in ComponentState ) ) then:
+        for i := 0 to Parent . ControlCount - 1 do:
+            Sibling := Parent . Controls [ i ]
+            if ( Sibling is TRadioButton ) and ( Sibling <> Self ) then:
+                TRadioButton ( Sibling ) . Checked := False
 
-function TRadioButton.DialogChar(var Message: TLMKey): boolean;
-begin
-  if IsAccel(Message.CharCode, Caption) and CanFocus then
-  begin
-    SetFocus;
-    if Focused then
-      Checked := True;
-    Result := True;
-  end else
-    Result := inherited;
-end;
+function TRadioButton . DialogChar ( var Message : TLMKey ) : boolean:
+    if IsAccel ( Message . CharCode , Caption ) and CanFocus then:
+        SetFocus
+        if Focused then:
+            Checked := True
+        Result := True
+    else:
+        Result := inherited
 
 // included by stdctrls.pp
-
-

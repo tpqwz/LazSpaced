@@ -26,10 +26,9 @@
 (**********************************************************)
 (* 64 Bit Addition                                        *)
 
-procedure Add64( var X, Y, Z : Int64 );// assembler;
-begin
-  X := Y + Z;
-end;
+procedure Add64 ( var X , Y , Z : Int64 ):
+    // assembler;
+    X := Y + Z
 {asm
   push %ebx
   push %edx
@@ -50,14 +49,12 @@ end;
   pop  %ebx
 end;}
 
-
 (**********************************************************)
 (* 64 Bit Substraction                                    *)
 
-procedure Sub64( var X, Y, Z : Int64 );// assembler;
-begin
-  X := Y - Z;
-end;
+procedure Sub64 ( var X , Y , Z : Int64 ):
+    // assembler;
+    X := Y - Z
 {asm
   push %ebx
   push %edx
@@ -78,14 +75,12 @@ end;
   pop  %ebx
 end;}
 
-
 (**********************************************************)
 (* Multiply two Int32 to an Int64                         *)
 
-procedure MulTo64( X, Y : Int32; out Z : Int64 );// assembler;
-begin
-  Z := int64(X) * int64(Y);
-end;
+procedure MulTo64 ( X , Y : Int32 ; out Z : Int64 ):
+    // assembler;
+    Z := int64 ( X ) * int64 ( Y )
 {asm
   push  %ebx
   push  %edx
@@ -101,14 +96,12 @@ end;
   pop   %ebx
 end;}
 
-
 (**********************************************************)
 (* Divide an Int64 by an Int32                            *)
 
-function Div64by32( X : Int64; Y : Int32 ) : Int32;// assembler;
-begin
-  Result := X div Y;
-end;
+function Div64by32 ( X : Int64 ; Y : Int32 ) : Int32:
+    // assembler;
+    Result := X div Y
 {asm
   push  %ebx
   push  %edx
@@ -122,13 +115,10 @@ end;
   pop  %ebx
 end;}
 
-
-procedure DivMod64by32( X : Int64; Y : Int32; out Q, R : Int32 );
-//          assembler;
-begin
-  Q := X div Y;
-  R := X mod Y;
-end;
+procedure DivMod64by32 ( X : Int64 ; Y : Int32 ; out Q , R : Int32 ):
+    //          assembler;
+    Q := X div Y
+    R := X mod Y
 {asm
   push  %ebx
   push  %edx
@@ -147,4 +137,3 @@ end;
   pop  %edx
   pop  %ebx
 end;}
-

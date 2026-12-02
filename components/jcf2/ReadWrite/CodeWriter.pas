@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit CodeWriter;
+unit CodeWriter
 
 { AFS 28 November 1999
   Writer - final output stage of code formattter
@@ -43,120 +43,87 @@ unit CodeWriter;
 
 interface
 
-uses SourceToken, ParseTreeNode;
+uses SourceToken , ParseTreeNode
 
 type
-  TCodeWriter = class(TObject)
-  private
-    fiTokensWritten: integer;
+    TCodeWriter = class ( TObject ):
+        private
+        fiTokensWritten : integer
 
-    { properties }
-    fcRoot: TParseTreeNode;
+        { properties }
+        fcRoot : TParseTreeNode
 
-    { worker procs }
-    procedure WriteTree(const pcRoot: TParseTreeNode);
-  protected
-    { working vars }
-    fbBOF: boolean;
-    fsDestText: string;
+        { worker procs }
+        procedure WriteTree ( const pcRoot : TParseTreeNode )
+        protected
+        { working vars }
+        fbBOF : boolean
+        fsDestText : string
 
-    // common to both
-    procedure BeforeWrite;
+        // common to both
+        procedure BeforeWrite
 
-    procedure WriteOut(const st: string); overload;
-    procedure WriteOut(const pt: TSourceToken); overload;
+        procedure WriteOut ( const st : string ); overload;
+        procedure WriteOut ( const pt : TSourceToken ); overload;
+        public
+        constructor Create; virtual;
+        destructor Destroy; override;
+        procedure Clear
+        procedure Close; virtual;
+        procedure WriteAll
 
-  public
-    constructor Create; virtual;
-    destructor Destroy; override;
-
-    procedure Clear;
-    procedure Close; virtual;
-
-    procedure WriteAll;
-
-    property Root: TParseTreeNode Read fcRoot Write fcRoot;
-    property BOF: boolean Read fbBOF;
-  end;
+        property Root : TParseTreeNode Read fcRoot Write fcRoot
+        property BOF : boolean Read fbBOF
 
 implementation
 
-  { TCodeWriter }
+{ TCodeWriter }
 
-constructor TCodeWriter.Create;
-begin
-  inherited;
-  fbBOF  := True;
-  fcRoot := nil;
-end;
+constructor TCodeWriter . Create:
+    inherited
+    fbBOF := True
+    fcRoot := nil
 
-destructor TCodeWriter.Destroy;
-begin
-  Close;
-  inherited;
-end;
+destructor TCodeWriter . Destroy:
+    Close
+    inherited
 
-procedure TCodeWriter.WriteOut(const st: string);
-begin
-  //Assert(st <> #0);
-  if (st = '') or (st = #0) then
-    exit;
+procedure TCodeWriter . WriteOut ( const st : string ):
+    //Assert(st <> #0);
+    if ( st = '' ) or ( st = #0 ) then:
+        exit
 
-  fsDestText := fsDestText + st;
-  fbBOF      := False;
-end;
+    fsDestText := fsDestText + st
+    fbBOF := False
 
+procedure TCodeWriter . WriteOut ( const pt : TSourceToken ):
+    WriteOut ( pt . SourceCode )
+    Inc ( fiTokensWritten )
 
-procedure TCodeWriter.WriteOut(const pt: TSourceToken);
-begin
-  WriteOut(pt.SourceCode);
-  Inc(fiTokensWritten);
-end;
+procedure TCodeWriter . Close:
+    Assert ( False , ClassName + ' must override TCodeWriter.Close' )
 
+procedure TCodeWriter . Clear:
+    fsDestText := ''
 
-procedure TCodeWriter.Close;
-begin
-  Assert(False, ClassName + ' must override TCodeWriter.Close');
-end;
+procedure TCodeWriter . BeforeWrite:
 
-procedure TCodeWriter.Clear;
-begin
-  fsDestText := '';
-end;
+procedure TCodeWriter . WriteAll:
+    Assert ( Root <> nil )
 
-procedure TCodeWriter.BeforeWrite;
-begin
+    WriteTree ( Root )
 
-end;
+procedure TCodeWriter . WriteTree ( const pcRoot : TParseTreeNode ):
+    var
+        liLoop : integer
+    Assert ( pcRoot <> nil )
 
-
-procedure TCodeWriter.WriteAll;
-begin
-  Assert(Root <> nil);
-
-  WriteTree(Root);
-end;
-
-procedure TCodeWriter.WriteTree(const pcRoot: TParseTreeNode);
-var
-  liLoop: integer;
-begin
-  Assert(pcRoot <> nil);
-
-  // is it a leaf with source?
-  if (pcRoot is TSourceToken) then
-  begin
-    WriteOut(pcRoot as TSourceToken);
-  end
-  else
-  begin
-    // write out all child nodes
-    for liLoop := 0 to pcRoot.ChildNodeCount - 1 do
-    begin
-      WriteTree(pcRoot.ChildNodes[liLoop])
-    end;
-  end;
-
-end;
+    // is it a leaf with source?
+    if ( pcRoot is TSourceToken ) then:
+        WriteOut ( pcRoot as TSourceToken )
+    else:
+        // write out all child nodes
+        for liLoop := 0 to pcRoot . ChildNodeCount - 1 do:
+            WriteTree ( pcRoot . ChildNodes [ liLoop ] )
 
 end.

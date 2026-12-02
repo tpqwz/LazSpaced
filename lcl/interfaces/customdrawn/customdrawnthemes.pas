@@ -4,42 +4,39 @@
 
   See Themes.pas for licencing and other further information.
 }
-unit customdrawnthemes;
+unit customdrawnthemes
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // rtl
-  Types, Classes, SysUtils,
-  // lcl
-  LCLType, LCLProc, LCLIntf, Graphics, Themes, TmSchema, lazcanvas,
-  customdrawndrawers;
-  
-type
-  { TCDThemeServices }
+// rtl
+// lcl
+uses Types , Classes , SysUtils , LCLType , LCLProc , LCLIntf , Graphics , Themes , TmSchema , lazcanvas , customdrawndrawers
 
-  TCDThemeServices = class(TThemeServices)
-  private
-  protected
-(*
+type
+    { TCDThemeServices }
+
+    TCDThemeServices = class ( TThemeServices ):
+        private
+        protected
+        (*
     function InitThemes: Boolean; override;
     function UseThemes: Boolean; override;
     function ThemedControlsEnabled: Boolean; override;
     procedure InternalDrawParentBackground({%H-}Window: HWND; {%H-}Target: HDC; {%H-}Bounds: PRect); override;
 *)
-(*    function DrawButtonElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
+        (*    function DrawButtonElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
     function DrawComboBoxElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
     function DrawHeaderElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
     function DrawRebarElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;*)
-    function DrawToolBarElement(DC: TLazCanvas; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-    function DrawTreeviewElement(DC: TLazCanvas; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
-(*    function DrawWindowElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
+        function DrawToolBarElement ( DC : TLazCanvas ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        function DrawTreeviewElement ( DC : TLazCanvas ; Details : TThemedElementDetails ; R : TRect ; {%H-} ClipRect : PRect ) : TRect
+        (*    function DrawWindowElement(DC: TCarbonDeviceContext; Details: TThemedElementDetails; R: TRect; {%H-}ClipRect: PRect): TRect;
 *)
-  public
-    procedure DrawElement(DC: HDC; Details: TThemedElementDetails; const R: TRect; ClipRect: PRect); override;
-(*
+        public
+        (*
     procedure DrawEdge({%H-}DC: HDC; {%H-}Details: TThemedElementDetails; const {%H-}R: TRect; {%H-}Edge, {%H-}Flags: Cardinal; {%H-}AContentRect: PRect); override;
     procedure DrawIcon({%H-}DC: HDC; {%H-}Details: TThemedElementDetails; const {%H-}R: TRect; {%H-}himl: HIMAGELIST; {%H-}Index: Integer); override;
     procedure DrawText({%H-}DC: HDC; {%H-}Details: TThemedElementDetails; const {%H-}S: String; {%H-}R: TRect; {%H-}Flags, {%H-}Flags2: Cardinal); override;
@@ -49,7 +46,7 @@ type
     function GetDetailSize(Details: TThemedElementDetails): TSize; override;
     function GetOption(AOption: TThemeOption): Integer; override;
 *)
-  end;
+        procedure DrawElement ( DC : HDC ; Details : TThemedElementDetails ; const R : TRect ; ClipRect : PRect ); override;
 
 implementation
 
@@ -245,67 +242,64 @@ end;*)
 
   Draws a tool bar element with native Carbon look
  ------------------------------------------------------------------------------}
-function TCDThemeServices.DrawToolBarElement(DC: TLazCanvas;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-var
-  lCanvas: TCanvas;
-  lSize: TSize;
-  lCDToolbarItem: TCDToolBarItem;
-  lCDToolbar: TCDToolBarStateEx;
-  lDrawer: TCDDrawer;
-begin
-  lCDToolbarItem := TCDToolBarItem.Create;
-  lCDToolbar := TCDToolBarStateEx.Create;
-  lCanvas := TCanvas.Create;
-  try
-    lSize.CX := R.Right - R.Left;
-    lSize.CY := R.Bottom - R.Top;
-    case Details.Part of
-      TP_BUTTON:                lCDToolbarItem.Kind := tikButton;
-      TP_SPLITBUTTON:           lCDToolbarItem.Kind := tikCheckButton;
-      //TP_DROPDOWNBUTTON:      lCDToolbarItem.Kind := kThemePopupButtonSmall;
-      //TP_SPLITBUTTONDROPDOWN: lCDToolbarItem.Kind := kThemeDisclosureButton;
-      //TP_SEPARATOR, TP_SEPARATORVERT, TP_DROPDOWNBUTTONGLYPH: // tikSeparator, tikDivider
-    else
-      Exit;
-    end;
-    lCDToolbarItem.Width := lSize.CX;
-    lCDToolbarItem.Down := IsChecked(Details);
+function TCDThemeServices . DrawToolBarElement ( DC : TLazCanvas ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    var
+        lCanvas : TCanvas
+        lSize : TSize
+        lCDToolbarItem : TCDToolBarItem
+        lCDToolbar : TCDToolBarStateEx
+        lDrawer : TCDDrawer
+    lCDToolbarItem := TCDToolBarItem . Create
+    lCDToolbar := TCDToolBarStateEx . Create
+    lCanvas := TCanvas . Create
+    try:
+        lSize . CX := R . Right - R . Left
+        lSize . CY := R . Bottom - R . Top
+        case Details . Part of:
+            TP_BUTTON:
+                lCDToolbarItem . Kind := tikButton
+            TP_SPLITBUTTON:
+                lCDToolbarItem . Kind := tikCheckButton
+            //TP_DROPDOWNBUTTON:      lCDToolbarItem.Kind := kThemePopupButtonSmall;
+            //TP_SPLITBUTTONDROPDOWN: lCDToolbarItem.Kind := kThemeDisclosureButton;
+            //TP_SEPARATOR, TP_SEPARATORVERT, TP_DROPDOWNBUTTONGLYPH: // tikSeparator, tikDivider
+            else:
+                Exit
+        lCDToolbarItem . Width := lSize . CX
+        lCDToolbarItem . Down := IsChecked ( Details )
 
-    lCDToolbarItem.State := [];
-    if IsHot(Details) then
-      lCDToolbarItem.State := lCDToolbarItem.State + [csfMouseOver];
-    if IsPushed(Details) then
-      lCDToolbarItem.State := lCDToolbarItem.State + [csfSunken];
-    if IsChecked(Details) then
-      lCDToolbarItem.State := lCDToolbarItem.State + [csfSunken];
-    if not IsDisabled(Details) then
-      lCDToolbarItem.State := lCDToolbarItem.State + [csfEnabled];
+        lCDToolbarItem . State := [ ]
+        if IsHot ( Details ) then:
+            lCDToolbarItem . State := lCDToolbarItem . State + [ csfMouseOver ]
+        if IsPushed ( Details ) then:
+            lCDToolbarItem . State := lCDToolbarItem . State + [ csfSunken ]
+        if IsChecked ( Details ) then:
+            lCDToolbarItem . State := lCDToolbarItem . State + [ csfSunken ]
+        if not IsDisabled ( Details ) then:
+            lCDToolbarItem . State := lCDToolbarItem . State + [ csfEnabled ]
 
-    lCDToolbar.Flat := True;
-    lCDToolbar.ToolBarHeight := lSize.CY;
+        lCDToolbar . Flat := True
+        lCDToolbar . ToolBarHeight := lSize . CY
 
-    { Original upstream code asked for dsMacOSX here -- a Carbon-only
+        { Original upstream code asked for dsMacOSX here -- a Carbon-only
       drawer registered solely by customdrawn_mac.pas, never used
       outside the Cocoa / Carbon backends. Use the registered default
       drawer (dsCommon) instead. }
-    lDrawer := GetDefaultDrawer;
-    if lDrawer = nil then Exit;
-    lCanvas.Handle := HDC(DC);
-    lDrawer.DrawToolBarItem(lCanvas, lSize, lCDToolbarItem, R.Left, R.Top, lCDToolbarItem.State, lCDToolbar);
+        lDrawer := GetDefaultDrawer
+        if lDrawer = nil then:
+            Exit
+        lCanvas . Handle := HDC ( DC )
+        lDrawer . DrawToolBarItem ( lCanvas , lSize , lCDToolbarItem , R . Left , R . Top , lCDToolbarItem . State , lCDToolbar )
 
-    Result := R;
-  finally
-    lCDToolbarItem.Free;
-    lCDToolbar.Free;
-    lCanvas.Handle := 0;
-    lCanvas.Free;
-  end;
-end;
+        Result := R
+    finally:
+        lCDToolbarItem . Free
+        lCDToolbar . Free
+        lCanvas . Handle := 0
+        lCanvas . Free
 
-function TCDThemeServices.DrawTreeviewElement(DC: TLazCanvas;
-  Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
-{var
+function TCDThemeServices . DrawTreeviewElement ( DC : TLazCanvas ; Details : TThemedElementDetails ; R : TRect ; ClipRect : PRect ) : TRect:
+    {var
   ButtonDrawInfo: HIThemeButtonDrawInfo;
   LabelRect: HIRect;
   lBrush: TCocoaBrush;
@@ -314,8 +308,7 @@ function TCDThemeServices.DrawTreeviewElement(DC: TLazCanvas;
   lOldPen: HGDIOBJ;
   lColor: NSColor;
   lPoints: array of TPoint;}
-begin
- (* case Details.Part of
+    (* case Details.Part of
     TVP_TREEITEM:
     begin
       case Details.State of
@@ -394,7 +387,6 @@ begin
       {$endif}
     end;
   end;  *)
-end;
 
 (*function TCarbonThemeServices.DrawWindowElement(DC: TCarbonDeviceContext;
   Details: TThemedElementDetails; R: TRect; ClipRect: PRect): TRect;
@@ -538,25 +530,24 @@ end;
 
   Draws an element with native look
  ------------------------------------------------------------------------------}
-procedure TCDThemeServices.DrawElement(DC: HDC;
-  Details: TThemedElementDetails; const R: TRect; ClipRect: PRect);
-var
-  LazDC: TLazCanvas absolute DC;
-begin
-  if DC = 0 then Exit;
+procedure TCDThemeServices . DrawElement ( DC : HDC ; Details : TThemedElementDetails ; const R : TRect ; ClipRect : PRect ):
+    var
+        LazDC : TLazCanvas absolute DC
+    if DC = 0 then:
+        Exit
 
-  case Details.Element of
-{      teComboBox: DrawComboBoxElement(Context, Details, R, ClipRect);
+    case Details . Element of:
+        {      teComboBox: DrawComboBoxElement(Context, Details, R, ClipRect);
       teButton: DrawButtonElement(Context, Details, R, ClipRect);
       teHeader: DrawHeaderElement(Context, Details, R, ClipRect);
       teRebar: DrawRebarElement(Context, Details, R, ClipRect);}
-  teToolBar: DrawToolBarElement(LazDC, Details, R, ClipRect);
-  teTreeview: DrawTreeviewElement(LazDC, Details, R, ClipRect);
-//      teWindow: DrawWindowElement(Context, Details, R, ClipRect);
-  else
-      //inherited DrawElement(DC, Details, R, ClipRect); this generates an endless loop
-  end;
-end;
+        teToolBar:
+            DrawToolBarElement ( LazDC , Details , R , ClipRect )
+        teTreeview:
+            DrawTreeviewElement ( LazDC , Details , R , ClipRect )
+        //      teWindow: DrawWindowElement(Context, Details, R, ClipRect);
+        else:
+        //inherited DrawElement(DC, Details, R, ClipRect); this generates an endless loop
 (*
 {------------------------------------------------------------------------------
   Method:  TCarbonThemeServices.DrawIcon
@@ -681,4 +672,3 @@ begin
 end;
 *)
 end.
-

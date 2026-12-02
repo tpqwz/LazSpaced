@@ -1,4 +1,4 @@
-unit RemoveConsecutiveReturns;
+unit RemoveConsecutiveReturns
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -33,60 +33,44 @@ interface
   Remove consecutive returns
   ie put an upper limit on the number of blank lines in a row }
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TRemoveConsecutiveReturns = class(TSwitchableVisitor)
-  private
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
-
+    TRemoveConsecutiveReturns = class ( TSwitchableVisitor ):
+        private
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { local }
-  FormatFlags, SourceToken, Tokens, TokenUtils, JcfSettings;
+{ local }
+uses FormatFlags , SourceToken , Tokens , TokenUtils , JcfSettings
 
+constructor TRemoveConsecutiveReturns . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eRemoveReturn ]
 
-constructor TRemoveConsecutiveReturns.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eRemoveReturn];
-end;
+function TRemoveConsecutiveReturns . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        liCount : integer
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-function TRemoveConsecutiveReturns.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  liCount: integer;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+    liCount := 0
 
-  liCount := 0;
+    while ( lcSourceToken <> nil ) and ( lcSourceToken . TokenType = ttReturn ) do:
+        Inc ( liCount )
 
-  while (lcSourceToken <> nil) and (lcSourceToken.TokenType = ttReturn) do
-  begin
-    Inc(liCount);
+        if ( liCount - 1 ) > FormattingSettings . Returns . MaxConsecutiveBlankLines then:
+            BlankToken ( lcSourceToken )
 
-    if (liCount - 1) > FormattingSettings.Returns.MaxConsecutiveBlankLines then
-    begin
-      BlankToken(lcSourceToken);
-    end;
+        lcSourceToken := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace ] )
 
-    lcSourceToken := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace]);
-  end;
-
-end;
-
-function TRemoveConsecutiveReturns.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Returns.RemoveConsecutiveBlankLines;
-end;
+function TRemoveConsecutiveReturns . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Returns . RemoveConsecutiveBlankLines
 
 end.

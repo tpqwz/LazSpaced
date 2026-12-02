@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lr_DialogDesign;
+unit lr_DialogDesign
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  LRDialogControls, lrDBDialogControls, lrFormStorage, lrFormStorageEditor, 
-  LazarusPackageIntf;
+uses LRDialogControls , lrDBDialogControls , lrFormStorage , lrFormStorageEditor , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('LRDialogControls', @LRDialogControls.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'LRDialogControls' , @ LRDialogControls . Register )
 
 initialization
-  RegisterPackage('lr_DialogDesign', @Register);
+RegisterPackage ( 'lr_DialogDesign' , @ Register )
 end.

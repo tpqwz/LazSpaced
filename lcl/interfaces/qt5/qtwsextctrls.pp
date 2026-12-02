@@ -13,147 +13,123 @@
   for details about the license.
  *****************************************************************************
 }
-unit QtWSExtCtrls;
+unit QtWSExtCtrls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$I qtdefines.inc}
 
-uses
-  // Bindings
-  qt5,
-  qtwidgets, qtobjects, qtproc, QtWSControls,
-  // LCL
-  SysUtils, Classes, Controls, Graphics, Forms, ExtCtrls, LCLType, LazUTF8,
-  // Widgetset
-  WSExtCtrls, WSLCLClasses;
+// Bindings
+// LCL
+// Widgetset
+uses qt5 , qtwidgets , qtobjects , qtproc , QtWSControls , SysUtils , Classes , Controls , Graphics , Forms , ExtCtrls , LCLType , LazUTF8 , WSExtCtrls , WSLCLClasses
 
 type
-  { TQtWSPage }
+    { TQtWSPage }
 
-  TQtWSPage = class(TWSPage)
-  published
-  end;
+    TQtWSPage = class ( TWSPage ):
+        published
 
-  { TQtWSNotebook }
+    { TQtWSNotebook }
 
-  TQtWSNotebook = class(TWSNotebook)
-  published
-  end;
+    TQtWSNotebook = class ( TWSNotebook ):
+        published
 
-  { TQtWSCustomShape }
+    { TQtWSCustomShape }
 
-  TQtWSCustomShape = class(TWSCustomShape)
-  published
-  end;
+    TQtWSCustomShape = class ( TWSCustomShape ):
+        published
 
-  { TQtWSCustomSplitter }
+    { TQtWSCustomSplitter }
 
-  TQtWSCustomSplitter = class(TWSCustomSplitter)
-  published
-  end;
+    TQtWSCustomSplitter = class ( TWSCustomSplitter ):
+        published
 
-  { TQtWSSplitter }
+    { TQtWSSplitter }
 
-  TQtWSSplitter = class(TWSSplitter)
-  published
-  end;
+    TQtWSSplitter = class ( TWSSplitter ):
+        published
 
-  { TQtWSPaintBox }
+    { TQtWSPaintBox }
 
-  TQtWSPaintBox = class(TWSPaintBox)
-  published
-  end;
+    TQtWSPaintBox = class ( TWSPaintBox ):
+        published
 
-  { TQtWSCustomImage }
+    { TQtWSCustomImage }
 
-  TQtWSCustomImage = class(TWSCustomImage)
-  published
-  end;
+    TQtWSCustomImage = class ( TWSCustomImage ):
+        published
 
-  { TQtWSImage }
+    { TQtWSImage }
 
-  TQtWSImage = class(TWSImage)
-  published
-  end;
+    TQtWSImage = class ( TWSImage ):
+        published
 
-  { TQtWSBevel }
+    { TQtWSBevel }
 
-  TQtWSBevel = class(TWSBevel)
-  published
-  end;
+    TQtWSBevel = class ( TWSBevel ):
+        published
 
-  { TQtWSCustomRadioGroup }
+    { TQtWSCustomRadioGroup }
 
-  TQtWSCustomRadioGroup = class(TWSCustomRadioGroup)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    TQtWSCustomRadioGroup = class ( TWSCustomRadioGroup ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TQtWSRadioGroup }
+    { TQtWSRadioGroup }
 
-  TQtWSRadioGroup = class(TWSRadioGroup)
-  published
-  end;
+    TQtWSRadioGroup = class ( TWSRadioGroup ):
+        published
 
-  { TQtWSCustomCheckGroup }
+    { TQtWSCustomCheckGroup }
 
-  TQtWSCustomCheckGroup = class(TWSCustomCheckGroup)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-      const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    TQtWSCustomCheckGroup = class ( TWSCustomCheckGroup ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TQtWSCheckGroup }
+    { TQtWSCheckGroup }
 
-  TQtWSCheckGroup = class(TWSCheckGroup)
-  published
-  end;
+    TQtWSCheckGroup = class ( TWSCheckGroup ):
+        published
 
-  { TQtWSCustomLabeledEdit }
+    { TQtWSCustomLabeledEdit }
 
-  TQtWSCustomLabeledEdit = class(TWSCustomLabeledEdit)
-  published
-  end;
+    TQtWSCustomLabeledEdit = class ( TWSCustomLabeledEdit ):
+        published
 
-  { TQtWSLabeledEdit }
+    { TQtWSLabeledEdit }
 
-  TQtWSLabeledEdit = class(TWSLabeledEdit)
-  published
-  end;
+    TQtWSLabeledEdit = class ( TWSLabeledEdit ):
+        published
 
-  { TQtWSCustomPanel }
+    { TQtWSCustomPanel }
 
-  TQtWSCustomPanel = class(TWSCustomPanel)
-  published
-    class function CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): TLCLHandle; override;
-    class function GetDefaultColor(const AControl: TControl; const ADefaultColorType: TDefaultColorType): TColor; override;
-  end;
+    TQtWSCustomPanel = class ( TWSCustomPanel ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class function GetDefaultColor ( const AControl : TControl ; const ADefaultColorType : TDefaultColorType ) : TColor; override;
 
-  { TQtWSPanel }
+    { TQtWSPanel }
 
-  TQtWSPanel = class(TWSPanel)
-  published
-  end;
+    TQtWSPanel = class ( TWSPanel ):
+        published
 
-  { TQtWSCustomTrayIcon }
+    { TQtWSCustomTrayIcon }
 
-  TQtWSCustomTrayIcon = class(TWSCustomTrayIcon)
-  published
-    class function Hide(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class function Show(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class procedure InternalUpdate(const ATrayIcon: TCustomTrayIcon); override;
-    class function ShowBalloonHint(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class function GetPosition(const ATrayIcon: TCustomTrayIcon): TPoint; override;
-    class function GetCanvas(const ATrayIcon: TCustomTrayIcon): TCanvas; override;
-  end;
+    TQtWSCustomTrayIcon = class ( TWSCustomTrayIcon ):
+        published
+        class function Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class function Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class procedure InternalUpdate ( const ATrayIcon : TCustomTrayIcon ); override;
+        class function ShowBalloonHint ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class function GetPosition ( const ATrayIcon : TCustomTrayIcon ) : TPoint; override;
+        class function GetCanvas ( const ATrayIcon : TCustomTrayIcon ) : TCanvas; override;
 
 implementation
-uses qtsystemtrayicon;
+uses qtsystemtrayicon
 
 { TQtWSCustomPanel }
 
@@ -164,31 +140,24 @@ uses qtsystemtrayicon;
 
   Allocates memory and resources for the control and shows it
  ------------------------------------------------------------------------------}
-class function TQtWSCustomPanel.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  QtFrame: TQtFrame;
-begin
-  QtFrame := TQtFrame.Create(AWinControl, AParams);
-  QtFrame.AttachEvents;
+class function TQtWSCustomPanel . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        QtFrame : TQtFrame
+    QtFrame := TQtFrame . Create ( AWinControl , AParams )
+    QtFrame . AttachEvents
 
-  // Set's initial properties
-  QtFrame.setFrameShape(TBorderStyleToQtFrameShapeMap[TCustomPanel(AWinControl).BorderStyle]);
-  
-  // Return the Handle
-  Result := TLCLHandle(QtFrame);
-end;
+    // Set's initial properties
+    QtFrame . setFrameShape ( TBorderStyleToQtFrameShapeMap [ TCustomPanel ( AWinControl ) . BorderStyle ] )
 
-class function TQtWSCustomPanel.GetDefaultColor(const AControl: TControl;
-  const ADefaultColorType: TDefaultColorType): TColor;
-const
-  DefColors: array[TDefaultColorType] of TColor = (
- { dctBrush } clBackground,
- { dctFont  } clBtnText
-  );
-begin
-  Result := DefColors[ADefaultColorType];
-end;
+    // Return the Handle
+    Result := TLCLHandle ( QtFrame )
+
+class function TQtWSCustomPanel . GetDefaultColor ( const AControl : TControl ; const ADefaultColorType : TDefaultColorType ) : TColor:
+    const
+        { dctBrush }
+        { dctFont  }
+        DefColors : array [ TDefaultColorType ] of TColor = ( clBackground , clBtnText )
+    Result := DefColors [ ADefaultColorType ]
 
 { TQtWSCustomRadioGroup }
 
@@ -200,22 +169,19 @@ end;
   Allocates memory and resources for the control and shows it
  ------------------------------------------------------------------------------}
 
-class function TQtWSCustomRadioGroup.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  QtGroupBox: TQtGroupBox;
-  Str: WideString;
-begin
-  QtGroupBox := TQtGroupBox.Create(AWinControl, AParams);
-  QtGroupBox.GroupBoxType := tgbtRadioGroup;
+class function TQtWSCustomRadioGroup . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        QtGroupBox : TQtGroupBox
+        Str : WideString
+    QtGroupBox := TQtGroupBox . Create ( AWinControl , AParams )
+    QtGroupBox . GroupBoxType := tgbtRadioGroup
 
-  Str := AWinControl{%H-}.Caption;
-  QGroupBox_setTitle(QGroupBoxH(QtGroupBox.Widget), @Str);
+    Str := AWinControl {%H-} . Caption
+    QGroupBox_setTitle ( QGroupBoxH ( QtGroupBox . Widget ) , @ Str )
 
-  QtGroupBox.AttachEvents;
+    QtGroupBox . AttachEvents
 
-  Result := TLCLHandle(QtGroupBox);
-end;
+    Result := TLCLHandle ( QtGroupBox )
 
 { TQtWSCustomCheckGroup }
 
@@ -226,71 +192,64 @@ end;
 
   Allocates memory and resources for the control and shows it
  ------------------------------------------------------------------------------}
-class function TQtWSCustomCheckGroup.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  QtGroupBox: TQtGroupBox;
-  Str: WideString;
-begin
-  QtGroupBox := TQtGroupBox.Create(AWinControl, AParams);
-  QtGroupBox.GroupBoxType := tgbtCheckGroup;
+class function TQtWSCustomCheckGroup . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        QtGroupBox : TQtGroupBox
+        Str : WideString
+    QtGroupBox := TQtGroupBox . Create ( AWinControl , AParams )
+    QtGroupBox . GroupBoxType := tgbtCheckGroup
 
-  Str := AWinControl{%H-}.Caption;
-  QGroupBox_setTitle(QGroupBoxH(QtGroupBox.Widget), @Str);
+    Str := AWinControl {%H-} . Caption
+    QGroupBox_setTitle ( QGroupBoxH ( QtGroupBox . Widget ) , @ Str )
 
-  QtGroupBox.AttachEvents;
+    QtGroupBox . AttachEvents
 
-  Result := TLCLHandle(QtGroupBox);
-end;
+    Result := TLCLHandle ( QtGroupBox )
 
 { TQtWSCustomTrayIcon }
 
-class function TQtWSCustomTrayIcon.Hide(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  SystemTrayIcon: TQtSystemTrayIcon;
-begin
-  Result := False;
+class function TQtWSCustomTrayIcon . Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        SystemTrayIcon : TQtSystemTrayIcon
+    Result := False
 
-  SystemTrayIcon := TQtSystemTrayIcon(ATrayIcon.Handle);
+    SystemTrayIcon := TQtSystemTrayIcon ( ATrayIcon . Handle )
 
-  SystemTrayIcon.Hide;
+    SystemTrayIcon . Hide
 
-  SystemTrayIcon.Free;
+    SystemTrayIcon . Free
 
-  ATrayIcon.Handle := 0;
+    ATrayIcon . Handle := 0
 
-  Result := True;
-end;
+    Result := True
 
-class function TQtWSCustomTrayIcon.Show(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  Text: WideString;
-  SystemTrayIcon: TQtSystemTrayIcon;
-  IconH: QIconH;
-begin
-  Result := False;
+class function TQtWSCustomTrayIcon . Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        Text : WideString
+        SystemTrayIcon : TQtSystemTrayIcon
+        IconH : QIconH
+    Result := False
 
-  if ATrayIcon.Icon.Handle = 0 then
-    IconH := nil
-  else
-    IconH := TQtIcon(ATrayIcon.Icon.Handle).Handle;
+    if ATrayIcon . Icon . Handle = 0 then:
+        IconH := nil
+    else:
+        IconH := TQtIcon ( ATrayIcon . Icon . Handle ) . Handle
 
-  SystemTrayIcon := TQtSystemTrayIcon.Create(IconH);
-  SystemTrayIcon.FTrayIcon := ATrayIcon;
+    SystemTrayIcon := TQtSystemTrayIcon . Create ( IconH )
+    SystemTrayIcon . FTrayIcon := ATrayIcon
 
-  ATrayIcon.Handle := HWND(SystemTrayIcon);
+    ATrayIcon . Handle := HWND ( SystemTrayIcon )
 
-  Text := UTF8ToUTF16(ATrayIcon.Hint);
-  SystemTrayIcon.setToolTip(Text);
+    Text := UTF8ToUTF16 ( ATrayIcon . Hint )
+    SystemTrayIcon . setToolTip ( Text )
 
-  if Assigned(ATrayIcon.PopUpMenu) then
-    if TQtMenu(ATrayIcon.PopUpMenu.Handle).Widget <> nil then
-      SystemTrayIcon.setContextMenu(QMenuH(TQtMenu(ATrayIcon.PopUpMenu.Handle).Widget));
+    if Assigned ( ATrayIcon . PopUpMenu ) then:
+        if TQtMenu ( ATrayIcon . PopUpMenu . Handle ) . Widget <> nil then:
+            SystemTrayIcon . setContextMenu ( QMenuH ( TQtMenu ( ATrayIcon . PopUpMenu . Handle ) . Widget ) )
 
-  SystemTrayIcon.show;
+    SystemTrayIcon . show
 
-  Result := True;
-end;
+    Result := True
 
 {*******************************************************************
 *  TQtWSCustomTrayIcon.InternalUpdate ()
@@ -298,79 +257,62 @@ end;
 *  DESCRIPTION:    Makes modifications to the Icon while running
 *                  i.e. without hiding it and showing again
 *******************************************************************}
-class procedure TQtWSCustomTrayIcon.InternalUpdate(const ATrayIcon: TCustomTrayIcon);
-var
-  SystemTrayIcon: TQtSystemTrayIcon;
-  AIcon: QIconH;
-  AHint: WideString;
-begin
-  if (ATrayIcon.Handle = 0) then Exit;
+class procedure TQtWSCustomTrayIcon . InternalUpdate ( const ATrayIcon : TCustomTrayIcon ):
+    var
+        SystemTrayIcon : TQtSystemTrayIcon
+        AIcon : QIconH
+        AHint : WideString
+    if ( ATrayIcon . Handle = 0 ) then:
+        Exit
 
-  SystemTrayIcon := TQtSystemTrayIcon(ATrayIcon.Handle);
-  if Assigned(ATrayIcon.Icon) then
-  begin
-    // animate
-    if ATrayIcon.Animate and Assigned(ATrayIcon.Icons) then
-      SystemTrayIcon.setIcon(TQtImage(ATrayIcon.Icon.BitmapHandle).AsIcon)
-    else
-    // normal
-    if (ATrayIcon.Icon.Handle <> 0) then
-      SystemTrayIcon.setIcon(TQtIcon(ATrayIcon.Icon.Handle).Handle)
-    else
-    begin
-      AIcon := QIcon_create();
-      SystemTrayIcon.setIcon(AIcon);
-      QIcon_destroy(AIcon);
-    end;
-  end else
-  begin
-    AIcon := QIcon_create;
-    SystemTrayIcon.setIcon(AIcon);
-    QIcon_destroy(AIcon);
-  end;
+    SystemTrayIcon := TQtSystemTrayIcon ( ATrayIcon . Handle )
+    if Assigned ( ATrayIcon . Icon ) then:
+        // animate
+        if ATrayIcon . Animate and Assigned ( ATrayIcon . Icons ) then:
+            SystemTrayIcon . setIcon ( TQtImage ( ATrayIcon . Icon . BitmapHandle ) . AsIcon )
+        // normal
+        else if ( ATrayIcon . Icon . Handle <> 0 ) then:
+            SystemTrayIcon . setIcon ( TQtIcon ( ATrayIcon . Icon . Handle ) . Handle )
+        else:
+            AIcon := QIcon_create ( )
+            SystemTrayIcon . setIcon ( AIcon )
+            QIcon_destroy ( AIcon )
+    else:
+        AIcon := QIcon_create
+        SystemTrayIcon . setIcon ( AIcon )
+        QIcon_destroy ( AIcon )
 
+    { PopUpMenu }
+    if Assigned ( ATrayIcon . PopUpMenu ) then:
+        if TQtMenu ( ATrayIcon . PopUpMenu . Handle ) . Widget <> nil then:
+            SystemTrayIcon . setContextMenu ( QMenuH ( TQtMenu ( ATrayIcon . PopUpMenu . Handle ) . Widget ) )
 
-  { PopUpMenu }
-  if Assigned(ATrayIcon.PopUpMenu) then
-    if TQtMenu(ATrayIcon.PopUpMenu.Handle).Widget <> nil then
-      SystemTrayIcon.setContextMenu(QMenuH(TQtMenu(ATrayIcon.PopUpMenu.Handle).Widget));
+    AHint := UTF8ToUTF16 ( ATrayIcon . Hint )
+    SystemTrayIcon . setToolTip ( AHint )
 
-  AHint := UTF8ToUTF16(ATrayIcon.Hint);
-  SystemTrayIcon.setToolTip(AHint);
+    SystemTrayIcon . UpdateSystemTrayWidget
 
-  SystemTrayIcon.UpdateSystemTrayWidget;
-end;
+class function TQtWSCustomTrayIcon . ShowBalloonHint ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        QtTrayIcon : TQtSystemTrayIcon
+    Result := False
+    if ( ATrayIcon . Handle = 0 ) then:
+        Exit
+    QtTrayIcon := TQtSystemTrayIcon ( ATrayIcon . Handle )
 
-class function TQtWSCustomTrayIcon.ShowBalloonHint(
-  const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  QtTrayIcon: TQtSystemTrayIcon;
-begin
-  Result := False;
-  if (ATrayIcon.Handle = 0) then Exit;
-  QtTrayIcon := TQtSystemTrayIcon(ATrayIcon.Handle);
+    QtTrayIcon . showBaloonHint ( ATrayIcon . BalloonTitle , ATrayIcon . BalloonHint , QSystemTrayIconMessageIcon ( Ord ( ATrayIcon . BalloonFlags ) ) , ATrayIcon . BalloonTimeout )
 
-  QtTrayIcon.showBaloonHint(ATrayIcon.BalloonTitle, ATrayIcon.BalloonHint,
-    QSystemTrayIconMessageIcon(Ord(ATrayIcon.BalloonFlags)),
-    ATrayIcon.BalloonTimeout);
+    Result := True
 
-  Result := True;
-end;
+class function TQtWSCustomTrayIcon . GetPosition ( const ATrayIcon : TCustomTrayIcon ) : TPoint:
+    Result := Point ( 0 , 0 )
+    if ( ATrayIcon . Handle = 0 ) then:
+        exit
+    Result := TQtSystemTrayIcon ( ATrayIcon . Handle ) . GetPosition
 
-class function TQtWSCustomTrayIcon.GetPosition(const ATrayIcon: TCustomTrayIcon): TPoint;
-begin
-  Result := Point(0, 0);
-  if (ATrayIcon.Handle = 0) then
-    exit;
-  Result := TQtSystemTrayIcon(ATrayIcon.Handle).GetPosition;
-end;
-
-class function TQtWSCustomTrayIcon.GetCanvas(const ATrayIcon: TCustomTrayIcon
-  ): TCanvas;
-begin
-  Result := nil;
-  if (ATrayIcon.Handle <> 0) then
-    Result := TQtSystemTrayIcon(ATrayIcon.Handle).Canvas;
-end;
+class function TQtWSCustomTrayIcon . GetCanvas ( const ATrayIcon : TCustomTrayIcon ) : TCanvas:
+    Result := nil
+    if ( ATrayIcon . Handle <> 0 ) then:
+        Result := TQtSystemTrayIcon ( ATrayIcon . Handle ) . Canvas
 
 end.

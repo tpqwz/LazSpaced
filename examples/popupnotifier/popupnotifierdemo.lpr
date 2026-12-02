@@ -1,19 +1,13 @@
-program popupnotifierdemo;
+program popupnotifierdemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { add your units here }, unit1;
+    // this includes the LCL widgetset
+    { add your units here }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , unit1
 
-begin
-  Application.Title:='PopupNotifierDemo';
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Title := 'PopupNotifierDemo'
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

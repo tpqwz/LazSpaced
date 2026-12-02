@@ -1,4 +1,4 @@
-unit BlockStyles;
+unit BlockStyles
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -65,78 +65,60 @@ interface
  end;
 }
 
-uses SwitchableVisitor, ParseTreeNodeType;
+uses SwitchableVisitor , ParseTreeNodeType
 
 type
-  TBlockStyles = class(TSwitchableVisitor)
-  private
+    TBlockStyles = class ( TSwitchableVisitor ):
+        private
 
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils,
-  Tokens, SourceToken, TokenUtils, JcfSettings,
-  FormatFlags, SettingsTypes;
+{ local }
+uses JcfStringUtils , Tokens , SourceToken , TokenUtils , JcfSettings , FormatFlags , SettingsTypes
 
 const
-  BreakWords: TTokenTypeSet = [ttThen, ttDo, ttElse, ttEnd, ttOtherwise];
+    BreakWords : TTokenTypeSet = [ ttThen , ttDo , ttElse , ttEnd , ttOtherwise ]
 
-function GetStyle(const pt: TSourceToken): TTriOptionStyle;
-var
-  lcNextToken: TSourceToken;
-begin
-  Result := eLeave;
+function GetStyle ( const pt : TSourceToken ) : TTriOptionStyle:
+    var
+        lcNextToken : TSourceToken
+    Result := eLeave
 
-  lcNextToken := pt.NextSolidToken;
-  if lcNextToken = nil then
-    exit;
+    lcNextToken := pt . NextSolidToken
+    if lcNextToken = nil then:
+        exit
 
-  { only do anything to an end if it is followed by an else }
-  if pt.TokenType = ttEnd then
-  begin
-    if lcNextToken.TokenType = ttElse then
-      Result := FormattingSettings.Returns.EndElseStyle;
-  end
-  else if pt.TokenType = ttColon then
-  begin
-    if IsCaseColon(pt) then
-    begin
-      if lcNextToken.TokenType = ttBegin then
-        Result := FormattingSettings.Returns.CaseBeginStyle
-      else
-        Result := FormattingSettings.Returns.CaseLabelStyle;
-    end
-    else if IsLabelColon(pt) then
-    begin
-      { otherwise, is there a begin next? }
-      if lcNextToken.TokenType = ttBegin then
-        Result := FormattingSettings.Returns.LabelBeginStyle
-      else
-        Result := FormattingSettings.Returns.LabelStyle;
-    end;
-  end
-  else if (pt.TokenType in [ttElse,ttOtherwise]) then
-  begin
+    { only do anything to an end if it is followed by an else }
+    if pt . TokenType = ttEnd then:
+        if lcNextToken . TokenType = ttElse then:
+            Result := FormattingSettings . Returns . EndElseStyle
+    else if pt . TokenType = ttColon then:
+        if IsCaseColon ( pt ) then:
+            if lcNextToken . TokenType = ttBegin then:
+                Result := FormattingSettings . Returns . CaseBeginStyle
+            else:
+                Result := FormattingSettings . Returns . CaseLabelStyle
+        else if IsLabelColon ( pt ) then:
+            { otherwise, is there a begin next? }
+            if lcNextToken . TokenType = ttBegin then:
+                Result := FormattingSettings . Returns . LabelBeginStyle
+            else:
+                Result := FormattingSettings . Returns . LabelStyle
+    else if ( pt . TokenType in [ ttElse , ttOtherwise ] ) then:
 
-    if pt.HasParentNode(nElseCase, 1) then
-    begin
-      if lcNextToken.TokenType = ttBegin then
-        Result := FormattingSettings.Returns.CaseElseBeginStyle
-      else
-        Result := FormattingSettings.Returns.CaseElseStyle;
-    end
-    else if (lcNextToken.TokenType = ttIf) then
-    begin
-      { though else normally starts a block,
+        if pt . HasParentNode ( nElseCase , 1 ) then:
+            if lcNextToken . TokenType = ttBegin then:
+                Result := FormattingSettings . Returns . CaseElseBeginStyle
+            else:
+                Result := FormattingSettings . Returns . CaseElseStyle
+        else if ( lcNextToken . TokenType = ttIf ) then:
+            { though else normally starts a block,
        according to standards, there is never a return in "else if" (!!! check!)
        But we have a config setting for Marcus F
 
@@ -159,101 +141,68 @@ begin
          end;
 
        }
-      Result := FormattingSettings.Returns.ElseIfStyle;
-    end
-    else if (lcNextToken.TokenType = ttBegin) then
-    begin
-      Result := FormattingSettings.Returns.ElseBeginStyle;
-    end;
-  end
-  else
-  begin
-    { otherwise, is there a begin next? }
-    if lcNextToken.TokenType = ttBegin then
-      Result := FormattingSettings.Returns.BlockBeginStyle
-    else
-      Result := FormattingSettings.Returns.BlockStyle;
-  end;
-end;
+            Result := FormattingSettings . Returns . ElseIfStyle
+        else if ( lcNextToken . TokenType = ttBegin ) then:
+            Result := FormattingSettings . Returns . ElseBeginStyle
+    else:
+        { otherwise, is there a begin next? }
+        if lcNextToken . TokenType = ttBegin then:
+            Result := FormattingSettings . Returns . BlockBeginStyle
+        else:
+            Result := FormattingSettings . Returns . BlockStyle
 
+constructor TBlockStyles . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eBlockStyle , eAddReturn , eRemoveReturn ]
 
-constructor TBlockStyles.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eBlockStyle, eAddReturn, eRemoveReturn];
-end;
+function TBlockStyles . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        leStyle : TTriOptionStyle
+        lcSourceToken , lcNextReturn , lcNextComment , lcNextSpace : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-function TBlockStyles.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  leStyle: TTriOptionStyle;
-  lcSourceToken, lcNextReturn, lcNextComment, lcNextSpace: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+    if ( lcSourceToken . TokenType in BreakWords ) or IsLabelColon ( lcSourceToken ) or IsCaseColon ( lcSourceToken ) then:
+        leStyle := GetStyle ( lcSourceToken )
 
-  if (lcSourceToken.TokenType in BreakWords) or IsLabelColon(lcSourceToken) or
-    IsCaseColon(lcSourceToken) then
-  begin
-    leStyle := GetStyle(lcSourceToken);
+        case leStyle of:
+            eLeave:;
+            // do nothing, leave as is
+            eAlways:
+                lcNextReturn := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace , ttComment ] )
+                if ( lcNextReturn <> nil ) and ( lcNextReturn . TokenType <> ttReturn ) then:
+                    { if there's a white space at heand, turn it into a return. Else make a return }
+                    lcNextSpace := lcSourceToken . NextToken
+                    if lcNextSpace . TokenType = ttWhiteSpace then:
+                        lcNextSpace . TokenType := ttReturn
+                        lcNextSpace . SourceCode := NativeLineBreak
+                    else:
+                        InsertTokenAfter ( lcSourceToken , NewReturn )
+            eNever:
+                lcNextReturn := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace , ttComment ] )
+                if ( lcNextReturn <> nil ) and ( lcNextReturn . TokenType = ttReturn ) then:
+                    { if there is a '//' comment before the return, don't remove the return :) }
+                    lcNextComment := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace ] )
+                    if lcNextComment . CommentStyle <> eDoubleSlash then:
+                        // turn to space
+                        lcNextReturn . TokenType := ttWhiteSpace
+                        // need some space here - don't leave nothing between tokens
+                        if NextToWhiteSpace ( lcNextReturn ) then:
+                            // null space as it's next to space already
+                            lcNextReturn . SourceCode := ''
 
-    case leStyle of
-      eLeave: ; // do nothing, leave as is
-      eAlways:
-      begin
-        lcNextReturn := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace, ttComment]);
-        if (lcNextReturn <> nil) and (lcNextReturn.TokenType <> ttReturn) then
-        begin
-          { if there's a white space at heand, turn it into a return. Else make a return }
-          lcNextSpace := lcSourceToken.NextToken;
-          if lcNextSpace.TokenType = ttWhiteSpace then
-          begin
-            lcNextSpace.TokenType := ttReturn;
-            lcNextSpace.SourceCode := NativeLineBreak;
-          end
-          else
-            InsertTokenAfter(lcSourceToken, NewReturn);
-        end;
-      end;
-      eNever:
-      begin
-        lcNextReturn := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace, ttComment]);
-        if (lcNextReturn <> nil) and (lcNextReturn.TokenType = ttReturn) then
-        begin
-          { if there is a '//' comment before the return, don't remove the return :) }
-          lcNextComment := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace]);
-          if lcNextComment.CommentStyle <> eDoubleSlash then
-          begin
-            // turn to space
-            lcNextReturn.TokenType := ttWhiteSpace;
-            // need some space here - don't leave nothing between tokens
-            if NextToWhiteSpace(lcNextReturn) then
-            begin
-              // null space as it's next to space already
-              lcNextReturn.SourceCode := '';
+                            // make the folling space into a single space
+                            lcNextSpace := lcNextReturn . NextToken
+                            if ( lcNextSpace <> nil ) and ( lcNextSpace . TokenType = ttWhiteSpace ) then:
+                                lcNextSpace . SourceCode := ' '
 
-              // make the folling space into a single space
-              lcNextSpace := lcNextReturn.NextToken;
-              if (lcNextSpace <> nil) and (lcNextSpace.TokenType = ttWhiteSpace) then
-              begin
-                lcNextSpace.SourceCode := ' ';
-              end;
+                        else:
+                            // keep a single space
+                            lcNextReturn . SourceCode := ' '
+            else:
+                Assert ( False )
 
-            end
-            else
-              // keep a single space
-              lcNextReturn.SourceCode := ' ';
-          end;
-        end;
-      end;
-      else
-        Assert(False);
-    end;
-  end;
-end;
-
-function TBlockStyles.IsIncludedInSettings: boolean;
-begin
-  Result := True;
-end;
+function TBlockStyles . IsIncludedInSettings : boolean:
+    Result := True
 
 end.

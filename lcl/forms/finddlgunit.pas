@@ -19,37 +19,35 @@
 
    The source code is a copy of ../lcl/include/finddialog.inc.
 }
-unit FindDlgUnit;
+unit FindDlgUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  Buttons, ExtCtrls;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , Buttons , ExtCtrls
 
 type
 
-  { TFindDialogForm }
+    { TFindDialogForm }
 
-  TFindDialogForm = class(TForm)
-    BtnPanel: TPanel;
-    EntireScopeCheckBox: TCheckBox;
-    FindButton: TButton;
-    CancelButton: TButton;
-    FlagsPanel: TPanel;
-    HelpButton: TButton;
-    WholeWordsOnlyCheckBox: TCheckBox;
-    CaseSensitiveCheckBox: TCheckBox;
-    EditFind: TEdit;
-    FindLabel: TLabel;
-    DirectionRadioGroup: TRadioGroup;
-    procedure EditFindChange(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-  private
-  public
-  end;
+    TFindDialogForm = class ( TForm ):
+        BtnPanel : TPanel
+        EntireScopeCheckBox : TCheckBox
+        FindButton : TButton
+        CancelButton : TButton
+        FlagsPanel : TPanel
+        HelpButton : TButton
+        WholeWordsOnlyCheckBox : TCheckBox
+        CaseSensitiveCheckBox : TCheckBox
+        EditFind : TEdit
+        FindLabel : TLabel
+        DirectionRadioGroup : TRadioGroup
+        procedure EditFindChange ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        private
+        public
 
 implementation
 
@@ -57,15 +55,10 @@ implementation
 
 { TFindDialogForm }
 
-procedure TFindDialogForm.EditFindChange(Sender: TObject);
-begin
-  FindButton.Enabled:=EditFind.Text<>'';
-end;
+procedure TFindDialogForm . EditFindChange ( Sender : TObject ):
+    FindButton . Enabled := EditFind . Text <> ''
 
-procedure TFindDialogForm.FormCreate(Sender: TObject);
-begin
-  EditFindChange(nil);
-end;
+procedure TFindDialogForm . FormCreate ( Sender : TObject ):
+    EditFindChange ( nil )
 
 end.
-

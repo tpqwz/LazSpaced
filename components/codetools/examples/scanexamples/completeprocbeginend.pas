@@ -1,7 +1,4 @@
-unit CompleteProcBeginEnd;
+unit CompleteProcBeginEnd
 interface
 implementation
-procedure DoIt;
-begin
-
-end.
+procedure DoIt:

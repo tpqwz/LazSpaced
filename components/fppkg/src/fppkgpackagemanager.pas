@@ -2,24 +2,19 @@
   This source is only used to compile and install the package.
  }
 
-unit fppkgpackagemanager;
+unit fppkgpackagemanager
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  lazfppkgmanagerintf, fppkg_const, fppkg_details, fppkg_mainfrm, fppkg_optionsfrm, laz_pkgrepos, 
-  FppkgWorkerThread, Fppkg_EnvironmentOptions, Fppkg_Interface, fppkg_packageoptionsfrm, 
-  fppkg_packagevariant, fppkg_packagefileoptionsfrm, fppkg_initializeoptionsfrm, LazarusPackageIntf;
+uses lazfppkgmanagerintf , fppkg_const , fppkg_details , fppkg_mainfrm , fppkg_optionsfrm , laz_pkgrepos , FppkgWorkerThread , Fppkg_EnvironmentOptions , Fppkg_Interface , fppkg_packageoptionsfrm , fppkg_packagevariant , fppkg_packagefileoptionsfrm , fppkg_initializeoptionsfrm , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('lazfppkgmanagerintf', @lazfppkgmanagerintf.Register);
-  RegisterUnit('Fppkg_EnvironmentOptions', @Fppkg_EnvironmentOptions.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'lazfppkgmanagerintf' , @ lazfppkgmanagerintf . Register )
+    RegisterUnit ( 'Fppkg_EnvironmentOptions' , @ Fppkg_EnvironmentOptions . Register )
 
 initialization
-  RegisterPackage('fppkgpackagemanager', @Register);
+RegisterPackage ( 'fppkgpackagemanager' , @ Register )
 end.

@@ -27,19 +27,18 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit LazCStrConsts;
+unit LazCStrConsts
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
-  
+uses Classes , SysUtils
+
 resourcestring
-  lcGNUProjectCAndCCompiler = 'GNU project C and C++ compiler';
+    lcGNUProjectCAndCCompiler = 'GNU project C and C++ compiler'
 
 implementation
 
 end.
-

@@ -744,7 +744,9 @@ msgid "Packager Units Directory"
 msgstr "Paketų kūrėjo modulių aplankas"
 
 #: codetoolsstrconsts.ctspointhintprocstartat
-msgid ".  Hint: proc start at "
+#, fuzzy
+#| msgid ".  Hint: proc start at "
+msgid ". Hint: proc start at "
 msgstr ".  Užuomina: procedūros pradžia ties "
 
 #: codetoolsstrconsts.ctspointstartat

@@ -4,28 +4,25 @@
   for details about the license.
  *****************************************************************************
 }
-unit lazdaemonapp;
+unit lazdaemonapp
 
 interface
 
-uses daemonapp;
+uses daemonapp
 
-Type
-  TLazDaemonApplication = Class(TCustomDaemonApplication)
-    Procedure CreateDaemonInstance(Var ADaemon : TCustomDaemon; DaemonDef : TDaemonDef); override;
-  end;
+type
+    TLazDaemonApplication = Class ( TCustomDaemonApplication ):
+        Procedure CreateDaemonInstance ( Var ADaemon : TCustomDaemon ; DaemonDef : TDaemonDef ); override;
 
 implementation
 
-uses classes,lresources;
+uses classes , lresources
 
-Procedure TLazDaemonApplication.CreateDaemonInstance(Var ADaemon : TCustomDaemon; DaemonDef : TDaemonDef); 
+Procedure TLazDaemonApplication . CreateDaemonInstance ( Var ADaemon : TCustomDaemon ; DaemonDef : TDaemonDef ):
 
-begin
-  ADaemon:=DaemonDef.DaemonClass.Create(Self);
-end;
+    ADaemon := DaemonDef . DaemonClass . Create ( Self )
 
-Initialization
-  RegisterInitComponentHandler(TComponent,@InitLazResourceComponent);
-  RegisterDaemonApplicationClass(TLazDaemonApplication)
+initialization
+RegisterInitComponentHandler ( TComponent , @ InitLazResourceComponent )
+RegisterDaemonApplicationClass ( TLazDaemonApplication )
 end.

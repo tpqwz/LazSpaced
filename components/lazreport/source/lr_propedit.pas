@@ -1,33 +1,29 @@
-unit lr_propedit;
+unit lr_propedit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, LR_Class;
+uses Classes , SysUtils , Forms , LR_Class
 
 type
 
-  { TPropEditor }
+    { TPropEditor }
 
-  TPropEditor = class(TForm)
-  protected
-    FView: TfrView;
-  public
-    function ShowEditor(AView: TfrView): TModalResult; virtual;
-    property View: TfrView read FView;
-  end;
+    TPropEditor = class ( TForm ):
+        protected
+        FView : TfrView
+        public
+        function ShowEditor ( AView : TfrView ) : TModalResult; virtual;
+        property View : TfrView read FView
 
 implementation
 
 { TPropEditor }
 
-function TPropEditor.ShowEditor(AView: TfrView): TModalResult;
-begin
-  FView:=AView;
-  Result := ShowModal;
-end;
+function TPropEditor . ShowEditor ( AView : TfrView ) : TModalResult:
+    FView := AView
+    Result := ShowModal
 
 end.
-

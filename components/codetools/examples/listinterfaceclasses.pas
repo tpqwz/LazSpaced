@@ -23,42 +23,33 @@
     Example, how to setup the codetools, load a pascal unit and list all classes
     defined in the interface.
 }
-program ListInterfaceClasses;
+program ListInterfaceClasses:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils,
-  // LazUtils
-  LazFileUtils,
-  // CodeTools
-  CodeToolManager, CodeCache, CodeTree;
-  
-var
-  ExpandedFilename: String;
-  CodeBuf: TCodeBuffer;
-  Tool: TCodeTool;
-  CurClassName: String;
-  Node: TCodeTreeNode;
-begin
-  ExpandedFilename:=ExpandFileNameUTF8('scanexamples/simpleunit1.pas');
-  CodeBuf:=CodeToolBoss.LoadFile(ExpandedFilename,true,false);
-  if CodeBuf=nil then
-    raise Exception.Create('failed loading '+ExpandedFilename);
-  if not CodeToolBoss.Explore(CodeBuf,Tool,false,true) then begin
-    writeln('error in code');
-    exit;
-  end;
-  Node:=Tool.Tree.Root;
-  while (Node<>nil) do begin
-    if (Node.Desc in AllClassObjects)
-    and ((Node.SubDesc and ctnsForwardDeclaration)=0) then begin
-      CurClassName:=Tool.ExtractClassName(Node,false);
-      writeln(CurClassName);
-    end
-    else if Node.Desc=ctnImplementation then
-      break;
-    Node:=Node.Next;
-  end
-end.
+    // LazUtils
+    // CodeTools
+    uses SysUtils , LazFileUtils , CodeToolManager , CodeCache , CodeTree
 
+    var
+        ExpandedFilename : String
+        CodeBuf : TCodeBuffer
+        Tool : TCodeTool
+        CurClassName : String
+        Node : TCodeTreeNode
+    ExpandedFilename := ExpandFileNameUTF8 ( 'scanexamples/simpleunit1.pas' )
+    CodeBuf := CodeToolBoss . LoadFile ( ExpandedFilename , true , false )
+    if CodeBuf = nil then:
+        raise Exception . Create ( 'failed loading ' + ExpandedFilename )
+    if not CodeToolBoss . Explore ( CodeBuf , Tool , false , true ) then:
+        writeln ( 'error in code' )
+        exit
+    Node := Tool . Tree . Root
+    while ( Node <> nil ) do:
+        if ( Node . Desc in AllClassObjects ) and ( ( Node . SubDesc and ctnsForwardDeclaration ) = 0 ) then:
+            CurClassName := Tool . ExtractClassName ( Node , false )
+            writeln ( CurClassName )
+        else if Node . Desc = ctnImplementation then:
+            break
+        Node := Node . Next

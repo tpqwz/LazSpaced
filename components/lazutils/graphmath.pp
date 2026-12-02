@@ -22,294 +22,199 @@ etc)
 @created(2002)
 @lastmod(2002)
 }
-unit GraphMath;
+unit GraphMath
 
-{$Mode OBJFPC} {$H+}
+{$Mode OBJFPC}
+{$H+}
 {$inline on}
 
 interface
 
-Uses
-  Types, Classes, SysUtils, Math,
-  // LazUtils
-  GraphType, LazUtilities;
+// LazUtils
+Uses Types , Classes , SysUtils , Math , GraphType , LazUtilities
 
-Type
-  TFloatPoint = Record
-    X, Y : Extended;
-  end;
+type
+    TFloatPoint = Record:
+        X , Y : Extended
 
-  TBezier = Array[0..3] of TFloatPoint;
-  TBezierPointArray = Array of TFloatPoint;
+    TBezier = Array [ 0 .. 3 ] of TFloatPoint
+    TBezierPointArray = Array of TFloatPoint
 
-  PPoint = ^TPoint;
+    PPoint = ^ TPoint
 
-procedure Angles2Coords(X,Y, Width, Height : Integer;
-  Angle1, Angle2 : Extended; var SX, SY, EX, EY : Integer);
+procedure Angles2Coords ( X , Y , Width , Height : Integer ; Angle1 , Angle2 : Extended ; var SX , SY , EX , EY : Integer )
 
-procedure Arc2Bezier(X, Y, Width, Height : Longint; Angle1, Angle2,
-  Rotation : Extended; var Points : TBezier);
-procedure Arc2PolyBezier(X, Y, Width, Height, Angle1, Angle2, Rotation: Integer;
-  var Points: TBezierPointArray);
+procedure Arc2Bezier ( X , Y , Width , Height : Longint ; Angle1 , Angle2 , Rotation : Extended ; var Points : TBezier )
+procedure Arc2PolyBezier ( X , Y , Width , Height , Angle1 , Angle2 , Rotation : Integer ; var Points : TBezierPointArray )
 
-function Bezier(const C1,C2,C3,C4 : TFloatPoint): TBezier; Overload; inline;
-function Bezier(const C1,C2,C3,C4 : TPoint): TBezier; Overload; inline;
+function Bezier ( const C1 , C2 , C3 , C4 : TFloatPoint ) : TBezier; Overload; inline;
+function Bezier ( const C1 , C2 , C3 , C4 : TPoint ) : TBezier; Overload; inline;
+procedure Bezier2Polyline ( const Bezier : TBezier ; var Points : PPoint ; var Count : Longint )
 
-procedure Bezier2Polyline(const Bezier : TBezier; var Points : PPoint;
-  var Count : Longint);
+procedure BezierArcPoints ( X , Y , Width , Height : Longint ; Angle1 , Angle2 , Rotation : Extended ; var Points : PPoint ; var Count : Longint )
 
-procedure BezierArcPoints(X, Y, Width, Height : Longint; Angle1, Angle2,
-  Rotation : Extended; var Points : PPoint; var Count : Longint);
+function BezierMidPoint ( const Bezier : TBezier ) : TFloatPoint; inline;
+procedure CalculateLeftTopWidthHeight ( X1 , Y1 , X2 , Y2 : integer ; out Left , Top , Width , Height : integer )
 
-function BezierMidPoint(const Bezier : TBezier) : TFloatPoint; inline;
+procedure Coords2Angles ( X , Y , Width , Height : Integer ; SX , SY , EX , EY : Integer ; var Angle1 , Angle2 : Extended )
 
-procedure CalculateLeftTopWidthHeight(X1,Y1,X2,Y2: integer;
-  out Left,Top,Width,Height: integer);
+function Distance ( const PT1 , Pt2 : TPoint ) : Extended; overload; inline;
+function Distance ( const PT1 , Pt2 : TFloatPoint ) : Extended; overload; inline;
+function Distance ( const Pt , SP , EP : TFloatPoint ) : Extended; overload;
+function EccentricAngle ( const PT : TPoint ; const Rect : TRect ) : Extended
 
-procedure Coords2Angles(X, Y, Width, Height : Integer; SX, SY,
-  EX, EY : Integer; var Angle1, Angle2 : Extended);
+function EllipseRadialLength ( const Rect : TRect ; EccentricAngle : Extended ) : Longint
+function EllipseRadialLengthFromPolarAngle ( const Rect : TRect ; PolarAngle : Extended ) : Longint
+function EllipsePolygon ( const aRect : TRect ) : TPointArray
 
-function Distance(const PT1,Pt2 : TPoint) : Extended; overload; inline;
-function Distance(const PT1,Pt2 : TFloatPoint) : Extended; overload; inline;
-function Distance(const Pt, SP, EP : TFloatPoint) : Extended; overload;
+function FloatPoint ( AX , AY : Extended ) : TFloatPoint; inline;
+function LineEndPoint ( const StartPoint : TPoint ; Angle , Length : Extended ) : TPoint
 
-function EccentricAngle(const PT : TPoint; const Rect : TRect) : Extended;
+procedure MakeMinMax ( var i1 , i2 : integer )
 
-function EllipseRadialLength(const Rect : TRect; EccentricAngle : Extended) : Longint;
-function EllipseRadialLengthFromPolarAngle(const Rect : TRect; PolarAngle : Extended) : Longint;
-function EllipsePolygon(const aRect: TRect): TPointArray;
+procedure MoveRect ( var ARect : TRect ; x , y : Integer )
+procedure MoveRectToFit ( var ARect : TRect ; const MaxRect : TRect )
+function SameRect ( R1 , R2 : PRect ) : Boolean
 
-function FloatPoint(AX,AY : Extended): TFloatPoint; inline;
+procedure PolyBezier2Polyline ( Beziers : Array of TBezier ; var Points : PPoint ; var Count : Longint ); Overload;
+procedure PolyBezier2Polyline ( Beziers : Array of TPoint ; var Points : PPoint ; var Count : Longint ; Continuous : Boolean ); Overload; inline;
+procedure PolyBezier2Polyline ( Beziers : PPoint ; BCount : Longint ; var Points : PPoint ; var Count : Longint ; Continuous : Boolean ); Overload;
+procedure PolyBezierArcPoints ( X , Y , Width , Height : Longint ; Angle1 , Angle2 , Rotation : Extended ; var Points : PPoint ; var Count : Longint )
 
-function LineEndPoint(const StartPoint : TPoint; Angle, Length : Extended) : TPoint;
+function Quadrant ( const PT , Center : TPoint ) : Integer
 
-procedure MakeMinMax(var i1, i2: integer);
+function RadialPoint ( EccentricAngle : Extended ; const Rect : TRect ) : TPoint
 
-procedure MoveRect(var ARect: TRect; x, y: Integer);
-procedure MoveRectToFit(var ARect: TRect; const MaxRect: TRect);
-function SameRect(R1, R2: PRect): Boolean;
+function RotatePoint ( const APoint : TPoint ; AAngle : Double ) : TPoint
+function RotateRect ( AWidth , AHeight : Integer ; AAngle : Double ) : TRect
 
-procedure PolyBezier2Polyline(Beziers: Array of TBezier;
-  var Points : PPoint; var Count : Longint); Overload;
-procedure PolyBezier2Polyline(Beziers : Array of TPoint;
-  var Points : PPoint; var Count : Longint;
-  Continuous : Boolean); Overload; inline;
-procedure PolyBezier2Polyline(Beziers : PPoint; BCount : Longint;
-  var Points : PPoint; var Count : Longint;
-  Continuous : Boolean); Overload;
+procedure SplitBezier ( const Bezier : TBezier ; var Left , Right : TBezier )
 
-procedure PolyBezierArcPoints(X, Y, Width, Height : Longint; Angle1,
-  Angle2, Rotation : Extended; var Points : PPoint; var Count : Longint);
-
-function Quadrant(const PT, Center : TPoint) : Integer;
-
-function RadialPoint(EccentricAngle : Extended; const Rect : TRect) : TPoint;
-
-function RotatePoint(const APoint: TPoint; AAngle: Double): TPoint;
-function RotateRect(AWidth, AHeight: Integer; AAngle: Double): TRect;
-
-procedure SplitBezier(const Bezier : TBezier; var Left, Right : TBezier);
-
-Operator + (const Addend1, Addend2 : TFloatPoint) : TFloatPoint; inline;
-Operator + (const Addend1 : TFloatPoint; Addend2 : Extended) : TFloatPoint; inline;
-Operator + (Addend1 : Extended; const Addend2 : TFloatPoint) : TFloatPoint; inline;
-Operator + (const Addend1 : TFloatPoint; const Addend2 : TPoint) : TFloatPoint; inline;
-Operator + (const Addend1 : TPoint; const Addend2 : TFloatPoint) : TFloatPoint; inline;
-
-Operator - (const Minuend : TFloatPoint; Subtrahend : Extended) : TFloatPoint; inline;
-Operator - (const Minuend, Subtrahend : TFloatPoint) : TFloatPoint; inline;
-Operator - (const Minuend : TFloatPoint; const Subtrahend : TPoint) : TFloatPoint; inline;
-Operator - (const Minuend : TPoint; const Subtrahend : TFloatPoint) : TFloatPoint; inline;
-
-Operator * (const Multiplicand, Multiplier : TFloatPoint) : TFloatPoint; inline;
-Operator * (const Multiplicand : TFloatPoint; Multiplier : Extended) : TFloatPoint; inline;
-Operator * (Multiplicand : Extended; const Multiplier : TFloatPoint) : TFloatPoint; inline;
-Operator * (const Multiplicand : TFloatPoint; const Multiplier : TPoint) : TFloatPoint; inline;
-Operator * (const Multiplicand : TPoint; const Multiplier : TFloatPoint) : TFloatPoint; inline;
-
-Operator / (const Dividend, Divisor : TFloatPoint) : TFloatPoint; inline;
-Operator / (const Dividend : TFloatPoint; Divisor : Extended) : TFloatPoint; inline;
-Operator / (const Dividend : TFloatPoint; const Divisor : TPoint) : TFloatPoint; inline;
-Operator / (const Dividend : TPoint; const Divisor : TFloatPoint) : TFloatPoint; inline;
-
-Operator = (const Compare1, Compare2 : TPoint) : Boolean; inline;
-Operator = (const Compare1, Compare2 : TFloatPoint) : Boolean; inline;
-
-Operator := (const Value : TFloatPoint) : TPoint; inline;
-
-Operator := (const Value : TPoint) : TFloatPoint; inline;
-
-Operator = (const Compare1, Compare2  : TRect) : Boolean;
-
+Operator + ( const Addend1 , Addend2 : TFloatPoint ) : TFloatPoint; inline;
+Operator + ( const Addend1 : TFloatPoint ; Addend2 : Extended ) : TFloatPoint; inline;
+Operator + ( Addend1 : Extended ; const Addend2 : TFloatPoint ) : TFloatPoint; inline;
+Operator + ( const Addend1 : TFloatPoint ; const Addend2 : TPoint ) : TFloatPoint; inline;
+Operator + ( const Addend1 : TPoint ; const Addend2 : TFloatPoint ) : TFloatPoint; inline;
+Operator - ( const Minuend : TFloatPoint ; Subtrahend : Extended ) : TFloatPoint; inline;
+Operator - ( const Minuend , Subtrahend : TFloatPoint ) : TFloatPoint; inline;
+Operator - ( const Minuend : TFloatPoint ; const Subtrahend : TPoint ) : TFloatPoint; inline;
+Operator - ( const Minuend : TPoint ; const Subtrahend : TFloatPoint ) : TFloatPoint; inline;
+Operator * ( const Multiplicand , Multiplier : TFloatPoint ) : TFloatPoint; inline;
+Operator * ( const Multiplicand : TFloatPoint ; Multiplier : Extended ) : TFloatPoint; inline;
+Operator * ( Multiplicand : Extended ; const Multiplier : TFloatPoint ) : TFloatPoint; inline;
+Operator * ( const Multiplicand : TFloatPoint ; const Multiplier : TPoint ) : TFloatPoint; inline;
+Operator * ( const Multiplicand : TPoint ; const Multiplier : TFloatPoint ) : TFloatPoint; inline;
+Operator / ( const Dividend , Divisor : TFloatPoint ) : TFloatPoint; inline;
+Operator / ( const Dividend : TFloatPoint ; Divisor : Extended ) : TFloatPoint; inline;
+Operator / ( const Dividend : TFloatPoint ; const Divisor : TPoint ) : TFloatPoint; inline;
+Operator / ( const Dividend : TPoint ; const Divisor : TFloatPoint ) : TFloatPoint; inline;
+Operator = ( const Compare1 , Compare2 : TPoint ) : Boolean; inline;
+Operator = ( const Compare1 , Compare2 : TFloatPoint ) : Boolean; inline;
+Operator := ( const Value : TFloatPoint ) : TPoint; inline;
+Operator := ( const Value : TPoint ) : TFloatPoint; inline;
+Operator = ( const Compare1 , Compare2 : TRect ) : Boolean
 
 implementation
 
+operator + ( const Addend1 , Addend2 : TFloatPoint ) : TFloatPoint:
+    With Result do:
+        X := Addend1 . X + Addend2 . X
+        Y := Addend1 . Y + Addend2 . Y
 
-operator+(const Addend1, Addend2: TFloatPoint): TFloatPoint;
-Begin
-  With Result do begin
-    X := Addend1.X + Addend2.X;
-    Y := Addend1.Y + Addend2.Y;
-  end;
-end;
+operator + ( const Addend1 : TFloatPoint ; Addend2 : Extended ) : TFloatPoint:
+    With Result do:
+        X := Addend1 . X + Addend2
+        Y := Addend1 . Y + Addend2
 
-operator+(const Addend1: TFloatPoint; Addend2: Extended): TFloatPoint;
-Begin
-  With Result do begin
-    X := Addend1.X + Addend2;
-    Y := Addend1.Y + Addend2;
-  end;
-end;
+operator + ( Addend1 : Extended ; const Addend2 : TFloatPoint ) : TFloatPoint:
+    Result := Addend2 + Addend1
 
-operator+(Addend1: Extended; const Addend2: TFloatPoint): TFloatPoint;
-begin
-  Result := Addend2 + Addend1;
-end;
+operator + ( const Addend1 : TFloatPoint ; const Addend2 : TPoint ) : TFloatPoint:
+    With Result do:
+        X := Addend1 . X + Addend2 . X
+        Y := Addend1 . Y + Addend2 . Y
 
-operator+(const Addend1: TFloatPoint; const Addend2: TPoint): TFloatPoint;
-Begin
-  With Result do begin
-    X := Addend1.X + Addend2.X;
-    Y := Addend1.Y + Addend2.Y;
-  end;
-end;
+operator + ( const Addend1 : TPoint ; const Addend2 : TFloatPoint ) : TFloatPoint:
+    Result := Addend2 + Addend1
 
-operator+(const Addend1: TPoint; const Addend2: TFloatPoint): TFloatPoint;
-begin
-  Result := Addend2 + Addend1;
-end;
+operator - ( const Minuend , Subtrahend : TFloatPoint ) : TFloatPoint:
+    With Result do:
+        X := Minuend . X - Subtrahend . X
+        Y := Minuend . Y - Subtrahend . Y
 
-operator-(const Minuend, Subtrahend: TFloatPoint): TFloatPoint;
-Begin
-  With Result do begin
-    X := Minuend.X - Subtrahend.X;
-    Y := Minuend.Y - Subtrahend.Y;
-  end;
-end;
+operator - ( const Minuend : TFloatPoint ; Subtrahend : Extended ) : TFloatPoint:
+    With Result do:
+        X := Minuend . X - Subtrahend
+        Y := Minuend . Y - Subtrahend
 
-operator-(const Minuend: TFloatPoint; Subtrahend: Extended): TFloatPoint;
-Begin
-  With Result do begin
-    X := Minuend.X - Subtrahend;
-    Y := Minuend.Y - Subtrahend;
-  end;
-end;
+operator - ( const Minuend : TFloatPoint ; const Subtrahend : TPoint ) : TFloatPoint:
+    With Result do:
+        X := Minuend . X - Subtrahend . X
+        Y := Minuend . Y - Subtrahend . Y
 
-operator-(const Minuend: TFloatPoint; const Subtrahend: TPoint): TFloatPoint;
-begin
-  With Result do begin
-    X := Minuend.X - Subtrahend.X;
-    Y := Minuend.Y - Subtrahend.Y;
-  end;
-end;
+operator - ( const Minuend : TPoint ; const Subtrahend : TFloatPoint ) : TFloatPoint:
+    With Result do:
+        X := Minuend . X - Subtrahend . X
+        Y := Minuend . Y - Subtrahend . Y
 
-operator-(const Minuend: TPoint; const Subtrahend: TFloatPoint): TFloatPoint;
-begin
-  With Result do begin
-    X := Minuend.X - Subtrahend.X;
-    Y := Minuend.Y - Subtrahend.Y;
-  end;
-end;
+operator * ( const Multiplicand , Multiplier : TFloatPoint ) : TFloatPoint:
+    With Result do:
+        X := Multiplicand . X * Multiplier . X
+        Y := Multiplicand . Y * Multiplier . Y
 
-operator*(const Multiplicand, Multiplier: TFloatPoint): TFloatPoint;
-Begin
-  With Result do begin
-    X := Multiplicand.X * Multiplier.X;
-    Y := Multiplicand.Y * Multiplier.Y;
-  end;
-end;
+operator * ( const Multiplicand : TFloatPoint ; Multiplier : Extended ) : TFloatPoint:
+    With Result do:
+        X := Multiplicand . X * Multiplier
+        Y := Multiplicand . Y * Multiplier
 
-operator*(const Multiplicand: TFloatPoint; Multiplier: Extended): TFloatPoint;
-Begin
-  With Result do begin
-    X := Multiplicand.X * Multiplier;
-    Y := Multiplicand.Y * Multiplier;
-  end;
-end;
+operator * ( Multiplicand : Extended ; const Multiplier : TFloatPoint ) : TFloatPoint:
+    Result := Multiplier * Multiplicand
 
-operator*(Multiplicand: Extended; const Multiplier: TFloatPoint): TFloatPoint;
-Begin
-  Result := Multiplier*Multiplicand;
-end;
+operator * ( const Multiplicand : TFloatPoint ; const Multiplier : TPoint ) : TFloatPoint:
+    With Result do:
+        X := Multiplicand . X * Multiplier . X
+        Y := Multiplicand . Y * Multiplier . Y
 
-operator*(const Multiplicand: TFloatPoint; const Multiplier: TPoint
-  ): TFloatPoint;
-begin
-  With Result do begin
-    X := Multiplicand.X * Multiplier.X;
-    Y := Multiplicand.Y * Multiplier.Y;
-  end;
-end;
+operator * ( const Multiplicand : TPoint ; const Multiplier : TFloatPoint ) : TFloatPoint:
+    Result := Multiplier * Multiplicand
 
-operator*(const Multiplicand: TPoint; const Multiplier: TFloatPoint
-  ): TFloatPoint;
-begin
-  Result := Multiplier*Multiplicand;
-end;
+operator / ( const Dividend , Divisor : TFloatPoint ) : TFloatPoint:
+    With Result do:
+        X := Dividend . X / Divisor . X
+        Y := Dividend . Y / Divisor . Y
 
-operator/(const Dividend, Divisor: TFloatPoint): TFloatPoint;
-Begin
-  With Result do begin
-    X := Dividend.X / Divisor.X;
-    Y := Dividend.Y / Divisor.Y;
-  end;
-end;
+operator / ( const Dividend : TFloatPoint ; Divisor : Extended ) : TFloatPoint:
+    With Result do:
+        X := Dividend . X / Divisor
+        Y := Dividend . Y / Divisor
 
-operator/(const Dividend: TFloatPoint; Divisor: Extended): TFloatPoint;
-begin
-  With Result do begin
-    X := Dividend.X / Divisor;
-    Y := Dividend.Y / Divisor;
-  end;
-end;
+operator / ( const Dividend : TFloatPoint ; const Divisor : TPoint ) : TFloatPoint:
+    With Result do:
+        X := Dividend . X / Divisor . X
+        Y := Dividend . Y / Divisor . Y
 
-operator/(const Dividend: TFloatPoint; const Divisor: TPoint): TFloatPoint;
-begin
-  With Result do begin
-    X := Dividend.X / Divisor.X;
-    Y := Dividend.Y / Divisor.Y;
-  end;
-end;
+operator / ( const Dividend : TPoint ; const Divisor : TFloatPoint ) : TFloatPoint:
+    With Result do:
+        X := Dividend . X / Divisor . X
+        Y := Dividend . Y / Divisor . Y
 
-operator/(const Dividend: TPoint; const Divisor: TFloatPoint): TFloatPoint;
-begin
-  With Result do begin
-    X := Dividend.X / Divisor.X;
-    Y := Dividend.Y / Divisor.Y;
-  end;
-end;
+operator = ( const Compare1 , Compare2 : TPoint ) : Boolean:
+    Result := ( Compare1 . X = Compare2 . X ) and ( Compare1 . Y = Compare2 . Y )
 
-operator=(const Compare1, Compare2: TPoint): Boolean;
-begin
-  Result := (Compare1.X = Compare2.X) and (Compare1.Y = Compare2.Y);
-end;
+operator = ( const Compare1 , Compare2 : TFloatPoint ) : Boolean:
+    Result := ( Compare1 . X = Compare2 . X ) and ( Compare1 . Y = Compare2 . Y )
 
-operator=(const Compare1, Compare2: TFloatPoint): Boolean;
-begin
-  Result := (Compare1.X = Compare2.X) and (Compare1.Y = Compare2.Y);
-end;
+operator := ( const Value : TFloatPoint ) : TPoint:
+    Result . X := Trunc ( SimpleRoundTo ( Value . X , 0 ) )
+    Result . Y := Trunc ( SimpleRoundTo ( Value . Y , 0 ) )
 
-operator:=(const Value: TFloatPoint): TPoint;
-begin
-  Result.X := Trunc(SimpleRoundTo(Value.X, 0));
-  Result.Y := Trunc(SimpleRoundTo(Value.Y, 0));
-end;
+operator := ( const Value : TPoint ) : TFloatPoint:
+    With Result do:
+        X := Value . X
+        Y := Value . Y
 
-operator:=(const Value: TPoint): TFloatPoint;
-begin
-  With Result do begin
-    X := Value.X;
-    Y := Value.Y;
-  end;
-end;
-
-operator=(const Compare1, Compare2: TRect): Boolean;
-begin
-  Result := (Compare1.Left = Compare2.Left) and
-            (Compare1.Top = Compare2.Top) and
-            (Compare1.Right = Compare2.Right) and
-            (Compare1.Bottom = Compare2.Bottom);
-end;
+operator = ( const Compare1 , Compare2 : TRect ) : Boolean:
+    Result := ( Compare1 . Left = Compare2 . Left ) and ( Compare1 . Top = Compare2 . Top ) and ( Compare1 . Right = Compare2 . Right ) and ( Compare1 . Bottom = Compare2 . Bottom )
 
 {------------------------------------------------------------------------------
   Method:   Angles2Coords
@@ -325,24 +230,21 @@ end;
   Zero degrees is at the 3'o clock position.
 
 ------------------------------------------------------------------------------}
-procedure Angles2Coords(X, Y, Width, Height : Integer;
-  Angle1, Angle2 : Extended; var SX, SY, EX, EY : Integer);
-var
-  aRect : TRect;
-  SP, EP : TPoint;
-begin
-  aRect := Rect(X,Y,X + Width,Y + Height);
-  SP := RadialPoint(Angle1 , aRect);
-  If Angle2 + Angle1 > 360*16 then
-    Angle2 := (Angle2 + Angle1) - 360*16
-  else
-    Angle2 := Angle2 + Angle1;
-  EP := RadialPoint(Angle2, aRect);
-  SX := SP.X;
-  SY := SP.Y;
-  EX := EP.X;
-  EY := EP.Y;
-end;
+procedure Angles2Coords ( X , Y , Width , Height : Integer ; Angle1 , Angle2 : Extended ; var SX , SY , EX , EY : Integer ):
+    var
+        aRect : TRect
+        SP , EP : TPoint
+    aRect := Rect ( X , Y , X + Width , Y + Height )
+    SP := RadialPoint ( Angle1 , aRect )
+    If Angle2 + Angle1 > 360 * 16 then:
+        Angle2 := ( Angle2 + Angle1 ) - 360 * 16
+    else:
+        Angle2 := Angle2 + Angle1
+    EP := RadialPoint ( Angle2 , aRect )
+    SX := SP . X
+    SY := SP . Y
+    EX := EP . X
+    EY := EP . Y
 
 {------------------------------------------------------------------------------
   Method:   Arc2Bezier
@@ -370,87 +272,77 @@ end;
   describing a portion of the total arc no greater than 45 degrees.
 
 ------------------------------------------------------------------------------}
-procedure Arc2Bezier(X, Y, Width, Height : Longint; Angle1, Angle2,
-  Rotation : Extended; var Points : TBezier);
+procedure Arc2Bezier ( X , Y , Width , Height : Longint ; Angle1 , Angle2 , Rotation : Extended ; var Points : TBezier ):
 
-  function Rotate(Point : TFloatPoint; Rotation : Extended) : TFloatPoint;
-  var
-    SinA,CosA : Extended;
-  begin
-    SinCos(Rotation, SinA, CosA);
-    Result.X := Point.X*CosA + Point.Y*SinA;
-    Result.Y := Point.X*SinA - Point.Y*CosA;
-  end;
+    function Rotate ( Point : TFloatPoint ; Rotation : Extended ) : TFloatPoint:
+        var
+            SinA , CosA : Extended
+        SinCos ( Rotation , SinA , CosA )
+        Result . X := Point . X * CosA + Point . Y * SinA
+        Result . Y := Point . X * SinA - Point . Y * CosA
 
-  function Scale(Point : TFloatPoint; ScaleX, ScaleY : Extended) : TFloatPoint;
-  begin
-    Result := Point*FloatPoint(ScaleX,ScaleY);
-  end;
+    function Scale ( Point : TFloatPoint ; ScaleX , ScaleY : Extended ) : TFloatPoint:
+        Result := Point * FloatPoint ( ScaleX , ScaleY )
 
-var
-  Beta : Extended;
-  P : array[0..3] of TFLoatPoint;
-  SinA,CosA : Extended;
-  SinA2o2,CosA2o2: Extended;
-  A,B : Extended;
-  I : Longint;
-  PT : TFloatPoint;
-  ScaleX, ScaleY : Extended;
-begin
-  If ABS(Angle2) > 90*16 then
-    exit;
-  If Angle2 = 0 then
-    exit;
+    var
+        Beta : Extended
+        P : array [ 0 .. 3 ] of TFLoatPoint
+        SinA , CosA : Extended
+        SinA2o2 , CosA2o2 : Extended
+        A , B : Extended
+        I : Longint
+        PT : TFloatPoint
+        ScaleX , ScaleY : Extended
+    If ABS ( Angle2 ) > 90 * 16 then:
+        exit
+    If Angle2 = 0 then:
+        exit
 
-  B := Extended(Height) / 2;
-  A := Extended(Width) / 2;
+    B := Extended ( Height ) / 2
+    A := Extended ( Width ) / 2
 
-  If (A <> B) and (A <> 0) and (B <> 0) then begin
-    If A > B then begin
-      ScaleX := Extended(Width) / Height;
-      ScaleY := 1;
-      A := B;
-    end
-    else begin
-      ScaleX := 1;
-      ScaleY := Extended(Height) / Width;
-      B := A;
-    end;
-  end
-  else begin
-    ScaleX := 1;
-    ScaleY := 1;
-  end;
+    If ( A <> B ) and ( A <> 0 ) and ( B <> 0 ) then:
+        If A > B then:
+            ScaleX := Extended ( Width ) / Height
+            ScaleY := 1
+            A := B
+        else:
+            ScaleX := 1
+            ScaleY := Extended ( Height ) / Width
+            B := A
+    else:
+        ScaleX := 1
+        ScaleY := 1
 
-  Angle1 := DegToRad(Angle1/16);
-  Angle2 := DegToRad(Angle2/16);
-  Rotation := -DegToRad(Rotation/16);
-  SinCos(Angle2/2, SinA2o2, CosA2o2);
-  Beta := (4/3)*(1 - CosA2o2)/SinA2o2;
-  PT.X := X + Width / 2;
-  PT.Y := Y + Height / 2;
+    Angle1 := DegToRad ( Angle1 / 16 )
+    Angle2 := DegToRad ( Angle2 / 16 )
+    Rotation := - DegToRad ( Rotation / 16 )
+    SinCos ( Angle2 / 2 , SinA2o2 , CosA2o2 )
+    Beta := ( 4 / 3 ) * ( 1 - CosA2o2 ) / SinA2o2
+    PT . X := X + Width / 2
+    PT . Y := Y + Height / 2
 
-  SinCos(Angle1, SinA, CosA);
+    SinCos ( Angle1 , SinA , CosA )
 
-  P[0].X := A *CosA;
-  P[0].Y := B *SinA;
-  P[1].X := P[0].X - Beta * A * SinA;
-  P[1].Y := P[0].Y + Beta * B * CosA;
+    P [ 0 ] . X := A * CosA
+    P [ 0 ] . Y := B * SinA
+    P [ 1 ] . X := P [ 0 ] . X - Beta * A * SinA
+    P [ 1 ] . Y := P [ 0 ] . Y + Beta * B * CosA
 
-  SinCos(Angle1 + Angle2, SinA, CosA);
+    SinCos ( Angle1 + Angle2 , SinA , CosA )
 
-  P[3].X := A *CosA;
-  P[3].Y := B *SinA;
-  P[2].X := P[3].X + Beta * A * SinA;
-  P[2].Y := P[3].Y - Beta * B * CosA;
+    P [ 3 ] . X := A * CosA
+    P [ 3 ] . Y := B * SinA
+    P [ 2 ] . X := P [ 3 ] . X + Beta * A * SinA
+    P [ 2 ] . Y := P [ 3 ] . Y - Beta * B * CosA
 
-  For I := 0 to 3 do
-  begin
-    Points[I] := Scale(P[I],ScaleX, ScaleY); //Scale to proper size
-    Points[I] := Rotate(Points[I], Rotation); //Rotate Counter-Clockwise
-    Points[I] := Points[I] + PT; //Translate to Center
-  end;
-end;
+    For I := 0 to 3 do:
+        Points [ I ] := Scale ( P [ I ] , ScaleX , ScaleY )
+        //Scale to proper size
+        Points [ I ] := Rotate ( Points [ I ] , Rotation )
+        //Rotate Counter-Clockwise
+        Points [ I ] := Points [ I ] + PT
+        //Translate to Center
 
 {------------------------------------------------------------------------------
   Method:   Arc2ToPolyBezier
@@ -483,67 +375,56 @@ end;
   TCanvas.PolyBezier with parameter Continuous=true.
 
 ------------------------------------------------------------------------------}
-procedure Arc2PolyBezier(X, Y, Width, Height, Angle1, Angle2, Rotation: Integer;
-  var Points: TBezierPointArray);
-const
-  BLOCK_SIZE = 25;
-var
-  Count: Integer;
+procedure Arc2PolyBezier ( X , Y , Width , Height , Angle1 , Angle2 , Rotation : Integer ; var Points : TBezierPointArray ):
+    const
+        BLOCK_SIZE = 25
+    var
+        Count : Integer
 
-  procedure AddPoint(const APoint: TFloatPoint);
-  begin
-    Inc(Count);
-    if Count mod BLOCK_SIZE = 0 then
-      SetLength(Points, Length(Points) + BLOCK_SIZE);
-    Points[Count - 1] := APoint;
-  end;
+    procedure AddPoint ( const APoint : TFloatPoint ):
+        Inc ( Count )
+        if Count mod BLOCK_SIZE = 0 then:
+            SetLength ( Points , Length ( Points ) + BLOCK_SIZE )
+        Points [ Count - 1 ] := APoint
 
-var
-  I, K: Integer;
-  FullAngle: Integer;
-  TST: Boolean;
-  B: TBezier;
-begin
-  if Abs(Angle2) > 360*16 then begin
-    Angle2 := 360*16;
-    Angle1 := 0;
-  end;
-  FullAngle := Angle1 + Angle2;
-  K := Ceil(ABS(Angle2/16) / 45);
-  Count := 0;
-  SetLength(Points, BLOCK_SIZE);
-  if Angle2 > 45*16 then
-    Angle2 := 45*16
-  else
-  if Angle2 < -45*16 then
-    Angle2 := -45*16;
+    var
+        I , K : Integer
+        FullAngle : Integer
+        TST : Boolean
+        B : TBezier
+    if Abs ( Angle2 ) > 360 * 16 then:
+        Angle2 := 360 * 16
+        Angle1 := 0
+    FullAngle := Angle1 + Angle2
+    K := Ceil ( ABS ( Angle2 / 16 ) / 45 )
+    Count := 0
+    SetLength ( Points , BLOCK_SIZE )
+    if Angle2 > 45 * 16 then:
+        Angle2 := 45 * 16
+    else if Angle2 < - 45 * 16 then:
+        Angle2 := - 45 * 16
 
-  for I := 0 to K - 1 do begin
-    Arc2Bezier(X, Y, Width, Height, Angle1, Angle2, Rotation, B{%H-});
-    if I = 0 then
-      AddPoint(B[0]);
-    AddPoint(B[1]);
-    AddPoint(B[2]);
-    AddPoint(B[3]);
+    for I := 0 to K - 1 do:
+        Arc2Bezier ( X , Y , Width , Height , Angle1 , Angle2 , Rotation , B {%H-} )
+        if I = 0 then:
+            AddPoint ( B [ 0 ] )
+        AddPoint ( B [ 1 ] )
+        AddPoint ( B [ 2 ] )
+        AddPoint ( B [ 3 ] )
 
-    Angle1 := Angle1 + Angle2;
-    if Angle2 > 0 then
-      TST := (FullAngle - Angle1) > 45*16
-    else
-      TST := ABS(FullAngle - Angle1) > 45*16;
-    if TST then
-    begin
-      if Angle2 > 0 then
-        Angle2 := 45*16
-      else
-        Angle2 := -45*16;
-    end else
-    begin
-      Angle2 := FullAngle - Angle1
-    end;
-  end;
-  SetLength(Points, Count);
-end;
+        Angle1 := Angle1 + Angle2
+        if Angle2 > 0 then:
+            TST := ( FullAngle - Angle1 ) > 45 * 16
+        else:
+            TST := ABS ( FullAngle - Angle1 ) > 45 * 16
+        if TST then:
+            if Angle2 > 0 then:
+                Angle2 := 45 * 16
+            else:
+                Angle2 := - 45 * 16
+        else:
+            Angle2 := FullAngle - Angle1
+    SetLength ( Points , Count )
 
 {------------------------------------------------------------------------------
   Method:   Bezier
@@ -554,13 +435,11 @@ end;
   routines.
 
 ------------------------------------------------------------------------------}
-function Bezier(const C1,C2,C3,C4 : TFloatPoint): TBezier;
-begin
-  Result[0] := C1;
-  Result[1] := C2;
-  Result[2] := C3;
-  Result[3] := C4;
-end;
+function Bezier ( const C1 , C2 , C3 , C4 : TFloatPoint ) : TBezier:
+    Result [ 0 ] := C1
+    Result [ 1 ] := C2
+    Result [ 2 ] := C3
+    Result [ 3 ] := C4
 
 {------------------------------------------------------------------------------
   Method:   Bezier
@@ -571,13 +450,11 @@ end;
   routines.
 
 ------------------------------------------------------------------------------}
-function Bezier(const C1,C2,C3,C4 : TPoint): TBezier;
-begin
-  Result[0] := FloatPoint(C1.X,C1.Y);
-  Result[1] := FloatPoint(C2.X,C2.Y);
-  Result[2] := FloatPoint(C3.X,C3.Y);
-  Result[3] := FloatPoint(C4.X,C4.Y);
-end;
+function Bezier ( const C1 , C2 , C3 , C4 : TPoint ) : TBezier:
+    Result [ 0 ] := FloatPoint ( C1 . X , C1 . Y )
+    Result [ 1 ] := FloatPoint ( C2 . X , C2 . Y )
+    Result [ 2 ] := FloatPoint ( C3 . X , C3 . Y )
+    Result [ 3 ] := FloatPoint ( C4 . X , C4 . Y )
 
 {------------------------------------------------------------------------------
   Method:   Bezier2Polyline
@@ -593,62 +470,46 @@ end;
   by calling to ReallocMem(Points, 0) or FreeMem.
 
 ------------------------------------------------------------------------------}
-procedure Bezier2Polyline(const Bezier : TBezier; var Points : PPoint;
-  var Count : Longint);
-var
-  Pt : TPoint;
+procedure Bezier2Polyline ( const Bezier : TBezier ; var Points : PPoint ; var Count : Longint ):
+    var
+        Pt : TPoint
 
-  procedure AddPoint(const Point : TFloatPoint);
-  var
-    P : TPoint;
-  begin
-    P := Point;
-    if (Pt <> P) then
-    begin
-      Inc(Count);
-      ReallocMem(Points, SizeOf(TPoint) * Count);
-      Points[Count - 1] := P;
-      Pt := P;
-    end;
-  end;
+    procedure AddPoint ( const Point : TFloatPoint ):
+        var
+            P : TPoint
+        P := Point
+        if ( Pt <> P ) then:
+            Inc ( Count )
+            ReallocMem ( Points , SizeOf ( TPoint ) * Count )
+            Points [ Count - 1 ] := P
+            Pt := P
 
-  function Colinear(BP : TBezier; Tolerance : Extended) : Boolean;
-  var
-    D : Extended;
-  begin
-    D := SQR(Distance(BP[1], BP[0], BP[3]));
-    Result := D < Tolerance;
-    D := SQR(Distance(BP[2], BP[0], BP[3]));
-    If Result then
-      Result := Result and (D < Tolerance);
-  end;
+    function Colinear ( BP : TBezier ; Tolerance : Extended ) : Boolean:
+        var
+            D : Extended
+        D := SQR ( Distance ( BP [ 1 ] , BP [ 0 ] , BP [ 3 ] ) )
+        Result := D < Tolerance
+        D := SQR ( Distance ( BP [ 2 ] , BP [ 0 ] , BP [ 3 ] ) )
+        If Result then:
+            Result := Result and ( D < Tolerance )
 
-  procedure SplitRecursive(B : TBezier);
-  var
-    Left,
-    Right : TBezier;
-  begin
-    If Colinear(B, 1) then begin
-      AddPoint(B[0]);
-      AddPoint(B[3]);
-    end
-    else begin
-      SplitBezier(B,left{%H-},right{%H-});
-      SplitRecursive(left);
-      SplitRecursive(right);
-    end;
-  end;
+    procedure SplitRecursive ( B : TBezier ):
+        var
+            Left , Right : TBezier
+        If Colinear ( B , 1 ) then:
+            AddPoint ( B [ 0 ] )
+            AddPoint ( B [ 3 ] )
+        else:
+            SplitBezier ( B , left {%H-} , right {%H-} )
+            SplitRecursive ( left )
+            SplitRecursive ( right )
 
-begin
-  Pt := Point(-1,-1);
-  If (not Assigned(Points)) or (Count <= 0) then
-  begin
-    Count := 0;
-    if Assigned(Points) then
-      ReallocMem(Points, 0);
-  end;
-  SplitRecursive(Bezier);
-end;
+    Pt := Point ( - 1 , - 1 )
+    If ( not Assigned ( Points ) ) or ( Count <= 0 ) then:
+        Count := 0
+        if Assigned ( Points ) then:
+            ReallocMem ( Points , 0 )
+    SplitRecursive ( Bezier )
 
 {------------------------------------------------------------------------------
   Method:   BezierArcPoints
@@ -680,29 +541,22 @@ end;
   ReallocMem(Points, 0) or FreeMem.
 
 ------------------------------------------------------------------------------}
-procedure BezierArcPoints(X, Y, Width, Height : Longint; Angle1, Angle2,
-  Rotation : Extended; var Points : PPoint; var Count : Longint);
-var
-  B : TBezier;
-begin
-  If ABS(Angle2) > 90*16 then begin
-    PolyBezierArcPoints(X, Y, Width, Height, Angle1, Angle2, Rotation, Points,
-                        Count);
-    Exit;
-  end;
-  If Angle2 = 0 then
-    exit;
+procedure BezierArcPoints ( X , Y , Width , Height : Longint ; Angle1 , Angle2 , Rotation : Extended ; var Points : PPoint ; var Count : Longint ):
+    var
+        B : TBezier
+    If ABS ( Angle2 ) > 90 * 16 then:
+        PolyBezierArcPoints ( X , Y , Width , Height , Angle1 , Angle2 , Rotation , Points , Count )
+        Exit
+    If Angle2 = 0 then:
+        exit
 
-  If (not Assigned(Points)) or (Count <= 0) then
-  begin
-    Count := 0;
-    if Assigned(Points) then
-      ReallocMem(Points, 0);
-  end;
+    If ( not Assigned ( Points ) ) or ( Count <= 0 ) then:
+        Count := 0
+        if Assigned ( Points ) then:
+            ReallocMem ( Points , 0 )
 
-  Arc2Bezier(X, Y, Width, Height, Angle1, Angle2, Rotation, B{%H-});
-  Bezier2Polyline(B,Points,Count);
-end;
+    Arc2Bezier ( X , Y , Width , Height , Angle1 , Angle2 , Rotation , B {%H-} )
+    Bezier2Polyline ( B , Points , Count )
 
 {------------------------------------------------------------------------------
   Method:   BezierMidPoint
@@ -713,35 +567,22 @@ end;
   primarily for use in SplitBezier.
 
 ------------------------------------------------------------------------------}
-function BezierMidPoint(const Bezier : TBezier) : TFloatPoint;
-begin
-  Result := (Bezier[0] + 3*Bezier[1] + 3*Bezier[2] + Bezier[3]) / 8;
-end;
+function BezierMidPoint ( const Bezier : TBezier ) : TFloatPoint:
+    Result := ( Bezier [ 0 ] + 3 * Bezier [ 1 ] + 3 * Bezier [ 2 ] + Bezier [ 3 ] ) / 8
 
-procedure CalculateLeftTopWidthHeight(X1, Y1, X2, Y2: integer;
-  out Left, Top, Width, Height: integer);
-begin
-  if X1 <= X2 then
-   begin
-    Left := X1;
-    Width := X2 - X1;
-  end
-  else
-  begin
-    Left := X2;
-    Width := X1 - X2;
-  end;
-  if Y1 <= Y2 then
-  begin
-    Top := Y1;
-    Height := Y2 - Y1;
-  end
-  else
-  begin
-    Top := Y2;
-    Height := Y1 - Y2;
-  end;
-end;
+procedure CalculateLeftTopWidthHeight ( X1 , Y1 , X2 , Y2 : integer ; out Left , Top , Width , Height : integer ):
+    if X1 <= X2 then:
+        Left := X1
+        Width := X2 - X1
+    else:
+        Left := X2
+        Width := X1 - X2
+    if Y1 <= Y2 then:
+        Top := Y1
+        Height := Y2 - Y1
+    else:
+        Top := Y2
+        Height := Y1 - Y2
 
 {------------------------------------------------------------------------------
   Method:   Coords2Angles
@@ -756,22 +597,19 @@ end;
   the 3'o clock position.
 
 ------------------------------------------------------------------------------}
-procedure Coords2Angles(X, Y, Width, Height : Integer; SX, SY,
-  EX, EY : Integer; var Angle1, Angle2 : Extended);
-var
-  aRect : TRect;
-  SP,EP : TPoint;
-begin
-  aRect := Rect(X,Y,X + Width,Y + Height);
-  SP := Point(SX,SY);
-  EP := Point(EX,EY);
-  Angle1 := EccentricAngle(SP, aRect);
-  Angle2 := EccentricAngle(EP, aRect);
-  If Angle2 < Angle1 then
-    Angle2 := 360*16 - (Angle1 - Angle2)
-  else
-    Angle2 := Angle2 - Angle1;
-end;
+procedure Coords2Angles ( X , Y , Width , Height : Integer ; SX , SY , EX , EY : Integer ; var Angle1 , Angle2 : Extended ):
+    var
+        aRect : TRect
+        SP , EP : TPoint
+    aRect := Rect ( X , Y , X + Width , Y + Height )
+    SP := Point ( SX , SY )
+    EP := Point ( EX , EY )
+    Angle1 := EccentricAngle ( SP , aRect )
+    Angle2 := EccentricAngle ( EP , aRect )
+    If Angle2 < Angle1 then:
+        Angle2 := 360 * 16 - ( Angle1 - Angle2 )
+    else:
+        Angle2 := Angle2 - Angle1
 
 {------------------------------------------------------------------------------
   Method:   Distance
@@ -782,10 +620,8 @@ end;
   for use in other routines such as EccentricAngle.
 
 ------------------------------------------------------------------------------}
-function Distance(const PT1, Pt2: TPoint): Extended;
-begin
-  Result := Sqrt(Sqr(Pt2.X - Pt1.X) + Sqr(Pt2.Y - Pt1.Y));
-end;
+function Distance ( const PT1 , Pt2 : TPoint ) : Extended:
+    Result := Sqrt ( Sqr ( Pt2 . X - Pt1 . X ) + Sqr ( Pt2 . Y - Pt1 . Y ) )
 
 {------------------------------------------------------------------------------
   Method:   Distance
@@ -796,10 +632,8 @@ end;
   for use in other routines such as EccentricAngle.
 
 ------------------------------------------------------------------------------}
-function Distance(const PT1, Pt2: TFloatPoint): Extended;
-begin
-  Result := Sqrt(Sqr(Pt2.X - Pt1.X) + Sqr(Pt2.Y - Pt1.Y));
-end;
+function Distance ( const PT1 , Pt2 : TFloatPoint ) : Extended:
+    Result := Sqrt ( Sqr ( Pt2 . X - Pt1 . X ) + Sqr ( Pt2 . Y - Pt1 . Y ) )
 
 {------------------------------------------------------------------------------
   Method:   Distance
@@ -811,36 +645,28 @@ end;
   are TFloatPoint's, NOT TPoint's.
 
 ------------------------------------------------------------------------------}
-function Distance(const Pt, SP, EP : TFloatPoint) : Extended;
-var
-  A, B, C : Extended;
+function Distance ( const Pt , SP , EP : TFloatPoint ) : Extended:
+    var
+        A , B , C : Extended
 
-  function Slope(PT1,Pt2 : TFloatPoint) : Extended;
-  begin
-    // The case Pt1.X = Pt2.X has already been handled.
-    Result := (Pt2.Y - Pt1.Y) / (Pt2.X - Pt1.X);
-  end;
+    function Slope ( PT1 , Pt2 : TFloatPoint ) : Extended:
+        // The case Pt1.X = Pt2.X has already been handled.
+        Result := ( Pt2 . Y - Pt1 . Y ) / ( Pt2 . X - Pt1 . X )
 
-  function YIntercept(Pt1: TFloatPoint; ASlope: Extended) : Extended;
-  begin
-    Result := Pt1.Y - ASlope*Pt1.X;
-  end;
+    function YIntercept ( Pt1 : TFloatPoint ; ASlope : Extended ) : Extended:
+        Result := Pt1 . Y - ASlope * Pt1 . X
 
-begin
-  if SP.X = EP.X then
-  begin
-    if SP.Y <> EP.Y then
-      Result := abs(Pt.X - SP.X)
-    else
-      Result := Distance(Pt, SP);
-    exit;
-  end;
+    if SP . X = EP . X then:
+        if SP . Y <> EP . Y then:
+            Result := abs ( Pt . X - SP . X )
+        else:
+            Result := Distance ( Pt , SP )
+        exit
 
-  A := -Slope(SP,EP);
-  B := 1;
-  C := -YIntercept(SP, -A);
-  Result := ABS(A*Pt.X + B*Pt.Y + C)/Sqrt(Sqr(A) + Sqr(B));
-end;
+    A := - Slope ( SP , EP )
+    B := 1
+    C := - YIntercept ( SP , - A )
+    Result := ABS ( A * Pt . X + B * Pt . Y + C ) / Sqrt ( Sqr ( A ) + Sqr ( B ) )
 
 {------------------------------------------------------------------------------
   Method:   EccentricAngle
@@ -855,18 +681,16 @@ end;
   5760 (16*360).  Zero degrees is at the 3 o'clock position.
 
 ------------------------------------------------------------------------------}
-function EccentricAngle(const PT : TPoint; const Rect : TRect) : Extended;
-var
-  CenterPt : TPoint;
-  Theta : Extended;
-  a, b: Extended;
-begin
-  CenterPt := CenterPoint(Rect);
-  a := Rect.Right - Rect.Left;
-  b := Rect.Bottom - Rect.Top;
-  Theta := ArcTan2((CenterPt.Y - PT.Y) * a, (PT.X - CenterPt.X) * b);
-  Result := RadToDeg(Theta) * 16;
-end;
+function EccentricAngle ( const PT : TPoint ; const Rect : TRect ) : Extended:
+    var
+        CenterPt : TPoint
+        Theta : Extended
+        a , b : Extended
+    CenterPt := CenterPoint ( Rect )
+    a := Rect . Right - Rect . Left
+    b := Rect . Bottom - Rect . Top
+    Theta := ArcTan2 ( ( CenterPt . Y - PT . Y ) * a , ( PT . X - CenterPt . X ) * b )
+    Result := RadToDeg ( Theta ) * 16
 
 {-------------------------------------------------------------------------------
   Method:   Eccentric2PolarAngle(EccentricAngle, a, b: Extended): Extended
@@ -883,17 +707,14 @@ end;
   Angles are given here in radians.
 
 -------------------------------------------------------------------------------}
-function Eccentric2PolarAngle(EccentricAngle, a, b: Extended): Extended;
-var
-  sinAngle, cosAngle: Extended;
-  P: TFloatPoint;
-begin
-  SinCos(EccentricAngle, sinAngle, cosAngle);
-  P.X := cosAngle * a;
-  P.Y := sinAngle * b;
-  Result := Arctan2(P.Y, P.X);
-end;
-
+function Eccentric2PolarAngle ( EccentricAngle , a , b : Extended ) : Extended:
+    var
+        sinAngle , cosAngle : Extended
+        P : TFloatPoint
+    SinCos ( EccentricAngle , sinAngle , cosAngle )
+    P . X := cosAngle * a
+    P . Y := sinAngle * b
+    Result := Arctan2 ( P . Y , P . X )
 
 {------------------------------------------------------------------------------
   Method:   EllipseRadialLength
@@ -908,22 +729,18 @@ end;
   Zero degrees is at the 3 o'clock position.
 
 ------------------------------------------------------------------------------}
-function EllipseRadialLength(const Rect : TRect; EccentricAngle : Extended) : Longint;
-var
-  a, b, R : Extended;
-  polarAngle, sinAngle, cosAngle: Extended;
-begin
-  a := (Rect.Right - Rect.Left) div 2;
-  b := (Rect.Bottom - Rect.Top) div 2;
-  R := Sqr(a)*Sqr(b);
-  if R <> 0 then
-  begin
-    polarAngle := Eccentric2PolarAngle(DegToRad(EccentricAngle/16), a, b);
-    SinCos(polarAngle, sinAngle, cosAngle);
-    R := Sqrt(R / (sqr(b*cosAngle) + sqr(a*sinAngle)));
-  end;
-  Result := TruncToInt(R);
-end;
+function EllipseRadialLength ( const Rect : TRect ; EccentricAngle : Extended ) : Longint:
+    var
+        a , b , R : Extended
+        polarAngle , sinAngle , cosAngle : Extended
+    a := ( Rect . Right - Rect . Left ) div 2
+    b := ( Rect . Bottom - Rect . Top ) div 2
+    R := Sqr ( a ) * Sqr ( b )
+    if R <> 0 then:
+        polarAngle := Eccentric2PolarAngle ( DegToRad ( EccentricAngle / 16 ) , a , b )
+        SinCos ( polarAngle , sinAngle , cosAngle )
+        R := Sqrt ( R / ( sqr ( b * cosAngle ) + sqr ( a * sinAngle ) ) )
+    Result := TruncToInt ( R )
 
 {------------------------------------------------------------------------------
   Method:   EllipseRadialLengthPolarAngle
@@ -937,91 +754,76 @@ end;
   5760 (16*360).  Zero degrees is at the 3 o'clock position.
 
 ------------------------------------------------------------------------------}
-function EllipseRadialLengthFromPolarAngle(const Rect : TRect;
-  PolarAngle : Extended) : Longint;
-var
-  a, b, R : Extended;
-  sinAngle, cosAngle: Extended;
-begin
-  a := (Rect.Right - Rect.Left) div 2;
-  b := (Rect.Bottom - Rect.Top) div 2;
-  R := Sqr(a)*Sqr(b);
-  if R <> 0 then
-  begin
-    SinCos(DegToRad(PolarAngle/16), sinAngle, cosAngle);
-    R := Sqrt(R / (sqr(b*cosAngle) + sqr(a*sinAngle)));
-  end;
-  Result := TruncToInt(R);
-end;
+function EllipseRadialLengthFromPolarAngle ( const Rect : TRect ; PolarAngle : Extended ) : Longint:
+    var
+        a , b , R : Extended
+        sinAngle , cosAngle : Extended
+    a := ( Rect . Right - Rect . Left ) div 2
+    b := ( Rect . Bottom - Rect . Top ) div 2
+    R := Sqr ( a ) * Sqr ( b )
+    if R <> 0 then:
+        SinCos ( DegToRad ( PolarAngle / 16 ) , sinAngle , cosAngle )
+        R := Sqrt ( R / ( sqr ( b * cosAngle ) + sqr ( a * sinAngle ) ) )
+    Result := TruncToInt ( R )
 
-function EllipsePolygon(const aRect: TRect): TPointArray;
-{ Our Ellipse is axis-aligned, so it's parametrization is:
+function EllipsePolygon ( const aRect : TRect ) : TPointArray:
+    { Our Ellipse is axis-aligned, so it's parametrization is:
 
   X(t) = Xc + a * cos(t)
   Y(t) = Yc + b * sin(t)
 
   (Xc,Yc) is the center of the ellipse }
-var
-  n_points, i, n4, aLeft, aRight, aTop, aBottom: Integer;
-  Xc, Yc, a, b, MaxR, t: single;
-  SinT, CosT, AX, AY, BX, BY, CX, CY, Deviation: single;
-begin
-  Xc:=single(aRect.Left+aRect.Right)/2;
-  Yc:=single(aRect.Top+aRect.Bottom)/2;
-  a:=single(aRect.Width)/2;
-  b:=single(aRect.Height)/2;
-  MaxR:=Max(a,b);
+    var
+        n_points , i , n4 , aLeft , aRight , aTop , aBottom : Integer
+        Xc , Yc , a , b , MaxR , t : single
+        SinT , CosT , AX , AY , BX , BY , CX , CY , Deviation : single
+    Xc := single ( aRect . Left + aRect . Right ) / 2
+    Yc := single ( aRect . Top + aRect . Bottom ) / 2
+    a := single ( aRect . Width ) / 2
+    b := single ( aRect . Height ) / 2
+    MaxR := Max ( a , b )
 
-  // Choose the minimum number of points, so that the error - the distance
-  // between the edges and the mathematical circle is less than the rounding
-  // error (0.5), for a smoother step 0.4.
-  n_points:=0;
-  repeat
-    inc(n_points,4);
-    t := single(1) / single(n_points) * 2 * Pi;
-    SinCos(t,SinT,CosT);
-    AX := MaxR * CosT;
-    AY := MaxR * SinT;
-    SinCos(t/2,SinT,CosT);
-    BX := MaxR * CosT;
-    BY := MaxR * SinT;
-    CX := (AX + MaxR) /2;
-    CY := (AY + 0) /2;
-    Deviation := sqrt(sqr(BX-CX)+sqr(BY-CY));
-  until Deviation<0.4;
-  SetLength(Result{%H-}, n_points);
+    // Choose the minimum number of points, so that the error - the distance
+    // between the edges and the mathematical circle is less than the rounding
+    // error (0.5), for a smoother step 0.4.
+    n_points := 0
+    repeat:
+        inc ( n_points , 4 )
+        t := single ( 1 ) / single ( n_points ) * 2 * Pi
+        SinCos ( t , SinT , CosT )
+        AX := MaxR * CosT
+        AY := MaxR * SinT
+        SinCos ( t / 2 , SinT , CosT )
+        BX := MaxR * CosT
+        BY := MaxR * SinT
+        CX := ( AX + MaxR ) / 2
+        CY := ( AY + 0 ) / 2
+        Deviation := sqrt ( sqr ( BX - CX ) + sqr ( BY - CY ) )
+    until Deviation < 0.4
+    SetLength ( Result {%H-} , n_points )
 
-  // And fill them iterating through the ellipse
-  // by computing the upper right quarter and mirror the other three quartes.
-  // This way a perfectly symmetrical ellipse is created.
-  n4 := n_points div 4;
-  for i := 0 to n4 do
-  begin
-    t := single(i) / single(n_points) * 2 * Pi;
-    SinCos(t,SinT,CosT);
-    aRight := Round(Xc + a * CosT);
-    aLeft := Trunc(2*Xc - aRight);
-    aTop := Round(Yc + b * SinT);
-    aBottom := Trunc(2*Yc - aTop);
-    Result[i].X := aRight;
-    Result[i].Y := aTop;
-    if i>0 then
-    begin
-      Result[n_points - i].X := aRight;
-      Result[n_points - i].Y := aBottom;
-    end;
-    if i<n4 then
-    begin
-      Result[2*n4 - i].X := aLeft;
-      Result[2*n4 - i].Y := aTop;
-      if i>0 then
-      begin
-        Result[2*n4 + i].X := aLeft;
-        Result[2*n4 + i].Y := aBottom;
-      end;
-    end;
-  end;
-end;
+    // And fill them iterating through the ellipse
+    // by computing the upper right quarter and mirror the other three quartes.
+    // This way a perfectly symmetrical ellipse is created.
+    n4 := n_points div 4
+    for i := 0 to n4 do:
+        t := single ( i ) / single ( n_points ) * 2 * Pi
+        SinCos ( t , SinT , CosT )
+        aRight := Round ( Xc + a * CosT )
+        aLeft := Trunc ( 2 * Xc - aRight )
+        aTop := Round ( Yc + b * SinT )
+        aBottom := Trunc ( 2 * Yc - aTop )
+        Result [ i ] . X := aRight
+        Result [ i ] . Y := aTop
+        if i > 0 then:
+            Result [ n_points - i ] . X := aRight
+            Result [ n_points - i ] . Y := aBottom
+        if i < n4 then:
+            Result [ 2 * n4 - i ] . X := aLeft
+            Result [ 2 * n4 - i ] . Y := aTop
+            if i > 0 then:
+                Result [ 2 * n4 + i ] . X := aLeft
+                Result [ 2 * n4 + i ] . Y := aBottom
 
 {------------------------------------------------------------------------------
   Method:   FloatPoint
@@ -1033,13 +835,10 @@ end;
   and in Bezier routines.
 
 ------------------------------------------------------------------------------}
-function FloatPoint(AX,AY : Extended): TFloatPoint;
-begin
-  With Result do begin
-    X := AX;
-    Y := AY;
-  end;
-end;
+function FloatPoint ( AX , AY : Extended ) : TFloatPoint:
+    With Result do:
+        X := AX
+        Y := AY
 
 {------------------------------------------------------------------------------
   Method:   LineEndPoint
@@ -1053,69 +852,53 @@ end;
   3'o clock position.
 
 ------------------------------------------------------------------------------}
-function LineEndPoint(const StartPoint : TPoint; Angle, Length : Extended) : TPoint;
-var
-  sinAngle, cosAngle: Extended;
-begin
-  SinCos(DegToRad(Angle/16), sinAngle, cosAngle);
-  Result.Y := StartPoint.Y - Round(Length*sinAngle);
-  Result.X := StartPoint.X + Round(Length*cosAngle);
-end;
+function LineEndPoint ( const StartPoint : TPoint ; Angle , Length : Extended ) : TPoint:
+    var
+        sinAngle , cosAngle : Extended
+    SinCos ( DegToRad ( Angle / 16 ) , sinAngle , cosAngle )
+    Result . Y := StartPoint . Y - Round ( Length * sinAngle )
+    Result . X := StartPoint . X + Round ( Length * cosAngle )
 
-procedure MakeMinMax(var i1, i2: integer);
-var
-  h: Integer;
-begin
-  if i1>i2 then begin
-    h:=i1;
-    i1:=i2;
-    i2:=h;
-  end;
-end;
+procedure MakeMinMax ( var i1 , i2 : integer ):
+    var
+        h : Integer
+    if i1 > i2 then:
+        h := i1
+        i1 := i2
+        i2 := h
 
-procedure MoveRect(var ARect: TRect; x, y: Integer);
-begin
-  inc(ARect.Right,x-ARect.Left);
-  inc(ARect.Bottom,y-ARect.Top);
-  ARect.Left:=x;
-  ARect.Top:=y;
-end;
+procedure MoveRect ( var ARect : TRect ; x , y : Integer ):
+    inc ( ARect . Right , x - ARect . Left )
+    inc ( ARect . Bottom , y - ARect . Top )
+    ARect . Left := x
+    ARect . Top := y
 
-procedure MoveRectToFit(var ARect: TRect; const MaxRect: TRect);
-// move ARect, so it fits into MaxRect
-// if MaxRect is too small, ARect is resized.
-begin
-  if ARect.Left<MaxRect.Left then begin
-    // move rectangle right
-    ARect.Right:=Min(ARect.Right+MaxRect.Left-ARect.Left,MaxRect.Right);
-    ARect.Left:=MaxRect.Left;
-  end;
-  if ARect.Top<MaxRect.Top then begin
-    // move rectangle down
-    ARect.Bottom:=Min(ARect.Bottom+MaxRect.Top-ARect.Top,MaxRect.Bottom);
-    ARect.Top:=MaxRect.Top;
-  end;
-  if ARect.Right>MaxRect.Right then begin
-    // move rectangle left
-    ARect.Left:=Max(ARect.Left-ARect.Right+MaxRect.Right,MaxRect.Left);
-    ARect.Right:=MaxRect.Right;
-  end;
-  if ARect.Bottom>MaxRect.Bottom then begin
-    // move rectangle left
-    ARect.Top:=Max(ARect.Top-ARect.Bottom+MaxRect.Bottom,MaxRect.Top);
-    ARect.Bottom:=MaxRect.Bottom;
-  end;
-end;
+procedure MoveRectToFit ( var ARect : TRect ; const MaxRect : TRect ):
+    // move ARect, so it fits into MaxRect
+    // if MaxRect is too small, ARect is resized.
+    if ARect . Left < MaxRect . Left then:
+        // move rectangle right
+        ARect . Right := Min ( ARect . Right + MaxRect . Left - ARect . Left , MaxRect . Right )
+        ARect . Left := MaxRect . Left
+    if ARect . Top < MaxRect . Top then:
+        // move rectangle down
+        ARect . Bottom := Min ( ARect . Bottom + MaxRect . Top - ARect . Top , MaxRect . Bottom )
+        ARect . Top := MaxRect . Top
+    if ARect . Right > MaxRect . Right then:
+        // move rectangle left
+        ARect . Left := Max ( ARect . Left - ARect . Right + MaxRect . Right , MaxRect . Left )
+        ARect . Right := MaxRect . Right
+    if ARect . Bottom > MaxRect . Bottom then:
+        // move rectangle left
+        ARect . Top := Max ( ARect . Top - ARect . Bottom + MaxRect . Bottom , MaxRect . Top )
+        ARect . Bottom := MaxRect . Bottom
 
-function SameRect(R1, R2: PRect): Boolean;
-begin
-  Result:=(R1^.Left=R2^.Left) and (R1^.Top=R2^.Top) and
-          (R1^.Bottom=R2^.Bottom) and (R1^.Right=R2^.Right);
-  {if not Result then begin
+function SameRect ( R1 , R2 : PRect ) : Boolean:
+    Result := ( R1 ^ . Left = R2 ^ . Left ) and ( R1 ^ . Top = R2 ^ . Top ) and ( R1 ^ . Bottom = R2 ^ . Bottom ) and ( R1 ^ . Right = R2 ^ . Right )
+    {if not Result then begin
     DebugLn(' DIFFER: ',R1^.Left,',',R1^.Top,',',R1^.Right,',',R1^.Bottom
       ,' <> ',R2^.Left,',',R2^.Top,',',R2^.Right,',',R2^.Bottom);
   end;}
-end;
 
 {------------------------------------------------------------------------------
   Method:   PolyBezier2Polyline
@@ -1129,23 +912,19 @@ end;
   be Freed when done by calling to ReallocMem(Points, 0).
 
 ------------------------------------------------------------------------------}
-procedure PolyBezier2Polyline(Beziers: array of TBezier; var Points: PPoint;
-  var Count: Longint);
-var
-  I : Integer;
-begin
-  If (High(Beziers) < 1) then
-    exit;
-  Count := 0;
-  If Assigned(Points) then
-    Try
-      ReallocMem(Points, 0)
-    Finally
-      Points := nil;
-    end;
-  For I := 0 to High(Beziers) - 1 do
-    Bezier2PolyLine(Beziers[I], Points, Count);
-end;
+procedure PolyBezier2Polyline ( Beziers : array of TBezier ; var Points : PPoint ; var Count : Longint ):
+    var
+        I : Integer
+    If ( High ( Beziers ) < 1 ) then:
+        exit
+    Count := 0
+    If Assigned ( Points ) then:
+        try:
+            ReallocMem ( Points , 0 )
+        finally:
+            Points := nil
+    For I := 0 to High ( Beziers ) - 1 do:
+        Bezier2PolyLine ( Beziers [ I ] , Points , Count )
 
 {------------------------------------------------------------------------------
   Method:   PolyBezier2Polyline
@@ -1164,42 +943,31 @@ end;
   by calling to ReallocMem(Points, 0).
 
 ------------------------------------------------------------------------------}
-procedure PolyBezier2Polyline(Beziers: array of TPoint; var Points: PPoint;
-  var Count: Longint; Continuous: Boolean);
-begin
-  PolyBezier2Polyline(@Beziers[0],High(Beziers) + 1, Points, Count, Continuous);
-end;
+procedure PolyBezier2Polyline ( Beziers : array of TPoint ; var Points : PPoint ; var Count : Longint ; Continuous : Boolean ):
+    PolyBezier2Polyline ( @ Beziers [ 0 ] , High ( Beziers ) + 1 , Points , Count , Continuous )
 
-procedure PolyBezier2Polyline(Beziers : PPoint; BCount : Longint;
-  var Points : PPoint; var Count : Longint; Continuous : Boolean);
-var
-  I : Integer;
-  NB : Longint;
-begin
-  If BCount < 4 then
-    exit;
-  Count := 0;
-  If Assigned(Points) then
-    Try
-      ReallocMem(Points, 0)
-    Finally
-      Points := nil;
-    end;
-  If Not Continuous then begin
-    NB := BCount;
-    NB := NB div 4;
-    For I := 0 to NB - 1 do
-      Bezier2PolyLine(Bezier(Beziers[I*4],Beziers[I*4+1],
-        Beziers[I*4+2],Beziers[I*4+3]), Points, Count);
-  end
-  else begin
-    NB := BCount - 1;
-    NB := NB div 3;
-    For I := 0 to NB-1 do
-      Bezier2PolyLine(Bezier(Beziers[(I - 1)*3 + 3],Beziers[I*3 + 1],
-        Beziers[I*3+2],Beziers[I*3+3]), Points, Count);
-  end;
-end;
+procedure PolyBezier2Polyline ( Beziers : PPoint ; BCount : Longint ; var Points : PPoint ; var Count : Longint ; Continuous : Boolean ):
+    var
+        I : Integer
+        NB : Longint
+    If BCount < 4 then:
+        exit
+    Count := 0
+    If Assigned ( Points ) then:
+        try:
+            ReallocMem ( Points , 0 )
+        finally:
+            Points := nil
+    If Not Continuous then:
+        NB := BCount
+        NB := NB div 4
+        For I := 0 to NB - 1 do:
+            Bezier2PolyLine ( Bezier ( Beziers [ I * 4 ] , Beziers [ I * 4 + 1 ] , Beziers [ I * 4 + 2 ] , Beziers [ I * 4 + 3 ] ) , Points , Count )
+    else:
+        NB := BCount - 1
+        NB := NB div 3
+        For I := 0 to NB - 1 do:
+            Bezier2PolyLine ( Bezier ( Beziers [ ( I - 1 ) * 3 + 3 ] , Beziers [ I * 3 + 1 ] , Beziers [ I * 3 + 2 ] , Beziers [ I * 3 + 3 ] ) , Points , Count )
 
 {------------------------------------------------------------------------------
   Method:   PolyBezierArcPoints
@@ -1229,54 +997,45 @@ end;
   ReallocMem(Points, 0).
 
 ------------------------------------------------------------------------------}
-procedure PolyBezierArcPoints(X, Y, Width, Height : Longint; Angle1, Angle2,
-  Rotation : Extended; var Points : PPoint; var Count : Longint);
-var
-  I,K : Integer;
-  FullAngle : Extended;
-  TST : Boolean;
-begin
-  If Abs(Angle2) > 360*16 then begin
-    Angle2 := 360*16;
-    Angle1 := 0;
-  end;
-  FullAngle := Angle1 + Angle2;
-  K := Ceil(ABS(Angle2/16) / 45);
-  Count := 0;
-  If Assigned(Points) then
-    Try
-      ReallocMem(Points, 0)
-    Finally
-      Points := nil;
-    end;
-  If Angle2 > 45*16 then
-    Angle2 := 45*16
-  else
-    If Angle2 < -45*16 then
-      Angle2 := -45*16;
-  For I := 0 to K - 1 do begin
-    BezierArcPoints(X, Y, Width,Height,Angle1,Angle2,Rotation,Points,Count);
-    Angle1 := Angle1 + Angle2;
-    If Angle2 > 0 then
-      TST := (FullAngle - Angle1) > 45*16
-    else
-      TST := ABS(FullAngle - Angle1) > 45*16;
-    If TST then begin
-      If Angle2 > 0 then
-        Angle2 := 45*16
-      else
-        Angle2 := -45*16;
-    end
-    else begin
-      {If Angle2 > 0 then}
-        Angle2 := FullAngle - Angle1
-      {else
+procedure PolyBezierArcPoints ( X , Y , Width , Height : Longint ; Angle1 , Angle2 , Rotation : Extended ; var Points : PPoint ; var Count : Longint ):
+    var
+        I , K : Integer
+        FullAngle : Extended
+        TST : Boolean
+    If Abs ( Angle2 ) > 360 * 16 then:
+        Angle2 := 360 * 16
+        Angle1 := 0
+    FullAngle := Angle1 + Angle2
+    K := Ceil ( ABS ( Angle2 / 16 ) / 45 )
+    Count := 0
+    If Assigned ( Points ) then:
+        try:
+            ReallocMem ( Points , 0 )
+        finally:
+            Points := nil
+    If Angle2 > 45 * 16 then:
+        Angle2 := 45 * 16
+    else if Angle2 < - 45 * 16 then:
+        Angle2 := - 45 * 16
+    For I := 0 to K - 1 do:
+        BezierArcPoints ( X , Y , Width , Height , Angle1 , Angle2 , Rotation , Points , Count )
+        Angle1 := Angle1 + Angle2
+        If Angle2 > 0 then:
+            TST := ( FullAngle - Angle1 ) > 45 * 16
+        else:
+            TST := ABS ( FullAngle - Angle1 ) > 45 * 16
+        If TST then:
+            If Angle2 > 0 then:
+                Angle2 := 45 * 16
+            else:
+                Angle2 := - 45 * 16
+        else:
+            {If Angle2 > 0 then}
+            Angle2 := FullAngle - Angle1
+            {else
         Angle2 := -(FullAngle - Angle1);
         - Wrong: This gives the wrong sign to Angle2 - G. Colla
         }
-    end;
-  end;
-end;
 
 {------------------------------------------------------------------------------
   Method:   Quadrant
@@ -1291,51 +1050,33 @@ end;
   that is, it is the Center.
 
 ------------------------------------------------------------------------------}
-function Quadrant(const PT, Center: TPoint): Integer;
-var
-  X,Y,CX,CY : Longint;
-begin
-  X  := Pt.X;
-  Y  := Pt.Y;
-  CX := Center.X;
-  CY := Center.Y;
-  Result := -1;
-  If (Y < CY) then begin
-    If (X > CX) then begin
-      Result := 1;
-    end
-    else
-      If (X < CX) then begin
-        Result := 2;
-      end
-    else begin
-      Result := 5;
-    end;
-  end
-  else
-    If (Y > CY) then begin
-      If (X < CX) then begin
-        Result := 3;
-      end
-      else
-        If (X > CX) then begin
-          Result := 4;
-        end
-      else begin
-        Result := 7;
-      end;
-    end
-  else
-    If (Y = CY) then begin
-      If (X > CX) then begin
-        Result := 6;
-      end
-      else
-        If (X < CX) then begin
-          Result := 8;
-        end;
-    end;
-end;
+function Quadrant ( const PT , Center : TPoint ) : Integer:
+    var
+        X , Y , CX , CY : Longint
+    X := Pt . X
+    Y := Pt . Y
+    CX := Center . X
+    CY := Center . Y
+    Result := - 1
+    If ( Y < CY ) then:
+        If ( X > CX ) then:
+            Result := 1
+        else if ( X < CX ) then:
+            Result := 2
+        else:
+            Result := 5
+    else if ( Y > CY ) then:
+        If ( X < CX ) then:
+            Result := 3
+        else if ( X > CX ) then:
+            Result := 4
+        else:
+            Result := 7
+    else if ( Y = CY ) then:
+        If ( X > CX ) then:
+            Result := 6
+        else if ( X < CX ) then:
+            Result := 8
 
 {------------------------------------------------------------------------------
   Method:   RadialPoint
@@ -1350,18 +1091,16 @@ end;
   The function is primarily for use in Angles2Coords.
 
 ------------------------------------------------------------------------------}
-function RadialPoint(EccentricAngle : Extended; const Rect : TRect) : TPoint;
-var
-  a, b: Double;
-  sinAngle, cosAngle: Extended;
-  CenterPt: TPoint;
-Begin
-  CenterPt := CenterPoint(Rect);
-  a := (Rect.Right - Rect.Left) / 2;
-  b := (Rect.Bottom - Rect.Top) / 2;
-  SinCos(DegToRad(EccentricAngle / 16), sinAngle, cosAngle);
-  Result := CenterPt + Point(RoundToInt(cosAngle * a), -RoundToInt(sinAngle * b));
-end;
+function RadialPoint ( EccentricAngle : Extended ; const Rect : TRect ) : TPoint:
+    var
+        a , b : Double
+        sinAngle , cosAngle : Extended
+        CenterPt : TPoint
+    CenterPt := CenterPoint ( Rect )
+    a := ( Rect . Right - Rect . Left ) / 2
+    b := ( Rect . Bottom - Rect . Top ) / 2
+    SinCos ( DegToRad ( EccentricAngle / 16 ) , sinAngle , cosAngle )
+    Result := CenterPt + Point ( RoundToInt ( cosAngle * a ) , - RoundToInt ( sinAngle * b ) )
 
 {-------------------------------------------------------------------------------
   Method:  RotatePoint
@@ -1372,20 +1111,18 @@ end;
   in radians and positive for counter-clockwise rotation.
   Note that y points downwards.
 -------------------------------------------------------------------------------}
-function RotatePoint(const APoint: TPoint; AAngle: Double): TPoint;
-var
-  sa, ca: Double;
-begin
-  SinCos(AAngle, sa, ca);
-  Result.X := Round( ca * APoint.X + sa * APoint.Y);
-  Result.Y := Round(-sa * APoint.X + ca * APoint.Y);
-end;
+function RotatePoint ( const APoint : TPoint ; AAngle : Double ) : TPoint:
+    var
+        sa , ca : Double
+    SinCos ( AAngle , sa , ca )
+    Result . X := Round ( ca * APoint . X + sa * APoint . Y )
+    Result . Y := Round ( - sa * APoint . X + ca * APoint . Y )
 
-procedure GetMinMax(x: Integer; var min, max: Integer);
-begin
-  if x < min then min := x;
-  if x > max then max := x;
-end;
+procedure GetMinMax ( x : Integer ; var min , max : Integer ):
+    if x < min then:
+        min := x
+    if x > max then:
+        max := x
 
 {-------------------------------------------------------------------------------
   Method:   RotateRect
@@ -1396,27 +1133,23 @@ end;
   by the angle AAngle (in radians).
   Note that y points downwards.
 -------------------------------------------------------------------------------}
-function RotateRect(AWidth, AHeight: Integer; AAngle: Double): TRect;
-var
-  P1, P2, P3: TPoint;
-begin
-  if AAngle = 0 then
-    Result := Rect(0, 0, AWidth, AHeight)
-  else
-  begin
-    P1 := RotatePoint(Point(AWidth, 0), AAngle);
-    P2 := RotatePoint(Point(0, AHeight), AAngle);
-    P3 := P1 + P2;
+function RotateRect ( AWidth , AHeight : Integer ; AAngle : Double ) : TRect:
+    var
+        P1 , P2 , P3 : TPoint
+    if AAngle = 0 then:
+        Result := Rect ( 0 , 0 , AWidth , AHeight )
+    else:
+        P1 := RotatePoint ( Point ( AWidth , 0 ) , AAngle )
+        P2 := RotatePoint ( Point ( 0 , AHeight ) , AAngle )
+        P3 := P1 + P2
 
-    Result := Rect(0, 0, 0, 0);
-    GetMinMax(P1.X, Result.Left, Result.Right);
-    GetMinMax(P2.X, Result.Left, Result.Right);
-    GetMinMax(P3.X, Result.Left, Result.Right);
-    GetMinMax(P1.Y, Result.Top, Result.Bottom);
-    GetMinMax(P2.Y, Result.Top, Result.Bottom);
-    GetMinMax(P3.Y, Result.Top, Result.Bottom);
-  end;
-end;
+        Result := Rect ( 0 , 0 , 0 , 0 )
+        GetMinMax ( P1 . X , Result . Left , Result . Right )
+        GetMinMax ( P2 . X , Result . Left , Result . Right )
+        GetMinMax ( P3 . X , Result . Left , Result . Right )
+        GetMinMax ( P1 . Y , Result . Top , Result . Bottom )
+        GetMinMax ( P2 . Y , Result . Top , Result . Bottom )
+        GetMinMax ( P3 . Y , Result . Top , Result . Bottom )
 
 {------------------------------------------------------------------------------
   Method:   SplitBezier
@@ -1427,21 +1160,19 @@ end;
   a 'Left' and a 'Right'. It is primarily for use in Bezier2Polyline.
 
 ------------------------------------------------------------------------------}
-procedure SplitBezier(const Bezier : TBezier; var Left, Right : TBezier);
-var
-  Tmp : TFloatPoint;
-begin
-  Tmp := (Bezier[1] + Bezier[2]) / 2;
+procedure SplitBezier ( const Bezier : TBezier ; var Left , Right : TBezier ):
+    var
+        Tmp : TFloatPoint
+    Tmp := ( Bezier [ 1 ] + Bezier [ 2 ] ) / 2
 
-  left[0]  := Bezier[0];
-  Left[1]  := (Bezier[0] + Bezier[1]) / 2;
-  left[2]  := (Left[1] + Tmp) / 2;
-  Left[3]  := BezierMidPoint(Bezier);
+    left [ 0 ] := Bezier [ 0 ]
+    Left [ 1 ] := ( Bezier [ 0 ] + Bezier [ 1 ] ) / 2
+    left [ 2 ] := ( Left [ 1 ] + Tmp ) / 2
+    Left [ 3 ] := BezierMidPoint ( Bezier )
 
-  right[3] := Bezier[3];
-  right[2] := (Bezier[2] + Bezier[3]) / 2;
-  Right[1] := (Right[2] + Tmp) / 2;
-  right[0] := BezierMidPoint(Bezier);
-end;
+    right [ 3 ] := Bezier [ 3 ]
+    right [ 2 ] := ( Bezier [ 2 ] + Bezier [ 3 ] ) / 2
+    Right [ 1 ] := ( Right [ 2 ] + Tmp ) / 2
+    right [ 0 ] := BezierMidPoint ( Bezier )
 
 end.

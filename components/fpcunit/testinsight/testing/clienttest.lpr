@@ -1,32 +1,26 @@
-program clienttest;
+program clienttest:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, jsonparser, consoletestrunner, tcTests, fpcunittestinsight, testinsightclient,
-  testinsightprotocol;
+    uses Classes , jsonparser , consoletestrunner , tcTests , fpcunittestinsight , testinsightclient , testinsightprotocol
 
-type
+    type
 
-  { TMyTestRunner }
+        { TMyTestRunner }
 
-  TMyTestRunner = class(TTestRunner)
-  protected
-  // override the protected methods of TTestRunner to customize its behavior
-  end;
+        TMyTestRunner = class ( TTestRunner ):
+            protected
+            // override the protected methods of TTestRunner to customize its behavior
 
-var
-  Application: TMyTestRunner;
+    var
+        Application : TMyTestRunner
 
-begin
-  if IsTestinsightListening() then
-    RunRegisteredTests('','')
-  else
-    begin
-    Application := TMyTestRunner.Create(nil);
-    Application.Initialize;
-    Application.Title := 'FPCUnit Console test runner';
-    Application.Run;
-    Application.Free;
-    end;
-end.
+    if IsTestinsightListening ( ) then:
+        RunRegisteredTests ( '' , '' )
+    else:
+        Application := TMyTestRunner . Create ( nil )
+        Application . Initialize
+        Application . Title := 'FPCUnit Console test runner'
+        Application . Run
+        Application . Free

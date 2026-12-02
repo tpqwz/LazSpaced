@@ -1,4 +1,4 @@
-unit ReturnsAfterFinalEnd;
+unit ReturnsAfterFinalEnd
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -33,75 +33,55 @@ interface
   process to standardise the number of returns
   after the final "end." of the unit }
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TReturnsAfterFinalEnd = class(TSwitchableVisitor)
-  private
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-
-  end;
-
+    TReturnsAfterFinalEnd = class ( TSwitchableVisitor ):
+        private
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
 
 implementation
 
-uses
-  JcfSettings,
-  SourceToken, FormatFlags, Tokens, ParseTreeNodeType, TokenUtils;
+uses JcfSettings , SourceToken , FormatFlags , Tokens , ParseTreeNodeType , TokenUtils
 
 { TReturnsAfterFinalEnd }
 
-constructor TReturnsAfterFinalEnd.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eAddReturn, eRemoveReturn];
-end;
+constructor TReturnsAfterFinalEnd . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eAddReturn , eRemoveReturn ]
 
-function TReturnsAfterFinalEnd.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken:     TSourceToken;
-  lcCurrent, lcPrev: TSourceToken;
-  liReturnsWanted, liReturnsFound: integer;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TReturnsAfterFinalEnd . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        lcCurrent , lcPrev : TSourceToken
+        liReturnsWanted , liReturnsFound : integer
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  if (lcSourceToken.TokenType = ttDot) and
-    (lcSourceToken.HasParentNode(TopOfFileSection, 1)) then
-  begin
-    // count the returns
-    lcCurrent      := lcSourceToken;
-    liReturnsWanted := FormattingSettings.Returns.NumReturnsAfterFinalEnd;
-    liReturnsFound := 0;
+    if ( lcSourceToken . TokenType = ttDot ) and ( lcSourceToken . HasParentNode ( TopOfFileSection , 1 ) ) then:
+        // count the returns
+        lcCurrent := lcSourceToken
+        liReturnsWanted := FormattingSettings . Returns . NumReturnsAfterFinalEnd
+        liReturnsFound := 0
 
-    while lcCurrent <> nil do
-    begin
-      if lcCurrent.TokenType = ttReturn then
-      begin
-        Inc(liReturnsFound);
+        while lcCurrent <> nil do:
+            if lcCurrent . TokenType = ttReturn then:
+                Inc ( liReturnsFound )
 
-        lcPrev := lcCurrent.PriorToken;
+                lcPrev := lcCurrent . PriorToken
 
-        if (liReturnsFound > liReturnsWanted) and ( not lcPrev.IsSolid) then
-        begin
-          { this returns is surplus - remove it }
-          BlankToken(lcCurrent);
-        end;
-      end;
+                if ( liReturnsFound > liReturnsWanted ) and ( not lcPrev . IsSolid ) then:
+                    { this returns is surplus - remove it }
+                    BlankToken ( lcCurrent )
 
-      lcCurrent := lcCurrent.NextToken;
-    end;
+            lcCurrent := lcCurrent . NextToken
 
-    { need to insert some returns? }
-    while liReturnsFound < liReturnsWanted do
-    begin
-      InsertReturnAfter(lcSourceToken);
-      Inc(liReturnsFound);
-    end;
-  end;
-end;
+        { need to insert some returns? }
+        while liReturnsFound < liReturnsWanted do:
+            InsertReturnAfter ( lcSourceToken )
+            Inc ( liReturnsFound )
 
 end.

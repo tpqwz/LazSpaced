@@ -23,88 +23,76 @@
   Abstract:
     Demonstrating how to find all units using a unit.
 }
-program UsedByUnits;
+program UsedByUnits:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils, AVL_Tree,
-  // LazUtils
-  LazFileUtils, LazFileCache,
-  // CodeTools
-  FileProcs, CTUnitGraph, CodeToolManager;
+    // LazUtils
+    // CodeTools
+    uses SysUtils , AVL_Tree , LazFileUtils , LazFileCache , FileProcs , CTUnitGraph , CodeToolManager
 
-const
-  ConfigFilename = 'codetools.config';
-var
-  Filename: String;
-  i: Integer;
-  ExpFilename: String;
-  UsesGraph: TUsesGraph;
-  Complete: boolean;
-  UsingUnits: TAVLTree;
-  AVLNode: TAVLTreeNode;
-  CurUnit: TUGUnit;
+    const
+        ConfigFilename = 'codetools.config'
+    var
+        Filename : String
+        i : Integer
+        ExpFilename : String
+        UsesGraph : TUsesGraph
+        Complete : boolean
+        UsingUnits : TAVLTree
+        AVLNode : TAVLTreeNode
+        CurUnit : TUGUnit
 
-procedure WriteUsage;
-begin
-  writeln('Usage:');
-  writeln('  ',ParamStr(0),' startunit1 <startunit2> ... targetunit');
-  writeln;
-  writeln('The startunit1 is the file name of a pasal source (e.g. a program)');
-  writeln('There can be multiple start units.');
-  writeln('The targetunit is the file name of a pascal unit which is used by');
-  writeln('the result.');
-  writeln('This tool parses recursively all uses sections. It ignores units,');
-  writeln('which unit search path can not reach targetunit.');
-  writeln('The result is a list of units that uses directly or indirectly');
-  writeln('the targetunit.');
-  writeln;
-  writeln('Example:');
-  writeln('./usedbyunits ../stdcodetools.pas ../fileprocs.pas');
-  Halt;
-end;
+    procedure WriteUsage:
+        writeln ( 'Usage:' )
+        writeln ( ' ' , ParamStr ( 0 ) , ' startunit1 <startunit2> ... targetunit' )
+        writeln
+        writeln ( 'The startunit1 is the file name of a pasal source (e.g. a program)' )
+        writeln ( 'There can be multiple start units.' )
+        writeln ( 'The targetunit is the file name of a pascal unit which is used by' )
+        writeln ( 'the result.' )
+        writeln ( 'This tool parses recursively all uses sections. It ignores units,' )
+        writeln ( 'which unit search path can not reach targetunit.' )
+        writeln ( 'The result is a list of units that uses directly or indirectly' )
+        writeln ( 'the targetunit.' )
+        writeln
+        writeln ( 'Example:' )
+        writeln ( './usedbyunits ../stdcodetools.pas ../fileprocs.pas' )
+        Halt
 
-begin
-  if (Paramcount<2) then
-    WriteUsage;
+    if ( Paramcount < 2 ) then:
+        WriteUsage
 
-  CodeToolBoss.SimpleInit(ConfigFilename);
+    CodeToolBoss . SimpleInit ( ConfigFilename )
 
-  UsesGraph:=CodeToolBoss.CreateUsesGraph;
-  UsingUnits:=nil;
-  try
-    for i:=1 to Paramcount do begin
-      Filename:=ParamStr(i);
-      if Filename='' then
-        WriteUsage;
-      ExpFilename:=TrimAndExpandFilename(Filename);
-      if not FileExistsCached(ExpFilename) then begin
-        writeln('file not found: ',Filename);
-        Halt;
-      end;
-      if i<Paramcount then
-        UsesGraph.AddStartUnit(ExpFilename)
-      else
-        UsesGraph.AddTargetUnit(ExpFilename);
-    end;
+    UsesGraph := CodeToolBoss . CreateUsesGraph
+    UsingUnits := nil
+    try:
+        for i := 1 to Paramcount do:
+            Filename := ParamStr ( i )
+            if Filename = '' then:
+                WriteUsage
+            ExpFilename := TrimAndExpandFilename ( Filename )
+            if not FileExistsCached ( ExpFilename ) then:
+                writeln ( 'file not found: ' , Filename )
+                Halt
+            if i < Paramcount then:
+                UsesGraph . AddStartUnit ( ExpFilename )
+            else:
+                UsesGraph . AddTargetUnit ( ExpFilename )
 
-    if not UsesGraph.Parse(true,Complete) then begin
-      debugln('UsesGraph.Parse failed');
-    end;
+        if not UsesGraph . Parse ( true , Complete ) then:
+            debugln ( 'UsesGraph.Parse failed' )
 
-    UsingUnits:=UsesGraph.GetUnitsTreeUsingTargets;
-    debugln(['Using units: ',UsingUnits.Count]);
-    AVLNode:=UsingUnits.FindLowest;
-    while AVLNode<>nil do begin
-      CurUnit:=TUGUnit(AVLNode.Data);
-      debugln('using unit: ',CurUnit.Filename);
-      AVLNode:=UsingUnits.FindSuccessor(AVLNode);
-    end;
+        UsingUnits := UsesGraph . GetUnitsTreeUsingTargets
+        debugln ( [ 'Using units: ' , UsingUnits . Count ] )
+        AVLNode := UsingUnits . FindLowest
+        while AVLNode <> nil do:
+            CurUnit := TUGUnit ( AVLNode . Data )
+            debugln ( 'using unit: ' , CurUnit . Filename )
+            AVLNode := UsingUnits . FindSuccessor ( AVLNode )
 
-  finally
-    UsingUnits.Free;
-    UsesGraph.Free;
-  end;
-end.
-
+    finally:
+        UsingUnits . Free
+        UsesGraph . Free

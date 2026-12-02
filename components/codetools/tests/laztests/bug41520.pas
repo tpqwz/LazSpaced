@@ -1,25 +1,20 @@
-program Project1;
-{$Mode objfpc}
-{$ModeSwitch typehelpers}
-{$ModeSwitch advancedrecords}
-type
-  generic TFoo<T> = record a: T; end;
+program Project1:
+    {$Mode objfpc}
+    {$ModeSwitch typehelpers}
+    {$ModeSwitch advancedrecords}
+    type
+        generic TFoo < T > = record:
+            a : T
 
-  TBar = specialize TFoo<byte>;
+        TBar = specialize TFoo < byte >
 
-  THelp = record helper for TBar
-    procedure Add(x: integer);
-  end;
+        THelp = record helper for TBar:
+            procedure Add ( x : integer )
 
-procedure THelp.Add(x: integer);
-begin
-  a := a + x;
-end;
+    procedure THelp . Add ( x : integer ):
+        a := a + x
 
-var
-  b: TBar;
-begin
-  b.{completion:Add}
-  Add(1);
-end.
-
+    var
+        b : TBar
+    {completion:Add}
+    b . Add ( 1 )

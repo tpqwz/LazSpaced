@@ -24,62 +24,53 @@
     Defines build profiles for "Build Lazarus" function, and has a simple GUI
     for managing them.
 }
-unit BuildProfileManager;
+unit BuildProfileManager
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Contnrs, System.UITypes,
-  // LazUtils
-  LazLoggerBase, LazFileUtils,
-  // LCL
-  Forms, Dialogs, ExtCtrls, StdCtrls, ComCtrls, ButtonPanel,
-  InterfaceBase, LCLPlatformDef,
-  // Codetools
-  DefineTemplates,
-  // IdeIntf
-  IdeIntfStrConsts, IDEImagesIntf, IDEDialogs,
-  // IdeConfig
-  EnvironmentOpts, TransferMacros, RecentListProcs, MiscOptions,
-  // IDE
-  LazarusIDEStrConsts;
+// LazUtils
+// LCL
+// Codetools
+// IdeIntf
+// IdeConfig
+// IDE
+uses Classes , SysUtils , Contnrs , System . UITypes , LazLoggerBase , LazFileUtils , Forms , Dialogs , ExtCtrls , StdCtrls , ComCtrls , ButtonPanel , InterfaceBase , LCLPlatformDef , DefineTemplates , IdeIntfStrConsts , IDEImagesIntf , IDEDialogs , EnvironmentOpts , TransferMacros , RecentListProcs , MiscOptions , LazarusIDEStrConsts
 
 type
-  { TBuildProfileManagerForm }
+    { TBuildProfileManagerForm }
 
-  TBuildProfileManagerForm = class(TForm)
-    AddButton: TToolButton;
-    ButtonPanel:TButtonPanel;
-    EditButton: TToolButton;
-    MoveDownButton: TToolButton;
-    MoveUpButton: TToolButton;
-    ProfilesListBox: TListBox;
-    ProfilesPanel: TPanel;
-    ProfilesToolBar: TToolBar;
-    RemoveButton: TToolButton;
-    tbSeparator: TToolButton;
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
-    procedure ProfilesListboxClick(Sender: TObject);
-    procedure AddButtonClick(Sender: TObject);
-    procedure RemoveButtonClick(Sender: TObject);
-    procedure EditButtonClick(Sender: TObject);
-    procedure MoveUpButtonClick(Sender: TObject);
-    procedure MoveDownButtonClick(Sender: TObject);
-  private
-    fProfsToManage: TBuildLazarusProfiles;
-    procedure EnableButtons;
-  public
-    procedure Prepare(AProfiles: TBuildLazarusProfiles);
-    // Assigned by caller when opening/closing this form.
-    property  ProfsToManage: TBuildLazarusProfiles read fProfsToManage;
-  end; 
+    TBuildProfileManagerForm = class ( TForm ):
+        AddButton : TToolButton
+        ButtonPanel : TButtonPanel
+        EditButton : TToolButton
+        MoveDownButton : TToolButton
+        MoveUpButton : TToolButton
+        ProfilesListBox : TListBox
+        ProfilesPanel : TPanel
+        ProfilesToolBar : TToolBar
+        RemoveButton : TToolButton
+        tbSeparator : TToolButton
+        procedure FormCreate ( Sender : TObject )
+        procedure FormDestroy ( Sender : TObject )
+        procedure ProfilesListboxClick ( Sender : TObject )
+        procedure AddButtonClick ( Sender : TObject )
+        procedure RemoveButtonClick ( Sender : TObject )
+        procedure EditButtonClick ( Sender : TObject )
+        procedure MoveUpButtonClick ( Sender : TObject )
+        procedure MoveDownButtonClick ( Sender : TObject )
+        private
+        fProfsToManage : TBuildLazarusProfiles
+        procedure EnableButtons
+        public
+        procedure Prepare ( AProfiles : TBuildLazarusProfiles )
+        // Assigned by caller when opening/closing this form.
+        property ProfsToManage : TBuildLazarusProfiles read fProfsToManage
 
 var
-  BuildProfileManagerForm: TBuildProfileManagerForm;
-
+    BuildProfileManagerForm : TBuildProfileManagerForm
 
 implementation
 
@@ -87,159 +78,142 @@ implementation
 
 { TBuildProfileManagerForm }
 
-procedure TBuildProfileManagerForm.FormCreate(Sender: TObject);
-begin
-  Caption := lisLazBuildManageProfiles;
+procedure TBuildProfileManagerForm . FormCreate ( Sender : TObject ):
+    Caption := lisLazBuildManageProfiles
 
-  ProfilesToolBar.Images := IDEImages.Images_16;
-  AddButton.ImageIndex     :=IDEImages.LoadImage('laz_add');
-  RemoveButton.ImageIndex  :=IDEImages.LoadImage('laz_delete');
-  EditButton.ImageIndex    :=IDEImages.LoadImage('laz_edit');
-  MoveUpButton.ImageIndex  :=IDEImages.LoadImage('arrow_up');
-  MoveDownButton.ImageIndex:=IDEImages.LoadImage('arrow_down');
+    ProfilesToolBar . Images := IDEImages . Images_16
+    AddButton . ImageIndex := IDEImages . LoadImage ( 'laz_add' )
+    RemoveButton . ImageIndex := IDEImages . LoadImage ( 'laz_delete' )
+    EditButton . ImageIndex := IDEImages . LoadImage ( 'laz_edit' )
+    MoveUpButton . ImageIndex := IDEImages . LoadImage ( 'arrow_up' )
+    MoveDownButton . ImageIndex := IDEImages . LoadImage ( 'arrow_down' )
 
-  AddButton.Caption:=lisAdd;
-  RemoveButton.Caption:=lisRemove;
-  EditButton.Caption:=lisRename;
-  MoveUpButton.Caption:=lisUp;
-  MoveDownButton.Caption:=lisDown;
+    AddButton . Caption := lisAdd
+    RemoveButton . Caption := lisRemove
+    EditButton . Caption := lisRename
+    MoveUpButton . Caption := lisUp
+    MoveDownButton . Caption := lisDown
 
-  ButtonPanel.OKButton.Caption:=lisBtnOk;
-  ButtonPanel.HelpButton.Caption:=lisMenuHelp;
-  ButtonPanel.CancelButton.Caption:=lisCancel;
+    ButtonPanel . OKButton . Caption := lisBtnOk
+    ButtonPanel . HelpButton . Caption := lisMenuHelp
+    ButtonPanel . CancelButton . Caption := lisCancel
 
-  fProfsToManage:=TBuildLazarusProfiles.Create;
-end;
+    fProfsToManage := TBuildLazarusProfiles . Create
 
-procedure TBuildProfileManagerForm.FormDestroy(Sender: TObject);
-begin
-  fProfsToManage.Free;
-end;
+procedure TBuildProfileManagerForm . FormDestroy ( Sender : TObject ):
+    fProfsToManage . Free
 
-procedure TBuildProfileManagerForm.Prepare(AProfiles: TBuildLazarusProfiles);
-var
-  i: Integer;
-begin
-  fProfsToManage.Assign(AProfiles);
-  for i:=0 to fProfsToManage.Count-1 do
-    ProfilesListBox.Items.Add(fProfsToManage[i].TranslatedName);
-  ProfilesListBox.ItemIndex:=fProfsToManage.CurrentIndex;
-end;
+procedure TBuildProfileManagerForm . Prepare ( AProfiles : TBuildLazarusProfiles ):
+    var
+        i : Integer
+    fProfsToManage . Assign ( AProfiles )
+    for i := 0 to fProfsToManage . Count - 1 do:
+        ProfilesListBox . Items . Add ( fProfsToManage [ i ] . TranslatedName )
+    ProfilesListBox . ItemIndex := fProfsToManage . CurrentIndex
 
-procedure TBuildProfileManagerForm.ProfilesListboxClick(Sender: TObject);
-begin
-  if fProfsToManage.Count>0 then begin
-    fProfsToManage.CurrentIndex:=(Sender as TListbox).ItemIndex;
-    EnableButtons;
-  end;
-end;
+procedure TBuildProfileManagerForm . ProfilesListboxClick ( Sender : TObject ):
+    if fProfsToManage . Count > 0 then:
+        fProfsToManage . CurrentIndex := ( Sender as TListbox ) . ItemIndex
+        EnableButtons
 
-procedure TBuildProfileManagerForm.AddButtonClick(Sender: TObject);
-var
-  NewProfile: TBuildLazarusProfile;
-  Str: string;
-begin
-  Str:= '';
-  if not InputQuery(lisLazBuildNewProf, lisLazBuildNewProfInfo, Str) then Exit;
-  if Str='' then Exit;
+procedure TBuildProfileManagerForm . AddButtonClick ( Sender : TObject ):
+    var
+        NewProfile : TBuildLazarusProfile
+        Str : string
+    Str := ''
+    if not InputQuery ( lisLazBuildNewProf , lisLazBuildNewProfInfo , Str ) then:
+        Exit
+    if Str = '' then:
+        Exit
 
-  // Update ProfsToManage collection.
-  NewProfile:=TBuildLazarusProfile.Create(fProfsToManage,Str);
-  NewProfile.Assign(fProfsToManage.Current, False);
-  fProfsToManage.Add(NewProfile);
-  fProfsToManage.CurrentIndex:=fProfsToManage.Count-1; // Select the new profile.
-  // Update ListBox
-  ProfilesListbox.Items.Add(Str);
-  ProfilesListbox.ItemIndex:=ProfilesListbox.Count-1;
-  EnableButtons;
-end;
-
-procedure TBuildProfileManagerForm.RemoveButtonClick(Sender: TObject);
-var
-  i, SelI, NewI: integer;
-begin
-  i := ProfilesListbox.ItemIndex;
-  if i<0 then exit;
-  // Remove the item from selected list.
-  if IDEMessageDialog(lisLazBuildConfirmDeletion,
-    lisLazBuildAreYouSureYouWantToDeleteThisBuildProfile, mtConfirmation,
-    [mbYes, mbNo])=mrYes then
-  begin
-    SelI:=fProfsToManage.Selected.IndexOf(fProfsToManage[i].TranslatedName);
-    if SelI>-1 then
-      fProfsToManage.Selected.Delete(SelI);
-    // New last item index.
-    NewI:=i;
-    if i=ProfilesListbox.Items.Count-1 then
-      Dec(NewI);
     // Update ProfsToManage collection.
-    fProfsToManage.Delete(i);
-    fProfsToManage.CurrentIndex:=NewI;
+    NewProfile := TBuildLazarusProfile . Create ( fProfsToManage , Str )
+    NewProfile . Assign ( fProfsToManage . Current , False )
+    fProfsToManage . Add ( NewProfile )
+    fProfsToManage . CurrentIndex := fProfsToManage . Count - 1
+    // Select the new profile.
     // Update ListBox
-    ProfilesListBox.Items.Delete(i);
-    ProfilesListBox.ItemIndex:=NewI;
-    EnableButtons;
-  end;
-end;
+    ProfilesListbox . Items . Add ( Str )
+    ProfilesListbox . ItemIndex := ProfilesListbox . Count - 1
+    EnableButtons
 
-procedure TBuildProfileManagerForm.EditButtonClick(Sender: TObject);
-var
-  i, SelI: integer;
-  Str: string;
-begin
-  i:=ProfilesListbox.ItemIndex;
-  if i<0 then exit;
+procedure TBuildProfileManagerForm . RemoveButtonClick ( Sender : TObject ):
+    var
+        i , SelI , NewI : integer
+    i := ProfilesListbox . ItemIndex
+    if i < 0 then:
+        exit
+    // Remove the item from selected list.
+    if IDEMessageDialog ( lisLazBuildConfirmDeletion , lisLazBuildAreYouSureYouWantToDeleteThisBuildProfile , mtConfirmation , [ mbYes , mbNo ] ) = mrYes then:
+        SelI := fProfsToManage . Selected . IndexOf ( fProfsToManage [ i ] . TranslatedName )
+        if SelI > - 1 then:
+            fProfsToManage . Selected . Delete ( SelI )
+        // New last item index.
+        NewI := i
+        if i = ProfilesListbox . Items . Count - 1 then:
+            Dec ( NewI )
+        // Update ProfsToManage collection.
+        fProfsToManage . Delete ( i )
+        fProfsToManage . CurrentIndex := NewI
+        // Update ListBox
+        ProfilesListBox . Items . Delete ( i )
+        ProfilesListBox . ItemIndex := NewI
+        EnableButtons
 
-  Str:= ProfilesListbox.Items[i];
-  if not InputQuery(lisLazBuildRenameProf, lisLazBuildRenameProfInfo, Str) then Exit;
-  if (Str='') or (Str=ProfilesListbox.Items[i]) then Exit;
+procedure TBuildProfileManagerForm . EditButtonClick ( Sender : TObject ):
+    var
+        i , SelI : integer
+        Str : string
+    i := ProfilesListbox . ItemIndex
+    if i < 0 then:
+        exit
 
-  // Update ProfsToManage collection.
-  fProfsToManage[i].Name:=Str;
-  // Update selected list.
-  SelI:=fProfsToManage.Selected.IndexOf(ProfilesListbox.Items[i]);
-  if SelI>-1 then
-    fProfsToManage.Selected[SelI]:=Str;
-  // Update ListBox
-  ProfilesListbox.Items[i]:=Str;
-  EnableButtons;
-end;
+    Str := ProfilesListbox . Items [ i ]
+    if not InputQuery ( lisLazBuildRenameProf , lisLazBuildRenameProfInfo , Str ) then:
+        Exit
+    if ( Str = '' ) or ( Str = ProfilesListbox . Items [ i ] ) then:
+        Exit
 
-procedure TBuildProfileManagerForm.MoveUpButtonClick(Sender: TObject);
-var
-  i: integer;
-begin
-  i:=ProfilesListbox.ItemIndex;
-  if i<1 then exit;
-  fProfsToManage.Move(i,i-1);
-  ProfilesListbox.Items.Move(i,i-1);
-  ProfilesListbox.ItemIndex:=i-1;
-  EnableButtons;
-end;
+    // Update ProfsToManage collection.
+    fProfsToManage [ i ] . Name := Str
+    // Update selected list.
+    SelI := fProfsToManage . Selected . IndexOf ( ProfilesListbox . Items [ i ] )
+    if SelI > - 1 then:
+        fProfsToManage . Selected [ SelI ] := Str
+    // Update ListBox
+    ProfilesListbox . Items [ i ] := Str
+    EnableButtons
 
-procedure TBuildProfileManagerForm.MoveDownButtonClick(Sender: TObject);
-var
-  i: integer;
-begin
-  i:=ProfilesListbox.ItemIndex;
-  if (i<0) or (i>=ProfilesListbox.Items.Count-1) then exit;
-  fProfsToManage.Move(i,i+1);
-  ProfilesListbox.Items.Move(i,i+1);
-  ProfilesListbox.ItemIndex:=i+1;
-  EnableButtons;
-end;
+procedure TBuildProfileManagerForm . MoveUpButtonClick ( Sender : TObject ):
+    var
+        i : integer
+    i := ProfilesListbox . ItemIndex
+    if i < 1 then:
+        exit
+    fProfsToManage . Move ( i , i - 1 )
+    ProfilesListbox . Items . Move ( i , i - 1 )
+    ProfilesListbox . ItemIndex := i - 1
+    EnableButtons
 
-procedure TBuildProfileManagerForm.EnableButtons;
-var
-  i: integer;
-begin
-  i:=ProfilesListbox.ItemIndex;
-  AddButton.Enabled:=True;
-  RemoveButton.Enabled:=(i>=0) and (ProfilesListbox.Items.Count>1);
-  EditButton.Enabled:=(i>=0);
-  MoveUpButton.Enabled:=(i>0);
-  MoveDownButton.Enabled:=(i>=0) and (i<ProfilesListbox.Items.Count-1);
-end;
+procedure TBuildProfileManagerForm . MoveDownButtonClick ( Sender : TObject ):
+    var
+        i : integer
+    i := ProfilesListbox . ItemIndex
+    if ( i < 0 ) or ( i >= ProfilesListbox . Items . Count - 1 ) then:
+        exit
+    fProfsToManage . Move ( i , i + 1 )
+    ProfilesListbox . Items . Move ( i , i + 1 )
+    ProfilesListbox . ItemIndex := i + 1
+    EnableButtons
+
+procedure TBuildProfileManagerForm . EnableButtons:
+    var
+        i : integer
+    i := ProfilesListbox . ItemIndex
+    AddButton . Enabled := True
+    RemoveButton . Enabled := ( i >= 0 ) and ( ProfilesListbox . Items . Count > 1 )
+    EditButton . Enabled := ( i >= 0 )
+    MoveUpButton . Enabled := ( i > 0 )
+    MoveDownButton . Enabled := ( i >= 0 ) and ( i < ProfilesListbox . Items . Count - 1 )
 
 end.
-

@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit LazCustForms;
+unit LazCustForms
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  custforms, LazarusPackageIntf;
+uses custforms , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('custforms', @custforms.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'custforms' , @ custforms . Register )
 
 initialization
-  RegisterPackage('LazCustForms', @Register);
+RegisterPackage ( 'LazCustForms' , @ Register )
 end.

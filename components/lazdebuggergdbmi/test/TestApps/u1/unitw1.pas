@@ -1,26 +1,24 @@
-unit unitw1;
+unit unitw1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses classes;
+uses classes
 
 type
-  TClassUW1Base = class
-  public
-    a: integer;
-  end;
+    TClassUW1Base = class:
+        public
+        a : integer
 
-  TClassUW1BaseObject = class(TObject)
-  public
-    a: integer;
-  end;
+    TClassUW1BaseObject = class ( TObject ):
+        public
+        a : integer
 
-  TClassUW1BaseComponent = class(TComponent)
-  public
-    a: integer;
-  end;
+    TClassUW1BaseComponent = class ( TComponent ):
+        public
+        a : integer
 
 implementation
 

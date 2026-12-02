@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit InstantFPCLaz;
@@ -14,9 +14,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('InstantFPCRegisterLaz', @InstantFPCRegisterLaz.Register);
+ RegisterUnit('InstantFPCRegisterLaz', @InstantFPCRegisterLaz.Register);
 end;
 
 initialization
-  RegisterPackage('InstantFPCLaz', @Register);
+ RegisterPackage('InstantFPCLaz', @Register);
 end.

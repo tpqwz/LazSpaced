@@ -42,596 +42,547 @@ Known Issues:
 The SynHighlighterBat unit provides SynEdit with a MS-DOS Batch file (.bat) highlighter.
 The highlighter supports the formatting of keywords and parameters (batch file arguments).
 }
-unit SynHighlighterBat;
+unit SynHighlighterBat
 
 {$I SynEdit.inc}
 
 interface
 
-uses
-  Classes,
-  Graphics,
-  SynEditTypes, SynEditHighlighter, SynEditStrConst, LazEditTextAttributes, LazEditHighlighter;
+uses Classes , Graphics , SynEditTypes , SynEditHighlighter , SynEditStrConst , LazEditTextAttributes , LazEditHighlighter
 
 type
-  TtkTokenKind = (tkComment, tkIdentifier, tkKey, tkNull, tkNumber, tkSpace,
-    tkUnknown, tkVariable);
+    TtkTokenKind = ( tkComment , tkIdentifier , tkKey , tkNull , tkNumber , tkSpace , tkUnknown , tkVariable )
 
-  TProcTableProc = procedure of object;
+    TProcTableProc = procedure of object
 
-  PIdentFuncTableFunc = ^TIdentFuncTableFunc;
-  TIdentFuncTableFunc = function: TtkTokenKind of object;
+    PIdentFuncTableFunc = ^ TIdentFuncTableFunc
+    TIdentFuncTableFunc = function : TtkTokenKind of object
 
 type
 
-  { TSynBatSyn }
+    { TSynBatSyn }
 
-  TSynBatSyn = class(TSynCustomHighlighter)
-  private type
-    TSynPasAttribute = (
-    attribComment,
-    attribIdentifier,
-    attribKey,
-    attribNumber,
-    attribSpace,
-    attribVariable
-    );
-  private
-    fEcho: Boolean;
-    fIgnoreComment: Boolean;
-    fProcTable: array[#0..#255] of TProcTableProc;
-    Run: LongInt;
-    fStringLen: Integer;
-    fToIdent: PChar;
-    fTokenPos: Integer;
-    FTokenID: TtkTokenKind;
-    fIdentFuncTable: array[0..130] of TIdentFuncTableFunc;
-    fCommentAttri: TLazEditHighlighterAttributes;
-    fIdentifierAttri: TLazEditHighlighterAttributes;
-    fKeyAttri: TLazEditHighlighterAttributes;
-    fNumberAttri: TLazEditHighlighterAttributes;
-    fSpaceAttri: TLazEditHighlighterAttributes;
-    fVariableAttri: TLazEditHighlighterAttributes;
-    function KeyHash(ToHash: PChar): Integer;
-    function KeyComp(const aKey: String): Boolean;
-    function Func7: TtkTokenKind;
-    function Func15: TtkTokenKind;
-    function Func19: TtkTokenKind;
-    function Func21: TtkTokenKind;
-    function Func23: TtkTokenKind;
-    function Func27: TtkTokenKind;
-    function Func28: TtkTokenKind;
-    function Func29: TtkTokenKind;
-    function Func31: TtkTokenKind;
-    function Func34: TtkTokenKind;
-    function Func39: TtkTokenKind;
-    function Func44: TtkTokenKind;
-    function Func49: TtkTokenKind;
-    function Func57: TtkTokenKind;
-    function Func59: TtkTokenKind;
-    function Func62: TtkTokenKind;
-    function Func66: TtkTokenKind;
-    function Func77: TtkTokenKind;
-    function Func78: TtkTokenKind;
-    function Func130: TtkTokenKind;
-    procedure AmpersandProc;
-    procedure CRProc;
-    procedure CommentProc;
-    procedure IdentProc;
-    procedure LFProc;
-    procedure NullProc;
-    procedure NumberProc;
-    procedure REMCommentProc;
-    procedure SetAttribute(AnIndex: TSynPasAttribute; AValue: TLazEditHighlighterAttributes);
-    procedure SpaceProc;
-    procedure UnknownProc;
-    function AltFunc: TtkTokenKind;
-    procedure InitIdent;
-    function IdentKind(MayBe: PChar): TtkTokenKind;
-    procedure MakeMethodTables;
-  protected
-    function GetIdentChars: TSynIdentChars; override;
-    function GetSampleSource: string; override;
-    function GetInitialDefaultFileFilterMask: string; override;
-  public
-    class function GetLanguageName: string; override;
-  public
-    constructor Create(AOwner: TComponent); override;
-    function GetTokenClassAttribute(ATkClass: TLazEditTokenClass;
-      ATkDetails: TLazEditTokenDetails = []): TLazEditTextAttribute; override;
-    function GetEol: Boolean; override;
-    function GetTokenID: TtkTokenKind;
-    procedure InitForScanningLine; override;
-    function GetToken: String; override;
-    procedure GetTokenEx(out TokenStart: PChar; out TokenLength: integer); override;
-    function GetTokenAttribute: TLazEditTextAttribute; override;
-    function GetTokenKind: integer; override;
-    function GetTokenPos: Integer; override;
-    procedure Next; override;
-  published
-    property CommentAttri: TLazEditHighlighterAttributes index attribComment read fCommentAttri write SetAttribute;
-    property IdentifierAttri: TLazEditHighlighterAttributes index attribIdentifier read fIdentifierAttri write SetAttribute;
-    property KeyAttri: TLazEditHighlighterAttributes index attribKey read fKeyAttri write SetAttribute;
-    property NumberAttri: TLazEditHighlighterAttributes index attribNumber read fNumberAttri write SetAttribute;
-    property SpaceAttri: TLazEditHighlighterAttributes index attribSpace read fSpaceAttri write SetAttribute;
-    property VariableAttri: TLazEditHighlighterAttributes index attribVariable read fVariableAttri write SetAttribute;
-  end;
+    TSynBatSyn = class ( TSynCustomHighlighter ):
+        private
+        type
+            TSynPasAttribute = ( attribComment , attribIdentifier , attribKey , attribNumber , attribSpace , attribVariable )
+        private
+        fEcho : Boolean
+        fIgnoreComment : Boolean
+        fProcTable : array [ #0 .. #255 ] of TProcTableProc
+        Run : LongInt
+        fStringLen : Integer
+        fToIdent : PChar
+        fTokenPos : Integer
+        FTokenID : TtkTokenKind
+        fIdentFuncTable : array [ 0 .. 130 ] of TIdentFuncTableFunc
+        fCommentAttri : TLazEditHighlighterAttributes
+        fIdentifierAttri : TLazEditHighlighterAttributes
+        fKeyAttri : TLazEditHighlighterAttributes
+        fNumberAttri : TLazEditHighlighterAttributes
+        fSpaceAttri : TLazEditHighlighterAttributes
+        fVariableAttri : TLazEditHighlighterAttributes
+        function KeyHash ( ToHash : PChar ) : Integer
+        function KeyComp ( const aKey : String ) : Boolean
+        function Func7 : TtkTokenKind
+        function Func15 : TtkTokenKind
+        function Func19 : TtkTokenKind
+        function Func21 : TtkTokenKind
+        function Func23 : TtkTokenKind
+        function Func27 : TtkTokenKind
+        function Func28 : TtkTokenKind
+        function Func29 : TtkTokenKind
+        function Func31 : TtkTokenKind
+        function Func34 : TtkTokenKind
+        function Func39 : TtkTokenKind
+        function Func44 : TtkTokenKind
+        function Func49 : TtkTokenKind
+        function Func57 : TtkTokenKind
+        function Func59 : TtkTokenKind
+        function Func62 : TtkTokenKind
+        function Func66 : TtkTokenKind
+        function Func77 : TtkTokenKind
+        function Func78 : TtkTokenKind
+        function Func130 : TtkTokenKind
+        procedure AmpersandProc
+        procedure CRProc
+        procedure CommentProc
+        procedure IdentProc
+        procedure LFProc
+        procedure NullProc
+        procedure NumberProc
+        procedure REMCommentProc
+        procedure SetAttribute ( AnIndex : TSynPasAttribute ; AValue : TLazEditHighlighterAttributes )
+        procedure SpaceProc
+        procedure UnknownProc
+        function AltFunc : TtkTokenKind
+        procedure InitIdent
+        function IdentKind ( MayBe : PChar ) : TtkTokenKind
+        procedure MakeMethodTables
+        protected
+        function GetIdentChars : TSynIdentChars; override;
+        function GetSampleSource : string; override;
+        function GetInitialDefaultFileFilterMask : string; override;
+        public
+        class function GetLanguageName : string; override;
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTokenClassAttribute ( ATkClass : TLazEditTokenClass ; ATkDetails : TLazEditTokenDetails = [ ] ) : TLazEditTextAttribute; override;
+        function GetEol : Boolean; override;
+        function GetTokenID : TtkTokenKind
+        procedure InitForScanningLine; override;
+        function GetToken : String; override;
+        procedure GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ); override;
+        function GetTokenAttribute : TLazEditTextAttribute; override;
+        function GetTokenKind : integer; override;
+        function GetTokenPos : Integer; override;
+        procedure Next; override;
+        published
+        property CommentAttri : TLazEditHighlighterAttributes index attribComment read fCommentAttri write SetAttribute
+        property IdentifierAttri : TLazEditHighlighterAttributes index attribIdentifier read fIdentifierAttri write SetAttribute
+        property KeyAttri : TLazEditHighlighterAttributes index attribKey read fKeyAttri write SetAttribute
+        property NumberAttri : TLazEditHighlighterAttributes index attribNumber read fNumberAttri write SetAttribute
+        property SpaceAttri : TLazEditHighlighterAttributes index attribSpace read fSpaceAttri write SetAttribute
+        property VariableAttri : TLazEditHighlighterAttributes index attribVariable read fVariableAttri write SetAttribute
 
 implementation
 
 var
-  Identifiers: array[#0..#255] of ByteBool;
-  mHashTable: array[#0..#255] of Integer;
+    Identifiers : array [ #0 .. #255 ] of ByteBool
+    mHashTable : array [ #0 .. #255 ] of Integer
 
-procedure MakeIdentTable;
-var
-  I, J: Char;
-begin
-  for I := #0 to #255 do
-  begin
-    Case I of
-      '_', '0'..'9', 'a'..'z', 'A'..'Z': Identifiers[I] := True;
-    else
-      Identifiers[I] := False;
-    end;
-    J := UpCase(I);
-    Case I in ['_', 'A'..'Z', 'a'..'z'] of
-      True: mHashTable[I] := Ord(J) - 64
-    else
-      mHashTable[I] := 0;
-    end;
-  end;
-end;
+procedure MakeIdentTable:
+    var
+        I , J : Char
+    for I := #0 to #255 do:
+        Case I of:
+            '_' , '0' .. '9' , 'a' .. 'z' , 'A' .. 'Z':
+                Identifiers [ I ] := True
+            else:
+                Identifiers [ I ] := False
+        J := UpCase ( I )
+        Case I in [ '_' , 'A' .. 'Z' , 'a' .. 'z' ] of:
+            True:
+                mHashTable [ I ] := Ord ( J ) - 64
+            else:
+                mHashTable [ I ] := 0
 
-procedure TSynBatSyn.InitIdent;
-var
-  I: Integer;
-  pF: PIdentFuncTableFunc;
-begin
-  pF := PIdentFuncTableFunc(@fIdentFuncTable);
-  for I := Low(fIdentFuncTable) to High(fIdentFuncTable) do begin
-    pF^ := @AltFunc;
-    Inc(pF);
-  end;
-  fIdentFuncTable[7] := @Func7;
-  fIdentFuncTable[15] := @Func15;
-  fIdentFuncTable[19] := @Func19;
-  fIdentFuncTable[21] := @Func21;
-  fIdentFuncTable[23] := @Func23;
-  fIdentFuncTable[27] := @Func27;
-  fIdentFuncTable[28] := @Func28;
-  fIdentFuncTable[29] := @Func29;
-  fIdentFuncTable[31] := @Func31;
-  fIdentFuncTable[34] := @Func34;
-  fIdentFuncTable[39] := @Func39;
-  fIdentFuncTable[44] := @Func44;
-  fIdentFuncTable[49] := @Func49;
-  fIdentFuncTable[57] := @Func57;
-  fIdentFuncTable[59] := @Func59;
-  fIdentFuncTable[62] := @Func62;
-  fIdentFuncTable[66] := @Func66;
-  fIdentFuncTable[77] := @Func77;
-  fIdentFuncTable[78] := @Func78;
-  fIdentFuncTable[130] := @Func130;
-end;
+procedure TSynBatSyn . InitIdent:
+    var
+        I : Integer
+        pF : PIdentFuncTableFunc
+    pF := PIdentFuncTableFunc ( @ fIdentFuncTable )
+    for I := Low ( fIdentFuncTable ) to High ( fIdentFuncTable ) do:
+        pF ^ := @ AltFunc
+        Inc ( pF )
+    fIdentFuncTable [ 7 ] := @ Func7
+    fIdentFuncTable [ 15 ] := @ Func15
+    fIdentFuncTable [ 19 ] := @ Func19
+    fIdentFuncTable [ 21 ] := @ Func21
+    fIdentFuncTable [ 23 ] := @ Func23
+    fIdentFuncTable [ 27 ] := @ Func27
+    fIdentFuncTable [ 28 ] := @ Func28
+    fIdentFuncTable [ 29 ] := @ Func29
+    fIdentFuncTable [ 31 ] := @ Func31
+    fIdentFuncTable [ 34 ] := @ Func34
+    fIdentFuncTable [ 39 ] := @ Func39
+    fIdentFuncTable [ 44 ] := @ Func44
+    fIdentFuncTable [ 49 ] := @ Func49
+    fIdentFuncTable [ 57 ] := @ Func57
+    fIdentFuncTable [ 59 ] := @ Func59
+    fIdentFuncTable [ 62 ] := @ Func62
+    fIdentFuncTable [ 66 ] := @ Func66
+    fIdentFuncTable [ 77 ] := @ Func77
+    fIdentFuncTable [ 78 ] := @ Func78
+    fIdentFuncTable [ 130 ] := @ Func130
 
-function TSynBatSyn.KeyHash(ToHash: PChar): Integer;
-begin
-  Result := 0;
-  while ToHash^ in ['_', '0'..'9', 'a'..'z', 'A'..'Z'] do
-  begin
-    inc(Result, mHashTable[ToHash^]);
-    inc(ToHash);
-  end;
-  fStringLen := ToHash - fToIdent;
-end;
+function TSynBatSyn . KeyHash ( ToHash : PChar ) : Integer:
+    Result := 0
+    while ToHash ^ in [ '_' , '0' .. '9' , 'a' .. 'z' , 'A' .. 'Z' ] do:
+        inc ( Result , mHashTable [ ToHash ^ ] )
+        inc ( ToHash )
+    fStringLen := ToHash - fToIdent
 
-function TSynBatSyn.KeyComp(const aKey: String): Boolean;
-var
-  I: Integer;
-  Temp: PChar;
-begin
-  Temp := fToIdent;
-  if not fEcho and (Length(aKey) = fStringLen) then
-  begin
-    Result := True;
-    for i := 1 to fStringLen do
-    begin
-      if mHashTable[Temp^] <> mHashTable[aKey[i]] then
-      begin
-        Result := False;
-        break;
-      end;
-      inc(Temp);
-    end;
-  end else Result := False;
-end;
+function TSynBatSyn . KeyComp ( const aKey : String ) : Boolean:
+    var
+        I : Integer
+        Temp : PChar
+    Temp := fToIdent
+    if not fEcho and ( Length ( aKey ) = fStringLen ) then:
+        Result := True
+        for i := 1 to fStringLen do:
+            if mHashTable [ Temp ^ ] <> mHashTable [ aKey [ i ] ] then:
+                Result := False
+                break
+            inc ( Temp )
+    else:
+        Result := False
 
-function TSynBatSyn.Func7: TtkTokenKind;
-begin
-  if KeyComp('cd') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func7 : TtkTokenKind:
+    if KeyComp ( 'cd' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func15: TtkTokenKind;
-begin
-  if KeyComp('if') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func15 : TtkTokenKind:
+    if KeyComp ( 'if' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func19: TtkTokenKind;
-begin
-  if KeyComp('do') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func19 : TtkTokenKind:
+    if KeyComp ( 'do' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func21: TtkTokenKind;
-begin
-  if KeyComp('del') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func21 : TtkTokenKind:
+    if KeyComp ( 'del' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func23: TtkTokenKind;
-begin
-  if KeyComp('in') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func23 : TtkTokenKind:
+    if KeyComp ( 'in' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func27: TtkTokenKind;
-begin
-  if KeyComp('off') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func27 : TtkTokenKind:
+    if KeyComp ( 'off' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func28: TtkTokenKind;
-begin
-  if KeyComp('call') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func28 : TtkTokenKind:
+    if KeyComp ( 'call' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func29: TtkTokenKind;
-begin
-  if KeyComp('on') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func29 : TtkTokenKind:
+    if KeyComp ( 'on' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func31: TtkTokenKind;
-begin
-  if KeyComp('echo') then begin
-      Result := tkKey;
-      fEcho := True;
-    end
-  else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func31 : TtkTokenKind:
+    if KeyComp ( 'echo' ) then:
+        Result := tkKey
+        fEcho := True
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func34: TtkTokenKind;
-begin
-  if KeyComp('cls') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func34 : TtkTokenKind:
+    if KeyComp ( 'cls' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func39: TtkTokenKind;
-begin
-  if KeyComp('for') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func39 : TtkTokenKind:
+    if KeyComp ( 'for' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func44: TtkTokenKind;
-begin
-  if KeyComp('set') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func44 : TtkTokenKind:
+    if KeyComp ( 'set' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func49: TtkTokenKind;
-begin
-  if KeyComp('not') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func49 : TtkTokenKind:
+    if KeyComp ( 'not' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func57: TtkTokenKind;
-begin
-  if KeyComp('goto') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func57 : TtkTokenKind:
+    if KeyComp ( 'goto' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func59: TtkTokenKind;
-begin
-  if KeyComp('copy') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func59 : TtkTokenKind:
+    if KeyComp ( 'copy' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func62: TtkTokenKind;
-begin
-  if KeyComp('shift') then Result := tkKey else
-    if KeyComp('pause') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func62 : TtkTokenKind:
+    if KeyComp ( 'shift' ) then:
+        Result := tkKey
+    else if KeyComp ( 'pause' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func66: TtkTokenKind;
-begin
-  if KeyComp('title') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func66 : TtkTokenKind:
+    if KeyComp ( 'title' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func77: TtkTokenKind;
-begin
-  if KeyComp('exist') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func77 : TtkTokenKind:
+    if KeyComp ( 'exist' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func78: TtkTokenKind;
-begin
-  if KeyComp('start') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func78 : TtkTokenKind:
+    if KeyComp ( 'start' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.Func130: TtkTokenKind;
-begin
-  if KeyComp('errorlevel') then Result := tkKey else Result := tkIdentifier;
-end;
+function TSynBatSyn . Func130 : TtkTokenKind:
+    if KeyComp ( 'errorlevel' ) then:
+        Result := tkKey
+    else:
+        Result := tkIdentifier
 
-function TSynBatSyn.AltFunc: TtkTokenKind;
-begin
-  Result := tkIdentifier;
-end;
+function TSynBatSyn . AltFunc : TtkTokenKind:
+    Result := tkIdentifier
 
-function TSynBatSyn.IdentKind(MayBe: PChar): TtkTokenKind;
-var
-  HashKey: Integer;
-begin
-  fToIdent := MayBe;
-  HashKey := KeyHash(MayBe);
-  if HashKey < 131 then Result := fIdentFuncTable[HashKey]() else Result := tkIdentifier;
-end;
+function TSynBatSyn . IdentKind ( MayBe : PChar ) : TtkTokenKind:
+    var
+        HashKey : Integer
+    fToIdent := MayBe
+    HashKey := KeyHash ( MayBe )
+    if HashKey < 131 then:
+        Result := fIdentFuncTable [ HashKey ] ( )
+    else:
+        Result := tkIdentifier
 
-procedure TSynBatSyn.MakeMethodTables;
-var
-  I: Char;
-begin
-  for I := #0 to #255 do
-    case I of
-      '%': fProcTable[I] := @AmpersandProc;
-      #13: fProcTable[I] := @CRProc;
-      ':': fProcTable[I] := @CommentProc;
-      'A'..'Q', 'S'..'Z', 'a'..'q', 's'..'z', '_': fProcTable[I] := @IdentProc;
-      #10: fProcTable[I] := @LFProc;
-      #0: fProcTable[I] := @NullProc;
-      '0'..'9': fProcTable[I] := @NumberProc;
-      'R', 'r': fProcTable[I] := @REMCommentProc;
-      #1..#9, #11, #12, #14..#32: fProcTable[I] := @SpaceProc;
-      else fProcTable[I] := @UnknownProc;
-    end;
-end;
+procedure TSynBatSyn . MakeMethodTables:
+    var
+        I : Char
+    for I := #0 to #255 do:
+        case I of:
+            '%':
+                fProcTable [ I ] := @ AmpersandProc
+            #13:
+                fProcTable [ I ] := @ CRProc
+            ':':
+                fProcTable [ I ] := @ CommentProc
+            'A' .. 'Q' , 'S' .. 'Z' , 'a' .. 'q' , 's' .. 'z' , '_':
+                fProcTable [ I ] := @ IdentProc
+            #10:
+                fProcTable [ I ] := @ LFProc
+            #0:
+                fProcTable [ I ] := @ NullProc
+            '0' .. '9':
+                fProcTable [ I ] := @ NumberProc
+            'R' , 'r':
+                fProcTable [ I ] := @ REMCommentProc
+            #1 .. #9 , #11 , #12 , #14 .. #32:
+                fProcTable [ I ] := @ SpaceProc
+            else:
+                fProcTable [ I ] := @ UnknownProc
 
-constructor TSynBatSyn.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  fCommentAttri := TLazEditHighlighterAttributes.Create(@SYNS_AttrComment);
-  fCommentAttri.Style := [fsItalic];
-  fCommentAttri.Foreground := clNavy;
-  AddAttribute(fCommentAttri);
-  fIdentifierAttri := TLazEditHighlighterAttributes.Create(@SYNS_AttrIdentifier);
-  AddAttribute(fIdentifierAttri);
-  fKeyAttri := TLazEditHighlighterAttributes.Create(@SYNS_AttrKey);
-  fKeyAttri.Style := [fsBold];
-  AddAttribute(fKeyAttri);
-  fNumberAttri := TLazEditHighlighterAttributes.Create(@SYNS_AttrNumber);
-  fNumberAttri.Foreground := clBlue;
-  AddAttribute(fNumberAttri);
-  fSpaceAttri := TLazEditHighlighterAttributes.Create(@SYNS_AttrSpace);
-  AddAttribute(fSpaceAttri);
-  fVariableAttri := TLazEditHighlighterAttributes.Create(@SYNS_AttrVariable);
-  fVariableAttri.Foreground := clGreen;
-  AddAttribute(fVariableAttri);
-  SetAttributesOnChange(@DefHighlightChange);
-  InitIdent;
-  MakeMethodTables;
-end;
+constructor TSynBatSyn . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    fCommentAttri := TLazEditHighlighterAttributes . Create ( @ SYNS_AttrComment )
+    fCommentAttri . Style := [ fsItalic ]
+    fCommentAttri . Foreground := clNavy
+    AddAttribute ( fCommentAttri )
+    fIdentifierAttri := TLazEditHighlighterAttributes . Create ( @ SYNS_AttrIdentifier )
+    AddAttribute ( fIdentifierAttri )
+    fKeyAttri := TLazEditHighlighterAttributes . Create ( @ SYNS_AttrKey )
+    fKeyAttri . Style := [ fsBold ]
+    AddAttribute ( fKeyAttri )
+    fNumberAttri := TLazEditHighlighterAttributes . Create ( @ SYNS_AttrNumber )
+    fNumberAttri . Foreground := clBlue
+    AddAttribute ( fNumberAttri )
+    fSpaceAttri := TLazEditHighlighterAttributes . Create ( @ SYNS_AttrSpace )
+    AddAttribute ( fSpaceAttri )
+    fVariableAttri := TLazEditHighlighterAttributes . Create ( @ SYNS_AttrVariable )
+    fVariableAttri . Foreground := clGreen
+    AddAttribute ( fVariableAttri )
+    SetAttributesOnChange ( @ DefHighlightChange )
+    InitIdent
+    MakeMethodTables
 
-procedure TSynBatSyn.InitForScanningLine;
-begin
-  inherited;
-  Run := 0;
-  fEcho := False;
-  fIgnoreComment := False;
-  Next;
-end;
+procedure TSynBatSyn . InitForScanningLine:
+    inherited
+    Run := 0
+    fEcho := False
+    fIgnoreComment := False
+    Next
 
-procedure TSynBatSyn.AmpersandProc;
-begin
-  fTokenID := tkVariable;
-  repeat
-    Inc(Run);
-  until not (LinePtr[Run] in ['A'..'Z', 'a'..'z', '0'..'9', '_']);
-  if LinePtr[Run] = '%' then
-    Inc(Run);
-end;
+procedure TSynBatSyn . AmpersandProc:
+    fTokenID := tkVariable
+    repeat:
+        Inc ( Run )
+    until not ( LinePtr [ Run ] in [ 'A' .. 'Z' , 'a' .. 'z' , '0' .. '9' , '_' ] )
+    if LinePtr [ Run ] = '%' then:
+        Inc ( Run )
 
-procedure TSynBatSyn.CRProc;
-begin
-  fTokenID := tkSpace;
-  Inc(Run);
-  if (LinePtr[Run] = #10) then Inc(Run);
-end;
+procedure TSynBatSyn . CRProc:
+    fTokenID := tkSpace
+    Inc ( Run )
+    if ( LinePtr [ Run ] = #10 ) then:
+        Inc ( Run )
 
-procedure TSynBatSyn.CommentProc;
-begin
-  fTokenID := tkIdentifier;
-  Inc(Run);
-  if LinePtr[Run] = ':' then begin
-    fTokenID := tkComment;
-    repeat
-      Inc(Run);
-    until (LinePtr[Run] in [#0, #10, #13]);
-  end;
-end;
+procedure TSynBatSyn . CommentProc:
+    fTokenID := tkIdentifier
+    Inc ( Run )
+    if LinePtr [ Run ] = ':' then:
+        fTokenID := tkComment
+        repeat:
+            Inc ( Run )
+        until ( LinePtr [ Run ] in [ #0 , #10 , #13 ] )
 
-procedure TSynBatSyn.IdentProc;
-begin
-  fTokenID := IdentKind((LinePtr + Run));
-  Inc(Run, fStringLen);
-  while Identifiers[LinePtr[Run]] do inc(Run);
-end;
+procedure TSynBatSyn . IdentProc:
+    fTokenID := IdentKind ( ( LinePtr + Run ) )
+    Inc ( Run , fStringLen )
+    while Identifiers [ LinePtr [ Run ] ] do:
+        inc ( Run )
 
-procedure TSynBatSyn.LFProc;
-begin
-  fTokenID := tkSpace;
-  inc(Run);
-end;
+procedure TSynBatSyn . LFProc:
+    fTokenID := tkSpace
+    inc ( Run )
 
-procedure TSynBatSyn.NullProc;
-begin
-  fTokenID := tkNull;
-end;
+procedure TSynBatSyn . NullProc:
+    fTokenID := tkNull
 
-procedure TSynBatSyn.NumberProc;
-begin
-  fTokenID := tkNumber;
-  repeat
-    Inc(Run);
-  until not (LinePtr[Run] in ['0'..'9', '.']);
-end;
+procedure TSynBatSyn . NumberProc:
+    fTokenID := tkNumber
+    repeat:
+        Inc ( Run )
+    until not ( LinePtr [ Run ] in [ '0' .. '9' , '.' ] )
 
-procedure TSynBatSyn.REMCommentProc;
-begin
-  if not fIgnoreComment and (LinePtr[Run+1] in ['E','e']) and (LinePtr[Run+2] in ['M','m'])
-    and (LinePtr[Run+3] < #33) then                                               //Fiala
-  begin
-    fTokenID := tkComment;
-    Inc(Run, 3);
-    while (LinePtr[Run] <> #0) do begin
-      case LinePtr[Run] of
-        #10, #13: break;
-      end; { case }
-      Inc(Run);
-    end; { while }
-  end
-  else begin
-    fTokenID := tkIdentifier;
-//    inc(Run);                                                                 //Fiala
-    IdentProc;                                                                  //Fiala
-  end;
-end;
+procedure TSynBatSyn . REMCommentProc:
+    if not fIgnoreComment and ( LinePtr [ Run + 1 ] in [ 'E' , 'e' ] ) and ( LinePtr [ Run + 2 ] in [ 'M' , 'm' ] ) and ( LinePtr [ Run + 3 ] < #33 ) then:
+        //Fiala
+        fTokenID := tkComment
+        Inc ( Run , 3 )
+        while ( LinePtr [ Run ] <> #0 ) do:
+            case LinePtr [ Run ] of:
+                #10 , #13:
+                    break
+            { case }
+            Inc ( Run )
+        { while }
+    else:
+        fTokenID := tkIdentifier
+        //    inc(Run);                                                                 //Fiala
+        IdentProc
+        //Fiala
 
-procedure TSynBatSyn.SetAttribute(AnIndex: TSynPasAttribute; AValue: TLazEditHighlighterAttributes);
-begin
-  case AnIndex of
-    attribComment:    FCommentAttri.Assign(AValue);
-    attribIdentifier: FIdentifierAttri.Assign(AValue);
-    attribKey:        FKeyAttri.Assign(AValue);
-    attribNumber:     FNumberAttri.Assign(AValue);
-    attribSpace:      FSpaceAttri.Assign(AValue);
-    attribVariable:   FVariableAttri.Assign(AValue);
-  end;
-end;
+procedure TSynBatSyn . SetAttribute ( AnIndex : TSynPasAttribute ; AValue : TLazEditHighlighterAttributes ):
+    case AnIndex of:
+        attribComment:
+            FCommentAttri . Assign ( AValue )
+        attribIdentifier:
+            FIdentifierAttri . Assign ( AValue )
+        attribKey:
+            FKeyAttri . Assign ( AValue )
+        attribNumber:
+            FNumberAttri . Assign ( AValue )
+        attribSpace:
+            FSpaceAttri . Assign ( AValue )
+        attribVariable:
+            FVariableAttri . Assign ( AValue )
 
-procedure TSynBatSyn.SpaceProc;
-begin
-  fTokenID := tkSpace;
-  repeat
-    Inc(Run);
-  until (LinePtr[Run] > #32) or (LinePtr[Run] in [#0, #10, #13]);
-end;
+procedure TSynBatSyn . SpaceProc:
+    fTokenID := tkSpace
+    repeat:
+        Inc ( Run )
+    until ( LinePtr [ Run ] > #32 ) or ( LinePtr [ Run ] in [ #0 , #10 , #13 ] )
 
-procedure TSynBatSyn.UnknownProc;
-begin
-{$IFDEF SYN_MBCSSUPPORT}
-  if LinePtr[Run] in LeadBytes then
-    Inc(Run,2)
-  else
-{$ENDIF}
-  inc(Run);
-  while (LinePtr[Run] in [#128..#191]) OR // continued utf8 subcode
-   ((LinePtr[Run]<>#0) and (fProcTable[LinePtr[Run]] = @UnknownProc)) do inc(Run);
-  fTokenID := tkUnknown;
-  //inc(Run);
-  //fTokenID := tkUnknown;
-end;
+procedure TSynBatSyn . UnknownProc:
+    {$IFDEF SYN_MBCSSUPPORT}
+    if LinePtr [ Run ] in LeadBytes then:
+        Inc ( Run , 2 )
+    else:
+        {$ENDIF}
+        inc ( Run )
+    // continued utf8 subcode
+    while ( LinePtr [ Run ] in [ #128 .. #191 ] ) OR ( ( LinePtr [ Run ] <> #0 ) and ( fProcTable [ LinePtr [ Run ] ] = @ UnknownProc ) ) do:
+        inc ( Run )
+    fTokenID := tkUnknown
+    //inc(Run);
+    //fTokenID := tkUnknown;
 
-procedure TSynBatSyn.Next;
-begin
-  fTokenPos := Run;
-  fProcTable[LinePtr[Run]];
-  if FTokenID <> tkSpace then fIgnoreComment := True;
-end;
+procedure TSynBatSyn . Next:
+    fTokenPos := Run
+    fProcTable [ LinePtr [ Run ] ]
+    if FTokenID <> tkSpace then:
+        fIgnoreComment := True
 
-function TSynBatSyn.GetTokenClassAttribute(ATkClass: TLazEditTokenClass;
-  ATkDetails: TLazEditTokenDetails): TLazEditTextAttribute;
-begin
-  case ATkClass of
-    tcComment: Result := fCommentAttri;
-    tcIdentifier: Result := fIdentifierAttri;
-    tcKeyword: Result := fKeyAttri;
-    tcWhiteSpace: Result := fSpaceAttri;
-    tcNumber: Result := fNumberAttri;
-    tcVariable: Result := fVariableAttri;
-  else
-    Result := nil;
-  end;
-end;
+function TSynBatSyn . GetTokenClassAttribute ( ATkClass : TLazEditTokenClass ; ATkDetails : TLazEditTokenDetails ) : TLazEditTextAttribute:
+    case ATkClass of:
+        tcComment:
+            Result := fCommentAttri
+        tcIdentifier:
+            Result := fIdentifierAttri
+        tcKeyword:
+            Result := fKeyAttri
+        tcWhiteSpace:
+            Result := fSpaceAttri
+        tcNumber:
+            Result := fNumberAttri
+        tcVariable:
+            Result := fVariableAttri
+        else:
+            Result := nil
 
-function TSynBatSyn.GetEol: Boolean;
-begin
-  Result := fTokenId = tkNull;
-end;
+function TSynBatSyn . GetEol : Boolean:
+    Result := fTokenId = tkNull
 
-function TSynBatSyn.GetToken: String;
-var
-  Len: LongInt;
-begin
-  Len := Run - fTokenPos;
-  SetString(Result, (LinePtr + fTokenPos), Len);
-end;
+function TSynBatSyn . GetToken : String:
+    var
+        Len : LongInt
+    Len := Run - fTokenPos
+    SetString ( Result , ( LinePtr + fTokenPos ) , Len )
 
-procedure TSynBatSyn.GetTokenEx(out TokenStart: PChar; out TokenLength: integer);
-begin
-  TokenLength := Run - fTokenPos;
-  TokenStart := LinePtr + fTokenPos;
-end;
+procedure TSynBatSyn . GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ):
+    TokenLength := Run - fTokenPos
+    TokenStart := LinePtr + fTokenPos
 
-function TSynBatSyn.GetTokenAttribute: TLazEditTextAttribute;
-begin
-  case fTokenID of
-    tkComment: Result := fCommentAttri;
-    tkIdentifier: Result := fIdentifierAttri;
-    tkKey: Result := fKeyAttri;
-    tkNumber: Result := fNumberAttri;
-    tkSpace: Result := fSpaceAttri;
-    tkUnknown: Result := fIdentifierAttri;
-    tkVariable: Result := fVariableAttri;
-    else Result := nil;
-  end;
-end;
+function TSynBatSyn . GetTokenAttribute : TLazEditTextAttribute:
+    case fTokenID of:
+        tkComment:
+            Result := fCommentAttri
+        tkIdentifier:
+            Result := fIdentifierAttri
+        tkKey:
+            Result := fKeyAttri
+        tkNumber:
+            Result := fNumberAttri
+        tkSpace:
+            Result := fSpaceAttri
+        tkUnknown:
+            Result := fIdentifierAttri
+        tkVariable:
+            Result := fVariableAttri
+        else:
+            Result := nil
 
-function TSynBatSyn.GetTokenID: TtkTokenKind;
-begin
-  Result := fTokenId;
-end;
+function TSynBatSyn . GetTokenID : TtkTokenKind:
+    Result := fTokenId
 
-function TSynBatSyn.GetTokenKind: integer;
-begin
-  Result := Ord(fTokenId);
-end;
+function TSynBatSyn . GetTokenKind : integer:
+    Result := Ord ( fTokenId )
 
-function TSynBatSyn.GetTokenPos: Integer;
-begin
-  Result := fTokenPos;
-end;
+function TSynBatSyn . GetTokenPos : Integer:
+    Result := fTokenPos
 
-function TSynBatSyn.GetIdentChars: TSynIdentChars;
-begin
-  Result := TSynValidStringChars;
-end;
+function TSynBatSyn . GetIdentChars : TSynIdentChars:
+    Result := TSynValidStringChars
 
-class function TSynBatSyn.GetLanguageName: string;
-begin
-  Result := SYNS_LangBatch;
-end;
+class function TSynBatSyn . GetLanguageName : string:
+    Result := SYNS_LangBatch
 
-function TSynBatSyn.GetSampleSource: string;
-begin
-  Result := 'rem MS-DOS batch file'#13#10 +
-            'rem'#13#10 +
-            '@echo off'#13#10 +
-            'cls'#13#10 +
-            'echo The command line is: %1 %2 %3 %4 %5'#13#10 +
-            'rem'#13#10 +
-            'rem now wait for the user ...'#13#10 +
-            'pause'#13#10 +
-            'copy c:\*.pas d:\'#13#10 +
-            'if errorlevel 1 echo Error in copy action!';
-end;
+function TSynBatSyn . GetSampleSource : string:
+    Result := 'rem MS-DOS batch file'#13#10 + 'rem'#13#10 + '@echo off'#13#10 + 'cls'#13#10 + 'echo The command line is: %1 %2 %3 %4 %5'#13#10 + 'rem'#13#10 + 'rem now wait for the user ...'#13#10 + 'pause'#13#10 + 'copy c:\*.pas d:\'#13#10 + 'if errorlevel 1 echo Error in copy action!'
 
-function TSynBatSyn.GetInitialDefaultFileFilterMask: string;
-begin
-  Result := SYNS_FilterBatch;
-end;
+function TSynBatSyn . GetInitialDefaultFileFilterMask : string:
+    Result := SYNS_FilterBatch
 
 initialization
-  MakeIdentTable;
-  RegisterPlaceableHighlighter(TSynBatSyn);
+MakeIdentTable
+RegisterPlaceableHighlighter ( TSynBatSyn )
 
 end.
-

@@ -15,9 +15,10 @@
   for details about the license.
  *****************************************************************************
 }
-unit Interfaces;
- 
-{$mode objfpc}{$H+} 
+unit Interfaces
+
+{$mode objfpc}
+{$H+}
 
 {$IFNDEF cpu32}
 {$ERROR only 32 bit cpu is supported}
@@ -25,19 +26,16 @@ unit Interfaces;
 
 interface
 
-uses 
-  {$IFNDEF DisableCWString}cwstring,{$ENDIF}
-  InterfaceBase;
+uses {$IFNDEF DisableCWString} cwstring , {$ENDIF} InterfaceBase
 
 implementation
 
-uses 
-  CarbonInt, Forms;
+uses CarbonInt , Forms
 
 initialization
-  CreateWidgetset(TCarbonWidgetSet);
+CreateWidgetset ( TCarbonWidgetSet )
 
 finalization
-  FreeWidgetSet;
+FreeWidgetSet
 
 end.

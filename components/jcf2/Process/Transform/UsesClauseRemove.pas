@@ -1,4 +1,4 @@
-unit UsesClauseRemove;
+unit UsesClauseRemove
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -35,129 +35,100 @@ interface
 
  }
 
-uses
-  SysUtils,
-  { local }
-  SourceToken,
-  SwitchableVisitor;
+{ local }
+uses SysUtils , SourceToken , SwitchableVisitor
 
 type
-  TUsesClauseRemove = class(TSwitchableVisitor)
-  private
-    fiCount: integer;
-    fbDoneInterface, fbDoneImplementation: boolean;
+    TUsesClauseRemove = class ( TSwitchableVisitor ):
+        private
+        fiCount : integer
+        fbDoneInterface , fbDoneImplementation : boolean
 
-    function MatchesSearch(const ps: string): boolean;
+        function MatchesSearch ( const ps : string ) : boolean
 
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-    function FinalSummary(out psMessage: string): boolean; override;
-
-  end;
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
+        function FinalSummary ( out psMessage : string ) : boolean; override;
 
 implementation
 
-uses
-  { local }
-  JcfSettings,
-  Tokens,
-  FormatFlags,
-  ParseTreeNodeType,
-  TokenUtils,
-  jcfbaseConsts;
+{ local }
+uses JcfSettings , Tokens , FormatFlags , ParseTreeNodeType , TokenUtils , jcfbaseConsts
 
-constructor TUsesClauseRemove.Create;
-begin
-  inherited;
+constructor TUsesClauseRemove . Create:
+    inherited
 
-  FormatFlags := FormatFlags + [eFindReplaceUses];
+    FormatFlags := FormatFlags + [ eFindReplaceUses ]
 
-  fbDoneInterface := False;
-  fbDoneImplementation := False;
-  fiCount := 0;
-end;
+    fbDoneInterface := False
+    fbDoneImplementation := False
+    fiCount := 0
 
-function TUsesClauseRemove.IsIncludedInSettings: boolean;
-begin
-  with FormattingSettings.UsesClause do
-    Result := InsertInterfaceEnabled or InsertImplementationEnabled;
-end;
+function TUsesClauseRemove . IsIncludedInSettings : boolean:
+    with FormattingSettings . UsesClause do:
+        Result := InsertInterfaceEnabled or InsertImplementationEnabled
 
-function TUsesClauseRemove.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken, lcSepAfter, lcSepBefore: TSourceToken;
-  lbInterface, lbImplementation: boolean;
-begin
-  Result := False;
-  if pcNode = nil then
-    exit;
+function TUsesClauseRemove . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken , lcSepAfter , lcSepBefore : TSourceToken
+        lbInterface , lbImplementation : boolean
+    Result := False
+    if pcNode = nil then:
+        exit
 
-  lcSourceToken := TSourceToken(pcNode);
+    lcSourceToken := TSourceToken ( pcNode )
 
-  { only do this in a uses clause }
-  if not lcSourceToken.HasParentNode(nUses) then
-    exit;
+    { only do this in a uses clause }
+    if not lcSourceToken . HasParentNode ( nUses ) then:
+        exit
 
-  lbInterface := lcSourceToken.HasParentNode(nInterfaceSection);
-  if lbInterface then
-    lbImplementation := False
-  else
-    lbImplementation := lcSourceToken.HasParentNode(nImplementationSection);
+    lbInterface := lcSourceToken . HasParentNode ( nInterfaceSection )
+    if lbInterface then:
+        lbImplementation := False
+    else:
+        lbImplementation := lcSourceToken . HasParentNode ( nImplementationSection )
 
-  if not (lbImplementation or lbInterface) then
-    exit;
+    if not ( lbImplementation or lbInterface ) then:
+        exit
 
-  { only proceed on one of the specified words }
-  if not (lcSourceToken.TokenType = ttIdentifier) then
-    exit;
+    { only proceed on one of the specified words }
+    if not ( lcSourceToken . TokenType = ttIdentifier ) then:
+        exit
 
-  if not MatchesSearch(lcSourceToken.SourceCode) then
-    exit;
+    if not MatchesSearch ( lcSourceToken . SourceCode ) then:
+        exit
 
-  { throw away the word and the trailing comma, as in uses clause find/replace  }
-  BlankToken(lcSourceToken);
+    { throw away the word and the trailing comma, as in uses clause find/replace  }
+    BlankToken ( lcSourceToken )
 
-  lcSepAfter := lcSourceToken.NextSolidToken;
+    lcSepAfter := lcSourceToken . NextSolidToken
 
-  if lcSepAfter.TokenType = ttComma then
-  begin
-    BlankToken(lcSepAfter);
-  end
-  else if lcSepAfter.TokenType = ttSemiColon then
-  begin
-    { can't remove the semicolon, but doing nothing
+    if lcSepAfter . TokenType = ttComma then:
+        BlankToken ( lcSepAfter )
+    else if lcSepAfter . TokenType = ttSemiColon then:
+        { can't remove the semicolon, but doing nothing
       might leave a comma just before it, e.g. "uses foo, ;"
       get rid of that comma }
-    lcSepBefore := lcSourceToken.PriorSolidToken;
-    if lcSepBefore.TokenType = ttComma then
-      BlankToken(lcSepBefore)
-    else if lcSepBefore.TokenType = ttUses then
-    begin
-      { "uses" before, ";" after. There must have been only 1 unit in the uses clause
+        lcSepBefore := lcSourceToken . PriorSolidToken
+        if lcSepBefore . TokenType = ttComma then:
+            BlankToken ( lcSepBefore )
+        else if lcSepBefore . TokenType = ttUses then:
+            { "uses" before, ";" after. There must have been only 1 unit in the uses clause
         remove it entirely }
-      BlankToken(lcSepAfter);
-      BlankToken(lcSepBefore);
-    end;
+            BlankToken ( lcSepAfter )
+            BlankToken ( lcSepBefore )
 
-  end;
-end;
+function TUsesClauseRemove . FinalSummary ( out psMessage : string ) : boolean:
+    Result := ( fiCount > 0 )
+    if Result then:
+        psMessage := Format ( lisMsgUsesClauseRemoval , [ fiCount ] )
+    else:
+        psMessage := ''
 
-function TUsesClauseRemove.FinalSummary(out psMessage: string): boolean;
-begin
-  Result := (fiCount > 0);
-  if Result then
-    psMessage := Format(lisMsgUsesClauseRemoval, [fiCount])
-  else
-    psMessage := '';
-end;
-
-function TUsesClauseRemove.MatchesSearch(const ps: string): boolean;
-begin
-  Result := FormattingSettings.UsesClause.Remove.IndexOf(ps) >= 0;
-end;
+function TUsesClauseRemove . MatchesSearch ( const ps : string ) : boolean:
+    Result := FormattingSettings . UsesClause . Remove . IndexOf ( ps ) >= 0
 
 end.

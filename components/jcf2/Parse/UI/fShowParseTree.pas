@@ -1,4 +1,4 @@
-unit fShowParseTree;
+unit fShowParseTree
 
 {
   AFS 2002
@@ -6,7 +6,6 @@ unit fShowParseTree;
   A form to show a unit's parse tree
   mainly for debugiing purposes when the parse goes wrong
 }
-
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -37,283 +36,221 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils, Classes, Controls, Forms, ComCtrls, ExtCtrls, StdCtrls,
-  LCLIntf, LCLType,
-  { local }
-  ParseTreeNode;
+{ local }
+uses SysUtils , Classes , Controls , Forms , ComCtrls , ExtCtrls , StdCtrls , LCLIntf , LCLType , ParseTreeNode
 
 type
-  TfrmShowParseTree = class(TForm)
-    StatusBar1:       TStatusBar;
-    pnlTop:           TPanel;
-    lblTreeCount:     TLabel;
-    lblTreeDepth:     TLabel;
-    pnlBottom:        TPanel;
-    lblCurrent:       TLabel;
-    lblDepth:         TLabel;
-    lblTotalNodeCount: TLabel;
-    lblImmediateChildCount: TLabel;
-    cbShowWhiteSpace: TCheckBox;
-    pcPages:          TPageControl;
-    tsTokens:         TTabSheet;
-    tsTree:           TTabSheet;
-    tvParseTree:      TTreeView;
-    lvTokens:         TListView;
-    procedure tvParseTreeChange(Sender: TObject; Node: TTreeNode);
-    procedure cbShowWhiteSpaceClick(Sender: TObject);
-    procedure FormShow(Sender: TObject);
-    procedure lvTokensClick(Sender: TObject);
-    procedure lvTokensSelectItem(Sender: TObject; {%H-}Item: TListItem; {%H-}Selected: boolean);
-    procedure lvTokensDblClick(Sender: TObject);
-    procedure tvParseTreeDblClick(Sender: TObject);
-    procedure FormKeyUp(Sender: TObject; var Key: word; {%H-}Shift: TShiftState);
-  private
-    fcRootNode: TParseTreeNode;
-    procedure ShowTreeNodeDetails(const pcNode: TParseTreeNode);
+    TfrmShowParseTree = class ( TForm ):
+        StatusBar1 : TStatusBar
+        pnlTop : TPanel
+        lblTreeCount : TLabel
+        lblTreeDepth : TLabel
+        pnlBottom : TPanel
+        lblCurrent : TLabel
+        lblDepth : TLabel
+        lblTotalNodeCount : TLabel
+        lblImmediateChildCount : TLabel
+        cbShowWhiteSpace : TCheckBox
+        pcPages : TPageControl
+        tsTokens : TTabSheet
+        tsTree : TTabSheet
+        tvParseTree : TTreeView
+        lvTokens : TListView
+        procedure tvParseTreeChange ( Sender : TObject ; Node : TTreeNode )
+        procedure cbShowWhiteSpaceClick ( Sender : TObject )
+        procedure FormShow ( Sender : TObject )
+        procedure lvTokensClick ( Sender : TObject )
+        procedure lvTokensSelectItem ( Sender : TObject ; {%H-} Item : TListItem ; {%H-} Selected : boolean )
+        procedure lvTokensDblClick ( Sender : TObject )
+        procedure tvParseTreeDblClick ( Sender : TObject )
+        procedure FormKeyUp ( Sender : TObject ; var Key : word ; {%H-} Shift : TShiftState )
+        private
+        fcRootNode : TParseTreeNode
+        procedure ShowTreeNodeDetails ( const pcNode : TParseTreeNode )
 
-  public
-    property RootNode: TParseTreeNode Read fcRootNode Write fcRootNode;
+        public
+        property RootNode : TParseTreeNode Read fcRootNode Write fcRootNode
 
-    procedure DisplayTree;
-  end;
+        procedure DisplayTree
 
-procedure ShowParseTree(const pcRoot: TParseTreeNode);
+procedure ShowParseTree ( const pcRoot : TParseTreeNode )
 
 implementation
 
 {$R *.lfm}
 
-uses
-  SourceToken, Tokens, JcfHelp;
+uses SourceToken , Tokens , JcfHelp
 
-procedure ShowParseTree(const pcRoot: TParseTreeNode);
-var
-  lfParseTree: TfrmShowParseTree;
-begin
-  Assert(pcRoot <> nil);
+procedure ShowParseTree ( const pcRoot : TParseTreeNode ):
+    var
+        lfParseTree : TfrmShowParseTree
+    Assert ( pcRoot <> nil )
 
-  lfParseTree := TfrmShowParseTree.Create(Application);
-  try
-    lfParseTree.RootNode := pcRoot;
-    lfParseTree.DisplayTree;
+    lfParseTree := TfrmShowParseTree . Create ( Application )
+    try:
+        lfParseTree . RootNode := pcRoot
+        lfParseTree . DisplayTree
 
-    lfParseTree.ShowModal;
+        lfParseTree . ShowModal
 
-  finally
-    lfParseTree.Free;
-  end;
-end;
+    finally:
+        lfParseTree . Free
 
+procedure TfrmShowParseTree . DisplayTree:
 
+    procedure ShowTokensInList ( const pcData : TParseTreeNode ):
+        var
+            lcNewItem : TListItem
+            lcToken : TSourceToken
+            liLoop : integer
+            lsDesc : string
+        { exclude this one as white space }
+        if ( not cbShowWhiteSpace . Checked ) and ( not pcData . HasChildren ) and ( pcData is TSourceToken ) and ( TSourceToken ( pcData ) . TokenType in NotSolidTokens ) then:
+            exit
 
-procedure TfrmShowParseTree.DisplayTree;
+        { list tokens }
+        if ( pcData is TSourceToken ) then:
+            lcToken := TSourceToken ( pcData )
 
-  procedure ShowTokensInList(const pcData: TParseTreeNode);
-  var
-    lcNewItem: TListItem;
-    lcToken: TSourceToken;
-    liLoop:  integer;
-    lsDesc:  string;
-  begin
-    { exclude this one as white space }
-    if (not cbShowWhiteSpace.Checked) and (not pcData.HasChildren) and
-      (pcData is TSourceToken) and (TSourceToken(pcData).TokenType in
-      NotSolidTokens) then
-      exit;
+            lcNewItem := lvTokens . Items . Add
+            lcNewItem . Caption := IntToStr ( lvTokens . Items . Count )
 
-    { list tokens }
-    if (pcData is TSourceToken) then
-    begin
-      lcToken := TSourceToken(pcData);
+            lsDesc := TokenTypeToString ( lcToken . TokenType )
+            lcNewItem . SubItems . Add ( lsDesc )
+            lcNewItem . SubItems . Add ( lcToken . SourceCode )
 
-      lcNewItem := lvTokens.Items.Add;
-      lcNewItem.Caption := IntToStr(lvTokens.Items.Count);
+            lcNewItem . Data := pcData
 
-      lsDesc := TokenTypeToString(lcToken.TokenType);
-      lcNewItem.SubItems.Add(lsDesc);
-      lcNewItem.SubItems.Add(lcToken.SourceCode);
+        // attach the children
+        for liLoop := 0 to pcData . ChildNodeCount - 1 do:
+            ShowTokensInList ( pcData . ChildNodes [ liLoop ] )
 
-      lcNewItem.Data := pcData;
-    end;
+    procedure MakeNodeChildren ( const pcGUIParent : TTreeNode ; const pcData : TParseTreeNode ):
+        var
+            lcNewItem : TTreeNode
+            liLoop : integer
+        { exclude this one as white space }
+        if ( not cbShowWhiteSpace . Checked ) and ( not pcData . HasChildren ) and ( pcData is TSourceToken ) and ( TSourceToken ( pcData ) . TokenType in NotSolidTokens ) then:
+            exit
 
-    // attach the children
-    for liLoop := 0 to pcData.ChildNodeCount - 1 do
-      ShowTokensInList(pcData.ChildNodes[liLoop]);
-  end;
+        lcNewItem := tvParseTree . Items . AddChild ( pcGUIParent , pcData . Describe )
+        lcNewItem . Data := pcData
 
-  procedure MakeNodeChildren(const pcGUIParent: TTreeNode; const pcData: TParseTreeNode);
-  var
-    lcNewItem: TTreeNode;
-    liLoop: integer;
-  begin
-    { exclude this one as white space }
-    if (not cbShowWhiteSpace.Checked) and (not pcData.HasChildren) and
-      (pcData is TSourceToken) and (TSourceToken(pcData).TokenType in
-      NotSolidTokens) then
-      exit;
+        // attach the children
+        for liLoop := 0 to pcData . ChildNodeCount - 1 do:
+            MakeNodeChildren ( lcNewItem , pcData . ChildNodes [ liLoop ] )
 
-    lcNewItem := tvParseTree.Items.AddChild(pcGUIParent, pcData.Describe);
-    lcNewItem.Data := pcData;
+    lblTreeCount . Caption := 'Tree has ' + IntToStr ( fcRootNode . RecursiveChildCount ) + ' nodes'
+    lblTreeDepth . Caption := 'Tree has max depth of ' + IntToStr ( fcRootNode . MaxDepth )
 
-    // attach the children
-    for liLoop := 0 to pcData.ChildNodeCount - 1 do
-      MakeNodeChildren(lcNewItem, pcData.ChildNodes[liLoop]);
-  end;
+    lvTokens . Items . BeginUpdate
+    try:
+        lvTokens . Items . Clear
 
-begin
-  lblTreeCount.Caption := 'Tree has ' + IntToStr(fcRootNode.RecursiveChildCount) +
-    ' nodes';
-  lblTreeDepth.Caption := 'Tree has max depth of ' + IntToStr(fcRootNode.MaxDepth);
+        ShowTokensInList ( fcRootNode )
 
+    finally:
+        lvTokens . Items . EndUpdate
 
-  lvTokens.Items.BeginUpdate;
-  try
-    lvTokens.Items.Clear;
+    tvParseTree . Items . BeginUpdate
+    try:
+        tvParseTree . Items . Clear
+        MakeNodeChildren ( nil , fcRootNode )
 
-    ShowTokensInList(fcRootNode);
+        tvParseTree . FullExpand
+    finally:
+        tvParseTree . Items . EndUpdate
 
-  finally
-    lvTokens.Items.EndUpdate;
-  end;
+procedure TfrmShowParseTree . tvParseTreeChange ( Sender : TObject ; Node : TTreeNode ):
+    if Node = nil then:
+        ShowTreeNodeDetails ( nil )
+    else:
+        ShowTreeNodeDetails ( Node . Data )
 
-  tvParseTree.Items.BeginUpdate;
-  try
-    tvParseTree.Items.Clear;
-    MakeNodeChildren(nil, fcRootNode);
+procedure TfrmShowParseTree . ShowTreeNodeDetails ( const pcNode : TParseTreeNode ):
 
-    tvParseTree.FullExpand;
-  finally
-    tvParseTree.Items.EndUpdate;
-  end;
+    if pcNode = nil then:
+        lblCurrent . Caption := 'Current: none'
+        lblDepth . Caption := 'Depth: -'
+        lblImmediateChildCount . Caption := 'Immediate child count: -'
+        lblTotalNodeCount . Caption := 'Total node count: -'
+    else:
+        lblCurrent . Caption := 'Current: ' + pcNode . Describe
+        lblDepth . Caption := 'Level: ' + IntToStr ( pcNode . Level )
+        lblImmediateChildCount . Caption := 'Immediate child count: ' + IntToStr ( pcNode . ChildNodeCount )
+        lblTotalNodeCount . Caption := 'Total node count: ' + IntToStr ( pcNode . RecursiveChildCount )
 
-end;
+procedure TfrmShowParseTree . cbShowWhiteSpaceClick ( Sender : TObject ):
+    // ShowWhiteSpace setting has changed. Redisplay
+    DisplayTree
 
-procedure TfrmShowParseTree.tvParseTreeChange(Sender: TObject; Node: TTreeNode);
-begin
-  if Node = nil then
-    ShowTreeNodeDetails(nil)
-  else
-    ShowTreeNodeDetails(Node.Data);
-end;
+procedure TfrmShowParseTree . FormShow ( Sender : TObject ):
+    pcPages . ActivePage := tsTree
 
-procedure TfrmShowParseTree.ShowTreeNodeDetails(const pcNode: TParseTreeNode);
-begin
+procedure TfrmShowParseTree . lvTokensClick ( Sender : TObject ):
+    if lvTokens . Selected = nil then:
+        ShowTreeNodeDetails ( nil )
+    else:
+        ShowTreeNodeDetails ( lvTokens . Selected . Data )
 
-  if pcNode = nil then
-  begin
-    lblCurrent.Caption := 'Current: none';
-    lblDepth.Caption := 'Depth: -';
-    lblImmediateChildCount.Caption := 'Immediate child count: -';
-    lblTotalNodeCount.Caption := 'Total node count: -';
-  end
-  else
-  begin
-    lblCurrent.Caption := 'Current: ' + pcNode.Describe;
-    lblDepth.Caption := 'Level: ' + IntToStr(pcNode.Level);
-    lblImmediateChildCount.Caption :=
-      'Immediate child count: ' + IntToStr(pcNode.ChildNodeCount);
-    lblTotalNodeCount.Caption :=
-      'Total node count: ' + IntToStr(pcNode.RecursiveChildCount);
-  end;
-end;
+procedure TfrmShowParseTree . lvTokensSelectItem ( Sender : TObject ; Item : TListItem ; Selected : boolean ):
+    if lvTokens . Selected = nil then:
+        ShowTreeNodeDetails ( nil )
+    else:
+        ShowTreeNodeDetails ( lvTokens . Selected . Data )
 
-procedure TfrmShowParseTree.cbShowWhiteSpaceClick(Sender: TObject);
-begin
-  // ShowWhiteSpace setting has changed. Redisplay
-  DisplayTree;
-end;
+procedure TfrmShowParseTree . lvTokensDblClick ( Sender : TObject ):
+    var
+        lpNode : pointer
+        liLoop : integer
+        lcItem : TTreeNode
+    // try to select the same node in the tree
+    if lvTokens . Selected = nil then:
+        exit
 
-procedure TfrmShowParseTree.FormShow(Sender: TObject);
-begin
-  pcPages.ActivePage := tsTree;
-end;
+    lpNode := lvTokens . Selected . Data
+    if lpNode = nil then:
+        exit
 
-procedure TfrmShowParseTree.lvTokensClick(Sender: TObject);
-begin
-  if lvTokens.Selected = nil then
-    ShowTreeNodeDetails(nil)
-  else
-    ShowTreeNodeDetails(lvTokens.Selected.Data);
-end;
+    for liLoop := 0 to tvParseTree . Items . Count - 1 do:
+        lcItem := tvParseTree . Items [ liLoop ]
+        if lcItem . Data = lpNode then:
+            lcItem . Selected := True
+            pcPages . ActivePage := tsTree
+            break
 
-procedure TfrmShowParseTree.lvTokensSelectItem(Sender: TObject;
-  Item: TListItem; Selected: boolean);
-begin
-  if lvTokens.Selected = nil then
-    ShowTreeNodeDetails(nil)
-  else
-    ShowTreeNodeDetails(lvTokens.Selected.Data);
-end;
+procedure TfrmShowParseTree . tvParseTreeDblClick ( Sender : TObject ):
+    var
+        lpNode : pointer
+        liLoop : integer
+        lcItem : TListItem
+    // try to select the same node in the list
 
-procedure TfrmShowParseTree.lvTokensDblClick(Sender: TObject);
-var
-  lpNode: pointer;
-  liLoop: integer;
-  lcItem: TTreeNode;
-begin
-  // try to select the same node in the tree
-  if lvTokens.Selected = nil then
-    exit;
+    if tvParseTree . Selected = nil then:
+        exit
 
-  lpNode := lvTokens.Selected.Data;
-  if lpNode = nil then
-    exit;
+    lpNode := tvParseTree . Selected . Data
+    if lpNode = nil then:
+        exit
 
-  for liLoop := 0 to tvParseTree.Items.Count - 1 do
-  begin
-    lcItem := tvParseTree.Items[liLoop];
-    if lcItem.Data = lpNode then
-    begin
-      lcItem.Selected := True;
-      pcPages.ActivePage := tsTree;
-      break;
-    end;
-  end;
-end;
+    for liLoop := 0 to lvTokens . Items . Count - 1 do:
+        lcItem := lvTokens . Items [ liLoop ]
+        if lcItem . Data = lpNode then:
+            lcItem . Selected := True
+            lcItem . Focused := True
+            lcItem . MakeVisible ( False )
+            pcPages . ActivePage := tsTokens
+            break
 
-procedure TfrmShowParseTree.tvParseTreeDblClick(Sender: TObject);
-var
-  lpNode: pointer;
-  liLoop: integer;
-  lcItem: TListItem;
-begin
-  // try to select the same node in the list
-
-  if tvParseTree.Selected = nil then
-    exit;
-
-  lpNode := tvParseTree.Selected.Data;
-  if lpNode = nil then
-    exit;
-
-  for liLoop := 0 to lvTokens.Items.Count - 1 do
-  begin
-    lcItem := lvTokens.Items[liLoop];
-    if lcItem.Data = lpNode then
-    begin
-      lcItem.Selected := True;
-      lcItem.Focused  := True;
-      lcItem.MakeVisible(False);
-      pcPages.ActivePage := tsTokens;
-      break;
-    end;
-  end;
-end;
-
-procedure TfrmShowParseTree.FormKeyUp(Sender: TObject; var Key: word;
-  Shift: TShiftState);
-begin
-  case Key of
-    VK_F1:
-      try
-        Application.HelpContext(HELP_MAIN);
-      except
-        if FileExists(Application.HelpFile) then
-          OpenDocument(Application.HelpFile);
-      end;
-    VK_ESCAPE: Close;
-  end;
-end;
+procedure TfrmShowParseTree . FormKeyUp ( Sender : TObject ; var Key : word ; Shift : TShiftState ):
+    case Key of:
+        VK_F1:
+            try:
+                Application . HelpContext ( HELP_MAIN )
+            except:
+                if FileExists ( Application . HelpFile ) then:
+                    OpenDocument ( Application . HelpFile )
+        VK_ESCAPE:
+            Close
 
 end.

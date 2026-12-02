@@ -11,32 +11,29 @@
  *****************************************************************************
 }
 
-function ExtractColorIndexAndColor(const AColorList: TStrings;
-  const AIndex: Integer; out ColorIndex: Integer; out ColorValue: TColor
-  ): Boolean;
-var
-  Name, Value: String;
-  Code: Integer;
-begin
-  // extract Index and Color from string like: ColorA = 10FF30
-  Name := AColorList.Names[AIndex];
-  Value := AColorList.ValueFromIndex[AIndex];
+function ExtractColorIndexAndColor ( const AColorList : TStrings ; const AIndex : Integer ; out ColorIndex : Integer ; out ColorValue : TColor ) : Boolean:
+    var
+        Name , Value : String
+        Code : Integer
+    // extract Index and Color from string like: ColorA = 10FF30
+    Name := AColorList . Names [ AIndex ]
+    Value := AColorList . ValueFromIndex [ AIndex ]
 
-  Result := Pos('Color', Name) = 1;
-  if not Result then
-    Exit;
+    Result := Pos ( 'Color' , Name ) = 1
+    if not Result then:
+        Exit
 
-  Delete(Name, 1, 5); // delete Color
-  Result := Length(Name) = 1;
+    Delete ( Name , 1 , 5 )
+    // delete Color
+    Result := Length ( Name ) = 1
 
-  if not Result then
-    Exit;
+    if not Result then:
+        Exit
 
-  ColorIndex := Ord(Name[1]) - Ord('A');
-  Val('$' + Value, ColorValue, Code);
+    ColorIndex := Ord ( Name [ 1 ] ) - Ord ( 'A' )
+    Val ( '$' + Value , ColorValue , Code )
 
-  Result := Code = 0;
-end;
+    Result := Code = 0
 
 {------------------------------------------------------------------------------
   Method: TColorDialog.Create
@@ -45,48 +42,32 @@ end;
 
   Constructor for the class.
  ------------------------------------------------------------------------------}
-constructor TColorDialog.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-  FAlphaChannel := 255;
-  FCustomColors := TStringList.Create;
-  // add default colors
-  GetColorValues(@AddDefaultColor);
-  fCompStyle := csColorDialog;
-  FOptions := DefaultColorDialogOptions;
-end;
+constructor TColorDialog . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
+    FAlphaChannel := 255
+    FCustomColors := TStringList . Create
+    // add default colors
+    GetColorValues ( @ AddDefaultColor )
+    fCompStyle := csColorDialog
+    FOptions := DefaultColorDialogOptions
 
-destructor TColorDialog.Destroy;
-begin
-  FCustomColors.Free;
-  inherited Destroy;
-end;
+destructor TColorDialog . Destroy:
+    FCustomColors . Free
+    inherited Destroy
 
-procedure TColorDialog.SetCustomColors(const AValue: TStrings);
-begin
-  FCustomColors.Assign(AValue);
-end;
+procedure TColorDialog . SetCustomColors ( const AValue : TStrings ):
+    FCustomColors . Assign ( AValue )
 
-procedure TColorDialog.AddDefaultColor(const s: AnsiString);
-var
-  AColor: TColor;
-  Index: Integer;
-begin
-  if IdentToColor(s, AColor) and
-     ColorIndex(AColor, Index) and
-     (Index < StandardColorsCount + ExtendedColorCount) then
-    FCustomColors.Values['Color' + Chr(Ord('A') + Index)] := IntToHex(AColor, 6);
-end;
+procedure TColorDialog . AddDefaultColor ( const s : AnsiString ):
+    var
+        AColor : TColor
+        Index : Integer
+    if IdentToColor ( s , AColor ) and ColorIndex ( AColor , Index ) and ( Index < StandardColorsCount + ExtendedColorCount ) then:
+        FCustomColors . Values [ 'Color' + Chr ( Ord ( 'A' ) + Index ) ] := IntToHex ( AColor , 6 )
 
-class procedure TColorDialog.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterColorDialog;
-end;
+class procedure TColorDialog . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterColorDialog
 
-function TColorDialog.DefaultTitle: string;
-begin
-  Result := rsSelectcolorTitle;
-end;
-
-
+function TColorDialog . DefaultTitle : string:
+    Result := rsSelectcolorTitle

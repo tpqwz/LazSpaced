@@ -2,57 +2,52 @@
 
 type
 
-  { TX11TrayIconHandle }
+    { TX11TrayIconHandle }
 
-  TX11TrayIconHandle = class(TObject)
-  private
-    //plug: PGtkWidget;
-    //drawingarea: PGtkWidget;
-    fDisplay: PDisplay;
-    fcanvas: TCanvas;
-    fWindow: TWindow;
-    fScreenID: longint;
-    fTrayParent: TWindow;
-    //fOwner: TComponent;
-    fEmbedded: Boolean;
-    //fMsgCount: Integer;
-    fTrayIcon: TCustomTrayIcon;
-    function GetCanvas: TCanvas;
-    procedure PaintForm(Sender: TObject);
-    function  Send_Message(window: TWindow; msg: Integer;data1, data2,data3: Integer): boolean;
-  public
-    constructor create;
-    destructor Destroy; override;
-    procedure CreateForm(id: Integer);
-    function  GetPosition: TPoint;
-    procedure Hide;
-    procedure SetEmbedded;
-    function  TrayParent(UseCachedValue: Boolean = True): TWindow;
-  public
-    property Canvas: TCanvas read GetCanvas;
-  end;
+    TX11TrayIconHandle = class ( TObject ):
+        private
+        //plug: PGtkWidget;
+        //drawingarea: PGtkWidget;
+        fDisplay : PDisplay
+        fcanvas : TCanvas
+        fWindow : TWindow
+        fScreenID : longint
+        fTrayParent : TWindow
+        //fOwner: TComponent;
+        fEmbedded : Boolean
+        //fMsgCount: Integer;
+        fTrayIcon : TCustomTrayIcon
+        function GetCanvas : TCanvas
+        procedure PaintForm ( Sender : TObject )
+        function Send_Message ( window : TWindow ; msg : Integer ; data1 , data2 , data3 : Integer ) : boolean
+        public
+        constructor create
+        destructor Destroy; override;
+        procedure CreateForm ( id : Integer )
+        function GetPosition : TPoint
+        procedure Hide
+        procedure SetEmbedded
+        function TrayParent ( UseCachedValue : Boolean = True ) : TWindow
+        public
+        property Canvas : TCanvas read GetCanvas
 
 const
-  SYSTEM_TRAY_REQUEST_DOCK   = 0;
-  SYSTEM_TRAY_BEGIN_MESSAGE  = 1;
-  SYSTEM_TRAY_CANCEL_MESSAGE = 2;
+    SYSTEM_TRAY_REQUEST_DOCK = 0
+    SYSTEM_TRAY_BEGIN_MESSAGE = 1
+    SYSTEM_TRAY_CANCEL_MESSAGE = 2
 
-// Temp ErrorHandler
-function TempX11ErrorHandler(Display:PDisplay; ErrorEv:PXErrorEvent):longint;cdecl;
-begin
-  DebugLn('[TX11TrayIconHandle] Error: ' + IntToStr(ErrorEv^.error_code));
-  Result:=0;
-end;
+    // Temp ErrorHandler
+function TempX11ErrorHandler ( Display : PDisplay ; ErrorEv : PXErrorEvent ) : longint; cdecl:
+    DebugLn ( '[TX11TrayIconHandle] Error: ' + IntToStr ( ErrorEv ^ . error_code ) )
+    Result := 0
 
-function TX11TrayIconHandle.GetCanvas: TCanvas;
-begin
-  Result := nil;
-{  if Assigned(FCanvas) then Exit(FCanvas);
+function TX11TrayIconHandle . GetCanvas : TCanvas:
+    Result := nil
+    {  if Assigned(FCanvas) then Exit(FCanvas);
 
   Result := TCanvas.Create;
   Result.Handle:= GetDC(HWND(drawingarea));
   FCanvas := Result;}
-end;
 
 {function TX11TrayIconHandle.NotifyExpose(Event: PGdkEventExpose;
   Widget: PGtkWidget): Boolean; cdecl;
@@ -128,58 +123,50 @@ end;       }
 *  DESCRIPTION:    Sends a message to the X client
 *
 *******************************************************************}
-function TX11TrayIconHandle.Send_Message(window: TWindow; msg: Integer;data1, data2,data3: Integer): boolean;
-var
-  Ev: TXEvent;
-//  fmt: Integer;
-begin
-  FillChar(Ev, SizeOf(TXEvent), $0);
+function TX11TrayIconHandle . Send_Message ( window : TWindow ; msg : Integer ; data1 , data2 , data3 : Integer ) : boolean:
+    var
+        Ev : TXEvent
+        //  fmt: Integer;
+    FillChar ( Ev , SizeOf ( TXEvent ) , $0 )
 
-  ev.xclient._type := ClientMessage;
-  ev.xclient.window := window;
-  ev.xclient.message_type := XInternAtom (fDisplay, '_NET_SYSTEM_TRAY_OPCODE', False );
-  ev.xclient.format := 32;
-  ev.xclient.data.l[0] := CurrentTime;
-  ev.xclient.data.l[1] := msg;
-  ev.xclient.data.l[2] := data1;
-  ev.xclient.data.l[3] := data2;
-  ev.xclient.data.l[4] := data3;
+    ev . xclient . _type := ClientMessage
+    ev . xclient . window := window
+    ev . xclient . message_type := XInternAtom ( fDisplay , '_NET_SYSTEM_TRAY_OPCODE' , False )
+    ev . xclient . format := 32
+    ev . xclient . data . l [ 0 ] := CurrentTime
+    ev . xclient . data . l [ 1 ] := msg
+    ev . xclient . data . l [ 2 ] := data1
+    ev . xclient . data . l [ 3 ] := data2
+    ev . xclient . data . l [ 4 ] := data3
 
-  XSendEvent(fDisplay, fTrayParent, False, NoEventMask, @ev);
-  XSync(fDisplay, False);
-  Result := false;//(untrap_errors() = 0);
-end;
+    XSendEvent ( fDisplay , fTrayParent , False , NoEventMask , @ ev )
+    XSync ( fDisplay , False )
+    Result := false
+    //(untrap_errors() = 0);
 
-constructor TX11TrayIconHandle.create;
-begin
-  inherited create;
-end;
+constructor TX11TrayIconHandle . create:
+    inherited create
 
-function TX11TrayIconHandle.TrayParent(UseCachedValue: Boolean = True): TWindow;
-var
-  buf: array[0..32] of char;
-  selection_atom: TAtom;
-begin
-  if (fTrayParent <> 0) and UseCachedValue then
-    Exit(fTrayParent);
-  fDisplay := CDWidgetset.FDisplay;
-  fScreenID := CDWidgetSet.FScreen;
+function TX11TrayIconHandle . TrayParent ( UseCachedValue : Boolean = True ) : TWindow:
+    var
+        buf : array [ 0 .. 32 ] of char
+        selection_atom : TAtom
+    if ( fTrayParent <> 0 ) and UseCachedValue then:
+        Exit ( fTrayParent )
+    fDisplay := CDWidgetset . FDisplay
+    fScreenID := CDWidgetSet . FScreen
 
-  buf :=  PChar('_NET_SYSTEM_TRAY_S' + IntToStr(fScreenID));
-  selection_atom := XInternAtom(fDisplay, buf, false);
-  fTrayParent := XGetSelectionOwner(fDisplay, selection_atom);
+    buf := PChar ( '_NET_SYSTEM_TRAY_S' + IntToStr ( fScreenID ) )
+    selection_atom := XInternAtom ( fDisplay , buf , false )
+    fTrayParent := XGetSelectionOwner ( fDisplay , selection_atom )
 
-  Result := fTrayParent;
-end;
+    Result := fTrayParent
 
-destructor TX11TrayIconHandle.Destroy;
-begin
-  if Assigned(FCanvas) and FCanvas.HandleAllocated then
-  begin
-    //ReleaseDC(HWND(drawingarea), fcanvas.Handle);
-    FCanvas.Free;
-  end;
-{  if Assigned(drawingarea) then
+destructor TX11TrayIconHandle . Destroy:
+    if Assigned ( FCanvas ) and FCanvas . HandleAllocated then:
+        //ReleaseDC(HWND(drawingarea), fcanvas.Handle);
+        FCanvas . Free
+    {  if Assigned(drawingarea) then
   begin
     g_signal_handlers_destroy(G_OBJECT(drawingarea));
     gtk_widget_destroy(drawingarea);
@@ -187,8 +174,7 @@ begin
   if Assigned(plug) then
     gtk_widget_destroy(plug);}
 
-  inherited Destroy;
-end;
+    inherited Destroy
 
 {*******************************************************************
 *  TX11TrayIconHandle.SetEmbedded ()
@@ -196,41 +182,37 @@ end;
 *  DESCRIPTION:
 *
 *******************************************************************}
-procedure TX11TrayIconHandle.SetEmbedded;
-var
-  old_error: TXErrorHandler;
-begin
-  fEmbedded := False;
-  if TrayParent = None then
-    Exit;
+procedure TX11TrayIconHandle . SetEmbedded:
+    var
+        old_error : TXErrorHandler
+    fEmbedded := False
+    if TrayParent = None then:
+        Exit
 
-{  // so we have a TWindow
+    {  // so we have a TWindow
   gtk_widget_realize(plug);}
 
-  old_error := XSetErrorHandler(@TempX11ErrorHandler);
-  Sleep(80);
-  xsync(fdisplay,true);
+    old_error := XSetErrorHandler ( @ TempX11ErrorHandler )
+    Sleep ( 80 )
+    xsync ( fdisplay , true )
 
-  XSelectInput(fDisplay, TrayParent, StructureNotifyMask);
+    XSelectInput ( fDisplay , TrayParent , StructureNotifyMask )
 
-  //fWindow := GDK_WINDOW_XWINDOW (Pointer(PGtkWidget(plug)^.window));
+    //fWindow := GDK_WINDOW_XWINDOW (Pointer(PGtkWidget(plug)^.window));
 
-  Send_Message(TrayParent, SYSTEM_TRAY_REQUEST_DOCK, fWindow, 0, 0);
+    Send_Message ( TrayParent , SYSTEM_TRAY_REQUEST_DOCK , fWindow , 0 , 0 )
 
-  //GTK_WIDGET_SET_FLAGS(plug,GTK_VISIBLE);
-  //GTK_WIDGET_SET_FLAGS(plug,GTK_MAPPED);
+    //GTK_WIDGET_SET_FLAGS(plug,GTK_VISIBLE);
+    //GTK_WIDGET_SET_FLAGS(plug,GTK_MAPPED);
 
-  //gtk_widget_show_all(plug);
+    //gtk_widget_show_all(plug);
 
-  XSetErrorHandler(old_error);
-  fEmbedded:=True;
-end;
+    XSetErrorHandler ( old_error )
+    fEmbedded := True
 
-procedure TX11TrayIconHandle.Hide;
-begin
-  //gtk_widget_hide_all(drawingarea);
-  fEmbedded := False;
-end;
+procedure TX11TrayIconHandle . Hide:
+    //gtk_widget_hide_all(drawingarea);
+    fEmbedded := False
 
 {*******************************************************************
 *  TX11TrayIconHandle.CreateForm ()
@@ -238,9 +220,8 @@ end;
 *  DESCRIPTION:
 *
 *******************************************************************}
-procedure TX11TrayIconHandle.CreateForm(id: Integer);
-begin
-{  plug := gtk_plug_new(0);
+procedure TX11TrayIconHandle . CreateForm ( id : Integer ):
+    {  plug := gtk_plug_new(0);
   drawingarea := gtk_event_box_new;
 
   gtk_container_add(GTK_CONTAINER(plug), drawingarea);
@@ -252,9 +233,8 @@ begin
   gtk_signal_connect_object(G_OBJECT(drawingarea), 'button-press-event', TGtkSignalFunc(@TGtk1TrayIconHandle.NotifyMouseDown), G_OBJECT(Self));
   gtk_signal_connect_object(G_OBJECT(drawingarea), 'button-release-event', TGtkSignalFunc(@TGtk1TrayIconHandle.NotifyMouseUp), G_OBJECT(Self));}
 
-  fEmbedded := False;
-  GetCanvas;
-end;
+    fEmbedded := False
+    GetCanvas
 
 {*******************************************************************
 *  TX11TrayIconHandle.GetPosition ()
@@ -262,20 +242,18 @@ end;
 *  DESCRIPTION:    Returns the (x, y) position of the icon on the screen
 *
 *******************************************************************}
-function TX11TrayIconHandle.GetPosition: TPoint;
-{var
+function TX11TrayIconHandle . GetPosition : TPoint:
+    {var
   WindowHandle: PGDKWindow;}
-begin
-  Result := Point(0, 0);
+    Result := Point ( 0 , 0 )
 
-{  if not Assigned(plug) then Exit;
+    {  if not Assigned(plug) then Exit;
 
   WindowHandle := plug^.window;
 
   if not Assigned(WindowHandle) then Exit;
 
   gdk_window_get_origin(WindowHandle, @Result.X, @Result.Y);}
-end;
 
 {*******************************************************************
 *  TX11TrayIconHandle.PaintForm ()
@@ -283,12 +261,12 @@ end;
 *  DESCRIPTION:    Paint method of the Icon Window
 *
 *******************************************************************}
-procedure TX11TrayIconHandle.PaintForm(Sender: TObject);
-begin
-  if fTrayIcon.ShowIcon then Canvas.Draw(0, 0, fTrayIcon.Icon);
+procedure TX11TrayIconHandle . PaintForm ( Sender : TObject ):
+    if fTrayIcon . ShowIcon then:
+        Canvas . Draw ( 0 , 0 , fTrayIcon . Icon )
 
-  if Assigned(fTrayIcon.OnPaint) then fTrayIcon.OnPaint(Self);
-end;
+    if Assigned ( fTrayIcon . OnPaint ) then:
+        fTrayIcon . OnPaint ( Self )
 
 {*******************************************************************
 *  TCDWSCustomTrayIcon.Hide ()
@@ -300,19 +278,17 @@ end;
 *  RETURNS:        True if sucessfull, otherwise False
 *
 *******************************************************************}
-class function TCDWSCustomTrayIcon.Hide(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  TrayIconHandle: TX11TrayIconHandle;
-begin
-  Result := False;
+class function TCDWSCustomTrayIcon . Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        TrayIconHandle : TX11TrayIconHandle
+    Result := False
 
-  TrayIconHandle := TX11TrayIconHandle(ATrayIcon.Handle);
-  TrayIconHandle.Free;
+    TrayIconHandle := TX11TrayIconHandle ( ATrayIcon . Handle )
+    TrayIconHandle . Free
 
-  ATrayIcon.Handle := 0;
+    ATrayIcon . Handle := 0
 
-  Result := True;
-end;
+    Result := True
 
 {*******************************************************************
 *  TCDWSCustomTrayIcon.Show ()
@@ -324,22 +300,20 @@ end;
 *  RETURNS:        True if sucessfull, otherwise False
 *
 *******************************************************************}
-class function TCDWSCustomTrayIcon.Show(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  TrayIconHandle: TX11TrayIconHandle;
-begin
-  Result := False;
+class function TCDWSCustomTrayIcon . Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        TrayIconHandle : TX11TrayIconHandle
+    Result := False
 
-  TrayIconHandle := TX11TrayIconHandle.Create;
-  TrayIconHandle.fTrayIcon := ATrayIcon;
+    TrayIconHandle := TX11TrayIconHandle . Create
+    TrayIconHandle . fTrayIcon := ATrayIcon
 
-  ATrayIcon.Handle := PtrInt(TrayIconHandle);
+    ATrayIcon . Handle := PtrInt ( TrayIconHandle )
 
-  TrayIconHandle.CreateForm(0);
-  TrayIconHandle.SetEmbedded;
+    TrayIconHandle . CreateForm ( 0 )
+    TrayIconHandle . SetEmbedded
 
-  Result := True;
-end;
+    Result := True
 
 {*******************************************************************
 *  TCDWSCustomTrayIcon.InternalUpdate ()
@@ -347,20 +321,15 @@ end;
 *  DESCRIPTION:    Makes modifications to the Icon while running
 *                  i.e. without hiding it and showing again
 *******************************************************************}
-class procedure TCDWSCustomTrayIcon.InternalUpdate(const ATrayIcon: TCustomTrayIcon);
-{var
+class procedure TCDWSCustomTrayIcon . InternalUpdate ( const ATrayIcon : TCustomTrayIcon ):
+    {var
   TrayIconHandle: TGtk1TrayIconHandle;}
-begin
-{  TrayIconHandle := TGtk1TrayIconHandle(ATrayIcon.Handle);
+    {  TrayIconHandle := TGtk1TrayIconHandle(ATrayIcon.Handle);
 
   if not Assigned(TrayIconHandle) then Exit;}
-end;
 
-class function TCDWSCustomTrayIcon.ShowBalloonHint(
-  const ATrayIcon: TCustomTrayIcon): Boolean;
-begin
-  Result := False;
-end;
+class function TCDWSCustomTrayIcon . ShowBalloonHint ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    Result := False
 
 {*******************************************************************
 *  TCDWSCustomTrayIcon.GetPosition ()
@@ -370,18 +339,17 @@ end;
 *                  the icon
 *
 *******************************************************************}
-class function TCDWSCustomTrayIcon.GetPosition(const ATrayIcon: TCustomTrayIcon): TPoint;
-var
-  TrayIconHandle: TX11TrayIconHandle;
-begin
-  Result := Point(0, 0);
+class function TCDWSCustomTrayIcon . GetPosition ( const ATrayIcon : TCustomTrayIcon ) : TPoint:
+    var
+        TrayIconHandle : TX11TrayIconHandle
+    Result := Point ( 0 , 0 )
 
-  TrayIconHandle := TX11TrayIconHandle(ATrayIcon.Handle);
+    TrayIconHandle := TX11TrayIconHandle ( ATrayIcon . Handle )
 
-  if not Assigned(TrayIconHandle) then Exit;
+    if not Assigned ( TrayIconHandle ) then:
+        Exit
 
-  Result := TrayIconHandle.GetPosition;
-end;
+    Result := TrayIconHandle . GetPosition
 
 {class function TGtkWSCustomTrayIcon.GetCanvas(const ATrayIcon: TCustomTrayIcon): TCanvas;
 var
@@ -393,4 +361,3 @@ begin
 
   Result := TrayIconHandle.Canvas;
 end;     }
-

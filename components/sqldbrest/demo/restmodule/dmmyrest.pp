@@ -1,35 +1,31 @@
-unit dmmyrest;
+unit dmmyrest
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Classes, HTTPDefs, fpHTTP, sqldbrestmodule, sqldbrestbridge,
-  sqldbrestauth, sqldbrestschema;
+uses SysUtils , Classes , HTTPDefs , fpHTTP , sqldbrestmodule , sqldbrestbridge , sqldbrestauth , sqldbrestschema
 
 type
 
-  { TMyRest }
+    { TMyRest }
 
-  TMyRest = class(TSQLDBRestModule)
-    AuthBasic: TRestBasicAuthenticator;
-    MyDispatcher: TSQLDBRestDispatcher;
-    ExpensesSchema: TSQLDBRestSchema;
-  private
+    TMyRest = class ( TSQLDBRestModule ):
+        AuthBasic : TRestBasicAuthenticator
+        MyDispatcher : TSQLDBRestDispatcher
+        ExpensesSchema : TSQLDBRestSchema
+        private
 
-  public
-
-  end;
+        public
 
 var
-  MyRest: TMyRest;
+    MyRest : TMyRest
 
 implementation
 
 {$R *.lfm}
 
 initialization
-  TMyRest.RegisterModule('REST');
+TMyRest . RegisterModule ( 'REST' )
 end.
-

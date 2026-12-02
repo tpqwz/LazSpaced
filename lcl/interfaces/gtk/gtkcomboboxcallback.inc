@@ -9,37 +9,33 @@
  *****************************************************************************
 }
 
-function gtkComboBoxShowAfter(widget: PGtkWidget; data: gPointer): GBoolean; cdecl;
-var
-  Mess : TLMCommand;
-  AComboBox: TCustomComboBox;
-begin
-  Result := True;
-  EventTrace('ComboBoxShowAfter', data);
+function gtkComboBoxShowAfter ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMCommand
+        AComboBox : TCustomComboBox
+    Result := True
+    EventTrace ( 'ComboBoxShowAfter' , data )
 
-  AComboBox:=TObject(Data) as TCustomComboBox;
-  AComboBox.IntfGetItems;
-  
-  if (Widget=nil) then ;
-  FillChar(Mess,SizeOf(Mess),0);
-  Mess.Msg := CN_Command;
-  Mess.NotifyCode := CBN_DROPDOWN;
+    AComboBox := TObject ( Data ) as TCustomComboBox
+    AComboBox . IntfGetItems
 
-  Result := DeliverMessage(Data, Mess) = 0;
-end;
+    if ( Widget = nil ) then:
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . Msg := CN_Command
+    Mess . NotifyCode := CBN_DROPDOWN
 
-function gtkComboBoxHideAfter(widget: PGtkWidget; data: gPointer): GBoolean; cdecl;
-var
-  Mess : TLMCommand;
-begin
-  Result := True;
-  if (Widget=nil) then ;
-  EventTrace('ComboBoxHideAfter', data);
-  FillChar(Mess,SizeOf(Mess),0);
-  Mess.Msg := CN_Command;
-  Mess.NotifyCode := CBN_CLOSEUP;
+    Result := DeliverMessage ( Data , Mess ) = 0
 
-  Result := DeliverMessage(Data, Mess) = 0;
-end;
+function gtkComboBoxHideAfter ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        Mess : TLMCommand
+    Result := True
+    if ( Widget = nil ) then:
+    EventTrace ( 'ComboBoxHideAfter' , data )
+    FillChar ( Mess , SizeOf ( Mess ) , 0 )
+    Mess . Msg := CN_Command
+    Mess . NotifyCode := CBN_CLOSEUP
+
+    Result := DeliverMessage ( Data , Mess ) = 0
 
 // included by gtkcallback.pp

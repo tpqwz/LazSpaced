@@ -21,217 +21,155 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  *}
-unit lr_dotmatrix;
+unit lr_dotmatrix
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  Forms,
-  Controls,
-  // lazreport
-  LR_Class,
-  LR_Prntr,
-  LR_View,
-  LR_Const,
-  // lr_dotmatrix
-  lr_dotmatrix_filter,
-  lr_dotmatrix_dlg;
+// lazreport
+// lr_dotmatrix
+uses Classes , Forms , Controls , LR_Class , LR_Prntr , LR_View , LR_Const , lr_dotmatrix_filter , lr_dotmatrix_dlg
 
 type
 
-  { TlrDMReport }
+    { TlrDMReport }
 
-  TlrDMReport = class(TfrReport)
-  private
-    fDotMatrixReport: boolean;
-    function GetDotMatrixConfig: TlrDMConfig;
-    procedure SetDotMatrixConfig(aValue: TlrDMConfig);
-  public
-    constructor Create(AOwner: TComponent); override;
-    procedure PrintPreparedReport(const aPageNumbers: string; aCopies: integer);
-    procedure ShowPreparedReport;
-    procedure ShowReport;
-  published
-    property DotMatrixConfig: TlrDMConfig read GetDotMatrixConfig write SetDotMatrixConfig;
-    property DotMatrixReport: boolean read fDotMatrixReport write fDotMatrixReport;
-  end;
+    TlrDMReport = class ( TfrReport ):
+        private
+        fDotMatrixReport : boolean
+        function GetDotMatrixConfig : TlrDMConfig
+        procedure SetDotMatrixConfig ( aValue : TlrDMConfig )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        procedure PrintPreparedReport ( const aPageNumbers : string ; aCopies : integer )
+        procedure ShowPreparedReport
+        procedure ShowReport
+        published
+        property DotMatrixConfig : TlrDMConfig read GetDotMatrixConfig write SetDotMatrixConfig
+        property DotMatrixReport : boolean read fDotMatrixReport write fDotMatrixReport
 
-  { TlrDMPreview }
+    { TlrDMPreview }
 
-  TlrDMPreview = class(TfrPreviewForm)
-    procedure PrintBtnClick(Sender: TObject);
-    procedure FormKeyDown(Sender: TObject; var Key: word; Shift: TShiftState);
-  public
-    fDoc: Pointer; // => hack
-    procedure Show_Modal(aDoc: Pointer);
-  end;
+    TlrDMPreview = class ( TfrPreviewForm ):
+        procedure PrintBtnClick ( Sender : TObject )
+        procedure FormKeyDown ( Sender : TObject ; var Key : word ; Shift : TShiftState )
+        public
+        fDoc : Pointer
+        // => hack
+        procedure Show_Modal ( aDoc : Pointer )
 
-procedure Register;
+procedure Register
 
 implementation
 
 {$R lr_dotmatrix.res}
 
-function IfThen(aCondition: boolean; const aFalseReturn: string; const aTrueReturn: string): string;
-begin
-  if (aCondition) then
-  begin
-    Result := aTrueReturn;
-  end
-  else
-  begin
-    Result := aFalseReturn;
-  end;
-end;
+function IfThen ( aCondition : boolean ; const aFalseReturn : string ; const aTrueReturn : string ) : string:
+    if ( aCondition ) then:
+        Result := aTrueReturn
+    else:
+        Result := aFalseReturn
 
-procedure Register;
-begin
-  RegisterComponents('LazReport', [TlrDMReport]);
-end;
+procedure Register:
+    RegisterComponents ( 'LazReport' , [ TlrDMReport ] )
 
 { TlrDMReport }
 
-function TlrDMReport.GetDotMatrixConfig: TlrDMConfig;
-begin
-  Result := vlrDMConfig;
-end;
+function TlrDMReport . GetDotMatrixConfig : TlrDMConfig:
+    Result := vlrDMConfig
 
-procedure TlrDMReport.SetDotMatrixConfig(aValue: TlrDMConfig);
-begin
-  vlrDMConfig.Assign(aValue);
-end;
+procedure TlrDMReport . SetDotMatrixConfig ( aValue : TlrDMConfig ):
+    vlrDMConfig . Assign ( aValue )
 
-constructor TlrDMReport.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  fDotMatrixReport := True;
-  // Register dotmatix filter
-  frRegisterExportFilter(TlrDMFilter, 'Draft file' + ' (*.drf)', '*.drf');
-end;
+constructor TlrDMReport . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    fDotMatrixReport := True
+    // Register dotmatix filter
+    frRegisterExportFilter ( TlrDMFilter , 'Draft file' + ' (*.drf)' , '*.drf' )
 
-procedure TlrDMReport.PrintPreparedReport(const aPageNumbers: string; aCopies: integer);
-var
-  vLoop: integer;
-begin
-  if (fDotMatrixReport) then
-  begin
-    CurReport := Self;
-    MasterReport := Self;
-    Terminated := False;
-    PrepareReport;
-    for vLoop := 0 to (aCopies - 1) do
-    begin
-      ExportTo(TlrDMFilter, './tmp.drf');
-    end;
-    Terminated := True;
-  end
-  else
-  begin
-    inherited PrintPreparedReport(aPageNumbers, aCopies);
-  end;
-end;
+procedure TlrDMReport . PrintPreparedReport ( const aPageNumbers : string ; aCopies : integer ):
+    var
+        vLoop : integer
+    if ( fDotMatrixReport ) then:
+        CurReport := Self
+        MasterReport := Self
+        Terminated := False
+        PrepareReport
+        for vLoop := 0 to ( aCopies - 1 ) do:
+            ExportTo ( TlrDMFilter , './tmp.drf' )
+        Terminated := True
+    else:
+        inherited PrintPreparedReport ( aPageNumbers , aCopies )
 
-procedure TlrDMReport.ShowPreparedReport;
-var
-  vPreview: TlrDMPreview;
-begin
-  if (fDotMatrixReport) then
-  begin
-    CurReport := Self;
-    MasterReport := Self;
-    DocMode := dmPrinting;
-    if (EMFPages.Count > 0) then
-    begin
-      vPreview := TlrDMPreview.Create(nil);
-      vPreview.BorderIcons := vPreview.BorderIcons - [biMinimize];
-      vPreview.Caption := IfThen((Title = ''), (SPreview), (SPreview + ' - ' + Title));
-      vPreview.Show_Modal(Self);
-    end;
-  end
-  else
-  begin
-    inherited ShowPreparedReport;
-  end;
-end;
+procedure TlrDMReport . ShowPreparedReport:
+    var
+        vPreview : TlrDMPreview
+    if ( fDotMatrixReport ) then:
+        CurReport := Self
+        MasterReport := Self
+        DocMode := dmPrinting
+        if ( EMFPages . Count > 0 ) then:
+            vPreview := TlrDMPreview . Create ( nil )
+            vPreview . BorderIcons := vPreview . BorderIcons - [ biMinimize ]
+            vPreview . Caption := IfThen ( ( Title = '' ) , ( SPreview ) , ( SPreview + ' - ' + Title ) )
+            vPreview . Show_Modal ( Self )
+    else:
+        inherited ShowPreparedReport
 
-procedure TlrDMReport.ShowReport;
-begin
-  if (PrepareReport) then
-  begin
-    ShowPreparedReport;
-  end
-  else
-  begin
-    inherited ShowReport;
-  end;
-end;
+procedure TlrDMReport . ShowReport:
+    if ( PrepareReport ) then:
+        ShowPreparedReport
+    else:
+        inherited ShowReport
 
 { TlrDMPreview }
 
-procedure TlrDMPreview.PrintBtnClick(Sender: TObject);
-begin
-  if (TlrDMReport(fDoc).DotMatrixReport) then
-  begin
-    lrDMDlg := TlrDMDlg.Create(nil);
-    try
-      // Auto new page
-      lrDMDlg.chkOptionsAutoNewPage.Checked := vlrDMConfig.AutoNewPage;
-      lrDMDlg.edtOptionsAutoNewPageLines.Value := vlrDMConfig.AutoNewPageLines;
+procedure TlrDMPreview . PrintBtnClick ( Sender : TObject ):
+    if ( TlrDMReport ( fDoc ) . DotMatrixReport ) then:
+        lrDMDlg := TlrDMDlg . Create ( nil )
+        try:
+            // Auto new page
+            lrDMDlg . chkOptionsAutoNewPage . Checked := vlrDMConfig . AutoNewPage
+            lrDMDlg . edtOptionsAutoNewPageLines . Value := vlrDMConfig . AutoNewPageLines
 
-      // Line spacing
-      vlrDMConfig.AddingLineSpacingTo(lrDMDlg.cboOptionsLineSpacing.Items);
-      lrDMDlg.cboOptionsLineSpacing.ItemIndex := Ord(vlrDMConfig.LineSpacing);
-      lrDMDlg.edtOptionsLineSpacingCustom.Value := vlrDMConfig.LineSpacingCustomValue;
+            // Line spacing
+            vlrDMConfig . AddingLineSpacingTo ( lrDMDlg . cboOptionsLineSpacing . Items )
+            lrDMDlg . cboOptionsLineSpacing . ItemIndex := Ord ( vlrDMConfig . LineSpacing )
+            lrDMDlg . edtOptionsLineSpacingCustom . Value := vlrDMConfig . LineSpacingCustomValue
 
-      // List printer
-      lrDMDlg.cboPrinter.Items.Assign(Prn.Printers);
-      lrDMDlg.cboPrinter.ItemIndex := Prn.PrinterIndex;
+            // List printer
+            lrDMDlg . cboPrinter . Items . Assign ( Prn . Printers )
+            lrDMDlg . cboPrinter . ItemIndex := Prn . PrinterIndex
 
-      // Show dialog
-      if lrDMDlg.ShowModal = mrOk then
-      begin
-        // Auto new page
-        vlrDMConfig.AutoNewPage := lrDMDlg.chkOptionsAutoNewPage.Checked;
-        vlrDMConfig.AutoNewPageLines := lrDMDlg.edtOptionsAutoNewPageLines.Value;
+            // Show dialog
+            if lrDMDlg . ShowModal = mrOk then:
+                // Auto new page
+                vlrDMConfig . AutoNewPage := lrDMDlg . chkOptionsAutoNewPage . Checked
+                vlrDMConfig . AutoNewPageLines := lrDMDlg . edtOptionsAutoNewPageLines . Value
 
-        // Line spacing
-        vlrDMConfig.LineSpacing := TlrDMLineSpacing(Ord(lrDMDlg.cboOptionsLineSpacing.ItemIndex));
-        vlrDMConfig.LineSpacingCustomValue:= lrDMDlg.edtOptionsLineSpacingCustom.Value;
+                // Line spacing
+                vlrDMConfig . LineSpacing := TlrDMLineSpacing ( Ord ( lrDMDlg . cboOptionsLineSpacing . ItemIndex ) )
+                vlrDMConfig . LineSpacingCustomValue := lrDMDlg . edtOptionsLineSpacingCustom . Value
 
-        // Printer Index
-        Prn.PrinterIndex := lrDMDlg.cboPrinter.ItemIndex;
-        // Print
-        TlrDMReport(fDoc).PrintPreparedReport('', lrDMDlg.edtCopies.Value);
-      end;
-    finally
-      lrDMDlg.Free;
-    end;
-  end
-  else
-  begin
-    inherited PrintBtnClick(Sender);
-  end;
-end;
+                // Printer Index
+                Prn . PrinterIndex := lrDMDlg . cboPrinter . ItemIndex
+                // Print
+                TlrDMReport ( fDoc ) . PrintPreparedReport ( '' , lrDMDlg . edtCopies . Value )
+        finally:
+            lrDMDlg . Free
+    else:
+        inherited PrintBtnClick ( Sender )
 
-procedure TlrDMPreview.FormKeyDown(Sender: TObject; var Key: word; Shift: TShiftState);
-begin
-  if (ssCtrl in Shift) and (Chr(Key) = 'P') and (PrintBtn.Visible) then
-  begin
-    PrintBtnClick(nil);
-  end
-  else
-  begin
-    inherited FormKeyDown(Sender, Key, Shift);
-  end;
-end;
+procedure TlrDMPreview . FormKeyDown ( Sender : TObject ; var Key : word ; Shift : TShiftState ):
+    if ( ssCtrl in Shift ) and ( Chr ( Key ) = 'P' ) and ( PrintBtn . Visible ) then:
+        PrintBtnClick ( nil )
+    else:
+        inherited FormKeyDown ( Sender , Key , Shift )
 
-procedure TlrDMPreview.Show_Modal(aDoc: Pointer);
-begin
-  fDoc := aDoc;
-  inherited Show_Modal(aDoc);
-end;
+procedure TlrDMPreview . Show_Modal ( aDoc : Pointer ):
+    fDoc := aDoc
+    inherited Show_Modal ( aDoc )
 
 end.

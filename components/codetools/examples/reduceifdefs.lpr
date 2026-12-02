@@ -23,42 +23,39 @@
   Abstract:
     Demonstration of how to reduce IFDEFs in a source file.
 }
-program ReduceIFDEFs;
+program ReduceIFDEFs:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils, CodeCache, CodeToolManager, DirectivesTree;
-  
-var
-  Filename: string;
-  Code: TCodeBuffer;
-  Tree: TCompilerDirectivesTree;
-  Changed: Boolean;
-begin
-  // load the file
-  if ParamCount>=1 then
-    Filename:=ExpandFileName(ParamStr(1))
-  else
-    Filename:=ExpandFileName(SetDirSeparators('scanexamples/uglyifdefs.pas'));
-  Code:=CodeToolBoss.LoadFile(Filename,false,false);
-  if Code=nil then
-    raise Exception.Create('loading failed '+Filename);
+    uses SysUtils , CodeCache , CodeToolManager , DirectivesTree
 
-  // parse directives
-  Tree:=TCompilerDirectivesTree.Create;
-  Tree.Parse(Code,CodeToolBoss.GetNestedCommentsFlagForFile(Code.Filename));
+    var
+        Filename : string
+        Code : TCodeBuffer
+        Tree : TCompilerDirectivesTree
+        Changed : Boolean
+    // load the file
+    if ParamCount >= 1 then:
+        Filename := ExpandFileName ( ParamStr ( 1 ) )
+    else:
+        Filename := ExpandFileName ( SetDirSeparators ( 'scanexamples/uglyifdefs.pas' ) )
+    Code := CodeToolBoss . LoadFile ( Filename , false , false )
+    if Code = nil then:
+        raise Exception . Create ( 'loading failed ' + Filename )
 
-  // complete reduce
-  repeat
-    Changed:=false;
-    Tree.ReduceCompilerDirectives(nil,nil,Changed);
-    Tree.WriteDebugReport;
-  until not Changed;
+    // parse directives
+    Tree := TCompilerDirectivesTree . Create
+    Tree . Parse ( Code , CodeToolBoss . GetNestedCommentsFlagForFile ( Code . Filename ) )
 
-  // write the new source:
-  writeln('-----------------------------------');
-  writeln(Code.Source);
-  writeln('-----------------------------------');
-end.
+    // complete reduce
+    repeat:
+        Changed := false
+        Tree . ReduceCompilerDirectives ( nil , nil , Changed )
+        Tree . WriteDebugReport
+    until not Changed
 
+    // write the new source:
+    writeln ( '-----------------------------------' )
+    writeln ( Code . Source )
+    writeln ( '-----------------------------------' )

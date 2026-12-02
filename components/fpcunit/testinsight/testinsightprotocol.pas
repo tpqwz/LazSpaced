@@ -1,383 +1,319 @@
-unit TestInsightProtocol;
+unit TestInsightProtocol
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, fpJSON;
+uses Classes , SysUtils , fpJSON
 
-Type
-  ETestInsight = class(Exception);
+type
+    ETestInsight = class ( Exception )
 
-  TTestResultType = (rtUnknown, rtPassed, rtFailed, rtError, rtWarning, rtSkipped, rtRunning);
-  TTestPhase = (tpSetUp, tpRunTest, spTearDown, tpNothing);
+    TTestResultType = ( rtUnknown , rtPassed , rtFailed , rtError , rtWarning , rtSkipped , rtRunning )
+    TTestPhase = ( tpSetUp , tpRunTest , spTearDown , tpNothing )
 
+    { TTestInsightResult }
 
-  { TTestInsightResult }
+    TTestInsightResult = Class:
+        public
+        TestResult : TTestResultType
+        TestName : string
+        TestDuration : Cardinal
+        TestUnitName : string
+        TestClassName : string
+        TestMethodName : string
+        // Status
+        TestStatus : string
+        TestExceptionMessage : string
+        TestExceptionClass : string
+        TestIsIgnored : Boolean
+        TestPhase : TTestPhase
+        // Failure info
+        FailureUnitName : string
+        FailureMethodName : string
+        FailureLineNumber : Integer
+        FailureSourceUnitName : String
+        // Exception
+        FailureLocationInfo : String
+        Constructor Create; virtual;
+        procedure FromJSON ( const aJSON : TJSONStringType ); overload;
+        procedure FromJSON ( const aJSON : TJSONObject ); overload;
+        function ToJSON : string
+        Procedure ToJSON ( aJSON : TJSONObject )
+    TTestInsightResultClass = Class of TTestInsightResult
+    TTestInsightResultArray = Array of TTestInsightResult
 
-  TTestInsightResult = Class
-  Public
-    TestResult : TTestResultType;
-    TestName: string;
-    TestDuration: Cardinal;
-    TestUnitName: string;
-    TestClassName: string;
-    TestMethodName: string;
-    // Status
-    TestStatus: string;
-    TestExceptionMessage: string;
-    TestExceptionClass: string;
-    TestIsIgnored : Boolean;
-    TestPhase : TTestPhase;
-    // Failure info
-    FailureUnitName: string;
-    FailureMethodName: string;
-    FailureLineNumber: Integer;
-    FailureSourceUnitName : String; // Exception
-    FailureLocationInfo : String;
-    Constructor Create; virtual;
-    procedure FromJSON(const aJSON : TJSONStringType); overload;
-    procedure FromJSON(const aJSON : TJSONObject); overload;
-    function ToJSON: string;
-    Procedure ToJSON(aJSON : TJSONObject);
-  end;
-  TTestInsightResultClass = Class of TTestInsightResult;
-  TTestInsightResultArray = Array of TTestInsightResult;
+    { TTestInsightOptions }
 
-  { TTestInsightOptions }
+    TTestInsightOptions = Class ( TPersistent ):
+        public
+        ExecuteTests : Boolean
+        ShowProgress : Boolean
+        TestSuite : String
+        Constructor Create; virtual;
+        Procedure Assign ( Source : TPersistent ); override;
+        procedure FromJSON ( const aJSON : TJSONStringType ); overload;
+        procedure FromJSON ( const aJSON : TJSONObject ); overload;
+        function ToJSON : string
+        Procedure ToJSON ( aJSON : TJSONObject )
+    TTestInsightOptionsClass = Class of TTestInsightOptions
 
-  TTestInsightOptions = Class (TPersistent)
-  Public
-    ExecuteTests: Boolean;
-    ShowProgress: Boolean;
-    TestSuite : String;
-    Constructor Create; virtual;
-    Procedure Assign(Source : TPersistent); override;
-    procedure FromJSON(const aJSON : TJSONStringType); overload;
-    procedure FromJSON(const aJSON : TJSONObject); overload;
-    function ToJSON: string;
-    Procedure ToJSON(aJSON : TJSONObject);
-  end;
-  TTestInsightOptionsClass = Class of TTestInsightOptions;
+const
+    // Used in URLS
+    DefaultUrl = 'http://localhost:8081/tests'
 
-Const
-  // Used in URLS
-  DefaultUrl = 'http://localhost:8081/tests';
+    pathTests = '/tests'
+    pathStarted = 'started'
+    pathFinished = 'finished'
+    pathResults = 'results'
+    pathOptions = 'options'
+    qryTotalCount = 'totalcount'
 
-  pathTests = '/tests';
-  pathStarted = 'started';
-  pathFinished = 'finished';
-  pathResults = 'results';
-  pathOptions = 'options';
-  qryTotalCount = 'totalcount';
+    // Used in TTestInsightResult JSON encoding.
+    keyTestName = 'testname'
+    KeyTestUnitName = 'testunitname'
+    keyTestClassName = 'testclassname'
+    keyTestMethodName = 'testmethodname'
+    keyTestDuration = 'testduration'
 
-  // Used in TTestInsightResult JSON encoding.
-  keyTestName = 'testname';
-  KeyTestUnitName = 'testunitname';
-  keyTestClassName = 'testclassname';
-  keyTestMethodName = 'testmethodname';
-  keyTestDuration = 'testduration';
+    keyResultType = 'testresulttype'
+    keyExceptionMessage = 'exceptionmessage'
+    KeyExceptionClass = 'exceptionclass'
 
-  keyResultType = 'testresulttype';
-  keyExceptionMessage = 'exceptionmessage';
-  KeyExceptionClass = 'exceptionclass';
+    keyfailureMethodName = 'failuremethodname'
+    keyFailureUnitName = 'failureunitname'
+    keyFailureLineNumber = 'failurelinenumber'
+    KeyFailureSourceUnitName = 'failuresourceunitname'
+    KeyFailureLocationInfo = 'location'
 
-  keyfailureMethodName = 'failuremethodname';
-  keyFailureUnitName = 'failureunitname';
-  keyFailureLineNumber = 'failurelinenumber';
-  KeyFailureSourceUnitName = 'failuresourceunitname';
-  KeyFailureLocationInfo = 'location';
+    keyStatus = 'status'
+    keyIsIgnored = 'ignored'
+    KeyTestPhase = 'phase'
 
-  keyStatus = 'status';
-  keyIsIgnored = 'ignored';
-  KeyTestPhase = 'phase';
+    // Config file settings
+    SConfig = 'Config'
+    KeyBaseURL = 'BaseUrl'
 
-  // Config file settings
-  SConfig = 'Config';
-  KeyBaseURL = 'BaseUrl';
+    // Used in TTestInsightOptions JSON encoding and Ini file
+    keyExecuteTests = 'ExecuteTests'
+    keyShowProgress = 'ShowProgress'
+    KeySuite = 'Suite'
 
-  // Used in TTestInsightOptions JSON encoding and Ini file
-  keyExecuteTests = 'ExecuteTests';
-  keyShowProgress = 'ShowProgress';
-  KeySuite = 'Suite';
+    ResultTypeNames : array [ TTestResultType ] of string = ( '?' , 'Passed' , 'Failed' , 'Error' , 'Warning' , 'Skipped' , 'Running' )
+    TestPhaseNames : array [ TTestPhase ] of string = ( 'Setup' , 'Run' , 'TearDown' , '' )
 
-  ResultTypeNames: array[TTestResultType] of string
-    = ('?','Passed', 'Failed', 'Error', 'Warning', 'Skipped', 'Running');
-  TestPhaseNames: array[TTestPhase] of string
-    = ('Setup', 'Run', 'TearDown','');
+Function StringToResultType ( aValue : string ) : TTestResultType
+Function ResultTypeToString ( aValue : TTestResultType ) : string
 
-Function StringToResultType(aValue : string) : TTestResultType;
-Function ResultTypeToString(aValue : TTestResultType) : string;
-
-Function StringToTestPhase(aValue : string) : TTestPhase;
-Function TestPhaseToString(aValue : TTestPhase) : string;
-
+Function StringToTestPhase ( aValue : string ) : TTestPhase
+Function TestPhaseToString ( aValue : TTestPhase ) : string
 
 // Convert CR/LF separated list name to expected JSON format
-Function TestStringsToJSON(aContent : String): TJSONObject;
-
+Function TestStringsToJSON ( aContent : String ) : TJSONObject
 
 implementation
 
-Function ResultTypeToString(aValue : TTestResultType) : string;
-begin
-  Result:=ResultTypeNames[aValue];
-end;
+Function ResultTypeToString ( aValue : TTestResultType ) : string:
+    Result := ResultTypeNames [ aValue ]
 
-function StringToTestPhase(aValue: string): TTestPhase;
-Var
-  T : TTestPhase;
+function StringToTestPhase ( aValue : string ) : TTestPhase:
+    var
+        T : TTestPhase
 
-begin
-  Result:=tpNothing;
-  For T in TTestPhase do
-    if SameText(TestPhaseNames[T],aValue) then
-      Exit(T);
-end;
+    Result := tpNothing
+    For T in TTestPhase do:
+        if SameText ( TestPhaseNames [ T ] , aValue ) then:
+            Exit ( T )
 
-function TestPhaseToString(aValue: TTestPhase): string;
-begin
-  Result:=TestPhaseNames[aValue];
-end;
+function TestPhaseToString ( aValue : TTestPhase ) : string:
+    Result := TestPhaseNames [ aValue ]
 
-Function StringToResultType(aValue : string) : TTestResultType;
+Function StringToResultType ( aValue : string ) : TTestResultType:
 
-Var
-  T : TTestResultType;
+    var
+        T : TTestResultType
 
-begin
-  Result:=rtFailed;
-  For T in TTestResultType do
-    if SameText(ResultTypeNames[T],aValue) then
-      Exit(T);
-end;
+    Result := rtFailed
+    For T in TTestResultType do:
+        if SameText ( ResultTypeNames [ T ] , aValue ) then:
+            Exit ( T )
 
-Procedure AddTests(aParent : TJSONObject; aList : TStrings; aPath : String; var aIdx : Integer);
+Procedure AddTests ( aParent : TJSONObject ; aList : TStrings ; aPath : String ; var aIdx : Integer ):
 
-Var
-  P : integer;
-  Up : Boolean;
-  Curr,Sub : String;
-  Obj : TJSONObject;
+    var
+        P : integer
+        Up : Boolean
+        Curr , Sub : String
+        Obj : TJSONObject
 
-begin
-  Repeat
-    Curr:=aList[aIdx];
-    Up:=(aPath<>'') and Not SameText(Copy(Curr,1,Length(aPath)),aPath);
-    if not Up then
-      begin
-      Delete(Curr,1,Length(aPath));
-      if Curr[1]='.' then delete(Curr,1,1);
-      P:=Pos('.',Curr);
-      if P<>0 then
-        begin
-        Sub:=Copy(Curr,1,P-1);
-        Obj:=TJSONObject.Create;
-        aParent.Add(Sub,Obj);
-        if aPath<>'' then
-          AddTests(Obj,aList,APath+'.'+Sub,aIdx)
-        else
-          AddTests(Obj,aList,Sub,aIdx)
-        end
-      else
-        begin
-        aParent.Add(Curr,TJSONNull.Create);
-        Inc(aIdx);
-        end;
-      end
-  Until (aIdx>=aList.Count) or Up;
-end;
+    repeat:
+        Curr := aList [ aIdx ]
+        Up := ( aPath <> '' ) and Not SameText ( Copy ( Curr , 1 , Length ( aPath ) ) , aPath )
+        if not Up then:
+            Delete ( Curr , 1 , Length ( aPath ) )
+            if Curr [ 1 ] = '.' then:
+                delete ( Curr , 1 , 1 )
+            P := Pos ( '.' , Curr )
+            if P <> 0 then:
+                Sub := Copy ( Curr , 1 , P - 1 )
+                Obj := TJSONObject . Create
+                aParent . Add ( Sub , Obj )
+                if aPath <> '' then:
+                    AddTests ( Obj , aList , APath + '.' + Sub , aIdx )
+                else:
+                    AddTests ( Obj , aList , Sub , aIdx )
+            else:
+                aParent . Add ( Curr , TJSONNull . Create )
+                Inc ( aIdx )
+    Until ( aIdx >= aList . Count ) or Up
 
+Function TestStringsToJSON ( aContent : String ) : TJSONObject:
 
-Function TestStringsToJSON(aContent : String): TJSONObject;
+    var
+        L : TStringList
+        aPath : String
+        aIdx : Integer
 
-Var
-  L : TStringList;
-  aPath : String;
-  aIdx : Integer;
-
-begin
-  Result:=nil;
-  L:=TStringList.Create;
-  try
-    L.Text:=aContent;
-    L.Sort;
-    Result:=TJSONObject.Create;
-    aPath:='';
-    aIdx:=0;
-    AddTests(Result,L,aPath,aIdx);
-  finally
-    L.Free;
-  end;
-end;
+    Result := nil
+    L := TStringList . Create
+    try:
+        L . Text := aContent
+        L . Sort
+        Result := TJSONObject . Create
+        aPath := ''
+        aIdx := 0
+        AddTests ( Result , L , aPath , aIdx )
+    finally:
+        L . Free
 
 { TTestInsightOptions }
 
-constructor TTestInsightOptions.Create;
-begin
-  ExecuteTests:=True;
-  ShowProgress:=True;
-end;
+constructor TTestInsightOptions . Create:
+    ExecuteTests := True
+    ShowProgress := True
 
-procedure TTestInsightOptions.Assign(Source: TPersistent);
+procedure TTestInsightOptions . Assign ( Source : TPersistent ):
 
-var
-  Src : TTestInsightOptions absolute source;
+    var
+        Src : TTestInsightOptions absolute source
 
-begin
-  if Source is TTestInsightOptions then
-    begin
-    ExecuteTests:=Src.ExecuteTests;
-    ShowProgress:=Src.ShowProgress;
-    TestSuite:=Src.TestSuite;
-    end
-  else
-    inherited Assign(Source);
-end;
+    if Source is TTestInsightOptions then:
+        ExecuteTests := Src . ExecuteTests
+        ShowProgress := Src . ShowProgress
+        TestSuite := Src . TestSuite
+    else:
+        inherited Assign ( Source )
 
-procedure TTestInsightOptions.FromJSON(const aJSON: TJSONStringType);
-Var
-  D : TJSONData;
+procedure TTestInsightOptions . FromJSON ( const aJSON : TJSONStringType ):
+    var
+        D : TJSONData
 
-begin
-  D:=GetJSON(aJSON);
-  try
-    if D is TJSONObject then
-      FromJSON(D as TJSONObject);
-  finally
-    D.Free;
-  end;
-end;
+    D := GetJSON ( aJSON )
+    try:
+        if D is TJSONObject then:
+            FromJSON ( D as TJSONObject )
+    finally:
+        D . Free
 
-procedure TTestInsightOptions.FromJSON(const aJSON: TJSONObject);
+procedure TTestInsightOptions . FromJSON ( const aJSON : TJSONObject ):
 
-begin
-  with aJSON do
-    begin
-    ExecuteTests:=Get(KeyExecuteTests,ExecuteTests);
-    ShowProgress:=Get(KeyShowProgress,ShowProgress);
-    TestSuite:=Get(KeySuite,TestSuite);
-    end;
-end;
+    with aJSON do:
+        ExecuteTests := Get ( KeyExecuteTests , ExecuteTests )
+        ShowProgress := Get ( KeyShowProgress , ShowProgress )
+        TestSuite := Get ( KeySuite , TestSuite )
 
-function TTestInsightOptions.ToJSON: string;
+function TTestInsightOptions . ToJSON : string:
 
-Var
-  Obj : TJSONObject;
+    var
+        Obj : TJSONObject
 
-begin
-  Obj:=TJSONObject.Create;
-  try
-    ToJSON(Obj);
-    Result := Obj.AsJSON;
-  finally
-    Obj.Free;
-  end;
-end;
+    Obj := TJSONObject . Create
+    try:
+        ToJSON ( Obj )
+        Result := Obj . AsJSON
+    finally:
+        Obj . Free
 
-procedure TTestInsightOptions.ToJSON(aJSON: TJSONObject);
+procedure TTestInsightOptions . ToJSON ( aJSON : TJSONObject ):
 
-begin
-  with aJSON do
-    begin
-    Add(KeyExecuteTests,ExecuteTests);
-    Add(KeyShowProgress,ShowProgress);
-    Add(KeySuite,TestSuite);
-    end;
-end;
-
+    with aJSON do:
+        Add ( KeyExecuteTests , ExecuteTests )
+        Add ( KeyShowProgress , ShowProgress )
+        Add ( KeySuite , TestSuite )
 
 { TTestInsightResult }
 
-constructor TTestInsightResult.Create;
-begin
-  TestResult:=rtUnknown;
-end;
+constructor TTestInsightResult . Create:
+    TestResult := rtUnknown
 
-procedure TTestInsightResult.FromJSON(const aJSON: TJSONStringType);
+procedure TTestInsightResult . FromJSON ( const aJSON : TJSONStringType ):
 
-Var
-  D : TJSONData;
+    var
+        D : TJSONData
 
-begin
-  D:=GetJSON(aJSON);
-  try
-    if D is TJSONObject then
-      FromJSON(D as TJSONObject);
-  finally
-    D.Free;
-  end;
-end;
+    D := GetJSON ( aJSON )
+    try:
+        if D is TJSONObject then:
+            FromJSON ( D as TJSONObject )
+    finally:
+        D . Free
 
-procedure TTestInsightResult.FromJSON(const aJSON: TJSONObject);
+procedure TTestInsightResult . FromJSON ( const aJSON : TJSONObject ):
 
-begin
-  With aJSON Do
-    begin
-    TestName:=Get(KeyTestName, TestName);
-    TestUnitName:=Get(KeyTestUnitName, TestUnitName);
-    TestClassName:=Get(KeyTestClassName, TestClassName);
-    TestMethodName:=Get(KeyTestMethodName, TestMethodName);
+    With aJSON Do:
+        TestName := Get ( KeyTestName , TestName )
+        TestUnitName := Get ( KeyTestUnitName , TestUnitName )
+        TestClassName := Get ( KeyTestClassName , TestClassName )
+        TestMethodName := Get ( KeyTestMethodName , TestMethodName )
 
-    TestResult:=StringToResultType(Get(KeyResultType, ResultTypeNames[TestResult]));
-    TestDuration:=Get(KeyTestDuration, TestDuration);
-    TestStatus:=Get(Keystatus, TestStatus);
-    TestIsIgnored:=Get(keyIsIgnored,TestIsIgnored);
-    TestPhase:=StringToTestPhase(Get(KeyTestPhase,TestPhaseToString(TestPhase)));
+        TestResult := StringToResultType ( Get ( KeyResultType , ResultTypeNames [ TestResult ] ) )
+        TestDuration := Get ( KeyTestDuration , TestDuration )
+        TestStatus := Get ( Keystatus , TestStatus )
+        TestIsIgnored := Get ( keyIsIgnored , TestIsIgnored )
+        TestPhase := StringToTestPhase ( Get ( KeyTestPhase , TestPhaseToString ( TestPhase ) ) )
 
-    TestExceptionMessage:=Get(KeyExceptionMessage, TestExceptionMessage);
-    TestExceptionClass:=Get(KeyExceptionClass, TestExceptionClass);
+        TestExceptionMessage := Get ( KeyExceptionMessage , TestExceptionMessage )
+        TestExceptionClass := Get ( KeyExceptionClass , TestExceptionClass )
 
-    FailureUnitName:=Get(KeyFailureUnitName, FailureUnitName);
-    FailureMethodName:=Get(KeyFailureMethodName, FailureMethodName);
-    FailureLineNumber:=Get(KeyFailureLineNumber, FailureLineNumber);
-    FailureSourceUnitName:=Get(KeyFailureSourceUnitName,FailureSourceUnitName);
-    FailureLocationInfo:=Get(KeyFailureLocationInfo,FailureLocationInfo);
-    end;
-end;
+        FailureUnitName := Get ( KeyFailureUnitName , FailureUnitName )
+        FailureMethodName := Get ( KeyFailureMethodName , FailureMethodName )
+        FailureLineNumber := Get ( KeyFailureLineNumber , FailureLineNumber )
+        FailureSourceUnitName := Get ( KeyFailureSourceUnitName , FailureSourceUnitName )
+        FailureLocationInfo := Get ( KeyFailureLocationInfo , FailureLocationInfo )
 
-function TTestInsightResult.ToJSON: string;
+function TTestInsightResult . ToJSON : string:
 
-Var
-  Obj : TJSONObject;
+    var
+        Obj : TJSONObject
 
-begin
-  Obj:=TJSONObject.Create;
-  try
-    ToJSON(Obj);
-    Result := Obj.AsJSON;
-  finally
-    Free;
-  end;
-end;
+    Obj := TJSONObject . Create
+    try:
+        ToJSON ( Obj )
+        Result := Obj . AsJSON
+    finally:
+        Free
 
-procedure TTestInsightResult.ToJSON(aJSON: TJSONObject);
-begin
-  With aJSON do
-    begin
-    Add(KeyTestname, TestName);
-    Add(KeyTestUnitName, TestUnitName);
-    Add(KeyTestClassName, TestClassName);
-    Add(KeyTestMethodName,TestMethodName);
+procedure TTestInsightResult . ToJSON ( aJSON : TJSONObject ):
+    With aJSON do:
+        Add ( KeyTestname , TestName )
+        Add ( KeyTestUnitName , TestUnitName )
+        Add ( KeyTestClassName , TestClassName )
+        Add ( KeyTestMethodName , TestMethodName )
 
-    Add(KeyResultType, ResultTypeNames[TestResult]);
-    Add(KeyTestDuration, TestDuration);
-    Add(KeyStatus, TestStatus);
-    Add(keyIsIgnored,TestIsIgnored);
-    Add(KeyTestPhase,TestPhaseToString(TestPhase));
+        Add ( KeyResultType , ResultTypeNames [ TestResult ] )
+        Add ( KeyTestDuration , TestDuration )
+        Add ( KeyStatus , TestStatus )
+        Add ( keyIsIgnored , TestIsIgnored )
+        Add ( KeyTestPhase , TestPhaseToString ( TestPhase ) )
 
-    Add(KeyExceptionMessage, TestExceptionMessage);
-    Add(KeyExceptionClass, TestExceptionClass);
+        Add ( KeyExceptionMessage , TestExceptionMessage )
+        Add ( KeyExceptionClass , TestExceptionClass )
 
-    Add(KeyFailureUnitName, FailureUnitName);
-    Add(KeyFailureMethodName, FailureMethodName);
-    Add(KeyFailureLinenumber, FailureLineNumber);
-    Add(KeyFailureSourceUnitName,FailureSourceUnitName);
-    Add(KeyFailureLocationInfo,FailureLocationInfo);
-    end;
-end;
-
+        Add ( KeyFailureUnitName , FailureUnitName )
+        Add ( KeyFailureMethodName , FailureMethodName )
+        Add ( KeyFailureLinenumber , FailureLineNumber )
+        Add ( KeyFailureSourceUnitName , FailureSourceUnitName )
+        Add ( KeyFailureLocationInfo , FailureLocationInfo )
 
 end.
-

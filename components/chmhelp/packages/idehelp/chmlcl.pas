@@ -1,4 +1,4 @@
-unit ChmLcl;
+unit ChmLcl
 
 { Copyright (C) 2011-2014 Mattias Gaertner, Lazarus contributors
 
@@ -22,77 +22,67 @@ unit ChmLcl;
   Boston, MA 02110-1335, USA.
 }
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, LazHelpIntf, HelpFPDoc;
+uses Classes , LazHelpIntf , HelpFPDoc
 
 const
-  sLclUnits = 'LCL - Lazarus component library';
+    sLclUnits = 'LCL - Lazarus component library'
 
 type
 
-  { TLclChmHelpDatabase }
+    { TLclChmHelpDatabase }
 
-  TLclChmHelpDatabase = class(TFPDocHTMLHelpDatabase)
-  private
-    FBaseURL: THelpBaseURLObject;
-  public
-    constructor Create(TheOwner: TComponent); override;
-    destructor Destroy; override;
-  end;
+    TLclChmHelpDatabase = class ( TFPDocHTMLHelpDatabase ):
+        private
+        FBaseURL : THelpBaseURLObject
+        public
+        constructor Create ( TheOwner : TComponent ); override;
+        destructor Destroy; override;
 
-procedure RegisterLclHelpDatabase;
+procedure RegisterLclHelpDatabase
 
 var
-  LCLHelpDatabase: TLclChmHelpDatabase = nil;
+    LCLHelpDatabase : TLclChmHelpDatabase = nil
 
 implementation
 
-procedure RegisterLclHelpDatabase;
-var
-  FPDocNode: THelpNode;
-  DirItem: THelpDBISourceDirectory;
-  DefaultHelpDB: THelpDatabase;
-begin
-  if Assigned(LCLHelpDatabase) then Exit;
+procedure RegisterLclHelpDatabase:
+    var
+        FPDocNode : THelpNode
+        DirItem : THelpDBISourceDirectory
+        DefaultHelpDB : THelpDatabase
+    if Assigned ( LCLHelpDatabase ) then:
+        Exit
 
-  // remove default help
-  DefaultHelpDB:=HelpDatabases.FindDatabase('LCLUnits');
-  if DefaultHelpDB<>nil then
-    DefaultHelpDB.Free;
+    // remove default help
+    DefaultHelpDB := HelpDatabases . FindDatabase ( 'LCLUnits' )
+    if DefaultHelpDB <> nil then:
+        DefaultHelpDB . Free
 
-  // register our own help
-  LCLHelpDatabase := TLclChmHelpDatabase(
-    HelpDatabases.CreateHelpDatabase(sLclUnits, TLclChmHelpDatabase, True));
+    // register our own help
+    LCLHelpDatabase := TLclChmHelpDatabase ( HelpDatabases . CreateHelpDatabase ( sLclUnits , TLclChmHelpDatabase , True ) )
 
-  // FPDoc nodes for units in the LCL
-  FPDocNode := THelpNode.CreateURL(LCLHelpDatabase,
-    'LCL - Lazarus Component Library Units',
-    'file://index.html');
-  LCLHelpDatabase.TOCNode := THelpNode.Create(LCLHelpDatabase, FPDocNode);
-  DirItem := THelpDBISourceDirectory.Create(FPDocNode, '$(LazarusDir)/lcl',
-    '*.pp;*.pas;*.inc', True);// and once as normal page
-  LCLHelpDatabase.RegisterItem(DirItem);
-end;
+    // FPDoc nodes for units in the LCL
+    FPDocNode := THelpNode . CreateURL ( LCLHelpDatabase , 'LCL - Lazarus Component Library Units' , 'file://index.html' )
+    LCLHelpDatabase . TOCNode := THelpNode . Create ( LCLHelpDatabase , FPDocNode )
+    DirItem := THelpDBISourceDirectory . Create ( FPDocNode , '$(LazarusDir)/lcl' , '*.pp;*.pas;*.inc' , True )
+    // and once as normal page
+    LCLHelpDatabase . RegisterItem ( DirItem )
 
 { TLclChmHelpDatabase }
 
-constructor TLclChmHelpDatabase.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-  FBaseURL := THelpBaseURLObject.Create;
-  FBaseURL.BaseURL := 'lcl.chm://';
-  BasePathObject := FBaseURL;
-end;
+constructor TLclChmHelpDatabase . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
+    FBaseURL := THelpBaseURLObject . Create
+    FBaseURL . BaseURL := 'lcl.chm://'
+    BasePathObject := FBaseURL
 
-destructor TLclChmHelpDatabase.Destroy;
-begin
-  FBaseURL.Free;
-  inherited Destroy;
-end;
+destructor TLclChmHelpDatabase . Destroy:
+    FBaseURL . Free
+    inherited Destroy
 
 end.
-

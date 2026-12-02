@@ -1,4 +1,4 @@
-unit frUnitCaps;
+unit frUnitCaps
 {(*}
 (*------------------------------------------------------------------------------
  Delphi Code formatter source code 
@@ -28,85 +28,58 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Classes, Controls, Forms, StdCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , Controls , Forms , StdCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfrUnitNameCaps }
+    { TfrUnitNameCaps }
 
-  TfrUnitNameCaps = class(TAbstractIDEOptionsEditor)
-    mWords: TMemo;
-    cbEnableAnyWords: TCheckBox;
-    Label1: TLabel;
-    procedure FrameResize(Sender: TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfrUnitNameCaps = class ( TAbstractIDEOptionsEditor ):
+        mWords : TMemo
+        cbEnableAnyWords : TCheckBox
+        Label1 : TLabel
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , JcfUIConsts , JcfIdeRegister
 
-constructor TfrUnitNameCaps.Create(AOwner: TComponent);
-begin
-  inherited;
+constructor TfrUnitNameCaps . Create ( AOwner : TComponent ):
+    inherited
 
-end;
+function TfrUnitNameCaps . GetTitle : String:
+    Result := lisCapsUnitNamesUnitNames
 
-function TfrUnitNameCaps.GetTitle: String;
-begin
-  Result := lisCapsUnitNamesUnitNames;
-end;
+procedure TfrUnitNameCaps . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbEnableAnyWords . Caption := lisCapsAnyWordEnable
+    Label1 . Caption := lisCapsUnitNamesSetCapitalisationOnTheseUnitNames
+    JCFOptionsFrameDialogs [ JCFOptionUnitName ] := Self
 
-procedure TfrUnitNameCaps.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbEnableAnyWords.Caption := lisCapsAnyWordEnable;
-  Label1.Caption := lisCapsUnitNamesSetCapitalisationOnTheseUnitNames;
-  JCFOptionsFrameDialogs[JCFOptionUnitName] := Self;
-end;
+procedure TfrUnitNameCaps . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . UnitNameCaps do:
+        cbEnableAnyWords . Checked := Enabled
+        mWords . Lines . Assign ( Words )
 
-procedure TfrUnitNameCaps.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.UnitNameCaps do
-  begin
-    cbEnableAnyWords.Checked := Enabled;
-    mWords.Lines.Assign(Words);
-  end;
+procedure TfrUnitNameCaps . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . UnitNameCaps do:
+        Enabled := cbEnableAnyWords . Checked
+        Words . Assign ( mWords . Lines )
 
-end;
+class function TfrUnitNameCaps . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
-procedure TfrUnitNameCaps.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.UnitNameCaps do
-  begin
-    Enabled := cbEnableAnyWords.Checked;
-    Words.Assign(mWords.Lines);
-  end;
-
-end;
-
-class function TfrUnitNameCaps.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
-
-procedure TfrUnitNameCaps.FrameResize(Sender: TObject);
-begin
-  mWords.Height := ClientHeight -
-    (cbEnableAnyWords.Top + cbEnableAnyWords.Height + GUI_PAD);
-end;
+procedure TfrUnitNameCaps . FrameResize ( Sender : TObject ):
+    mWords . Height := ClientHeight - ( cbEnableAnyWords . Top + cbEnableAnyWords . Height + GUI_PAD )
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfrUnitNameCaps, JCFOptionUnitName, JCFOptionObjectPascal);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfrUnitNameCaps , JCFOptionUnitName , JCFOptionObjectPascal )
 end.

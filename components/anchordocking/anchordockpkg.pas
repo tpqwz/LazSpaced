@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit anchordockpkg;
@@ -15,9 +15,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('AnchorDockPanel', @AnchorDockPanel.Register);
+ RegisterUnit('AnchorDockPanel', @AnchorDockPanel.Register);
 end;
 
 initialization
-  RegisterPackage('AnchorDocking', @Register);
+ RegisterPackage('AnchorDocking', @Register);
 end.

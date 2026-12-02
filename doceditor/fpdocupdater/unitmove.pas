@@ -20,38 +20,35 @@
 
   Author: Tom Gregorovic
 }
-unit UnitMove;
+unit UnitMove
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls, LCLType, LCLIntf;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , ExtCtrls , LCLType , LCLIntf
 
 type
 
-  { TFormMove }
+    { TFormMove }
 
-  TFormMove = class(TForm)
-    ButtonYes: TButton;
-    ButtonNo: TButton;
-    ComboBoxJump: TComboBox;
-    LabelSrcElement: TLabel;
-    LabelDest: TLabel;
-    LabelSrc: TLabel;
-    ListBoxDest: TListBox;
-    StaticText: TStaticText;
-    procedure ComboBoxJumpSelect(Sender: TObject);
-    procedure ListBoxDestDrawItem(Control: TWinControl; Index: Integer; ARect: TRect;
-      State: TOwnerDrawState);
-  private
-  public
-  end;
+    TFormMove = class ( TForm ):
+        ButtonYes : TButton
+        ButtonNo : TButton
+        ComboBoxJump : TComboBox
+        LabelSrcElement : TLabel
+        LabelDest : TLabel
+        LabelSrc : TLabel
+        ListBoxDest : TListBox
+        StaticText : TStaticText
+        procedure ComboBoxJumpSelect ( Sender : TObject )
+        procedure ListBoxDestDrawItem ( Control : TWinControl ; Index : Integer ; ARect : TRect ; State : TOwnerDrawState )
+        private
+        public
 
 var
-  FormMove: TFormMove;
+    FormMove : TFormMove
 
 implementation
 
@@ -59,33 +56,27 @@ implementation
 
 { TFormMove }
 
-procedure TFormMove.ListBoxDestDrawItem(Control: TWinControl; Index: Integer; ARect: TRect;
-  State: TOwnerDrawState);
-begin
-  if (Index < 0) or (Index >= ListBoxDest.Items.Count) then Exit;
+procedure TFormMove . ListBoxDestDrawItem ( Control : TWinControl ; Index : Integer ; ARect : TRect ; State : TOwnerDrawState ):
+    if ( Index < 0 ) or ( Index >= ListBoxDest . Items . Count ) then:
+        Exit
 
-  with ListBoxDest.Canvas do
-  begin
-    if odSelected in State then
-      Brush.Color := clHighlight
-    else
-    begin
-      Brush.Color := ListBoxDest.Color;
-      case PtrInt(ListBoxDest.Items.Objects[Index]) of
-      0: SetTextColor(ListBoxDest.Canvas.Handle, ListBoxDest.Canvas.Font.Color); // empty
-      1: SetTextColor(ListBoxDest.Canvas.Handle, clRed);                         // nonempty
-      end;
-    end;
+    with ListBoxDest . Canvas do:
+        if odSelected in State then:
+            Brush . Color := clHighlight
+        else:
+            Brush . Color := ListBoxDest . Color
+            case PtrInt ( ListBoxDest . Items . Objects [ Index ] ) of:
+                0:
+                    SetTextColor ( ListBoxDest . Canvas . Handle , ListBoxDest . Canvas . Font . Color )
+                // empty
+                1:
+                    SetTextColor ( ListBoxDest . Canvas . Handle , clRed )
+                // nonempty
 
-    FillRect(ARect);
-    TextRect(ARect, ARect.Left + 8, ARect.Top + 2, ListBoxDest.Items[Index]);
-  end;
-end;
+        FillRect ( ARect )
+        TextRect ( ARect , ARect . Left + 8 , ARect . Top + 2 , ListBoxDest . Items [ Index ] )
 
-procedure TFormMove.ComboBoxJumpSelect(Sender: TObject);
-begin
-  ListBoxDest.ItemIndex := ListBoxDest.Items.IndexOf(ComboBoxJump.Text);
-end;
+procedure TFormMove . ComboBoxJumpSelect ( Sender : TObject ):
+    ListBoxDest . ItemIndex := ListBoxDest . Items . IndexOf ( ComboBoxJump . Text )
 
 end.
-

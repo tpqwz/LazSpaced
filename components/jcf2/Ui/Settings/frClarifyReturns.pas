@@ -23,131 +23,108 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frClarifyReturns;
+unit frClarifyReturns
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls, ExtCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , ExtCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfClarifyReturns }
+    { TfClarifyReturns }
 
-  TfClarifyReturns = class(TAbstractIDEOptionsEditor)
-    rgReturnChars: TRadioGroup;
-    gbRemoveReturns: TGroupBox;
-    cbRemoveProcDefReturns: TCheckBox;
-    cbRemoveVarReturns: TCheckBox;
-    cbRemoveExprReturns: TCheckBox;
-    cbRemovePropertyReturns: TCheckBox;
-    cbRemoveReturns: TCheckBox;
-    gbInsert: TGroupBox;
-    cbUsesClauseOnePerLine: TCheckBox;
-    cbInsertReturns: TCheckBox;
-    cbBreakAfterUses: TCheckBox;
-    procedure FrameResize(Sender:TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfClarifyReturns = class ( TAbstractIDEOptionsEditor ):
+        rgReturnChars : TRadioGroup
+        gbRemoveReturns : TGroupBox
+        cbRemoveProcDefReturns : TCheckBox
+        cbRemoveVarReturns : TCheckBox
+        cbRemoveExprReturns : TCheckBox
+        cbRemovePropertyReturns : TCheckBox
+        cbRemoveReturns : TCheckBox
+        gbInsert : TGroupBox
+        cbUsesClauseOnePerLine : TCheckBox
+        cbInsertReturns : TCheckBox
+        cbBreakAfterUses : TCheckBox
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  SettingsTypes, JcfSettings, JcfUIConsts, JcfIdeRegister;
+uses SettingsTypes , JcfSettings , JcfUIConsts , JcfIdeRegister
 
-procedure TfClarifyReturns.FrameResize(Sender:TObject);
-begin
-  gbInsert.Width := (Width-18) div 2;
-end;
+procedure TfClarifyReturns . FrameResize ( Sender : TObject ):
+    gbInsert . Width := ( Width - 18 ) div 2
 
-constructor TfClarifyReturns.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_RETURNS;
-end;
+constructor TfClarifyReturns . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_RETURNS;
 
-function TfClarifyReturns.GetTitle: String;
-begin
-  Result := lisReturnsReturns;
-end;
+function TfClarifyReturns . GetTitle : String:
+    Result := lisReturnsReturns
 
-procedure TfClarifyReturns.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  gbRemoveReturns.Caption := lisReturnsRemoveReturns;
-  cbRemoveReturns.Caption := lisReturnsInMiscBadPlaces;
-  cbRemovePropertyReturns.Caption := lisReturnsInProperties;
-  cbRemoveProcDefReturns.Caption := lisReturnsInProcedureDefinitions;
-  cbRemoveVarReturns.Caption := lisReturnsInVariableDeclarations;
-  cbRemoveExprReturns.Caption := lisReturnsInExpressions;
+procedure TfClarifyReturns . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    gbRemoveReturns . Caption := lisReturnsRemoveReturns
+    cbRemoveReturns . Caption := lisReturnsInMiscBadPlaces
+    cbRemovePropertyReturns . Caption := lisReturnsInProperties
+    cbRemoveProcDefReturns . Caption := lisReturnsInProcedureDefinitions
+    cbRemoveVarReturns . Caption := lisReturnsInVariableDeclarations
+    cbRemoveExprReturns . Caption := lisReturnsInExpressions
 
-  gbInsert.Caption := lisReturnsInsertReturns;
-  cbInsertReturns.Caption := lisReturnsInMiscGoodPlaces;
-  cbUsesClauseOnePerLine.Caption := lisReturnsOneUsesClauseItemPerLine;
-  cbBreakAfterUses.Caption := lisReturnsAfterUses;
+    gbInsert . Caption := lisReturnsInsertReturns
+    cbInsertReturns . Caption := lisReturnsInMiscGoodPlaces
+    cbUsesClauseOnePerLine . Caption := lisReturnsOneUsesClauseItemPerLine
+    cbBreakAfterUses . Caption := lisReturnsAfterUses
 
-  rgReturnChars.Caption := lisReturnsReturnChars;
-  rgReturnChars.Items[0] := lisReturnsLeaveAsIs;
-  rgReturnChars.Items[1] := lisReturnsConvertToCarriageReturn;
-  rgReturnChars.Items[2] := lisReturnsConvertToCarriageReturnLinefeed;
-  JCFOptionsFrameDialogs[JCFOptionReturns] := Self;
-end;
+    rgReturnChars . Caption := lisReturnsReturnChars
+    rgReturnChars . Items [ 0 ] := lisReturnsLeaveAsIs
+    rgReturnChars . Items [ 1 ] := lisReturnsConvertToCarriageReturn
+    rgReturnChars . Items [ 2 ] := lisReturnsConvertToCarriageReturnLinefeed
+    JCFOptionsFrameDialogs [ JCFOptionReturns ] := Self
 
 {-------------------------------------------------------------------------------
   worker procs }
 
-procedure TfClarifyReturns.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    cbRemoveReturns.Checked     := RemoveBadReturns;
-    cbRemovePropertyReturns.Checked := RemovePropertyReturns;
-    cbRemoveProcDefReturns.Checked := RemoveProcedureDefReturns;
-    cbRemoveVarReturns.Checked  := RemoveVarReturns;
-    cbRemoveExprReturns.Checked := RemoveExpressionReturns;
+procedure TfClarifyReturns . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        cbRemoveReturns . Checked := RemoveBadReturns
+        cbRemovePropertyReturns . Checked := RemovePropertyReturns
+        cbRemoveProcDefReturns . Checked := RemoveProcedureDefReturns
+        cbRemoveVarReturns . Checked := RemoveVarReturns
+        cbRemoveExprReturns . Checked := RemoveExpressionReturns
 
-    cbInsertReturns.Checked := AddGoodReturns;
-    cbUsesClauseOnePerLine.Checked := UsesClauseOnePerLine;
-    cbBreakAfterUses.Checked := BreakAfterUses;
+        cbInsertReturns . Checked := AddGoodReturns
+        cbUsesClauseOnePerLine . Checked := UsesClauseOnePerLine
+        cbBreakAfterUses . Checked := BreakAfterUses
 
-    rgReturnChars.ItemIndex := Ord(ReturnChars);
-  end;
-end;
+        rgReturnChars . ItemIndex := Ord ( ReturnChars )
 
-procedure TfClarifyReturns.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    RemoveBadReturns      := cbRemoveReturns.Checked;
-    RemovePropertyReturns := cbRemovePropertyReturns.Checked;
-    RemoveProcedureDefReturns := cbRemoveProcDefReturns.Checked;
-    RemoveVarReturns      := cbRemoveVarReturns.Checked;
-    RemoveExpressionReturns := cbRemoveExprReturns.Checked;
+procedure TfClarifyReturns . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        RemoveBadReturns := cbRemoveReturns . Checked
+        RemovePropertyReturns := cbRemovePropertyReturns . Checked
+        RemoveProcedureDefReturns := cbRemoveProcDefReturns . Checked
+        RemoveVarReturns := cbRemoveVarReturns . Checked
+        RemoveExpressionReturns := cbRemoveExprReturns . Checked
 
-    AddGoodReturns := cbInsertReturns.Checked;
-    UsesClauseOnePerLine := cbUsesClauseOnePerLine.Checked;
-    BreakAfterUses := cbBreakAfterUses.Checked;
+        AddGoodReturns := cbInsertReturns . Checked
+        UsesClauseOnePerLine := cbUsesClauseOnePerLine . Checked
+        BreakAfterUses := cbBreakAfterUses . Checked
 
-    ReturnChars := TReturnChars(rgReturnChars.ItemIndex);
-  end;
-end;
+        ReturnChars := TReturnChars ( rgReturnChars . ItemIndex )
 
-class function TfClarifyReturns.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfClarifyReturns . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfClarifyReturns, JCFOptionReturns, JCFOptionLongLines);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfClarifyReturns , JCFOptionReturns , JCFOptionLongLines )
 end.

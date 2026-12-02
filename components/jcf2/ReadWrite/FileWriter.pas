@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit FileWriter;
+unit FileWriter
 
 { AFS 28 November 1999
   Writer - final output stage of code formattter
@@ -36,65 +36,56 @@ unit FileWriter;
 
 interface
 
-uses SysUtils, CodeWriter;
+uses SysUtils , CodeWriter
 
 type
-  TFileWriter = class(TCodeWriter)
-  private
-    { properties }
-    FOutputFileName: string;
-    procedure SetOutputFileName(const Value: string);
+    TFileWriter = class ( TCodeWriter ):
+        private
+        { properties }
+        FOutputFileName : string
+        procedure SetOutputFileName ( const Value : string )
 
-  protected
+        protected
 
-  public
-    constructor Create; override;
-
-    procedure Close; override;
-
-    property OutputFileName: string Read FOutputFileName Write SetOutputFileName;
-  end;
+        public
+        constructor Create; override;
+        procedure Close; override;
+        property OutputFileName : string Read FOutputFileName Write SetOutputFileName
 
 implementation
 
-constructor TFileWriter.Create;
-begin
-  inherited;
-  FOutputFileName := '';
-end;
+constructor TFileWriter . Create:
+    inherited
+    FOutputFileName := ''
 
-procedure TFileWriter.SetOutputFileName(const Value: string);
-begin
-  FOutputFileName := Value;
-end;
+procedure TFileWriter . SetOutputFileName ( const Value : string ):
+    FOutputFileName := Value
 
-procedure TFileWriter.Close;
-var
-  lfOutput: file;
-  pChars:   Pointer;
-begin
-  if BOF then
-    exit;
+procedure TFileWriter . Close:
+    var
+        lfOutput : file
+        pChars : Pointer
+    if BOF then:
+        exit
 
-  Assert(OutputFileName <> '');
-  Assert( not FileExists(OutputFileName));
+    Assert ( OutputFileName <> '' )
+    Assert ( not FileExists ( OutputFileName ) )
 
-  BeforeWrite;
-  pChars := pchar(fsDestText);
+    BeforeWrite
+    pChars := pchar ( fsDestText )
 
-  { write the file }
-  AssignFile(lfOutput, OutputFileName);
-  Rewrite(lfOutput, 1);
-  {$PUSH}
-  {$WARNINGS OFF}
-  BlockWrite(lfOutput, pChars^, Length(fsDestText));
-  {$POP}
-  CloseFile(lfOutput);
+    { write the file }
+    AssignFile ( lfOutput , OutputFileName )
+    Rewrite ( lfOutput , 1 )
+    {$PUSH}
+    {$WARNINGS OFF}
+    BlockWrite ( lfOutput , pChars ^ , Length ( fsDestText ) )
+    {$POP}
+    CloseFile ( lfOutput )
 
-  { reset state }
-  FOutputFileName := '';
-  fsDestText := '';
-  fbBOF := True;
-end;
+    { reset state }
+    FOutputFileName := ''
+    fsDestText := ''
+    fbBOF := True
 
 end.

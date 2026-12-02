@@ -5,1002 +5,740 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program flash_rasterizer ;
-{$mode Delphi}
-
-uses
- SysUtils ,
- agg_basics ,
- agg_array ,
- agg_color ,
- agg_platform_support ,
- agg_rendering_buffer ,
- agg_trans_viewport ,
- agg_path_storage ,
- agg_conv_transform ,
- agg_conv_curve ,
- agg_conv_stroke ,
- agg_gsv_text ,
- agg_scanline_u ,
- agg_scanline_bin ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_render_scanlines ,
- agg_rasterizer_scanline_aa ,
- agg_rasterizer_compound_aa ,
- agg_span_allocator ,
- agg_gamma_lut ,
- agg_pixfmt ,
- agg_pixfmt_rgba ,
- agg_bounding_rect ,
- agg_vertex_source ,
- agg_trans_affine ,
- agg_math ,
- agg_math_stroke ,
- file_utils_ ;
-
-{$I agg_mode.inc }
-
-const
- flip_y = false;
-
-type
- path_style_ptr = ^path_style;
- path_style = record
-   path_id : unsigned;
-
-   left_fill  ,
-   right_fill ,
-   line       : int;
-
-  end;
-
- compound_shape = object(vertex_source )
-  private
-   m_path   : path_storage;
-   m_affine : trans_affine;
-   m_curve  : conv_curve;
-   m_trans  : conv_transform;
-   m_styles : pod_bvector;
-
-   m_x1 ,
-   m_y1 ,
-   m_x2 ,
-   m_y2 : double;
-
-   m_fd : api_file;
-
-  public
-   constructor Construct;
-   destructor  Destruct; virtual;
-
-   function  open(fname : AnsiString ) : boolean;
-   function  read_next : boolean;
-
-   function  operator_array(i : unsigned ) : unsigned; virtual;
-   function  paths : unsigned;
-   function  style(i : unsigned ) : path_style_ptr;
-
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-   function  scale : double; overload;
-   procedure scale(w ,h : double ); overload;
-
-   procedure approximation_scale(s : double );
-
-   function  hit_test(x ,y ,r : double ) : int;
-
-   procedure modify_vertex(i : unsigned; x ,y : double );
-
-  end;
-
-// Testing class, color provider and span generator
- test_styles = object(style_handler )
-  private
-   m_solid_colors ,
-   m_gradient     : aggclr_ptr;
-
-  public
-   constructor Construct(solid_colors ,gradient : aggclr_ptr );
-
-   function  is_solid(style : unsigned ) : boolean; virtual;
-   function  color   (style : unsigned ) : aggclr_ptr; virtual;
+program flash_rasterizer:
+    {$mode Delphi}
+
+    uses SysUtils , agg_basics , agg_array , agg_color , agg_platform_support , agg_rendering_buffer , agg_trans_viewport , agg_path_storage , agg_conv_transform , agg_conv_curve , agg_conv_stroke , agg_gsv_text , agg_scanline_u , agg_scanline_bin , agg_renderer_base , agg_renderer_scanline , agg_render_scanlines , agg_rasterizer_scanline_aa , agg_rasterizer_compound_aa , agg_span_allocator , agg_gamma_lut , agg_pixfmt , agg_pixfmt_rgba , agg_bounding_rect , agg_vertex_source , agg_trans_affine , agg_math , agg_math_stroke , file_utils_
+
+    {$I agg_mode.inc }
+
+    const
+        flip_y = false
+
+    type
+        path_style_ptr = ^ path_style
+        path_style = record:
+            path_id : unsigned
+
+            left_fill , right_fill , line : int
 
-   procedure generate_span(span : aggclr_ptr; x ,y : int; len ,style : unsigned ); virtual;
+        compound_shape = object ( vertex_source ):
+            private
+            m_path : path_storage
+            m_affine : trans_affine
+            m_curve : conv_curve
+            m_trans : conv_transform
+            m_styles : pod_bvector
 
-  end;
+            m_x1 , m_y1 , m_x2 , m_y2 : double
 
- the_application = object(platform_support )
-  private
-   m_shape    : compound_shape;
-   m_colors   : array[0..99 ] of aggclr;
-   m_scale    : trans_affine;
-   m_gamma    : gamma_lut;
-   m_gradient : pod_array;
+            m_fd : api_file
 
-   m_point_idx ,
-   m_hit_x     ,
-   m_hit_y     : int;
+            public
+            constructor Construct
+            destructor Destruct; virtual;
+            function open ( fname : AnsiString ) : boolean
+            function read_next : boolean
 
-  public
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+            function operator_array ( i : unsigned ) : unsigned; virtual;
+            function paths : unsigned
+            function style ( i : unsigned ) : path_style_ptr
 
-   function  open(fname : AnsiString ) : boolean;
-   procedure read_next;
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
+            function scale : double; overload;
+            procedure scale ( w , h : double ); overload;
+            procedure approximation_scale ( s : double )
 
-   procedure on_draw; virtual;
+            function hit_test ( x , y , r : double ) : int
 
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_up  (x ,y : int; flags : unsigned ); virtual;
+            procedure modify_vertex ( i : unsigned ; x , y : double )
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+        // Testing class, color provider and span generator
+        test_styles = object ( style_handler ):
+            private
+            m_solid_colors , m_gradient : aggclr_ptr
 
-  end;
+            public
+            constructor Construct ( solid_colors , gradient : aggclr_ptr )
 
-{ CONSTRUCT }
-constructor compound_shape.Construct;
-begin
- m_path.Construct;
- m_affine.Construct;
- m_curve.Construct (@m_path );
- m_trans.Construct (@m_curve ,@m_affine );
- m_styles.Construct(sizeof(path_style ) );
+            function is_solid ( style : unsigned ) : boolean; virtual;
+            function color ( style : unsigned ) : aggclr_ptr; virtual;
+            procedure generate_span ( span : aggclr_ptr ; x , y : int ; len , style : unsigned ); virtual;
 
-end;
+        the_application = object ( platform_support ):
+            private
+            m_shape : compound_shape
+            m_colors : array [ 0 .. 99 ] of aggclr
+            m_scale : trans_affine
+            m_gamma : gamma_lut
+            m_gradient : pod_array
 
-{ DESTRUCT }
-destructor compound_shape.Destruct;
-begin
- m_path.Destruct;
- m_curve.Destruct;
- m_styles.Destruct;
+            m_point_idx , m_hit_x , m_hit_y : int
 
- if m_fd.isOpened then
-  api_close_file(m_fd );
+            public
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-end;
+            function open ( fname : AnsiString ) : boolean
+            procedure read_next
 
-{ OPEN }
-function compound_shape.open(fname : AnsiString ) : boolean;
-begin
- result:=api_open_file(m_fd ,fname );
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_up ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
-end;
+        { CONSTRUCT }
+    constructor compound_shape . Construct:
+        m_path . Construct
+        m_affine . Construct
+        m_curve . Construct ( @ m_path )
+        m_trans . Construct ( @ m_curve , @ m_affine )
+        m_styles . Construct ( sizeof ( path_style ) )
 
-{ fgets }
-function fgets(buf : char_ptr; max : int; var f : api_file ) : char_ptr;
-var
- read : int;
+    { DESTRUCT }
+    destructor compound_shape . Destruct:
+        m_path . Destruct
+        m_curve . Destruct
+        m_styles . Destruct
 
-begin
- result:=buf;
+        if m_fd . isOpened then:
+            api_close_file ( m_fd )
 
- while max > 1 do
-  begin
-   if not api_read_file(f ,buf ,1 ,read ) then
-    begin
-     result:=NIL;
+    { OPEN }
+    function compound_shape . open ( fname : AnsiString ) : boolean:
+        result := api_open_file ( m_fd , fname )
 
-     exit;
+    { fgets }
+    function fgets ( buf : char_ptr ; max : int ; var f : api_file ) : char_ptr:
+        var
+            read : int
 
-    end;
+        result := buf
 
-   if read = 0 then
-    if buf = result then
-     begin
-      result:=NIL;
+        while max > 1 do:
+            if not api_read_file ( f , buf , 1 , read ) then:
+                result := NIL
 
-      exit;
+                exit
 
-     end
-    else
-     break;
+            if read = 0 then:
+                if buf = result then:
+                    result := NIL
 
-   case buf^ of
-    #13 ,#10 ,#9 :
-     break;
+                    exit
 
-   end;
+                else:
+                    break
 
-   dec(max );
-   inc(ptrcomp(buf ) ,read );
+            case buf ^ of:
+                #13 , #10 , #9:
+                    break
 
-  end;
+            dec ( max )
+            inc ( ptrcomp ( buf ) , read )
 
- if max >= 1 then
-  buf^:=#0;
+        if max >= 1 then:
+            buf ^ := #0
 
-end;
+    var
+        g_buff : char_ptr
 
-var
- g_buff : char_ptr;
+        { strtok }
+    function strtok ( buff : char_ptr ) : char_ptr:
+        result := NIL
 
-{ strtok }
-function strtok(buff : char_ptr ) : char_ptr;
-begin
- result:=NIL;
+        if buff <> NIL then:
+            g_buff := buff
 
- if buff <> NIL then
-  g_buff:=buff;
+        while ( g_buff <> NIL ) and ( g_buff ^ <> #0 ) do:
+            if result = NIL then:
+                result := g_buff
 
- while (g_buff <> NIL ) and
-       (g_buff^ <> #0 ) do
-  begin
-   if result = NIL then
-    result:=g_buff;
+            case g_buff ^ of:
+                ' ' , #13 , #10:
+                    g_buff ^ := #0
 
-   case g_buff^ of
-    ' ' ,#13 ,#10 :
-     begin
-      g_buff^:=#0;
+                    inc ( ptrcomp ( g_buff ) )
 
-      inc(ptrcomp(g_buff ) );
+                    break
 
-      break;
+            inc ( ptrcomp ( g_buff ) )
 
-     end;
+    { READ_NEXT }
+    function compound_shape . read_next : boolean:
+        var
+            ax , ay , cx , cy : double
 
-   end;
+            buf : array [ 0 .. 1023 ] of char
 
-   inc(ptrcomp(g_buff ) );
+            ts : char_ptr
 
-  end;
+            style_ : path_style
 
-end;
+            code : int
 
-{ READ_NEXT }
-function compound_shape.read_next : boolean;
-var
- ax ,ay ,cx ,cy : double;
+        m_path . remove_all
+        m_styles . remove_all
 
- buf : array[0..1023 ] of char;
+        if m_fd . isOpened then:
+            repeat:
+                if fgets ( @ buf [ 0 ] , 1022 , m_fd ) = NIL then:
+                    result := false
 
- ts : char_ptr;
+                    exit
 
- style_ : path_style;
+                if buf [ 0 ] = '=' then:
+                    break
 
- code : int;
+            until false
 
-begin
- m_path.remove_all;
- m_styles.remove_all;
+            while fgets ( @ buf [ 0 ] , 1022 , m_fd ) <> NIL do:
+                if buf [ 0 ] = '!' then:
+                    break
 
- if m_fd.isOpened then
-  begin
-   repeat
-    if fgets(@buf[0 ] ,1022 ,m_fd ) = NIL then
-     begin
-      result:=false;
+                if buf [ 0 ] = 'P' then:
+                    // BeginPath
+                    style_ . path_id := m_path . start_new_path
 
-      exit;
+                    ts := strtok ( @ buf [ 0 ] )
+                    // Path;
+                    ts := strtok ( NIL )
+                    // left_style
 
-     end;
+                    Val ( PChar ( ts ) , style_ . left_fill , code )
 
-    if buf[0 ] = '=' then
-     break;
+                    ts := strtok ( NIL )
+                    // right_style
 
-   until false;
+                    Val ( PChar ( ts ) , style_ . right_fill , code )
 
-   while fgets(@buf[0 ] ,1022 ,m_fd ) <> NIL do
-    begin
-     if buf[0 ] = '!' then
-      break;
+                    ts := strtok ( NIL )
+                    // line_style
 
-     if buf[0 ] = 'P' then
-      begin
-      // BeginPath
-       style_.path_id:=m_path.start_new_path;
+                    Val ( PChar ( ts ) , style_ . line , code )
 
-       ts:=strtok(@buf[0 ] ); // Path;
-       ts:=strtok(NIL ); // left_style
+                    ts := strtok ( NIL )
+                    // ax
 
-       Val(PChar(ts ) ,style_.left_fill ,code );
+                    Val ( PChar ( ts ) , ax , code )
 
-       ts:=strtok(NIL ); // right_style
+                    ts := strtok ( NIL )
+                    // ay
 
-       Val(PChar(ts ) ,style_.right_fill ,code );
+                    Val ( PChar ( ts ) , ay , code )
 
-       ts:=strtok(NIL ); // line_style
+                    m_path . move_to ( ax , ay )
+                    m_styles . add ( @ style_ )
 
-       Val(PChar(ts ) ,style_.line ,code );
+                if buf [ 0 ] = 'C' then:
+                    ts := strtok ( @ buf [ 0 ] )
+                    // Curve;
+                    ts := strtok ( NIl )
+                    // cx
 
-       ts:=strtok(NIL ); // ax
+                    Val ( PChar ( ts ) , cx , code )
 
-       Val(PChar(ts ) ,ax ,code );
+                    ts := strtok ( NIL )
+                    // cy
 
-       ts:=strtok(NIL ); // ay
+                    Val ( PChar ( ts ) , cy , code )
 
-       Val(PChar(ts ) ,ay ,code );
+                    ts := strtok ( NIL )
+                    // ax
 
-       m_path.move_to(ax ,ay );
-       m_styles.add  (@style_ );
+                    Val ( PChar ( ts ) , ax , code )
 
-      end;
+                    ts := strtok ( NIL )
+                    // ay
 
-     if buf[0 ] = 'C' then
-      begin
-       ts:=strtok(@buf[0 ] ); // Curve;
-       ts:=strtok(NIl ); // cx
+                    Val ( PChar ( ts ) , ay , code )
 
-       Val(PChar(ts ) ,cx ,code );
+                    m_path . curve3 ( cx , cy , ax , ay )
 
-       ts:=strtok(NIL ); // cy
+                if buf [ 0 ] = 'L' then:
+                    ts := strtok ( @ buf [ 0 ] )
+                    // Line;
+                    ts := strtok ( NIL )
+                    // ax
 
-       Val(PChar(ts ) ,cy ,code );
+                    Val ( PChar ( ts ) , ax , code )
 
-       ts:=strtok(NIL ); // ax
+                    ts := strtok ( NIL )
+                    // ay
 
-       Val(PChar(ts ) ,ax ,code );
+                    Val ( PChar ( ts ) , ay , code )
 
-       ts:=strtok(NIL ); // ay
+                    m_path . line_to ( ax , ay )
 
-       Val(PChar(ts ) ,ay ,code );
+                if buf [ 0 ] = '<' then:
+                    // EndPath
 
-       m_path.curve3(cx ,cy ,ax ,ay );
+            result := true
 
-      end;
+        else:
+            result := false
 
-     if buf[0 ] = 'L' then
-      begin
-       ts:=strtok(@buf[0 ] ); // Line;
-       ts:=strtok(NIL ); // ax
+    { OPERATOR_ARRAY }
+    function compound_shape . operator_array ( i : unsigned ) : unsigned:
+        result := path_style_ptr ( m_styles . array_operator ( i ) ) ^ . path_id
 
-       Val(PChar(ts ) ,ax ,code );
+    { PATHS }
+    function compound_shape . paths : unsigned:
+        result := m_styles . size
 
-       ts:=strtok(NIL ); // ay
+    { STYLE }
+    function compound_shape . style ( i : unsigned ) : path_style_ptr:
+        result := path_style_ptr ( m_styles . array_operator ( i ) )
 
-       Val(PChar(ts ) ,ay ,code );
+    { REWIND }
+    procedure compound_shape . rewind ( path_id : unsigned ):
+        m_trans . rewind ( path_id )
 
-       m_path.line_to(ax ,ay );
+    { VERTEX }
+    function compound_shape . vertex ( x , y : double_ptr ) : unsigned:
+        result := m_trans . vertex ( x , y )
 
-      end;
+    { SCALE }
+    function compound_shape . scale : double:
+        result := m_affine . scale
 
-     if buf[0 ] = '<' then
-      begin
-      // EndPath
-      end;
+    { SCALE }
+    procedure compound_shape . scale ( w , h : double ):
+        var
+            x1 , y1 , x2 , y2 : double
 
-    end;
+            vp : trans_viewport
 
-   result:=true;
+        m_affine . reset
 
-  end
- else
-  result:=false;
+        bounding_rect_vs ( @ m_path , @ self , 0 , m_styles . size , @ x1 , @ y1 , @ x2 , @ y2 )
 
-end;
+        if ( x1 < x2 ) and ( y1 < y2 ) then:
+            vp . Construct
+            vp . preserve_aspect_ratio ( 0.5 , 0.5 , aspect_ratio_meet )
 
-{ OPERATOR_ARRAY }
-function compound_shape.operator_array(i : unsigned ) : unsigned;
-begin
- result:=path_style_ptr(m_styles.array_operator(i ) )^.path_id;
+            vp . world_viewport ( x1 , y1 , x2 , y2 )
+            vp . device_viewport ( 0 , 0 , w , h )
+            vp . to_affine ( @ m_affine )
 
-end;
+        m_curve . approximation_scale_ ( m_affine . scale )
 
-{ PATHS }
-function compound_shape.paths : unsigned;
-begin
- result:=m_styles.size;
+    { APPROXIMATION_SCALE }
+    procedure compound_shape . approximation_scale ( s : double ):
+        m_curve . approximation_scale_ ( m_affine . scale * s )
 
-end;
+    { HIT_TEST }
+    function compound_shape . hit_test ( x , y , r : double ) : int:
+        var
+            i , cmd : unsigned
+            vx , vy : double
 
-{ STYLE }
-function compound_shape.style(i : unsigned ) : path_style_ptr;
-begin
- result:=path_style_ptr(m_styles.array_operator(i ) );
+        m_affine . inverse_transform ( @ m_affine , @ x , @ y )
 
-end;
+        r := r / m_affine . scale
+        i := 0
 
-{ REWIND }
-procedure compound_shape.rewind(path_id : unsigned );
-begin
- m_trans.rewind(path_id );
+        while i < m_path . total_vertices do:
+            cmd := m_path . vertex_ ( i , @ vx , @ vy )
 
-end;
+            if is_vertex ( cmd ) then:
+                if calc_distance ( x , y , vx , vy ) <= r then:
+                    result := i
 
-{ VERTEX }
-function compound_shape.vertex(x ,y : double_ptr ) : unsigned;
-begin
- result:=m_trans.vertex(x ,y );
+                    exit
 
-end;
+            inc ( i )
 
-{ SCALE }
-function compound_shape.scale : double;
-begin
- result:=m_affine.scale;
+        result := - 1
 
-end;
+    { MODIFY_VERTEX }
+    procedure compound_shape . modify_vertex ( i : unsigned ; x , y : double ):
+        m_affine . inverse_transform ( @ m_affine , @ x , @ y )
+        m_path . modify_vertex ( i , x , y )
 
-{ SCALE }
-procedure compound_shape.scale(w ,h : double );
-var
- x1 ,y1 ,x2 ,y2 : double;
+    { CONSTRUCT }
+    constructor test_styles . Construct ( solid_colors , gradient : aggclr_ptr ):
+        m_solid_colors := solid_colors
+        m_gradient := gradient
 
- vp : trans_viewport;
+    { IS_SOLID }
+    // Suppose that style=1 is a gradient
+    function test_styles . is_solid ( style : unsigned ) : boolean:
+        result := style <> 1
+        //true;
 
-begin
- m_affine.reset;
+    { COLOR }
+    // Just returns a color
+    function test_styles . color ( style : unsigned ) : aggclr_ptr:
+        result := aggclr_ptr ( ptrcomp ( m_solid_colors ) + style * sizeof ( aggclr ) )
 
- bounding_rect_vs(
-  @m_path ,@self ,0 ,m_styles.size ,
-  @x1 ,@y1 ,@x2 ,@y2 );
+    { GENERATE_SPAN }
+    // Generate span. In our test case only one style (style=1)
+    // can be a span generator, so that, parameter "style"
+    // isn't used here.
+    procedure test_styles . generate_span ( span : aggclr_ptr ; x , y : int ; len , style : unsigned ):
+        move ( aggclr_ptr ( ptrcomp ( m_gradient ) + x * sizeof ( aggclr ) ) ^ , span ^ , sizeof ( aggclr ) * len )
 
- if (x1 < x2 ) and
-    (y1 < y2 ) then
-  begin
-   vp.Construct;
-   vp.preserve_aspect_ratio(0.5 ,0.5 ,aspect_ratio_meet );
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        var
+            i : unsigned
 
-   vp.world_viewport (x1 ,y1 ,x2 ,y2 );
-   vp.device_viewport(0  ,0  ,w  ,h );
-   vp.to_affine      (@m_affine );
+            c1 , c2 , c3 : int
 
-  end;
+        inherited Construct ( format_ , flip_y_ )
 
- m_curve.approximation_scale_(m_affine.scale );
+        m_shape . Construct
+        m_scale . Construct
+        m_gamma . Construct_
+        m_gradient . Construct ( sizeof ( aggclr ) )
 
-end;
+        m_gamma . gamma_ ( 2.0 )
 
-{ APPROXIMATION_SCALE }
-procedure compound_shape.approximation_scale(s : double );
-begin
- m_curve.approximation_scale_(m_affine.scale * s );
+        m_point_idx := - 1
+        m_hit_x := - 1
+        m_hit_y := - 1
 
-end;
+        i := 0
 
-{ HIT_TEST }
-function compound_shape.hit_test(x ,y ,r : double ) : int;
-var
- i ,cmd : unsigned;
- vx ,vy : double;
+        while i < 100 do:
+            c1 := rand and $FF
+            c2 := rand and $FF
+            c3 := rand and $FF
 
-begin
- m_affine.inverse_transform(@m_affine ,@x ,@y );
+            m_colors [ i ] . ConstrInt ( c3 , c2 , c1 , 230 )
 
- r:=r / m_affine.scale;
- i:=0;
+            m_colors [ i ] . apply_gamma_dir ( @ m_gamma )
+            m_colors [ i ] . premultiply
 
- while i < m_path.total_vertices do
-  begin
-   cmd:=m_path.vertex_(i ,@vx ,@vy );
+            inc ( i )
 
-   if is_vertex(cmd ) then
-    if calc_distance(x ,y ,vx ,vy ) <= r then
-     begin
-      result:=i;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-      exit;
+        m_shape . Destruct
+        m_gamma . Destruct
+        m_gradient . Destruct
 
-     end;
+    { OPEN }
+    function the_application . open ( fname : AnsiString ) : boolean:
+        result := m_shape . open ( full_file_name ( fname ) )
 
-   inc(i );
+    { READ_NEXT }
+    procedure the_application . read_next:
+        m_shape . read_next
+        m_shape . scale ( _width , _height )
 
-  end;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pixf : pixel_formats
 
- result:=-1;
+            rgba , c1 , c2 : aggclr
 
-end;
+            ren_base : renderer_base
 
-{ MODIFY_VERTEX }
-procedure compound_shape.modify_vertex(i : unsigned; x ,y : double );
-begin
- m_affine.inverse_transform(@m_affine ,@x ,@y );
- m_path.modify_vertex      (i ,x ,y );
+            ren : renderer_scanline_aa_solid
+            ras : rasterizer_scanline_aa
 
-end;
+            rasc : rasterizer_compound_aa_dbl
 
-{ CONSTRUCT }
-constructor test_styles.Construct(solid_colors ,gradient : aggclr_ptr );
-begin
- m_solid_colors:=solid_colors;
- m_gradient    :=gradient;
+            sl : scanline_u8
+            sl_bin : scanline_bin
 
-end;
+            i , w : unsigned
 
-{ IS_SOLID }
-// Suppose that style=1 is a gradient
-function test_styles.is_solid(style : unsigned ) : boolean;
-begin
- result:=style <> 1; //true;
+            shape : conv_transform
+            stroke : conv_stroke
 
-end;
+            style_handler : test_styles
 
-{ COLOR }
-// Just returns a color
-function test_styles.color(style : unsigned ) : aggclr_ptr;
-begin
- result:=aggclr_ptr(ptrcomp(m_solid_colors ) + style * sizeof(aggclr ) );
+            alloc : span_allocator
 
-end;
+            tfill , tstroke : double
 
-{ GENERATE_SPAN }
-// Generate span. In our test case only one style (style=1)
-// can be a span generator, so that, parameter "style"
-// isn't used here.
-procedure test_styles.generate_span(span : aggclr_ptr; x ,y : int; len ,style : unsigned );
-begin
- move(
-  aggclr_ptr(ptrcomp(m_gradient ) + x * sizeof(aggclr ) )^ ,
-  span^ ,
-  sizeof(aggclr ) * len );
+            draw_strokes : boolean
 
-end;
+            buf : array [ 0 .. 255 ] of char
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-var
- i : unsigned;
+            t : gsv_text
+            ts : conv_stroke
 
- c1 ,c2 ,c3 : int;
+        // Initialize structures
+        pixfmt_bgra32_pre ( pixf , rbuf_window )
 
-begin
- inherited Construct(format_ ,flip_y_ );
+        ren_base . Construct ( @ pixf )
 
- m_shape.Construct;
- m_scale.Construct;
- m_gamma.Construct_;
- m_gradient.Construct(sizeof(aggclr ) );
+        rgba . ConstrDbl ( 1.0 , 1.0 , 0.95 )
+        ren_base . clear ( @ rgba )
 
- m_gamma.gamma_(2.0 );
+        ren . Construct ( @ ren_base )
 
- m_point_idx:=-1;
- m_hit_x    :=-1;
- m_hit_y    :=-1;
+        w := Trunc ( _width )
 
- i:=0;
+        m_gradient . resize ( w )
 
- while i < 100 do
-  begin
-   c1:=rand and $FF;
-   c2:=rand and $FF;
-   c3:=rand and $FF;
+        c1 . ConstrInt ( 255 , 0 , 0 , 180 )
+        c2 . ConstrInt ( 0 , 0 , 255 , 180 )
 
-   m_colors[i ].ConstrInt(c3 ,c2 ,c1 ,230 );
+        i := 0
 
-   m_colors[i ].apply_gamma_dir(@m_gamma );
-   m_colors[i ].premultiply;
+        while i < w do:
+            aggclr_ptr ( m_gradient . array_operator ( i ) ) ^ := c1 . gradient ( @ c2 , i / _width )
 
-   inc(i );
+            aggclr_ptr ( m_gradient . array_operator ( i ) ) . premultiply
 
-  end;
+            inc ( i )
 
-end;
+        ras . Construct
+        rasc . Construct
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        sl . Construct
+        sl_bin . Construct
 
- m_shape.Destruct;
- m_gamma.Destruct;
- m_gradient.Destruct;
+        shape . Construct ( @ m_shape , @ m_scale )
+        stroke . Construct ( @ shape )
 
-end;
+        style_handler . Construct ( @ m_colors [ 0 ] , m_gradient . data )
 
-{ OPEN }
-function the_application.open(fname : AnsiString ) : boolean;
-begin
- result:=m_shape.open(full_file_name(fname ) );
+        alloc . Construct
 
-end;
+        m_shape . approximation_scale ( m_scale . scale )
 
-{ READ_NEXT }
-procedure the_application.read_next;
-begin
- m_shape.read_next;
- m_shape.scale(_width ,_height );
+        // Fill shape
+        rasc . clip_box ( 0 , 0 , _width , _height )
+        rasc . reset
+        // rasc.filling_rule(fill_even_odd );
 
-end;
+        start_timer
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pixf : pixel_formats;
+        i := 0
 
- rgba ,c1 ,c2 : aggclr;
+        while i < m_shape . paths do:
+            if ( m_shape . style ( i ) . left_fill >= 0 ) or ( m_shape . style ( i ) . right_fill >= 0 ) then:
+                rasc . styles ( m_shape . style ( i ) . left_fill , m_shape . style ( i ) . right_fill )
 
- ren_base : renderer_base;
+                rasc . add_path ( @ shape , m_shape . style ( i ) . path_id )
 
- ren : renderer_scanline_aa_solid;
- ras : rasterizer_scanline_aa;
+            inc ( i )
 
- rasc : rasterizer_compound_aa_dbl;
+        render_scanlines_compound ( @ rasc , @ sl , @ sl_bin , @ ren_base , @ alloc , @ style_handler )
 
- sl     : scanline_u8;
- sl_bin : scanline_bin;
+        tfill := elapsed_time ( )
 
- i ,w : unsigned;
+        // Hit-test test
+        draw_strokes := true
 
- shape  : conv_transform;
- stroke : conv_stroke;
+        if ( m_hit_x >= 0 ) and ( m_hit_y >= 0 ) then:
+            if rasc . hit_test ( m_hit_x , m_hit_y ) then:
+                draw_strokes := false
 
- style_handler : test_styles;
+        // Draw strokes
+        start_timer
 
- alloc : span_allocator;
+        if draw_strokes then:
+            ras . clip_box ( 0 , 0 , _width , _height )
 
- tfill ,tstroke : double;
+            stroke . width_ ( Sqrt ( m_scale . scale ) )
+            stroke . line_join_ ( round_join )
+            stroke . line_cap_ ( round_cap )
 
- draw_strokes : boolean;
+            i := 0
 
- buf : array[0..255 ] of char;
+            while i < m_shape . paths do:
+                ras . reset
 
- t  : gsv_text;
- ts : conv_stroke;
+                if m_shape . style ( i ) . line >= 0 then:
+                    ras . add_path ( @ stroke , m_shape . style ( i ) . path_id )
 
-begin
-// Initialize structures
- pixfmt_bgra32_pre(pixf ,rbuf_window );
+                    rgba . ConstrInt ( 0 , 0 , 0 , 128 )
+                    ren . color_ ( @ rgba )
+                    render_scanlines ( @ ras , @ sl , @ ren )
 
- ren_base.Construct(@pixf );
+                inc ( i )
 
- rgba.ConstrDbl(1.0 ,1.0 ,0.95 );
- ren_base.clear(@rgba );
+        tstroke := elapsed_time
 
- ren.Construct(@ren_base );
+        // Render Text
+        t . Construct
+        t . size_ ( 8.0 )
+        t . flip_ ( true )
 
- w:=Trunc(_width );
+        ts . Construct ( @ t )
+        ts . width_ ( 1.6 )
+        ts . line_cap_ ( round_cap )
 
- m_gradient.resize(w );
+        sprintf ( @ buf [ 0 ] , 'Fill=%.2fms ' , tfill )
+        sprintf ( @ buf [ StrLen ( @ buf ) ] , '(%dFPS) ' , Trunc ( 1000.0 / tfill ) )
+        sprintf ( @ buf [ StrLen ( @ buf ) ] , 'Stroke=%.2fms ' , tstroke )
+        sprintf ( @ buf [ StrLen ( @ buf ) ] , '(%dFPS) ' , Trunc ( 1000.0 / tstroke ) )
+        sprintf ( @ buf [ StrLen ( @ buf ) ] , 'Total=%.2fms ' , tfill + tstroke )
+        sprintf ( @ buf [ StrLen ( @ buf ) ] , '(%dFPS)'#13#13 + 'Space: Next Shape'#13#13 + '+/- : ZoomIn/ZoomOut (with respect to the mouse pointer)' , Trunc ( 1000.0 / ( tfill + tstroke ) ) )
 
- c1.ConstrInt(255 ,0 ,0   ,180 );
- c2.ConstrInt(0   ,0 ,255 ,180 );
+        t . start_point_ ( 10.0 , 20.0 )
+        t . text_ ( @ buf [ 0 ] )
 
- i:=0;
+        ras . add_path ( @ ts )
+        rgba . ConstrDbl ( 0 , 0 , 0 )
+        ren . color_ ( @ rgba )
 
- while i < w do
-  begin
-   aggclr_ptr(m_gradient.array_operator(i  ) )^:=c1.gradient(@c2 ,i / _width );
+        render_scanlines ( @ ras , @ sl , @ ren )
 
-   aggclr_ptr(m_gradient.array_operator(i ) ).premultiply;
+        // Gamma adjust
+        if m_gamma . _gamma <> 1.0 then:
+            pixf . apply_gamma_inv ( @ m_gamma , bgra_order )
 
-   inc(i );
+        // Free AGG resources
+        ras . Destruct
+        rasc . Destruct
+        sl . Destruct
+        sl_bin . Destruct
 
-  end;
+        shape . Destruct
+        stroke . Destruct
 
- ras.Construct;
- rasc.Construct;
+        alloc . Destruct
 
- sl.Construct;
- sl_bin.Construct;
+        t . Destruct
+        ts . Destruct
 
- shape.Construct (@m_shape ,@m_scale );
- stroke.Construct(@shape );
+    { ON_MOUSE_MOVE }
+    procedure the_application . on_mouse_move:
+        var
+            xd , yd : double
 
- style_handler.Construct(@m_colors[0 ] ,m_gradient.data );
+        if flags and 3 = 0 then:
+            on_mouse_button_up ( x , y , flags )
+        else if m_point_idx >= 0 then:
+            xd := x
+            yd := y
 
- alloc.Construct;
+            m_scale . inverse_transform ( @ m_scale , @ xd , @ yd )
+            m_shape . modify_vertex ( m_point_idx , xd , yd )
 
- m_shape.approximation_scale(m_scale.scale );
+            force_redraw
 
-// Fill shape
- rasc.clip_box(0 ,0 ,_width ,_height );
- rasc.reset;
-// rasc.filling_rule(fill_even_odd );
+    { ON_MOUSE_BUTTON_DOWN }
+    procedure the_application . on_mouse_button_down:
+        var
+            xd , yd , r : double
 
- start_timer;
+        if flags and 1 <> 0 then:
+            xd := x
+            yd := y
+            r := 4.0 / m_scale . scale
 
- i:=0;
+            m_scale . inverse_transform ( @ m_scale , @ xd , @ yd )
 
- while i < m_shape.paths do
-  begin
-   if (m_shape.style(i ).left_fill >= 0 ) or
-      (m_shape.style(i ).right_fill >= 0 ) then
-    begin
-     rasc.styles(
-      m_shape.style(i ).left_fill ,
-      m_shape.style(i ).right_fill );
+            m_point_idx := m_shape . hit_test ( xd , yd , r )
 
-     rasc.add_path(@shape ,m_shape.style(i ).path_id );
+            force_redraw
 
-    end;
+        if flags and 2 <> 0 then:
+            m_hit_x := x
+            m_hit_y := y
 
-   inc(i );
+            force_redraw
 
-  end;
+    { ON_MOUSE_BUTTON_UP }
+    procedure the_application . on_mouse_button_up:
+        m_point_idx := - 1
+        m_hit_x := - 1
+        m_hit_y := - 1
 
- render_scanlines_compound(@rasc ,@sl ,@sl_bin ,@ren_base ,@alloc ,@style_handler );
+        force_redraw
 
- tfill:=elapsed_time();
+    { ON_KEY }
+    procedure the_application . on_key:
+        var
+            tat : trans_affine_translation
+            tas : trans_affine_scaling
+            tar : trans_affine_rotation
 
-// Hit-test test
- draw_strokes:=true;
+        if key = key_f1 then:
+            message_ ( 'Demonstration of Flash compound shape rasterizer. The rasterizer accepts '#13 + 'vectorial data in a form of Flash paths, that is, with two fill styles, '#13 + 'fill on the left and fill on the right of the path. Then it produces a number '#13 + 'of scanlines with corresponding styles and requests for the colors and/or '#13 + 'gradients, images, etc. The algorithm takes care of anti-aliasing and perfect '#13 + 'stitching between fill areas.'#13#13 + 'How to play with:'#13#13 + 'Space = Load next shape'#13 + '+ & - Key = ZoomIn/ZoomOut (with respect to the mouse pointer)'#13 + 'Right & Left Key = Rotate (with respect to the mouse pointer)'#13 + 'Left click & drag to modify shape points' )
 
- if (m_hit_x >= 0 ) and
-    (m_hit_y >= 0 ) then
-  if rasc.hit_test(m_hit_x ,m_hit_y ) then
-   draw_strokes:=false;
+        if key = unsigned ( ' ' ) then:
+            m_shape . read_next
+            m_shape . scale ( _width , _height )
+            force_redraw
 
-// Draw strokes
- start_timer;
+        if ( key = unsigned ( '+' ) ) or ( key = key_kp_plus ) then:
+            tat . Construct ( - x , - y )
+            m_scale . multiply ( @ tat )
+            tas . Construct ( 1.1 )
+            m_scale . multiply ( @ tas )
+            tat . Construct ( x , y )
+            m_scale . multiply ( @ tat )
 
- if draw_strokes then
-  begin
-   ras.clip_box(0 ,0 ,_width ,_height );
+            force_redraw
 
-   stroke.width_    (Sqrt(m_scale.scale ) );
-   stroke.line_join_(round_join );
-   stroke.line_cap_ (round_cap );
+        if ( key = unsigned ( '-' ) ) or ( key = key_kp_minus ) then:
+            tat . Construct ( - x , - y )
+            m_scale . multiply ( @ tat )
+            tas . Construct ( 1 / 1.1 )
+            m_scale . multiply ( @ tas )
+            tat . Construct ( x , y )
+            m_scale . multiply ( @ tat )
 
-   i:=0;
+            force_redraw
 
-   while i < m_shape.paths do
-    begin
-     ras.reset;
+        if key = key_left then:
+            tat . Construct ( - x , - y )
+            m_scale . multiply ( @ tat )
+            tar . Construct ( - pi / 20.0 )
+            m_scale . multiply ( @ tar )
+            tat . Construct ( x , y )
+            m_scale . multiply ( @ tat )
 
-     if m_shape.style(i ).line >= 0 then
-      begin
-       ras.add_path(@stroke ,m_shape.style(i).path_id );
+            force_redraw
 
-       rgba.ConstrInt  (0 ,0 ,0 ,128 );
-       ren.color_      (@rgba );
-       render_scanlines(@ras ,@sl ,@ren );
+        if key = key_right then:
+            tat . Construct ( - x , - y )
+            m_scale . multiply ( @ tat )
+            tar . Construct ( pi / 20.0 )
+            m_scale . multiply ( @ tar )
+            tat . Construct ( x , y )
+            m_scale . multiply ( @ tat )
 
-      end;
+            force_redraw
 
-     inc(i );
+    var
+        app : the_application
+        buf : array [ 0 .. 255 ] of char
 
-    end;
+        fname , p , n , x : shortstring
 
-  end;
+    app . Construct ( pix_format_bgra32 , flip_y )
+    app . caption_ ( 'AGG Example - Flash Rasterizer (F1-Help)' )
 
- tstroke:=elapsed_time;
+    fname := '../../shapes.txt'
 
-// Render Text
- t.Construct;
- t.size_(8.0 );
- t.flip_(true );
+    {$IFDEF WIN32 }
+    if ParamCount > 0 then:
+        spread_name ( ParamStr ( 1 ) , p , n , x )
 
- ts.Construct(@t );
- ts.width_   (1.6 );
- ts.line_cap_(round_cap );
+        fname := fold_name ( p , n , x )
 
- sprintf(@buf[0 ]             ,'Fill=%.2fms ' ,tfill );
- sprintf(@buf[StrLen(@buf ) ] ,'(%dFPS) ' ,Trunc(1000.0 / tfill ) );
- sprintf(@buf[StrLen(@buf ) ] ,'Stroke=%.2fms ' ,tstroke );
- sprintf(@buf[StrLen(@buf ) ] ,'(%dFPS) ' ,Trunc(1000.0 / tstroke ) );
- sprintf(@buf[StrLen(@buf ) ] ,'Total=%.2fms ' ,tfill + tstroke );
- sprintf(@buf[StrLen(@buf ) ] ,
-  '(%dFPS)'#13#13 +
-  'Space: Next Shape'#13#13 +
-  '+/- : ZoomIn/ZoomOut (with respect to the mouse pointer)' ,
-  Trunc(1000.0 / (tfill + tstroke ) ) );
+    {$ENDIF }
 
- t.start_point_(10.0 ,20.0 );
- t.text_       (@buf[0 ] );
+    if not app . open ( fname ) then:
+        fname := fname + #0
 
- ras.add_path  (@ts );
- rgba.ConstrDbl(0 ,0 ,0 );
- ren.color_    (@rgba );
+        if StrComp ( @ fname [ 1 ] , 'shapes.txt'#0 ) = 0 then:
+            sprintf ( @ buf [ 0 ] , 'File not found: %s. '#13 , unsigned ( @ fname [ 1 ] ) )
+            sprintf ( @ buf [ StrLen ( @ buf ) ] , 'Download http://www.antigrain.com/%s'#13 + 'or copy it from another directory if available.' , unsigned ( @ fname [ 1 ] ) )
 
- render_scanlines(@ras ,@sl ,@ren );
+        else:
+            sprintf ( @ buf [ 0 ] , 'File not found: %s' , unsigned ( @ fname [ 1 ] ) )
 
-// Gamma adjust
- if m_gamma._gamma <> 1.0 then
-  pixf.apply_gamma_inv(@m_gamma ,bgra_order );
+        app . message_ ( @ buf [ 0 ] )
 
-// Free AGG resources
- ras.Destruct;
- rasc.Destruct;
- sl.Destruct;
- sl_bin.Destruct;
+    else if app . init ( 655 , 520 , window_resize ) then:
+        app . read_next
+        app . run
 
- shape.Destruct;
- stroke.Destruct;
-
- alloc.Destruct;
-
- t.Destruct;
- ts.Destruct;
-
-end;
-
-{ ON_MOUSE_MOVE }
-procedure the_application.on_mouse_move;
-var
- xd ,yd : double;
-
-begin
- if flags and 3 = 0 then
-  on_mouse_button_up(x ,y ,flags )
-
- else
-  if m_point_idx >= 0 then
-   begin
-    xd:=x;
-    yd:=y;
-
-    m_scale.inverse_transform(@m_scale ,@xd ,@yd );
-    m_shape.modify_vertex    (m_point_idx ,xd ,yd );
-
-    force_redraw;
-
-   end;
-
-end;
-
-{ ON_MOUSE_BUTTON_DOWN }
-procedure the_application.on_mouse_button_down;
-var
- xd ,yd ,r : double;
- 
-begin
- if flags and 1 <> 0 then
-  begin
-   xd:=x;
-   yd:=y;
-   r :=4.0 / m_scale.scale;
-
-   m_scale.inverse_transform(@m_scale ,@xd ,@yd );
-
-   m_point_idx:=m_shape.hit_test(xd ,yd ,r );
-
-   force_redraw;
-
-  end;
-
- if flags and 2 <> 0 then
-  begin
-   m_hit_x:=x;
-   m_hit_y:=y;
-
-   force_redraw;
-
-  end;
-
-end;
-
-{ ON_MOUSE_BUTTON_UP }
-procedure the_application.on_mouse_button_up;
-begin
- m_point_idx:=-1;
- m_hit_x    :=-1;
- m_hit_y    :=-1;
-
- force_redraw;
-
-end;
-
-{ ON_KEY }
-procedure the_application.on_key;
-var
- tat : trans_affine_translation;
- tas : trans_affine_scaling;
- tar : trans_affine_rotation;
-
-begin
- if key = key_f1 then
-  message_(
-   'Demonstration of Flash compound shape rasterizer. The rasterizer accepts '#13 +
-   'vectorial data in a form of Flash paths, that is, with two fill styles, '#13 +
-   'fill on the left and fill on the right of the path. Then it produces a number '#13 +
-   'of scanlines with corresponding styles and requests for the colors and/or '#13 +
-   'gradients, images, etc. The algorithm takes care of anti-aliasing and perfect '#13 +
-   'stitching between fill areas.'#13#13 +
-   'How to play with:'#13#13 +
-   'Space = Load next shape'#13 +
-   '+ & - Key = ZoomIn/ZoomOut (with respect to the mouse pointer)'#13 +
-   'Right & Left Key = Rotate (with respect to the mouse pointer)'#13 +
-   'Left click & drag to modify shape points' );
-
- if key = unsigned(' ' ) then
-  begin
-   m_shape.read_next;
-   m_shape.scale(_width ,_height );
-   force_redraw;
-
-  end;
-
- if (key = unsigned('+' ) ) or
-    (key = key_kp_plus ) then
-  begin
-   tat.Construct   (-x ,-y );
-   m_scale.multiply(@tat );
-   tas.Construct   (1.1 );
-   m_scale.multiply(@tas );
-   tat.Construct   (x ,y );
-   m_scale.multiply(@tat );
-
-   force_redraw;
-
-  end;
-
- if (key = unsigned('-' ) ) or
-    (key = key_kp_minus ) then
-  begin
-   tat.Construct   (-x ,-y );
-   m_scale.multiply(@tat );
-   tas.Construct   (1 / 1.1 );
-   m_scale.multiply(@tas );
-   tat.Construct   (x ,y );
-   m_scale.multiply(@tat );
-
-   force_redraw;
-
-  end;
-
- if key = key_left then
-  begin
-   tat.Construct   (-x ,-y );
-   m_scale.multiply(@tat );
-   tar.Construct   (-pi / 20.0 );
-   m_scale.multiply(@tar );
-   tat.Construct   (x ,y );
-   m_scale.multiply(@tat );
-
-   force_redraw;
-
-  end;
-
- if key = key_right then
-  begin
-   tat.Construct   (-x ,-y );
-   m_scale.multiply(@tat );
-   tar.Construct   (pi / 20.0 );
-   m_scale.multiply(@tar );
-   tat.Construct   (x ,y );
-   m_scale.multiply(@tat );
-
-   force_redraw;
-
-  end;
-
-end;
-
-VAR
- app : the_application;
- buf : array[0..255 ] of char;
-
- fname ,p ,n ,x : shortstring;
-
-BEGIN
- app.Construct(pix_format_bgra32 ,flip_y );
- app.caption_ ('AGG Example - Flash Rasterizer (F1-Help)' );
-
- fname:='../../shapes.txt';
-
-{$IFDEF WIN32 }
- if ParamCount > 0 then
-  begin
-   spread_name(ParamStr(1 ) ,p ,n ,x );
-
-   fname:=fold_name(p ,n ,x );
-
-  end;
-
-{$ENDIF }
-
- if not app.open(fname ) then
-  begin
-   fname:=fname + #0;
-
-   if StrComp(@fname[1 ] ,'shapes.txt'#0 ) = 0 then
-    begin
-     sprintf(@buf[0 ] ,'File not found: %s. '#13 ,unsigned(@fname[1 ] ) );
-     sprintf(
-      @buf[StrLen(@buf ) ] ,
-      'Download http://www.antigrain.com/%s'#13 +
-      'or copy it from another directory if available.' ,
-      unsigned(@fname[1 ] ) );
-
-    end
-   else
-    sprintf(@buf[0 ] ,'File not found: %s' ,unsigned(@fname[1 ] ) );
-
-   app.message_(@buf[0 ] );
-
-  end
- else
-  if app.init(655 ,520 ,window_resize ) then
-   begin
-    app.read_next;
-    app.run;
-
-   end;
-
- app.Destruct;
-
-END.
+    app . Destruct

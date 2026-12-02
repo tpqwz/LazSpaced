@@ -14,31 +14,29 @@
   for details about the license.
  *****************************************************************************
 }
-unit QtWSImgList;
+unit QtWSImgList
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  ImgList,
 ////////////////////////////////////////////////////
-  WSImgList, WSLCLClasses;
+uses WSImgList , WSLCLClasses
 
 type
 
-  { TQtWSCustomImageListResolution }
+    { TQtWSCustomImageListResolution }
 
-  TQtWSCustomImageListResolution = class(TWSCustomImageListResolution)
-  published
-  end;
-
+    TQtWSCustomImageListResolution = class ( TWSCustomImageListResolution ):
+        published
 
 implementation
 

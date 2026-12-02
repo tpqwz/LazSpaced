@@ -10,125 +10,80 @@
 }
 { TMenuActionLink }
 
-procedure TMenuActionLink.AssignClient(AClient: TObject);
-begin
-  FClient := AClient as TMenuItem;
-end;
+procedure TMenuActionLink . AssignClient ( AClient : TObject ):
+    FClient := AClient as TMenuItem
 
-function TMenuActionLink.IsAutoCheckLinked: Boolean;
-begin
-  Result := FClient.AutoCheck = (Action as TCustomAction).AutoCheck;
-end;
+function TMenuActionLink . IsAutoCheckLinked : Boolean:
+    Result := FClient . AutoCheck = ( Action as TCustomAction ) . AutoCheck
 
-function TMenuActionLink.IsCaptionLinked: Boolean;
-begin
-  Result := inherited IsCaptionLinked
-    and (AnsiCompareText(FClient.Caption, (Action as TCustomAction).Caption)=0);
-end;
+function TMenuActionLink . IsCaptionLinked : Boolean:
+    Result := inherited IsCaptionLinked and ( AnsiCompareText ( FClient . Caption , ( Action as TCustomAction ) . Caption ) = 0 )
 
-function TMenuActionLink.IsCheckedLinked: Boolean;
-begin
-  Result := inherited IsCheckedLinked
-    and (FClient.Checked = (Action as TCustomAction).Checked);
-end;
+function TMenuActionLink . IsCheckedLinked : Boolean:
+    Result := inherited IsCheckedLinked and ( FClient . Checked = ( Action as TCustomAction ) . Checked )
 
-function TMenuActionLink.IsEnabledLinked: Boolean;
-begin
-  Result := inherited IsEnabledLinked
-    and (FClient.Enabled = (Action as TCustomAction).Enabled);
-end;
+function TMenuActionLink . IsEnabledLinked : Boolean:
+    Result := inherited IsEnabledLinked and ( FClient . Enabled = ( Action as TCustomAction ) . Enabled )
 
-function TMenuActionLink.IsHelpContextLinked: Boolean;
-begin
-  Result := inherited IsHelpContextLinked
-            and (FClient.HelpContext = (Action as TCustomAction).HelpContext);
-end;
+function TMenuActionLink . IsHelpContextLinked : Boolean:
+    Result := inherited IsHelpContextLinked and ( FClient . HelpContext = ( Action as TCustomAction ) . HelpContext )
 
-function TMenuActionLink.IsHintLinked: Boolean;
-begin
-  Result := inherited IsHintLinked
-            and (FClient.Hint = (Action as TCustomAction).Hint);
-end;
+function TMenuActionLink . IsHintLinked : Boolean:
+    Result := inherited IsHintLinked and ( FClient . Hint = ( Action as TCustomAction ) . Hint )
 
-function TMenuActionLink.IsGroupIndexLinked: Boolean;
-begin
-  Result := FClient.RadioItem and inherited IsGroupIndexLinked
-            and (FClient.GroupIndex = (Action as TCustomAction).GroupIndex);
-end;
+function TMenuActionLink . IsGroupIndexLinked : Boolean:
+    Result := FClient . RadioItem and inherited IsGroupIndexLinked and ( FClient . GroupIndex = ( Action as TCustomAction ) . GroupIndex )
 
-function TMenuActionLink.IsImageIndexLinked: Boolean;
-begin
-  Result := inherited IsImageIndexLinked
-            and (FClient.ImageIndex = (Action as TCustomAction).ImageIndex);
-end;
+function TMenuActionLink . IsImageIndexLinked : Boolean:
+    Result := inherited IsImageIndexLinked and ( FClient . ImageIndex = ( Action as TCustomAction ) . ImageIndex )
 
-function TMenuActionLink.IsShortCutLinked: Boolean;
-begin
-  Result := inherited IsShortCutLinked
-            and (FClient.ShortCut = (Action as TCustomAction).ShortCut);
-end;
+function TMenuActionLink . IsShortCutLinked : Boolean:
+    Result := inherited IsShortCutLinked and ( FClient . ShortCut = ( Action as TCustomAction ) . ShortCut )
 
-function TMenuActionLink.IsVisibleLinked: Boolean;
-begin
-  Result := inherited IsVisibleLinked
-            and (FClient.Visible = (Action as TCustomAction).Visible);
-end;
+function TMenuActionLink . IsVisibleLinked : Boolean:
+    Result := inherited IsVisibleLinked and ( FClient . Visible = ( Action as TCustomAction ) . Visible )
 
-function TMenuActionLink.IsOnExecuteLinked: Boolean;
-begin
-  Result := inherited IsOnExecuteLinked;
-end;
+function TMenuActionLink . IsOnExecuteLinked : Boolean:
+    Result := inherited IsOnExecuteLinked
 
-procedure TMenuActionLink.SetAutoCheck(Value: Boolean);
-begin
-  if IsAutoCheckLinked then FClient.AutoCheck := Value;
-end;
+procedure TMenuActionLink . SetAutoCheck ( Value : Boolean ):
+    if IsAutoCheckLinked then:
+        FClient . AutoCheck := Value
 
-procedure TMenuActionLink.SetCaption(const Value: string);
-begin
-  if IsCaptionLinked then FClient.Caption := Value;
-end;
+procedure TMenuActionLink . SetCaption ( const Value : string ):
+    if IsCaptionLinked then:
+        FClient . Caption := Value
 
-procedure TMenuActionLink.SetChecked(Value: Boolean);
-begin
-  if IsCheckedLinked then FClient.Checked := Value;
-end;
+procedure TMenuActionLink . SetChecked ( Value : Boolean ):
+    if IsCheckedLinked then:
+        FClient . Checked := Value
 
-procedure TMenuActionLink.SetEnabled(Value: Boolean);
-begin
-  if IsEnabledLinked then FClient.Enabled := Value;
-end;
+procedure TMenuActionLink . SetEnabled ( Value : Boolean ):
+    if IsEnabledLinked then:
+        FClient . Enabled := Value
 
-procedure TMenuActionLink.SetHelpContext(Value: THelpContext);
-begin
-  if IsHelpContextLinked then FClient.HelpContext := Value;
-end;
+procedure TMenuActionLink . SetHelpContext ( Value : THelpContext ):
+    if IsHelpContextLinked then:
+        FClient . HelpContext := Value
 
-procedure TMenuActionLink.SetHint(const Value: string);
-begin
-  if IsHintLinked then FClient.Hint := Value;
-end;
+procedure TMenuActionLink . SetHint ( const Value : string ):
+    if IsHintLinked then:
+        FClient . Hint := Value
 
-procedure TMenuActionLink.SetImageIndex(Value: Integer);
-begin
-  if IsImageIndexLinked then FClient.ImageIndex := Value;
-end;
+procedure TMenuActionLink . SetImageIndex ( Value : Integer ):
+    if IsImageIndexLinked then:
+        FClient . ImageIndex := Value
 
-procedure TMenuActionLink.SetShortCut(Value: TShortCut);
-begin
-  if IsShortCutLinked then FClient.ShortCut := Value;
-end;
+procedure TMenuActionLink . SetShortCut ( Value : TShortCut ):
+    if IsShortCutLinked then:
+        FClient . ShortCut := Value
 
-procedure TMenuActionLink.SetVisible(Value: Boolean);
-begin
-  if IsVisibleLinked then FClient.Visible := Value;
-end;
+procedure TMenuActionLink . SetVisible ( Value : Boolean ):
+    if IsVisibleLinked then:
+        FClient . Visible := Value
 
-procedure TMenuActionLink.SetOnExecute(Value: TNotifyEvent);
-begin
-  // Note: formerly this changed FClient.OnClick, but that is unneeded, because
-  //       TMenuItem.Click executes Action
-end;
-
+procedure TMenuActionLink . SetOnExecute ( Value : TNotifyEvent ):
+    // Note: formerly this changed FClient.OnClick, but that is unneeded, because
+    //       TMenuItem.Click executes Action
 
 // included by menus.pas

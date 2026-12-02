@@ -18,14 +18,13 @@
  *                                                                         *
  ***************************************************************************
 }
-program TestAll;
+program TestAll:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses Interfaces, Forms, TestAllForm;
+    uses Interfaces , Forms , TestAllForm
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

@@ -19,15 +19,13 @@
  ***************************************************************************
 
 }
-program OpenGLControl_Demo;
+program OpenGLControl_Demo:
 
-{$MODE objfpc}{$H+}
+    {$MODE objfpc}
+    {$H+}
 
-uses
-  Interfaces, Forms, ExampleForm;
+    uses Interfaces , Forms , ExampleForm
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TExampleForm, AnExampleForm);
-  Application.Run;
-end.
+    Application . Initialize
+    Application . CreateForm ( TExampleForm , AnExampleForm )
+    Application . Run

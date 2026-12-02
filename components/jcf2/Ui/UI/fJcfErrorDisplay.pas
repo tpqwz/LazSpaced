@@ -1,4 +1,4 @@
-unit fJcfErrorDisplay;
+unit fJcfErrorDisplay
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -33,110 +33,78 @@ interface
   Exception handler form
   that allows the exception text to be copied out }
 
-uses
-  SysUtils, Classes, Controls, Forms, StdCtrls, ButtonPanel;
+uses SysUtils , Classes , Controls , Forms , StdCtrls , ButtonPanel
 
 type
 
-  { TExceptionDialog }
+    { TExceptionDialog }
 
-  TExceptionDialog = class(TForm)
-    BtnPanel: TButtonPanel;
-    mExceptionMessage: TMemo;
-  private
-  public
-    procedure DisplayException(const pE: Exception);
-    procedure DisplayErrorMessage(const sMessage: string;
-      const psCaption: string; const piY, piX: integer);
-  end;
+    TExceptionDialog = class ( TForm ):
+        BtnPanel : TButtonPanel
+        mExceptionMessage : TMemo
+        private
+        public
+        procedure DisplayException ( const pE : Exception )
+        procedure DisplayErrorMessage ( const sMessage : string ; const psCaption : string ; const piY , piX : integer )
 
-procedure ShowExceptionDialog(const pE: Exception);
-procedure ShowErrorMessageDialog(const psMessage: string; const psCaption: string;
-  const piY, piX: integer);
+procedure ShowExceptionDialog ( const pE : Exception )
+procedure ShowErrorMessageDialog ( const psMessage : string ; const psCaption : string ; const piY , piX : integer )
 
 implementation
 
-uses
-  { local }
-  ParseError, JcfStringUtils, JcfUIConsts;
+{ local }
+uses ParseError , JcfStringUtils , JcfUIConsts
 
 {$R *.lfm}
 
-procedure ShowExceptionDialog(const pE: Exception);
-var
-  frm: TExceptionDialog;
-begin
-  frm := TExceptionDialog.Create(nil);
-  try
-    frm.DisplayException(pe);
-  finally
-    frm.Free;
-  end;
-end;
+procedure ShowExceptionDialog ( const pE : Exception ):
+    var
+        frm : TExceptionDialog
+    frm := TExceptionDialog . Create ( nil )
+    try:
+        frm . DisplayException ( pe )
+    finally:
+        frm . Free
 
-procedure ShowErrorMessageDialog(const psMessage: string; const psCaption: string;
-  const piY, piX: integer);
-var
-  frm: TExceptionDialog;
-begin
-  frm := TExceptionDialog.Create(nil);
-  try
-    frm.DisplayErrorMessage(psMessage, psCaption, piY, piX);
-  finally
-    frm.Free;
-  end;
-end;
+procedure ShowErrorMessageDialog ( const psMessage : string ; const psCaption : string ; const piY , piX : integer ):
+    var
+        frm : TExceptionDialog
+    frm := TExceptionDialog . Create ( nil )
+    try:
+        frm . DisplayErrorMessage ( psMessage , psCaption , piY , piX )
+    finally:
+        frm . Free
 
+procedure TExceptionDialog . DisplayException ( const pE : Exception ):
+    var
+        lcParseError : TEParseError
+    if ( pE is TEParseError ) then:
+        lcParseError := TEParseError ( pE )
 
-procedure TExceptionDialog.DisplayException(const pE: Exception);
-var
-  lcParseError: TEParseError;
-begin
-  if (pE is TEParseError) then
-  begin
-    lcParseError := TEParseError(pE);
+        Caption := lisEDJCFParseError
+        mExceptionMessage . Text := Format ( lisEDNear , [ lcParseError . Message , lcParseError . TokenMessage ] )
 
-    Caption := lisEDJCFParseError;
-    mExceptionMessage.Text := Format(lisEDNear,[lcParseError.Message,
-      lcParseError.TokenMessage]);
+        if ( lcParseError . XPosition > 0 ) or ( lcParseError . YPosition > 0 ) then:
+            mExceptionMessage . Text := Format ( lisEDAtLineCol , [ mExceptionMessage . Text + NativeLineBreak , IntToStr ( lcParseError . YPosition ) , IntToStr ( lcParseError . XPosition ) ] )
 
-    if (lcParseError.XPosition > 0) or (lcParseError.YPosition > 0) then
-    begin
-      mExceptionMessage.Text := Format(lisEDAtLineCol,[mExceptionMessage.Text +
-        NativeLineBreak,IntToStr(lcParseError.YPosition),IntToStr(lcParseError.
-        XPosition)]);
+            if lcParseError . FileName <> '' then:
+                mExceptionMessage . Text := Format ( lisEDIn , [ mExceptionMessage . Text , lcParseError . FileName ] )
+    else:
+        Caption := Format ( lisEDException , [ pE . ClassName ] )
+        mExceptionMessage . Text := Format ( lisEDType , [ pE . ClassName + NativeLineBreak , pE . Message ] )
 
-      if lcParseError.FileName <> '' then
-        mExceptionMessage.Text :=
-          Format(lisEDIn,[mExceptionMessage.Text,lcParseError.FileName]);
-    end;
-  end
-  else
-  begin
-    Caption := Format(lisEDException,[pE.ClassName]);
-    mExceptionMessage.Text := Format(lisEDType,[pE.ClassName + NativeLineBreak,
-      pE.Message]);
-  end;
+    ShowModal
 
-  ShowModal;
-end;
+procedure TExceptionDialog . DisplayErrorMessage ( const sMessage : string ; const psCaption : string ; const piY , piX : integer ):
+    if psCaption <> '' then:
+        Caption := psCaption
+    else:
+        Caption := lisEDError
 
-procedure TExceptionDialog.DisplayErrorMessage(const sMessage: string;
-  const psCaption: string; const piY, piX: integer);
-begin
-  if psCaption <> '' then
-    Caption := psCaption
-  else
-    Caption := lisEDError;
+    mExceptionMessage . Text := sMessage
+    if ( piY > 0 ) or ( piX > 0 ) then:
+        mExceptionMessage . Text := Format ( lisEDAtLineCol , [ mExceptionMessage . Text + NativeLineBreak , IntToStr ( piY ) , IntToStr ( piX ) ] )
 
-  mExceptionMessage.Text := sMessage;
-  if (piY > 0) or (piX > 0) then
-  begin
-    mExceptionMessage.Text := Format(lisEDAtLineCol,[mExceptionMessage.Text +
-      NativeLineBreak,IntToStr(piY),IntToStr(piX)]);
-  end;
-
-  ShowModal;
-end;
+    ShowModal
 
 end.

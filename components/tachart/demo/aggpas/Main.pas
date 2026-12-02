@@ -25,128 +25,104 @@
   Note, however, that this pulls in the LCL.
   }
 
-unit Main;
+unit Main
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 {.$DEFINE USE_SYSTEM_COLORS}
 
 interface
 
-uses
-  Classes, ExtCtrls, StdCtrls, SysUtils, FileUtil, Forms, Controls,
-  Graphics, FPCanvas, Dialogs, 
-  Agg_LCL, Agg_FPImage,
-  TAGraph, TAGUIConnectorAggPas, TASeries, TASources, TADrawerAggPas, TADrawUtils;
+uses Classes , ExtCtrls , StdCtrls , SysUtils , FileUtil , Forms , Controls , Graphics , FPCanvas , Dialogs , Agg_LCL , Agg_FPImage , TAGraph , TAGUIConnectorAggPas , TASeries , TASources , TADrawerAggPas , TADrawUtils
 
 type
 
-  { TMainForm }
+    { TMainForm }
 
-  TMainForm = class(TForm)
-    Bevel1: TBevel;
-    cbAggPas: TCheckBox;
-    Chart: TChart;
-    ChartConstantLine: TConstantLine;
-    ChartLineSeries: TLineSeries;
-    ChartPieSeries: TPieSeries;
-    ChartGUIConnectorAggPas: TChartGUIConnectorAggPas;
-    ChartPaintBox: TPaintBox;
-    BottomPanel: TPanel;
-    RandomChartSource: TRandomChartSource;
-    procedure cbAggPasClick(Sender: TObject);
-    procedure Chart1AfterPaint(ASender: TChart);
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
-    procedure ChartPaintBoxPaint(Sender: TObject);
-  private
-    FAggCanvas: TAggLCLCanvas;
-    FBmp: TBitmap;
-  end;
+    TMainForm = class ( TForm ):
+        Bevel1 : TBevel
+        cbAggPas : TCheckBox
+        Chart : TChart
+        ChartConstantLine : TConstantLine
+        ChartLineSeries : TLineSeries
+        ChartPieSeries : TPieSeries
+        ChartGUIConnectorAggPas : TChartGUIConnectorAggPas
+        ChartPaintBox : TPaintBox
+        BottomPanel : TPanel
+        RandomChartSource : TRandomChartSource
+        procedure cbAggPasClick ( Sender : TObject )
+        procedure Chart1AfterPaint ( ASender : TChart )
+        procedure FormCreate ( Sender : TObject )
+        procedure FormDestroy ( Sender : TObject )
+        procedure ChartPaintBoxPaint ( Sender : TObject )
+        private
+        FAggCanvas : TAggLCLCanvas
+        FBmp : TBitmap
 
 var
-  MainForm: TMainForm; 
+    MainForm : TMainForm
 
 implementation
 
 {$R *.lfm}
 
-uses
-  TAChartUtils, TADrawerCanvas;
+uses TAChartUtils , TADrawerCanvas
 
 { TMainForm }
 
-procedure TMainForm.cbAggPasClick(Sender: TObject);
-begin
-  if cbAggPas.Checked then
-  begin
-    Chart.GUIConnector := ChartGUIConnectorAggPas;
-    {$IFDEF USE_SYSTEM_COLORS}
-    Chart.Drawer.DoChartColorToFPColor := @ChartColorSysToFPColor;
+procedure TMainForm . cbAggPasClick ( Sender : TObject ):
+    if cbAggPas . Checked then:
+        Chart . GUIConnector := ChartGUIConnectorAggPas
+        {$IFDEF USE_SYSTEM_COLORS}
+        Chart . Drawer . DoChartColorToFPColor := @ ChartColorSysToFPColor
+        {$ENDIF}
+    else:
+        Chart . GUIConnector := nil
+
+procedure TMainForm . Chart1AfterPaint ( ASender : TChart ):
+    Unused ( ASender )
+    ChartPaintBox . Invalidate
+
+procedure TMainForm . FormCreate ( Sender : TObject ):
+    FBmp := TBitmap . Create
+    FAggCanvas := TAggLCLCanvas . Create
+    FAggCanvas . Image . PixelFormat := afpimRGBA32
+
+    {$IFDEF LCLWin32}
+    ChartLineSeries . Transparency := 128 ; {$ENDIF} {$IFDEF USE_SYSTEM_COLORS} Chart . Color := clForm ; Chart . BackColor := clWindow ; Chart . Legend . BackgroundBrush . Color := clDefault ; Chart . Frame . Color := clBtnShadow
     {$ENDIF}
-  end else
-    Chart.GUIConnector := nil;
-end;
 
-procedure TMainForm.Chart1AfterPaint(ASender: TChart);
-begin
-  Unused(ASender);
-  ChartPaintBox.Invalidate;
-end;
+procedure TMainForm . FormDestroy ( Sender : TObject ):
+    FAggCanvas . Free
+    FBmp . Free
 
-procedure TMainForm.FormCreate(Sender: TObject);
-begin
-  FBmp := TBitmap.Create;
-  FAggCanvas := TAggLCLCanvas.Create;
-  FAggCanvas.Image.PixelFormat := afpimRGBA32;
-  
-  {$IFDEF LCLWin32}
-  ChartLineSeries.Transparency := 128;
-  {$ENDIF}
+procedure TMainForm . ChartPaintBoxPaint ( Sender : TObject ):
+    var
+        d : IChartDrawer
+    FAggCanvas . Width := ChartPaintBox . Width
+    FAggCanvas . Height := ChartPaintBox . Height
 
-  {$IFDEF USE_SYSTEM_COLORS}
-  Chart.Color := clForm;
-  Chart.BackColor := clWindow;
-  Chart.Legend.BackgroundBrush.Color := clDefault;
-  Chart.Frame.Color := clBtnShadow;
-  {$ENDIF}
-end;
+    Chart . DisableRedrawing
+    Chart . Title . Text . Text := 'AggPas'
+    d := TAggPasDrawer . Create ( FAggCanvas )
+    d . DoGetFontOrientation := @ CanvasGetFontOrientationFunc
+    // The next instruction is required if system colors are used
+    {$IFDEF USE_SYSTEM_COLORS}
+    d . DoChartColorToFPColor := @ ChartColorSysToFPColor
+    {$ENDIF}
+    Chart . Draw ( d , ChartPaintBox . Canvas . ClipRect )
+    Chart . Title . Text . Text := 'Standard'
+    Chart . EnableRedrawing
 
-procedure TMainForm.FormDestroy(Sender: TObject);
-begin
-  FAggCanvas.Free;
-  FBmp.Free;
-end;
-
-procedure TMainForm.ChartPaintBoxPaint(Sender: TObject);
-var
-  d: IChartDrawer;
-begin
-  FAggCanvas.Width := ChartPaintBox.Width;
-  FAggCanvas.Height := ChartPaintBox.Height;
-
-  Chart.DisableRedrawing;
-  Chart.Title.Text.Text := 'AggPas';
-  d := TAggPasDrawer.Create(FAggCanvas);
-  d.DoGetFontOrientation := @CanvasGetFontOrientationFunc;
-  // The next instruction is required if system colors are used
-  {$IFDEF USE_SYSTEM_COLORS}
-  d.DoChartColorToFPColor := @ChartColorSysToFPColor;
-  {$ENDIF}
-  Chart.Draw(d, ChartPaintBox.Canvas.ClipRect);
-  Chart.Title.Text.Text := 'Standard';
-  Chart.EnableRedrawing;
-
-  // On Windows the order of red, green and blue is blue-green-red, while on 
-  // others it is red-green-blue. In principle, AggPas can handle this, but
-  // since it is not maintained ATM, I chose the "easy way" to swap the red
-  // and blue bytes.
-  {$IFDEF LINUX}
-  SwapRedBlue(FAggCanvas.Image.IntfImg);
-  {$ENDIF}
-  FBmp.LoadFromIntfImage(FAggCanvas.Image.IntfImg);
-  ChartPaintBox.Canvas.Draw(0, 0, FBmp);
-end;
+    // On Windows the order of red, green and blue is blue-green-red, while on
+    // others it is red-green-blue. In principle, AggPas can handle this, but
+    // since it is not maintained ATM, I chose the "easy way" to swap the red
+    // and blue bytes.
+    {$IFDEF LINUX}
+    SwapRedBlue ( FAggCanvas . Image . IntfImg )
+    {$ENDIF}
+    FBmp . LoadFromIntfImage ( FAggCanvas . Image . IntfImg )
+    ChartPaintBox . Canvas . Draw ( 0 , 0 , FBmp )
 
 end.
-

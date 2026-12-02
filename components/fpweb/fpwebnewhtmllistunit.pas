@@ -27,49 +27,44 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit fpwebNewHTMLListUnit;
+unit fpwebNewHTMLListUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  StdCtrls, Spin, ExtCtrls;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , StdCtrls , Spin , ExtCtrls
 
 type
 
-  { TfpwebNewHTMLListForm }
+    { TfpwebNewHTMLListForm }
 
-  TfpwebNewHTMLListForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    Label1: TLabel;
-    RGStyle: TRadioGroup;
-    SERows: TSpinEdit;
-  private
+    TfpwebNewHTMLListForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        Label1 : TLabel
+        RGStyle : TRadioGroup
+        SERows : TSpinEdit
+        private
 
-  public
-    function HtmlText:string;
-  end; 
+        public
+        function HtmlText : string
 
 var
-  fpwebNewHTMLListForm: TfpwebNewHTMLListForm;
+    fpwebNewHTMLListForm : TfpwebNewHTMLListForm
 
 implementation
-uses strutils;
+uses strutils
 
 {$R *.lfm}
 
 { TfpwebNewHTMLListForm }
 
-function TfpwebNewHTMLListForm.HtmlText: string;
-begin
-  Result:=DupeString('<li>  </li>'+LineEnding, SERows.Value);
-  if RGStyle.ItemIndex = 0 then
-    Result:='<ol>' + LineEnding + Result + '</ol>'
-  else
-    Result:='ul>' + LineEnding + Result + '</ul>';
-end;
+function TfpwebNewHTMLListForm . HtmlText : string:
+    Result := DupeString ( '<li> </li>' + LineEnding , SERows . Value )
+    if RGStyle . ItemIndex = 0 then:
+        Result := '<ol>' + LineEnding + Result + '</ol>'
+    else:
+        Result := 'ul>' + LineEnding + Result + '</ul>'
 
 end.
-

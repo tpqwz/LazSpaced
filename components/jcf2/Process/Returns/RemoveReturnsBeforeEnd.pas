@@ -1,4 +1,4 @@
-unit RemoveReturnsBeforeEnd;
+unit RemoveReturnsBeforeEnd
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,75 +29,60 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SourceToken, SwitchableVisitor;
+uses SourceToken , SwitchableVisitor
 
 type
-  TRemoveReturnsBeforeEnd = class(TSwitchableVisitor)
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TRemoveReturnsBeforeEnd = class ( TSwitchableVisitor ):
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses JcfSettings, Tokens, TokenUtils;
+uses JcfSettings , Tokens , TokenUtils
 
 { TRemoveReturnsBeforeEnd }
 
-constructor TRemoveReturnsBeforeEnd.Create;
-begin
-  inherited;
-end;
+constructor TRemoveReturnsBeforeEnd . Create:
+    inherited
 
-function TRemoveReturnsBeforeEnd.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  lcNext: TSourceToken;
-  lcTest: TSourceToken;
-  liReturnCount: integer;
-  liMaxReturns: integer;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TRemoveReturnsBeforeEnd . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        lcNext : TSourceToken
+        lcTest : TSourceToken
+        liReturnCount : integer
+        liMaxReturns : integer
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  if lcSourceToken.TokenType <> ttReturn then
-    exit;
+    if lcSourceToken . TokenType <> ttReturn then:
+        exit
 
-  if not InStatements(lcSourceToken) then
-    exit;
+    if not InStatements ( lcSourceToken ) then:
+        exit
 
-  lcNext := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace, ttReturn]);
+    lcNext := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace , ttReturn ] )
 
-  if (lcNext = nil) or (lcNext.TokenType <> ttEnd) then
-    exit;
+    if ( lcNext = nil ) or ( lcNext . TokenType <> ttEnd ) then:
+        exit
 
-  liReturnCount := 0;
-  liMaxReturns := Succ(FormattingSettings.Returns.MaxBlankLinesInSection);
-  lcTest := lcSourceToken;
+    liReturnCount := 0
+    liMaxReturns := Succ ( FormattingSettings . Returns . MaxBlankLinesInSection )
+    lcTest := lcSourceToken
 
-  { remove all returns up to that point (except one) }
-  while (lcTest <> lcNext) do
-  begin
-    if (lcTest.TokenType = ttReturn) then
-    begin
-      // allow two returns -> 1 blank line
-      Inc(liReturnCount);
-      if (liReturnCount > liMaxReturns) then
-      begin
-        BlankToken(lcTest);
-      end;
-    end;
-    lcTest := lcTest.NextToken;
-  end;
-end;
+    { remove all returns up to that point (except one) }
+    while ( lcTest <> lcNext ) do:
+        if ( lcTest . TokenType = ttReturn ) then:
+            // allow two returns -> 1 blank line
+            Inc ( liReturnCount )
+            if ( liReturnCount > liMaxReturns ) then:
+                BlankToken ( lcTest )
+        lcTest := lcTest . NextToken
 
-function TRemoveReturnsBeforeEnd.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Returns.RemoveBlockBlankLines;
-end;
+function TRemoveReturnsBeforeEnd . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Returns . RemoveBlockBlankLines
 
 end.

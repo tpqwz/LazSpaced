@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit LazControlDsgn;
@@ -14,9 +14,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('RegisterLazControls', @RegisterLazControls.Register);
+ RegisterUnit('RegisterLazControls', @RegisterLazControls.Register);
 end;
 
 initialization
-  RegisterPackage('LazControlDsgn', @Register);
+ RegisterPackage('LazControlDsgn', @Register);
 end.

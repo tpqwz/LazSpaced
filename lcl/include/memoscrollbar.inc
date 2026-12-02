@@ -11,15 +11,10 @@
 
 { TMemoScrollbar }
 
-function TMemoScrollbar.GetHorzScrollBar: TControlScrollBar;
-begin
-  Result:=TCustomMemo(FControl).HorzScrollBar;
-end;
+function TMemoScrollbar . GetHorzScrollBar : TControlScrollBar:
+    Result := TCustomMemo ( FControl ) . HorzScrollBar
 
-function TMemoScrollbar.GetVertScrollBar: TControlScrollBar;
-begin
-  Result:=TCustomMemo(FControl).VertScrollBar;
-end;
-
+function TMemoScrollbar . GetVertScrollBar : TControlScrollBar:
+    Result := TCustomMemo ( FControl ) . VertScrollBar
 
 // included by stdctrls.pp

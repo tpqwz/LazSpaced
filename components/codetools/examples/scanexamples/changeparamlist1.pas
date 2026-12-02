@@ -1,38 +1,29 @@
-unit ChangeParamList1;
+unit ChangeParamList1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
+uses Classes , SysUtils
 
-procedure DoNoParams;
-procedure DoOneParam(c: char);
-procedure DoTwoParams1(a: char; b: word);
-procedure DoTwoParams2(a, b: string);
+procedure DoNoParams
+procedure DoOneParam ( c : char )
+procedure DoTwoParams1 ( a : char ; b : word )
+procedure DoTwoParams2 ( a , b : string )
 
 implementation
 
-procedure DoNoParams;
-begin
-  DoTwoParams2('1','2');
-end;
+procedure DoNoParams:
+    DoTwoParams2 ( '1' , '2' )
 
-procedure DoOneParam(c: char);
-begin
-  DoNoParams;
-end;
+procedure DoOneParam ( c : char ):
+    DoNoParams
 
-procedure DoTwoParams1(a: char; b: word);
-begin
-  DoOneParam(a);
-end;
+procedure DoTwoParams1 ( a : char ; b : word ):
+    DoOneParam ( a )
 
-procedure DoTwoParams2(a, b: string);
-begin
-  DoOneParam(a[1]);
-end;
+procedure DoTwoParams2 ( a , b : string ):
+    DoOneParam ( a [ 1 ] )
 
 end.
-

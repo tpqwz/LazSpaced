@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit DemoIDEHelp;
+unit DemoIDEHelp
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  MyIDEHelp, LazarusPackageIntf;
+uses MyIDEHelp , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('MyIDEHelp', @MyIDEHelp.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'MyIDEHelp' , @ MyIDEHelp . Register )
 
 initialization
-  RegisterPackage('DemoIDEHelp', @Register);
+RegisterPackage ( 'DemoIDEHelp' , @ Register )
 end.

@@ -20,10 +20,7 @@
 
 //##apiwiz##sps##   // Do not remove
 
-function TCDWidgetSet.AskUser(const DialogCaption, DialogMessage: string;
-  DialogType: LongInt; Buttons: TDialogButtons; HelpCtx: Longint): LongInt;
-begin
-end;
+function TCDWidgetSet . AskUser ( const DialogCaption , DialogMessage : string ; DialogType : LongInt ; Buttons : TDialogButtons ; HelpCtx : Longint ) : LongInt:
 
 (*{------------------------------------------------------------------------------
   Function: CreateEmptyRegion
@@ -103,31 +100,18 @@ begin
   end;
 end;*)
 
-procedure TCDWidgetSet.HideVirtualKeyboard();
-begin
+procedure TCDWidgetSet . HideVirtualKeyboard ( ):
 
-end;
-
-function TCDWidgetSet.IsMobilePlatform: Boolean;
-begin
-  Result := Application.ApplicationType in [atPDA, atKeyPadDevice, atTV, atMobileEmulator];
-end;
+function TCDWidgetSet . IsMobilePlatform : Boolean:
+    Result := Application . ApplicationType in [ atPDA , atKeyPadDevice , atTV , atMobileEmulator ]
 
 {------------------------------------------------------------------------------
   Function: PromptUser
   Params:
   Returns:
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.PromptUser(const DialogCaption : string;
-                                 const DialogMessage : string;
-                                       DialogType    : LongInt;
-                                       Buttons       : PLongInt;
-                                       ButtonCount   : LongInt;
-                                       DefaultIndex  : LongInt;
-                                       EscapeResult  : LongInt) : LongInt;
-begin
-  Result := -1;
-end;
+function TCDWidgetSet . PromptUser ( const DialogCaption : string ; const DialogMessage : string ; DialogType : LongInt ; Buttons : PLongInt ; ButtonCount : LongInt ; DefaultIndex : LongInt ; EscapeResult : LongInt ) : LongInt:
+    Result := - 1
 
 {------------------------------------------------------------------------------
   Function: RawImage_FromDevice
@@ -144,93 +128,87 @@ end;
   MWE: exept for the desktop, there is always a bitmep selected in the DC.
        So get this internal bitmap and pass it to RawImage_FromBitmap
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.RawImage_FromDevice(out ARawImage: TRawImage; ADC: HDC; const ARect: TRect): Boolean;
-var
-  Image: XLib.PXImage;
-  //XImage: XLib.TXImage;
-  Pdata: Pchar;
-  RootWindow: TWindow;
-  PlaneMask: culong;
-  lx,ly,lwidth,lheight: culong;
-  lDataLength: Integer;
+function TCDWidgetSet . RawImage_FromDevice ( out ARawImage : TRawImage ; ADC : HDC ; const ARect : TRect ) : Boolean:
+    var
+        Image : XLib . PXImage
+        //XImage: XLib.TXImage;
+        Pdata : Pchar
+        RootWindow : TWindow
+        PlaneMask : culong
+        lx , ly , lwidth , lheight : culong
+        lDataLength : Integer
 
-procedure DescriptionFix(var ArawImage: TRawImage; Awidth,AHeight: Integer);
-Var
-  Description: TRawImageDescription absolute ArawImage.Description;
-begin
-  // setup an artificial ScanLineImage with format RGB 32 bit, 32bit depth format
-  //FillChar(Description, SizeOf(Description), 0);
-  with Description do begin
-    Format := ricfRGBA;
-    Depth := 24; // used bits per pixel
-    Width := AWidth;
-    Height := AHeight;
-    BitOrder := riboBitsInOrder;
-    ByteOrder := riboLSBFirst;
-    LineOrder := riloTopToBottom;
-    BitsPerPixel := 32; // bits per pixel. can be greater than Depth.
-    LineEnd := rileDWordBoundary;
-    RedPrec := 8; // red precision. bits for red
-    RedShift := 16;
-    GreenPrec := 8;
-    GreenShift := 8; // bitshift. Direction: from least to most signifikant
-    BluePrec := 8;
-    BlueShift := 0;
-    AlphaPrec := 0;
-    AlphaShift := 0;
-    MaskBitsPerPixel := 1;
-    MaskShift:= 0;
-    MaskLineEnd:=rileByteBoundary;
-    MaskBitOrder:=riboBitsInOrder;
-    PaletteColorCount:= 0;
-    PaletteBitsPerIndex:=0;
-    PaletteShift:= 0;
-    PaletteLineEnd:=rileTight;
-    PaletteBitOrder:=riboBitsInOrder;
-    PaletteByteOrder:=riboLSBFirst;
-  end;
-end;
+    procedure DescriptionFix ( var ArawImage : TRawImage ; Awidth , AHeight : Integer ):
+        var
+            Description : TRawImageDescription absolute ArawImage . Description
+        // setup an artificial ScanLineImage with format RGB 32 bit, 32bit depth format
+        //FillChar(Description, SizeOf(Description), 0);
+        with Description do:
+            Format := ricfRGBA
+            Depth := 24
+            // used bits per pixel
+            Width := AWidth
+            Height := AHeight
+            BitOrder := riboBitsInOrder
+            ByteOrder := riboLSBFirst
+            LineOrder := riloTopToBottom
+            BitsPerPixel := 32
+            // bits per pixel. can be greater than Depth.
+            LineEnd := rileDWordBoundary
+            RedPrec := 8
+            // red precision. bits for red
+            RedShift := 16
+            GreenPrec := 8
+            GreenShift := 8
+            // bitshift. Direction: from least to most signifikant
+            BluePrec := 8
+            BlueShift := 0
+            AlphaPrec := 0
+            AlphaShift := 0
+            MaskBitsPerPixel := 1
+            MaskShift := 0
+            MaskLineEnd := rileByteBoundary
+            MaskBitOrder := riboBitsInOrder
+            PaletteColorCount := 0
+            PaletteBitsPerIndex := 0
+            PaletteShift := 0
+            PaletteLineEnd := rileTight
+            PaletteBitOrder := riboBitsInOrder
+            PaletteByteOrder := riboLSBFirst
 
-begin
-  {$ifdef VerboseCDWinAPI}
-    DebugLn('Trace:> [WinAPI GetRawImageFromDevice] SrcDC: ', dbghex(ADC),
-     ' SrcWidth: ', dbgs(ARect.Right - ARect.Left),
-     ' SrcHeight: ', dbgs(ARect.Bottom - ARect.Top));
-  {$endif}
+    {$ifdef VerboseCDWinAPI}
+    DebugLn ( 'Trace:> [WinAPI GetRawImageFromDevice] SrcDC: ' , dbghex ( ADC ) , ' SrcWidth: ' , dbgs ( ARect . Right - ARect . Left ) , ' SrcHeight: ' , dbgs ( ARect . Bottom - ARect . Top ) )
+    {$endif}
 
-  // create a raw Image to hold screenshot
-  lx:=ARect.Left;
-  ly:=ARect.Top;
-  lwidth:=ARect.Right-ARect.Left;
-  lheight:=Arect.Bottom-ARect.Top;
-  ARawImage.Init;
-  // We should get the description from the drawable but this may do
-  ARawImage.Description.Init_BPP32_A8R8G8B8_BIO_TTB(lwidth, lheight);
-  ARawImage.CreateData(True);
-  // Get root Window
-  RootWindow:= XDefaultRootWindow(FDisplay);
-  // Get Plane mask
-  PlaneMask:=XAllPlanes();
-  // Take the screenshot
-  Image:= XGetImage(
-               FDisplay,RootWindow, // Screen, Window
-               lx,ly, // x , y
-               lwidth,lheight, // width, height
-               PlaneMask, // All planes
-               ZPixmap);  // Image format
-  // copy screen shot to our rawImage
-  lDataLength:= ARawImage.DataSize;
-  System.Move( Image^.Data^,ARawImage.Data^,lDataLength);
-  // We should fix the description from the drawable but this will do for now
-  DescriptionFix(ARawImage,lwidth,lheight);
-  ARawImage.Mask:=nil;
-  ARawImage.Palette:=nil;
-  Result := True;
-end;
+    // create a raw Image to hold screenshot
+    lx := ARect . Left
+    ly := ARect . Top
+    lwidth := ARect . Right - ARect . Left
+    lheight := Arect . Bottom - ARect . Top
+    ARawImage . Init
+    // We should get the description from the drawable but this may do
+    ARawImage . Description . Init_BPP32_A8R8G8B8_BIO_TTB ( lwidth , lheight )
+    ARawImage . CreateData ( True )
+    // Get root Window
+    RootWindow := XDefaultRootWindow ( FDisplay )
+    // Get Plane mask
+    PlaneMask := XAllPlanes ( )
+    // Take the screenshot
+    // Screen, Window
+    // x , y
+    // width, height
+    // All planes
+    Image := XGetImage ( FDisplay , RootWindow , lx , ly , lwidth , lheight , PlaneMask , ZPixmap )
+    // Image format
+    // copy screen shot to our rawImage
+    lDataLength := ARawImage . DataSize
+    System . Move ( Image ^ . Data ^ , ARawImage . Data ^ , lDataLength )
+    // We should fix the description from the drawable but this will do for now
+    DescriptionFix ( ARawImage , lwidth , lheight )
+    ARawImage . Mask := nil
+    ARawImage . Palette := nil
+    Result := True
 
-procedure TCDWidgetset.ShowVirtualKeyboard();
-begin
-
-end;
+procedure TCDWidgetset . ShowVirtualKeyboard ( ):
 
 //##apiwiz##eps##   // Do not remove, no wizard declaration after this line

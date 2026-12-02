@@ -23,50 +23,40 @@
     Example, how to setup the codetools, load a pascal unit and jump from
     the declaration of a unit to its body.
 }
-program MethodJumping;
+program MethodJumping:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils,
-  // LazUtils
-  LazFileUtils,
-  // CodeTools
-  CodeToolManager, CodeCache;
-  
-var
-  ExpandedFilename: String;
-  CodeBuf: TCodeBuffer;
-  NewCode: TCodeBuffer;
-  NewX, NewY, NewTopLine: integer;
-  RevertableJump: boolean;
-  X: Integer;
-  Y, BlockTopLine, BlockBottomLine: Integer;
-begin
-  if (ParamCount>=1) and (Paramcount<3) then begin
-    writeln('Usage:');
-    writeln('  ',ParamStr(0));
-    writeln('  ',ParamStr(0),' <filename> <X> <Y>');
-  end;
+    // LazUtils
+    // CodeTools
+    uses SysUtils , LazFileUtils , CodeToolManager , CodeCache
 
-  ExpandedFilename:=ExpandFileNameUTF8('scanexamples/methodjump1.pas');
-  X:=14;
-  Y:=10;
-  if (ParamCount>=3) then begin
-    ExpandedFilename:=ExpandFileNameUTF8(ParamStr(1));
-    X:=StrToInt(ParamStr(2));
-    Y:=StrToInt(ParamStr(3));
-  end;
+    var
+        ExpandedFilename : String
+        CodeBuf : TCodeBuffer
+        NewCode : TCodeBuffer
+        NewX , NewY , NewTopLine : integer
+        RevertableJump : boolean
+        X : Integer
+        Y , BlockTopLine , BlockBottomLine : Integer
+    if ( ParamCount >= 1 ) and ( Paramcount < 3 ) then:
+        writeln ( 'Usage:' )
+        writeln ( ' ' , ParamStr ( 0 ) )
+        writeln ( ' ' , ParamStr ( 0 ) , ' <filename> <X> <Y>' )
 
-  CodeBuf:=CodeToolBoss.LoadFile(ExpandedFilename,true,false);
-  if CodeBuf=nil then
-    raise Exception.Create('failed loading '+ExpandedFilename);
-  if CodeToolBoss.JumpToMethod(CodeBuf,X,Y,NewCode,NewX,NewY,NewTopLine,
-                               BlockTopLine,BlockBottomLine,RevertableJump)
-  then
-    writeln(NewCode.Filename,' ',NewX,',',NewY,' TopLine=',NewTopLine,
-            ' RevertableJump=',RevertableJump)
-  else
-    writeln('Method body not found.');
-end.
+    ExpandedFilename := ExpandFileNameUTF8 ( 'scanexamples/methodjump1.pas' )
+    X := 14
+    Y := 10
+    if ( ParamCount >= 3 ) then:
+        ExpandedFilename := ExpandFileNameUTF8 ( ParamStr ( 1 ) )
+        X := StrToInt ( ParamStr ( 2 ) )
+        Y := StrToInt ( ParamStr ( 3 ) )
 
+    CodeBuf := CodeToolBoss . LoadFile ( ExpandedFilename , true , false )
+    if CodeBuf = nil then:
+        raise Exception . Create ( 'failed loading ' + ExpandedFilename )
+    if CodeToolBoss . JumpToMethod ( CodeBuf , X , Y , NewCode , NewX , NewY , NewTopLine , BlockTopLine , BlockBottomLine , RevertableJump ) then:
+        writeln ( NewCode . Filename , ' ' , NewX , ',' , NewY , ' TopLine=' , NewTopLine , ' RevertableJump=' , RevertableJump )
+    else:
+        writeln ( 'Method body not found.' )

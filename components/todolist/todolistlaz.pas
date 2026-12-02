@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit ToDoListLaz;
@@ -8,16 +8,17 @@ unit ToDoListLaz;
 interface
 
 uses
-  ToDoDlg, ToDoList, ToDoListCore, ToDoListStrConsts, TodoSynMarkup, LazarusPackageIntf;
+  ToDoDlg, ToDoList, ToDoListCore, ToDoListStrConsts, TodoSynMarkup, 
+  LazarusPackageIntf;
 
 implementation
 
 procedure Register;
 begin
-  RegisterUnit('ToDoDlg', @ToDoDlg.Register);
-  RegisterUnit('TodoSynMarkup', @TodoSynMarkup.Register);
+ RegisterUnit('ToDoDlg', @ToDoDlg.Register);
+ RegisterUnit('TodoSynMarkup', @TodoSynMarkup.Register);
 end;
 
 initialization
-  RegisterPackage('ToDoListLaz', @Register);
+ RegisterPackage('ToDoListLaz', @Register);
 end.

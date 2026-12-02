@@ -18,34 +18,30 @@
  *                                                                         *
  ***************************************************************************
 }
-unit codeexplorer_categories_options;
+unit codeexplorer_categories_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils,
-  // LCL
-  ExtCtrls,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf,
-  // IDE
-  LazarusIDEStrConsts, CodeExplOpts;
+// LCL
+// IdeIntf
+// IDE
+uses SysUtils , ExtCtrls , IDEOptionsIntf , IDEOptEditorIntf , LazarusIDEStrConsts , CodeExplOpts
 
 type
 
-  { TCodeExplorerCategoriesOptionsFrame }
+    { TCodeExplorerCategoriesOptionsFrame }
 
-  TCodeExplorerCategoriesOptionsFrame = class(TAbstractIDEOptionsEditor)
-    CategoriesCheckGroup: TCheckGroup;
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TCodeExplorerCategoriesOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        CategoriesCheckGroup : TCheckGroup
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -53,52 +49,38 @@ implementation
 
 { TCodeExplorerCategoriesOptionsFrame }
 
-function TCodeExplorerCategoriesOptionsFrame.GetTitle: String;
-begin
-  Result := lisCECategories;
-end;
+function TCodeExplorerCategoriesOptionsFrame . GetTitle : String:
+    Result := lisCECategories
 
-procedure TCodeExplorerCategoriesOptionsFrame.Setup(
-  ADialog: TAbstractOptionsEditorDialog);
-var
-  c: TCodeExplorerCategory;
-begin
-  CategoriesCheckGroup.Caption := lisCEOnlyUsedInCategoryMode;
-  for c := FirstCodeExplorerCategory to high(TCodeExplorerCategory) do
-    CategoriesCheckGroup.Items.Add(CodeExplorerLocalizedString(c));
-end;
+procedure TCodeExplorerCategoriesOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    var
+        c : TCodeExplorerCategory
+    CategoriesCheckGroup . Caption := lisCEOnlyUsedInCategoryMode
+    for c := FirstCodeExplorerCategory to high ( TCodeExplorerCategory ) do:
+        CategoriesCheckGroup . Items . Add ( CodeExplorerLocalizedString ( c ) )
 
-procedure TCodeExplorerCategoriesOptionsFrame.ReadSettings(
-  AOptions: TAbstractIDEOptions);
-var
-  c: TCodeExplorerCategory;
-begin
-  with AOptions as TCodeExplorerOptions do
-    for c := FirstCodeExplorerCategory to high(TCodeExplorerCategory) do
-      CategoriesCheckGroup.Checked[ord(c) - 1] := c in Categories;
-end;
+procedure TCodeExplorerCategoriesOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        c : TCodeExplorerCategory
+    with AOptions as TCodeExplorerOptions do:
+        for c := FirstCodeExplorerCategory to high ( TCodeExplorerCategory ) do:
+            CategoriesCheckGroup . Checked [ ord ( c ) - 1 ] := c in Categories
 
-procedure TCodeExplorerCategoriesOptionsFrame.WriteSettings(
-  AOptions: TAbstractIDEOptions);
-var
-  NewCategories: TCodeExplorerCategories;
-  c: TCodeExplorerCategory;
-begin
-  NewCategories:=[];
-  for c := FirstCodeExplorerCategory to high(TCodeExplorerCategory) do
-    if CategoriesCheckGroup.Checked[ord(c) - 1] then
-      Include(NewCategories, c);
-  with AOptions as TCodeExplorerOptions do
-    Categories := NewCategories;
-end;
+procedure TCodeExplorerCategoriesOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        NewCategories : TCodeExplorerCategories
+        c : TCodeExplorerCategory
+    NewCategories := [ ]
+    for c := FirstCodeExplorerCategory to high ( TCodeExplorerCategory ) do:
+        if CategoriesCheckGroup . Checked [ ord ( c ) - 1 ] then:
+            Include ( NewCategories , c )
+    with AOptions as TCodeExplorerOptions do:
+        Categories := NewCategories
 
-class function TCodeExplorerCategoriesOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TCodeExplorerOptions;
-end;
+class function TCodeExplorerCategoriesOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TCodeExplorerOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupCodeExplorer, TCodeExplorerCategoriesOptionsFrame, cdeOptionsCategories);
+RegisterIDEOptionsEditor ( GroupCodeExplorer , TCodeExplorerCategoriesOptionsFrame , cdeOptionsCategories )
 
 end.
-

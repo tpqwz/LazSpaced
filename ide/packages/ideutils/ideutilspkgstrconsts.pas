@@ -26,19 +26,18 @@
  *                                                                         *
  ***************************************************************************
 }
-unit IdeUtilsPkgStrConsts;
+unit IdeUtilsPkgStrConsts
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 resourcestring
-  lisErrorUpdatingFrom = 'Error updating'+LineEnding+'%s'+LineEnding+'from'+LineEnding+'%s.'+LineEnding+LineEnding+'Error message:'+LineEnding+'%s';
+    lisErrorUpdatingFrom = 'Error updating' + LineEnding + '%s' + LineEnding + 'from' + LineEnding + '%s.' + LineEnding + LineEnding + 'Error message:' + LineEnding + '%s'
 
 implementation
 
 end.
-

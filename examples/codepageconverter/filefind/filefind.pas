@@ -1,4 +1,4 @@
-unit FileFind;
+unit FileFind
 {
      This component performs file search with or without recursing subfolders,
      with events generated on file match and on change scanning folder.
@@ -81,220 +81,203 @@ unit FileFind;
 
 interface
 
-uses LResources,
-     SysUtils, Classes, LazFileUtils, Graphics, Controls, Forms, Dialogs;
+uses LResources , SysUtils , Classes , LazFileUtils , Graphics , Controls , Forms , Dialogs
 
 type
-    TFindFileEvent = procedure(fullpath:string;info:TSearchRec)of object;
-    TChangeFolderEvent = procedure(fullpath:string;info:TSearchRec)of object;
+    TFindFileEvent = procedure ( fullpath : string ; info : TSearchRec ) of object
+    TChangeFolderEvent = procedure ( fullpath : string ; info : TSearchRec ) of object
 
-    TFileSearch = class(TComponent)
-    private
-	{ Private declarations }
-	fRec : boolean;
-	fStop : boolean;
-        fSearching : boolean;
-        fFilesFound : TStringList;
-	fFileFindEvent : TFindFileEvent;
-	fChangeFolderEvent : TChangeFolderEvent;
-	fFinishEvent : TNotifyEvent;
-	fdirName : shortstring;
-    protected
-	{ Protected declarations }
-	procedure ScanDir(ffdirName:string;attr:word);
+    TFileSearch = class ( TComponent ):
+        private
+        { Private declarations }
+        fRec : boolean
+        fStop : boolean
+        fSearching : boolean
+        fFilesFound : TStringList
+        fFileFindEvent : TFindFileEvent
+        fChangeFolderEvent : TChangeFolderEvent
+        fFinishEvent : TNotifyEvent
+        fdirName : shortstring
+        protected
+        { Protected declarations }
+        procedure ScanDir ( ffdirName : string ; attr : word )
 
-    public
-    	{ Public declarations }
-        constructor Create(aOwner:TComponent); override;
+        public
+        { Public declarations }
+        constructor Create ( aOwner : TComponent ); override;
         destructor Destroy; override;
+        procedure Start
 
-	procedure Start;
+        property Searching : boolean read fSearching
 
-        property Searching : boolean read fSearching;
-
-    published
-	{ Published declarations }
-	property Stop : boolean read fStop write fStop default false;
-	property SearchFile : shortstring read fdirName write fdirName;
-        property FilesFound : TStringList read fFilesFound;
-	property RecurseSubFolders : boolean read fRec write fRec default true;
-	property OnFileFind : TFindFileEvent read fFileFindEvent write fFileFindEvent;
-	property OnChangeFolder : TChangeFolderEvent read fChangeFolderEvent write fChangeFolderEvent;
-	property OnFinish : TNotifyEvent read fFinishEvent write fFinishEvent;
-    end;
+        published
+        { Published declarations }
+        property Stop : boolean read fStop write fStop default false
+        property SearchFile : shortstring read fdirName write fdirName
+        property FilesFound : TStringList read fFilesFound
+        property RecurseSubFolders : boolean read fRec write fRec default true
+        property OnFileFind : TFindFileEvent read fFileFindEvent write fFileFindEvent
+        property OnChangeFolder : TChangeFolderEvent read fChangeFolderEvent write fChangeFolderEvent
+        property OnFinish : TNotifyEvent read fFinishEvent write fFinishEvent
 
 const
-    {$IFNDEF LINUX} // barko
-    delimeter = '\';
-    {$ELSE}
-    delimeter = '/';
-    {$ENDIF} // barko
+    {$IFNDEF LINUX}
+    // barko
+    delimeter = '\' ; {$ELSE} delimeter = '/'
+    {$ENDIF}
+    // barko
 
-
-procedure Register;
+procedure Register
 
 implementation
 
 {$R filefind.res}
 
-procedure Register;
-begin
-     RegisterComponents('Samples', [TFileSearch]);
-end;
+procedure Register:
+    RegisterComponents ( 'Samples' , [ TFileSearch ] )
 
-constructor TFileSearch.Create(aOwner:TComponent);
-begin
-      inherited create(aOwner);
+constructor TFileSearch . Create ( aOwner : TComponent ):
+    inherited create ( aOwner )
 
-      fFilesFound := TStringList.Create;     // drh 4/6/98: Create results list
-      fRec := true;
-      fSearching := false;                   // drh 4/6/98: Initialise "Searching" flag
-      fStop := false;
-end;
+    fFilesFound := TStringList . Create
+    // drh 4/6/98: Create results list
+    fRec := true
+    fSearching := false
+    // drh 4/6/98: Initialise "Searching" flag
+    fStop := false
 
 // drh 4/6/98: Added destructor handler
-destructor TFileSearch.Destroy;
-begin
-     fFilesFound.Free;
-     inherited Destroy;
-end;
+destructor TFileSearch . Destroy:
+    fFilesFound . Free
+    inherited Destroy
 
-procedure TFileSearch.Start;
-var
-   i, newWildCard : Integer;
-   curSearchPath, wildCards : String;
-   srchPaths : TStringList;
-begin
-     fStop := false;
+procedure TFileSearch . Start:
+    var
+        i , newWildCard : Integer
+        curSearchPath , wildCards : String
+        srchPaths : TStringList
+    fStop := false
 
-     fSearching := True;   // drh 4/6/98: flag to indicate we are searching
-     fFilesFound.Clear;    // drh 4/6/98: new search, so no files should be listed
+    fSearching := True
+    // drh 4/6/98: flag to indicate we are searching
+    fFilesFound . Clear
+    // drh 4/6/98: new search, so no files should be listed
 
-     // Look for ";" wildcard seperators.
-     // loop through replacing the "filename" with each wildcard...
-     newWildCard := Pos( ';', fDirName);
+    // Look for ";" wildcard seperators.
+    // loop through replacing the "filename" with each wildcard...
+    newWildCard := Pos ( ';' , fDirName )
 
-     if newWildCard > 0 then
-     begin
-          curSearchPath := Copy( fdirName, 1, newWildCard-1);
-          wildCards := Copy( fdirName, newWildCard+1, length(fDirName) );
+    if newWildCard > 0 then:
+        curSearchPath := Copy ( fdirName , 1 , newWildCard - 1 )
+        wildCards := Copy ( fdirName , newWildCard + 1 , length ( fDirName ) )
 
-          srchPaths := TStringList.Create;
-          srchPaths.Add( curSearchPath );
+        srchPaths := TStringList . Create
+        srchPaths . Add ( curSearchPath )
 
-          // Build up a list of search paths by looping through each wildcard
-          while length(wildCards) > 0 do
-          begin
-               curSearchPath := ExtractFilePath( curSearchPath );
-               newWildCard := Pos( ';', wildCards );
+        // Build up a list of search paths by looping through each wildcard
+        while length ( wildCards ) > 0 do:
+            curSearchPath := ExtractFilePath ( curSearchPath )
+            newWildCard := Pos ( ';' , wildCards )
 
-               if newWildCard > 0 then
-               begin
-                    curSearchPath := curSearchPath + Copy(wildCards, 1, newWildCard-1);
-                    wildCards := Copy(wildCards, newWildCard+1, length(wildCards) );
-               end
-               else
-               begin
-                    curSearchPath := curSearchPath + wildCards;
-                    wildCards := '';
-               end;
+            if newWildCard > 0 then:
+                curSearchPath := curSearchPath + Copy ( wildCards , 1 , newWildCard - 1 )
+                wildCards := Copy ( wildCards , newWildCard + 1 , length ( wildCards ) )
+            else:
+                curSearchPath := curSearchPath + wildCards
+                wildCards := ''
 
-               srchPaths.Add( curSearchPath );
-          end;
+            srchPaths . Add ( curSearchPath )
 
-          // Well, we got the paths, lets start searching them shall we?
-          for i := 0 to srchPaths.Count - 1 do
-              ScanDir(srchPaths.Strings[i], faAnyFile);
+        // Well, we got the paths, lets start searching them shall we?
+        for i := 0 to srchPaths . Count - 1 do:
+            ScanDir ( srchPaths . Strings [ i ] , faAnyFile )
 
-          // get rid of search paths.
-          srchPaths.Free;
-     end
-     else // no other wildcards to search, just a single file def
-         ScanDir(fdirName, faAnyFile);
+        // get rid of search paths.
+        srchPaths . Free
+    else:
+        // no other wildcards to search, just a single file def
+        ScanDir ( fdirName , faAnyFile )
 
-     // drh 4/6/98:
-     // the following was moved here from end of "ScanDir", just in
-     // case multiple searches are being carried out (do not want
-     // multiple end of search events being fired).
-     if Assigned( fFinishEvent ) then
-        fFinishEvent( Self );         // notify user that searching is complete.
+    // drh 4/6/98:
+    // the following was moved here from end of "ScanDir", just in
+    // case multiple searches are being carried out (do not want
+    // multiple end of search events being fired).
+    if Assigned ( fFinishEvent ) then:
+        fFinishEvent ( Self )
+    // notify user that searching is complete.
 
-     fSearching := False; // drh 4/6/98: flag indicates we arnt searching any more
-end;
+    fSearching := False
+    // drh 4/6/98: flag indicates we arnt searching any more
 
-procedure TFileSearch.ScanDir(ffdirName:string; attr:word);
-const
-    {$IFNDEF LINUX} // barko
-     fi : string = '*.*';
-    {$ELSE}
-     fi : string = '*';
-    {$ENDIF} // barko
-     p : string = '.';
-     pp : string = '..' ;
-var
-   path : string;
-   doserror : integer;
-   sfi : string;
+procedure TFileSearch . ScanDir ( ffdirName : string ; attr : word ):
+    const
+        {$IFNDEF LINUX}
+        // barko
+        fi : string = '*.*' ; {$ELSE} fi : string = '*'
+        {$ENDIF}
+        // barko
+        p : string = '.'
+        pp : string = '..'
+    var
+        path : string
+        doserror : integer
+        sfi : string
 
-   procedure showq(fullpath:string; FolderInfo:TSearchRec);
-   var
-      dirq : TSearchRec;
-   begin
-        if assigned(fChangeFolderEvent) then
-           fChangeFolderEvent(fullpath,FolderInfo);
+    procedure showq ( fullpath : string ; FolderInfo : TSearchRec ):
+        var
+            dirq : TSearchRec
+        if assigned ( fChangeFolderEvent ) then:
+            fChangeFolderEvent ( fullpath , FolderInfo )
 
-        doserror := FindFirstUTF8(fullpath+sfi,attr,dirq);
+        doserror := FindFirstUTF8 ( fullpath + sfi , attr , dirq )
 
-        while (doserror = 0)and(not fstop) do
-        begin
-             if (dirq.name<>p) and (dirq.name<>pp) and (assigned(fFileFindEvent)) then
-             begin
-                fFileFindEvent( fullpath, dirq );
-                fFilesFound.Add( fullpath + dirq.Name ); // drh 4/6/98: Add filename to list of those found thus far
-             end;
+        while ( doserror = 0 ) and ( not fstop ) do:
+            if ( dirq . name <> p ) and ( dirq . name <> pp ) and ( assigned ( fFileFindEvent ) ) then:
+                fFileFindEvent ( fullpath , dirq )
+                fFilesFound . Add ( fullpath + dirq . Name )
+                // drh 4/6/98: Add filename to list of those found thus far
 
-             doserror := FindNextUTF8(dirq);
-             application.processMessages;
-        end;
-        FindCloseUTF8(dirq);// barko
+            doserror := FindNextUTF8 ( dirq )
+            application . processMessages
+        FindCloseUTF8 ( dirq )
+        // barko
 
-   end; // showq
+    // showq
 
-   procedure ScanLDir(fffdirName:string; fInfo:TSearchRec);
-   var
-      dirinfo : TSearchRec;
-   begin
-        showq(fffDirName, fInfo);
-        dosError := FindFirstUTF8(fffDirName+fi, faAnyfile, dirInfo);
+    procedure ScanLDir ( fffdirName : string ; fInfo : TSearchRec ):
+        var
+            dirinfo : TSearchRec
+        showq ( fffDirName , fInfo )
+        dosError := FindFirstUTF8 ( fffDirName + fi , faAnyfile , dirInfo )
 
-        while (doserror = 0) and (not fstop) do
-        begin
-             application.ProcessMessages;
+        while ( doserror = 0 ) and ( not fstop ) do:
+            application . ProcessMessages
 
-             if (dirInfo.name<>p) and (dirInfo.name<>pp) then
-                if (dirInfo.attr and faDirectory <> 0) and (frec) then
-                   ScanLDir(fffdirName+dirinfo.name+delimeter, dirInfo);
+            if ( dirInfo . name <> p ) and ( dirInfo . name <> pp ) then:
+                if ( dirInfo . attr and faDirectory <> 0 ) and ( frec ) then:
+                    ScanLDir ( fffdirName + dirinfo . name + delimeter , dirInfo )
 
-             dosError := FindNextUTF8(dirInfo);
-             application.ProcessMessages;
-        end;
-        FindCloseUTF8(dirInfo); // barko
+            dosError := FindNextUTF8 ( dirInfo )
+            application . ProcessMessages
+        FindCloseUTF8 ( dirInfo )
+        // barko
 
-   end; // ScanLDir
+    // ScanLDir
 
-var
-   fInfo : TSearchRec;
-   fPath : string;
-begin    // ScanDir
+    var
+        fInfo : TSearchRec
+        fPath : string
+    // ScanDir
 
-     path := ExtractFilePath( ffDirName );
-     sfi := ExtractFileName( ffDirName );
+    path := ExtractFilePath ( ffDirName )
+    sfi := ExtractFileName ( ffDirName )
 
-     fPath := Copy(path, 1, length(Path) - 1 );
+    fPath := Copy ( path , 1 , length ( Path ) - 1 )
 
-     FindFirstUTF8(fPath, faAnyfile, fInfo);
-     ScanLDir(Path, fInfo);
-     FindCloseUTF8(fInfo); // barko
-end; // ScanDir
+    FindFirstUTF8 ( fPath , faAnyfile , fInfo )
+    ScanLDir ( Path , fInfo )
+    FindCloseUTF8 ( fInfo )
+    // barko
+// ScanDir
 
 end.

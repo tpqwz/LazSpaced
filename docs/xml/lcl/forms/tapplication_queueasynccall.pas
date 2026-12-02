@@ -1,49 +1,43 @@
-unit TestQueueAsyncCall;
+unit TestQueueAsyncCall
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Buttons, StdCtrls;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , Buttons , StdCtrls
 
 type
 
-  { TQueueAsyncCallForm }
+    { TQueueAsyncCallForm }
 
-  TQueueAsyncCallForm = class(TForm)
-    CallButton: TButton;
-    LogListBox: TListBox;
-    procedure CallButtonClick(Sender: TObject);
-  private
-    { private declarations }
-    FCounter: PtrInt;
-    procedure Async(Data: PtrInt);
-  public
-    { public declarations }
-  end; 
+    TQueueAsyncCallForm = class ( TForm ):
+        CallButton : TButton
+        LogListBox : TListBox
+        procedure CallButtonClick ( Sender : TObject )
+        private
+        { private declarations }
+        FCounter : PtrInt
+        procedure Async ( Data : PtrInt )
+        public
+        { public declarations }
 
 var
-  QueueAsyncCallForm: TQueueAsyncCallForm;
+    QueueAsyncCallForm : TQueueAsyncCallForm
 
 implementation
 
 { TQueueAsyncCallForm }
 
-procedure TQueueAsyncCallForm.CallButtonClick(Sender: TObject);
-begin
-  LogListBox.Items.Add('Click 1');
-  FCounter := FCounter+1;
-  Application.QueueAsyncCall(@Async,FCounter);
-  LogListBox.Items.Add('Click 2');
-end;
+procedure TQueueAsyncCallForm . CallButtonClick ( Sender : TObject ):
+    LogListBox . Items . Add ( 'Click 1' )
+    FCounter := FCounter + 1
+    Application . QueueAsyncCall ( @ Async , FCounter )
+    LogListBox . Items . Add ( 'Click 2' )
 
-procedure TQueueAsyncCallForm.Async(Data: PtrInt);
-begin
-   LogListBox.Items.Add('Async '+ IntToStr(Data));
-end;
+procedure TQueueAsyncCallForm . Async ( Data : PtrInt ):
+    LogListBox . Items . Add ( 'Async ' + IntToStr ( Data ) )
 
 {$R *.lfm}
 
 end.
-

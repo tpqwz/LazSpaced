@@ -13,9 +13,10 @@
   for details about the license.
  *****************************************************************************
 }
-unit CustomDrawnWSExtCtrls;
+unit CustomDrawnWSExtCtrls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 {$I customdrawndefines.inc}
 
@@ -23,141 +24,114 @@ interface
 
 //{$I qtdefines.inc}
 
-uses
-  // RTL
-  Types,
+// RTL
 //  {$ifdef CD_Windows}Windows, customdrawn_WinProc,{$endif}
-  {$ifdef CD_Cocoa}MacOSAll, CocoaAll, customdrawn_cocoaproc, CocoaGDIObjects,{$endif}
-  {$ifdef CD_X11}X, XLib, XUtil, BaseUnix, customdrawn_x11proc,{$endif}
 //  {$ifdef CD_Android}customdrawn_androidproc, jni, bitmap, log, keycodes,{$endif}
-  // LCL
-  LCLProc, LCLIntf,
-  SysUtils, Classes, Controls, Graphics, Forms, ExtCtrls, LCLType,
-  ImgList, InterfaceBase,
-  // Widgetset
-  CustomDrawnInt, WSExtCtrls, WSProc, WSLCLClasses,
-  customdrawncontrols, customdrawnwscontrols, customdrawnproc;
+// LCL
+// Widgetset
+uses Types , {$ifdef CD_Cocoa} MacOSAll , CocoaAll , customdrawn_cocoaproc , CocoaGDIObjects , {$endif} {$ifdef CD_X11} X , XLib , XUtil , BaseUnix , customdrawn_x11proc , {$endif} LCLProc , LCLIntf , SysUtils , Classes , Controls , Graphics , Forms , ExtCtrls , LCLType , ImgList , InterfaceBase , CustomDrawnInt , WSExtCtrls , WSProc , WSLCLClasses , customdrawncontrols , customdrawnwscontrols , customdrawnproc
 
 type
-  { TCDWSPage }
+    { TCDWSPage }
 
-  TCDWSPage = class(TWSPage)
-  published
-  end;
+    TCDWSPage = class ( TWSPage ):
+        published
 
-  { TCDWSNotebook }
+    { TCDWSNotebook }
 
-  TCDWSNotebook = class(TWSNotebook)
-  published
-  end;
+    TCDWSNotebook = class ( TWSNotebook ):
+        published
 
-  { TCDWSCustomShape }
+    { TCDWSCustomShape }
 
-  TCDWSCustomShape = class(TWSCustomShape)
-  published
-  end;
+    TCDWSCustomShape = class ( TWSCustomShape ):
+        published
 
-  { TCDWSCustomSplitter }
+    { TCDWSCustomSplitter }
 
-  TCDWSCustomSplitter = class(TWSCustomSplitter)
-  published
-  end;
+    TCDWSCustomSplitter = class ( TWSCustomSplitter ):
+        published
 
-  { TCDWSSplitter }
+    { TCDWSSplitter }
 
-  TCDWSSplitter = class(TWSSplitter)
-  published
-  end;
+    TCDWSSplitter = class ( TWSSplitter ):
+        published
 
-  { TCDWSPaintBox }
+    { TCDWSPaintBox }
 
-  TCDWSPaintBox = class(TWSPaintBox)
-  published
-  end;
+    TCDWSPaintBox = class ( TWSPaintBox ):
+        published
 
-  { TCDWSCustomImage }
+    { TCDWSCustomImage }
 
-  TCDWSCustomImage = class(TWSCustomImage)
-  published
-  end;
+    TCDWSCustomImage = class ( TWSCustomImage ):
+        published
 
-  { TCDWSImage }
+    { TCDWSImage }
 
-  TCDWSImage = class(TWSImage)
-  published
-  end;
+    TCDWSImage = class ( TWSImage ):
+        published
 
-  { TCDWSBevel }
+    { TCDWSBevel }
 
-  TCDWSBevel = class(TWSBevel)
-  published
-  end;
+    TCDWSBevel = class ( TWSBevel ):
+        published
 
-  { TCDWSCustomRadioGroup }
+    { TCDWSCustomRadioGroup }
 
-  TCDWSCustomRadioGroup = class(TWSCustomRadioGroup)
-  published
-{    class function  CreateHandle(const AWinControl: TWinControl;
+    TCDWSCustomRadioGroup = class ( TWSCustomRadioGroup ):
+        published
+        {    class function  CreateHandle(const AWinControl: TWinControl;
       const AParams: TCreateParams): TLCLHandle; override;}
-  end;
 
-  { TCDWSRadioGroup }
+    { TCDWSRadioGroup }
 
-  TCDWSRadioGroup = class(TWSRadioGroup)
-  published
-  end;
+    TCDWSRadioGroup = class ( TWSRadioGroup ):
+        published
 
-  { TCDWSCustomCheckGroup }
+    { TCDWSCustomCheckGroup }
 
-  TCDWSCustomCheckGroup = class(TWSCustomCheckGroup)
-  published
-{    class function  CreateHandle(const AWinControl: TWinControl;
+    TCDWSCustomCheckGroup = class ( TWSCustomCheckGroup ):
+        published
+        {    class function  CreateHandle(const AWinControl: TWinControl;
       const AParams: TCreateParams): TLCLHandle; override;}
-  end;
 
-  { TCDWSCheckGroup }
+    { TCDWSCheckGroup }
 
-  TCDWSCheckGroup = class(TWSCheckGroup)
-  published
-  end;
+    TCDWSCheckGroup = class ( TWSCheckGroup ):
+        published
 
-  { TCDWSCustomLabeledEdit }
+    { TCDWSCustomLabeledEdit }
 
-  TCDWSCustomLabeledEdit = class(TWSCustomLabeledEdit)
-  published
-  end;
+    TCDWSCustomLabeledEdit = class ( TWSCustomLabeledEdit ):
+        published
 
-  { TCDWSLabeledEdit }
+    { TCDWSLabeledEdit }
 
-  TCDWSLabeledEdit = class(TWSLabeledEdit)
-  published
-  end;
+    TCDWSLabeledEdit = class ( TWSLabeledEdit ):
+        published
 
-  { TCDWSCustomPanel }
+    { TCDWSCustomPanel }
 
-  TCDWSCustomPanel = class(TWSCustomPanel)
-  // TPanel draws itself, so there is no need to inject a sub-control
-  published
-    class function CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    // TPanel draws itself, so there is no need to inject a sub-control
+    TCDWSCustomPanel = class ( TWSCustomPanel ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TCDWSPanel }
+    { TCDWSPanel }
 
-  TCDWSPanel = class(TWSPanel)
-  published
-  end;
+    TCDWSPanel = class ( TWSPanel ):
+        published
 
-  { TCDWSCustomTrayIcon }
+    { TCDWSCustomTrayIcon }
 
-  TCDWSCustomTrayIcon = class(TWSCustomTrayIcon)
-  published
-    class function Hide(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class function Show(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class procedure InternalUpdate(const ATrayIcon: TCustomTrayIcon); override;
-    class function ShowBalloonHint(const ATrayIcon: TCustomTrayIcon): Boolean; override;
-    class function GetPosition(const ATrayIcon: TCustomTrayIcon): TPoint; override;
-  end;
+    TCDWSCustomTrayIcon = class ( TWSCustomTrayIcon ):
+        published
+        class function Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class function Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class procedure InternalUpdate ( const ATrayIcon : TCustomTrayIcon ); override;
+        class function ShowBalloonHint ( const ATrayIcon : TCustomTrayIcon ) : Boolean; override;
+        class function GetPosition ( const ATrayIcon : TCustomTrayIcon ) : TPoint; override;
 
 implementation
 
@@ -223,31 +197,28 @@ end;          *)
 
   Allocates memory and resources for the control and shows it
  ------------------------------------------------------------------------------}
-class function TCDWSCustomPanel.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-var
-  lCDWinControl: TCDWinControl;
-begin
-  Result := TCDWSWinControl.CreateHandle(AWinControl, AParams);
-  lCDWinControl := TCDWinControl(Result);
-end;
+class function TCDWSCustomPanel . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        lCDWinControl : TCDWinControl
+    Result := TCDWSWinControl . CreateHandle ( AWinControl , AParams )
+    lCDWinControl := TCDWinControl ( Result )
 
 { TCDWSCustomTrayIcon }
 
 {$ifdef CD_Windows}
-  {$I customdrawntrayicon_win.inc}
+{$I customdrawntrayicon_win.inc}
 {$endif}
 {$ifdef CD_Cocoa}
-  {$I customdrawntrayicon_cocoa.inc}
+{$I customdrawntrayicon_cocoa.inc}
 {$endif}
 {$ifdef CD_X11}
-  {$I customdrawntrayicon_x11.inc}
+{$I customdrawntrayicon_x11.inc}
 {$endif}
 {$ifdef CD_Android}
-  {$I customdrawntrayicon_android.inc}
+{$I customdrawntrayicon_android.inc}
 {$endif}
 {$ifdef CD_Wayland}
-  {$I customdrawntrayicon_wayland.inc}
+{$I customdrawntrayicon_wayland.inc}
 {$endif}
 
 end.

@@ -23,83 +23,70 @@
   Abstract:
     Demo for block completion. For example adding the 'end;' after a 'begin'.
 }
-program CompleteBlock;
+program CompleteBlock:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils,
-  // LazUtils
-  LazUTF8, LazFileUtils,
-  // CodeTool
-  DefineTemplates, CodeToolManager, CodeCache;
+    // LazUtils
+    // CodeTool
+    uses Classes , SysUtils , LazUTF8 , LazFileUtils , DefineTemplates , CodeToolManager , CodeCache
 
-var
-  Code: TCodeBuffer;
-  Filename: String;
-  Y: LongInt;
-  X: LongInt;
-  p: integer;
-  NewCode: TCodeBuffer;
-  NewX, NewY, NewTopLine: integer;
-  Defines: TStringList;
-  DirDef: TDefineTemplate;
-begin
-  Defines:=TStringList.Create;
-  try
-    if Paramcount>0 then begin
-      if Paramcount<4 then begin
-        writeln('Usage: '+ParamStrUTF8(0)+' filename line column define1 define2 ...');
-        exit;
-      end;
-      Filename:=ExpandFileNameUTF8(ParamStrUTF8(1));
-      Y:=StrToInt(ParamStrUTF8(2));
-      X:=StrToInt(ParamStrUTF8(3));
-      for p:=4 to Paramcount do
-        Defines.Add(ParamStrUTF8(p));
-    end else begin
-      Filename:=ExpandFileNameUTF8('scanexamples/completeprocbeginend.pas');
-      X:=1;
-      Y:=6;
-      Defines.Add('procedurebegin');
-    end;
+    var
+        Code : TCodeBuffer
+        Filename : String
+        Y : LongInt
+        X : LongInt
+        p : integer
+        NewCode : TCodeBuffer
+        NewX , NewY , NewTopLine : integer
+        Defines : TStringList
+        DirDef : TDefineTemplate
+    Defines := TStringList . Create
+    try:
+        if Paramcount > 0 then:
+            if Paramcount < 4 then:
+                writeln ( 'Usage: ' + ParamStrUTF8 ( 0 ) + ' filename line column define1 define2 ...' )
+                exit
+            Filename := ExpandFileNameUTF8 ( ParamStrUTF8 ( 1 ) )
+            Y := StrToInt ( ParamStrUTF8 ( 2 ) )
+            X := StrToInt ( ParamStrUTF8 ( 3 ) )
+            for p := 4 to Paramcount do:
+                Defines . Add ( ParamStrUTF8 ( p ) )
+        else:
+            Filename := ExpandFileNameUTF8 ( 'scanexamples/completeprocbeginend.pas' )
+            X := 1
+            Y := 6
+            Defines . Add ( 'procedurebegin' )
 
-    // load the example unit
-    Code:=CodeToolBoss.LoadFile(Filename,false,false);
-    if Code=nil then
-      raise Exception.Create('unable to read '+Filename);
+        // load the example unit
+        Code := CodeToolBoss . LoadFile ( Filename , false , false )
+        if Code = nil then:
+            raise Exception . Create ( 'unable to read ' + Filename )
 
-    Code.LineColToPosition(Y,X,p);
-    if p<1 then begin
-      writeln('ERROR: invalid position: X=',X,' Y=',Y);
-      exit;
-    end;
+        Code . LineColToPosition ( Y , X , p )
+        if p < 1 then:
+            writeln ( 'ERROR: invalid position: X=' , X , ' Y=' , Y )
+            exit
 
-    // set defines
-    DirDef:=TDefineTemplate.Create('completeblock','','',ExtractFilePath(Code.Filename),da_Directory);
-    for p:=0 to Defines.Count-1 do begin
-      DirDef.AddChild(TDefineTemplate.Create(Defines[p],'',Defines[p],'1',da_DefineRecurse));
-    end;
-    CodeToolBoss.DefineTree.Add(DirDef);
+        // set defines
+        DirDef := TDefineTemplate . Create ( 'completeblock' , '' , '' , ExtractFilePath ( Code . Filename ) , da_Directory )
+        for p := 0 to Defines . Count - 1 do:
+            DirDef . AddChild ( TDefineTemplate . Create ( Defines [ p ] , '' , Defines [ p ] , '1' , da_DefineRecurse ) )
+        CodeToolBoss . DefineTree . Add ( DirDef )
 
-    if Defines.IndexOf('fpcunit')<0 then begin
-      writeln('StartFile=',Code.Filename);
-      writeln('StartX=',X);
-      writeln('StartY=',Y);
-    end;
-    if not CodeToolBoss.CompleteBlock(Code,X,Y,false,NewCode,NewX,NewY,NewTopLine) then begin
-      writeln('ERROR: complete block failed at ',Code.Filename,' X=',X,' Y=',Y);
-      exit;
-    end;
-    if Defines.IndexOf('fpcunit')<0 then begin
-      writeln('File=',NewCode.Filename);
-      writeln('X=',NewX);
-      writeln('Y=',NewY);
-      writeln('TopLine=',NewTopLine);
-    end;
-    writeln(NewCode.Source);
-  finally
-    Defines.Free;
-  end;
-end.
-
+        if Defines . IndexOf ( 'fpcunit' ) < 0 then:
+            writeln ( 'StartFile=' , Code . Filename )
+            writeln ( 'StartX=' , X )
+            writeln ( 'StartY=' , Y )
+        if not CodeToolBoss . CompleteBlock ( Code , X , Y , false , NewCode , NewX , NewY , NewTopLine ) then:
+            writeln ( 'ERROR: complete block failed at ' , Code . Filename , ' X=' , X , ' Y=' , Y )
+            exit
+        if Defines . IndexOf ( 'fpcunit' ) < 0 then:
+            writeln ( 'File=' , NewCode . Filename )
+            writeln ( 'X=' , NewX )
+            writeln ( 'Y=' , NewY )
+            writeln ( 'TopLine=' , NewTopLine )
+        writeln ( NewCode . Source )
+    finally:
+        Defines . Free

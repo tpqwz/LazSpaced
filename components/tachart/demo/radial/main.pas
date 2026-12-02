@@ -1,30 +1,27 @@
-unit main; 
+unit main
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Classes,
-  Forms, Controls, ComCtrls,
-  frmPie, frmPolar;
+uses SysUtils , Classes , Forms , Controls , ComCtrls , frmPie , frmPolar
 
 type
 
-  { TMainForm }
+    { TMainForm }
 
-  TMainForm = class(TForm)
-    PageControl: TPageControl;
-    tsPolar: TTabSheet;
-    tsPie: TTabSheet;
-    procedure FormCreate(Sender: TObject);
-  private
-    PieFrame: TPieFrame;
-    PolarFrame: TPolarFrame;
-  end;
+    TMainForm = class ( TForm ):
+        PageControl : TPageControl
+        tsPolar : TTabSheet
+        tsPie : TTabSheet
+        procedure FormCreate ( Sender : TObject )
+        private
+        PieFrame : TPieFrame
+        PolarFrame : TPolarFrame
 
 var
-  MainForm: TMainForm;
+    MainForm : TMainForm
 
 implementation
 
@@ -32,16 +29,13 @@ implementation
 
 { TMainForm }
 
-procedure TMainForm.FormCreate(Sender: TObject);
-begin
-  PieFrame := TPieFrame.Create(Self);
-  PieFrame.Parent := tsPie;
-  PieFrame.Align := alClient;
+procedure TMainForm . FormCreate ( Sender : TObject ):
+    PieFrame := TPieFrame . Create ( Self )
+    PieFrame . Parent := tsPie
+    PieFrame . Align := alClient
 
-  PolarFrame := TPolarFrame.Create(Self);
-  PolarFrame.Parent := tsPolar;
-  PolarFrame.Align := alClient;
-end;
+    PolarFrame := TPolarFrame . Create ( Self )
+    PolarFrame . Parent := tsPolar
+    PolarFrame . Align := alClient
 
 end.
-

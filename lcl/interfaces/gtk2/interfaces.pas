@@ -15,26 +15,27 @@
   for details about the license.
  *****************************************************************************
 }
-unit Interfaces;
- 
-{$mode objfpc}{$H+} 
+unit Interfaces
+
+{$mode objfpc}
+{$H+}
 
 interface
 
-{$IFDEF UNIX}{$IFNDEF DisableCWString}uses cwstring;{$ENDIF}{$ENDIF}
+{$IFDEF UNIX}
+{$IFNDEF DisableCWString}
+uses cwstring
+{$ENDIF}
+{$ENDIF}
 
 implementation
 
-uses
-  {$IFNDEF EnableLibOverlay}
-  gtk2DisableLibOverlay,
-  {$ENDIF}
-  Gtk2Int, Forms;
+uses {$IFNDEF EnableLibOverlay} gtk2DisableLibOverlay , {$ENDIF} Gtk2Int , Forms
 
 initialization
-  CreateWidgetset(TGtk2WidgetSet);
+CreateWidgetset ( TGtk2WidgetSet )
 
 finalization
-  FreeWidgetSet;
+FreeWidgetSet
 
 end.

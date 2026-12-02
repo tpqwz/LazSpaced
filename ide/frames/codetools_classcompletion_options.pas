@@ -18,62 +18,57 @@
  *                                                                         *
  ***************************************************************************
 }
-unit codetools_classcompletion_options;
+unit codetools_classcompletion_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils,
-  // LCL
-  Forms, ExtCtrls, StdCtrls, Dialogs,
-  // CodeTools
-  SourceChanger,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf,
-  // IDE
-  CodeToolsOptions, LazarusIDEStrConsts;
+// LCL
+// CodeTools
+// IdeIntf
+// IDE
+uses SysUtils , Forms , ExtCtrls , StdCtrls , Dialogs , SourceChanger , IDEOptionsIntf , IDEOptEditorIntf , CodeToolsOptions , LazarusIDEStrConsts
 
 type
 
-  { TCodetoolsClassCompletionOptionsFrame }
+    { TCodetoolsClassCompletionOptionsFrame }
 
-  TCodetoolsClassCompletionOptionsFrame = class(TAbstractIDEOptionsEditor)
-    ClassPartInsertPolicyComboBox: TComboBox;
-    ClassPartInsertPolicyLabel: TLabel;
-    InsertPoliciesPanel: TPanel;
-    MethodDefaultSectionComboBox: TComboBox;
-    MethodDefaultSectionLabel: TLabel;
-    MethodInsertPolicyComboBox: TComboBox;
-    MethodInsertPolicyLabel: TLabel;
-    SetPropertyVariableIsPrefixCheckBox: TCheckBox;
-    SetPropertyVariableUseConstCheckBox: TCheckBox;
-    ClassHeaderCommentsCheckBox: TCheckBox;
-    ClassImplementationCommentsCheckBox: TCheckBox;
-    MixMethodsAndPropertiesCheckBox: TCheckBox;
-    PropPrefixesPanel: TPanel;
-    PrivateVariablePrefixEdit: TEdit;
-    PrivateVariablePrefixLabel: TLabel;
-    PropertyCompletionCheckBox: TCheckBox;
-    PropertyCompletionGroupBox: TGroupBox;
-    PropertyReadIdentPrefixEdit: TEdit;
-    PropertyReadIdentPrefixLabel: TLabel;
-    PropertyStoredIdentPostfixEdit: TEdit;
-    PropertyStoredIdentPostfixLabel: TLabel;
-    PropertyWriteIdentPrefixEdit: TEdit;
-    PropertyWriteIdentPrefixLabel: TLabel;
-    SetPropertyVariablenameEdit: TEdit;
-    SetPropertyVariablenameLabel: TLabel;
-    UpdateAllMethodSignaturesCheckBox: TCheckBox;
-  private
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TCodetoolsClassCompletionOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        ClassPartInsertPolicyComboBox : TComboBox
+        ClassPartInsertPolicyLabel : TLabel
+        InsertPoliciesPanel : TPanel
+        MethodDefaultSectionComboBox : TComboBox
+        MethodDefaultSectionLabel : TLabel
+        MethodInsertPolicyComboBox : TComboBox
+        MethodInsertPolicyLabel : TLabel
+        SetPropertyVariableIsPrefixCheckBox : TCheckBox
+        SetPropertyVariableUseConstCheckBox : TCheckBox
+        ClassHeaderCommentsCheckBox : TCheckBox
+        ClassImplementationCommentsCheckBox : TCheckBox
+        MixMethodsAndPropertiesCheckBox : TCheckBox
+        PropPrefixesPanel : TPanel
+        PrivateVariablePrefixEdit : TEdit
+        PrivateVariablePrefixLabel : TLabel
+        PropertyCompletionCheckBox : TCheckBox
+        PropertyCompletionGroupBox : TGroupBox
+        PropertyReadIdentPrefixEdit : TEdit
+        PropertyReadIdentPrefixLabel : TLabel
+        PropertyStoredIdentPostfixEdit : TEdit
+        PropertyStoredIdentPostfixLabel : TLabel
+        PropertyWriteIdentPrefixEdit : TEdit
+        PropertyWriteIdentPrefixLabel : TLabel
+        SetPropertyVariablenameEdit : TEdit
+        SetPropertyVariablenameLabel : TLabel
+        UpdateAllMethodSignaturesCheckBox : TCheckBox
+        private
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -81,149 +76,119 @@ implementation
 
 { TCodetoolsClassCompletionOptionsFrame }
 
-function TCodetoolsClassCompletionOptionsFrame.GetTitle: String;
-begin
-  Result := lisClassCompletion;
-end;
+function TCodetoolsClassCompletionOptionsFrame . GetTitle : String:
+    Result := lisClassCompletion
 
-procedure TCodetoolsClassCompletionOptionsFrame.Setup(
-  ADialog: TAbstractOptionsEditorDialog);
-var
-  s: String;
-  ics: TInsertClassSection;
-begin
-  ClassPartInsertPolicyLabel.Caption:=dlgInsertClassParts;
-  ClassPartInsertPolicyLabel.Hint:=
-    lisNewMethodsAndMembersAreInsertedAlphabeticallyOrAdd;
-  ClassPartInsertPolicyComboBox.Hint:=ClassPartInsertPolicyLabel.Hint;
-  ClassPartInsertPolicyComboBox.Items.Text:=
-    dlgAlphabetically+LineEnding+
-    dlgCDTLast;
+procedure TCodetoolsClassCompletionOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    var
+        s : String
+        ics : TInsertClassSection
+    ClassPartInsertPolicyLabel . Caption := dlgInsertClassParts
+    ClassPartInsertPolicyLabel . Hint := lisNewMethodsAndMembersAreInsertedAlphabeticallyOrAdd
+    ClassPartInsertPolicyComboBox . Hint := ClassPartInsertPolicyLabel . Hint
+    ClassPartInsertPolicyComboBox . Items . Text := dlgAlphabetically + LineEnding + dlgCDTLast
 
-  MethodInsertPolicyLabel.Caption:=dlgInsertMethods;
-  MethodInsertPolicyLabel.Hint:=
-    lisNewMethodImplementationsAreInsertedBetweenExisting;
-  MethodInsertPolicyComboBox.Hint:=MethodInsertPolicyLabel.Hint;
-  MethodInsertPolicyComboBox.Items.Text:=
-    dlgAlphabetically+LineEnding+
-    dlgCDTLast+LineEnding+
-    dlgCDTClassOrder;
+    MethodInsertPolicyLabel . Caption := dlgInsertMethods
+    MethodInsertPolicyLabel . Hint := lisNewMethodImplementationsAreInsertedBetweenExisting
+    MethodInsertPolicyComboBox . Hint := MethodInsertPolicyLabel . Hint
+    MethodInsertPolicyComboBox . Items . Text := dlgAlphabetically + LineEnding + dlgCDTLast + LineEnding + dlgCDTClassOrder
 
-  MethodDefaultSectionLabel.Caption:=lisDefaultSectionOfMethods;
-  MethodDefaultSectionLabel.Hint:=
-    lisDefaultClassVisibilitySectionOfNewMethodsForExampl;
-  MethodDefaultSectionComboBox.Hint:=MethodDefaultSectionLabel.Hint;
-  s:='';
-  for ics in TInsertClassSection do
-    s:=s+InsertClassSectionNames[ics]+LineEnding;
-  MethodDefaultSectionComboBox.Items.Text:=s;
+    MethodDefaultSectionLabel . Caption := lisDefaultSectionOfMethods
+    MethodDefaultSectionLabel . Hint := lisDefaultClassVisibilitySectionOfNewMethodsForExampl
+    MethodDefaultSectionComboBox . Hint := MethodDefaultSectionLabel . Hint
+    s := ''
+    for ics in TInsertClassSection do:
+        s := s + InsertClassSectionNames [ ics ] + LineEnding
+    MethodDefaultSectionComboBox . Items . Text := s
 
-  MixMethodsAndPropertiesCheckBox.Caption:=dlgMixMethodsAndProperties;
-  UpdateAllMethodSignaturesCheckBox.Caption:=lisCTOUpdateAllMethodSignatures;
-  ClassHeaderCommentsCheckBox.Caption:=lisHeaderCommentForClass;
-  ClassImplementationCommentsCheckBox.Caption:=lisImplementationCommentForClass;
+    MixMethodsAndPropertiesCheckBox . Caption := dlgMixMethodsAndProperties
+    UpdateAllMethodSignaturesCheckBox . Caption := lisCTOUpdateAllMethodSignatures
+    ClassHeaderCommentsCheckBox . Caption := lisHeaderCommentForClass
+    ClassImplementationCommentsCheckBox . Caption := lisImplementationCommentForClass
 
-  PropertyCompletionGroupBox.Caption:=dlgPropertyCompletion;
-  PropertyCompletionCheckBox.Caption:=dlgCompleteProperties;
-  PropertyReadIdentPrefixLabel.Caption:=dlgCDTReadPrefix;
-  PropertyWriteIdentPrefixLabel.Caption:=dlgCDTWritePrefix;
-  PropertyStoredIdentPostfixLabel.Caption:=dlgCDTStoredPostfix;
-  PrivateVariablePrefixLabel.Caption:=dlgCDTVariablePrefix;
-  SetPropertyVariablenameLabel.Caption:=dlgSetPropertyVariable;
-  SetPropertyVariablenameLabel.Hint:=dlgSetPropertyVariableHint;
-  SetPropertyVariablenameEdit.Hint:=SetPropertyVariablenameLabel.Hint;
-  SetPropertyVariableIsPrefixCheckBox.Caption:=dlgSetPropertyVariableIsPrefix;
-  SetPropertyVariableIsPrefixCheckBox.Hint:=dlgSetPropertyVariableIsPrefixHint;
-  SetPropertyVariableUseConstCheckBox.Caption:=dlgSetPropertyVariableUseConst;
-  SetPropertyVariableUseConstCheckBox.Hint:=dlgSetPropertyVariableUseConstHint;
-end;
+    PropertyCompletionGroupBox . Caption := dlgPropertyCompletion
+    PropertyCompletionCheckBox . Caption := dlgCompleteProperties
+    PropertyReadIdentPrefixLabel . Caption := dlgCDTReadPrefix
+    PropertyWriteIdentPrefixLabel . Caption := dlgCDTWritePrefix
+    PropertyStoredIdentPostfixLabel . Caption := dlgCDTStoredPostfix
+    PrivateVariablePrefixLabel . Caption := dlgCDTVariablePrefix
+    SetPropertyVariablenameLabel . Caption := dlgSetPropertyVariable
+    SetPropertyVariablenameLabel . Hint := dlgSetPropertyVariableHint
+    SetPropertyVariablenameEdit . Hint := SetPropertyVariablenameLabel . Hint
+    SetPropertyVariableIsPrefixCheckBox . Caption := dlgSetPropertyVariableIsPrefix
+    SetPropertyVariableIsPrefixCheckBox . Hint := dlgSetPropertyVariableIsPrefixHint
+    SetPropertyVariableUseConstCheckBox . Caption := dlgSetPropertyVariableUseConst
+    SetPropertyVariableUseConstCheckBox . Hint := dlgSetPropertyVariableUseConstHint
 
-procedure TCodetoolsClassCompletionOptionsFrame.ReadSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TCodetoolsOptions do
-  begin
-    case ClassPartInsertPolicy of
-      cpipAlphabetically:
-        ClassPartInsertPolicyComboBox.ItemIndex:=0;
-    else
-      // cpipLast
-      ClassPartInsertPolicyComboBox.ItemIndex:=1;
-    end;
+procedure TCodetoolsClassCompletionOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TCodetoolsOptions do:
+        case ClassPartInsertPolicy of:
+            cpipAlphabetically:
+                ClassPartInsertPolicyComboBox . ItemIndex := 0
+            else:
+                // cpipLast
+                ClassPartInsertPolicyComboBox . ItemIndex := 1
 
-    MixMethodsAndPropertiesCheckBox.Checked := MixMethodsAndProperties;
-    UpdateAllMethodSignaturesCheckBox.Checked:=UpdateAllMethodSignatures;
-    ClassHeaderCommentsCheckBox.Checked := ClassHeaderComments;
-    ClassImplementationCommentsCheckBox.Checked := ClassImplementationComments;
-    case MethodInsertPolicy of
-      mipAlphabetically:
-        MethodInsertPolicyComboBox.ItemIndex:=0;
-      mipLast:
-        MethodInsertPolicyComboBox.ItemIndex:=1;
-    else
-      // mipClassOrder
-      MethodInsertPolicyComboBox.ItemIndex:=2;
-    end;
+        MixMethodsAndPropertiesCheckBox . Checked := MixMethodsAndProperties
+        UpdateAllMethodSignaturesCheckBox . Checked := UpdateAllMethodSignatures
+        ClassHeaderCommentsCheckBox . Checked := ClassHeaderComments
+        ClassImplementationCommentsCheckBox . Checked := ClassImplementationComments
+        case MethodInsertPolicy of:
+            mipAlphabetically:
+                MethodInsertPolicyComboBox . ItemIndex := 0
+            mipLast:
+                MethodInsertPolicyComboBox . ItemIndex := 1
+            else:
+                // mipClassOrder
+                MethodInsertPolicyComboBox . ItemIndex := 2
 
-    MethodDefaultSectionComboBox.ItemIndex:=ord(MethodDefaultSection);
+        MethodDefaultSectionComboBox . ItemIndex := ord ( MethodDefaultSection )
 
-    PropertyCompletionCheckBox.Checked := CompleteProperties;
-    PropertyReadIdentPrefixEdit.Text := PropertyReadIdentPrefix;
-    PropertyWriteIdentPrefixEdit.Text := PropertyWriteIdentPrefix;
-    PropertyStoredIdentPostfixEdit.Text := PropertyStoredIdentPostfix;
-    PrivateVariablePrefixEdit.Text := PrivateVariablePrefix;
-    SetPropertyVariablenameEdit.Text := SetPropertyVariablename;
-    SetPropertyVariableIsPrefixCheckBox.Checked := SetPropertyVariableIsPrefix;
-    SetPropertyVariableUseConstCheckBox.Checked := SetPropertyVariableUseConst;
-  end;
-end;
+        PropertyCompletionCheckBox . Checked := CompleteProperties
+        PropertyReadIdentPrefixEdit . Text := PropertyReadIdentPrefix
+        PropertyWriteIdentPrefixEdit . Text := PropertyWriteIdentPrefix
+        PropertyStoredIdentPostfixEdit . Text := PropertyStoredIdentPostfix
+        PrivateVariablePrefixEdit . Text := PrivateVariablePrefix
+        SetPropertyVariablenameEdit . Text := SetPropertyVariablename
+        SetPropertyVariableIsPrefixCheckBox . Checked := SetPropertyVariableIsPrefix
+        SetPropertyVariableUseConstCheckBox . Checked := SetPropertyVariableUseConst
 
-procedure TCodetoolsClassCompletionOptionsFrame.WriteSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TCodetoolsOptions do
-  begin
-    case ClassPartInsertPolicyComboBox.ItemIndex of
-      0: ClassPartInsertPolicy := cpipAlphabetically;
-      1: ClassPartInsertPolicy := cpipLast;
-    end;
+procedure TCodetoolsClassCompletionOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TCodetoolsOptions do:
+        case ClassPartInsertPolicyComboBox . ItemIndex of:
+            0:
+                ClassPartInsertPolicy := cpipAlphabetically
+            1:
+                ClassPartInsertPolicy := cpipLast
 
-    MixMethodsAndProperties := MixMethodsAndPropertiesCheckBox.Checked;
-    UpdateAllMethodSignatures:=UpdateAllMethodSignaturesCheckBox.Checked;
-    ClassHeaderComments := ClassHeaderCommentsCheckBox.Checked;
-    ClassImplementationComments := ClassImplementationCommentsCheckBox.Checked;
+        MixMethodsAndProperties := MixMethodsAndPropertiesCheckBox . Checked
+        UpdateAllMethodSignatures := UpdateAllMethodSignaturesCheckBox . Checked
+        ClassHeaderComments := ClassHeaderCommentsCheckBox . Checked
+        ClassImplementationComments := ClassImplementationCommentsCheckBox . Checked
 
-    case MethodInsertPolicyComboBox.ItemIndex of
-      0: MethodInsertPolicy := mipAlphabetically;
-      1: MethodInsertPolicy := mipLast;
-      2: MethodInsertPolicy := mipClassOrder;
-    end;
+        case MethodInsertPolicyComboBox . ItemIndex of:
+            0:
+                MethodInsertPolicy := mipAlphabetically
+            1:
+                MethodInsertPolicy := mipLast
+            2:
+                MethodInsertPolicy := mipClassOrder
 
-    if MethodDefaultSectionComboBox.ItemIndex>=0 then
-      MethodDefaultSection:=TInsertClassSection(MethodDefaultSectionComboBox.ItemIndex);
+        if MethodDefaultSectionComboBox . ItemIndex >= 0 then:
+            MethodDefaultSection := TInsertClassSection ( MethodDefaultSectionComboBox . ItemIndex )
 
-    CompleteProperties:=PropertyCompletionCheckBox.Checked;
-    PropertyReadIdentPrefix :=
-      ReadIdentifier(PropertyReadIdentPrefixEdit.Text,'Get');
-    PropertyWriteIdentPrefix :=
-      ReadIdentifier(PropertyWriteIdentPrefixEdit.Text,'Set');
-    PropertyStoredIdentPostfix :=
-      ReadIdentifier(PropertyStoredIdentPostfixEdit.Text,'IsStored');
-    PrivateVariablePrefix :=
-      ReadIdentifier(PrivateVariablePrefixEdit.Text,'F');
-    SetPropertyVariablename :=
-      ReadIdentifier(SetPropertyVariablenameEdit.Text,'AValue');
-    SetPropertyVariableIsPrefix := SetPropertyVariableIsPrefixCheckBox.Checked;
-    SetPropertyVariableUseConst := SetPropertyVariableUseConstCheckBox.Checked;
-  end;
-end;
+        CompleteProperties := PropertyCompletionCheckBox . Checked
+        PropertyReadIdentPrefix := ReadIdentifier ( PropertyReadIdentPrefixEdit . Text , 'Get' )
+        PropertyWriteIdentPrefix := ReadIdentifier ( PropertyWriteIdentPrefixEdit . Text , 'Set' )
+        PropertyStoredIdentPostfix := ReadIdentifier ( PropertyStoredIdentPostfixEdit . Text , 'IsStored' )
+        PrivateVariablePrefix := ReadIdentifier ( PrivateVariablePrefixEdit . Text , 'F' )
+        SetPropertyVariablename := ReadIdentifier ( SetPropertyVariablenameEdit . Text , 'AValue' )
+        SetPropertyVariableIsPrefix := SetPropertyVariableIsPrefixCheckBox . Checked
+        SetPropertyVariableUseConst := SetPropertyVariableUseConstCheckBox . Checked
 
-class function TCodetoolsClassCompletionOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TCodeToolsOptions;
-end;
+class function TCodetoolsClassCompletionOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TCodeToolsOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupCodetools, TCodetoolsClassCompletionOptionsFrame, CdtOptionsClassCompletion);
+RegisterIDEOptionsEditor ( GroupCodetools , TCodetoolsClassCompletionOptionsFrame , CdtOptionsClassCompletion )
 end.
-

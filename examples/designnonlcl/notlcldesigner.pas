@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit NotLCLDesigner;
+unit NotLCLDesigner
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  MyWidgetDesigner, MyWidgetSet, LazarusPackageIntf;
+uses MyWidgetDesigner , MyWidgetSet , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('MyWidgetDesigner', @MyWidgetDesigner.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'MyWidgetDesigner' , @ MyWidgetDesigner . Register )
 
 initialization
-  RegisterPackage('NotLCLDesigner', @Register);
+RegisterPackage ( 'NotLCLDesigner' , @ Register )
 end.

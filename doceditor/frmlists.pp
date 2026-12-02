@@ -1,4 +1,4 @@
-unit frmlists;
+unit frmlists
 {
  ***************************************************************************
  *                                                                         *
@@ -22,34 +22,31 @@ unit frmlists;
   Author: Vladislav V. Sudarikov
 }
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  Spin, StdCtrls;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , Spin , StdCtrls
 
 type
 
-  { TListForm }
+    { TListForm }
 
-  TListForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    lblItemsCount: TLabel;
-    speItemsCount: TSpinEdit;
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end;
+    TListForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        lblItemsCount : TLabel
+        speItemsCount : TSpinEdit
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  ListForm: TListForm;
+    ListForm : TListForm
 
 implementation
 
 {$R *.lfm}
 
 end.
-

@@ -11,56 +11,45 @@
   Abstract:
     Dialog to setup the education package.
 }
-unit EduOptionsDlg;
+unit EduOptionsDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, LResources, Forms, Controls, Graphics, Dialogs,
-  ButtonPanel, ComCtrls, ExtCtrls;
+uses Classes , SysUtils , FileUtil , LResources , Forms , Controls , Graphics , Dialogs , ButtonPanel , ComCtrls , ExtCtrls
 
 type
 
-  { TEduOptionsDialog }
+    { TEduOptionsDialog }
 
-  TEduOptionsDialog = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    FramePanel: TPanel;
-    FramesTreeView: TTreeView;
-    procedure ButtonPanel1Click(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-  private
+    TEduOptionsDialog = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        FramePanel : TPanel
+        FramesTreeView : TTreeView
+        procedure ButtonPanel1Click ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        private
 
-  public
-
-  end; 
+        public
 
 var
-  EduOptionsDialog: TEduOptionsDialog;
+    EduOptionsDialog : TEduOptionsDialog
 
-procedure Register;
+procedure Register
 
 implementation
 
 {$R *.lfm}
 
-procedure Register;
-begin
-
-end;
+procedure Register:
 
 { TEduOptionsDialog }
 
-procedure TEduOptionsDialog.FormCreate(Sender: TObject);
-begin
-  ButtonPanel1.OKButton.OnClick:=@ButtonPanel1Click;
-end;
+procedure TEduOptionsDialog . FormCreate ( Sender : TObject ):
+    ButtonPanel1 . OKButton . OnClick := @ ButtonPanel1Click
 
-procedure TEduOptionsDialog.ButtonPanel1Click(Sender: TObject);
-begin
-  ;
-end;
+procedure TEduOptionsDialog . ButtonPanel1Click ( Sender : TObject ):
 
 end.

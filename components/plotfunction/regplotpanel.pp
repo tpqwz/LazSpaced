@@ -1,26 +1,20 @@
-unit regplotpanel;
+unit regplotpanel
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  plotpanel,
-  exprplotpanel,
-  lresources;
+uses Classes , SysUtils , plotpanel , exprplotpanel , lresources
 
-Procedure Register;
+Procedure Register
 
 implementation
 
 {$R regplotpanel.res}
 
-Procedure Register;
+Procedure Register:
 
-begin
-  Classes.RegisterComponents('Misc',[TPlotFunctionPanel, TPlotExpressionPanel]);
-end;
+    Classes . RegisterComponents ( 'Misc' , [ TPlotFunctionPanel , TPlotExpressionPanel ] )
 
 end.
-

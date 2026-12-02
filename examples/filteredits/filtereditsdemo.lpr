@@ -1,28 +1,18 @@
-program FilterEditsDemo;
+program FilterEditsDemo:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-    {$IFDEF UNIX}
-    cthreads,
-    {$ENDIF}
-    {$IFDEF HASAMIGA}
-    athreads,
-    {$ENDIF}
-    Interfaces, // this includes the LCL widgetset
-    Forms, LazControls, MainUnit, ListViewFilterUnit, ListFilterUnit,
-TreeFilterUnit;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} {$IFDEF HASAMIGA} athreads , {$ENDIF} Interfaces , Forms , LazControls , MainUnit , ListViewFilterUnit , ListFilterUnit , TreeFilterUnit
 
-{$R *.res}
+    {$R *.res}
 
-begin
-    RequireDerivedFormResource:=True;
-    Application.Scaled:=True;
-    Application.Initialize;
-    Application.CreateForm(TMainForm, MainForm);
-    Application.CreateForm(TListFilterForm, ListFilterForm);
-    Application.CreateForm(TListViewFilterForm, ListViewFilterForm);
-    Application.CreateForm(TTreeFilterForm, TreeFilterForm);
-    Application.Run;
-end.
-
+    RequireDerivedFormResource := True
+    Application . Scaled := True
+    Application . Initialize
+    Application . CreateForm ( TMainForm , MainForm )
+    Application . CreateForm ( TListFilterForm , ListFilterForm )
+    Application . CreateForm ( TListViewFilterForm , ListViewFilterForm )
+    Application . CreateForm ( TTreeFilterForm , TreeFilterForm )
+    Application . Run

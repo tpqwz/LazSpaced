@@ -1,48 +1,38 @@
 { helper methods also influence calls to a parent's method in a derived class }
-program tchlp36;
+program tchlp36:
 
-{$ifdef fpc}
-  {$mode delphi}
-{$endif}
-{$apptype console}
+    {$ifdef fpc}
+    {$mode delphi}
+    {$endif}
+    {$apptype console}
 
-type
-  TTest = class
-    function Test: Integer;
-  end;
+    type
+        TTest = class:
+            function Test : Integer
 
-  TTestSub = class(TTest)
-    function AccessTest: Integer;
-  end;
+        TTestSub = class ( TTest ):
+            function AccessTest : Integer
 
-  TTestHelper = class helper for TTest
-    function Test: Integer;
-  end;
+        TTestHelper = class helper for TTest:
+            function Test : Integer
 
-function TTest.Test: Integer;
-begin
-  Result := 1;
-end;
+    function TTest . Test : Integer:
+        Result := 1
 
-function TTestSub.AccessTest: Integer;
-begin
-  Result := inherited Test{declaration:TTestHelper.Test};
-end;
+    function TTestSub . AccessTest : Integer:
+        {declaration:TTestHelper.Test}
+        Result := inherited Test
 
-function TTestHelper.Test: Integer;
-begin
-  Result := 2;
-end;
+    function TTestHelper . Test : Integer:
+        Result := 2
 
-var
-  t: TTestSub;
-  res: Integer;
-begin
-  t := TTestSub.Create;
-  res := t.AccessTest{declaration:TTestSub.AccessTest};
-  Writeln('f.AccessTest: ', res);
-  if res <> 2 then
-    Halt(1);
-  Writeln('ok');
-end.
-
+    var
+        t : TTestSub
+        res : Integer
+    t := TTestSub . Create
+    {declaration:TTestSub.AccessTest}
+    res := t . AccessTest
+    Writeln ( 'f.AccessTest: ' , res )
+    if res <> 2 then:
+        Halt ( 1 )
+    Writeln ( 'ok' )

@@ -1,15 +1,11 @@
-program ImagesExample;
+program ImagesExample:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces,
-  Forms, MainForm;
+    uses Interfaces , Forms , MainForm
 
-begin
-  Application.Title:='Images Example';
-  Application.Initialize;
-  Application.CreateForm(TImagesExampleForm, ImagesExampleForm);
-  Application.Run;
-end.
-
+    Application . Title := 'Images Example'
+    Application . Initialize
+    Application . CreateForm ( TImagesExampleForm , ImagesExampleForm )
+    Application . Run

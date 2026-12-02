@@ -20,38 +20,36 @@
 
   Author: Michael Van Canneyt
 }
-unit frmTable;
+unit frmTable
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Forms, StdCtrls, Spin, ButtonPanel;
+uses Forms , StdCtrls , Spin , ButtonPanel
 
 type
 
-  { TTableForm }
+    { TTableForm }
 
-  TTableForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    CBUseHeaderRow: TCheckBox;
-    LSERows: TLabel;
-    LSEColumns: TLabel;
-    SERows: TSpinEdit;
-    SEColumns: TSpinEdit;
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TTableForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        CBUseHeaderRow : TCheckBox
+        LSERows : TLabel
+        LSEColumns : TLabel
+        SERows : TSpinEdit
+        SEColumns : TSpinEdit
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  TableForm: TTableForm;
+    TableForm : TTableForm
 
 implementation
 
 {$R *.lfm}
 
 end.
-

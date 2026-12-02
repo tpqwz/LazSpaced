@@ -1,17 +1,18 @@
-unit tunit_order_test;
+unit tunit_order_test
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  unit_order_a, unit_order_b;
+uses unit_order_a , unit_order_b
 
 implementation
 
-begin
-  unit_order_b.v{declaration:unit_order_b.v}:=3;
-  v{declaration:unit_order_b.v}:=3;
-  unit_order_a.v{declaration:unit_order_a.v}:='3';
-end.
-
+begin:
+    {declaration:unit_order_b.v}
+    unit_order_b . v := 3
+    {declaration:unit_order_b.v}
+    v := 3
+    {declaration:unit_order_a.v}
+    unit_order_a . v := '3'

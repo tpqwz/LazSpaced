@@ -1,4 +1,4 @@
-unit IndentAsmParam;
+unit IndentAsmParam
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -36,110 +36,83 @@ interface
   it puts them all at the same fixed indent, if possible
 }
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TIndentAsmParam = class(TSwitchableVisitor)
-  private
-    fcLastProcessed: TObject;
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
+    TIndentAsmParam = class ( TSwitchableVisitor ):
+        private
+        fcLastProcessed : TObject
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
 
-    function IsIncludedInSettings: boolean; override;
-  end;
-
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  ParseTreeNodeType, ParseTreeNode, Nesting,
-  TokenUtils,
-  SourceToken,
-  JcfSettings;
+uses ParseTreeNodeType , ParseTreeNode , Nesting , TokenUtils , SourceToken , JcfSettings
 
-function IsFirstAsmParam(const pcSourceToken: TSourceToken): boolean;
-var
-  lcPrev: TSourceToken;
-begin
-  Result := False;
+function IsFirstAsmParam ( const pcSourceToken : TSourceToken ) : boolean:
+    var
+        lcPrev : TSourceToken
+    Result := False
 
-  if not IsInsideAsm(pcSourceToken) then
-    exit;
+    if not IsInsideAsm ( pcSourceToken ) then:
+        exit
 
-  // looking for the first asm param on the line
-  if not pcSourceToken.HasParentNode(nAsmParam, 4) then
-    exit;
+    // looking for the first asm param on the line
+    if not pcSourceToken . HasParentNode ( nAsmParam , 4 ) then:
+        exit
 
-  lcPrev := pcSourceToken.PriorSolidToken;
+    lcPrev := pcSourceToken . PriorSolidToken
 
-  if (lcPrev <> nil) then
-  begin
-    if lcPrev.HasParentNode(nAsmOpCode, 3) then
-    begin
-      Result := True;
-    end;
-  end;
-end;
+    if ( lcPrev <> nil ) then:
+        if lcPrev . HasParentNode ( nAsmOpCode , 3 ) then:
+            Result := True
 
-function GetAsmIndent(const pcSourceToken: TSourceToken): integer;
-var
-  liIndentLevel: integer;
-  lcAsm: TParseTreeNode;
-begin
-  liIndentLevel := pcSourceToken.Nestings.GetLevel(nlBlock);
+function GetAsmIndent ( const pcSourceToken : TSourceToken ) : integer:
+    var
+        liIndentLevel : integer
+        lcAsm : TParseTreeNode
+    liIndentLevel := pcSourceToken . Nestings . GetLevel ( nlBlock )
 
-  // nesting of asm inside a proc is treaded differently from an asm proc
-  // which is not a good feature
-  // but can work with it
-  lcAsm := pcSourceToken.GetParentNode(nAsm);
-  if lcAsm = nil then
-  begin
-    Result := 0;
-    exit;
-  end;
-  if lcAsm.Parent.NodeType = nStatement then
-  begin
-    inc(liIndentLevel);
-  end;
+    // nesting of asm inside a proc is treaded differently from an asm proc
+    // which is not a good feature
+    // but can work with it
+    lcAsm := pcSourceToken . GetParentNode ( nAsm )
+    if lcAsm = nil then:
+        Result := 0
+        exit
+    if lcAsm . Parent . NodeType = nStatement then:
+        inc ( liIndentLevel )
 
-  Result := FormattingSettings.Indent.SpacesForIndentLevel(liIndentLevel);
-  Result := Result + FormattingSettings.SetAsm.ParamsIndent;
-end;
+    Result := FormattingSettings . Indent . SpacesForIndentLevel ( liIndentLevel )
+    Result := Result + FormattingSettings . SetAsm . ParamsIndent
 
-function TIndentAsmParam.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  liDesiredIndent: integer;
-  liActualIndent: integer;
-begin
-  Result := False;
+function TIndentAsmParam . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        liDesiredIndent : integer
+        liActualIndent : integer
+    Result := False
 
-  // prevent it being processed again after a space is inserted
-  if pcNode = fcLastProcessed then
-    exit;
+    // prevent it being processed again after a space is inserted
+    if pcNode = fcLastProcessed then:
+        exit
 
-  lcSourceToken := TSourceToken(pcNode);
+    lcSourceToken := TSourceToken ( pcNode )
 
-  if IsFirstAsmParam(lcSourceToken) then
-  begin
-    liDesiredIndent := GetAsmIndent(lcSourceToken);
-    liActualIndent := lcSourceToken.XPosition - 1;
+    if IsFirstAsmParam ( lcSourceToken ) then:
+        liDesiredIndent := GetAsmIndent ( lcSourceToken )
+        liActualIndent := lcSourceToken . XPosition - 1
 
-    if liActualIndent < liDesiredIndent then
-    begin
-      InsertTokenBefore(lcSourceToken, NewSpace(liDesiredIndent - liActualIndent));
-      lcSourceToken.XPosition := liDesiredIndent;
-      fcLastProcessed := lcSourceToken;
-      Result := True;
-    end;
-  end;
+        if liActualIndent < liDesiredIndent then:
+            InsertTokenBefore ( lcSourceToken , NewSpace ( liDesiredIndent - liActualIndent ) )
+            lcSourceToken . XPosition := liDesiredIndent
+            fcLastProcessed := lcSourceToken
+            Result := True
 
-end;
-
-function TIndentAsmParam.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.SetAsm.ParamsIndentEnabled;
-end;
+function TIndentAsmParam . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . SetAsm . ParamsIndentEnabled
 
 end.

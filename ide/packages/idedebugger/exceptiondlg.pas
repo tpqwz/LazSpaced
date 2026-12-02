@@ -21,80 +21,68 @@
  *                                                                         *
  ***************************************************************************
 }
-unit ExceptionDlg;
+unit ExceptionDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, math, Forms, Dialogs, StdCtrls, Buttons, IDEImagesIntf,
-  IdeIntfStrConsts, IdeDebuggerStringConstants;
+uses Classes , math , Forms , Dialogs , StdCtrls , Buttons , IDEImagesIntf , IdeIntfStrConsts , IdeDebuggerStringConstants
 
 type
-  
-  { TIDEExceptionDlg }
 
-  TIDEExceptionDlg = class(TForm)
-    btnBreak: TBitBtn;
-    btnContinue: TBitBtn;
-    cbIgnoreExceptionType: TCheckBox;
-    lblMessage: TLabel;
-  private
-    { private declarations }
-  public
-    constructor Create(AOwner: TComponent); override;
-    function Execute(AMessage: String; out IgnoreException: Boolean): TModalResult;
-  end;
+    { TIDEExceptionDlg }
 
-function ExecuteExceptionDialog(AMessage: String; out IgnoreException: Boolean;
-                                AskIgnore: Boolean = True): TModalResult;
+    TIDEExceptionDlg = class ( TForm ):
+        btnBreak : TBitBtn
+        btnContinue : TBitBtn
+        cbIgnoreExceptionType : TCheckBox
+        lblMessage : TLabel
+        private
+        { private declarations }
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function Execute ( AMessage : String ; out IgnoreException : Boolean ) : TModalResult
+
+function ExecuteExceptionDialog ( AMessage : String ; out IgnoreException : Boolean ; AskIgnore : Boolean = True ) : TModalResult
 
 implementation
 
 {$R *.lfm}
 
-function ExecuteExceptionDialog(AMessage: String; out IgnoreException: Boolean;
-  AskIgnore: Boolean = True): TModalResult;
-var
-  ADialog: TIDEExceptionDlg;
-begin
-  ADialog := TIDEExceptionDlg.Create(Application);
-  try
-    ADialog.cbIgnoreExceptionType.Visible := AskIgnore;
-    Result := ADialog.Execute(AMessage, IgnoreException);
-  finally
-    ADialog.Free;
-  end;
-end;
+function ExecuteExceptionDialog ( AMessage : String ; out IgnoreException : Boolean ; AskIgnore : Boolean = True ) : TModalResult:
+    var
+        ADialog : TIDEExceptionDlg
+    ADialog := TIDEExceptionDlg . Create ( Application )
+    try:
+        ADialog . cbIgnoreExceptionType . Visible := AskIgnore
+        Result := ADialog . Execute ( AMessage , IgnoreException )
+    finally:
+        ADialog . Free
 
 { TIDEExceptionDlg }
 
-constructor TIDEExceptionDlg.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  Caption := lisExceptionDialog;
-  btnBreak.Caption := lisMenuBreak;
-  btnContinue.Caption := lisBtnContinue;
-  cbIgnoreExceptionType.Caption := lisIgnoreExceptionType;
+constructor TIDEExceptionDlg . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    Caption := lisExceptionDialog
+    btnBreak . Caption := lisMenuBreak
+    btnContinue . Caption := lisBtnContinue
+    cbIgnoreExceptionType . Caption := lisIgnoreExceptionType
 
-  IDEImages.AssignImage(btnBreak, 'menu_pause');
-  IDEImages.AssignImage(btnContinue, 'menu_run');
+    IDEImages . AssignImage ( btnBreak , 'menu_pause' )
+    IDEImages . AssignImage ( btnContinue , 'menu_run' )
 
-  DefaultControl := btnBreak;
-  CancelControl := btnContinue;
+    DefaultControl := btnBreak
+    CancelControl := btnContinue
 
-  RegisterDialogForCopyToClipboard(Self);
-end;
+    RegisterDialogForCopyToClipboard ( Self )
 
-function TIDEExceptionDlg.Execute(AMessage: String; out IgnoreException: Boolean): TModalResult;
-begin
-  lblMessage.Constraints.MaxWidth := max(1, Screen.DesktopWidth-10);
-  lblMessage.Constraints.MaxHeight := max(1, Screen.DesktopHeight-100);
-  lblMessage.Caption := AMessage;
-  Result := ShowModal;
-  IgnoreException := cbIgnoreExceptionType.Checked;
-end;
+function TIDEExceptionDlg . Execute ( AMessage : String ; out IgnoreException : Boolean ) : TModalResult:
+    lblMessage . Constraints . MaxWidth := max ( 1 , Screen . DesktopWidth - 10 )
+    lblMessage . Constraints . MaxHeight := max ( 1 , Screen . DesktopHeight - 100 )
+    lblMessage . Caption := AMessage
+    Result := ShowModal
+    IgnoreException := cbIgnoreExceptionType . Checked
 
 end.
-

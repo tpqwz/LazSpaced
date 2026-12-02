@@ -26,40 +26,36 @@
     are often wrong.
     This demonstrates how to fix forward definitions automatically.
 }
-program FixDefinitionOrder;
+program FixDefinitionOrder:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils, CodeCache, CodeToolManager;
-  
-var
-  Filename: string;
-  Code: TCodeBuffer;
-begin
-  // load the file
-  if ParamCount>=1 then
-    Filename:=ExpandFileName(ParamStr(1))
-  else
-    Filename:=ExpandFileName(SetDirSeparators('scanexamples/wrongforwarddefinitions.pas'));
-  Code:=CodeToolBoss.LoadFile(Filename,false,false);
-  if Code=nil then
-    raise Exception.Create('loading failed '+Filename);
-    
-  {if not CodeToolBoss.FixAllAliasDefinitions(Code) then begin
+    uses SysUtils , CodeCache , CodeToolManager
+
+    var
+        Filename : string
+        Code : TCodeBuffer
+    // load the file
+    if ParamCount >= 1 then:
+        Filename := ExpandFileName ( ParamStr ( 1 ) )
+    else:
+        Filename := ExpandFileName ( SetDirSeparators ( 'scanexamples/wrongforwarddefinitions.pas' ) )
+    Code := CodeToolBoss . LoadFile ( Filename , false , false )
+    if Code = nil then:
+        raise Exception . Create ( 'loading failed ' + Filename )
+
+    {if not CodeToolBoss.FixAllAliasDefinitions(Code) then begin
     writeln('FixAllAliasDefinitions failed');
     exit;
   end;}
 
-  // fix constants
-  if not CodeToolBoss.FixForwardDefinitions(Code) then begin
-    writeln('FixForwardDefinitions failed');
-    exit;
-  end;
+    // fix constants
+    if not CodeToolBoss . FixForwardDefinitions ( Code ) then:
+        writeln ( 'FixForwardDefinitions failed' )
+        exit
 
-  // write the new source:
-  writeln('-----------------------------------');
-  writeln(Code.Source);
-  writeln('-----------------------------------');
-end.
-
+    // write the new source:
+    writeln ( '-----------------------------------' )
+    writeln ( Code . Source )
+    writeln ( '-----------------------------------' )

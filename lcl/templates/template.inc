@@ -8,10 +8,7 @@
 
   Constructor for the class.
  ------------------------------------------------------------------------------}
-constructor TMyClass.Create(AOwner : TComponent);
-begin
-
-end;
+constructor TMyClass . Create ( AOwner : TComponent ):
 
 {------------------------------------------------------------------------------
   Method: TMyClass.Destroy
@@ -20,10 +17,7 @@ end;
 
   Destructor for the class.
  ------------------------------------------------------------------------------}
-destructor TMyClass.Destroy;
-begin
-
-end;
+destructor TMyClass . Destroy:
 
 {------------------------------------------------------------------------------
   Method:  TMyClass.MyMethod
@@ -32,10 +26,7 @@ end;
 
   Description of the procedure for the class.
  ------------------------------------------------------------------------------}
-procedure TMyClass.MyMethod(AOwner: TComponent);
-begin
-
-end;
+procedure TMyClass . MyMethod ( AOwner : TComponent ):
 
 {------------------------------------------------------------------------------
   Function: TMyClass.MyFunction
@@ -44,9 +35,4 @@ end;
 
   Description of the function for the class.
  ------------------------------------------------------------------------------}
-function TMyClass.MyFunction(AOwner: TComponent): String;
-begin
-
-end;
-
-
+function TMyClass . MyFunction ( AOwner : TComponent ) : String:

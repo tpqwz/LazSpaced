@@ -1,28 +1,23 @@
-unit ProcsAndMethods1;
+unit ProcsAndMethods1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
+uses Classes , SysUtils
 
 type
-  TFoo = class
-  end;
+    TFoo = class:
 
-  TBar = class
-  public
-  end;
+    TBar = class:
+        public
 
-procedure DoSomething(i: integer);
+procedure DoSomething ( i : integer )
 
 implementation
 
-procedure DoSomething(i: integer);
-begin
-  // code
-end;
+procedure DoSomething ( i : integer ):
+    // code
 
 end.
-

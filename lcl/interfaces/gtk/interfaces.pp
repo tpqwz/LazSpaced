@@ -15,9 +15,10 @@
   for details about the license.
  *****************************************************************************
 }
-unit Interfaces;
- 
-{$mode objfpc}{$H+} 
+unit Interfaces
+
+{$mode objfpc}
+{$H+}
 
 {$IFDEF GTK2}
 {$ERROR wrong gtk2 interfaces source}
@@ -25,18 +26,16 @@ unit Interfaces;
 
 interface
 
-uses 
-  InterfaceBase;
+uses InterfaceBase
 
 implementation
 
-uses 
-  GTK1Int, Forms;
+uses GTK1Int , Forms
 
 initialization
-  CreateWidgetset(TGTK1WidgetSet);
+CreateWidgetset ( TGTK1WidgetSet )
 
 finalization
-  FreeWidgetSet;
+FreeWidgetSet
 
 end.

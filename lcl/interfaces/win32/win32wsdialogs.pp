@@ -14,9 +14,10 @@
   for details about the license.
  *****************************************************************************
 }
-unit Win32WSDialogs;
+unit Win32WSDialogs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$I win32defines.inc}
 
 {.$DEFINE VerboseTaskDialog}
@@ -24,7 +25,6 @@ unit Win32WSDialogs;
 
 interface
 
-uses
 ////////////////////////////////////////////////////
 // I M P O R T A N T
 ////////////////////////////////////////////////////
@@ -32,306 +32,257 @@ uses
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 // rtl
-  Windows, shlobj, ShellApi, ActiveX, SysUtils, Classes, CommDlg,
-  {$ifdef DebugCommonDialogEvents}
-  System.UITypes,
-  {$endif}
 // lcl
-  LCLProc, LCLType, Dialogs, Controls, Graphics, Forms, Masks,
-  // LazUtils
-  LazFileUtils, LazUTF8,
+// LazUtils
 // ws
-  WSDialogs, WSLCLClasses, Win32Extra, Win32Int, InterfaceBase,
-  Win32Proc;
+uses Windows , shlobj , ShellApi , ActiveX , SysUtils , Classes , CommDlg , {$ifdef DebugCommonDialogEvents} System . UITypes , {$endif} LCLProc , LCLType , Dialogs , Controls , Graphics , Forms , Masks , LazFileUtils , LazUTF8 , WSDialogs , WSLCLClasses , Win32Extra , Win32Int , InterfaceBase , Win32Proc
 
 type
-  TApplicationState = record
-    ActiveWindow: HWND;
-    FocusedWindow: HWND;
-    DisabledWindows: TList;
-  end;
+    TApplicationState = record:
+        ActiveWindow : HWND
+        FocusedWindow : HWND
+        DisabledWindows : TList
 
-  TOpenFileDialogRec = record
-    Dialog: TFileDialog;
-    AnsiFolderName: string;
-    AnsiFileNames: string;
-    UnicodeFolderName: widestring;
-    UnicodeFileNames: widestring
-  end;
-  POpenFileDialogRec = ^TOpenFileDialogRec;
+    TOpenFileDialogRec = record:
+        Dialog : TFileDialog
+        AnsiFolderName : string
+        AnsiFileNames : string
+        UnicodeFolderName : widestring
+        UnicodeFileNames : widestring
+    POpenFileDialogRec = ^ TOpenFileDialogRec
 
-  { TWin32WSCommonDialog }
+    { TWin32WSCommonDialog }
 
-  TWin32WSCommonDialog = class(TWSCommonDialog)
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): THandle; override;
-    class procedure DestroyHandle(const ACommonDialog: TCommonDialog); override;
-  end;
+    TWin32WSCommonDialog = class ( TWSCommonDialog ):
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle; override;
+        class procedure DestroyHandle ( const ACommonDialog : TCommonDialog ); override;
 
-  { TWin32WSFileDialog }
+    { TWin32WSFileDialog }
 
-  TWin32WSFileDialog = class(TWSFileDialog)
-  published
-  end;
+    TWin32WSFileDialog = class ( TWSFileDialog ):
+        published
 
-  { TWin32WSOpenDialog }
-{$ifdef simulate_vistaf_filedialog_failure}
+    { TWin32WSOpenDialog }
+    {$ifdef simulate_vistaf_filedialog_failure}
 const
-  CLSID_FileOpenDialog                : TGUID = '{DC1C5A9C-E88A-4dde-A5A1-60F82A200000}';
-  CLSID_FileSaveDialog                : TGUID = '{C0B4E2F3-BA21-4773-8DBA-335EC9000000}';
-{$endif simulate_vistaf_filedialog_failure}
+    CLSID_FileOpenDialog : TGUID = '{DC1C5A9C-E88A-4dde-A5A1-60F82A200000}'
+    CLSID_FileSaveDialog : TGUID = '{C0B4E2F3-BA21-4773-8DBA-335EC9000000}'
+    {$endif simulate_vistaf_filedialog_failure}
 
 type
 
-  TWin32WSOpenDialog = class(TWSOpenDialog)
-  public
-    class function GetVistaOptions(Options: TOpenOptions; OptionsEx: TOpenOptionsEx; SelectFolder: Boolean): FileOpenDialogOptions;
+    TWin32WSOpenDialog = class ( TWSOpenDialog ):
+        public
+        class function GetVistaOptions ( Options : TOpenOptions ; OptionsEx : TOpenOptionsEx ; SelectFolder : Boolean ) : FileOpenDialogOptions
 
-    class procedure SetupVistaFileDialog(ADialog: IFileDialog; const AOpenDialog: TOpenDialog);
-    class function ProcessVistaDialogResult(ADialog: IFileDialog; const AOpenDialog: TOpenDialog): HResult;
-    class procedure VistaDialogShowModal(ADialog: IFileDialog; const AOpenDialog: TOpenDialog);
-    class function GetFileName(ShellItem: IShellItem): String;
-    class function GetParentWnd: HWND;
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): THandle; override;
-    class procedure DestroyHandle(const ACommonDialog: TCommonDialog); override;
-    class procedure ShowModal(const ACommonDialog: TCommonDialog); override;
-    class function QueryWSEventCapabilities(const ACommonDialog: TCommonDialog): TCDWSEventCapabilities; override;
-  end;
+        class procedure SetupVistaFileDialog ( ADialog : IFileDialog ; const AOpenDialog : TOpenDialog )
+        class function ProcessVistaDialogResult ( ADialog : IFileDialog ; const AOpenDialog : TOpenDialog ) : HResult
+        class procedure VistaDialogShowModal ( ADialog : IFileDialog ; const AOpenDialog : TOpenDialog )
+        class function GetFileName ( ShellItem : IShellItem ) : String
+        class function GetParentWnd : HWND
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle; override;
+        class procedure DestroyHandle ( const ACommonDialog : TCommonDialog ); override;
+        class procedure ShowModal ( const ACommonDialog : TCommonDialog ); override;
+        class function QueryWSEventCapabilities ( const ACommonDialog : TCommonDialog ) : TCDWSEventCapabilities; override;
 
-  { TWin32WSSaveDialog }
+    { TWin32WSSaveDialog }
 
-  TWin32WSSaveDialog = class(TWSSaveDialog)
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): THandle; override;
-    class procedure DestroyHandle(const ACommonDialog: TCommonDialog); override;
-    class procedure ShowModal(const ACommonDialog: TCommonDialog); override;
-    class function QueryWSEventCapabilities(const ACommonDialog: TCommonDialog): TCDWSEventCapabilities; override;
-  end;
+    TWin32WSSaveDialog = class ( TWSSaveDialog ):
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle; override;
+        class procedure DestroyHandle ( const ACommonDialog : TCommonDialog ); override;
+        class procedure ShowModal ( const ACommonDialog : TCommonDialog ); override;
+        class function QueryWSEventCapabilities ( const ACommonDialog : TCommonDialog ) : TCDWSEventCapabilities; override;
 
-  { TWin32WSSelectDirectoryDialog }
+    { TWin32WSSelectDirectoryDialog }
 
-  TWin32WSSelectDirectoryDialog = class(TWSSelectDirectoryDialog)
-  public
-    class function CreateOldHandle(const ACommonDialog: TCommonDialog): THandle;
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): THandle; override;
-    class function QueryWSEventCapabilities(const ACommonDialog: TCommonDialog): TCDWSEventCapabilities; override;
-  end;
+    TWin32WSSelectDirectoryDialog = class ( TWSSelectDirectoryDialog ):
+        public
+        class function CreateOldHandle ( const ACommonDialog : TCommonDialog ) : THandle
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle; override;
+        class function QueryWSEventCapabilities ( const ACommonDialog : TCommonDialog ) : TCDWSEventCapabilities; override;
 
-  { TWin32WSColorDialog }
+    { TWin32WSColorDialog }
 
-  TWin32WSColorDialog = class(TWSColorDialog)
-  public
-    class function ColorDialogOptionsToFlags(Options: TColorDialogOptions): DWORD;
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): THandle; override;
-    class procedure ShowModal(const ACommonDialog: TCommonDialog); override;
-    class procedure DestroyHandle(const ACommonDialog: TCommonDialog); override;
-    class function QueryWSEventCapabilities(const ACommonDialog: TCommonDialog): TCDWSEventCapabilities; override;
-  end;
+    TWin32WSColorDialog = class ( TWSColorDialog ):
+        public
+        class function ColorDialogOptionsToFlags ( Options : TColorDialogOptions ) : DWORD
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle; override;
+        class procedure ShowModal ( const ACommonDialog : TCommonDialog ); override;
+        class procedure DestroyHandle ( const ACommonDialog : TCommonDialog ); override;
+        class function QueryWSEventCapabilities ( const ACommonDialog : TCommonDialog ) : TCDWSEventCapabilities; override;
 
-  { TWin32WSColorButton }
+    { TWin32WSColorButton }
 
-  TWin32WSColorButton = class(TWSColorButton)
-  published
-  end;
+    TWin32WSColorButton = class ( TWSColorButton ):
+        published
 
-  { TWin32WSFontDialog }
+    { TWin32WSFontDialog }
 
-  TWin32WSFontDialog = class(TWSFontDialog)
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): THandle; override;
-    class function QueryWSEventCapabilities(const ACommonDialog: TCommonDialog): TCDWSEventCapabilities; override;
-  end;
+    TWin32WSFontDialog = class ( TWSFontDialog ):
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle; override;
+        class function QueryWSEventCapabilities ( const ACommonDialog : TCommonDialog ) : TCDWSEventCapabilities; override;
 
+    { TFileDialogEvents }
 
-  { TFileDialogEvents }
+    TFileDialogEvents = class ( TInterfacedObject , IFileDialogEvents , IFileDialogControlEvents ):
+        private
+        FDialog : TOpenDialog
+        protected
+        // IFileDialogEvents
+        function OnFileOk ( pfd : IFileDialog ) : HResult; stdcall;
+        function OnFolderChanging ( {%H-} pfd : IFileDialog ; {%H-} psifolder : IShellItem ) : HResult; stdcall;
+        function OnFolderChange ( {%H-} pfd : IFileDialog ) : HResult; stdcall;
+        function OnSelectionChange ( pfd : IFileDialog ) : HResult; stdcall;
+        function OnShareViolation ( {%H-} pfd : IFileDialog ; {%H-} psi : IShellItem ; {%H-} pResponse : pFDE_SHAREVIOLATION_RESPONSE ) : HResult; stdcall;
+        function OnTypeChange ( pfd : IFileDialog ) : HResult; stdcall;
+        // IFileDialogControlEvents
+        function OnOverwrite ( {%H-} pfd : IFileDialog ; {%H-} psi : IShellItem ; {%H-} pResponse : pFDE_OVERWRITE_RESPONSE ) : HResult; stdcall;
+        function OnItemSelected ( {%H-} pfdc : IFileDialogCustomize ; {%H-} dwIDCtl : DWORD ; {%H-} dwIDItem : DWORD ) : HResult; stdcall;
+        function OnButtonClicked ( {%H-} pfdc : IFileDialogCustomize ; {%H-} dwIDCtl : DWORD ) : HResult; stdcall;
+        function OnCheckButtonToggled ( {%H-} pfdc : IFileDialogCustomize ; {%H-} dwIDCtl : DWORD ; {%H-} bChecked : BOOL ) : HResult; stdcall;
+        function OnControlActivating ( {%H-} pfdc : IFileDialogCustomize ; {%H-} dwIDCtl : DWORD ) : HResult; stdcall;
+        public
+        constructor Create ( ADialog : TOpenDialog )
 
-  TFileDialogEvents = class(TInterfacedObject, IFileDialogEvents, IFileDialogControlEvents)
-  private
-    FDialog: TOpenDialog;
-  protected
-    // IFileDialogEvents
-    function OnFileOk(pfd: IFileDialog): HResult; stdcall;
-    function OnFolderChanging({%H-}pfd: IFileDialog; {%H-}psifolder: IShellItem): HResult; stdcall;
-    function OnFolderChange({%H-}pfd: IFileDialog): HResult; stdcall;
-    function OnSelectionChange(pfd: IFileDialog): HResult; stdcall;
-    function OnShareViolation({%H-}pfd: IFileDialog; {%H-}psi: IShellItem; {%H-}pResponse: pFDE_SHAREVIOLATION_RESPONSE): HResult; stdcall;
-    function OnTypeChange(pfd: IFileDialog): HResult; stdcall;
-    function OnOverwrite({%H-}pfd: IFileDialog; {%H-}psi: IShellItem; {%H-}pResponse: pFDE_OVERWRITE_RESPONSE): HResult; stdcall;
-    // IFileDialogControlEvents
-    function OnItemSelected({%H-}pfdc: IFileDialogCustomize; {%H-}dwIDCtl: DWORD; {%H-}dwIDItem: DWORD): HResult; stdcall;
-    function OnButtonClicked({%H-}pfdc: IFileDialogCustomize; {%H-}dwIDCtl: DWORD): HResult; stdcall;
-    function OnCheckButtonToggled({%H-}pfdc: IFileDialogCustomize; {%H-}dwIDCtl: DWORD; {%H-}bChecked: BOOL): HResult; stdcall;
-    function OnControlActivating({%H-}pfdc: IFileDialogCustomize; {%H-}dwIDCtl: DWORD): HResult; stdcall;
-  public
-    constructor Create(ADialog: TOpenDialog);
-  end;
+    { TWin32WSTaskDialog }
 
-  { TWin32WSTaskDialog }
+    TWin32WSTaskDialog = class ( TWSTaskDialog ):
+        published
+        class function Execute ( const ADlg : TCustomTaskDialog ; AParentWnd : HWND ; out ARadioRes : Integer ) : Integer; override;
 
-  TWin32WSTaskDialog = class(TWSTaskDialog)
-  published
-    class function Execute(const ADlg: TCustomTaskDialog; AParentWnd: HWND; out ARadioRes: Integer): Integer; override;
-  end;
+function OpenFileDialogCallBack ( Wnd : HWND ; uMsg : UINT ; {%H-} wParam : WPARAM ; lParam : LPARAM ) : UINT_PTR; stdcall;
+function SaveApplicationState : TApplicationState
+procedure RestoreApplicationState ( AState : TApplicationState )
+function UTF8StringToPWideChar ( const s : string ) : PWideChar
+function UTF8StringToPAnsiChar ( const s : string ) : PAnsiChar
 
-function OpenFileDialogCallBack(Wnd: HWND; uMsg: UINT; {%H-}wParam: WPARAM;
-  lParam: LPARAM): UINT_PTR; stdcall;
-
-function SaveApplicationState: TApplicationState;
-procedure RestoreApplicationState(AState: TApplicationState);
-function UTF8StringToPWideChar(const s: string) : PWideChar;
-function UTF8StringToPAnsiChar(const s: string) : PAnsiChar;
-
-function CanUseVistaDialogs(const AOpenDialog: TOpenDialog): Boolean;
-function IsXPStyleFallBack(const AOpenDialog: TOpenDialog): Boolean;
-function IsXPStyleFallBack(const AOpenDialog: TOpenDialog; out Idx: Integer): Boolean;
-
+function CanUseVistaDialogs ( const AOpenDialog : TOpenDialog ) : Boolean
+function IsXPStyleFallBack ( const AOpenDialog : TOpenDialog ) : Boolean
+function IsXPStyleFallBack ( const AOpenDialog : TOpenDialog ; out Idx : Integer ) : Boolean
 
 var
-  cOpenDialogAllFiles: string = 'All files';
-
+    cOpenDialogAllFiles : string = 'All files'
 
 implementation
 
-uses
-  CommCtrl, TaskDlgEmulation, contnrs;
+uses CommCtrl , TaskDlgEmulation , contnrs
 
-function SaveApplicationState: TApplicationState;
-begin
-  Result.ActiveWindow := Windows.GetActiveWindow;
-  Result.FocusedWindow := Windows.GetFocus;
-  Result.DisabledWindows := Screen.DisableForms(nil);
-  Application.ModalStarted;
-end;
+function SaveApplicationState : TApplicationState:
+    Result . ActiveWindow := Windows . GetActiveWindow
+    Result . FocusedWindow := Windows . GetFocus
+    Result . DisabledWindows := Screen . DisableForms ( nil )
+    Application . ModalStarted
 
-procedure RestoreApplicationState(AState: TApplicationState);
-begin
-  Screen.EnableForms(AState.DisabledWindows);
-  Windows.SetActiveWindow(AState.ActiveWindow);
-  Windows.SetFocus(AState.FocusedWindow);
-  Application.ModalFinished;
-end;
+procedure RestoreApplicationState ( AState : TApplicationState ):
+    Screen . EnableForms ( AState . DisabledWindows )
+    Windows . SetActiveWindow ( AState . ActiveWindow )
+    Windows . SetFocus ( AState . FocusedWindow )
+    Application . ModalFinished
 
 // The size of the OPENFILENAME record depends on the windows version
 // In the initialization section the correct size is determined.
 var
-  OpenFileNameSize: integer = 0;
+    OpenFileNameSize : integer = 0
 
-// Returns a new PWideChar containing the string UTF8 string s as widechars
-function UTF8StringToPWideChar(const s: string) : PWideChar;
-begin
-  // a string of widechars will need at most twice the amount of bytes
-  // as the corresponding UTF8 string
-  Result := GetMem(length(s)*2+2);
-  Utf8ToUnicode(Result,length(s)+1,pchar(s),length(s)+1);
-end;
+    // Returns a new PWideChar containing the string UTF8 string s as widechars
+function UTF8StringToPWideChar ( const s : string ) : PWideChar:
+    // a string of widechars will need at most twice the amount of bytes
+    // as the corresponding UTF8 string
+    Result := GetMem ( length ( s ) * 2 + 2 )
+    Utf8ToUnicode ( Result , length ( s ) + 1 , pchar ( s ) , length ( s ) + 1 )
 
 // Returns a new PChar containing the string UTF8 string s as ansichars
-function UTF8StringToPAnsiChar(const s: string) : PAnsiChar;
-var
-  AnsiChars: string;
-begin
-  AnsiChars:= Utf8ToAnsi(s);
-  Result := GetMem(length(AnsiChars)+1);
-  Move(PChar(AnsiChars)^, Result^, length(AnsiChars)+1);
-end;
+function UTF8StringToPAnsiChar ( const s : string ) : PAnsiChar:
+    var
+        AnsiChars : string
+    AnsiChars := Utf8ToAnsi ( s )
+    Result := GetMem ( length ( AnsiChars ) + 1 )
+    Move ( PChar ( AnsiChars ) ^ , Result ^ , length ( AnsiChars ) + 1 )
 
-procedure UpdateFileProperties(OpenFile: LPOPENFILENAME);
-var
-  DialogRec: POpenFileDialogRec;
-  AOpenDialog: TOpenDialog;
+procedure UpdateFileProperties ( OpenFile : LPOPENFILENAME ):
+    var
+        DialogRec : POpenFileDialogRec
+        AOpenDialog : TOpenDialog
 
-  procedure SetFilesPropertyCustomFiles(AFiles:TStrings);
+    procedure SetFilesPropertyCustomFiles ( AFiles : TStrings ):
 
-    procedure AddFile(FolderName, FileName: String); inline;
-    begin
-      if ExtractFilePath(FileName) = '' then
-        AFiles.Add(FolderName + FileName)
-      else
-        AFiles.Add(FileName);
-    end;
+        procedure AddFile ( FolderName , FileName : String ); inline:
+            if ExtractFilePath ( FileName ) = '' then:
+                AFiles . Add ( FolderName + FileName )
+            else:
+                AFiles . Add ( FileName )
 
-  var
-    i, Start, len: integer;
-    FolderName: string;
-    FileNames: string;
-  begin
-    FolderName := UTF16ToUTF8(DialogRec^.UnicodeFolderName);
-    FileNames := UTF16ToUTF8(DialogRec^.UnicodeFileNames);
-    if FolderName='' then
-    begin
-      // On Windows 7, the SendMessageW(GetParent(Wnd), CDM_GETFOLDERPATH, 0, LPARAM(nil))
-      // at UpdateStorage might fail (see #16797)
-      // However, the valid directory is returned in OpenFile^.lpstrFile
-      //
-      // What was the reason not to use OpenFile^.lpstrFile, since it's list
-      // of the selected files, without need of writting any callbacks!
-      FolderName:=UTF16ToUTF8(PWidechar(OpenFile^.lpstrFile));
-      // Check for DirectoryExistsUTF8(FolderName) is required, because Win 7
-      // sometimes returns a single file name in OpenFile^.lpstrFile, while
-      // OFN_ALLOWMULTISELECT is set
-      // to reproduce.
-      //   1. Allow mulitple files in OpenDialog options. Run the project.
-      //   2. OpenDialog.Execute -> Library -> Documens. Select a single file!
-      if (OpenFile^.Flags and OFN_ALLOWMULTISELECT=0) or not DirectoryExistsUTF8(FolderName) then
-        FolderName:=ExtractFileDir(FolderName);
-    end;
-    FolderName := AppendPathDelim(FolderName);
-    len := Length(FileNames);
-    if (len > 0) and (FileNames[1] = '"') then
-    begin
-      Start := 1; // first quote is on pos 1
-      while (start <= len) and (FileNames[Start] <> #0) do
-      begin
-        i := Start + 1;
-        while FileNames[i] <> '"' do
-          inc(i);
-        AddFile(FolderName, Copy(FileNames, Start + 1, I - Start - 1));
-        Start := i + 1;
-        while (Start <= len) and (FileNames[Start] <> #0) and (FileNames[Start] <> '"') do
-          inc(Start);
-      end;
-    end
-    else
-      AddFile(FolderName, FileNames);
-  end;
+        var
+            i , Start , len : integer
+            FolderName : string
+            FileNames : string
+        FolderName := UTF16ToUTF8 ( DialogRec ^ . UnicodeFolderName )
+        FileNames := UTF16ToUTF8 ( DialogRec ^ . UnicodeFileNames )
+        if FolderName = '' then:
+            // On Windows 7, the SendMessageW(GetParent(Wnd), CDM_GETFOLDERPATH, 0, LPARAM(nil))
+            // at UpdateStorage might fail (see #16797)
+            // However, the valid directory is returned in OpenFile^.lpstrFile
+            //
+            // What was the reason not to use OpenFile^.lpstrFile, since it's list
+            // of the selected files, without need of writting any callbacks!
+            FolderName := UTF16ToUTF8 ( PWidechar ( OpenFile ^ . lpstrFile ) )
+            // Check for DirectoryExistsUTF8(FolderName) is required, because Win 7
+            // sometimes returns a single file name in OpenFile^.lpstrFile, while
+            // OFN_ALLOWMULTISELECT is set
+            // to reproduce.
+            //   1. Allow mulitple files in OpenDialog options. Run the project.
+            //   2. OpenDialog.Execute -> Library -> Documens. Select a single file!
+            if ( OpenFile ^ . Flags and OFN_ALLOWMULTISELECT = 0 ) or not DirectoryExistsUTF8 ( FolderName ) then:
+                FolderName := ExtractFileDir ( FolderName )
+        FolderName := AppendPathDelim ( FolderName )
+        len := Length ( FileNames )
+        if ( len > 0 ) and ( FileNames [ 1 ] = '"' ) then:
+            Start := 1
+            // first quote is on pos 1
+            while ( start <= len ) and ( FileNames [ Start ] <> #0 ) do:
+                i := Start + 1
+                while FileNames [ i ] <> '"' do:
+                    inc ( i )
+                AddFile ( FolderName , Copy ( FileNames , Start + 1 , I - Start - 1 ) )
+                Start := i + 1
+                while ( Start <= len ) and ( FileNames [ Start ] <> #0 ) and ( FileNames [ Start ] <> '"' ) do:
+                    inc ( Start )
+        else:
+            AddFile ( FolderName , FileNames )
 
-  procedure SetFilesPropertyForOldStyle(AFiles:TStrings);
-  var
-    SelectedStr: string;
-    FolderName: string;
-    I,Start: integer;
-  begin
-    SelectedStr:=UTF16ToUTF8(widestring(PWideChar(OpenFile^.lpStrFile)));
-    if not (ofAllowMultiSelect in AOpenDialog.Options) then
-      AFiles.Add(SelectedStr)
-    else begin
-      Start:=Pos(' ',SelectedStr);
-      FolderName := copy(SelectedStr,1,start-1);
-      SelectedStr:=SelectedStr+' ';
-      inc(start);
-      for I:= Start to Length(SelectedStr) do
-        if SelectedStr[I] =  ' ' then
-        begin
-          AFiles.Add(ExpandFileNameUTF8(FolderName+Copy(SelectedStr,Start,I - Start)));
-          Start:=Succ(I);
-        end;
-    end;
-  end;
+    procedure SetFilesPropertyForOldStyle ( AFiles : TStrings ):
+        var
+            SelectedStr : string
+            FolderName : string
+            I , Start : integer
+        SelectedStr := UTF16ToUTF8 ( widestring ( PWideChar ( OpenFile ^ . lpStrFile ) ) )
+        if not ( ofAllowMultiSelect in AOpenDialog . Options ) then:
+            AFiles . Add ( SelectedStr )
+        else:
+            Start := Pos ( ' ' , SelectedStr )
+            FolderName := copy ( SelectedStr , 1 , start - 1 )
+            SelectedStr := SelectedStr + ' '
+            inc ( start )
+            for I := Start to Length ( SelectedStr ) do:
+                if SelectedStr [ I ] = ' ' then:
+                    AFiles . Add ( ExpandFileNameUTF8 ( FolderName + Copy ( SelectedStr , Start , I - Start ) ) )
+                    Start := Succ ( I )
 
-begin
-  DialogRec := POpenFileDialogRec(OpenFile^.lCustData);
-  AOpenDialog := TOpenDialog(DialogRec^.Dialog);
-  AOpenDialog.Files.Clear;
-  AOpenDialog.FilterIndex := OpenFile^.nFilterIndex;
-  if (ofOldStyleDialog in AOpenDialog.Options) then
-    SetFilesPropertyForOldStyle(AOpenDialog.Files)
-  else
-    SetFilesPropertyCustomFiles(AOpenDialog.Files);
-  AOpenDialog.FileName := AOpenDialog.Files[0];
-end;
+    DialogRec := POpenFileDialogRec ( OpenFile ^ . lCustData )
+    AOpenDialog := TOpenDialog ( DialogRec ^ . Dialog )
+    AOpenDialog . Files . Clear
+    AOpenDialog . FilterIndex := OpenFile ^ . nFilterIndex
+    if ( ofOldStyleDialog in AOpenDialog . Options ) then:
+        SetFilesPropertyForOldStyle ( AOpenDialog . Files )
+    else:
+        SetFilesPropertyCustomFiles ( AOpenDialog . Files )
+    AOpenDialog . FileName := AOpenDialog . Files [ 0 ]
 
 {------------------------------------------------------------------------------
   Method: GetOwnerHandle
@@ -341,152 +292,120 @@ end;
   Returns window handle to be used as 'owner handle', ie. so that the user must
   finish the dialog before continuing
  ------------------------------------------------------------------------------}
-function GetOwnerHandle(ADialog : TCommonDialog): HWND;
-begin
-  if (Screen.ActiveForm<>nil) and Screen.ActiveForm.HandleAllocated then
-    Result := Screen.ActiveForm.Handle
-  else
-    Result := Application.MainFormHandle;
-end;
+function GetOwnerHandle ( ADialog : TCommonDialog ) : HWND:
+    if ( Screen . ActiveForm <> nil ) and Screen . ActiveForm . HandleAllocated then:
+        Result := Screen . ActiveForm . Handle
+    else:
+        Result := Application . MainFormHandle
 
-procedure SetDialogResult(const ACommonDialog: TCommonDialog; Ret: WINBOOL);
-begin
-  if Ret then
-    ACommonDialog.UserChoice := mrOK
-  else
-    ACommonDialog.UserChoice := mrCancel;
-end;
-
+procedure SetDialogResult ( const ACommonDialog : TCommonDialog ; Ret : WINBOOL ):
+    if Ret then:
+        ACommonDialog . UserChoice := mrOK
+    else:
+        ACommonDialog . UserChoice := mrCancel
 
 { TWin32WSColorDialog }
 
-Function CCHookProc(H: THandle; msg: Cardinal; W: WParam; L: LParam): UintPtr; StdCall;
-var
-  ws: WideString;
-begin
-  if (H <> 0) and (Msg = WM_InitDialog) then
-  begin
-    ws := WideString(TColorDialog(PChooseColor(L)^.lCustData).Title);
-    SetWindowTextW(H, PWideChar(ws));
-  end;
-  Result := 0;
-end;
+Function CCHookProc ( H : THandle ; msg : Cardinal ; W : WParam ; L : LParam ) : UintPtr; StdCall:
+    var
+        ws : WideString
+    if ( H <> 0 ) and ( Msg = WM_InitDialog ) then:
+        ws := WideString ( TColorDialog ( PChooseColor ( L ) ^ . lCustData ) . Title )
+        SetWindowTextW ( H , PWideChar ( ws ) )
+    Result := 0
 
-class function TWin32WSColorDialog.ColorDialogOptionsToFlags(Options: TColorDialogOptions): DWORD;
-{$if fpc_fullversion < 30301}
-const
-  CC_ANYCOLOR = $00000100;
-{$endif fpc_fullversion < 30301}
-begin
-  Result := 0;
-  if cdFullOpen in Options then Result := Result or CC_FULLOPEN;
-  if cdPreventFullOpen in Options then Result := Result or CC_PREVENTFULLOPEN;
-  if cdShowHelp in Options then Result := Result or CC_SHOWHELP;
-  if cdSolidColor in Options then Result := Result or CC_SOLIDCOLOR;
-  if cdAnyColor in Options then Result := Result or CC_ANYCOLOR;
-end;
+class function TWin32WSColorDialog . ColorDialogOptionsToFlags ( Options : TColorDialogOptions ) : DWORD:
+    {$if fpc_fullversion < 30301}
+    const
+        CC_ANYCOLOR = $00000100
+        {$endif fpc_fullversion < 30301}
+    Result := 0
+    if cdFullOpen in Options then:
+        Result := Result or CC_FULLOPEN
+    if cdPreventFullOpen in Options then:
+        Result := Result or CC_PREVENTFULLOPEN
+    if cdShowHelp in Options then:
+        Result := Result or CC_SHOWHELP
+    if cdSolidColor in Options then:
+        Result := Result or CC_SOLIDCOLOR
+    if cdAnyColor in Options then:
+        Result := Result or CC_ANYCOLOR
 
-class function TWin32WSColorDialog.CreateHandle(const ACommonDialog: TCommonDialog): THandle;
-var
-  CC: PChooseColor;
-  ColorDialog: TColorDialog absolute ACommonDialog;
+class function TWin32WSColorDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle:
+    var
+        CC : PChooseColor
+        ColorDialog : TColorDialog absolute ACommonDialog
 
-  procedure FillCustomColors;
-  var
-    i, AIndex: integer;
-    AColor: TColor;
-  begin
-    for i := 0 to ColorDialog.CustomColors.Count - 1 do
-      if ExtractColorIndexAndColor(ColorDialog.CustomColors, i, AIndex, AColor) then
-      begin
-        if AIndex < 16 then
-          CC^.lpCustColors[AIndex] := AColor;
-      end;
-  end;
+    procedure FillCustomColors:
+        var
+            i , AIndex : integer
+            AColor : TColor
+        for i := 0 to ColorDialog . CustomColors . Count - 1 do:
+            if ExtractColorIndexAndColor ( ColorDialog . CustomColors , i , AIndex , AColor ) then:
+                if AIndex < 16 then:
+                    CC ^ . lpCustColors [ AIndex ] := AColor
 
-begin
-  CC := AllocMem(SizeOf(TChooseColor));
-  with CC^ Do
-  begin
-    LStructSize := sizeof(TChooseColor);
-    HWndOwner := GetOwnerHandle(ACommonDialog);
-    RGBResult := ColorToRGB(ColorDialog.Color);
-    LPCustColors := AllocMem(16 * SizeOf(DWord));
-    FillCustomColors;
-    lCustData := LParam(ACommonDialog);
-    lpfnHook := @CCHookProc;
-    Flags := {CC_FULLOPEN or }CC_RGBINIT or CC_ENABLEHOOK;
-    Flags := Flags or ColorDialogOptionsToFlags(ColorDialog.Options);
-  end;
-  Result := THandle(CC);
-end;
+    CC := AllocMem ( SizeOf ( TChooseColor ) )
+    with CC ^ Do:
+        LStructSize := sizeof ( TChooseColor )
+        HWndOwner := GetOwnerHandle ( ACommonDialog )
+        RGBResult := ColorToRGB ( ColorDialog . Color )
+        LPCustColors := AllocMem ( 16 * SizeOf ( DWord ) )
+        FillCustomColors
+        lCustData := LParam ( ACommonDialog )
+        lpfnHook := @ CCHookProc
+        {CC_FULLOPEN or }
+        Flags := CC_RGBINIT or CC_ENABLEHOOK
+        Flags := Flags or ColorDialogOptionsToFlags ( ColorDialog . Options )
+    Result := THandle ( CC )
 
-class procedure TWin32WSColorDialog.ShowModal(const ACommonDialog: TCommonDialog);
-var
-  CC: PChooseColor;
-  UserResult: WINBOOL;
-  State: TApplicationState;
-  i: Integer;
-begin
-  if ACommonDialog.Handle <> 0 then
-  begin
-    State := SaveApplicationState;
-    try
-      CC := PChooseColor(ACommonDialog.Handle);
+class procedure TWin32WSColorDialog . ShowModal ( const ACommonDialog : TCommonDialog ):
+    var
+        CC : PChooseColor
+        UserResult : WINBOOL
+        State : TApplicationState
+        i : Integer
+    if ACommonDialog . Handle <> 0 then:
+        State := SaveApplicationState
+        try:
+            CC := PChooseColor ( ACommonDialog . Handle )
 
-      UserResult := ChooseColor(CC);
-      SetDialogResult(ACommonDialog, UserResult);
-      if UserResult then
-      begin
-        TColorDialog(ACommonDialog).Color := CC^.RGBResult;
-        for i := 0 to 15 do
-        if i < TColorDialog(ACommonDialog).CustomColors.Count then
-          TColorDialog(ACommonDialog).CustomColors[i] := Format('Color%s=%x', [Chr(Ord('A')+i), CC^.lpCustColors[i]])
-        else
-          TColorDialog(ACommonDialog).CustomColors.Add (Format('Color%s=%x', [Chr(Ord('A')+i), CC^.lpCustColors[i]]));
-      end;
-    finally
-      RestoreApplicationState(State);
-    end;
-  end;
-end;
+            UserResult := ChooseColor ( CC )
+            SetDialogResult ( ACommonDialog , UserResult )
+            if UserResult then:
+                TColorDialog ( ACommonDialog ) . Color := CC ^ . RGBResult
+                for i := 0 to 15 do:
+                    if i < TColorDialog ( ACommonDialog ) . CustomColors . Count then:
+                        TColorDialog ( ACommonDialog ) . CustomColors [ i ] := Format ( 'Color%s=%x' , [ Chr ( Ord ( 'A' ) + i ) , CC ^ . lpCustColors [ i ] ] )
+                    else:
+                        TColorDialog ( ACommonDialog ) . CustomColors . Add ( Format ( 'Color%s=%x' , [ Chr ( Ord ( 'A' ) + i ) , CC ^ . lpCustColors [ i ] ] ) )
+        finally:
+            RestoreApplicationState ( State )
 
-class procedure TWin32WSColorDialog.DestroyHandle(
-  const ACommonDialog: TCommonDialog);
-var
-  CC: PChooseColor;
-begin
-  if ACommonDialog.Handle <> 0 then
-  begin
-    CC := PChooseColor(ACommonDialog.Handle);
-    FreeMem(CC^.lpCustColors);
-    FreeMem(CC);
-  end;
-end;
+class procedure TWin32WSColorDialog . DestroyHandle ( const ACommonDialog : TCommonDialog ):
+    var
+        CC : PChooseColor
+    if ACommonDialog . Handle <> 0 then:
+        CC := PChooseColor ( ACommonDialog . Handle )
+        FreeMem ( CC ^ . lpCustColors )
+        FreeMem ( CC )
 
-class function TWin32WSColorDialog.QueryWSEventCapabilities(
-  const ACommonDialog: TCommonDialog): TCDWSEventCapabilities;
-begin
-  Result := [cdecWSNoCanCloseSupport];
-end;
+class function TWin32WSColorDialog . QueryWSEventCapabilities ( const ACommonDialog : TCommonDialog ) : TCDWSEventCapabilities:
+    Result := [ cdecWSNoCanCloseSupport ]
 
-procedure UpdateStorage(Wnd: HWND; OpenFile: LPOPENFILENAME);
-var
-  FilesSize: SizeInt;
-  FolderSize: SizeInt;
-  DialogRec: POpenFileDialogRec;
-begin
-  DialogRec := POpenFileDialogRec(OpenFile^.lCustData);
-  FolderSize := SendMessageW(GetParent(Wnd), CDM_GETFOLDERPATH, 0, LPARAM(nil));
-  FilesSize := SendMessageW(GetParent(Wnd), CDM_GETSPEC, 0, LPARAM(nil));
-  SetLength(DialogRec^.UnicodeFolderName, FolderSize - 1);
-  SendMessageW(GetParent(Wnd), CDM_GETFOLDERPATH, FolderSize,
-               LPARAM(PWideChar(DialogRec^.UnicodeFolderName)));
+procedure UpdateStorage ( Wnd : HWND ; OpenFile : LPOPENFILENAME ):
+    var
+        FilesSize : SizeInt
+        FolderSize : SizeInt
+        DialogRec : POpenFileDialogRec
+    DialogRec := POpenFileDialogRec ( OpenFile ^ . lCustData )
+    FolderSize := SendMessageW ( GetParent ( Wnd ) , CDM_GETFOLDERPATH , 0 , LPARAM ( nil ) )
+    FilesSize := SendMessageW ( GetParent ( Wnd ) , CDM_GETSPEC , 0 , LPARAM ( nil ) )
+    SetLength ( DialogRec ^ . UnicodeFolderName , FolderSize - 1 )
+    SendMessageW ( GetParent ( Wnd ) , CDM_GETFOLDERPATH , FolderSize , LPARAM ( PWideChar ( DialogRec ^ . UnicodeFolderName ) ) )
 
-  SetLength(DialogRec^.UnicodeFileNames, FilesSize - 1);
-  SendMessageW(GetParent(Wnd), CDM_GETSPEC, FilesSize,
-               LPARAM(PWideChar(DialogRec^.UnicodeFileNames)));
-end;
+    SetLength ( DialogRec ^ . UnicodeFileNames , FilesSize - 1 )
+    SendMessageW ( GetParent ( Wnd ) , CDM_GETSPEC , FilesSize , LPARAM ( PWideChar ( DialogRec ^ . UnicodeFileNames ) ) )
 
 {Common code for OpenDialog and SaveDialog}
 
@@ -519,14 +438,13 @@ end;
  retrieving the files is used.
 }
 
-function OpenFileDialogCallBack(Wnd: HWND; uMsg: UINT; wParam: WPARAM;
-  lParam: LPARAM): UINT_PTR; stdcall;
-var
-  OpenFileNotify: LPOFNOTIFY;
-  OpenFileName: Windows.POPENFILENAME;
-  DlgRec: POpenFileDialogRec;
-  CanClose: Boolean;
-{
+function OpenFileDialogCallBack ( Wnd : HWND ; uMsg : UINT ; wParam : WPARAM ; lParam : LPARAM ) : UINT_PTR; stdcall:
+    var
+        OpenFileNotify : LPOFNOTIFY
+        OpenFileName : Windows . POPENFILENAME
+        DlgRec : POpenFileDialogRec
+        CanClose : Boolean
+        {
   procedure Reposition(ADialogWnd: Handle);
   var
     Left, Top: Integer;
@@ -552,371 +470,339 @@ var
     SetWindowPos(ADialogWnd, HWND_TOP, Left, Top, 0, 0, SWP_NOSIZE);
   end;
 }
-  procedure ExtractDataFromNotify;
-  begin
-    OpenFileName := OpenFileNotify^.lpOFN;
-    DlgRec := POpenFileDialogRec(OpenFileName^.lCustData);
-    UpdateStorage(Wnd, OpenFileName);
-    UpdateFileProperties(OpenFileName);
-  end;
+    procedure ExtractDataFromNotify:
+        OpenFileName := OpenFileNotify ^ . lpOFN
+        DlgRec := POpenFileDialogRec ( OpenFileName ^ . lCustData )
+        UpdateStorage ( Wnd , OpenFileName )
+        UpdateFileProperties ( OpenFileName )
 
-begin
-  Result := 0;
-  if uMsg = WM_INITDIALOG then
-  begin
-    // Windows asks us to initialize dialog. At this moment controls are not
-    // arranged and this is that moment when we should set bounds of our dialog
-    //Reposition(GetParent(Wnd)); this causes active form to move out of position with old dialogs JP
-  end
-  else
-  if uMsg = WM_NOTIFY then
-  begin
-    OpenFileNotify := LPOFNOTIFY(lParam);
-    if OpenFileNotify = nil then
-      Exit;
+    Result := 0
+    if uMsg = WM_INITDIALOG then:
+        // Windows asks us to initialize dialog. At this moment controls are not
+        // arranged and this is that moment when we should set bounds of our dialog
+        //Reposition(GetParent(Wnd)); this causes active form to move out of position with old dialogs JP
+    else if uMsg = WM_NOTIFY then:
+        OpenFileNotify := LPOFNOTIFY ( lParam )
+        if OpenFileNotify = nil then:
+            Exit
 
-    case OpenFileNotify^.hdr.code of
-      CDN_INITDONE:
-      begin
-        ExtractDataFromNotify;
-        {$ifdef DebugCommonDialogEvents}
-        debugln(['OpenFileDialogCallBack calling DoShow']);
-        {$endif}
-        TOpenDialog(DlgRec^.Dialog).DoShow;
-      end;
-      CDN_SELCHANGE:
-      begin
-        ExtractDataFromNotify;
-        TOpenDialog(DlgRec^.Dialog).DoSelectionChange;
-      end;
-      CDN_FOLDERCHANGE:
-      begin
-        ExtractDataFromNotify;
-        TOpenDialog(DlgRec^.Dialog).DoFolderChange;
-      end;
-      CDN_FILEOK:
-      begin
-        ExtractDataFromNotify;
-        CanClose := True;
-        TOpenDialog(DlgRec^.Dialog).UserChoice := mrOK;
-        {$ifdef DebugCommonDialogEvents}
-        debugln(['OpenFileDialogCallBack calling DoCanClose']);
-        {$endif}
-        TOpenDialog(DlgRec^.Dialog).DoCanClose(CanClose);
-        {$ifdef DebugCommonDialogEvents}
-        debugln(['OpenFileDialogCallBack CanClose=',CanClose]);
-        {$endif}
-        if not CanClose then
-        begin
-          //the dialog window will not process the click on OK button
-          //as a result the dialog will not close
-          SetWindowLongPtrW(Wnd, DWL_MSGRESULT, 1);
-          Result := 1;
-        end;
-      end;
-      CDN_TYPECHANGE:
-      begin
-        ExtractDataFromNotify;
-        DlgRec^.Dialog.IntfFileTypeChanged(OpenFileNotify^.lpOFN^.nFilterIndex);
-      end;
-    end;
-  end;
-end;
+        case OpenFileNotify ^ . hdr . code of:
+            CDN_INITDONE:
+                ExtractDataFromNotify
+                {$ifdef DebugCommonDialogEvents}
+                debugln ( [ 'OpenFileDialogCallBack calling DoShow' ] )
+                {$endif}
+                TOpenDialog ( DlgRec ^ . Dialog ) . DoShow
+            CDN_SELCHANGE:
+                ExtractDataFromNotify
+                TOpenDialog ( DlgRec ^ . Dialog ) . DoSelectionChange
+            CDN_FOLDERCHANGE:
+                ExtractDataFromNotify
+                TOpenDialog ( DlgRec ^ . Dialog ) . DoFolderChange
+            CDN_FILEOK:
+                ExtractDataFromNotify
+                CanClose := True
+                TOpenDialog ( DlgRec ^ . Dialog ) . UserChoice := mrOK
+                {$ifdef DebugCommonDialogEvents}
+                debugln ( [ 'OpenFileDialogCallBack calling DoCanClose' ] )
+                {$endif}
+                TOpenDialog ( DlgRec ^ . Dialog ) . DoCanClose ( CanClose )
+                {$ifdef DebugCommonDialogEvents}
+                debugln ( [ 'OpenFileDialogCallBack CanClose=' , CanClose ] )
+                {$endif}
+                if not CanClose then:
+                    //the dialog window will not process the click on OK button
+                    //as a result the dialog will not close
+                    SetWindowLongPtrW ( Wnd , DWL_MSGRESULT , 1 )
+                    Result := 1
+            CDN_TYPECHANGE:
+                ExtractDataFromNotify
+                DlgRec ^ . Dialog . IntfFileTypeChanged ( OpenFileNotify ^ . lpOFN ^ . nFilterIndex )
 
-function GetDefaultExt(AOpenDialog: TOpenDialog): String;
-begin
-  Result := AOpenDialog.DefaultExt;
-  if (Result<>'') and (Result[1]='.') then
-    System.Delete(Result, 1, 1);
-end;
+function GetDefaultExt ( AOpenDialog : TOpenDialog ) : String:
+    Result := AOpenDialog . DefaultExt
+    if ( Result <> '' ) and ( Result [ 1 ] = '.' ) then:
+        System . Delete ( Result , 1 , 1 )
 
-function CreateFileDialogHandle(AOpenDialog: TOpenDialog): THandle;
+function CreateFileDialogHandle ( AOpenDialog : TOpenDialog ) : THandle:
 
-  function GetFlagsFromOptions(Options: TOpenOptions): DWord;
-  begin
-    Result := OFN_ENABLEHOOK;
-    if ofAllowMultiSelect in Options then Result := Result or OFN_ALLOWMULTISELECT;
-    if ofCreatePrompt in Options then Result := Result or OFN_CREATEPROMPT;
-    if not (ofOldStyleDialog in Options) then Result := Result or OFN_EXPLORER;
-    if ofExtensionDifferent in Options then Result := Result or OFN_EXTENSIONDIFFERENT;
-    if ofFileMustExist in Options then Result := Result or OFN_FILEMUSTEXIST;
-    if ofHideReadOnly in Options then Result := Result or OFN_HIDEREADONLY;
-    if ofNoChangeDir in Options then Result := Result or OFN_NOCHANGEDIR;
-    if ofNoDereferenceLinks in Options then Result := Result or OFN_NODEREFERENCELINKS;
-    if ofEnableSizing in Options then Result := Result or OFN_ENABLESIZING;
-    if ofNoLongNames in Options then  Result := Result or OFN_NOLONGNAMES;
-    if ofNoNetworkButton in Options then Result := Result or OFN_NONETWORKBUTTON;
-    if ofNoReadOnlyReturn in  Options then Result := Result or OFN_NOREADONLYRETURN;
-    if ofNoTestFileCreate in Options then Result := Result or OFN_NOTESTFILECREATE;
-    if ofNoValidate in Options then Result := Result or OFN_NOVALIDATE;
-    if ofOverwritePrompt in Options then Result := Result or OFN_OVERWRITEPROMPT;
-    if ofPathMustExist in Options then Result := Result or OFN_PATHMUSTEXIST;
-    if ofReadOnly in Options then Result := Result or OFN_READONLY;
-    if ofShareAware in Options then Result := Result or OFN_SHAREAWARE;
-    if ofShowHelp in Options then Result := Result or OFN_SHOWHELP;
-    if ofDontAddToRecent in Options then Result := Result or OFN_DONTADDTORECENT;
-    if ofForceShowHidden in Options then Result := Result or OFN_FORCESHOWHIDDEN;
-  end;
+    function GetFlagsFromOptions ( Options : TOpenOptions ) : DWord:
+        Result := OFN_ENABLEHOOK
+        if ofAllowMultiSelect in Options then:
+            Result := Result or OFN_ALLOWMULTISELECT
+        if ofCreatePrompt in Options then:
+            Result := Result or OFN_CREATEPROMPT
+        if not ( ofOldStyleDialog in Options ) then:
+            Result := Result or OFN_EXPLORER
+        if ofExtensionDifferent in Options then:
+            Result := Result or OFN_EXTENSIONDIFFERENT
+        if ofFileMustExist in Options then:
+            Result := Result or OFN_FILEMUSTEXIST
+        if ofHideReadOnly in Options then:
+            Result := Result or OFN_HIDEREADONLY
+        if ofNoChangeDir in Options then:
+            Result := Result or OFN_NOCHANGEDIR
+        if ofNoDereferenceLinks in Options then:
+            Result := Result or OFN_NODEREFERENCELINKS
+        if ofEnableSizing in Options then:
+            Result := Result or OFN_ENABLESIZING
+        if ofNoLongNames in Options then:
+            Result := Result or OFN_NOLONGNAMES
+        if ofNoNetworkButton in Options then:
+            Result := Result or OFN_NONETWORKBUTTON
+        if ofNoReadOnlyReturn in Options then:
+            Result := Result or OFN_NOREADONLYRETURN
+        if ofNoTestFileCreate in Options then:
+            Result := Result or OFN_NOTESTFILECREATE
+        if ofNoValidate in Options then:
+            Result := Result or OFN_NOVALIDATE
+        if ofOverwritePrompt in Options then:
+            Result := Result or OFN_OVERWRITEPROMPT
+        if ofPathMustExist in Options then:
+            Result := Result or OFN_PATHMUSTEXIST
+        if ofReadOnly in Options then:
+            Result := Result or OFN_READONLY
+        if ofShareAware in Options then:
+            Result := Result or OFN_SHAREAWARE
+        if ofShowHelp in Options then:
+            Result := Result or OFN_SHOWHELP
+        if ofDontAddToRecent in Options then:
+            Result := Result or OFN_DONTADDTORECENT
+        if ofForceShowHidden in Options then:
+            Result := Result or OFN_FORCESHOWHIDDEN
 
-  procedure ReplacePipe(var AFilter:string);
-  var
-    i: integer;
-  begin
-    for i := 1 to Length(AFilter) do
-      if AFilter[i] = '|' then AFilter[i] := #0;
-    AFilter := AFilter + #0;
-  end;
+    procedure ReplacePipe ( var AFilter : string ):
+        var
+            i : integer
+        for i := 1 to Length ( AFilter ) do:
+            if AFilter [ i ] = '|' then:
+                AFilter [ i ] := #0
+        AFilter := AFilter + #0
 
-const
-  FileNameBufferLen = 1000;
-var
-  DialogRec: POpenFileDialogRec;
-  OpenFile: LPOPENFILENAME;
-  Filter, FileName, InitialDir, DefaultExt: String;
-  FileNameWide: WideString;
-  FileNameWideBuffer: PWideChar;
-  FileNameBufferSize: Integer;
-begin
-  {$ifdef DebugCommonDialogEvents}
-  debugln(['CreateFileDialogHandle A']);
-  {$endif}
-  FileName := AOpenDialog.FileName;
-  InitialDir := AOpenDialog.InitialDir;
-  if (FileName <> '') and (FileName[length(FileName)] = PathDelim) then
-  begin
-    // if the filename contains a directory, set the initial directory
-    // and clear the filename
-    InitialDir := Copy(FileName, 1, Length(FileName) - 1);
-    FileName := '';
-  end;
+    const
+        FileNameBufferLen = 1000
+    var
+        DialogRec : POpenFileDialogRec
+        OpenFile : LPOPENFILENAME
+        Filter , FileName , InitialDir , DefaultExt : String
+        FileNameWide : WideString
+        FileNameWideBuffer : PWideChar
+        FileNameBufferSize : Integer
+    {$ifdef DebugCommonDialogEvents}
+    debugln ( [ 'CreateFileDialogHandle A' ] )
+    {$endif}
+    FileName := AOpenDialog . FileName
+    InitialDir := AOpenDialog . InitialDir
+    if ( FileName <> '' ) and ( FileName [ length ( FileName ) ] = PathDelim ) then:
+        // if the filename contains a directory, set the initial directory
+        // and clear the filename
+        InitialDir := Copy ( FileName , 1 , Length ( FileName ) - 1 )
+        FileName := ''
 
-  DefaultExt := GetDefaultExt(AOpenDialog);
+    DefaultExt := GetDefaultExt ( AOpenDialog )
 
-  FileNameWideBuffer := AllocMem(FileNameBufferLen * 2 + 2);
-  FileNameWide := UTF8ToUTF16(FileName);
+    FileNameWideBuffer := AllocMem ( FileNameBufferLen * 2 + 2 )
+    FileNameWide := UTF8ToUTF16 ( FileName )
 
-  if Length(FileNameWide) > FileNameBufferLen then
-    FileNameBufferSize := FileNameBufferLen
-  else
-    FileNameBufferSize := Length(FileNameWide);
+    if Length ( FileNameWide ) > FileNameBufferLen then:
+        FileNameBufferSize := FileNameBufferLen
+    else:
+        FileNameBufferSize := Length ( FileNameWide )
 
-  Move(PWideChar(FileNameWide)^, FileNameWideBuffer^, FileNameBufferSize * 2);
+    Move ( PWideChar ( FileNameWide ) ^ , FileNameWideBuffer ^ , FileNameBufferSize * 2 )
 
-  if AOpenDialog.Filter <> '' then
-  begin
-    Filter := AOpenDialog.Filter;
-    ReplacePipe(Filter);
-  end
-  else
-    Filter := cOpenDialogAllFiles+' (*.*)'+#0+'*.*'+#0; // Default -> avoid empty combobox
+    if AOpenDialog . Filter <> '' then:
+        Filter := AOpenDialog . Filter
+        ReplacePipe ( Filter )
+    else:
+        Filter := cOpenDialogAllFiles + ' (*.*)' + #0 + '*.*' + #0
+    // Default -> avoid empty combobox
 
-  OpenFile := AllocMem(SizeOf(OpenFileName));
-  with OpenFile^ do
-  begin
-    lStructSize := OpenFileNameSize;
-    hWndOwner := GetOwnerHandle(AOpenDialog);
-    hInstance := System.hInstance;
+    OpenFile := AllocMem ( SizeOf ( OpenFileName ) )
+    with OpenFile ^ do:
+        lStructSize := OpenFileNameSize
+        hWndOwner := GetOwnerHandle ( AOpenDialog )
+        hInstance := System . hInstance
 
-    nFilterIndex := AOpenDialog.FilterIndex;
+        nFilterIndex := AOpenDialog . FilterIndex
 
-    lpStrFile := PChar(FileNameWideBuffer);
-    lpstrFilter := PChar(UTF8StringToPWideChar(Filter));
-    lpstrTitle := PChar(UTF8StringToPWideChar(AOpenDialog.Title));
-    lpstrInitialDir := PChar(UTF8StringToPWideChar(InitialDir));
-    lpstrDefExt := PChar(UTF8StringToPWideChar(DefaultExt));
+        lpStrFile := PChar ( FileNameWideBuffer )
+        lpstrFilter := PChar ( UTF8StringToPWideChar ( Filter ) )
+        lpstrTitle := PChar ( UTF8StringToPWideChar ( AOpenDialog . Title ) )
+        lpstrInitialDir := PChar ( UTF8StringToPWideChar ( InitialDir ) )
+        lpstrDefExt := PChar ( UTF8StringToPWideChar ( DefaultExt ) )
 
-    nMaxFile := FileNameBufferLen + 1; // Size in TCHARs
-    lpfnHook := Windows.LPOFNHOOKPROC(@OpenFileDialogCallBack);
-    Flags := GetFlagsFromOptions(AOpenDialog.Options);
-    if (ofExNoPlacesBar in AOpenDialog.OptionsEx) then
-      FlagsEx := OFN_EX_NOPLACESBAR;
-    New(DialogRec);
-    // new initializes the filename fields, because ansistring and widestring
-    // are automated types.
-    DialogRec^.Dialog := AOpenDialog;
-    lCustData := LParam(DialogRec);
-  end;
-  Result := THandle(OpenFile);
-  {$ifdef DebugCommonDialogEvents}
-  debugln(['CreateFileDialogHandle End']);
-  {$endif}
-end;
+        nMaxFile := FileNameBufferLen + 1
+        // Size in TCHARs
+        lpfnHook := Windows . LPOFNHOOKPROC ( @ OpenFileDialogCallBack )
+        Flags := GetFlagsFromOptions ( AOpenDialog . Options )
+        if ( ofExNoPlacesBar in AOpenDialog . OptionsEx ) then:
+            FlagsEx := OFN_EX_NOPLACESBAR
+        New ( DialogRec )
+        // new initializes the filename fields, because ansistring and widestring
+        // are automated types.
+        DialogRec ^ . Dialog := AOpenDialog
+        lCustData := LParam ( DialogRec )
+    Result := THandle ( OpenFile )
+    {$ifdef DebugCommonDialogEvents}
+    debugln ( [ 'CreateFileDialogHandle End' ] )
+    {$endif}
 
-procedure DestroyFileDialogHandle(AHandle: THandle);
-var
-  OPENFILE: LPOPENFILENAME;
-begin
-  OPENFILE := LPOPENFILENAME(AHandle);
-  if OPENFILE^.lCustData <> 0 then
-    Dispose(POpenFileDialogRec(OPENFILE^.lCustData));
+procedure DestroyFileDialogHandle ( AHandle : THandle ):
+    var
+        OPENFILE : LPOPENFILENAME
+    OPENFILE := LPOPENFILENAME ( AHandle )
+    if OPENFILE ^ . lCustData <> 0 then:
+        Dispose ( POpenFileDialogRec ( OPENFILE ^ . lCustData ) )
 
-  FreeMem(OpenFile^.lpStrFilter);
-  FreeMem(OpenFile^.lpstrInitialDir);
-  FreeMem(OpenFile^.lpStrFile);
-  FreeMem(OpenFile^.lpStrTitle);
-  FreeMem(OpenFile^.lpTemplateName);
-  FreeMem(OpenFile^.lpstrDefExt);
-  FreeMem(OpenFile);
-end;
+    FreeMem ( OpenFile ^ . lpStrFilter )
+    FreeMem ( OpenFile ^ . lpstrInitialDir )
+    FreeMem ( OpenFile ^ . lpStrFile )
+    FreeMem ( OpenFile ^ . lpStrTitle )
+    FreeMem ( OpenFile ^ . lpTemplateName )
+    FreeMem ( OpenFile ^ . lpstrDefExt )
+    FreeMem ( OpenFile )
 
-procedure ProcessFileDialogResult(AOpenDialog: TOpenDialog; UserResult: WordBool);
-var
-  OpenFile: LPOPENFILENAME;
-begin
-  OpenFile := LPOPENFILENAME(AOpenDialog.Handle);
-  if not UserResult and (CommDlgExtendedError = FNERR_BUFFERTOOSMALL) then
-    UserResult := True;
-  SetDialogResult(AOpenDialog, UserResult);
-  if UserResult then
-  begin
-    UpdateFileProperties(OpenFile);
-    AOpenDialog.IntfSetOption(ofExtensionDifferent, OpenFile^.Flags and OFN_EXTENSIONDIFFERENT <> 0);
-    AOpenDialog.IntfSetOption(ofReadOnly, OpenFile^.Flags and OFN_READONLY <> 0);
-  end
-  else
-  begin
-    AOpenDialog.Files.Clear;
-    AOpenDialog.FileName := '';
-  end;
-end;
+procedure ProcessFileDialogResult ( AOpenDialog : TOpenDialog ; UserResult : WordBool ):
+    var
+        OpenFile : LPOPENFILENAME
+    OpenFile := LPOPENFILENAME ( AOpenDialog . Handle )
+    if not UserResult and ( CommDlgExtendedError = FNERR_BUFFERTOOSMALL ) then:
+        UserResult := True
+    SetDialogResult ( AOpenDialog , UserResult )
+    if UserResult then:
+        UpdateFileProperties ( OpenFile )
+        AOpenDialog . IntfSetOption ( ofExtensionDifferent , OpenFile ^ . Flags and OFN_EXTENSIONDIFFERENT <> 0 )
+        AOpenDialog . IntfSetOption ( ofReadOnly , OpenFile ^ . Flags and OFN_READONLY <> 0 )
+    else:
+        AOpenDialog . Files . Clear
+        AOpenDialog . FileName := ''
 
 { TWin32WSOpenDialog }
 
 var
-  XPStyleFallBackList: TFPObjectList = nil;
+    XPStyleFallBackList : TFPObjectList = nil
 
-procedure MaybeInitXPStyleFallBackList;
-begin
-  if not Assigned(XPStyleFallBackList) then
-    XPStyleFallBackList := TFPObjectList.Create(False); //don't free objects
-end;
+procedure MaybeInitXPStyleFallBackList:
+    if not Assigned ( XPStyleFallBackList ) then:
+        XPStyleFallBackList := TFPObjectList . Create ( False )
+    //don't free objects
 
-procedure FreeXPStyleFallBackList;
-begin
-  if Assigned(XPStyleFallBackList) then
-    FreeAndNil(XPStyleFallBackList);
-end;
+procedure FreeXPStyleFallBackList:
+    if Assigned ( XPStyleFallBackList ) then:
+        FreeAndNil ( XPStyleFallBackList )
 
-function IsXPStyleFallBack(const AOpenDialog: TOpenDialog): Boolean;
-var
-  Idx: Integer;
-begin
-  if not Assigned(XPStyleFallBackList) or not (ofUseXPStyleAsFallBack in AOpenDialog.OptionsEx) then
-    Exit(False);
-  Idx := XPStyleFallBackList.IndexOf(AOpenDialog);
-  Result := (Idx <> -1);
-end;
+function IsXPStyleFallBack ( const AOpenDialog : TOpenDialog ) : Boolean:
+    var
+        Idx : Integer
+    if not Assigned ( XPStyleFallBackList ) or not ( ofUseXPStyleAsFallBack in AOpenDialog . OptionsEx ) then:
+        Exit ( False )
+    Idx := XPStyleFallBackList . IndexOf ( AOpenDialog )
+    Result := ( Idx <> - 1 )
 
-function IsXPStyleFallBack(const AOpenDialog: TOpenDialog; out Idx: Integer): Boolean;
-begin
-  if not Assigned(XPStyleFallBackList) or not (ofUseXPStyleAsFallBack in AOpenDialog.OptionsEx) then
-    Exit(False);
-  Idx := XPStyleFallBackList.IndexOf(AOpenDialog);
-  Result := (Idx <> -1);
-end;
+function IsXPStyleFallBack ( const AOpenDialog : TOpenDialog ; out Idx : Integer ) : Boolean:
+    if not Assigned ( XPStyleFallBackList ) or not ( ofUseXPStyleAsFallBack in AOpenDialog . OptionsEx ) then:
+        Exit ( False )
+    Idx := XPStyleFallBackList . IndexOf ( AOpenDialog )
+    Result := ( Idx <> - 1 )
 
-function CanUseVistaDialogs(const AOpenDialog: TOpenDialog): Boolean;
-begin
-  {$IFnDEF DisableVistaDialogs}
-  Result := (WindowsVersion >= wvVista) and not (ofOldStyleDialog in AOpenDialog.Options);
-  {$ELSE}
-  Result := False;
-  {$ENDIF}
-end;
+function CanUseVistaDialogs ( const AOpenDialog : TOpenDialog ) : Boolean:
+    {$IFnDEF DisableVistaDialogs}
+    Result := ( WindowsVersion >= wvVista ) and not ( ofOldStyleDialog in AOpenDialog . Options )
+    {$ELSE}
+    Result := False
+    {$ENDIF}
 
-class procedure TWin32WSOpenDialog.SetupVistaFileDialog(ADialog: IFileDialog; const AOpenDialog: TOpenDialog);
-var
-  I: Integer;
-  FileName, InitialDir: String;
-  DefaultFolderItem: IShellItem;
-  ParsedFilter: TParseStringList;
-  FileTypesArray: PCOMDLG_FILTERSPEC;
-begin
-  FileName := AOpenDialog.FileName;
-  InitialDir := AOpenDialog.InitialDir;
-  if (FileName <> '') and (FileName[length(FileName)] = PathDelim) then
-  begin
-    // if the filename contains a directory, set the initial directory
-    // and clear the filename
-    InitialDir := Copy(FileName, 1, Length(FileName) - 1);
-    FileName := '';
-  end;
-  ADialog.SetTitle(PWideChar(UTF8ToUTF16(AOpenDialog.Title)));
-  ADialog.SetFileName(PWideChar(UTF8ToUTF16(FileName)));
-  ADialog.SetDefaultExtension(PWideChar(UTF8ToUTF16(GetDefaultExt(AOpenDialog))));
+class procedure TWin32WSOpenDialog . SetupVistaFileDialog ( ADialog : IFileDialog ; const AOpenDialog : TOpenDialog ):
+    var
+        I : Integer
+        FileName , InitialDir : String
+        DefaultFolderItem : IShellItem
+        ParsedFilter : TParseStringList
+        FileTypesArray : PCOMDLG_FILTERSPEC
+    FileName := AOpenDialog . FileName
+    InitialDir := AOpenDialog . InitialDir
+    if ( FileName <> '' ) and ( FileName [ length ( FileName ) ] = PathDelim ) then:
+        // if the filename contains a directory, set the initial directory
+        // and clear the filename
+        InitialDir := Copy ( FileName , 1 , Length ( FileName ) - 1 )
+        FileName := ''
+    ADialog . SetTitle ( PWideChar ( UTF8ToUTF16 ( AOpenDialog . Title ) ) )
+    ADialog . SetFileName ( PWideChar ( UTF8ToUTF16 ( FileName ) ) )
+    ADialog . SetDefaultExtension ( PWideChar ( UTF8ToUTF16 ( GetDefaultExt ( AOpenDialog ) ) ) )
 
-  if InitialDir <> '' then
-  begin
-    if Succeeded(SHCreateItemFromParsingName(PWideChar(UTF8ToUTF16(InitialDir)), nil, IShellItem, DefaultFolderItem)) then
-      ADialog.SetFolder(DefaultFolderItem);
-  end;
+    if InitialDir <> '' then:
+        if Succeeded ( SHCreateItemFromParsingName ( PWideChar ( UTF8ToUTF16 ( InitialDir ) ) , nil , IShellItem , DefaultFolderItem ) ) then:
+            ADialog . SetFolder ( DefaultFolderItem )
 
-  ParsedFilter := TParseStringList.Create(AOpenDialog.Filter, '|');
-  if ParsedFilter.Count = 0 then
-  begin
-    ParsedFilter.Add(cOpenDialogAllFiles+' (*.*)');
-    ParsedFilter.Add('*.*');
-  end;
-  try
-    FileTypesArray := AllocMem((ParsedFilter.Count div 2) * SizeOf(TCOMDLG_FILTERSPEC));
-    for I := 0 to ParsedFilter.Count div 2 - 1 do
-    begin
-      FileTypesArray[I].pszName := UTF8StringToPWideChar(ParsedFilter[I * 2]);
-      FileTypesArray[I].pszSpec := UTF8StringToPWideChar(ParsedFilter[I * 2 + 1]);
-    end;
-    ADialog.SetFileTypes(ParsedFilter.Count div 2, FileTypesArray);
-    ADialog.SetFileTypeIndex(AOpenDialog.FilterIndex);
-    for I := 0 to ParsedFilter.Count div 2 - 1 do
-    begin
-      FreeMem(FileTypesArray[I].pszName);
-      FreeMem(FileTypesArray[I].pszSpec);
-    end;
-    FreeMem(FileTypesArray);
-  finally
-    ParsedFilter.Free;
-  end;
+    ParsedFilter := TParseStringList . Create ( AOpenDialog . Filter , '|' )
+    if ParsedFilter . Count = 0 then:
+        ParsedFilter . Add ( cOpenDialogAllFiles + ' (*.*)' )
+        ParsedFilter . Add ( '*.*' )
+    try:
+        FileTypesArray := AllocMem ( ( ParsedFilter . Count div 2 ) * SizeOf ( TCOMDLG_FILTERSPEC ) )
+        for I := 0 to ParsedFilter . Count div 2 - 1 do:
+            FileTypesArray [ I ] . pszName := UTF8StringToPWideChar ( ParsedFilter [ I * 2 ] )
+            FileTypesArray [ I ] . pszSpec := UTF8StringToPWideChar ( ParsedFilter [ I * 2 + 1 ] )
+        ADialog . SetFileTypes ( ParsedFilter . Count div 2 , FileTypesArray )
+        ADialog . SetFileTypeIndex ( AOpenDialog . FilterIndex )
+        for I := 0 to ParsedFilter . Count div 2 - 1 do:
+            FreeMem ( FileTypesArray [ I ] . pszName )
+            FreeMem ( FileTypesArray [ I ] . pszSpec )
+        FreeMem ( FileTypesArray )
+    finally:
+        ParsedFilter . Free
 
-  ADialog.SetOptions(GetVistaOptions(AOpenDialog.Options, AOpenDialog.OptionsEx, AOpenDialog is TSelectDirectoryDialog));
-end;
+    ADialog . SetOptions ( GetVistaOptions ( AOpenDialog . Options , AOpenDialog . OptionsEx , AOpenDialog is TSelectDirectoryDialog ) )
 
-class function TWin32WSOpenDialog.GetFileName(ShellItem: IShellItem): String;
-var
-  FilePath: LPWStr;
-begin
-  if Succeeded(ShellItem.GetDisplayName(SIGDN(SIGDN_FILESYSPATH), LPWStr(@FilePath))) then
-  begin
-    Result := UTF16ToUTF8(FilePath);
-    CoTaskMemFree(FilePath);
-  end
-  else
-    Result := '';
-end;
+class function TWin32WSOpenDialog . GetFileName ( ShellItem : IShellItem ) : String:
+    var
+        FilePath : LPWStr
+    if Succeeded ( ShellItem . GetDisplayName ( SIGDN ( SIGDN_FILESYSPATH ) , LPWStr ( @ FilePath ) ) ) then:
+        Result := UTF16ToUTF8 ( FilePath )
+        CoTaskMemFree ( FilePath )
+    else:
+        Result := ''
 
-class function TWin32WSOpenDialog.GetVistaOptions(Options: TOpenOptions;
-  OptionsEx: TOpenOptionsEx; SelectFolder: Boolean): FileOpenDialogOptions;
-{$if fpc_fullversion < 30203}
-const
-  FOS_OKBUTTONNEEDSINTERACTION = $200000; //not yet in ShlObj
-{$endif fpc_fullversion < 30203}
-begin
-  Result := 0;
-  if ofAllowMultiSelect in Options then Result := Result or FOS_ALLOWMULTISELECT;
-  if ofCreatePrompt in Options then Result := Result or FOS_CREATEPROMPT;
-  //if ofExtensionDifferent in Options then Result := Result or FOS_STRICTFILETYPES; //that's just wrong
-  if ofFileMustExist in Options then Result := Result or FOS_FILEMUSTEXIST;
-  if ofNoChangeDir in Options then Result := Result or FOS_NOCHANGEDIR;
-  if ofNoDereferenceLinks in Options then Result := Result or FOS_NODEREFERENCELINKS;
-  if ofNoReadOnlyReturn in  Options then Result := Result or FOS_NOREADONLYRETURN;
-  if ofNoTestFileCreate in Options then Result := Result or FOS_NOTESTFILECREATE;
-  if ofNoValidate in Options then Result := Result or FOS_NOVALIDATE;
-  if ofOverwritePrompt in Options then Result := Result or FOS_OVERWRITEPROMPT;
-  if ofPathMustExist in Options then Result := Result or FOS_PATHMUSTEXIST;
-  if ofShareAware in Options then Result := Result or FOS_SHAREAWARE;
-  if ofDontAddToRecent in Options then Result := Result or FOS_DONTADDTORECENT;
-  if SelectFolder or (ofPickFolders in OptionsEx)  then Result := Result or FOS_PICKFOLDERS;
-  if ofForceShowHidden in Options then Result := Result or FOS_FORCESHOWHIDDEN;
-  if ofAutoPreview in Options then Result := Result or FOS_FORCEPREVIEWPANEON;
-  { unavailable options:
+class function TWin32WSOpenDialog . GetVistaOptions ( Options : TOpenOptions ; OptionsEx : TOpenOptionsEx ; SelectFolder : Boolean ) : FileOpenDialogOptions:
+    {$if fpc_fullversion < 30203}
+    const
+        FOS_OKBUTTONNEEDSINTERACTION = $200000
+        //not yet in ShlObj
+        {$endif fpc_fullversion < 30203}
+    Result := 0
+    if ofAllowMultiSelect in Options then:
+        Result := Result or FOS_ALLOWMULTISELECT
+    if ofCreatePrompt in Options then:
+        Result := Result or FOS_CREATEPROMPT
+    //if ofExtensionDifferent in Options then Result := Result or FOS_STRICTFILETYPES; //that's just wrong
+    if ofFileMustExist in Options then:
+        Result := Result or FOS_FILEMUSTEXIST
+    if ofNoChangeDir in Options then:
+        Result := Result or FOS_NOCHANGEDIR
+    if ofNoDereferenceLinks in Options then:
+        Result := Result or FOS_NODEREFERENCELINKS
+    if ofNoReadOnlyReturn in Options then:
+        Result := Result or FOS_NOREADONLYRETURN
+    if ofNoTestFileCreate in Options then:
+        Result := Result or FOS_NOTESTFILECREATE
+    if ofNoValidate in Options then:
+        Result := Result or FOS_NOVALIDATE
+    if ofOverwritePrompt in Options then:
+        Result := Result or FOS_OVERWRITEPROMPT
+    if ofPathMustExist in Options then:
+        Result := Result or FOS_PATHMUSTEXIST
+    if ofShareAware in Options then:
+        Result := Result or FOS_SHAREAWARE
+    if ofDontAddToRecent in Options then:
+        Result := Result or FOS_DONTADDTORECENT
+    if SelectFolder or ( ofPickFolders in OptionsEx ) then:
+        Result := Result or FOS_PICKFOLDERS
+    if ofForceShowHidden in Options then:
+        Result := Result or FOS_FORCESHOWHIDDEN
+    if ofAutoPreview in Options then:
+        Result := Result or FOS_FORCEPREVIEWPANEON
+    { unavailable options:
     ofHideReadOnly
     ofEnableSizing
     ofNoLongNames
@@ -924,482 +810,383 @@ begin
     ofReadOnly
     ofShowHelp
   }
-  { non-used flags:
+    { non-used flags:
     FOS_HIDEMRUPLACES, FOS_DEFAULTNOMINIMODE: both of them are unsupported as of Win7
     FOS_SUPPORTSTREAMABLEITEMS
   }
-  if ofHidePinnedPlaces in OptionsEx then Result := Result or FOS_HIDEPINNEDPLACES;
-  if ofStrictFileTypes in OptionsEx then Result := Result or FOS_STRICTFILETYPES;
-  if ofOkButtonNeedsInteraction in OptionsEx then Result := Result or FOS_OKBUTTONNEEDSINTERACTION;
-  if ofForceFileSystem in OptionsEx then Result := Result or FOS_FORCEFILESYSTEM;
-  if ofAllNonStorageItems in OptionsEx then Result := Result or FOS_ALLNONSTORAGEITEMS;
-end;
+    if ofHidePinnedPlaces in OptionsEx then:
+        Result := Result or FOS_HIDEPINNEDPLACES
+    if ofStrictFileTypes in OptionsEx then:
+        Result := Result or FOS_STRICTFILETYPES
+    if ofOkButtonNeedsInteraction in OptionsEx then:
+        Result := Result or FOS_OKBUTTONNEEDSINTERACTION
+    if ofForceFileSystem in OptionsEx then:
+        Result := Result or FOS_FORCEFILESYSTEM
+    if ofAllNonStorageItems in OptionsEx then:
+        Result := Result or FOS_ALLNONSTORAGEITEMS
 
-class function TWin32WSOpenDialog.ProcessVistaDialogResult(ADialog: IFileDialog; const AOpenDialog: TOpenDialog): HResult;
-var
-  ShellItems: IShellItemArray = nil;
-  ShellItem: IShellItem = nil;
-  I: DWORD;
-  Count: DWORD = 0;
-begin
-  // TODO: ofExtensionDifferent, ofReadOnly
-  if not Supports(ADialog, IFileOpenDialog) then
-    Result := E_FAIL
-  else
-    Result := (ADialog as IFileOpenDialog).GetResults(ShellItems);
-  if Succeeded(Result) and Succeeded(ShellItems.GetCount(Count)) then
-  begin
-    AOpenDialog.Files.Clear;
-    I := 0;
-    while I < Count do
-    begin
-      if Succeeded(ShellItems.GetItemAt(I, ShellItem)) then
-        AOpenDialog.Files.Add(GetFileName(ShellItem));
-      inc(I);
-    end;
-    if AOpenDialog.Files.Count > 0 then
-      AOpenDialog.FileName := AOpenDialog.Files[0]
-    else
-      AOpenDialog.FileName := '';
-  end
-  else
-  begin
-    Result := ADialog.GetResult(@ShellItem);
-    if Succeeded(Result) then
-    begin
-      AOpenDialog.Files.Clear;
-      AOpenDialog.FileName := GetFileName(ShellItem);
-      AOpenDialog.Files.Add(AOpenDialog.FileName);
-    end
-    else
-    begin
-      AOpenDialog.Files.Clear;
-      AOpenDialog.FileName := '';
-    end;
-  end;
-end;
+class function TWin32WSOpenDialog . ProcessVistaDialogResult ( ADialog : IFileDialog ; const AOpenDialog : TOpenDialog ) : HResult:
+    var
+        ShellItems : IShellItemArray = nil
+        ShellItem : IShellItem = nil
+        I : DWORD
+        Count : DWORD = 0
+    // TODO: ofExtensionDifferent, ofReadOnly
+    if not Supports ( ADialog , IFileOpenDialog ) then:
+        Result := E_FAIL
+    else:
+        Result := ( ADialog as IFileOpenDialog ) . GetResults ( ShellItems )
+    if Succeeded ( Result ) and Succeeded ( ShellItems . GetCount ( Count ) ) then:
+        AOpenDialog . Files . Clear
+        I := 0
+        while I < Count do:
+            if Succeeded ( ShellItems . GetItemAt ( I , ShellItem ) ) then:
+                AOpenDialog . Files . Add ( GetFileName ( ShellItem ) )
+            inc ( I )
+        if AOpenDialog . Files . Count > 0 then:
+            AOpenDialog . FileName := AOpenDialog . Files [ 0 ]
+        else:
+            AOpenDialog . FileName := ''
+    else:
+        Result := ADialog . GetResult ( @ ShellItem )
+        if Succeeded ( Result ) then:
+            AOpenDialog . Files . Clear
+            AOpenDialog . FileName := GetFileName ( ShellItem )
+            AOpenDialog . Files . Add ( AOpenDialog . FileName )
+        else:
+            AOpenDialog . Files . Clear
+            AOpenDialog . FileName := ''
 
-class procedure TWin32WSOpenDialog.VistaDialogShowModal(ADialog: IFileDialog; const AOpenDialog: TOpenDialog);
-var
-  FileDialogEvents: IFileDialogEvents;
-  Cookie: DWord;
-  //CanClose: Boolean;
-begin
-  {$ifdef DebugCommonDialogEvents}
-  debugln('TWin32WSOpenDialog.VistaDialogShowModal A');
-  {$endif}
-  FileDialogEvents := TFileDialogEvents.Create(AOpenDialog);
-  ADialog.Advise(FileDialogEvents, @Cookie);
-  try
+class procedure TWin32WSOpenDialog . VistaDialogShowModal ( ADialog : IFileDialog ; const AOpenDialog : TOpenDialog ):
+    var
+        FileDialogEvents : IFileDialogEvents
+        Cookie : DWord
+        //CanClose: Boolean;
     {$ifdef DebugCommonDialogEvents}
-    debugln('TWin32WSOpenDialog.VistaDialogShowModal calling DoShow');
+    debugln ( 'TWin32WSOpenDialog.VistaDialogShowModal A' )
     {$endif}
-    AOpenDialog.DoShow;
-    ADialog.Show(GetParentWnd);
+    FileDialogEvents := TFileDialogEvents . Create ( AOpenDialog )
+    ADialog . Advise ( FileDialogEvents , @ Cookie )
+    try:
+        {$ifdef DebugCommonDialogEvents}
+        debugln ( 'TWin32WSOpenDialog.VistaDialogShowModal calling DoShow' )
+        {$endif}
+        AOpenDialog . DoShow
+        ADialog . Show ( GetParentWnd )
+        {$ifdef DebugCommonDialogEvents}
+        debugln ( [ 'TWin32WSOpenDialog.VistaDialogShowModal: AOpenDialog.UserChoice = ' , ModalResultStr [ AOpenDialog . UserChoice ] ] )
+        {$endif}
+        //DoOnClose is called from TFileDialogEvents.OnFileOk if user pressed OK
+        //Do NOT call DoCanClose if user cancels the dialog
+        //see http://docwiki.embarcadero.com/Libraries/Berlin/en/Vcl.Dialogs.TOpenDialog_Events
+        //so no need to call it here anymore
+        if ( AOpenDialog . UserChoice <> mrOk ) then:
+            AOpenDialog . UserChoice := mrCancel
+    finally:
+        ADialog . unadvise ( Cookie )
+        FileDialogEvents := nil
     {$ifdef DebugCommonDialogEvents}
-    debugln(['TWin32WSOpenDialog.VistaDialogShowModal: AOpenDialog.UserChoice = ',ModalResultStr[AOpenDialog.UserChoice]]);
+    debugln ( 'TWin32WSOpenDialog.VistaDialogShowModal End' )
     {$endif}
-    //DoOnClose is called from TFileDialogEvents.OnFileOk if user pressed OK
-    //Do NOT call DoCanClose if user cancels the dialog
-    //see http://docwiki.embarcadero.com/Libraries/Berlin/en/Vcl.Dialogs.TOpenDialog_Events
-    //so no need to call it here anymore
-    if (AOpenDialog.UserChoice <> mrOk) then
-    begin
-      AOpenDialog.UserChoice := mrCancel;
-    end;
-  finally
-    ADialog.unadvise(Cookie);
-    FileDialogEvents := nil;
-  end;
-  {$ifdef DebugCommonDialogEvents}
-  debugln('TWin32WSOpenDialog.VistaDialogShowModal End');
-  {$endif}
-end;
 
-class function TWin32WSOpenDialog.GetParentWnd: HWND;
-begin
-  if Assigned(Screen.ActiveCustomForm) then
-    Result := Screen.ActiveCustomForm.Handle
-  else
-  if Assigned(Application.MainForm) then
-    Result := Application.MainFormHandle
-  else
-    Result := WidgetSet.AppHandle;
-end;
+class function TWin32WSOpenDialog . GetParentWnd : HWND:
+    if Assigned ( Screen . ActiveCustomForm ) then:
+        Result := Screen . ActiveCustomForm . Handle
+    else if Assigned ( Application . MainForm ) then:
+        Result := Application . MainFormHandle
+    else:
+        Result := WidgetSet . AppHandle
 
-class function TWin32WSOpenDialog.CreateHandle(const ACommonDialog: TCommonDialog): THandle;
-var
-  Dialog: IFileDialog;
-  HRes: HRESULT;
-  DlgType: TIID;
-  CLS_ID: TGUID;
-  AOpenDialog: TOpenDialog absolute ACommonDialog;
-begin
-  if CanUseVistaDialogs(AOpenDialog) then
-  begin
-    if (ACommonDialog.FCompStyle = csSaveFileDialog) then
-    begin
-      CLS_ID := CLSID_FileSaveDialog;
-      DlgType := IFileSaveDialog;
-    end
-    else
-    begin
-      CLS_ID := CLSID_FileOpenDialog;
-      DlgType := IFileOpenDialog;
-    end;
-    HRes := CoCreateInstance(CLS_ID, nil, CLSCTX_INPROC_SERVER, DlgType, Dialog);
-    if Succeeded(HRes) and Assigned(Dialog) then
-    begin
-      Dialog._AddRef;
-      SetupVistaFileDialog(Dialog, AOpenDialog);
-      Result := THandle(Dialog);
-    end
-    else
-    begin
-      if (ofUseXPStyleAsFallback in AOpenDialog.OptionsEx) then
-      begin
-        MaybeInitXPStyleFallBackList;
-        XPStyleFallbackList.Add(ACommonDialog);
-        //debugln(['TWin32WSOpenDialog.CreateHandle: Added ',DbgSName(AOpenDialog),' to XPStyleFallbackList']);
-        Result := CreateFileDialogHandle(AOpenDialog);
-      end
-      else
-        Result := INVALID_HANDLE_VALUE;
-    end;
-  end//CanUseVistaDialogs
-  else
-    Result := CreateFileDialogHandle(AOpenDialog);
-end;
+class function TWin32WSOpenDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle:
+    var
+        Dialog : IFileDialog
+        HRes : HRESULT
+        DlgType : TIID
+        CLS_ID : TGUID
+        AOpenDialog : TOpenDialog absolute ACommonDialog
+    if CanUseVistaDialogs ( AOpenDialog ) then:
+        if ( ACommonDialog . FCompStyle = csSaveFileDialog ) then:
+            CLS_ID := CLSID_FileSaveDialog
+            DlgType := IFileSaveDialog
+        else:
+            CLS_ID := CLSID_FileOpenDialog
+            DlgType := IFileOpenDialog
+        HRes := CoCreateInstance ( CLS_ID , nil , CLSCTX_INPROC_SERVER , DlgType , Dialog )
+        if Succeeded ( HRes ) and Assigned ( Dialog ) then:
+            Dialog . _AddRef
+            SetupVistaFileDialog ( Dialog , AOpenDialog )
+            Result := THandle ( Dialog )
+        else:
+            if ( ofUseXPStyleAsFallback in AOpenDialog . OptionsEx ) then:
+                MaybeInitXPStyleFallBackList
+                XPStyleFallbackList . Add ( ACommonDialog )
+                //debugln(['TWin32WSOpenDialog.CreateHandle: Added ',DbgSName(AOpenDialog),' to XPStyleFallbackList']);
+                Result := CreateFileDialogHandle ( AOpenDialog )
+            else:
+                Result := INVALID_HANDLE_VALUE
+    else:
+        //CanUseVistaDialogs
+        Result := CreateFileDialogHandle ( AOpenDialog )
 
-class procedure TWin32WSOpenDialog.DestroyHandle(const ACommonDialog: TCommonDialog);
-var
-  Dialog: IFileDialog;
-  Idx: Integer;
-begin
-  Idx := -1;
-  if (ACommonDialog.Handle <> 0) and (ACommonDialog.Handle <> INVALID_HANDLE_VALUE) then
-  begin
-    if CanUseVistaDialogs(TOpenDialog(ACommonDialog)) and not IsXPStyleFallBack(TOpenDialog(ACommonDialog), Idx) then
-    begin
-      Dialog := IFileDialog(ACommonDialog.Handle);
-      Dialog._Release;
-      Dialog := nil;
-    end
-    else
-    begin
-      if (Idx <> -1) then
-      begin
-        //debugln(['TWin32WSOpenDialog.CreateHandle: Removing ',DbgSName(ACommonDialog),' from XPStyleFallbackList']);
-        XPStyleFallBackList.Delete(Idx);
-      end;
-      DestroyFileDialogHandle(ACommonDialog.Handle)
-    end;
-  end;
-end;
+class procedure TWin32WSOpenDialog . DestroyHandle ( const ACommonDialog : TCommonDialog ):
+    var
+        Dialog : IFileDialog
+        Idx : Integer
+    Idx := - 1
+    if ( ACommonDialog . Handle <> 0 ) and ( ACommonDialog . Handle <> INVALID_HANDLE_VALUE ) then:
+        if CanUseVistaDialogs ( TOpenDialog ( ACommonDialog ) ) and not IsXPStyleFallBack ( TOpenDialog ( ACommonDialog ) , Idx ) then:
+            Dialog := IFileDialog ( ACommonDialog . Handle )
+            Dialog . _Release
+            Dialog := nil
+        else:
+            if ( Idx <> - 1 ) then:
+                //debugln(['TWin32WSOpenDialog.CreateHandle: Removing ',DbgSName(ACommonDialog),' from XPStyleFallbackList']);
+                XPStyleFallBackList . Delete ( Idx )
+            DestroyFileDialogHandle ( ACommonDialog . Handle )
 
-class procedure TWin32WSOpenDialog.ShowModal(const ACommonDialog: TCommonDialog);
-var
-  State: TApplicationState;
-  lOldWorkingDir, lInitialDir: string;
-  Dialog: IFileOpenDialog;
-begin
-  if ACommonDialog.HandleAllocated and (ACommonDialog.Handle <> INVALID_HANDLE_VALUE) then
-  begin
-    State := SaveApplicationState;
-    lOldWorkingDir := GetCurrentDirUTF8;
-    try
-      lInitialDir := TOpenDialog(ACommonDialog).InitialDir;
-      if lInitialDir <> '' then
-        SetCurrentDirUTF8(lInitialDir);
-      if CanUseVistaDialogs(TOpenDialog(ACommonDialog)) and not IsXPStyleFallBack(TOpenDialog(ACommonDialog)) then
-      begin
-        Dialog := IFileOpenDialog(ACommonDialog.Handle);
-        VistaDialogShowModal(Dialog, TOpenDialog(ACommonDialog));
-      end
-      else
-      begin
-        {$ifdef DebugCommonDialogEvents}
-        debugln(['TWin32WSOpenDialog.ShowModal before ProcessFileDialogResults']);
-        {$endif}
-        ProcessFileDialogResult(TOpenDialog(ACommonDialog),
-          GetOpenFileNameW(LPOPENFILENAME(ACommonDialog.Handle)));
-        {$ifdef DebugCommonDialogEvents}
-        debugln(['TWin32WSOpenDialog.ShowModal after ProcessFileDialogResults, UserChoice=',ModalResultStr[TOpenDialog(ACommonDialog).UserChoice]]);
-        {$endif}
-      end;
-    finally
-      SetCurrentDirUTF8(lOldWorkingDir);
-      RestoreApplicationState(State);
-    end;
-  end;
-end;
+class procedure TWin32WSOpenDialog . ShowModal ( const ACommonDialog : TCommonDialog ):
+    var
+        State : TApplicationState
+        lOldWorkingDir , lInitialDir : string
+        Dialog : IFileOpenDialog
+    if ACommonDialog . HandleAllocated and ( ACommonDialog . Handle <> INVALID_HANDLE_VALUE ) then:
+        State := SaveApplicationState
+        lOldWorkingDir := GetCurrentDirUTF8
+        try:
+            lInitialDir := TOpenDialog ( ACommonDialog ) . InitialDir
+            if lInitialDir <> '' then:
+                SetCurrentDirUTF8 ( lInitialDir )
+            if CanUseVistaDialogs ( TOpenDialog ( ACommonDialog ) ) and not IsXPStyleFallBack ( TOpenDialog ( ACommonDialog ) ) then:
+                Dialog := IFileOpenDialog ( ACommonDialog . Handle )
+                VistaDialogShowModal ( Dialog , TOpenDialog ( ACommonDialog ) )
+            else:
+                {$ifdef DebugCommonDialogEvents}
+                debugln ( [ 'TWin32WSOpenDialog.ShowModal before ProcessFileDialogResults' ] )
+                {$endif}
+                ProcessFileDialogResult ( TOpenDialog ( ACommonDialog ) , GetOpenFileNameW ( LPOPENFILENAME ( ACommonDialog . Handle ) ) )
+                {$ifdef DebugCommonDialogEvents}
+                debugln ( [ 'TWin32WSOpenDialog.ShowModal after ProcessFileDialogResults, UserChoice=' , ModalResultStr [ TOpenDialog ( ACommonDialog ) . UserChoice ] ] )
+                {$endif}
+        finally:
+            SetCurrentDirUTF8 ( lOldWorkingDir )
+            RestoreApplicationState ( State )
 
-class function TWin32WSOpenDialog.QueryWSEventCapabilities(
-  const ACommonDialog: TCommonDialog): TCDWSEventCapabilities;
-begin
-  Result := [cdecWSPerformsDoShow,cdecWSPerformsDoCanClose];
-end;
+class function TWin32WSOpenDialog . QueryWSEventCapabilities ( const ACommonDialog : TCommonDialog ) : TCDWSEventCapabilities:
+    Result := [ cdecWSPerformsDoShow , cdecWSPerformsDoCanClose ]
 
 { TWin32WSSaveDialog }
 
-class function TWin32WSSaveDialog.CreateHandle(const ACommonDialog: TCommonDialog): THandle;
-begin
-  Result := TWin32WSOpenDialog.CreateHandle(ACommonDialog);
-end;
+class function TWin32WSSaveDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle:
+    Result := TWin32WSOpenDialog . CreateHandle ( ACommonDialog )
 
-class procedure TWin32WSSaveDialog.DestroyHandle(const ACommonDialog: TCommonDialog);
-//var
-//  Dialog: IFileDialog;
-begin
-  TWin32WSOpenDialog.DestroyHandle(ACommonDialog);
-  //if (ACommonDialog.Handle <> 0) and (ACommonDialog.Handle <> INVALID_HANDLE_VALUE) then
-  //  if CanUseVistaDialogs(TOpenDialog(ACommonDialog)) then
-  //  begin
-  //    Dialog := IFileDialog(ACommonDialog.Handle);
-  //    Dialog._Release;
-  //    Dialog := nil;
-  //  end
-  //  else
-  //    DestroyFileDialogHandle(ACommonDialog.Handle)
-end;
+class procedure TWin32WSSaveDialog . DestroyHandle ( const ACommonDialog : TCommonDialog ):
+    //var
+    //  Dialog: IFileDialog;
+    TWin32WSOpenDialog . DestroyHandle ( ACommonDialog )
+    //if (ACommonDialog.Handle <> 0) and (ACommonDialog.Handle <> INVALID_HANDLE_VALUE) then
+    //  if CanUseVistaDialogs(TOpenDialog(ACommonDialog)) then
+    //  begin
+    //    Dialog := IFileDialog(ACommonDialog.Handle);
+    //    Dialog._Release;
+    //    Dialog := nil;
+    //  end
+    //  else
+    //    DestroyFileDialogHandle(ACommonDialog.Handle)
 
-class procedure TWin32WSSaveDialog.ShowModal(const ACommonDialog: TCommonDialog);
-var
-  State: TApplicationState;
-  lOldWorkingDir, lInitialDir: string;
-  Dialog: IFileSaveDialog;
-begin
-  if (ACommonDialog.Handle <> 0) and (ACommonDialog.Handle <> INVALID_HANDLE_VALUE) then
-  begin
-    State := SaveApplicationState;
-    lOldWorkingDir := GetCurrentDirUTF8;
-    try
-      lInitialDir := TSaveDialog(ACommonDialog).InitialDir;
-      if lInitialDir <> '' then
-        SetCurrentDirUTF8(lInitialDir);
-      if CanUseVistaDialogs(TOpenDialog(ACommonDialog)) and not IsXPStyleFallBack(TOpenDialog(ACommonDialog)) then
-      begin
-        Dialog := IFileSaveDialog(ACommonDialog.Handle);
-        TWin32WSOpenDialog.VistaDialogShowModal(Dialog, TOpenDialog(ACommonDialog));
-      end
-      else
-      begin
-        ProcessFileDialogResult(TOpenDialog(ACommonDialog),
-          GetSaveFileNameW(LPOPENFILENAME(ACommonDialog.Handle)));
-      end;
-    finally
-      SetCurrentDirUTF8(lOldWorkingDir);
-      RestoreApplicationState(State);
-    end;
-  end;
-end;
+class procedure TWin32WSSaveDialog . ShowModal ( const ACommonDialog : TCommonDialog ):
+    var
+        State : TApplicationState
+        lOldWorkingDir , lInitialDir : string
+        Dialog : IFileSaveDialog
+    if ( ACommonDialog . Handle <> 0 ) and ( ACommonDialog . Handle <> INVALID_HANDLE_VALUE ) then:
+        State := SaveApplicationState
+        lOldWorkingDir := GetCurrentDirUTF8
+        try:
+            lInitialDir := TSaveDialog ( ACommonDialog ) . InitialDir
+            if lInitialDir <> '' then:
+                SetCurrentDirUTF8 ( lInitialDir )
+            if CanUseVistaDialogs ( TOpenDialog ( ACommonDialog ) ) and not IsXPStyleFallBack ( TOpenDialog ( ACommonDialog ) ) then:
+                Dialog := IFileSaveDialog ( ACommonDialog . Handle )
+                TWin32WSOpenDialog . VistaDialogShowModal ( Dialog , TOpenDialog ( ACommonDialog ) )
+            else:
+                ProcessFileDialogResult ( TOpenDialog ( ACommonDialog ) , GetSaveFileNameW ( LPOPENFILENAME ( ACommonDialog . Handle ) ) )
+        finally:
+            SetCurrentDirUTF8 ( lOldWorkingDir )
+            RestoreApplicationState ( State )
 
-class function TWin32WSSaveDialog.QueryWSEventCapabilities(
-  const ACommonDialog: TCommonDialog): TCDWSEventCapabilities;
-begin
-  Result := [cdecWSPerformsDoShow,cdecWSPerformsDoCanClose];
-end;
+class function TWin32WSSaveDialog . QueryWSEventCapabilities ( const ACommonDialog : TCommonDialog ) : TCDWSEventCapabilities:
+    Result := [ cdecWSPerformsDoShow , cdecWSPerformsDoCanClose ]
 
 { TWin32WSFontDialog }
 
-function FontDialogCallBack(Wnd: HWND; uMsg: UINT; wParam: WPARAM;
-  lParam: LPARAM): UINT_PTR; stdcall;
-const
-  //These ID's can be seen as LoWord(wParam), when uMsg = WM_COMMAND
-  ApplyBtnControlID = 1026;
-  ColorComboBoxControlID = 1139; //see also: https://www.experts-exchange.com/questions/27267157/Font-Common-Dialog.html
-  //don't use initialize "var", since that will be reset to nil at every callback
-  Dlg: ^TFontDialog = nil;
-var
-  LFW: LogFontW;
-  LFA: LogFontA absolute LFW;
-  Res: LONG;
-  AColor: TColor;
-begin
-  Result := 0;
-  case uMsg of
-    WM_INITDIALOG:
-    begin
-      //debugln(['FontDialogCallBack: WM_INITDIALOG']);
-      //debugln(['  PChooseFontW(LParam)^.lCustData=',IntToHex(PChooseFontW(LParam)^.lCustData,8)]);
-      Dlg := Pointer(PChooseFontW(LParam)^.lCustData);
-    end;
-    WM_COMMAND:
-    begin
-      //debugln(['FontDialogCallBack:']);
-      //debugln(['  wParam=',wParam,' lParam=',lParam]);
-      //debugln(['  HiWord(wParam)=',HiWord(wParam),' LoWord(wParam)',LoWord(wParam)]);
-      //debugln(['  HiWord(lParam)=',HiWord(lParam),' LoWord(lParam)',LoWord(lParam)]);
-      // LoWord(wParam) must be ApplyBtnControlID,
-      // since HiWord(wParam) = 0 when button is clicked, wParam = LoWord(wParam) in this case
-      if (wParam = ApplyBtnControlID) then
-      begin
-        //debugln(['FontDialogCallback calling OnApplyClicked']);
-        if Assigned(Dlg) and Assigned(Dlg^) then
-        begin
-          if Assigned(Dlg^.OnApplyClicked) then
-          begin
-            //Query the dialog (Wnd) return a LogFont structure
-            //https://msdn.microsoft.com/en-us/library/windows/desktop/ms646880(v=vs.85).aspx
-            ZeroMemory(@LFW, SizeOf(LogFontW));
-            SendMessage(Wnd, WM_CHOOSEFONT_GETLOGFONT, 0, PtrInt(@LFW));
-            //Unfortunately this did NOT retrieve the Color information, so yet another query is necessary
-            AColor := Dlg^.Font.Color;
-            Res := SendDlgItemMessage(Wnd, ColorComboBoxControlID, CB_GETCURSEL, 0, 0);
-            //debugln(['FontDialogCallBack SendDlgItemMessage = ',Res]);
-            //if (Res=CB_ERR) then debugln('  = CB_ERR');
-            if (Res <> CB_ERR) then
-            begin
-              AColor := TColor(SendDlgItemMessage(Wnd, ColorComboBoxControlID, CB_GETITEMDATA, Res, 0));
-              //debugln(['FontDialogCallback SendDlgItemMessage =',AColor]);
-            end;
-            //Now finally update Dlg^.Font structure
-            LFA.lfFaceName := Utf16ToUtf8(LFW.lfFaceName);
-            Dlg^.Font.Assign(LFA);
-            Dlg^.Font.Color := AColor;
-            Dlg^.OnApplyClicked(Dlg^);
-            Result := 1;
-          end;
-        end;
-      end;
-    end;
-  end;
-end;
+function FontDialogCallBack ( Wnd : HWND ; uMsg : UINT ; wParam : WPARAM ; lParam : LPARAM ) : UINT_PTR; stdcall:
+    const
+        //These ID's can be seen as LoWord(wParam), when uMsg = WM_COMMAND
+        ApplyBtnControlID = 1026
+        ColorComboBoxControlID = 1139
+        //see also: https://www.experts-exchange.com/questions/27267157/Font-Common-Dialog.html
+        //don't use initialize "var", since that will be reset to nil at every callback
+        Dlg : ^ TFontDialog = nil
+    var
+        LFW : LogFontW
+        LFA : LogFontA absolute LFW
+        Res : LONG
+        AColor : TColor
+    Result := 0
+    case uMsg of:
+        WM_INITDIALOG:
+            //debugln(['FontDialogCallBack: WM_INITDIALOG']);
+            //debugln(['  PChooseFontW(LParam)^.lCustData=',IntToHex(PChooseFontW(LParam)^.lCustData,8)]);
+            Dlg := Pointer ( PChooseFontW ( LParam ) ^ . lCustData )
+        WM_COMMAND:
+            //debugln(['FontDialogCallBack:']);
+            //debugln(['  wParam=',wParam,' lParam=',lParam]);
+            //debugln(['  HiWord(wParam)=',HiWord(wParam),' LoWord(wParam)',LoWord(wParam)]);
+            //debugln(['  HiWord(lParam)=',HiWord(lParam),' LoWord(lParam)',LoWord(lParam)]);
+            // LoWord(wParam) must be ApplyBtnControlID,
+            // since HiWord(wParam) = 0 when button is clicked, wParam = LoWord(wParam) in this case
+            if ( wParam = ApplyBtnControlID ) then:
+                //debugln(['FontDialogCallback calling OnApplyClicked']);
+                if Assigned ( Dlg ) and Assigned ( Dlg ^ ) then:
+                    if Assigned ( Dlg ^ . OnApplyClicked ) then:
+                        //Query the dialog (Wnd) return a LogFont structure
+                        //https://msdn.microsoft.com/en-us/library/windows/desktop/ms646880(v=vs.85).aspx
+                        ZeroMemory ( @ LFW , SizeOf ( LogFontW ) )
+                        SendMessage ( Wnd , WM_CHOOSEFONT_GETLOGFONT , 0 , PtrInt ( @ LFW ) )
+                        //Unfortunately this did NOT retrieve the Color information, so yet another query is necessary
+                        AColor := Dlg ^ . Font . Color
+                        Res := SendDlgItemMessage ( Wnd , ColorComboBoxControlID , CB_GETCURSEL , 0 , 0 )
+                        //debugln(['FontDialogCallBack SendDlgItemMessage = ',Res]);
+                        //if (Res=CB_ERR) then debugln('  = CB_ERR');
+                        if ( Res <> CB_ERR ) then:
+                            AColor := TColor ( SendDlgItemMessage ( Wnd , ColorComboBoxControlID , CB_GETITEMDATA , Res , 0 ) )
+                            //debugln(['FontDialogCallback SendDlgItemMessage =',AColor]);
+                        //Now finally update Dlg^.Font structure
+                        LFA . lfFaceName := Utf16ToUtf8 ( LFW . lfFaceName )
+                        Dlg ^ . Font . Assign ( LFA )
+                        Dlg ^ . Font . Color := AColor
+                        Dlg ^ . OnApplyClicked ( Dlg ^ )
+                        Result := 1
 
-class function TWin32WSFontDialog.CreateHandle(const ACommonDialog: TCommonDialog): THandle;
+class function TWin32WSFontDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle:
 
-  function GetFlagsFromOptions(Options : TFontDialogOptions): dword;
-  begin
-    Result := 0;
-    if fdAnsiOnly in Options then Result := Result or CF_ANSIONLY;
-    if fdTrueTypeOnly in Options then Result := Result or CF_TTONLY;
-    if fdEffects in Options then Result := Result or CF_EFFECTS;
-    if fdFixedPitchOnly in Options then Result := Result or CF_FIXEDPITCHONLY;
-    if fdForceFontExist in Options then Result := Result or CF_FORCEFONTEXIST;
-    if fdNoFaceSel in Options then Result := Result or CF_NOFACESEL;
-    if fdNoOEMFonts in Options then Result := Result or CF_NOOEMFONTS;
-    if fdNoSimulations in Options then Result := Result or CF_NOSIMULATIONS;
-    if fdNoSizeSel in Options then Result := Result or CF_NOSIZESEL;
-    if fdNoStyleSel in Options then Result := Result or CF_NOSTYLESEL;
-    if fdNoVectorFonts in Options then Result := Result or CF_NOVECTORFONTS;
-    if fdShowHelp in Options then Result := Result or CF_SHOWHELP;
-    if fdWysiwyg in Options then Result := Result or CF_WYSIWYG;
-    if fdLimitSize in Options then Result := Result or CF_LIMITSIZE;
-    if fdScalableOnly in Options then Result := Result or CF_SCALABLEONLY;
-    if fdApplyButton in Options then Result := Result or CF_APPLY;
-  end;
+    function GetFlagsFromOptions ( Options : TFontDialogOptions ) : dword:
+        Result := 0
+        if fdAnsiOnly in Options then:
+            Result := Result or CF_ANSIONLY
+        if fdTrueTypeOnly in Options then:
+            Result := Result or CF_TTONLY
+        if fdEffects in Options then:
+            Result := Result or CF_EFFECTS
+        if fdFixedPitchOnly in Options then:
+            Result := Result or CF_FIXEDPITCHONLY
+        if fdForceFontExist in Options then:
+            Result := Result or CF_FORCEFONTEXIST
+        if fdNoFaceSel in Options then:
+            Result := Result or CF_NOFACESEL
+        if fdNoOEMFonts in Options then:
+            Result := Result or CF_NOOEMFONTS
+        if fdNoSimulations in Options then:
+            Result := Result or CF_NOSIMULATIONS
+        if fdNoSizeSel in Options then:
+            Result := Result or CF_NOSIZESEL
+        if fdNoStyleSel in Options then:
+            Result := Result or CF_NOSTYLESEL
+        if fdNoVectorFonts in Options then:
+            Result := Result or CF_NOVECTORFONTS
+        if fdShowHelp in Options then:
+            Result := Result or CF_SHOWHELP
+        if fdWysiwyg in Options then:
+            Result := Result or CF_WYSIWYG
+        if fdLimitSize in Options then:
+            Result := Result or CF_LIMITSIZE
+        if fdScalableOnly in Options then:
+            Result := Result or CF_SCALABLEONLY
+        if fdApplyButton in Options then:
+            Result := Result or CF_APPLY
 
-var
-  CFW: TChooseFontW;
-  LFW: LogFontW;
-  CF: TChooseFontA absolute CFW;
-  LF: LogFontA absolute LFW;
-  UserResult: WINBOOL;
-  TempName: String;
-begin
-  with TFontDialog(ACommonDialog) do
-  begin
-    ZeroMemory(@CFW, sizeof(TChooseFontW));
-    ZeroMemory(@LFW, sizeof(LogFontW));
-    with LFW do
-    begin
-      LFHeight := Font.Height;
-      LFFaceName := UTF8ToUTF16(Font.Name);
-      if (fsBold in Font.Style) then LFWeight:= FW_BOLD;
-      LFItalic := byte(fsItalic in Font.Style);
-      LFStrikeOut := byte(fsStrikeOut in Font.Style);
-      LFUnderline := byte(fsUnderline in Font.Style);
-      LFCharSet := Font.CharSet;
-    end;
-    // Duplicate logic in CreateFontIndirect
-    if not Win32WidgetSet.MetricsFailed and IsFontNameDefault(Font.Name) then
-    begin
-      LFW.lfFaceName := UTF8ToUTF16(Win32WidgetSet.Metrics.lfMessageFont.lfFaceName);
-      if LFW.lfHeight = 0 then
-        LFW.lfHeight := Win32WidgetSet.Metrics.lfMessageFont.lfHeight;
-    end;
-    with CFW do
-    begin
-      LStructSize := sizeof(TChooseFont);
-      HWndOwner := GetOwnerHandle(ACommonDialog);
-      LPLogFont := commdlg.PLOGFONTW(@LFW);
-      Flags := GetFlagsFromOptions(Options);
-      Flags := Flags or CF_INITTOLOGFONTSTRUCT or CF_BOTH;
-      //setting CF_ENABLEHOOK shows an oldstyle dialog, unless lpTemplateName is set
-      //and a template is linked in as a resource,
-      //this also requires additional flas set:
-      //https://msdn.microsoft.com/en-us/library/windows/desktop/ms646832(v=vs.85).aspx
-      if (fdApplyButton in Options) then
-      begin
-        Flags := Flags or CF_ENABLEHOOK;
-        lpfnHook := @FontDialogCallBack;
-        lCustData := PtrInt(@ACommonDialog);
-      end;
-      RGBColors := ColorToRGB(Font.Color);
-      if fdLimitSize in Options then
-      begin
-        nSizeMin := MinFontSize;
-        nSizeMax := MaxFontSize;
-      end;
-    end;
+    var
+        CFW : TChooseFontW
+        LFW : LogFontW
+        CF : TChooseFontA absolute CFW
+        LF : LogFontA absolute LFW
+        UserResult : WINBOOL
+        TempName : String
+    with TFontDialog ( ACommonDialog ) do:
+        ZeroMemory ( @ CFW , sizeof ( TChooseFontW ) )
+        ZeroMemory ( @ LFW , sizeof ( LogFontW ) )
+        with LFW do:
+            LFHeight := Font . Height
+            LFFaceName := UTF8ToUTF16 ( Font . Name )
+            if ( fsBold in Font . Style ) then:
+                LFWeight := FW_BOLD
+            LFItalic := byte ( fsItalic in Font . Style )
+            LFStrikeOut := byte ( fsStrikeOut in Font . Style )
+            LFUnderline := byte ( fsUnderline in Font . Style )
+            LFCharSet := Font . CharSet
+        // Duplicate logic in CreateFontIndirect
+        if not Win32WidgetSet . MetricsFailed and IsFontNameDefault ( Font . Name ) then:
+            LFW . lfFaceName := UTF8ToUTF16 ( Win32WidgetSet . Metrics . lfMessageFont . lfFaceName )
+            if LFW . lfHeight = 0 then:
+                LFW . lfHeight := Win32WidgetSet . Metrics . lfMessageFont . lfHeight
+        with CFW do:
+            LStructSize := sizeof ( TChooseFont )
+            HWndOwner := GetOwnerHandle ( ACommonDialog )
+            LPLogFont := commdlg . PLOGFONTW ( @ LFW )
+            Flags := GetFlagsFromOptions ( Options )
+            Flags := Flags or CF_INITTOLOGFONTSTRUCT or CF_BOTH
+            //setting CF_ENABLEHOOK shows an oldstyle dialog, unless lpTemplateName is set
+            //and a template is linked in as a resource,
+            //this also requires additional flas set:
+            //https://msdn.microsoft.com/en-us/library/windows/desktop/ms646832(v=vs.85).aspx
+            if ( fdApplyButton in Options ) then:
+                Flags := Flags or CF_ENABLEHOOK
+                lpfnHook := @ FontDialogCallBack
+                lCustData := PtrInt ( @ ACommonDialog )
+            RGBColors := ColorToRGB ( Font . Color )
+            if fdLimitSize in Options then:
+                nSizeMin := MinFontSize
+                nSizeMax := MaxFontSize
+        {$ifdef DebugCommonDialogEvents}
+        debugln ( [ 'TWin32WSFontDialog.CreateHandle calling DoShow' ] )
+        {$endif}
+        TFontDialog ( ACommonDialog ) . DoShow
+        UserResult := ChooseFontW ( LPCHOOSEFONT ( @ CFW ) )
+        // ChooseFontW signature may be wrong.
+        // we need to update LF now
+        LF . lfFaceName := UTF16ToUTF8 ( LFW . lfFaceName )
+
+    SetDialogResult ( ACommonDialog , UserResult )
+    if UserResult then:
+        with TFontDialog ( ACommonDialog ) . Font do:
+            if not Win32WidgetSet . MetricsFailed and IsFontNameDefault ( Name ) then:
+                if Sysutils . strlcomp ( @ Win32WidgetSet . Metrics . lfMessageFont . lfFaceName [ 0 ] , @ LF . lfFaceName [ 0 ] , Length ( LF . lfFaceName ) ) = 0 then:
+                    TempName := Name
+                    // Dialog.Font.Name is a property and has getter method.
+                    Sysutils . StrLCopy ( @ LF . lfFaceName [ 0 ] , PChar ( TempName ) , Length ( LF . lfFaceName ) )
+                if LF . lfHeight = Win32WidgetSet . Metrics . lfMessageFont . lfHeight then:
+                    LF . lfHeight := 0
+                if ( CharSet = DEFAULT_CHARSET ) and ( Win32WidgetSet . Metrics . lfMessageFont . lfCharSet = LF . lfCharSet ) then:
+                    LF . lfCharSet := DEFAULT_CHARSET
+            Assign ( LF )
+            if ( CF . rgbColors <> 0 ) or ( Color <> clDefault ) then:
+                Color := CF . RGBColors
     {$ifdef DebugCommonDialogEvents}
-    debugln(['TWin32WSFontDialog.CreateHandle calling DoShow']);
+    debugln ( [ 'TWin32WSFontDialog.CreateHandle calling DoClose' ] )
     {$endif}
-    TFontDialog(ACommonDialog).DoShow;
-    UserResult := ChooseFontW(LPCHOOSEFONT(@CFW)); // ChooseFontW signature may be wrong.
-    // we need to update LF now
-    LF.lfFaceName := UTF16ToUTF8(LFW.lfFaceName);
-  end;
+    TFontDialog ( ACommonDialog ) . DoClose
+    Result := 0
 
-  SetDialogResult(ACommonDialog, UserResult);
-  if UserResult then
-  begin
-    with TFontDialog(ACommonDialog).Font do
-    begin
-      if not Win32WidgetSet.MetricsFailed and IsFontNameDefault(Name) then
-      begin
-        if Sysutils.strlcomp(
-          @Win32WidgetSet.Metrics.lfMessageFont.lfFaceName[0],
-          @LF.lfFaceName[0],
-          Length(LF.lfFaceName)) = 0 then
-        begin
-          TempName := Name; // Dialog.Font.Name is a property and has getter method.
-          Sysutils.StrLCopy(@LF.lfFaceName[0], PChar(TempName), Length(LF.lfFaceName));
-        end;
-        if LF.lfHeight = Win32WidgetSet.Metrics.lfMessageFont.lfHeight then
-          LF.lfHeight := 0;
-        if (CharSet = DEFAULT_CHARSET) and (Win32WidgetSet.Metrics.lfMessageFont.lfCharSet = LF.lfCharSet) then
-          LF.lfCharSet := DEFAULT_CHARSET;
-      end;
-      Assign(LF);
-      if (CF.rgbColors <> 0) or (Color <> clDefault) then
-        Color := CF.RGBColors;
-    end;
-  end;
-  {$ifdef DebugCommonDialogEvents}
-  debugln(['TWin32WSFontDialog.CreateHandle calling DoClose']);
-  {$endif}
-  TFontDialog(ACommonDialog).DoClose;
-  Result := 0;
-end;
-
-class function TWin32WSFontDialog.QueryWSEventCapabilities(
-  const ACommonDialog: TCommonDialog): TCDWSEventCapabilities;
-begin
-  Result := [cdecWSPerformsDoShow, cdecWSPerformsDoClose, cdecWSNoCanCloseSupport];
-end;
+class function TWin32WSFontDialog . QueryWSEventCapabilities ( const ACommonDialog : TCommonDialog ) : TCDWSEventCapabilities:
+    Result := [ cdecWSPerformsDoShow , cdecWSPerformsDoClose , cdecWSNoCanCloseSupport ]
 
 { TWin32WSCommonDialog }
 
-class function TWin32WSCommonDialog.CreateHandle(const ACommonDialog: TCommonDialog): THandle;
-begin
-  Result := 0;
-end;
+class function TWin32WSCommonDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle:
+    Result := 0
 
-class procedure TWin32WSCommonDialog.DestroyHandle(const ACommonDialog: TCommonDialog);
-begin
-  DestroyWindow(ACommonDialog.Handle);
-end;
+class procedure TWin32WSCommonDialog . DestroyHandle ( const ACommonDialog : TCommonDialog ):
+    DestroyWindow ( ACommonDialog . Handle )
 
 { TWin32WSSelectDirectoryDialog }
 
@@ -1413,266 +1200,211 @@ end;
 
   Handles the messages sent to the toolbar button by Windows
  ------------------------------------------------------------------------------}
-function BrowseForFolderCallback(hwnd : Handle; uMsg : UINT;
-  {%H-}lParam, lpData : LPARAM) : Integer; stdcall;
-begin
-  case uMsg of
-    BFFM_INITIALIZED:
-        // Setting root dir
-        SendMessageW(hwnd, BFFM_SETSELECTIONW, WPARAM(True), lpData);
-    //BFFM_SELCHANGED
-    //  : begin
-    //    if Assigned(FOnSelectionChange) then .....
-    //    end;
-  end;
-  Result := 0;
-end;
+function BrowseForFolderCallback ( hwnd : Handle ; uMsg : UINT ; {%H-} lParam , lpData : LPARAM ) : Integer; stdcall:
+    case uMsg of:
+        BFFM_INITIALIZED:
+            // Setting root dir
+            SendMessageW ( hwnd , BFFM_SETSELECTIONW , WPARAM ( True ) , lpData )
+        //BFFM_SELCHANGED
+        //  : begin
+        //    if Assigned(FOnSelectionChange) then .....
+        //    end;
+    Result := 0
 
-class function TWin32WSSelectDirectoryDialog.CreateHandle(const ACommonDialog: TCommonDialog): THandle;
-var
-  Dialog: IFileOpenDialog;
-begin
-  if CanUseVistaDialogs(TOpenDialog(ACommonDialog)) then
-  begin
-    WidgetSet.AppInit(ScreenInfo);
-    if Succeeded(CoCreateInstance(CLSID_FileOpenDialog, nil, CLSCTX_INPROC_SERVER, IFileOpenDialog, Dialog)) and Assigned(Dialog) then
-    begin
-      Dialog._AddRef;
-      TWin32WSOpenDialog.SetupVistaFileDialog(Dialog, TOpenDialog(ACommonDialog));
-      Result := THandle(Dialog);
-    end
-    else
-      Result := INVALID_HANDLE_VALUE;
-  end
-  else
-    Result := CreateOldHandle(ACommonDialog);
-end;
+class function TWin32WSSelectDirectoryDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : THandle:
+    var
+        Dialog : IFileOpenDialog
+    if CanUseVistaDialogs ( TOpenDialog ( ACommonDialog ) ) then:
+        WidgetSet . AppInit ( ScreenInfo )
+        if Succeeded ( CoCreateInstance ( CLSID_FileOpenDialog , nil , CLSCTX_INPROC_SERVER , IFileOpenDialog , Dialog ) ) and Assigned ( Dialog ) then:
+            Dialog . _AddRef
+            TWin32WSOpenDialog . SetupVistaFileDialog ( Dialog , TOpenDialog ( ACommonDialog ) )
+            Result := THandle ( Dialog )
+        else:
+            Result := INVALID_HANDLE_VALUE
+    else:
+        Result := CreateOldHandle ( ACommonDialog )
 
-class function TWin32WSSelectDirectoryDialog.QueryWSEventCapabilities(
-  const ACommonDialog: TCommonDialog): TCDWSEventCapabilities;
-begin
-  if CanUseVistaDialogs(TSelectDirectoryDialog(ACommonDialog)) then
-    Result := [cdecWSPerformsDoShow,cdecWSPerformsDoCanClose]
-  else
-    Result := [cdecWSPerformsDoShow, cdecWSPerformsDoClose, cdecWSNoCanCloseSupport];
-end;
+class function TWin32WSSelectDirectoryDialog . QueryWSEventCapabilities ( const ACommonDialog : TCommonDialog ) : TCDWSEventCapabilities:
+    if CanUseVistaDialogs ( TSelectDirectoryDialog ( ACommonDialog ) ) then:
+        Result := [ cdecWSPerformsDoShow , cdecWSPerformsDoCanClose ]
+    else:
+        Result := [ cdecWSPerformsDoShow , cdecWSPerformsDoClose , cdecWSNoCanCloseSupport ]
 
-class function TWin32WSSelectDirectoryDialog.CreateOldHandle(
-  const ACommonDialog: TCommonDialog): THandle;
-var
-  Options : TOpenOptions;
-  InitialDir : string;
-  Buffer : PChar;
-  iidl : PItemIDList;
-  biw : TBROWSEINFOW;
-  Bufferw : PWideChar absolute Buffer;
-  InitialDirW: widestring;
-  Title: widestring;
-  DirName: string;
-begin
-  {$ifdef DebugCommonDialogEvents}
-  debugln(['TWin32WSSelectDirectoryDialog.CreateOldHandle A']);
-  {$endif}
-  DirName := '';
-  InitialDir := TSelectDirectoryDialog(ACommonDialog).FileName;
-  Options := TSelectDirectoryDialog(ACommonDialog).Options;
+class function TWin32WSSelectDirectoryDialog . CreateOldHandle ( const ACommonDialog : TCommonDialog ) : THandle:
+    var
+        Options : TOpenOptions
+        InitialDir : string
+        Buffer : PChar
+        iidl : PItemIDList
+        biw : TBROWSEINFOW
+        Bufferw : PWideChar absolute Buffer
+        InitialDirW : widestring
+        Title : widestring
+        DirName : string
+    {$ifdef DebugCommonDialogEvents}
+    debugln ( [ 'TWin32WSSelectDirectoryDialog.CreateOldHandle A' ] )
+    {$endif}
+    DirName := ''
+    InitialDir := TSelectDirectoryDialog ( ACommonDialog ) . FileName
+    Options := TSelectDirectoryDialog ( ACommonDialog ) . Options
 
-  if length(InitialDir)=0 then
-    InitialDir := TSelectDirectoryDialog(ACommonDialog).InitialDir;
-  if length(InitialDir)>0 then begin
-    // remove the \ at the end.                                                                      
-    if Copy(InitialDir,length(InitialDir),1)=PathDelim then
-      InitialDir := copy(InitialDir,1, length(InitialDir)-1);
-    // if it is a rootdirectory, then the InitialDir must have a \ at the end.
-    if Copy(InitialDir,length(InitialDir),1)=DriveDelim then
-      InitialDir := InitialDir + PathDelim;
-  end;
-  Buffer := CoTaskMemAlloc(MAX_PATH*2);
-  InitialDirW:=UTF8ToUTF16(InitialDir);
-  with biw do
-  begin
-    hwndOwner := GetOwnerHandle(ACommonDialog);
-    pidlRoot := nil;
-    pszDisplayName := BufferW;
-    Title :=  UTF8ToUTF16(ACommonDialog.Title);
-    lpszTitle := PWideChar(Title);
-    ulFlags := BIF_RETURNONLYFSDIRS;
-    if not (ofCreatePrompt in Options) then
-      ulFlags := ulFlags + BIF_NONEWFOLDERBUTTON;
-    if (ofEnableSizing in Options) then
-      // better than flag BIF_USENEWUI, to hide editbox, it's not handy
-      ulFlags := ulFlags + BIF_NEWDIALOGSTYLE;
-    lpfn := @BrowseForFolderCallback;
-    // this value will be passed to callback proc as lpData
-    lParam := Windows.LParam(PWideChar(InitialDirW));
-  end;
-  {$ifdef DebugCommonDialogEvents}
-  debugln(['TWin32WSSelectDirectoryDialog.CreateOldHandle calling DoShow']);
-  {$endif}
-  TSelectDirectoryDialog(ACommonDialog).DoShow;
-  {$ifdef DebugCommonDialogEvents}
-  debugln(['TWin32WSSelectDirectoryDialog.CreateOldHandle before SHBrowseForFolder']);
-  {$endif}
-  iidl := SHBrowseForFolderW(@biw);
-  {$ifdef DebugCommonDialogEvents}
-  debugln(['TWin32WSSelectDirectoryDialog.CreateOldHandle after SHBrowseForFolder']);
-  {$endif}
+    if length ( InitialDir ) = 0 then:
+        InitialDir := TSelectDirectoryDialog ( ACommonDialog ) . InitialDir
+    if length ( InitialDir ) > 0 then:
+        // remove the \ at the end.
+        if Copy ( InitialDir , length ( InitialDir ) , 1 ) = PathDelim then:
+            InitialDir := copy ( InitialDir , 1 , length ( InitialDir ) - 1 )
+        // if it is a rootdirectory, then the InitialDir must have a \ at the end.
+        if Copy ( InitialDir , length ( InitialDir ) , 1 ) = DriveDelim then:
+            InitialDir := InitialDir + PathDelim
+    Buffer := CoTaskMemAlloc ( MAX_PATH * 2 )
+    InitialDirW := UTF8ToUTF16 ( InitialDir )
+    with biw do:
+        hwndOwner := GetOwnerHandle ( ACommonDialog )
+        pidlRoot := nil
+        pszDisplayName := BufferW
+        Title := UTF8ToUTF16 ( ACommonDialog . Title )
+        lpszTitle := PWideChar ( Title )
+        ulFlags := BIF_RETURNONLYFSDIRS
+        if not ( ofCreatePrompt in Options ) then:
+            ulFlags := ulFlags + BIF_NONEWFOLDERBUTTON
+        if ( ofEnableSizing in Options ) then:
+            // better than flag BIF_USENEWUI, to hide editbox, it's not handy
+            ulFlags := ulFlags + BIF_NEWDIALOGSTYLE
+        lpfn := @ BrowseForFolderCallback
+        // this value will be passed to callback proc as lpData
+        lParam := Windows . LParam ( PWideChar ( InitialDirW ) )
+    {$ifdef DebugCommonDialogEvents}
+    debugln ( [ 'TWin32WSSelectDirectoryDialog.CreateOldHandle calling DoShow' ] )
+    {$endif}
+    TSelectDirectoryDialog ( ACommonDialog ) . DoShow
+    {$ifdef DebugCommonDialogEvents}
+    debugln ( [ 'TWin32WSSelectDirectoryDialog.CreateOldHandle before SHBrowseForFolder' ] )
+    {$endif}
+    iidl := SHBrowseForFolderW ( @ biw )
+    {$ifdef DebugCommonDialogEvents}
+    debugln ( [ 'TWin32WSSelectDirectoryDialog.CreateOldHandle after SHBrowseForFolder' ] )
+    {$endif}
 
-  if Assigned(iidl) then
-  begin
-    SHGetPathFromIDListW(iidl, BufferW);
-    CoTaskMemFree(iidl);
-    DirName := UTF16ToUTF8(widestring(BufferW));
-  end;
+    if Assigned ( iidl ) then:
+        SHGetPathFromIDListW ( iidl , BufferW )
+        CoTaskMemFree ( iidl )
+        DirName := UTF16ToUTF8 ( widestring ( BufferW ) )
 
-  if Assigned(iidl) then
-  begin
-    TSelectDirectoryDialog(ACommonDialog).FileName := DirName;
-    TSelectDirectoryDialog(ACommonDialog).Files.Text := DirName;
-  end;
-  SetDialogResult(ACommonDialog, assigned(iidl));
+    if Assigned ( iidl ) then:
+        TSelectDirectoryDialog ( ACommonDialog ) . FileName := DirName
+        TSelectDirectoryDialog ( ACommonDialog ) . Files . Text := DirName
+    SetDialogResult ( ACommonDialog , assigned ( iidl ) )
 
-  CoTaskMemFree(Buffer);
+    CoTaskMemFree ( Buffer )
 
-  {$ifdef DebugCommonDialogEvents}
-  debugln(['TWin32WSSelectDirectoryDialog.CreateOldHandle calling DoClose']);
-  {$endif}
-  TSelectDirectoryDialog(ACommonDialog).DoClose;
-  Result := 0;
-  {$ifdef DebugCommonDialogEvents}
-  debugln(['TWin32WSSelectDirectoryDialog.CreateOldHandle End']);
-  {$endif}
-end;
+    {$ifdef DebugCommonDialogEvents}
+    debugln ( [ 'TWin32WSSelectDirectoryDialog.CreateOldHandle calling DoClose' ] )
+    {$endif}
+    TSelectDirectoryDialog ( ACommonDialog ) . DoClose
+    Result := 0
+    {$ifdef DebugCommonDialogEvents}
+    debugln ( [ 'TWin32WSSelectDirectoryDialog.CreateOldHandle End' ] )
+    {$endif}
 
 { TFileDialogEvents }
 
 // Only gets called when user clicks OK in IFileDialog
-function TFileDialogEvents.OnFileOk(pfd: IFileDialog): HResult; stdcall;
-var
-  CanClose: Boolean;
-begin
-  {$ifdef DebugCommonDialogEvents}
-  debugln('TFileDialogEvents.OnFileOk A');
-  {$endif}
-  Result := TWin32WSOpenDialog.ProcessVistaDialogResult(pfd, FDialog);
-  if Succeeded(Result) then
-  begin
-    FDialog.UserChoice := mrOK; //DoCanClose needs this
-    CanClose := True;
+function TFileDialogEvents . OnFileOk ( pfd : IFileDialog ) : HResult; stdcall:
+    var
+        CanClose : Boolean
     {$ifdef DebugCommonDialogEvents}
-    debugln('TFileDialogEvents.OnFileOk: calling DoCanClose');
+    debugln ( 'TFileDialogEvents.OnFileOk A' )
     {$endif}
-    FDialog.DoCanClose(CanClose);
-    if CanClose then
-    begin
-      Result := S_OK;
-    end
-    else
-    begin
-      FDialog.UserChoice := mrNone;
-      Result := S_FALSE;
-    end;
-  end;
-  {$ifdef DebugCommonDialogEvents}
-  debugln('TFileDialogEvents.OnFileOk End');
-  {$endif}
-end;
+    Result := TWin32WSOpenDialog . ProcessVistaDialogResult ( pfd , FDialog )
+    if Succeeded ( Result ) then:
+        FDialog . UserChoice := mrOK
+        //DoCanClose needs this
+        CanClose := True
+        {$ifdef DebugCommonDialogEvents}
+        debugln ( 'TFileDialogEvents.OnFileOk: calling DoCanClose' )
+        {$endif}
+        FDialog . DoCanClose ( CanClose )
+        if CanClose then:
+            Result := S_OK
+        else:
+            FDialog . UserChoice := mrNone
+            Result := S_FALSE
+    {$ifdef DebugCommonDialogEvents}
+    debugln ( 'TFileDialogEvents.OnFileOk End' )
+    {$endif}
 
-function TFileDialogEvents.OnFolderChanging(pfd: IFileDialog; psifolder: IShellItem): HResult; stdcall;
-begin
-  Result := S_OK;
-end;
+function TFileDialogEvents . OnFolderChanging ( pfd : IFileDialog ; psifolder : IShellItem ) : HResult; stdcall:
+    Result := S_OK
 
-function TFileDialogEvents.OnFolderChange(pfd: IFileDialog): HResult; stdcall;
 //var
 //  ShellItem: IShellItem;
-begin
-  //Result := pfd.Getfolder(@ShellItem);
-  //if Succeeded(Result) then
-  //begin
-  //  FDialog.Files.Clear;
- //   FDialog.FileName := TWin32WSOpenDialog.GetFileName(ShellItem);
- //   FDialog.Files.Add(FDialog.FileName);
- //   FDialog.DoFolderChange;
- // end;
-  FDialog.DoFolderChange;
-  Result := S_OK;
-end;
+function TFileDialogEvents . OnFolderChange ( pfd : IFileDialog ) : HResult; stdcall:
+    //Result := pfd.Getfolder(@ShellItem);
+    //if Succeeded(Result) then
+    //begin
+    //  FDialog.Files.Clear;
+    //   FDialog.FileName := TWin32WSOpenDialog.GetFileName(ShellItem);
+    //   FDialog.Files.Add(FDialog.FileName);
+    //   FDialog.DoFolderChange;
+    // end;
+    FDialog . DoFolderChange
+    Result := S_OK
 
-function TFileDialogEvents.OnSelectionChange(pfd: IFileDialog): HResult; stdcall;
-var
-  ShellItem: IShellItem;
-begin
-  Result := pfd.GetCurrentSelection(@ShellItem);
-  if Succeeded(Result) then
-  begin
-    FDialog.Files.Clear;
-    FDialog.FileName := TWin32WSOpenDialog.GetFileName(ShellItem);
-    FDialog.Files.Add(FDialog.FileName);
-    FDialog.DoSelectionChange;
-  end;
-end;
+function TFileDialogEvents . OnSelectionChange ( pfd : IFileDialog ) : HResult; stdcall:
+    var
+        ShellItem : IShellItem
+    Result := pfd . GetCurrentSelection ( @ ShellItem )
+    if Succeeded ( Result ) then:
+        FDialog . Files . Clear
+        FDialog . FileName := TWin32WSOpenDialog . GetFileName ( ShellItem )
+        FDialog . Files . Add ( FDialog . FileName )
+        FDialog . DoSelectionChange
 
-function TFileDialogEvents.OnShareViolation(pfd: IFileDialog; psi: IShellItem; pResponse: pFDE_SHAREVIOLATION_RESPONSE): HResult; stdcall;
-begin
-  Result := S_OK;
-end;
+function TFileDialogEvents . OnShareViolation ( pfd : IFileDialog ; psi : IShellItem ; pResponse : pFDE_SHAREVIOLATION_RESPONSE ) : HResult; stdcall:
+    Result := S_OK
 
-function TFileDialogEvents.OnTypeChange(pfd: IFileDialog): HResult; stdcall;
-var
-  NewIndex: UINT;
-begin
-  Result := pfd.GetFileTypeIndex(@NewIndex);
-  if Succeeded(Result) then
-    FDialog.IntfFileTypeChanged(NewIndex);
-end;
+function TFileDialogEvents . OnTypeChange ( pfd : IFileDialog ) : HResult; stdcall:
+    var
+        NewIndex : UINT
+    Result := pfd . GetFileTypeIndex ( @ NewIndex )
+    if Succeeded ( Result ) then:
+        FDialog . IntfFileTypeChanged ( NewIndex )
 
-function TFileDialogEvents.OnOverwrite(pfd: IFileDialog; psi: IShellItem; pResponse: pFDE_OVERWRITE_RESPONSE): HResult; stdcall;
-begin
-  Result := S_OK;
-end;
+function TFileDialogEvents . OnOverwrite ( pfd : IFileDialog ; psi : IShellItem ; pResponse : pFDE_OVERWRITE_RESPONSE ) : HResult; stdcall:
+    Result := S_OK
 
-function TFileDialogEvents.OnItemSelected(pfdc: IFileDialogCustomize; dwIDCtl: DWORD; dwIDItem: DWORD): HResult; stdcall;
-begin
-  Result := S_OK;
-end;
+function TFileDialogEvents . OnItemSelected ( pfdc : IFileDialogCustomize ; dwIDCtl : DWORD ; dwIDItem : DWORD ) : HResult; stdcall:
+    Result := S_OK
 
-function TFileDialogEvents.OnButtonClicked(pfdc: IFileDialogCustomize; dwIDCtl: DWORD): HResult; stdcall;
-begin
-  Result := S_OK;
-end;
+function TFileDialogEvents . OnButtonClicked ( pfdc : IFileDialogCustomize ; dwIDCtl : DWORD ) : HResult; stdcall:
+    Result := S_OK
 
-function TFileDialogEvents.OnCheckButtonToggled(pfdc: IFileDialogCustomize; dwIDCtl: DWORD; bChecked: BOOL): HResult; stdcall;
-begin
-  Result := S_OK;
-end;
+function TFileDialogEvents . OnCheckButtonToggled ( pfdc : IFileDialogCustomize ; dwIDCtl : DWORD ; bChecked : BOOL ) : HResult; stdcall:
+    Result := S_OK
 
-function TFileDialogEvents.OnControlActivating(pfdc: IFileDialogCustomize; dwIDCtl: DWORD): HResult; stdcall;
-begin
-  Result := S_OK;
-end;
+function TFileDialogEvents . OnControlActivating ( pfdc : IFileDialogCustomize ; dwIDCtl : DWORD ) : HResult; stdcall:
+    Result := S_OK
 
-constructor TFileDialogEvents.Create(ADialog: TOpenDialog);
-begin
-  inherited Create;
-  FDialog := ADialog;
-end;
+constructor TFileDialogEvents . Create ( ADialog : TOpenDialog ):
+    inherited Create
+    FDialog := ADialog
 
 { TWin32WSTaskDialog }
 
 var
-  //TaskDialogIndirect: function(AConfig: pointer; Res: PInteger;
-  //  ResRadio: PInteger; VerifyFlag: PBOOL): HRESULT; stdcall;
-  TaskDialogIndirectAvailable: Boolean = False;
+    //TaskDialogIndirect: function(AConfig: pointer; Res: PInteger;
+    //  ResRadio: PInteger; VerifyFlag: PBOOL): HRESULT; stdcall;
+    TaskDialogIndirectAvailable : Boolean = False
 
+function TaskDialogFlagsToInteger ( aFlags : TTaskDialogFlags ) : Integer:
+    const
+        //missing from CommCtrls in fpc < 3.3.1
+        TDF_NO_SET_FOREGROUND = $10000
+        TDF_SIZE_TO_CONTENT = $1000000
 
-function TaskDialogFlagsToInteger(aFlags: TTaskDialogFlags): Integer;
-const
-  //missing from CommCtrls in fpc < 3.3.1
-  TDF_NO_SET_FOREGROUND = $10000;
-  TDF_SIZE_TO_CONTENT   = $1000000;
-
-{
+        {
   tfEnableHyperlinks, tfUseHiconMain,
   tfUseHiconFooter, tfAllowDialogCancellation,
   tfUseCommandLinks, tfUseCommandLinksNoIcon,
@@ -1685,524 +1417,422 @@ const
   tfForceNonNative, tfEmulateClassicStyle);
 
 }
-  FlagValues: Array[TTaskDialogFlag] of Integer = (
-    TDF_ENABLE_HYPERLINKS, TDF_USE_HICON_MAIN,
-    TDF_USE_HICON_FOOTER, TDF_ALLOW_DIALOG_CANCELLATION,
-    TDF_USE_COMMAND_LINKS, TDF_USE_COMMAND_LINKS_NO_ICON,
-    TDF_EXPAND_FOOTER_AREA, TDF_EXPANDED_BY_DEFAULT,
-    TDF_VERIFICATION_FLAG_CHECKED, TDF_SHOW_PROGRESS_BAR,
-    TDF_SHOW_MARQUEE_PROGRESS_BAR, TDF_CALLBACK_TIMER,
-    TDF_POSITION_RELATIVE_TO_WINDOW, TDF_RTL_LAYOUT,
-    TDF_NO_DEFAULT_RADIO_BUTTON, TDF_CAN_BE_MINIMIZED,
-    TDF_NO_SET_FOREGROUND {added in Windows 8}, TDF_SIZE_TO_CONTENT,
-    //custom LCL flags
-    0 {tfForceNonNative}, 0 {tfEmulateClassicStyle},
-    0,{tfQuery} 0 {tfSimpleQuery}, 0 {tfQueryFixedChoices}, 0 {tfQueryFocused});
-var
-  aFlag: TTaskDialogFlag;
-begin
-  Result := 0;
-  for aFlag := Low(TTaskDialogFlags) to High(TTaskDialogFlags) do
-    if (aFlag in aFlags) then
-      Result := Result or FlagValues[aFlag];
-end;
+        {added in Windows 8}
+        //custom LCL flags
+        {tfForceNonNative}
+        {tfEmulateClassicStyle}
+        {tfQuery}
+        {tfSimpleQuery}
+        {tfQueryFixedChoices}
+        {tfQueryFocused}
+        FlagValues : Array [ TTaskDialogFlag ] of Integer = ( TDF_ENABLE_HYPERLINKS , TDF_USE_HICON_MAIN , TDF_USE_HICON_FOOTER , TDF_ALLOW_DIALOG_CANCELLATION , TDF_USE_COMMAND_LINKS , TDF_USE_COMMAND_LINKS_NO_ICON , TDF_EXPAND_FOOTER_AREA , TDF_EXPANDED_BY_DEFAULT , TDF_VERIFICATION_FLAG_CHECKED , TDF_SHOW_PROGRESS_BAR , TDF_SHOW_MARQUEE_PROGRESS_BAR , TDF_CALLBACK_TIMER , TDF_POSITION_RELATIVE_TO_WINDOW , TDF_RTL_LAYOUT , TDF_NO_DEFAULT_RADIO_BUTTON , TDF_CAN_BE_MINIMIZED , TDF_NO_SET_FOREGROUND , TDF_SIZE_TO_CONTENT , 0 , 0 , 0 , 0 , 0 , 0 )
+    var
+        aFlag : TTaskDialogFlag
+    Result := 0
+    for aFlag := Low ( TTaskDialogFlags ) to High ( TTaskDialogFlags ) do:
+        if ( aFlag in aFlags ) then:
+            Result := Result or FlagValues [ aFlag ]
 
-function TaskDialogCommonButtonsToInteger(const Buttons: TTaskDialogCommonButtons): Integer;
-const
-  CommonButtonValues: Array[TTaskDialogCommonButton] of Integer = (
-    TDCBF_OK_BUTTON,// tcbOk
-    TDCBF_YES_BUTTON, //tcbYes
-    TDCBF_NO_BUTTON, //tcbNo
-    TDCBF_CANCEL_BUTTON, //tcbCancel
-    TDCBF_RETRY_BUTTON, //tcbRetry
-    TDCBF_CLOSE_BUTTON //tcbClose
-  );
-var
-  B: TTaskDialogCommonButton;
-begin
-  Result := 0;
-  for B in TTaskDialogCommonButton do
-  begin
-    if B in Buttons then
-      Result := Result or CommonButtonValues[B];
-  end;
-end;
+function TaskDialogCommonButtonsToInteger ( const Buttons : TTaskDialogCommonButtons ) : Integer:
+    const
+        // tcbOk
+        //tcbYes
+        //tcbNo
+        //tcbCancel
+        //tcbRetry
+        //tcbClose
+        CommonButtonValues : Array [ TTaskDialogCommonButton ] of Integer = ( TDCBF_OK_BUTTON , TDCBF_YES_BUTTON , TDCBF_NO_BUTTON , TDCBF_CANCEL_BUTTON , TDCBF_RETRY_BUTTON , TDCBF_CLOSE_BUTTON )
+    var
+        B : TTaskDialogCommonButton
+    Result := 0
+    for B in TTaskDialogCommonButton do:
+        if B in Buttons then:
+            Result := Result or CommonButtonValues [ B ]
 
-function DialogBaseUnits: Integer;
-//https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getdialogbaseunits
-type
-  TLongRec = record L, H: Word; end;
-begin
-  Result := TLongRec(GetDialogBaseUnits).L;
-end;
+function DialogBaseUnits : Integer:
+    //https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getdialogbaseunits
+    type
+        TLongRec = record:
+            L , H : Word
+    Result := TLongRec ( GetDialogBaseUnits ) . L
 
 type
-  { TTaskDialogAccessHelper }
-  // Provides access to protected methods and properties of TCustomTaskDialog, without using a typecast hack,
-  // since such a typecast wil raise an EInvalidCast when compiled with -CR {$OBJECTCHECKS ON}
+    { TTaskDialogAccessHelper }
+    // Provides access to protected methods and properties of TCustomTaskDialog, without using a typecast hack,
+    // since such a typecast wil raise an EInvalidCast when compiled with -CR {$OBJECTCHECKS ON}
 
-  TTaskDialogAccessHelper = class helper for TCustomTaskDialog
-  public
-    procedure _InternalSetDialogHandle(AHandle: THandle);
-    procedure _DoOnDialogConstructed;
-    procedure _DoOnDialogCreated;
-    procedure _DoOnDialogDestroyed;
-    procedure _DoOnButtonClicked(AModalResult: Integer; var ACanClose: Boolean);
-    procedure _DoOnHyperlinkClicked(const AURL: string);
-    procedure _DoOnNavigated;
-    procedure _DoOnTimer(TickCount: Cardinal; var Reset: Boolean);
-    procedure _DoOnverificationClicked(Checked: Boolean);
-    procedure _DoOnExpandButtonClicked(Expanded: Boolean);
-    procedure _DoOnRadioButtonClicked(ButtonID: Integer);
-    procedure _DoOnHelp;
-  end;
+    TTaskDialogAccessHelper = class helper for TCustomTaskDialog:
+        public
+        procedure _InternalSetDialogHandle ( AHandle : THandle )
+        procedure _DoOnDialogConstructed
+        procedure _DoOnDialogCreated
+        procedure _DoOnDialogDestroyed
+        procedure _DoOnButtonClicked ( AModalResult : Integer ; var ACanClose : Boolean )
+        procedure _DoOnHyperlinkClicked ( const AURL : string )
+        procedure _DoOnNavigated
+        procedure _DoOnTimer ( TickCount : Cardinal ; var Reset : Boolean )
+        procedure _DoOnverificationClicked ( Checked : Boolean )
+        procedure _DoOnExpandButtonClicked ( Expanded : Boolean )
+        procedure _DoOnRadioButtonClicked ( ButtonID : Integer )
+        procedure _DoOnHelp
 
-{ TTsakDialogHelper }
+    { TTsakDialogHelper }
 
-procedure TTaskDialogAccessHelper._InternalSetDialogHandle(AHandle: THandle);
-begin
-  InternalSetDialogHandle(AHandle);
-end;
+procedure TTaskDialogAccessHelper . _InternalSetDialogHandle ( AHandle : THandle ):
+    InternalSetDialogHandle ( AHandle )
 
-procedure TTaskDialogAccessHelper._DoOnDialogConstructed;
-begin
-  DoOnDialogConstructed;
-end;
+procedure TTaskDialogAccessHelper . _DoOnDialogConstructed:
+    DoOnDialogConstructed
 
-procedure TTaskDialogAccessHelper._DoOnDialogCreated;
-begin
-  DoOnDialogCreated;
-end;
+procedure TTaskDialogAccessHelper . _DoOnDialogCreated:
+    DoOnDialogCreated
 
-procedure TTaskDialogAccessHelper._DoOnDialogDestroyed;
-begin
-  DoOnDialogDestroyed;
-end;
+procedure TTaskDialogAccessHelper . _DoOnDialogDestroyed:
+    DoOnDialogDestroyed
 
-procedure TTaskDialogAccessHelper._DoOnButtonClicked(AModalResult: Integer;
-  var ACanClose: Boolean);
-begin
-  DoOnButtonClicked(AModalResult, ACanClose);
-end;
+procedure TTaskDialogAccessHelper . _DoOnButtonClicked ( AModalResult : Integer ; var ACanClose : Boolean ):
+    DoOnButtonClicked ( AModalResult , ACanClose )
 
-procedure TTaskDialogAccessHelper._DoOnHyperlinkClicked(const AURL: string);
-begin
-  DoOnHyperlinkClicked(AURL);
-end;
+procedure TTaskDialogAccessHelper . _DoOnHyperlinkClicked ( const AURL : string ):
+    DoOnHyperlinkClicked ( AURL )
 
-procedure TTaskDialogAccessHelper._DoOnNavigated;
-begin
-  DoOnNavigated;
-end;
+procedure TTaskDialogAccessHelper . _DoOnNavigated:
+    DoOnNavigated
 
-procedure TTaskDialogAccessHelper._DoOnTimer(TickCount: Cardinal; var Reset: Boolean);
-begin
-  DoOnTimer(TickCount, Reset);
-end;
+procedure TTaskDialogAccessHelper . _DoOnTimer ( TickCount : Cardinal ; var Reset : Boolean ):
+    DoOnTimer ( TickCount , Reset )
 
-procedure TTaskDialogAccessHelper._DoOnverificationClicked(Checked: Boolean);
-begin
-  DoOnverificationClicked(Checked);
-end;
+procedure TTaskDialogAccessHelper . _DoOnverificationClicked ( Checked : Boolean ):
+    DoOnverificationClicked ( Checked )
 
-procedure TTaskDialogAccessHelper._DoOnExpandButtonClicked(Expanded: Boolean);
-begin
-  DoOnExpandButtonClicked(Expanded);
-end;
+procedure TTaskDialogAccessHelper . _DoOnExpandButtonClicked ( Expanded : Boolean ):
+    DoOnExpandButtonClicked ( Expanded )
 
-procedure TTaskDialogAccessHelper._DoOnRadioButtonClicked(ButtonID: Integer);
-begin
-  DoOnRadioButtonClicked(ButtonID);
-end;
+procedure TTaskDialogAccessHelper . _DoOnRadioButtonClicked ( ButtonID : Integer ):
+    DoOnRadioButtonClicked ( ButtonID )
 
-procedure TTaskDialogAccessHelper._DoOnHelp;
-begin
-  DoOnHelp;
-end;
+procedure TTaskDialogAccessHelper . _DoOnHelp:
+    DoOnHelp
 
-
-function TaskDialogCallbackProc({%H-}hwnd: HWND; uNotification: UINT;
-  wParam: WPARAM; {%H-}lParam: LPARAM; dwRefData: Long_Ptr): HRESULT; stdcall;
-var
-  Dlg: TTaskDialog absolute dwRefData;
-  CanClose, ResetTimer: Boolean;
-  AUrl: String;
-begin
-  Result := S_OK;
-  case uNotification of
-    TDN_DIALOG_CONSTRUCTED:
-    begin
-      Assert((Dlg is TCustomTaskDialog),'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog');
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      //testing shows that hwnd is the same in all notifications
-      //and since TDN_DIALOG_CONSTRUCTED comes first, just set it here
-      //so any OnTaskDialogxxx event will have access to the correct handle.
-      Dlg._InternalSetDialogHandle(hwnd);
-      Dlg._DoOnDialogConstructed;
-      //{$POP}
-    end;
-    TDN_CREATED:
-    begin
-      Assert((Dlg is TCustomTaskDialog),'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog');
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      Dlg._DoOnDialogCreated;
-      //{$POP}
-    end;
-    TDN_DESTROYED:
-    begin
-      Assert((Dlg is TCustomTaskDialog),'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog');
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      Dlg._DoOnDialogDestroyed;
-      //{$POP}
-    end;
-    TDN_BUTTON_CLICKED:
-    begin
-      Assert((Dlg is TCustomTaskDialog),'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog');
-      CanClose := True;
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      Dlg._DoOnButtonClicked(Dlg.ButtonIDToModalResult(wParam), CanClose);
-      if not CanClose then
-        Result := S_FALSE;
-      //{$POP}
-    end;
-    TDN_HYPERLINK_CLICKED:
-    begin
-      {
+function TaskDialogCallbackProc ( {%H-} hwnd : HWND ; uNotification : UINT ; wParam : WPARAM ; {%H-} lParam : LPARAM ; dwRefData : Long_Ptr ) : HRESULT; stdcall:
+    var
+        Dlg : TTaskDialog absolute dwRefData
+        CanClose , ResetTimer : Boolean
+        AUrl : String
+    Result := S_OK
+    case uNotification of:
+        TDN_DIALOG_CONSTRUCTED:
+            Assert ( ( Dlg is TCustomTaskDialog ) , 'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog' )
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            //testing shows that hwnd is the same in all notifications
+            //and since TDN_DIALOG_CONSTRUCTED comes first, just set it here
+            //so any OnTaskDialogxxx event will have access to the correct handle.
+            Dlg . _InternalSetDialogHandle ( hwnd )
+            Dlg . _DoOnDialogConstructed
+            //{$POP}
+        TDN_CREATED:
+            Assert ( ( Dlg is TCustomTaskDialog ) , 'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog' )
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            Dlg . _DoOnDialogCreated
+            //{$POP}
+        TDN_DESTROYED:
+            Assert ( ( Dlg is TCustomTaskDialog ) , 'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog' )
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            Dlg . _DoOnDialogDestroyed
+            //{$POP}
+        TDN_BUTTON_CLICKED:
+            Assert ( ( Dlg is TCustomTaskDialog ) , 'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog' )
+            CanClose := True
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            Dlg . _DoOnButtonClicked ( Dlg . ButtonIDToModalResult ( wParam ) , CanClose )
+            if not CanClose then:
+                Result := S_FALSE
+            //{$POP}
+        TDN_HYPERLINK_CLICKED:
+            {
       wParam: Must be zero.
       lParam: Pointer to a wide-character string containing the URL of the hyperlink.
       Return value: The return value is ignored.
       }
-      AUrl := Utf16ToUtf8(PWideChar(lParam)); //  <== can this be done safely and passed to OnUrlClicked if AUrls is a local variable here??
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      Dlg._DoOnHyperlinkClicked(AUrl);
-      //{$POP}
-    end;
-    TDN_NAVIGATED:
-    begin
-      {
+            AUrl := Utf16ToUtf8 ( PWideChar ( lParam ) )
+            //  <== can this be done safely and passed to OnUrlClicked if AUrls is a local variable here??
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            Dlg . _DoOnHyperlinkClicked ( AUrl )
+            //{$POP}
+        TDN_NAVIGATED:
+            {
       wParam: Must be zero.
       lParam: Must be zero.
       Return value: The return value is ignored.
       }
-      Assert((Dlg is TCustomTaskDialog),'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog');
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      Dlg._DoOnNavigated;
-      //{$POP}
-    end;
-    TDN_TIMER:
-    begin
-      {
+            Assert ( ( Dlg is TCustomTaskDialog ) , 'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog' )
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            Dlg . _DoOnNavigated
+            //{$POP}
+        TDN_TIMER:
+            {
       wParam: A DWORD that specifies the number of milliseconds since the dialog was created or this notification code returned S_FALSE.
       lParam: Must be zero.
       Return value: To reset the tickcount, the application must return S_FALSE, otherwise the tickcount will continue to increment.
       }
-      Assert((Dlg is TCustomTaskDialog),'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog');
-      ResetTimer := False;
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      Dlg._DoOnTimer(Cardinal(wParam), ResetTimer);
-      //{$POP}
-      if ResetTimer then
-        Result := S_FALSE;
-    end;
-    TDN_VERIFICATION_CLICKED:
-    begin
-      Assert((Dlg is TCustomTaskDialog),'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog');
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      Dlg._DoOnverificationClicked(BOOL(wParam));
-      //{$POP}
-    end;
-    TDN_EXPANDO_BUTTON_CLICKED:
-    begin
-      Assert((Dlg is TCustomTaskDialog),'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog');
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      Dlg._DoOnExpandButtonClicked(BOOL(wParam));
-      //{$POP}
-    end;
-    TDN_RADIO_BUTTON_CLICKED:
-    begin
-      {
+            Assert ( ( Dlg is TCustomTaskDialog ) , 'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog' )
+            ResetTimer := False
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            Dlg . _DoOnTimer ( Cardinal ( wParam ) , ResetTimer )
+            //{$POP}
+            if ResetTimer then:
+                Result := S_FALSE
+        TDN_VERIFICATION_CLICKED:
+            Assert ( ( Dlg is TCustomTaskDialog ) , 'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog' )
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            Dlg . _DoOnverificationClicked ( BOOL ( wParam ) )
+            //{$POP}
+        TDN_EXPANDO_BUTTON_CLICKED:
+            Assert ( ( Dlg is TCustomTaskDialog ) , 'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog' )
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            Dlg . _DoOnExpandButtonClicked ( BOOL ( wParam ) )
+            //{$POP}
+        TDN_RADIO_BUTTON_CLICKED:
+            {
       wParam: An int that specifies the ID corresponding to the radio button that was clicked.
       lParam: Must be zero.
       Return value: The return value is ignored.
       }
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      Dlg._DoOnRadioButtonClicked(wParam);
-      //{$POP}
-    end;
-    TDN_HELP:
-    begin
-      Assert((Dlg is TCustomTaskDialog),'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog');
-      //{$PUSH}
-      //{$ObjectChecks OFF}
-      Dlg._DoOnHelp;
-      //{$POP}
-    end;
-  end;
-end;
-
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            Dlg . _DoOnRadioButtonClicked ( wParam )
+            //{$POP}
+        TDN_HELP:
+            Assert ( ( Dlg is TCustomTaskDialog ) , 'TaskDialogCallbackProc: dwRefData is NOT a TCustomTaskDialog' )
+            //{$PUSH}
+            //{$ObjectChecks OFF}
+            Dlg . _DoOnHelp
+            //{$POP}
 
 type
-  TWideStringArray = array of WideString;
-  TButtonArray = array of TTASKDIALOG_BUTTON;
+    TWideStringArray = array of WideString
+    TButtonArray = array of TTASKDIALOG_BUTTON
 
-
-
-class function TWin32WSTaskDialog.Execute(const ADlg: TCustomTaskDialog; AParentWnd: HWND; out ARadioRes: Integer): Integer;
-var
-  Config: TTASKDIALOGCONFIG;
-  VerifyChecked: BOOL;
-  ButtonCaptions: TWideStringArray;
-  Buttons: TButtonArray;
-  WindowTitle, MainInstruction, Content, VerificationText,
-  ExpandedInformation, ExpandedControlText, CollapsedControlText,
-  Footer: WideString;
-  DefRB, DefBtn, RUCount: Integer;
-  CommonButtons: TTaskDialogCommonButtons;
-  Flags: TTaskDialogFlags;
-  Res: HRESULT;
-
-  procedure PrepareTaskDialogConfig;
-  const
-    TD_BTNMOD: array[TTaskDialogCommonButton] of Integer = (
-      mrOk, mrYes, mrNo, mrCancel, mrRetry, mrAbort);
-    //TD_ICONS: array[TLCLTaskDialogIcon] of integer = (
-    //  0 {tiBlank}, 84 {tiWarning}, 99 {tiQuestion}, 98 {tiError}, 81 {tiInformation}, 0 {tiNotUsed}, 78 {tiShield});
-    //TD_FOOTERICONS: array[TLCLTaskDialogFooterIcon] of integer = (
-    //  0 {tfiBlank}, 84 {tfiWarning}, 99 {tfiQuestion}, 98 {tfiError}, 65533 {tfiInformation}, 65532 {tfiShield});
-
-    TD_ICONS: array[TTaskDialogIcon] of MAKEINTRESOURCEW = (
-      nil, TD_WARNING_ICON, TD_ERROR_ICON, TD_INFORMATION_ICON, TD_SHIELD_ICON, TD_QUESTION_ICON
-    );
-
-    procedure AddTaskDiakogButton(Btns: TTaskDialogButtons; var n: longword; firstID: integer);
+class function TWin32WSTaskDialog . Execute ( const ADlg : TCustomTaskDialog ; AParentWnd : HWND ; out ARadioRes : Integer ) : Integer:
     var
-      i: Integer;
-    begin
-      if (Btns.Count = 0) then
-        Exit;
-      for i := 0 to Btns.Count - 1 do
-      begin
-        if Length(ButtonCaptions)<=RUCount then
-        begin
-          SetLength(ButtonCaptions,RUCount+16);
-          SetLength(Buttons,RUCount+16);
-        end;
-        //disable this for now: what if a caption were to be 'Save to "c:\new_folder\new.work"'' ??
-        //remove later
-        //ButtonCaptions[RUCount] := Utf8ToUtf16(StringReplace(Btns.Items[i].Caption,'\n',#10,[rfReplaceAll]));
-        ButtonCaptions[RUCount] := Utf8ToUtf16(Btns.Items[i].Caption);
-        if (Btns.Items[i] is TTaskDialogButtonItem) and (tfUseCommandLinks in ADlg.Flags) then
-        begin
-          ButtonCaptions[RUCount] := ButtonCaptions[RUCount] + Utf8ToUtf16(#10 + Btns.Items[i].CommandLinkHint);
-        end;
-        Buttons[RUCount].nButtonID := n+firstID;
-        Buttons[RUCount].pszButtonText := PWideChar(ButtonCaptions[RUCount]);
-        inc(n);
-        inc(RUCount);
-      end;
-    end;
+        Config : TTASKDIALOGCONFIG
+        VerifyChecked : BOOL
+        ButtonCaptions : TWideStringArray
+        Buttons : TButtonArray
+        WindowTitle , MainInstruction , Content , VerificationText , ExpandedInformation , ExpandedControlText , CollapsedControlText , Footer : WideString
+        DefRB , DefBtn , RUCount : Integer
+        CommonButtons : TTaskDialogCommonButtons
+        Flags : TTaskDialogFlags
+        Res : HRESULT
 
+    procedure PrepareTaskDialogConfig:
+        const
+            TD_BTNMOD : array [ TTaskDialogCommonButton ] of Integer = ( mrOk , mrYes , mrNo , mrCancel , mrRetry , mrAbort )
+            //TD_ICONS: array[TLCLTaskDialogIcon] of integer = (
+            //  0 {tiBlank}, 84 {tiWarning}, 99 {tiQuestion}, 98 {tiError}, 81 {tiInformation}, 0 {tiNotUsed}, 78 {tiShield});
+            //TD_FOOTERICONS: array[TLCLTaskDialogFooterIcon] of integer = (
+            //  0 {tfiBlank}, 84 {tfiWarning}, 99 {tfiQuestion}, 98 {tfiError}, 65533 {tfiInformation}, 65532 {tfiShield});
 
-  begin
-    WindowTitle := Utf8ToUtf16(ADlg.Caption);
-    if (WindowTitle = '') then
-    begin
-      if (Application.MainForm = nil) then
-        WindowTitle := Utf8ToUtf16(Application.Title)
-      else
-        WindowTitle := Utf8ToUtf16(Application.MainForm.Caption);
-    end;
-    MainInstruction := Utf8ToUtf16(ADlg.Title);
-    if (MainInstruction = '') then
-      MainInstruction := Utf8ToUtf16(IconMessage(ADlg.MainIcon));
-    Content := Utf8ToUtf16(ADlg.Text);
-    VerificationText := Utf8ToUtf16(ADlg.VerificationText);
-    if (AParentWnd = 0) then
-    begin
-      if Assigned(Screen.ActiveCustomForm) then
-        AParentWnd := Screen.ActiveCustomForm.Handle
-      else
-        AParentWnd := 0;
-    end;
-    ExpandedInformation := Utf8ToUtf16(ADlg.ExpandedText);
-    CollapsedControlText := Utf8ToUtf16(ADlg.ExpandButtonCaption);
-    ExpandedControlText := Utf8ToUtf16(ADlg.CollapseButtonCaption);
+            TD_ICONS : array [ TTaskDialogIcon ] of MAKEINTRESOURCEW = ( nil , TD_WARNING_ICON , TD_ERROR_ICON , TD_INFORMATION_ICON , TD_SHIELD_ICON , TD_QUESTION_ICON )
 
-    Footer := Utf8ToUtf16(ADlg.FooterText);
+        procedure AddTaskDiakogButton ( Btns : TTaskDialogButtons ; var n : longword ; firstID : integer ):
+            var
+                i : Integer
+            if ( Btns . Count = 0 ) then:
+                Exit
+            for i := 0 to Btns . Count - 1 do:
+                if Length ( ButtonCaptions ) <= RUCount then:
+                    SetLength ( ButtonCaptions , RUCount + 16 )
+                    SetLength ( Buttons , RUCount + 16 )
+                //disable this for now: what if a caption were to be 'Save to "c:\new_folder\new.work"'' ??
+                //remove later
+                //ButtonCaptions[RUCount] := Utf8ToUtf16(StringReplace(Btns.Items[i].Caption,'\n',#10,[rfReplaceAll]));
+                ButtonCaptions [ RUCount ] := Utf8ToUtf16 ( Btns . Items [ i ] . Caption )
+                if ( Btns . Items [ i ] is TTaskDialogButtonItem ) and ( tfUseCommandLinks in ADlg . Flags ) then:
+                    ButtonCaptions [ RUCount ] := ButtonCaptions [ RUCount ] + Utf8ToUtf16 ( #10 + Btns . Items [ i ] . CommandLinkHint )
+                Buttons [ RUCount ] . nButtonID := n + firstID
+                Buttons [ RUCount ] . pszButtonText := PWideChar ( ButtonCaptions [ RUCount ] )
+                inc ( n )
+                inc ( RUCount )
 
-    if ADlg.RadioButtons.DefaultButton<> nil then
-      DefRB := ADlg.RadioButtons.DefaultButton.Index
-    else
-      DefRB := 0;
-    if ADlg.Buttons.DefaultButton<>nil then
-      DefBtn := ADlg.Buttons.DefaultButton.Index + TaskDialogFirstButtonIndex
-    else
-      DefBtn := TD_BTNMOD[ADlg.DefaultButton];
+        WindowTitle := Utf8ToUtf16 ( ADlg . Caption )
+        if ( WindowTitle = '' ) then:
+            if ( Application . MainForm = nil ) then:
+                WindowTitle := Utf8ToUtf16 ( Application . Title )
+            else:
+                WindowTitle := Utf8ToUtf16 ( Application . MainForm . Caption )
+        MainInstruction := Utf8ToUtf16 ( ADlg . Title )
+        if ( MainInstruction = '' ) then:
+            MainInstruction := Utf8ToUtf16 ( IconMessage ( ADlg . MainIcon ) )
+        Content := Utf8ToUtf16 ( ADlg . Text )
+        VerificationText := Utf8ToUtf16 ( ADlg . VerificationText )
+        if ( AParentWnd = 0 ) then:
+            if Assigned ( Screen . ActiveCustomForm ) then:
+                AParentWnd := Screen . ActiveCustomForm . Handle
+            else:
+                AParentWnd := 0
+        ExpandedInformation := Utf8ToUtf16 ( ADlg . ExpandedText )
+        CollapsedControlText := Utf8ToUtf16 ( ADlg . ExpandButtonCaption )
+        ExpandedControlText := Utf8ToUtf16 ( ADlg . CollapseButtonCaption )
 
-    if (ADlg.CommonButtons = []) and (ADlg.Buttons.Count = 0) then
-    begin
-      CommonButtons := [tcbOk];
-      if (DefBtn = 0) then
-        DefBtn := mrOK;
-    end;
+        Footer := Utf8ToUtf16 ( ADlg . FooterText )
 
-    Config := Default(TTaskDialogConfig);
-    Config.cbSize := SizeOf(TTaskDialogConfig);
-    Config.hwndParent := AParentWnd;
-    Config.pszWindowTitle := PWideChar(WindowTitle);
-    Config.pszMainInstruction := PWideChar(MainInstruction);
-    Config.pszContent := PWideChar(Content);
-    Config.pszVerificationText := PWideChar(VerificationText);
-    Config.pszExpandedInformation := PWideChar(ExpandedInformation);
-    Config.pszCollapsedControlText := PWideChar(CollapsedControlText);
-    Config.pszExpandedControlText := PWideChar(ExpandedControlText);
-    Config.pszFooter := PWideChar(Footer);
-    Config.nDefaultButton := DefBtn;
+        if ADlg . RadioButtons . DefaultButton <> nil then:
+            DefRB := ADlg . RadioButtons . DefaultButton . Index
+        else:
+            DefRB := 0
+        if ADlg . Buttons . DefaultButton <> nil then:
+            DefBtn := ADlg . Buttons . DefaultButton . Index + TaskDialogFirstButtonIndex
+        else:
+            DefBtn := TD_BTNMOD [ ADlg . DefaultButton ]
 
-    RUCount := 0;
-    AddTaskDiakogButton(ADlg.Buttons,Config.cButtons,TaskDialogFirstButtonIndex);
-    AddTaskDiakogButton(ADlg.RadioButtons,Config.cRadioButtons,TaskDialogFirstRadioButtonIndex);
-    if (Config.cButtons > 0) then
-      Config.pButtons := @Buttons[0];
-    if (Config.cRadioButtons > 0) then
-      Config.pRadioButtons := @Buttons[Config.cButtons];
-    Config.dwCommonButtons := TaskDialogCommonButtonsToInteger(ADlg.CommonButtons);
+        if ( ADlg . CommonButtons = [ ] ) and ( ADlg . Buttons . Count = 0 ) then:
+            CommonButtons := [ tcbOk ]
+            if ( DefBtn = 0 ) then:
+                DefBtn := mrOK
 
-    Flags := ADlg.Flags;
-    if (VerificationText <> '') and (tfVerificationFlagChecked in ADlg.Flags) then
-      Include(Flags,tfVerificationFlagChecked)
-    else
-      Exclude(Flags,tfVerificationFlagChecked);
-    if (Config.cButtons=0) and (CommonButtons=[tcbOk]) then
-      Include(Flags,tfAllowDialogCancellation); // just OK -> Esc/Alt+F4 close
+        Config := Default ( TTaskDialogConfig )
+        Config . cbSize := SizeOf ( TTaskDialogConfig )
+        Config . hwndParent := AParentWnd
+        Config . pszWindowTitle := PWideChar ( WindowTitle )
+        Config . pszMainInstruction := PWideChar ( MainInstruction )
+        Config . pszContent := PWideChar ( Content )
+        Config . pszVerificationText := PWideChar ( VerificationText )
+        Config . pszExpandedInformation := PWideChar ( ExpandedInformation )
+        Config . pszCollapsedControlText := PWideChar ( CollapsedControlText )
+        Config . pszExpandedControlText := PWideChar ( ExpandedControlText )
+        Config . pszFooter := PWideChar ( Footer )
+        Config . nDefaultButton := DefBtn
 
-    //while the MS docs say that this flag is ignored if Config.cButtons = 0,
-    //in practice it will make TaskDialogIndirect fail with E_INVALIDARG
-    if (ADlg.Buttons.Count = 0) then
-      Exclude(Flags, tfUseCommandLinks);
-    Config.dwFlags := TaskDialogFlagsToInteger(Flags);
+        RUCount := 0
+        AddTaskDiakogButton ( ADlg . Buttons , Config . cButtons , TaskDialogFirstButtonIndex )
+        AddTaskDiakogButton ( ADlg . RadioButtons , Config . cRadioButtons , TaskDialogFirstRadioButtonIndex )
+        if ( Config . cButtons > 0 ) then:
+            Config . pButtons := @ Buttons [ 0 ]
+        if ( Config . cRadioButtons > 0 ) then:
+            Config . pRadioButtons := @ Buttons [ Config . cButtons ]
+        Config . dwCommonButtons := TaskDialogCommonButtonsToInteger ( ADlg . CommonButtons )
 
-    if not (tfUseHIconMain in Flags) then
-      Config.pszMainIcon := TD_ICONS[ADlg.MainIcon]
-    else
-    begin
-      if Assigned(ADlg.CustomMainIcon) then
-        Config.hMainIcon := ADlg.CustomMainIcon.Handle
-      else
-        Config.hMainIcon := 0;
-    end;
+        Flags := ADlg . Flags
+        if ( VerificationText <> '' ) and ( tfVerificationFlagChecked in ADlg . Flags ) then:
+            Include ( Flags , tfVerificationFlagChecked )
+        else:
+            Exclude ( Flags , tfVerificationFlagChecked )
+        if ( Config . cButtons = 0 ) and ( CommonButtons = [ tcbOk ] ) then:
+            Include ( Flags , tfAllowDialogCancellation )
+        // just OK -> Esc/Alt+F4 close
 
-    if not (tfUseHIconFooter in Flags) then
-      Config.pszFooterIcon := TD_ICONS[ADlg.FooterIcon]
-    else
-    begin
-      if Assigned(ADlg.CustomFooterIcon) then
-        Config.hFooterIcon := ADlg.CustomFooterIcon.Handle
-      else
-        Config.hFooterIcon := 0;
-    end;
+        //while the MS docs say that this flag is ignored if Config.cButtons = 0,
+        //in practice it will make TaskDialogIndirect fail with E_INVALIDARG
+        if ( ADlg . Buttons . Count = 0 ) then:
+            Exclude ( Flags , tfUseCommandLinks )
+        Config . dwFlags := TaskDialogFlagsToInteger ( Flags )
 
-    {
+        if not ( tfUseHIconMain in Flags ) then:
+            Config . pszMainIcon := TD_ICONS [ ADlg . MainIcon ]
+        else:
+            if Assigned ( ADlg . CustomMainIcon ) then:
+                Config . hMainIcon := ADlg . CustomMainIcon . Handle
+            else:
+                Config . hMainIcon := 0
+
+        if not ( tfUseHIconFooter in Flags ) then:
+            Config . pszFooterIcon := TD_ICONS [ ADlg . FooterIcon ]
+        else:
+            if Assigned ( ADlg . CustomFooterIcon ) then:
+                Config . hFooterIcon := ADlg . CustomFooterIcon . Handle
+            else:
+                Config . hFooterIcon := 0
+
+        {
       Although the offcial MS docs (https://learn.microsoft.com/en-us/windows/win32/api/commctrl/ns-commctrl-taskdialogconfig)
       states that setting the flag TDF_NO_DEFAULT_RADIO_BUTTON should cause that no radiobutton
       is selected when the dialog displays, testing shows that (at least on Win10) this only
       works correctly if nDefaultRadioButton does NOT point to a radiobutton in the pRadioButtons array.
     }
-    if not (tfNoDefaultRadioButton in ADlg.Flags) then
-      Config.nDefaultRadioButton := DefRB + TaskDialogFirstRadioButtonIndex;
+        if not ( tfNoDefaultRadioButton in ADlg . Flags ) then:
+            Config . nDefaultRadioButton := DefRB + TaskDialogFirstRadioButtonIndex
 
-    if not (tfSizeToContent in ADlg.Flags) then
-      Config.cxWidth := MulDiv(ADlg.Width, 4, DialogBaseUnits)  // cxWidth needed in "dialog units"
-    else
-      Config.cxWidth := 0; // see: https://learn.microsoft.com/en-us/windows/win32/api/commctrl/ns-commctrl-taskdialogconfig
-    Config.pfCallback := @TaskDialogCallbackProc;
-    Config.lpCallbackData := LONG_PTR(ADlg);
-  end;
+        if not ( tfSizeToContent in ADlg . Flags ) then:
+            Config . cxWidth := MulDiv ( ADlg . Width , 4 , DialogBaseUnits )
+        // cxWidth needed in "dialog units"
+        else:
+            Config . cxWidth := 0
+        // see: https://learn.microsoft.com/en-us/windows/win32/api/commctrl/ns-commctrl-taskdialogconfig
+        Config . pfCallback := @ TaskDialogCallbackProc
+        Config . lpCallbackData := LONG_PTR ( ADlg )
 
+    //if IsConsole then writeln('TWin32WSTaskDialog.Execute A');
+    //if not Assigned(TaskDialogIndirect)  or
+    if not TaskDialogIndirectAvailable or ( tfForceNonNative in ADlg . Flags ) or ( ( tfQuery in ADlg . Flags ) and ( ADlg . QueryChoices . Count > 0 ) ) or ( ( tfSimpleQuery in ADlg . Flags ) and ( ADlg . SimpleQuery <> '' ) ) then:
+        Result := inherited Execute ( ADlg , AParentWnd , ARadioRes )
+    else:
+        ARadioRes := 0
+        PrepareTaskDialogConfig
+        //(TTaskDialog(ADlg), AParentWnd, Config, ButtonCaptions, Buttons);
+        Res := TaskDialogIndirect ( @ Config , @ Result , @ ARadioRes , @ VerifyChecked )
 
-begin
-  //if IsConsole then writeln('TWin32WSTaskDialog.Execute A');
-  //if not Assigned(TaskDialogIndirect)  or
-  if not TaskDialogIndirectAvailable  or
-     (tfForceNonNative in ADlg.Flags) or
-     ((tfQuery in ADlg.Flags) and (ADlg.QueryChoices.Count > 0)) or
-     ((tfSimpleQuery in ADlg.Flags) and (ADlg.SimpleQuery <> ''))
-  then
-    Result := inherited Execute(ADlg, AParentWnd, ARadioRes)
-  else
-  begin
-    ARadioRes := 0;
-    PrepareTaskDialogConfig;//(TTaskDialog(ADlg), AParentWnd, Config, ButtonCaptions, Buttons);
-    Res := TaskDialogIndirect(@Config, @Result, @ARadioRes, @VerifyChecked);
+        if ( Res = S_OK ) then:
+            if VerifyChecked then:
+                ADlg . Flags := ADlg . Flags + [ tfVerificationFlagChecked ]
+            else:
+                ADlg . Flags := ADlg . Flags - [ tfVerificationFlagChecked ]
+        else:
+            if IsConsole then:
+                writeln ( 'TWin32WSTaskDialog.Execute: Call to TaskDialogIndirect failed, result was: ' , LongInt ( Res ) . ToHexString , ' [' , Res , ']' )
+            Result := inherited Execute ( ADlg , AParentWnd , ARadioRes )
+            //probably illegal parameters: fallback to emulated taskdialog
 
-    if (Res = S_OK) then
-    begin
-      if VerifyChecked then
-        ADlg.Flags := ADlg.Flags + [tfVerificationFlagChecked]
-      else
-        ADlg.Flags := ADlg.Flags - [tfVerificationFlagChecked]
-    end
-    else
-    begin
-      if IsConsole then writeln('TWin32WSTaskDialog.Execute: Call to TaskDialogIndirect failed, result was: ',LongInt(Res).ToHexString,'  [',Res,']');
-      Result := inherited Execute(ADlg, AParentWnd, ARadioRes);  //probably illegal parameters: fallback to emulated taskdialog
-    end;
-  end;
-end;
+procedure InitTaskDialogIndirect:
+    var
+        OSVersionInfo : TOSVersionInfo
+        Res : HRESULT
+        {$IFDEF VerboseTaskDialog}
+        DbgOutput : string
+        {$ENDIF}
+    //There is no need to get the address of TaskDialogIndirect.
+    //CommCtrl already has TaskDialogIndirect, which returns E_NOTIMPL if this function is not available in 'comctl32.dll'
+    //We could check that in order to initilaize our TaskDialogIndirect variable.
+    //We shouldn't however set CommCtrl.TaskDialogIndirect to nil, other (third party) code may rely on in not ever being nil.
 
-procedure InitTaskDialogIndirect;
-var
-  OSVersionInfo: TOSVersionInfo;
-  Res: HRESULT;
-  {$IFDEF VerboseTaskDialog}
-  DbgOutput: string;
-  {$ENDIF}
-begin
-  //There is no need to get the address of TaskDialogIndirect.
-  //CommCtrl already has TaskDialogIndirect, which returns E_NOTIMPL if this function is not available in 'comctl32.dll'
-  //We could check that in order to initilaize our TaskDialogIndirect variable.
-  //We shouldn't however set CommCtrl.TaskDialogIndirect to nil, other (third party) code may rely on in not ever being nil.
+    Res := TaskDialogIndirect ( nil , nil , nil , nil )
 
-  Res := TaskDialogIndirect(nil,nil,nil,nil);
+    {$IFDEF VerboseTaskDialog}
+    DbgOutput := 'InitTaskDialogIndirect: TaskDialogIndirect(nil,nil,nil,nil)=$' + LongInt ( Res ) . ToHexString
+    if ( Res = E_INVALIDARG ) then:
+        DbgOutput := DbgOutput + ' (=E_INVALIDARG)'
+    DebugLn ( DbgOutput )
+    {$ENDIF}
 
-  {$IFDEF VerboseTaskDialog}
-  DbgOutput := 'InitTaskDialogIndirect: TaskDialogIndirect(nil,nil,nil,nil)=$' + LongInt(Res).ToHexString;
-  if (Res = E_INVALIDARG) then
-    DbgOutput := DbgOutput + ' (=E_INVALIDARG)';
-  DebugLn(DbgOutput);
-  {$ENDIF}
+    TaskDialogIndirectAvailable := ( Res = E_INVALIDARG )
+    //(Res <> E_NOTIMPL);
 
-  TaskDialogIndirectAvailable := (Res = E_INVALIDARG);//(Res <> E_NOTIMPL);
+    {$IFDEF VerboseTaskDialog}
+    DebugLn ( 'InitTaskDialogIndirect: TaskDialogIndirectAvailable=' + BoolToStr ( TaskDialogIndirectAvailable , True ) )
+    {$ENDIF}
 
-  {$IFDEF VerboseTaskDialog}
-  DebugLn('InitTaskDialogIndirect: TaskDialogIndirectAvailable='+BoolToStr(TaskDialogIndirectAvailable, True));
-  {$ENDIF}
-
-  //OSVersionInfo.dwOSVersionInfoSize := sizeof(OSVersionInfo);
-  //GetVersionEx(OSVersionInfo);
-  //if OSVersionInfo.dwMajorVersion<6 then
-  //  TaskDialogIndirect := nil else
-  //  Pointer(TaskDialogIndirect) := GetProcAddress(GetModuleHandle(comctl32),'TaskDialogIndirect');
-end;
-
+    //OSVersionInfo.dwOSVersionInfoSize := sizeof(OSVersionInfo);
+    //GetVersionEx(OSVersionInfo);
+    //if OSVersionInfo.dwMajorVersion<6 then
+    //  TaskDialogIndirect := nil else
+    //  Pointer(TaskDialogIndirect) := GetProcAddress(GetModuleHandle(comctl32),'TaskDialogIndirect');
 
 initialization
-  if (Win32MajorVersion = 4) then
-    OpenFileNameSize := SizeOf(OPENFILENAME_NT4)
-  else
-    OpenFileNameSize := SizeOf(OPENFILENAME);
-  InitTaskDialogIndirect;
+if ( Win32MajorVersion = 4 ) then:
+    OpenFileNameSize := SizeOf ( OPENFILENAME_NT4 )
+else:
+    OpenFileNameSize := SizeOf ( OPENFILENAME )
+InitTaskDialogIndirect
 
 finalization
-  FreeXPStyleFallBackList
+FreeXPStyleFallBackList
 end.

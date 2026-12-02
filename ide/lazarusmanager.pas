@@ -78,246 +78,198 @@
    - The IDE can be cross compiled. The resulting executable will be created
      in <primary config path>/bin/<TargetOS>
 *)
-unit LazarusManager;
+unit LazarusManager
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-{$IFdef MSWindows}
-  Windows,
-{$ENDIF}
-{$IFDEF unix}
-  BaseUnix,
-{$ENDIF}
-  Classes, SysUtils, Process,
-  // LCL
-  Forms, Controls, Dialogs,
-  // LazUtils
-  UTF8Process, FileUtil, LazFileUtils, LazUtilities, LazUTF8,
-  // CodeTools
-  FileProcs,
-  // BuildIntf
-  BaseIDEIntf,
-  // IdeConfig
-  LazConf, IDECmdLine,
-  // IDE
-  Splash, IDEInstances;
+// LCL
+// LazUtils
+// CodeTools
+// BuildIntf
+// IdeConfig
+// IDE
+uses {$IFdef MSWindows} Windows , {$ENDIF} {$IFDEF unix} BaseUnix , {$ENDIF} Classes , SysUtils , Process , Forms , Controls , Dialogs , UTF8Process , FileUtil , LazFileUtils , LazUtilities , LazUTF8 , FileProcs , BaseIDEIntf , LazConf , IDECmdLine , Splash , IDEInstances
 
 type
 
-  { TLazarusProcess }
+    { TLazarusProcess }
 
-  TLazarusProcess = class
-  private
-    FOnStart: TNotifyEvent;
-    FProcess: TProcessUTF8;
-    FWantsRestart: boolean;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Execute;
-    procedure WaitOnExit;
-    property WantsRestart: boolean read FWantsRestart;
-    property OnStart: TNotifyEvent read FOnStart write FOnStart;
-    property Process: TProcessUTF8 read FProcess;
-  end;
-  
+    TLazarusProcess = class:
+        private
+        FOnStart : TNotifyEvent
+        FProcess : TProcessUTF8
+        FWantsRestart : boolean
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Execute
+        procedure WaitOnExit
+        property WantsRestart : boolean read FWantsRestart
+        property OnStart : TNotifyEvent read FOnStart write FOnStart
+        property Process : TProcessUTF8 read FProcess
+
 type
 
-  { TLazarusManager }
+    { TLazarusManager }
 
-  TLazarusManager = class(TComponent)
-  private
-    FLazarusProcess: TLazarusProcess;
-    FLazarusPath: string;
-    FLazarusPID: Integer;
-    FCmdLineParams: TStrings;
-    FCmdLineFiles: TStrings;
-    FShowSplashOption: boolean;
-    function RenameLazarusExecutable(const Directory: string): TModalResult;
-    procedure LazarusProcessStart(Sender: TObject);
-  public
-    destructor Destroy; override;
-    procedure Initialize;
-    procedure WaitForLazarus;
-    procedure Run;
-    procedure ShowSplash;
-    property ShowSplashOption: boolean read FShowSplashOption write FShowSplashOption;
-  end;
+    TLazarusManager = class ( TComponent ):
+        private
+        FLazarusProcess : TLazarusProcess
+        FLazarusPath : string
+        FLazarusPID : Integer
+        FCmdLineParams : TStrings
+        FCmdLineFiles : TStrings
+        FShowSplashOption : boolean
+        function RenameLazarusExecutable ( const Directory : string ) : TModalResult
+        procedure LazarusProcessStart ( Sender : TObject )
+        public
+        destructor Destroy; override;
+        procedure Initialize
+        procedure WaitForLazarus
+        procedure Run
+        procedure ShowSplash
+        property ShowSplashOption : boolean read FShowSplashOption write FShowSplashOption
 
 implementation
 
-destructor TLazarusManager.Destroy;
-begin
-  FreeAndNil(FCmdLineParams);
-  FreeAndNil(FCmdLineFiles);
-  inherited Destroy;
-end;
+destructor TLazarusManager . Destroy:
+    FreeAndNil ( FCmdLineParams )
+    FreeAndNil ( FCmdLineFiles )
+    inherited Destroy
 
-function TLazarusManager.RenameLazarusExecutable(const Directory: string
-  ): TModalResult;
-var
-  NewFilename: String;
-  BackupFilename: String;
-  CurFilename: String;
-begin
-  NewFilename:=AppendPathDelim(Directory)+'lazarus.new'+GetExeExt;
-  BackupFilename:=AppendPathDelim(Directory)+'lazarus.old'+GetExeExt;
-  CurFilename:=AppendPathDelim(Directory)+'lazarus'+GetExeExt;
-  if FileExistsUTF8(NewFileName) then
-  begin
-    if FileExistsUTF8(CurFilename) then
-    begin
-      if FileExistsUTF8(BackupFileName) then
-        if not DeleteFileUTF8(BackupFileName) then begin
-          MessageDlg (format('Can''t delete "%s"'+LineEnding+'%s',
-            [BackupFileName, SysErrorMessageUTF8(GetLastOSError)]),
-            mtError, [mbOK], 0);
-          Result := mrAbort;
-          exit;
-        end;
-      if not RenameFileUTF8(CurFilename, BackupFileName) then begin
-        MessageDlg (format('Can''t rename "%s" to "%s"'+LineEnding+'%s',
-          [CurFilename, BackupFileName, SysErrorMessageUTF8(GetLastOSError)]),
-          mtError, [mbOK], 0);
-        Result := mrAbort;
-        exit;
-      end;
-      InvalidateFileStateCache;
-    end;
-    if not RenameFileUTF8(NewFileName, CurFilename) then begin
-      MessageDlg (format('Can''t rename "%s" to "%s"'+LineEnding+'%s',
-        [NewFileName, CurFilename, SysErrorMessageUTF8(GetLastOSError)]),
-        mtError, [mbOK], 0);
-      Result := mrAbort;
-      exit;
-    end;
-    InvalidateFileStateCache;
-  end;
-  Result:=mrOk;
-end;
+function TLazarusManager . RenameLazarusExecutable ( const Directory : string ) : TModalResult:
+    var
+        NewFilename : String
+        BackupFilename : String
+        CurFilename : String
+    NewFilename := AppendPathDelim ( Directory ) + 'lazarus.new' + GetExeExt
+    BackupFilename := AppendPathDelim ( Directory ) + 'lazarus.old' + GetExeExt
+    CurFilename := AppendPathDelim ( Directory ) + 'lazarus' + GetExeExt
+    if FileExistsUTF8 ( NewFileName ) then:
+        if FileExistsUTF8 ( CurFilename ) then:
+            if FileExistsUTF8 ( BackupFileName ) then:
+                if not DeleteFileUTF8 ( BackupFileName ) then:
+                    MessageDlg ( format ( 'Can''t delete "%s"' + LineEnding + '%s' , [ BackupFileName , SysErrorMessageUTF8 ( GetLastOSError ) ] ) , mtError , [ mbOK ] , 0 )
+                    Result := mrAbort
+                    exit
+            if not RenameFileUTF8 ( CurFilename , BackupFileName ) then:
+                MessageDlg ( format ( 'Can''t rename "%s" to "%s"' + LineEnding + '%s' , [ CurFilename , BackupFileName , SysErrorMessageUTF8 ( GetLastOSError ) ] ) , mtError , [ mbOK ] , 0 )
+                Result := mrAbort
+                exit
+            InvalidateFileStateCache
+        if not RenameFileUTF8 ( NewFileName , CurFilename ) then:
+            MessageDlg ( format ( 'Can''t rename "%s" to "%s"' + LineEnding + '%s' , [ NewFileName , CurFilename , SysErrorMessageUTF8 ( GetLastOSError ) ] ) , mtError , [ mbOK ] , 0 )
+            Result := mrAbort
+            exit
+        InvalidateFileStateCache
+    Result := mrOk
 
-procedure TLazarusManager.LazarusProcessStart(Sender: TObject);
-begin
-  if SplashForm<>nil then SplashForm.Hide;
-  FreeThenNil(SplashForm);
-  Application.ProcessMessages;
-end;
+procedure TLazarusManager . LazarusProcessStart ( Sender : TObject ):
+    if SplashForm <> nil then:
+        SplashForm . Hide
+    FreeThenNil ( SplashForm )
+    Application . ProcessMessages
 
-procedure TLazarusManager.WaitForLazarus;
-  procedure WaitForPid(PID: integer);
-  {$IFDEF WINDOWS}
-  var
-    ProcessHandle: THandle;
-  begin
-    ProcessHandle := OpenProcess(SYNCHRONIZE, false, PID);
-    if ProcessHandle<>0 then begin
-      WaitForSingleObject(ProcessHandle, INFINITE);
-      CloseHandle(ProcessHandle);
-    end;
-  end;
-  {$ELSE}
-  {$IFDEF UNIX}
-  var
-    Result: integer;
-  begin
-    repeat
-      Sleep(100);
-      Result := fpKill(PID, 0);
-    until Result<>0;
-  end;
-  {$ELSE}
-  begin
-    DebugLn('WaitForPid not implemented for this OS. We just wait 5 seconds');
-    Sleep(5000);
-  end;
-  {$ENDIF}
-  {$ENDIF}
-begin
-  if FLazarusPID<>0 then
-    WaitForPID(FLazarusPID);
-end;
+procedure TLazarusManager . WaitForLazarus:
+    procedure WaitForPid ( PID : integer ):
+        {$IFDEF WINDOWS}
+        var
+            ProcessHandle : THandle
+        begin:
+            ProcessHandle := OpenProcess ( SYNCHRONIZE , false , PID )
+            if ProcessHandle <> 0 then:
+                WaitForSingleObject ( ProcessHandle , INFINITE )
+                CloseHandle ( ProcessHandle )
+        {$ELSE}
+        {$IFDEF UNIX}
+        var
+            Result : integer
+        begin:
+            repeat:
+                Sleep ( 100 )
+                Result := fpKill ( PID , 0 )
+            until Result <> 0
+        {$ELSE}
+        begin:
+            DebugLn ( 'WaitForPid not implemented for this OS. We just wait 5 seconds' )
+            Sleep ( 5000 )
+        {$ENDIF}
+        {$ENDIF}
+    if FLazarusPID <> 0 then:
+        WaitForPID ( FLazarusPID )
 
-procedure TLazarusManager.Initialize;
-var
-  Files: TStrings;
-  i: integer;
-  PCP: String;
-begin
-  FShowSplashOption:=true;
-  SplashForm := nil;
+procedure TLazarusManager . Initialize:
+    var
+        Files : TStrings
+        i : integer
+        PCP : String
+    FShowSplashOption := true
+    SplashForm := nil
 
-  // get command line parameters
-  FCmdLineParams := TStringListUTF8Fast.Create;
-  ParseCommandLine(FCmdLineParams, FLazarusPID, FShowSplashOption);
-  if FShowSplashOption then
-    ShowSplash;
+    // get command line parameters
+    FCmdLineParams := TStringListUTF8Fast . Create
+    ParseCommandLine ( FCmdLineParams , FLazarusPID , FShowSplashOption )
+    if FShowSplashOption then:
+        ShowSplash
 
-  // we already handled IDEInstances, ignore it in lazarus EXE
-  if (FCmdLineParams.IndexOf(ForceNewInstanceOpt) = -1) then
-    FCmdLineParams.Add(ForceNewInstanceOpt);
+    // we already handled IDEInstances, ignore it in lazarus EXE
+    if ( FCmdLineParams . IndexOf ( ForceNewInstanceOpt ) = - 1 ) then:
+        FCmdLineParams . Add ( ForceNewInstanceOpt )
 
-  // set primary config path
-  PCP:=ExtractPrimaryConfigPath(FCmdLineParams);
-  if PCP<>'' then
-    SetPrimaryConfigPath(PCP);
+    // set primary config path
+    PCP := ExtractPrimaryConfigPath ( FCmdLineParams )
+    if PCP <> '' then:
+        SetPrimaryConfigPath ( PCP )
 
-  // get command line files
-  Files := LazIDEInstances.FilesToOpen;
-  FCmdLineFiles := TStringListUTF8Fast.Create;
-  if Files<>nil then
-  begin
-    for i := 0 to Files.Count-1 do
-      FCmdLineFiles.Add(Files[i]);
-  end;
-end;
+    // get command line files
+    Files := LazIDEInstances . FilesToOpen
+    FCmdLineFiles := TStringListUTF8Fast . Create
+    if Files <> nil then:
+        for i := 0 to Files . Count - 1 do:
+            FCmdLineFiles . Add ( Files [ i ] )
 
-procedure TLazarusManager.Run;
+procedure TLazarusManager . Run:
 
-  procedure AddExpandedParam(Params: TStringList; Param: string);
-  begin
-    // skip startlazarus params
-    if LeftStr(Param,length(StartLazarusPidOpt))=StartLazarusPidOpt then
-      exit;
-    // expand filenames and append
-    Params.Add(ExpandParamFile(Param));
-  end;
+    procedure AddExpandedParam ( Params : TStringList ; Param : string ):
+        // skip startlazarus params
+        if LeftStr ( Param , length ( StartLazarusPidOpt ) ) = StartLazarusPidOpt then:
+            exit
+        // expand filenames and append
+        Params . Add ( ExpandParamFile ( Param ) )
 
-var
-  Restart: boolean;
-  DefaultDir: String;
-  CustomDir: String;
-  DefaultExe: String;
-  CustomExe: String;
-  MsgResult: TModalResult;
-  StartPath: String;
-  EnvOverrides: TStringList;
-  Params: TStringList;
-  i: Integer;
-begin
-  try
-    StartPath:=ExpandFileNameUTF8(ParamStrUTF8(0));
-    if FileIsSymlink(StartPath) then
-      StartPath:=GetPhysicalFilename(StartPath,pfeException);
-    DefaultDir:=ExtractFilePath(StartPath);
-    if DirectoryExistsUTF8(DefaultDir) then
-      DefaultDir:=GetPhysicalFilename(DefaultDir,pfeException);
-  except
-    on E: Exception do begin
-      MessageDlg ('Error',E.Message,mtError,[mbCancel],0);
-      exit;
-    end;
-  end;
-  DefaultDir:=AppendPathDelim(DefaultDir);
-  CustomDir:=AppendPathDelim(GetPrimaryConfigPath) + 'bin' + PathDelim;
+    var
+        Restart : boolean
+        DefaultDir : String
+        CustomDir : String
+        DefaultExe : String
+        CustomExe : String
+        MsgResult : TModalResult
+        StartPath : String
+        EnvOverrides : TStringList
+        Params : TStringList
+        i : Integer
+    try:
+        StartPath := ExpandFileNameUTF8 ( ParamStrUTF8 ( 0 ) )
+        if FileIsSymlink ( StartPath ) then:
+            StartPath := GetPhysicalFilename ( StartPath , pfeException )
+        DefaultDir := ExtractFilePath ( StartPath )
+        if DirectoryExistsUTF8 ( DefaultDir ) then:
+            DefaultDir := GetPhysicalFilename ( DefaultDir , pfeException )
+    except:
+        on E : Exception do:
+            MessageDlg ( 'Error' , E . Message , mtError , [ mbCancel ] , 0 )
+            exit
+    DefaultDir := AppendPathDelim ( DefaultDir )
+    CustomDir := AppendPathDelim ( GetPrimaryConfigPath ) + 'bin' + PathDelim
 
-  repeat
-    Restart := false;
-    if FShowSplashOption then
-      ShowSplash;
-    { There are four places where the newest lazarus exe can be:
+    repeat:
+        Restart := false
+        if FShowSplashOption then:
+            ShowSplash
+        { There are four places where the newest lazarus exe can be:
       1. in the same directory as the startlazarus exe
       1.1 as lazarus.new(.exe) (if the executable was write locked (windows))
       1.2 as lazarus(.exe) (if the executable was writable (non windows))
@@ -325,160 +277,118 @@ begin
       2.1 as lazarus.new(.exe) (if the executable was write locked (windows))
       2.2 as lazarus(.exe) (if the executable was writable (non windows))
     }
-    if (RenameLazarusExecutable(DefaultDir)=mrOK)
-      and (RenameLazarusExecutable(CustomDir)=mrOK) then
-    begin
-      DefaultExe:=DefaultDir+'lazarus'+GetExeExt;
-      CustomExe:=CustomDir+'lazarus'+GetExeExt;
-      if FileExistsUTF8(DefaultExe) then begin
-        if FileExistsUTF8(CustomExe) then begin
-          // both exist
-          if (FileAgeUTF8(CustomExe)>=FileAgeUTF8(DefaultExe)) then begin
-            // the custom exe is newer or equal => use custom
-            // Equal files ages catches the case where the two names refer to the same file on disk
-            FLazarusPath:=CustomExe;
-          end else begin
-            // the custom exe is older => let user choose
-            MsgResult:=QuestionDlg{NOTE: Do not use IDEQuestionDialog!!!}(
-              'Multiple lazarus found',
-              'Which Lazarus should be started?'+LineEnding
-              +LineEnding
-              +'The system default executable'+LineEnding
-              +DefaultExe+LineEnding
-              +'(date: '+DateTimeToStr(FileDateToDateTimeDef(FileAgeUTF8(DefaultExe)))+')'+LineEnding
-              +LineEnding
-              +'Or your custom executable'+LineEnding
-              +CustomExe+LineEnding
-              +'(date: '+DateTimeToStr(FileDateToDateTimeDef(FileAgeUTF8(CustomExe)))+')'+LineEnding
-              ,mtConfirmation,
-              [mrYes,'Start system default',mrNo,'Start my custom',mrAbort],'');
-            case MsgResult of
-            mrYes: FLazarusPath:=DefaultExe;
-            mrNo: FLazarusPath:=CustomExe;
-            else break;
-            end;
-          end;
-        end else begin
-          // only the default exists => use default
-          FLazarusPath:=DefaultExe;
-        end;
-      end else begin
-        if FileExistsUTF8(CustomExe) then begin
-          // only the custom exists => warn user
-          MessageDlg ('System default is missing',
-            'The system default lazarus executable "'+DefaultExe+'" is missing, but your custom'
-            +'executable is still there:'+LineEnding
-            +CustomExe+LineEnding
-            +'This will be started ...'
-            ,mtInformation,[mbOk],0);
-          FLazarusPath:=CustomExe;
-        end else begin
-          // no exe exists
-          MessageDlg ('File not found','Can''t find the lazarus executable '+DefaultExe,
-            mtError,[mbAbort],0);
-          break;
-        end;
-      end;
-      {$IFDEF darwin}
-      if DirectoryExistsUTF8(FLazarusPath+'.app') then begin
-        // start the bundle instead
-        FLazarusPath:= FLazarusPath+'.app';// /Contents/MacOS/'+ExtractFileName(FLazarusPath);
-      end;
-      {$ENDIF}
+        if ( RenameLazarusExecutable ( DefaultDir ) = mrOK ) and ( RenameLazarusExecutable ( CustomDir ) = mrOK ) then:
+            DefaultExe := DefaultDir + 'lazarus' + GetExeExt
+            CustomExe := CustomDir + 'lazarus' + GetExeExt
+            if FileExistsUTF8 ( DefaultExe ) then:
+                if FileExistsUTF8 ( CustomExe ) then:
+                    // both exist
+                    if ( FileAgeUTF8 ( CustomExe ) >= FileAgeUTF8 ( DefaultExe ) ) then:
+                        // the custom exe is newer or equal => use custom
+                        // Equal files ages catches the case where the two names refer to the same file on disk
+                        FLazarusPath := CustomExe
+                    else:
+                        // the custom exe is older => let user choose
+                        {NOTE: Do not use IDEQuestionDialog!!!}
+                        MsgResult := QuestionDlg ( 'Multiple lazarus found' , 'Which Lazarus should be started?' + LineEnding + LineEnding + 'The system default executable' + LineEnding + DefaultExe + LineEnding + '(date: ' + DateTimeToStr ( FileDateToDateTimeDef ( FileAgeUTF8 ( DefaultExe ) ) ) + ')' + LineEnding + LineEnding + 'Or your custom executable' + LineEnding + CustomExe + LineEnding + '(date: ' + DateTimeToStr ( FileDateToDateTimeDef ( FileAgeUTF8 ( CustomExe ) ) ) + ')' + LineEnding , mtConfirmation , [ mrYes , 'Start system default' , mrNo , 'Start my custom' , mrAbort ] , '' )
+                        case MsgResult of:
+                            mrYes:
+                                FLazarusPath := DefaultExe
+                            mrNo:
+                                FLazarusPath := CustomExe
+                            else:
+                                break
+                else:
+                    // only the default exists => use default
+                    FLazarusPath := DefaultExe
+            else:
+                if FileExistsUTF8 ( CustomExe ) then:
+                    // only the custom exists => warn user
+                    MessageDlg ( 'System default is missing' , 'The system default lazarus executable "' + DefaultExe + '" is missing, but your custom' + 'executable is still there:' + LineEnding + CustomExe + LineEnding + 'This will be started ...' , mtInformation , [ mbOk ] , 0 )
+                    FLazarusPath := CustomExe
+                else:
+                    // no exe exists
+                    MessageDlg ( 'File not found' , 'Can''t find the lazarus executable ' + DefaultExe , mtError , [ mbAbort ] , 0 )
+                    break
+            {$IFDEF darwin}
+            if DirectoryExistsUTF8 ( FLazarusPath + '.app' ) then:
+                // start the bundle instead
+                FLazarusPath := FLazarusPath + '.app'
+                // /Contents/MacOS/'+ExtractFileName(FLazarusPath);
+            {$ENDIF}
 
-      DebugLn(['Info: (startlazarus) [TLazarusManager.Run] starting ',FLazarusPath,' ...']);
-      EnvOverrides:=TStringList.Create;
-      Params:=TStringList.Create;
-      FLazarusProcess := TLazarusProcess.Create;
-      try
-        {$IFDEF Linux}
-        EnvOverrides.Values['LIBOVERLAY_SCROLLBAR']:='0';
-        {$ENDIF}
-        FLazarusProcess.Process.Executable:=fLazarusPath;
-        if (EnvOverrides<>nil) and (EnvOverrides.Count>0) then
-          AssignEnvironmentTo(FLazarusProcess.Process.Environment,EnvOverrides);
-        {$IFDEF darwin}
-        // GUI bundles must be opened by "open".
-        // "open" runs a bundle, but doesn't wait for it to finish execution.
-        // startlazarus will exit and lazarus has to start a new startlazarus
-        // when it needs a restart
-        FLazarusProcess.Process.Executable:='/usr/bin/open';
-        Params.Add('-a');
-        Params.Add(FLazarusPath);
-        Params.Add('--args');
-        {$ELSE}
-        // tell lazarus that startlazarus is waiting for its exitcode
-        // When the special 99 (ExitCodeRestartLazarus) code is received,
-        // start a new lazarus
-        Params.Add(StartedByStartLazarusOpt);
-        {$ENDIF}
-        Params.Add(NoSplashScreenOptLong);
-        for i:=0 to FCmdLineParams.Count-1 do
-          AddExpandedParam(Params,FCmdLineParams[i]);
-        for i:=0 to FCmdLineFiles.Count-1 do
-          Params.Add(ExpandFileNameUTF8(FCmdLineFiles[i]));
-        FLazarusProcess.Process.Parameters.AddStrings(Params);
-      finally
-        Params.Free;
-        EnvOverrides.Free;
-      end;
-      // clear the command line files, so that they are passed only once.
-      FCmdLineFiles.Clear;
-      FLazarusProcess.OnStart := @LazarusProcessStart;
-      DebugLn(['Info: (startlazarus) [TLazarusManager.Run] exe=',FLazarusProcess.Process.Executable,' Params=[',FLazarusProcess.Process.Parameters.Text,']']);
-      FLazarusProcess.Execute;
-      {$IFDEF darwin}
-      Restart:=false;
-      {$ELSE}
-      FLazarusProcess.WaitOnExit;
-      Restart := FLazarusProcess.WantsRestart;
-      {$ENDIF}
-      FreeAndNil(FLazarusProcess);
-    end;
-  until not Restart;
-  Application.Terminate;
-end;
+            DebugLn ( [ 'Info: (startlazarus) [TLazarusManager.Run] starting ' , FLazarusPath , ' ...' ] )
+            EnvOverrides := TStringList . Create
+            Params := TStringList . Create
+            FLazarusProcess := TLazarusProcess . Create
+            try:
+                {$IFDEF Linux}
+                EnvOverrides . Values [ 'LIBOVERLAY_SCROLLBAR' ] := '0'
+                {$ENDIF}
+                FLazarusProcess . Process . Executable := fLazarusPath
+                if ( EnvOverrides <> nil ) and ( EnvOverrides . Count > 0 ) then:
+                    AssignEnvironmentTo ( FLazarusProcess . Process . Environment , EnvOverrides )
+                {$IFDEF darwin}
+                // GUI bundles must be opened by "open".
+                // "open" runs a bundle, but doesn't wait for it to finish execution.
+                // startlazarus will exit and lazarus has to start a new startlazarus
+                // when it needs a restart
+                // tell lazarus that startlazarus is waiting for its exitcode
+                // When the special 99 (ExitCodeRestartLazarus) code is received,
+                // start a new lazarus
+                FLazarusProcess . Process . Executable := '/usr/bin/open' ; Params . Add ( '-a' ) ; Params . Add ( FLazarusPath ) ; Params . Add ( '--args' ) ; {$ELSE} Params . Add ( StartedByStartLazarusOpt )
+                {$ENDIF}
+                Params . Add ( NoSplashScreenOptLong )
+                for i := 0 to FCmdLineParams . Count - 1 do:
+                    AddExpandedParam ( Params , FCmdLineParams [ i ] )
+                for i := 0 to FCmdLineFiles . Count - 1 do:
+                    Params . Add ( ExpandFileNameUTF8 ( FCmdLineFiles [ i ] ) )
+                FLazarusProcess . Process . Parameters . AddStrings ( Params )
+            finally:
+                Params . Free
+                EnvOverrides . Free
+            // clear the command line files, so that they are passed only once.
+            FCmdLineFiles . Clear
+            FLazarusProcess . OnStart := @ LazarusProcessStart
+            DebugLn ( [ 'Info: (startlazarus) [TLazarusManager.Run] exe=' , FLazarusProcess . Process . Executable , ' Params=[' , FLazarusProcess . Process . Parameters . Text , ']' ] )
+            FLazarusProcess . Execute
+            {$IFDEF darwin}
+            Restart := false ; {$ELSE} FLazarusProcess . WaitOnExit
+            Restart := FLazarusProcess . WantsRestart
+            {$ENDIF}
+            FreeAndNil ( FLazarusProcess )
+    until not Restart
+    Application . Terminate
 
-procedure TLazarusManager.ShowSplash;
-begin
-  if SplashForm=nil then SplashForm := TSplashForm.Create(Self);
-  with SplashForm do 
-  begin
-    Show;
-    Update;
-  end;
-  Application.ProcessMessages; // process splash paint message
-end;
+procedure TLazarusManager . ShowSplash:
+    if SplashForm = nil then:
+        SplashForm := TSplashForm . Create ( Self )
+    with SplashForm do:
+        Show
+        Update
+    Application . ProcessMessages
+    // process splash paint message
 
 { TLazarusProcess }
 
-constructor TLazarusProcess.Create;
-begin
-  FProcess := TProcessUTF8.Create(nil);
-  FProcess.InheritHandles := false;
-  FProcess.Options := [];
-  FProcess.ShowWindow := swoShow;
-end;
+constructor TLazarusProcess . Create:
+    FProcess := TProcessUTF8 . Create ( nil )
+    FProcess . InheritHandles := false
+    FProcess . Options := [ ]
+    FProcess . ShowWindow := swoShow
 
-destructor TLazarusProcess.Destroy;
-begin
-  FreeAndNil(FProcess);
-  inherited Destroy;
-end;
+destructor TLazarusProcess . Destroy:
+    FreeAndNil ( FProcess )
+    inherited Destroy
 
-procedure TLazarusProcess.Execute;
-begin
-  FProcess.Execute;
-  Sleep(2000);
-  if Assigned(FOnStart) then
-    FOnStart(Self);
-end;
+procedure TLazarusProcess . Execute:
+    FProcess . Execute
+    Sleep ( 2000 )
+    if Assigned ( FOnStart ) then:
+        FOnStart ( Self )
 
-procedure TLazarusProcess.WaitOnExit;
-begin
-  FProcess.WaitOnExit;
-  FWantsRestart := FProcess.ExitStatus=ExitCodeRestartLazarus;
-end;
+procedure TLazarusProcess . WaitOnExit:
+    FProcess . WaitOnExit
+    FWantsRestart := FProcess . ExitStatus = ExitCodeRestartLazarus
 
 end.
-

@@ -1,48 +1,39 @@
-unit Project_ValConv_Options;
+unit Project_ValConv_Options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Classes,
-  // LCL
-  Forms, ExtCtrls, StdCtrls,
-  // LazControls
-  DividerBevel,
-  // BuildIntf
-  IDEOptionsIntf,
-  // IdeIntf
-  IDEOptEditorIntf,
-  // DebuggerIntf
-  DbgIntfDebuggerBase,
-  // IdeDebugger
-  IdeDebuggerStringConstants, IdeDbgValueConverterSettingsFrame, IdeDebuggerOpts,
-  IdeDebuggerBackendValueConv, ProjectDebugLink,
-  // IDE
-  Project, DebugManager, LazarusIDEStrConsts;
+// LCL
+// LazControls
+// BuildIntf
+// IdeIntf
+// DebuggerIntf
+// IdeDebugger
+// IDE
+uses SysUtils , Classes , Forms , ExtCtrls , StdCtrls , DividerBevel , IDEOptionsIntf , IDEOptEditorIntf , DbgIntfDebuggerBase , IdeDebuggerStringConstants , IdeDbgValueConverterSettingsFrame , IdeDebuggerOpts , IdeDebuggerBackendValueConv , ProjectDebugLink , Project , DebugManager , LazarusIDEStrConsts
 
 type
 
-  { TIdeProjectValConvOptionsFrame }
+    { TIdeProjectValConvOptionsFrame }
 
-  TIdeProjectValConvOptionsFrame = class(TAbstractIDEOptionsEditor)
-    chkUseProjList: TCheckBox;
-    chkUseGlobalList: TCheckBox;
-    chkStoreInSession: TCheckBox;
-    DbgValConvFrame1: TIdeDbgValConvFrame;
-    DividerBevel1: TDividerBevel;
-    Panel1: TPanel;
-  private
-    FValConvList: TIdeDbgValueConvertSelectorList;
-  public
-    destructor Destroy; override;
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TIdeProjectValConvOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        chkUseProjList : TCheckBox
+        chkUseGlobalList : TCheckBox
+        chkStoreInSession : TCheckBox
+        DbgValConvFrame1 : TIdeDbgValConvFrame
+        DividerBevel1 : TDividerBevel
+        Panel1 : TPanel
+        private
+        FValConvList : TIdeDbgValueConvertSelectorList
+        public
+        destructor Destroy; override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -50,63 +41,46 @@ implementation
 
 { TIdeProjectValConvOptionsFrame }
 
-destructor TIdeProjectValConvOptionsFrame.Destroy;
-begin
-  inherited Destroy;
-  FValConvList.Free;
-end;
+destructor TIdeProjectValConvOptionsFrame . Destroy:
+    inherited Destroy
+    FValConvList . Free
 
-function TIdeProjectValConvOptionsFrame.GetTitle: String;
-begin
-  Result := dlgBackConvOptDebugOptions;
-end;
+function TIdeProjectValConvOptionsFrame . GetTitle : String:
+    Result := dlgBackConvOptDebugOptions
 
-procedure TIdeProjectValConvOptionsFrame.Setup(
-  ADialog: TAbstractOptionsEditorDialog);
-begin
-  DbgValConvFrame1.Setup;
-  chkStoreInSession.Caption := drsStoreConverterConfigInSes;
-  chkStoreInSession.Hint := drsThisOnlyAffectsTheListOfC;
-  chkUseGlobalList.Caption := drsUseTheIDEGlobalListOfConv;
-  chkUseProjList.Caption := drsUseTheProjectListOfConver;
-end;
+procedure TIdeProjectValConvOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    DbgValConvFrame1 . Setup
+    chkStoreInSession . Caption := drsStoreConverterConfigInSes
+    chkStoreInSession . Hint := drsThisOnlyAffectsTheListOfC
+    chkUseGlobalList . Caption := drsUseTheIDEGlobalListOfConv
+    chkUseProjList . Caption := drsUseTheProjectListOfConver
 
-procedure TIdeProjectValConvOptionsFrame.ReadSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  if FValConvList = nil then
-    FValConvList := TIdeDbgValueConvertSelectorList.Create;
-  FValConvList.Assign(DbgProjectLink.BackendConverterConfig);
-  FValConvList.Changed := False;
-  DbgValConvFrame1.ValConvList := FValConvList;
+procedure TIdeProjectValConvOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    if FValConvList = nil then:
+        FValConvList := TIdeDbgValueConvertSelectorList . Create
+    FValConvList . Assign ( DbgProjectLink . BackendConverterConfig )
+    FValConvList . Changed := False
+    DbgValConvFrame1 . ValConvList := FValConvList
 
-  chkStoreInSession.Checked := DbgProjectLink.StoreBackendConverterConfigInSession;
-  chkUseGlobalList.Checked  := DbgProjectLink.UseBackendConverterFromIDE;
-  chkUseProjList.Checked    := DbgProjectLink.UseBackendConverterFromProject;
-end;
+    chkStoreInSession . Checked := DbgProjectLink . StoreBackendConverterConfigInSession
+    chkUseGlobalList . Checked := DbgProjectLink . UseBackendConverterFromIDE
+    chkUseProjList . Checked := DbgProjectLink . UseBackendConverterFromProject
 
-procedure TIdeProjectValConvOptionsFrame.WriteSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  DbgValConvFrame1.SaveCurrent;
+procedure TIdeProjectValConvOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    DbgValConvFrame1 . SaveCurrent
 
-  DbgProjectLink.StoreBackendConverterConfigInSession := chkStoreInSession.Checked;
-  DbgProjectLink.UseBackendConverterFromIDE := chkUseGlobalList.Checked;
-  DbgProjectLink.UseBackendConverterFromProject := chkUseProjList.Checked;
+    DbgProjectLink . StoreBackendConverterConfigInSession := chkStoreInSession . Checked
+    DbgProjectLink . UseBackendConverterFromIDE := chkUseGlobalList . Checked
+    DbgProjectLink . UseBackendConverterFromProject := chkUseProjList . Checked
 
-  if FValConvList.Changed then begin
-    DbgProjectLink.BackendConverterConfig.Assign(FValConvList);
-    DbgProjectLink.BackendConverterConfig.Changed := True;
-  end;
-end;
+    if FValConvList . Changed then:
+        DbgProjectLink . BackendConverterConfig . Assign ( FValConvList )
+        DbgProjectLink . BackendConverterConfig . Changed := True
 
-class function TIdeProjectValConvOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TProjectIDEOptions;
-end;
+class function TIdeProjectValConvOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TProjectIDEOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupProject, TIdeProjectValConvOptionsFrame, ProjectOptionsDbgValueConvert, ProjectOptionsDebug);
+RegisterIDEOptionsEditor ( GroupProject , TIdeProjectValConvOptionsFrame , ProjectOptionsDbgValueConvert , ProjectOptionsDebug )
 
 end.
-

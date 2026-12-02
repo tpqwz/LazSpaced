@@ -1,509 +1,373 @@
-unit GtkWSFactory;
+unit GtkWSFactory
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
-uses
-  Classes, Controls, ComCtrls, ImgList, Calendar, StdCtrls, Spin,
-  Dialogs, ExtCtrls, ExtDlgs, Buttons, CheckLst, Forms, Grids, Menus,
-  PairSplitter, WSLCLClasses, WSDialogs;
-
+uses Classes , Controls , ComCtrls , ImgList , Calendar , StdCtrls , Spin , Dialogs , ExtCtrls , ExtDlgs , Buttons , CheckLst , Forms , Grids , Menus , PairSplitter , WSLCLClasses , WSDialogs
 
 // imglist
-function RegisterCustomImageListResolution: Boolean;
+function RegisterCustomImageListResolution : Boolean
 // controls
-function RegisterDragImageListResolution: Boolean;
-function RegisterLazAccessibleObject: Boolean;
-function RegisterControl: Boolean;
-function RegisterWinControl: Boolean;
-function RegisterGraphicControl: Boolean;
-function RegisterCustomControl: Boolean;
+function RegisterDragImageListResolution : Boolean
+function RegisterLazAccessibleObject : Boolean
+function RegisterControl : Boolean
+function RegisterWinControl : Boolean
+function RegisterGraphicControl : Boolean
+function RegisterCustomControl : Boolean
 // comctrls
-function RegisterStatusBar: Boolean;
-function RegisterTabSheet: Boolean;
-function RegisterPageControl: Boolean;
-function RegisterCustomListView: Boolean;
-function RegisterCustomProgressBar: Boolean;
-function RegisterCustomUpDown: Boolean;
-function RegisterCustomToolButton: Boolean;
-function RegisterToolBar: Boolean;
-function RegisterCustomTrackBar: Boolean;
-function RegisterCustomTreeView: Boolean;
+function RegisterStatusBar : Boolean
+function RegisterTabSheet : Boolean
+function RegisterPageControl : Boolean
+function RegisterCustomListView : Boolean
+function RegisterCustomProgressBar : Boolean
+function RegisterCustomUpDown : Boolean
+function RegisterCustomToolButton : Boolean
+function RegisterToolBar : Boolean
+function RegisterCustomTrackBar : Boolean
+function RegisterCustomTreeView : Boolean
 // calendar
-function RegisterCustomCalendar: Boolean;
+function RegisterCustomCalendar : Boolean
 // dialogs
-function RegisterCommonDialog: Boolean;
-function RegisterFileDialog: Boolean;
-function RegisterOpenDialog: Boolean;
-function RegisterSaveDialog: Boolean;
-function RegisterSelectDirectoryDialog: Boolean;
-function RegisterColorDialog: Boolean;
-function RegisterColorButton: Boolean;
-function RegisterFontDialog: Boolean;
-function RegisterTaskDialog: Boolean;
+function RegisterCommonDialog : Boolean
+function RegisterFileDialog : Boolean
+function RegisterOpenDialog : Boolean
+function RegisterSaveDialog : Boolean
+function RegisterSelectDirectoryDialog : Boolean
+function RegisterColorDialog : Boolean
+function RegisterColorButton : Boolean
+function RegisterFontDialog : Boolean
+function RegisterTaskDialog : Boolean
 // StdCtrls
-function RegisterCustomScrollBar: Boolean;
-function RegisterCustomGroupBox: Boolean;
-function RegisterCustomComboBox: Boolean;
-function RegisterCustomListBox: Boolean;
-function RegisterCustomEdit: Boolean;
-function RegisterCustomMemo: Boolean;
-function RegisterButtonControl: Boolean;
-function RegisterCustomButton: Boolean;
-function RegisterCustomCheckBox: Boolean;
-function RegisterToggleBox: Boolean;
-function RegisterRadioButton: Boolean;
-function RegisterCustomStaticText: Boolean;
-function RegisterCustomLabel: Boolean;
+function RegisterCustomScrollBar : Boolean
+function RegisterCustomGroupBox : Boolean
+function RegisterCustomComboBox : Boolean
+function RegisterCustomListBox : Boolean
+function RegisterCustomEdit : Boolean
+function RegisterCustomMemo : Boolean
+function RegisterButtonControl : Boolean
+function RegisterCustomButton : Boolean
+function RegisterCustomCheckBox : Boolean
+function RegisterToggleBox : Boolean
+function RegisterRadioButton : Boolean
+function RegisterCustomStaticText : Boolean
+function RegisterCustomLabel : Boolean
 // extctrls
-function RegisterCustomPage: Boolean;
-function RegisterCustomNotebook: Boolean;
-function RegisterCustomShape: Boolean;
-function RegisterCustomSplitter: Boolean;
-function RegisterPaintBox: Boolean;
-function RegisterCustomImage: Boolean;
-function RegisterBevel: Boolean;
-function RegisterCustomRadioGroup: Boolean;
-function RegisterCustomCheckGroup: Boolean;
-function RegisterCustomLabeledEdit: Boolean;
-function RegisterCustomPanel: Boolean;
-function RegisterCustomTrayIcon: Boolean;
+function RegisterCustomPage : Boolean
+function RegisterCustomNotebook : Boolean
+function RegisterCustomShape : Boolean
+function RegisterCustomSplitter : Boolean
+function RegisterPaintBox : Boolean
+function RegisterCustomImage : Boolean
+function RegisterBevel : Boolean
+function RegisterCustomRadioGroup : Boolean
+function RegisterCustomCheckGroup : Boolean
+function RegisterCustomLabeledEdit : Boolean
+function RegisterCustomPanel : Boolean
+function RegisterCustomTrayIcon : Boolean
 //ExtDlgs
-function RegisterPreviewFileControl: Boolean;
-function RegisterPreviewFileDialog: Boolean;
-function RegisterOpenPictureDialog: Boolean;
-function RegisterSavePictureDialog: Boolean;
-function RegisterCalculatorDialog: Boolean;
-function RegisterCalculatorForm: Boolean;
-function RegisterCalendarDialog: Boolean;
+function RegisterPreviewFileControl : Boolean
+function RegisterPreviewFileDialog : Boolean
+function RegisterOpenPictureDialog : Boolean
+function RegisterSavePictureDialog : Boolean
+function RegisterCalculatorDialog : Boolean
+function RegisterCalculatorForm : Boolean
+function RegisterCalendarDialog : Boolean
 // Buttons
-function RegisterCustomBitBtn: Boolean;
-function RegisterCustomSpeedButton: Boolean;
+function RegisterCustomBitBtn : Boolean
+function RegisterCustomSpeedButton : Boolean
 // CheckLst
-function RegisterCustomCheckListBox: Boolean;
+function RegisterCustomCheckListBox : Boolean
 // Forms
-function RegisterScrollingWinControl: Boolean;
-function RegisterScrollBox: Boolean;
-function RegisterCustomFrame: Boolean;
-function RegisterCustomForm: Boolean;
-function RegisterHintWindow: Boolean;
-function RegisterCustomGrid: Boolean;
-function RegisterMenuItem: Boolean;
-function RegisterMenu: Boolean;
-function RegisterMainMenu: Boolean;
-function RegisterPopupMenu: Boolean;
-function RegisterPairSplitterSide: Boolean;
-function RegisterCustomPairSplitter: Boolean;
-function RegisterCustomFloatSpinEdit: Boolean;
-function RegisterCustomRubberBand: Boolean;
+function RegisterScrollingWinControl : Boolean
+function RegisterScrollBox : Boolean
+function RegisterCustomFrame : Boolean
+function RegisterCustomForm : Boolean
+function RegisterHintWindow : Boolean
+function RegisterCustomGrid : Boolean
+function RegisterMenuItem : Boolean
+function RegisterMenu : Boolean
+function RegisterMainMenu : Boolean
+function RegisterPopupMenu : Boolean
+function RegisterPairSplitterSide : Boolean
+function RegisterCustomPairSplitter : Boolean
+function RegisterCustomFloatSpinEdit : Boolean
+function RegisterCustomRubberBand : Boolean
 // ShellCtrls
-function RegisterCustomShellTreeView: Boolean;
-function RegisterCustomShellListView: Boolean;
+function RegisterCustomShellTreeView : Boolean
+function RegisterCustomShellListView : Boolean
 // LazDeviceAPIs
-function RegisterLazDeviceAPIs: Boolean;
+function RegisterLazDeviceAPIs : Boolean
 
 implementation
-uses
-  GtkWSButtons,
-  GtkWSCalendar,
-  GtkWSCheckLst,
-  GtkWSComCtrls,
-  GtkWSControls,
-  GtkWSDialogs,
-  GtkWSExtCtrls,
-  GtkWSExtDlgs,
-  GtkWSForms,
-  GtkWSGrids,
-  GtkWSImgList,
-  GtkWSMenus,
-  GtkWSSpin,
-  GtkWSStdCtrls,
-  GtkWSPairSplitter,
-  GtkWSPrivate,
-  Gtk1WSPrivate;
+uses GtkWSButtons , GtkWSCalendar , GtkWSCheckLst , GtkWSComCtrls , GtkWSControls , GtkWSDialogs , GtkWSExtCtrls , GtkWSExtDlgs , GtkWSForms , GtkWSGrids , GtkWSImgList , GtkWSMenus , GtkWSSpin , GtkWSStdCtrls , GtkWSPairSplitter , GtkWSPrivate , Gtk1WSPrivate
 
 // imglist
-function RegisterCustomImageListResolution: Boolean; alias : 'WSRegisterCustomImageListResolution';
-begin
-//  RegisterWSComponent(TImageList, TGtkWSImageList);
-//  RegisterWSComponent(TCustomImageListResolution, TGtkWSCustomImageListResolution);
-  Result := False;
-end;
+function RegisterCustomImageListResolution : Boolean; alias : 'WSRegisterCustomImageListResolution':
+    //  RegisterWSComponent(TImageList, TGtkWSImageList);
+    //  RegisterWSComponent(TCustomImageListResolution, TGtkWSCustomImageListResolution);
+    Result := False
 
 // controls
-function RegisterDragImageListResolution: Boolean; alias : 'WSRegisterDragImageListResolution';
-begin
-  RegisterWSComponent(TDragImageListResolution, TGtkWSDragImageListResolution);
-  Result := True;
-end;
+function RegisterDragImageListResolution : Boolean; alias : 'WSRegisterDragImageListResolution':
+    RegisterWSComponent ( TDragImageListResolution , TGtkWSDragImageListResolution )
+    Result := True
 
-function RegisterLazAccessibleObject: Boolean; alias : 'WSRegisterLazAccessibleObject';
-begin
-  Result := False;
-end;
+function RegisterLazAccessibleObject : Boolean; alias : 'WSRegisterLazAccessibleObject':
+    Result := False
 
-function RegisterControl: Boolean; alias : 'WSRegisterControl';
-begin
-//  RegisterWSComponent(TControl, TGtkWSControl);
-  Result := False;
-end;
+function RegisterControl : Boolean; alias : 'WSRegisterControl':
+    //  RegisterWSComponent(TControl, TGtkWSControl);
+    Result := False
 
-function RegisterWinControl: Boolean; alias : 'WSRegisterWinControl';
-begin
-  RegisterWSComponent(TWinControl, TGtkWSWinControl, TGtkPrivateWidget);
-  Result := True;
-end;
+function RegisterWinControl : Boolean; alias : 'WSRegisterWinControl':
+    RegisterWSComponent ( TWinControl , TGtkWSWinControl , TGtkPrivateWidget )
+    Result := True
 
-function RegisterGraphicControl: Boolean; alias : 'WSRegisterGraphicControl';
-begin
-//  RegisterWSComponent(TGraphicControl, TGtkWSGraphicControl);
-  Result := False;
-end;
+function RegisterGraphicControl : Boolean; alias : 'WSRegisterGraphicControl':
+    //  RegisterWSComponent(TGraphicControl, TGtkWSGraphicControl);
+    Result := False
 
-function RegisterCustomControl: Boolean; alias : 'WSRegisterCustomControl';
-begin
-//  RegisterWSComponent(TCustomControl, TGtkWSCustomControl);
-  Result := False;
-end;
+function RegisterCustomControl : Boolean; alias : 'WSRegisterCustomControl':
+    //  RegisterWSComponent(TCustomControl, TGtkWSCustomControl);
+    Result := False
 
 // comctrls
-function RegisterStatusBar: Boolean; alias : 'WSRegisterStatusBar';
-begin
-  RegisterWSComponent(TStatusBar, TGtkWSStatusBar);
-  Result := True;
-end;
+function RegisterStatusBar : Boolean; alias : 'WSRegisterStatusBar':
+    RegisterWSComponent ( TStatusBar , TGtkWSStatusBar )
+    Result := True
 
-function RegisterTabSheet: Boolean; alias : 'WSRegisterTabSheet';
-begin
-//  RegisterWSComponent(TCustomTabSheet, TGtkWSTabSheet);
-  Result := False;
-end;
+function RegisterTabSheet : Boolean; alias : 'WSRegisterTabSheet':
+    //  RegisterWSComponent(TCustomTabSheet, TGtkWSTabSheet);
+    Result := False
 
-function RegisterPageControl: Boolean; alias : 'WSRegisterPageControl';
-begin
-//  RegisterWSComponent(TCustomPageControl, TGtkWSPageControl);
-  Result := False;
-end;
+function RegisterPageControl : Boolean; alias : 'WSRegisterPageControl':
+    //  RegisterWSComponent(TCustomPageControl, TGtkWSPageControl);
+    Result := False
 
-function RegisterCustomListView: Boolean; alias : 'WSRegisterCustomListView';
-begin
-{$IFDEF GTK1}
-  RegisterWSComponent(TCustomListView, TGtkWSCustomListView, TGtkPrivateScrolling);
-  Result := True;
-{$ELSE}
-  Result := False;
-{$ENDIF}
-end;
+function RegisterCustomListView : Boolean; alias : 'WSRegisterCustomListView':
+    {$IFDEF GTK1}
+    RegisterWSComponent ( TCustomListView , TGtkWSCustomListView , TGtkPrivateScrolling )
+    Result := True
+    {$ELSE}
+    Result := False
+    {$ENDIF}
 
-function RegisterCustomProgressBar: Boolean; alias : 'WSRegisterCustomProgressBar';
-begin
-{$IFDEF GTK1}
-  RegisterWSComponent(TCustomProgressBar, TGtkWSProgressBar);
-  Result := True;
-{$ELSE}
-  Result := False;
-{$ENDIF}
-end;
+function RegisterCustomProgressBar : Boolean; alias : 'WSRegisterCustomProgressBar':
+    {$IFDEF GTK1}
+    RegisterWSComponent ( TCustomProgressBar , TGtkWSProgressBar )
+    Result := True
+    {$ELSE}
+    Result := False
+    {$ENDIF}
 
-function RegisterCustomUpDown: Boolean; alias : 'WSRegisterCustomUpDown';
-begin
-//  RegisterWSComponent(TCustomUpDown, TGtkWSCustomUpDown);
-//  RegisterWSComponent(TCustomUpDown, TGtkWSUpDown);
-  Result := False;
-end;
+function RegisterCustomUpDown : Boolean; alias : 'WSRegisterCustomUpDown':
+    //  RegisterWSComponent(TCustomUpDown, TGtkWSCustomUpDown);
+    //  RegisterWSComponent(TCustomUpDown, TGtkWSUpDown);
+    Result := False
 
-function RegisterCustomToolButton: Boolean; alias : 'WSRegisterCustomToolButton';
-begin
-//  RegisterWSComponent(TCustomToolButton, TGtkWSToolButton);
-  Result := False;
-end;
+function RegisterCustomToolButton : Boolean; alias : 'WSRegisterCustomToolButton':
+    //  RegisterWSComponent(TCustomToolButton, TGtkWSToolButton);
+    Result := False
 
-function RegisterToolBar: Boolean; alias : 'WSRegisterToolBar';
-begin
-  RegisterWSComponent(TToolBar, TGtkWSToolBar);
-  Result := True;
-end;
+function RegisterToolBar : Boolean; alias : 'WSRegisterToolBar':
+    RegisterWSComponent ( TToolBar , TGtkWSToolBar )
+    Result := True
 
-function RegisterCustomTrackBar: Boolean; alias : 'WSRegisterCustomTrackBar';
-begin
-  RegisterWSComponent(TCustomTrackBar, TGtkWSTrackBar);
-  Result := True;
-end;
+function RegisterCustomTrackBar : Boolean; alias : 'WSRegisterCustomTrackBar':
+    RegisterWSComponent ( TCustomTrackBar , TGtkWSTrackBar )
+    Result := True
 
-function RegisterCustomTreeView: Boolean; alias : 'WSRegisterCustomTreeView';
-begin
-//  RegisterWSComponent(TCustomTreeView, TGtkWSCustomTreeView);
-//  RegisterWSComponent(TCustomTreeView, TGtkWSTreeView);
-  Result := False;
-end;
+function RegisterCustomTreeView : Boolean; alias : 'WSRegisterCustomTreeView':
+    //  RegisterWSComponent(TCustomTreeView, TGtkWSCustomTreeView);
+    //  RegisterWSComponent(TCustomTreeView, TGtkWSTreeView);
+    Result := False
 
 // calendar
-function RegisterCustomCalendar: Boolean; alias : 'WSRegisterCustomCalendar';
-begin
-  RegisterWSComponent(TCustomCalendar, TGtkWSCustomCalendar);
-  Result := True;
-end;
+function RegisterCustomCalendar : Boolean; alias : 'WSRegisterCustomCalendar':
+    RegisterWSComponent ( TCustomCalendar , TGtkWSCustomCalendar )
+    Result := True
 
 // dialogs
-function RegisterCommonDialog: Boolean; alias : 'WSRegisterCommonDialog';
-begin
-  RegisterWSComponent(TCommonDialog, TGtkWSCommonDialog);
-  Result := True;
-end;
+function RegisterCommonDialog : Boolean; alias : 'WSRegisterCommonDialog':
+    RegisterWSComponent ( TCommonDialog , TGtkWSCommonDialog )
+    Result := True
 
-function RegisterFileDialog: Boolean; alias : 'WSRegisterFileDialog';
-begin
-//  RegisterWSComponent(TFileDialog, TGtkWSFileDialog);
-  Result := False;
-end;
+function RegisterFileDialog : Boolean; alias : 'WSRegisterFileDialog':
+    //  RegisterWSComponent(TFileDialog, TGtkWSFileDialog);
+    Result := False
 
-function RegisterOpenDialog: Boolean; alias : 'WSRegisterOpenDialog';
-begin
-  RegisterWSComponent(TOpenDialog, TGtkWSOpenDialog);
-  Result := True;
-end;
+function RegisterOpenDialog : Boolean; alias : 'WSRegisterOpenDialog':
+    RegisterWSComponent ( TOpenDialog , TGtkWSOpenDialog )
+    Result := True
 
-function RegisterSaveDialog: Boolean; alias : 'WSRegisterSaveDialog';
-begin
-//  RegisterWSComponent(TSaveDialog, TGtkWSSaveDialog);
-  Result := False;
-end;
+function RegisterSaveDialog : Boolean; alias : 'WSRegisterSaveDialog':
+    //  RegisterWSComponent(TSaveDialog, TGtkWSSaveDialog);
+    Result := False
 
-function RegisterSelectDirectoryDialog: Boolean; alias : 'WSRegisterSelectDirectoryDialog';
-begin
-//  RegisterWSComponent(TSelectDirectoryDialog, TGtkWSSelectDirectoryDialog);
-  Result := False;
-end;
+function RegisterSelectDirectoryDialog : Boolean; alias : 'WSRegisterSelectDirectoryDialog':
+    //  RegisterWSComponent(TSelectDirectoryDialog, TGtkWSSelectDirectoryDialog);
+    Result := False
 
-function RegisterColorDialog: Boolean; alias : 'WSRegisterColorDialog';
-begin
-  RegisterWSComponent(TColorDialog, TGtkWSColorDialog);
-  Result := True;
-end;
+function RegisterColorDialog : Boolean; alias : 'WSRegisterColorDialog':
+    RegisterWSComponent ( TColorDialog , TGtkWSColorDialog )
+    Result := True
 
-function RegisterColorButton: Boolean; alias : 'WSRegisterColorButton';
-begin
-//  RegisterWSComponent(TColorButton, TGtkWSColorButton);
-  Result := False;
-end;
+function RegisterColorButton : Boolean; alias : 'WSRegisterColorButton':
+    //  RegisterWSComponent(TColorButton, TGtkWSColorButton);
+    Result := False
 
-function RegisterFontDialog: Boolean; alias : 'WSRegisterFontDialog';
-begin
-  RegisterWSComponent(TFontDialog, TGtkWSFontDialog);
-  Result := True;
-end;
+function RegisterFontDialog : Boolean; alias : 'WSRegisterFontDialog':
+    RegisterWSComponent ( TFontDialog , TGtkWSFontDialog )
+    Result := True
 
-function RegisterTaskDialog: Boolean; alias : 'WSRegisterTaskDialog';
-begin
-   RegisterWSComponent(TTaskDialog, TWSTaskDialog);
-   Result := True;
-end;
+function RegisterTaskDialog : Boolean; alias : 'WSRegisterTaskDialog':
+    RegisterWSComponent ( TTaskDialog , TWSTaskDialog )
+    Result := True
 
 // StdCtrls
-function RegisterCustomScrollBar: Boolean; alias : 'WSRegisterCustomScrollBar';
-begin
-  RegisterWSComponent(TScrollBar, TGtkWSScrollBar);
-  Result := True;
-end;
+function RegisterCustomScrollBar : Boolean; alias : 'WSRegisterCustomScrollBar':
+    RegisterWSComponent ( TScrollBar , TGtkWSScrollBar )
+    Result := True
 
-function RegisterCustomGroupBox: Boolean; alias : 'WSRegisterCustomGroupBox';
-begin
-  RegisterWSComponent(TCustomGroupBox, TGtkWSCustomGroupBox);
-//  RegisterWSComponent(TGroupBox, TGtkWSGroupBox);
-  Result := True;
-end;
+function RegisterCustomGroupBox : Boolean; alias : 'WSRegisterCustomGroupBox':
+    RegisterWSComponent ( TCustomGroupBox , TGtkWSCustomGroupBox )
+    //  RegisterWSComponent(TGroupBox, TGtkWSGroupBox);
+    Result := True
 
-function RegisterCustomComboBox: Boolean; alias : 'WSRegisterCustomComboBox';
-begin
-  RegisterWSComponent(TCustomComboBox, TGtkWSCustomComboBox);
-//  RegisterWSComponent(TComboBox, TGtkWSComboBox);
-  Result := True;
-end;
+function RegisterCustomComboBox : Boolean; alias : 'WSRegisterCustomComboBox':
+    RegisterWSComponent ( TCustomComboBox , TGtkWSCustomComboBox )
+    //  RegisterWSComponent(TComboBox, TGtkWSComboBox);
+    Result := True
 
-function RegisterCustomListBox: Boolean; alias : 'WSRegisterCustomListBox';
-begin
-//  RegisterWSComponent(TListBox, TGtkWSListBox);
-  RegisterWSComponent(TCustomListBox, TGtkWSCustomListBox, TGtk1PrivateList);
-  Result := True;
-end;
+function RegisterCustomListBox : Boolean; alias : 'WSRegisterCustomListBox':
+    //  RegisterWSComponent(TListBox, TGtkWSListBox);
+    RegisterWSComponent ( TCustomListBox , TGtkWSCustomListBox , TGtk1PrivateList )
+    Result := True
 
-function RegisterCustomEdit: Boolean; alias : 'WSRegisterCustomEdit';
-begin
-  RegisterWSComponent(TCustomEdit, TGtkWSCustomEdit, TGtkPrivateEntry);
-  Result := True;
-end;
+function RegisterCustomEdit : Boolean; alias : 'WSRegisterCustomEdit':
+    RegisterWSComponent ( TCustomEdit , TGtkWSCustomEdit , TGtkPrivateEntry )
+    Result := True
 
-function RegisterCustomMemo: Boolean; alias : 'WSRegisterCustomMemo';
-begin
-  RegisterWSComponent(TCustomMemo, TGtkWSCustomMemo, TGtkPrivateScrolling);
-  Result := True;
-end;
+function RegisterCustomMemo : Boolean; alias : 'WSRegisterCustomMemo':
+    RegisterWSComponent ( TCustomMemo , TGtkWSCustomMemo , TGtkPrivateScrolling )
+    Result := True
 
-function RegisterButtonControl: Boolean; alias : 'WSRegisterButtonControl';
-begin
-//  RegisterWSComponent(TButtonControl, TGtkWSButtonControl);
-  Result := False;
-end;
+function RegisterButtonControl : Boolean; alias : 'WSRegisterButtonControl':
+    //  RegisterWSComponent(TButtonControl, TGtkWSButtonControl);
+    Result := False
 
-function RegisterCustomButton: Boolean; alias : 'WSRegisterCustomButton';
-begin
-  RegisterWSComponent(TCustomButton, TGtkWSButton, TGtk1PrivateButton);
-  Result := True;
-end;
+function RegisterCustomButton : Boolean; alias : 'WSRegisterCustomButton':
+    RegisterWSComponent ( TCustomButton , TGtkWSButton , TGtk1PrivateButton )
+    Result := True
 
-function RegisterCustomCheckBox: Boolean; alias : 'WSRegisterCustomCheckBox';
-begin
-  RegisterWSComponent(TCustomCheckBox, TGtkWSCustomCheckBox);
-//  RegisterWSComponent(TCheckBox, TGtkWSCheckBox);
-  Result := True;
-end;
+function RegisterCustomCheckBox : Boolean; alias : 'WSRegisterCustomCheckBox':
+    RegisterWSComponent ( TCustomCheckBox , TGtkWSCustomCheckBox )
+    //  RegisterWSComponent(TCheckBox, TGtkWSCheckBox);
+    Result := True
 
-function RegisterToggleBox: Boolean; alias : 'WSRegisterToggleBox';
-begin
-  RegisterWSComponent(TToggleBox, TGtkWSToggleBox);
-  Result := True;
-end;
+function RegisterToggleBox : Boolean; alias : 'WSRegisterToggleBox':
+    RegisterWSComponent ( TToggleBox , TGtkWSToggleBox )
+    Result := True
 
-function RegisterRadioButton: Boolean; alias : 'WSRegisterRadioButton';
-begin
-  RegisterWSComponent(TRadioButton, TGtkWSRadioButton);
-  Result := True;
-end;
+function RegisterRadioButton : Boolean; alias : 'WSRegisterRadioButton':
+    RegisterWSComponent ( TRadioButton , TGtkWSRadioButton )
+    Result := True
 
-function RegisterCustomStaticText: Boolean; alias : 'WSRegisterCustomStaticText';
-begin
-//  RegisterWSComponent(TStaticText, TGtkWSStaticText);
-  RegisterWSComponent(TCustomStaticText, TGtkWSCustomStaticText);
-  Result := True;
-end;
+function RegisterCustomStaticText : Boolean; alias : 'WSRegisterCustomStaticText':
+    //  RegisterWSComponent(TStaticText, TGtkWSStaticText);
+    RegisterWSComponent ( TCustomStaticText , TGtkWSCustomStaticText )
+    Result := True
 
-function RegisterCustomLabel: Boolean; alias : 'WSRegisterCustomLabel';
-begin
-  Result := False;
-end;
+function RegisterCustomLabel : Boolean; alias : 'WSRegisterCustomLabel':
+    Result := False
 
 // extctrls
-function RegisterCustomPage: Boolean; alias : 'WSRegisterCustomPage';
-begin
-  RegisterWSComponent(TCustomPage, TGtkWSCustomPage);
-  Result := True;
-end;
+function RegisterCustomPage : Boolean; alias : 'WSRegisterCustomPage':
+    RegisterWSComponent ( TCustomPage , TGtkWSCustomPage )
+    Result := True
 
-function RegisterCustomNotebook: Boolean; alias : 'WSRegisterCustomNotebook';
-begin
-{$IFDEF GTK1}
-  RegisterWSComponent(TCustomTabControl, TGtkWSCustomTabControl, TGtk1PrivateNotebook);
-  Result := True;
-{$ELSE}
-  Result := False;
-{$ENDIF}
-end;
+function RegisterCustomNotebook : Boolean; alias : 'WSRegisterCustomNotebook':
+    {$IFDEF GTK1}
+    RegisterWSComponent ( TCustomTabControl , TGtkWSCustomTabControl , TGtk1PrivateNotebook )
+    Result := True
+    {$ELSE}
+    Result := False
+    {$ENDIF}
 
-function RegisterCustomShape: Boolean; alias : 'WSRegisterCustomShape';
-begin
-//  RegisterWSComponent(TCustomShape, TGtkWSCustomShape);
-  Result := False;
-end;
+function RegisterCustomShape : Boolean; alias : 'WSRegisterCustomShape':
+    //  RegisterWSComponent(TCustomShape, TGtkWSCustomShape);
+    Result := False
 
-function RegisterCustomSplitter: Boolean; alias : 'WSRegisterCustomSplitter';
-begin
-//  RegisterWSComponent(TSplitter, TGtkWSSplitter);
-//  RegisterWSComponent(TCustomSplitter, TGtkWSCustomSplitter);
-  Result := False;
-end;
+function RegisterCustomSplitter : Boolean; alias : 'WSRegisterCustomSplitter':
+    //  RegisterWSComponent(TSplitter, TGtkWSSplitter);
+    //  RegisterWSComponent(TCustomSplitter, TGtkWSCustomSplitter);
+    Result := False
 
-function RegisterPaintBox: Boolean; alias : 'WSRegisterPaintBox';
-begin
-//  RegisterWSComponent(TPaintBox, TGtkWSPaintBox);
-  Result := False;
-end;
+function RegisterPaintBox : Boolean; alias : 'WSRegisterPaintBox':
+    //  RegisterWSComponent(TPaintBox, TGtkWSPaintBox);
+    Result := False
 
-function RegisterCustomImage: Boolean; alias : 'WSRegisterCustomImage';
-begin
-//  RegisterWSComponent(TCustomImage, TGtkWSCustomImage);
-//  RegisterWSComponent(TImage, TGtkWSImage);
-  Result := False;
-end;
+function RegisterCustomImage : Boolean; alias : 'WSRegisterCustomImage':
+    //  RegisterWSComponent(TCustomImage, TGtkWSCustomImage);
+    //  RegisterWSComponent(TImage, TGtkWSImage);
+    Result := False
 
-function RegisterBevel: Boolean; alias : 'WSRegisterBevel';
-begin
-//  RegisterWSComponent(TBevel, TGtkWSBevel);
-  Result := False;
-end;
+function RegisterBevel : Boolean; alias : 'WSRegisterBevel':
+    //  RegisterWSComponent(TBevel, TGtkWSBevel);
+    Result := False
 
-function RegisterCustomRadioGroup: Boolean; alias : 'WSRegisterCustomRadioGroup';
-begin
-//  RegisterWSComponent(TCustomRadioGroup, TGtkWSCustomRadioGroup);
-//  RegisterWSComponent(TRadioGroup, TGtkWSRadioGroup);
-  Result := False;
-end;
+function RegisterCustomRadioGroup : Boolean; alias : 'WSRegisterCustomRadioGroup':
+    //  RegisterWSComponent(TCustomRadioGroup, TGtkWSCustomRadioGroup);
+    //  RegisterWSComponent(TRadioGroup, TGtkWSRadioGroup);
+    Result := False
 
-function RegisterCustomCheckGroup: Boolean; alias : 'WSRegisterCustomCheckGroup';
-begin
-//  RegisterWSComponent(TCustomCheckGroup, TGtkWSCustomCheckGroup);
-//  RegisterWSComponent(TCheckGroup, TGtkWSCheckGroup);
-  Result := False;
-end;
+function RegisterCustomCheckGroup : Boolean; alias : 'WSRegisterCustomCheckGroup':
+    //  RegisterWSComponent(TCustomCheckGroup, TGtkWSCustomCheckGroup);
+    //  RegisterWSComponent(TCheckGroup, TGtkWSCheckGroup);
+    Result := False
 
-function RegisterCustomLabeledEdit: Boolean; alias : 'WSRegisterCustomLabeledEdit';
-begin
-//  RegisterWSComponent(TCustomLabeledEdit, TGtkWSCustomLabeledEdit);
-//  RegisterWSComponent(TLabeledEdit, TGtkWSLabeledEdit);
-  Result := False;
-end;
+function RegisterCustomLabeledEdit : Boolean; alias : 'WSRegisterCustomLabeledEdit':
+    //  RegisterWSComponent(TCustomLabeledEdit, TGtkWSCustomLabeledEdit);
+    //  RegisterWSComponent(TLabeledEdit, TGtkWSLabeledEdit);
+    Result := False
 
-function RegisterCustomPanel: Boolean; alias : 'WSRegisterCustomPanel';
-begin
-{$IFDEF GTK1}
-  RegisterWSComponent(TCustomPanel, TGtkWSCustomPanel);
-  Result := True;
-{$ELSE}
-  Result := False;
-{$ENDIF}
-end;
+function RegisterCustomPanel : Boolean; alias : 'WSRegisterCustomPanel':
+    {$IFDEF GTK1}
+    RegisterWSComponent ( TCustomPanel , TGtkWSCustomPanel )
+    Result := True
+    {$ELSE}
+    Result := False
+    {$ENDIF}
 
-function RegisterCustomTrayIcon: Boolean; alias : 'WSRegisterCustomTrayIcon';
-begin
-  RegisterWSComponent(TCustomTrayIcon, TGtkWSCustomTrayIcon);
-  Result := True;
-end;
+function RegisterCustomTrayIcon : Boolean; alias : 'WSRegisterCustomTrayIcon':
+    RegisterWSComponent ( TCustomTrayIcon , TGtkWSCustomTrayIcon )
+    Result := True
 
 //ExtDlgs
-function RegisterPreviewFileControl: Boolean; alias : 'WSRegisterPreviewFileControl';
-begin
-  RegisterWSComponent(TPreviewFileControl, TGtkWSPreviewFileControl);
-  Result := True;
-end;
+function RegisterPreviewFileControl : Boolean; alias : 'WSRegisterPreviewFileControl':
+    RegisterWSComponent ( TPreviewFileControl , TGtkWSPreviewFileControl )
+    Result := True
 
-function RegisterPreviewFileDialog: Boolean; alias : 'WSRegisterPreviewFileDialog';
-begin
-//  RegisterWSComponent(TPreviewFileDialog, TGtkWSPreviewFileDialog);
-  Result := False;
-end;
+function RegisterPreviewFileDialog : Boolean; alias : 'WSRegisterPreviewFileDialog':
+    //  RegisterWSComponent(TPreviewFileDialog, TGtkWSPreviewFileDialog);
+    Result := False
 
-function RegisterOpenPictureDialog: Boolean; alias : 'WSRegisterOpenPictureDialog';
-begin
-//  RegisterWSComponent(TOpenPictureDialog, TGtkWSOpenPictureDialog);
-  Result := False;
-end;
+function RegisterOpenPictureDialog : Boolean; alias : 'WSRegisterOpenPictureDialog':
+    //  RegisterWSComponent(TOpenPictureDialog, TGtkWSOpenPictureDialog);
+    Result := False
 
-function RegisterSavePictureDialog: Boolean; alias : 'WSRegisterSavePictureDialog';
-begin
-//  RegisterWSComponent(TSavePictureDialog, TGtkWSSavePictureDialog);
-  Result := False;
-end;
+function RegisterSavePictureDialog : Boolean; alias : 'WSRegisterSavePictureDialog':
+    //  RegisterWSComponent(TSavePictureDialog, TGtkWSSavePictureDialog);
+    Result := False
 
-function RegisterCalculatorDialog: Boolean; alias : 'WSRegisterCalculatorDialog';
-begin
-//  RegisterWSComponent(TCalculatorDialog, TGtkWSCalculatorDialog);
-  Result := False;
-end;
+function RegisterCalculatorDialog : Boolean; alias : 'WSRegisterCalculatorDialog':
+    //  RegisterWSComponent(TCalculatorDialog, TGtkWSCalculatorDialog);
+    Result := False
 
-function RegisterCalculatorForm: Boolean; alias : 'WSRegisterCalculatorForm';
-begin
-//  RegisterWSComponent(TCalculatorForm, TGtkWSCalculatorForm);
-  Result := False;
-end;
+function RegisterCalculatorForm : Boolean; alias : 'WSRegisterCalculatorForm':
+    //  RegisterWSComponent(TCalculatorForm, TGtkWSCalculatorForm);
+    Result := False
 
 (*function RegisterCalendarDialogForm: Boolean; alias : 'WSRegisterCalendarDialogForm';
 begin
@@ -511,132 +375,91 @@ begin
   Result := False;
 end;*)
 
-function RegisterCalendarDialog: Boolean; alias : 'WSRegisterCalendarDialog';
-begin
-//  RegisterWSComponent(TCalendarDialog, TGtkWSCalendarDialog);
-  Result := False;
-end;
+function RegisterCalendarDialog : Boolean; alias : 'WSRegisterCalendarDialog':
+    //  RegisterWSComponent(TCalendarDialog, TGtkWSCalendarDialog);
+    Result := False
 
 // Buttons
-function RegisterCustomBitBtn: Boolean; alias : 'WSRegisterCustomBitBtn';
-begin
-  RegisterWSComponent(TCustomBitBtn, TGtkWSBitBtn, TGtk1PrivateButton); // register it to fallback to default
-  Result := True;
-end;
+function RegisterCustomBitBtn : Boolean; alias : 'WSRegisterCustomBitBtn':
+    RegisterWSComponent ( TCustomBitBtn , TGtkWSBitBtn , TGtk1PrivateButton )
+    // register it to fallback to default
+    Result := True
 
-function RegisterCustomSpeedButton: Boolean; alias : 'WSRegisterCustomSpeedButton';
-begin
-  Result := False;
-end;
+function RegisterCustomSpeedButton : Boolean; alias : 'WSRegisterCustomSpeedButton':
+    Result := False
 
 // CheckLst
-function RegisterCustomCheckListBox: Boolean; alias : 'WSRegisterCustomCheckListBox';
-begin
-  RegisterWSComponent(TCustomCheckListBox, TGtkWSCustomCheckListBox);
-  Result := True;
-end;
+function RegisterCustomCheckListBox : Boolean; alias : 'WSRegisterCustomCheckListBox':
+    RegisterWSComponent ( TCustomCheckListBox , TGtkWSCustomCheckListBox )
+    Result := True
 
 // Forms
-function RegisterScrollingWinControl: Boolean; alias : 'WSRegisterScrollingWinControl';
-begin
-  RegisterWSComponent(TScrollingWinControl, TGtkWSScrollingWinControl, TGtkPrivateScrollingWinControl);
-  Result := True;
-end;
+function RegisterScrollingWinControl : Boolean; alias : 'WSRegisterScrollingWinControl':
+    RegisterWSComponent ( TScrollingWinControl , TGtkWSScrollingWinControl , TGtkPrivateScrollingWinControl )
+    Result := True
 
-function RegisterScrollBox: Boolean; alias : 'WSRegisterScrollBox';
-begin
-//  RegisterWSComponent(TScrollBox, TGtkWSScrollBox);
-  Result := False;
-end;
+function RegisterScrollBox : Boolean; alias : 'WSRegisterScrollBox':
+    //  RegisterWSComponent(TScrollBox, TGtkWSScrollBox);
+    Result := False
 
-function RegisterCustomFrame: Boolean; alias : 'WSRegisterCustomFrame';
-begin
-//  RegisterWSComponent(TCustomFrame, TGtkWSCustomFrame);
-//  RegisterWSComponent(TFrame, TGtkWSFrame);
-  Result := False;
-end;
+function RegisterCustomFrame : Boolean; alias : 'WSRegisterCustomFrame':
+    //  RegisterWSComponent(TCustomFrame, TGtkWSCustomFrame);
+    //  RegisterWSComponent(TFrame, TGtkWSFrame);
+    Result := False
 
-function RegisterCustomForm: Boolean; alias : 'WSRegisterCustomForm';
-begin
-  RegisterWSComponent(TCustomForm, TGtkWSCustomForm);
-//  RegisterWSComponent(TForm, TGtkWSForm);
-  Result := True;
-end;
+function RegisterCustomForm : Boolean; alias : 'WSRegisterCustomForm':
+    RegisterWSComponent ( TCustomForm , TGtkWSCustomForm )
+    //  RegisterWSComponent(TForm, TGtkWSForm);
+    Result := True
 
-function RegisterHintWindow: Boolean; alias : 'WSRegisterHintWindow';
-begin
-  RegisterWSComponent(THintWindow, TGtkWSHintWindow);
-  Result := True;
-end;
+function RegisterHintWindow : Boolean; alias : 'WSRegisterHintWindow':
+    RegisterWSComponent ( THintWindow , TGtkWSHintWindow )
+    Result := True
 
-function RegisterCustomGrid: Boolean; alias : 'WSRegisterCustomGrid';
-begin
-  RegisterWSComponent(TCustomGrid, TGtkWSCustomGrid);
-  Result := True;
-end;
+function RegisterCustomGrid : Boolean; alias : 'WSRegisterCustomGrid':
+    RegisterWSComponent ( TCustomGrid , TGtkWSCustomGrid )
+    Result := True
 
-function RegisterMenuItem: Boolean; alias : 'WSRegisterMenuItem';
-begin
-  RegisterWSComponent(TMenuItem, TGtkWSMenuItem);
-  Result := True;
-end;
+function RegisterMenuItem : Boolean; alias : 'WSRegisterMenuItem':
+    RegisterWSComponent ( TMenuItem , TGtkWSMenuItem )
+    Result := True
 
-function RegisterMenu: Boolean; alias : 'WSRegisterMenu';
-begin
-  RegisterWSComponent(TMenu, TGtkWSMenu);
-  Result := True;
-end;
+function RegisterMenu : Boolean; alias : 'WSRegisterMenu':
+    RegisterWSComponent ( TMenu , TGtkWSMenu )
+    Result := True
 
-function RegisterMainMenu: Boolean; alias : 'WSRegisterMainMenu';
-begin
-//  RegisterWSComponent(TMainMenu, TGtkWSMainMenu);
-  Result := False;
-end;
+function RegisterMainMenu : Boolean; alias : 'WSRegisterMainMenu':
+    //  RegisterWSComponent(TMainMenu, TGtkWSMainMenu);
+    Result := False
 
-function RegisterPopupMenu: Boolean; alias : 'WSRegisterPopupMenu';
-begin
-  RegisterWSComponent(TPopupMenu, TGtkWSPopupMenu);
-  Result := True;
-end;
+function RegisterPopupMenu : Boolean; alias : 'WSRegisterPopupMenu':
+    RegisterWSComponent ( TPopupMenu , TGtkWSPopupMenu )
+    Result := True
 
-function RegisterPairSplitterSide: Boolean; alias : 'WSRegisterPairSplitterSide';
-begin
-  RegisterWSComponent(TPairSplitterSide, TGtkWSPairSplitterSide);
-  Result := True;
-end;
+function RegisterPairSplitterSide : Boolean; alias : 'WSRegisterPairSplitterSide':
+    RegisterWSComponent ( TPairSplitterSide , TGtkWSPairSplitterSide )
+    Result := True
 
-function RegisterCustomPairSplitter: Boolean; alias : 'WSRegisterCustomPairSplitter';
-begin
-  RegisterWSComponent(TCustomPairSplitter, TGtkWSCustomPairSplitter, TGtkPrivatePaned);
-  Result := True;
-end;
+function RegisterCustomPairSplitter : Boolean; alias : 'WSRegisterCustomPairSplitter':
+    RegisterWSComponent ( TCustomPairSplitter , TGtkWSCustomPairSplitter , TGtkPrivatePaned )
+    Result := True
 
-function RegisterCustomFloatSpinEdit: Boolean; alias : 'WSRegisterCustomFloatSpinEdit';
-begin
-  RegisterWSComponent(TCustomFloatSpinEdit, TGtkWSCustomFloatSpinEdit);
-//  RegisterWSComponent(TFloatSpinEdit, TGtkWSFloatSpinEdit);
-  Result := True;
-end;
+function RegisterCustomFloatSpinEdit : Boolean; alias : 'WSRegisterCustomFloatSpinEdit':
+    RegisterWSComponent ( TCustomFloatSpinEdit , TGtkWSCustomFloatSpinEdit )
+    //  RegisterWSComponent(TFloatSpinEdit, TGtkWSFloatSpinEdit);
+    Result := True
 
-function RegisterCustomRubberBand: Boolean; alias : 'WSRegisterCustomRubberBand';
-begin
-  Result := False;
-end;
+function RegisterCustomRubberBand : Boolean; alias : 'WSRegisterCustomRubberBand':
+    Result := False
 
 // ShellCtrls
-function RegisterCustomShellTreeView: Boolean; alias : 'WSRegisterCustomShellTreeView';
-begin
-  Result := False;
-end;
+function RegisterCustomShellTreeView : Boolean; alias : 'WSRegisterCustomShellTreeView':
+    Result := False
 
-function RegisterCustomShellListView: Boolean; alias : 'WSRegisterCustomShellListView';
-begin
-  Result := False;
-end;
+function RegisterCustomShellListView : Boolean; alias : 'WSRegisterCustomShellListView':
+    Result := False
 
-function RegisterLazDeviceAPIs: Boolean; alias : 'WSRegisterLazDeviceAPIs';
-begin
-  Result := False;
-end;
+function RegisterLazDeviceAPIs : Boolean; alias : 'WSRegisterLazDeviceAPIs':
+    Result := False
 
 end.

@@ -27,293 +27,237 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit svccleandirs;
+unit svccleandirs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$R *.lfm}
 
-uses
-  Classes, SysUtils, daemonapp, eventlog, dircleaner, LazFileUtils, LazUTF8;
+uses Classes , SysUtils , daemonapp , eventlog , dircleaner , LazFileUtils , LazUTF8
 
 type
-  { TCleanDirsThread }
+    { TCleanDirsThread }
 
-  TCleanDirsThread = Class(TThread)
-  Private
-    FConfigFile : String;
-    FLog : TEventLog;
-    FCleaner : TCleanDirs;
-    procedure DoClean(T: TDateTime);
-    procedure DoLog(Msg: String);
-    function GetNextTime(LastTime: TDateTime): TDateTime;
-    procedure SetupCleaner;
-  Public
-    Constructor Create(AConfigFile : String; ALog : TEventLog; ATerminate : TNotifyEvent);
-    Procedure Execute; override;
-  end;
+    TCleanDirsThread = Class ( TThread ):
+        private
+        FConfigFile : String
+        FLog : TEventLog
+        FCleaner : TCleanDirs
+        procedure DoClean ( T : TDateTime )
+        procedure DoLog ( Msg : String )
+        function GetNextTime ( LastTime : TDateTime ) : TDateTime
+        procedure SetupCleaner
+        public
+        Constructor Create ( AConfigFile : String ; ALog : TEventLog ; ATerminate : TNotifyEvent )
+        Procedure Execute; override;
 
-  { TCleanDirsDaemon }
+    { TCleanDirsDaemon }
 
-  TCleanDirsDaemon = class(TDaemon)
-    procedure CleanDirsDaemonCreate(Sender: TObject);
-    procedure CleanDirsDaemonStart(Sender: TCustomDaemon; var OK: Boolean);
-    procedure CleanDirsDaemonStop(Sender: TCustomDaemon; var OK: Boolean);
-  private
-    { private declarations }
-    FConfigFile : String;
-    FThread : TCleanDirsThread;
-    FLog : TEventLog;
-    procedure StartLog;
-    procedure ThreadStopped(Sender: TObject);
-  public
-    { public declarations }
-  end; 
-  
+    TCleanDirsDaemon = class ( TDaemon ):
+        procedure CleanDirsDaemonCreate ( Sender : TObject )
+        procedure CleanDirsDaemonStart ( Sender : TCustomDaemon ; var OK : Boolean )
+        procedure CleanDirsDaemonStop ( Sender : TCustomDaemon ; var OK : Boolean )
+        private
+        { private declarations }
+        FConfigFile : String
+        FThread : TCleanDirsThread
+        FLog : TEventLog
+        procedure StartLog
+        procedure ThreadStopped ( Sender : TObject )
+        public
+        { public declarations }
 
 var
-  CleanDirsDaemon: TCleanDirsDaemon;
+    CleanDirsDaemon : TCleanDirsDaemon
 
 implementation
 
-uses dateutils;
+uses dateutils
 
 resourcestring
-  SStartExecute = 'Start cleaning directories for schedule time: %s';
-  SEndExecute = 'End of cleaning directories for schedule time: %s. Duration: %s';
-  SErrCleaning = 'An error occurred when cleaning: %s';
-  SNextCleanTime = 'Next cleaning run: %s';
-  SRunningDailyAt = 'Running in daily mode, clean time: %s';
-  SRunningHourlyAt = 'Running in hourly mode, at minute: %d';
-  SErrNoConfigFile = 'No configuration file found !';
+    SStartExecute = 'Start cleaning directories for schedule time: %s'
+    SEndExecute = 'End of cleaning directories for schedule time: %s. Duration: %s'
+    SErrCleaning = 'An error occurred when cleaning: %s'
+    SNextCleanTime = 'Next cleaning run: %s'
+    SRunningDailyAt = 'Running in daily mode, clean time: %s'
+    SRunningHourlyAt = 'Running in hourly mode, at minute: %d'
+    SErrNoConfigFile = 'No configuration file found !'
 
-// Include windows messages for eventlog component.
-{$ifdef mswindows}
-{ $r fclel.res}
-{$endif}
+    // Include windows messages for eventlog component.
+    {$ifdef mswindows}
+    { $r fclel.res}
+    {$endif}
 
-procedure RegisterDaemon; 
-begin
-  RegisterDaemonClass(TCleanDirsDaemon)
-end; 
+procedure RegisterDaemon:
+    RegisterDaemonClass ( TCleanDirsDaemon )
 
 { TCleanDirsDaemon }
 
-procedure TCleanDirsDaemon.StartLog;
-begin
-  FLog:=Self.Logger;
-  If (FConfigFile='') then
-    Flog.Error(SErrNoConfigFile);
-end;
+procedure TCleanDirsDaemon . StartLog:
+    FLog := Self . Logger
+    If ( FConfigFile = '' ) then:
+        Flog . Error ( SErrNoConfigFile )
 
+procedure TCleanDirsDaemon . CleanDirsDaemonCreate ( Sender : TObject ):
+    If Application . Hasoption ( 'c' , 'config' ) then:
+        FConfigFile := Application . GetOptionValue ( 'c' , 'config' )
+    else:
+        FConfigFile := GetAppConfigFile ( false , false )
+        If Not FileExistsUTF8 ( FConfigFile ) then:
+            FConfigFile := GetAppConfigFile ( True , false )
+            If Not FileExistsUTF8 ( FConfigFile ) then:
+                FConfigFile := ''
 
-procedure TCleanDirsDaemon.CleanDirsDaemonCreate(Sender: TObject);
-begin
-  If Application.Hasoption('c','config') then
-    begin
-    FConfigFile:=Application.GetOptionValue('c','config');
-    end
-  else
-    begin
-    FConfigFile:=GetAppConfigFile(false,false);
-    If Not FileExistsUTF8(FConfigFile) then
-      begin
-      FConfigFile:=GetAppConfigFile(True,false);
-      If Not FileExistsUTF8(FConfigFile) then
-        FConfigFile:='';
-      end;
-    end;
-end;
+procedure TCleanDirsDaemon . ThreadStopped ( Sender : TObject ):
 
-procedure TCleanDirsDaemon.ThreadStopped(Sender : TObject);
+    FThread := Nil
 
-begin
-  FThread:=Nil;
-end;
+procedure TCleanDirsDaemon . CleanDirsDaemonStart ( Sender : TCustomDaemon ; var OK : Boolean ):
 
-procedure TCleanDirsDaemon.CleanDirsDaemonStart(Sender: TCustomDaemon;
-  var OK: Boolean);
-  
-begin
-  StartLog;
-  { Start should return immediatly. Therefore, a thread is started if
+    StartLog
+    { Start should return immediatly. Therefore, a thread is started if
     one is not yet running. Usually, here one opens a TCP/IP socket
     and starts listening }
-  OK:=(FThread=Nil) and (FConfigFile<>'');
-  If OK then
-    FThread:=TCleanDirsThread.Create(FConfigFile,FLog,@ThreadStopped);
-end;
+    OK := ( FThread = Nil ) and ( FConfigFile <> '' )
+    If OK then:
+        FThread := TCleanDirsThread . Create ( FConfigFile , FLog , @ ThreadStopped )
 
-procedure TCleanDirsDaemon.CleanDirsDaemonStop(Sender: TCustomDaemon;
-  var OK: Boolean);
-  
-Var
-  I : Integer;
-  
-begin
-  If Assigned(FThread) then
-    begin
-    FThread.Terminate;
-    I:=0;
-    // Wait at most 5 seconds.
-    While (FThread<>Nil) and (I<50) do
-      begin
-      Sleep(100);
-      ReportStatus;
-      end;
-    // Let the thread die silently.
-    If (FThread<>Nil) then
-      FThread.OnTerminate:=Nil;
-    end;
-  OK:=FThread=Nil;
-end;
+procedure TCleanDirsDaemon . CleanDirsDaemonStop ( Sender : TCustomDaemon ; var OK : Boolean ):
+
+    var
+        I : Integer
+
+    If Assigned ( FThread ) then:
+        FThread . Terminate
+        I := 0
+        // Wait at most 5 seconds.
+        While ( FThread <> Nil ) and ( I < 50 ) do:
+            Sleep ( 100 )
+            ReportStatus
+        // Let the thread die silently.
+        If ( FThread <> Nil ) then:
+            FThread . OnTerminate := Nil
+    OK := FThread = Nil
 
 { TCleanDirsThread }
 
-constructor TCleanDirsThread.Create(AConfigFile: String; ALog: TEventLog; ATerminate : TNotifyEvent);
-begin
-  FConfigFile:=AConfigFile;
-  FLog:=Alog;
-  FreeOnTerminate:=False;
-  OnTerminate:=ATerminate;
-  Inherited Create(False);
-end;
+constructor TCleanDirsThread . Create ( AConfigFile : String ; ALog : TEventLog ; ATerminate : TNotifyEvent ):
+    FConfigFile := AConfigFile
+    FLog := Alog
+    FreeOnTerminate := False
+    OnTerminate := ATerminate
+    Inherited Create ( False )
 
-procedure TCleanDirsThread.DoLog(Msg : String);
+procedure TCleanDirsThread . DoLog ( Msg : String ):
 
-begin
-  If Assigned(FLog) then
-    FLog.Info(Msg);
-  If Terminated then
-    FCleaner.Cancel;
-end;
+    If Assigned ( FLog ) then:
+        FLog . Info ( Msg )
+    If Terminated then:
+        FCleaner . Cancel
 
-Function TCleanDirsThread.GetNextTime (LastTime : TDateTime) : TDateTime;
+Function TCleanDirsThread . GetNextTime ( LastTime : TDateTime ) : TDateTime:
 
+    // Number of days to add till day is in allowed days.
+    Function NextOKDay ( D : TDateTime ) : Integer:
 
-  // Number of days to add till day is in allowed days.
-  Function NextOKDay(D : TDateTime) : Integer;
+        const
+            ScheduleDays : array [ 1 .. 7 ] of TScheduleDay = ( sdMonday , sdTuesday , sdwednesday , sdThursday , sdFriday , sdSaturday , sdSunday )
 
-  Const
-    ScheduleDays : array [1..7] of TScheduleDay
-                 = (sdMonday,sdTuesday,sdwednesday,sdThursday,
-                    sdFriday,sdSaturday,sdSunday);
-  
-  begin
-    Result:=0;
-    If FCleaner.ScheduleDays<>[] then
-      While Not (ScheduleDays[DayOfTheWeek(D+Result)] in FCleaner.ScheduleDays) do
-        Inc(Result);
-  end;
+        Result := 0
+        If FCleaner . ScheduleDays <> [ ] then:
+            While Not ( ScheduleDays [ DayOfTheWeek ( D + Result ) ] in FCleaner . ScheduleDays ) do:
+                Inc ( Result )
 
-Var
-  DT : TDateTime;
-  h,m,s,ms : Word;
+    var
+        DT : TDateTime
+        h , m , s , ms : Word
 
-begin
-  Case FCleaner.ScheduleMode of
-    smDaily: begin
-             Result:=Date;
-             // Too late for today.
-             if (Time>FCleaner.DailyAt) then
-               Result:=Result+1;
-             Result:=Result+NextOKDay(Result)+FCleaner.DailyAt
-             end;
-    smHourly : begin
-               DT:=Now;
-               H:=NextOKDay(DT);
-               If (H<>0) then
-                 Result:=ComposeDateTime(Date+H,EncodeTime(0,FCleaner.HourlyAt,0,0))
-               else
-                 begin // Still today
-                 DecodeTime(DT,H,M,S,MS);
-                 Result:=Date;
-                 If (M>=FCleaner.HourlyAt) then
-                   begin // Next hour
-                   H:=H+1;
-                   If (H=24) then
-                     begin
-                     H:=0; // Tomorrow, check next day OK.
-                     Result:=Result+1+NextOKDay(Result+1);
-                     end;
-                   end;
-                 DT:=EncodeTime(H,FCleaner.HourlyAt,0,0);
-                 Result:=ComposeDateTime(Result,DT);
-                 end;
-               end;
-  end;
-  DoLog(Format(SNextCleanTime,[DateTimeToStr(Result)]));
-end;
+    Case FCleaner . ScheduleMode of:
+        smDaily:
+            Result := Date
+            // Too late for today.
+            if ( Time > FCleaner . DailyAt ) then:
+                Result := Result + 1
+            Result := Result + NextOKDay ( Result ) + FCleaner . DailyAt
+        smHourly:
+            DT := Now
+            H := NextOKDay ( DT )
+            If ( H <> 0 ) then:
+                Result := ComposeDateTime ( Date + H , EncodeTime ( 0 , FCleaner . HourlyAt , 0 , 0 ) )
+            else:
+                // Still today
+                DecodeTime ( DT , H , M , S , MS )
+                Result := Date
+                If ( M >= FCleaner . HourlyAt ) then:
+                    // Next hour
+                    H := H + 1
+                    If ( H = 24 ) then:
+                        H := 0
+                        // Tomorrow, check next day OK.
+                        Result := Result + 1 + NextOKDay ( Result + 1 )
+                DT := EncodeTime ( H , FCleaner . HourlyAt , 0 , 0 )
+                Result := ComposeDateTime ( Result , DT )
+    DoLog ( Format ( SNextCleanTime , [ DateTimeToStr ( Result ) ] ) )
 
-procedure TCleanDirsThread.DoClean(T : TDateTime);
+procedure TCleanDirsThread . DoClean ( T : TDateTime ):
 
-Var
-  S,ST : String;
-  DT : TDateTime;
-  
-begin
-  try
-    S:=DateTimeToStr(T);
-    DoLog(Format(SStartExecute,[S]));
-    // FCleaner.Execute;
-    DT:=FCleaner.EndTime-FCleaner.StartTime;
-    ST:=TimeToStr(DT);
-    DoLog(Format(SEndExecute,[S,ST]));
-  except
-    On E : Exception do
-      If Assigned(FLog) then
-        FLog.Error(SErrCleaning,[E.Message]);
-  end;
-end;
+    var
+        S , ST : String
+        DT : TDateTime
 
-procedure TCleanDirsThread.SetupCleaner;
+    try:
+        S := DateTimeToStr ( T )
+        DoLog ( Format ( SStartExecute , [ S ] ) )
+        // FCleaner.Execute;
+        DT := FCleaner . EndTime - FCleaner . StartTime
+        ST := TimeToStr ( DT )
+        DoLog ( Format ( SEndExecute , [ S , ST ] ) )
+    except:
+        On E : Exception do If Assigned ( FLog ) then:
+            FLog . Error ( SErrCleaning , [ E . Message ] )
 
-begin
-  FCleaner.OnLog:=@Self.DoLog;
-  FCleaner.LoadFromFile(UTF8ToSys(FConfigFile));
-  If FCleaner.ScheduleMode=smDaily then
-    DoLog(Format(SRunningDailyAt,[TimeToStr(FCleaner.DailyAt)]))
-  else
-    DoLog(Format(SRunningHourlyAt,[FCleaner.HourlyAt]));
-end;
+procedure TCleanDirsThread . SetupCleaner:
 
-procedure TCleanDirsThread.Execute;
+    FCleaner . OnLog := @ Self . DoLog
+    FCleaner . LoadFromFile ( UTF8ToSys ( FConfigFile ) )
+    If FCleaner . ScheduleMode = smDaily then:
+        DoLog ( Format ( SRunningDailyAt , [ TimeToStr ( FCleaner . DailyAt ) ] ) )
+    else:
+        DoLog ( Format ( SRunningHourlyAt , [ FCleaner . HourlyAt ] ) )
 
-  Function GetDelta (T : TDateTime) : Int64;
-  
-  begin
-    Result:=SecondsBetween(Now,T)*1000;
-    If (Result>3000) then
-      Result:=3000;
-  end;
+procedure TCleanDirsThread . Execute:
 
-Var
-  T : TDateTime;
-  Delta : Int64;
+    Function GetDelta ( T : TDateTime ) : Int64:
 
-begin
-  FCleaner:=TCleanDirs.Create(Nil);
-  try
-    SetupCleaner;
-    T:=Now;
-    Repeat
-      T:=GetNextTime(T);
-      Repeat
-        Delta:=GetDelta(T); // 3 seconds or less
-        If Not Terminated then
-          Sleep(Delta);
-      Until (Now>=T) or Terminated;
-      If Not Terminated then
-        DoClean(T);
-    Until Terminated;
-  finally
-    FreeAndNil(FCleaner);
-  end;
-end;
+        Result := SecondsBetween ( Now , T ) * 1000
+        If ( Result > 3000 ) then:
+            Result := 3000
+
+    var
+        T : TDateTime
+        Delta : Int64
+
+    FCleaner := TCleanDirs . Create ( Nil )
+    try:
+        SetupCleaner
+        T := Now
+        repeat:
+            T := GetNextTime ( T )
+            repeat:
+                Delta := GetDelta ( T )
+                // 3 seconds or less
+                If Not Terminated then:
+                    Sleep ( Delta )
+            Until ( Now >= T ) or Terminated
+            If Not Terminated then:
+                DoClean ( T )
+        Until Terminated
+    finally:
+        FreeAndNil ( FCleaner )
 
 initialization
-  RegisterDaemon; 
+RegisterDaemon
 end.
-

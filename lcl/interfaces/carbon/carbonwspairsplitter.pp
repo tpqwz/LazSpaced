@@ -13,45 +13,40 @@
   for details about the license.
  *****************************************************************************
 }
-unit CarbonWSPairSplitter;
+unit CarbonWSPairSplitter
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
-  Controls, LCLType,
 ////////////////////////////////////////////////////
-  WSPairSplitter, WSLCLClasses;
+uses Controls , LCLType , WSPairSplitter , WSLCLClasses
 
 type
 
-  { TCarbonWSPairSplitterSide }
+    { TCarbonWSPairSplitterSide }
 
-  TCarbonWSPairSplitterSide = class(TWSPairSplitterSide)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    TCarbonWSPairSplitterSide = class ( TWSPairSplitterSide ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TCarbonWSCustomPairSplitter }
+    { TCarbonWSCustomPairSplitter }
 
-  TCarbonWSCustomPairSplitter = class(TWSCustomPairSplitter)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-  end;
-
+    TCarbonWSCustomPairSplitter = class ( TWSCustomPairSplitter ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
 implementation
 
-uses
-  CarbonPrivate;
-  
+uses CarbonPrivate
+
 { TCarbonWSPairSplitterSide }
 
 {------------------------------------------------------------------------------
@@ -63,11 +58,8 @@ uses
   Creates new pair splitter side in Carbon interface with the specified
   parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSPairSplitterSide.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TCarbonCustomControl.Create(AWinControl, AParams));;
-end;
+class function TCarbonWSPairSplitterSide . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TCarbonCustomControl . Create ( AWinControl , AParams ) )
 
 { TCarbonWSCustomPairSplitter }
 
@@ -79,10 +71,7 @@ end;
 
   Creates new pair splitter in Carbon interface with the specified parameters
  ------------------------------------------------------------------------------}
-class function TCarbonWSCustomPairSplitter.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TCarbonCustomControl.Create(AWinControl, AParams));;
-end;
+class function TCarbonWSCustomPairSplitter . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TCarbonCustomControl . Create ( AWinControl , AParams ) )
 
 end.

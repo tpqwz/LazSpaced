@@ -13,64 +13,55 @@
   for details about the license.
  *****************************************************************************
 }
-unit QtWSPairSplitter;
+unit QtWSPairSplitter
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
 //  PairSplitter,
 ////////////////////////////////////////////////////
-  qt6, qtwidgets,
-  Controls, LCLType, LCLProc,
-  WSPairSplitter, WSLCLClasses;
+uses qt6 , qtwidgets , Controls , LCLType , LCLProc , WSPairSplitter , WSLCLClasses
 
 type
 
-  { TQtWSPairSplitterSide }
+    { TQtWSPairSplitterSide }
 
-  TQtWSPairSplitterSide = class(TWSPairSplitterSide)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): TLCLHandle; override;
-  end;
+    TQtWSPairSplitterSide = class ( TWSPairSplitterSide ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
 
-  { TQtWSCustomPairSplitter }
+    { TQtWSCustomPairSplitter }
 
-  TQtWSCustomPairSplitter = class(TWSCustomPairSplitter)
-  published
-  end;
+    TQtWSCustomPairSplitter = class ( TWSCustomPairSplitter ):
+        published
 
 implementation
 
 { TQtWSPairSplitterSide }
 
-class function TQtWSPairSplitterSide.CreateHandle(
-  const AWinControl: TWinControl; const AParams: TCreateParams
-  ): TLCLHandle;
-var
-  QtWidget: TQtWidget;
-begin
-  {$ifdef VerboseQt}
-    WriteLn('> TQtWSPairSplitterSide.CreateHandle for ',dbgsname(AWinControl));
-  {$endif}
-  QtWidget := TQtWidget.Create(AWinControl, AParams);
-  QtWidget.setAttribute(QtWA_NoMousePropagation, True);
+class function TQtWSPairSplitterSide . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        QtWidget : TQtWidget
+    {$ifdef VerboseQt}
+    WriteLn ( '> TQtWSPairSplitterSide.CreateHandle for ' , dbgsname ( AWinControl ) )
+    {$endif}
+    QtWidget := TQtWidget . Create ( AWinControl , AParams )
+    QtWidget . setAttribute ( QtWA_NoMousePropagation , True )
 
-  QtWidget.AttachEvents;
+    QtWidget . AttachEvents
 
-  Result := TLCLHandle(QtWidget);
+    Result := TLCLHandle ( QtWidget )
 
-  {$ifdef VerboseQt}
-    WriteLn('< TQtWSPairSplitterSide.CreateHandle for ',dbgsname(AWinControl),' Result: ', dbgHex(Result));
-  {$endif}
-end;
+    {$ifdef VerboseQt}
+    WriteLn ( '< TQtWSPairSplitterSide.CreateHandle for ' , dbgsname ( AWinControl ) , ' Result: ' , dbgHex ( Result ) )
+    {$endif}
 
 end.

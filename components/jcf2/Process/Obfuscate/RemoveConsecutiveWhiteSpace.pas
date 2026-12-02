@@ -1,4 +1,4 @@
-unit RemoveConsecutiveWhiteSpace;
+unit RemoveConsecutiveWhiteSpace
 
 {
  AFS 29 Dec 2002
@@ -36,41 +36,35 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TRemoveConsecutiveWhiteSpace = class(TSwitchableVisitor)
-  private
-    fbWhiteSpaceLast: boolean;
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-  public
-    constructor Create; override;
-  end;
-
+    TRemoveConsecutiveWhiteSpace = class ( TSwitchableVisitor ):
+        private
+        fbWhiteSpaceLast : boolean
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
 
 implementation
 
-uses SourceToken, Tokens, FormatFlags, TokenUtils;
+uses SourceToken , Tokens , FormatFlags , TokenUtils
 
-constructor TRemoveConsecutiveWhiteSpace.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eObfuscate];
-end;
+constructor TRemoveConsecutiveWhiteSpace . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eObfuscate ]
 
-function TRemoveConsecutiveWhiteSpace.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TRemoveConsecutiveWhiteSpace . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  { delete whitespace if the last one was also whitespace }
-  if (lcSourceToken.TokenType = ttWhiteSpace) and fbWhiteSpaceLast then
-    BlankToken(lcSourceToken);
+    { delete whitespace if the last one was also whitespace }
+    if ( lcSourceToken . TokenType = ttWhiteSpace ) and fbWhiteSpaceLast then:
+        BlankToken ( lcSourceToken )
 
-  fbWhiteSpaceLast := (lcSourceToken.TokenType = ttWhiteSpace);
-end;
+    fbWhiteSpaceLast := ( lcSourceToken . TokenType = ttWhiteSpace )
 
 end.

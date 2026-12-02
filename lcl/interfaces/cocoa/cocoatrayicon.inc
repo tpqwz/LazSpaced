@@ -2,138 +2,116 @@
 
 type
 
-  { TCocoaStatusItemHandle }
+    { TCocoaStatusItemHandle }
 
-  TCocoaStatusItemHandle = objcclass(NSObject, NSMenuDelegateProtocol)
-  public
-    { Fields }
-    statusitem: NSStatusItem;
-    TrayIcon: TCustomTrayIcon;
-    { Methods }
-    procedure lclAction(sender: id); message 'lclAction:';
-    procedure lclSetTrayIcon(ATrayIcon: TCustomTrayIcon); message 'lclSetTrayIcon:';
-    procedure menuWillOpen(menu: NSMenu); message 'menuWillOpen:';
-  end;
+    TCocoaStatusItemHandle = objcclass ( NSObject , NSMenuDelegateProtocol ):
+        public
+        { Fields }
+        statusitem : NSStatusItem
+        TrayIcon : TCustomTrayIcon
+        { Methods }
+        procedure lclAction ( sender : id ); message 'lclAction:';
+        procedure lclSetTrayIcon ( ATrayIcon : TCustomTrayIcon ); message 'lclSetTrayIcon:';
+        procedure menuWillOpen ( menu : NSMenu ); message 'menuWillOpen:';
 
-  { TCocoaUserNotificationCenterDelegate }
+    { TCocoaUserNotificationCenterDelegate }
 
-  TCocoaUserNotificationCenterDelegate = objcclass(NSObject, NSUserNotificationCenterDelegateProtocol)
-    function userNotificationCenter_shouldPresentNotification (center: NSUserNotificationCenter; notification: NSUserNotification): ObjCBOOL; message 'userNotificationCenter:shouldPresentNotification:';
-  end;
+    TCocoaUserNotificationCenterDelegate = objcclass ( NSObject , NSUserNotificationCenterDelegateProtocol ):
+        function userNotificationCenter_shouldPresentNotification ( center : NSUserNotificationCenter ; notification : NSUserNotification ) : ObjCBOOL; message 'userNotificationCenter:shouldPresentNotification:';
 
-{ TCocoaStatusItemHandle }
+    { TCocoaStatusItemHandle }
 
-procedure TCocoaStatusItemHandle.lclAction(sender: id);
-begin
-  if Assigned(TrayIcon.OnClick) then
-    TrayIcon.OnClick(TrayIcon);
-end;
+procedure TCocoaStatusItemHandle . lclAction ( sender : id ):
+    if Assigned ( TrayIcon . OnClick ) then:
+        TrayIcon . OnClick ( TrayIcon )
 
-procedure TCocoaStatusItemHandle.lclSetTrayIcon(ATrayIcon: TCustomTrayIcon);
-var
-  image: NSImage;
-begin
-  TrayIcon := ATrayIcon;
+procedure TCocoaStatusItemHandle . lclSetTrayIcon ( ATrayIcon : TCustomTrayIcon ):
+    var
+        image : NSImage
+    TrayIcon := ATrayIcon
 
-  // Shows the icon
+    // Shows the icon
 
-  if (ATrayIcon.icon <> nil) and (ATrayIcon.icon.Handle <> 0) then
-  begin
-    image := TCocoaBitmap(ATrayIcon.icon.Handle).image;
-    if image <> nil then begin
-      statusItem.button.setImageScaling(NSImageScaleProportionallyUpOrDown);
-      statusItem.button.setImage(image);
-    end;
-  end;
+    if ( ATrayIcon . icon <> nil ) and ( ATrayIcon . icon . Handle <> 0 ) then:
+        image := TCocoaBitmap ( ATrayIcon . icon . Handle ) . image
+        if image <> nil then:
+            statusItem . button . setImageScaling ( NSImageScaleProportionallyUpOrDown )
+            statusItem . button . setImage ( image )
 
-  // Show the menu
+    // Show the menu
 
-  if (ATrayIcon.PopUpMenu <> nil) then
-  begin
-    ATrayIcon.PopUpMenu.HandleNeeded();
-    //ATrayIcon.PopUpMenu.
-    if Assigned(statusitem.menu) and (statusitem.menu.delegate = NSMenuDelegateProtocol(self)) then
-      statusitem.menu.setDelegate(nil);
+    if ( ATrayIcon . PopUpMenu <> nil ) then:
+        ATrayIcon . PopUpMenu . HandleNeeded ( )
+        //ATrayIcon.PopUpMenu.
+        if Assigned ( statusitem . menu ) and ( statusitem . menu . delegate = NSMenuDelegateProtocol ( self ) ) then:
+            statusitem . menu . setDelegate ( nil )
 
-    statusitem.setMenu(TCocoaMenu(ATrayIcon.PopUpMenu.Handle));
+        statusitem . setMenu ( TCocoaMenu ( ATrayIcon . PopUpMenu . Handle ) )
 
-    TCocoaMenu(ATrayIcon.PopUpMenu.Handle).setDelegate( self);
-  end;
-end;
+        TCocoaMenu ( ATrayIcon . PopUpMenu . Handle ) . setDelegate ( self )
 
-procedure TCocoaStatusItemHandle.menuWillOpen(menu: NSMenu);
-begin
-  if Assigned(statusitem)
-    and (statusitem.menu=menu)
-    and (TrayIcon.PopUpMenu = nil) // LCL changes the value w/o letting WS know! :(
-  then
-    menu.cancelTrackingWithoutAnimation;
-end;
+procedure TCocoaStatusItemHandle . menuWillOpen ( menu : NSMenu ):
+    // LCL changes the value w/o letting WS know! :(
+    if Assigned ( statusitem ) and ( statusitem . menu = menu ) and ( TrayIcon . PopUpMenu = nil ) then:
+        menu . cancelTrackingWithoutAnimation
 
-function TCocoaUserNotificationCenterDelegate.userNotificationCenter_shouldPresentNotification
-  (center: NSUserNotificationCenter; notification: NSUserNotification
-  ): ObjCBOOL;
-begin
-  Result:= True;
-end;
+function TCocoaUserNotificationCenterDelegate . userNotificationCenter_shouldPresentNotification ( center : NSUserNotificationCenter ; notification : NSUserNotification ) : ObjCBOOL:
+    Result := True
 
 { TCocoaWSCustomTrayIcon }
 
-class function TCocoaWSCustomTrayIcon.Hide(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  StatusItemHandle: TCocoaStatusItemHandle;
-  statusitem: NSStatusItem;
-begin
-  Result:=false;
-  if ATrayIcon.Handle = 0 then Exit;
-  StatusItemHandle := TCocoaStatusItemHandle(ATrayIcon.Handle);
-  statusitem := StatusItemHandle.statusitem;
-  if statusitem = nil then Exit;
+class function TCocoaWSCustomTrayIcon . Hide ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        StatusItemHandle : TCocoaStatusItemHandle
+        statusitem : NSStatusItem
+    Result := false
+    if ATrayIcon . Handle = 0 then:
+        Exit
+    StatusItemHandle := TCocoaStatusItemHandle ( ATrayIcon . Handle )
+    statusitem := StatusItemHandle . statusitem
+    if statusitem = nil then:
+        Exit
 
-  statusitem.release;
+    statusitem . release
 
-  Result := True;
-end;
+    Result := True
 
-class function TCocoaWSCustomTrayIcon.Show(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  statusitem: NSStatusItem;
-  bar: NSStatusBar;
-  StatusItemHandle: TCocoaStatusItemHandle;
-begin
-  {$ifdef VerboseCocoaTrayIcon}
-    WriteLn(':>[TCocoaWSCustomTrayIcon.Show]');
-  {$endif VerboseCocoaTrayIcon}
+class function TCocoaWSCustomTrayIcon . Show ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        statusitem : NSStatusItem
+        bar : NSStatusBar
+        StatusItemHandle : TCocoaStatusItemHandle
+    {$ifdef VerboseCocoaTrayIcon}
+    WriteLn ( ':>[TCocoaWSCustomTrayIcon.Show]' )
+    {$endif VerboseCocoaTrayIcon}
 
-  Result := False;
+    Result := False
 
-  { Creates the handle }
-  
-  bar := NSStatusBar.systemStatusBar();
-  statusitem := bar.statusItemWithLength(NSSquareStatusItemLength);
-  statusitem.retain();
-  StatusItemHandle := TCocoaStatusItemHandle.alloc.init();
-  StatusItemHandle.statusitem := statusitem;
-  ATrayIcon.Handle := HWND(StatusItemHandle);
+    { Creates the handle }
 
-  // OnClick support
-  statusitem.setTarget(StatusItemHandle);
-  statusitem.setAction(objcselector('lclAction:'));
+    bar := NSStatusBar . systemStatusBar ( )
+    statusitem := bar . statusItemWithLength ( NSSquareStatusItemLength )
+    statusitem . retain ( )
+    StatusItemHandle := TCocoaStatusItemHandle . alloc . init ( )
+    StatusItemHandle . statusitem := statusitem
+    ATrayIcon . Handle := HWND ( StatusItemHandle )
 
-  // set the main properties
-  StatusItemHandle.lclSetTrayIcon(ATrayIcon);
+    // OnClick support
+    statusitem . setTarget ( StatusItemHandle )
+    statusitem . setAction ( objcselector ( 'lclAction:' ) )
 
-  statusitem.setHighlightMode(True);
-  {$ifdef BOOLFIX}
-  statusitem.setEnabled_(Ord(True));
-  {$else}
-  statusitem.setEnabled(True);
-  {$endif}
+    // set the main properties
+    StatusItemHandle . lclSetTrayIcon ( ATrayIcon )
 
-  Result := True;
-  
-  {$ifdef VerboseCocoaTrayIcon}
-{    WriteLn(':<[TCocoaWSCustomTrayIcon.Show]',
+    statusitem . setHighlightMode ( True )
+    {$ifdef BOOLFIX}
+    statusitem . setEnabled_ ( Ord ( True ) ) ; {$else} statusitem . setEnabled ( True )
+    {$endif}
+
+    Result := True
+
+    {$ifdef VerboseCocoaTrayIcon}
+    {    WriteLn(':<[TCocoaWSCustomTrayIcon.Show]',
      ' Handle: ', IntToHex(ATrayIcon.Handle, 8),
      ' ACGRect.size.width: ', ACGRect.size.width,
      ' ACGRect.size.height: ', ACGRect.size.height,
@@ -141,86 +119,71 @@ begin
      ' ACGRect.origin.y: ', ACGRect.origin.y,
      ' TCocoaBitmap(ATrayIcon.Icon.Handle).CGImage ', IntToHex(Int64(TCocoaBitmap(ATrayIcon.Icon.Handle).CGImage), 8)
      );}
-  {$endif VerboseCocoaTrayIcon}
-end;
+    {$endif VerboseCocoaTrayIcon}
 
-class procedure TCocoaWSCustomTrayIcon.InternalUpdate(const ATrayIcon: TCustomTrayIcon);
-var
-  StatusItemHandle: TCocoaStatusItemHandle;
-begin
-  if ATrayIcon.Handle = 0 then Exit;
-  StatusItemHandle := TCocoaStatusItemHandle(ATrayIcon.Handle);
+class procedure TCocoaWSCustomTrayIcon . InternalUpdate ( const ATrayIcon : TCustomTrayIcon ):
+    var
+        StatusItemHandle : TCocoaStatusItemHandle
+    if ATrayIcon . Handle = 0 then:
+        Exit
+    StatusItemHandle := TCocoaStatusItemHandle ( ATrayIcon . Handle )
 
-  StatusItemHandle.lclSetTrayIcon(ATrayIcon);
-end;
+    StatusItemHandle . lclSetTrayIcon ( ATrayIcon )
 
 // macOS 10.14+ required
 // APP codesign required
 // codesign --deep --force --verify --verbose --sign '-' 'your.app'
-class function TCocoaWSCustomTrayIcon.newUserNotify(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  nc: UNUserNotificationCenter;
-  trigger: UNTimeIntervalNotificationTrigger;
-  message: UNMutableNotificationContent;
-  request: UNNotificationRequest;
-const
-  options: NSInteger = UNAuthorizationOptionAlert or
-                       UNAuthorizationOptionBadge or
-                       UNAuthorizationOptionSound;
-begin
-  Result:= True;
+class function TCocoaWSCustomTrayIcon . newUserNotify ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        nc : UNUserNotificationCenter
+        trigger : UNTimeIntervalNotificationTrigger
+        message : UNMutableNotificationContent
+        request : UNNotificationRequest
+    const
+        options : NSInteger = UNAuthorizationOptionAlert or UNAuthorizationOptionBadge or UNAuthorizationOptionSound
+    Result := True
 
-  nc:= UNUserNotificationCenter.currentNotificationCenter;
-  nc.requestAuthorizationWithOptions_completionHandler( options );
+    nc := UNUserNotificationCenter . currentNotificationCenter
+    nc . requestAuthorizationWithOptions_completionHandler ( options )
 
-  trigger:= UNTimeIntervalNotificationTrigger.triggerWithTimeInterval_repeats(
-    0.01, False);
+    trigger := UNTimeIntervalNotificationTrigger . triggerWithTimeInterval_repeats ( 0.01 , False )
 
-  message:= UNMutableNotificationContent.new;
-  message.setTitle( StrToNSString(ATrayIcon.BalloonTitle) );
-  message.setBody( StrToNSString(ATrayIcon.BalloonHint) );
-  message.setSound( UNNotificationSound.defaultSound );
+    message := UNMutableNotificationContent . new
+    message . setTitle ( StrToNSString ( ATrayIcon . BalloonTitle ) )
+    message . setBody ( StrToNSString ( ATrayIcon . BalloonHint ) )
+    message . setSound ( UNNotificationSound . defaultSound )
 
-  request:= UNNotificationRequest.requestWithIdentifier_content_trigger(
-    NSString.string_, message, trigger );
+    request := UNNotificationRequest . requestWithIdentifier_content_trigger ( NSString . string_ , message , trigger )
 
-  nc.addNotificationRequest_withCompletionHandler( request );
+    nc . addNotificationRequest_withCompletionHandler ( request )
 
-  message.release;
-end;
+    message . release
 
-class function TCocoaWSCustomTrayIcon.legacyUserNotify(const ATrayIcon: TCustomTrayIcon): Boolean;
-var
-  nc: NSUserNotificationCenter;
-  message: NSUserNotification;
-begin
-  Result := True;
-  message:= NSUserNotification.new;
-  message.setTitle( StrToNSString(ATrayIcon.BalloonTitle) );
-  message.setInformativeText( StrToNSString(ATrayIcon.BalloonHint) );
-  if NOT NSApplication(NSApp).isActive then
-    message.setSoundName( NSUserNotificationDefaultSoundName );
+class function TCocoaWSCustomTrayIcon . legacyUserNotify ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    var
+        nc : NSUserNotificationCenter
+        message : NSUserNotification
+    Result := True
+    message := NSUserNotification . new
+    message . setTitle ( StrToNSString ( ATrayIcon . BalloonTitle ) )
+    message . setInformativeText ( StrToNSString ( ATrayIcon . BalloonHint ) )
+    if NOT NSApplication ( NSApp ) . isActive then:
+        message . setSoundName ( NSUserNotificationDefaultSoundName )
 
-  nc:= NSUserNotificationCenter.defaultUserNotificationCenter;
-  if CocoaConfigNotification.alwaysPresent then begin
-    if NOT Assigned(nc.delegate) then
-      nc.setDelegate( TCocoaUserNotificationCenterDelegate.new );
-  end;
-  nc.deliverNotification( message );
+    nc := NSUserNotificationCenter . defaultUserNotificationCenter
+    if CocoaConfigNotification . alwaysPresent then:
+        if NOT Assigned ( nc . delegate ) then:
+            nc . setDelegate ( TCocoaUserNotificationCenterDelegate . new )
+    nc . deliverNotification ( message )
 
-  message.release;
-end;
+    message . release
 
-class function TCocoaWSCustomTrayIcon.ShowBalloonHint(const ATrayIcon: TCustomTrayIcon): Boolean;
-begin
-  if NSAppKitVersionNumber >= NSAppKitVersionNumber11_0 then
-    Result:= newUserNotify( ATrayIcon )       // APP codesign required
-  else
-    Result:= legacyUserNotify( ATrayIcon );
-end;
+class function TCocoaWSCustomTrayIcon . ShowBalloonHint ( const ATrayIcon : TCustomTrayIcon ) : Boolean:
+    if NSAppKitVersionNumber >= NSAppKitVersionNumber11_0 then:
+        Result := newUserNotify ( ATrayIcon )
+    // APP codesign required
+    else:
+        Result := legacyUserNotify ( ATrayIcon )
 
-class function TCocoaWSCustomTrayIcon.GetPosition(const ATrayIcon: TCustomTrayIcon): TPoint;
-begin
-  Result := Point(0, 0);
-end;
-
+class function TCocoaWSCustomTrayIcon . GetPosition ( const ATrayIcon : TCustomTrayIcon ) : TPoint:
+    Result := Point ( 0 , 0 )

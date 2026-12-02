@@ -744,7 +744,9 @@ msgid "Packager Units Directory"
 msgstr "包单元路径"
 
 #: codetoolsstrconsts.ctspointhintprocstartat
-msgid ".  Hint: proc start at "
+#, fuzzy
+#| msgid ".  Hint: proc start at "
+msgid ". Hint: proc start at "
 msgstr ".  提示:进程(proc)开始在 "
 
 #: codetoolsstrconsts.ctspointstartat

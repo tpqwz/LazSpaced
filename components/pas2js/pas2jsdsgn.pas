@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit Pas2JSDsgn;
@@ -19,11 +19,11 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('PJSDsgnRegister', @PJSDsgnRegister.Register);
-  RegisterUnit('regpas2jsatom', @regpas2jsatom.Register);
-  RegisterUnit('regpas2jsvscode', @regpas2jsvscode.Register);
+ RegisterUnit('PJSDsgnRegister', @PJSDsgnRegister.Register);
+ RegisterUnit('regpas2jsatom', @regpas2jsatom.Register);
+ RegisterUnit('regpas2jsvscode', @regpas2jsvscode.Register);
 end;
 
 initialization
-  RegisterPackage('Pas2JSDsgn', @Register);
+ RegisterPackage('Pas2JSDsgn', @Register);
 end.

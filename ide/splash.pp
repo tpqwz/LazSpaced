@@ -24,118 +24,86 @@
  *                                                                         *
  ***************************************************************************
 }
-unit Splash;
+unit Splash
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  Buttons, Controls, ExtCtrls, Forms, Graphics,
-  LazConf;
+uses Classes , SysUtils , Buttons , Controls , ExtCtrls , Forms , Graphics , LazConf
 
 var
-  ShowSplashScreen: boolean = true;
+    ShowSplashScreen : boolean = true
 
 type
 
-  { TSplashForm }
+    { TSplashForm }
 
-  TSplashForm = class(TForm)
-    Image: TImage;
-    procedure ApplicationOnIdle(Sender: TObject; var {%H-}Done: boolean);
-    procedure ImagePaint(Sender: TObject);
-  private
-    procedure LoadSplash;
-  protected
-    procedure DoFirstShow; override;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-  end;
+    TSplashForm = class ( TForm ):
+        Image : TImage
+        procedure ApplicationOnIdle ( Sender : TObject ; var {%H-} Done : boolean )
+        procedure ImagePaint ( Sender : TObject )
+        private
+        procedure LoadSplash
+        protected
+        procedure DoFirstShow; override;
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
 
 var
-  SplashForm: TSplashForm;
+    SplashForm : TSplashForm
 
 implementation
 
-uses
-  GraphUtil;
+uses GraphUtil
 
 {$R *.lfm}
 {$R ../images/splash_logo.res}
 
 const
-  VersionStyle: TTextStyle =
-    (
-      Alignment  : taCenter;
-      Layout     : tlCenter;
-      SingleLine : True;
-      Clipping   : True;
-      ExpandTabs : False;
-      ShowPrefix : False;
-      Wordbreak  : False;
-      Opaque     : False;
-      SystemFont : False;
-      RightToLeft: False;
-      EndEllipsis: False;
-    );
-  VersionFontStyle: TFontStyles = [fsBold];
-  VersionFontColor: TColor = clBlue;
+    VersionStyle : TTextStyle = ( Alignment : taCenter ; Layout : tlCenter ; SingleLine : True ; Clipping : True ; ExpandTabs : False ; ShowPrefix : False ; Wordbreak : False ; Opaque : False ; SystemFont : False ; RightToLeft : False ; EndEllipsis : False ; )
+    VersionFontStyle : TFontStyles = [ fsBold ]
+    VersionFontColor : TColor = clBlue
 
-constructor TSplashForm.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
+constructor TSplashForm . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
 
-  Application.AddOnIdleHandler(@ApplicationOnIdle);
-end;
+    Application . AddOnIdleHandler ( @ ApplicationOnIdle )
 
-destructor TSplashForm.Destroy;
-begin
-  Application.RemoveOnIdleHandler(@ApplicationOnIdle);
+destructor TSplashForm . Destroy:
+    Application . RemoveOnIdleHandler ( @ ApplicationOnIdle )
 
-  inherited Destroy;
+    inherited Destroy
 
-  SplashForm := nil;
-end;
+    SplashForm := nil
 
-procedure TSplashForm.ApplicationOnIdle(Sender: TObject; var Done: boolean);
-begin
-  Hide;
-end;
+procedure TSplashForm . ApplicationOnIdle ( Sender : TObject ; var Done : boolean ):
+    Hide
 
-procedure TSplashForm.ImagePaint(Sender: TObject);
-var
-  ATextRect: TRect;
-begin
-  ATextRect := Rect(
-    Image.Left,
-    Image.Height - Image.Canvas.TextHeight('Hg')*5 div 4,
-    Image.Width,
-    Image.Height);
-  Image.Canvas.Font.Style := VersionFontStyle;
-  Image.Canvas.Font.Color := VersionFontColor;
-  Image.Canvas.TextRect(ATextRect, ATextRect.Left, ATextRect.Top, LazarusVersionStr, VersionStyle);
-end;
+procedure TSplashForm . ImagePaint ( Sender : TObject ):
+    var
+        ATextRect : TRect
+    ATextRect := Rect ( Image . Left , Image . Height - Image . Canvas . TextHeight ( 'Hg' ) * 5 div 4 , Image . Width , Image . Height )
+    Image . Canvas . Font . Style := VersionFontStyle
+    Image . Canvas . Font . Color := VersionFontColor
+    Image . Canvas . TextRect ( ATextRect , ATextRect . Left , ATextRect . Top , LazarusVersionStr , VersionStyle )
 
-procedure TSplashForm.LoadSplash;
-begin
-  Image.Picture.LoadFromResourceName(hInstance, 'splash_logo', TPortableNetworkGraphic);
-end;
+procedure TSplashForm . LoadSplash:
+    Image . Picture . LoadFromResourceName ( hInstance , 'splash_logo' , TPortableNetworkGraphic )
 
-procedure TSplashForm.DoFirstShow;
-var
-  W, H: Integer;
-  ScaleFactor: Double;
-begin
-  inherited DoFirstShow;
+procedure TSplashForm . DoFirstShow:
+    var
+        W , H : Integer
+        ScaleFactor : Double
+    inherited DoFirstShow
 
-  LoadSplash;
-  ScaleFactor := GetCanvasScaleFactor; // Usually 1.0, but on macOS = 2.0
-  W := round(Image.Width * ScaleFactor);
-  H := round(Image.Height * ScaleFactor);
-  ScaleImg(Image.Picture.Bitmap, W, H);
-end;
+    LoadSplash
+    ScaleFactor := GetCanvasScaleFactor
+    // Usually 1.0, but on macOS = 2.0
+    W := round ( Image . Width * ScaleFactor )
+    H := round ( Image . Height * ScaleFactor )
+    ScaleImg ( Image . Picture . Bitmap , W , H )
 
 end.

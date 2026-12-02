@@ -1,32 +1,21 @@
-unit OverloadedFunction; 
+unit OverloadedFunction
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
+uses Classes , SysUtils
 
-function test_function(a: Pointer; b: integer): pointer; overload;
-function test_function(a: Pointer = nil; b: integer = 1; c: string =
-''): pointer; overload;
-
+function test_function ( a : Pointer ; b : integer ) : pointer; overload;
+function test_function ( a : Pointer = nil ; b : integer = 1 ; c : string = '' ) : pointer; overload;
 implementation
 
-function test_function(a: Pointer; b: integer): pointer;
-begin
+function test_function ( a : Pointer ; b : integer ) : pointer:
 
-end;
+function test_function ( a : Pointer ; b : integer ; c : string ) : pointer:
 
-function test_function(a: Pointer; b: integer; c: string): pointer;
-begin
-
-end;
-
-procedure DoSomething;
-begin
-  test_function(nil);
-end;
+procedure DoSomething:
+    test_function ( nil )
 
 end.
-

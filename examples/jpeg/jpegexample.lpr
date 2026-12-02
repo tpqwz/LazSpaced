@@ -1,14 +1,10 @@
-program JPEGExample;
+program JPEGExample:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces,
-  Forms, MainForm;
+    uses Interfaces , Forms , MainForm
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TJPEGExampleForm, JPEGExampleForm);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TJPEGExampleForm , JPEGExampleForm )
+    Application . Run

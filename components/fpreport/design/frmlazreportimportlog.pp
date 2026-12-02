@@ -1,29 +1,28 @@
-unit frmlazreportimportlog;
+unit frmlazreportimportlog
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ButtonPanel, StdCtrls, reportdesignbaseforms;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , ButtonPanel , StdCtrls , reportdesignbaseforms
 
 type
 
-  { TReportImportLogForm }
-  TForm = Class(TBaseImportReportForm);
+    { TReportImportLogForm }
+    TForm = Class ( TBaseImportReportForm )
 
-  TReportImportLogForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    MLog: TMemo;
-    procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
-  private
+    TReportImportLogForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        MLog : TMemo
+        procedure FormClose ( Sender : TObject ; var CloseAction : TCloseAction )
+        private
 
-  public
-     Procedure Log(Const Msg : String); override;
-  end;
+        public
+        Procedure Log ( Const Msg : String ); override;
 
 var
-  ReportImportLogForm: TReportImportLogForm;
+    ReportImportLogForm : TReportImportLogForm
 
 implementation
 
@@ -31,18 +30,13 @@ implementation
 
 { TReportImportLogForm }
 
-procedure TReportImportLogForm.FormClose(Sender: TObject; var CloseAction: TCloseAction);
-begin
-  CloseAction:=caFree;
-end;
+procedure TReportImportLogForm . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    CloseAction := caFree
 
-procedure TReportImportLogForm.Log(Const Msg : String);
-begin
-  MLog.Lines.Add(Msg);
-  Application.ProcessMessages;
-end;
+procedure TReportImportLogForm . Log ( Const Msg : String ):
+    MLog . Lines . Add ( Msg )
+    Application . ProcessMessages
 
 initialization
-  ReportImportFormClass:=TReportImportLogForm;
+ReportImportFormClass := TReportImportLogForm
 end.
-

@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit MacOSFiles;
+unit MacOSFiles
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  MacApplicationRes, LazarusPackageIntf;
+uses MacApplicationRes , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('MacOSFiles', @Register);
+RegisterPackage ( 'MacOSFiles' , @ Register )
 end.

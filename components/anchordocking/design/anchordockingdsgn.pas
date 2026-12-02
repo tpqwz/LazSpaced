@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit AnchorDockingDsgn;
@@ -15,9 +15,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('RegisterAnchorDocking', @RegisterAnchorDocking.Register);
+ RegisterUnit('RegisterAnchorDocking', @RegisterAnchorDocking.Register);
 end;
 
 initialization
-  RegisterPackage('AnchorDockingDsgn', @Register);
+ RegisterPackage('AnchorDockingDsgn', @Register);
 end.

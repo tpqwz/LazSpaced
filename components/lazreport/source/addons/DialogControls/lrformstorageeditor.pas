@@ -28,142 +28,120 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit lrFormStorageEditor;
+unit lrFormStorageEditor
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  StdCtrls, ExtCtrls, LR_Class;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , StdCtrls , ExtCtrls , LR_Class
 
 type
 
-  { TlrFormStorageEditorForm }
+    { TlrFormStorageEditorForm }
 
-  TlrFormStorageEditorForm = class(TfrObjEditorForm)
-    ButtonPanel1: TButtonPanel;
-    ListBoxSaved: TListBox;
-    ListBoxObjects: TListBox;
-    ListBoxProps: TListBox;
-    Panel1: TPanel;
-    Splitter1: TSplitter;
-    Splitter2: TSplitter;
-    procedure FormCreate(Sender: TObject);
-    procedure ListBoxObjectsClick(Sender: TObject);
-    procedure ListBoxPropsDblClick(Sender: TObject);
-    procedure ListBoxSavedDblClick(Sender: TObject);
-  private
-    //
-  public
-    procedure ShowEditor({%H-}t: TfrView); override;
-  end;
+    TlrFormStorageEditorForm = class ( TfrObjEditorForm ):
+        ButtonPanel1 : TButtonPanel
+        ListBoxSaved : TListBox
+        ListBoxObjects : TListBox
+        ListBoxProps : TListBox
+        Panel1 : TPanel
+        Splitter1 : TSplitter
+        Splitter2 : TSplitter
+        procedure FormCreate ( Sender : TObject )
+        procedure ListBoxObjectsClick ( Sender : TObject )
+        procedure ListBoxPropsDblClick ( Sender : TObject )
+        procedure ListBoxSavedDblClick ( Sender : TObject )
+        private
+        //
+        public
+        procedure ShowEditor ( {%H-} t : TfrView ); override;
 
 implementation
-uses LRDialogControls, lrFormStorage, PropEdits, typinfo, FPCAdds;
+uses LRDialogControls , lrFormStorage , PropEdits , typinfo , FPCAdds
 
 {$R *.lfm}
 
 { TlrFormStorageEditorForm }
 
-procedure TlrFormStorageEditorForm.FormCreate(Sender: TObject);
-begin
-  //
-end;
+procedure TlrFormStorageEditorForm . FormCreate ( Sender : TObject ):
+    //
 
-procedure TlrFormStorageEditorForm.ListBoxObjectsClick(Sender: TObject);
-var
-  t: TfrView;
+procedure TlrFormStorageEditorForm . ListBoxObjectsClick ( Sender : TObject ):
+    var
+        t : TfrView
 
-  TypeInfo: PTypeInfo;
-  TypeData: PTypeData;
-  PropInfo: PPropInfo;
-  PropData: ^TPropData;
-  CurCount: integer;
-begin
-  ListBoxProps.Items.Clear;
+        TypeInfo : PTypeInfo
+        TypeData : PTypeData
+        PropInfo : PPropInfo
+        PropData : ^ TPropData
+        CurCount : integer
+    ListBoxProps . Items . Clear
 
-  if (ListBoxObjects.ItemIndex<0) or (ListBoxObjects.Items.Count = 0) then exit;
+    if ( ListBoxObjects . ItemIndex < 0 ) or ( ListBoxObjects . Items . Count = 0 ) then:
+        exit
 
-  T:=ListBoxObjects.Items.Objects[ListBoxObjects.ItemIndex] as TfrView;
-  if not Assigned(T) then exit;
+    T := ListBoxObjects . Items . Objects [ ListBoxObjects . ItemIndex ] as TfrView
+    if not Assigned ( T ) then:
+        exit
 
+    // read all properties and remove doubles
+    TypeInfo := T . ClassInfo
+    repeat:
+        // read all property infos of current class
+        TypeData := GetTypeData ( TypeInfo )
+        // skip unitname
+        PropData := AlignToPtr ( PByte ( @ TypeData ^ . UnitName ) + Length ( TypeData ^ . UnitName ) + 1 )
+        // read property count
+        CurCount := PWord ( PropData ) ^
+        PropInfo := PPropInfo ( @ PropData ^ . PropList )
 
-  // read all properties and remove doubles
-  TypeInfo:=T.ClassInfo;
-  repeat
-    // read all property infos of current class
-    TypeData:=GetTypeData(TypeInfo);
-    // skip unitname
-    PropData:=AlignToPtr(PByte(@TypeData^.UnitName)+Length(TypeData^.UnitName)+1);
-    // read property count
-    CurCount:=PWord(PropData)^;
-    PropInfo:=PPropInfo(@PropData^.PropList);
+        // read properties
+        while CurCount > 0 do:
+            ListBoxProps . Items . Add ( PropInfo ^ . Name )
+            PropInfo := PPropInfo ( AlignToPtr ( pointer ( @ PropInfo ^ . Name ) + PByte ( @ PropInfo ^ . Name ) ^ + 1 ) )
+            dec ( CurCount )
+        TypeInfo := TypeData ^ . ParentInfo
+        if TypeInfo = nil then:
+            break
+    until false
 
-    // read properties
-    while CurCount>0 do
-    begin
-      ListBoxProps.Items.Add(PropInfo^.Name);
-      PropInfo:=PPropInfo(AlignToPtr(pointer(@PropInfo^.Name)+PByte(@PropInfo^.Name)^+1));
-      dec(CurCount);
-    end;
-    TypeInfo:=TypeData^.ParentInfo;
-    if TypeInfo=nil then
-      break;
-  until false;
-end;
+procedure TlrFormStorageEditorForm . ListBoxPropsDblClick ( Sender : TObject ):
+    var
+        S : string
+    if ( ListBoxObjects . ItemIndex < 0 ) or ( ListBoxObjects . Items . Count = 0 ) or ( ListBoxProps . ItemIndex < 0 ) or ( ListBoxProps . Items . Count = 0 ) then:
+        exit
 
-procedure TlrFormStorageEditorForm.ListBoxPropsDblClick(Sender: TObject);
-var
-  S:string;
-begin
-  if (ListBoxObjects.ItemIndex<0) or (ListBoxObjects.Items.Count=0) or
-     (ListBoxProps.ItemIndex<0) or (ListBoxProps.Items.Count=0) then exit;
+    S := ListBoxObjects . Items [ ListBoxObjects . ItemIndex ] + '.' + ListBoxProps . Items [ ListBoxProps . ItemIndex ]
+    if ListBoxSaved . Items . IndexOf ( S ) < 0 then:
+        ListBoxSaved . Items . Add ( S )
 
-  S:=ListBoxObjects.Items[ListBoxObjects.ItemIndex]+'.'+ListBoxProps.Items[ListBoxProps.ItemIndex];
-  if ListBoxSaved.Items.IndexOf(S)<0 then
-    ListBoxSaved.Items.Add(S);
-end;
-
-procedure TlrFormStorageEditorForm.ListBoxSavedDblClick(Sender: TObject);
-begin
-  if (ListBoxSaved.ItemIndex>-1) and (ListBoxSaved.ItemIndex < ListBoxSaved.Items.Count) then
-    ListBoxSaved.Items.Delete(ListBoxSaved.ItemIndex);
-end;
+procedure TlrFormStorageEditorForm . ListBoxSavedDblClick ( Sender : TObject ):
+    if ( ListBoxSaved . ItemIndex > - 1 ) and ( ListBoxSaved . ItemIndex < ListBoxSaved . Items . Count ) then:
+        ListBoxSaved . Items . Delete ( ListBoxSaved . ItemIndex )
 
 type
-  THackObj = class(TfrObject);
+    THackObj = class ( TfrObject )
 
-procedure TlrFormStorageEditorForm.ShowEditor(t: TfrView);
-var
-  P:TfrObject;
-  i:integer;
-  FPage:TfrPage;
-begin
-  FPage:=THackObj(t).OwnerPage;
-  ListBoxObjects.Items.Clear;
+procedure TlrFormStorageEditorForm . ShowEditor ( t : TfrView ):
+    var
+        P : TfrObject
+        i : integer
+        FPage : TfrPage
+    FPage := THackObj ( t ) . OwnerPage
+    ListBoxObjects . Items . Clear
 
-  if (FPage is TfrPageDialog) then
-  begin
-    for i:=0 to FPage.Objects.Count-1 do
-    begin
-      P:=TfrObject(FPage.Objects[i]);
-      if P is TlrVisualControl then
-      begin
-        ListBoxObjects.Items.Add(P.Name);
-        ListBoxObjects.Items.Objects[ListBoxObjects.Items.Count-1]:=P;
-      end;
-    end;
-  end;
+    if ( FPage is TfrPageDialog ) then:
+        for i := 0 to FPage . Objects . Count - 1 do:
+            P := TfrObject ( FPage . Objects [ i ] )
+            if P is TlrVisualControl then:
+                ListBoxObjects . Items . Add ( P . Name )
+                ListBoxObjects . Items . Objects [ ListBoxObjects . Items . Count - 1 ] := P
 
-  ListBoxSaved.Items.Assign(TLRFormStorage(T).StoredProperties);
-  if ShowModal = mrOk then
-  begin
-    TLRFormStorage(T).StoredProperties.Assign(ListBoxSaved.Items);
-    frDesigner.Modified := True;
-  end;
-end;
+    ListBoxSaved . Items . Assign ( TLRFormStorage ( T ) . StoredProperties )
+    if ShowModal = mrOk then:
+        TLRFormStorage ( T ) . StoredProperties . Assign ( ListBoxSaved . Items )
+        frDesigner . Modified := True
 
 end.
-

@@ -1,28 +1,26 @@
-unit shapedwindowtest;
+unit shapedwindowtest
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Forms, Graphics, StdCtrls, LCLIntf;
+uses Forms , Graphics , StdCtrls , LCLIntf
 
 type
 
-  { TfrmShapedWindow }
+    { TfrmShapedWindow }
 
-  TfrmShapedWindow = class(TForm)
-    btnClose: TButton;
-    procedure btnCloseClick(Sender: TObject);
-    procedure FormShow(Sender: TObject);
-  private
+    TfrmShapedWindow = class ( TForm ):
+        btnClose : TButton
+        procedure btnCloseClick ( Sender : TObject )
+        procedure FormShow ( Sender : TObject )
+        private
 
-  public
-
-  end; 
+        public
 
 var
-  frmShapedWindow: TfrmShapedWindow;
+    frmShapedWindow : TfrmShapedWindow
 
 implementation
 
@@ -30,34 +28,28 @@ implementation
 
 { TfrmShapedWindow }
 
-procedure TfrmShapedWindow.FormShow(Sender: TObject);
-{var
+procedure TfrmShapedWindow . FormShow ( Sender : TObject ):
+    {var
   Rgn: HRGN;
 begin
   Rgn := LCLIntf.CreateEllipticRgn(0, 0, 200, 200);
   LCLIntf.SetWindowRgn(Handle, Rgn, False);
   LCLIntf.DeleteObject(Rgn);}
-var
-  Shape: TBitmap;
-begin
-  Shape := TBitmap.Create;
-  try
-    {$IFDEF LCLGtk2}
-    Shape.Monochrome := True;
-    {$ENDIF}
-    Shape.Width := Width;
-    Shape.Height := Height;
-    Shape.Canvas.Ellipse(0, 0, Width, Height);
-    SetShape(Shape);
-  finally
-    Shape.Free;
-  end;
-end;
+    var
+        Shape : TBitmap
+    Shape := TBitmap . Create
+    try:
+        {$IFDEF LCLGtk2}
+        Shape . Monochrome := True
+        {$ENDIF}
+        Shape . Width := Width
+        Shape . Height := Height
+        Shape . Canvas . Ellipse ( 0 , 0 , Width , Height )
+        SetShape ( Shape )
+    finally:
+        Shape . Free
 
-procedure TfrmShapedWindow.btnCloseClick(Sender: TObject);
-begin
-  Close;
-end;
+procedure TfrmShapedWindow . btnCloseClick ( Sender : TObject ):
+    Close
 
 end.
-

@@ -1,15 +1,12 @@
-program project1;
+program project1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, // this includes the LCL widgetset
-  Forms, Unit1;
+    // this includes the LCL widgetset
+    uses Interfaces , Forms , Unit1
 
-begin
-  Application.Title:='Test cursors';
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Title := 'Test cursors'
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

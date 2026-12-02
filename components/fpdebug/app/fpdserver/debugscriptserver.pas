@@ -1,83 +1,65 @@
-unit DebugScriptServer;
+unit DebugScriptServer
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  SysUtils,
-  debugthread,
-  DebugInOutputProcessor;
+uses Classes , SysUtils , debugthread , DebugInOutputProcessor
 
 type
 
-  { TFpDebugScriptServer }
+    { TFpDebugScriptServer }
 
-  TFpDebugScriptServer = class(TThread, IFpDebugListener)
-  private
-    FDebugThread: TFpDebugThread;
-    FConnectionIdentifier: integer;
-    FFileContents: TStringList;
-    FInOutputProcessor: TJSonInOutputProcessor;
-  protected
-    procedure Execute; override;
-  public
-    constructor create(ADebugThread: TFpDebugThread; AFileName: string);
-    function GetOrigin: string;
-    procedure SendEvent(AnEvent: TFpDebugEvent);
-    destructor Destroy; override;
-  end;
+    TFpDebugScriptServer = class ( TThread , IFpDebugListener ):
+        private
+        FDebugThread : TFpDebugThread
+        FConnectionIdentifier : integer
+        FFileContents : TStringList
+        FInOutputProcessor : TJSonInOutputProcessor
+        protected
+        procedure Execute; override;
+        public
+        constructor create ( ADebugThread : TFpDebugThread ; AFileName : string )
+        function GetOrigin : string
+        procedure SendEvent ( AnEvent : TFpDebugEvent )
+        destructor Destroy; override;
 
 implementation
 
 { TFpDebugScriptServer }
 
-procedure TFpDebugScriptServer.Execute;
-var
-  ACommand: TFpDebugThreadCommand;
-  i: Integer;
-begin
-  FInOutputProcessor := TJSonInOutputProcessor.create(FConnectionIdentifier, @FDebugThread.SendLogMessage);
-  try
-    for i := 0 to FFileContents.Count-1 do
-      begin
-      ACommand := FInOutputProcessor.TextToCommand(FFileContents.Strings[i]);
-      if assigned(ACommand) then
-        FDebugThread.QueueCommand(ACommand);
-      if Terminated then
-        Break;
-      end;
-  finally
-    FInOutputProcessor.Free;
-  end;
-  Terminate;
-end;
+procedure TFpDebugScriptServer . Execute:
+    var
+        ACommand : TFpDebugThreadCommand
+        i : Integer
+    FInOutputProcessor := TJSonInOutputProcessor . create ( FConnectionIdentifier , @ FDebugThread . SendLogMessage )
+    try:
+        for i := 0 to FFileContents . Count - 1 do:
+            ACommand := FInOutputProcessor . TextToCommand ( FFileContents . Strings [ i ] )
+            if assigned ( ACommand ) then:
+                FDebugThread . QueueCommand ( ACommand )
+            if Terminated then:
+                Break
+    finally:
+        FInOutputProcessor . Free
+    Terminate
 
-constructor TFpDebugScriptServer.create(ADebugThread: TFpDebugThread; AFileName: string);
-begin
-  inherited Create(false);
-  FDebugThread:=ADebugThread;
-  FConnectionIdentifier := FDebugThread.AddListener(self);
-  FFileContents := TStringList.Create;
-  FFileContents.LoadFromFile(AFileName);
-end;
+constructor TFpDebugScriptServer . create ( ADebugThread : TFpDebugThread ; AFileName : string ):
+    inherited Create ( false )
+    FDebugThread := ADebugThread
+    FConnectionIdentifier := FDebugThread . AddListener ( self )
+    FFileContents := TStringList . Create
+    FFileContents . LoadFromFile ( AFileName )
 
-function TFpDebugScriptServer.GetOrigin: string;
-begin
-  result := 'File input';
-end;
+function TFpDebugScriptServer . GetOrigin : string:
+    result := 'File input'
 
-procedure TFpDebugScriptServer.SendEvent(AnEvent: TFpDebugEvent);
-begin
-  // Ignore
-end;
+procedure TFpDebugScriptServer . SendEvent ( AnEvent : TFpDebugEvent ):
+    // Ignore
 
-destructor TFpDebugScriptServer.Destroy;
-begin
-  FFileContents.Free;
-  inherited Destroy;
-end;
+destructor TFpDebugScriptServer . Destroy:
+    FFileContents . Free
+    inherited Destroy
 
 end.
-

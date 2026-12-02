@@ -27,87 +27,63 @@
 // 21.12.2005-Milano: Unit port establishment
 //
 { agg_conv_transform.pas }
-unit
- agg_conv_transform ;
+unit agg_conv_transform
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_trans_affine ,
- agg_vertex_source ;
+uses agg_basics , agg_trans_affine , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- conv_transform_ptr = ^conv_transform;
- conv_transform = object(vertex_source )
-   m_source : vertex_source_ptr;
-   m_trans  : trans_affine_ptr;
+    conv_transform_ptr = ^ conv_transform
+    conv_transform = object ( vertex_source ):
+        m_source : vertex_source_ptr
+        m_trans : trans_affine_ptr
 
-   constructor Construct(source : vertex_source_ptr; tr : trans_affine_ptr );
+        constructor Construct ( source : vertex_source_ptr ; tr : trans_affine_ptr )
 
-   procedure set_source(source : vertex_source_ptr );
+        procedure set_source ( source : vertex_source_ptr )
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+        procedure rewind ( path_id : unsigned ); virtual;
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
+        procedure transformer_ ( tr : trans_affine_ptr )
 
-   procedure transformer_(tr : trans_affine_ptr );
+    { GLOBAL PROCEDURES }
 
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor conv_transform.Construct;
-begin
- inherited Construct;
+constructor conv_transform . Construct:
+    inherited Construct
 
- m_source:=source;
- m_trans :=tr;
-
-end;
+    m_source := source
+    m_trans := tr
 
 { SET_SOURCE }
-procedure conv_transform.set_source;
-begin
- m_source:=source;
-
-end;
+procedure conv_transform . set_source:
+    m_source := source
 
 { REWIND }
-procedure conv_transform.rewind;
-begin
- m_source.rewind(path_id );
-
-end;
+procedure conv_transform . rewind:
+    m_source . rewind ( path_id )
 
 { VERTEX }
-function conv_transform.vertex;
-var
- cmd : unsigned;
+function conv_transform . vertex:
+    var
+        cmd : unsigned
 
-begin
- cmd:=m_source.vertex(x ,y );
+    cmd := m_source . vertex ( x , y )
 
- if is_vertex(cmd ) then
-  m_trans.transform(m_trans ,x ,y );
+    if is_vertex ( cmd ) then:
+        m_trans . transform ( m_trans , x , y )
 
- result:=cmd;
-
-end;
+    result := cmd
 
 { TRANSFORMER_ }
-procedure conv_transform.transformer_;
-begin
- m_trans:=tr;
+procedure conv_transform . transformer_:
+    m_trans := tr
 
-end;
-
-END.
-
+end.

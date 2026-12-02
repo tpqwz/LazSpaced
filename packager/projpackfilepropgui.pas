@@ -25,551 +25,467 @@
     properties of files and dependencies in a package or in a project.
     Used by the package editor and the project inspector.
 }
-unit ProjPackFilePropGui;
+unit ProjPackFilePropGui
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, System.UITypes,
-  // LCL
-  LResources, Forms, Controls, Graphics, StdCtrls, ComCtrls, Dialogs,
-  // LazControls
-  TreeFilterEdit,
-  // LazUtils
-  LazLoggerBase,
-  // BuildIntf
-  PackageDependencyIntf, PackageLinkIntf, PackageIntf,
-  // IdeIntf
-  FormEditingIntf, IDEImagesIntf,
-  // IDE
-  LazarusIDEStrConsts, ProjPackEditing, PackageLinks, MainIntf;
+// LCL
+// LazControls
+// LazUtils
+// BuildIntf
+// IdeIntf
+// IDE
+uses Classes , SysUtils , System . UITypes , LResources , Forms , Controls , Graphics , StdCtrls , ComCtrls , Dialogs , TreeFilterEdit , LazLoggerBase , PackageDependencyIntf , PackageLinkIntf , PackageIntf , FormEditingIntf , IDEImagesIntf , LazarusIDEStrConsts , ProjPackEditing , PackageLinks , MainIntf
 
 type
 
-  TMultiBool = (mubNone, mubAllTrue, mubAllFalse, mubMixed);
-  TGetPkgDepEvent = function(Immediately: boolean): TPkgDependencyID of object;
+    TMultiBool = ( mubNone , mubAllTrue , mubAllFalse , mubMixed )
+    TGetPkgDepEvent = function ( Immediately : boolean ) : TPkgDependencyID of object
 
-  { TProjPackFilePropGui }
+    { TProjPackFilePropGui }
 
-  TProjPackFilePropGui = class
-  private
-    fOwner: TWinControl;
-    FNodeDataList: array[TPENodeType] of TPENodeData;
-    fOnGetPkgDep: TGetPkgDepEvent;
-    procedure MinMaxVersionEditChange(Sender: TObject);
-    procedure UseMinVersionCheckBoxChange(Sender: TObject);
-    procedure UseMaxVersionCheckBoxChange(Sender: TObject);
-  public
-    // ImageIndexes
-    ImageIndexRequired: integer;
-    ImageIndexRemovedRequired: integer;
-    ImageIndexConflict: integer;
-    ImageIndexAvailableOnline: integer;
-    // file properties
-    CallRegisterProcCheckBox: TCheckBox;
-    AddToUsesPkgSectionCheckBox: TCheckBox;
-    VirtualUnitLabel: TLabel;
-    RegisteredPluginsGroupBox: TGroupBox;
-    RegisteredListBox: TListBox;
-    DisableI18NForLFMCheckBox: TCheckBox;  // I18N
-    // dependency properties
-    UseMinVersionCheckBox: TCheckBox;
-    MinVersionEdit: TEdit;
-    UseMaxVersionCheckBox: TCheckBox;
-    MaxVersionEdit: TEdit;
-    ApplyDependencyButton: TButton;
-    // Values used when setting controls' visibility and Enabled state.
-    ControlVisible, ControlEnabled: Boolean;
+    TProjPackFilePropGui = class:
+        private
+        fOwner : TWinControl
+        FNodeDataList : array [ TPENodeType ] of TPENodeData
+        fOnGetPkgDep : TGetPkgDepEvent
+        procedure MinMaxVersionEditChange ( Sender : TObject )
+        procedure UseMinVersionCheckBoxChange ( Sender : TObject )
+        procedure UseMaxVersionCheckBoxChange ( Sender : TObject )
+        public
+        // ImageIndexes
+        ImageIndexRequired : integer
+        ImageIndexRemovedRequired : integer
+        ImageIndexConflict : integer
+        ImageIndexAvailableOnline : integer
+        // file properties
+        CallRegisterProcCheckBox : TCheckBox
+        AddToUsesPkgSectionCheckBox : TCheckBox
+        VirtualUnitLabel : TLabel
+        RegisteredPluginsGroupBox : TGroupBox
+        RegisteredListBox : TListBox
+        DisableI18NForLFMCheckBox : TCheckBox
+        // I18N
+        // dependency properties
+        UseMinVersionCheckBox : TCheckBox
+        MinVersionEdit : TEdit
+        UseMaxVersionCheckBox : TCheckBox
+        MaxVersionEdit : TEdit
+        ApplyDependencyButton : TButton
+        // Values used when setting controls' visibility and Enabled state.
+        ControlVisible , ControlEnabled : Boolean
 
-    constructor Create(aOwner: TWinControl; aPackageGui: Boolean);
-    destructor Destroy; override;
-    function CreateNodeData(Typ: TPENodeType; aName: string; aRemoved: boolean): TPENodeData;
-    procedure FreeNodeData(Typ: TPENodeType);
-    function GetDependencyImageIndex(aDep: TPkgDependencyID): Integer;
-    procedure SetAddToUsesCB(State: TMultiBool);
-    procedure SetCallRegisterProcCB(State: TMultiBool);
-    procedure SetVirtualUnit;
-    procedure SetRegisteredPluginsGB(aPlugins: TStringList);
-    procedure SetMinMaxVisibility;
-    procedure SetMinMaxValues(aDep: TPkgDependencyID);
-    procedure SetDisableI18NCB(State: TMultiBool);
-    function CheckApplyDependency(aDep: TPkgDependencyID): Boolean;
-    procedure UpdateApplyDependencyButton(Immediately: boolean = False);
+        constructor Create ( aOwner : TWinControl ; aPackageGui : Boolean )
+        destructor Destroy; override;
+        function CreateNodeData ( Typ : TPENodeType ; aName : string ; aRemoved : boolean ) : TPENodeData
+        procedure FreeNodeData ( Typ : TPENodeType )
+        function GetDependencyImageIndex ( aDep : TPkgDependencyID ) : Integer
+        procedure SetAddToUsesCB ( State : TMultiBool )
+        procedure SetCallRegisterProcCB ( State : TMultiBool )
+        procedure SetVirtualUnit
+        procedure SetRegisteredPluginsGB ( aPlugins : TStringList )
+        procedure SetMinMaxVisibility
+        procedure SetMinMaxValues ( aDep : TPkgDependencyID )
+        procedure SetDisableI18NCB ( State : TMultiBool )
+        function CheckApplyDependency ( aDep : TPkgDependencyID ) : Boolean
+        procedure UpdateApplyDependencyButton ( Immediately : boolean = False )
 
-    property OnGetPkgDep: TGetPkgDepEvent read fOnGetPkgDep write fOnGetPkgDep;
-  end;
+        property OnGetPkgDep : TGetPkgDepEvent read fOnGetPkgDep write fOnGetPkgDep
 
-function GetNodeData(TVNode: TTreeNode): TPENodeData;
-function NodeTreeIsIn(xIterNode, xParentNode: TTreeNode): Boolean;
-function FindOPLink(const ADependency: TPkgDependencyID): TPackageLink;
-function OPNote(ADep: TPkgDependencyID): string;
-function OpmAddOrOpenDependency(ADep: TPkgDependencyID): Boolean;
-procedure OpmInstallPendingDependencies;
+function GetNodeData ( TVNode : TTreeNode ) : TPENodeData
+function NodeTreeIsIn ( xIterNode , xParentNode : TTreeNode ) : Boolean
+function FindOPLink ( const ADependency : TPkgDependencyID ) : TPackageLink
+function OPNote ( ADep : TPkgDependencyID ) : string
+function OpmAddOrOpenDependency ( ADep : TPkgDependencyID ) : Boolean
+procedure OpmInstallPendingDependencies
 
 implementation
 
-function GetNodeData(TVNode: TTreeNode): TPENodeData;
-var
-  o: TObject;
-begin
-  Result:=nil;
-  if TVNode=nil then exit;
-  o:=TObject(TVNode.Data);
-  if o is TFileNameItem then
-    o:=TObject(TFileNameItem(o).Data);
-  if o is TPENodeData then
-    Result:=TPENodeData(o);
-end;
+function GetNodeData ( TVNode : TTreeNode ) : TPENodeData:
+    var
+        o : TObject
+    Result := nil
+    if TVNode = nil then:
+        exit
+    o := TObject ( TVNode . Data )
+    if o is TFileNameItem then:
+        o := TObject ( TFileNameItem ( o ) . Data )
+    if o is TPENodeData then:
+        Result := TPENodeData ( o )
 
-function NodeTreeIsIn(xIterNode, xParentNode: TTreeNode): Boolean;
-// Is xIterNode under xParentNode, or the xParentNode itself?
-begin
-  Result := (xIterNode = xParentNode);
-  if not Result and Assigned(xIterNode) then
-    Result := NodeTreeIsIn(xIterNode.Parent, xParentNode);
-end;
+function NodeTreeIsIn ( xIterNode , xParentNode : TTreeNode ) : Boolean:
+    // Is xIterNode under xParentNode, or the xParentNode itself?
+    Result := ( xIterNode = xParentNode )
+    if not Result and Assigned ( xIterNode ) then:
+        Result := NodeTreeIsIn ( xIterNode . Parent , xParentNode )
 
-function FindOPLink(const ADependency: TPkgDependencyID): TPackageLink;
-var
-  PackageLink: TPackageLink;
-begin
-  Result := nil;
-  if OPMInterface = Nil then Exit;
-  PackageLink := LazPackageLinks.FindLinkWithPkgName(ADependency.PackageName);
-  if Assigned(PackageLink) and (PackageLink.Origin = ploOnline)
-  and ADependency.IsCompatible(PackageLink.Version) then
-  begin
-    ADependency.LoadPackageResult := lprAvailableOnline;
-    Result := PackageLink;
-  end;
-end;
+function FindOPLink ( const ADependency : TPkgDependencyID ) : TPackageLink:
+    var
+        PackageLink : TPackageLink
+    Result := nil
+    if OPMInterface = Nil then:
+        Exit
+    PackageLink := LazPackageLinks . FindLinkWithPkgName ( ADependency . PackageName )
+    if Assigned ( PackageLink ) and ( PackageLink . Origin = ploOnline ) and ADependency . IsCompatible ( PackageLink . Version ) then:
+        ADependency . LoadPackageResult := lprAvailableOnline
+        Result := PackageLink
 
-function OPNote(ADep: TPkgDependencyID): string;
-// Returns a note about online package's availability, if there is one.
-begin
-  if (ADep.LoadPackageResult<>lprSuccess) and (FindOPLink(ADep)<>nil) then
-    Result:=' '+lisPckEditAvailableOnline
-  else
-    Result:='';
-end;
+function OPNote ( ADep : TPkgDependencyID ) : string:
+    // Returns a note about online package's availability, if there is one.
+    if ( ADep . LoadPackageResult <> lprSuccess ) and ( FindOPLink ( ADep ) <> nil ) then:
+        Result := ' ' + lisPckEditAvailableOnline
+    else:
+        Result := ''
 
 // The following 2 functions are a pair.
 // The first may add online package names to a list and the second downloads them.
 var
-  OpmPkgLinks: TList = Nil;
+    OpmPkgLinks : TList = Nil
 
-function OpmAddOrOpenDependency(ADep: TPkgDependencyID): Boolean;
-var
-  PackageLink: TPackageLink;
-begin
-  Result := True;
-  if aDep.DependencyType <> pdtLazarus then Exit;
-  case aDep.LoadPackageResult of
-    lprSuccess:
-      if PackageEditingInterface.DoOpenPackageWithName(aDep.PackageName,[],false)<>mrOk then
-        Exit(False);
-    lprAvailableOnline:
-      begin    //  Install
-        PackageLink := FindOPLink(ADep);
-        if Assigned(PackageLink) then
-        begin
-          if OpmPkgLinks = Nil then
-            OpmPkgLinks := TList.Create;
-          OpmPkgLinks.Add(PackageLink);
-        end;
-      end;
-    else begin   // lprNotFound
-      if Assigned(OPMInterface) and not OPMInterface.IsPackageListLoaded then
-        OPMInterface.GetPackageList;
-      PackageLink := FindOPLink(ADep); // Sets lprAvailableOnline flag if package found.
-    end;
-  end;
-end;
+function OpmAddOrOpenDependency ( ADep : TPkgDependencyID ) : Boolean:
+    var
+        PackageLink : TPackageLink
+    Result := True
+    if aDep . DependencyType <> pdtLazarus then:
+        Exit
+    case aDep . LoadPackageResult of:
+        lprSuccess:
+            if PackageEditingInterface . DoOpenPackageWithName ( aDep . PackageName , [ ] , false ) <> mrOk then:
+                Exit ( False )
+        lprAvailableOnline:
+            //  Install
+            PackageLink := FindOPLink ( ADep )
+            if Assigned ( PackageLink ) then:
+                if OpmPkgLinks = Nil then:
+                    OpmPkgLinks := TList . Create
+                OpmPkgLinks . Add ( PackageLink )
+        else:
+            // lprNotFound
+            if Assigned ( OPMInterface ) and not OPMInterface . IsPackageListLoaded then:
+                OPMInterface . GetPackageList
+            PackageLink := FindOPLink ( ADep )
+            // Sets lprAvailableOnline flag if package found.
 
-procedure OpmInstallPendingDependencies;
-begin
-  if Assigned(OpmPkgLinks) then
-  try
-    if OPMInterface.InstallPackages(OpmPkgLinks) = mrRetry then
-      MainIDEInterface.DoBuildLazarus([]); // mrRetry means IDE must be rebuilt.
-  finally
-    FreeAndNil(OpmPkgLinks);
-  end;
-end;
+procedure OpmInstallPendingDependencies:
+    if Assigned ( OpmPkgLinks ) then:
+        try:
+            if OPMInterface . InstallPackages ( OpmPkgLinks ) = mrRetry then:
+                MainIDEInterface . DoBuildLazarus ( [ ] )
+        // mrRetry means IDE must be rebuilt.
+        finally:
+            FreeAndNil ( OpmPkgLinks )
 
 { TProjPackFilePropGui }
 
-constructor TProjPackFilePropGui.Create(aOwner: TWinControl; aPackageGui: Boolean);
-begin
-  fOwner := aOwner;
-  // ImageIndexes to be used later.
-  ImageIndexRequired        := IDEImages.LoadImage('pkg_required');
-  ImageIndexRemovedRequired := IDEImages.LoadImage('pkg_removedrequired');
-  ImageIndexConflict        := IDEImages.LoadImage('pkg_conflict');
-  ImageIndexAvailableOnline := IDEImages.LoadImage('pkg_install');
+constructor TProjPackFilePropGui . Create ( aOwner : TWinControl ; aPackageGui : Boolean ):
+    fOwner := aOwner
+    // ImageIndexes to be used later.
+    ImageIndexRequired := IDEImages . LoadImage ( 'pkg_required' )
+    ImageIndexRemovedRequired := IDEImages . LoadImage ( 'pkg_removedrequired' )
+    ImageIndexConflict := IDEImages . LoadImage ( 'pkg_conflict' )
+    ImageIndexAvailableOnline := IDEImages . LoadImage ( 'pkg_install' )
 
-  if aPackageGui then
-  begin
-    // file properties (not used for project files)
-    // --------------------------------------------
-    // Register unit
-    CallRegisterProcCheckBox := TCheckBox.Create(fOwner);
-    CallRegisterProcCheckBox.Parent := fOwner;
-    CallRegisterProcCheckBox.Left := 6;
-    CallRegisterProcCheckBox.Top := 0;
-    CallRegisterProcCheckBox.Width := 185;
-    CallRegisterProcCheckBox.ShowHint := True;
-    CallRegisterProcCheckBox.TabOrder := 0;
-    CallRegisterProcCheckBox.Caption := lisPckEditRegisterUnit;
-    CallRegisterProcCheckBox.Hint := Format(lisPckEditCallRegisterProcedureOfSelectedUnit, ['"', '"']);
+    if aPackageGui then:
+        // file properties (not used for project files)
+        // --------------------------------------------
+        // Register unit
+        CallRegisterProcCheckBox := TCheckBox . Create ( fOwner )
+        CallRegisterProcCheckBox . Parent := fOwner
+        CallRegisterProcCheckBox . Left := 6
+        CallRegisterProcCheckBox . Top := 0
+        CallRegisterProcCheckBox . Width := 185
+        CallRegisterProcCheckBox . ShowHint := True
+        CallRegisterProcCheckBox . TabOrder := 0
+        CallRegisterProcCheckBox . Caption := lisPckEditRegisterUnit
+        CallRegisterProcCheckBox . Hint := Format ( lisPckEditCallRegisterProcedureOfSelectedUnit , [ '"' , '"' ] )
 
-    // Use unit
-    AddToUsesPkgSectionCheckBox := TCheckBox.Create(fOwner);
-    AddToUsesPkgSectionCheckBox.Parent := fOwner;
-    AddToUsesPkgSectionCheckBox.AnchorSideLeft.Control := CallRegisterProcCheckBox;
-    AddToUsesPkgSectionCheckBox.AnchorSideLeft.Side := asrBottom;
-    AddToUsesPkgSectionCheckBox.Top := 0;
-    AddToUsesPkgSectionCheckBox.Width := 222;
-    AddToUsesPkgSectionCheckBox.BorderSpacing.Left := 10;
-    AddToUsesPkgSectionCheckBox.ShowHint := True;
-    AddToUsesPkgSectionCheckBox.TabOrder := 1;
-    AddToUsesPkgSectionCheckBox.Caption := lisPkgMangUseUnit;
-    AddToUsesPkgSectionCheckBox.Hint := lisPkgMangAddUnitToUsesClause;
+        // Use unit
+        AddToUsesPkgSectionCheckBox := TCheckBox . Create ( fOwner )
+        AddToUsesPkgSectionCheckBox . Parent := fOwner
+        AddToUsesPkgSectionCheckBox . AnchorSideLeft . Control := CallRegisterProcCheckBox
+        AddToUsesPkgSectionCheckBox . AnchorSideLeft . Side := asrBottom
+        AddToUsesPkgSectionCheckBox . Top := 0
+        AddToUsesPkgSectionCheckBox . Width := 222
+        AddToUsesPkgSectionCheckBox . BorderSpacing . Left := 10
+        AddToUsesPkgSectionCheckBox . ShowHint := True
+        AddToUsesPkgSectionCheckBox . TabOrder := 1
+        AddToUsesPkgSectionCheckBox . Caption := lisPkgMangUseUnit
+        AddToUsesPkgSectionCheckBox . Hint := lisPkgMangAddUnitToUsesClause
 
-    // Virtual unit
-    VirtualUnitLabel := TLabel.Create(fOwner);
-    VirtualUnitLabel.Parent := fOwner;
-    VirtualUnitLabel.AnchorSideTop.Control := AddToUsesPkgSectionCheckBox;
-    VirtualUnitLabel.AnchorSideTop.Side := asrCenter;
-    VirtualUnitLabel.AnchorSideLeft.Control := AddToUsesPkgSectionCheckBox;
-    VirtualUnitLabel.AnchorSideLeft.Side := asrBottom;
-    VirtualUnitLabel.Top := 0;
-    VirtualUnitLabel.BorderSpacing.Left := 40;
-    VirtualUnitLabel.ShowHint := True;
-    VirtualUnitLabel.AutoSize := True;
-    VirtualUnitLabel.Font.Style := [fsBold,fsItalic];
-    VirtualUnitLabel.Caption := lisPkgMangVirtualUnit;
-    VirtualUnitLabel.Hint := lisPkgMangVirtualUnitHint;
+        // Virtual unit
+        VirtualUnitLabel := TLabel . Create ( fOwner )
+        VirtualUnitLabel . Parent := fOwner
+        VirtualUnitLabel . AnchorSideTop . Control := AddToUsesPkgSectionCheckBox
+        VirtualUnitLabel . AnchorSideTop . Side := asrCenter
+        VirtualUnitLabel . AnchorSideLeft . Control := AddToUsesPkgSectionCheckBox
+        VirtualUnitLabel . AnchorSideLeft . Side := asrBottom
+        VirtualUnitLabel . Top := 0
+        VirtualUnitLabel . BorderSpacing . Left := 40
+        VirtualUnitLabel . ShowHint := True
+        VirtualUnitLabel . AutoSize := True
+        VirtualUnitLabel . Font . Style := [ fsBold , fsItalic ]
+        VirtualUnitLabel . Caption := lisPkgMangVirtualUnit
+        VirtualUnitLabel . Hint := lisPkgMangVirtualUnitHint
 
-    // I18N
-    DisableI18NForLFMCheckBox := TCheckBox.Create(fOwner);
-    DisableI18NForLFMCheckBox.Parent := fOwner;
-    DisableI18NForLFMCheckBox.AnchorSideLeft.Control := AddToUsesPkgSectionCheckBox;
-    DisableI18NForLFMCheckBox.AnchorSideLeft.Side := asrBottom;
-    DisableI18NForLFMCheckBox.AnchorSideTop.Control := AddToUsesPkgSectionCheckBox;
-    DisableI18NForLFMCheckBox.Top := 0;
-    DisableI18NForLFMCheckBox.Width := 208;
-    DisableI18NForLFMCheckBox.BorderSpacing.Left := 10;
-    DisableI18NForLFMCheckBox.ShowHint := True;
-    DisableI18NForLFMCheckBox.TabOrder := 8;
-    DisableI18NForLFMCheckBox.Caption := lisPckDisableI18NOfLfm;
-    DisableI18NForLFMCheckBox.Hint := lisPckWhenTheFormIsSavedTheIDECanStoreAllTTranslateString;
+        // I18N
+        DisableI18NForLFMCheckBox := TCheckBox . Create ( fOwner )
+        DisableI18NForLFMCheckBox . Parent := fOwner
+        DisableI18NForLFMCheckBox . AnchorSideLeft . Control := AddToUsesPkgSectionCheckBox
+        DisableI18NForLFMCheckBox . AnchorSideLeft . Side := asrBottom
+        DisableI18NForLFMCheckBox . AnchorSideTop . Control := AddToUsesPkgSectionCheckBox
+        DisableI18NForLFMCheckBox . Top := 0
+        DisableI18NForLFMCheckBox . Width := 208
+        DisableI18NForLFMCheckBox . BorderSpacing . Left := 10
+        DisableI18NForLFMCheckBox . ShowHint := True
+        DisableI18NForLFMCheckBox . TabOrder := 8
+        DisableI18NForLFMCheckBox . Caption := lisPckDisableI18NOfLfm
+        DisableI18NForLFMCheckBox . Hint := lisPckWhenTheFormIsSavedTheIDECanStoreAllTTranslateString
 
-    // Registered plugins
-    RegisteredPluginsGroupBox := TGroupBox.Create(fOwner);
-    RegisteredPluginsGroupBox.Parent := fOwner;
-    RegisteredPluginsGroupBox.Left := 3;
-    RegisteredPluginsGroupBox.Height := 165;
-    RegisteredPluginsGroupBox.Top := 27; // Too early to set final top according to screen PPI
-    RegisteredPluginsGroupBox.Width := 452;
-    RegisteredPluginsGroupBox.Align := alBottom;
-    RegisteredPluginsGroupBox.Anchors := [akTop, akLeft, akRight, akBottom];
-    RegisteredPluginsGroupBox.BorderSpacing.Top := 6;
-    RegisteredPluginsGroupBox.TabOrder := 7;
-    RegisteredPluginsGroupBox.Caption := lisPckEditRegisteredPlugins;
+        // Registered plugins
+        RegisteredPluginsGroupBox := TGroupBox . Create ( fOwner )
+        RegisteredPluginsGroupBox . Parent := fOwner
+        RegisteredPluginsGroupBox . Left := 3
+        RegisteredPluginsGroupBox . Height := 165
+        RegisteredPluginsGroupBox . Top := 27
+        // Too early to set final top according to screen PPI
+        RegisteredPluginsGroupBox . Width := 452
+        RegisteredPluginsGroupBox . Align := alBottom
+        RegisteredPluginsGroupBox . Anchors := [ akTop , akLeft , akRight , akBottom ]
+        RegisteredPluginsGroupBox . BorderSpacing . Top := 6
+        RegisteredPluginsGroupBox . TabOrder := 7
+        RegisteredPluginsGroupBox . Caption := lisPckEditRegisteredPlugins
 
-    RegisteredListBox := TListBox.Create(fOwner);
-    RegisteredListBox.Parent := RegisteredPluginsGroupBox;
-    RegisteredListBox.Align := alClient;
-    RegisteredListBox.ScrollWidth := 448;
-    RegisteredListBox.Style := lbOwnerDrawFixed;
-    RegisteredListBox.TabOrder := 0;
-    RegisteredListBox.ItemHeight := ComponentPaletteImageHeight;
-  end;
+        RegisteredListBox := TListBox . Create ( fOwner )
+        RegisteredListBox . Parent := RegisteredPluginsGroupBox
+        RegisteredListBox . Align := alClient
+        RegisteredListBox . ScrollWidth := 448
+        RegisteredListBox . Style := lbOwnerDrawFixed
+        RegisteredListBox . TabOrder := 0
+        RegisteredListBox . ItemHeight := ComponentPaletteImageHeight
 
-  // dependency properties
-  // ---------------------
-  MinVersionEdit := TEdit.Create(fOwner);
-  MinVersionEdit.Parent := fOwner;
-  MinVersionEdit.Left := 200;
-  MinVersionEdit.Top := 4;
-  MinVersionEdit.Width := 100;
-  MinVersionEdit.BorderSpacing.Left := 6;
-  MinVersionEdit.TabOrder := 3;
-  MinVersionEdit.OnChange := @MinMaxVersionEditChange;
+    // dependency properties
+    // ---------------------
+    MinVersionEdit := TEdit . Create ( fOwner )
+    MinVersionEdit . Parent := fOwner
+    MinVersionEdit . Left := 200
+    MinVersionEdit . Top := 4
+    MinVersionEdit . Width := 100
+    MinVersionEdit . BorderSpacing . Left := 6
+    MinVersionEdit . TabOrder := 3
+    MinVersionEdit . OnChange := @ MinMaxVersionEditChange
 
-  UseMinVersionCheckBox := TCheckBox.Create(fOwner);
-  UseMinVersionCheckBox.Parent := fOwner;
-  UseMinVersionCheckBox.Left := 6;
-  UseMinVersionCheckBox.AnchorSideTop.Control := MinVersionEdit;
-  UseMinVersionCheckBox.AnchorSideTop.Side := asrCenter;
-  UseMinVersionCheckBox.TabOrder := 2;
-  UseMinVersionCheckBox.Caption := lisPckEditMinimumVersion;
-  UseMinVersionCheckBox.OnChange := @UseMinVersionCheckBoxChange;
+    UseMinVersionCheckBox := TCheckBox . Create ( fOwner )
+    UseMinVersionCheckBox . Parent := fOwner
+    UseMinVersionCheckBox . Left := 6
+    UseMinVersionCheckBox . AnchorSideTop . Control := MinVersionEdit
+    UseMinVersionCheckBox . AnchorSideTop . Side := asrCenter
+    UseMinVersionCheckBox . TabOrder := 2
+    UseMinVersionCheckBox . Caption := lisPckEditMinimumVersion
+    UseMinVersionCheckBox . OnChange := @ UseMinVersionCheckBoxChange
 
-  MaxVersionEdit := TEdit.Create(fOwner);
-  MaxVersionEdit.Parent := fOwner;
-  MaxVersionEdit.Width := 100;
-  MaxVersionEdit.BorderSpacing.Top := 4;
-  MaxVersionEdit.AnchorSideTop.Side := asrBottom;
-  MaxVersionEdit.AnchorSideTop.Control := MinVersionEdit;
-  MaxVersionEdit.AnchorSideLeft.Side := asrLeft;
-  MaxVersionEdit.AnchorSideLeft.Control := MinVersionEdit;
-  MaxVersionEdit.TabOrder := 5;
-  MaxVersionEdit.OnChange := @MinMaxVersionEditChange;
+    MaxVersionEdit := TEdit . Create ( fOwner )
+    MaxVersionEdit . Parent := fOwner
+    MaxVersionEdit . Width := 100
+    MaxVersionEdit . BorderSpacing . Top := 4
+    MaxVersionEdit . AnchorSideTop . Side := asrBottom
+    MaxVersionEdit . AnchorSideTop . Control := MinVersionEdit
+    MaxVersionEdit . AnchorSideLeft . Side := asrLeft
+    MaxVersionEdit . AnchorSideLeft . Control := MinVersionEdit
+    MaxVersionEdit . TabOrder := 5
+    MaxVersionEdit . OnChange := @ MinMaxVersionEditChange
 
-  UseMaxVersionCheckBox := TCheckBox.Create(fOwner);
-  UseMaxVersionCheckBox.Parent := fOwner;
-  UseMaxVersionCheckBox.Left := 6;
-  UseMaxVersionCheckBox.AnchorSideTop.Control := MaxVersionEdit;
-  UseMaxVersionCheckBox.AnchorSideTop.Side := asrCenter;
-  UseMaxVersionCheckBox.TabOrder := 4;
-  UseMaxVersionCheckBox.Caption := lisPckEditMaximumVersion;
-  UseMaxVersionCheckBox.OnChange := @UseMaxVersionCheckBoxChange;
+    UseMaxVersionCheckBox := TCheckBox . Create ( fOwner )
+    UseMaxVersionCheckBox . Parent := fOwner
+    UseMaxVersionCheckBox . Left := 6
+    UseMaxVersionCheckBox . AnchorSideTop . Control := MaxVersionEdit
+    UseMaxVersionCheckBox . AnchorSideTop . Side := asrCenter
+    UseMaxVersionCheckBox . TabOrder := 4
+    UseMaxVersionCheckBox . Caption := lisPckEditMaximumVersion
+    UseMaxVersionCheckBox . OnChange := @ UseMaxVersionCheckBoxChange
 
-  // anchor edit controls to the right edge of the longest check box caption
-  if Length(UseMinVersionCheckBox.Caption) > Length(UseMaxVersionCheckBox.Caption) then
-    MinVersionEdit.AnchorToNeighbour(akLeft,6,UseMinVersionCheckBox)
-  else
-    MinVersionEdit.AnchorToNeighbour(akLeft,6,UseMaxVersionCheckBox);
+    // anchor edit controls to the right edge of the longest check box caption
+    if Length ( UseMinVersionCheckBox . Caption ) > Length ( UseMaxVersionCheckBox . Caption ) then:
+        MinVersionEdit . AnchorToNeighbour ( akLeft , 6 , UseMinVersionCheckBox )
+    else:
+        MinVersionEdit . AnchorToNeighbour ( akLeft , 6 , UseMaxVersionCheckBox )
 
-  ApplyDependencyButton := TButton.Create(fOwner);
-  ApplyDependencyButton.Parent := fOwner;
-  ApplyDependencyButton.Left := 6;
-  ApplyDependencyButton.AutoSize := True;
-  ApplyDependencyButton.BorderSpacing.Top := 6;
-  ApplyDependencyButton.AnchorSideTop.Control := MaxVersionEdit;
-  ApplyDependencyButton.AnchorSideTop.Side := asrBottom;
-  ApplyDependencyButton.TabOrder := 6;
-  ApplyDependencyButton.Caption := lisPckEditApplyChanges;
-end;
+    ApplyDependencyButton := TButton . Create ( fOwner )
+    ApplyDependencyButton . Parent := fOwner
+    ApplyDependencyButton . Left := 6
+    ApplyDependencyButton . AutoSize := True
+    ApplyDependencyButton . BorderSpacing . Top := 6
+    ApplyDependencyButton . AnchorSideTop . Control := MaxVersionEdit
+    ApplyDependencyButton . AnchorSideTop . Side := asrBottom
+    ApplyDependencyButton . TabOrder := 6
+    ApplyDependencyButton . Caption := lisPckEditApplyChanges
 
-destructor TProjPackFilePropGui.Destroy;
-var
-  nt: TPENodeType;
-begin
-  for nt:=Low(TPENodeType) to High(TPENodeType) do
-    FreeNodeData(nt);
-  inherited Destroy;
-end;
+destructor TProjPackFilePropGui . Destroy:
+    var
+        nt : TPENodeType
+    for nt := Low ( TPENodeType ) to High ( TPENodeType ) do:
+        FreeNodeData ( nt )
+    inherited Destroy
 
-function TProjPackFilePropGui.CreateNodeData(Typ: TPENodeType; aName: string;
-  aRemoved: boolean): TPENodeData;
-begin
-  Result:=TPENodeData.Create(Typ,aName,aRemoved);
-  Result.Next:=FNodeDataList[Typ];
-  FNodeDataList[Typ]:=Result;
-end;
+function TProjPackFilePropGui . CreateNodeData ( Typ : TPENodeType ; aName : string ; aRemoved : boolean ) : TPENodeData:
+    Result := TPENodeData . Create ( Typ , aName , aRemoved )
+    Result . Next := FNodeDataList [ Typ ]
+    FNodeDataList [ Typ ] := Result
 
-procedure TProjPackFilePropGui.FreeNodeData(Typ: TPENodeType);
-var
-  NodeData, n: TPENodeData;
-begin
-  NodeData:=FNodeDataList[Typ];
-  while NodeData<>nil do begin
-    n:=NodeData;
-    NodeData:=NodeData.Next;
-    if Assigned(n.Branch) Then
-      n.Branch.FreeNodeData(n.Node);
-    n.Free;
-  end;
-  FNodeDataList[Typ]:=nil;
-end;
+procedure TProjPackFilePropGui . FreeNodeData ( Typ : TPENodeType ):
+    var
+        NodeData , n : TPENodeData
+    NodeData := FNodeDataList [ Typ ]
+    while NodeData <> nil do:
+        n := NodeData
+        NodeData := NodeData . Next
+        if Assigned ( n . Branch ) Then:
+            n . Branch . FreeNodeData ( n . Node )
+        n . Free
+    FNodeDataList [ Typ ] := nil
 
-function TProjPackFilePropGui.GetDependencyImageIndex(aDep: TPkgDependencyID): Integer;
-begin
-  if aDep.Removed then
-    Result := ImageIndexRemovedRequired
-  else if aDep.LoadPackageResult=lprSuccess then
-    Result := ImageIndexRequired
-  else if aDep.LoadPackageResult=lprAvailableOnline {Assigned(FindOPLink(aDep))} then
-    Result := ImageIndexAvailableOnline
-  else
-    Result := ImageIndexConflict;
-end;
+function TProjPackFilePropGui . GetDependencyImageIndex ( aDep : TPkgDependencyID ) : Integer:
+    if aDep . Removed then:
+        Result := ImageIndexRemovedRequired
+    else if aDep . LoadPackageResult = lprSuccess then:
+        Result := ImageIndexRequired
+    {Assigned(FindOPLink(aDep))}
+    else if aDep . LoadPackageResult = lprAvailableOnline then:
+        Result := ImageIndexAvailableOnline
+    else:
+        Result := ImageIndexConflict
 
-procedure SetCheckBox(Box: TCheckBox; aVisible: boolean; State: TMultiBool);
-begin
-  Box.Visible:=aVisible;
-  case State of
-  mubAllTrue:
-    begin
-      Box.State:=cbChecked;
-      Box.AllowGrayed:=false;
-    end;
-  mubAllFalse:
-    begin
-      Box.State:=cbUnchecked;
-      Box.AllowGrayed:=false;
-    end;
-  mubMixed:
-    begin
-      Box.State:=cbGrayed;
-      Box.AllowGrayed:=true;
-    end;
-  end;
-end;
+procedure SetCheckBox ( Box : TCheckBox ; aVisible : boolean ; State : TMultiBool ):
+    Box . Visible := aVisible
+    case State of:
+        mubAllTrue:
+            Box . State := cbChecked
+            Box . AllowGrayed := false
+        mubAllFalse:
+            Box . State := cbUnchecked
+            Box . AllowGrayed := false
+        mubMixed:
+            Box . State := cbGrayed
+            Box . AllowGrayed := true
 
-procedure TProjPackFilePropGui.SetAddToUsesCB(State: TMultiBool);
-begin
-  SetCheckBox(AddToUsesPkgSectionCheckBox, ControlVisible, State);
-  AddToUsesPkgSectionCheckBox.Enabled := ControlEnabled;
-end;
+procedure TProjPackFilePropGui . SetAddToUsesCB ( State : TMultiBool ):
+    SetCheckBox ( AddToUsesPkgSectionCheckBox , ControlVisible , State )
+    AddToUsesPkgSectionCheckBox . Enabled := ControlEnabled
 
-procedure TProjPackFilePropGui.SetCallRegisterProcCB(State: TMultiBool);
-begin
-  SetCheckBox(CallRegisterProcCheckBox, ControlVisible, State);
-  CallRegisterProcCheckBox.Enabled := ControlEnabled;
-end;
+procedure TProjPackFilePropGui . SetCallRegisterProcCB ( State : TMultiBool ):
+    SetCheckBox ( CallRegisterProcCheckBox , ControlVisible , State )
+    CallRegisterProcCheckBox . Enabled := ControlEnabled
 
-procedure TProjPackFilePropGui.SetVirtualUnit;
-begin
-  VirtualUnitLabel.Visible := ControlVisible;
-end;
+procedure TProjPackFilePropGui . SetVirtualUnit:
+    VirtualUnitLabel . Visible := ControlVisible
 
-procedure TProjPackFilePropGui.SetRegisteredPluginsGB(aPlugins: TStringList);
-begin
-  RegisteredPluginsGroupBox.Visible := ControlVisible;
-  RegisteredPluginsGroupBox.Enabled := ControlEnabled;
-  if not ControlVisible then
-    aPlugins.Clear;
-  RegisteredListBox.Items.Assign(aPlugins);
-end;
+procedure TProjPackFilePropGui . SetRegisteredPluginsGB ( aPlugins : TStringList ):
+    RegisteredPluginsGroupBox . Visible := ControlVisible
+    RegisteredPluginsGroupBox . Enabled := ControlEnabled
+    if not ControlVisible then:
+        aPlugins . Clear
+    RegisteredListBox . Items . Assign ( aPlugins )
 
-procedure TProjPackFilePropGui.SetMinMaxVisibility;
-var
-  Vis: Boolean;
-begin
-  Vis:=ControlVisible;
-  UseMinVersionCheckBox.Visible := Vis;
-  MinVersionEdit.Visible := Vis;
-  UseMaxVersionCheckBox.Visible := Vis;
-  MaxVersionEdit.Visible := Vis;
-  ApplyDependencyButton.Visible := Vis;
-end;
+procedure TProjPackFilePropGui . SetMinMaxVisibility:
+    var
+        Vis : Boolean
+    Vis := ControlVisible
+    UseMinVersionCheckBox . Visible := Vis
+    MinVersionEdit . Visible := Vis
+    UseMaxVersionCheckBox . Visible := Vis
+    MaxVersionEdit . Visible := Vis
+    ApplyDependencyButton . Visible := Vis
 
-procedure TProjPackFilePropGui.SetMinMaxValues(aDep: TPkgDependencyID);
-begin
-  UseMinVersionCheckBox.Checked := pdfMinVersion in aDep.Flags;
-  MinVersionEdit.Text := aDep.MinVersion.AsString;
-  MinVersionEdit.Enabled := pdfMinVersion in aDep.Flags;
-  UseMaxVersionCheckBox.Checked := pdfMaxVersion in aDep.Flags;
-  MaxVersionEdit.Text := aDep.MaxVersion.AsString;
-  MaxVersionEdit.Enabled := pdfMaxVersion in aDep.Flags;
-end;
+procedure TProjPackFilePropGui . SetMinMaxValues ( aDep : TPkgDependencyID ):
+    UseMinVersionCheckBox . Checked := pdfMinVersion in aDep . Flags
+    MinVersionEdit . Text := aDep . MinVersion . AsString
+    MinVersionEdit . Enabled := pdfMinVersion in aDep . Flags
+    UseMaxVersionCheckBox . Checked := pdfMaxVersion in aDep . Flags
+    MaxVersionEdit . Text := aDep . MaxVersion . AsString
+    MaxVersionEdit . Enabled := pdfMaxVersion in aDep . Flags
 
-procedure TProjPackFilePropGui.SetDisableI18NCB(State: TMultiBool);
-begin
-  SetCheckBox(DisableI18NForLFMCheckBox, ControlVisible, State);
-  DisableI18NForLFMCheckBox.Enabled := ControlEnabled;
-end;
+procedure TProjPackFilePropGui . SetDisableI18NCB ( State : TMultiBool ):
+    SetCheckBox ( DisableI18NForLFMCheckBox , ControlVisible , State )
+    DisableI18NForLFMCheckBox . Enabled := ControlEnabled
 
-function TProjPackFilePropGui.CheckApplyDependency(aDep: TPkgDependencyID): Boolean;
-var
-  Flags: TPkgDependencyFlags;
-  MinVers, MaxVers: TPkgVersion;
-begin
-  Result := False;
-  MinVers:=TPkgVersion.Create;
-  MaxVers:=TPkgVersion.Create;
-  try
-    // Assign relevant data to temp variables
-    Flags:=aDep.Flags;
-    MinVers.Assign(aDep.MinVersion);
-    MaxVers.Assign(aDep.MaxVersion);
+function TProjPackFilePropGui . CheckApplyDependency ( aDep : TPkgDependencyID ) : Boolean:
+    var
+        Flags : TPkgDependencyFlags
+        MinVers , MaxVers : TPkgVersion
+    Result := False
+    MinVers := TPkgVersion . Create
+    MaxVers := TPkgVersion . Create
+    try:
+        // Assign relevant data to temp variables
+        Flags := aDep . Flags
+        MinVers . Assign ( aDep . MinVersion )
+        MaxVers . Assign ( aDep . MaxVersion )
 
-    // read minimum version
-    if UseMinVersionCheckBox.Checked then begin
-      Include(Flags, pdfMinVersion);
-      if not MinVers.ReadString(MinVersionEdit.Text) then begin
-        MessageDlg(lisPckEditInvalidMinimumVersion,
-          Format(lisPckEditTheMinimumVersionIsNotAValidPackageVersion,
-                 [MinVersionEdit.Text, LineEnding]),
-          mtError,[mbCancel],0);
-        exit;
-      end;
-    end
-    else
-      Exclude(Flags, pdfMinVersion);
+        // read minimum version
+        if UseMinVersionCheckBox . Checked then:
+            Include ( Flags , pdfMinVersion )
+            if not MinVers . ReadString ( MinVersionEdit . Text ) then:
+                MessageDlg ( lisPckEditInvalidMinimumVersion , Format ( lisPckEditTheMinimumVersionIsNotAValidPackageVersion , [ MinVersionEdit . Text , LineEnding ] ) , mtError , [ mbCancel ] , 0 )
+                exit
+        else:
+            Exclude ( Flags , pdfMinVersion )
 
-    // read maximum version
-    if UseMaxVersionCheckBox.Checked then begin
-      Include(Flags, pdfMaxVersion);
-      if not MaxVers.ReadString(MaxVersionEdit.Text) then begin
-        MessageDlg(lisPckEditInvalidMaximumVersion,
-          Format(lisPckEditTheMaximumVersionIsNotAValidPackageVersion,
-                 [MaxVersionEdit.Text, LineEnding]),
-          mtError,[mbCancel],0);
-        exit;
-      end;
-    end
-    else
-      Exclude(Flags, pdfMaxVersion);
+        // read maximum version
+        if UseMaxVersionCheckBox . Checked then:
+            Include ( Flags , pdfMaxVersion )
+            if not MaxVers . ReadString ( MaxVersionEdit . Text ) then:
+                MessageDlg ( lisPckEditInvalidMaximumVersion , Format ( lisPckEditTheMaximumVersionIsNotAValidPackageVersion , [ MaxVersionEdit . Text , LineEnding ] ) , mtError , [ mbCancel ] , 0 )
+                exit
+        else:
+            Exclude ( Flags , pdfMaxVersion )
 
-    // Assign changes back to the dependency
-    aDep.Flags := Flags;
-    aDep.MinVersion.Assign(MinVers);
-    aDep.MaxVersion.Assign(MaxVers);
-    Result := True;
-  finally
-    MaxVers.Free;
-    MinVers.Free;
-  end;
-end;
+        // Assign changes back to the dependency
+        aDep . Flags := Flags
+        aDep . MinVersion . Assign ( MinVers )
+        aDep . MaxVersion . Assign ( MaxVers )
+        Result := True
+    finally:
+        MaxVers . Free
+        MinVers . Free
 
-procedure TProjPackFilePropGui.UpdateApplyDependencyButton(Immediately: boolean);
-var
-  DependencyChanged: Boolean;
-  AVersion: TPkgVersion;
-  CurDependency: TPkgDependencyID;
-begin
-  Assert(Assigned(OnGetPkgDep), 'UpdateApplyDependencyButton: OnPkgDepToUpdate = Nil.');
-  CurDependency := OnGetPkgDep(Immediately);
-  DependencyChanged := false;
-  if Assigned(CurDependency) then
-  begin
-    // check min version
-    if UseMinVersionCheckBox.Checked <> (pdfMinVersion in CurDependency.Flags) then
-      DependencyChanged := true;
-    if UseMinVersionCheckBox.Checked then begin
-      AVersion := TPkgVersion.Create;
-      if AVersion.ReadString(MinVersionEdit.Text)
-      and (AVersion.Compare(CurDependency.MinVersion)<>0) then
-        DependencyChanged := true;
-      AVersion.Free;
-    end;
-    // check max version
-    if UseMaxVersionCheckBox.Checked <> (pdfMaxVersion in CurDependency.Flags) then
-      DependencyChanged := true;
-    if UseMaxVersionCheckBox.Checked then begin
-      AVersion := TPkgVersion.Create;
-      if AVersion.ReadString(MaxVersionEdit.Text)
-      and (AVersion.Compare(CurDependency.MaxVersion)<>0) then
-        DependencyChanged := true;
-      AVersion.Free;
-    end;
-  end;
-  ApplyDependencyButton.Enabled := DependencyChanged;
-end;
+procedure TProjPackFilePropGui . UpdateApplyDependencyButton ( Immediately : boolean ):
+    var
+        DependencyChanged : Boolean
+        AVersion : TPkgVersion
+        CurDependency : TPkgDependencyID
+    Assert ( Assigned ( OnGetPkgDep ) , 'UpdateApplyDependencyButton: OnPkgDepToUpdate = Nil.' )
+    CurDependency := OnGetPkgDep ( Immediately )
+    DependencyChanged := false
+    if Assigned ( CurDependency ) then:
+        // check min version
+        if UseMinVersionCheckBox . Checked <> ( pdfMinVersion in CurDependency . Flags ) then:
+            DependencyChanged := true
+        if UseMinVersionCheckBox . Checked then:
+            AVersion := TPkgVersion . Create
+            if AVersion . ReadString ( MinVersionEdit . Text ) and ( AVersion . Compare ( CurDependency . MinVersion ) <> 0 ) then:
+                DependencyChanged := true
+            AVersion . Free
+        // check max version
+        if UseMaxVersionCheckBox . Checked <> ( pdfMaxVersion in CurDependency . Flags ) then:
+            DependencyChanged := true
+        if UseMaxVersionCheckBox . Checked then:
+            AVersion := TPkgVersion . Create
+            if AVersion . ReadString ( MaxVersionEdit . Text ) and ( AVersion . Compare ( CurDependency . MaxVersion ) <> 0 ) then:
+                DependencyChanged := true
+            AVersion . Free
+    ApplyDependencyButton . Enabled := DependencyChanged
 
-procedure TProjPackFilePropGui.MinMaxVersionEditChange(Sender: TObject);
-begin
-  UpdateApplyDependencyButton;
-end;
+procedure TProjPackFilePropGui . MinMaxVersionEditChange ( Sender : TObject ):
+    UpdateApplyDependencyButton
 
-procedure TProjPackFilePropGui.UseMinVersionCheckBoxChange(Sender: TObject);
-begin
-  MinVersionEdit.Enabled := UseMinVersionCheckBox.Checked;
-  UpdateApplyDependencyButton;
-end;
+procedure TProjPackFilePropGui . UseMinVersionCheckBoxChange ( Sender : TObject ):
+    MinVersionEdit . Enabled := UseMinVersionCheckBox . Checked
+    UpdateApplyDependencyButton
 
-procedure TProjPackFilePropGui.UseMaxVersionCheckBoxChange(Sender: TObject);
-begin
-  MaxVersionEdit.Enabled := UseMaxVersionCheckBox.Checked;
-  UpdateApplyDependencyButton;
-end;
+procedure TProjPackFilePropGui . UseMaxVersionCheckBoxChange ( Sender : TObject ):
+    MaxVersionEdit . Enabled := UseMaxVersionCheckBox . Checked
+    UpdateApplyDependencyButton
 
 end.
-

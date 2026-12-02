@@ -5,165 +5,128 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program image1 ;
-{$mode Delphi}
+program image1:
+    {$mode Delphi}
 
-{$DEFINE AGG_BGR24 }
+    {$DEFINE AGG_BGR24 }
 
-uses
- SysUtils ,
+    uses SysUtils , agg_basics , agg_platform_support , agg_ctrl , agg_slider_ctrl , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_u , agg_rendering_buffer , agg_renderer_base , agg_renderer_scanline , agg_render_scanlines , agg_ellipse , agg_trans_affine , agg_conv_transform , agg_span_allocator , agg_span_interpolator_linear , agg_span_image_filter , agg_span_image_filter_rgb , agg_span_image_filter_rgba , agg_span_image_filter_gray , agg_image_filters , file_utils_ {$I pixel_formats.inc } {$I agg_mode.inc } const flip_y = true
 
- agg_basics ,
- agg_platform_support ,
+    type
+        the_application = object ( platform_support ):
+            m_angle , m_scale : slider_ctrl
 
- agg_ctrl ,
- agg_slider_ctrl ,
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_u ,
+            procedure on_draw; virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
- agg_rendering_buffer ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_render_scanlines ,
+        { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
- agg_ellipse ,
- agg_trans_affine ,
- agg_conv_transform ,
- agg_span_allocator ,
- agg_span_interpolator_linear ,
- agg_span_image_filter ,
- agg_span_image_filter_rgb ,
- agg_span_image_filter_rgba ,
- agg_span_image_filter_gray ,
- agg_image_filters ,
- file_utils_
+        m_angle . Construct ( 5 , 5 , 300 , 12 , not flip_y_ )
+        m_scale . Construct ( 5 , 5 + 15 , 300 , 12 + 15 , not flip_y_ )
 
-{$I pixel_formats.inc }
-{$I agg_mode.inc }
+        add_ctrl ( @ m_angle )
+        add_ctrl ( @ m_scale )
 
-const
- flip_y = true;
+        m_angle . label_ ( 'Angle=%3.2f' )
+        m_scale . label_ ( 'Scale=%3.2f' )
+        m_angle . range_ ( - 180.0 , 180.0 )
+        m_angle . value_ ( 0.0 )
+        m_scale . range_ ( 0.1 , 5.0 )
+        m_scale . value_ ( 1.0 )
 
-type
- the_application = object(platform_support )
-   m_angle ,
-   m_scale : slider_ctrl;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+        m_angle . Destruct
+        m_scale . Destruct
 
-   procedure on_draw; virtual;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pixf , pixf_pre : pixel_formats
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+            rgba : aggclr
 
-  end;
+            rb , rb_pre : renderer_base
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+            rs : renderer_scanline_aa_solid
+            pf : rasterizer_scanline_aa
+            sl : scanline_u8
+            sa : span_allocator
+            sg : span_image_filter_ptr
+            ri : renderer_scanline_aa
+            tr : conv_transform
+            fi : image_filter
 
- m_angle.Construct(5 ,5 ,300 ,12 ,not flip_y_ );
- m_scale.Construct(5 ,5 + 15 ,300 ,12 + 15 ,not flip_y_ );
+            filter : image_filter_base_ptr
 
- add_ctrl(@m_angle );
- add_ctrl(@m_scale );
+            interpolator : span_interpolator_linear
 
- m_angle.label_('Angle=%3.2f' );
- m_scale.label_('Scale=%3.2f' );
- m_angle.range_(-180.0 ,180.0 );
- m_angle.value_(0.0 );
- m_scale.range_(0.1 ,5.0 );
- m_scale.value_(1.0 );
+            src_mtx , img_mtx : trans_affine
 
-end;
+            tat : trans_affine_translation
+            tar : trans_affine_rotation
+            tas : trans_affine_scaling
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+            ell : ellipse
 
- m_angle.Destruct;
- m_scale.Destruct;
+            r : double
 
-end;
+        sg := NIL
+        filter := NIL
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pixf ,pixf_pre : pixel_formats;
+        // Initialize structures
+        pixfmt ( pixf , rbuf_window )
+        pixfmt_pre ( pixf_pre , rbuf_window )
 
- rgba : aggclr;
+        rb . Construct ( @ pixf )
+        rb_pre . Construct ( @ pixf_pre )
+        rs . Construct ( @ rb )
 
- rb ,rb_pre : renderer_base;
+        rgba . ConstrDbl ( 1.0 , 1.0 , 1.0 )
+        rb . clear ( @ rgba )
 
- rs : renderer_scanline_aa_solid;
- pf : rasterizer_scanline_aa;
- sl : scanline_u8;
- sa : span_allocator;
- sg : span_image_filter_ptr;
- ri : renderer_scanline_aa;
- tr : conv_transform;
- fi : image_filter;
+        pf . Construct
+        sl . Construct
 
- filter : image_filter_base_ptr;
+        // Calc
+        src_mtx . Construct
 
- interpolator : span_interpolator_linear;
+        tat . Construct ( - _initial_width / 2 - 10 , - _initial_height / 2 - 20 - 10 )
+        src_mtx . multiply ( @ tat )
+        tar . Construct ( m_angle . _value * pi / 180.0 )
+        src_mtx . multiply ( @ tar )
+        tas . Construct ( m_scale . _value )
+        src_mtx . multiply ( @ tas )
+        tat . Construct ( _initial_width / 2 , _initial_height / 2 + 20 )
+        src_mtx . multiply ( @ tat )
 
- src_mtx ,img_mtx : trans_affine;
+        src_mtx . multiply ( _trans_affine_resizing )
 
- tat : trans_affine_translation;
- tar : trans_affine_rotation;
- tas : trans_affine_scaling;
+        img_mtx . Construct
 
- ell : ellipse;
+        tat . Construct ( - _initial_width / 2 + 10 , - _initial_height / 2 + 20 + 10 )
+        img_mtx . multiply ( @ tat )
+        tar . Construct ( m_angle . _value * pi / 180.0 )
+        img_mtx . multiply ( @ tar )
+        tas . Construct ( m_scale . _value )
+        img_mtx . multiply ( @ tas )
+        tat . Construct ( _initial_width / 2 , _initial_height / 2 + 20 )
+        img_mtx . multiply ( @ tat )
 
- r : double;
+        img_mtx . multiply ( _trans_affine_resizing )
+        img_mtx . invert
 
-begin
- sg    :=NIL;
- filter:=NIL;
+        sa . Construct
+        interpolator . Construct ( @ img_mtx )
 
-// Initialize structures
- pixfmt    (pixf ,rbuf_window );
- pixfmt_pre(pixf_pre ,rbuf_window );
-
- rb.Construct    (@pixf );
- rb_pre.Construct(@pixf_pre );
- rs.Construct    (@rb );
-
- rgba.ConstrDbl(1.0 ,1.0 ,1.0 );
- rb.clear      (@rgba );
-
- pf.Construct;
- sl.Construct;
-
-// Calc
- src_mtx.Construct;
-
- tat.Construct(-_initial_width / 2 - 10 ,-_initial_height / 2 - 20 - 10 ); src_mtx.multiply(@tat );
- tar.Construct(m_angle._value * pi / 180.0 ); src_mtx.multiply(@tar );
- tas.Construct(m_scale._value ); src_mtx.multiply(@tas );
- tat.Construct(_initial_width / 2 ,_initial_height / 2 + 20 ); src_mtx.multiply(@tat );
-
- src_mtx.multiply(_trans_affine_resizing );
-
- img_mtx.Construct;
-
- tat.Construct(-_initial_width / 2 + 10 ,-_initial_height / 2 + 20 + 10 ); img_mtx.multiply(@tat );
- tar.Construct(m_angle._value * pi / 180.0 ); img_mtx.multiply(@tar );
- tas.Construct(m_scale._value ); img_mtx.multiply(@tas );
- tat.Construct(_initial_width / 2 ,_initial_height / 2 + 20 ); img_mtx.multiply(@tat );
-
- img_mtx.multiply(_trans_affine_resizing );
- img_mtx.invert;
-
- sa.Construct;
- interpolator.Construct(@img_mtx );
-
- rgba.ConstrPre(0 ,0.4 ,0 ,0.5 );
+        rgba . ConstrPre ( 0 , 0.4 , 0 , 0.5 )
 
 // Version without filtering (nearest neighbor)
 { sg:=new(

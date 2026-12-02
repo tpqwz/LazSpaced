@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit GlobalInclude;
+unit GlobalInclude
 
 { AFS 24 march 2K
  add in the global include
@@ -33,90 +33,67 @@ unit GlobalInclude;
 
 interface
 
-uses
-  SysUtils,
-  BaseVisitor, SourceToken;
+uses SysUtils , BaseVisitor , SourceToken
 
 type
-  TGlobalInclude = class(TBaseTreeNodeVisitor)
-  private
-    fbWorkIsDone: boolean;
-  protected
+    TGlobalInclude = class ( TBaseTreeNodeVisitor ):
+        private
+        fbWorkIsDone : boolean
+        protected
 
-  public
-    constructor Create; override;
-
-    function VisitSourceToken(const pcToken: TObject): Boolean; override;
-    function IsIncludedInSettings: boolean; override;
-  end;
-
+        public
+        constructor Create; override;
+        function VisitSourceToken ( const pcToken : TObject ) : Boolean; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  JclAnsiStrings,
-  { local }Tokens, TokenUtils, JcfSettings,
-  SettingsTypes, ParseTreeNodeType, SetClarify;
-
+{ local }
+uses JclAnsiStrings , Tokens , TokenUtils , JcfSettings , SettingsTypes , ParseTreeNodeType , SetClarify
 
 const
-  { this directive will be inserted in all files above the unit header }
-  includeText = '{$I JcfGlobal.inc}' + AnsiLineBreak + AnsiLineBreak;
+    { this directive will be inserted in all files above the unit header }
+    includeText = '{$I JcfGlobal.inc}' + AnsiLineBreak + AnsiLineBreak
 
-function FirstOpportunityForInsert(const pt: TSourceToken): boolean;
-begin
-  Result := False;
+function FirstOpportunityForInsert ( const pt : TSourceToken ) : boolean:
+    Result := False
 
-  if (pt.TokenType = ttInterface) and pt.HasParentNode(nUnit, 2) then
-  begin
-    // before interface in unit 
-    Result := True;
-  end;
-end;
+    if ( pt . TokenType = ttInterface ) and pt . HasParentNode ( nUnit , 2 ) then:
+        // before interface in unit
+        Result := True
 
+constructor TGlobalInclude . Create:
+    inherited
+    fbWorkIsDone := False
 
-constructor TGlobalInclude.Create;
-begin
-  inherited;
-  fbWorkIsDone := False;
-end;
+function TGlobalInclude . IsIncludedInSettings : boolean:
+    Result := not FormattingSettings . Obfuscate . Enabled and ( FormattingSettings . Clarify . OnceOffs <> eDoNotRun )
 
-function TGlobalInclude.IsIncludedInSettings: boolean;
-begin
-  Result := not FormattingSettings.Obfuscate.Enabled and
-               (FormattingSettings.Clarify.OnceOffs <> eDoNotRun)
-end;
+function TGlobalInclude . VisitSourceToken ( const pcToken : TObject ) : Boolean:
+    var
+        lcToken , lcNewComment : TSourceToken
+        lbInContext : boolean
+    Result := False
+    if fbWorkIsDone then:
+        exit
 
+    lcToken := TSourceToken ( pcToken )
 
-function TGlobalInclude.VisitSourceToken(const pcToken: TObject): Boolean;
-var
-  lcToken, lcNewComment: TSourceToken;
-  lbInContext: boolean;
-begin
-  Result := False;
-  if fbWorkIsDone then
-    exit;
+    if ( lcToken . TokenType = ttComment ) and ( Pos ( includeText , lcToken . SourceCode ) > 0 ) then:
+        fbWorkIsDone := True
+        exit
 
-  lcToken := TSourceToken(pcToken);
+    lbInContext := FirstOpportunityForInsert ( lcToken )
+    if not lbInContext then:
+        exit
 
-  if (lcToken.TokenType = ttComment) and (Pos(includeText, lcToken.SourceCode) > 0) then
-  begin
-    fbWorkIsDone := True;
-    exit;
-  end;
+    // put the include in front of the unit start word
+    lcNewComment := TSourceToken . Create
+    lcNewComment . TokenType := ttComment
+    lcNewComment . SourceCode := includeText
 
-  lbInContext := FirstOpportunityForInsert(lcToken);
-  if not lbInContext then
-    exit;
+    lcToken . Parent . InsertChild ( lcToken . IndexOfSelf , lcNewComment )
 
-  // put the include in front of the unit start word
-  lcNewComment := TSourceToken.Create;
-  lcNewComment.TokenType := ttComment;
-  lcNewComment.SourceCode := includeText;
-
-  lcToken.Parent.InsertChild(lcToken.IndexOfSelf, lcNewComment);
-
-  fbWorkIsDone := True;
-end;
+    fbWorkIsDone := True
 
 end.

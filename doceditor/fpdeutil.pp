@@ -20,71 +20,52 @@
 
   Author: Michael Van Canneyt
 }
-unit FPDEUtil;
+unit FPDEUtil
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, DOM;
+uses Classes , SysUtils , DOM
 
-Type
-  TTagType = (ttBold,ttItalic,ttUnderline,ttParagraph,ttVariable,ttRemark,
-              ttNumberedList,ttUnnumberedList,ttListItem,ttTable,ttRow,
-              ttCell,TTHeader,ttPre,ttCode,ttLink,ttFile,ttPrintShort);
-              
-  TElementEvent = Procedure (Node : TDomElement) of Object;
+type
+    TTagType = ( ttBold , ttItalic , ttUnderline , ttParagraph , ttVariable , ttRemark , ttNumberedList , ttUnnumberedList , ttListItem , ttTable , ttRow , ttCell , TTHeader , ttPre , ttCode , ttLink , ttFile , ttPrintShort )
 
-Const
-  TagNames : Array[TTagType] of string = ('b','i','u','p','var','remark',
-              'ol','ul','li','table','tr',
-              'td','th','pre','code','link','file', 'printshort');
+    TElementEvent = Procedure ( Node : TDomElement ) of Object
 
-Function IsPackageNode (Node : TDomNode) : Boolean;
-Function IsModuleNode (Node : TDomNode) : Boolean;
-Function IsTopicNode (Node : TDomNode) : Boolean;
-Function IsElementNode (Node : TDomNode) : Boolean;
-Function IsLinkNode (Node : TDomNode) : Boolean;
+const
+    TagNames : Array [ TTagType ] of string = ( 'b' , 'i' , 'u' , 'p' , 'var' , 'remark' , 'ol' , 'ul' , 'li' , 'table' , 'tr' , 'td' , 'th' , 'pre' , 'code' , 'link' , 'file' , 'printshort' )
 
+Function IsPackageNode ( Node : TDomNode ) : Boolean
+Function IsModuleNode ( Node : TDomNode ) : Boolean
+Function IsTopicNode ( Node : TDomNode ) : Boolean
+Function IsElementNode ( Node : TDomNode ) : Boolean
+Function IsLinkNode ( Node : TDomNode ) : Boolean
 
 implementation
 { ---------------------------------------------------------------------
   Auxiliary functions
   ---------------------------------------------------------------------}
 
-Function IsPackageNode (Node : TDomNode) : Boolean;
+Function IsPackageNode ( Node : TDomNode ) : Boolean:
 
-begin
-  Result:=Assigned(Node) and (Node.NodeType=ELEMENT_NODE) and (Node.NodeName='package')
-end;
+    Result := Assigned ( Node ) and ( Node . NodeType = ELEMENT_NODE ) and ( Node . NodeName = 'package' )
 
-Function IsModuleNode (Node : TDomNode) : Boolean;
+Function IsModuleNode ( Node : TDomNode ) : Boolean:
 
-begin
-  Result:=Assigned(Node) and (Node.NodeType=ELEMENT_NODE) and (Node.NodeName='module')
-end;
+    Result := Assigned ( Node ) and ( Node . NodeType = ELEMENT_NODE ) and ( Node . NodeName = 'module' )
 
-Function IsTopicNode (Node : TDomNode) : Boolean;
+Function IsTopicNode ( Node : TDomNode ) : Boolean:
 
-begin
-  Result:=Assigned(Node) and (Node.NodeType=ELEMENT_NODE) and (Node.NodeName='topic')
-end;
+    Result := Assigned ( Node ) and ( Node . NodeType = ELEMENT_NODE ) and ( Node . NodeName = 'topic' )
 
-Function IsElementNode (Node : TDomNode) : Boolean;
+Function IsElementNode ( Node : TDomNode ) : Boolean:
 
-begin
-  Result:=Assigned(Node) and (Node.NodeType=ELEMENT_NODE) and (Node.NodeName='element')
-end;
+    Result := Assigned ( Node ) and ( Node . NodeType = ELEMENT_NODE ) and ( Node . NodeName = 'element' )
 
-Function IsLinkNode (Node : TDomNode) : Boolean;
+Function IsLinkNode ( Node : TDomNode ) : Boolean:
 
-begin
-  Result:=Assigned(Node) and (Node.NodeType=ELEMENT_NODE) and (Node.NodeName='link')
-end;
-
-
-
+    Result := Assigned ( Node ) and ( Node . NodeType = ELEMENT_NODE ) and ( Node . NodeName = 'link' )
 
 end.
-

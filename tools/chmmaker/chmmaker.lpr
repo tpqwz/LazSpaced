@@ -1,23 +1,16 @@
-program chmmaker;
+program chmmaker:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}
-  cthreads,
-  {$ENDIF}
-  chmAbout, Interfaces, // this includes the LCL widgetset
-  Forms, LazFileUtils, LCLTranslator,
-  CHMMain, CHMSiteMapEditor, chmStrConsts;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} chmAbout , Interfaces , Forms , LazFileUtils , LCLTranslator , CHMMain , CHMSiteMapEditor , chmStrConsts
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Scaled := True;
-  Application.Title := '';
-  Application.Initialize;
-  Application.CreateForm(TCHMForm, CHMForm);
-  Application.CreateForm(TSitemapEditForm, SitemapEditForm);
-  Application.Run;
-end.
-
+    Application . Scaled := True
+    Application . Title := ''
+    Application . Initialize
+    Application . CreateForm ( TCHMForm , CHMForm )
+    Application . CreateForm ( TSitemapEditForm , SitemapEditForm )
+    Application . Run

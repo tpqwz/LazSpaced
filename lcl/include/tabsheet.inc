@@ -16,52 +16,39 @@
 
 { TTabSheet }
 
-function TTabSheet.GetTabIndex: Integer;
-var
-  i: Integer;
-begin
-  if not TabVisible then
-    Result := -1
-  else
-  begin
-    Result := 0;
-    for i := 0 to PageIndex - 1 do
-      if PageControl.Pages[i].TabVisible then
-        inc(Result);
-  end;
-end;
+function TTabSheet . GetTabIndex : Integer:
+    var
+        i : Integer
+    if not TabVisible then:
+        Result := - 1
+    else:
+        Result := 0
+        for i := 0 to PageIndex - 1 do:
+            if PageControl . Pages [ i ] . TabVisible then:
+                inc ( Result )
 
-function TTabSheet.GetPageControl: TPageControl;
-begin
-  if (Parent is TPageControl) then
-    Result := TPageControl(Parent)
-  else
-    Result := nil;
-end;
+function TTabSheet . GetPageControl : TPageControl:
+    if ( Parent is TPageControl ) then:
+        Result := TPageControl ( Parent )
+    else:
+        Result := nil
 
-procedure TTabSheet.SetPageControl(APageControl: TPageControl);
-begin
-  if PageControl=APageControl then exit;
-  Parent:=APageControl;
-end;
+procedure TTabSheet . SetPageControl ( APageControl : TPageControl ):
+    if PageControl = APageControl then:
+        exit
+    Parent := APageControl
 
-class procedure TTabSheet.WSRegisterClass;
-begin
-  RegisterPropertyToSkip(TTabSheet, 'Visible', 'Use TabVisible instead.', '');
-  inherited WSRegisterClass;
-  RegisterTabSheet;
-end;
+class procedure TTabSheet . WSRegisterClass:
+    RegisterPropertyToSkip ( TTabSheet , 'Visible' , 'Use TabVisible instead.' , '' )
+    inherited WSRegisterClass
+    RegisterTabSheet
 
-constructor TTabSheet.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-end;
+constructor TTabSheet . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
 
-destructor TTabSheet.Destroy;
-begin
-  if (ControlCount = 1) and (Controls[0].HostDockSite <> nil) then
-    Controls[0].HostDockSite := nil;
-  inherited Destroy;
-end;
+destructor TTabSheet . Destroy:
+    if ( ControlCount = 1 ) and ( Controls [ 0 ] . HostDockSite <> nil ) then:
+        Controls [ 0 ] . HostDockSite := nil
+    inherited Destroy
 
 // included by comctrls.pp

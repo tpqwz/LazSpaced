@@ -35,30 +35,24 @@ Instead of using the common windows functions SaveDC and RestoreDC use instead
 the Canvas.SaveHandleState and Canvas.RestoreHandleState.
 }
 
-unit LCLIntf;
+unit LCLIntf
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$inline on}
 
 {$IFDEF DARWIN}
-  {$modeswitch objectivec1}
+{$modeswitch objectivec1}
 {$ENDIF}
 
 interface
 
-uses
-  {$IFDEF Windows}Windows, ShellApi, LazUtf16,{$ENDIF}
-  {$IFDEF UNIX}Unix, {$ENDIF}
-  {$IFDEF Darwin}MacOSAll, CocoaAll,{$ENDIF}
-  Math, Classes, SysUtils, Types,
-  // LCL
-  LCLType, LMessages, LCLStrConsts, InterfaceBase,
-  // LazUtils
-  GraphType, GraphMath, FileUtil, LazFileUtils, UTF8Process, LazUTF8,
-  LazSysUtils, LazLoggerBase, Maps;
+// LCL
+// LazUtils
+uses {$IFDEF Windows} Windows , ShellApi , LazUtf16 , {$ENDIF} {$IFDEF UNIX} Unix , {$ENDIF} {$IFDEF Darwin} MacOSAll , CocoaAll , {$ENDIF} Math , Classes , SysUtils , Types , LCLType , LMessages , LCLStrConsts , InterfaceBase , GraphType , GraphMath , FileUtil , LazFileUtils , UTF8Process , LazUTF8 , LazSysUtils , LazLoggerBase , Maps
 
 {$ifdef Trace}
-  {$ASSERTIONS ON}
+{$ASSERTIONS ON}
 {$endif}
 {$DEFINE ClientRectBugFix}
 
@@ -67,153 +61,139 @@ uses
 // All interface communication (Our additions)
 {$I lclintfh.inc}
 
-function PredefinedClipboardFormat(AFormat: TPredefinedClipboardFormat): TClipboardFormat;
+function PredefinedClipboardFormat ( AFormat : TPredefinedClipboardFormat ) : TClipboardFormat
 
-function MsgKeyDataToShiftState(KeyData: PtrInt): TShiftState;
+function MsgKeyDataToShiftState ( KeyData : PtrInt ) : TShiftState
 
-function GetTickCount: DWord; inline;
-function GetTickCount64: QWord; inline;
+function GetTickCount : DWord; inline;
+function GetTickCount64 : QWord; inline;
 
 {$IFDEF DebugLCL}
-function GetTickStep: DWord;
+function GetTickStep : DWord
 {$ENDIF}
 
-function FindDefaultBrowser(out ABrowser, AParams: String): Boolean;
+function FindDefaultBrowser ( out ABrowser , AParams : String ) : Boolean
 
 // Open a given URL with the system's default browser.
 // Spaces in URLs need to be encoded as %20 Read http://www.ietf.org/rfc/rfc1738.txt
-function OpenURL(AURL: String): Boolean;
+function OpenURL ( AURL : String ) : Boolean
 
 // Open a document in the system's default application associated with it.
-function OpenDocument(APath: String): Boolean;
+function OpenDocument ( APath : String ) : Boolean
 
 // Open a system filemanager and select the given file there.
 // AFullPath contains a directory and a file name.
 // Works also with directory names.
-function SelectInFolder(AFullPath: String): Boolean;
+function SelectInFolder ( AFullPath : String ) : Boolean
 
 type
-  TOpenParamStringProc = function (AString: string): Boolean of object;
+    TOpenParamStringProc = function ( AString : string ) : Boolean of object
 
 var
-  OnShowSelectItemDialogResult: TOnShowSelectItemDialogResult = nil;
-  OnListViewDialogResult: TOnShowSelectItemDialogResult = nil; // -1 in the position indicates the dialog was cancelled
+    OnShowSelectItemDialogResult : TOnShowSelectItemDialogResult = nil
+    OnListViewDialogResult : TOnShowSelectItemDialogResult = nil
+    // -1 in the position indicates the dialog was cancelled
 
-  OpenURLWidgetsetImplementation: TOpenParamStringProc = nil;
-  OpenDocumentWidgetsetImplementation: TOpenParamStringProc = nil;
+    OpenURLWidgetsetImplementation : TOpenParamStringProc = nil
+    OpenDocumentWidgetsetImplementation : TOpenParamStringProc = nil
 
 implementation
 
 type
-  { TTimerID }
+    { TTimerID }
 
-  TTimerID = class
-    procedure TimerNotify;
-  end;
+    TTimerID = class:
+        procedure TimerNotify
 
-  PTimerInfo = ^TTimerInfo;
-  TTimerInfo = record
-    Wnd: HWND;
-    IDEvent: UINT_PTR;
-    TimerProc: TTimerProc;
-    Handle: TLCLHandle;
-  end;
+    PTimerInfo = ^ TTimerInfo
+    TTimerInfo = record:
+        Wnd : HWND
+        IDEvent : UINT_PTR
+        TimerProc : TTimerProc
+        Handle : TLCLHandle
 
 var
-  MTimerMap: TMap = nil;   // hWnd + nIDEvent -> ID
-  MTimerInfo: TMap = nil;  // ID -> TTimerInfo
-  MTimerSeq: Cardinal;
+    MTimerMap : TMap = nil
+    // hWnd + nIDEvent -> ID
+    MTimerInfo : TMap = nil
+    // ID -> TTimerInfo
+    MTimerSeq : Cardinal
 
-  FPredefinedClipboardFormats:
-    array[TPredefinedClipboardFormat] of TClipboardFormat;
-  LowerCaseChars: array[char] of char;
-  UpperCaseChars: array[char] of char;
+    FPredefinedClipboardFormats : array [ TPredefinedClipboardFormat ] of TClipboardFormat
+    LowerCaseChars : array [ char ] of char
+    UpperCaseChars : array [ char ] of char
 
+    { TTimerMap }
 
-  { TTimerMap }
+procedure TTimerID . TimerNotify:
+    var
+        Info : PTimerInfo
+        ID : Cardinal
+    if MTimerInfo = nil then:
+        Exit
 
-procedure TTimerID.TimerNotify;
-var
-  Info: PTimerInfo;
-  ID: Cardinal;
-begin
-  if MTimerInfo = nil then Exit;
+    // this is a bit of a hack.
+    // to pass the ID if the timer, it is passed as an cast to self
+    // So there isn't realy an instance of TTimerID
+    ID := PtrUInt ( Self )
+    Info := MTimerInfo . GetDataPtr ( ID )
+    if Info = nil then:
+        Exit
 
-  // this is a bit of a hack.
-  // to pass the ID if the timer, it is passed as an cast to self
-  // So there isn't realy an instance of TTimerID
-  ID := PtrUInt(Self);
-  Info := MTimerInfo.GetDataPtr(ID);
-  if Info = nil then Exit;
+    if Info ^ . TimerProc = nil then:
+        // send message
+        PostMessage ( Info ^ . Wnd , LM_TIMER , Info ^ . IDEvent , 0 )
+    else:
+        // a timerproc was passed
+        Info ^ . TimerProc ( Info ^ . Wnd , LM_TIMER , Info ^ . IDEvent , GetTickCount )
 
-  if Info^.TimerProc = nil
-  then begin
-    // send message
-    PostMessage(Info^.Wnd, LM_TIMER, Info^.IDEvent, 0);
-  end
-  else begin
-    // a timerproc was passed
-    Info^.TimerProc(Info^.Wnd, LM_TIMER, Info^.IDEvent, GetTickCount);
-  end;
-end;
+function GetTickCount ( ) : DWord:
+    Result := DWord ( LazSysUtils . GetTickCount64 ( ) )
 
-function GetTickCount(): DWord;
-begin
-  Result := DWord(LazSysUtils.GetTickCount64());
-end;
-
-function GetTickCount64(): QWord;
-begin
-  Result := LazSysUtils.GetTickCount64();
-end;
+function GetTickCount64 ( ) : QWord:
+    Result := LazSysUtils . GetTickCount64 ( )
 
 {$IFDEF DebugLCL}
 var
-  LastTickValid: boolean;
-  LastTick: DWord;
+    LastTickValid : boolean
+    LastTick : DWord
 
-function GetTickStep: DWord;
-var
-  CurTick: DWord;
-begin
-  CurTick:=GetTickCount;
-  if LastTickValid then begin
-    if LastTick<=CurTick then
-      Result:=CurTick-LastTick
-    else begin
-      // tick counter has restarted
-      Result:=CurTick+(DWord($FFFFFFFF)-LastTick+1);
-    end;
-  end else begin
-    Result:=0;
-  end;
-  LastTickValid:=true;
-  LastTick:=CurTick;
-end;
+function GetTickStep : DWord:
+    var
+        CurTick : DWord
+    CurTick := GetTickCount
+    if LastTickValid then:
+        if LastTick <= CurTick then:
+            Result := CurTick - LastTick
+        else:
+            // tick counter has restarted
+            Result := CurTick + ( DWord ( $FFFFFFFF ) - LastTick + 1 )
+    else:
+        Result := 0
+    LastTickValid := true
+    LastTick := CurTick
 {$ENDIF}
 
+function PredefinedClipboardFormat ( AFormat : TPredefinedClipboardFormat ) : TClipboardFormat:
+    if FPredefinedClipboardFormats [ AFormat ] = 0 then:
+        if WidgetSet = nil then:
+            raise Exception . Create ( rsNoWidgetSet )
+        FPredefinedClipboardFormats [ AFormat ] := ClipboardRegisterFormat ( PredefinedClipboardMimeTypes [ AFormat ] )
+    Result := FPredefinedClipboardFormats [ AFormat ]
 
-function PredefinedClipboardFormat(AFormat: TPredefinedClipboardFormat): TClipboardFormat;
-begin
-  if FPredefinedClipboardFormats[AFormat]=0 then begin
-    if WidgetSet=nil then
-      raise Exception.Create(rsNoWidgetSet);
-    FPredefinedClipboardFormats[AFormat]:=
-      ClipboardRegisterFormat(PredefinedClipboardMimeTypes[AFormat]);
-  end;
-  Result:=FPredefinedClipboardFormats[AFormat];
-end;
+function MsgKeyDataToShiftState ( KeyData : PtrInt ) : TShiftState:
+    Result := [ ]
 
-function MsgKeyDataToShiftState(KeyData: PtrInt): TShiftState;
-begin
-  Result := [];
-
-  if GetKeyState(VK_SHIFT) < 0 then Include(Result, ssShift);
-  if GetKeyState(VK_CONTROL) < 0 then Include(Result, ssCtrl);
-  if GetKeyState(VK_LWIN) < 0 then Include(Result, ssMeta);
-  if GetKeyState(VK_FN) < 0 then Include(Result, ssAltGr);
-  if KeyData and MK_ALT <> 0 then Include(Result, ssAlt);
-end;
+    if GetKeyState ( VK_SHIFT ) < 0 then:
+        Include ( Result , ssShift )
+    if GetKeyState ( VK_CONTROL ) < 0 then:
+        Include ( Result , ssCtrl )
+    if GetKeyState ( VK_LWIN ) < 0 then:
+        Include ( Result , ssMeta )
+    if GetKeyState ( VK_FN ) < 0 then:
+        Include ( Result , ssAltGr )
+    if KeyData and MK_ALT <> 0 then:
+        Include ( Result , ssAlt )
 
 {$I winapi.inc}
 {$I lclintf.inc}
@@ -222,42 +202,38 @@ end;
 // They should be moved to FPC eventually
 {$I sysenvapis.inc}
 {$IFDEF Windows}
-  {$I sysenvapis_win.inc}
+{$I sysenvapis_win.inc}
 {$ENDIF}
 {$IFDEF HASAMIGA}
-  {$I sysenvapis_amiga.inc}
+{$I sysenvapis_amiga.inc}
 {$ENDIF}
 {$IFDEF UNIX}
-  {$IFDEF darwin}
-    {$I sysenvapis_mac.inc}
-  {$ELSE}
-    {$I sysenvapis_unix.inc}
-  {$ENDIF}
+{$IFDEF darwin}
+{$I sysenvapis_mac.inc}
+{$ELSE}
+{$I sysenvapis_unix.inc}
+{$ENDIF}
 {$ENDIF}
 
-procedure InternalInit;
-var
-  AClipboardFormat: TPredefinedClipboardFormat;
-  c: char;
-  s: string;
-begin
-  for AClipboardFormat:=Low(TPredefinedClipboardFormat) to
-    High(TPredefinedClipboardFormat) do
-      FPredefinedClipboardFormats[AClipboardFormat]:=0;
-  for c:=Low(char) to High(char) do begin
-    s:=lowercase(c);
-    LowerCaseChars[c]:=s[1];
-    UpperCaseChars[c]:=upcase(c);
-  end;
-  {$IFDEF DebugLCL}
-  LastTickValid:=false;
-  {$ENDIF}
-end;
+procedure InternalInit:
+    var
+        AClipboardFormat : TPredefinedClipboardFormat
+        c : char
+        s : string
+    for AClipboardFormat := Low ( TPredefinedClipboardFormat ) to High ( TPredefinedClipboardFormat ) do:
+        FPredefinedClipboardFormats [ AClipboardFormat ] := 0
+    for c := Low ( char ) to High ( char ) do:
+        s := lowercase ( c )
+        LowerCaseChars [ c ] := s [ 1 ]
+        UpperCaseChars [ c ] := upcase ( c )
+    {$IFDEF DebugLCL}
+    LastTickValid := false
+    {$ENDIF}
 
 initialization
-  InternalInit;
+InternalInit
 
 finalization
-  FreeAndNil(MTimerMap);
-  FreeAndNil(MTimerInfo);
+FreeAndNil ( MTimerMap )
+FreeAndNil ( MTimerInfo )
 end.

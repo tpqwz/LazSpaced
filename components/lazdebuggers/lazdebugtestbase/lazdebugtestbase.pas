@@ -2,16 +2,12 @@
   This source is only used to compile and install the package.
  }
 
-unit LazDebugTestBase;
+unit LazDebugTestBase
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  TestDbgConfig, TestDbgTestSuites, TTestDbgExecuteables, 
-  TestDbgCompilerProcess, TestDbgControlForm, TestDbgControl, 
-  TestOutputLogger, TTestDebuggerClasses, TTestWatchUtilities, 
-  TestCommonSources;
+uses TestDbgConfig , TestDbgTestSuites , TTestDbgExecuteables , TestDbgCompilerProcess , TestDbgControlForm , TestDbgControl , TestOutputLogger , TTestDebuggerClasses , TTestWatchUtilities , TestCommonSources
 
 implementation
 

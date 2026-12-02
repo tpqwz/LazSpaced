@@ -1,4 +1,4 @@
-unit CocoaIDEFormConfig;
+unit CocoaIDEFormConfig
 
 {$if NOT defined(DisableCocoaModernForm)}
 
@@ -11,4 +11,3 @@ implementation
 end.
 
 {$endif}
-

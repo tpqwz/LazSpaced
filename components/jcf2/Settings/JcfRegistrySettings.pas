@@ -1,4 +1,4 @@
-unit JcfRegistrySettings;
+unit JcfRegistrySettings
 
 { AFS 2 Jan 2002
   Store Gui state in registry
@@ -39,572 +39,472 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Classes, SysUtils, IniFiles,
-  { local }
-  ConvertTypes;
+{ local }
+uses Classes , SysUtils , IniFiles , ConvertTypes
 
 type
-  TLogLevel = (eLogErrorsOnly, eLogFiles, eLogTokens);
-  TLogPlace = (eLogTempDir, eLogAppDIr, eLogSpecifiedDir);
-  TFormatFileWriteOption = (eAlwaysWrite, eQuietFail, eNeverWrite);
+    TLogLevel = ( eLogErrorsOnly , eLogFiles , eLogTokens )
+    TLogPlace = ( eLogTempDir , eLogAppDIr , eLogSpecifiedDir )
+    TFormatFileWriteOption = ( eAlwaysWrite , eQuietFail , eNeverWrite )
 
+    TJCFRegistrySettings = class ( TObject ):
+        private
+        fcReg : TIniFile
+        fbHasRead : boolean
 
-  TJCFRegistrySettings = class(TObject)
-  private
-    fcReg:     TIniFile;
-    fbHasRead: boolean;
+        { general settings }
+        fShowParseTreeOption : TShowParseTreeOption
 
-    { general settings }
-    fShowParseTreeOption: TShowParseTreeOption;
+        { ui settings }
+        fsFormatConfigFileName : string
+        fbFormatConfigNameSpecified : boolean
 
-    { ui settings }
-    fsFormatConfigFileName: string;
-    fbFormatConfigNameSpecified: boolean;
+        fsLastSettingsPage : string
+        feFormatFileWriteOption : TFormatFileWriteOption
 
-    fsLastSettingsPage: string;
-    feFormatFileWriteOption: TFormatFileWriteOption;
+        {notepad settings }
+        fsInputDir : string
+        fsOutputDir : string
 
-    {notepad settings }
-    fsInputDir:  string;
-    fsOutputDir: string;
+        { MRU files settings }
+        fiMRUMaxItems : integer
 
-    { MRU files settings }
-    fiMRUMaxItems: integer;
+        { log settings }
+        feLogLevel : TLogLevel
+        feLogPlace : TLogPlace
+        fsSpecifiedDirectory : string
+        fbViewLogAfterRun : boolean
+        fbLogTime : boolean
+        fbLogStats : boolean
 
-    { log settings }
-    feLogLevel: TLogLevel;
-    feLogPlace: TLogPlace;
-    fsSpecifiedDirectory: string;
-    fbViewLogAfterRun: boolean;
-    fbLogTime:  boolean;
-    fbLogStats: boolean;
+        { file settings }
+        feBackupMode : TBackupMode
+        feSourceMode : TSourceMode
+        fsBackupExtension , fsOutputExtension : string
+        fsInput : string
+        fcExclusionsFiles : TStringList
+        fcExclusionsDirs : TStringList
+        fbCheckMultiByteChars : boolean
 
-    { file settings }
-    feBackupMode:      TBackupMode;
-    feSourceMode:      TSourceMode;
-    fsBackupExtension, fsOutputExtension: string;
-    fsInput:           string;
-    fcExclusionsFiles: TStringList;
-    fcExclusionsDirs:  TStringList;
-    fbCheckMultiByteChars: boolean;
+        { this is ref not owned }
+        fcMRUFiles : TStrings
 
-    { this is ref not owned }
-    fcMRUFiles: TStrings;
+        fbEditorIntegration : boolean
+        fbFormatBeforeSave : boolean
+        fbFormatAfterLoad : boolean
 
-    fbEditorIntegration: boolean;
-    fbFormatBeforeSave:  boolean;
-    fbFormatAfterLoad:   boolean;
+        procedure ReadMRUFiles
+        procedure WriteMRUFiles
 
-    procedure ReadMRUFiles;
-    procedure WriteMRUFiles;
+        procedure ReadStrings ( const psSection , psKey : string ; pcStrings : TStrings )
+        procedure WriteStrings ( const psSection , psKey : string ; pcStrings : TStrings )
+        function GetBackupExtension : string
+        function GetOutputExtension : string
 
-    procedure ReadStrings(const psSection, psKey: string; pcStrings: TStrings);
-    procedure WriteStrings(const psSection, psKey: string; pcStrings: TStrings);
-    function GetBackupExtension: string;
-    function GetOutputExtension: string;
+        public
+        constructor Create
+        destructor Destroy; override;
+        function CanClearMRU : boolean
+        procedure ClearMRU
 
-  public
-    constructor Create;
-    destructor Destroy; override;
+        procedure ReadAll
+        procedure WriteAll
 
-    function CanClearMRU: boolean;
-    procedure ClearMRU;
+        property HasRead : boolean Read fbHasRead
 
-    procedure ReadAll;
-    procedure WriteAll;
+        { general settings }
+        property FormatConfigFileName : string Read fsFormatConfigFileName Write fsFormatConfigFileName
+        property FormatConfigNameSpecified : boolean Read fbFormatConfigNameSpecified
 
-    property HasRead: boolean Read fbHasRead;
+        property FormatFileWriteOption : TFormatFileWriteOption Read feFormatFileWriteOption Write feFormatFileWriteOption
 
-    { general settings }
-    property FormatConfigFileName: string Read fsFormatConfigFileName
-      Write fsFormatConfigFileName;
-    property FormatConfigNameSpecified: boolean Read fbFormatConfigNameSpecified;
+        { ui settings }
+        property ShowParseTreeOption : TShowParseTreeOption Read fShowParseTreeOption Write fShowParseTreeOption
+        property LastSettingsPage : string Read fsLastSettingsPage Write fsLastSettingsPage
 
-    property FormatFileWriteOption: TFormatFileWriteOption
-      Read feFormatFileWriteOption Write feFormatFileWriteOption;
+        { notepad settings }
+        property InputDir : string Read fsInputDir Write fsInputDir
+        property OutputDir : string Read fsOutputDir Write fsOutputDir
 
-    { ui settings }
-    property ShowParseTreeOption: TShowParseTreeOption
-      Read fShowParseTreeOption Write fShowParseTreeOption;
-    property LastSettingsPage: string Read fsLastSettingsPage Write fsLastSettingsPage;
+        { MRU files settings }
+        property MRUMaxItems : integer Read fiMRUMaxItems Write fiMRUMaxItems
+        property MRUFiles : TStrings Read fcMRUFiles Write fcMRUFiles
 
-    { notepad settings }
-    property InputDir: string Read fsInputDir Write fsInputDir;
-    property OutputDir: string Read fsOutputDir Write fsOutputDir;
+        { log settings }
+        function LogDirectory : string
+        function LogFileName : string
 
-    { MRU files settings }
-    property MRUMaxItems: integer Read fiMRUMaxItems Write fiMRUMaxItems;
-    property MRUFiles: TStrings Read fcMRUFiles Write fcMRUFiles;
+        property LogLevel : TLogLevel Read feLogLevel Write feLogLevel
+        property LogPlace : TLogPlace Read feLogPlace Write feLogPlace
+        property SpecifiedDirectory : string Read fsSpecifiedDirectory Write fsSpecifiedDirectory
 
-    { log settings }
-    function LogDirectory: string;
-    function LogFileName: string;
+        property ViewLogAfterRun : boolean Read fbViewLogAfterRun Write fbViewLogAfterRun
+        property LogTime : boolean Read fbLogTime Write fbLogTime
+        property LogStats : boolean Read fbLogStats Write fbLogStats
 
-    property LogLevel: TLogLevel Read feLogLevel Write feLogLevel;
-    property LogPlace: TLogPlace Read feLogPlace Write feLogPlace;
-    property SpecifiedDirectory: string Read fsSpecifiedDirectory
-      Write fsSpecifiedDirectory;
+        procedure ViewLog
 
-    property ViewLogAfterRun: boolean Read fbViewLogAfterRun Write fbViewLogAfterRun;
-    property LogTime: boolean Read fbLogTime Write fbLogTime;
-    property LogStats: boolean Read fbLogStats Write fbLogStats;
+        { files settings }
+        property BackupMode : TBackupMode Read feBackupMode Write feBackupMode
+        property SourceMode : TSourceMode Read feSourceMode Write feSourceMode
+        property BackupExtension : string Read GetBackupExtension Write fsBackupExtension
+        property OutputExtension : string Read GetOutputExtension Write fsOutputExtension
+        property CheckMultiByteChars : boolean Read fbCheckMultiByteChars Write fbCheckMultiByteChars
 
-    procedure ViewLog;
+        function GetOutputFileName ( const psIn : string ) : string; overload;
+        function GetOutputFileName ( const psIn : string ; peMode : TBackupMode ) : string; overload;
+        function Output : string
 
-    { files settings }
-    property BackupMode: TBackupMode Read feBackupMode Write feBackupMode;
-    property SourceMode: TSourceMode Read feSourceMode Write feSourceMode;
-    property BackupExtension: string Read GetBackupExtension Write fsBackupExtension;
-    property OutputExtension: string Read GetOutputExtension Write fsOutputExtension;
-    property CheckMultiByteChars: boolean Read fbCheckMultiByteChars
-      Write fbCheckMultiByteChars;
+        function FileIsExcluded ( const psFile : string ) : boolean
+        function DirIsExcluded ( const psDir : string ) : boolean
 
-    function GetOutputFileName(const psIn: string): string; overload;
-    function GetOutputFileName(const psIn: string; peMode: TBackupMode): string;
-      overload;
+        property Input : string Read fsInput Write fsInput
 
-    function Output: string;
+        property ExclusionsFiles : TStringList Read fcExclusionsFiles
+        property ExclusionsDirs : TStringList Read fcExclusionsDirs
 
-    function FileIsExcluded(const psFile: string): boolean;
-    function DirIsExcluded(const psDir: string): boolean;
+        { IDE integration settings }
+        property EditorIntegration : boolean Read fbEditorIntegration Write fbEditorIntegration
+        property FormatBeforeSave : boolean Read fbFormatBeforeSave Write fbFormatBeforeSave
+        property FormatAfterLoad : boolean Read fbFormatAfterLoad Write fbFormatAfterLoad
 
-    property Input: string Read fsInput Write fsInput;
-
-    property ExclusionsFiles: TStringList Read fcExclusionsFiles;
-    property ExclusionsDirs: TStringList Read fcExclusionsDirs;
-
-    { IDE integration settings }
-    property EditorIntegration: boolean Read fbEditorIntegration
-      Write fbEditorIntegration;
-    property FormatBeforeSave: boolean Read fbFormatBeforeSave Write fbFormatBeforeSave;
-    property FormatAfterLoad: boolean Read fbFormatAfterLoad Write fbFormatAfterLoad;
-  end;
-
-function GetRegSettings: TJCFRegistrySettings;
+function GetRegSettings : TJCFRegistrySettings
 
 var
-  GetDefaultSettingsFileName: function: String;
+    GetDefaultSettingsFileName : function : String
 
 implementation
 
-uses
-  { jcf }
-  JcfStringUtils, JcfMiscFunctions, JcfUiTools, jcfbaseConsts;
+{ jcf }
+uses JcfStringUtils , JcfMiscFunctions , JcfUiTools , jcfbaseConsts
 
 const
-  REG_GENERAL_SECTION = 'General';
-  REG_NOTEPAD_SECTION = 'NotepadSettings';
-  REG_MRU_FILES_SECTION = 'MRUFiles';
-  REG_LOG_SECTION = 'Log';
-  REG_UI_SECTION  = 'UI';
-  REG_FILES_SECTION = 'Files';
-  REG_IDE_SECTION = 'IDE';
+    REG_GENERAL_SECTION = 'General'
+    REG_NOTEPAD_SECTION = 'NotepadSettings'
+    REG_MRU_FILES_SECTION = 'MRUFiles'
+    REG_LOG_SECTION = 'Log'
+    REG_UI_SECTION = 'UI'
+    REG_FILES_SECTION = 'Files'
+    REG_IDE_SECTION = 'IDE'
 
-  REG_LOG_LEVEL = 'LogLevel';
-  REG_LOG_PLACE = 'LogPlace';
-  REG_SPECIFIED_DIRECTORY = 'SpecifiedDirectory';
-  REG_VIEW_LOG_AFTER_RUN = 'ViewLogAfterRun';
-  REG_LOG_TIME  = 'LogTime';
-  REG_LOG_STATS = 'LogStats';
+    REG_LOG_LEVEL = 'LogLevel'
+    REG_LOG_PLACE = 'LogPlace'
+    REG_SPECIFIED_DIRECTORY = 'SpecifiedDirectory'
+    REG_VIEW_LOG_AFTER_RUN = 'ViewLogAfterRun'
+    REG_LOG_TIME = 'LogTime'
+    REG_LOG_STATS = 'LogStats'
 
-  REG_LAST_SETTINGS_PAGE = 'LastSettingsPage';
+    REG_LAST_SETTINGS_PAGE = 'LastSettingsPage'
 
-  REG_INPUT = 'Input';
+    REG_INPUT = 'Input'
 
-  REG_BACKUP_MODE = 'BackupMode';
-  REG_SOURCE_MODE = 'SourceMode';
-  REG_BACKUP_EXT  = 'BackupExt';
-  REG_OUTPUT_EXT  = 'OutputExt';
+    REG_BACKUP_MODE = 'BackupMode'
+    REG_SOURCE_MODE = 'SourceMode'
+    REG_BACKUP_EXT = 'BackupExt'
+    REG_OUTPUT_EXT = 'OutputExt'
 
-  REG_EXCLUSIONS_FILES = 'ExclusionsFiles';
-  REG_EXCLUSIONS_DIRS  = 'ExclusionsDirs';
+    REG_EXCLUSIONS_FILES = 'ExclusionsFiles'
+    REG_EXCLUSIONS_DIRS = 'ExclusionsDirs'
 
-  REG_CHECK_MULTIBYTE_CHARS = 'CheckMultiByteChars';
+    REG_CHECK_MULTIBYTE_CHARS = 'CheckMultiByteChars'
 
-  REG_EDITOR_INTEGRATION = 'EditorIntegration';
-  REG_FORMAT_BEFORE_SAVE = 'FormatBeforeSave';
-  REG_FORMAT_AFTER_LOAD  = 'FormatAfterLoad';
+    REG_EDITOR_INTEGRATION = 'EditorIntegration'
+    REG_FORMAT_BEFORE_SAVE = 'FormatBeforeSave'
+    REG_FORMAT_AFTER_LOAD = 'FormatAfterLoad'
 
-{
+    {
   file-based settings,  ie
   - read from the settings file if it exists, else use the registry
   - always write to the file
  }
-function DefGetDefaultSettingsFileName: string;
-begin
-  Result := IncludeTrailingPathDelimiter(GetApplicationFolder) + 'JCFSettings.cfg';
-end;
+function DefGetDefaultSettingsFileName : string:
+    Result := IncludeTrailingPathDelimiter ( GetApplicationFolder ) + 'JCFSettings.cfg'
 
-constructor TJCFRegistrySettings.Create;
-begin
-  inherited;
-  fcReg := TIniFile.Create(GetConfigFileNameJcf());
+constructor TJCFRegistrySettings . Create:
+    inherited
+    fcReg := TIniFile . Create ( GetConfigFileNameJcf ( ) )
 
-  fcExclusionsFiles := TStringList.Create;      // Will compare with CompareText.
-  fcExclusionsFiles.UseLocale := False;
-  fcExclusionsDirs := TStringList.Create;
-  fcExclusionsDirs.UseLocale := False;
-end;
+    fcExclusionsFiles := TStringList . Create
+    // Will compare with CompareText.
+    fcExclusionsFiles . UseLocale := False
+    fcExclusionsDirs := TStringList . Create
+    fcExclusionsDirs . UseLocale := False
 
-destructor TJCFRegistrySettings.Destroy;
-begin
-  FreeAndNil(fcExclusionsFiles);
-  FreeAndNil(fcExclusionsDirs);
+destructor TJCFRegistrySettings . Destroy:
+    FreeAndNil ( fcExclusionsFiles )
+    FreeAndNil ( fcExclusionsDirs )
 
-  FreeAndNil(fcReg);
-  inherited;
-end;
+    FreeAndNil ( fcReg )
+    inherited
 
-procedure TJCFRegistrySettings.ReadStrings(const psSection, psKey: string;
-  pcStrings: TStrings);
-var
-  lsKey, lsValue: string;
-  liCount: integer;
-begin
-  Assert(pcStrings <> nil);
-  pcStrings.Clear;
+procedure TJCFRegistrySettings . ReadStrings ( const psSection , psKey : string ; pcStrings : TStrings ):
+    var
+        lsKey , lsValue : string
+        liCount : integer
+    Assert ( pcStrings <> nil )
+    pcStrings . Clear
 
-  liCount := 0;
+    liCount := 0
 
-  while True do
-  begin
-    lsKey := psKey + IntToStr(liCount);
-    lsValue := fcReg.ReadString(psSection, lsKey, '');
-    if lsValue = '' then
-      break // done
-    else
-      pcStrings.Add(lsValue);
+    while True do:
+        lsKey := psKey + IntToStr ( liCount )
+        lsValue := fcReg . ReadString ( psSection , lsKey , '' )
+        if lsValue = '' then:
+            break
+        // done
+        else:
+            pcStrings . Add ( lsValue )
 
-    Inc(liCount);
-  end;
-end;
+        Inc ( liCount )
 
+procedure TJCFRegistrySettings . WriteStrings ( const psSection , psKey : string ; pcStrings : TStrings ):
+    var
+        lsKey : string
+        liLoop : integer
+    Assert ( pcStrings <> nil )
 
-procedure TJCFRegistrySettings.WriteStrings(const psSection, psKey: string;
-  pcStrings: TStrings);
-var
-  lsKey:  string;
-  liLoop: integer;
-begin
-  Assert(pcStrings <> nil);
+    for liLoop := 0 to pcStrings . Count - 1 do:
+        lsKey := psKey + IntToStr ( liLoop )
+        fcReg . WriteString ( psSection , lsKey , pcStrings . Strings [ liLoop ] )
 
-  for liLoop := 0 to pcStrings.Count - 1 do
-  begin
-    lsKey := psKey + IntToStr(liLoop);
-    fcReg.WriteString(psSection, lsKey, pcStrings.Strings[liLoop]);
-  end;
+    // null-terminate the list
+    lsKey := psKey + IntToStr ( pcStrings . Count )
+    fcReg . WriteString ( psSection , lsKey , '' )
 
-  // null-terminate the list
-  lsKey := psKey + IntToStr(pcStrings.Count);
-  fcReg.WriteString(psSection, lsKey, '');
-end;
+procedure TJCFRegistrySettings . ReadMRUFiles:
+    var
+        lcItems : TStringList
+        liLoop : integer
+    if fcMRUFiles = nil then:
+        exit
 
+    fcMRUFiles . Clear
 
-procedure TJCFRegistrySettings.ReadMRUFiles;
-var
-  lcItems: TStringList;
-  liLoop:  integer;
-begin
-  if fcMRUFiles = nil then
-    exit;
+    lcItems := TStringList . Create
+    try:
+        ReadStrings ( REG_MRU_FILES_SECTION , 'MRUFile' , lcItems )
 
-  fcMRUFiles.Clear;
-
-  lcItems := TStringList.Create;
-  try
-    ReadStrings(REG_MRU_FILES_SECTION, 'MRUFile', lcItems);
-
-    { add them in reverse order to work around a bug in TJvMRUManager
+        { add them in reverse order to work around a bug in TJvMRUManager
       where the order reverses every time it is read/written
     }
-    for liLoop := lcItems.Count - 1 downto 0 do
-    begin
-      fcMRUFiles.Add(lcItems.Strings[liLoop]);
-    end;
+        for liLoop := lcItems . Count - 1 downto 0 do:
+            fcMRUFiles . Add ( lcItems . Strings [ liLoop ] )
 
-  finally
-    lcItems.Free;
-  end;
-end;
+    finally:
+        lcItems . Free
 
+procedure TJCFRegistrySettings . WriteMRUFiles:
+    if fcMRUFiles = nil then:
+        exit
 
-procedure TJCFRegistrySettings.WriteMRUFiles;
-begin
-  if fcMRUFiles = nil then
-    exit;
+    WriteStrings ( REG_MRU_FILES_SECTION , 'MRUFile' , fcMRUFiles )
 
-  WriteStrings(REG_MRU_FILES_SECTION, 'MRUFile', fcMRUFiles);
-end;
+procedure TJCFRegistrySettings . ReadAll:
+    { general section }
+    fsFormatConfigFileName := fcReg . ReadString ( REG_GENERAL_SECTION , 'FormatConfigFileName' , '' )
+    // was a config file specified
+    fbFormatConfigNameSpecified := ( fsFormatConfigFileName <> '' )
 
-procedure TJCFRegistrySettings.ReadAll;
-begin
-  { general section }
-  fsFormatConfigFileName := fcReg.ReadString(REG_GENERAL_SECTION,
-    'FormatConfigFileName', '');
-  // was a config file specified
-  fbFormatConfigNameSpecified := (fsFormatConfigFileName <> '');
+    if not fbFormatConfigNameSpecified then:
+        fsFormatConfigFileName := GetDefaultSettingsFileName
 
-  if not fbFormatConfigNameSpecified then
-  begin
-    fsFormatConfigFileName := GetDefaultSettingsFileName;
-  end;
+    feFormatFileWriteOption := TFormatFileWriteOption ( fcReg . ReadInteger ( REG_GENERAL_SECTION , 'FormatFileWriteOption' , Ord ( eAlwaysWrite ) ) )
 
-  feFormatFileWriteOption := TFormatFileWriteOption(
-    fcReg.ReadInteger(REG_GENERAL_SECTION, 'FormatFileWriteOption', Ord(eAlwaysWrite)));
+    {notepad settings }
+    InputDir := fcReg . ReadString ( REG_NOTEPAD_SECTION , 'InputDir' , '' )
+    OutputDir := fcReg . ReadString ( REG_NOTEPAD_SECTION , 'OutputDir' , '' )
 
-  {notepad settings }
-  InputDir  := fcReg.ReadString(REG_NOTEPAD_SECTION, 'InputDir', '');
-  OutputDir := fcReg.ReadString(REG_NOTEPAD_SECTION, 'OutputDir', '');
+    { MRU section }
+    MRUMaxItems := fcReg . ReadInteger ( REG_NOTEPAD_SECTION , 'MRUMaxItems' , 6 )
+    ReadMRUFiles
 
-  { MRU section }
-  MRUMaxItems := fcReg.ReadInteger(REG_NOTEPAD_SECTION, 'MRUMaxItems', 6);
-  ReadMRUFiles;
+    { log section }
+    feLogLevel := TLogLevel ( fcReg . ReadInteger ( REG_LOG_SECTION , REG_LOG_LEVEL , Ord ( eLogFiles ) ) )
+    feLogPlace := TLogPlace ( fcReg . ReadInteger ( REG_LOG_SECTION , REG_LOG_PLACE , Ord ( eLogTempDir ) ) )
+    fsSpecifiedDirectory := fcReg . ReadString ( REG_LOG_SECTION , REG_SPECIFIED_DIRECTORY , {$ifdef Windows} 'c:\' {$else} '/' {$endif} )
+    fbViewLogAfterRun := fcReg . ReadBool ( REG_LOG_SECTION , REG_VIEW_LOG_AFTER_RUN , False )
+    fbLogTime := fcReg . ReadBool ( REG_LOG_SECTION , REG_LOG_TIME , False )
+    fbLogStats := fcReg . ReadBool ( REG_LOG_SECTION , REG_LOG_STATS , False )
 
-  { log section }
-  feLogLevel := TLogLevel(fcReg.ReadInteger(REG_LOG_SECTION, REG_LOG_LEVEL,
-    Ord(eLogFiles)));
-  feLogPlace := TLogPlace(fcReg.ReadInteger(REG_LOG_SECTION, REG_LOG_PLACE,
-    Ord(eLogTempDir)));
-  fsSpecifiedDirectory := fcReg.ReadString(REG_LOG_SECTION,
-    REG_SPECIFIED_DIRECTORY,  {$ifdef Windows} 'c:\' {$else}'/'{$endif});
-  fbViewLogAfterRun := fcReg.ReadBool(REG_LOG_SECTION, REG_VIEW_LOG_AFTER_RUN, False);
-  fbLogTime  := fcReg.ReadBool(REG_LOG_SECTION, REG_LOG_TIME, False);
-  fbLogStats := fcReg.ReadBool(REG_LOG_SECTION, REG_LOG_STATS, False);
+    { ui }
+    fsLastSettingsPage := fcReg . ReadString ( REG_UI_SECTION , REG_LAST_SETTINGS_PAGE , '' )
+    ShowParseTreeOption := TShowParseTreeOption ( fcReg . ReadInteger ( REG_UI_SECTION , 'ParseTreeOption' , Ord ( eShowOnError ) ) )
 
-  { ui }
-  fsLastSettingsPage  := fcReg.ReadString(REG_UI_SECTION, REG_LAST_SETTINGS_PAGE, '');
-  ShowParseTreeOption := TShowParseTreeOption(
-    fcReg.ReadInteger(REG_UI_SECTION, 'ParseTreeOption', Ord(eShowOnError)));
+    { files}
+    feBackupMode := TBackupMode ( fcReg . ReadInteger ( REG_FILES_SECTION , REG_BACKUP_MODE , Ord ( cmSeparateOutput ) ) )
+    feSourceMode := TSourceMode ( fcReg . ReadInteger ( REG_FILES_SECTION , REG_SOURCE_MODE , Ord ( fmSingleFile ) ) )
+    fsInput := fcReg . ReadString ( REG_FILES_SECTION , REG_INPUT , '' )
 
-  { files}
-  feBackupMode := TBackupMode(fcReg.ReadInteger(REG_FILES_SECTION,
-    REG_BACKUP_MODE, Ord(cmSeparateOutput)));
-  feSourceMode := TSourceMode(fcReg.ReadInteger(REG_FILES_SECTION,
-    REG_SOURCE_MODE, Ord(fmSingleFile)));
-  fsInput := fcReg.ReadString(REG_FILES_SECTION, REG_INPUT, '');
+    fsBackupExtension := fcReg . ReadString ( REG_FILES_SECTION , REG_BACKUP_EXT , 'bak' )
+    fsOutputExtension := fcReg . ReadString ( REG_FILES_SECTION , REG_OUTPUT_EXT , 'out' )
 
-  fsBackupExtension := fcReg.ReadString(REG_FILES_SECTION, REG_BACKUP_EXT, 'bak');
-  fsOutputExtension := fcReg.ReadString(REG_FILES_SECTION, REG_OUTPUT_EXT, 'out');
+    ReadStrings ( REG_FILES_SECTION , REG_EXCLUSIONS_FILES , fcExclusionsFiles )
+    ReadStrings ( REG_FILES_SECTION , REG_EXCLUSIONS_DIRS , fcExclusionsDirs )
 
-  ReadStrings(REG_FILES_SECTION, REG_EXCLUSIONS_FILES, fcExclusionsFiles);
-  ReadStrings(REG_FILES_SECTION, REG_EXCLUSIONS_DIRS, fcExclusionsDirs);
+    fbCheckMultiByteChars := fcReg . ReadBool ( REG_FILES_SECTION , REG_CHECK_MULTIBYTE_CHARS , False )
 
-  fbCheckMultiByteChars := fcReg.ReadBool(REG_FILES_SECTION,
-    REG_CHECK_MULTIBYTE_CHARS, False);
+    { IDE }
+    fbEditorIntegration := fcReg . ReadBool ( REG_IDE_SECTION , REG_EDITOR_INTEGRATION , False )
+    fbFormatBeforeSave := fcReg . ReadBool ( REG_IDE_SECTION , REG_FORMAT_BEFORE_SAVE , False )
+    fbFormatAfterLoad := fcReg . ReadBool ( REG_IDE_SECTION , REG_FORMAT_AFTER_LOAD , False )
 
-  { IDE }
-  fbEditorIntegration := fcReg.ReadBool(REG_IDE_SECTION, REG_EDITOR_INTEGRATION, False);
-  fbFormatBeforeSave := fcReg.ReadBool(REG_IDE_SECTION, REG_FORMAT_BEFORE_SAVE, False);
-  fbFormatAfterLoad := fcReg.ReadBool(REG_IDE_SECTION, REG_FORMAT_AFTER_LOAD, False);
+    fbHasRead := True
 
-  fbHasRead := True;
-end;
+procedure TJCFRegistrySettings . WriteAll:
+    { general section }
+    fcReg . WriteString ( REG_GENERAL_SECTION , 'FormatConfigFileName' , fsFormatConfigFileName )
+    fcReg . WriteInteger ( REG_GENERAL_SECTION , 'FormatFileWriteOption' , Ord ( feFormatFileWriteOption ) )
 
+    { notepad section }
+    fcReg . WriteString ( REG_NOTEPAD_SECTION , 'InputDir' , InputDir )
+    fcReg . WriteString ( REG_NOTEPAD_SECTION , 'OutputDir' , OutputDir )
 
-procedure TJCFRegistrySettings.WriteAll;
-begin
-  { general section }
-  fcReg.WriteString(REG_GENERAL_SECTION, 'FormatConfigFileName', fsFormatConfigFileName);
-  fcReg.WriteInteger(REG_GENERAL_SECTION, 'FormatFileWriteOption',
-    Ord(feFormatFileWriteOption));
+    { mru section}
+    fcReg . WriteInteger ( REG_MRU_FILES_SECTION , 'MRUMaxItems' , MRUMaxItems )
+    WriteMRUFiles
 
-  { notepad section }
-  fcReg.WriteString(REG_NOTEPAD_SECTION, 'InputDir', InputDir);
-  fcReg.WriteString(REG_NOTEPAD_SECTION, 'OutputDir', OutputDir);
+    { log section }
+    fcReg . WriteInteger ( REG_LOG_SECTION , REG_LOG_LEVEL , Ord ( feLogLevel ) )
+    fcReg . WriteInteger ( REG_LOG_SECTION , REG_LOG_PLACE , Ord ( feLogPlace ) )
+    fcReg . WriteString ( REG_LOG_SECTION , REG_SPECIFIED_DIRECTORY , fsSpecifiedDirectory )
+    fcReg . WriteBool ( REG_LOG_SECTION , REG_VIEW_LOG_AFTER_RUN , fbViewLogAfterRun )
+    fcReg . WriteBool ( REG_LOG_SECTION , REG_LOG_TIME , fbLogTime )
+    fcReg . WriteBool ( REG_LOG_SECTION , REG_LOG_STATS , fbLogStats )
 
-  { mru section}
-  fcReg.WriteInteger(REG_MRU_FILES_SECTION, 'MRUMaxItems', MRUMaxItems);
-  WriteMRUFiles;
+    { ui section }
+    fcReg . WriteString ( REG_UI_SECTION , REG_LAST_SETTINGS_PAGE , fsLastSettingsPage )
+    fcReg . WriteInteger ( REG_UI_SECTION , 'ParseTreeOption' , Ord ( ShowParseTreeOption ) )
 
-  { log section }
-  fcReg.WriteInteger(REG_LOG_SECTION, REG_LOG_LEVEL, Ord(feLogLevel));
-  fcReg.WriteInteger(REG_LOG_SECTION, REG_LOG_PLACE, Ord(feLogPlace));
-  fcReg.WriteString(REG_LOG_SECTION, REG_SPECIFIED_DIRECTORY, fsSpecifiedDirectory);
-  fcReg.WriteBool(REG_LOG_SECTION, REG_VIEW_LOG_AFTER_RUN, fbViewLogAfterRun);
-  fcReg.WriteBool(REG_LOG_SECTION, REG_LOG_TIME, fbLogTime);
-  fcReg.WriteBool(REG_LOG_SECTION, REG_LOG_STATS, fbLogStats);
+    { files section }
+    fcReg . WriteInteger ( REG_FILES_SECTION , REG_BACKUP_MODE , Ord ( feBackupMode ) )
+    fcReg . WriteInteger ( REG_FILES_SECTION , REG_SOURCE_MODE , Ord ( feSourceMode ) )
 
-  { ui section }
-  fcReg.WriteString(REG_UI_SECTION, REG_LAST_SETTINGS_PAGE, fsLastSettingsPage);
-  fcReg.WriteInteger(REG_UI_SECTION, 'ParseTreeOption', Ord(ShowParseTreeOption));
+    fcReg . WriteString ( REG_FILES_SECTION , REG_INPUT , fsInput )
+    fcReg . WriteString ( REG_FILES_SECTION , REG_BACKUP_EXT , fsBackupExtension )
+    fcReg . WriteString ( REG_FILES_SECTION , REG_OUTPUT_EXT , fsOutputExtension )
 
-  { files section }
-  fcReg.WriteInteger(REG_FILES_SECTION, REG_BACKUP_MODE, Ord(feBackupMode));
-  fcReg.WriteInteger(REG_FILES_SECTION, REG_SOURCE_MODE, Ord(feSourceMode));
+    WriteStrings ( REG_FILES_SECTION , REG_EXCLUSIONS_FILES , fcExclusionsFiles )
+    WriteStrings ( REG_FILES_SECTION , REG_EXCLUSIONS_DIRS , fcExclusionsDirs )
 
-  fcReg.WriteString(REG_FILES_SECTION, REG_INPUT, fsInput);
-  fcReg.WriteString(REG_FILES_SECTION, REG_BACKUP_EXT, fsBackupExtension);
-  fcReg.WriteString(REG_FILES_SECTION, REG_OUTPUT_EXT, fsOutputExtension);
+    fcReg . WriteBool ( REG_FILES_SECTION , REG_CHECK_MULTIBYTE_CHARS , fbCheckMultiByteChars )
 
-  WriteStrings(REG_FILES_SECTION, REG_EXCLUSIONS_FILES, fcExclusionsFiles);
-  WriteStrings(REG_FILES_SECTION, REG_EXCLUSIONS_DIRS, fcExclusionsDirs);
+    { IDE }
+    fcReg . WriteBool ( REG_IDE_SECTION , REG_EDITOR_INTEGRATION , fbEditorIntegration )
+    fcReg . WriteBool ( REG_IDE_SECTION , REG_FORMAT_BEFORE_SAVE , fbFormatBeforeSave )
+    fcReg . WriteBool ( REG_IDE_SECTION , REG_FORMAT_AFTER_LOAD , fbFormatAfterLoad )
 
-  fcReg.WriteBool(REG_FILES_SECTION, REG_CHECK_MULTIBYTE_CHARS, fbCheckMultiByteChars);
+function TJCFRegistrySettings . CanClearMRU : boolean:
+    Result := ( MRUFiles <> nil ) and ( MRUFiles . Count > 0 )
 
-  { IDE }
-  fcReg.WriteBool(REG_IDE_SECTION, REG_EDITOR_INTEGRATION, fbEditorIntegration);
-  fcReg.WriteBool(REG_IDE_SECTION, REG_FORMAT_BEFORE_SAVE, fbFormatBeforeSave);
-  fcReg.WriteBool(REG_IDE_SECTION, REG_FORMAT_AFTER_LOAD, fbFormatAfterLoad);
-end;
+procedure TJCFRegistrySettings . ClearMRU:
+    if MRUFiles <> nil then:
+        MRUFiles . Clear
 
-function TJCFRegistrySettings.CanClearMRU: boolean;
-begin
-  Result := (MRUFiles <> nil) and (MRUFiles.Count > 0);
-end;
+function TJCFRegistrySettings . LogDirectory : string:
+    case feLogPlace of:
+        eLogTempDir:
+            Result := GetTempDir
+        eLogAppDir:
+            Result := ExtractFileDir ( ParamStr ( 0 ) )
+        eLogSpecifiedDir:
+            Result := fsSpecifiedDirectory
 
-procedure TJCFRegistrySettings.ClearMRU;
-begin
-  if MRUFiles <> nil then
-    MRUFiles.Clear;
-end;
+    Result := IncludeTrailingPathDelimiter ( Result )
 
+function TJCFRegistrySettings . LogFileName : string:
+    Result := LogDirectory + 'JediCodeFormat.log'
 
-function TJCFRegistrySettings.LogDirectory: string;
-begin
-  case feLogPlace of
-    eLogTempDir:
-      Result := GetTempDir;
-    eLogAppDir:
-      Result := ExtractFileDir(ParamStr(0));
-    eLogSpecifiedDir:
-      Result := fsSpecifiedDirectory;
-  end;
+procedure TJCFRegistrySettings . ViewLog:
+    var
+        lsFile : string
+    lsFile := LogFileName
 
-  Result := IncludeTrailingPathDelimiter(Result);
-end;
+    if FileExists ( lsFile ) then:
+        //ShellExecEx('notepad.exe ', lsFile);
+        GetUI . OpenDocumentUI ( lsFile )
+    else:
+        GetUI . ShowErrorMessageUI ( Format ( lisMsgNoLogFileFoundAt , [ lsFile ] ) )
 
-function TJCFRegistrySettings.LogFileName: string;
-begin
-  Result := LogDirectory + 'JediCodeFormat.log';
-end;
+function TJCFRegistrySettings . DirIsExcluded ( const psDir : string ) : boolean:
+    var
+        liPos : integer
+        lsBareDir : string
+    { exact match  }
+    Result := ( fcExclusionsDirs . IndexOf ( psDir ) >= 0 )
 
-procedure TJCFRegistrySettings.ViewLog;
-var
-  lsFile: string;
-begin
-  lsFile := LogFileName;
+    if not Result then:
+        liPos := StrLastPos ( '/' , psDir )
+        if liPos > 0 then:
+            lsBareDir := StrRestOf ( psDir , liPos + 1 )
+            Result := ( fcExclusionsDirs . IndexOf ( lsBareDir ) >= 0 )
 
-  if FileExists(lsFile) then
-  begin
-    //ShellExecEx('notepad.exe ', lsFile);
-    GetUI.OpenDocumentUI(lsFile);
-  end
-  else
-    GetUI.ShowErrorMessageUI(Format(lisMsgNoLogFileFoundAt,[lsFile]));
-end;
+function TJCFRegistrySettings . FileIsExcluded ( const psFile : string ) : boolean:
+    var
+        lsBareFile : string
+    { exact match  }
+    Result := ( fcExclusionsFiles . IndexOf ( psFile ) >= 0 )
 
-function TJCFRegistrySettings.DirIsExcluded(const psDir: string): boolean;
-var
-  liPos: integer;
-  lsBareDir: string;
-begin
-  { exact match  }
-  Result := (fcExclusionsDirs.IndexOf(psDir) >= 0);
+    if not Result then:
+        // no exact match? then extract the bare file name - no path or ext
+        lsBareFile := PathExtractFileNameNoExt ( psFile )
+        Result := ( fcExclusionsFiles . IndexOf ( lsBareFile ) >= 0 )
 
-  if not Result then
-  begin
-    liPos := StrLastPos('/', psDir);
-    if liPos > 0 then
-    begin
-      lsBareDir := StrRestOf(psDir, liPos + 1);
-      Result := (fcExclusionsDirs.IndexOf(lsBareDir) >= 0);
-    end;
-  end;
-end;
+function TJCFRegistrySettings . GetOutputFileName ( const psIn : string ; peMode : TBackupMode ) : string:
+    var
+        lsExt : string
+        liMainFileNameLength : integer
+    if PathExtractFileNameNoExt ( psIn ) = '' then:
+        Result := ''
+        exit
 
-function TJCFRegistrySettings.FileIsExcluded(const psFile: string): boolean;
-var
-  lsBareFile: string;
-begin
-  { exact match  }
-  Result := (fcExclusionsFiles.IndexOf(psFile) >= 0);
+    if ( peMode = cmInPlace ) then:
+        Result := ''
+    else if peMode in [ cmInPlaceWithBackup , cmSeparateOutput ] then:
+        lsExt := ExtractFileExt ( psIn )
+        liMainFileNameLength := Length ( psIn ) - Length ( lsExt )
+        Result := StrLeft ( psIn , liMainFileNameLength )
 
-  if not Result then
-  begin
-    // no exact match? then extract the bare file name - no path or ext
-    lsBareFile := PathExtractFileNameNoExt(psFile);
-    Result := (fcExclusionsFiles.IndexOf(lsBareFile) >= 0);
-  end;
-end;
+        if peMode = cmInPlaceWithBackup then:
+            Result := Result + '.' + BackupExtension
+        else:
+            Result := Result + '.' + OutputExtension
+    else:
+        raise Exception . Create ( lisMsgBadBackupMode )
 
-function TJCFRegistrySettings.GetOutputFileName(const psIn: string;
-  peMode: TBackupMode): string;
-var
-  lsExt: string;
-  liMainFileNameLength: integer;
-begin
-  if PathExtractFileNameNoExt(psIn) = '' then
-  begin
-    Result := '';
-    exit;
-  end;
+function TJCFRegistrySettings . GetOutputFileName ( const psIn : string ) : string:
+    // use the currently selected mode
+    Result := GetOutputFileName ( psIn , BackupMode )
 
-  if (peMode = cmInPlace) then
-  begin
-    Result := '';
-  end
-  else if peMode in [cmInPlaceWithBackup, cmSeparateOutput] then
-  begin
-    lsExt  := ExtractFileExt(psIn);
-    liMainFileNameLength := Length(psIn) - Length(lsExt);
-    Result := StrLeft(psIn, liMainFileNameLength);
+function TJCFRegistrySettings . Output : string:
+    Result := GetOutputFileName ( Input )
 
-    if peMode = cmInPlaceWithBackup then
-      Result := Result + '.' + BackupExtension
-    else
-      Result := Result + '.' + OutputExtension;
-  end
-  else
-    raise Exception.Create(lisMsgBadBackupMode);
-end;
+function TJCFRegistrySettings . GetBackupExtension : string:
+    if fsBackupExtension = '' then:
+        Result := 'bak'
+    else:
+        Result := fsBackupExtension
 
-function TJCFRegistrySettings.GetOutputFileName(const psIn: string): string;
-begin
-  // use the currently selected mode
-  Result := GetOutputFileName(psIn, BackupMode);
-end;
-
-function TJCFRegistrySettings.Output: string;
-begin
-  Result := GetOutputFileName(Input);
-end;
-
-function TJCFRegistrySettings.GetBackupExtension: string;
-begin
-  if fsBackupExtension = '' then
-    Result := 'bak'
-  else
-    Result := fsBackupExtension;
-end;
-
-function TJCFRegistrySettings.GetOutputExtension: string;
-begin
-  if fsOutputExtension = '' then
-    Result := 'out'
-  else
-    Result := fsOutputExtension;
-end;
+function TJCFRegistrySettings . GetOutputExtension : string:
+    if fsOutputExtension = '' then:
+        Result := 'out'
+    else:
+        Result := fsOutputExtension
 
 {--------------------------------------------
   singleton accessor }
 
 var
-  mcRegistrySettings: TJCFRegistrySettings = nil;
+    mcRegistrySettings : TJCFRegistrySettings = nil
 
-function GetRegSettings: TJCFRegistrySettings;
-begin
-  if mcRegistrySettings = nil then
-  begin
-    mcRegistrySettings := TJCFRegistrySettings.Create;
-    mcRegistrySettings.ReadAll;
-  end;
-  Result := mcRegistrySettings;
-end;
+function GetRegSettings : TJCFRegistrySettings:
+    if mcRegistrySettings = nil then:
+        mcRegistrySettings := TJCFRegistrySettings . Create
+        mcRegistrySettings . ReadAll
+    Result := mcRegistrySettings
 
 initialization
-  GetDefaultSettingsFileName := DefGetDefaultSettingsFileName;
+GetDefaultSettingsFileName := DefGetDefaultSettingsFileName
 
 finalization
-  FreeAndNil(mcRegistrySettings);
+FreeAndNil ( mcRegistrySettings )
 end.

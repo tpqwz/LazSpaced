@@ -1,4 +1,4 @@
-unit FormatFlags;
+unit FormatFlags
 
 { AFS 20 July 2001
 
@@ -34,25 +34,15 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils;
+uses SysUtils
 
 type
 
-  TFormatFlag = (
-    eParse,      //must be the first item.
-    eAllFormat,  //must be the second item.
-    eObfuscate,
-    eAddSpace, eRemoveSpace,
-    eAddReturn, eRemoveReturn,
-    eAlignVars, eAlignConst, eAlignTypeDef, eAlignAssign, eAlignComment, eAlignField,
-    eCapsReservedWord, eCapsSpecificWord,
-    eIndent, eLineBreaking, eBlockStyle,
-    eWarning, eWarnAssignToFunctionName, eWarnCaseNoElse, eWarnEmptyBlock, eWarnUnusedParam,
-    eFindReplace, eFindReplaceUses, eRemoveComments);
+    //must be the first item.
+    //must be the second item.
+    TFormatFlag = ( eParse , eAllFormat , eObfuscate , eAddSpace , eRemoveSpace , eAddReturn , eRemoveReturn , eAlignVars , eAlignConst , eAlignTypeDef , eAlignAssign , eAlignComment , eAlignField , eCapsReservedWord , eCapsSpecificWord , eIndent , eLineBreaking , eBlockStyle , eWarning , eWarnAssignToFunctionName , eWarnCaseNoElse , eWarnEmptyBlock , eWarnUnusedParam , eFindReplace , eFindReplaceUses , eRemoveComments )
 
-
-  { these flags control:
+    { these flags control:
 
     parse: stop parsing tokens - to turn it on again need jcf:parse=on
     AllFormat: all clarify processes - turn the formatter as a whole on or off (except parse)
@@ -65,106 +55,47 @@ type
     eWarning: supress warnings
   }
 
-  TFormatFlags = set of TFormatFlag;
+    TFormatFlags = set of TFormatFlag
 
-{ read a comment for comment enabled flag data }
-function ReadCommentJcfFlags(psComment: string; out psError: string;
-  out peFlags: TFormatFlags; out pbOn: boolean): boolean;
+    { read a comment for comment enabled flag data }
+function ReadCommentJcfFlags ( psComment : string ; out psError : string ; out peFlags : TFormatFlags ; out pbOn : boolean ) : boolean
 
 const
-  FORMAT_COMMENT_PREFIX     = '//jcf:';
-  FORMAT_COMMENT_PREFIX_LEN = 6;
+    FORMAT_COMMENT_PREFIX = '//jcf:'
+    FORMAT_COMMENT_PREFIX_LEN = 6
 
-  ALL_FLAGS: TFormatFlags = [eAllFormat..High(TFormatFlag)];
+    ALL_FLAGS : TFormatFlags = [ eAllFormat .. High ( TFormatFlag ) ]
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils, jcfbaseConsts;
+{ local }
+uses JcfStringUtils , jcfbaseConsts
 
 type
-  TRFlagNameData = record
-    sName: string;
-    eFlags: TFormatFlags;
-  end;
+    TRFlagNameData = record:
+        sName : string
+        eFlags : TFormatFlags
 
 const
-  FORMAT_FLAG_NAMES: array[1..34] of TRFlagNameData =
-    (
-    (sName: 'parse'; eFlags: [eParse]),
-    (sName: 'format'; eFlags: [eAllFormat]),
-    (sName: 'obfuscate'; eFlags: [eObfuscate]),
+    FORMAT_FLAG_NAMES : array [ 1 .. 34 ] of TRFlagNameData = ( ( sName : 'parse' ; eFlags : [ eParse ] ) , ( sName : 'format' ; eFlags : [ eAllFormat ] ) , ( sName : 'obfuscate' ; eFlags : [ eObfuscate ] ) , ( sName : 'space' ; eFlags : [ eAddSpace , eRemoveSpace ] ) , ( sName : 'addspace' ; eFlags : [ eAddSpace ] ) , ( sName : 'removespace' ; eFlags : [ eRemoveSpace ] ) , ( sName : 'return' ; eFlags : [ eAddReturn , eRemoveReturn ] ) , ( sName : 'addreturn' ; eFlags : [ eAddReturn ] ) , ( sName : 'removereturn' ; eFlags : [ eRemoveReturn ] ) , ( sName : 'add' ; eFlags : [ eAddReturn , eAddSpace ] ) , ( sName : 'remove' ; eFlags : [ eRemoveReturn , eRemoveSpace ] ) , ( sName : 'align' ; eFlags : [ eAlignVars , eAlignConst , eAlignTypeDef , eAlignAssign , eAlignComment ] ) , ( sName : 'aligndef' ; eFlags : [ eAlignVars , eAlignConst , eAlignTypeDef ] ) , ( sName : 'alignfn' ; eFlags : [ eAlignVars , eAlignAssign ] ) , ( sName : 'alignvars' ; eFlags : [ eAlignVars ] ) , ( sName : 'alignconst' ; eFlags : [ eAlignConst ] ) , ( sName : 'aligntypedef' ; eFlags : [ eAlignTypeDef ] ) , ( sName : 'alignassign' ; eFlags : [ eAlignAssign ] ) , ( sName : 'aligncomment' ; eFlags : [ eAlignComment ] ) , ( sName : 'alignfield' ; eFlags : [ eAlignField ] ) , ( sName : 'indent' ; eFlags : [ eIndent ] ) , ( sName : 'caps' ; eFlags : [ eCapsReservedWord , eCapsSpecificWord ] ) , ( sName : 'capsreservedwords' ; eFlags : [ eCapsReservedWord ] ) , ( sName : 'capsspecificword' ; eFlags : [ eCapsSpecificWord ] ) , ( sName : 'linebreaking' ; eFlags : [ eLineBreaking ] ) , ( sName : 'blockstyle' ; eFlags : [ eBlockStyle ] ) , ( sName : 'warnings' ; eFlags : [ eWarning ] ) , ( sName : 'warnassigntofunctionname' ; eFlags : [ eWarnAssignToFunctionName ] ) , ( sName : 'warncasenoelse' ; eFlags : [ eWarnCaseNoElse ] ) , ( sName : 'warnemptyblock' ; eFlags : [ eWarnEmptyBlock ] ) , ( sName : 'warnunusedparam' ; eFlags : [ eWarnUnusedParam ] ) , ( sName : 'findreplace' ; eFlags : [ eFindReplace ] ) , ( sName : 'findreplaceuses' ; eFlags : [ eFindReplaceUses ] ) , ( sName : 'removecomments' ; eFlags : [ eRemoveComments ] ) )
 
-
-    (sName: 'space'; eFlags: [eAddSpace, eRemoveSpace]),
-    (sName: 'addspace'; eFlags: [eAddSpace]),
-    (sName: 'removespace'; eFlags: [eRemoveSpace]),
-
-
-    (sName: 'return'; eFlags: [eAddReturn, eRemoveReturn]),
-    (sName: 'addreturn'; eFlags: [eAddReturn]),
-    (sName: 'removereturn'; eFlags: [eRemoveReturn]),
-
-    (sName: 'add'; eFlags: [eAddReturn, eAddSpace]),
-    (sName: 'remove'; eFlags: [eRemoveReturn, eRemoveSpace]),
-
-
-    (sName: 'align'; eFlags: [eAlignVars, eAlignConst, eAlignTypeDef,
-    eAlignAssign, eAlignComment]),
-    (sName: 'aligndef'; eFlags: [eAlignVars, eAlignConst, eAlignTypeDef]),
-    (sName: 'alignfn'; eFlags: [eAlignVars, eAlignAssign]),
-
-    (sName: 'alignvars'; eFlags: [eAlignVars]),
-    (sName: 'alignconst'; eFlags: [eAlignConst]),
-    (sName: 'aligntypedef'; eFlags: [eAlignTypeDef]),
-    (sName: 'alignassign'; eFlags: [eAlignAssign]),
-    (sName: 'aligncomment'; eFlags: [eAlignComment]),
-    (sName: 'alignfield'; eFlags: [eAlignField]),
-
-
-    (sName: 'indent'; eFlags: [eIndent]),
-
-    (sName: 'caps'; eFlags: [eCapsReservedWord, eCapsSpecificWord]),
-    (sName: 'capsreservedwords'; eFlags: [eCapsReservedWord]),
-    (sName: 'capsspecificword'; eFlags: [eCapsSpecificWord]),
-
-
-    (sName: 'linebreaking'; eFlags: [eLineBreaking]),
-    (sName: 'blockstyle'; eFlags: [eBlockStyle]),
-
-    (sName: 'warnings'; eFlags: [eWarning]),
-    (sName: 'warnassigntofunctionname'; eFlags: [eWarnAssignToFunctionName]),
-    (sName: 'warncasenoelse'; eFlags: [eWarnCaseNoElse]),
-    (sName: 'warnemptyblock'; eFlags: [eWarnEmptyBlock]),
-    (sName: 'warnunusedparam'; eFlags: [eWarnUnusedParam]),
-    (sName: 'findreplace'; eFlags: [eFindReplace]),
-    (sName: 'findreplaceuses'; eFlags: [eFindReplaceUses]),
-
-    (sName: 'removecomments'; eFlags: [eRemoveComments])
-
-    );
-
-
-{ can stop and restart formating using these comments
+    { can stop and restart formating using these comments
  from DelForExp - Egbbert Van Nes's program }
 const
-  OLD_NOFORMAT_ON  = '{(*}';
-  OLD_NOFORMAT_OFF = '{*)}';
+    OLD_NOFORMAT_ON = '{(*}'
+    OLD_NOFORMAT_OFF = '{*)}'
 
-  NOFORMAT_ON  = FORMAT_COMMENT_PREFIX + 'format=off';
-  NOFORMAT_OFF = FORMAT_COMMENT_PREFIX + 'format=on';
+    NOFORMAT_ON = FORMAT_COMMENT_PREFIX + 'format=off'
+    NOFORMAT_OFF = FORMAT_COMMENT_PREFIX + 'format=on'
 
-{ like StrToBoolean, but recognises 'on' and 'off' too }
-function LStrToBoolean(const ps: string): boolean;
-begin
-  if ps = 'on' then
-    Result := True
-  else if ps = 'off' then
-    Result := False
-  else
-    Result := StrToBoolean(ps);
-end;
+    { like StrToBoolean, but recognises 'on' and 'off' too }
+function LStrToBoolean ( const ps : string ) : boolean:
+    if ps = 'on' then:
+        Result := True
+    else if ps = 'off' then:
+        Result := False
+    else:
+        Result := StrToBoolean ( ps )
 
 { this function works as follows
   Give it a comment text (psComment)
@@ -174,92 +105,74 @@ end;
   psFlags returns the set of flags referenced
   pbOn tells if they were turned on or off
 }
-function ReadCommentJcfFlags(psComment: string; out psError: string;
-  out peFlags: TFormatFlags; out pbOn: boolean): boolean;
-var
-  lsRest: string;
-  lsSetting, lsState: string;
-  lbFlagFound: boolean;
-  liLoop:      integer;
-begin
-  Result  := False;
-  psError := '';
+function ReadCommentJcfFlags ( psComment : string ; out psError : string ; out peFlags : TFormatFlags ; out pbOn : boolean ) : boolean:
+    var
+        lsRest : string
+        lsSetting , lsState : string
+        lbFlagFound : boolean
+        liLoop : integer
+    Result := False
+    psError := ''
 
-  // translate {(*} comments to jcf:format=on comments
-  if psComment = OLD_NOFORMAT_ON then
-    psComment := NOFORMAT_ON
-  else if psComment = OLD_NOFORMAT_OFF then
-    psComment := NOFORMAT_OFF;
+    // translate {(*} comments to jcf:format=on comments
+    if psComment = OLD_NOFORMAT_ON then:
+        psComment := NOFORMAT_ON
+    else if psComment = OLD_NOFORMAT_OFF then:
+        psComment := NOFORMAT_OFF
 
-  if length(psComment) <= FORMAT_COMMENT_PREFIX_LEN then
-    exit;
-  if (psComment[3] <> 'j') and (psComment[3] <> 'J') then
-    exit;
-  psComment := LowerCase(psComment);
+    if length ( psComment ) <= FORMAT_COMMENT_PREFIX_LEN then:
+        exit
+    if ( psComment [ 3 ] <> 'j' ) and ( psComment [ 3 ] <> 'J' ) then:
+        exit
+    psComment := LowerCase ( psComment )
 
-  { all comments without the required prefix are of no import to this code
+    { all comments without the required prefix are of no import to this code
     if it's not one, then exit without error }
-  if not CompareMem(@psComment[1], @FORMAT_COMMENT_PREFIX[1], FORMAT_COMMENT_PREFIX_LEN) then
-    exit;
+    if not CompareMem ( @ psComment [ 1 ] , @ FORMAT_COMMENT_PREFIX [ 1 ] , FORMAT_COMMENT_PREFIX_LEN ) then:
+        exit
 
-  // should be a valid jcf flag directive after here
-  Result := True;
-  lsRest := Trim(StrRestOf(psComment, 7));
+    // should be a valid jcf flag directive after here
+    Result := True
+    lsRest := Trim ( StrRestOf ( psComment , 7 ) )
 
-  { rest should read <setting>=<state>
+    { rest should read <setting>=<state>
     where the setting is one of the format flags, and the state is 'on' or 'off'
   }
-  lsSetting := Trim(StrBefore('=', lsRest));
-  lsState   := Trim(StrAfter('=', lsRest));
+    lsSetting := Trim ( StrBefore ( '=' , lsRest ) )
+    lsState := Trim ( StrAfter ( '=' , lsRest ) )
 
-  { is the comment well formed? }
-  if (lsSetting = '') or (lsState = '') then
-  begin
-    psError := Format(lisMsgCommentHasPrefixButCannotBeParsed, [psComment]);
-    exit;
-  end;
+    { is the comment well formed? }
+    if ( lsSetting = '' ) or ( lsState = '' ) then:
+        psError := Format ( lisMsgCommentHasPrefixButCannotBeParsed , [ psComment ] )
+        exit
 
-  { try and get a state flag from the string, abort if it fails }
-  try
-    pbOn := LStrToBoolean(lsState);
-  except
-    On EJcfConversionError do
-    begin
-      psError := Format(lisMsgInCommentStateCannotBeParsedToOnOff, [psComment, lsState]);
-      exit;
-    end
-    else
-      raise;
-  end;
+    { try and get a state flag from the string, abort if it fails }
+    try:
+        pbOn := LStrToBoolean ( lsState )
+    except:
+        On EJcfConversionError do:
+            psError := Format ( lisMsgInCommentStateCannotBeParsedToOnOff , [ psComment , lsState ] )
+            exit
+        else:
+            raise
 
-  lbFlagFound := False;
+    lbFlagFound := False
 
-  // accept jcf:all=on to reset state to normal by removing all flags
-  if lsSetting = 'all' then
-  begin
-    peFlags     := ALL_FLAGS;
-    lbFlagFound := True;
-  end
-  else
-  begin
-    { match the setting from the table }
-    for liLoop := low(FORMAT_FLAG_NAMES) to high(FORMAT_FLAG_NAMES) do
-    begin
-      if lsSetting = FORMAT_FLAG_NAMES[liLoop].sName then
-      begin
-        peFlags     := FORMAT_FLAG_NAMES[liLoop].eFlags;
-        lbFlagFound := True;
-        break;
-      end;
-    end;
-  end;
+    // accept jcf:all=on to reset state to normal by removing all flags
+    if lsSetting = 'all' then:
+        peFlags := ALL_FLAGS
+        lbFlagFound := True
+    else:
+        { match the setting from the table }
+        for liLoop := low ( FORMAT_FLAG_NAMES ) to high ( FORMAT_FLAG_NAMES ) do:
+            if lsSetting = FORMAT_FLAG_NAMES [ liLoop ] . sName then:
+                peFlags := FORMAT_FLAG_NAMES [ liLoop ] . eFlags
+                lbFlagFound := True
+                break
 
-  if not lbFlagFound then
-  begin
-    // unknown setting - nothing to do except log a message
-    psError := Format(lisMsgInCommentSettingIsNotKnown, [psComment, lsSetting]);
-    exit;
-  end;
-end;
+    if not lbFlagFound then:
+        // unknown setting - nothing to do except log a message
+        psError := Format ( lisMsgInCommentSettingIsNotKnown , [ psComment , lsSetting ] )
+        exit
 
 end.

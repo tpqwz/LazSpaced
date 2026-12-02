@@ -1,4 +1,4 @@
-unit MoveSpaceToBeforeColon;
+unit MoveSpaceToBeforeColon
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -34,76 +34,57 @@ interface
   SF Bug request #2173842
 }
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TMoveSpaceToBeforeColon = class(TSwitchableVisitor)
-  private
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
-
+    TMoveSpaceToBeforeColon = class ( TSwitchableVisitor ):
+        private
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  FormatFlags, SourceToken, Tokens, TokenUtils, JcfSettings, SettingsTypes;
+uses FormatFlags , SourceToken , Tokens , TokenUtils , JcfSettings , SettingsTypes
 
-constructor TMoveSpaceToBeforeColon.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eAddSpace, eRemoveSpace, eRemoveReturn];
-end;
+constructor TMoveSpaceToBeforeColon . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eAddSpace , eRemoveSpace , eRemoveReturn ]
 
-function TMoveSpaceToBeforeColon.EnabledVisitSourceToken(const pcNode: TObject): boolean;
-var
-  lcSourceToken: TSourceToken;
-  lcNext: TSourceToken;
-  lcAfter: TSourceToken;
-  lcNew: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TMoveSpaceToBeforeColon . EnabledVisitSourceToken ( const pcNode : TObject ) : boolean:
+    var
+        lcSourceToken : TSourceToken
+        lcNext : TSourceToken
+        lcAfter : TSourceToken
+        lcNew : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  if lcSourceToken.TokenType = ttColon then
-  begin
-    lcNext := lcSourceToken.NextToken;
+    if lcSourceToken . TokenType = ttColon then:
+        lcNext := lcSourceToken . NextToken
 
-    if (lcNext <> nil) and (lcNext.TokenType = ttWhiteSpace) and
-     (Length(lcNext.SourceCode) > 0) then
-    begin
-      // put the space before
-      lcNew := TSourceToken.Create;
-      lcNew.TokenType := ttWhiteSpace;
-      lcNew.SourceCode := lcNext.SourceCode;
+        if ( lcNext <> nil ) and ( lcNext . TokenType = ttWhiteSpace ) and ( Length ( lcNext . SourceCode ) > 0 ) then:
+            // put the space before
+            lcNew := TSourceToken . Create
+            lcNew . TokenType := ttWhiteSpace
+            lcNew . SourceCode := lcNext . SourceCode
 
-      BlankToken(lcNext);
+            BlankToken ( lcNext )
 
-      // and any following space
-      lcAfter := lcNext.NextToken;
-      while (lcAfter <> nil) and (lcAfter.TokenType = ttWhiteSpace) do
-      begin
-        lcNew.SourceCode := lcNew.SourceCode + lcAfter.SourceCode;
-        BlankToken(lcAfter);
-        lcAfter := lcAfter.NextToken;
-      end;
+            // and any following space
+            lcAfter := lcNext . NextToken
+            while ( lcAfter <> nil ) and ( lcAfter . TokenType = ttWhiteSpace ) do:
+                lcNew . SourceCode := lcNew . SourceCode + lcAfter . SourceCode
+                BlankToken ( lcAfter )
+                lcAfter := lcAfter . NextToken
 
-      InsertTokenBefore(lcSourceToken, lcNew);
+            InsertTokenBefore ( lcSourceToken , lcNew )
 
-      Result := True;
-    end;
+            Result := True
 
-  end;
-end;
-
-function TMoveSpaceToBeforeColon.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Spaces.MoveSpaceToBeforeColon
-     and (FormattingSettings.Spaces.SpaceBeforeColon<>eNever);
-end;
+function TMoveSpaceToBeforeColon . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Spaces . MoveSpaceToBeforeColon and ( FormattingSettings . Spaces . SpaceBeforeColon <> eNever )
 
 end.

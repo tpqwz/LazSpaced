@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit LazDebuggerFpGdbmi;
+unit LazDebuggerFpGdbmi
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  FpGdbmiDebugger, LazarusPackageIntf;
+uses FpGdbmiDebugger , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('FpGdbmiDebugger', @FpGdbmiDebugger.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'FpGdbmiDebugger' , @ FpGdbmiDebugger . Register )
 
 initialization
-  RegisterPackage('LazDebuggerFpGdbmi', @Register);
+RegisterPackage ( 'LazDebuggerFpGdbmi' , @ Register )
 end.

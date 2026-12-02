@@ -13,137 +13,116 @@
   for details about the license.
  *****************************************************************************
 }
-unit Gtk3WSDialogs;
+unit Gtk3WSDialogs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$I gtk3defines.inc}
 
 interface
 
-uses
-  // Bindings
-  LazGtk3, LazGlib2, LazGdk3, LazGObject2, LazPango1,
-  // RTL, FCL and LCL
-  SysUtils, Classes, Graphics, Controls, Forms, Dialogs, ExtDlgs, LCLType,
-  LazFileUtils, LCLStrConsts, LCLProc, LazLogger,
-  // Widgetset
-  gtk3int, gtk3widgets,
-  WSDialogs;
-  
+// Bindings
+// RTL, FCL and LCL
+// Widgetset
+uses LazGtk3 , LazGlib2 , LazGdk3 , LazGObject2 , LazPango1 , SysUtils , Classes , Graphics , Controls , Forms , Dialogs , ExtDlgs , LCLType , LazFileUtils , LCLStrConsts , LCLProc , LazLogger , gtk3int , gtk3widgets , WSDialogs
+
 type
-  { TGtk3WSCommonDialog }
+    { TGtk3WSCommonDialog }
 
-  TGtk3WSCommonDialog = class(TWSCommonDialog)
-  private
-    class procedure SetColorDialogColor(ColorSelection: PGtkColorSelectionDialog; Color: TColor);
-    class procedure SetColorDialogPalette(ColorSelection: PGtkColorSelectionDialog; Palette: TStrings);
-  protected
-    class procedure SetCallbacks(const AGtkWidget: PGtkWidget; const AWidgetInfo: TGtk3Dialog); virtual;
-    class procedure SetSizes(const AGtkWidget: PGtkWidget; const AWidgetInfo: TGtk3Dialog); virtual;
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-    class procedure ShowModal(const ACommonDialog: TCommonDialog); override;
-    class procedure DestroyHandle(const ACommonDialog: TCommonDialog); override;
-  end;
+    TGtk3WSCommonDialog = class ( TWSCommonDialog ):
+        private
+        class procedure SetColorDialogColor ( ColorSelection : PGtkColorSelectionDialog ; Color : TColor )
+        class procedure SetColorDialogPalette ( ColorSelection : PGtkColorSelectionDialog ; Palette : TStrings )
+        protected
+        class procedure SetCallbacks ( const AGtkWidget : PGtkWidget ; const AWidgetInfo : TGtk3Dialog ); virtual;
+        class procedure SetSizes ( const AGtkWidget : PGtkWidget ; const AWidgetInfo : TGtk3Dialog ); virtual;
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
+        class procedure ShowModal ( const ACommonDialog : TCommonDialog ); override;
+        class procedure DestroyHandle ( const ACommonDialog : TCommonDialog ); override;
 
-  { TGtk3WSFileDialog }
+    { TGtk3WSFileDialog }
 
-  TGtk3WSFileDialog = class(TWSFileDialog)
-  protected
-    class procedure SetCallbacks(const AGtkWidget: PGtkWidget; const AWidgetInfo: TGtk3Dialog); virtual;
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-  end;
+    TGtk3WSFileDialog = class ( TWSFileDialog ):
+        protected
+        class procedure SetCallbacks ( const AGtkWidget : PGtkWidget ; const AWidgetInfo : TGtk3Dialog ); virtual;
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
 
-  { TGtk3WSOpenDialog }
+    { TGtk3WSOpenDialog }
 
-  TGtk3WSOpenDialog = class(TWSOpenDialog)
-  protected
-    class function CreateOpenDialogFilter(OpenDialog: TOpenDialog;
-      Chooser: PGtkFileChooser): string; virtual;
-    class procedure CreateOpenDialogHistory(OpenDialog: TOpenDialog;
-      SelWidget: PGtkWidget); virtual;
-    class procedure CreatePreviewDialogControl(PreviewDialog: TPreviewFileDialog;
-      Chooser: PGtkFileChooser); virtual;
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-  end;
+    TGtk3WSOpenDialog = class ( TWSOpenDialog ):
+        protected
+        class function CreateOpenDialogFilter ( OpenDialog : TOpenDialog ; Chooser : PGtkFileChooser ) : string; virtual;
+        class procedure CreateOpenDialogHistory ( OpenDialog : TOpenDialog ; SelWidget : PGtkWidget ); virtual;
+        class procedure CreatePreviewDialogControl ( PreviewDialog : TPreviewFileDialog ; Chooser : PGtkFileChooser ); virtual;
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
 
-  { TGtk3WSSaveDialog }
+    { TGtk3WSSaveDialog }
 
-  TGtk3WSSaveDialog = class({TWSSaveDialog}TGtk3WSOpenDialog)
-  published
-  end;
+    {TWSSaveDialog}
+    TGtk3WSSaveDialog = class ( TGtk3WSOpenDialog ):
+        published
 
-  { TGtk3WSSelectDirectoryDialog }
+    { TGtk3WSSelectDirectoryDialog }
 
-  TGtk3WSSelectDirectoryDialog = class(TWSSelectDirectoryDialog)
-  published
-  end;
+    TGtk3WSSelectDirectoryDialog = class ( TWSSelectDirectoryDialog ):
+        published
 
-  { TGtk3WSColorDialog }
+    { TGtk3WSColorDialog }
 
-  TGtk3WSColorDialog = class(TWSColorDialog)
-  protected
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-  end;
+    TGtk3WSColorDialog = class ( TWSColorDialog ):
+        protected
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
 
-  { TGtk3WSColorButton }
+    { TGtk3WSColorButton }
 
-  TGtk3WSColorButton = class(TWSColorButton)
-  published
-  end;
+    TGtk3WSColorButton = class ( TWSColorButton ):
+        published
 
-  { TGtk3WSFontDialog }
+    { TGtk3WSFontDialog }
 
-  TGtk3WSFontDialog = class(TWSFontDialog)
-  protected
-  published
-    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
-  end;
+    TGtk3WSFontDialog = class ( TWSFontDialog ):
+        protected
+        published
+        class function CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle; override;
 
-// forward declarations
+    // forward declarations
 
-procedure UpdateDetailView(OpenDialog: TOpenDialog);
+procedure UpdateDetailView ( OpenDialog : TOpenDialog )
 
 implementation
-uses gtk3procs;
+uses gtk3procs
 
-  { file dialog }
+{ file dialog }
 
 type
-  PFileSelHistoryEntry = ^TFileSelHistoryEntry;
-  TFileSelHistoryEntry = record
-      Filename: PChar;
-      MenuItem: PGtkWidget;
-    end;
+    PFileSelHistoryEntry = ^ TFileSelHistoryEntry
+    TFileSelHistoryEntry = record:
+        Filename : PChar
+        MenuItem : PGtkWidget
 
-  { TFileSelFilterEntry }
+    { TFileSelFilterEntry }
 
-  TFileSelFilterEntry = class
-  public
-    Description: String;
-    Mask: String;
-    FilterIndex: integer;
-    MenuItem: PGtkWidget;
-    constructor Create(const ADescription, AMask: string);
-    destructor Destroy; override;
-  end;
+    TFileSelFilterEntry = class:
+        public
+        Description : String
+        Mask : String
+        FilterIndex : integer
+        MenuItem : PGtkWidget
+        constructor Create ( const ADescription , AMask : string )
+        destructor Destroy; override;
 
-constructor TFileSelFilterEntry.Create(const ADescription, AMask: string);
-begin
-  Description := ADescription;
-  Mask := AMask;
-  FilterIndex := 1;
-  MenuItem := nil;
-end;
+constructor TFileSelFilterEntry . Create ( const ADescription , AMask : string ):
+    Description := ADescription
+    Mask := AMask
+    FilterIndex := 1
+    MenuItem := nil
 
-destructor TFileSelFilterEntry.Destroy;
-begin
-  inherited Destroy;
-end;
-
+destructor TFileSelFilterEntry . Destroy:
+    inherited Destroy
 
 {------------------------------------------------------------------------------
   Function: ExtractFilterList
@@ -165,130 +144,113 @@ end;
         'Pascal files (*.pp)'  + '*.pp'
         'Pascal files (*.lpr)' + '*.lpr'
  ------------------------------------------------------------------------------}
-procedure ExtractFilterList(const Filter: string;
-  out ListOfFileSelFilterEntry: TFPList;
-  SplitMultiMask: boolean);
-var
-  Masks: TStringList;
-  CurFilterIndex: integer;
+procedure ExtractFilterList ( const Filter : string ; out ListOfFileSelFilterEntry : TFPList ; SplitMultiMask : boolean ):
+    var
+        Masks : TStringList
+        CurFilterIndex : integer
 
-  procedure ExtractMasks(const MultiMask: string);
-  var CurMaskStart, CurMaskEnd: integer;
-    s: string;
-  begin
-    if Masks=nil then
-      Masks:=TStringList.Create
-    else
-      Masks.Clear;
-    CurMaskStart:=1;
-    while CurMaskStart<=length(MultiMask) do begin
-      CurMaskEnd:=CurMaskStart;
-      if SplitMultiMask then begin
-        while (CurMaskEnd<=length(MultiMask)) and (MultiMask[CurMaskEnd]<>';')
-        do
-          inc(CurMaskEnd);
-      end else begin
-        CurMaskEnd:=length(MultiMask)+1;
-      end;
-      s:=Trim(copy(MultiMask,CurMaskStart,CurMaskEnd-CurMaskStart));
-      Masks.Add(s);
-      CurMaskStart:=CurMaskEnd+1;
-    end;
-  end;
+    procedure ExtractMasks ( const MultiMask : string ):
+        var
+            CurMaskStart , CurMaskEnd : integer
+            s : string
+        if Masks = nil then:
+            Masks := TStringList . Create
+        else:
+            Masks . Clear
+        CurMaskStart := 1
+        while CurMaskStart <= length ( MultiMask ) do:
+            CurMaskEnd := CurMaskStart
+            if SplitMultiMask then:
+                while ( CurMaskEnd <= length ( MultiMask ) ) and ( MultiMask [ CurMaskEnd ] <> ';' ) do:
+                    inc ( CurMaskEnd )
+            else:
+                CurMaskEnd := length ( MultiMask ) + 1
+            s := Trim ( copy ( MultiMask , CurMaskStart , CurMaskEnd - CurMaskStart ) )
+            Masks . Add ( s )
+            CurMaskStart := CurMaskEnd + 1
 
-  procedure AddEntry(const Desc, Mask: string);
-  var NewFilterEntry: TFileSelFilterEntry;
-  begin
-    NewFilterEntry:=TFileSelFilterEntry.Create(Desc,Mask);
-    NewFilterEntry.FilterIndex:=CurFilterIndex;
-    ListOfFileSelFilterEntry.Add(NewFilterEntry);
-  end;
+    procedure AddEntry ( const Desc , Mask : string ):
+        var
+            NewFilterEntry : TFileSelFilterEntry
+        NewFilterEntry := TFileSelFilterEntry . Create ( Desc , Mask )
+        NewFilterEntry . FilterIndex := CurFilterIndex
+        ListOfFileSelFilterEntry . Add ( NewFilterEntry )
 
-  // remove all but one masks from description string
-  function RemoveOtherMasks(const Desc: string; MaskIndex: integer): string;
-  var i, StartPos, EndPos: integer;
-  begin
-    Result:=Desc;
-    for i:=0 to Masks.Count-1 do begin
-      if i=MaskIndex then continue;
-      StartPos:=Pos(Masks[i],Result);
-      EndPos:=StartPos+length(Masks[i]);
-      if StartPos<1 then continue;
-      while (StartPos>1) and (Result[StartPos-1] in [' ',#9,';']) do
-        dec(StartPos);
-      while (EndPos<=length(Result)) and (Result[EndPos] in [' ',#9]) do
-        inc(EndPos);
-      if (StartPos>1) and (Result[StartPos-1]='(')
-      and (EndPos<=length(Result)) then begin
-        if (Result[EndPos]=')') then begin
-          dec(StartPos);
-          inc(EndPos);
-        end else if Result[EndPos]=';' then begin
-          inc(EndPos);
-        end;
-      end;
-      System.Delete(Result,StartPos,EndPos-StartPos);
-    end;
-  end;
+    // remove all but one masks from description string
+    function RemoveOtherMasks ( const Desc : string ; MaskIndex : integer ) : string:
+        var
+            i , StartPos , EndPos : integer
+        Result := Desc
+        for i := 0 to Masks . Count - 1 do:
+            if i = MaskIndex then:
+                continue
+            StartPos := Pos ( Masks [ i ] , Result )
+            EndPos := StartPos + length ( Masks [ i ] )
+            if StartPos < 1 then:
+                continue
+            while ( StartPos > 1 ) and ( Result [ StartPos - 1 ] in [ ' ' , #9 , ';' ] ) do:
+                dec ( StartPos )
+            while ( EndPos <= length ( Result ) ) and ( Result [ EndPos ] in [ ' ' , #9 ] ) do:
+                inc ( EndPos )
+            if ( StartPos > 1 ) and ( Result [ StartPos - 1 ] = '(' ) and ( EndPos <= length ( Result ) ) then:
+                if ( Result [ EndPos ] = ')' ) then:
+                    dec ( StartPos )
+                    inc ( EndPos )
+                else if Result [ EndPos ] = ';' then:
+                    inc ( EndPos )
+            System . Delete ( Result , StartPos , EndPos - StartPos )
 
-  procedure AddEntries(const Desc: string; const MultiMask: string);
-  var i: integer;
-    CurDesc: string;
-  begin
-    ExtractMasks(MultiMask);
-    for i:=0 to Masks.Count-1 do begin
-      CurDesc:=RemoveOtherMasks(Desc,i);
-      if (Masks.Count>1) and (Pos(Masks[i],CurDesc)<1) then begin
-        if (CurDesc='') or (CurDesc[length(CurDesc)]<>' ') then
-          CurDesc:=CurDesc+' ';
-        CurDesc:=CurDesc+'('+Masks[i]+')';
-      end;
-      //DebugLn('AddEntries ',CurDesc,' ',Masks[i]);
-      AddEntry(CurDesc,Masks[i]);
-    end;
-    inc(CurFilterIndex);
-  end;
+    procedure AddEntries ( const Desc : string ; const MultiMask : string ):
+        var
+            i : integer
+            CurDesc : string
+        ExtractMasks ( MultiMask )
+        for i := 0 to Masks . Count - 1 do:
+            CurDesc := RemoveOtherMasks ( Desc , i )
+            if ( Masks . Count > 1 ) and ( Pos ( Masks [ i ] , CurDesc ) < 1 ) then:
+                if ( CurDesc = '' ) or ( CurDesc [ length ( CurDesc ) ] <> ' ' ) then:
+                    CurDesc := CurDesc + ' '
+                CurDesc := CurDesc + '(' + Masks [ i ] + ')'
+            //DebugLn('AddEntries ',CurDesc,' ',Masks[i]);
+            AddEntry ( CurDesc , Masks [ i ] )
+        inc ( CurFilterIndex )
 
-var
-  CurDescStart, CurDescEnd, CurMultiMaskStart, CurMultiMaskEnd: integer;
-  CurDesc, CurMultiMask: string;
-begin
-  ListOfFileSelFilterEntry:=TFPList.Create;
-  Masks:=nil;
-  CurFilterIndex:=0;
-  CurDescStart:=1;
-  while CurDescStart<=length(Filter) do
-  begin
-    // extract next filter description
-    CurDescEnd:=CurDescStart;
-    while (CurDescEnd<=length(Filter)) and (Filter[CurDescEnd]<>'|') do
-      inc(CurDescEnd);
-    CurDesc:=copy(Filter,CurDescStart,CurDescEnd-CurDescStart);
-    // extract next filter multi mask
-    CurMultiMaskStart:=CurDescEnd+1;
-    CurMultiMaskEnd:=CurMultiMaskStart;
-    while (CurMultiMaskEnd<=length(Filter)) and (Filter[CurMultiMaskEnd]<>'|') do
-      inc(CurMultiMaskEnd);
-    CurMultiMask:=copy(Filter,CurMultiMaskStart,CurMultiMaskEnd-CurMultiMaskStart);
-    if CurDesc='' then CurDesc:=CurMultiMask;
-    // add filter(s)
-    if (CurMultiMask<>'') or (CurDesc<>'') then
-      AddEntries(CurDesc,CurMultiMask);
-    // next filter
-    CurDescStart:=CurMultiMaskEnd+1;
-  end;
-  Masks.Free;
-end;
+    var
+        CurDescStart , CurDescEnd , CurMultiMaskStart , CurMultiMaskEnd : integer
+        CurDesc , CurMultiMask : string
+    ListOfFileSelFilterEntry := TFPList . Create
+    Masks := nil
+    CurFilterIndex := 0
+    CurDescStart := 1
+    while CurDescStart <= length ( Filter ) do:
+        // extract next filter description
+        CurDescEnd := CurDescStart
+        while ( CurDescEnd <= length ( Filter ) ) and ( Filter [ CurDescEnd ] <> '|' ) do:
+            inc ( CurDescEnd )
+        CurDesc := copy ( Filter , CurDescStart , CurDescEnd - CurDescStart )
+        // extract next filter multi mask
+        CurMultiMaskStart := CurDescEnd + 1
+        CurMultiMaskEnd := CurMultiMaskStart
+        while ( CurMultiMaskEnd <= length ( Filter ) ) and ( Filter [ CurMultiMaskEnd ] <> '|' ) do:
+            inc ( CurMultiMaskEnd )
+        CurMultiMask := copy ( Filter , CurMultiMaskStart , CurMultiMaskEnd - CurMultiMaskStart )
+        if CurDesc = '' then:
+            CurDesc := CurMultiMask
+        // add filter(s)
+        if ( CurMultiMask <> '' ) or ( CurDesc <> '' ) then:
+            AddEntries ( CurDesc , CurMultiMask )
+        // next filter
+        CurDescStart := CurMultiMaskEnd + 1
+    Masks . Free
 
-procedure FreeListOfFileSelFilterEntry(ListOfFileSelFilterEntry: TFPList);
-var
-  i: Integer;
-begin
-  if ListOfFileSelFilterEntry=nil then exit;
-  for i:=0 to ListOfFileSelFilterEntry.Count-1 do
-    TObject(ListOfFileSelFilterEntry[i]).Free;
-  ListOfFileSelFilterEntry.Free;
-end;
+procedure FreeListOfFileSelFilterEntry ( ListOfFileSelFilterEntry : TFPList ):
+    var
+        i : Integer
+    if ListOfFileSelFilterEntry = nil then:
+        exit
+    for i := 0 to ListOfFileSelFilterEntry . Count - 1 do:
+        TObject ( ListOfFileSelFilterEntry [ i ] ) . Free
+    ListOfFileSelFilterEntry . Free
 
 {-------------------------------------------------------------------------------
   procedure UpdateDetailView
@@ -297,44 +259,39 @@ end;
 
   Shows some OS dependent information about the current file
 -------------------------------------------------------------------------------}
-procedure UpdateDetailView(OpenDialog: TOpenDialog);
-var
-  FileDetailLabel: PGtkWidget;
-  Filename, OldFilename, Details: String;
-  Widget: PGtkWidget;
-  cFilename: PChar;
-begin
-  //DebugLn(['UpdateDetailView ']);
-  Widget := TGtk3Dialog(OpenDialog.Handle).Widget;
+procedure UpdateDetailView ( OpenDialog : TOpenDialog ):
+    var
+        FileDetailLabel : PGtkWidget
+        Filename , OldFilename , Details : String
+        Widget : PGtkWidget
+        cFilename : PChar
+    //DebugLn(['UpdateDetailView ']);
+    Widget := TGtk3Dialog ( OpenDialog . Handle ) . Widget
 
-  cFilename := gtk_file_chooser_get_filename(PGtkFileChooser(Widget));
-  if Assigned(cFilename) then
-  begin
-    FileName := cFilename;
-    g_free(cFilename);
-  end else
-    FileName := '';
+    cFilename := gtk_file_chooser_get_filename ( PGtkFileChooser ( Widget ) )
+    if Assigned ( cFilename ) then:
+        FileName := cFilename
+        g_free ( cFilename )
+    else:
+        FileName := ''
 
-  OldFilename := OpenDialog.Filename;
-  if Filename = OldFilename then
-    Exit;
-  OpenDialog.Filename := Filename;
-  // tell application, that selection has changed
-  OpenDialog.DoSelectionChange;
-  if (OpenDialog.OnFolderChange <> nil) and
-     (ExtractFilePath(Filename) <> ExtractFilePath(OldFilename)) then
-    OpenDialog.DoFolderChange;
-  // show some information
-  FileDetailLabel := g_object_get_data({%H-}TGtk3Dialog(OpenDialog.Handle).Widget, 'FileDetailLabel');
-  if FileDetailLabel = nil then
-    Exit;
-  if FileExistsUTF8(Filename) then
-    Details := GetFileDescription(Filename)
-  else
-    Details := Format(rsFileInfoFileNotFound, [Filename]);
-  gtk_label_set_text(PGtkLabel(FileDetailLabel), PChar(Details));
-end;
-
+    OldFilename := OpenDialog . Filename
+    if Filename = OldFilename then:
+        Exit
+    OpenDialog . Filename := Filename
+    // tell application, that selection has changed
+    OpenDialog . DoSelectionChange
+    if ( OpenDialog . OnFolderChange <> nil ) and ( ExtractFilePath ( Filename ) <> ExtractFilePath ( OldFilename ) ) then:
+        OpenDialog . DoFolderChange
+    // show some information
+    FileDetailLabel := g_object_get_data ( {%H-} TGtk3Dialog ( OpenDialog . Handle ) . Widget , 'FileDetailLabel' )
+    if FileDetailLabel = nil then:
+        Exit
+    if FileExistsUTF8 ( Filename ) then:
+        Details := GetFileDescription ( Filename )
+    else:
+        Details := Format ( rsFileInfoFileNotFound , [ Filename ] )
+    gtk_label_set_text ( PGtkLabel ( FileDetailLabel ) , PChar ( Details ) )
 
 {------------------------------------------------------------------------------
   Procedure: StoreCommonDialogSetup
@@ -343,17 +300,16 @@ end;
 
   Stores the size of a TCommonDialog.
  ------------------------------------------------------------------------------}
-procedure StoreCommonDialogSetup(ADialog: TCommonDialog);
-var
-  DlgWindow: PGtkWidget;
-begin
-  if (ADialog=nil) or not ADialog.HandleAllocated then exit;
-  DlgWindow := TGtk3Dialog(ADialog.Handle).Widget;
-  if DlgWindow^.get_allocated_width > 0 then
-    ADialog.Width := DlgWindow^.get_allocated_width;
-  if DlgWindow^.get_allocated_height > 0 then
-    ADialog.Height := DlgWindow^.get_allocated_height;
-end;
+procedure StoreCommonDialogSetup ( ADialog : TCommonDialog ):
+    var
+        DlgWindow : PGtkWidget
+    if ( ADialog = nil ) or not ADialog . HandleAllocated then:
+        exit
+    DlgWindow := TGtk3Dialog ( ADialog . Handle ) . Widget
+    if DlgWindow ^ . get_allocated_width > 0 then:
+        ADialog . Width := DlgWindow ^ . get_allocated_width
+    if DlgWindow ^ . get_allocated_height > 0 then:
+        ADialog . Height := DlgWindow ^ . get_allocated_height
 
 {------------------------------------------------------------------------------
   Procedure: DestroyCommonDialogAddOns
@@ -362,17 +318,18 @@ end;
 
   Free the memory of additional data of a TCommonDialog
  ------------------------------------------------------------------------------}
-procedure DestroyCommonDialogAddOns(ADialog: TCommonDialog);
-var
-  DlgWindow: PGtkWidget;
-  HistoryList: TFPList; // list of TFileSelHistoryListEntry
-  AHistoryEntry: PFileSelHistoryEntry;
-  i: integer;
-  // FileSelWidget: PGtkFileSelection;
-  LCLHistoryMenu: PGTKWidget;
-begin
-  if (ADialog=nil) or (not ADialog.HandleAllocated) then exit;
-  (*TODO: PGtkFileSelection is deprecated in gtk3
+procedure DestroyCommonDialogAddOns ( ADialog : TCommonDialog ):
+    var
+        DlgWindow : PGtkWidget
+        HistoryList : TFPList
+        // list of TFileSelHistoryListEntry
+        AHistoryEntry : PFileSelHistoryEntry
+        i : integer
+        // FileSelWidget: PGtkFileSelection;
+        LCLHistoryMenu : PGTKWidget
+    if ( ADialog = nil ) or ( not ADialog . HandleAllocated ) then:
+        exit
+    (*TODO: PGtkFileSelection is deprecated in gtk3
   DlgWindow:={%H-}PGtkWidget(ADialog.Handle);
 
   gtk_window_set_transient_for(PGtkWindow(DlgWindow),nil);
@@ -403,151 +360,112 @@ begin
     end;
   end;
   *)
-end;
 
 // ---------------------- signals ----------------------------------------------
 
-procedure gtkFileChooserSelectionChangedCB(Chooser: PGtkFileChooser;
-  Data: Pointer); cdecl;
-var
-  cFilename: Pgchar;
-  theDialog: TFileDialog;
-begin
-  //DebugLn(['gtkFileChooserSelectionChangedCB ']);
-  cFilename := gtk_file_chooser_get_filename(Chooser);
-  theDialog := TFileDialog(TGtk3Dialog(Data).CommonDialog);
-  try
-    if theDialog is TOpenDialog then
-      UpdateDetailView(TOpenDialog(theDialog));
-  finally
-    if Assigned(cFilename) then
-      g_free(cFilename);
-  end;
-end;
+procedure gtkFileChooserSelectionChangedCB ( Chooser : PGtkFileChooser ; Data : Pointer ); cdecl:
+    var
+        cFilename : Pgchar
+        theDialog : TFileDialog
+    //DebugLn(['gtkFileChooserSelectionChangedCB ']);
+    cFilename := gtk_file_chooser_get_filename ( Chooser )
+    theDialog := TFileDialog ( TGtk3Dialog ( Data ) . CommonDialog )
+    try:
+        if theDialog is TOpenDialog then:
+            UpdateDetailView ( TOpenDialog ( theDialog ) )
+    finally:
+        if Assigned ( cFilename ) then:
+            g_free ( cFilename )
 
-procedure Gtk2FileChooserResponseCB(widget: PGtkFileChooser; arg1: TGtkResponseType;
-  data: gpointer); cdecl;
+procedure Gtk2FileChooserResponseCB ( widget : PGtkFileChooser ; arg1 : TGtkResponseType ; data : gpointer ); cdecl:
+    procedure AddFile ( List : TStrings ; const NewFile : string ):
+        var
+            i : Integer
+        for i := 0 to List . Count - 1 do:
+            if List [ i ] = NewFile then:
+                Exit
+        List . Add ( NewFile )
 
-  procedure AddFile(List: TStrings; const NewFile: string);
-  var
-    i: Integer;
-  begin
-    for i := 0 to List.Count-1 do
-      if List[i] = NewFile then
-        Exit;
-    List.Add(NewFile);
-  end;
+    function SkipDirectory ( const AName : String ) : Boolean:
+        // gtk2-2.20 have problems.
+        // issue http://bugs.freepascal.org/view.php?id=17278
+        Result := ( gtk_file_chooser_get_action ( Widget ) = GTK_FILE_CHOOSER_ACTION_OPEN ) and DirectoryExists ( AName )
 
-  function SkipDirectory(const AName: String): Boolean;
-  // gtk2-2.20 have problems.
-  // issue http://bugs.freepascal.org/view.php?id=17278
-  begin
-    Result := (gtk_file_chooser_get_action(Widget) =  GTK_FILE_CHOOSER_ACTION_OPEN) and
-      DirectoryExists(AName);
-  end;
+    var
+        TheDialog : TFileDialog
+        cFilename : PChar
+        cFilenames : PGSList
+        cFilenames1 : PGSList
+        Files : TStringList
+    //DebugLn(['Gtk3FileChooserResponseCB ']);
+    theDialog := TFileDialog ( TGtk3Dialog ( Data ) . CommonDialog )
 
-var
-  TheDialog: TFileDialog;
-  cFilename: PChar;
-  cFilenames: PGSList;
-  cFilenames1: PGSList;
-  Files: TStringList;
-begin
-  //DebugLn(['Gtk3FileChooserResponseCB ']);
-  theDialog := TFileDialog(TGtk3Dialog(Data).CommonDialog);
+    if arg1 = GTK_RESPONSE_NONE then:
+        exit
 
-  if arg1 = GTK_RESPONSE_NONE then
-    exit;
+    if ( arg1 = GTK_RESPONSE_CANCEL ) or ( arg1 = GTK_RESPONSE_DELETE_EVENT ) or ( arg1 = GTK_RESPONSE_REJECT ) then:
+        TheDialog . UserChoice := mrCancel
+        Exit
+    if arg1 = GTK_RESPONSE_CLOSE then:
+        TheDialog . UserChoice := mrClose
+        Exit
 
-  if (arg1 = GTK_RESPONSE_CANCEL) or (arg1 = GTK_RESPONSE_DELETE_EVENT) or
-     (arg1 = GTK_RESPONSE_REJECT) then
-  begin
-    TheDialog.UserChoice := mrCancel;
-    Exit;
-  end;
-  if arg1 = GTK_RESPONSE_CLOSE then
-  begin
-    TheDialog.UserChoice := mrClose;
-    Exit;
-  end;
+    if theDialog is TOpenDialog then:
+        if ofAllowMultiSelect in TOpenDialog ( theDialog ) . Options then:
+            TheDialog . FileName := ''
+            Files := TStringList ( TheDialog . Files )
+            Files . Clear
+            cFilenames := gtk_file_chooser_get_filenames ( widget )
+            if Assigned ( cFilenames ) then:
+                cFilenames1 := cFilenames
+                while Assigned ( cFilenames1 ) do:
+                    cFilename := PChar ( cFilenames1 ^ . data )
+                    if Assigned ( cFilename ) then:
+                        if not SkipDirectory ( cFileName ) then:
+                            AddFile ( Files , cFilename )
+                        g_free ( cFilename )
+                    cFilenames1 := cFilenames1 ^ . next
+                g_slist_free ( cFilenames )
+        else:
+            TheDialog . Files . Clear
 
-  if theDialog is TOpenDialog then
-  begin
-    if ofAllowMultiSelect in TOpenDialog(theDialog).Options then
-    begin
-      TheDialog.FileName := '';
-      Files := TStringList(TheDialog.Files);
-      Files.Clear;
-      cFilenames := gtk_file_chooser_get_filenames(widget);
-      if Assigned(cFilenames) then
-      begin
-        cFilenames1 := cFilenames;
-        while Assigned(cFilenames1) do
-        begin
-          cFilename := PChar(cFilenames1^.data);
-          if Assigned(cFilename) then
-          begin
-            if not SkipDirectory(cFileName) then
-              AddFile(Files, cFilename);
-            g_free(cFilename);
-          end;
-          cFilenames1 := cFilenames1^.next;
-        end;
-        g_slist_free(cFilenames);
-      end;
-    end
-    else
-      TheDialog.Files.Clear;
-  end;
+    cFilename := gtk_file_chooser_get_filename ( widget )
 
-  cFilename := gtk_file_chooser_get_filename(widget);
+    if Assigned ( cFilename ) then:
+        if SkipDirectory ( cFileName ) then:
+            TheDialog . FileName := ''
+        else:
+            TheDialog . FileName := cFilename
+        g_free ( cFilename )
+        if ( TheDialog is TOpenDialog ) and ( not ( ofAllowMultiSelect in TOpenDialog ( theDialog ) . Options ) ) then:
+            TheDialog . Files . Add ( TheDialog . FileName )
 
-  if Assigned(cFilename) then
-  begin
-    if SkipDirectory(cFileName) then
-      TheDialog.FileName := ''
-    else
-      TheDialog.FileName := cFilename;
-    g_free(cFilename);
-    if (TheDialog is TOpenDialog) and (not (ofAllowMultiSelect in TOpenDialog(theDialog).Options)) then
-      TheDialog.Files.Add(TheDialog.FileName);
-  end;
+    //?? StoreCommonDialogSetup(theDialog);
+    theDialog . UserChoice := mrOK
 
-  //?? StoreCommonDialogSetup(theDialog);
-  theDialog.UserChoice := mrOK;
-end;
-
-procedure Gtk2FileChooserNotifyCB(dialog: PGObject; pspec: PGParamSpec;
-  user_data: gpointer); cdecl;
-var
-  TheDialog: TFileDialog;
-  GtkFilter: PGtkFileFilter;
-  GtkFilterList: PGSList;
-  NewFilterIndex: Integer;
-begin
-  //DebugLn(['Gtk2FileChooserNotifyCB ']);
-  if pspec^.name = 'filter' then
-  begin // filter changed
-    theDialog := TFileDialog(TGtk3Dialog(user_data).CommonDialog);
-    GtkFilter := gtk_file_chooser_get_filter(PGtkFileChooser(dialog));
-    GtkFilterList := gtk_file_chooser_list_filters(PGtkFileChooser(dialog));
-    if (GtkFilter = nil) and (theDialog.Filter <> '') then
-    begin
-      // Either we don't have filter or gtk reset it.
-      // Gtk resets filter if we set both filename and filter but filename
-      // does not fit into filter. Gtk comparision has bug - it compares only by
-      // mime-type, not by pattern. LCL set all filters by pattern.
-      GtkFilter := g_slist_nth_data(GtkFilterList, theDialog.FilterIndex - 1);
-      gtk_file_chooser_set_filter(PGtkFileChooser(dialog), GtkFilter);
-    end
-    else
-    begin
-      NewFilterIndex := g_slist_index(GtkFilterList, Pgpointer(GtkFilter));
-      theDialog.IntfFileTypeChanged(NewFilterIndex + 1);
-    end;
-    g_slist_free(GtkFilterList);
-  end;
-end;
+procedure Gtk2FileChooserNotifyCB ( dialog : PGObject ; pspec : PGParamSpec ; user_data : gpointer ); cdecl:
+    var
+        TheDialog : TFileDialog
+        GtkFilter : PGtkFileFilter
+        GtkFilterList : PGSList
+        NewFilterIndex : Integer
+    //DebugLn(['Gtk2FileChooserNotifyCB ']);
+    if pspec ^ . name = 'filter' then:
+        // filter changed
+        theDialog := TFileDialog ( TGtk3Dialog ( user_data ) . CommonDialog )
+        GtkFilter := gtk_file_chooser_get_filter ( PGtkFileChooser ( dialog ) )
+        GtkFilterList := gtk_file_chooser_list_filters ( PGtkFileChooser ( dialog ) )
+        if ( GtkFilter = nil ) and ( theDialog . Filter <> '' ) then:
+            // Either we don't have filter or gtk reset it.
+            // Gtk resets filter if we set both filename and filter but filename
+            // does not fit into filter. Gtk comparision has bug - it compares only by
+            // mime-type, not by pattern. LCL set all filters by pattern.
+            GtkFilter := g_slist_nth_data ( GtkFilterList , theDialog . FilterIndex - 1 )
+            gtk_file_chooser_set_filter ( PGtkFileChooser ( dialog ) , GtkFilter )
+        else:
+            NewFilterIndex := g_slist_index ( GtkFilterList , Pgpointer ( GtkFilter ) )
+            theDialog . IntfFileTypeChanged ( NewFilterIndex + 1 )
+        g_slist_free ( GtkFilterList )
 
 // ------------------------ Signals --------------------------------------------
 
@@ -558,8 +476,6 @@ end;
 
   This function is called, whenever a row is selected in a commondialog
 -------------------------------------------------------------------------------}
-function gtkDialogSelectRowCB({%H-}widget: PGtkWidget; {%H-}Row, {%H-}Column: gInt;
-  {%H-}bevent: pgdkEventButton; {%H-}data: gPointer): GBoolean; cdecl;
 (*
 var
   theDialog: TCommonDialog;
@@ -571,10 +487,10 @@ var
   startRow : gint;
   endRow : gint;
   *)
-begin
-  Result := False;
-  DebugLn('Gtk3WSDialogs: WARNING gtkDialogSelectRowCB is not implemented since PGtkFileSelection is deprecated.');
-  (*
+function gtkDialogSelectRowCB ( {%H-} widget : PGtkWidget ; {%H-} Row , {%H-} Column : gInt ; {%H-} bevent : pgdkEventButton ; {%H-} data : gPointer ) : GBoolean; cdecl:
+    Result := False
+    DebugLn ( 'Gtk3WSDialogs: WARNING gtkDialogSelectRowCB is not implemented since PGtkFileSelection is deprecated.' )
+    (*
   //DebugLn('GTKDialogSelectRowCB A ');
   Result:=CallBackDefaultReturn;
   if (Data=nil) or (BEvent=nil) or (Column=0) or (Row=0) then ;
@@ -622,7 +538,6 @@ begin
     UpdateDetailView(TOpenDialog(theDialog));
   end;
   *)
-end;
 
 {-------------------------------------------------------------------------------
   function gtkDialogHelpclickedCB
@@ -632,18 +547,15 @@ end;
   This function is called, whenever the user clicks the help button in a
   commondialog
 -------------------------------------------------------------------------------}
-function gtkDialogHelpclickedCB(widget: PGtkWidget; data: gPointer): GBoolean; cdecl;
-var
-  theDialog : TCommonDialog;
-begin
-  Result := False;
-  if (Widget=nil) then ;
-  theDialog := TCommonDialog(TGtk3Dialog(data).CommonDialog);
-  if theDialog is TOpenDialog then begin
-    if TOpenDialog(theDialog).OnHelpClicked<>nil then
-      TOpenDialog(theDialog).OnHelpClicked(theDialog);
-  end;
-end;
+function gtkDialogHelpclickedCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        theDialog : TCommonDialog
+    Result := False
+    if ( Widget = nil ) then:
+    theDialog := TCommonDialog ( TGtk3Dialog ( data ) . CommonDialog )
+    if theDialog is TOpenDialog then:
+        if TOpenDialog ( theDialog ) . OnHelpClicked <> nil then:
+            TOpenDialog ( theDialog ) . OnHelpClicked ( theDialog )
 
 {-------------------------------------------------------------------------------
   function gtkDialogApplyclickedCB
@@ -653,233 +565,194 @@ end;
   This function is called, whenever the user clicks the Apply button in a
   commondialog
 -------------------------------------------------------------------------------}
-function gtkDialogApplyclickedCB(widget: PGtkWidget; data: gPointer): GBoolean;
-  cdecl;
-var
-  theDialog : TCommonDialog;
-  FontName: string;
-  ALogFont: TLogFont;
-  FontChooser: PGtkFontChooser;
-  FontDesc: PPangoFontDescription;
-  APangoFontFamily: PPangoFontFamily;
-begin
-  Result := False;
+function gtkDialogApplyclickedCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        theDialog : TCommonDialog
+        FontName : string
+        ALogFont : TLogFont
+        FontChooser : PGtkFontChooser
+        FontDesc : PPangoFontDescription
+        APangoFontFamily : PPangoFontFamily
+    Result := False
 
-  if (Widget=nil) then ;
-  theDialog := TCommonDialog(TGtk3Dialog(data).CommonDialog);
-  if (theDialog is TFontDialog)
-  and (fdApplyButton in TFontDialog(theDialog).Options)
-  and (Assigned(TFontDialog(theDialog).OnApplyClicked)) then
-  begin
-    FontChooser := PGtkFontChooser(TGtk3Dialog(data).Widget);
-    APangoFontFamily := gtk_font_chooser_get_font_family(FontChooser);
-    FontName := APangoFontFamily^.get_name;
-    //gtk_font_selection_dialog_get_font_name(
-    // {%H-}pgtkfontselectiondialog(theDialog.Handle));
-    if IsFontNameXLogicalFontDesc(FontName) then
-    begin
-      // extract basic font attributes from the font name in XLFD format
-      ALogFont:=XLFDNameToLogFont(FontName);
-      TFontDialog(theDialog).Font.Assign(ALogFont);
-      // set the font name in XLFD format
-      // a font name in XLFD format overrides in the gtk interface all other font
-      // settings.
-      TFontDialog(theDialog).Font.Name := FontName;
-    end else begin
-      FontDesc := pango_font_description_from_string(PChar(FontName));
-      with TFontDialog(theDialog).Font do
-      begin
-        BeginUpdate;
-        Size := pango_font_description_get_size(FontDesc) div PANGO_SCALE;
-        if pango_font_description_get_weight(FontDesc) >= PANGO_WEIGHT_BOLD then
-          Style := Style + [fsBold]
-        else
-          Style := Style - [fsBold];
-        if pango_font_description_get_style(FontDesc) > PANGO_STYLE_NORMAL then
-          Style := Style + [fsItalic]
-        else
-          Style := Style - [fsItalic];
-        Name := pango_font_description_get_family(FontDesc);
-        EndUpdate;
-      end;
-      pango_font_description_free(FontDesc);
-    end;
-    TFontDialog(theDialog).OnApplyClicked(theDialog);
-  end;
-end;
+    if ( Widget = nil ) then:
+    theDialog := TCommonDialog ( TGtk3Dialog ( data ) . CommonDialog )
+    if ( theDialog is TFontDialog ) and ( fdApplyButton in TFontDialog ( theDialog ) . Options ) and ( Assigned ( TFontDialog ( theDialog ) . OnApplyClicked ) ) then:
+        FontChooser := PGtkFontChooser ( TGtk3Dialog ( data ) . Widget )
+        APangoFontFamily := gtk_font_chooser_get_font_family ( FontChooser )
+        FontName := APangoFontFamily ^ . get_name
+        //gtk_font_selection_dialog_get_font_name(
+        // {%H-}pgtkfontselectiondialog(theDialog.Handle));
+        if IsFontNameXLogicalFontDesc ( FontName ) then:
+            // extract basic font attributes from the font name in XLFD format
+            ALogFont := XLFDNameToLogFont ( FontName )
+            TFontDialog ( theDialog ) . Font . Assign ( ALogFont )
+            // set the font name in XLFD format
+            // a font name in XLFD format overrides in the gtk interface all other font
+            // settings.
+            TFontDialog ( theDialog ) . Font . Name := FontName
+        else:
+            FontDesc := pango_font_description_from_string ( PChar ( FontName ) )
+            with TFontDialog ( theDialog ) . Font do:
+                BeginUpdate
+                Size := pango_font_description_get_size ( FontDesc ) div PANGO_SCALE
+                if pango_font_description_get_weight ( FontDesc ) >= PANGO_WEIGHT_BOLD then:
+                    Style := Style + [ fsBold ]
+                else:
+                    Style := Style - [ fsBold ]
+                if pango_font_description_get_style ( FontDesc ) > PANGO_STYLE_NORMAL then:
+                    Style := Style + [ fsItalic ]
+                else:
+                    Style := Style - [ fsItalic ]
+                Name := pango_font_description_get_family ( FontDesc )
+                EndUpdate
+            pango_font_description_free ( FontDesc )
+        TFontDialog ( theDialog ) . OnApplyClicked ( theDialog )
 
-function gtkDialogOKclickedCB( widget: PGtkWidget; data: gPointer) : GBoolean; cdecl;
-var
-  theDialog : TCommonDialog;
-  Fpointer : Pointer;
-  // colordialog
-  colorsel : PGtkColorSelection;
-  newColor : TGdkColor;
-  // fontdialog
-  FontName : String;
-  ALogFont  : TLogFont;
-  // filedialog
-  rowNum   : gint;
-  fileInfo : PGChar;
+function gtkDialogOKclickedCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        theDialog : TCommonDialog
+        Fpointer : Pointer
+        // colordialog
+        colorsel : PGtkColorSelection
+        newColor : TGdkColor
+        // fontdialog
+        FontName : String
+        ALogFont : TLogFont
+        // filedialog
+        rowNum : gint
+        fileInfo : PGChar
 
-  fileList : PGSList;
-  FontDesc: PPangoFontDescription;
+        fileList : PGSList
+        FontDesc : PPangoFontDescription
 
-  DirName  : string;
-  FileName : string;
-  Files: TStringList;
-  CurFilename: string;
-  //SelectedFont: PGdkFont;
-  x: Integer;
-  Argba: TGdkRGBA;
-  ARed: Byte;
-  AGreen: Byte;
-  ABlue: Byte;
+        DirName : string
+        FileName : string
+        Files : TStringList
+        CurFilename : string
+        //SelectedFont: PGdkFont;
+        x : Integer
+        Argba : TGdkRGBA
+        ARed : Byte
+        AGreen : Byte
+        ABlue : Byte
 
-  function CheckOpenedFilename(var AFilename: string): boolean;
-  begin
-    Result:=true;
+    function CheckOpenedFilename ( var AFilename : string ) : boolean:
+        Result := true
 
-    // maybe file already exists
-    if (ofOverwritePrompt in TOpenDialog(theDialog).Options) and
-      FileExistsUTF8(AFilename) then
-    begin
-      Result := MessageDlg(rsfdOverwriteFile,
-                         Format(rsfdFileAlreadyExists,[AFileName]),
-                         mtConfirmation,[mbOk,mbCancel],0)=mrOk;
-      if not Result then exit;
-    end;
-  end;
+        // maybe file already exists
+        if ( ofOverwritePrompt in TOpenDialog ( theDialog ) . Options ) and FileExistsUTF8 ( AFilename ) then:
+            Result := MessageDlg ( rsfdOverwriteFile , Format ( rsfdFileAlreadyExists , [ AFileName ] ) , mtConfirmation , [ mbOk , mbCancel ] , 0 ) = mrOk
+            if not Result then:
+                exit
 
-  procedure AddFile(List: TStrings; const NewFile: string);
-  var
-    i: Integer;
-  begin
-    for i:=0 to List.Count-1 do
-      if List[i]=NewFile then exit;
-    List.Add(NewFile);
-  end;
+    procedure AddFile ( List : TStrings ; const NewFile : string ):
+        var
+            i : Integer
+        for i := 0 to List . Count - 1 do:
+            if List [ i ] = NewFile then:
+                exit
+        List . Add ( NewFile )
 
-begin
-  Result := True;
-  if (Widget=nil) then ;
-  theDialog := TCommonDialog(TGtk3Dialog(data).CommonDialog);
-  FPointer := Pointer(TGtk3Dialog(theDialog.Handle).Widget);
+    Result := True
+    if ( Widget = nil ) then:
+    theDialog := TCommonDialog ( TGtk3Dialog ( data ) . CommonDialog )
+    FPointer := Pointer ( TGtk3Dialog ( theDialog . Handle ) . Widget )
 
-  if theDialog is TFileDialog then
-  begin
-    FileName := gtk_file_chooser_get_filename(PGtkFileChooser(FPointer));
+    if theDialog is TFileDialog then:
+        FileName := gtk_file_chooser_get_filename ( PGtkFileChooser ( FPointer ) )
 
-    if theDialog is TOpenDialog then
-    begin
-      // check extra options
-      if ofAllowMultiSelect in TOpenDialog(theDialog).Options then
-      begin
-        DirName:=ExtractFilePath(FileName);
-        TFileDialog(data).FileName := '';
-        Files:=TStringList(TFileDialog(theDialog).Files);
-        Files.Clear;
-        if (Filename<>'') then
-        begin
-          Result:=CheckOpenedFilename(Filename);
-          if not Result then exit;
-          AddFile(Files,FileName);
-        end;
-        // fileList := gtk_file_selection_get_selections(PGtkFileSelection(FPointer));
-        FileList := gtk_file_chooser_get_filenames(PGtkFileChooser(FPointer));
-        rowNum := 0;
-        for x := 0 to g_slist_length(FileList) - 1 do
-        // while FileList^ <> nil do
-        begin
-          fileInfo := g_slist_nth_data(FileList, x);
-          // FileList^;
-          CurFilename := FileInfo; // convert PChar to AnsiString (not typecast)
-          if (CurFilename<>'') and (Files.IndexOf(CurFilename)<0) then
-          begin
-            CurFilename:=DirName+fileInfo;
-            Result:=CheckOpenedFilename(CurFilename);
-            if not Result then exit;
-            Files.Add(CurFilename);
-          end;
-          // inc(FileList);
-          inc(rowNum);
-        end;
-        // Dec(FileList, rowNum);
-        g_slist_free(FileList);
-        // g_strfreev(fileList);
-      end
-      else
-      begin
-        Result:=CheckOpenedFilename(Filename);
-        if not Result then exit;
-        TFileDialog(TGtk3Dialog(data).CommonDialog).FileName := Filename;
-      end;
-    end else
-      TFileDialog(TGtk3Dialog(data).CommonDialog).FileName := Filename;
-  end else
-  if theDialog is TColorDialog then
-  begin
-    colorSel := PGtkColorSelection(PGtkColorSelectionDialog(FPointer)^.color_selection);
-    gtk_color_selection_get_current_rgba(ColorSel, @Argba);
-    // gtk_color_selection_get_current_color(colorsel, @newColor);
-    // ARed := (AColor and $FF) / 255;
-    // AGreen := ((AColor shr 8) and $FF) / 255;
-    // ABlue := ((AColor shr 16) and $FF) / 255;
-    ARed := Byte(Round(Argba.red * 255));
-    AGreen := Byte(Round(Argba.green * 255));
-    ABlue := Byte(Round(Argba.blue * 255));
-    TColorDialog(theDialog).Color := RGBToColor(ARed, AGreen, ABlue);
-    {$IFDEF VerboseColorDialog}
-    DebugLn('gtkDialogOKclickedCB ',DbgS(TColorDialog(theDialog).Color));
-    {$ENDIF}
-  end else
-  if theDialog is TFontDialog then
-  begin
-    //DebugLn('Trace:Pressed OK in FontDialog');
-    FontName := gtk_font_chooser_get_font(PGtkFontChooser(FPointer));
-    // FontName := gtk_font_selection_dialog_get_font_name(
-    //                                         pgtkfontselectiondialog(FPointer));
-    //DebugLn('gtkDialogOKclickedCB FontName=',FontName);
-    //SelectedFont:=gdk_font_load(PChar(FontName));
-    //DebugLn('gtkDialogOKclickedCB ',dbgs(SelectedFont));
+        if theDialog is TOpenDialog then:
+            // check extra options
+            if ofAllowMultiSelect in TOpenDialog ( theDialog ) . Options then:
+                DirName := ExtractFilePath ( FileName )
+                TFileDialog ( data ) . FileName := ''
+                Files := TStringList ( TFileDialog ( theDialog ) . Files )
+                Files . Clear
+                if ( Filename <> '' ) then:
+                    Result := CheckOpenedFilename ( Filename )
+                    if not Result then:
+                        exit
+                    AddFile ( Files , FileName )
+                // fileList := gtk_file_selection_get_selections(PGtkFileSelection(FPointer));
+                FileList := gtk_file_chooser_get_filenames ( PGtkFileChooser ( FPointer ) )
+                rowNum := 0
+                for x := 0 to g_slist_length ( FileList ) - 1 do:
+                    // while FileList^ <> nil do
+                    fileInfo := g_slist_nth_data ( FileList , x )
+                    // FileList^;
+                    CurFilename := FileInfo
+                    // convert PChar to AnsiString (not typecast)
+                    if ( CurFilename <> '' ) and ( Files . IndexOf ( CurFilename ) < 0 ) then:
+                        CurFilename := DirName + fileInfo
+                        Result := CheckOpenedFilename ( CurFilename )
+                        if not Result then:
+                            exit
+                        Files . Add ( CurFilename )
+                    // inc(FileList);
+                    inc ( rowNum )
+                // Dec(FileList, rowNum);
+                g_slist_free ( FileList )
+                // g_strfreev(fileList);
+            else:
+                Result := CheckOpenedFilename ( Filename )
+                if not Result then:
+                    exit
+                TFileDialog ( TGtk3Dialog ( data ) . CommonDialog ) . FileName := Filename
+        else:
+            TFileDialog ( TGtk3Dialog ( data ) . CommonDialog ) . FileName := Filename
+    else if theDialog is TColorDialog then:
+        colorSel := PGtkColorSelection ( PGtkColorSelectionDialog ( FPointer ) ^ . color_selection )
+        gtk_color_selection_get_current_rgba ( ColorSel , @ Argba )
+        // gtk_color_selection_get_current_color(colorsel, @newColor);
+        // ARed := (AColor and $FF) / 255;
+        // AGreen := ((AColor shr 8) and $FF) / 255;
+        // ABlue := ((AColor shr 16) and $FF) / 255;
+        ARed := Byte ( Round ( Argba . red * 255 ) )
+        AGreen := Byte ( Round ( Argba . green * 255 ) )
+        ABlue := Byte ( Round ( Argba . blue * 255 ) )
+        TColorDialog ( theDialog ) . Color := RGBToColor ( ARed , AGreen , ABlue )
+        {$IFDEF VerboseColorDialog}
+        DebugLn ( 'gtkDialogOKclickedCB ' , DbgS ( TColorDialog ( theDialog ) . Color ) )
+        {$ENDIF}
+    else if theDialog is TFontDialog then:
+        //DebugLn('Trace:Pressed OK in FontDialog');
+        FontName := gtk_font_chooser_get_font ( PGtkFontChooser ( FPointer ) )
+        // FontName := gtk_font_selection_dialog_get_font_name(
+        //                                         pgtkfontselectiondialog(FPointer));
+        //DebugLn('gtkDialogOKclickedCB FontName=',FontName);
+        //SelectedFont:=gdk_font_load(PChar(FontName));
+        //DebugLn('gtkDialogOKclickedCB ',dbgs(SelectedFont));
 
-    if IsFontNameXLogicalFontDesc(FontName) then
-    begin
-      // extract basic font attributes from the font name in XLFD format
-      ALogFont:=XLFDNameToLogFont(FontName);
-      TFontDialog(theDialog).Font.Assign(ALogFont);
-      // set the font name in XLFD format
-      // a font name in XLFD format overrides in the gtk interface all other font
-      // settings.
-      TFontDialog(theDialog).Font.Name := FontName;
-    end else
-    begin
-      FontDesc := pango_font_description_from_string(PChar(FontName));
-      with TFontDialog(theDialog).Font do
-      begin
-        BeginUpdate;
-        Size := pango_font_description_get_size(FontDesc) div PANGO_SCALE;
-        if pango_font_description_get_weight(FontDesc) >= PANGO_WEIGHT_BOLD then
-          Style := Style + [fsBold]
-        else
-          Style := Style - [fsBold];
-        if pango_font_description_get_style(FontDesc) > PANGO_STYLE_NORMAL then
-          Style := Style + [fsItalic]
-        else
-          Style := Style - [fsItalic];
-        Name := pango_font_description_get_family(FontDesc);
-        EndUpdate;
-      end;
-      pango_font_description_free(FontDesc);
-    end;
+        if IsFontNameXLogicalFontDesc ( FontName ) then:
+            // extract basic font attributes from the font name in XLFD format
+            ALogFont := XLFDNameToLogFont ( FontName )
+            TFontDialog ( theDialog ) . Font . Assign ( ALogFont )
+            // set the font name in XLFD format
+            // a font name in XLFD format overrides in the gtk interface all other font
+            // settings.
+            TFontDialog ( theDialog ) . Font . Name := FontName
+        else:
+            FontDesc := pango_font_description_from_string ( PChar ( FontName ) )
+            with TFontDialog ( theDialog ) . Font do:
+                BeginUpdate
+                Size := pango_font_description_get_size ( FontDesc ) div PANGO_SCALE
+                if pango_font_description_get_weight ( FontDesc ) >= PANGO_WEIGHT_BOLD then:
+                    Style := Style + [ fsBold ]
+                else:
+                    Style := Style - [ fsBold ]
+                if pango_font_description_get_style ( FontDesc ) > PANGO_STYLE_NORMAL then:
+                    Style := Style + [ fsItalic ]
+                else:
+                    Style := Style - [ fsItalic ]
+                Name := pango_font_description_get_family ( FontDesc )
+                EndUpdate
+            pango_font_description_free ( FontDesc )
 
-    //DebugLn('Trace:-----'+TFontDialog(theDialog).Font.Name+'----');
-  end;
+        //DebugLn('Trace:-----'+TFontDialog(theDialog).Font.Name+'----');
 
-  StoreCommonDialogSetup(theDialog);
-  theDialog.UserChoice := mrOK;
-
-end;
+    StoreCommonDialogSetup ( theDialog )
+    theDialog . UserChoice := mrOK
 
 {-------------------------------------------------------------------------------
   function gtkDialogCancelclickedCB
@@ -889,21 +762,16 @@ end;
   This function is called, whenever the user clicks the cancel button in a
   commondialog
 -------------------------------------------------------------------------------}
-function gtkDialogCancelclickedCB(widget: PGtkWidget; data: gPointer): GBoolean;
-  cdecl;
-var
-  theDialog : TCommonDialog;
-begin
-  Result := False;
-  if (Widget=nil) then ;
-  theDialog := TCommonDialog(data);
-  if theDialog is TFileDialog then
-  begin
-    TFileDialog(data).FileName := '';
-  end;
-  StoreCommonDialogSetup(theDialog);
-  theDialog.UserChoice := mrCancel;
-end;
+function gtkDialogCancelclickedCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        theDialog : TCommonDialog
+    Result := False
+    if ( Widget = nil ) then:
+    theDialog := TCommonDialog ( data )
+    if theDialog is TFileDialog then:
+        TFileDialog ( data ) . FileName := ''
+    StoreCommonDialogSetup ( theDialog )
+    theDialog . UserChoice := mrCancel
 
 {-------------------------------------------------------------------------------
   function GTKDialogRealizeCB
@@ -912,29 +780,21 @@ end;
 
   This function is called, whenever a commondialog window is realized
 -------------------------------------------------------------------------------}
-function GTKDialogRealizeCB(Widget: PGtkWidget; Data: Pointer): GBoolean; cdecl;
-var
-  LCLComponent: TObject;
-  AHandle: HWND;
-begin
-  Result := False;
-  if (Data=nil) then ;
-  if Widget^.get_has_window and Gtk3IsGdkWindow(Widget^.window) then
-  begin
-    gdk_window_set_events(Widget^.window,
-      TGdkEventMask(Integer(gdk_window_get_events(Widget^.window))
-        or Integer(GDK_KEY_RELEASE_MASK) or Integer(GDK_KEY_PRESS_MASK)));
+function GTKDialogRealizeCB ( Widget : PGtkWidget ; Data : Pointer ) : GBoolean; cdecl:
+    var
+        LCLComponent : TObject
+        AHandle : HWND
+    Result := False
+    if ( Data = nil ) then:
+    if Widget ^ . get_has_window and Gtk3IsGdkWindow ( Widget ^ . window ) then:
+        gdk_window_set_events ( Widget ^ . window , TGdkEventMask ( Integer ( gdk_window_get_events ( Widget ^ . window ) ) or Integer ( GDK_KEY_RELEASE_MASK ) or Integer ( GDK_KEY_PRESS_MASK ) ) )
 
-  end;
-  AHandle := HwndFromGtkWidget(Widget);
-  if (AHandle <> 0) and (wtDialog in TGtk3Widget(AHandle).WidgetType) then
-  begin
-    LCLComponent := TGtk3Dialog(AHandle).CommonDialog;
-    if LCLComponent is TCommonDialog then
-      TCommonDialog(LCLComponent).DoShow;
-  end;
-  Result := True;
-end;
+    AHandle := HwndFromGtkWidget ( Widget )
+    if ( AHandle <> 0 ) and ( wtDialog in TGtk3Widget ( AHandle ) . WidgetType ) then:
+        LCLComponent := TGtk3Dialog ( AHandle ) . CommonDialog
+        if LCLComponent is TCommonDialog then:
+            TCommonDialog ( LCLComponent ) . DoShow
+    Result := True
 
 {-------------------------------------------------------------------------------
   function gtkDialogCloseQueryCB
@@ -943,34 +803,27 @@ end;
 
   This function is called, before a commondialog is destroyed
 -------------------------------------------------------------------------------}
-function gtkDialogCloseQueryCB(widget: PGtkWidget; data: gPointer): GBoolean;
-  cdecl;
-var
-  theDialog : TCommonDialog;
-  CanClose: boolean;
-  AHandle: HWND;
-begin
-  Result := False; // true = do nothing, false = destroy or hide window
-  if (Data=nil) then ;
-  // data is not the commondialog. Get it manually.
-  AHandle := HwndFromGtkWidget(Widget);
-  if (AHandle <> 0) and (wtDialog in TGtk3Widget(AHandle).WidgetType) then
-  begin
-    theDialog := TGtk3Dialog(AHandle).CommonDialog;
-    if theDialog = nil then exit;
-    if theDialog.OnCanClose<>nil then
-    begin
-      CanClose:=True;
-      theDialog.DoCanClose(CanClose);
-      Result := not CanClose;
-    end;
-    if not Result then
-    begin
-      StoreCommonDialogSetup(theDialog);
-      DestroyCommonDialogAddOns(theDialog);
-    end;
-  end;
-end;
+function gtkDialogCloseQueryCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        theDialog : TCommonDialog
+        CanClose : boolean
+        AHandle : HWND
+    Result := False
+    // true = do nothing, false = destroy or hide window
+    if ( Data = nil ) then:
+    // data is not the commondialog. Get it manually.
+    AHandle := HwndFromGtkWidget ( Widget )
+    if ( AHandle <> 0 ) and ( wtDialog in TGtk3Widget ( AHandle ) . WidgetType ) then:
+        theDialog := TGtk3Dialog ( AHandle ) . CommonDialog
+        if theDialog = nil then:
+            exit
+        if theDialog . OnCanClose <> nil then:
+            CanClose := True
+            theDialog . DoCanClose ( CanClose )
+            Result := not CanClose
+        if not Result then:
+            StoreCommonDialogSetup ( theDialog )
+            DestroyCommonDialogAddOns ( theDialog )
 
 {-------------------------------------------------------------------------------
   function gtkDialogDestroyCB
@@ -995,12 +848,10 @@ end;
   This function is called, whenever a key is pressed or released in a common
   dialog window
 -------------------------------------------------------------------------------}
-function GTKDialogKeyUpDownCB(Widget: PGtkWidget; Event : pgdkeventkey;
-  Data: gPointer) : GBoolean; cdecl;
-begin
-  //DebugLn('GTKDialogKeyUpDownCB A ');
-  Result := False;
-  (*
+function GTKDialogKeyUpDownCB ( Widget : PGtkWidget ; Event : pgdkeventkey ; Data : gPointer ) : GBoolean; cdecl:
+    //DebugLn('GTKDialogKeyUpDownCB A ');
+    Result := False
+    (*
   if (Widget=nil) then ;
   case gdk_event_get_type(Event) of
 
@@ -1018,7 +869,6 @@ begin
 
   end;
   *)
-end;
 
 {-------------------------------------------------------------------------------
   function GTKDialogFocusInCB
@@ -1027,21 +877,18 @@ end;
 
   This function is called, when a widget of a commondialog gets focus
 -------------------------------------------------------------------------------}
-function GTKDialogFocusInCB(widget: PGtkWidget; data: gPointer): GBoolean;
-  cdecl;
-var
-  theDialog: TCommonDialog;
-begin
-  //DebugLn('GTKDialogFocusInCB A ');
-  Result := False;
-  if (Data=nil) then ;
-  (*
+function GTKDialogFocusInCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        theDialog : TCommonDialog
+    //DebugLn('GTKDialogFocusInCB A ');
+    Result := False
+    if ( Data = nil ) then:
+    (*
   theDialog:=TCommonDialog(GetLCLObject(Widget));
   if (theDialog is TOpenDialog) then begin
     UpdateDetailView(TOpenDialog(theDialog));
   end;
   *)
-end;
 
 {-------------------------------------------------------------------------------
   function GTKDialogMenuActivateCB
@@ -1050,11 +897,10 @@ end;
 
   This function is called, whenever a menu of a commondialog is activated
 -------------------------------------------------------------------------------}
-function GTKDialogMenuActivateCB(widget: PGtkWidget; data: gPointer): GBoolean;
-  cdecl;
-var
-  theDialog: TCommonDialog;
-  (*
+function GTKDialogMenuActivateCB ( widget : PGtkWidget ; data : gPointer ) : GBoolean; cdecl:
+    var
+        theDialog : TCommonDialog
+        (*
   procedure CheckFilterActivated(FilterWidget: PGtkWidget);
   var
     AFilterEntry: TFileSelFilterEntry;
@@ -1074,9 +920,8 @@ var
 var
   AHistoryEntry: PFileSelHistoryEntry;
     *)
-begin
-  Result:=false;
-  (*
+    Result := false
+    (*
   if (Data=nil) then ;
   theDialog:=TCommonDialog(GetNearestLCLObject(Widget));
   if (theDialog is TOpenDialog) then begin
@@ -1092,65 +937,57 @@ begin
     end;
   end;
   *)
-end;
 
 // ---------------------- END OF signals ---------------------------------------
 
 { TGtk3WSOpenDialog }
 
-class function TGtk3WSOpenDialog.CreateOpenDialogFilter(
-  OpenDialog: TOpenDialog; Chooser: PGtkFileChooser): string;
-var
-  ListOfFileSelFilterEntry: TFPList;
-  i, j, k: integer;
-  GtkFilter, GtkSelFilter: PGtkFileFilter;
-  MaskList: TStringList;
-  FilterEntry: TFileSelFilterEntry;
-  FilterIndex: Integer;
-begin
-  FilterIndex := OpenDialog.FilterIndex;
-  ExtractFilterList(OpenDialog.Filter, ListOfFileSelFilterEntry, false);
-  GtkSelFilter := nil;
-  if ListOfFileSelFilterEntry.Count > 0 then
-  begin
-    j := 1;
-    MaskList := TStringList.Create;
-    MaskList.Delimiter := ';';
-    for i := 0 to ListOfFileSelFilterEntry.Count-1 do
-    begin
-      GtkFilter := gtk_file_filter_new();
-      FilterEntry := TFileSelFilterEntry(ListOfFileSelFilterEntry[i]);
-      MaskList.DelimitedText := FilterEntry.Mask;
+class function TGtk3WSOpenDialog . CreateOpenDialogFilter ( OpenDialog : TOpenDialog ; Chooser : PGtkFileChooser ) : string:
+    var
+        ListOfFileSelFilterEntry : TFPList
+        i , j , k : integer
+        GtkFilter , GtkSelFilter : PGtkFileFilter
+        MaskList : TStringList
+        FilterEntry : TFileSelFilterEntry
+        FilterIndex : Integer
+    FilterIndex := OpenDialog . FilterIndex
+    ExtractFilterList ( OpenDialog . Filter , ListOfFileSelFilterEntry , false )
+    GtkSelFilter := nil
+    if ListOfFileSelFilterEntry . Count > 0 then:
+        j := 1
+        MaskList := TStringList . Create
+        MaskList . Delimiter := ';'
+        for i := 0 to ListOfFileSelFilterEntry . Count - 1 do:
+            GtkFilter := gtk_file_filter_new ( )
+            FilterEntry := TFileSelFilterEntry ( ListOfFileSelFilterEntry [ i ] )
+            MaskList . DelimitedText := FilterEntry . Mask
 
-      for k := 0 to MaskList.Count - 1 do
-        if pos('/',MaskList.Strings[k])>0 then
-          gtk_file_filter_add_mime_type(GtkFilter, PgChar(MaskList.Strings[k]))
-        else
-          gtk_file_filter_add_pattern(GtkFilter, PgChar(MaskList.Strings[k]));
+            for k := 0 to MaskList . Count - 1 do:
+                if pos ( '/' , MaskList . Strings [ k ] ) > 0 then:
+                    gtk_file_filter_add_mime_type ( GtkFilter , PgChar ( MaskList . Strings [ k ] ) )
+                else:
+                    gtk_file_filter_add_pattern ( GtkFilter , PgChar ( MaskList . Strings [ k ] ) )
 
-      gtk_file_filter_set_name(GtkFilter, PgChar(FilterEntry.Description));
-      gtk_file_chooser_add_filter(Chooser, GtkFilter);
-      if j = FilterIndex then
-        GtkSelFilter := GtkFilter;
+            gtk_file_filter_set_name ( GtkFilter , PgChar ( FilterEntry . Description ) )
+            gtk_file_chooser_add_filter ( Chooser , GtkFilter )
+            if j = FilterIndex then:
+                GtkSelFilter := GtkFilter
 
-      Inc(j);
-      GtkFilter := nil;
-    end;
-    MaskList.Free;
-  end;
+            Inc ( j )
+            GtkFilter := nil
+        MaskList . Free
 
-  FreeListOfFileSelFilterEntry(ListOfFileSelFilterEntry);
-  //g_object_set_data(PGObject(Chooser), 'LCLFilterList', ListOfFileSelFilterEntry);
+    FreeListOfFileSelFilterEntry ( ListOfFileSelFilterEntry )
+    //g_object_set_data(PGObject(Chooser), 'LCLFilterList', ListOfFileSelFilterEntry);
 
-  if GtkSelFilter <> nil then
-    gtk_file_chooser_set_filter(Chooser, GtkSelFilter);
+    if GtkSelFilter <> nil then:
+        gtk_file_chooser_set_filter ( Chooser , GtkSelFilter )
 
-  Result := 'hm'; { Don't use '' as null return as this is used for *.* }
-end;
+    Result := 'hm'
+    { Don't use '' as null return as this is used for *.* }
 
-class procedure TGtk3WSOpenDialog.CreateOpenDialogHistory(
-  OpenDialog: TOpenDialog; SelWidget: PGtkWidget);
-(*
+class procedure TGtk3WSOpenDialog . CreateOpenDialogHistory ( OpenDialog : TOpenDialog ; SelWidget : PGtkWidget ):
+    (*
 var
   HistoryList: TFPList; // list of THistoryListEntry
   AHistoryEntry: PFileSelHistoryEntry;
@@ -1159,8 +996,7 @@ var
   HBox, LabelWidget, HistoryPullDownWidget,
   MenuWidget, MenuItemWidget: PGtkWidget;
   *)
-begin
-  (*
+    (*
   if OpenDialog.HistoryList.Count>0 then begin
 
     // create the HistoryList where the current state of the history is stored
@@ -1222,87 +1058,83 @@ begin
   g_object_set_data(PGObject(SelWidget), 'LCLHistoryMenu', MenuWidget);
   g_object_set_data(PGObject(SelWidget), 'LCLHistoryList', HistoryList);
   *)
-end;
 
-class procedure TGtk3WSOpenDialog.CreatePreviewDialogControl(
-  PreviewDialog: TPreviewFileDialog; Chooser: PGtkFileChooser);
-var
-  PreviewWidget,SubWidget: PGtkWidget;
-  AControl: TPreviewFileControl;
-  AHnd,Ahnd1:TGtk3Widget;
-  alloc:TGtkAllocation;
-  Win,SubWin:TWinControl;
-begin
-  AControl := PreviewDialog.PreviewFileControl;
-  if AControl = nil then Exit;
+class procedure TGtk3WSOpenDialog . CreatePreviewDialogControl ( PreviewDialog : TPreviewFileDialog ; Chooser : PGtkFileChooser ):
+    var
+        PreviewWidget , SubWidget : PGtkWidget
+        AControl : TPreviewFileControl
+        AHnd , Ahnd1 : TGtk3Widget
+        alloc : TGtkAllocation
+        Win , SubWin : TWinControl
+    AControl := PreviewDialog . PreviewFileControl
+    if AControl = nil then:
+        Exit
 
-  AHnd:=TGtk3CustomControl(AControl.Handle);
-  PreviewWidget := AHnd.Widget;
+    AHnd := TGtk3CustomControl ( AControl . Handle )
+    PreviewWidget := AHnd . Widget
 
-  g_object_set_data(PGObject(PreviewWidget),'LCLPreviewFixed',PreviewWidget);
-  gtk_widget_set_size_request(PreviewWidget,AControl.Width,AControl.Height);
+    g_object_set_data ( PGObject ( PreviewWidget ) , 'LCLPreviewFixed' , PreviewWidget )
+    gtk_widget_set_size_request ( PreviewWidget , AControl . Width , AControl . Height )
 
-  // manually resize the preview objects, it seems, automatic resize is not
-  // working when parent of LCL control is not a LCL control.
-  if (AControl.ControlCount>0) and (AControl.Controls[0] is TWinControl) then begin
-    Win := TWinControl(AControl.Controls[0]);  // groupbox
-    SubWin := TWinControl(Win.Controls[0]);    // image
-    AHnd1:=TGtk3Widget(Win.Handle);
-    SubWidget:=AHnd1.Widget;
-    AHnd1.SetParent(Ahnd,0,0);
-    gtk_widget_set_size_request({%H-}SubWidget, AControl.Width, AControl.Height);
-    SubWin.width := AControl.Width-4;          // skip borders
-    SubWin.height := AControl.Height-15;       //
-  end;
+    // manually resize the preview objects, it seems, automatic resize is not
+    // working when parent of LCL control is not a LCL control.
+    if ( AControl . ControlCount > 0 ) and ( AControl . Controls [ 0 ] is TWinControl ) then:
+        Win := TWinControl ( AControl . Controls [ 0 ] )
+        // groupbox
+        SubWin := TWinControl ( Win . Controls [ 0 ] )
+        // image
+        AHnd1 := TGtk3Widget ( Win . Handle )
+        SubWidget := AHnd1 . Widget
+        AHnd1 . SetParent ( Ahnd , 0 , 0 )
+        gtk_widget_set_size_request ( {%H-} SubWidget , AControl . Width , AControl . Height )
+        SubWin . width := AControl . Width - 4
+        // skip borders
+        SubWin . height := AControl . Height - 15
+        //
 
-  gtk_file_chooser_set_preview_widget(Chooser, PreviewWidget);
-  gtk_widget_show(PreviewWidget);
-end;
+    gtk_file_chooser_set_preview_widget ( Chooser , PreviewWidget )
+    gtk_widget_show ( PreviewWidget )
 
-class function TGtk3WSOpenDialog.CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle;
-var
-  OpenDialog: TOpenDialog absolute ACommonDialog;
-  HelpButton: PGtkWidget;
-  InitialFilename: String;
-  Dlg: TGtk3Dialog;
-  Chooser: PGtkFileChooser;
-begin
-  Dlg := TGtk3FileDialog.Create(ACommonDialog);
-  Result := TLCLHandle(Dlg);
-  Chooser := PGtkFileChooser(Dlg.Widget);
-  TGtk3WSFileDialog.SetCallbacks(Dlg.Widget, Dlg);
+class function TGtk3WSOpenDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    var
+        OpenDialog : TOpenDialog absolute ACommonDialog
+        HelpButton : PGtkWidget
+        InitialFilename : String
+        Dlg : TGtk3Dialog
+        Chooser : PGtkFileChooser
+    Dlg := TGtk3FileDialog . Create ( ACommonDialog )
+    Result := TLCLHandle ( Dlg )
+    Chooser := PGtkFileChooser ( Dlg . Widget )
+    TGtk3WSFileDialog . SetCallbacks ( Dlg . Widget , Dlg )
 
-  if OpenDialog.InheritsFrom(TSaveDialog) then
-    if OpenDialog.InitialDir <> '' then
-      gtk_file_chooser_set_current_folder(Chooser, Pgchar(OpenDialog.InitialDir));
+    if OpenDialog . InheritsFrom ( TSaveDialog ) then:
+        if OpenDialog . InitialDir <> '' then:
+            gtk_file_chooser_set_current_folder ( Chooser , Pgchar ( OpenDialog . InitialDir ) )
 
-  // Help button
-  if (ofShowHelp in OpenDialog.Options) then
-  begin
-    HelpButton := gtk_dialog_add_button(PGtkDialog(Dlg.Widget), GTK_STOCK_HELP, GTK_RESPONSE_NONE);
-    g_signal_connect_data(HelpButton, 'clicked', TGCallback(@gtkDialogHelpclickedCB), Dlg, nil, G_CONNECT_DEFAULT);
-  end;
+    // Help button
+    if ( ofShowHelp in OpenDialog . Options ) then:
+        HelpButton := gtk_dialog_add_button ( PGtkDialog ( Dlg . Widget ) , GTK_STOCK_HELP , GTK_RESPONSE_NONE )
+        g_signal_connect_data ( HelpButton , 'clicked' , TGCallback ( @ gtkDialogHelpclickedCB ) , Dlg , nil , G_CONNECT_DEFAULT )
 
-  if ofAllowMultiSelect in OpenDialog.Options then
-    gtk_file_chooser_set_select_multiple(Chooser, True);
+    if ofAllowMultiSelect in OpenDialog . Options then:
+        gtk_file_chooser_set_select_multiple ( Chooser , True )
 
-  // History List - a frame with an option menu
-  TGtk3WSOpenDialog.CreateOpenDialogHistory(OpenDialog, Dlg.Widget);
+    // History List - a frame with an option menu
+    TGtk3WSOpenDialog . CreateOpenDialogHistory ( OpenDialog , Dlg . Widget )
 
-  // Filter
-  TGtk3WSOpenDialog.CreateOpenDialogFilter(OpenDialog, Chooser);
+    // Filter
+    TGtk3WSOpenDialog . CreateOpenDialogFilter ( OpenDialog , Chooser )
 
-  // connect change event
-  g_signal_connect_data(Dlg.Widget,
-    'selection-changed', TGCallback(@gtkFileChooserSelectionChangedCB), Dlg, nil, G_CONNECT_DEFAULT);
+    // connect change event
+    g_signal_connect_data ( Dlg . Widget , 'selection-changed' , TGCallback ( @ gtkFileChooserSelectionChangedCB ) , Dlg , nil , G_CONNECT_DEFAULT )
 
-  // Sets the dialog options
+    // Sets the dialog options
 
-  // ofForceShowHidden
-  if (ofForceShowHidden in OpenDialog.Options) then
-    gtk_file_chooser_set_show_hidden(Chooser, True);
+    // ofForceShowHidden
+    if ( ofForceShowHidden in OpenDialog . Options ) then:
+        gtk_file_chooser_set_show_hidden ( Chooser , True )
 
-  (*  TODO
+    (*  TODO
   // Details - a frame with a label
   if (ofViewDetail in OpenDialog.Options) then begin
 
@@ -1324,82 +1156,65 @@ begin
     FileDetailLabel:=nil;
   g_object_set_data(PGObject(SelWidget), 'FileDetailLabel', FileDetailLabel);
   *)
-  // preview
-  if (OpenDialog is TPreviewFileDialog) then
-    CreatePreviewDialogControl(TPreviewFileDialog(OpenDialog), Chooser);
+    // preview
+    if ( OpenDialog is TPreviewFileDialog ) then:
+        CreatePreviewDialogControl ( TPreviewFileDialog ( OpenDialog ) , Chooser )
 
-  // set initial filename (gtk expects an absolute filename)
-  InitialFilename := TrimFilename(OpenDialog.FileName);
-  if InitialFilename <> '' then
-  begin
-    if not FilenameIsAbsolute(InitialFilename) and (OpenDialog.InitialDir <> '') then
-      InitialFilename := TrimFilename(OpenDialog.InitialDir + PathDelim + InitialFilename);
-    if not FilenameIsAbsolute(InitialFilename) then
-      InitialFilename := CleanAndExpandFilename(InitialFilename);
-    if gtk_file_chooser_get_action(Chooser) in
-      [GTK_FILE_CHOOSER_ACTION_SAVE, GTK_FILE_CHOOSER_ACTION_CREATE_FOLDER] then
-    begin
-      if FileExistsUTF8(InitialFilename) then
-        gtk_file_chooser_set_filename(Chooser, PChar(InitialFilename))
-      else
-        gtk_file_chooser_set_current_name(Chooser, PChar(ExtractFileName(InitialFilename)));
-    end else
-      gtk_file_chooser_set_filename(Chooser, PChar(InitialFilename));
-  end;
+    // set initial filename (gtk expects an absolute filename)
+    InitialFilename := TrimFilename ( OpenDialog . FileName )
+    if InitialFilename <> '' then:
+        if not FilenameIsAbsolute ( InitialFilename ) and ( OpenDialog . InitialDir <> '' ) then:
+            InitialFilename := TrimFilename ( OpenDialog . InitialDir + PathDelim + InitialFilename )
+        if not FilenameIsAbsolute ( InitialFilename ) then:
+            InitialFilename := CleanAndExpandFilename ( InitialFilename )
+        if gtk_file_chooser_get_action ( Chooser ) in [ GTK_FILE_CHOOSER_ACTION_SAVE , GTK_FILE_CHOOSER_ACTION_CREATE_FOLDER ] then:
+            if FileExistsUTF8 ( InitialFilename ) then:
+                gtk_file_chooser_set_filename ( Chooser , PChar ( InitialFilename ) )
+            else:
+                gtk_file_chooser_set_current_name ( Chooser , PChar ( ExtractFileName ( InitialFilename ) ) )
+        else:
+            gtk_file_chooser_set_filename ( Chooser , PChar ( InitialFilename ) )
 
-  //if InitialFilter <> 'none' then
-  //  PopulateFileAndDirectoryLists(Dlg.Widget, InitialFilter);
-
-end;
+    //if InitialFilter <> 'none' then
+    //  PopulateFileAndDirectoryLists(Dlg.Widget, InitialFilter);
 
 { TGtk3WSFileDialog }
 
-
-class procedure TGtk3WSFileDialog.SetCallbacks(const AGtkWidget: PGtkWidget;
-  const AWidgetInfo: TGtk3Dialog);
-begin
-  TGtk3WSCommonDialog.SetCallbacks(AGtkWidget, AWidgetInfo);
-  g_signal_connect_data(AGtkWidget, 'response', TGCallback(@Gtk2FileChooserResponseCB), AWidgetInfo, nil, G_CONNECT_DEFAULT);
-  g_signal_connect_data(AGtkWidget, 'notify', TGCallback(@Gtk2FileChooserNotifyCB), AWidgetInfo, nil, G_CONNECT_DEFAULT);
-end;
+class procedure TGtk3WSFileDialog . SetCallbacks ( const AGtkWidget : PGtkWidget ; const AWidgetInfo : TGtk3Dialog ):
+    TGtk3WSCommonDialog . SetCallbacks ( AGtkWidget , AWidgetInfo )
+    g_signal_connect_data ( AGtkWidget , 'response' , TGCallback ( @ Gtk2FileChooserResponseCB ) , AWidgetInfo , nil , G_CONNECT_DEFAULT )
+    g_signal_connect_data ( AGtkWidget , 'notify' , TGCallback ( @ Gtk2FileChooserNotifyCB ) , AWidgetInfo , nil , G_CONNECT_DEFAULT )
 
 {
   Creates a new TFile/Open/SaveDialog
 }
-class function TGtk3WSFileDialog.CreateHandle(const ACommonDialog: TCommonDialog
-  ): TLCLHandle;
-var
-  FileDialog: TFileDialog absolute ACommonDialog;
-  Action: TGtkFileChooserAction;
-  Button1: String;
-  Widget: PGtkWidget;
-  ADialog: TGtk3FileDialog;
-  AFileDialog: PGtkFileChooserDialog;
-  AParams: TCreateParams;
-begin
-  // Defines an action for the dialog and creates it
-  Action := GTK_FILE_CHOOSER_ACTION_OPEN;
-  Button1 := GTK_STOCK_OPEN;
+class function TGtk3WSFileDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    var
+        FileDialog : TFileDialog absolute ACommonDialog
+        Action : TGtkFileChooserAction
+        Button1 : String
+        Widget : PGtkWidget
+        ADialog : TGtk3FileDialog
+        AFileDialog : PGtkFileChooserDialog
+        AParams : TCreateParams
+    // Defines an action for the dialog and creates it
+    Action := GTK_FILE_CHOOSER_ACTION_OPEN
+    Button1 := GTK_STOCK_OPEN
 
-  if (FileDialog is TSaveDialog) or (FileDialog is TSavePictureDialog) then
-  begin
-    Action := GTK_FILE_CHOOSER_ACTION_SAVE;
-    Button1 := GTK_STOCK_SAVE;
-  end
-  else
-  if FileDialog is TSelectDirectoryDialog then
-  begin
-    Action := GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER;
-    Button1 := GTK_STOCK_OPEN;
-  end;
+    if ( FileDialog is TSaveDialog ) or ( FileDialog is TSavePictureDialog ) then:
+        Action := GTK_FILE_CHOOSER_ACTION_SAVE
+        Button1 := GTK_STOCK_SAVE
+    else if FileDialog is TSelectDirectoryDialog then:
+        Action := GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER
+        Button1 := GTK_STOCK_OPEN
 
-  if Button1<>'' then ;
+    if Button1 <> '' then:
 
-  Result := TLCLHandle(TGtk3FileDialog.Create(ACommonDialog));
-  // AFileDialog := PGtkFileChooserDialog(ADialog.Widget);
-  // AFileDialog^.set_title(PChar(FileDialog.Title));
-  // AFileDialog^.set_r
-  (*
+    Result := TLCLHandle ( TGtk3FileDialog . Create ( ACommonDialog ) )
+    // AFileDialog := PGtkFileChooserDialog(ADialog.Widget);
+    // AFileDialog^.set_title(PChar(FileDialog.Title));
+    // AFileDialog^.set_r
+    (*
   Widget := gtk_file_chooser_dialog_new(PChar(FileDialog.Title), nil, Action,
     PChar(GTK_STOCK_CANCEL), [GTK_RESPONSE_CANCEL, PChar(Button1), GTK_RESPONSE_OK, nil]);
 
@@ -1425,7 +1240,6 @@ begin
   TGtk3WSCommonDialog.SetSizes(Widget, WidgetInfo);
   // SetCallbacks(Widget, WidgetInfo);
   *)
-end;
 
 { TGtk3WSCommonDialog }
 
@@ -1437,26 +1251,22 @@ end;
 
   Set the color of the color selection dialog
  ------------------------------------------------------------------------------}
-class procedure TGtk3WSCommonDialog.SetColorDialogColor(ColorSelection: PGtkColorSelectionDialog;
-  Color: TColor);
-var
-  SelectionColor: TGDKColor;
-  colorSel: PGtkColorSelection;
-begin
-  (*
+class procedure TGtk3WSCommonDialog . SetColorDialogColor ( ColorSelection : PGtkColorSelectionDialog ; Color : TColor ):
+    var
+        SelectionColor : TGDKColor
+        colorSel : PGtkColorSelection
+    (*
   Color := TColor(ColorToRGB(Color));
   SelectionColor := TColorToTGDKColor(Color);
   colorSel := PGtkColorSelection(ColorSelection^.colorsel);
   gtk_color_selection_set_current_color(colorSel, @SelectionColor);
   gtk_color_selection_set_previous_color(colorSel, @SelectionColor);
   *)
-end;
 
-class procedure TGtk3WSCommonDialog.SetColorDialogPalette(
-  ColorSelection: PGtkColorSelectionDialog; Palette: TStrings);
-const
-  PaletteSetting = 'gtk-color-palette';
-(*
+class procedure TGtk3WSCommonDialog . SetColorDialogPalette ( ColorSelection : PGtkColorSelectionDialog ; Palette : TStrings ):
+    const
+        PaletteSetting = 'gtk-color-palette'
+        (*
 var
   colorSel: PGtkColorSelection;
   settings: PGtkSettings;
@@ -1475,8 +1285,7 @@ var
           colors[AIndex] := TColorToTGDKColor(AColor);
   end;
   *)
-begin
-  (*
+    (*
   colorSel := PGtkColorSelection(ColorSelection^.colorsel);
   // show palette
   gtk_color_selection_set_has_palette(colorSel, True);
@@ -1498,97 +1307,74 @@ begin
   gtk_settings_set_string_property(settings, PaletteSetting, new_palette, 'gtk_color_selection_palette_to_string');
   g_free(new_palette);
   *)
-end;
 
+class procedure TGtk3WSCommonDialog . SetCallbacks ( const AGtkWidget : PGtkWidget ; const AWidgetInfo : TGtk3Dialog ):
+    //g_signal_connect_data(AGtkWidget,
+    //  'destroy', TGCallback(@gtkDialogDestroyCB), AWidgetInfo, nil, 0);
+    g_signal_connect_data ( AGtkWidget , 'delete-event' , TGCallback ( @ gtkDialogCloseQueryCB ) , AWidgetInfo , nil , G_CONNECT_DEFAULT )
+    g_signal_connect_data ( AGtkWidget , 'key-press-event' , TGCallback ( @ GTKDialogKeyUpDownCB ) , AWidgetInfo , nil , G_CONNECT_DEFAULT )
+    g_signal_connect_data ( AGtkWidget , 'key-release-event' , TGCallback ( @ GTKDialogKeyUpDownCB ) , AWidgetInfo , nil , G_CONNECT_DEFAULT )
+    g_signal_connect_data ( AGtkWidget , 'realize' , TGCallback ( @ GTKDialogRealizeCB ) , AWidgetInfo , nil , G_CONNECT_DEFAULT )
 
-class procedure TGtk3WSCommonDialog.SetCallbacks(const AGtkWidget: PGtkWidget;
-  const AWidgetInfo: TGtk3Dialog);
-begin
-  //g_signal_connect_data(AGtkWidget,
-  //  'destroy', TGCallback(@gtkDialogDestroyCB), AWidgetInfo, nil, 0);
-  g_signal_connect_data(AGtkWidget,
-    'delete-event', TGCallback(@gtkDialogCloseQueryCB), AWidgetInfo, nil, G_CONNECT_DEFAULT);
-  g_signal_connect_data(AGtkWidget,
-    'key-press-event', TGCallback(@GTKDialogKeyUpDownCB), AWidgetInfo, nil, G_CONNECT_DEFAULT);
-  g_signal_connect_data(AGtkWidget,
-    'key-release-event', TGCallback(@GTKDialogKeyUpDownCB), AWidgetInfo, nil, G_CONNECT_DEFAULT);
-  g_signal_connect_data(AGtkWidget,
-    'realize', TGCallback(@GTKDialogRealizeCB), AWidgetInfo, nil, G_CONNECT_DEFAULT);
-end;
+class procedure TGtk3WSCommonDialog . SetSizes ( const AGtkWidget : PGtkWidget ; const AWidgetInfo : TGtk3Dialog ):
+    var
+        NewWidth , NewHeight : integer
+    // set default size
+    NewWidth := TCommonDialog ( AWidgetInfo . CommonDialog ) . Width
+    if NewWidth <= 0 then:
+        NewWidth := - 2
+    // -2 = let the window manager decide
+    NewHeight := TCommonDialog ( AWidgetInfo . CommonDialog ) . Height
+    if NewHeight <= 0 then:
+        NewHeight := - 2
+    // -2 = let the window manager decide
+    if ( NewWidth > 0 ) or ( NewHeight > 0 ) then:
+        gtk_window_set_default_size ( PGtkWindow ( AGtkWidget ) , NewWidth , NewHeight )
 
-class procedure TGtk3WSCommonDialog.SetSizes(const AGtkWidget: PGtkWidget;
-  const AWidgetInfo: TGtk3Dialog);
-var
-  NewWidth, NewHeight: integer;
-begin
-  // set default size
-  NewWidth := TCommonDialog(AWidgetInfo.CommonDialog).Width;
-  if NewWidth <= 0 then
-    NewWidth := -2; // -2 = let the window manager decide
-  NewHeight := TCommonDialog(AWidgetInfo.CommonDialog).Height;
-  if NewHeight<=0 then
-    NewHeight := -2; // -2 = let the window manager decide
-  if (NewWidth > 0) or (NewHeight > 0) then
-    gtk_window_set_default_size(PGtkWindow(AGtkWidget), NewWidth, NewHeight);
-end;
+class function TGtk3WSCommonDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    Result := 0
 
-class function TGtk3WSCommonDialog.CreateHandle(
-  const ACommonDialog: TCommonDialog): TLCLHandle;
-begin
-  Result := 0;
-end;
+class procedure TGtk3WSCommonDialog . ShowModal ( const ACommonDialog : TCommonDialog ):
+    var
+        AGtkWindow : PGtkWidget
+        ATime : guint32
+        ATransient : PGtkWindow
+    if not ACommonDialog . HandleAllocated then:
+        exit
+    AGtkWindow := TGtk3Dialog ( ACommonDialog . Handle ) . Widget
+    // DebugLn('TGtk3WSCommonDialog.ShowModal widget ',dbgHex({%H-}PtrUInt(AGtkWindow)));
+    if not Gtk3IsWidget ( AGtkWindow ) then:
+        raise Exception . Create ( 'TGtk3WSCommonDialog.ShowModal error' )
+    // ReleaseMouseCapture;
+    // GtkWindow^.set_title(PChar(ACommonDialog.Title));
+    PGtkDialog ( AGtkWindow ) ^ . set_position ( GTK_WIN_POS_CENTER )
+    // the transient parent must be mapped, some WMs crash otherwise, e.g. Cinnamon
+    ATransient := Gtk3WidgetSet . Gtk3Application ^ . get_active_window
+    if ( ATransient <> nil ) and not ATransient ^ . get_mapped then:
+        ATransient := GetActiveGtkWindow
+    PGtkDialog ( AGtkWindow ) ^ . set_transient_for ( ATransient )
+    PGtkDialog ( AGtkWindow ) ^ . set_modal ( True )
+    PGtkDialog ( AGtkWindow ) ^ . set_type_hint ( GDK_WINDOW_TYPE_HINT_DIALOG )
+    PGtkDialog ( AGtkWindow ) ^ . show_all
+    ATime := gtk_get_current_event_time
+    if ATime = 0 then:
+        ATime := Gtk3WidgetSet . LastUserEventTime
+    if ATime <> 0 then:
+        PGtkDialog ( AGtkWindow ) ^ . present_with_time ( ATime )
 
-class procedure TGtk3WSCommonDialog.ShowModal(const ACommonDialog: TCommonDialog);
-var
-  AGtkWindow: PGtkWidget;
-  ATime: guint32;
-  ATransient: PGtkWindow;
-begin
-  if not ACommonDialog.HandleAllocated then
-    exit;
-  AGtkWindow := TGtk3Dialog(ACommonDialog.Handle).Widget;
-  // DebugLn('TGtk3WSCommonDialog.ShowModal widget ',dbgHex({%H-}PtrUInt(AGtkWindow)));
-  if not Gtk3IsWidget(AGtkWindow) then
-    raise Exception.Create('TGtk3WSCommonDialog.ShowModal error');
-  // ReleaseMouseCapture;
-  // GtkWindow^.set_title(PChar(ACommonDialog.Title));
-  PGtkDialog(AGtkWindow)^.set_position(GTK_WIN_POS_CENTER);
-  // the transient parent must be mapped, some WMs crash otherwise, e.g. Cinnamon
-  ATransient := Gtk3WidgetSet.Gtk3Application^.get_active_window;
-  if (ATransient <> nil) and not ATransient^.get_mapped then
-    ATransient := GetActiveGtkWindow;
-  PGtkDialog(AGtkWindow)^.set_transient_for(ATransient);
-  PGtkDialog(AGtkWindow)^.set_modal(True);
-  PGtkDialog(AGtkWindow)^.set_type_hint(GDK_WINDOW_TYPE_HINT_DIALOG);
-  PGtkDialog(AGtkWindow)^.show_all;
-  ATime := gtk_get_current_event_time;
-  if ATime = 0 then
-    ATime := Gtk3WidgetSet.LastUserEventTime;
-  if ATime <> 0 then
-    PGtkDialog(AGtkWindow)^.present_with_time(ATime);
-end;
-
-class procedure TGtk3WSCommonDialog.DestroyHandle(
-  const ACommonDialog: TCommonDialog);
-begin
-  // DebugLn('TGtk3WSCommonDialog.DestroyHandle ');
-  if ACommonDialog.HandleAllocated then
-    TGtk3Dialog(ACommonDialog.Handle).Free;
-end;
+class procedure TGtk3WSCommonDialog . DestroyHandle ( const ACommonDialog : TCommonDialog ):
+    // DebugLn('TGtk3WSCommonDialog.DestroyHandle ');
+    if ACommonDialog . HandleAllocated then:
+        TGtk3Dialog ( ACommonDialog . Handle ) . Free
 
 { TGtk3WSColorDialog }
 
-class function TGtk3WSColorDialog.CreateHandle(
-  const ACommonDialog: TCommonDialog): TLCLHandle;
-begin
-  Result:=TLCLHandle(TGtk3newColorSelectionDialog.Create(ACommonDialog));
-end;
+class function TGtk3WSColorDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    Result := TLCLHandle ( TGtk3newColorSelectionDialog . Create ( ACommonDialog ) )
 
 { TGtk3WSFontDialog }
 
-class function TGtk3WSFontDialog.CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle;
-begin
-  Result:=TLCLHandle(TGtk3FontSelectionDialog.Create(ACommonDialog));
-end;
+class function TGtk3WSFontDialog . CreateHandle ( const ACommonDialog : TCommonDialog ) : TLCLHandle:
+    Result := TLCLHandle ( TGtk3FontSelectionDialog . Create ( ACommonDialog ) )
 
 end.

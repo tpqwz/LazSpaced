@@ -14,202 +14,162 @@
   for details about the license.
  *****************************************************************************
 }
-unit FpGuiWSComCtrls;
+unit FpGuiWSComCtrls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // Bindings
-  fpguiwsprivate,
-  // LCL
-  Classes,
-  ComCtrls, Controls, LCLType,
-  // Widgetset
-  WSComCtrls, WSLCLClasses;
+// Bindings
+// LCL
+// Widgetset
+uses fpguiwsprivate , Classes , ComCtrls , Controls , LCLType , WSComCtrls , WSLCLClasses
 
 type
-  { TFpGuiWSCustomPage }
+    { TFpGuiWSCustomPage }
 
-  TFpGuiWSCustomPage = class(TWSCustomPage)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomPage = class ( TWSCustomPage ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomNotebook }
+    { TFpGuiWSCustomNotebook }
 
-  TFpGuiWSCustomNotebook = class(TWSCustomTabControl)
-  private
-  protected
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): HWND; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-  end;
+    TFpGuiWSCustomNotebook = class ( TWSCustomTabControl ):
+        private
+        protected
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
 
-  { TFpGuiWSStatusBar }
+    { TFpGuiWSStatusBar }
 
-  TFpGuiWSStatusBar = class(TWSStatusBar)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSStatusBar = class ( TWSStatusBar ):
+        private
+        protected
+        public
 
-  { TFpGuiWSTabSheet }
+    { TFpGuiWSTabSheet }
 
-  TFpGuiWSTabSheet = class(TWSTabSheet)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSTabSheet = class ( TWSTabSheet ):
+        private
+        protected
+        public
 
-  { TFpGuiWSPageControl }
+    { TFpGuiWSPageControl }
 
-  TFpGuiWSPageControl = class(TWSPageControl)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSPageControl = class ( TWSPageControl ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomListView }
+    { TFpGuiWSCustomListView }
 
-  TFpGuiWSCustomListView = class(TWSCustomListView)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomListView = class ( TWSCustomListView ):
+        private
+        protected
+        public
 
-  { TFpGuiWSListView }
+    { TFpGuiWSListView }
 
-  TFpGuiWSListView = class(TWSListView)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSListView = class ( TWSListView ):
+        private
+        protected
+        public
 
-  { TFpGuiWSProgressBar }
+    { TFpGuiWSProgressBar }
 
-  TFpGuiWSProgressBar = class(TWSProgressBar)
-  private
-  protected
-  public
-  published
-    class function  CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure DestroyHandle(const AWinControl: TWinControl); override;
-    class procedure ApplyChanges(const AProgressBar: TCustomProgressBar); override;
-    class procedure SetPosition(const AProgressBar: TCustomProgressBar; const NewPosition: integer); override;
-//    class procedure SetStyle(const AProgressBar: TCustomProgressBar; const NewStyle: TProgressBarStyle); override;
-  end;
+    TFpGuiWSProgressBar = class ( TWSProgressBar ):
+        private
+        protected
+        public
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure DestroyHandle ( const AWinControl : TWinControl ); override;
+        class procedure ApplyChanges ( const AProgressBar : TCustomProgressBar ); override;
+        //    class procedure SetStyle(const AProgressBar: TCustomProgressBar; const NewStyle: TProgressBarStyle); override;
+        class procedure SetPosition ( const AProgressBar : TCustomProgressBar ; const NewPosition : integer ); override;
 
-  { TFpGuiWSCustomUpDown }
+    { TFpGuiWSCustomUpDown }
 
-  TFpGuiWSCustomUpDown = class(TWSCustomUpDown)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomUpDown = class ( TWSCustomUpDown ):
+        private
+        protected
+        public
 
-  { TFpGuiWSUpDown }
+    { TFpGuiWSUpDown }
 
-  TFpGuiWSUpDown = class(TWSUpDown)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSUpDown = class ( TWSUpDown ):
+        private
+        protected
+        public
 
-  { TFpGuiWSToolButton }
+    { TFpGuiWSToolButton }
 
-  TFpGuiWSToolButton = class(TWSToolButton)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSToolButton = class ( TWSToolButton ):
+        private
+        protected
+        public
 
-  { TFpGuiWSToolBar }
+    { TFpGuiWSToolBar }
 
-  TFpGuiWSToolBar = class(TWSToolBar)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSToolBar = class ( TWSToolBar ):
+        private
+        protected
+        public
 
-  { TFpGuiWSTrackBar }
+    { TFpGuiWSTrackBar }
 
-  TFpGuiWSTrackBar = class(TWSTrackBar)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSTrackBar = class ( TWSTrackBar ):
+        private
+        protected
+        public
 
-  { TFpGuiWSCustomTreeView }
+    { TFpGuiWSCustomTreeView }
 
-  TFpGuiWSCustomTreeView = class(TWSCustomTreeView)
-  private
-  protected
-  public
-  end;
+    TFpGuiWSCustomTreeView = class ( TWSCustomTreeView ):
+        private
+        protected
+        public
 
-  { TFpGuiWSTreeView }
+    { TFpGuiWSTreeView }
 
-  TFpGuiWSTreeView = class(TWSTreeView)
-  private
-  protected
-  public
-  end;
-
+    TFpGuiWSTreeView = class ( TWSTreeView ):
+        private
+        protected
+        public
 
 implementation
 
-uses
-  fpg_progressbar;
+uses fpg_progressbar
 
 { TFpGuiWSProgressBar }
 
-class function TFpGuiWSProgressBar.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): TLCLHandle;
-begin
-  Result := TLCLHandle(TFPGUIPrivateProgressBar.Create(AWinControl, AParams));
-end;
+class function TFpGuiWSProgressBar . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    Result := TLCLHandle ( TFPGUIPrivateProgressBar . Create ( AWinControl , AParams ) )
 
-class procedure TFpGuiWSProgressBar.DestroyHandle(const AWinControl: TWinControl);
-begin
-  TFPGUIPrivateProgressBar(AWinControl.Handle).Free;
-  AWinControl.Handle := 0;
-end;
+class procedure TFpGuiWSProgressBar . DestroyHandle ( const AWinControl : TWinControl ):
+    TFPGUIPrivateProgressBar ( AWinControl . Handle ) . Free
+    AWinControl . Handle := 0
 
-class procedure TFpGuiWSProgressBar.ApplyChanges(
-  const AProgressBar: TCustomProgressBar);
-begin
-  SetPosition(AProgressBar, AProgressBar.Position);
-end;
+class procedure TFpGuiWSProgressBar . ApplyChanges ( const AProgressBar : TCustomProgressBar ):
+    SetPosition ( AProgressBar , AProgressBar . Position )
 
-class procedure TFpGuiWSProgressBar.SetPosition(
-  const AProgressBar: TCustomProgressBar; const NewPosition: integer);
-var
-  lProgressBar: TfpgProgressBar;
-begin
-  lProgressBar := TFPGUIPrivateProgressBar(AProgressBar.Handle).ProgressBar;
-  lProgressBar.Position := NewPosition;
-end;
+class procedure TFpGuiWSProgressBar . SetPosition ( const AProgressBar : TCustomProgressBar ; const NewPosition : integer ):
+    var
+        lProgressBar : TfpgProgressBar
+    lProgressBar := TFPGUIPrivateProgressBar ( AProgressBar . Handle ) . ProgressBar
+    lProgressBar . Position := NewPosition
 
 { TFpGuiWSCustomNotebook }
 
-class function TFpGuiWSCustomNotebook.CreateHandle(
-  const AWinControl: TWinControl; const AParams: TCreateParams): HWND;
-begin
-  Result := TLCLHandle(TFPGUIPrivatePageControl.Create(AWinControl, AParams));
-end;
+class function TFpGuiWSCustomNotebook . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND:
+    Result := TLCLHandle ( TFPGUIPrivatePageControl . Create ( AWinControl , AParams ) )
 
-class procedure TFpGuiWSCustomNotebook.DestroyHandle(
-  const AWinControl: TWinControl);
-begin
-  TFPGUIPrivatePageControl(AWinControl.Handle).Free;
+class procedure TFpGuiWSCustomNotebook . DestroyHandle ( const AWinControl : TWinControl ):
+    TFPGUIPrivatePageControl ( AWinControl . Handle ) . Free
 
-  AWinControl.Handle := 0;
-end;
-
+    AWinControl . Handle := 0
 
 end.
-

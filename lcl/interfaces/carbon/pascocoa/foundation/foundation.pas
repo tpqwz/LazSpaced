@@ -1,24 +1,25 @@
-unit foundation;
+unit foundation
 
 {$ifdef fpc}
-  {$mode objfpc}{$H+}
-  {$packrecords c}
+{$mode objfpc}
+{$H+}
+{$packrecords c}
 {$endif}
 
 {$linkframework Cocoa}
 
 interface
 
-uses SysUtils, ctypes, lobjc, MacOSAll;
+uses SysUtils , ctypes , lobjc , MacOSAll
 
 {$define HEADER}
 {$include Foundation.inc}
 {$undef HEADER}
 
 type
-{$define CLASSES}
-{$include Foundation.inc}
-{$undef CLASSES}
+    {$define CLASSES}
+    {$include Foundation.inc}
+    {$undef CLASSES}
 
 implementation
 
@@ -27,4 +28,3 @@ implementation
 {$undef IMPLEMENTATION}
 
 end.
-

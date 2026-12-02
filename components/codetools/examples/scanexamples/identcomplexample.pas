@@ -1,16 +1,11 @@
-unit IdentComplExample; 
+unit IdentComplExample
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
-  
+uses Classes , SysUtils
+
 type
-  TMyClass = class(
-
-implementation
-
-end.
-
+    TMyClass = class ( implementation end .:

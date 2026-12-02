@@ -23,139 +23,115 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frClarifyCaseBlocks;
+unit frClarifyCaseBlocks
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls, ExtCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , ExtCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfClarifyCaseBlocks }
+    { TfClarifyCaseBlocks }
 
-  TfClarifyCaseBlocks = class(TAbstractIDEOptionsEditor)
-    rgLabelBegin: TRadioGroup;
-    rgLabel: TRadioGroup;
-    Label1: TLabel;
-    rgCaseLabel: TRadioGroup;
-    rgElseCase: TRadioGroup;
-    rgCaseBegin: TRadioGroup;
-    rgCaseElseBegin: TRadioGroup;
-    procedure FrameResize(Sender:TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfClarifyCaseBlocks = class ( TAbstractIDEOptionsEditor ):
+        rgLabelBegin : TRadioGroup
+        rgLabel : TRadioGroup
+        Label1 : TLabel
+        rgCaseLabel : TRadioGroup
+        rgElseCase : TRadioGroup
+        rgCaseBegin : TRadioGroup
+        rgCaseElseBegin : TRadioGroup
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, SettingsTypes, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , SettingsTypes , JcfUIConsts , JcfIdeRegister
 
-procedure TfClarifyCaseBlocks.FrameResize(Sender:TObject);
-begin
-  rgLabel.Width := (Width-18) div 2;
-end;
+procedure TfClarifyCaseBlocks . FrameResize ( Sender : TObject ):
+    rgLabel . Width := ( Width - 18 ) div 2
 
-constructor TfClarifyCaseBlocks.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_BLOCKS;
-end;
+constructor TfClarifyCaseBlocks . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_BLOCKS;
 
-function TfClarifyCaseBlocks.GetTitle: String;
-begin
-  Result := lisCaseBlocksCaseBlocks;
-end;
+function TfClarifyCaseBlocks . GetTitle : String:
+    Result := lisCaseBlocksCaseBlocks
 
-procedure TfClarifyCaseBlocks.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  Label1.Caption := lisCaseBlocksUseANewLineInCaseBlocksAt;
-  rgLabelBegin.Caption := lisCaseBlocksLabelWithBegin;
-  rgLabelBegin.Items[0] := lisCaseBlocksAlways;
-  rgLabelBegin.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgLabelBegin.Items[2] := lisCaseBlocksNever;
+procedure TfClarifyCaseBlocks . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    Label1 . Caption := lisCaseBlocksUseANewLineInCaseBlocksAt
+    rgLabelBegin . Caption := lisCaseBlocksLabelWithBegin
+    rgLabelBegin . Items [ 0 ] := lisCaseBlocksAlways
+    rgLabelBegin . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgLabelBegin . Items [ 2 ] := lisCaseBlocksNever
 
-  rgLabel.Caption := lisCaseBlocksLabelWithoutBegin;
-  rgLabel.Items[0] := lisCaseBlocksAlways;
-  rgLabel.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgLabel.Items[2] := lisCaseBlocksNever;
+    rgLabel . Caption := lisCaseBlocksLabelWithoutBegin
+    rgLabel . Items [ 0 ] := lisCaseBlocksAlways
+    rgLabel . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgLabel . Items [ 2 ] := lisCaseBlocksNever
 
-  rgCaseBegin.Caption := lisCaseBlocksCaseWithBegin;
-  rgCaseBegin.Items[0] := lisCaseBlocksAlways;
-  rgCaseBegin.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgCaseBegin.Items[2] := lisCaseBlocksNever;
+    rgCaseBegin . Caption := lisCaseBlocksCaseWithBegin
+    rgCaseBegin . Items [ 0 ] := lisCaseBlocksAlways
+    rgCaseBegin . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgCaseBegin . Items [ 2 ] := lisCaseBlocksNever
 
-  rgCaseLabel.Caption := lisCaseBlocksCaseWithoutBegin;
-  rgCaseLabel.Items[0] := lisCaseBlocksAlways;
-  rgCaseLabel.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgCaseLabel.Items[2] := lisCaseBlocksNever;
+    rgCaseLabel . Caption := lisCaseBlocksCaseWithoutBegin
+    rgCaseLabel . Items [ 0 ] := lisCaseBlocksAlways
+    rgCaseLabel . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgCaseLabel . Items [ 2 ] := lisCaseBlocksNever
 
-  rgCaseElseBegin.Caption := lisCaseBlocksElseCaseWithBegin;
-  rgCaseElseBegin.Items[0] := lisCaseBlocksAlways;
-  rgCaseElseBegin.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgCaseElseBegin.Items[2] := lisCaseBlocksNever;
+    rgCaseElseBegin . Caption := lisCaseBlocksElseCaseWithBegin
+    rgCaseElseBegin . Items [ 0 ] := lisCaseBlocksAlways
+    rgCaseElseBegin . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgCaseElseBegin . Items [ 2 ] := lisCaseBlocksNever
 
-  rgElseCase.Caption := lisCaseBlocksElseCaseWithoutBegin;
-  rgElseCase.Items[0] := lisCaseBlocksAlways;
-  rgElseCase.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgElseCase.Items[2] := lisCaseBlocksNever;
-  JCFOptionsFrameDialogs[JCFOptionCaseBlocks] := Self;
-end;
-
+    rgElseCase . Caption := lisCaseBlocksElseCaseWithoutBegin
+    rgElseCase . Items [ 0 ] := lisCaseBlocksAlways
+    rgElseCase . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgElseCase . Items [ 2 ] := lisCaseBlocksNever
+    JCFOptionsFrameDialogs [ JCFOptionCaseBlocks ] := Self
 
 {-------------------------------------------------------------------------------
   worker procs }
 
-procedure TfClarifyCaseBlocks.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    { block styles }
-    rgLabelBegin.ItemIndex := Ord(LabelBeginStyle);
-    rgLabel.ItemIndex      := Ord(LabelStyle);
+procedure TfClarifyCaseBlocks . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        { block styles }
+        rgLabelBegin . ItemIndex := Ord ( LabelBeginStyle )
+        rgLabel . ItemIndex := Ord ( LabelStyle )
 
-    rgCaseLabel.ItemIndex  := Ord(CaseLabelStyle);
-    rgCaseBegin.ItemIndex  := Ord(CaseBeginStyle);
-    rgElseCase.ItemIndex := Ord(CaseElseStyle);
-    rgCaseElseBegin.ItemIndex := Ord(CaseElseBeginStyle);
-  end;
-end;
+        rgCaseLabel . ItemIndex := Ord ( CaseLabelStyle )
+        rgCaseBegin . ItemIndex := Ord ( CaseBeginStyle )
+        rgElseCase . ItemIndex := Ord ( CaseElseStyle )
+        rgCaseElseBegin . ItemIndex := Ord ( CaseElseBeginStyle )
 
-procedure TfClarifyCaseBlocks.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    { block styles }
-    LabelBeginStyle := TTriOptionStyle(rgLabelBegin.ItemIndex);
-    LabelStyle      := TTriOptionStyle(rgLabel.ItemIndex);
+procedure TfClarifyCaseBlocks . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        { block styles }
+        LabelBeginStyle := TTriOptionStyle ( rgLabelBegin . ItemIndex )
+        LabelStyle := TTriOptionStyle ( rgLabel . ItemIndex )
 
-    CaseLabelStyle := TTriOptionStyle(rgCaseLabel.ItemIndex);
-    CaseBeginStyle := TTriOptionStyle(rgCaseBegin.ItemIndex);
-    CaseElseStyle  := TTriOptionStyle(rgElseCase.ItemIndex);
-    CaseElseBeginStyle  := TTriOptionStyle(rgCaseElseBegin.ItemIndex);
-  end;
-end;
+        CaseLabelStyle := TTriOptionStyle ( rgCaseLabel . ItemIndex )
+        CaseBeginStyle := TTriOptionStyle ( rgCaseBegin . ItemIndex )
+        CaseElseStyle := TTriOptionStyle ( rgElseCase . ItemIndex )
+        CaseElseBeginStyle := TTriOptionStyle ( rgCaseElseBegin . ItemIndex )
 
-class function TfClarifyCaseBlocks.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfClarifyCaseBlocks . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 {-------------------------------------------------------------------------------
   event handlers }
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfClarifyCaseBlocks, JCFOptionCaseBlocks, JCFOptionLongLines);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfClarifyCaseBlocks , JCFOptionCaseBlocks , JCFOptionLongLines )
 end.

@@ -1,26 +1,20 @@
-unit uROPSImports;
+unit uROPSImports
 
 interface
 
-uses
-  uPSCompiler, uPSRuntime, uROBINMessage, uROIndyHTTPChannel,
-  uROXMLSerializer, uROIndyTCPChannel, idTcpClient,
-  uROPSServerLink, uROWinInetHttpChannel;
+uses uPSCompiler , uPSRuntime , uROBINMessage , uROIndyHTTPChannel , uROXMLSerializer , uROIndyTCPChannel , idTcpClient , uROPSServerLink , uROWinInetHttpChannel
 
+procedure SIRegisterTROBINMESSAGE ( CL : TIFPSPascalCompiler )
+procedure SIRegisterTROINDYHTTPCHANNEL ( CL : TIFPSPascalCompiler )
+procedure SIRegisterTROINDYTCPCHANNEL ( CL : TIFPSPascalCompiler )
+procedure SIRegisterTIDTCPCLIENT ( CL : TIFPSPascalCompiler )
+procedure SIRegisterRODLImports ( Cl : TIFPSPascalCompiler )
 
-procedure SIRegisterTROBINMESSAGE(CL: TIFPSPascalCompiler);
-procedure SIRegisterTROINDYHTTPCHANNEL(CL: TIFPSPascalCompiler);
-procedure SIRegisterTROINDYTCPCHANNEL(CL: TIFPSPascalCompiler);
-procedure SIRegisterTIDTCPCLIENT(CL: TIFPSPascalCompiler);
-procedure SIRegisterRODLImports(Cl: TIFPSPascalCompiler);
-
-
-
-procedure RIRegisterTROBINMESSAGE(Cl: TIFPSRuntimeClassImporter);
-procedure RIRegisterTROINDYHTTPCHANNEL(Cl: TIFPSRuntimeClassImporter);
-procedure RIRegisterTROINDYTCPCHANNEL(Cl: TIFPSRuntimeClassImporter);
-procedure RIRegisterTIDTCPCLIENT(Cl: TIFPSRuntimeClassImporter);
-procedure RIRegisterRODLImports(CL: TIFPSRuntimeClassImporter);
+procedure RIRegisterTROBINMESSAGE ( Cl : TIFPSRuntimeClassImporter )
+procedure RIRegisterTROINDYHTTPCHANNEL ( Cl : TIFPSRuntimeClassImporter )
+procedure RIRegisterTROINDYTCPCHANNEL ( Cl : TIFPSRuntimeClassImporter )
+procedure RIRegisterTIDTCPCLIENT ( Cl : TIFPSRuntimeClassImporter )
+procedure RIRegisterRODLImports ( CL : TIFPSRuntimeClassImporter )
 (*
 Todo:
      TROWinInetHTTPChannel = class(TROTransportChannel, IROTransport, IROTCPTransport, IROHTTPTransport)
@@ -32,25 +26,21 @@ Todo:
      end;
 *)
 type
-  
-  TPSROIndyTCPModule = class(TPSROModule)
-  protected
-    class procedure ExecImp(exec: TIFPSExec; ri: TIFPSRuntimeClassImporter); override;
-    class procedure CompImp(comp: TIFPSPascalCompiler); override;
-  end;
-  
-  TPSROIndyHTTPModule = class(TPSROModule)
-  protected
-    class procedure ExecImp(exec: TIFPSExec; ri: TIFPSRuntimeClassImporter); override;
-    class procedure CompImp(comp: TIFPSPascalCompiler); override;
-  end;
-  
-  TPSROBinModule = class(TPSROModule)
-  protected
-    class procedure ExecImp(exec: TIFPSExec; ri: TIFPSRuntimeClassImporter); override;
-    class procedure CompImp(comp: TIFPSPascalCompiler); override;
-  end;
 
+    TPSROIndyTCPModule = class ( TPSROModule ):
+        protected
+        class procedure ExecImp ( exec : TIFPSExec ; ri : TIFPSRuntimeClassImporter ); override;
+        class procedure CompImp ( comp : TIFPSPascalCompiler ); override;
+
+    TPSROIndyHTTPModule = class ( TPSROModule ):
+        protected
+        class procedure ExecImp ( exec : TIFPSExec ; ri : TIFPSRuntimeClassImporter ); override;
+        class procedure CompImp ( comp : TIFPSPascalCompiler ); override;
+
+    TPSROBinModule = class ( TPSROModule ):
+        protected
+        class procedure ExecImp ( exec : TIFPSExec ; ri : TIFPSRuntimeClassImporter ); override;
+        class procedure CompImp ( comp : TIFPSPascalCompiler ); override;
 
 implementation
 
@@ -86,50 +76,32 @@ begin
   T := Self.LIBRARYNAME; 
 end; }
 
-procedure TROBINMESSAGEUSECOMPRESSION_W(Self: TROBINMESSAGE; const T: boolean);
-begin 
-  Self.USECOMPRESSION := T; 
-end;
+procedure TROBINMESSAGEUSECOMPRESSION_W ( Self : TROBINMESSAGE ; const T : boolean ):
+    Self . USECOMPRESSION := T
 
-procedure TROBINMESSAGEUSECOMPRESSION_R(Self: TROBINMESSAGE; var T: boolean);
-begin 
-  T := Self.USECOMPRESSION; 
-end;
+procedure TROBINMESSAGEUSECOMPRESSION_R ( Self : TROBINMESSAGE ; var T : boolean ):
+    T := Self . USECOMPRESSION
 
-procedure TROINDYHTTPCHANNELTARGETURL_W(Self: TROINDYHTTPCHANNEL; const T: string);
-begin 
-  Self.TARGETURL := T; 
-end;
+procedure TROINDYHTTPCHANNELTARGETURL_W ( Self : TROINDYHTTPCHANNEL ; const T : string ):
+    Self . TARGETURL := T
 
-procedure TROINDYHTTPCHANNELTARGETURL_R(Self: TROINDYHTTPCHANNEL; var T: string);
-begin 
-  T := Self.TARGETURL; 
-end;
+procedure TROINDYHTTPCHANNELTARGETURL_R ( Self : TROINDYHTTPCHANNEL ; var T : string ):
+    T := Self . TARGETURL
 
-procedure TROINDYTCPCHANNELINDYCLIENT_R(Self: TROINDYTCPCHANNEL; var T: TIdTCPClientBaseClass);
-begin 
-  T := Self.INDYCLIENT; 
-end;
+procedure TROINDYTCPCHANNELINDYCLIENT_R ( Self : TROINDYTCPCHANNEL ; var T : TIdTCPClientBaseClass ):
+    T := Self . INDYCLIENT
 
-procedure TIDTCPCLIENTPORT_W(Self: TIDTCPCLIENT; const T: integer);
-begin 
-  Self.PORT := T; 
-end;
+procedure TIDTCPCLIENTPORT_W ( Self : TIDTCPCLIENT ; const T : integer ):
+    Self . PORT := T
 
-procedure TIDTCPCLIENTPORT_R(Self: TIdTCPClientBaseClass; var T: integer);
-begin 
-  T := TIdIndy10HackClient(Self).PORT;
-end;
+procedure TIDTCPCLIENTPORT_R ( Self : TIdTCPClientBaseClass ; var T : integer ):
+    T := TIdIndy10HackClient ( Self ) . PORT
 
-procedure TIDTCPCLIENTHOST_W(Self: TIdTCPClientBaseClass; const T: string);
-begin 
-  TIdIndy10HackClient(Self).HOST := T;
-end;
+procedure TIDTCPCLIENTHOST_W ( Self : TIdTCPClientBaseClass ; const T : string ):
+    TIdIndy10HackClient ( Self ) . HOST := T
 
-procedure TIDTCPCLIENTHOST_R(Self: TIdTCPClientBaseClass; var T: string);
-begin 
-  T := TIdIndy10HackClient(Self).HOST; 
-end;
+procedure TIDTCPCLIENTHOST_R ( Self : TIdTCPClientBaseClass ; var T : string ):
+    T := TIdIndy10HackClient ( Self ) . HOST
 
 {procedure TIDTCPCLIENTBOUNDPORT_W(Self: TIdTCPClientBaseClass; const T: integer);
 begin 

@@ -18,114 +18,94 @@
  *                                                                         *
  ***************************************************************************
 }
-unit frmimportdd;
+unit frmimportdd
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  Forms, Controls, Dialogs, CheckLst, ActnList, StdCtrls, ExtCtrls,
-  fpdatadict, lazdatadeskstr;
+uses Classes , SysUtils , Forms , Controls , Dialogs , CheckLst , ActnList , StdCtrls , ExtCtrls , fpdatadict , lazdatadeskstr
 
 type
 
-  { TImportDDform }
+    { TImportDDform }
 
-  TImportDDform = class(TForm)
-    ASelectNone: TAction;
-    ASelectAll: TAction;
-    ActionList1: TActionList;
-    BOK: TButton;
-    BCancel: TButton;
-    BSelectNone: TButton;
-    BSelectAll: TButton;
-    CBUpdateExisting: TCheckBox;
-    LBItems: TCheckListBox;
-    Panel1: TPanel;
-    procedure DoSelection(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-    procedure FormShow(Sender: TObject);
-    procedure HaveItems(Sender: TObject);
-  private
-    { private declarations }
-    procedure SelectItems(DoSelect : Boolean);
-  public
-    { public declarations }
-  end; 
+    TImportDDform = class ( TForm ):
+        ASelectNone : TAction
+        ASelectAll : TAction
+        ActionList1 : TActionList
+        BOK : TButton
+        BCancel : TButton
+        BSelectNone : TButton
+        BSelectAll : TButton
+        CBUpdateExisting : TCheckBox
+        LBItems : TCheckListBox
+        Panel1 : TPanel
+        procedure DoSelection ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        procedure FormShow ( Sender : TObject )
+        procedure HaveItems ( Sender : TObject )
+        private
+        { private declarations }
+        procedure SelectItems ( DoSelect : Boolean )
+        public
+        { public declarations }
 
 var
-  ImportDDform: TImportDDform;
+    ImportDDform : TImportDDform
 
-Function GetTableList(DDE : TFPDDEngine; L : TStrings; Out UpdateExisting : Boolean) : Boolean;
+Function GetTableList ( DDE : TFPDDEngine ; L : TStrings ; Out UpdateExisting : Boolean ) : Boolean
 
 implementation
 
 {$R *.lfm}
 
-Function GetTableList(DDE : TFPDDEngine; L : TStrings; Out UpdateExisting : Boolean) : Boolean;
+Function GetTableList ( DDE : TFPDDEngine ; L : TStrings ; Out UpdateExisting : Boolean ) : Boolean:
 
-Var
-  I : Integer;
+    var
+        I : Integer
 
-begin
-  With TImportDDForm.Create(Application) do
-    try
-      DDE.GetTableList(LBItems.Items);
-      Result:=(ShowModal=mrOK);
-      if Result then
-        begin
-        For I:=0 to LBItems.Items.Count-1 do
-          If LBItems.Checked[i] then
-            L.Add(LBItems.Items[i]);
-        UpdateExisting:=CBUpdateExisting.Checked;
-        end;
-    finally
-      Free;
-    end;
-end;
-
+    With TImportDDForm . Create ( Application ) do:
+        try:
+            DDE . GetTableList ( LBItems . Items )
+            Result := ( ShowModal = mrOK )
+            if Result then:
+                For I := 0 to LBItems . Items . Count - 1 do:
+                    If LBItems . Checked [ i ] then:
+                        L . Add ( LBItems . Items [ i ] )
+                UpdateExisting := CBUpdateExisting . Checked
+        finally:
+            Free
 
 { TImportDDform }
 
-procedure TImportDDform.HaveItems(Sender: TObject);
-begin
-  (Sender as TAction).Enabled:=LBItems.Items.Count>0;
-end;
+procedure TImportDDform . HaveItems ( Sender : TObject ):
+    ( Sender as TAction ) . Enabled := LBItems . Items . Count > 0
 
-procedure TImportDDform.DoSelection(Sender: TObject);
+procedure TImportDDform . DoSelection ( Sender : TObject ):
 
-begin
-  SelectItems(Sender=ASelectAll);
-end;
+    SelectItems ( Sender = ASelectAll )
 
-procedure TImportDDform.FormCreate(Sender: TObject);
-begin
-  //
-  Caption:= sld_Importupdatedatadictionary;
-  BSelectAll.Caption:= sld_Selectall;
-  BSelectNone.Caption:= sld_Selectnone;
-  CBUpdateExisting.Caption:= sld_Updateexistingtables;
-  BOK.Caption:= sld_Ok;
-  BCancel.Caption:= sld_Cancel;
-  //
-end;
+procedure TImportDDform . FormCreate ( Sender : TObject ):
+    //
+    Caption := sld_Importupdatedatadictionary
+    BSelectAll . Caption := sld_Selectall
+    BSelectNone . Caption := sld_Selectnone
+    CBUpdateExisting . Caption := sld_Updateexistingtables
+    BOK . Caption := sld_Ok
+    BCancel . Caption := sld_Cancel
+    //
 
-procedure TImportDDform.FormShow(Sender: TObject);
-begin
-  SelectItems(True);
-end;
+procedure TImportDDform . FormShow ( Sender : TObject ):
+    SelectItems ( True )
 
-procedure TImportDDform.SelectItems(DoSelect : Boolean);
+procedure TImportDDform . SelectItems ( DoSelect : Boolean ):
 
-Var
-  I : Integer;
-  
-begin
-  For I:=0 to LBItems.Items.Count-1 do
-    LBItems.Checked[i]:=DoSelect;
-end;
+    var
+        I : Integer
+
+    For I := 0 to LBItems . Items . Count - 1 do:
+        LBItems . Checked [ i ] := DoSelect
 
 end.
-

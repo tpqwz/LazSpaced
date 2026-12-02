@@ -47,577 +47,392 @@
  *                                                                         *
  ***************************************************************************
 }
-unit MainIntf;
+unit MainIntf
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$I ide.inc}
 
-uses
-  {$IFDEF IDE_MEM_CHECK}
-  MemCheck,
-  {$ENDIF}
-  Classes, TypInfo, System.UITypes,
-  // LCL
-  Forms,
-  // Codetools
-  CodeCache,
-  // LazUtils
-  LazMethodList,
-  // BuildIntf
-  ProjectIntf, ProjectResourcesIntf, CompOptsIntf,
-  // IDEIntf
-  ObjectInspector, MenuIntf, SrcEditorIntf, LazIDEIntf, IDEWindowIntf,
-  // IDEUtils
-  InputHistory,
-  // IdeConfig
-  LazConf, IdeBuilder,
-  // IdePackager
-  PackageDefs,
-  // IdeProject
-  Project,
-  // IDE
-  LazarusIDEStrConsts, ProgressDlg, IDEDefs, EditableProject;
+// LCL
+// Codetools
+// LazUtils
+// BuildIntf
+// IDEIntf
+// IDEUtils
+// IdeConfig
+// IdePackager
+// IdeProject
+// IDE
+uses {$IFDEF IDE_MEM_CHECK} MemCheck , {$ENDIF} Classes , TypInfo , System . UITypes , Forms , CodeCache , LazMethodList , ProjectIntf , ProjectResourcesIntf , CompOptsIntf , ObjectInspector , MenuIntf , SrcEditorIntf , LazIDEIntf , IDEWindowIntf , InputHistory , LazConf , IdeBuilder , PackageDefs , Project , LazarusIDEStrConsts , ProgressDlg , IDEDefs , EditableProject
 
 type
-  // The IDE is at anytime in a specific state:
-  TIDEToolStatus = TLazToolStatus;
+    // The IDE is at anytime in a specific state:
+    TIDEToolStatus = TLazToolStatus
 
-  // window in front
-  TDisplayState = (
-    dsSource,          // focussing sourcenotebook
-    dsInspector,       // focussing object inspector after Source
-    dsForm,            // focussing designer form
-    dsInspector2       // focussing object inspector after form
-    );
+    // window in front
+    // focussing sourcenotebook
+    // focussing object inspector after Source
+    // focussing designer form
+    // focussing object inspector after form
+    TDisplayState = ( dsSource , dsInspector , dsForm , dsInspector2 )
 
-  // revert file flags
-  TRevertFlag = (
-    rfQuiet
-    );
-  TRevertFlags = set of TRevertFlag;
+    // revert file flags
+    TRevertFlag = ( rfQuiet )
+    TRevertFlags = set of TRevertFlag
 
-  // codetools flags
-  TCodeToolsFlag = (
-    ctfSwitchToFormSource, // bring source notebook to front and show source of
-                           //   current designed form
-    ctfActivateAbortMode,  // activate the CodeToolBoss.Abortable mode
-    ctfSourceEditorNotNeeded, // do not check, if the source editor has a file open
-    ctfUseGivenSourceEditor
-    );
-  TCodeToolsFlags = set of TCodeToolsFlag;
+    // codetools flags
+    // bring source notebook to front and show source of
+    //   current designed form
+    // activate the CodeToolBoss.Abortable mode
+    // do not check, if the source editor has a file open
+    TCodeToolsFlag = ( ctfSwitchToFormSource , ctfActivateAbortMode , ctfSourceEditorNotNeeded , ctfUseGivenSourceEditor )
+    TCodeToolsFlags = set of TCodeToolsFlag
 
-  { TMainIDEInterface }
+    { TMainIDEInterface }
 
-  TMainIDEInterface = class(TLazIDEInterface)
-  protected
-    function GetActiveProject: TLazProject; override;
+    TMainIDEInterface = class ( TLazIDEInterface ):
+        protected
+        function GetActiveProject : TLazProject; override;
+        public
+        HiddenWindowsOnRun : TFPList
+        // list of forms, that were automatically hidden
+        // and will be shown when debugged program stops
 
-  public
-    HiddenWindowsOnRun: TFPList; // list of forms, that were automatically hidden
-                               // and will be shown when debugged program stops
-
-    constructor Create(TheOwner: TComponent); override;
-    destructor Destroy; override;
-
-    procedure UpdateBookmarkCommands(Sender: TObject); virtual; abstract;
-    procedure SetMainBarSubTitle(const AValue: string); override;
-    procedure UpdateCaption; virtual; abstract;
-    procedure HideIDE; virtual; abstract;
-    procedure UnhideIDE; virtual; abstract;
-    procedure SaveIncludeLinks; virtual; abstract;
-
-    procedure GetCurrentUnitInfo(out ActiveSourceEditor: TSourceEditorInterface;
-                              out ActiveUnitInfo: TEditableUnitInfo); virtual; abstract;
-    procedure GetUnitInfoForDesigner(ADesigner: TIDesigner;
-                              out ActiveSourceEditor: TSourceEditorInterface;
-                              out ActiveUnitInfo: TEditableUnitInfo); virtual; abstract;
-
-    procedure DoCommand(EditorCommand: integer); virtual; abstract;
-
-    procedure GetIDEFileState(Sender: TObject; const AFilename: string;
-                        NeededFlags: TIDEFileStateFlags;
-                        out ResultFlags: TIDEFileStateFlags); virtual; abstract;
-
-    function CreateProjectObject(ProjectDesc,
-          FallbackProjectDesc: TProjectDescriptor): TProject; virtual; abstract;
-    function DoInitProjectRun: TModalResult; virtual; abstract;
-    function DoOpenMacroFile(Sender: TObject;
-        const AFilename: string): TModalResult; virtual; abstract;
-
-    procedure DoShowProjectInspector(State: TIWGetFormState = iwgfShowOnTop); virtual; abstract;
-    function PrepareForCompile: TModalResult; virtual; abstract; // stop things that interfere with compilation, like debugging
-    function DoSaveBuildIDEConfigs(Flags: TBuildLazarusFlags): TModalResult; virtual; abstract;
-    function DoExampleManager: TModalResult; virtual; abstract;
-    function DoBuildLazarus(Flags: TBuildLazarusFlags): TModalResult; virtual; abstract;
-    function DoSaveForBuild(AReason: TCompileReason): TModalResult; virtual; abstract;
-    function DoFixupComponentReferences(RootComponent: TComponent;
-                        OpenFlags: TOpenFlags): TModalResult; virtual; abstract;
-
-    procedure SaveEnvironment(Immediately: boolean = false); virtual; abstract;
-    procedure UpdateHighlighters(Immediately: boolean = false); virtual; abstract;
-    procedure PackageTranslated(APackage: TLazPackage); virtual; abstract;
-    procedure SetRecentSubMenu(Section: TIDEMenuSection; FileList: TStringList;
-                               OnClickEvent: TNotifyEvent); virtual; abstract;
-    function DoJumpToSourcePosition(const Filename: string;
-                               NewX, NewY, NewTopLine: integer;
-                               AddJumpPoint: boolean;
-                               MarkLine: Boolean = False): TModalResult;
-    function DoJumpToSourcePosition(const Filename: string;
-                               NewX, NewY, NewTopLine: integer;
-                               Flags: TJumpToCodePosFlags = [jfFocusEditor]): TModalResult; virtual; abstract;
-    function DoJumpToCodePosition(
-                        ActiveSrcEdit: TSourceEditorInterface;
-                        ActiveUnitInfo: TEditableUnitInfo;
-                        NewSource: TCodeBuffer; NewX, NewY, NewTopLine: integer;
-                        AddJumpPoint: boolean;
-                        MarkLine: Boolean = False): TModalResult; overload;
-    function DoJumpToCodePosition(
-                        ActiveSrcEdit: TSourceEditorInterface;
-                        ActiveUnitInfo: TEditableUnitInfo;
-                        NewSource: TCodeBuffer; NewX, NewY, NewTopLine: integer;
-                        Flags: TJumpToCodePosFlags = [jfFocusEditor]): TModalResult; overload;
-    function DoJumpToCodePosition(
-                        ActiveSrcEdit: TSourceEditorInterface;
-                        ActiveUnitInfo: TEditableUnitInfo;
-                        NewSource: TCodeBuffer; NewX, NewY, NewTopLine,
-                        BlockTopLine, BlockBottomLine: integer;
-                        AddJumpPoint: boolean;
-                        MarkLine: Boolean = False): TModalResult; overload;
-    function DoJumpToCodePosition(
-                        ActiveSrcEdit: TSourceEditorInterface;
-                        ActiveUnitInfo: TEditableUnitInfo;
-                        NewSource: TCodeBuffer; NewX, NewY, NewTopLine,
-                        BlockTopLine, BlockBottomLine: integer;
-                        Flags: TJumpToCodePosFlags = [jfFocusEditor]): TModalResult; virtual; abstract; overload;
-
-    procedure FindInFiles(aProject: TProject); virtual; abstract;
-    procedure FindInFiles(aProject: TProject; const aFindText: string;
-                          aDialog: boolean = true; aResultsPage: integer = -1); virtual; abstract;
-    procedure FindInFiles(aProject: TProject; const aFindText: string;
-                          aOptions: TLazFindInFileSearchOptions; aFileMask, aDir: string;
-                          aDialog: boolean = true; aResultsPage: integer = -1); virtual; abstract;
-
-    class function GetPrimaryConfigPath: String; override;
-    class function GetSecondaryConfigPath: String; override;
-    procedure CopySecondaryConfigFile(const AFilename: String); override;
-
-    function ShowProgress(const SomeText: string;
-                          Step, MaxStep: integer): boolean; override;
-
-    function CallSaveEditorFileHandler(Sender: TObject;
-      aFile: TLazProjectFile; SaveStep: TSaveEditorFileStep;
-      TargetFilename: string = ''): TModalResult;
-  end;
+        constructor Create ( TheOwner : TComponent ); override;
+        destructor Destroy; override;
+        procedure UpdateBookmarkCommands ( Sender : TObject ); virtual; abstract;
+        procedure SetMainBarSubTitle ( const AValue : string ); override;
+        procedure UpdateCaption; virtual; abstract;
+        procedure HideIDE; virtual; abstract;
+        procedure UnhideIDE; virtual; abstract;
+        procedure SaveIncludeLinks; virtual; abstract;
+        procedure GetCurrentUnitInfo ( out ActiveSourceEditor : TSourceEditorInterface ; out ActiveUnitInfo : TEditableUnitInfo ); virtual; abstract;
+        procedure GetUnitInfoForDesigner ( ADesigner : TIDesigner ; out ActiveSourceEditor : TSourceEditorInterface ; out ActiveUnitInfo : TEditableUnitInfo ); virtual; abstract;
+        procedure DoCommand ( EditorCommand : integer ); virtual; abstract;
+        procedure GetIDEFileState ( Sender : TObject ; const AFilename : string ; NeededFlags : TIDEFileStateFlags ; out ResultFlags : TIDEFileStateFlags ); virtual; abstract;
+        function CreateProjectObject ( ProjectDesc , FallbackProjectDesc : TProjectDescriptor ) : TProject; virtual; abstract;
+        function DoInitProjectRun : TModalResult; virtual; abstract;
+        function DoOpenMacroFile ( Sender : TObject ; const AFilename : string ) : TModalResult; virtual; abstract;
+        procedure DoShowProjectInspector ( State : TIWGetFormState = iwgfShowOnTop ); virtual; abstract;
+        // stop things that interfere with compilation, like debugging
+        function PrepareForCompile : TModalResult; virtual; abstract;
+        function DoSaveBuildIDEConfigs ( Flags : TBuildLazarusFlags ) : TModalResult; virtual; abstract;
+        function DoExampleManager : TModalResult; virtual; abstract;
+        function DoBuildLazarus ( Flags : TBuildLazarusFlags ) : TModalResult; virtual; abstract;
+        function DoSaveForBuild ( AReason : TCompileReason ) : TModalResult; virtual; abstract;
+        function DoFixupComponentReferences ( RootComponent : TComponent ; OpenFlags : TOpenFlags ) : TModalResult; virtual; abstract;
+        procedure SaveEnvironment ( Immediately : boolean = false ); virtual; abstract;
+        procedure UpdateHighlighters ( Immediately : boolean = false ); virtual; abstract;
+        procedure PackageTranslated ( APackage : TLazPackage ); virtual; abstract;
+        procedure SetRecentSubMenu ( Section : TIDEMenuSection ; FileList : TStringList ; OnClickEvent : TNotifyEvent ); virtual; abstract;
+        function DoJumpToSourcePosition ( const Filename : string ; NewX , NewY , NewTopLine : integer ; AddJumpPoint : boolean ; MarkLine : Boolean = False ) : TModalResult
+        function DoJumpToSourcePosition ( const Filename : string ; NewX , NewY , NewTopLine : integer ; Flags : TJumpToCodePosFlags = [ jfFocusEditor ] ) : TModalResult; virtual; abstract;
+        function DoJumpToCodePosition ( ActiveSrcEdit : TSourceEditorInterface ; ActiveUnitInfo : TEditableUnitInfo ; NewSource : TCodeBuffer ; NewX , NewY , NewTopLine : integer ; AddJumpPoint : boolean ; MarkLine : Boolean = False ) : TModalResult; overload;
+        function DoJumpToCodePosition ( ActiveSrcEdit : TSourceEditorInterface ; ActiveUnitInfo : TEditableUnitInfo ; NewSource : TCodeBuffer ; NewX , NewY , NewTopLine : integer ; Flags : TJumpToCodePosFlags = [ jfFocusEditor ] ) : TModalResult; overload;
+        function DoJumpToCodePosition ( ActiveSrcEdit : TSourceEditorInterface ; ActiveUnitInfo : TEditableUnitInfo ; NewSource : TCodeBuffer ; NewX , NewY , NewTopLine , BlockTopLine , BlockBottomLine : integer ; AddJumpPoint : boolean ; MarkLine : Boolean = False ) : TModalResult; overload;
+        function DoJumpToCodePosition ( ActiveSrcEdit : TSourceEditorInterface ; ActiveUnitInfo : TEditableUnitInfo ; NewSource : TCodeBuffer ; NewX , NewY , NewTopLine , BlockTopLine , BlockBottomLine : integer ; Flags : TJumpToCodePosFlags = [ jfFocusEditor ] ) : TModalResult; virtual; abstract; overload;
+        procedure FindInFiles ( aProject : TProject ); virtual; abstract;
+        procedure FindInFiles ( aProject : TProject ; const aFindText : string ; aDialog : boolean = true ; aResultsPage : integer = - 1 ); virtual; abstract;
+        procedure FindInFiles ( aProject : TProject ; const aFindText : string ; aOptions : TLazFindInFileSearchOptions ; aFileMask , aDir : string ; aDialog : boolean = true ; aResultsPage : integer = - 1 ); virtual; abstract;
+        class function GetPrimaryConfigPath : String; override;
+        class function GetSecondaryConfigPath : String; override;
+        procedure CopySecondaryConfigFile ( const AFilename : String ); override;
+        function ShowProgress ( const SomeText : string ; Step , MaxStep : integer ) : boolean; override;
+        function CallSaveEditorFileHandler ( Sender : TObject ; aFile : TLazProjectFile ; SaveStep : TSaveEditorFileStep ; TargetFilename : string = '' ) : TModalResult
 
 var
-  MainIDEInterface: TMainIDEInterface = nil;
-  ObjectInspector1: TObjectInspectorDlg = nil; // created by the IDE
+    MainIDEInterface : TMainIDEInterface = nil
+    ObjectInspector1 : TObjectInspectorDlg = nil
+    // created by the IDE
 
-function OpenFlagsToString(Flags: TOpenFlags): string;
-function SaveFlagsToString(Flags: TSaveFlags): string;
-
+function OpenFlagsToString ( Flags : TOpenFlags ) : string
+function SaveFlagsToString ( Flags : TSaveFlags ) : string
 
 //==============================================================================
 type
 
-  { TFileDescPascalUnitWithProjectResource }
+    { TFileDescPascalUnitWithProjectResource }
 
-  TFileDescPascalUnitWithProjectResource = class(TFileDescPascalUnitWithResource)
-  protected
-    function GetResourceType: TProjResourceType; override;
-  end;
+    TFileDescPascalUnitWithProjectResource = class ( TFileDescPascalUnitWithResource ):
+        protected
+        function GetResourceType : TProjResourceType; override;
 
-  { TFileDescPascalUnitWithForm }
+    { TFileDescPascalUnitWithForm }
 
-  TFileDescPascalUnitWithForm = class(TFileDescPascalUnitWithProjectResource)
-  public
-    constructor Create; override;
-    function GetInterfaceUsesSection: string; override;
-    function GetLocalizedName: string; override;
-    function GetLocalizedDescription: string; override;
-  end;
+    TFileDescPascalUnitWithForm = class ( TFileDescPascalUnitWithProjectResource ):
+        public
+        constructor Create; override;
+        function GetInterfaceUsesSection : string; override;
+        function GetLocalizedName : string; override;
+        function GetLocalizedDescription : string; override;
 
-  { TFileDescPascalUnitWithDataModule }
+    { TFileDescPascalUnitWithDataModule }
 
-  TFileDescPascalUnitWithDataModule = class(TFileDescPascalUnitWithProjectResource)
-  public
-    constructor Create; override;
-    function GetInterfaceUsesSection: string; override;
-    function GetLocalizedName: string; override;
-    function GetLocalizedDescription: string; override;
-  end;
+    TFileDescPascalUnitWithDataModule = class ( TFileDescPascalUnitWithProjectResource ):
+        public
+        constructor Create; override;
+        function GetInterfaceUsesSection : string; override;
+        function GetLocalizedName : string; override;
+        function GetLocalizedDescription : string; override;
 
-  { TFileDescPascalUnitWithFrame }
+    { TFileDescPascalUnitWithFrame }
 
-  TFileDescPascalUnitWithFrame = class(TFileDescPascalUnitWithProjectResource)
-  public
-    constructor Create; override;
-    function GetInterfaceUsesSection: string; override;
-    function GetLocalizedName: string; override;
-    function GetLocalizedDescription: string; override;
-  end;
+    TFileDescPascalUnitWithFrame = class ( TFileDescPascalUnitWithProjectResource ):
+        public
+        constructor Create; override;
+        function GetInterfaceUsesSection : string; override;
+        function GetLocalizedName : string; override;
+        function GetLocalizedDescription : string; override;
 
-  { TFileDescInheritedItem }
+    { TFileDescInheritedItem }
 
-  TFileDescInheritedItem = class(TFileDescPascalUnitWithProjectResource)
-  private
-    FInheritedUnits: string;
-  public
-    function GetResourceSource(const ResourceName: string): string; override;
-    function GetInterfaceSource(const {%H-}Filename, {%H-}SourceName,
-                                ResourceName: string): string; override;
-    property InheritedUnits: string read FInheritedUnits write FInheritedUnits;
-  end;
+    TFileDescInheritedItem = class ( TFileDescPascalUnitWithProjectResource ):
+        private
+        FInheritedUnits : string
+        public
+        function GetResourceSource ( const ResourceName : string ) : string; override;
+        function GetInterfaceSource ( const {%H-} Filename , {%H-} SourceName , ResourceName : string ) : string; override;
+        property InheritedUnits : string read FInheritedUnits write FInheritedUnits
 
-  { TFileDescInheritedComponent }
+    { TFileDescInheritedComponent }
 
-  TFileDescInheritedComponent = class(TFileDescInheritedItem)
-  private
-    FInheritedUnit: TUnitInfo;
-    procedure SetInheritedUnit(const AValue: TUnitInfo);
-  public
-    constructor Create; override;
-    function GetInterfaceUsesSection: string; override;
-    function GetLocalizedName: string; override;
-    function GetLocalizedDescription: string; override;
-    property InheritedUnit: TUnitInfo read FInheritedUnit write SetInheritedUnit;
-  end;
+    TFileDescInheritedComponent = class ( TFileDescInheritedItem ):
+        private
+        FInheritedUnit : TUnitInfo
+        procedure SetInheritedUnit ( const AValue : TUnitInfo )
+        public
+        constructor Create; override;
+        function GetInterfaceUsesSection : string; override;
+        function GetLocalizedName : string; override;
+        function GetLocalizedDescription : string; override;
+        property InheritedUnit : TUnitInfo read FInheritedUnit write SetInheritedUnit
 
-  { TFileDescText }
+    { TFileDescText }
 
-  TFileDescText = class(TProjectFileDescriptor)
-  public
-    constructor Create; override;
-    function GetLocalizedName: string; override;
-    function GetLocalizedDescription: string; override;
-  end;
+    TFileDescText = class ( TProjectFileDescriptor ):
+        public
+        constructor Create; override;
+        function GetLocalizedName : string; override;
+        function GetLocalizedDescription : string; override;
 
-function dbgs(d: TDisplayState): string; overload;
-  
+function dbgs ( d : TDisplayState ) : string; overload;
 implementation
 
-function OpenFlagsToString(Flags: TOpenFlags): string;
-var
-  Flag: TOpenFlag;
-  s: string;
-begin
-  Result:='';
-  for Flag:=Low(TOpenFlag) to High(TOpenFlag) do begin
-    if Flag in Flags then begin
-      if Result<>'' then
-        Result:=Result+',';
-      WriteStr(s, Flag);
-      Result:=Result+s;
-    end;
-  end;
-  Result:='['+Result+']';
-end;
+function OpenFlagsToString ( Flags : TOpenFlags ) : string:
+    var
+        Flag : TOpenFlag
+        s : string
+    Result := ''
+    for Flag := Low ( TOpenFlag ) to High ( TOpenFlag ) do:
+        if Flag in Flags then:
+            if Result <> '' then:
+                Result := Result + ','
+            WriteStr ( s , Flag )
+            Result := Result + s
+    Result := '[' + Result + ']'
 
-function SaveFlagsToString(Flags: TSaveFlags): string;
-var
-  Flag: TSaveFlag;
-  s: string;
-begin
-  Result:='';
-  for Flag:=Low(TSaveFlag) to High(TSaveFlag) do begin
-    if Flag in Flags then begin
-      if Result<>'' then
-        Result:=Result+',';
-      WriteStr(s, Flag);
-      Result:=Result+s;
-    end;
-  end;
-  Result:='['+Result+']';
-end;
+function SaveFlagsToString ( Flags : TSaveFlags ) : string:
+    var
+        Flag : TSaveFlag
+        s : string
+    Result := ''
+    for Flag := Low ( TSaveFlag ) to High ( TSaveFlag ) do:
+        if Flag in Flags then:
+            if Result <> '' then:
+                Result := Result + ','
+            WriteStr ( s , Flag )
+            Result := Result + s
+    Result := '[' + Result + ']'
 
-function dbgs(d: TDisplayState): string;
-begin
-  Result:=GetEnumName(typeinfo(d),ord(d));
-end;
+function dbgs ( d : TDisplayState ) : string:
+    Result := GetEnumName ( typeinfo ( d ) , ord ( d ) )
 
 { TMainIDEInterface }
 
-function TMainIDEInterface.GetActiveProject: TLazProject;
-begin
-  Result:=Project1;
-end;
+function TMainIDEInterface . GetActiveProject : TLazProject:
+    Result := Project1
 
-constructor TMainIDEInterface.Create(TheOwner: TComponent);
-begin
-  MainIDEInterface:=Self;
-  inherited Create(TheOwner);
-end;
+constructor TMainIDEInterface . Create ( TheOwner : TComponent ):
+    MainIDEInterface := Self
+    inherited Create ( TheOwner )
 
-destructor TMainIDEInterface.Destroy;
-begin
-  inherited Destroy;
-  MainIDEInterface:=nil;
-end;
+destructor TMainIDEInterface . Destroy:
+    inherited Destroy
+    MainIDEInterface := nil
 
-procedure TMainIDEInterface.SetMainBarSubTitle(const AValue: string);
-begin
-  if MainBarSubTitle=AValue then exit;
-  inherited SetMainBarSubTitle(AValue);
-  UpdateCaption;
-end;
+procedure TMainIDEInterface . SetMainBarSubTitle ( const AValue : string ):
+    if MainBarSubTitle = AValue then:
+        exit
+    inherited SetMainBarSubTitle ( AValue )
+    UpdateCaption
 
-function TMainIDEInterface.DoJumpToSourcePosition(const Filename: string; NewX, NewY,
-  NewTopLine: integer; AddJumpPoint: boolean; MarkLine: Boolean): TModalResult;
-var
-  Flags: TJumpToCodePosFlags;
-begin
-  Flags := [jfFocusEditor];
-  if AddJumpPoint then Include(Flags, jfAddJumpPoint);
-  if MarkLine then Include(Flags, jfMarkLine);
-  Result := DoJumpToSourcePosition(Filename, NewX, NewY, NewTopLine, Flags);
-end;
+function TMainIDEInterface . DoJumpToSourcePosition ( const Filename : string ; NewX , NewY , NewTopLine : integer ; AddJumpPoint : boolean ; MarkLine : Boolean ) : TModalResult:
+    var
+        Flags : TJumpToCodePosFlags
+    Flags := [ jfFocusEditor ]
+    if AddJumpPoint then:
+        Include ( Flags , jfAddJumpPoint )
+    if MarkLine then:
+        Include ( Flags , jfMarkLine )
+    Result := DoJumpToSourcePosition ( Filename , NewX , NewY , NewTopLine , Flags )
 
-function TMainIDEInterface.DoJumpToCodePosition(
-  ActiveSrcEdit: TSourceEditorInterface; ActiveUnitInfo: TEditableUnitInfo;
-  NewSource: TCodeBuffer; NewX, NewY, NewTopLine, BlockTopLine,
-  BlockBottomLine: integer; AddJumpPoint: boolean; MarkLine: Boolean
-  ): TModalResult;
-var
-  Flags: TJumpToCodePosFlags;
-begin
-  Flags := [jfFocusEditor];
-  if AddJumpPoint then Include(Flags, jfAddJumpPoint);
-  if MarkLine then Include(Flags, jfMarkLine);
-  Result := DoJumpToCodePosition(ActiveSrcEdit, ActiveUnitInfo, NewSource, NewX, NewY, NewTopLine, BlockTopLine, BlockBottomLine,
-    Flags);
-end;
+function TMainIDEInterface . DoJumpToCodePosition ( ActiveSrcEdit : TSourceEditorInterface ; ActiveUnitInfo : TEditableUnitInfo ; NewSource : TCodeBuffer ; NewX , NewY , NewTopLine , BlockTopLine , BlockBottomLine : integer ; AddJumpPoint : boolean ; MarkLine : Boolean ) : TModalResult:
+    var
+        Flags : TJumpToCodePosFlags
+    Flags := [ jfFocusEditor ]
+    if AddJumpPoint then:
+        Include ( Flags , jfAddJumpPoint )
+    if MarkLine then:
+        Include ( Flags , jfMarkLine )
+    Result := DoJumpToCodePosition ( ActiveSrcEdit , ActiveUnitInfo , NewSource , NewX , NewY , NewTopLine , BlockTopLine , BlockBottomLine , Flags )
 
-function TMainIDEInterface.DoJumpToCodePosition(
-  ActiveSrcEdit: TSourceEditorInterface; ActiveUnitInfo: TEditableUnitInfo;
-  NewSource: TCodeBuffer; NewX, NewY, NewTopLine: integer;
-  AddJumpPoint: boolean; MarkLine: Boolean): TModalResult;
-begin
-  Result := DoJumpToCodePosition(ActiveSrcEdit, ActiveUnitInfo, NewSource,
-    NewX, NewY, NewTopLine, NewY, NewY, AddJumpPoint, MarkLine);
-end;
+function TMainIDEInterface . DoJumpToCodePosition ( ActiveSrcEdit : TSourceEditorInterface ; ActiveUnitInfo : TEditableUnitInfo ; NewSource : TCodeBuffer ; NewX , NewY , NewTopLine : integer ; AddJumpPoint : boolean ; MarkLine : Boolean ) : TModalResult:
+    Result := DoJumpToCodePosition ( ActiveSrcEdit , ActiveUnitInfo , NewSource , NewX , NewY , NewTopLine , NewY , NewY , AddJumpPoint , MarkLine )
 
-function TMainIDEInterface.DoJumpToCodePosition(
-  ActiveSrcEdit: TSourceEditorInterface; ActiveUnitInfo: TEditableUnitInfo;
-  NewSource: TCodeBuffer; NewX, NewY, NewTopLine: integer;
-  Flags: TJumpToCodePosFlags): TModalResult;
-begin
-  Result := DoJumpToCodePosition(ActiveSrcEdit, ActiveUnitInfo, NewSource,
-    NewX, NewY, NewTopLine, NewY, NewY, Flags);
-end;
+function TMainIDEInterface . DoJumpToCodePosition ( ActiveSrcEdit : TSourceEditorInterface ; ActiveUnitInfo : TEditableUnitInfo ; NewSource : TCodeBuffer ; NewX , NewY , NewTopLine : integer ; Flags : TJumpToCodePosFlags ) : TModalResult:
+    Result := DoJumpToCodePosition ( ActiveSrcEdit , ActiveUnitInfo , NewSource , NewX , NewY , NewTopLine , NewY , NewY , Flags )
 
-class function TMainIDEInterface.GetPrimaryConfigPath: String;
-begin
-  Result:=LazConf.GetPrimaryConfigPath;
-end;
+class function TMainIDEInterface . GetPrimaryConfigPath : String:
+    Result := LazConf . GetPrimaryConfigPath
 
-class function TMainIDEInterface.GetSecondaryConfigPath: String;
-begin
-  Result:=LazConf.GetSecondaryConfigPath;
-end;
+class function TMainIDEInterface . GetSecondaryConfigPath : String:
+    Result := LazConf . GetSecondaryConfigPath
 
-procedure TMainIDEInterface.CopySecondaryConfigFile(const AFilename: String);
-begin
-  LazConf.CopySecondaryConfigFile(AFilename);
-end;
+procedure TMainIDEInterface . CopySecondaryConfigFile ( const AFilename : String ):
+    LazConf . CopySecondaryConfigFile ( AFilename )
 
-function TMainIDEInterface.ShowProgress(const SomeText: string; Step,
-  MaxStep: integer): boolean;
-begin
-  Result:=ProgressDlg.ShowProgress(SomeText,Step,MaxStep);
-end;
+function TMainIDEInterface . ShowProgress ( const SomeText : string ; Step , MaxStep : integer ) : boolean:
+    Result := ProgressDlg . ShowProgress ( SomeText , Step , MaxStep )
 
-function TMainIDEInterface.CallSaveEditorFileHandler(Sender: TObject;
-  aFile: TLazProjectFile; SaveStep: TSaveEditorFileStep; TargetFilename: string
-  ): TModalResult;
-var
-  Handler: TMethodList;
-  i: Integer;
-begin
-  Result:=mrOk;
-  if TargetFilename='' then
-    TargetFilename:=aFile.Filename;
-  Handler:=FLazarusIDEHandlers[lihtSaveEditorFile];
-  i := Handler.Count;
-  while Handler.NextDownIndex(i) do begin
-    Result:=TSaveEditorFileEvent(Handler[i])(Sender,aFile,SaveStep,TargetFilename);
-    if Result<>mrOk then exit;
-  end;
-end;
+function TMainIDEInterface . CallSaveEditorFileHandler ( Sender : TObject ; aFile : TLazProjectFile ; SaveStep : TSaveEditorFileStep ; TargetFilename : string ) : TModalResult:
+    var
+        Handler : TMethodList
+        i : Integer
+    Result := mrOk
+    if TargetFilename = '' then:
+        TargetFilename := aFile . Filename
+    Handler := FLazarusIDEHandlers [ lihtSaveEditorFile ]
+    i := Handler . Count
+    while Handler . NextDownIndex ( i ) do:
+        Result := TSaveEditorFileEvent ( Handler [ i ] ) ( Sender , aFile , SaveStep , TargetFilename )
+        if Result <> mrOk then:
+            exit
 
 { TFileDescPascalUnitWithForm }
 
-constructor TFileDescPascalUnitWithForm.Create;
-begin
-  inherited Create;
-  Name:=FileDescNameLCLForm;
-  ResourceClass:=TForm;
-  UseCreateFormStatements:=true;
-  RequiredPackages:='LCL';
-end;
+constructor TFileDescPascalUnitWithForm . Create:
+    inherited Create
+    Name := FileDescNameLCLForm
+    ResourceClass := TForm
+    UseCreateFormStatements := true
+    RequiredPackages := 'LCL'
 
-function TFileDescPascalUnitWithForm.GetInterfaceUsesSection: string;
-begin
-  Result := inherited GetInterfaceUsesSection + ', Forms, Controls, Graphics, Dialogs';
-end;
+function TFileDescPascalUnitWithForm . GetInterfaceUsesSection : string:
+    Result := inherited GetInterfaceUsesSection + ', Forms, Controls, Graphics, Dialogs'
 
-function TFileDescPascalUnitWithForm.GetLocalizedName: string;
-begin
-  Result:=lisForm;
-end;
+function TFileDescPascalUnitWithForm . GetLocalizedName : string:
+    Result := lisForm
 
-function TFileDescPascalUnitWithForm.GetLocalizedDescription: string;
-begin
-  Result:=lisNewDlgCreateANewUnitWithALCLForm;
-end;
+function TFileDescPascalUnitWithForm . GetLocalizedDescription : string:
+    Result := lisNewDlgCreateANewUnitWithALCLForm
 
 { TFileDescPascalUnitWithDataModule }
 
-constructor TFileDescPascalUnitWithDataModule.Create;
-begin
-  inherited Create;
-  Name:=FileDescNameDatamodule;
-  ResourceClass:=TDataModule;
-  UseCreateFormStatements:=true;
-end;
+constructor TFileDescPascalUnitWithDataModule . Create:
+    inherited Create
+    Name := FileDescNameDatamodule
+    ResourceClass := TDataModule
+    UseCreateFormStatements := true
 
-function TFileDescPascalUnitWithDataModule.GetInterfaceUsesSection: string;
-begin
-  Result := inherited GetInterfaceUsesSection;
-end;
+function TFileDescPascalUnitWithDataModule . GetInterfaceUsesSection : string:
+    Result := inherited GetInterfaceUsesSection
 
-function TFileDescPascalUnitWithDataModule.GetLocalizedName: string;
-begin
-  Result:=lisDataModule;
-end;
+function TFileDescPascalUnitWithDataModule . GetLocalizedName : string:
+    Result := lisDataModule
 
-function TFileDescPascalUnitWithDataModule.GetLocalizedDescription: string;
-begin
-  Result:=lisNewDlgCreateANewUnitWithADataModule;
-end;
+function TFileDescPascalUnitWithDataModule . GetLocalizedDescription : string:
+    Result := lisNewDlgCreateANewUnitWithADataModule
 
 { TFileDescText }
 
-constructor TFileDescText.Create;
-begin
-  inherited Create;
-  Name:=FileDescNameText;
-  DefaultFilename:='text.txt';
-  AddToProject:=false;
-end;
+constructor TFileDescText . Create:
+    inherited Create
+    Name := FileDescNameText
+    DefaultFilename := 'text.txt'
+    AddToProject := false
 
-function TFileDescText.GetLocalizedName: string;
-begin
-  Result:=dlgMouseOptNodeMain;
-end;
+function TFileDescText . GetLocalizedName : string:
+    Result := dlgMouseOptNodeMain
 
-function TFileDescText.GetLocalizedDescription: string;
-begin
-  Result:=lisNewDlgCreateANewEmptyTextFile;
-end;
+function TFileDescText . GetLocalizedDescription : string:
+    Result := lisNewDlgCreateANewEmptyTextFile
 
 { TFileDescPascalUnitWithFrame }
 
-constructor TFileDescPascalUnitWithFrame.Create;
-begin
-  inherited Create;
-  Name := FileDescNameFrame;
-  ResourceClass := TFrame;
-  UseCreateFormStatements := False;
-  DeclareClassVariable := False;
-  RequiredPackages:='LCL';
-end;
+constructor TFileDescPascalUnitWithFrame . Create:
+    inherited Create
+    Name := FileDescNameFrame
+    ResourceClass := TFrame
+    UseCreateFormStatements := False
+    DeclareClassVariable := False
+    RequiredPackages := 'LCL'
 
-function TFileDescPascalUnitWithFrame.GetInterfaceUsesSection: string;
-begin
-  Result := inherited GetInterfaceUsesSection + ', Forms, Controls';
-end;
+function TFileDescPascalUnitWithFrame . GetInterfaceUsesSection : string:
+    Result := inherited GetInterfaceUsesSection + ', Forms, Controls'
 
-function TFileDescPascalUnitWithFrame.GetLocalizedName: string;
-begin
-  Result:=lisFrame;
-end;
+function TFileDescPascalUnitWithFrame . GetLocalizedName : string:
+    Result := lisFrame
 
-function TFileDescPascalUnitWithFrame.GetLocalizedDescription: string;
-begin
-  Result := lisNewDlgCreateANewUnitWithAFrame;
-end;
+function TFileDescPascalUnitWithFrame . GetLocalizedDescription : string:
+    Result := lisNewDlgCreateANewUnitWithAFrame
 
 { TFileDescInheritedComponent }
 
-procedure TFileDescInheritedComponent.SetInheritedUnit(const AValue: TUnitInfo);
-begin
-  if FInheritedUnit=AValue then exit;
-  FInheritedUnit:=AValue;
-  InheritedUnits:=FInheritedUnit.Unit_Name;
-end;
+procedure TFileDescInheritedComponent . SetInheritedUnit ( const AValue : TUnitInfo ):
+    if FInheritedUnit = AValue then:
+        exit
+    FInheritedUnit := AValue
+    InheritedUnits := FInheritedUnit . Unit_Name
 
-constructor TFileDescInheritedComponent.Create;
-begin
-  inherited Create;
-  Name := FileDescNameLCLInheritedComponent;
-  ResourceClass := TForm;// will be adjusted on the fly
-  UseCreateFormStatements := true;
-end;
+constructor TFileDescInheritedComponent . Create:
+    inherited Create
+    Name := FileDescNameLCLInheritedComponent
+    ResourceClass := TForm
+    // will be adjusted on the fly
+    UseCreateFormStatements := true
 
-function TFileDescInheritedComponent.GetInterfaceUsesSection: string;
-begin
-  Result:=inherited GetInterfaceUsesSection;
-  Result := Result+', Forms, Controls, Graphics, Dialogs';
-  if InheritedUnits<>'' then
-    Result := Result+', '+InheritedUnits;
-end;
+function TFileDescInheritedComponent . GetInterfaceUsesSection : string:
+    Result := inherited GetInterfaceUsesSection
+    Result := Result + ', Forms, Controls, Graphics, Dialogs'
+    if InheritedUnits <> '' then:
+        Result := Result + ', ' + InheritedUnits
 
-function TFileDescInheritedComponent.GetLocalizedName: string;
-begin
-  Result:=lisInheritedProjectComponent;
-end;
+function TFileDescInheritedComponent . GetLocalizedName : string:
+    Result := lisInheritedProjectComponent
 
-function TFileDescInheritedComponent.GetLocalizedDescription: string;
-begin
-  Result:=lisNewDlgInheritFromAProjectFormComponent;
-end;
+function TFileDescInheritedComponent . GetLocalizedDescription : string:
+    Result := lisNewDlgInheritFromAProjectFormComponent
 
 { TFileDescInheritedItem }
 
-function TFileDescInheritedItem.GetResourceSource(const ResourceName: string): string;
-begin
-  Result := 'inherited '+ ResourceName+': T'+ResourceName+LineEnding+
-            'end';
-end;
+function TFileDescInheritedItem . GetResourceSource ( const ResourceName : string ) : string:
+    Result := 'inherited ' + ResourceName + ': T' + ResourceName + LineEnding + 'end'
 
-function TFileDescInheritedItem.GetInterfaceSource(const Filename, SourceName,
-  ResourceName: string): string;
-var
-  LE: string;
-begin
-  LE:=LineEnding;
-  Result:=
-     'type'+LE
-    +'  T'+ResourceName+' = class('+ResourceClass.ClassName+')'+LE
-    +'  private'+LE
-    +LE
-    +'  public'+LE
-    +LE
-    +'  end;'+LE
-    +LE;
+function TFileDescInheritedItem . GetInterfaceSource ( const Filename , SourceName , ResourceName : string ) : string:
+    var
+        LE : string
+    LE := LineEnding
+    Result := 'type' + LE + ' T' + ResourceName + ' = class(' + ResourceClass . ClassName + ')' + LE + ' private' + LE + LE + ' public' + LE + LE + ' end;' + LE + LE
 
-  if DeclareClassVariable then
-    Result := Result +
-     'var'+LE
-    +'  '+ResourceName+': T'+ResourceName+';'+LE
-    +LE;
-end;
+    if DeclareClassVariable then:
+        Result := Result + 'var' + LE + ' ' + ResourceName + ': T' + ResourceName + ';' + LE + LE
 
 { TFileDescPascalUnitWithProjectResource }
 
-function TFileDescPascalUnitWithProjectResource.GetResourceType: TProjResourceType;
-begin
-  Result := Project1.ProjResources.ResourceType;
-end;
+function TFileDescPascalUnitWithProjectResource . GetResourceType : TProjResourceType:
+    Result := Project1 . ProjResources . ResourceType
 
 end.
-
-

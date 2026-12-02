@@ -4,683 +4,537 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program particle_demo ;
-{$mode Delphi}
+program particle_demo:
+    {$mode Delphi}
 
-{DEFINE DISORDER }
+    {DEFINE DISORDER }
 
-uses
- Math ,
- agg_basics ,
- agg_platform_support ,
- agg_ctrl ,
- agg_slider_ctrl ,
- agg_cbox_ctrl ,
- agg_renderer_base ,
- agg_rendering_buffer ,
- agg_rasterizer_scanline_aa ,
- agg_scanline_u ,
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
- agg_pixfmt_rgba ,
- agg_renderer_scanline ,
- agg_path_storage ,
- agg_conv_transform ,
- agg_bounding_rect ,
- agg_span_allocator ,
- agg_span_gradient ,
- agg_span_interpolator_linear ,
- agg_rasterizer_outline_aa ,
- agg_rendering_buffer_dynarow ,
- agg_ellipse ,
- agg_array ,
- agg_gsv_text ,
- agg_conv_stroke ,
- agg_render_scanlines ,
- agg_trans_affine ,
- agg_math ;
+    uses Math , agg_basics , agg_platform_support , agg_ctrl , agg_slider_ctrl , agg_cbox_ctrl , agg_renderer_base , agg_rendering_buffer , agg_rasterizer_scanline_aa , agg_scanline_u , agg_color , agg_pixfmt , agg_pixfmt_rgb , agg_pixfmt_rgba , agg_renderer_scanline , agg_path_storage , agg_conv_transform , agg_bounding_rect , agg_span_allocator , agg_span_gradient , agg_span_interpolator_linear , agg_rasterizer_outline_aa , agg_rendering_buffer_dynarow , agg_ellipse , agg_array , agg_gsv_text , agg_conv_stroke , agg_render_scanlines , agg_trans_affine , agg_math
 
-{$I agg_mode.inc }
+    {$I agg_mode.inc }
 
-const
- flip_y = true;
+    const
+        flip_y = true
 
-var
- g_rasterizer : rasterizer_scanline_aa;
+    var
+        g_rasterizer : rasterizer_scanline_aa
 
- g_scanline : scanline_u8;
+        g_scanline : scanline_u8
 
- g_path : path_storage;
+        g_path : path_storage
 
- g_npaths : unsigned = 0;
+        g_npaths : unsigned = 0
 
- g_x1 : double = 0;
- g_y1 : double = 0;
- g_x2 : double = 0;
- g_y2 : double = 0;
+        g_x1 : double = 0
+        g_y1 : double = 0
+        g_x2 : double = 0
+        g_y2 : double = 0
 
- g_base_dx : double = 0;
- g_base_dy : double = 0;
+        g_base_dx : double = 0
+        g_base_dy : double = 0
 
- g_scale : double = 1.0;
+        g_scale : double = 1.0
 
- g_skew_x : double = 0;
- g_skew_y : double = 0;
+        g_skew_x : double = 0
+        g_skew_y : double = 0
 
- g_nclick : int = 0;
-
- g_cx ,g_cy ,g_dx ,g_dy ,g_radius : array[0..999 ] of double;
+        g_nclick : int = 0
 
- g_color1 ,g_color2 ,g_color3 : array[0..999 ] of aggclr;
+        g_cx , g_cy , g_dx , g_dy , g_radius : array [ 0 .. 999 ] of double
 
- g_gradients : array[0..999 ] of pod_auto_array;
+        g_color1 , g_color2 , g_color3 : array [ 0 .. 999 ] of aggclr
 
- g_angle : double = 0;
+        g_gradients : array [ 0 .. 999 ] of pod_auto_array
 
- g_center : double = 0;
+        g_angle : double = 0
 
- g_dc : double = 0.5;
+        g_center : double = 0
 
- g_cache : array[0..999 ] of rendering_buffer_dynarow_ptr;
+        g_dc : double = 0.5
 
-type
- gradient_tricolor = object(array_base )
-  private
-   m_c1 ,
-   m_c2 ,
-   m_c3 ,
-   m_rc : aggclr;
+        g_cache : array [ 0 .. 999 ] of rendering_buffer_dynarow_ptr
 
-  public
-   constructor Construct(c1 ,c2 ,c3 : aggclr );
+    type
+        gradient_tricolor = object ( array_base ):
+            private
+            m_c1 , m_c2 , m_c3 , m_rc : aggclr
 
-   function  size : unsigned; virtual;
-   function  array_operator(i : unsigned ) : pointer; virtual;
+            public
+            constructor Construct ( c1 , c2 , c3 : aggclr )
 
-   procedure colors(c1 ,c2 ,c3 : aggclr );
+            function size : unsigned; virtual;
+            function array_operator ( i : unsigned ) : pointer; virtual;
+            procedure colors ( c1 , c2 , c3 : aggclr )
 
-  end;
+        the_application = object ( platform_support ):
+            private
+            m_particles , m_speed : slider_ctrl
+            m_use_cache , m_run : cbox_ctrl
 
- the_application = object(platform_support )
-  private
-   m_particles ,
-   m_speed     : slider_ctrl;
-   m_use_cache ,
-   m_run       : cbox_ctrl;
+            m_run_flag , m_use_cache_flag , m_first_time : boolean
 
-   m_run_flag       ,
-   m_use_cache_flag ,
-   m_first_time     : boolean;
+            m_particles_value , m_speed_value : double
 
-   m_particles_value ,
-   m_speed_value     : double;
+            public
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-  public
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
+            procedure on_idle; virtual;
+            procedure on_ctrl_change; virtual;
 
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
+        { CONSTRUCT }
+    constructor gradient_tricolor . Construct ( c1 , c2 , c3 : aggclr ):
+        m_c1 := c1
+        m_c2 := c2
+        m_c3 := c3
 
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
+    { SIZE }
+    function gradient_tricolor . size : unsigned:
+        result := 256
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
-   procedure on_idle; virtual;
-   procedure on_ctrl_change; virtual;
+    { ARRAY_OPERATOR }
+    function gradient_tricolor . array_operator ( i : unsigned ) : pointer:
+        if i <= 127 then:
+            i := i * 2
 
-  end;
+            m_rc . r := int8u ( ( ( ( m_c2 . r - m_c1 . r ) * int ( i ) ) + ( m_c1 . r shl 8 ) ) shr 8 )
+            m_rc . g := int8u ( ( ( ( m_c2 . g - m_c1 . g ) * int ( i ) ) + ( m_c1 . g shl 8 ) ) shr 8 )
+            m_rc . b := int8u ( ( ( ( m_c2 . b - m_c1 . b ) * int ( i ) ) + ( m_c1 . b shl 8 ) ) shr 8 )
+            m_rc . a := int8u ( ( ( ( m_c2 . a - m_c1 . a ) * int ( i ) ) + ( m_c1 . a shl 8 ) ) shr 8 )
 
-{ CONSTRUCT }
-constructor gradient_tricolor.Construct(c1 ,c2 ,c3 : aggclr );
-begin
- m_c1:=c1;
- m_c2:=c2;
- m_c3:=c3;
+        else:
+            i := ( i - 127 ) * 2
 
-end;
+            m_rc . r := int8u ( ( ( ( m_c3 . r - m_c2 . r ) * int ( i ) ) + ( m_c2 . r shl 8 ) ) shr 8 )
+            m_rc . g := int8u ( ( ( ( m_c3 . g - m_c2 . g ) * int ( i ) ) + ( m_c2 . g shl 8 ) ) shr 8 )
+            m_rc . b := int8u ( ( ( ( m_c3 . b - m_c2 . b ) * int ( i ) ) + ( m_c2 . b shl 8 ) ) shr 8 )
+            m_rc . a := int8u ( ( ( ( m_c3 . a - m_c2 . a ) * int ( i ) ) + ( m_c2 . a shl 8 ) ) shr 8 )
 
-{ SIZE }
-function gradient_tricolor.size : unsigned;
-begin
- result:=256;
+        result := @ m_rc
 
-end;
+    { COLORS }
+    procedure gradient_tricolor . colors ( c1 , c2 , c3 : aggclr ):
+        m_c1 := c1
+        m_c2 := c2
+        m_c3 := c3
 
-{ ARRAY_OPERATOR }
-function gradient_tricolor.array_operator(i : unsigned ) : pointer;
-begin
- if i <= 127 then
-  begin
-   i:=i * 2;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        var
+            i : int
+            c : aggclr
 
-   m_rc.r:=int8u((((m_c2.r - m_c1.r ) * int(i ) ) + (m_c1.r shl 8 ) ) shr 8 );
-   m_rc.g:=int8u((((m_c2.g - m_c1.g ) * int(i ) ) + (m_c1.g shl 8 ) ) shr 8 );
-   m_rc.b:=int8u((((m_c2.b - m_c1.b ) * int(i ) ) + (m_c1.b shl 8 ) ) shr 8 );
-   m_rc.a:=int8u((((m_c2.a - m_c1.a ) * int(i ) ) + (m_c1.a shl 8 ) ) shr 8 );
+        inherited Construct ( format_ , flip_y_ )
 
-  end
- else
-  begin
-   i:=(i - 127 ) * 2;
+        m_particles . Construct ( 5 , 5 , 300 , 12 , not flip_y_ )
+        m_speed . Construct ( 5 , 5 + 15 , 300 , 12 + 15 , not flip_y_ )
+        m_use_cache . Construct ( 320 , 5 , 'Use Bitmap Cache' , not flip_y_ )
+        m_run . Construct ( 320 , 5 + 15 , 'Start the Universe!' , not flip_y_ )
 
-   m_rc.r:=int8u((((m_c3.r - m_c2.r ) * int(i ) ) + (m_c2.r shl 8 ) ) shr 8 );
-   m_rc.g:=int8u((((m_c3.g - m_c2.g ) * int(i ) ) + (m_c2.g shl 8 ) ) shr 8 );
-   m_rc.b:=int8u((((m_c3.b - m_c2.b ) * int(i ) ) + (m_c2.b shl 8 ) ) shr 8 );
-   m_rc.a:=int8u((((m_c3.a - m_c2.a ) * int(i ) ) + (m_c2.a shl 8 ) ) shr 8 );
+        m_run_flag := true
+        m_use_cache_flag := false
 
-  end;
+        i := 0
 
- result:=@m_rc;
+        while i < 1000 do:
+            g_cache [ i ] := NIL
 
-end;
+            g_gradients [ i ] . Construct ( 256 , sizeof ( aggclr ) )
 
-{ COLORS }
-procedure gradient_tricolor.colors(c1 ,c2 ,c3 : aggclr );
-begin
- m_c1:=c1;
- m_c2:=c2;
- m_c3:=c3;
+            inc ( i )
 
-end;
+        add_ctrl ( @ m_particles )
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-var
- i : int;
- c : aggclr;
+        m_particles . range_ ( 10 , 1000 )
+        m_particles . value_ ( 200 )
+        m_particles . label_ ( 'Number of Particles=%.0f' )
+        m_particles . no_transform
 
-begin
- inherited Construct(format_ ,flip_y_ );
+        m_particles_value := m_particles . _value
 
- m_particles.Construct(5   ,5      ,300 ,12      ,not flip_y_ );
- m_speed.Construct    (5   ,5 + 15 ,300 ,12 + 15 ,not flip_y_ );
- m_use_cache.Construct(320 ,5      ,'Use Bitmap Cache' ,not flip_y_ );
- m_run.Construct      (320 ,5 + 15 ,'Start the Universe!' ,not flip_y_ );
+        add_ctrl ( @ m_speed )
 
- m_run_flag      :=true;
- m_use_cache_flag:=false;
+        m_speed . range_ ( 0.025 , 2.0 )
+        m_speed . value_ ( 1.0 )
+        m_speed . label_ ( 'Dark Energy=%.3f' )
+        m_speed . no_transform
 
- i:=0;
+        m_speed_value := m_speed . _value
+        m_first_time := true
 
- while i < 1000 do
-  begin
-   g_cache[i ]:=NIL;
+        add_ctrl ( @ m_use_cache )
 
-   g_gradients[i ].Construct(256 ,sizeof(aggclr ) );
+        c . ConstrDbl ( 1 , 1 , 1 )
+        m_use_cache . text_color_ ( @ c )
+        c . ConstrDbl ( 1 , 1 , 1 )
+        m_use_cache . inactive_color_ ( @ c )
+        c . ConstrDbl ( 0.8 , 0 , 0 )
+        m_use_cache . active_color_ ( @ c )
 
-   inc(i );
+        m_use_cache . no_transform
 
-  end;
+        add_ctrl ( @ m_run )
 
- add_ctrl(@m_particles );
+        c . ConstrDbl ( 1 , 1 , 1 )
+        m_run . text_color_ ( @ c )
+        c . ConstrDbl ( 1 , 1 , 1 )
+        m_run . inactive_color_ ( @ c )
+        c . ConstrDbl ( 0.8 , 0 , 0 )
+        m_run . active_color_ ( @ c )
 
- m_particles.range_(10 ,1000 );
- m_particles.value_(200 );
- m_particles.label_('Number of Particles=%.0f' );
- m_particles.no_transform;
+        m_run . no_transform
+        m_run . status_ ( true )
 
- m_particles_value:=m_particles._value;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        var
+            i : int
 
- add_ctrl(@m_speed );
+        inherited Destruct
 
- m_speed.range_(0.025 ,2.0 );
- m_speed.value_(1.0 );
- m_speed.label_('Dark Energy=%.3f' );
- m_speed.no_transform;
+        m_particles . Destruct
+        m_speed . Destruct
+        m_use_cache . Destruct
+        m_run . Destruct
 
- m_speed_value:=m_speed._value;
- m_first_time :=true;
+        i := 0
 
- add_ctrl(@m_use_cache );
+        while i < 1000 do:
+            if g_cache [ i ] <> NIL then:
+                dispose ( g_cache [ i ] , Destruct )
 
- c.ConstrDbl                (1   ,1 ,1 );
- m_use_cache.text_color_    (@c );
- c.ConstrDbl                (1   ,1 ,1 );
- m_use_cache.inactive_color_(@c );
- c.ConstrDbl                (0.8 ,0 ,0 );
- m_use_cache.active_color_  (@c );
+            g_gradients [ i ] . Destruct
 
- m_use_cache.no_transform;
+            inc ( i )
 
- add_ctrl(@m_run );
+    { RENDER_PARTICLE }
+    procedure render_particle ( ren : renderer_base_ptr ; i : unsigned ; x , y : double ):
+        var
+            grm : trans_affine
+            grf : gradient_circle
+            ell : ellipse
 
- c.ConstrDbl          (1   ,1 ,1 );
- m_run.text_color_    (@c );
- c.ConstrDbl          (1   ,1 ,1 );
- m_run.inactive_color_(@c );
- c.ConstrDbl          (0.8 ,0 ,0 );
- m_run.active_color_  (@c );
+            sa : span_allocator
+            sg : span_gradient
+            rg : renderer_scanline_aa
 
- m_run.no_transform;
- m_run.status_(true );
+            inter : span_interpolator_linear
 
-end;
+            r : double
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-var
- i : int;
+            tas : trans_affine_scaling
+            tat : trans_affine_translation
 
-begin
- inherited Destruct;
+        grm . Construct
+        grf . Construct
+        ell . Construct
+        sa . Construct
+        inter . Construct ( @ grm )
+        sg . Construct ( @ sa , @ inter , @ grf , @ g_gradients [ i ] , 0 , 10 )
+        rg . Construct ( ren , @ sg )
 
- m_particles.Destruct;
- m_speed.Destruct;
- m_use_cache.Destruct;
- m_run.Destruct;
+        r := g_radius [ i ]
 
- i:=0;
+        grm . reset
+        tas . Construct ( r / 10.0 )
+        grm . multiply ( @ tas )
+        tat . Construct ( x , y )
+        grm . multiply ( @ tat )
+        grm . invert
 
- while i < 1000 do
-  begin
-   if g_cache[i ] <> NIL then
-    dispose(g_cache[i ] ,Destruct );
+        ell . init ( x , y , r , r , 32 )
 
-   g_gradients[i ].Destruct;
+        g_rasterizer . add_path ( @ ell )
 
-   inc(i );
+        render_scanlines ( @ g_rasterizer , @ g_scanline , @ rg )
 
-  end;
+        sa . Destruct
+        sg . Destruct
 
-end;
+    { ON_INIT }
+    procedure the_application . on_init:
+        var
+            n , i , j , d : unsigned
 
-{ RENDER_PARTICLE }
-procedure render_particle(ren : renderer_base_ptr; i : unsigned; x ,y : double );
-var
- grm : trans_affine;
- grf : gradient_circle;
- ell : ellipse;
+            component , da : int
 
- sa : span_allocator;
- sg : span_gradient;
- rg : renderer_scanline_aa;
+            divisor , angle , speed , k : double
 
- inter : span_interpolator_linear;
+            grc : gradient_tricolor
 
- r : double;
+            gr : pod_auto_array_ptr
 
- tas : trans_affine_scaling;
- tat : trans_affine_translation;
+            pixf : pixel_formats
+            ren : renderer_base
 
-begin
- grm.Construct;
- grf.Construct;
- ell.Construct;
- sa.Construct;
- inter.Construct(@grm );
- sg.Construct   (@sa ,@inter ,@grf ,@g_gradients[i ] ,0 ,10 );
- rg.Construct   (ren ,@sg );
+        n := Trunc ( m_particles . _value )
 
- r:=g_radius[i ];
+        srand ( 123 )
 
- grm.reset;
- tas.Construct(r / 10.0 );
- grm.multiply (@tas );
- tat.Construct(x ,y );
- grm.multiply (@tat );
- grm.invert;
+        if m_use_cache . _status then:
+            divisor := 250.0
+        else:
+            divisor := 500.0
 
- ell.init(x ,y ,r ,r ,32 );
+        if m_first_time then:
+            i := 0
 
- g_rasterizer.add_path(@ell );
+            while i < n do:
+                g_cx [ i ] := _width / 2 {$IFDEF DISORDER } + rand mod 10 - 5 {$ENDIF }
+                g_cy [ i ] := _height / 2 {$IFDEF DISORDER } + rand mod 10 - 5 {$ENDIF }
 
- render_scanlines(@g_rasterizer ,@g_scanline ,@rg );
+                {$IFDEF DISORDER }
+                if rand and 1 <> 0 then:
+                    g_dx [ i ] := ( rand mod 5000 + 1000 ) / divisor
+                else:
+                    g_dx [ i ] := - ( rand mod 5000 + 1000 ) / divisor
 
- sa.Destruct;
- sg.Destruct;
+                g_dy [ i ] := g_dx [ i ]
 
-end;
+                if rand and 1 <> 0 then:
+                    g_dy [ i ] := - g_dy [ i ]
 
-{ ON_INIT }
-procedure the_application.on_init;
-var
- n ,i ,j ,d : unsigned;
+                //---
+                angle := ( rand mod 10000 ) / 10000.0 * ( 2.0 / 8.0 ) * pi
+                da := rand and 3
+                angle := angle + 2.0 * pi * da / 4.0 + ( pi / 10.0 )
 
- component ,da : int;
+                {$ELSE }
+                angle := ( rand mod 10000 ) / 10000.0 * 2.0 * pi
 
- divisor ,angle ,speed ,k : double;
+                {$ENDIF }
 
- grc : gradient_tricolor;
+                speed := ( ( rand mod 10000 ) mod 5000 + 1000.0 ) / divisor
 
- gr : pod_auto_array_ptr;
+                g_dx [ i ] := Cos ( angle ) * speed
+                g_dy [ i ] := Sin ( angle ) * speed
 
- pixf : pixel_formats;
- ren  : renderer_base;
+                k := 1.0 - n / 2000.0
 
-begin
- n:=Trunc(m_particles._value );
+                g_radius [ i ] := ( rand mod 30 + 15 ) * k
 
- srand(123 );
+                g_color1 [ i ] . ConstrInt ( rand and $FF , rand and $FF , rand and $FF , 0 )
+                g_color2 [ i ] . ConstrInt ( rand and $FF , rand and $FF , rand and $FF , 255 )
 
- if m_use_cache._status then
-  divisor:=250.0
- else
-  divisor:=500.0;
+                component := rand mod 3
 
- if m_first_time then
-  begin
-   i:=0;
+                if component = 0 then:
+                    g_color2 [ i ] . r := 255
 
-   while i < n do
-    begin
-     g_cx[i ]:=_width / 2 {$IFDEF DISORDER } + rand mod 10 - 5 {$ENDIF };
-     g_cy[i ]:=_height / 2 {$IFDEF DISORDER } + rand mod 10 - 5 {$ENDIF };
+                if component = 1 then:
+                    g_color2 [ i ] . g := 255
 
-    {$IFDEF DISORDER }
-     if rand and 1 <> 0 then
-      g_dx[i ]:=(rand mod 5000 + 1000 ) / divisor
-     else
-      g_dx[i ]:=-(rand mod 5000 + 1000 ) / divisor;
+                if component = 2 then:
+                    g_color2 [ i ] . b := 255
 
-     g_dy[i ]:=g_dx[i ];
+                {$IFDEF DISORDER }
+                g_color1 [ i ] := g_color2 [ i ] ; g_color1 [ i ] . a := 0
 
-     if rand and 1 <> 0 then
-      g_dy[i ]:=-g_dy[i ];
+                {$ENDIF }
 
-    //---
-     angle:=(rand mod 10000 ) / 10000.0 * (2.0 / 8.0 ) * pi;
-     da   :=rand and 3;
-     angle:=angle + 2.0 * pi * da / 4.0 + (pi / 10.0 );
+                g_color3 [ i ] . ConstrInt ( rand and $FF , rand and $FF , rand and $FF , 0 )
 
-    {$ELSE }
-     angle:=(rand mod 10000 ) / 10000.0 * 2.0 * pi;
+                grc . Construct ( g_color1 [ i ] , g_color2 [ i ] , g_color3 [ i ] )
 
-    {$ENDIF }
+                gr := @ g_gradients [ i ]
+                j := 0
 
-     speed:=((rand mod 10000 ) mod 5000 + 1000.0 ) / divisor;
+                while j < gr . size do:
+                    move ( grc . array_operator ( j ) ^ , gr . array_operator ( j ) ^ , sizeof ( aggclr ) )
 
-     g_dx[i ]:=Cos(angle ) * speed;
-     g_dy[i ]:=Sin(angle ) * speed;
+                    inc ( j )
 
-     k:=1.0 - n / 2000.0;
+                inc ( i )
 
-     g_radius[i ]:=(rand mod 30 + 15 ) * k;
+            m_first_time := false
 
-     g_color1[i ].ConstrInt(rand and $FF ,rand and $FF ,rand and $FF ,0 );
-     g_color2[i ].ConstrInt(rand and $FF ,rand and $FF ,rand and $FF ,255 );
+        if m_use_cache . _status then:
+            i := 0
 
-     component:=rand mod 3;
+            while i < 1000 do:
+                if g_cache [ i ] <> NIL then:
+                    dispose ( g_cache [ i ] , Destruct )
 
-     if component = 0 then
-      g_color2[i ].r:=255;
+                g_cache [ i ] := NIL
 
-     if component = 1 then
-      g_color2[i ].g:=255;
+                inc ( i )
 
-     if component = 2 then
-      g_color2[i ].b:=255;
+            i := 0
 
-    {$IFDEF DISORDER }
-     g_color1[i ]  :=g_color2[i ];
-     g_color1[i ].a:=0;
+            while i < n do:
+                d := Trunc ( g_radius [ i ] ) * 2
 
-    {$ENDIF }
+                new ( g_cache [ i ] , Construct ( d , d , d * 4 ) )
 
-     g_color3[i ].ConstrInt(rand and $FF ,rand and $FF ,rand and $FF ,0 );
+                pixfmt_alpha_blend_rgba ( pixf , g_cache [ i ] , bgra_order )
 
-     grc.Construct(g_color1[i ] ,g_color2[i ] ,g_color3[i ] );
+                ren . Construct ( @ pixf )
 
-     gr:=@g_gradients[i ];
-     j :=0;
+                render_particle ( @ ren , i , d / 2 , d / 2 )
 
-     while j < gr.size do
-      begin
-       move(
-        grc.array_operator(j )^ ,
-        gr.array_operator(j )^ ,
-        sizeof(aggclr ) );
+                inc ( i )
 
-       inc(j );
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            i : unsigned
 
-      end;
+            width , height , x , y : int
 
-     inc(i );
+            pf , pf_pre , pixf : pixel_formats
 
-    end;
+            r , r_pre : renderer_base
 
-   m_first_time:=false;
+            rs : renderer_scanline_aa_solid
 
-  end;
+            rgba : aggclr
 
- if m_use_cache._status then
-  begin
-   i:=0;
+            n : unsigned
+            tm : double
 
-   while i < 1000 do
-    begin
-     if g_cache[i ] <> NIL then
-      dispose(g_cache[i ] ,Destruct );
+            buf : array [ 0 .. 63 ] of char
 
-     g_cache[i ]:=NIL;
+            t : gsv_text
+            pt : conv_stroke
 
-     inc(i );
+        width := rbuf_window . _width
+        height := rbuf_window . _height
 
-    end;
+        // Initialize structures
+        pixfmt_bgra32 ( pf , rbuf_window )
 
-   i:=0;
+        r . Construct ( @ pf )
+        rs . Construct ( @ r )
 
-   while i < n do
-    begin
-     d:=Trunc(g_radius[i ] ) * 2;
+        g_rasterizer . clip_box ( 0 , 0 , width , height )
 
-     new(g_cache[i ] ,Construct(d ,d ,d * 4 ) );
+        rgba . ConstrDbl ( 0 , 0 , 0 )
+        r . clear ( @ rgba )
 
-     pixfmt_alpha_blend_rgba(pixf ,g_cache[i ] ,bgra_order );
+        // Render
+        if m_run . _status then:
+            start_timer
 
-     ren.Construct(@pixf );
+            n := Trunc ( m_particles . _value )
 
-     render_particle(@ren ,i ,d / 2 ,d / 2 );
+            if m_use_cache . _status then:
+                pixfmt_bgra32_pre ( pf_pre , rbuf_window )
+                r_pre . Construct ( @ pf_pre )
 
-     inc(i );
+                i := 0
 
-    end;
+                while i < n do:
+                    if g_cache [ i ] <> NIL then:
+                        pixfmt_alpha_blend_rgba ( pixf , g_cache [ i ] , bgra_order )
 
-  end;
+                        x := Trunc ( g_cx [ i ] - g_radius [ i ] ) + 1
+                        y := Trunc ( g_cy [ i ] - g_radius [ i ] ) + 1
 
-end;
+                        r_pre . blend_from ( @ pixf , 0 , x , y , 255 )
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- i : unsigned;
+                    inc ( i )
 
- width ,height ,x ,y : int;
+            else:
+                i := 0
 
- pf ,pf_pre ,pixf : pixel_formats;
+                while i < n do:
+                    render_particle ( @ r , i , g_cx [ i ] , g_cy [ i ] )
 
- r ,r_pre : renderer_base;
+                    inc ( i )
 
- rs : renderer_scanline_aa_solid;
+            tm := elapsed_time
 
- rgba : aggclr;
+            t . Construct
+            t . size_ ( 10.0 )
 
- n  : unsigned;
- tm : double;
+            pt . Construct ( @ t )
+            pt . width_ ( 1.5 )
 
- buf : array[0..63 ] of char;
+            sprintf ( @ buf [ 0 ] , '%6.1f fps' , 1000.0 / tm )
 
- t  : gsv_text;
- pt : conv_stroke;
+            t . start_point_ ( 10.0 , 35.0 )
+            t . text_ ( @ buf [ 0 ] )
 
-begin
- width :=rbuf_window._width;
- height:=rbuf_window._height;
+            g_rasterizer . add_path ( @ pt )
 
-// Initialize structures
- pixfmt_bgra32(pf ,rbuf_window );
+            rgba . ConstrDbl ( 1 , 1 , 1 )
+            rs . color_ ( @ rgba )
 
- r.Construct (@pf );
- rs.Construct(@r );
+            render_scanlines ( @ g_rasterizer , @ g_scanline , @ rs )
 
- g_rasterizer.clip_box(0 ,0 ,width ,height );
+            t . Destruct
+            pt . Destruct
 
- rgba.ConstrDbl(0 ,0 ,0 );
- r.clear(@rgba );
+        // Render the controls
+        render_ctrl ( @ g_rasterizer , @ g_scanline , @ rs , @ m_particles )
+        render_ctrl ( @ g_rasterizer , @ g_scanline , @ rs , @ m_speed )
+        render_ctrl ( @ g_rasterizer , @ g_scanline , @ rs , @ m_use_cache )
+        render_ctrl ( @ g_rasterizer , @ g_scanline , @ rs , @ m_run )
 
-// Render
- if m_run._status then
-  begin
-   start_timer;
+    { ON_MOUSE_BUTTON_DOWN }
+    procedure the_application . on_mouse_button_down:
+        if ( flags and mouse_left <> 0 ) or ( flags and mouse_right <> 0 ) then:
+            force_redraw
 
-   n:=Trunc(m_particles._value );
+    { ON_MOUSE_MOVE }
+    procedure the_application . on_mouse_move:
+        on_mouse_button_down ( x , y , flags )
 
-   if m_use_cache._status then
-    begin
-     pixfmt_bgra32_pre(pf_pre ,rbuf_window );
-     r_pre.Construct  (@pf_pre );
+    { ON_KEY }
+    procedure the_application . on_key:
+        if key = key_f1 then:
+            message_ ( 'Demonstration of using the bitmap cache.'#13#13 + 'Cached bitmaps are descended from AGG renderer_base '#13 + 'and on_draw method just alpha blended to the scene.' )
 
-     i:=0;
+    { ON_IDLE }
+    procedure the_application . on_idle:
+        var
+            n , i : unsigned
 
-     while i < n do
-      begin
-       if g_cache[i ] <> NIL then
-        begin
-         pixfmt_alpha_blend_rgba(pixf ,g_cache[i ] ,bgra_order );
+            x1 , y1 , x2 , y2 , dx , dy , cx , cy , max_dist , d : double
 
-         x:=Trunc(g_cx[i ] - g_radius[i ] ) + 1;
-         y:=Trunc(g_cy[i ] - g_radius[i ] ) + 1;
+        n := Trunc ( m_particles . _value )
 
-         r_pre.blend_from(@pixf ,0 ,x ,y ,255 );
+        x1 := - 100
+        y1 := - 100
+        x2 := _width + 100
+        y2 := _height + 100
+        dx := Cos ( g_angle ) * g_center
+        dy := Sin ( g_angle ) * g_center
+        cx := dx + _width / 2
+        cy := dy + _height / 2
 
-        end;
+        max_dist := Sqrt ( _width * _width / 2 + _height * _height / 2 )
 
-       inc(i );
+        g_angle := g_angle + 5.0 * pi / 180.0
+        g_center := g_center + g_dc
 
-      end;
+        if g_center > max_dist / 2 then:
+            g_center := max_dist / 2
+            g_dc := - g_dc
 
-    end
-   else
-    begin
-     i:=0;
+        if g_center < 10.0 then:
+            g_center := 10.0
+            g_dc := - g_dc
 
-     while i < n do
-      begin
-       render_particle(@r ,i ,g_cx[i ] ,g_cy[i ] );
+        i := 0
 
-       inc(i );
+        while i < n do:
+            g_cx [ i ] := g_cx [ i ] + g_dx [ i ] * m_speed . _value
+            g_cy [ i ] := g_cy [ i ] + g_dy [ i ] * m_speed . _value
 
-      end;
+            d := calc_distance ( g_cx [ i ] , g_cy [ i ] , cx , cy )
 
-    end;
+            if d > max_dist then:
+                g_cx [ i ] := cx
+                g_cy [ i ] := cy
 
-   tm:=elapsed_time;
-
-   t.Construct;
-   t.size_(10.0 );
-
-   pt.Construct(@t );
-   pt.width_   (1.5 );
-
-   sprintf(@buf[0 ] ,'%6.1f fps' ,1000.0 / tm );
-
-   t.start_point_(10.0 ,35.0 );
-   t.text_       (@buf[0 ] );
-
-   g_rasterizer.add_path(@pt );
-
-   rgba.ConstrDbl(1 ,1 ,1 );
-   rs.color_     (@rgba );
-
-   render_scanlines(@g_rasterizer ,@g_scanline ,@rs );
-
-   t.Destruct;
-   pt.Destruct;
-
-  end;
-
-// Render the controls
- render_ctrl(@g_rasterizer ,@g_scanline ,@rs ,@m_particles );
- render_ctrl(@g_rasterizer ,@g_scanline ,@rs ,@m_speed );
- render_ctrl(@g_rasterizer ,@g_scanline ,@rs ,@m_use_cache );
- render_ctrl(@g_rasterizer ,@g_scanline ,@rs ,@m_run );
-
-end;
-
-{ ON_MOUSE_BUTTON_DOWN }
-procedure the_application.on_mouse_button_down;
-begin
- if (flags and mouse_left <> 0 ) or
-    (flags and mouse_right <> 0 ) then
-  force_redraw;
-
-end;
-
-{ ON_MOUSE_MOVE }
-procedure the_application.on_mouse_move;
-begin
- on_mouse_button_down(x ,y ,flags );
-
-end;
-
-{ ON_KEY }
-procedure the_application.on_key;
-begin
- if key = key_f1 then
-  message_(
-   'Demonstration of using the bitmap cache.'#13#13 +
-   'Cached bitmaps are descended from AGG renderer_base    '#13 +
-   'and on_draw method just alpha blended to the scene.' );
-
-end;
-
-{ ON_IDLE }
-procedure the_application.on_idle;
-var
- n ,i : unsigned;
-
- x1 ,y1 ,x2 ,y2 ,dx ,dy ,cx ,cy ,max_dist ,d : double;
-
-begin
- n:=Trunc(m_particles._value );
-
- x1:=-100;
- y1:=-100;
- x2:=_width + 100;
- y2:=_height + 100;
- dx:=Cos(g_angle ) * g_center;
- dy:=Sin(g_angle ) * g_center;
- cx:=dx + _width / 2;
- cy:=dy + _height / 2;
-
- max_dist:=Sqrt(_width * _width / 2 + _height * _height / 2 );
-
- g_angle :=g_angle + 5.0 * pi / 180.0;
- g_center:=g_center + g_dc;
-
- if g_center > max_dist / 2 then
-  begin
-   g_center:=max_dist / 2;
-   g_dc    :=-g_dc;
-
-  end;
-
- if g_center < 10.0 then
-  begin
-   g_center:=10.0;
-   g_dc    :=-g_dc;
-
-  end;
-
- i:=0;
-
- while i < n do
-  begin
-   g_cx[i ]:=g_cx[i ] + g_dx[i ] * m_speed._value;
-   g_cy[i ]:=g_cy[i ] + g_dy[i ] * m_speed._value;
-
-   d:=calc_distance(g_cx[i ] ,g_cy[i ] ,cx ,cy );
-
-   if d > max_dist then
-    begin
-     g_cx[i ]:=cx;
-     g_cy[i ]:=cy;
-
-    end;
-
-  {$IFDEF DISORDER }
-  {
+{$IFDEF DISORDER }
+{
    if g_cx[i ] < x1 then
     begin
      g_cx[i ]:=cx;

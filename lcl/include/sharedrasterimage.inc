@@ -10,42 +10,30 @@
  *****************************************************************************
 }
 
-constructor TSharedRasterImage.Create;
-begin
-  inherited Create;
-end;
+constructor TSharedRasterImage . Create:
+    inherited Create
 
-destructor TSharedRasterImage.Destroy;
-begin
-  FreeAndNil(FSaveStream);
-  FreeHandle;
-  inherited Destroy;
-end;
+destructor TSharedRasterImage . Destroy:
+    FreeAndNil ( FSaveStream )
+    FreeHandle
+    inherited Destroy
 
-function TSharedRasterImage.HandleAllocated: boolean;
-begin
-  Result := FHandle <> 0;
-end;
+function TSharedRasterImage . HandleAllocated : boolean:
+    Result := FHandle <> 0
 
-procedure TSharedRasterImage.FreeHandle;
-begin
-  if FHandle = 0 then Exit;
-  
-  DeleteObject(FHandle);
-  FHandle := 0;
-end;
+procedure TSharedRasterImage . FreeHandle:
+    if FHandle = 0 then:
+        Exit
 
-function TSharedRasterImage.ReleaseHandle: TLCLHandle;
-// simply return the current handle and set to 0 without freeing handles
-begin
-  Result := FHandle;
-  FHandle := 0;
-end;
+    DeleteObject ( FHandle )
+    FHandle := 0
 
+function TSharedRasterImage . ReleaseHandle : TLCLHandle:
+    // simply return the current handle and set to 0 without freeing handles
+    Result := FHandle
+    FHandle := 0
 
-function TSharedRasterImage.IsEmpty: boolean;
-begin
-  Result := (FHandle = 0) and (SaveStream = nil);
-end;
+function TSharedRasterImage . IsEmpty : boolean:
+    Result := ( FHandle = 0 ) and ( SaveStream = nil )
 
 // included by graphics.pp

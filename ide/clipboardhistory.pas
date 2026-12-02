@@ -33,126 +33,107 @@
   ToDo:
     Everything.
 }
-unit ClipBoardHistory;
+unit ClipBoardHistory
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Buttons, SynEdit, EditorOptions, StdCtrls,
-  IDEOptionDefs, Math, EnvironmentOpts, ClipBrd, LazarusIDEStrConsts;
-  
+uses Classes , SysUtils , Forms , Controls , Buttons , SynEdit , EditorOptions , StdCtrls , IDEOptionDefs , Math , EnvironmentOpts , ClipBrd , LazarusIDEStrConsts
+
 type
-  TClipBoardHistory = class(TForm)
-    CopyToIDEBitBtn: TBitBtn;
-    ClearBitBtn: TBitBtn;
-    PasteFromClipboardBitBtn: TBitBtn;
-    ItemsListBox: TListBox;
-    PreviewSynEdit: TSynEdit;
-    procedure ClipBoardHistoryResize(Sender: TObject);
-  public
-    constructor Create(TheOwner: TComponent); override;
-    destructor Destroy; override;
-  end;
+    TClipBoardHistory = class ( TForm ):
+        CopyToIDEBitBtn : TBitBtn
+        ClearBitBtn : TBitBtn
+        PasteFromClipboardBitBtn : TBitBtn
+        ItemsListBox : TListBox
+        PreviewSynEdit : TSynEdit
+        procedure ClipBoardHistoryResize ( Sender : TObject )
+        public
+        constructor Create ( TheOwner : TComponent ); override;
+        destructor Destroy; override;
 
 implementation
 
 { TClipBoardHistory }
 
-procedure TClipBoardHistory.ClipBoardHistoryResize(Sender: TObject);
-begin
-  with CopyToIDEBitBtn do begin
-    Left:=0;
-    Top:=0;
-  end;
+procedure TClipBoardHistory . ClipBoardHistoryResize ( Sender : TObject ):
+    with CopyToIDEBitBtn do:
+        Left := 0
+        Top := 0
 
-  with ClearBitBtn do begin
-    Left:=CopyToIDEBitBtn.Left+CopyToIDEBitBtn.Width;
-    Top:=0;
-  end;
+    with ClearBitBtn do:
+        Left := CopyToIDEBitBtn . Left + CopyToIDEBitBtn . Width
+        Top := 0
 
-  with PasteFromClipboardBitBtn do begin
-    Left:=ClearBitBtn.Left+ClearBitBtn.Width;
-    Top:=0;
-  end;
+    with PasteFromClipboardBitBtn do:
+        Left := ClearBitBtn . Left + ClearBitBtn . Width
+        Top := 0
 
-  with ItemsListBox do begin
-    Left:=0;
-    Top:=CopyToIDEBitBtn.Top+CopyToIDEBitBtn.Height;
-    Width:=Self.ClientWidth;
-    Height:=Max(Self.ClientHeight-Top-100,30);
-  end;
+    with ItemsListBox do:
+        Left := 0
+        Top := CopyToIDEBitBtn . Top + CopyToIDEBitBtn . Height
+        Width := Self . ClientWidth
+        Height := Max ( Self . ClientHeight - Top - 100 , 30 )
 
-  with PreviewSynEdit do begin
-    Left:=0;
-    Top:=ItemsListBox.Top+ItemsListBox.Height;
-    Width:=Self.ClientWidth;
-    Height:=Self.ClientHeight-Top;
-  end;
-end;
+    with PreviewSynEdit do:
+        Left := 0
+        Top := ItemsListBox . Top + ItemsListBox . Height
+        Width := Self . ClientWidth
+        Height := Self . ClientHeight - Top
 
-constructor TClipBoardHistory.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-  
-  Name:=NonModalIDEWindowNames[nmiwClipbrdHistory];
-  Caption := 'Clipboard History';
+constructor TClipBoardHistory . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
 
-  CopyToIDEBitBtn:=TBitBtn.Create(Self);
-  with CopyToIDEBitBtn do begin
-    Name:='CopyToIDEBitBtn';
-    Parent:=Self;
-    Left:=0;
-    Top:=0;
-    Caption:='Copy to IDE';
-  end;
-  
-  ClearBitBtn:=TBitBtn.Create(Self);
-  with ClearBitBtn do begin
-    Name:='ClearBitBtn';
-    Parent:=Self;
-    Left:=CopyToIDEBitBtn.Left+CopyToIDEBitBtn.Width;
-    Top:=0;
-    Caption:='Clear all';
-  end;
-  
-  PasteFromClipboardBitBtn:=TBitBtn.Create(Self);
-  with PasteFromClipboardBitBtn do begin
-    Name:='PasteFromClipboardBitBtn';
-    Parent:=Self;
-    Left:=ClearBitBtn.Left+ClearBitBtn.Width;
-    Top:=0;
-    Caption:='Paste from Clipboard';
-  end;
-  
-  ItemsListBox:=TListBox.Create(Self);
-  with ItemsListBox do begin
-    Name:='ItemsListBox';
-    Parent:=Self;
-    Left:=0;
-    Top:=CopyToIDEBitBtn.Top+CopyToIDEBitBtn.Height;
-    Width:=Self.ClientWidth;
-    Height:=Max(Self.ClientHeight-Top-100,30);
-  end;
-  
-  PreviewSynEdit:=TSynEdit.Create(Self);
-  with PreviewSynEdit do begin
-    Name:='PreviewSynEdit';
-    Parent:=Self;
-    Left:=0;
-    Top:=ItemsListBox.Top+ItemsListBox.Height;
-    Width:=Self.ClientWidth;
-    Height:=Self.ClientHeight-Top;
-  end;
-  
-  OnResize:=@ClipBoardHistoryResize;
-end;
+    Name := NonModalIDEWindowNames [ nmiwClipbrdHistory ]
+    Caption := 'Clipboard History'
 
-destructor TClipBoardHistory.Destroy;
-begin
-  inherited Destroy;
-end;
+    CopyToIDEBitBtn := TBitBtn . Create ( Self )
+    with CopyToIDEBitBtn do:
+        Name := 'CopyToIDEBitBtn'
+        Parent := Self
+        Left := 0
+        Top := 0
+        Caption := 'Copy to IDE'
+
+    ClearBitBtn := TBitBtn . Create ( Self )
+    with ClearBitBtn do:
+        Name := 'ClearBitBtn'
+        Parent := Self
+        Left := CopyToIDEBitBtn . Left + CopyToIDEBitBtn . Width
+        Top := 0
+        Caption := 'Clear all'
+
+    PasteFromClipboardBitBtn := TBitBtn . Create ( Self )
+    with PasteFromClipboardBitBtn do:
+        Name := 'PasteFromClipboardBitBtn'
+        Parent := Self
+        Left := ClearBitBtn . Left + ClearBitBtn . Width
+        Top := 0
+        Caption := 'Paste from Clipboard'
+
+    ItemsListBox := TListBox . Create ( Self )
+    with ItemsListBox do:
+        Name := 'ItemsListBox'
+        Parent := Self
+        Left := 0
+        Top := CopyToIDEBitBtn . Top + CopyToIDEBitBtn . Height
+        Width := Self . ClientWidth
+        Height := Max ( Self . ClientHeight - Top - 100 , 30 )
+
+    PreviewSynEdit := TSynEdit . Create ( Self )
+    with PreviewSynEdit do:
+        Name := 'PreviewSynEdit'
+        Parent := Self
+        Left := 0
+        Top := ItemsListBox . Top + ItemsListBox . Height
+        Width := Self . ClientWidth
+        Height := Self . ClientHeight - Top
+
+    OnResize := @ ClipBoardHistoryResize
+
+destructor TClipBoardHistory . Destroy:
+    inherited Destroy
 
 end.
-

@@ -1,15 +1,12 @@
-program TestMacroScript;
+program TestMacroScript:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, Forms, GuiTestRunner, TestScriptProcs;
+    uses Interfaces , Forms , GuiTestRunner , TestScriptProcs
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

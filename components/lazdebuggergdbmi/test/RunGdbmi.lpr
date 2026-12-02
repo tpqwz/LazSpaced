@@ -1,22 +1,16 @@
-program RunGdbmi;
+program RunGdbmi:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  TestDbgControlForm, // use first
-  Interfaces, // this includes the LCL widgetset
-  Forms, fpcunittestrunner, RunGdbmiForm
-  { you can add units after this };
+    // use first
+    // this includes the LCL widgetset
+    { you can add units after this }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} TestDbgControlForm , Interfaces , Forms , fpcunittestrunner , RunGdbmiForm
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Title := '';
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    Application . Title := ''
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

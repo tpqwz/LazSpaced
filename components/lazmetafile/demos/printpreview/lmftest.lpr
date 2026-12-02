@@ -1,21 +1,15 @@
-program lmftest;
+program lmftest:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, rptfrma;
+    // this includes the LCL widgetset
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , rptfrma
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Scaled:=True;
-  Application.Title:='';
-  Application.Initialize;
-  Application.CreateForm(TRptFormA, RptFormA);
-  Application.Run;
-end.
-
+    Application . Scaled := True
+    Application . Title := ''
+    Application . Initialize
+    Application . CreateForm ( TRptFormA , RptFormA )
+    Application . Run

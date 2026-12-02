@@ -15,8 +15,8 @@
 //
 //----------------------------------------------------------------------------
 //
-// The author gratefully acknowleges the support of David Turner, 
-// Robert Wilhelm, and Werner Lemberg - the authors of the FreeType 
+// The author gratefully acknowleges the support of David Turner,
+// Robert Wilhelm, and Werner Lemberg - the authors of the FreeType
 // libray - in producing this work. See http://www.freetype.org for details.
 //
 //----------------------------------------------------------------------------
@@ -36,1039 +36,792 @@
 // 16.10.2007-Milano: Unit port establishment & Finished OK
 //
 { agg_rasterizer_cells_aa.pas }
-unit
- agg_rasterizer_cells_aa ;
+unit agg_rasterizer_cells_aa
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_math ,
- agg_array ,
- agg_scanline ;
+uses agg_basics , agg_math , agg_array , agg_scanline
 
 { GLOBAL VARIABLES & CONSTANTS }
 const
- cell_block_shift = 12;
- cell_block_size  = 1 shl cell_block_shift;
- cell_block_mask  = cell_block_size - 1;
- cell_block_pool  = 256;
- cell_block_limit = 1024;
+    cell_block_shift = 12
+    cell_block_size = 1 shl cell_block_shift
+    cell_block_mask = cell_block_size - 1
+    cell_block_pool = 256
+    cell_block_limit = 1024
 
-{ TYPES DEFINITION }
+    { TYPES DEFINITION }
 type
-// A pixel cell. There're no constructors defined and it was done
-// intentionally in order to avoid extra overhead when allocating an
-// array of cells.
- cell_style_aa_ptr_ptr_ptr = ^cell_style_aa_ptr_ptr;
- cell_style_aa_ptr_ptr = ^cell_style_aa_ptr;
- cell_style_aa_ptr = ^cell_style_aa;
- cell_style_aa = object
-   x ,y ,cover ,area : int;
+    // A pixel cell. There're no constructors defined and it was done
+    // intentionally in order to avoid extra overhead when allocating an
+    // array of cells.
+    cell_style_aa_ptr_ptr_ptr = ^ cell_style_aa_ptr_ptr
+    cell_style_aa_ptr_ptr = ^ cell_style_aa_ptr
+    cell_style_aa_ptr = ^ cell_style_aa
+    cell_style_aa = object:
+        x , y , cover , area : int
 
-   left ,right : int16;
+        left , right : int16
 
-   procedure initial;
-   procedure style    (c : cell_style_aa_ptr );
-   function  not_equal(ex ,ey : int; c : cell_style_aa_ptr ) : int;
+        procedure initial
+        procedure style ( c : cell_style_aa_ptr )
+        function not_equal ( ex , ey : int ; c : cell_style_aa_ptr ) : int
 
-  end;
+    cell_block_scale_e = int
 
- cell_block_scale_e = int;
+    sorted_y_ptr = ^ sorted_y
+    sorted_y = record:
+        start , num : unsigned
 
- sorted_y_ptr = ^sorted_y;
- sorted_y = record
-   start ,
-   num   : unsigned;
-
-  end;
-
-{ cell_type_ptr_ptr_ptr = ^cell_type_ptr_ptr;
+    { cell_type_ptr_ptr_ptr = ^cell_type_ptr_ptr;
  cell_type_ptr_ptr = ^cell_type_ptr;
  cell_type_ptr = ^cell_type;
  cell_type = cell_style_aa; }
 
-// An internal class that implements the main rasterization algorithm.
-// Used in the rasterizer. Should not be used direcly.
- rasterizer_cells_aa_ptr = ^rasterizer_cells_aa;
- rasterizer_cells_aa = object
-  private
-   m_num_blocks ,
-   m_max_blocks ,
-   m_curr_block ,
-   m_num_cells  : unsigned;
+    // An internal class that implements the main rasterization algorithm.
+    // Used in the rasterizer. Should not be used direcly.
+    rasterizer_cells_aa_ptr = ^ rasterizer_cells_aa
+    rasterizer_cells_aa = object:
+        private
+        m_num_blocks , m_max_blocks , m_curr_block , m_num_cells : unsigned
 
-   m_cells : cell_style_aa_ptr_ptr;
+        m_cells : cell_style_aa_ptr_ptr
 
-   m_curr_cell_ptr : cell_style_aa_ptr;
-   m_sorted_cells  ,
-   m_sorted_y      : pod_vector;
-   m_curr_cell     ,
-   m_style_cell    : cell_style_aa;
+        m_curr_cell_ptr : cell_style_aa_ptr
+        m_sorted_cells , m_sorted_y : pod_vector
+        m_curr_cell , m_style_cell : cell_style_aa
 
-   m_min_x ,
-   m_min_y ,
-   m_max_x ,
-   m_max_y : int;
+        m_min_x , m_min_y , m_max_x , m_max_y : int
 
-   m_sorted : boolean;
+        m_sorted : boolean
 
-  public
-   constructor Construct;
-   destructor  Destruct;
+        public
+        constructor Construct
+        destructor Destruct
 
-   procedure reset;
-   procedure style(style_cell : cell_style_aa_ptr );
-   procedure line (x1 ,y1 ,x2 ,y2 : int );
+        procedure reset
+        procedure style ( style_cell : cell_style_aa_ptr )
+        procedure line ( x1 , y1 , x2 , y2 : int )
 
-   function  min_x : int;
-   function  min_y : int;
-   function  max_x : int;
-   function  max_y : int;
+        function min_x : int
+        function min_y : int
+        function max_x : int
+        function max_y : int
 
-   procedure sort_cells;
-   function  total_cells : unsigned;
+        procedure sort_cells
+        function total_cells : unsigned
 
-   function  scanline_num_cells(y : unsigned ) : unsigned;
-   function  scanline_cells    (y : unsigned ) : cell_style_aa_ptr_ptr;
+        function scanline_num_cells ( y : unsigned ) : unsigned
+        function scanline_cells ( y : unsigned ) : cell_style_aa_ptr_ptr
 
-   function  sorted : boolean;
+        function sorted : boolean
 
-  private
-   procedure set_curr_cell(x ,y : int );
-   procedure add_curr_cell;
-   procedure render_hline(ey ,x1 ,y1 ,x2 ,y2 : int );
-   procedure allocate_block;
+        private
+        procedure set_curr_cell ( x , y : int )
+        procedure add_curr_cell
+        procedure render_hline ( ey , x1 , y1 , x2 , y2 : int )
+        procedure allocate_block
 
-  end;
+    //------------------------------------------------------scanline_hit_test
+    scanline_hit_test = object ( scanline ):
+        private
+        m_x : int
+        m_hit : boolean
 
-//------------------------------------------------------scanline_hit_test
- scanline_hit_test = object(scanline )
-  private
-   m_x   : int;
-   m_hit : boolean;
+        public
+        constructor Construct ( x : int )
 
-  public
-   constructor Construct(x : int );
+        procedure reset_spans; virtual;
+        procedure finalize ( y_ : int ); virtual;
+        procedure add_cell ( x : int ; cover : unsigned ); virtual;
+        procedure add_span ( x : int ; len , cover : unsigned ); virtual;
+        function num_spans : unsigned; virtual;
+        function hit : boolean
 
-   procedure reset_spans; virtual;
+    { GLOBAL PROCEDURES }
 
-   procedure finalize(y_ : int ); virtual;
-   procedure add_cell(x : int; cover : unsigned ); virtual;
-   procedure add_span(x : int; len ,cover : unsigned ); virtual;
-
-   function  num_spans : unsigned; virtual;
-
-   function  hit : boolean;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { INITIAL }
-procedure cell_style_aa.initial;
-begin
- x    :=$7FFFFFFF;
- y    :=$7FFFFFFF;
- cover:=0;
- area :=0;
- left :=-1;
- right:=-1;
-
-end;
+procedure cell_style_aa . initial:
+    x := $7FFFFFFF
+    y := $7FFFFFFF
+    cover := 0
+    area := 0
+    left := - 1
+    right := - 1
 
 { STYLE }
-procedure cell_style_aa.style(c : cell_style_aa_ptr );
-begin
- left :=c.left;
- right:=c.right;
-
-end;
+procedure cell_style_aa . style ( c : cell_style_aa_ptr ):
+    left := c . left
+    right := c . right
 
 { NOT_EQUAL }
-function cell_style_aa.not_equal(ex ,ey : int; c : cell_style_aa_ptr ) : int;
-begin
- result:=(ex - x ) or (ey - y ) or (left - c.left ) or (right - c.right );
-
-end;
+function cell_style_aa . not_equal ( ex , ey : int ; c : cell_style_aa_ptr ) : int:
+    result := ( ex - x ) or ( ey - y ) or ( left - c . left ) or ( right - c . right )
 
 { CONSTRUCT }
-constructor rasterizer_cells_aa.Construct;
-begin
- m_num_blocks:=0;
- m_max_blocks:=0;
- m_curr_block:=0;
- m_num_cells :=0;
+constructor rasterizer_cells_aa . Construct:
+    m_num_blocks := 0
+    m_max_blocks := 0
+    m_curr_block := 0
+    m_num_cells := 0
 
- m_cells        :=NIL;
- m_curr_cell_ptr:=NIL;
+    m_cells := NIL
+    m_curr_cell_ptr := NIL
 
- m_sorted_cells.Construct(sizeof(cell_style_aa_ptr ) );
- m_sorted_y.Construct(sizeof(sorted_y ) );
+    m_sorted_cells . Construct ( sizeof ( cell_style_aa_ptr ) )
+    m_sorted_y . Construct ( sizeof ( sorted_y ) )
 
- m_min_x :=$7FFFFFFF;
- m_min_y :=$7FFFFFFF;
- m_max_x :=-$7FFFFFFF;
- m_max_y :=-$7FFFFFFF;
- m_sorted:=false;
+    m_min_x := $7FFFFFFF
+    m_min_y := $7FFFFFFF
+    m_max_x := - $7FFFFFFF
+    m_max_y := - $7FFFFFFF
+    m_sorted := false
 
- m_style_cell.initial;
- m_curr_cell.initial;
-
-end;
+    m_style_cell . initial
+    m_curr_cell . initial
 
 { DESTRUCT }
-destructor rasterizer_cells_aa.Destruct;
-var
- ptr : cell_style_aa_ptr_ptr;
+destructor rasterizer_cells_aa . Destruct:
+    var
+        ptr : cell_style_aa_ptr_ptr
 
-begin
- m_sorted_cells.Destruct;
- m_sorted_y.Destruct;
+    m_sorted_cells . Destruct
+    m_sorted_y . Destruct
 
- if m_num_blocks <> 0 then
-  begin
-   ptr:=cell_style_aa_ptr_ptr(ptrcomp(m_cells ) + (m_num_blocks - 1 ) * sizeof(cell_style_aa_ptr ) );
+    if m_num_blocks <> 0 then:
+        ptr := cell_style_aa_ptr_ptr ( ptrcomp ( m_cells ) + ( m_num_blocks - 1 ) * sizeof ( cell_style_aa_ptr ) )
 
-   while m_num_blocks <> 0 do
-    begin
-     dec(m_num_blocks );
+        while m_num_blocks <> 0 do:
+            dec ( m_num_blocks )
 
-     agg_freemem(pointer(ptr^ ) ,cell_block_size * sizeof(cell_style_aa ) );
+            agg_freemem ( pointer ( ptr ^ ) , cell_block_size * sizeof ( cell_style_aa ) )
 
-     dec(ptrcomp(ptr ) ,sizeof(cell_style_aa_ptr ) );
+            dec ( ptrcomp ( ptr ) , sizeof ( cell_style_aa_ptr ) )
 
-    end;
-
-   agg_freemem(pointer(m_cells ) ,m_max_blocks * sizeof(cell_style_aa_ptr ) );
-
-  end;
-
-end;
+        agg_freemem ( pointer ( m_cells ) , m_max_blocks * sizeof ( cell_style_aa_ptr ) )
 
 { RESET }
-procedure rasterizer_cells_aa.reset;
-begin
- m_num_cells :=0;
- m_curr_block:=0;
+procedure rasterizer_cells_aa . reset:
+    m_num_cells := 0
+    m_curr_block := 0
 
- m_curr_cell.initial;
- m_style_cell.initial;
+    m_curr_cell . initial
+    m_style_cell . initial
 
- m_sorted:=false;
- m_min_x :=$7FFFFFFF;
- m_min_y :=$7FFFFFFF;
- m_max_x :=-$7FFFFFFF;
- m_max_y :=-$7FFFFFFF;
-
-end;
+    m_sorted := false
+    m_min_x := $7FFFFFFF
+    m_min_y := $7FFFFFFF
+    m_max_x := - $7FFFFFFF
+    m_max_y := - $7FFFFFFF
 
 { STYLE }
-procedure rasterizer_cells_aa.style(style_cell : cell_style_aa_ptr );
-begin
- m_style_cell.style(style_cell );
-
-end;
+procedure rasterizer_cells_aa . style ( style_cell : cell_style_aa_ptr ):
+    m_style_cell . style ( style_cell )
 
 { LINE }
-procedure rasterizer_cells_aa.line(x1 ,y1 ,x2 ,y2 : int );
-const
- dx_limit = 16384 shl poly_subpixel_shift;
+procedure rasterizer_cells_aa . line ( x1 , y1 , x2 , y2 : int ):
+    const
+        dx_limit = 16384 shl poly_subpixel_shift
 
-var
- dx ,cx ,cy ,dy ,ex1 ,ex2 ,ey1 ,ey2 ,fy1 ,fy2 ,ex ,two_fx ,area ,
+    var
+        dx , cx , cy , dy , ex1 , ex2 , ey1 , ey2 , fy1 , fy2 , ex , two_fx , area , x_from , x_to , p , rem , mod_ , lift , delta , first , incr : int
 
- x_from ,x_to ,p ,rem ,mod_ ,lift ,delta ,first ,incr : int;
+    dx := x2 - x1
 
-begin
- dx:=x2 - x1;
+    if ( dx >= dx_limit ) or ( dx <= - dx_limit ) then:
+        cx := shr_int32 ( x1 + x2 , 1 )
+        cy := shr_int32 ( y1 + y2 , 1 )
 
- if (dx >= dx_limit ) or
-    (dx <= -dx_limit ) then
-  begin
-   cx:=shr_int32(x1 + x2 ,1 );
-   cy:=shr_int32(y1 + y2 ,1 );
+        line ( x1 , y1 , cx , cy )
+        line ( cx , cy , x2 , y2 )
 
-   line(x1 ,y1 ,cx ,cy );
-   line(cx ,cy ,x2 ,y2 );
+    dy := y2 - y1
+    ex1 := shr_int32 ( x1 , poly_subpixel_shift )
+    ex2 := shr_int32 ( x2 , poly_subpixel_shift )
+    ey1 := shr_int32 ( y1 , poly_subpixel_shift )
+    ey2 := shr_int32 ( y2 , poly_subpixel_shift )
+    fy1 := y1 and poly_subpixel_mask
+    fy2 := y2 and poly_subpixel_mask
 
-  end;
+    if ex1 < m_min_x then:
+        m_min_x := ex1
 
- dy := y2 - y1;
- ex1:=shr_int32(x1 ,poly_subpixel_shift );
- ex2:=shr_int32(x2 ,poly_subpixel_shift );
- ey1:=shr_int32(y1 ,poly_subpixel_shift );
- ey2:=shr_int32(y2 ,poly_subpixel_shift );
- fy1:=y1 and poly_subpixel_mask;
- fy2:=y2 and poly_subpixel_mask;
+    if ex1 > m_max_x then:
+        m_max_x := ex1
 
- if ex1 < m_min_x then
-  m_min_x:=ex1;
+    if ey1 < m_min_y then:
+        m_min_y := ey1
 
- if ex1 > m_max_x then
-  m_max_x:=ex1;
+    if ey1 > m_max_y then:
+        m_max_y := ey1
 
- if ey1 < m_min_y then
-  m_min_y:=ey1;
+    if ex2 < m_min_x then:
+        m_min_x := ex2
 
- if ey1 > m_max_y then
-  m_max_y:=ey1;
+    if ex2 > m_max_x then:
+        m_max_x := ex2
 
- if ex2 < m_min_x then
-  m_min_x:=ex2;
+    if ey2 < m_min_y then:
+        m_min_y := ey2
 
- if ex2 > m_max_x then
-  m_max_x:=ex2;
+    if ey2 > m_max_y then:
+        m_max_y := ey2
 
- if ey2 < m_min_y then
-  m_min_y:=ey2;
+    set_curr_cell ( ex1 , ey1 )
 
- if ey2 > m_max_y then
-  m_max_y:=ey2;
+    // everything is on a single hline
+    if ey1 = ey2 then:
+        render_hline ( ey1 , x1 , fy1 , x2 , fy2 )
+        exit
 
- set_curr_cell(ex1 ,ey1 );
+    // Vertical line - we have to calculate start and end cells,
+    // and then - the common values of the area and coverage for
+    // all cells of the line. We know exactly there's only one
+    // cell, so, we don't have to call render_hline().
+    incr := 1
 
-// everything is on a single hline
- if ey1 = ey2 then
-  begin
-   render_hline(ey1 ,x1 ,fy1 ,x2 ,fy2 );
-   exit;
+    if dx = 0 then:
+        ex := shr_int32 ( x1 , poly_subpixel_shift )
+        two_fx := ( x1 - ( ex shl poly_subpixel_shift ) ) shl 1
+        first := poly_subpixel_scale
 
-  end;
+        if dy < 0 then:
+            first := 0
+            incr := - 1
 
-// Vertical line - we have to calculate start and end cells,
-// and then - the common values of the area and coverage for
-// all cells of the line. We know exactly there's only one
-// cell, so, we don't have to call render_hline().
- incr:=1;
+        x_from := x1
 
- if dx = 0 then
-  begin
-   ex    :=shr_int32(x1 ,poly_subpixel_shift );
-   two_fx:=(x1 - (ex shl poly_subpixel_shift ) ) shl 1;
-   first :=poly_subpixel_scale;
+        // render_hline(ey1 ,x_from ,fy1 ,x_from ,first );
+        delta := first - fy1
 
-   if dy < 0 then
-    begin
-     first:=0;
-     incr :=-1;
+        inc ( m_curr_cell . cover , delta )
+        inc ( m_curr_cell . area , two_fx * delta )
+        inc ( ey1 , incr )
 
-    end;
+        set_curr_cell ( ex , ey1 )
 
-   x_from:=x1;
+        delta := first + first - poly_subpixel_scale
+        area := two_fx * delta
 
-  // render_hline(ey1 ,x_from ,fy1 ,x_from ,first );
-   delta:=first - fy1;
+        while ey1 <> ey2 do:
+            // render_hline(ey1 ,x_from ,poly_subpixel_scale - first ,x_from ,first );
+            m_curr_cell . cover := delta
+            m_curr_cell . area := area
 
-   inc(m_curr_cell.cover ,delta );
-   inc(m_curr_cell.area ,two_fx * delta );
-   inc(ey1 ,incr );
+            inc ( ey1 , incr )
 
-   set_curr_cell(ex ,ey1 );
+            set_curr_cell ( ex , ey1 )
 
-   delta:=first + first - poly_subpixel_scale;
-   area :=two_fx * delta;
+        // render_hline(ey1 ,x_from ,poly_subpixel_scale - first ,x_from ,fy2 );
+        delta := fy2 - poly_subpixel_scale + first
 
-   while ey1 <> ey2 do
-    begin
-    // render_hline(ey1 ,x_from ,poly_subpixel_scale - first ,x_from ,first );
-     m_curr_cell.cover:=delta;
-     m_curr_cell.area :=area;
+        inc ( m_curr_cell . cover , delta )
+        inc ( m_curr_cell . area , two_fx * delta )
 
-     inc(ey1 ,incr );
+        exit
 
-     set_curr_cell(ex ,ey1 );
+    // ok, we have to render several hlines
+    p := ( poly_subpixel_scale - fy1 ) * dx
+    first := poly_subpixel_scale
 
-    end;
+    if dy < 0 then:
+        p := fy1 * dx
+        first := 0
+        incr := - 1
+        dy := - dy
 
-  // render_hline(ey1 ,x_from ,poly_subpixel_scale - first ,x_from ,fy2 );
-   delta:=fy2 - poly_subpixel_scale + first;
+    delta := p div dy
+    mod_ := p mod dy
 
-   inc(m_curr_cell.cover ,delta );
-   inc(m_curr_cell.area ,two_fx * delta );
+    if mod_ < 0 then:
+        dec ( delta )
+        inc ( mod_ , dy )
 
-   exit;
+    x_from := x1 + delta
 
-  end;
+    render_hline ( ey1 , x1 , fy1 , x_from , first )
 
-// ok, we have to render several hlines
- p    :=(poly_subpixel_scale - fy1 ) * dx;
- first:=poly_subpixel_scale;
+    inc ( ey1 , incr )
 
- if dy < 0 then
-  begin
-   p    :=fy1 * dx;
-   first:=0;
-   incr :=-1;
-   dy   :=-dy;
+    set_curr_cell ( shr_int32 ( x_from , poly_subpixel_shift ) , ey1 )
 
-  end;
+    if ey1 <> ey2 then:
+        p := poly_subpixel_scale * dx
+        lift := p div dy
+        rem := p mod dy
 
- delta:=p div dy;
- mod_ :=p mod dy;
+        if rem < 0 then:
+            dec ( lift )
+            inc ( rem , dy )
 
- if mod_ < 0 then
-  begin
-   dec(delta );
-   inc(mod_,dy );
+        dec ( mod_ , dy )
 
-  end;
+        while ey1 <> ey2 do:
+            delta := lift
 
- x_from:=x1 + delta;
+            inc ( mod_ , rem )
 
- render_hline(ey1 ,x1 ,fy1 ,x_from ,first );
+            if mod_ >= 0 then:
+                dec ( mod_ , dy )
+                inc ( delta )
 
- inc(ey1 ,incr );
+            x_to := x_from + delta
 
- set_curr_cell(shr_int32(x_from ,poly_subpixel_shift ) ,ey1 );
+            render_hline ( ey1 , x_from , poly_subpixel_scale - first , x_to , first )
 
- if ey1 <> ey2 then
-  begin
-   p   :=poly_subpixel_scale * dx;
-   lift:=p div dy;
-   rem :=p mod dy;
+            x_from := x_to
 
-   if rem < 0 then
-    begin
-     dec(lift );
-     inc(rem ,dy );
+            inc ( ey1 , incr )
 
-    end;
+            set_curr_cell ( shr_int32 ( x_from , poly_subpixel_shift ) , ey1 )
 
-   dec(mod_ ,dy );
-
-   while ey1 <> ey2 do
-    begin
-     delta:=lift;
-
-     inc(mod_ ,rem );
-
-     if mod_ >= 0 then
-      begin
-       dec(mod_ ,dy );
-       inc(delta );
-
-      end;
-
-     x_to:=x_from + delta;
-
-     render_hline(ey1 ,x_from ,poly_subpixel_scale - first ,x_to ,first );
-
-     x_from:=x_to;
-
-     inc(ey1 ,incr );
-
-     set_curr_cell(shr_int32(x_from ,poly_subpixel_shift ) ,ey1 );
-
-    end;
-
-  end;
-
- render_hline(ey1 ,x_from ,poly_subpixel_scale - first ,x2 ,fy2 );
-
-end;
+    render_hline ( ey1 , x_from , poly_subpixel_scale - first , x2 , fy2 )
 
 { MIN_X }
-function rasterizer_cells_aa.min_x : int;
-begin
- result:=m_min_x;
-
-end;
+function rasterizer_cells_aa . min_x : int:
+    result := m_min_x
 
 { MIN_Y }
-function rasterizer_cells_aa.min_y : int;
-begin
- result:=m_min_y;
-
-end;
+function rasterizer_cells_aa . min_y : int:
+    result := m_min_y
 
 { MAX_X }
-function rasterizer_cells_aa.max_x : int;
-begin
- result:=m_max_x;
-
-end;
+function rasterizer_cells_aa . max_x : int:
+    result := m_max_x
 
 { MAX_Y }
-function rasterizer_cells_aa.max_y : int;
-begin
- result:=m_max_y;
-
-end;
+function rasterizer_cells_aa . max_y : int:
+    result := m_max_y
 
 { swap_cells }
-procedure swap_cells(a ,b : pointer );
-var
- temp : pointer;
+procedure swap_cells ( a , b : pointer ):
+    var
+        temp : pointer
 
-begin
- temp        :=pointer(a^ );
- pointer(a^ ):=pointer(b^ );
- pointer(b^ ):=temp;
-
-end;
+    temp := pointer ( a ^ )
+    pointer ( a ^ ) := pointer ( b ^ )
+    pointer ( b ^ ) := temp
 
 const
- qsort_threshold = 9;
+    qsort_threshold = 9
 
-{ qsort_cells }
-procedure qsort_cells(start : cell_style_aa_ptr_ptr; num : unsigned );
-var
- stack : array[0..79 ] of cell_style_aa_ptr_ptr;
- top   : cell_style_aa_ptr_ptr_ptr;
- limit ,
- base  : cell_style_aa_ptr_ptr;
+    { qsort_cells }
+procedure qsort_cells ( start : cell_style_aa_ptr_ptr ; num : unsigned ):
+    var
+        stack : array [ 0 .. 79 ] of cell_style_aa_ptr_ptr
+        top : cell_style_aa_ptr_ptr_ptr
+        limit , base : cell_style_aa_ptr_ptr
 
- len ,x : int;
+        len , x : int
 
- i ,j ,pivot : cell_style_aa_ptr_ptr;
+        i , j , pivot : cell_style_aa_ptr_ptr
 
-begin
- limit:=cell_style_aa_ptr_ptr(ptrcomp(start ) + num * sizeof(cell_style_aa_ptr ) );
- base :=start;
- top  :=@stack[0 ];
+    limit := cell_style_aa_ptr_ptr ( ptrcomp ( start ) + num * sizeof ( cell_style_aa_ptr ) )
+    base := start
+    top := @ stack [ 0 ]
 
- repeat
-  len:=(ptrcomp(limit ) - ptrcomp(base ) ) div sizeof(cell_style_aa_ptr );
+    repeat:
+        len := ( ptrcomp ( limit ) - ptrcomp ( base ) ) div sizeof ( cell_style_aa_ptr )
 
-  if len > qsort_threshold then
-   begin
-   // we use base + len/2 as the pivot
-    pivot:=cell_style_aa_ptr_ptr(ptrcomp(base ) + (len div 2 ) * sizeof(cell_style_aa_ptr ) );
+        if len > qsort_threshold then:
+            // we use base + len/2 as the pivot
+            pivot := cell_style_aa_ptr_ptr ( ptrcomp ( base ) + ( len div 2 ) * sizeof ( cell_style_aa_ptr ) )
 
-    swap_cells(base ,pivot );
+            swap_cells ( base , pivot )
 
-    i:=cell_style_aa_ptr_ptr(ptrcomp(base ) + sizeof(cell_style_aa_ptr ) );
-    j:=cell_style_aa_ptr_ptr(ptrcomp(limit ) - sizeof(cell_style_aa_ptr ) );
+            i := cell_style_aa_ptr_ptr ( ptrcomp ( base ) + sizeof ( cell_style_aa_ptr ) )
+            j := cell_style_aa_ptr_ptr ( ptrcomp ( limit ) - sizeof ( cell_style_aa_ptr ) )
 
-   // now ensure that *i <= *base <= *j
-    if j^^.x < i^^.x then
-     swap_cells(i ,j );
+            // now ensure that *i <= *base <= *j
+            if j ^ ^ . x < i ^ ^ . x then:
+                swap_cells ( i , j )
 
-    if base^^.x < i^^.x then
-     swap_cells(base ,i );
+            if base ^ ^ . x < i ^ ^ . x then:
+                swap_cells ( base , i )
 
-    if j^^.x < base^^.x then
-     swap_cells(base ,j );
+            if j ^ ^ . x < base ^ ^ . x then:
+                swap_cells ( base , j )
 
-    repeat
-     x:=base^^.x;
+            repeat:
+                x := base ^ ^ . x
 
-     repeat
-      inc(ptrcomp(i ) ,sizeof(cell_style_aa_ptr ) );
+                repeat:
+                    inc ( ptrcomp ( i ) , sizeof ( cell_style_aa_ptr ) )
 
-     until i^^.x >= x;
+                until i ^ ^ . x >= x
 
-     repeat
-      dec(ptrcomp(j ) ,sizeof(cell_style_aa_ptr ) );
+                repeat:
+                    dec ( ptrcomp ( j ) , sizeof ( cell_style_aa_ptr ) )
 
-     until x >= j^^.x;
+                until x >= j ^ ^ . x
 
-     if ptrcomp(i ) > ptrcomp(j ) then
-      break;
+                if ptrcomp ( i ) > ptrcomp ( j ) then:
+                    break
 
-     swap_cells(i ,j ); 
+                swap_cells ( i , j )
 
-    until false;
+            until false
 
-    swap_cells(base ,j );
+            swap_cells ( base , j )
 
-   // now, push the largest sub-array
-    if ptrcomp(j ) - ptrcomp(base ) > ptrcomp(limit ) - ptrcomp(i ) then
-     begin
-      top^:=base;
+            // now, push the largest sub-array
+            if ptrcomp ( j ) - ptrcomp ( base ) > ptrcomp ( limit ) - ptrcomp ( i ) then:
+                top ^ := base
 
-      cell_style_aa_ptr_ptr_ptr(ptrcomp(top ) + sizeof(cell_style_aa_ptr_ptr ) )^:=j;
+                cell_style_aa_ptr_ptr_ptr ( ptrcomp ( top ) + sizeof ( cell_style_aa_ptr_ptr ) ) ^ := j
 
-      base:=i;
+                base := i
 
-     end
-    else
-     begin
-      top^:=i;
+            else:
+                top ^ := i
 
-      cell_style_aa_ptr_ptr_ptr(ptrcomp(top ) + sizeof(cell_style_aa_ptr_ptr ) )^:=limit;
+                cell_style_aa_ptr_ptr_ptr ( ptrcomp ( top ) + sizeof ( cell_style_aa_ptr_ptr ) ) ^ := limit
 
-      limit:=j;
+                limit := j
 
-     end;
+            inc ( ptrcomp ( top ) , 2 * sizeof ( cell_style_aa_ptr_ptr ) )
 
-    inc(ptrcomp(top ) ,2 * sizeof(cell_style_aa_ptr_ptr ) );
+        else:
+            // the sub-array is small, perform insertion sort
+            j := base
+            i := cell_style_aa_ptr_ptr ( ptrcomp ( j ) + sizeof ( cell_style_aa_ptr ) )
 
-   end
-  else
-   begin
-   // the sub-array is small, perform insertion sort
-    j:=base;
-    i:=cell_style_aa_ptr_ptr(ptrcomp(j ) + sizeof(cell_style_aa_ptr ) );
+            while ptrcomp ( i ) < ptrcomp ( limit ) do:
+                while cell_style_aa_ptr_ptr ( ptrcomp ( j ) + sizeof ( cell_style_aa_ptr ) ) ^ ^ . x < j ^ ^ . x do:
+                    swap_cells ( cell_style_aa_ptr_ptr ( ptrcomp ( j ) + sizeof ( cell_style_aa_ptr ) ) , j )
 
-    while ptrcomp(i ) < ptrcomp(limit ) do
-     begin
-      while cell_style_aa_ptr_ptr(ptrcomp(j ) + sizeof(cell_style_aa_ptr ) )^^.x < j^^.x do
-       begin
-        swap_cells(cell_style_aa_ptr_ptr(ptrcomp(j ) + sizeof(cell_style_aa_ptr ) ) ,j );
+                    if ptrcomp ( j ) = ptrcomp ( base ) then:
+                        break
 
-        if ptrcomp(j ) = ptrcomp(base ) then
-         break;
+                    dec ( ptrcomp ( j ) , sizeof ( cell_style_aa_ptr ) )
 
-        dec(ptrcomp(j ) ,sizeof(cell_style_aa_ptr ) );
+                j := i
 
-       end;
+                inc ( ptrcomp ( i ) , sizeof ( cell_style_aa_ptr ) )
 
-      j:=i;
+            if ptrcomp ( top ) > ptrcomp ( @ stack [ 0 ] ) then:
+                dec ( ptrcomp ( top ) , 2 * sizeof ( cell_style_aa_ptr_ptr ) )
 
-      inc(ptrcomp(i ) ,sizeof(cell_style_aa_ptr ) );
+                base := top ^
+                limit := cell_style_aa_ptr_ptr_ptr ( ptrcomp ( top ) + sizeof ( cell_style_aa_ptr_ptr ) ) ^
 
-     end;
+            else:
+                break
 
-    if ptrcomp(top ) > ptrcomp(@stack[0 ] ) then
-     begin
-      dec(ptrcomp(top ) ,2 * sizeof(cell_style_aa_ptr_ptr ) );
-
-      base :=top^;
-      limit:=cell_style_aa_ptr_ptr_ptr(ptrcomp(top ) + sizeof(cell_style_aa_ptr_ptr ) )^;
-
-     end
-    else
-     break;
-
-   end;
-
- until false;
-
-end;
+    until false
 
 { SORT_CELLS }
-procedure rasterizer_cells_aa.sort_cells;
-var
- block_ptr : cell_style_aa_ptr_ptr;
- cell_ptr  : cell_style_aa_ptr;
+procedure rasterizer_cells_aa . sort_cells:
+    var
+        block_ptr : cell_style_aa_ptr_ptr
+        cell_ptr : cell_style_aa_ptr
 
- nb ,i ,start ,v : unsigned;
+        nb , i , start , v : unsigned
 
- curr_y : sorted_y_ptr;
+        curr_y : sorted_y_ptr
 
-begin
-//Perform sort only the first time.
- if m_sorted then
-  exit;
+    //Perform sort only the first time.
+    if m_sorted then:
+        exit
 
- add_curr_cell;
+    add_curr_cell
 
- m_curr_cell.x    :=$7FFFFFFF;
- m_curr_cell.y    :=$7FFFFFFF;
- m_curr_cell.cover:=0;
- m_curr_cell.area :=0;
+    m_curr_cell . x := $7FFFFFFF
+    m_curr_cell . y := $7FFFFFFF
+    m_curr_cell . cover := 0
+    m_curr_cell . area := 0
 
- if m_num_cells = 0 then
-  exit;
+    if m_num_cells = 0 then:
+        exit
 
-// Allocate the array of cell pointers
- m_sorted_cells.allocate(m_num_cells ,16 );
+    // Allocate the array of cell pointers
+    m_sorted_cells . allocate ( m_num_cells , 16 )
 
-// Allocate and zero the Y array
- m_sorted_y.allocate(m_max_y - m_min_y + 1 ,16 );
- m_sorted_y.zero;
+    // Allocate and zero the Y array
+    m_sorted_y . allocate ( m_max_y - m_min_y + 1 , 16 )
+    m_sorted_y . zero
 
-// Create the Y-histogram (count the numbers of cells for each Y)
- block_ptr:=m_cells;
+    // Create the Y-histogram (count the numbers of cells for each Y)
+    block_ptr := m_cells
 
- nb:=m_num_cells shr cell_block_shift;
+    nb := m_num_cells shr cell_block_shift
 
- while nb <> 0 do
-  begin
-   dec(nb );
+    while nb <> 0 do:
+        dec ( nb )
 
-   cell_ptr:=block_ptr^;
+        cell_ptr := block_ptr ^
 
-   inc(ptrcomp(block_ptr ) ,sizeof(cell_style_aa_ptr ) );
+        inc ( ptrcomp ( block_ptr ) , sizeof ( cell_style_aa_ptr ) )
 
-   i:=cell_block_size;
+        i := cell_block_size
 
-   while i <> 0 do
-    begin
-     dec(i );
-     inc(sorted_y_ptr(m_sorted_y.array_operator(cell_ptr.y - m_min_y ) ).start );
-     inc(ptrcomp(cell_ptr ) ,sizeof(cell_style_aa ) );
+        while i <> 0 do:
+            dec ( i )
+            inc ( sorted_y_ptr ( m_sorted_y . array_operator ( cell_ptr . y - m_min_y ) ) . start )
+            inc ( ptrcomp ( cell_ptr ) , sizeof ( cell_style_aa ) )
 
-    end;
+    cell_ptr := block_ptr ^
 
-  end;
+    inc ( ptrcomp ( block_ptr ) , sizeof ( cell_style_aa_ptr ) )
 
- cell_ptr:=block_ptr^;
+    i := m_num_cells and cell_block_mask
 
- inc(ptrcomp(block_ptr ) ,sizeof(cell_style_aa_ptr ) );
+    while i <> 0 do:
+        dec ( i )
+        inc ( sorted_y_ptr ( m_sorted_y . array_operator ( cell_ptr . y - m_min_y ) ) . start )
+        inc ( ptrcomp ( cell_ptr ) , sizeof ( cell_style_aa ) )
 
- i:=m_num_cells and cell_block_mask;
+    // Convert the Y-histogram into the array of starting indexes
+    start := 0
+    i := 0
 
- while i <> 0 do
-  begin
-   dec(i );
-   inc(sorted_y_ptr(m_sorted_y.array_operator(cell_ptr.y - m_min_y ) ).start );
-   inc(ptrcomp(cell_ptr ) ,sizeof(cell_style_aa ) );
+    while i < m_sorted_y . size do:
+        v := sorted_y_ptr ( m_sorted_y . array_operator ( i ) ) . start
 
-  end;
+        sorted_y_ptr ( m_sorted_y . array_operator ( i ) ) . start := start
 
-// Convert the Y-histogram into the array of starting indexes
- start:=0;
- i    :=0;
+        inc ( start , v )
+        inc ( i )
 
- while i < m_sorted_y.size do
-  begin
-   v:=sorted_y_ptr(m_sorted_y.array_operator(i ) ).start;
+    // Fill the cell pointer array sorted by Y
+    block_ptr := m_cells
 
-   sorted_y_ptr(m_sorted_y.array_operator(i ) ).start:=start;
+    nb := m_num_cells shr cell_block_shift
 
-   inc(start ,v );
-   inc(i );
+    while nb <> 0 do:
+        dec ( nb )
 
-  end;
+        cell_ptr := block_ptr ^
 
-// Fill the cell pointer array sorted by Y
- block_ptr:=m_cells;
+        inc ( ptrcomp ( block_ptr ) , sizeof ( cell_style_aa_ptr ) )
 
- nb:=m_num_cells shr cell_block_shift;
+        i := cell_block_size
 
- while nb <> 0 do
-  begin
-   dec(nb );
+        while i <> 0 do:
+            dec ( i )
 
-   cell_ptr:=block_ptr^;
+            curr_y := sorted_y_ptr ( m_sorted_y . array_operator ( cell_ptr . y - m_min_y ) )
 
-   inc(ptrcomp(block_ptr ) ,sizeof(cell_style_aa_ptr ) );
+            cell_style_aa_ptr_ptr ( m_sorted_cells . array_operator ( curr_y . start + curr_y . num ) ) ^ := cell_ptr
 
-   i:=cell_block_size;
+            inc ( curr_y . num )
+            inc ( ptrcomp ( cell_ptr ) , sizeof ( cell_style_aa ) )
 
-   while i <> 0 do
-    begin
-     dec(i );
+    cell_ptr := block_ptr ^
 
-     curr_y:=sorted_y_ptr(m_sorted_y.array_operator(cell_ptr.y - m_min_y ) );
+    inc ( ptrcomp ( block_ptr ) , sizeof ( cell_style_aa_ptr ) )
 
-     cell_style_aa_ptr_ptr(m_sorted_cells.array_operator(curr_y.start + curr_y.num ) )^:=cell_ptr;
+    i := m_num_cells and cell_block_mask
 
-     inc(curr_y.num );
-     inc(ptrcomp(cell_ptr ) ,sizeof(cell_style_aa ) );
+    while i <> 0 do:
+        dec ( i )
 
-    end;
+        curr_y := sorted_y_ptr ( m_sorted_y . array_operator ( cell_ptr . y - m_min_y ) )
 
-  end;
+        cell_style_aa_ptr_ptr ( m_sorted_cells . array_operator ( curr_y . start + curr_y . num ) ) ^ := cell_ptr
 
- cell_ptr:=block_ptr^;
+        inc ( curr_y . num )
+        inc ( ptrcomp ( cell_ptr ) , sizeof ( cell_style_aa ) )
 
- inc(ptrcomp(block_ptr ) ,sizeof(cell_style_aa_ptr ) );
+    // Finally arrange the X-arrays
+    i := 0
 
- i:=m_num_cells and cell_block_mask;
+    while i < m_sorted_y . size do:
+        curr_y := sorted_y_ptr ( m_sorted_y . array_operator ( i ) )
 
- while i <> 0 do
-  begin
-   dec(i );
+        if curr_y . num <> 0 then:
+            qsort_cells ( cell_style_aa_ptr_ptr ( ptrcomp ( m_sorted_cells . data ) + curr_y . start * sizeof ( cell_style_aa_ptr ) ) , curr_y . num )
 
-   curr_y:=sorted_y_ptr(m_sorted_y.array_operator(cell_ptr.y - m_min_y ) );
+        inc ( i )
 
-   cell_style_aa_ptr_ptr(m_sorted_cells.array_operator(curr_y.start + curr_y.num ) )^:=cell_ptr;
-
-   inc(curr_y.num );
-   inc(ptrcomp(cell_ptr ) ,sizeof(cell_style_aa ) );
-
-  end;
-
-// Finally arrange the X-arrays
- i:=0;
-
- while i < m_sorted_y.size do
-  begin
-   curr_y:=sorted_y_ptr(m_sorted_y.array_operator(i ) );
-
-   if curr_y.num <> 0 then
-    qsort_cells(
-     cell_style_aa_ptr_ptr(ptrcomp(m_sorted_cells.data ) + curr_y.start * sizeof(cell_style_aa_ptr ) ) ,
-     curr_y.num );
-
-   inc(i );
-
-  end;
-
- m_sorted:=true;
-
-end;
+    m_sorted := true
 
 { TOTAL_CELLS }
-function rasterizer_cells_aa.total_cells : unsigned;
-begin
- result:=m_num_cells;
-
-end;
+function rasterizer_cells_aa . total_cells : unsigned:
+    result := m_num_cells
 
 { SCANLINE_NUM_CELLS }
-function rasterizer_cells_aa.scanline_num_cells(y : unsigned ) : unsigned;
-begin
- result:=sorted_y_ptr(m_sorted_y.array_operator(y - m_min_y ) ).num;
-
-end;
+function rasterizer_cells_aa . scanline_num_cells ( y : unsigned ) : unsigned:
+    result := sorted_y_ptr ( m_sorted_y . array_operator ( y - m_min_y ) ) . num
 
 { SCANLINE_CELLS }
-function rasterizer_cells_aa.scanline_cells(y : unsigned ) : cell_style_aa_ptr_ptr;
-begin
- result:=cell_style_aa_ptr_ptr(ptrcomp(m_sorted_cells.data ) + sorted_y_ptr(m_sorted_y.array_operator(y - m_min_y ) ).start * sizeof(cell_style_aa_ptr ) );
-
-end;
+function rasterizer_cells_aa . scanline_cells ( y : unsigned ) : cell_style_aa_ptr_ptr:
+    result := cell_style_aa_ptr_ptr ( ptrcomp ( m_sorted_cells . data ) + sorted_y_ptr ( m_sorted_y . array_operator ( y - m_min_y ) ) . start * sizeof ( cell_style_aa_ptr ) )
 
 { SORTED }
-function rasterizer_cells_aa.sorted : boolean;
-begin
- result:=m_sorted;
-
-end;
+function rasterizer_cells_aa . sorted : boolean:
+    result := m_sorted
 
 { SET_CURR_CELL }
-procedure rasterizer_cells_aa.set_curr_cell(x ,y : int );
-begin
- if m_curr_cell.not_equal(x ,y ,@m_style_cell ) <> 0 then
-  begin
-   add_curr_cell;
+procedure rasterizer_cells_aa . set_curr_cell ( x , y : int ):
+    if m_curr_cell . not_equal ( x , y , @ m_style_cell ) <> 0 then:
+        add_curr_cell
 
-   m_curr_cell.style(@m_style_cell );
+        m_curr_cell . style ( @ m_style_cell )
 
-   m_curr_cell.x    :=x;
-   m_curr_cell.y    :=y;
-   m_curr_cell.cover:=0;
-   m_curr_cell.area :=0;
-
-  end;
-
-end;
+        m_curr_cell . x := x
+        m_curr_cell . y := y
+        m_curr_cell . cover := 0
+        m_curr_cell . area := 0
 
 { ADD_CURR_CELL }
-procedure rasterizer_cells_aa.add_curr_cell;
-begin
- if m_curr_cell.area or m_curr_cell.cover <> 0 then
-  begin
-   if m_num_cells and cell_block_mask = 0 then
-    begin
-     if m_num_blocks >= cell_block_limit then
-      exit;
+procedure rasterizer_cells_aa . add_curr_cell:
+    if m_curr_cell . area or m_curr_cell . cover <> 0 then:
+        if m_num_cells and cell_block_mask = 0 then:
+            if m_num_blocks >= cell_block_limit then:
+                exit
 
-     allocate_block;
+            allocate_block
 
-    end;
+        m_curr_cell_ptr ^ := m_curr_cell
 
-   m_curr_cell_ptr^:=m_curr_cell;
-
-   inc(ptrcomp(m_curr_cell_ptr ) ,sizeof(cell_style_aa ) );
-   inc(m_num_cells );
-
-  end;
-
-end;
+        inc ( ptrcomp ( m_curr_cell_ptr ) , sizeof ( cell_style_aa ) )
+        inc ( m_num_cells )
 
 { RENDER_HLINE }
-procedure rasterizer_cells_aa.render_hline(ey ,x1 ,y1 ,x2 ,y2 : int );
-var
- ex1 ,ex2 ,fx1 ,fx2 ,delta ,p ,first ,dx ,incr ,lift ,mod_ ,rem : int;
+procedure rasterizer_cells_aa . render_hline ( ey , x1 , y1 , x2 , y2 : int ):
+    var
+        ex1 , ex2 , fx1 , fx2 , delta , p , first , dx , incr , lift , mod_ , rem : int
 
-begin
- ex1:=shr_int32(x1 ,poly_subpixel_shift );
- ex2:=shr_int32(x2 ,poly_subpixel_shift );
- fx1:=x1 and poly_subpixel_mask;
- fx2:=x2 and poly_subpixel_mask;
+    ex1 := shr_int32 ( x1 , poly_subpixel_shift )
+    ex2 := shr_int32 ( x2 , poly_subpixel_shift )
+    fx1 := x1 and poly_subpixel_mask
+    fx2 := x2 and poly_subpixel_mask
 
-// trivial case. Happens often
- if y1 = y2 then
-  begin
-   set_curr_cell(ex2 ,ey );
-   exit;
+    // trivial case. Happens often
+    if y1 = y2 then:
+        set_curr_cell ( ex2 , ey )
+        exit
 
-  end;
+    // everything is located in a single cell.  That is easy!
+    if ex1 = ex2 then:
+        delta := y2 - y1
 
-// everything is located in a single cell.  That is easy!
- if ex1 = ex2 then
-  begin
-   delta:=y2 - y1;
+        inc ( m_curr_cell . cover , delta )
+        inc ( m_curr_cell . area , ( fx1 + fx2 ) * delta )
 
-   inc(m_curr_cell.cover ,delta );
-   inc(m_curr_cell.area ,(fx1 + fx2 ) * delta );
+        exit
 
-   exit;
+    // ok, we'll have to render a run of adjacent cells on the same
+    // hline...
+    p := ( poly_subpixel_scale - fx1 ) * ( y2 - y1 )
+    first := poly_subpixel_scale
+    incr := 1
 
-  end;
+    dx := x2 - x1
 
-// ok, we'll have to render a run of adjacent cells on the same
-// hline...
- p    :=(poly_subpixel_scale - fx1 ) * (y2 - y1 );
- first:=poly_subpixel_scale;
- incr :=1;
+    if dx < 0 then:
+        p := fx1 * ( y2 - y1 )
+        first := 0
+        incr := - 1
+        dx := - dx
 
- dx:=x2 - x1;
+    delta := p div dx
+    mod_ := p mod dx
 
- if dx < 0 then
-  begin
-   p    :=fx1 * (y2 - y1 );
-   first:=0;
-   incr :=-1;
-   dx   :=-dx;
+    if mod_ < 0 then:
+        dec ( delta )
+        inc ( mod_ , dx )
 
-  end;
+    inc ( m_curr_cell . cover , delta )
+    inc ( m_curr_cell . area , ( fx1 + first ) * delta )
+    inc ( ex1 , incr )
 
- delta:=p div dx;
- mod_ :=p mod dx;
+    set_curr_cell ( ex1 , ey )
 
- if mod_ < 0 then
-  begin
-   dec(delta );
-   inc(mod_ ,dx );
+    inc ( y1 , delta )
 
-  end;
+    if ex1 <> ex2 then:
+        p := poly_subpixel_scale * ( y2 - y1 + delta )
+        lift := p div dx
+        rem := p mod dx
 
- inc(m_curr_cell.cover ,delta );
- inc(m_curr_cell.area ,(fx1 + first ) * delta );
- inc(ex1 ,incr );
+        if rem < 0 then:
+            dec ( lift )
+            inc ( rem , dx )
 
- set_curr_cell(ex1 ,ey );
+        dec ( mod_ , dx )
 
- inc(y1 ,delta );
+        while ex1 <> ex2 do:
+            delta := lift
 
- if ex1 <> ex2 then
-  begin
-   p   :=poly_subpixel_scale * (y2 - y1 + delta );
-   lift:=p div dx;
-   rem :=p mod dx;
+            inc ( mod_ , rem )
 
-   if rem < 0 then
-    begin
-     dec(lift );
-     inc(rem ,dx );
+            if mod_ >= 0 then:
+                dec ( mod_ , dx )
+                inc ( delta )
 
-    end;
+            inc ( m_curr_cell . cover , delta )
+            inc ( m_curr_cell . area , poly_subpixel_scale * delta )
 
-   dec(mod_ ,dx );
+            inc ( y1 , delta )
+            inc ( ex1 , incr )
 
-   while ex1 <> ex2 do
-    begin
-     delta:=lift;
+            set_curr_cell ( ex1 , ey )
 
-     inc(mod_ ,rem );
+    delta := y2 - y1
 
-     if mod_ >= 0 then
-      begin
-       dec(mod_ ,dx );
-       inc(delta );
-
-      end;
-
-     inc(m_curr_cell.cover ,delta );
-     inc(m_curr_cell.area ,poly_subpixel_scale * delta );
-
-     inc(y1 ,delta );
-     inc(ex1 ,incr );
-
-     set_curr_cell(ex1 ,ey );
-
-    end;
-
-  end;
-
- delta:=y2 - y1;
-
- inc(m_curr_cell.cover ,delta );
- inc(m_curr_cell.area ,(fx2 + poly_subpixel_scale - first ) * delta );
-
-end;
+    inc ( m_curr_cell . cover , delta )
+    inc ( m_curr_cell . area , ( fx2 + poly_subpixel_scale - first ) * delta )
 
 { ALLOCATE_BLOCK }
-procedure rasterizer_cells_aa.allocate_block;
-var
- new_cells : cell_style_aa_ptr_ptr;
+procedure rasterizer_cells_aa . allocate_block:
+    var
+        new_cells : cell_style_aa_ptr_ptr
 
-begin
- if m_curr_block >= m_num_blocks then
-  begin
-   if m_num_blocks >= m_max_blocks then
-    begin
-     agg_getmem(pointer(new_cells ) ,(m_max_blocks + cell_block_pool ) * sizeof(cell_style_aa_ptr ) );
+    if m_curr_block >= m_num_blocks then:
+        if m_num_blocks >= m_max_blocks then:
+            agg_getmem ( pointer ( new_cells ) , ( m_max_blocks + cell_block_pool ) * sizeof ( cell_style_aa_ptr ) )
 
-     if m_cells <> NIL then
-      begin
-       move(m_cells^ ,new_cells^ ,m_max_blocks * sizeof(cell_style_aa_ptr ) );
+            if m_cells <> NIL then:
+                move ( m_cells ^ , new_cells ^ , m_max_blocks * sizeof ( cell_style_aa_ptr ) )
 
-       agg_freemem(pointer(m_cells ) ,m_max_blocks * sizeof(cell_style_aa_ptr ) );
+                agg_freemem ( pointer ( m_cells ) , m_max_blocks * sizeof ( cell_style_aa_ptr ) )
 
-      end;
+            m_cells := new_cells
 
-     m_cells:=new_cells;
+            inc ( m_max_blocks , cell_block_pool )
 
-     inc(m_max_blocks ,cell_block_pool );
+        agg_getmem ( pointer ( cell_style_aa_ptr_ptr ( ptrcomp ( m_cells ) + m_num_blocks * sizeof ( cell_style_aa_ptr ) ) ^ ) , cell_block_size * sizeof ( cell_style_aa ) )
 
-    end;
+        inc ( m_num_blocks )
 
-   agg_getmem(
-    pointer(cell_style_aa_ptr_ptr(ptrcomp(m_cells ) + m_num_blocks * sizeof(cell_style_aa_ptr ) )^ ) ,
-    cell_block_size * sizeof(cell_style_aa ) );
+    m_curr_cell_ptr := cell_style_aa_ptr_ptr ( ptrcomp ( m_cells ) + m_curr_block * sizeof ( cell_style_aa_ptr ) ) ^
 
-   inc(m_num_blocks );
-
-  end;
-
- m_curr_cell_ptr:=cell_style_aa_ptr_ptr(ptrcomp(m_cells ) + m_curr_block * sizeof(cell_style_aa_ptr ) )^;
-
- inc(m_curr_block );
-
-end;
+    inc ( m_curr_block )
 
 { CONSTRUCT }
-constructor scanline_hit_test.Construct;
-begin
- m_x  :=x;
- m_hit:=false;
-
-end;
+constructor scanline_hit_test . Construct:
+    m_x := x
+    m_hit := false
 
 { RESET_SPANS }
-procedure scanline_hit_test.reset_spans;
-begin
-end;
+procedure scanline_hit_test . reset_spans:
 
 { FINALIZE }
-procedure scanline_hit_test.finalize;
-begin
-end;
+procedure scanline_hit_test . finalize:
 
 { ADD_CELL }
-procedure scanline_hit_test.add_cell;
-begin
- if m_x = x then
-  m_hit:=true;
-
-end;
+procedure scanline_hit_test . add_cell:
+    if m_x = x then:
+        m_hit := true
 
 { ADD_SPAN }
-procedure scanline_hit_test.add_span;
-begin
- if (m_x >= x ) and
-    (m_x < x + len ) then
-  m_hit:=true;
-
-end;
+procedure scanline_hit_test . add_span:
+    if ( m_x >= x ) and ( m_x < x + len ) then:
+        m_hit := true
 
 { NUM_SPANS }
-function scanline_hit_test.num_spans;
-begin
- result:=1;
-
-end;
+function scanline_hit_test . num_spans:
+    result := 1
 
 { HIT }
-function scanline_hit_test.hit;
-begin
- result:=m_hit;
+function scanline_hit_test . hit:
+    result := m_hit
 
-end;
-
-END.
-
+end.

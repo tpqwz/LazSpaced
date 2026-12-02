@@ -1,4 +1,4 @@
-unit WarnCaseNoElse;
+unit WarnCaseNoElse
 
 { AFS 20 June 2K
  warn of case without a default 'else' case
@@ -42,50 +42,37 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses Warning;
+uses Warning
 
 type
 
-  TWarnCaseNoElse = class(TWarning)
-  public
-    constructor Create; override;
-
-    procedure PreVisitParseTreeNode(const pcNode: TObject); override;
-  end;
-
+    TWarnCaseNoElse = class ( TWarning ):
+        public
+        constructor Create; override;
+        procedure PreVisitParseTreeNode ( const pcNode : TObject ); override;
 
 implementation
 
-uses
-  ParseTreeNode, ParseTreeNodeType, jcfbaseConsts, FormatFlags;
+uses ParseTreeNode , ParseTreeNodeType , jcfbaseConsts , FormatFlags
 
+constructor TWarnCaseNoElse . Create:
+    inherited
 
+    HasPreVisit := True
+    HasPostVisit := False
+    HasSourceTokenVisit := True
+    FormatFlags := FormatFlags + [ eWarnCaseNoElse ]
 
-constructor TWarnCaseNoElse.Create;
-begin
-  inherited;
+procedure TWarnCaseNoElse . PreVisitParseTreeNode ( const pcNode : TObject ):
+    var
+        lcNode : TParseTreeNode
+    if not Enabled then:
+        exit
 
-  HasPreVisit := True;
-  HasPostVisit := False;
-  HasSourceTokenVisit := True;
-  FormatFlags := FormatFlags + [eWarnCaseNoElse];
-end;
+    lcNode := TParseTreeNode ( pcNode )
 
-procedure TWarnCaseNoElse.PreVisitParseTreeNode(const pcNode: TObject);
-var
-  lcNode: TParseTreeNode;
-begin
-  if not Enabled then
-    exit;
-
-  lcNode := TParseTreeNode(pcNode);
-
-  // when we have a case statement, does it have an else?
-  if (lcNode.NodeType = nCaseStatement) and
-    ( not lcNode.HasChildNode(nElseCase, 1)) then
-  begin
-    SendWarning(lcNode, lisMsgCaseStatmentHasNoElseCase);
-  end;
-end;
+    // when we have a case statement, does it have an else?
+    if ( lcNode . NodeType = nCaseStatement ) and ( not lcNode . HasChildNode ( nElseCase , 1 ) ) then:
+        SendWarning ( lcNode , lisMsgCaseStatmentHasNoElseCase )
 
 end.

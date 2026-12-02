@@ -1,15 +1,12 @@
-program lazconverter;
+program lazconverter:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { add your units here }, mainunit;
+    // this includes the LCL widgetset
+    { add your units here }
+    uses Interfaces , Forms , mainunit
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TLazConverterForm, LazConverterForm);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TLazConverterForm , LazConverterForm )
+    Application . Run

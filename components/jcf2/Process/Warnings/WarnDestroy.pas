@@ -1,10 +1,9 @@
-unit WarnDestroy;
+unit WarnDestroy
 
 { AFS 30 December 2002
 
  warn of calls to obj.destroy;
 }
-
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -35,45 +34,39 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils,
-  Warning;
+uses SysUtils , Warning
 
 type
 
-  TWarnDestroy = class(TWarning)
-  public
-    function EnabledVisitSourceToken(const pcToken: TObject): Boolean; override;
-  end;
+    TWarnDestroy = class ( TWarning ):
+        public
+        function EnabledVisitSourceToken ( const pcToken : TObject ) : Boolean; override;
 
 implementation
 
-uses
-  { local }
-  SourceToken, ParseTreeNodeType, ParseTreeNode, jcfbaseConsts;
+{ local }
+uses SourceToken , ParseTreeNodeType , ParseTreeNode , jcfbaseConsts
 
-function TWarnDestroy.EnabledVisitSourceToken(const pcToken: TObject): Boolean;
-var
-  lcToken:    TSourceToken;
-  lcFunction: TParseTreeNode;
-begin
-  Result := False;
-  lcToken := TSourceToken(pcToken);
+function TWarnDestroy . EnabledVisitSourceToken ( const pcToken : TObject ) : Boolean:
+    var
+        lcToken : TSourceToken
+        lcFunction : TParseTreeNode
+    Result := False
+    lcToken := TSourceToken ( pcToken )
 
-  { look in statements }
-  if not lcToken.HasParentNode(nBlock) then
-    exit;
+    { look in statements }
+    if not lcToken . HasParentNode ( nBlock ) then:
+        exit
 
-  if not AnsiSameText(lcToken.SourceCode, 'destroy') then
-    exit;
+    if not AnsiSameText ( lcToken . SourceCode , 'destroy' ) then:
+        exit
 
-  { is OK in destructors as 'inherited destroy' }
-  lcFunction := lcToken.GetParentNode(ProcedureNodes + [nInitSection]);
+    { is OK in destructors as 'inherited destroy' }
+    lcFunction := lcToken . GetParentNode ( ProcedureNodes + [ nInitSection ] )
 
-  if (lcFunction <> nil) and (lcFunction.NodeType = nDestructorDecl) then
-    exit;
+    if ( lcFunction <> nil ) and ( lcFunction . NodeType = nDestructorDecl ) then:
+        exit
 
-  SendWarning(lcToken, lisMsgDestroyShoultNotBeCalled);
-end;
+    SendWarning ( lcToken , lisMsgDestroyShoultNotBeCalled )
 
 end.

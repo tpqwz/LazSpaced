@@ -21,56 +21,47 @@
  Author: Balázs Székely
 }
 
-unit opkman_packagedetailsfrm;
+unit opkman_packagedetailsfrm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // LCL
-  Forms, StdCtrls, ExtCtrls, ButtonPanel, Classes, Graphics;
+// LCL
+uses Forms , StdCtrls , ExtCtrls , ButtonPanel , Classes , Graphics
 
 type
 
-  { TPackageDetailsFrm }
+    { TPackageDetailsFrm }
 
-  TPackageDetailsFrm = class(TForm)
-    ButtonPanel: TButtonPanel;
-    mDetails: TMemo;
-    procedure FormCreate(Sender: TObject);
-    procedure FormKeyPress(Sender: TObject; var Key: char);
-  private
+    TPackageDetailsFrm = class ( TForm ):
+        ButtonPanel : TButtonPanel
+        mDetails : TMemo
+        procedure FormCreate ( Sender : TObject )
+        procedure FormKeyPress ( Sender : TObject ; var Key : char )
+        private
 
-  public
-
-  end;
+        public
 
 var
-  PackageDetailsFrm: TPackageDetailsFrm;
+    PackageDetailsFrm : TPackageDetailsFrm
 
 implementation
 
-uses opkman_options;
+uses opkman_options
 
 {$R *.lfm}
 
 { TPackageDetailsFrm }
 
-procedure TPackageDetailsFrm.FormKeyPress(Sender: TObject; var Key: char);
-begin
-  if Key = #27 then
-    Close;
-end;
+procedure TPackageDetailsFrm . FormKeyPress ( Sender : TObject ; var Key : char ):
+    if Key = #27 then:
+        Close
 
-procedure TPackageDetailsFrm.FormCreate(Sender: TObject);
-begin
-  if not Options.UseDefaultTheme then
-  begin
-    Self.Color := clBtnFace;
-    mDetails.Color := clBtnFace;
-  end;
-end;
+procedure TPackageDetailsFrm . FormCreate ( Sender : TObject ):
+    if not Options . UseDefaultTheme then:
+        Self . Color := clBtnFace
+        mDetails . Color := clBtnFace
 
 end.
-

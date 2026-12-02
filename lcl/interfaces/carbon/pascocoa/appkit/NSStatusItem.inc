@@ -10,348 +10,322 @@
 {$ifndef NSSTATUSITEM_PAS_H}
 {$define NSSTATUSITEM_PAS_H}
 
-
 type
-  _SBIFlags = packed  record 
-    _bitflags1 : LongWord;
-  end;
+    _SBIFlags = packed record:
+        _bitflags1 : LongWord
 
-{$endif}
-{$endif}
+    {$endif}
+    {$endif}
 
-{$ifdef FORWARD}
-  NSStatusItem = class;
+    {$ifdef FORWARD}
+    NSStatusItem = class
 
-{$endif}
+    {$endif}
 
-{$ifdef CLASSES}
-{$ifndef NSSTATUSITEM_PAS_C}
-{$define NSSTATUSITEM_PAS_C}
+    {$ifdef CLASSES}
+    {$ifndef NSSTATUSITEM_PAS_C}
+    {$define NSSTATUSITEM_PAS_C}
 
+    { NSStatusItem }
 
-  { NSStatusItem }
+    NSStatusItem = class ( NSObject ):
+        public
+        class function getClass : lobjc . id; override;
+        function statusBar : lobjc . id
+        {NSStatusBar}
+        function length : Single
+        procedure setLength ( _length : Single )
+        function action : SEL
+        procedure setAction ( _action : SEL )
+        {.$ifdef  MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_4}
+        function doubleAction : SEL
+        procedure setDoubleAction ( _action : SEL )
+        {.$endif}
+        function target : lobjc . id
+        procedure setTarget ( _target : lobjc . id )
+        function title : CFStringRef
+        procedure setTitle ( _title : CFStringRef )
+        function attributedTitle : lobjc . id
+        {NSAttributedString}
+        {NSAttributedString}
+        procedure setAttributedTitle ( _title : lobjc . id )
+        function image : lobjc . id
+        {NSImage}
+        {NSImage}
+        procedure setImage ( _image : lobjc . id )
+        {.$ifdef  MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_3}
+        function alternateImage : lobjc . id
+        {NSImage}
+        {NSImage}
+        procedure setAlternateImage ( _image : lobjc . id )
+        {.$endif}
+        function menu : lobjc . id
+        {NSMenu}
+        {NSMenu}
+        procedure setMenu ( _menu : lobjc . id )
+        function isEnabled : LongBool
+        procedure setEnabled ( _enabled : LongBool )
+        function toolTip : CFStringRef
+        procedure setToolTip ( _toolTip : CFStringRef )
+        procedure setHighlightMode ( _highlightMode : LongBool )
+        function highlightMode : LongBool
+        procedure sendActionOn ( _mask : Integer )
+        {.$ifdef  MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_3}
+        {NSMenu}
+        procedure popUpStatusItemMenu ( _menu : lobjc . id )
+        procedure drawStatusBarBackgroundInRect_withHighlight ( _rect : NSRect ; _highlight : LongBool )
+        {.$endif}
+        function view : lobjc . id
+        {NSView}
+        {NSView}
+        procedure setView ( _view : lobjc . id )
 
-  NSStatusItem = class(NSObject)
-  public
-    class function getClass: lobjc.id; override;
-    function statusBar: lobjc.id;{NSStatusBar}
-    function length: Single;
-    procedure setLength(_length: Single);
-    function action: SEL;
-    procedure setAction(_action: SEL);
-    {.$ifdef  MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_4}
-    function doubleAction: SEL;
-    procedure setDoubleAction(_action: SEL);
-    {.$endif}
-    function target: lobjc.id;
-    procedure setTarget(_target: lobjc.id);
-    function title: CFStringRef;
-    procedure setTitle(_title: CFStringRef);
-    function attributedTitle: lobjc.id;{NSAttributedString}
-    procedure setAttributedTitle(_title: lobjc.id {NSAttributedString});
-    function image: lobjc.id;{NSImage}
-    procedure setImage(_image: lobjc.id {NSImage});
-    {.$ifdef  MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_3}
-    function alternateImage: lobjc.id;{NSImage}
-    procedure setAlternateImage(_image: lobjc.id {NSImage});
-    {.$endif}
-    function menu: lobjc.id;{NSMenu}
-    procedure setMenu(_menu: lobjc.id {NSMenu});
-    function isEnabled: LongBool;
-    procedure setEnabled(_enabled: LongBool);
-    function toolTip: CFStringRef;
-    procedure setToolTip(_toolTip: CFStringRef);
-    procedure setHighlightMode(_highlightMode: LongBool);
-    function highlightMode: LongBool;
-    procedure sendActionOn(_mask: Integer);
-    {.$ifdef  MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_3}
-    procedure popUpStatusItemMenu(_menu: lobjc.id {NSMenu});
-    procedure drawStatusBarBackgroundInRect_withHighlight(_rect: NSRect; _highlight: LongBool);
-    {.$endif}
-    function view: lobjc.id;{NSView}
-    procedure setView(_view: lobjc.id {NSView});
-  end;
+    {$endif}
+    {$endif}
 
-{$endif}
-{$endif}
-
-{$ifdef IMPLEMENTATION}
+    {$ifdef IMPLEMENTATION}
 const
-  StrNSStatusItem_NSStatusItem = 'NSStatusItem';
-  StrNSStatusItem_statusBar = 'statusBar';
-  StrNSStatusItem_length = 'length';
-  StrNSStatusItem_setLength = 'setLength:';
+    StrNSStatusItem_NSStatusItem = 'NSStatusItem'
+    StrNSStatusItem_statusBar = 'statusBar'
+    StrNSStatusItem_length = 'length'
+    StrNSStatusItem_setLength = 'setLength:'
 
-  StrNSStatusItem_action = 'action';
-  StrNSStatusItem_setAction = 'setAction:';
-  StrNSStatusItem_doubleAction = 'doubleAction';
-  StrNSStatusItem_setDoubleAction = 'setDoubleAction:';
-  StrNSStatusItem_target = 'target';
-  StrNSStatusItem_setTarget = 'setTarget:';
-  StrNSStatusItem_title = 'title';
-  StrNSStatusItem_setTitle = 'setTitle:';
-  StrNSStatusItem_attributedTitle = 'attributedTitle';
-  StrNSStatusItem_setAttributedTitle = 'setAttributedTitle:';
-  StrNSStatusItem_image = 'image';
-  StrNSStatusItem_setImage = 'setImage:';
-  StrNSStatusItem_alternateImage = 'alternateImage';
-  StrNSStatusItem_setAlternateImage = 'setAlternateImage:';
-  StrNSStatusItem_menu = 'menu';
-  StrNSStatusItem_setMenu = 'setMenu:';
-  StrNSStatusItem_isEnabled = 'isEnabled';
-  StrNSStatusItem_setEnabled = 'setEnabled:';
-  StrNSStatusItem_toolTip = 'toolTip';
-  StrNSStatusItem_setToolTip = 'setToolTip:';
-  StrNSStatusItem_setHighlightMode = 'setHighlightMode:';
-  StrNSStatusItem_highlightMode = 'highlightMode';
-  StrNSStatusItem_sendActionOn = 'sendActionOn:';
-  StrNSStatusItem_popUpStatusItemMenu = 'popUpStatusItemMenu:';
-  StrNSStatusItem_drawStatusBarBackgroundInRect_withHighlight = 'drawStatusBarBackgroundInRect:withHighlight:';
+    StrNSStatusItem_action = 'action'
+    StrNSStatusItem_setAction = 'setAction:'
+    StrNSStatusItem_doubleAction = 'doubleAction'
+    StrNSStatusItem_setDoubleAction = 'setDoubleAction:'
+    StrNSStatusItem_target = 'target'
+    StrNSStatusItem_setTarget = 'setTarget:'
+    StrNSStatusItem_title = 'title'
+    StrNSStatusItem_setTitle = 'setTitle:'
+    StrNSStatusItem_attributedTitle = 'attributedTitle'
+    StrNSStatusItem_setAttributedTitle = 'setAttributedTitle:'
+    StrNSStatusItem_image = 'image'
+    StrNSStatusItem_setImage = 'setImage:'
+    StrNSStatusItem_alternateImage = 'alternateImage'
+    StrNSStatusItem_setAlternateImage = 'setAlternateImage:'
+    StrNSStatusItem_menu = 'menu'
+    StrNSStatusItem_setMenu = 'setMenu:'
+    StrNSStatusItem_isEnabled = 'isEnabled'
+    StrNSStatusItem_setEnabled = 'setEnabled:'
+    StrNSStatusItem_toolTip = 'toolTip'
+    StrNSStatusItem_setToolTip = 'setToolTip:'
+    StrNSStatusItem_setHighlightMode = 'setHighlightMode:'
+    StrNSStatusItem_highlightMode = 'highlightMode'
+    StrNSStatusItem_sendActionOn = 'sendActionOn:'
+    StrNSStatusItem_popUpStatusItemMenu = 'popUpStatusItemMenu:'
+    StrNSStatusItem_drawStatusBarBackgroundInRect_withHighlight = 'drawStatusBarBackgroundInRect:withHighlight:'
 
-  StrNSStatusItem_view = 'view';
-  StrNSStatusItem_setView = 'setView:';
+    StrNSStatusItem_view = 'view'
+    StrNSStatusItem_setView = 'setView:'
 
-{ NSStatusItem }
+    { NSStatusItem }
 
-class function NSStatusItem.getClass: lobjc.id;
-begin
-  Result := objc_getClass(StrNSStatusItem_NSStatusItem);
-end;
+class function NSStatusItem . getClass : lobjc . id:
+    Result := objc_getClass ( StrNSStatusItem_NSStatusItem )
 
-function NSStatusItem.statusBar: lobjc.id;
-begin
-  Result := lobjc.id(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_statusBar)), []));
-end;
+function NSStatusItem . statusBar : lobjc . id:
+    Result := lobjc . id ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_statusBar ) ) , [ ] ) )
 
-function NSStatusItem.length: Single;
-begin
-  Result := Single(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_length)), []));
-end;
+function NSStatusItem . length : Single:
+    Result := Single ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_length ) ) , [ ] ) )
 
-procedure NSStatusItem.setLength(_length: Single);
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_length: Single); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setLength)), _length);
-end;
+procedure NSStatusItem . setLength ( _length : Single ):
+    type
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _length : Single )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setLength ) ) , _length )
 
-function NSStatusItem.action: SEL;
-begin
-  Result := SEL(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_action)), []));
-end;
+function NSStatusItem . action : SEL:
+    Result := SEL ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_action ) ) , [ ] ) )
 
-procedure NSStatusItem.setAction(_action: SEL);
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_action: SEL); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setAction)), _action);
-end;
+procedure NSStatusItem . setAction ( _action : SEL ):
+    type
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _action : SEL )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setAction ) ) , _action )
 
 {.$ifdef  MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_4}
-function NSStatusItem.doubleAction: SEL;
-begin
-  Result := SEL(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_doubleAction)), []));
-end;
+function NSStatusItem . doubleAction : SEL:
+    Result := SEL ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_doubleAction ) ) , [ ] ) )
 
-procedure NSStatusItem.setDoubleAction(_action: SEL);
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_action: SEL); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setDoubleAction)), _action);
-end;
+procedure NSStatusItem . setDoubleAction ( _action : SEL ):
+    type
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _action : SEL )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setDoubleAction ) ) , _action )
 
 {.$endif}
-function NSStatusItem.target: lobjc.id;
-begin
-  Result := lobjc.id(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_target)), []));
-end;
+function NSStatusItem . target : lobjc . id:
+    Result := lobjc . id ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_target ) ) , [ ] ) )
 
-procedure NSStatusItem.setTarget(_target: lobjc.id);
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_target: lobjc.id); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setTarget)), _target);
-end;
+procedure NSStatusItem . setTarget ( _target : lobjc . id ):
+    type
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _target : lobjc . id )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setTarget ) ) , _target )
 
-function NSStatusItem.title: CFStringRef;
-begin
-  Result := CFStringRef(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_title)), []));
-end;
+function NSStatusItem . title : CFStringRef:
+    Result := CFStringRef ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_title ) ) , [ ] ) )
 
-procedure NSStatusItem.setTitle(_title: CFStringRef);
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_title: CFStringRef); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setTitle)), _title);
-end;
+procedure NSStatusItem . setTitle ( _title : CFStringRef ):
+    type
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _title : CFStringRef )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setTitle ) ) , _title )
 
-function NSStatusItem.attributedTitle: lobjc.id;
-begin
-  Result := lobjc.id(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_attributedTitle)), []));
-end;
+function NSStatusItem . attributedTitle : lobjc . id:
+    Result := lobjc . id ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_attributedTitle ) ) , [ ] ) )
 
-procedure NSStatusItem.setAttributedTitle(_title: lobjc.id {NSAttributedString});
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_title: lobjc.id {NSAttributedString}); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setAttributedTitle)), _title);
-end;
+{NSAttributedString}
+procedure NSStatusItem . setAttributedTitle ( _title : lobjc . id ):
+    type
+        {NSAttributedString}
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _title : lobjc . id )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setAttributedTitle ) ) , _title )
 
-function NSStatusItem.image: lobjc.id;
-begin
-  Result := lobjc.id(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_image)), []));
-end;
+function NSStatusItem . image : lobjc . id:
+    Result := lobjc . id ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_image ) ) , [ ] ) )
 
-procedure NSStatusItem.setImage(_image: lobjc.id {NSImage});
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_image: lobjc.id {NSImage}); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setImage)), _image);
-end;
+{NSImage}
+procedure NSStatusItem . setImage ( _image : lobjc . id ):
+    type
+        {NSImage}
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _image : lobjc . id )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setImage ) ) , _image )
 
 {.$ifdef  MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_3}
-function NSStatusItem.alternateImage: lobjc.id;
-begin
-  Result := lobjc.id(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_alternateImage)), []));
-end;
+function NSStatusItem . alternateImage : lobjc . id:
+    Result := lobjc . id ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_alternateImage ) ) , [ ] ) )
 
-procedure NSStatusItem.setAlternateImage(_image: lobjc.id {NSImage});
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_image: lobjc.id {NSImage}); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setAlternateImage)), _image);
-end;
+{NSImage}
+procedure NSStatusItem . setAlternateImage ( _image : lobjc . id ):
+    type
+        {NSImage}
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _image : lobjc . id )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setAlternateImage ) ) , _image )
 
 {.$endif}
-function NSStatusItem.menu: lobjc.id;
-begin
-  Result := lobjc.id(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_menu)), []));
-end;
+function NSStatusItem . menu : lobjc . id:
+    Result := lobjc . id ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_menu ) ) , [ ] ) )
 
-procedure NSStatusItem.setMenu(_menu: lobjc.id {NSMenu});
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_menu: lobjc.id {NSMenu}); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setMenu)), _menu);
-end;
+{NSMenu}
+procedure NSStatusItem . setMenu ( _menu : lobjc . id ):
+    type
+        {NSMenu}
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _menu : lobjc . id )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setMenu ) ) , _menu )
 
-function NSStatusItem.isEnabled: LongBool;
-begin
-  Result := {%H-}LongBool(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_isEnabled)), []));
-end;
+function NSStatusItem . isEnabled : LongBool:
+    Result := {%H-} LongBool ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_isEnabled ) ) , [ ] ) )
 
-procedure NSStatusItem.setEnabled(_enabled: LongBool);
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_enabled: LongBool); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setEnabled)), _enabled);
-end;
+procedure NSStatusItem . setEnabled ( _enabled : LongBool ):
+    type
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _enabled : LongBool )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setEnabled ) ) , _enabled )
 
-function NSStatusItem.toolTip: CFStringRef;
-begin
-  Result := CFStringRef(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_toolTip)), []));
-end;
+function NSStatusItem . toolTip : CFStringRef:
+    Result := CFStringRef ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_toolTip ) ) , [ ] ) )
 
-procedure NSStatusItem.setToolTip(_toolTip: CFStringRef);
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_toolTip: CFStringRef); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setToolTip)), _toolTip);
-end;
+procedure NSStatusItem . setToolTip ( _toolTip : CFStringRef ):
+    type
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _toolTip : CFStringRef )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setToolTip ) ) , _toolTip )
 
-procedure NSStatusItem.setHighlightMode(_highlightMode: LongBool);
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_highlightMode: LongBool); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setHighlightMode)), _highlightMode);
-end;
+procedure NSStatusItem . setHighlightMode ( _highlightMode : LongBool ):
+    type
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _highlightMode : LongBool )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setHighlightMode ) ) , _highlightMode )
 
-function NSStatusItem.highlightMode: LongBool;
-begin
-  Result := {%H-}LongBool(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_highlightMode)), []));
-end;
+function NSStatusItem . highlightMode : LongBool:
+    Result := {%H-} LongBool ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_highlightMode ) ) , [ ] ) )
 
-procedure NSStatusItem.sendActionOn(_mask: Integer);
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_mask: Integer); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_sendActionOn)), _mask);
-end;
+procedure NSStatusItem . sendActionOn ( _mask : Integer ):
+    type
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _mask : Integer )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_sendActionOn ) ) , _mask )
 
 {.$ifdef  MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_3}
-procedure NSStatusItem.popUpStatusItemMenu(_menu: lobjc.id {NSMenu});
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_menu: lobjc.id {NSMenu}); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_popUpStatusItemMenu)), _menu);
-end;
+{NSMenu}
+procedure NSStatusItem . popUpStatusItemMenu ( _menu : lobjc . id ):
+    type
+        {NSMenu}
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _menu : lobjc . id )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_popUpStatusItemMenu ) ) , _menu )
 
-procedure NSStatusItem.drawStatusBarBackgroundInRect_withHighlight(_rect: NSRect; _highlight: LongBool);
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_rect: NSRect; _highlight: LongBool); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_drawStatusBarBackgroundInRect_withHighlight)), _rect, _highlight);
-end;
+procedure NSStatusItem . drawStatusBarBackgroundInRect_withHighlight ( _rect : NSRect ; _highlight : LongBool ):
+    type
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _rect : NSRect ; _highlight : LongBool )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_drawStatusBarBackgroundInRect_withHighlight ) ) , _rect , _highlight )
 
 {.$endif}
-function NSStatusItem.view: lobjc.id;
-begin
-  Result := lobjc.id(objc_msgSend(Handle, sel_registerName(PChar(StrNSStatusItem_view)), []));
-end;
+function NSStatusItem . view : lobjc . id:
+    Result := lobjc . id ( objc_msgSend ( Handle , sel_registerName ( PChar ( StrNSStatusItem_view ) ) , [ ] ) )
 
-procedure NSStatusItem.setView(_view: lobjc.id {NSView});
-type
-  TmsgSendWrapper = procedure (param1: lobjc.id; param2: SEL;_view: lobjc.id {NSView}); cdecl;
-var
-  vmethod: TmsgSendWrapper;
-begin
-  vmethod := TmsgSendWrapper(@objc_msgSend);
-  vmethod(Handle, sel_registerName(PChar(StrNSStatusItem_setView)), _view);
-end;
+{NSView}
+procedure NSStatusItem . setView ( _view : lobjc . id ):
+    type
+        {NSView}
+        TmsgSendWrapper = procedure ( param1 : lobjc . id ; param2 : SEL ; _view : lobjc . id )
+        cdecl
+    var
+        vmethod : TmsgSendWrapper
+    vmethod := TmsgSendWrapper ( @ objc_msgSend )
+    vmethod ( Handle , sel_registerName ( PChar ( StrNSStatusItem_setView ) ) , _view )
 
 {$endif}

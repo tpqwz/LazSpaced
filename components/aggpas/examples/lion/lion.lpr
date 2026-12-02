@@ -4,302 +4,221 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program lion ;
-{$mode Delphi}
+program lion:
+    {$mode Delphi}
 
-{DEFINE AGG_GRAY8 }
-{$DEFINE AGG_BGR24 }
-{DEFINE AGG_RGB24 }
-{DEFINE AGG_BGRA32 }
-{DEFINE AGG_RGBA32 }
-{DEFINE AGG_ARGB32 }
-{DEFINE AGG_ABGR32 }
-{DEFINE AGG_RGB565 }
-{DEFINE AGG_RGB555 }
+    {DEFINE AGG_GRAY8 }
+    {$DEFINE AGG_BGR24 }
+    {DEFINE AGG_RGB24 }
+    {DEFINE AGG_BGRA32 }
+    {DEFINE AGG_RGBA32 }
+    {DEFINE AGG_ARGB32 }
+    {DEFINE AGG_ABGR32 }
+    {DEFINE AGG_RGB565 }
+    {DEFINE AGG_RGB555 }
 
-uses
- Math ,
+    uses Math , agg_basics , agg_platform_support , agg_ctrl , agg_slider_ctrl , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_p , agg_renderer_base , agg_renderer_scanline , agg_render_scanlines , agg_path_storage , agg_bounding_rect , agg_trans_affine , agg_conv_transform , parse_lion_ {$I pixel_formats.inc } {$I agg_mode.inc } const flip_y = true
 
- agg_basics ,
- agg_platform_support ,
+    var
+        g_rasterizer : rasterizer_scanline_aa
+        g_scanline : scanline_p8
 
- agg_ctrl ,
- agg_slider_ctrl ,
+        g_path : path_storage
+        g_colors : array [ 0 .. 99 ] of aggclr
+        g_path_idx : array [ 0 .. 99 ] of unsigned
 
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_p ,
+        g_npaths : unsigned
 
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_render_scanlines ,
+        g_x1 , g_y1 , g_x2 , g_y2 , g_base_dx , g_base_dy , g_angle , g_scale , g_skew_x , g_skew_y : double
 
- agg_path_storage ,
- agg_bounding_rect ,
- agg_trans_affine ,
- agg_conv_transform ,
- parse_lion_
+        g_nclick : int
 
-{$I pixel_formats.inc }
-{$I agg_mode.inc }
+    type
+        the_application = object ( platform_support ):
+            m_alpha_slider : slider_ctrl
 
-const
- flip_y = true;
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-var
- g_rasterizer : rasterizer_scanline_aa;
- g_scanline   : scanline_p8;
+            procedure on_resize ( sx , sy : int ); virtual;
+            procedure on_draw; virtual;
+            procedure transform ( width_ , height_ , x , y : double )
 
- g_path     : path_storage;
- g_colors   : array[0..99 ] of aggclr;
- g_path_idx : array[0..99 ] of unsigned;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
- g_npaths : unsigned;
+        { _PARSE_LION_ }
+    procedure _parse_lion_:
+        g_npaths := parse_lion ( @ g_path , @ g_colors , @ g_path_idx )
 
- g_x1 ,g_y1 ,g_x2 ,g_y2 ,
- g_base_dx  ,g_base_dy  ,
- g_angle    ,g_scale    ,
- g_skew_x   ,g_skew_y   : double;
+        bounding_rect ( @ g_path , @ g_path_idx , 0 , g_npaths , @ g_x1 , @ g_y1 , @ g_x2 , @ g_y2 )
 
- g_nclick : int;
+        g_base_dx := ( g_x2 - g_x1 ) / 2.0
+        g_base_dy := ( g_y2 - g_y1 ) / 2.0
 
-type
- the_application = object(platform_support )
-   m_alpha_slider : slider_ctrl;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+        m_alpha_slider . Construct ( 5 , 5 , 512 - 5 , 12 , not flip_y_ )
 
-   procedure on_resize(sx ,sy : int ); virtual;
-   procedure on_draw; virtual;
+        _parse_lion_
 
-   procedure transform(width_ ,height_ ,x ,y : double );
+        add_ctrl ( @ m_alpha_slider )
 
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
+        m_alpha_slider . no_transform
+        m_alpha_slider . label_ ( 'Alpha%3.3f' )
+        m_alpha_slider . value_ ( 0.1 )
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-  end;
+        m_alpha_slider . Destruct
 
-{ _PARSE_LION_ }
-procedure _parse_lion_;
-begin
- g_npaths:=parse_lion(@g_path ,@g_colors ,@g_path_idx );
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            i : unsigned
 
- bounding_rect(@g_path ,@g_path_idx ,0 ,g_npaths ,@g_x1 ,@g_y1 ,@g_x2 ,@g_y2 );
+            width_ , height_ : int
 
- g_base_dx:=(g_x2 - g_x1 ) / 2.0;
- g_base_dy:=(g_y2 - g_y1 ) / 2.0;
+            pixf : pixel_formats
 
-end;  
+            rb : renderer_base
+            r : renderer_scanline_aa_solid
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+            mtx : trans_affine
+            tat : trans_affine_translation
+            tas : trans_affine_scaling
+            tar : trans_affine_rotation
+            taw : trans_affine_skewing
 
- m_alpha_slider.Construct(5 ,5 ,512 - 5 ,12 ,not flip_y_ );
+            trans : conv_transform
 
- _parse_lion_;
+        width_ := rbuf_window . _width
+        height_ := rbuf_window . _height
 
- add_ctrl(@m_alpha_slider );
+        for i := 0 to g_npaths - 1 do:
+            aggclr_ptr ( ptrcomp ( @ g_colors [ 0 ] ) + i * sizeof ( aggclr ) ) . a := int8u ( trunc ( m_alpha_slider . _value * 255 ) )
 
- m_alpha_slider.no_transform;
- m_alpha_slider.label_('Alpha%3.3f' );
- m_alpha_slider.value_(0.1 );
+        // Initialize structures
+        pixfmt ( pixf , rbuf_window )
 
-end;
+        rb . Construct ( @ pixf )
+        r . Construct ( @ rb )
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        // Transform lion
+        mtx . Construct
 
- m_alpha_slider.Destruct;
+        tat . Construct ( - g_base_dx , - g_base_dy )
+        mtx . multiply ( @ tat )
 
-end;
+        tas . Construct ( g_scale , g_scale )
+        mtx . multiply ( @ tas )
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- i : unsigned;
+        tar . Construct ( g_angle + pi )
+        mtx . multiply ( @ tar )
 
- width_ ,height_ : int;
+        taw . Construct ( g_skew_x / 1000.0 , g_skew_y / 1000.0 )
+        mtx . multiply ( @ taw )
 
- pixf : pixel_formats;
+        tat . Construct ( width_ / 2 , height_ / 2 )
+        mtx . multiply ( @ tat )
 
- rb : renderer_base;
- r  : renderer_scanline_aa_solid;
+        // This code renders the lion
+        trans . Construct ( @ g_path , @ mtx )
 
- mtx : trans_affine;
- tat : trans_affine_translation;
- tas : trans_affine_scaling;
- tar : trans_affine_rotation;
- taw : trans_affine_skewing;
+        render_all_paths ( @ g_rasterizer , @ g_scanline , @ r , @ trans , @ g_colors , @ g_path_idx , g_npaths )
 
- trans : conv_transform;
+        // Render the control
+        render_ctrl ( @ g_rasterizer , @ g_scanline , @ r , @ m_alpha_slider )
 
-begin
- width_ :=rbuf_window._width;
- height_:=rbuf_window._height;
+    { ON_RESIZE }
+    procedure the_application . on_resize:
+        var
+            pf : pixel_formats
+            r : renderer_base
 
- for i:=0 to g_npaths - 1 do
-  aggclr_ptr(ptrcomp(@g_colors[0 ] ) + i * sizeof(aggclr ) ).a:=
-   int8u(trunc(m_alpha_slider._value * 255 ) );
+            rgba : aggclr
 
-// Initialize structures
- pixfmt(pixf ,rbuf_window );
+        pixfmt ( pf , rbuf_window )
 
- rb.Construct(@pixf );
- r.Construct (@rb );
+        r . Construct ( @ pf )
+        rgba . ConstrDbl ( 1 , 1 , 1 )
+        r . clear ( @ rgba )
 
-// Transform lion
- mtx.Construct;
+    { TRANSFORM }
+    procedure the_application . transform:
+        x := x - ( width_ / 2 )
+        y := y - ( height_ / 2 )
 
- tat.Construct(-g_base_dx ,-g_base_dy );
- mtx.multiply (@tat );
+        g_angle := ArcTan2 ( y , x )
+        g_scale := Sqrt ( y * y + x * x ) / 100.0
 
- tas.Construct(g_scale ,g_scale );
- mtx.multiply (@tas );
+    { ON_MOUSE_MOVE }
+    procedure the_application . on_mouse_move:
+        on_mouse_button_down ( x , y , flags )
 
- tar.Construct(g_angle + pi );
- mtx.multiply (@tar );
+    { ON_MOUSE_BUTTON_DOWN }
+    procedure the_application . on_mouse_button_down:
+        var
+            width_ , height_ : int
 
- taw.Construct(g_skew_x / 1000.0 ,g_skew_y / 1000.0 );
- mtx.multiply (@taw );
+        if flags and mouse_left <> 0 then:
+            width_ := rbuf_window . _width
+            height_ := rbuf_window . _height
 
- tat.Construct(width_ / 2 ,height_ / 2 );
- mtx.multiply (@tat );
+            transform ( _width , _height , x , y )
+            force_redraw
 
-// This code renders the lion
- trans.Construct(@g_path ,@mtx );
+        if flags and mouse_right <> 0 then:
+            g_skew_x := x
+            g_skew_y := y
 
- render_all_paths(@g_rasterizer ,@g_scanline ,@r ,@trans ,@g_colors ,@g_path_idx ,g_npaths );
+            force_redraw
 
-// Render the control
- render_ctrl(@g_rasterizer ,@g_scanline ,@r ,@m_alpha_slider );
+    { ON_KEY }
+    procedure the_application . on_key:
+        if key = key_f1 then:
+            message_ ( 'This is the first example I used to implement and debug the scanline rasterizer, '#13 + 'affine transformer, and basic renderers. The image is drawn over the old one '#13 + 'with a cetrain opacity value.'#13#13 + 'How to play with:'#13#13 + 'You can rotate and scale the "Lion" with the left mouse button. '#13 + 'Right mouse button adds "skewing" transformations, '#13 + 'proportional to the "X" coordinate. '#13 + 'Change "Alpha" to draw funny looking "lions". '#13 + 'Change window size to clear the window.' + #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory. ' )
 
-end;
+    var
+        app : the_application
 
-{ ON_RESIZE }
-procedure the_application.on_resize;
-var
- pf : pixel_formats;
- r  : renderer_base;
+    // Rendering
+    g_rasterizer . Construct
+    g_scanline . Construct
+    g_path . Construct
 
- rgba : aggclr;
+    g_npaths := 0
 
-begin
- pixfmt(pf ,rbuf_window );
+    g_x1 := 0
+    g_y1 := 0
+    g_x2 := 0
+    g_y2 := 0
 
- r.Construct   (@pf );
- rgba.ConstrDbl(1 ,1 ,1 );
- r.clear       (@rgba );
+    g_base_dx := 0
+    g_base_dy := 0
 
-end;
+    g_angle := 0
+    g_scale := 1.0
 
-{ TRANSFORM }
-procedure the_application.transform;
-begin
- x:=x - (width_ / 2 );
- y:=y - (height_ / 2 );
+    g_skew_x := 0
+    g_skew_y := 0
+    g_nclick := 0
 
- g_angle:=ArcTan2(y ,x );
- g_scale:=Sqrt   (y * y + x * x ) / 100.0;
+    // App
+    app . Construct ( pix_format , flip_y )
+    app . caption_ ( 'AGG Example. Lion (F1-Help)' )
 
-end;
+    if app . init ( 512 , 400 , window_resize ) then:
+        app . run
 
-{ ON_MOUSE_MOVE }
-procedure the_application.on_mouse_move;
-begin
- on_mouse_button_down(x ,y ,flags );
+    app . Destruct
 
-end;
-
-{ ON_MOUSE_BUTTON_DOWN }
-procedure the_application.on_mouse_button_down;
-var
- width_ ,height_ : int;
-
-begin
- if flags and mouse_left <> 0 then
-  begin
-   width_ :=rbuf_window._width;
-   height_:=rbuf_window._height;
-
-   transform(_width ,_height ,x ,y );
-   force_redraw;
-
-  end;
-
- if flags and mouse_right <> 0 then
-  begin
-   g_skew_x:=x;
-   g_skew_y:=y;
-
-   force_redraw;
-
-  end;
-
-end;
-
-{ ON_KEY }
-procedure the_application.on_key;
-begin
- if key = key_f1 then
-  message_(
-   'This is the first example I used to implement and debug the scanline rasterizer, '#13 +
-   'affine transformer, and basic renderers. The image is drawn over the old one     '#13 +
-   'with a cetrain opacity value.'#13#13 +
-   'How to play with:'#13#13 +
-   'You can rotate and scale the "Lion" with the left mouse button. '#13 +
-   'Right mouse button adds "skewing" transformations, '#13 +
-   'proportional to the "X" coordinate. '#13 +
-   'Change "Alpha" to draw funny looking "lions". '#13 +
-   'Change window size to clear the window.' +
-   #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory.  ' );
-
-end;
-
-VAR
- app : the_application;
-
-BEGIN
-// Rendering
- g_rasterizer.Construct;
- g_scanline.Construct;
- g_path.Construct;
-
- g_npaths:=0;
-
- g_x1:=0;
- g_y1:=0;
- g_x2:=0;
- g_y2:=0;
-
- g_base_dx:=0;
- g_base_dy:=0;
-
- g_angle:=0;
- g_scale:=1.0;
-
- g_skew_x:=0;
- g_skew_y:=0;
- g_nclick:=0;
-
-// App
- app.Construct(pix_format ,flip_y );
- app.caption_ ('AGG Example. Lion (F1-Help)' );
-
- if app.init(512 ,400 ,window_resize ) then
-  app.run;
-
- app.Destruct;
-
-// Free
- g_rasterizer.Destruct;
- g_scanline.Destruct;
- g_path.Destruct;
-
-END.
+    // Free
+    g_rasterizer . Destruct
+    g_scanline . Destruct
+    g_path . Destruct

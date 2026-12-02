@@ -1,28 +1,23 @@
-unit frmBubble;
+unit frmBubble
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Classes,
-  Forms, Controls,
-  TAGraph, TASources, TAMultiSeries;
+uses SysUtils , Classes , Forms , Controls , TAGraph , TASources , TAMultiSeries
 
 type
-  TBubbleFrame = class(TFrame)
-    BubbleSeries: TBubbleSeries;
-    Chart: TChart;
-    lcsBubble: TListChartSource;
-  private
+    TBubbleFrame = class ( TFrame ):
+        BubbleSeries : TBubbleSeries
+        Chart : TChart
+        lcsBubble : TListChartSource
+        private
 
-  public
-
-  end;
+        public
 
 implementation
 
 {$R *.lfm}
 
 end.
-

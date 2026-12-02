@@ -1,15 +1,12 @@
-program Project1;
+program Project1:
 
-{$MODE Delphi}
+    {$MODE Delphi}
 
-uses
-  Forms, Interfaces,
-  Unit1 in 'Unit1.pas' {Form1};
+    {Form1}
+    uses Forms , Interfaces , Unit1 in 'Unit1.pas'
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

@@ -28,904 +28,711 @@
 // 17.11.2005-Milano: Unit port establishment
 //
 { agg_renderer_scanline.pas }
-unit
- agg_renderer_scanline ;
+unit agg_renderer_scanline
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 {$Q- }
 {$R- }
-uses
- agg_basics ,
- agg_renderer_base ,
- agg_color ,
- agg_scanline ,
- agg_scanline_p ,
- agg_scanline_bin ,
- agg_span_generator ,
- agg_span_allocator ,
- agg_rasterizer_scanline_aa ,
- agg_rasterizer_compound_aa ;
+uses agg_basics , agg_renderer_base , agg_color , agg_scanline , agg_scanline_p , agg_scanline_bin , agg_span_generator , agg_span_allocator , agg_rasterizer_scanline_aa , agg_rasterizer_compound_aa
 
 { TYPES DEFINITION }
 type
- renderer_scanline_ptr = ^renderer_scanline;
- renderer_scanline = object(rasterizer_scanline )
-   procedure color_ (c : aggclr_ptr ); virtual; abstract;
-   procedure prepare(u : unsigned ); virtual; abstract;
-   procedure render (sl : scanline_ptr ); virtual; abstract;
+    renderer_scanline_ptr = ^ renderer_scanline
+    renderer_scanline = object ( rasterizer_scanline ):
+        procedure color_ ( c : aggclr_ptr ); virtual; abstract;
+        procedure prepare ( u : unsigned ); virtual; abstract;
+        procedure render ( sl : scanline_ptr ); virtual; abstract;
 
-  end;
+    renderer_scanline_aa = object ( renderer_scanline ):
+        m_ren : renderer_base_ptr
+        m_span_gen : span_generator_ptr
 
- renderer_scanline_aa = object(renderer_scanline )
-   m_ren      : renderer_base_ptr;
-   m_span_gen : span_generator_ptr;
+        constructor Construct; overload;
+        constructor Construct ( ren : renderer_base_ptr ; span_gen : span_generator_ptr ); overload;
+        procedure attach ( ren : renderer_base_ptr ; span_gen : span_generator_ptr )
 
-   constructor Construct; overload;
-   constructor Construct(ren : renderer_base_ptr; span_gen : span_generator_ptr ); overload;
+        procedure prepare ( u : unsigned ); virtual;
+        procedure render ( sl : scanline_ptr ); virtual;
 
-   procedure attach(ren : renderer_base_ptr; span_gen : span_generator_ptr );
+    renderer_scanline_aa_solid_ptr = ^ renderer_scanline_aa_solid
+    renderer_scanline_aa_solid = object ( renderer_scanline ):
+        m_ren : renderer_base_ptr
+        m_color : aggclr
 
-   procedure prepare(u : unsigned ); virtual;
-   procedure render (sl : scanline_ptr ); virtual;
+        constructor Construct ( ren : renderer_base_ptr )
 
-  end;
+        procedure color_ ( c : aggclr_ptr ); virtual;
+        procedure prepare ( u : unsigned ); virtual;
+        procedure render ( sl : scanline_ptr ); virtual;
 
- renderer_scanline_aa_solid_ptr = ^renderer_scanline_aa_solid;
- renderer_scanline_aa_solid = object(renderer_scanline )
-   m_ren   : renderer_base_ptr;
-   m_color : aggclr;
+    renderer_scanline_bin_solid_ptr = ^ renderer_scanline_bin_solid
+    renderer_scanline_bin_solid = object ( renderer_scanline ):
+        m_ren : renderer_base_ptr
+        m_color : aggclr
 
-   constructor Construct(ren : renderer_base_ptr );
+        constructor Construct ( ren : renderer_base_ptr )
 
-   procedure color_ (c : aggclr_ptr ); virtual;
-   procedure prepare(u : unsigned ); virtual;
-   procedure render (sl : scanline_ptr ); virtual;
+        procedure color_ ( c : aggclr_ptr ); virtual;
+        procedure prepare ( u : unsigned ); virtual;
+        procedure render ( sl : scanline_ptr ); virtual;
 
-  end;
+    style_handler_ptr = ^ style_handler
+    style_handler = object:
+        function is_solid ( style : unsigned ) : boolean; virtual; abstract;
+        function color ( style : unsigned ) : aggclr_ptr; virtual; abstract;
+        procedure generate_span ( span : aggclr_ptr ; x , y : int ; len , style : unsigned ); virtual; abstract;
 
- renderer_scanline_bin_solid_ptr = ^renderer_scanline_bin_solid;
- renderer_scanline_bin_solid = object(renderer_scanline )
-   m_ren   : renderer_base_ptr;
-   m_color : aggclr;
+    { GLOBAL PROCEDURES }
+procedure render_scanline_aa_solid ( sl : scanline_ptr ; ren : renderer_base_ptr ; color : aggclr_ptr )
 
-   constructor Construct(ren : renderer_base_ptr );
+procedure render_scanlines_aa_solid ( ras : rasterizer_scanline_ptr ; sl : scanline_ptr ; ren : renderer_base_ptr ; color : aggclr_ptr )
 
-   procedure color_ (c : aggclr_ptr ); virtual;
-   procedure prepare(u : unsigned ); virtual;
-   procedure render (sl : scanline_ptr ); virtual;
+procedure render_scanlines_compound ( ras : rasterizer_compound_aa_ptr ; sl_aa , sl_bin : scanline_ptr ; ren : renderer_base_ptr ; alloc : span_allocator_ptr ; sh : style_handler_ptr )
 
-  end;
+procedure render_scanlines_compound_layered ( ras : rasterizer_compound_aa_ptr ; sl_aa : scanline_ptr ; ren : renderer_base_ptr ; alloc : span_allocator_ptr ; sh : style_handler_ptr )
 
- style_handler_ptr = ^style_handler;
- style_handler = object
-   function  is_solid(style : unsigned ) : boolean; virtual; abstract;
-   function  color   (style : unsigned ) : aggclr_ptr; virtual; abstract;
-
-   procedure generate_span(span : aggclr_ptr; x ,y : int; len ,style : unsigned ); virtual; abstract;
-
-  end;
-
-{ GLOBAL PROCEDURES }
- procedure render_scanline_aa_solid(
-            sl : scanline_ptr;
-            ren : renderer_base_ptr;
-            color : aggclr_ptr );
-
- procedure render_scanlines_aa_solid(
-            ras : rasterizer_scanline_ptr;
-            sl : scanline_ptr;
-            ren : renderer_base_ptr;
-            color : aggclr_ptr );
-
- procedure render_scanlines_compound(
-            ras : rasterizer_compound_aa_ptr;
-            sl_aa ,sl_bin : scanline_ptr;
-            ren : renderer_base_ptr;
-            alloc : span_allocator_ptr;
-            sh : style_handler_ptr );
-
- procedure render_scanlines_compound_layered(
-            ras : rasterizer_compound_aa_ptr;
-            sl_aa : scanline_ptr;
-            ren : renderer_base_ptr;
-            alloc : span_allocator_ptr;
-            sh : style_handler_ptr );
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor renderer_scanline_aa.Construct;
-begin
- m_ren     :=NIL;
- m_span_gen:=NIL;
- 
-end;
+constructor renderer_scanline_aa . Construct:
+    m_ren := NIL
+    m_span_gen := NIL
 
 { CONSTRUCT }
-constructor renderer_scanline_aa.Construct(ren : renderer_base_ptr; span_gen : span_generator_ptr );
-begin
- m_ren     :=ren;
- m_span_gen:=span_gen;
-
-end;
+constructor renderer_scanline_aa . Construct ( ren : renderer_base_ptr ; span_gen : span_generator_ptr ):
+    m_ren := ren
+    m_span_gen := span_gen
 
 { ATTACH }
-procedure renderer_scanline_aa.attach;
-begin
- m_ren     :=ren;
- m_span_gen:=span_gen;
-
-end;
+procedure renderer_scanline_aa . attach:
+    m_ren := ren
+    m_span_gen := span_gen
 
 { PREPARE }
-procedure renderer_scanline_aa.prepare;
-begin
- m_span_gen.prepare(u );
-
-end;
+procedure renderer_scanline_aa . prepare:
+    m_span_gen . prepare ( u )
 
 { RENDER }
-procedure renderer_scanline_aa.render;
-var
- y ,xmin ,xmax ,x ,len : int;
+procedure renderer_scanline_aa . render:
+    var
+        y , xmin , xmax , x , len : int
 
- num_spans ,ss : unsigned;
+        num_spans , ss : unsigned
 
- span   : span_ptr;
- solid  : boolean;
- covers : int8u_ptr;
+        span : span_ptr
+        solid : boolean
+        covers : int8u_ptr
 
-begin
- y:=sl.y;
+    y := sl . y
 
- m_ren.first_clip_box;
+    m_ren . first_clip_box
 
- repeat
-  xmin:=m_ren._xmin;
-  xmax:=m_ren._xmax;
+    repeat:
+        xmin := m_ren . _xmin
+        xmax := m_ren . _xmax
 
-  if (y >= m_ren._ymin ) and
-     (y <= m_ren._ymax ) then
-   begin
-    num_spans:=sl.num_spans;
+        if ( y >= m_ren . _ymin ) and ( y <= m_ren . _ymax ) then:
+            num_spans := sl . num_spans
 
-    span:=sl.begin_;
-    ss  :=sl.sz_of_span;
+            span := sl . begin_
+            ss := sl . sz_of_span
 
-    repeat
-     x  :=span.x;
-     len:=span.len;
+            repeat:
+                x := span . x
+                len := span . len
 
-     solid :=false;
-     covers:=span.covers;
+                solid := false
+                covers := span . covers
 
-     if len < 0 then
-      begin
-       solid:=true;
-       len  :=-len;
+                if len < 0 then:
+                    solid := true
+                    len := - len
 
-      end;
+                if x < xmin then:
+                    dec ( len , xmin - x )
 
-     if x < xmin then
-      begin
-       dec(len ,xmin - x );
+                    if not solid then:
+                        inc ( ptrcomp ( covers ) , xmin - x )
 
-       if not solid then
-        inc(ptrcomp(covers ) ,xmin - x );
+                    x := xmin
 
-       x:=xmin;
+                if len > 0 then:
+                    if x + len > xmax then:
+                        len := xmax - x + 1
 
-      end;
+                    if len > 0 then:
+                        if solid then:
+                            m_ren . blend_color_hspan_no_clip ( x , y , len , m_span_gen . generate ( x , y , len ) , NIL , covers ^ )
+                        else:
+                            m_ren . blend_color_hspan_no_clip ( x , y , len , m_span_gen . generate ( x , y , len ) , covers , covers ^ )
 
-     if len > 0 then
-      begin
-       if x + len > xmax then
-        len:=xmax - x + 1;
+                dec ( num_spans )
 
-       if len > 0 then
-        if solid then
-         m_ren.blend_color_hspan_no_clip(
-          x ,y ,len ,m_span_gen.generate(x ,y ,len ) ,NIL ,covers^ )
-        else
-         m_ren.blend_color_hspan_no_clip(
-          x ,y ,len ,m_span_gen.generate(x ,y ,len ) ,covers ,covers^ );
+                if num_spans = 0 then:
+                    break
 
-      end;
+                inc ( ptrcomp ( span ) , ss )
 
-     dec(num_spans );
+            until false
 
-     if num_spans = 0 then
-      break;
-
-     inc(ptrcomp(span ) ,ss ); 
-
-    until false;
-
-   end;
-
- until not m_ren.next_clip_box;
-
-end;
+    until not m_ren . next_clip_box
 
 { CONSTRUCT }
-constructor renderer_scanline_aa_solid.Construct;
-begin
- m_ren:=ren;
+constructor renderer_scanline_aa_solid . Construct:
+    m_ren := ren
 
- m_color.Construct;
-
-end;
+    m_color . Construct
 
 { COLOR_ }
-procedure renderer_scanline_aa_solid.color_;
-begin
- m_color:=c^;
-
-end;
+procedure renderer_scanline_aa_solid . color_:
+    m_color := c ^
 
 { PREPARE }
-procedure renderer_scanline_aa_solid.prepare;
-begin
-end;
+procedure renderer_scanline_aa_solid . prepare:
 
 { RENDER }
-procedure renderer_scanline_aa_solid.render;
-var
- x ,y  : int;
+procedure renderer_scanline_aa_solid . render:
+    var
+        x , y : int
 
- num_spans ,ss : unsigned;
+        num_spans , ss : unsigned
 
- span_pl  : span_ptr;
- span_obj : span_obj_ptr;
+        span_pl : span_ptr
+        span_obj : span_obj_ptr
 
-begin
- y:=sl.y;
+    y := sl . y
 
- num_spans:=sl.num_spans;
+    num_spans := sl . num_spans
 
- span_pl :=NIL;
- span_obj:=NIL;
+    span_pl := NIL
+    span_obj := NIL
 
- if sl.is_plain_span then
-  begin
-   span_pl:=sl.begin_;
-   ss     :=sl.sz_of_span;
+    if sl . is_plain_span then:
+        span_pl := sl . begin_
+        ss := sl . sz_of_span
 
-  end
- else
-  span_obj:=sl.begin_;
+    else:
+        span_obj := sl . begin_
 
- if span_pl <> NIL then
-  repeat
-   x:=span_pl.x;
+    if span_pl <> NIL then:
+        repeat:
+            x := span_pl . x
 
-   if span_pl.len > 0 then
-    m_ren.blend_solid_hspan(x ,y ,unsigned(span_pl.len ),@m_color ,span_pl.covers )
-   else
-    m_ren.blend_hline(x ,y ,unsigned(x - span_pl.len - 1 ) ,@m_color ,span_pl.covers^ );
+            if span_pl . len > 0 then:
+                m_ren . blend_solid_hspan ( x , y , unsigned ( span_pl . len ) , @ m_color , span_pl . covers )
+            else:
+                m_ren . blend_hline ( x , y , unsigned ( x - span_pl . len - 1 ) , @ m_color , span_pl . covers ^ )
 
-   dec(num_spans );
+            dec ( num_spans )
 
-   if num_spans = 0 then
-    break;
+            if num_spans = 0 then:
+                break
 
-   inc(ptrcomp(span_pl ) ,ss );
+            inc ( ptrcomp ( span_pl ) , ss )
 
-  until false
- else
-  repeat
-   x:=span_obj.x;
+        until false
+    else:
+        repeat:
+            x := span_obj . x
 
-   if span_obj.len > 0 then
-    m_ren.blend_solid_hspan(x ,y ,unsigned(span_obj.len ),@m_color ,span_obj.covers )
-   else
-    m_ren.blend_hline(x ,y ,unsigned(x - span_obj.len - 1 ) ,@m_color ,span_obj.covers^ );
+            if span_obj . len > 0 then:
+                m_ren . blend_solid_hspan ( x , y , unsigned ( span_obj . len ) , @ m_color , span_obj . covers )
+            else:
+                m_ren . blend_hline ( x , y , unsigned ( x - span_obj . len - 1 ) , @ m_color , span_obj . covers ^ )
 
-   dec(num_spans );
+            dec ( num_spans )
 
-   if num_spans = 0 then
-    break;
+            if num_spans = 0 then:
+                break
 
-   span_obj.inc_operator;
+            span_obj . inc_operator
 
-  until false;
-
-end;
+        until false
 
 { CONSTRUCT }
-constructor renderer_scanline_bin_solid.Construct;
-begin
- m_ren:=ren;
+constructor renderer_scanline_bin_solid . Construct:
+    m_ren := ren
 
- m_color.Construct;
-
-end;
+    m_color . Construct
 
 { COLOR_ }
-procedure renderer_scanline_bin_solid.color_;
-begin
- m_color:=c^;
-
-end;
+procedure renderer_scanline_bin_solid . color_:
+    m_color := c ^
 
 { PREPARE }
-procedure renderer_scanline_bin_solid.prepare;
-begin
-end;
+procedure renderer_scanline_bin_solid . prepare:
 
 { RENDER }
-procedure renderer_scanline_bin_solid.render;
-var
- span_pl  : span_ptr;
- span_obj : span_obj_ptr;
+procedure renderer_scanline_bin_solid . render:
+    var
+        span_pl : span_ptr
+        span_obj : span_obj_ptr
 
- num_spans ,ss : unsigned;
+        num_spans , ss : unsigned
 
-begin
- num_spans:=sl.num_spans;
+    num_spans := sl . num_spans
 
- span_pl :=NIL;
- span_obj:=NIL;
+    span_pl := NIL
+    span_obj := NIL
 
- if sl.is_plain_span then
-  begin
-   span_pl:=sl.begin_;
-   ss     :=sl.sz_of_span;
+    if sl . is_plain_span then:
+        span_pl := sl . begin_
+        ss := sl . sz_of_span
 
-  end
- else
-  span_obj:=sl.begin_;
+    else:
+        span_obj := sl . begin_
 
- if span_pl <> NIL then
-  repeat
-   if span_pl.len < 0 then
-    m_ren.blend_hline(
-     span_pl.x ,sl.y ,
-     span_pl.x - 1 - span_pl.len ,
-     @m_color ,cover_full )
-   else
-    m_ren.blend_hline(
-     span_pl.x ,sl.y ,
-     span_pl.x - 1 + span_pl.len ,
-     @m_color ,cover_full );
+    if span_pl <> NIL then:
+        repeat:
+            if span_pl . len < 0 then:
+                m_ren . blend_hline ( span_pl . x , sl . y , span_pl . x - 1 - span_pl . len , @ m_color , cover_full )
+            else:
+                m_ren . blend_hline ( span_pl . x , sl . y , span_pl . x - 1 + span_pl . len , @ m_color , cover_full )
 
-   dec(num_spans );
+            dec ( num_spans )
 
-   if num_spans = 0 then
-    break;
+            if num_spans = 0 then:
+                break
 
-   inc(ptrcomp(span_pl ) ,ss );
+            inc ( ptrcomp ( span_pl ) , ss )
 
-  until false
- else
-  repeat
-   if span_obj.len < 0 then
-    m_ren.blend_hline(
-     span_obj.x ,sl.y ,
-     span_obj.x - 1 - span_obj.len ,
-     @m_color ,cover_full )
-   else
-    m_ren.blend_hline(
-     span_obj.x ,sl.y ,
-     span_obj.x - 1 + span_obj.len ,
-     @m_color ,cover_full );
+        until false
+    else:
+        repeat:
+            if span_obj . len < 0 then:
+                m_ren . blend_hline ( span_obj . x , sl . y , span_obj . x - 1 - span_obj . len , @ m_color , cover_full )
+            else:
+                m_ren . blend_hline ( span_obj . x , sl . y , span_obj . x - 1 + span_obj . len , @ m_color , cover_full )
 
-   dec(num_spans );
+            dec ( num_spans )
 
-   if num_spans = 0 then
-    break;
+            if num_spans = 0 then:
+                break
 
-   span_obj.inc_operator;
+            span_obj . inc_operator
 
-  until false;
-
-end;
+        until false
 
 { RENDER_SCANLINE_AA_SOLID }
-procedure render_scanline_aa_solid(
-           sl : scanline_ptr;
-           ren : renderer_base_ptr;
-           color : aggclr_ptr );
-var
- y ,x : int;
+procedure render_scanline_aa_solid ( sl : scanline_ptr ; ren : renderer_base_ptr ; color : aggclr_ptr ):
+    var
+        y , x : int
 
- num_spans ,ss : unsigned;
+        num_spans , ss : unsigned
 
- span : span_ptr;
+        span : span_ptr
 
-begin
- y        :=sl.y;
- num_spans:=sl.num_spans;
- span     :=sl.begin_;
- ss       :=sl.sz_of_span;
+    y := sl . y
+    num_spans := sl . num_spans
+    span := sl . begin_
+    ss := sl . sz_of_span
 
- repeat
-  x:=span.x;
+    repeat:
+        x := span . x
 
-  if span.len > 0 then
-   ren.blend_solid_hspan(x ,y ,unsigned(span.len ) ,color ,span.covers )
-  else
-   ren.blend_hline(x ,y ,unsigned(x - span.len - 1 ) ,color ,span.covers^ );
+        if span . len > 0 then:
+            ren . blend_solid_hspan ( x , y , unsigned ( span . len ) , color , span . covers )
+        else:
+            ren . blend_hline ( x , y , unsigned ( x - span . len - 1 ) , color , span . covers ^ )
 
-  dec(num_spans );
+        dec ( num_spans )
 
-  if num_spans = 0 then
-   break;
+        if num_spans = 0 then:
+            break
 
-  inc(ptrcomp(span ) ,ss );
+        inc ( ptrcomp ( span ) , ss )
 
- until false;
-
-end;
+    until false
 
 { RENDER_SCANLINES_AA_SOLID }
-procedure render_scanlines_aa_solid(
-           ras : rasterizer_scanline_ptr;
-           sl : scanline_ptr;
-           ren : renderer_base_ptr;
-           color : aggclr_ptr );
-var
- y ,x : int;
+procedure render_scanlines_aa_solid ( ras : rasterizer_scanline_ptr ; sl : scanline_ptr ; ren : renderer_base_ptr ; color : aggclr_ptr ):
+    var
+        y , x : int
 
- num_spans ,ss : unsigned;
+        num_spans , ss : unsigned
 
- span : span_ptr;
+        span : span_ptr
 
-begin
- if ras.rewind_scanlines then
-  begin
-   sl.reset(ras._min_x ,ras._max_x );
+    if ras . rewind_scanlines then:
+        sl . reset ( ras . _min_x , ras . _max_x )
 
-   while ras.sweep_scanline(sl ) do
-    begin
-     y        :=sl.y;
-     num_spans:=sl.num_spans;
-     ss       :=sl.sz_of_span;
-     span     :=sl.begin_;
+        while ras . sweep_scanline ( sl ) do:
+            y := sl . y
+            num_spans := sl . num_spans
+            ss := sl . sz_of_span
+            span := sl . begin_
 
-     repeat
-      x:=span.x;
+            repeat:
+                x := span . x
 
-      if span.len > 0 then
-       ren.blend_solid_hspan(x ,y ,unsigned(span.len ) ,color ,span.covers )
-      else
-       ren.blend_hline(x ,y ,unsigned(x - span.len - 1 ) ,color ,span.covers^ );
+                if span . len > 0 then:
+                    ren . blend_solid_hspan ( x , y , unsigned ( span . len ) , color , span . covers )
+                else:
+                    ren . blend_hline ( x , y , unsigned ( x - span . len - 1 ) , color , span . covers ^ )
 
-      dec(num_spans );
+                dec ( num_spans )
 
-      if num_spans = 0 then
-       break;
+                if num_spans = 0 then:
+                    break
 
-      inc(ptrcomp(span ) ,ss );  
+                inc ( ptrcomp ( span ) , ss )
 
-     until false;
-
-    end;
-
-  end;
-
-end;
+            until false
 
 { RENDER_SCANLINES_COMPOUND }
-procedure render_scanlines_compound(
-           ras : rasterizer_compound_aa_ptr;
-           sl_aa ,sl_bin : scanline_ptr;
-           ren : renderer_base_ptr;
-           alloc : span_allocator_ptr;
-           sh : style_handler_ptr );
-var
- min_x ,len : int;
+procedure render_scanlines_compound ( ras : rasterizer_compound_aa_ptr ; sl_aa , sl_bin : scanline_ptr ; ren : renderer_base_ptr ; alloc : span_allocator_ptr ; sh : style_handler_ptr ):
+    var
+        min_x , len : int
 
- num_spans ,num_styles ,style ,i ,ss_aa ,ss_bin : unsigned;
+        num_spans , num_styles , style , i , ss_aa , ss_bin : unsigned
 
- color_span ,mix_buffer ,colors ,cspan : aggclr_ptr;
+        color_span , mix_buffer , colors , cspan : aggclr_ptr
 
- c : aggclr;
+        c : aggclr
 
- solid : boolean;
+        solid : boolean
 
- span_aa  : span_ptr;
- span_bin : span_bin_ptr;
- covers   : int8u_ptr;
+        span_aa : span_ptr
+        span_bin : span_bin_ptr
+        covers : int8u_ptr
 
-begin
- if ras.rewind_scanlines then
-  begin
-   min_x:=ras.min_x;
-   len  :=ras.max_x - min_x + 2;
+    if ras . rewind_scanlines then:
+        min_x := ras . min_x
+        len := ras . max_x - min_x + 2
 
-   sl_aa.reset (min_x ,ras.max_x );
-   sl_bin.reset(min_x ,ras.max_x );
+        sl_aa . reset ( min_x , ras . max_x )
+        sl_bin . reset ( min_x , ras . max_x )
 
-   color_span:=alloc.allocate(len * 2 );
-   mix_buffer:=aggclr_ptr(ptrcomp(color_span ) + len * sizeof(aggclr ) );
+        color_span := alloc . allocate ( len * 2 )
+        mix_buffer := aggclr_ptr ( ptrcomp ( color_span ) + len * sizeof ( aggclr ) )
 
-   num_styles:=ras.sweep_styles;
+        num_styles := ras . sweep_styles
 
-   while num_styles > 0 do
-    begin
-     if num_styles = 1 then
-     // Optimization for a single style. Happens often
-      if ras.sweep_scanline(sl_aa ,0 ) then
-       begin
-        style:=ras.style(0 );
+        while num_styles > 0 do:
+            if num_styles = 1 then:
+                // Optimization for a single style. Happens often
+                if ras . sweep_scanline ( sl_aa , 0 ) then:
+                    style := ras . style ( 0 )
 
-        if sh.is_solid(style ) then
-        // Just solid fill
-         render_scanline_aa_solid(sl_aa ,ren ,sh.color(style) )
+                    if sh . is_solid ( style ) then:
+                        // Just solid fill
+                        render_scanline_aa_solid ( sl_aa , ren , sh . color ( style ) )
+                    else:
+                        // Arbitrary span generator
+                        span_aa := sl_aa . begin_
+                        ss_aa := sl_aa . sz_of_span
+                        num_spans := sl_aa . num_spans
 
-        else
-         begin
-         // Arbitrary span generator
-          span_aa  :=sl_aa.begin_;
-          ss_aa    :=sl_aa.sz_of_span;
-          num_spans:=sl_aa.num_spans;
+                        repeat:
+                            len := span_aa . len
 
-          repeat
-           len:=span_aa.len;
+                            sh . generate_span ( color_span , span_aa . x , sl_aa . y , len , style )
+                            ren . blend_color_hspan ( span_aa . x , sl_aa . y , span_aa . len , color_span , span_aa . covers )
 
-           sh.generate_span     (color_span ,span_aa.x ,sl_aa.y ,len ,style );
-           ren.blend_color_hspan(span_aa.x ,sl_aa.y ,span_aa.len ,color_span ,span_aa.covers );
+                            dec ( num_spans )
 
-           dec(num_spans );
+                            if num_spans = 0 then:
+                                break
 
-           if num_spans = 0 then
-            break;
+                            inc ( ptrcomp ( span_aa ) , ss_aa )
 
-           inc(ptrcomp(span_aa ) ,ss_aa );
+                        until false
 
-          until false;
+                else:
+            // if num_styles = 1 ... else
+            else if ras . sweep_scanline ( sl_bin , - 1 ) then:
+                // Clear the spans of the mix_buffer
+                span_bin := sl_bin . begin_
+                ss_bin := sl_bin . sz_of_span
+                num_spans := sl_bin . num_spans
 
-         end;
+                repeat:
+                    FillChar ( aggclr_ptr ( ptrcomp ( mix_buffer ) + ( span_bin . x - min_x ) * sizeof ( aggclr ) ) ^ , span_bin . len * sizeof ( aggclr ) , 0 )
 
-       end
-      else
-     else // if num_styles = 1 ... else
-      if ras.sweep_scanline(sl_bin ,-1 ) then
-       begin
-       // Clear the spans of the mix_buffer
-        span_bin :=sl_bin.begin_;
-        ss_bin   :=sl_bin.sz_of_span;
-        num_spans:=sl_bin.num_spans;
+                    dec ( num_spans )
 
-        repeat
-         FillChar(
-          aggclr_ptr(ptrcomp(mix_buffer ) + (span_bin.x - min_x ) * sizeof(aggclr ) )^ ,
-          span_bin.len * sizeof(aggclr ) ,0 );
+                    if num_spans = 0 then:
+                        break
 
-         dec(num_spans );
+                    inc ( ptrcomp ( span_bin ) , ss_bin )
 
-         if num_spans = 0 then
-          break;
+                until false
 
-         inc(ptrcomp(span_bin ) ,ss_bin );
+                i := 0
 
-        until false;
+                while i < num_styles do:
+                    style := ras . style ( i )
+                    solid := sh . is_solid ( style )
 
-        i:=0;
+                    if ras . sweep_scanline ( sl_aa , i ) then:
+                        span_aa := sl_aa . begin_
+                        ss_aa := sl_aa . sz_of_span
+                        num_spans := sl_aa . num_spans
 
-        while i < num_styles do
-         begin
-          style:=ras.style  (i );
-          solid:=sh.is_solid(style );
+                        if solid then:
+                            // Just solid fill
+                            repeat:
+                                c := sh . color ( style ) ^
+                                len := span_aa . len
 
-          if ras.sweep_scanline(sl_aa ,i ) then
-           begin
-            span_aa  :=sl_aa.begin_;
-            ss_aa    :=sl_aa.sz_of_span;
-            num_spans:=sl_aa.num_spans;
+                                colors := aggclr_ptr ( ptrcomp ( mix_buffer ) + ( span_aa . x - min_x ) * sizeof ( aggclr ) )
+                                covers := span_aa . covers
 
-            if solid then
-            // Just solid fill
-             repeat
-              c  :=sh.color(style )^;
-              len:=span_aa.len;
+                                repeat:
+                                    if covers ^ = cover_full then:
+                                        colors ^ := c
+                                    else:
+                                        colors . add ( @ c , covers ^ )
 
-              colors:=aggclr_ptr(ptrcomp(mix_buffer ) + (span_aa.x - min_x ) * sizeof(aggclr ) );
-              covers:=span_aa.covers;
+                                    inc ( ptrcomp ( colors ) , sizeof ( aggclr ) )
+                                    inc ( ptrcomp ( covers ) , sizeof ( int8u ) )
+                                    dec ( len )
 
-              repeat
-               if covers^ = cover_full then
-                colors^:=c
-               else
-                colors.add(@c ,covers^ );
+                                until len = 0
 
-               inc(ptrcomp(colors ) ,sizeof(aggclr ) );
-               inc(ptrcomp(covers ) ,sizeof(int8u ) );
-               dec(len );
+                                dec ( num_spans )
 
-              until len = 0;
+                                if num_spans = 0 then:
+                                    break
 
-              dec(num_spans );
+                                inc ( ptrcomp ( span_aa ) , ss_aa )
 
-              if num_spans = 0 then
-               break;
+                            until false
+                        else:
+                            // Arbitrary span generator
+                            repeat:
+                                len := span_aa . len
+                                colors := aggclr_ptr ( ptrcomp ( mix_buffer ) + ( span_aa . x - min_x ) * sizeof ( aggclr ) )
+                                cspan := color_span
 
-              inc(ptrcomp(span_aa ) ,ss_aa );
+                                sh . generate_span ( cspan , span_aa . x , sl_aa . y , len , style )
 
-             until false
-            else
-            // Arbitrary span generator
-             repeat
-              len   :=span_aa.len;
-              colors:=aggclr_ptr(ptrcomp(mix_buffer ) + (span_aa.x - min_x ) * sizeof(aggclr ) );
-              cspan :=color_span;
+                                covers := span_aa . covers
 
-              sh.generate_span(cspan ,span_aa.x ,sl_aa.y ,len ,style );
+                                repeat:
+                                    if covers ^ = cover_full then:
+                                        colors ^ := cspan ^
+                                    else:
+                                        colors . add ( cspan , covers ^ )
 
-              covers:=span_aa.covers;
+                                    inc ( ptrcomp ( cspan ) , sizeof ( aggclr ) )
+                                    inc ( ptrcomp ( colors ) , sizeof ( aggclr ) )
+                                    inc ( ptrcomp ( covers ) , sizeof ( int8u ) )
+                                    dec ( len )
 
-              repeat
-               if covers^ = cover_full then
-                colors^:=cspan^
-               else
-                colors.add(cspan ,covers^ );
+                                until len = 0
 
-               inc(ptrcomp(cspan ) ,sizeof(aggclr ) );
-               inc(ptrcomp(colors ) ,sizeof(aggclr ) );
-               inc(ptrcomp(covers ) ,sizeof(int8u ) );
-               dec(len );
+                                dec ( num_spans )
 
-              until len = 0;
+                                if num_spans = 0 then:
+                                    break
 
-              dec(num_spans );
+                                inc ( ptrcomp ( span_aa ) , ss_aa )
 
-              if num_spans = 0 then
-               break;
+                            until false
 
-              inc(ptrcomp(span_aa ) ,ss_aa );
+                    inc ( i )
 
-             until false;
+                // Emit the blended result as a color hspan
+                span_bin := sl_bin . begin_
+                ss_bin := sl_bin . sz_of_span
+                num_spans := sl_bin . num_spans
 
-           end;
+                repeat:
+                    ren . blend_color_hspan ( span_bin . x , sl_bin . y , span_bin . len , aggclr_ptr ( ptrcomp ( mix_buffer ) + ( span_bin . x - min_x ) * sizeof ( aggclr ) ) , 0 , cover_full )
 
-          inc(i );
+                    dec ( num_spans )
 
-         end;
+                    if num_spans = 0 then:
+                        break
 
-       // Emit the blended result as a color hspan
-        span_bin :=sl_bin.begin_;
-        ss_bin   :=sl_bin.sz_of_span;
-        num_spans:=sl_bin.num_spans;
+                    inc ( ptrcomp ( span_bin ) , ss_bin )
 
-        repeat
-         ren.blend_color_hspan(
-          span_bin.x ,sl_bin.y ,span_bin.len ,
-          aggclr_ptr(ptrcomp(mix_buffer ) + (span_bin.x - min_x ) * sizeof(aggclr ) ) ,
-          0 ,cover_full );
+                until false
 
-         dec(num_spans );
+            // if ras.sweep_scanline(sl_bin ,-1 )
 
-         if num_spans = 0 then
-          break;
+            num_styles := ras . sweep_styles
 
-         inc(ptrcomp(span_bin ) ,ss_bin );
+        // while num_styles > 0
 
-        until false;
-
-       end; // if ras.sweep_scanline(sl_bin ,-1 )
-
-     num_styles:=ras.sweep_styles;
-
-    end; // while num_styles > 0
-
-  end; // if ras.rewind_scanlines
-
-end;
+    // if ras.rewind_scanlines
 
 { RENDER_SCANLINES_COMPOUND_LAYERED }
-procedure render_scanlines_compound_layered(
-           ras : rasterizer_compound_aa_ptr;
-           sl_aa : scanline_ptr;
-           ren : renderer_base_ptr;
-           alloc : span_allocator_ptr;
-           sh : style_handler_ptr );
-var
- min_x ,len ,sl_start ,sl_y : int;
+procedure render_scanlines_compound_layered ( ras : rasterizer_compound_aa_ptr ; sl_aa : scanline_ptr ; ren : renderer_base_ptr ; alloc : span_allocator_ptr ; sh : style_handler_ptr ):
+    var
+        min_x , len , sl_start , sl_y : int
 
- num_spans ,num_styles ,style ,ss_aa ,sl_len ,i ,cover : unsigned;
+        num_spans , num_styles , style , ss_aa , sl_len , i , cover : unsigned
 
- color_span ,mix_buffer ,colors ,cspan : aggclr_ptr;
+        color_span , mix_buffer , colors , cspan : aggclr_ptr
 
- solid : boolean;
+        solid : boolean
 
- c : aggclr;
+        c : aggclr
 
- cover_buffer ,src_covers ,dst_covers : cover_type_ptr;
+        cover_buffer , src_covers , dst_covers : cover_type_ptr
 
- span_aa : span_ptr;
+        span_aa : span_ptr
 
-begin
- if ras.rewind_scanlines then
-  begin
-   min_x:=ras.min_x;
-   len  :=ras.max_x - min_x + 2;
+    if ras . rewind_scanlines then:
+        min_x := ras . min_x
+        len := ras . max_x - min_x + 2
 
-   sl_aa.reset(min_x ,ras.max_x );
+        sl_aa . reset ( min_x , ras . max_x )
 
-   color_span  :=alloc.allocate(len * 2 );
-   mix_buffer  :=aggclr_ptr(ptrcomp(color_span ) + len * sizeof(aggclr ) );
-   cover_buffer:=ras.allocate_cover_buffer(len );
+        color_span := alloc . allocate ( len * 2 )
+        mix_buffer := aggclr_ptr ( ptrcomp ( color_span ) + len * sizeof ( aggclr ) )
+        cover_buffer := ras . allocate_cover_buffer ( len )
 
-   num_styles:=ras.sweep_styles;
+        num_styles := ras . sweep_styles
 
-   while num_styles > 0 do
-    begin
-     if num_styles = 1 then
-     // Optimization for a single style. Happens often
-      if ras.sweep_scanline(sl_aa ,0 ) then
-       begin
-        style:=ras.style(0 );
+        while num_styles > 0 do:
+            if num_styles = 1 then:
+                // Optimization for a single style. Happens often
+                if ras . sweep_scanline ( sl_aa , 0 ) then:
+                    style := ras . style ( 0 )
 
-        if sh.is_solid(style ) then
-        // Just solid fill
-         render_scanline_aa_solid(sl_aa ,ren ,sh.color(style ) )
+                    if sh . is_solid ( style ) then:
+                        // Just solid fill
+                        render_scanline_aa_solid ( sl_aa , ren , sh . color ( style ) )
+                    else:
+                        // Arbitrary span generator
+                        span_aa := sl_aa . begin_
+                        num_spans := sl_aa . num_spans
+                        ss_aa := sl_aa . sz_of_span
 
-        else
-         begin
-         // Arbitrary span generator
-          span_aa  :=sl_aa.begin_;
-          num_spans:=sl_aa.num_spans;
-          ss_aa    :=sl_aa.sz_of_span;
+                        repeat:
+                            len := span_aa . len
 
-          repeat
-           len:=span_aa.len;
+                            sh . generate_span ( color_span , span_aa . x , sl_aa . y , len , style )
+                            ren . blend_color_hspan ( span_aa . x , sl_aa . y , span_aa . len , color_span , span_aa . covers )
 
-           sh.generate_span     (color_span ,span_aa.x ,sl_aa.y ,len ,style );
-           ren.blend_color_hspan(span_aa.x ,sl_aa.y ,span_aa.len ,color_span ,span_aa.covers );
+                            dec ( num_spans )
 
-           dec(num_spans );
+                            if num_spans = 0 then:
+                                break
 
-           if num_spans = 0 then
-            break;
+                            inc ( ptrcomp ( span_aa ) , ss_aa )
 
-           inc(ptrcomp(span_aa ) ,ss_aa );
+                        until false
 
-          until false;
+                else:
+            else:
+                sl_start := ras . scanline_start
+                sl_len := ras . scanline_length
 
-         end;
+                if sl_len <> 0 then:
+                    FillChar ( aggclr_ptr ( ptrcomp ( mix_buffer ) + ( sl_start - min_x ) * sizeof ( aggclr ) ) ^ , sl_len * sizeof ( aggclr ) , 0 )
 
-       end
-      else
-     else
-      begin
-       sl_start:=ras.scanline_start;
-       sl_len  :=ras.scanline_length;
+                    FillChar ( cover_type_ptr ( ptrcomp ( cover_buffer ) + ( sl_start - min_x ) * sizeof ( cover_type ) ) ^ , sl_len * sizeof ( cover_type ) , 0 )
 
-       if sl_len <> 0 then
-        begin
-         FillChar(
-          aggclr_ptr(ptrcomp(mix_buffer ) + (sl_start - min_x ) * sizeof(aggclr ) )^ ,
-          sl_len * sizeof(aggclr ) ,0 );
+                    sl_y := $7FFFFFFF
 
-         FillChar(
-          cover_type_ptr(ptrcomp(cover_buffer ) + (sl_start - min_x ) * sizeof(cover_type ) )^ ,
-          sl_len * sizeof(cover_type ) ,0 );
+                    i := 0
 
-         sl_y:=$7FFFFFFF;
+                    while i < num_styles do:
+                        style := ras . style ( i )
+                        solid := sh . is_solid ( style )
 
-         i:=0;
+                        if ras . sweep_scanline ( sl_aa , i ) then:
+                            span_aa := sl_aa . begin_
+                            num_spans := sl_aa . num_spans
+                            sl_y := sl_aa . y
+                            ss_aa := sl_aa . sz_of_span
 
-         while i < num_styles do
-          begin
-           style:=ras.style  (i );
-           solid:=sh.is_solid(style );
+                            if solid then:
+                                // Just solid fill
+                                repeat:
+                                    c . Construct ( sh . color ( style ) )
 
-           if ras.sweep_scanline(sl_aa ,i ) then
-            begin
-             span_aa  :=sl_aa.begin_;
-             num_spans:=sl_aa.num_spans;
-             sl_y     :=sl_aa.y;
-             ss_aa    :=sl_aa.sz_of_span;
+                                    len := span_aa . len
+                                    colors := aggclr_ptr ( ptrcomp ( mix_buffer ) + ( span_aa . x - min_x ) * sizeof ( aggclr ) )
 
-             if solid then
-             // Just solid fill
-              repeat
-               c.Construct(sh.color(style ) );
+                                    src_covers := cover_type_ptr ( span_aa . covers )
+                                    dst_covers := cover_type_ptr ( ptrcomp ( cover_buffer ) + ( span_aa . x - min_x ) * sizeof ( cover_type ) )
 
-               len   :=span_aa.len;
-               colors:=aggclr_ptr(ptrcomp(mix_buffer ) + (span_aa.x - min_x ) * sizeof(aggclr ) );
+                                    repeat:
+                                        cover := src_covers ^
 
-               src_covers:=cover_type_ptr(span_aa.covers );
-               dst_covers:=cover_type_ptr(ptrcomp(cover_buffer ) + (span_aa.x - min_x ) * sizeof(cover_type ) );
+                                        if dst_covers ^ + cover > cover_full then:
+                                            cover := cover_full - dst_covers ^
 
-               repeat
-                cover:=src_covers^;
+                                        if cover <> 0 then:
+                                            colors . add ( @ c , cover )
 
-                if dst_covers^ + cover > cover_full then
-                 cover:=cover_full - dst_covers^;
+                                            dst_covers ^ := dst_covers ^ + cover
 
-                if cover <> 0 then
-                 begin
-                  colors.add(@c ,cover );
+                                        inc ( ptrcomp ( colors ) , sizeof ( aggclr ) )
+                                        inc ( ptrcomp ( src_covers ) , sizeof ( cover_type ) )
+                                        inc ( ptrcomp ( dst_covers ) , sizeof ( cover_type ) )
+                                        dec ( len )
 
-                  dst_covers^:=dst_covers^ + cover;
+                                    until len = 0
 
-                 end;
+                                    dec ( num_spans )
 
-                inc(ptrcomp(colors ) ,sizeof(aggclr ) );
-                inc(ptrcomp(src_covers ) ,sizeof(cover_type ) );
-                inc(ptrcomp(dst_covers ) ,sizeof(cover_type ) );
-                dec(len );
+                                    if num_spans = 0 then:
+                                        break
 
-               until len = 0;
+                                    inc ( ptrcomp ( span_aa ) , ss_aa )
 
-               dec(num_spans );
+                                until false
+                            else:
+                                // Arbitrary span generator
+                                repeat:
+                                    len := span_aa . len
+                                    colors := aggclr_ptr ( ptrcomp ( mix_buffer ) + ( span_aa . x - min_x ) * sizeof ( aggclr ) )
+                                    cspan := color_span
 
-               if num_spans = 0 then
-                break;
+                                    sh . generate_span ( cspan , span_aa . x , sl_aa . y , len , style )
 
-               inc(ptrcomp(span_aa ) ,ss_aa );
+                                    src_covers := cover_type_ptr ( span_aa . covers )
+                                    dst_covers := cover_type_ptr ( ptrcomp ( cover_buffer ) + ( span_aa . x - min_x ) * sizeof ( cover_type ) )
 
-              until false
-             else
-             // Arbitrary span generator
-              repeat
-               len   :=span_aa.len;
-               colors:=aggclr_ptr(ptrcomp(mix_buffer ) + (span_aa.x - min_x ) * sizeof(aggclr ) );
-               cspan :=color_span;
+                                    repeat:
+                                        cover := src_covers ^
 
-               sh.generate_span(cspan ,span_aa.x ,sl_aa.y ,len ,style );
+                                        if dst_covers ^ + cover > cover_full then:
+                                            cover := cover_full - dst_covers ^
 
-               src_covers:=cover_type_ptr(span_aa.covers );
-               dst_covers:=cover_type_ptr(ptrcomp(cover_buffer ) + (span_aa.x - min_x ) * sizeof(cover_type ) );
+                                        if cover <> 0 then:
+                                            colors . add ( cspan , cover )
 
-               repeat
-                cover:=src_covers^;
+                                            dst_covers ^ := dst_covers ^ + cover
 
-                if dst_covers^ + cover > cover_full then
-                 cover:=cover_full - dst_covers^;
+                                        inc ( ptrcomp ( cspan ) , sizeof ( aggclr ) )
+                                        inc ( ptrcomp ( colors ) , sizeof ( aggclr ) )
+                                        inc ( ptrcomp ( src_covers ) , sizeof ( cover_type ) )
+                                        inc ( ptrcomp ( dst_covers ) , sizeof ( cover_type ) )
+                                        dec ( len )
 
-                if cover <> 0 then
-                 begin
-                  colors.add(cspan ,cover );
+                                    until len = 0
 
-                  dst_covers^:=dst_covers^ + cover;
+                                    dec ( num_spans )
 
-                 end;
+                                    if num_spans = 0 then:
+                                        break
 
-                inc(ptrcomp(cspan ) ,sizeof(aggclr ) );
-                inc(ptrcomp(colors ) ,sizeof(aggclr ) );
-                inc(ptrcomp(src_covers ) ,sizeof(cover_type ) );
-                inc(ptrcomp(dst_covers ) ,sizeof(cover_type ) );
-                dec(len );
+                                    inc ( ptrcomp ( span_aa ) , ss_aa )
 
-               until len = 0;
+                                until false
 
-               dec(num_spans );
+                        inc ( i )
 
-               if num_spans = 0 then
-                break;
+                    ren . blend_color_hspan ( sl_start , sl_y , sl_len , aggclr_ptr ( ptrcomp ( mix_buffer ) + ( sl_start - min_x ) * sizeof ( aggclr ) ) , 0 , cover_full )
 
-               inc(ptrcomp(span_aa ) ,ss_aa );
+                // if sl_len <> 0
 
-              until false;
+            // if num_styles = 1 ... else
 
-            end;
+            num_styles := ras . sweep_styles
 
-           inc(i );
+        // while num_styles > 0
 
-          end;
+    // if ras.rewind_scanlines
 
-         ren.blend_color_hspan(
-          sl_start ,sl_y ,sl_len ,
-          aggclr_ptr(ptrcomp(mix_buffer ) + (sl_start - min_x ) * sizeof(aggclr ) ) ,
-          0 ,cover_full );
-
-        end; // if sl_len <> 0
-
-      end; // if num_styles = 1 ... else
-
-     num_styles:=ras.sweep_styles;
-
-    end; // while num_styles > 0
-
-  end; // if ras.rewind_scanlines
-
-end;
-
-END.
-
+end.

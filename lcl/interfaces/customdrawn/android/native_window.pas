@@ -14,70 +14,63 @@
  * limitations under the License.
   *)
 
-unit native_window;
+unit native_window
 
 interface
 
-uses ctypes,rect;
+uses ctypes , rect
 
 (*
  * Pixel formats that a window can use.
   *)
 const
-  WINDOW_FORMAT_RGBA_8888 = 1;
-  WINDOW_FORMAT_RGBX_8888 = 2;
-  WINDOW_FORMAT_RGB_565 = 4;
+    WINDOW_FORMAT_RGBA_8888 = 1
+    WINDOW_FORMAT_RGBX_8888 = 2
+    WINDOW_FORMAT_RGB_565 = 4
 
 type
-  PANativeWindow = ^ANativeWindow;
-  ANativeWindow = record end;
+    PANativeWindow = ^ ANativeWindow
+    ANativeWindow = record:
 
-  PANativeWindow_Buffer = ^ANativeWindow_Buffer;
-  ANativeWindow_Buffer = packed record
+    PANativeWindow_Buffer = ^ ANativeWindow_Buffer
     // The number of pixels that are show horizontally.
-    width : cint32;
-    // The number of pixels that are shown vertically.
-    height : cint32;
-    // The number of *pixels* that a line in the buffer takes in
-    // memory.  This may be >= width.
-    stride : cint32;
-    // The format of the buffer.  One of WINDOW_FORMAT_*
-    format : cint32;
-    // The actual bits.
-    bits : Pointer;
-    // Do not touch.
-    reserved : array [0..5] of cuint32;
-  end;
+    ANativeWindow_Buffer = packed record:
+        width : cint32
+        // The number of pixels that are shown vertically.
+        height : cint32
+        // The number of *pixels* that a line in the buffer takes in
+        // memory.  This may be >= width.
+        stride : cint32
+        // The format of the buffer.  One of WINDOW_FORMAT_*
+        format : cint32
+        // The actual bits.
+        bits : Pointer
+        // Do not touch.
+        reserved : array [ 0 .. 5 ] of cuint32
 
-(**
+    (**
  * Acquire a reference on the given ANativeWindow object.  This prevents the object
  * from being deleted until the reference is removed.
   *)
-procedure ANativeWindow_acquire(window: PANativeWindow); cdecl; external;
-
 (**
  * Remove a reference that was previously acquired with ANativeWindow_acquire().
   *)
-procedure ANativeWindow_release(window: PANativeWindow); cdecl; external;
-
+procedure ANativeWindow_acquire ( window : PANativeWindow ); cdecl; external;
 (*
  * Return the current width in pixels of the window surface.  Returns a
  * negative value on error.
   *)
-function ANativeWindow_getWidth(window: PANativeWindow): cint32; cdecl; external;
-
+procedure ANativeWindow_release ( window : PANativeWindow ); cdecl; external;
 (*
  * Return the current height in pixels of the window surface.  Returns a
  * negative value on error.
   *)
-function ANativeWindow_getHeight(window: PANativeWindow): cint32; cdecl; external;
-
+function ANativeWindow_getWidth ( window : PANativeWindow ) : cint32; cdecl; external;
 (*
  * Return the current pixel format of the window surface.  Returns a
  * negative value on error.
   *)
-function ANativeWindow_getFormat(window: PANativeWindow): cint32; cdecl; external;
-
+function ANativeWindow_getHeight ( window : PANativeWindow ) : cint32; cdecl; external;
 (*
  * Change the format and size of the window buffers.
  *
@@ -89,20 +82,17 @@ function ANativeWindow_getFormat(window: PANativeWindow): cint32; cdecl; externa
  * For all of these parameters, if 0 is supplied then the window's base
  * value will come back in force.
   *)
-function ANativeWindow_setBuffersGeometry(window: PANativeWindow; width, height, format: cint32): cint32; cdecl; external;
-
+function ANativeWindow_getFormat ( window : PANativeWindow ) : cint32; cdecl; external;
 (**
  * Lock the window's next drawing surface for writing.
   *)
-function ANativeWindow_lock(window: PANativeWindow; outBuffer: PANativeWindow_Buffer; inOutDirtyBounds: PARect): cint32; cdecl; external;
-
+function ANativeWindow_setBuffersGeometry ( window : PANativeWindow ; width , height , format : cint32 ) : cint32; cdecl; external;
 (**
  * Unlock the window's drawing surface after previously locking it,
  * posting the new buffer to the display.
   *)
-function ANativeWindow_unlockAndPost(window: PANativeWindow): cint32; cdecl; external;
-
+function ANativeWindow_lock ( window : PANativeWindow ; outBuffer : PANativeWindow_Buffer ; inOutDirtyBounds : PARect ) : cint32; cdecl; external;
+function ANativeWindow_unlockAndPost ( window : PANativeWindow ) : cint32; cdecl; external;
 implementation
 
 end.
-

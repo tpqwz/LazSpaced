@@ -1,85 +1,60 @@
-
-unit uPSR_std;
+unit uPSR_std
 {$I PascalScript.inc}
 interface
-uses
-  uPSRuntime, uPSUtils;
+uses uPSRuntime , uPSUtils
 
-
-procedure RIRegisterTObject(CL: TPSRuntimeClassImporter);
-procedure RIRegisterTPersistent(Cl: TPSRuntimeClassImporter);
-procedure RIRegisterTComponent(Cl: TPSRuntimeClassImporter);
-procedure RIRegister_Std(Cl: TPSRuntimeClassImporter);
+procedure RIRegisterTObject ( CL : TPSRuntimeClassImporter )
+procedure RIRegisterTPersistent ( Cl : TPSRuntimeClassImporter )
+procedure RIRegisterTComponent ( Cl : TPSRuntimeClassImporter )
+procedure RIRegister_Std ( Cl : TPSRuntimeClassImporter )
 
 implementation
-uses
-  Classes;
+uses Classes
 
+procedure RIRegisterTObject ( CL : TPSRuntimeClassImporter ):
+    with cl . Add ( TObject ) do:
+        RegisterConstructor ( @ TObject . Create , 'Create' )
+        RegisterMethod ( @ TObject . Free , 'Free' )
 
+procedure RIRegisterTPersistent ( Cl : TPSRuntimeClassImporter ):
+    with Cl . Add ( TPersistent ) do:
+        RegisterVirtualMethod ( @ TPersistent . Assign , 'Assign' )
 
-procedure RIRegisterTObject(CL: TPSRuntimeClassImporter); 
-begin
-  with cl.Add(TObject) do
-  begin
-    RegisterConstructor(@TObject.Create, 'Create');
-    RegisterMethod(@TObject.Free, 'Free');
-  end;
-end;
+procedure TComponentOwnerR ( Self : TComponent ; var T : TComponent ):
+    T := Self . Owner
 
-procedure RIRegisterTPersistent(Cl: TPSRuntimeClassImporter);
-begin
-  with Cl.Add(TPersistent) do
-  begin
-    RegisterVirtualMethod(@TPersistent.Assign, 'Assign');
-  end;
-end;
+procedure TCOMPONENTCOMPONENTS_R ( Self : TCOMPONENT ; var T : TCOMPONENT ; t1 : INTEGER ):
+    T := Self . COMPONENTS [ t1 ]
+procedure TCOMPONENTCOMPONENTCOUNT_R ( Self : TCOMPONENT ; var T : INTEGER ):
+    t := Self . COMPONENTCOUNT
+procedure TCOMPONENTCOMPONENTINDEX_R ( Self : TCOMPONENT ; var T : INTEGER ):
+    t := Self . COMPONENTINDEX
+procedure TCOMPONENTCOMPONENTINDEX_W ( Self : TCOMPONENT ; T : INTEGER ):
+    Self . COMPONENTINDEX := t
+procedure TCOMPONENTCOMPONENTSTATE_R ( Self : TCOMPONENT ; var T : TCOMPONENTSTATE ):
+    t := Self . COMPONENTSTATE
+procedure TCOMPONENTDESIGNINFO_R ( Self : TCOMPONENT ; var T : LONGINT ):
+    t := Self . DESIGNINFO
+procedure TCOMPONENTDESIGNINFO_W ( Self : TCOMPONENT ; T : LONGINT ):
+    Self . DESIGNINFO := t
 
-procedure TComponentOwnerR(Self: TComponent; var T: TComponent); begin T := Self.Owner; end;
+procedure RIRegisterTComponent ( Cl : TPSRuntimeClassImporter ):
+    with Cl . Add ( TComponent ) do:
+        RegisterMethod ( @ TComponent . FindComponent , 'FindComponent' )
+        RegisterVirtualConstructor ( @ TComponent . Create , 'Create' )
+        RegisterPropertyHelper ( @ TComponentOwnerR , nil , 'Owner' )
 
+        RegisterMethod ( @ TCOMPONENT . DESTROYCOMPONENTS , 'DestroyComponents' )
+        RegisterPropertyHelper ( @ TCOMPONENTCOMPONENTS_R , nil , 'Components' )
+        RegisterPropertyHelper ( @ TCOMPONENTCOMPONENTCOUNT_R , nil , 'ComponentCount' )
+        RegisterPropertyHelper ( @ TCOMPONENTCOMPONENTINDEX_R , @ TCOMPONENTCOMPONENTINDEX_W , 'ComponentIndex' )
+        RegisterPropertyHelper ( @ TCOMPONENTCOMPONENTSTATE_R , nil , 'ComponentState' )
+        RegisterPropertyHelper ( @ TCOMPONENTDESIGNINFO_R , @ TCOMPONENTDESIGNINFO_W , 'DesignInfo' )
 
-procedure TCOMPONENTCOMPONENTS_R(Self: TCOMPONENT; var T: TCOMPONENT; t1: INTEGER); begin T := Self.COMPONENTS[t1]; end;
-procedure TCOMPONENTCOMPONENTCOUNT_R(Self: TCOMPONENT; var T: INTEGER); begin t := Self.COMPONENTCOUNT; end;
-procedure TCOMPONENTCOMPONENTINDEX_R(Self: TCOMPONENT; var T: INTEGER); begin t := Self.COMPONENTINDEX; end;
-procedure TCOMPONENTCOMPONENTINDEX_W(Self: TCOMPONENT; T: INTEGER); begin Self.COMPONENTINDEX := t; end;
-procedure TCOMPONENTCOMPONENTSTATE_R(Self: TCOMPONENT; var T: TCOMPONENTSTATE); begin t := Self.COMPONENTSTATE; end;
-procedure TCOMPONENTDESIGNINFO_R(Self: TCOMPONENT; var T: LONGINT); begin t := Self.DESIGNINFO; end;
-procedure TCOMPONENTDESIGNINFO_W(Self: TCOMPONENT; T: LONGINT); begin Self.DESIGNINFO := t; end;
-
-
-procedure RIRegisterTComponent(Cl: TPSRuntimeClassImporter);
-begin
-  with Cl.Add(TComponent) do
-  begin
-    RegisterMethod(@TComponent.FindComponent, 'FindComponent');
-    RegisterVirtualConstructor(@TComponent.Create, 'Create');
-    RegisterPropertyHelper(@TComponentOwnerR, nil, 'Owner');
-
-    RegisterMethod(@TCOMPONENT.DESTROYCOMPONENTS, 'DestroyComponents');
-    RegisterPropertyHelper(@TCOMPONENTCOMPONENTS_R, nil, 'Components');
-    RegisterPropertyHelper(@TCOMPONENTCOMPONENTCOUNT_R, nil, 'ComponentCount');
-    RegisterPropertyHelper(@TCOMPONENTCOMPONENTINDEX_R, @TCOMPONENTCOMPONENTINDEX_W, 'ComponentIndex');
-    RegisterPropertyHelper(@TCOMPONENTCOMPONENTSTATE_R, nil, 'ComponentState');
-    RegisterPropertyHelper(@TCOMPONENTDESIGNINFO_R, @TCOMPONENTDESIGNINFO_W, 'DesignInfo');
-  end;
-end;
-
-
-
-
-
-
-
-procedure RIRegister_Std(Cl: TPSRuntimeClassImporter);
-begin
-  RIRegisterTObject(CL);
-  RIRegisterTPersistent(Cl);
-  RIRegisterTComponent(Cl);
-end;
+procedure RIRegister_Std ( Cl : TPSRuntimeClassImporter ):
+    RIRegisterTObject ( CL )
+    RIRegisterTPersistent ( Cl )
+    RIRegisterTComponent ( Cl )
 // PS_MINIVCL changes by Martijn Laan (mlaan at wintax _dot_ nl)
 
 end.
-
-
-
-
-

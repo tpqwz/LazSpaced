@@ -28,119 +28,111 @@
 // 16.12.2005-Milano: Unit port establishment
 //
 { agg_color_conv.pas }
-unit
- agg_color_conv ;
+unit agg_color_conv
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_color ,
- agg_rendering_buffer ;
+uses agg_basics , agg_color , agg_rendering_buffer
 
 { TYPES DEFINITION }
 type
- CopyRow = procedure(dst ,src : int8u_ptr; width : unsigned );
+    CopyRow = procedure ( dst , src : int8u_ptr ; width : unsigned )
 
-{ GLOBAL PROCEDURES }
- procedure color_conv(dst ,src : rendering_buffer_ptr; copy_row_functor : CopyRow );
+    { GLOBAL PROCEDURES }
+procedure color_conv ( dst , src : rendering_buffer_ptr ; copy_row_functor : CopyRow )
 
- procedure color_conv_gray8_to_bgr24  (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_gray8_to_rgb24  (dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_gray8_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_gray8_to_rgb24 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_gray16_to_gray8 (dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_gray16_to_gray8 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_rgb555_to_rgb555(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_rgb555_to_rgb565(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_rgb555_to_rgb24 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_rgb555_to_bgr24 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_rgb555_to_abgr32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_rgb555_to_argb32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_rgb555_to_bgra32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_rgb555_to_rgba32(dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_rgb555_to_rgb555 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_rgb555_to_rgb565 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_rgb555_to_rgb24 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_rgb555_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_rgb555_to_abgr32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_rgb555_to_argb32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_rgb555_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_rgb555_to_rgba32 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_rgb565_to_rgb555(dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_rgb565_to_rgb555 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_bgr24_to_gray8  (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_gray16 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_rgb555 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_rgb565 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_rgb24  (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_bgr24  (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_abgr32 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_argb32 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_bgra32 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_rgba32 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_rgb48  (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_bgr48  (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_abgr64 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_argb64 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_bgra64 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgr24_to_rgba64 (dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_bgr24_to_gray8 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_gray16 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_rgb555 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_rgb565 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_rgb24 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_abgr32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_argb32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_rgba32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_rgb48 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_bgr48 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_abgr64 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_argb64 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_bgra64 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgr24_to_rgba64 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_rgb24_to_bgr24  (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_rgb24_to_bgra32 (dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_rgb24_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_rgb24_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_bgra32_to_rgb555(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgra32_to_rgb565(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgra32_to_rgb24 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgra32_to_bgr24 (dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgra32_to_abgr32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgra32_to_argb32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgra32_to_bgra32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgra32_to_rgba32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_bgra64_to_bgra32(dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_bgra32_to_rgb555 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgra32_to_rgb565 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgra32_to_rgb24 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgra32_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgra32_to_abgr32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgra32_to_argb32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgra32_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgra32_to_rgba32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_bgra64_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_abgr32_to_argb32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_abgr32_to_bgra32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_abgr64_to_bgra32(dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_abgr32_to_argb32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_abgr32_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_abgr64_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_rgba32_to_argb32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_rgba32_to_bgra32(dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_rgba32_to_argb32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_rgba32_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_argb32_to_bgra32(dst ,src : int8u_ptr; width : unsigned );
- procedure color_conv_argb64_to_bgra32(dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_argb32_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
+procedure color_conv_argb64_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_rgbAAA_to_bgr24 (dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_rgbAAA_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_bgrAAA_to_bgr24 (dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_bgrAAA_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_rgbBBA_to_bgr24 (dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_rgbBBA_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_bgrABB_to_bgr24 (dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_bgrABB_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_rgb48_to_bgr24  (dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_rgb48_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_bgr48_to_bgr24  (dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_bgr48_to_bgr24 ( dst , src : int8u_ptr ; width : unsigned )
 
- procedure color_conv_rgba64_to_bgra32(dst ,src : int8u_ptr; width : unsigned );
+procedure color_conv_rgba64_to_bgra32 ( dst , src : int8u_ptr ; width : unsigned )
 
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { COLOR_CONV }
-procedure color_conv;
-var
- y ,width ,height : unsigned;
+procedure color_conv:
+    var
+        y , width , height : unsigned
 
-begin
- width :=src._width;
- height:=src._height;
+    width := src . _width
+    height := src . _height
 
- if dst._width < width then
-  width:=dst._width;
+    if dst . _width < width then:
+        width := dst . _width
 
- if dst._height < height then
-  height:=dst._height;
+    if dst . _height < height then:
+        height := dst . _height
 
- if width > 0 then
-  for y:=0 to height - 1 do
-   copy_row_functor(dst.row(y ) ,src.row(y ) ,width );
-
-end;
+    if width > 0 then:
+        for y := 0 to height - 1 do:
+            copy_row_functor ( dst . row ( y ) , src . row ( y ) , width )
 
 { color_conv_bgr24_to_gray8 {..}
 procedure color_conv_bgr24_to_gray8;
@@ -562,4 +554,3 @@ begin
 end;
 
 END.
-

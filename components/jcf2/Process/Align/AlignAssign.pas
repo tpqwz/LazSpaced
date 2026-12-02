@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit AlignAssign;
+unit AlignAssign
 
 { AFS 3 Feb 2K
  Align the RHS of consecutive assign statements
@@ -33,101 +33,73 @@ unit AlignAssign;
 
 interface
 
-uses SourceToken, AlignBase;
+uses SourceToken , AlignBase
 
 type
 
-  TAlignAssign = class(TAlignBase)
-  private
-    // don't align across block nexting levels
-    fiStartBlockLevel: integer;
-    fiStartCaseLevel: integer;
-  protected
-    { TokenProcessor overrides }
-    function IsTokenInContext(const pt: TSourceToken): boolean; override;
-
-      { AlignStatements overrides }
-    function TokenIsAligned(const pt: TSourceToken): boolean; override;
-    function TokenEndsStatement(const pt: TSourceToken): boolean; override;
-    function TokenEndsAlignment(const pt: TSourceToken): boolean; override;
-
-    procedure ResetState; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TAlignAssign = class ( TAlignBase ):
+        private
+        // don't align across block nexting levels
+        fiStartBlockLevel : integer
+        fiStartCaseLevel : integer
+        protected
+        { TokenProcessor overrides }
+        { AlignStatements overrides }
+        function IsTokenInContext ( const pt : TSourceToken ) : boolean; override;
+        function TokenIsAligned ( const pt : TSourceToken ) : boolean; override;
+        function TokenEndsStatement ( const pt : TSourceToken ) : boolean; override;
+        function TokenEndsAlignment ( const pt : TSourceToken ) : boolean; override;
+        procedure ResetState; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { local}
-  Tokens, FormatFlags, JcfSettings, TokenUtils,
-  ParseTreeNodeType;
+{ local}
+uses Tokens , FormatFlags , JcfSettings , TokenUtils , ParseTreeNodeType
 
 { TAlignAssign }
 
+constructor TAlignAssign . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eAlignAssign ]
+    fiStartBlockLevel := - 1
+    fiStartCaseLevel := - 1
 
-constructor TAlignAssign.Create;
-begin
-  inherited;
-  FormatFlags      := FormatFlags + [eAlignAssign];
-  fiStartBlockLevel := -1;
-  fiStartCaseLevel := -1;
-end;
-
-procedure TAlignAssign.ResetState;
-begin
-  inherited;
-  fiStartBlockLevel := -1;
-  fiStartCaseLevel  := -1;
-end;
-
+procedure TAlignAssign . ResetState:
+    inherited
+    fiStartBlockLevel := - 1
+    fiStartCaseLevel := - 1
 
 { a token that ends an assign block }
-function TAlignAssign.IsIncludedInSettings: boolean;
-begin
-  Result := (not FormattingSettings.Obfuscate.Enabled) and FormattingSettings.Align.AlignAssign;
-end;
+function TAlignAssign . IsIncludedInSettings : boolean:
+    Result := ( not FormattingSettings . Obfuscate . Enabled ) and FormattingSettings . Align . AlignAssign
 
-function TAlignAssign.IsTokenInContext(const pt: TSourceToken): boolean;
-begin
-  Result := InStatements(pt) and pt.HasParentNode(nAssignment);
-end;
+function TAlignAssign . IsTokenInContext ( const pt : TSourceToken ) : boolean:
+    Result := InStatements ( pt ) and pt . HasParentNode ( nAssignment )
 
-function TAlignAssign.TokenEndsStatement(const pt: TSourceToken): boolean;
-begin
-  if pt = nil then
-    Result := True
-  { only look at solid tokens }
-  else if (pt.TokenType in [ttReturn, ttWhiteSpace]) then
-  begin
-    Result := False;
-  end
-  else
-  begin
-    Result := (pt.TokenType = ttSemiColon) or (pt.WordType = wtReservedWord) or
-      ( not InStatements(pt));
-  end;
-end;
+function TAlignAssign . TokenEndsStatement ( const pt : TSourceToken ) : boolean:
+    if pt = nil then:
+        Result := True
+    { only look at solid tokens }
+    else if ( pt . TokenType in [ ttReturn , ttWhiteSpace ] ) then:
+        Result := False
+    else:
+        Result := ( pt . TokenType = ttSemiColon ) or ( pt . WordType = wtReservedWord ) or ( not InStatements ( pt ) )
 
-function TAlignAssign.TokenEndsAlignment(const pt: TSourceToken): boolean;
-begin
-  // ended by a blank line
-  Result := IsBlankLineEnd(pt);
-end;
+function TAlignAssign . TokenEndsAlignment ( const pt : TSourceToken ) : boolean:
+    // ended by a blank line
+    Result := IsBlankLineEnd ( pt )
 
-function TAlignAssign.TokenIsAligned(const pt: TSourceToken): boolean;
-begin
-  { keep the indent - don't align statement of differing indent levels }
-  if (fiStartBlockLevel < 0) and (pt.TokenType in AssignmentDirectives) then
-    fiStartBlockLevel := BlockLevel(pt);
+function TAlignAssign . TokenIsAligned ( const pt : TSourceToken ) : boolean:
+    { keep the indent - don't align statement of differing indent levels }
+    if ( fiStartBlockLevel < 0 ) and ( pt . TokenType in AssignmentDirectives ) then:
+        fiStartBlockLevel := BlockLevel ( pt )
 
-  if (fiStartCaseLevel < 0) and (pt.TokenType in AssignmentDirectives) then
-    fiStartCaseLevel := CaseLevel(pt);
+    if ( fiStartCaseLevel < 0 ) and ( pt . TokenType in AssignmentDirectives ) then:
+        fiStartCaseLevel := CaseLevel ( pt )
 
-  Result := (pt.TokenType in AssignmentDirectives) and
-    (fiStartBlockLevel = BlockLevel(pt)) and (fiStartCaseLevel = CaseLevel(pt));
-end;
+    Result := ( pt . TokenType in AssignmentDirectives ) and ( fiStartBlockLevel = BlockLevel ( pt ) ) and ( fiStartCaseLevel = CaseLevel ( pt ) )
 
 end.

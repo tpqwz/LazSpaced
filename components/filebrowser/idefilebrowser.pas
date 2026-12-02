@@ -2,22 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit IDEFileBrowser;
+unit IDEFileBrowser
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  frmFileBrowser, RegIDEFileBrowser, frmconfigfilebrowser, ctrlfilebrowser, 
-  filebrowsertypes, frmfilesearcher, LazarusPackageIntf;
+uses frmFileBrowser , RegIDEFileBrowser , frmconfigfilebrowser , ctrlfilebrowser , filebrowsertypes , frmfilesearcher , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('RegIDEFileBrowser', @RegIDEFileBrowser.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RegIDEFileBrowser' , @ RegIDEFileBrowser . Register )
 
 initialization
-  RegisterPackage('IDEFileBrowser', @Register);
+RegisterPackage ( 'IDEFileBrowser' , @ Register )
 end.

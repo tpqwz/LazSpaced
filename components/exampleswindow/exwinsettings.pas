@@ -1,4 +1,4 @@
-unit ExWinSettings;
+unit ExWinSettings
 {
  **********************************************************************
   This file is part of a Lazarus Package, Examples Window.
@@ -13,71 +13,59 @@ working space is. Easily extended.  David Bannon, Feb 2022
 
 }
 
-
-
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-    Classes, SysUtils,
-    // LazUtils
-    LazConfigStorage, LazFileUtils, LazLoggerBase,
-    // LCL
-    Controls, StdCtrls, EditBtn, Dialogs,
-    // BuildIntf
-    IDEOptionsIntf, baseIDEIntf,
-    // IdeIntf
-    LazIDEIntf, IDEOptEditorIntf,
-    //
-    UConst;
-
+// LazUtils
+// LCL
+// BuildIntf
+// IdeIntf
+//
+uses Classes , SysUtils , LazConfigStorage , LazFileUtils , LazLoggerBase , Controls , StdCtrls , EditBtn , Dialogs , IDEOptionsIntf , baseIDEIntf , LazIDEIntf , IDEOptEditorIntf , UConst
 
 { TExWinSettings }
 
 // -------- The Options Group ID, and, perhaps, a place in the Tree View -------
 
 type
-    TExWinSettings = class(TAbstractIDEEnvironmentOptions)          // needed by options group.
+    // needed by options group.
+    TExWinSettings = class ( TAbstractIDEEnvironmentOptions ):
+        private
 
-    private
-
-    public
-        constructor Create(const {%H-}pbReadRegFile: boolean);
+        public
+        constructor Create ( const {%H-} pbReadRegFile : boolean )
         destructor Destroy; override;
-        class function GetGroupCaption: String; override;
-        class function GetInstance: TAbstractIDEOptions; override;
-        procedure DoAfterWrite({%H-}Restore: boolean); override;
-    end;
+        class function GetGroupCaption : String; override;
+        class function GetInstance : TAbstractIDEOptions; override;
+        procedure DoAfterWrite ( {%H-} Restore : boolean ); override;
 
-
-// ------ This is the Frame displayed when user clicks the Tree View note ------
+    // ------ This is the Frame displayed when user clicks the Tree View note ------
 type
     { TExWinSettingsFrame }
-    TExWinSettingsFrame = class(TAbstractIDEOptionsEditor)
-        ButtonDefault: TButton;
-        DirectoryEdit1: TDirectoryEdit;
-        Label1: TLabel;
-        procedure ButtonDefaultClick(Sender: TObject);
+    TExWinSettingsFrame = class ( TAbstractIDEOptionsEditor ):
+        ButtonDefault : TButton
+        DirectoryEdit1 : TDirectoryEdit
+        Label1 : TLabel
+        procedure ButtonDefaultClick ( Sender : TObject )
 
-    private
-        DefaultExamplesHome : string;
+        private
+        DefaultExamplesHome : string
 
-    public
-        constructor Create(TheOwner: TComponent); override;
+        public
+        constructor Create ( TheOwner : TComponent ); override;
         destructor Destroy; override;
-        function GetTitle: String; override;
-        procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-        procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-        class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-        procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-        procedure RestoreSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    end;
-
+        function GetTitle : String; override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure RestoreSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
 
 var
-  ExWindowOptionsGroup : integer;
-  ExWinOptionsFrameID : integer;
+    ExWindowOptionsGroup : integer
+    ExWinOptionsFrameID : integer
 
 implementation
 
@@ -85,117 +73,79 @@ implementation
 
 { TExWinSettings }
 
-constructor TExWinSettings.Create(const pbReadRegFile: boolean);
-begin
+constructor TExWinSettings . Create ( const pbReadRegFile : boolean ):
     // inherited Create;
-end;
 
-destructor TExWinSettings.Destroy;
-begin
-    inherited Destroy;
-end;
+destructor TExWinSettings . Destroy:
+    inherited Destroy
 
-class function TExWinSettings.GetGroupCaption: String;
-begin
-    Result := rsExampleProjects;
-end;
+class function TExWinSettings . GetGroupCaption : String:
+    Result := rsExampleProjects
 
-class function TExWinSettings.GetInstance: TAbstractIDEOptions;
-begin
+class function TExWinSettings . GetInstance : TAbstractIDEOptions:
     //result := TAbstractIDEOptions(self);    // Nope, it does not like that !
-    result := nil;
-end;
+    result := nil
 
-procedure TExWinSettings.DoAfterWrite(Restore: boolean);
-begin
-    inherited DoAfterWrite(Restore);
-end;
+procedure TExWinSettings . DoAfterWrite ( Restore : boolean ):
+    inherited DoAfterWrite ( Restore )
 
 { TExWinSettingsFrame }
 
+procedure TExWinSettingsFrame . ButtonDefaultClick ( Sender : TObject ):
+    DirectoryEdit1 . Text := DefaultExamplesHome
 
-procedure TExWinSettingsFrame.ButtonDefaultClick(Sender: TObject);
-begin
-    DirectoryEdit1.Text := DefaultExamplesHome;
-end;
+constructor TExWinSettingsFrame . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
+    DefaultExamplesHome := AppendPathDelim ( LazarusIDE . GetPrimaryConfigPath ) + AppendPathDelim ( cExamplesDir )
 
-constructor TExWinSettingsFrame.Create(TheOwner: TComponent);
-begin
-    inherited Create(TheOwner);
-    DefaultExamplesHome := AppendPathDelim(LazarusIDE.GetPrimaryConfigPath)
-                                                 + AppendPathDelim(cExamplesDir);
-end;
+destructor TExWinSettingsFrame . Destroy:
+    inherited Destroy
 
-destructor TExWinSettingsFrame.Destroy;
-begin
-    inherited Destroy;
-end;
+function TExWinSettingsFrame . GetTitle : String:
+    Result := rsGeneral
 
-function TExWinSettingsFrame.GetTitle: String;
-begin
-    Result := rsGeneral;
-end;
+procedure TExWinSettingsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        Config : TConfigStorage
+    try:
+        Config := GetIDEConfigStorage ( cConfigFileName , true )
+        try:
+            DirectoryEdit1 . Text := Config . GetValue ( 'Examples/Directory' , DefaultExamplesHome )
 
-procedure TExWinSettingsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-var
-  Config: TConfigStorage;
-begin
-    try
-      Config := GetIDEConfigStorage(cConfigFileName, true);
-      try
-        DirectoryEdit1.Text := Config.GetValue('Examples/Directory', DefaultExamplesHome);
-
-      finally
-        Config.Free;
-      end;
-    except
-      on E: Exception do begin
-        DebugLn('TExWinSettingsFrame.ReadSettings Loading ' +  cConfigFileName + ' failed: ' + E.Message);
-      end;
-    end;
-
-end;
+        finally:
+            Config . Free
+    except:
+        on E : Exception do:
+            DebugLn ( 'TExWinSettingsFrame.ReadSettings Loading ' + cConfigFileName + ' failed: ' + E . Message )
 
 // Maybe the initial settings before we have a config file ?  Labels and Captions.
-procedure TExWinSettingsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-    Label1.Caption := rsDirWhereExamplesGo;
-    ButtonDefault.Caption := rsDefault;
-end;
+procedure TExWinSettingsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    Label1 . Caption := rsDirWhereExamplesGo
+    ButtonDefault . Caption := rsDefault
 
-class function TExWinSettingsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-    Result := nil;
-end;
+class function TExWinSettingsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := nil
 
 // Gets called whenever user opens Options tree.
-procedure TExWinSettingsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-var
-  Config: TConfigStorage;
-begin
-    try
-       Config := GetIDEConfigStorage(cConfigFileName,false);
-       try
-         Config.SetDeleteValue('Examples/Directory',DirectoryEdit1.Text, DefaultExamplesHome);
-       finally
-         Config.Free;
-       end;
-     except
-       on E: Exception do begin
-         DebugLn('TExWinSettingsFrame.ReadSettings Saving ' +  cConfigFileName + ' failed: ' + E.Message);
-       end;
-     end;
-end;
+procedure TExWinSettingsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        Config : TConfigStorage
+    try:
+        Config := GetIDEConfigStorage ( cConfigFileName , false )
+        try:
+            Config . SetDeleteValue ( 'Examples/Directory' , DirectoryEdit1 . Text , DefaultExamplesHome )
+        finally:
+            Config . Free
+    except:
+        on E : Exception do:
+            DebugLn ( 'TExWinSettingsFrame.ReadSettings Saving ' + cConfigFileName + ' failed: ' + E . Message )
 
-procedure TExWinSettingsFrame.RestoreSettings(AOptions: TAbstractIDEOptions);
-begin
-    inherited RestoreSettings(AOptions);
-end;
-
+procedure TExWinSettingsFrame . RestoreSettings ( AOptions : TAbstractIDEOptions ):
+    inherited RestoreSettings ( AOptions )
 
 initialization
-    ExWindowOptionsGroup := GetFreeIDEOptionsGroupIndex(GroupEditor);
-    RegisterIDEOptionsGroup(ExWindowOptionsGroup, TExWinSettings, False);   // F cos I get Index from above line. I think.
-
+ExWindowOptionsGroup := GetFreeIDEOptionsGroupIndex ( GroupEditor )
+RegisterIDEOptionsGroup ( ExWindowOptionsGroup , TExWinSettings , False )
+// F cos I get Index from above line. I think.
 
 end.

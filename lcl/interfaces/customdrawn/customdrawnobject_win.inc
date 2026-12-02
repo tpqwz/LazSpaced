@@ -12,77 +12,64 @@
  *****************************************************************************
 }
 
-function TCDWidgetSet.WinRegister: Boolean;
-var
-  WindowClass: Windows.WndClassW;
-begin
-  FillChar(WindowClass, SizeOf(WindowClass), #0);
+function TCDWidgetSet . WinRegister : Boolean:
+    var
+        WindowClass : Windows . WndClassW
+    FillChar ( WindowClass , SizeOf ( WindowClass ) , #0 )
 
-  WindowClass.LPFnWndProc := @WindowProc;
-  WindowClass.Style := CS_DBLCLKS;// wince uses: CS_HREDRAW or CS_VREDRAW;
-  WindowClass.hIcon := Windows.LoadIcon(System.hInstance, 'MAINICON');
-  if WindowClass.hIcon = 0 then
-    WindowClass.hIcon := Windows.LoadIcon(0, IDI_APPLICATION);
-  WindowClass.hCursor := Windows.LoadCursor(0, IDC_ARROW);
-  WindowClass.hbrBackground := 0;
-  WindowClass.LPSzMenuName := nil;
-  WindowClass.LPSzClassName := @ClsName;
-  Result := Windows.RegisterClassW(@WindowClass) <> 0;
+    WindowClass . LPFnWndProc := @ WindowProc
+    WindowClass . Style := CS_DBLCLKS
+    // wince uses: CS_HREDRAW or CS_VREDRAW;
+    WindowClass . hIcon := Windows . LoadIcon ( System . hInstance , 'MAINICON' )
+    if WindowClass . hIcon = 0 then:
+        WindowClass . hIcon := Windows . LoadIcon ( 0 , IDI_APPLICATION )
+    WindowClass . hCursor := Windows . LoadCursor ( 0 , IDC_ARROW )
+    WindowClass . hbrBackground := 0
+    WindowClass . LPSzMenuName := nil
+    WindowClass . LPSzClassName := @ ClsName
+    Result := Windows . RegisterClassW ( @ WindowClass ) <> 0
 
-  {$ifdef VerboseCDForms}
-  DebugLn(Format('[TCDWidgetSet.WinRegister] Registered ClsName=%x', [PtrInt(Result)]));
-  {$endif}
-{  WindowInfo := TWindowInfo.Create;
+    {$ifdef VerboseCDForms}
+    DebugLn ( Format ( '[TCDWidgetSet.WinRegister] Registered ClsName=%x' , [ PtrInt ( Result ) ] ) )
+    {$endif}
+    {  WindowInfo := TWindowInfo.Create;
   WindowInfo.LCLForm := TCustomForm(AWinControl);
   WindowInfo.NativeHandle := Window;
 
   AddFormWithCDHandle(WindowInfo);}
 
-  if Result then
-  begin
-    WindowClass.style := WindowClass.style or CS_SAVEBITS;
-    {$ifndef WinCE}
-    if WindowsVersion >= wvXP then
-      WindowClass.style := WindowClass.style or CS_DROPSHADOW;
-    {$endif}
-    WindowClass.hIcon := 0;
-    WindowClass.hbrBackground := 0;
-    WindowClass.LPSzClassName := @ClsHintName;
-    Result := Windows.RegisterClassW(@WindowClass) <> 0;
+    if Result then:
+        WindowClass . style := WindowClass . style or CS_SAVEBITS
+        {$ifndef WinCE}
+        if WindowsVersion >= wvXP then:
+            WindowClass . style := WindowClass . style or CS_DROPSHADOW
+        {$endif}
+        WindowClass . hIcon := 0
+        WindowClass . hbrBackground := 0
+        WindowClass . LPSzClassName := @ ClsHintName
+        Result := Windows . RegisterClassW ( @ WindowClass ) <> 0
+        {$ifdef VerboseCDForms}
+        DebugLn ( Format ( '[TCDWidgetSet.WinRegister] Registered ClsHintName=%x' , [ PtrInt ( Result ) ] ) )
+        {$endif}
+
+procedure TCDWidgetSet . CreateAppHandle:
+    var
+        SysMenu : HMENU
+    {Windows.GetSystemMetrics(SM_CXSCREEN) div 2,}
+    {Windows.GetSystemMetrics(SM_CYSCREEN) div 2,}
+    FAppHandle := CreateWindowExW ( 0 , @ ClsName , PWideChar ( UTF8ToUTF16 ( Application . Title ) ) , WS_POPUP or WS_CLIPSIBLINGS or WS_CAPTION or WS_SYSMENU or WS_MINIMIZEBOX , 0 , 0 , 0 , 0 , HWND ( nil ) , HMENU ( nil ) , HInstance , nil )
     {$ifdef VerboseCDForms}
-    DebugLn(Format('[TCDWidgetSet.WinRegister] Registered ClsHintName=%x', [PtrInt(Result)]));
+    DebugLn ( Format ( '[TCDWidgetSet.CreateAppHandle] FAppHandle=%x' , [ PtrInt ( FAppHandle ) ] ) )
     {$endif}
-  end;
-end;
 
-procedure TCDWidgetSet.CreateAppHandle;
-var
-  SysMenu: HMENU;
-begin
-  FAppHandle := CreateWindowExW(0, @ClsName,
-    PWideChar(UTF8ToUTF16(Application.Title)),
-    WS_POPUP or WS_CLIPSIBLINGS or WS_CAPTION or WS_SYSMENU or WS_MINIMIZEBOX,
-    0, {Windows.GetSystemMetrics(SM_CXSCREEN) div 2,}
-    0, {Windows.GetSystemMetrics(SM_CYSCREEN) div 2,}
-    0, 0, HWND(nil), HMENU(nil), HInstance, nil);
-  {$ifdef VerboseCDForms}
-  DebugLn(Format('[TCDWidgetSet.CreateAppHandle] FAppHandle=%x', [PtrInt(FAppHandle)]));
-  {$endif}
+    {$ifndef WinCE}
+    //  AllocWindowInfo(FAppHandle);
+    // remove useless menuitems from sysmenu
+    SysMenu := Windows . GetSystemMenu ( FAppHandle , False ) ; Windows . DeleteMenu ( SysMenu , SC_MAXIMIZE , MF_BYCOMMAND ) ; Windows . DeleteMenu ( SysMenu , SC_SIZE , MF_BYCOMMAND ) ; Windows . DeleteMenu ( SysMenu , SC_MOVE , MF_BYCOMMAND )
+    {$endif}
 
-  {$ifndef WinCE}
-//  AllocWindowInfo(FAppHandle);
-  // remove useless menuitems from sysmenu
-  SysMenu := Windows.GetSystemMenu(FAppHandle, False);
-  Windows.DeleteMenu(SysMenu, SC_MAXIMIZE, MF_BYCOMMAND);
-  Windows.DeleteMenu(SysMenu, SC_SIZE, MF_BYCOMMAND);
-  Windows.DeleteMenu(SysMenu, SC_MOVE, MF_BYCOMMAND);
-  {$endif}
-end;
-
-function TCDWidgetSet.GetAppHandle: THandle;
-begin
-  Result := FAppHandle;
-end;
+function TCDWidgetSet . GetAppHandle : THandle:
+    Result := FAppHandle
 
 {------------------------------------------------------------------------------
   Method: TCDWidgetSet.Create
@@ -91,37 +78,36 @@ end;
 
   Constructor for the class.
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.BackendCreate;
-var
-  Font: THandle;
-begin
-  inherited Create;
-  FTimerData := TList.Create;
+procedure TCDWidgetSet . BackendCreate:
+    var
+        Font : THandle
+    inherited Create
+    FTimerData := TList . Create
 
-  // Create the dummy screen DC
-  ScreenBitmapRawImage.Init;
-  ScreenBitmapHeight := 100;
-  ScreenBitmapWidth := 100;
-  ScreenBitmapRawImage.Description.Init_BPP32_A8R8G8B8_BIO_TTB(ScreenBitmapWidth, ScreenBitmapHeight);
-  ScreenBitmapRawImage.CreateData(True);
-  ScreenImage := TLazIntfImage.Create(0, 0);
-  ScreenImage.SetRawImage(ScreenBitmapRawImage);
-  ScreenDC := TLazCanvas.Create(ScreenImage);
+    // Create the dummy screen DC
+    ScreenBitmapRawImage . Init
+    ScreenBitmapHeight := 100
+    ScreenBitmapWidth := 100
+    ScreenBitmapRawImage . Description . Init_BPP32_A8R8G8B8_BIO_TTB ( ScreenBitmapWidth , ScreenBitmapHeight )
+    ScreenBitmapRawImage . CreateData ( True )
+    ScreenImage := TLazIntfImage . Create ( 0 , 0 )
+    ScreenImage . SetRawImage ( ScreenBitmapRawImage )
+    ScreenDC := TLazCanvas . Create ( ScreenImage )
 
-  // Metrics always fail because SPI_GETNONCLIENTMETRICS doesn't exist under WinCE
-  // So we need to get the fonts by other means
-  FMetrics.cbSize := SizeOf(FMetrics);
-  FMetricsFailed := True;
+    // Metrics always fail because SPI_GETNONCLIENTMETRICS doesn't exist under WinCE
+    // So we need to get the fonts by other means
+    FMetrics . cbSize := SizeOf ( FMetrics )
+    FMetricsFailed := True
 
-  FMetrics.iMenuHeight := GetSystemMetrics(SM_CYMENU);
-  Font := GetStockObject(SYSTEM_FONT); // MSDN Docs say its not necessary to destroy results from GetStockObject
-  GetObject(Font, SizeOf(FMetrics.lfMessageFont), @FMetrics.lfMessageFont);
-  GetObject(Font, SizeOf(FMetrics.lfCaptionFont), @FMetrics.lfCaptionFont);
-  GetObject(Font, SizeOf(FMetrics.lfStatusFont), @FMetrics.lfStatusFont);
-  GetObject(Font, SizeOf(FMetrics.lfMenuFont), @FMetrics.lfMenuFont);
+    FMetrics . iMenuHeight := GetSystemMetrics ( SM_CYMENU )
+    Font := GetStockObject ( SYSTEM_FONT )
+    // MSDN Docs say its not necessary to destroy results from GetStockObject
+    GetObject ( Font , SizeOf ( FMetrics . lfMessageFont ) , @ FMetrics . lfMessageFont )
+    GetObject ( Font , SizeOf ( FMetrics . lfCaptionFont ) , @ FMetrics . lfCaptionFont )
+    GetObject ( Font , SizeOf ( FMetrics . lfStatusFont ) , @ FMetrics . lfStatusFont )
+    GetObject ( Font , SizeOf ( FMetrics . lfMenuFont ) , @ FMetrics . lfMenuFont )
 
-  CDWidgetSet := Self;
-end;
+    CDWidgetSet := Self
 
 {------------------------------------------------------------------------------
   Method: TWinCEWidgetSet.Destroy
@@ -130,14 +116,13 @@ end;
 
   destructor for the class.
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.BackendDestroy;
-{var
+procedure TCDWidgetSet . BackendDestroy:
+    {var
   n: integer;
   TimerInfo : PWinCETimerInfo;}
-begin
-  DebugLn('[TCDWidgetSet.BackendDestroy]');
+    DebugLn ( '[TCDWidgetSet.BackendDestroy]' )
 
-{  n := FTimerData.Count;
+    {  n := FTimerData.Count;
   if (n > 0) then
   begin
     DebugLn(Format('[TWinCEWidgetSet.Destroy] WARNING: There are %d TimerInfo structures left, I''ll free them' ,[n]));
@@ -175,10 +160,9 @@ begin
 
   inherited Destroy;}
 
-  { Release the screen DC and Image }
-  ScreenDC.Free;
-  ScreenImage.Free;
-end;
+    { Release the screen DC and Image }
+    ScreenDC . Free
+    ScreenImage . Free
 
 {------------------------------------------------------------------------------
   Method: TWinCEWidgetSet.AppInit
@@ -187,88 +171,78 @@ end;
 
   initialize Windows
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppInit(var ScreenInfo: TScreenInfo);
-var
-  Handle: HWND;
-  DC: HDC;
-//  Flags : integer;
-begin
-  {$ifdef VerboseCDApplication}
-  DebugLn('TCDWidgetSet.AppInit');
-  {$endif}
+procedure TCDWidgetSet . AppInit ( var ScreenInfo : TScreenInfo ):
+    var
+        Handle : HWND
+        DC : HDC
+        //  Flags : integer;
+    {$ifdef VerboseCDApplication}
+    DebugLn ( 'TCDWidgetSet.AppInit' )
+    {$endif}
 
-  // WinRegister
-  if not WinRegister() then
-  begin
-    DebugLn('TCDWidgetSet.AppInit RegisterClassW failed.');
-    Exit;
-  end;
-  
-  { Initializes the application type }
-  {if Application.ApplicationType = atDefault then
+    // WinRegister
+    if not WinRegister ( ) then:
+        DebugLn ( 'TCDWidgetSet.AppInit RegisterClassW failed.' )
+        Exit
+
+    { Initializes the application type }
+    {if Application.ApplicationType = atDefault then
     Application.ApplicationType := GetWinCEPlatform();}
 
-  if Application.LayoutAdjustmentPolicy = lapDefault then
-    Application.LayoutAdjustmentPolicy := lapFixedLayout;
+    if Application . LayoutAdjustmentPolicy = lapDefault then:
+        Application . LayoutAdjustmentPolicy := lapFixedLayout
 
-  // From bug 15058: DEFAULT_GUI_FONT fails in some devices and in the emulator too
-  // It isn't even in the WinCE GetStockObject MSDN Docs and is strongly recommended
-  // against in Win32 Docs. SYSTEM_FONT is also recommended against in Win32 Docs,
-  // but it seams to work in Windows CE
-  FStatusFont := Windows.GetStockObject(SYSTEM_FONT);
-  FMessageFont := Windows.GetStockObject(SYSTEM_FONT);
+    // From bug 15058: DEFAULT_GUI_FONT fails in some devices and in the emulator too
+    // It isn't even in the WinCE GetStockObject MSDN Docs and is strongly recommended
+    // against in Win32 Docs. SYSTEM_FONT is also recommended against in Win32 Docs,
+    // but it seams to work in Windows CE
+    FStatusFont := Windows . GetStockObject ( SYSTEM_FONT )
+    FMessageFont := Windows . GetStockObject ( SYSTEM_FONT )
 
-  // Create parent of all windows, 'button on taskbar'
-  if not IsLibrary then
-  begin
-    CreateAppHandle;
+    // Create parent of all windows, 'button on taskbar'
+    if not IsLibrary then:
+        CreateAppHandle
+        // set nice main icon
+        //    AIcon := Windows.LoadIcon(MainInstance, 'MAINICON');
+        //    AppSetIcon(AIcon, AIcon);
+
     // set nice main icon
-//    AIcon := Windows.LoadIcon(MainInstance, 'MAINICON');
-//    AppSetIcon(AIcon, AIcon);
-  end;
+    SendMessage ( FAppHandle , WM_SETICON , ICON_BIG , Windows . LoadIcon ( MainInstance , 'MAINICON' ) )
 
-  // set nice main icon
-  SendMessage(FAppHandle, WM_SETICON, ICON_BIG,
-    Windows.LoadIcon(MainInstance, 'MAINICON'));
+    // Felipe: This commented code looks unnecessary to me
 
-  // Felipe: This commented code looks unnecessary to me
+    // remove useless menuitems from sysmenu
+    //  SysMenu := Windows.GetSystemMenu(FAppHandle, False);
+    //  Windows.DeleteMenu(SysMenu, SC_MAXIMIZE, MF_BYCOMMAND);
+    //  Windows.DeleteMenu(SysMenu, SC_SIZE, MF_BYCOMMAND);
+    //  Windows.DeleteMenu(SysMenu, SC_MOVE, MF_BYCOMMAND);
 
-  // remove useless menuitems from sysmenu
-//  SysMenu := Windows.GetSystemMenu(FAppHandle, False);
-//  Windows.DeleteMenu(SysMenu, SC_MAXIMIZE, MF_BYCOMMAND);
-//  Windows.DeleteMenu(SysMenu, SC_SIZE, MF_BYCOMMAND);
-//  Windows.DeleteMenu(SysMenu, SC_MOVE, MF_BYCOMMAND);
+    // initialize ScreenInfo
+    Handle := GetDesktopWindow
+    DC := Windows . GetDC ( Handle )
+    ScreenInfo . PixelsPerInchX := GetDeviceCaps ( DC , LOGPIXELSX )
+    ScreenInfo . PixelsPerInchY := GetDeviceCaps ( DC , LOGPIXELSY )
+    ScreenInfo . ColorDepth := GetDeviceCaps ( DC , BITSPIXEL )
+    ReleaseDC ( Handle , DC )
 
-  // initialize ScreenInfo
-  Handle := GetDesktopWindow;
-  DC := Windows.GetDC(Handle);
-  ScreenInfo.PixelsPerInchX := GetDeviceCaps(DC, LOGPIXELSX);
-  ScreenInfo.PixelsPerInchY := GetDeviceCaps(DC, LOGPIXELSY);
-  ScreenInfo.ColorDepth := GetDeviceCaps(DC, BITSPIXEL);
-  ReleaseDC(Handle, DC);
+    // Thread.Synchronize support
+    //WakeMainThread := @HandleWakeMainThread;
 
-  // Thread.Synchronize support
-  //WakeMainThread := @HandleWakeMainThread;
+    GenericAppInit ( )
 
-  GenericAppInit();
-end;
+procedure TCDWidgetSet . AppRun ( const ALoop : TApplicationMainLoop ):
+    var
+        AMessage : TMsg
+    {$ifdef VerboseCDApplication}
+    DebugLn ( '[TCDWidgetSet.AppRun]' )
+    {$endif}
+    //  inherited AppRun(ALoop);
 
-procedure TCDWidgetSet.AppRun(const ALoop: TApplicationMainLoop);
-var
-  AMessage: TMsg;
-begin
-  {$ifdef VerboseCDApplication}
-  DebugLn('[TCDWidgetSet.AppRun]');
-  {$endif}
-//  inherited AppRun(ALoop);
-
-  while Windows.GetMessage(@AMessage, 0, 0, 0) do
-  begin
-    Windows.TranslateMessage(@AMessage);
-    Windows.DispatchMessage(@AMessage);
-    if Application.Terminated then Break;
-  end;
-end;
+    while Windows . GetMessage ( @ AMessage , 0 , 0 , 0 ) do:
+        Windows . TranslateMessage ( @ AMessage )
+        Windows . DispatchMessage ( @ AMessage )
+        if Application . Terminated then:
+            Break
 
 (*
 function TWinCEWidgetSet.GetAppHandle: THandle;
@@ -291,10 +265,8 @@ end;*)
 
   Minimizes the whole application to the taskbar
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppMinimize;
-begin
-//  Windows.SendMessage(FAppHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
-end;
+procedure TCDWidgetSet . AppMinimize:
+    //  Windows.SendMessage(FAppHandle, WM_SYSCOMMAND, SC_MINIMIZE, 0);
 
 {------------------------------------------------------------------------------
   Method: TWinCEWidgetSet.AppRestore
@@ -304,11 +276,8 @@ end;
   Restore minimized whole application from taskbar
  ------------------------------------------------------------------------------}
 
-procedure TCDWidgetSet.AppRestore;
-begin
-//  Windows.SendMessage(FAppHandle, WM_SYSCOMMAND, SC_RESTORE, 0);
-end;
-
+procedure TCDWidgetSet . AppRestore:
+    //  Windows.SendMessage(FAppHandle, WM_SYSCOMMAND, SC_RESTORE, 0);
 
 {------------------------------------------------------------------------------
   Method: TWinCEWidgetSet.AppBringToFront
@@ -317,10 +286,8 @@ end;
 
   Brings the entire application on top of all other non-topmost programs
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppBringToFront;
-begin
-  Windows.SetForegroundWindow(FAppHandle);
-end;
+procedure TCDWidgetSet . AppBringToFront:
+    Windows . SetForegroundWindow ( FAppHandle )
 
 (*
 procedure TWinCEWidgetSet.SetDesigning(AComponent: TComponent);
@@ -381,59 +348,45 @@ end;*)
 
   Handle all pending messages
  ------------------------------------------------------------------------------}
-procedure TCDWidgetSet.AppProcessMessages;
-var
-  AMessage: TMsg;
-  retVal, index: dword;
-  pHandles: Windows.LPHANDLE;
-begin
-  repeat
-{$ifdef DEBUG_ASYNCEVENTS}
-    if Length(FWaitHandles) > 0 then
-      DebugLn('[ProcessMessages] WaitHandleCount=', IntToStr(FWaitHandleCount),
-        ', WaitHandle[0]=', IntToHex(FWaitHandles[0], 8));
-{$endif}
-    if FWaitHandleCount > 0 then
-      pHandles := @FWaitHandles[0]
-    else
-      pHandles := nil;
+procedure TCDWidgetSet . AppProcessMessages:
+    var
+        AMessage : TMsg
+        retVal , index : dword
+        pHandles : Windows . LPHANDLE
+    repeat:
+        {$ifdef DEBUG_ASYNCEVENTS}
+        if Length ( FWaitHandles ) > 0 then:
+            DebugLn ( '[ProcessMessages] WaitHandleCount=' , IntToStr ( FWaitHandleCount ) , ', WaitHandle[0]=' , IntToHex ( FWaitHandles [ 0 ] , 8 ) )
+        {$endif}
+        if FWaitHandleCount > 0 then:
+            pHandles := @ FWaitHandles [ 0 ]
+        else:
+            pHandles := nil
 
-    retVal := Windows.MsgWaitForMultipleObjects(FWaitHandleCount,
-      pHandles, False, 0, QS_ALLINPUT);
+        retVal := Windows . MsgWaitForMultipleObjects ( FWaitHandleCount , pHandles , False , 0 , QS_ALLINPUT )
 
-    //roozbeh:added
-    if FWaitHandleCount = 0 then
-      retVal := WAIT_OBJECT_0;
+        //roozbeh:added
+        if FWaitHandleCount = 0 then:
+            retVal := WAIT_OBJECT_0
 
-    if (WAIT_OBJECT_0 <= retVal) and (retVal < WAIT_OBJECT_0 + FWaitHandleCount) then
-    begin
-      index := retVal-WAIT_OBJECT_0;
-      FWaitHandlers[index].OnEvent(FWaitHandlers[index].UserData, 0);
-    end else
-    if retVal = WAIT_OBJECT_0 + FWaitHandleCount then
-    begin
-      while PeekMessage(AMessage, HWnd(nil), 0, 0, PM_REMOVE) do
-      begin
-        TranslateMessage(@AMessage);
-        DispatchMessage(@AMessage);
-      end;
-      if FWaitHandleCount = 0 then
-        break;
-    end else
-    if retVal = WAIT_TIMEOUT then
-    begin
-      // check for pending to-be synchronized methods
-      CheckSynchronize;
-      //CheckPipeEvents;
-      break;
-    end else
-    if retVal = $FFFFFFFF then
-    begin
-      DebugLn('[TWinCEWidgetSet.AppProcessMessages] MsgWaitForMultipleObjects returned: ', IntToStr(GetLastError));
-      break;
-    end;
-  until false;
-end;
+        if ( WAIT_OBJECT_0 <= retVal ) and ( retVal < WAIT_OBJECT_0 + FWaitHandleCount ) then:
+            index := retVal - WAIT_OBJECT_0
+            FWaitHandlers [ index ] . OnEvent ( FWaitHandlers [ index ] . UserData , 0 )
+        else if retVal = WAIT_OBJECT_0 + FWaitHandleCount then:
+            while PeekMessage ( AMessage , HWnd ( nil ) , 0 , 0 , PM_REMOVE ) do:
+                TranslateMessage ( @ AMessage )
+                DispatchMessage ( @ AMessage )
+            if FWaitHandleCount = 0 then:
+                break
+        else if retVal = WAIT_TIMEOUT then:
+            // check for pending to-be synchronized methods
+            CheckSynchronize
+            //CheckPipeEvents;
+            break
+        else if retVal = $FFFFFFFF then:
+            DebugLn ( '[TWinCEWidgetSet.AppProcessMessages] MsgWaitForMultipleObjects returned: ' , IntToStr ( GetLastError ) )
+            break
+    until false
 (*
 procedure TWinCEWidgetSet.CheckPipeEvents;
 var
@@ -475,32 +428,28 @@ end;*)
   Passes execution control to Windows
  ------------------------------------------------------------------------------}
 //roozbeh:new update...whole procedure body is added.what is it?
-procedure TCDWidgetSet.AppWaitMessage;
-var
-  timeout, retVal: DWord;
-  pHandles: Windows.LPHANDLE;
-begin
-//  RedrawMenus;
-  //DebugLn('Trace:TWinCEWidgetSet.WaitMessage - Start');
-  if FWaitPipeHandlers <> nil then
-    timeout := 100
-  else
-    timeout := INFINITE;
+procedure TCDWidgetSet . AppWaitMessage:
+    var
+        timeout , retVal : DWord
+        pHandles : Windows . LPHANDLE
+    //  RedrawMenus;
+    //DebugLn('Trace:TWinCEWidgetSet.WaitMessage - Start');
+    if FWaitPipeHandlers <> nil then:
+        timeout := 100
+    else:
+        timeout := INFINITE
 
+    if FWaitHandleCount > 0 then:
+        pHandles := @ FWaitHandles [ 0 ]
+    else:
+        pHandles := nil
+    //roozbeh...remove raise after testing!
+    retVal := Windows . MsgWaitForMultipleObjects ( FWaitHandleCount , pHandles , false , timeout , QS_ALLINPUT )
 
-  if FWaitHandleCount > 0 then
-    pHandles := @FWaitHandles[0]
-  else
-    pHandles := nil;
-//roozbeh...remove raise after testing!
-  retVal := Windows.MsgWaitForMultipleObjects(FWaitHandleCount, pHandles,
-    false, timeout, QS_ALLINPUT);
+    if retVal = $FFFFFFFF then:
+        RaiseGDBException ( 'Failaure on MsgWaitForMultipleObjects' )
 
-  if retVal = $FFFFFFFF then
-    RaiseGDBException('Failaure on MsgWaitForMultipleObjects');
-
-  //DebugLn('Trace:Leave wait message');
-end;
+    //DebugLn('Trace:Leave wait message');
 
 {------------------------------------------------------------------------------
   Method: TWinCEWidgetSet.AppTerminate
@@ -510,64 +459,46 @@ end;
   Tells Windows to halt and destroy
  ------------------------------------------------------------------------------}
 
-procedure TCDWidgetSet.AppTerminate;
-begin
-  //DebugLn('Trace:TWinCEWidgetSet.AppTerminate - Start');
-end;
+procedure TCDWidgetSet . AppTerminate:
+    //DebugLn('Trace:TWinCEWidgetSet.AppTerminate - Start');
 
-procedure TCDWidgetSet.AppSetIcon(const Small, Big: HICON);
-begin
-  if FAppHandle <> 0 then
-  begin
-    Windows.SendMessage(FAppHandle, WM_SETICON, ICON_SMALL, LPARAM(Small));
-    SetClassLongPtr(FAppHandle, GCL_HICONSM, LONG_PTR(Small));
+procedure TCDWidgetSet . AppSetIcon ( const Small , Big : HICON ):
+    if FAppHandle <> 0 then:
+        Windows . SendMessage ( FAppHandle , WM_SETICON , ICON_SMALL , LPARAM ( Small ) )
+        SetClassLongPtr ( FAppHandle , GCL_HICONSM , LONG_PTR ( Small ) )
 
-    Windows.SendMessage(FAppHandle, WM_SETICON, ICON_BIG, LPARAM(Big));
-    SetClassLongPtr(FAppHandle, GCL_HICON, LONG_PTR(Big));
-  end;
-end;
+        Windows . SendMessage ( FAppHandle , WM_SETICON , ICON_BIG , LPARAM ( Big ) )
+        SetClassLongPtr ( FAppHandle , GCL_HICON , LONG_PTR ( Big ) )
 
-procedure TCDWidgetSet.AppSetTitle(const ATitle: string);
-begin
-  Windows.SetWindowTextW(FAppHandle, PWideChar(UTF8ToUTF16(ATitle)));
-end;
+procedure TCDWidgetSet . AppSetTitle ( const ATitle : string ):
+    Windows . SetWindowTextW ( FAppHandle , PWideChar ( UTF8ToUTF16 ( ATitle ) ) )
 
-procedure TCDWidgetSet.AppSetVisible(const AVisible: Boolean);
-begin
-  if (FAppHandle <> 0) and not (Assigned(Application) and Application.MainFormOnTaskBar) then
-  begin
-    if AVisible then
-      Windows.ShowWindow(FAppHandle, SW_SHOW)
-    else
-      Windows.ShowWindow(FAppHandle, SW_HIDE);
-  end;
-end;
+procedure TCDWidgetSet . AppSetVisible ( const AVisible : Boolean ):
+    if ( FAppHandle <> 0 ) and not ( Assigned ( Application ) and Application . MainFormOnTaskBar ) then:
+        if AVisible then:
+            Windows . ShowWindow ( FAppHandle , SW_SHOW )
+        else:
+            Windows . ShowWindow ( FAppHandle , SW_HIDE )
 
-function TCDWidgetSet.AppRemoveStayOnTopFlags(const ASystemTopAlso: Boolean = False): Boolean;
-begin
-  if not IsLibrary then
-    RemoveStayOnTopFlags(FAppHandle, ASystemTopAlso);
-  Result := True;
-end;
+function TCDWidgetSet . AppRemoveStayOnTopFlags ( const ASystemTopAlso : Boolean = False ) : Boolean:
+    if not IsLibrary then:
+        RemoveStayOnTopFlags ( FAppHandle , ASystemTopAlso )
+    Result := True
 
-function TCDWidgetSet.AppRestoreStayOnTopFlags(const ASystemTopAlso: Boolean = False): Boolean;
-begin
-  if not IsLibrary then
-    RestoreStayOnTopFlags(FAppHandle);
-  Result := True;
-end;
+function TCDWidgetSet . AppRestoreStayOnTopFlags ( const ASystemTopAlso : Boolean = False ) : Boolean:
+    if not IsLibrary then:
+        RestoreStayOnTopFlags ( FAppHandle )
+    Result := True
 
-procedure TCDWidgetSet.AppSetMainFormOnTaskBar(const DoSet: Boolean);
-begin
-  // 1. Update the visibility of the TaskBar window
-  if DoSet then
-    ShowWindow(AppHandle, SW_HIDE)
-  else
-    ShowWindow(AppHandle, SW_SHOW);
-  // 2. Recreate the main form - so it will (not) have an own taskbar item and WndParent = 0 (AppHandle)
-  if Assigned(Application.MainForm) and Application.MainForm.HandleAllocated then
-    RecreateWnd(Application.MainForm);
-end;
+procedure TCDWidgetSet . AppSetMainFormOnTaskBar ( const DoSet : Boolean ):
+    // 1. Update the visibility of the TaskBar window
+    if DoSet then:
+        ShowWindow ( AppHandle , SW_HIDE )
+    else:
+        ShowWindow ( AppHandle , SW_SHOW )
+    // 2. Recreate the main form - so it will (not) have an own taskbar item and WndParent = 0 (AppHandle)
+    if Assigned ( Application . MainForm ) and Application . MainForm . HandleAllocated then:
+        RecreateWnd ( Application . MainForm )
 
 {------------------------------------------------------------------------------
   function: CreateTimer
@@ -578,51 +509,42 @@ end;
   Design: A timer which calls TimerCallBackProc, is created.
     The TimerCallBackProc calls the TimerFunc.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.CreateTimer(Interval: integer; TimerFunc: TWSTimerProc) : THandle;
-var
-  TimerInfo: PWinCETimerInfo;
-begin
-  //DebugLn('Trace:Create Timer: ' + IntToStr(Interval));
-  Result := 0;
-  if (Interval > 0) and (TimerFunc <> nil) then begin
-    New(TimerInfo);
-    TimerInfo^.TimerFunc := TimerFunc;
-    TimerInfo^.TimerID := Windows.SetTimer(0, 0, Interval, @TimerCallBackProc);
-    if TimerInfo^.TimerID=0 then
-      dispose(TimerInfo)
-    else begin
-      FTimerData.Add(TimerInfo);
-      Result := TimerInfo^.TimerID;
-    end;
-  end;
-  //DebugLn('Trace:Result: ' + IntToStr(result));
-end;
+function TCDWidgetSet . CreateTimer ( Interval : integer ; TimerFunc : TWSTimerProc ) : THandle:
+    var
+        TimerInfo : PWinCETimerInfo
+    //DebugLn('Trace:Create Timer: ' + IntToStr(Interval));
+    Result := 0
+    if ( Interval > 0 ) and ( TimerFunc <> nil ) then:
+        New ( TimerInfo )
+        TimerInfo ^ . TimerFunc := TimerFunc
+        TimerInfo ^ . TimerID := Windows . SetTimer ( 0 , 0 , Interval , @ TimerCallBackProc )
+        if TimerInfo ^ . TimerID = 0 then:
+            dispose ( TimerInfo )
+        else:
+            FTimerData . Add ( TimerInfo )
+            Result := TimerInfo ^ . TimerID
+    //DebugLn('Trace:Result: ' + IntToStr(result));
 
 {------------------------------------------------------------------------------
   function: DestroyTimer
   Params: TimerHandle
   Returns:
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.DestroyTimer(TimerHandle: THandle) : boolean;
-var
-  n : integer;
-  TimerInfo : PWinCETimerinfo;
-begin
-  Result:= false;
-  //DebugLn('Trace:removing timer: '+ IntToStr(TimerHandle));
-  n := FTimerData.Count;
-  while (n>0) do begin
-    dec(n);
-    TimerInfo := FTimerData[n];
-    if (TimerInfo^.TimerID=UINT_PTR(TimerHandle)) then
-    begin
-      Result := Boolean(Windows.KillTimer(0, UINT_PTR(TimerHandle)));
-      FTimerData.Delete(n);
-      Dispose(TimerInfo);
-    end;
-  end;
-  //DebugLn('Trace:Destroy timer Result: '+ BOOL_RESULT[result]);
-end;
+function TCDWidgetSet . DestroyTimer ( TimerHandle : THandle ) : boolean:
+    var
+        n : integer
+        TimerInfo : PWinCETimerinfo
+    Result := false
+    //DebugLn('Trace:removing timer: '+ IntToStr(TimerHandle));
+    n := FTimerData . Count
+    while ( n > 0 ) do:
+        dec ( n )
+        TimerInfo := FTimerData [ n ]
+        if ( TimerInfo ^ . TimerID = UINT_PTR ( TimerHandle ) ) then:
+            Result := Boolean ( Windows . KillTimer ( 0 , UINT_PTR ( TimerHandle ) ) )
+            FTimerData . Delete ( n )
+            Dispose ( TimerInfo )
+    //DebugLn('Trace:Destroy timer Result: '+ BOOL_RESULT[result]);
 (*
 procedure TWinCEWidgetSet.HandleWakeMainThread(Sender: TObject);
 begin
@@ -736,4 +658,3 @@ begin
   Result := Windows.GetPixel(CanvasHandle, X, Y);
 end;
 *)
-

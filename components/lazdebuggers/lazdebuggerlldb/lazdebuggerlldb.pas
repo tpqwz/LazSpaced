@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit LazDebuggerLldb;
@@ -14,9 +14,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('LldbDebugger', @LldbDebugger.Register);
+ RegisterUnit('LldbDebugger', @LldbDebugger.Register);
 end;
 
 initialization
-  RegisterPackage('LazDebuggerLldb', @Register);
+ RegisterPackage('LazDebuggerLldb', @Register);
 end.

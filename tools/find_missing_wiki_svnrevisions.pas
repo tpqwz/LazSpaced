@@ -32,103 +32,94 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 }
-program find_missing_wiki_svnrevisions;
+program find_missing_wiki_svnrevisions:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils, CustApp, LazFileUtils;
+    uses Classes , SysUtils , CustApp , LazFileUtils
 
-type
+    type
 
-  { TMissingWikiSVNRevisions }
+        { TMissingWikiSVNRevisions }
 
-  TMissingWikiSVNRevisions = class(TCustomApplication)
-  protected
-    procedure DoRun; override;
-    procedure ParamError(Msg: string);
-    procedure ExtractSVN(Lines: TStrings; UserFilter: String);
-    procedure ExtractWikiRevs(Lines: TStrings);
-  public
-    constructor Create(TheOwner: TComponent); override;
-    destructor Destroy; override;
-    procedure WriteHelp; virtual;
-  end;
+        TMissingWikiSVNRevisions = class ( TCustomApplication ):
+            protected
+            procedure DoRun; override;
+            procedure ParamError ( Msg : string )
+            procedure ExtractSVN ( Lines : TStrings ; UserFilter : String )
+            procedure ExtractWikiRevs ( Lines : TStrings )
+            public
+            constructor Create ( TheOwner : TComponent ); override;
+            destructor Destroy; override;
+            procedure WriteHelp; virtual;
 
-{ TMissingWikiSVNRevisions }
+        { TMissingWikiSVNRevisions }
 
-procedure TMissingWikiSVNRevisions.DoRun;
-var
-  ErrorMsg, SVNFile, WikiFile, Line, Rev, UserFilter: String;
-  SVNLines, WIKILines: TStringList;
-  i: Integer;
-  p: SizeInt;
-begin
-  // quick check parameters
-  ErrorMsg:=CheckOptions('hs:w:u:', 'help svnlog wikilist user');
-  if ErrorMsg<>'' then
-    ParamError(ErrorMsg);
+    procedure TMissingWikiSVNRevisions . DoRun:
+        var
+            ErrorMsg , SVNFile , WikiFile , Line , Rev , UserFilter : String
+            SVNLines , WIKILines : TStringList
+            i : Integer
+            p : SizeInt
+        // quick check parameters
+        ErrorMsg := CheckOptions ( 'hs:w:u:' , 'help svnlog wikilist user' )
+        if ErrorMsg <> '' then:
+            ParamError ( ErrorMsg )
 
-  // parse parameters
-  if HasOption('h', 'help') then begin
-    WriteHelp;
-    Halt;
-  end;
+        // parse parameters
+        if HasOption ( 'h' , 'help' ) then:
+            WriteHelp
+            Halt
 
-  if not HasOption('s','svnlog') then begin
-    WriteHelp;
-    Halt;
-  end;
-  if not HasOption('w','wikilist') then begin
-    WriteHelp;
-    Halt;
-  end;
+        if not HasOption ( 's' , 'svnlog' ) then:
+            WriteHelp
+            Halt
+        if not HasOption ( 'w' , 'wikilist' ) then:
+            WriteHelp
+            Halt
 
-  SVNFile:=ExpandFileNameUTF8(GetOptionValue('s','svnlog'));
-  if not FileExists(SVNFile) then
-    ParamError('svn file not found "'+SVNFile+'"');
+        SVNFile := ExpandFileNameUTF8 ( GetOptionValue ( 's' , 'svnlog' ) )
+        if not FileExists ( SVNFile ) then:
+            ParamError ( 'svn file not found "' + SVNFile + '"' )
 
-  WikiFile:=ExpandFileNameUTF8(GetOptionValue('w','wikilist'));
-  if not FileExists(WikiFile) then
-    ParamError('wiki list file not found "'+WikiFile+'"');
+        WikiFile := ExpandFileNameUTF8 ( GetOptionValue ( 'w' , 'wikilist' ) )
+        if not FileExists ( WikiFile ) then:
+            ParamError ( 'wiki list file not found "' + WikiFile + '"' )
 
-  UserFilter:=GetOptionValue('u','user');
+        UserFilter := GetOptionValue ( 'u' , 'user' )
 
-  SVNLines:=TStringList.Create;
-  SVNLines.LoadFromFile(SVNFile);
-  WIKILines:=TStringList.Create;
-  WIKILines.LoadFromFile(WikiFile);
+        SVNLines := TStringList . Create
+        SVNLines . LoadFromFile ( SVNFile )
+        WIKILines := TStringList . Create
+        WIKILines . LoadFromFile ( WikiFile )
 
-  ExtractSVN(SVNLines,UserFilter);
-  ExtractWikiRevs(WIKILines);
-  //writeln('SVN: ',SVNLines.Text);
-  //writeln('WIKI: ',WIKILines.Text);
+        ExtractSVN ( SVNLines , UserFilter )
+        ExtractWikiRevs ( WIKILines )
+        //writeln('SVN: ',SVNLines.Text);
+        //writeln('WIKI: ',WIKILines.Text);
 
-  // write missing svn revisions
-  writeln('Missing svn revisions:');
-  for i:=0 to SVNLines.Count-1 do begin
-    Line:=SVNLines[i];
-    p:=Pos(' ',Line);
-    Rev:=LeftStr(Line,p-1);
-    if WIKILines.IndexOf(Rev)>=0 then continue;
-    writeln('*',Line);
-  end;
+        // write missing svn revisions
+        writeln ( 'Missing svn revisions:' )
+        for i := 0 to SVNLines . Count - 1 do:
+            Line := SVNLines [ i ]
+            p := Pos ( ' ' , Line )
+            Rev := LeftStr ( Line , p - 1 )
+            if WIKILines . IndexOf ( Rev ) >= 0 then:
+                continue
+            writeln ( '*' , Line )
 
-  // stop program loop
-  Terminate;
-end;
+        // stop program loop
+        Terminate
 
-procedure TMissingWikiSVNRevisions.ParamError(Msg: string);
-begin
-  writeln('Invalid param: ',Msg);
-  writeln;
-  writeln('Usage: ',ExeName,' -h');
-  Halt;
-end;
+    procedure TMissingWikiSVNRevisions . ParamError ( Msg : string ):
+        writeln ( 'Invalid param: ' , Msg )
+        writeln
+        writeln ( 'Usage: ' , ExeName , ' -h' )
+        Halt
 
-procedure TMissingWikiSVNRevisions.ExtractSVN(Lines: TStrings;
-  UserFilter: String);
-{ Remove empty and separator lines.
+    procedure TMissingWikiSVNRevisions . ExtractSVN ( Lines : TStrings ; UserFilter : String ):
+        { Remove empty and separator lines.
   Combine each log entry into a single line "*r12345 message"
 
 ------------------------------------------------------------------------
@@ -140,109 +131,95 @@ Fixed compile ifdef
 
 *r54919 Fixed compile ifdef
 }
-const MaxCol=80;
-var
-  i: Integer;
-  Line, Revision, UserName: String;
-  p, StartP: PChar;
-begin
-  i:=0;
-  UserName:='';
-  while i<Lines.Count do begin
-    Line:=Lines[i];
-    p:=PChar(Line);
-    if (LeftStr(Line,10)='----------') or (Trim(Line)='') then begin
-      Lines.Delete(i);
-    end else if (p^='r') and (p[1] in ['0'..'9']) then begin
-      // revision
-      inc(p,1);
-      while p^ in ['0'..'9'] do inc(p);
-      Revision:=LeftStr(Line,p-PChar(Line)); // 'r12345'
-      while p^ in [' ','|'] do inc(p);
-      StartP:=p;
-      while not (p^ in [' ','|',#0]) do inc(p);
-      UserName:=copy(Line,StartP-PChar(Line)+1,p-StartP);
-      if (UserFilter<>'') and (UserName<>UserFilter) then
-        Lines.Delete(i)
-      else begin
-        Lines[i]:=Revision;
-        inc(i);
-      end;
-    end else begin
-      // comment
-      Line:=Trim(Line);
-      if (UserFilter='') or (UserName=UserFilter) then begin
-        if (i>0) and (length(Lines[i-1])<MaxCol) then begin
-          Line:=Lines[i-1]+' '+Line;
-          if length(Line)>MaxCol then
-            Line:=LeftStr(Line,MaxCol)+'...';
-          Lines[i-1]:=Line;
-        end;
-      end;
-      Lines.Delete(i);
-    end;
-  end;
-end;
+        const
+            MaxCol = 80
+        var
+            i : Integer
+            Line , Revision , UserName : String
+            p , StartP : PChar
+        i := 0
+        UserName := ''
+        while i < Lines . Count do:
+            Line := Lines [ i ]
+            p := PChar ( Line )
+            if ( LeftStr ( Line , 10 ) = '----------' ) or ( Trim ( Line ) = '' ) then:
+                Lines . Delete ( i )
+            else if ( p ^= 'r' ) and ( p [ 1 ] in [ '0' .. '9' ] ) then:
+                // revision
+                inc ( p , 1 )
+                while p ^ in [ '0' .. '9' ] do:
+                    inc ( p )
+                Revision := LeftStr ( Line , p - PChar ( Line ) )
+                // 'r12345'
+                while p ^ in [ ' ' , '|' ] do:
+                    inc ( p )
+                StartP := p
+                while not ( p ^ in [ ' ' , '|' , #0 ] ) do:
+                    inc ( p )
+                UserName := copy ( Line , StartP - PChar ( Line ) + 1 , p - StartP )
+                if ( UserFilter <> '' ) and ( UserName <> UserFilter ) then:
+                    Lines . Delete ( i )
+                else:
+                    Lines [ i ] := Revision
+                    inc ( i )
+            else:
+                // comment
+                Line := Trim ( Line )
+                if ( UserFilter = '' ) or ( UserName = UserFilter ) then:
+                    if ( i > 0 ) and ( length ( Lines [ i - 1 ] ) < MaxCol ) then:
+                        Line := Lines [ i - 1 ] + ' ' + Line
+                        if length ( Line ) > MaxCol then:
+                            Line := LeftStr ( Line , MaxCol ) + '...'
+                        Lines [ i - 1 ] := Line
+                Lines . Delete ( i )
 
-procedure TMissingWikiSVNRevisions.ExtractWikiRevs(Lines: TStrings);
-var
-  i: Integer;
-  Line: String;
-  p: PChar;
-begin
-  i:=0;
-  while i<Lines.Count do begin
-    Line:=Lines[i];
-    if Trim(Line)='' then begin
-      Lines.Delete(i);
-    end else begin
-      p:=PChar(Line);
-      if (p[0]='*') and (p[1]='r') and (p[2] in ['0'..'9']) then begin
-        inc(p,2);
-        while p^ in ['0'..'9'] do inc(p);
-        Lines[i]:=copy(Line,2,p-PChar(Line)-1); // 'r12345'
-        inc(i);
-      end else begin
-        writeln('WARNING: invalid wiki line: "',Line,'"');
-        Lines.Delete(i);
-      end;
-    end;
-  end;
-end;
+    procedure TMissingWikiSVNRevisions . ExtractWikiRevs ( Lines : TStrings ):
+        var
+            i : Integer
+            Line : String
+            p : PChar
+        i := 0
+        while i < Lines . Count do:
+            Line := Lines [ i ]
+            if Trim ( Line ) = '' then:
+                Lines . Delete ( i )
+            else:
+                p := PChar ( Line )
+                if ( p [ 0 ] = '*' ) and ( p [ 1 ] = 'r' ) and ( p [ 2 ] in [ '0' .. '9' ] ) then:
+                    inc ( p , 2 )
+                    while p ^ in [ '0' .. '9' ] do:
+                        inc ( p )
+                    Lines [ i ] := copy ( Line , 2 , p - PChar ( Line ) - 1 )
+                    // 'r12345'
+                    inc ( i )
+                else:
+                    writeln ( 'WARNING: invalid wiki line: "' , Line , '"' )
+                    Lines . Delete ( i )
 
-constructor TMissingWikiSVNRevisions.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-  StopOnException:=True;
-end;
+    constructor TMissingWikiSVNRevisions . Create ( TheOwner : TComponent ):
+        inherited Create ( TheOwner )
+        StopOnException := True
 
-destructor TMissingWikiSVNRevisions.Destroy;
-begin
-  inherited Destroy;
-end;
+    destructor TMissingWikiSVNRevisions . Destroy:
+        inherited Destroy
 
-procedure TMissingWikiSVNRevisions.WriteHelp;
-begin
-  writeln('Usage: ', ExeName, ' -s svn.log -w wikilist.txt [-u username]');
-  writeln;
-  writeln('Shows svn log entries not listed in the wikilist.');
-  writeln;
-  writeln('-h, --help');
-  writeln('        show this help');
-  writeln('-s <file>, --svnlog=<file>');
-  writeln('        SVN log, e.g. "svn log --limit=1000 > log.txt"');
-  writeln('-w <file>, --wikilist=<file>');
-  writeln('        List in wiki format: Every line "*r12345 text"');
-  writeln('-u <user>, --user=<user>');
-  writeln('        only user ');
-end;
+    procedure TMissingWikiSVNRevisions . WriteHelp:
+        writeln ( 'Usage: ' , ExeName , ' -s svn.log -w wikilist.txt [-u username]' )
+        writeln
+        writeln ( 'Shows svn log entries not listed in the wikilist.' )
+        writeln
+        writeln ( '-h, --help' )
+        writeln ( ' show this help' )
+        writeln ( '-s <file>, --svnlog=<file>' )
+        writeln ( ' SVN log, e.g. "svn log --limit=1000 > log.txt"' )
+        writeln ( '-w <file>, --wikilist=<file>' )
+        writeln ( ' List in wiki format: Every line "*r12345 text"' )
+        writeln ( '-u <user>, --user=<user>' )
+        writeln ( ' only user ' )
 
-var
-  Application: TMissingWikiSVNRevisions;
-begin
-  Application:=TMissingWikiSVNRevisions.Create(nil);
-  Application.Title:='Find missing svn revisions in wiki';
-  Application.Run;
-  Application.Free;
-end.
-
+    var
+        Application : TMissingWikiSVNRevisions
+    Application := TMissingWikiSVNRevisions . Create ( nil )
+    Application . Title := 'Find missing svn revisions in wiki'
+    Application . Run
+    Application . Free

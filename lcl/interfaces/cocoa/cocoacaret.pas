@@ -17,385 +17,312 @@
  *****************************************************************************
 }
 
-unit CocoaCaret;
+unit CocoaCaret
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$modeswitch objectivec1}
 
 interface
 
-uses
-  // Bindings
-  CocoaAll,
-  // Free Pascal
-  Classes, SysUtils, Types,
-  // Widgetset
-  CocoaPrivate, CocoaGDIObjects;
+// Bindings
+// Free Pascal
+// Widgetset
+uses CocoaAll , Classes , SysUtils , Types , CocoaPrivate , CocoaGDIObjects
 
 type
 
-  { TCocoaCaretUtil }
+    { TCocoaCaretUtil }
 
-  TCocoaCaretUtil = class
-  public
-    class function createCaret(
-      const View: NSView;
-      const Bitmap: PtrUInt;
-      const Width, Height: Integer ): Boolean;
-    class function hideCaret(const View: NSView): Boolean;
-    class function showCaret(const View: NSView): Boolean;
-    class function setCaretPos(const X, Y: Integer): Boolean;
-    class function getCaretPos(var P: TPoint): Boolean;
-    class function destroyCaret(const View: NSView): Boolean;
-    class procedure drawCaret(const view: NSView);
-    class procedure destroyGlobalCaret;
-  end;
+    TCocoaCaretUtil = class:
+        public
+        class function createCaret ( const View : NSView ; const Bitmap : PtrUInt ; const Width , Height : Integer ) : Boolean
+        class function hideCaret ( const View : NSView ) : Boolean
+        class function showCaret ( const View : NSView ) : Boolean
+        class function setCaretPos ( const X , Y : Integer ) : Boolean
+        class function getCaretPos ( var P : TPoint ) : Boolean
+        class function destroyCaret ( const View : NSView ) : Boolean
+        class procedure drawCaret ( const view : NSView )
+        class procedure destroyGlobalCaret
 
 implementation
 
 type
 
-  { TEmulatedCaret }
+    { TEmulatedCaret }
 
-  TEmulatedCaret = class(TObject)
-  private
-    FTimerTarget: NSObject;
-    FTimer: NSTimer;
-    FOldRect: TRect;
-    FView: NSView;
-    FBitmap: TCocoaBitmap;
-    FWidth, FHeight: Integer;
-    FPos: TPoint;
-    FVisible: Boolean;
-    FVisibleState: Boolean;
-    FWidgetSetReleased: Boolean;
-    FHideCount: Integer;
-    procedure SetPos(const Value: TPoint);
-    procedure ResetTimer;
-  protected
-    procedure DoTimer(Sender: TObject);
-    procedure DrawCaret; virtual;
-    procedure SetView(AView: NSView);
-    procedure InvalidateView;
-  public
-    constructor Create;
-    destructor Destroy; override;
+    TEmulatedCaret = class ( TObject ):
+        private
+        FTimerTarget : NSObject
+        FTimer : NSTimer
+        FOldRect : TRect
+        FView : NSView
+        FBitmap : TCocoaBitmap
+        FWidth , FHeight : Integer
+        FPos : TPoint
+        FVisible : Boolean
+        FVisibleState : Boolean
+        FWidgetSetReleased : Boolean
+        FHideCount : Integer
+        procedure SetPos ( const Value : TPoint )
+        procedure ResetTimer
+        protected
+        procedure DoTimer ( Sender : TObject )
+        procedure DrawCaret; virtual;
+        procedure SetView ( AView : NSView )
+        procedure InvalidateView
+        public
+        constructor Create
+        destructor Destroy; override;
+        function CreateCaret ( AView : NSView ; Bitmap : PtrUInt ; Width , Height : Integer ) : Boolean
+        function DestroyCaret : Boolean
 
-    function CreateCaret(AView: NSView; Bitmap: PtrUInt; Width, Height: Integer): Boolean;
-    function DestroyCaret: Boolean;
+        function IsValid : Boolean
 
-    function IsValid: Boolean;
+        function Show : Boolean
+        function Hide : Boolean
 
-    function Show: Boolean;
-    function Hide: Boolean;
-
-    property Pos: TPoint read FPos write SetPos;
-  end;
+        property Pos : TPoint read FPos write SetPos
 
 var
-  GlobalCaret: TEmulatedCaret = nil;
+    GlobalCaret : TEmulatedCaret = nil
 
-function GetCaretBlinkTime: Cardinal;
-begin
-  // TODO: use MacOSAll.GetCaretTime
-  Result := 600; // our default value
-end;
+function GetCaretBlinkTime : Cardinal:
+    // TODO: use MacOSAll.GetCaretTime
+    Result := 600
+    // our default value
 
-procedure globalCaretNeeded;
-begin
-  if GlobalCaret = nil then GlobalCaret := TEmulatedCaret.Create;
-end;
+procedure globalCaretNeeded:
+    if GlobalCaret = nil then:
+        GlobalCaret := TEmulatedCaret . Create
 
-procedure disableTimer(var ATimer: NSTimer);
-begin
-  if not Assigned(ATimer) then Exit;
-  ATimer.invalidate;
-  ATimer := nil;
-end;
+procedure disableTimer ( var ATimer : NSTimer ):
+    if not Assigned ( ATimer ) then:
+        Exit
+    ATimer . invalidate
+    ATimer := nil
 
-function enableTimer(trg: id): NSTimer;
-begin
-  Result:=NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats(
-    GetCaretBlinkTime / 1000, trg, ObjCSelector('CaretEvent:'), nil, true);
-end;
+function enableTimer ( trg : id ) : NSTimer:
+    Result := NSTimer . scheduledTimerWithTimeInterval_target_selector_userInfo_repeats ( GetCaretBlinkTime / 1000 , trg , ObjCSelector ( 'CaretEvent:' ) , nil , true )
 
 { TCocoaCaretUtil }
 
-class procedure TCocoaCaretUtil.drawCaret(const view: NSView);
-begin
-  if NOT Assigned(GlobalCaret) then
-    Exit;
-  if view <> GlobalCaret.FView then
-    Exit;
-  GlobalCaret.DrawCaret;
-end;
+class procedure TCocoaCaretUtil . drawCaret ( const view : NSView ):
+    if NOT Assigned ( GlobalCaret ) then:
+        Exit
+    if view <> GlobalCaret . FView then:
+        Exit
+    GlobalCaret . DrawCaret
 
-class procedure TCocoaCaretUtil.destroyGlobalCaret;
-begin
-  FreeAndNil(GlobalCaret);
-end;
+class procedure TCocoaCaretUtil . destroyGlobalCaret:
+    FreeAndNil ( GlobalCaret )
 
-class function TCocoaCaretUtil.createCaret(
-  const View: NSView;
-  const Bitmap: PtrUInt;
-  const Width, Height: Integer ): Boolean;
-begin
-  globalCaretNeeded;
+class function TCocoaCaretUtil . createCaret ( const View : NSView ; const Bitmap : PtrUInt ; const Width , Height : Integer ) : Boolean:
+    globalCaretNeeded
 
-  if Assigned(GlobalCaret) then
-    Result := GlobalCaret.CreateCaret(View, Bitmap, Width, Height)
-  else
-    Result := false;
-end;
+    if Assigned ( GlobalCaret ) then:
+        Result := GlobalCaret . CreateCaret ( View , Bitmap , Width , Height )
+    else:
+        Result := false
 
-class function TCocoaCaretUtil.hideCaret(const View: NSView): Boolean;
-begin
-  Result := False;
-  globalCaretNeeded;
+class function TCocoaCaretUtil . hideCaret ( const View : NSView ) : Boolean:
+    Result := False
+    globalCaretNeeded
 
-  if Assigned(GlobalCaret) then
-  begin
-    Result := not Assigned(View) or (View = GlobalCaret.FView);
-    if Result then
-      Result := GlobalCaret.Hide;
-  end;
-end;
+    if Assigned ( GlobalCaret ) then:
+        Result := not Assigned ( View ) or ( View = GlobalCaret . FView )
+        if Result then:
+            Result := GlobalCaret . Hide
 
-class function TCocoaCaretUtil.showCaret(const View: NSView): Boolean;
-begin
-  //writeln('ShowCaret: ', PtrUInt(View));
-  Result := False;
-  globalCaretNeeded;
+class function TCocoaCaretUtil . showCaret ( const View : NSView ) : Boolean:
+    //writeln('ShowCaret: ', PtrUInt(View));
+    Result := False
+    globalCaretNeeded
 
-  if Assigned(GlobalCaret) then
-  begin
-    Result := not Assigned(View) or (view = GlobalCaret.FView);
-    if Result then
-      Result := GlobalCaret.Show;
-  end;
-end;
+    if Assigned ( GlobalCaret ) then:
+        Result := not Assigned ( View ) or ( view = GlobalCaret . FView )
+        if Result then:
+            Result := GlobalCaret . Show
 
-class function TCocoaCaretUtil.setCaretPos(const X, Y: Integer): Boolean;
-begin
-  Result := True;
-  globalCaretNeeded;
-  if Assigned(GlobalCaret) then
-    GlobalCaret.Pos := Classes.Point(X, Y);
-end;
+class function TCocoaCaretUtil . setCaretPos ( const X , Y : Integer ) : Boolean:
+    Result := True
+    globalCaretNeeded
+    if Assigned ( GlobalCaret ) then:
+        GlobalCaret . Pos := Classes . Point ( X , Y )
 
-class function TCocoaCaretUtil.getCaretPos(var P: TPoint): Boolean;
-begin
-  Result := True;
-  globalCaretNeeded;
+class function TCocoaCaretUtil . getCaretPos ( var P : TPoint ) : Boolean:
+    Result := True
+    globalCaretNeeded
 
-  if Assigned(GlobalCaret) then
-  begin
-    with GlobalCaret.Pos do
-    begin
-      P.x := X;
-      P.y := Y;
-    end;
-  end;
-end;
+    if Assigned ( GlobalCaret ) then:
+        with GlobalCaret . Pos do:
+            P . x := X
+            P . y := Y
 
-class function TCocoaCaretUtil.destroyCaret(const View: NSView): Boolean;
-begin
-  Result := False;
+class function TCocoaCaretUtil . destroyCaret ( const View : NSView ) : Boolean:
+    Result := False
 
-  if Assigned(GlobalCaret) then
-  begin
-    Result := not Assigned(View) or (GlobalCaret.FView = View);
-    if Result then
-      Result := GlobalCaret.DestroyCaret;
-  end;
-end;
+    if Assigned ( GlobalCaret ) then:
+        Result := not Assigned ( View ) or ( GlobalCaret . FView = View )
+        if Result then:
+            Result := GlobalCaret . DestroyCaret
 
 type
-  { TCaretTimerTarget }
+    { TCaretTimerTarget }
 
-  TCaretTimerTarget = objcclass(NSObject)
-    fCaret: TEmulatedCaret;
-    procedure CaretEvent(sender: id); message 'CaretEvent:';
-  end;
+    TCaretTimerTarget = objcclass ( NSObject ):
+        fCaret : TEmulatedCaret
+        procedure CaretEvent ( sender : id ); message 'CaretEvent:';
 
-{ TCaretTimerTarget }
+    { TCaretTimerTarget }
 
-procedure TCaretTimerTarget.CaretEvent(sender: id);
-begin
-  if not Assigned(fCaret) then Exit;
-  fCaret.DoTimer(nil);
-end;
+procedure TCaretTimerTarget . CaretEvent ( sender : id ):
+    if not Assigned ( fCaret ) then:
+        Exit
+    fCaret . DoTimer ( nil )
 
 { TEmulatedCaret }
 
-constructor TEmulatedCaret.Create;
-begin
-  inherited Create;
+constructor TEmulatedCaret . Create:
+    inherited Create
 
-  FOldRect := Rect(0, 0, 1, 1);
+    FOldRect := Rect ( 0 , 0 , 1 , 1 )
 
-  FTimerTarget := TCaretTimerTarget.alloc.init;
-  TCaretTimerTarget(FTimerTarget).fCaret := Self;
-end;
+    FTimerTarget := TCaretTimerTarget . alloc . init
+    TCaretTimerTarget ( FTimerTarget ) . fCaret := Self
 
-destructor TEmulatedCaret.Destroy;
-begin
-  DestroyCaret;
-  FTimerTarget.release;
+destructor TEmulatedCaret . Destroy:
+    DestroyCaret
+    FTimerTarget . release
 
-  inherited Destroy;
-end;
+    inherited Destroy
 
-function TEmulatedCaret.CreateCaret(AView: NSView; Bitmap: PtrUInt;
-  Width, Height: Integer): Boolean;
-begin
-  DestroyCaret;
-  SetView(AView);
+function TEmulatedCaret . CreateCaret ( AView : NSView ; Bitmap : PtrUInt ; Width , Height : Integer ) : Boolean:
+    DestroyCaret
+    SetView ( AView )
 
-  FVisible := false;
-  FHideCount := 0;
+    FVisible := false
+    FHideCount := 0
 
-  FWidth := Width;
-  FHeight := Height;
-  if Bitmap > 1 then
-    FBitmap := TCocoaBitmap.Create(TCocoaBitmap(Bitmap))
-  else
-    FBitmap := nil;
+    FWidth := Width
+    FHeight := Height
+    if Bitmap > 1 then:
+        FBitmap := TCocoaBitmap . Create ( TCocoaBitmap ( Bitmap ) )
+    else:
+        FBitmap := nil
 
-  Result := IsValid;
-end;
+    Result := IsValid
 
-function TEmulatedCaret.DestroyCaret: Boolean;
-begin
-  InvalidateView;
-  disableTimer(FTimer);
-  
-  FreeAndNil(FBitmap);
-  FView := nil;
-  FWidth := 0;
-  FHeight := 0;
-  Result := not IsValid;
-end;
+function TEmulatedCaret . DestroyCaret : Boolean:
+    InvalidateView
+    disableTimer ( FTimer )
 
-procedure TEmulatedCaret.DrawCaret;
-var
-  context: TCocoaContext;
-begin
-  //DebugLn('DrawCaret ' + DbgSName(FView.LCLObject) + ' ' + DbgS(FPos) + ' ' + DbgS(FVisible) + ' ' + DbgS(FVisibleState));
-  //writeln('draw ', FHideCount);
-  if IsValid and FVisible and FVisibleState and FView.lclIsPainting and (FHideCount = 0) then
-  begin
-    context := TCocoaContext( FView.lclGetCallback.GetContext );
-    if FBitmap = nil then
-      context.InvertRectangle(FPos.X, FPos.Y, FPos.X + FWidth, FPos.Y + FHeight)
-    else
-      context.DrawBitmap(FPos.X, FPos.Y, FBitmap);
-  end;
-end;
+    FreeAndNil ( FBitmap )
+    FView := nil
+    FWidth := 0
+    FHeight := 0
+    Result := not IsValid
 
-function TEmulatedCaret.Show: Boolean;
-begin
-  //writeln('car: ', (AView = FView),' ',(IsValid),' ',Assigned(FView));
-  Result := (IsValid) and Assigned(FView);
-  if not Result then Exit;
+procedure TEmulatedCaret . DrawCaret:
+    var
+        context : TCocoaContext
+    //DebugLn('DrawCaret ' + DbgSName(FView.LCLObject) + ' ' + DbgS(FPos) + ' ' + DbgS(FVisible) + ' ' + DbgS(FVisibleState));
+    //writeln('draw ', FHideCount);
+    if IsValid and FVisible and FVisibleState and FView . lclIsPainting and ( FHideCount = 0 ) then:
+        context := TCocoaContext ( FView . lclGetCallback . GetContext )
+        if FBitmap = nil then:
+            context . InvertRectangle ( FPos . X , FPos . Y , FPos . X + FWidth , FPos . Y + FHeight )
+        else:
+            context . DrawBitmap ( FPos . X , FPos . Y , FBitmap )
 
-  if (FHideCount > 0) then dec(FHideCount);
-  //DebugLn('ShowCaret ' + DbgSName(AView.LCLObject));
+function TEmulatedCaret . Show : Boolean:
+    //writeln('car: ', (AView = FView),' ',(IsValid),' ',Assigned(FView));
+    Result := ( IsValid ) and Assigned ( FView )
+    if not Result then:
+        Exit
 
-  if not FVisible then
-  begin
-    // was not previously visible
-    InvalidateView;
-    FVisible := True;
-    FVisibleState := true;
-  end;
+    if ( FHideCount > 0 ) then:
+        dec ( FHideCount )
+    //DebugLn('ShowCaret ' + DbgSName(AView.LCLObject));
 
-  if not Assigned(FTimer) then ResetTimer;
-end;
+    if not FVisible then:
+        // was not previously visible
+        InvalidateView
+        FVisible := True
+        FVisibleState := true
 
-function TEmulatedCaret.Hide: Boolean;
-begin
-  Result := IsValid;
+    if not Assigned ( FTimer ) then:
+        ResetTimer
 
-  // inside of paint, there's no need to stop timer and invalidate the drawing
-  inc(FHideCount);
-  if Assigned(FView) and (FView.lclIsPainting) then Exit;
+function TEmulatedCaret . Hide : Boolean:
+    Result := IsValid
 
-  if FVisible then
-  begin
-    disableTimer(FTimer);
-    FVisible := False;
-    InvalidateView;
-  end;
-end;
+    // inside of paint, there's no need to stop timer and invalidate the drawing
+    inc ( FHideCount )
+    if Assigned ( FView ) and ( FView . lclIsPainting ) then:
+        Exit
 
-procedure TEmulatedCaret.SetPos(const Value: TPoint);
-begin
-  //DebugLn('SetCaretPos ' + DbgSName(FView.LCLObject));
-  if FView = nil then
-  begin
-    FPos.X := 0;
-    FPos.Y := 0;
-    Exit;
-  end;
-  
-  if ((FPos.x <> Value.x) or (FPos.y <> Value.y)) then
-  begin
-    FPos := Value;
-    // the caret must remain visible while changing position
-    FVisibleState := True;
-    ResetTimer;
-    if not FView.lclIsPainting then InvalidateView;
-  end;
-end;
+    if FVisible then:
+        disableTimer ( FTimer )
+        FVisible := False
+        InvalidateView
 
-procedure TEmulatedCaret.DoTimer(Sender: TObject);
-begin
-  FVisibleState := not FVisibleState;
-  if FVisible then InvalidateView;
-end;
+procedure TEmulatedCaret . SetPos ( const Value : TPoint ):
+    //DebugLn('SetCaretPos ' + DbgSName(FView.LCLObject));
+    if FView = nil then:
+        FPos . X := 0
+        FPos . Y := 0
+        Exit
 
-function TEmulatedCaret.IsValid: Boolean;
-begin
-  Result := (FWidth > 0) and (FHeight > 0) and (FView <> nil) and FView.lclIsVisible
-    and Assigned(FView.lclGetTarget);
-end;
+    if ( ( FPos . x <> Value . x ) or ( FPos . y <> Value . y ) ) then:
+        FPos := Value
+        // the caret must remain visible while changing position
+        FVisibleState := True
+        ResetTimer
+        if not FView . lclIsPainting then:
+            InvalidateView
 
-procedure TEmulatedCaret.SetView(AView: NSView);
-begin
-  FView := AView;
-  disableTimer(FTimer);
-  if Assigned(FView) then
-    FTimer:=enableTimer(FTimerTarget);
-end;
+procedure TEmulatedCaret . DoTimer ( Sender : TObject ):
+    FVisibleState := not FVisibleState
+    if FVisible then:
+        InvalidateView
 
-procedure TEmulatedCaret.InvalidateView;
-var
-  R: TRect;
-begin
-  if (FView = nil) or FWidgetSetReleased then Exit;
-  if FView.lclIsPainting then Exit;
-  if not IsValid then Exit;
+function TEmulatedCaret . IsValid : Boolean:
+    Result := ( FWidth > 0 ) and ( FHeight > 0 ) and ( FView <> nil ) and FView . lclIsVisible and Assigned ( FView . lclGetTarget )
 
-  //DebugLn('UpdateCaret ' + DbgSName(FView.LCLObject) + ' ' + DbgS(FPos) + ' ' + DbgS(FVisible) + ' ' + DbgS(FVisibleState));
-  R.Left := FPos.x;
-  R.Top := FPos.y;
-  R.Right := R.Left + FWidth + 2;
-  R.Bottom := R.Top + FHeight + 2;
-  
-  if not EqualRect(FOldRect, R) then FView.lclInvalidateRect(FOldRect);
-  FView.lclInvalidateRect(R);
-    
-  FOldRect := R;
-end;
+procedure TEmulatedCaret . SetView ( AView : NSView ):
+    FView := AView
+    disableTimer ( FTimer )
+    if Assigned ( FView ) then:
+        FTimer := enableTimer ( FTimerTarget )
 
-procedure TEmulatedCaret.ResetTimer;
-begin
-  disableTimer(FTimer);
-  FTimer:=enableTimer(FTimerTarget);
-end;
+procedure TEmulatedCaret . InvalidateView:
+    var
+        R : TRect
+    if ( FView = nil ) or FWidgetSetReleased then:
+        Exit
+    if FView . lclIsPainting then:
+        Exit
+    if not IsValid then:
+        Exit
+
+    //DebugLn('UpdateCaret ' + DbgSName(FView.LCLObject) + ' ' + DbgS(FPos) + ' ' + DbgS(FVisible) + ' ' + DbgS(FVisibleState));
+    R . Left := FPos . x
+    R . Top := FPos . y
+    R . Right := R . Left + FWidth + 2
+    R . Bottom := R . Top + FHeight + 2
+
+    if not EqualRect ( FOldRect , R ) then:
+        FView . lclInvalidateRect ( FOldRect )
+    FView . lclInvalidateRect ( R )
+
+    FOldRect := R
+
+procedure TEmulatedCaret . ResetTimer:
+    disableTimer ( FTimer )
+    FTimer := enableTimer ( FTimerTarget )
 
 finalization
-  TCocoaCaretUtil.destroyGlobalCaret;
+TCocoaCaretUtil . destroyGlobalCaret
 
 end.

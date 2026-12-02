@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit laz.virtualtreeview_package;
@@ -15,10 +15,10 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('laz.RegisterVirtualTreeView', 
-    @laz.RegisterVirtualTreeView.Register);
+ RegisterUnit('laz.RegisterVirtualTreeView', 
+   @laz.RegisterVirtualTreeView.Register);
 end;
 
 initialization
-  RegisterPackage('laz.virtualtreeview_package', @Register);
+ RegisterPackage('laz.virtualtreeview_package', @Register);
 end.

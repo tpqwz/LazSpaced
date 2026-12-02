@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit ExternHelp;
@@ -14,9 +14,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('ExternHelpFrm', @ExternHelpFrm.Register);
+ RegisterUnit('ExternHelpFrm', @ExternHelpFrm.Register);
 end;
 
 initialization
-  RegisterPackage('ExternHelp', @Register);
+ RegisterPackage('ExternHelp', @Register);
 end.

@@ -1,4 +1,4 @@
-unit RemoveReturnsAfter;
+unit RemoveReturnsAfter
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,93 +29,64 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SourceToken, SwitchableVisitor;
+uses SourceToken , SwitchableVisitor
 
 type
-  TRemoveReturnsAfter = class(TSwitchableVisitor)
-  private
-    function MaxReturnsAfter(const pcToken: TSourceToken): integer;
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TRemoveReturnsAfter = class ( TSwitchableVisitor ):
+        private
+        function MaxReturnsAfter ( const pcToken : TSourceToken ) : integer
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  JcfSettings, Tokens, TokenUtils, ParseTreeNodeType;
+uses JcfSettings , Tokens , TokenUtils , ParseTreeNodeType
 
+constructor TRemoveReturnsAfter . Create:
+    inherited
 
-constructor TRemoveReturnsAfter.Create;
-begin
-  inherited;
+function TRemoveReturnsAfter . MaxReturnsAfter ( const pcToken : TSourceToken ) : integer:
+    Result := - 1
 
-end;
+    // for now, we're only interested in asm blocks
+    if pcToken . HasParentNode ( nAsm ) then:
+        // look for the colon of a label
+        if pcToken . TokenType = ttColon then:
+            if pcToken . HasParentNode ( nAsmLabel , 1 ) then:
+                Result := FormattingSettings . SetAsm . BreaksAfterLabel
 
-function TRemoveReturnsAfter.MaxReturnsAfter(const pcToken: TSourceToken): integer;
-begin
-  Result := -1;
+function TRemoveReturnsAfter . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        liMaxReturnCount : integer
+        lcNext : TSourceToken
+        lcTest : TSourceToken
+        liReturnCount : integer
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  // for now, we're only interested in asm blocks
-  if pcToken.HasParentNode(nAsm) then
-  begin
-    // look for the colon of a label
-    if pcToken.TokenType = ttColon then
-    begin
-      if pcToken.HasParentNode(nAsmLabel, 1) then
-      begin
-        Result := FormattingSettings.SetAsm.BreaksAfterLabel;
-      end;
+    liMaxReturnCount := MaxReturnsAfter ( lcSourceToken )
+    // -1 is a marker value - no processing needed
+    if liMaxReturnCount = - 1 then:
+        exit
 
-    end;
+    lcNext := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace , ttReturn ] )
 
-  end;
-end;
+    liReturnCount := 0
+    lcTest := lcSourceToken
 
+    { remove all surplus returns up to that point }
+    while ( lcTest <> lcNext ) do:
+        if ( lcTest . TokenType = ttReturn ) then:
+            Inc ( liReturnCount )
+            if ( liReturnCount > liMaxReturnCount ) then:
+                BlankToken ( lcTest )
+        lcTest := lcTest . NextToken
 
-function TRemoveReturnsAfter.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  liMaxReturnCount: integer;
-  lcNext: TSourceToken;
-  lcTest: TSourceToken;
-  liReturnCount: integer;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
-
-  liMaxReturnCount := MaxReturnsAfter(lcSourceToken);
-  // -1 is a marker value - no processing needed
-  if liMaxReturnCount = -1 then
-    exit;
-
-  lcNext := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace, ttReturn]);
-
-  liReturnCount := 0;
-  lcTest := lcSourceToken;
-
-  { remove all surplus returns up to that point }
-  while (lcTest <> lcNext) do
-  begin
-    if (lcTest.TokenType = ttReturn) then
-    begin
-      Inc(liReturnCount);
-      if (liReturnCount > liMaxReturnCount) then
-      begin
-        BlankToken(lcTest);
-      end;
-    end;
-    lcTest := lcTest.NextToken;
-  end;
-end;
-
-function TRemoveReturnsAfter.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.SetAsm.BreaksAfterLabelEnabled;
-end;
+function TRemoveReturnsAfter . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . SetAsm . BreaksAfterLabelEnabled
 
 end.

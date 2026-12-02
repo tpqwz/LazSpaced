@@ -19,277 +19,223 @@
  my tests shows that this approach works ok. zeljan.
  *)
 
-function LCLGtkMenuItemMakeMeasureCairo: Pcairo_t;
-var
-  Surf: Pcairo_surface_t;
-begin
-  Surf := cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 1, 1);
-  Result := cairo_create(Surf);
-  cairo_surface_destroy(Surf);
-end;
+function LCLGtkMenuItemMakeMeasureCairo : Pcairo_t:
+    var
+        Surf : Pcairo_surface_t
+    Surf := cairo_image_surface_create ( CAIRO_FORMAT_ARGB32 , 1 , 1 )
+    Result := cairo_create ( Surf )
+    cairo_surface_destroy ( Surf )
 
-function LCLGtkMenuItemMeasure(AMenuItem: TMenuItem;
-  var AWidth, AHeight: Integer): Boolean;
-var
-  ACairo: Pcairo_t;
-  ADC: TGtk3DeviceContext;
-  ACanvas: TCanvas;
-begin
-  Result := False;
-  ACairo := LCLGtkMenuItemMakeMeasureCairo;
-  if not Assigned(ACairo) then
-    Exit;
+function LCLGtkMenuItemMeasure ( AMenuItem : TMenuItem ; var AWidth , AHeight : Integer ) : Boolean:
+    var
+        ACairo : Pcairo_t
+        ADC : TGtk3DeviceContext
+        ACanvas : TCanvas
+    Result := False
+    ACairo := LCLGtkMenuItemMakeMeasureCairo
+    if not Assigned ( ACairo ) then:
+        Exit
 
-  ADC := TGtk3DeviceContext.CreateFromCairo(nil, ACairo);
-  ACanvas := TCanvas.Create;
-  ACanvas.Handle := HDC(ADC);
-  try
-    Result := AMenuItem.GTK3MeasureItem(ACanvas, AWidth, AHeight);
-  finally
-    ACanvas.Handle := 0;
-    ACanvas.Free;
-    ADC.Free;
-    cairo_destroy(ACairo);
-  end;
-end;
+    ADC := TGtk3DeviceContext . CreateFromCairo ( nil , ACairo )
+    ACanvas := TCanvas . Create
+    ACanvas . Handle := HDC ( ADC )
+    try:
+        Result := AMenuItem . GTK3MeasureItem ( ACanvas , AWidth , AHeight )
+    finally:
+        ACanvas . Handle := 0
+        ACanvas . Free
+        ADC . Free
+        cairo_destroy ( ACairo )
 
-procedure LCLGtkMenuItemGetPreferredWidth(widget: PGtkWidget; min_width, nat_width: Pgint); cdecl;
-var
-  ParentClass: PGtkWidgetClass;
-  GtkItem: TGtk3MenuItem;
-  AMenuItem: TMenuItem;
-  AParentMenu: TMenu;
-  AWidth, AHeight: Integer;
-begin
-  if not Assigned(min_width) or not Assigned(nat_width) then
-    Exit;
-  min_width^ := 0;
-  nat_width^ := 0;
-  if not Gtk3IsWidget(widget) then
-    Exit;
+procedure LCLGtkMenuItemGetPreferredWidth ( widget : PGtkWidget ; min_width , nat_width : Pgint ); cdecl:
+    var
+        ParentClass : PGtkWidgetClass
+        GtkItem : TGtk3MenuItem
+        AMenuItem : TMenuItem
+        AParentMenu : TMenu
+        AWidth , AHeight : Integer
+    if not Assigned ( min_width ) or not Assigned ( nat_width ) then:
+        Exit
+    min_width ^ := 0
+    nat_width ^ := 0
+    if not Gtk3IsWidget ( widget ) then:
+        Exit
 
-  ParentClass := PGtkWidgetClass(g_type_class_peek_parent(widget^.g_type_instance.g_class));
-  if not Assigned(ParentClass) then
-    Exit;
-  ParentClass^.get_preferred_width(widget, min_width, nat_width);
+    ParentClass := PGtkWidgetClass ( g_type_class_peek_parent ( widget ^ . g_type_instance . g_class ) )
+    if not Assigned ( ParentClass ) then:
+        Exit
+    ParentClass ^ . get_preferred_width ( widget , min_width , nat_width )
 
-  GtkItem := TGtk3MenuItem(HwndFromGtkWidget(widget));
-  if not Assigned(GtkItem) or not Assigned(GtkItem.MenuItem) then
-    Exit;
-  AMenuItem := GtkItem.MenuItem;
+    GtkItem := TGtk3MenuItem ( HwndFromGtkWidget ( widget ) )
+    if not Assigned ( GtkItem ) or not Assigned ( GtkItem . MenuItem ) then:
+        Exit
+    AMenuItem := GtkItem . MenuItem
 
-  // Skip when no measure handler is registered
-  if not Assigned(AMenuItem.OnMeasureItem) then
-  begin
-    AParentMenu := AMenuItem.GetParentMenu;
-    if not Assigned(AParentMenu) or not Assigned(AParentMenu.OnMeasureItem) then
-      Exit;
-  end;
+    // Skip when no measure handler is registered
+    if not Assigned ( AMenuItem . OnMeasureItem ) then:
+        AParentMenu := AMenuItem . GetParentMenu
+        if not Assigned ( AParentMenu ) or not Assigned ( AParentMenu . OnMeasureItem ) then:
+            Exit
 
-  AWidth := nat_width^;
-  AHeight := 0;
-  if LCLGtkMenuItemMeasure(AMenuItem, AWidth, AHeight) then
-    nat_width^ := Max(min_width^, AWidth);
-end;
+    AWidth := nat_width ^
+    AHeight := 0
+    if LCLGtkMenuItemMeasure ( AMenuItem , AWidth , AHeight ) then:
+        nat_width ^ := Max ( min_width ^ , AWidth )
 
-procedure LCLGtkMenuItemGetPreferredHeight(widget: PGtkWidget;
-  min_height, nat_height: Pgint); cdecl;
-var
-  ParentClass: PGtkWidgetClass;
-  GtkItem: TGtk3MenuItem;
-  AMenuItem: TMenuItem;
-  AParentMenu: TMenu;
-  AWidth, AHeight: Integer;
-begin
-  if not Assigned(min_height) or not Assigned(nat_height) then
-    Exit;
-  min_height^ := 0;
-  nat_height^ := 0;
-  if not Gtk3IsWidget(widget) then
-    Exit;
+procedure LCLGtkMenuItemGetPreferredHeight ( widget : PGtkWidget ; min_height , nat_height : Pgint ); cdecl:
+    var
+        ParentClass : PGtkWidgetClass
+        GtkItem : TGtk3MenuItem
+        AMenuItem : TMenuItem
+        AParentMenu : TMenu
+        AWidth , AHeight : Integer
+    if not Assigned ( min_height ) or not Assigned ( nat_height ) then:
+        Exit
+    min_height ^ := 0
+    nat_height ^ := 0
+    if not Gtk3IsWidget ( widget ) then:
+        Exit
 
-  ParentClass := PGtkWidgetClass(g_type_class_peek_parent(widget^.g_type_instance.g_class));
-  if not Assigned(ParentClass) then
-    Exit;
-  ParentClass^.get_preferred_height(widget, min_height, nat_height);
+    ParentClass := PGtkWidgetClass ( g_type_class_peek_parent ( widget ^ . g_type_instance . g_class ) )
+    if not Assigned ( ParentClass ) then:
+        Exit
+    ParentClass ^ . get_preferred_height ( widget , min_height , nat_height )
 
-  // GtkMenuBar items share one bar height, overriding nat_height here
-  // propagates to the entire bar, squeezes sibling widgets into negative
-  // allocations and causes a resize loop.
-  if Gtk3WidgetIsA(widget^.get_parent, gtk_menu_bar_get_type) then
-    Exit;
+    // GtkMenuBar items share one bar height, overriding nat_height here
+    // propagates to the entire bar, squeezes sibling widgets into negative
+    // allocations and causes a resize loop.
+    if Gtk3WidgetIsA ( widget ^ . get_parent , gtk_menu_bar_get_type ) then:
+        Exit
 
-  GtkItem := TGtk3MenuItem(HwndFromGtkWidget(widget));
-  if not Assigned(GtkItem) or not Assigned(GtkItem.MenuItem) then
-    Exit;
-  AMenuItem := GtkItem.MenuItem;
+    GtkItem := TGtk3MenuItem ( HwndFromGtkWidget ( widget ) )
+    if not Assigned ( GtkItem ) or not Assigned ( GtkItem . MenuItem ) then:
+        Exit
+    AMenuItem := GtkItem . MenuItem
 
-  if not Assigned(AMenuItem.OnMeasureItem) then
-  begin
-    AParentMenu := AMenuItem.GetParentMenu;
-    if not Assigned(AParentMenu) or not Assigned(AParentMenu.OnMeasureItem) then
-      Exit;
-  end;
+    if not Assigned ( AMenuItem . OnMeasureItem ) then:
+        AParentMenu := AMenuItem . GetParentMenu
+        if not Assigned ( AParentMenu ) or not Assigned ( AParentMenu . OnMeasureItem ) then:
+            Exit
 
-  AWidth := 0;
-  AHeight := nat_height^;
-  if LCLGtkMenuItemMeasure(AMenuItem, AWidth, AHeight) then
-    nat_height^ := Max(min_height^, AHeight);
-end;
+    AWidth := 0
+    AHeight := nat_height ^
+    if LCLGtkMenuItemMeasure ( AMenuItem , AWidth , AHeight ) then:
+        nat_height ^ := Max ( min_height ^ , AHeight )
 
-procedure LCLGtkMenuItemAnyInstanceInit({%H-}instance: PGTypeInstance;
-  {%H-}klass: PGTypeClass); cdecl;
-begin
-end;
+procedure LCLGtkMenuItemAnyInstanceInit ( {%H-} instance : PGTypeInstance ; {%H-} klass : PGTypeClass ); cdecl:
 
-procedure LCLGtkMenuItemClassInit(klass: PGTypeClass; {%H-}data: Pointer); cdecl;
-var
-  W: PGtkWidgetClass;
-begin
-  W := PGtkWidgetClass(klass);
-  W^.get_preferred_width := @LCLGtkMenuItemGetPreferredWidth;
-  W^.get_preferred_height := @LCLGtkMenuItemGetPreferredHeight;
-end;
+procedure LCLGtkMenuItemClassInit ( klass : PGTypeClass ; {%H-} data : Pointer ); cdecl:
+    var
+        W : PGtkWidgetClass
+    W := PGtkWidgetClass ( klass )
+    W ^ . get_preferred_width := @ LCLGtkMenuItemGetPreferredWidth
+    W ^ . get_preferred_height := @ LCLGtkMenuItemGetPreferredHeight
 
 var
-  LCLGtkMenuItemType: TGType = 0;
+    LCLGtkMenuItemType : TGType = 0
 
-function LCLGtkMenuItemGetType: TGType;
-var
-  Query: TGTypeQuery;
-  Info: TGTypeInfo;
-  ParentType: TGType;
-begin
-  if LCLGtkMenuItemType = 0 then
-  begin
-    ParentType := gtk_menu_item_get_type;
-    g_type_query(ParentType, @Query);
-    FillChar(Info{%H-}, SizeOf(Info), 0);
-    Info.class_size    := guint16(Query.class_size);
-    Info.class_init    := @LCLGtkMenuItemClassInit;
-    Info.instance_size := guint16(Query.instance_size);
-    Info.instance_init := @LCLGtkMenuItemAnyInstanceInit;
-    LCLGtkMenuItemType := g_type_register_static(ParentType,
-      'LCLGtkMenuItem', @Info, G_TYPE_FLAG_NONE);
-  end;
-  Result := LCLGtkMenuItemType;
-end;
+function LCLGtkMenuItemGetType : TGType:
+    var
+        Query : TGTypeQuery
+        Info : TGTypeInfo
+        ParentType : TGType
+    if LCLGtkMenuItemType = 0 then:
+        ParentType := gtk_menu_item_get_type
+        g_type_query ( ParentType , @ Query )
+        FillChar ( Info {%H-} , SizeOf ( Info ) , 0 )
+        Info . class_size := guint16 ( Query . class_size )
+        Info . class_init := @ LCLGtkMenuItemClassInit
+        Info . instance_size := guint16 ( Query . instance_size )
+        Info . instance_init := @ LCLGtkMenuItemAnyInstanceInit
+        LCLGtkMenuItemType := g_type_register_static ( ParentType , 'LCLGtkMenuItem' , @ Info , G_TYPE_FLAG_NONE )
+    Result := LCLGtkMenuItemType
 
-function LCLGtkMenuItemNew: PGtkMenuItem;
-begin
-  Result := PGtkMenuItem(g_object_newv(LCLGtkMenuItemGetType, 0, nil));
-end;
+function LCLGtkMenuItemNew : PGtkMenuItem:
+    Result := PGtkMenuItem ( g_object_newv ( LCLGtkMenuItemGetType , 0 , nil ) )
 
-procedure LCLGtkCheckMenuItemClassInit(klass: PGTypeClass; {%H-}data: Pointer); cdecl;
-var
-  W: PGtkWidgetClass;
-begin
-  W := PGtkWidgetClass(klass);
-  W^.get_preferred_width := @LCLGtkMenuItemGetPreferredWidth;
-  W^.get_preferred_height := @LCLGtkMenuItemGetPreferredHeight;
-end;
+procedure LCLGtkCheckMenuItemClassInit ( klass : PGTypeClass ; {%H-} data : Pointer ); cdecl:
+    var
+        W : PGtkWidgetClass
+    W := PGtkWidgetClass ( klass )
+    W ^ . get_preferred_width := @ LCLGtkMenuItemGetPreferredWidth
+    W ^ . get_preferred_height := @ LCLGtkMenuItemGetPreferredHeight
 
 var
-  LCLGtkCheckMenuItemType: TGType = 0;
+    LCLGtkCheckMenuItemType : TGType = 0
 
-function LCLGtkCheckMenuItemGetType: TGType;
-var
-  Query: TGTypeQuery;
-  Info: TGTypeInfo;
-  ParentType: TGType;
-begin
-  if LCLGtkCheckMenuItemType = 0 then
-  begin
-    ParentType := gtk_check_menu_item_get_type;
-    g_type_query(ParentType, @Query);
-    FillChar(Info{%H-}, SizeOf(Info), 0);
-    Info.class_size    := guint16(Query.class_size);
-    Info.class_init    := @LCLGtkCheckMenuItemClassInit;
-    Info.instance_size := guint16(Query.instance_size);
-    Info.instance_init := @LCLGtkMenuItemAnyInstanceInit;
-    LCLGtkCheckMenuItemType := g_type_register_static(ParentType,
-      'LCLGtkCheckMenuItem', @Info, G_TYPE_FLAG_NONE);
-  end;
-  Result := LCLGtkCheckMenuItemType;
-end;
+function LCLGtkCheckMenuItemGetType : TGType:
+    var
+        Query : TGTypeQuery
+        Info : TGTypeInfo
+        ParentType : TGType
+    if LCLGtkCheckMenuItemType = 0 then:
+        ParentType := gtk_check_menu_item_get_type
+        g_type_query ( ParentType , @ Query )
+        FillChar ( Info {%H-} , SizeOf ( Info ) , 0 )
+        Info . class_size := guint16 ( Query . class_size )
+        Info . class_init := @ LCLGtkCheckMenuItemClassInit
+        Info . instance_size := guint16 ( Query . instance_size )
+        Info . instance_init := @ LCLGtkMenuItemAnyInstanceInit
+        LCLGtkCheckMenuItemType := g_type_register_static ( ParentType , 'LCLGtkCheckMenuItem' , @ Info , G_TYPE_FLAG_NONE )
+    Result := LCLGtkCheckMenuItemType
 
-function LCLGtkCheckMenuItemNew: PGtkCheckMenuItem;
-begin
-  Result := PGtkCheckMenuItem(g_object_newv(LCLGtkCheckMenuItemGetType, 0, nil));
-end;
+function LCLGtkCheckMenuItemNew : PGtkCheckMenuItem:
+    Result := PGtkCheckMenuItem ( g_object_newv ( LCLGtkCheckMenuItemGetType , 0 , nil ) )
 
-procedure LCLGtkRadioMenuItemClassInit(klass: PGTypeClass; {%H-}data: Pointer); cdecl;
-var
-  W: PGtkWidgetClass;
-begin
-  W := PGtkWidgetClass(klass);
-  W^.get_preferred_width := @LCLGtkMenuItemGetPreferredWidth;
-  W^.get_preferred_height := @LCLGtkMenuItemGetPreferredHeight;
-end;
+procedure LCLGtkRadioMenuItemClassInit ( klass : PGTypeClass ; {%H-} data : Pointer ); cdecl:
+    var
+        W : PGtkWidgetClass
+    W := PGtkWidgetClass ( klass )
+    W ^ . get_preferred_width := @ LCLGtkMenuItemGetPreferredWidth
+    W ^ . get_preferred_height := @ LCLGtkMenuItemGetPreferredHeight
 
 var
-  LCLGtkRadioMenuItemType: TGType = 0;
+    LCLGtkRadioMenuItemType : TGType = 0
 
-function LCLGtkRadioMenuItemGetType: TGType;
-var
-  Query: TGTypeQuery;
-  Info: TGTypeInfo;
-  ParentType: TGType;
-begin
-  if LCLGtkRadioMenuItemType = 0 then
-  begin
-    ParentType := gtk_radio_menu_item_get_type;
-    g_type_query(ParentType, @Query);
-    FillChar(Info{%H-}, SizeOf(Info), 0);
-    Info.class_size    := guint16(Query.class_size);
-    Info.class_init    := @LCLGtkRadioMenuItemClassInit;
-    Info.instance_size := guint16(Query.instance_size);
-    Info.instance_init := @LCLGtkMenuItemAnyInstanceInit;
-    LCLGtkRadioMenuItemType := g_type_register_static(ParentType,
-      'LCLGtkRadioMenuItem', @Info, G_TYPE_FLAG_NONE);
-  end;
-  Result := LCLGtkRadioMenuItemType;
-end;
+function LCLGtkRadioMenuItemGetType : TGType:
+    var
+        Query : TGTypeQuery
+        Info : TGTypeInfo
+        ParentType : TGType
+    if LCLGtkRadioMenuItemType = 0 then:
+        ParentType := gtk_radio_menu_item_get_type
+        g_type_query ( ParentType , @ Query )
+        FillChar ( Info {%H-} , SizeOf ( Info ) , 0 )
+        Info . class_size := guint16 ( Query . class_size )
+        Info . class_init := @ LCLGtkRadioMenuItemClassInit
+        Info . instance_size := guint16 ( Query . instance_size )
+        Info . instance_init := @ LCLGtkMenuItemAnyInstanceInit
+        LCLGtkRadioMenuItemType := g_type_register_static ( ParentType , 'LCLGtkRadioMenuItem' , @ Info , G_TYPE_FLAG_NONE )
+    Result := LCLGtkRadioMenuItemType
 
-function LCLGtkRadioMenuItemNew: PGtkRadioMenuItem;
-begin
-  Result := PGtkRadioMenuItem(g_object_newv(LCLGtkRadioMenuItemGetType, 0, nil));
-end;
+function LCLGtkRadioMenuItemNew : PGtkRadioMenuItem:
+    Result := PGtkRadioMenuItem ( g_object_newv ( LCLGtkRadioMenuItemGetType , 0 , nil ) )
 
-procedure LCLGtkImageMenuItemClassInit(klass: PGTypeClass; {%H-}data: Pointer); cdecl;
-var
-  W: PGtkWidgetClass;
-begin
-  W := PGtkWidgetClass(klass);
-  W^.get_preferred_width := @LCLGtkMenuItemGetPreferredWidth;
-  W^.get_preferred_height := @LCLGtkMenuItemGetPreferredHeight;
-end;
+procedure LCLGtkImageMenuItemClassInit ( klass : PGTypeClass ; {%H-} data : Pointer ); cdecl:
+    var
+        W : PGtkWidgetClass
+    W := PGtkWidgetClass ( klass )
+    W ^ . get_preferred_width := @ LCLGtkMenuItemGetPreferredWidth
+    W ^ . get_preferred_height := @ LCLGtkMenuItemGetPreferredHeight
 
 var
-  LCLGtkImageMenuItemType: TGType = 0;
+    LCLGtkImageMenuItemType : TGType = 0
 
-function LCLGtkImageMenuItemGetType: TGType;
-var
-  Query: TGTypeQuery;
-  Info: TGTypeInfo;
-  ParentType: TGType;
-begin
-  if LCLGtkImageMenuItemType = 0 then
-  begin
-    ParentType := gtk_image_menu_item_get_type;
-    g_type_query(ParentType, @Query);
-    FillChar(Info{%H-}, SizeOf(Info), 0);
-    Info.class_size    := guint16(Query.class_size);
-    Info.class_init    := @LCLGtkImageMenuItemClassInit;
-    Info.instance_size := guint16(Query.instance_size);
-    Info.instance_init := @LCLGtkMenuItemAnyInstanceInit;
-    LCLGtkImageMenuItemType := g_type_register_static(ParentType,
-      'LCLGtkImageMenuItem', @Info, G_TYPE_FLAG_NONE);
-  end;
-  Result := LCLGtkImageMenuItemType;
-end;
+function LCLGtkImageMenuItemGetType : TGType:
+    var
+        Query : TGTypeQuery
+        Info : TGTypeInfo
+        ParentType : TGType
+    if LCLGtkImageMenuItemType = 0 then:
+        ParentType := gtk_image_menu_item_get_type
+        g_type_query ( ParentType , @ Query )
+        FillChar ( Info {%H-} , SizeOf ( Info ) , 0 )
+        Info . class_size := guint16 ( Query . class_size )
+        Info . class_init := @ LCLGtkImageMenuItemClassInit
+        Info . instance_size := guint16 ( Query . instance_size )
+        Info . instance_init := @ LCLGtkMenuItemAnyInstanceInit
+        LCLGtkImageMenuItemType := g_type_register_static ( ParentType , 'LCLGtkImageMenuItem' , @ Info , G_TYPE_FLAG_NONE )
+    Result := LCLGtkImageMenuItemType
 
-function LCLGtkImageMenuItemNew: PGtkImageMenuItem;
-begin
-  Result := PGtkImageMenuItem(g_object_newv(LCLGtkImageMenuItemGetType, 0, nil));
-end;
+function LCLGtkImageMenuItemNew : PGtkImageMenuItem:
+    Result := PGtkImageMenuItem ( g_object_newv ( LCLGtkImageMenuItemGetType , 0 , nil ) )

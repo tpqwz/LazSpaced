@@ -18,195 +18,140 @@
  *                                                                         *
  ***************************************************************************
 }
-unit codetools_linesplitting_options;
+unit codetools_linesplitting_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  StdCtrls,
-  // CodeTools
-  SourceChanger,
-  // SynEdit
-  SynEdit, SynEditTypes,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf,
-  // IDE
-  EditorOptions, atom_checkboxes_options;
+// LCL
+// CodeTools
+// SynEdit
+// IdeIntf
+// IDE
+uses Classes , SysUtils , StdCtrls , SourceChanger , SynEdit , SynEditTypes , IDEOptionsIntf , IDEOptEditorIntf , EditorOptions , atom_checkboxes_options
 
 type
-  { TCodetoolsLineSplittingOptionsFrame }
+    { TCodetoolsLineSplittingOptionsFrame }
 
-  TCodetoolsLineSplittingOptionsFrame = class(TCodetoolsAtomCheckboxesOptionsFrame)
-    DoNotSplitLineAfterGroupBox: TGroupBox;
-    DoNotSplitLineInFrontGroupBox: TGroupBox;
-    LineLengthEdit: TEdit;
-    LineLengthLabel: TLabel;
-    SplitPreviewLabel: TLabel;
-    SplitPreviewSynEdit: TSynEdit;
-    procedure UpdateExample(Sender: TObject);
-  private
-    BeautifyCodeOptions: TBeautifyCodeOptions;
-    FHighlighter: TPreviewPasSyn;
-    procedure UpdateSplitLineExample;
-    procedure UpdatePreviewSettings;
-    procedure WriteBeautifyCodeOptions(Options: TBeautifyCodeOptions);
-    function GetHighlighter(Options: TEditorOptions): TPreviewPasSyn;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TCodetoolsLineSplittingOptionsFrame = class ( TCodetoolsAtomCheckboxesOptionsFrame ):
+        DoNotSplitLineAfterGroupBox : TGroupBox
+        DoNotSplitLineInFrontGroupBox : TGroupBox
+        LineLengthEdit : TEdit
+        LineLengthLabel : TLabel
+        SplitPreviewLabel : TLabel
+        SplitPreviewSynEdit : TSynEdit
+        procedure UpdateExample ( Sender : TObject )
+        private
+        BeautifyCodeOptions : TBeautifyCodeOptions
+        FHighlighter : TPreviewPasSyn
+        procedure UpdateSplitLineExample
+        procedure UpdatePreviewSettings
+        procedure WriteBeautifyCodeOptions ( Options : TBeautifyCodeOptions )
+        function GetHighlighter ( Options : TEditorOptions ) : TPreviewPasSyn
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  CodeToolsOptions, LazarusIDEStrConsts;
+uses CodeToolsOptions , LazarusIDEStrConsts
 
 { TCodetoolsLineSplittingOptionsFrame }
 
-procedure TCodetoolsLineSplittingOptionsFrame.UpdateExample(Sender: TObject);
-begin
-  UpdateSplitLineExample;
-  UpdatePreviewSettings;
-end;
+procedure TCodetoolsLineSplittingOptionsFrame . UpdateExample ( Sender : TObject ):
+    UpdateSplitLineExample
+    UpdatePreviewSettings
 
-procedure TCodetoolsLineSplittingOptionsFrame.UpdateSplitLineExample;
-const
-  LineSplitExampleText =
-    'function F(Sender: TObject; const Val1, Val2, Val3:char; ' +
-    'var Var1, Var2: array of const): integer; { comment // }'#13 +
-    'const i=1+2+3;';
-begin
-  if BeautifyCodeOptions = nil then
-    Exit;
-  WriteBeautifyCodeOptions(BeautifyCodeOptions);
-  BeautifyCodeOptions.LineLength := 1;
-  SplitPreviewSynEdit.Text :=
-    BeautifyCodeOptions.BeautifyStatement(LineSplitExampleText, 0);
-end;
+procedure TCodetoolsLineSplittingOptionsFrame . UpdateSplitLineExample:
+    const
+        LineSplitExampleText = 'function F(Sender: TObject; const Val1, Val2, Val3:char; ' + 'var Var1, Var2: array of const): integer; { comment // }'#13 + 'const i=1+2+3;'
+    if BeautifyCodeOptions = nil then:
+        Exit
+    WriteBeautifyCodeOptions ( BeautifyCodeOptions )
+    BeautifyCodeOptions . LineLength := 1
+    SplitPreviewSynEdit . Text := BeautifyCodeOptions . BeautifyStatement ( LineSplitExampleText , 0 )
 
-procedure TCodetoolsLineSplittingOptionsFrame.UpdatePreviewSettings;
-var
-  Options: TEditorOptions;
-begin
-  Options := EditorOpts;
-  SplitPreviewSynEdit.Highlighter := GetHighlighter(Options);
-  Options.GetSynEditPreviewSettings(SplitPreviewSynEdit);
-  SplitPreviewSynEdit.Gutter.Visible := False;
-  SplitPreviewSynEdit.Options := SplitPreviewSynEdit.Options + [eoNoCaret, eoNoSelection];
-  SplitPreviewSynEdit.ReadOnly := True;
-end;
+procedure TCodetoolsLineSplittingOptionsFrame . UpdatePreviewSettings:
+    var
+        Options : TEditorOptions
+    Options := EditorOpts
+    SplitPreviewSynEdit . Highlighter := GetHighlighter ( Options )
+    Options . GetSynEditPreviewSettings ( SplitPreviewSynEdit )
+    SplitPreviewSynEdit . Gutter . Visible := False
+    SplitPreviewSynEdit . Options := SplitPreviewSynEdit . Options + [ eoNoCaret , eoNoSelection ]
+    SplitPreviewSynEdit . ReadOnly := True
 
-procedure TCodetoolsLineSplittingOptionsFrame.WriteBeautifyCodeOptions(
-  Options: TBeautifyCodeOptions);
-var
-  ACodeToolsOptions: TCodeToolsOptions;
-begin
-  ACodeToolsOptions := TCodeToolsOptions.Create;
-  try
-    WriteSettings(ACodeToolsOptions);
-    Options.Assign(ACodeToolsOptions);
-  finally
-    ACodeToolsOptions.Free;
-  end;
-end;
+procedure TCodetoolsLineSplittingOptionsFrame . WriteBeautifyCodeOptions ( Options : TBeautifyCodeOptions ):
+    var
+        ACodeToolsOptions : TCodeToolsOptions
+    ACodeToolsOptions := TCodeToolsOptions . Create
+    try:
+        WriteSettings ( ACodeToolsOptions )
+        Options . Assign ( ACodeToolsOptions )
+    finally:
+        ACodeToolsOptions . Free
 
-function TCodetoolsLineSplittingOptionsFrame.GetHighlighter(
-  Options: TEditorOptions): TPreviewPasSyn;
-begin
-  if FHighlighter = nil then
-  begin
-    FHighlighter := TPreviewPasSyn.Create(Self);
-    Options.ReadHighlighterSettings(FHighlighter, '');
-  end;
-  Result := FHighlighter;
-end;
+function TCodetoolsLineSplittingOptionsFrame . GetHighlighter ( Options : TEditorOptions ) : TPreviewPasSyn:
+    if FHighlighter = nil then:
+        FHighlighter := TPreviewPasSyn . Create ( Self )
+        Options . ReadHighlighterSettings ( FHighlighter , '' )
+    Result := FHighlighter
 
-constructor TCodetoolsLineSplittingOptionsFrame.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  BeautifyCodeOptions := TBeautifyCodeOptions.Create;
-  UpdateExample(nil);
-end;
+constructor TCodetoolsLineSplittingOptionsFrame . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    BeautifyCodeOptions := TBeautifyCodeOptions . Create
+    UpdateExample ( nil )
 
-destructor TCodetoolsLineSplittingOptionsFrame.Destroy;
-begin
-  BeautifyCodeOptions.Free;
-  inherited Destroy;
-end;
+destructor TCodetoolsLineSplittingOptionsFrame . Destroy:
+    BeautifyCodeOptions . Free
+    inherited Destroy
 
-function TCodetoolsLineSplittingOptionsFrame.GetTitle: String;
-begin
-  Result := dlgLineSplitting;
-end;
+function TCodetoolsLineSplittingOptionsFrame . GetTitle : String:
+    Result := dlgLineSplitting
 
-procedure TCodetoolsLineSplittingOptionsFrame.Setup(
-  ADialog: TAbstractOptionsEditorDialog);
-const
-  DoNotSplitAtoms = [
-    atKeyword, atIdentifier, atColon, atSemicolon, atComma,
-    atPoint, atAt, atNumber, atStringConstant, atSpace, atSymbol, atBracket];
-begin
-  with LineLengthLabel do
-    Caption:=dlgMaxLineLength;
+procedure TCodetoolsLineSplittingOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    const
+        DoNotSplitAtoms = [ atKeyword , atIdentifier , atColon , atSemicolon , atComma , atPoint , atAt , atNumber , atStringConstant , atSpace , atSymbol , atBracket ]
+    with LineLengthLabel do:
+        Caption := dlgMaxLineLength
 
-  with DoNotSplitLineInFrontGroupBox do begin
-    Caption:=dlgNotSplitLineFront;
-    CreateAtomCheckBoxes(
-      DoNotSplitLineInFrontGroupBox, DoNotSplitAtoms, 2, @UpdateExample);
-  end;
+    with DoNotSplitLineInFrontGroupBox do:
+        Caption := dlgNotSplitLineFront
+        CreateAtomCheckBoxes ( DoNotSplitLineInFrontGroupBox , DoNotSplitAtoms , 2 , @ UpdateExample )
 
-  with DoNotSplitLineAfterGroupBox do begin
-    Caption:=dlgNotSplitLineAfter;
-    CreateAtomCheckBoxes(
-      DoNotSplitLineAfterGroupBox, DoNotSplitAtoms, 2, @UpdateExample);
-  end;
+    with DoNotSplitLineAfterGroupBox do:
+        Caption := dlgNotSplitLineAfter
+        CreateAtomCheckBoxes ( DoNotSplitLineAfterGroupBox , DoNotSplitAtoms , 2 , @ UpdateExample )
 
-  with SplitPreviewLabel do
-    Caption:=dlgCDTPreview;
-end;
+    with SplitPreviewLabel do:
+        Caption := dlgCDTPreview
 
-procedure TCodetoolsLineSplittingOptionsFrame.ReadSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TCodetoolsOptions do
-  begin
-    LineLengthEdit.Text := IntToStr(LineLength);
-    SetAtomCheckBoxes(DoNotSplitLineInFront, DoNotSplitLineInFrontGroupBox);
-    SetAtomCheckBoxes(DoNotSplitLineAfter, DoNotSplitLineAfterGroupBox);
-  end;
-end;
+procedure TCodetoolsLineSplittingOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TCodetoolsOptions do:
+        LineLengthEdit . Text := IntToStr ( LineLength )
+        SetAtomCheckBoxes ( DoNotSplitLineInFront , DoNotSplitLineInFrontGroupBox )
+        SetAtomCheckBoxes ( DoNotSplitLineAfter , DoNotSplitLineAfterGroupBox )
 
-procedure TCodetoolsLineSplittingOptionsFrame.WriteSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TCodetoolsOptions do
-  begin
-    LineLength := StrToIntDef(LineLengthEdit.Text, 80);
-    if LineLength < 5 then
-      LineLength:=5;
-    DoNotSplitLineInFront := ReadAtomCheckBoxes(DoNotSplitLineInFrontGroupBox);
-    DoNotSplitLineAfter := ReadAtomCheckBoxes(DoNotSplitLineAfterGroupBox);
-  end;
-end;
+procedure TCodetoolsLineSplittingOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TCodetoolsOptions do:
+        LineLength := StrToIntDef ( LineLengthEdit . Text , 80 )
+        if LineLength < 5 then:
+            LineLength := 5
+        DoNotSplitLineInFront := ReadAtomCheckBoxes ( DoNotSplitLineInFrontGroupBox )
+        DoNotSplitLineAfter := ReadAtomCheckBoxes ( DoNotSplitLineAfterGroupBox )
 
-class function TCodetoolsLineSplittingOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TCodetoolsOptions;
-end;
+class function TCodetoolsLineSplittingOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TCodetoolsOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupCodetools, TCodetoolsLineSplittingOptionsFrame, CdtOptionsLineSplitting);
+RegisterIDEOptionsEditor ( GroupCodetools , TCodetoolsLineSplittingOptionsFrame , CdtOptionsLineSplitting )
 end.
-

@@ -9,81 +9,64 @@
   Copyright (C) 2008, Michael Van Canneyt michael@freepascal.org
 
 }
-unit regparadox;
+unit regparadox
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, propedits, lresources, LazarusPackageIntf, paradox;
+uses Classes , SysUtils , propedits , lresources , LazarusPackageIntf , paradox
 
-Type
-  TParadoxFileNamePropertyEditor=class(TFileNamePropertyEditor)
-  public
-    function GetFilter: String; override;
-    function GetInitialDirectory: string; override;
-  end;
-  
-  TParadoxBlobFileNamePropertyEditor=class(TFileNamePropertyEditor)
-  public
-    function GetFilter: String; override;
-    function GetInitialDirectory: string; override;
-  end;
+type
+    TParadoxFileNamePropertyEditor = class ( TFileNamePropertyEditor ):
+        public
+        function GetFilter : String; override;
+        function GetInitialDirectory : string; override;
 
-procedure register;
+    TParadoxBlobFileNamePropertyEditor = class ( TFileNamePropertyEditor ):
+        public
+        function GetFilter : String; override;
+        function GetInitialDirectory : string; override;
+
+procedure register
 
 implementation
 
 {$R regparadox.res}
 
-Resourcestring
-  SParadoxFiles     = 'Paradox files';
-  SParadoxBlobFiles = 'Paradox blob files';
+resourcestring
+    SParadoxFiles = 'Paradox files'
+    SParadoxBlobFiles = 'Paradox blob files'
 
-{ TParadoxFileNamePropertyEditor }
+    { TParadoxFileNamePropertyEditor }
 
-function TParadoxFileNamePropertyEditor.GetFilter: String;
-begin
-  Result := SParadoxFiles+' (*.db)|*.db';
-  Result:= Result+ '|'+ inherited GetFilter;
-end;
+function TParadoxFileNamePropertyEditor . GetFilter : String:
+    Result := SParadoxFiles + ' (*.db)|*.db'
+    Result := Result + '|' + inherited GetFilter
 
-function TParadoxFileNamePropertyEditor.GetInitialDirectory: string;
-begin
-  Result:= (GetComponent(0) as TParadox).FileName;
-  Result:= ExtractFilePath(Result);
-end;
+function TParadoxFileNamePropertyEditor . GetInitialDirectory : string:
+    Result := ( GetComponent ( 0 ) as TParadox ) . FileName
+    Result := ExtractFilePath ( Result )
 
 { TParadoxBlobFileNamePropertyEditor }
 
-function TParadoxBlobFileNamePropertyEditor.GetFilter: String;
-begin
-  Result := SParadoxBlobFiles+' (*.mb)|*.mb';
-  Result:= Result+ '|'+ inherited GetFilter;
-end;
+function TParadoxBlobFileNamePropertyEditor . GetFilter : String:
+    Result := SParadoxBlobFiles + ' (*.mb)|*.mb'
+    Result := Result + '|' + inherited GetFilter
 
-function TParadoxBlobFileNamePropertyEditor.GetInitialDirectory: string;
-begin
-  Result:= (GetComponent(0) as TParadox).BlobFileName;
-  Result:= ExtractFilePath(Result);
-end;
+function TParadoxBlobFileNamePropertyEditor . GetInitialDirectory : string:
+    Result := ( GetComponent ( 0 ) as TParadox ) . BlobFileName
+    Result := ExtractFilePath ( Result )
 
-procedure registerunitparadox;
+procedure registerunitparadox:
 
-begin
-  Registercomponents('Data Access',[TParadox]);
-end;
+    Registercomponents ( 'Data Access' , [ TParadox ] )
 
-procedure register;
+procedure register:
 
-begin
-  RegisterPropertyEditor(TypeInfo(AnsiString),
-    TParadox, 'FileName', TParadoxFileNamePropertyEditor);
-  RegisterPropertyEditor(TypeInfo(AnsiString),
-    TParadox, 'BlobFileName', TParadoxBlobFileNamePropertyEditor);
-  RegisterUnit('paradox',@RegisterUnitParadox);
-end;
+    RegisterPropertyEditor ( TypeInfo ( AnsiString ) , TParadox , 'FileName' , TParadoxFileNamePropertyEditor )
+    RegisterPropertyEditor ( TypeInfo ( AnsiString ) , TParadox , 'BlobFileName' , TParadoxBlobFileNamePropertyEditor )
+    RegisterUnit ( 'paradox' , @ RegisterUnitParadox )
 
 end.
-

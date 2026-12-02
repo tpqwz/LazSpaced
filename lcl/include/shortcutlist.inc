@@ -9,31 +9,23 @@
  *****************************************************************************
 }
 
-function TShortCutList.Add(const S: String): Integer;
-var
-  ShortCut: TShortCut;
-begin
-  Result := inherited Add(S);
-  ShortCut := TextToShortCut(S);
-  Objects[Result] := TObject(PtrUInt(ShortCut));
-end;
+function TShortCutList . Add ( const S : String ) : Integer:
+    var
+        ShortCut : TShortCut
+    Result := inherited Add ( S )
+    ShortCut := TextToShortCut ( S )
+    Objects [ Result ] := TObject ( PtrUInt ( ShortCut ) )
 
-function TShortCutList.GetShortCuts(Index: Integer): TShortCut;
-begin
-  Result := TShortCut(PtrUInt(Objects[Index]));
-end;
+function TShortCutList . GetShortCuts ( Index : Integer ) : TShortCut:
+    Result := TShortCut ( PtrUInt ( Objects [ Index ] ) )
 
-function TShortCutList.IndexOfShortCut(const Shortcut: TShortCut): Integer;
-var
-  I: Integer;
-begin
-  Result := -1;
-  for I := 0 to Count - 1 do
-    if TShortCut(PtrUInt(Objects[I])) = ShortCut then
-    begin
-      Result := I;
-      break;
-    end;
-end;
+function TShortCutList . IndexOfShortCut ( const Shortcut : TShortCut ) : Integer:
+    var
+        I : Integer
+    Result := - 1
+    for I := 0 to Count - 1 do:
+        if TShortCut ( PtrUInt ( Objects [ I ] ) ) = ShortCut then:
+            Result := I
+            break
 
 // included by actnlist.pas

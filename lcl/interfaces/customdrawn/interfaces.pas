@@ -16,24 +16,23 @@
  *****************************************************************************
 }
 
-unit Interfaces;
+unit Interfaces
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
-interface 
+interface
 
-uses
-  InterfaceBase;
+uses InterfaceBase
 
 implementation
 
-uses
-  customdrawnint, Forms;
+uses customdrawnint , Forms
 
 initialization
-  CreateWidgetset(TCDWidgetSet);
+CreateWidgetset ( TCDWidgetSet )
 
 finalization
-  FreeWidgetSet;
+FreeWidgetSet
 
 end.

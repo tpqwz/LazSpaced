@@ -28,1021 +28,811 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
+unit frmmain
 
-unit frmmain;
-
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Forms, Controls, Dialogs, Menus, ActnList, ComCtrls, ExtCtrls,
-  RTTICtrls, StdCtrls, Buttons, dircleaner, LazFileUtils, LazUTF8;
+uses SysUtils , Forms , Controls , Dialogs , Menus , ActnList , ComCtrls , ExtCtrls , RTTICtrls , StdCtrls , Buttons , dircleaner , LazFileUtils , LazUTF8
 
 type
 
-  { TMainForm }
+    { TMainForm }
 
-  TMainForm = class(TForm)
-    AExecute: TAction;
-    ATest: TAction;
-    ADeleteItem: TAction;
-    ANewItem: TAction;
-    AQuit: TAction;
-    ASaveAs: TAction;
-    ASave: TAction;
-    AOpen: TAction;
-    ANew: TAction;
-    ALMain: TActionList;
-    ILMain: TImageList;
-    Label1: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    Label4: TLabel;
-    Label5: TLabel;
-    Label6: TLabel;
-    Label7: TLabel;
-    LEDailyAt: TLabel;
-    LSEHourlyAt: TLabel;
-    LSEFileActionMinCompressSize: TLabel;
-    LELocationName: TLabel;
-    LVFileActions: TListView;
-    LVLocations: TListView;
-    LVDirectories: TListView;
-    MIRun: TMenuItem;
-    MITest: TMenuItem;
-    MRun: TMenuItem;
-    MIDeleteItem: TMenuItem;
-    MINewItem: TMenuItem;
-    MItems: TMenuItem;
-    MIQuit: TMenuItem;
-    MISep1: TMenuItem;
-    MISaveAs: TMenuItem;
-    MISave: TMenuItem;
-    MIOpen: TMenuItem;
-    MNew: TMenuItem;
-    MFile: TMenuItem;
-    MMMain: TMainMenu;
-    ODConfig: TOpenDialog;
-    PFileAction: TPanel;
-    PLocation: TPanel;
-    PCConfig: TPageControl;
-    POptions: TPanel;
-    PDirectories: TPanel;
-    SBLocationPath: TSpeedButton;
-    SDConfig: TSaveDialog;
-    SDDir: TSelectDirectoryDialog;
-    SBDirPath: TSpeedButton;
-    CBDirEnabled: TTICheckBox;
-    CBDirRecurse: TTICheckBox;
-    CBStopOnError: TTICheckBox;
-    CBAllFileActions: TTICheckBox;
-    EDirName: TTIEdit;
-    EDirPath: TTIEdit;
-    ELocationName: TTIEdit;
-    ELocationBaseDir: TTIEdit;
-    CGLocationSubdirs: TTICheckGroup;
-    CBFileActionDelete: TTICheckBox;
-    CBFileActionCompress: TTICheckBox;
-    CBFileActionLocationName: TTIComboBox;
-    EFileActionName: TTIEdit;
-    EFileActionExtensions: TTIEdit;
-    SEFileActionMinCompressSize: TTISpinEdit;
-    CBLogAllFiles: TTICheckBox;
-    CGScheduleDays: TTICheckGroup;
-    EDailyAt: TTIEdit;
-    RGScheduleMode: TTIRadioGroup;
-    SEHourlyAt: TTISpinEdit;
-    TSScheduling: TTabSheet;
-    ToolButton1: TToolButton;
-    TBNewItem: TToolButton;
-    TBDeleteItem: TToolButton;
-    TSLocations: TTabSheet;
-    TSFileActions: TTabSheet;
-    TSOptions: TTabSheet;
-    TBMain: TToolBar;
-    TBQuit: TToolButton;
-    ToolButton2: TToolButton;
-    TBNew: TToolButton;
-    TBOpen: TToolButton;
-    TBSave: TToolButton;
-    procedure ADeleteItemExecute(Sender: TObject);
-    procedure ADeleteItemUpdate(Sender: TObject);
-    procedure AExecuteUpdate(Sender: TObject);
-    procedure ANewExecute(Sender: TObject);
-    procedure ANewItemExecute(Sender: TObject);
-    procedure AOpenExecute(Sender: TObject);
-    procedure AQuitExecute(Sender: TObject);
-    procedure ASaveAsExecute(Sender: TObject);
-    procedure ASaveExecute(Sender: TObject);
-    procedure ASaveUpdate(Sender: TObject);
-    procedure ATestExecute(Sender: TObject);
-    procedure ActionChanged(Sender: TObject);
-    procedure CBFileActionCompressChange(Sender: TObject);
-    procedure LocationSubdirsItemClick(Sender: TObject; Index: integer);
-    procedure DirectoryChanged(Sender: TObject);
-    procedure FormCloseQuery(Sender: TObject; var CanClose: boolean);
-    procedure FormShow(Sender: TObject);
-    procedure LocationChanged(Sender: TObject);
-    procedure LVDirectoriesSelectItem(Sender: TObject; Item: TListItem;
-      Selected: Boolean);
-    procedure LVFileActionsSelectItem(Sender: TObject; Item: TListItem;
-      Selected: Boolean);
-    procedure LVLocationsSelectItem(Sender: TObject; Item: TListItem;
-      Selected: Boolean);
-    procedure OptionsChanged(Sender: TObject);
-    procedure PCConfigChange(Sender: TObject);
-    procedure SBDirPathClick(Sender: TObject);
-    procedure SBLocationPathClick(Sender: TObject);
-    procedure ScheduleModeChanged(Sender: TObject);
-  private
-    { private declarations }
-    FCleaner : TCleanDirs;
-    // For easy access
-    FLocations : TLocations;
-    FDirectories : TDirectories;
-    FFileActions : TFileActions;
-    // Currently shown
-    FLocation : TLocation;
-    FDirectory : TDirectory;
-    FFileAction : TFileAction;
-    // Tracking changes
-    FLocationChanged,
-    FDirectoryChanged,
-    FFileActionChanged,
-    FOptionChanged : Boolean;
-    procedure CheckScheduleMode;
-    procedure RunConfig(ACleaner: TCleanDirs; TestOnly: Boolean);
-    Procedure SaveCurrentRTTI;
-    procedure CheckInit;
-    procedure ClearChanged;
-    Function DataModified : Boolean;
-    procedure CheckCompressMinSize;
-    function CheckSave: Boolean;
-    procedure DeleteDirectory;
-    procedure DeleteFileAction;
-    procedure DeleteItem;
-    function DeleteListItem(LV: TListView): TListItem;
-    procedure DeleteLocation;
-    function HaveDirectory: Boolean;
-    function HaveFileAction: Boolean;
-    function HaveItem: Boolean;
-    function HaveLocation: Boolean;
-    procedure LoadFile(AFileName: String);
-    procedure NewConfig;
-    procedure NewItem;
-    procedure NewDirectory;
-    procedure NewFileAction;
-    procedure NewLocation;
-    function OpenFile: Boolean;
-    procedure RefreshDirectoryItem(LI: TListItem);
-    procedure RefreshFileActionItem(LI: TListItem);
-    procedure RefreshLocationItem(LI: TListItem);
-    function SaveData: Boolean;
-    function SaveDataAs: Boolean;
-    Function Selectdir(Current : String) : String;
-    procedure ShowDirectoryItem(LI: TListItem);
-    procedure ShowFileActionItem(LI: TListItem);
-    procedure ShowLocationItem(LI: TListItem);
-    procedure UpdateActionLocations(Loc: TLocations);
-  public
-    { public declarations }
-    Procedure ShowDiskCleaner(ACleaner : TCleanDirs);
-    Procedure ShowLocations(ALocations : TLocations);
-    Procedure ShowDirectories(ADirectories : TDirectories);
-    Procedure ShowFileActions(AFileActions : TFileActions);
-  end;
+    TMainForm = class ( TForm ):
+        AExecute : TAction
+        ATest : TAction
+        ADeleteItem : TAction
+        ANewItem : TAction
+        AQuit : TAction
+        ASaveAs : TAction
+        ASave : TAction
+        AOpen : TAction
+        ANew : TAction
+        ALMain : TActionList
+        ILMain : TImageList
+        Label1 : TLabel
+        Label2 : TLabel
+        Label3 : TLabel
+        Label4 : TLabel
+        Label5 : TLabel
+        Label6 : TLabel
+        Label7 : TLabel
+        LEDailyAt : TLabel
+        LSEHourlyAt : TLabel
+        LSEFileActionMinCompressSize : TLabel
+        LELocationName : TLabel
+        LVFileActions : TListView
+        LVLocations : TListView
+        LVDirectories : TListView
+        MIRun : TMenuItem
+        MITest : TMenuItem
+        MRun : TMenuItem
+        MIDeleteItem : TMenuItem
+        MINewItem : TMenuItem
+        MItems : TMenuItem
+        MIQuit : TMenuItem
+        MISep1 : TMenuItem
+        MISaveAs : TMenuItem
+        MISave : TMenuItem
+        MIOpen : TMenuItem
+        MNew : TMenuItem
+        MFile : TMenuItem
+        MMMain : TMainMenu
+        ODConfig : TOpenDialog
+        PFileAction : TPanel
+        PLocation : TPanel
+        PCConfig : TPageControl
+        POptions : TPanel
+        PDirectories : TPanel
+        SBLocationPath : TSpeedButton
+        SDConfig : TSaveDialog
+        SDDir : TSelectDirectoryDialog
+        SBDirPath : TSpeedButton
+        CBDirEnabled : TTICheckBox
+        CBDirRecurse : TTICheckBox
+        CBStopOnError : TTICheckBox
+        CBAllFileActions : TTICheckBox
+        EDirName : TTIEdit
+        EDirPath : TTIEdit
+        ELocationName : TTIEdit
+        ELocationBaseDir : TTIEdit
+        CGLocationSubdirs : TTICheckGroup
+        CBFileActionDelete : TTICheckBox
+        CBFileActionCompress : TTICheckBox
+        CBFileActionLocationName : TTIComboBox
+        EFileActionName : TTIEdit
+        EFileActionExtensions : TTIEdit
+        SEFileActionMinCompressSize : TTISpinEdit
+        CBLogAllFiles : TTICheckBox
+        CGScheduleDays : TTICheckGroup
+        EDailyAt : TTIEdit
+        RGScheduleMode : TTIRadioGroup
+        SEHourlyAt : TTISpinEdit
+        TSScheduling : TTabSheet
+        ToolButton1 : TToolButton
+        TBNewItem : TToolButton
+        TBDeleteItem : TToolButton
+        TSLocations : TTabSheet
+        TSFileActions : TTabSheet
+        TSOptions : TTabSheet
+        TBMain : TToolBar
+        TBQuit : TToolButton
+        ToolButton2 : TToolButton
+        TBNew : TToolButton
+        TBOpen : TToolButton
+        TBSave : TToolButton
+        procedure ADeleteItemExecute ( Sender : TObject )
+        procedure ADeleteItemUpdate ( Sender : TObject )
+        procedure AExecuteUpdate ( Sender : TObject )
+        procedure ANewExecute ( Sender : TObject )
+        procedure ANewItemExecute ( Sender : TObject )
+        procedure AOpenExecute ( Sender : TObject )
+        procedure AQuitExecute ( Sender : TObject )
+        procedure ASaveAsExecute ( Sender : TObject )
+        procedure ASaveExecute ( Sender : TObject )
+        procedure ASaveUpdate ( Sender : TObject )
+        procedure ATestExecute ( Sender : TObject )
+        procedure ActionChanged ( Sender : TObject )
+        procedure CBFileActionCompressChange ( Sender : TObject )
+        procedure LocationSubdirsItemClick ( Sender : TObject ; Index : integer )
+        procedure DirectoryChanged ( Sender : TObject )
+        procedure FormCloseQuery ( Sender : TObject ; var CanClose : boolean )
+        procedure FormShow ( Sender : TObject )
+        procedure LocationChanged ( Sender : TObject )
+        procedure LVDirectoriesSelectItem ( Sender : TObject ; Item : TListItem ; Selected : Boolean )
+        procedure LVFileActionsSelectItem ( Sender : TObject ; Item : TListItem ; Selected : Boolean )
+        procedure LVLocationsSelectItem ( Sender : TObject ; Item : TListItem ; Selected : Boolean )
+        procedure OptionsChanged ( Sender : TObject )
+        procedure PCConfigChange ( Sender : TObject )
+        procedure SBDirPathClick ( Sender : TObject )
+        procedure SBLocationPathClick ( Sender : TObject )
+        procedure ScheduleModeChanged ( Sender : TObject )
+        private
+        { private declarations }
+        FCleaner : TCleanDirs
+        // For easy access
+        FLocations : TLocations
+        FDirectories : TDirectories
+        FFileActions : TFileActions
+        // Currently shown
+        FLocation : TLocation
+        FDirectory : TDirectory
+        FFileAction : TFileAction
+        // Tracking changes
+        FLocationChanged , FDirectoryChanged , FFileActionChanged , FOptionChanged : Boolean
+        procedure CheckScheduleMode
+        procedure RunConfig ( ACleaner : TCleanDirs ; TestOnly : Boolean )
+        Procedure SaveCurrentRTTI
+        procedure CheckInit
+        procedure ClearChanged
+        Function DataModified : Boolean
+        procedure CheckCompressMinSize
+        function CheckSave : Boolean
+        procedure DeleteDirectory
+        procedure DeleteFileAction
+        procedure DeleteItem
+        function DeleteListItem ( LV : TListView ) : TListItem
+        procedure DeleteLocation
+        function HaveDirectory : Boolean
+        function HaveFileAction : Boolean
+        function HaveItem : Boolean
+        function HaveLocation : Boolean
+        procedure LoadFile ( AFileName : String )
+        procedure NewConfig
+        procedure NewItem
+        procedure NewDirectory
+        procedure NewFileAction
+        procedure NewLocation
+        function OpenFile : Boolean
+        procedure RefreshDirectoryItem ( LI : TListItem )
+        procedure RefreshFileActionItem ( LI : TListItem )
+        procedure RefreshLocationItem ( LI : TListItem )
+        function SaveData : Boolean
+        function SaveDataAs : Boolean
+        Function Selectdir ( Current : String ) : String
+        procedure ShowDirectoryItem ( LI : TListItem )
+        procedure ShowFileActionItem ( LI : TListItem )
+        procedure ShowLocationItem ( LI : TListItem )
+        procedure UpdateActionLocations ( Loc : TLocations )
+        public
+        { public declarations }
+        Procedure ShowDiskCleaner ( ACleaner : TCleanDirs )
+        Procedure ShowLocations ( ALocations : TLocations )
+        Procedure ShowDirectories ( ADirectories : TDirectories )
+        Procedure ShowFileActions ( AFileActions : TFileActions )
 
 var
-  MainForm: TMainForm;
+    MainForm : TMainForm
 
 implementation
 
 {$R *.lfm}
 
-uses
-   frmLog,
-   typinfo;
+uses frmLog , typinfo
 
-ResourceString
-  SYes             = 'Yes';
-  SNo              = 'No';
-  SSubdirExtension = 'Extension';
-  SSubdirYear      = 'Year';
-  SSubdirMonth     = 'Month';
-  SSubdirDay       = 'Day';
-  SSubdirDate      = 'Date';
-  SSubdirHour      = 'Hour';
-  SSubdirMin       = 'Min';
-  SSubdirTime      = 'Time';
-  SDataChanged     = 'The configuration has changed. Save changes ?';
-  
+resourcestring
+    SYes = 'Yes'
+    SNo = 'No'
+    SSubdirExtension = 'Extension'
+    SSubdirYear = 'Year'
+    SSubdirMonth = 'Month'
+    SSubdirDay = 'Day'
+    SSubdirDate = 'Date'
+    SSubdirHour = 'Hour'
+    SSubdirMin = 'Min'
+    SSubdirTime = 'Time'
+    SDataChanged = 'The configuration has changed. Save changes ?'
 
-Function BoolStr(B : Boolean) : String;
+Function BoolStr ( B : Boolean ) : String:
 
-begin
-  if B then
-    Result:=SYes
-  else
-    Result:=SNo;
-end;
+    if B then:
+        Result := SYes
+    else:
+        Result := SNo
 
-Function SubdirsToStr(S : TSubDirs) : String;
+Function SubdirsToStr ( S : TSubDirs ) : String:
 
-  Procedure AddToResult(Const ToAdd: String);
-  
-  begin
-    If (Result<>'') then
-      Result:=Result+',';
-    Result:=Result+ToAdd
-      
-  end;
+    Procedure AddToResult ( Const ToAdd : String ):
 
-Var
-  D : TSubDir;
-  A : String;
+        If ( Result <> '' ) then:
+            Result := Result + ','
+        Result := Result + ToAdd
 
-begin
-  Result:='';
-  For D:=Low(TSubDir) to High(TSubDir) do
-    If D in S then
-      begin
-      case D of
-        sdExtension : A:=SSubDirExtension;
-        sdYear      : A:=SSubDirYear;
-        sdMonth     : A:=SSubDirMonth;
-        sdDay       : A:=SSubDirDay;
-        sdDate      : A:=SSubDirDate;
-        sdHour      : A:=SSubDirHour;
-        sdMin       : A:=SSubDirMin;
-        sdTime      : A:=SSubDirTime;
-      else
-        A:='?';
-      end;
-      AddToResult(A);
-      end;
-end;
+    var
+        D : TSubDir
+        A : String
+
+    Result := ''
+    For D := Low ( TSubDir ) to High ( TSubDir ) do:
+        If D in S then:
+            case D of:
+                sdExtension:
+                    A := SSubDirExtension
+                sdYear:
+                    A := SSubDirYear
+                sdMonth:
+                    A := SSubDirMonth
+                sdDay:
+                    A := SSubDirDay
+                sdDate:
+                    A := SSubDirDate
+                sdHour:
+                    A := SSubDirHour
+                sdMin:
+                    A := SSubDirMin
+                sdTime:
+                    A := SSubDirTime
+                else:
+                    A := '?'
+            AddToResult ( A )
 
 { TMainForm }
 
-procedure TMainForm.ANewExecute(Sender: TObject);
-begin
-  NewConfig;
-end;
+procedure TMainForm . ANewExecute ( Sender : TObject ):
+    NewConfig
 
-procedure TMainForm.ADeleteItemExecute(Sender: TObject);
-begin
-  DeleteItem;
-end;
+procedure TMainForm . ADeleteItemExecute ( Sender : TObject ):
+    DeleteItem
 
-procedure TMainForm.ADeleteItemUpdate(Sender: TObject);
-begin
-  (Sender as Taction).Enabled:=HaveItem;
-end;
+procedure TMainForm . ADeleteItemUpdate ( Sender : TObject ):
+    ( Sender as Taction ) . Enabled := HaveItem
 
-procedure TMainForm.AExecuteUpdate(Sender: TObject);
-begin
-  (Sender as Taction).Enabled:=(FCleaner<>Nil) and (FFileActions.Count>0);
-end;
+procedure TMainForm . AExecuteUpdate ( Sender : TObject ):
+    ( Sender as Taction ) . Enabled := ( FCleaner <> Nil ) and ( FFileActions . Count > 0 )
 
-procedure TMainForm.ANewItemExecute(Sender: TObject);
-begin
-  NewItem;
-end;
+procedure TMainForm . ANewItemExecute ( Sender : TObject ):
+    NewItem
 
-procedure TMainForm.AOpenExecute(Sender: TObject);
-begin
-  OpenFile;
-end;
+procedure TMainForm . AOpenExecute ( Sender : TObject ):
+    OpenFile
 
-procedure TMainForm.AQuitExecute(Sender: TObject);
-begin
-  Close;
-end;
+procedure TMainForm . AQuitExecute ( Sender : TObject ):
+    Close
 
-procedure TMainForm.ASaveAsExecute(Sender: TObject);
-begin
-  SaveDataAs;
-end;
+procedure TMainForm . ASaveAsExecute ( Sender : TObject ):
+    SaveDataAs
 
-procedure TMainForm.ASaveExecute(Sender: TObject);
-begin
-  SaveData;
-end;
+procedure TMainForm . ASaveExecute ( Sender : TObject ):
+    SaveData
 
-procedure TMainForm.ASaveUpdate(Sender: TObject);
-begin
-  (Sender as Taction).Enabled:=DataModified;
-end;
+procedure TMainForm . ASaveUpdate ( Sender : TObject ):
+    ( Sender as Taction ) . Enabled := DataModified
 
-procedure TMainForm.ATestExecute(Sender: TObject);
-begin
-  RunConfig(FCleaner,(Sender=ATest));
-end;
+procedure TMainForm . ATestExecute ( Sender : TObject ):
+    RunConfig ( FCleaner , ( Sender = ATest ) )
 
-procedure TMainForm.ActionChanged(Sender: TObject);
-begin
-  RefreshFileActionItem(LVFileActions.Selected);
-  FFileActionChanged:=True;
-end;
+procedure TMainForm . ActionChanged ( Sender : TObject ):
+    RefreshFileActionItem ( LVFileActions . Selected )
+    FFileActionChanged := True
 
+procedure TMainForm . FormCloseQuery ( Sender : TObject ; var CanClose : boolean ):
+    CanClose := CheckSave
 
-procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: boolean);
-begin
-  CanClose:=CheckSave;
-end;
+procedure TMainForm . FormShow ( Sender : TObject ):
+    CheckInit
 
-procedure TMainForm.FormShow(Sender: TObject);
-begin
-  CheckInit;
-end;
+Function TMainForm . Selectdir ( Current : String ) : String:
 
-Function TMainForm.Selectdir(Current : String) : String;
-
-begin
-  With SDDir do
-    begin
-    If (Current<>'') then
-      InitialDir:=Current
-    else
-      InitialDir:=UserDir;
-    If Execute then
-      Result:=FileName
-    else
-      Result:=Current;
-    end;
-end;
+    With SDDir do:
+        If ( Current <> '' ) then:
+            InitialDir := Current
+        else:
+            InitialDir := UserDir
+        If Execute then:
+            Result := FileName
+        else:
+            Result := Current
 
 { ---------------------------------------------------------------------
   Config file management;
   ---------------------------------------------------------------------}
 
-procedure TMainForm.NewConfig;
+procedure TMainForm . NewConfig:
 
-begin
-  If Not CheckSave Then
-    Exit;
-  FreeAndNil(FCleaner);
-  ShowDiskCleaner(TCleanDirs.Create(Self));
-end;
+    If Not CheckSave Then:
+        Exit
+    FreeAndNil ( FCleaner )
+    ShowDiskCleaner ( TCleanDirs . Create ( Self ) )
 
-procedure TMainForm.ShowDiskCleaner(ACleaner: TCleanDirs);
-begin
-  FCleaner:=ACleaner;
-  CBStopOnError.Link.TIObject:=FCleaner;
-  CBAllFileActions.Link.TIObject:=FCleaner;
-  CBLogAllFiles.Link.TIObject:=FCleaner;
-  RGScheduleMode.link.TIObject:=FCLeaner;
-  CGScheduleDays.link.TIObject:=FCLeaner;
-  EDailyAt.Link.TIObject:=FCleaner;
-  SEHourlyAt.Link.TIObject:=FCleaner;
-  ShowDirectories(FCleaner.Directories);
-  ShowLocations(FCleaner.Locations);
-  ShowFileActions(FCleaner.FileActions);
-  ClearChanged;
-end;
+procedure TMainForm . ShowDiskCleaner ( ACleaner : TCleanDirs ):
+    FCleaner := ACleaner
+    CBStopOnError . Link . TIObject := FCleaner
+    CBAllFileActions . Link . TIObject := FCleaner
+    CBLogAllFiles . Link . TIObject := FCleaner
+    RGScheduleMode . link . TIObject := FCLeaner
+    CGScheduleDays . link . TIObject := FCLeaner
+    EDailyAt . Link . TIObject := FCleaner
+    SEHourlyAt . Link . TIObject := FCleaner
+    ShowDirectories ( FCleaner . Directories )
+    ShowLocations ( FCleaner . Locations )
+    ShowFileActions ( FCleaner . FileActions )
+    ClearChanged
 
-Procedure TMainForm.ClearChanged;
+Procedure TMainForm . ClearChanged:
 
-begin
-  FLocationChanged:=False;
-  FDirectoryChanged:=False;
-  FFileActionChanged:=False;
-  FOptionChanged:=False;
-end;
+    FLocationChanged := False
+    FDirectoryChanged := False
+    FFileActionChanged := False
+    FOptionChanged := False
 
-procedure TMainForm.SaveCurrentRTTI;
+procedure TMainForm . SaveCurrentRTTI:
 
-Var
-  C : TWinControl;
-  L : TPropertyLink;
+    var
+        C : TWinControl
+        L : TPropertyLink
 
-begin
-  C:=Self.ActiveControl;
-  If Assigned(C) then
-    begin
-    If IsPublishedProp(C,'Link') then
-      begin
-      L:=GetObjectProp(C,'Link',TPropertyLink) as TPropertyLink;
-      L.SaveToProperty;
-      end;
-    end;
-end;
+    C := Self . ActiveControl
+    If Assigned ( C ) then:
+        If IsPublishedProp ( C , 'Link' ) then:
+            L := GetObjectProp ( C , 'Link' , TPropertyLink ) as TPropertyLink
+            L . SaveToProperty
 
-function TMainForm.DataModified: Boolean;
-begin
-  Result:=FOptionChanged
-          or FDirectoryChanged
-          or FFileActionChanged
-          or FLocationChanged;
-end;
+function TMainForm . DataModified : Boolean:
+    Result := FOptionChanged or FDirectoryChanged or FFileActionChanged or FLocationChanged
 
+Function TMainForm . CheckSave : Boolean:
+    // Return true if all OK, false if cancelled
 
-Function TMainForm.CheckSave : Boolean; // Return true if all OK, false if cancelled
+    SaveCurrentRTTI
+    Result := Not DataModified
+    If Not Result then:
+        Result := True
+        case MessageDlg ( SDataChanged , mtWarning , [ mbYes , mbNo , mbCancel ] , 0 ) of:
+            mrYes:
+                Result := SaveData
+            mrCancel:
+                Result := False
 
-begin
-  SaveCurrentRTTI;
-  Result:=Not DataModified;
-  If Not Result then
-    begin
-    Result:=True;
-    case MessageDlg(SDataChanged,mtWarning,[mbYes,mbNo,mbCancel],0) of
-      mrYes    : Result:=SaveData;
-      mrCancel : Result:=False;
-    end;
-    end;
-end;
+Function TMainForm . SaveData : Boolean:
 
-Function TMainForm.SaveData : Boolean;
+    If ( FCleaner . ConfigFile <> '' ) then:
+        FCleaner . SaveToFile ( FCleaner . ConfigFile )
+        ClearChanged
+    else:
+        Result := SaveDataAs
 
-begin
-  If (FCleaner.ConfigFile<>'') then
-    begin
-    FCleaner.SaveToFile(FCleaner.ConfigFile);
-    ClearChanged;
-    end
-  else
-    Result:=SaveDataAs;
-end;
+Function TMainForm . SaveDataAs : Boolean:
 
-Function TMainForm.SaveDataAs : Boolean;
+    With SDConfig do:
+        FileName := FCleaner . ConfigFile
+        Result := Execute
+        If Result then:
+            FCleaner . SaveToFile ( FileName )
+            ClearChanged
 
-begin
-  With SDConfig do
-    begin
-    FileName:=FCleaner.ConfigFile;
-    Result:=Execute;
-    If Result then
-      begin
-      FCleaner.SaveToFile(FileName);
-      ClearChanged;
-      end;
-    end;
-end;
+Function TMainForm . OpenFile : Boolean:
 
-Function TMainForm.OpenFile : Boolean;
+    Result := CheckSave
+    If Result then:
+        With ODConfig do:
+            Result := Execute
+            If Result then:
+                LoadFile ( FileName )
 
-begin
-  Result:=CheckSave;
-  If Result then
-    With ODConfig do
-      begin
-      Result:=Execute;
-      If Result then
-        LoadFile(FileName);
-      end;
-end;
+procedure TMainForm . LoadFile ( AFileName : String ):
 
-procedure TMainForm.LoadFile(AFileName : String);
+    var
+        D : TCleanDirs
 
-Var
-  D : TCleanDirs;
-  
-begin
-  D:=TCleanDirs.Create(Self);
-  Try
-    D.LoadFromFile(UTF8ToSys(AFileName));
-  except
-    D.Free;
-    Raise;
-  end;
-  FreeAndNil(FCleaner);
-  ShowDiskCleaner(D);
-end;
+    D := TCleanDirs . Create ( Self )
+    try:
+        D . LoadFromFile ( UTF8ToSys ( AFileName ) )
+    except:
+        D . Free
+        Raise
+    FreeAndNil ( FCleaner )
+    ShowDiskCleaner ( D )
 
-procedure TMainForm.CheckInit;
+procedure TMainForm . CheckInit:
 
-begin
-  If (Application.ParamCount>0) and FileExistsUTF8(Application.Params[1]) then
-    LoadFile(Application.Params[1])
-  else
-    NewConfig;
-end;
+    If ( Application . ParamCount > 0 ) and FileExistsUTF8 ( Application . Params [ 1 ] ) then:
+        LoadFile ( Application . Params [ 1 ] )
+    else:
+        NewConfig
 
-procedure TMainForm.NewItem;
+procedure TMainForm . NewItem:
 
-Var
-  TS : TTabSheet;
+    var
+        TS : TTabSheet
 
-begin
-  SaveCurrentRTTI;
-  TS:=PCConfig.ActivePage;
-  If (TS=TSOptions) then
-    NewDirectory
-  else If (TS=TSLocations) then
-    NewLocation
-  else if (TS=TSFileActions) then
-    NewFileAction;
-end;
+    SaveCurrentRTTI
+    TS := PCConfig . ActivePage
+    If ( TS = TSOptions ) then:
+        NewDirectory
+    else if ( TS = TSLocations ) then:
+        NewLocation
+    else if ( TS = TSFileActions ) then:
+        NewFileAction
 
-procedure TMainForm.DeleteItem;
+procedure TMainForm . DeleteItem:
 
-Var
-  TS : TTabSheet;
+    var
+        TS : TTabSheet
 
-begin
-  TS:=PCConfig.ActivePage;
-  If (TS=TSOptions) then
-    DeleteDirectory
-  else If (TS=TSLocations) then
-    DeleteLocation
-  else if (TS=TSFileActions) then
-    DeleteFileAction;
-end;
+    TS := PCConfig . ActivePage
+    If ( TS = TSOptions ) then:
+        DeleteDirectory
+    else if ( TS = TSLocations ) then:
+        DeleteLocation
+    else if ( TS = TSFileActions ) then:
+        DeleteFileAction
 
-Function TMainForm.HaveItem : Boolean;
+Function TMainForm . HaveItem : Boolean:
 
-Var
-  TS : TTabSheet;
+    var
+        TS : TTabSheet
 
-begin
-  Result:=False;
-  TS:=PCConfig.ActivePage;
-  If (TS=TSOptions) then
-    Result:=HaveDirectory
-  else If (TS=TSLocations) then
-    Result:=HaveLocation
-  else if (TS=TSFileActions) then
-    Result:=HaveFileAction
-end;
+    Result := False
+    TS := PCConfig . ActivePage
+    If ( TS = TSOptions ) then:
+        Result := HaveDirectory
+    else if ( TS = TSLocations ) then:
+        Result := HaveLocation
+    else if ( TS = TSFileActions ) then:
+        Result := HaveFileAction
 
-procedure TMainForm.OptionsChanged(Sender: TObject);
-begin
-  FOptionChanged:=True;
-end;
+procedure TMainForm . OptionsChanged ( Sender : TObject ):
+    FOptionChanged := True
 
-procedure TMainForm.PCConfigChange(Sender: TObject);
-begin
-  If (PCConfig.ActivePage=TSFileActions) and Assigned(FLocations) then
-    UpdateActionLocations(FLocations);
-end;
+procedure TMainForm . PCConfigChange ( Sender : TObject ):
+    If ( PCConfig . ActivePage = TSFileActions ) and Assigned ( FLocations ) then:
+        UpdateActionLocations ( FLocations )
 
-procedure TMainForm.RunConfig(ACleaner : TCleanDirs; TestOnly :  Boolean);
+procedure TMainForm . RunConfig ( ACleaner : TCleanDirs ; TestOnly : Boolean ):
 
-Var
-  LO : Boolean;
-  F : TLogForm;
+    var
+        LO : Boolean
+        F : TLogForm
 
-begin
-  LO:=ACleaner.LogOnly;
-  try
-    ACleaner.LogOnly:=TestOnly;
-    F:=TLogForm.Create(Self);
-    try
-      F.Cleaner:=ACleaner;
-      F.ShowModal;
-    finally
-      F.Free;
-    end;
-  finally
-    ACleaner.LogOnly:=LO;
-  end;
-end;
+    LO := ACleaner . LogOnly
+    try:
+        ACleaner . LogOnly := TestOnly
+        F := TLogForm . Create ( Self )
+        try:
+            F . Cleaner := ACleaner
+            F . ShowModal
+        finally:
+            F . Free
+    finally:
+        ACleaner . LogOnly := LO
 
-procedure TMainForm.ScheduleModeChanged(Sender: TObject);
-begin
-  CheckScheduleMode;
-  OptionsChanged(Sender);
-end;
+procedure TMainForm . ScheduleModeChanged ( Sender : TObject ):
+    CheckScheduleMode
+    OptionsChanged ( Sender )
 
-procedure TMainForm.CheckScheduleMode;
+procedure TMainForm . CheckScheduleMode:
 
-Var
-  D : Boolean;
+    var
+        D : Boolean
 
-
-begin
-  D:=(RGScheduleMode.ItemIndex=0);
-  EDailyAt.Enabled:=D;
-  SEHourlyAt.Enabled:=Not D;
-end;
-
+    D := ( RGScheduleMode . ItemIndex = 0 )
+    EDailyAt . Enabled := D
+    SEHourlyAt . Enabled := Not D
 
 { ---------------------------------------------------------------------
   Directories
   ---------------------------------------------------------------------}
 
+procedure TMainForm . ShowDirectories ( ADirectories : TDirectories ):
 
-procedure TMainForm.ShowDirectories(ADirectories: TDirectories);
+    var
+        LI : TListItem
+        D : TDirectory
+        I : Integer
 
-Var
-  LI : TListItem;
-  D : TDirectory;
-  I : Integer;
-  
-begin
-  FDirectories:=ADirectories;
-  With LVDirectories do
-    begin
-    BeginUpdate;
-    Try
-      Items.Clear;
-      For I:=0 to FDirectories.Count-1 do
-        begin
-        D:=FDirectories[i];
-        LI:=LVDirectories.Items.Add;
-        LI.Data:=D;
-        RefreshDirectoryItem(LI);
-        end;
-      If (LVDirectories.Items.Count>0) then
-        ShowDirectoryItem(LVDirectories.Items[i])
-      else
-        ShowDirectoryItem(Nil)
-    Finally
-      EndUpdate;
-    end;
-    end;
-end;
+    FDirectories := ADirectories
+    With LVDirectories do:
+        BeginUpdate
+        try:
+            Items . Clear
+            For I := 0 to FDirectories . Count - 1 do:
+                D := FDirectories [ i ]
+                LI := LVDirectories . Items . Add
+                LI . Data := D
+                RefreshDirectoryItem ( LI )
+            If ( LVDirectories . Items . Count > 0 ) then:
+                ShowDirectoryItem ( LVDirectories . Items [ i ] )
+            else:
+                ShowDirectoryItem ( Nil )
+        finally:
+            EndUpdate
 
+procedure TMainForm . LVDirectoriesSelectItem ( Sender : TObject ; Item : TListItem ; Selected : Boolean ):
+    If Selected then:
+        ShowDirectoryItem ( Item )
+    else:
+        ShowDirectoryItem ( Nil )
 
-procedure TMainForm.LVDirectoriesSelectItem(Sender: TObject; Item: TListItem;
-  Selected: Boolean);
-begin
-  If Selected then
-    ShowDirectoryItem(Item)
-  else
-    ShowDirectoryItem(Nil);
-end;
+procedure TMainForm . RefreshDirectoryItem ( LI : TListItem ):
 
+    var
+        D : TDirectory
 
+    If Not Assigned ( Li ) then:
+        Exit
+    D := TDirectory ( LI . Data )
+    LI . Caption := BoolStr ( D . Enabled )
+    LI . SubItems . Clear
+    LI . SubItems . Add ( BoolStr ( D . Recurse ) )
+    LI . SubItems . Add ( D . Name )
+    LI . SubItems . Add ( D . Path )
 
-procedure TMainForm.RefreshDirectoryItem(LI: TListItem);
+procedure TMainForm . ShowDirectoryItem ( LI : TListItem ):
 
-Var
-  D : TDirectory;
+    If ( LI = Nil ) then:
+        FDirectory := Nil
+    else:
+        FDirectory := TDirectory ( LI . Data )
+    EDirName . Link . TIObject := FDirectory
+    EDirPath . Link . TIObject := FDirectory
+    CBDirEnabled . Link . TIObject := FDirectory
+    CBDirRecurse . link . TIOBject := FDirectory
 
-begin
-  If Not Assigned(Li) then
-    Exit;
-  D:=TDirectory(LI.Data);
-  LI.Caption:=BoolStr(D.Enabled);
-  LI.SubItems.Clear;
-  LI.SubItems.Add(BoolStr(D.Recurse));
-  LI.SubItems.Add(D.Name);
-  LI.SubItems.Add(D.Path);
-end;
+procedure TMainForm . NewDirectory:
 
+    var
+        D : TDirectory
+        LI : TListItem
 
-procedure TMainForm.ShowDirectoryItem(LI: TListItem);
+    RefreshDirectoryItem ( LVDirectories . Selected )
+    D := FDirectories . AddDirectory
+    LI := LVDirectories . Items . Add
+    LI . Data := D
+    LVDirectories . Selected := LI
+    RefreshDirectoryItem ( LI )
+    ShowDirectoryItem ( LI )
+    FDirectoryChanged := True
 
-begin
-  If (LI=Nil) then
-    FDirectory:=Nil
-  else
-    FDirectory:=TDirectory(LI.Data);
-  EDirName.Link.TIObject:=FDirectory;
-  EDirPath.Link.TIObject:=FDirectory;
-  CBDirEnabled.Link.TIObject:=FDirectory;
-  CBDirRecurse.link.TIOBject:=FDirectory;
-end;
+Function TMainForm . DeleteListItem ( LV : TListView ) : TListItem:
 
+    var
+        LI : TListItem
+        I : Integer
 
-procedure TMainForm.NewDirectory;
+    Result := Nil
+    LI := LV . Selected
+    if ( Li <> Nil ) then:
+        I := LI . Index
+        LI . Free
+        If ( I >= LV . Items . Count ) then:
+            Dec ( I )
+        If ( i >= 0 ) and ( I < LV . Items . Count ) then:
+            Result := LV . Items [ I ]
 
-Var
-  D : TDirectory;
-  LI : TListItem;
+procedure TMainForm . DeleteDirectory:
 
-begin
-  RefreshDirectoryItem(LVDirectories.Selected);
-  D:=FDirectories.AddDirectory;
-  LI:=LVDirectories.Items.Add;
-  LI.Data:=D;
-  LVDirectories.Selected:=LI;
-  RefreshDirectoryItem(LI);
-  ShowDirectoryItem(LI);
-  FDirectoryChanged:=True;
-end;
+    FreeAndNil ( FDirectory )
+    ShowDirectoryItem ( DeleteListItem ( LVDirectories ) )
+    FDirectoryChanged := True
 
+Function TMainForm . HaveDirectory : Boolean:
 
-Function TMainForm.DeleteListItem(LV : TListView) : TListItem;
+    Result := ( FDirectory <> Nil )
 
-Var
-  LI : TListItem;
-  I : Integer;
+procedure TMainForm . DirectoryChanged ( Sender : TObject ):
+    RefreshDirectoryItem ( LVDirectories . Selected )
+    FDirectoryChanged := True
 
-begin
-  Result:=Nil;
-  LI:=LV.Selected;
-  if (Li<>Nil) then
-    begin
-    I:=LI.Index;
-    LI.Free;
-    If (I>=LV.Items.Count) then
-      Dec(I);
-    If (i>=0) and (I<LV.Items.Count) then
-      Result:=LV.Items[I];
-    end;
-end;
+procedure TMainForm . SBDirPathClick ( Sender : TObject ):
 
-procedure TMainForm.DeleteDirectory;
-
-begin
-  FreeAndNil(FDirectory);
-  ShowDirectoryItem(DeleteListItem(LVDirectories));
-  FDirectoryChanged:=True;
-end;
-
-Function TMainForm.HaveDirectory : Boolean;
-
-begin
-  Result:=(FDirectory<>Nil);
-end;
-
-procedure TMainForm.DirectoryChanged(Sender: TObject);
-begin
-  RefreshDirectoryItem(LVDirectories.Selected);
-  FDirectoryChanged:=True;
-end;
-
-
-procedure TMainForm.SBDirPathClick(Sender: TObject);
-
-begin
-  If Assigned(FDirectory) then
-    begin
-    FDirectory.Path:=SelectDir(FDirectory.Path);
-    EDirPath.Link.LoadFromProperty;
-    end;
-end;
+    If Assigned ( FDirectory ) then:
+        FDirectory . Path := SelectDir ( FDirectory . Path )
+        EDirPath . Link . LoadFromProperty
 
 { ---------------------------------------------------------------------
   Locations
   ---------------------------------------------------------------------}
-  
-procedure TMainForm.LVLocationsSelectItem(Sender: TObject; Item: TListItem;
-  Selected: Boolean);
-begin
-  If Selected then
-    ShowLocationItem(Item)
-  else
-    ShowLocationItem(Nil)
-end;
 
-procedure TMainForm.LocationChanged(Sender: TObject);
-begin
-  RefreshLocationItem(LVLocations.Selected);
-  FLocationChanged:=True;
-end;
+procedure TMainForm . LVLocationsSelectItem ( Sender : TObject ; Item : TListItem ; Selected : Boolean ):
+    If Selected then:
+        ShowLocationItem ( Item )
+    else:
+        ShowLocationItem ( Nil )
 
-procedure TMainForm.LocationSubdirsItemClick(Sender: TObject; Index: integer);
-begin
-  LocationChanged(Sender);
-end;
+procedure TMainForm . LocationChanged ( Sender : TObject ):
+    RefreshLocationItem ( LVLocations . Selected )
+    FLocationChanged := True
 
+procedure TMainForm . LocationSubdirsItemClick ( Sender : TObject ; Index : integer ):
+    LocationChanged ( Sender )
 
-procedure TMainForm.SBLocationPathClick(Sender: TObject);
-begin
-  If Assigned(FLocation) then
-    begin
-    FLocation.BasePath:=SelectDir(FLocation.BasePath);
-    ELocationBaseDir.Link.LoadFromProperty;
-    end;
-end;
+procedure TMainForm . SBLocationPathClick ( Sender : TObject ):
+    If Assigned ( FLocation ) then:
+        FLocation . BasePath := SelectDir ( FLocation . BasePath )
+        ELocationBaseDir . Link . LoadFromProperty
 
+procedure TMainForm . ShowLocations ( ALocations : TLocations ):
 
-procedure TMainForm.ShowLocations(ALocations: TLocations);
+    var
+        LI : TListItem
+        L : TLocation
+        I : Integer
 
-Var
-  LI : TListItem;
-  L : TLocation;
-  I : Integer;
+    FLocations := ALocations
+    With LVLocations do:
+        BeginUpdate
+        try:
+            Items . Clear
+            For I := 0 to FLocations . Count - 1 do:
+                L := FLocations [ i ]
+                LI := LVLocations . Items . Add
+                LI . Data := L
+                RefreshLocationItem ( LI )
+            If ( LVLocations . Items . Count > 0 ) then:
+                ShowLocationItem ( LVLocations . Items [ i ] )
+            else:
+                ShowLocationItem ( Nil )
+        finally:
+            EndUpdate
+    UpdateActionLocations ( ALocations )
 
-begin
-  FLocations:=ALocations;
-  With LVLocations do
-    begin
-    BeginUpdate;
-    Try
-      Items.Clear;
-      For I:=0 to FLocations.Count-1 do
-        begin
-        L:=FLocations[i];
-        LI:=LVLocations.Items.Add;
-        LI.Data:=L;
-        RefreshLocationItem(LI);
-        end;
-      If (LVLocations.Items.Count>0) then
-        ShowLocationItem(LVLocations.Items[i])
-      else
-        ShowLocationItem(Nil)
-    Finally
-      EndUpdate;
-    end;
-    end;
-  UpdateActionLocations(ALocations);
-end;
+procedure TMainForm . RefreshLocationItem ( LI : TListItem ):
 
-procedure TMainForm.RefreshLocationItem(LI: TListItem);
+    var
+        L : TLocation
 
-Var
-  L : TLocation;
+    If Not Assigned ( Li ) then:
+        Exit
+    L := TLocation ( LI . Data )
+    LI . Caption := L . Name
+    LI . SubItems . Clear
+    LI . SubItems . Add ( L . BasePath )
+    LI . SubItems . Add ( SubdirsToStr ( L . SubDirs ) )
 
-begin
-  If Not Assigned(Li) then
-    Exit;
-  L:=TLocation(LI.Data);
-  LI.Caption:=L.Name;
-  LI.SubItems.Clear;
-  LI.SubItems.Add(L.BasePath);
-  LI.SubItems.Add(SubdirsToStr(L.SubDirs));
-end;
+procedure TMainForm . ShowLocationItem ( LI : TListItem ):
 
+    If ( LI = Nil ) then:
+        FLocation := Nil
+    else:
+        FLocation := TLocation ( LI . Data )
+    ELocationName . Link . TIObject := FLocation
+    ELocationBaseDir . Link . TIObject := FLocation
+    CGLocationSubdirs . Link . TIObject := FLocation
 
-procedure TMainForm.ShowLocationItem(LI: TListItem);
+procedure TMainForm . UpdateActionLocations ( Loc : TLocations ):
 
-begin
-  If (LI=Nil) then
-    FLocation:=Nil
-  else
-    FLocation:=TLocation(LI.Data);
-  ELocationName.Link.TIObject:=FLocation;
-  ELocationBaseDir.Link.TIObject:=FLocation;
-  CGLocationSubdirs.Link.TIObject:=FLocation;
-end;
+    var
+        I , J : Integer
 
-procedure TMainForm.UpdateActionLocations(Loc : TLocations);
+    With CBFileActionLocationName . Items do:
+        BeginUpdate
+        try:
+            Clear
+            For I := 0 to Loc . Count - 1 do:
+                J := Add ( Loc [ i ] . Name )
+                Objects [ J ] := Loc [ i ]
+        finally:
+            EndUpdate
 
-Var
-  I,J : Integer;
+procedure TMainForm . NewLocation:
 
-begin
-  With CBFileActionLocationName.Items do
-    begin
-    BeginUpdate;
-    Try
-      Clear;
-      For I:=0 to Loc.Count-1 do
-        begin
-        J:=Add(Loc[i].Name);
-        Objects[J]:=Loc[i];
-        end;
-    Finally
-      EndUpdate;
-    end;
-    end;
-end;
+    var
+        D : TLocation
+        LI : TListItem
 
-procedure TMainForm.NewLocation;
+    RefreshLocationItem ( LVLocations . Selected )
+    D := FLocations . AddLocation
+    LI := LVLocations . Items . Add
+    LI . Data := D
+    LVLocations . Selected := LI
+    RefreshLocationItem ( LI )
+    ShowLocationItem ( LI )
+    FLocationChanged := True
 
-Var
-  D : TLocation;
-  LI : TListItem;
+procedure TMainForm . DeleteLocation:
 
-begin
-  RefreshLocationItem(LVLocations.Selected);
-  D:=FLocations.AddLocation;
-  LI:=LVLocations.Items.Add;
-  LI.Data:=D;
-  LVLocations.Selected:=LI;
-  RefreshLocationItem(LI);
-  ShowLocationItem(LI);
-  FLocationChanged:=True;
-end;
+    FreeAndNil ( FLocation )
+    ShowDirectoryItem ( DeleteListItem ( LVLocations ) )
 
-procedure TMainForm.DeleteLocation;
+Function TMainForm . HaveLocation : Boolean:
 
-begin
-  FreeAndNil(FLocation);
-  ShowDirectoryItem(DeleteListItem(LVLocations));
-end;
-
-Function TMainForm.HaveLocation : Boolean;
-
-begin
-  Result:=(FLocation<>Nil)
-end;
+    Result := ( FLocation <> Nil )
 
 { ---------------------------------------------------------------------
   FileActions
   ---------------------------------------------------------------------}
-  
-procedure TMainForm.LVFileActionsSelectItem(Sender: TObject; Item: TListItem;
-  Selected: Boolean);
-begin
-  If Selected then
-    ShowFileActionItem(Item)
-  else
-    ShowFileActionItem(Nil)
-end;
 
-procedure TMainForm.CBFileActionCompressChange(Sender: TObject);
-begin
-  ActionChanged(Sender);
-  CheckCompressMinSize;
-end;
+procedure TMainForm . LVFileActionsSelectItem ( Sender : TObject ; Item : TListItem ; Selected : Boolean ):
+    If Selected then:
+        ShowFileActionItem ( Item )
+    else:
+        ShowFileActionItem ( Nil )
 
-procedure TMainForm.ShowFileActions(AFileActions: TFileActions);
+procedure TMainForm . CBFileActionCompressChange ( Sender : TObject ):
+    ActionChanged ( Sender )
+    CheckCompressMinSize
 
-Var
-  LI : TListItem;
-  A : TFileAction;
-  I : Integer;
+procedure TMainForm . ShowFileActions ( AFileActions : TFileActions ):
 
-begin
-  FFileActions:=AFileActions;
-  With LVFileActions do
-    begin
-    BeginUpdate;
-    Try
-      Items.Clear;
-      For I:=0 to FFileActions.Count-1 do
-        begin
-        A:=FFileActions[i];
-        LI:=LVFileActions.Items.Add;
-        LI.Data:=A;
-        RefreshFileActionItem(LI);
-        end;
-      If (LVFileActions.Items.Count>0) then
-        ShowFileActionItem(LVFileActions.Items[i])
-      else
-        ShowFileActionItem(Nil)
-    Finally
-      EndUpdate;
-    end;
-    end;
-end;
+    var
+        LI : TListItem
+        A : TFileAction
+        I : Integer
 
-procedure TMainForm.RefreshFileActionItem(LI: TListItem);
+    FFileActions := AFileActions
+    With LVFileActions do:
+        BeginUpdate
+        try:
+            Items . Clear
+            For I := 0 to FFileActions . Count - 1 do:
+                A := FFileActions [ i ]
+                LI := LVFileActions . Items . Add
+                LI . Data := A
+                RefreshFileActionItem ( LI )
+            If ( LVFileActions . Items . Count > 0 ) then:
+                ShowFileActionItem ( LVFileActions . Items [ i ] )
+            else:
+                ShowFileActionItem ( Nil )
+        finally:
+            EndUpdate
 
-Var
-  A : TFileAction;
+procedure TMainForm . RefreshFileActionItem ( LI : TListItem ):
 
-begin
-  If Not Assigned(Li) then
-    Exit;
-  A:=TFileAction(LI.Data);
-  LI.Caption:=A.Name;
-  LI.SubItems.Clear;
-  LI.SubItems.Add(A.Extensions);
-  LI.SubItems.Add(A.LocationName);
-  LI.SubItems.Add(BoolStr(A.Delete));
-  LI.SubItems.Add(BoolStr(A.Compress));
-  LI.SubItems.Add(IntToStr(A.MinCompressSize));
-  LI.SubItems.Add(BoolStr(A.CaseSensitive));
-end;
+    var
+        A : TFileAction
 
+    If Not Assigned ( Li ) then:
+        Exit
+    A := TFileAction ( LI . Data )
+    LI . Caption := A . Name
+    LI . SubItems . Clear
+    LI . SubItems . Add ( A . Extensions )
+    LI . SubItems . Add ( A . LocationName )
+    LI . SubItems . Add ( BoolStr ( A . Delete ) )
+    LI . SubItems . Add ( BoolStr ( A . Compress ) )
+    LI . SubItems . Add ( IntToStr ( A . MinCompressSize ) )
+    LI . SubItems . Add ( BoolStr ( A . CaseSensitive ) )
 
-procedure TMainForm.ShowFileActionItem(LI: TListItem);
+procedure TMainForm . ShowFileActionItem ( LI : TListItem ):
 
-begin
-  If (LI=Nil) then
-    FFileAction:=Nil
-  else
-    FFileAction:=TFileAction(LI.Data);
-  EFileActionName.Link.TIObject:=FFileAction;
-  EFileActionExtensions.Link.TIObject:=FFileAction;
-  CBFileActionLocationName.Link.TIObject:=FFileAction;
-  // Bug in control: the items list is cleared !!
-//  UpdateActionLocations(FLocations);
-  CBFileActionDelete.Link.TIObject:=FFileAction;
-  CBFileActionCompress.Link.TIObject:=FFileAction;
-  SEFileActionMinCompressSize.Link.TIObject:=FFileAction;
-  CheckCompressMinSize;
-end;
+    If ( LI = Nil ) then:
+        FFileAction := Nil
+    else:
+        FFileAction := TFileAction ( LI . Data )
+    EFileActionName . Link . TIObject := FFileAction
+    EFileActionExtensions . Link . TIObject := FFileAction
+    CBFileActionLocationName . Link . TIObject := FFileAction
+    // Bug in control: the items list is cleared !!
+    //  UpdateActionLocations(FLocations);
+    CBFileActionDelete . Link . TIObject := FFileAction
+    CBFileActionCompress . Link . TIObject := FFileAction
+    SEFileActionMinCompressSize . Link . TIObject := FFileAction
+    CheckCompressMinSize
 
-procedure TMainForm.CheckCompressMinSize;
+procedure TMainForm . CheckCompressMinSize:
 
-begin
-  With SEFileActionMinCompressSize do
-    begin
-    Enabled:=CBFileActionCompress.State=cbChecked;
-    If Not enabled then
-      SEFileActionMinCompressSize.Value:=0;
-    LSEFileActionMinCompressSize.Enabled:=Enabled;
-    end;
-end;
+    With SEFileActionMinCompressSize do:
+        Enabled := CBFileActionCompress . State = cbChecked
+        If Not enabled then:
+            SEFileActionMinCompressSize . Value := 0
+        LSEFileActionMinCompressSize . Enabled := Enabled
 
-procedure TMainForm.NewFileAction;
+procedure TMainForm . NewFileAction:
 
-Var
-  D : TFileAction;
-  LI : TListItem;
+    var
+        D : TFileAction
+        LI : TListItem
 
-begin
-  RefreshFileActionItem(LVFileActions.Selected);
-  D:=FFileActions.AddFileAction;
-  LI:=LVFileActions.Items.Add;
-  LI.Data:=D;
-  LVFileActions.Selected:=LI;
-  RefreshFileActionItem(LI);
-  ShowFileActionItem(LI);
-  FFileActionChanged:=True;
-end;
+    RefreshFileActionItem ( LVFileActions . Selected )
+    D := FFileActions . AddFileAction
+    LI := LVFileActions . Items . Add
+    LI . Data := D
+    LVFileActions . Selected := LI
+    RefreshFileActionItem ( LI )
+    ShowFileActionItem ( LI )
+    FFileActionChanged := True
 
-procedure TMainForm.DeleteFileAction;
+procedure TMainForm . DeleteFileAction:
 
-begin
-  FreeAndNil(FFileAction);
-  ShowDirectoryItem(DeleteListItem(LVFileActions));
-  FFileActionChanged:=True;
-end;
+    FreeAndNil ( FFileAction )
+    ShowDirectoryItem ( DeleteListItem ( LVFileActions ) )
+    FFileActionChanged := True
 
-Function TMainForm.HaveFileAction : Boolean;
+Function TMainForm . HaveFileAction : Boolean:
 
-begin
-  Result:=(FFileAction<>Nil)
-end;
+    Result := ( FFileAction <> Nil )
 
 end.
-

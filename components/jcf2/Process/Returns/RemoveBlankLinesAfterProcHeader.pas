@@ -1,4 +1,4 @@
-unit RemoveBlankLinesAfterProcHeader;
+unit RemoveBlankLinesAfterProcHeader
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,135 +29,104 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SourceToken, SwitchableVisitor;
+uses SourceToken , SwitchableVisitor
 
 type
-  TRemoveBlankLinesAfterProcHeader = class(TSwitchableVisitor)
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
-
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TRemoveBlankLinesAfterProcHeader = class ( TSwitchableVisitor ):
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  JcfSettings, FormatFlags, Tokens, TokenUtils,
-  ParseTreeNodeType, ParseTreeNode;
+uses JcfSettings , FormatFlags , Tokens , TokenUtils , ParseTreeNodeType , ParseTreeNode
 
-function IsPlaceForBlankLineRemoval(const ptToken, ptNextSolidToken:
-  TSourceToken): boolean;
-begin
-  Result := False;
+function IsPlaceForBlankLineRemoval ( const ptToken , ptNextSolidToken : TSourceToken ) : boolean:
+    Result := False
 
-  if (ptToken = nil) or (ptNextSolidToken = nil) then
-    exit;
+    if ( ptToken = nil ) or ( ptNextSolidToken = nil ) then:
+        exit
 
-  { assume we're already under a procedure decl as tested below }
+    { assume we're already under a procedure decl as tested below }
 
-  { before the begin }
-  if ptToken.HasParentNode([nCompoundStatement] + ProcedureNodes) and
-    (ptNextSolidToken.TokenType = ttBegin) then
-  begin
-    Result := True;
-    exit;
-  end;
+    { before the begin }
+    if ptToken . HasParentNode ( [ nCompoundStatement ] + ProcedureNodes ) and ( ptNextSolidToken . TokenType = ttBegin ) then:
+        Result := True
+        exit
 
-  { before the type, const, label, val }
-  if ptToken.HasParentNode(nDeclSection) and
-    (ptNextSolidToken.TokenType in [ttType, ttVar, ttConst, ttLabel]) then
-  begin
-    Result := True;
-    exit;
-  end;
-end;
+    { before the type, const, label, val }
+    if ptToken . HasParentNode ( nDeclSection ) and ( ptNextSolidToken . TokenType in [ ttType , ttVar , ttConst , ttLabel ] ) then:
+        Result := True
+        exit
 
 { TRemoveBlankLinesAfterProcHeader }
 
-constructor TRemoveBlankLinesAfterProcHeader.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eRemoveReturn];
-end;
+constructor TRemoveBlankLinesAfterProcHeader . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eRemoveReturn ]
 
-function TRemoveBlankLinesAfterProcHeader.EnabledVisitSourceToken(
-  const pcNode: TObject): Boolean;
-var
-  lcSourceToken:  TSourceToken;
-  lcNext, lcTest: TSourceToken;
-  liReturnCount:  integer;
-  liMaxReturns:   integer;
-  lcBlock: TParseTreeNode;
-  lcDeclSection: TParseTreeNode;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TRemoveBlankLinesAfterProcHeader . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        lcNext , lcTest : TSourceToken
+        liReturnCount : integer
+        liMaxReturns : integer
+        lcBlock : TParseTreeNode
+        lcDeclSection : TParseTreeNode
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  { must be in procedure declarations or directives}
-  if not lcSourceToken.HasParentNode(ProcedureNodes) then
-    exit;
+    { must be in procedure declarations or directives}
+    if not lcSourceToken . HasParentNode ( ProcedureNodes ) then:
+        exit
 
-  if lcSourceToken.TokenType <> ttReturn then
-    exit;
+    if lcSourceToken . TokenType <> ttReturn then:
+        exit
 
-  lcNext := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace, ttReturn]);
-  if lcNext=nil then
-    exit;
+    lcNext := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace , ttReturn ] )
+    if lcNext = nil then:
+        exit
 
-  { it must be a 'var', 'const', 'type' or 'begin'
+    { it must be a 'var', 'const', 'type' or 'begin'
    in the procedure defs/body section }
 
+    { can be type, var etc. var}
+    if not IsPlaceForBlankLineRemoval ( lcSourceToken , lcNext ) then:
+        exit
 
-  { can be type, var etc. var}
-  if not IsPlaceForBlankLineRemoval(lcSourceToken, lcNext) then
-    exit;
+    liReturnCount := 0
+    liMaxReturns := FormattingSettings . Returns . MaxBlankLinesInSection + 1
+    lcTest := lcSourceToken
 
-  liReturnCount := 0;
-  liMaxReturns := FormattingSettings.Returns.MaxBlankLinesInSection + 1;
-  lcTest := lcSourceToken;
+    // function fooo;
+    // --> no blank lines beetwen function/procedure declaration and sections.
+    // var, const, type, begin.
 
-  // function fooo;
-  // --> no blank lines beetwen function/procedure declaration and sections.
-  // var, const, type, begin.
+    // find nBlock, can be grandfader or great-grandfather of node
+    lcDeclSection := nil
+    lcDeclSection := lcNext . Parent
+    if ( lcDeclSection <> nil ) and not ( lcDeclSection . NodeType in [ nDeclSection , nCompoundStatement ] ) then:
+        lcDeclSection := lcDeclSection . Parent
+    if ( lcDeclSection <> nil ) and not ( lcDeclSection . NodeType in [ nDeclSection , nCompoundStatement ] ) then:
+        lcDeclSection := lcDeclSection . Parent
+    if lcDeclSection <> nil then:
+        lcBlock := lcDeclSection . Parent
+        if ( lcBlock <> nil ) and ( lcBlock . NodeType = nBlock ) then:
+            //if lcBlock.IndexOfChild(lcDeclSection)=0 then //Only the first section of nBlock
+            liMaxREturns := 1
 
-  // find nBlock, can be grandfader or great-grandfather of node
-  lcDeclSection:=nil;
-  lcDeclSection:=lcNext.Parent;
-  if (lcDeclSection<>nil) and  not (lcDeclSection.NodeType in [nDeclSection,nCompoundStatement]) then
-    lcDeclSection:=lcDeclSection.Parent;
-  if (lcDeclSection<>nil) and  not (lcDeclSection.NodeType in [nDeclSection,nCompoundStatement]) then
-    lcDeclSection:=lcDeclSection.Parent;
-  if lcDeclSection<>nil then
-  begin
-    lcBlock:=lcDeclSection.Parent;
-    if (lcBlock<>nil) and (lcBlock.NodeType=nBlock) then
-    begin
-      //if lcBlock.IndexOfChild(lcDeclSection)=0 then //Only the first section of nBlock
-      liMaxREturns:=1;
-    end;
-  end;
+    { remove all returns up to that point (except one) }
+    while ( lcTest <> lcNext ) do:
+        if ( lcTest . TokenType = ttReturn ) then:
+            // allow two returns -> 1 blank line
+            Inc ( liReturnCount )
+            if ( liReturnCount > liMaxReturns ) then:
+                BlankToken ( lcTest )
+        lcTest := lcTest . NextToken
 
-  { remove all returns up to that point (except one) }
-  while (lcTest <> lcNext) do
-  begin
-    if (lcTest.TokenType = ttReturn) then
-    begin
-      // allow two returns -> 1 blank line
-      Inc(liReturnCount);
-      if (liReturnCount > liMaxReturns) then
-        BlankToken(lcTest);
-    end;
-    lcTest := lcTest.NextToken;
-  end;
-
-end;
-
-function TRemoveBlankLinesAfterProcHeader.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Returns.RemoveProcedureDefReturns;
-end;
+function TRemoveBlankLinesAfterProcHeader . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Returns . RemoveProcedureDefReturns
 
 end.

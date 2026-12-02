@@ -15,42 +15,34 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit lr_fpc;
+unit lr_fpc
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,Graphics,LCLType,LCLIntf;
+uses Classes , SysUtils , Graphics , LCLType , LCLIntf
 
-function CopyPalette(Source: hPalette): hPalette;
+function CopyPalette ( Source : hPalette ) : hPalette
 
 implementation
 
-function CopyPalette(Source: hPalette): hPalette;
-var
-  LP: ^TLogPalette;
-  NumEntries: integer;
-begin
-  Result := 0;
-  GetMem(LP, Sizeof(TLogPalette) + 256*Sizeof(TPaletteEntry));
-  try
-    with LP^ do
-      begin
-      palVersion := $300;
-      palNumEntries := 256;
-      NumEntries := GetPaletteEntries(Source, 0, 256, palPalEntry);
-      if NumEntries > 0 then
-        begin
-        palNumEntries := NumEntries;
-        Result := CreatePalette(LP^);
-        end;
-      end;
-  finally
-    FreeMem(LP, Sizeof(TLogPalette) + 256*Sizeof(TPaletteEntry));
-  end;
-end;
+function CopyPalette ( Source : hPalette ) : hPalette:
+    var
+        LP : ^ TLogPalette
+        NumEntries : integer
+    Result := 0
+    GetMem ( LP , Sizeof ( TLogPalette ) + 256 * Sizeof ( TPaletteEntry ) )
+    try:
+        with LP ^ do:
+            palVersion := $300
+            palNumEntries := 256
+            NumEntries := GetPaletteEntries ( Source , 0 , 256 , palPalEntry )
+            if NumEntries > 0 then:
+                palNumEntries := NumEntries
+                Result := CreatePalette ( LP ^ )
+    finally:
+        FreeMem ( LP , Sizeof ( TLogPalette ) + 256 * Sizeof ( TPaletteEntry ) )
 
 end.
-

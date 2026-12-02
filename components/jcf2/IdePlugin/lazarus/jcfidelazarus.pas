@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit jcfidelazarus;
@@ -22,9 +22,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('JcfIdeRegister', @JcfIdeRegister.Register);
+ RegisterUnit('JcfIdeRegister', @JcfIdeRegister.Register);
 end;
 
 initialization
-  RegisterPackage('jcfidelazarus', @Register);
+ RegisterPackage('jcfidelazarus', @Register);
 end.

@@ -6,32 +6,32 @@
 
 	This file is included by all AppKit application source files for easy building.  Using this file is preferred over importing individual files because it will use a precompiled version.
 }
-unit appkit;
+unit appkit
 
 {$ifdef fpc}
-  {$mode objfpc}
-  {$packrecords c}
+{$mode objfpc}
+{$packrecords c}
 {$endif}
 
 interface
 
-uses MacOSAll, lobjc, foundation;
+uses MacOSAll , lobjc , foundation
 
 {$define HEADER}
 {$include AppKit.inc}
 {$undef HEADER}
 
 type
-{$define FORWARD}
-{$include AppKit.inc}
-{$undef FORWARD}
+    {$define FORWARD}
+    {$include AppKit.inc}
+    {$undef FORWARD}
 
-{$define CLASSES}
-{$include AppKit.inc}
-{$undef CLASSES}
+    {$define CLASSES}
+    {$include AppKit.inc}
+    {$undef CLASSES}
 
 var
-  NSApp: NSApplication;
+    NSApp : NSApplication
 
 implementation
 
@@ -40,4 +40,3 @@ implementation
 {$undef IMPLEMENTATION}
 
 end.
-

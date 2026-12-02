@@ -18,20 +18,13 @@
  *                                                                         *
  ***************************************************************************
 }
-program NoteBk;
+program NoteBk:
 
-{$mode objfpc}
-{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces,
-  Forms,
-  NoteBku;
+    uses Interfaces , Forms , NoteBku
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
-
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

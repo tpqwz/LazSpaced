@@ -1,4 +1,4 @@
-unit PreProcessorExpressionTokens;
+unit PreProcessorExpressionTokens
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -38,130 +38,101 @@ interface
   and a list class
 }
 
-uses Contnrs;
+uses Contnrs
 
 type
 
-  TPreProcessorSymbol =
-    (eNone, eIdentifier,
     // symbols with fixed text
-    eOpenBracket, eCloseBracket, eDefined, eDeclared,
-    eAnd, eOr, eNot, eTrue, eFalse);
+    TPreProcessorSymbol = ( eNone , eIdentifier , eOpenBracket , eCloseBracket , eDefined , eDeclared , eAnd , eOr , eNot , eTrue , eFalse )
 
-{ used to recognise tokens - all expect identifiers have fixed text }
+    { used to recognise tokens - all expect identifiers have fixed text }
 const
-  SYMBOL_DATA: array[eOpenBracket .. eFalse] of string =
-    ('(', ')', 'defined', 'declared', 'and', 'or', 'not', 'true', 'false');
+    SYMBOL_DATA : array [ eOpenBracket .. eFalse ] of string = ( '(' , ')' , 'defined' , 'declared' , 'and' , 'or' , 'not' , 'true' , 'false' )
 
 type
 
-  TPreProcessorExpressionToken = class(TObject)
-  private
-    feSymbol: TPreProcessorSymbol;
-    fsSourceCode: string;
-  public
-    property Symbol: TPreProcessorSymbol Read feSymbol Write feSymbol;
-    property SourceCode: string Read fsSOurceCode Write fsSourceCode;
-  end;
+    TPreProcessorExpressionToken = class ( TObject ):
+        private
+        feSymbol : TPreProcessorSymbol
+        fsSourceCode : string
+        public
+        property Symbol : TPreProcessorSymbol Read feSymbol Write feSymbol
+        property SourceCode : string Read fsSOurceCode Write fsSourceCode
 
-  TPreProcessorExpressionTokenList = class(TObject)
-  private
-    fcList: TObjectList;
+    TPreProcessorExpressionTokenList = class ( TObject ):
+        private
+        fcList : TObjectList
 
-    function GetItems(const piIndex: integer): TPreProcessorExpressionToken;
-    function GetCount: integer;
-  public
-    constructor Create;
-    destructor Destroy; override;
+        function GetItems ( const piIndex : integer ) : TPreProcessorExpressionToken
+        function GetCount : integer
+        public
+        constructor Create
+        destructor Destroy; override;
+        function Add ( const peSymbol : TPreProcessorSymbol ; psText : string ) : TPreProcessorExpressionToken
+        procedure Clear
 
-    function Add(const peSymbol: TPreProcessorSymbol;
-      psText: string): TPreProcessorExpressionToken;
-    procedure Clear;
+        property Items [ const piIndex : integer ] : TPreProcessorExpressionToken Read GetItems
+        property Count : integer Read GetCount
 
-    property Items[const piIndex: integer]: TPreProcessorExpressionToken Read GetItems;
-    property Count: integer Read GetCount;
-  end;
-
-function PreProcessorSymbolToString(const peSymbol: TPreProcessorSymbol): string;
+function PreProcessorSymbolToString ( const peSymbol : TPreProcessorSymbol ) : string
 
 implementation
 
-uses SysUtils;
+uses SysUtils
 
-
-function PreProcessorSymbolToString(const peSymbol: TPreProcessorSymbol): string;
-begin
-  case peSymbol of
-    eNone:
-      Result := 'No symbol';
-    eIdentifier:
-      Result := 'identifier';
-    eOpenBracket:
-      Result := '(';
-    eCloseBracket:
-      Result := ')';
-    eDefined:
-      Result := 'defined';
-    eAnd:
-      Result := 'and';
-    eOr:
-      Result := 'or';
-    eNot:
-      Result := 'not';
-    eTrue:
-      Result := 'true';
-    eFalse:
-      Result := 'false';
-    else
-      Assert(False);
-  end;
-
-end;
+function PreProcessorSymbolToString ( const peSymbol : TPreProcessorSymbol ) : string:
+    case peSymbol of:
+        eNone:
+            Result := 'No symbol'
+        eIdentifier:
+            Result := 'identifier'
+        eOpenBracket:
+            Result := '('
+        eCloseBracket:
+            Result := ')'
+        eDefined:
+            Result := 'defined'
+        eAnd:
+            Result := 'and'
+        eOr:
+            Result := 'or'
+        eNot:
+            Result := 'not'
+        eTrue:
+            Result := 'true'
+        eFalse:
+            Result := 'false'
+        else:
+            Assert ( False )
 
 { TPreProcessorExpressionTokenList }
 
-function TPreProcessorExpressionTokenList.Add(const peSymbol: TPreProcessorSymbol;
-  psText: string): TPreProcessorExpressionToken;
-begin
-  Result := TPreProcessorExpressionToken.Create;
-  Result.Symbol := peSymbol;
-  Result.SourceCode := psText;
+function TPreProcessorExpressionTokenList . Add ( const peSymbol : TPreProcessorSymbol ; psText : string ) : TPreProcessorExpressionToken:
+    Result := TPreProcessorExpressionToken . Create
+    Result . Symbol := peSymbol
+    Result . SourceCode := psText
 
-  fcList.Add(Result);
-end;
+    fcList . Add ( Result )
 
-procedure TPreProcessorExpressionTokenList.Clear;
-begin
-  fcList.Clear;
-end;
+procedure TPreProcessorExpressionTokenList . Clear:
+    fcList . Clear
 
-constructor TPreProcessorExpressionTokenList.Create;
-begin
-  inherited;
-  // thiws is an owning list
-  fcList := TObjectList.Create;
-end;
+constructor TPreProcessorExpressionTokenList . Create:
+    inherited
+    // thiws is an owning list
+    fcList := TObjectList . Create
 
-destructor TPreProcessorExpressionTokenList.Destroy;
-begin
-  FreeAndNil(fcList);
-  inherited;
+destructor TPreProcessorExpressionTokenList . Destroy:
+    FreeAndNil ( fcList )
+    inherited
 
-end;
+function TPreProcessorExpressionTokenList . GetCount : integer:
+    Result := fcList . Count
 
-function TPreProcessorExpressionTokenList.GetCount: integer;
-begin
-  Result := fcList.Count;
-end;
-
-function TPreProcessorExpressionTokenList.GetItems(
-  const piIndex: integer): TPreProcessorExpressionToken;
-begin
-  if piIndex < fcList.Count then
-    Result := TPreProcessorExpressionToken(fcList[piIndex])
-  else
-    Result := nil;
-end;
-
+function TPreProcessorExpressionTokenList . GetItems ( const piIndex : integer ) : TPreProcessorExpressionToken:
+    if piIndex < fcList . Count then:
+        Result := TPreProcessorExpressionToken ( fcList [ piIndex ] )
+    else:
+        Result := nil
 
 end.

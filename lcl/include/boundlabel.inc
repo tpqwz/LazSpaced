@@ -12,19 +12,15 @@
  *****************************************************************************
 }
 
-
 { TBoundLabel }
 
-constructor TBoundLabel.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-  Name := 'SubLabel';
-  Alignment := taLeftJustify;
-  Layout := tlCenter;
-  SetSubComponent(True);
-  if Assigned(TheOwner) then
-    Caption := TheOwner.Name;
-end;
-
+constructor TBoundLabel . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
+    Name := 'SubLabel'
+    Alignment := taLeftJustify
+    Layout := tlCenter
+    SetSubComponent ( True )
+    if Assigned ( TheOwner ) then:
+        Caption := TheOwner . Name
 
 // included by extctrls.pp

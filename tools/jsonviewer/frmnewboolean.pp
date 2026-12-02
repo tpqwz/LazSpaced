@@ -17,40 +17,38 @@
   to the Free Software Foundation, Inc., 51 Franklin Street - Fifth Floor,
   Boston, MA 02110-1335, USA.
 }
-unit frmNewBoolean;
+unit frmNewBoolean
 
 {$mode objfpc}
 
 interface
 
-uses
-  Forms, ButtonPanel, StdCtrls;
+uses Forms , ButtonPanel , StdCtrls
 
 type
 
-  { TNewBooleanForm }
+    { TNewBooleanForm }
 
-  TNewBooleanForm = class(TForm)
-    BPNewBoolean: TButtonPanel;
-    CBValue: TCheckBox;
-    Ename: TEdit;
-    Label1: TLabel;
-    procedure FormCloseQuery(Sender: TObject; var CanClose: boolean);
-  private
-    function GetAllowName: Boolean;
-    function GetMemberName: String;
-    function GetValue: Boolean;
-    procedure SetAllowName(const AValue: Boolean);
-    procedure SetMemberName(const AValue: String);
-    procedure SetValue(const AValue: Boolean);
-  public
-    Property AllowName:  Boolean Read GetAllowName Write SetAllowName;
-    Property MemberName : String Read GetMemberName Write SetMemberName;
-    Property Value : Boolean Read GetValue Write SetValue;
-  end;
+    TNewBooleanForm = class ( TForm ):
+        BPNewBoolean : TButtonPanel
+        CBValue : TCheckBox
+        Ename : TEdit
+        Label1 : TLabel
+        procedure FormCloseQuery ( Sender : TObject ; var CanClose : boolean )
+        private
+        function GetAllowName : Boolean
+        function GetMemberName : String
+        function GetValue : Boolean
+        procedure SetAllowName ( const AValue : Boolean )
+        procedure SetMemberName ( const AValue : String )
+        procedure SetValue ( const AValue : Boolean )
+        public
+        Property AllowName : Boolean Read GetAllowName Write SetAllowName
+        Property MemberName : String Read GetMemberName Write SetMemberName
+        Property Value : Boolean Read GetValue Write SetValue
 
 var
-  NewBooleanForm: TNewBooleanForm;
+    NewBooleanForm : TNewBooleanForm
 
 implementation
 
@@ -58,40 +56,25 @@ implementation
 
 { TNewBooleanForm }
 
-procedure TNewBooleanForm.FormCloseQuery(Sender: TObject; var CanClose: boolean);
-begin
-  CanClose:=(Not AllowName) or (EName.Text<>'');
-end;
+procedure TNewBooleanForm . FormCloseQuery ( Sender : TObject ; var CanClose : boolean ):
+    CanClose := ( Not AllowName ) or ( EName . Text <> '' )
 
-function TNewBooleanForm.GetAllowName: Boolean;
-begin
-  Result:=EName.ENabled;
-end;
+function TNewBooleanForm . GetAllowName : Boolean:
+    Result := EName . ENabled
 
-function TNewBooleanForm.GetMemberName: String;
-begin
-  Result:=EName.Text;
-end;
+function TNewBooleanForm . GetMemberName : String:
+    Result := EName . Text
 
-function TNewBooleanForm.GetValue: Boolean;
-begin
-  Result:=CBValue.Checked;
-end;
+function TNewBooleanForm . GetValue : Boolean:
+    Result := CBValue . Checked
 
-procedure TNewBooleanForm.SetAllowName(const AValue: Boolean);
-begin
-  Ename.Enabled:=AValue;
-end;
+procedure TNewBooleanForm . SetAllowName ( const AValue : Boolean ):
+    Ename . Enabled := AValue
 
-procedure TNewBooleanForm.SetMemberName(const AValue: String);
-begin
-  EName.Text:=AValue;
-end;
+procedure TNewBooleanForm . SetMemberName ( const AValue : String ):
+    EName . Text := AValue
 
-procedure TNewBooleanForm.SetValue(const AValue: Boolean);
-begin
-  CBValue.Checked:=AValue;
-end;
+procedure TNewBooleanForm . SetValue ( const AValue : Boolean ):
+    CBValue . Checked := AValue
 
 end.
-

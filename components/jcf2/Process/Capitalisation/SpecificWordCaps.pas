@@ -1,4 +1,4 @@
-unit SpecificWordCaps;
+unit SpecificWordCaps
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -32,53 +32,41 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils,
-  SwitchableVisitor;
+uses SysUtils , SwitchableVisitor
 
 type
-  TSpecificWordCaps = class(TSwitchableVisitor)
-  private
-    fiCount: integer;
-    lsLastChange: string;
+    TSpecificWordCaps = class ( TSwitchableVisitor ):
+        private
+        fiCount : integer
+        lsLastChange : string
 
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-    { return true if you want the message logged}
-    function FinalSummary(out psMessage: string): boolean; override;
-  end;
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : boolean; override;
+        public
+        constructor Create; override;
+        { return true if you want the message logged}
+        function IsIncludedInSettings : boolean; override;
+        function FinalSummary ( out psMessage : string ) : boolean; override;
 
 implementation
 
-uses
-  { local }
-  SourceToken, Tokens, ParseTreeNodeType, JcfSettings, FormatFlags, jcfbaseConsts;
+{ local }
+uses SourceToken , Tokens , ParseTreeNodeType , JcfSettings , FormatFlags , jcfbaseConsts
 
+function Excluded ( const pt : TSourceToken ) : boolean:
+    Result := False
 
-function Excluded(const pt: TSourceToken): boolean;
-begin
-  Result := False;
+    { directives in context are excluded }
+    if pt . HasParentNode ( DirectiveNodes ) then:
+        Result := True
+        exit
 
-  { directives in context are excluded }
-  if pt.HasParentNode(DirectiveNodes) then
-  begin
-    Result := True;
-    exit;
-  end;
+    // asm has other rules
+    if pt . HasParentNode ( nAsm ) then:
+        Result := True
+        exit
 
-  // asm has other rules
-  if pt.HasParentNode(nAsm) then
-  begin
-    Result := True;
-    exit;
-  end;
-
-
-  { built in types that are actually being used as types are excluded
+    { built in types that are actually being used as types are excluded
     eg.
     // this use of 'integer' is definitly the type
     var li: integer;
@@ -92,71 +80,53 @@ begin
    user defined types are things that we often *want* to set a specific caps on
    so they are not excluded }
 
-  if (pt.TokenType in BuiltInTypes) and (pt.HasParentNode(nType)) then
-  begin
-    Result := True;
-    exit;
-  end;
-end;
-
+    if ( pt . TokenType in BuiltInTypes ) and ( pt . HasParentNode ( nType ) ) then:
+        Result := True
+        exit
 
 { TSpecificWordCaps }
 
-constructor TSpecificWordCaps.Create;
-begin
-  inherited;
-  fiCount      := 0;
-  lsLastChange := '';
-  FormatFlags  := FormatFlags + [eCapsSpecificWord];
-end;
+constructor TSpecificWordCaps . Create:
+    inherited
+    fiCount := 0
+    lsLastChange := ''
+    FormatFlags := FormatFlags + [ eCapsSpecificWord ]
 
-function TSpecificWordCaps.FinalSummary(out psMessage: string): boolean;
-begin
-  Result := (fiCount > 0);
-  psMessage := '';
+function TSpecificWordCaps . FinalSummary ( out psMessage : string ) : boolean:
+    Result := ( fiCount > 0 )
+    psMessage := ''
 
-  if Result then
-  begin
-    if fiCount = 1 then
-      psMessage := Format(lisMsgOneChangeWasMade,[lisMsgSpecificWordCaps, lsLastChange])
-    else
-      psMessage := Format(lisMsgChangesWhereMade, [lisMsgSpecificWordCaps, fiCount]);
-  end;
-end;
+    if Result then:
+        if fiCount = 1 then:
+            psMessage := Format ( lisMsgOneChangeWasMade , [ lisMsgSpecificWordCaps , lsLastChange ] )
+        else:
+            psMessage := Format ( lisMsgChangesWhereMade , [ lisMsgSpecificWordCaps , fiCount ] )
 
-function TSpecificWordCaps.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
-var
-  lcSourceToken: TSourceToken;
-  lsChange:      string;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+function TSpecificWordCaps . EnabledVisitSourceToken ( const pcNode : TObject ) : Boolean:
+    var
+        lcSourceToken : TSourceToken
+        lsChange : string
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-  if Excluded(lcSourceToken) then
-    exit;
+    if Excluded ( lcSourceToken ) then:
+        exit
 
-   { not in Asm statements}
-  if lcSourceToken.HasParentNode(nAsm) then
-    exit;
+    { not in Asm statements}
+    if lcSourceToken . HasParentNode ( nAsm ) then:
+        exit
 
-  if FormattingSettings.SpecificWordCaps.HasWord(lcSourceToken.SourceCode) then
-  begin
-    // get the fixed version
-    lsChange := FormattingSettings.SpecificWordCaps.CapitaliseWord(lcSourceToken.SourceCode);
+    if FormattingSettings . SpecificWordCaps . HasWord ( lcSourceToken . SourceCode ) then:
+        // get the fixed version
+        lsChange := FormattingSettings . SpecificWordCaps . CapitaliseWord ( lcSourceToken . SourceCode )
 
-    // case-sensitive test - see if anything to do.
-    if AnsiCompareStr(lcSourceToken.SourceCode, lsChange) <> 0 then
-    begin
-      lsLastChange := Format(lisMsgTo, [lcSourceToken.SourceCode, lsChange]);
-      lcSourceToken.SourceCode := lsChange;
-      Inc(fiCount);
-    end;
-  end;
-end;
+        // case-sensitive test - see if anything to do.
+        if AnsiCompareStr ( lcSourceToken . SourceCode , lsChange ) <> 0 then:
+            lsLastChange := Format ( lisMsgTo , [ lcSourceToken . SourceCode , lsChange ] )
+            lcSourceToken . SourceCode := lsChange
+            Inc ( fiCount )
 
-function TSpecificWordCaps.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.SpecificWordCaps.Enabled;
-end;
+function TSpecificWordCaps . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . SpecificWordCaps . Enabled
 
 end.

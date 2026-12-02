@@ -28,225 +28,187 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit lrSpreadSheetImportUnit;
+unit lrSpreadSheetImportUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ButtonPanel, EditBtn, fpspreadsheet, fpsTypes, LR_Class;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , StdCtrls , ButtonPanel , EditBtn , fpspreadsheet , fpsTypes , LR_Class
 
 type
 
-  { TlrSpreadSheetImportForm }
+    { TlrSpreadSheetImportForm }
 
-  TlrSpreadSheetImportForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    CheckBox1: TCheckBox;
-    Edit1: TEdit;
-    Edit2: TEdit;
-    Edit3: TEdit;
-    Edit4: TEdit;
-    Edit5: TEdit;
-    FileNameEdit1: TFileNameEdit;
-    Label1: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    Label4: TLabel;
-    procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
-  private
-    FWorkbook: TsWorkbook;
-    FWorksheet: TsWorksheet;
-    procedure DoImportFile;
-    function CalcColWidth(AWidth: Single): Integer;
-    function CalcRowHeight(AHeight: Single): Integer;
-    procedure Convert_sFont_to_Font(sFont: TsFont; AFont: TFont);
-  public
-    { public declarations }
-  end;
+    TlrSpreadSheetImportForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        CheckBox1 : TCheckBox
+        Edit1 : TEdit
+        Edit2 : TEdit
+        Edit3 : TEdit
+        Edit4 : TEdit
+        Edit5 : TEdit
+        FileNameEdit1 : TFileNameEdit
+        Label1 : TLabel
+        Label2 : TLabel
+        Label3 : TLabel
+        Label4 : TLabel
+        procedure FormClose ( Sender : TObject ; var CloseAction : TCloseAction )
+        private
+        FWorkbook : TsWorkbook
+        FWorksheet : TsWorksheet
+        procedure DoImportFile
+        function CalcColWidth ( AWidth : Single ) : Integer
+        function CalcRowHeight ( AHeight : Single ) : Integer
+        procedure Convert_sFont_to_Font ( sFont : TsFont ; AFont : TFont )
+        public
+        { public declarations }
 
 var
-  lrSpreadSheetImportForm: TlrSpreadSheetImportForm;
+    lrSpreadSheetImportForm : TlrSpreadSheetImportForm
 
 implementation
-uses fpsutils;
+uses fpsutils
 
 {$R *.lfm}
 
-function sHAToA(AValue:TsHorAlignment):TAlignment; inline;
-const
-  A:array [TsHorAlignment] of TAlignment =
-    //haDefault, haLeft, haCenter, haRight
-     (taLeftJustify, taLeftJustify, taCenter, taRightJustify,
-      taLeftJustify, taLeftJustify, taLeftJustify);
-begin
-  Result:=A[AValue];
-end;
-
+function sHAToA ( AValue : TsHorAlignment ) : TAlignment; inline:
+    const
+        //haDefault, haLeft, haCenter, haRight
+        A : array [ TsHorAlignment ] of TAlignment = ( taLeftJustify , taLeftJustify , taCenter , taRightJustify , taLeftJustify , taLeftJustify , taLeftJustify )
+    Result := A [ AValue ]
 
 //TsVertAlignment = (vaDefault, vaTop, vaCenter, vaBottom);
 //TTextLayout = (tlTop, tlCenter, tlBottom);
-function sVAToL(AValue:TsVertAlignment):TTextLayout; inline;
-const
-  A:array [TsVertAlignment] of TTextLayout =
-    //vaDefault, vaTop, vaCenter, vaBottom
-     (tlTop, tlTop, tlCenter, tlBottom);
-begin
-  Result:=A[AValue];
-end;
+function sVAToL ( AValue : TsVertAlignment ) : TTextLayout; inline:
+    const
+        //vaDefault, vaTop, vaCenter, vaBottom
+        A : array [ TsVertAlignment ] of TTextLayout = ( tlTop , tlTop , tlCenter , tlBottom )
+    Result := A [ AValue ]
 
-
-function sBorderToBorders(AValue:TsCellBorders):TfrFrameBorders;
-//TfrFrameBorder = (frbLeft, frbTop, frbRight, frbBottom);
-//TfrFrameBorders = set of TfrFrameBorder;
-//TsCellBorder = (cbNorth, cbWest, cbEast, cbSouth, cbDiagUp, cbDiagDown);
-//TsCellBorders = set of TsCellBorder;
-begin
-  Result:=[];
-  if cbNorth in AValue then
-    Result:= Result + [frbTop];
-  if cbWest in AValue then
-    Result:= Result + [frbLeft];
-  if cbEast in AValue then
-    Result:= Result + [frbRight];
-  if cbSouth in AValue then
-    Result:= Result + [frbBottom];
-end;
+function sBorderToBorders ( AValue : TsCellBorders ) : TfrFrameBorders:
+    //TfrFrameBorder = (frbLeft, frbTop, frbRight, frbBottom);
+    //TfrFrameBorders = set of TfrFrameBorder;
+    //TsCellBorder = (cbNorth, cbWest, cbEast, cbSouth, cbDiagUp, cbDiagDown);
+    //TsCellBorders = set of TsCellBorder;
+    Result := [ ]
+    if cbNorth in AValue then:
+        Result := Result + [ frbTop ]
+    if cbWest in AValue then:
+        Result := Result + [ frbLeft ]
+    if cbEast in AValue then:
+        Result := Result + [ frbRight ]
+    if cbSouth in AValue then:
+        Result := Result + [ frbBottom ]
 
 { TlrSpreadSheetImportForm }
 
-procedure TlrSpreadSheetImportForm.FormClose(Sender: TObject;
-  var CloseAction: TCloseAction);
-begin
-  if ModalResult = mrOk then
-    DoImportFile;
-end;
+procedure TlrSpreadSheetImportForm . FormClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    if ModalResult = mrOk then:
+        DoImportFile
 
-procedure TlrSpreadSheetImportForm.DoImportFile;
-var
-  Cell:PCell;
-  X, Y, DX, DY: Integer;
-  Row: Integer;
-  Col, DY1, DX1: Integer;
-  T:TfrMemoView;
-  AR1, AC1, AR2, AC2, i: Cardinal;
-begin
-  // Create the spreadsheet
-  FWorkbook := TsWorkbook.Create;
+procedure TlrSpreadSheetImportForm . DoImportFile:
+    var
+        Cell : PCell
+        X , Y , DX , DY : Integer
+        Row : Integer
+        Col , DY1 , DX1 : Integer
+        T : TfrMemoView
+        AR1 , AC1 , AR2 , AC2 , i : Cardinal
+    // Create the spreadsheet
+    FWorkbook := TsWorkbook . Create
 
-  FWorkbook.ReadFromFile(FileNameEdit1.FileName);
+    FWorkbook . ReadFromFile ( FileNameEdit1 . FileName )
 
-  FWorksheet := FWorkbook.GetFirstWorksheet;
+    FWorksheet := FWorkbook . GetFirstWorksheet
 
-  Y:=0;
-  for Row:=0 to FWorksheet.GetLastRowIndex do
-  begin
-    X:=0;
-    DY:=CalcRowHeight(FWorksheet.GetRowHeight(Row));
-    for Col:=0 to FWorksheet.GetLastColIndex do
-    begin
-      Cell := FWorksheet.FindCell(Row, Col);
+    Y := 0
+    for Row := 0 to FWorksheet . GetLastRowIndex do:
+        X := 0
+        DY := CalcRowHeight ( FWorksheet . GetRowHeight ( Row ) )
+        for Col := 0 to FWorksheet . GetLastColIndex do:
+            Cell := FWorksheet . FindCell ( Row , Col )
 
-      if Assigned(Cell) then
-      begin
-        if FWorksheet.IsMerged(Cell) then
-        begin
-          if not FWorksheet.IsMergeBase(Cell) then
-          begin
-            Inc(X, CalcColWidth(FWorksheet.GetColWidth(Col)));
-            Continue;
-          end;
+            if Assigned ( Cell ) then:
+                if FWorksheet . IsMerged ( Cell ) then:
+                    if not FWorksheet . IsMergeBase ( Cell ) then:
+                        Inc ( X , CalcColWidth ( FWorksheet . GetColWidth ( Col ) ) )
+                        Continue
 
-          FWorksheet.FindMergedRange(Cell, AR1, AC1, AR2, AC2);
-          DX1:=0;
-          DY1:=0;
+                    FWorksheet . FindMergedRange ( Cell , AR1 , AC1 , AR2 , AC2 )
+                    DX1 := 0
+                    DY1 := 0
 
-          for i:=AC1 to AC2 do
-            DX1:=DX1 +CalcColWidth(FWorksheet.GetColWidth(I));
-          for i:=AR1 to AR2 do
-            DY1:=DY1 +CalcRowHeight(FWorksheet.GetRowHeight(I));
-        end
-        else
-        begin
-          DX1:=CalcColWidth(FWorksheet.GetColWidth(Col));
-          DY1:=DY;
-        end;
+                    for i := AC1 to AC2 do:
+                        DX1 := DX1 + CalcColWidth ( FWorksheet . GetColWidth ( I ) )
+                    for i := AR1 to AR2 do:
+                        DY1 := DY1 + CalcRowHeight ( FWorksheet . GetRowHeight ( I ) )
+                else:
+                    DX1 := CalcColWidth ( FWorksheet . GetColWidth ( Col ) )
+                    DY1 := DY
 
-        T := frCreateObject(gtMemo, '', frDesigner.Page) as TfrMemoView;
+                T := frCreateObject ( gtMemo , '' , frDesigner . Page ) as TfrMemoView
 
-        if not CheckBox1.Checked then
-          T.CreateUniqueName
-        else
-          T.Name:=Format('Memo_Imp_%d_%d', [Col, Row]);
+                if not CheckBox1 . Checked then:
+                    T . CreateUniqueName
+                else:
+                    T . Name := Format ( 'Memo_Imp_%d_%d' , [ Col , Row ] )
 
-        T.x := x;
-        T.y := y;
-        T.dx:=DX1;
-        T.dy:=DY1;
+                T . x := x
+                T . y := y
+                T . dx := DX1
+                T . dy := DY1
 
-        T.Alignment:=sHAToA(FWorksheet.ReadHorAlignment(Cell));
-        T.Layout:=sVAToL(FWorksheet.ReadVertAlignment(Cell));
+                T . Alignment := sHAToA ( FWorksheet . ReadHorAlignment ( Cell ) )
+                T . Layout := sVAToL ( FWorksheet . ReadVertAlignment ( Cell ) )
 
-        T.Frames:=sBorderToBorders(FWorksheet.ReadCellBorders(Cell));
+                T . Frames := sBorderToBorders ( FWorksheet . ReadCellBorders ( Cell ) )
 
-{
+                {
         if Cell^.BackgroundColor < FWorkbook.GetPaletteSize then
           T.FillColor:=FWorkbook.GetPaletteColor(Cell^.BackgroundColor);
 }
-        T.FillColor:=FWorksheet.ReadBackgroundColor(Cell);
-        Convert_sFont_to_Font(FWorksheet.ReadCellFont(Cell), T.Font);
+                T . FillColor := FWorksheet . ReadBackgroundColor ( Cell )
+                Convert_sFont_to_Font ( FWorksheet . ReadCellFont ( Cell ) , T . Font )
 
-        T.MonitorFontChanges;
-        T.Memo.Text:=FWorksheet.ReadAsUTF8Text(Cell);
+                T . MonitorFontChanges
+                T . Memo . Text := FWorksheet . ReadAsUTF8Text ( Cell )
 
-      end
-      else
-      begin
-        T:=nil;
-      end;
-      Inc(X, CalcColWidth(FWorksheet.GetColWidth(Col)));
-    end;
-    Inc(Y, DY);
-  end;
+            else:
+                T := nil
+            Inc ( X , CalcColWidth ( FWorksheet . GetColWidth ( Col ) ) )
+        Inc ( Y , DY )
 
-  // Finalization
-  FWorksheet.Free;
-end;
+    // Finalization
+    FWorksheet . Free
 
-function TlrSpreadSheetImportForm.CalcColWidth(AWidth: Single): Integer;
-var
-  w0: Integer;
-begin
-  Convert_sFont_to_Font(FWorkbook.GetFont(0), Canvas.Font);
-  w0 := Canvas.TextWidth('0');
-  Result := Round(AWidth * w0);
-end;
+function TlrSpreadSheetImportForm . CalcColWidth ( AWidth : Single ) : Integer:
+    var
+        w0 : Integer
+    Convert_sFont_to_Font ( FWorkbook . GetFont ( 0 ) , Canvas . Font )
+    w0 := Canvas . TextWidth ( '0' )
+    Result := Round ( AWidth * w0 )
 
-function TlrSpreadSheetImportForm.CalcRowHeight(AHeight: Single): Integer;
-var
-  h_pts: Single;
-begin
-  h_pts := AHeight * (FWorkbook.GetFont(0).Size + ROW_HEIGHT_CORRECTION);
-  Result := PtsToPX(h_pts, Screen.PixelsPerInch) + 4;
-end;
+function TlrSpreadSheetImportForm . CalcRowHeight ( AHeight : Single ) : Integer:
+    var
+        h_pts : Single
+    h_pts := AHeight * ( FWorkbook . GetFont ( 0 ) . Size + ROW_HEIGHT_CORRECTION )
+    Result := PtsToPX ( h_pts , Screen . PixelsPerInch ) + 4
 
-procedure TlrSpreadSheetImportForm.Convert_sFont_to_Font(sFont: TsFont;
-  AFont: TFont);
-begin
-  if Assigned(AFont) and Assigned(sFont) then
-  begin
-    AFont.Name := sFont.FontName;
-    AFont.Size := round(sFont.Size);
-    AFont.Style := [];
-    if fssBold in sFont.Style then AFont.Style := AFont.Style + [fsBold];
-    if fssItalic in sFont.Style then AFont.Style := AFont.Style + [fsItalic];
-    if fssUnderline in sFont.Style then AFont.Style := AFont.Style + [fsUnderline];
-    if fssStrikeout in sFont.Style then AFont.Style := AFont.Style + [fsStrikeout];
-    AFont.Color := sFont.Color;
-  end;
-end;
+procedure TlrSpreadSheetImportForm . Convert_sFont_to_Font ( sFont : TsFont ; AFont : TFont ):
+    if Assigned ( AFont ) and Assigned ( sFont ) then:
+        AFont . Name := sFont . FontName
+        AFont . Size := round ( sFont . Size )
+        AFont . Style := [ ]
+        if fssBold in sFont . Style then:
+            AFont . Style := AFont . Style + [ fsBold ]
+        if fssItalic in sFont . Style then:
+            AFont . Style := AFont . Style + [ fsItalic ]
+        if fssUnderline in sFont . Style then:
+            AFont . Style := AFont . Style + [ fsUnderline ]
+        if fssStrikeout in sFont . Style then:
+            AFont . Style := AFont . Style + [ fsStrikeout ]
+        AFont . Color := sFont . Color
 
 end.
-

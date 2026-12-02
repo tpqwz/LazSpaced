@@ -1,18 +1,15 @@
-unit
- make_arrows_ ;
+unit make_arrows_
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_path_storage ;
+uses agg_path_storage
 
 { GLOBAL PROCEDURES }
- procedure make_arrows(ps : path_storage_ptr );
+procedure make_arrows ( ps : path_storage_ptr )
 
-
-IMPLEMENTATION
+implementation
 { UNIT IMPLEMENTATION }
 { MAKE_ARROWS {..}
 procedure make_arrows;
@@ -58,4 +55,3 @@ begin
 end;
 
 END.
-

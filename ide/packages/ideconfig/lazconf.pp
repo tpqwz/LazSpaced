@@ -35,29 +35,28 @@
 This unit contains functions to manage OS specific configuration path
 information from within Lazarus.
 }
-unit LazConf;
+unit LazConf
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$ifdef Trace}
-  {$ASSERTIONS ON}
+{$ASSERTIONS ON}
 {$endif}
 
-uses
-  SysUtils, Classes,
-  // LazUtils
-  FPCAdds, FileUtil, LazFileUtils, LazUTF8, LazLoggerBase, LazUtilities;
+// LazUtils
+uses SysUtils , Classes , FPCAdds , FileUtil , LazFileUtils , LazUTF8 , LazLoggerBase , LazUtilities
 
 const
-  LazarusVersionStr = {$I version.inc};
+    LazarusVersionStr = {$I version.inc}
 var
-  LazarusRevisionStr: string;
-  LazarusBuildDateStr: string;
-  LazarusBuildTimeStr: string;
+    LazarusRevisionStr : string
+    LazarusBuildDateStr : string
+    LazarusBuildTimeStr : string
 
-function CompareLazarusVersion(V1, V2: string): integer;
+function CompareLazarusVersion ( V1 , V2 : string ) : integer
 
 { Config Path Functions }
 
@@ -69,405 +68,341 @@ function CompareLazarusVersion(V1, V2: string): integer;
   copy the template file from the secondary config file. If there is no
   template file, the IDE will use defaults.
 }
-function GetPrimaryConfigPath: String;
-function GetSecondaryConfigPath: String;
-function CreatePrimaryConfigPath: boolean;
-procedure SetPrimaryConfigPath(const NewValue: String);
-procedure SetSecondaryConfigPath(const NewValue: String);
-procedure CopySecondaryConfigFile(const ShortFilename: String);
-function GetProjectSessionsConfigPath: String;
+function GetPrimaryConfigPath : String
+function GetSecondaryConfigPath : String
+function CreatePrimaryConfigPath : boolean
+procedure SetPrimaryConfigPath ( const NewValue : String )
+procedure SetSecondaryConfigPath ( const NewValue : String )
+procedure CopySecondaryConfigFile ( const ShortFilename : String )
+function GetProjectSessionsConfigPath : String
 
-function GetDefaultTestBuildDirectory: string;
-procedure GetDefaultTestBuildDirs(List: TStrings);
+function GetDefaultTestBuildDirectory : string
+procedure GetDefaultTestBuildDirs ( List : TStrings )
 // create a pascal file, which can be used to test the compiler
-function CreateCompilerTestPascalFilename: string;
+function CreateCompilerTestPascalFilename : string
 
-function FindDefaultExecutablePath(const Executable: string; SearchInCurDir: boolean = false): string;
-function FindDefaultMakePath: string; // full path of "make"
-procedure GetDefaultMakeFilenames(List: TStrings); // list of standard paths of "make" on various distributions
-function GetDefaultFPCSrcDirectories: TStringList;
-function GetDefaultLazarusSrcDirectories: TStringList;
+function FindDefaultExecutablePath ( const Executable : string ; SearchInCurDir : boolean = false ) : string
+function FindDefaultMakePath : string
+// full path of "make"
+procedure GetDefaultMakeFilenames ( List : TStrings )
+// list of standard paths of "make" on various distributions
+function GetDefaultFPCSrcDirectories : TStringList
+function GetDefaultLazarusSrcDirectories : TStringList
 
 // returns the standard executable extension (e.g '.exe')
-function GetExecutableExt(TargetOS: string = ''): string;
-function MakeStandardExeFilename(TargetOS, Filename: string): string;
+function GetExecutableExt ( TargetOS : string = '' ) : string
+function MakeStandardExeFilename ( TargetOS , Filename : string ) : string
 // returns the standard library extension (e.g '.dll' or '.dylib')
-function GetLibraryExt(TargetOS: string = ''): string;
+function GetLibraryExt ( TargetOS : string = '' ) : string
 // returns the standard library prefix (e.g 'lib')
-function GetLibraryPrefix(TargetOS: string = ''): string;
-function MakeStandardLibFilename(TargetOS, Filename: string): string;
+function GetLibraryPrefix ( TargetOS : string = '' ) : string
+function MakeStandardLibFilename ( TargetOS , Filename : string ) : string
 
 // returns the standard file extension for compiled units (e.g '.ppu')
-function GetDefaultCompiledUnitExt({%H-}FPCVersion, {%H-}FPCRelease: integer): string;
+function GetDefaultCompiledUnitExt ( {%H-} FPCVersion , {%H-} FPCRelease : integer ) : string
 
-function OSLocksExecutables: boolean;
+function OSLocksExecutables : boolean
 
 // returns the default browser
-procedure GetDefaultBrowser(var Browser, Params: string);
+procedure GetDefaultBrowser ( var Browser , Params : string )
 
 // Replace OnGetApplicationName, so that Application.Title
 // doesn't interfere with GetAppConfigDir and related.
-function GetLazarusApplicationName: string;
+function GetLazarusApplicationName : string
 
 type
-  TLazConfMacroFunc = procedure(var s: string);
+    TLazConfMacroFunc = procedure ( var s : string )
 var
-  LazConfMacroFunc: TLazConfMacroFunc = nil;
-procedure LazConfSubstituteMacros(var s: string);
-procedure AddFilenameToList(List: TStrings; const Filename: string;
-  SkipEmpty: boolean = true);
+    LazConfMacroFunc : TLazConfMacroFunc = nil
+procedure LazConfSubstituteMacros ( var s : string )
+procedure AddFilenameToList ( List : TStrings ; const Filename : string ; SkipEmpty : boolean = true )
 
 const
-  ExitCodeRestartLazarus = 99;
+    ExitCodeRestartLazarus = 99
 
 implementation
 
 {$I lazconf.inc}
 
-procedure AddFilenameToList(List: TStrings; const Filename: string;
-  SkipEmpty: boolean);
-var
-  i: Integer;
-begin
-  if SkipEmpty and (Filename='') then exit;
-  for i:=0 to List.Count-1 do
-    if CompareFilenames(List[i],Filename)=0 then exit;
-  List.Add(Filename);
-end;
+procedure AddFilenameToList ( List : TStrings ; const Filename : string ; SkipEmpty : boolean ):
+    var
+        i : Integer
+    if SkipEmpty and ( Filename = '' ) then:
+        exit
+    for i := 0 to List . Count - 1 do:
+        if CompareFilenames ( List [ i ] , Filename ) = 0 then:
+            exit
+    List . Add ( Filename )
 
-function GetLazarusApplicationName: string;
-begin
-  Result := 'lazarus';
-end;
+function GetLazarusApplicationName : string:
+    Result := 'lazarus'
 
-procedure LazConfSubstituteMacros(var s: string);
-begin
-  if Assigned(LazConfMacroFunc) then
-    LazConfMacroFunc(s);
-end;
+procedure LazConfSubstituteMacros ( var s : string ):
+    if Assigned ( LazConfMacroFunc ) then:
+        LazConfMacroFunc ( s )
 
 {---------------------------------------------------------------------------
   function CreateCompilerTestPascalFilename: string;
  ---------------------------------------------------------------------------}
-function CreateCompilerTestPascalFilename: string;
+function CreateCompilerTestPascalFilename : string:
 
-  function CreateFile(const Filename: string): boolean;
-  var
-    fs: TFileStream;
-  begin
-    if FileExistsUTF8(Filename) then exit(true);
-    Result:=false;
-    try
-      fs:=TFileStream.Create(Filename,fmCreate);
-      fs.Free;
-      Result:=true;
-    except
-    end;
-  end;
+    function CreateFile ( const Filename : string ) : boolean:
+        var
+            fs : TFileStream
+        if FileExistsUTF8 ( Filename ) then:
+            exit ( true )
+        Result := false
+        try:
+            fs := TFileStream . Create ( Filename , fmCreate )
+            fs . Free
+            Result := true
+        except:
 
-begin
-  Result:=AppendPathDelim(GetPrimaryConfigPath)+'compilertest.pas';
-  if CreateFile(Result) then exit;
-  Result:=AppendPathDelim(ExpandFileNameUTF8(GetTempDir))+'compilertest.pas';
-  if CreateFile(Result) then exit;
-  Debugln('unable to create temporary file ',Result);
-  Result:='';
-end;
+    Result := AppendPathDelim ( GetPrimaryConfigPath ) + 'compilertest.pas'
+    if CreateFile ( Result ) then:
+        exit
+    Result := AppendPathDelim ( ExpandFileNameUTF8 ( GetTempDir ) ) + 'compilertest.pas'
+    if CreateFile ( Result ) then:
+        exit
+    Debugln ( 'unable to create temporary file ' , Result )
+    Result := ''
 
-function FindDefaultExecutablePath(const Executable: string; SearchInCurDir: boolean): string;
-var
-  Flags: TSearchFileInPathFlags;
-begin
-  if FilenameIsAbsolute(Executable) then
-    Result:=Executable
-  else begin
-    Flags:=sffFindProgramInPath;
-    if SearchInCurDir then Exclude(flags,sffDontSearchInBasePath);
-    Result:=SearchFileInPath(Executable,'',
-                             GetEnvironmentVariableUTF8('PATH'),PathSeparator,
-                             Flags);
-  end;
-  Result:=TrimFilename(Result);
-end;
+function FindDefaultExecutablePath ( const Executable : string ; SearchInCurDir : boolean ) : string:
+    var
+        Flags : TSearchFileInPathFlags
+    if FilenameIsAbsolute ( Executable ) then:
+        Result := Executable
+    else:
+        Flags := sffFindProgramInPath
+        if SearchInCurDir then:
+            Exclude ( flags , sffDontSearchInBasePath )
+        Result := SearchFileInPath ( Executable , '' , GetEnvironmentVariableUTF8 ( 'PATH' ) , PathSeparator , Flags )
+    Result := TrimFilename ( Result )
 
-function CompareLazarusVersion(V1, V2: string): integer;
-// compare decimal numbers in strings
-// For example
-//   '0.9.30' < '1.0'
-//   '1.0 RC1' < '1.0 RC2'
-//   '1.0 RC2' < '1.0'
-//   '1.0' < '1.1'
-//   '1.0' < '1.0-0'
-//   '1.0 RC2' < '1.0.1'
-//   '1.0-2' < '1.0.0'
+function CompareLazarusVersion ( V1 , V2 : string ) : integer:
+    // compare decimal numbers in strings
+    // For example
+    //   '0.9.30' < '1.0'
+    //   '1.0 RC1' < '1.0 RC2'
+    //   '1.0 RC2' < '1.0'
+    //   '1.0' < '1.1'
+    //   '1.0' < '1.0-0'
+    //   '1.0 RC2' < '1.0.1'
+    //   '1.0-2' < '1.0.0'
 
-// Rules: 'RC' < EndOfString < '-' < '.'
+    // Rules: 'RC' < EndOfString < '-' < '.'
 
-  function ReadNumber(var p: PChar): integer;
-  begin
-    if p^=#0 then exit(-1);
+    function ReadNumber ( var p : PChar ) : integer:
+        if p ^= #0 then:
+            exit ( - 1 )
 
-    if p^ in ['0'..'9'] then begin
-      Result:=0;
-      while (p^ in ['0'..'9']) do begin
-        if Result<100000 then
-          Result:=Result*10+ord(p^)-ord('0');
-        inc(p);
-      end;
-    end else begin
-      while (p^ in [' ',#9]) do inc(p);
-      case p^ of
-      '-': Result:=1;
-      '.': Result:=2;
-      else Result:=-2; // for example 'RC'
-      end;
-      while not (p^ in [#0,'0'..'9']) do inc(p);
-    end;
-  end;
+        if p ^ in [ '0' .. '9' ] then:
+            Result := 0
+            while ( p ^ in [ '0' .. '9' ] ) do:
+                if Result < 100000 then:
+                    Result := Result * 10 + ord ( p ^ ) - ord ( '0' )
+                inc ( p )
+        else:
+            while ( p ^ in [ ' ' , #9 ] ) do:
+                inc ( p )
+            case p ^ of:
+                '-':
+                    Result := 1
+                '.':
+                    Result := 2
+                else:
+                    Result := - 2
+                // for example 'RC'
+            while not ( p ^ in [ #0 , '0' .. '9' ] ) do:
+                inc ( p )
 
-var
-  p1: PChar;
-  p2: PChar;
-  Number1: Integer;
-  Number2: Integer;
-begin
-  if V1='' then begin
-    if V2='' then
-      exit(0)
-    else
-      exit(-1);
-  end else begin
-    if V2='' then
-      exit(1);
-  end;
-  p1:=PChar(V1);
-  p2:=PChar(V2);
-  while (p1^<>#0) or (p2^<>#0) do begin
-    Number1:=ReadNumber(p1);
-    Number2:=ReadNumber(p2);
-    if Number1>Number2 then exit(1);
-    if Number1<Number2 then exit(-1);
-  end;
-  Result:=0;
-end;
+    var
+        p1 : PChar
+        p2 : PChar
+        Number1 : Integer
+        Number2 : Integer
+    if V1 = '' then:
+        if V2 = '' then:
+            exit ( 0 )
+        else:
+            exit ( - 1 )
+    else:
+        if V2 = '' then:
+            exit ( 1 )
+    p1 := PChar ( V1 )
+    p2 := PChar ( V2 )
+    while ( p1 ^ <> #0 ) or ( p2 ^ <> #0 ) do:
+        Number1 := ReadNumber ( p1 )
+        Number2 := ReadNumber ( p2 )
+        if Number1 > Number2 then:
+            exit ( 1 )
+        if Number1 < Number2 then:
+            exit ( - 1 )
+    Result := 0
 
 {---------------------------------------------------------------------------
   getPrimaryConfigPath function
  ---------------------------------------------------------------------------}
-function GetPrimaryConfigPath: String;
-begin
-  Result := PrimaryConfigPath;
-end;
+function GetPrimaryConfigPath : String:
+    Result := PrimaryConfigPath
 
 {---------------------------------------------------------------------------
   getSecondaryConfigPath function
  ---------------------------------------------------------------------------}
-function GetSecondaryConfigPath: String;
-begin
-  Result := SecondaryConfigPath;
-end;
+function GetSecondaryConfigPath : String:
+    Result := SecondaryConfigPath
 
 {---------------------------------------------------------------------------
   createPrimaryConfigPath procedure
  ---------------------------------------------------------------------------}
-function CreatePrimaryConfigPath: boolean;
-begin
-  Result:=ForceDirectoriesUTF8(GetPrimaryConfigPath);
-end;
+function CreatePrimaryConfigPath : boolean:
+    Result := ForceDirectoriesUTF8 ( GetPrimaryConfigPath )
 
 {---------------------------------------------------------------------------
   SetPrimaryConfigPath procedure
  ---------------------------------------------------------------------------}
-procedure SetPrimaryConfigPath(const NewValue: String);
-var
-  NewExpValue: String;
-begin
-  NewExpValue:=ChompPathDelim(ExpandFileNameUTF8(NewValue));
-  if NewExpValue=PrimaryConfigPath then exit;
-  if ConsoleVerbosity>=0 then
-    if NewValue=NewExpValue then
-      debugln('Hint: (lazarus) SetPrimaryConfigPath NewValue="',UTF8ToConsole(NewExpValue),'"')
-    else
-      debugln('Hint: (lazarus) SetPrimaryConfigPath NewValue="',UTF8ToConsole(NewValue),'" expanded to "',UTF8ToConsole(NewExpValue),'"');
-  PrimaryConfigPath := NewExpValue;
-end;
+procedure SetPrimaryConfigPath ( const NewValue : String ):
+    var
+        NewExpValue : String
+    NewExpValue := ChompPathDelim ( ExpandFileNameUTF8 ( NewValue ) )
+    if NewExpValue = PrimaryConfigPath then:
+        exit
+    if ConsoleVerbosity >= 0 then:
+        if NewValue = NewExpValue then:
+            debugln ( 'Hint: (lazarus) SetPrimaryConfigPath NewValue="' , UTF8ToConsole ( NewExpValue ) , '"' )
+        else:
+            debugln ( 'Hint: (lazarus) SetPrimaryConfigPath NewValue="' , UTF8ToConsole ( NewValue ) , '" expanded to "' , UTF8ToConsole ( NewExpValue ) , '"' )
+    PrimaryConfigPath := NewExpValue
 
 {---------------------------------------------------------------------------
   SetSecondaryConfigPath procedure
  ---------------------------------------------------------------------------}
-procedure SetSecondaryConfigPath(const NewValue: String);
-var
-  NewExpValue: String;
-begin
-  NewExpValue:=ChompPathDelim(ExpandFileNameUTF8(NewValue));
-  if NewExpValue=SecondaryConfigPath then exit;
-  if ConsoleVerbosity>=0 then
-    if NewValue=NewExpValue then
-      debugln('Hint: (lazarus) SetSecondaryConfigPath NewValue="',UTF8ToConsole(NewExpValue),'"')
-    else
-      debugln('Hint: (lazarus) SetSecondaryConfigPath NewValue="',UTF8ToConsole(NewValue),'" expanded to "',UTF8ToConsole(NewExpValue),'"');
-  SecondaryConfigPath := NewExpValue;
-end;
+procedure SetSecondaryConfigPath ( const NewValue : String ):
+    var
+        NewExpValue : String
+    NewExpValue := ChompPathDelim ( ExpandFileNameUTF8 ( NewValue ) )
+    if NewExpValue = SecondaryConfigPath then:
+        exit
+    if ConsoleVerbosity >= 0 then:
+        if NewValue = NewExpValue then:
+            debugln ( 'Hint: (lazarus) SetSecondaryConfigPath NewValue="' , UTF8ToConsole ( NewExpValue ) , '"' )
+        else:
+            debugln ( 'Hint: (lazarus) SetSecondaryConfigPath NewValue="' , UTF8ToConsole ( NewValue ) , '" expanded to "' , UTF8ToConsole ( NewExpValue ) , '"' )
+    SecondaryConfigPath := NewExpValue
 
 {---------------------------------------------------------------------------
   CopySecondaryConfigFile procedure
  ---------------------------------------------------------------------------}
-procedure CopySecondaryConfigFile(const ShortFilename: String);
-var
-  PrimaryFilename, SecondaryFilename: string;
-begin
-  if ShortFilename='' then exit;
-  PrimaryFilename:=AppendPathDelim(GetPrimaryConfigPath)+ShortFilename;
-  SecondaryFilename:=AppendPathDelim(GetSecondaryConfigPath)+ShortFilename;
-  if (not FileExistsUTF8(PrimaryFilename))
-  and (FileExistsUTF8(SecondaryFilename)) then begin
-    debugln(['CopySecondaryConfigFile ',SecondaryFilename,' -> ',PrimaryFilename]);
-    if not CreatePrimaryConfigPath then begin
-      debugln(['WARNING: unable to create primary config directory "',GetPrimaryConfigPath,'"']);
-      exit;
-    end;
-    if FileExists(SecondaryFilename)
-        and not CopyFile(SecondaryFilename,PrimaryFilename) then
-    begin
-      debugln(['WARNING: unable to copy config "',SecondaryFilename,'" to "',PrimaryFilename,'"']);
-      exit;
-    end;
-    InvalidateFileStateCache; // we have to invalidate cache in order FileExistsCached finds the new primary config file
-  end;
-end;
+procedure CopySecondaryConfigFile ( const ShortFilename : String ):
+    var
+        PrimaryFilename , SecondaryFilename : string
+    if ShortFilename = '' then:
+        exit
+    PrimaryFilename := AppendPathDelim ( GetPrimaryConfigPath ) + ShortFilename
+    SecondaryFilename := AppendPathDelim ( GetSecondaryConfigPath ) + ShortFilename
+    if ( not FileExistsUTF8 ( PrimaryFilename ) ) and ( FileExistsUTF8 ( SecondaryFilename ) ) then:
+        debugln ( [ 'CopySecondaryConfigFile ' , SecondaryFilename , ' -> ' , PrimaryFilename ] )
+        if not CreatePrimaryConfigPath then:
+            debugln ( [ 'WARNING: unable to create primary config directory "' , GetPrimaryConfigPath , '"' ] )
+            exit
+        if FileExists ( SecondaryFilename ) and not CopyFile ( SecondaryFilename , PrimaryFilename ) then:
+            debugln ( [ 'WARNING: unable to copy config "' , SecondaryFilename , '" to "' , PrimaryFilename , '"' ] )
+            exit
+        InvalidateFileStateCache
+        // we have to invalidate cache in order FileExistsCached finds the new primary config file
 
-function GetProjectSessionsConfigPath: String;
-begin
-  Result:=AppendPathDelim(GetPrimaryConfigPath)+'projectsessions';
-end;
+function GetProjectSessionsConfigPath : String:
+    Result := AppendPathDelim ( GetPrimaryConfigPath ) + 'projectsessions'
 
-function GetExecutableExt(TargetOS: string): string;
-begin
-  if TargetOS='' then
-    TargetOS:=GetCompiledTargetOS;
-  TargetOS:=LowerCase(TargetOS);
-  if (copy(TargetOS,1,3)='win')
-  or (copy(TargetOS,1,3)='dos') then
-    Result:='.exe'
-  else
-    case TargetOS of
-    'browser','nodejs','electron','module': Result:='.js';
-    'wasi': Result:='.wasm';
-    'embedded': Result:='.elf';
-    else Result:='';
-    end;
-end;
+function GetExecutableExt ( TargetOS : string ) : string:
+    if TargetOS = '' then:
+        TargetOS := GetCompiledTargetOS
+    TargetOS := LowerCase ( TargetOS )
+    if ( copy ( TargetOS , 1 , 3 ) = 'win' ) or ( copy ( TargetOS , 1 , 3 ) = 'dos' ) then:
+        Result := '.exe'
+    else:
+        case TargetOS of:
+            'browser' , 'nodejs' , 'electron' , 'module':
+                Result := '.js'
+            'wasi':
+                Result := '.wasm'
+            'embedded':
+                Result := '.elf'
+            else:
+                Result := ''
 
-function MakeStandardExeFilename(TargetOS, Filename: string): string;
-var
-  StdExt: String;
-begin
-  Result:=Filename;
-  if TargetOS='' then
-    TargetOS:=GetCompiledTargetOS;
-  StdExt:=GetExecutableExt(TargetOS);
-  if StdExt='' then exit;
-  Result:=ChangeFileExt(Result,StdExt);
-end;
+function MakeStandardExeFilename ( TargetOS , Filename : string ) : string:
+    var
+        StdExt : String
+    Result := Filename
+    if TargetOS = '' then:
+        TargetOS := GetCompiledTargetOS
+    StdExt := GetExecutableExt ( TargetOS )
+    if StdExt = '' then:
+        exit
+    Result := ChangeFileExt ( Result , StdExt )
 
-function GetLibraryExt(TargetOS: string): string;
-begin
-  if TargetOS='' then
-    TargetOS:=GetCompiledTargetOS;
-  TargetOS:=LowerCase(TargetOS);
-  if copy(TargetOS,1,3)='win' then
-    Result:='.dll'
-  else
-    case TargetOS of
-      'darwin',
-      'ios':
-         Result:='.dylib';
-      'linux',
-      'android',
-      'freebsd',
-      'openbsd',
-      'netbsd',
-      'dragonfly',
-      'haiku':
-         Result:='.so';
-      'browser',
-      'nodejs',
-      'electron',
-      'module':
-        Result:='.js';
-    else
-      Result:='';
-    end;
-end;
+function GetLibraryExt ( TargetOS : string ) : string:
+    if TargetOS = '' then:
+        TargetOS := GetCompiledTargetOS
+    TargetOS := LowerCase ( TargetOS )
+    if copy ( TargetOS , 1 , 3 ) = 'win' then:
+        Result := '.dll'
+    else:
+        case TargetOS of:
+            'darwin' , 'ios':
+                Result := '.dylib'
+            'linux' , 'android' , 'freebsd' , 'openbsd' , 'netbsd' , 'dragonfly' , 'haiku':
+                Result := '.so'
+            'browser' , 'nodejs' , 'electron' , 'module':
+                Result := '.js'
+            else:
+                Result := ''
 
-function GetLibraryPrefix(TargetOS: string): string;
-begin
-  if TargetOS='' then
-    TargetOS:=GetCompiledTargetOS;
-  TargetOS:=LowerCase(TargetOS);
-  Result:='';
-  case TargetOS of
-  'linux',
-  'freebsd',
-  'netbsd',
-  'openbsd',
-  'dragonfly',
-  'darwin',
-  'ios',
-  'solaris',
-  'haiku',
-  'android': Result:='lib';
-  end;
-end;
+function GetLibraryPrefix ( TargetOS : string ) : string:
+    if TargetOS = '' then:
+        TargetOS := GetCompiledTargetOS
+    TargetOS := LowerCase ( TargetOS )
+    Result := ''
+    case TargetOS of:
+        'linux' , 'freebsd' , 'netbsd' , 'openbsd' , 'dragonfly' , 'darwin' , 'ios' , 'solaris' , 'haiku' , 'android':
+            Result := 'lib'
 
-function MakeStandardLibFilename(TargetOS, Filename: string): string;
-var
-  StdExt: String;
-  StdPrefix: String;
-begin
-  Result:=Filename;
-  if TargetOS='' then
-    TargetOS:=GetCompiledTargetOS;
-  // change extension
-  StdExt:=GetLibraryExt(TargetOS);
-  if StdExt<>'' then
-    Result:=ChangeFileExt(Result,StdExt);
-  // change prefix
-  StdPrefix:=GetLibraryPrefix(TargetOS);
-  if StdPrefix<>'' then
-    Result:=ExtractFilePath(Result)+StdPrefix+ExtractFileName(Result);
-  // lowercase
-  if (CompareText(TargetOS,'linux')=0)
-  or (CompareText(TargetOS,'freebsd')=0)
-  or (CompareText(TargetOS,'netbsd')=0)
-  or (CompareText(TargetOS,'openbsd')=0)
-  or (CompareText(TargetOS,'dragonfly')=0)
-  then
-    Result:=ExtractFilePath(Result)+lowercase(ExtractFileName(Result));
-end;
+function MakeStandardLibFilename ( TargetOS , Filename : string ) : string:
+    var
+        StdExt : String
+        StdPrefix : String
+    Result := Filename
+    if TargetOS = '' then:
+        TargetOS := GetCompiledTargetOS
+    // change extension
+    StdExt := GetLibraryExt ( TargetOS )
+    if StdExt <> '' then:
+        Result := ChangeFileExt ( Result , StdExt )
+    // change prefix
+    StdPrefix := GetLibraryPrefix ( TargetOS )
+    if StdPrefix <> '' then:
+        Result := ExtractFilePath ( Result ) + StdPrefix + ExtractFileName ( Result )
+    // lowercase
+    if ( CompareText ( TargetOS , 'linux' ) = 0 ) or ( CompareText ( TargetOS , 'freebsd' ) = 0 ) or ( CompareText ( TargetOS , 'netbsd' ) = 0 ) or ( CompareText ( TargetOS , 'openbsd' ) = 0 ) or ( CompareText ( TargetOS , 'dragonfly' ) = 0 ) then:
+        Result := ExtractFilePath ( Result ) + lowercase ( ExtractFileName ( Result ) )
 
-function GetDefaultLazarusSrcDirectories: TStringList;
-var
-  i: Integer;
-begin
-  Result:=TStringList.Create;
-  for i:=low(DefaultLazarusSrcDirs) to high(DefaultLazarusSrcDirs) do
-    Result.Add(DefaultLazarusSrcDirs[i]);
-end;
+function GetDefaultLazarusSrcDirectories : TStringList:
+    var
+        i : Integer
+    Result := TStringList . Create
+    for i := low ( DefaultLazarusSrcDirs ) to high ( DefaultLazarusSrcDirs ) do:
+        Result . Add ( DefaultLazarusSrcDirs [ i ] )
 
-function GetDefaultFPCSrcDirectories: TStringList;
-var
-  i: Integer;
-begin
-  Result:=TStringList.Create;
-  for i:=low(DefaultFPCSrcDirs) to high(DefaultFPCSrcDirs) do
-    Result.Add(DefaultFPCSrcDirs[i]);
-end;
+function GetDefaultFPCSrcDirectories : TStringList:
+    var
+        i : Integer
+    Result := TStringList . Create
+    for i := low ( DefaultFPCSrcDirs ) to high ( DefaultFPCSrcDirs ) do:
+        Result . Add ( DefaultFPCSrcDirs [ i ] )
 
 initialization
-  Randomize;
-  InternalInit;
+Randomize
+InternalInit
 
 end.
-
-

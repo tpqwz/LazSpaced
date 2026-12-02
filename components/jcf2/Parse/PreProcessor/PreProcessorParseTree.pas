@@ -1,4 +1,4 @@
-unit PreProcessorParseTree;
+unit PreProcessorParseTree
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -32,92 +32,79 @@ interface
   parse tree for preprocessor symbols
 }
 
-uses
-  Classes, SysUtils,
-  { local }
-  Tokens, SourceTokenList, SourceToken, Converter, ConvertTypes;
+{ local }
+uses Classes , SysUtils , Tokens , SourceTokenList , SourceToken , Converter , ConvertTypes
 
 const
-  MAX_INCLUDE_LEVEL = 10;  //< avoid posible infinite recursion
+    MAX_INCLUDE_LEVEL = 10
+    //< avoid posible infinite recursion
 
 type
-  TPreProcessorParseTree = class(TObject)
-  private
-    { stage of the token list }
-    fcTokens: TSourceTokenList;
-    fiCurrentTokenIndex: integer;
+    TPreProcessorParseTree = class ( TObject ):
+        private
+        { stage of the token list }
+        fcTokens : TSourceTokenList
+        fiCurrentTokenIndex : integer
 
-    { state from the preprocessor statements }
-    fbPreprocessorIncluded: boolean;
-    fcDefinedSymbols: TStringList;
-    fOnIncludeFile:TOnIncludeFile;
-    fbUseParentDefinedSymbols:boolean;
-    procedure ParseProcessorBlock;
+        { state from the preprocessor statements }
+        fbPreprocessorIncluded : boolean
+        fcDefinedSymbols : TStringList
+        fOnIncludeFile : TOnIncludeFile
+        fbUseParentDefinedSymbols : boolean
+        procedure ParseProcessorBlock
 
-    procedure ParseDefine(const psSymbol: string);
-    procedure ParseUndef(const psSymbol: string);
-    procedure ParseIfDef(const psSymbol: string);
-    procedure ParseIfNotDef(const psSymbol: string);
-    procedure ParseIfOpt(const psOption: string);
-    procedure ParseIfExpr(const psExpr: string);
-    procedure ParseElseIf(const psExpr: string; var pbAlreadyMatchedClause: boolean);
-    procedure ParseElse(const pbAlreadyMatchedClause: boolean);
-    procedure ParseInclude(const psValue: string);
+        procedure ParseDefine ( const psSymbol : string )
+        procedure ParseUndef ( const psSymbol : string )
+        procedure ParseIfDef ( const psSymbol : string )
+        procedure ParseIfNotDef ( const psSymbol : string )
+        procedure ParseIfOpt ( const psOption : string )
+        procedure ParseIfExpr ( const psExpr : string )
+        procedure ParseElseIf ( const psExpr : string ; var pbAlreadyMatchedClause : boolean )
+        procedure ParseElse ( const pbAlreadyMatchedClause : boolean )
+        procedure ParseInclude ( const psValue : string )
 
-    procedure ParseNonPreProc(const peEndTokens: TPreProcessorSymbolTypeSet);
-    procedure ParseOptTail(pbAlreadyMatchedClause: boolean);
-    procedure ParsePreProcessorDirective(const peSymbolType: TPreProcessorSymbolType);
-      overload;
-    procedure ParsePreProcessorDirective(
-      const peSymbolTypes: TPreProcessorSymbolTypeSet); overload;
+        procedure ParseNonPreProc ( const peEndTokens : TPreProcessorSymbolTypeSet )
+        procedure ParseOptTail ( pbAlreadyMatchedClause : boolean )
+        procedure ParsePreProcessorDirective ( const peSymbolType : TPreProcessorSymbolType ); overload;
+        procedure ParsePreProcessorDirective ( const peSymbolTypes : TPreProcessorSymbolTypeSet ); overload;
+        procedure RemoveDefinedSymbol ( const psSymbol : string )
+        function SymbolIsDefined ( const psSymbol : string ) : boolean
 
-    procedure RemoveDefinedSymbol(const psSymbol: string);
-    function SymbolIsDefined(const psSymbol: string): boolean;
+        function CurrentToken : TSourceToken
+        function LastSolidToken : TSourceToken
+        procedure CompactTokens
 
+        procedure NextToken
+        public
+        Converter : TConverter
+        constructor Create ( aParentDefinedSymbols : TStringList = nil )
+        destructor Destroy; override;
+        procedure ProcessTokenList ( const pcTokens : TSourceTokenList )
+        function EvalPreProcessorExpression ( const psExpression : string ) : boolean
+        procedure AddDefinedSymbol ( const psSymbol : string )
+        property OnIncludeFile : TOnIncludeFile Read fOnIncludeFile Write fOnIncludeFile
 
-    function CurrentToken: TSourceToken;
-    function LastSolidToken: TSourceToken;
-    procedure CompactTokens;
-
-    procedure NextToken;
-  public
-    Converter:TConverter;
-    constructor Create(aParentDefinedSymbols:TStringList=nil);
-    destructor Destroy; override;
-
-    procedure ProcessTokenList(const pcTokens: TSourceTokenList);
-    function EvalPreProcessorExpression(const psExpression: string): boolean;
-    procedure AddDefinedSymbol(const psSymbol: string);
-    property OnIncludeFile: TOnIncludeFile Read fOnIncludeFile Write fOnIncludeFile;
-  end;
-
-procedure RemoveConditionalCompilation(AConverter:TConverter;const pcTokens: TSourceTokenList;aOnIncludeFile:TOnIncludeFile);
+procedure RemoveConditionalCompilation ( AConverter : TConverter ; const pcTokens : TSourceTokenList ; aOnIncludeFile : TOnIncludeFile )
 
 implementation
 
-uses
-  { local }
-  PreProcessorExpressionTokenise, PreProcessorExpressionParser, StrUtils, jcfbaseConsts,
-  ParseError, JcfSettings, JcfUiTools, JcfStringUtils, TokenUtils, SettingsTypes, BuildTokenList;
+{ local }
+uses PreProcessorExpressionTokenise , PreProcessorExpressionParser , StrUtils , jcfbaseConsts , ParseError , JcfSettings , JcfUiTools , JcfStringUtils , TokenUtils , SettingsTypes , BuildTokenList
 
 var
-  giIncludeLevel:integer;
+    giIncludeLevel : integer
 
-procedure RemoveConditionalCompilation(AConverter:TConverter;const pcTokens: TSourceTokenList;aOnIncludeFile:TOnIncludeFile);
-var
-  lcParser: TPreProcessorParseTree;
-begin
-  giIncludeLevel:=0;
-  lcParser := TPreProcessorParseTree.Create;
-  lcParser.OnIncludeFile := aOnIncludeFile;
-  lcParser.Converter:=AConverter;
-  try
-    lcParser.ProcessTokenList(pcTokens);
-  finally
-    lcParser.Free;
-  end;
-end;
-
+procedure RemoveConditionalCompilation ( AConverter : TConverter ; const pcTokens : TSourceTokenList ; aOnIncludeFile : TOnIncludeFile ):
+    var
+        lcParser : TPreProcessorParseTree
+    giIncludeLevel := 0
+    lcParser := TPreProcessorParseTree . Create
+    lcParser . OnIncludeFile := aOnIncludeFile
+    lcParser . Converter := AConverter
+    try:
+        lcParser . ProcessTokenList ( pcTokens )
+    finally:
+        lcParser . Free
 
 { right, we need a grammar
 
@@ -165,104 +152,81 @@ end;
 
 }
 
+constructor TPreProcessorParseTree . Create ( aParentDefinedSymbols : TStringList ):
+    inherited Create
 
-constructor TPreProcessorParseTree.Create(aParentDefinedSymbols:TStringList);
-begin
-  inherited Create;
+    fiCurrentTokenIndex := 0
+    if aParentDefinedSymbols = nil then:
+        fcDefinedSymbols := TStringList . Create
+        // Will compare with CompareText.
+        fcDefinedSymbols . UseLocale := False
+        fcDefinedSymbols . Sorted := True
+        fcDefinedSymbols . Duplicates := dupIgnore
+        // import user settings
+        fcDefinedSymbols . Assign ( FormattingSettings . PreProcessor . DefinedSymbols )
+    else:
+        fcDefinedSymbols := aParentDefinedSymbols
+        fbUseParentDefinedSymbols := true
 
-  fiCurrentTokenIndex := 0;
-  if aParentDefinedSymbols=nil then
-  begin
-    fcDefinedSymbols := TStringList.Create;      // Will compare with CompareText.
-    fcDefinedSymbols.UseLocale := False;
-    fcDefinedSymbols.Sorted := True;
-    fcDefinedSymbols.Duplicates := dupIgnore;
-    // import user settings
-    fcDefinedSymbols.Assign(FormattingSettings.PreProcessor.DefinedSymbols);
-  end
-  else
-  begin
-    fcDefinedSymbols := aParentDefinedSymbols;
-    fbUseParentDefinedSymbols := true;
-  end;
-end;
+destructor TPreProcessorParseTree . Destroy:
+    if not fbUseParentDefinedSymbols then:
+        FreeAndNil ( fcDefinedSymbols )
 
-destructor TPreProcessorParseTree.Destroy;
-begin
-  if not fbUseParentDefinedSymbols then
-    FreeAndNil(fcDefinedSymbols);
+    inherited
 
-  inherited;
-end;
+procedure TPreProcessorParseTree . NextToken:
+    const
+        UPDATE_INTERVAL = 512
+    Inc ( fiCurrentTokenIndex )
+    GetUI . UpdateGUI ( fiCurrentTokenIndex , UPDATE_INTERVAL )
 
+function TPreProcessorParseTree . CurrentToken : TSourceToken:
+    if fcTokens = nil then:
+        Result := nil
+    else if fiCurrentTokenIndex >= fcTokens . Count then:
+        Result := nil
+    else:
+        Result := fcTokens . SourceTokens [ fiCurrentTokenIndex ]
 
-procedure TPreProcessorParseTree.NextToken;
-const
-   UPDATE_INTERVAL = 512;
-begin
-  Inc(fiCurrentTokenIndex);
-  GetUI.UpdateGUI(fiCurrentTokenIndex,UPDATE_INTERVAL);
-end;
-
-function TPreProcessorParseTree.CurrentToken: TSourceToken;
-begin
-  if fcTokens = nil then
+function TPreProcessorParseTree . LastSolidToken : TSourceToken:
     Result := nil
-  else if fiCurrentTokenIndex >= fcTokens.Count then
-    Result := nil
-  else
-    Result := fcTokens.SourceTokens[fiCurrentTokenIndex];
-end;
+    if fcTokens <> nil then:
+        Result := fcTokens . LastSolidToken
 
-function TPreProcessorParseTree.LastSolidToken: TSourceToken;
-begin
-  Result:=nil;
-  if fcTokens<>nil then
-    Result:=fcTokens.LastSolidToken;
-end;
+procedure TPreProcessorParseTree . ProcessTokenList ( const pcTokens : TSourceTokenList ):
+    var
+        liLoop : integer
+        lcToken : TSourceToken
+    Assert ( pcTokens <> nil )
+    CheckNilPointer ( pcTokens )
 
-procedure TPreProcessorParseTree.ProcessTokenList(const pcTokens: TSourceTokenList);
-var
-  liLoop:  integer;
-  lcToken: TSourceToken;
-begin
-  Assert(pcTokens <> nil);
-  CheckNilPointer(pcTokens);
+    fcTokens := pcTokens
 
-  fcTokens := pcTokens;
+    for liLoop := 0 to fcTokens . Count - 1 do:
+        lcToken := fcTokens . SourceTokens [ liLoop ]
 
-  for liLoop := 0 to fcTokens.Count - 1 do
-  begin
-    lcToken := fcTokens.SourceTokens[liLoop];
+        if lcToken . CommentStyle = eCompilerDirective then:
+            lcToken . GeneratePreProcessorData
 
-    if lcToken.CommentStyle = eCompilerDirective then
-      lcToken.GeneratePreProcessorData;
-  end;
+    {   unit -> non-preproc [preproc non-preproc]... }
+    fiCurrentTokenIndex := 0
+    fbPreprocessorIncluded := True
 
+    while fiCurrentTokenIndex < pcTokens . Count do:
+        lcToken := pcTokens . SourceTokens [ fiCurrentTokenIndex ]
+        lcToken . PreProcessedOut := False
 
-  {   unit -> non-preproc [preproc non-preproc]... }
-  fiCurrentTokenIndex    := 0;
-  fbPreprocessorIncluded := True;
+        if lcToken . CommentStyle = eCompilerDirective then:
+            ParseProcessorBlock
+        else:
+            NextToken
 
-  while fiCurrentTokenIndex < pcTokens.Count do
-  begin
-    lcToken := pcTokens.SourceTokens[fiCurrentTokenIndex];
-    lcToken.PreProcessedOut := False;
+    CompactTokens
 
-    if lcToken.CommentStyle = eCompilerDirective then
-      ParseProcessorBlock
-    else
-      NextToken;
-  end;
-
-  CompactTokens;
-end;
-
-procedure TPreProcessorParseTree.ParseProcessorBlock;
-var
-  lcToken: TSourceToken;
-begin
-{  preproc ->
+procedure TPreProcessorParseTree . ParseProcessorBlock:
+    var
+        lcToken : TSourceToken
+    {  preproc ->
     Define
     Undef
     Ifdef
@@ -270,442 +234,364 @@ begin
     Ifopt
     If
  }
-  lcToken := CurrentToken;
-  Assert(lcToken <> nil);
-  CheckNilPointer(lcToken);
+    lcToken := CurrentToken
+    Assert ( lcToken <> nil )
+    CheckNilPointer ( lcToken )
 
-  case lcToken.PreprocessorSymbol of
-    ppDefine:
-      ParseDefine(lcToken.PreProcessorText);
-    ppUndef:
-      ParseUndef(lcToken.PreProcessorText);
-    ppIfDef:
-      ParseIfDef(lcToken.PreProcessorText);
-    ppIfNotDef:
-      ParseIfNotDef(lcToken.PreProcessorText);
-    ppIfOpt:
-      ParseIfOpt(lcToken.PreProcessorText);
-    ppIfExpr:
-      ParseIfExpr(lcToken.PreProcessorText);
-    ppInclude, ppI:
-      ParseInclude(lcToken.PreProcessorText);
-    ppNone:
-    begin
-      { do nothing. this could be a "$R *.dfm" or other compiler directive 
+    case lcToken . PreprocessorSymbol of:
+        ppDefine:
+            ParseDefine ( lcToken . PreProcessorText )
+        ppUndef:
+            ParseUndef ( lcToken . PreProcessorText )
+        ppIfDef:
+            ParseIfDef ( lcToken . PreProcessorText )
+        ppIfNotDef:
+            ParseIfNotDef ( lcToken . PreProcessorText )
+        ppIfOpt:
+            ParseIfOpt ( lcToken . PreProcessorText )
+        ppIfExpr:
+            ParseIfExpr ( lcToken . PreProcessorText )
+        ppInclude , ppI:
+            ParseInclude ( lcToken . PreProcessorText )
+        ppNone:
+            { do nothing. this could be a "$R *.dfm" or other compiler directive 
         //raise TEParseError.Create('Unknown preprocessor symbol', lcToken);
       }
-      NextToken;
-    end;
-    else
-      raise TEParseError.Create(lisMsgUnexpectedPreprocessorSymbol, lcToken);
-  end;
-end;
+            NextToken
+        else:
+            raise TEParseError . Create ( lisMsgUnexpectedPreprocessorSymbol , lcToken )
 
+procedure TPreProcessorParseTree . ParseDefine ( const psSymbol : string ):
+    AddDefinedSymbol ( psSymbol )
+    NextToken
 
-procedure TPreProcessorParseTree.ParseDefine(const psSymbol: string);
-begin
-  AddDefinedSymbol(psSymbol);
-  NextToken;
-end;
+procedure TPreProcessorParseTree . ParseUndef:
+    RemoveDefinedSymbol ( psSymbol )
+    NextToken
 
-procedure TPreProcessorParseTree.ParseUndef;
-begin
-  RemoveDefinedSymbol(psSymbol);
-  NextToken;
-end;
-
-
-procedure TPreProcessorParseTree.ParseIfDef(const psSymbol: string);
-var
-  lbEval, lbWasIncluded: boolean;
-begin
-{  ifdef ->
+procedure TPreProcessorParseTree . ParseIfDef ( const psSymbol : string ):
+    var
+        lbEval , lbWasIncluded : boolean
+    {  ifdef ->
     '$IFDEF' symbol non-preproc opt-tail '$ENDIF' }
-  lbWasIncluded := fbPreprocessorIncluded;
+    lbWasIncluded := fbPreprocessorIncluded
 
-  if fbPreprocessorIncluded then
-    lbEval := SymbolIsDefined(psSymbol)
-  else
-    lbEval := False;
+    if fbPreprocessorIncluded then:
+        lbEval := SymbolIsDefined ( psSymbol )
+    else:
+        lbEval := False
 
-  fbPreprocessorIncluded := lbEval;
-  NextToken;
+    fbPreprocessorIncluded := lbEval
+    NextToken
 
-  ParseNonPreProc(PREPROC_BLOCK_END);
-  { must not include the else block if
+    ParseNonPreProc ( PREPROC_BLOCK_END )
+    { must not include the else block if
    - the expr was true & the first block was in
    - the whole thing is inside a larger block that's out }
-  ParseOptTail(lbEval or ( not lbWasIncluded));
-  ParsePreProcessorDirective([ppEndIf, ppIfEnd]);
+    ParseOptTail ( lbEval or ( not lbWasIncluded ) )
+    ParsePreProcessorDirective ( [ ppEndIf , ppIfEnd ] )
 
-  fbPreprocessorIncluded := lbWasIncluded;
-end;
+    fbPreprocessorIncluded := lbWasIncluded
 
-procedure TPreProcessorParseTree.ParseIfExpr(const psExpr: string);
-var
-  lbEval, lbWasIncluded: boolean;
-begin
-  lbWasIncluded := fbPreprocessorIncluded;
+procedure TPreProcessorParseTree . ParseIfExpr ( const psExpr : string ):
+    var
+        lbEval , lbWasIncluded : boolean
+    lbWasIncluded := fbPreprocessorIncluded
 
-  if fbPreprocessorIncluded then
-    lbEval := EvalPreProcessorExpression(psExpr)
-  else
-    lbEval := False;
+    if fbPreprocessorIncluded then:
+        lbEval := EvalPreProcessorExpression ( psExpr )
+    else:
+        lbEval := False
 
-  fbPreprocessorIncluded := lbEval;
-  NextToken;
+    fbPreprocessorIncluded := lbEval
+    NextToken
 
-  ParseNonPreProc(PREPROC_BLOCK_END);
-  { must not include the else block if
+    ParseNonPreProc ( PREPROC_BLOCK_END )
+    { must not include the else block if
    - the expr was true & the first block was in
    - the whole thing is inside a larger block that's out }
-  ParseOptTail(lbEval or ( not lbWasIncluded));
-  ParsePreProcessorDirective([ppEndIf, ppIfEnd]);
-  fbPreprocessorIncluded := lbWasIncluded;
+    ParseOptTail ( lbEval or ( not lbWasIncluded ) )
+    ParsePreProcessorDirective ( [ ppEndIf , ppIfEnd ] )
+    fbPreprocessorIncluded := lbWasIncluded
 
-end;
+procedure TPreProcessorParseTree . ParseIfNotDef ( const psSymbol : string ):
+    var
+        lbEval , lbWasIncluded : boolean
+    lbWasIncluded := fbPreprocessorIncluded
 
-procedure TPreProcessorParseTree.ParseIfNotDef(const psSymbol: string);
-var
-  lbEval, lbWasIncluded: boolean;
-begin
-  lbWasIncluded := fbPreprocessorIncluded;
+    if fbPreprocessorIncluded then:
+        lbEval := not SymbolIsDefined ( psSymbol )
+    else:
+        lbEval := False
 
-  if fbPreprocessorIncluded then
-    lbEval := not SymbolIsDefined(psSymbol)
-  else
-    lbEval := False;
+    fbPreprocessorIncluded := lbEval
+    NextToken
 
-  fbPreprocessorIncluded := lbEval;
-  NextToken;
-
-  ParseNonPreProc(PREPROC_BLOCK_END);
-  { must not include the else block if
+    ParseNonPreProc ( PREPROC_BLOCK_END )
+    { must not include the else block if
    - the expr was true & the first block was in
    - the whole thing is inside a larger block that's out }
-  ParseOptTail(lbEval or ( not lbWasIncluded));
-  ParsePreProcessorDirective([ppEndIf, ppIfEnd]);
+    ParseOptTail ( lbEval or ( not lbWasIncluded ) )
+    ParsePreProcessorDirective ( [ ppEndIf , ppIfEnd ] )
 
-  fbPreprocessorIncluded := lbWasIncluded;
-end;
+    fbPreprocessorIncluded := lbWasIncluded
 
-procedure TPreProcessorParseTree.ParseIfOpt(const psOption: string);
-var
-  lbEval, lbWasIncluded: boolean;
-begin
-  lbWasIncluded := fbPreprocessorIncluded;
+procedure TPreProcessorParseTree . ParseIfOpt ( const psOption : string ):
+    var
+        lbEval , lbWasIncluded : boolean
+    lbWasIncluded := fbPreprocessorIncluded
 
-  if fbPreprocessorIncluded then
-    lbEval := FormattingSettings.PreProcessor.OptionIsDefined(psOption)
-  else
-    lbEval := False;
+    if fbPreprocessorIncluded then:
+        lbEval := FormattingSettings . PreProcessor . OptionIsDefined ( psOption )
+    else:
+        lbEval := False
 
-  fbPreprocessorIncluded := lbEval;
-  NextToken;
+    fbPreprocessorIncluded := lbEval
+    NextToken
 
-  ParseNonPreProc(PREPROC_BLOCK_END);
-  { must not include the else block if
+    ParseNonPreProc ( PREPROC_BLOCK_END )
+    { must not include the else block if
    - the expr was true & the first block was in
    - the whole thing is inside a larger block that's out }
-  ParseOptTail(lbEval or ( not lbWasIncluded));
-  ParsePreProcessorDirective([ppEndIf, ppIfEnd]);
-  fbPreprocessorIncluded := lbWasIncluded;
-end;
+    ParseOptTail ( lbEval or ( not lbWasIncluded ) )
+    ParsePreProcessorDirective ( [ ppEndIf , ppIfEnd ] )
+    fbPreprocessorIncluded := lbWasIncluded
 
-procedure TPreProcessorParseTree.ParseInclude(const psValue: string);
-var
-  lsTemp: string;
-  lbFileReaded: boolean;
-  lsFileContentOrError: string;
-  lcIncludedTokens: TSourceTokenList;
-  lcBTL: TBuildTokenList;
-  lPPT: TPreProcessorParseTree;
-begin
-  try
-    lsTemp := TrimLeft(psValue);
-    if (lsTemp = '') or (lsTemp[1]='+') or (lsTemp[1]='-') then  // {$I+} {$I-}
-      Exit;
-    if lsTemp[1] = '%' then    // %DATE%  %var%
-      Exit;
-    if not Assigned(fOnIncludeFile) then
-      Exit;
-    if giIncludeLevel >= MAX_INCLUDE_LEVEL then
-      Exit;
-    Inc(giIncludeLevel);
-    lsFileContentOrError := '';
-    lbFileReaded := False;
-    fOnIncludeFile(Converter, lsTemp, lsFileContentOrError, lbFileReaded);
-    if lbFileReaded then
-    begin
-      try
-        try
-          lcBTL := nil;
-          lcIncludedTokens := nil;
-          lcBTL := TBuildTokenList.Create;
-          lcBTL.FileName := lsTemp;
-          LcBTL.SourceCode := lsFileContentOrError;
-          lcIncludedTokens := TSourceTokenList.Create;
-          lcBTL.BuildTokenList(lcIncludedTokens,[btlOnlyDirectives]);
+procedure TPreProcessorParseTree . ParseInclude ( const psValue : string ):
+    var
+        lsTemp : string
+        lbFileReaded : boolean
+        lsFileContentOrError : string
+        lcIncludedTokens : TSourceTokenList
+        lcBTL : TBuildTokenList
+        lPPT : TPreProcessorParseTree
+    try:
+        lsTemp := TrimLeft ( psValue )
+        if ( lsTemp = '' ) or ( lsTemp [ 1 ] = '+' ) or ( lsTemp [ 1 ] = '-' ) then:
+            // {$I+} {$I-}
+            Exit
+        if lsTemp [ 1 ] = '%' then:
+            // %DATE%  %var%
+            Exit
+        if not Assigned ( fOnIncludeFile ) then:
+            Exit
+        if giIncludeLevel >= MAX_INCLUDE_LEVEL then:
+            Exit
+        Inc ( giIncludeLevel )
+        lsFileContentOrError := ''
+        lbFileReaded := False
+        fOnIncludeFile ( Converter , lsTemp , lsFileContentOrError , lbFileReaded )
+        if lbFileReaded then:
+            try:
+                try:
+                    lcBTL := nil
+                    lcIncludedTokens := nil
+                    lcBTL := TBuildTokenList . Create
+                    lcBTL . FileName := lsTemp
+                    LcBTL . SourceCode := lsFileContentOrError
+                    lcIncludedTokens := TSourceTokenList . Create
+                    lcBTL . BuildTokenList ( lcIncludedTokens , [ btlOnlyDirectives ] )
 
-          lPPT := TPreProcessorParseTree.Create(fcDefinedSymbols);
-          try
-            lPPT.OnIncludeFile := OnIncludeFile;
-            lPPT.Converter := Converter;
-            lPPT.ProcessTokenList(lcIncludedTokens);
-          finally
-            lPPT.Free;
-          end;
+                    lPPT := TPreProcessorParseTree . Create ( fcDefinedSymbols )
+                    try:
+                        lPPT . OnIncludeFile := OnIncludeFile
+                        lPPT . Converter := Converter
+                        lPPT . ProcessTokenList ( lcIncludedTokens )
+                    finally:
+                        lPPT . Free
 
-        finally
-          lcBTL.Free;
-          lcIncludedTokens.OwnsObjects := True;
-          lcIncludedTokens.Clear;
-          lcIncludedTokens.Free;
-        end;
-      except
-        // If there are errors in included files ignore and continue.
-      end;
-    end
-    else
-    begin
-      if lsFileContentOrError <> '' then
-        Converter.SendStatusMessage(Converter.FileName, Format(lisMsgIncludeFile, [lsTemp,lsFileContentOrError]), mtCodeWarning, 0, 0);
-    end;
-    Dec(giIncludeLevel);
-  finally
-    NextToken;
-  end;
-end;
+                finally:
+                    lcBTL . Free
+                    lcIncludedTokens . OwnsObjects := True
+                    lcIncludedTokens . Clear
+                    lcIncludedTokens . Free
+            except:
+                // If there are errors in included files ignore and continue.
+        else:
+            if lsFileContentOrError <> '' then:
+                Converter . SendStatusMessage ( Converter . FileName , Format ( lisMsgIncludeFile , [ lsTemp , lsFileContentOrError ] ) , mtCodeWarning , 0 , 0 )
+        Dec ( giIncludeLevel )
+    finally:
+        NextToken
 
-procedure TPreProcessorParseTree.ParsePreProcessorDirective(
-  const peSymbolType: TPreProcessorSymbolType);
-begin
-  ParsePreProcessorDirective([peSymbolType]);
-end;
+procedure TPreProcessorParseTree . ParsePreProcessorDirective ( const peSymbolType : TPreProcessorSymbolType ):
+    ParsePreProcessorDirective ( [ peSymbolType ] )
 
-procedure TPreProcessorParseTree.ParsePreProcessorDirective(
-  const peSymbolTypes: TPreProcessorSymbolTypeSet);
-var
-  lcToken: TSourceToken;
-begin
-  lcToken := CurrentToken;
+procedure TPreProcessorParseTree . ParsePreProcessorDirective ( const peSymbolTypes : TPreProcessorSymbolTypeSet ):
+    var
+        lcToken : TSourceToken
+    lcToken := CurrentToken
 
-  if lcToken=nil then
-    raise TEParseError.Create(lisExpectedCompilerDirective, LastSolidToken);
+    if lcToken = nil then:
+        raise TEParseError . Create ( lisExpectedCompilerDirective , LastSolidToken )
 
-  if lcToken.CommentStyle <> eCompilerDirective then
-    raise TEParseError.Create(lisExpectedCompilerDirective, lcToken);
+    if lcToken . CommentStyle <> eCompilerDirective then:
+        raise TEParseError . Create ( lisExpectedCompilerDirective , lcToken )
 
-  if not (lcToken.PreprocessorSymbol in peSymbolTypes) then
-    raise TEParseError.Create(lisExpectedCompilerDirective +
-      PreProcSymbolTypeSetToString(peSymbolTypes), lcToken);
+    if not ( lcToken . PreprocessorSymbol in peSymbolTypes ) then:
+        raise TEParseError . Create ( lisExpectedCompilerDirective + PreProcSymbolTypeSetToString ( peSymbolTypes ) , lcToken )
 
-  NextToken;
-end;
+    NextToken
 
 // parse preprocessor block until finds ENDIF IFEND, ELSE ELSEIF.
 // if the block is inactive then include all nested preprocessor blocks.
-procedure TPreProcessorParseTree.ParseNonPreProc(
-  const peEndTokens: TPreProcessorSymbolTypeSet);
-var
-  lcToken: TSourceToken;
-  liNestLevel: integer;
-begin
-  { go forward until another preprocessor tag is found. or end of file }
-  liNestLevel := 1;
-  while (fiCurrentTokenIndex < fcTokens.Count) do
-  begin
-    lcToken := CurrentToken;
-    Assert(lcToken <> nil);
-    CheckNilPointer(lcToken);
+procedure TPreProcessorParseTree . ParseNonPreProc ( const peEndTokens : TPreProcessorSymbolTypeSet ):
+    var
+        lcToken : TSourceToken
+        liNestLevel : integer
+    { go forward until another preprocessor tag is found. or end of file }
+    liNestLevel := 1
+    while ( fiCurrentTokenIndex < fcTokens . Count ) do:
+        lcToken := CurrentToken
+        Assert ( lcToken <> nil )
+        CheckNilPointer ( lcToken )
 
-    lcToken.PreProcessedOut := not fbPreprocessorIncluded;
+        lcToken . PreProcessedOut := not fbPreprocessorIncluded
 
-    if (lcToken.CommentStyle = eCompilerDirective) then
-    begin
-      //inactive nested {$IFxxxx}
-      if (not fbPreprocessorIncluded) and (lcToken.PreprocessorSymbol in [ppIfDef, ppIfNotDef, ppIfOpt, ppIfExpr]) then
-        Inc(liNestLevel)
-      else if (liNestLevel > 1) and (lcToken.PreprocessorSymbol in [ppIfEnd, ppEndIf]) then
-        Dec(liNestLevel)
-      else if (liNestLevel = 1) and (lcToken.PreprocessorSymbol in peEndTokens) then
-      begin
-        lcToken.PreProcessedOut := False;
-        break;
-      end;
-      if fbPreprocessorIncluded then
-        // if we are preproc'd in then parse these
-        ParseProcessorBlock
-      else
-        NextToken;
-    end
-    else
-      NextToken;
-  end;
-end;
+        if ( lcToken . CommentStyle = eCompilerDirective ) then:
+            //inactive nested {$IFxxxx}
+            if ( not fbPreprocessorIncluded ) and ( lcToken . PreprocessorSymbol in [ ppIfDef , ppIfNotDef , ppIfOpt , ppIfExpr ] ) then:
+                Inc ( liNestLevel )
+            else if ( liNestLevel > 1 ) and ( lcToken . PreprocessorSymbol in [ ppIfEnd , ppEndIf ] ) then:
+                Dec ( liNestLevel )
+            else if ( liNestLevel = 1 ) and ( lcToken . PreprocessorSymbol in peEndTokens ) then:
+                lcToken . PreProcessedOut := False
+                break
+            if fbPreprocessorIncluded then:
+                // if we are preproc'd in then parse these
+                ParseProcessorBlock
+            else:
+                NextToken
+        else:
+            NextToken
 
-procedure TPreProcessorParseTree.ParseOptTail(pbAlreadyMatchedClause: boolean);
-var
-  lcToken: TSourceToken;
-begin
-  lcToken := CurrentToken;
+procedure TPreProcessorParseTree . ParseOptTail ( pbAlreadyMatchedClause : boolean ):
+    var
+        lcToken : TSourceToken
+    lcToken := CurrentToken
 
-  while (lcToken <> nil) and (lcToken.PreprocessorSymbol = ppElseIf) do
-  begin
-    ParseElseIf(lcToken.PreProcessorText, pbAlreadyMatchedClause);
-    lcToken := CurrentToken;
-  end;
+    while ( lcToken <> nil ) and ( lcToken . PreprocessorSymbol = ppElseIf ) do:
+        ParseElseIf ( lcToken . PreProcessorText , pbAlreadyMatchedClause )
+        lcToken := CurrentToken
 
-  if (lcToken <> nil) and (lcToken.PreprocessorSymbol = ppElse) then
-    ParseElse(pbAlreadyMatchedClause);
-end;
+    if ( lcToken <> nil ) and ( lcToken . PreprocessorSymbol = ppElse ) then:
+        ParseElse ( pbAlreadyMatchedClause )
 
-procedure TPreProcessorParseTree.ParseElse(const pbAlreadyMatchedClause: boolean);
-begin
-  NextToken;
+procedure TPreProcessorParseTree . ParseElse ( const pbAlreadyMatchedClause : boolean ):
+    NextToken
 
-  fbPreprocessorIncluded := ( not pbAlreadyMatchedClause);
-  ParseNonPreProc([ppEndIf, ppIfEnd]);
-end;
+    fbPreprocessorIncluded := ( not pbAlreadyMatchedClause )
+    ParseNonPreProc ( [ ppEndIf , ppIfEnd ] )
 
-procedure TPreProcessorParseTree.ParseElseIf(const psExpr: string;
-  var pbAlreadyMatchedClause: boolean);
-begin
-  if not pbAlreadyMatchedClause then
-  begin
-    { if we have't already passed an if/elseif condition, then try this one
+procedure TPreProcessorParseTree . ParseElseIf ( const psExpr : string ; var pbAlreadyMatchedClause : boolean ):
+    if not pbAlreadyMatchedClause then:
+        { if we have't already passed an if/elseif condition, then try this one
       if we have already passed one, then it doesn't matter if this one is true
       we're not going to go there. }
-    fbPreprocessorIncluded := EvalPreProcessorExpression(psExpr);
-    pbAlreadyMatchedClause := fbPreprocessorIncluded;
-  end
-  else
-    fbPreprocessorIncluded := False;
+        fbPreprocessorIncluded := EvalPreProcessorExpression ( psExpr )
+        pbAlreadyMatchedClause := fbPreprocessorIncluded
+    else:
+        fbPreprocessorIncluded := False
 
-  NextToken;
+    NextToken
 
-  ParseNonPreProc([ppElse, ppElseIf, ppEndIf, ppIfEnd]);
-end;
+    ParseNonPreProc ( [ ppElse , ppElseIf , ppEndIf , ppIfEnd ] )
 
-procedure TPreProcessorParseTree.AddDefinedSymbol(const psSymbol: string);
-begin
-  if (psSymbol <> '') and ( not SymbolIsDefined(psSymbol)) then
-    fcDefinedSymbols.Add(psSymbol);
-end;
+procedure TPreProcessorParseTree . AddDefinedSymbol ( const psSymbol : string ):
+    if ( psSymbol <> '' ) and ( not SymbolIsDefined ( psSymbol ) ) then:
+        fcDefinedSymbols . Add ( psSymbol )
 
-procedure TPreProcessorParseTree.RemoveDefinedSymbol(const psSymbol: string);
-var
-  liIndex: integer;
-begin
-  liIndex := fcDefinedSymbols.IndexOf(psSymbol);
-  if liIndex >= 0 then
-    fcDefinedSymbols.Delete(liIndex);
-end;
+procedure TPreProcessorParseTree . RemoveDefinedSymbol ( const psSymbol : string ):
+    var
+        liIndex : integer
+    liIndex := fcDefinedSymbols . IndexOf ( psSymbol )
+    if liIndex >= 0 then:
+        fcDefinedSymbols . Delete ( liIndex )
 
-function TPreProcessorParseTree.SymbolIsDefined(const psSymbol: string): boolean;
-begin
-  Result := fcDefinedSymbols.IndexOf(psSymbol) >= 0;
-end;
+function TPreProcessorParseTree . SymbolIsDefined ( const psSymbol : string ) : boolean:
+    Result := fcDefinedSymbols . IndexOf ( psSymbol ) >= 0
 
-function TPreProcessorParseTree.EvalPreProcessorExpression(
-  const psExpression: string): boolean;
-var
-  lcTokeniser: TPreProcessorExpressionTokeniser;
-  lcParser:    TPreProcessorExpressionParser;
-begin
-  Result := False;
-  Assert(psExpression <> '');
+function TPreProcessorParseTree . EvalPreProcessorExpression ( const psExpression : string ) : boolean:
+    var
+        lcTokeniser : TPreProcessorExpressionTokeniser
+        lcParser : TPreProcessorExpressionParser
+    Result := False
+    Assert ( psExpression <> '' )
 
-  lcTokeniser := TPreProcessorExpressionTokeniser.Create;
-  lcParser    := TPreProcessorExpressionParser.Create;
-  try
-    // tokenise
-    try
-      lcTokeniser.Expression := psExpression;
-      lcTokeniser.Tokenise;
-    except
-      on E: Exception do
-        raise TEParseError.Create(Format(lisMsgExceptionTokenising, [psExpression, E.Message]), CurrentToken);
-    end;
+    lcTokeniser := TPreProcessorExpressionTokeniser . Create
+    lcParser := TPreProcessorExpressionParser . Create
+    try:
+        // tokenise
+        try:
+            lcTokeniser . Expression := psExpression
+            lcTokeniser . Tokenise
+        except:
+            on E : Exception do raise TEParseError . Create ( Format ( lisMsgExceptionTokenising , [ psExpression , E . Message ] ) , CurrentToken )
 
-    { !! unknown syntax. Accept expression as true ? fix in later version }
-    if lcTokeniser.HasError then
-    begin
-      Result := True;
-    end
-    else
-    begin
+        { !! unknown syntax. Accept expression as true ? fix in later version }
+        if lcTokeniser . HasError then:
+            Result := True
+        else:
 
-      // parse
-      try
-        lcParser.Tokens := lcTokeniser.Tokens;
-        lcParser.DefinedSymbols := fcDefinedSymbols;
+            // parse
+            try:
+                lcParser . Tokens := lcTokeniser . Tokens
+                lcParser . DefinedSymbols := fcDefinedSymbols
 
-        Result := lcParser.Parse;
-      except
-        on E: Exception do
-          raise TEParseError.Create(Format(lisMsgExceptionParsing, [psExpression, E.Message]), CurrentToken);
-      end;
-    end;
-  finally
-    lcTokeniser.Free;
-    lcParser.Free;
-  end;
-end;
-
+                Result := lcParser . Parse
+            except:
+                on E : Exception do raise TEParseError . Create ( Format ( lisMsgExceptionParsing , [ psExpression , E . Message ] ) , CurrentToken )
+    finally:
+        lcTokeniser . Free
+        lcParser . Free
 
 { hide the bits that are preprocessed out }
-procedure TPreProcessorParseTree.CompactTokens;
-var
-  liLoop:    integer;
-  lsOutText: string;
-  lcCurrentToken, lcExcludedText: TSourceToken;
-  lbLFAfter,lbLFBefore:TTriOptionStyle;
-begin
-  // right, what's out?
-  liLoop := 0;
-  while liLoop < fcTokens.Count - 1 do
-  begin
-    lcCurrentToken := fcTokens.SourceTokens[liLoop];
+procedure TPreProcessorParseTree . CompactTokens:
+    var
+        liLoop : integer
+        lsOutText : string
+        lcCurrentToken , lcExcludedText : TSourceToken
+        lbLFAfter , lbLFBefore : TTriOptionStyle
+    // right, what's out?
+    liLoop := 0
+    while liLoop < fcTokens . Count - 1 do:
+        lcCurrentToken := fcTokens . SourceTokens [ liLoop ]
 
-    if lcCurrentToken.PreprocessedOut then
-    begin
-      lsOutText := '';
-     lbLFBefore:= CompilerDirectiveLineBreak(lcCurrentToken, True);
-     lbLFAfter:=  CompilerDirectiveLineBreak(lcCurrentToken, False);
-      while (lcCurrentToken <> nil) and lcCurrentToken.PreprocessedOut do
-      begin
-        lsOutText := lsOutText + lcCurrentToken.SourceCode;
-        fcTokens.Delete(liLoop);
-        lcCurrentToken.Free; // not an owning list, must manually avoid leak 
+        if lcCurrentToken . PreprocessedOut then:
+            lsOutText := ''
+            lbLFBefore := CompilerDirectiveLineBreak ( lcCurrentToken , True )
+            lbLFAfter := CompilerDirectiveLineBreak ( lcCurrentToken , False )
+            while ( lcCurrentToken <> nil ) and lcCurrentToken . PreprocessedOut do:
+                lsOutText := lsOutText + lcCurrentToken . SourceCode
+                fcTokens . Delete ( liLoop )
+                lcCurrentToken . Free
+                // not an owning list, must manually avoid leak
 
-        { next one will have shifted up }
-        lcCurrentToken := fcTokens.SourceTokens[liLoop];
-      end;
-      lcExcludedText := TSourceToken.Create;
-      lcExcludedText.FileName := lcCurrentToken.FileName;
-      lcExcludedText.TokenType := ttConditionalCompilationRemoved;
-      case lbLFBefore of
-        eAlways:lcExcludedText.SourceCode := TrimRightSet(lsOutText,NativeTabSpace); //only spaces not returns
-        eLeave:
-        begin
-          if StrEndsWithLineEnd(lsOutText) then
-            lcExcludedText.SourceCode:=TrimRightSet(lsOutText,NativeTabSpace) //only spaces not returns
-          else
-            lcExcludedText.SourceCode := lsOutText;
-        end;
-        eNever: lcExcludedText.SourceCode := TrimRight(lsOutText);  // spaces and returns
-      end;
-      case lbLFAfter of
-        eAlways: ;
-        eLeave: ;
-        eNever: lcExcludedText.SourceCode := TrimLeft(lcExcludedText.SourceCode);
-      end;
-      fcTokens.Insert(liLoop, lcExcludedText);
-    end
-    else
-      Inc(liLoop);
-  end;
-end;
+                { next one will have shifted up }
+                lcCurrentToken := fcTokens . SourceTokens [ liLoop ]
+            lcExcludedText := TSourceToken . Create
+            lcExcludedText . FileName := lcCurrentToken . FileName
+            lcExcludedText . TokenType := ttConditionalCompilationRemoved
+            case lbLFBefore of:
+                eAlways:
+                    lcExcludedText . SourceCode := TrimRightSet ( lsOutText , NativeTabSpace )
+                //only spaces not returns
+                eLeave:
+                    if StrEndsWithLineEnd ( lsOutText ) then:
+                        lcExcludedText . SourceCode := TrimRightSet ( lsOutText , NativeTabSpace )
+                    //only spaces not returns
+                    else:
+                        lcExcludedText . SourceCode := lsOutText
+                eNever:
+                    lcExcludedText . SourceCode := TrimRight ( lsOutText )
+                // spaces and returns
+            case lbLFAfter of:
+                eAlways:;
+                eLeave:;
+                eNever:
+                    lcExcludedText . SourceCode := TrimLeft ( lcExcludedText . SourceCode )
+            fcTokens . Insert ( liLoop , lcExcludedText )
+        else:
+            Inc ( liLoop )
 
 end.

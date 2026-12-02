@@ -23,9 +23,9 @@
 @lastmod(11-Aug-1999)
 
 Detailed description of the Unit.
-} 
+}
 
-unit ????????;
+unit ?? ?? ?? ??
 
 //{$mode delphi}
 {$mode objfpc}
@@ -33,47 +33,40 @@ unit ????????;
 interface
 
 {$ifdef Trace}
-  {$ASSERTIONS ON}
+{$ASSERTIONS ON}
 {$endif}
 
-uses
-  //glib, gdk, gtk,
-  Classes, Controls, SysUtils, LCLType, StdCtrls, lMessages;
-
+//glib, gdk, gtk,
+uses Classes , Controls , SysUtils , LCLType , StdCtrls , lMessages
 
 type
 
-  { TMyClass }
-  {
+    { TMyClass }
+    {
     @abstract(Short description of the class.)
     Introduced by Author Name <author@emailaddress.com>
     Currently maintained by Maintainer Name <mainter@emailaddress.com>
   }
-  TMyClass = Class(TCustomControl)
-  private
-    { Private variables and methods }
-  protected
-    { Protected variables and methods }
-  public
-    { Public variables and methods }
-    constructor Create(AOwner : TComponent);
-    destructor Destroy;
-  published
-    { Published variables and methods }
-  end;
-
+    TMyClass = Class ( TCustomControl ):
+        private
+        { Private variables and methods }
+        protected
+        { Protected variables and methods }
+        public
+        { Public variables and methods }
+        constructor Create ( AOwner : TComponent )
+        destructor Destroy
+        published
+        { Published variables and methods }
 
 implementation
 
-uses Interfaces;
+uses Interfaces
 
 {$I template.inc}
-
 
 initialization
 
 finalization
 
 end.
-
-

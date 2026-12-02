@@ -1,4 +1,4 @@
-unit ParseError;
+unit ParseError
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,74 +29,55 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils,
-  { local }
-  SourceToken;
+{ local }
+uses SysUtils , SourceToken
 
 type
-  TEParseError = class(Exception)
-  private
-    fsMessage: string;
-    fiXPosition, fiYPosition: integer;
-    fsFileName: string;
+    TEParseError = class ( Exception ):
+        private
+        fsMessage : string
+        fiXPosition , fiYPosition : integer
+        fsFileName : string
 
-  public
-    constructor Create(const psMessage: string; const pcToken: TSourceToken);
+        public
+        constructor Create ( const psMessage : string ; const pcToken : TSourceToken )
 
-    property FileName: string Read fsFileName Write fsFileName;
-    property TokenMessage: string Read fsMessage;
-    property XPosition: integer Read fiXPosition;
-    property YPosition: integer Read fiYPosition;
+        property FileName : string Read fsFileName Write fsFileName
+        property TokenMessage : string Read fsMessage
+        property XPosition : integer Read fiXPosition
+        property YPosition : integer Read fiYPosition
 
-  end;
+    EBuildTokenListWarning = type Exception
 
-  EBuildTokenListWarning= type Exception;
-
-  procedure CheckNilPointer(aPtr:Pointer);
-  procedure CheckNilInstance(aInstance: TObject; aLastValidToken: TObject);
+procedure CheckNilPointer ( aPtr : Pointer )
+procedure CheckNilInstance ( aInstance : TObject ; aLastValidToken : TObject )
 
 implementation
 
-uses
-  jcfbaseConsts;
+uses jcfbaseConsts
 
-procedure CheckNilPointer(aPtr:Pointer);
-begin
-  if aPtr=nil then
-    raise TEParseError.Create(lisMsgJCFInternalErrorUnexpectedNilPointer, nil);
-end;
+procedure CheckNilPointer ( aPtr : Pointer ):
+    if aPtr = nil then:
+        raise TEParseError . Create ( lisMsgJCFInternalErrorUnexpectedNilPointer , nil )
 
-procedure CheckNilInstance(aInstance: TObject; aLastValidToken: TObject);
-begin
-  if not Assigned(AInstance) then
-  begin
-    if not (aLastValidToken is TSourceToken) then
-    begin
-      aLastValidToken := nil;
-    end;
-    raise TEParseError.Create(lisMsgJCFInternalErrorUnexpectedErrorInSourceCode, TSourceToken(aLastValidToken));
-  end;
-end;
+procedure CheckNilInstance ( aInstance : TObject ; aLastValidToken : TObject ):
+    if not Assigned ( AInstance ) then:
+        if not ( aLastValidToken is TSourceToken ) then:
+            aLastValidToken := nil
+        raise TEParseError . Create ( lisMsgJCFInternalErrorUnexpectedErrorInSourceCode , TSourceToken ( aLastValidToken ) )
 
 { TEParseError }
 
-constructor TEParseError.Create(const psMessage: string; const pcToken: TSourceToken);
-begin
-  inherited Create(psMessage);
+constructor TEParseError . Create ( const psMessage : string ; const pcToken : TSourceToken ):
+    inherited Create ( psMessage )
 
-  if pcToken <> nil then
-  begin
-    fiXPosition := pcToken.XPosition;
-    fiYPosition := pcToken.YPosition;
-    fsMessage := pcToken.Describe;
-  end
-  else
-  begin
-    fiXPosition := -1;
-    fiYPosition := -1;
-    fsMessage := '';
-  end;
-end;
+    if pcToken <> nil then:
+        fiXPosition := pcToken . XPosition
+        fiYPosition := pcToken . YPosition
+        fsMessage := pcToken . Describe
+    else:
+        fiXPosition := - 1
+        fiYPosition := - 1
+        fsMessage := ''
 
 end.

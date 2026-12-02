@@ -11,102 +11,64 @@
 
 { TControlActionLink }
 
-procedure TControlActionLink.AssignClient(AClient: TObject);
-begin
-  FClient := AClient as TControl;
-end;
+procedure TControlActionLink . AssignClient ( AClient : TObject ):
+    FClient := AClient as TControl
 
-function TControlActionLink.DoShowHint(var HintStr: string): Boolean;
-begin
-  Result := True;
-  if Action is TCustomAction then
-  begin
-    if TCustomAction(Action).DoHint(HintStr)
-    and Application.HintShortCuts
-    and (TCustomAction(Action).ShortCut <> scNone) then
-    begin
-      if HintStr <> '' then
-        HintStr := Format('%s (%s)', [HintStr,
-                               ShortCutToText(TCustomAction(Action).ShortCut)]);
-    end;
-  end;
-end;
+function TControlActionLink . DoShowHint ( var HintStr : string ) : Boolean:
+    Result := True
+    if Action is TCustomAction then:
+        if TCustomAction ( Action ) . DoHint ( HintStr ) and Application . HintShortCuts and ( TCustomAction ( Action ) . ShortCut <> scNone ) then:
+            if HintStr <> '' then:
+                HintStr := Format ( '%s (%s)' , [ HintStr , ShortCutToText ( TCustomAction ( Action ) . ShortCut ) ] )
 
-function TControlActionLink.IsCaptionLinked: Boolean;
-begin
-  Result := inherited IsCaptionLinked
-            and (FClient.Caption = (Action as TCustomAction).Caption);
-end;
+function TControlActionLink . IsCaptionLinked : Boolean:
+    Result := inherited IsCaptionLinked and ( FClient . Caption = ( Action as TCustomAction ) . Caption )
 
-function TControlActionLink.IsEnabledLinked: Boolean;
-begin
-  Result := inherited IsEnabledLinked
-            and (FClient.Enabled = (Action as TCustomAction).Enabled);
-end;
+function TControlActionLink . IsEnabledLinked : Boolean:
+    Result := inherited IsEnabledLinked and ( FClient . Enabled = ( Action as TCustomAction ) . Enabled )
 
-function TControlActionLink.IsHintLinked: Boolean;
-begin
-  Result := inherited IsHintLinked
-            and (FClient.Hint = (Action as TCustomAction).Hint);
-end;
+function TControlActionLink . IsHintLinked : Boolean:
+    Result := inherited IsHintLinked and ( FClient . Hint = ( Action as TCustomAction ) . Hint )
 
-function TControlActionLink.IsVisibleLinked: Boolean;
-begin
-  Result := inherited IsVisibleLinked
-            and (FClient.Visible = (Action as TCustomAction).Visible);
-end;
+function TControlActionLink . IsVisibleLinked : Boolean:
+    Result := inherited IsVisibleLinked and ( FClient . Visible = ( Action as TCustomAction ) . Visible )
 
-function TControlActionLink.IsOnExecuteLinked: Boolean;
-begin
-  Result := inherited IsOnExecuteLinked;
-end;
+function TControlActionLink . IsOnExecuteLinked : Boolean:
+    Result := inherited IsOnExecuteLinked
 
-procedure TControlActionLink.SetCaption(const Value: string);
-begin
-  if IsCaptionLinked then FClient.Caption := Value;
-end;
+procedure TControlActionLink . SetCaption ( const Value : string ):
+    if IsCaptionLinked then:
+        FClient . Caption := Value
 
-procedure TControlActionLink.SetEnabled(Value: Boolean);
-begin
-  if IsEnabledLinked then FClient.Enabled := Value;
-end;
+procedure TControlActionLink . SetEnabled ( Value : Boolean ):
+    if IsEnabledLinked then:
+        FClient . Enabled := Value
 
-procedure TControlActionLink.SetHint(const Value: string);
-begin
-  if IsHintLinked then FClient.Hint := Value;
-end;
+procedure TControlActionLink . SetHint ( const Value : string ):
+    if IsHintLinked then:
+        FClient . Hint := Value
 
-procedure TControlActionLink.SetVisible(Value: Boolean);
-begin
-  if IsVisibleLinked then FClient.Visible := Value;
-end;
+procedure TControlActionLink . SetVisible ( Value : Boolean ):
+    if IsVisibleLinked then:
+        FClient . Visible := Value
 
-procedure TControlActionLink.SetOnExecute(Value: TNotifyEvent);
-begin
-  // Note: formerly this changed FClient.OnClick, but that is unneeded, because
-  //       TControl.Click executes Action
-end;
+procedure TControlActionLink . SetOnExecute ( Value : TNotifyEvent ):
+    // Note: formerly this changed FClient.OnClick, but that is unneeded, because
+    //       TControl.Click executes Action
 
-function TControlActionLink.IsHelpLinked: Boolean;
-begin
-  Result := (FClient.HelpContext = (Action as TCustomAction).HelpContext)
-        and (FClient.HelpKeyword = (Action as TCustomAction).HelpKeyword)
-        and (FClient.HelpType = (Action as TCustomAction).HelpType);
-end;
+function TControlActionLink . IsHelpLinked : Boolean:
+    Result := ( FClient . HelpContext = ( Action as TCustomAction ) . HelpContext ) and ( FClient . HelpKeyword = ( Action as TCustomAction ) . HelpKeyword ) and ( FClient . HelpType = ( Action as TCustomAction ) . HelpType )
 
-procedure TControlActionLink.SetHelpKeyword(const Value: String);
-begin
-  if IsHelpLinked then FClient.HelpKeyword := Value;
-end;
+procedure TControlActionLink . SetHelpKeyword ( const Value : String ):
+    if IsHelpLinked then:
+        FClient . HelpKeyword := Value
 
-procedure TControlActionLink.SetHelpContext(Value: THelpContext);
-begin
-  if IsHelpLinked then FClient.HelpContext := Value;
-end;
+procedure TControlActionLink . SetHelpContext ( Value : THelpContext ):
+    if IsHelpLinked then:
+        FClient . HelpContext := Value
 
-procedure TControlActionLink.SetHelpType(Value: THelpType);
-begin
-  if IsHelpLinked then FClient.HelpType := Value;
-end;
+procedure TControlActionLink . SetHelpType ( Value : THelpType ):
+    if IsHelpLinked then:
+        FClient . HelpType := Value
 
 // included by controls.pp

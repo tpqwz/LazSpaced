@@ -18,189 +18,128 @@
  *                                                                         *
  ***************************************************************************
 }
-unit codetools_space_options;
+unit codetools_space_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  StdCtrls,
-  // CodeTools
-  SourceChanger,
-  // SynEdit
-  SynEdit, SynEditTypes,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf,
-  // IDE
-  EditorOptions, atom_checkboxes_options;
+// LCL
+// CodeTools
+// SynEdit
+// IdeIntf
+// IDE
+uses Classes , SysUtils , StdCtrls , SourceChanger , SynEdit , SynEditTypes , IDEOptionsIntf , IDEOptEditorIntf , EditorOptions , atom_checkboxes_options
 
 type
 
-  { TCodetoolsSpaceOptionsFrame }
+    { TCodetoolsSpaceOptionsFrame }
 
-  TCodetoolsSpaceOptionsFrame = class(TCodetoolsAtomCheckboxesOptionsFrame)
-    DoInsertSpaceAfterGroupBox: TGroupBox;
-    DoInsertSpaceInFrontGroupBox: TGroupBox;
-    SpacePreviewLabel: TLabel;
-    SpacePreviewSynEdit: TSynEdit;
-    procedure UpdateExample(Sender: TObject);
-  private
-    BeautifyCodeOptions: TBeautifyCodeOptions;
-    FHighlighter: TPreviewPasSyn;
-    procedure UpdateSpaceExample;
-    procedure UpdatePreviewSettings;
-    procedure WriteBeautifyCodeOptions(Options: TBeautifyCodeOptions);
-    function GetHighlighter(Options: TEditorOptions): TPreviewPasSyn;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TCodetoolsSpaceOptionsFrame = class ( TCodetoolsAtomCheckboxesOptionsFrame ):
+        DoInsertSpaceAfterGroupBox : TGroupBox
+        DoInsertSpaceInFrontGroupBox : TGroupBox
+        SpacePreviewLabel : TLabel
+        SpacePreviewSynEdit : TSynEdit
+        procedure UpdateExample ( Sender : TObject )
+        private
+        BeautifyCodeOptions : TBeautifyCodeOptions
+        FHighlighter : TPreviewPasSyn
+        procedure UpdateSpaceExample
+        procedure UpdatePreviewSettings
+        procedure WriteBeautifyCodeOptions ( Options : TBeautifyCodeOptions )
+        function GetHighlighter ( Options : TEditorOptions ) : TPreviewPasSyn
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  CodeToolsOptions, LazarusIDEStrConsts;
+uses CodeToolsOptions , LazarusIDEStrConsts
 
 { TCodetoolsSpaceOptionsFrame }
 
-procedure TCodetoolsSpaceOptionsFrame.UpdateExample(Sender: TObject);
-begin
-  UpdateSpaceExample;
-  UpdatePreviewSettings;
-end;
+procedure TCodetoolsSpaceOptionsFrame . UpdateExample ( Sender : TObject ):
+    UpdateSpaceExample
+    UpdatePreviewSettings
 
-procedure TCodetoolsSpaceOptionsFrame.UpdateSpaceExample;
-const
-  SpaceExampleText =
-    'function F(Sender:TObject;const Val1,Val2,Val3:char;' +
-    'var Var1,Var2:array of const):integer;'#13 +
-    'const i=1+2+3;'#13 +
-    'begin'#13 +
-    '  A:=@B.C;D:=3;E:=X[5];'#13 +
-    '  PRec^.F:=PArr^[5];'#13 +
-    '  {$I unit1.lrs}'#13 +
-    '  {$R-}{$R+}'#13 +
-    '  // ąčęęėįšųūž'#13+ //do not change this, Unicode characters are threated as symbols by CodeTools
-    'end;';
-begin
-  if BeautifyCodeOptions = nil then
-    Exit;
-  WriteBeautifyCodeOptions(BeautifyCodeOptions);
-  BeautifyCodeOptions.LineLength := 40;
-  SpacePreviewSynEdit.Text := BeautifyCodeOptions.BeautifyStatement(
-    SpaceExampleText, 0);
-end;
+procedure TCodetoolsSpaceOptionsFrame . UpdateSpaceExample:
+    const
+        //do not change this, Unicode characters are threated as symbols by CodeTools
+        SpaceExampleText = 'function F(Sender:TObject;const Val1,Val2,Val3:char;' + 'var Var1,Var2:array of const):integer;'#13 + 'const i=1+2+3;'#13 + 'begin'#13 + ' A:=@B.C;D:=3;E:=X[5];'#13 + ' PRec^.F:=PArr^[5];'#13 + ' {$I unit1.lrs}'#13 + ' {$R-}{$R+}'#13 + ' // ąčęęėįšųūž'#13 + 'end;'
+    if BeautifyCodeOptions = nil then:
+        Exit
+    WriteBeautifyCodeOptions ( BeautifyCodeOptions )
+    BeautifyCodeOptions . LineLength := 40
+    SpacePreviewSynEdit . Text := BeautifyCodeOptions . BeautifyStatement ( SpaceExampleText , 0 )
 
-procedure TCodetoolsSpaceOptionsFrame.UpdatePreviewSettings;
-var
-  Options: TEditorOptions;
-begin
-  Options := EditorOpts;
-  SpacePreviewSynEdit.Highlighter := GetHighlighter(Options);
-  Options.GetSynEditPreviewSettings(SpacePreviewSynEdit);
-  SpacePreviewSynEdit.Gutter.Visible := False;
-  SpacePreviewSynEdit.Options := SpacePreviewSynEdit.Options + [eoNoCaret, eoNoSelection];
-  SpacePreviewSynEdit.ReadOnly := True;
-end;
+procedure TCodetoolsSpaceOptionsFrame . UpdatePreviewSettings:
+    var
+        Options : TEditorOptions
+    Options := EditorOpts
+    SpacePreviewSynEdit . Highlighter := GetHighlighter ( Options )
+    Options . GetSynEditPreviewSettings ( SpacePreviewSynEdit )
+    SpacePreviewSynEdit . Gutter . Visible := False
+    SpacePreviewSynEdit . Options := SpacePreviewSynEdit . Options + [ eoNoCaret , eoNoSelection ]
+    SpacePreviewSynEdit . ReadOnly := True
 
-procedure TCodetoolsSpaceOptionsFrame.WriteBeautifyCodeOptions(
-  Options: TBeautifyCodeOptions);
-begin
-  with Options do
-  begin
-    DoInsertSpaceInFront := ReadAtomCheckBoxes(DoInsertSpaceInFrontGroupBox);
-    DoInsertSpaceAfter := ReadAtomCheckBoxes(DoInsertSpaceAfterGroupBox);
-  end;
-end;
+procedure TCodetoolsSpaceOptionsFrame . WriteBeautifyCodeOptions ( Options : TBeautifyCodeOptions ):
+    with Options do:
+        DoInsertSpaceInFront := ReadAtomCheckBoxes ( DoInsertSpaceInFrontGroupBox )
+        DoInsertSpaceAfter := ReadAtomCheckBoxes ( DoInsertSpaceAfterGroupBox )
 
-function TCodetoolsSpaceOptionsFrame.GetHighlighter(Options: TEditorOptions): TPreviewPasSyn;
-begin
-  if FHighlighter = nil then
-  begin
-    FHighlighter := TPreviewPasSyn.Create(Self);
-    Options.ReadHighlighterSettings(FHighlighter, '');
-  end;
-  Result := FHighlighter;
-end;
+function TCodetoolsSpaceOptionsFrame . GetHighlighter ( Options : TEditorOptions ) : TPreviewPasSyn:
+    if FHighlighter = nil then:
+        FHighlighter := TPreviewPasSyn . Create ( Self )
+        Options . ReadHighlighterSettings ( FHighlighter , '' )
+    Result := FHighlighter
 
-constructor TCodetoolsSpaceOptionsFrame.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  BeautifyCodeOptions := TBeautifyCodeOptions.Create;
-  UpdateExample(nil);
-end;
+constructor TCodetoolsSpaceOptionsFrame . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    BeautifyCodeOptions := TBeautifyCodeOptions . Create
+    UpdateExample ( nil )
 
-destructor TCodetoolsSpaceOptionsFrame.Destroy;
-begin
-  BeautifyCodeOptions.Free;
-  inherited Destroy;
-end;
+destructor TCodetoolsSpaceOptionsFrame . Destroy:
+    BeautifyCodeOptions . Free
+    inherited Destroy
 
-function TCodetoolsSpaceOptionsFrame.GetTitle: String;
-begin
-  Result := dlgSpaceNotCosmos;
-end;
+function TCodetoolsSpaceOptionsFrame . GetTitle : String:
+    Result := dlgSpaceNotCosmos
 
-procedure TCodetoolsSpaceOptionsFrame.Setup(
-  ADialog: TAbstractOptionsEditorDialog);
-const
-  DoInsertSpaceAtoms = [
-    atKeyword, atIdentifier, atColon, atSemicolon, atComma,
-    atPoint, atAt, atNumber, atStringConstant, atSymbol, atBracket, atCaret];
-begin
-  with DoInsertSpaceInFrontGroupBox do begin
-    Caption:=dlgInsSpaceFront;
-    CreateAtomCheckBoxes(
-      DoInsertSpaceInFrontGroupBox, DoInsertSpaceAtoms, 2, @UpdateExample);
-  end;
+procedure TCodetoolsSpaceOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    const
+        DoInsertSpaceAtoms = [ atKeyword , atIdentifier , atColon , atSemicolon , atComma , atPoint , atAt , atNumber , atStringConstant , atSymbol , atBracket , atCaret ]
+    with DoInsertSpaceInFrontGroupBox do:
+        Caption := dlgInsSpaceFront
+        CreateAtomCheckBoxes ( DoInsertSpaceInFrontGroupBox , DoInsertSpaceAtoms , 2 , @ UpdateExample )
 
-  with DoInsertSpaceAfterGroupBox do begin
-    Caption:=dlgInsSpaceAfter;
-    CreateAtomCheckBoxes(
-      DoInsertSpaceAfterGroupBox, DoInsertSpaceAtoms, 2, @UpdateExample);
-  end;
+    with DoInsertSpaceAfterGroupBox do:
+        Caption := dlgInsSpaceAfter
+        CreateAtomCheckBoxes ( DoInsertSpaceAfterGroupBox , DoInsertSpaceAtoms , 2 , @ UpdateExample )
 
-  with SpacePreviewLabel do
-    Caption:=dlgWRDPreview;
-end;
+    with SpacePreviewLabel do:
+        Caption := dlgWRDPreview
 
-procedure TCodetoolsSpaceOptionsFrame.ReadSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TCodetoolsOptions do
-  begin
-    SetAtomCheckBoxes(DoInsertSpaceInFront, DoInsertSpaceInFrontGroupBox);
-    SetAtomCheckBoxes(DoInsertSpaceAfter, DoInsertSpaceAfterGroupBox);
-  end;
-end;
+procedure TCodetoolsSpaceOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TCodetoolsOptions do:
+        SetAtomCheckBoxes ( DoInsertSpaceInFront , DoInsertSpaceInFrontGroupBox )
+        SetAtomCheckBoxes ( DoInsertSpaceAfter , DoInsertSpaceAfterGroupBox )
 
-procedure TCodetoolsSpaceOptionsFrame.WriteSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TCodetoolsOptions do
-  begin
-    DoInsertSpaceInFront := ReadAtomCheckBoxes(DoInsertSpaceInFrontGroupBox);
-    DoInsertSpaceAfter := ReadAtomCheckBoxes(DoInsertSpaceAfterGroupBox);
-  end;
-end;
+procedure TCodetoolsSpaceOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TCodetoolsOptions do:
+        DoInsertSpaceInFront := ReadAtomCheckBoxes ( DoInsertSpaceInFrontGroupBox )
+        DoInsertSpaceAfter := ReadAtomCheckBoxes ( DoInsertSpaceAfterGroupBox )
 
-class function TCodetoolsSpaceOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TCodetoolsOptions;
-end;
+class function TCodetoolsSpaceOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TCodetoolsOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupCodetools, TCodetoolsSpaceOptionsFrame, CdtOptionsSpace);
+RegisterIDEOptionsEditor ( GroupCodetools , TCodetoolsSpaceOptionsFrame , CdtOptionsSpace )
 end.
-

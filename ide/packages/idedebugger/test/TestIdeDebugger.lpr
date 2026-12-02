@@ -1,15 +1,12 @@
-program TestIdeDebugger;
+program TestIdeDebugger:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, Forms, GuiTestRunner, TestWatchResult, TestXmlOpts, TestVarious, TestWatchResPrinter;
+    uses Interfaces , Forms , GuiTestRunner , TestWatchResult , TestXmlOpts , TestVarious , TestWatchResPrinter
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

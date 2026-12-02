@@ -4,790 +4,636 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program alpha_mask3 ;
-{$mode Delphi}
+program alpha_mask3:
+    {$mode Delphi}
 
-uses
- SysUtils ,
+    uses SysUtils , agg_basics , agg_platform_support , agg_color , agg_pixfmt , agg_pixfmt_rgb , agg_pixfmt_gray , agg_ctrl , agg_slider_ctrl , agg_cbox_ctrl , agg_rbox_ctrl , agg_rendering_buffer , agg_renderer_base , agg_renderer_scanline , agg_renderer_primitives , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_p , agg_render_scanlines , agg_conv_curve , agg_conv_stroke , agg_conv_transform , agg_gsv_text , agg_pixfmt_amask_adaptor , agg_alpha_mask_u8 , agg_vertex_source , agg_path_storage , agg_trans_affine , agg_math_stroke , make_gb_poly_ , make_arrows_
 
- agg_basics ,
- agg_platform_support ,
+    {$I agg_mode.inc }
 
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
- agg_pixfmt_gray ,
+    const
+        flip_y = true
 
- agg_ctrl ,
- agg_slider_ctrl ,
- agg_cbox_ctrl ,
- agg_rbox_ctrl ,
+    type
+        spiral = object ( vertex_source ):
+            m_x , m_y , m_r1 , m_r2 , m_step , m_start_angle , m_angle , m_curr_r , m_da , m_dr : double
+            m_start : boolean
 
- agg_rendering_buffer ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_renderer_primitives ,
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_p ,
- agg_render_scanlines ,
+            constructor Construct ( x , y , r1 , r2 , step : double ; start_angle : double = 0 )
 
- agg_conv_curve ,
- agg_conv_stroke ,
- agg_conv_transform ,
- agg_gsv_text ,
- agg_pixfmt_amask_adaptor ,
- agg_alpha_mask_u8 ,
- agg_vertex_source ,
- agg_path_storage ,
- agg_trans_affine ,
- agg_math_stroke ,
+            procedure rewind ( path_id : unsigned ); virtual;
+            function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
- make_gb_poly_ ,
- make_arrows_ ;
+        the_application = object ( platform_support ):
+            m_polygons , m_operation : rbox_ctrl
 
-{$I agg_mode.inc }
+            m_alpha_buf : int8u_ptr
+            m_alpha_aloc : unsigned
+            m_alpha_mask_rbuf : rendering_buffer
+            m_alpha_mask : amask_no_clip_gray8
 
-const
- flip_y = true;
+            m_ras : rasterizer_scanline_aa
+            m_sl : scanline_p8
 
-type
- spiral = object(vertex_source )
-   m_x    ,
-   m_y    ,
-   m_r1   ,
-   m_r2   ,
-   m_step ,
+            m_x , m_y : double
 
-   m_start_angle ,
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-   m_angle  ,
-   m_curr_r ,
-   m_da     ,
-   m_dr     : double;
-   m_start  : boolean;
+            procedure draw_text ( x , y : double ; str : char_ptr )
 
-   constructor Construct(x ,y ,r1 ,r2 ,step : double; start_angle : double = 0 );
+            procedure generate_alpha_mask ( vs : vertex_source_ptr )
+            procedure perform_rendering ( vs : vertex_source_ptr )
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+            function render : unsigned
 
-  end;
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
- the_application = object(platform_support )
-   m_polygons  ,
-   m_operation : rbox_ctrl;
+        { CONSTRUCT }
+    constructor spiral . Construct:
+        m_x := x
+        m_y := y
+        m_r1 := r1
+        m_r2 := r2
 
-   m_alpha_buf       : int8u_ptr;
-   m_alpha_aloc      : unsigned;
-   m_alpha_mask_rbuf : rendering_buffer;
-   m_alpha_mask      : amask_no_clip_gray8;
+        m_step := step
+        m_start_angle := start_angle
+        m_angle := start_angle
 
-   m_ras : rasterizer_scanline_aa;
-   m_sl  : scanline_p8;
+        m_da := deg2rad ( 4.0 )
+        m_dr := m_step / 90.0
 
-   m_x ,
-   m_y : double;
+    { REWIND }
+    procedure spiral . rewind:
+        m_angle := m_start_angle
+        m_curr_r := m_r1
+        m_start := true
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+    { VERTEX }
+    function spiral . vertex:
+        if m_curr_r > m_r2 then:
+            result := path_cmd_stop
 
-   procedure draw_text(x ,y : double; str : char_ptr );
+            exit
 
-   procedure generate_alpha_mask(vs : vertex_source_ptr );
-   procedure perform_rendering  (vs : vertex_source_ptr );
+        x ^ := m_x + Cos ( m_angle ) * m_curr_r
+        y ^ := m_y + Sin ( m_angle ) * m_curr_r
 
-   function  render : unsigned;
+        m_curr_r := m_curr_r + m_dr
+        m_angle := m_angle + m_da
 
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
+        if m_start then:
+            m_start := false
 
-   procedure on_mouse_move       (x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
+            result := path_cmd_move_to
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+        else:
+            result := path_cmd_line_to
 
-  end;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-{ CONSTRUCT }
-constructor spiral.Construct;
-begin
- m_x :=x;
- m_y :=y;
- m_r1:=r1;
- m_r2:=r2;
+        m_polygons . Construct ( 5.0 , 5.0 , 5.0 + 205.0 , 110.0 , not flip_y_ )
+        m_operation . Construct ( 555.0 , 5.0 , 555.0 + 80.0 , 55.0 , not flip_y_ )
 
- m_step       :=step;
- m_start_angle:=start_angle;
- m_angle      :=start_angle;
+        m_alpha_buf := NIL
+        m_alpha_aloc := 0
 
- m_da:=deg2rad(4.0 );
- m_dr:=m_step / 90.0;
+        m_alpha_mask_rbuf . Construct
+        m_alpha_mask . Construct ( @ m_alpha_mask_rbuf )
 
-end;
+        m_ras . Construct
+        m_sl . Construct
 
-{ REWIND }
-procedure spiral.rewind;
-begin
- m_angle :=m_start_angle;
- m_curr_r:=m_r1;
- m_start :=true;
+        m_x := 0
+        m_y := 0
 
-end;
+        m_operation . add_item ( 'AND' )
+        m_operation . add_item ( 'SUB' )
+        m_operation . cur_item_ ( 0 )
 
-{ VERTEX }
-function spiral.vertex;
-begin
- if m_curr_r > m_r2 then
-  begin
-   result:=path_cmd_stop;
+        add_ctrl ( @ m_operation )
 
-   exit;
+        m_operation . no_transform
 
-  end;
+        m_polygons . add_item ( 'Two Simple Paths' )
+        m_polygons . add_item ( 'Closed Stroke' )
+        m_polygons . add_item ( 'Great Britain and Arrows' )
+        m_polygons . add_item ( 'Great Britain and Spiral' )
+        m_polygons . add_item ( 'Spiral and Glyph' )
+        m_polygons . cur_item_ ( 3 )
 
- x^:=m_x + Cos(m_angle ) * m_curr_r;
- y^:=m_y + Sin(m_angle ) * m_curr_r;
+        add_ctrl ( @ m_polygons )
 
- m_curr_r:=m_curr_r + m_dr;
- m_angle :=m_angle + m_da;
+        m_polygons . no_transform
 
- if m_start then
-  begin
-   m_start:=false;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-   result:=path_cmd_move_to;
+        m_polygons . Destruct
+        m_operation . Destruct
 
-  end
- else
-  result:=path_cmd_line_to;
+        m_alpha_mask_rbuf . Destruct
 
-end;
+        m_ras . Destruct
+        m_sl . Destruct
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+        agg_freemem ( pointer ( m_alpha_buf ) , m_alpha_aloc )
 
- m_polygons.Construct (5.0   ,5.0 ,5.0 + 205.0  ,110.0 ,not flip_y_ );
- m_operation.Construct(555.0 ,5.0 ,555.0 + 80.0 ,55.0  ,not flip_y_ );
+    { DRAW_TEXT }
+    procedure the_application . draw_text:
+        var
+            pf : pixel_formats
+            rb : renderer_base
+            ren : renderer_scanline_aa_solid
+            txt : gsv_text
 
- m_alpha_buf :=NIL;
- m_alpha_aloc:=0;
+            txt_stroke : conv_stroke
 
- m_alpha_mask_rbuf.Construct;
- m_alpha_mask.Construct(@m_alpha_mask_rbuf );
+            rgba : aggclr
 
- m_ras.Construct;
- m_sl.Construct;
+        pixfmt_bgr24 ( pf , rbuf_window )
 
- m_x:=0;
- m_y:=0;
+        rb . Construct ( @ pf )
+        ren . Construct ( @ rb )
 
- m_operation.add_item ('AND' );
- m_operation.add_item ('SUB' );
- m_operation.cur_item_(0 );
+        txt . Construct
 
- add_ctrl(@m_operation );
+        txt_stroke . Construct ( @ txt )
+        txt_stroke . width_ ( 1.5 )
+        txt_stroke . line_cap_ ( round_cap )
 
- m_operation.no_transform;
+        txt . size_ ( 10.0 )
+        txt . start_point_ ( x , y )
+        txt . text_ ( PChar ( str ) )
 
- m_polygons.add_item ('Two Simple Paths' );
- m_polygons.add_item ('Closed Stroke' );
- m_polygons.add_item ('Great Britain and Arrows' );
- m_polygons.add_item ('Great Britain and Spiral' );
- m_polygons.add_item ('Spiral and Glyph' );
- m_polygons.cur_item_(3 );
+        m_ras . add_path ( @ txt_stroke )
+        rgba . ConstrDbl ( 0.0 , 0.0 , 0.0 )
+        ren . color_ ( @ rgba )
+        render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
- add_ctrl(@m_polygons );
+        txt . Destruct
+        txt_stroke . Destruct
 
- m_polygons.no_transform;
+    { GENERATE_ALPHA_MASK }
+    procedure the_application . generate_alpha_mask:
+        var
+            cx , cy : unsigned
 
-end;
+            pixf : pixel_formats
+            gray : aggclr
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+            rb : renderer_base
+            ren : renderer_scanline_aa_solid
 
- m_polygons.Destruct;
- m_operation.Destruct;
+            t1 : double
+            buf : array [ 0 .. 99 ] of char
 
- m_alpha_mask_rbuf.Destruct;
+        cx := trunc ( _width )
+        cy := trunc ( _height )
 
- m_ras.Destruct;
- m_sl.Destruct;
+        agg_freemem ( pointer ( m_alpha_buf ) , m_alpha_aloc )
 
- agg_freemem(pointer(m_alpha_buf ) ,m_alpha_aloc );
+        m_alpha_aloc := cx * cy
 
-end;
+        agg_getmem ( pointer ( m_alpha_buf ) , m_alpha_aloc )
 
-{ DRAW_TEXT }
-procedure the_application.draw_text;
-var
- pf  : pixel_formats;
- rb  : renderer_base;
- ren : renderer_scanline_aa_solid;
- txt : gsv_text;
+        m_alpha_mask_rbuf . attach ( m_alpha_buf , cx , cy , cx )
 
- txt_stroke : conv_stroke;
+        pixfmt_gray8 ( pixf , @ m_alpha_mask_rbuf )
 
- rgba : aggclr;
+        rb . Construct ( @ pixf )
+        ren . Construct ( @ rb )
 
-begin
- pixfmt_bgr24(pf ,rbuf_window );
+        start_timer
 
- rb.Construct (@pf );
- ren.Construct(@rb );
+        if m_operation . _cur_item = 0 then:
+            gray . ConstrInt ( 0 )
+            rb . clear ( @ gray )
 
- txt.Construct;
+            gray . ConstrInt ( 255 )
+            ren . color_ ( @ gray )
 
- txt_stroke.Construct(@txt );
- txt_stroke.width_   (1.5 );
- txt_stroke.line_cap_(round_cap );
+        else:
+            gray . ConstrInt ( 255 )
+            rb . clear ( @ gray )
 
- txt.size_       (10.0 );
- txt.start_point_(x ,y );
- txt.text_       (PChar(str ) );
+            gray . ConstrInt ( 0 )
+            ren . color_ ( @ gray )
 
- m_ras.add_path  (@txt_stroke);
- rgba.ConstrDbl  (0.0 ,0.0 ,0.0 );
- ren.color_      (@rgba );
- render_scanlines(@m_ras ,@m_sl ,@ren );
+        m_ras . add_path ( vs )
+        render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
- txt.Destruct;
- txt_stroke.Destruct;
+        t1 := elapsed_time
 
-end;
+        sprintf ( @ buf [ 0 ] , 'Generate AlphaMask: %.3fms' , t1 )
+        draw_text ( 250 , 20 , @ buf [ 0 ] )
 
-{ GENERATE_ALPHA_MASK }
-procedure the_application.generate_alpha_mask;
-var
- cx ,cy : unsigned;
+    { PERFORM_RENDERING }
+    procedure the_application . perform_rendering:
+        var
+            pixf : pixel_formats
+            pixfa : pixfmt_amask_adaptor
+            rbase : renderer_base
 
- pixf : pixel_formats;
- gray : aggclr;
+            ren : renderer_scanline_aa_solid
+            rgba : aggclr
 
- rb  : renderer_base;
- ren : renderer_scanline_aa_solid;
+            t1 : double
+            buf : array [ 0 .. 99 ] of char
 
- t1  : double;
- buf : array[0..99 ] of char;
+        pixfmt_bgr24 ( pixf , rbuf_window )
 
-begin
- cx:=trunc(_width );
- cy:=trunc(_height );
+        pixfa . Construct ( @ pixf , @ m_alpha_mask )
+        rbase . Construct ( @ pixfa )
+        ren . Construct ( @ rbase )
 
- agg_freemem(pointer(m_alpha_buf ) ,m_alpha_aloc );
+        rgba . ConstrDbl ( 0.5 , 0.0 , 0 , 0.5 )
+        ren . color_ ( @ rgba )
 
- m_alpha_aloc:=cx * cy;
+        start_timer
+        m_ras . reset
+        m_ras . add_path ( vs )
+        render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
- agg_getmem(pointer(m_alpha_buf ) ,m_alpha_aloc );
+        t1 := elapsed_time
 
- m_alpha_mask_rbuf.attach(m_alpha_buf ,cx ,cy ,cx );
+        sprintf ( @ buf [ 0 ] , 'Render with AlphaMask: %.3fms' , t1 )
+        draw_text ( 250 , 5 , @ buf [ 0 ] )
 
- pixfmt_gray8(pixf ,@m_alpha_mask_rbuf );
+        pixfa . Destruct
 
- rb.Construct (@pixf );
- ren.Construct(@rb );
+    { RENDER }
+    function the_application . render:
+        var
+            pf : pixel_formats
+            rb : renderer_base
 
- start_timer;
+            ren : renderer_scanline_aa_solid
+            ps1 , ps2 , gb_poly , arrows , glyph : path_storage
 
- if m_operation._cur_item = 0 then
-  begin
-   gray.ConstrInt(0 );
-   rb.clear      (@gray );
+            rgba : aggclr
+            x , y : double
 
-   gray.ConstrInt(255 );
-   ren.color_    (@gray );
+            mtx1 , mtx2 , mtx : trans_affine
+            tat : trans_affine_translation
+            tas : trans_affine_scaling
 
-  end
- else
-  begin
-   gray.ConstrInt(255 );
-   rb.clear      (@gray );
+            stroke , stroke_gb_poly : conv_stroke
 
-   gray.ConstrInt(0 );
-   ren.color_    (@gray );
+            trans , trans_gb_poly , trans_arrows : conv_transform
 
-  end;
+            curve : conv_curve
 
- m_ras.add_path  (vs );
- render_scanlines(@m_ras ,@m_sl ,@ren );
+            sp : spiral
 
- t1:=elapsed_time;
+        pixfmt_bgr24 ( pf , rbuf_window )
 
- sprintf  (@buf[0 ] ,'Generate AlphaMask: %.3fms' ,t1 );
- draw_text(250 ,20 ,@buf[0 ] );
+        rb . Construct ( @ pf )
+        ren . Construct ( @ rb )
 
-end;
+        case m_polygons . _cur_item of:
+            0:
+                // Two simple paths
+                ps1 . Construct
+                ps2 . Construct
 
-{ PERFORM_RENDERING }
-procedure the_application.perform_rendering;
-var
- pixf  : pixel_formats;
- pixfa : pixfmt_amask_adaptor;
- rbase : renderer_base;
+                x := m_x - _initial_width / 2 + 100
+                y := m_y - _initial_height / 2 + 100
 
- ren  : renderer_scanline_aa_solid;
- rgba : aggclr;
+                ps1 . move_to ( x + 140 , y + 145 )
+                ps1 . line_to ( x + 225 , y + 44 )
+                ps1 . line_to ( x + 296 , y + 219 )
+                ps1 . close_polygon
 
- t1  : double;
- buf : array[0..99 ] of char;
- 
-begin
- pixfmt_bgr24(pixf ,rbuf_window );
+                ps1 . line_to ( x + 226 , y + 289 )
+                ps1 . line_to ( x + 82 , y + 292 )
 
- pixfa.Construct(@pixf ,@m_alpha_mask );
- rbase.Construct(@pixfa );
- ren.Construct  (@rbase );
+                ps1 . move_to ( x + 220 , y + 222 )
+                ps1 . line_to ( x + 363 , y + 249 )
+                ps1 . line_to ( x + 265 , y + 331 )
 
- rgba.ConstrDbl(0.5 ,0.0 ,0 ,0.5 );
- ren.color_    (@rgba );
+                ps1 . move_to ( x + 242 , y + 243 )
+                ps1 . line_to ( x + 268 , y + 309 )
+                ps1 . line_to ( x + 325 , y + 261 )
 
- start_timer;
- m_ras.reset;
- m_ras.add_path  (vs );
- render_scanlines(@m_ras ,@m_sl ,@ren );
+                ps1 . move_to ( x + 259 , y + 259 )
+                ps1 . line_to ( x + 273 , y + 288 )
+                ps1 . line_to ( x + 298 , y + 266 )
 
- t1:=elapsed_time;
+                ps2 . move_to ( 100 + 32 , 100 + 77 )
+                ps2 . line_to ( 100 + 473 , 100 + 263 )
+                ps2 . line_to ( 100 + 351 , 100 + 290 )
+                ps2 . line_to ( 100 + 354 , 100 + 374 )
 
- sprintf  (@buf[0 ] ,'Render with AlphaMask: %.3fms' ,t1 );
- draw_text(250 ,5 ,@buf[0 ] );
+                m_ras . reset
+                m_ras . add_path ( @ ps1 )
+                rgba . ConstrDbl ( 0 , 0 , 0 , 0.1 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
- pixfa.Destruct;
+                m_ras . reset
+                m_ras . add_path ( @ ps2 )
+                rgba . ConstrDbl ( 0 , 0.6 , 0 , 0.1 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
-end;
+                generate_alpha_mask ( @ ps1 )
+                perform_rendering ( @ ps2 )
 
-{ RENDER }
-function the_application.render;
-var
- pf : pixel_formats;
- rb : renderer_base;
+                ps1 . Destruct
+                ps2 . Destruct
 
- ren : renderer_scanline_aa_solid;
- ps1 ,
- ps2 ,
+            1:
+                // Closed stroke
+                ps1 . Construct
+                ps2 . Construct
+                stroke . Construct ( @ ps2 )
+                stroke . width_ ( 10.0 )
 
- gb_poly ,
- arrows  ,
- glyph   : path_storage;
+                x := m_x - _initial_width / 2 + 100
+                y := m_y - _initial_height / 2 + 100
 
- rgba : aggclr;
- x ,y : double;
+                ps1 . move_to ( x + 140 , y + 145 )
+                ps1 . line_to ( x + 225 , y + 44 )
+                ps1 . line_to ( x + 296 , y + 219 )
+                ps1 . close_polygon
 
- mtx1 ,
- mtx2 ,
- mtx  : trans_affine;
- tat  : trans_affine_translation;
- tas  : trans_affine_scaling;
+                ps1 . line_to ( x + 226 , y + 289 )
+                ps1 . line_to ( x + 82 , y + 292 )
 
- stroke         ,
- stroke_gb_poly : conv_stroke;
+                ps1 . move_to ( x + 220 - 50 , y + 222 )
+                ps1 . line_to ( x + 265 - 50 , y + 331 )
+                ps1 . line_to ( x + 363 - 50 , y + 249 )
+                ps1 . close_polygon ( path_flags_ccw )
 
- trans         ,
- trans_gb_poly ,
- trans_arrows  : conv_transform;
+                ps2 . move_to ( 100 + 32 , 100 + 77 )
+                ps2 . line_to ( 100 + 473 , 100 + 263 )
+                ps2 . line_to ( 100 + 351 , 100 + 290 )
+                ps2 . line_to ( 100 + 354 , 100 + 374 )
+                ps2 . close_polygon
 
- curve : conv_curve;
+                m_ras . reset
+                m_ras . add_path ( @ ps1 )
+                rgba . ConstrDbl ( 0 , 0 , 0 , 0.1 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
- sp : spiral;
+                m_ras . reset
+                m_ras . add_path ( @ stroke )
+                rgba . ConstrDbl ( 0 , 0.6 , 0 , 0.1 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
-begin
- pixfmt_bgr24(pf ,rbuf_window );
+                generate_alpha_mask ( @ ps1 )
+                perform_rendering ( @ stroke )
 
- rb.Construct (@pf );
- ren.Construct(@rb );
+                ps1 . Destruct
+                ps2 . Destruct
+                stroke . Destruct
 
- case m_polygons._cur_item of
-  0 : // Two simple paths
-   begin
-    ps1.Construct;
-    ps2.Construct;
+            2:
+                // Great Britain and Arrows
+                gb_poly . Construct
+                arrows . Construct
 
-    x:=m_x - _initial_width / 2 + 100;
-    y:=m_y - _initial_height / 2 + 100;
+                make_gb_poly ( @ gb_poly )
+                make_arrows ( @ arrows )
 
-    ps1.move_to(x + 140 ,y + 145 );
-    ps1.line_to(x + 225 ,y + 44 );
-    ps1.line_to(x + 296 ,y + 219 );
-    ps1.close_polygon;
+                mtx1 . Construct
+                mtx2 . Construct
+                tat . Construct ( - 1150 , - 1150 )
+                tas . Construct ( 2.0 )
+                mtx1 . multiply ( @ tat )
+                mtx1 . multiply ( @ tas )
 
-    ps1.line_to(x + 226 ,y + 289 );
-    ps1.line_to(x + 82  ,y + 292 );
+                mtx2 := mtx1
 
-    ps1.move_to(x + 220 ,y + 222 );
-    ps1.line_to(x + 363 ,y + 249 );
-    ps1.line_to(x + 265 ,y + 331 );
+                tat . Construct ( m_x - _initial_width / 2 , m_y - _initial_height / 2 )
 
-    ps1.move_to(x + 242 ,y + 243 );
-    ps1.line_to(x + 268 ,y + 309 );
-    ps1.line_to(x + 325 ,y + 261 );
+                mtx2 . multiply ( @ tat )
 
-    ps1.move_to(x + 259 ,y + 259 );
-    ps1.line_to(x + 273 ,y + 288 );
-    ps1.line_to(x + 298 ,y + 266 );
+                trans_gb_poly . Construct ( @ gb_poly , @ mtx1 )
+                trans_arrows . Construct ( @ arrows , @ mtx2 )
 
-    ps2.move_to(100 + 32  ,100 + 77 );
-    ps2.line_to(100 + 473 ,100 + 263 );
-    ps2.line_to(100 + 351 ,100 + 290 );
-    ps2.line_to(100 + 354 ,100 + 374 );
+                m_ras . add_path ( @ trans_gb_poly )
+                rgba . ConstrDbl ( 0.5 , 0.5 , 0 , 0.1 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
-    m_ras.reset;
-    m_ras.add_path  (@ps1 );
-    rgba.ConstrDbl  (0 ,0 ,0 ,0.1 );
-    ren.color_      (@rgba );
-    render_scanlines(@m_ras ,@m_sl ,@ren );
+                stroke_gb_poly . Construct ( @ trans_gb_poly )
+                stroke_gb_poly . width_ ( 0.1 )
+                m_ras . add_path ( @ stroke_gb_poly )
+                rgba . ConstrDbl ( 0 , 0 , 0 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
-    m_ras.reset;
-    m_ras.add_path  (@ps2 );
-    rgba.ConstrDbl  (0 ,0.6 ,0 ,0.1 );
-    ren.color_      (@rgba );
-    render_scanlines(@m_ras ,@m_sl ,@ren );
+                m_ras . add_path ( @ trans_arrows )
+                rgba . ConstrDbl ( 0.0 , 0.5 , 0.5 , 0.1 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
+
+                generate_alpha_mask ( @ trans_gb_poly )
+                perform_rendering ( @ trans_arrows )
+
+                gb_poly . Destruct
+                arrows . Destruct
+                stroke_gb_poly . Destruct
+
+            3:
+                // Great Britain and a Spiral
+                sp . Construct ( m_x , m_y , 10 , 150 , 30 , 0.0 )
+                stroke . Construct ( @ sp )
+                stroke . width_ ( 15.0 )
+
+                gb_poly . Construct
+                make_gb_poly ( @ gb_poly )
+
+                mtx . Construct
+                tat . Construct ( - 1150 , - 1150 )
+                tas . Construct ( 2.0 )
+                mtx . multiply ( @ tat )
+                mtx . multiply ( @ tas )
+
+                trans_gb_poly . Construct ( @ gb_poly , @ mtx )
+
+                m_ras . add_path ( @ trans_gb_poly )
+                rgba . ConstrDbl ( 0.5 , 0.5 , 0 , 0.1 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
+
+                stroke_gb_poly . Construct ( @ trans_gb_poly )
+                stroke_gb_poly . width_ ( 0.1 )
+                m_ras . add_path ( @ stroke_gb_poly )
+                rgba . ConstrDbl ( 0 , 0 , 0 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
+
+                m_ras . add_path ( @ stroke )
+                rgba . ConstrDbl ( 0.0 , 0.5 , 0.5 , 0.1 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
+
+                generate_alpha_mask ( @ trans_gb_poly )
+                perform_rendering ( @ stroke )
+
+                stroke . Destruct
+                gb_poly . Destruct
+                stroke_gb_poly . Destruct
+
+            4:
+                // Spiral and glyph
+                sp . Construct ( m_x , m_y , 10 , 150 , 30 , 0.0 )
+                stroke . Construct ( @ sp )
+                stroke . width_ ( 15.0 )
 
-    generate_alpha_mask(@ps1 );
-    perform_rendering  (@ps2 );
+                glyph . Construct
+                glyph . move_to ( 28.47 , 6.45 )
+                glyph . curve3 ( 21.58 , 1.12 , 19.82 , 0.29 )
+                glyph . curve3 ( 17.19 , - 0.93 , 14.21 , - 0.93 )
+                glyph . curve3 ( 9.57 , - 0.93 , 6.57 , 2.25 )
+                glyph . curve3 ( 3.56 , 5.42 , 3.56 , 10.60 )
+                glyph . curve3 ( 3.56 , 13.87 , 5.03 , 16.26 )
+                glyph . curve3 ( 7.03 , 19.58 , 11.99 , 22.51 )
+                glyph . curve3 ( 16.94 , 25.44 , 28.47 , 29.64 )
+                glyph . line_to ( 28.47 , 31.40 )
+                glyph . curve3 ( 28.47 , 38.09 , 26.34 , 40.58 )
+                glyph . curve3 ( 24.22 , 43.07 , 20.17 , 43.07 )
+                glyph . curve3 ( 17.09 , 43.07 , 15.28 , 41.41 )
+                glyph . curve3 ( 13.43 , 39.75 , 13.43 , 37.60 )
+                glyph . line_to ( 13.53 , 34.77 )
+                glyph . curve3 ( 13.53 , 32.52 , 12.38 , 31.30 )
+                glyph . curve3 ( 11.23 , 30.08 , 9.38 , 30.08 )
+                glyph . curve3 ( 7.57 , 30.08 , 6.42 , 31.35 )
+                glyph . curve3 ( 5.27 , 32.62 , 5.27 , 34.81 )
+                glyph . curve3 ( 5.27 , 39.01 , 9.57 , 42.53 )
+                glyph . curve3 ( 13.87 , 46.04 , 21.63 , 46.04 )
+                glyph . curve3 ( 27.59 , 46.04 , 31.40 , 44.04 )
+                glyph . curve3 ( 34.28 , 42.53 , 35.64 , 39.31 )
+                glyph . curve3 ( 36.52 , 37.21 , 36.52 , 30.71 )
+                glyph . line_to ( 36.52 , 15.53 )
+                glyph . curve3 ( 36.52 , 9.13 , 36.77 , 7.69 )
+                glyph . curve3 ( 37.01 , 6.25 , 37.57 , 5.76 )
+                glyph . curve3 ( 38.13 , 5.27 , 38.87 , 5.27 )
+                glyph . curve3 ( 39.65 , 5.27 , 40.23 , 5.62 )
+                glyph . curve3 ( 41.26 , 6.25 , 44.19 , 9.18 )
+                glyph . line_to ( 44.19 , 6.45 )
+                glyph . curve3 ( 38.72 , - 0.88 , 33.74 , - 0.88 )
+                glyph . curve3 ( 31.35 , - 0.88 , 29.93 , 0.78 )
+                glyph . curve3 ( 28.52 , 2.44 , 28.47 , 6.45 )
+                glyph . close_polygon
 
-    ps1.Destruct;
-    ps2.Destruct;
+                glyph . move_to ( 28.47 , 9.62 )
+                glyph . line_to ( 28.47 , 26.66 )
+                glyph . curve3 ( 21.09 , 23.73 , 18.95 , 22.51 )
+                glyph . curve3 ( 15.09 , 20.36 , 13.43 , 18.02 )
+                glyph . curve3 ( 11.77 , 15.67 , 11.77 , 12.89 )
+                glyph . curve3 ( 11.77 , 9.38 , 13.87 , 7.06 )
+                glyph . curve3 ( 15.97 , 4.74 , 18.70 , 4.74 )
+                glyph . curve3 ( 22.41 , 4.74 , 28.47 , 9.62 )
+                glyph . close_polygon
 
-   end;
+                mtx . Construct
+                tas . Construct ( 4.0 )
+                tat . Construct ( 220 , 200 )
+                mtx . multiply ( @ tas )
+                mtx . multiply ( @ tat )
 
-  1 : // Closed stroke
-   begin
-    ps1.Construct;
-    ps2.Construct;
-    stroke.Construct(@ps2 );
-    stroke.width_   (10.0 );
+                trans . Construct ( @ glyph , @ mtx )
+                curve . Construct ( @ trans )
 
-    x:=m_x - _initial_width / 2 + 100;
-    y:=m_y - _initial_height / 2 + 100;
+                m_ras . reset
+                m_ras . add_path ( @ stroke )
+                rgba . ConstrDbl ( 0 , 0 , 0 , 0.1 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
-    ps1.move_to(x + 140 ,y + 145 );
-    ps1.line_to(x + 225 ,y + 44 );
-    ps1.line_to(x + 296 ,y + 219 );
-    ps1.close_polygon;
+                m_ras . reset
+                m_ras . add_path ( @ curve )
+                rgba . ConstrDbl ( 0 , 0.6 , 0 , 0.1 )
+                ren . color_ ( @ rgba )
+                render_scanlines ( @ m_ras , @ m_sl , @ ren )
 
-    ps1.line_to(x + 226 ,y + 289 );
-    ps1.line_to(x + 82  ,y + 292 );
+                generate_alpha_mask ( @ stroke )
+                perform_rendering ( @ curve )
 
-    ps1.move_to(x + 220 - 50 ,y + 222 );
-    ps1.line_to(x + 265 - 50 ,y + 331 );
-    ps1.line_to(x + 363 - 50 ,y + 249 );
-    ps1.close_polygon(path_flags_ccw );
+                stroke . Destruct
+                glyph . Destruct
+                curve . Destruct
 
-    ps2.move_to(100 + 32  ,100 + 77  );
-    ps2.line_to(100 + 473 ,100 + 263 );
-    ps2.line_to(100 + 351 ,100 + 290 );
-    ps2.line_to(100 + 354 ,100 + 374 );
-    ps2.close_polygon;
+    { ON_INIT }
+    procedure the_application . on_init:
+        m_x := _width / 2.0
+        m_y := _height / 2.0
 
-    m_ras.reset;
-    m_ras.add_path  (@ps1 );
-    rgba.ConstrDbl  (0 ,0 ,0 ,0.1 );
-    ren.color_      (@rgba );
-    render_scanlines(@m_ras ,@m_sl ,@ren );
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pf : pixel_formats
 
-    m_ras.reset;
-    m_ras.add_path  (@stroke );
-    rgba.ConstrDbl  (0 ,0.6 ,0 ,0.1 );
-    ren.color_      (@rgba );
-    render_scanlines(@m_ras ,@m_sl ,@ren );
+            rgba : aggclr
 
-    generate_alpha_mask(@ps1 );
-    perform_rendering  (@stroke );
+            ren_base : renderer_base
+            ren_solid : renderer_scanline_aa_solid
 
-    ps1.Destruct;
-    ps2.Destruct;
-    stroke.Destruct;
+        // Initialize structures
+        pixfmt_bgr24 ( pf , rbuf_window )
 
-   end;
+        ren_base . Construct ( @ pf )
+        ren_solid . Construct ( @ ren_base )
 
-  2 : // Great Britain and Arrows
-   begin
-    gb_poly.Construct;
-    arrows.Construct;
+        rgba . ConstrDbl ( 1 , 1 , 1 )
+        ren_base . clear ( @ rgba )
 
-    make_gb_poly(@gb_poly );
-    make_arrows (@arrows );
+        // Render
+        render
 
-    mtx1.Construct;
-    mtx2.Construct;
-    tat.Construct(-1150 ,-1150 );
-    tas.Construct(2.0 );
-    mtx1.multiply(@tat );
-    mtx1.multiply(@tas );
+        // Render the controls
+        render_ctrl ( @ m_ras , @ m_sl , @ ren_solid , @ m_polygons )
+        render_ctrl ( @ m_ras , @ m_sl , @ ren_solid , @ m_operation )
 
-    mtx2:=mtx1;
+    { ON_MOUSE_MOVE }
+    procedure the_application . on_mouse_move:
+        if flags and mouse_left <> 0 then:
+            m_x := x
+            m_y := y
 
-    tat.Construct(m_x - _initial_width / 2 ,m_y - _initial_height / 2 );
+            force_redraw
 
-    mtx2.multiply(@tat );
+    { ON_MOUSE_BUTTON_DOWN }
+    procedure the_application . on_mouse_button_down:
+        var
+            buf : array [ 0 .. 99 ] of char
 
-    trans_gb_poly.Construct(@gb_poly ,@mtx1 );
-    trans_arrows.Construct (@arrows  ,@mtx2 );
+        if flags and mouse_left <> 0 then:
+            m_x := x
+            m_y := y
 
-    m_ras.add_path  (@trans_gb_poly );
-    rgba.ConstrDbl  (0.5 ,0.5 ,0 ,0.1 );
-    ren.color_      (@rgba );
-    render_scanlines(@m_ras ,@m_sl ,@ren );
+            force_redraw
 
-    stroke_gb_poly.Construct(@trans_gb_poly );
-    stroke_gb_poly.width_   (0.1);
-    m_ras.add_path          (@stroke_gb_poly );
-    rgba.ConstrDbl          (0 ,0 ,0 );
-    ren.color_              (@rgba );
-    render_scanlines        (@m_ras ,@m_sl ,@ren );
+        if flags and mouse_right <> 0 then:
+            sprintf ( @ buf [ 0 ] , '%d ' , x )
+            sprintf ( @ buf [ StrLen ( @ buf ) ] , '%d' , y )
+            message_ ( @ buf [ 0 ] )
 
-    m_ras.add_path  (@trans_arrows );
-    rgba.ConstrDbl  (0.0 ,0.5 ,0.5 ,0.1 );
-    ren.color_      (@rgba );
-    render_scanlines(@m_ras ,@m_sl ,@ren );
+    { ON_KEY }
+    procedure the_application . on_key:
+        if key = key_f1 then:
+            message_ ( 'Yet another example of alpha-masking. It simulates arbitrary polygon clipping '#13 + 'similar to "gpc_test". Alpha-Masking allows you to perform only the Intersection '#13 + '(AND) and Difference (SUB) operations, but works much faster that conv_gpc. '#13 + 'Actually, there''re different complexities and different dependencies. '#13 + 'The performance of conv_gpc depends on the number of vertices, while'#13 + 'Alpha-Masking depends on the area of the rendered polygons. Still, with typical '#13 + 'screen resolutions, Alpha-Masking works much faster than General Polygon Clipper. '#13 + 'Compare the timings between "alpha_mask3" and "gpc_test"".'#13#13 + 'How to play with:'#13#13 + 'Use the left mouse button to move the upper shape around.'#13 + 'Use the right mouse button to display a message with current coordinates.' + #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory. ' )
 
-    generate_alpha_mask(@trans_gb_poly );
-    perform_rendering  (@trans_arrows );
+    var
+        app : the_application
 
-    gb_poly.Destruct;
-    arrows.Destruct;
-    stroke_gb_poly.Destruct;
+    app . Construct ( pix_format_bgr24 , flip_y )
+    app . caption_ ( 'AGG Example. Alpha-Mask as a Polygon Clipper (F1-Help)' )
 
-   end;
+    if app . init ( 640 , 520 , window_resize ) then:
+        app . run
 
-  3 : // Great Britain and a Spiral
-   begin
-    sp.Construct    (m_x ,m_y ,10 ,150 ,30 ,0.0 );
-    stroke.Construct(@sp );
-    stroke.width_   (15.0 );
-
-    gb_poly.Construct;
-    make_gb_poly(@gb_poly );
-
-    mtx.Construct;
-    tat.Construct(-1150 ,-1150 );
-    tas.Construct(2.0 );
-    mtx.multiply(@tat );
-    mtx.multiply(@tas );
-
-    trans_gb_poly.Construct(@gb_poly ,@mtx );
-
-    m_ras.add_path  (@trans_gb_poly );
-    rgba.ConstrDbl  (0.5 ,0.5 ,0 ,0.1 );
-    ren.color_      (@rgba );
-    render_scanlines(@m_ras ,@m_sl ,@ren );
-
-    stroke_gb_poly.Construct(@trans_gb_poly );
-    stroke_gb_poly.width_   (0.1 );
-    m_ras.add_path          (@stroke_gb_poly );
-    rgba.ConstrDbl          (0 ,0 ,0 );
-    ren.color_              (@rgba );
-    render_scanlines        (@m_ras ,@m_sl ,@ren );
-
-    m_ras.add_path  (@stroke );
-    rgba.ConstrDbl  (0.0 ,0.5 ,0.5 ,0.1 );
-    ren.color_      (@rgba );
-    render_scanlines(@m_ras ,@m_sl ,@ren );
-
-    generate_alpha_mask(@trans_gb_poly );
-    perform_rendering  (@stroke );
-
-    stroke.Destruct;
-    gb_poly.Destruct;
-    stroke_gb_poly.Destruct;
-
-   end;
-
-  4 : // Spiral and glyph
-   begin
-    sp.Construct    (m_x ,m_y ,10 ,150 ,30 ,0.0 );
-    stroke.Construct(@sp );
-    stroke.width_   (15.0 );
-
-    glyph.Construct;
-    glyph.move_to(28.47 ,6.45 );
-    glyph.curve3 (21.58 ,1.12  ,19.82 ,0.29 );
-    glyph.curve3 (17.19 ,-0.93 ,14.21 ,-0.93 );
-    glyph.curve3 (9.57  ,-0.93 ,6.57  ,2.25 );
-    glyph.curve3 (3.56  ,5.42  ,3.56  ,10.60 );
-    glyph.curve3 (3.56  ,13.87 ,5.03  ,16.26 );
-    glyph.curve3 (7.03  ,19.58 ,11.99 ,22.51 );
-    glyph.curve3 (16.94 ,25.44 ,28.47 ,29.64 );
-    glyph.line_to(28.47 ,31.40 );
-    glyph.curve3 (28.47 ,38.09 ,26.34 ,40.58 );
-    glyph.curve3 (24.22 ,43.07 ,20.17 ,43.07 );
-    glyph.curve3 (17.09 ,43.07 ,15.28 ,41.41 );
-    glyph.curve3 (13.43 ,39.75 ,13.43 ,37.60 );
-    glyph.line_to(13.53 ,34.77 );
-    glyph.curve3 (13.53 ,32.52 ,12.38 ,31.30 );
-    glyph.curve3 (11.23 ,30.08 ,9.38  ,30.08 );
-    glyph.curve3 (7.57  ,30.08 ,6.42  ,31.35 );
-    glyph.curve3 (5.27  ,32.62 ,5.27  ,34.81 );
-    glyph.curve3 (5.27  ,39.01 ,9.57  ,42.53 );
-    glyph.curve3 (13.87 ,46.04 ,21.63 ,46.04 );
-    glyph.curve3 (27.59 ,46.04 ,31.40 ,44.04 );
-    glyph.curve3 (34.28 ,42.53 ,35.64 ,39.31 );
-    glyph.curve3 (36.52 ,37.21 ,36.52 ,30.71 );
-    glyph.line_to(36.52 ,15.53 );
-    glyph.curve3 (36.52 ,9.13  ,36.77 ,7.69 );
-    glyph.curve3 (37.01 ,6.25  ,37.57 ,5.76 );
-    glyph.curve3 (38.13 ,5.27  ,38.87 ,5.27 );
-    glyph.curve3 (39.65 ,5.27  ,40.23 ,5.62 );
-    glyph.curve3 (41.26 ,6.25  ,44.19 ,9.18 );
-    glyph.line_to(44.19 ,6.45 );
-    glyph.curve3 (38.72 ,-0.88 ,33.74 ,-0.88 );
-    glyph.curve3 (31.35 ,-0.88 ,29.93 ,0.78 );
-    glyph.curve3 (28.52 ,2.44  ,28.47 ,6.45 );
-    glyph.close_polygon;
-
-    glyph.move_to(28.47 ,9.62 );
-    glyph.line_to(28.47 ,26.66 );
-    glyph.curve3 (21.09 ,23.73 ,18.95 ,22.51 );
-    glyph.curve3 (15.09 ,20.36 ,13.43 ,18.02 );
-    glyph.curve3 (11.77 ,15.67 ,11.77 ,12.89 );
-    glyph.curve3 (11.77 ,9.38  ,13.87 ,7.06 );
-    glyph.curve3 (15.97 ,4.74  ,18.70 ,4.74 );
-    glyph.curve3 (22.41 ,4.74  ,28.47 ,9.62 );
-    glyph.close_polygon;
-
-    mtx.Construct;
-    tas.Construct(4.0 );
-    tat.Construct(220 ,200 );
-    mtx.multiply(@tas );
-    mtx.multiply(@tat );
-
-    trans.Construct(@glyph ,@mtx );
-    curve.Construct(@trans );
-
-    m_ras.reset;
-    m_ras.add_path  (@stroke );
-    rgba.ConstrDbl  (0 ,0 ,0 ,0.1 );
-    ren.color_      (@rgba );
-    render_scanlines(@m_ras ,@m_sl ,@ren );
-
-    m_ras.reset;
-    m_ras.add_path  (@curve );
-    rgba.ConstrDbl  (0 ,0.6 ,0 ,0.1 );
-    ren.color_      (@rgba );
-    render_scanlines(@m_ras ,@m_sl ,@ren );
-
-    generate_alpha_mask(@stroke );
-    perform_rendering  (@curve );
-
-    stroke.Destruct;
-    glyph.Destruct;
-    curve.Destruct;
-
-   end;
-
- end;
-
-end;
-
-{ ON_INIT }
-procedure the_application.on_init;
-begin
- m_x:=_width / 2.0;
- m_y:=_height / 2.0;
-
-end;
-
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pf : pixel_formats;
-
- rgba : aggclr;
-
- ren_base  : renderer_base;
- ren_solid : renderer_scanline_aa_solid;
-
-begin
-// Initialize structures
- pixfmt_bgr24(pf ,rbuf_window );
-
- ren_base.Construct (@pf );
- ren_solid.Construct(@ren_base );
-
- rgba.ConstrDbl(1 ,1 ,1 );
- ren_base.clear(@rgba );
-
-// Render
- render;
-
-// Render the controls
- render_ctrl(@m_ras ,@m_sl ,@ren_solid ,@m_polygons );
- render_ctrl(@m_ras ,@m_sl ,@ren_solid ,@m_operation );
-
-end;
-
-{ ON_MOUSE_MOVE }
-procedure the_application.on_mouse_move;
-begin
- if flags and mouse_left <> 0 then
-  begin
-   m_x:=x;
-   m_y:=y;
-
-   force_redraw;
-
-  end;
-
-end;
-
-{ ON_MOUSE_BUTTON_DOWN }
-procedure the_application.on_mouse_button_down;
-var
- buf : array[0..99 ] of char;
-
-begin
- if flags and mouse_left <> 0 then
-  begin
-   m_x:=x;
-   m_y:=y;
-
-   force_redraw;
-
-  end;
-
- if flags and mouse_right <> 0 then
-  begin
-   sprintf (@buf[0 ]             ,'%d ' ,x );
-   sprintf (@buf[StrLen(@buf ) ] ,'%d'  ,y );
-   message_(@buf[0 ] );
-
-  end;
-
-end;
-
-{ ON_KEY }
-procedure the_application.on_key;
-begin
- if key = key_f1 then
-  message_(
-   'Yet another example of alpha-masking. It simulates arbitrary polygon clipping '#13 +
-   'similar to "gpc_test". Alpha-Masking allows you to perform only the Intersection '#13 +
-   '(AND) and Difference (SUB) operations, but works much faster that conv_gpc. '#13 +
-   'Actually, there''re different complexities and different dependencies. '#13 +
-   'The performance of conv_gpc depends on the number of vertices, while'#13 +
-   'Alpha-Masking depends on the area of the rendered polygons. Still, with typical '#13 +
-   'screen resolutions, Alpha-Masking works much faster than General Polygon Clipper. '#13 +
-   'Compare the timings between "alpha_mask3" and "gpc_test"".'#13#13 +
-   'How to play with:'#13#13 +
-   'Use the left mouse button to move the upper shape around.'#13 +
-   'Use the right mouse button to display a message with current coordinates.' +
-   #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory.  ' );
-
-end;
-
-VAR
- app : the_application;
-
-BEGIN
- app.Construct(pix_format_bgr24 ,flip_y );
- app.caption_ ('AGG Example. Alpha-Mask as a Polygon Clipper (F1-Help)' );
-
- if app.init(640 ,520 ,window_resize ) then
-  app.run;
-
- app.Destruct;
-
-END.
+    app . Destruct

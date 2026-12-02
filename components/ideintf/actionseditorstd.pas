@@ -18,42 +18,39 @@
   ToDo: - multiselect for actions
         - standard icon
 }
-unit ActionsEditorStd;
+unit ActionsEditorStd
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, Controls, StdCtrls, ComCtrls, StdActns, DBActns, ButtonPanel,
-  // IdeIntf
-  ActionsEditor, ObjInspStrConsts, IDEWindowIntf;
+// LCL
+// IdeIntf
+uses Classes , SysUtils , Forms , Controls , StdCtrls , ComCtrls , StdActns , DBActns , ButtonPanel , ActionsEditor , ObjInspStrConsts , IDEWindowIntf
 
 type
 
-  { TFormActStandard }
+    { TFormActStandard }
 
-  TFormActStandard = class(TForm)
-    LabelHeadLine: TLabel;
-    tvActStdList: TTreeView;
-    BtnPanel: TButtonPanel;
-    procedure FormActStandardClose(Sender: TObject; var CloseAction: TCloseAction);
-    procedure btnOKClick(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-    procedure tvActStdListDblClick(Sender: TObject);
-  private
-    FResultActionProc: TResultActProc;
-    FActStdProperty: TActStdProp;
-    procedure EnumAct;
-    procedure ResultActionProc;
-    procedure AddStdActProperties;
-  public
-    constructor Create(AOwner: TComponent); override;
-    constructor CreateEx(AOwner: TComponent; ResultActProc: TResultActProc);
-    destructor Destroy; override;
-  end;
+    TFormActStandard = class ( TForm ):
+        LabelHeadLine : TLabel
+        tvActStdList : TTreeView
+        BtnPanel : TButtonPanel
+        procedure FormActStandardClose ( Sender : TObject ; var CloseAction : TCloseAction )
+        procedure btnOKClick ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        procedure tvActStdListDblClick ( Sender : TObject )
+        private
+        FResultActionProc : TResultActProc
+        FActStdProperty : TActStdProp
+        procedure EnumAct
+        procedure ResultActionProc
+        procedure AddStdActProperties
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        constructor CreateEx ( AOwner : TComponent ; ResultActProc : TResultActProc )
+        destructor Destroy; override;
 
 implementation
 
@@ -61,150 +58,120 @@ implementation
 
 { TFormActStandard }
 
-procedure TFormActStandard.FormCreate(Sender: TObject);
-begin
-  IDEDialogLayoutList.ApplyLayout(Self);
-end;
+procedure TFormActStandard . FormCreate ( Sender : TObject ):
+    IDEDialogLayoutList . ApplyLayout ( Self )
 
-procedure TFormActStandard.FormActStandardClose(Sender: TObject;
-  var CloseAction: TCloseAction);
-begin
-  IDEDialogLayoutList.SaveLayout(Self);
-  CloseAction := caFree;
-end;
+procedure TFormActStandard . FormActStandardClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    IDEDialogLayoutList . SaveLayout ( Self )
+    CloseAction := caFree
 
-procedure TFormActStandard.btnOKClick(Sender: TObject);
-begin
-  if Assigned(FResultActionProc) and not tvActStdList.Selected.HasChildren then
-    ResultActionProc;
-end;
+procedure TFormActStandard . btnOKClick ( Sender : TObject ):
+    if Assigned ( FResultActionProc ) and not tvActStdList . Selected . HasChildren then:
+        ResultActionProc
 
-procedure TFormActStandard.tvActStdListDblClick(Sender: TObject);
-var
-  node: TTreeNode;
-  MyHitTest : THitTests;
-  mousePoint: TPoint;
-begin
-  mousePoint := TTreeView(Sender).ScreenToClient(Mouse.CursorPos);
-  node := TTreeView(Sender).Selected;
-  if Assigned(node) then
-  begin
-    MyHitTest := TTreeView(Sender).GetHitTestInfoAt(mousePoint.X, mousePoint.Y );
-    if (htOnItem in MyHitTest) or (htOnLabel in MyHitTest) then
-    begin
-      if (not node.HasChildren) and (node.Parent is TTreeNode) then
-        BtnPanel.OKButton.Click
-{      else begin
+procedure TFormActStandard . tvActStdListDblClick ( Sender : TObject ):
+    var
+        node : TTreeNode
+        MyHitTest : THitTests
+        mousePoint : TPoint
+    mousePoint := TTreeView ( Sender ) . ScreenToClient ( Mouse . CursorPos )
+    node := TTreeView ( Sender ) . Selected
+    if Assigned ( node ) then:
+        MyHitTest := TTreeView ( Sender ) . GetHitTestInfoAt ( mousePoint . X , mousePoint . Y )
+        if ( htOnItem in MyHitTest ) or ( htOnLabel in MyHitTest ) then:
+            if ( not node . HasChildren ) and ( node . Parent is TTreeNode ) then:
+                BtnPanel . OKButton . Click
+            {      else begin
         if node.Expanded
         then node.Collapse(False)
         else node.Expand(False);
       end;  }
-    end;
-  end;
-end;
 
-procedure TFormActStandard.EnumAct;
-var
-  outer, inner: Integer;
-  NodeCategory: TTreeNode;
-begin
-  tvActStdList.BeginUpdate;
-  for outer := 0 to RegisteredActions.Count-1 do
-  begin
-    with tvActStdList.Items do
-    begin
-      NodeCategory := Add(nil, RegisteredActions.Items[outer].Name);
-      for inner := 0 to RegisteredActions.Items[outer].Count-1 do
-        AddChild(NodeCategory, RegisteredActions.Items[outer].Items[inner].ActionClass.ClassName);
-    end;  // with
-  end;  // for outer
-  tvActStdList.EndUpdate;
+procedure TFormActStandard . EnumAct:
+    var
+        outer , inner : Integer
+        NodeCategory : TTreeNode
+    tvActStdList . BeginUpdate
+    for outer := 0 to RegisteredActions . Count - 1 do:
+        with tvActStdList . Items do:
+            NodeCategory := Add ( nil , RegisteredActions . Items [ outer ] . Name )
+            for inner := 0 to RegisteredActions . Items [ outer ] . Count - 1 do:
+                AddChild ( NodeCategory , RegisteredActions . Items [ outer ] . Items [ inner ] . ActionClass . ClassName )
+        // with
+    // for outer
+    tvActStdList . EndUpdate
 
-  tvActStdList.Selected := tvActStdList.Items[0].Items[0];
-end;
+    tvActStdList . Selected := tvActStdList . Items [ 0 ] . Items [ 0 ]
 
-procedure TFormActStandard.ResultActionProc;
-var
-  Category: String;
-  lastItem: Boolean;  // for multiselect, but now the multiselect property is not implemented in the TTreeView
-  fClass: TBasicActionClass;
-begin
-  Category := tvActStdList.Selected.Parent.Text;
-  lastItem := True;
-  fClass := RegisteredActions.Items[RegisteredActions.IndexOfCategory(Category)].Items[tvActStdList.Selected.Index].ActionClass;
-  FResultActionProc(Category, fClass, FActStdProperty.IndexOfClass(fClass.ClassName), lastItem);
-end;
+procedure TFormActStandard . ResultActionProc:
+    var
+        Category : String
+        lastItem : Boolean
+        // for multiselect, but now the multiselect property is not implemented in the TTreeView
+        fClass : TBasicActionClass
+    Category := tvActStdList . Selected . Parent . Text
+    lastItem := True
+    fClass := RegisteredActions . Items [ RegisteredActions . IndexOfCategory ( Category ) ] . Items [ tvActStdList . Selected . Index ] . ActionClass
+    FResultActionProc ( Category , fClass , FActStdProperty . IndexOfClass ( fClass . ClassName ) , lastItem )
 
-procedure TFormActStandard.AddStdActProperties;
-begin
-//ActStdResource.Add(TEditCutResource);
-  FActStdProperty.Add(TEditCut, oiStdActEditCutHeadLine, oiStdActEditCutShortCut, oiStdActEditCutShortHint);
-  FActStdProperty.Add(TEditCopy, oiStdActEditCopyHeadLine, oiStdActEditCopyShortCut, oiStdActEditCopyShortHint);
-  FActStdProperty.Add(TEditPaste, oiStdActEditPasteHeadLine, oiStdActEditPasteShortCut, oiStdActEditPasteShortHint);
-  FActStdProperty.Add(TEditSelectAll, oiStdActEditSelectAllHeadLine, oiStdActEditSelectAllShortCut, oiStdActEditSelectAllShortHint);
-  FActStdProperty.Add(TEditUndo, oiStdActEditUndoHeadLine, oiStdActEditUndoShortCut, oiStdActEditUndoShortHint);
-  FActStdProperty.Add(TEditDelete, oiStdActEditDeleteHeadLine, oiStdActEditDeleteShortCut, oiStdActEditDeleteShortHint);
+procedure TFormActStandard . AddStdActProperties:
+    //ActStdResource.Add(TEditCutResource);
+    FActStdProperty . Add ( TEditCut , oiStdActEditCutHeadLine , oiStdActEditCutShortCut , oiStdActEditCutShortHint )
+    FActStdProperty . Add ( TEditCopy , oiStdActEditCopyHeadLine , oiStdActEditCopyShortCut , oiStdActEditCopyShortHint )
+    FActStdProperty . Add ( TEditPaste , oiStdActEditPasteHeadLine , oiStdActEditPasteShortCut , oiStdActEditPasteShortHint )
+    FActStdProperty . Add ( TEditSelectAll , oiStdActEditSelectAllHeadLine , oiStdActEditSelectAllShortCut , oiStdActEditSelectAllShortHint )
+    FActStdProperty . Add ( TEditUndo , oiStdActEditUndoHeadLine , oiStdActEditUndoShortCut , oiStdActEditUndoShortHint )
+    FActStdProperty . Add ( TEditDelete , oiStdActEditDeleteHeadLine , oiStdActEditDeleteShortCut , oiStdActEditDeleteShortHint )
 
-  FActStdProperty.Add(TSearchFind, oiStdActSearchFindHeadLine, oiStdActSearchFindShortCut, '');
-  FActStdProperty.Add(TSearchFindFirst, oiStdActSearchFindFirstHeadLine, '', '');
-  FActStdProperty.Add(TSearchFindNext, oiStdActSearchFindNextHeadLine, oiStdActSearchFindNextShortCut, '');
-  FActStdProperty.Add(TSearchReplace, oiStdActSearchReplaceHeadLine, '', '');
-  
-  FActStdProperty.Add(THelpContents, oiStdActHelpContentsHeadLine, '', oiStdActHelpContentsHint);
-  FActStdProperty.Add(THelpTopicSearch, oiStdActHelpTopicSearchHeadLine, '', oiStdActHelpTopicSearchHint);
-  FActStdProperty.Add(THelpOnHelp, oiStdActHelpHelpHelpHeadLine, '', oiStdActHelpHelpHelpHint);
+    FActStdProperty . Add ( TSearchFind , oiStdActSearchFindHeadLine , oiStdActSearchFindShortCut , '' )
+    FActStdProperty . Add ( TSearchFindFirst , oiStdActSearchFindFirstHeadLine , '' , '' )
+    FActStdProperty . Add ( TSearchFindNext , oiStdActSearchFindNextHeadLine , oiStdActSearchFindNextShortCut , '' )
+    FActStdProperty . Add ( TSearchReplace , oiStdActSearchReplaceHeadLine , '' , '' )
 
-  FActStdProperty.Add(TFileOpen, oiStdActFileOpenHeadLine, oiStdActFileOpenShortCut, oiStdActFileOpenHint);
-  FActStdProperty.Add(TFileOpenWith, oiStdActFileOpenWithHeadLine, '', oiStdActFileOpenHint);
-  FActStdProperty.Add(TFileSaveAs, oiStdActFileSaveAsHeadLine, '', oiStdActFileSaveAsHint);
-  FActStdProperty.Add(TFileExit, oiStdActFileExitHeadLine, '', oiStdActFileExitHint);
+    FActStdProperty . Add ( THelpContents , oiStdActHelpContentsHeadLine , '' , oiStdActHelpContentsHint )
+    FActStdProperty . Add ( THelpTopicSearch , oiStdActHelpTopicSearchHeadLine , '' , oiStdActHelpTopicSearchHint )
+    FActStdProperty . Add ( THelpOnHelp , oiStdActHelpHelpHelpHeadLine , '' , oiStdActHelpHelpHelpHint )
 
-  FActStdProperty.Add(TColorSelect, oiStdActColorSelect1HeadLine, '', oiStdActColorSelectHint);
-  FActStdProperty.Add(TFontEdit, oiStdActFontEditHeadLine, '', oiStdActFontEditHint);
+    FActStdProperty . Add ( TFileOpen , oiStdActFileOpenHeadLine , oiStdActFileOpenShortCut , oiStdActFileOpenHint )
+    FActStdProperty . Add ( TFileOpenWith , oiStdActFileOpenWithHeadLine , '' , oiStdActFileOpenHint )
+    FActStdProperty . Add ( TFileSaveAs , oiStdActFileSaveAsHeadLine , '' , oiStdActFileSaveAsHint )
+    FActStdProperty . Add ( TFileExit , oiStdActFileExitHeadLine , '' , oiStdActFileExitHint )
 
-  FActStdProperty.Add(TDataSetFirst, oiStdActDataSetFirstHeadLine, '', oiStdActDataSetFirstHint);
-  FActStdProperty.Add(TDataSetPrior, oiStdActDataSetPriorHeadLine, '', oiStdActDataSetPriorHint);
-  FActStdProperty.Add(TDataSetNext, oiStdActDataSetNextHeadLine, '', oiStdActDataSetNextHint);
-  FActStdProperty.Add(TDataSetLast, oiStdActDataSetLastHeadLine, '', oiStdActDataSetLastHint);
-  FActStdProperty.Add(TDataSetInsert, oiStdActDataSetInsertHeadLine, '', oiStdActDataSetInsertHint);
-  FActStdProperty.Add(TDataSetDelete, oiStdActDataSetDeleteHeadLine, '', oiStdActDataSetDeleteHint);
-  FActStdProperty.Add(TDataSetEdit, oiStdActDataSetEditHeadLine, '', oiStdActDataSetEditHint);
-  FActStdProperty.Add(TDataSetPost, oiStdActDataSetPostHeadLine, '', oiStdActDataSetPostHint);
-  FActStdProperty.Add(TDataSetCancel, oiStdActDataSetCancelHeadLine, '', oiStdActDataSetCancel1Hint);
-  FActStdProperty.Add(TDataSetRefresh, oiStdActDataSetRefreshHeadLine, '', oiStdActDataSetRefreshHint);
-end;
+    FActStdProperty . Add ( TColorSelect , oiStdActColorSelect1HeadLine , '' , oiStdActColorSelectHint )
+    FActStdProperty . Add ( TFontEdit , oiStdActFontEditHeadLine , '' , oiStdActFontEditHint )
 
-constructor TFormActStandard.Create(AOwner: TComponent);
-begin
-  CreateEx(AOwner, nil);
-end;
+    FActStdProperty . Add ( TDataSetFirst , oiStdActDataSetFirstHeadLine , '' , oiStdActDataSetFirstHint )
+    FActStdProperty . Add ( TDataSetPrior , oiStdActDataSetPriorHeadLine , '' , oiStdActDataSetPriorHint )
+    FActStdProperty . Add ( TDataSetNext , oiStdActDataSetNextHeadLine , '' , oiStdActDataSetNextHint )
+    FActStdProperty . Add ( TDataSetLast , oiStdActDataSetLastHeadLine , '' , oiStdActDataSetLastHint )
+    FActStdProperty . Add ( TDataSetInsert , oiStdActDataSetInsertHeadLine , '' , oiStdActDataSetInsertHint )
+    FActStdProperty . Add ( TDataSetDelete , oiStdActDataSetDeleteHeadLine , '' , oiStdActDataSetDeleteHint )
+    FActStdProperty . Add ( TDataSetEdit , oiStdActDataSetEditHeadLine , '' , oiStdActDataSetEditHint )
+    FActStdProperty . Add ( TDataSetPost , oiStdActDataSetPostHeadLine , '' , oiStdActDataSetPostHint )
+    FActStdProperty . Add ( TDataSetCancel , oiStdActDataSetCancelHeadLine , '' , oiStdActDataSetCancel1Hint )
+    FActStdProperty . Add ( TDataSetRefresh , oiStdActDataSetRefreshHeadLine , '' , oiStdActDataSetRefreshHint )
 
-constructor TFormActStandard.CreateEx(AOwner: TComponent; ResultActProc: TResultActProc);
-begin
-  inherited Create(AOwner);
-  FResultActionProc := ResultActProc;
-  Caption := OisStdActionListEditor;
-  LabelHeadLine.Caption := oisStdActionListEditorClass;
-  BtnPanel.OKButton.OnClick := @btnOKClick;
-  EnumAct;
-  FActStdProperty := TActStdProp.Create;
-  AddStdActProperties;
-end;
+constructor TFormActStandard . Create ( AOwner : TComponent ):
+    CreateEx ( AOwner , nil )
 
-destructor TFormActStandard.Destroy;
-begin
-  FActStdProperty.Free;
-  inherited Destroy;
-end;
+constructor TFormActStandard . CreateEx ( AOwner : TComponent ; ResultActProc : TResultActProc ):
+    inherited Create ( AOwner )
+    FResultActionProc := ResultActProc
+    Caption := OisStdActionListEditor
+    LabelHeadLine . Caption := oisStdActionListEditorClass
+    BtnPanel . OKButton . OnClick := @ btnOKClick
+    EnumAct
+    FActStdProperty := TActStdProp . Create
+    AddStdActProperties
 
-procedure CreateFormActStandard(AOwner: TComponent;
-  ResultActProc: TResultActProc; out Form: TForm);
-begin
-  Form := TFormActStandard.CreateEx(AOwner, ResultActProc);
-end;
+destructor TFormActStandard . Destroy:
+    FActStdProperty . Free
+    inherited Destroy
+
+procedure CreateFormActStandard ( AOwner : TComponent ; ResultActProc : TResultActProc ; out Form : TForm ):
+    Form := TFormActStandard . CreateEx ( AOwner , ResultActProc )
 
 initialization
-  CreateDlgStdActions:=@CreateFormActStandard;
+CreateDlgStdActions := @ CreateFormActStandard
 
 end.
-

@@ -1,37 +1,33 @@
-unit FppkgIntf;
+unit FppkgIntf
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  SysUtils,
-  // BuildIntf
-  PackageIntf;
+// BuildIntf
+uses Classes , SysUtils , PackageIntf
 
 type
 
-  { TFppkgInterface }
+    { TFppkgInterface }
 
-  TFppkgInterface = class
-  protected
-    function GetUseFPMakeWhenPossible: Boolean; virtual; abstract;
-    function GetInstallFPMakeDependencies: Boolean; virtual; abstract;
-  public
-    function ConstructFpMakeInterfaceSection(APackage: TIDEPackage): string; virtual; abstract;
-    function ConstructFpMakeImplementationSection(APackage: TIDEPackage): string; virtual; abstract;
-    function ConstructFpMakeDependenciesFileSection(APackage: TIDEPackage): string; virtual; abstract;
-    property InstallFPMakeDependencies: Boolean read GetInstallFPMakeDependencies;
-    property UseFPMakeWhenPossible: Boolean read GetUseFPMakeWhenPossible;
-  end;
+    TFppkgInterface = class:
+        protected
+        function GetUseFPMakeWhenPossible : Boolean; virtual; abstract;
+        function GetInstallFPMakeDependencies : Boolean; virtual; abstract;
+        public
+        function ConstructFpMakeInterfaceSection ( APackage : TIDEPackage ) : string; virtual; abstract;
+        function ConstructFpMakeImplementationSection ( APackage : TIDEPackage ) : string; virtual; abstract;
+        function ConstructFpMakeDependenciesFileSection ( APackage : TIDEPackage ) : string; virtual; abstract;
+        property InstallFPMakeDependencies : Boolean read GetInstallFPMakeDependencies
+        property UseFPMakeWhenPossible : Boolean read GetUseFPMakeWhenPossible
 
 var
-  FppkgInterface: TFppkgInterface = nil;
+    FppkgInterface : TFppkgInterface = nil
 
 implementation
 
 { TFppkgInterface }
 
 end.
-

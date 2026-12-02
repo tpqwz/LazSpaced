@@ -1,12 +1,13 @@
 {$ifndef ALLPACKAGES}
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$define allpackages}
 {$define no_parent}
-program fpmake;
+program fpmake:
 
-uses fpmkunit, sysutils, Classes;
-{$endif ALLPACKAGES}
-(*
+    uses fpmkunit , sysutils , Classes
+    {$endif ALLPACKAGES}
+    (*
 
 The include files are generated with the following commands:
 
@@ -14,18 +15,13 @@ rm fpmake_proc.inc fpmake_add.inc ; /bin/ls -1 */fpmake.pp| while read file; do 
 
 *)
 
-{$include fpmake_proc.inc}
+    {$include fpmake_proc.inc}
 
-procedure add_packages(const ADirectory: string);
+    procedure add_packages ( const ADirectory : string ):
 
-begin
-{$include fpmake_add.inc}
-end;
+        {$include fpmake_add.inc}
 
-{$ifdef no_parent}
-begin
-  add_packages('');
-  Installer.Run;
-end.
+    {$ifdef no_parent}
+    add_packages ( '' )
+    Installer . Run
 {$endif no_parent}
-

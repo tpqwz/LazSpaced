@@ -1,18 +1,15 @@
-unit GetContextExample; 
+unit GetContextExample
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  {$IFDEF Windows}Windows,{$ENDIF} Classes, SysUtils;
+uses {$IFDEF Windows} Windows , {$ENDIF} Classes , SysUtils
 
 implementation
 
-procedure CallOverloadedProc;
-begin
-  Pos('','');
-end;
+procedure CallOverloadedProc:
+    Pos ( '' , '' )
 
 end.
-

@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit SDFLaz;
@@ -14,9 +14,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('RegisterSDF', @RegisterSDF.Register);
+ RegisterUnit('RegisterSDF', @RegisterSDF.Register);
 end;
 
 initialization
-  RegisterPackage('SDFLaz', @Register);
+ RegisterPackage('SDFLaz', @Register);
 end.

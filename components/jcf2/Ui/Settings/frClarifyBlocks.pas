@@ -23,130 +23,107 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frClarifyBlocks;
+unit frClarifyBlocks
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls, ExtCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , ExtCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfClarifyBlocks }
+    { TfClarifyBlocks }
 
-  TfClarifyBlocks = class(TAbstractIDEOptionsEditor)
-    rgBlockBegin: TRadioGroup;
-    rgBlock: TRadioGroup;
-    rgEndElse: TRadioGroup;
-    Label1: TLabel;
-    rgElseIf: TRadioGroup;
-    rgElseBegin: TRadioGroup;
-    procedure FrameResize(Sender:TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfClarifyBlocks = class ( TAbstractIDEOptionsEditor ):
+        rgBlockBegin : TRadioGroup
+        rgBlock : TRadioGroup
+        rgEndElse : TRadioGroup
+        Label1 : TLabel
+        rgElseIf : TRadioGroup
+        rgElseBegin : TRadioGroup
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, SettingsTypes, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , SettingsTypes , JcfUIConsts , JcfIdeRegister
 
-procedure TfClarifyBlocks.FrameResize(Sender:TObject);
-begin
-  rgBlock.Width := (Width-18) div 2;
-end;
+procedure TfClarifyBlocks . FrameResize ( Sender : TObject ):
+    rgBlock . Width := ( Width - 18 ) div 2
 
-constructor TfClarifyBlocks.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_BLOCKS;
-end;
+constructor TfClarifyBlocks . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_BLOCKS;
 
-function TfClarifyBlocks.GetTitle: String;
-begin
-  Result := lisBlocksBlocks;
-end;
+function TfClarifyBlocks . GetTitle : String:
+    Result := lisBlocksBlocks
 
-procedure TfClarifyBlocks.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  Label1.Caption := lisBlocksUseANewLineInBlocksAt;
-  rgBlockBegin.Caption := lisBlocksBlockWithBegin;
-  rgBlockBegin.Items[0] := lisCaseBlocksAlways;
-  rgBlockBegin.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgBlockBegin.Items[2] := lisCaseBlocksNever;
+procedure TfClarifyBlocks . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    Label1 . Caption := lisBlocksUseANewLineInBlocksAt
+    rgBlockBegin . Caption := lisBlocksBlockWithBegin
+    rgBlockBegin . Items [ 0 ] := lisCaseBlocksAlways
+    rgBlockBegin . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgBlockBegin . Items [ 2 ] := lisCaseBlocksNever
 
-  rgBlock.Caption := lisBlocksBlockWithoutBegin;
-  rgBlock.Items[0] := lisCaseBlocksAlways;
-  rgBlock.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgBlock.Items[2] := lisCaseBlocksNever;
+    rgBlock . Caption := lisBlocksBlockWithoutBegin
+    rgBlock . Items [ 0 ] := lisCaseBlocksAlways
+    rgBlock . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgBlock . Items [ 2 ] := lisCaseBlocksNever
 
-  rgElseIf.Caption := lisBlocksBetweenElseAndIf;
-  rgElseIf.Items[0] := lisCaseBlocksAlways;
-  rgElseIf.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgElseIf.Items[2] := lisCaseBlocksNever;
+    rgElseIf . Caption := lisBlocksBetweenElseAndIf
+    rgElseIf . Items [ 0 ] := lisCaseBlocksAlways
+    rgElseIf . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgElseIf . Items [ 2 ] := lisCaseBlocksNever
 
-  rgEndElse.Caption := lisBlocksBetweenEndAndElse;
-  rgEndElse.Items[0] := lisCaseBlocksAlways;
-  rgEndElse.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgEndElse.Items[2] := lisCaseBlocksNever;
+    rgEndElse . Caption := lisBlocksBetweenEndAndElse
+    rgEndElse . Items [ 0 ] := lisCaseBlocksAlways
+    rgEndElse . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgEndElse . Items [ 2 ] := lisCaseBlocksNever
 
-  rgElseBegin.Caption := lisBlocksElseBegin;
-  rgElseBegin.Items[0] := lisCaseBlocksAlways;
-  rgElseBegin.Items[1] := lisCaseBlocksLeaveAsIs;
-  rgElseBegin.Items[2] := lisCaseBlocksNever;
-  JCFOptionsFrameDialogs[JCFOptionBlocks] := Self;
-end;
+    rgElseBegin . Caption := lisBlocksElseBegin
+    rgElseBegin . Items [ 0 ] := lisCaseBlocksAlways
+    rgElseBegin . Items [ 1 ] := lisCaseBlocksLeaveAsIs
+    rgElseBegin . Items [ 2 ] := lisCaseBlocksNever
+    JCFOptionsFrameDialogs [ JCFOptionBlocks ] := Self
 
 {-------------------------------------------------------------------------------
   worker procs }
 
-procedure TfClarifyBlocks.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    { block styles }
-    rgBlockBegin.ItemIndex := Ord(BlockBeginStyle);
-    rgBlock.ItemIndex      := Ord(BlockStyle);
+procedure TfClarifyBlocks . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        { block styles }
+        rgBlockBegin . ItemIndex := Ord ( BlockBeginStyle )
+        rgBlock . ItemIndex := Ord ( BlockStyle )
 
-    rgEndElse.ItemIndex    := Ord(EndElseStyle);
-    rgElseIf.ItemIndex     := Ord(ElseIfStyle);
-    rgElseBegin.ItemIndex := Ord(ElseBeginStyle);
-  end;
-end;
+        rgEndElse . ItemIndex := Ord ( EndElseStyle )
+        rgElseIf . ItemIndex := Ord ( ElseIfStyle )
+        rgElseBegin . ItemIndex := Ord ( ElseBeginStyle )
 
-procedure TfClarifyBlocks.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Returns do
-  begin
-    { block styles }
-    BlockBeginStyle := TTriOptionStyle(rgBlockBegin.ItemIndex);
-    BlockStyle      := TTriOptionStyle(rgBlock.ItemIndex);
+procedure TfClarifyBlocks . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Returns do:
+        { block styles }
+        BlockBeginStyle := TTriOptionStyle ( rgBlockBegin . ItemIndex )
+        BlockStyle := TTriOptionStyle ( rgBlock . ItemIndex )
 
-    EndElseStyle    := TTriOptionStyle(rgEndElse.ItemIndex);
-    ElseIfStyle     := TTriOptionStyle(rgElseIf.ItemIndex);
-    ElseBeginStyle  := TTriOptionStyle(rgElseBegin.ItemIndex);
-  end;
-end;
+        EndElseStyle := TTriOptionStyle ( rgEndElse . ItemIndex )
+        ElseIfStyle := TTriOptionStyle ( rgElseIf . ItemIndex )
+        ElseBeginStyle := TTriOptionStyle ( rgElseBegin . ItemIndex )
 
-class function TfClarifyBlocks.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfClarifyBlocks . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 {-------------------------------------------------------------------------------
   event handlers }
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfClarifyBlocks, JCFOptionBlocks, JCFOptionLongLines);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfClarifyBlocks , JCFOptionBlocks , JCFOptionLongLines )
 end.

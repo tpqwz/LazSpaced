@@ -1,26 +1,23 @@
-program FPCUnitProject1;
+program FPCUnitProject1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, consoletestrunner;
+    uses Classes , consoletestrunner
 
-type
+    type
 
-  { TLazTestRunner }
+        { TLazTestRunner }
 
-  TMyTestRunner = class(TTestRunner)
-  protected
-  // override the protected methods of TTestRunner to customize its behavior
-  end;
+        TMyTestRunner = class ( TTestRunner ):
+            protected
+            // override the protected methods of TTestRunner to customize its behavior
 
-var
-  Application: TMyTestRunner;
+    var
+        Application : TMyTestRunner
 
-begin
-  Application := TMyTestRunner.Create(nil);
-  Application.Initialize;
-  Application.Title := 'FPCUnit Console test runner';
-  Application.Run;
-  Application.Free;
-end.
+    Application := TMyTestRunner . Create ( nil )
+    Application . Initialize
+    Application . Title := 'FPCUnit Console test runner'
+    Application . Run
+    Application . Free

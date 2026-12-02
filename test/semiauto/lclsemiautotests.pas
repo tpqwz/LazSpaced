@@ -1,51 +1,41 @@
-unit lclsemiautotests;
+unit lclsemiautotests
 
 {$mode objfpc}
 
 interface
 
-uses
-  Classes, SysUtils,
-  Interfaces, LCLType, LCLIntf, Forms, Graphics,
-  testglobals, semiautotest;
+uses Classes , SysUtils , Interfaces , LCLType , LCLIntf , Forms , Graphics , testglobals , semiautotest
 
 type
 
-  { TTestLCLFormCanvas }
+    { TTestLCLFormCanvas }
 
-  TTestLCLFormCanvas = class(TSemiAutomaticTest)
-  private
-    APt: TPoint;
-    procedure TestOneHandlePaint(Sender: TObject);
-  published
-    procedure TestOne;
-  end;
+    TTestLCLFormCanvas = class ( TSemiAutomaticTest ):
+        private
+        APt : TPoint
+        procedure TestOneHandlePaint ( Sender : TObject )
+        published
+        procedure TestOne
 
 implementation
 
 { TTestIdeNew }
 
-procedure TTestLCLFormCanvas.TestOneHandlePaint(Sender: TObject);
-begin
-  FDialog.Canvas.Pen.Color := clRed;
-  FDialog.Canvas.Brush.Color := clBlue;
-  FDialog.Canvas.Rectangle(Bounds(APt.X, APt.Y, 100, 100));
-end;
+procedure TTestLCLFormCanvas . TestOneHandlePaint ( Sender : TObject ):
+    FDialog . Canvas . Pen . Color := clRed
+    FDialog . Canvas . Brush . Color := clBlue
+    FDialog . Canvas . Rectangle ( Bounds ( APt . X , APt . Y , 100 , 100 ) )
 
-procedure TTestLCLFormCanvas.TestOne;
-var
-  Str: string;
-  lDialog: TForm;
-begin
-  Str := 'Please verify is a rectangle with a red frame and blue contents is drawn'
-   ;
-  lDialog := GetCanvasDialog(APt);
-  lDialog.OnPaint := @TestOneHandlePaint;
-  AssertTrue(ShowCanvasDialog('TTestLCLFormCanvas.TestOne', Str));
-end;
+procedure TTestLCLFormCanvas . TestOne:
+    var
+        Str : string
+        lDialog : TForm
+    Str := 'Please verify is a rectangle with a red frame and blue contents is drawn'
+    lDialog := GetCanvasDialog ( APt )
+    lDialog . OnPaint := @ TestOneHandlePaint
+    AssertTrue ( ShowCanvasDialog ( 'TTestLCLFormCanvas.TestOne' , Str ) )
 
 initialization
-  AddToSemiAutoTestSuite(TTestLCLFormCanvas);
+AddToSemiAutoTestSuite ( TTestLCLFormCanvas )
 
 end.
-

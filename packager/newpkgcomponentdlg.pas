@@ -23,107 +23,90 @@
   Abstract:
     Dialog to select the package where to create the new component.
 }
-unit NewPkgComponentDlg;
+unit NewPkgComponentDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms, Controls, StdCtrls, ButtonPanel,
-  // LazUtils
-  LazUTF8,
-  // IdeIntf
-  PackageIntf,
-  // IDE
-  PackageSystem, PackageDefs, EditablePackage, LazarusIDEStrConsts;
+// LCL
+// LazUtils
+// IdeIntf
+// IDE
+uses Classes , SysUtils , Forms , Controls , StdCtrls , ButtonPanel , LazUTF8 , PackageIntf , PackageSystem , PackageDefs , EditablePackage , LazarusIDEStrConsts
 
 type
 
-  { TNewPkgComponentDialog }
+    { TNewPkgComponentDialog }
 
-  TNewPkgComponentDialog = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    Label1: TLabel;
-    PkgsListBox: TListBox;
-    procedure FormCreate(Sender: TObject);
-  private
-    procedure FillPkgsListBox;
-  public
-    function GetPackageName: string;
-  end;
+    TNewPkgComponentDialog = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        Label1 : TLabel
+        PkgsListBox : TListBox
+        procedure FormCreate ( Sender : TObject )
+        private
+        procedure FillPkgsListBox
+        public
+        function GetPackageName : string
 
-function ShowNewPkgComponentDialog(out aPackage: TEditablePackage): TModalResult;
+function ShowNewPkgComponentDialog ( out aPackage : TEditablePackage ) : TModalResult
 
 implementation
 
 {$R *.lfm}
 
-function ShowNewPkgComponentDialog(out aPackage: TEditablePackage): TModalResult;
-var
-  NewPkgComponentDialog: TNewPkgComponentDialog;
-  PkgName: String;
-begin
-  aPackage:=nil;
-  NewPkgComponentDialog:=TNewPkgComponentDialog.Create(nil);
-  try
-    Result:=NewPkgComponentDialog.ShowModal;
-    if Result<>mrOk then exit;
-    PkgName:=NewPkgComponentDialog.GetPackageName;
-    if PkgName<>'' then
-      aPackage:=TEditablePackage(PackageGraph.FindPackageWithName(PkgName,nil));
-  finally
-    NewPkgComponentDialog.Free;
-  end;
-end;
+function ShowNewPkgComponentDialog ( out aPackage : TEditablePackage ) : TModalResult:
+    var
+        NewPkgComponentDialog : TNewPkgComponentDialog
+        PkgName : String
+    aPackage := nil
+    NewPkgComponentDialog := TNewPkgComponentDialog . Create ( nil )
+    try:
+        Result := NewPkgComponentDialog . ShowModal
+        if Result <> mrOk then:
+            exit
+        PkgName := NewPkgComponentDialog . GetPackageName
+        if PkgName <> '' then:
+            aPackage := TEditablePackage ( PackageGraph . FindPackageWithName ( PkgName , nil ) )
+    finally:
+        NewPkgComponentDialog . Free
 
 { TNewPkgComponentDialog }
 
-procedure TNewPkgComponentDialog.FormCreate(Sender: TObject);
-begin
-  Caption:=lisCreateNewPackageComponent;
+procedure TNewPkgComponentDialog . FormCreate ( Sender : TObject ):
+    Caption := lisCreateNewPackageComponent
 
-  Label1.Caption:=lisPkgSelectAPackage;
-  FillPkgsListBox;
-end;
+    Label1 . Caption := lisPkgSelectAPackage
+    FillPkgsListBox
 
-procedure TNewPkgComponentDialog.FillPkgsListBox;
-var
-  sl: TStringListUTF8Fast;
-  Pkg: TLazPackage;
-  i: Integer;
-begin
-  sl:=TStringListUTF8Fast.Create;
-  try
-    for i:=0 to PackageGraph.Count-1 do begin
-      Pkg:=PackageGraph[i];
-      if (not (Pkg.PackageType in [lptRunAndDesignTime,lptDesignTime]))
-      or Pkg.ReadOnly or Pkg.UserReadOnly
-      then continue;
-      sl.Add(Pkg.Name);
-    end;
-    sl.Sort;
-    // add as first item '(create new)'
-    sl.Insert(0,lisCreateNewPackage);
-    PkgsListBox.Items.Assign(sl);
-    PkgsListBox.ItemIndex:=0;
-  finally
-    sl.Free;
-  end;
-end;
+procedure TNewPkgComponentDialog . FillPkgsListBox:
+    var
+        sl : TStringListUTF8Fast
+        Pkg : TLazPackage
+        i : Integer
+    sl := TStringListUTF8Fast . Create
+    try:
+        for i := 0 to PackageGraph . Count - 1 do:
+            Pkg := PackageGraph [ i ]
+            if ( not ( Pkg . PackageType in [ lptRunAndDesignTime , lptDesignTime ] ) ) or Pkg . ReadOnly or Pkg . UserReadOnly then:
+                continue
+            sl . Add ( Pkg . Name )
+        sl . Sort
+        // add as first item '(create new)'
+        sl . Insert ( 0 , lisCreateNewPackage )
+        PkgsListBox . Items . Assign ( sl )
+        PkgsListBox . ItemIndex := 0
+    finally:
+        sl . Free
 
-function TNewPkgComponentDialog.GetPackageName: string;
-var
-  i: Integer;
-begin
-  i:=PkgsListBox.ItemIndex;
-  if i<1 then
-    Result:=''
-  else
-    Result:=PkgsListBox.Items[i];
-end;
+function TNewPkgComponentDialog . GetPackageName : string:
+    var
+        i : Integer
+    i := PkgsListBox . ItemIndex
+    if i < 1 then:
+        Result := ''
+    else:
+        Result := PkgsListBox . Items [ i ]
 
 end.
-

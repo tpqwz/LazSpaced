@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit IdeHelpUtils;
@@ -8,8 +8,9 @@ unit IdeHelpUtils;
 interface
 
 uses
-  CodeHelp, IdeHelpUtilStrings, SrcEditHintFrm, FPDocHints, FPDocSelectInherited, 
-  FPDocSelectLink, IDEContextHelpEdit, IDEWindowHelp, FPDocEditWindow, LazarusPackageIntf;
+  CodeHelp, IdeHelpUtilStrings, SrcEditHintFrm, FPDocHints, 
+  FPDocSelectInherited, FPDocSelectLink, IDEContextHelpEdit, IDEWindowHelp, 
+  FPDocEditWindow, LazarusPackageIntf;
 
 implementation
 
@@ -18,5 +19,5 @@ begin
 end;
 
 initialization
-  RegisterPackage('IdeHelpUtils', @Register);
+ RegisterPackage('IdeHelpUtils', @Register);
 end.

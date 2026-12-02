@@ -19,254 +19,183 @@ If you do not delete the provisions above, a recipient may use your version
 of this file under either the MPL or the GPL.
 
 -------------------------------------------------------------------------------}
-unit SynEditMarkupSpecialLine;
+unit SynEditMarkupSpecialLine
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Graphics, SynEditMarkup, SynEditMiscClasses,
-  LazEditTextAttributes, LazEditHighlighter;
+uses Classes , SysUtils , Graphics , SynEditMarkup , SynEditMiscClasses , LazEditTextAttributes , LazEditHighlighter
 
 type
-  TSpecialLineMarkupExInfo = record
-    Line: integer;
-    IsCurrent, HasCurrentMarkup: boolean;
-  end;
+    TSpecialLineMarkupExInfo = record:
+        Line : integer
+        IsCurrent , HasCurrentMarkup : boolean
 
-  TSpecialLineMarkupEvent = procedure(Sender: TObject; Line: integer;
-    var Special: boolean; Markup: TSynSelectedColor) of object deprecated; // 'kept for LFM';
-  TSpecialLineMarkupExEvent = procedure(Sender: TObject; const Info: TSpecialLineMarkupExInfo;
-    var Special: boolean; Markup: TLazEditTextAttributeModifier) of object;
-  TSpecialLineColorsEvent = procedure(Sender: TObject; Line: integer;
-    var Special: boolean; var FG, BG: TColor) of object;
+    TSpecialLineMarkupEvent = procedure ( Sender : TObject ; Line : integer ; var Special : boolean ; Markup : TSynSelectedColor ) of object deprecated
+    // 'kept for LFM';
+    TSpecialLineMarkupExEvent = procedure ( Sender : TObject ; const Info : TSpecialLineMarkupExInfo ; var Special : boolean ; Markup : TLazEditTextAttributeModifier ) of object
+    TSpecialLineColorsEvent = procedure ( Sender : TObject ; Line : integer ; var Special : boolean ; var FG , BG : TColor ) of object
 
-  { TSynEditMarkupSpecialLine }
+    { TSynEditMarkupSpecialLine }
 
-  TSynEditMarkupSpecialLine = class(TSynEditMarkup)
-  private
-    FMarkupLineHighlightInfo: TLazEditHighlighterAttributesModifier;
-    FInternalEventColors: TSynSelectedColor;
-    FOnSpecialLineColors: TSpecialLineColorsEvent;
-    FOnSpecialLineMarkup: TSpecialLineMarkupEvent;
-    FOnSpecialLineMarkupEx: TSpecialLineMarkupExEvent;
-    FSpecialLine : Boolean;
-    FHighlightedLine: Integer;
-  protected
-    procedure DoMarkupLineHighlightInfoChange(Sender: TObject);
-    function HasLineHighlight: Boolean;
-    procedure DoCaretChanged(Sender: TObject); override;
-    procedure DoTopLineChanged(OldTopLine : Integer); override;
-    procedure DoLinesInWindoChanged(OldLinesInWindow : Integer); override;
-    procedure DoTextChanged(StartLine, EndLine, ACountDiff: Integer); override;
-    procedure DoMarkupChanged(AMarkup: TLazEditTextAttribute); override;
-    procedure DoEnabledChanged(Sender: TObject); override;
-  public
-    constructor Create(ASynEdit: TSynEditBase);
-    destructor Destroy; override;
+    TSynEditMarkupSpecialLine = class ( TSynEditMarkup ):
+        private
+        FMarkupLineHighlightInfo : TLazEditHighlighterAttributesModifier
+        FInternalEventColors : TSynSelectedColor
+        FOnSpecialLineColors : TSpecialLineColorsEvent
+        FOnSpecialLineMarkup : TSpecialLineMarkupEvent
+        FOnSpecialLineMarkupEx : TSpecialLineMarkupExEvent
+        FSpecialLine : Boolean
+        FHighlightedLine : Integer
+        protected
+        procedure DoMarkupLineHighlightInfoChange ( Sender : TObject )
+        function HasLineHighlight : Boolean
+        procedure DoCaretChanged ( Sender : TObject ); override;
+        procedure DoTopLineChanged ( OldTopLine : Integer ); override;
+        procedure DoLinesInWindoChanged ( OldLinesInWindow : Integer ); override;
+        procedure DoTextChanged ( StartLine , EndLine , ACountDiff : Integer ); override;
+        procedure DoMarkupChanged ( AMarkup : TLazEditTextAttribute ); override;
+        procedure DoEnabledChanged ( Sender : TObject ); override;
+        public
+        constructor Create ( ASynEdit : TSynEditBase )
+        destructor Destroy; override;
+        procedure PrepareMarkupForRow ( ARow : Integer ); override;
+        function GetMarkupAttributeAtRowCol ( const aRow : Integer ; const aStartCol : TLazSynDisplayTokenBound ; const AnRtlInfo : TLazSynDisplayRtlInfo ) : TLazEditTextAttributeModifier; override;
+        procedure GetNextMarkupColAfterRowCol ( const aRow : Integer ; const aStartCol : TLazSynDisplayTokenBound ; const AnRtlInfo : TLazSynDisplayRtlInfo ; out ANextPhys , ANextLog : Integer ); override;
+        function GetMarkupAttributeAtWrapEnd ( const aRow : Integer ; const aWrapCol : TLazSynDisplayTokenBound ) : TLazEditTextAttributeModifier; override;
+        function RealEnabled : Boolean; override;
+        procedure InvalidateLineHighlight
 
-    procedure PrepareMarkupForRow(ARow: Integer); override;
-    function GetMarkupAttributeAtRowCol(const aRow: Integer;
-                                        const aStartCol: TLazSynDisplayTokenBound;
-                                        const AnRtlInfo: TLazSynDisplayRtlInfo): TLazEditTextAttributeModifier; override;
-    procedure GetNextMarkupColAfterRowCol(const aRow: Integer;
-                                         const aStartCol: TLazSynDisplayTokenBound;
-                                         const AnRtlInfo: TLazSynDisplayRtlInfo;
-                                         out   ANextPhys, ANextLog: Integer); override;
-    function GetMarkupAttributeAtWrapEnd(const aRow: Integer;
-      const aWrapCol: TLazSynDisplayTokenBound): TLazEditTextAttributeModifier; override;
-    function RealEnabled: Boolean; override;
+        property MarkupLineHighlightInfo : TLazEditHighlighterAttributesModifier read FMarkupLineHighlightInfo
 
-    procedure InvalidateLineHighlight;
-
-    property MarkupLineHighlightInfo: TLazEditHighlighterAttributesModifier read FMarkupLineHighlightInfo;
-
-    property OnSpecialLineColors: TSpecialLineColorsEvent
-      read FOnSpecialLineColors write FOnSpecialLineColors;
-    property OnSpecialLineMarkup: TSpecialLineMarkupEvent
-      read FOnSpecialLineMarkup write FOnSpecialLineMarkup; deprecated;
-    property OnSpecialLineMarkupEx: TSpecialLineMarkupExEvent
-      read FOnSpecialLineMarkupEx write FOnSpecialLineMarkupEx;
-  end;
+        property OnSpecialLineColors : TSpecialLineColorsEvent read FOnSpecialLineColors write FOnSpecialLineColors
+        property OnSpecialLineMarkup : TSpecialLineMarkupEvent read FOnSpecialLineMarkup write FOnSpecialLineMarkup
+        deprecated
+        property OnSpecialLineMarkupEx : TSpecialLineMarkupExEvent read FOnSpecialLineMarkupEx write FOnSpecialLineMarkupEx
 
 implementation
 
 { TSynEditMarkupBracket }
 
-procedure TSynEditMarkupSpecialLine.DoMarkupLineHighlightInfoChange(
-  Sender: TObject);
-begin
-  if FHighlightedLine > 0 then
-    InvalidateSynLines(FHighlightedLine, FHighlightedLine)
-  else
-    InvalidateLineHighlight;
-end;
+procedure TSynEditMarkupSpecialLine . DoMarkupLineHighlightInfoChange ( Sender : TObject ):
+    if FHighlightedLine > 0 then:
+        InvalidateSynLines ( FHighlightedLine , FHighlightedLine )
+    else:
+        InvalidateLineHighlight
 
-function TSynEditMarkupSpecialLine.HasLineHighlight: Boolean;
-begin
-  Result :=
-    (FMarkupLineHighlightInfo.Background <> clNone) or
-    (FMarkupLineHighlightInfo.Foreground <> clNone);
-end;
+function TSynEditMarkupSpecialLine . HasLineHighlight : Boolean:
+    Result := ( FMarkupLineHighlightInfo . Background <> clNone ) or ( FMarkupLineHighlightInfo . Foreground <> clNone )
 
-procedure TSynEditMarkupSpecialLine.DoCaretChanged(Sender: TObject);
-begin
-  InvalidateLineHighlight;
-end;
+procedure TSynEditMarkupSpecialLine . DoCaretChanged ( Sender : TObject ):
+    InvalidateLineHighlight
 
-procedure TSynEditMarkupSpecialLine.DoTopLineChanged(OldTopLine: Integer);
-begin
-  InvalidateLineHighlight;
-end;
+procedure TSynEditMarkupSpecialLine . DoTopLineChanged ( OldTopLine : Integer ):
+    InvalidateLineHighlight
 
-procedure TSynEditMarkupSpecialLine.DoLinesInWindoChanged(OldLinesInWindow: Integer);
-begin
-  InvalidateLineHighlight;
-end;
+procedure TSynEditMarkupSpecialLine . DoLinesInWindoChanged ( OldLinesInWindow : Integer ):
+    InvalidateLineHighlight
 
-procedure TSynEditMarkupSpecialLine.DoTextChanged(StartLine, EndLine,
-  ACountDiff: Integer);
-begin
-  InvalidateLineHighlight;
-end;
+procedure TSynEditMarkupSpecialLine . DoTextChanged ( StartLine , EndLine , ACountDiff : Integer ):
+    InvalidateLineHighlight
 
-procedure TSynEditMarkupSpecialLine.DoMarkupChanged(AMarkup: TLazEditTextAttribute);
-begin
-  InvalidateLineHighlight;
-end;
+procedure TSynEditMarkupSpecialLine . DoMarkupChanged ( AMarkup : TLazEditTextAttribute ):
+    InvalidateLineHighlight
 
-procedure TSynEditMarkupSpecialLine.DoEnabledChanged(Sender: TObject);
-begin
-  InvalidateLineHighlight;
-end;
+procedure TSynEditMarkupSpecialLine . DoEnabledChanged ( Sender : TObject ):
+    InvalidateLineHighlight
 
-function TSynEditMarkupSpecialLine.RealEnabled: Boolean;
-begin
-  Result := Enabled and (not IsTempDisabled) and
-    (Assigned(FOnSpecialLineMarkup) or Assigned(FOnSpecialLineColors) or
-     Assigned(FOnSpecialLineMarkupEx) or
-     HasLineHighlight
-    );
-end;
+function TSynEditMarkupSpecialLine . RealEnabled : Boolean:
+    Result := Enabled and ( not IsTempDisabled ) and ( Assigned ( FOnSpecialLineMarkup ) or Assigned ( FOnSpecialLineColors ) or Assigned ( FOnSpecialLineMarkupEx ) or HasLineHighlight )
 
-constructor TSynEditMarkupSpecialLine.Create(ASynEdit: TSynEditBase);
-begin
-  inherited Create(ASynEdit);
+constructor TSynEditMarkupSpecialLine . Create ( ASynEdit : TSynEditBase ):
+    inherited Create ( ASynEdit )
 
-  FHighlightedLine := -1;
-  FMarkupLineHighlightInfo := TSynSelectedColor.Create;
-  FMarkupLineHighlightInfo.Background := clNone;
-  FMarkupLineHighlightInfo.Foreground := clNone;
-  FMarkupLineHighlightInfo.AddChangeHandler(@DoMarkupLineHighlightInfoChange);
-  FMarkupLineHighlightInfo.InternalSaveDefaultValues;
+    FHighlightedLine := - 1
+    FMarkupLineHighlightInfo := TSynSelectedColor . Create
+    FMarkupLineHighlightInfo . Background := clNone
+    FMarkupLineHighlightInfo . Foreground := clNone
+    FMarkupLineHighlightInfo . AddChangeHandler ( @ DoMarkupLineHighlightInfoChange )
+    FMarkupLineHighlightInfo . InternalSaveDefaultValues
 
-  FInternalEventColors := TSynSelectedColor.Create;
+    FInternalEventColors := TSynSelectedColor . Create
 
-  MarkupInfo.Style := [];
-  MarkupInfo.StyleMask := [];
-end;
+    MarkupInfo . Style := [ ]
+    MarkupInfo . StyleMask := [ ]
 
-destructor TSynEditMarkupSpecialLine.Destroy;
-begin
-  FMarkupLineHighlightInfo.Free;
-  FInternalEventColors.Free;
-  inherited Destroy;
-end;
+destructor TSynEditMarkupSpecialLine . Destroy:
+    FMarkupLineHighlightInfo . Free
+    FInternalEventColors . Free
+    inherited Destroy
 
-procedure TSynEditMarkupSpecialLine.PrepareMarkupForRow(ARow: Integer);
-var
-  colFg, colBg: TColor;
-  Info: TSpecialLineMarkupExInfo;
-begin
-  FSpecialLine := False;
-  if Assigned(FOnSpecialLineMarkup) then begin
-    FInternalEventColors.Assign(MarkupInfo);
-    FOnSpecialLineMarkup(SynEdit, ARow, FSpecialLine, FInternalEventColors);
-    MarkupInfo.Assign(FInternalEventColors);
-  end;
+procedure TSynEditMarkupSpecialLine . PrepareMarkupForRow ( ARow : Integer ):
+    var
+        colFg , colBg : TColor
+        Info : TSpecialLineMarkupExInfo
+    FSpecialLine := False
+    if Assigned ( FOnSpecialLineMarkup ) then:
+        FInternalEventColors . Assign ( MarkupInfo )
+        FOnSpecialLineMarkup ( SynEdit , ARow , FSpecialLine , FInternalEventColors )
+        MarkupInfo . Assign ( FInternalEventColors )
 
-  if Assigned(FOnSpecialLineMarkupEx) then begin
-    info.Line := ARow;
-    info.IsCurrent        := FHighlightedLine = ARow;
-    Info.HasCurrentMarkup := HasLineHighlight;
-    FOnSpecialLineMarkupEx(SynEdit, Info, FSpecialLine, MarkupInfo);
-  end;
+    if Assigned ( FOnSpecialLineMarkupEx ) then:
+        info . Line := ARow
+        info . IsCurrent := FHighlightedLine = ARow
+        Info . HasCurrentMarkup := HasLineHighlight
+        FOnSpecialLineMarkupEx ( SynEdit , Info , FSpecialLine , MarkupInfo )
 
-  if Assigned(FOnSpecialLineColors) then
-  begin
-    if FSpecialLine then
-    begin
-      colFg := MarkupInfo.Foreground;
-      colBg := MarkupInfo.Background;
-    end else
-    begin
-      colFg := clNone;
-      colBg := clNone;
-    end;
-    FOnSpecialLineColors(SynEdit, ARow, FSpecialLine, colFg, colBg);
-    MarkupInfo.Foreground := colFg;
-    MarkupInfo.Background := colBg;
-  end;
+    if Assigned ( FOnSpecialLineColors ) then:
+        if FSpecialLine then:
+            colFg := MarkupInfo . Foreground
+            colBg := MarkupInfo . Background
+        else:
+            colFg := clNone
+            colBg := clNone
+        FOnSpecialLineColors ( SynEdit , ARow , FSpecialLine , colFg , colBg )
+        MarkupInfo . Foreground := colFg
+        MarkupInfo . Background := colBg
 
-  // if line is not special then check whether it is a current line
-  // if it is so then use own bg,fg colors to setup highlight
-  if not FSpecialLine then
-  begin
-    if (FHighlightedLine = ARow) and HasLineHighlight then
-    begin
-      FSpecialLine := True;
-      MarkupInfo.Assign(FMarkupLineHighlightInfo);
-    end;
-  end;
-end;
+    // if line is not special then check whether it is a current line
+    // if it is so then use own bg,fg colors to setup highlight
+    if not FSpecialLine then:
+        if ( FHighlightedLine = ARow ) and HasLineHighlight then:
+            FSpecialLine := True
+            MarkupInfo . Assign ( FMarkupLineHighlightInfo )
 
-function TSynEditMarkupSpecialLine.GetMarkupAttributeAtRowCol(const aRow: Integer;
-  const aStartCol: TLazSynDisplayTokenBound; const AnRtlInfo: TLazSynDisplayRtlInfo): TLazEditTextAttributeModifier;
-begin
-  Result := nil;
-  MarkupInfo.SetFrameBoundsPhys(1, MaxInt);
-  if FSpecialLine then
-    Result := MarkupInfo;
-end;
+function TSynEditMarkupSpecialLine . GetMarkupAttributeAtRowCol ( const aRow : Integer ; const aStartCol : TLazSynDisplayTokenBound ; const AnRtlInfo : TLazSynDisplayRtlInfo ) : TLazEditTextAttributeModifier:
+    Result := nil
+    MarkupInfo . SetFrameBoundsPhys ( 1 , MaxInt )
+    if FSpecialLine then:
+        Result := MarkupInfo
 
-procedure TSynEditMarkupSpecialLine.GetNextMarkupColAfterRowCol(const aRow: Integer;
-  const aStartCol: TLazSynDisplayTokenBound; const AnRtlInfo: TLazSynDisplayRtlInfo; out ANextPhys,
-  ANextLog: Integer);
-begin
-  ANextLog := -1;
-  ANextPhys := -1; // always valid for the whole line
-end;
+procedure TSynEditMarkupSpecialLine . GetNextMarkupColAfterRowCol ( const aRow : Integer ; const aStartCol : TLazSynDisplayTokenBound ; const AnRtlInfo : TLazSynDisplayRtlInfo ; out ANextPhys , ANextLog : Integer ):
+    ANextLog := - 1
+    ANextPhys := - 1
+    // always valid for the whole line
 
-function TSynEditMarkupSpecialLine.GetMarkupAttributeAtWrapEnd(
-  const aRow: Integer; const aWrapCol: TLazSynDisplayTokenBound
-  ): TLazEditTextAttributeModifier;
-begin
-  Result := nil;
-  MarkupInfo.SetFrameBoundsPhys(1, MaxInt);
-  if FSpecialLine then
-    Result := MarkupInfo;
-end;
+function TSynEditMarkupSpecialLine . GetMarkupAttributeAtWrapEnd ( const aRow : Integer ; const aWrapCol : TLazSynDisplayTokenBound ) : TLazEditTextAttributeModifier:
+    Result := nil
+    MarkupInfo . SetFrameBoundsPhys ( 1 , MaxInt )
+    if FSpecialLine then:
+        Result := MarkupInfo
 
-procedure TSynEditMarkupSpecialLine.InvalidateLineHighlight;
-var
-  NewLine: Integer;
-begin
-  if (not HasLineHighlight) or (Caret = nil) then
-    Exit;
+procedure TSynEditMarkupSpecialLine . InvalidateLineHighlight:
+    var
+        NewLine : Integer
+    if ( not HasLineHighlight ) or ( Caret = nil ) then:
+        Exit
 
-  NewLine := Caret.LinePos;
+    NewLine := Caret . LinePos
 
-  // invalidate old line highlighting, if changed
-  if (FHighlightedLine > 0) and (NewLine <> FHighlightedLine) then
-    InvalidateSynLines(FHighlightedLine, FHighlightedLine);
+    // invalidate old line highlighting, if changed
+    if ( FHighlightedLine > 0 ) and ( NewLine <> FHighlightedLine ) then:
+        InvalidateSynLines ( FHighlightedLine , FHighlightedLine )
 
-  // invalidate new line highlighting, if changed
-  if (NewLine > 0) and (NewLine <> FHighlightedLine) then
-    InvalidateSynLines(NewLine, NewLine);
+    // invalidate new line highlighting, if changed
+    if ( NewLine > 0 ) and ( NewLine <> FHighlightedLine ) then:
+        InvalidateSynLines ( NewLine , NewLine )
 
-  FHighlightedLine := NewLine;
-end;
+    FHighlightedLine := NewLine
 
 end.
-

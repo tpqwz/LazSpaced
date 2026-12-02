@@ -1,13 +1,12 @@
-unit lrSpreadheetImport;
+unit lrSpreadheetImport
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 implementation
 
 end.
-

@@ -1,29 +1,26 @@
-unit AddEventExample; 
+unit AddEventExample
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
-  
-type
-  TForm1 = class(TComponent)
-    PageControl1: TPageControl;
-    procedure Button1Click(Sender: TObject);
-    procedure CheckBox1Change(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
-    procedure FormPaint(Sender: TObject);
-  private
-  public
-    MyBitmap: TBitmap;
-  end;
+uses Classes , SysUtils
 
-  TMyComponent = class(TComponent)
-  end;
+type
+    TForm1 = class ( TComponent ):
+        PageControl1 : TPageControl
+        procedure Button1Click ( Sender : TObject )
+        procedure CheckBox1Change ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        procedure FormDestroy ( Sender : TObject )
+        procedure FormPaint ( Sender : TObject )
+        private
+        public
+        MyBitmap : TBitmap
+
+    TMyComponent = class ( TComponent ):
 
 implementation
 
 end.
-

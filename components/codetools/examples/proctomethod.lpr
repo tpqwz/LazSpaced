@@ -23,44 +23,39 @@
   Abstract:
     Demonstration how to convert a procedure to a method.
 }
-program proctomethod;
+program proctomethod:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils, CodeCache, CodeToolManager, CodeTree, ProcsAndMethods1;
+    uses SysUtils , CodeCache , CodeToolManager , CodeTree , ProcsAndMethods1
 
-const
-  ConfigFilename = 'codetools.config';
-var
-  Filename: string;
-  Code: TCodeBuffer;
-  Tool: TCodeTool;
-  CleanDef: String;
-  ProcNode: TCodeTreeNode;
-begin
-  CodeToolBoss.SimpleInit(ConfigFilename);
+    const
+        ConfigFilename = 'codetools.config'
+    var
+        Filename : string
+        Code : TCodeBuffer
+        Tool : TCodeTool
+        CleanDef : String
+        ProcNode : TCodeTreeNode
+    CodeToolBoss . SimpleInit ( ConfigFilename )
 
-  // load the file
-  Filename:=ExpandFileName(SetDirSeparators('scanexamples/procsandmethods1.pas'));
-  Code:=CodeToolBoss.LoadFile(Filename,false,false);
-  if Code=nil then
-    raise Exception.Create('loading failed '+Filename);
+    // load the file
+    Filename := ExpandFileName ( SetDirSeparators ( 'scanexamples/procsandmethods1.pas' ) )
+    Code := CodeToolBoss . LoadFile ( Filename , false , false )
+    if Code = nil then:
+        raise Exception . Create ( 'loading failed ' + Filename )
 
-  // parse the unit
-  try
-    CleanDef:='DoSomething(integer)';
-    if not CodeToolBoss.FindProcDeclaration(Code,CleanDef,Tool,ProcNode)
-    then
-      raise Exception.Create('proc not found: "'+CleanDef+'"');
+    // parse the unit
+    try:
+        CleanDef := 'DoSomething(integer)'
+        if not CodeToolBoss . FindProcDeclaration ( Code , CleanDef , Tool , ProcNode ) then:
+            raise Exception . Create ( 'proc not found: "' + CleanDef + '"' )
 
-  finally
+    finally:
 
-  end;
-  // write the new source:
-  writeln('-----------------------------------');
-  writeln('New source:');
-  writeln(Code.Source);
-  writeln('-----------------------------------');
-end.
-
+    // write the new source:
+    writeln ( '-----------------------------------' )
+    writeln ( 'New source:' )
+    writeln ( Code . Source )
+    writeln ( '-----------------------------------' )

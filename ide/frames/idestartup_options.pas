@@ -23,54 +23,47 @@
     - Single Lazarus IDE instance / multiple instances.
     - The project that gets opened or created.
 }
-unit IdeStartup_Options;
+unit IdeStartup_Options
 
-{$mode ObjFPC}{$H+}
+{$mode ObjFPC}
+{$H+}
 
 interface
 
-uses
-  // LCL
-  StdCtrls, Controls, Dialogs,
-  // LazControls
-  DividerBevel,
-  // LazUtils
-  LazFileUtils, LazLoggerBase,
-  // CodeTools
-  CodeToolManager, DefineTemplates,
-  // BuildIntf
-  ProjectIntf, IDEOptionsIntf,
-  // IdeIntf
-  IDEOptEditorIntf,
-  // IDE
-  EnvironmentOpts, LazarusIDEStrConsts;
+// LCL
+// LazControls
+// LazUtils
+// CodeTools
+// BuildIntf
+// IdeIntf
+// IDE
+uses StdCtrls , Controls , Dialogs , DividerBevel , LazFileUtils , LazLoggerBase , CodeToolManager , DefineTemplates , ProjectIntf , IDEOptionsIntf , IDEOptEditorIntf , EnvironmentOpts , LazarusIDEStrConsts
 
 type
 
-  { TIdeStartupFrame }
+    { TIdeStartupFrame }
 
-  TIdeStartupFrame = class(TAbstractIDEOptionsEditor)
-    CheckFPPkgCheckBox: TCheckBox;
-    divInitialChecks: TDividerBevel;
-    ProjectTypeLabel: TLabel;
-    ProjectTypeCB: TComboBox;
-    divFileAssociation: TDividerBevel;
-    divProjectToOpen: TDividerBevel;
-    LazarusInstancesCB: TComboBox;
-    LazarusInstancesLabel: TLabel;
-    OpenLastProjectAtStartCheckBox: TCheckBox;
-  private
-    FOldOpenLastProjectAtStart: boolean;
-    FOldProjectTemplateAtStart: string;
-  public
-    //function Check: Boolean; override;
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    procedure RestoreSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TIdeStartupFrame = class ( TAbstractIDEOptionsEditor ):
+        CheckFPPkgCheckBox : TCheckBox
+        divInitialChecks : TDividerBevel
+        ProjectTypeLabel : TLabel
+        ProjectTypeCB : TComboBox
+        divFileAssociation : TDividerBevel
+        divProjectToOpen : TDividerBevel
+        LazarusInstancesCB : TComboBox
+        LazarusInstancesLabel : TLabel
+        OpenLastProjectAtStartCheckBox : TCheckBox
+        private
+        FOldOpenLastProjectAtStart : boolean
+        FOldProjectTemplateAtStart : string
+        public
+        //function Check: Boolean; override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure RestoreSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -84,105 +77,81 @@ begin
   Result:=inherited Check;
 end;
 }
-function TIdeStartupFrame.GetTitle: String;
-begin
-  Result := dlgEnvIdeStartup;
-end;
+function TIdeStartupFrame . GetTitle : String:
+    Result := dlgEnvIdeStartup
 
-procedure TIdeStartupFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-var
-  i: Integer;
-  pd: TProjectDescriptor;
-begin
-  // Using File Association in OS
-  divFileAssociation.Caption := dlgFileAssociationInOS;
-  LazarusInstancesLabel.Caption := dlgLazarusInstances;
-  with LazarusInstancesCB.Items do
-  begin
-    BeginUpdate;
-    Add(dlgMultipleInstances_AlwaysStartNew);
-    Add(dlgMultipleInstances_OpenFilesInRunning);
-    Add(dlgMultipleInstances_ForceSingleInstance);
-    EndUpdate;
-  end;
-  Assert(LazarusInstancesCB.Items.Count = Ord(High(TIDEMultipleInstancesOption))+1);
-  // Project to Open or Create
-  divProjectToOpen.Caption := dlgProjectToOpenOrCreate;
-  OpenLastProjectAtStartCheckBox.Caption := dlgQOpenLastPrj;
-  ProjectTypeLabel.Caption := dlgNewProjectType;
-  for i:=0 to ProjectDescriptors.Count-1 do
-  begin
-    pd := ProjectDescriptors[i];
-    if pd.VisibleInNewDialog then
-      ProjectTypeCB.Items.AddObject(pd.GetLocalizedName, pd);
-  end;
+procedure TIdeStartupFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    var
+        i : Integer
+        pd : TProjectDescriptor
+    // Using File Association in OS
+    divFileAssociation . Caption := dlgFileAssociationInOS
+    LazarusInstancesLabel . Caption := dlgLazarusInstances
+    with LazarusInstancesCB . Items do:
+        BeginUpdate
+        Add ( dlgMultipleInstances_AlwaysStartNew )
+        Add ( dlgMultipleInstances_OpenFilesInRunning )
+        Add ( dlgMultipleInstances_ForceSingleInstance )
+        EndUpdate
+    Assert ( LazarusInstancesCB . Items . Count = Ord ( High ( TIDEMultipleInstancesOption ) ) + 1 )
+    // Project to Open or Create
+    divProjectToOpen . Caption := dlgProjectToOpenOrCreate
+    OpenLastProjectAtStartCheckBox . Caption := dlgQOpenLastPrj
+    ProjectTypeLabel . Caption := dlgNewProjectType
+    for i := 0 to ProjectDescriptors . Count - 1 do:
+        pd := ProjectDescriptors [ i ]
+        if pd . VisibleInNewDialog then:
+            ProjectTypeCB . Items . AddObject ( pd . GetLocalizedName , pd )
 
-  divInitialChecks.Caption := lisInitialChecks;
-  CheckFPPkgCheckBox.Caption:=lisQuickCheckFppkgConfigurationAtStart;
-end;
+    divInitialChecks . Caption := lisInitialChecks
+    CheckFPPkgCheckBox . Caption := lisQuickCheckFppkgConfigurationAtStart
 
-procedure TIdeStartupFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-var
-  i: Integer;
-  pd: TProjectDescriptor;
-begin
-  with AOptions as TEnvironmentOptions do
-  begin
-    LazarusInstancesCB.ItemIndex := Ord(MultipleInstances);
+procedure TIdeStartupFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        i : Integer
+        pd : TProjectDescriptor
+    with AOptions as TEnvironmentOptions do:
+        LazarusInstancesCB . ItemIndex := Ord ( MultipleInstances )
 
-    FOldOpenLastProjectAtStart := OpenLastProjectAtStart;
-    OpenLastProjectAtStartCheckBox.Checked:=OpenLastProjectAtStart;
+        FOldOpenLastProjectAtStart := OpenLastProjectAtStart
+        OpenLastProjectAtStartCheckBox . Checked := OpenLastProjectAtStart
 
-    FOldProjectTemplateAtStart := NewProjectTemplateAtStart;
-    i:=ProjectTypeCB.Items.Count-1;
-    while i>=0 do
-    begin
-      pd := TProjectDescriptor(ProjectTypeCB.Items.Objects[i]);
-      if pd.Name = FOldProjectTemplateAtStart then
-        break;
-      dec(i);
-    end;
-    if i<0 then i:=0;
-    ProjectTypeCB.ItemIndex := i;
+        FOldProjectTemplateAtStart := NewProjectTemplateAtStart
+        i := ProjectTypeCB . Items . Count - 1
+        while i >= 0 do:
+            pd := TProjectDescriptor ( ProjectTypeCB . Items . Objects [ i ] )
+            if pd . Name = FOldProjectTemplateAtStart then:
+                break
+            dec ( i )
+        if i < 0 then:
+            i := 0
+        ProjectTypeCB . ItemIndex := i
 
-    CheckFPPkgCheckBox.Checked:=FppkgCheck;
-  end;
-end;
+        CheckFPPkgCheckBox . Checked := FppkgCheck
 
-procedure TIdeStartupFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-var
-  pd: TProjectDescriptor;
-begin
-  with AOptions as TEnvironmentOptions do
-  begin
-    MultipleInstances := TIDEMultipleInstancesOption(LazarusInstancesCB.ItemIndex);
+procedure TIdeStartupFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        pd : TProjectDescriptor
+    with AOptions as TEnvironmentOptions do:
+        MultipleInstances := TIDEMultipleInstancesOption ( LazarusInstancesCB . ItemIndex )
 
-    OpenLastProjectAtStart := OpenLastProjectAtStartCheckBox.Checked;
-    // Don't use the localized name from ProjectTypeCB.Text.
-    pd := TProjectDescriptor(ProjectTypeCB.Items.Objects[ProjectTypeCB.ItemIndex]);
-    NewProjectTemplateAtStart := pd.Name;
+        OpenLastProjectAtStart := OpenLastProjectAtStartCheckBox . Checked
+        // Don't use the localized name from ProjectTypeCB.Text.
+        pd := TProjectDescriptor ( ProjectTypeCB . Items . Objects [ ProjectTypeCB . ItemIndex ] )
+        NewProjectTemplateAtStart := pd . Name
 
-    FppkgCheck:=CheckFPPkgCheckBox.Checked;
-  end;
-end;
+        FppkgCheck := CheckFPPkgCheckBox . Checked
 
-procedure TIdeStartupFrame.RestoreSettings(AOptions: TAbstractIDEOptions);
-begin
-  inherited RestoreSettings(AOptions);
-  with AOptions as TEnvironmentOptions do
-  begin
-    OpenLastProjectAtStart := FOldOpenLastProjectAtStart;
-    NewProjectTemplateAtStart := FOldProjectTemplateAtStart;
-  end;
-end;
+procedure TIdeStartupFrame . RestoreSettings ( AOptions : TAbstractIDEOptions ):
+    inherited RestoreSettings ( AOptions )
+    with AOptions as TEnvironmentOptions do:
+        OpenLastProjectAtStart := FOldOpenLastProjectAtStart
+        NewProjectTemplateAtStart := FOldProjectTemplateAtStart
 
-class function TIdeStartupFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TEnvironmentOptions;
-end;
+class function TIdeStartupFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TEnvironmentOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupEnvironment, TIdeStartupFrame, EnvOptionsIdeStartup);
+RegisterIDEOptionsEditor ( GroupEnvironment , TIdeStartupFrame , EnvOptionsIdeStartup )
 
 end.
-

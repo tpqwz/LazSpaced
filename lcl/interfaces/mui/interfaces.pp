@@ -17,24 +17,23 @@
  *                                                                           *
  *****************************************************************************
 }
-unit Interfaces;
- 
-{$mode objfpc}{$H+} 
+unit Interfaces
+
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses 
-  InterfaceBase;
+uses InterfaceBase
 
 implementation
 
-uses 
-  MuiInt, Forms;
+uses MuiInt , Forms
 
 initialization
-  CreateWidgetset(TMuiWidgetSet);
+CreateWidgetset ( TMuiWidgetSet )
 
 finalization
-  FreeWidgetSet;
+FreeWidgetSet
 
 end.

@@ -10,47 +10,35 @@
  *****************************************************************************
 }
 
-constructor TPaintBox.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  ControlStyle := ControlStyle + [csReplicatable];
-  with GetControlClassDefaultSize do
-    SetInitialBounds(0, 0, CX, CY);
-end;
+constructor TPaintBox . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    ControlStyle := ControlStyle + [ csReplicatable ]
+    with GetControlClassDefaultSize do:
+        SetInitialBounds ( 0 , 0 , CX , CY )
 
-class procedure TPaintBox.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterPaintBox;
-end;
+class procedure TPaintBox . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterPaintBox
 
-procedure TPaintBox.Paint;
-begin
-  if csDesigning in ComponentState then begin
-    with Canvas do
-    begin
-      Pen.Style := psDash;
-      Pen.Color := clBlack;
-      Brush.Color := Self.Color;
-      Brush.Style := bsClear;
-      Rectangle(0, 0, Self.Width, Self.Height);
-      Line(0,0,Self.Width,Self.Height);
-      Line(0,Self.Height-1,Self.Width-1, 0);
-//      Line(Self.Width-1,0,-1,Self.Height);
-    end;
-    exit;
-  end;
-  if Assigned(OnPaint) then begin
-    Canvas.Font := Font;
-    Canvas.Brush.Color := Color;
-    inherited Paint;
-  end;
-end;
+procedure TPaintBox . Paint:
+    if csDesigning in ComponentState then:
+        with Canvas do:
+            Pen . Style := psDash
+            Pen . Color := clBlack
+            Brush . Color := Self . Color
+            Brush . Style := bsClear
+            Rectangle ( 0 , 0 , Self . Width , Self . Height )
+            Line ( 0 , 0 , Self . Width , Self . Height )
+            Line ( 0 , Self . Height - 1 , Self . Width - 1 , 0 )
+            //      Line(Self.Width-1,0,-1,Self.Height);
+        exit
+    if Assigned ( OnPaint ) then:
+        Canvas . Font := Font
+        Canvas . Brush . Color := Color
+        inherited Paint
 
-class function TPaintBox.GetControlClassDefaultSize: TSize;
-begin
-  Result.CX := 105;
-  Result.CY := 105;
-end;
+class function TPaintBox . GetControlClassDefaultSize : TSize:
+    Result . CX := 105
+    Result . CY := 105
 
 // included by extctrls.pp

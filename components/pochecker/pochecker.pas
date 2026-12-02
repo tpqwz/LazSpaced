@@ -2,23 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit PoChecker;
+unit PoChecker
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  ResultDlg, PoFamilies, pocheckermain, pocheckerconsts, GraphStat, 
-  PoCheckerSettings, PoCheckerXMLConfig, PoCheckerMemoDlg, PoFamilyLists, 
-  LazarusPackageIntf;
+uses ResultDlg , PoFamilies , pocheckermain , pocheckerconsts , GraphStat , PoCheckerSettings , PoCheckerXMLConfig , PoCheckerMemoDlg , PoFamilyLists , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('pocheckermain', @pocheckermain.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'pocheckermain' , @ pocheckermain . Register )
 
 initialization
-  RegisterPackage('PoChecker', @Register);
+RegisterPackage ( 'PoChecker' , @ Register )
 end.

@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit lazreportpdfexport; 
+unit lazreportpdfexport
 
 interface
 
-uses
-lr_e_pdf, lr_pdfexp_reg, LazarusPackageIntf;
+uses lr_e_pdf , lr_pdfexp_reg , LazarusPackageIntf
 
 implementation
 
-procedure Register; 
-begin
-  RegisterUnit('lr_pdfexp_reg', @lr_pdfexp_reg.Register); 
-end; 
+procedure Register:
+    RegisterUnit ( 'lr_pdfexp_reg' , @ lr_pdfexp_reg . Register )
 
 initialization
-  RegisterPackage('lazreportpdfexport', @Register); 
+RegisterPackage ( 'lazreportpdfexport' , @ Register )
 end.

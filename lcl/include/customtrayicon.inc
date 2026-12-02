@@ -28,33 +28,31 @@
 *  RETURNS:        A pointer to the newly created object
 *
 *******************************************************************}
-constructor TCustomTrayIcon.Create(TheOwner : TComponent);
-begin
-  inherited Create(TheOwner);
-  FDelayedShowing := False;
+constructor TCustomTrayIcon . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
+    FDelayedShowing := False
 
-  { Default property values }
-  FBalloonTimeout := 3000;
-  FShowIcon := True;
-  FBalloonFlags := bfNone;
-  FVisible := False;
+    { Default property values }
+    FBalloonTimeout := 3000
+    FShowIcon := True
+    FBalloonFlags := bfNone
+    FVisible := False
 
-  FIcon := TIcon.Create;
-  FIcon.OnChange := @IconChanged;
+    FIcon := TIcon . Create
+    FIcon . OnChange := @ IconChanged
 
-  // Animation objects
-  FIcons := TImageList.Create(Self);
-  FAnimateTimer := TTimer.Create(Self);
-  FAnimateTimer.Enabled := False;
-  FAnimateTimer.OnTimer := @HandleOnAnimateTimer;
+    // Animation objects
+    FIcons := TImageList . Create ( Self )
+    FAnimateTimer := TTimer . Create ( Self )
+    FAnimateTimer . Enabled := False
+    FAnimateTimer . OnTimer := @ HandleOnAnimateTimer
 
-  FNotifier := TPopupNotifier.Create(Self);
-  FNotifier.OnClose := @HandleNotifierClose;
+    FNotifier := TPopupNotifier . Create ( Self )
+    FNotifier . OnClose := @ HandleNotifierClose
 
-  FTimer := TTimer.Create(Self);
-  FTimer.Enabled := False;
-  FTimer.OnTimer := @HandleNotifierTimeout;
-end;
+    FTimer := TTimer . Create ( Self )
+    FTimer . Enabled := False
+    FTimer . OnTimer := @ HandleNotifierTimeout
 
 {*******************************************************************
 *  TCustomTrayIcon.Destroy ()
@@ -66,17 +64,15 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-destructor TCustomTrayIcon.Destroy;
-begin
-  { Avoids an unremoved icon on the tray }
-  Hide;
+destructor TCustomTrayIcon . Destroy:
+    { Avoids an unremoved icon on the tray }
+    Hide
 
-  FTimer.Free;
-  FNotifier.Free;
-  FIcon.Free;
+    FTimer . Free
+    FNotifier . Free
+    FIcon . Free
 
-  inherited Destroy;
-end;
+    inherited Destroy
 
 {*******************************************************************
 *  TCustomTrayIcon.Hide ()
@@ -88,23 +84,20 @@ end;
 *  RETURNS:        If successfull
 *
 *******************************************************************}
-function TCustomTrayIcon.Hide: Boolean;
-begin
-  if not FVisible then Exit(True);
+function TCustomTrayIcon . Hide : Boolean:
+    if not FVisible then:
+        Exit ( True )
 
-  FVisible := False;
+    FVisible := False
 
-  if not(csDesigning in ComponentState) then
-  begin
-    Result := not (csLoading in ComponentState);
-    if Result then
-      Result := TWSCustomTrayIconClass(WidgetSetClass).Hide(Self);
-    FVisible := not Result;
-    FAnimateTimer.Enabled := False;
-  end
-  else
-    Result := false;
-end;
+    if not ( csDesigning in ComponentState ) then:
+        Result := not ( csLoading in ComponentState )
+        if Result then:
+            Result := TWSCustomTrayIconClass ( WidgetSetClass ) . Hide ( Self )
+        FVisible := not Result
+        FAnimateTimer . Enabled := False
+    else:
+        Result := false
 
 {*******************************************************************
 *  TCustomTrayIcon.InternalShow()
@@ -117,15 +110,13 @@ end;
 *  RETURNS:        If successfull
 *
 *******************************************************************}
-function TCustomTrayIcon.InternalShow: Boolean;
-begin
-  FDelayedShowing := csLoading in ComponentState;
-  if FDelayedShowing then
-    exit(False);
-  Result := TWSCustomTrayIconClass(WidgetSetClass).Show(Self);
-  FVisible := Result;
-  FAnimateTimer.Enabled := FAnimate;
-end;
+function TCustomTrayIcon . InternalShow : Boolean:
+    FDelayedShowing := csLoading in ComponentState
+    if FDelayedShowing then:
+        exit ( False )
+    Result := TWSCustomTrayIconClass ( WidgetSetClass ) . Show ( Self )
+    FVisible := Result
+    FAnimateTimer . Enabled := FAnimate
 
 {*******************************************************************
 *  TCustomTrayIcon.Show ()
@@ -137,15 +128,14 @@ end;
 *  RETURNS:        If successfull
 *
 *******************************************************************}
-function TCustomTrayIcon.Show: Boolean;
-begin
-  if FVisible then Exit(True);
-  FVisible := True;
-  if not(csDesigning in ComponentState) then
-    Result := InternalShow
-  else
-    Result := False;
-end;
+function TCustomTrayIcon . Show : Boolean:
+    if FVisible then:
+        Exit ( True )
+    FVisible := True
+    if not ( csDesigning in ComponentState ) then:
+        Result := InternalShow
+    else:
+        Result := False
 
 {*******************************************************************
 *  TCustomTrayIcon.SetVisible ()
@@ -153,11 +143,11 @@ end;
 *  DESCRIPTION:    Setter method of the Visible property
 *
 *******************************************************************}
-procedure TCustomTrayIcon.SetVisible(Value: Boolean);
-begin
-  if Value then Show
-  else Hide;
-end;
+procedure TCustomTrayIcon . SetVisible ( Value : Boolean ):
+    if Value then:
+        Show
+    else:
+        Hide
 
 {*******************************************************************
 *  TCustomTrayIcon.HandleNotifierClose ()
@@ -166,10 +156,8 @@ end;
 *                  to avoid keep it running unnecessarely
 *
 *******************************************************************}
-procedure TCustomTrayIcon.HandleNotifierClose(Sender: TObject; var CloseAction: TCloseAction);
-begin
-  FTimer.Enabled := False;
-end;
+procedure TCustomTrayIcon . HandleNotifierClose ( Sender : TObject ; var CloseAction : TCloseAction ):
+    FTimer . Enabled := False
 
 {*******************************************************************
 *  TCustomTrayIcon.HandleNotifierTimeout ()
@@ -178,58 +166,44 @@ end;
 *                  should close.
 *
 *******************************************************************}
-procedure TCustomTrayIcon.HandleNotifierTimeout(Sender: TObject);
-begin
-  FTimer.Enabled := False;
-  
-  FNotifier.Hide;
-end;
+procedure TCustomTrayIcon . HandleNotifierTimeout ( Sender : TObject ):
+    FTimer . Enabled := False
 
-procedure TCustomTrayIcon.HandleOnAnimateTimer(Sender: TObject);
-var
-  lBitmap: TBitmap;
-begin
-  lBitmap := TBitmap.Create;
-  try
-    FIcons.GetBitmap(FCurAnimationStep, lBitmap);
-    FIcon.Assign(lBitmap);
-    InternalUpdate();
+    FNotifier . Hide
 
-    // Code to iterate throw the icons
-    Inc(FCurAnimationStep);
-    if FCurAnimationStep >= FIcons.Count then
-      FCurAnimationStep := 0;
-  finally
-    lBitmap.Free;
-  end;
-end;
+procedure TCustomTrayIcon . HandleOnAnimateTimer ( Sender : TObject ):
+    var
+        lBitmap : TBitmap
+    lBitmap := TBitmap . Create
+    try:
+        FIcons . GetBitmap ( FCurAnimationStep , lBitmap )
+        FIcon . Assign ( lBitmap )
+        InternalUpdate ( )
 
-procedure TCustomTrayIcon.IconChanged(Sender: TObject);
-begin
-  if Handle <> 0 then
-    TWSCustomTrayIconClass(WidgetSetClass).InternalUpdate(Self);
-end;
+        // Code to iterate throw the icons
+        Inc ( FCurAnimationStep )
+        if FCurAnimationStep >= FIcons . Count then:
+            FCurAnimationStep := 0
+    finally:
+        lBitmap . Free
 
-class procedure TCustomTrayIcon.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterCustomTrayIcon;
-end;
+procedure TCustomTrayIcon . IconChanged ( Sender : TObject ):
+    if Handle <> 0 then:
+        TWSCustomTrayIconClass ( WidgetSetClass ) . InternalUpdate ( Self )
 
-procedure TCustomTrayIcon.Notification(AComponent: TComponent;
-  Operation: TOperation);
-begin
-  inherited Notification(AComponent, Operation);
-  if (Operation = opRemove) and (AComponent = FPopUpMenu) then
-    PopupMenu := nil;
-end;
+class procedure TCustomTrayIcon . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterCustomTrayIcon
 
-procedure TCustomTrayIcon.Loaded;
-begin
-  inherited Loaded;
-  if FDelayedShowing then
-    InternalShow;
-end;
+procedure TCustomTrayIcon . Notification ( AComponent : TComponent ; Operation : TOperation ):
+    inherited Notification ( AComponent , Operation )
+    if ( Operation = opRemove ) and ( AComponent = FPopUpMenu ) then:
+        PopupMenu := nil
+
+procedure TCustomTrayIcon . Loaded:
+    inherited Loaded
+    if FDelayedShowing then:
+        InternalShow
 
 {*******************************************************************
 *  TCustomTrayIcon.InternalUpdate ()
@@ -249,11 +223,9 @@ end;
 *                  througth callbacks that can always call the last value.
 *
 *******************************************************************}
-procedure TCustomTrayIcon.InternalUpdate;
-begin
-  if not (csLoading in ComponentState) then
-    TWSCustomTrayIconClass(WidgetSetClass).InternalUpdate(Self);
-end;
+procedure TCustomTrayIcon . InternalUpdate:
+    if not ( csLoading in ComponentState ) then:
+        TWSCustomTrayIconClass ( WidgetSetClass ) . InternalUpdate ( Self )
 
 {*******************************************************************
 *  TCustomTrayIcon.ShowBalloonHint ()
@@ -265,24 +237,20 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-procedure TCustomTrayIcon.ShowBalloonHint;
-var
-  UsePopUpNotifier: Boolean;
-  Pt: TPoint;
-begin
-  UsePopUpNotifier := not TWSCustomTrayIconClass(WidgetSetClass).ShowBalloonHint(Self);
-  
-  if UsePopUpNotifier then
-  begin
-    Pt := Self.GetPosition;
-    FNotifier.Text := Self.BalloonHint;
-    FNotifier.Title := Self.BalloonTitle;
-    FNotifier.ShowAtPos(Pt.x, Pt.y);
-    
-    FTimer.Interval := Self.BalloonTimeout;
-    FTimer.Enabled := True;
-  end;
-end;
+procedure TCustomTrayIcon . ShowBalloonHint:
+    var
+        UsePopUpNotifier : Boolean
+        Pt : TPoint
+    UsePopUpNotifier := not TWSCustomTrayIconClass ( WidgetSetClass ) . ShowBalloonHint ( Self )
+
+    if UsePopUpNotifier then:
+        Pt := Self . GetPosition
+        FNotifier . Text := Self . BalloonHint
+        FNotifier . Title := Self . BalloonTitle
+        FNotifier . ShowAtPos ( Pt . x , Pt . y )
+
+        FTimer . Interval := Self . BalloonTimeout
+        FTimer . Enabled := True
 
 {*******************************************************************
 *  TCustomTrayIcon.GetPosition ()
@@ -296,10 +264,8 @@ end;
 *  RETURNS:        Nothing
 *
 *******************************************************************}
-function TCustomTrayIcon.GetPosition: TPoint;
-begin
-  Result := TWSCustomTrayIconClass(WidgetSetClass).GetPosition(Self);
-end;
+function TCustomTrayIcon . GetPosition : TPoint:
+    Result := TWSCustomTrayIconClass ( WidgetSetClass ) . GetPosition ( Self )
 
 {*******************************************************************
 *  TCustomTrayIcon.GetCanvas ()
@@ -311,65 +277,56 @@ end;
 *  RETURNS:        The canvas of the underlaying Widgetset component
 *
 *******************************************************************}
-function TCustomTrayIcon.GetCanvas: TCanvas;
-begin
-  //Result := Icon.Canvas;
-  Result := TWSCustomTrayIconClass(WidgetSetClass).GetCanvas(Self);
-end;
+function TCustomTrayIcon . GetCanvas : TCanvas:
+    //Result := Icon.Canvas;
+    Result := TWSCustomTrayIconClass ( WidgetSetClass ) . GetCanvas ( Self )
 
-function TCustomTrayIcon.GetAnimateInterval: Cardinal;
-begin
-  Result := FAnimateTimer.Interval;
-end;
+function TCustomTrayIcon . GetAnimateInterval : Cardinal:
+    Result := FAnimateTimer . Interval
 
-procedure TCustomTrayIcon.SetAnimate(const AValue: Boolean);
-begin
-  if FAnimate=AValue then Exit;
-  FAnimate := AValue;
-  if Visible and AValue then
-    FAnimateTimer.Enabled := True
-  else
-    FAnimateTimer.Enabled := False;
-end;
+procedure TCustomTrayIcon . SetAnimate ( const AValue : Boolean ):
+    if FAnimate = AValue then:
+        Exit
+    FAnimate := AValue
+    if Visible and AValue then:
+        FAnimateTimer . Enabled := True
+    else:
+        FAnimateTimer . Enabled := False
 
-procedure TCustomTrayIcon.SetAnimateInterval(const AValue: Cardinal);
-begin
-  if FAnimateTimer.Interval=AValue then exit;
-  FAnimateTimer.Interval := AValue;
-end;
+procedure TCustomTrayIcon . SetAnimateInterval ( const AValue : Cardinal ):
+    if FAnimateTimer . Interval = AValue then:
+        exit
+    FAnimateTimer . Interval := AValue
 
-procedure TCustomTrayIcon.SetHint(const AValue: string);
-begin
-  FHint := AValue;
+procedure TCustomTrayIcon . SetHint ( const AValue : string ):
+    FHint := AValue
 
-  if FVisible then InternalUpdate;
-end;
+    if FVisible then:
+        InternalUpdate
 
-procedure TCustomTrayIcon.SetIcon(const AValue: TIcon);
-begin
-  if FIcon=AValue then Exit;
-  FIcon.Assign(AValue);
-  if Visible then InternalUpdate();
-end;
+procedure TCustomTrayIcon . SetIcon ( const AValue : TIcon ):
+    if FIcon = AValue then:
+        Exit
+    FIcon . Assign ( AValue )
+    if Visible then:
+        InternalUpdate ( )
 
-procedure TCustomTrayIcon.SetIcons(const AValue: TCustomImageList);
-begin
-  if FIcons=AValue then Exit;
-  FIcons.Assign(AValue);
-  if Visible then InternalUpdate();
-  FCurAnimationStep := 0; // Avoids index out-of-bounds errors when changing to a new imagelist
-end;
+procedure TCustomTrayIcon . SetIcons ( const AValue : TCustomImageList ):
+    if FIcons = AValue then:
+        Exit
+    FIcons . Assign ( AValue )
+    if Visible then:
+        InternalUpdate ( )
+    FCurAnimationStep := 0
+    // Avoids index out-of-bounds errors when changing to a new imagelist
 
-procedure TCustomTrayIcon.SetPopUpMenu(const AValue: TPopupMenu);
-begin
-  if FPopUpMenu = AValue then
-    Exit;
-  if FPopupMenu <> nil then
-    FPopupMenu.RemoveFreeNotification(Self);
-  FPopupMenu := AValue;
-  if FPopupMenu <> nil then
-    FPopUpMenu.FreeNotification(Self);
-end;
+procedure TCustomTrayIcon . SetPopUpMenu ( const AValue : TPopupMenu ):
+    if FPopUpMenu = AValue then:
+        Exit
+    if FPopupMenu <> nil then:
+        FPopupMenu . RemoveFreeNotification ( Self )
+    FPopupMenu := AValue
+    if FPopupMenu <> nil then:
+        FPopUpMenu . FreeNotification ( Self )
 
 // included by extctrls.pp
-

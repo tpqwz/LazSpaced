@@ -18,16 +18,15 @@
 {$MODE objfpc}
 {$H+}
 
-unit Laz_XMLCfg;
+unit Laz_XMLCfg
 
 interface
 
-uses
-  Classes, sysutils, Laz2_XMLCfg;
+uses Classes , sysutils , Laz2_XMLCfg
 
 type
-  TXMLConfig = Laz2_XMLCfg.TXMLConfig;
-  TRttiXMLConfig = Laz2_XMLCfg.TRttiXMLConfig;
+    TXMLConfig = Laz2_XMLCfg . TXMLConfig
+    TRttiXMLConfig = Laz2_XMLCfg . TRttiXMLConfig
 
 implementation
 

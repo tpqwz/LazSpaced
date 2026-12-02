@@ -20,40 +20,38 @@
 
   Author: Michael Van Canneyt
 }
-unit frmSource;
+unit frmSource
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  Forms, Controls, Dialogs, StdCtrls, EditBtn, ButtonPanel;
+uses Classes , SysUtils , Forms , Controls , Dialogs , StdCtrls , EditBtn , ButtonPanel
 
 type
 
-  { TSourceForm }
+    { TSourceForm }
 
-  TSourceForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    EOptions: TEdit;
-    FESource: TFileNameEdit;
-    LFESource: TLabel;
-    LEOptions: TLabel;
-  private
-    function GetOptions: String;
-    function GetSource: String;
-    procedure SetOptions(const AValue: String);
-    procedure SetSource(const AValue: String);
-    { private declarations }
-  public
-    { public declarations }
-    Property Source : String Read GetSource Write SetSource;
-    Property Options : String Read GetOptions Write SetOptions;
-  end;
+    TSourceForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        EOptions : TEdit
+        FESource : TFileNameEdit
+        LFESource : TLabel
+        LEOptions : TLabel
+        private
+        function GetOptions : String
+        function GetSource : String
+        procedure SetOptions ( const AValue : String )
+        procedure SetSource ( const AValue : String )
+        { private declarations }
+        public
+        { public declarations }
+        Property Source : String Read GetSource Write SetSource
+        Property Options : String Read GetOptions Write SetOptions
 
 var
-  SourceForm: TSourceForm;
+    SourceForm : TSourceForm
 
 implementation
 
@@ -61,26 +59,16 @@ implementation
 
 { TSourceForm }
 
-function TSourceForm.GetOptions: String;
-begin
-  Result:=EOPtions.Text;
-end;
+function TSourceForm . GetOptions : String:
+    Result := EOPtions . Text
 
-function TSourceForm.GetSource: String;
-begin
-  Result:=FESource.Text;
-end;
+function TSourceForm . GetSource : String:
+    Result := FESource . Text
 
-procedure TSourceForm.SetOptions(const AValue: String);
-begin
-  EOptions.Text:=AValue;
-end;
+procedure TSourceForm . SetOptions ( const AValue : String ):
+    EOptions . Text := AValue
 
-procedure TSourceForm.SetSource(const AValue: String);
-begin
-  FESource.Text:=AValue;
-end;
-
+procedure TSourceForm . SetSource ( const AValue : String ):
+    FESource . Text := AValue
 
 end.
-

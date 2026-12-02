@@ -1,37 +1,32 @@
-UNIT about;
+UNIT about
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
-INTERFACE
+interface
 
-USES
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  Buttons;
+USES Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , StdCtrls , Buttons
 
-TYPE
-  TAboutBox = CLASS(TForm)
-    CloseButton: TBUTTON;
-    Label1: TLABEL;
-    Label2: TLABEL;
-    Warn2Label: TLABEL;
-    Warn1Label: TLABEL;
-    Warn3Label: TLABEL;
-    PROCEDURE Button1CLICK(Sender: TObject);
-  END;
+type
+    TAboutBox = CLASS ( TForm ):
+        CloseButton : TBUTTON
+        Label1 : TLABEL
+        Label2 : TLABEL
+        Warn2Label : TLABEL
+        Warn1Label : TLABEL
+        Warn3Label : TLABEL
+        PROCEDURE Button1CLICK ( Sender : TObject )
 
-VAR
-  AboutBox: TAboutBox;
+var
+    AboutBox : TAboutBox
 
-IMPLEMENTATION
+implementation
 
 {$R about.lfm}
 
 { TAboutBox }
 
-PROCEDURE TAboutBox.Button1CLICK(Sender: TObject);
-BEGIN
-  Close;
-END;
+PROCEDURE TAboutBox . Button1CLICK ( Sender : TObject ):
+    Close
 
-END.
-
+end.

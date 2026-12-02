@@ -16,45 +16,37 @@
  *****************************************************************************
 }
 
-unit RubberBand;
+unit RubberBand
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, Controls;
+uses Classes , Controls
 
 type
-  TRubberBandShape =
-  (
-    rbsLine,
-    rbsRectangle
-  );
-  
-  { TCustomRubberBand }
+    TRubberBandShape = ( rbsLine , rbsRectangle )
 
-  TCustomRubberBand = class(TWinControl)
-  private
-    FShape: TRubberBandShape;
-    function GetShape: TRubberBandShape;
-    procedure SetShape(const AValue: TRubberBandShape);
-  protected
-    class procedure WSRegisterClass; override;
-  public
-    constructor Create(AOwner: TComponent); override;
-    property Shape: TRubberBandShape read GetShape write SetShape default rbsLine;
-  end;
-  
-  TRubberBand = class(TCustomRubberBand)
-  end;
+    { TCustomRubberBand }
+
+    TCustomRubberBand = class ( TWinControl ):
+        private
+        FShape : TRubberBandShape
+        function GetShape : TRubberBandShape
+        procedure SetShape ( const AValue : TRubberBandShape )
+        protected
+        class procedure WSRegisterClass; override;
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        property Shape : TRubberBandShape read GetShape write SetShape default rbsLine
+
+    TRubberBand = class ( TCustomRubberBand ):
 
 implementation
 
-uses
-  WSDesigner;
+uses WSDesigner
 
 {$I rubberband.inc}
 
 end.
-

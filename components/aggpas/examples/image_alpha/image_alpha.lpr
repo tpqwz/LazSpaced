@@ -5,347 +5,247 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program image_alpha ;
-{$mode Delphi}
+program image_alpha:
+    {$mode Delphi}
 
-uses
- SysUtils ,
+    uses SysUtils , agg_basics , agg_platform_support , agg_color , agg_pixfmt , agg_pixfmt_rgb , agg_ctrl , agg_spline_ctrl , agg_rendering_buffer , agg_renderer_base , agg_renderer_scanline , agg_rasterizer_scanline_aa , agg_scanline , agg_scanline_u , agg_render_scanlines , agg_ellipse , agg_trans_affine , agg_conv_transform , agg_span_image_filter_rgb , agg_span_interpolator_linear , agg_span_converter , agg_span_allocator , file_utils_
 
- agg_basics ,
- agg_platform_support ,
+    {$I agg_mode.inc }
+    {$I- }
+    const
+        flip_y = true
 
- agg_color ,
- agg_pixfmt ,
- agg_pixfmt_rgb ,
+        array_size = 256 * 3
 
- agg_ctrl ,
- agg_spline_ctrl ,
+    type
+        span_conv_brightness_alpha_rgb8 = object ( span_convertor ):
+            m_alpha_array : int8u_ptr
 
- agg_rendering_buffer ,
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_rasterizer_scanline_aa ,
- agg_scanline ,
- agg_scanline_u ,
- agg_render_scanlines ,
+            constructor Construct ( alpha_array : int8u_ptr )
 
- agg_ellipse ,
- agg_trans_affine ,
- agg_conv_transform ,
- agg_span_image_filter_rgb ,
- agg_span_interpolator_linear ,
- agg_span_converter ,
- agg_span_allocator ,
- file_utils_ ;
+            procedure convert ( span : aggclr_ptr ; x , y : int ; len : unsigned ); virtual;
 
-{$I agg_mode.inc }
-{$I- }
-const
- flip_y = true;
+        the_application = object ( platform_support ):
+            m_alpha : spline_ctrl
 
- array_size = 256 * 3;
+            m_x , m_y , m_rx , m_ry : array [ 0 .. 49 ] of double
 
-type
- span_conv_brightness_alpha_rgb8 = object(span_convertor )
-   m_alpha_array : int8u_ptr;
+            m_colors : array [ 0 .. 49 ] of aggclr
 
-   constructor Construct(alpha_array : int8u_ptr );
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-   procedure convert(span : aggclr_ptr; x ,y : int; len : unsigned ); virtual;
+            procedure on_init; virtual;
+            procedure on_draw; virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
 
-  end;
+        { CONSTRUCT }
+    constructor span_conv_brightness_alpha_rgb8 . Construct:
+        m_alpha_array := alpha_array
 
- the_application = object(platform_support )
-   m_alpha : spline_ctrl;
+    { CONVERT }
+    procedure span_conv_brightness_alpha_rgb8 . convert:
+        repeat:
+            span . a := int8u_ptr ( ptrcomp ( m_alpha_array ) + ( span . r + span . g + span . b ) * sizeof ( int8u ) ) ^
 
-   m_x  ,
-   m_y  ,
-   m_rx ,
-   m_ry : array[0..49 ] of double;
+            inc ( ptrcomp ( span ) , sizeof ( aggclr ) )
+            dec ( len )
 
-   m_colors : array[0..49 ] of aggclr;
+        until len = 0
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+    { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-   procedure on_init; virtual;
-   procedure on_draw; virtual;
+        m_alpha . Construct ( 2 , 2 , 200 , 30 , 6 , not flip_y_ )
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
+        m_alpha . value_ ( 0 , 1.0 )
+        m_alpha . value_ ( 1 , 1.0 )
+        m_alpha . value_ ( 2 , 1.0 )
+        m_alpha . value_ ( 3 , 0.5 )
+        m_alpha . value_ ( 4 , 0.5 )
+        m_alpha . value_ ( 5 , 1.0 )
+        m_alpha . update_spline
 
-  end;
+        add_ctrl ( @ m_alpha )
 
-{ CONSTRUCT }
-constructor span_conv_brightness_alpha_rgb8.Construct;
-begin
- m_alpha_array:=alpha_array;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
-end;
+        m_alpha . Destruct
 
-{ CONVERT }
-procedure span_conv_brightness_alpha_rgb8.convert;
-begin
- repeat
-  span.a:=
-   int8u_ptr(
-    ptrcomp(m_alpha_array ) +
-    (span.r + span.g + span.b ) * sizeof(int8u ) )^;
+    { ON_INIT }
+    procedure the_application . on_init:
+        var
+            i : int
 
-  inc(ptrcomp(span ) ,sizeof(aggclr ) );
-  dec(len );
+        for i := 0 to 49 do:
+            m_x [ i ] := Random ( $7fff ) mod trunc ( _width )
+            m_y [ i ] := Random ( $7fff ) mod trunc ( _height )
+            m_rx [ i ] := Random ( $7fff ) mod 60 + 10
+            m_ry [ i ] := Random ( $7fff ) mod 60 + 10
 
- until len = 0;
+            m_colors [ i ] . ConstrInt ( Random ( $7fff ) and $FF , Random ( $7fff ) and $FF , Random ( $7fff ) and $FF , Random ( $7fff ) and $FF )
 
-end;
+    { ON_DRAW }
+    procedure the_application . on_draw:
+        var
+            pixf : pixel_formats
+            rgba : aggclr
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+            rb : renderer_base
+            rs : renderer_scanline_aa_solid
+            sa : span_allocator
+            sg : span_image_filter_rgb_bilinear
+            sc : span_converter
+            ri : renderer_scanline_aa
+            sl : scanline_u8
+            tr : conv_transform
 
- m_alpha.Construct(2 ,2 ,200 ,30 ,6 ,not flip_y_ );
+            ras : rasterizer_scanline_aa
+            ell : ellipse
 
- m_alpha.value_(0 ,1.0 );
- m_alpha.value_(1 ,1.0 );
- m_alpha.value_(2 ,1.0 );
- m_alpha.value_(3 ,0.5 );
- m_alpha.value_(4 ,0.5 );
- m_alpha.value_(5 ,1.0 );
- m_alpha.update_spline;
+            interpolator : span_interpolator_linear
 
- add_ctrl(@m_alpha );
+            src_mtx , img_mtx : trans_affine
 
-end;
+            tat : trans_affine_translation
+            tar : trans_affine_rotation
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+            i : unsigned
 
- m_alpha.Destruct;
+            brightness_alpha_array : array [ 0 .. array_size - 1 ] of int8u
 
-end;
+            color_alpha : span_conv_brightness_alpha_rgb8
 
-{ ON_INIT }
-procedure the_application.on_init;
-var
- i : int;
+        // Initialize structures
+        pixfmt_bgr24 ( pixf , rbuf_window )
 
-begin
- for i:=0 to 49 do
-  begin
-   m_x [i ]:=Random($7fff ) mod trunc(_width );
-   m_y [i ]:=Random($7fff ) mod trunc(_height );
-   m_rx[i ]:=Random($7fff ) mod 60 + 10;
-   m_ry[i ]:=Random($7fff ) mod 60 + 10;
+        rb . Construct ( @ pixf )
+        rs . Construct ( @ rb )
 
-   m_colors[i ].ConstrInt(
-    Random($7fff ) and $FF ,
-    Random($7fff ) and $FF ,
-    Random($7fff ) and $FF ,
-    Random($7fff ) and $FF );
+        rgba . ConstrDbl ( 1.0 , 1.0 , 1.0 )
+        rb . clear ( @ rgba )
 
-  end;
+        // Compute
+        src_mtx . Construct
 
-end;
+        tat . Construct ( - _initial_width / 2 , - _initial_height / 2 )
+        src_mtx . multiply ( @ tat )
+        tar . Construct ( 10.0 * pi / 180.0 )
+        src_mtx . multiply ( @ tar )
+        tat . Construct ( _initial_width / 2 , _initial_height / 2 )
+        src_mtx . multiply ( @ tat )
 
-{ ON_DRAW }
-procedure the_application.on_draw;
-var
- pixf : pixel_formats;
- rgba : aggclr;
+        src_mtx . multiply ( _trans_affine_resizing )
 
- rb : renderer_base;
- rs : renderer_scanline_aa_solid;
- sa : span_allocator;
- sg : span_image_filter_rgb_bilinear;
- sc : span_converter;
- ri : renderer_scanline_aa;
- sl : scanline_u8;
- tr : conv_transform;
+        img_mtx . Construct
+        img_mtx . assign ( @ src_mtx )
+        img_mtx . invert
 
- ras : rasterizer_scanline_aa;
- ell : ellipse;
+        for i := 0 to array_size - 1 do:
+            brightness_alpha_array [ i ] := int8u ( trunc ( m_alpha . _value ( i / array_size ) * 255.0 ) )
 
- interpolator : span_interpolator_linear;
+        color_alpha . Construct ( @ brightness_alpha_array )
 
- src_mtx ,img_mtx : trans_affine;
+        // Render
+        sa . Construct
+        interpolator . Construct ( @ img_mtx )
 
- tat : trans_affine_translation;
- tar : trans_affine_rotation;
+        rgba . ConstrDbl ( 1 , 1 , 1 , 0 )
+        sg . Construct ( @ sa , rbuf_img ( 0 ) , @ rgba , @ interpolator , bgr_order )
 
- i : unsigned;
+        sc . Construct ( @ sg , @ color_alpha )
+        ri . Construct ( @ rb , @ sc )
 
- brightness_alpha_array : array[0..array_size - 1 ] of int8u;
+        ell . Construct
+        ras . Construct
+        sl . Construct
 
- color_alpha : span_conv_brightness_alpha_rgb8;
+        for i := 0 to 49 do:
+            ell . init ( m_x [ i ] , m_y [ i ] , m_rx [ i ] , m_ry [ i ] , 50 )
+            rs . color_ ( @ m_colors [ i ] )
 
-begin
-// Initialize structures
- pixfmt_bgr24(pixf ,rbuf_window );
+            ras . add_path ( @ ell )
+            render_scanlines ( @ ras , @ sl , @ rs )
 
- rb.Construct(@pixf );
- rs.Construct(@rb );
+        ell . init ( _initial_width / 2.0 , _initial_height / 2.0 , _initial_width / 1.9 , _initial_height / 1.9 , 200 )
 
- rgba.ConstrDbl(1.0 ,1.0 ,1.0 );
- rb.clear      (@rgba );
+        tr . Construct ( @ ell , @ src_mtx )
+        ras . add_path ( @ tr )
+        render_scanlines ( @ ras , @ sl , @ ri )
 
-// Compute
- src_mtx.Construct;
+        // Render the controls
+        render_ctrl ( @ ras , @ sl , @ rs , @ m_alpha )
 
- tat.Construct(-_initial_width / 2 ,-_initial_height / 2 ); src_mtx.multiply(@tat );
- tar.Construct(10.0 * pi / 180.0 ); src_mtx.multiply(@tar );
- tat.Construct(_initial_width / 2 ,_initial_height / 2 ); src_mtx.multiply(@tat );
+        // Free AGG resources
+        ras . Destruct
+        sl . Destruct
 
- src_mtx.multiply(_trans_affine_resizing );
+        sa . Destruct
 
- img_mtx.Construct;
- img_mtx.assign(@src_mtx );
- img_mtx.invert;
+    { ON_KEY }
+    procedure the_application . on_key:
+        var
+            fd : text
 
- for i:=0 to array_size - 1 do
-  brightness_alpha_array[i ]:=
-   int8u(trunc(m_alpha._value(i / array_size ) * 255.0 ) );
+            i , alpha : int
 
- color_alpha.Construct(@brightness_alpha_array );
+        if key = byte ( ' ' ) then:
+            AssignFile ( fd , 'alpha' )
+            rewrite ( fd )
 
-// Render
- sa.Construct;
- interpolator.Construct(@img_mtx );
+            for i := 0 to array_size - 1 do:
+                alpha := int8u ( trunc ( m_alpha . _value ( i / array_size ) * 255.0 ) )
 
- rgba.ConstrDbl(1 ,1 ,1 ,0 );
- sg.Construct  (@sa ,rbuf_img(0 ) ,@rgba ,@interpolator ,bgr_order );
+                if i mod 32 = 0 then:
+                    writeln ( fd )
 
- sc.Construct(@sg ,@color_alpha );
- ri.Construct(@rb ,@sc );
+                write ( fd , alpha : 3 , ', ' )
 
- ell.Construct;
- ras.Construct;
- sl.Construct;
+            close ( fd )
 
- for i:=0 to 49 do
-  begin
-   ell.init (m_x[i ] ,m_y[i ] ,m_rx[i ] ,m_ry[i ] ,50 );
-   rs.color_(@m_colors[i ] );
+        if key = key_f1 then:
+            message_ ( 'A very powerful feature that allows you to simulate the alpha-channel on the basis '#13 + 'of some functioon. In this example it''s brightness, but it can be of any complexity. '#13 + 'In the example you can form the brightness function and watch for the translucency.'#13#13 + 'How to play with:'#13#13 + 'Resize the windows to move the image over the background.'#13 + 'Press the spacebar to write down file "alpha" with current alpha values.' + #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory. ' )
 
-   ras.add_path    (@ell );
-   render_scanlines(@ras ,@sl ,@rs );
+    var
+        app : the_application
+        buf : array [ 0 .. 255 ] of char
+        ext : string [ 10 ]
 
-  end;
+        img_name , p , n , x : shortstring
 
- ell.init(
-  _initial_width  / 2.0 ,
-  _initial_height / 2.0 ,
-  _initial_width  / 1.9 ,
-  _initial_height / 1.9 ,200 );
+    app . Construct ( pix_format_bgr24 , flip_y )
+    app . caption_ ( 'Image Affine Transformations with Alpha-function (F1-Help)' )
 
- tr.Construct    (@ell ,@src_mtx );
- ras.add_path    (@tr );
- render_scanlines(@ras ,@sl ,@ri );
+    img_name := '../../spheres'
 
-// Render the controls
- render_ctrl(@ras ,@sl ,@rs ,@m_alpha );
+    {$IFDEF WIN32 }
+    if ParamCount > 0 then:
+        spread_name ( ParamStr ( 1 ) , p , n , x )
 
-// Free AGG resources
- ras.Destruct;
- sl.Destruct;
+        img_name := fold_name ( p , n , '' )
 
- sa.Destruct;
+    {$ENDIF }
 
-end;
+    if not app . load_img ( 0 , img_name ) then:
+        img_name := img_name + #0
+        ext := app . _img_ext + #0
 
-{ ON_KEY }
-procedure the_application.on_key;
-var
- fd : text;
- 
- i ,alpha : int;
+        if img_name = '../../spheres'#0 then:
+            sprintf ( @ buf [ 0 ] , 'File not found: %s' , ptrcomp ( @ img_name [ 1 ] ) )
+            sprintf ( @ buf [ StrLen ( @ buf ) ] , '%s. '#13'Download http://www.antigrain.com/' , ptrcomp ( @ ext [ 1 ] ) )
+            sprintf ( @ buf [ StrLen ( @ buf ) ] , '%s' , ptrcomp ( @ img_name [ 1 ] ) )
+            sprintf ( @ buf [ StrLen ( @ buf ) ] , '%s'#13'or copy it from another directory if available.' , ptrcomp ( @ ext [ 1 ] ) )
 
-begin
- if key = byte(' ' ) then
-  begin
-   AssignFile(fd ,'alpha' );
-   rewrite   (fd );
+        else:
+            sprintf ( @ buf [ 0 ] , 'File not found: %s' , ptrcomp ( @ img_name [ 1 ] ) )
+            sprintf ( @ buf [ StrLen ( @ buf ) ] , '%s' , ptrcomp ( @ ext [ 1 ] ) )
 
-   for i:=0 to array_size - 1 do
-    begin
-     alpha:=
-      int8u(trunc(m_alpha._value(i / array_size ) * 255.0 ) );
+        app . message_ ( @ buf [ 0 ] )
 
-     if i mod 32 = 0 then
-      writeln(fd );
+    else if app . init ( app . rbuf_img ( 0 ) . _width , app . rbuf_img ( 0 ) . _height , window_resize ) then:
+        app . run
 
-     write(fd ,alpha:3 ,', ' );
-
-    end;
-
-   close(fd );
-
-  end;
-
- if key = key_f1 then
-  message_(
-   'A very powerful feature that allows you to simulate the alpha-channel on the basis '#13 +
-   'of some functioon. In this example it''s brightness, but it can be of any complexity. '#13 +
-   'In the example you can form the brightness function and watch for the translucency.'#13#13 +
-   'How to play with:'#13#13 +
-   'Resize the windows to move the image over the background.'#13 +
-   'Press the spacebar to write down file "alpha" with current alpha values.' +
-   #13#13'Note: F2 key saves current "screenshot" file in this demo''s directory.  ' );
-
-end;
-
-VAR
- app : the_application;
- buf : array [0..255 ] of char;
- ext : string[10 ];
-
- img_name ,p ,n ,x : shortstring;
-
-BEGIN
- app.Construct(pix_format_bgr24 ,flip_y );
- app.caption_ ('Image Affine Transformations with Alpha-function (F1-Help)' );
-
- img_name:='../../spheres';
-
-{$IFDEF WIN32 }
- if ParamCount > 0 then
-  begin
-   spread_name(ParamStr(1 ) ,p ,n ,x );
-
-   img_name:=fold_name(p ,n ,'' );
-
-  end;
-
-{$ENDIF }  
-
- if not app.load_img(0 ,img_name ) then
-  begin
-   img_name:=img_name + #0;
-   ext     :=app._img_ext + #0;
-
-   if img_name = '../../spheres'#0 then
-    begin
-     sprintf(@buf[0 ]             ,'File not found: %s' ,ptrcomp(@img_name[1 ] ) );
-     sprintf(@buf[StrLen(@buf ) ] ,'%s. '#13'Download http://www.antigrain.com/' ,ptrcomp(@ext[1 ] ) );
-     sprintf(@buf[StrLen(@buf ) ] ,'%s' ,ptrcomp(@img_name[1 ] ) );
-     sprintf(@buf[StrLen(@buf ) ] ,'%s'#13'or copy it from another directory if available.' ,ptrcomp(@ext[1 ] ) );
-
-    end
-   else
-    begin
-     sprintf(@buf[0 ]             ,'File not found: %s' ,ptrcomp(@img_name[1 ] ) );
-     sprintf(@buf[StrLen(@buf ) ] ,'%s' ,ptrcomp(@ext[1 ] ) );
-
-    end;
-
-   app.message_(@buf[0 ] );
-
-  end
- else
-  if app.init(app.rbuf_img(0 )._width ,app.rbuf_img(0 )._height ,window_resize ) then
-   app.run;
-
- app.Destruct;
-
-END.
+    app . Destruct

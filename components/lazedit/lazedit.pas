@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit LazEdit;
@@ -8,9 +8,10 @@ unit LazEdit;
 interface
 
 uses
-  TextMateGrammar, xHyperLinksDecorator, xregexpr, xregexpr_unicodedata, LazEditMiscProcs, 
-  LazEditHighlighterUtils, LazEditTextGridPainter, LazEditTextAttributes, LazEditLineItemLists, 
-  LazEditHighlighter, LazEditTypes, LazEditMatchingBracketUtils, LazEditASyncRunner, 
+  TextMateGrammar, xHyperLinksDecorator, xregexpr, xregexpr_unicodedata, 
+  LazEditMiscProcs, LazEditHighlighterUtils, LazEditTextGridPainter, 
+  LazEditTextAttributes, LazEditLineItemLists, LazEditHighlighter, 
+  LazEditTypes, LazEditMatchingBracketUtils, LazEditASyncRunner, 
   LazEditFoldHighlighter, LazEditHighlighterFoldNodeHighlighter;
 
 implementation

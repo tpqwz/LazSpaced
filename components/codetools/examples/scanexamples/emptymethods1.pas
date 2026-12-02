@@ -1,64 +1,46 @@
-unit EmptyMethods1;
+unit EmptyMethods1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils; 
-  
+uses Classes , SysUtils
+
 type
 
-  { TSmallDirtyClass }
+    { TSmallDirtyClass }
 
-  TSmallDirtyClass = class(TPersistent)
-  published
-    procedure DoSomething;
-  end;
+    TSmallDirtyClass = class ( TPersistent ):
+        published
+        procedure DoSomething
 
-  { TDirtyClass }
+    { TDirtyClass }
 
-  TDirtyClass = class(TPersistent)
-  published
-    procedure APublishedMethod;
-  private
-    procedure APrivateMethod;
-  protected
-    procedure AProtectedMethod;
-  public
-    procedure APublicMethod;
-  end;
+    TDirtyClass = class ( TPersistent ):
+        published
+        procedure APublishedMethod
+        private
+        procedure APrivateMethod
+        protected
+        procedure AProtectedMethod
+        public
+        procedure APublicMethod
 
 implementation
 
 { TSmallDirtyClass }
 
-procedure TSmallDirtyClass.DoSomething;
-begin
-
-end;
+procedure TSmallDirtyClass . DoSomething:
 
 { TDirtyClass }
 
-procedure TDirtyClass.APublishedMethod;
-begin
+procedure TDirtyClass . APublishedMethod:
 
-end;
+procedure TDirtyClass . APrivateMethod:
 
-procedure TDirtyClass.APrivateMethod;
-begin
+procedure TDirtyClass . AProtectedMethod:
 
-end;
-
-procedure TDirtyClass.AProtectedMethod;
-begin
-
-end;
-
-procedure TDirtyClass.APublicMethod;
-begin
-
-end;
+procedure TDirtyClass . APublicMethod:
 
 end.
-

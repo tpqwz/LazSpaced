@@ -1,87 +1,74 @@
-program ExceptPrgStepOver;
-uses sysutils;
+program ExceptPrgStepOver:
+    uses sysutils
 
-procedure foo;
-begin
-  raise Exception.create('a');
-  Freemem(GetMem(1));
-end;
+    procedure foo:
+        raise Exception . create ( 'a' )
+        Freemem ( GetMem ( 1 ) )
 
-procedure bar;
-begin
-  try
-    foo();
-    Freemem(GetMem(88));
-    Freemem(GetMem(88));
-  except
-    Freemem(GetMem(99));
-  end;
-end;
+    procedure bar:
+        try:
+            foo ( )
+            Freemem ( GetMem ( 88 ) )
+            Freemem ( GetMem ( 88 ) )
+        except:
+            Freemem ( GetMem ( 99 ) )
 
-///////////////
-procedure ffoo;
-begin
-  try
-    raise Exception.create('a');
-    Freemem(GetMem(88));
-    Freemem(GetMem(88));
-  finally
-    Freemem(GetMem(1));
-  end;
-  Freemem(GetMem(1));
-end;
+    ///////////////
+    procedure ffoo:
+        try:
+            raise Exception . create ( 'a' )
+            Freemem ( GetMem ( 88 ) )
+            Freemem ( GetMem ( 88 ) )
+        finally:
+            Freemem ( GetMem ( 1 ) )
+        Freemem ( GetMem ( 1 ) )
 
-procedure fbar;
-begin
-  try
-    ffoo();
-    Freemem(GetMem(88));
-    Freemem(GetMem(88));
-  except
-    Freemem(GetMem(99));
-  end;
-end;
+    procedure fbar:
+        try:
+            ffoo ( )
+            Freemem ( GetMem ( 88 ) )
+            Freemem ( GetMem ( 88 ) )
+        except:
+            Freemem ( GetMem ( 99 ) )
 
-///////////////
-procedure abc;
-begin
-  try
-    raise Exception.create('a'); // 3) line 49  // step over: handled at same level
-    Freemem(GetMem(88));
-    Freemem(GetMem(88));
-  except
-    Freemem(GetMem(99));  // 3) after step, line 53 (or 51 to 53)
-  end;
-end;
+    ///////////////
+    procedure abc:
+        try:
+            raise Exception . create ( 'a' )
+            // 3) line 49  // step over: handled at same level
+            Freemem ( GetMem ( 88 ) )
+            Freemem ( GetMem ( 88 ) )
+        except:
+            Freemem ( GetMem ( 99 ) )
+        // 3) after step, line 53 (or 51 to 53)
 
-///////////////
-procedure xyz;
-begin
-  raise Exception.create('a');    // 4) line 60 // step over: handled by outer
-  Freemem(GetMem(1));
-end;
+    ///////////////
+    procedure xyz:
+        raise Exception . create ( 'a' )
+        // 4) line 60 // step over: handled by outer
+        Freemem ( GetMem ( 1 ) )
 
+    ///////////////
+    bar
+    // 1) line 67  // step over: handled in nested
+    Freemem ( GetMem ( 1 ) )
 
-///////////////
-begin
-  bar; // 1) line 67  // step over: handled in nested
-  Freemem(GetMem(1));
+    fbar
+    // 2) line 70  // step over: handled in nested / with finally
+    Freemem ( GetMem ( 1 ) )
 
-  fbar; // 2) line 70  // step over: handled in nested / with finally
-  Freemem(GetMem(1));
+    abc
+    // 3)
+    Freemem ( GetMem ( 1 ) )
 
-  abc; // 3)
-  Freemem(GetMem(1));
+    try:
+        xyz
+        // 4)
+        Freemem ( GetMem ( 1 ) )
+        Freemem ( GetMem ( 1 ) )
+    except:
+        Freemem ( GetMem ( 1 ) )
+    // 4) after step, line 81 (or 79 to 81)
 
-  try
-    xyz;  // 4)
-    Freemem(GetMem(1));
-    Freemem(GetMem(1));
-  except
-    Freemem(GetMem(1));  // 4) after step, line 81 (or 79 to 81)
-  end;
-
-  Freemem(GetMem(1));
-  Freemem(GetMem(1));
-
-end.
+    Freemem ( GetMem ( 1 ) )
+    Freemem ( GetMem ( 1 ) )

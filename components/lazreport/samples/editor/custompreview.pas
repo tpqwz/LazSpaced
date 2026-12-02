@@ -1,30 +1,28 @@
-unit custompreview;
+unit custompreview
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, LR_View;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , LR_View
 
 type
 
-  { TfrmCustomPreview }
+    { TfrmCustomPreview }
 
-  TfrmCustomPreview = class(TForm)
-    frPreview1: TfrPreview;
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    TfrmCustomPreview = class ( TForm ):
+        frPreview1 : TfrPreview
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  frmCustomPreview: TfrmCustomPreview;
+    frmCustomPreview : TfrmCustomPreview
 
 implementation
 
 {$R *.lfm}
 
 end.
-

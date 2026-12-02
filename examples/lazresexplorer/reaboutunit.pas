@@ -1,104 +1,88 @@
-unit reAboutUnit; 
+unit reAboutUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  LazUTF8, Forms, ButtonPanel, StdCtrls, versionresource;
+uses LazUTF8 , Forms , ButtonPanel , StdCtrls , versionresource
 
 type
 
-  { TreAboutForm }
+    { TreAboutForm }
 
-  TreAboutForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    lblLicense: TLabel;
-    Label2: TLabel;
-    lblBuildDate: TLabel;
-    lblFPCVersion: TLabel;
-    lblLCLVersion: TLabel;
-    lblTargCPU: TLabel;
-    lblTargetOS: TLabel;
-    lblWidgetName: TLabel;
-    ListBox1: TListBox;
-    lblAppName: TLabel;
-    procedure FormCreate(Sender: TObject);
-  private
-    procedure ParseVersionInfo(V:TVersionResource);
-  public
-    { public declarations }
-  end; 
+    TreAboutForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        lblLicense : TLabel
+        Label2 : TLabel
+        lblBuildDate : TLabel
+        lblFPCVersion : TLabel
+        lblLCLVersion : TLabel
+        lblTargCPU : TLabel
+        lblTargetOS : TLabel
+        lblWidgetName : TLabel
+        ListBox1 : TListBox
+        lblAppName : TLabel
+        procedure FormCreate ( Sender : TObject )
+        private
+        procedure ParseVersionInfo ( V : TVersionResource )
+        public
+        { public declarations }
 
 var
-  reAboutForm: TreAboutForm;
+    reAboutForm : TreAboutForm
 
 const
-  appBuildDate = {$I %DATE%};
-  TargetOS = {$I %FPCTARGETOS%};
-  fpcVersion = {$I %FPCVERSION%};
-  TargetCPU = {$I %FPCTARGETCPU%};
+    appBuildDate = {$I %DATE%}
+    TargetOS = {$I %FPCTARGETOS%}
+    fpcVersion = {$I %FPCVERSION%}
+    TargetCPU = {$I %FPCTARGETCPU%}
 
 implementation
-uses reConstsUnit, resource, LCLVersion,
-{$IFDEF WINDOWS}
-  winpeimagereader
-{$ELSE}
-  elfreader
-{$ENDIF}
-;
+uses reConstsUnit , resource , LCLVersion , {$IFDEF WINDOWS} winpeimagereader {$ELSE} elfreader {$ENDIF}
 
 {$R *.lfm}
 
 { TreAboutForm }
 
-procedure TreAboutForm.FormCreate(Sender: TObject);
-var
-  Res:TResources;
-  i:integer;
-  Reader:TAbstractResourceReader;
-  V:TVersionResource;
-begin
-  Caption:=sAbout;
-  lblTargCPU.Caption:=sLCLVersion + lcl_version;
-  lblBuildDate.Caption:=sBuildDate + appBuildDate;
-  lblLCLVersion.Caption:=sLCLVersion + LCLVersion;
-  lblFPCVersion.Caption:=sFpcVersion + fpcVersion;
-  lblTargCPU.Caption:=sTargetCPU + TargetCPU;
-  lblTargetOS.Caption:=sTargetOS + TargetOS;
-  lblAppName.Caption:=sResourceExplorer;
-  lblWidgetName.Caption:=LCLVersionStr;
-  lblLicense.Caption:=sLicense;
+procedure TreAboutForm . FormCreate ( Sender : TObject ):
+    var
+        Res : TResources
+        i : integer
+        Reader : TAbstractResourceReader
+        V : TVersionResource
+    Caption := sAbout
+    lblTargCPU . Caption := sLCLVersion + lcl_version
+    lblBuildDate . Caption := sBuildDate + appBuildDate
+    lblLCLVersion . Caption := sLCLVersion + LCLVersion
+    lblFPCVersion . Caption := sFpcVersion + fpcVersion
+    lblTargCPU . Caption := sTargetCPU + TargetCPU
+    lblTargetOS . Caption := sTargetOS + TargetOS
+    lblAppName . Caption := sResourceExplorer
+    lblWidgetName . Caption := LCLVersionStr
+    lblLicense . Caption := sLicense
 
-  ListBox1.Items.Clear;
-  {$IFDEF WINDOWS}
-  Reader:=TWinPEImageResourceReader.Create;
-  {$ELSE}
-  Reader:=TElfResourceReader.Create;
-  {$ENDIF}
-  Res:=TResources.Create;
-  Res.LoadFromFile(ParamStr(0), Reader);
-  for i:=0 to Res.Count-1 do
-  begin
-    if Res[i] is TVersionResource then
-      V:=Res[i] as TVersionResource;
-  end;
-  if Assigned(V) then
-    ParseVersionInfo(V);
-  Res.Free;
-  Reader.Free;
-end;
+    ListBox1 . Items . Clear
+    {$IFDEF WINDOWS}
+    Reader := TWinPEImageResourceReader . Create
+    {$ELSE}
+    Reader := TElfResourceReader . Create
+    {$ENDIF}
+    Res := TResources . Create
+    Res . LoadFromFile ( ParamStr ( 0 ) , Reader )
+    for i := 0 to Res . Count - 1 do:
+        if Res [ i ] is TVersionResource then:
+            V := Res [ i ] as TVersionResource
+    if Assigned ( V ) then:
+        ParseVersionInfo ( V )
+    Res . Free
+    Reader . Free
 
-procedure TreAboutForm.ParseVersionInfo(V: TVersionResource);
-var
-  i,j:integer;
-begin
-  for i:=0 to V.StringFileInfo.Count-1 do
-  begin
-    for j:=0 to V.StringFileInfo[i].Count-1 do
-      ListBox1.Items.Add(SysToUTF8(V.StringFileInfo[i].Keys[j])+' = ' + SysToUTF8(V.StringFileInfo[i].ValuesByIndex[j]));
-  end;
-end;
+procedure TreAboutForm . ParseVersionInfo ( V : TVersionResource ):
+    var
+        i , j : integer
+    for i := 0 to V . StringFileInfo . Count - 1 do:
+        for j := 0 to V . StringFileInfo [ i ] . Count - 1 do:
+            ListBox1 . Items . Add ( SysToUTF8 ( V . StringFileInfo [ i ] . Keys [ j ] ) + ' = ' + SysToUTF8 ( V . StringFileInfo [ i ] . ValuesByIndex [ j ] ) )
 
 end.
-

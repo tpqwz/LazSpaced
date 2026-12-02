@@ -24,15 +24,10 @@
 @author(M. Weustink <marc@dommelstein.net>)                       
 @created(02-May-2000)
 }
-program APIWizz;
+program APIWizz:
 
-uses
-  Interfaces,
-  Forms,
-  APIWizard;
+    uses Interfaces , Forms , APIWizard
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TApiWizForm, ApiWizForm);
-  Application.Run;
-end.
+    Application . Initialize
+    Application . CreateForm ( TApiWizForm , ApiWizForm )
+    Application . Run

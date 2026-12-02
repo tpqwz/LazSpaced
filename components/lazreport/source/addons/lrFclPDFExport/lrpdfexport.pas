@@ -32,36 +32,32 @@
  Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit lrPDFExport;
+unit lrPDFExport
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs
 
 type
-  TlrPDFExport = class(TComponent)
-  private
+    TlrPDFExport = class ( TComponent ):
+        private
 
-  protected
+        protected
 
-  public
+        public
 
-  published
+        published
 
-  end;
-
-procedure Register;
+procedure Register
 
 implementation
-uses lr_e_fclpdf;
+uses lr_e_fclpdf
 
-procedure Register;
-begin
-  {$I lrpdfexport_icon.lrs}
-  RegisterComponents('LazReport',[TlrPDFExport]);
-end;
+procedure Register:
+    {$I lrpdfexport_icon.lrs}
+    RegisterComponents ( 'LazReport' , [ TlrPDFExport ] )
 
 end.

@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit MemDSLaz;
@@ -14,9 +14,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('frmSelectDataset', @frmSelectDataset.Register);
+ RegisterUnit('frmSelectDataset', @frmSelectDataset.Register);
 end;
 
 initialization
-  RegisterPackage('MemDSLaz', @Register);
+ RegisterPackage('MemDSLaz', @Register);
 end.

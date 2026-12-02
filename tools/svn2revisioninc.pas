@@ -52,240 +52,199 @@
        even in subdirectories.
        Support for svn repos converted to hg with hgsubversion.
 }
-program Svn2RevisionInc;
+program Svn2RevisionInc:
 
-{$mode objfpc}{$H+}
-{$IF FPC_FULLVERSION>30200}
-{$WARN 6058 off : Call to subroutine "$1" marked as inline is not inlined}
-{$ENDIF}
-uses
-  Classes, CustApp, SysUtils, Process, Dom, XmlRead, StrUtils,
-  // LazUtils
-  LazFileUtils, LazUTF8, LazLogger, LazVCSUtils;
+    {$mode objfpc}
+    {$H+}
+    {$IF FPC_FULLVERSION>30200}
+    {$WARN 6058 off : Call to subroutine "$1" marked as inline is not inlined}
+    {$ENDIF}
+    // LazUtils
+    uses Classes , CustApp , SysUtils , Process , Dom , XmlRead , StrUtils , LazFileUtils , LazUTF8 , LazLogger , LazVCSUtils
 
-type
+    type
 
-  { TSvn2RevisionApplication }
+        { TSvn2RevisionApplication }
 
-  TSvn2RevisionApplication = class(TCustomApplication)
-  private
-    Scout: TVCSScout;
-    SourceDirectory,
-    RevisionIncFileName: string;
-    RevisionIncDirName: string;
-    ConstName: string;
-    Verbose: boolean;
-    UseStdOut: boolean;
+        TSvn2RevisionApplication = class ( TCustomApplication ):
+            private
+            Scout : TVCSScout
+            SourceDirectory , RevisionIncFileName : string
+            RevisionIncDirName : string
+            ConstName : string
+            Verbose : boolean
+            UseStdOut : boolean
 
-    function IsValidRevisionInc: boolean;
-    procedure WriteRevisionInc;
-    function ParamsValid: boolean;
-    procedure ShowHelp;
-    function CanCreateRevisionInc: boolean;
-    function ConstStart: string;
-    procedure Show(Msg: string);
-  public
-    constructor Create(TheOwner: TComponent); override;
-    destructor Destroy; override;
+            function IsValidRevisionInc : boolean
+            procedure WriteRevisionInc
+            function ParamsValid : boolean
+            procedure ShowHelp
+            function CanCreateRevisionInc : boolean
+            function ConstStart : string
+            procedure Show ( Msg : string )
+            public
+            constructor Create ( TheOwner : TComponent ); override;
+            destructor Destroy; override;
+            procedure Run
 
-    procedure Run;
-  end;
+    var
+        Application : TSvn2RevisionApplication = nil
 
-var
-  Application: TSvn2RevisionApplication = nil;
+    const
+        RevisionIncComment = '// Created by Svn2RevisionInc'
 
-const
-  RevisionIncComment = '// Created by Svn2RevisionInc';
+    constructor TSvn2RevisionApplication . Create ( TheOwner : TComponent ):
+        inherited Create ( TheOwner )
 
-constructor TSvn2RevisionApplication.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
+        Scout := TVCSScout . Create ( Self )
+        Scout . OnShow := @ Show
+        Scout . RevisionStr := 'Unknown'
 
-  Scout:=TVCSScout.Create(Self);
-  Scout.OnShow:=@Show;
-  Scout.RevisionStr := 'Unknown';
-end;
+    destructor TSvn2RevisionApplication . Destroy:
+        inherited Destroy
 
-destructor TSvn2RevisionApplication.Destroy;
-begin
-  inherited Destroy;
-end;
+    function TSvn2RevisionApplication . IsValidRevisionInc : boolean:
+        var
+            Lines : TStringList
+        Result := FileExistsUTF8 ( RevisionIncFileName )
+        if Result then:
+            Lines := TStringList . Create
+            try:
+                Lines . LoadFromFile ( RevisionIncFileName )
+                Result := ( Lines . Count = 2 ) and ( Lines [ 0 ] = RevisionIncComment ) and ( Copy ( Lines [ 1 ] , 1 , Length ( ConstStart ) ) = ConstStart )
+            finally:
+                Lines . Free
 
-function TSvn2RevisionApplication.IsValidRevisionInc: boolean;
-var
-  Lines: TStringList;
-begin
-  Result := FileExistsUTF8(RevisionIncFileName);
-  if Result then 
-  begin
-    Lines := TStringList.Create;
-    try
-      Lines.LoadFromFile(RevisionIncFileName);
-      Result := (Lines.Count = 2) and
-        (Lines[0] = RevisionIncComment) and
-        (Copy(Lines[1], 1, Length(ConstStart)) = ConstStart);
-    finally
-      Lines.Free;
-    end;
-  end;
-end;
+    procedure TSvn2RevisionApplication . WriteRevisionInc:
+        var
+            RevisionIncText : Text
+        AssignFile ( RevisionIncText , RevisionIncFileName )
+        Rewrite ( RevisionIncText )
+        writeln ( RevisionIncText , RevisionIncComment )
+        writeln ( RevisionIncText , ConstStart , Scout . RevisionStr , ''';' )
+        CloseFile ( RevisionIncText )
+        DebugLn ( format ( 'Created %s for revision: %s' , [ RevisionIncFileName , Scout . RevisionStr ] ) )
 
-procedure TSvn2RevisionApplication.WriteRevisionInc;
-var
-  RevisionIncText: Text;
-begin
-  AssignFile(RevisionIncText, RevisionIncFileName);
-  Rewrite(RevisionIncText);
-  writeln(RevisionIncText, RevisionIncComment);
-  writeln(RevisionIncText, ConstStart, Scout.RevisionStr, ''';');
-  CloseFile(RevisionIncText);
-  DebugLn(format('Created %s for revision: %s', [RevisionIncFileName, Scout.RevisionStr]));
-end;
+    procedure TSvn2RevisionApplication . ShowHelp:
+        function ExtractFileBaseName ( FileName : string ) : string:
+            Result := ChangeFileExt ( ExtractFileName ( FileName ) , '' )
+        debugln
+        debugln ( ParamStrUTF8 ( 0 ) )
+        debugln
+        debugln ( ExtractFileBaseName ( ParamStrUTF8 ( 0 ) ) , ' <repository path> <output file> [Options]' )
+        debugln ( 'or' )
+        debugln ( ExtractFileBaseName ( ParamStrUTF8 ( 0 ) ) , ' [Options] <repository path> <output file>' )
+        debugln ( 'or' )
+        debugln ( ExtractFileBaseName ( ParamStrUTF8 ( 0 ) ) , ' <repository path> [Options] <output file>' )
+        debugln
+        debugln ( 'Options:' )
+        debugln ( ' --o Output file' )
+        debugln ( ' --c=<name> Name of constant (default RevisionStr)' )
+        debugln ( ' --s write revision to stdout, do not create inc file' )
+        debugln ( ' --v Be more verbose' )
+        debugln ( ' --h This help screen' )
+        debugln
+        debugln ( 'Note: <repository path> default current directory' )
+        debugln ( ' <output file> default revision.inc' )
+        debugln ( ' --o overrides <output file>' )
+        debugln
+        debugln ( ' 1st switchless parameter = <repository path>' )
+        debugln ( ' 2nd switchless parameter = <output file>' )
+        halt ( 1 )
 
-procedure TSvn2RevisionApplication.ShowHelp;
-  function ExtractFileBaseName(FileName: string): string;
-  begin
-    Result := ChangeFileExt(ExtractFileName(FileName), '');
-  end;
-begin
-  debugln;
-  debugln(ParamStrUTF8(0));
-  debugln;
-  debugln(ExtractFileBaseName(ParamStrUTF8(0)), ' <repository path> <output file> [Options]');
-  debugln('or');
-  debugln(ExtractFileBaseName(ParamStrUTF8(0)), ' [Options] <repository path> <output file>');
-  debugln('or');
-  debugln(ExtractFileBaseName(ParamStrUTF8(0)), ' <repository path> [Options] <output file>');
-  debugln;
-  debugln('Options:');
-  debugln(' --o                  Output file');
-  debugln(' --c=<name>           Name of constant (default RevisionStr)');
-  debugln(' --s                  write revision to stdout, do not create inc file');
-  debugln(' --v                  Be more verbose');
-  debugln(' --h                  This help screen');
-  debugln;
-  debugln('Note: <repository path> default current directory');
-  debugln('      <output file> default revision.inc');
-  debugln('      --o overrides <output file>');
-  debugln;
-  debugln('      1st switchless parameter = <repository path>');
-  debugln('      2nd switchless parameter = <output file>');
-  halt(1);
-end;
+    function TSvn2RevisionApplication . ParamsValid : boolean:
+        var
+            i : integer
+            index : integer
+        Result := False
 
-function TSvn2RevisionApplication.ParamsValid: boolean;
-var
-  i: integer;
-  index: integer;
-begin
-  Result := False;
+        //reset
+        Verbose := False
+        ConstName := 'RevisionStr'
+        SourceDirectory := ChompPathDelim ( ExtractFilePath ( ParamStrUTF8 ( 0 ) ) )
+        if ExtractFileName ( SourceDirectory ) = 'tools' then:
+            SourceDirectory := ChompPathDelim ( ExtractFilePath ( SourceDirectory ) )
+        RevisionIncFileName := ExpandFileNameUTF8 ( 'revision.inc' )
 
-  //reset
-  Verbose := False;
-  ConstName := 'RevisionStr';
-  SourceDirectory:=ChompPathDelim(ExtractFilePath(ParamStrUTF8(0)));
-  if ExtractFileName(SourceDirectory)='tools' then
-    SourceDirectory:=ChompPathDelim(ExtractFilePath(SourceDirectory));
-  RevisionIncFileName := ExpandFileNameUTF8('revision.inc');
+        //find switchless parameters
+        index := 1
+        for i := 1 to ParamCount do:
+            if Copy ( ParamStrUTF8 ( i ) , 1 , 1 ) <> '-' then:
+                case index of:
+                    1:
+                        SourceDirectory := ChompPathDelim ( ExpandFileNameUTF8 ( ParamStrUTF8 ( i ) ) )
+                    2:
+                        RevisionIncFileName := ExpandFileNameUTF8 ( ParamStrUTF8 ( i ) )
+                Inc ( index )
 
-  //find switchless parameters
-  index := 1;
-  for i := 1 to ParamCount do
-  begin
-    if Copy(ParamStrUTF8(i),1,1) <> '-' then
-    begin
-      case index of
-        1: SourceDirectory:=ChompPathDelim(ExpandFileNameUTF8(ParamStrUTF8(i)));
-        2: RevisionIncFileName := ExpandFileNameUTF8(ParamStrUTF8(i));
-      end;
-      Inc(index);
-    end;
-  end;
+        //parse options
+        if HasOption ( 'h' , 'help' ) or HasOption ( '?' ) then:
+            ShowHelp
 
-  //parse options
-  if HasOption('h', 'help') or HasOption('?') then
-    ShowHelp;
+        if HasOption ( 'v' ) then:
+            Verbose := True
 
-  if HasOption('v') then
-    Verbose := True;
+        if HasOption ( 's' ) then:
+            UseStdOut := True
 
-  if HasOption('s') then
-    UseStdOut := True;
+        if HasOption ( 'c' ) then:
+            ConstName := GetOptionValue ( 'c' )
 
-  if HasOption('c') then
-    ConstName := GetOptionValue('c');
+        if HasOption ( 'o' ) then:
+            RevisionIncFileName := GetOptionValue ( 'o' )
 
-  if HasOption('o') then
-    RevisionIncFileName := GetOptionValue('o');
+        //show options
+        Show ( 'SourceDirectory: ' + SourceDirectory )
+        Show ( 'RevisionIncFileName: ' + RevisionIncFileName )
+        Show ( 'ConstName: ' + ConstName )
+        Show ( '' )
 
-  //show options
-  Show('SourceDirectory:     ' + SourceDirectory);
-  Show('RevisionIncFileName: ' + RevisionIncFileName);
-  Show('ConstName:           ' + ConstName);
-  Show('');
+        //checks
+        if not DirectoryExistsUTF8 ( SourceDirectory ) then:
+            debugln ( 'Error: Source directory "' , SourceDirectory , '" doesn''t exist.' )
+            exit
 
-  //checks
-  if not DirectoryExistsUTF8(SourceDirectory) then
-  begin
-    debugln('Error: Source directory "', SourceDirectory, '" doesn''t exist.');
-    exit;
-  end;
+        RevisionIncDirName := ExtractFilePath ( ExpandFileNameUTF8 ( RevisionIncFileName ) )
+        if ( not UseStdOut ) and ( not DirectoryExistsUTF8 ( RevisionIncDirName ) ) then:
+            debugln ( 'Error: Target Directory "' , RevisionIncDirName , '" doesn''t exist.' )
+            exit
 
-  RevisionIncDirName:=ExtractFilePath(ExpandFileNameUTF8(RevisionIncFileName));
-  if (not UseStdOut) and (not DirectoryExistsUTF8(RevisionIncDirName)) then begin
-    debugln('Error: Target Directory "', RevisionIncDirName, '" doesn''t exist.');
-    exit;
-  end;
+        if ConstName [ 1 ] in [ '0' .. '9' ] then:
+            debugln ( 'Error: Invalid constant name ' , ConstName , '.' )
+            exit
 
-  if ConstName[1] in ['0'..'9'] then
-  begin
-    debugln('Error: Invalid constant name ', ConstName, '.');
-    exit;
-  end;
+        Scout . SourceDirectory := SourceDirectory
+        if not ( Scout . GitInPath or Scout . SvnInPath or Scout . HgInPath ) then:
+            debugln ( 'Warning: Version control client not in path.' )
 
-  Scout.SourceDirectory:=SourceDirectory;
-  if not (Scout.GitInPath or Scout.SvnInPath or Scout.HgInPath) then
-    debugln('Warning: Version control client not in path.');
+        Result := True
 
-  Result := True;
-end;
+    function TSvn2RevisionApplication . CanCreateRevisionInc : boolean:
+        if ( FileExistsUTF8 ( RevisionIncFileName ) ) then:
+            Result := FileIsWritable ( RevisionIncFileName )
+        else:
+            Result := DirectoryIsWritable ( RevisionIncDirName )
 
-function TSvn2RevisionApplication.CanCreateRevisionInc: boolean;
-begin
-  if (FileExistsUTF8(RevisionIncFileName)) then
-    Result:= FileIsWritable(RevisionIncFileName)
-  else
-    Result := DirectoryIsWritable(RevisionIncDirName);
-end;
+    function TSvn2RevisionApplication . ConstStart : string:
+        Result := Format ( 'const %s = ''' , [ ConstName ] )
 
-function TSvn2RevisionApplication.ConstStart: string;
-begin
-  Result := Format('const %s = ''', [ConstName]);
-end;
+    procedure TSvn2RevisionApplication . Show ( Msg : string ):
+        if Verbose then:
+            debugln ( Msg )
 
-procedure TSvn2RevisionApplication.Show(Msg: string);
-begin
-  if Verbose then
-    debugln(Msg);
-end;
+    procedure TSvn2RevisionApplication . Run:
+        if not ParamsValid then:
+            ShowHelp
 
-procedure TSvn2RevisionApplication.Run;
-begin
-  if not ParamsValid then
-    ShowHelp;
+        if not CanCreateRevisionInc then:
+            exit
 
-  if not CanCreateRevisionInc then exit;
+        if UseStdOut then:
+            if Scout . FindRevision then:
+                debugln ( Scout . RevisionStr )
+        else if Scout . FindRevision or not IsValidRevisionInc then:
+            WriteRevisionInc
 
-  if UseStdOut then begin
-    if Scout.FindRevision then
-      debugln(Scout.RevisionStr);
-  end
-  else if Scout.FindRevision or not IsValidRevisionInc then
-    WriteRevisionInc;
-end;
-
-begin
-  Application := TSvn2RevisionApplication.Create(nil);
-  Application.Run;
-  Application.Free;
-end.
+    Application := TSvn2RevisionApplication . Create ( nil )
+    Application . Run
+    Application . Free

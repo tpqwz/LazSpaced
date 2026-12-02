@@ -2,22 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit lclfpreport;
+unit lclfpreport
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  cfgfpreportimageexport, cfgfpreportpdfexport, fpreportformexport, 
-  fpreportlclexport, fpreportprinterexport, fpreportpreview, dlginputcombo, 
-  cfgfpreporthtmlexport, lclfpreportbuild, LazarusPackageIntf;
+uses cfgfpreportimageexport , cfgfpreportpdfexport , fpreportformexport , fpreportlclexport , fpreportprinterexport , fpreportpreview , dlginputcombo , cfgfpreporthtmlexport , lclfpreportbuild , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('lclfpreport', @Register);
+RegisterPackage ( 'lclfpreport' , @ Register )
 end.

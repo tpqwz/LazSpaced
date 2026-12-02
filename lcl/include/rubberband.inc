@@ -14,29 +14,20 @@
 
 { TCustomRubberBand }
 
-function TCustomRubberBand.GetShape: TRubberBandShape;
-begin
-  Result := FShape;
-end;
+function TCustomRubberBand . GetShape : TRubberBandShape:
+    Result := FShape
 
-procedure TCustomRubberBand.SetShape(const AValue: TRubberBandShape);
-begin
-  if FShape = AValue then
-    Exit;
-  FShape := AValue;
-  if HandleAllocated then
-    TWsCustomRubberBandClass(WidgetsetClass).SetShape(Self, FShape);
-end;
+procedure TCustomRubberBand . SetShape ( const AValue : TRubberBandShape ):
+    if FShape = AValue then:
+        Exit
+    FShape := AValue
+    if HandleAllocated then:
+        TWsCustomRubberBandClass ( WidgetsetClass ) . SetShape ( Self , FShape )
 
-class procedure TCustomRubberBand.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterCustomRubberBand;
-end;
+class procedure TCustomRubberBand . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterCustomRubberBand
 
-constructor TCustomRubberBand.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FShape := rbsLine;
-end;
-
+constructor TCustomRubberBand . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FShape := rbsLine

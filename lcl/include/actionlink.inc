@@ -11,123 +11,66 @@
 
 { TActionLink }
 
-function TActionLink.IsCaptionLinked: Boolean;
-begin
-  Result := Action is TCustomAction;
-end;
+function TActionLink . IsCaptionLinked : Boolean:
+    Result := Action is TCustomAction
 
-function TActionLink.IsCheckedLinked: Boolean;
-begin
-  Result := Action is TCustomAction;
-end;
+function TActionLink . IsCheckedLinked : Boolean:
+    Result := Action is TCustomAction
 
-function TActionLink.IsEnabledLinked: Boolean;
-begin
-  Result := Action is TCustomAction;
-end;
+function TActionLink . IsEnabledLinked : Boolean:
+    Result := Action is TCustomAction
 
-function TActionLink.IsGroupIndexLinked: Boolean;
-begin
-  Result := Action is TCustomAction;
-end;
+function TActionLink . IsGroupIndexLinked : Boolean:
+    Result := Action is TCustomAction
 
-function TActionLink.IsHelpContextLinked: Boolean;
-begin
-  Result := Action is TCustomAction;
-end;
+function TActionLink . IsHelpContextLinked : Boolean:
+    Result := Action is TCustomAction
 
-function TActionLink.IsHelpLinked: Boolean;
-begin
-  Result := Action is TCustomAction;
-end;
+function TActionLink . IsHelpLinked : Boolean:
+    Result := Action is TCustomAction
 
-function TActionLink.IsHintLinked: Boolean;
-begin
-  Result := Action is TCustomAction;
-end;
+function TActionLink . IsHintLinked : Boolean:
+    Result := Action is TCustomAction
 
-function TActionLink.IsImageIndexLinked: Boolean;
-begin
-  Result := Action is TCustomAction;
-end;
+function TActionLink . IsImageIndexLinked : Boolean:
+    Result := Action is TCustomAction
 
-function TActionLink.IsShortCutLinked: Boolean;
-begin
-  Result := Action is TCustomAction;
-end;
+function TActionLink . IsShortCutLinked : Boolean:
+    Result := Action is TCustomAction
 
-function TActionLink.IsVisibleLinked: Boolean;
-begin
-  Result := Action is TCustomAction;
-end;
+function TActionLink . IsVisibleLinked : Boolean:
+    Result := Action is TCustomAction
 
-procedure TActionLink.SetAutoCheck(Value: Boolean);
-begin
+procedure TActionLink . SetAutoCheck ( Value : Boolean ):
 
-end;
+procedure TActionLink . SetCaption ( const Value : string ):
 
-procedure TActionLink.SetCaption(const Value: string);
-begin
+procedure TActionLink . SetChecked ( Value : Boolean ):
 
-end;
+procedure TActionLink . SetEnabled ( Value : Boolean ):
 
-procedure TActionLink.SetChecked(Value: Boolean);
-begin
+procedure TActionLink . SetGroupIndex ( Value : Integer ):
 
-end;
+procedure TActionLink . SetHelpContext ( Value : THelpContext ):
 
-procedure TActionLink.SetEnabled(Value: Boolean);
-begin
+procedure TActionLink . SetHelpKeyword ( const Value : string ):
 
-end;
+procedure TActionLink . SetHelpType ( Value : THelpType ):
 
-procedure TActionLink.SetGroupIndex(Value: Integer);
-begin
+procedure TActionLink . SetHint ( const Value : string ):
 
-end;
+procedure TActionLink . SetImageIndex ( Value : Integer ):
 
-procedure TActionLink.SetHelpContext(Value: THelpContext);
-begin
+procedure TActionLink . SetShortCut ( Value : TShortCut ):
 
-end;
+procedure TActionLink . SetVisible ( Value : Boolean ):
 
-procedure TActionLink.SetHelpKeyword(const Value: string);
-begin
-
-end;
-
-procedure TActionLink.SetHelpType(Value: THelpType);
-begin
-
-end;
-
-procedure TActionLink.SetHint(const Value: string);
-begin
-
-end;
-
-procedure TActionLink.SetImageIndex(Value: Integer);
-begin
-
-end;
-
-procedure TActionLink.SetShortCut(Value: TShortCut);
-begin
-
-end;
-
-procedure TActionLink.SetVisible(Value: Boolean);
-begin
-
-end;
-
-function TActionLink.Update: Boolean;
-begin
-  {$IF FPC_Fullversion<30301} // Workaround for issue #41063 / Partial fix for actionlinks that inherit TActionLink only
-  Result := False;
-  if Assigned(Action) then
-  {$ENDIF}
-  Result := inherited Update;
-end;
+function TActionLink . Update : Boolean:
+    {$IF FPC_Fullversion<30301}
+    // Workaround for issue #41063 / Partial fix for actionlinks that inherit TActionLink only
+    Result := False
+    if Assigned ( Action ) then:
+        {$ENDIF}
+        Result := inherited Update
 
 // included by actnlist.pas

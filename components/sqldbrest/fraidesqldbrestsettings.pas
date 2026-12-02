@@ -1,64 +1,48 @@
-unit fraidesqldbrestsettings;
+unit fraidesqldbrestsettings
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, ColorBox, Dialogs, SpinEx,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , SysUtils , Forms , Controls , StdCtrls , ColorBox , Dialogs , SpinEx , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TSQLDBRestConfigFrame }
+    { TSQLDBRestConfigFrame }
 
-  TSQLDBRestConfigFrame = class(TAbstractIDEOptionsEditor)
-    cbSkipMysqlVersionCheck: TCheckBox;
-  private
+    TSQLDBRestConfigFrame = class ( TAbstractIDEOptionsEditor ):
+        cbSkipMysqlVersionCheck : TCheckBox
+        private
 
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-
-  end;
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
-uses schemaeditorconf;
+uses schemaeditorconf
 
 {$R *.lfm}
 
-
 { TSQLDBRestConfigFrame }
 
-function TSQLDBRestConfigFrame.GetTitle: String;
-begin
-  Result:='SQLDBRest Editor'
-end;
+function TSQLDBRestConfigFrame . GetTitle : String:
+    Result := 'SQLDBRest Editor'
 
-procedure TSQLDBRestConfigFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
+procedure TSQLDBRestConfigFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
 
-end;
+procedure TSQLDBRestConfigFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    cbSkipMysqlVersionCheck . Checked := SchemaSettings . DisableMySQLVersionCheck
 
-procedure TSQLDBRestConfigFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  cbSkipMysqlVersionCheck.Checked:=SchemaSettings.DisableMySQLVersionCheck;
-end;
+procedure TSQLDBRestConfigFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    SchemaSettings . DisableMySQLVersionCheck := cbSkipMysqlVersionCheck . Checked
+    SchemaSettings . SaveToFile ( SchemaSettings . CurrentFile )
 
-procedure TSQLDBRestConfigFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  SchemaSettings.DisableMySQLVersionCheck:=cbSkipMysqlVersionCheck.Checked;
-  SchemaSettings.SaveToFile(SchemaSettings.CurrentFile);
-end;
-
-class function TSQLDBRestConfigFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result:=IDEEditorGroups.GetByIndex(GroupEnvironment)^.GroupClass;
-end;
+class function TSQLDBRestConfigFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := IDEEditorGroups . GetByIndex ( GroupEnvironment ) ^ . GroupClass
 
 end.
-

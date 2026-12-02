@@ -24,54 +24,43 @@
     Dialog to edit System-Variables-User-Overrides.
     Used by the run parameter dialog
 }
-unit SysVarUserOverrideDlg;
+unit SysVarUserOverrideDlg
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 {$I ide.inc}
 
 interface
 
-uses
-  {$IFDEF IDE_MEM_CHECK}
-  MemCheck,
-  {$ENDIF}
-  Classes, SysUtils,
-  // LCL
-  Controls, Forms, Dialogs,
-  // IdeIntf
-  IDEDialogs,
-  // IDE
-  LazarusIDEStrConsts;
+// LCL
+// IdeIntf
+// IDE
+uses {$IFDEF IDE_MEM_CHECK} MemCheck , {$ENDIF} Classes , SysUtils , Controls , Forms , Dialogs , IDEDialogs , LazarusIDEStrConsts
 
-function ShowSysVarUserOverrideDialog(var AName, AValue: string): TModalResult;
+function ShowSysVarUserOverrideDialog ( var AName , AValue : string ) : TModalResult
 
 implementation
 
-function ShowSysVarUserOverrideDialog(var AName, AValue: string): TModalResult;
-var
-  ok: boolean;
-  Vals: array of string;
-begin
-  SetLength(Vals{%H-}, 2);
-  Vals[0]:= AName;
-  Vals[1]:= AValue;
+function ShowSysVarUserOverrideDialog ( var AName , AValue : string ) : TModalResult:
+    var
+        ok : boolean
+        Vals : array of string
+    SetLength ( Vals {%H-} , 2 )
+    Vals [ 0 ] := AName
+    Vals [ 1 ] := AValue
 
-  repeat
-    ok:= InputQuery(lisSVUOOverrideSystemVariable,
-      [lisVariable, lisValue], Vals);
-    if not ok then exit(mrCancel);
+    repeat:
+        ok := InputQuery ( lisSVUOOverrideSystemVariable , [ lisVariable , lisValue ] , Vals )
+        if not ok then:
+            exit ( mrCancel )
 
-    AName:= Trim(Vals[0]);
-    AValue:= Vals[1];
-    if IsValidIdent(AName) then
-      exit(mrOk)
-    else
-      if IDEMessageDialog(lisSVUOInvalidVariableName,
-        Format(lisSVUOisNotAValidIdentifier, [AName]),
-        mtWarning, [mbCancel, mbIgnore])=mrIgnore then exit(mrOk);
-  until false;
-end;
+        AName := Trim ( Vals [ 0 ] )
+        AValue := Vals [ 1 ]
+        if IsValidIdent ( AName ) then:
+            exit ( mrOk )
+        else if IDEMessageDialog ( lisSVUOInvalidVariableName , Format ( lisSVUOisNotAValidIdentifier , [ AName ] ) , mtWarning , [ mbCancel , mbIgnore ] ) = mrIgnore then:
+            exit ( mrOk )
+    until false
 
 end.
-

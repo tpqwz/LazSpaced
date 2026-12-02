@@ -28,82 +28,72 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit lrOfficeImport;
+unit lrOfficeImport
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LR_Class, Graphics, Forms;
+uses Classes , SysUtils , LR_Class , Graphics , Forms
 
 type
 
-  { TlrOfficeImport }
+    { TlrOfficeImport }
 
-  TlrOfficeImport = class(TComponent)
-  private
-    { Private declarations }
-  protected
-    procedure DoImportClick(Sender: TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-  published
-    { Published declarations }
-  end;
+    TlrOfficeImport = class ( TComponent ):
+        private
+        { Private declarations }
+        protected
+        procedure DoImportClick ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        published
+        { Published declarations }
 
-procedure Register;
+procedure Register
 
 resourcestring
-  sSpreadSheetImport = 'Import from spreadsheet';
+    sSpreadSheetImport = 'Import from spreadsheet'
 
 implementation
-uses lrSpreadSheetImportUnit;
+uses lrSpreadSheetImportUnit
 
 {$R lr_officeimport_img.res}
 
 var
-  lrOfficeImportVar : TlrOfficeImport = nil;
-  lrBMPSpreadSheetImport : TBitmap = nil;
+    lrOfficeImportVar : TlrOfficeImport = nil
+    lrBMPSpreadSheetImport : TBitmap = nil
 
-procedure Register;
-begin
-  RegisterComponents('LazReport',[TlrOfficeImport]);
-end;
+procedure Register:
+    RegisterComponents ( 'LazReport' , [ TlrOfficeImport ] )
 
 { TlrOfficeImport }
 
-procedure TlrOfficeImport.DoImportClick(Sender: TObject);
-begin
-  lrSpreadSheetImportForm:=TlrSpreadSheetImportForm.Create(Application);
-  lrSpreadSheetImportForm.ShowModal;
-  lrSpreadSheetImportForm.Free;
-end;
+procedure TlrOfficeImport . DoImportClick ( Sender : TObject ):
+    lrSpreadSheetImportForm := TlrSpreadSheetImportForm . Create ( Application )
+    lrSpreadSheetImportForm . ShowModal
+    lrSpreadSheetImportForm . Free
 
-constructor TlrOfficeImport.Create(AOwner: TComponent);
-begin
-  if Assigned(lrOfficeImportVar) then
-    raise Exception.Create('Allow only one instance of the class ' + ClassName);
-  inherited Create(AOwner);
-  lrOfficeImportVar:=Self;
+constructor TlrOfficeImport . Create ( AOwner : TComponent ):
+    if Assigned ( lrOfficeImportVar ) then:
+        raise Exception . Create ( 'Allow only one instance of the class ' + ClassName )
+    inherited Create ( AOwner )
+    lrOfficeImportVar := Self
 
-  frRegisterTool(sSpreadSheetImport, lrBMPSpreadSheetImport, @DoImportClick);
-end;
+    frRegisterTool ( sSpreadSheetImport , lrBMPSpreadSheetImport , @ DoImportClick )
 
-destructor TlrOfficeImport.Destroy;
-begin
-  if lrOfficeImportVar = Self then
-    lrOfficeImportVar:=nil;
-  inherited Destroy;
-end;
-
+destructor TlrOfficeImport . Destroy:
+    if lrOfficeImportVar = Self then:
+        lrOfficeImportVar := nil
+    inherited Destroy
 
 initialization
-  lrBMPSpreadSheetImport := TBitmap.Create;
-  lrBMPSpreadSheetImport.LoadFromResourceName(HInstance, TlrOfficeImport.ClassName);
+lrBMPSpreadSheetImport := TBitmap . Create
+lrBMPSpreadSheetImport . LoadFromResourceName ( HInstance , TlrOfficeImport . ClassName )
 
 finalization
-  if Assigned(lrBMPSpreadSheetImport) then
-    FreeAndNil(lrBMPSpreadSheetImport);
+if Assigned ( lrBMPSpreadSheetImport ) then:
+    FreeAndNil ( lrBMPSpreadSheetImport )
 end.

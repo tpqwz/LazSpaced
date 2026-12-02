@@ -9,20 +9,17 @@
      jsname="MultiCombo.Checkable"
 
 }
-program ReadJSClassesXML;
+program ReadJSClassesXML:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, sysutils, JSClassXMLRead;
+    uses Classes , sysutils , JSClassXMLRead
 
-var
-  t: TJavascriptIdentifierTree;
-  Filename: String;
-begin
-  t:=TJavascriptIdentifierTree.Create;
-  Filename:=ExpandFileName(ParamStr(1));
-  t.LoadFromFile(Filename);
-  t.Free;
-end.
-
+    var
+        t : TJavascriptIdentifierTree
+        Filename : String
+    t := TJavascriptIdentifierTree . Create
+    Filename := ExpandFileName ( ParamStr ( 1 ) )
+    t . LoadFromFile ( Filename )
+    t . Free

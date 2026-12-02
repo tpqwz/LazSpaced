@@ -17,24 +17,22 @@
  *****************************************************************************
 }
 
+unit Gtk1Def
 
-unit Gtk1Def;
- 
-{$mode objfpc} {$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  glib, gdk, gtk, gdkpixbuf, GtkDef;
+uses glib , gdk , gtk , gdkpixbuf , GtkDef
 
 type
 
-  { TGtk1DeviceContext }
+    { TGtk1DeviceContext }
 
-  TGtk1DeviceContext = class(TGtkDeviceContext)
-  public
-    function GetFunction: TGdkFunction; override;
-  end;
+    TGtk1DeviceContext = class ( TGtkDeviceContext ):
+        public
+        function GetFunction : TGdkFunction; override;
 
 implementation
 

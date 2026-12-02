@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit TAChartWMF;
+unit TAChartWMF
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  TADrawerWMF, LazarusPackageIntf;
+uses TADrawerWMF , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('TAChartWMF', @Register);
+RegisterPackage ( 'TAChartWMF' , @ Register )
 end.

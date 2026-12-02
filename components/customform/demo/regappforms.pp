@@ -1,25 +1,22 @@
-unit regappforms;
+unit regappforms
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  custforms, appform, dbappform;
+uses custforms , appform , dbappform
 
-procedure Register;
+procedure Register
 
 implementation
 
-procedure Register;
-begin
-  ; // Do nothing. Custom forms are registered during initialization.
+procedure Register:
+    // Do nothing. Custom forms are registered during initialization.
     // For some reason does not work if registered here.
-end;
 
 initialization
-  RegisterCustomForm(TAppForm,'AppForms');
-  RegisterCustomForm(TDBAppForm,'AppForms');
+RegisterCustomForm ( TAppForm , 'AppForms' )
+RegisterCustomForm ( TDBAppForm , 'AppForms' )
 
 end.
-

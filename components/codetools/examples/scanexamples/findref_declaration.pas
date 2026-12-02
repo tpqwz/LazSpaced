@@ -1,14 +1,13 @@
-unit findref_declaration;
+unit findref_declaration
 
 interface
 
 type
-  TMyInt = 1..1000;
+    TMyInt = 1 .. 1000
 
 var
-  GlobalCnt: TMyInt;
+    GlobalCnt : TMyInt
 
 implementation
 
 end.
-

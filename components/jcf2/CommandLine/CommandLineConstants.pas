@@ -1,4 +1,4 @@
-unit CommandLineConstants;
+unit CommandLineConstants
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,53 +29,10 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  JcfStringUtils,
-  JcfVersionConsts,
-  lazversion;
+uses JcfStringUtils , JcfVersionConsts , lazversion
 
 const
-  ABOUT_COMMANDLINE =
-    'JEDI Code Format [lazarus fork] V' + laz_version + NativeLineBreak +
-    'Build date: ' + {$Include %Date%} + NativeLineBreak +
-    'Program source code at: ' + 'https://gitlab.com/freepascal.org/lazarus/lazarus'+ NativeLineBreak +
-    'In folder: /components/jcf2'+ NativeLineBreak +
-    'This is a fork of: ' + NativeLineBreak + NativeLineBreak +
-    '-----------------------------------' + NativeLineBreak +
-    'JEDI Code Format V' + PROGRAM_VERSION + NativeLineBreak +
-    ' A Delphi Object-Pascal Source code formatter' + NativeLineBreak +
-    ' A GUI version of this program is also available' + NativeLineBreak +
-    ' Latest version at ' + PROGRAM_HOME_PAGE + NativeLineBreak + NativeLineBreak +
-    '-----------------------------------' + NativeLineBreak + NativeLineBreak +
-    'Syntax: jcf [options] path/filename ' + NativeLineBreak +
-    ' Parameters to the command-line program: ' + NativeLineBreak + NativeLineBreak +
-
-    ' Mode of operation: ' + NativeLineBreak +
-    ' -obfuscate Obfuscate mode or ' + NativeLineBreak +
-    ' -clarify Clarify mode' + NativeLineBreak +
-    '   When neither is specified, registry setting will be used.' + NativeLineBreak +
-    '   This normally means clarify.' + NativeLineBreak + NativeLineBreak +
-
-    ' Mode of source: ' + NativeLineBreak +
-    ' -F Format a file. The file name must be specified.' + NativeLineBreak +
-    ' -D Format a directory. The directory name must be specified.' + NativeLineBreak +
-    ' -R Format a directory tree. The root directory name must be specified.' +
-    NativeLineBreak +
-    '  When no file mode is specified, registry setting will be used.' +
-    NativeLineBreak + NativeLineBreak +
-
-    ' Mode of output: ' + NativeLineBreak +
-    ' -inplace change the source file without backup' + NativeLineBreak +
-    ' -out output to a new file' + NativeLineBreak +
-    ' -backup change the file and leave the original file as a backup' + NativeLineBreak +
-    '  If no output mode is specified, registry setting will be used.' +
-    NativeLineBreak + NativeLineBreak +
-
-    ' Other options: ' + NativeLineBreak +
-    ' -config=filename  To specify a named configuration file' + NativeLineBreak +
-    ' -ipaths=c:\path1;c:\path2 To specify the search paths for include files' + NativeLineBreak+
-    ' -y Overwrite files without confirmation.' + NativeLineBreak +
-    ' -? Display this help' + NativeLineBreak;
+    ABOUT_COMMANDLINE = 'JEDI Code Format [lazarus fork] V' + laz_version + NativeLineBreak + 'Build date: ' + {$Include %Date%} + NativeLineBreak + 'Program source code at: ' + 'https://gitlab.com/freepascal.org/lazarus/lazarus' + NativeLineBreak + 'In folder: /components/jcf2' + NativeLineBreak + 'This is a fork of: ' + NativeLineBreak + NativeLineBreak + '-----------------------------------' + NativeLineBreak + 'JEDI Code Format V' + PROGRAM_VERSION + NativeLineBreak + ' A Delphi Object-Pascal Source code formatter' + NativeLineBreak + ' A GUI version of this program is also available' + NativeLineBreak + ' Latest version at ' + PROGRAM_HOME_PAGE + NativeLineBreak + NativeLineBreak + '-----------------------------------' + NativeLineBreak + NativeLineBreak + 'Syntax: jcf [options] path/filename ' + NativeLineBreak + ' Parameters to the command-line program: ' + NativeLineBreak + NativeLineBreak + ' Mode of operation: ' + NativeLineBreak + ' -obfuscate Obfuscate mode or ' + NativeLineBreak + ' -clarify Clarify mode' + NativeLineBreak + ' When neither is specified, registry setting will be used.' + NativeLineBreak + ' This normally means clarify.' + NativeLineBreak + NativeLineBreak + ' Mode of source: ' + NativeLineBreak + ' -F Format a file. The file name must be specified.' + NativeLineBreak + ' -D Format a directory. The directory name must be specified.' + NativeLineBreak + ' -R Format a directory tree. The root directory name must be specified.' + NativeLineBreak + ' When no file mode is specified, registry setting will be used.' + NativeLineBreak + NativeLineBreak + ' Mode of output: ' + NativeLineBreak + ' -inplace change the source file without backup' + NativeLineBreak + ' -out output to a new file' + NativeLineBreak + ' -backup change the file and leave the original file as a backup' + NativeLineBreak + ' If no output mode is specified, registry setting will be used.' + NativeLineBreak + NativeLineBreak + ' Other options: ' + NativeLineBreak + ' -config=filename To specify a named configuration file' + NativeLineBreak + ' -ipaths=c:\path1;c:\path2 To specify the search paths for include files' + NativeLineBreak + ' -y Overwrite files without confirmation.' + NativeLineBreak + ' -? Display this help' + NativeLineBreak
 
 implementation
 

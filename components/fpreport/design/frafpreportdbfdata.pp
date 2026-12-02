@@ -12,62 +12,52 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
  **********************************************************************}
-unit frafpreportdbfdata;
+unit frafpreportdbfdata
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, dbf, FileUtil, Forms, Controls, EditBtn, StdCtrls, fpjson, fpreportdesignreportdata;
+uses Classes , SysUtils , dbf , FileUtil , Forms , Controls , EditBtn , StdCtrls , fpjson , fpreportdesignreportdata
 
 type
-  TFrame = TReportDataConfigFrame;
+    TFrame = TReportDataConfigFrame
 
-  { TDBFReportDataFrame }
+    { TDBFReportDataFrame }
 
-  TDBFReportDataFrame = class(TFrame)
-    FEData: TFileNameEdit;
-    LFEData: TLabel;
-  private
-  public
-    Procedure GetConfig(aConfig : TJSONObject); override;
-    Procedure SetConfig(aConfig : TJSONObject); override;
-    Function SaveNotOKMessage : string; override;
-  end;
+    TDBFReportDataFrame = class ( TFrame ):
+        FEData : TFileNameEdit
+        LFEData : TLabel
+        private
+        public
+        Procedure GetConfig ( aConfig : TJSONObject ); override;
+        Procedure SetConfig ( aConfig : TJSONObject ); override;
+        Function SaveNotOKMessage : string; override;
 
-  { TDBFReportDataHandler }
-
+    { TDBFReportDataHandler }
 
 implementation
 
-uses fpreportdatadbf;
+uses fpreportdatadbf
 
 {$R *.lfm}
 
-
 { TDBFReportDataFrame }
 
-procedure TDBFReportDataFrame.GetConfig(aConfig: TJSONObject);
-begin
-  aConfig.Strings[keyFileName]:=FEData.FileName;
-end;
+procedure TDBFReportDataFrame . GetConfig ( aConfig : TJSONObject ):
+    aConfig . Strings [ keyFileName ] := FEData . FileName
 
-procedure TDBFReportDataFrame.SetConfig(aConfig: TJSONObject);
-begin
-  FEData.FileName:=aConfig.Get(keyFileName,'');
-end;
+procedure TDBFReportDataFrame . SetConfig ( aConfig : TJSONObject ):
+    FEData . FileName := aConfig . Get ( keyFileName , '' )
 
-function TDBFReportDataFrame.SaveNotOKMessage: string;
-begin
-  Result:='';
-  if FEData.FileName='' then
-    Result:=SErrNeedFileName
-  else if not FileExists(FEData.FileName) then
-    Result:=Format(SFileNameDoesNotExist,[FEData.FileName]);
-end;
+function TDBFReportDataFrame . SaveNotOKMessage : string:
+    Result := ''
+    if FEData . FileName = '' then:
+        Result := SErrNeedFileName
+    else if not FileExists ( FEData . FileName ) then:
+        Result := Format ( SFileNameDoesNotExist , [ FEData . FileName ] )
 
 initialization
-  TDBFReportDataHandler.RegisterConfigClass(TDBFReportDataFrame);
+TDBFReportDataHandler . RegisterConfigClass ( TDBFReportDataFrame )
 end.
-

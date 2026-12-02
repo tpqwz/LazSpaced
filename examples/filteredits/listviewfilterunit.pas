@@ -18,9 +18,10 @@
  *                                                                         *
  ***************************************************************************
 }
-unit ListViewFilterUnit;
+unit ListViewFilterUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 { An Example project to demonstrate use of the ListViewFilterEdit
 component, a simple means to filter ListView contents.
@@ -51,76 +52,63 @@ David Bannon, 2022-12-07
 }
 interface
 
-uses
-    Forms, Controls, StdCtrls, ComCtrls,
-    ListViewFilterEdit, EditBtn;
+uses Forms , Controls , StdCtrls , ComCtrls , ListViewFilterEdit , EditBtn
 
 type
 
     { TListViewFilterForm }
 
-    TListViewFilterForm = class(TForm)
-        ButtonProgram: TButton;
-        CheckBothColumns: TCheckBox;
-        CheckCaseSensitive: TCheckBox;
-        Label1: TLabel;
-        ListView1: TListView;
-        ListViewFilterEdit1: TListViewFilterEdit;
-        procedure ButtonProgramClick(Sender: TObject);
-        procedure CheckBothColumnsChange(Sender: TObject);
-        procedure CheckCaseSensitiveChange(Sender: TObject);
-        procedure FormCreate(Sender: TObject);
-    private
-        procedure AddLVItem(St1, St2: string);
-    public
-
-    end;
+    TListViewFilterForm = class ( TForm ):
+        ButtonProgram : TButton
+        CheckBothColumns : TCheckBox
+        CheckCaseSensitive : TCheckBox
+        Label1 : TLabel
+        ListView1 : TListView
+        ListViewFilterEdit1 : TListViewFilterEdit
+        procedure ButtonProgramClick ( Sender : TObject )
+        procedure CheckBothColumnsChange ( Sender : TObject )
+        procedure CheckCaseSensitiveChange ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        private
+        procedure AddLVItem ( St1 , St2 : string )
+        public
 
 var
-    ListViewFilterForm: TListViewFilterForm;
+    ListViewFilterForm : TListViewFilterForm
 
 implementation
 
 {$R *.lfm}
 
-procedure TListViewFilterForm.AddLVItem(St1, St2 : string);
-var
-    ListItem: TListViewDataItem;
-begin
-    ListItem.Data := Nil;
-    SetLength(ListItem.StringArray, 2);
-    ListItem.StringArray[0] := St1;
-    ListItem.StringArray[1] := St2;
-    {%H-}ListViewFilterEdit1.Items.Add(ListItem);
-end;
+procedure TListViewFilterForm . AddLVItem ( St1 , St2 : string ):
+    var
+        ListItem : TListViewDataItem
+    ListItem . Data := Nil
+    SetLength ( ListItem . StringArray , 2 )
+    ListItem . StringArray [ 0 ] := St1
+    ListItem . StringArray [ 1 ] := St2
+    {%H-}
+    ListViewFilterEdit1 . Items . Add ( ListItem )
 
-procedure TListViewFilterForm.FormCreate(Sender: TObject);
-begin
-    AddLVItem('String1',  'String2');
-    AddLVItem('String3',  'String4');
-    AddLVItem('A String', 'another String');
-    AddLVItem('x string', 'Extra String');
-    ListViewFilterEdit1.ResetFilter;
-end;
+procedure TListViewFilterForm . FormCreate ( Sender : TObject ):
+    AddLVItem ( 'String1' , 'String2' )
+    AddLVItem ( 'String3' , 'String4' )
+    AddLVItem ( 'A String' , 'another String' )
+    AddLVItem ( 'x string' , 'Extra String' )
+    ListViewFilterEdit1 . ResetFilter
 
-procedure TListViewFilterForm.ButtonProgramClick(Sender: TObject);
-begin
-    ListViewFilterEdit1.Filter := 'x';        // Filter for strings containing x
-end;
+procedure TListViewFilterForm . ButtonProgramClick ( Sender : TObject ):
+    ListViewFilterEdit1 . Filter := 'x'
+    // Filter for strings containing x
 
-procedure TListViewFilterForm.CheckBothColumnsChange(Sender: TObject);
-begin
-    ListViewFilterEdit1.ByAllFields := CheckBothColumns.Checked;
-end;
+procedure TListViewFilterForm . CheckBothColumnsChange ( Sender : TObject ):
+    ListViewFilterEdit1 . ByAllFields := CheckBothColumns . Checked
 
-procedure TListViewFilterForm.CheckCaseSensitiveChange(Sender: TObject);
-begin
-    with ListViewFilterEdit1 do
-        if CheckCaseSensitive.checked then
-            FilterOptions := FilterOptions + [fsoCaseSensitive]
-        else
-            FilterOptions := FilterOptions - [fsoCaseSensitive];
-end;
+procedure TListViewFilterForm . CheckCaseSensitiveChange ( Sender : TObject ):
+    with ListViewFilterEdit1 do:
+        if CheckCaseSensitive . checked then:
+            FilterOptions := FilterOptions + [ fsoCaseSensitive ]
+        else:
+            FilterOptions := FilterOptions - [ fsoCaseSensitive ]
 
 end.
-

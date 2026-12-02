@@ -1,4 +1,4 @@
-unit frPreProcessor;
+unit frPreProcessor
 {(*}
 (*------------------------------------------------------------------------------
  Delphi Code formatter source code
@@ -30,98 +30,73 @@ interface
 
 { preprocessor symbols }
 
-uses
-  Classes, StdCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfPreProcessor }
+    { TfPreProcessor }
 
-  TfPreProcessor = class(TAbstractIDEOptionsEditor)
-    mSymbols: TMemo;
-    cbEnable: TCheckBox;
-    lblSymbols: TLabel;
-    mOptions: TMemo;
-    lblCompilerOptions: TLabel;
-    procedure cbEnableChange(Sender: TObject);
-    procedure FrameResize(Sender: TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfPreProcessor = class ( TAbstractIDEOptionsEditor ):
+        mSymbols : TMemo
+        cbEnable : TCheckBox
+        lblSymbols : TLabel
+        mOptions : TMemo
+        lblCompilerOptions : TLabel
+        procedure cbEnableChange ( Sender : TObject )
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses 
-  JcfSettings, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , JcfUIConsts , JcfIdeRegister
 
-constructor TfPreProcessor.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY;
-end;
+constructor TfPreProcessor . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY;
 
-function TfPreProcessor.GetTitle: String;
-begin
-  Result := lisPrpPreProcessor;
-end;
+function TfPreProcessor . GetTitle : String:
+    Result := lisPrpPreProcessor
 
-procedure TfPreProcessor.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbEnable.Caption := lisPrpEnablePreprocessorParsing;
-  lblSymbols.Caption := lisPrpSymbolsDefinedForConditionalCompilation;
-  lblCompilerOptions.Caption := lisPrpCompilerOptionsDefinedForConditionalCompilation;
-  cbEnableChange(cbEnable);
-  JCFOptionsFrameDialogs[JCFOptionPreProcessor] := Self;
-end;
+procedure TfPreProcessor . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbEnable . Caption := lisPrpEnablePreprocessorParsing
+    lblSymbols . Caption := lisPrpSymbolsDefinedForConditionalCompilation
+    lblCompilerOptions . Caption := lisPrpCompilerOptionsDefinedForConditionalCompilation
+    cbEnableChange ( cbEnable )
+    JCFOptionsFrameDialogs [ JCFOptionPreProcessor ] := Self
 
-procedure TfPreProcessor.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.PreProcessor do
-  begin
-    cbEnable.Checked := Enabled;
-    mSymbols.Lines.Assign(DefinedSymbols);
-    mOptions.Lines.Assign(DefinedOptions);
-  end;
-end;
+procedure TfPreProcessor . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . PreProcessor do:
+        cbEnable . Checked := Enabled
+        mSymbols . Lines . Assign ( DefinedSymbols )
+        mOptions . Lines . Assign ( DefinedOptions )
 
-procedure TfPreProcessor.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.PreProcessor do
-  begin
-    Enabled := cbEnable.Checked;
-    DefinedSymbols.Assign(mSymbols.Lines);
-    DefinedOptions.Assign(mOptions.Lines);
-  end;
-end;
+procedure TfPreProcessor . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . PreProcessor do:
+        Enabled := cbEnable . Checked
+        DefinedSymbols . Assign ( mSymbols . Lines )
+        DefinedOptions . Assign ( mOptions . Lines )
 
-class function TfPreProcessor.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfPreProcessor . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
-procedure TfPreProcessor.FrameResize(Sender: TObject);
-begin
-  mSymbols.Height := (mSymbols.Height+mOptions.Height) div 2;
-end;
+procedure TfPreProcessor . FrameResize ( Sender : TObject ):
+    mSymbols . Height := ( mSymbols . Height + mOptions . Height ) div 2
 
-procedure TfPreProcessor.cbEnableChange(Sender: TObject);
-var
-  b: Boolean;
-begin
-  b := (Sender as TCheckBox).Checked;
-  mSymbols.Enabled := b;
-  mOptions.Enabled := b;
-end;
+procedure TfPreProcessor . cbEnableChange ( Sender : TObject ):
+    var
+        b : Boolean
+    b := ( Sender as TCheckBox ) . Checked
+    mSymbols . Enabled := b
+    mOptions . Enabled := b
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfPreProcessor, JCFOptionPreProcessor);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfPreProcessor , JCFOptionPreProcessor )
 end.

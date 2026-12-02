@@ -28,40 +28,38 @@
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit fpWebHtmlTagLegendUnit;
+unit fpWebHtmlTagLegendUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ComCtrls,
-  ButtonPanel, StdCtrls;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ComCtrls , ButtonPanel , StdCtrls
 
 type
 
-  { TfpWebHtmlTagLegendForm }
+    { TfpWebHtmlTagLegendForm }
 
-  TfpWebHtmlTagLegendForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    edtAlign: TComboBox;
-    edtCaption: TEdit;
-    EAccess: TEdit;
-    Label1: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    PageControl1: TPageControl;
-    TabSheet1: TTabSheet;
-    TabSheet2: TTabSheet;
-    TabSheet3: TTabSheet;
-  private
+    TfpWebHtmlTagLegendForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        edtAlign : TComboBox
+        edtCaption : TEdit
+        EAccess : TEdit
+        Label1 : TLabel
+        Label2 : TLabel
+        Label3 : TLabel
+        PageControl1 : TPageControl
+        TabSheet1 : TTabSheet
+        TabSheet2 : TTabSheet
+        TabSheet3 : TTabSheet
+        private
 
-  public
-    function HtmlText:string;
-  end;
+        public
+        function HtmlText : string
 
 var
-  fpWebHtmlTagLegendForm: TfpWebHtmlTagLegendForm;
+    fpWebHtmlTagLegendForm : TfpWebHtmlTagLegendForm
 
 implementation
 
@@ -69,15 +67,12 @@ implementation
 
 { TfpWebHtmlTagLegendForm }
 
-function TfpWebHtmlTagLegendForm.HtmlText: string;
-begin
-  Result:='<LEGEND ';
-  if EAccess.Text<>'' then
-    Result := Result + ' accesskey="'+EAccess.Text+'"';
-  if edtAlign.Text<>'' then
-    Result := Result + ' align="'+edtAlign.Text+'"';
-  Result := Result + '>'+edtCaption.Text + '</LEGEND>';
-end;
+function TfpWebHtmlTagLegendForm . HtmlText : string:
+    Result := '<LEGEND '
+    if EAccess . Text <> '' then:
+        Result := Result + ' accesskey="' + EAccess . Text + '"'
+    if edtAlign . Text <> '' then:
+        Result := Result + ' align="' + edtAlign . Text + '"'
+    Result := Result + '>' + edtCaption . Text + '</LEGEND>'
 
 end.
-

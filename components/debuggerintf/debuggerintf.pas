@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit DebuggerIntf;
@@ -8,8 +8,9 @@ unit DebuggerIntf;
 interface
 
 uses
-  DbgIntfBaseTypes, DbgIntfDebuggerBase, DbgIntfMiscClasses, IDEMiniLibC, DbgIntfPseudoTerminal, 
-  DbgIntfCommonStrings, DbgIntfProcess, LazarusPackageIntf;
+  DbgIntfBaseTypes, DbgIntfDebuggerBase, DbgIntfMiscClasses, IDEMiniLibC, 
+  DbgIntfPseudoTerminal, DbgIntfCommonStrings, DbgIntfProcess, 
+  LazarusPackageIntf;
 
 implementation
 
@@ -18,5 +19,5 @@ begin
 end;
 
 initialization
-  RegisterPackage('DebuggerIntf', @Register);
+ RegisterPackage('DebuggerIntf', @Register);
 end.

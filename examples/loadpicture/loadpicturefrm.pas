@@ -1,27 +1,25 @@
-unit LoadPictureFrm;
+unit LoadPictureFrm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , ExtCtrls
 
 type
-  
-  { TLoadBitmapForm }
 
-  TLoadBitmapForm = class(TForm)
-    Image1: TImage;
-    procedure FormCreate(Sender: TObject);
-  private
+    { TLoadBitmapForm }
 
-  public
+    TLoadBitmapForm = class ( TForm ):
+        Image1 : TImage
+        procedure FormCreate ( Sender : TObject )
+        private
 
-  end;
+        public
 
 var
-  LoadBitmapForm: TLoadBitmapForm;
+    LoadBitmapForm : TLoadBitmapForm
 
 implementation
 
@@ -29,10 +27,7 @@ implementation
 
 { TLoadBitmapForm }
 
-procedure TLoadBitmapForm.FormCreate(Sender: TObject);
-begin
-  Image1.Picture.LoadFromFile('powered_by.png');
-end;
+procedure TLoadBitmapForm . FormCreate ( Sender : TObject ):
+    Image1 . Picture . LoadFromFile ( 'powered_by.png' )
 
 end.
-

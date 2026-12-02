@@ -23,7 +23,7 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit SetObfuscate;
+unit SetObfuscate
 
 { settings to do with code obfuscation
   AFS 29 Dec 1999
@@ -33,84 +33,73 @@ unit SetObfuscate;
 
 interface
 
-uses
-  { local }JcfSetBase, SettingsTypes, SettingsStream;
+{ local }
+uses JcfSetBase , SettingsTypes , SettingsStream
 
 type
 
-  TSetObfuscate = class(TSetBase)
-  private
-    fbEnabled: boolean;
-    feCaps: TCapitalisationType;
-    fbRemoveComments: boolean;
-    fbRemoveWhiteSpace: boolean;
-    fbRemoveIndent: boolean;
-    fbRebreakLines: boolean;
-  protected
+    TSetObfuscate = class ( TSetBase ):
+        private
+        fbEnabled : boolean
+        feCaps : TCapitalisationType
+        fbRemoveComments : boolean
+        fbRemoveWhiteSpace : boolean
+        fbRemoveIndent : boolean
+        fbRebreakLines : boolean
+        protected
 
-  public
-    constructor Create;
+        public
+        constructor Create
 
-    procedure WriteToStream(const pcOut: TSettingsOutput); override;
-    procedure ReadFromStream(const pcStream: TSettingsInput); override;
+        procedure WriteToStream ( const pcOut : TSettingsOutput ); override;
+        procedure ReadFromStream ( const pcStream : TSettingsInput ); override;
+        property Enabled : boolean Read fbEnabled Write fbEnabled
 
-    property Enabled: boolean Read fbEnabled Write fbEnabled;
+        property Caps : TCapitalisationType Read feCaps Write feCaps
 
-    property Caps: TCapitalisationType Read feCaps Write feCaps;
-
-    property RemoveComments: boolean Read fbRemoveComments Write fbRemoveComments;
-    property RemoveWhiteSpace: boolean Read fbRemoveWhiteSpace Write fbRemoveWhiteSpace;
-    property RemoveIndent: boolean Read fbRemoveIndent Write fbRemoveIndent;
-    property RebreakLines: boolean Read fbRebreakLines Write fbRebreakLines;
-
-  end;
+        property RemoveComments : boolean Read fbRemoveComments Write fbRemoveComments
+        property RemoveWhiteSpace : boolean Read fbRemoveWhiteSpace Write fbRemoveWhiteSpace
+        property RemoveIndent : boolean Read fbRemoveIndent Write fbRemoveIndent
+        property RebreakLines : boolean Read fbRebreakLines Write fbRebreakLines
 
 implementation
 
 const
-  { obfuscation settings }
-  REG_ENABLED = 'Enabled';
+    { obfuscation settings }
+    REG_ENABLED = 'Enabled'
 
-  REG_CAPS = 'Caps';
-  REG_REMOVE_COMMENTS = 'RemoveComments';
-  REG_REMOVE_WHITESPACE = 'RemoveWhiteSpace';
-  REG_REMOVE_INDENT = 'RemoveIndent';
-  REG_REBREAK_LINES = 'RebreakLines';
+    REG_CAPS = 'Caps'
+    REG_REMOVE_COMMENTS = 'RemoveComments'
+    REG_REMOVE_WHITESPACE = 'RemoveWhiteSpace'
+    REG_REMOVE_INDENT = 'RemoveIndent'
+    REG_REBREAK_LINES = 'RebreakLines'
 
+    { TSetObfuscate }
 
-  { TSetObfuscate }
+constructor TSetObfuscate . Create:
+    inherited
+    SetSection ( 'Obfuscate' )
 
-constructor TSetObfuscate.Create;
-begin
-  inherited;
-  SetSection('Obfuscate');
-end;
+procedure TSetObfuscate . ReadFromStream ( const pcStream : TSettingsInput ):
+    Assert ( pcStream <> nil )
 
-procedure TSetObfuscate.ReadFromStream(const pcStream: TSettingsInput);
-begin
-  Assert(pcStream <> nil);
+    fbEnabled := pcStream . Read ( REG_ENABLED , False )
 
-  fbEnabled := pcStream.Read(REG_ENABLED, False);
+    feCaps := TCapitalisationType ( pcStream . Read ( REG_CAPS , Ord ( ctLower ) ) )
 
-  feCaps := TCapitalisationType(pcStream.Read(REG_CAPS, Ord(ctLower)));
+    fbRemoveComments := pcStream . Read ( REG_REMOVE_COMMENTS , True )
+    fbRemoveWhiteSpace := pcStream . Read ( REG_REMOVE_WHITESPACE , True )
+    fbRemoveIndent := pcStream . Read ( REG_REMOVE_INDENT , True )
+    fbRebreakLines := pcStream . Read ( REG_REBREAK_LINES , True )
 
-  fbRemoveComments   := pcStream.Read(REG_REMOVE_COMMENTS, True);
-  fbRemoveWhiteSpace := pcStream.Read(REG_REMOVE_WHITESPACE, True);
-  fbRemoveIndent     := pcStream.Read(REG_REMOVE_INDENT, True);
-  fbRebreakLines     := pcStream.Read(REG_REBREAK_LINES, True);
-end;
+procedure TSetObfuscate . WriteToStream ( const pcOut : TSettingsOutput ):
+    Assert ( pcOut <> nil )
 
-procedure TSetObfuscate.WriteToStream(const pcOut: TSettingsOutput);
-begin
-  Assert(pcOut <> nil);
-
-  pcOut.Write(REG_ENABLED, fbEnabled);
-  pcOut.Write(REG_CAPS, Ord(feCaps));
-  pcOut.Write(REG_REMOVE_COMMENTS, fbRemoveComments);
-  pcOut.Write(REG_REMOVE_WHITESPACE, fbRemoveWhiteSpace);
-  pcOut.Write(REG_REMOVE_INDENT, fbRemoveIndent);
-  pcOut.Write(REG_REBREAK_LINES, fbRebreakLines);
-
-end;
+    pcOut . Write ( REG_ENABLED , fbEnabled )
+    pcOut . Write ( REG_CAPS , Ord ( feCaps ) )
+    pcOut . Write ( REG_REMOVE_COMMENTS , fbRemoveComments )
+    pcOut . Write ( REG_REMOVE_WHITESPACE , fbRemoveWhiteSpace )
+    pcOut . Write ( REG_REMOVE_INDENT , fbRemoveIndent )
+    pcOut . Write ( REG_REBREAK_LINES , fbRebreakLines )
 
 end.

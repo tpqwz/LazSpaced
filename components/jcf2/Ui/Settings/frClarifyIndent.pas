@@ -1,4 +1,4 @@
-unit frClarifyIndent;
+unit frClarifyIndent
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,211 +29,181 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Classes, StdCtrls, Spin,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , Spin , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfClarifyIndent }
+    { TfClarifyIndent }
 
-  TfClarifyIndent = class(TAbstractIDEOptionsEditor)
-    cbIndentEndTryBlockAsCode: TCheckBox;
-    cbIndentExtraOrphanTryBlocks: TCheckBox;
-    cbIndentExtraTryBlockKeywords: TCheckBox;
-    cbIndentCaseLabels: TCheckBox;
-    cbIndentInterfaceGuid: TCheckBox;
-    cbIndentLabels: TComboBox;
-    cbIndentBeginEndBlocks: TCheckBox;
-    eIndentTryFinallyExceptSpaces: TSpinEdit;
-    Label2: TLabel;
-    edtIndentSpaces: TSpinEdit;
-    gbOptions: TGroupBox;
-    cbIndentBeginEnd: TCheckBox;
-    eIndentBeginEndSpaces: TSpinEdit;
-    cbHasFirstLevelIndent: TCheckBox;
-    eFirstLevelIndent: TSpinEdit;
-    cbKeepWithInProc: TCheckBox;
-    cbKeepWithInGlobals: TCheckBox;
-    cbKeepWithInClassDef: TCheckBox;
-    cbKeepWithElsewhere: TCheckBox;
-    cbIndentIfElse: TCheckBox;
-    cbIndentCaseElse: TCheckBox;
-    cbIndentLibraryProcs: TCheckBox;
-    cbIndentProcedureBody: TCheckBox;
-    cbIndentNestedTypes: TCheckBox;
-    cbIndentVarAndConstInClass: TCheckBox;
-    lbIndentLabels: TLabel;
-    procedure cbIndentBeginEndClick(Sender: TObject);
-    procedure cbHasFirstLevelIndentClick(Sender: TObject);
-    procedure cbIndentExtraTryBlockKeywordsClick(Sender: TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfClarifyIndent = class ( TAbstractIDEOptionsEditor ):
+        cbIndentEndTryBlockAsCode : TCheckBox
+        cbIndentExtraOrphanTryBlocks : TCheckBox
+        cbIndentExtraTryBlockKeywords : TCheckBox
+        cbIndentCaseLabels : TCheckBox
+        cbIndentInterfaceGuid : TCheckBox
+        cbIndentLabels : TComboBox
+        cbIndentBeginEndBlocks : TCheckBox
+        eIndentTryFinallyExceptSpaces : TSpinEdit
+        Label2 : TLabel
+        edtIndentSpaces : TSpinEdit
+        gbOptions : TGroupBox
+        cbIndentBeginEnd : TCheckBox
+        eIndentBeginEndSpaces : TSpinEdit
+        cbHasFirstLevelIndent : TCheckBox
+        eFirstLevelIndent : TSpinEdit
+        cbKeepWithInProc : TCheckBox
+        cbKeepWithInGlobals : TCheckBox
+        cbKeepWithInClassDef : TCheckBox
+        cbKeepWithElsewhere : TCheckBox
+        cbIndentIfElse : TCheckBox
+        cbIndentCaseElse : TCheckBox
+        cbIndentLibraryProcs : TCheckBox
+        cbIndentProcedureBody : TCheckBox
+        cbIndentNestedTypes : TCheckBox
+        cbIndentVarAndConstInClass : TCheckBox
+        lbIndentLabels : TLabel
+        procedure cbIndentBeginEndClick ( Sender : TObject )
+        procedure cbHasFirstLevelIndentClick ( Sender : TObject )
+        procedure cbIndentExtraTryBlockKeywordsClick ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, JcfUIConsts, JcfIdeRegister, SettingsTypes;
+uses JcfSettings , JcfUIConsts , JcfIdeRegister , SettingsTypes
 
-constructor TfClarifyIndent.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_INDENTATION;
-end;
+constructor TfClarifyIndent . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_INDENTATION;
 
-function TfClarifyIndent.GetTitle: String;
-begin
-  Result := lisIndentIndentation;
-end;
+function TfClarifyIndent . GetTitle : String:
+    Result := lisIndentIndentation
 
-procedure TfClarifyIndent.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  Label2.Caption := lisIndentBlockIndentationSpaces;
-  gbOptions.Caption := lisIndentOptions;
-  cbIndentBeginEnd.Caption := lisIndentExtraIndentForBeginEnd;
-  cbHasFirstLevelIndent.Caption := lisIndentDifferentIndentForFirstLevel;
-  cbKeepWithInProc.Caption := lisIndentKeepSingleLineCommentsWithCodeInProcs;
-  cbKeepWithInGlobals.Caption :=
-    lisIndentKeepSingleLineCommentsWithCodeInGlobals;
-  cbKeepWithInClassDef.Caption :=
-    lisIndentKeepSingleLineCommentsWithCodeInClassDefs;
-  cbKeepWithElsewhere.Caption :=
-    lisIndentKeepSingleLineCommentsWithCodeElsewhere;
-  cbIndentIfElse.Caption := lisIndentExtraIndentForIfElseBlocks;
-  cbIndentCaseElse.Caption := lisIndentExtraIndentForCaseElseBlocks;
-  cbIndentCaseLabels.Caption := lisIndentExtraIndentForCaseLabels;
-  cbIndentLibraryProcs.Caption := lisIndentIndentForProceduresInLibrary;
-  cbIndentProcedureBody.Caption := lisIndentIndentForProcedureBody;
-  cbIndentNestedTypes.Caption := lisIndentIndentNestedTypes;
-  cbIndentVarAndConstInClass.Caption := lisIndentIndentVarAndConstInClass;
-  cbIndentInterfaceGuid.Caption := lisIndentExtraIndentForInterfaceGuid;
+procedure TfClarifyIndent . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    Label2 . Caption := lisIndentBlockIndentationSpaces
+    gbOptions . Caption := lisIndentOptions
+    cbIndentBeginEnd . Caption := lisIndentExtraIndentForBeginEnd
+    cbHasFirstLevelIndent . Caption := lisIndentDifferentIndentForFirstLevel
+    cbKeepWithInProc . Caption := lisIndentKeepSingleLineCommentsWithCodeInProcs
+    cbKeepWithInGlobals . Caption := lisIndentKeepSingleLineCommentsWithCodeInGlobals
+    cbKeepWithInClassDef . Caption := lisIndentKeepSingleLineCommentsWithCodeInClassDefs
+    cbKeepWithElsewhere . Caption := lisIndentKeepSingleLineCommentsWithCodeElsewhere
+    cbIndentIfElse . Caption := lisIndentExtraIndentForIfElseBlocks
+    cbIndentCaseElse . Caption := lisIndentExtraIndentForCaseElseBlocks
+    cbIndentCaseLabels . Caption := lisIndentExtraIndentForCaseLabels
+    cbIndentLibraryProcs . Caption := lisIndentIndentForProceduresInLibrary
+    cbIndentProcedureBody . Caption := lisIndentIndentForProcedureBody
+    cbIndentNestedTypes . Caption := lisIndentIndentNestedTypes
+    cbIndentVarAndConstInClass . Caption := lisIndentIndentVarAndConstInClass
+    cbIndentInterfaceGuid . Caption := lisIndentExtraIndentForInterfaceGuid
 
-  lbIndentLabels.Caption := lisIndentLabels;
+    lbIndentLabels . Caption := lisIndentLabels
 
-  cbIndentLabels.Items.Clear;
-  cbIndentLabels.Items.Add(lisIndentLabelsStatement);
-  cbIndentLabels.Items.Add(lisIndentLabelsDontIndent);
-  cbIndentLabels.Items.Add(lisIndentLabelsIndentPrevLevel);;
-  cbIndentLabels.Items.Add(lisIndentLabelslIndentToProcedure);
-  cbIndentLabels.Items.Add(lisIndentLabelsIndentX0);
+    cbIndentLabels . Items . Clear
+    cbIndentLabels . Items . Add ( lisIndentLabelsStatement )
+    cbIndentLabels . Items . Add ( lisIndentLabelsDontIndent )
+    cbIndentLabels . Items . Add ( lisIndentLabelsIndentPrevLevel )
+    cbIndentLabels . Items . Add ( lisIndentLabelslIndentToProcedure )
+    cbIndentLabels . Items . Add ( lisIndentLabelsIndentX0 )
 
-  cbIndentExtraTryBlockKeywords.Caption := lisIndentTryFinallyExcept;
-  cbIndentEndTryBlockAsCode.Caption := lisIndentEndTryBlockAsCode;
-  cbIndentExtraOrphanTryBlocks.Caption := lisIndentExtraOrphanTryBlocks;
-  cbIndentBeginEndBlocks.Caption := lisIndentBeginEndBlocks;
-  JCFOptionsFrameDialogs[JCFOptionIndentation] := Self;
-end;
+    cbIndentExtraTryBlockKeywords . Caption := lisIndentTryFinallyExcept
+    cbIndentEndTryBlockAsCode . Caption := lisIndentEndTryBlockAsCode
+    cbIndentExtraOrphanTryBlocks . Caption := lisIndentExtraOrphanTryBlocks
+    cbIndentBeginEndBlocks . Caption := lisIndentBeginEndBlocks
+    JCFOptionsFrameDialogs [ JCFOptionIndentation ] := Self
 
 {-------------------------------------------------------------------------------
   worker procs }
 
-procedure TfClarifyIndent.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Indent do
-  begin
-    edtIndentSpaces.Value    := IndentSpaces;
-    cbIndentBeginEnd.Checked := IndentBeginEnd;
-    eIndentBeginEndSpaces.Value := IndentBeginEndSpaces;
+procedure TfClarifyIndent . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Indent do:
+        edtIndentSpaces . Value := IndentSpaces
+        cbIndentBeginEnd . Checked := IndentBeginEnd
+        eIndentBeginEndSpaces . Value := IndentBeginEndSpaces
 
-    cbIndentLibraryProcs.Checked := IndentLibraryProcs;
+        cbIndentLibraryProcs . Checked := IndentLibraryProcs
 
-    cbHasFirstLevelIndent.Checked := HasFirstLevelIndent;
-    eFirstLevelIndent.Value := FirstLevelIndent;
+        cbHasFirstLevelIndent . Checked := HasFirstLevelIndent
+        eFirstLevelIndent . Value := FirstLevelIndent
 
-    cbKeepWithInProc.Checked     := KeepCommentsWithCodeInProcs;
-    cbKeepWithInGlobals.Checked  := KeepCommentsWithCodeInGlobals;
-    cbKeepWithInClassDef.Checked := KeepCommentsWithCodeInClassDef;
-    cbKeepWithElsewhere.Checked  := KeepCommentsWithCodeElsewhere;
-    cbIndentIfElse.Checked := IndentElse;
-    cbIndentCaseLabels.Checked := IndentCaseLabels;
-    cbIndentCaseElse.Checked := IndentCaseElse;
-    cbIndentProcedureBody.Checked := IndentProcedureBody;
+        cbKeepWithInProc . Checked := KeepCommentsWithCodeInProcs
+        cbKeepWithInGlobals . Checked := KeepCommentsWithCodeInGlobals
+        cbKeepWithInClassDef . Checked := KeepCommentsWithCodeInClassDef
+        cbKeepWithElsewhere . Checked := KeepCommentsWithCodeElsewhere
+        cbIndentIfElse . Checked := IndentElse
+        cbIndentCaseLabels . Checked := IndentCaseLabels
+        cbIndentCaseElse . Checked := IndentCaseElse
+        cbIndentProcedureBody . Checked := IndentProcedureBody
 
-    cbIndentNestedTypes.Checked := IndentNestedTypes;
-    cbIndentVarAndConstInClass.Checked := IndentVarAndConstInClass;
-    cbIndentInterfaceGuid.Checked := IndentInterfaceGuid;
-    cbIndentLabels.ItemIndex := Ord(IndentLabels);
+        cbIndentNestedTypes . Checked := IndentNestedTypes
+        cbIndentVarAndConstInClass . Checked := IndentVarAndConstInClass
+        cbIndentInterfaceGuid . Checked := IndentInterfaceGuid
+        cbIndentLabels . ItemIndex := Ord ( IndentLabels )
 
-    cbIndentExtraTryBlockKeywords.Checked := IndentExtraTryBlockKeyWords;
-    eIndentTryFinallyExceptSpaces.Value := IndentExtraTryBlockKeyWordsSpaces;
-    eIndentTryFinallyExceptSpaces.Enabled := IndentExtraTryBlockKeyWords;
-    cbIndentEndTryBlockAsCode.Checked := IndentEndTryBlockAsCode;
-    cbIndentExtraOrphanTryBlocks.Checked := IndentExtraOrphanTryBlocks;
-    cbIndentBeginEndBlocks.Checked := IndentBeginEndBlocks;
-  end;
+        cbIndentExtraTryBlockKeywords . Checked := IndentExtraTryBlockKeyWords
+        eIndentTryFinallyExceptSpaces . Value := IndentExtraTryBlockKeyWordsSpaces
+        eIndentTryFinallyExceptSpaces . Enabled := IndentExtraTryBlockKeyWords
+        cbIndentEndTryBlockAsCode . Checked := IndentEndTryBlockAsCode
+        cbIndentExtraOrphanTryBlocks . Checked := IndentExtraOrphanTryBlocks
+        cbIndentBeginEndBlocks . Checked := IndentBeginEndBlocks
 
-  cbIndentBeginEndClick(nil);
-  cbHasFirstLevelIndentClick(nil);
-end;
+    cbIndentBeginEndClick ( nil )
+    cbHasFirstLevelIndentClick ( nil )
 
-procedure TfClarifyIndent.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
+procedure TfClarifyIndent . WriteSettings ( AOptions : TAbstractIDEOptions ):
 
-  with FormattingSettings.Indent do
-  begin
-    IndentSpaces   := edtIndentSpaces.Value;
-    IndentBeginEnd := cbIndentBeginEnd.Checked;
-    IndentBeginEndSpaces := eIndentBeginEndSpaces.Value;
+    with FormattingSettings . Indent do:
+        IndentSpaces := edtIndentSpaces . Value
+        IndentBeginEnd := cbIndentBeginEnd . Checked
+        IndentBeginEndSpaces := eIndentBeginEndSpaces . Value
 
-    IndentLibraryProcs := cbIndentLibraryProcs.Checked;
+        IndentLibraryProcs := cbIndentLibraryProcs . Checked
 
-    HasFirstLevelIndent := cbHasFirstLevelIndent.Checked;
-    FirstLevelIndent    := eFirstLevelIndent.Value;
+        HasFirstLevelIndent := cbHasFirstLevelIndent . Checked
+        FirstLevelIndent := eFirstLevelIndent . Value
 
-    KeepCommentsWithCodeInProcs    := cbKeepWithInProc.Checked;
-    KeepCommentsWithCodeInGlobals  := cbKeepWithInGlobals.Checked;
-    KeepCommentsWithCodeInClassDef := cbKeepWithInClassDef.Checked;
-    KeepCommentsWithCodeElsewhere  := cbKeepWithElsewhere.Checked;
-    IndentElse := cbIndentIfElse.Checked;
-    IndentCaseLabels := cbIndentCaseLabels.Checked;
-    IndentCaseElse := cbIndentCaseElse.Checked;
-    IndentProcedureBody := cbIndentProcedureBody.Checked;
+        KeepCommentsWithCodeInProcs := cbKeepWithInProc . Checked
+        KeepCommentsWithCodeInGlobals := cbKeepWithInGlobals . Checked
+        KeepCommentsWithCodeInClassDef := cbKeepWithInClassDef . Checked
+        KeepCommentsWithCodeElsewhere := cbKeepWithElsewhere . Checked
+        IndentElse := cbIndentIfElse . Checked
+        IndentCaseLabels := cbIndentCaseLabels . Checked
+        IndentCaseElse := cbIndentCaseElse . Checked
+        IndentProcedureBody := cbIndentProcedureBody . Checked
 
-    IndentNestedTypes := cbIndentNestedTypes.Checked;
-    IndentVarAndConstInClass := cbIndentVarAndConstInClass.Checked;
-    IndentInterfaceGuid := cbIndentInterfaceGuid.Checked;
-    IndentLabels := TIndentLabels(cbIndentLabels.ItemIndex);
+        IndentNestedTypes := cbIndentNestedTypes . Checked
+        IndentVarAndConstInClass := cbIndentVarAndConstInClass . Checked
+        IndentInterfaceGuid := cbIndentInterfaceGuid . Checked
+        IndentLabels := TIndentLabels ( cbIndentLabels . ItemIndex )
 
-    IndentExtraTryBlockKeyWords := cbIndentExtraTryBlockKeywords.Checked;
-    IndentExtraTryBlockKeyWordsSpaces := eIndentTryFinallyExceptSpaces.Value;
-    IndentEndTryBlockAsCode := cbIndentEndTryBlockAsCode.Checked;
-    IndentExtraOrphanTryBlocks := cbIndentExtraOrphanTryBlocks.Checked;
-    IndentBeginEndBlocks := cbIndentBeginEndBlocks.Checked;
-  end;
-end;
+        IndentExtraTryBlockKeyWords := cbIndentExtraTryBlockKeywords . Checked
+        IndentExtraTryBlockKeyWordsSpaces := eIndentTryFinallyExceptSpaces . Value
+        IndentEndTryBlockAsCode := cbIndentEndTryBlockAsCode . Checked
+        IndentExtraOrphanTryBlocks := cbIndentExtraOrphanTryBlocks . Checked
+        IndentBeginEndBlocks := cbIndentBeginEndBlocks . Checked
 
-class function TfClarifyIndent.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfClarifyIndent . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 {-------------------------------------------------------------------------------
   event handlers }
 
-procedure TfClarifyIndent.cbIndentBeginEndClick(Sender: TObject);
-begin
-  eIndentBeginEndSpaces.Enabled := cbIndentBeginEnd.Checked;
-end;
+procedure TfClarifyIndent . cbIndentBeginEndClick ( Sender : TObject ):
+    eIndentBeginEndSpaces . Enabled := cbIndentBeginEnd . Checked
 
-procedure TfClarifyIndent.cbHasFirstLevelIndentClick(Sender: TObject);
-begin
-  eFirstLevelIndent.Enabled := cbHasFirstLevelIndent.Checked;
-end;
+procedure TfClarifyIndent . cbHasFirstLevelIndentClick ( Sender : TObject ):
+    eFirstLevelIndent . Enabled := cbHasFirstLevelIndent . Checked
 
-procedure TfClarifyIndent.cbIndentExtraTryBlockKeywordsClick(Sender: TObject);
-begin
-  eIndentTryFinallyExceptSpaces.Enabled := cbIndentExtraTryBlockKeywords.Checked;
-end;
+procedure TfClarifyIndent . cbIndentExtraTryBlockKeywordsClick ( Sender : TObject ):
+    eIndentTryFinallyExceptSpaces . Enabled := cbIndentExtraTryBlockKeywords . Checked
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfClarifyIndent, JCFOptionIndentation, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfClarifyIndent , JCFOptionIndentation , JCFOptionClarify )
 end.

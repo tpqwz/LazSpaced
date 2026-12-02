@@ -20,70 +20,56 @@
 
  Author: Balázs Székely
 }
-unit onlinepackagemanagerintf;
+unit onlinepackagemanagerintf
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 {$R opkman.res}
 
-uses
-  Classes,
-  // LCL
-  LCLType,
-  // IdeIntf
-  MenuIntf, IDECommands, ToolBarIntf, PackageLinkIntf,
-  // OPM
-  opkman_serializablepackages;
+// LCL
+// IdeIntf
+// OPM
+uses Classes , LCLType , MenuIntf , IDECommands , ToolBarIntf , PackageLinkIntf , opkman_serializablepackages
 
-procedure Register;
+procedure Register
 
 implementation
-uses opkman_const, opkman_mainfrm, opkman_maindm, opkman_intf;
+uses opkman_const , opkman_mainfrm , opkman_maindm , opkman_intf
 
-procedure IDEMenuSectionClicked(Sender: TObject);
-begin
-  if SerializablePackages = nil then
-    exit;
-  MainFrm := TMainFrm.Create(nil);
-  try
-    MainFrm.ShowModal;
-  finally
-    MainFrm.Free;
-    MainFrm := nil;
-  end;
-end;
+procedure IDEMenuSectionClicked ( Sender : TObject ):
+    if SerializablePackages = nil then:
+        exit
+    MainFrm := TMainFrm . Create ( nil )
+    try:
+        MainFrm . ShowModal
+    finally:
+        MainFrm . Free
+        MainFrm := nil
 
-procedure Register;
-var
-  IDEShortCutX: TIDEShortCut;
-  IDECommandCategory: TIDECommandCategory;
-  IDECommand: TIDECommand;
-begin
-  IDEShortCutX := IDEShortCut(VK_O, [ssCtrl, ssAlt, ssShift], VK_UNKNOWN, []);
-  IDECommandCategory := IDECommandList.FindCategoryByName('Components');
-  IDECommand := nil;
-  if IDECommandCategory <> nil then
-  begin
-    IDECommand := RegisterIDECommand(IDECommandCategory, 'Online Package Manager',
-      rsLazarusPackageManager, IDEShortCutX, nil, @IDEMenuSectionClicked);
-    if IDECommand <> nil then
-      RegisterIDEButtonCommand(IDECommand);
-  end;
-  RegisterIDEMenuCommand(itmPkgGraphSection, 'Online Package Manager',
-    rsMenuLazarusPackageManager, nil, @IDEMenuSectionClicked, IDECommand, 'pkg_opm');
+procedure Register:
+    var
+        IDEShortCutX : TIDEShortCut
+        IDECommandCategory : TIDECommandCategory
+        IDECommand : TIDECommand
+    IDEShortCutX := IDEShortCut ( VK_O , [ ssCtrl , ssAlt , ssShift ] , VK_UNKNOWN , [ ] )
+    IDECommandCategory := IDECommandList . FindCategoryByName ( 'Components' )
+    IDECommand := nil
+    if IDECommandCategory <> nil then:
+        IDECommand := RegisterIDECommand ( IDECommandCategory , 'Online Package Manager' , rsLazarusPackageManager , IDEShortCutX , nil , @ IDEMenuSectionClicked )
+        if IDECommand <> nil then:
+            RegisterIDEButtonCommand ( IDECommand )
+    RegisterIDEMenuCommand ( itmPkgGraphSection , 'Online Package Manager' , rsMenuLazarusPackageManager , nil , @ IDEMenuSectionClicked , IDECommand , 'pkg_opm' )
 
-  RegisterIDEMenuCommand(ComponentPalettePageDropDownExtraEntries, 'Online Package Manager',
-    rsMenuLazarusPackageManager, nil, @IDEMenuSectionClicked, nil, 'pkg_opm');
-end;
+    RegisterIDEMenuCommand ( ComponentPalettePageDropDownExtraEntries , 'Online Package Manager' , rsMenuLazarusPackageManager , nil , @ IDEMenuSectionClicked , nil , 'pkg_opm' )
 
 initialization
-  MainDM := TMainDM.Create(nil);
-  OPMInterface := TOPMInterfaceEx.Create;
+MainDM := TMainDM . Create ( nil )
+OPMInterface := TOPMInterfaceEx . Create
 
 finalization
-  OPMInterface.Free;
-  MainDM.Free;
+OPMInterface . Free
+MainDM . Free
 end.
-

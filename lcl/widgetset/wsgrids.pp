@@ -14,141 +14,117 @@
   for details about the license.
  *****************************************************************************
 }
-unit WSGrids;
+unit WSGrids
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$I lcl_defines.inc}
 
 interface
 ////////////////////////////////////////////////////
-// I M P O R T A N T                                
+// I M P O R T A N T
 ////////////////////////////////////////////////////
 // 1) Only class methods allowed
 // 2) Class methods have to be published and virtual
 // 3) To get as little as posible circles, the uses
-//    clause should contain only those LCL units 
+//    clause should contain only those LCL units
 //    needed for registration. WSxxx units are OK
-// 4) To improve speed, register only classes in the 
-//    initialization section which actually 
+// 4) To improve speed, register only classes in the
+//    initialization section which actually
 //    implement something
 // 5) To enable your XXX widgetset units, look at
 //    the uses clause of the XXXintf.pp
 ////////////////////////////////////////////////////
-uses
 ////////////////////////////////////////////////////
 // To get as little as posible circles,
 // uncomment only when needed for registration
 ////////////////////////////////////////////////////
-  LCLType, Types, Controls, StdCtrls, Grids, LazUTF8, Graphics,
 ////////////////////////////////////////////////////
-  WSLCLClasses, WSControls, WSFactory;
+uses LCLType , Types , Controls , StdCtrls , Grids , LazUTF8 , Graphics , WSLCLClasses , WSControls , WSFactory
 
 type
-  { TWSCustomGrid }
+    { TWSCustomGrid }
 
-  TWSCustomGrid = class(TWSCustomControl)
-  published
-    class procedure SendCharToEditor(AEditor:TWinControl; Ch: TUTF8Char); virtual;
-    class function InvalidateStartY(const FixedHeight, RowOffset: Integer): integer; virtual;
-    class procedure Invalidate(sender: TCustomGrid); virtual; reintroduce;
-    class function GetEditorBoundsFromCellRect(ACanvas: TCanvas;
-      const ACellRect: TRect; const AColumnLayout: TTextLayout): TRect; virtual;
-    class function GetPickListEditorBoundsFromCellRect(ACanvas: TCanvas;
-      var ACellRect: TRect; const AColumnLayout: TTextLayout): Boolean; virtual;
-  end;
-  TWSCustomGridClass = class of TWSCustomgrid;
+    TWSCustomGrid = class ( TWSCustomControl ):
+        published
+        class procedure SendCharToEditor ( AEditor : TWinControl ; Ch : TUTF8Char ); virtual;
+        class function InvalidateStartY ( const FixedHeight , RowOffset : Integer ) : integer; virtual;
+        class procedure Invalidate ( sender : TCustomGrid ); virtual; reintroduce;
+        class function GetEditorBoundsFromCellRect ( ACanvas : TCanvas ; const ACellRect : TRect ; const AColumnLayout : TTextLayout ) : TRect; virtual;
+        class function GetPickListEditorBoundsFromCellRect ( ACanvas : TCanvas ; var ACellRect : TRect ; const AColumnLayout : TTextLayout ) : Boolean; virtual;
+    TWSCustomGridClass = class of TWSCustomgrid
 
-  { WidgetSetRegistration }
+    { WidgetSetRegistration }
 
-  function RegisterCustomGrid: Boolean;
+function RegisterCustomGrid : Boolean
 
 implementation
-uses
-  LCLIntf;
+uses LCLIntf
 
 type
-  TCustomGridAccess=class(TCustomGrid)
-  end;
+    TCustomGridAccess = class ( TCustomGrid ):
 
-{ TWSCustomGrid }
+    { TWSCustomGrid }
 
-class procedure TWSCustomGrid.SendCharToEditor(AEditor:TWinControl;
-  Ch: TUTF8Char);
-var
-  GMsg: TGridMessage;
-  GridEditor: boolean;
-begin
-  GMsg.Grid := nil;
-  GMsg.Options:= 0;
-  GMsg.LclMsg.Msg:=GM_GETGRID;
-  AEditor.Dispatch(GMsg);
-  GridEditor := (GMsg.Options and EO_IMPLEMENTED<>0) and (GMsg.Grid<>nil);
+class procedure TWSCustomGrid . SendCharToEditor ( AEditor : TWinControl ; Ch : TUTF8Char ):
+    var
+        GMsg : TGridMessage
+        GridEditor : boolean
+    GMsg . Grid := nil
+    GMsg . Options := 0
+    GMsg . LclMsg . Msg := GM_GETGRID
+    AEditor . Dispatch ( GMsg )
+    GridEditor := ( GMsg . Options and EO_IMPLEMENTED <> 0 ) and ( GMsg . Grid <> nil )
 
-  GMsg.LclMsg.Msg:=GM_SETVALUE;
-  if Ch=#8 then // backspace
-    GMsg.Value:=''
-  else
-    GMsg.Value:=Ch;
+    GMsg . LclMsg . Msg := GM_SETVALUE
+    if Ch = #8 then:
+        // backspace
+        GMsg . Value := ''
+    else:
+        GMsg . Value := Ch
 
-  if GridEditor then
-    AEditor.Dispatch(GMsg)
-  else begin
-    // TODO: Find a generic way ...
-    if AEditor is TCustomEdit then begin
-      TCustomEdit(AEditor).Text:=GMsg.Value;
-      TCustomEdit(AEditor).SelStart:=UTF8Length(GMsg.Value);
-    end else
-    if AEditor is TCustomCombobox then begin
-      TCustomCombobox(AEditor).Text:=GMsg.Value;
-      TCustomCombobox(AEditor).SelStart:=UTF8Length(GMsg.Value);
-    end;
-  end;
+    if GridEditor then:
+        AEditor . Dispatch ( GMsg )
+    else:
+        // TODO: Find a generic way ...
+        if AEditor is TCustomEdit then:
+            TCustomEdit ( AEditor ) . Text := GMsg . Value
+            TCustomEdit ( AEditor ) . SelStart := UTF8Length ( GMsg . Value )
+        else if AEditor is TCustomCombobox then:
+            TCustomCombobox ( AEditor ) . Text := GMsg . Value
+            TCustomCombobox ( AEditor ) . SelStart := UTF8Length ( GMsg . Value )
 
-  // make sure the grid is notified that some text is changed, some
-  // widgets do not notify when they are modified programmatically.
-  if GMsg.Grid<>nil then
-    with TCustomGridAccess(GMsg.Grid) do
-      EditorTextChanged(Col, Row, GMsg.Value);
-end;
+    // make sure the grid is notified that some text is changed, some
+    // widgets do not notify when they are modified programmatically.
+    if GMsg . Grid <> nil then:
+        with TCustomGridAccess ( GMsg . Grid ) do:
+            EditorTextChanged ( Col , Row , GMsg . Value )
 
-class function TWSCustomGrid.GetEditorBoundsFromCellRect(ACanvas: TCanvas;
-  const ACellRect: TRect; const AColumnLayout: TTextLayout): TRect;
-begin
-  Result := ACellRect;
-  Dec(Result.Right);
-  Dec(Result.Bottom);
-end;
+class function TWSCustomGrid . GetEditorBoundsFromCellRect ( ACanvas : TCanvas ; const ACellRect : TRect ; const AColumnLayout : TTextLayout ) : TRect:
+    Result := ACellRect
+    Dec ( Result . Right )
+    Dec ( Result . Bottom )
 
-class function TWSCustomGrid.GetPickListEditorBoundsFromCellRect(
-  ACanvas: TCanvas; var ACellRect: TRect; const AColumnLayout: TTextLayout
-  ): Boolean;
-begin
-  Result:= False;
-end;
+class function TWSCustomGrid . GetPickListEditorBoundsFromCellRect ( ACanvas : TCanvas ; var ACellRect : TRect ; const AColumnLayout : TTextLayout ) : Boolean:
+    Result := False
 
-class function TWSCustomGrid.InvalidateStartY(const FixedHeight,
-  RowOffset: Integer): integer;
-begin
-  result := FixedHeight;
-end;
+class function TWSCustomGrid . InvalidateStartY ( const FixedHeight , RowOffset : Integer ) : integer:
+    result := FixedHeight
 
-class procedure TWSCustomGrid.Invalidate(sender: TCustomGrid);
-begin
-  // override in widgetset level if needed
-end;
+class procedure TWSCustomGrid . Invalidate ( sender : TCustomGrid ):
+    // override in widgetset level if needed
 
 { WidgetSetRegistration }
 
-function RegisterCustomGrid: Boolean;
-const
-  Done: Boolean = False;
-begin
-  Result := False;
-  if Done then exit;
-  if not WSRegisterCustomGrid then
-    RegisterWSComponent(TCustomGrid, TWSCustomGrid);
-  Done := True;
-  Result := True;
-end;
+function RegisterCustomGrid : Boolean:
+    const
+        Done : Boolean = False
+    Result := False
+    if Done then:
+        exit
+    if not WSRegisterCustomGrid then:
+        RegisterWSComponent ( TCustomGrid , TWSCustomGrid )
+    Done := True
+    Result := True
 
 end.

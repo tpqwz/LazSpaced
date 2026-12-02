@@ -1,40 +1,39 @@
-unit fdt_classof;
+unit fdt_classof
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 type
-  TClassOfMy = class of TMy{declaration:fdt_classof.TMy};
-  TClass1OfMy = class of TMy{declaration:fdt_classof.TMy} deprecated 'abc' experimental;
+    {declaration:fdt_classof.TMy}
+    TClassOfMy = class of TMy
+    {declaration:fdt_classof.TMy}
+    TClass1OfMy = class of TMy deprecated 'abc' experimental
 
-  { TMy }
+    { TMy }
 
-  TMy = class(TObject)
-  public
-    class procedure Run;
-  end;
+    TMy = class ( TObject ):
+        public
+        class procedure Run
 
-  TClass2OfMy = class of fdt_classof.TMy{declaration!:fdt_classof.TMy};
+    {declaration!:fdt_classof.TMy}
+    TClass2OfMy = class of fdt_classof . TMy
 
-procedure DoIt;
+procedure DoIt
 
 implementation
 
-procedure DoIt;
-var
-  c: TClassOfMy{declaration:fdt_classof.TClassOfMy};
-begin
-  c:=nil;
-  c.Run{declaration:fdt_classof.TMy.Run};
-end;
+procedure DoIt:
+    var
+        {declaration:fdt_classof.TClassOfMy}
+        c : TClassOfMy
+    c := nil
+    {declaration:fdt_classof.TMy.Run}
+    c . Run
 
 { TMy }
 
-class procedure TMy.Run;
-begin
-
-end;
+class procedure TMy . Run:
 
 end.
-

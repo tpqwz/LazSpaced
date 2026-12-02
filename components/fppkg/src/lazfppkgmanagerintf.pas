@@ -27,53 +27,44 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit lazfppkgmanagerintf;
+unit lazfppkgmanagerintf
 
 interface
 
-uses
-  LCLtype, LResources,
-  LazUtilities,
-  fppkg_mainfrm, fppkg_const;
+uses LCLtype , LResources , LazUtilities , fppkg_mainfrm , fppkg_const
 
-procedure Register;
+procedure Register
 
 implementation
 
-uses
-  MenuIntf, IDECommands, Controls, Forms, Dialogs;
+uses MenuIntf , IDECommands , Controls , Forms , Dialogs
 
 var
-  CmdFppkgFrm : TIDECommand;
+    CmdFppkgFrm : TIDECommand
 
-procedure ProcFppkgForm(Sender: TObject);
-begin
-  try
-    FppkgForm := TFppkgForm.Create(nil);
-    FppkgForm.ShowModal;
-  finally
-    FreeThenNil(FppkgForm);
-  end;
-end;
+procedure ProcFppkgForm ( Sender : TObject ):
+    try:
+        FppkgForm := TFppkgForm . Create ( nil )
+        FppkgForm . ShowModal
+    finally:
+        FreeThenNil ( FppkgForm )
 
-procedure Register;
-var
-  Key: TIDEShortCut;
-  Cat: TIDECommandCategory;
-  mnuFppkgSection : TIDEMenuSection;
-begin
-  Key:=IDEShortCut(VK_UNKNOWN,[],VK_UNKNOWN,[]);
+procedure Register:
+    var
+        Key : TIDEShortCut
+        Cat : TIDECommandCategory
+        mnuFppkgSection : TIDEMenuSection
+    Key := IDEShortCut ( VK_UNKNOWN , [ ] , VK_UNKNOWN , [ ] )
 
-  {$ifndef USECustomCategory}
-    Cat:=IDECommandList.CreateCategory(nil, 'LazFppkg', 'Fppkg package manager', IDECmdScopeDesignerOnly);
-  {$else}
-    Cat:=nil;
-  {$endif}
+    {$ifndef USECustomCategory}
+    Cat := IDECommandList . CreateCategory ( nil , 'LazFppkg' , 'Fppkg package manager' , IDECmdScopeDesignerOnly )
+    {$else}
+    Cat := nil
+    {$endif}
 
-  CmdFppkgFrm:=RegisterIDECommand(Cat, 'Fppkg Package Manager', rsShowFppkgPackageManager, Key, nil, @ProcFppkgForm);
+    CmdFppkgFrm := RegisterIDECommand ( Cat , 'Fppkg Package Manager' , rsShowFppkgPackageManager , Key , nil , @ ProcFppkgForm )
 
-  mnuFppkgSection:=RegisterIDESubMenu(itmPkgGraphSection, 'lazfppkg', 'Extra packages', nil, nil);
-  RegisterIDEMenuCommand(mnuFppkgSection, 'Fppkg Package Manager', rsShowFppkgPackageManager, nil, nil, CmdFppkgFrm);
-end;
+    mnuFppkgSection := RegisterIDESubMenu ( itmPkgGraphSection , 'lazfppkg' , 'Extra packages' , nil , nil )
+    RegisterIDEMenuCommand ( mnuFppkgSection , 'Fppkg Package Manager' , rsShowFppkgPackageManager , nil , nil , CmdFppkgFrm )
 
 end.

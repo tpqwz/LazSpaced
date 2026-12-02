@@ -23,184 +23,154 @@
   Abstract:
     Functions and classes to build dependency graphs for groups of pascal units.
 }
-unit CTUnitGroupGraph;
+unit CTUnitGroupGraph
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, AVL_Tree, CTUnitGraph;
+uses Classes , SysUtils , AVL_Tree , CTUnitGraph
 
 type
-  TUGGroup = class;
-  TUGGroups = class;
+    TUGGroup = class
+    TUGGroups = class
 
-  { TUGGroupUnit }
+    { TUGGroupUnit }
 
-  TUGGroupUnit = class(TUGUnit)
-  public
-    Group: TUGGroup;
-  end;
+    TUGGroupUnit = class ( TUGUnit ):
+        public
+        Group : TUGGroup
 
-  TUGGroup = class
-  private
-    FBaseDir: string;
-    FGroups: TUGGroups;
-    FName: string;
-    FUnits: TAVLTree;
-    procedure SetName(AValue: string);
-  public
-    constructor Create(aName: string; TheGroups: TUGGroups);
-    destructor Destroy; override;
-    procedure Clear;
-    procedure AddUnit(anUnit: TUGGroupUnit);
-    procedure RemoveUnit(anUnit: TUGGroupUnit);
-    property Name: string read FName write SetName;
-    property BaseDir: string read FBaseDir write FBaseDir;
-    property Groups: TUGGroups read FGroups;
-    property Units: TAVLTree read FUnits; // tree of TUGGroupUnit sorted for Filename
-  end;
+    TUGGroup = class:
+        private
+        FBaseDir : string
+        FGroups : TUGGroups
+        FName : string
+        FUnits : TAVLTree
+        procedure SetName ( AValue : string )
+        public
+        constructor Create ( aName : string ; TheGroups : TUGGroups )
+        destructor Destroy; override;
+        procedure Clear
+        procedure AddUnit ( anUnit : TUGGroupUnit )
+        procedure RemoveUnit ( anUnit : TUGGroupUnit )
+        property Name : string read FName write SetName
+        property BaseDir : string read FBaseDir write FBaseDir
+        property Groups : TUGGroups read FGroups
+        property Units : TAVLTree read FUnits
+        // tree of TUGGroupUnit sorted for Filename
 
-  { TUGGroups }
+    { TUGGroups }
 
-  TUGGroups = class
-  private
-    fClearing: boolean;
-    FGroups: TAVLTree;
-  public
-    constructor Create(Graph: TUsesGraph);
-    destructor Destroy; override;
-    procedure Clear;
-    function GetGroup(Name: string; CreateIfNotExists: boolean): TUGGroup;
-    property Groups: TAVLTree read FGroups; // tree of TUGGroup sorted for Name
-  end;
+    TUGGroups = class:
+        private
+        fClearing : boolean
+        FGroups : TAVLTree
+        public
+        constructor Create ( Graph : TUsesGraph )
+        destructor Destroy; override;
+        procedure Clear
+        function GetGroup ( Name : string ; CreateIfNotExists : boolean ) : TUGGroup
+        property Groups : TAVLTree read FGroups
+        // tree of TUGGroup sorted for Name
 
-function CompareUGGroupNames(UGGroup1, UGGroup2: Pointer): integer;
-function CompareNameAndUGGroup(NameAnsistring, UGGroup: Pointer): integer;
+function CompareUGGroupNames ( UGGroup1 , UGGroup2 : Pointer ) : integer
+function CompareNameAndUGGroup ( NameAnsistring , UGGroup : Pointer ) : integer
 
 implementation
 
-function CompareUGGroupNames(UGGroup1, UGGroup2: Pointer): integer;
-var
-  Group1: TUGGroup absolute UGGroup1;
-  Group2: TUGGroup absolute UGGroup2;
-begin
-  Result:=SysUtils.CompareText(Group1.Name,Group2.Name);
-end;
+function CompareUGGroupNames ( UGGroup1 , UGGroup2 : Pointer ) : integer:
+    var
+        Group1 : TUGGroup absolute UGGroup1
+        Group2 : TUGGroup absolute UGGroup2
+    Result := SysUtils . CompareText ( Group1 . Name , Group2 . Name )
 
-function CompareNameAndUGGroup(NameAnsistring, UGGroup: Pointer): integer;
-var
-  Group: TUGGroup absolute UGGroup;
-  Name: String;
-begin
-  Name:=AnsiString(NameAnsistring);
-  Result:=SysUtils.CompareText(Name,Group.Name);
-end;
+function CompareNameAndUGGroup ( NameAnsistring , UGGroup : Pointer ) : integer:
+    var
+        Group : TUGGroup absolute UGGroup
+        Name : String
+    Name := AnsiString ( NameAnsistring )
+    Result := SysUtils . CompareText ( Name , Group . Name )
 
 { TUGGroups }
 
-constructor TUGGroups.Create(Graph: TUsesGraph);
-begin
-  if (not Graph.UnitClass.InheritsFrom(TUGGroup))
-  and ((Graph.FilesTree.Count>0) or (Graph.QueuedFilesTree.Count>0)
-     or (Graph.TargetFilesTree.Count>0))
-  then
-    raise Exception.Create('TUGGroups.Create You must create TUGGroups before adding units');
-  FGroups:=TAVLTree.Create(@CompareUGGroupNames);
-  Graph.UnitClass:=TUGGroupUnit;
-end;
+constructor TUGGroups . Create ( Graph : TUsesGraph ):
+    if ( not Graph . UnitClass . InheritsFrom ( TUGGroup ) ) and ( ( Graph . FilesTree . Count > 0 ) or ( Graph . QueuedFilesTree . Count > 0 ) or ( Graph . TargetFilesTree . Count > 0 ) ) then:
+        raise Exception . Create ( 'TUGGroups.Create You must create TUGGroups before adding units' )
+    FGroups := TAVLTree . Create ( @ CompareUGGroupNames )
+    Graph . UnitClass := TUGGroupUnit
 
-destructor TUGGroups.Destroy;
-begin
-  Clear;
-  FreeAndNil(FGroups);
-  inherited Destroy;
-end;
+destructor TUGGroups . Destroy:
+    Clear
+    FreeAndNil ( FGroups )
+    inherited Destroy
 
-procedure TUGGroups.Clear;
-begin
-  if FGroups=nil then exit;
-  fClearing:=true;
-  try
-    FGroups.FreeAndClear;
-  finally
-    fClearing:=false;
-  end;
-end;
+procedure TUGGroups . Clear:
+    if FGroups = nil then:
+        exit
+    fClearing := true
+    try:
+        FGroups . FreeAndClear
+    finally:
+        fClearing := false
 
-function TUGGroups.GetGroup(Name: string; CreateIfNotExists: boolean): TUGGroup;
-var
-  Node: TAVLTreeNode;
-begin
-  Node:=FGroups.FindKey(Pointer(Name),@CompareNameAndUGGroup);
-  if Node<>nil then begin
-    Result:=TUGGroup(Node.Data);
-  end else if CreateIfNotExists then begin
-    Result:=TUGGroup.Create(Name,Self);
-    FGroups.Add(Result);
-  end else
-   Result:=nil;
-end;
+function TUGGroups . GetGroup ( Name : string ; CreateIfNotExists : boolean ) : TUGGroup:
+    var
+        Node : TAVLTreeNode
+    Node := FGroups . FindKey ( Pointer ( Name ) , @ CompareNameAndUGGroup )
+    if Node <> nil then:
+        Result := TUGGroup ( Node . Data )
+    else if CreateIfNotExists then:
+        Result := TUGGroup . Create ( Name , Self )
+        FGroups . Add ( Result )
+    else:
+        Result := nil
 
 { TUGGroup }
 
-procedure TUGGroup.SetName(AValue: string);
-begin
-  if FName=AValue then Exit;
-  if Groups.GetGroup(AValue,false)<>nil then
-    raise Exception.Create('TUGGroup.SetName name already exists');
-  Groups.fGroups.Remove(Self);
-  FName:=AValue;
-  Groups.fGroups.Add(Self);
-end;
+procedure TUGGroup . SetName ( AValue : string ):
+    if FName = AValue then:
+        Exit
+    if Groups . GetGroup ( AValue , false ) <> nil then:
+        raise Exception . Create ( 'TUGGroup.SetName name already exists' )
+    Groups . fGroups . Remove ( Self )
+    FName := AValue
+    Groups . fGroups . Add ( Self )
 
-constructor TUGGroup.Create(aName: string; TheGroups: TUGGroups);
-begin
-  FName:=aName;
-  FGroups:=TheGroups;
-  FUnits:=TAVLTree.Create(@CompareUGUnitFilenames);
-end;
+constructor TUGGroup . Create ( aName : string ; TheGroups : TUGGroups ):
+    FName := aName
+    FGroups := TheGroups
+    FUnits := TAVLTree . Create ( @ CompareUGUnitFilenames )
 
-destructor TUGGroup.Destroy;
-begin
-  Clear;
-  if not Groups.fClearing then
-    Groups.FGroups.Remove(Self);
-  fGroups:=nil;
-  FreeAndNil(FUnits);
-  inherited Destroy;
-end;
+destructor TUGGroup . Destroy:
+    Clear
+    if not Groups . fClearing then:
+        Groups . FGroups . Remove ( Self )
+    fGroups := nil
+    FreeAndNil ( FUnits )
+    inherited Destroy
 
-procedure TUGGroup.Clear;
-var
-  Node: TAVLTreeNode;
-begin
-  Node:=FUnits.FindLowest;
-  while Node<>nil do begin
-    TUGGroupUnit(Node.Data).Group:=nil;
-    Node:=FUnits.FindSuccessor(Node);
-  end;
-  FUnits.Clear;
-end;
+procedure TUGGroup . Clear:
+    var
+        Node : TAVLTreeNode
+    Node := FUnits . FindLowest
+    while Node <> nil do:
+        TUGGroupUnit ( Node . Data ) . Group := nil
+        Node := FUnits . FindSuccessor ( Node )
+    FUnits . Clear
 
-procedure TUGGroup.AddUnit(anUnit: TUGGroupUnit);
-begin
-  if anUnit.Group<>nil then begin
-    anUnit.Group.FUnits.Remove(anUnit);
-    anUnit.Group:=nil;
-  end;
-  FUnits.Add(anUnit);
-  anUnit.Group:=Self;
-end;
+procedure TUGGroup . AddUnit ( anUnit : TUGGroupUnit ):
+    if anUnit . Group <> nil then:
+        anUnit . Group . FUnits . Remove ( anUnit )
+        anUnit . Group := nil
+    FUnits . Add ( anUnit )
+    anUnit . Group := Self
 
-procedure TUGGroup.RemoveUnit(anUnit: TUGGroupUnit);
-begin
-  if (anUnit.Group<>nil) and (anUnit.Group<>Self) then
-    raise Exception.Create('TUGGroup.RemoveUnit inconsistency');
-  FUnits.Remove(anUnit);
-  anUnit.Group:=nil;
-end;
+procedure TUGGroup . RemoveUnit ( anUnit : TUGGroupUnit ):
+    if ( anUnit . Group <> nil ) and ( anUnit . Group <> Self ) then:
+        raise Exception . Create ( 'TUGGroup.RemoveUnit inconsistency' )
+    FUnits . Remove ( anUnit )
+    anUnit . Group := nil
 
 end.
-

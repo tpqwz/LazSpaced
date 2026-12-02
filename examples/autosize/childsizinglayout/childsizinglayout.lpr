@@ -1,15 +1,12 @@
-program ChildSizingLayout;
+program ChildSizingLayout:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, // this includes the LCL widgetset
-  Forms
-  { add your units here }, MainUnit, RunTimeTypeInfoControls;
+    // this includes the LCL widgetset
+    { add your units here }
+    uses Interfaces , Forms , MainUnit , RunTimeTypeInfoControls
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TChildsizingLayoutDemoForm, ChildsizingLayoutDemoForm);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TChildsizingLayoutDemoForm , ChildsizingLayoutDemoForm )
+    Application . Run

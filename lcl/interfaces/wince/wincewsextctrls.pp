@@ -13,187 +13,157 @@
   for details about the license.
  *****************************************************************************
 }
-unit WinCEWSExtCtrls;
+unit WinCEWSExtCtrls
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // RTL, FCL
-  Windows, SysUtils,
-  commctrl,
-  // Compatibility
-  {$ifdef Win32}win32compat,{$endif}
-  // LCL
-  ExtCtrls, Classes, Controls, ImgList, Forms, LCLType, LCLIntf, LCLMessageGlue,
-  LazUTF8,
-  // widgetset
-  WSControls, WSExtCtrls, WSLCLClasses, WinCEInt, WinCEProc, InterfaceBase,
-  WinCEWSControls, WSProc;
+// RTL, FCL
+// Compatibility
+// LCL
+// widgetset
+uses Windows , SysUtils , commctrl , {$ifdef Win32} win32compat , {$endif} ExtCtrls , Classes , Controls , ImgList , Forms , LCLType , LCLIntf , LCLMessageGlue , LazUTF8 , WSControls , WSExtCtrls , WSLCLClasses , WinCEInt , WinCEProc , InterfaceBase , WinCEWSControls , WSProc
 
 type
 
-  { TWinCEWSPage }
+    { TWinCEWSPage }
 
-  TWinCEWSPage = class(TWSPage)
-  private
-  protected
-  public
-  end;
+    TWinCEWSPage = class ( TWSPage ):
+        private
+        protected
+        public
 
-  { TWinCEWSNotebook }
+    { TWinCEWSNotebook }
 
-  TWinCEWSNotebook = class(TWSNotebook)
-  private
-  protected
-  public
-  end;
+    TWinCEWSNotebook = class ( TWSNotebook ):
+        private
+        protected
+        public
 
-  { TWinCEWSCustomShape }
+    { TWinCEWSCustomShape }
 
-  TWinCEWSCustomShape = class(TWSCustomShape)
-  private
-  protected
-  public
-  end;
+    TWinCEWSCustomShape = class ( TWSCustomShape ):
+        private
+        protected
+        public
 
-  { TWinCEWSCustomSplitter }
+    { TWinCEWSCustomSplitter }
 
-  TWinCEWSCustomSplitter = class(TWSCustomSplitter)
-  private
-  protected
-  public
-  end;
+    TWinCEWSCustomSplitter = class ( TWSCustomSplitter ):
+        private
+        protected
+        public
 
-  { TWinCEWSSplitter }
+    { TWinCEWSSplitter }
 
-  TWinCEWSSplitter = class(TWSSplitter)
-  private
-  protected
-  public
-  end;
+    TWinCEWSSplitter = class ( TWSSplitter ):
+        private
+        protected
+        public
 
-  { TWinCEWSPaintBox }
+    { TWinCEWSPaintBox }
 
-  TWinCEWSPaintBox = class(TWSPaintBox)
-  private
-  protected
-  public
-  end;
+    TWinCEWSPaintBox = class ( TWSPaintBox ):
+        private
+        protected
+        public
 
-  { TWinCEWSCustomImage }
+    { TWinCEWSCustomImage }
 
-  TWinCEWSCustomImage = class(TWSCustomImage)
-  private
-  protected
-  public
-  end;
+    TWinCEWSCustomImage = class ( TWSCustomImage ):
+        private
+        protected
+        public
 
-  { TWinCEWSImage }
+    { TWinCEWSImage }
 
-  TWinCEWSImage = class(TWSImage)
-  private
-  protected
-  public
-  end;
+    TWinCEWSImage = class ( TWSImage ):
+        private
+        protected
+        public
 
-  { TWinCEWSBevel }
+    { TWinCEWSBevel }
 
-  TWinCEWSBevel = class(TWSBevel)
-  private
-  protected
-  public
-  end;
+    TWinCEWSBevel = class ( TWSBevel ):
+        private
+        protected
+        public
 
-  { TWinCEWSCustomRadioGroup }
+    { TWinCEWSCustomRadioGroup }
 
-  TWinCEWSCustomRadioGroup = class(TWSCustomRadioGroup)
-  private
-  protected
-  public
-  end;
+    TWinCEWSCustomRadioGroup = class ( TWSCustomRadioGroup ):
+        private
+        protected
+        public
 
-  { TWinCEWSRadioGroup }
+    { TWinCEWSRadioGroup }
 
-  TWinCEWSRadioGroup = class(TWSRadioGroup)
-  private
-  protected
-  public
-  end;
+    TWinCEWSRadioGroup = class ( TWSRadioGroup ):
+        private
+        protected
+        public
 
-  { TWinCEWSCustomCheckGroup }
+    { TWinCEWSCustomCheckGroup }
 
-  TWinCEWSCustomCheckGroup = class(TWSCustomCheckGroup)
-  private
-  protected
-  public
-  end;
+    TWinCEWSCustomCheckGroup = class ( TWSCustomCheckGroup ):
+        private
+        protected
+        public
 
-  { TWinCEWSCheckGroup }
+    { TWinCEWSCheckGroup }
 
-  TWinCEWSCheckGroup = class(TWSCheckGroup)
-  private
-  protected
-  public
-  end;
+    TWinCEWSCheckGroup = class ( TWSCheckGroup ):
+        private
+        protected
+        public
 
-  { TWinCEWSCustomLabeledEdit }
+    { TWinCEWSCustomLabeledEdit }
 
-  TWinCEWSCustomLabeledEdit = class(TWSCustomLabeledEdit)
-  private
-  protected
-  public
-  end;
+    TWinCEWSCustomLabeledEdit = class ( TWSCustomLabeledEdit ):
+        private
+        protected
+        public
 
-  { TWinCEWSLabeledEdit }
+    { TWinCEWSLabeledEdit }
 
-  TWinCEWSLabeledEdit = class(TWSLabeledEdit)
-  private
-  protected
-  public
-  end;
+    TWinCEWSLabeledEdit = class ( TWSLabeledEdit ):
+        private
+        protected
+        public
 
-  { TWinCEWSCustomPanel }
+    { TWinCEWSCustomPanel }
 
-  TWinCEWSCustomPanel = class(TWSCustomPanel)
-  published
-    class function  CreateHandle(const AWinControl: TWinControl;
-          const AParams: TCreateParams): HWND; override;
-  end;
+    TWinCEWSCustomPanel = class ( TWSCustomPanel ):
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND; override;
 
-  { TWinCEWSPanel }
+    { TWinCEWSPanel }
 
-  TWinCEWSPanel = class(TWSPanel)
-  private
-  protected
-  public
-  end;
+    TWinCEWSPanel = class ( TWSPanel ):
+        private
+        protected
+        public
 
 implementation
 
-uses
-  LMessages;
+uses LMessages
 
 { TWinCEWSCustomPanel }
 
-class function TWinCEWSCustomPanel.CreateHandle(const AWinControl: TWinControl;
-  const AParams: TCreateParams): HWND;
-var
-  Params: TCreateWindowExParams;
-begin
-  // general initialization of Params
-  PrepareCreateWindow(AWinControl, AParams, Params);
-  // customization of Params
-  with Params do
-  begin
-    pClassName := @ClsName;
-    SubClassWndProc := nil;
-//    DebugLn(Format('CustomPanel.Create Flags: %d FlagsEx: %d', [Flags, FlagsEx]));
-  end;
-  // create window
-  FinishCreateWindow(AWinControl, Params, false);
-  Result := Params.Window;
-end;
+class function TWinCEWSCustomPanel . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : HWND:
+    var
+        Params : TCreateWindowExParams
+    // general initialization of Params
+    PrepareCreateWindow ( AWinControl , AParams , Params )
+    // customization of Params
+    with Params do:
+        pClassName := @ ClsName
+        SubClassWndProc := nil
+        //    DebugLn(Format('CustomPanel.Create Flags: %d FlagsEx: %d', [Flags, FlagsEx]));
+    // create window
+    FinishCreateWindow ( AWinControl , Params , false )
+    Result := Params . Window
 
 end.

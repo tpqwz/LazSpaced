@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit fpcunitide;
@@ -8,18 +8,18 @@ unit fpcunitide;
 interface
 
 uses
-  FPCUnitLazIDEIntf, strtestcaseopts, testcaseopts, fraTestInsightOpts, 
-  frmtestinsight, RegTestInsight, testinsightcontroller, testinsightserver, 
+  FPCUnitLazIDEIntf, StrTestCaseOpts, TestCaseOpts, fraTestInsightOpts, 
+  frmtestinsight, RegTestInsight, TestInsightController, TestInsightServer, 
   frmConsoleOpts, LazarusPackageIntf;
 
 implementation
 
 procedure Register;
 begin
-  RegisterUnit('FPCUnitLazIDEIntf', @FPCUnitLazIDEIntf.Register);
-  RegisterUnit('RegTestInsight', @RegTestInsight.Register);
+ RegisterUnit('FPCUnitLazIDEIntf', @FPCUnitLazIDEIntf.Register);
+ RegisterUnit('RegTestInsight', @RegTestInsight.Register);
 end;
 
 initialization
-  RegisterPackage('fpcunitide', @Register);
+ RegisterPackage('fpcunitide', @Register);
 end.

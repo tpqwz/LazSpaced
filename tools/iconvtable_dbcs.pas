@@ -17,292 +17,254 @@
   Example:
     ./iconvtable_dbcs CP936 UTF-8
 }
-program iconvtable_dbcs;
+program iconvtable_dbcs:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF Unix}
-  cthreads,
-  {$ENDIF}
-  Classes, SysUtils, Unix, MTProcs,
-  LazFileUtils, LazUTF8, LazLoggerBase, LConvEncoding;
+    uses {$IFDEF Unix} cthreads , {$ENDIF} Classes , SysUtils , Unix , MTProcs , LazFileUtils , LazUTF8 , LazLoggerBase , LConvEncoding
 
-var
-  FromEncoding: String;
-  ToEncoding: String;
-  DBCSToUTF8: array of cardinal;
+    var
+        FromEncoding : String
+        ToEncoding : String
+        DBCSToUTF8 : array of cardinal
 
-function ToStringConstant(const s: string): string;
-var
-  i: Integer;
-  RangeIsString: Boolean;
-begin
-  Result:='';
-  if s='' then begin
-    Result:='''''';
-    exit;
-  end;
-  
-  RangeIsString:=false;
-  for i:=1 to length(s) do begin
-    if s[i] in [#32..#126] then begin
-      if not RangeIsString then
-        Result:=Result+'''';
-      Result:=Result+s[i];
-      if s[i]='''' then
-        Result:=Result+'''';
-      RangeIsString:=true;
-    end else begin
-      if RangeIsString then
-        Result:=Result+'''';
-      Result:=Result+'#'+IntToStr(ord(s[i]));
-    end;
-  end;
-  if RangeIsString then
-    Result:=Result+'''';
-end;
+    function ToStringConstant ( const s : string ) : string:
+        var
+            i : Integer
+            RangeIsString : Boolean
+        Result := ''
+        if s = '' then:
+            Result := ''''''
+            exit
 
-function CompareChars(s1, s2: shortstring): integer;
-var
-  k: Integer;
-begin
-  k:=1;
-  repeat
-    if k>length(s1) then begin
-      if k<=length(s2) then
-        Result:=1;
-      break;
-    end else begin
-      if k>length(s2) then begin
-        Result:=-1;
-        break;
-      end else begin
-        Result:=ord(s1[k])-ord(s2[k]);
-        if Result<>0 then break;
-      end;
-    end;
-    inc(k);
-  until false;
-end;
+        RangeIsString := false
+        for i := 1 to length ( s ) do:
+            if s [ i ] in [ #32 .. #126 ] then:
+                if not RangeIsString then:
+                    Result := Result + ''''
+                Result := Result + s [ i ]
+                if s [ i ] = '''' then:
+                    Result := Result + ''''
+                RangeIsString := true
+            else:
+                if RangeIsString then:
+                    Result := Result + ''''
+                Result := Result + '#' + IntToStr ( ord ( s [ i ] ) )
+        if RangeIsString then:
+            Result := Result + ''''
 
-var
-  CritSec: TRTLCriticalSection;
-  MaxThreadIndex: integer = 0;
-threadvar ThreadIndex: integer;
+    function CompareChars ( s1 , s2 : shortstring ) : integer:
+        var
+            k : Integer
+        k := 1
+        repeat:
+            if k > length ( s1 ) then:
+                if k <= length ( s2 ) then:
+                    Result := 1
+                break
+            else:
+                if k > length ( s2 ) then:
+                    Result := - 1
+                    break
+                else:
+                    Result := ord ( s1 [ k ] ) - ord ( s2 [ k ] )
+                    if Result <> 0 then:
+                        break
+            inc ( k )
+        until false
 
-function GetThreadIndex: integer;
-begin
-  if ThreadIndex=0 then begin
-    EnterCriticalsection(CritSec);
-    try
-      inc(MaxThreadIndex);
-      ThreadIndex:=MaxThreadIndex;
-    finally
-      LeaveCriticalsection(CritSec);
-    end;
-  end;
-  Result:=ThreadIndex;
-end;
+    var
+        CritSec : TRTLCriticalSection
+        MaxThreadIndex : integer = 0
+    threadvar
+        ThreadIndex : integer
 
-procedure AskIconvInParallel(Index: PtrInt; {%H-}Data: Pointer;
-  {%H-}Item: TMultiThreadProcItem);
-var
-  FilenameOrig: String;
-  FilenameUTF8: String;
-  SL: TStringList;
-  s: String;
-  CharLen: integer;
-  i: Integer;
-begin
-  if Index<128 then begin
-    // 7bit ASCII characters are represented as single byte (SBCS)
-    DBCSToUTF8[Index]:=Index;
-    exit;
-  end;
-  // double byte characters
-  DBCSToUTF8[Index]:=0;
-  if (Index shr 8)<128 then begin
-    exit;
-  end;
-  i:=GetThreadIndex;
-  FilenameOrig:='testorig'+IntToStr(i)+'.txt';
-  FilenameUTF8:='testutf'+IntToStr(i)+'.txt';
-  DeleteFileUTF8(FilenameOrig);
-  DeleteFileUTF8(FilenameUTF8);
-  SL:=TStringList.Create;
-  SL.Add(chr(Index shr 8)+chr(Index and 255));
-  SL.SaveToFile(FilenameOrig);
-  if fpSystem('iconv -f '+FromEncoding+' -t '+ToEncoding+' '+FilenameOrig+' >'+FilenameUTF8)=0
-  then begin
-    SL.LoadFromFile(FilenameUTF8);
-    s:=SL[0];
-    if s<>'' then begin
-      DBCSToUTF8[Index]:=UTF8CodepointToUnicode(PChar(s),CharLen);
-      if CharLen=0 then DBCSToUTF8[Index]:=0;
-      writeln(IntToStr(Index)+'='+IntToStr(DBCSToUTF8[Index])+' s='+ToStringConstant(s)+' '+IntToStr(DBCSToUTF8[Index]-DBCSToUTF8[Index-1]-1));
-    end;
-  end;
-  SL.Free;
-end;
+    function GetThreadIndex : integer:
+        if ThreadIndex = 0 then:
+            EnterCriticalsection ( CritSec )
+            try:
+                inc ( MaxThreadIndex )
+                ThreadIndex := MaxThreadIndex
+            finally:
+                LeaveCriticalsection ( CritSec )
+        Result := ThreadIndex
 
-procedure CreateDBCSToUTF8;
-begin
-  if length(DBCSToUTF8)>0 then exit;
-  SetLength(DBCSToUTF8,65536);
-  InitCriticalSection(CritSec);
-  ProcThreadPool.DoParallel(@AskIconvInParallel,0,65535,nil,1);
-  DoneCriticalsection(CritSec);
-end;
+    procedure AskIconvInParallel ( Index : PtrInt ; {%H-} Data : Pointer ; {%H-} Item : TMultiThreadProcItem ):
+        var
+            FilenameOrig : String
+            FilenameUTF8 : String
+            SL : TStringList
+            s : String
+            CharLen : integer
+            i : Integer
+        if Index < 128 then:
+            // 7bit ASCII characters are represented as single byte (SBCS)
+            DBCSToUTF8 [ Index ] := Index
+            exit
+        // double byte characters
+        DBCSToUTF8 [ Index ] := 0
+        if ( Index shr 8 ) < 128 then:
+            exit
+        i := GetThreadIndex
+        FilenameOrig := 'testorig' + IntToStr ( i ) + '.txt'
+        FilenameUTF8 := 'testutf' + IntToStr ( i ) + '.txt'
+        DeleteFileUTF8 ( FilenameOrig )
+        DeleteFileUTF8 ( FilenameUTF8 )
+        SL := TStringList . Create
+        SL . Add ( chr ( Index shr 8 ) + chr ( Index and 255 ) )
+        SL . SaveToFile ( FilenameOrig )
+        if fpSystem ( 'iconv -f ' + FromEncoding + ' -t ' + ToEncoding + ' ' + FilenameOrig + ' >' + FilenameUTF8 ) = 0 then:
+            SL . LoadFromFile ( FilenameUTF8 )
+            s := SL [ 0 ]
+            if s <> '' then:
+                DBCSToUTF8 [ Index ] := UTF8CodepointToUnicode ( PChar ( s ) , CharLen )
+                if CharLen = 0 then:
+                    DBCSToUTF8 [ Index ] := 0
+                writeln ( IntToStr ( Index ) + '=' + IntToStr ( DBCSToUTF8 [ Index ] ) + ' s=' + ToStringConstant ( s ) + ' ' + IntToStr ( DBCSToUTF8 [ Index ] - DBCSToUTF8 [ Index - 1 ] - 1 ) )
+        SL . Free
 
-procedure WriteRaw(Filename: string);
-var
-  sl: TStringList;
-  i: Integer;
-begin
-  Filename:=CleanAndExpandFilename(Filename);
-  if DirPathExists(Filename) then
-    raise Exception.Create('invalid raw file name "'+Filename+'"');
-  CreateDBCSToUTF8;
-  sl:=TStringList.Create;
-  try
-    sl.Add('dbcs code point=utf code point');
-    for i:=32768 to 65535 do begin
-      if DBCSToUTF8[i]>0 then
-        sl.Add(IntToStr(i)+'='+IntToStr(DBCSToUTF8[i]));
-    end;
-    sl.SaveToFile(Filename);
-  finally
-    sl.Free;
-  end;
-end;
+    procedure CreateDBCSToUTF8:
+        if length ( DBCSToUTF8 ) > 0 then:
+            exit
+        SetLength ( DBCSToUTF8 , 65536 )
+        InitCriticalSection ( CritSec )
+        ProcThreadPool . DoParallel ( @ AskIconvInParallel , 0 , 65535 , nil , 1 )
+        DoneCriticalsection ( CritSec )
 
-procedure ReadRaw(Filename: string);
-var
-  i: Integer;
-  sl: TStringList;
-  s: String;
-  p: SizeInt;
-  DBCS: Integer;
-  UTF: Integer;
-begin
-  Filename:=CleanAndExpandFilename(Filename);
-  if DirPathExists(Filename) then
-    raise Exception.Create('invalid input file name "'+Filename+'"');
-  if not FileExistsUTF8(Filename) then
-    raise Exception.Create('input file not found "'+Filename+'"');
-  SetLength(DBCSToUTF8,65536);
-  for i:=0 to 65535 do
-    DBCSToUTF8[i]:=0;
-  sl:=TStringList.Create;
-  try
-    sl.LoadFromFile(Filename);
-    for s in sl do begin
-      p:=Pos('=',s);
-      if p<1 then continue;
-      DBCS:=StrToIntDef(copy(s,1,p-1),0);
-      UTF:=StrToIntDef(copy(s,p+1,10),0);
-      if DBCS<1 then continue;
-      if UTF<1 then Continue;
-      DBCSToUTF8[DBCS]:=UTF;
-      writeln('ReadRaw ',DBCS,'=',UTF);
-    end;
-  finally
-    sl.Free;
-  end;
-end;
+    procedure WriteRaw ( Filename : string ):
+        var
+            sl : TStringList
+            i : Integer
+        Filename := CleanAndExpandFilename ( Filename )
+        if DirPathExists ( Filename ) then:
+            raise Exception . Create ( 'invalid raw file name "' + Filename + '"' )
+        CreateDBCSToUTF8
+        sl := TStringList . Create
+        try:
+            sl . Add ( 'dbcs code point=utf code point' )
+            for i := 32768 to 65535 do:
+                if DBCSToUTF8 [ i ] > 0 then:
+                    sl . Add ( IntToStr ( i ) + '=' + IntToStr ( DBCSToUTF8 [ i ] ) )
+            sl . SaveToFile ( Filename )
+        finally:
+            sl . Free
 
-procedure Analyze;
-const MaxGapSize=8;
-var
-  i: Integer;
-  BlockStart: Integer;
-  BlockID: Integer;
-  BlockEnd: Integer;
-  LastBlockEnd: Integer;
-  j: Integer;
-  MinValue: Integer;
-  MaxValue: Integer;
-begin
-  MinValue:=0;
-  MaxValue:=0;
-  for i:=32768 to High(DBCSToUTF8) do begin
-    j:=DBCSToUTF8[i];
-    if j=0 then continue;
-    if (MinValue=0) or (MinValue>j) then MinValue:=j;
-    if (MaxValue=0) or (MaxValue<j) then MaxValue:=j;
-  end;
-  writeln('Analyze Min=',MinValue,' Max=',MaxValue);
+    procedure ReadRaw ( Filename : string ):
+        var
+            i : Integer
+            sl : TStringList
+            s : String
+            p : SizeInt
+            DBCS : Integer
+            UTF : Integer
+        Filename := CleanAndExpandFilename ( Filename )
+        if DirPathExists ( Filename ) then:
+            raise Exception . Create ( 'invalid input file name "' + Filename + '"' )
+        if not FileExistsUTF8 ( Filename ) then:
+            raise Exception . Create ( 'input file not found "' + Filename + '"' )
+        SetLength ( DBCSToUTF8 , 65536 )
+        for i := 0 to 65535 do:
+            DBCSToUTF8 [ i ] := 0
+        sl := TStringList . Create
+        try:
+            sl . LoadFromFile ( Filename )
+            for s in sl do:
+                p := Pos ( '=' , s )
+                if p < 1 then:
+                    continue
+                DBCS := StrToIntDef ( copy ( s , 1 , p - 1 ) , 0 )
+                UTF := StrToIntDef ( copy ( s , p + 1 , 10 ) , 0 )
+                if DBCS < 1 then:
+                    continue
+                if UTF < 1 then:
+                    Continue
+                DBCSToUTF8 [ DBCS ] := UTF
+                writeln ( 'ReadRaw ' , DBCS , '=' , UTF )
+        finally:
+            sl . Free
 
-  i:=32678;
-  LastBlockEnd:=32767;
-  BlockID:=0;
-  while (i<High(DBCSToUTF8)) do begin
-    // search block start
-    while (i<High(DBCSToUTF8)) and (DBCSToUTF8[i]=0) do inc(i);
-    BlockStart:=i;
-    // search block end
-    while (i<High(DBCSToUTF8)) do begin
-      if DBCSToUTF8[i]=0 then begin
-        BlockEnd:=i-1;
-        j:=1;
-        while (j<MaxGapSize) and (i<High(DBCSToUTF8))
-        and (DBCSToUTF8[i]=0) do begin
-          inc(i);
-          inc(j);
-        end;
-        if (i=High(DBCSToUTF8)) or (j=MaxGapSize) then begin
-          // block end found
-          writeln('Analyze ',BlockID,' ',BlockStart,'..',BlockEnd,
-            ' len=',BlockEnd-BlockStart+1,' gap=',BlockStart-LastBlockEnd-1);
-          inc(BlockID);
-          LastBlockEnd:=BlockEnd;
-          break;
-        end;
-      end;
-      inc(i);
-    end;
-  end;
-end;
+    procedure Analyze:
+        const
+            MaxGapSize = 8
+        var
+            i : Integer
+            BlockStart : Integer
+            BlockID : Integer
+            BlockEnd : Integer
+            LastBlockEnd : Integer
+            j : Integer
+            MinValue : Integer
+            MaxValue : Integer
+        MinValue := 0
+        MaxValue := 0
+        for i := 32768 to High ( DBCSToUTF8 ) do:
+            j := DBCSToUTF8 [ i ]
+            if j = 0 then:
+                continue
+            if ( MinValue = 0 ) or ( MinValue > j ) then:
+                MinValue := j
+            if ( MaxValue = 0 ) or ( MaxValue < j ) then:
+                MaxValue := j
+        writeln ( 'Analyze Min=' , MinValue , ' Max=' , MaxValue )
 
-const
-  ParamRaw = '--raw=';
-  ParamInput='--input=';
-procedure WriteUsage;
-begin
-  writeln('Usage: '+ParamStrUTF8(0)+' <encoding> [',ParamRaw,'|',ParamInput,'<filename>]');
-  writeln('  encoding: a dbcs encoding like cp936');
-  writeln;
-  writeln('  ',ParamRaw,'<filename> write a list of lines of dbcs=unicode code points');
-  writeln('  ',ParamInput,'<filename> read a list created by ',ParamRaw);
-  Halt(1);
-end;
+        i := 32678
+        LastBlockEnd := 32767
+        BlockID := 0
+        while ( i < High ( DBCSToUTF8 ) ) do:
+            // search block start
+            while ( i < High ( DBCSToUTF8 ) ) and ( DBCSToUTF8 [ i ] = 0 ) do:
+                inc ( i )
+            BlockStart := i
+            // search block end
+            while ( i < High ( DBCSToUTF8 ) ) do:
+                if DBCSToUTF8 [ i ] = 0 then:
+                    BlockEnd := i - 1
+                    j := 1
+                    while ( j < MaxGapSize ) and ( i < High ( DBCSToUTF8 ) ) and ( DBCSToUTF8 [ i ] = 0 ) do:
+                        inc ( i )
+                        inc ( j )
+                    if ( i = High ( DBCSToUTF8 ) ) or ( j = MaxGapSize ) then:
+                        // block end found
+                        writeln ( 'Analyze ' , BlockID , ' ' , BlockStart , '..' , BlockEnd , ' len=' , BlockEnd - BlockStart + 1 , ' gap=' , BlockStart - LastBlockEnd - 1 )
+                        inc ( BlockID )
+                        LastBlockEnd := BlockEnd
+                        break
+                inc ( i )
 
-var
-  s: String;
-begin
-  if ParamCount=0 then
-    WriteUsage;
+    const
+        ParamRaw = '--raw='
+        ParamInput = '--input='
+    procedure WriteUsage:
+        writeln ( 'Usage: ' + ParamStrUTF8 ( 0 ) + ' <encoding> [' , ParamRaw , '|' , ParamInput , '<filename>]' )
+        writeln ( ' encoding: a dbcs encoding like cp936' )
+        writeln
+        writeln ( ' ' , ParamRaw , '<filename> write a list of lines of dbcs=unicode code points' )
+        writeln ( ' ' , ParamInput , '<filename> read a list created by ' , ParamRaw )
+        Halt ( 1 )
 
-  FromEncoding:=ParamStrUTF8(1);
-  ToEncoding:='UTF-8';
+    var
+        s : String
+    if ParamCount = 0 then:
+        WriteUsage
 
-  s:=ParamStrUTF8(2);
-  if LeftStr(s,length(ParamRaw))=ParamRaw then begin
-    Delete(s,1,length(ParamRaw));
-    WriteRaw(s);
-  end else if LeftStr(s,length(ParamInput))=ParamInput then begin
-    Delete(s,1,length(ParamInput));
-    ReadRaw(s);
-    Analyze;
+    FromEncoding := ParamStrUTF8 ( 1 )
+    ToEncoding := 'UTF-8'
 
-  end else begin
-    WriteUsage;
-  end;
+    s := ParamStrUTF8 ( 2 )
+    if LeftStr ( s , length ( ParamRaw ) ) = ParamRaw then:
+        Delete ( s , 1 , length ( ParamRaw ) )
+        WriteRaw ( s )
+    else if LeftStr ( s , length ( ParamInput ) ) = ParamInput then:
+        Delete ( s , 1 , length ( ParamInput ) )
+        ReadRaw ( s )
+        Analyze
 
+    else:
+        WriteUsage
 
-  // write table: char to shortstring
-  {writeln('  EncodingToUTF8: array[char] of shortstring = (');
+    // write table: char to shortstring
+    {writeln('  EncodingToUTF8: array[char] of shortstring = (');
   for i:=0 to 255 do begin
     s:=ToStringConstant(Table[i]);
     if i<255 then s:=s+',';
@@ -311,8 +273,8 @@ begin
   end;
   writeln('  );');}
 
-  // write table: unicode to char
-  {writeln('  case Unicode of');
+    // write table: unicode to char
+    {writeln('  case Unicode of');
   writeln('  0..127: Result:=Unicode;');
   i:=0;
   while i<256 do begin
@@ -354,5 +316,3 @@ begin
   end;
   writeln('  else Result:=-1;');
   writeln('  end;');}
-end.
-

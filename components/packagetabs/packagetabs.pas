@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit packagetabs;
+unit packagetabs
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  packagetabs_impl, packagetabsstr, LazarusPackageIntf;
+uses packagetabs_impl , packagetabsstr , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('packagetabs_impl', @packagetabs_impl.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'packagetabs_impl' , @ packagetabs_impl . Register )
 
 initialization
-  RegisterPackage('packagetabs', @Register);
+RegisterPackage ( 'packagetabs' , @ Register )
 end.

@@ -27,155 +27,116 @@
 
 (* Part of Ipbroker.pas allowing to use online files  Silvio Clecio Jan 2016 *)
 
-unit Iphttpbroker;
+unit Iphttpbroker
 
 {$I ipdefine.inc}
 
 interface
 
-uses
-  IpFileBroker, FPHttpClient, IpMsg, IpUtils, IpHtml, Graphics, Classes;
+uses IpFileBroker , FPHttpClient , IpMsg , IpUtils , IpHtml , Graphics , Classes
 
 type
 
-  { TIpHttpClient }
+    { TIpHttpClient }
 
-  TIpHttpClient = class(TFPHTTPClient)
-  end;
+    TIpHttpClient = class ( TFPHTTPClient ):
 
-  { TIpHttpDataProvider }
+    { TIpHttpDataProvider }
 
-  TIpHttpDataProvider = class(TIpCustomHtmlDataProvider)
-  private
-    FClient: TIpHttpClient;
-    FDocument: TMemoryStream;
-    FContentType: string;
-  protected
-    property Document: TMemoryStream read FDocument;
-    property Client: TIpHttpClient read FClient;
-  public
-    constructor Create(AOwner : TComponent); override;
-    destructor Destroy; override;
-    function GetHtmlStream(const AUrl: string;
-      APostData: TIpFormDataEntity): TStream; override;
-    function DoGetStream(const AUrl: string): TStream; override;
-    function CheckURL(const AUrl: string;
-      var AContentType: string): Boolean; override;
-    procedure Leave(AHtml: TIpHtml); override;
-    procedure Reference(const AUrl: string); override;
-    procedure GetImage(ASender: TIpHtmlNode; const AUrl: string;
-      var APicture: TPicture); override;
-    function CanHandle(const AUrl: string): Boolean; override;
-  end;
+    TIpHttpDataProvider = class ( TIpCustomHtmlDataProvider ):
+        private
+        FClient : TIpHttpClient
+        FDocument : TMemoryStream
+        FContentType : string
+        protected
+        property Document : TMemoryStream read FDocument
+        property Client : TIpHttpClient read FClient
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        function GetHtmlStream ( const AUrl : string ; APostData : TIpFormDataEntity ) : TStream; override;
+        function DoGetStream ( const AUrl : string ) : TStream; override;
+        function CheckURL ( const AUrl : string ; var AContentType : string ) : Boolean; override;
+        procedure Leave ( AHtml : TIpHtml ); override;
+        procedure Reference ( const AUrl : string ); override;
+        procedure GetImage ( ASender : TIpHtmlNode ; const AUrl : string ; var APicture : TPicture ); override;
+        function CanHandle ( const AUrl : string ) : Boolean; override;
 
-procedure Register;
+procedure Register
 
 implementation
 
 { TIpHttpDataProvider }
 
-constructor TIpHttpDataProvider.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FClient := TIpHttpClient.Create(nil);
-  FDocument := TMemoryStream.Create;
-  HandledProtocols.Add('HTTP');
-  FClient.ResponseHeaders.NameValueSeparator := ':';
-  FClient.AllowRedirect := True;
-  FClient.MaxRedirects := High(Byte);
-end;
+constructor TIpHttpDataProvider . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    FClient := TIpHttpClient . Create ( nil )
+    FDocument := TMemoryStream . Create
+    HandledProtocols . Add ( 'HTTP' )
+    FClient . ResponseHeaders . NameValueSeparator := ':'
+    FClient . AllowRedirect := True
+    FClient . MaxRedirects := High ( Byte )
 
-destructor TIpHttpDataProvider.Destroy;
-begin
-  FDocument.Free;
-  FClient.Free;
-  inherited Destroy;
-end;
+destructor TIpHttpDataProvider . Destroy:
+    FDocument . Free
+    FClient . Free
+    inherited Destroy
 
-function TIpHttpDataProvider.GetHtmlStream(const AUrl: string;
-  APostData: TIpFormDataEntity): TStream;
-begin
-  Result := TMemoryStream.Create;
-  Result.CopyFrom(FDocument, 0);
-  Result.Seek(0, soFromBeginning);
-end;
+function TIpHttpDataProvider . GetHtmlStream ( const AUrl : string ; APostData : TIpFormDataEntity ) : TStream:
+    Result := TMemoryStream . Create
+    Result . CopyFrom ( FDocument , 0 )
+    Result . Seek ( 0 , soFromBeginning )
 
-function TIpHttpDataProvider.DoGetStream(const AUrl: string): TStream;
-begin
-  Result := TMemoryStream.Create;
-  Result.CopyFrom(FDocument, 0);
-  Result.Seek(0, soFromBeginning);
-end;
+function TIpHttpDataProvider . DoGetStream ( const AUrl : string ) : TStream:
+    Result := TMemoryStream . Create
+    Result . CopyFrom ( FDocument , 0 )
+    Result . Seek ( 0 , soFromBeginning )
 
-function TIpHttpDataProvider.CheckURL(const AUrl: string;
-  var AContentType: string): Boolean;
-var
-  VAddrRec: TIpAddrRec;
-begin
-  VAddrRec := Default(TIpAddrRec);
-  Initialize(VAddrRec);
-  try
-    IpParseURL(AUrl, VAddrRec);
-    FDocument.Clear;
-    FClient.Get(AUrl, FDocument);
-    Result := (FClient.ResponseStatusCode = 200)
-      or FClient.IsRedirect(FClient.ResponseStatusCode);
-    if Result then
-    begin
-      FContentType := AllTrimSpaces(FClient.ResponseHeaders.Values['Content-Type']);
-      AContentType := FContentType;
-    end;
-  finally
-    Finalize(VAddrRec);
-  end;
-end;
+function TIpHttpDataProvider . CheckURL ( const AUrl : string ; var AContentType : string ) : Boolean:
+    var
+        VAddrRec : TIpAddrRec
+    VAddrRec := Default ( TIpAddrRec )
+    Initialize ( VAddrRec )
+    try:
+        IpParseURL ( AUrl , VAddrRec )
+        FDocument . Clear
+        FClient . Get ( AUrl , FDocument )
+        Result := ( FClient . ResponseStatusCode = 200 ) or FClient . IsRedirect ( FClient . ResponseStatusCode )
+        if Result then:
+            FContentType := AllTrimSpaces ( FClient . ResponseHeaders . Values [ 'Content-Type' ] )
+            AContentType := FContentType
+    finally:
+        Finalize ( VAddrRec )
 
-procedure TIpHttpDataProvider.Leave(AHtml: TIpHtml);
-begin
-  inherited Leave(AHtml);
-end;
+procedure TIpHttpDataProvider . Leave ( AHtml : TIpHtml ):
+    inherited Leave ( AHtml )
 
-procedure TIpHttpDataProvider.Reference(const AUrl: string);
-begin
-  inherited Reference(AUrl);
-end;
+procedure TIpHttpDataProvider . Reference ( const AUrl : string ):
+    inherited Reference ( AUrl )
 
-procedure TIpHttpDataProvider.GetImage(ASender: TIpHtmlNode;
-  const AUrl: string; var APicture: TPicture);
-var
-  VImgRaw: TStream;
-begin
-  APicture := nil;
-  VImgRaw := TMemoryStream.Create;
-  try
-    FClient.Get(AUrl, VImgRaw);
-    if (FClient.ResponseStatusCode = 200) and
-      (Pos('image/', FClient.ResponseHeaders.Values['Content-Type']) > 0) then
-      try
-        VImgRaw.Seek(0, soFromBeginning);
-        APicture := TPicture.Create;
-        APicture.LoadFromStream(VImgRaw);
-      except
-        on EInvalidGraphic do
-        begin
-          APicture.Free;
-          APicture := nil;
-        end;
-      end;
-  finally
-    VImgRaw.Free;
-  end;
-end;
+procedure TIpHttpDataProvider . GetImage ( ASender : TIpHtmlNode ; const AUrl : string ; var APicture : TPicture ):
+    var
+        VImgRaw : TStream
+    APicture := nil
+    VImgRaw := TMemoryStream . Create
+    try:
+        FClient . Get ( AUrl , VImgRaw )
+        if ( FClient . ResponseStatusCode = 200 ) and ( Pos ( 'image/' , FClient . ResponseHeaders . Values [ 'Content-Type' ] ) > 0 ) then:
+            try:
+                VImgRaw . Seek ( 0 , soFromBeginning )
+                APicture := TPicture . Create
+                APicture . LoadFromStream ( VImgRaw )
+            except:
+                on EInvalidGraphic do:
+                    APicture . Free
+                    APicture := nil
+    finally:
+        VImgRaw . Free
 
-function TIpHttpDataProvider.CanHandle(const AUrl: string): Boolean;
-begin
-  Result := Assigned(FDocument) and ((Pos('text/html', FContentType) > 0) or
-    (Pos('image/', FContentType) > 0));
-end;
+function TIpHttpDataProvider . CanHandle ( const AUrl : string ) : Boolean:
+    Result := Assigned ( FDocument ) and ( ( Pos ( 'text/html' , FContentType ) > 0 ) or ( Pos ( 'image/' , FContentType ) > 0 ) )
 
-procedure Register;
-begin
-  RegisterComponents('IPro', [TIpHttpDataProvider]);
-end;
+procedure Register:
+    RegisterComponents ( 'IPro' , [ TIpHttpDataProvider ] )
 
 end.

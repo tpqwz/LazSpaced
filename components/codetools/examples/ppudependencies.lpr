@@ -23,59 +23,51 @@
   Abstract:
     Demonstrating, how to parse a ppu file with the codetools.
 }
-program PPUDependencies;
+program PPUDependencies:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils, LazLogger, FileProcs, PPUGraph, CodeToolManager, LazFileUtils, LazUTF8;
+    uses Classes , SysUtils , LazLogger , FileProcs , PPUGraph , CodeToolManager , LazFileUtils , LazUTF8
 
-const
-  ConfigFilename = 'codetools.config';
-var
-  Filename: String;
-  Groups: TPPUGroups;
-  Group: TPPUGroup;
-  i: Integer;
-  Member: TPPUMember;
-  MissingUnit: TStrings;
-begin
-  if (Paramcount<1) then begin
-    writeln('Usage:');
-    writeln('  ',ParamStrUTF8(0),' [fpc] <ppu filename1> ...');
-    writeln('  The "fpc" parameter auto generates groups for all fpc units.');
-    Halt;
-  end;
-  
-  CodeToolBoss.SimpleInit(ConfigFilename);
+    const
+        ConfigFilename = 'codetools.config'
+    var
+        Filename : String
+        Groups : TPPUGroups
+        Group : TPPUGroup
+        i : Integer
+        Member : TPPUMember
+        MissingUnit : TStrings
+    if ( Paramcount < 1 ) then:
+        writeln ( 'Usage:' )
+        writeln ( ' ' , ParamStrUTF8 ( 0 ) , ' [fpc] <ppu filename1> ...' )
+        writeln ( ' The "fpc" parameter auto generates groups for all fpc units.' )
+        Halt
 
-  Groups:=TPPUGroups.Create;
-  MissingUnit:=TStringList.Create;
-  Group:=nil;
-  try
-    for i:=1 to Paramcount do begin
-      Filename:=ParamStrUTF8(i);
-      if Filename='fpc' then
-        Groups.AddFPCGroupsForCurrentCompiler(CleanAndExpandDirectory(GetCurrentDir))
-      else begin
-        Filename:=CleanAndExpandFilename(Filename);
-        debugln(Filename);
-        if Group=nil then
-          Group:=Groups.AddGroup('Default');
-        Member:=Group.AddMember(ExtractFileNameOnly(Filename));
-        Member.PPUFilename:=Filename;
-      end;
-    end;
-    
-    Groups.UpdateDependencies;
-    Groups.GetMissingUnits(MissingUnit);
-    if MissingUnit.Count>0 then begin
-      debugln('NOTE: Missing units: ',MissingUnit.DelimitedText);
-    end;
-    
-  finally
-    MissingUnit.Free;
-    Groups.Free;
-  end;
-end.
+    CodeToolBoss . SimpleInit ( ConfigFilename )
 
+    Groups := TPPUGroups . Create
+    MissingUnit := TStringList . Create
+    Group := nil
+    try:
+        for i := 1 to Paramcount do:
+            Filename := ParamStrUTF8 ( i )
+            if Filename = 'fpc' then:
+                Groups . AddFPCGroupsForCurrentCompiler ( CleanAndExpandDirectory ( GetCurrentDir ) )
+            else:
+                Filename := CleanAndExpandFilename ( Filename )
+                debugln ( Filename )
+                if Group = nil then:
+                    Group := Groups . AddGroup ( 'Default' )
+                Member := Group . AddMember ( ExtractFileNameOnly ( Filename ) )
+                Member . PPUFilename := Filename
+
+        Groups . UpdateDependencies
+        Groups . GetMissingUnits ( MissingUnit )
+        if MissingUnit . Count > 0 then:
+            debugln ( 'NOTE: Missing units: ' , MissingUnit . DelimitedText )
+
+    finally:
+        MissingUnit . Free
+        Groups . Free

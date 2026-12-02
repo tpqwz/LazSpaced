@@ -1,15 +1,10 @@
-program resourcetest1;
+program resourcetest1:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils; 
+    uses Classes , SysUtils
 
-{$IFDEF Windows}
-{$R *.res}
-{$ENDIF}
-
-begin
-
-end.
-
+    {$IFDEF Windows}
+    {$R *.res}
+    {$ENDIF}

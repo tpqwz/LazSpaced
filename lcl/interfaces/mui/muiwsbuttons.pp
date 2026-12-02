@@ -19,48 +19,42 @@
  *                                                                           *
  *****************************************************************************
 }
-unit MUIWSButtons;
+unit MUIWSButtons
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // Bindings
-  // LCL
-  Buttons, LCLType, Controls,
-  MuiBaseUnit, MuiStdCtrls,
-  // Widgetset
-  muidrawing, tagsparamshelper,
-  WSButtons, WSLCLClasses;
+// Bindings
+// LCL
+// Widgetset
+uses Buttons , LCLType , Controls , MuiBaseUnit , MuiStdCtrls , muidrawing , tagsparamshelper , WSButtons , WSLCLClasses
 
 type
 
-  { TMUIWSBitBtn }
+    { TMUIWSBitBtn }
 
-  TMUIWSBitBtn = class(TWSBitBtn)
-  private
-  protected
-  public
-  published
-    class function CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
-    class procedure GetPreferredSize(const AWinControl: TWinControl;
-                        var PreferredWidth, PreferredHeight: integer;
-                        WithThemeSpace: Boolean); override;
-    class procedure SetGlyph(const ABitBtn: TCustomBitBtn; const AValue: TButtonGlyph); override;
-    class procedure SetLayout(const ABitBtn: TCustomBitBtn; const AValue: TButtonLayout); override;
-    class procedure SetMargin(const ABitBtn: TCustomBitBtn; const AValue: Integer); override;
-    class procedure SetSpacing(const ABitBtn: TCustomBitBtn; const AValue: Integer); override;
-  end;
+    TMUIWSBitBtn = class ( TWSBitBtn ):
+        private
+        protected
+        public
+        published
+        class function CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle; override;
+        class procedure GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ); override;
+        class procedure SetGlyph ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonGlyph ); override;
+        class procedure SetLayout ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonLayout ); override;
+        class procedure SetMargin ( const ABitBtn : TCustomBitBtn ; const AValue : Integer ); override;
+        class procedure SetSpacing ( const ABitBtn : TCustomBitBtn ; const AValue : Integer ); override;
 
-  { TMUIWSSpeedButton }
+    { TMUIWSSpeedButton }
 
-  TMUIWSSpeedButton = class(TWSSpeedButton)
-  private
-  protected
-  public
-  published
-    {class function CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
+    TMUIWSSpeedButton = class ( TWSSpeedButton ):
+        private
+        protected
+        public
+        published
+        {class function CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle; override;
     class procedure GetPreferredSize(const AWinControl: TWinControl;
                         var PreferredWidth, PreferredHeight: integer;
                         WithThemeSpace: Boolean); override;
@@ -68,95 +62,60 @@ type
     class procedure SetLayout(const ABitBtn: TCustomBitBtn; const AValue: TButtonLayout); override;
     class procedure SetMargin(const ABitBtn: TCustomBitBtn; const AValue: Integer); override;
     class procedure SetSpacing(const ABitBtn: TCustomBitBtn; const AValue: Integer); override;}
-  end;
-
 
 implementation
 
-uses
-  dos, mui;
+uses dos , mui
 
+class function TMUIWSBitBtn . CreateHandle ( const AWinControl : TWinControl ; const AParams : TCreateParams ) : TLCLHandle:
+    var
+        MuiButton : TMuiBitBtn
+        Tags : TATagList
+    Tags . AddTags ( [ MUIA_InputMode , MUIV_InputMode_RelVerify , MUIA_ShowSelState , 1 , MUIA_Frame , MUIV_Frame_Button , MUIA_Background , MUII_ButtonBack ] )
+    MuiButton := TMuiBitBtn . Create ( LCLGroupClass , Tags )
+    MuiButton . MUIDrawing := True
+    //Create([PChar(AParams.Caption)]);
+    With MuiButton do:
+        Left := AParams . X
+        Top := AParams . Y
+        Width := AParams . Width
+        Height := AParams . Height
+        PasObject := AWinControl
 
-class function TMUIWSBitBtn.CreateHandle(const AWinControl: TWinControl; const AParams: TCreateParams): TLCLHandle;
-var
-  MuiButton: TMuiBitBtn;
-  Tags: TATagList;
-begin
-  Tags.AddTags([
-      MUIA_InputMode, MUIV_InputMode_RelVerify,
-      MUIA_ShowSelState, 1,
-      MUIA_Frame, MUIV_Frame_Button,
-      MUIA_Background, MUII_ButtonBack
-      ]);
-  MuiButton := TMuiBitBtn.Create(LCLGroupClass, Tags);
-  MuiButton.MUIDrawing := True;
-  //Create([PChar(AParams.Caption)]);
-  With MuiButton do
-  begin
-    Left := AParams.X;
-    Top := AParams.Y;
-    Width := AParams.Width;
-    Height := AParams.Height;
-    PasObject := AWinControl;
-  end;
+    if AWinControl . Parent <> NIL then:
+        MuiButton . Parent := TMuiObject ( AWinControl . Parent . Handle )
+    //
+    Result := TLCLHandle ( MuiButton )
 
-  if AWinControl.Parent <> NIL then
-  begin
-    MuiButton.Parent := TMuiObject(AWinControl.Parent.Handle);
-  end;
-  //
-  Result := TLCLHandle(MuiButton);
-end;
+class procedure TMUIWSBitBtn . GetPreferredSize ( const AWinControl : TWinControl ; var PreferredWidth , PreferredHeight : integer ; WithThemeSpace : Boolean ):
 
-class procedure TMUIWSBitBtn.GetPreferredSize(const AWinControl: TWinControl; var PreferredWidth, PreferredHeight: integer; WithThemeSpace: Boolean);
-begin
+class procedure TMUIWSBitBtn . SetGlyph ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonGlyph ):
+    var
+        MuiButton : TMuiBitBtn
+    MuiButton := TMuiBitBtn ( ABitBtn . Handle )
+    if Assigned ( MuiButton ) then:
+        MUIButton . FBitmap := TMUIBitmap ( AValue . Glyph . Handle )
 
-end;
+class procedure TMUIWSBitBtn . SetLayout ( const ABitBtn : TCustomBitBtn ; const AValue : TButtonLayout ):
+    var
+        MuiButton : TMuiBitBtn
+    MuiButton := TMuiBitBtn ( ABitBtn . Handle )
+    if Assigned ( MuiButton ) then:
+        MUIButton . FLayout := AValue
 
-class procedure TMUIWSBitBtn.SetGlyph(const ABitBtn: TCustomBitBtn; const AValue: TButtonGlyph);
-var
-  MuiButton: TMuiBitBtn;
-begin
-  MuiButton := TMuiBitBtn(ABitBtn.Handle);
-  if Assigned(MuiButton) then
-  begin
-    MUIButton.FBitmap := TMUIBitmap(AValue.Glyph.Handle);
-  end;
+class procedure TMUIWSBitBtn . SetMargin ( const ABitBtn : TCustomBitBtn ; const AValue : Integer ):
+    var
+        MuiButton : TMuiBitBtn
+    MuiButton := TMuiBitBtn ( ABitBtn . Handle )
+    if Assigned ( MuiButton ) then:
+        MUIButton . FMargin := AValue
 
-end;
-
-class procedure TMUIWSBitBtn.SetLayout(const ABitBtn: TCustomBitBtn; const AValue: TButtonLayout);
-var
-  MuiButton: TMuiBitBtn;
-begin
-  MuiButton := TMuiBitBtn(ABitBtn.Handle);
-  if Assigned(MuiButton) then
-  begin
-    MUIButton.FLayout := AValue;
-  end;
-end;
-
-class procedure TMUIWSBitBtn.SetMargin(const ABitBtn: TCustomBitBtn; const AValue: Integer);
-var
-  MuiButton: TMuiBitBtn;
-begin
-  MuiButton := TMuiBitBtn(ABitBtn.Handle);
-  if Assigned(MuiButton) then
-  begin
-    MUIButton.FMargin := AValue;
-  end;
-end;
-
-class procedure TMUIWSBitBtn.SetSpacing(const ABitBtn: TCustomBitBtn; const AValue: Integer);
-var
-  MuiButton: TMuiBitBtn;
-begin
-  MuiButton := TMuiBitBtn(ABitBtn.Handle);
-  if Assigned(MuiButton) then
-  begin
-    MUIButton.FSpacing := AValue;
-  end;
-end;
+class procedure TMUIWSBitBtn . SetSpacing ( const ABitBtn : TCustomBitBtn ; const AValue : Integer ):
+    var
+        MuiButton : TMuiBitBtn
+    MuiButton := TMuiBitBtn ( ABitBtn . Handle )
+    if Assigned ( MuiButton ) then:
+        MUIButton . FSpacing := AValue
 
 (*
 
@@ -240,7 +199,6 @@ begin
     MUIButton.FSpacing := AValue;
   end;
 end; *)
-
 
 initialization
 

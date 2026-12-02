@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lazgoogleapis;
+unit lazgoogleapis
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  reggoogleapi, LazarusPackageIntf;
+uses reggoogleapi , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('reggoogleapi', @reggoogleapi.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'reggoogleapi' , @ reggoogleapi . Register )
 
 initialization
-  RegisterPackage('lazgoogleapis', @Register);
+RegisterPackage ( 'lazgoogleapis' , @ Register )
 end.

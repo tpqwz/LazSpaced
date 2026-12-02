@@ -22,414 +22,332 @@ Abstract:
   attributes, but stores a list of ranges.
 
 -------------------------------------------------------------------------------}
-unit SynHighlighterPosition;
+unit SynHighlighterPosition
 
 {$I synedit.inc}
 
 interface
 
-uses
-  Classes, SysUtils, Graphics, SynEditStrConst, SynEditTypes,
-  SynEditHighlighter, SynEditTextBuffer, LazEditTextAttributes, LazEditHighlighter;
+uses Classes , SysUtils , Graphics , SynEditStrConst , SynEditTypes , SynEditHighlighter , SynEditTextBuffer , LazEditTextAttributes , LazEditHighlighter
 
 const
-  tkNone   = 0;
-  tkText   = 1;
-  tkCustom = 2;
-  
-  MaxColumns = 100000;
+    tkNone = 0
+    tkText = 1
+    tkCustom = 2
+
+    MaxColumns = 100000
 
 type
-  TtkTokenKind = integer;
+    TtkTokenKind = integer
 
-  TPositionToken = record
-    Kind: TtkTokenKind;
-    Column: integer;
-  end;
-  PPositionToken = ^TPositionToken;
+    TPositionToken = record:
+        Kind : TtkTokenKind
+        Column : integer
+    PPositionToken = ^ TPositionToken
 
-  TPositionTokens = record
-    Count: integer;
-    Tokens: array[0..MaxColumns] of TPositionToken;
-  end;
-  PPositionTokens = ^TPositionTokens;
+    TPositionTokens = record:
+        Count : integer
+        Tokens : array [ 0 .. MaxColumns ] of TPositionToken
+    PPositionTokens = ^ TPositionTokens
 
-  { TSynPositionHighlighter }
+    { TSynPositionHighlighter }
 
-  TSynPositionHighlighter = class(TSynCustomHighlighter)
-  private
-    fCopiedAttributes: TList;
-    fLineLen: integer;
-    fTokenEnd: LongInt; // end of current token
-    fTextAttri: TLazEditHighlighterAttributes;
-    fTokenPos: Integer;
-    fTokenArrayPos: integer;
-    FTokenKind: TtkTokenKind;
-    fTokens: TList; // list of PPositionTokens
-    function GetTokens(TheLineNumber: integer): PPositionTokens;
-    procedure SetTextAttri(AValue: TLazEditHighlighterAttributes);
-  protected
-    function GetIdentChars: TSynIdentChars; override;
-    function GetPositionTokensSize(ItemCount: integer): integer;
-  public
-    class function GetLanguageName: string; override;
-  public
-    constructor Create(TheOwner: TComponent); override;
-    destructor Destroy; override;
-    function GetEol: Boolean; override;
-    function GetRange: Pointer; override;
-    function GetToken: string; override;
-    procedure GetTokenEx(out TokenStart: PChar; out TokenLength: integer); override;
-    function GetTokenAttribute: TLazEditTextAttribute; override;
-    function GetTokenKind: integer; override;
-    function GetTokenPos: Integer; override;
-    procedure Next; override;
-    procedure ResetRange; override;
-    procedure InitForScanningLine; override;
-    procedure SetRange(Value: Pointer); override;
-    function UseUserSettings(settingIndex: integer): boolean; override;
-    procedure EnumUserSettings(settings: TStrings); override;
-    property IdentChars;
-  public
-    procedure AddToken(Line, // 0 based
-                       Col: integer; // 1 based
-                       TokenKind: TtkTokenKind);
-    procedure ClearTokens(Line: integer); // 0 based
-    procedure ClearAllCopiedAttributes;
-    procedure ClearAllTokens;
-    procedure InsertTokens(Lines: TStringList;
-      Highlighter: TSynCustomHighlighter;
-      Line, //0 based
-      Col: integer // 1 based
-      );
-    function CreateTokenID(const aName: string; Foreground, BackGround: TColor;
-                           Style: TFontStyles): TtkTokenKind;
-    function GetCopiedTokenID(Attr: TLazEditTextAttribute): TtkTokenKind;
-    function GetCopiedAttribute(TokenID: TtkTokenKind): TLazEditTextAttribute;
-    property Tokens[TheLineNumber: integer]: PPositionTokens read GetTokens;
-  published
-    property TextAttri: TLazEditHighlighterAttributes read fTextAttri write SetTextAttri;
-  end;
+    TSynPositionHighlighter = class ( TSynCustomHighlighter ):
+        private
+        fCopiedAttributes : TList
+        fLineLen : integer
+        fTokenEnd : LongInt
+        // end of current token
+        fTextAttri : TLazEditHighlighterAttributes
+        fTokenPos : Integer
+        fTokenArrayPos : integer
+        FTokenKind : TtkTokenKind
+        fTokens : TList
+        // list of PPositionTokens
+        function GetTokens ( TheLineNumber : integer ) : PPositionTokens
+        procedure SetTextAttri ( AValue : TLazEditHighlighterAttributes )
+        protected
+        function GetIdentChars : TSynIdentChars; override;
+        function GetPositionTokensSize ( ItemCount : integer ) : integer
+        public
+        class function GetLanguageName : string; override;
+        public
+        constructor Create ( TheOwner : TComponent ); override;
+        destructor Destroy; override;
+        function GetEol : Boolean; override;
+        function GetRange : Pointer; override;
+        function GetToken : string; override;
+        procedure GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ); override;
+        function GetTokenAttribute : TLazEditTextAttribute; override;
+        function GetTokenKind : integer; override;
+        function GetTokenPos : Integer; override;
+        procedure Next; override;
+        procedure ResetRange; override;
+        procedure InitForScanningLine; override;
+        procedure SetRange ( Value : Pointer ); override;
+        function UseUserSettings ( settingIndex : integer ) : boolean; override;
+        procedure EnumUserSettings ( settings : TStrings ); override;
+        property IdentChars
+        public
+        // 0 based
+        // 1 based
+        procedure AddToken ( Line , Col : integer ; TokenKind : TtkTokenKind )
+        procedure ClearTokens ( Line : integer )
+        // 0 based
+        procedure ClearAllCopiedAttributes
+        procedure ClearAllTokens
+        //0 based
+        // 1 based
+        procedure InsertTokens ( Lines : TStringList ; Highlighter : TSynCustomHighlighter ; Line , Col : integer )
+        function CreateTokenID ( const aName : string ; Foreground , BackGround : TColor ; Style : TFontStyles ) : TtkTokenKind
+        function GetCopiedTokenID ( Attr : TLazEditTextAttribute ) : TtkTokenKind
+        function GetCopiedAttribute ( TokenID : TtkTokenKind ) : TLazEditTextAttribute
+        property Tokens [ TheLineNumber : integer ] : PPositionTokens read GetTokens
+        published
+        property TextAttri : TLazEditHighlighterAttributes read fTextAttri write SetTextAttri
 
 implementation
 
 { TSynPositionHighlighter }
 
-function TSynPositionHighlighter.GetTokens(TheLineNumber: integer
-  ): PPositionTokens;
-begin
-  if (TheLineNumber>=0) and (TheLineNumber<fTokens.Count) then
-    Result:=PPositionTokens(fTokens[TheLineNumber])
-  else
-    Result:=nil;
-end;
+function TSynPositionHighlighter . GetTokens ( TheLineNumber : integer ) : PPositionTokens:
+    if ( TheLineNumber >= 0 ) and ( TheLineNumber < fTokens . Count ) then:
+        Result := PPositionTokens ( fTokens [ TheLineNumber ] )
+    else:
+        Result := nil
 
-procedure TSynPositionHighlighter.SetTextAttri(AValue: TLazEditHighlighterAttributes);
-begin
-  fTextAttri.Assign(AValue);
-end;
+procedure TSynPositionHighlighter . SetTextAttri ( AValue : TLazEditHighlighterAttributes ):
+    fTextAttri . Assign ( AValue )
 
-function TSynPositionHighlighter.GetIdentChars: TSynIdentChars;
-begin
-  Result := ['_', '0'..'9', 'a'..'z', 'A'..'Z'];
-end;
+function TSynPositionHighlighter . GetIdentChars : TSynIdentChars:
+    Result := [ '_' , '0' .. '9' , 'a' .. 'z' , 'A' .. 'Z' ]
 
-function TSynPositionHighlighter.GetPositionTokensSize(ItemCount: integer
-  ): integer;
-begin
-  Result:=SizeOf(integer)+SizeOf(TPositionToken)*ItemCount;
-end;
+function TSynPositionHighlighter . GetPositionTokensSize ( ItemCount : integer ) : integer:
+    Result := SizeOf ( integer ) + SizeOf ( TPositionToken ) * ItemCount
 
-class function TSynPositionHighlighter.GetLanguageName: string;
-begin
-  Result:='Position based highlighter';
-end;
+class function TSynPositionHighlighter . GetLanguageName : string:
+    Result := 'Position based highlighter'
 
-constructor TSynPositionHighlighter.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-  fTokens:=TList.Create;
-  fCopiedAttributes:=TList.Create;
-  fTextAttri := TLazEditHighlighterAttributes.Create(@SYNS_AttrText, SYNS_XML_AttrText);
-  AddAttribute(fTextAttri);
-  SetAttributesOnChange(@DefHighlightChange);
-end;
+constructor TSynPositionHighlighter . Create ( TheOwner : TComponent ):
+    inherited Create ( TheOwner )
+    fTokens := TList . Create
+    fCopiedAttributes := TList . Create
+    fTextAttri := TLazEditHighlighterAttributes . Create ( @ SYNS_AttrText , SYNS_XML_AttrText )
+    AddAttribute ( fTextAttri )
+    SetAttributesOnChange ( @ DefHighlightChange )
 
-destructor TSynPositionHighlighter.Destroy;
-begin
-  ClearAllTokens;
-  fTokens.Free;
-  ClearAllCopiedAttributes;
-  fCopiedAttributes.Free;
-  inherited Destroy;
-end;
+destructor TSynPositionHighlighter . Destroy:
+    ClearAllTokens
+    fTokens . Free
+    ClearAllCopiedAttributes
+    fCopiedAttributes . Free
+    inherited Destroy
 
-function TSynPositionHighlighter.GetEol: Boolean;
-begin
-  Result := fTokenKind = tkNone;
-end;
+function TSynPositionHighlighter . GetEol : Boolean:
+    Result := fTokenKind = tkNone
 
-function TSynPositionHighlighter.GetRange: Pointer;
-begin
-  Result := Pointer(PtrInt(LineIndex));
-end;
+function TSynPositionHighlighter . GetRange : Pointer:
+    Result := Pointer ( PtrInt ( LineIndex ) )
 
-function TSynPositionHighlighter.GetToken: string;
-begin
-  SetString(Result, @CurrentLineText[fTokenPos], fTokenEnd - fTokenPos);
-end;
+function TSynPositionHighlighter . GetToken : string:
+    SetString ( Result , @ CurrentLineText [ fTokenPos ] , fTokenEnd - fTokenPos )
 
-procedure TSynPositionHighlighter.GetTokenEx(out TokenStart: PChar;
-  out TokenLength: integer);
-begin
-  TokenLength:=fTokenEnd-fTokenPos;
-  if TokenLength>0 then begin
-    TokenStart:=@CurrentLineText[fTokenPos];
-  end else begin
-    TokenStart:=nil;
-  end;
-end;
+procedure TSynPositionHighlighter . GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ):
+    TokenLength := fTokenEnd - fTokenPos
+    if TokenLength > 0 then:
+        TokenStart := @ CurrentLineText [ fTokenPos ]
+    else:
+        TokenStart := nil
 
-function TSynPositionHighlighter.GetTokenAttribute: TLazEditTextAttribute;
-var
-  t: TtkTokenKind;
-begin
-  t:=GetTokenKind;
-  if t=tkText then
-    Result:=fTextAttri
-  else if (t<0) then
-    // this is a copied attribute
-    Result:=GetCopiedAttribute(t)
-  else
-    Result:=nil;
-end;
+function TSynPositionHighlighter . GetTokenAttribute : TLazEditTextAttribute:
+    var
+        t : TtkTokenKind
+    t := GetTokenKind
+    if t = tkText then:
+        Result := fTextAttri
+    else if ( t < 0 ) then:
+        // this is a copied attribute
+        Result := GetCopiedAttribute ( t )
+    else:
+        Result := nil
 
-function TSynPositionHighlighter.GetTokenKind: integer;
-begin
-  Result:=fTokenKind;
-end;
+function TSynPositionHighlighter . GetTokenKind : integer:
+    Result := fTokenKind
 
-function TSynPositionHighlighter.GetTokenPos: Integer;
-begin
-  Result:=fTokenPos-1;
-end;
+function TSynPositionHighlighter . GetTokenPos : Integer:
+    Result := fTokenPos - 1
 
-procedure TSynPositionHighlighter.Next;
-var
-  p: PPositionTokens;
-begin
-  fTokenPos := fTokenEnd;
-  if fTokenEnd>fLineLen then begin
-    fTokenKind := tkNone;
-    exit;
-  end;
-  inc(fTokenArrayPos);
-  p:=Tokens[LineIndex];
-  if (p<>nil) and (p^.Count>fTokenArrayPos) then begin
-    fTokenKind := p^.Tokens[fTokenArrayPos].Kind;
-    fTokenEnd := p^.Tokens[fTokenArrayPos].Column+1;
-    if fTokenEnd>fLineLen+1 then
-      fTokenEnd := fLineLen+1;
-    if fTokenEnd=fTokenPos then
-      Next;
-  end else begin
-    fTokenEnd := fLineLen+1;
-    fTokenKind := tkText;
-  end;
-end;
+procedure TSynPositionHighlighter . Next:
+    var
+        p : PPositionTokens
+    fTokenPos := fTokenEnd
+    if fTokenEnd > fLineLen then:
+        fTokenKind := tkNone
+        exit
+    inc ( fTokenArrayPos )
+    p := Tokens [ LineIndex ]
+    if ( p <> nil ) and ( p ^ . Count > fTokenArrayPos ) then:
+        fTokenKind := p ^ . Tokens [ fTokenArrayPos ] . Kind
+        fTokenEnd := p ^ . Tokens [ fTokenArrayPos ] . Column + 1
+        if fTokenEnd > fLineLen + 1 then:
+            fTokenEnd := fLineLen + 1
+        if fTokenEnd = fTokenPos then:
+            Next
+    else:
+        fTokenEnd := fLineLen + 1
+        fTokenKind := tkText
 
-procedure TSynPositionHighlighter.ResetRange;
-begin
-  //inherited ResetRange;
-end;
+procedure TSynPositionHighlighter . ResetRange:
+    //inherited ResetRange;
 
-procedure TSynPositionHighlighter.InitForScanningLine;
-var
-  p: PPositionTokens;
-begin
-  inherited;
-  fLineLen := length(CurrentLineText);
-  fTokenArrayPos := 0;
-  fTokenPos := 1;
-  p:=Tokens[LineIndex];
-  if p<>nil then begin
-    fTokenEnd := p^.Tokens[0].Column+1;
-    if fTokenEnd>fLineLen+1 then
-      fTokenEnd:=fLineLen+1;
-    FTokenKind := p^.Tokens[0].Kind;
-    if fTokenEnd=fTokenPos then Next;
-  end else begin
-    fTokenEnd := fLineLen+1;
-    FTokenKind := tkText;
-  end;
-end;
+procedure TSynPositionHighlighter . InitForScanningLine:
+    var
+        p : PPositionTokens
+    inherited
+    fLineLen := length ( CurrentLineText )
+    fTokenArrayPos := 0
+    fTokenPos := 1
+    p := Tokens [ LineIndex ]
+    if p <> nil then:
+        fTokenEnd := p ^ . Tokens [ 0 ] . Column + 1
+        if fTokenEnd > fLineLen + 1 then:
+            fTokenEnd := fLineLen + 1
+        FTokenKind := p ^ . Tokens [ 0 ] . Kind
+        if fTokenEnd = fTokenPos then:
+            Next
+    else:
+        fTokenEnd := fLineLen + 1
+        FTokenKind := tkText
 
-procedure TSynPositionHighlighter.SetRange(Value: Pointer);
-begin
-  //inherited SetRange(Value);
-end;
+procedure TSynPositionHighlighter . SetRange ( Value : Pointer ):
+    //inherited SetRange(Value);
 
-function TSynPositionHighlighter.UseUserSettings(settingIndex: integer
-  ): boolean;
-begin
-  Result:=inherited UseUserSettings(settingIndex);
-end;
+function TSynPositionHighlighter . UseUserSettings ( settingIndex : integer ) : boolean:
+    Result := inherited UseUserSettings ( settingIndex )
 
-procedure TSynPositionHighlighter.EnumUserSettings(settings: TStrings);
-begin
-  inherited EnumUserSettings(settings);
-end;
+procedure TSynPositionHighlighter . EnumUserSettings ( settings : TStrings ):
+    inherited EnumUserSettings ( settings )
 
-procedure TSynPositionHighlighter.AddToken(Line, Col: integer;
-  TokenKind: TtkTokenKind);
-var
-  p: PPositionTokens;
-  TokenIndex, TokenCount: integer;
-begin
-  if Col<1 then exit;
-  // fill up lines
-  while (Line>=fTokens.Count) do fTokens.Add(nil);
-  // resize Token array
-  p:=Tokens[Line];
-  TokenIndex:=0;
-  if p<>nil then
-    TokenCount:=p^.Count+1
-  else
-    TokenCount:=1;
-  ReAllocMem(p,GetPositionTokensSize(TokenCount));
-  fTokens[Line]:=p;
-  p^.Count:=TokenCount;
-  // insert Token
-  TokenIndex:=TokenCount-1;
-  while (TokenIndex>0)
-  and (p^.Tokens[TokenIndex-1].Column>Col) do
-    dec(TokenIndex);
-  if TokenIndex<TokenCount-1 then begin
-    System.Move(p^.Tokens[TokenIndex],p^.Tokens[TokenIndex+1],
-      SizeOf(TPositionToken)*(TokenCount-TokenIndex-1));
-  end;
-  with p^.Tokens[TokenIndex] do begin
-    Kind:=TokenKind;
-    Column:=Col;
-  end;
-  DefHighlightChange(Self);
-end;
+procedure TSynPositionHighlighter . AddToken ( Line , Col : integer ; TokenKind : TtkTokenKind ):
+    var
+        p : PPositionTokens
+        TokenIndex , TokenCount : integer
+    if Col < 1 then:
+        exit
+    // fill up lines
+    while ( Line >= fTokens . Count ) do:
+        fTokens . Add ( nil )
+    // resize Token array
+    p := Tokens [ Line ]
+    TokenIndex := 0
+    if p <> nil then:
+        TokenCount := p ^ . Count + 1
+    else:
+        TokenCount := 1
+    ReAllocMem ( p , GetPositionTokensSize ( TokenCount ) )
+    fTokens [ Line ] := p
+    p ^ . Count := TokenCount
+    // insert Token
+    TokenIndex := TokenCount - 1
+    while ( TokenIndex > 0 ) and ( p ^ . Tokens [ TokenIndex - 1 ] . Column > Col ) do:
+        dec ( TokenIndex )
+    if TokenIndex < TokenCount - 1 then:
+        System . Move ( p ^ . Tokens [ TokenIndex ] , p ^ . Tokens [ TokenIndex + 1 ] , SizeOf ( TPositionToken ) * ( TokenCount - TokenIndex - 1 ) )
+    with p ^ . Tokens [ TokenIndex ] do:
+        Kind := TokenKind
+        Column := Col
+    DefHighlightChange ( Self )
 
-procedure TSynPositionHighlighter.ClearTokens(Line: integer);
-var
-  p: pointer;
-begin
-  if (Line>=0) and (Line<fTokens.Count) then begin
-    p:=fTokens[Line];
-    if p<>nil then begin
-      FreeMem(p);
-      fTokens[Line]:=nil;
-    end;
-  end;
-end;
+procedure TSynPositionHighlighter . ClearTokens ( Line : integer ):
+    var
+        p : pointer
+    if ( Line >= 0 ) and ( Line < fTokens . Count ) then:
+        p := fTokens [ Line ]
+        if p <> nil then:
+            FreeMem ( p )
+            fTokens [ Line ] := nil
 
-procedure TSynPositionHighlighter.ClearAllCopiedAttributes;
-var
-  i: Integer;
-begin
-  for i:=0 to fCopiedAttributes.Count-1 do
-    TObject(fCopiedAttributes[i]).Free;
-  fCopiedAttributes.Clear;
-end;
+procedure TSynPositionHighlighter . ClearAllCopiedAttributes:
+    var
+        i : Integer
+    for i := 0 to fCopiedAttributes . Count - 1 do:
+        TObject ( fCopiedAttributes [ i ] ) . Free
+    fCopiedAttributes . Clear
 
-procedure TSynPositionHighlighter.ClearAllTokens;
-var
-  i: Integer;
-begin
-  for i:=0 to fTokens.Count-1 do
-    ClearTokens(i);
-  fTokens.Clear;
-end;
+procedure TSynPositionHighlighter . ClearAllTokens:
+    var
+        i : Integer
+    for i := 0 to fTokens . Count - 1 do:
+        ClearTokens ( i )
+    fTokens . Clear
 
-procedure TSynPositionHighlighter.InsertTokens(Lines: TStringList;
-  Highlighter: TSynCustomHighlighter; Line, Col: integer);
-var
-  RelLine: integer;
-  nTokenLen: integer;
-  sToken: PChar;
-  Attr: TLazEditTextAttribute;
-  TokenID: integer;
-  l: TSynEditStringList;
-begin
-  if (Lines=nil) or (Lines.Count=0) or (Highlighter=nil) then exit;
-  RelLine:=0;
+procedure TSynPositionHighlighter . InsertTokens ( Lines : TStringList ; Highlighter : TSynCustomHighlighter ; Line , Col : integer ):
+    var
+        RelLine : integer
+        nTokenLen : integer
+        sToken : PChar
+        Attr : TLazEditTextAttribute
+        TokenID : integer
+        l : TSynEditStringList
+    if ( Lines = nil ) or ( Lines . Count = 0 ) or ( Highlighter = nil ) then:
+        exit
+    RelLine := 0
 
-  l := TSynEditStringList.Create;
-  l.Assign(Lines);
-  Highlighter.AttachToLines(l);
-  Highlighter.CurrentLines := l;
+    l := TSynEditStringList . Create
+    l . Assign ( Lines )
+    Highlighter . AttachToLines ( l )
+    Highlighter . CurrentLines := l
 
-  while RelLine<Lines.Count do begin
-    Highlighter.StartAtLineIndex(RelLine);
-    while not Highlighter.GetEol do begin
-      Attr:=Highlighter.GetTokenAttribute;
-      TokenID:=GetCopiedTokenID(Attr);
-      Highlighter.GetTokenEx(sToken,nTokenLen);
-      inc(Col,nTokenLen);
-      AddToken(Line,Col-1,TokenID);
-      // next Token
-      Highlighter.Next;
-    end;
-    // next line
-    inc(Line);
-    inc(RelLine);
-    Col:=1;
-  end;
+    while RelLine < Lines . Count do:
+        Highlighter . StartAtLineIndex ( RelLine )
+        while not Highlighter . GetEol do:
+            Attr := Highlighter . GetTokenAttribute
+            TokenID := GetCopiedTokenID ( Attr )
+            Highlighter . GetTokenEx ( sToken , nTokenLen )
+            inc ( Col , nTokenLen )
+            AddToken ( Line , Col - 1 , TokenID )
+            // next Token
+            Highlighter . Next
+        // next line
+        inc ( Line )
+        inc ( RelLine )
+        Col := 1
 
-  Highlighter.DetachFromLines(l);
-  l.Free;
-end;
+    Highlighter . DetachFromLines ( l )
+    l . Free
 
-function TSynPositionHighlighter.CreateTokenID(const aName: string;
-  Foreground, BackGround: TColor;
-  Style: TFontStyles): TtkTokenKind;
-var
-  Attr: TLazEditTextAttribute;
-begin
-  Attr:=TLazEditTextAttribute.Create(aName);
-  Attr.Foreground:=Foreground;
-  Attr.Background:=BackGround;
-  Attr.Style:=Style;
-  Result:=GetCopiedTokenID(Attr);
-  Attr.Free;
-end;
+function TSynPositionHighlighter . CreateTokenID ( const aName : string ; Foreground , BackGround : TColor ; Style : TFontStyles ) : TtkTokenKind:
+    var
+        Attr : TLazEditTextAttribute
+    Attr := TLazEditTextAttribute . Create ( aName )
+    Attr . Foreground := Foreground
+    Attr . Background := BackGround
+    Attr . Style := Style
+    Result := GetCopiedTokenID ( Attr )
+    Attr . Free
 
-function TSynPositionHighlighter.GetCopiedTokenID(Attr: TLazEditTextAttribute): TtkTokenKind;
-var
-  i: Integer;
-  CurAttr: TLazEditTextAttribute;
-begin
-  i:=fCopiedAttributes.Count-1;
-  while i>=0 do begin
-    CurAttr:=TLazEditTextAttribute(fCopiedAttributes[i]);
-    if (Attr.ForeGround=CurAttr.ForeGround)
-    and (Attr.BackGround=CurAttr.BackGround)
-    and (Attr.Style=CurAttr.Style) then begin
-      // attribute already exists
-      Result:=(-i-1);
-      exit;
-    end;
-    dec(i);
-  end;
-  // create new attribute
-  CurAttr:=TLazEditTextAttribute.Create(nil);
-  CurAttr.Assign(Attr);
-  fCopiedAttributes.Add(CurAttr);
-  Result:= -fCopiedAttributes.Count;
-end;
+function TSynPositionHighlighter . GetCopiedTokenID ( Attr : TLazEditTextAttribute ) : TtkTokenKind:
+    var
+        i : Integer
+        CurAttr : TLazEditTextAttribute
+    i := fCopiedAttributes . Count - 1
+    while i >= 0 do:
+        CurAttr := TLazEditTextAttribute ( fCopiedAttributes [ i ] )
+        if ( Attr . ForeGround = CurAttr . ForeGround ) and ( Attr . BackGround = CurAttr . BackGround ) and ( Attr . Style = CurAttr . Style ) then:
+            // attribute already exists
+            Result := ( - i - 1 )
+            exit
+        dec ( i )
+    // create new attribute
+    CurAttr := TLazEditTextAttribute . Create ( nil )
+    CurAttr . Assign ( Attr )
+    fCopiedAttributes . Add ( CurAttr )
+    Result := - fCopiedAttributes . Count
 
-function TSynPositionHighlighter.GetCopiedAttribute(TokenID: TtkTokenKind): TLazEditTextAttribute;
-begin
-  if (TokenID<0) and (fCopiedAttributes.Count>=-TokenID) then
-    Result:=TLazEditTextAttribute(fCopiedAttributes[-TokenID-1])
-  else
-    Result:=nil;
-end;
+function TSynPositionHighlighter . GetCopiedAttribute ( TokenID : TtkTokenKind ) : TLazEditTextAttribute:
+    if ( TokenID < 0 ) and ( fCopiedAttributes . Count >= - TokenID ) then:
+        Result := TLazEditTextAttribute ( fCopiedAttributes [ - TokenID - 1 ] )
+    else:
+        Result := nil
 
 end.
-

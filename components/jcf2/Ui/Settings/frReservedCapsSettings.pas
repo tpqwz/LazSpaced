@@ -23,176 +23,151 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frReservedCapsSettings;
+unit frReservedCapsSettings
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls, ExtCtrls,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , ExtCtrls , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfrReservedCapsSettings }
+    { TfrReservedCapsSettings }
 
-  TfrReservedCapsSettings = class(TAbstractIDEOptionsEditor)
-    cbEnable: TCheckBox;
-    cbNormalizeCapitalisationOneNamespace: TCheckBox;
-    cbNormalizeIdentifiers: TCheckBox;
-    cbNormalizeNotIdentifiers: TCheckBox;
-    gbNormalizeCapitalisation: TGroupBox;
-    rgHexadecimalNumbers: TRadioGroup;
-    rgFloatingPointNumbers: TRadioGroup;
-    rgReservedWords: TRadioGroup;
-    rgOperators: TRadioGroup;
-    rgTypes: TRadioGroup;
-    rgConstants: TRadioGroup;
-    rgDirectives: TRadioGroup;
-    procedure cbEnableClick(Sender: TObject);
-    procedure FrameResize(Sender:TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfrReservedCapsSettings = class ( TAbstractIDEOptionsEditor ):
+        cbEnable : TCheckBox
+        cbNormalizeCapitalisationOneNamespace : TCheckBox
+        cbNormalizeIdentifiers : TCheckBox
+        cbNormalizeNotIdentifiers : TCheckBox
+        gbNormalizeCapitalisation : TGroupBox
+        rgHexadecimalNumbers : TRadioGroup
+        rgFloatingPointNumbers : TRadioGroup
+        rgReservedWords : TRadioGroup
+        rgOperators : TRadioGroup
+        rgTypes : TRadioGroup
+        rgConstants : TRadioGroup
+        rgDirectives : TRadioGroup
+        procedure cbEnableClick ( Sender : TObject )
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses 
-  SettingsTypes, JcfSettings, JcfUIConsts, JcfIdeRegister;
+uses SettingsTypes , JcfSettings , JcfUIConsts , JcfIdeRegister
 
-constructor TfrReservedCapsSettings.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_CAPITALISATION;
-end;
+constructor TfrReservedCapsSettings . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_CAPITALISATION;
 
-function TfrReservedCapsSettings.GetTitle: String;
-begin
-  Result := lisCapsCapitalisation;
-end;
+function TfrReservedCapsSettings . GetTitle : String:
+    Result := lisCapsCapitalisation
 
-procedure TfrReservedCapsSettings.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbEnable.Caption := lisCapsEnableCapitalisationFixing;
-  rgReservedWords.Caption := lisCapsReservedWords;
-  rgReservedWords.Items[0] := lisObfsAllCapitals;
-  rgReservedWords.Items[1] := lisObfsAllLowerCase;
-  rgReservedWords.Items[2] := lisObfsMixedCase;
-  rgReservedWords.Items[3] := lisObfsLeaveAlone;
+procedure TfrReservedCapsSettings . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbEnable . Caption := lisCapsEnableCapitalisationFixing
+    rgReservedWords . Caption := lisCapsReservedWords
+    rgReservedWords . Items [ 0 ] := lisObfsAllCapitals
+    rgReservedWords . Items [ 1 ] := lisObfsAllLowerCase
+    rgReservedWords . Items [ 2 ] := lisObfsMixedCase
+    rgReservedWords . Items [ 3 ] := lisObfsLeaveAlone
 
-  rgOperators.Caption := lisCapsOperators;
-  rgOperators.Items[0] := lisObfsAllCapitals;
-  rgOperators.Items[1] := lisObfsAllLowerCase;
-  rgOperators.Items[2] := lisObfsMixedCase;
-  rgOperators.Items[3] := lisObfsLeaveAlone;
+    rgOperators . Caption := lisCapsOperators
+    rgOperators . Items [ 0 ] := lisObfsAllCapitals
+    rgOperators . Items [ 1 ] := lisObfsAllLowerCase
+    rgOperators . Items [ 2 ] := lisObfsMixedCase
+    rgOperators . Items [ 3 ] := lisObfsLeaveAlone
 
-  rgDirectives.Caption := lisCapsDirectives;
-  rgDirectives.Items[0] := lisObfsAllCapitals;
-  rgDirectives.Items[1] := lisObfsAllLowerCase;
-  rgDirectives.Items[2] := lisObfsMixedCase;
-  rgDirectives.Items[3] := lisObfsLeaveAlone;
+    rgDirectives . Caption := lisCapsDirectives
+    rgDirectives . Items [ 0 ] := lisObfsAllCapitals
+    rgDirectives . Items [ 1 ] := lisObfsAllLowerCase
+    rgDirectives . Items [ 2 ] := lisObfsMixedCase
+    rgDirectives . Items [ 3 ] := lisObfsLeaveAlone
 
-  rgConstants.Caption := lisCapsConstants;
-  rgConstants.Items[0] := lisObfsAllCapitals;
-  rgConstants.Items[1] := lisObfsAllLowerCase;
-  rgConstants.Items[2] := lisObfsMixedCase;
-  rgConstants.Items[3] := lisObfsLeaveAlone;
+    rgConstants . Caption := lisCapsConstants
+    rgConstants . Items [ 0 ] := lisObfsAllCapitals
+    rgConstants . Items [ 1 ] := lisObfsAllLowerCase
+    rgConstants . Items [ 2 ] := lisObfsMixedCase
+    rgConstants . Items [ 3 ] := lisObfsLeaveAlone
 
-  rgTypes.Caption := lisCapsTypes;
-  rgTypes.Items[0] := lisObfsAllCapitals;
-  rgTypes.Items[1] := lisObfsAllLowerCase;
-  rgTypes.Items[2] := lisObfsMixedCase;
-  rgTypes.Items[3] := lisObfsLeaveAlone;
+    rgTypes . Caption := lisCapsTypes
+    rgTypes . Items [ 0 ] := lisObfsAllCapitals
+    rgTypes . Items [ 1 ] := lisObfsAllLowerCase
+    rgTypes . Items [ 2 ] := lisObfsMixedCase
+    rgTypes . Items [ 3 ] := lisObfsLeaveAlone
 
-  gbNormalizeCapitalisation.Caption := lisCapsNormalizeCapitalisation;
-  cbNormalizeIdentifiers.Caption := lisCapsIdentifiersIdentifiers;
-  cbNormalizeNotIdentifiers.Caption := lisCapsNotIdentifiersNotIdentifiers;
-  cbNormalizeCapitalisationOneNamespace.Caption := lisCapsNormalizeCapitalisationOneNamespace;
+    gbNormalizeCapitalisation . Caption := lisCapsNormalizeCapitalisation
+    cbNormalizeIdentifiers . Caption := lisCapsIdentifiersIdentifiers
+    cbNormalizeNotIdentifiers . Caption := lisCapsNotIdentifiersNotIdentifiers
+    cbNormalizeCapitalisationOneNamespace . Caption := lisCapsNormalizeCapitalisationOneNamespace
 
-  rgHexadecimalNumbers.Caption := lisCapsHexadecimalNumbers;
-  rgHexadecimalNumbers.Items[0] := lisObfsAllCapitals;
-  rgHexadecimalNumbers.Items[1] := lisObfsAllLowerCase;
-  rgHexadecimalNumbers.Items[2] := lisObfsMixedCase;
-  rgHexadecimalNumbers.Items[3] := lisObfsLeaveAlone;
+    rgHexadecimalNumbers . Caption := lisCapsHexadecimalNumbers
+    rgHexadecimalNumbers . Items [ 0 ] := lisObfsAllCapitals
+    rgHexadecimalNumbers . Items [ 1 ] := lisObfsAllLowerCase
+    rgHexadecimalNumbers . Items [ 2 ] := lisObfsMixedCase
+    rgHexadecimalNumbers . Items [ 3 ] := lisObfsLeaveAlone
 
-  rgFloatingPointNumbers.Caption := lisCapsFloatingPointNumbers;
-  rgFloatingPointNumbers.Items[0] := lisObfsAllCapitals;
-  rgFloatingPointNumbers.Items[1] := lisObfsAllLowerCase;
-  rgFloatingPointNumbers.Items[2] := lisObfsMixedCase;
-  rgFloatingPointNumbers.Items[3] := lisObfsLeaveAlone;
-  rgFloatingPointNumbers.Controls[2].Enabled := False;
-  JCFOptionsFrameDialogs[JCFOptionObjectPascal] := Self;
-end;
+    rgFloatingPointNumbers . Caption := lisCapsFloatingPointNumbers
+    rgFloatingPointNumbers . Items [ 0 ] := lisObfsAllCapitals
+    rgFloatingPointNumbers . Items [ 1 ] := lisObfsAllLowerCase
+    rgFloatingPointNumbers . Items [ 2 ] := lisObfsMixedCase
+    rgFloatingPointNumbers . Items [ 3 ] := lisObfsLeaveAlone
+    rgFloatingPointNumbers . Controls [ 2 ] . Enabled := False
+    JCFOptionsFrameDialogs [ JCFOptionObjectPascal ] := Self
 
-procedure TfrReservedCapsSettings.cbEnableClick(Sender: TObject);
-begin
-  rgReservedWords.Enabled := cbEnable.Checked;
-  rgConstants.Enabled := cbEnable.Checked;
-  rgDirectives.Enabled := cbEnable.Checked;
-  rgOperators.Enabled := cbEnable.Checked;
-  rgTypes.Enabled := cbEnable.Checked;
-  gbNormalizeCapitalisation.Enabled := cbEnable.Checked;
-  rgHexadecimalNumbers.Enabled := cbEnable.Checked;
-  rgFloatingPointNumbers.Enabled := cbEnable.Checked;
-end;
+procedure TfrReservedCapsSettings . cbEnableClick ( Sender : TObject ):
+    rgReservedWords . Enabled := cbEnable . Checked
+    rgConstants . Enabled := cbEnable . Checked
+    rgDirectives . Enabled := cbEnable . Checked
+    rgOperators . Enabled := cbEnable . Checked
+    rgTypes . Enabled := cbEnable . Checked
+    gbNormalizeCapitalisation . Enabled := cbEnable . Checked
+    rgHexadecimalNumbers . Enabled := cbEnable . Checked
+    rgFloatingPointNumbers . Enabled := cbEnable . Checked
 
-procedure TfrReservedCapsSettings.FrameResize(Sender:TObject);
-begin
-  rgOperators.Width := (Width-18) div 2;
-end;
+procedure TfrReservedCapsSettings . FrameResize ( Sender : TObject ):
+    rgOperators . Width := ( Width - 18 ) div 2
 
-procedure TfrReservedCapsSettings.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  cbEnable.Checked := FormattingSettings.Caps.Enabled;
+procedure TfrReservedCapsSettings . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    cbEnable . Checked := FormattingSettings . Caps . Enabled
 
-  with FormattingSettings.Caps do
-  begin
-    rgReservedWords.ItemIndex := Ord(ReservedWords);
-    rgConstants.ItemIndex := Ord(Constants);
-    rgDirectives.ItemIndex := Ord(Directives);
-    rgOperators.ItemIndex := Ord(Operators);
-    rgTypes.ItemIndex := Ord(Types);
-    rgHexadecimalNumbers.ItemIndex := Ord(HexadecimalNumbers);
-    rgFloatingPointNumbers.ItemIndex := Ord(FloatingPointNumbers);
-    cbNormalizeIdentifiers.Checked := IdentifiersNormalizeCapitalisation;
-    cbNormalizeNotIdentifiers.Checked := NotIdentifiersNormalizeCapitalisation;
-    cbNormalizeCapitalisationOneNamespace.Checked := NormalizeCapitalisationOneNamespace;
-  end;
-end;
+    with FormattingSettings . Caps do:
+        rgReservedWords . ItemIndex := Ord ( ReservedWords )
+        rgConstants . ItemIndex := Ord ( Constants )
+        rgDirectives . ItemIndex := Ord ( Directives )
+        rgOperators . ItemIndex := Ord ( Operators )
+        rgTypes . ItemIndex := Ord ( Types )
+        rgHexadecimalNumbers . ItemIndex := Ord ( HexadecimalNumbers )
+        rgFloatingPointNumbers . ItemIndex := Ord ( FloatingPointNumbers )
+        cbNormalizeIdentifiers . Checked := IdentifiersNormalizeCapitalisation
+        cbNormalizeNotIdentifiers . Checked := NotIdentifiersNormalizeCapitalisation
+        cbNormalizeCapitalisationOneNamespace . Checked := NormalizeCapitalisationOneNamespace
 
-procedure TfrReservedCapsSettings.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  FormattingSettings.Caps.Enabled := cbEnable.Checked;
+procedure TfrReservedCapsSettings . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    FormattingSettings . Caps . Enabled := cbEnable . Checked
 
-  with FormattingSettings.Caps do
-  begin
-    ReservedWords := TCapitalisationType(rgReservedWords.ItemIndex);
-    Constants := TCapitalisationType(rgConstants.ItemIndex);
-    Directives := TCapitalisationType(rgDirectives.ItemIndex);
-    Operators := TCapitalisationType(rgOperators.ItemIndex);
-    Types := TCapitalisationType(rgTypes.ItemIndex);
-    HexadecimalNumbers := TCapitalisationType(rgHexadecimalNumbers.ItemIndex);
-    FloatingPointNumbers := TCapitalisationType(rgFloatingPointNumbers.ItemIndex);
-    IdentifiersNormalizeCapitalisation := cbNormalizeIdentifiers.Checked;
-    NotIdentifiersNormalizeCapitalisation := cbNormalizeNotIdentifiers.Checked;
-    NormalizeCapitalisationOneNamespace := cbNormalizeCapitalisationOneNamespace.Checked;
-  end;
-end;
+    with FormattingSettings . Caps do:
+        ReservedWords := TCapitalisationType ( rgReservedWords . ItemIndex )
+        Constants := TCapitalisationType ( rgConstants . ItemIndex )
+        Directives := TCapitalisationType ( rgDirectives . ItemIndex )
+        Operators := TCapitalisationType ( rgOperators . ItemIndex )
+        Types := TCapitalisationType ( rgTypes . ItemIndex )
+        HexadecimalNumbers := TCapitalisationType ( rgHexadecimalNumbers . ItemIndex )
+        FloatingPointNumbers := TCapitalisationType ( rgFloatingPointNumbers . ItemIndex )
+        IdentifiersNormalizeCapitalisation := cbNormalizeIdentifiers . Checked
+        NotIdentifiersNormalizeCapitalisation := cbNormalizeNotIdentifiers . Checked
+        NormalizeCapitalisationOneNamespace := cbNormalizeCapitalisationOneNamespace . Checked
 
-class function TfrReservedCapsSettings.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfrReservedCapsSettings . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfrReservedCapsSettings, JCFOptionObjectPascal, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfrReservedCapsSettings , JCFOptionObjectPascal , JCFOptionClarify )
 end.

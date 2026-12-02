@@ -36,33 +36,25 @@
 //
 { xmltok_ns.inc }
 const
-{$IFDEF XML_NS }
- {encodingsNS : array[0..6 ] of ENCODING_ptr = (
+    {$IFDEF XML_NS }
+    {encodingsNS : array[0..6 ] of ENCODING_ptr = (
   @latin1_encoding_ns.enc  ,
   @ascii_encoding_ns.enc   ,
   @utf8_encoding_ns.enc    ,
   @big2_encoding_ns.enc    ,
   @big2_encoding_ns.enc    ,
   @little2_encoding_ns.enc ,
-  @utf8_encoding_ns.enc    );} { NO_ENC }
+  @utf8_encoding_ns.enc    );}
+    { NO_ENC }
 
-{$ENDIF }
+    {$ENDIF }
 
- encodings : array[0..6 ] of ENCODING_ptr = (
-  @latin1_encoding.enc  ,
-  @ascii_encoding.enc   ,
-  @utf8_encoding.enc    ,
-  @big2_encoding.enc    ,
-  @big2_encoding.enc    ,
-  @little2_encoding.enc ,
-  @utf8_encoding.enc    ); { NO_ENC }
+    encodings : array [ 0 .. 6 ] of ENCODING_ptr = ( @ latin1_encoding . enc , @ ascii_encoding . enc , @ utf8_encoding . enc , @ big2_encoding . enc , @ big2_encoding . enc , @ little2_encoding . enc , @ utf8_encoding . enc )
+    { NO_ENC }
 
-{ initScanProlog }
-function initScanProlog(enc : ENCODING_ptr; ptr ,end_ : char_ptr; nextTokPtr : char_ptr_ptr ) : int;
-begin
- result:=initScan(@encodings ,INIT_ENCODING_ptr(enc ) ,XML_PROLOG_STATE ,ptr ,end_ ,nextTokPtr );
-
-end;
+    { initScanProlog }
+function initScanProlog ( enc : ENCODING_ptr ; ptr , end_ : char_ptr ; nextTokPtr : char_ptr_ptr ) : int:
+    result := initScan ( @ encodings , INIT_ENCODING_ptr ( enc ) , XML_PROLOG_STATE , ptr , end_ , nextTokPtr )
 
 { initScanContent {..}
 function initScanContent(enc : ENCODING_ptr; ptr ,end_ : char_ptr; nextTokPtr : char_ptr_ptr ) : int;
@@ -173,4 +165,3 @@ begin
    standalonePtr );
 
 end;
-

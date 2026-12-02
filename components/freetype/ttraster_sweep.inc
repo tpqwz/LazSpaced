@@ -9,194 +9,168 @@
 (*                                                                     *)
 (***********************************************************************)
 
-procedure TFreeTypeRasterizer.Vertical_Sweep_Init( var min, {%H-}max : Int );
-begin
-  case Cible.flow of
+procedure TFreeTypeRasterizer . Vertical_Sweep_Init ( var min , {%H-} max : Int ):
+    case Cible . flow of:
 
-    TT_Flow_Up : begin
-                   traceBOfs  := min * Cible.cols;
-                   traceBIncr := Cible.cols;
-                 end;
-  else
-    traceBOfs  := (Cible.rows - 1 - min)*Cible.cols;
-    traceBIncr := -Cible.cols;
-  end;
+        TT_Flow_Up:
+            traceBOfs := min * Cible . cols
+            traceBIncr := Cible . cols
+        else:
+            traceBOfs := ( Cible . rows - 1 - min ) * Cible . cols
+            traceBIncr := - Cible . cols
 
-  gray_min_x := 0;
-  gray_max_x := 0;
-end;
+    gray_min_x := 0
+    gray_max_x := 0
 
+procedure TFreeTypeRasterizer . Vertical_Sweep_Span ( {%H-} y : Int ; x1 , x2 : TT_F26dot6 ; {%H-} Left , {%H-} Right : TProfile ):
+    var
+        e1 , e2 : Longint
+        c1 , c2 : Int
+        f1 , f2 : Int
+        base : PByte
+    e1 := ( ( x1 + Precision - 1 ) and Precision_Mask ) div Precision
 
+    if ( x2 - x1 - Precision <= Precision_Jitter ) then:
+        e2 := e1
+    else:
+        e2 := ( x2 and Precision_Mask ) div Precision
 
-procedure TFreeTypeRasterizer.Vertical_Sweep_Span( {%H-}y     : Int;
-                               x1,
-                               x2    : TT_F26dot6;
-                               {%H-}Left,
-                               {%H-}Right : TProfile );
-var
-  e1, e2  : Longint;
-  c1, c2  : Int;
-  f1, f2  : Int;
-  base    : PByte;
-begin
-  e1 := (( x1+Precision-1 ) and Precision_Mask) div Precision;
+    if ( e2 >= 0 ) and ( e1 < BWidth ) then:
 
-  if ( x2-x1-Precision <= Precision_Jitter ) then
-    e2 := e1
-  else
-    e2 := ( x2 and Precision_Mask ) div Precision;
+        if e1 < 0 then:
+            e1 := 0
+        if e2 >= BWidth then:
+            e2 := BWidth - 1
 
-  if (e2 >= 0) and (e1 < BWidth) then
+        c1 := e1 shr 3
+        c2 := e2 shr 3
 
-    begin
-      if e1 <  0      then e1 := 0;
-      if e2 >= BWidth then e2 := BWidth-1;
+        f1 := e1 and 7
+        f2 := e2 and 7
 
-      c1 := e1 shr 3;
-      c2 := e2 shr 3;
+        if gray_min_X > c1 then:
+            gray_min_X := c1
+        if gray_max_X < c2 then:
+            gray_max_X := c2
 
-      f1 := e1 and 7;
-      f2 := e2 and 7;
+        base := @ BCible ^ [ TraceBOfs + c1 ]
 
-      if gray_min_X > c1 then gray_min_X := c1;
-      if gray_max_X < c2 then gray_max_X := c2;
+        if c1 = c2 then:
+            base ^ [ 0 ] := base ^ [ 0 ] or ( LMask [ f1 ] and Rmask [ f2 ] )
+        else:
+            base ^ [ 0 ] := base ^ [ 0 ] or LMask [ f1 ]
 
-      base := @BCible^[TraceBOfs + c1];
+            if c2 > c1 + 1 then:
+                FillChar ( base ^ [ 1 ] , c2 - c1 - 1 , $FF )
 
-      if c1 = c2 then
-        base^[0] := base^[0] or ( LMask[f1] and Rmask[f2] )
-      else
-       begin
-         base^[0] := base^[0] or LMask[f1];
+            base := @ base ^ [ c2 - c1 ]
+            base ^ [ 0 ] := base ^ [ 0 ] or RMask [ f2 ]
 
-         if c2>c1+1 then
-           FillChar( base^[1], c2-c1-1, $FF );
+procedure TFreeTypeRasterizer . Vertical_Sweep_Drop ( y : Int ; x1 , x2 : TT_F26dot6 ; Left , Right : TProfile ):
+    var
+        e1 , e2 : Longint
+        c1 : Int
+        f1 : Int
 
-         base     := @base^[c2-c1];
-         base^[0] := base^[0] or RMask[f2];
-       end
-    end;
-end;
+        j : Int
 
+    (* Drop-out control *)
 
-procedure TFreeTypeRasterizer.Vertical_Sweep_Drop( y     : Int;
-                               x1,
-                               x2    : TT_F26dot6;
-                               Left,
-                               Right : TProfile );
-var
-  e1, e2  : Longint;
-  c1  : Int;
-  f1  : Int;
+    e1 := ( x1 + Precision - 1 ) and Precision_Mask
+    e2 := x2 and Precision_Mask
 
-  j : Int;
-begin
+    (* We are guaranteed that x2-x1 <= Precision here *)
 
-  (* Drop-out control *)
+    if e1 > e2 then:
+        if e1 = e2 + Precision then:
 
-  e1 := ( x1+Precision-1 ) and Precision_Mask;
-  e2 := x2 and Precision_Mask;
+            case DropOutControl of:
 
-  (* We are guaranteed that x2-x1 <= Precision here *)
+                (* Drop-out Control Rule #3 *)
+                1:
+                    e1 := e2
 
-  if e1 > e2 then
-   if e1 = e2 + Precision then
+                4:
+                    e1 := ( ( x1 + x2 + 1 ) div 2 + Precision - 1 ) and Precision_Mask
+                    e2 := e1
 
-    case DropOutControl of
+                (* Drop-out Control Rule #4 *)
 
-      (* Drop-out Control Rule #3 *)
-      1 : e1 := e2;
+                (* The spec is not very clear regarding rule #4. It       *)
+                (* presents a method that is way too costly to implement  *)
+                (* while the general idea seems to get rid of 'stubs'.    *)
+                (*                                                        *)
+                (* Here, we only get rid of stubs recognized when :       *)
+                (*                                                        *)
+                (*  upper stub :                                          *)
+                (*                                                        *)
+                (*   - P_Left and P_Right are in the same contour         *)
+                (*   - P_Right is the successor of P_Left in that contour *)
+                (*   - y is the top of P_Left and P_Right                 *)
+                (*                                                        *)
+                (*  lower stub :                                          *)
+                (*                                                        *)
+                (*   - P_Left and P_Right are in the same contour         *)
+                (*   - P_Left is the successor of P_Right in that contour *)
+                (*   - y is the bottom of P_Left                          *)
+                (*                                                        *)
 
-      4 : begin
-            e1 := ((x1+x2+1) div 2 + Precision-1) and Precision_Mask;
-            e2 := e1;
-          end;
+                2 , 5:
 
-      (* Drop-out Control Rule #4 *)
+                    if ( x2 - x1 < Precision_Half ) then:
+                        (* upper stub test *)
 
-      (* The spec is not very clear regarding rule #4. It       *)
-      (* presents a method that is way too costly to implement  *)
-      (* while the general idea seems to get rid of 'stubs'.    *)
-      (*                                                        *)
-      (* Here, we only get rid of stubs recognized when :       *)
-      (*                                                        *)
-      (*  upper stub :                                          *)
-      (*                                                        *)
-      (*   - P_Left and P_Right are in the same contour         *)
-      (*   - P_Right is the successor of P_Left in that contour *)
-      (*   - y is the top of P_Left and P_Right                 *)
-      (*                                                        *)
-      (*  lower stub :                                          *)
-      (*                                                        *)
-      (*   - P_Left and P_Right are in the same contour         *)
-      (*   - P_Left is the successor of P_Right in that contour *)
-      (*   - y is the bottom of P_Left                          *)
-      (*                                                        *)
+                        if ( Left . nextInContour = Right ) and ( Left . Height <= 0 ) then:
+                            exit
 
-      2,5 : begin
+                        (* lower stub test *)
 
-            if ( x2-x1 < Precision_Half ) then
-            begin
-              (* upper stub test *)
+                        if ( Right . nextInContour = Left ) and ( Left . Start = y ) then:
+                            exit
 
-              if ( Left.nextInContour = Right ) and
-                 ( Left.Height <= 0 )  then exit;
+                    (* Check that the rightmost pixel is not already set *)
+                    e1 := e1 div Precision
 
-              (* lower stub test *)
+                    c1 := e1 shr 3
+                    f1 := e1 and 7
 
-              if ( Right.nextInContour = Left ) and
-                 ( Left.Start = y   ) then exit;
-            end;
+                    if ( e1 >= 0 ) and ( e1 < BWidth ) and ( BCible ^ [ TraceBOfs + c1 ] and ( $80 shr f1 ) <> 0 ) then:
+                        exit
 
-            (* Check that the rightmost pixel is not already set *)
-            e1 := e1 div Precision;
+                    case DropOutControl of:
+                        2:
+                            e1 := e2
+                        5:
+                            e1 := ( ( x1 + x2 + 1 ) div 2 + Precision - 1 ) and Precision_Mask
 
-            c1 := e1 shr 3;
-            f1 := e1 and 7;
+                    e2 := e1
 
-            if ( e1 >= 0 ) and ( e1 < BWidth )                and
-               ( BCible^[TraceBOfs+c1] and ($80 shr f1) <> 0 ) then
-              exit;
+                else:
+                    exit
+                (* unsupported mode *)
+        else:
 
-            case DropOutControl of
-              2 : e1 := e2;
-              5 : e1 := ((x1+x2+1) div 2 + Precision-1) and Precision_Mask;
-            end;
+    else:
+        e2 := e1
+    (* when x1 = e1, x2 = e2, e2 = e1 + 64 *)
 
-            e2 := e1;
+    e1 := e1 div Precision
 
-          end;
-    else
-      exit;  (* unsupported mode *)
-    end
+    if ( e1 >= 0 ) and ( e1 < BWidth ) then:
+        c1 := e1 shr 3
+        f1 := e1 and 7
 
-   else
-  else
-    e2 := e1;   (* when x1 = e1, x2 = e2, e2 = e1 + 64 *)
+        if gray_min_X > c1 then:
+            gray_min_X := c1
+        if gray_max_X < c1 then:
+            gray_max_X := c1
 
-  e1 := e1 div Precision;
+        j := TraceBOfs + c1
 
-  if (e1 >= 0) and (e1 < BWidth ) then
-    begin
-      c1 := e1 shr 3;
-      f1 := e1 and 7;
+        BCible ^ [ j ] := BCible ^ [ j ] or ( $80 shr f1 )
 
-      if gray_min_X > c1 then gray_min_X := c1;
-      if gray_max_X < c1 then gray_max_X := c1;
-
-      j := TraceBOfs + c1;
-
-      BCible^[j] := BCible^[j] or ($80 shr f1);
-    end;
-end;
-
-
-
-procedure TFreeTypeRasterizer.Vertical_Sweep_Step;
-begin
-  inc( TraceBOfs, traceBIncr );
-end;
-
+procedure TFreeTypeRasterizer . Vertical_Sweep_Step:
+    inc ( TraceBOfs , traceBIncr )
 
 (***********************************************************************)
 (*                                                                     *)
@@ -207,183 +181,150 @@ end;
 (*                                                                     *)
 (***********************************************************************)
 
-procedure TFreeTypeRasterizer.Horizontal_Sweep_Init( var {%H-}min, {%H-}max : Int );
-begin
-  (* Nothing, really *)
-end;
+procedure TFreeTypeRasterizer . Horizontal_Sweep_Init ( var {%H-} min , {%H-} max : Int ):
+    (* Nothing, really *)
 
+procedure TFreeTypeRasterizer . Horizontal_Sweep_Span ( y : Int ; x1 , x2 : TT_F26dot6 ; {%H-} Left , {%H-} Right : TProfile ):
+    var
+        e1 , e2 : Longint
+        c1 : Int
+        f1 : Int
 
-procedure TFreeTypeRasterizer.Horizontal_Sweep_Span( y     : Int;
-                                 x1,
-                                 x2    : TT_F26dot6;
-                                 {%H-}Left,
-                                 {%H-}Right : TProfile );
-var
-  e1, e2  : Longint;
-  c1  : Int;
-  f1  : Int;
+        j : Int
 
-  j : Int;
-begin
+    if ( x2 - x1 < Precision ) then:
+        e1 := ( x1 + ( Precision - 1 ) ) and Precision_Mask
+        e2 := x2 and Precision_Mask
 
-  if ( x2-x1 < Precision ) then
-  begin
-    e1 := ( x1+(Precision-1) ) and Precision_Mask;
-    e2 := x2 and Precision_Mask;
+        if e1 = e2 then:
+            c1 := y shr 3
+            f1 := y and 7
 
-    if e1 = e2 then
-    begin
-      c1 := y shr 3;
-      f1 := y and 7;
+            if ( e1 >= 0 ) then:
+                e1 := e1 shr Precision_Bits
+                if Cible . flow = TT_Flow_Up then:
+                    j := c1 + e1 * Cible . cols
+                else:
+                    j := c1 + ( Cible . rows - 1 - e1 ) * Cible . cols
+                if e1 < Cible . Rows then:
+                    BCible ^ [ j ] := BCible ^ [ j ] or ( $80 shr f1 )
 
-      if (e1 >= 0) then
-      begin
-        e1 := e1 shr Precision_Bits;
-        if Cible.flow = TT_Flow_Up then
-          j := c1 + e1*Cible.cols
-        else
-          j := c1 + (Cible.rows-1-e1)*Cible.cols;
-        if e1 < Cible.Rows then
-          BCible^[j] := BCible^[j] or ($80 shr f1);
-      end;
-    end;
-  end;
+    {$IFDEF RIEN}
+    e1 := ( x1 + ( Precision - 1 ) ) and Precision_Mask
+    e2 := x2 and Precision_Mask
 
-{$IFDEF RIEN}
-  e1 := ( x1+(Precision-1) ) and Precision_Mask;
-  e2 := x2 and Precision_Mask;
+    (* We are here guaranteed that x2-x1 > Precision *)
 
-  (* We are here guaranteed that x2-x1 > Precision *)
+    c1 := y shr 3
+    f1 := y and 7
 
-   c1 := y shr 3;
-   f1 := y and 7;
+    if ( e1 >= 0 ) then:
+        e1 := e1 shr Precision_Bits
+        if Cible . flow = TT_Flow_Up then:
+            j := c1 + e1 * Cible . cols
+        else:
+            j := c1 + ( Cible . rows - 1 - e1 ) * Cible . cols
+        if e1 < Cible . Rows then:
+            BCible ^ [ j ] := BCible ^ [ j ] or ( $80 shr f1 )
 
-   if (e1 >= 0) then
-   begin
-     e1 := e1 shr Precision_Bits;
-     if Cible.flow = TT_Flow_Up then
-       j := c1 + e1*Cible.cols
-     else
-       j := c1 + (Cible.rows-1-e1)*Cible.cols;
-     if e1 < Cible.Rows then
-       BCible^[j] := BCible^[j] or ($80 shr f1);
-   end;
+    if ( e2 >= 0 ) then:
+        e2 := e2 shr Precision_Bits
+        if Cible . flow = TT_Flow_Up then:
+            j := c1 + e1 * Cible . cols
+        else:
+            j := c1 + ( Cible . rows - 1 - e2 ) * Cible . cols
+        if ( e2 <> e1 ) and ( e2 < Cible . Rows ) then:
+            BCible ^ [ j ] := BCible ^ [ j ] or ( $80 shr f1 )
+    {$ENDIF}
 
-   if (e2 >= 0) then
-   begin
-     e2 := e2 shr Precision_Bits;
-     if Cible.flow = TT_Flow_Up then
-       j := c1 + e1*Cible.cols
-     else
-       j := c1 + (Cible.rows-1-e2)*Cible.cols;
-     if (e2 <> e1) and (e2 < Cible.Rows) then
-       BCible^[j] := BCible^[j] or ($80 shr f1);
-   end;
-{$ENDIF}
+procedure TFreeTypeRasterizer . Horizontal_Sweep_Drop ( y : Int ; x1 , x2 : TT_F26dot6 ; Left , Right : TProfile ):
+    var
+        e1 , e2 : Longint
+        c1 : Int
+        f1 : Int
 
-end;
+        j : Int
 
+    e1 := ( x1 + ( Precision - 1 ) ) and Precision_Mask
+    e2 := x2 and Precision_Mask
 
+    (* During the horizontal sweep, we only take care of drop-outs *)
 
-procedure TFreeTypeRasterizer.Horizontal_Sweep_Drop( y     : Int;
-                                 x1,
-                                 x2    : TT_F26dot6;
-                                 Left,
-                                 Right : TProfile );
-var
-  e1, e2  : Longint;
-  c1  : Int;
-  f1  : Int;
+    if e1 > e2 then:
+        if e1 = e2 + Precision then:
 
-  j : Int;
-begin
+            case DropOutControl of:
 
-  e1 := ( x1+(Precision-1) ) and Precision_Mask;
-  e2 := x2 and Precision_Mask;
+                0:
+                    exit
 
-  (* During the horizontal sweep, we only take care of drop-outs *)
+                (* Drop-out Control Rule #3 *)
+                1:
+                    e1 := e2
 
-  if e1 > e2 then
-   if e1 = e2 + Precision then
+                4:
+                    e1 := ( ( x1 + x2 ) div 2 + Precision div 2 ) and Precision_Mask
+                    e2 := e1
 
-    case DropOutControl of
+                (* Drop-out Control Rule #4 *)
 
-      0 : exit;
+                (* The spec is not very clear regarding rule #4. It       *)
+                (* presents a method that is way too costly to implement  *)
+                (* while the general idea seems to get rid of 'stubs'.    *)
+                (*                                                        *)
 
-      (* Drop-out Control Rule #3 *)
-      1 : e1 := e2;
+                2 , 5:
 
-      4 : begin
-            e1 := ( (x1+x2) div 2 +Precision div 2 ) and Precision_Mask;
-            e2 := e1;
-          end;
+                    (* rightmost stub test *)
 
-      (* Drop-out Control Rule #4 *)
+                    if ( Left . nextInContour = Right ) and ( Left . Height <= 0 ) then:
+                        exit
 
-      (* The spec is not very clear regarding rule #4. It       *)
-      (* presents a method that is way too costly to implement  *)
-      (* while the general idea seems to get rid of 'stubs'.    *)
-      (*                                                        *)
+                    (* leftmost stub test *)
 
-      2,5 : begin
+                    if ( Right . nextInContour = Left ) and ( Left . Start = y ) then:
+                        exit
 
-              (* rightmost stub test *)
+                    (* Check that the upmost pixel is not already set *)
 
-              if ( Left.nextInContour = Right ) and
-                 ( Left.Height <= 0 )  then exit;
+                    e1 := e1 div Precision
 
-              (* leftmost stub test *)
+                    c1 := y shr 3
+                    f1 := y and 7
 
-              if ( Right.nextInContour = Left ) and
-                 ( Left.Start = y   ) then exit;
+                    if Cible . flow = TT_Flow_Up then:
+                        j := c1 + e1 * Cible . cols
+                    else:
+                        j := c1 + ( Cible . rows - 1 - e1 ) * Cible . cols
 
-              (* Check that the upmost pixel is not already set *)
+                    if ( e1 >= 0 ) and ( e1 < Cible . Rows ) and ( BCible ^ [ j ] and ( $80 shr f1 ) <> 0 ) then:
+                        exit
 
-              e1 := e1 div Precision;
+                    case DropOutControl of:
+                        2:
+                            e1 := e2
+                        5:
+                            e1 := ( ( x1 + x2 ) div 2 + Precision_Half ) and Precision_Mask
 
-              c1 := y shr 3;
-              f1 := y and 7;
+                    e2 := e1
+                else:
+                    exit
+                (* Unsupported mode *)
 
-              if Cible.flow = TT_Flow_Up then
-                j := c1 + e1*Cible.cols
-              else
-                j := c1 + (Cible.rows-1-e1)*Cible.cols;
+    c1 := y shr 3
+    f1 := y and 7
 
-              if ( e1 >= 0 ) and ( e1 < Cible.Rows ) and
-                 ( BCible^[j] and ($80 shr f1) <> 0 ) then exit;
+    if ( e1 >= 0 ) then:
+        e1 := e1 shr Precision_Bits
+        if Cible . flow = TT_Flow_Up then:
+            j := c1 + e1 * Cible . cols
+        else:
+            j := c1 + ( Cible . rows - 1 - e1 ) * Cible . cols
+        if e1 < Cible . Rows then:
+            BCible ^ [ j ] := BCible ^ [ j ] or ( $80 shr f1 )
 
-              case DropOutControl of
-                2 : e1 := e2;
-                5 : e1 := ((x1+x2) div 2 + Precision_Half) and Precision_Mask;
-              end;
-
-              e2 := e1;
-            end;
-    else
-      exit;  (* Unsupported mode *)
-    end;
-
-   c1 := y shr 3;
-   f1 := y and 7;
-
-   if (e1 >= 0) then
-   begin
-     e1 := e1 shr Precision_Bits;
-     if Cible.flow = TT_Flow_Up then
-       j := c1 + e1*Cible.cols
-     else
-       j := c1 + (Cible.rows-1-e1)*Cible.cols;
-     if e1 < Cible.Rows then BCible^[j] := BCible^[j] or ($80 shr f1);
-   end;
-
-end;
-
-
-
-procedure TFreeTypeRasterizer.Horizontal_Sweep_Step;
-begin
-  (* Nothing, really *)
-end;
+procedure TFreeTypeRasterizer . Horizontal_Sweep_Step:
+    (* Nothing, really *)
 
 (***********************************************************************)
 (*                                                                     *)
@@ -402,159 +343,127 @@ end;
 (*                                                                     *)
 (***********************************************************************)
 
-procedure TFreeTypeRasterizer.Vertical_Gray_Sweep_Init( var min, {%H-}max : Int );
-begin
-  case Cible.flow of
+procedure TFreeTypeRasterizer . Vertical_Gray_Sweep_Init ( var min , {%H-} max : Int ):
+    case Cible . flow of:
 
-    TT_Flow_Up : begin
-                   traceGOfs  := (min div 2)*Cible.cols;
-                   traceGIncr := Cible.cols;
-                 end;
-  else
-    traceGOfs  := (Cible.rows-1- (min div 2))*Cible.cols;
-    traceGIncr := -Cible.cols;
-  end;
+        TT_Flow_Up:
+            traceGOfs := ( min div 2 ) * Cible . cols
+            traceGIncr := Cible . cols
+        else:
+            traceGOfs := ( Cible . rows - 1 - ( min div 2 ) ) * Cible . cols
+            traceGIncr := - Cible . cols
 
-  TraceBOfs   :=  0;
-  TraceBIncr  :=  BGray_Incr;
-  gray_min_x :=  Cible.Cols;
-  gray_max_x := -Cible.Cols;
-end;
+    TraceBOfs := 0
+    TraceBIncr := BGray_Incr
+    gray_min_x := Cible . Cols
+    gray_max_x := - Cible . Cols
 
-procedure TFreeTypeRasterizer.Vertical_Gray_Sweep_Init_HQ( var min, {%H-}max : Int );
-begin
-  case Cible.flow of
+procedure TFreeTypeRasterizer . Vertical_Gray_Sweep_Init_HQ ( var min , {%H-} max : Int ):
+    case Cible . flow of:
 
-    TT_Flow_Up : begin
-                   traceGOfs  := (min div 8)*Cible.cols;
-                   traceGIncr := Cible.cols;
-                 end;
-    TT_Flow_Down: begin
-                  traceGOfs  := (Cible.rows-1- (min div 8))*Cible.cols;
-                  traceGIncr := -Cible.cols;
-                end;
-    else
-    begin
-      traceGOfs := 0;
-      traceGIncr := 0;
-    end;
-  end;
+        TT_Flow_Up:
+            traceGOfs := ( min div 8 ) * Cible . cols
+            traceGIncr := Cible . cols
+        TT_Flow_Down:
+            traceGOfs := ( Cible . rows - 1 - ( min div 8 ) ) * Cible . cols
+            traceGIncr := - Cible . cols
+        else:
+            traceGOfs := 0
+            traceGIncr := 0
 
-  TraceBOfs   :=  0;
-  TraceBIncr  :=  BGray_Incr;
-  gray_min_x :=  Cible.Cols;
-  gray_max_x := -Cible.Cols;
-end;
+    TraceBOfs := 0
+    TraceBIncr := BGray_Incr
+    gray_min_x := Cible . Cols
+    gray_max_x := - Cible . Cols
 
+procedure TFreeTypeRasterizer . Vertical_Gray_Sweep_Step:
+    var
+        j , c1 , c2 : Int
+    inc ( TraceBOfs , TraceBIncr )
 
-procedure TFreeTypeRasterizer.Vertical_Gray_Sweep_Step;
-var
-  j, c1, c2 : Int;
-begin
-  inc( TraceBOfs, TraceBIncr );
+    if TraceBOfs = BGray_End then:
 
-  if TraceBOfs = BGray_End then
-  begin
+        if gray_max_X >= 0 then:
 
-    if gray_max_X >= 0 then
-    begin
+            if gray_max_x > cible . cols - 1 then:
+                gray_max_x := cible . cols - 1
+            if gray_min_x < 0 then:
+                gray_min_x := 0
 
-      if gray_max_x > cible.cols-1 then gray_max_x := cible.cols-1;
-      if gray_min_x < 0            then gray_min_x := 0;
+            j := TraceGOfs + gray_min_x * 4
 
-      j := TraceGOfs + gray_min_x*4;
+            for c1 := gray_min_x to gray_max_x do:
 
-      for c1 := gray_min_x to gray_max_x do
-      begin
+                c2 := Count_Table [ BCible ^ [ c1 ] ] + Count_Table [ BCible ^ [ c1 + BGray_Incr ] ]
 
-        c2 := Count_Table[ BCible^[c1           ] ] +
-              Count_Table[ BCible^[c1+BGray_Incr] ];
+                if c2 <> 0 then:
+                    BCible ^ [ c1 ] := 0
+                    BCible ^ [ c1 + BGray_Incr ] := 0
 
-        if c2 <> 0 then
-        begin
-          BCible^[c1           ] := 0;
-          BCible^[c1+BGray_Incr] := 0;
+                    GCible ^ [ j ] := GCible ^ [ j ] or Grays [ ( c2 and $F000 ) shr 12 ]
+                    inc ( j )
+                    GCible ^ [ j ] := GCible ^ [ j ] or Grays [ ( c2 and $0F00 ) shr 8 ]
+                    inc ( j )
+                    GCible ^ [ j ] := GCible ^ [ j ] or Grays [ ( c2 and $00F0 ) shr 4 ]
+                    inc ( j )
+                    GCible ^ [ j ] := GCible ^ [ j ] or Grays [ ( c2 and $000F ) ]
+                    inc ( j )
+                else:
+                    inc ( j , 4 )
 
-          GCible^[j] := GCible^[j] or Grays[ (c2 and $F000) shr 12 ]; inc(j);
-          GCible^[j] := GCible^[j] or Grays[ (c2 and $0F00) shr  8 ]; inc(j);
-          GCible^[j] := GCible^[j] or Grays[ (c2 and $00F0) shr  4 ]; inc(j);
-          GCible^[j] := GCible^[j] or Grays[ (c2 and $000F)        ]; inc(j);
-        end
-        else
-          inc( j, 4 );
+        TraceBOfs := 0
+        inc ( TraceGOfs , traceGIncr )
 
-      end;
-    end;
+        gray_min_x := Cible . Cols
+        gray_max_x := - Cible . Cols
 
-    TraceBOfs   := 0;
-    inc( TraceGOfs, traceGIncr );
+procedure TFreeTypeRasterizer . Vertical_Gray_Sweep_Step_HQ:
+    var
+        j , c1 : Int
+        c2 , c3 : byte
+    inc ( TraceBOfs , TraceBIncr )
 
-    gray_min_x :=  Cible.Cols;
-    gray_max_x := -Cible.Cols;
-  end;
-end;
+    if TraceBOfs = BGray_End then:
 
-procedure TFreeTypeRasterizer.Vertical_Gray_Sweep_Step_HQ;
-var
-  j, c1 : Int;
-  c2, c3: byte;
-begin
-  inc( TraceBOfs, TraceBIncr );
+        if gray_max_X >= 0 then:
 
-  if TraceBOfs = BGray_End then
-  begin
+            if gray_max_x > cible . cols - 1 then:
+                gray_max_x := cible . cols - 1
+            if gray_min_x < 0 then:
+                gray_min_x := 0
 
-    if gray_max_X >= 0 then
-    begin
+            j := TraceGOfs + gray_min_x
 
-      if gray_max_x > cible.cols-1 then gray_max_x := cible.cols-1;
-      if gray_min_x < 0            then gray_min_x := 0;
+            for c1 := gray_min_x to gray_max_x do:
 
-      j := TraceGOfs + gray_min_x;
+                c2 := BitCountTable [ BCible ^ [ c1 ] ] + BitCountTable [ BCible ^ [ c1 + BGray_Incr ] ] + BitCountTable [ BCible ^ [ c1 + BGray_Incr * 2 ] ] + BitCountTable [ BCible ^ [ c1 + BGray_Incr * 3 ] ] + BitCountTable [ BCible ^ [ c1 + BGray_Incr * 4 ] ] + BitCountTable [ BCible ^ [ c1 + BGray_Incr * 5 ] ] + BitCountTable [ BCible ^ [ c1 + BGray_Incr * 6 ] ] + BitCountTable [ BCible ^ [ c1 + BGray_Incr * 7 ] ]
 
-      for c1 := gray_min_x to gray_max_x do
-      begin
+                if c2 <> 0 then:
+                    BCible ^ [ c1 ] := 0
+                    BCible ^ [ c1 + BGray_Incr ] := 0
+                    BCible ^ [ c1 + BGray_Incr * 2 ] := 0
+                    BCible ^ [ c1 + BGray_Incr * 3 ] := 0
+                    BCible ^ [ c1 + BGray_Incr * 4 ] := 0
+                    BCible ^ [ c1 + BGray_Incr * 5 ] := 0
+                    BCible ^ [ c1 + BGray_Incr * 6 ] := 0
+                    BCible ^ [ c1 + BGray_Incr * 7 ] := 0
 
-        c2 := BitCountTable[ BCible^[c1                ] ] +
-              BitCountTable[ BCible^[c1 + BGray_Incr   ] ] +
-              BitCountTable[ BCible^[c1 + BGray_Incr*2 ] ] +
-              BitCountTable[ BCible^[c1 + BGray_Incr*3 ] ] +
-              BitCountTable[ BCible^[c1 + BGray_Incr*4 ] ] +
-              BitCountTable[ BCible^[c1 + BGray_Incr*5 ] ] +
-              BitCountTable[ BCible^[c1 + BGray_Incr*6 ] ] +
-              BitCountTable[ BCible^[c1 + BGray_Incr*7 ] ];
+                    if c2 >= 63 then:
+                        GCible ^ [ j ] := $ff
+                    else:
+                        c2 := c2 shl 2
+                        c3 := GCible ^ [ j ]
+                        if c3 = 0 then:
+                            GCible ^ [ j ] := c2
+                        else:
+                            GCible ^ [ j ] := c2 + ( c3 * ( not c2 ) shr 8 )
+                inc ( j )
 
-        if c2 <> 0 then
-        begin
-          BCible^[c1             ] := 0;
-          BCible^[c1+BGray_Incr  ] := 0;
-          BCible^[c1+BGray_Incr*2] := 0;
-          BCible^[c1+BGray_Incr*3] := 0;
-          BCible^[c1+BGray_Incr*4] := 0;
-          BCible^[c1+BGray_Incr*5] := 0;
-          BCible^[c1+BGray_Incr*6] := 0;
-          BCible^[c1+BGray_Incr*7] := 0;
+        TraceBOfs := 0
+        inc ( TraceGOfs , traceGIncr )
 
-          if c2 >= 63 then GCible^[j] := $ff else
-          begin
-            c2 := c2 shl 2;
-            c3 := GCible^[j];
-            if c3 = 0 then GCible^[j] := c2 else
-             GCible^[j] := c2 + (c3*(not c2) shr 8);
-          end;
-        end;
-        inc( j );
-
-      end;
-    end;
-
-    TraceBOfs   := 0;
-    inc( TraceGOfs, traceGIncr );
-
-    gray_min_x :=  Cible.Cols;
-    gray_max_x := -Cible.Cols;
-  end;
-end;
+        gray_min_x := Cible . Cols
+        gray_max_x := - Cible . Cols
 
 (***********************************************************************)
 (*                                                                     *)
@@ -565,126 +474,107 @@ end;
 (*                                                                     *)
 (***********************************************************************)
 
-procedure TFreeTypeRasterizer.Horizontal_Gray_Sweep_Span( y     : Int;
-                                      x1,
-                                      x2    : TT_F26dot6;
-                                      {%H-}Left,
-                                      {%H-}Right : TProfile );
-var
-  e1, e2    : TT_F26Dot6;
-  j : Int;
-begin
-  exit;
-  y  := y div 2;
+procedure TFreeTypeRasterizer . Horizontal_Gray_Sweep_Span ( y : Int ; x1 , x2 : TT_F26dot6 ; {%H-} Left , {%H-} Right : TProfile ):
+    var
+        e1 , e2 : TT_F26Dot6
+        j : Int
+    exit
+    y := y div 2
 
-  e1 := ( x1+(Precision-1) ) and Precision_Mask;
-  e2 := x2 and Precision_Mask;
+    e1 := ( x1 + ( Precision - 1 ) ) and Precision_Mask
+    e2 := x2 and Precision_Mask
 
-  if (e1 >= 0) then
-  begin
-    e1 := e1 shr (Precision_Bits+1);
-(*    if Cible.flow = TT_Flow_Up then *)
-      j := y + e1*Cible.cols;
-(*    else
+    if ( e1 >= 0 ) then:
+        e1 := e1 shr ( Precision_Bits + 1 )
+        (*    if Cible.flow = TT_Flow_Up then *)
+        j := y + e1 * Cible . cols
+        (*    else
 //      j := y + (Cible.rows-1-e1)*Cible.cols;  *)
-    if e1 < Cible.Rows then
-      if GCible^[j] = Grays[0] then
-        GCible^[j] := Grays[1];
-  end;
+        if e1 < Cible . Rows then:
+            if GCible ^ [ j ] = Grays [ 0 ] then:
+                GCible ^ [ j ] := Grays [ 1 ]
 
-  if (e2 >= 0) then
-  begin
-    e2 := e2 shr (Precision_Bits+1);
-(*    if Cible.flow = TT_Flow_Up then *)
-      j := y + e2*Cible.cols;
-(*    else
+    if ( e2 >= 0 ) then:
+        e2 := e2 shr ( Precision_Bits + 1 )
+        (*    if Cible.flow = TT_Flow_Up then *)
+        j := y + e2 * Cible . cols
+        (*    else
 //      j := y + (Cible.rows-1-e2)*Cible.cols; *)
-    if (e2 <> e1) and (e2 < Cible.Rows) then
-      if GCible^[j] = Grays[0] then
-        GCible^[j] := Grays[1];
-  end;
+        if ( e2 <> e1 ) and ( e2 < Cible . Rows ) then:
+            if GCible ^ [ j ] = Grays [ 0 ] then:
+                GCible ^ [ j ] := Grays [ 1 ]
 
-end;
+procedure TFreeTypeRasterizer . Horizontal_Gray_Sweep_Drop ( y : Int ; x1 , x2 : TT_F26dot6 ; Left , Right : TProfile ):
+    var
+        e1 , e2 : Longint
+        color : Byte
+        j : Int
 
+    e1 := ( x1 + ( Precision - 1 ) ) and Precision_Mask
+    e2 := x2 and Precision_Mask
 
-procedure TFreeTypeRasterizer.Horizontal_Gray_Sweep_Drop( y     : Int;
-                                      x1,
-                                      x2    : TT_F26dot6;
-                                      Left,
-                                      Right : TProfile );
-var
-  e1, e2  : Longint;
-  color   : Byte;
-  j : Int;
-begin
+    (* During the horizontal sweep, we only take care of drop-outs *)
 
-  e1 := ( x1+(Precision-1) ) and Precision_Mask;
-  e2 := x2 and Precision_Mask;
+    if e1 > e2 then:
+        if e1 = e2 + Precision then:
 
-  (* During the horizontal sweep, we only take care of drop-outs *)
+            case DropOutControl of:
 
-  if e1 > e2 then
-   if e1 = e2 + Precision then
+                0:
+                    exit
 
-    case DropOutControl of
+                (* Drop-out Control Rule #3 *)
+                1:
+                    e1 := e2
 
-      0 : exit;
+                4:
+                    e1 := ( ( x1 + x2 ) div 2 + Precision div 2 ) and Precision_Mask
+                    e2 := e1
 
-      (* Drop-out Control Rule #3 *)
-      1 : e1 := e2;
+                (* Drop-out Control Rule #4 *)
 
-      4 : begin
-            e1 := ( (x1+x2) div 2 +Precision div 2 ) and Precision_Mask;
-            e2 := e1;
-          end;
+                (* The spec is not very clear regarding rule #4. It       *)
+                (* presents a method that is way too costly to implement  *)
+                (* while the general idea seems to get rid of 'stubs'.    *)
+                (*                                                        *)
 
-      (* Drop-out Control Rule #4 *)
+                2 , 5:
 
-      (* The spec is not very clear regarding rule #4. It       *)
-      (* presents a method that is way too costly to implement  *)
-      (* while the general idea seems to get rid of 'stubs'.    *)
-      (*                                                        *)
+                    (* lowest stub test *)
 
-      2,5 : begin
+                    if ( Left . nextInContour = Right ) and ( Left . Height <= 0 ) then:
+                        exit
 
-              (* lowest stub test *)
+                    (* upper stub test *)
 
-              if ( Left.nextInContour = Right ) and
-                 ( Left.Height <= 0 )  then exit;
+                    if ( Right . nextInContour = Left ) and ( Left . Start = y ) then:
+                        exit
 
-              (* upper stub test *)
+                    case DropOutControl of:
+                        2:
+                            e1 := e2
+                        5:
+                            e1 := ( ( x1 + x2 ) div 2 + Precision_Half ) and Precision_Mask
 
-              if ( Right.nextInContour = Left ) and
-                 ( Left.Start = y    ) then exit;
+                    e2 := e1
+                else:
+                    exit
+                (* Unsupported mode *)
 
-              case DropOutControl of
-                2 : e1 := e2;
-                5 : e1 := ((x1+x2) div 2 + Precision_Half) and Precision_Mask;
-              end;
+    if ( e1 >= 0 ) then:
+        (* A small trick to make 'average' thin line appear in *)
+        (* medium gray..                                       *)
 
-              e2 := e1;
-            end;
-    else
-      exit;  (* Unsupported mode *)
-    end;
+        if ( x2 - x1 >= Precision_Half ) then:
+            color := Grays [ 2 ]
+        else:
+            color := Grays [ 1 ]
 
-   if (e1 >= 0) then
-   begin
-     (* A small trick to make 'average' thin line appear in *)
-     (* medium gray..                                       *)
-
-     if ( x2-x1 >= Precision_Half ) then
-       color := Grays[2]
-     else color := Grays[1];
-
-     e1 := e1 shr (Precision_Bits+1);
-     if Cible.flow = TT_Flow_Up then
-       j := (y div 2) + e1*Cible.cols
-     else
-       j := (y div 2) + (Cible.rows-1-e1)*Cible.cols;
-     if e1 < Cible.Rows then
-       if GCible^[j] = Grays[0] then
-         GCible^[j] := color;
-   end;
-end;
-
+        e1 := e1 shr ( Precision_Bits + 1 )
+        if Cible . flow = TT_Flow_Up then:
+            j := ( y div 2 ) + e1 * Cible . cols
+        else:
+            j := ( y div 2 ) + ( Cible . rows - 1 - e1 ) * Cible . cols
+        if e1 < Cible . Rows then:
+            if GCible ^ [ j ] = Grays [ 0 ] then:
+                GCible ^ [ j ] := color

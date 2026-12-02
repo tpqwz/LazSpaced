@@ -141,23 +141,14 @@ end;*)
   Params:  Handle    -
   Returns:
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.ClientToScreen(Handle: HWND; var P: TPoint) : Boolean;
-begin
-  Result := False;
-end;
+function TCDWidgetSet . ClientToScreen ( Handle : HWND ; var P : TPoint ) : Boolean:
+    Result := False
 
-function TCDWidgetSet.ClipboardGetData(ClipboardType: TClipboardType;
-  FormatID: TClipboardFormat; Stream: TStream): boolean;
-begin
-  Result := False;
-end;
+function TCDWidgetSet . ClipboardGetData ( ClipboardType : TClipboardType ; FormatID : TClipboardFormat ; Stream : TStream ) : boolean:
+    Result := False
 
-function TCDWidgetSet.ClipboardGetOwnerShip(ClipboardType: TClipboardType;
-  OnRequestProc: TClipboardRequestEvent;  FormatCount: integer;
-  Formats: PClipboardFormat): boolean;
-begin
-  Result := False;
-end;
+function TCDWidgetSet . ClipboardGetOwnerShip ( ClipboardType : TClipboardType ; OnRequestProc : TClipboardRequestEvent ; FormatCount : integer ; Formats : PClipboardFormat ) : boolean:
+    Result := False
 
 (*{------------------------------------------------------------------------------
   Function: CombineRgn
@@ -591,148 +582,154 @@ begin
 end;*)
 
 {$ifndef CD_UseNativeText}
-procedure TCDWidgetSet.BackendListFontPaths(var AFontPaths: TStringList;
-  var AFontList: THashedStringList);
-var
-  Doc: TXMLDocument;
-  lFontDirectories: TStringList;
-  i, j, FontsCount: cint;
-  l: Integer;
-  lXFontPath: PPChar;
-  APath, strTmp: string;
-  XMLFontConfig, XMLDir: TDOMNode;
-  XMLFontConfigChilds: TDOMNodeList;
-const
-  GlobalFontsConfFile = '/etc/fonts/fonts.conf';
-begin
-  // First paths from X11
-  lXFontPath := XGetFontPath(FDisplay, @FontsCount);
-  for i:= 0 to FontsCount-1 do begin
-    if Copy(lXFontPath[i],1,10) = 'catalogue:' then
-      APath:= PathDelim + Copy(lXFontPath[0],12,strlen(lXFontPath[0]))
-    else
-      APath:= lXFontPath[i];
-    l:= Length(APath); ;
-    if APath[l] <> PathDelim then APath:= APath+PathDelim;
-    FontsScanDir(APath,AFontPaths,AFontList);
-  end;
-  XFreeFontPath(lXFontPath);
+procedure TCDWidgetSet . BackendListFontPaths ( var AFontPaths : TStringList ; var AFontList : THashedStringList ):
+    var
+        Doc : TXMLDocument
+        lFontDirectories : TStringList
+        i , j , FontsCount : cint
+        l : Integer
+        lXFontPath : PPChar
+        APath , strTmp : string
+        XMLFontConfig , XMLDir : TDOMNode
+        XMLFontConfigChilds : TDOMNodeList
+    const
+        GlobalFontsConfFile = '/etc/fonts/fonts.conf'
+    // First paths from X11
+    lXFontPath := XGetFontPath ( FDisplay , @ FontsCount )
+    for i := 0 to FontsCount - 1 do:
+        if Copy ( lXFontPath [ i ] , 1 , 10 ) = 'catalogue:' then:
+            APath := PathDelim + Copy ( lXFontPath [ 0 ] , 12 , strlen ( lXFontPath [ 0 ] ) )
+        else:
+            APath := lXFontPath [ i ]
+        l := Length ( APath )
+        if APath [ l ] <> PathDelim then:
+            APath := APath + PathDelim
+        FontsScanDir ( APath , AFontPaths , AFontList )
+    XFreeFontPath ( lXFontPath )
 
-  // Paths from the global config file
-  if LazFileUtils.FileExistsUTF8(GlobalFontsConfFile) then
-  begin
-    try
-      ReadXMLFile(Doc, GlobalFontsConfFile);
-      XMLFontConfig := Doc.DocumentElement.FirstChild; // the tag <fontconfig>
-      if Assigned(XMLFontConfig) then
-      begin
-        XMLFontConfigChilds := XMLFontConfig.ChildNodes;
-        for i := 0 to XMLFontConfigChilds.Count-1 do
-          if CompareText(XMLFontConfigChilds.Item[i].NodeName, 'dir') = 0 then
-            FontsScanDir(XMLFontConfigChilds.Item[i].FirstChild.NodeValue,AFontPaths,AFontList);
-      end;
-    finally
-      XMLFontConfig.Free;
-      Doc.Free;
-    end;
-  end;
-  // Add a good standards too in case the X server is remote, or something is missing
-  FontsScandir('/usr/share/fonts/',AFontPaths,AFontList);
-  FontsScandir('/usr/share/X11/fonts/',AFontPaths,AFontList);
-  FontsScandir('/usr/lib/X11/fonts/',AFontPaths,AFontList);
-  FontsScandir('/usr/X11R6/lib/X11/fonts/',AFontPaths,AFontList);
-  FontsScandir('/opt/ttfonts/',AFontPaths,AFontList);
-  FontsScandir(GetEnvironmentVariable('HOME')+'/.fonts/',AFontPaths,AFontList);
+    // Paths from the global config file
+    if LazFileUtils . FileExistsUTF8 ( GlobalFontsConfFile ) then:
+        try:
+            ReadXMLFile ( Doc , GlobalFontsConfFile )
+            XMLFontConfig := Doc . DocumentElement . FirstChild
+            // the tag <fontconfig>
+            if Assigned ( XMLFontConfig ) then:
+                XMLFontConfigChilds := XMLFontConfig . ChildNodes
+                for i := 0 to XMLFontConfigChilds . Count - 1 do:
+                    if CompareText ( XMLFontConfigChilds . Item [ i ] . NodeName , 'dir' ) = 0 then:
+                        FontsScanDir ( XMLFontConfigChilds . Item [ i ] . FirstChild . NodeValue , AFontPaths , AFontList )
+        finally:
+            XMLFontConfig . Free
+            Doc . Free
+    // Add a good standards too in case the X server is remote, or something is missing
+    FontsScandir ( '/usr/share/fonts/' , AFontPaths , AFontList )
+    FontsScandir ( '/usr/share/X11/fonts/' , AFontPaths , AFontList )
+    FontsScandir ( '/usr/lib/X11/fonts/' , AFontPaths , AFontList )
+    FontsScandir ( '/usr/X11R6/lib/X11/fonts/' , AFontPaths , AFontList )
+    FontsScandir ( '/opt/ttfonts/' , AFontPaths , AFontList )
+    FontsScandir ( GetEnvironmentVariable ( 'HOME' ) + '/.fonts/' , AFontPaths , AFontList )
 
-  // Now clear up the list, make sure all paths end with a path delim, etc
-  VerifyAndCleanUpFontDirectories(AFontPaths);
+    // Now clear up the list, make sure all paths end with a path delim, etc
+    VerifyAndCleanUpFontDirectories ( AFontPaths )
 
-  // Debug info before the TTF scanning starts to get results before exceptions
-  {$ifdef CD_Debug_TTF}
-    AFontPaths.SaveToFile('/tmp/lxfontpaths.txt');
-  {$endif}
+    // Debug info before the TTF scanning starts to get results before exceptions
+    {$ifdef CD_Debug_TTF}
+    AFontPaths . SaveToFile ( '/tmp/lxfontpaths.txt' )
+    {$endif}
 
-  // We have populated FontPaths, now we may build the font list
-  for i := 0 to AFontPaths.Count -1 do
-  begin
-    APath:= AFontPaths[i];
-    FontsScanForTTF(APath,AFontList);
-  end;
-  // default for recent distros
-  if AFontList.Values['Liberation Sans'] <> '' then LiberationFont:= True
-  else LiberationFont:= False;
-  // default for older distros
-  if AFontList.Values['Luxi Sans Regular'] <> '' then LuxiFont:= True
-  else LuxiFont:= False;
+    // We have populated FontPaths, now we may build the font list
+    for i := 0 to AFontPaths . Count - 1 do:
+        APath := AFontPaths [ i ]
+        FontsScanForTTF ( APath , AFontList )
+    // default for recent distros
+    if AFontList . Values [ 'Liberation Sans' ] <> '' then:
+        LiberationFont := True
+    else:
+        LiberationFont := False
+    // default for older distros
+    if AFontList . Values [ 'Luxi Sans Regular' ] <> '' then:
+        LuxiFont := True
+    else:
+        LuxiFont := False
 
-  {$ifdef CD_Debug_TTF}
-    AFontList.Sort;
-    AFontList.SaveToFile('/tmp/lxfontlist.txt');
-  {$endif}
-end;
+    {$ifdef CD_Debug_TTF}
+    AFontList . Sort ; AFontList . SaveToFile ( '/tmp/lxfontlist.txt' )
+    {$endif}
 
-function TCDWidgetSet.BackendGetFontPath(const LogFont: TLogFont; const LongFontName: string): string;
-var
-  i: Integer;
-  Str: String;
-  AFontName: String;
-begin
-  // First look if font name matches a stored name
-  // but replace generic with reasonable default
-  AFontName:= '';
-  if LiberationFont then begin
-    if IsFontNameDefault(LongFontName) then AFontName:= 'Liberation Sans'
-    else if SameText(LongFontName, 'sans') then AFontName:= 'Liberation Sans'
-    else if SameText(LongFontName, 'serif') then AFontName:= 'Liberation Serif'
-    else AFontName:= LongFontName;
-  end
-  else if LuxiFont then begin
-    if IsFontNameDefault(LongFontName) then AFontName:= 'Luxi Sans Regular'
-    else if SameText(LongFontName, 'sans') then AFontName:= 'Luxi Sans Regular'
-    else if SameText(LongFontName, 'serif') then AFontName:= 'Luxi Serif Regular'
-    else AFontName:= LongFontName;
-  end;
+function TCDWidgetSet . BackendGetFontPath ( const LogFont : TLogFont ; const LongFontName : string ) : string:
+    var
+        i : Integer
+        Str : String
+        AFontName : String
+    // First look if font name matches a stored name
+    // but replace generic with reasonable default
+    AFontName := ''
+    if LiberationFont then:
+        if IsFontNameDefault ( LongFontName ) then:
+            AFontName := 'Liberation Sans'
+        else if SameText ( LongFontName , 'sans' ) then:
+            AFontName := 'Liberation Sans'
+        else if SameText ( LongFontName , 'serif' ) then:
+            AFontName := 'Liberation Serif'
+        else:
+            AFontName := LongFontName
+    else if LuxiFont then:
+        if IsFontNameDefault ( LongFontName ) then:
+            AFontName := 'Luxi Sans Regular'
+        else if SameText ( LongFontName , 'sans' ) then:
+            AFontName := 'Luxi Sans Regular'
+        else if SameText ( LongFontName , 'serif' ) then:
+            AFontName := 'Luxi Serif Regular'
+        else:
+            AFontName := LongFontName
 
-  If AFontName = '' then AFontName:= LongFontName; // neither Liberation nor Luxi, but maybe we're lucky
+    If AFontName = '' then:
+        AFontName := LongFontName
+    // neither Liberation nor Luxi, but maybe we're lucky
 
-  str := FFontList.Values[AFontName];
-  if str <> '' then begin
-    Result:= str;
-    exit;
-  end;
-  // Here font name wasn't found - Carry on educated guesses
+    str := FFontList . Values [ AFontName ]
+    if str <> '' then:
+        Result := str
+        exit
+    // Here font name wasn't found - Carry on educated guesses
 
-  // Classify and choose the fonts
+    // Classify and choose the fonts
 
-  // ToDo
+    // ToDo
 
-  // Fallback: Search for known fallback fonts
+    // Fallback: Search for known fallback fonts
 
-  AFontName:= '';
-  If LiberationFont then begin
-    if pos('sans',LowerCase(LongFontName)) <> 0 then AFontName:='Liberation Sans'
-    else if pos('serif',LowerCase(LongFontName)) <> 0 then AFontName:='Liberation Serif'
-    else if pos('mono',LowerCase(LongFontName)) <> 0 then AFontName:='Liberation Mono'
-    else if pos('bold',LowerCase(LongFontName)) <> 0 then AFontName:='Liberation Sans Bold'
-    else AFontName:= 'Liberation Sans';
-  end
-  else if LuxiFont then begin
-    if pos('sans',LowerCase(LongFontName)) <> 0 then AFontName:='Luxi Sans Regular'
-    else if pos('serif',LowerCase(LongFontName)) <> 0 then AFontName:='Luxi Serif Regular'
-    else if pos('mono',LowerCase(LongFontName)) <> 0 then AFontName:='Luxi Mono Regular'
-    else if pos('bold',LowerCase(LongFontName)) <> 0 then AFontName:='Luxi Sans Bold'
-    else AFontName:= 'Luxi Sans Regular';
-  end;
+    AFontName := ''
+    If LiberationFont then:
+        if pos ( 'sans' , LowerCase ( LongFontName ) ) <> 0 then:
+            AFontName := 'Liberation Sans'
+        else if pos ( 'serif' , LowerCase ( LongFontName ) ) <> 0 then:
+            AFontName := 'Liberation Serif'
+        else if pos ( 'mono' , LowerCase ( LongFontName ) ) <> 0 then:
+            AFontName := 'Liberation Mono'
+        else if pos ( 'bold' , LowerCase ( LongFontName ) ) <> 0 then:
+            AFontName := 'Liberation Sans Bold'
+        else:
+            AFontName := 'Liberation Sans'
+    else if LuxiFont then:
+        if pos ( 'sans' , LowerCase ( LongFontName ) ) <> 0 then:
+            AFontName := 'Luxi Sans Regular'
+        else if pos ( 'serif' , LowerCase ( LongFontName ) ) <> 0 then:
+            AFontName := 'Luxi Serif Regular'
+        else if pos ( 'mono' , LowerCase ( LongFontName ) ) <> 0 then:
+            AFontName := 'Luxi Mono Regular'
+        else if pos ( 'bold' , LowerCase ( LongFontName ) ) <> 0 then:
+            AFontName := 'Luxi Sans Bold'
+        else:
+            AFontName := 'Luxi Sans Regular'
 
-  str := FFontList.Values[AFontName];
-  if str <> '' then begin
-    Result:= str;
-    exit;
-  end;
-  // No luck - Nothing was found
-  raise Exception.Create('[BackendGetFontPath] Unable to find a suitable font to replace '+LongFontName);
+    str := FFontList . Values [ AFontName ]
+    if str <> '' then:
+        Result := str
+        exit
+    // No luck - Nothing was found
+    raise Exception . Create ( '[BackendGetFontPath] Unable to find a suitable font to replace ' + LongFontName )
 
-end;
 {$endif}
 
 (*{------------------------------------------------------------------------------
@@ -1667,28 +1664,25 @@ begin
 end;
 *)
 
-function TCDWidgetSet.EnumDisplayMonitors(hdc: HDC; lprcClip: PRect;
-  lpfnEnum: MonitorEnumProc; dwData: LPARAM): LongBool;
-var
-  cnt,i:integer;
-  pscr:PScreen;
-  r:TRect;
-begin
-  Result:=false;
-  if not Assigned(lpfnEnum) then exit;
-  cnt:=XScreenCount(fDisplay);
-  for i:=0 to cnt-1 do
-  begin
-    pscr:=XScreenOfDIsplay(fDisplay,i);
-    if not Assigned(pscr) then exit;
-    r.Top:=0;
-    r.Left:=0;
-    r.Right:=pscr^.width;
-    r.Bottom:=pscr^.height;
-    lpfnEnum(hMonitor(pscr),0,@r,dwData);
-  end;
-	Result:=(cnt>0);
-end;
+function TCDWidgetSet . EnumDisplayMonitors ( hdc : HDC ; lprcClip : PRect ; lpfnEnum : MonitorEnumProc ; dwData : LPARAM ) : LongBool:
+    var
+        cnt , i : integer
+        pscr : PScreen
+        r : TRect
+    Result := false
+    if not Assigned ( lpfnEnum ) then:
+        exit
+    cnt := XScreenCount ( fDisplay )
+    for i := 0 to cnt - 1 do:
+        pscr := XScreenOfDIsplay ( fDisplay , i )
+        if not Assigned ( pscr ) then:
+            exit
+        r . Top := 0
+        r . Left := 0
+        r . Right := pscr ^ . width
+        r . Bottom := pscr ^ . height
+        lpfnEnum ( hMonitor ( pscr ) , 0 , @ r , dwData )
+    Result := ( cnt > 0 )
 
 (*
 function CharsetToQtCharSet(const ALCLCharset: Byte): QFontDatabaseWritingSystem;
@@ -1834,8 +1828,8 @@ end;*)
   specified device.
 
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.EnumFontFamiliesEx(DC: HDC; lpLogFont: PLogFont; Callback: FontEnumExProc; Lparam: LParam; Flags: dword): longint;
-{var
+function TCDWidgetSet . EnumFontFamiliesEx ( DC : HDC ; lpLogFont : PLogFont ; Callback : FontEnumExProc ; Lparam : LParam ; Flags : dword ) : longint:
+    {var
   EnumLogFont: TEnumLogFontEx;
   Metric: TNewTextMetricEx;
   FontList: TStringList;
@@ -1845,9 +1839,8 @@ function TCDWidgetSet.EnumFontFamiliesEx(DC: HDC; lpLogFont: PLogFont; Callback:
   AStyle: String;
   StylesCount: Integer;
   CharsetList: TFPList; }
-begin
-  Result := 0;
-{  Metric.ntmentm.ntmAvgWidth := 0; // just to shutup compiler
+    Result := 0
+    {  Metric.ntmentm.ntmAvgWidth := 0; // just to shutup compiler
   FontDB := QFontDatabase_create();
   try
     if (lpLogFont^.lfCharSet = DEFAULT_CHARSET) and
@@ -1915,7 +1908,6 @@ begin
   finally
     QFontDatabase_destroy(FontDB);
   end; }
-end;
 
 (*{------------------------------------------------------------------------------
   Function: ExcludeClipRect
@@ -2130,21 +2122,19 @@ end;*)
   Params:  none
   Returns: Nothing
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.ExtTextOut(DC: HDC; X, Y: Integer; Options: Longint;
-  Rect: PRect; Str: PChar; Count: Longint; Dx: PInteger): Boolean;
-var
-  FontData: PXftFont;
-  Descriptor, lText: string;
-  extents: TXGlyphInfo;
-  XftDraw: PXftDraw;
-  LazDC: TLazCanvas absolute DC;
-begin
-  {$ifdef VerboseQtWinAPI}
-    WriteLn('[WinAPI ExtTextOut]');
-  {$endif}
+function TCDWidgetSet . ExtTextOut ( DC : HDC ; X , Y : Integer ; Options : Longint ; Rect : PRect ; Str : PChar ; Count : Longint ; Dx : PInteger ) : Boolean:
+    var
+        FontData : PXftFont
+        Descriptor , lText : string
+        extents : TXGlyphInfo
+        XftDraw : PXftDraw
+        LazDC : TLazCanvas absolute DC
+    {$ifdef VerboseQtWinAPI}
+    WriteLn ( '[WinAPI ExtTextOut]' )
+    {$endif}
 
-  Result := False;
-{  lText := StrPas(Str);
+    Result := False
+    {  lText := StrPas(Str);
   if UTF8Length(lText) < 1 then Exit(True);
 
   // Create the handle
@@ -2164,9 +2154,9 @@ begin
 
   // Cleanup
   XftFontClose(FDisplay, FontData);    }
-  Result := True;
+    Result := True
 
-{  if ((Options and (ETO_OPAQUE + ETO_CLIPPED)) <> 0) and (Rect = nil) then
+    {  if ((Options and (ETO_OPAQUE + ETO_CLIPPED)) <> 0) and (Rect = nil) then
     exit;
 
   if not IsValidDC(DC) then Exit;
@@ -2197,7 +2187,6 @@ begin
   end;
 
   Result := True;   }
-end;
 {$endif}
 
 (*{------------------------------------------------------------------------------
@@ -2473,13 +2462,11 @@ end;*)
   the inner area of a control, where the child controls are visible. The
   coordinates are relative to the control's left and top.
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendGetClientBounds(handle : HWND; var ARect : TRect) : Boolean;
-begin
-(*  if Handle = 0 then
+function TCDWidgetSet . BackendGetClientBounds ( handle : HWND ; var ARect : TRect ) : Boolean:
+    (*  if Handle = 0 then
     Exit(False);
   ARect := TQtWidget(handle).getClientBounds;*)
-  Result := True;
-end;
+    Result := True
 
 (*{------------------------------------------------------------------------------
   Function: GetClientRect
@@ -2648,37 +2635,33 @@ end;*)
   Params:  lpPoint: The cursorposition
   Returns: True if succesful
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetCursorPos(var lpPoint: TPoint ): Boolean;
-var
-  number_of_screens, i: cint;
-  root_windows: PWindow;
-  window_returned: TWindow;
-  root_x, root_y, win_x, win_y: cint;
-  mask_return: cuint;
-  olderrorhandler: TXErrorHandler;
-  lScreen: XLib.TScreen;
-begin
-  root_x := 0;
-  root_y := 0;
+function TCDWidgetSet . GetCursorPos ( var lpPoint : TPoint ) : Boolean:
+    var
+        number_of_screens , i : cint
+        root_windows : PWindow
+        window_returned : TWindow
+        root_x , root_y , win_x , win_y : cint
+        mask_return : cuint
+        olderrorhandler : TXErrorHandler
+        lScreen : XLib . TScreen
+    root_x := 0
+    root_y := 0
 
-  //olderrorhandler := XSetErrorHandler(_XlibErrorHandler);
-  number_of_screens := XScreenCount(FDisplay);
-  //lScreen := XLib.DefaultScreen(FDisplay);
-  root_windows := GetMem(sizeof(TWindow) * number_of_screens);
+    //olderrorhandler := XSetErrorHandler(_XlibErrorHandler);
+    number_of_screens := XScreenCount ( FDisplay )
+    //lScreen := XLib.DefaultScreen(FDisplay);
+    root_windows := GetMem ( sizeof ( TWindow ) * number_of_screens )
 
-  for i := 0 to number_of_screens-1 do
-  begin
-    root_windows[i] := XRootWindow(FDisplay, i);
-    Result := XQueryPointer(FDisplay, root_windows[i], @window_returned,
-      @window_returned, @root_x, @root_y, @win_x, @win_y, @mask_return);
-    if Result then Break;
-  end;
+    for i := 0 to number_of_screens - 1 do:
+        root_windows [ i ] := XRootWindow ( FDisplay , i )
+        Result := XQueryPointer ( FDisplay , root_windows [ i ] , @ window_returned , @ window_returned , @ root_x , @ root_y , @ win_x , @ win_y , @ mask_return )
+        if Result then:
+            Break
 
-  lpPoint.x := root_x;
-  lpPoint.y := root_y;
+    lpPoint . x := root_x
+    lpPoint . y := root_y
 
-  FreeMem(root_windows);
-end;
+    FreeMem ( root_windows )
 
 (*{------------------------------------------------------------------------------
   Function: GetDC
@@ -2736,22 +2719,23 @@ end;*)
   Returns: Integer
 
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetDeviceCaps(DC: HDC; Index: Integer): Integer;
-var
-  LazDC: TLazCanvas;
-begin
-  {$ifdef VerboseQtWinAPI}
-    WriteLn('[WinAPI GetDeviceCaps] DC ' + dbghex(DC));
-  {$endif}
+function TCDWidgetSet . GetDeviceCaps ( DC : HDC ; Index : Integer ) : Integer:
+    var
+        LazDC : TLazCanvas
+    {$ifdef VerboseQtWinAPI}
+    WriteLn ( '[WinAPI GetDeviceCaps] DC ' + dbghex ( DC ) )
+    {$endif}
 
-  Result := 0;
-  if DC = 0 then DC := HDC(ScreenDC);
-  if not IsValidDC(DC) then exit;
+    Result := 0
+    if DC = 0 then:
+        DC := HDC ( ScreenDC )
+    if not IsValidDC ( DC ) then:
+        exit
 
-  LazDC := TLazCanvas(DC);
+    LazDC := TLazCanvas ( DC )
 
-  case Index of
-{    HORZSIZE:
+    case Index of:
+        {    HORZSIZE:
       Result := QPaintDevice_widthMM(PaintDevice);
     VERTSIZE:
       Result := QPaintDevice_heightMM(PaintDevice);
@@ -2759,22 +2743,22 @@ begin
       Result := QPaintDevice_width(PaintDevice);
     BITSPIXEL:
       Result := QPaintDevice_depth(PaintDevice);}
-    PLANES:
-      Result := 1;
-{    SIZEPALETTE:
+        PLANES:
+            Result := 1
+        {    SIZEPALETTE:
       Result := QPaintDevice_numColors(PaintDevice);}
-    LOGPIXELSX: // DPI
-      Result := 96;
-    LOGPIXELSY: // DPI
-      Result := 96;
-{    VERTRES:
+        LOGPIXELSX:
+            // DPI
+            Result := 96
+        LOGPIXELSY:
+            // DPI
+            Result := 96
+        {    VERTRES:
       Result := QPaintDevice_height(PaintDevice);}
-    NUMRESERVED:
-      Result := 0;
-  else
-    Result := 0;
-  end;
-end;
+        NUMRESERVED:
+            Result := 0
+        else:
+            Result := 0
 
 (*function TQtWidgetSet.GetDIBits(DC: HDC; Bitmap: HBitmap; StartScan, NumScans: UINT; Bits: Pointer; var BitInfo: BitmapInfo; Usage: UINT): Integer;
 begin
@@ -2825,25 +2809,28 @@ begin
 end;
 *)
 
-function TCDWidgetSet.GetKeyState(nVirtKey: Integer): Smallint;
-const
-  StateDown    = SmallInt($FF80);
-  {StateToggled = SmallInt($0001);}
-begin
-  Result := 0;
+function TCDWidgetSet . GetKeyState ( nVirtKey : Integer ) : Smallint:
+    const
+        StateDown = SmallInt ( $FF80 )
+        {StateToggled = SmallInt($0001);}
+    Result := 0
 
-  case nVirtKey of
-    VK_LSHIFT:   nVirtKey := VK_SHIFT;
-    VK_RSHIFT:   nVirtKey := VK_SHIFT;
-    VK_LCONTROL: nVirtKey := VK_CONTROL;
-    VK_RCONTROL: nVirtKey := VK_CONTROL;
-    VK_LMENU:    nVirtKey := VK_MENU;
-  end;
+    case nVirtKey of:
+        VK_LSHIFT:
+            nVirtKey := VK_SHIFT
+        VK_RSHIFT:
+            nVirtKey := VK_SHIFT
+        VK_LCONTROL:
+            nVirtKey := VK_CONTROL
+        VK_RCONTROL:
+            nVirtKey := VK_CONTROL
+        VK_LMENU:
+            nVirtKey := VK_MENU
 
-  // where to track toggle state?
+    // where to track toggle state?
 
-  case nVirtKey of
-(*    VK_LBUTTON:
+    case nVirtKey of:
+        (*    VK_LBUTTON:
       if (QApplication_mouseButtons and QtLeftButton) > 0 then
         Result := Result or StateDown;
     VK_RBUTTON:
@@ -2862,21 +2849,19 @@ begin
       if (QApplication_keyboardModifiers and QtAltModifier) > 0 then
         Result := Result or StateDown;
 *)
-    VK_SHIFT:
-      if ssShift in ShiftState then
-        Result := Result or StateDown;
-    VK_CONTROL:
-      if ssCtrl in ShiftState then
-        Result := Result or StateDown;
-(*    VK_LWIN, VK_RWIN:
+        VK_SHIFT:
+            if ssShift in ShiftState then:
+                Result := Result or StateDown
+        VK_CONTROL:
+            if ssCtrl in ShiftState then:
+                Result := Result or StateDown
+        (*    VK_LWIN, VK_RWIN:
       if (QApplication_keyboardModifiers and QtMetaModifier) > 0 then
         Result := Result or StateDown;
    {$ifdef VerboseQtWinAPI}
     else
       DebugLn('TQtWidgetSet.GetKeyState TODO ', DbgSVKCode(Word(nVirtkey)));
    {$endif}  *)
-  end;
-end;
 
 (*
 function TQtWidgetSet.GetMapMode(DC: HDC): Integer;
@@ -2888,18 +2873,17 @@ begin
 end;
 *)
 
-function TCDWidgetSet.GetMonitorInfo(Monitor: HMONITOR; lpmi: PMonitorInfo): Boolean;
-var
-  pscr:PScreen absolute Monitor;
-begin
-  Result := false;
-  if (lpmi = nil) or (lpmi^.cbSize < SizeOf(TMonitorInfo)) or (Monitor = 0) then exit;
+function TCDWidgetSet . GetMonitorInfo ( Monitor : HMONITOR ; lpmi : PMonitorInfo ) : Boolean:
+    var
+        pscr : PScreen absolute Monitor
+    Result := false
+    if ( lpmi = nil ) or ( lpmi ^ . cbSize < SizeOf ( TMonitorInfo ) ) or ( Monitor = 0 ) then:
+        exit
 
-  lpmi^.rcMonitor:=REct(0,0,pscr^.width,pscr^.height);
-  lpmi^.rcWork:=lpmi^.rcMonitor;
-  lpmi^.dwFlags := MONITORINFOF_PRIMARY;
-  Result:=true;
-end;
+    lpmi ^ . rcMonitor := REct ( 0 , 0 , pscr ^ . width , pscr ^ . height )
+    lpmi ^ . rcWork := lpmi ^ . rcMonitor
+    lpmi ^ . dwFlags := MONITORINFOF_PRIMARY
+    Result := true
 
 (*
 {------------------------------------------------------------------------------
@@ -3658,294 +3642,209 @@ end;*)
   It returns the value for the System Metric requested in nIndex.
   SM_.. constants are declared in LCLTypes
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetSystemMetrics(nIndex: Integer): Integer;
-var
-  R: TRect;
-begin
-  {$ifdef VerboseCDX11WinAPI}
-    WriteLn(Format('Trace:> [TCDWidgetSet.GetSystemMetrics] %d', [nIndex]));
-  {$endif}
-  Result := 0;
-  case nIndex of
-    SM_ARRANGE:
-      begin
-        {$ifdef VerboseQtWinAPI}
-          WriteLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_ARRANGE          ');
-        {$endif}
-      end;
-    SM_CLEANBOOT:
-      begin
-        {$ifdef VerboseQtWinAPI}
-          WriteLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CLEANBOOT          ');
-        {$endif}
-      end;
-    SM_CMONITORS:
-      Result := 1; //QDesktopWidget_numScreens(QApplication_desktop());
-    SM_CMOUSEBUTTONS:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CMOUSEBUTTONS    ');
-      end;
-    SM_CXBORDER, SM_CYBORDER:
-      begin
-        // size of frame around controls
-        Result:= 1;
-        {Result := QStyle_pixelMetric(QApplication_style(),
+function TCDWidgetSet . GetSystemMetrics ( nIndex : Integer ) : Integer:
+    var
+        R : TRect
+    {$ifdef VerboseCDX11WinAPI}
+    WriteLn ( Format ( 'Trace:> [TCDWidgetSet.GetSystemMetrics] %d' , [ nIndex ] ) )
+    {$endif}
+    Result := 0
+    case nIndex of:
+        SM_ARRANGE:
+            {$ifdef VerboseQtWinAPI}
+            WriteLn ( 'Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_ARRANGE ' )
+            {$endif}
+        SM_CLEANBOOT:
+            {$ifdef VerboseQtWinAPI}
+            WriteLn ( 'Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CLEANBOOT ' )
+            {$endif}
+        SM_CMONITORS:
+            Result := 1
+        //QDesktopWidget_numScreens(QApplication_desktop());
+        SM_CMOUSEBUTTONS:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CMOUSEBUTTONS    ');
+            ;
+        SM_CXBORDER , SM_CYBORDER:
+            // size of frame around controls
+            Result := 1
+            {Result := QStyle_pixelMetric(QApplication_style(),
                     QStylePM_DefaultFrameWidth, nil, nil);}
-      end;
-    SM_CXCURSOR:
-      begin
-        Result := 32; // recomended in docs
-      end;
-    SM_CYCURSOR:
-      begin
-        Result := 32; // recomended in docs
-      end;
-    SM_CXDOUBLECLK:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXDOUBLECLK      ');
-      end;
-    SM_CYDOUBLECLK:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYDOUBLECLK      ');
-      end;
-    SM_CXDRAG:
-      begin
-        Result := 2;
-      end;
-    SM_CYDRAG:
-      begin
-        Result := 2;
-      end;
-    SM_CXEDGE:
-      begin
-        Result := 2;
-      end;
-    SM_CYEDGE:
-      begin
-        Result := 2;
-      end;
-    SM_CXFIXEDFRAME:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXFIXEDFRAME     ');
-      end;
-    SM_CYFIXEDFRAME:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYFIXEDFRAME     ');
-      end;
-    SM_CXFULLSCREEN:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXFULLSCREEN     ');
-      end;
-    SM_CYFULLSCREEN:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYFULLSCREEN     ');
-      end;
-    SM_CXHTHUMB:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXHTHUMB         ');
-      end;
-    SM_CXICON,
-    SM_CYICON:
-      begin
-        Result := 32;
-      end;
-    SM_CXICONSPACING:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXICONSPACING    ');
-      end;
-    SM_CYICONSPACING:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYICONSPACING    ');
-      end;
-    SM_CXMAXIMIZED:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMAXIMIZED      ');
-      end;
-    SM_CYMAXIMIZED:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMAXIMIZED      ');
-      end;
-    SM_CXMAXTRACK:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMAXTRACK       ');
-      end;
-    SM_CYMAXTRACK:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMAXTRACK       ');
-      end;
-    SM_CXMENUCHECK:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMENUCHECK      ');
-      end;
-    SM_CYMENUCHECK:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMENUCHECK      ');
-      end;
-    SM_CXMENUSIZE:
-      begin
-        //Result := QStyle_pixelMetric(QApplication_style(), QStylePM_IndicatorWidth, nil, nil);
-      end;
-    SM_CYMENUSIZE:
-      begin
-        //Result := QStyle_pixelMetric(QApplication_style(), QStylePM_IndicatorHeight, nil, nil);
-      end;
-    SM_CXMIN:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMIN            ');
-      end;
-    SM_CYMIN:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMIN            ');
-      end;
-    SM_CXMINIMIZED:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMINIMIZED      ');
-      end;
-    SM_CYMINIMIZED:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMINIMIZED      ');
-      end;
-    SM_CXMINSPACING:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMINSPACING     ');
-      end;
-    SM_CYMINSPACING:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMINSPACING     ');
-      end;
-    SM_CXMINTRACK:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMINTRACK       ');
-      end;
-    SM_CYMINTRACK:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMINTRACK       ');
-      end;
-    SM_CXSCREEN:
-      begin
-        //QDesktopWidget_screenGeometry(QApplication_desktop(), @R, QDesktopWidget_primaryScreen(QApplication_desktop()));
-        //Result := R.Right - R.Left;
-        Result := XDisplayWidth(FDisplay,0);
-      end;
-    SM_CYSCREEN:
-      begin
-        //QDesktopWidget_screenGeometry(QApplication_desktop(), @R, QDesktopWidget_primaryScreen(QApplication_desktop()));
-        //Result := R.Bottom - R.Top;
-      Result := XDisplayHeight(FDisplay,0);
-      end;
-    SM_CXSIZE:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXSIZE           ');
-      end;
-    SM_CYSIZE:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYSIZE           ');
-      end;
-    SM_CXSIZEFRAME,
-    SM_CYSIZEFRAME:
-      begin
-        //Result := QStyle_pixelMetric(QApplication_style(), QStylePM_MDIFrameWidth, nil, nil);
-      end;
-    SM_CXSMICON,
-    SM_CYSMICON:
-      begin
-        Result := 16
-      end;
-    SM_CXSMSIZE:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXSMSIZE         ');
-      end;
-    SM_CYSMSIZE:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYSMSIZE         ');
-      end;
-    SM_CXVIRTUALSCREEN:
-      begin
-        //Result := QWidget_width(QApplication_desktop);
-        Result := XDisplayWidth(FDisplay,0);
-      end;
-    SM_CYVIRTUALSCREEN:
-      begin
-        //Result := QWidget_height(QApplication_desktop);
-        Result := XDisplayHeight(FDisplay,0);
-      end;
-    SM_CXVSCROLL,
-    SM_CYVSCROLL,
-    SM_CXHSCROLL,
-    SM_CYHSCROLL:
-      begin
-        //Result := QStyle_pixelMetric(QApplication_Style, QStylePM_ScrollBarExtent, nil, nil);
-      end;
-    SM_CYCAPTION:
-      begin
-        //Result := QStyle_pixelMetric(QApplication_Style, QStylePM_TitleBarHeight, nil, nil);
-      end;
-    SM_CYKANJIWINDOW:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYKANJIWINDOW    ');
-      end;
-    SM_CYMENU:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMENU           ');
-      end;
-    SM_CYSMCAPTION:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYSMCAPTION      ');
-      end;
-    SM_CYVTHUMB:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYVTHUMB         ');
-      end;
-    SM_DBCSENABLED:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_DBCSENABLED      ');
-      end;
-    SM_DEBUG:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_DEBUG            ');
-      end;
-    SM_MENUDROPALIGNMENT:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_MENUDROPALIGNMENT');
-      end;
-    SM_MIDEASTENABLED:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_MIDEASTENABLED   ');
-      end;
-    SM_MOUSEPRESENT:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_MOUSEPRESENT     ');
-      end;
-    SM_MOUSEWHEELPRESENT:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_MOUSEWHEELPRESENT');
-      end;
-    SM_NETWORK:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_NETWORK          ');
-      end;
-    SM_PENWINDOWS:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_PENWINDOWS       ');
-      end;
-    SM_SECURE:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_SECURE           ');
-      end;
-    SM_SHOWSOUNDS:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_SHOWSOUNDS       ');
-      end;
-    SM_SLOWMACHINE:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_SLOWMACHINE      ');
-      end;
-    SM_SWAPBUTTON:
-      begin
-        //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_SWAPBUTTON       ');
-      end;
-  end;
-end;
+        SM_CXCURSOR:
+            Result := 32
+            // recomended in docs
+        SM_CYCURSOR:
+            Result := 32
+            // recomended in docs
+        SM_CXDOUBLECLK:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXDOUBLECLK      ');
+            ;
+        SM_CYDOUBLECLK:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYDOUBLECLK      ');
+            ;
+        SM_CXDRAG:
+            Result := 2
+        SM_CYDRAG:
+            Result := 2
+        SM_CXEDGE:
+            Result := 2
+        SM_CYEDGE:
+            Result := 2
+        SM_CXFIXEDFRAME:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXFIXEDFRAME     ');
+            ;
+        SM_CYFIXEDFRAME:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYFIXEDFRAME     ');
+            ;
+        SM_CXFULLSCREEN:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXFULLSCREEN     ');
+            ;
+        SM_CYFULLSCREEN:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYFULLSCREEN     ');
+            ;
+        SM_CXHTHUMB:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXHTHUMB         ');
+            ;
+        SM_CXICON , SM_CYICON:
+            Result := 32
+        SM_CXICONSPACING:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXICONSPACING    ');
+            ;
+        SM_CYICONSPACING:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYICONSPACING    ');
+            ;
+        SM_CXMAXIMIZED:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMAXIMIZED      ');
+            ;
+        SM_CYMAXIMIZED:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMAXIMIZED      ');
+            ;
+        SM_CXMAXTRACK:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMAXTRACK       ');
+            ;
+        SM_CYMAXTRACK:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMAXTRACK       ');
+            ;
+        SM_CXMENUCHECK:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMENUCHECK      ');
+            ;
+        SM_CYMENUCHECK:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMENUCHECK      ');
+            ;
+        SM_CXMENUSIZE:
+            //Result := QStyle_pixelMetric(QApplication_style(), QStylePM_IndicatorWidth, nil, nil);
+            ;
+        SM_CYMENUSIZE:
+            //Result := QStyle_pixelMetric(QApplication_style(), QStylePM_IndicatorHeight, nil, nil);
+            ;
+        SM_CXMIN:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMIN            ');
+            ;
+        SM_CYMIN:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMIN            ');
+            ;
+        SM_CXMINIMIZED:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMINIMIZED      ');
+            ;
+        SM_CYMINIMIZED:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMINIMIZED      ');
+            ;
+        SM_CXMINSPACING:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMINSPACING     ');
+            ;
+        SM_CYMINSPACING:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMINSPACING     ');
+            ;
+        SM_CXMINTRACK:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXMINTRACK       ');
+            ;
+        SM_CYMINTRACK:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMINTRACK       ');
+            ;
+        SM_CXSCREEN:
+            //QDesktopWidget_screenGeometry(QApplication_desktop(), @R, QDesktopWidget_primaryScreen(QApplication_desktop()));
+            //Result := R.Right - R.Left;
+            Result := XDisplayWidth ( FDisplay , 0 )
+        SM_CYSCREEN:
+            //QDesktopWidget_screenGeometry(QApplication_desktop(), @R, QDesktopWidget_primaryScreen(QApplication_desktop()));
+            //Result := R.Bottom - R.Top;
+            Result := XDisplayHeight ( FDisplay , 0 )
+        SM_CXSIZE:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXSIZE           ');
+            ;
+        SM_CYSIZE:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYSIZE           ');
+            ;
+        SM_CXSIZEFRAME , SM_CYSIZEFRAME:
+            //Result := QStyle_pixelMetric(QApplication_style(), QStylePM_MDIFrameWidth, nil, nil);
+            ;
+        SM_CXSMICON , SM_CYSMICON:
+            Result := 16
+        SM_CXSMSIZE:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CXSMSIZE         ');
+            ;
+        SM_CYSMSIZE:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYSMSIZE         ');
+            ;
+        SM_CXVIRTUALSCREEN:
+            //Result := QWidget_width(QApplication_desktop);
+            Result := XDisplayWidth ( FDisplay , 0 )
+        SM_CYVIRTUALSCREEN:
+            //Result := QWidget_height(QApplication_desktop);
+            Result := XDisplayHeight ( FDisplay , 0 )
+        SM_CXVSCROLL , SM_CYVSCROLL , SM_CXHSCROLL , SM_CYHSCROLL:
+            //Result := QStyle_pixelMetric(QApplication_Style, QStylePM_ScrollBarExtent, nil, nil);
+            ;
+        SM_CYCAPTION:
+            //Result := QStyle_pixelMetric(QApplication_Style, QStylePM_TitleBarHeight, nil, nil);
+            ;
+        SM_CYKANJIWINDOW:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYKANJIWINDOW    ');
+            ;
+        SM_CYMENU:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYMENU           ');
+            ;
+        SM_CYSMCAPTION:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYSMCAPTION      ');
+            ;
+        SM_CYVTHUMB:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_CYVTHUMB         ');
+            ;
+        SM_DBCSENABLED:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_DBCSENABLED      ');
+            ;
+        SM_DEBUG:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_DEBUG            ');
+            ;
+        SM_MENUDROPALIGNMENT:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_MENUDROPALIGNMENT');
+            ;
+        SM_MIDEASTENABLED:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_MIDEASTENABLED   ');
+            ;
+        SM_MOUSEPRESENT:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_MOUSEPRESENT     ');
+            ;
+        SM_MOUSEWHEELPRESENT:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_MOUSEWHEELPRESENT');
+            ;
+        SM_NETWORK:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_NETWORK          ');
+            ;
+        SM_PENWINDOWS:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_PENWINDOWS       ');
+            ;
+        SM_SECURE:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_SECURE           ');
+            ;
+        SM_SHOWSOUNDS:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_SHOWSOUNDS       ');
+            ;
+        SM_SLOWMACHINE:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_SLOWMACHINE      ');
+            ;
+        SM_SWAPBUTTON:
+            //DebugLn('Trace:TODO: [TQtWidgetSet.GetSystemMetrics] --> SM_SWAPBUTTON       ');
+            ;
 
 (*{------------------------------------------------------------------------------
   Function: GetTextColor
@@ -4046,43 +3945,38 @@ end;*)
   Params:  none
   Returns: Nothing
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetTextExtentPoint(DC: HDC; Str: PChar; Count: Integer; var Size: TSize): Boolean;
-var
-  FontData: PXftFont;
-  Descriptor: string;
-  extents: TXGlyphInfo;
-  LazDC: TLazCanvas absolute DC;
-begin
-  {$ifdef VerboseCDWinAPI}
-    DebugLn('[WinAPI GetTextExtentPoint]');
-  {$endif}
+function TCDWidgetSet . GetTextExtentPoint ( DC : HDC ; Str : PChar ; Count : Integer ; var Size : TSize ) : Boolean:
+    var
+        FontData : PXftFont
+        Descriptor : string
+        extents : TXGlyphInfo
+        LazDC : TLazCanvas absolute DC
+    {$ifdef VerboseCDWinAPI}
+    DebugLn ( '[WinAPI GetTextExtentPoint]' )
+    {$endif}
 
-  Result := False;
+    Result := False
 
-  // Create the handle
-  // 'Arial-10');
-  Descriptor := 'Sans-10';
-  FontData := XftFontOpenName(FDisplay, XDefaultScreen(FDisplay), PChar(Descriptor));
-  if not Assigned(FontData) then raise Exception.Create('[TCDWidgetSet.GetTextExtentPoint] X11: Error creating font');
+    // Create the handle
+    // 'Arial-10');
+    Descriptor := 'Sans-10'
+    FontData := XftFontOpenName ( FDisplay , XDefaultScreen ( FDisplay ) , PChar ( Descriptor ) )
+    if not Assigned ( FontData ) then:
+        raise Exception . Create ( '[TCDWidgetSet.GetTextExtentPoint] X11: Error creating font' )
 
-  // Get the size
-  if Length(AText) = 0 then
-  begin
-    Size.cx := 0;
-    Size.cy := 0;
-  end
-  else
-  begin
-    XftTextExtentsUtf8(FDisplay, FontData, Str, Count, extents);
-    Size.cx := extents.xOff;
-    Size.cy := extents.yOff;
-  end;
+    // Get the size
+    if Length ( AText ) = 0 then:
+        Size . cx := 0
+        Size . cy := 0
+    else:
+        XftTextExtentsUtf8 ( FDisplay , FontData , Str , Count , extents )
+        Size . cx := extents . xOff
+        Size . cy := extents . yOff
 
-  // Cleanup
-  XftFontClose(FDisplay, FontData);
+    // Cleanup
+    XftFontClose ( FDisplay , FontData )
 
-  Result := True;
-end;
+    Result := True
 
 {------------------------------------------------------------------------------
   Function: GetTextMetrics
@@ -4090,27 +3984,28 @@ end;
            TM     - The structure to receive the font information
   Returns: If successfull
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.GetTextMetrics(DC: HDC; var TM: TTextMetric): Boolean;
-var
-  FontData: PXftFont;
-  Descriptor: string;
-  LazDC: TLazCanvas absolute DC;
-begin
-  {$ifdef VerboseCDWinAPI}
-    WriteLn('[WinAPI GetTextMetrics]');
-  {$endif}
+function TCDWidgetSet . GetTextMetrics ( DC : HDC ; var TM : TTextMetric ) : Boolean:
+    var
+        FontData : PXftFont
+        Descriptor : string
+        LazDC : TLazCanvas absolute DC
+    {$ifdef VerboseCDWinAPI}
+    WriteLn ( '[WinAPI GetTextMetrics]' )
+    {$endif}
 
-  Result := IsValidDC(DC);
-  if not Result then Exit;
+    Result := IsValidDC ( DC )
+    if not Result then:
+        Exit
 
-  TM.tmHeight := 10;//QtFontMetrics.height;
-  TM.tmAscent := FontData^.Ascent;
-  TM.tmDescent := FontData^.Descent;
-  TM.tmInternalLeading := 0;
-//  TM.tmExternalLeading := QtFontMetrics.leading;
-//  TM.tmAveCharWidth := QtFontMetrics.charWidth('x',0);
-//  TM.tmMaxCharWidth := QtFontMetrics.maxWidth;
-{  case FontWeight of
+    TM . tmHeight := 10
+    //QtFontMetrics.height;
+    TM . tmAscent := FontData ^ . Ascent
+    TM . tmDescent := FontData ^ . Descent
+    TM . tmInternalLeading := 0
+    //  TM.tmExternalLeading := QtFontMetrics.leading;
+    //  TM.tmAveCharWidth := QtFontMetrics.charWidth('x',0);
+    //  TM.tmMaxCharWidth := QtFontMetrics.maxWidth;
+    {  case FontWeight of
     25: TM.tmWeight := FW_LIGHT;
     50: TM.tmWeight := FW_NORMAL;
     63: TM.tmWeight := FW_SEMIBOLD;
@@ -4119,30 +4014,32 @@ begin
     else
       TM.tmWeight := Round(FontWeight * 9.5);
   end;}
-  TM.tmOverhang := 0;
-  TM.tmDigitizedAspectX := 0;
-  TM.tmDigitizedAspectY := 0;
-  TM.tmFirstChar := 'a';
-  TM.tmLastChar := 'z';
-  TM.tmDefaultChar := 'x';
-  TM.tmBreakChar := '?';
-  TM.tmItalic := 0;//Ord(QtDC.Font.getItalic);
-  TM.tmUnderlined := 0;//Ord(QtDC.Font.getUnderline);
-  TM.tmStruckOut := 0;//Ord(QtDC.Font.getStrikeOut);
+    TM . tmOverhang := 0
+    TM . tmDigitizedAspectX := 0
+    TM . tmDigitizedAspectY := 0
+    TM . tmFirstChar := 'a'
+    TM . tmLastChar := 'z'
+    TM . tmDefaultChar := 'x'
+    TM . tmBreakChar := '?'
+    TM . tmItalic := 0
+    //Ord(QtDC.Font.getItalic);
+    TM . tmUnderlined := 0
+    //Ord(QtDC.Font.getUnderline);
+    TM . tmStruckOut := 0
+    //Ord(QtDC.Font.getStrikeOut);
 
-//  QtDC.font.family(@FontFamily);
+    //  QtDC.font.family(@FontFamily);
 
-  { Defaults to a TrueType font.
+    { Defaults to a TrueType font.
     Note that the meaning of the FIXED_PITCH constant is the opposite of
     the name implies, according to MSDN docs. Just a small inconsistency
     on Windows API that we have to mimic. }
-//  if QtDC.font.fixedPitch then
-//    TM.tmPitchAndFamily := TRUETYPE_FONTTYPE
-//  else
-    TM.tmPitchAndFamily := FIXED_PITCH or TRUETYPE_FONTTYPE;
+    //  if QtDC.font.fixedPitch then
+    //    TM.tmPitchAndFamily := TRUETYPE_FONTTYPE
+    //  else
+    TM . tmPitchAndFamily := FIXED_PITCH or TRUETYPE_FONTTYPE
 
-  TM.tmCharSet := DEFAULT_CHARSET;
-end;
+    TM . tmCharSet := DEFAULT_CHARSET
 {$endif}
 
 (*function TQtWidgetSet.GetViewPortExtEx(DC: HDC; Size: PSize): Integer;
@@ -4266,20 +4163,18 @@ end;*)
   returns the current widget Left, Top, relative to the client origin of its
   parent
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendGetWindowRelativePosition(Handle: HWND; var Left, Top: integer): boolean;
-var
-  R: TRect;
-begin
-  {$ifdef VerboseCDWinAPI}
-    WriteLn('[WinAPI BackendGetWindowRelativePosition]');
-  {$endif}
-{  if Handle = 0 then}
-    Exit(False);
-{  R := TQtWidget(Handle).getFrameGeometry;
+function TCDWidgetSet . BackendGetWindowRelativePosition ( Handle : HWND ; var Left , Top : integer ) : boolean:
+    var
+        R : TRect
+    {$ifdef VerboseCDWinAPI}
+    WriteLn ( '[WinAPI BackendGetWindowRelativePosition]' )
+    {$endif}
+    {  if Handle = 0 then}
+    Exit ( False )
+    {  R := TQtWidget(Handle).getFrameGeometry;
   Left := R.Left;
   Top := R.Top;
   Result := True;}
-end;
 
 {------------------------------------------------------------------------------
   Function: GetWindowSize
@@ -4288,21 +4183,20 @@ end;
 
   Returns the current widget Width and Height
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendGetWindowSize(Handle: hwnd; var Width, Height: integer): boolean;
-begin
-  {$ifdef VerboseCDWinAPI}
-    WriteLn('[WinAPI BackendGetWindowSize]');
-  {$endif}
-  if Handle = 0 then Exit(False);
+function TCDWidgetSet . BackendGetWindowSize ( Handle : hwnd ; var Width , Height : integer ) : boolean:
+    {$ifdef VerboseCDWinAPI}
+    WriteLn ( '[WinAPI BackendGetWindowSize]' )
+    {$endif}
+    if Handle = 0 then:
+        Exit ( False )
 
-{  with TQtWidget(Handle).getSize do
+    {  with TQtWidget(Handle).getSize do
   begin
     Height := cy;
     Width := cx;
   end;}
 
-  Result := True;
-end;
+    Result := True
 (*
 {------------------------------------------------------------------------------
   Function: GradientFill
@@ -4612,15 +4506,13 @@ end;*)
   Returns:
 
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendInvalidateRect(aHandle: HWND; Rect: pRect; bErase: Boolean): Boolean;
-var
-  lFormHandle: TX11WindowInfo;
-begin
-  lFormHandle := TX11WindowInfo(AHandle);
-  lFormHandle.InvalidateRequestedInAnyControl := True;
+function TCDWidgetSet . BackendInvalidateRect ( aHandle : HWND ; Rect : pRect ; bErase : Boolean ) : Boolean:
+    var
+        lFormHandle : TX11WindowInfo
+    lFormHandle := TX11WindowInfo ( AHandle )
+    lFormHandle . InvalidateRequestedInAnyControl := True
 
-  Result := True;
-end;
+    Result := True
 
 (*{------------------------------------------------------------------------------
   Function: InvalidateRgn
@@ -4716,11 +4608,9 @@ begin
   Result := True;
 end;*)
 
-function TCDWidgetSet.MessageBox(hWnd: HWND; lpText, lpCaption: PChar; uType: Cardinal): integer;
-begin
-  // X11 has no native dialogs, so just use the one installed by Dialogs.pas
-  Result := Application.MessageBox(lpText, lpCaption, uType);
-end;
+function TCDWidgetSet . MessageBox ( hWnd : HWND ; lpText , lpCaption : PChar ; uType : Cardinal ) : integer:
+    // X11 has no native dialogs, so just use the one installed by Dialogs.pas
+    Result := Application . MessageBox ( lpText , lpCaption , uType )
 
 (*{------------------------------------------------------------------------------
   Function: MoveToEx
@@ -5087,10 +4977,8 @@ end;*)
   Params:  Handle: HWND; var P: TPoint
   Returns:
 -------------------------------------------------------------------------------}
-function TCDWidgetSet.ScreenToClient(Handle : HWND; var P : TPoint) : Integer;
-begin
-  Result := 0;
-end;
+function TCDWidgetSet . ScreenToClient ( Handle : HWND ; var P : TPoint ) : Integer:
+    Result := 0
 
 (*{------------------------------------------------------------------------------
   Method:  ScrollWindowEx
@@ -5459,10 +5347,8 @@ end;*)
   Returns:
 
  ------------------------------------------------------------------------------}
-function TCDWidgetSet.BackendSetFocus(hWnd: HWND): HWND;
-begin
-  Result := 0;
-end;
+function TCDWidgetSet . BackendSetFocus ( hWnd : HWND ) : HWND:
+    Result := 0
 
 (*function TQtWidgetSet.GetForegroundWindow: HWND;
 var

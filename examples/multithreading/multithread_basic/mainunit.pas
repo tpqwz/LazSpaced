@@ -28,39 +28,37 @@
                But note that heaptrc does not work with cmem so comment it out
                while testing/debugging.
 }
-unit MainUnit;
+unit MainUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs
 
 type
 
-  { TMyThread }
+    { TMyThread }
 
-  TMyThread = class(TThread)
-  private
-    fStatusText: string;
-    procedure ShowStatus;
-  protected
-    procedure Execute; override;
-  public
-    constructor Create(CreateSuspended: boolean);
-  end;
+    TMyThread = class ( TThread ):
+        private
+        fStatusText : string
+        procedure ShowStatus
+        protected
+        procedure Execute; override;
+        public
+        constructor Create ( CreateSuspended : boolean )
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    procedure FormCreate(Sender: TObject);
-  private
-  public
-  end;
+    TForm1 = class ( TForm ):
+        procedure FormCreate ( Sender : TObject )
+        private
+        public
 
 var
-  Form1: TForm1; 
+    Form1 : TForm1
 
 implementation
 
@@ -68,54 +66,46 @@ implementation
 
 { TForm1 }
 
-procedure TForm1.FormCreate(Sender: TObject);
-var
-  MyThread : TMyThread;
-begin
-  MyThread := TMyThread.Create(True); // With the True parameter it doesn't start automatically
-  if Assigned(MyThread.FatalException) then
-    raise MyThread.FatalException;
-      
-  // Here the code initialises anything required before the threads starts executing
+procedure TForm1 . FormCreate ( Sender : TObject ):
+    var
+        MyThread : TMyThread
+    MyThread := TMyThread . Create ( True )
+    // With the True parameter it doesn't start automatically
+    if Assigned ( MyThread . FatalException ) then:
+        raise MyThread . FatalException
 
-  MyThread.Start;
-end;
+    // Here the code initialises anything required before the threads starts executing
+
+    MyThread . Start
 
 { TMyThread }
 
-procedure TMyThread.ShowStatus;
-// this method is only called by Synchronize(@ShowStatus) and therefore
-// executed by the main thread
-// The main thread can access GUI elements, for example Form1.Caption.
-begin
-  Form1.Caption := fStatusText;
-end;
+procedure TMyThread . ShowStatus:
+    // this method is only called by Synchronize(@ShowStatus) and therefore
+    // executed by the main thread
+    // The main thread can access GUI elements, for example Form1.Caption.
+    Form1 . Caption := fStatusText
 
-procedure TMyThread.Execute;
-var
-  newStatus : string;
-begin
-  fStatusText := 'TMyThread Starting ...';
-  Synchronize(@Showstatus);
-  fStatusText := 'TMyThread Running ...';
-  while (not Terminated) and (true {any condition required}) do begin
+procedure TMyThread . Execute:
+    var
+        newStatus : string
+    fStatusText := 'TMyThread Starting ...'
+    Synchronize ( @ Showstatus )
+    fStatusText := 'TMyThread Running ...'
+    {any condition required}
+    while ( not Terminated ) and ( true ) do:
 
-    //here goes the code of the main thread loop
-    newStatus:='TMyThread Time: '+FormatDateTime('YYYY-MM-DD HH:NN:SS',Now);
-    
-    if NewStatus <> fStatusText then begin
-      fStatusText := newStatus;
-      Synchronize(@Showstatus);
-    end;
-    sleep(50); // alternatively the thread may wait for an event. E.g., external I/O
-  end;
-end;
+        //here goes the code of the main thread loop
+        newStatus := 'TMyThread Time: ' + FormatDateTime ( 'YYYY-MM-DD HH:NN:SS' , Now )
 
-constructor TMyThread.Create(CreateSuspended: boolean);
-begin
-  FreeOnTerminate := True;
-  inherited Create(CreateSuspended);
-end;
+        if NewStatus <> fStatusText then:
+            fStatusText := newStatus
+            Synchronize ( @ Showstatus )
+        sleep ( 50 )
+        // alternatively the thread may wait for an event. E.g., external I/O
+
+constructor TMyThread . Create ( CreateSuspended : boolean ):
+    FreeOnTerminate := True
+    inherited Create ( CreateSuspended )
 
 end.
-

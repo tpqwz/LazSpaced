@@ -1,30 +1,27 @@
-unit Main;
+unit Main
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Classes,
-  Forms, Graphics, Controls, ExtCtrls, ComCtrls,
-  frmMainDemo, frmFitDemo;
+uses SysUtils , Classes , Forms , Graphics , Controls , ExtCtrls , ComCtrls , frmMainDemo , frmFitDemo
 
 type
 
-  { TMainForm }
+    { TMainForm }
 
-  TMainForm = class(TForm)
-    PageControl: TPageControl;
-    tsMain: TTabSheet;
-    tsFit: TTabSheet;
-    procedure FormCreate(Sender: TObject);
-  private
-    FMainDemoFrame: TMainDemoFrame;
-    FFitDemoFrame: TFitDemoFrame;
-  end;
+    TMainForm = class ( TForm ):
+        PageControl : TPageControl
+        tsMain : TTabSheet
+        tsFit : TTabSheet
+        procedure FormCreate ( Sender : TObject )
+        private
+        FMainDemoFrame : TMainDemoFrame
+        FFitDemoFrame : TFitDemoFrame
 
 var
-  MainForm: TMainForm;
+    MainForm : TMainForm
 
 implementation
 
@@ -32,16 +29,13 @@ implementation
 
 { TMainForm }
 
-procedure TMainForm.FormCreate(Sender: TObject);
-begin
-  FMainDemoFrame := TMainDemoFrame.Create(Self);
-  FMainDemoFrame.Parent := tsMain;
-  FMainDemoFrame.Align := alClient;
+procedure TMainForm . FormCreate ( Sender : TObject ):
+    FMainDemoFrame := TMainDemoFrame . Create ( Self )
+    FMainDemoFrame . Parent := tsMain
+    FMainDemoFrame . Align := alClient
 
-  FFitDemoFrame := TFitDemoFrame.Create(Self);
-  FFitDemoFrame.Parent := tsFit;
-  FFitDemoFrame.Align := alClient;
-end;
+    FFitDemoFrame := TFitDemoFrame . Create ( Self )
+    FFitDemoFrame . Parent := tsFit
+    FFitDemoFrame . Align := alClient
 
 end.
-

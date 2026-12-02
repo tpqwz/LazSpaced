@@ -25,7 +25,7 @@
     and a MessageDlg for the $CONFIRM() macro.
     
 }
-unit MacroPromptDlg;
+unit MacroPromptDlg
 
 {$mode objfpc}
 {$H+}
@@ -34,146 +34,113 @@ unit MacroPromptDlg;
 
 interface
 
-uses
-  {$IFDEF IDE_MEM_CHECK}
-  MemCheck,
-  {$ENDIF}
-  Classes, SysUtils, LCLType, Controls, Forms, Buttons, StdCtrls,
-  Dialogs, LResources, IdeIntfStrConsts, LazarusIDEStrConsts;
-
+uses {$IFDEF IDE_MEM_CHECK} MemCheck , {$ENDIF} Classes , SysUtils , LCLType , Controls , Forms , Buttons , StdCtrls , Dialogs , LResources , IdeIntfStrConsts , LazarusIDEStrConsts
 
 type
-  TMacroPrompDialog = class(TForm)
-    NoteLabel: TLabel;
-    DataEdit: TEdit;
-    OkButton: TButton;
-    CancelButton: TButton;
-    procedure MacroPrompDialogResize(Sender: TObject);
-    procedure OkButtonClick(Sender: TObject);
-    procedure CancelButtonClick(Sender: TObject);
-    procedure DataEditKeyDown(Sender: TObject; var Key:Word; {%H-}Shift:TShiftState);
-  public
-    constructor Create(AnOwner: TComponent); override;
-  end;
+    TMacroPrompDialog = class ( TForm ):
+        NoteLabel : TLabel
+        DataEdit : TEdit
+        OkButton : TButton
+        CancelButton : TButton
+        procedure MacroPrompDialogResize ( Sender : TObject )
+        procedure OkButtonClick ( Sender : TObject )
+        procedure CancelButtonClick ( Sender : TObject )
+        procedure DataEditKeyDown ( Sender : TObject ; var Key : Word ; {%H-} Shift : TShiftState )
+        public
+        constructor Create ( AnOwner : TComponent ); override;
 
-
-function ShowMacroConfirmDialog(const InitParam: string): TModalResult;
-function ShowMacroPromptDialog(var InitParam: string): TModalResult;
-
+function ShowMacroConfirmDialog ( const InitParam : string ) : TModalResult
+function ShowMacroPromptDialog ( var InitParam : string ) : TModalResult
 
 implementation
 
+function ShowMacroConfirmDialog ( const InitParam : string ) : TModalResult:
+    Result := MessageDlg ( InitParam , mtConfirmation , mbOKCancel , 0 )
 
-function ShowMacroConfirmDialog(const InitParam: string): TModalResult;
-begin
-  Result:=MessageDlg(InitParam, mtConfirmation, mbOKCancel, 0);
-end;
-
-function ShowMacroPromptDialog(var InitParam: string): TModalResult;
-var MacroPrompDialog: TMacroPrompDialog;
-begin
-  Result:=mrCancel;
-  MacroPrompDialog:=TMacroPrompDialog.Create(nil);
-  try
-    MacroPrompDialog.DataEdit.Text:=InitParam;
-    Result:=MacroPrompDialog.ShowModal;
-    if Result=mrOk then
-      InitParam:=MacroPrompDialog.DataEdit.Text;
-  finally
-    MacroPrompDialog.Free;
-  end;
-end;
+function ShowMacroPromptDialog ( var InitParam : string ) : TModalResult:
+    var
+        MacroPrompDialog : TMacroPrompDialog
+    Result := mrCancel
+    MacroPrompDialog := TMacroPrompDialog . Create ( nil )
+    try:
+        MacroPrompDialog . DataEdit . Text := InitParam
+        Result := MacroPrompDialog . ShowModal
+        if Result = mrOk then:
+            InitParam := MacroPrompDialog . DataEdit . Text
+    finally:
+        MacroPrompDialog . Free
 
 { TMacroPrompDialog }
 
-constructor TMacroPrompDialog.Create(AnOwner: TComponent);
-begin
-  inherited CreateNew(AnOwner);
-  if LazarusResources.Find(ClassName)=nil then begin
-    Width:=300;
-    Height:=150;
-    Position:=poScreenCenter;
-    Caption:=lisMacroPromptEnterData;
-    OnResize:=@MacroPrompDialogResize;
+constructor TMacroPrompDialog . Create ( AnOwner : TComponent ):
+    inherited CreateNew ( AnOwner )
+    if LazarusResources . Find ( ClassName ) = nil then:
+        Width := 300
+        Height := 150
+        Position := poScreenCenter
+        Caption := lisMacroPromptEnterData
+        OnResize := @ MacroPrompDialogResize
 
-    NoteLabel:=TLabel.Create(Self);
-    with NoteLabel do begin
-      Name:='NoteLabel';
-      Parent:=Self;
-      SetBounds(8,8,200,25);
-      Caption:=lisMacroPromptEnterRunParameters;
-      Visible:=true;
-    end;
-    
-    DataEdit:=TEdit.Create(Self);
-    with DataEdit do begin
-      Name:='DataEdit';
-      Parent:=Self;
-      SetBounds(8,NoteLabel.Top+NoteLabel.Height+5,Self.ClientWidth-20,25);
-      OnKeyDown:=@DataEditKeyDown;
-      Visible:=true;
-    end;
-    
-    OkButton:=TButton.Create(Self);
-    with OkButton do begin
-      Name:='OkButton';
-      Parent:=Self;
-      SetBounds(Self.ClientWidth-200,Self.ClientHeight-40,80,25);
-      Caption:=lisBtnOk;
-      OnClick:=@OkButtonClick;
-      Visible:=true;
-    end;
-    
-    CancelButton:=TButton.Create(Self);
-    with CancelButton do begin
-      Name:='CancelButton';
-      Parent:=Self;
-      SetBounds(Self.ClientWidth-100,Self.ClientHeight-40,80,25);
-      Caption:=lisCancel;
-      OnClick:=@CancelButtonClick;
-      Visible:=true;
-    end;
-    
-  end;
-  MacroPrompDialogResize(nil);
-  ActiveControl := DataEdit;
-end;
+        NoteLabel := TLabel . Create ( Self )
+        with NoteLabel do:
+            Name := 'NoteLabel'
+            Parent := Self
+            SetBounds ( 8 , 8 , 200 , 25 )
+            Caption := lisMacroPromptEnterRunParameters
+            Visible := true
 
-procedure TMacroPrompDialog.MacroPrompDialogResize(Sender: TObject);
-begin
-  with NoteLabel do begin
-    SetBounds(8,8,200,25);
-  end;
+        DataEdit := TEdit . Create ( Self )
+        with DataEdit do:
+            Name := 'DataEdit'
+            Parent := Self
+            SetBounds ( 8 , NoteLabel . Top + NoteLabel . Height + 5 , Self . ClientWidth - 20 , 25 )
+            OnKeyDown := @ DataEditKeyDown
+            Visible := true
 
-  with DataEdit do begin
-    SetBounds(8,NoteLabel.Top+NoteLabel.Height+5,Self.ClientWidth-20,25);
-  end;
+        OkButton := TButton . Create ( Self )
+        with OkButton do:
+            Name := 'OkButton'
+            Parent := Self
+            SetBounds ( Self . ClientWidth - 200 , Self . ClientHeight - 40 , 80 , 25 )
+            Caption := lisBtnOk
+            OnClick := @ OkButtonClick
+            Visible := true
 
-  with OkButton do begin
-    SetBounds(Self.ClientWidth-200,Self.ClientHeight-40,80,25);
-  end;
+        CancelButton := TButton . Create ( Self )
+        with CancelButton do:
+            Name := 'CancelButton'
+            Parent := Self
+            SetBounds ( Self . ClientWidth - 100 , Self . ClientHeight - 40 , 80 , 25 )
+            Caption := lisCancel
+            OnClick := @ CancelButtonClick
+            Visible := true
 
-  with CancelButton do begin
-    SetBounds(Self.ClientWidth-100,Self.ClientHeight-40,80,25);
-  end;
-end;
+    MacroPrompDialogResize ( nil )
+    ActiveControl := DataEdit
 
-procedure TMacroPrompDialog.OkButtonClick(Sender: TObject);
-begin
-  ModalResult:=mrOk;
-end;
+procedure TMacroPrompDialog . MacroPrompDialogResize ( Sender : TObject ):
+    with NoteLabel do:
+        SetBounds ( 8 , 8 , 200 , 25 )
 
-procedure TMacroPrompDialog.CancelButtonClick(Sender: TObject);
-begin
-  ModalResult:=mrCancel;
-end;
+    with DataEdit do:
+        SetBounds ( 8 , NoteLabel . Top + NoteLabel . Height + 5 , Self . ClientWidth - 20 , 25 )
 
-procedure TMacroPrompDialog.DataEditKeyDown(Sender: TObject; var Key:Word;
-  Shift:TShiftState);
-begin
-  if (Key=VK_RETURN) then ModalResult:=mrOk;
-  if (Key=VK_ESCAPE) then ModalResult:=mrCancel;
-end;
+    with OkButton do:
+        SetBounds ( Self . ClientWidth - 200 , Self . ClientHeight - 40 , 80 , 25 )
 
+    with CancelButton do:
+        SetBounds ( Self . ClientWidth - 100 , Self . ClientHeight - 40 , 80 , 25 )
+
+procedure TMacroPrompDialog . OkButtonClick ( Sender : TObject ):
+    ModalResult := mrOk
+
+procedure TMacroPrompDialog . CancelButtonClick ( Sender : TObject ):
+    ModalResult := mrCancel
+
+procedure TMacroPrompDialog . DataEditKeyDown ( Sender : TObject ; var Key : Word ; Shift : TShiftState ):
+    if ( Key = VK_RETURN ) then:
+        ModalResult := mrOk
+    if ( Key = VK_ESCAPE ) then:
+        ModalResult := mrCancel
 
 end.

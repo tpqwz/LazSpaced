@@ -7,61 +7,50 @@
  Property editor for THeaderControl objects
 
 }
-unit HeaderControlPropEdit;
+unit HeaderControlPropEdit
 
-{$MODE OBJFPC}{$H+}
+{$MODE OBJFPC}
+{$H+}
 
 interface
 
-uses
-  Classes,
-  // LCL
-  ComCtrls,
-  // IdeIntf
-  PropEdits, ComponentEditors, ObjInspStrConsts;
+// LCL
+// IdeIntf
+uses Classes , ComCtrls , PropEdits , ComponentEditors , ObjInspStrConsts
 
 type
-  { THeaderControlComponentEditor }
+    { THeaderControlComponentEditor }
 
-  THeaderControlComponentEditor = class(TComponentEditor)
-  public
-    procedure ExecuteVerb(Index: Integer); override;
-    function GetVerb(Index: Integer): string; override;
-    function GetVerbCount: Integer; override;
-  end;
- 
+    THeaderControlComponentEditor = class ( TComponentEditor ):
+        public
+        procedure ExecuteVerb ( Index : Integer ); override;
+        function GetVerb ( Index : Integer ) : string; override;
+        function GetVerbCount : Integer; override;
+
 implementation
-
 
 { THeaderControlComponentEditor }
 
-procedure THeaderControlComponentEditor.ExecuteVerb(Index: Integer);
-var
-  Hook: TPropertyEditorHook;
-  AHeaderControl: THeaderControl;
-begin
-  if Index = 0 then
-  begin
-    GetHook(Hook);
-    AHeaderControl := GetComponent as THeaderControl;
-    EditCollection(AHeaderControl, AHeaderControl.Sections, 'Sections');
-    if Assigned(Hook) then Hook.Modified(Self);
-  end;
-end;
+procedure THeaderControlComponentEditor . ExecuteVerb ( Index : Integer ):
+    var
+        Hook : TPropertyEditorHook
+        AHeaderControl : THeaderControl
+    if Index = 0 then:
+        GetHook ( Hook )
+        AHeaderControl := GetComponent as THeaderControl
+        EditCollection ( AHeaderControl , AHeaderControl . Sections , 'Sections' )
+        if Assigned ( Hook ) then:
+            Hook . Modified ( Self )
 
-function THeaderControlComponentEditor.GetVerb(Index: Integer): string;
-begin
-  Assert(Index = 0, 'THeaderControlComponentEditor.GetVerb');
-  Result := sccsHCEditSections;
-end;
+function THeaderControlComponentEditor . GetVerb ( Index : Integer ) : string:
+    Assert ( Index = 0 , 'THeaderControlComponentEditor.GetVerb' )
+    Result := sccsHCEditSections
 
-function THeaderControlComponentEditor.GetVerbCount: Integer;
-begin
-  Result := 1;
-end;
+function THeaderControlComponentEditor . GetVerbCount : Integer:
+    Result := 1
 
 initialization
-  //Register a component editor for THeaderControl
-  RegisterComponentEditor(THeaderControl, THeaderControlComponentEditor);
-  
+//Register a component editor for THeaderControl
+RegisterComponentEditor ( THeaderControl , THeaderControlComponentEditor )
+
 end.

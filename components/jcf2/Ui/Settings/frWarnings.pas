@@ -1,4 +1,4 @@
-unit frWarnings;
+unit frWarnings
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,110 +29,83 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  StdCtrls, Classes,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses StdCtrls , Classes , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfWarnings }
+    { TfWarnings }
 
-  TfWarnings = class(TAbstractIDEOptionsEditor)
-    cbWarningsOn: TCheckBox;
-    cbWarnUnusedParams: TCheckBox;
-    mIgnoreUnusedParams: TMemo;
-    Label1: TLabel;
-    procedure cbWarningsOnChange(Sender: TObject);
-    procedure cbWarnUnusedParamsChange(Sender: TObject);
-    procedure FrameResize(Sender: TObject);
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfWarnings = class ( TAbstractIDEOptionsEditor ):
+        cbWarningsOn : TCheckBox
+        cbWarnUnusedParams : TCheckBox
+        mIgnoreUnusedParams : TMemo
+        Label1 : TLabel
+        procedure cbWarningsOnChange ( Sender : TObject )
+        procedure cbWarnUnusedParamsChange ( Sender : TObject )
+        procedure FrameResize ( Sender : TObject )
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , JcfUIConsts , JcfIdeRegister
 
-constructor TfWarnings.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_WARNINGS;
-end;
+constructor TfWarnings . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_WARNINGS;
 
-function TfWarnings.GetTitle: String;
-begin
-  Result := lisWarningsWarnings;
-end;
+function TfWarnings . GetTitle : String:
+    Result := lisWarningsWarnings
 
-procedure TfWarnings.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbWarningsOn.Caption := lisWarningsWarningsOn;
-  cbWarnUnusedParams.Caption := lisWarningsWarnAboutUnusedParameters;
-  Label1.Caption := lisWarningsIgnoreUnusedParametersNamed;
-  cbWarningsOnChange(cbWarningsOn);
-  JCFOptionsFrameDialogs[JCFOptionWarnings] := Self;
-end;
+procedure TfWarnings . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbWarningsOn . Caption := lisWarningsWarningsOn
+    cbWarnUnusedParams . Caption := lisWarningsWarnAboutUnusedParameters
+    Label1 . Caption := lisWarningsIgnoreUnusedParametersNamed
+    cbWarningsOnChange ( cbWarningsOn )
+    JCFOptionsFrameDialogs [ JCFOptionWarnings ] := Self
 
-procedure TfWarnings.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Clarify do
-  begin
-    cbWarningsOn.Checked := Warnings;
-    cbWarnUnusedParams.Checked  := WarnUnusedParams;
-    mIgnoreUnusedParams.Lines.Assign(IgnoreUnusedParams);
-  end;
-end;
+procedure TfWarnings . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Clarify do:
+        cbWarningsOn . Checked := Warnings
+        cbWarnUnusedParams . Checked := WarnUnusedParams
+        mIgnoreUnusedParams . Lines . Assign ( IgnoreUnusedParams )
 
-procedure TfWarnings.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Clarify do
-  begin
-    Warnings := cbWarningsOn.Checked;
-    WarnUnusedParams  := cbWarnUnusedParams.Checked;
-    IgnoreUnusedParams.Assign(mIgnoreUnusedParams.Lines);
-    IgnoreUnusedParams.Sort;
-  end;
-end;
+procedure TfWarnings . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Clarify do:
+        Warnings := cbWarningsOn . Checked
+        WarnUnusedParams := cbWarnUnusedParams . Checked
+        IgnoreUnusedParams . Assign ( mIgnoreUnusedParams . Lines )
+        IgnoreUnusedParams . Sort
 
-class function TfWarnings.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfWarnings . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
-procedure TfWarnings.FrameResize(Sender: TObject);
-const
-  PAD = 6;
-begin
-  inherited;
-  mIgnoreUnusedParams.Height := ClientHeight - (mIgnoreUnusedParams.Top + PAD);
-end;
+procedure TfWarnings . FrameResize ( Sender : TObject ):
+    const
+        PAD = 6
+    inherited
+    mIgnoreUnusedParams . Height := ClientHeight - ( mIgnoreUnusedParams . Top + PAD )
 
-procedure TfWarnings.cbWarningsOnChange(Sender: TObject);
-var
-  b: Boolean;
-begin
-  b := (Sender as TCheckBox).Checked;
-  cbWarnUnusedParams.Enabled := b;
-  mIgnoreUnusedParams.Enabled := b and cbWarnUnusedParams.Checked;
-end;
+procedure TfWarnings . cbWarningsOnChange ( Sender : TObject ):
+    var
+        b : Boolean
+    b := ( Sender as TCheckBox ) . Checked
+    cbWarnUnusedParams . Enabled := b
+    mIgnoreUnusedParams . Enabled := b and cbWarnUnusedParams . Checked
 
-procedure TfWarnings.cbWarnUnusedParamsChange(Sender: TObject);
-var
-  b: Boolean;
-begin
-  b := (Sender as TCheckBox).Checked;
-  mIgnoreUnusedParams.Enabled := b;
-end;
+procedure TfWarnings . cbWarnUnusedParamsChange ( Sender : TObject ):
+    var
+        b : Boolean
+    b := ( Sender as TCheckBox ) . Checked
+    mIgnoreUnusedParams . Enabled := b
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfWarnings, JCFOptionWarnings, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfWarnings , JCFOptionWarnings , JCFOptionClarify )
 end.

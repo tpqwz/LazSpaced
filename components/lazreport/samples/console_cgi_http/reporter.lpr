@@ -1,37 +1,17 @@
-program reporter;
+program reporter:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  {$IFDEF UNIX}
-  cthreads,
-  {$ENDIF}
-  Interfaces,
-  {$ifdef CONSOLE_APP}
-  conApp,
-  {$endif}
-  {$ifdef HTTP_SERVER}
-  fpHttpApp,
-  {$endif}
-  {$ifdef CGI}
-  fpCGI,
-  {$endif}
-  // LCL Units
-  dbflaz, lazreportpdfexport,
-  //
-  UnitWeb;
+    // LCL Units
+    //
+    uses {$IFDEF UNIX} cthreads , {$ENDIF} Interfaces , {$ifdef CONSOLE_APP} conApp , {$endif} {$ifdef HTTP_SERVER} fpHttpApp , {$endif} {$ifdef CGI} fpCGI , {$endif} dbflaz , lazreportpdfexport , UnitWeb
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  {$IFNDEF CONSOLE_APP}
-  Application.LegacyRouting := true;
-  {$ENDIF}
-  {$ifdef HTTP_SERVER}
-  Application.Port := 8080;
-  {$endif}
-  Application.Title:='cgiproject1';
-  Application.Initialize;
-  Application.Run;
-end.
-
+    {$IFNDEF CONSOLE_APP}
+    Application . LegacyRouting := true ; {$ENDIF} {$ifdef HTTP_SERVER} Application . Port := 8080
+    {$endif}
+    Application . Title := 'cgiproject1'
+    Application . Initialize
+    Application . Run

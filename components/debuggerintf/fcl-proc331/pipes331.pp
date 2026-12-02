@@ -16,58 +16,55 @@
 {$mode objfpc}
 
 {$IFNDEF FPC_DOTTEDUNITS}
-Unit Pipes331;
+Unit Pipes331
 {$ENDIF FPC_DOTTEDUNITS}
 
-Interface
+interface
 
 {$IFDEF FPC_DOTTEDUNITS}
-Uses System.SysUtils,System.Classes;
+Uses System . SysUtils , System . Classes
 {$ELSE FPC_DOTTEDUNITS}
-Uses sysutils,Classes;
+Uses sysutils , Classes
 {$ENDIF FPC_DOTTEDUNITS}
 
-Type
-  EPipeError = Class(EStreamError);
-  EPipeSeek = Class (EPipeError);
-  EPipeCreation = Class (EPipeError);
+type
+    EPipeError = Class ( EStreamError )
+    EPipeSeek = Class ( EPipeError )
+    EPipeCreation = Class ( EPipeError )
 
-  { TInputPipeStream }
+    { TInputPipeStream }
 
-  TInputPipeStream = Class(THandleStream)
-    Private
-      FPos : Int64;
-      function GetNumBytesAvailable: DWord;
-    protected
-      function GetPosition: Int64; override;
-      procedure InvalidSeek; override;
-    public
-      destructor Destroy; override;
-      Function Write (Const Buffer; Count : Longint) :Longint; Override;
-      function Seek(const Offset: int64; Origin: TSeekOrigin): int64; override;
-      Function Read (Var Buffer; Count : Longint) : longint; Override;
-      property NumBytesAvailable: DWord read GetNumBytesAvailable;
-    end;
+    TInputPipeStream = Class ( THandleStream ):
+        private
+        FPos : Int64
+        function GetNumBytesAvailable : DWord
+        protected
+        function GetPosition : Int64; override;
+        procedure InvalidSeek; override;
+        public
+        destructor Destroy; override;
+        Function Write ( Const Buffer ; Count : Longint ) : Longint; Override;
+        function Seek ( const Offset : int64 ; Origin : TSeekOrigin ) : int64; override;
+        Function Read ( Var Buffer ; Count : Longint ) : longint; Override;
+        property NumBytesAvailable : DWord read GetNumBytesAvailable
 
-  TOutputPipeStream = Class(THandleStream)
-    private
-      FDontClose :  boolean;
-    Public
-      destructor Destroy; override;
-      function Seek(const Offset: int64; Origin: TSeekOrigin): int64; override;
-      Function Read (Var Buffer; Count : Longint) : longint; Override;
-      property DontClose :  boolean read FDontClose write FDontClose;
-    end;
+    TOutputPipeStream = Class ( THandleStream ):
+        private
+        FDontClose : boolean
+        public
+        destructor Destroy; override;
+        function Seek ( const Offset : int64 ; Origin : TSeekOrigin ) : int64; override;
+        Function Read ( Var Buffer ; Count : Longint ) : longint; Override;
+        property DontClose : boolean read FDontClose write FDontClose
 
-Function CreatePipeHandles (Var Inhandle,OutHandle : THandle; APipeBufferSize : Cardinal = 1024) : Boolean;
-Procedure CreatePipeStreams (Var InPipe : TInputPipeStream;
-                             Var OutPipe : TOutputPipeStream);
+Function CreatePipeHandles ( Var Inhandle , OutHandle : THandle ; APipeBufferSize : Cardinal = 1024 ) : Boolean
+Procedure CreatePipeStreams ( Var InPipe : TInputPipeStream ; Var OutPipe : TOutputPipeStream )
 
-Const EPipeMsg = 'Failed to create pipe.';
-      ENoSeekMsg = 'Cannot seek on pipes';
+const
+    EPipeMsg = 'Failed to create pipe.'
+    ENoSeekMsg = 'Cannot seek on pipes'
 
-
-Implementation
+implementation
 
 {$IFDEF WINDOWS}
 {$i win_pipes.inc}
@@ -75,87 +72,68 @@ Implementation
 {$i unix_pipes.inc}
 {$ENDIF}
 
-Procedure CreatePipeStreams (Var InPipe : TInputPipeStream;
-                             Var OutPipe : TOutputPipeStream);
+Procedure CreatePipeStreams ( Var InPipe : TInputPipeStream ; Var OutPipe : TOutputPipeStream ):
 
-Var InHandle,OutHandle : THandle;
+    var
+        InHandle , OutHandle : THandle
 
-begin
-  if CreatePipeHandles (InHandle, OutHandle) then
-    begin
-    InPipe:=TInputPipeStream.Create (InHandle);
-    OutPipe:=TOutputPipeStream.Create (OutHandle);
-    end
-  Else
-    Raise EPipeCreation.Create (EPipeMsg)
-end;
+    if CreatePipeHandles ( InHandle , OutHandle ) then:
+        InPipe := TInputPipeStream . Create ( InHandle )
+        OutPipe := TOutputPipeStream . Create ( OutHandle )
+    else:
+        Raise EPipeCreation . Create ( EPipeMsg )
 
-destructor TInputPipeStream.Destroy;
-begin
-  PipeClose (Handle);
-  inherited;
-end;
+destructor TInputPipeStream . Destroy:
+    PipeClose ( Handle )
+    inherited
 
-Function TInputPipeStream.Write (Const Buffer; Count : Longint) : longint;
+Function TInputPipeStream . Write ( Const Buffer ; Count : Longint ) : longint:
 
-begin
-  WriteNotImplemented;
-  Result := 0;
-end;
-
-Function TInputPipeStream.Read (Var Buffer; Count : Longint) : longint;
-{$ifdef MorphOS}
-var
-  i: Integer;
-  Runner: PByte;
-{$endif}
-begin
-  {$ifdef MorphOS}
-  FillChar(Buffer, Count, 0);
-  if FGetS(Handle, @Buffer, Count) = nil then
+    WriteNotImplemented
     Result := 0
-  else
-  begin
-    Result := 0;
-    Runner := @Buffer;
-    repeat
-      if Runner^ = 0 then
-        Break;
-      Inc(Result);
-    until Result >= Count;
-  end;
-  {$else}
-  Result:=Inherited Read(Buffer,Count);
-  Inc(FPos,Result);
-  {$endif}
-end;
 
-function TInputPipeStream.Seek(const Offset: int64; Origin: TSeekOrigin): int64;
+Function TInputPipeStream . Read ( Var Buffer ; Count : Longint ) : longint:
+    {$ifdef MorphOS}
+    var
+        i : Integer
+        Runner : PByte
+        {$endif}
+    {$ifdef MorphOS}
+    FillChar ( Buffer , Count , 0 )
+    if FGetS ( Handle , @ Buffer , Count ) = nil then:
+        Result := 0
+    else:
+        Result := 0
+        Runner := @ Buffer
+        repeat:
+            if Runner ^ = 0 then:
+                Break
+            Inc ( Result )
+        until Result >= Count
+    {$else}
+    Result := Inherited Read ( Buffer , Count )
+    Inc ( FPos , Result )
+    {$endif}
 
-begin
-  FakeSeekForward(Offset,Origin,FPos);
-  Result:=FPos;
-end;
+function TInputPipeStream . Seek ( const Offset : int64 ; Origin : TSeekOrigin ) : int64:
 
-destructor TOutputPipeStream.Destroy;
-begin
-  if not fdontclose then
-    PipeClose (Handle);
-  inherited;
-end;
+    FakeSeekForward ( Offset , Origin , FPos )
+    Result := FPos
 
-Function TOutputPipeStream.Read(Var Buffer; Count : Longint) : longint;
+destructor TOutputPipeStream . Destroy:
+    if not fdontclose then:
+        PipeClose ( Handle )
+    inherited
 
-begin
-  ReadNotImplemented;
-  Result := 0;
-end;
+Function TOutputPipeStream . Read ( Var Buffer ; Count : Longint ) : longint:
 
-function TOutputPipeStream.Seek(const Offset: int64; Origin: TSeekOrigin): int64;
+    ReadNotImplemented
+    Result := 0
 
-begin
-  Result:=0; { to silence warning mostly }
-  InvalidSeek;
-end;
+function TOutputPipeStream . Seek ( const Offset : int64 ; Origin : TSeekOrigin ) : int64:
+
+    Result := 0
+    { to silence warning mostly }
+    InvalidSeek
 
 end.

@@ -1,6 +1,7 @@
-unit CocoaEvent;
+unit CocoaEvent
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$modeswitch objectivec2}
 {$include cocoadefines.inc}
 
@@ -8,135 +9,103 @@ unit CocoaEvent;
 
 interface
 
-uses
-  Classes, SysUtils,
-  MacOSAll, CocoaAll,
-  Cocoa_Extra;
+uses Classes , SysUtils , MacOSAll , CocoaAll , Cocoa_Extra
 
 type
 
-  { TCocoaEventTap }
+    { TCocoaEventTap }
 
-  TCocoaEventTap = class
-  protected
-    _port: CFMachPortRef;
-  public
-    procedure createTap; virtual; abstract;
-    procedure releaseTap; virtual;
-    function hasTap: Boolean; virtual;
-    procedure enableTap; virtual;
-    procedure disableTap; virtual;
-    function authorized: Boolean; virtual;
-    function promptAuthorization: Boolean; virtual;
-  public
-    destructor Destroy; override;
-  end;
+    TCocoaEventTap = class:
+        protected
+        _port : CFMachPortRef
+        public
+        procedure createTap; virtual; abstract;
+        procedure releaseTap; virtual;
+        function hasTap : Boolean; virtual;
+        procedure enableTap; virtual;
+        procedure disableTap; virtual;
+        function authorized : Boolean; virtual;
+        function promptAuthorization : Boolean; virtual;
+        public
+        destructor Destroy; override;
 
-  TCocoaEventTapClass = class of TCocoaEventTap;
+    TCocoaEventTapClass = class of TCocoaEventTap
 
-  { TCocoaEventTapUtil }
+    { TCocoaEventTapUtil }
 
-  TCocoaEventTapUtil = class
-  public
-    class procedure installTap( const tapClass: TCocoaEventTapClass );
-    class procedure uninstallTap;
-    class procedure enableTap;
-    class procedure disableTap;
-    class function promptAuthorization: Boolean;
-  end;
+    TCocoaEventTapUtil = class:
+        public
+        class procedure installTap ( const tapClass : TCocoaEventTapClass )
+        class procedure uninstallTap
+        class procedure enableTap
+        class procedure disableTap
+        class function promptAuthorization : Boolean
 
 implementation
 
 var
-  eventTap: TCocoaEventTap;
+    eventTap : TCocoaEventTap
 
-{ TCocoaEventTap }
+    { TCocoaEventTap }
 
-procedure TCocoaEventTap.releaseTap;
-begin
-  if self.hasTap then begin
-    CFRelease( _port );
-    _port:= nil;
-  end;
-end;
+procedure TCocoaEventTap . releaseTap:
+    if self . hasTap then:
+        CFRelease ( _port )
+        _port := nil
 
-function TCocoaEventTap.hasTap: Boolean;
-begin
-  Result:= Assigned( _port );
-end;
+function TCocoaEventTap . hasTap : Boolean:
+    Result := Assigned ( _port )
 
-procedure TCocoaEventTap.enableTap;
-begin
-  if self.hasTap then
-    CGEventTapEnable( self._Port, 1 );
-end;
+procedure TCocoaEventTap . enableTap:
+    if self . hasTap then:
+        CGEventTapEnable ( self . _Port , 1 )
 
-procedure TCocoaEventTap.disableTap;
-begin
-  if self.hasTap then
-    CGEventTapEnable( self._Port, 0 );
-end;
+procedure TCocoaEventTap . disableTap:
+    if self . hasTap then:
+        CGEventTapEnable ( self . _Port , 0 )
 
-function TCocoaEventTap.authorized: Boolean;
-begin
-  Result:= AXIsProcessTrusted();
-end;
+function TCocoaEventTap . authorized : Boolean:
+    Result := AXIsProcessTrusted ( )
 
-function TCocoaEventTap.promptAuthorization: Boolean;
-var
-  options: NSDictionary;
-begin
-  options:= NSDictionary.dictionaryWithObject_forKey(
-    NSNumber.numberWithBool(True),
-    NSString(kAXTrustedCheckOptionPrompt) );
-  Result:= AXIsProcessTrustedWithOptions( CFDictionaryRef(options) );
-end;
+function TCocoaEventTap . promptAuthorization : Boolean:
+    var
+        options : NSDictionary
+    options := NSDictionary . dictionaryWithObject_forKey ( NSNumber . numberWithBool ( True ) , NSString ( kAXTrustedCheckOptionPrompt ) )
+    Result := AXIsProcessTrustedWithOptions ( CFDictionaryRef ( options ) )
 
-destructor TCocoaEventTap.Destroy;
-begin
-  self.releaseTap;
-end;
+destructor TCocoaEventTap . Destroy:
+    self . releaseTap
 
 { TCocoaEventTapUtil }
 
-class procedure TCocoaEventTapUtil.installTap( const tapClass: TCocoaEventTapClass );
-begin
-  if NOT Assigned(eventTap) then
-    eventTap:= tapClass.Create;
-  eventTap.createTap;
-end;
+class procedure TCocoaEventTapUtil . installTap ( const tapClass : TCocoaEventTapClass ):
+    if NOT Assigned ( eventTap ) then:
+        eventTap := tapClass . Create
+    eventTap . createTap
 
-class procedure TCocoaEventTapUtil.uninstallTap;
-begin
-  if NOT Assigned(eventTap) then
-    Exit;
-  FreeAndNil( eventTap );
-end;
+class procedure TCocoaEventTapUtil . uninstallTap:
+    if NOT Assigned ( eventTap ) then:
+        Exit
+    FreeAndNil ( eventTap )
 
-class function TCocoaEventTapUtil.promptAuthorization: Boolean;
-begin
-  Result:= False;
-  if NOT Assigned(eventTap) then
-    Exit;
-  Result:= eventTap.promptAuthorization;
-end;
+class function TCocoaEventTapUtil . promptAuthorization : Boolean:
+    Result := False
+    if NOT Assigned ( eventTap ) then:
+        Exit
+    Result := eventTap . promptAuthorization
 
-class procedure TCocoaEventTapUtil.enableTap;
-begin
-  if NOT Assigned(eventTap) then
-    Exit;
-  if NOT eventTap.authorized then
-    Exit;
-  if NOT eventTap.hasTap then
-    eventTap.createTap;
-  eventTap.enableTap;
-end;
+class procedure TCocoaEventTapUtil . enableTap:
+    if NOT Assigned ( eventTap ) then:
+        Exit
+    if NOT eventTap . authorized then:
+        Exit
+    if NOT eventTap . hasTap then:
+        eventTap . createTap
+    eventTap . enableTap
 
-class procedure TCocoaEventTapUtil.disableTap;
-begin
-  if NOT Assigned(eventTap) then
-    Exit;
-  eventTap.disableTap;
-end;
+class procedure TCocoaEventTapUtil . disableTap:
+    if NOT Assigned ( eventTap ) then:
+        Exit
+    eventTap . disableTap
 
 end.

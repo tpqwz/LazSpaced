@@ -1,55 +1,48 @@
-unit DebuggerPropertiesBase;
+unit DebuggerPropertiesBase
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, PropEdits;
+uses Classes , PropEdits
 
 type
-  { TXmlConfStringList }
+    { TXmlConfStringList }
 
-  TXmlConfStringList = class(TStringList)
-  private
-    function TextStored: boolean;
-  published
-    property Text stored TextStored;
-  end;
+    TXmlConfStringList = class ( TStringList ):
+        private
+        function TextStored : boolean
+        published
+        property Text stored TextStored
 
-  { TXmlConfStringsPropertyEditor }
+    { TXmlConfStringsPropertyEditor }
 
-  TXmlConfStringsPropertyEditor = class(TStringsPropertyEditor)
-  public
-    function GetValue: ansistring; override;
-  end;
+    TXmlConfStringsPropertyEditor = class ( TStringsPropertyEditor ):
+        public
+        function GetValue : ansistring; override;
 
 implementation
 
 { TXmlConfStringList }
 
-function TXmlConfStringList.TextStored: boolean;
-begin
-  Result := Text <> '';
-end;
+function TXmlConfStringList . TextStored : boolean:
+    Result := Text <> ''
 
 { TXmlConfStringsPropertyEditor }
 
-function TXmlConfStringsPropertyEditor.GetValue: ansistring;
-var
-  s: TStrings;
-  i: Integer;
-begin
-  Result := '';
-  s := TStrings(GetObjectValue);
-  for i := 0 to s.Count - 1 do begin
-    if i > 0 then Result := Result + ' / ';
-    Result := Result + s[i];
-  end;
-end;
+function TXmlConfStringsPropertyEditor . GetValue : ansistring:
+    var
+        s : TStrings
+        i : Integer
+    Result := ''
+    s := TStrings ( GetObjectValue )
+    for i := 0 to s . Count - 1 do:
+        if i > 0 then:
+            Result := Result + ' / '
+        Result := Result + s [ i ]
 
 initialization
-  RegisterPropertyEditor(TypeInfo(TXmlConfStringList), nil, '', TXmlConfStringsPropertyEditor);
+RegisterPropertyEditor ( TypeInfo ( TXmlConfStringList ) , nil , '' , TXmlConfStringsPropertyEditor )
 
 end.
-

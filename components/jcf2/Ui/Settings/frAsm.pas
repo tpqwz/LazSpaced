@@ -1,4 +1,4 @@
-unit frAsm;
+unit frAsm
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,118 +29,97 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils, StdCtrls, ExtCtrls, Spin,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses SysUtils , StdCtrls , ExtCtrls , Spin , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfAsm }
+    { TfAsm }
 
-  TfAsm = class(TAbstractIDEOptionsEditor)
-    rgCaps: TRadioGroup;
-    gbStatementIndent: TGroupBox;
-    edtStatementIndent: TSpinEdit;
-    cbStatementIndent: TCheckBox;
-    gbBreaksAfterLabel: TGroupBox;
-    cbBreaksAfterLabelEnabled: TCheckBox;
-    edtBreaksAfterLabel: TSpinEdit;
-    Label7: TLabel;
-    Label1: TLabel;
-    gbParamsIndent: TGroupBox;
-    Label2: TLabel;
-    edtParamsIndent: TSpinEdit;
-    cbParamsIndent: TCheckBox;
-    procedure FrameResize(Sender:TObject);
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfAsm = class ( TAbstractIDEOptionsEditor ):
+        rgCaps : TRadioGroup
+        gbStatementIndent : TGroupBox
+        edtStatementIndent : TSpinEdit
+        cbStatementIndent : TCheckBox
+        gbBreaksAfterLabel : TGroupBox
+        cbBreaksAfterLabelEnabled : TCheckBox
+        edtBreaksAfterLabel : TSpinEdit
+        Label7 : TLabel
+        Label1 : TLabel
+        gbParamsIndent : TGroupBox
+        Label2 : TLabel
+        edtParamsIndent : TSpinEdit
+        cbParamsIndent : TCheckBox
+        procedure FrameResize ( Sender : TObject )
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  { jcf }
-  JcfSettings, JcfUIConsts,
-  { local }
-  SettingsTypes, SetAsm, JcfIdeRegister;
+{ jcf }
+{ local }
+uses JcfSettings , JcfUIConsts , SettingsTypes , SetAsm , JcfIdeRegister
 
-procedure TfAsm.FrameResize(Sender:TObject);
-begin
-  rgCaps.Width := (Width-18) div 2;
-end;
+procedure TfAsm . FrameResize ( Sender : TObject ):
+    rgCaps . Width := ( Width - 18 ) div 2
 
-function TfAsm.GetTitle: String;
-begin
-  Result := lisAsmAsm;
-end;
+function TfAsm . GetTitle : String:
+    Result := lisAsmAsm
 
-procedure TfAsm.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  gbStatementIndent.Caption := lisAsmStatementIndents;
-  cbStatementIndent.Caption := lisAsmEnabled;
-  Label1.Caption := lisAsmIndent;
+procedure TfAsm . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    gbStatementIndent . Caption := lisAsmStatementIndents
+    cbStatementIndent . Caption := lisAsmEnabled
+    Label1 . Caption := lisAsmIndent
 
-  gbParamsIndent.Caption := lisAsmParamsIndents;
-  cbParamsIndent.Caption := lisAsmENabled2;
-  Label2.Caption := lisAsmIndent;
+    gbParamsIndent . Caption := lisAsmParamsIndents
+    cbParamsIndent . Caption := lisAsmENabled2
+    Label2 . Caption := lisAsmIndent
 
-  rgCaps.Caption := lisAsmCapitalization;
-  rgCaps.Items[0] := lisObfsAllCapitals;
-  rgCaps.Items[1] := lisObfsAllLowerCase;
-  rgCaps.Items[2] := lisObfsMixedCase;
-  rgCaps.Items[3] := lisObfsLeaveAlone;
+    rgCaps . Caption := lisAsmCapitalization
+    rgCaps . Items [ 0 ] := lisObfsAllCapitals
+    rgCaps . Items [ 1 ] := lisObfsAllLowerCase
+    rgCaps . Items [ 2 ] := lisObfsMixedCase
+    rgCaps . Items [ 3 ] := lisObfsLeaveAlone
 
-  gbBreaksAfterLabel.Caption := lisAsmBreaksAfterLabel;
-  cbBreaksAfterLabelEnabled.Caption := lisAsmEnAbled3;
-  Label7.Caption := lisAsmNUmberOfBreaks;
-  JCFOptionsFrameDialogs[JCFOptionAsm] := Self;
-end;
+    gbBreaksAfterLabel . Caption := lisAsmBreaksAfterLabel
+    cbBreaksAfterLabelEnabled . Caption := lisAsmEnAbled3
+    Label7 . Caption := lisAsmNUmberOfBreaks
+    JCFOptionsFrameDialogs [ JCFOptionAsm ] := Self
 
-procedure TfAsm.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.SetAsm do
-  begin
-    cbStatementIndent.Checked := StatementIndentEnabled;
-    edtStatementIndent.Value := StatementIndent;
+procedure TfAsm . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . SetAsm do:
+        cbStatementIndent . Checked := StatementIndentEnabled
+        edtStatementIndent . Value := StatementIndent
 
-    cbParamsIndent.Checked := ParamsIndentEnabled;
-    edtParamsIndent.Value := ParamsIndent;
+        cbParamsIndent . Checked := ParamsIndentEnabled
+        edtParamsIndent . Value := ParamsIndent
 
-    cbBreaksAfterLabelEnabled.Checked := BreaksAfterLabelEnabled;
-    edtBreaksAfterLabel.Value := BreaksAfterLabel;
+        cbBreaksAfterLabelEnabled . Checked := BreaksAfterLabelEnabled
+        edtBreaksAfterLabel . Value := BreaksAfterLabel
 
-    rgCaps.ItemIndex := Ord(Capitalisation);
-  end;
-end;
+        rgCaps . ItemIndex := Ord ( Capitalisation )
 
-procedure TfAsm.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.SetAsm do
-  begin
-    StatementIndentEnabled := cbStatementIndent.Checked;
-    StatementIndent := edtStatementIndent.Value;
+procedure TfAsm . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . SetAsm do:
+        StatementIndentEnabled := cbStatementIndent . Checked
+        StatementIndent := edtStatementIndent . Value
 
-    ParamsIndentEnabled := cbParamsIndent.Checked;
-    ParamsIndent := edtParamsIndent.Value;
+        ParamsIndentEnabled := cbParamsIndent . Checked
+        ParamsIndent := edtParamsIndent . Value
 
-    BreaksAfterLabelEnabled := cbBreaksAfterLabelEnabled.Checked;
-    BreaksAfterLabel := edtBreaksAfterLabel.Value;
+        BreaksAfterLabelEnabled := cbBreaksAfterLabelEnabled . Checked
+        BreaksAfterLabel := edtBreaksAfterLabel . Value
 
-    Capitalisation := TCapitalisationType(rgCaps.ItemIndex);
-  end;
-end;
+        Capitalisation := TCapitalisationType ( rgCaps . ItemIndex )
 
-class function TfAsm.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfAsm . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfAsm, JCFOptionAsm, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfAsm , JCFOptionAsm , JCFOptionClarify )
 end.

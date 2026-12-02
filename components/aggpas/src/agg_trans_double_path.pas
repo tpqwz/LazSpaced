@@ -23,499 +23,360 @@
 // 20.02.2006-Milano: Unit port establishment
 //
 { agg_trans_double_path.pas }
-unit
- agg_trans_double_path ;
+unit agg_trans_double_path
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_vertex_source ,
- agg_vertex_sequence ,
- agg_trans_affine ;
-
+uses agg_basics , agg_vertex_source , agg_vertex_sequence , agg_trans_affine
 
 { TYPES DEFINITION }
 type
- status_e = (initial ,making_path ,ready );
+    status_e = ( initial , making_path , ready )
 
- trans_double_path_ptr = ^trans_double_path;
- trans_double_path = object(trans_affine )
-   m_src_vertices1 ,
-   m_src_vertices2 : vertex_sequence;
+    trans_double_path_ptr = ^ trans_double_path
+    trans_double_path = object ( trans_affine ):
+        m_src_vertices1 , m_src_vertices2 : vertex_sequence
 
-   m_base_length ,
-   m_base_height ,
-   m_kindex1     ,
-   m_kindex2     : double;
+        m_base_length , m_base_height , m_kindex1 , m_kindex2 : double
 
-   m_status1 ,
-   m_status2 : status_e;
+        m_status1 , m_status2 : status_e
 
-   m_preserve_x_scale : boolean;
+        m_preserve_x_scale : boolean
 
-   constructor Construct;
-   destructor  Destruct;
+        constructor Construct
+        destructor Destruct
 
-   procedure base_length_(v : double );
-   function  _base_length : double;
+        procedure base_length_ ( v : double )
+        function _base_length : double
 
-   procedure base_height_(v : double );
-   function  _base_height : double;
+        procedure base_height_ ( v : double )
+        function _base_height : double
 
-   procedure preserve_x_scale_(f : boolean );
-   function  _preserve_x_scale : boolean;
+        procedure preserve_x_scale_ ( f : boolean )
+        function _preserve_x_scale : boolean
 
-   procedure reset; virtual;
+        procedure reset; virtual;
+        procedure move_to1 ( x , y : double )
+        procedure line_to1 ( x , y : double )
+        procedure move_to2 ( x , y : double )
+        procedure line_to2 ( x , y : double )
+        procedure finalize_paths
 
-   procedure move_to1(x ,y : double );
-   procedure line_to1(x ,y : double );
-   procedure move_to2(x ,y : double );
-   procedure line_to2(x ,y : double );
-   procedure finalize_paths;
+        procedure add_paths ( vs1 , vs2 : vertex_source_ptr ; path1_id : unsigned = 0 ; path2_id : unsigned = 0 )
 
-   procedure add_paths(vs1 ,vs2 : vertex_source_ptr; path1_id : unsigned = 0; path2_id : unsigned = 0 );
+        function total_length1 : double
+        function total_length2 : double
 
-   function  total_length1 : double;
-   function  total_length2 : double;
+        function finalize_path ( vertices : vertex_sequence_ptr ) : double
 
-   function  finalize_path(vertices : vertex_sequence_ptr ) : double;
+        procedure transform1 ( vertices : vertex_sequence_ptr ; kindex , kx : double ; x , y : double_ptr )
 
-   procedure transform1(vertices : vertex_sequence_ptr; kindex ,kx : double; x ,y : double_ptr );
+    { GLOBAL PROCEDURES }
 
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { _transform }
-procedure _transform(this : trans_double_path_ptr; x ,y : double_ptr );
-var
- x1 ,y1 ,x2 ,y2 ,dd : double;
+procedure _transform ( this : trans_double_path_ptr ; x , y : double_ptr ):
+    var
+        x1 , y1 , x2 , y2 , dd : double
 
-begin
- if (this.m_status1 = ready ) and
-    (this.m_status2 = ready ) then
-  begin
-   if this.m_base_length > 1e-10 then
-    x^:=
-     x^ *
-     (vertex_dist_ptr(this.m_src_vertices1.array_operator(this.m_src_vertices1.size - 1 ) ).dist /
-      this.m_base_length );
+    if ( this . m_status1 = ready ) and ( this . m_status2 = ready ) then:
+        if this . m_base_length > 1e-10 then:
+            x ^ := x ^ * ( vertex_dist_ptr ( this . m_src_vertices1 . array_operator ( this . m_src_vertices1 . size - 1 ) ) . dist / this . m_base_length )
 
-   x1:=x^;
-   y1:=y^;
-   x2:=x^;
-   y2:=y^;
-   dd:=
-    vertex_dist_ptr(this.m_src_vertices2.array_operator(this.m_src_vertices2.size - 1 ) ).dist /
-    vertex_dist_ptr(this.m_src_vertices1.array_operator(this.m_src_vertices1.size - 1 ) ).dist;
+        x1 := x ^
+        y1 := y ^
+        x2 := x ^
+        y2 := y ^
+        dd := vertex_dist_ptr ( this . m_src_vertices2 . array_operator ( this . m_src_vertices2 . size - 1 ) ) . dist / vertex_dist_ptr ( this . m_src_vertices1 . array_operator ( this . m_src_vertices1 . size - 1 ) ) . dist
 
-   this.transform1(@this.m_src_vertices1 ,this.m_kindex1 ,1.0 ,@x1 ,@y1 );
-   this.transform1(@this.m_src_vertices2 ,this.m_kindex2 ,dd  ,@x2 ,@y2 );
+        this . transform1 ( @ this . m_src_vertices1 , this . m_kindex1 , 1.0 , @ x1 , @ y1 )
+        this . transform1 ( @ this . m_src_vertices2 , this . m_kindex2 , dd , @ x2 , @ y2 )
 
-   x^:=x1 + y^ * (x2 - x1 ) / this.m_base_height;
-   y^:=y1 + y^ * (y2 - y1 ) / this.m_base_height;
-
-  end;
-
-end;
+        x ^ := x1 + y ^ * ( x2 - x1 ) / this . m_base_height
+        y ^ := y1 + y ^ * ( y2 - y1 ) / this . m_base_height
 
 { CONSTRUCT }
-constructor trans_double_path.Construct;
-begin
- inherited Construct;
+constructor trans_double_path . Construct:
+    inherited Construct
 
- transform:=@_transform;
+    transform := @ _transform
 
- m_src_vertices1.Construct(sizeof(vertex_dist ) );
- m_src_vertices2.Construct(sizeof(vertex_dist ) );
+    m_src_vertices1 . Construct ( sizeof ( vertex_dist ) )
+    m_src_vertices2 . Construct ( sizeof ( vertex_dist ) )
 
- m_kindex1:=0.0;
- m_kindex2:=0.0;
+    m_kindex1 := 0.0
+    m_kindex2 := 0.0
 
- m_base_length:=0.0;
- m_base_height:=1.0;
+    m_base_length := 0.0
+    m_base_height := 1.0
 
- m_status1:=initial;
- m_status2:=initial;
+    m_status1 := initial
+    m_status2 := initial
 
- m_preserve_x_scale:=true;
-
-end;
+    m_preserve_x_scale := true
 
 { DESTRUCT }
-destructor trans_double_path.Destruct;
-begin
- m_src_vertices1.Destruct;
- m_src_vertices2.Destruct;
-
-end;
+destructor trans_double_path . Destruct:
+    m_src_vertices1 . Destruct
+    m_src_vertices2 . Destruct
 
 { BASE_LENGTH_ }
-procedure trans_double_path.base_length_;
-begin
- m_base_length:=v;
-
-end;
+procedure trans_double_path . base_length_:
+    m_base_length := v
 
 { _BASE_LENGTH }
-function trans_double_path._base_length;
-begin
- result:=m_base_length;
-
-end;
+function trans_double_path . _base_length:
+    result := m_base_length
 
 { BASE_HEIGHT_ }
-procedure trans_double_path.base_height_;
-begin
- m_base_height:=v;
-
-end;
+procedure trans_double_path . base_height_:
+    m_base_height := v
 
 { _BASE_HEIGHT }
-function trans_double_path._base_height;
-begin
- result:=m_base_height;
-
-end;
+function trans_double_path . _base_height:
+    result := m_base_height
 
 { PRESERVE_X_SCALE_ }
-procedure trans_double_path.preserve_x_scale_;
-begin
- m_preserve_x_scale:=f;
-
-end;
+procedure trans_double_path . preserve_x_scale_:
+    m_preserve_x_scale := f
 
 { _PRESERVE_X_SCALE }
-function trans_double_path._preserve_x_scale;
-begin
- result:=m_preserve_x_scale;
-
-end;
+function trans_double_path . _preserve_x_scale:
+    result := m_preserve_x_scale
 
 { RESET }
-procedure trans_double_path.reset;
-begin
- m_src_vertices1.remove_all;
- m_src_vertices2.remove_all;
+procedure trans_double_path . reset:
+    m_src_vertices1 . remove_all
+    m_src_vertices2 . remove_all
 
- m_kindex1:=0.0;
- m_kindex1:=0.0;
- m_status1:=initial;
- m_status2:=initial;
-
-end;
+    m_kindex1 := 0.0
+    m_kindex1 := 0.0
+    m_status1 := initial
+    m_status2 := initial
 
 { MOVE_TO1 }
-procedure trans_double_path.move_to1;
-var
- vd : vertex_dist;
+procedure trans_double_path . move_to1:
+    var
+        vd : vertex_dist
 
-begin
- if m_status1 = initial then
-  begin
-   vd.x:=x;
-   vd.y:=y;
+    if m_status1 = initial then:
+        vd . x := x
+        vd . y := y
 
-   vd.dist:=0;
+        vd . dist := 0
 
-   m_src_vertices1.modify_last(@vd );
+        m_src_vertices1 . modify_last ( @ vd )
 
-   m_status1:=making_path;
+        m_status1 := making_path
 
-  end
- else
-  line_to1(x ,y );
-
-end;
+    else:
+        line_to1 ( x , y )
 
 { LINE_TO1 }
-procedure trans_double_path.line_to1;
-var
- vd : vertex_dist;
+procedure trans_double_path . line_to1:
+    var
+        vd : vertex_dist
 
-begin
- if m_status1 = making_path then
-  begin
-   vd.x:=x;
-   vd.y:=y;
+    if m_status1 = making_path then:
+        vd . x := x
+        vd . y := y
 
-   vd.dist:=0;
+        vd . dist := 0
 
-   m_src_vertices1.add(@vd );
-
-  end;
-
-end;
+        m_src_vertices1 . add ( @ vd )
 
 { MOVE_TO2 }
-procedure trans_double_path.move_to2;
-var
- vd : vertex_dist;
+procedure trans_double_path . move_to2:
+    var
+        vd : vertex_dist
 
-begin
- if m_status2 = initial then
-  begin
-   vd.x:=x;
-   vd.y:=y;
+    if m_status2 = initial then:
+        vd . x := x
+        vd . y := y
 
-   vd.dist:=0;
+        vd . dist := 0
 
-   m_src_vertices2.modify_last(@vd );
+        m_src_vertices2 . modify_last ( @ vd )
 
-   m_status2:=making_path;
+        m_status2 := making_path
 
-  end
- else
-  line_to2(x ,y );
-
-end;
+    else:
+        line_to2 ( x , y )
 
 { LINE_TO2 }
-procedure trans_double_path.line_to2;
-var
- vd : vertex_dist;
+procedure trans_double_path . line_to2:
+    var
+        vd : vertex_dist
 
-begin
- if m_status2 = making_path then
-  begin
-   vd.x:=x;
-   vd.y:=y;
+    if m_status2 = making_path then:
+        vd . x := x
+        vd . y := y
 
-   vd.dist:=0;
+        vd . dist := 0
 
-   m_src_vertices2.add(@vd );
-
-  end;
-
-end;
+        m_src_vertices2 . add ( @ vd )
 
 { FINALIZE_PATHS }
-procedure trans_double_path.finalize_paths;
-begin
- if (m_status1 = making_path ) and
-    (m_src_vertices1.size > 1 ) and
-    (m_status2 = making_path ) and
-    (m_src_vertices2.size > 1 ) then
-  begin
-   m_kindex1:=finalize_path(@m_src_vertices1 );
-   m_kindex2:=finalize_path(@m_src_vertices2 );
-   m_status1:=ready;
-   m_status2:=ready;
-
-  end;
-
-end;
+procedure trans_double_path . finalize_paths:
+    if ( m_status1 = making_path ) and ( m_src_vertices1 . size > 1 ) and ( m_status2 = making_path ) and ( m_src_vertices2 . size > 1 ) then:
+        m_kindex1 := finalize_path ( @ m_src_vertices1 )
+        m_kindex2 := finalize_path ( @ m_src_vertices2 )
+        m_status1 := ready
+        m_status2 := ready
 
 { ADD_PATHS }
-procedure trans_double_path.add_paths;
-var
- x ,y : double;
- cmd  : unsigned;
+procedure trans_double_path . add_paths:
+    var
+        x , y : double
+        cmd : unsigned
 
-begin
- vs1.rewind(path1_id );
+    vs1 . rewind ( path1_id )
 
- cmd:=vs1.vertex(@x ,@y );
+    cmd := vs1 . vertex ( @ x , @ y )
 
- while not is_stop(cmd ) do
-  begin
-   if is_move_to(cmd ) then
-    move_to1(x ,y )
-   else
-    if is_vertex(cmd ) then
-     line_to1(x ,y );
+    while not is_stop ( cmd ) do:
+        if is_move_to ( cmd ) then:
+            move_to1 ( x , y )
+        else if is_vertex ( cmd ) then:
+            line_to1 ( x , y )
 
-   cmd:=vs1.vertex(@x ,@y );
+        cmd := vs1 . vertex ( @ x , @ y )
 
-  end;
+    vs2 . rewind ( path2_id )
 
- vs2.rewind(path2_id );
+    cmd := vs2 . vertex ( @ x , @ y )
 
- cmd:=vs2.vertex(@x ,@y );
+    while not is_stop ( cmd ) do:
+        if is_move_to ( cmd ) then:
+            move_to2 ( x , y )
+        else if is_vertex ( cmd ) then:
+            line_to2 ( x , y )
 
- while not is_stop(cmd ) do
-  begin
-   if is_move_to(cmd ) then
-    move_to2(x ,y )
-   else
-    if is_vertex(cmd ) then
-     line_to2(x ,y );
+        cmd := vs2 . vertex ( @ x , @ y )
 
-   cmd:=vs2.vertex(@x ,@y );
-
-  end;
-
- finalize_paths;
-
-end;
+    finalize_paths
 
 { TOTAL_LENGTH1 }
-function trans_double_path.total_length1;
-begin
- if m_base_length >= 1e-10 then
-  result:=m_base_length
- else
-  if m_status1 = ready then
-   result:=vertex_dist_ptr(m_src_vertices1.array_operator(m_src_vertices1.size - 1 ) ).dist
-  else
-   result:=0.0;
-
-end;
+function trans_double_path . total_length1:
+    if m_base_length >= 1e-10 then:
+        result := m_base_length
+    else if m_status1 = ready then:
+        result := vertex_dist_ptr ( m_src_vertices1 . array_operator ( m_src_vertices1 . size - 1 ) ) . dist
+    else:
+        result := 0.0
 
 { TOTAL_LENGTH2 }
-function trans_double_path.total_length2;
-begin
- if m_base_length >= 1e-10 then
-  result:=m_base_length
- else
-  if m_status2 = ready then
-   result:=vertex_dist_ptr(m_src_vertices2.array_operator(m_src_vertices2.size - 1 ) ).dist
-  else
-   result:=0.0;
-
-end;
+function trans_double_path . total_length2:
+    if m_base_length >= 1e-10 then:
+        result := m_base_length
+    else if m_status2 = ready then:
+        result := vertex_dist_ptr ( m_src_vertices2 . array_operator ( m_src_vertices2 . size - 1 ) ) . dist
+    else:
+        result := 0.0
 
 { FINALIZE_PATH }
-function trans_double_path.finalize_path;
-var
- i : unsigned;
- v : vertex_dist_ptr;
+function trans_double_path . finalize_path:
+    var
+        i : unsigned
+        v : vertex_dist_ptr
 
- d ,dist : double;
+        d , dist : double
 
-begin
- vertices.close(false );
+    vertices . close ( false )
 
- if vertices.size > 2 then
-  if vertex_dist_ptr(vertices.array_operator(vertices.size - 2 ) ).dist * 10.0 <
-     vertex_dist_ptr(vertices.array_operator(vertices.size - 3 ) ).dist then
-   begin
-    d:=
-     vertex_dist_ptr(vertices.array_operator(vertices.size - 3 ) ).dist +
-     vertex_dist_ptr(vertices.array_operator(vertices.size - 2 ) ).dist;
+    if vertices . size > 2 then:
+        if vertex_dist_ptr ( vertices . array_operator ( vertices . size - 2 ) ) . dist * 10.0 < vertex_dist_ptr ( vertices . array_operator ( vertices . size - 3 ) ) . dist then:
+            d := vertex_dist_ptr ( vertices . array_operator ( vertices . size - 3 ) ) . dist + vertex_dist_ptr ( vertices . array_operator ( vertices . size - 2 ) ) . dist
 
-    move(
-     vertices.array_operator(vertices.size - 1 )^ ,
-     vertices.array_operator(vertices.size - 2 )^ ,
-     sizeof(vertex_dist ) );
+            move ( vertices . array_operator ( vertices . size - 1 ) ^ , vertices . array_operator ( vertices . size - 2 ) ^ , sizeof ( vertex_dist ) )
 
-    vertices.remove_last;
+            vertices . remove_last
 
-    vertex_dist_ptr(vertices.array_operator(vertices.size - 2 ) ).dist:=d;
+            vertex_dist_ptr ( vertices . array_operator ( vertices . size - 2 ) ) . dist := d
 
-   end;
+    dist := 0
 
- dist:=0;
+    for i := 0 to vertices . size - 1 do:
+        v := vertices . array_operator ( i )
+        d := v . dist
 
- for i:=0 to vertices.size - 1 do
-  begin
-   v:=vertices.array_operator(i );
-   d:=v.dist;
+        v . dist := dist
+        dist := dist + d
 
-   v.dist:=dist;
-   dist  :=dist + d;
-
-  end;
-
- result:=(vertices.size - 1 ) / dist;
-
-end;
+    result := ( vertices . size - 1 ) / dist
 
 { TRANSFORM1 }
-procedure trans_double_path.transform1;
-var
- x1 ,y1 ,dx ,dy ,d ,dd : double;
+procedure trans_double_path . transform1:
+    var
+        x1 , y1 , dx , dy , d , dd : double
 
- i ,j ,k : unsigned;
+        i , j , k : unsigned
 
-begin
- x1:=0.0;
- y1:=0.0;
- dx:=1.0;
- dy:=1.0;
- d :=0.0;
- dd:=1.0;
+    x1 := 0.0
+    y1 := 0.0
+    dx := 1.0
+    dy := 1.0
+    d := 0.0
+    dd := 1.0
 
- x^:=x^ * kx;
+    x ^ := x ^ * kx
 
- if x^ < 0.0 then
-  begin
-  // Extrapolation on the left
-   x1:=vertex_dist_ptr(vertices.array_operator(0 ) ).x;
-   y1:=vertex_dist_ptr(vertices.array_operator(0 ) ).y;
-   dx:=vertex_dist_ptr(vertices.array_operator(1 ) ).x - x1;
-   dy:=vertex_dist_ptr(vertices.array_operator(1 ) ).y - y1;
-   dd:=vertex_dist_ptr(vertices.array_operator(1 ) ).dist - vertex_dist_ptr(vertices.array_operator(0 ) ).dist;
-   d :=x^;
+    if x ^ < 0.0 then:
+        // Extrapolation on the left
+        x1 := vertex_dist_ptr ( vertices . array_operator ( 0 ) ) . x
+        y1 := vertex_dist_ptr ( vertices . array_operator ( 0 ) ) . y
+        dx := vertex_dist_ptr ( vertices . array_operator ( 1 ) ) . x - x1
+        dy := vertex_dist_ptr ( vertices . array_operator ( 1 ) ) . y - y1
+        dd := vertex_dist_ptr ( vertices . array_operator ( 1 ) ) . dist - vertex_dist_ptr ( vertices . array_operator ( 0 ) ) . dist
+        d := x ^
 
-  end
- else
-  if x^ > vertex_dist_ptr(vertices.array_operator(vertices.size - 1 ) ).dist then
-   begin
-    i:=vertices.size - 2;
-    j:=vertices.size - 1;
+    else if x ^ > vertex_dist_ptr ( vertices . array_operator ( vertices . size - 1 ) ) . dist then:
+        i := vertices . size - 2
+        j := vertices . size - 1
 
-    x1:=vertex_dist_ptr(vertices.array_operator(j ) ).x;
-    y1:=vertex_dist_ptr(vertices.array_operator(j ) ).y;
-    dx:=x1 - vertex_dist_ptr(vertices.array_operator(i ) ).x;
-    dy:=y1 - vertex_dist_ptr(vertices.array_operator(i ) ).y;
-    dd:=vertex_dist_ptr(vertices.array_operator(j ) ).dist - vertex_dist_ptr(vertices.array_operator(i ) ).dist;
-    d :=x^ - vertex_dist_ptr(vertices.array_operator(j ) ).dist;
+        x1 := vertex_dist_ptr ( vertices . array_operator ( j ) ) . x
+        y1 := vertex_dist_ptr ( vertices . array_operator ( j ) ) . y
+        dx := x1 - vertex_dist_ptr ( vertices . array_operator ( i ) ) . x
+        dy := y1 - vertex_dist_ptr ( vertices . array_operator ( i ) ) . y
+        dd := vertex_dist_ptr ( vertices . array_operator ( j ) ) . dist - vertex_dist_ptr ( vertices . array_operator ( i ) ) . dist
+        d := x ^ - vertex_dist_ptr ( vertices . array_operator ( j ) ) . dist
 
-   end
-  else
-   begin
-   // Interpolation
-    i:=0;
-    j:=vertices.size - 1;
+    else:
+        // Interpolation
+        i := 0
+        j := vertices . size - 1
 
-    if m_preserve_x_scale then
-     begin
-      i:=0;
+        if m_preserve_x_scale then:
+            i := 0
 
-      while j - i > 1 do
-       begin
-        k:=(i + j ) shr 1;
+            while j - i > 1 do:
+                k := ( i + j ) shr 1
 
-        if x^ < vertex_dist_ptr(vertices.array_operator(k ) ).dist then
-         j:=k
-        else
-         i:=k;
+                if x ^ < vertex_dist_ptr ( vertices . array_operator ( k ) ) . dist then:
+                    j := k
+                else:
+                    i := k
 
-       end;
+            d := vertex_dist_ptr ( vertices . array_operator ( i ) ) . dist
+            dd := vertex_dist_ptr ( vertices . array_operator ( j ) ) . dist - d
+            d := x ^ - d
 
-      d :=vertex_dist_ptr(vertices.array_operator(i ) ).dist;
-      dd:=vertex_dist_ptr(vertices.array_operator(j ) ).dist - d;
-      d :=x^ - d;
+        else:
+            i := trunc ( x ^ * kindex )
+            j := i + 1
+            dd := vertex_dist_ptr ( vertices . array_operator ( j ) ) . dist - vertex_dist_ptr ( vertices . array_operator ( i ) ) . dist
+            d := ( ( x ^ * kindex ) - i ) * dd
 
-     end
-    else
-     begin
-      i :=trunc(x^ * kindex );
-      j :=i + 1;
-      dd:=vertex_dist_ptr(vertices.array_operator(j ) ).dist - vertex_dist_ptr(vertices.array_operator(i ) ).dist;
-      d :=((x^ * kindex ) - i ) * dd;
+        x1 := vertex_dist_ptr ( vertices . array_operator ( i ) ) . x
+        y1 := vertex_dist_ptr ( vertices . array_operator ( i ) ) . y
+        dx := vertex_dist_ptr ( vertices . array_operator ( j ) ) . x - x1
+        dy := vertex_dist_ptr ( vertices . array_operator ( j ) ) . y - y1
 
-     end;
+    x ^ := x1 + dx * d / dd
+    y ^ := y1 + dy * d / dd
 
-    x1:=vertex_dist_ptr(vertices.array_operator(i ) ).x;
-    y1:=vertex_dist_ptr(vertices.array_operator(i ) ).y;
-    dx:=vertex_dist_ptr(vertices.array_operator(j ) ).x - x1;
-    dy:=vertex_dist_ptr(vertices.array_operator(j ) ).y - y1;
-
-   end;
-
- x^:=x1 + dx * d / dd;
- y^:=y1 + dy * d / dd;
-
-end;
-
-END.
-
+end.

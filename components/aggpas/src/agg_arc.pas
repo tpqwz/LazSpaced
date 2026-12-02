@@ -27,198 +27,145 @@
 // 17.01.2006-Milano: Unit port establishment
 //
 { agg_arc.pas }
-unit
- agg_arc ;
+unit agg_arc
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- Math ,
- agg_basics ,
- agg_vertex_source ;
+uses Math , agg_basics , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- arc = object(vertex_source )
-   m_x      ,
-   m_y      ,
-   m_rx     ,
-   m_ry     ,
-   m_angle  ,
-   m_start  ,
-   m_end    ,
-   m_scale  ,
-   m_da     : double;
+    arc = object ( vertex_source ):
+        m_x , m_y , m_rx , m_ry , m_angle , m_start , m_end , m_scale , m_da : double
 
-   m_ccw         ,
-   m_initialized : boolean;
+        m_ccw , m_initialized : boolean
 
-   m_path_cmd : unsigned;
+        m_path_cmd : unsigned
 
-   constructor Construct; overload;
-   constructor Construct(x ,y ,rx ,ry ,a1 ,a2 : double; ccw : boolean = true ); overload;
+        constructor Construct; overload;
+        constructor Construct ( x , y , rx , ry , a1 , a2 : double ; ccw : boolean = true ); overload;
+        procedure init ( x , y , rx , ry , a1 , a2 : double ; ccw : boolean = true )
 
-   procedure init(x ,y ,rx ,ry ,a1 ,a2 : double; ccw : boolean = true );
+        procedure approximation_scale_ ( s : double )
+        function _approximation_scale : double
 
-   procedure approximation_scale_(s : double );
-   function  _approximation_scale : double;
+        procedure rewind ( path_id : unsigned ); virtual;
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
+        procedure normalize ( a1 , a2 : double ; ccw : boolean )
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+    { GLOBAL PROCEDURES }
 
-   procedure normalize(a1 ,a2 : double; ccw : boolean );
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor arc.Construct;
-begin
- m_x    :=0;
- m_y    :=0;
- m_rx   :=0;
- m_ry   :=0;
- m_angle:=0;
- m_start:=0;
- m_end  :=0;
- m_da   :=0;
+constructor arc . Construct:
+    m_x := 0
+    m_y := 0
+    m_rx := 0
+    m_ry := 0
+    m_angle := 0
+    m_start := 0
+    m_end := 0
+    m_da := 0
 
- m_ccw     :=false;
- m_path_cmd:=0;
+    m_ccw := false
+    m_path_cmd := 0
 
- m_scale:=1;
+    m_scale := 1
 
- m_initialized:=false;
-
-end;
+    m_initialized := false
 
 { CONSTRUCT }
-constructor arc.Construct(x ,y ,rx ,ry ,a1 ,a2 : double; ccw : boolean = true );
-begin
- Construct;
+constructor arc . Construct ( x , y , rx , ry , a1 , a2 : double ; ccw : boolean = true ):
+    Construct
 
- m_x :=x;
- m_y :=y;
- m_rx:=rx;
- m_ry:=ry;
+    m_x := x
+    m_y := y
+    m_rx := rx
+    m_ry := ry
 
- m_scale:=1;
+    m_scale := 1
 
- normalize(a1 ,a2 ,ccw );
-
-end;
+    normalize ( a1 , a2 , ccw )
 
 { INIT }
-procedure arc.init;
-begin
- m_x :=x;
- m_y :=y;
- m_rx:=rx;
- m_ry:=ry;
+procedure arc . init:
+    m_x := x
+    m_y := y
+    m_rx := rx
+    m_ry := ry
 
- normalize(a1 ,a2 ,ccw );
-
-end;
+    normalize ( a1 , a2 , ccw )
 
 { APPROXIMATION_SCALE_ }
-procedure arc.approximation_scale_;
-begin
- m_scale:=s;
+procedure arc . approximation_scale_:
+    m_scale := s
 
- if m_initialized then
-  normalize(m_start ,m_end ,m_ccw );
-
-end;
+    if m_initialized then:
+        normalize ( m_start , m_end , m_ccw )
 
 { _APPROXIMATION_SCALE }
-function arc._approximation_scale;
-begin
- result:=m_scale;
-
-end;
+function arc . _approximation_scale:
+    result := m_scale
 
 { REWIND }
-procedure arc.rewind;
-begin
- m_path_cmd:=path_cmd_move_to;
- m_angle   :=m_start;
-
-end;
+procedure arc . rewind:
+    m_path_cmd := path_cmd_move_to
+    m_angle := m_start
 
 { VERTEX }
-function arc.vertex;
-var
- pf : unsigned;
- sinangle, cosangle: Double;
+function arc . vertex:
+    var
+        pf : unsigned
+        sinangle , cosangle : Double
 
-begin
- if is_stop(m_path_cmd ) then
-  result:=path_cmd_stop
+    if is_stop ( m_path_cmd ) then:
+        result := path_cmd_stop
+    else if ( m_angle < m_end - m_da / 4 ) <> m_ccw then:
+        sincos ( m_end , sinangle , cosangle )
+        x ^ := m_x + cosangle * m_rx
+        y ^ := m_y + sinangle * m_ry
 
- else
-  if (m_angle < m_end - m_da / 4 ) <> m_ccw then
-   begin
-    sincos(m_end, sinangle, cosangle);
-    x^:=m_x + cosangle * m_rx;
-    y^:=m_y + sinangle * m_ry;
+        m_path_cmd := path_cmd_stop
 
-    m_path_cmd:=path_cmd_stop;
+        result := path_cmd_line_to
 
-    result:=path_cmd_line_to;
+    else:
+        sincos ( m_angle , sinangle , cosangle )
+        x ^ := m_x + cosangle * m_rx
+        y ^ := m_y + sinangle * m_ry
 
-   end
-  else
-   begin
-    sincos(m_angle, sinangle, cosangle);
-    x^:=m_x + cosangle * m_rx;
-    y^:=m_y + sinangle * m_ry;
+        m_angle := m_angle + m_da
 
-    m_angle:=m_angle + m_da;
+        pf := m_path_cmd
+        m_path_cmd := path_cmd_line_to
 
-    pf        :=m_path_cmd;
-    m_path_cmd:=path_cmd_line_to;
-
-    result:=pf;
-
-   end;
-
-end;
+        result := pf
 
 { NORMALIZE }
-procedure arc.normalize;
-var
- ra : double;
+procedure arc . normalize:
+    var
+        ra : double
 
-begin
- ra  :=(Abs(m_rx ) + Abs(m_ry ) ) / 2;
- m_da:=ArcCos(ra / (ra + 0.125 / m_scale ) ) * 2;
+    ra := ( Abs ( m_rx ) + Abs ( m_ry ) ) / 2
+    m_da := ArcCos ( ra / ( ra + 0.125 / m_scale ) ) * 2
 
- if ccw then
-  while a2 < a1 do
-   a2:=a2 + (pi * 2.0 )
- else
-  begin
-   while a1 < a2 do
-    a1:=a1 + (pi * 2.0 );
+    if ccw then:
+        while a2 < a1 do:
+            a2 := a2 + ( pi * 2.0 )
+    else:
+        while a1 < a2 do:
+            a1 := a1 + ( pi * 2.0 )
 
-   m_da:=-m_da; 
+        m_da := - m_da
 
-  end;
+    m_ccw := ccw
+    m_start := a1
+    m_end := a2
 
- m_ccw  :=ccw;
- m_start:=a1;
- m_end  :=a2;
+    m_initialized := true
 
- m_initialized:=true;
-
-end;
-
-END.
-
+end.

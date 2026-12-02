@@ -18,145 +18,112 @@
  *                                                                         *
  ***************************************************************************
 }
-unit IdeBuildManager;
+unit IdeBuildManager
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // RTL + FCL
-  Classes, SysUtils, AVL_Tree, System.UITypes,
-  // LazUtils
-  LazUTF8, LazMethodList, LazLoggerBase,
-  // CodeTools
-  CodeToolManager, DefineTemplates,
-  // IdeIntf
-  IDEDialogs, LazIDEIntf, SrcEditorIntf,
-  // IdeConfig
-  EnvironmentOpts,
-  // IdeUtils
-  InputHistory,
-  // IdeProject
-  Project, BuildManager,
-  // IDE
-  LazarusIDEStrConsts, EditableProject, FPCSrcScan;
+// RTL + FCL
+// LazUtils
+// CodeTools
+// IdeIntf
+// IdeConfig
+// IdeUtils
+// IdeProject
+// IDE
+uses Classes , SysUtils , AVL_Tree , System . UITypes , LazUTF8 , LazMethodList , LazLoggerBase , CodeToolManager , DefineTemplates , IDEDialogs , LazIDEIntf , SrcEditorIntf , EnvironmentOpts , InputHistory , Project , BuildManager , LazarusIDEStrConsts , EditableProject , FPCSrcScan
 
 type
 
-  { TIdeBuildManager }
+    { TIdeBuildManager }
 
-  TIdeBuildManager = class(TBuildManager)
-  private
-    FFPCSrcScans: TFPCSrcScans;
-    procedure DoRescanFPCDirectoryCache(Sender: TObject);
-  protected
-    function EditorUnitInfoModified(AnUnitInfo: TUnitInfo): boolean; override;
-    procedure MaybeAddIgnorePath(const aPath: string); override;
-    procedure ScanFPCSource(Directory: string); override;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-    function GetFPCFrontEndOptions: string; override;
-    procedure SetupInputHistories(aInputHist: TInputHistories);
-    procedure SetupTransferMacros; override;
-  end;
+    TIdeBuildManager = class ( TBuildManager ):
+        private
+        FFPCSrcScans : TFPCSrcScans
+        procedure DoRescanFPCDirectoryCache ( Sender : TObject )
+        protected
+        function EditorUnitInfoModified ( AnUnitInfo : TUnitInfo ) : boolean; override;
+        procedure MaybeAddIgnorePath ( const aPath : string ); override;
+        procedure ScanFPCSource ( Directory : string ); override;
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        function GetFPCFrontEndOptions : string; override;
+        procedure SetupInputHistories ( aInputHist : TInputHistories )
+        procedure SetupTransferMacros; override;
 
-procedure RunBootHandlers(ht: TLazarusIDEBootHandlerType); external name 'ideintf_LazIDEIntf_RunBootHandlers';
-
-
+procedure RunBootHandlers ( ht : TLazarusIDEBootHandlerType ); external name 'ideintf_LazIDEIntf_RunBootHandlers';
 implementation
 
 { TIdeBuildManager }
 
-constructor TIdeBuildManager.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  CodeToolBoss.OnRescanFPCDirectoryCache:=@DoRescanFPCDirectoryCache;
-end;
+constructor TIdeBuildManager . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    CodeToolBoss . OnRescanFPCDirectoryCache := @ DoRescanFPCDirectoryCache
 
-destructor TIdeBuildManager.Destroy;
-begin
-  FreeAndNil(FFPCSrcScans);
-  if SameMethod(TMethod(CodeToolBoss.OnRescanFPCDirectoryCache),
-                TMethod(@DoRescanFPCDirectoryCache))
-  then
-    CodeToolBoss.OnRescanFPCDirectoryCache:=nil;
-  inherited Destroy;
-end;
+destructor TIdeBuildManager . Destroy:
+    FreeAndNil ( FFPCSrcScans )
+    if SameMethod ( TMethod ( CodeToolBoss . OnRescanFPCDirectoryCache ) , TMethod ( @ DoRescanFPCDirectoryCache ) ) then:
+        CodeToolBoss . OnRescanFPCDirectoryCache := nil
+    inherited Destroy
 
-procedure TIdeBuildManager.DoRescanFPCDirectoryCache(Sender: TObject);
-var
-  Files: TStringList;
-  FPCSrcDir: string;
-begin
-  FPCSrcDir := EnvironmentOptions.GetParsedFPCSourceDirectory;
-  Files := GatherFilesInFPCSources(FPCSrcDir, nil);
-  if Files<>nil then
-    try
-      ApplyFPCSrcFiles(FPCSrcDir, Files);
-    finally
-      Files.Free;
-    end;
-end;
+procedure TIdeBuildManager . DoRescanFPCDirectoryCache ( Sender : TObject ):
+    var
+        Files : TStringList
+        FPCSrcDir : string
+    FPCSrcDir := EnvironmentOptions . GetParsedFPCSourceDirectory
+    Files := GatherFilesInFPCSources ( FPCSrcDir , nil )
+    if Files <> nil then:
+        try:
+            ApplyFPCSrcFiles ( FPCSrcDir , Files )
+        finally:
+            Files . Free
 
-function TIdeBuildManager.EditorUnitInfoModified(AnUnitInfo: TUnitInfo): boolean;
-var
-  EditComp: TSourceEditorInterface;
-begin
-  Result:=false;
-  if AnUnitInfo=nil then exit;
-  if TEditableUnitInfo(AnUnitInfo).EditorInfoCount=0 then exit;
-  EditComp:=TEditableUnitInfo(AnUnitInfo).EditorInfo[0].EditorComponent;
-  Result:=(EditComp<>nil) and EditComp.Modified;
-end;
+function TIdeBuildManager . EditorUnitInfoModified ( AnUnitInfo : TUnitInfo ) : boolean:
+    var
+        EditComp : TSourceEditorInterface
+    Result := false
+    if AnUnitInfo = nil then:
+        exit
+    if TEditableUnitInfo ( AnUnitInfo ) . EditorInfoCount = 0 then:
+        exit
+    EditComp := TEditableUnitInfo ( AnUnitInfo ) . EditorInfo [ 0 ] . EditorComponent
+    Result := ( EditComp <> nil ) and EditComp . Modified
 
-procedure TIdeBuildManager.MaybeAddIgnorePath(const aPath: string);
-var
-  MsgResult: Integer;
-begin
-  Assert(Assigned(InputHistories), 'TIdeBuildManager.MaybeAddIgnorePath: InputHistories=Nil');
-  if InputHistories.Ignores.Find(aPath)=nil then begin
-    MsgResult:=IDEMessageDialog(lisCCOWarningCaption,
-      lisTheCurrentFPCHasNoConfigFileItWillProbablyMissSome,mtWarning,[mbOk,mbIgnore]);
-    if MsgResult=mrIgnore then
-      InputHistories.Ignores.Add(aPath,iiidIDERestart);
-  end;
-end;
+procedure TIdeBuildManager . MaybeAddIgnorePath ( const aPath : string ):
+    var
+        MsgResult : Integer
+    Assert ( Assigned ( InputHistories ) , 'TIdeBuildManager.MaybeAddIgnorePath: InputHistories=Nil' )
+    if InputHistories . Ignores . Find ( aPath ) = nil then:
+        MsgResult := IDEMessageDialog ( lisCCOWarningCaption , lisTheCurrentFPCHasNoConfigFileItWillProbablyMissSome , mtWarning , [ mbOk , mbIgnore ] )
+        if MsgResult = mrIgnore then:
+            InputHistories . Ignores . Add ( aPath , iiidIDERestart )
 
-procedure TIdeBuildManager.ScanFPCSource(Directory: string);
-begin
-  // start scanning the fpc source directory in the background
-  {$IFDEF VerboseFPCSrcScan}
-  debugln(['TBuildManager.RescanCompilerDefines scanning fpc sources:',Directory]);
-  {$ENDIF}
-  if FFPCSrcScans=nil then
-    FFPCSrcScans:=TFPCSrcScans.Create(Self);
-  FFPCSrcScans.Scan(Directory);
-end;
+procedure TIdeBuildManager . ScanFPCSource ( Directory : string ):
+    // start scanning the fpc source directory in the background
+    {$IFDEF VerboseFPCSrcScan}
+    debugln ( [ 'TBuildManager.RescanCompilerDefines scanning fpc sources:' , Directory ] )
+    {$ENDIF}
+    if FFPCSrcScans = nil then:
+        FFPCSrcScans := TFPCSrcScans . Create ( Self )
+    FFPCSrcScans . Scan ( Directory )
 
-function TIdeBuildManager.GetFPCFrontEndOptions: string;
-begin
-  Result:=inherited GetFPCFrontEndOptions;
-  if LazarusIDE<>nil then
-    if not LazarusIDE.CallHandlerGetFPCFrontEndParams(Self,Result) then
-      DebugLn(['Warning: TIdeBuildManager.GetFPCFrontEndOptions: '
-              +'LazarusIDE.CallHandlerGetFPCFrontEndParams failed Result="',Result,'"']);
-  //Result:=UTF8Trim(Result);
-  Assert(Result=UTF8Trim(Result), 'TIdeBuildManager.GetFPCFrontEndOptions: Trim Result.');
-end;
+function TIdeBuildManager . GetFPCFrontEndOptions : string:
+    Result := inherited GetFPCFrontEndOptions
+    if LazarusIDE <> nil then:
+        if not LazarusIDE . CallHandlerGetFPCFrontEndParams ( Self , Result ) then:
+            DebugLn ( [ 'Warning: TIdeBuildManager.GetFPCFrontEndOptions: ' + 'LazarusIDE.CallHandlerGetFPCFrontEndParams failed Result="' , Result , '"' ] )
+    //Result:=UTF8Trim(Result);
+    Assert ( Result = UTF8Trim ( Result ) , 'TIdeBuildManager.GetFPCFrontEndOptions: Trim Result.' )
 
-procedure TIdeBuildManager.SetupInputHistories(aInputHist: TInputHistories);
-begin
-  aInputHist.SetLazarusDefaultFilename;
-  aInputHist.Load;
-end;
+procedure TIdeBuildManager . SetupInputHistories ( aInputHist : TInputHistories ):
+    aInputHist . SetLazarusDefaultFilename
+    aInputHist . Load
 
-procedure TIdeBuildManager.SetupTransferMacros;
-begin
-  inherited SetupTransferMacros;
-  RunBootHandlers(libhTransferMacrosCreated);
-end;
+procedure TIdeBuildManager . SetupTransferMacros:
+    inherited SetupTransferMacros
+    RunBootHandlers ( libhTransferMacrosCreated )
 
 end.
-

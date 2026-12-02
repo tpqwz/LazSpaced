@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit lazmrumenu;
+unit lazmrumenu
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  reglazmru, mrumanager, LazarusPackageIntf;
+uses reglazmru , mrumanager , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('reglazmru', @reglazmru.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'reglazmru' , @ reglazmru . Register )
 
 initialization
-  RegisterPackage('lazmrumenu', @Register);
+RegisterPackage ( 'lazmrumenu' , @ Register )
 end.

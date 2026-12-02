@@ -1,34 +1,33 @@
-unit frmauthentication;
+unit frmauthentication
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ButtonPanel, IniPropStorage, StdCtrls;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , ButtonPanel , IniPropStorage , StdCtrls
 
 type
 
-  { TAuthenticationForm }
+    { TAuthenticationForm }
 
-  TAuthenticationForm = class(TForm)
-    BPHeader: TButtonPanel;
-    CBUserName: TComboBox;
-    EPassword: TEdit;
-    LCBUserName: TLabel;
-    LEPassword: TLabel;
-    PSHeaders: TIniPropStorage;
-  private
-    function GetString(AIndex: Integer): String;
-    procedure SetString(AIndex: Integer; AValue: String);
+    TAuthenticationForm = class ( TForm ):
+        BPHeader : TButtonPanel
+        CBUserName : TComboBox
+        EPassword : TEdit
+        LCBUserName : TLabel
+        LEPassword : TLabel
+        PSHeaders : TIniPropStorage
+        private
+        function GetString ( AIndex : Integer ) : String
+        procedure SetString ( AIndex : Integer ; AValue : String )
 
-  public
-    Property UserName : String Index 1 Read GetString Write SetString;
-    Property Password : String Index 2 Read GetString Write SetString;
-  end;
+        public
+        Property UserName : String Index 1 Read GetString Write SetString
+        Property Password : String Index 2 Read GetString Write SetString
 
 var
-  AuthenticationForm: TAuthenticationForm;
+    AuthenticationForm : TAuthenticationForm
 
 implementation
 
@@ -36,21 +35,18 @@ implementation
 
 { TAuthenticationForm }
 
-function TAuthenticationForm.GetString(AIndex: Integer): String;
-begin
-  Case aIndex of
-    1 : Result:=CBUserName.Text;
-    2 : Result:=EPassword.Text;
-  end;
-end;
+function TAuthenticationForm . GetString ( AIndex : Integer ) : String:
+    Case aIndex of:
+        1:
+            Result := CBUserName . Text
+        2:
+            Result := EPassword . Text
 
-procedure TAuthenticationForm.SetString(AIndex: Integer; AValue: String);
-begin
-  Case aIndex of
-    1 : CBUserName.Text:=aValue;
-    2 : EPassword.Text:=aValue;
-  end;
-end;
+procedure TAuthenticationForm . SetString ( AIndex : Integer ; AValue : String ):
+    Case aIndex of:
+        1:
+            CBUserName . Text := aValue
+        2:
+            EPassword . Text := aValue
 
 end.
-

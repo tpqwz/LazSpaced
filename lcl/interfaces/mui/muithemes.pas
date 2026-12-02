@@ -13,100 +13,77 @@
   for details about the license.
  *****************************************************************************
 }
-unit MUIThemes;
+unit MUIThemes
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // rtl
-  Types, Classes, SysUtils,
-  // os
-  MUI, agraphics, intuition,
-  // lcl
-  LCLType, LCLProc, LCLIntf, Graphics, Themes, TmSchema, Forms, Controls,
-  // widgetset
-  MUIdrawing, MUIBaseUnit;
+// rtl
+// os
+// lcl
+// widgetset
+uses Types , Classes , SysUtils , MUI , agraphics , intuition , LCLType , LCLProc , LCLIntf , Graphics , Themes , TmSchema , Forms , Controls , MUIdrawing , MUIBaseUnit
 
 type
-  { TMUIThemeServices }
+    { TMUIThemeServices }
 
-  TMUIThemeServices = class(TThemeServices)
-  protected
+    TMUIThemeServices = class ( TThemeServices ):
+        protected
 
-    function InitThemes: Boolean; override;
-    function UseThemes: Boolean; override;
-    function ThemedControlsEnabled: Boolean; override;
+        function InitThemes : Boolean; override;
+        function UseThemes : Boolean; override;
+        function ThemedControlsEnabled : Boolean; override;
+        procedure InternalDrawParentBackground ( {%H-} Window : HWND ; {%H-} Target : HDC ; {%H-} Bounds : PRect ); override;
+        function GetBaseDetailsSize ( Details : TThemedElementDetails ) : TSize
 
-    procedure InternalDrawParentBackground({%H-}Window: HWND; {%H-}Target: HDC; {%H-}Bounds: PRect); override;
-    function GetBaseDetailsSize(Details: TThemedElementDetails): TSize;
+        function GetParamsCount ( Details : TThemedElementDetails ) : Integer; virtual;
+        public
 
-    function GetParamsCount(Details: TThemedElementDetails): Integer; virtual;
-  public
-
-    function GetDetailSize(Details: TThemedElementDetails): TSize; override;
-    function GetStockImage(StockID: LongInt; out Image, Mask: HBitmap): Boolean; override;
-    function GetOption(AOption: TThemeOption): Integer; override;
-    procedure DrawElement(DC: HDC; Details: TThemedElementDetails;
-       const R: TRect; ClipRect: PRect); override;
-
-    procedure DrawText(DC: HDC; Details: TThemedElementDetails; const S: String; R: TRect; Flags, {%H-}Flags2: Cardinal); override;
-    procedure DrawText(ACanvas: TPersistent; Details: TThemedElementDetails; const S: String; R: TRect; Flags, Flags2: Cardinal); virtual; overload; reintroduce;
-
-    function ContentRect(DC: HDC; Details: TThemedElementDetails; BoundingRect: TRect): TRect; override;
-    function HasTransparentParts({%H-}Details: TThemedElementDetails): Boolean; override;
-  end;
+        function GetDetailSize ( Details : TThemedElementDetails ) : TSize; override;
+        function GetStockImage ( StockID : LongInt ; out Image , Mask : HBitmap ) : Boolean; override;
+        function GetOption ( AOption : TThemeOption ) : Integer; override;
+        procedure DrawElement ( DC : HDC ; Details : TThemedElementDetails ; const R : TRect ; ClipRect : PRect ); override;
+        procedure DrawText ( DC : HDC ; Details : TThemedElementDetails ; const S : String ; R : TRect ; Flags , {%H-} Flags2 : Cardinal ); override;
+        procedure DrawText ( ACanvas : TPersistent ; Details : TThemedElementDetails ; const S : String ; R : TRect ; Flags , Flags2 : Cardinal ); virtual; overload; reintroduce;
+        function ContentRect ( DC : HDC ; Details : TThemedElementDetails ; BoundingRect : TRect ) : TRect; override;
+        function HasTransparentParts ( {%H-} Details : TThemedElementDetails ) : Boolean; override;
 
 implementation
-uses math, muiint;
+uses math , muiint
 
 { TMUIThemeServices }
 
-function TMUIThemeServices.InitThemes: Boolean;
-begin
-  Result:=True;
-end;
+function TMUIThemeServices . InitThemes : Boolean:
+    Result := True
 
-function TMUIThemeServices.UseThemes: Boolean;
-begin
-  Result:=True;
-end;
+function TMUIThemeServices . UseThemes : Boolean:
+    Result := True
 
-function TMUIThemeServices.ThemedControlsEnabled: Boolean;
-begin
-  Result:=True;
-end;
+function TMUIThemeServices . ThemedControlsEnabled : Boolean:
+    Result := True
 
-procedure TMUIThemeServices.InternalDrawParentBackground(Window: HWND;
-  Target: HDC; Bounds: PRect);
-begin
-  // ToDo: TMUIThemeServices.InternalDrawParentBackground: What to do?
-end;
+procedure TMUIThemeServices . InternalDrawParentBackground ( Window : HWND ; Target : HDC ; Bounds : PRect ):
+    // ToDo: TMUIThemeServices.InternalDrawParentBackground: What to do?
 
-function TMUIThemeServices.GetBaseDetailsSize(Details: TThemedElementDetails): TSize;
-begin
-  Result := inherited GetDetailSize(Details);
-end;
+function TMUIThemeServices . GetBaseDetailsSize ( Details : TThemedElementDetails ) : TSize:
+    Result := inherited GetDetailSize ( Details )
 
-function TMUIThemeServices.GetParamsCount(Details: TThemedElementDetails): Integer;
-begin
-  if (Details.Element = teTreeview) and (Details.Part = TVP_TREEITEM) then
-    Result := 2
-  else
-  begin
-    Result := 1;
-    if (Details.Element = teToolBar) and (Details.Part = TP_SPLITBUTTONDROPDOWN) then
-      inc(Result); // + Arrow
-  end;
-end;
+function TMUIThemeServices . GetParamsCount ( Details : TThemedElementDetails ) : Integer:
+    if ( Details . Element = teTreeview ) and ( Details . Part = TVP_TREEITEM ) then:
+        Result := 2
+    else:
+        Result := 1
+        if ( Details . Element = teToolBar ) and ( Details . Part = TP_SPLITBUTTONDROPDOWN ) then:
+            inc ( Result )
+        // + Arrow
 
-function TMUIThemeServices.GetDetailSize(Details: TThemedElementDetails): TSize;
-//var
-//  AValue: TGValue;
-begin
-  Result := inherited GetDetailSize(Details);
-  (*
+function TMUIThemeServices . GetDetailSize ( Details : TThemedElementDetails ) : TSize:
+    //var
+    //  AValue: TGValue;
+    Result := inherited GetDetailSize ( Details )
+    (*
   if (Details.Element = teTreeView) and (Byte(Details.Part) in [TVP_GLYPH, TVP_HOTGLYPH]) then
   begin
     FillChar(AValue{%H-}, SizeOf(AValue), 0);
@@ -126,17 +103,15 @@ begin
   end else
     Result := GetBaseDetailsSize(Details);
   Result := Size(1,1);*)
-end;
 
-function TMUIThemeServices.GetStockImage(StockID: LongInt; out Image, Mask: HBitmap): Boolean;
-{var
+function TMUIThemeServices . GetStockImage ( StockID : LongInt ; out Image , Mask : HBitmap ) : Boolean:
+    {var
   GDIObj: PGDIObject;
   StockName: PChar;
   Style: PGtkStyle;
   IconSet: PGtkIconSet;
   Pixbuf: PGDKPixbuf;}
-begin
-(*  case StockID of
+    (*  case StockID of
     idButtonOk: StockName := GTK_STOCK_OK;
     idButtonCancel: StockName := GTK_STOCK_CANCEL;
     idButtonYes: StockName := GTK_STOCK_YES;
@@ -208,17 +183,15 @@ begin
   Image := 0;
   Mask := 0;
   Result := False;*)
-  Result := inherited GetStockImage(StockID, Image, Mask);
-end;
+    Result := inherited GetStockImage ( StockID , Image , Mask )
 
-function TMUIThemeServices.GetOption(AOption: TThemeOption): Integer;
-{var
+function TMUIThemeServices . GetOption ( AOption : TThemeOption ) : Integer:
+    {var
   ASettings: PGtkSettings;
   BoolSetting: gboolean;
   Widget: PGtkWidget;
   Signal: guint;}
-begin
-(*  case AOption of
+    (*  case AOption of
     toShowButtonImages:
       begin
         Widget := GetStyleWidget(lgsButton);
@@ -246,63 +219,42 @@ begin
         end;
       end;
   else*)
-    Result := inherited GetOption(AOption);
-  //end;
-end;
+    Result := inherited GetOption ( AOption )
+    //end;
 
+procedure TMUIThemeServices . DrawElement ( DC : HDC ; Details : TThemedElementDetails ; const R : TRect ; ClipRect : PRect ):
+    var
+        r1 : TRect
+    //writeln('element: ', Details.Element);
+    if Details . Element = teButton then:
+        r1 := r
+        if Details . Part = 1 then:
+            if Details . State = 1 then:
+                Frame3d ( DC , r1 , 1 , bvRaised )
+            if Details . State = 3 then:
+                Frame3d ( DC , r1 , 1 , bvLowered )
+    else:
+        inherited DrawElement ( DC , Details , R , ClipRect )
 
-procedure TMUIThemeServices.DrawElement(DC: HDC;
-  Details: TThemedElementDetails; const R: TRect; ClipRect: PRect);
-var
-  r1: TRect;
-begin
-  //writeln('element: ', Details.Element);
-  if Details.Element = teButton then
-  begin
-    r1 := r;
-    if Details.Part = 1 then
-    begin
-      if Details.State = 1 then
-        Frame3d(DC, r1, 1, bvRaised);
-      if Details.State = 3 then
-        Frame3d(DC, r1, 1, bvLowered);
-    end;
-  end
-  else
-    inherited DrawElement(DC, Details, R, ClipRect);
-end;
+procedure TMUIThemeServices . DrawText ( ACanvas : TPersistent ; Details : TThemedElementDetails ; const S : String ; R : TRect ; Flags , Flags2 : Cardinal ):
+    if ThemesEnabled then:
+        DrawText ( TCanvas ( ACanvas ) . Handle , Details , S , R , Flags , Flags2 )
+    else:
+        inherited
 
-procedure TMUIThemeServices.DrawText(ACanvas: TPersistent;
-  Details: TThemedElementDetails; const S: String; R: TRect; Flags,
-  Flags2: Cardinal);
-begin
-  if ThemesEnabled then
-    DrawText(TCanvas(ACanvas).Handle, Details, S, R, Flags, Flags2)
-  else
-    inherited;
-end;
+procedure TMUIThemeServices . DrawText ( DC : HDC ; Details : TThemedElementDetails ; const S : String ; R : TRect ; Flags , Flags2 : Cardinal ):
+    var
+        P : PChar
+        tmpRect : TRect
+    P := PChar ( S )
+    tmpRect := R
+    MUIWidgetset . DrawText ( DC , P , Length ( S ) , tmpRect , Flags )
 
-procedure TMUIThemeServices.DrawText(DC: HDC; Details: TThemedElementDetails;
-  const S: String; R: TRect; Flags, Flags2: Cardinal);
-var
-  P: PChar;
-  tmpRect: TRect;
-begin
-  P := PChar(S);
-  tmpRect := R;
-  MUIWidgetset.DrawText(DC, P, Length(S), tmpRect, Flags);
-end;
+function TMUIThemeServices . ContentRect ( DC : HDC ; Details : TThemedElementDetails ; BoundingRect : TRect ) : TRect:
+    Result := BoundingRect
 
-function TMUIThemeServices.ContentRect(DC: HDC;
-  Details: TThemedElementDetails; BoundingRect: TRect): TRect;
-begin
-  Result := BoundingRect;
-end;
-
-function TMUIThemeServices.HasTransparentParts(Details: TThemedElementDetails): Boolean;
-begin
-  Result := True; // ?
-end;
+function TMUIThemeServices . HasTransparentParts ( Details : TThemedElementDetails ) : Boolean:
+    Result := True
+    // ?
 
 end.
-

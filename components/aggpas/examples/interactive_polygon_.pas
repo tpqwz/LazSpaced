@@ -1,535 +1,400 @@
-unit
- interactive_polygon_ ;
+unit interactive_polygon_
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- Math ,
- agg_basics ,
- agg_conv_stroke ,
- agg_ellipse ,
- agg_vertex_source ;
+uses Math , agg_basics , agg_conv_stroke , agg_ellipse , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- simple_polygon_vertex_source = object(vertex_source )
-   m_polygon : double_ptr;
+    simple_polygon_vertex_source = object ( vertex_source ):
+        m_polygon : double_ptr
 
-   m_num_points ,
-   m_vertex     : unsigned;
+        m_num_points , m_vertex : unsigned
 
-   m_roundoff ,
-   m_close    : boolean;
+        m_roundoff , m_close : boolean
 
-   constructor Construct(polygon : double_ptr; np : unsigned; roundoff : boolean = false; close : boolean = true );
+        constructor Construct ( polygon : double_ptr ; np : unsigned ; roundoff : boolean = false ; close : boolean = true )
 
-   procedure close_(f : boolean );
-   function  _close : boolean;
+        procedure close_ ( f : boolean )
+        function _close : boolean
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+        procedure rewind ( path_id : unsigned ); virtual;
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
 
-  end;
+    interactive_polygon = object ( vertex_source ):
+        m_polygon : double_ptr
+        m_num_points : unsigned
 
- interactive_polygon = object(vertex_source )
-   m_polygon    : double_ptr;
-   m_num_points : unsigned;
+        m_node , m_edge : int
 
-   m_node ,
-   m_edge : int;
+        m_vs : simple_polygon_vertex_source
 
-   m_vs : simple_polygon_vertex_source;
+        m_stroke : conv_stroke
+        m_ellipse : ellipse
 
-   m_stroke  : conv_stroke;
-   m_ellipse : ellipse;
+        m_point_radius : double
+        m_status : unsigned
 
-   m_point_radius : double;
-   m_status       : unsigned;
+        m_dx , m_dy : double
 
-   m_dx ,
-   m_dy : double;
+        constructor Construct ( np : unsigned ; point_radius : double )
+        destructor Destruct; virtual;
+        function num_points : unsigned
 
-   constructor Construct(np : unsigned; point_radius : double );
-   destructor  Destruct; virtual;
+        function xn ( n : unsigned ) : double
+        function yn ( n : unsigned ) : double
 
-   function  num_points : unsigned;
+        function xn_ptr ( n : unsigned ) : double_ptr
+        function yn_ptr ( n : unsigned ) : double_ptr
 
-   function  xn(n : unsigned ) : double;
-   function  yn(n : unsigned ) : double;
+        function polygon : double_ptr
 
-   function  xn_ptr(n : unsigned ) : double_ptr;
-   function  yn_ptr(n : unsigned ) : double_ptr;
+        function _node : int
+        procedure node_ ( n : int )
 
-   function  polygon : double_ptr;
+        function _close : boolean
+        procedure close_ ( f : boolean )
 
-   function  _node : int;
-   procedure node_(n : int );
+        procedure rewind ( path_id : unsigned ); virtual;
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
+        function on_mouse_move ( x , y : double ) : boolean
 
-   function  _close : boolean;
-   procedure close_(f : boolean );
+        function on_mouse_button_down ( x , y : double ) : boolean
+        function on_mouse_button_up ( x , y : double ) : boolean
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
+        function check_edge ( i : unsigned ; x , y : double ) : boolean
 
-   function  on_mouse_move(x ,y : double ) : boolean;
+        function point_in_polygon ( tx , ty : double ) : boolean
 
-   function  on_mouse_button_down(x ,y : double ) : boolean;
-   function  on_mouse_button_up(x ,y : double ) : boolean;
+    { GLOBAL PROCEDURES }
 
-   function  check_edge(i : unsigned; x ,y : double ) : boolean;
-
-   function  point_in_polygon(tx ,ty : double ) : boolean;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor simple_polygon_vertex_source.Construct;
-begin
- inherited Construct;
+constructor simple_polygon_vertex_source . Construct:
+    inherited Construct
 
- m_polygon   :=polygon;
- m_num_points:=np;
+    m_polygon := polygon
+    m_num_points := np
 
- m_vertex  :=0;
- m_roundoff:=roundoff;
- m_close   :=close;
-
-end;
+    m_vertex := 0
+    m_roundoff := roundoff
+    m_close := close
 
 { CLOSE_ }
-procedure simple_polygon_vertex_source.close_;
-begin
- m_close:=f;
-
-end;
+procedure simple_polygon_vertex_source . close_:
+    m_close := f
 
 { _CLOSE }
-function simple_polygon_vertex_source._close;
-begin
- result:=m_close;
-
-end;
+function simple_polygon_vertex_source . _close:
+    result := m_close
 
 { REWIND }
-procedure simple_polygon_vertex_source.rewind;
-begin
- m_vertex:=0;
-
-end;
+procedure simple_polygon_vertex_source . rewind:
+    m_vertex := 0
 
 { VERTEX }
-function simple_polygon_vertex_source.vertex;
-begin
- if m_vertex > m_num_points then
-  begin
-   result:=path_cmd_stop;
+function simple_polygon_vertex_source . vertex:
+    if m_vertex > m_num_points then:
+        result := path_cmd_stop
 
-   exit;
+        exit
 
-  end;
+    if m_vertex = m_num_points then:
+        inc ( m_vertex )
 
- if m_vertex = m_num_points then
-  begin
-   inc(m_vertex );
+        if m_close then:
+            result := path_cmd_end_poly or path_flags_close
+        else:
+            result := path_cmd_end_poly or 0
 
-   if m_close then
-    result:=path_cmd_end_poly or path_flags_close
-   else
-    result:=path_cmd_end_poly or 0;
+        exit
 
-   exit;
+    x ^ := double_ptr ( ptrcomp ( m_polygon ) + ( m_vertex * 2 ) * sizeof ( double ) ) ^
+    y ^ := double_ptr ( ptrcomp ( m_polygon ) + ( m_vertex * 2 + 1 ) * sizeof ( double ) ) ^
 
-  end;
+    if m_roundoff then:
+        x ^ := Floor ( x ^ ) + 0.5
+        y ^ := Floor ( y ^ ) + 0.5
 
- x^:=double_ptr(ptrcomp(m_polygon ) + (m_vertex * 2 ) * sizeof(double ) )^;
- y^:=double_ptr(ptrcomp(m_polygon ) + (m_vertex * 2 + 1 ) * sizeof(double ) )^;
+    inc ( m_vertex )
 
- if m_roundoff then
-  begin
-   x^:=Floor(x^ ) + 0.5;
-   y^:=Floor(y^ ) + 0.5;
-
-  end;
-
- inc(m_vertex );
-
- if m_vertex = 1 then
-  result:=path_cmd_move_to
- else
-  result:=path_cmd_line_to;
-
-end;
+    if m_vertex = 1 then:
+        result := path_cmd_move_to
+    else:
+        result := path_cmd_line_to
 
 { CONSTRUCT }
-constructor interactive_polygon.Construct;
-begin
- inherited Construct;
+constructor interactive_polygon . Construct:
+    inherited Construct
 
- agg_getmem(pointer(m_polygon ) ,np * 2 * sizeof(double ) );
+    agg_getmem ( pointer ( m_polygon ) , np * 2 * sizeof ( double ) )
 
- m_num_points:=np;
+    m_num_points := np
 
- m_node:=-1;
- m_edge:=-1;
+    m_node := - 1
+    m_edge := - 1
 
- m_vs.Construct    (m_polygon ,m_num_points ,false );
- m_stroke.Construct(@m_vs );
- m_ellipse.Construct;
+    m_vs . Construct ( m_polygon , m_num_points , false )
+    m_stroke . Construct ( @ m_vs )
+    m_ellipse . Construct
 
- m_point_radius:=point_radius;
- m_status      :=0;
+    m_point_radius := point_radius
+    m_status := 0
 
- m_dx:=0.0;
- m_dy:=0.0;
+    m_dx := 0.0
+    m_dy := 0.0
 
- m_stroke.width_(1.0 );
-
-end;
+    m_stroke . width_ ( 1.0 )
 
 { DESTRUCT }
-destructor interactive_polygon.Destruct;
-begin
- agg_freemem(pointer(m_polygon ) ,m_num_points * 2 * sizeof(double ) );
+destructor interactive_polygon . Destruct:
+    agg_freemem ( pointer ( m_polygon ) , m_num_points * 2 * sizeof ( double ) )
 
- m_stroke.Destruct;
-
-end;
+    m_stroke . Destruct
 
 { NUM_POINTS }
-function interactive_polygon.num_points;
-begin
- result:=m_num_points;
-
-end;
+function interactive_polygon . num_points:
+    result := m_num_points
 
 { XN }
-function interactive_polygon.xn;
-begin
- result:=double_ptr(ptrcomp(m_polygon ) + (n * 2 ) * sizeof(double ) )^;
-
-end;
+function interactive_polygon . xn:
+    result := double_ptr ( ptrcomp ( m_polygon ) + ( n * 2 ) * sizeof ( double ) ) ^
 
 { YN }
-function interactive_polygon.yn;
-begin
- result:=double_ptr(ptrcomp(m_polygon ) + (n * 2 + 1 ) * sizeof(double ) )^;
-
-end;
+function interactive_polygon . yn:
+    result := double_ptr ( ptrcomp ( m_polygon ) + ( n * 2 + 1 ) * sizeof ( double ) ) ^
 
 { XN_PTR }
-function interactive_polygon.xn_ptr;
-begin
- result:=double_ptr(ptrcomp(m_polygon ) + (n * 2 ) * sizeof(double ) );
-
-end;
+function interactive_polygon . xn_ptr:
+    result := double_ptr ( ptrcomp ( m_polygon ) + ( n * 2 ) * sizeof ( double ) )
 
 { YN_PTR }
-function interactive_polygon.yn_ptr;
-begin
- result:=double_ptr(ptrcomp(m_polygon ) + (n * 2 + 1 ) * sizeof(double ) );
-
-end;
+function interactive_polygon . yn_ptr:
+    result := double_ptr ( ptrcomp ( m_polygon ) + ( n * 2 + 1 ) * sizeof ( double ) )
 
 { POLYGON }
-function interactive_polygon.polygon;
-begin
- result:=m_polygon;
-
-end;
+function interactive_polygon . polygon:
+    result := m_polygon
 
 { _NODE }
-function interactive_polygon._node;
-begin
- result:=m_node;
-
-end;
+function interactive_polygon . _node:
+    result := m_node
 
 { NODE_ }
-procedure interactive_polygon.node_;
-begin
- m_node:=n;
-
-end;
+procedure interactive_polygon . node_:
+    m_node := n
 
 { _CLOSE }
-function interactive_polygon._close;
-begin
- result:=m_vs._close;
-
-end;
+function interactive_polygon . _close:
+    result := m_vs . _close
 
 { CLOSE_ }
-procedure interactive_polygon.close_;
-begin
- m_vs.close_(f );
-
-end;
+procedure interactive_polygon . close_:
+    m_vs . close_ ( f )
 
 { REWIND }
-procedure interactive_polygon.rewind;
-begin
- m_status:=0;
+procedure interactive_polygon . rewind:
+    m_status := 0
 
- m_stroke.rewind(0 );
-
-end;
+    m_stroke . rewind ( 0 )
 
 { VERTEX }
-function interactive_polygon.vertex;
-var
- r : double;
+function interactive_polygon . vertex:
+    var
+        r : double
 
- cmd : unsigned;
+        cmd : unsigned
 
-begin
- cmd:=path_cmd_stop;
- r  :=m_point_radius;
+    cmd := path_cmd_stop
+    r := m_point_radius
 
- if m_status = 0 then
-  begin
-   cmd:=m_stroke.vertex(x ,y );
+    if m_status = 0 then:
+        cmd := m_stroke . vertex ( x , y )
 
-   if not is_stop(cmd ) then
-    begin
-     result:=cmd;
+        if not is_stop ( cmd ) then:
+            result := cmd
 
-     exit;
+            exit
 
-    end;
+        if ( m_node >= 0 ) and ( m_node = int ( m_status ) ) then:
+            r := r * 1.2
 
-   if (m_node >= 0 ) and
-      (m_node = int(m_status ) ) then
-    r:=r * 1.2;
+        m_ellipse . init ( xn ( m_status ) , yn ( m_status ) , r , r , 32 )
 
-   m_ellipse.init(xn(m_status ) ,yn(m_status ) ,r ,r ,32 );
+        inc ( m_status )
 
-   inc(m_status );
+    cmd := m_ellipse . vertex ( x , y )
 
-  end;
+    if not is_stop ( cmd ) then:
+        result := cmd
 
- cmd:=m_ellipse.vertex(x ,y );
+        exit
 
- if not is_stop(cmd ) then
-  begin
-   result:=cmd;
+    if m_status >= m_num_points then:
+        result := path_cmd_stop
 
-   exit;
+        exit
 
-  end;
+    if ( m_node >= 0 ) and ( m_node = int ( m_status ) ) then:
+        r := r * 1.2
 
- if m_status >= m_num_points then
-  begin
-   result:=path_cmd_stop;
+    m_ellipse . init ( xn ( m_status ) , yn ( m_status ) , r , r , 32 )
 
-   exit;
+    inc ( m_status )
 
-  end;
-
- if (m_node >= 0 ) and
-    (m_node = int(m_status ) ) then
-  r:=r * 1.2;
-
- m_ellipse.init(xn(m_status ) ,yn(m_status ) ,r ,r ,32 );
-
- inc(m_status );
-
- result:=m_ellipse.vertex(x ,y );
-
-end;
+    result := m_ellipse . vertex ( x , y )
 
 { ON_MOUSE_MOVE }
-function interactive_polygon.on_mouse_move;
-var
- ret : boolean;
+function interactive_polygon . on_mouse_move:
+    var
+        ret : boolean
 
- i ,n1 ,n2 : unsigned;
+        i , n1 , n2 : unsigned
 
- dx ,dy : double;
+        dx , dy : double
 
-begin
- ret:=false;
+    ret := false
 
- if m_node = int(m_num_points ) then
-  begin
-   dx:=x - m_dx;
-   dy:=y - m_dy;
+    if m_node = int ( m_num_points ) then:
+        dx := x - m_dx
+        dy := y - m_dy
 
-   for i:=0 to m_num_points - 1 do
-    begin
-     xn_ptr(i )^:=xn_ptr(i )^ + dx;
-     yn_ptr(i )^:=yn_ptr(i )^ + dy;
+        for i := 0 to m_num_points - 1 do:
+            xn_ptr ( i ) ^ := xn_ptr ( i ) ^ + dx
+            yn_ptr ( i ) ^ := yn_ptr ( i ) ^ + dy
 
-    end;
+        m_dx := x
+        m_dy := y
 
-   m_dx:=x;
-   m_dy:=y;
+        ret := true
 
-   ret:=true;
+    else if m_edge >= 0 then:
+        n1 := m_edge
+        n2 := ( n1 + m_num_points - 1 ) mod m_num_points
 
-  end
- else
-  if m_edge >= 0 then
-   begin
-    n1:=m_edge;
-    n2:=(n1 + m_num_points - 1 ) mod m_num_points;
+        dx := x - m_dx
+        dy := y - m_dy
 
-    dx:=x - m_dx;
-    dy:=y - m_dy;
+        xn_ptr ( n1 ) ^ := xn_ptr ( n1 ) ^ + dx
+        yn_ptr ( n1 ) ^ := yn_ptr ( n1 ) ^ + dy
+        xn_ptr ( n2 ) ^ := xn_ptr ( n2 ) ^ + dx
+        yn_ptr ( n2 ) ^ := yn_ptr ( n2 ) ^ + dy
 
-    xn_ptr(n1 )^:=xn_ptr(n1 )^ + dx;
-    yn_ptr(n1 )^:=yn_ptr(n1 )^ + dy;
-    xn_ptr(n2 )^:=xn_ptr(n2 )^ + dx;
-    yn_ptr(n2 )^:=yn_ptr(n2 )^ + dy;
+        m_dx := x
+        m_dy := y
 
-    m_dx:=x;
-    m_dy:=y;
+        ret := true
 
-    ret:=true;
+    else if m_node >= 0 then:
+        xn_ptr ( m_node ) ^ := x - m_dx
+        yn_ptr ( m_node ) ^ := y - m_dy
 
-   end
-  else
-   if m_node >= 0 then
-    begin
-     xn_ptr(m_node )^:=x - m_dx;
-     yn_ptr(m_node )^:=y - m_dy;
+        ret := true
 
-     ret:=true;
-
-    end;
-
- result:=ret;
-
-end;
+    result := ret
 
 { ON_MOUSE_BUTTON_DOWN }
-function interactive_polygon.on_mouse_button_down;
-var
- i : unsigned;
+function interactive_polygon . on_mouse_button_down:
+    var
+        i : unsigned
 
- ret : boolean;
+        ret : boolean
 
-begin
- ret:=false;
+    ret := false
 
- m_node:=-1;
- m_edge:=-1;
+    m_node := - 1
+    m_edge := - 1
 
- for i:=0 to m_num_points - 1 do
-  if Sqrt((x - xn(i ) ) * (x - xn(i ) ) + (y - yn(i ) ) * (y - yn(i ) ) ) < m_point_radius then
-   begin
-    m_dx:=x - xn(i );
-    m_dy:=y - yn(i );
+    for i := 0 to m_num_points - 1 do:
+        if Sqrt ( ( x - xn ( i ) ) * ( x - xn ( i ) ) + ( y - yn ( i ) ) * ( y - yn ( i ) ) ) < m_point_radius then:
+            m_dx := x - xn ( i )
+            m_dy := y - yn ( i )
 
-    m_node:=int(i );
+            m_node := int ( i )
 
-    ret:=true;
+            ret := true
 
-    break;
+            break
 
-   end;
+    if not ret then:
+        for i := 0 to m_num_points - 1 do:
+            if check_edge ( i , x , y ) then:
+                m_dx := x
+                m_dy := y
 
- if not ret then  
-  for i:=0 to m_num_points - 1 do
-   if check_edge(i ,x ,y ) then
-    begin
-     m_dx:=x;
-     m_dy:=y;
+                m_edge := int ( i )
 
-     m_edge:=int(i );
+                ret := true
 
-     ret:=true;
+                break
 
-     break;
+    if not ret then:
+        if point_in_polygon ( x , y ) then:
+            m_dx := x
+            m_dy := y
 
-    end;
+            m_node := int ( m_num_points )
 
- if not ret then
-  if point_in_polygon(x ,y ) then
-   begin
-    m_dx:=x;
-    m_dy:=y;
+            ret := true
 
-    m_node:=int(m_num_points );
-
-    ret:=true;
-
-   end;
-
- result:=ret;
-
-end;
+    result := ret
 
 { ON_MOUSE_BUTTON_UP }
-function interactive_polygon.on_mouse_button_up;
-var
- ret : boolean;
+function interactive_polygon . on_mouse_button_up:
+    var
+        ret : boolean
 
-begin
- ret:=(m_node >= 0 ) or (m_edge >= 0 );
+    ret := ( m_node >= 0 ) or ( m_edge >= 0 )
 
- m_node:=-1;
- m_edge:=-1;
- result:=ret;
-
-end;
+    m_node := - 1
+    m_edge := - 1
+    result := ret
 
 { CHECK_EDGE }
-function interactive_polygon.check_edge;
-var
- ret : boolean;
+function interactive_polygon . check_edge:
+    var
+        ret : boolean
 
- n1 ,n2 : unsigned;
+        n1 , n2 : unsigned
 
- x1 ,y1 ,x2 ,y2 ,dx ,dy ,x3 ,y3 ,x4 ,y4 ,den ,u1 ,xi ,yi : double;
+        x1 , y1 , x2 , y2 , dx , dy , x3 , y3 , x4 , y4 , den , u1 , xi , yi : double
 
-begin
- ret:=false;
+    ret := false
 
- n1:= i;
- n2:= (i + m_num_points - 1 ) mod m_num_points;
- 
- x1:=xn(n1 );
- y1:=yn(n1 );
- x2:=xn(n2 );
- y2:=yn(n2 );
+    n1 := i
+    n2 := ( i + m_num_points - 1 ) mod m_num_points
 
- dx:=x2 - x1;
- dy:=y2 - y1;
+    x1 := xn ( n1 )
+    y1 := yn ( n1 )
+    x2 := xn ( n2 )
+    y2 := yn ( n2 )
 
- if Sqrt(dx * dx + dy * dy ) > 0.0000001 then
-  begin
-   x3:=x;
-   y3:=y;
-   x4:=x3 - dy;
-   y4:=y3 + dx;
+    dx := x2 - x1
+    dy := y2 - y1
 
-   den:=(y4 - y3 ) * (x2 - x1 ) - (x4 - x3 ) * (y2 - y1 );
-   u1 :=((x4 - x3 ) * (y1 - y3 ) - (y4 - y3 ) * (x1 - x3 ) ) / den;
+    if Sqrt ( dx * dx + dy * dy ) > 0.0000001 then:
+        x3 := x
+        y3 := y
+        x4 := x3 - dy
+        y4 := y3 + dx
 
-   xi:=x1 + u1 * (x2 - x1);
-   yi:=y1 + u1 * (y2 - y1);
+        den := ( y4 - y3 ) * ( x2 - x1 ) - ( x4 - x3 ) * ( y2 - y1 )
+        u1 := ( ( x4 - x3 ) * ( y1 - y3 ) - ( y4 - y3 ) * ( x1 - x3 ) ) / den
 
-   dx:=xi - x;
-   dy:=yi - y;
+        xi := x1 + u1 * ( x2 - x1 )
+        yi := y1 + u1 * ( y2 - y1 )
 
-   if (u1 > 0.0 ) and
-      (u1 < 1.0 ) and
-      (Sqrt(dx * dx + dy * dy ) <= m_point_radius ) then
-    ret:=true;  
+        dx := xi - x
+        dy := yi - y
 
-  end;
+        if ( u1 > 0.0 ) and ( u1 < 1.0 ) and ( Sqrt ( dx * dx + dy * dy ) <= m_point_radius ) then:
+            ret := true
 
- result:=ret;
-
-end;
+    result := ret
 
 { POINT_IN_POLYGON }
 //======= Crossings Multiply algorithm of InsideTest ========================
@@ -563,76 +428,67 @@ end;
 //
 // Input 2D polygon _pgon_ with _numverts_ number of vertices and test point
 // _point_, returns 1 if inside, 0 if outside.
-function interactive_polygon.point_in_polygon;
-var
- j ,k : unsigned;
+function interactive_polygon . point_in_polygon:
+    var
+        j , k : unsigned
 
- yflag0 ,yflag1 ,inside_flag : int;
+        yflag0 , yflag1 , inside_flag : int
 
- vtx0 ,vty0 ,vtx1 ,vty1 : double;
+        vtx0 , vty0 , vtx1 , vty1 : double
 
-begin
- if m_num_points < 3 then
-  begin
-   result:=false;
+    if m_num_points < 3 then:
+        result := false
 
-   exit;
+        exit
 
-  end;
+    vtx0 := xn ( m_num_points - 1 )
+    vty0 := yn ( m_num_points - 1 )
 
- vtx0:=xn(m_num_points - 1 );
- vty0:=yn(m_num_points - 1 );
+    // get test bit for above/below X axis
+    yflag0 := int ( vty0 >= ty )
 
-// get test bit for above/below X axis
- yflag0:=int(vty0 >= ty );
+    vtx1 := xn ( 0 )
+    vty1 := yn ( 0 )
 
- vtx1:=xn(0 );
- vty1:=yn(0 );
+    inside_flag := 0
 
- inside_flag:=0;
+    for j := 1 to m_num_points do:
+        yflag1 := int ( vty1 >= ty )
 
- for j:=1 to m_num_points do
-  begin
-   yflag1:=int(vty1 >= ty );
+        // Check if endpoints straddle (are on opposite sides) of X axis
+        // (i.e. the Y's differ); if so, +X ray could intersect this edge.
+        // The old test also checked whether the endpoints are both to the
+        // right or to the left of the test point.  However, given the faster
+        // intersection point computation used below, this test was found to
+        // be a break-even proposition for most polygons and a loser for
+        // triangles (where 50% or more of the edges which survive this test
+        // will cross quadrants and so have to have the X intersection computed
+        // anyway).  I credit Joseph Samosky with inspiring me to try dropping
+        // the "both left or both right" part of my code.
+        if yflag0 <> yflag1 then:
+            // Check intersection of pgon segment with +X ray.
+            // Note if >= point's X; if so, the ray hits it.
+            // The division operation is avoided for the ">=" test by checking
+            // the sign of the first vertex wrto the test point; idea inspired
+            // by Joseph Samosky's and Mark Haigh-Hutchinson's different
+            // polygon inclusion tests.
+            if int ( ( vty1 - ty ) * ( vtx0 - vtx1 ) >= ( vtx1 - tx ) * ( vty0 - vty1 ) ) = yflag1 then:
+                inside_flag := inside_flag xor 1
 
-  // Check if endpoints straddle (are on opposite sides) of X axis
-  // (i.e. the Y's differ); if so, +X ray could intersect this edge.
-  // The old test also checked whether the endpoints are both to the
-  // right or to the left of the test point.  However, given the faster
-  // intersection point computation used below, this test was found to
-  // be a break-even proposition for most polygons and a loser for
-  // triangles (where 50% or more of the edges which survive this test
-  // will cross quadrants and so have to have the X intersection computed
-  // anyway).  I credit Joseph Samosky with inspiring me to try dropping
-  // the "both left or both right" part of my code.
-   if yflag0 <> yflag1 then
-   // Check intersection of pgon segment with +X ray.
-   // Note if >= point's X; if so, the ray hits it.
-   // The division operation is avoided for the ">=" test by checking
-   // the sign of the first vertex wrto the test point; idea inspired
-   // by Joseph Samosky's and Mark Haigh-Hutchinson's different
-   // polygon inclusion tests.
-    if int((vty1 - ty ) * (vtx0 - vtx1 ) >= (vtx1 - tx ) * (vty0 - vty1 ) ) = yflag1 then
-     inside_flag:=inside_flag xor 1;
+        // Move to the next pair of vertices, retaining info as possible.
+        yflag0 := yflag1
 
-  // Move to the next pair of vertices, retaining info as possible.
-   yflag0:=yflag1;
+        vtx0 := vtx1
+        vty0 := vty1
 
-   vtx0:=vtx1;
-   vty0:=vty1;
+        if j >= m_num_points then:
+            k := j - m_num_points
+        else:
+            k := j
 
-   if j >= m_num_points then
-    k:=j - m_num_points
-   else
-    k:=j;
+        vtx1 := xn ( k )
+        vty1 := yn ( k )
 
-   vtx1:=xn(k );
-   vty1:=yn(k );
+    result := inside_flag <> 0
 
-  end;
-
- result:=inside_flag <> 0;
-
-end;
-
-END.
+end.

@@ -43,495 +43,459 @@ Tom Lisjac <vlx@users.sourceforge.net> http://theseus.sf.net
 
 ******************************************************************************)
 
-unit SynUniHighlighter;
+unit SynUniHighlighter
 
 {$I SynEdit.inc}
 
 interface
 
-uses
-  Classes, SysUtils,
-  Graphics,
-  GraphType, FileUtil,
-  SynEditTypes, SynEditHighlighter, LazEditTextAttributes, LazEditHighlighter;
-
-Const
-  _Root='Root';
-  _NewRange='New';
-
-type
-  TVersionType=(vtInternalTest, vtBeta, vtRelease);
-
-  TAuthorInfo=record
-    Name:string;
-    Email:string;
-    Web:string;
-    Copyright:string;
-    Company:string;
-    Remark:string;
-  end;
-
-  TVerInfo=record
-    Version:Integer;
-    Revision:Integer;
-    VersionType:TVersionType;
-    ReleaseDate:TDateTime;
-  end;
-
-  THighInfo=record
-    Name:string;
-    FileTypeName:string;
-    Layout:string;
-  end;
-
-  TInfo=record
-    Author:TAuthorInfo;
-    Version:TVerInfo;
-    General:THighInfo;
-    History:TStringList;
-    Sample:TStringlist;
-  End;
-
-  TSynRange=class;
-
-  TSymbBrakeType=(btUnspecified,btAny,btTerm);
-
-  TSynSymbol=class
-  private
-    Attr:TLazEditHighlighterAttributes;
-    fOpenRule:TSynRange;
-    FBrakeType:TSymbBrakeType;
-  public
-    Symbol:string;
-    property BrakeType:TSymbBrakeType read FBrakeType write FBrakeType;
-    property Attributes:TLazEditHighlighterAttributes read Attr write Attr;
-    constructor Create(s:string;attribs:TLazEditHighlighterAttributes); virtual;
-    destructor Destroy; override;
-  end;
-
-  TSynSymbolGroup=class
-    Attribs:TLazEditHighlighterAttributes;
-    KeywordsList:TStringList;
-    GroupName:string;
-    Name:string;
-    constructor Create(s:string; attr:TLazEditHighlighterAttributes);
-    destructor Destroy; override;
-  end;
-
-  TSymbRangeSet=record
-    RangeValue:Integer;
-    IncludeSymbols:boolean;
-  end;
-
-  PSymbRangeSet=^TSymbRangeSet;
-
-
-  SymbolsSet=set of char;
-
-  TSymbolList=class;
-
-  TSymbolNode=class
-    c:char;
-    BrakeType:TSymbBrakeType;
-    NextSymbs:TSymbolList;
-    tkSynSymbol:TSynSymbol;
-    constructor Create(AC:char; SynSymbol:TSynSymbol; ABrakeType:TSymbBrakeType); overload; virtual;
-    constructor Create(AC:char); overload;
-    destructor Destroy; override;
-  end;
-
-  TSymbolList=class
-    SymbList:TList;
-    function FindSymbol(c:char):TSymbolNode;
-    procedure AddSymbol(symb:TSymbolNode);
-    procedure SetSymbolNode(Index:Integer;Value:TSymbolNode);
-    function GetSymbolNode(Index:integer):TSymbolNode;
-    function GetCount:integer;
-    property Nodes[index:integer]:TSymbolNode read GetSymbolNode write SetSymbolNode;
-    property Count:Integer read GetCount;
-    constructor Create(); virtual;
-    destructor Destroy; override;
-  end;
-
-  TSynUniSyn = class;
-
-  TAbstractSymbol=class
-    function GetToken(parser:TSynUniSyn; var tkSynSymbol:TSynSymbol):boolean; virtual; abstract;
-  end;
-
-  TSymbols=class(TAbstractSymbol)
-    HeadNode:TSymbolNode;
-    function GetToken(parser:TSynUniSyn; var tkSynSymbol:TSynSymbol):boolean; override;
-    procedure AddSymbol(s:string; tkSynSymbol:TSynSymbol; ABrakeType: TSymbBrakeType);
-    function FindSymbol(s:string):TSymbolNode;
-    constructor Create(c:char; tkSynSymbol:TSynSymbol;ABrakeType:TSymbBrakeType); reintroduce; virtual;
-    destructor Destroy; override;
-  end;
-
-  TDefaultSymbols=class(TAbstractSymbol)
-     tkSynSymbol:TSynSymbol;
-     constructor Create(SynSymb:TSynSymbol); reintroduce; virtual;
-     destructor Destroy; override;
-     ////TL Duplicate identifier TkSynSymbol... changed to TkSynSymbol1
-     function GetToken(parser:TSynUniSyn; var tkSynSymbol1:TSynSymbol):boolean; override;
-  end;
-
-  TDefaultTermSymbols=class(TAbstractSymbol)
-     tkSynSymbol:TSynSymbol;
-     constructor Create(SynSymb:TSynSymbol); virtual;
-     ////TL Duplicate identifier TkSynSymbol... changed to TkSynSymbol1
-     function GetToken(parser:TSynUniSyn; var tkSynSymbol1:TSynSymbol):boolean; override;
-     destructor Destroy; override;
-  end;
-
-
-  TNumberSymbols=class(TAbstractSymbol)
-     tkSynSymbol:TSynSymbol;
-     constructor Create(SynSymbol:TSynSymbol); virtual;
-     ////TL Duplicate identifier TkSynSymbol... changed to TkSynSymbol1
-     function GetToken(parser:TSynUniSyn; var tkSynSymbol1:TSynSymbol):boolean; override;
-     destructor Destroy; override;
-  end;
-
-  TClosingSymbolSet=record
-    Symbol:TSynSymbol;
-    AllowPredClose:boolean;
-  end;
-  PClosingSymbolSet=^TClosingSymbolSet;
-
-  TSynRange=class
-  private
-    fCloseSymbol:TSynSymbol;
-    fOpenSymbol: TSynSymbol;
-    fCloseOnTerm:boolean;
-    fCloseOnEol:boolean;
-    FCaseSensitive:boolean;
-    fOwner:TSynRange;
-//    fClosingSymbols:array of TClosingSymbolSet;
-    fClosingSymbol:TClosingSymbolSet;
-
-    fSynSymbols:TList;
-    fSynRanges:TList;
-    fSymbolGroups:TList;
-
-    fDefaultSynSymbol:TSynSymbol;
-    fNumberSymbol:TNumberSymbols;
-    fDefaultSymbols:TDefaultSymbols;
-    fDefaultTermSymbol:TDefaultTermSymbols;
-
-    fDefaultAttri: TLazEditHighlighterAttributes;
-    fNumberAttri: TLazEditHighlighterAttributes;
-    fAttribs:TList;
-
-    fTermSymbols:SymbolsSet;
-    SymbolList: array[char] of TAbstractSymbol;
-
-    CaseFunct:function (c:char):char;
-    StringCaseFunct:function (const s:string):string;
-    fPrepared:boolean;
-    FName: string;
-  private
-    function GetSynSymbol(Index:Integer):TSynSymbol;
-    function GetSynRange(Index:Integer):TSynRange;
-    function GetSynSymbolGroup(Index:Integer):TSynSymbolGroup;
-    function GetRangeCount:Integer;
-    function GetSymbolCount:Integer;
-    function GetSymbolGroupCount:Integer;
-
-    function GetCaseSensitive: boolean;
-    procedure SetCaseSensitive(const Value: boolean);
-  public
-    ////TL Get rid of default, optional parameters... we'll be explicit in the calls
-    ////TL constructor Create(OpenSymbs:string='';CloseSymbs:string=''); virtual;
-    constructor Create(OpenSymbs:string; CloseSymbs:string); virtual;
-    destructor Destroy; override;
-
-    procedure AddSymbolGroup(SymbolGroup:TSynSymbolGroup);
-    procedure AddSymbol(NewSymb:TSynSymbol);
-    procedure AddRange(NewSymb:TSynRange);
-    function GetSymbol(s:string):TSynSymbol;
-    function FindSymbol(s:string):TSynSymbol;
-    function FindSymbolOwner(Symbol:TSynSymbol):TSynSymbolGroup;
-
-    procedure DeleteRange(index:integer); overload;
-    procedure DeleteRange(SynRange:TSynRange); overload;
-    procedure DeleteSymbolGroup(index:integer); overload;
-    procedure DeleteSymbolGroup(SymbolGroup:TSynSymbolGroup); overload;
-    ////TL FPC errored with duplicate id... changed to Name1 in the following 2 functions
-    function AddNewAttribs(Name1:String):TLazEditHighlighterAttributes;
-    function AttribsByName(Name1:string):TLazEditHighlighterAttributes;
-    function AddAttribs(Attri:TLazEditHighlighterAttributes):integer;
-    procedure DeleteAttribs(Idx:integer); overload;
-    ////TL FPC errored with duplicate id... changed to Name1
-    procedure DeleteAttribs(Name1:string); overload;
-
-    procedure Prepare(Owner:TSynRange);
-    procedure Reset;
-    procedure Clear;
-
-    Procedure LoadFromStream(aSrc: TStream);
-  public
-    property TermSymbols:SymbolsSet read fTermSymbols write fTermSymbols;
-    property OpenSymbol:TSynSymbol read fOpenSymbol;
-    property CloseSymbol:TSynSymbol read fCloseSymbol;
-    property CloseOnTerm:boolean read fCloseOnTerm write fCloseOnTerm;
-    property CloseOnEol:boolean read fCloseOnEol write fCloseOnEol;
-
-    property Ranges[Index:integer]:TSynRange read GetSynRange;
-    property RangeCount:integer read GetRangeCount;
-    property Symbols[Index:integer]:TSynSymbol read GetSynSymbol;
-    property SymbolCount:integer read GetSymbolCount;
-    property SymbolGroups[Index:integer]:TSynSymbolGroup read GetSynSymbolGroup;
-    property SymbolGroupCount:Integer read GetSymbolGroupCount;
-
-    property NumberAttri: TLazEditHighlighterAttributes read fNumberAttri;
-    property DefaultAttri: TLazEditHighlighterAttributes read fDefaultAttri;
-
-    property CaseSensitive:boolean read GetCaseSensitive write SetCaseSensitive;
-    property Prepared:boolean read fPrepared;
-    property Parent:TSynRange read fOwner;
-    property Name:string read FName write FName;
-  end;
-
-
-  TSynUniSyn = class(TSynCustomHighlighter)
-  private
-    procedure ReadSyntax(Reader: TReader);
-    procedure WriteSyntax(Writer: TWriter);
-  protected
-    fMainRules:TSynRange;
-
-    fEol:boolean;
-    fPrEol:boolean;
-    fTrueLine: PChar;
-    fLine: PChar;
-    fLineNumber: Integer;
-    Run: LongInt;
-    fStringLen: Integer;
-    fTokenPos: Integer;
-
-    fCurrToken:TSynSymbol;
-
-    fCurrentRule:TSynRange;
-    fSymbols:TSymbols;
-    SymbolList: array[char] of TAbstractSymbol;
-
-    fPrepared:boolean;
-    procedure SpaceProc;
-    procedure NullProc;
-    function GetIdentChars: TSynIdentChars; override;
-    procedure DefineProperties(Filer: TFiler); override;
-    function GetSampleSource: string; override;
-    procedure SetSampleSource(Value: string); override;
-  public
-    class function GetLanguageName: string; override;
-  public
-    constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-    function GetTokenClassAttribute(ATkClass: TLazEditTokenClass; ATkDetails: TLazEditTokenDetails = []): TLazEditTextAttribute; override;
-    function GetEOL: Boolean; override;
-    function GetRange: Pointer; override;
-    function GetToken: string; override;
-    ////TL Added the following 3 lines... and the implementation procedure
-    procedure GetTokenEx(out TokenStart: PChar; out TokenLength: integer); override; ////TL: Added 2003-06-11
-
-    function GetTokenAttribute: TLazEditTextAttribute; override;
-    function GetTokenID: Integer;
-    function GetTokenKind: integer; override;
-    function GetTokenPos: Integer; override;
-    function IsKeyword(const AKeyword: string): boolean; override;              // DJLP 2000-08-09
-    procedure Next; override;
-    procedure ResetRange; override;
-    procedure SetLine(const NewValue: String; LineNumber:Integer); override; ////TL: Replaced line below 2003-06-12
-    ////TL replaced by line above procedure SetLine(NewValue: string; LineNumber: Integer); ////TL override;
-    procedure SetRange(Value: Pointer); override;
-    procedure Reset;
-    procedure Clear;
-    procedure Prepare;
-    Procedure CreateStandardRules;
-    Procedure LoadFromStream(aSrc: TStream);
-    Procedure SaveToStream(aDst: TStream);
-    Procedure LoadFromFile(FileName:string);
-    Procedure SaveToFile(FileName:string);
-  public
-    Info:TInfo;
-    property MainRules:TSynRange read fMainRules;
-  end;
-
-  TNodeType=(ntRange, ntRootRange, ntKeyWords, ntNone);
-
-Function String2Set(s:string):SymbolsSet;
-Function Set2String(s:SymbolsSet):string;
-procedure BuildXMLIndexes(xmlInfoTags: TStringList);
+uses Classes , SysUtils , Graphics , GraphType , FileUtil , SynEditTypes , SynEditHighlighter , LazEditTextAttributes , LazEditHighlighter
 
 const
-  DefaultTermSymbols: SymbolsSet = ['*','/','+','-','=','\','|','&','(',')',
-    '[',']','{','}','`','~','!','@',',','$','%','^','?',':',';','''','"','.',
-    '>','<','#'];
+    _Root = 'Root'
+    _NewRange = 'New'
 
-Procedure Register;
+type
+    TVersionType = ( vtInternalTest , vtBeta , vtRelease )
+
+    TAuthorInfo = record:
+        Name : string
+        Email : string
+        Web : string
+        Copyright : string
+        Company : string
+        Remark : string
+
+    TVerInfo = record:
+        Version : Integer
+        Revision : Integer
+        VersionType : TVersionType
+        ReleaseDate : TDateTime
+
+    THighInfo = record:
+        Name : string
+        FileTypeName : string
+        Layout : string
+
+    TInfo = record:
+        Author : TAuthorInfo
+        Version : TVerInfo
+        General : THighInfo
+        History : TStringList
+        Sample : TStringlist
+
+    TSynRange = class
+
+    TSymbBrakeType = ( btUnspecified , btAny , btTerm )
+
+    TSynSymbol = class:
+        private
+        Attr : TLazEditHighlighterAttributes
+        fOpenRule : TSynRange
+        FBrakeType : TSymbBrakeType
+        public
+        Symbol : string
+        property BrakeType : TSymbBrakeType read FBrakeType write FBrakeType
+        property Attributes : TLazEditHighlighterAttributes read Attr write Attr
+        constructor Create ( s : string ; attribs : TLazEditHighlighterAttributes ); virtual;
+        destructor Destroy; override;
+
+    TSynSymbolGroup = class:
+        Attribs : TLazEditHighlighterAttributes
+        KeywordsList : TStringList
+        GroupName : string
+        Name : string
+        constructor Create ( s : string ; attr : TLazEditHighlighterAttributes )
+        destructor Destroy; override;
+
+    TSymbRangeSet = record:
+        RangeValue : Integer
+        IncludeSymbols : boolean
+
+    PSymbRangeSet = ^ TSymbRangeSet
+
+    SymbolsSet = set of char
+
+    TSymbolList = class
+
+    TSymbolNode = class:
+        c : char
+        BrakeType : TSymbBrakeType
+        NextSymbs : TSymbolList
+        tkSynSymbol : TSynSymbol
+        constructor Create ( AC : char ; SynSymbol : TSynSymbol ; ABrakeType : TSymbBrakeType ); overload; virtual;
+        constructor Create ( AC : char ); overload;
+        destructor Destroy; override;
+
+    TSymbolList = class:
+        SymbList : TList
+        function FindSymbol ( c : char ) : TSymbolNode
+        procedure AddSymbol ( symb : TSymbolNode )
+        procedure SetSymbolNode ( Index : Integer ; Value : TSymbolNode )
+        function GetSymbolNode ( Index : integer ) : TSymbolNode
+        function GetCount : integer
+        property Nodes [ index : integer ] : TSymbolNode read GetSymbolNode write SetSymbolNode
+        property Count : Integer read GetCount
+        constructor Create ( ); virtual;
+        destructor Destroy; override;
+
+    TSynUniSyn = class
+
+    TAbstractSymbol = class:
+        function GetToken ( parser : TSynUniSyn ; var tkSynSymbol : TSynSymbol ) : boolean; virtual; abstract;
+
+    TSymbols = class ( TAbstractSymbol ):
+        HeadNode : TSymbolNode
+        function GetToken ( parser : TSynUniSyn ; var tkSynSymbol : TSynSymbol ) : boolean; override;
+        procedure AddSymbol ( s : string ; tkSynSymbol : TSynSymbol ; ABrakeType : TSymbBrakeType )
+        function FindSymbol ( s : string ) : TSymbolNode
+        constructor Create ( c : char ; tkSynSymbol : TSynSymbol ; ABrakeType : TSymbBrakeType ); reintroduce; virtual;
+        destructor Destroy; override;
+
+    TDefaultSymbols = class ( TAbstractSymbol ):
+        tkSynSymbol : TSynSymbol
+        constructor Create ( SynSymb : TSynSymbol ); reintroduce; virtual;
+        ////TL Duplicate identifier TkSynSymbol... changed to TkSynSymbol1
+        destructor Destroy; override;
+        function GetToken ( parser : TSynUniSyn ; var tkSynSymbol1 : TSynSymbol ) : boolean; override;
+
+    TDefaultTermSymbols = class ( TAbstractSymbol ):
+        tkSynSymbol : TSynSymbol
+        ////TL Duplicate identifier TkSynSymbol... changed to TkSynSymbol1
+        constructor Create ( SynSymb : TSynSymbol ); virtual;
+        function GetToken ( parser : TSynUniSyn ; var tkSynSymbol1 : TSynSymbol ) : boolean; override;
+        destructor Destroy; override;
+
+    TNumberSymbols = class ( TAbstractSymbol ):
+        tkSynSymbol : TSynSymbol
+        ////TL Duplicate identifier TkSynSymbol... changed to TkSynSymbol1
+        constructor Create ( SynSymbol : TSynSymbol ); virtual;
+        function GetToken ( parser : TSynUniSyn ; var tkSynSymbol1 : TSynSymbol ) : boolean; override;
+        destructor Destroy; override;
+
+    TClosingSymbolSet = record:
+        Symbol : TSynSymbol
+        AllowPredClose : boolean
+    PClosingSymbolSet = ^ TClosingSymbolSet
+
+    TSynRange = class:
+        private
+        fCloseSymbol : TSynSymbol
+        fOpenSymbol : TSynSymbol
+        fCloseOnTerm : boolean
+        fCloseOnEol : boolean
+        FCaseSensitive : boolean
+        fOwner : TSynRange
+        //    fClosingSymbols:array of TClosingSymbolSet;
+        fClosingSymbol : TClosingSymbolSet
+
+        fSynSymbols : TList
+        fSynRanges : TList
+        fSymbolGroups : TList
+
+        fDefaultSynSymbol : TSynSymbol
+        fNumberSymbol : TNumberSymbols
+        fDefaultSymbols : TDefaultSymbols
+        fDefaultTermSymbol : TDefaultTermSymbols
+
+        fDefaultAttri : TLazEditHighlighterAttributes
+        fNumberAttri : TLazEditHighlighterAttributes
+        fAttribs : TList
+
+        fTermSymbols : SymbolsSet
+        SymbolList : array [ char ] of TAbstractSymbol
+
+        CaseFunct : function ( c : char ) : char
+        StringCaseFunct : function ( const s : string ) : string
+        fPrepared : boolean
+        FName : string
+        private
+        function GetSynSymbol ( Index : Integer ) : TSynSymbol
+        function GetSynRange ( Index : Integer ) : TSynRange
+        function GetSynSymbolGroup ( Index : Integer ) : TSynSymbolGroup
+        function GetRangeCount : Integer
+        function GetSymbolCount : Integer
+        function GetSymbolGroupCount : Integer
+
+        function GetCaseSensitive : boolean
+        procedure SetCaseSensitive ( const Value : boolean )
+        public
+        ////TL Get rid of default, optional parameters... we'll be explicit in the calls
+        ////TL constructor Create(OpenSymbs:string='';CloseSymbs:string=''); virtual;
+        constructor Create ( OpenSymbs : string ; CloseSymbs : string ); virtual;
+        destructor Destroy; override;
+        procedure AddSymbolGroup ( SymbolGroup : TSynSymbolGroup )
+        procedure AddSymbol ( NewSymb : TSynSymbol )
+        procedure AddRange ( NewSymb : TSynRange )
+        function GetSymbol ( s : string ) : TSynSymbol
+        function FindSymbol ( s : string ) : TSynSymbol
+        function FindSymbolOwner ( Symbol : TSynSymbol ) : TSynSymbolGroup
+
+        procedure DeleteRange ( index : integer ); overload;
+        procedure DeleteRange ( SynRange : TSynRange ); overload;
+        procedure DeleteSymbolGroup ( index : integer ); overload;
+        ////TL FPC errored with duplicate id... changed to Name1 in the following 2 functions
+        procedure DeleteSymbolGroup ( SymbolGroup : TSynSymbolGroup ); overload;
+        function AddNewAttribs ( Name1 : String ) : TLazEditHighlighterAttributes
+        function AttribsByName ( Name1 : string ) : TLazEditHighlighterAttributes
+        function AddAttribs ( Attri : TLazEditHighlighterAttributes ) : integer
+        ////TL FPC errored with duplicate id... changed to Name1
+        procedure DeleteAttribs ( Idx : integer ); overload;
+        procedure DeleteAttribs ( Name1 : string ); overload;
+        procedure Prepare ( Owner : TSynRange )
+        procedure Reset
+        procedure Clear
+
+        Procedure LoadFromStream ( aSrc : TStream )
+        public
+        property TermSymbols : SymbolsSet read fTermSymbols write fTermSymbols
+        property OpenSymbol : TSynSymbol read fOpenSymbol
+        property CloseSymbol : TSynSymbol read fCloseSymbol
+        property CloseOnTerm : boolean read fCloseOnTerm write fCloseOnTerm
+        property CloseOnEol : boolean read fCloseOnEol write fCloseOnEol
+
+        property Ranges [ Index : integer ] : TSynRange read GetSynRange
+        property RangeCount : integer read GetRangeCount
+        property Symbols [ Index : integer ] : TSynSymbol read GetSynSymbol
+        property SymbolCount : integer read GetSymbolCount
+        property SymbolGroups [ Index : integer ] : TSynSymbolGroup read GetSynSymbolGroup
+        property SymbolGroupCount : Integer read GetSymbolGroupCount
+
+        property NumberAttri : TLazEditHighlighterAttributes read fNumberAttri
+        property DefaultAttri : TLazEditHighlighterAttributes read fDefaultAttri
+
+        property CaseSensitive : boolean read GetCaseSensitive write SetCaseSensitive
+        property Prepared : boolean read fPrepared
+        property Parent : TSynRange read fOwner
+        property Name : string read FName write FName
+
+    TSynUniSyn = class ( TSynCustomHighlighter ):
+        private
+        procedure ReadSyntax ( Reader : TReader )
+        procedure WriteSyntax ( Writer : TWriter )
+        protected
+        fMainRules : TSynRange
+
+        fEol : boolean
+        fPrEol : boolean
+        fTrueLine : PChar
+        fLine : PChar
+        fLineNumber : Integer
+        Run : LongInt
+        fStringLen : Integer
+        fTokenPos : Integer
+
+        fCurrToken : TSynSymbol
+
+        fCurrentRule : TSynRange
+        fSymbols : TSymbols
+        SymbolList : array [ char ] of TAbstractSymbol
+
+        fPrepared : boolean
+        procedure SpaceProc
+        procedure NullProc
+        function GetIdentChars : TSynIdentChars; override;
+        procedure DefineProperties ( Filer : TFiler ); override;
+        function GetSampleSource : string; override;
+        procedure SetSampleSource ( Value : string ); override;
+        public
+        class function GetLanguageName : string; override;
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        destructor Destroy; override;
+        function GetTokenClassAttribute ( ATkClass : TLazEditTokenClass ; ATkDetails : TLazEditTokenDetails = [ ] ) : TLazEditTextAttribute; override;
+        function GetEOL : Boolean; override;
+        function GetRange : Pointer; override;
+        ////TL Added the following 3 lines... and the implementation procedure
+        function GetToken : string; override;
+        ////TL: Added 2003-06-11
+        procedure GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ); override;
+        function GetTokenAttribute : TLazEditTextAttribute; override;
+        function GetTokenID : Integer
+        function GetTokenKind : integer; override;
+        function GetTokenPos : Integer; override;
+        // DJLP 2000-08-09
+        function IsKeyword ( const AKeyword : string ) : boolean; override;
+        procedure Next; override;
+        procedure ResetRange; override;
+        ////TL: Replaced line below 2003-06-12
+        ////TL replaced by line above procedure SetLine(NewValue: string; LineNumber: Integer); ////TL override;
+        procedure SetLine ( const NewValue : String ; LineNumber : Integer ); override;
+        procedure SetRange ( Value : Pointer ); override;
+        procedure Reset
+        procedure Clear
+        procedure Prepare
+        Procedure CreateStandardRules
+        Procedure LoadFromStream ( aSrc : TStream )
+        Procedure SaveToStream ( aDst : TStream )
+        Procedure LoadFromFile ( FileName : string )
+        Procedure SaveToFile ( FileName : string )
+        public
+        Info : TInfo
+        property MainRules : TSynRange read fMainRules
+
+    TNodeType = ( ntRange , ntRootRange , ntKeyWords , ntNone )
+
+Function String2Set ( s : string ) : SymbolsSet
+Function Set2String ( s : SymbolsSet ) : string
+procedure BuildXMLIndexes ( xmlInfoTags : TStringList )
+
+const
+    DefaultTermSymbols : SymbolsSet = [ '*' , '/' , '+' , '-' , '=' , '\' , '|' , '&' , '(' , ')' , '[' , ']' , '{' , '}' , '`' , '~' , '!' , '@' , ',' , '$' , '%' , '^' , '?' , ':' , ';' , '''' , '"' , '.' , '>' , '<' , '#' ]
+
+Procedure Register
 
 implementation
 
-uses
-  SynEditStrConst;
+uses SynEditStrConst
 
-procedure BuildXMLIndexes(xmlInfoTags: TStringList);
-begin
-  xmlInfoTags.Add('AnyTerm');
-  xmlInfoTags.Add('Attri');
-  xmlInfoTags.Add('Author');
-  xmlInfoTags.Add('Back');
-  xmlInfoTags.Add('CaseSensitive');
-  xmlInfoTags.Add('CloseOnEol');
-  xmlInfoTags.Add('CloseOnTerm');
-  xmlInfoTags.Add('CloseSymbol');
-  xmlInfoTags.Add('Company');
-  xmlInfoTags.Add('Copyright');
-  xmlInfoTags.Add('Date');
-  xmlInfoTags.Add('Def');
-  xmlInfoTags.Add('DelimiterChars');
-  xmlInfoTags.Add('Email');
-  xmlInfoTags.Add('FileTypeName');
-  xmlInfoTags.Add('Fore');
-  xmlInfoTags.Add('General');
-  xmlInfoTags.Add('H');
-  xmlInfoTags.Add('History');
-  xmlInfoTags.Add('Info');
-  xmlInfoTags.Add('KW');
-  xmlInfoTags.Add('Layout');
-  xmlInfoTags.Add('Name');
-  xmlInfoTags.Add('Num');
-  xmlInfoTags.Add('OpenSymbol');
-  xmlInfoTags.Add('Range');
-  xmlInfoTags.Add('Remark');
-  xmlInfoTags.Add('Revision');
-  xmlInfoTags.Add('S');
-  xmlInfoTags.Add('Sample');
-  xmlInfoTags.Add('Style');
-  xmlInfoTags.Add('Type');
-  xmlInfoTags.Add('UniHighlighter');
-  xmlInfoTags.Add('Version');
-  xmlInfoTags.Add('W');
-  xmlInfoTags.Add('Web');
-end;
+procedure BuildXMLIndexes ( xmlInfoTags : TStringList ):
+    xmlInfoTags . Add ( 'AnyTerm' )
+    xmlInfoTags . Add ( 'Attri' )
+    xmlInfoTags . Add ( 'Author' )
+    xmlInfoTags . Add ( 'Back' )
+    xmlInfoTags . Add ( 'CaseSensitive' )
+    xmlInfoTags . Add ( 'CloseOnEol' )
+    xmlInfoTags . Add ( 'CloseOnTerm' )
+    xmlInfoTags . Add ( 'CloseSymbol' )
+    xmlInfoTags . Add ( 'Company' )
+    xmlInfoTags . Add ( 'Copyright' )
+    xmlInfoTags . Add ( 'Date' )
+    xmlInfoTags . Add ( 'Def' )
+    xmlInfoTags . Add ( 'DelimiterChars' )
+    xmlInfoTags . Add ( 'Email' )
+    xmlInfoTags . Add ( 'FileTypeName' )
+    xmlInfoTags . Add ( 'Fore' )
+    xmlInfoTags . Add ( 'General' )
+    xmlInfoTags . Add ( 'H' )
+    xmlInfoTags . Add ( 'History' )
+    xmlInfoTags . Add ( 'Info' )
+    xmlInfoTags . Add ( 'KW' )
+    xmlInfoTags . Add ( 'Layout' )
+    xmlInfoTags . Add ( 'Name' )
+    xmlInfoTags . Add ( 'Num' )
+    xmlInfoTags . Add ( 'OpenSymbol' )
+    xmlInfoTags . Add ( 'Range' )
+    xmlInfoTags . Add ( 'Remark' )
+    xmlInfoTags . Add ( 'Revision' )
+    xmlInfoTags . Add ( 'S' )
+    xmlInfoTags . Add ( 'Sample' )
+    xmlInfoTags . Add ( 'Style' )
+    xmlInfoTags . Add ( 'Type' )
+    xmlInfoTags . Add ( 'UniHighlighter' )
+    xmlInfoTags . Add ( 'Version' )
+    xmlInfoTags . Add ( 'W' )
+    xmlInfoTags . Add ( 'Web' )
 
 const
-  ////TL: Duplicate members: #32=' '... FPC is right... why did Delphi allow it?
-  //////////////AbsoluteTermSymbols:SymbolsSet=[' ',#13,#0,#10,#32];
-  AbsoluteTermSymbols:SymbolsSet=[' ',#13,#0,#10];
+    ////TL: Duplicate members: #32=' '... FPC is right... why did Delphi allow it?
+    //////////////AbsoluteTermSymbols:SymbolsSet=[' ',#13,#0,#10,#32];
+    AbsoluteTermSymbols : SymbolsSet = [ ' ' , #13 , #0 , #10 ]
 
-  tkNoRange=1;
-  tkNoRangeChange=0;
-//  srNoRangeChange:TSymbRangeSet=(RangeValue:tkNoRangeChange;IncludeSymbols:true;);
+    tkNoRange = 1
+    tkNoRangeChange = 0
+    //  srNoRangeChange:TSymbRangeSet=(RangeValue:tkNoRangeChange;IncludeSymbols:true;);
 
-  xitAnyTerm=0;
-  xitAttri=1;
-  xitAuthor=2;
-  xitBack=3;
-  xitCaseSensitive=4;
-  xitCloseOnEol=5;
-  xitCloseOnTerm=6;
-  xitCloseSymbol=7;
-  xitCompany=8;
-  xitCopyright=9;
-  xitDate=10;
-  xitDef=11;
-  xitDelimiterChars=12;
-  xitEmail=13;
-  xitFileTypeName=14;
-  xitFore=15;
-  xitGeneral=16;
-  xitH=17;
-  xitHistory=18;
-  xitInfo=19;
-  xitKW=20;
-  xitLayout=21;
-  xitName=22;
-  xitNum=23;
-  xitOpenSymbol=24;
-  xitRange=25;
-  xitRemark=26;
-  xitRevision=27;
-  xitS=28;
-  xitSample=29;
-  xitStyle=30;
-  xitType=31;
-  xitUniHighlighter=32;
-  xitVersion=33;
-  xitW=34;
-  xitWeb=35;
+    xitAnyTerm = 0
+    xitAttri = 1
+    xitAuthor = 2
+    xitBack = 3
+    xitCaseSensitive = 4
+    xitCloseOnEol = 5
+    xitCloseOnTerm = 6
+    xitCloseSymbol = 7
+    xitCompany = 8
+    xitCopyright = 9
+    xitDate = 10
+    xitDef = 11
+    xitDelimiterChars = 12
+    xitEmail = 13
+    xitFileTypeName = 14
+    xitFore = 15
+    xitGeneral = 16
+    xitH = 17
+    xitHistory = 18
+    xitInfo = 19
+    xitKW = 20
+    xitLayout = 21
+    xitName = 22
+    xitNum = 23
+    xitOpenSymbol = 24
+    xitRange = 25
+    xitRemark = 26
+    xitRevision = 27
+    xitS = 28
+    xitSample = 29
+    xitStyle = 30
+    xitType = 31
+    xitUniHighlighter = 32
+    xitVersion = 33
+    xitW = 34
+    xitWeb = 35
 
-Function String2Set(s:string):SymbolsSet;
-  var i:integer;
-begin
-  result:=[];
-  for i:=1 to length(s) do Result:=Result+[s[i]];
-end;
+Function String2Set ( s : string ) : SymbolsSet:
+    var
+        i : integer
+    result := [ ]
+    for i := 1 to length ( s ) do:
+        Result := Result + [ s [ i ] ]
 
-Function Set2String(s:SymbolsSet):string;
-  var b:byte;
-begin
-  Result:='';
-  for b:=1 to 255 do
-    if (chr(b) in s) and (not (chr(b) in AbsoluteTermSymbols)) then
-      Result:=Result+chr(b);
-end;
+Function Set2String ( s : SymbolsSet ) : string:
+    var
+        b : byte
+    Result := ''
+    for b := 1 to 255 do:
+        if ( chr ( b ) in s ) and ( not ( chr ( b ) in AbsoluteTermSymbols ) ) then:
+            Result := Result + chr ( b )
 
-Function String2Fs(Style: string):TFontStyles;
-begin
-  Result := [];
-  if Pos('B', Style) > 0 then
-    Include( Result, fsBold );
-  if Pos('I', Style) > 0 then
-    Include( Result, fsItalic );
-  if Pos('U', Style) > 0 then
-    Include( Result, fsUnderline );
-  if Pos('S', Style) > 0 then
-    Include( Result, fsStrikeOut );
-end;
+Function String2Fs ( Style : string ) : TFontStyles:
+    Result := [ ]
+    if Pos ( 'B' , Style ) > 0 then:
+        Include ( Result , fsBold )
+    if Pos ( 'I' , Style ) > 0 then:
+        Include ( Result , fsItalic )
+    if Pos ( 'U' , Style ) > 0 then:
+        Include ( Result , fsUnderline )
+    if Pos ( 'S' , Style ) > 0 then:
+        Include ( Result , fsStrikeOut )
 
-Function Fs2String(Style:TFontStyles):string;
-begin
-  Result:='';
-  if fsBold in Style then Result:=Result+'B';
-  if fsItalic in Style then Result:=Result+'I';
-  if fsUnderline in Style then Result:=Result+'U';
-  if fsStrikeOut in Style then Result:=Result+'S';
-end;
+Function Fs2String ( Style : TFontStyles ) : string:
+    Result := ''
+    if fsBold in Style then:
+        Result := Result + 'B'
+    if fsItalic in Style then:
+        Result := Result + 'I'
+    if fsUnderline in Style then:
+        Result := Result + 'U'
+    if fsStrikeOut in Style then:
+        Result := Result + 'S'
 
-procedure FreeList(var List:TList);
-var
- i:integer;
-begin
-  if List=nil then exit;
+procedure FreeList ( var List : TList ):
+    var
+        i : integer
+    if List = nil then:
+        exit
 
-  for i:=0 to List.Count-1 do
-    TObject(List[i]).Free;
-  List.Free;
-  List:=nil;
-end;
+    for i := 0 to List . Count - 1 do:
+        TObject ( List [ i ] ) . Free
+    List . Free
+    List := nil
 
-procedure ClearList(List:TList);
-var
- i:integer;
-begin
-  if List=nil then exit;
+procedure ClearList ( List : TList ):
+    var
+        i : integer
+    if List = nil then:
+        exit
 
-  for i:=0 to List.Count-1 do
-    TObject(List[i]).Free;
-  List.Clear;
-end;
+    for i := 0 to List . Count - 1 do:
+        TObject ( List [ i ] ) . Free
+    List . Clear
 
-function CaseNone(c:char):char;
-begin
-  Result:=c;
-end;
+function CaseNone ( c : char ) : char:
+    Result := c
 
-function StringCaseNone(const s:string):string;
-begin
-  Result:=s;
-end;
+function StringCaseNone ( const s : string ) : string:
+    Result := s
 
 (*
 function CloseRangeComp(CloseRange:PSymbRangeSet;RangeCount:Integer; Range:Integer; var IncludeSymbol:boolean):boolean;
@@ -554,1443 +518,1172 @@ end;
 
 { TSynSymbolGroup }
 
-constructor TSynSymbolGroup.Create(s: string; attr: TLazEditHighlighterAttributes);
-begin
-  Attribs:=attr;
-  KeywordsList:=TStringList.Create;
-  KeywordsList.Text:=s;
-end;
+constructor TSynSymbolGroup . Create ( s : string ; attr : TLazEditHighlighterAttributes ):
+    Attribs := attr
+    KeywordsList := TStringList . Create
+    KeywordsList . Text := s
 
-destructor TSynSymbolGroup.Destroy;
-begin
-  KeywordsList.Free;
-  inherited;
-end;
-
+destructor TSynSymbolGroup . Destroy:
+    KeywordsList . Free
+    inherited
 
 { TSynSymbol }
 
-constructor TSynSymbol.Create(s: string;
-  attribs: TLazEditHighlighterAttributes);
-begin
- attr:=attribs;
- Symbol:=s;
- fOpenRule:=nil;
- BrakeType:=btUnspecified;
-// fClosing:=false;
-end;
+constructor TSynSymbol . Create ( s : string ; attribs : TLazEditHighlighterAttributes ):
+    attr := attribs
+    Symbol := s
+    fOpenRule := nil
+    BrakeType := btUnspecified
+    // fClosing:=false;
 
-destructor TSynSymbol.Destroy;
-begin
-  inherited;
-end;
+destructor TSynSymbol . Destroy:
+    inherited
 
 { TSynRange }
 
-procedure TSynRange.AddRange(NewSymb: TSynRange);
-begin
-  fSynRanges.Add(NewSymb);
-end;
+procedure TSynRange . AddRange ( NewSymb : TSynRange ):
+    fSynRanges . Add ( NewSymb )
 
-procedure TSynRange.AddSymbol(NewSymb: TSynSymbol);
-var
- SynSym:TSynSymbol;
-begin
-  SynSym:=FindSymbol(NewSymb.Symbol);
-  if SynSym<>nil then
-  begin
-    fSynSymbols.Remove(SynSym);
-    SynSym.Free;
-  end;
-  fSynSymbols.Add(NewSymb);
-end;
-
-procedure TSynRange.AddSymbolGroup(SymbolGroup: TSynSymbolGroup);
-begin
-  fSymbolGroups.Add(SymbolGroup);
-end;
-
-constructor TSynRange.Create(OpenSymbs:string;CloseSymbs:string);
-begin
-  fOpenSymbol:=TSynSymbol.Create(OpenSymbs,nil);
-  fCloseSymbol:=TSynSymbol.Create(CloseSymbs,nil);
-
-  fDefaultAttri :=TLazEditHighlighterAttributes.Create(SYNS_AttrDefaultPackage);
-  fNumberAttri := TLazEditHighlighterAttributes.Create(SYNS_AttrNumber);
-
-  FillChar(SymbolList,sizeof(SymbolList),0);
-  ////TL Added @ prefix
-  CaseFunct:=@UpCase;
-  StringCaseFunct:=@UpperCase;
-
-  fPrepared:=false;
-  fCloseOnTerm:=false;
-  fCloseOnEol:=false;
-
-  fAttribs:=TList.Create;
-  fSymbolGroups:=TList.Create;
-  fSynSymbols:=TList.Create;
-  fSynRanges:=TList.Create;
-  fTermSymbols:=DefaultTermSymbols;
-end;
-
-destructor TSynRange.Destroy;
-begin
-//  Reset;
-  fOpenSymbol.Free;
-  fCloseSymbol.Free;
-  FreeList(fSymbolGroups);
-  FreeList(fSynSymbols);
-  FreeList(fSynRanges);
-  FreeList(fAttribs);
-  inherited;
-end;
-
-function TSynRange.FindSymbol(s: string): TSynSymbol;
-var
- i:integer;
-begin
-  Result:=nil;
-  for i:=0 to fSynSymbols.Count-1 do
-   if TSynSymbol(fSynSymbols.Items[i]).Symbol=s then
-   begin
-     Result:=TSynSymbol(fSynSymbols.Items[i]);
-     exit;
-   end;
-end;
-
-function TSynRange.FindSymbolOwner(Symbol: TSynSymbol): TSynSymbolGroup;
-var
- i,j:integer;
-begin
-  Result:=nil;
-  for i:=0 to fSymbolGroups.Count-1 do
-    if TSynSymbolGroup(fSymbolGroups[i]).KeywordsList.Find(Symbol.Symbol,j) then
-    begin
-      Result:=TSynSymbolGroup(fSymbolGroups[i]);
-      exit;
-    end;
-end;
-
-function TSynRange.GetRangeCount: Integer;
-begin
-  Result:=fSynRanges.Count;
-end;
-
-function TSynRange.GetSymbol(s: string): TSynSymbol;
-begin
-  Result:=FindSymbol(s);
-end;
-
-function TSynRange.GetSymbolCount: Integer;
-begin
- Result:=fSynSymbols.Count;
-end;
-
-function TSynRange.GetSymbolGroupCount: Integer;
-begin
- Result:=fSymbolGroups.Count;
-end;
-
-function TSynRange.GetSynRange(Index: Integer): TSynRange;
-begin
- Result:=TSynRange(fSynRanges[Index]);
-end;
-
-function TSynRange.GetSynSymbol(Index: Integer): TSynSymbol;
-begin
- Result:=TSynSymbol(fSynSymbols[Index]);
-end;
-
-function TSynRange.GetSynSymbolGroup(Index: Integer): TSynSymbolGroup;
-begin
- Result:=TSynSymbolGroup(fSymbolGroups[Index]);
-end;
-
-procedure TSynRange.Prepare(Owner:TSynRange);
-var
- i,j:integer;
- SynSymbol:TSynSymbol;
- s:string;
- FirstChar:char;
- BrakeType:TSymbBrakeType;
-
- procedure SortSymbolList(List:TList);
- var
-   i:integer;
-   fin:boolean;
- begin
-   fin:=False;
-   while not fin do
-   begin
-     fin:=True;
-     for i:=0 to List.Count-2 do
-       if TSynSymbol(List[i]).Symbol>TSynSymbol(List[i+1]).Symbol then
-       begin
-         List.Exchange(i,i+1);
-         fin:=False;
-       end;
-   end;
- end;
-
- function SafeInsertSymbol(Symb:TSynSymbol; Rules:TSynRange; Attribs:TLazEditHighlighterAttributes):TSynSymbol;
- begin
-   Result:=Rules.FindSymbol(Symb.Symbol);
-   if Result=nil then
-   begin
-     Result:=TSynSymbol.Create(Symb.Symbol,Symb.Attr);
-     Result.BrakeType:=Symb.BrakeType;
-     Rules.AddSymbol(Result);
-   end;
-   if Result.Attr=nil then
-     Result.Attr:=Attribs;
- end;
-
-begin
- Reset;
- fOwner:=Owner;
-
- fDefaultSynSymbol:=TSynSymbol.Create('',fDefaultAttri);
- fDefaultTermSymbol:=TDefaultTermSymbols.Create(TSynSymbol.Create('',fDefaultAttri));
- fDefaultSymbols:=TDefaultSymbols.Create(TSynSymbol.Create('',fDefaultAttri));
- fNumberSymbol:=TNumberSymbols.Create(TSynSymbol.Create('',fNumberAttri));
- fTermSymbols:=fTermSymbols+AbsoluteTermSymbols;
-
- //Add all keywords in Symbol list.
- for i:=0 to fSymbolGroups.Count-1 do
-   for j:=0 to TSynSymbolGroup(fSymbolGroups[i]).KeywordsList.Count-1 do
-     AddSymbol(TSynSymbol.Create(TSynSymbolGroup(fSymbolGroups[i]).KeywordsList[j],TSynSymbolGroup(fSymbolGroups[i]).Attribs));
-
- //Assign range opening and closing symbols and Prepare range rules.
- for i:=0 to fSynRanges.Count-1 do
- begin
-   //Assign range opening symbol
-   SynSymbol:=SafeInsertSymbol(TSynRange(fSynRanges[i]).fOpenSymbol,self,TSynRange(fSynRanges[i]).fDefaultAttri);
-   SynSymbol.fOpenRule:=TSynRange(fSynRanges[i]);
-
-   //Assing range closing symbols
-   SynSymbol:=SafeInsertSymbol(TSynRange(fSynRanges[i]).fCloseSymbol,TSynRange(fSynRanges[i]),TSynRange(fSynRanges[i]).fDefaultAttri);
-   TSynRange(fSynRanges[i]).fClosingSymbol.Symbol:=SynSymbol;
-
-   TSynRange(fSynRanges[i]).Prepare(Self);
- end;
-
- //Build tokens table
-
- SortSymbolList(fSynSymbols);
- for i:=0 to fSynSymbols.Count-1 do
- begin
-   SynSymbol:=TSynSymbol(fSynSymbols[i]);
-   if Length(SynSymbol.Symbol)<1 then
-     continue;
-   s:=SynSymbol.Symbol;
-   FirstChar:=s[1];
-   if SynSymbol.BrakeType<>btUnspecified then
-     BrakeType:=SynSymbol.BrakeType
-   else
-     if s[Length(s)] in fTermSymbols then
-       BrakeType:=btAny
-     else
-       BrakeType:=btTerm;
-   if SymbolList[CaseFunct(FirstChar)]=nil then
-   begin
-     if Length(s)=1 then
-       SymbolList[CaseFunct(FirstChar)]:=TSymbols.Create(FirstChar,SynSymbol,BrakeType)
-     else
-     begin
-       SymbolList[CaseFunct(FirstChar)]:=TSymbols.Create(FirstChar,fDefaultSynSymbol,BrakeType);
-       TSymbols(SymbolList[CaseFunct(FirstChar)]).AddSymbol(StringCaseFunct(copy(s,2,Length(s)-1)),SynSymbol,BrakeType);
-     end;
-   end
-   else
-   begin
-     if Length(s)=1 then
-     else
-       TSymbols(SymbolList[CaseFunct(FirstChar)]).AddSymbol(StringCaseFunct(copy(s,2,Length(s)-1)),SynSymbol,BrakeType);
-   end;
- end;
-
- //Fill remaining table
- for i:=0 to 255 do
- if SymbolList[char(i)]=nil then
- begin
-  if  char(i) in fTermSymbols then
-    SymbolList[char(i)]:=fDefaultTermSymbol
-  else
-  if char(i) in ['0'..'9'] then
-    SymbolList[char(i)]:=fNumberSymbol
-  else
-    SymbolList[char(i)]:=fDefaultSymbols;
- end;
-
- fPrepared:=true;
-end;
-
-function TSynRange.GetCaseSensitive: boolean;
-begin
-  Result:=FCaseSensitive;//@CaseFunct=@UpCase;
-end;
-
-procedure TSynRange.SetCaseSensitive(const Value: boolean);
-begin
- FCaseSensitive:=Value;
- if Value then
- begin
-   CaseFunct:=@CaseNone;
-   StringCaseFunct:=@StringCaseNone;
- end
- else
- begin
-   ////TL Added @ prefix
-   CaseFunct:=@UpCase;
-   StringCaseFunct:=@UpperCase;
- end;
-end;
-
-
-function TSynRange.AddAttribs(Attri: TLazEditHighlighterAttributes): integer;
-begin
- Result:=fAttribs.Add(Attri);
-end;
-
-function TSynRange.AddNewAttribs(Name1: String): TLazEditHighlighterAttributes;
-begin
- Result:=TLazEditHighlighterAttributes.Create(Name1);
- fAttribs.Add(Result);
-end;
-
-function TSynRange.AttribsByName(Name1: string): TLazEditHighlighterAttributes;
-var
- i:integer;
-begin
- Result:=nil;
- for i:=0 to fAttribs.Count-1 do
-   if TLazEditHighlighterAttributes(fAttribs[i]).Name=Name1 then
-   begin
-     Result:=TLazEditHighlighterAttributes(fAttribs[i]);
-     exit;
-   end;
-end;
-
-procedure TSynRange.DeleteAttribs(Idx: integer);
-begin
- TLazEditHighlighterAttributes(fAttribs[Idx]).Free;
- fAttribs.Delete(Idx);
-end;
-
-procedure TSynRange.DeleteAttribs(Name1:string);
-var
-  p:TLazEditHighlighterAttributes;
-begin
-  p:=AttribsByName(Name1);
-  p.Free;
-  fAttribs.Remove(p);
-end;
-
-procedure TSynRange.Reset;
-var
- i:integer;
-begin
- if not fPrepared then
-   exit;
- fDefaultSynSymbol.Free;
- fDefaultTermSymbol.Free;
- fDefaultSymbols.Free;
- fNumberSymbol.Free;
-
- for i:=0 to 255 do
-   SymbolList[char(i)]:=nil;
-
- for i:=0 to fSynRanges.Count-1 do
-   TSynRange( fSynRanges[i] ).Reset;
-
-
- ClearList(fSynSymbols);
-
- fPrepared:=False;
-end;
-
-procedure TSynRange.Clear;
-var
- i:integer;
-begin
- Reset;
- for i:=0 to fSynRanges.Count-1 do
-   TSynRange(fSynRanges[i]).Clear;
-
- ClearList(fSynRanges);
- ClearList(fSynSymbols);
- ClearList(fSymbolGroups);
- ClearList(fAttribs);
-end;
-
-procedure TSynRange.LoadFromStream(aSrc: TStream);
-var
-  buf,sav:PChar;
-  BufSize:Integer;
-  CurTagIndex:Integer;
-  LineNumber:integer;
-  Param:string;
-  xmlInfoTags: TStringList;
-
-  ////TL Guess FPC doesn't support optional parameters. Never used this in Delphi or Kylix.
-  ////TL I'm going to remove them and explicitly state the parms in each call.
-  ////TL function GetNextTag(var Idx:Integer; var TagParam:string; IgnoreUnknown:boolean=false):boolean;
-  function GetNextTag(var Idx:Integer; var TagParam:string; IgnoreUnknown:boolean):boolean;
-  var
-   s:string;
-   sPos:PChar;
-  begin
-    Idx:=-1;
-    Result:=True;
-    TagParam:='';
-    while buf^<>'<' do
-    begin
-      if buf^=#0 then exit;
-      if buf^=#13 then Inc(LineNumber);
-      Inc(buf);
-    end;
-    Inc(buf);
-    while (buf^=' ') or (buf^=#32) do
-      if (buf^=#0) or (buf^=#13) then
-         raise Exception.Create('Unexpected end of line. Line '+IntToStr(LineNumber))
-      else Inc(buf);
-
-    if buf^='/' then
-    begin
-      Result:=False;
-      inc(buf);
-    end;
-    sPos:=buf;
-    while (buf^<>#32) and (buf^<>'>') do
-      if (buf^=#0) or (buf^=#13) then
-         raise Exception.Create('Unexpected end of line. Line '+IntToStr(LineNumber))
-      else Inc(buf);
-    SetLength(s,Cardinal(buf)-Cardinal(sPos));
-    move(sPos^,pointer(s)^,Cardinal(buf)-Cardinal(sPos));
-
-    if (not xmlInfoTags.Find(s,Idx)) then
-     if (not IgnoreUnknown) then
-       raise Exception.Create('Tag "'+s+'" is unknown (line '+IntToStr(LineNumber) +')')
-     else
-     begin
-       Idx:=-1; Result:=True;
-       exit;
-     end;
-
-    while buf^<>'>' do
-    begin
-      if (buf^=#0) or (buf^=#13) then
-         raise Exception.Create('Unexpected end of line. Line '+IntToStr(LineNumber));
-      if buf^='"' then
-      begin
-        inc(buf);
-        sPos:=buf;
-        while (buf^<>'"') do
-          if buf^=#0 then begin Result:=False; exit; end
-          else Inc(buf);
-        SetLength(TagParam,Cardinal(buf)-Cardinal(sPos));
-        move(sPos^,pointer(TagParam)^,Cardinal(buf)-Cardinal(sPos));
-      end;
-      Inc(buf);
-    end;
-    Inc(buf);
-  end;
-
-  function GetReplacement:string;
-  var
-    sPos:PChar;
-  begin
-    Result:='';
-    sPos:=buf;
-    inc(buf);
-    if buf^='l' then begin
-      Inc(buf);
-      if buf^='t' then begin
-        Inc(buf);
-        if buf^=';' then
-          Result:='<';
-      end;
-    end
-    else
-    if buf^='g' then begin
-      Inc(buf);
-      if buf^='t' then begin
-        Inc(buf);
-        if buf^=';' then
-          Result:='>';
-      end;
-    end
-    else
-    if buf^='q' then begin
-      Inc(buf);
-      if buf^='t' then begin
-        Inc(buf);
-        if buf^=';' then
-          Result:='"';
-      end;
-    end
-    else
-    if buf^='a' then begin
-      Inc(buf);
-      if buf^='m' then begin
-        Inc(buf);
-        if buf^='p' then begin
-          Inc(buf);
-          if buf^=';' then
-            Result:='&';
-        end;
-      end;
-    end;
-    if Result='' then
-    begin
-      Dec(buf);
-      SetLength(Result,Cardinal(buf)-Cardinal(sPos));
-      Move(sPos^,pointer(Result)^,Cardinal(buf)-Cardinal(sPos));
-    end
-    else
-     Inc(buf);
-  end;
-
-  function GetData(TagIndex:integer):string;
-  var
-    s:string;
-    sPos:PChar;
-    idx:Integer;
-  begin
-    Result:='';
-    sPos:=buf;
-    while buf^<>'<' do
-    begin
-      if buf^='&' then
-      begin
-        SetLength(s,Cardinal(buf)-Cardinal(sPos));
-        move(sPos^,pointer(s)^,Cardinal(buf)-Cardinal(sPos));
-        Result:=Result+s+GetReplacement;
-        sPos:=buf;
-      end
-      else
-      if (buf^=#0) or (buf^=#13) then
-         raise Exception.Create('Unexpected end of line. Line '+IntToStr(LineNumber))
-      else Inc(buf);
-    end;
-    SetLength(s,Cardinal(buf)-Cardinal(sPos));
-    Move(sPos^,pointer(s)^,Cardinal(buf)-Cardinal(sPos));
-    Result:=Result+s;
-    ////TL added the third parameter
-    if (GetNextTag(idx,s,false)) or (idx<>CurTagIndex) then
-       raise Exception.Create('Close tag: /'+xmlInfoTags[idx]+' is not found. Line '+IntToStr(LineNumber));
-  end;
-
-  procedure ReadInfo;
-
-    procedure ReadGeneral;
-    begin
-    ////TL added the third parameter
-      while GetNextTag(CurTagIndex,Param, false) do
-      begin
-        case CurTagIndex of
-           xitName: GetData(xitName);
-           xitFileTypeName: GetData(xitFileTypeName);
-           xitLayout: GetData(xitLayout);
-        else
-          raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitGeneral then
-         raise Exception.Create('Unexpected tag: /'+xmlInfoTags[curTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-    procedure ReadVersion;
-      function GetType(s:string):TVersionType;
-      begin
-        if s='Beta' then Result:=vtBeta else
-        if s='Release' then Result:=vtRelease else
-            Result:=vtInternalTest;
-      end;
-    begin
-    ////TL added the third parameter
-      while GetNextTag(CurTagIndex,Param, false) do
-      begin
-        case CurTagIndex of
-            xitVersion: GetData(xitVersion);
-            xitRevision: GetData(xitRevision);
-            xitDate: GetData(xitDate);
-            xitType: GetData(xitType);
-        else
-          raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitVersion then
-          raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-    procedure ReadAuthor;
-    begin
-      ////TL added the third parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-            xitName: GetData(xitName);
-            xitEmail: GetData(xitEmail);
-            xitWeb: GetData(xitWeb);
-            xitCopyright: GetData(xitCopyright);
-            xitCompany: GetData(xitCompany);
-            xitRemark: GetData(xitRemark);
-        else
-          raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitAuthor then
-          raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-    procedure ReadHistroy;
-    begin
-      ////TL added the third parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-            xitH: GetData(xitH);
-        else
-          raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitHistory then
-          raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-    procedure ReadSample;
-    begin
-      ////TL added the third parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-           xitS: GetData(xitS);
-        else
-          raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitSample then
-          raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-  begin
-    ////TL added the third parameter
-    while GetNextTag(CurTagIndex,Param,false) do
-    begin
-      case CurTagIndex of
-        xitGeneral: ReadGeneral;
-        xitVersion: ReadVersion;
-        xitAuthor: ReadAuthor;
-        xitHistory:  ReadHistroy;
-        xitSample: ReadSample;
-      else
-        raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-      end;
-    end;
-    if CurTagIndex<>xitInfo then
-      raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-  end;
-
-  procedure ReadKW(SymbGr:TSynSymbolGroup);
-
-    procedure ReadAttri;
-    begin
-      ////TL added the third parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-          xitBack: SymbGr.Attribs.Background:=strtointdef(GetData(xitBack),0);
-          xitFore: SymbGr.Attribs.Foreground:=strtointdef(GetData(xitFore),0);
-          xitStyle:SymbGr.Attribs.Style:=String2Fs(GetData(xitStyle));
-        else
-           raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitAttri then
-        raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-  begin
-    ////TL added the third parameter
-    while GetNextTag(CurTagIndex,Param,false) do
-    begin
-      case CurTagIndex of
-        xitAttri: ReadAttri;
-        xitW: SymbGr.KeywordsList.Add(GetData(xitW));
-      else
-         raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-      end;
-    end;
-    if CurTagIndex<>xitKW then
-      raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-  end;
-
-
-  procedure ReadRange(CurRange:TSynRange);
+procedure TSynRange . AddSymbol ( NewSymb : TSynSymbol ):
     var
-      NewRange:TSynRange;
-      NewSymbolGroup:TSynSymbolGroup;
+        SynSym : TSynSymbol
+    SynSym := FindSymbol ( NewSymb . Symbol )
+    if SynSym <> nil then:
+        fSynSymbols . Remove ( SynSym )
+        SynSym . Free
+    fSynSymbols . Add ( NewSymb )
 
-    procedure ReadDef;
-    begin
-      ////TL added the third parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-          xitBack: CurRange.DefaultAttri.Background:=strtointdef(GetData(xitBack),0);
-          xitFore: CurRange.DefaultAttri.Foreground:=strtointdef(GetData(xitFore),0);
-          xitStyle: CurRange.DefaultAttri.Style:=String2Fs( GetData(xitStyle) );
-        else
-           raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitDef then
-        raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
+procedure TSynRange . AddSymbolGroup ( SymbolGroup : TSynSymbolGroup ):
+    fSymbolGroups . Add ( SymbolGroup )
 
-    procedure ReadNum;
-    begin
-      ////TL added the third parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-          xitBack: CurRange.NumberAttri.Background:=strtointdef(GetData(xitBack),0);
-          xitFore: CurRange.NumberAttri.Foreground:=strtointdef(GetData(xitFore),0);
-          xitStyle: CurRange.DefaultAttri.Style:=String2Fs(GetData(xitStyle));
-        else
-           raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitNum then
-        raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
+constructor TSynRange . Create ( OpenSymbs : string ; CloseSymbs : string ):
+    fOpenSymbol := TSynSymbol . Create ( OpenSymbs , nil )
+    fCloseSymbol := TSynSymbol . Create ( CloseSymbs , nil )
 
-  begin
-    ////TL added the third parameter
-    while GetNextTag(CurTagIndex,Param,false) do
-    begin
-      case CurTagIndex of
-        xitDef: ReadDef;
-        xitOpenSymbol: CurRange.OpenSymbol.Symbol:=GetData(xitOpenSymbol);
-        xitCloseSymbol: CurRange.CloseSymbol.Symbol:=GetData(xitCloseSymbol);
-        xitCloseOnTerm: CurRange.CloseOnTerm:=CompareText(GetData(xitCloseOnTerm),'true')=0;
-        xitCloseOnEol: CurRange.CloseOnEol:=CompareText(GetData(xitCloseOnEol),'true')=0;
-        xitAnyTerm: if CompareText(GetData(xitAnyTerm),'true')=0 then
-                      CurRange.OpenSymbol.BrakeType:=btAny
-                    else
-                      CurRange.OpenSymbol.BrakeType:=btTerm;
-        xitDelimiterChars: CurRange.TermSymbols:=String2Set(GetData(xitDelimiterChars));
-        xitNum: ReadNum;
-        xitCaseSensitive: CurRange.CaseSensitive:=CompareText(GetData(xitCaseSensitive),'true')=0;
-        xitKW: begin
-                 NewSymbolGroup:=TSynSymbolGroup.Create('',CurRange.AddNewAttribs('unknown'));
-                 NewSymbolGroup.Name:=Param;
-                 CurRange.AddSymbolGroup(NewSymbolGroup);
-                 ReadKW(NewSymbolGroup);
-               end;
-        xitRange:
-                 begin
+    fDefaultAttri := TLazEditHighlighterAttributes . Create ( SYNS_AttrDefaultPackage )
+    fNumberAttri := TLazEditHighlighterAttributes . Create ( SYNS_AttrNumber )
+
+    FillChar ( SymbolList , sizeof ( SymbolList ) , 0 )
+    ////TL Added @ prefix
+    CaseFunct := @ UpCase
+    StringCaseFunct := @ UpperCase
+
+    fPrepared := false
+    fCloseOnTerm := false
+    fCloseOnEol := false
+
+    fAttribs := TList . Create
+    fSymbolGroups := TList . Create
+    fSynSymbols := TList . Create
+    fSynRanges := TList . Create
+    fTermSymbols := DefaultTermSymbols
+
+destructor TSynRange . Destroy:
+    //  Reset;
+    fOpenSymbol . Free
+    fCloseSymbol . Free
+    FreeList ( fSymbolGroups )
+    FreeList ( fSynSymbols )
+    FreeList ( fSynRanges )
+    FreeList ( fAttribs )
+    inherited
+
+function TSynRange . FindSymbol ( s : string ) : TSynSymbol:
+    var
+        i : integer
+    Result := nil
+    for i := 0 to fSynSymbols . Count - 1 do:
+        if TSynSymbol ( fSynSymbols . Items [ i ] ) . Symbol = s then:
+            Result := TSynSymbol ( fSynSymbols . Items [ i ] )
+            exit
+
+function TSynRange . FindSymbolOwner ( Symbol : TSynSymbol ) : TSynSymbolGroup:
+    var
+        i , j : integer
+    Result := nil
+    for i := 0 to fSymbolGroups . Count - 1 do:
+        if TSynSymbolGroup ( fSymbolGroups [ i ] ) . KeywordsList . Find ( Symbol . Symbol , j ) then:
+            Result := TSynSymbolGroup ( fSymbolGroups [ i ] )
+            exit
+
+function TSynRange . GetRangeCount : Integer:
+    Result := fSynRanges . Count
+
+function TSynRange . GetSymbol ( s : string ) : TSynSymbol:
+    Result := FindSymbol ( s )
+
+function TSynRange . GetSymbolCount : Integer:
+    Result := fSynSymbols . Count
+
+function TSynRange . GetSymbolGroupCount : Integer:
+    Result := fSymbolGroups . Count
+
+function TSynRange . GetSynRange ( Index : Integer ) : TSynRange:
+    Result := TSynRange ( fSynRanges [ Index ] )
+
+function TSynRange . GetSynSymbol ( Index : Integer ) : TSynSymbol:
+    Result := TSynSymbol ( fSynSymbols [ Index ] )
+
+function TSynRange . GetSynSymbolGroup ( Index : Integer ) : TSynSymbolGroup:
+    Result := TSynSymbolGroup ( fSymbolGroups [ Index ] )
+
+procedure TSynRange . Prepare ( Owner : TSynRange ):
+    var
+        i , j : integer
+        SynSymbol : TSynSymbol
+        s : string
+        FirstChar : char
+        BrakeType : TSymbBrakeType
+
+    procedure SortSymbolList ( List : TList ):
+        var
+            i : integer
+            fin : boolean
+        fin := False
+        while not fin do:
+            fin := True
+            for i := 0 to List . Count - 2 do:
+                if TSynSymbol ( List [ i ] ) . Symbol > TSynSymbol ( List [ i + 1 ] ) . Symbol then:
+                    List . Exchange ( i , i + 1 )
+                    fin := False
+
+    function SafeInsertSymbol ( Symb : TSynSymbol ; Rules : TSynRange ; Attribs : TLazEditHighlighterAttributes ) : TSynSymbol:
+        Result := Rules . FindSymbol ( Symb . Symbol )
+        if Result = nil then:
+            Result := TSynSymbol . Create ( Symb . Symbol , Symb . Attr )
+            Result . BrakeType := Symb . BrakeType
+            Rules . AddSymbol ( Result )
+        if Result . Attr = nil then:
+            Result . Attr := Attribs
+
+    Reset
+    fOwner := Owner
+
+    fDefaultSynSymbol := TSynSymbol . Create ( '' , fDefaultAttri )
+    fDefaultTermSymbol := TDefaultTermSymbols . Create ( TSynSymbol . Create ( '' , fDefaultAttri ) )
+    fDefaultSymbols := TDefaultSymbols . Create ( TSynSymbol . Create ( '' , fDefaultAttri ) )
+    fNumberSymbol := TNumberSymbols . Create ( TSynSymbol . Create ( '' , fNumberAttri ) )
+    fTermSymbols := fTermSymbols + AbsoluteTermSymbols
+
+    //Add all keywords in Symbol list.
+    for i := 0 to fSymbolGroups . Count - 1 do:
+        for j := 0 to TSynSymbolGroup ( fSymbolGroups [ i ] ) . KeywordsList . Count - 1 do:
+            AddSymbol ( TSynSymbol . Create ( TSynSymbolGroup ( fSymbolGroups [ i ] ) . KeywordsList [ j ] , TSynSymbolGroup ( fSymbolGroups [ i ] ) . Attribs ) )
+
+    //Assign range opening and closing symbols and Prepare range rules.
+    for i := 0 to fSynRanges . Count - 1 do:
+        //Assign range opening symbol
+        SynSymbol := SafeInsertSymbol ( TSynRange ( fSynRanges [ i ] ) . fOpenSymbol , self , TSynRange ( fSynRanges [ i ] ) . fDefaultAttri )
+        SynSymbol . fOpenRule := TSynRange ( fSynRanges [ i ] )
+
+        //Assing range closing symbols
+        SynSymbol := SafeInsertSymbol ( TSynRange ( fSynRanges [ i ] ) . fCloseSymbol , TSynRange ( fSynRanges [ i ] ) , TSynRange ( fSynRanges [ i ] ) . fDefaultAttri )
+        TSynRange ( fSynRanges [ i ] ) . fClosingSymbol . Symbol := SynSymbol
+
+        TSynRange ( fSynRanges [ i ] ) . Prepare ( Self )
+
+    //Build tokens table
+
+    SortSymbolList ( fSynSymbols )
+    for i := 0 to fSynSymbols . Count - 1 do:
+        SynSymbol := TSynSymbol ( fSynSymbols [ i ] )
+        if Length ( SynSymbol . Symbol ) < 1 then:
+            continue
+        s := SynSymbol . Symbol
+        FirstChar := s [ 1 ]
+        if SynSymbol . BrakeType <> btUnspecified then:
+            BrakeType := SynSymbol . BrakeType
+        else if s [ Length ( s ) ] in fTermSymbols then:
+            BrakeType := btAny
+        else:
+            BrakeType := btTerm
+        if SymbolList [ CaseFunct ( FirstChar ) ] = nil then:
+            if Length ( s ) = 1 then:
+                SymbolList [ CaseFunct ( FirstChar ) ] := TSymbols . Create ( FirstChar , SynSymbol , BrakeType )
+            else:
+                SymbolList [ CaseFunct ( FirstChar ) ] := TSymbols . Create ( FirstChar , fDefaultSynSymbol , BrakeType )
+                TSymbols ( SymbolList [ CaseFunct ( FirstChar ) ] ) . AddSymbol ( StringCaseFunct ( copy ( s , 2 , Length ( s ) - 1 ) ) , SynSymbol , BrakeType )
+        else:
+            if Length ( s ) = 1 then:
+            else:
+                TSymbols ( SymbolList [ CaseFunct ( FirstChar ) ] ) . AddSymbol ( StringCaseFunct ( copy ( s , 2 , Length ( s ) - 1 ) ) , SynSymbol , BrakeType )
+
+    //Fill remaining table
+    for i := 0 to 255 do:
+        if SymbolList [ char ( i ) ] = nil then:
+            if char ( i ) in fTermSymbols then:
+                SymbolList [ char ( i ) ] := fDefaultTermSymbol
+            else if char ( i ) in [ '0' .. '9' ] then:
+                SymbolList [ char ( i ) ] := fNumberSymbol
+            else:
+                SymbolList [ char ( i ) ] := fDefaultSymbols
+
+    fPrepared := true
+
+function TSynRange . GetCaseSensitive : boolean:
+    Result := FCaseSensitive
+    //@CaseFunct=@UpCase;
+
+procedure TSynRange . SetCaseSensitive ( const Value : boolean ):
+    FCaseSensitive := Value
+    if Value then:
+        CaseFunct := @ CaseNone
+        StringCaseFunct := @ StringCaseNone
+    else:
+        ////TL Added @ prefix
+        CaseFunct := @ UpCase
+        StringCaseFunct := @ UpperCase
+
+function TSynRange . AddAttribs ( Attri : TLazEditHighlighterAttributes ) : integer:
+    Result := fAttribs . Add ( Attri )
+
+function TSynRange . AddNewAttribs ( Name1 : String ) : TLazEditHighlighterAttributes:
+    Result := TLazEditHighlighterAttributes . Create ( Name1 )
+    fAttribs . Add ( Result )
+
+function TSynRange . AttribsByName ( Name1 : string ) : TLazEditHighlighterAttributes:
+    var
+        i : integer
+    Result := nil
+    for i := 0 to fAttribs . Count - 1 do:
+        if TLazEditHighlighterAttributes ( fAttribs [ i ] ) . Name = Name1 then:
+            Result := TLazEditHighlighterAttributes ( fAttribs [ i ] )
+            exit
+
+procedure TSynRange . DeleteAttribs ( Idx : integer ):
+    TLazEditHighlighterAttributes ( fAttribs [ Idx ] ) . Free
+    fAttribs . Delete ( Idx )
+
+procedure TSynRange . DeleteAttribs ( Name1 : string ):
+    var
+        p : TLazEditHighlighterAttributes
+    p := AttribsByName ( Name1 )
+    p . Free
+    fAttribs . Remove ( p )
+
+procedure TSynRange . Reset:
+    var
+        i : integer
+    if not fPrepared then:
+        exit
+    fDefaultSynSymbol . Free
+    fDefaultTermSymbol . Free
+    fDefaultSymbols . Free
+    fNumberSymbol . Free
+
+    for i := 0 to 255 do:
+        SymbolList [ char ( i ) ] := nil
+
+    for i := 0 to fSynRanges . Count - 1 do:
+        TSynRange ( fSynRanges [ i ] ) . Reset
+
+    ClearList ( fSynSymbols )
+
+    fPrepared := False
+
+procedure TSynRange . Clear:
+    var
+        i : integer
+    Reset
+    for i := 0 to fSynRanges . Count - 1 do:
+        TSynRange ( fSynRanges [ i ] ) . Clear
+
+    ClearList ( fSynRanges )
+    ClearList ( fSynSymbols )
+    ClearList ( fSymbolGroups )
+    ClearList ( fAttribs )
+
+procedure TSynRange . LoadFromStream ( aSrc : TStream ):
+    var
+        buf , sav : PChar
+        BufSize : Integer
+        CurTagIndex : Integer
+        LineNumber : integer
+        Param : string
+        xmlInfoTags : TStringList
+
+        ////TL Guess FPC doesn't support optional parameters. Never used this in Delphi or Kylix.
+        ////TL I'm going to remove them and explicitly state the parms in each call.
+        ////TL function GetNextTag(var Idx:Integer; var TagParam:string; IgnoreUnknown:boolean=false):boolean;
+    function GetNextTag ( var Idx : Integer ; var TagParam : string ; IgnoreUnknown : boolean ) : boolean:
+        var
+            s : string
+            sPos : PChar
+        Idx := - 1
+        Result := True
+        TagParam := ''
+        while buf ^ <> '<' do:
+            if buf ^= #0 then:
+                exit
+            if buf ^= #13 then:
+                Inc ( LineNumber )
+            Inc ( buf )
+        Inc ( buf )
+        while ( buf ^= ' ' ) or ( buf ^= #32 ) do:
+            if ( buf ^= #0 ) or ( buf ^= #13 ) then:
+                raise Exception . Create ( 'Unexpected end of line. Line ' + IntToStr ( LineNumber ) )
+            else:
+                Inc ( buf )
+
+        if buf ^= '/' then:
+            Result := False
+            inc ( buf )
+        sPos := buf
+        while ( buf ^ <> #32 ) and ( buf ^ <> '>' ) do:
+            if ( buf ^= #0 ) or ( buf ^= #13 ) then:
+                raise Exception . Create ( 'Unexpected end of line. Line ' + IntToStr ( LineNumber ) )
+            else:
+                Inc ( buf )
+        SetLength ( s , Cardinal ( buf ) - Cardinal ( sPos ) )
+        move ( sPos ^ , pointer ( s ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
+
+        if ( not xmlInfoTags . Find ( s , Idx ) ) then:
+            if ( not IgnoreUnknown ) then:
+                raise Exception . Create ( 'Tag "' + s + '" is unknown (line ' + IntToStr ( LineNumber ) + ')' )
+            else:
+                Idx := - 1
+                Result := True
+                exit
+
+        while buf ^ <> '>' do:
+            if ( buf ^= #0 ) or ( buf ^= #13 ) then:
+                raise Exception . Create ( 'Unexpected end of line. Line ' + IntToStr ( LineNumber ) )
+            if buf ^= '"' then:
+                inc ( buf )
+                sPos := buf
+                while ( buf ^ <> '"' ) do:
+                    if buf ^= #0 then:
+                        Result := False
+                        exit
+                    else:
+                        Inc ( buf )
+                SetLength ( TagParam , Cardinal ( buf ) - Cardinal ( sPos ) )
+                move ( sPos ^ , pointer ( TagParam ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
+            Inc ( buf )
+        Inc ( buf )
+
+    function GetReplacement : string:
+        var
+            sPos : PChar
+        Result := ''
+        sPos := buf
+        inc ( buf )
+        if buf ^= 'l' then:
+            Inc ( buf )
+            if buf ^= 't' then:
+                Inc ( buf )
+                if buf ^= ';' then:
+                    Result := '<'
+        else if buf ^= 'g' then:
+            Inc ( buf )
+            if buf ^= 't' then:
+                Inc ( buf )
+                if buf ^= ';' then:
+                    Result := '>'
+        else if buf ^= 'q' then:
+            Inc ( buf )
+            if buf ^= 't' then:
+                Inc ( buf )
+                if buf ^= ';' then:
+                    Result := '"'
+        else if buf ^= 'a' then:
+            Inc ( buf )
+            if buf ^= 'm' then:
+                Inc ( buf )
+                if buf ^= 'p' then:
+                    Inc ( buf )
+                    if buf ^= ';' then:
+                        Result := '&'
+        if Result = '' then:
+            Dec ( buf )
+            SetLength ( Result , Cardinal ( buf ) - Cardinal ( sPos ) )
+            Move ( sPos ^ , pointer ( Result ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
+        else:
+            Inc ( buf )
+
+    function GetData ( TagIndex : integer ) : string:
+        var
+            s : string
+            sPos : PChar
+            idx : Integer
+        Result := ''
+        sPos := buf
+        while buf ^ <> '<' do:
+            if buf ^= '&' then:
+                SetLength ( s , Cardinal ( buf ) - Cardinal ( sPos ) )
+                move ( sPos ^ , pointer ( s ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
+                Result := Result + s + GetReplacement
+                sPos := buf
+            else if ( buf ^= #0 ) or ( buf ^= #13 ) then:
+                raise Exception . Create ( 'Unexpected end of line. Line ' + IntToStr ( LineNumber ) )
+            else:
+                Inc ( buf )
+        SetLength ( s , Cardinal ( buf ) - Cardinal ( sPos ) )
+        Move ( sPos ^ , pointer ( s ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
+        Result := Result + s
+        ////TL added the third parameter
+        if ( GetNextTag ( idx , s , false ) ) or ( idx <> CurTagIndex ) then:
+            raise Exception . Create ( 'Close tag: /' + xmlInfoTags [ idx ] + ' is not found. Line ' + IntToStr ( LineNumber ) )
+
+    procedure ReadInfo:
+
+        procedure ReadGeneral:
+            ////TL added the third parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitName:
+                        GetData ( xitName )
+                    xitFileTypeName:
+                        GetData ( xitFileTypeName )
+                    xitLayout:
+                        GetData ( xitLayout )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitGeneral then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ curTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        procedure ReadVersion:
+            function GetType ( s : string ) : TVersionType:
+                if s = 'Beta' then:
+                    Result := vtBeta
+                else if s = 'Release' then:
+                    Result := vtRelease
+                else:
+                    Result := vtInternalTest
+            ////TL added the third parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitVersion:
+                        GetData ( xitVersion )
+                    xitRevision:
+                        GetData ( xitRevision )
+                    xitDate:
+                        GetData ( xitDate )
+                    xitType:
+                        GetData ( xitType )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitVersion then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        procedure ReadAuthor:
+            ////TL added the third parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitName:
+                        GetData ( xitName )
+                    xitEmail:
+                        GetData ( xitEmail )
+                    xitWeb:
+                        GetData ( xitWeb )
+                    xitCopyright:
+                        GetData ( xitCopyright )
+                    xitCompany:
+                        GetData ( xitCompany )
+                    xitRemark:
+                        GetData ( xitRemark )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitAuthor then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        procedure ReadHistroy:
+            ////TL added the third parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitH:
+                        GetData ( xitH )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitHistory then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        procedure ReadSample:
+            ////TL added the third parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitS:
+                        GetData ( xitS )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitSample then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        ////TL added the third parameter
+        while GetNextTag ( CurTagIndex , Param , false ) do:
+            case CurTagIndex of:
+                xitGeneral:
+                    ReadGeneral
+                xitVersion:
+                    ReadVersion
+                xitAuthor:
+                    ReadAuthor
+                xitHistory:
+                    ReadHistroy
+                xitSample:
+                    ReadSample
+                else:
+                    raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+        if CurTagIndex <> xitInfo then:
+            raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+    procedure ReadKW ( SymbGr : TSynSymbolGroup ):
+
+        procedure ReadAttri:
+            ////TL added the third parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitBack:
+                        SymbGr . Attribs . Background := strtointdef ( GetData ( xitBack ) , 0 )
+                    xitFore:
+                        SymbGr . Attribs . Foreground := strtointdef ( GetData ( xitFore ) , 0 )
+                    xitStyle:
+                        SymbGr . Attribs . Style := String2Fs ( GetData ( xitStyle ) )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitAttri then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        ////TL added the third parameter
+        while GetNextTag ( CurTagIndex , Param , false ) do:
+            case CurTagIndex of:
+                xitAttri:
+                    ReadAttri
+                xitW:
+                    SymbGr . KeywordsList . Add ( GetData ( xitW ) )
+                else:
+                    raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+        if CurTagIndex <> xitKW then:
+            raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+    procedure ReadRange ( CurRange : TSynRange ):
+        var
+            NewRange : TSynRange
+            NewSymbolGroup : TSynSymbolGroup
+
+        procedure ReadDef:
+            ////TL added the third parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitBack:
+                        CurRange . DefaultAttri . Background := strtointdef ( GetData ( xitBack ) , 0 )
+                    xitFore:
+                        CurRange . DefaultAttri . Foreground := strtointdef ( GetData ( xitFore ) , 0 )
+                    xitStyle:
+                        CurRange . DefaultAttri . Style := String2Fs ( GetData ( xitStyle ) )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitDef then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        procedure ReadNum:
+            ////TL added the third parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitBack:
+                        CurRange . NumberAttri . Background := strtointdef ( GetData ( xitBack ) , 0 )
+                    xitFore:
+                        CurRange . NumberAttri . Foreground := strtointdef ( GetData ( xitFore ) , 0 )
+                    xitStyle:
+                        CurRange . DefaultAttri . Style := String2Fs ( GetData ( xitStyle ) )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitNum then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        ////TL added the third parameter
+        while GetNextTag ( CurTagIndex , Param , false ) do:
+            case CurTagIndex of:
+                xitDef:
+                    ReadDef
+                xitOpenSymbol:
+                    CurRange . OpenSymbol . Symbol := GetData ( xitOpenSymbol )
+                xitCloseSymbol:
+                    CurRange . CloseSymbol . Symbol := GetData ( xitCloseSymbol )
+                xitCloseOnTerm:
+                    CurRange . CloseOnTerm := CompareText ( GetData ( xitCloseOnTerm ) , 'true' ) = 0
+                xitCloseOnEol:
+                    CurRange . CloseOnEol := CompareText ( GetData ( xitCloseOnEol ) , 'true' ) = 0
+                xitAnyTerm:
+                    if CompareText ( GetData ( xitAnyTerm ) , 'true' ) = 0 then:
+                        CurRange . OpenSymbol . BrakeType := btAny
+                    else:
+                        CurRange . OpenSymbol . BrakeType := btTerm
+                xitDelimiterChars:
+                    CurRange . TermSymbols := String2Set ( GetData ( xitDelimiterChars ) )
+                xitNum:
+                    ReadNum
+                xitCaseSensitive:
+                    CurRange . CaseSensitive := CompareText ( GetData ( xitCaseSensitive ) , 'true' ) = 0
+                xitKW:
+                    NewSymbolGroup := TSynSymbolGroup . Create ( '' , CurRange . AddNewAttribs ( 'unknown' ) )
+                    NewSymbolGroup . Name := Param
+                    CurRange . AddSymbolGroup ( NewSymbolGroup )
+                    ReadKW ( NewSymbolGroup )
+                xitRange:
                     ////TL added two empty string parameters to explicitly match the
                     ////TL modified declaration.
-                    NewRange:=TSynRange.Create('','');
-                    NewRange.Name:=Param;
-                    CurRange.AddRange(NewRange);
-                    ReadRange(NewRange);
-                 end;
-      else
-        raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-      end;
-    end;
-    if CurTagIndex<>xitRange then
-      raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-  end;
+                    NewRange := TSynRange . Create ( '' , '' )
+                    NewRange . Name := Param
+                    CurRange . AddRange ( NewRange )
+                    ReadRange ( NewRange )
+                else:
+                    raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+        if CurTagIndex <> xitRange then:
+            raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
 
-begin
-  Clear;
+    Clear
 
-  try
-    BufSize:= aSrc.Size;
-    GetMem(buf,BufSize);
-    aSrc.ReadBuffer(buf^,BufSize);
-  except
-    FreeMem(buf);
-    raise;
-  end;
-  sav:=buf;
-  LineNumber:=0;
+    try:
+        BufSize := aSrc . Size
+        GetMem ( buf , BufSize )
+        aSrc . ReadBuffer ( buf ^ , BufSize )
+    except:
+        FreeMem ( buf )
+        raise
+    sav := buf
+    LineNumber := 0
 
-  xmlInfoTags := nil;
-  try
-    xmlInfoTags := TStringList.Create;
-    BuildXMLIndexes( xmlInfoTags );
-    ////TL added the third parameter
-    if (not GetNextTag(CurTagIndex,Param,false)) or
-    (CurTagIndex<>xitUniHighlighter) then
-      raise exception.Create('Highlighter header tag ("<UniHighlighter>") is not found.');
+    xmlInfoTags := nil
+    try:
+        xmlInfoTags := TStringList . Create
+        BuildXMLIndexes ( xmlInfoTags )
+        ////TL added the third parameter
+        if ( not GetNextTag ( CurTagIndex , Param , false ) ) or ( CurTagIndex <> xitUniHighlighter ) then:
+            raise exception . Create ( 'Highlighter header tag ("<UniHighlighter>") is not found.' )
 
-    while GetNextTag(CurTagIndex,Param,True) do
-    begin
-      case CurTagIndex of
-        xitInfo: ReadInfo;
-        xitRange: ReadRange(self);
-        xitCopyRight: GetData(xitCopyRight);
-      end;
-    end;
-    if CurTagIndex<>xitUniHighlighter then
-      raise Exception.Create('Closing tag: /'+xmlInfoTags[xitUniHighlighter]+' was not found. Line '+IntToStr(LineNumber));
-  finally
-    FreeMem(sav);
-    xmlInfoTags.Free;
-  end;
-end;
+        while GetNextTag ( CurTagIndex , Param , True ) do:
+            case CurTagIndex of:
+                xitInfo:
+                    ReadInfo
+                xitRange:
+                    ReadRange ( self )
+                xitCopyRight:
+                    GetData ( xitCopyRight )
+        if CurTagIndex <> xitUniHighlighter then:
+            raise Exception . Create ( 'Closing tag: /' + xmlInfoTags [ xitUniHighlighter ] + ' was not found. Line ' + IntToStr ( LineNumber ) )
+    finally:
+        FreeMem ( sav )
+        xmlInfoTags . Free
 
 { TSymbolList }
 
-procedure TSymbolList.AddSymbol(symb: TSymbolNode);
-begin
- SymbList.Add(symb);
-end;
+procedure TSymbolList . AddSymbol ( symb : TSymbolNode ):
+    SymbList . Add ( symb )
 
-constructor TSymbolList.Create;
-begin
- SymbList:=TList.Create;
-end;
+constructor TSymbolList . Create:
+    SymbList := TList . Create
 
-destructor TSymbolList.Destroy;
-begin
- FreeList(SymbList);
- inherited;
-end;
+destructor TSymbolList . Destroy:
+    FreeList ( SymbList )
+    inherited
 
-function TSymbolList.FindSymbol(c: char): TSymbolNode;
-var
- i:integer;
-begin
- Result:=nil;
- for i:=0 to SymbList.Count-1 do
-   if TSymbolNode(SymbList[i]).c=c then
-   begin
-     Result:=TSymbolNode(SymbList[i]);
-     break;
-   end;
-end;
+function TSymbolList . FindSymbol ( c : char ) : TSymbolNode:
+    var
+        i : integer
+    Result := nil
+    for i := 0 to SymbList . Count - 1 do:
+        if TSymbolNode ( SymbList [ i ] ) . c = c then:
+            Result := TSymbolNode ( SymbList [ i ] )
+            break
 
-function TSymbolList.GetCount: integer;
-begin
- Result:=SymbList.Count
-end;
+function TSymbolList . GetCount : integer:
+    Result := SymbList . Count
 
-function TSymbolList.GetSymbolNode(Index: integer): TSymbolNode;
-begin
-  Result:=TSymbolNode(SymbList[index]);
-end;
+function TSymbolList . GetSymbolNode ( Index : integer ) : TSymbolNode:
+    Result := TSymbolNode ( SymbList [ index ] )
 
-procedure TSymbolList.SetSymbolNode(Index: Integer; Value: TSymbolNode);
-begin
- if Index<SymbList.Count then
-   TSymbolNode(SymbList[index]).Free;
- SymbList[index]:=Value;
-end;
+procedure TSymbolList . SetSymbolNode ( Index : Integer ; Value : TSymbolNode ):
+    if Index < SymbList . Count then:
+        TSymbolNode ( SymbList [ index ] ) . Free
+    SymbList [ index ] := Value
 
 { TSymbols }
 
-procedure TSymbols.AddSymbol(s:string; tkSynSymbol:TSynSymbol; ABrakeType: TSymbBrakeType);
-var
-  i:integer;
-  l:integer;
-  Node:TSymbolNode;
-  SList:TSymbolList;
-begin
-  SList:=HeadNode.NextSymbs;
-  Node:=nil;
-  l:=Length(s);
-  for i:=1 to l do
-  begin
-    Node:=SList.FindSymbol(s[i]);
-    if Node=nil then
-    begin
-      Node:=TSymbolNode.Create(s[i]);
-      SList.AddSymbol(Node);
-    end;
-    SList:=Node.NextSymbs;
-  end;
-  Node.BrakeType:=ABrakeType;
-  Node.tkSynSymbol:=tkSynSymbol;
-end;
+procedure TSymbols . AddSymbol ( s : string ; tkSynSymbol : TSynSymbol ; ABrakeType : TSymbBrakeType ):
+    var
+        i : integer
+        l : integer
+        Node : TSymbolNode
+        SList : TSymbolList
+    SList := HeadNode . NextSymbs
+    Node := nil
+    l := Length ( s )
+    for i := 1 to l do:
+        Node := SList . FindSymbol ( s [ i ] )
+        if Node = nil then:
+            Node := TSymbolNode . Create ( s [ i ] )
+            SList . AddSymbol ( Node )
+        SList := Node . NextSymbs
+    Node . BrakeType := ABrakeType
+    Node . tkSynSymbol := tkSynSymbol
 
-constructor TSymbols.Create(c: char; tkSynSymbol: TSynSymbol;
-  ABrakeType: TSymbBrakeType);
-begin
- HeadNode:=TSymbolNode.Create(c,tkSynSymbol,ABrakeType);
-end;
+constructor TSymbols . Create ( c : char ; tkSynSymbol : TSynSymbol ; ABrakeType : TSymbBrakeType ):
+    HeadNode := TSymbolNode . Create ( c , tkSynSymbol , ABrakeType )
 
-destructor TSymbols.Destroy;
-begin
-  HeadNode.Free;
-  inherited;
-end;
+destructor TSymbols . Destroy:
+    HeadNode . Free
+    inherited
 
-function TSymbols.FindSymbol(s:string): TSymbolNode;
-var
-  i:integer;
-  l:integer;
-  Node,prvNode:TSymbolNode;
-begin
-  Node:=HeadNode;
-  l:=Length(s);
-  for i:=1 to l do
-  begin
-    prvNode:=Node.NextSymbs.FindSymbol(s[i]);
-    if prvNode=nil then
-      break;
-    Node:=prvNode;
-  end;
-  Result:=Node;
-end;
+function TSymbols . FindSymbol ( s : string ) : TSymbolNode:
+    var
+        i : integer
+        l : integer
+        Node , prvNode : TSymbolNode
+    Node := HeadNode
+    l := Length ( s )
+    for i := 1 to l do:
+        prvNode := Node . NextSymbs . FindSymbol ( s [ i ] )
+        if prvNode = nil then:
+            break
+        Node := prvNode
+    Result := Node
 
-function TSymbols.GetToken(parser: TSynUniSyn; var tkSynSymbol:TSynSymbol):boolean;
-var
- Node,nxtNode:TSymbolNode;
-begin
- Result:=false;
- Node:=HeadNode;
- nxtNode:=nil;
+function TSymbols . GetToken ( parser : TSynUniSyn ; var tkSynSymbol : TSynSymbol ) : boolean:
+    var
+        Node , nxtNode : TSymbolNode
+    Result := false
+    Node := HeadNode
+    nxtNode := nil
 
- while (Node.NextSymbs.Count>0) and (parser.fLine[parser.Run]<>#0) do
- begin
-   inc(parser.Run);
-   nxtNode:=Node.NextSymbs.FindSymbol(parser.fLine[parser.Run]);
-   if nxtNode=nil then
-     break;
-   Node:=nxtNode;
- end;
+    while ( Node . NextSymbs . Count > 0 ) and ( parser . fLine [ parser . Run ] <> #0 ) do:
+        inc ( parser . Run )
+        nxtNode := Node . NextSymbs . FindSymbol ( parser . fLine [ parser . Run ] )
+        if nxtNode = nil then:
+            break
+        Node := nxtNode
 
- if Node.tkSynSymbol=nil then
-  exit;
+    if Node . tkSynSymbol = nil then:
+        exit
 
- if (nxtNode=nil) and (Node.NextSymbs.Count>0) then
-    dec(parser.Run);
+    if ( nxtNode = nil ) and ( Node . NextSymbs . Count > 0 ) then:
+        dec ( parser . Run )
 
- if parser.fLine[parser.Run]<>#0 then
-   inc(parser.Run);
+    if parser . fLine [ parser . Run ] <> #0 then:
+        inc ( parser . Run )
 
- if Node.BrakeType=btAny then
- begin
-   Result:=True;
-   tkSynSymbol:=Node.tkSynSymbol;
-   exit;
- end;
+    if Node . BrakeType = btAny then:
+        Result := True
+        tkSynSymbol := Node . tkSynSymbol
+        exit
 
- if parser.fLine[parser.Run] in parser.fCurrentRule.fTermSymbols then
- begin
-   Result:=True;
-   tkSynSymbol:=Node.tkSynSymbol;
- end;
-
-end;
+    if parser . fLine [ parser . Run ] in parser . fCurrentRule . fTermSymbols then:
+        Result := True
+        tkSynSymbol := Node . tkSynSymbol
 
 { TSymbolNode }
 
-constructor TSymbolNode.Create(AC: char; SynSymbol:TSynSymbol;
-  ABrakeType: TSymbBrakeType);
-begin
- c:=AC;
- NextSymbs:=TSymbolList.Create;
- BrakeType:=ABrakeType;
- tkSynSymbol:=SynSymbol;
-end;
+constructor TSymbolNode . Create ( AC : char ; SynSymbol : TSynSymbol ; ABrakeType : TSymbBrakeType ):
+    c := AC
+    NextSymbs := TSymbolList . Create
+    BrakeType := ABrakeType
+    tkSynSymbol := SynSymbol
 
-constructor TSymbolNode.Create(AC: char);
-begin
- c:=AC;
- NextSymbs:=TSymbolList.Create;
- tkSynSymbol:=nil;
-end;
+constructor TSymbolNode . Create ( AC : char ):
+    c := AC
+    NextSymbs := TSymbolList . Create
+    tkSynSymbol := nil
 
-destructor TSymbolNode.Destroy;
-begin
-  NextSymbs.Free;
-  inherited;
-end;
+destructor TSymbolNode . Destroy:
+    NextSymbs . Free
+    inherited
 
 { TDefaultSymbols }
 
-constructor TDefaultSymbols.Create(SynSymb:TSynSymbol);
-begin
- tkSynSymbol:=SynSymb;
-end;
+constructor TDefaultSymbols . Create ( SynSymb : TSynSymbol ):
+    tkSynSymbol := SynSymb
 
-destructor TDefaultSymbols.Destroy;
-begin
- tkSynSymbol.Free;
- inherited;
-end;
+destructor TDefaultSymbols . Destroy:
+    tkSynSymbol . Free
+    inherited
 
-
-function TDefaultSymbols.GetToken(parser:TSynUniSyn; var tkSynSymbol1:TSynSymbol): boolean;
-begin
-  inc(parser.Run);
-  Result:=False;
-end;
+function TDefaultSymbols . GetToken ( parser : TSynUniSyn ; var tkSynSymbol1 : TSynSymbol ) : boolean:
+    inc ( parser . Run )
+    Result := False
 
 { TNumberSymbols }
 
-constructor TNumberSymbols.Create(SynSymbol: TSynSymbol);
-begin
-  tkSynSymbol:=SynSymbol;
-end;
+constructor TNumberSymbols . Create ( SynSymbol : TSynSymbol ):
+    tkSynSymbol := SynSymbol
 
-destructor TNumberSymbols.Destroy;
-begin
-  tkSynSymbol.Free;
-  inherited;
-end;
+destructor TNumberSymbols . Destroy:
+    tkSynSymbol . Free
+    inherited
 
-function TNumberSymbols.GetToken(parser:TSynUniSyn; var tkSynSymbol1:TSynSymbol): boolean;
-begin
- repeat
-   Inc(Parser.Run);
- until not (parser.fLine[parser.Run] in ['0'..'9']);
- if parser.fLine[parser.Run] in parser.fCurrentRule.fTermSymbols then
- begin
-   Result:=True;
-   tkSynSymbol1:=self.tkSynSymbol;
- end
- else
-   Result:=false;
-end;
+function TNumberSymbols . GetToken ( parser : TSynUniSyn ; var tkSynSymbol1 : TSynSymbol ) : boolean:
+    repeat:
+        Inc ( Parser . Run )
+    until not ( parser . fLine [ parser . Run ] in [ '0' .. '9' ] )
+    if parser . fLine [ parser . Run ] in parser . fCurrentRule . fTermSymbols then:
+        Result := True
+        tkSynSymbol1 := self . tkSynSymbol
+    else:
+        Result := false
 
 { TDefaultTermSymbols }
 
-constructor TDefaultTermSymbols.Create(SynSymb:TSynSymbol);
-begin
- tkSynSymbol:=SynSymb;
-end;
+constructor TDefaultTermSymbols . Create ( SynSymb : TSynSymbol ):
+    tkSynSymbol := SynSymb
 
-destructor TDefaultTermSymbols.Destroy;
-begin
- tkSynSymbol.Free;
- inherited;
-end;
+destructor TDefaultTermSymbols . Destroy:
+    tkSynSymbol . Free
+    inherited
 
-function TDefaultTermSymbols.GetToken(parser: TSynUniSyn;var tkSynSymbol1:TSynSymbol): boolean;
-begin
-  if parser.fLine[parser.Run]<>#0 then
-     Inc(parser.Run);
-  tkSynSymbol1:=self.tkSynSymbol;
-  Result:=True;
-end;
+function TDefaultTermSymbols . GetToken ( parser : TSynUniSyn ; var tkSynSymbol1 : TSynSymbol ) : boolean:
+    if parser . fLine [ parser . Run ] <> #0 then:
+        Inc ( parser . Run )
+    tkSynSymbol1 := self . tkSynSymbol
+    Result := True
 
 { TSynUniSyn }
 
-constructor TSynUniSyn.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  Info.History:=TStringList.Create;
-  Info.Sample:=TStringList.Create;
-  fPrepared:=false;
-  ////TL added two empty string parameters to match the
-  ////TL modified declaration.
-  fMainRules:=TSynRange.Create('','');
-  fMainRules.Name:=_Root;
-  fEol:=false;
-  fPrEol:=false;
-  fCurrentRule:=fMainRules;
-end;
+constructor TSynUniSyn . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    Info . History := TStringList . Create
+    Info . Sample := TStringList . Create
+    fPrepared := false
+    ////TL added two empty string parameters to match the
+    ////TL modified declaration.
+    fMainRules := TSynRange . Create ( '' , '' )
+    fMainRules . Name := _Root
+    fEol := false
+    fPrEol := false
+    fCurrentRule := fMainRules
 
-destructor TSynUniSyn.Destroy;
-begin
- fMainRules.Free;
- Info.History.Free;
- Info.Sample.Free;
- inherited;
-end;
+destructor TSynUniSyn . Destroy:
+    fMainRules . Free
+    Info . History . Free
+    Info . Sample . Free
+    inherited
 
 ////TL Replaced to reflect declaration: procedure TSynUniSyn.SetLine(NewValue: string; LineNumber: Integer);
-procedure TSynUniSyn.SetLine(const NewValue: String; LineNumber:Integer);
-var
- l,i:integer;
-begin
-  if not fCurrentRule.fPrepared then
-    Prepare;
-  fTrueLine := PChar(NewValue);
-  l:=Length(NewValue);
-  GetMem(fLine,l+1);
-  for i:=0 to l do
-    fLine[i]:=fCurrentRule.CaseFunct(fTrueLine[i]);
-  Run := 0;
-  fTokenPos:=0;
-  fLineNumber := LineNumber;
-  fEol:=false;
-  fPrEol:=false;
-  Next;
-end;
+procedure TSynUniSyn . SetLine ( const NewValue : String ; LineNumber : Integer ):
+    var
+        l , i : integer
+    if not fCurrentRule . fPrepared then:
+        Prepare
+    fTrueLine := PChar ( NewValue )
+    l := Length ( NewValue )
+    GetMem ( fLine , l + 1 )
+    for i := 0 to l do:
+        fLine [ i ] := fCurrentRule . CaseFunct ( fTrueLine [ i ] )
+    Run := 0
+    fTokenPos := 0
+    fLineNumber := LineNumber
+    fEol := false
+    fPrEol := false
+    Next
 
-procedure TSynUniSyn.SpaceProc;
-begin
-  repeat
-    Inc(Run);
-  until (fLine[Run] > #32) or (fLine[Run] in [#0, #10, #13]);
-end;
+procedure TSynUniSyn . SpaceProc:
+    repeat:
+        Inc ( Run )
+    until ( fLine [ Run ] > #32 ) or ( fLine [ Run ] in [ #0 , #10 , #13 ] )
 
-{begin}                                                                         // DJLP 2000-08-09
-function TSynUniSyn.IsKeyword(const AKeyword: string): boolean;
-begin
-  Result := fSymbols.FindSymbol(AKeyword) <> nil;
-end;
-{end}                                                                           // DJLP 2000-08-09
+{begin}
+// DJLP 2000-08-09
+function TSynUniSyn . IsKeyword ( const AKeyword : string ) : boolean:
+    Result := fSymbols . FindSymbol ( AKeyword ) <> nil
+{end}
+// DJLP 2000-08-09
 
-procedure TSynUniSyn.Next;
-begin
-  if fPrEol then
-  begin
-    if (fCurrentRule.fCloseOnEol) or (fCurrentRule.fCloseOnTerm) then
-      fCurrentRule:=fCurrentRule.fOwner;
-    fEol:=True;
-    exit;
-  end;
+procedure TSynUniSyn . Next:
+    if fPrEol then:
+        if ( fCurrentRule . fCloseOnEol ) or ( fCurrentRule . fCloseOnTerm ) then:
+            fCurrentRule := fCurrentRule . fOwner
+        fEol := True
+        exit
 
-  fTokenPos := Run;
-  if (fCurrentRule.fCloseOnTerm) and (fLine[Run] in fCurrentRule.fTermSymbols) then
-    fCurrentRule:=fCurrentRule.fOwner;
+    fTokenPos := Run
+    if ( fCurrentRule . fCloseOnTerm ) and ( fLine [ Run ] in fCurrentRule . fTermSymbols ) then:
+        fCurrentRule := fCurrentRule . fOwner
 
-  if not fCurrentRule.SymbolList[fLine[Run]].GetToken(self,fCurrToken) then
-  begin
-    fCurrToken:=fCurrentRule.fDefaultSynSymbol;
-    while not (fLine[Run] in fCurrentRule.fTermSymbols) do
-      inc(Run);
-  end
-  else
-  if fCurrentRule.fClosingSymbol.Symbol=fCurrToken then
-    fCurrentRule:=fCurrentRule.fOwner
-  else
-  if fCurrToken.fOpenRule<>nil then
-    fCurrentRule:=fCurrToken.fOpenRule;
+    if not fCurrentRule . SymbolList [ fLine [ Run ] ] . GetToken ( self , fCurrToken ) then:
+        fCurrToken := fCurrentRule . fDefaultSynSymbol
+        while not ( fLine [ Run ] in fCurrentRule . fTermSymbols ) do:
+            inc ( Run )
+    else if fCurrentRule . fClosingSymbol . Symbol = fCurrToken then:
+        fCurrentRule := fCurrentRule . fOwner
+    else if fCurrToken . fOpenRule <> nil then:
+        fCurrentRule := fCurrToken . fOpenRule
 
-  if fLine[Run]=#0 then
-    fPrEol:=True;
-end;
+    if fLine [ Run ] = #0 then:
+        fPrEol := True
 
-function TSynUniSyn.GetTokenClassAttribute(ATkClass: TLazEditTokenClass; ATkDetails: TLazEditTokenDetails): TLazEditTextAttribute;
-begin
- case ATkClass of
-    tcComment: Result := fCurrentRule.fDefaultAttri;
-    tcIdentifier: Result := fCurrentRule.fDefaultAttri;
-    tcKeyword: Result := fCurrentRule.fDefaultAttri;
-    tcString: Result := fCurrentRule.fDefaultAttri;
-    tcWhiteSpace: Result := fCurrentRule.fDefaultAttri;
-    else Result := nil;
-  end;
-end;
+function TSynUniSyn . GetTokenClassAttribute ( ATkClass : TLazEditTokenClass ; ATkDetails : TLazEditTokenDetails ) : TLazEditTextAttribute:
+    case ATkClass of:
+        tcComment:
+            Result := fCurrentRule . fDefaultAttri
+        tcIdentifier:
+            Result := fCurrentRule . fDefaultAttri
+        tcKeyword:
+            Result := fCurrentRule . fDefaultAttri
+        tcString:
+            Result := fCurrentRule . fDefaultAttri
+        tcWhiteSpace:
+            Result := fCurrentRule . fDefaultAttri
+        else:
+            Result := nil
 
-function TSynUniSyn.GetEOL: Boolean;
-begin
-  Result := fEol;
-end;
+function TSynUniSyn . GetEOL : Boolean:
+    Result := fEol
 
-function TSynUniSyn.GetRange: Pointer;
-begin
-  Result := fCurrentRule;
-end;
+function TSynUniSyn . GetRange : Pointer:
+    Result := fCurrentRule
 
-function TSynUniSyn.GetToken: string;
-var
-  Len: LongInt;
-begin
-  Len := Run - fTokenPos;
-  Setstring(Result, (FTrueLine + fTokenPos), Len);
-end;
+function TSynUniSyn . GetToken : string:
+    var
+        Len : LongInt
+    Len := Run - fTokenPos
+    Setstring ( Result , ( FTrueLine + fTokenPos ) , Len )
 
 ////TL 2003-06-12: Added the following to satisfy abstract method override
-procedure TSynUniSyn.GetTokenEx(out TokenStart: PChar;
-  out TokenLength: integer);
-begin
-  TokenLength:=Run-fTokenPos;
-  TokenStart:=FLine + fTokenPos;
-end;
+procedure TSynUniSyn . GetTokenEx ( out TokenStart : PChar ; out TokenLength : integer ):
+    TokenLength := Run - fTokenPos
+    TokenStart := FLine + fTokenPos
 
-function TSynUniSyn.GetTokenID: Integer;
-begin
-  Result :=1;// CODE_REVIEW fCurrToken.ID;
-end;
+function TSynUniSyn . GetTokenID : Integer:
+    Result := 1
+    // CODE_REVIEW fCurrToken.ID;
 
-function TSynUniSyn.GetTokenAttribute: TLazEditTextAttribute;
-begin
- Result:=fCurrToken.Attr;
-end;
+function TSynUniSyn . GetTokenAttribute : TLazEditTextAttribute:
+    Result := fCurrToken . Attr
 
-function TSynUniSyn.GetTokenKind: integer;
-begin
-  Result :=1;// CODE_REVIEW   fCurrToken.ID;
-end;
+function TSynUniSyn . GetTokenKind : integer:
+    Result := 1
+    // CODE_REVIEW   fCurrToken.ID;
 
-function TSynUniSyn.GetTokenPos: Integer;
-begin
-  Result := fTokenPos;
-end;
+function TSynUniSyn . GetTokenPos : Integer:
+    Result := fTokenPos
 
-procedure TSynUniSyn.ResetRange;
-begin
-  fCurrentRule := fMainRules;
-end;
+procedure TSynUniSyn . ResetRange:
+    fCurrentRule := fMainRules
 
-procedure TSynUniSyn.SetRange(Value: Pointer);
-begin
-  fCurrentRule:=TSynRange(Value);
-end;
+procedure TSynUniSyn . SetRange ( Value : Pointer ):
+    fCurrentRule := TSynRange ( Value )
 
-class function TSynUniSyn.GetLanguageName: string;
-begin
-  Result := 'UniLenguage';
-end;
+class function TSynUniSyn . GetLanguageName : string:
+    Result := 'UniLenguage'
 
-procedure TSynUniSyn.Clear;
-begin
-  MainRules.Clear;
-end;
+procedure TSynUniSyn . Clear:
+    MainRules . Clear
 
-procedure TSynUniSyn.CreateStandardRules;
-var r:TSynRange;
-    kw:TSynSymbolGroup;
+procedure TSynUniSyn . CreateStandardRules:
+    var
+        r : TSynRange
+        kw : TSynSymbolGroup
 
-begin
-  self.MainRules.Clear;
-  self.MainRules.DefaultAttri.Foreground:=clBlack;
-  self.MainRules.DefaultAttri.Background:=clWhite;
-  self.MainRules.NumberAttri.Foreground:=clMaroon;
-  self.MainRules.NumberAttri.Background:=clWhite;
-  self.MainRules.CaseSensitive:=false;
+    self . MainRules . Clear
+    self . MainRules . DefaultAttri . Foreground := clBlack
+    self . MainRules . DefaultAttri . Background := clWhite
+    self . MainRules . NumberAttri . Foreground := clMaroon
+    self . MainRules . NumberAttri . Background := clWhite
+    self . MainRules . CaseSensitive := false
 
-  r:=TSynRange.Create('''','''');
-  r.Name:='Strings ''..''';
-  r.DefaultAttri.Foreground:=clRed;
-  r.DefaultAttri.Background:=clWhite;
-  r.NumberAttri.Foreground:=clRed;
-  r.NumberAttri.Background:=clWhite;
-  r.CaseSensitive:=false;
-  r.OpenSymbol.BrakeType:=btAny;
-  self.MainRules.AddRange(r);
+    r := TSynRange . Create ( '''' , '''' )
+    r . Name := 'Strings ''..'''
+    r . DefaultAttri . Foreground := clRed
+    r . DefaultAttri . Background := clWhite
+    r . NumberAttri . Foreground := clRed
+    r . NumberAttri . Background := clWhite
+    r . CaseSensitive := false
+    r . OpenSymbol . BrakeType := btAny
+    self . MainRules . AddRange ( r )
 
-  r:=TSynRange.Create('"','"');
-  r.Name:='Strings ".."';
-  r.DefaultAttri.Foreground:=clRed;
-  r.DefaultAttri.Background:=clWhite;
-  r.NumberAttri.Foreground:=clRed;
-  r.NumberAttri.Background:=clWhite;
-  r.CaseSensitive:=false;
-  r.OpenSymbol.BrakeType:=btAny;
-  self.MainRules.AddRange(r);
+    r := TSynRange . Create ( '"' , '"' )
+    r . Name := 'Strings ".."'
+    r . DefaultAttri . Foreground := clRed
+    r . DefaultAttri . Background := clWhite
+    r . NumberAttri . Foreground := clRed
+    r . NumberAttri . Background := clWhite
+    r . CaseSensitive := false
+    r . OpenSymbol . BrakeType := btAny
+    self . MainRules . AddRange ( r )
 
-  r:=TSynRange.Create('{','}');
-  r.Name:='Remarks {..}';
-  r.DefaultAttri.Foreground:=clNavy;
-  r.DefaultAttri.Background:=clWhite;
-  r.NumberAttri.Foreground:=clNavy;
-  r.NumberAttri.Background:=clWhite;
-  r.CaseSensitive:=false;
-  r.OpenSymbol.BrakeType:=btAny;
-  self.MainRules.AddRange(r);
+    r := TSynRange . Create ( '{' , '}' )
+    r . Name := 'Remarks {..}'
+    r . DefaultAttri . Foreground := clNavy
+    r . DefaultAttri . Background := clWhite
+    r . NumberAttri . Foreground := clNavy
+    r . NumberAttri . Background := clWhite
+    r . CaseSensitive := false
+    r . OpenSymbol . BrakeType := btAny
+    self . MainRules . AddRange ( r )
 
-  r:=TSynRange.Create('(*','*)');
-  r.Name:='Remarks (*..*)';
-  r.DefaultAttri.Foreground:=clNavy;
-  r.DefaultAttri.Background:=clWhite;
-  r.NumberAttri.Foreground:=clNavy;
-  r.NumberAttri.Background:=clWhite;
-  r.CaseSensitive:=false;
-  r.OpenSymbol.BrakeType:=btAny;
-  self.MainRules.AddRange(r);
+    r := TSynRange . Create ( '(*' , '*)' )
+    r . Name := 'Remarks (*..*)'
+    r . DefaultAttri . Foreground := clNavy
+    r . DefaultAttri . Background := clWhite
+    r . NumberAttri . Foreground := clNavy
+    r . NumberAttri . Background := clWhite
+    r . CaseSensitive := false
+    r . OpenSymbol . BrakeType := btAny
+    self . MainRules . AddRange ( r )
 
-  r:=TSynRange.Create('/*','*/');
-  r.Name:='Remarks /*..*/';
-  r.DefaultAttri.Foreground:=clNavy;
-  r.DefaultAttri.Background:=clWhite;
-  r.NumberAttri.Foreground:=clNavy;
-  r.NumberAttri.Background:=clWhite;
-  r.CaseSensitive:=false;
-  r.OpenSymbol.BrakeType:=btAny;
-  self.MainRules.AddRange(r);
+    r := TSynRange . Create ( '/*' , '*/' )
+    r . Name := 'Remarks /*..*/'
+    r . DefaultAttri . Foreground := clNavy
+    r . DefaultAttri . Background := clWhite
+    r . NumberAttri . Foreground := clNavy
+    r . NumberAttri . Background := clWhite
+    r . CaseSensitive := false
+    r . OpenSymbol . BrakeType := btAny
+    self . MainRules . AddRange ( r )
 
-  kw:=TSynSymbolGroup.Create('',TLazEditHighlighterAttributes.Create('unknown'));
-  kw.Name:='Key words';
-  kw.Attribs.Foreground:=clGreen;
-  kw.Attribs.Background:=clWhite;
-  self.MainRules.AddSymbolGroup(kw);
-end;
+    kw := TSynSymbolGroup . Create ( '' , TLazEditHighlighterAttributes . Create ( 'unknown' ) )
+    kw . Name := 'Key words'
+    kw . Attribs . Foreground := clGreen
+    kw . Attribs . Background := clWhite
+    self . MainRules . AddSymbolGroup ( kw )
 
-procedure TSynUniSyn.Prepare;
-begin
- fMainRules.Prepare(fMainRules);
-end;
+procedure TSynUniSyn . Prepare:
+    fMainRules . Prepare ( fMainRules )
 
+procedure TSynUniSyn . NullProc:
+    // fEol:=True;
 
-procedure TSynUniSyn.NullProc;
-begin
-// fEol:=True;
-end;
+procedure TSynUniSyn . Reset:
+    fMainRules . Reset
 
-procedure TSynUniSyn.Reset;
-begin
- fMainRules.Reset;
-end;
+procedure TSynUniSyn . SaveToStream ( aDst : TStream ):
 
-procedure TSynUniSyn.SaveToStream(aDst: TStream);
+    procedure WriteString ( const aStr : string ):
+        aDst . Write ( aStr [ 1 ] , Length ( aStr ) )
+        aDst . Write ( #10#13 , 1 )
 
-  procedure WriteString(const aStr: string);
-  begin
-    aDst.Write( aStr[1], Length(aStr) );
-    aDst.Write( #10#13, 1 );
-  end;
+    Function Indent ( i : integer ) : string:
+        SetLength ( Result , i )
+        FillChar ( Result [ 1 ] , i , #32 )
 
-  Function Indent(i:integer):string;
-  begin
-    SetLength( Result, i );
-    FillChar( Result[1], i, #32 );
-  end;
+    Function GetValidValue ( Value : string ) : string:
+        Value := StringReplace ( Value , '&' , '&amp;' , [ rfReplaceAll , rfIgnoreCase ] )
+        Value := StringReplace ( Value , '<' , '&lt;' , [ rfReplaceAll , rfIgnoreCase ] )
+        Value := StringReplace ( Value , '"' , '&qt;' , [ rfReplaceAll , rfIgnoreCase ] )
+        Result := StringReplace ( Value , '>' , '&gt;' , [ rfReplaceAll , rfIgnoreCase ] )
 
-  Function GetValidValue(Value:string):string;
-  begin
-    Value:=StringReplace(Value,'&','&amp;',[rfReplaceAll, rfIgnoreCase]);
-    Value:=StringReplace(Value,'<','&lt;',[rfReplaceAll, rfIgnoreCase]);
-    Value:=StringReplace(Value,'"','&qt;',[rfReplaceAll, rfIgnoreCase]);
-    Result:=StringReplace(Value,'>','&gt;',[rfReplaceAll, rfIgnoreCase]);
-  end;
+    Procedure InsertTag ( Ind : integer ; Name : string ; Value : string ):
+        WriteString ( Format ( '%s<%s>%s</%s>' , [ Indent ( Ind ) , Name , GetValidValue ( Value ) , Name ] ) )
 
-  Procedure InsertTag(Ind:integer; Name:string; Value:string);
-  begin
-    WriteString( Format('%s<%s>%s</%s>',[Indent(Ind),Name,GetValidValue(Value),Name]) );
-  end;
+    ////TL Removed the default, optional parameters...
+    ////TL and will explicitly state them in calls.
+    ////TL Procedure OpenTag(Ind:integer; Name:string;Param:string='';ParamValue:string='');
+    Procedure OpenTag ( Ind : integer ; Name : string ; Param : string ; ParamValue : string ):
+        if Param = '' then:
+            WriteString ( Format ( '%s<%s>' , [ Indent ( Ind ) , Name ] ) )
+        else:
+            WriteString ( Format ( '%s<%s %s="%s">' , [ Indent ( Ind ) , Name , Param , GetValidValue ( ParamValue ) ] ) )
 
-  ////TL Removed the default, optional parameters...
-  ////TL and will explicitly state them in calls.
-  ////TL Procedure OpenTag(Ind:integer; Name:string;Param:string='';ParamValue:string='');
-  Procedure OpenTag(Ind:integer; Name:string;Param:string;ParamValue:string);
-  begin
-    if Param='' then
-      WriteString(Format('%s<%s>',[Indent(Ind),Name]))
-    else
-      WriteString(Format('%s<%s %s="%s">',[Indent(Ind),Name, Param, GetValidValue(ParamValue)]));
-  end;
+    Procedure SaveColor ( MainTag : string ; Ind , Fore , Back : integer ; Style : TFontStyles ):
+        ////TL Add missing null parameters
+        OpenTag ( Ind , MainTag , '' , '' )
+        InsertTag ( Ind + 1 , 'Back' , Inttostr ( Back ) )
+        InsertTag ( Ind + 1 , 'Fore' , Inttostr ( Fore ) )
+        InsertTag ( Ind + 1 , 'Style' , Fs2String ( Style ) )
+        ////TL Add missing null parameters
+        OpenTag ( Ind , '/' + MainTag , '' , '' )
 
-  Procedure SaveColor(MainTag:string; Ind, Fore, Back:integer; Style:TFontStyles);
-  begin
-    ////TL Add missing null parameters
-    OpenTag(Ind, MainTag,'','');
-    InsertTag(Ind+1, 'Back', Inttostr(Back));
-    InsertTag(Ind+1, 'Fore', Inttostr(Fore));
-    InsertTag(Ind+1, 'Style', Fs2String(Style));
-    ////TL Add missing null parameters
-    OpenTag(Ind, '/'+MainTag,'','');
-  end;
+    Procedure SaveKWGroup ( Ind : integer ; G : TSynSymbolGroup ):
+        var
+            i : integer
+        OpenTag ( Ind , 'KW' , 'Name' , G . Name )
+        SaveColor ( 'Attri' , Ind + 1 , G . Attribs . Foreground , G . Attribs . Background , G . Attribs . Style )
+        For i := 0 to G . KeywordsList . Count - 1 do:
+            InsertTag ( Ind + 1 , 'W' , G . KeywordsList [ i ] )
+        ////TL Add missing null parameters
+        OpenTag ( Ind , '/KW' , '' , '' )
 
-  Procedure SaveKWGroup(Ind:integer;G:TSynSymbolGroup);
-    var i:integer;
-  begin
-    OpenTag(Ind, 'KW', 'Name', G.Name);
-    SaveColor('Attri',Ind+1, G.Attribs.Foreground, G.Attribs.Background, G.Attribs.Style);
-    For i:=0 to G.KeywordsList.Count-1 do InsertTag(Ind+1, 'W', G.KeywordsList[i]);
-    ////TL Add missing null parameters
-    OpenTag(Ind, '/KW','','');
-  end;
+    Procedure SaveRange ( Ind : integer ; R : TSynRange ):
+        var
+            i : integer
+        Procedure InsertTagBool ( Ind : integer ; Name : string ; Value : Boolean ):
+            if Value then:
+                WriteString ( Format ( '%s<%s>True</%s>' , [ Indent ( Ind ) , Name , Name ] ) )
+            else:
+                WriteString ( Format ( '%s<%s>False</%s>' , [ Indent ( Ind ) , Name , Name ] ) )
 
-  Procedure SaveRange(Ind:integer;R:TSynRange);
-  var i:integer;
-    Procedure InsertTagBool(Ind:integer; Name:string; Value:Boolean);
-    begin
-      if Value then
-        WriteString(Format('%s<%s>True</%s>',[Indent(Ind),Name,Name]))
-      else
-        WriteString(Format('%s<%s>False</%s>',[Indent(Ind),Name,Name]))
-    end;
+        Procedure SaveRangeColor ( Ind : integer ; R : TSynRange ):
+            SaveColor ( 'Def' , Ind , R . DefaultAttri . Foreground , R . DefaultAttri . Background , R . DefaultAttri . Style )
+            SaveColor ( 'Num' , Ind , R . NumberAttri . Foreground , R . NumberAttri . Background , R . NumberAttri . Style )
 
-    Procedure SaveRangeColor(Ind:integer;R:TSynRange);
-    begin
-      SaveColor('Def', Ind, R.DefaultAttri.Foreground, R.DefaultAttri.Background, R.DefaultAttri.Style);
-      SaveColor('Num', Ind, R.NumberAttri.Foreground, R.NumberAttri.Background, R.NumberAttri.Style);
-    end;
+        OpenTag ( Ind , 'Range' , 'Name' , R . Name )
+        SaveRangeColor ( Ind , R )
+        InsertTag ( Ind , 'OpenSymbol' , R . OpenSymbol . Symbol )
+        InsertTag ( Ind , 'CloseSymbol' , R . CloseSymbol . Symbol )
 
-  begin
-    OpenTag(Ind, 'Range', 'Name',R.Name);
-    SaveRangeColor(Ind, R);
-    InsertTag(Ind, 'OpenSymbol', R.OpenSymbol.Symbol);
-    InsertTag(Ind, 'CloseSymbol', R.CloseSymbol.Symbol);
+        InsertTag ( Ind , 'DelimiterChars' , Set2String ( R . TermSymbols ) )
+        if R . OpenSymbol . BrakeType = btAny then:
+            InsertTag ( Ind , 'AnyTerm' , 'True' )
+        else:
+            InsertTag ( Ind , 'AnyTerm' , 'False' )
+        InsertTagBool ( Ind , 'CloseOnTerm' , R . CloseOnTerm )
+        InsertTagBool ( Ind , 'CloseOnEol' , R . CloseOnEol )
+        InsertTagBool ( Ind , 'CaseSensitive' , R . CaseSensitive )
+        For i := 0 to R . SymbolGroupCount - 1 do:
+            SaveKWGroup ( Ind , R . SymbolGroups [ i ] )
+        For i := 0 to R . RangeCount - 1 do:
+            SaveRange ( Ind + 1 , R . Ranges [ i ] )
+        ////TL Add missing null parameters
+        OpenTag ( Ind , '/Range' , '' , '' )
 
-    InsertTag(Ind, 'DelimiterChars', Set2String(R.TermSymbols));
-    if R.OpenSymbol.BrakeType=btAny then
-      InsertTag(Ind, 'AnyTerm', 'True')
-    else
-      InsertTag(Ind, 'AnyTerm', 'False');
-    InsertTagBool(Ind, 'CloseOnTerm', R.CloseOnTerm);
-    InsertTagBool(Ind, 'CloseOnEol', R.CloseOnEol);
-    InsertTagBool(Ind, 'CaseSensitive', R.CaseSensitive);
-    For i:=0 to R.SymbolGroupCount-1 do SaveKWGroup(Ind, R.SymbolGroups[i]);
-    For i:=0 to R.RangeCount-1 do SaveRange(Ind+1, R.Ranges[i]);
-    ////TL Add missing null parameters
-    OpenTag(Ind, '/Range','','');
-  end;
+    Procedure SaveInfo:
+        var
+            i : integer
+        ////TL Add missing null parameters to all the OpenTag calls
+        OpenTag ( 1 , 'Info' , '' , '' )
 
-  Procedure SaveInfo;
-    var i:integer;
-  begin
-    ////TL Add missing null parameters to all the OpenTag calls
-    OpenTag(1, 'Info','','');
+        OpenTag ( 2 , 'General' , '' , '' )
+        InsertTag ( 3 , 'Name' , info . General . Name )
+        InsertTag ( 3 , 'FileTypeName' , info . General . FileTypeName )
+        InsertTag ( 3 , 'Layout' , info . General . Layout )
+        OpenTag ( 2 , '/General' , '' , '' )
 
-    OpenTag(2, 'General','','');
-    InsertTag(3, 'Name', info.General.Name);
-    InsertTag(3, 'FileTypeName', info.General.FileTypeName);
-    InsertTag(3, 'Layout', info.General.Layout);
-    OpenTag(2, '/General','','');
+        OpenTag ( 2 , 'Author' , '' , '' )
+        InsertTag ( 3 , 'Name' , info . Author . Name )
+        InsertTag ( 3 , 'Email' , info . Author . Email )
+        InsertTag ( 3 , 'Web' , info . Author . Web )
+        InsertTag ( 3 , 'Copyright' , info . Author . Copyright )
+        InsertTag ( 3 , 'Company' , info . Author . Company )
+        InsertTag ( 3 , 'Remark' , info . Author . Remark )
+        OpenTag ( 2 , '/Author' , '' , '' )
 
-    OpenTag(2, 'Author','','');
-    InsertTag(3, 'Name', info.Author.Name);
-    InsertTag(3, 'Email', info.Author.Email);
-    InsertTag(3, 'Web', info.Author.Web);
-    InsertTag(3, 'Copyright', info.Author.Copyright);
-    InsertTag(3, 'Company', info.Author.Company);
-    InsertTag(3, 'Remark', info.Author.Remark);
-    OpenTag(2, '/Author','','');
+        OpenTag ( 2 , 'Version' , '' , '' )
+        InsertTag ( 3 , 'Version' , inttostr ( Info . Version . Version ) )
+        InsertTag ( 3 , 'Revision' , inttostr ( Info . Version . Revision ) )
+        InsertTag ( 3 , 'Date' , floattostr ( Info . Version . ReleaseDate ) )
+        case Info . Version . VersionType of:
+            vtInternalTest:
+                InsertTag ( 3 , 'Type' , 'Internal Test' )
+            vtBeta:
+                InsertTag ( 3 , 'Type' , 'Beta' )
+            vtRelease:
+                InsertTag ( 3 , 'Type' , 'Release' )
+        OpenTag ( 2 , '/Version' , '' , '' )
 
-    OpenTag(2, 'Version','','');
-    InsertTag(3, 'Version', inttostr(Info.Version.Version));
-    InsertTag(3, 'Revision', inttostr(Info.Version.Revision));
-    InsertTag(3, 'Date', floattostr(Info.Version.ReleaseDate));
-    case Info.Version.VersionType of
-      vtInternalTest: InsertTag(3, 'Type', 'Internal Test');
-      vtBeta: InsertTag(3, 'Type', 'Beta');
-      vtRelease: InsertTag(3, 'Type', 'Release');
-    end;
-    OpenTag(2, '/Version','','');
+        OpenTag ( 2 , 'History' , '' , '' )
+        for i := 0 to Info . history . count - 1 do:
+            InsertTag ( 3 , 'H' , Info . history [ i ] )
+        OpenTag ( 2 , '/History' , '' , '' )
 
-    OpenTag(2, 'History','','');
-    for i:=0 to Info.history.count-1 do InsertTag(3, 'H', Info.history[i]);
-    OpenTag(2, '/History','','');
+        OpenTag ( 2 , 'Sample' , '' , '' )
+        for i := 0 to Info . Sample . count - 1 do:
+            InsertTag ( 3 , 'S' , Info . Sample [ i ] )
+        OpenTag ( 2 , '/Sample' , '' , '' )
 
-    OpenTag(2, 'Sample','','');
-    for i:=0 to Info.Sample.count-1 do InsertTag(3, 'S', Info.Sample[i]);
-    OpenTag(2, '/Sample','','');
+        OpenTag ( 1 , '/Info' , '' , '' )
 
-    OpenTag(1, '/Info','','');
-  end;
+    OpenTag ( 0 , 'UniHighlighter' , '' , '' )
+    OpenTag ( 1 , 'ImportantInfo' , '' , '' )
+    WriteString ( Indent ( 2 ) + '******* Please read carefully *************************' )
+    WriteString ( Indent ( 2 ) + '* Please, make any changes in this file very carefuly!*' )
+    WriteString ( Indent ( 2 ) + '* It is much more convinient to use native designer! *' )
+    WriteString ( Indent ( 2 ) + '*******************************************************' )
+    OpenTag ( 1 , '/ImportantInfo' , '' , '' )
+    SaveInfo
+    SaveRange ( 1 , self . MainRules )
+    InsertTag ( 1 , 'CopyRight' , 'Rule file for UniHighlighter Delphi component (Copyright(C) Fantasist(walking_in_the_sky@yahoo.com), Vit(nevzorov@yahoo.com), 2002)' )
+    OpenTag ( 0 , '/UniHighlighter' , '' , '' )
 
-begin
-  OpenTag(0, 'UniHighlighter','','');
-  OpenTag(1, 'ImportantInfo','','');
-  WriteString(Indent(2)+'******* Please read carefully *************************');
-  WriteString(Indent(2)+'* Please, make any changes in this file very carefuly!*');
-  WriteString(Indent(2)+'* It is much more convinient to use native designer!  *');
-  WriteString(Indent(2)+'*******************************************************');
-  OpenTag(1, '/ImportantInfo','','');
-  SaveInfo;
-  SaveRange(1, self.MainRules);
-  InsertTag(1, 'CopyRight','Rule file for UniHighlighter Delphi component (Copyright(C) Fantasist(walking_in_the_sky@yahoo.com), Vit(nevzorov@yahoo.com), 2002)');
-  OpenTag(0, '/UniHighlighter','','');
-end;
-
-
-procedure TSynUniSyn.LoadFromStream(aSrc: TStream);
-{  type
+procedure TSynUniSyn . LoadFromStream ( aSrc : TStream ):
+    {  type
     TParserState=(psTagWaiting,psTagReading,psDataReading);
 
   type TParsingSection=(psNone, psInitialized, psMainRange, psRange);
@@ -2224,438 +1917,385 @@ procedure TSynUniSyn.LoadFromStream(aSrc: TStream);
   end;
 
 }
-var
-  buf,sav:PChar;
-  BufSize:Integer;
-  CurTagIndex:Integer;
-  LineNumber:integer;
-  Param:string;
-  xmlInfoTags:TStringList;
-
-
-  function GetReplacement:string;
-  var
-    sPos:PChar;
-  begin
-    Result:='';
-    sPos:=buf;
-    inc(buf);
-    if buf^='l' then begin
-      Inc(buf);
-      if buf^='t' then begin
-        Inc(buf);
-        if buf^=';' then
-          Result:='<';
-      end;
-    end
-    else
-    if buf^='g' then begin
-      Inc(buf);
-      if buf^='t' then begin
-        Inc(buf);
-        if buf^=';' then
-          Result:='>';
-      end;
-    end
-    else
-    if buf^='q' then begin
-      Inc(buf);
-      if buf^='t' then begin
-        Inc(buf);
-        if buf^=';' then
-          Result:='"';
-      end;
-    end
-    else
-    if buf^='a' then begin
-      Inc(buf);
-      if buf^='m' then begin
-        Inc(buf);
-        if buf^='p' then begin
-          Inc(buf);
-          if buf^=';' then
-            Result:='&';
-        end;
-      end;
-    end;
-    if Result='' then
-    begin
-      Dec(buf);
-      SetLength(Result,Cardinal(buf)-Cardinal(sPos));
-      Move(sPos^,pointer(Result)^,Cardinal(buf)-Cardinal(sPos));
-    end
-    else
-     Inc(buf);
-  end;
-  ////TL Removed optional default parameter assignment... fixed in the calls
-  ////TL function GetNextTag(var Idx:Integer; var TagParam:string; IgnoreUnknown:boolean=false):boolean;
-  function GetNextTag(var Idx:Integer; var TagParam:string; IgnoreUnknown:boolean):boolean;
-  var
-   s,stmp:string;
-   sPos:PChar;
-  begin
-    Idx:=-1;
-    Result:=True;
-    TagParam:='';
-    while buf^<>'<' do
-    begin
-      if buf^=#0 then exit;
-      if buf^=#13 then Inc(LineNumber);
-      Inc(buf);
-    end;
-    Inc(buf);
-    while (buf^=#32) do
-      if (buf^=#0) or (buf^=#13) then
-         raise Exception.Create('Unexpected end of line. Line '+IntToStr(LineNumber))
-      else Inc(buf);
-
-    if buf^='/' then
-    begin
-      Result:=False;
-      inc(buf);
-    end;
-    sPos:=buf;
-    while (buf^<>#32) and (buf^<>'>') do
-      if (buf^=#0) or (buf^=#13) then
-         raise Exception.Create('Unexpected end of line. Line '+IntToStr(LineNumber))
-      else Inc(buf);
-    SetLength(s,Cardinal(buf)-Cardinal(sPos));
-    move(sPos^,pointer(s)^,Cardinal(buf)-Cardinal(sPos));
-
-    if (not xmlInfoTags.Find(s,Idx)) then
-     if (not IgnoreUnknown) then
-       raise Exception.Create('Tag "'+s+'" is unknown (line '+IntToStr(LineNumber) +')')
-     else
-     begin
-       Idx:=-1; Result:=True;
-       exit;
-     end;
-
-    while buf^<>'>' do
-    begin
-      if (buf^=#0) or (buf^=#13) then
-         raise Exception.Create('Unexpected end of line. Line '+IntToStr(LineNumber));
-      if buf^='"' then
-      begin
-        inc(buf);
-        sPos:=buf;
-        stmp:='';
-        while (buf^<>'"') do
-          if buf^=#0 then begin Result:=False; exit; end
-          else if buf^='&' then
-          begin
-            SetLength(s,Cardinal(buf)-Cardinal(sPos));
-            move(sPos^,pointer(s)^,Cardinal(buf)-Cardinal(sPos));
-            stmp:=stmp+s+GetReplacement;
-            sPos:=buf;
-          end
-          else Inc(buf);
-        SetLength(s,Cardinal(buf)-Cardinal(sPos));
-        move(sPos^,pointer(s)^,Cardinal(buf)-Cardinal(sPos));
-        TagParam:=stmp+s;
-      end;
-      Inc(buf);
-    end;
-    Inc(buf);
-  end;
-
-
-  function GetData(TagIndex:integer):string;
-  var
-    s:string;
-    sPos:PChar;
-    idx:Integer;
-  begin
-    Result:='';
-    sPos:=buf;
-    while buf^<>'<' do
-    begin
-      if buf^='&' then
-      begin
-        SetLength(s,Cardinal(buf)-Cardinal(sPos));
-        move(sPos^,pointer(s)^,Cardinal(buf)-Cardinal(sPos));
-        Result:=Result+s+GetReplacement;
-        sPos:=buf;
-      end
-      else
-      if (buf^=#0) or (buf^=#13) then
-         raise Exception.Create('Unexpected end of line. Line '+IntToStr(LineNumber))
-      else Inc(buf);
-    end;
-    SetLength(s,Cardinal(buf)-Cardinal(sPos));
-    Move(sPos^,pointer(s)^,Cardinal(buf)-Cardinal(sPos));
-    Result:=Result+s;
-    ////TL Added 3rd parameter
-    if (GetNextTag(idx,s,false)) or (idx<>CurTagIndex) then
-       raise Exception.Create('Close tag: /'+xmlInfoTags[idx]+' is not found. Line '+IntToStr(LineNumber));
-  end;
-
-  procedure ReadInfo;
-
-    procedure ReadGeneral;
-    begin
-      ////TL Added 3rd parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-           xitName: info.General.Name:=GetData(xitName);
-           xitFileTypeName: info.General.FileTypeName:=GetData(xitFileTypeName);
-           xitLayout: info.General.Layout:=GetData(xitLayout);
-        else
-          raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitGeneral then
-         raise Exception.Create('Unexpected tag: /'+xmlInfoTags[curTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-    procedure ReadVersion;
-      function GetType(s:string):TVersionType;
-      begin
-        if s='Beta' then Result:=vtBeta else
-        if s='Release' then Result:=vtRelease else
-            Result:=vtInternalTest;
-      end;
-    begin
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-            xitVersion: info.Version.Version:=strtointdef(GetData(xitVersion),0);
-            xitRevision: info.Version.Revision:=strtointdef(GetData(xitRevision),0);
-            xitDate: info.Version.ReleaseDate:=strtointdef(GetData(xitDate),0);
-            xitType: info.Version.VersionType:=GetType(GetData(xitType));
-        else
-          raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitVersion then
-          raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-    procedure ReadAuthor;
-    begin
-      ////TL Added 3rd parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-            xitName: info.Author.Name:=GetData(xitName);
-            xitEmail: info.Author.Email:=GetData(xitEmail);
-            xitWeb: info.Author.Web:=GetData(xitWeb);
-            xitCopyright: info.Author.Copyright:=GetData(xitCopyright);
-            xitCompany: info.Author.Company:=GetData(xitCompany);
-            xitRemark: info.Author.Remark:=GetData(xitRemark);
-        else
-          raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitAuthor then
-          raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-    procedure ReadHistroy;
-    begin
-      ////TL Added 3rd parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-            xitH: info.history.add(GetData(xitH));
-        else
-          raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitHistory then
-          raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-    procedure ReadSample;
-    begin
-      info.Sample.Clear;
-      ////TL Added 3rd parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-           xitS: info.Sample.Add(GetData(xitS));
-        else
-          raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitSample then
-          raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-  begin
-    ////TL Added 3rd parameter
-    while GetNextTag(CurTagIndex,Param,false) do
-    begin
-      case CurTagIndex of
-        xitGeneral: ReadGeneral;
-        xitVersion: ReadVersion;
-        xitAuthor: ReadAuthor;
-        xitHistory:  ReadHistroy;
-        xitSample: ReadSample;
-      else
-        raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-      end;
-    end;
-    if CurTagIndex<>xitInfo then
-      raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-  end;
-
-  procedure ReadKW(SymbGr:TSynSymbolGroup);
-
-    procedure ReadAttri;
-    begin
-      ////TL Added 3rd parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-          xitBack: SymbGr.Attribs.Background:=strtointdef(GetData(xitBack),0);
-          xitFore: SymbGr.Attribs.Foreground:=strtointdef(GetData(xitFore),0);
-          xitStyle: SymbGr.Attribs.Style:=String2Fs(GetData(xitStyle));
-        else
-           raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitAttri then
-        raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
-
-  begin
-    ////TL Added 3rd parameter
-    while GetNextTag(CurTagIndex,Param,false) do
-    begin
-      case CurTagIndex of
-        xitAttri: ReadAttri;
-        xitW: SymbGr.KeywordsList.Add(GetData(xitW));
-      else
-         raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-      end;
-    end;
-    if CurTagIndex<>xitKW then
-      raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-  end;
-
-  procedure ReadRange(CurRange:TSynRange);
     var
-      NewRange:TSynRange;
-      NewSymbolGroup:TSynSymbolGroup;
+        buf , sav : PChar
+        BufSize : Integer
+        CurTagIndex : Integer
+        LineNumber : integer
+        Param : string
+        xmlInfoTags : TStringList
 
-    procedure ReadDef;
-    begin
-      ////TL Added 3rd parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-          xitBack: CurRange.DefaultAttri.Background:=strtointdef(GetData(xitBack),0);
-          xitFore: CurRange.DefaultAttri.Foreground:=strtointdef(GetData(xitFore),0);
-          xitStyle: CurRange.DefaultAttri.Style := String2Fs(GetData(xitStyle));
-        else
-           raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitDef then
-        raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
+    function GetReplacement : string:
+        var
+            sPos : PChar
+        Result := ''
+        sPos := buf
+        inc ( buf )
+        if buf ^= 'l' then:
+            Inc ( buf )
+            if buf ^= 't' then:
+                Inc ( buf )
+                if buf ^= ';' then:
+                    Result := '<'
+        else if buf ^= 'g' then:
+            Inc ( buf )
+            if buf ^= 't' then:
+                Inc ( buf )
+                if buf ^= ';' then:
+                    Result := '>'
+        else if buf ^= 'q' then:
+            Inc ( buf )
+            if buf ^= 't' then:
+                Inc ( buf )
+                if buf ^= ';' then:
+                    Result := '"'
+        else if buf ^= 'a' then:
+            Inc ( buf )
+            if buf ^= 'm' then:
+                Inc ( buf )
+                if buf ^= 'p' then:
+                    Inc ( buf )
+                    if buf ^= ';' then:
+                        Result := '&'
+        if Result = '' then:
+            Dec ( buf )
+            SetLength ( Result , Cardinal ( buf ) - Cardinal ( sPos ) )
+            Move ( sPos ^ , pointer ( Result ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
+        else:
+            Inc ( buf )
+    ////TL Removed optional default parameter assignment... fixed in the calls
+    ////TL function GetNextTag(var Idx:Integer; var TagParam:string; IgnoreUnknown:boolean=false):boolean;
+    function GetNextTag ( var Idx : Integer ; var TagParam : string ; IgnoreUnknown : boolean ) : boolean:
+        var
+            s , stmp : string
+            sPos : PChar
+        Idx := - 1
+        Result := True
+        TagParam := ''
+        while buf ^ <> '<' do:
+            if buf ^= #0 then:
+                exit
+            if buf ^= #13 then:
+                Inc ( LineNumber )
+            Inc ( buf )
+        Inc ( buf )
+        while ( buf ^= #32 ) do:
+            if ( buf ^= #0 ) or ( buf ^= #13 ) then:
+                raise Exception . Create ( 'Unexpected end of line. Line ' + IntToStr ( LineNumber ) )
+            else:
+                Inc ( buf )
 
-    procedure ReadNum;
-    begin
-      ////TL Added 3rd parameter
-      while GetNextTag(CurTagIndex,Param,false) do
-      begin
-        case CurTagIndex of
-          xitBack: CurRange.NumberAttri.Background:=strtointdef(GetData(xitBack),0);
-          xitFore: CurRange.NumberAttri.Foreground:=strtointdef(GetData(xitFore),0);
-          xitStyle: CurRange.DefaultAttri.Style:=String2Fs(GetData(xitStyle));
-        else
-           raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-        end;
-      end;
-      if CurTagIndex<>xitNum then
-        raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-    end;
+        if buf ^= '/' then:
+            Result := False
+            inc ( buf )
+        sPos := buf
+        while ( buf ^ <> #32 ) and ( buf ^ <> '>' ) do:
+            if ( buf ^= #0 ) or ( buf ^= #13 ) then:
+                raise Exception . Create ( 'Unexpected end of line. Line ' + IntToStr ( LineNumber ) )
+            else:
+                Inc ( buf )
+        SetLength ( s , Cardinal ( buf ) - Cardinal ( sPos ) )
+        move ( sPos ^ , pointer ( s ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
 
-  begin
-    ////TL Added 3rd parameter
-    while GetNextTag(CurTagIndex,Param,false) do
-    begin
-      case CurTagIndex of
-        xitDef: ReadDef;
-        xitOpenSymbol: CurRange.OpenSymbol.Symbol:=GetData(xitOpenSymbol);
-        xitCloseSymbol: CurRange.CloseSymbol.Symbol:=GetData(xitCloseSymbol);
-        xitCloseOnTerm: CurRange.CloseOnTerm:=CompareText(GetData(xitCloseOnTerm),'true')=0;
-        xitCloseOnEol: CurRange.CloseOnEol:=CompareText(GetData(xitCloseOnEol),'true')=0;
-        xitAnyTerm: if CompareText(GetData(xitAnyTerm),'true')=0 then
-                      CurRange.OpenSymbol.BrakeType:=btAny
-                    else
-                      CurRange.OpenSymbol.BrakeType:=btTerm;
-        xitDelimiterChars: CurRange.TermSymbols:=String2Set(GetData(xitDelimiterChars));
-        xitNum: ReadNum;
-        xitCaseSensitive: CurRange.CaseSensitive:=CompareText(GetData(xitCaseSensitive),'true')=0;
-        xitKW: begin
-                 NewSymbolGroup:=TSynSymbolGroup.Create('',CurRange.AddNewAttribs('unknown'));
-                 NewSymbolGroup.Name:=Param;
-                 CurRange.AddSymbolGroup(NewSymbolGroup);
-                 ReadKW(NewSymbolGroup);
-               end;
-        xitRange:
-                 begin
+        if ( not xmlInfoTags . Find ( s , Idx ) ) then:
+            if ( not IgnoreUnknown ) then:
+                raise Exception . Create ( 'Tag "' + s + '" is unknown (line ' + IntToStr ( LineNumber ) + ')' )
+            else:
+                Idx := - 1
+                Result := True
+                exit
+
+        while buf ^ <> '>' do:
+            if ( buf ^= #0 ) or ( buf ^= #13 ) then:
+                raise Exception . Create ( 'Unexpected end of line. Line ' + IntToStr ( LineNumber ) )
+            if buf ^= '"' then:
+                inc ( buf )
+                sPos := buf
+                stmp := ''
+                while ( buf ^ <> '"' ) do:
+                    if buf ^= #0 then:
+                        Result := False
+                        exit
+                    else if buf ^= '&' then:
+                        SetLength ( s , Cardinal ( buf ) - Cardinal ( sPos ) )
+                        move ( sPos ^ , pointer ( s ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
+                        stmp := stmp + s + GetReplacement
+                        sPos := buf
+                    else:
+                        Inc ( buf )
+                SetLength ( s , Cardinal ( buf ) - Cardinal ( sPos ) )
+                move ( sPos ^ , pointer ( s ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
+                TagParam := stmp + s
+            Inc ( buf )
+        Inc ( buf )
+
+    function GetData ( TagIndex : integer ) : string:
+        var
+            s : string
+            sPos : PChar
+            idx : Integer
+        Result := ''
+        sPos := buf
+        while buf ^ <> '<' do:
+            if buf ^= '&' then:
+                SetLength ( s , Cardinal ( buf ) - Cardinal ( sPos ) )
+                move ( sPos ^ , pointer ( s ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
+                Result := Result + s + GetReplacement
+                sPos := buf
+            else if ( buf ^= #0 ) or ( buf ^= #13 ) then:
+                raise Exception . Create ( 'Unexpected end of line. Line ' + IntToStr ( LineNumber ) )
+            else:
+                Inc ( buf )
+        SetLength ( s , Cardinal ( buf ) - Cardinal ( sPos ) )
+        Move ( sPos ^ , pointer ( s ) ^ , Cardinal ( buf ) - Cardinal ( sPos ) )
+        Result := Result + s
+        ////TL Added 3rd parameter
+        if ( GetNextTag ( idx , s , false ) ) or ( idx <> CurTagIndex ) then:
+            raise Exception . Create ( 'Close tag: /' + xmlInfoTags [ idx ] + ' is not found. Line ' + IntToStr ( LineNumber ) )
+
+    procedure ReadInfo:
+
+        procedure ReadGeneral:
+            ////TL Added 3rd parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitName:
+                        info . General . Name := GetData ( xitName )
+                    xitFileTypeName:
+                        info . General . FileTypeName := GetData ( xitFileTypeName )
+                    xitLayout:
+                        info . General . Layout := GetData ( xitLayout )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitGeneral then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ curTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        procedure ReadVersion:
+            function GetType ( s : string ) : TVersionType:
+                if s = 'Beta' then:
+                    Result := vtBeta
+                else if s = 'Release' then:
+                    Result := vtRelease
+                else:
+                    Result := vtInternalTest
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitVersion:
+                        info . Version . Version := strtointdef ( GetData ( xitVersion ) , 0 )
+                    xitRevision:
+                        info . Version . Revision := strtointdef ( GetData ( xitRevision ) , 0 )
+                    xitDate:
+                        info . Version . ReleaseDate := strtointdef ( GetData ( xitDate ) , 0 )
+                    xitType:
+                        info . Version . VersionType := GetType ( GetData ( xitType ) )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitVersion then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        procedure ReadAuthor:
+            ////TL Added 3rd parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitName:
+                        info . Author . Name := GetData ( xitName )
+                    xitEmail:
+                        info . Author . Email := GetData ( xitEmail )
+                    xitWeb:
+                        info . Author . Web := GetData ( xitWeb )
+                    xitCopyright:
+                        info . Author . Copyright := GetData ( xitCopyright )
+                    xitCompany:
+                        info . Author . Company := GetData ( xitCompany )
+                    xitRemark:
+                        info . Author . Remark := GetData ( xitRemark )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitAuthor then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        procedure ReadHistroy:
+            ////TL Added 3rd parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitH:
+                        info . history . add ( GetData ( xitH ) )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitHistory then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        procedure ReadSample:
+            info . Sample . Clear
+            ////TL Added 3rd parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitS:
+                        info . Sample . Add ( GetData ( xitS ) )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitSample then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        ////TL Added 3rd parameter
+        while GetNextTag ( CurTagIndex , Param , false ) do:
+            case CurTagIndex of:
+                xitGeneral:
+                    ReadGeneral
+                xitVersion:
+                    ReadVersion
+                xitAuthor:
+                    ReadAuthor
+                xitHistory:
+                    ReadHistroy
+                xitSample:
+                    ReadSample
+                else:
+                    raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+        if CurTagIndex <> xitInfo then:
+            raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+    procedure ReadKW ( SymbGr : TSynSymbolGroup ):
+
+        procedure ReadAttri:
+            ////TL Added 3rd parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitBack:
+                        SymbGr . Attribs . Background := strtointdef ( GetData ( xitBack ) , 0 )
+                    xitFore:
+                        SymbGr . Attribs . Foreground := strtointdef ( GetData ( xitFore ) , 0 )
+                    xitStyle:
+                        SymbGr . Attribs . Style := String2Fs ( GetData ( xitStyle ) )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitAttri then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        ////TL Added 3rd parameter
+        while GetNextTag ( CurTagIndex , Param , false ) do:
+            case CurTagIndex of:
+                xitAttri:
+                    ReadAttri
+                xitW:
+                    SymbGr . KeywordsList . Add ( GetData ( xitW ) )
+                else:
+                    raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+        if CurTagIndex <> xitKW then:
+            raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+    procedure ReadRange ( CurRange : TSynRange ):
+        var
+            NewRange : TSynRange
+            NewSymbolGroup : TSynSymbolGroup
+
+        procedure ReadDef:
+            ////TL Added 3rd parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitBack:
+                        CurRange . DefaultAttri . Background := strtointdef ( GetData ( xitBack ) , 0 )
+                    xitFore:
+                        CurRange . DefaultAttri . Foreground := strtointdef ( GetData ( xitFore ) , 0 )
+                    xitStyle:
+                        CurRange . DefaultAttri . Style := String2Fs ( GetData ( xitStyle ) )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitDef then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        procedure ReadNum:
+            ////TL Added 3rd parameter
+            while GetNextTag ( CurTagIndex , Param , false ) do:
+                case CurTagIndex of:
+                    xitBack:
+                        CurRange . NumberAttri . Background := strtointdef ( GetData ( xitBack ) , 0 )
+                    xitFore:
+                        CurRange . NumberAttri . Foreground := strtointdef ( GetData ( xitFore ) , 0 )
+                    xitStyle:
+                        CurRange . DefaultAttri . Style := String2Fs ( GetData ( xitStyle ) )
+                    else:
+                        raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+            if CurTagIndex <> xitNum then:
+                raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+
+        ////TL Added 3rd parameter
+        while GetNextTag ( CurTagIndex , Param , false ) do:
+            case CurTagIndex of:
+                xitDef:
+                    ReadDef
+                xitOpenSymbol:
+                    CurRange . OpenSymbol . Symbol := GetData ( xitOpenSymbol )
+                xitCloseSymbol:
+                    CurRange . CloseSymbol . Symbol := GetData ( xitCloseSymbol )
+                xitCloseOnTerm:
+                    CurRange . CloseOnTerm := CompareText ( GetData ( xitCloseOnTerm ) , 'true' ) = 0
+                xitCloseOnEol:
+                    CurRange . CloseOnEol := CompareText ( GetData ( xitCloseOnEol ) , 'true' ) = 0
+                xitAnyTerm:
+                    if CompareText ( GetData ( xitAnyTerm ) , 'true' ) = 0 then:
+                        CurRange . OpenSymbol . BrakeType := btAny
+                    else:
+                        CurRange . OpenSymbol . BrakeType := btTerm
+                xitDelimiterChars:
+                    CurRange . TermSymbols := String2Set ( GetData ( xitDelimiterChars ) )
+                xitNum:
+                    ReadNum
+                xitCaseSensitive:
+                    CurRange . CaseSensitive := CompareText ( GetData ( xitCaseSensitive ) , 'true' ) = 0
+                xitKW:
+                    NewSymbolGroup := TSynSymbolGroup . Create ( '' , CurRange . AddNewAttribs ( 'unknown' ) )
+                    NewSymbolGroup . Name := Param
+                    CurRange . AddSymbolGroup ( NewSymbolGroup )
+                    ReadKW ( NewSymbolGroup )
+                xitRange:
                     ////TL added two default null string parameters
-                    NewRange:=TSynRange.Create('','');
-                    NewRange.Name:=Param;
-                    CurRange.AddRange(NewRange);
-                    ReadRange(NewRange);
-                 end;
-      else
-        raise Exception.Create('Unexpected tag: '+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-      end;
-    end;
-    if CurTagIndex<>xitRange then
-      raise Exception.Create('Unexpected tag: /'+xmlInfoTags[CurTagIndex]+' line '+IntToStr(LineNumber));
-  end;
+                    NewRange := TSynRange . Create ( '' , '' )
+                    NewRange . Name := Param
+                    CurRange . AddRange ( NewRange )
+                    ReadRange ( NewRange )
+                else:
+                    raise Exception . Create ( 'Unexpected tag: ' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
+        if CurTagIndex <> xitRange then:
+            raise Exception . Create ( 'Unexpected tag: /' + xmlInfoTags [ CurTagIndex ] + ' line ' + IntToStr ( LineNumber ) )
 
-begin
-  Clear;
+    Clear
 
-  try
-    BufSize:= aSrc.Size;
-    GetMem(buf,BufSize);
-    aSrc.ReadBuffer(buf^,BufSize);
-  except
-    FreeMem(buf);
-    raise;
-  end;
-  sav:=buf;
-  LineNumber:=0;
+    try:
+        BufSize := aSrc . Size
+        GetMem ( buf , BufSize )
+        aSrc . ReadBuffer ( buf ^ , BufSize )
+    except:
+        FreeMem ( buf )
+        raise
+    sav := buf
+    LineNumber := 0
 
-  xmlInfoTags := nil;
-  try
-    xmlInfoTags := TStringList.Create;
-    xmlInfoTags.Sorted := true;
-    BuildXMLIndexes( xmlInfoTags );
-    ////TL Added 3rd parameter
-    if (not GetNextTag(CurTagIndex,Param,false)) or (CurTagIndex<>xitUniHighlighter) then
-      raise exception.Create('Highlighter header tag ("<UniHighlighter>") was not found.');
+    xmlInfoTags := nil
+    try:
+        xmlInfoTags := TStringList . Create
+        xmlInfoTags . Sorted := true
+        BuildXMLIndexes ( xmlInfoTags )
+        ////TL Added 3rd parameter
+        if ( not GetNextTag ( CurTagIndex , Param , false ) ) or ( CurTagIndex <> xitUniHighlighter ) then:
+            raise exception . Create ( 'Highlighter header tag ("<UniHighlighter>") was not found.' )
 
-    while GetNextTag(CurTagIndex,Param,True) do
-    begin
-      case CurTagIndex of
-        xitInfo: ReadInfo;
-        xitRange:
-               begin
-                  self.MainRules.Name:=Param;
-                  ReadRange(self.MainRules);
-               end;
-        xitCopyRight: GetData(xitCopyRight);
-      end;
-    end;
-    if CurTagIndex<>xitUniHighlighter then
-      raise Exception.Create('Closing tag: /'+xmlInfoTags[xitUniHighlighter]+' was not found. Line '+IntToStr(LineNumber));
-  finally
-    FreeMem(sav);
-    xmlInfoTags.Free;
-  end;
+        while GetNextTag ( CurTagIndex , Param , True ) do:
+            case CurTagIndex of:
+                xitInfo:
+                    ReadInfo
+                xitRange:
+                    self . MainRules . Name := Param
+                    ReadRange ( self . MainRules )
+                xitCopyRight:
+                    GetData ( xitCopyRight )
+        if CurTagIndex <> xitUniHighlighter then:
+            raise Exception . Create ( 'Closing tag: /' + xmlInfoTags [ xitUniHighlighter ] + ' was not found. Line ' + IntToStr ( LineNumber ) )
+    finally:
+        FreeMem ( sav )
+        xmlInfoTags . Free
 
-{  ParsingSection:=psNone;
+    {  ParsingSection:=psNone;
   While not eof(f) do
     begin
       readln(f,s);
@@ -2668,127 +2308,92 @@ begin
       if R=nil then raise exception.Create('Highlighter is not valid. Check structure!');
     end;}
 
-  DefHighlightChange( Self );
-end;
+    DefHighlightChange ( Self )
 
-procedure TSynRange.DeleteRange(SynRange: TSynRange);
-begin
-  fSynRanges.Remove(SynRange);
-  SynRange.Free;
-end;
+procedure TSynRange . DeleteRange ( SynRange : TSynRange ):
+    fSynRanges . Remove ( SynRange )
+    SynRange . Free
 
-procedure TSynRange.DeleteRange(index: integer);
-begin
- TSynRange(fSynRanges[index]).Free;
- fSynRanges.Delete(index);
-end;
+procedure TSynRange . DeleteRange ( index : integer ):
+    TSynRange ( fSynRanges [ index ] ) . Free
+    fSynRanges . Delete ( index )
 
-procedure TSynRange.DeleteSymbolGroup(SymbolGroup: TSynSymbolGroup);
-begin
-  fSymbolGroups.Remove(SymbolGroup);
-  SymbolGroup.Free;
-end;
+procedure TSynRange . DeleteSymbolGroup ( SymbolGroup : TSynSymbolGroup ):
+    fSymbolGroups . Remove ( SymbolGroup )
+    SymbolGroup . Free
 
-procedure TSynRange.DeleteSymbolGroup(index: integer);
-begin
- TSynSymbolGroup(fSymbolGroups[index]).Free;
- fSymbolGroups.Delete(index);
-end;
+procedure TSynRange . DeleteSymbolGroup ( index : integer ):
+    TSynSymbolGroup ( fSymbolGroups [ index ] ) . Free
+    fSymbolGroups . Delete ( index )
 
-procedure TSynUniSyn.LoadFromFile(FileName: string);
-var
-  F: TFileStream;
-begin
-  if FileName = '' then
-    raise exception.Create('FileName is empty');
-  F:=TFileStream.Create(FileName,fmOpenRead or fmShareDenyWrite);
-  try
-    LoadFromStream( F );
-  finally
-    F.Free;
-  end;
-end;
+procedure TSynUniSyn . LoadFromFile ( FileName : string ):
+    var
+        F : TFileStream
+    if FileName = '' then:
+        raise exception . Create ( 'FileName is empty' )
+    F := TFileStream . Create ( FileName , fmOpenRead or fmShareDenyWrite )
+    try:
+        LoadFromStream ( F )
+    finally:
+        F . Free
 
-procedure TSynUniSyn.SaveToFile(FileName: string);
-var
-  F: TFileStream;
-begin
-  if FileName = '' then
-    raise exception.Create('FileName is empty');
-  F:=TFileStream.Create(FileName,fmOpenWrite or fmShareDenyNone);
-  try
-    SaveToStream( F );
-  finally
-    F.Free;
-  end;
-end;
+procedure TSynUniSyn . SaveToFile ( FileName : string ):
+    var
+        F : TFileStream
+    if FileName = '' then:
+        raise exception . Create ( 'FileName is empty' )
+    F := TFileStream . Create ( FileName , fmOpenWrite or fmShareDenyNone )
+    try:
+        SaveToStream ( F )
+    finally:
+        F . Free
 
-procedure TSynUniSyn.DefineProperties(Filer: TFiler);
-var
-  iHasData: boolean;
-begin
-  inherited;
-  if Filer.Ancestor <> nil then
-  begin
-    iHasData := True;
-  end
-  else
-    iHasData := MainRules.RangeCount > 0;
-  ////TL Added 2 @ prefixes
-  Filer.DefineProperty( 'Syntax', @ReadSyntax, @WriteSyntax, iHasData );
-end;
+procedure TSynUniSyn . DefineProperties ( Filer : TFiler ):
+    var
+        iHasData : boolean
+    inherited
+    if Filer . Ancestor <> nil then:
+        iHasData := True
+    else:
+        iHasData := MainRules . RangeCount > 0
+    ////TL Added 2 @ prefixes
+    Filer . DefineProperty ( 'Syntax' , @ ReadSyntax , @ WriteSyntax , iHasData )
 
-procedure TSynUniSyn.ReadSyntax(Reader: TReader);
-var
-  iBuffer: TStringStream;
-begin
-  iBuffer := nil;
-  try
-    iBuffer := TStringStream.Create( Reader.ReadString );
-    iBuffer.Position := 0;
-    LoadFromStream( iBuffer );
-  finally
-    iBuffer.Free;
-  end;
-end;
+procedure TSynUniSyn . ReadSyntax ( Reader : TReader ):
+    var
+        iBuffer : TStringStream
+    iBuffer := nil
+    try:
+        iBuffer := TStringStream . Create ( Reader . ReadString )
+        iBuffer . Position := 0
+        LoadFromStream ( iBuffer )
+    finally:
+        iBuffer . Free
 
-procedure TSynUniSyn.WriteSyntax(Writer: TWriter);
-var
-  iBuffer: TStringStream;
-begin
-  iBuffer := TStringStream.Create( '' );
-  try
-    SaveToStream( iBuffer );
-    iBuffer.Position := 0;
-    Writer.WriteString( iBuffer.DataString );
-  finally
-    iBuffer.Free;
-  end;
-end;
+procedure TSynUniSyn . WriteSyntax ( Writer : TWriter ):
+    var
+        iBuffer : TStringStream
+    iBuffer := TStringStream . Create ( '' )
+    try:
+        SaveToStream ( iBuffer )
+        iBuffer . Position := 0
+        Writer . WriteString ( iBuffer . DataString )
+    finally:
+        iBuffer . Free
 
-function TSynUniSyn.GetIdentChars: TSynIdentChars;
-begin
-  Result := [#32..#255] - fCurrentRule.TermSymbols;
-end;
+function TSynUniSyn . GetIdentChars : TSynIdentChars:
+    Result := [ #32 .. #255 ] - fCurrentRule . TermSymbols
 
-function TSynUniSyn.GetSampleSource: string;
-begin
-  Result := Info.Sample.Text;
-end;
+function TSynUniSyn . GetSampleSource : string:
+    Result := Info . Sample . Text
 
-procedure TSynUniSyn.SetSampleSource(Value: string);
-begin
-  Info.Sample.Text := Value;
-end;
+procedure TSynUniSyn . SetSampleSource ( Value : string ):
+    Info . Sample . Text := Value
 
-procedure Register;
-begin
-  RegisterComponents('SynEdit', [TSynUniSyn]);
-end;
+procedure Register:
+    RegisterComponents ( 'SynEdit' , [ TSynUniSyn ] )
 
 initialization
-  RegisterPlaceableHighlighter(TSynUniSyn);
+RegisterPlaceableHighlighter ( TSynUniSyn )
 
 end.
-
-

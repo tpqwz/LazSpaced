@@ -1,19 +1,14 @@
-program calleditorwithpkg;
+program calleditorwithpkg:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Interfaces, // this includes the LCL widgetset
-  Forms,
-  maincalleditor,
-  lazreport, lr_add_function;
+    // this includes the LCL widgetset
+    uses Interfaces , Forms , maincalleditor , lazreport , lr_add_function
 
-{$R calleditorwithpkg.res}
+    {$R calleditorwithpkg.res}
 
-begin
-  Application.Title := 'LazReport Tester';
-  Application.Initialize;
-  Application.CreateForm(TfrmMain, frmMain);
-  Application.Run;
-end.
-
+    Application . Title := 'LazReport Tester'
+    Application . Initialize
+    Application . CreateForm ( TfrmMain , frmMain )
+    Application . Run

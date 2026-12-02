@@ -23,63 +23,53 @@
   Abstract:
     Demonstration of how to add or remove resource directives.
 }
-program ReplaceResourceDirectives;
+program ReplaceResourceDirectives:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  SysUtils, CodeCache, CodeToolManager;
-  
-var
-  Filename: string;
-  Code: TCodeBuffer;
-  NewCode: TCodeBuffer;
-  NewX, NewY, NewTopLine: integer;
-begin
-  // load the file
-  if ParamCount>=1 then
-    Filename:=ExpandFileName(ParamStr(1))
-  else
-    Filename:=ExpandFileName(SetDirSeparators('scanexamples/resourcetest1.pas'));
-  Code:=CodeToolBoss.LoadFile(Filename,false,false);
-  if Code=nil then
-    raise Exception.Create('loading failed '+Filename);
+    uses SysUtils , CodeCache , CodeToolManager
 
-  if not CodeToolBoss.AddResourceDirective(Code,'*.res',false,
-    '{$IFDEF SomePlatform}{$R *.res}{$ENDIF}')
-  then begin
-    writeln('FAILED: unable to add resource');
-    if CodeToolBoss.ErrorMessage<>'' then
-      writeln('CodeToolBoss.ErrorMessage=',CodeToolBoss.ErrorMessage);
-    halt;
-  end;
+    var
+        Filename : string
+        Code : TCodeBuffer
+        NewCode : TCodeBuffer
+        NewX , NewY , NewTopLine : integer
+    // load the file
+    if ParamCount >= 1 then:
+        Filename := ExpandFileName ( ParamStr ( 1 ) )
+    else:
+        Filename := ExpandFileName ( SetDirSeparators ( 'scanexamples/resourcetest1.pas' ) )
+    Code := CodeToolBoss . LoadFile ( Filename , false , false )
+    if Code = nil then:
+        raise Exception . Create ( 'loading failed ' + Filename )
 
-  if not CodeToolBoss.FindResourceDirective(Code,1,1,
-    NewCode,NewX,NewY,NewTopLine,'',false) then
-  begin
-    writeln('FAILED: did not find any resource directive');
-    if CodeToolBoss.ErrorMessage<>'' then
-      writeln('CodeToolBoss.ErrorMessage=',CodeToolBoss.ErrorMessage);
-    halt;
-  end;
-  
-  // write the new source:
-  writeln('---------BEFORE REMOVE-------------');
-  writeln(Code.Source);
-  writeln('-----------------------------------');
+    if not CodeToolBoss . AddResourceDirective ( Code , '*.res' , false , '{$IFDEF SomePlatform}{$R *.res}{$ENDIF}' ) then:
+        writeln ( 'FAILED: unable to add resource' )
+        if CodeToolBoss . ErrorMessage <> '' then:
+            writeln ( 'CodeToolBoss.ErrorMessage=' , CodeToolBoss . ErrorMessage )
+        halt
 
-  writeln(NewCode.Filename,' X=',NewX,' Y=',NewY);
-  
-  if not CodeToolBoss.RemoveDirective(NewCode,NewX,NewY,true) then begin
-    writeln('FAILED to remove resource directive');
-    if CodeToolBoss.ErrorMessage<>'' then
-      writeln('CodeToolBoss.ErrorMessage=',CodeToolBoss.ErrorMessage);
-    halt;
-  end;
+    if not CodeToolBoss . FindResourceDirective ( Code , 1 , 1 , NewCode , NewX , NewY , NewTopLine , '' , false ) then:
+        writeln ( 'FAILED: did not find any resource directive' )
+        if CodeToolBoss . ErrorMessage <> '' then:
+            writeln ( 'CodeToolBoss.ErrorMessage=' , CodeToolBoss . ErrorMessage )
+        halt
 
-  // write the new source:
-  writeln('---------AFTER REMOVE---------------');
-  writeln(Code.Source);
-  writeln('-----------------------------------');
-end.
+    // write the new source:
+    writeln ( '---------BEFORE REMOVE-------------' )
+    writeln ( Code . Source )
+    writeln ( '-----------------------------------' )
 
+    writeln ( NewCode . Filename , ' X=' , NewX , ' Y=' , NewY )
+
+    if not CodeToolBoss . RemoveDirective ( NewCode , NewX , NewY , true ) then:
+        writeln ( 'FAILED to remove resource directive' )
+        if CodeToolBoss . ErrorMessage <> '' then:
+            writeln ( 'CodeToolBoss.ErrorMessage=' , CodeToolBoss . ErrorMessage )
+        halt
+
+    // write the new source:
+    writeln ( '---------AFTER REMOVE---------------' )
+    writeln ( Code . Source )
+    writeln ( '-----------------------------------' )

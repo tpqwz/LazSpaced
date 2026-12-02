@@ -7,46 +7,22 @@
  **********************************************************************
 }
 
-unit IconFinderCommon;
-{$mode objfpc}{$H+}
+unit IconFinderCommon
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 const
-  ICONFINDER_CONFIG_FILENAME = 'iconfindercfg.xml';
-  IMAGE_DIR = 'images/';
-  DEFAULT_IMAGE_FOLDERS: array[0..18] of String = (
-    'images/general_purpose/',  // only this one will be active by default
-    'images/actions/',
-    'images/codecompletion/',
-    'images/codeexplorer/',
-    'images/codetoolsdefines/',
-    'images/components/',
-    'images/componenttreeview/',
-    'images/debugger/',
+    ICONFINDER_CONFIG_FILENAME = 'iconfindercfg.xml'
+    IMAGE_DIR = 'images/'
+    // only this one will be active by default
     //'images/designer/',
-    'images/items/',
-    'images/lazdoc/',
-    'images/menu/',
-    'images/packages/',
     //'images/sourceeditor/',
-    'images/states/',
-    'components/chmhelp/lhelp/images/',
-    'components/datetimectrls/pictures/',
-    'components/iconfinder/images/',
-    'components/lazcontrols/images/',
-    'components/onlinepackagemanager/images/Tree_Buttons/',
-    'components/projectgroups/images/'
-  );
-
-
-
-
+    DEFAULT_IMAGE_FOLDERS : array [ 0 .. 18 ] of String = ( 'images/general_purpose/' , 'images/actions/' , 'images/codecompletion/' , 'images/codeexplorer/' , 'images/codetoolsdefines/' , 'images/components/' , 'images/componenttreeview/' , 'images/debugger/' , 'images/items/' , 'images/lazdoc/' , 'images/menu/' , 'images/packages/' , 'images/states/' , 'components/chmhelp/lhelp/images/' , 'components/datetimectrls/pictures/' , 'components/iconfinder/images/' , 'components/lazcontrols/images/' , 'components/onlinepackagemanager/images/Tree_Buttons/' , 'components/projectgroups/images/' )
 
 implementation
 
 end.
-

@@ -27,45 +27,43 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit fpwebNewHTMLImgUnit;
+unit fpwebNewHTMLImgUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LazFileUtils, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  StdCtrls, EditBtn, ExtCtrls;
+uses Classes , SysUtils , LazFileUtils , Forms , Controls , Graphics , Dialogs , ButtonPanel , StdCtrls , EditBtn , ExtCtrls
 
 type
 
-  { TfpwebNewHTMLImgForm }
+    { TfpwebNewHTMLImgForm }
 
-  TfpwebNewHTMLImgForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    edtWidth: TEdit;
-    edtHeigth: TEdit;
-    edtHSpace: TEdit;
-    edtVSpace: TEdit;
-    edtAlt: TEdit;
-    edtFileName: TFileNameEdit;
-    Image1: TImage;
-    Label1: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    Label4: TLabel;
-    Label5: TLabel;
-    Label6: TLabel;
-    procedure edtFileNameAcceptFileName(Sender: TObject; var Value: String);
-    procedure FormCreate(Sender: TObject);
-  private
+    TfpwebNewHTMLImgForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        edtWidth : TEdit
+        edtHeigth : TEdit
+        edtHSpace : TEdit
+        edtVSpace : TEdit
+        edtAlt : TEdit
+        edtFileName : TFileNameEdit
+        Image1 : TImage
+        Label1 : TLabel
+        Label2 : TLabel
+        Label3 : TLabel
+        Label4 : TLabel
+        Label5 : TLabel
+        Label6 : TLabel
+        procedure edtFileNameAcceptFileName ( Sender : TObject ; var Value : String )
+        procedure FormCreate ( Sender : TObject )
+        private
 
-  public
-    function HtmlText:string;
-  end;
+        public
+        function HtmlText : string
 
 var
-  fpwebNewHTMLImgForm: TfpwebNewHTMLImgForm;
+    fpwebNewHTMLImgForm : TfpwebNewHTMLImgForm
 
 implementation
 
@@ -73,36 +71,26 @@ implementation
 
 { TfpwebNewHTMLImgForm }
 
-procedure TfpwebNewHTMLImgForm.FormCreate(Sender: TObject);
-begin
-  //
-end;
+procedure TfpwebNewHTMLImgForm . FormCreate ( Sender : TObject ):
+    //
 
-procedure TfpwebNewHTMLImgForm.edtFileNameAcceptFileName(Sender: TObject;
-  var Value: String);
-begin
-  if FileExistsUTF8(Value) then
-  begin
-    Image1.Picture.LoadFromFile(Value);
-    edtHeigth.Text:=IntToStr(Image1.Picture.Bitmap.Height);
-    edtWidth.Text:=IntToStr(Image1.Picture.Bitmap.Width);
-  end;
-end;
+procedure TfpwebNewHTMLImgForm . edtFileNameAcceptFileName ( Sender : TObject ; var Value : String ):
+    if FileExistsUTF8 ( Value ) then:
+        Image1 . Picture . LoadFromFile ( Value )
+        edtHeigth . Text := IntToStr ( Image1 . Picture . Bitmap . Height )
+        edtWidth . Text := IntToStr ( Image1 . Picture . Bitmap . Width )
 
-function TfpwebNewHTMLImgForm.HtmlText: string;
-begin
-  Result:='<IMG src="'+edtFileName.FileName+'" alt="'+edtAlt.Text+'" ';
-  if edtWidth.Text<>'' then
-    Result:=Result + 'width="'+edtWidth.Text+'" ';
-  if edtHeigth.Text<>'' then
-    Result:=Result + 'height="'+edtHeigth.Text+'" ';
-  if edtHSpace.Text<>'' then
-    Result:=Result + 'hspace="'+edtHSpace.Text+'" ';
-  if edtVSpace.Text<>'' then
-    Result:=Result + 'vspace="'+edtVSpace.Text+'" ';
+function TfpwebNewHTMLImgForm . HtmlText : string:
+    Result := '<IMG src="' + edtFileName . FileName + '" alt="' + edtAlt . Text + '" '
+    if edtWidth . Text <> '' then:
+        Result := Result + 'width="' + edtWidth . Text + '" '
+    if edtHeigth . Text <> '' then:
+        Result := Result + 'height="' + edtHeigth . Text + '" '
+    if edtHSpace . Text <> '' then:
+        Result := Result + 'hspace="' + edtHSpace . Text + '" '
+    if edtVSpace . Text <> '' then:
+        Result := Result + 'vspace="' + edtVSpace . Text + '" '
 
-  Result:=Result + '>';
-end;
+    Result := Result + '>'
 
 end.
-

@@ -19,41 +19,39 @@
 
    The source code is a copy of ../lcl/include/finddialog.inc.
 }
-unit ReplaceDlgUnit;
+unit ReplaceDlgUnit
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  Buttons, FindDlgUnit, ExtCtrls;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , Buttons , FindDlgUnit , ExtCtrls
 
 type
 
-  TReplaceDialog = class;
+    TReplaceDialog = class
 
-  { TReplaceDialogForm }
+    { TReplaceDialogForm }
 
-  TReplaceDialogForm = class(TForm)
-    PromptOnReplaceCheckBox: TCheckBox;
-    EntireScopeCheckBox: TCheckBox;
-    FindMoreButton: TButton;
-    ReplaceButton: TButton;
-    ReplaceAllButton: TButton;
-    CancelButton: TButton;
-    HelpButton: TButton;
-    WholeWordsOnlyCheckBox: TCheckBox;
-    CaseSensitiveCheckBox: TCheckBox;
-    EditFind: TEdit;
-    EditReplace: TEdit;
-    TextLabel: TLabel;
-    ReplaceLabel: TLabel;
-    DirectionRadioGroup: TRadioGroup;
-  private
-  public
-    { public declarations }
-  end; 
+    TReplaceDialogForm = class ( TForm ):
+        PromptOnReplaceCheckBox : TCheckBox
+        EntireScopeCheckBox : TCheckBox
+        FindMoreButton : TButton
+        ReplaceButton : TButton
+        ReplaceAllButton : TButton
+        CancelButton : TButton
+        HelpButton : TButton
+        WholeWordsOnlyCheckBox : TCheckBox
+        CaseSensitiveCheckBox : TCheckBox
+        EditFind : TEdit
+        EditReplace : TEdit
+        TextLabel : TLabel
+        ReplaceLabel : TLabel
+        DirectionRadioGroup : TRadioGroup
+        private
+        public
+        { public declarations }
 
 implementation
 
@@ -62,4 +60,3 @@ implementation
 { TReplaceDialogForm }
 
 end.
-

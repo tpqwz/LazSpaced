@@ -1,4 +1,4 @@
-unit SingleSpaceAfter;
+unit SingleSpaceAfter
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -32,272 +32,214 @@ interface
 { AFS 9 Dec 1999
   Single space after }
 
-uses SwitchableVisitor;
+uses SwitchableVisitor
 
 type
-  TSingleSpaceAfter = class(TSwitchableVisitor)
-  private
-  protected
-    function EnabledVisitSourceToken(const pcNode: TObject): boolean; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
-
+    TSingleSpaceAfter = class ( TSwitchableVisitor ):
+        private
+        protected
+        function EnabledVisitSourceToken ( const pcNode : TObject ) : boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils,
-  SourceToken, Tokens, ParseTreeNodeType, JcfSettings,
-  FormatFlags, TokenUtils, SettingsTypes;
+{ local }
+uses JcfStringUtils , SourceToken , Tokens , ParseTreeNodeType , JcfSettings , FormatFlags , TokenUtils , SettingsTypes
 
 const
-  SingleSpaceAfterWords: TTokenTypeSet = [
-    ttProcedure, ttFunction,
-    ttConstructor, ttDestructor, ttProperty,
-    ttOf, ttDo, ttWhile, ttUntil, ttCase, ttIf, ttTo, ttDownTo, ttGeneric,
-    ttWith, ttSpecialize];
+    SingleSpaceAfterWords : TTokenTypeSet = [ ttProcedure , ttFunction , ttConstructor , ttDestructor , ttProperty , ttOf , ttDo , ttWhile , ttUntil , ttCase , ttIf , ttTo , ttDownTo , ttGeneric , ttWith , ttSpecialize ]
 
-  SingleSpaceAfterClass: TTokenTypeSet = [ttConstructor, ttDestructor,
-  ttFunction, ttProcedure, ttOperator, ttVar, ttThreadvar];
+    SingleSpaceAfterClass : TTokenTypeSet = [ ttConstructor , ttDestructor , ttFunction , ttProcedure , ttOperator , ttVar , ttThreadvar ]
 
-  PossiblyUnaryOperators: TTokenTypeSet = [ttPlus, ttMinus];
+    PossiblyUnaryOperators : TTokenTypeSet = [ ttPlus , ttMinus ]
 
-function NeedsSingleSpace(const pt, ptNext: TSourceToken): boolean;
-var
-  lcSameLineToken,lcPrev: TSourceToken;
-begin
-  Assert(pt <> nil);
-  Assert(ptNext <> nil);
+function NeedsSingleSpace ( const pt , ptNext : TSourceToken ) : boolean:
+    var
+        lcSameLineToken , lcPrev : TSourceToken
+    Assert ( pt <> nil )
+    Assert ( ptNext <> nil )
 
-  Result := False;
+    Result := False
 
-  { after record ... end align XX; }
-  if (pt.TokenType = ttAlign) and pt.HasParentNode(nRecordType, 1) then
-    exit(True);
+    { after record ... end align XX; }
+    if ( pt . TokenType = ttAlign ) and pt . HasParentNode ( nRecordType , 1 ) then:
+        exit ( True )
 
-  if (pt.TokenType in operators) and pt.HasParentNode(nIdentifier,1) then //operator orverloading identifier;
-    Exit(False);
+    if ( pt . TokenType in operators ) and pt . HasParentNode ( nIdentifier , 1 ) then:
+        //operator orverloading identifier;
+        Exit ( False )
 
- if (pt.TokenType=ttClass) and (pt.NextSolidTokenType in SingleSpaceAfterClass) then
-    Exit(True);
+    if ( pt . TokenType = ttClass ) and ( pt . NextSolidTokenType in SingleSpaceAfterClass ) then:
+        Exit ( True )
 
-  if pt.HasParentNode(nLiteralString) then
-    exit;
+    if pt . HasParentNode ( nLiteralString ) then:
+        exit
 
-  if pt.HasParentNode(nAsm) then
-  begin
-    //end registers list   end ['eax', 'ebx']
-    if not pt.HasParentNode(nArrayConstant) then
-      exit;
-  end;
+    if pt . HasParentNode ( nAsm ) then:
+        //end registers list   end ['eax', 'ebx']
+        if not pt . HasParentNode ( nArrayConstant ) then:
+            exit
 
-  if pt.HasParentNode(nGeneric, 2) then
-  begin
-    if pt.TokenType = ttComma then
-      Result := (FormattingSettings.Spaces.SpaceAfterComma=eAlways);
-    if pt.TokenType = ttColon then
-      Result := (FormattingSettings.Spaces.SpaceAfterColon=eAlways);
-    if pt.TokenType = ttSemicolon then
-      Result := (FormattingSettings.Spaces.SpaceAfterSemicolon=eAlways);
-    exit;
-  end;
+    if pt . HasParentNode ( nGeneric , 2 ) then:
+        if pt . TokenType = ttComma then:
+            Result := ( FormattingSettings . Spaces . SpaceAfterComma = eAlways )
+        if pt . TokenType = ttColon then:
+            Result := ( FormattingSettings . Spaces . SpaceAfterColon = eAlways )
+        if pt . TokenType = ttSemicolon then:
+            Result := ( FormattingSettings . Spaces . SpaceAfterSemicolon = eAlways )
+        exit
 
-  // if the next token is a comment, leave it where it is, do not adjust spacing
-  if ptNext.TokenType = ttComment then
-    exit;
+    // if the next token is a comment, leave it where it is, do not adjust spacing
+    if ptNext . TokenType = ttComment then:
+        exit
 
-  // semicolons
-  if (pt.TokenType = ttSemiColon) then
-  begin
+    // semicolons
+    if ( pt . TokenType = ttSemiColon ) then:
 
-    { semciolon as a record field seperator in a const record declaration
+        { semciolon as a record field seperator in a const record declaration
      has no newline (See ReturnAfter.pas), just a single space }
-    if (pt.HasParentNode(nRecordConstant))
-    { semicolon  in param  declaration list }
-    or (pt.HasParentNode(nFormalParams))
-    { semicolon in param lists in proc type def. as above }
-    or (pt.HasParentNode(nProcedureType))
-    { semicolon in procedure directives }
-    or (pt.HasParentNode(nProcedureDirectives)) then
-      exit(FormattingSettings.Spaces.SpaceAfterSemicolon=eAlways);
+        { semicolon  in param  declaration list }
+        { semicolon in param lists in proc type def. as above }
+        { semicolon in procedure directives }
+        if ( pt . HasParentNode ( nRecordConstant ) ) or ( pt . HasParentNode ( nFormalParams ) ) or ( pt . HasParentNode ( nProcedureType ) ) or ( pt . HasParentNode ( nProcedureDirectives ) ) then:
+            exit ( FormattingSettings . Spaces . SpaceAfterSemicolon = eAlways )
 
-  end;// semicolon
+    // semicolon
 
-  if (pt.TokenType in AssignmentDirectives) then
-  begin
-    lcPrev := pt.PriorSolidToken;
-    if (lcPrev <> nil) and (lcPrev.TokenType = ttDot) then // operaror  typename.:=( )  .+= .*=
-      exit(False);
-    exit(FormattingSettings.Spaces.SpaceAfterAssign=eAlways);
-  end;
+    if ( pt . TokenType in AssignmentDirectives ) then:
+        lcPrev := pt . PriorSolidToken
+        if ( lcPrev <> nil ) and ( lcPrev . TokenType = ttDot ) then:
+            // operaror  typename.:=( )  .+= .*=
+            exit ( False )
+        exit ( FormattingSettings . Spaces . SpaceAfterAssign = eAlways )
 
-  if pt.TokenType = ttOpenBracket then
-  begin
-    if FormattingSettings.Spaces.SpaceAfterOpenBrackets then
-      exit(true);
-  end
-  else if (pt.TokenType = ttMultiWordOperator) and (pt.NextSolidTokenType <> ttSemicolon) then
-    exit(True);
+    if pt . TokenType = ttOpenBracket then:
+        if FormattingSettings . Spaces . SpaceAfterOpenBrackets then:
+            exit ( true )
+    else if ( pt . TokenType = ttMultiWordOperator ) and ( pt . NextSolidTokenType <> ttSemicolon ) then:
+        exit ( True )
 
-  { 'absolute' as a var directive }
-  if (pt.TokenType = ttAbsolute) and pt.HasParentNode(nVarAbsolute) then
-    exit(True);
+    { 'absolute' as a var directive }
+    if ( pt . TokenType = ttAbsolute ) and pt . HasParentNode ( nVarAbsolute ) then:
+        exit ( True )
 
-  if (pt.TokenType in SingleSpaceAfterWords) then
-  begin
-    // reference to procedure/function(param1:typeparam1)
-    // Anonymous Functions   procedure(param1:typeparam1)
-    if (pt.TokenType in [ttProcedure,ttFunction]) and (ptNext.TokenType in
-      [ttOpenBracket, ttSemiColon]) then
-      exit(false);
-    { 'procedure' and 'function' in proc type def don't have space after, e.g.
+    if ( pt . TokenType in SingleSpaceAfterWords ) then:
+        // reference to procedure/function(param1:typeparam1)
+        // Anonymous Functions   procedure(param1:typeparam1)
+        if ( pt . TokenType in [ ttProcedure , ttFunction ] ) and ( ptNext . TokenType in [ ttOpenBracket , ttSemiColon ] ) then:
+            exit ( false )
+        { 'procedure' and 'function' in proc type def don't have space after, e.g.
       type
         TFredProc = procedure(var psFred: integer); }
 
-    if (pt.HasParentNode(nProcedureType, 2)) and (ptNext.TokenType in
-      [ttOpenBracket, ttSemiColon]) then
-      Result := False
-    else
-      Result := True;
+        if ( pt . HasParentNode ( nProcedureType , 2 ) ) and ( ptNext . TokenType in [ ttOpenBracket , ttSemiColon ] ) then:
+            Result := False
+        else:
+            Result := True
 
-    exit;
-  end;
+        exit
 
-  if FormattingSettings.Spaces.SpaceForOperator = eAlways then
-  begin
-    if (pt.TokenType in SingleSpaceOperators) then
-      exit(True);
+    if FormattingSettings . Spaces . SpaceForOperator = eAlways then:
+        if ( pt . TokenType in SingleSpaceOperators ) then:
+            exit ( True )
 
-    { + or - but only if it is a binary operator, ie a term to the left of it }
-    if (pt.TokenType in PossiblyUnaryOperators) and (pt.HasParentNode(nExpression)) and
-      ( not IsUnaryOperator(pt)) then
-      exit(True);
-  end;
+        { + or - but only if it is a binary operator, ie a term to the left of it }
+        if ( pt . TokenType in PossiblyUnaryOperators ) and ( pt . HasParentNode ( nExpression ) ) and ( not IsUnaryOperator ( pt ) ) then:
+            exit ( True )
 
-  { only if it actually is a directive, see TestCases/TestBogusDirectives for details }
-  if (pt.TokenType in AllDirectives) and (pt.HasParentNode(DirectiveNodes)) and
-    (ptNext.TokenType <> ttSemiColon)
-  then
-    exit(True);
+    { only if it actually is a directive, see TestCases/TestBogusDirectives for details }
+    if ( pt . TokenType in AllDirectives ) and ( pt . HasParentNode ( DirectiveNodes ) ) and ( ptNext . TokenType <> ttSemiColon ) then:
+        exit ( True )
 
-  { 'in' in the uses clause }
-  if (pt.TokenType = ttIn) and (pt.HasParentNode(nUses)) then
-    exit(True);
+    { 'in' in the uses clause }
+    if ( pt . TokenType = ttIn ) and ( pt . HasParentNode ( nUses ) ) then:
+        exit ( True )
 
-  { const or var as parameter var types }
-  if (pt.TokenType in ParamTypes) and (pt.HasParentNode(nFormalParams)) then
-    // beware of 'procedure foo (bar: array of const);' and the like
-    if not ((pt.TokenType = ttConst) and pt.HasParentNode(nType, 1)) then
-      exit(True);
+    { const or var as parameter var types }
+    if ( pt . TokenType in ParamTypes ) and ( pt . HasParentNode ( nFormalParams ) ) then:
+        // beware of 'procedure foo (bar: array of const);' and the like
+        if not ( ( pt . TokenType = ttConst ) and pt . HasParentNode ( nType , 1 ) ) then:
+            exit ( True )
 
-  if (pt.TokenType in ParamTypes) and pt.HasParentNode(nPropertyParameterList) and
-    pt.IsOnRightOf(nPropertyParameterList, ttOpenSquareBracket)
-  then
-    exit(True);
+    if ( pt . TokenType in ParamTypes ) and pt . HasParentNode ( nPropertyParameterList ) and pt . IsOnRightOf ( nPropertyParameterList , ttOpenSquareBracket ) then:
+        exit ( True )
 
-  { signle space after read, write etc in property }
-  if pt.HasParentNode(nProperty) then
-    if (pt.TokenType in [ttProperty, ttRead, ttWrite, ttDefault, ttStored, ttImplements])
-      and (ptNext.TokenType <> ttSemiColon)
-    then
-      exit(True);
+    { signle space after read, write etc in property }
+    if pt . HasParentNode ( nProperty ) then:
+        if ( pt . TokenType in [ ttProperty , ttRead , ttWrite , ttDefault , ttStored , ttImplements ] ) and ( ptNext . TokenType <> ttSemiColon ) then:
+            exit ( True )
 
-  { single space before class heritage ?
+    { single space before class heritage ?
     see NoSpaceAfter }
-  if (pt.HasParentNode(nRestrictedType)) and (pt.TokenType in ObjectTypeWords) and
-    (FormattingSettings.Spaces.SpaceBeforeClassHeritage) then
-  begin
-    if (ptNext.TokenType in [ttOpenBracket, ttSemiColon]) then
-      exit(True);
-  end;
+    if ( pt . HasParentNode ( nRestrictedType ) ) and ( pt . TokenType in ObjectTypeWords ) and ( FormattingSettings . Spaces . SpaceBeforeClassHeritage ) then:
+        if ( ptNext . TokenType in [ ttOpenBracket , ttSemiColon ] ) then:
+            exit ( True )
 
-  if InStatements(pt) then
-  begin
-    // else if
-    if (pt.TokenType = ttElse) and (ptNext.TokenType = ttIf) then
-      exit(True);
+    if InStatements ( pt ) then:
+        // else if
+        if ( pt . TokenType = ttElse ) and ( ptNext . TokenType = ttIf ) then:
+            exit ( True )
 
-    // end else
-    if (pt.TokenType = ttEnd) and (ptNext.TokenType = ttElse) then
-      exit(True);
+        // end else
+        if ( pt . TokenType = ttEnd ) and ( ptNext . TokenType = ttElse ) then:
+            exit ( True )
 
-    { else followed by something else on the same line,
+        { else followed by something else on the same line,
       e.g if block style brings up the following "begin" }
-    if (pt.TokenType = ttElse) then
-    begin
-      lcSameLineToken := pt.NexttokenWithExclusions([ttWhiteSpace]);
-      if (lcSameLineToken <> nil) and (not (lcSameLineToken.TokenType in [ttReturn, ttSemiColon])) then
-        exit(True);
-    end;
-  end;
+        if ( pt . TokenType = ttElse ) then:
+            lcSameLineToken := pt . NexttokenWithExclusions ( [ ttWhiteSpace ] )
+            if ( lcSameLineToken <> nil ) and ( not ( lcSameLineToken . TokenType in [ ttReturn , ttSemiColon ] ) ) then:
+                exit ( True )
 
-  if pt.TokenType = ttComma then
-    exit(FormattingSettings.Spaces.SpaceAfterComma=eAlways);
+    if pt . TokenType = ttComma then:
+        exit ( FormattingSettings . Spaces . SpaceAfterComma = eAlways )
 
-  if pt.TokenType = ttColon then
-    exit(FormattingSettings.Spaces.SpaceAfterColon=eAlways);
+    if pt . TokenType = ttColon then:
+        exit ( FormattingSettings . Spaces . SpaceAfterColon = eAlways )
 
-end;
+constructor TSingleSpaceAfter . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eAddSpace , eRemoveSpace , eRemoveReturn ]
 
+function TSingleSpaceAfter . EnabledVisitSourceToken ( const pcNode : TObject ) : boolean:
+    var
+        lcSourceToken : TSourceToken
+        lcNext , lcNew : TSourceToken
+    Result := False
+    lcSourceToken := TSourceToken ( pcNode )
 
-constructor TSingleSpaceAfter.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eAddSpace, eRemoveSpace, eRemoveReturn];
-end;
+    { exclude if a comment is next }
+    lcNext := lcSourceToken . NextTokenWithExclusions ( [ ttWhiteSpace , ttReturn ] )
+    if lcNext = nil then:
+        exit
 
-function TSingleSpaceAfter.EnabledVisitSourceToken(const pcNode: TObject): boolean;
-var
-  lcSourceToken: TSourceToken;
-  lcNext, lcNew: TSourceToken;
-begin
-  Result := False;
-  lcSourceToken := TSourceToken(pcNode);
+    if lcNext . TokenType = ttComment then:
+        exit
 
-  { exclude if a comment is next }
-  lcNext := lcSourceToken.NextTokenWithExclusions([ttWhiteSpace, ttReturn]);
-  if lcNext = nil then
-    exit;
+    if NeedsSingleSpace ( lcSourceToken , lcNext ) then:
+        { inspect the next token }
+        lcNext := lcSourceToken . NextToken
+        if lcNext . TokenType = ttWhiteSpace then:
+            lcNext . SourceCode := NativeSpace
 
-  if lcNext.TokenType = ttComment then
-    exit;
+            { empty any preceeding whitespace }
+            repeat:
+                lcNext := lcNext . NextToken
+                if lcNext . TokenType = ttWhiteSpace then:
+                    lcNext . SourceCode := ''
+            until lcNext . TokenType <> ttWhiteSpace
 
-  if NeedsSingleSpace(lcSourceToken, lcNext) then
-  begin
-    { inspect the next token }
-    lcNext := lcSourceToken.NextToken;
-    if lcNext.TokenType = ttWhiteSpace then
-    begin
-      lcNext.SourceCode := NativeSpace;
+        else if ( lcNext . TokenType <> ttReturn ) then:
+            // insert a space
+            lcNew := TSourceToken . Create
+            lcNew . TokenType := ttWhiteSpace
+            lcNew . SourceCode := NativeSpace
 
-      { empty any preceeding whitespace }
-      repeat
-        lcNext := lcNext.NextToken;
-        if lcNext.TokenType = ttWhiteSpace then
-          lcNext.SourceCode := '';
-      until lcNext.TokenType <> ttWhiteSpace;
+            InsertTokenAfter ( lcSourceToken , lcNew )
 
-    end
-    else if (lcNext.TokenType <> ttReturn) then
-    begin
-      // insert a space
-      lcNew := TSourceToken.Create;
-      lcNew.TokenType := ttWhiteSpace;
-      lcNew.SourceCode := NativeSpace;
-
-      InsertTokenAfter(lcSourceToken, lcNew);
-    end;
-
-  end;
-end;
-
-function TSingleSpaceAfter.IsIncludedInSettings: boolean;
-begin
-  Result := FormattingSettings.Spaces.FixSpacing;
-end;
+function TSingleSpaceAfter . IsIncludedInSettings : boolean:
+    Result := FormattingSettings . Spaces . FixSpacing
 
 end.

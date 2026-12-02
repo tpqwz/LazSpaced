@@ -28,130 +28,93 @@
 // 05.03.2006-Milano: Unit port establishment
 //
 { agg_span_interpolator_trans.pas }
-unit
- agg_span_interpolator_trans ;
+unit agg_span_interpolator_trans
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 {$Q- }
 {$R- }
-uses
- agg_basics ,
- agg_trans_affine ,
- agg_span_interpolator_linear ;
+uses agg_basics , agg_trans_affine , agg_span_interpolator_linear
 
 { TYPES DEFINITION }
 type
- span_interpolator_trans = object(span_interpolator )
-   m_trans : trans_affine_ptr;
+    span_interpolator_trans = object ( span_interpolator ):
+        m_trans : trans_affine_ptr
 
-   m_x  ,
-   m_y  : double;
-   m_ix ,
-   m_iy : int;
+        m_x , m_y : double
+        m_ix , m_iy : int
 
-   constructor Construct(SS : unsigned = 8 ); overload;
-   constructor Construct(trans : trans_affine_ptr; SS : unsigned = 8 ); overload;
-   constructor Construct(trans : trans_affine_ptr; x ,y ,z : unsigned; SS : unsigned = 8 ); overload;
+        constructor Construct ( SS : unsigned = 8 ); overload;
+        constructor Construct ( trans : trans_affine_ptr ; SS : unsigned = 8 ); overload;
+        constructor Construct ( trans : trans_affine_ptr ; x , y , z : unsigned ; SS : unsigned = 8 ); overload;
+        function _transformer : trans_affine_ptr; virtual;
+        procedure transformer_ ( trans : trans_affine_ptr ); virtual;
+        procedure begin_ ( x , y : double ; len : unsigned ); virtual;
+        procedure inc_operator; virtual;
+        procedure coordinates ( x , y : int_ptr ); virtual;
 
-   function  _transformer : trans_affine_ptr; virtual;
-   procedure transformer_(trans : trans_affine_ptr ); virtual;
+    { GLOBAL PROCEDURES }
 
-   procedure begin_(x ,y  : double; len : unsigned ); virtual;
-
-   procedure inc_operator; virtual;
-   procedure coordinates(x ,y : int_ptr ); virtual;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor span_interpolator_trans.Construct(SS : unsigned = 8 );
-begin
- inherited Construct(SS );
+constructor span_interpolator_trans . Construct ( SS : unsigned = 8 ):
+    inherited Construct ( SS )
 
- m_trans:=NIL;
-
-end;
+    m_trans := NIL
 
 { CONSTRUCT }
-constructor span_interpolator_trans.Construct(trans : trans_affine_ptr; SS : unsigned = 8 );
-begin
- inherited Construct(SS );
+constructor span_interpolator_trans . Construct ( trans : trans_affine_ptr ; SS : unsigned = 8 ):
+    inherited Construct ( SS )
 
- m_trans:=trans;
-
-end;
+    m_trans := trans
 
 { CONSTRUCT }
-constructor span_interpolator_trans.Construct(trans : trans_affine_ptr; x ,y ,z : unsigned; SS : unsigned = 8 );
-begin
- inherited Construct(SS );
+constructor span_interpolator_trans . Construct ( trans : trans_affine_ptr ; x , y , z : unsigned ; SS : unsigned = 8 ):
+    inherited Construct ( SS )
 
- m_trans:=trans;
+    m_trans := trans
 
- begin_(x ,y ,0 );
-
-end;
+    begin_ ( x , y , 0 )
 
 { _TRANSFORMER }
-function span_interpolator_trans._transformer;
-begin
- result:=m_trans;
-
-end;
+function span_interpolator_trans . _transformer:
+    result := m_trans
 
 { TRANSFORMER_ }
-procedure span_interpolator_trans.transformer_;
-begin
- m_trans:=trans;
-
-end;
+procedure span_interpolator_trans . transformer_:
+    m_trans := trans
 
 { BEGIN_ }
-procedure span_interpolator_trans.begin_;
-begin
- m_x:=x;
- m_y:=y;
+procedure span_interpolator_trans . begin_:
+    m_x := x
+    m_y := y
 
- m_trans.transform(m_trans ,@x ,@y );
+    m_trans . transform ( m_trans , @ x , @ y )
 
- m_ix:=iround(x * subpixel_size );
- m_iy:=iround(y * subpixel_size );
-
-end;
+    m_ix := iround ( x * subpixel_size )
+    m_iy := iround ( y * subpixel_size )
 
 { INC_OPERATOR }
-procedure span_interpolator_trans.inc_operator;
-var
- x ,y : double;
+procedure span_interpolator_trans . inc_operator:
+    var
+        x , y : double
 
-begin
- m_x:=m_x + 1.0;
+    m_x := m_x + 1.0
 
- x:=m_x;
- y:=m_y;
+    x := m_x
+    y := m_y
 
- m_trans.transform(m_trans ,@x ,@y );
+    m_trans . transform ( m_trans , @ x , @ y )
 
- m_ix:=iround(x * subpixel_size );
- m_iy:=iround(y * subpixel_size );
-
-end;
+    m_ix := iround ( x * subpixel_size )
+    m_iy := iround ( y * subpixel_size )
 
 { COORDINATES }
-procedure span_interpolator_trans.coordinates;
-begin
- x^:=m_ix;
- y^:=m_iy;
+procedure span_interpolator_trans . coordinates:
+    x ^ := m_ix
+    y ^ := m_iy
 
-end;
-
-END.
-
+end.

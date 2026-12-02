@@ -14,76 +14,58 @@
   along with this library; if not, write to the Free Software Foundation,
   Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
-unit LazTGA;
+unit LazTGA
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Classes, FPImage, IntfGraphics, Graphics,
-  FPReadTGA, FPWriteTGA,
-  ClipBrd;
+uses SysUtils , Classes , FPImage , IntfGraphics , Graphics , FPReadTGA , FPWriteTGA , ClipBrd
 
 type
 
-  { TSharedTGAImage }
+    { TSharedTGAImage }
 
-  TSharedTGAImage = class(TSharedCustomBitmap)
-  end;
+    TSharedTGAImage = class ( TSharedCustomBitmap ):
 
-  { TTGAImage }
+    { TTGAImage }
 
-  TTGAImage = class(TFPImageBitmap)
-  protected
-    class function GetReaderClass: TFPCustomImageReaderClass; override;
-    class function GetWriterClass: TFPCustomImageWriterClass; override;
-    class function GetSharedImageClass: TSharedRasterImageClass; override;
-  public
-    class function GetFileExtensions: string; override;
-  end;
+    TTGAImage = class ( TFPImageBitmap ):
+        protected
+        class function GetReaderClass : TFPCustomImageReaderClass; override;
+        class function GetWriterClass : TFPCustomImageWriterClass; override;
+        class function GetSharedImageClass : TSharedRasterImageClass; override;
+        public
+        class function GetFileExtensions : string; override;
 
 const
-  DefaultTGAMimeType = 'image/tga';
+    DefaultTGAMimeType = 'image/tga'
 
-procedure Register;
-procedure UnRegister;
+procedure Register
+procedure UnRegister
 
 implementation
 
 { TTGAImage }
 
-class function TTGAImage.GetReaderClass: TFPCustomImageReaderClass;
-begin
-  Result:=TFPReaderTarga;
-end;
+class function TTGAImage . GetReaderClass : TFPCustomImageReaderClass:
+    Result := TFPReaderTarga
 
-class function TTGAImage.GetWriterClass: TFPCustomImageWriterClass;
-begin
-  Result:=TFPWriterTarga;
-end;
+class function TTGAImage . GetWriterClass : TFPCustomImageWriterClass:
+    Result := TFPWriterTarga
 
-class function TTGAImage.GetSharedImageClass: TSharedRasterImageClass;
-begin
-  Result:=TSharedTGAImage;
-end;
+class function TTGAImage . GetSharedImageClass : TSharedRasterImageClass:
+    Result := TSharedTGAImage
 
-class function TTGAImage.GetFileExtensions: string;
-begin
-  Result:='tga';
-end;
+class function TTGAImage . GetFileExtensions : string:
+    Result := 'tga'
 
-procedure Register;
-begin
-  TPicture.RegisterFileFormat('tga', 'TGA Image File', TTGAImage);
-  TPicture.RegisterClipboardFormat(RegisterClipboardFormat(DefaultTGAMimeType),
-    TTGAImage);
-end;
+procedure Register:
+    TPicture . RegisterFileFormat ( 'tga' , 'TGA Image File' , TTGAImage )
+    TPicture . RegisterClipboardFormat ( RegisterClipboardFormat ( DefaultTGAMimeType ) , TTGAImage )
 
-procedure UnRegister;
-begin
-  TPicture.UnregisterGraphicClass(TTGAImage);
-end;
+procedure UnRegister:
+    TPicture . UnregisterGraphicClass ( TTGAImage )
 
 end.
-

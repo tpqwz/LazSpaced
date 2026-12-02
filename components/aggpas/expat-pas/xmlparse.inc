@@ -47,122 +47,89 @@
 { xmlparse.inc }
 {$Q- }
 {$R- }
-function  poolStoreString(pool : STRING_POOL_ptr; enc : ENCODING_ptr; ptr ,end_ : char_ptr ) : XML_Char_ptr; forward;
-procedure poolFinish     (pool : STRING_POOL_ptr ); forward;
-procedure poolClear      (pool : STRING_POOL_ptr ); forward;
-procedure poolDestroy    (pool : STRING_POOL_ptr ); forward;
-function  poolAppendChar (pool : STRING_POOL_ptr; c : char ) : int; forward;
-
-function  reportProcessingInstruction(parser : XML_Parser; enc : ENCODING_ptr; start ,end_ : char_ptr ) : int; forward;
-function  reportComment              (parser : XML_Parser; enc : ENCODING_ptr; start ,end_ : char_ptr ) : int; forward;
-
-function  getAttributeId(parser : XML_Parser; enc : ENCODING_ptr; start ,end_ : char_ptr ) : ATTRIBUTE_ID_ptr; forward;
-
-function  storeAttributeValue(
-           parser : XML_Parser; enc : ENCODING_ptr; isCdata : XML_Bool;
-           ptr ,end_ : char_ptr; pool : STRING_POOL_ptr ) : XML_Error; forward;
-
+function poolStoreString ( pool : STRING_POOL_ptr ; enc : ENCODING_ptr ; ptr , end_ : char_ptr ) : XML_Char_ptr; forward;
+procedure poolFinish ( pool : STRING_POOL_ptr ); forward;
+procedure poolClear ( pool : STRING_POOL_ptr ); forward;
+procedure poolDestroy ( pool : STRING_POOL_ptr ); forward;
+function poolAppendChar ( pool : STRING_POOL_ptr ; c : char ) : int; forward;
+function reportProcessingInstruction ( parser : XML_Parser ; enc : ENCODING_ptr ; start , end_ : char_ptr ) : int; forward;
+function reportComment ( parser : XML_Parser ; enc : ENCODING_ptr ; start , end_ : char_ptr ) : int; forward;
+function getAttributeId ( parser : XML_Parser ; enc : ENCODING_ptr ; start , end_ : char_ptr ) : ATTRIBUTE_ID_ptr; forward;
+function storeAttributeValue ( parser : XML_Parser ; enc : ENCODING_ptr ; isCdata : XML_Bool ; ptr , end_ : char_ptr ; pool : STRING_POOL_ptr ) : XML_Error; forward;
 const
- implicitContext : array[0..40 ] of XML_Char = (
-  'x' ,'m' ,'l' ,'=' ,'h' ,'t' ,'t' ,'p' ,':' ,'/' ,'/' ,
-  'w' ,'w' ,'w' ,'.' ,'w' ,'3' ,'.' ,'o' ,'r' ,'g' ,'/' ,
-  'X' ,'M' ,'L' ,'/' ,'1' ,'9' ,'9' ,'8' ,'/' ,
-  'n' ,'a' ,'m' ,'e' ,'s' ,'p' ,'a' ,'c' ,'e' ,#0 );
+    implicitContext : array [ 0 .. 40 ] of XML_Char = ( 'x' , 'm' , 'l' , '=' , 'h' , 't' , 't' , 'p' , ':' , '/' , '/' , 'w' , 'w' , 'w' , '.' , 'w' , '3' , '.' , 'o' , 'r' , 'g' , '/' , 'X' , 'M' , 'L' , '/' , '1' , '9' , '9' , '8' , '/' , 'n' , 'a' , 'm' , 'e' , 's' , 'p' , 'a' , 'c' , 'e' , #0 )
 
- INIT_TAG_BUF_SIZE  = 32; { must be a multiple of sizeof(XML_Char) }
- INIT_DATA_BUF_SIZE = 1024;
- INIT_ATTS_SIZE     = 16;
- INIT_ATTS_VERSION  = $FFFFFFFF;
- INIT_BLOCK_SIZE    = 1024;
- INIT_BUFFER_SIZE   = 1024;
+    INIT_TAG_BUF_SIZE = 32
+    { must be a multiple of sizeof(XML_Char) }
+    INIT_DATA_BUF_SIZE = 1024
+    INIT_ATTS_SIZE = 16
+    INIT_ATTS_VERSION = $FFFFFFFF
+    INIT_BLOCK_SIZE = 1024
+    INIT_BUFFER_SIZE = 1024
 
- EXPAND_SPARE = 24;
+    EXPAND_SPARE = 24
 
- INIT_SCAFFOLD_ELEMENTS = 32;
+    INIT_SCAFFOLD_ELEMENTS = 32
 
- INIT_POWER = 6;
+    INIT_POWER = 6
 
 type
- ICHAR_ptr_ptr = ^ICHAR_ptr;
- ICHAR_ptr = ^ICHAR;
+    ICHAR_ptr_ptr = ^ ICHAR_ptr
+    ICHAR_ptr = ^ ICHAR
 
-{$IFDEF XML_UNICODE }
- ICHAR = int16u;
+    {$IFDEF XML_UNICODE }
+    ICHAR = int16u
 
-{$ELSE }
- ICHAR = char;
+    {$ELSE }
+    ICHAR = char
 
-{$ENDIF }
+    {$ENDIF }
 
- HASH_TABLE_ITER_ptr = ^HASH_TABLE_ITER;
- HASH_TABLE_ITER = record
-   p    ,
-   end_ : NAMED_ptr_ptr;
-
-  end;
+    HASH_TABLE_ITER_ptr = ^ HASH_TABLE_ITER
+    HASH_TABLE_ITER = record:
+        p , end_ : NAMED_ptr_ptr
 
 const
-{$IFDEF XML_UNICODE }
- XML_ENCODE_MAX = XML_UTF16_ENCODE_MAX;
+    {$IFDEF XML_UNICODE }
+    XML_ENCODE_MAX = XML_UTF16_ENCODE_MAX ; {$ELSE } XML_ENCODE_MAX = XML_UTF8_ENCODE_MAX
 
-{$ELSE }
- XML_ENCODE_MAX = XML_UTF8_ENCODE_MAX;
+    {$ENDIF }
 
-{$ENDIF }
+    { memcmp }
+function memcmp ( p1 , p2 : int8u_ptr ; l : int ) : int:
+    while l > 0 do:
+        if p1 ^ <> p2 ^ then:
+            result := p1 ^ - p2 ^
 
-{ memcmp }
-function  memcmp(p1 ,p2 : int8u_ptr; l : int ) : int;
-begin
- while l > 0 do
-  begin
-   if p1^ <> p2^ then
-    begin
-     result:=p1^ - p2^;
+            exit
 
-     exit;
+        dec ( l )
+        inc ( ptrcomp ( p1 ) )
+        inc ( ptrcomp ( p2 ) )
 
-    end;
-
-   dec(l );
-   inc(ptrcomp(p1 ) );
-   inc(ptrcomp(p2 ) );
-
-  end;
-
- result:=0;
-
-end;
+    result := 0
 
 { CHAR_HASH }
 { Basic character hash algorithm, taken from Python's string hash:
   h = h * 1000003 ^ character, the constant being a prime number. }
-function CHAR_HASH(h : int32u; c : XML_Char ) : int32u;
-begin
-{$IFDEF XML_UNICODE }
- result:=(h * $F4243 ) xor int16u(c );
+function CHAR_HASH ( h : int32u ; c : XML_Char ) : int32u:
+    {$IFDEF XML_UNICODE }
+    result := ( h * $F4243 ) xor int16u ( c )
 
-{$ELSE }
- result:=(h * $F4243 ) xor int8u(c );
+    {$ELSE }
+    result := ( h * $F4243 ) xor int8u ( c )
 
-{$ENDIF }
-
-end;
+    {$ENDIF }
 
 { MUST_CONVERT }
-function MUST_CONVERT(enc : ENCODING_ptr; s : char_ptr ) : int;
-begin
-{$IFDEF XML_UNICODE }
- result:=
-  int(
-   not boolean(enc.isUtf16 ) or
-   boolean(int32u(s ) and 1 ) );
+function MUST_CONVERT ( enc : ENCODING_ptr ; s : char_ptr ) : int:
+    {$IFDEF XML_UNICODE }
+    result := int ( not boolean ( enc . isUtf16 ) or boolean ( int32u ( s ) and 1 ) )
 
-{$ELSE }
- result:=int(not boolean(enc.isUtf8 ) );
+    {$ELSE }
+    result := int ( not boolean ( enc . isUtf8 ) )
 
-{$ENDIF }
-
-end;
+    {$ENDIF }
 
 { For probing (after a collision) we need a step size relative prime
   to the hash table size, which is a power of 2. We use double-hashing,
@@ -172,716 +139,504 @@ end;
   We limit the maximum step size to table.size div 4 (mask shr 2 ) and make
   it odd, since odd numbers are always relative prime to a power of 2. }
 { SECOND_HASH }
-function SECOND_HASH(hash ,mask : int32u; power : int8u ) : int8u;
-begin
- result:=((hash and not mask ) shr (power - 1 ) ) and (mask shr 2 );
-
-end;
+function SECOND_HASH ( hash , mask : int32u ; power : int8u ) : int8u:
+    result := ( ( hash and not mask ) shr ( power - 1 ) ) and ( mask shr 2 )
 
 { PROBE_STEP }
-function PROBE_STEP(hash ,mask : int32u; power : int8u ) : int8u;
-begin
- result:=SECOND_HASH(hash, mask, power) or 1;
-
-end;
+function PROBE_STEP ( hash , mask : int32u ; power : int8u ) : int8u:
+    result := SECOND_HASH ( hash , mask , power ) or 1
 
 { XML_T }
-function XML_T(x : char ) : XML_Char;
-begin
- result:=x;
-
-end;
+function XML_T ( x : char ) : XML_Char:
+    result := x
 
 { XML_L }
-function XML_L(x : char ) : XML_Char;
-begin
- result:=x;
-
-end;
+function XML_L ( x : char ) : XML_Char:
+    result := x
 
 { ROUND_UP }
 { Round up n to be a multiple of sz, where sz is a power of 2. }
-function ROUND_UP(n ,sz : int ) : int;
-begin
- result:=(n + (sz - 1 ) ) and not(sz - 1 );
-
-end;
+function ROUND_UP ( n , sz : int ) : int:
+    result := ( n + ( sz - 1 ) ) and not ( sz - 1 )
 
 { XmlConvert }
-procedure XmlConvert(enc : ENCODING_ptr; fromP ,fromLim ,toP ,toLim : pointer );
-begin
-{$IFDEF XML_UNICODE }
- XmlUtf16Convert(enc ,fromP ,fromLim ,toP ,toLim );
+procedure XmlConvert ( enc : ENCODING_ptr ; fromP , fromLim , toP , toLim : pointer ):
+    {$IFDEF XML_UNICODE }
+    XmlUtf16Convert ( enc , fromP , fromLim , toP , toLim )
 
-{$ELSE }
- XmlUtf8Convert(enc ,fromP ,fromLim ,toP ,toLim );
+    {$ELSE }
+    XmlUtf8Convert ( enc , fromP , fromLim , toP , toLim )
 
-{$ENDIF }
-
-end;
+    {$ENDIF }
 
 { XmlEncode }
-function XmlEncode(charNumber : int; buf : pointer ) : int;
-begin
-{$IFDEF XML_UNICODE }
- result:=XmlUtf16Encode(charNumber ,buf );
+function XmlEncode ( charNumber : int ; buf : pointer ) : int:
+    {$IFDEF XML_UNICODE }
+    result := XmlUtf16Encode ( charNumber , buf )
 
-{$ELSE }
- result:=XmlUtf8Encode(charNumber ,buf );
+    {$ELSE }
+    result := XmlUtf8Encode ( charNumber , buf )
 
-{$ENDIF }
-
-end;
+    {$ENDIF }
 
 { poolInit }
-procedure poolInit(pool : STRING_POOL_ptr; ms : XML_Memory_Handling_Suite_ptr );
-begin
- pool.blocks    :=NIL;
- pool.freeBlocks:=NIL;
- pool.start     :=NIL;
- pool.ptr       :=NIL;
- pool.end_      :=NIL;
- pool.mem       :=ms;
-
-end;
+procedure poolInit ( pool : STRING_POOL_ptr ; ms : XML_Memory_Handling_Suite_ptr ):
+    pool . blocks := NIL
+    pool . freeBlocks := NIL
+    pool . start := NIL
+    pool . ptr := NIL
+    pool . end_ := NIL
+    pool . mem := ms
 
 { hashTableDestroy }
-procedure hashTableDestroy(table : HASH_TABLE_ptr );
-var
- i : size_t;
+procedure hashTableDestroy ( table : HASH_TABLE_ptr ):
+    var
+        i : size_t
 
-begin
- i:=0;
+    i := 0
 
- while i < table.size do
-  begin
-   if NAMED_ptr_ptr(ptrcomp(table.v ) + i * sizeof(NAMED_ptr ) )^ <> NIL then
-    table.mem.free_fcn(
-     pointer(NAMED_ptr_ptr(ptrcomp(table.v ) + i * sizeof(NAMED_ptr ) )^ ) ,
-     NAMED_ptr_ptr(ptrcomp(table.v ) + i * sizeof(NAMED_ptr ) )^^.alloc );
+    while i < table . size do:
+        if NAMED_ptr_ptr ( ptrcomp ( table . v ) + i * sizeof ( NAMED_ptr ) ) ^ <> NIL then:
+            table . mem . free_fcn ( pointer ( NAMED_ptr_ptr ( ptrcomp ( table . v ) + i * sizeof ( NAMED_ptr ) ) ^ ) , NAMED_ptr_ptr ( ptrcomp ( table . v ) + i * sizeof ( NAMED_ptr ) ) ^ ^ . alloc )
 
-   inc(i );
+        inc ( i )
 
-  end;
-
- table.mem.free_fcn(pointer(table.v ) ,table.a );
-
-end;
+    table . mem . free_fcn ( pointer ( table . v ) , table . a )
 
 { hashTableInit }
-procedure hashTableInit(p : HASH_TABLE_ptr; ms : XML_Memory_Handling_Suite_ptr );
-begin
- p.power:=0;
- p.size :=0;
- p.used :=0;
- p.v    :=NIL;
- p.mem  :=ms;
-
-end;
+procedure hashTableInit ( p : HASH_TABLE_ptr ; ms : XML_Memory_Handling_Suite_ptr ):
+    p . power := 0
+    p . size := 0
+    p . used := 0
+    p . v := NIL
+    p . mem := ms
 
 { hashTableIterInit }
-procedure hashTableIterInit(iter : HASH_TABLE_ITER_ptr; table : HASH_TABLE_ptr );
-begin
- iter.p   :=table.v;
- iter.end_:=NAMED_ptr_ptr(ptrcomp(iter.p ) + table.size * sizeof(NAMED_ptr ) );
-
-end;
+procedure hashTableIterInit ( iter : HASH_TABLE_ITER_ptr ; table : HASH_TABLE_ptr ):
+    iter . p := table . v
+    iter . end_ := NAMED_ptr_ptr ( ptrcomp ( iter . p ) + table . size * sizeof ( NAMED_ptr ) )
 
 { hashTableIterNext }
-function hashTableIterNext(iter : HASH_TABLE_ITER_ptr ) : NAMED_ptr;
-var
- tem : NAMED_ptr;
+function hashTableIterNext ( iter : HASH_TABLE_ITER_ptr ) : NAMED_ptr:
+    var
+        tem : NAMED_ptr
 
-begin
- while iter.p <> iter.end_ do
-  begin
-   tem:=iter.p^;
+    while iter . p <> iter . end_ do:
+        tem := iter . p ^
 
-   inc(ptrcomp(iter.p ) ,sizeof(NAMED_ptr ) );
+        inc ( ptrcomp ( iter . p ) , sizeof ( NAMED_ptr ) )
 
-   if tem <> NIL then
-    begin
-     result:=tem;
+        if tem <> NIL then:
+            result := tem
 
-     exit;
+            exit
 
-    end;
-
-  end;
-
- result:=NIL;
-
-end;
+    result := NIL
 
 { dtdCreate }
-function dtdCreate(ms : XML_Memory_Handling_Suite_ptr ) : DTD_ptr;
-var
- p : DTD_ptr;
+function dtdCreate ( ms : XML_Memory_Handling_Suite_ptr ) : DTD_ptr:
+    var
+        p : DTD_ptr
 
-begin
- p:=nil;
- ms.malloc_fcn(pointer(p ) ,sizeof(DTD ) );
+    p := nil
+    ms . malloc_fcn ( pointer ( p ) , sizeof ( DTD ) )
 
- if p = NIL then
-  begin
-   result:=p;
+    if p = NIL then:
+        result := p
 
-   exit;
+        exit
 
-  end;
+    poolInit ( @ p . pool , ms )
+    poolInit ( @ p . entityValuePool , ms )
 
- poolInit(@p.pool ,ms );
- poolInit(@p.entityValuePool ,ms );
+    hashTableInit ( @ p . generalEntities , ms )
+    hashTableInit ( @ p . elementTypes , ms )
+    hashTableInit ( @ p . attributeIds , ms )
+    hashTableInit ( @ p . prefixes , ms )
 
- hashTableInit(@p.generalEntities ,ms );
- hashTableInit(@p.elementTypes ,ms );
- hashTableInit(@p.attributeIds ,ms );
- hashTableInit(@p.prefixes ,ms );
+    {$IFDEF XML_DTD }
+    p . paramEntityRead := XML_FALSE
 
-{$IFDEF XML_DTD }
- p.paramEntityRead:=XML_FALSE;
+    hashTableInit ( @ p . paramEntities , ms )
 
- hashTableInit(@p.paramEntities ,ms );
+    {$ENDIF }
 
-{$ENDIF }
+    p . defaultPrefix . name := NIL
+    p . defaultPrefix . binding := NIL
 
- p.defaultPrefix.name   :=NIL;
- p.defaultPrefix.binding:=NIL;
+    p . in_eldecl := XML_FALSE
+    p . scaffIndex := NIL
+    p . scaffAlloc := 0
+    p . scaffold := NIL
+    p . scaffLevel := 0
+    p . scaffSize := 0
+    p . scaffCount := 0
+    p . contentStringLen := 0
 
- p.in_eldecl       :=XML_FALSE;
- p.scaffIndex      :=NIL;
- p.scaffAlloc      :=0;
- p.scaffold        :=NIL;
- p.scaffLevel      :=0;
- p.scaffSize       :=0;
- p.scaffCount      :=0;
- p.contentStringLen:=0;
+    p . keepProcessing := XML_TRUE
+    p . hasParamEntityRefs := XML_FALSE
+    p . standalone := XML_FALSE
 
- p.keepProcessing    :=XML_TRUE;
- p.hasParamEntityRefs:=XML_FALSE;
- p.standalone        :=XML_FALSE;
-
- result:=p;
-
-end;
+    result := p
 
 { dtdDestroy }
-procedure dtdDestroy(p : DTD_ptr; isDocEntity : XML_Bool; ms : XML_Memory_Handling_Suite_ptr );
-var
- iter : HASH_TABLE_ITER;
+procedure dtdDestroy ( p : DTD_ptr ; isDocEntity : XML_Bool ; ms : XML_Memory_Handling_Suite_ptr ):
+    var
+        iter : HASH_TABLE_ITER
 
- e : ELEMENT_TYPE_ptr;
+        e : ELEMENT_TYPE_ptr
 
-begin
- hashTableIterInit(@iter ,@p.elementTypes );
+    hashTableIterInit ( @ iter , @ p . elementTypes )
 
- repeat
-  e:=ELEMENT_TYPE_ptr(hashTableIterNext(@iter ) );
+    repeat:
+        e := ELEMENT_TYPE_ptr ( hashTableIterNext ( @ iter ) )
 
-  if e = NIL then
-   break;
+        if e = NIL then:
+            break
 
-  if e.allocDefaultAtts <> 0 then
-   ms.free_fcn(pointer(e.defaultAtts ) ,e.defaultAttsAlloc );
+        if e . allocDefaultAtts <> 0 then:
+            ms . free_fcn ( pointer ( e . defaultAtts ) , e . defaultAttsAlloc )
 
- until false;
+    until false
 
- hashTableDestroy(@p.generalEntities );
+    hashTableDestroy ( @ p . generalEntities )
 
-{$IFDEF XML_DTD }
- hashTableDestroy(@p.paramEntities );
+    {$IFDEF XML_DTD }
+    hashTableDestroy ( @ p . paramEntities )
 
-{$ENDIF }
+    {$ENDIF }
 
- hashTableDestroy(@p.elementTypes );
- hashTableDestroy(@p.attributeIds );
- hashTableDestroy(@p.prefixes );
+    hashTableDestroy ( @ p . elementTypes )
+    hashTableDestroy ( @ p . attributeIds )
+    hashTableDestroy ( @ p . prefixes )
 
- poolDestroy(@p.pool );
- poolDestroy(@p.entityValuePool );
+    poolDestroy ( @ p . pool )
+    poolDestroy ( @ p . entityValuePool )
 
- if isDocEntity <> 0 then
-  begin
-   ms.free_fcn(pointer(p.scaffIndex ) ,p.scaffAlloc );
-   ms.free_fcn(pointer(p.scaffold ) ,sizeof(CONTENT_SCAFFOLD ) );
+    if isDocEntity <> 0 then:
+        ms . free_fcn ( pointer ( p . scaffIndex ) , p . scaffAlloc )
+        ms . free_fcn ( pointer ( p . scaffold ) , sizeof ( CONTENT_SCAFFOLD ) )
 
-  end;
-
- ms.free_fcn(pointer(p ) ,sizeof(DTD ) );
-
-end;
+    ms . free_fcn ( pointer ( p ) , sizeof ( DTD ) )
 
 { handleUnknownEncoding ..}
-function handleUnknownEncoding(parser : XML_Parser; encodingName : XML_Char_ptr ) : XML_Error;
-begin
- Result:=XML_ERROR_NONE;
-end;
+function handleUnknownEncoding ( parser : XML_Parser ; encodingName : XML_Char_ptr ) : XML_Error:
+    Result := XML_ERROR_NONE
 
 { initializeEncoding }
-function initializeEncoding(parser : XML_Parser ) : XML_Error;
-var
- s  : char_ptr;
- ok : int;
+function initializeEncoding ( parser : XML_Parser ) : XML_Error:
+    var
+        s : char_ptr
+        ok : int
 
-begin
-{$IFDEF XML_UNICODE ..}
+    {$IFDEF XML_UNICODE ..}
 
+    {$ELSE }
+    s := pointer ( parser . m_protocolEncodingName )
 
-{$ELSE }
- s:=pointer(parser.m_protocolEncodingName );
+    {$ENDIF }
 
-{$ENDIF }
+    if parser . m_ns <> 0 then:
+        ok := XmlInitEncodingNS ( @ parser . m_initEncoding , @ parser . m_encoding , pointer ( s ) )
+    else:
+        ok := XmlInitEncoding ( @ parser . m_initEncoding , @ parser . m_encoding , pointer ( s ) )
 
- if parser.m_ns <> 0 then
-  ok:=XmlInitEncodingNS(@parser.m_initEncoding ,@parser.m_encoding ,pointer(s ) )
- else
-  ok:=XmlInitEncoding(@parser.m_initEncoding ,@parser.m_encoding ,pointer(s ) );
-
- if ok <> 0 then
-  result:=XML_ERROR_NONE
- else
-  result:=handleUnknownEncoding(parser ,parser.m_protocolEncodingName );
-
-end;
+    if ok <> 0 then:
+        result := XML_ERROR_NONE
+    else:
+        result := handleUnknownEncoding ( parser , parser . m_protocolEncodingName )
 
 { reportDefault ..}
-procedure reportDefault(parser : XML_Parser; enc : ENCODING_ptr; start ,end_ : char_ptr );
-begin
-end;
+procedure reportDefault ( parser : XML_Parser ; enc : ENCODING_ptr ; start , end_ : char_ptr ):
 
 { getContext ..}
-function getContext(parser : XML_Parser ) : XML_Char_ptr;
-begin
-Result:=nil;
-end;
+function getContext ( parser : XML_Parser ) : XML_Char_ptr:
+    Result := nil
 
 { processXmlDecl }
-function processXmlDecl(parser : XML_Parser; isGeneralTextEntity : int; s ,next : char_ptr ) : XML_Error;
-var
- encodingName ,version ,versionend : char_ptr;
+function processXmlDecl ( parser : XML_Parser ; isGeneralTextEntity : int ; s , next : char_ptr ) : XML_Error:
+    var
+        encodingName , version , versionend : char_ptr
 
- storedEncName ,storedversion : XML_Char_ptr;
+        storedEncName , storedversion : XML_Char_ptr
 
- newEncoding : ENCODING_ptr;
+        newEncoding : ENCODING_ptr
 
- standalone ,ok : int;
+        standalone , ok : int
 
- result_ : XML_Error;
+        result_ : XML_Error
 
-begin
- encodingName :=NIL;
- storedEncName:=NIL;
- newEncoding  :=NIL;
- version      :=NIL;
- storedversion:=NIL;
- standalone   :=-1;
+    encodingName := NIL
+    storedEncName := NIL
+    newEncoding := NIL
+    version := NIL
+    storedversion := NIL
+    standalone := - 1
 
- if parser.m_ns <> 0 then
-  ok:=
-   XmlParseXmlDeclNS(
-    isGeneralTextEntity ,parser.m_encoding ,pointer(s ) ,pointer(next ) ,
-    @parser.m_eventPtr ,@version ,@versionend ,@encodingName ,
-    @newEncoding ,@standalone )
- else
-  ok:=
-   XmlParseXmlDecl(
-    isGeneralTextEntity ,parser.m_encoding ,pointer(s ) ,pointer(next ) ,
-    @parser.m_eventPtr ,@version ,@versionend ,@encodingName ,
-    @newEncoding ,@standalone );
+    if parser . m_ns <> 0 then:
+        ok := XmlParseXmlDeclNS ( isGeneralTextEntity , parser . m_encoding , pointer ( s ) , pointer ( next ) , @ parser . m_eventPtr , @ version , @ versionend , @ encodingName , @ newEncoding , @ standalone )
+    else:
+        ok := XmlParseXmlDecl ( isGeneralTextEntity , parser . m_encoding , pointer ( s ) , pointer ( next ) , @ parser . m_eventPtr , @ version , @ versionend , @ encodingName , @ newEncoding , @ standalone )
 
- if ok = 0 then
-  if isGeneralTextEntity <> 0 then
-   begin
-    result:=XML_ERROR_TEXT_DECL;
+    if ok = 0 then:
+        if isGeneralTextEntity <> 0 then:
+            result := XML_ERROR_TEXT_DECL
 
-    exit;
+            exit
 
-   end
-  else
-   begin
-    result:=XML_ERROR_XML_DECL;
+        else:
+            result := XML_ERROR_XML_DECL
 
-    exit;
+            exit
 
-   end;
+    if ( isGeneralTextEntity = 0 ) and ( standalone = 1 ) then:
+        parser . m_dtd . standalone := XML_TRUE
 
- if (isGeneralTextEntity = 0 ) and
-    (standalone = 1 ) then
-  begin
-   parser.m_dtd.standalone:=XML_TRUE;
+        {$IFDEF XML_DTD }
+        if parser . m_paramEntityParsing = XML_PARAM_ENTITY_PARSING_UNLESS_STANDALONE then:
+            parser . m_paramEntityParsing := XML_PARAM_ENTITY_PARSING_NEVER
 
-  {$IFDEF XML_DTD }
-   if parser.m_paramEntityParsing = XML_PARAM_ENTITY_PARSING_UNLESS_STANDALONE then
-    parser.m_paramEntityParsing:=XML_PARAM_ENTITY_PARSING_NEVER;
+        {$ENDIF }
 
-  {$ENDIF }
+    if @ parser . m_xmlDeclHandler <> NIL then:
+        if encodingName <> NIL then:
+            storedEncName := poolStoreString ( @ parser . m_temp2Pool , parser . m_encoding , encodingName , char_ptr ( ptrcomp ( encodingName ) + XmlNameLength ( parser . m_encoding , pointer ( encodingName ) ) ) )
 
-  end;
+            if storedEncName = NIL then:
+                result := XML_ERROR_NO_MEMORY
 
- if @parser.m_xmlDeclHandler <> NIL then
-  begin
-   if encodingName <> NIL then
-    begin
-     storedEncName:=
-      poolStoreString(
-       @parser.m_temp2Pool ,
-       parser.m_encoding ,
-       encodingName,
-       char_ptr(ptrcomp(encodingName ) + XmlNameLength(parser.m_encoding ,pointer(encodingName ) ) ) );
+                exit
 
-     if storedEncName = NIL then
-      begin
-       result:=XML_ERROR_NO_MEMORY;
+            poolFinish ( @ parser . m_temp2Pool )
 
-       exit;
+        if version <> NIL then:
+            storedversion := poolStoreString ( @ parser . m_temp2Pool , parser . m_encoding , version , char_ptr ( ptrcomp ( versionend ) - parser . m_encoding . minBytesPerChar ) )
 
-      end;
+            if storedversion = NIL then:
+                result := XML_ERROR_NO_MEMORY
 
-     poolFinish(@parser.m_temp2Pool );
+                exit
 
-    end;
+        parser . m_xmlDeclHandler ( parser . m_handlerArg , storedversion , storedEncName , standalone )
 
-   if version <> NIL then
-    begin
-     storedversion:=
-      poolStoreString(
-       @parser.m_temp2Pool ,
-       parser.m_encoding ,
-       version ,
-       char_ptr(ptrcomp(versionend ) - parser.m_encoding.minBytesPerChar ) );
+    else if @ parser . m_defaultHandler <> NIL then:
+        reportDefault ( parser , parser . m_encoding , s , next )
 
-     if storedversion = NIL then
-      begin
-       result:=XML_ERROR_NO_MEMORY;
+    if parser . m_protocolEncodingName = NIL then:
+        if newEncoding <> NIL then:
+            if newEncoding . minBytesPerChar <> parser . m_encoding . minBytesPerChar then:
+                parser . m_eventPtr := encodingName
 
-       exit;
+                result := XML_ERROR_INCORRECT_ENCODING
 
-      end;
+                exit
 
-    end;
+            parser . m_encoding := newEncoding
 
-   parser.m_xmlDeclHandler(
-    parser.m_handlerArg ,storedversion ,storedEncName ,standalone );
+        else if encodingName <> NIL then:
+            if storedEncName = NIL then:
+                storedEncName := poolStoreString ( @ parser . m_temp2Pool , parser . m_encoding , encodingName , char_ptr ( ptrcomp ( encodingName ) + XmlNameLength ( parser . m_encoding , pointer ( encodingName ) ) ) )
 
-  end
- else
-  if @parser.m_defaultHandler <> NIL then
-   reportDefault(parser ,parser.m_encoding ,s ,next );
+                if storedEncName = NIL then:
+                    result := XML_ERROR_NO_MEMORY
 
- if parser.m_protocolEncodingName = NIL then
-  begin
-   if newEncoding <> NIL then
-    begin
-     if newEncoding.minBytesPerChar <> parser.m_encoding.minBytesPerChar then
-      begin
-       parser.m_eventPtr:=encodingName;
+                    exit
 
-       result:=XML_ERROR_INCORRECT_ENCODING;
+            result_ := handleUnknownEncoding ( parser , storedEncName )
 
-       exit;
+            poolClear ( @ parser . m_temp2Pool )
 
-      end;
+            if result_ = XML_ERROR_UNKNOWN_ENCODING then:
+                parser . m_eventPtr := encodingName
 
-     parser.m_encoding:=newEncoding;
+            result := result_
 
-    end
-   else
-    if encodingName <> NIL then
-     begin
-      if storedEncName = NIL then
-       begin
-        storedEncName:=
-         poolStoreString(
-          @parser.m_temp2Pool ,parser.m_encoding ,encodingName ,
-          char_ptr(ptrcomp(encodingName ) + XmlNameLength(parser.m_encoding ,pointer(encodingName ) ) ) );
+            exit
 
-        if storedEncName = NIL then
-         begin
-          result:=XML_ERROR_NO_MEMORY;
+    if ( storedEncName <> NIL ) or ( storedversion <> NIL ) then:
+        poolClear ( @ parser . m_temp2Pool )
 
-          exit;
-
-         end;
-
-       end;
-
-      result_:=handleUnknownEncoding(parser ,storedEncName );
-
-      poolClear(@parser.m_temp2Pool );
-
-      if result_ = XML_ERROR_UNKNOWN_ENCODING then
-       parser.m_eventPtr:=encodingName;
-
-      result:=result_;
-
-      exit;
-
-     end;
-
-  end;
-
- if (storedEncName <> NIL ) or
-    (storedversion <> NIL ) then
-   poolClear(@parser.m_temp2Pool );
-
- result:=XML_ERROR_NONE;
-
-end;
+    result := XML_ERROR_NONE
 
 { poolClear }
-procedure poolClear(pool : STRING_POOL_ptr );
-var
- p ,tem : BLOCK_ptr;
+procedure poolClear ( pool : STRING_POOL_ptr ):
+    var
+        p , tem : BLOCK_ptr
 
-begin
- if pool.freeBlocks = NIL then
-  pool.freeBlocks:=pool.blocks
+    if pool . freeBlocks = NIL then:
+        pool . freeBlocks := pool . blocks
+    else:
+        p := pool . blocks
 
- else
-  begin
-   p:=pool.blocks;
+        while p <> NIL do:
+            tem := p . next
+            p . next := pool . freeBlocks
+            pool . freeBlocks := p
+            p := tem
 
-   while p <> NIL do
-    begin
-     tem            :=p.next;
-     p.next         :=pool.freeBlocks;
-     pool.freeBlocks:=p;
-     p              :=tem;
-
-    end;
-
-  end;
-
- pool.blocks:=NIL;
- pool.start :=NIL;
- pool.ptr   :=NIL;
- pool.end_  :=NIL;
-
-end;
+    pool . blocks := NIL
+    pool . start := NIL
+    pool . ptr := NIL
+    pool . end_ := NIL
 
 { poolDestroy }
-procedure poolDestroy(pool : STRING_POOL_ptr );
-var
- p ,tem : BLOCK_ptr;
+procedure poolDestroy ( pool : STRING_POOL_ptr ):
+    var
+        p , tem : BLOCK_ptr
 
-begin
- p:=pool.blocks;
+    p := pool . blocks
 
- while p <> NIL do
-  begin
-   tem:=p.next;
+    while p <> NIL do:
+        tem := p . next
 
-   pool.mem.free_fcn(pointer(p ) ,p.alloc );
+        pool . mem . free_fcn ( pointer ( p ) , p . alloc )
 
-   p:=tem;
+        p := tem
 
-  end;
+    p := pool . freeBlocks
 
- p:=pool.freeBlocks;
+    while p <> NIL do:
+        tem := p . next
 
- while p <> NIL do
-  begin
-   tem:=p.next;
+        pool . mem . free_fcn ( pointer ( p ) , p . alloc )
 
-   pool.mem.free_fcn(pointer(p ) ,p.alloc );
-
-   p:=tem;
-
-  end;
-
-end;
+        p := tem
 
 { poolGrow }
-function poolGrow(pool : STRING_POOL_ptr ) : XML_Bool;
-var
- tem : BLOCK_ptr;
+function poolGrow ( pool : STRING_POOL_ptr ) : XML_Bool:
+    var
+        tem : BLOCK_ptr
 
- blockSize : int;
+        blockSize : int
 
-begin
- if pool.freeBlocks <> NIL then
-  begin
-   if pool.start = NIL then
-    begin
-     pool.blocks     :=pool.freeBlocks;
-     pool.freeBlocks :=pool.freeBlocks.next;
-     pool.blocks.next:=NIL;
+    if pool . freeBlocks <> NIL then:
+        if pool . start = NIL then:
+            pool . blocks := pool . freeBlocks
+            pool . freeBlocks := pool . freeBlocks . next
+            pool . blocks . next := NIL
 
-     pool.start:=@pool.blocks.s;
-     pool.end_ :=XML_Char_ptr(ptrcomp(pool.start ) + pool.blocks.size * sizeof(XML_Char ) );
-     pool.ptr  :=pool.start;
+            pool . start := @ pool . blocks . s
+            pool . end_ := XML_Char_ptr ( ptrcomp ( pool . start ) + pool . blocks . size * sizeof ( XML_Char ) )
+            pool . ptr := pool . start
 
-     result:=XML_TRUE;
+            result := XML_TRUE
 
-     exit;
+            exit
 
-    end;
+        if ptrcomp ( pool . end_ ) - ptrcomp ( pool . start ) < pool . freeBlocks . size then:
+            tem := pool . freeBlocks . next
 
-   if ptrcomp(pool.end_ ) - ptrcomp(pool.start ) < pool.freeBlocks.size then
-    begin
-     tem:=pool.freeBlocks.next;
+            pool . freeBlocks . next := pool . blocks
+            pool . blocks := pool . freeBlocks
+            pool . freeBlocks := tem
 
-     pool.freeBlocks.next:=pool.blocks;
-     pool.blocks         :=pool.freeBlocks;
-     pool.freeBlocks     :=tem;
+            move ( pool . start ^ , pointer ( @ pool . blocks . s ) ^ , ptrcomp ( pool . end_ ) - ptrcomp ( pool . start ) )
 
-     move(
-      pool.start^ ,
-      pointer(@pool.blocks.s )^ ,
-      ptrcomp(pool.end_ ) - ptrcomp(pool.start ) );
+            pool . ptr := XML_Char_ptr ( ptrcomp ( @ pool . blocks . s ) + ptrcomp ( pool . ptr ) - ptrcomp ( pool . start ) )
+            pool . start := @ pool . blocks . s
+            pool . end_ := XML_Char_ptr ( ptrcomp ( pool . start ) + pool . blocks . size * sizeof ( XML_Char ) )
 
-     pool.ptr  :=XML_Char_ptr(ptrcomp(@pool.blocks.s ) + ptrcomp(pool.ptr ) - ptrcomp(pool.start ) );
-     pool.start:=@pool.blocks.s;
-     pool.end_ :=XML_Char_ptr(ptrcomp(pool.start ) + pool.blocks.size * sizeof(XML_Char ) );
+            result := XML_TRUE
 
-     result:=XML_TRUE;
+            exit
 
-     exit;
+    if ( pool . blocks <> NIL ) and ( pool . start = @ pool . blocks . s ) then:
+        blockSize := ( ptrcomp ( pool . end_ ) - ptrcomp ( pool . start ) ) * 2 div sizeof ( XML_Char )
 
-    end;
+        pool . mem . realloc_fcn ( pointer ( pool . blocks ) , pool . blocks . alloc , ( sizeof ( BLOCK_ptr ) + sizeof ( int ) * 2 ) + blockSize * sizeof ( XML_Char ) )
 
-  end;
+        if pool . blocks = NIL then:
+            result := XML_FALSE
 
- if (pool.blocks <> NIL ) and
-    (pool.start = @pool.blocks.s ) then
-  begin
-   blockSize:=(ptrcomp(pool.end_ ) - ptrcomp(pool.start ) ) * 2 div sizeof(XML_Char );
+            exit
 
-   pool.mem.realloc_fcn(
-    pointer(pool.blocks ) ,
-    pool.blocks.alloc ,
-    (sizeof(BLOCK_ptr ) + sizeof(int ) * 2 ) + blockSize * sizeof(XML_Char ) );
+        else:
+            pool . blocks . alloc := ( sizeof ( BLOCK_ptr ) + sizeof ( int ) * 2 ) + blockSize * sizeof ( XML_Char )
 
-   if pool.blocks = NIL then
-    begin
-     result:=XML_FALSE;
+        pool . blocks . size := blockSize
 
-     exit;
+        pool . ptr := XML_Char_ptr ( ptrcomp ( @ pool . blocks . s ) + ( ptrcomp ( pool . ptr ) - ptrcomp ( pool . start ) ) )
+        pool . start := @ pool . blocks . s
+        pool . end_ := XML_Char_ptr ( ptrcomp ( pool . start ) + blockSize * sizeof ( XML_Char ) )
 
-    end
-   else
-    pool.blocks.alloc:=(sizeof(BLOCK_ptr ) + sizeof(int ) * 2 ) + blockSize * sizeof(XML_Char );
+    else:
+        blockSize := ( ptrcomp ( pool . end_ ) - ptrcomp ( pool . start ) ) div sizeof ( XML_Char )
 
-   pool.blocks.size:=blockSize;
+        if blockSize < INIT_BLOCK_SIZE then:
+            blockSize := INIT_BLOCK_SIZE
+        else:
+            blockSize := blockSize * 2
 
-   pool.ptr  :=XML_Char_ptr(ptrcomp(@pool.blocks.s ) + (ptrcomp(pool.ptr ) - ptrcomp(pool.start ) ) );
-   pool.start:=@pool.blocks.s;
-   pool.end_ :=XML_Char_ptr(ptrcomp(pool.start ) + blockSize * sizeof(XML_Char ) );
+        pool . mem . malloc_fcn ( pointer ( tem ) , ( sizeof ( BLOCK_ptr ) + sizeof ( int ) * 2 ) + blockSize * sizeof ( XML_Char ) )
 
-  end
- else
-  begin
-   blockSize:=(ptrcomp(pool.end_ ) - ptrcomp(pool.start ) ) div sizeof(XML_Char );
+        if tem = NIL then:
+            result := XML_FALSE
 
-   if blockSize < INIT_BLOCK_SIZE then
-    blockSize:=INIT_BLOCK_SIZE
-   else
-    blockSize:=blockSize * 2;
+            exit
 
-   pool.mem.malloc_fcn(
-    pointer(tem ) ,
-    (sizeof(BLOCK_ptr ) + sizeof(int ) * 2 ) + blockSize * sizeof(XML_Char ) );
+        tem . size := blockSize
+        tem . alloc := ( sizeof ( BLOCK_ptr ) + sizeof ( int ) * 2 ) + blockSize * sizeof ( XML_Char )
+        tem . next := pool . blocks
 
-   if tem = NIL then
-    begin
-     result:=XML_FALSE;
+        pool . blocks := tem
 
-     exit;
+        if pool . ptr <> pool . start then:
+            move ( pool . start ^ , pointer ( @ tem . s ) ^ , ptrcomp ( pool . ptr ) - ptrcomp ( pool . start ) )
 
-    end;
+        pool . ptr := XML_Char_ptr ( ptrcomp ( @ tem . s ) + ( ptrcomp ( pool . ptr ) - ptrcomp ( pool . start ) ) * sizeof ( XML_Char ) )
+        pool . start := @ tem . s
+        pool . end_ := XML_Char_ptr ( ptrcomp ( @ tem . s ) + blockSize * sizeof ( XML_Char ) )
 
-   tem.size :=blockSize;
-   tem.alloc:=(sizeof(BLOCK_ptr ) + sizeof(int ) * 2 ) + blockSize * sizeof(XML_Char );
-   tem.next :=pool.blocks;
-
-   pool.blocks:=tem;
-
-   if pool.ptr <> pool.start then
-    move(
-     pool.start^ ,
-     pointer(@tem.s )^ ,
-     ptrcomp(pool.ptr ) - ptrcomp(pool.start ) );
-
-   pool.ptr  :=XML_Char_ptr(ptrcomp(@tem.s ) + (ptrcomp(pool.ptr ) - ptrcomp(pool.start ) ) * sizeof(XML_Char ) );
-   pool.start:=@tem.s;
-   pool.end_ :=XML_Char_ptr(ptrcomp(@tem.s ) + blockSize * sizeof(XML_Char ) );
-
-  end;
-
- result:=XML_TRUE;
-
-end;
+    result := XML_TRUE
 
 { poolAppend }
-function poolAppend(pool : STRING_POOL_ptr; enc : ENCODING_ptr; ptr ,end_ : char_ptr ) : XML_Char_ptr;
-begin
- if (pool.ptr = NIL ) and
-    (poolGrow(pool ) = 0 ) then
-  begin
-   result:=NIL;
+function poolAppend ( pool : STRING_POOL_ptr ; enc : ENCODING_ptr ; ptr , end_ : char_ptr ) : XML_Char_ptr:
+    if ( pool . ptr = NIL ) and ( poolGrow ( pool ) = 0 ) then:
+        result := NIL
 
-   exit;
+        exit
 
-  end;
+    repeat:
+        XmlConvert ( enc , @ ptr , end_ , ICHAR_ptr_ptr ( @ pool . ptr ) , ICHAR_ptr ( pool . end_ ) )
 
- repeat
-  XmlConvert(
-   enc ,@ptr ,end_ ,
-   ICHAR_ptr_ptr(@pool.ptr ) ,
-   ICHAR_ptr(pool.end_ ) );
+        if ptr = end_ then:
+            break
 
-  if ptr = end_ then
-   break;
+        if poolGrow ( pool ) = 0 then:
+            result := NIL
 
-  if poolGrow(pool ) = 0 then
-   result:=NIL;
+    until false
 
- until false;
-
- result:=pool.start;
-
-end;
+    result := pool . start
 
 { poolStoreString }
-function poolStoreString(pool : STRING_POOL_ptr; enc : ENCODING_ptr; ptr ,end_ : char_ptr ) : XML_Char_ptr;
-begin
- if poolAppend(pool ,enc ,ptr ,end_ ) = NIL then
-  begin
-   result:=NIL;
+function poolStoreString ( pool : STRING_POOL_ptr ; enc : ENCODING_ptr ; ptr , end_ : char_ptr ) : XML_Char_ptr:
+    if poolAppend ( pool , enc , ptr , end_ ) = NIL then:
+        result := NIL
 
-   exit;
+        exit
 
-  end;
+    if ( pool . ptr = pool . end_ ) and ( poolGrow ( pool ) = 0 ) then:
+        result := NIL
 
- if (pool.ptr = pool.end_ ) and
-    (poolGrow(pool ) = 0 ) then
-  begin
-   result:=NIL;
+        exit
 
-   exit;
+    pool . ptr ^ := XML_Char ( 0 )
 
-  end;
+    inc ( ptrcomp ( pool . ptr ) )
 
- pool.ptr^:=XML_Char(0 );
-
- inc(ptrcomp(pool.ptr ) );
-
- result:=pool.start;
-
-end;
+    result := pool . start
 
 { poolCopyString }
-function poolCopyString(pool : STRING_POOL_ptr; s : XML_Char_ptr ) : XML_Char_ptr;
-begin
- repeat
-   if (poolAppendChar(pool, s^)=0) then
-     exit(nil);
-   inc(ptrcomp(s ) ,sizeof(XML_Char ) );
- until s^ = XML_Char(0 );
- s := pool.start;
- poolFinish(pool);
- result:=s;
-end;
+function poolCopyString ( pool : STRING_POOL_ptr ; s : XML_Char_ptr ) : XML_Char_ptr:
+    repeat:
+        if ( poolAppendChar ( pool , s ^ ) = 0 ) then:
+            exit ( nil )
+        inc ( ptrcomp ( s ) , sizeof ( XML_Char ) )
+    until s ^ = XML_Char ( 0 )
+    s := pool . start
+    poolFinish ( pool )
+    result := s
 
 { poolAppendString {..}
 function poolAppendString(pool : STRING_POOL_ptr; s : XML_Char_ptr ) : XML_Char_ptr;
@@ -6450,4 +6205,3 @@ begin
  parser.m_mem.free_fcn(pointer(parser ) ,sizeof(XML_ParserStruct ) );
 
 end;
-

@@ -23,312 +23,224 @@
 // 12.10.2007-Milano: Unit port establishment
 //
 { agg_gradient_lut.pas }
-unit
- agg_gradient_lut ;
+unit agg_gradient_lut
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_array ,
- agg_dda_line ,
- agg_color ;
+uses agg_basics , agg_array , agg_dda_line , agg_color
 
 { TYPES DEFINITION }
 type
- gradient_lut_ptr = ^gradient_lut;
- gradient_lut = object(array_base )
-  private
-   m_color_lut_size : unsigned;
-   m_color_profile  : pod_bvector;
-   m_color_lut      : pod_array;
+    gradient_lut_ptr = ^ gradient_lut
+    gradient_lut = object ( array_base ):
+        private
+        m_color_lut_size : unsigned
+        m_color_profile : pod_bvector
+        m_color_lut : pod_array
 
-  public
-   constructor Construct(size_ : unsigned = 256 );
-   destructor  Destruct;
+        public
+        constructor Construct ( size_ : unsigned = 256 )
+        destructor Destruct
 
-  // Build Gradient Lut
-  // First, call remove_all(), then add_color() at least twice,
-  // then build_lut(). Argument "offset" in add_color must be
-  // in range [0...1] and defines a color stop as it is described
-  // in SVG specification, section Gradients and Patterns.
-  // The simplest linear gradient is:
-  //    gradient_lut.add_color(0.0, start_color);
-  //    gradient_lut.add_color(1.0, end_color);
-   procedure remove_all;
-   procedure add_color(offset : double; color : aggclr_ptr );
-   procedure build_lut;
+        // Build Gradient Lut
+        // First, call remove_all(), then add_color() at least twice,
+        // then build_lut(). Argument "offset" in add_color must be
+        // in range [0...1] and defines a color stop as it is described
+        // in SVG specification, section Gradients and Patterns.
+        // The simplest linear gradient is:
+        //    gradient_lut.add_color(0.0, start_color);
+        //    gradient_lut.add_color(1.0, end_color);
+        procedure remove_all
+        procedure add_color ( offset : double ; color : aggclr_ptr )
+        procedure build_lut
 
-  // Size-index Interface. This class can be used directly as the
-  // ColorF in span_gradient. All it needs is two access methods
-  // size() and operator [].
-   function  size : unsigned; virtual;
-   function  entry : unsigned; virtual;
-   function  array_operator(i : unsigned ) : pointer; virtual;
+        // Size-index Interface. This class can be used directly as the
+        // ColorF in span_gradient. All it needs is two access methods
+        // size() and operator [].
+        function size : unsigned; virtual;
+        function entry : unsigned; virtual;
+        function array_operator ( i : unsigned ) : pointer; virtual;
 
-  end;
+    { GLOBAL VARIABLES & CONSTANTS }
+    { GLOBAL PROCEDURES }
 
-{ GLOBAL VARIABLES & CONSTANTS }
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 type
- color_point_ptr = ^color_point;
- color_point = object
-   offset : double;
-   color  : aggclr;
+    color_point_ptr = ^ color_point
+    color_point = object:
+        offset : double
+        color : aggclr
 
-   constructor Construct; overload;
-   constructor Construct(off : double; c : aggclr_ptr ); overload;
+        constructor Construct; overload;
+        constructor Construct ( off : double ; c : aggclr_ptr ); overload;
 
-  end;
+    color_interpolator = object:
+        m_c1 , m_c2 : aggclr
 
- color_interpolator = object
-   m_c1 ,
-   m_c2 : aggclr;
+        m_len , m_count : unsigned
 
-   m_len   ,
-   m_count : unsigned;
+        v , r , g , b , a : dda_line_interpolator
 
-   v ,r ,g ,b ,a : dda_line_interpolator;
+        m_is_gray : boolean
 
-   m_is_gray : boolean;
+        constructor Construct ( c1 , c2 : aggclr_ptr ; len : unsigned ; is_gray : boolean = false )
 
-   constructor Construct(c1 ,c2 : aggclr_ptr; len : unsigned; is_gray : boolean = false );
+        procedure operator_inc
 
-   procedure operator_inc;
+        function color : aggclr
 
-   function  color : aggclr;
+    { UNIT IMPLEMENTATION }
+    { CONSTRUCT }
+constructor color_point . Construct:
+    offset := 0
 
-  end;
-
-{ UNIT IMPLEMENTATION }
-{ CONSTRUCT }
-constructor color_point.Construct;
-begin
- offset:=0;
-
- color.Construct;
-
-end;
+    color . Construct
 
 { CONSTRUCT }
-constructor color_point.Construct(off : double; c : aggclr_ptr );
-begin
- offset:=off;
+constructor color_point . Construct ( off : double ; c : aggclr_ptr ):
+    offset := off
 
- color.Construct(c );
+    color . Construct ( c )
 
- if offset < 0.0 then
-  offset:=0.0;
+    if offset < 0.0 then:
+        offset := 0.0
 
- if offset > 1.0 then
-  offset:=1.0;
-
-end;
+    if offset > 1.0 then:
+        offset := 1.0
 
 { CONSTRUCT }
-constructor color_interpolator.Construct(c1 ,c2 : aggclr_ptr; len : unsigned; is_gray : boolean = false );
-begin
- m_c1.Construct(c1 );
- m_c2.Construct(c2 );
+constructor color_interpolator . Construct ( c1 , c2 : aggclr_ptr ; len : unsigned ; is_gray : boolean = false ):
+    m_c1 . Construct ( c1 )
+    m_c2 . Construct ( c2 )
 
- m_len  :=len;
- m_count:=0;
+    m_len := len
+    m_count := 0
 
- m_is_gray:=is_gray;
+    m_is_gray := is_gray
 
- if m_is_gray then
-  v.Construct(c1.v ,c2.v ,len ,14 )
+    if m_is_gray then:
+        v . Construct ( c1 . v , c2 . v , len , 14 )
+    else:
+        r . Construct ( c1 . r , c2 . r , len , 14 )
+        g . Construct ( c1 . g , c2 . g , len , 14 )
+        b . Construct ( c1 . b , c2 . b , len , 14 )
 
- else
-  begin
-   r.Construct(c1.r ,c2.r ,len ,14 );
-   g.Construct(c1.g ,c2.g ,len ,14 );
-   b.Construct(c1.b ,c2.b ,len ,14 );
-
-  end;
-
- a.Construct(c1.a ,c2.a ,len ,14 );
-
-end;
+    a . Construct ( c1 . a , c2 . a , len , 14 )
 
 { OPERATOR_INC }
-procedure color_interpolator.operator_inc;
-begin
- inc(m_count );
+procedure color_interpolator . operator_inc:
+    inc ( m_count )
 
- if m_is_gray then
-  v.plus_operator
+    if m_is_gray then:
+        v . plus_operator
+    else:
+        r . plus_operator
+        g . plus_operator
+        b . plus_operator
 
- else
-  begin
-   r.plus_operator;
-   g.plus_operator;
-   b.plus_operator;
-
-  end;
-
- a.plus_operator;
-
-end;
+    a . plus_operator
 
 { COLOR }
-function color_interpolator.color : aggclr;
-begin
-// result:=m_c1.gradient(@m_c2 ,m_count / m_len );
+function color_interpolator . color : aggclr:
+    // result:=m_c1.gradient(@m_c2 ,m_count / m_len );
 
- if m_is_gray then
-  result.ConstrInt(r._y ,a._y )
- else
-  result.ConstrInt(r._y ,g._y ,b._y ,a._y )
-
-end;
+    if m_is_gray then:
+        result . ConstrInt ( r . _y , a . _y )
+    else:
+        result . ConstrInt ( r . _y , g . _y , b . _y , a . _y )
 
 { CONSTRUCT }
-constructor gradient_lut.Construct(size_ : unsigned = 256 );
-begin
- m_color_lut_size:=size_;
+constructor gradient_lut . Construct ( size_ : unsigned = 256 ):
+    m_color_lut_size := size_
 
- m_color_profile.Construct(sizeof(color_point ) ,4 );
- m_color_lut.Construct(sizeof(aggclr ) ,m_color_lut_size );
-
-end;
+    m_color_profile . Construct ( sizeof ( color_point ) , 4 )
+    m_color_lut . Construct ( sizeof ( aggclr ) , m_color_lut_size )
 
 { DESTRUCT }
-destructor gradient_lut.Destruct;
-begin
- m_color_profile.Destruct;
- m_color_lut.Destruct;
-
-end;
+destructor gradient_lut . Destruct:
+    m_color_profile . Destruct
+    m_color_lut . Destruct
 
 { REMOVE_ALL }
-procedure gradient_lut.remove_all;
-begin
- m_color_profile.remove_all;
-
-end;
+procedure gradient_lut . remove_all:
+    m_color_profile . remove_all
 
 { ADD_COLOR }
-procedure gradient_lut.add_color(offset : double; color : aggclr_ptr );
-var
- cp : color_point;
+procedure gradient_lut . add_color ( offset : double ; color : aggclr_ptr ):
+    var
+        cp : color_point
 
-begin
- cp.Construct(offset ,color );
+    cp . Construct ( offset , color )
 
- m_color_profile.add(@cp );
-
-end;
+    m_color_profile . add ( @ cp )
 
 { offset_less }
-function offset_less(a ,b : color_point_ptr ) : boolean;
-begin
- result:=a.offset < b.offset;
-
-end;
+function offset_less ( a , b : color_point_ptr ) : boolean:
+    result := a . offset < b . offset
 
 { offset_equal }
-function offset_equal(a ,b : color_point_ptr ) : boolean;
-begin
- result:=a.offset = b.offset;
-
-end;
+function offset_equal ( a , b : color_point_ptr ) : boolean:
+    result := a . offset = b . offset
 
 { BUILD_LUT }
-procedure gradient_lut.build_lut;
-var
- i ,start ,end_ : unsigned;
+procedure gradient_lut . build_lut:
+    var
+        i , start , end_ : unsigned
 
- c : aggclr;
+        c : aggclr
 
- ci : color_interpolator;
+        ci : color_interpolator
 
-begin
- quick_sort            (@m_color_profile ,@offset_less );
- m_color_profile.cut_at(remove_duplicates(@m_color_profile ,@offset_equal ) );
+    quick_sort ( @ m_color_profile , @ offset_less )
+    m_color_profile . cut_at ( remove_duplicates ( @ m_color_profile , @ offset_equal ) )
 
- if m_color_profile.size >= 2 then
-  begin
-   start:=
-    uround(
-     color_point_ptr(m_color_profile.array_operator(0 ) ).offset * m_color_lut_size );
+    if m_color_profile . size >= 2 then:
+        start := uround ( color_point_ptr ( m_color_profile . array_operator ( 0 ) ) . offset * m_color_lut_size )
 
-   c:=color_point_ptr(m_color_profile.array_operator(0 ) ).color;
-   i:=0;
+        c := color_point_ptr ( m_color_profile . array_operator ( 0 ) ) . color
+        i := 0
 
-   while i < start do
-    begin
-     aggclr_ptr(m_color_lut.array_operator(i ) )^:=c;
+        while i < start do:
+            aggclr_ptr ( m_color_lut . array_operator ( i ) ) ^ := c
 
-     inc(i );
+            inc ( i )
 
-    end;
+        i := 1
 
-   i:=1;
+        while i < m_color_profile . size do:
+            end_ := uround ( color_point_ptr ( m_color_profile . array_operator ( i ) ) . offset * m_color_lut_size )
 
-   while i < m_color_profile.size do
-    begin
-     end_:=uround(color_point_ptr(m_color_profile.array_operator(i ) ).offset * m_color_lut_size );
+            ci . Construct ( @ color_point_ptr ( m_color_profile . array_operator ( i - 1 ) ) . color , @ color_point_ptr ( m_color_profile . array_operator ( i ) ) . color , end_ - start + 1 )
 
-     ci.Construct(
-      @color_point_ptr(m_color_profile.array_operator(i - 1 ) ).color ,
-      @color_point_ptr(m_color_profile.array_operator(i ) ).color ,
-      end_ - start + 1 );
+            while start < end_ do:
+                aggclr_ptr ( m_color_lut . array_operator ( start ) ) ^ := ci . color
 
-     while start < end_ do
-      begin
-       aggclr_ptr(m_color_lut.array_operator(start ) )^:=ci.color;
+                ci . operator_inc
 
-       ci.operator_inc;
+                inc ( start )
 
-       inc(start );
+            inc ( i )
 
-      end;
+        c := color_point_ptr ( m_color_profile . last ) . color
 
-     inc(i );
+        while end_ < m_color_lut . size do:
+            aggclr_ptr ( m_color_lut . array_operator ( end_ ) ) ^ := c
 
-    end;
-
-   c:=color_point_ptr(m_color_profile.last ).color;
-
-   while end_ < m_color_lut.size do
-    begin
-     aggclr_ptr(m_color_lut.array_operator(end_ ) )^:=c;
-
-     inc(end_ );
-
-    end;
-
-  end;
-
-end;
+            inc ( end_ )
 
 { SIZE }
-function gradient_lut.size : unsigned;
-begin
- result:=m_color_lut_size;
-
-end;
+function gradient_lut . size : unsigned:
+    result := m_color_lut_size
 
 { ENTRY }
-function gradient_lut.entry : unsigned;
-begin
- result:=m_color_lut.m_entry_sz;
-
-end;
+function gradient_lut . entry : unsigned:
+    result := m_color_lut . m_entry_sz
 
 { ARRAY_OPERATOR }
-function gradient_lut.array_operator(i : unsigned ) : pointer;
-begin
- result:=m_color_lut.array_operator(i );
+function gradient_lut . array_operator ( i : unsigned ) : pointer:
+    result := m_color_lut . array_operator ( i )
 
-end;
-
-END.
-
+end.

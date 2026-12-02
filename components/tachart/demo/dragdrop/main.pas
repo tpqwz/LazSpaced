@@ -1,30 +1,27 @@
-unit Main;
+unit Main
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils, Classes,
-  Forms, Controls, ComCtrls,
-  frmPoints, frmBars;
+uses SysUtils , Classes , Forms , Controls , ComCtrls , frmPoints , frmBars
 
 type
 
-  { TMainForm }
+    { TMainForm }
 
-  TMainForm = class(TForm)
-    PageControl: TPageControl;
-    tsPoints: TTabSheet;
-    tsBars: TTabSheet;
-    procedure FormCreate(Sender: TObject);
-  private
-    FPointsFrame: TPointsFrame;
-    FBarsFrame: TBarsFrame;
-  end;
+    TMainForm = class ( TForm ):
+        PageControl : TPageControl
+        tsPoints : TTabSheet
+        tsBars : TTabSheet
+        procedure FormCreate ( Sender : TObject )
+        private
+        FPointsFrame : TPointsFrame
+        FBarsFrame : TBarsFrame
 
 var
-  MainForm: TMainForm;
+    MainForm : TMainForm
 
 implementation
 
@@ -32,18 +29,15 @@ implementation
 
 { TMainForm }
 
-procedure TMainForm.FormCreate(Sender: TObject);
-begin
-  RandSeed := 675402;
+procedure TMainForm . FormCreate ( Sender : TObject ):
+    RandSeed := 675402
 
-  FPointsFrame := TPointsFrame.Create(Self);
-  FPointsFrame.Parent := tsPoints;
-  FPointsFrame.Align := alClient;
+    FPointsFrame := TPointsFrame . Create ( Self )
+    FPointsFrame . Parent := tsPoints
+    FPointsFrame . Align := alClient
 
-  FBarsFrame := TBarsFrame.Create(Self);
-  FBarsFrame.Parent := tsBars;
-  FBarsFrame.Align := alClient;
-end;
+    FBarsFrame := TBarsFrame . Create ( Self )
+    FBarsFrame . Parent := tsBars
+    FBarsFrame . Align := alClient
 
 end.
-

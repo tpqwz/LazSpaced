@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit LazDebuggerFpRspRemote;
+unit LazDebuggerFpRspRemote
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  RspRemoteDebugger, LazarusPackageIntf;
+uses RspRemoteDebugger , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('RspRemoteDebugger', @RspRemoteDebugger.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RspRemoteDebugger' , @ RspRemoteDebugger . Register )
 
 initialization
-  RegisterPackage('LazDebuggerFpRspRemote', @Register);
+RegisterPackage ( 'LazDebuggerFpRspRemote' , @ Register )
 end.

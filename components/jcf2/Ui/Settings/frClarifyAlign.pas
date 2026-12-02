@@ -23,174 +23,144 @@ See http://www.gnu.org/licenses/gpl.html
 ------------------------------------------------------------------------------*)
 {*)}
 
-unit frClarifyAlign;
+unit frClarifyAlign
 
 {$mode delphi}
 
 interface
 
-uses
-  Classes, StdCtrls, Spin,
-  IDEOptionsIntf, IDEOptEditorIntf;
+uses Classes , StdCtrls , Spin , IDEOptionsIntf , IDEOptEditorIntf
 
 type
 
-  { TfClarifyAlign }
+    { TfClarifyAlign }
 
-  TfClarifyAlign = class(TAbstractIDEOptionsEditor)
-    cbInterfaceOnly: TCheckBox;
-    edtMaxVariance: TSpinEdit;
-    edtMaxColumn: TSpinEdit;
-    edtMinColumn: TSpinEdit;
-    Label6: TLabel;
-    Label4: TLabel;
-    Label5: TLabel;
-    gbWhat: TGroupBox;
-    cbAlignAsign: TCheckBox;
-    cbAlignConst: TCheckBox;
-    cbAlignVar: TCheckBox;
-    cbAlignTypedef: TCheckBox;
-    cbAlignComment: TCheckBox;
-    Label1: TLabel;
-    eMaxUnaligned: TSpinEdit;
-    cbAlignField: TCheckBox;
-    edtMaxVarianceInterface: TSpinEdit;
-    Label2: TLabel;
-    procedure edtMinColumnExit(Sender: TObject);
-    procedure edtMaxColumnExit(Sender: TObject);
-  private
-    procedure CheckMax;
-    procedure CheckMin;
-  public
-    constructor Create(AOwner: TComponent); override;
-
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TfClarifyAlign = class ( TAbstractIDEOptionsEditor ):
+        cbInterfaceOnly : TCheckBox
+        edtMaxVariance : TSpinEdit
+        edtMaxColumn : TSpinEdit
+        edtMinColumn : TSpinEdit
+        Label6 : TLabel
+        Label4 : TLabel
+        Label5 : TLabel
+        gbWhat : TGroupBox
+        cbAlignAsign : TCheckBox
+        cbAlignConst : TCheckBox
+        cbAlignVar : TCheckBox
+        cbAlignTypedef : TCheckBox
+        cbAlignComment : TCheckBox
+        Label1 : TLabel
+        eMaxUnaligned : TSpinEdit
+        cbAlignField : TCheckBox
+        edtMaxVarianceInterface : TSpinEdit
+        Label2 : TLabel
+        procedure edtMinColumnExit ( Sender : TObject )
+        procedure edtMaxColumnExit ( Sender : TObject )
+        private
+        procedure CheckMax
+        procedure CheckMin
+        public
+        constructor Create ( AOwner : TComponent ); override;
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
-uses
-  JcfSettings, JcfUIConsts, JcfIdeRegister;
+uses JcfSettings , JcfUIConsts , JcfIdeRegister
 
-constructor TfClarifyAlign.Create(AOwner: TComponent);
-begin
-  inherited;
-  //fiHelpContext := HELP_CLARIFY_ALIGN;
-end;
+constructor TfClarifyAlign . Create ( AOwner : TComponent ):
+    inherited
+    //fiHelpContext := HELP_CLARIFY_ALIGN;
 
-function TfClarifyAlign.GetTitle: String;
-begin
-  Result := lisAlignAlign;
-end;
+function TfClarifyAlign . GetTitle : String:
+    Result := lisAlignAlign
 
-procedure TfClarifyAlign.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  cbInterfaceOnly.Caption := lisAlignInterfaceOnly;
-  gbWhat.Caption := lisAlignWhatToAlign;
-  cbAlignAsign.Caption := lisAlignAssign;
-  cbAlignConst.Caption := lisAlignConst;
-  cbAlignVar.Caption := lisAlignVarDeclarations;
-  cbAlignField.Caption := lisAlignClassAndRecordFields;
-  cbAlignTypedef.Caption := lisAlignTypeDefs;
-  cbAlignComment.Caption := lisAlignComments;
+procedure TfClarifyAlign . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    cbInterfaceOnly . Caption := lisAlignInterfaceOnly
+    gbWhat . Caption := lisAlignWhatToAlign
+    cbAlignAsign . Caption := lisAlignAssign
+    cbAlignConst . Caption := lisAlignConst
+    cbAlignVar . Caption := lisAlignVarDeclarations
+    cbAlignField . Caption := lisAlignClassAndRecordFields
+    cbAlignTypedef . Caption := lisAlignTypeDefs
+    cbAlignComment . Caption := lisAlignComments
 
-  Label5.Caption := lisAlignMinColumn;
-  Label4.Caption := lisAlignMaxColumn;
-  Label6.Caption := lisAlignMaxVariance;
-  Label2.Caption := lisAlignMaxVarianceInterface;
-  Label1.Caption := lisAlignMaxUnaligned;
-  JCFOptionsFrameDialogs[JCFOptionAlign] := Self;
-end;
-
+    Label5 . Caption := lisAlignMinColumn
+    Label4 . Caption := lisAlignMaxColumn
+    Label6 . Caption := lisAlignMaxVariance
+    Label2 . Caption := lisAlignMaxVarianceInterface
+    Label1 . Caption := lisAlignMaxUnaligned
+    JCFOptionsFrameDialogs [ JCFOptionAlign ] := Self
 
 {-------------------------------------------------------------------------------
   worker procs }
 
-procedure TfClarifyAlign.CheckMin;
-begin
-  if (edtMaxColumn = nil) or (edtMaxColumn = nil) then
-    exit;
+procedure TfClarifyAlign . CheckMin:
+    if ( edtMaxColumn = nil ) or ( edtMaxColumn = nil ) then:
+        exit
 
-  if edtMaxColumn.Value < edtMinColumn.Value then
-    edtMaxColumn.Value := edtMinColumn.Value;
-end;
+    if edtMaxColumn . Value < edtMinColumn . Value then:
+        edtMaxColumn . Value := edtMinColumn . Value
 
-procedure TfClarifyAlign.CheckMax;
-begin
-  if (edtMaxColumn = nil) or (edtMaxColumn = nil) then
-    exit;
+procedure TfClarifyAlign . CheckMax:
+    if ( edtMaxColumn = nil ) or ( edtMaxColumn = nil ) then:
+        exit
 
-  if edtMaxColumn.Value < edtMinColumn.Value then
-    edtMinColumn.Value := edtMaxColumn.Value;
-end;
+    if edtMaxColumn . Value < edtMinColumn . Value then:
+        edtMinColumn . Value := edtMaxColumn . Value
 
-procedure TfClarifyAlign.ReadSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Align do
-  begin
-    cbAlignAsign.Checked   := AlignAssign;
-    cbAlignConst.Checked   := AlignConst;
-    cbAlignVar.Checked     := AlignVar;
-    cbAlignTypedef.Checked := AlignTypeDef;
-    cbAlignComment.Checked := AlignComment;
-    cbAlignField.Checked := AlignField;
+procedure TfClarifyAlign . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Align do:
+        cbAlignAsign . Checked := AlignAssign
+        cbAlignConst . Checked := AlignConst
+        cbAlignVar . Checked := AlignVar
+        cbAlignTypedef . Checked := AlignTypeDef
+        cbAlignComment . Checked := AlignComment
+        cbAlignField . Checked := AlignField
 
-    cbInterfaceOnly.Checked := InterfaceOnly;
+        cbInterfaceOnly . Checked := InterfaceOnly
 
-    edtMinColumn.Value   := MinColumn;
-    edtMaxColumn.Value   := MaxColumn;
-    edtMaxVariance.Value := MaxVariance;
-    edtMaxVarianceInterface.Value := MaxVarianceInterface;
-    eMaxUnaligned.Value  := MaxUnalignedStatements;
-  end;
-end;
+        edtMinColumn . Value := MinColumn
+        edtMaxColumn . Value := MaxColumn
+        edtMaxVariance . Value := MaxVariance
+        edtMaxVarianceInterface . Value := MaxVarianceInterface
+        eMaxUnaligned . Value := MaxUnalignedStatements
 
-procedure TfClarifyAlign.WriteSettings(AOptions: TAbstractIDEOptions);
-begin
-  with FormattingSettings.Align do
-  begin
-    AlignAssign  := cbAlignAsign.Checked;
-    AlignConst   := cbAlignConst.Checked;
-    AlignVar     := cbAlignVar.Checked;
-    AlignTypeDef := cbAlignTypedef.Checked;
-    AlignComment := cbAlignComment.Checked;
-    AlignField := cbAlignField.Checked;
+procedure TfClarifyAlign . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with FormattingSettings . Align do:
+        AlignAssign := cbAlignAsign . Checked
+        AlignConst := cbAlignConst . Checked
+        AlignVar := cbAlignVar . Checked
+        AlignTypeDef := cbAlignTypedef . Checked
+        AlignComment := cbAlignComment . Checked
+        AlignField := cbAlignField . Checked
 
-    InterfaceOnly := cbInterfaceOnly.Checked;
+        InterfaceOnly := cbInterfaceOnly . Checked
 
-    MinColumn   := edtMinColumn.Value;
-    MaxColumn   := edtMaxColumn.Value;
-    MaxVariance := edtMaxVariance.Value;
-    MaxVarianceInterface := edtMaxVarianceInterface.Value;
-    MaxUnalignedStatements := eMaxUnaligned.Value;
-  end;
-end;
+        MinColumn := edtMinColumn . Value
+        MaxColumn := edtMaxColumn . Value
+        MaxVariance := edtMaxVariance . Value
+        MaxVarianceInterface := edtMaxVarianceInterface . Value
+        MaxUnalignedStatements := eMaxUnaligned . Value
 
-class function TfClarifyAlign.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TIDEFormattingSettings;
-end;
+class function TfClarifyAlign . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TIDEFormattingSettings
 
 {-------------------------------------------------------------------------------
   event handlers }
 
-procedure TfClarifyAlign.edtMinColumnExit(Sender: TObject);
-begin
-  CheckMin;
-end;
+procedure TfClarifyAlign . edtMinColumnExit ( Sender : TObject ):
+    CheckMin
 
-procedure TfClarifyAlign.edtMaxColumnExit(Sender: TObject);
-begin
-  inherited;
-  CheckMax;
-end;
+procedure TfClarifyAlign . edtMaxColumnExit ( Sender : TObject ):
+    inherited
+    CheckMax
 
 initialization
-  RegisterIDEOptionsEditor(JCFOptionsGroup, TfClarifyAlign, JCFOptionAlign, JCFOptionClarify);
+RegisterIDEOptionsEditor ( JCFOptionsGroup , TfClarifyAlign , JCFOptionAlign , JCFOptionClarify )
 end.

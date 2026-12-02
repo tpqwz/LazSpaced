@@ -30,8 +30,9 @@ msgstr "Test yolundan sınıf ve yöntemi belirleyemedi: \"%s\""
 
 #: strtestcaseopts.rserrors
 #, object-pascal-format, fuzzy
+#| msgid "%s    Errors: %s"
 msgctxt "strtestcaseopts.rserrors"
-msgid "%s    Errors: %s"
+msgid "%s Errors: %s"
 msgstr "%s    Hatalar: %s"
 
 #: strtestcaseopts.rsexception
@@ -54,8 +55,9 @@ msgstr "İstisna mesajı: %s"
 
 #: strtestcaseopts.rsfailures
 #, object-pascal-format, fuzzy
+#| msgid "%s     Failures: %s"
 msgctxt "strtestcaseopts.rsfailures"
-msgid "%s     Failures: %s"
+msgid "%s Failures: %s"
 msgstr "%s     Başarısızlıklar: %s"
 
 #: strtestcaseopts.rsmessage

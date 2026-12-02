@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit OnlinePackageManager;
@@ -23,9 +23,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('onlinepackagemanagerintf', @onlinepackagemanagerintf.Register);
+ RegisterUnit('onlinepackagemanagerintf', @onlinepackagemanagerintf.Register);
 end;
 
 initialization
-  RegisterPackage('OnlinePackageManager', @Register);
+ RegisterPackage('OnlinePackageManager', @Register);
 end.

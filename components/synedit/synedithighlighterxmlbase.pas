@@ -23,277 +23,218 @@ The original Author is M Friebe
 }
 
 (* Provides folding for Xml and Html *)
-unit SynEditHighlighterXMLBase;
+unit SynEditHighlighterXMLBase
 
 interface
 
 {$I SynEdit.inc}
 
-uses
-  SysUtils, Classes, math, LCLType, SynEditTextBase, SynEditHighlighter,
-  SynEditHighlighterFoldBase, LazEditHighlighterUtils, LazEditHighlighter, LazEditTypes,
-  LazListClasses;
+uses SysUtils , Classes , math , LCLType , SynEditTextBase , SynEditHighlighter , SynEditHighlighterFoldBase , LazEditHighlighterUtils , LazEditHighlighter , LazEditTypes , LazListClasses
 
 type
 
-  TSynXmlRangeInfo = record
-    ElementOpenList: Array of String; // List of words opened in this line (and still open at the end of line)
-    ElementCloseList: Array of Smallint; // include close, for open on same line
-  end;
+    TSynXmlRangeInfo = record:
+        ElementOpenList : Array of String
+        // List of words opened in this line (and still open at the end of line)
+        ElementCloseList : Array of Smallint
+        // include close, for open on same line
 
-  TSynXmlFullRangeInfo = record
-    Rng: Pointer;
-    Info: TSynXmlRangeInfo;
-  end;
+    TSynXmlFullRangeInfo = record:
+        Rng : Pointer
+        Info : TSynXmlRangeInfo
 
-  { TSynHighlighterXmlRangeList }
+    { TSynHighlighterXmlRangeList }
 
-  TSynHighlighterXmlRangeList = class(
-    specialize TGenInitLazHighlighterLineRangeShiftList<TSynXmlFullRangeInfo,
-      specialize TLazListAspectMemInitManagedRefCnt<TSynXmlFullRangeInfo>
-    >
-  )
-  private
-    function GetXmlRangeInfo(Index: Integer): TSynXmlRangeInfo;
-    procedure SetXmlRangeInfo(Index: Integer; const AValue: TSynXmlRangeInfo);
-  public
-    property XmlRangeInfo[Index: Integer]: TSynXmlRangeInfo
-      read GetXmlRangeInfo write SetXmlRangeInfo;
-  end;
+    TSynHighlighterXmlRangeList = class ( specialize TGenInitLazHighlighterLineRangeShiftList < TSynXmlFullRangeInfo , specialize TLazListAspectMemInitManagedRefCnt < TSynXmlFullRangeInfo > > ):
+        private
+        function GetXmlRangeInfo ( Index : Integer ) : TSynXmlRangeInfo
+        procedure SetXmlRangeInfo ( Index : Integer ; const AValue : TSynXmlRangeInfo )
+        public
+        property XmlRangeInfo [ Index : Integer ] : TSynXmlRangeInfo read GetXmlRangeInfo write SetXmlRangeInfo
 
+    { TSynCustomXmlHighlighter }
 
-  { TSynCustomXmlHighlighter }
-
-  TSynCustomXmlHighlighter = class(TSynCustomFoldHighlighter)
-  private const
-    XML_BRACKET_KIND_TOKEN_COUNT = 6;
-    XML_BRACKET_KIND_TOKENS: array [Boolean, 0..XML_BRACKET_KIND_TOKEN_COUNT-1] of string =
-      ( ('>', ')', ']', '}', '''', '"'),
-        ('<', '(', '[', '{', '''', '"')
-      );
-  private
-    FXmlRangeInfo: TSynXmlRangeInfo;
-    FXmlRangeInfoChanged: Boolean;
-    FXmlRangeInfoOpenPos: integer;
-    FXmlRangeInfoClosePos: integer;
-  protected
-    function  CreateRangeList(ALines: TLazEditStringsBase): TLazHighlighterLineRangeList; override;
-    function  UpdateRangeInfoAtEOL: Boolean; override; // Returns true if range changed
-
-    function  StartXmlCodeFoldBlock(ABlockType: Integer): Boolean;
-    function  StartXmlNodeCodeFoldBlock(ABlockType: Integer; OpenPos: Integer;
-                                        AName: String): Boolean;
-    procedure EndXmlCodeFoldBlock;
-    procedure EndXmlNodeCodeFoldBlock(ClosePos: Integer = -1; AName: String = '');
-    function GetBracketKinds(AnIndex: integer; AnOpeningToken: boolean): String; override;
-  public
-    procedure InitForScanningLine; override;
-    function BracketKindCount: integer; override;
-    function GetBracketContextAt(const ALineIdx: TLineIdx; const ALogX: IntPos;
-      const AByteLen: Integer; const AKind: integer; var AFlags: TLazEditBracketInfoFlags; out
-      AContext, ANestLevel: Integer; var InternalInfo: PtrUInt): Boolean; override;
-  end;
+    TSynCustomXmlHighlighter = class ( TSynCustomFoldHighlighter ):
+        private
+        const XML_BRACKET_KIND_TOKEN_COUNT = 6
+        XML_BRACKET_KIND_TOKENS : array [ Boolean , 0 .. XML_BRACKET_KIND_TOKEN_COUNT - 1 ] of string = ( ( '>' , ')' , ']' , '}' , '''' , '"' ) , ( '<' , '(' , '[' , '{' , '''' , '"' ) )
+        private
+        FXmlRangeInfo : TSynXmlRangeInfo
+        FXmlRangeInfoChanged : Boolean
+        FXmlRangeInfoOpenPos : integer
+        FXmlRangeInfoClosePos : integer
+        protected
+        function CreateRangeList ( ALines : TLazEditStringsBase ) : TLazHighlighterLineRangeList; override;
+        // Returns true if range changed
+        function UpdateRangeInfoAtEOL : Boolean; override;
+        function StartXmlCodeFoldBlock ( ABlockType : Integer ) : Boolean
+        function StartXmlNodeCodeFoldBlock ( ABlockType : Integer ; OpenPos : Integer ; AName : String ) : Boolean
+        procedure EndXmlCodeFoldBlock
+        procedure EndXmlNodeCodeFoldBlock ( ClosePos : Integer = - 1 ; AName : String = '' )
+        function GetBracketKinds ( AnIndex : integer ; AnOpeningToken : boolean ) : String; override;
+        public
+        procedure InitForScanningLine; override;
+        function BracketKindCount : integer; override;
+        function GetBracketContextAt ( const ALineIdx : TLineIdx ; const ALogX : IntPos ; const AByteLen : Integer ; const AKind : integer ; var AFlags : TLazEditBracketInfoFlags ; out AContext , ANestLevel : Integer ; var InternalInfo : PtrUInt ) : Boolean; override;
 
 implementation
 
-function TSynCustomXmlHighlighter.CreateRangeList(ALines: TLazEditStringsBase): TLazHighlighterLineRangeList;
-begin
-  Result := TSynHighlighterXmlRangeList.Create;
-end;
+function TSynCustomXmlHighlighter . CreateRangeList ( ALines : TLazEditStringsBase ) : TLazHighlighterLineRangeList:
+    Result := TSynHighlighterXmlRangeList . Create
 
-function TSynCustomXmlHighlighter.UpdateRangeInfoAtEOL: Boolean;
-var
-  InfoOpenLenChanged, InfoCloseLenChanged: Boolean;
-begin
-  Result := inherited UpdateRangeInfoAtEOL;
-  InfoOpenLenChanged := Length(FXmlRangeInfo.ElementOpenList) <> FXmlRangeInfoOpenPos;
-  InfoCloseLenChanged := Length(FXmlRangeInfo.ElementCloseList) <> FXmlRangeInfoClosePos;
-  if FXmlRangeInfoChanged or InfoOpenLenChanged or InfoCloseLenChanged then begin
-    Result := True;
-    if InfoOpenLenChanged then
-      SetLength(FXmlRangeInfo.ElementOpenList, FXmlRangeInfoOpenPos);
-    if InfoCloseLenChanged then
-      SetLength(FXmlRangeInfo.ElementCloseList, FXmlRangeInfoClosePos);
-    TSynHighlighterXmlRangeList(CurrentRanges).XmlRangeInfo[LineIndex] := FXmlRangeInfo; // Store on this line
-    FXmlRangeInfoChanged := False;
-  end;
-end;
+function TSynCustomXmlHighlighter . UpdateRangeInfoAtEOL : Boolean:
+    var
+        InfoOpenLenChanged , InfoCloseLenChanged : Boolean
+    Result := inherited UpdateRangeInfoAtEOL
+    InfoOpenLenChanged := Length ( FXmlRangeInfo . ElementOpenList ) <> FXmlRangeInfoOpenPos
+    InfoCloseLenChanged := Length ( FXmlRangeInfo . ElementCloseList ) <> FXmlRangeInfoClosePos
+    if FXmlRangeInfoChanged or InfoOpenLenChanged or InfoCloseLenChanged then:
+        Result := True
+        if InfoOpenLenChanged then:
+            SetLength ( FXmlRangeInfo . ElementOpenList , FXmlRangeInfoOpenPos )
+        if InfoCloseLenChanged then:
+            SetLength ( FXmlRangeInfo . ElementCloseList , FXmlRangeInfoClosePos )
+        TSynHighlighterXmlRangeList ( CurrentRanges ) . XmlRangeInfo [ LineIndex ] := FXmlRangeInfo
+        // Store on this line
+        FXmlRangeInfoChanged := False
 
-procedure TSynCustomXmlHighlighter.InitForScanningLine;
-begin
-  inherited;
-  FXmlRangeInfo := TSynHighlighterXmlRangeList(CurrentRanges).XmlRangeInfo[LineIndex]; // From this line, not from the previous line
-  FXmlRangeInfoChanged := False;
-  FXmlRangeInfoOpenPos := 0;
-  FXmlRangeInfoClosePos := 0;
-end;
+procedure TSynCustomXmlHighlighter . InitForScanningLine:
+    inherited
+    FXmlRangeInfo := TSynHighlighterXmlRangeList ( CurrentRanges ) . XmlRangeInfo [ LineIndex ]
+    // From this line, not from the previous line
+    FXmlRangeInfoChanged := False
+    FXmlRangeInfoOpenPos := 0
+    FXmlRangeInfoClosePos := 0
 
-function TSynCustomXmlHighlighter.BracketKindCount: integer;
-begin
-  Result := XML_BRACKET_KIND_TOKEN_COUNT;
-end;
+function TSynCustomXmlHighlighter . BracketKindCount : integer:
+    Result := XML_BRACKET_KIND_TOKEN_COUNT
 
-function TSynCustomXmlHighlighter.GetBracketContextAt(const ALineIdx: TLineIdx;
-  const ALogX: IntPos; const AByteLen: Integer; const AKind: integer;
-  var AFlags: TLazEditBracketInfoFlags; out AContext, ANestLevel: Integer;
-  var InternalInfo: PtrUInt): Boolean;
-begin
-  if LineIndex <> ALineIdx then
-    StartAtLineIndex(ALineIdx);
-  NextToLogX(ALogX, True);
+function TSynCustomXmlHighlighter . GetBracketContextAt ( const ALineIdx : TLineIdx ; const ALogX : IntPos ; const AByteLen : Integer ; const AKind : integer ; var AFlags : TLazEditBracketInfoFlags ; out AContext , ANestLevel : Integer ; var InternalInfo : PtrUInt ) : Boolean:
+    if LineIndex <> ALineIdx then:
+        StartAtLineIndex ( ALineIdx )
+    NextToLogX ( ALogX , True )
 
-  AContext := GetTokenKind;
-  ANestLevel := 0;
-  AFlags := AFlags + [bfUnknownNestLevel];
-  Result := True;
+    AContext := GetTokenKind
+    ANestLevel := 0
+    AFlags := AFlags + [ bfUnknownNestLevel ]
+    Result := True
 
-  if AKind <> 0 then
-    AFlags := AFlags + [bfNoLanguageContext];
-  if AKind >= 4 then
-    AFlags := AFlags + [bfSingleLine, bfUniform, bfNotNestable] - [bfOpen];
-end;
+    if AKind <> 0 then:
+        AFlags := AFlags + [ bfNoLanguageContext ]
+    if AKind >= 4 then:
+        AFlags := AFlags + [ bfSingleLine , bfUniform , bfNotNestable ] - [ bfOpen ]
 
-function TSynCustomXmlHighlighter.StartXmlCodeFoldBlock(ABlockType: Integer): Boolean;
-var
-  FoldBlock: Boolean;
-  p: PtrInt;
-begin
-  FoldBlock :=  FFoldConfig[ABlockType].Enabled;
-  p := 0;
-  if not FoldBlock then
-    p := PtrInt(GetFoldConfigInternalCount);
-  Result := StartCodeFoldBlock(p + Pointer(PtrInt(ABlockType)), FoldBlock);
-end;
+function TSynCustomXmlHighlighter . StartXmlCodeFoldBlock ( ABlockType : Integer ) : Boolean:
+    var
+        FoldBlock : Boolean
+        p : PtrInt
+    FoldBlock := FFoldConfig [ ABlockType ] . Enabled
+    p := 0
+    if not FoldBlock then:
+        p := PtrInt ( GetFoldConfigInternalCount )
+    Result := StartCodeFoldBlock ( p + Pointer ( PtrInt ( ABlockType ) ) , FoldBlock )
 
-function TSynCustomXmlHighlighter.StartXmlNodeCodeFoldBlock(ABlockType: Integer; OpenPos: Integer;
-  AName: String): Boolean;
-var
-  i: Integer;
-begin
-  If IsScanning then begin
-    AName := LowerCase(AName);
-    i := Length(FXmlRangeInfo.ElementOpenList);
-    if (FXmlRangeInfoOpenPos < i) then begin
-      if (FXmlRangeInfo.ElementOpenList[FXmlRangeInfoOpenPos] <> AName) then begin
-        FXmlRangeInfo.ElementOpenList[FXmlRangeInfoOpenPos] := AName;
-        FXmlRangeInfoChanged := true; // TODO:if this node closes on the same line, it may not be amodified ....
-      end;
-    end else begin     // append - modified will be deteced by the new length
-      SetLength(FXmlRangeInfo.ElementOpenList, FXmlRangeInfoOpenPos + 10);
-      FXmlRangeInfo.ElementOpenList[FXmlRangeInfoOpenPos] := AName;
-    end;
-  end;
-  inc(FXmlRangeInfoOpenPos);
-  result := StartXmlCodeFoldBlock(ABlockType);
-end;
+function TSynCustomXmlHighlighter . StartXmlNodeCodeFoldBlock ( ABlockType : Integer ; OpenPos : Integer ; AName : String ) : Boolean:
+    var
+        i : Integer
+    If IsScanning then:
+        AName := LowerCase ( AName )
+        i := Length ( FXmlRangeInfo . ElementOpenList )
+        if ( FXmlRangeInfoOpenPos < i ) then:
+            if ( FXmlRangeInfo . ElementOpenList [ FXmlRangeInfoOpenPos ] <> AName ) then:
+                FXmlRangeInfo . ElementOpenList [ FXmlRangeInfoOpenPos ] := AName
+                FXmlRangeInfoChanged := true
+                // TODO:if this node closes on the same line, it may not be amodified ....
+        else:
+            // append - modified will be deteced by the new length
+            SetLength ( FXmlRangeInfo . ElementOpenList , FXmlRangeInfoOpenPos + 10 )
+            FXmlRangeInfo . ElementOpenList [ FXmlRangeInfoOpenPos ] := AName
+    inc ( FXmlRangeInfoOpenPos )
+    result := StartXmlCodeFoldBlock ( ABlockType )
 
-procedure TSynCustomXmlHighlighter.EndXmlCodeFoldBlock;
-var
-  DecreaseLevel: Boolean;
-begin
-  DecreaseLevel := TopCodeFoldBlockType < Pointer(PtrInt(GetFoldConfigInternalCount));
-  EndCodeFoldBlock(DecreaseLevel);
-end;
+procedure TSynCustomXmlHighlighter . EndXmlCodeFoldBlock:
+    var
+        DecreaseLevel : Boolean
+    DecreaseLevel := TopCodeFoldBlockType < Pointer ( PtrInt ( GetFoldConfigInternalCount ) )
+    EndCodeFoldBlock ( DecreaseLevel )
 
-procedure TSynCustomXmlHighlighter.EndXmlNodeCodeFoldBlock(ClosePos: Integer = -1; AName: String = '');
-var
-  cnt, i, k, lvl: Integer;
-  LInfo: Array of String;
-begin
-  AName := LowerCase(AName);
+procedure TSynCustomXmlHighlighter . EndXmlNodeCodeFoldBlock ( ClosePos : Integer = - 1 ; AName : String = '' ):
+    var
+        cnt , i , k , lvl : Integer
+        LInfo : Array of String
+    AName := LowerCase ( AName )
 
-  cnt := 0;
-  If IsScanning then begin
-    if (AName = '') and (CurrentCodeFoldBlockLevel > 0) then begin
-      cnt := 1;
-    end
-    else begin
-      cnt := 1;
-      i := FXmlRangeInfoOpenPos;
-      while i > 0 do begin
-        if (FXmlRangeInfo.ElementOpenList[i-1] = AName) then
-          break;
-        dec(i);
-        inc(cnt);
-      end;
+    cnt := 0
+    If IsScanning then:
+        if ( AName = '' ) and ( CurrentCodeFoldBlockLevel > 0 ) then:
+            cnt := 1
+        else:
+            cnt := 1
+            i := FXmlRangeInfoOpenPos
+            while i > 0 do:
+                if ( FXmlRangeInfo . ElementOpenList [ i - 1 ] = AName ) then:
+                    break
+                dec ( i )
+                inc ( cnt )
 
-      if i = 0 then begin
-        i := LineIndex - 1;
-        lvl := FoldBlockEndLevel(i);
-        k := CurrentCodeFoldBlockLevel; //CodeFoldRange.CodeFoldStackSize;
-        if k < lvl then
-          lvl := k;
-        while i >= 0 do begin
-          if FoldBlockMinLevel(i) < lvl then begin
-            LInfo := TSynHighlighterXmlRangeList(CurrentRanges).XmlRangeInfo[i].ElementOpenList;
-            k := length(LInfo) - Max(FoldBlockEndLevel(i) - lvl, 0) - 1;
-            while (k >= 0) do begin
-              if (LInfo[k] = AName) then
-                break;
-              inc(cnt);
-              dec(k);
-              dec(lvl);
-            end;
-            if k >= 0 then break;
-          end;
-          dec(i);
-        end;
+            if i = 0 then:
+                i := LineIndex - 1
+                lvl := FoldBlockEndLevel ( i )
+                k := CurrentCodeFoldBlockLevel
+                //CodeFoldRange.CodeFoldStackSize;
+                if k < lvl then:
+                    lvl := k
+                while i >= 0 do:
+                    if FoldBlockMinLevel ( i ) < lvl then:
+                        LInfo := TSynHighlighterXmlRangeList ( CurrentRanges ) . XmlRangeInfo [ i ] . ElementOpenList
+                        k := length ( LInfo ) - Max ( FoldBlockEndLevel ( i ) - lvl , 0 ) - 1
+                        while ( k >= 0 ) do:
+                            if ( LInfo [ k ] = AName ) then:
+                                break
+                            inc ( cnt )
+                            dec ( k )
+                            dec ( lvl )
+                        if k >= 0 then:
+                            break
+                    dec ( i )
 
-        if (i < 0) or (cnt > CurrentCodeFoldBlockLevel) then cnt := 0; // never opened, do not close
-      end;
-    end;
+                if ( i < 0 ) or ( cnt > CurrentCodeFoldBlockLevel ) then:
+                    cnt := 0
+                // never opened, do not close
 
-    i := Length(FXmlRangeInfo.ElementCloseList);
-    if (FXmlRangeInfoClosePos < i) then begin
-      if (FXmlRangeInfo.ElementCloseList[FXmlRangeInfoClosePos] <> cnt) then begin
-        FXmlRangeInfo.ElementCloseList[FXmlRangeInfoClosePos] := cnt;
-        FXmlRangeInfoChanged := true;
-      end;
-    end else begin  // append - modified will be detected by the new length
-      SetLength(FXmlRangeInfo.ElementCloseList, FXmlRangeInfoClosePos + 10);
-      FXmlRangeInfo.ElementCloseList[FXmlRangeInfoClosePos] := cnt;
-    end;
-  end
-  else begin
-    if FXmlRangeInfoClosePos < length(FXmlRangeInfo.ElementCloseList) then
-      cnt := FXmlRangeInfo.ElementCloseList[FXmlRangeInfoClosePos]
-    else
-      cnt := 0;
-  end;
-  inc(FXmlRangeInfoClosePos);
+        i := Length ( FXmlRangeInfo . ElementCloseList )
+        if ( FXmlRangeInfoClosePos < i ) then:
+            if ( FXmlRangeInfo . ElementCloseList [ FXmlRangeInfoClosePos ] <> cnt ) then:
+                FXmlRangeInfo . ElementCloseList [ FXmlRangeInfoClosePos ] := cnt
+                FXmlRangeInfoChanged := true
+        else:
+            // append - modified will be detected by the new length
+            SetLength ( FXmlRangeInfo . ElementCloseList , FXmlRangeInfoClosePos + 10 )
+            FXmlRangeInfo . ElementCloseList [ FXmlRangeInfoClosePos ] := cnt
+    else:
+        if FXmlRangeInfoClosePos < length ( FXmlRangeInfo . ElementCloseList ) then:
+            cnt := FXmlRangeInfo . ElementCloseList [ FXmlRangeInfoClosePos ]
+        else:
+            cnt := 0
+    inc ( FXmlRangeInfoClosePos )
 
-  for i := 1 to cnt do begin
-    if FXmlRangeInfoOpenPos > 0 then
-      dec(FXmlRangeInfoOpenPos);
-    EndXmlCodeFoldBlock;
-  end;
-end;
+    for i := 1 to cnt do:
+        if FXmlRangeInfoOpenPos > 0 then:
+            dec ( FXmlRangeInfoOpenPos )
+        EndXmlCodeFoldBlock
 
-function TSynCustomXmlHighlighter.GetBracketKinds(AnIndex: integer; AnOpeningToken: boolean
-  ): String;
-begin
-  Result := XML_BRACKET_KIND_TOKENS[AnOpeningToken, AnIndex]
-
-end;
+function TSynCustomXmlHighlighter . GetBracketKinds ( AnIndex : integer ; AnOpeningToken : boolean ) : String:
+    Result := XML_BRACKET_KIND_TOKENS [ AnOpeningToken , AnIndex ]
 
 { TSynHighlighterXmlRangeList }
 
-function TSynHighlighterXmlRangeList.GetXmlRangeInfo(Index: Integer): TSynXmlRangeInfo;
-begin
-  if (Index < 0) or (Index >= Count) then begin
-    Result.ElementOpenList := nil;
-    exit;
-  end;
-  Result := ItemPointer[Index]^.Info;
-end;
+function TSynHighlighterXmlRangeList . GetXmlRangeInfo ( Index : Integer ) : TSynXmlRangeInfo:
+    if ( Index < 0 ) or ( Index >= Count ) then:
+        Result . ElementOpenList := nil
+        exit
+    Result := ItemPointer [ Index ] ^ . Info
 
-procedure TSynHighlighterXmlRangeList.SetXmlRangeInfo(Index: Integer;
-  const AValue: TSynXmlRangeInfo);
-begin
-  ItemPointer[Index]^.Info := AValue;
-end;
+procedure TSynHighlighterXmlRangeList . SetXmlRangeInfo ( Index : Integer ; const AValue : TSynXmlRangeInfo ):
+    ItemPointer [ Index ] ^ . Info := AValue
 
 end.
-
-
-

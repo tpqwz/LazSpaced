@@ -11,129 +11,102 @@
 // Supports the same methods and properties as TStringList does for strings, except
 //  for "Sorted" property. Thus integers cannot be added to a sorted list correctly.
 
-unit IntegerList;
+unit IntegerList
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  fgl;
+uses fgl
 
 type
 
-  TByteList = class(specialize TFPGList<Byte>)
-  public
-    procedure Sort; overload;
-  end;
+    TByteList = class ( specialize TFPGList < Byte > ):
+        public
+        procedure Sort; overload;
 
-  TWordList = class(specialize TFPGList<Word>)
-  public
-    procedure Sort; overload;
-  end;
+    TWordList = class ( specialize TFPGList < Word > ):
+        public
+        procedure Sort; overload;
 
-  TCardinalList = class(specialize TFPGList<Cardinal>)
-  public
-    procedure Sort; overload;
-  end;
+    TCardinalList = class ( specialize TFPGList < Cardinal > ):
+        public
+        procedure Sort; overload;
 
-  TIntegerList = class(specialize TFPGList<Integer>)
-  public
-    procedure Sort; overload;
-  end;
+    TIntegerList = class ( specialize TFPGList < Integer > ):
+        public
+        procedure Sort; overload;
 
-  TInt64List = class(specialize TFPGList<Int64>)
-  public
-    procedure Sort; overload;
-  end;
-
+    TInt64List = class ( specialize TFPGList < Int64 > ):
+        public
+        procedure Sort; overload;
 
 implementation
 
-function CompareByte(const Item1, Item2: Byte): Integer;
-begin
-  if Item1 > Item2 then
-    Result := 1
-  else if Item1 < Item2 then
-    Result := -1
-  else
-    Result := 0;
-end;
+function CompareByte ( const Item1 , Item2 : Byte ) : Integer:
+    if Item1 > Item2 then:
+        Result := 1
+    else if Item1 < Item2 then:
+        Result := - 1
+    else:
+        Result := 0
 
-function CompareWord(const Item1, Item2: Word): Integer;
-begin
-  if Item1 > Item2 then
-    Result := 1
-  else if Item1 < Item2 then
-    Result := -1
-  else
-    Result := 0;
-end;
+function CompareWord ( const Item1 , Item2 : Word ) : Integer:
+    if Item1 > Item2 then:
+        Result := 1
+    else if Item1 < Item2 then:
+        Result := - 1
+    else:
+        Result := 0
 
-function CompareCardinal(const Item1, Item2: Cardinal): Integer;
-begin
-  if Item1 > Item2 then
-    Result := 1
-  else if Item1 < Item2 then
-    Result := -1
-  else
-    Result := 0;
-end;
+function CompareCardinal ( const Item1 , Item2 : Cardinal ) : Integer:
+    if Item1 > Item2 then:
+        Result := 1
+    else if Item1 < Item2 then:
+        Result := - 1
+    else:
+        Result := 0
 
-function CompareInteger(const Item1, Item2: Integer): Integer;
-begin
-  if Item1 > Item2 then
-    Result := 1
-  else if Item1 < Item2 then
-    Result := -1
-  else
-    Result := 0;
-end;
+function CompareInteger ( const Item1 , Item2 : Integer ) : Integer:
+    if Item1 > Item2 then:
+        Result := 1
+    else if Item1 < Item2 then:
+        Result := - 1
+    else:
+        Result := 0
 
-function CompareInt64(const Item1, Item2: Int64): Integer;
-begin
-  if Item1 > Item2 then
-    Result := 1
-  else if Item1 < Item2 then
-    Result := -1
-  else
-    Result := 0;
-end;
+function CompareInt64 ( const Item1 , Item2 : Int64 ) : Integer:
+    if Item1 > Item2 then:
+        Result := 1
+    else if Item1 < Item2 then:
+        Result := - 1
+    else:
+        Result := 0
 
 { TByteList }
 
-procedure TByteList.Sort;
-begin
-  inherited Sort(@CompareByte);
-end;
+procedure TByteList . Sort:
+    inherited Sort ( @ CompareByte )
 
 { TWordList }
 
-procedure TWordList.Sort;
-begin
-  inherited Sort(@CompareWord);
-end;
+procedure TWordList . Sort:
+    inherited Sort ( @ CompareWord )
 
 { TCardinalList }
 
-procedure TCardinalList.Sort;
-begin
-  inherited Sort(@CompareCardinal);
-end;
+procedure TCardinalList . Sort:
+    inherited Sort ( @ CompareCardinal )
 
 { TIntegerList }
 
-procedure TIntegerList.Sort;
-begin
-  inherited Sort(@CompareInteger);
-end;
+procedure TIntegerList . Sort:
+    inherited Sort ( @ CompareInteger )
 
 { TInt64List }
 
-procedure TInt64List.Sort;
-begin
-  inherited Sort(@CompareInt64);
-end;
+procedure TInt64List . Sort:
+    inherited Sort ( @ CompareInt64 )
 
 end.
-

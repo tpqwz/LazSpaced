@@ -25,117 +25,94 @@
     
     To create your own help system, implement a descendant of THelpManager.
 }
-unit HelpIntfs;
+unit HelpIntfs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
-  
+uses Classes , SysUtils
+
 type
-  // All help-specific errors should be thrown as this type.
-  EHelpSystemException = class(Exception);
+    // All help-specific errors should be thrown as this type.
+    EHelpSystemException = class ( Exception )
 
-  TShowHelpResult = (
-    shrNone,             // help error
-    shrSuccess,          // success
-    shrCancel,           // operation was cancelled
-    shrDatabaseNotFound, // there is no help database installed for this topic
-    shrContextNotFound,  // a help database was found for this topic, but this topic was not found
-    shrViewerNotFound,   // no viewer registered for this format
-    shrHelpNotFound,     // no help found for this topic
-    shrViewerError,      // help viewer error
-    shrSelectorError     // help selector error
-    );
-  TShowHelpResults = set of TShowHelpResult;
+    // help error
+    // success
+    // operation was cancelled
+    // there is no help database installed for this topic
+    // a help database was found for this topic, but this topic was not found
+    // no viewer registered for this format
+    // no help found for this topic
+    // help viewer error
+    // help selector error
+    TShowHelpResult = ( shrNone , shrSuccess , shrCancel , shrDatabaseNotFound , shrContextNotFound , shrViewerNotFound , shrHelpNotFound , shrViewerError , shrSelectorError )
+    TShowHelpResults = set of TShowHelpResult
 
-  THelpDatabaseID = string;
+    THelpDatabaseID = string
 
-  { THelpQuery }
+    { THelpQuery }
 
-  THelpQuery = class(TPersistent)
-  private
-    FHelpDatabaseID: THelpDatabaseID;
-  public
-    constructor Create(const TheHelpDatabaseID: THelpDatabaseID);
-    property HelpDatabaseID: THelpDatabaseID read FHelpDatabaseID
-                                             write FHelpDatabaseID;
-  end;
+    THelpQuery = class ( TPersistent ):
+        private
+        FHelpDatabaseID : THelpDatabaseID
+        public
+        constructor Create ( const TheHelpDatabaseID : THelpDatabaseID )
+        property HelpDatabaseID : THelpDatabaseID read FHelpDatabaseID write FHelpDatabaseID
 
+    { THelpQueryTOC }
 
-  { THelpQueryTOC }
+    THelpQueryTOC = class ( THelpQuery ):
 
-  THelpQueryTOC = class(THelpQuery)
-  end;
+    { THelpQueryContext }
 
+    THelpQueryContext = class ( THelpQuery ):
+        private
+        FContext : THelpContext
+        public
+        constructor Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheContext : THelpContext )
+        property Context : THelpContext read FContext write FContext
 
-  { THelpQueryContext }
+    { THelpQueryKeyword }
 
-  THelpQueryContext = class(THelpQuery)
-  private
-    FContext: THelpContext;
-  public
-    constructor Create(const TheHelpDatabaseID: THelpDatabaseID;
-                       const TheContext: THelpContext);
-    property Context: THelpContext read FContext write FContext;
-  end;
+    THelpQueryKeyword = class ( THelpQuery ):
+        private
+        FKeyword : string
+        public
+        constructor Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheKeyWord : string )
+        property Keyword : string read FKeyword write FKeyword
 
+    { THelpQueryDirective }
 
-  { THelpQueryKeyword }
+    THelpQueryDirective = class ( THelpQuery ):
+        private
+        FDirective : string
+        public
+        constructor Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheDirective : string )
+        property Directive : string read FDirective write FDirective
 
-  THelpQueryKeyword = class(THelpQuery)
-  private
-    FKeyword: string;
-  public
-    constructor Create(const TheHelpDatabaseID: THelpDatabaseID;
-                       const TheKeyWord: string);
-    property Keyword: string read FKeyword write FKeyword;
-  end;
+    { THelpQuerySourcePosition }
 
+    THelpQuerySourcePosition = class ( THelpQuery ):
+        private
+        FFilename : string
+        FSourcePosition : TPoint
+        public
+        constructor Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheFilename : string ; const SrcPos : TPoint )
+        property Filename : string read FFilename write FFilename
+        property SourcePosition : TPoint read FSourcePosition write FSourcePosition
 
-  { THelpQueryDirective }
+    { THelpQueryPascalContexts }
 
-  THelpQueryDirective = class(THelpQuery)
-  private
-    FDirective: string;
-  public
-    constructor Create(const TheHelpDatabaseID: THelpDatabaseID;
-                       const TheDirective: string);
-    property Directive: string read FDirective write FDirective;
-  end;
+    THelpQueryPascalContexts = class ( THelpQuerySourcePosition ):
+        private
+        FContextLists : TList
+        public
+        constructor Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheFilename : string ; const SrcPos : TPoint ; ContextLists : TList )
+        property ListOfPascalHelpContextList : TList read FContextLists write FContextLists
 
-
-  { THelpQuerySourcePosition }
-
-  THelpQuerySourcePosition = class(THelpQuery)
-  private
-    FFilename: string;
-    FSourcePosition: TPoint;
-  public
-    constructor Create(const TheHelpDatabaseID: THelpDatabaseID;
-                       const TheFilename: string; const SrcPos: TPoint);
-    property Filename: string read FFilename write FFilename;
-    property SourcePosition: TPoint read FSourcePosition write FSourcePosition;
-  end;
-
-
-  { THelpQueryPascalContexts }
-
-  THelpQueryPascalContexts = class(THelpQuerySourcePosition)
-  private
-    FContextLists: TList;
-  public
-    constructor Create(const TheHelpDatabaseID: THelpDatabaseID;
-                       const TheFilename: string; const SrcPos: TPoint;
-                       ContextLists: TList);
-    property ListOfPascalHelpContextList: TList read FContextLists
-                                                write FContextLists;
-  end;
-
-
-  { THelpQueryMessage
+    { THelpQueryMessage
     A query for messages, like the compiler warnings and errors.
 
     'WholeMessage' is the complete line as string.
@@ -168,68 +145,51 @@ type
 
     }
 
-  THelpQueryMessage = class(THelpQuery)
-  private
-    FMessageParts: TStrings;
-    FWholeMessage: string;
-  public
-    constructor Create(const TheHelpDatabaseID: THelpDatabaseID;
-                       const TheMessage: string;
-                       TheMessageParts: TStrings);
-    destructor Destroy; override;
-    property WholeMessage: string read FWholeMessage write FWholeMessage;
-    property MessageParts: TStrings read FMessageParts write FMessageParts;
-  end;
+    THelpQueryMessage = class ( THelpQuery ):
+        private
+        FMessageParts : TStrings
+        FWholeMessage : string
+        public
+        constructor Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheMessage : string ; TheMessageParts : TStrings )
+        destructor Destroy; override;
+        property WholeMessage : string read FWholeMessage write FWholeMessage
+        property MessageParts : TStrings read FMessageParts write FMessageParts
 
+    { THelpQueryClass }
 
-  { THelpQueryClass }
+    THelpQueryClass = class ( THelpQuery ):
+        private
+        FTheClass : TClass
+        public
+        constructor Create ( const TheHelpDatabaseID : THelpDatabaseID ; const AClass : TClass )
+        property TheClass : TClass read FTheClass write FTheClass
 
-  THelpQueryClass = class(THelpQuery)
-  private
-    FTheClass: TClass;
-  public
-    constructor Create(const TheHelpDatabaseID: THelpDatabaseID;
-                       const AClass: TClass);
-    property TheClass: TClass read FTheClass write FTheClass;
-  end;
+    { THelpManager }
 
-
-  { THelpManager }
-
-  THelpManager = class(TObject)
-  public
-    class function DoHelpNotFound(var ErrMsg: string): TShowHelpResult;
-    function ShowTableOfContents(var ErrMsg: string): TShowHelpResult; virtual;
-    procedure ShowError(ShowResult: TShowHelpResult; const ErrMsg: string); virtual; abstract;
-    // show help for ...
-    function ShowHelpForQuery(Query: THelpQuery; AutoFreeQuery: boolean;
-                              var ErrMsg: string): TShowHelpResult; virtual;
-    function ShowHelpForContext(Query: THelpQueryContext;
-                                var ErrMsg: string): TShowHelpResult; virtual;
-    function ShowHelpForKeyword(Query: THelpQueryKeyword;
-                                var ErrMsg: string): TShowHelpResult; virtual;
-    function ShowHelpForDirective(Query: THelpQueryDirective;
-                                var ErrMsg: string): TShowHelpResult; virtual;
-    function ShowHelpForPascalContexts(Query: THelpQueryPascalContexts;
-                                       var ErrMsg: string): TShowHelpResult; virtual;
-    function ShowHelpForSourcePosition(Query: THelpQuerySourcePosition;
-                                       var ErrMsg: string): TShowHelpResult; virtual;
-    function ShowHelpForMessageLine(Query: THelpQueryMessage;
-                                    var ErrMsg: string): TShowHelpResult; virtual;
-    function ShowHelpForClass(Query: THelpQueryClass;
-                              var ErrMsg: string): TShowHelpResult; virtual;
-    function ShowHelpFile(const Filename, Title, MimeType: string;
-                      var ErrMsg: string): TShowHelpResult; virtual;
-    function ShowHelp(const URL, Title, MimeType: string;
-                      var ErrMsg: string): TShowHelpResult; virtual;
-  end;
+    THelpManager = class ( TObject ):
+        public
+        class function DoHelpNotFound ( var ErrMsg : string ) : TShowHelpResult
+        function ShowTableOfContents ( var ErrMsg : string ) : TShowHelpResult; virtual;
+        // show help for ...
+        procedure ShowError ( ShowResult : TShowHelpResult ; const ErrMsg : string ); virtual; abstract;
+        function ShowHelpForQuery ( Query : THelpQuery ; AutoFreeQuery : boolean ; var ErrMsg : string ) : TShowHelpResult; virtual;
+        function ShowHelpForContext ( Query : THelpQueryContext ; var ErrMsg : string ) : TShowHelpResult; virtual;
+        function ShowHelpForKeyword ( Query : THelpQueryKeyword ; var ErrMsg : string ) : TShowHelpResult; virtual;
+        function ShowHelpForDirective ( Query : THelpQueryDirective ; var ErrMsg : string ) : TShowHelpResult; virtual;
+        function ShowHelpForPascalContexts ( Query : THelpQueryPascalContexts ; var ErrMsg : string ) : TShowHelpResult; virtual;
+        function ShowHelpForSourcePosition ( Query : THelpQuerySourcePosition ; var ErrMsg : string ) : TShowHelpResult; virtual;
+        function ShowHelpForMessageLine ( Query : THelpQueryMessage ; var ErrMsg : string ) : TShowHelpResult; virtual;
+        function ShowHelpForClass ( Query : THelpQueryClass ; var ErrMsg : string ) : TShowHelpResult; virtual;
+        function ShowHelpFile ( const Filename , Title , MimeType : string ; var ErrMsg : string ) : TShowHelpResult; virtual;
+        function ShowHelp ( const URL , Title , MimeType : string ; var ErrMsg : string ) : TShowHelpResult; virtual;
 
 var
-  HelpManager: THelpManager = nil;// set by the IDE
+    HelpManager : THelpManager = nil
+    // set by the IDE
     // LCL applications can call CreateLCLHelpSystem in unit LazHelpIntf
 
-//==============================================================================
-{ Showing help (how it works):
+    //==============================================================================
+    { Showing help (how it works):
 
   - starts the help system, if not already started
   - search all appropriate help Databases for the given context
@@ -238,383 +198,220 @@ var
     The help Database will search an appropriate help viewer and starts it.
 }
 
-// table of contents
-function ShowTableOfContents: TShowHelpResult;
-function ShowTableOfContents(var ErrMsg: string): TShowHelpResult;
+    // table of contents
+function ShowTableOfContents : TShowHelpResult
+function ShowTableOfContents ( var ErrMsg : string ) : TShowHelpResult
 
 // help by ID
-function ShowHelpOrErrorForContext(HelpDatabaseID: THelpDatabaseID;
-  HelpContext: THelpContext): TShowHelpResult; overload;
-function ShowHelpForContext(HelpDatabaseID: THelpDatabaseID;
-  HelpContext: THelpContext; var ErrMsg: string): TShowHelpResult; overload;
-function ShowHelpForContext(HelpContext: THelpContext; var ErrMsg: string
-  ): TShowHelpResult; overload;
-
+function ShowHelpOrErrorForContext ( HelpDatabaseID : THelpDatabaseID ; HelpContext : THelpContext ) : TShowHelpResult; overload;
+function ShowHelpForContext ( HelpDatabaseID : THelpDatabaseID ; HelpContext : THelpContext ; var ErrMsg : string ) : TShowHelpResult; overload;
 // help by keyword (an arbitrary keyword, not only FPC keyword)
-function ShowHelpOrErrorForKeyword(HelpDatabaseID: THelpDatabaseID;
-  const HelpKeyword: string): TShowHelpResult;
-function ShowHelpForKeyword(HelpDatabaseID: THelpDatabaseID;
-  const HelpKeyword: string; var ErrMsg: string): TShowHelpResult; overload;
-function ShowHelpForKeyword(const HelpKeyword: string; var ErrMsg: string
-  ): TShowHelpResult; overload;
-
+function ShowHelpForContext ( HelpContext : THelpContext ; var ErrMsg : string ) : TShowHelpResult; overload;
+function ShowHelpOrErrorForKeyword ( HelpDatabaseID : THelpDatabaseID ; const HelpKeyword : string ) : TShowHelpResult
+function ShowHelpForKeyword ( HelpDatabaseID : THelpDatabaseID ; const HelpKeyword : string ; var ErrMsg : string ) : TShowHelpResult; overload;
 // help by compiler directive
-function ShowHelpForDirective(HelpDatabaseID: THelpDatabaseID;
-  const HelpDirective: string; var ErrMsg: string): TShowHelpResult; overload;
-function ShowHelpForDirective(const HelpDirective: string; var ErrMsg: string
-  ): TShowHelpResult; overload;
-
+function ShowHelpForKeyword ( const HelpKeyword : string ; var ErrMsg : string ) : TShowHelpResult; overload;
+function ShowHelpForDirective ( HelpDatabaseID : THelpDatabaseID ; const HelpDirective : string ; var ErrMsg : string ) : TShowHelpResult; overload;
 // help for Pascal sources
-function ShowHelpForPascalContexts(const Filename: string;
-  const SourcePosition: TPoint; ListOfPascalHelpContextList: TList;
-  var ErrMsg: string): TShowHelpResult;
-function ShowHelpOrErrorForSourcePosition(const Filename: string;
-  const SourcePosition: TPoint): TShowHelpResult;
+function ShowHelpForDirective ( const HelpDirective : string ; var ErrMsg : string ) : TShowHelpResult; overload;
+function ShowHelpForPascalContexts ( const Filename : string ; const SourcePosition : TPoint ; ListOfPascalHelpContextList : TList ; var ErrMsg : string ) : TShowHelpResult
+function ShowHelpOrErrorForSourcePosition ( const Filename : string ; const SourcePosition : TPoint ) : TShowHelpResult
 
 // help for messages (compiler messages, codetools messages, make messages, ...)
-function ShowHelpForMessageLine(const MessageLine: string;
-  MessageParts: TStrings; var ErrMsg: string): TShowHelpResult;
-function ShowHelpOrErrorForMessageLine(const MessageLine: string;
-  MessageParts: TStrings): TShowHelpResult;
+function ShowHelpForMessageLine ( const MessageLine : string ; MessageParts : TStrings ; var ErrMsg : string ) : TShowHelpResult
+function ShowHelpOrErrorForMessageLine ( const MessageLine : string ; MessageParts : TStrings ) : TShowHelpResult
 
 // view help
-function ShowHelpFile(const Filename, Title, MimeType: string;
-  var ErrMsg: string): TShowHelpResult;
-function ShowHelpFileOrError(const Filename, Title, MimeType: string
-  ): TShowHelpResult;
-function ShowHelp(const URL, Title, MimeType: string;
-  var ErrMsg: string): TShowHelpResult;
-function ShowHelpOrError(const URL, Title, MimeType: string
-  ): TShowHelpResult;
+function ShowHelpFile ( const Filename , Title , MimeType : string ; var ErrMsg : string ) : TShowHelpResult
+function ShowHelpFileOrError ( const Filename , Title , MimeType : string ) : TShowHelpResult
+function ShowHelp ( const URL , Title , MimeType : string ; var ErrMsg : string ) : TShowHelpResult
+function ShowHelpOrError ( const URL , Title , MimeType : string ) : TShowHelpResult
 
-function dbgs(HelpResult: TShowHelpResult): string; overload;
-
+function dbgs ( HelpResult : TShowHelpResult ) : string; overload;
 implementation
 
+function ShowTableOfContents : TShowHelpResult:
+    var
+        ErrMsg : String
+    ErrMsg := ''
+    Result := ShowTableOfContents ( ErrMsg )
+    HelpManager . ShowError ( Result , ErrMsg )
 
-function ShowTableOfContents: TShowHelpResult;
-var
-  ErrMsg: String;
-begin
-  ErrMsg:='';
-  Result:=ShowTableOfContents(ErrMsg);
-  HelpManager.ShowError(Result,ErrMsg);
-end;
+function ShowTableOfContents ( var ErrMsg : string ) : TShowHelpResult:
+    Result := HelpManager . ShowTableOfContents ( ErrMsg )
 
-function ShowTableOfContents(var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=HelpManager.ShowTableOfContents(ErrMsg);
-end;
+function ShowHelpOrErrorForContext ( HelpDatabaseID : THelpDatabaseID ; HelpContext : THelpContext ) : TShowHelpResult:
+    var
+        ErrMsg : String
+    ErrMsg := ''
+    Result := ShowHelpForContext ( HelpDatabaseID , HelpContext , ErrMsg )
+    HelpManager . ShowError ( Result , ErrMsg )
 
-function ShowHelpOrErrorForContext(HelpDatabaseID: THelpDatabaseID;
-  HelpContext: THelpContext): TShowHelpResult;
-var
-  ErrMsg: String;
-begin
-  ErrMsg:='';
-  Result:=ShowHelpForContext(HelpDatabaseID,HelpContext,ErrMsg);
-  HelpManager.ShowError(Result,ErrMsg);
-end;
+function ShowHelpForContext ( HelpDatabaseID : THelpDatabaseID ; HelpContext : THelpContext ; var ErrMsg : string ) : TShowHelpResult:
+    Result := HelpManager . ShowHelpForQuery ( THelpQueryContext . Create ( HelpDatabaseID , HelpContext ) , true , ErrMsg )
 
-function ShowHelpForContext(HelpDatabaseID: THelpDatabaseID;
-  HelpContext: THelpContext; var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=HelpManager.ShowHelpForQuery(
-            THelpQueryContext.Create(HelpDatabaseID,HelpContext),
-            true,ErrMsg);
-end;
+function ShowHelpForContext ( HelpContext : THelpContext ; var ErrMsg : string ) : TShowHelpResult:
+    Result := ShowHelpForContext ( '' , HelpContext , ErrMsg )
 
-function ShowHelpForContext(HelpContext: THelpContext; var ErrMsg: string
-  ): TShowHelpResult;
-begin
-  Result:=ShowHelpForContext('',HelpContext,ErrMsg);
-end;
+function ShowHelpOrErrorForKeyword ( HelpDatabaseID : THelpDatabaseID ; const HelpKeyword : string ) : TShowHelpResult:
+    var
+        ErrMsg : String
+    ErrMsg := ''
+    Result := ShowHelpForKeyword ( HelpDatabaseID , HelpKeyword , ErrMsg )
+    HelpManager . ShowError ( Result , ErrMsg )
 
-function ShowHelpOrErrorForKeyword(HelpDatabaseID: THelpDatabaseID;
-  const HelpKeyword: string): TShowHelpResult;
-var
-  ErrMsg: String;
-begin
-  ErrMsg:='';
-  Result:=ShowHelpForKeyword(HelpDatabaseID,HelpKeyword,ErrMsg);
-  HelpManager.ShowError(Result,ErrMsg);
-end;
+function ShowHelpForKeyword ( HelpDatabaseID : THelpDatabaseID ; const HelpKeyword : string ; var ErrMsg : string ) : TShowHelpResult:
+    if HelpManager = nil then:
+        ErrMsg := 'HelpManager=nil'
+        exit ( shrHelpNotFound )
+    Result := HelpManager . ShowHelpForQuery ( THelpQueryKeyword . Create ( HelpDatabaseID , HelpKeyword ) , true , ErrMsg )
 
-function ShowHelpForKeyword(HelpDatabaseID: THelpDatabaseID;
-  const HelpKeyword: string; var ErrMsg: string): TShowHelpResult;
-begin
-  if HelpManager=nil then begin
-    ErrMsg:='HelpManager=nil';
-    exit(shrHelpNotFound);
-  end;
-  Result:=HelpManager.ShowHelpForQuery(
-            THelpQueryKeyword.Create(HelpDatabaseID,HelpKeyword),
-            true,ErrMsg);
-end;
+function ShowHelpForKeyword ( const HelpKeyword : string ; var ErrMsg : string ) : TShowHelpResult:
+    Result := ShowHelpForKeyword ( '' , HelpKeyword , ErrMsg )
 
-function ShowHelpForKeyword(const HelpKeyword: string; var ErrMsg: string
-  ): TShowHelpResult;
-begin
-  Result:=ShowHelpForKeyword('',HelpKeyword,ErrMsg);
-end;
+function ShowHelpForDirective ( HelpDatabaseID : THelpDatabaseID ; const HelpDirective : string ; var ErrMsg : string ) : TShowHelpResult:
+    Result := HelpManager . ShowHelpForQuery ( THelpQueryDirective . Create ( HelpDatabaseID , HelpDirective ) , true , ErrMsg )
 
-function ShowHelpForDirective(HelpDatabaseID: THelpDatabaseID;
-  const HelpDirective: string; var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=HelpManager.ShowHelpForQuery(
-            THelpQueryDirective.Create(HelpDatabaseID,HelpDirective),
-            true,ErrMsg);
-end;
+function ShowHelpForDirective ( const HelpDirective : string ; var ErrMsg : string ) : TShowHelpResult:
+    Result := ShowHelpForDirective ( '' , HelpDirective , ErrMsg )
 
-function ShowHelpForDirective(const HelpDirective: string;
-  var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=ShowHelpForDirective('',HelpDirective,ErrMsg);
-end;
+function ShowHelpForPascalContexts ( const Filename : string ; const SourcePosition : TPoint ; ListOfPascalHelpContextList : TList ; var ErrMsg : string ) : TShowHelpResult:
+    Result := HelpManager . ShowHelpForQuery ( THelpQueryPascalContexts . Create ( '' , Filename , SourcePosition , ListOfPascalHelpContextList ) , true , ErrMsg )
 
-function ShowHelpForPascalContexts(const Filename: string;
-  const SourcePosition: TPoint; ListOfPascalHelpContextList: TList;
-  var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=HelpManager.ShowHelpForQuery(
-            THelpQueryPascalContexts.Create('',Filename,
-                                    SourcePosition,ListOfPascalHelpContextList),
-            true,ErrMsg);
-end;
+function ShowHelpOrErrorForSourcePosition ( const Filename : string ; const SourcePosition : TPoint ) : TShowHelpResult:
+    var
+        ErrMsg : String
+    ErrMsg := ''
+    Result := HelpManager . ShowHelpForQuery ( THelpQuerySourcePosition . Create ( '' , Filename , SourcePosition ) , true , ErrMsg )
+    HelpManager . ShowError ( Result , ErrMsg )
 
-function ShowHelpOrErrorForSourcePosition(const Filename: string;
-  const SourcePosition: TPoint): TShowHelpResult;
-var
-  ErrMsg: String;
-begin
-  ErrMsg:='';
-  Result:=HelpManager.ShowHelpForQuery(
-            THelpQuerySourcePosition.Create('',Filename,
-                                            SourcePosition),
-            true,ErrMsg);
-  HelpManager.ShowError(Result,ErrMsg);
-end;
+function ShowHelpForMessageLine ( const MessageLine : string ; MessageParts : TStrings ; var ErrMsg : string ) : TShowHelpResult:
+    // MessageParts will be freed
+    Result := HelpManager . ShowHelpForQuery ( THelpQueryMessage . Create ( '' , MessageLine , MessageParts ) , true , ErrMsg )
 
-function ShowHelpForMessageLine(const MessageLine: string;
-  MessageParts: TStrings; var ErrMsg: string): TShowHelpResult;
-// MessageParts will be freed
-begin
-  Result:=HelpManager.ShowHelpForQuery(
-            THelpQueryMessage.Create('',MessageLine,MessageParts),
-            true,ErrMsg);
-end;
+function ShowHelpOrErrorForMessageLine ( const MessageLine : string ; MessageParts : TStrings ) : TShowHelpResult:
+    var
+        ErrMsg : String
+    ErrMsg := ''
+    Result := ShowHelpForMessageLine ( MessageLine , MessageParts , ErrMsg )
+    //debugln(['ShowHelpOrErrorForMessageLine Result=',ord(Result),' ErrMsg=',ErrMsg,' ',dbgsName(HelpManager)]);
+    HelpManager . ShowError ( Result , ErrMsg )
 
-function ShowHelpOrErrorForMessageLine(const MessageLine: string;
-  MessageParts: TStrings): TShowHelpResult;
-var
-  ErrMsg: String;
-begin
-  ErrMsg:='';
-  Result:=ShowHelpForMessageLine(MessageLine,MessageParts,ErrMsg);
-  //debugln(['ShowHelpOrErrorForMessageLine Result=',ord(Result),' ErrMsg=',ErrMsg,' ',dbgsName(HelpManager)]);
-  HelpManager.ShowError(Result,ErrMsg);
-end;
+function ShowHelpFile ( const Filename , Title , MimeType : string ; var ErrMsg : string ) : TShowHelpResult:
+    Result := HelpManager . ShowHelpFile ( Filename , Title , MimeType , ErrMsg )
 
-function ShowHelpFile(const Filename, Title, MimeType: string;
-  var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=HelpManager.ShowHelpFile(Filename,Title,MimeType,ErrMsg);
-end;
+function ShowHelpFileOrError ( const Filename , Title , MimeType : string ) : TShowHelpResult:
+    var
+        ErrMsg : String
+    ErrMsg := ''
+    Result := ShowHelpFile ( Filename , Title , MimeType , ErrMsg )
+    HelpManager . ShowError ( Result , ErrMsg )
 
-function ShowHelpFileOrError(const Filename, Title, MimeType: string
-  ): TShowHelpResult;
-var
-  ErrMsg: String;
-begin
-  ErrMsg:='';
-  Result:=ShowHelpFile(Filename,Title,MimeType,ErrMsg);
-  HelpManager.ShowError(Result,ErrMsg);
-end;
+function ShowHelp ( const URL , Title , MimeType : string ; var ErrMsg : string ) : TShowHelpResult:
+    Result := HelpManager . ShowHelp ( URL , Title , MimeType , ErrMsg )
 
-function ShowHelp(const URL, Title, MimeType: string; var ErrMsg: string
-  ): TShowHelpResult;
-begin
-  Result:=HelpManager.ShowHelp(URL,Title,MimeType,ErrMsg);
-end;
+function ShowHelpOrError ( const URL , Title , MimeType : string ) : TShowHelpResult:
+    var
+        ErrMsg : String
+    ErrMsg := ''
+    Result := ShowHelp ( URL , Title , MimeType , ErrMsg )
+    HelpManager . ShowError ( Result , ErrMsg )
 
-function ShowHelpOrError(const URL, Title, MimeType: string): TShowHelpResult;
-var
-  ErrMsg: String;
-begin
-  ErrMsg:='';
-  Result:=ShowHelp(URL,Title,MimeType,ErrMsg);
-  HelpManager.ShowError(Result,ErrMsg);
-end;
-
-function dbgs(HelpResult: TShowHelpResult): string;
-const
-  ResultNames: array[TShowHelpResult] of shortstring = (
-    'shrNone',
-    'shrSuccess',
-    'shrCancel',
-    'shrDatabaseNotFound',
-    'shrContextNotFound',
-    'shrViewerNotFound',
-    'shrHelpNotFound',
-    'shrViewerError',
-    'shrSelectorError'
-    );
-begin
-  Result:=ResultNames[HelpResult];
-end;
+function dbgs ( HelpResult : TShowHelpResult ) : string:
+    const
+        ResultNames : array [ TShowHelpResult ] of shortstring = ( 'shrNone' , 'shrSuccess' , 'shrCancel' , 'shrDatabaseNotFound' , 'shrContextNotFound' , 'shrViewerNotFound' , 'shrHelpNotFound' , 'shrViewerError' , 'shrSelectorError' )
+    Result := ResultNames [ HelpResult ]
 
 { THelpQueryDirective }
 
-constructor THelpQueryDirective.Create(
-  const TheHelpDatabaseID: THelpDatabaseID; const TheDirective: string);
-begin
-  inherited Create(TheHelpDatabaseID);
-  FDirective := TheDirective;
-end;
+constructor THelpQueryDirective . Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheDirective : string ):
+    inherited Create ( TheHelpDatabaseID )
+    FDirective := TheDirective
 
 { THelpQuery }
 
-constructor THelpQuery.Create(const TheHelpDatabaseID: THelpDatabaseID);
-begin
-  FHelpDatabaseID:=TheHelpDatabaseID;
-end;
+constructor THelpQuery . Create ( const TheHelpDatabaseID : THelpDatabaseID ):
+    FHelpDatabaseID := TheHelpDatabaseID
 
 { THelpQueryContext }
 
-constructor THelpQueryContext.Create(const TheHelpDatabaseID: THelpDatabaseID;
-  const TheContext: THelpContext);
-begin
-  inherited Create(TheHelpDatabaseID);
-  FContext:=TheContext;
-end;
+constructor THelpQueryContext . Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheContext : THelpContext ):
+    inherited Create ( TheHelpDatabaseID )
+    FContext := TheContext
 
 { THelpQueryKeyword }
 
-constructor THelpQueryKeyword.Create(const TheHelpDatabaseID: THelpDatabaseID;
-  const TheKeyWord: string);
-begin
-  inherited Create(TheHelpDatabaseID);
-  FKeyword:=TheKeyWord;
-end;
+constructor THelpQueryKeyword . Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheKeyWord : string ):
+    inherited Create ( TheHelpDatabaseID )
+    FKeyword := TheKeyWord
 
 { THelpQuerySourcePosition }
 
-constructor THelpQuerySourcePosition.Create(
-  const TheHelpDatabaseID: THelpDatabaseID; const TheFilename: string;
-  const SrcPos: TPoint);
-begin
-  inherited Create(TheHelpDatabaseID);
-  FFilename:=TheFilename;
-  FSourcePosition:=SrcPos;
-end;
+constructor THelpQuerySourcePosition . Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheFilename : string ; const SrcPos : TPoint ):
+    inherited Create ( TheHelpDatabaseID )
+    FFilename := TheFilename
+    FSourcePosition := SrcPos
 
 { THelpQueryPascalContext }
 
-constructor THelpQueryPascalContexts.Create(
-  const TheHelpDatabaseID: THelpDatabaseID; const TheFilename: string;
-  const SrcPos: TPoint; ContextLists: TList);
-begin
-  inherited Create(TheHelpDatabaseID,TheFilename,SrcPos);
-  FContextLists:=ContextLists;
-end;
+constructor THelpQueryPascalContexts . Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheFilename : string ; const SrcPos : TPoint ; ContextLists : TList ):
+    inherited Create ( TheHelpDatabaseID , TheFilename , SrcPos )
+    FContextLists := ContextLists
 
 { THelpQueryMessage }
 
-constructor THelpQueryMessage.Create(const TheHelpDatabaseID: THelpDatabaseID;
-  const TheMessage: string; TheMessageParts: TStrings);
-begin
-  inherited Create(TheHelpDatabaseID);
-  FWholeMessage:=TheMessage;
-  FMessageParts:=TheMessageParts;
-end;
+constructor THelpQueryMessage . Create ( const TheHelpDatabaseID : THelpDatabaseID ; const TheMessage : string ; TheMessageParts : TStrings ):
+    inherited Create ( TheHelpDatabaseID )
+    FWholeMessage := TheMessage
+    FMessageParts := TheMessageParts
 
-destructor THelpQueryMessage.Destroy;
-begin
-  FMessageParts.Free;
-  inherited Destroy;
-end;
+destructor THelpQueryMessage . Destroy:
+    FMessageParts . Free
+    inherited Destroy
 
 { THelpQueryClass }
 
-constructor THelpQueryClass.Create(const TheHelpDatabaseID: THelpDatabaseID;
-  const AClass: TClass);
-begin
-  inherited Create(TheHelpDatabaseID);
-  FTheClass:=AClass;
-end;
+constructor THelpQueryClass . Create ( const TheHelpDatabaseID : THelpDatabaseID ; const AClass : TClass ):
+    inherited Create ( TheHelpDatabaseID )
+    FTheClass := AClass
 
 { THelpManager }
 
-class function THelpManager.DoHelpNotFound(var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=shrHelpNotFound;
-  ErrMsg:='Help not found';
-end;
+class function THelpManager . DoHelpNotFound ( var ErrMsg : string ) : TShowHelpResult:
+    Result := shrHelpNotFound
+    ErrMsg := 'Help not found'
 
-function THelpManager.ShowTableOfContents(var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowTableOfContents ( var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
-function THelpManager.ShowHelpForQuery(Query: THelpQuery;
-  AutoFreeQuery: boolean; var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowHelpForQuery ( Query : THelpQuery ; AutoFreeQuery : boolean ; var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
-function THelpManager.ShowHelpForContext(Query: THelpQueryContext;
-  var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowHelpForContext ( Query : THelpQueryContext ; var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
-function THelpManager.ShowHelpForKeyword(Query: THelpQueryKeyword;
-  var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowHelpForKeyword ( Query : THelpQueryKeyword ; var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
-function THelpManager.ShowHelpForDirective(Query: THelpQueryDirective;
-  var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowHelpForDirective ( Query : THelpQueryDirective ; var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
-function THelpManager.ShowHelpForPascalContexts(
-  Query: THelpQueryPascalContexts; var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowHelpForPascalContexts ( Query : THelpQueryPascalContexts ; var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
-function THelpManager.ShowHelpForSourcePosition(
-  Query: THelpQuerySourcePosition; var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowHelpForSourcePosition ( Query : THelpQuerySourcePosition ; var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
-function THelpManager.ShowHelpForMessageLine(Query: THelpQueryMessage;
-  var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowHelpForMessageLine ( Query : THelpQueryMessage ; var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
-function THelpManager.ShowHelpForClass(Query: THelpQueryClass;
-  var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowHelpForClass ( Query : THelpQueryClass ; var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
-function THelpManager.ShowHelpFile(const Filename, Title, MimeType: string;
-  var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowHelpFile ( const Filename , Title , MimeType : string ; var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
-function THelpManager.ShowHelp(const URL, Title, MimeType: string;
-  var ErrMsg: string): TShowHelpResult;
-begin
-  Result:=DoHelpNotFound(ErrMsg);
-end;
+function THelpManager . ShowHelp ( const URL , Title , MimeType : string ; var ErrMsg : string ) : TShowHelpResult:
+    Result := DoHelpNotFound ( ErrMsg )
 
 end.
-

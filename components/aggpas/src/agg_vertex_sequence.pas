@@ -27,154 +27,115 @@
 // 19.12.2005-Milano: Unit port establishment
 //
 { agg_vertex_sequence.pas }
-unit
- agg_vertex_sequence ;
+unit agg_vertex_sequence
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ,
- agg_array ;
+uses agg_basics , agg_array
 
 { TYPES DEFINITION }
 type
- func_vertex_sequence = function(this ,val : pointer ) : boolean;
+    func_vertex_sequence = function ( this , val : pointer ) : boolean
 
-//----------------------------------------------------------vertex_sequence
-// Modified agg::pod_deque. The data is interpreted as a sequence of vertices.
- vertex_sequence_ptr = ^vertex_sequence;
- vertex_sequence = object(pod_deque )
-   func_operator_vertex_sequence : func_vertex_sequence;
+    //----------------------------------------------------------vertex_sequence
+    // Modified agg::pod_deque. The data is interpreted as a sequence of vertices.
+    vertex_sequence_ptr = ^ vertex_sequence
+    vertex_sequence = object ( pod_deque ):
+        func_operator_vertex_sequence : func_vertex_sequence
 
-   constructor Construct(entry_sz : unsigned; s_ : unsigned = 6; fovs : func_vertex_sequence = NIL );
+        constructor Construct ( entry_sz : unsigned ; s_ : unsigned = 6 ; fovs : func_vertex_sequence = NIL )
 
-   procedure add(val : pointer );
+        procedure add ( val : pointer )
 
-   procedure modify_last(val : pointer);
+        procedure modify_last ( val : pointer )
 
-   procedure close(remove_flag : boolean );
+        procedure close ( remove_flag : boolean )
 
-  end;
-
-// Coinciding points maximal distance (Epsilon)
+    // Coinciding points maximal distance (Epsilon)
 const
- vertex_dist_epsilon : double = 1e-14;
+    vertex_dist_epsilon : double = 1e-14
 
-//-------------------------------------------------------------vertex_dist
-// Vertex (x, y) with the distance to the next one. The last vertex has
-// distance between the last and the first points if the polygon is closed
-// and 0.0 if it's a polyline.
+    //-------------------------------------------------------------vertex_dist
+    // Vertex (x, y) with the distance to the next one. The last vertex has
+    // distance between the last and the first points if the polygon is closed
+    // and 0.0 if it's a polyline.
 type
- vertex_dist_ptr = ^vertex_dist;
- vertex_dist = record
-   x ,y ,dist : double;
+    vertex_dist_ptr = ^ vertex_dist
+    vertex_dist = record:
+        x , y , dist : double
 
-  end;
+    vertex_dist_cmd_ptr = ^ vertex_dist_cmd
+    vertex_dist_cmd = record:
+        x , y , dist : double
 
- vertex_dist_cmd_ptr = ^vertex_dist_cmd;
- vertex_dist_cmd = record
-   x ,y ,dist : double;
+        cmd : unsigned
 
-   cmd : unsigned;
+    { GLOBAL PROCEDURES }
+function vertex_dist_func_operator ( this , val : vertex_dist_ptr ) : boolean
 
-  end;
-
-{ GLOBAL PROCEDURES }
- function  vertex_dist_func_operator(this ,val : vertex_dist_ptr ) : boolean;
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
-uses
- agg_math ;
- 
+uses agg_math
+
 { UNIT IMPLEMENTATION }
 { FUNC_OPERATOR_VERTEX_DIST }
-function vertex_dist_func_operator;
-var
- ret : boolean;
+function vertex_dist_func_operator:
+    var
+        ret : boolean
 
-begin
- this.dist:=calc_distance(this.x ,this.y ,val.x ,val.y );
+    this . dist := calc_distance ( this . x , this . y , val . x , val . y )
 
- ret:=this.dist > vertex_dist_epsilon;
+    ret := this . dist > vertex_dist_epsilon
 
- if not ret then
-  this.dist:=1 / vertex_dist_epsilon;
+    if not ret then:
+        this . dist := 1 / vertex_dist_epsilon
 
- result:=ret; 
-
-end;
+    result := ret
 
 { CONSTRUCT }
-constructor vertex_sequence.Construct;
-begin
- inherited Construct(entry_sz ,s_ );
+constructor vertex_sequence . Construct:
+    inherited Construct ( entry_sz , s_ )
 
- if @fovs = NIL then
-  func_operator_vertex_sequence:=@vertex_dist_func_operator
- else
-  func_operator_vertex_sequence:=fovs;
-
-end;
+    if @ fovs = NIL then:
+        func_operator_vertex_sequence := @ vertex_dist_func_operator
+    else:
+        func_operator_vertex_sequence := fovs
 
 { ADD }
-procedure vertex_sequence.add;
-begin
- if size > 1 then
-  if not func_operator_vertex_sequence(
-          array_operator(size - 2 ) ,
-          array_operator(size - 1 ) ) then
-   remove_last;
-   
- inherited add(val );
+procedure vertex_sequence . add:
+    if size > 1 then:
+        if not func_operator_vertex_sequence ( array_operator ( size - 2 ) , array_operator ( size - 1 ) ) then:
+            remove_last
 
-end;
+    inherited add ( val )
 
 { MODIFY_LAST }
-procedure vertex_sequence.modify_last;
-begin
- remove_last;
+procedure vertex_sequence . modify_last:
+    remove_last
 
- add(val );
-
-end;
+    add ( val )
 
 { CLOSE }
-procedure vertex_sequence.close;
-var
- t : pointer;
+procedure vertex_sequence . close:
+    var
+        t : pointer
 
-begin
- while size > 1 do
-  begin
-   if func_operator_vertex_sequence(
-       array_operator(size - 2 ) ,
-       array_operator(size - 1 ) ) then
-    break;
+    while size > 1 do:
+        if func_operator_vertex_sequence ( array_operator ( size - 2 ) , array_operator ( size - 1 ) ) then:
+            break
 
-   t:=array_operator(size - 1 );
+        t := array_operator ( size - 1 )
 
-   remove_last;
-   modify_last(t );
+        remove_last
+        modify_last ( t )
 
-  end;
+    if remove_flag then:
+        while size > 1 do:
+            if func_operator_vertex_sequence ( array_operator ( size - 1 ) , array_operator ( 0 ) ) then:
+                break
 
- if remove_flag then
-  while size > 1 do
-   begin
-    if func_operator_vertex_sequence(
-        array_operator(size - 1 ) ,
-        array_operator(0 ) ) then
-     break;
+            remove_last
 
-    remove_last; 
-
-   end;
-
-end;
-
-END.
-
+end.

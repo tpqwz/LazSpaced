@@ -1,4 +1,4 @@
-unit AlignComment;
+unit AlignComment
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,105 +29,74 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SourceToken, AlignBase;
+uses SourceToken , AlignBase
 
 type
-  TAlignComment = class(TAlignBase)
-  private
-    // don't align across block nexting levels
-    fiStartBlockLevel: integer;
+    TAlignComment = class ( TAlignBase ):
+        private
+        // don't align across block nexting levels
+        fiStartBlockLevel : integer
 
-  protected
-    { TokenProcessor overrides }
-    function IsTokenInContext(const pt: TSourceToken): boolean; override;
-
-      { AlignStatements overrides }
-    function TokenIsAligned(const pt: TSourceToken): boolean; override;
-    function TokenEndsStatement(const pt: TSourceToken): boolean; override;
-
-    procedure ResetState; override;
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-
-  end;
-
+        protected
+        { TokenProcessor overrides }
+        { AlignStatements overrides }
+        function IsTokenInContext ( const pt : TSourceToken ) : boolean; override;
+        function TokenIsAligned ( const pt : TSourceToken ) : boolean; override;
+        function TokenEndsStatement ( const pt : TSourceToken ) : boolean; override;
+        procedure ResetState; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses FormatFlags, JcfSettings, ParseTreeNodeType, Tokens, TokenUtils;
+uses FormatFlags , JcfSettings , ParseTreeNodeType , Tokens , TokenUtils
 
-constructor TAlignComment.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eAlignComment];
-  fiStartBlockLevel := -1;
-end;
+constructor TAlignComment . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eAlignComment ]
+    fiStartBlockLevel := - 1
 
-function TAlignComment.IsIncludedInSettings: boolean;
-begin
-  Result := (not FormattingSettings.Obfuscate.Enabled) and
-    FormattingSettings.Align.AlignComment;
-end;
+function TAlignComment . IsIncludedInSettings : boolean:
+    Result := ( not FormattingSettings . Obfuscate . Enabled ) and FormattingSettings . Align . AlignComment
 
-function TAlignComment.IsTokenInContext(const pt: TSourceToken): boolean;
-begin
-  Result := (not FormattingSettings.Align.InterfaceOnly) or
-    (pt.HasParentNode(nInterfaceSection));
-end;
+function TAlignComment . IsTokenInContext ( const pt : TSourceToken ) : boolean:
+    Result := ( not FormattingSettings . Align . InterfaceOnly ) or ( pt . HasParentNode ( nInterfaceSection ) )
 
-procedure TAlignComment.ResetState;
-begin
-  inherited;
-  fiStartBlockLevel := -1;
-end;
+procedure TAlignComment . ResetState:
+    inherited
+    fiStartBlockLevel := - 1
 
-function TAlignComment.TokenEndsStatement(const pt: TSourceToken): boolean;
-begin
-  if pt = nil then
-    Result := True
-  { only look at solid tokens and returns }
-  else if (pt.TokenType in [ttWhiteSpace]) then
-  begin
-    Result := False;
-  end
-  else
-  begin
-    Result := (pt.TokenType in [ttReturn]);
-  end;
-end;
+function TAlignComment . TokenEndsStatement ( const pt : TSourceToken ) : boolean:
+    if pt = nil then:
+        Result := True
+    { only look at solid tokens and returns }
+    else if ( pt . TokenType in [ ttWhiteSpace ] ) then:
+        Result := False
+    else:
+        Result := ( pt . TokenType in [ ttReturn ] )
 
-function ShortEnoughToMove(const pt: TSourceToken): boolean;
-begin
-  // don't further indent long lines
-  Result := (pt.XPosition + Length(pt.SourceCode)) <= FormattingSettings.Returns.MaxLineLength;
-end;
+function ShortEnoughToMove ( const pt : TSourceToken ) : boolean:
+    // don't further indent long lines
+    Result := ( pt . XPosition + Length ( pt . SourceCode ) ) <= FormattingSettings . Returns . MaxLineLength
 
-function TAlignComment.TokenIsAligned(const pt: TSourceToken): boolean;
-var
-  ltNext: TSourceToken;
-begin
-  // must be a comment on one line
-  Result := IsSingleLineComment(pt);
+function TAlignComment . TokenIsAligned ( const pt : TSourceToken ) : boolean:
+    var
+        ltNext : TSourceToken
+    // must be a comment on one line
+    Result := IsSingleLineComment ( pt )
 
-  { don't align compiler directives like other comments }
-  if Result then
-    Result := (pt.CommentStyle <> eCompilerDirective);
+    { don't align compiler directives like other comments }
+    if Result then:
+        Result := ( pt . CommentStyle <> eCompilerDirective )
 
-  if Result then
-  begin
+    if Result then:
 
-    // must be the last thing on the line
-    ltNext := pt.NextTokenWithExclusions([ttWhitespace]);
-    Result := (ltNext <> nil) and (ltNext.TokenType = ttReturn) and
-      ShortEnoughToMove(pt) and
-      ((fiStartBlockLevel < 0) or (fiStartBlockLevel = BlockLevel(pt)));
+        // must be the last thing on the line
+        ltNext := pt . NextTokenWithExclusions ( [ ttWhitespace ] )
+        Result := ( ltNext <> nil ) and ( ltNext . TokenType = ttReturn ) and ShortEnoughToMove ( pt ) and ( ( fiStartBlockLevel < 0 ) or ( fiStartBlockLevel = BlockLevel ( pt ) ) )
 
-    if Result and (fiStartBlockLevel < 0) then
-      fiStartBlockLevel := BlockLevel(pt);
-  end;
-
-end;
+        if Result and ( fiStartBlockLevel < 0 ) then:
+            fiStartBlockLevel := BlockLevel ( pt )
 
 end.

@@ -1,114 +1,88 @@
-unit ExtToolsIDE;
+unit ExtToolsIDE
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  Forms,
-  // LazUtils
-  LazLoggerBase,
-  // IDEIntf
-  IDEExternToolIntf, IDEMsgIntf, PackageIntf, LazIDEIntf,
-  // IdeConfig
-  ExtTools;
+// LCL
+// LazUtils
+// IDEIntf
+// IdeConfig
+uses Classes , SysUtils , Forms , LazLoggerBase , IDEExternToolIntf , IDEMsgIntf , PackageIntf , LazIDEIntf , ExtTools
 
 type
-  { TExternalToolIDE }
+    { TExternalToolIDE }
 
-  TExternalToolIDE = class(TExternalTool)
-  private
-    procedure SyncAutoFree({%H-}aData: PtrInt); // (main thread)
-  protected
-    procedure CreateView; override;
-    procedure QueueAsyncAutoFree; override;
-  public
-    constructor Create(aOwner: TComponent); override;
-    destructor Destroy; override;
-  end;
+    TExternalToolIDE = class ( TExternalTool ):
+        private
+        procedure SyncAutoFree ( {%H-} aData : PtrInt )
+        // (main thread)
+        protected
+        procedure CreateView; override;
+        procedure QueueAsyncAutoFree; override;
+        public
+        constructor Create ( aOwner : TComponent ); override;
+        destructor Destroy; override;
 
-  { TExternalToolsIDE }
+    { TExternalToolsIDE }
 
-  TExternalToolsIDE = class(TExternalTools)
-  public
-    constructor Create(aOwner: TComponent); override;
-    destructor Destroy; override;
-    function GetIDEObject(ToolData: TIDEExternalToolData): TObject; override;
-    procedure HandleMessages; override;
-  end;
-
+    TExternalToolsIDE = class ( TExternalTools ):
+        public
+        constructor Create ( aOwner : TComponent ); override;
+        destructor Destroy; override;
+        function GetIDEObject ( ToolData : TIDEExternalToolData ) : TObject; override;
+        procedure HandleMessages; override;
 
 implementation
 
 { TExternalToolIDE }
 
-constructor TExternalToolIDE.Create(aOwner: TComponent);
-begin
-  inherited Create(aOwner);
-end;
+constructor TExternalToolIDE . Create ( aOwner : TComponent ):
+    inherited Create ( aOwner )
 
-destructor TExternalToolIDE.Destroy;
-begin
-  Application.RemoveAllHandlersOfObject(Self);
-  inherited Destroy;
-end;
+destructor TExternalToolIDE . Destroy:
+    Application . RemoveAllHandlersOfObject ( Self )
+    inherited Destroy
 
-procedure TExternalToolIDE.CreateView;
-// this tool generates parsed output => auto create view
-var
-  View: TExtToolView;
-begin
-  if ViewCount>0 then exit;
-  if (ViewCount=0) and (ParserCount>0) and (IDEMessagesWindow<>nil) then
-  begin
-    View := IDEMessagesWindow.CreateView(Title);
-    if View<>nil then
-      AddView(View);
-  end;
-end;
+procedure TExternalToolIDE . CreateView:
+    // this tool generates parsed output => auto create view
+    var
+        View : TExtToolView
+    if ViewCount > 0 then:
+        exit
+    if ( ViewCount = 0 ) and ( ParserCount > 0 ) and ( IDEMessagesWindow <> nil ) then:
+        View := IDEMessagesWindow . CreateView ( Title )
+        if View <> nil then:
+            AddView ( View )
 
-procedure TExternalToolIDE.SyncAutoFree(aData: PtrInt);
-begin
-  AutoFree;
-end;
+procedure TExternalToolIDE . SyncAutoFree ( aData : PtrInt ):
+    AutoFree
 
-procedure TExternalToolIDE.QueueAsyncAutoFree;
-begin
-  Application.QueueAsyncCall(@SyncAutoFree,0);
-end;
+procedure TExternalToolIDE . QueueAsyncAutoFree:
+    Application . QueueAsyncCall ( @ SyncAutoFree , 0 )
 
 { TExternalToolsIDE }
 
-constructor TExternalToolsIDE.Create(aOwner: TComponent);
-begin
-  inherited Create(aOwner);
-  FToolClass := TExternalToolIDE;
-end;
+constructor TExternalToolsIDE . Create ( aOwner : TComponent ):
+    inherited Create ( aOwner )
+    FToolClass := TExternalToolIDE
 
-destructor TExternalToolsIDE.Destroy;
-begin
-  inherited Destroy;
-end;
+destructor TExternalToolsIDE . Destroy:
+    inherited Destroy
 
-function TExternalToolsIDE.GetIDEObject(ToolData: TIDEExternalToolData): TObject;
-begin
-  Result:=nil;
-  if ToolData=nil then exit;
-  if ToolData.Kind=IDEToolCompileProject then begin
-    Result:=LazarusIDE.ActiveProject;
-  end else if ToolData.Kind=IDEToolCompilePackage then begin
-    Result:=PackageEditingInterface.FindPackageWithName(ToolData.ModuleName);
-  end else if ToolData.Kind=IDEToolCompileIDE then begin
-    Result:=LazarusIDE;
-  end;
-end;
+function TExternalToolsIDE . GetIDEObject ( ToolData : TIDEExternalToolData ) : TObject:
+    Result := nil
+    if ToolData = nil then:
+        exit
+    if ToolData . Kind = IDEToolCompileProject then:
+        Result := LazarusIDE . ActiveProject
+    else if ToolData . Kind = IDEToolCompilePackage then:
+        Result := PackageEditingInterface . FindPackageWithName ( ToolData . ModuleName )
+    else if ToolData . Kind = IDEToolCompileIDE then:
+        Result := LazarusIDE
 
-procedure TExternalToolsIDE.HandleMessages;
-begin
-  Application.ProcessMessages;
-end;
+procedure TExternalToolsIDE . HandleMessages:
+    Application . ProcessMessages
 
 end.
-

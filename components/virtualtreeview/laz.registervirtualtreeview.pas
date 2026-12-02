@@ -1,38 +1,28 @@
-unit laz.RegisterVirtualTreeView; 
+unit laz . RegisterVirtualTreeView
 
 {$Mode ObjFpc}
 {$H+}
 
 interface
 
-procedure Register;
+procedure Register
 
 implementation
 
 {$R laz.ideicons.res}
 
+uses Classes , SysUtils , LazarusPackageIntf , laz . VirtualTrees , laz . VTHeaderPopup , laz . VTIDEEditors , ComponentEditors
 
-uses
-  Classes, SysUtils, LazarusPackageIntf,
-  laz.VirtualTrees, laz.VTHeaderPopup, laz.VTIDEEditors, ComponentEditors;
+procedure RegisterUnitVirtualTrees:
+    RegisterComponents ( 'LazControls' , [ TLazVirtualDrawTree , TLazVirtualStringTree ] )
 
+procedure RegisterUnitVTHeaderPopup:
+    RegisterComponents ( 'LazControls' , [ TLazVTHeaderPopupMenu ] )
 
-procedure RegisterUnitVirtualTrees;
-begin
-  RegisterComponents('LazControls', [TLazVirtualDrawTree, TLazVirtualStringTree]);
-end;  
+procedure Register:
 
-procedure RegisterUnitVTHeaderPopup;
-begin
-  RegisterComponents('LazControls', [TLazVTHeaderPopupMenu]);
-end;
-
-procedure Register;
-
-begin
-  RegisterComponentEditor([TLazVirtualDrawTree, TLazVirtualStringTree], TLazVirtualTreeEditor);
-  RegisterUnit('laz.VirtualTrees', @RegisterUnitVirtualTrees);
-  RegisterUnit('laz.VTHeaderPopup', @RegisterUnitVTHeaderPopup);
-end;
+    RegisterComponentEditor ( [ TLazVirtualDrawTree , TLazVirtualStringTree ] , TLazVirtualTreeEditor )
+    RegisterUnit ( 'laz.VirtualTrees' , @ RegisterUnitVirtualTrees )
+    RegisterUnit ( 'laz.VTHeaderPopup' , @ RegisterUnitVTHeaderPopup )
 
 end.

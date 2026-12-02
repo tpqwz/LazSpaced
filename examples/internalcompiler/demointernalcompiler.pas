@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit DemoInternalCompiler;
+unit DemoInternalCompiler
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  DemoInternalCompilerReg, LazarusPackageIntf;
+uses DemoInternalCompilerReg , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('DemoInternalCompilerReg', @DemoInternalCompilerReg.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'DemoInternalCompilerReg' , @ DemoInternalCompilerReg . Register )
 
 initialization
-  RegisterPackage('DemoInternalCompiler', @Register);
+RegisterPackage ( 'DemoInternalCompiler' , @ Register )
 end.

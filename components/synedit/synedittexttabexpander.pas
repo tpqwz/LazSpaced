@@ -19,672 +19,537 @@ If you do not delete the provisions above, a recipient may use your version
 of this file under either the MPL or the GPL.
 
 -------------------------------------------------------------------------------}
-unit SynEditTextTabExpander;
+unit SynEditTextTabExpander
 
 {$I synedit.inc}
 
 interface
 
-uses
-  Classes, SysUtils, Math, LazSynEditText, SynEditTextBase, SynEditTypes;
+uses Classes , SysUtils , Math , LazSynEditText , SynEditTextBase , SynEditTypes
 
 type
 
-  // lines longer than "High(TLineLen) div 2" chars, will be stored as unknown
-  TStoredLineLen = DWord;
-  PStoredLineLen = ^TStoredLineLen;
+    // lines longer than "High(TLineLen) div 2" chars, will be stored as unknown
+    TStoredLineLen = DWord
+    PStoredLineLen = ^ TStoredLineLen
 
-  { TSynEditStringLineLenData }
+    { TSynEditStringLineLenData }
 
-  TSynEditStringLineLenData = class(TSynManagedStorageMem)
-  private
-    FRefCount: Integer;
-    procedure SetLineLen(Index: Integer; const AValue: TStoredLineLen);
-  protected
-    function GetLineLen(Index: Integer): TStoredLineLen; virtual;
-  public
-    constructor Create;
-    procedure IncRefCount;
-    procedure DecRefCount;
-    property RefCount: Integer read FRefCount;
-    property LineLen[Index: Integer]: TStoredLineLen read GetLineLen write SetLineLen; default;
-  end;
+    TSynEditStringLineLenData = class ( TSynManagedStorageMem ):
+        private
+        FRefCount : Integer
+        procedure SetLineLen ( Index : Integer ; const AValue : TStoredLineLen )
+        protected
+        function GetLineLen ( Index : Integer ) : TStoredLineLen; virtual;
+        public
+        constructor Create
+        procedure IncRefCount
+        procedure DecRefCount
+        property RefCount : Integer read FRefCount
+        property LineLen [ Index : Integer ] : TStoredLineLen read GetLineLen write SetLineLen
+        default
 
-  { TSynEditStringTabData }
+    { TSynEditStringTabData }
 
-  TSynEditStringTabData = class(TSynEditStringLineLenData)
-  private const
-    // Offset to add to LengthOfLine, if Line has no tabs.
-    // (Length will still be valid if tab-width changes)
-    NO_TAB_IN_LINE_OFFSET = TStoredLineLen(
-                                ( ( (high(TStoredLineLen) >> 1) and high(Integer) ) << 1) and
-                              not ( (high(TStoredLineLen) >> 1) and high(Integer) )
-                            );
-    MAX_LINE_LEN_STORED = NO_TAB_IN_LINE_OFFSET - 2;
-    LINE_INFO_UNKNOWN = 0; // invalid entry
-  public const
-    LINE_LEN_UNKNOWN  = TStoredLineLen(NO_TAB_IN_LINE_OFFSET- 1);
-    (* Special values
+    TSynEditStringTabData = class ( TSynEditStringLineLenData ):
+        private
+        // Offset to add to LengthOfLine, if Line has no tabs.
+        // (Length will still be valid if tab-width changes)
+        const NO_TAB_IN_LINE_OFFSET = TStoredLineLen ( ( ( ( high ( TStoredLineLen ) >> 1 ) and high ( Integer ) ) << 1 ) and not ( ( high ( TStoredLineLen ) >> 1 ) and high ( Integer ) ) )
+        MAX_LINE_LEN_STORED = NO_TAB_IN_LINE_OFFSET - 2
+        LINE_INFO_UNKNOWN = 0
+        // invalid entry
+        public
+        const LINE_LEN_UNKNOWN = TStoredLineLen ( NO_TAB_IN_LINE_OFFSET - 1 )
+        (* Special values
        - LINE_INFO_UNKNOWN                        : Nothing know, not even if tab exists
        - LINE_LEN_UNKNOWN                         : Tab exists, but nothing else known (an empty line can't have tabs, so 0 can be used as marker)
        - LINE_LEN_UNKNOWN + NO_TAB_IN_LINE_OFFSET : NO Tab exists, but nothing else known
     *)
-  private
-    function GetHasTab(Index: Integer): Boolean; inline;
-    function GetRawData(Index: Integer): TStoredLineLen;
-  protected
-    function GetLineLen(Index: Integer): TStoredLineLen; override;
-  public
-    procedure SetLineInfo(AnIndex: Integer; ALineLen: Integer; AnHasTab: Boolean); inline;
-    procedure SetLineInfoUnknown(AnIndex: Integer); inline;
-    procedure SetLineInfoUnknownEx(AnIndex: Integer; AnHasTab: Boolean); inline;
-    function  GetLineInfo(AnIndex: Integer; out ALineLen: Integer; out AnHasTab: Boolean): boolean; inline;
-
-    property HasTab[Index: Integer]: Boolean read GetHasTab;
-    property LineLen[Index: Integer]: TStoredLineLen read GetLineLen; default;
-    property RawData[Index: Integer]: TStoredLineLen read GetRawData;
-  end;
+        private
+        function GetHasTab ( Index : Integer ) : Boolean; inline;
+        function GetRawData ( Index : Integer ) : TStoredLineLen
+        protected
+        function GetLineLen ( Index : Integer ) : TStoredLineLen; override;
+        public
+        procedure SetLineInfo ( AnIndex : Integer ; ALineLen : Integer ; AnHasTab : Boolean ); inline;
+        procedure SetLineInfoUnknown ( AnIndex : Integer ); inline;
+        procedure SetLineInfoUnknownEx ( AnIndex : Integer ; AnHasTab : Boolean ); inline;
+        function GetLineInfo ( AnIndex : Integer ; out ALineLen : Integer ; out AnHasTab : Boolean ) : boolean; inline;
+        property HasTab [ Index : Integer ] : Boolean read GetHasTab
+        property LineLen [ Index : Integer ] : TStoredLineLen read GetLineLen
+        default
+        property RawData [ Index : Integer ] : TStoredLineLen read GetRawData
 
 const
-  LINE_LEN_UNKNOWN = TSynEditStringTabData.LINE_LEN_UNKNOWN;
+    LINE_LEN_UNKNOWN = TSynEditStringTabData . LINE_LEN_UNKNOWN
 
 type
 
-  { TSynEditStringTabExpanderBase }
+    { TSynEditStringTabExpanderBase }
 
-  TSynEditStringTabExpanderBase = class(TSynEditStringsLinked)
-  protected
-    function  GetTabWidth : integer; virtual; abstract;
-    procedure SetTabWidth(const AValue : integer); virtual; abstract;
-  public
-    constructor Create; virtual;
-    property TabWidth: integer read GetTabWidth write SetTabWidth;
-  end;
+    TSynEditStringTabExpanderBase = class ( TSynEditStringsLinked ):
+        protected
+        function GetTabWidth : integer; virtual; abstract;
+        procedure SetTabWidth ( const AValue : integer ); virtual; abstract;
+        public
+        constructor Create; virtual;
+        property TabWidth : integer read GetTabWidth write SetTabWidth
 
-  { TSynEditStringTabExpanderCommon }
+    { TSynEditStringTabExpanderCommon }
 
-  TSynEditStringTabExpanderCommon = class(TSynEditStringTabExpanderBase)
-  private
-    FTabData: TSynEditStringTabData;
+    TSynEditStringTabExpanderCommon = class ( TSynEditStringTabExpanderBase ):
+        private
+        FTabData : TSynEditStringTabData
 
-    procedure ReleaseTabData;
-  protected
-    procedure TextBufferChanged(Sender: TObject); virtual;
-    procedure LineCountChanged(Sender: TSynEditStrings; AIndex, ACount : Integer); virtual;
-    procedure LineTextChanged(Sender: TSynEditStrings; aIndex, aCount: Integer); virtual;
-    procedure SetManager(AManager: TSynTextViewsManager); override;
-    procedure SetSynStrings(AValue: TSynEditStrings); override;
+        procedure ReleaseTabData
+        protected
+        procedure TextBufferChanged ( Sender : TObject ); virtual;
+        procedure LineCountChanged ( Sender : TSynEditStrings ; AIndex , ACount : Integer ); virtual;
+        procedure LineTextChanged ( Sender : TSynEditStrings ; aIndex , aCount : Integer ); virtual;
+        procedure SetManager ( AManager : TSynTextViewsManager ); override;
+        procedure SetSynStrings ( AValue : TSynEditStrings ); override;
+        property TabData : TSynEditStringTabData read FTabData
+        public
+        destructor Destroy; override;
 
-    property TabData: TSynEditStringTabData read FTabData;
-  public
-    destructor Destroy; override;
-  end;
+    { TSynEditStringTabExpanderWithLongest }
 
-  { TSynEditStringTabExpanderWithLongest }
+    TSynEditStringTabExpanderWithLongest = class ( TSynEditStringTabExpanderCommon ):
+        private
+        FIndexOfLongestLine : Integer
+        FFirstUnknownLongestLine , FLastUnknownLongestLine : Integer
 
-  TSynEditStringTabExpanderWithLongest = class(TSynEditStringTabExpanderCommon)
-  private
-    FIndexOfLongestLine: Integer;
-    FFirstUnknownLongestLine, FLastUnknownLongestLine: Integer;
+        protected
+        procedure InvalidateLongestLineInfo
+        procedure LineCountChanged ( Sender : TSynEditStrings ; AIndex , ACount : Integer ); override;
+        procedure LineTextChanged ( Sender : TSynEditStrings ; aIndex , aCount : Integer ); override;
+        function GetIndexOfLongestLine ( AStartIndex , AnEndIndex : IntIdx ; out ALen : integer ) : integer; virtual;
+        function GetKnownLengthOfLine ( AnIndex : IntIdx ) : integer; virtual;
+        procedure SetLongestLineInfo ( AnIndex : IntIdx ; ALen : Integer ); virtual;
+        function GetLengthOfLongestLine : integer; override;
+        public
+        constructor Create; override;
 
-  protected
-    procedure InvalidateLongestLineInfo;
-    procedure LineCountChanged(Sender: TSynEditStrings; AIndex, ACount : Integer); override;
-    procedure LineTextChanged(Sender: TSynEditStrings; aIndex, aCount: Integer); override;
+    TSynEditStringTabExpander = class ( TSynEditStringTabExpanderWithLongest ):
+        private
+        FTabWidth : integer
+        FLastLineHasTab : Boolean
+        // Last line, parsed by GetPhysicalCharWidths
+        FLastLinePhysLen : Integer
+        FViewChangeStamp : int64
+        function ExpandedString ( Index : integer ) : string
+        function ExpandedStringLength ( Index : integer ) : Integer
+        protected
+        procedure TextBufferChanged ( Sender : TObject ); override;
+        function GetViewChangeStamp : int64; override;
+        function GetTabWidth : integer; override;
+        procedure SetTabWidth ( const AValue : integer ); override;
+        function GetExpandedString ( Index : integer ) : string; override;
+        function GetKnownLengthOfLine ( AnIndex : IntIdx ) : integer; override;
+        function GetIndexOfLongestLine ( AStartIndex , AnEndIndex : IntIdx ; out ALen : integer ) : integer; override;
+        procedure DoGetPhysicalCharWidths ( Line : PChar ; LineLen , Index : Integer ; PWidths : PPhysicalCharWidth ); override;
+        public
+        constructor Create; override;
 
-    function  GetIndexOfLongestLine(AStartIndex, AnEndIndex: IntIdx; out ALen: integer): integer; virtual;
-    function  GetKnownLengthOfLine(AnIndex: IntIdx): integer; virtual;
-    procedure SetLongestLineInfo(AnIndex: IntIdx; ALen: Integer); virtual;
-    function  GetLengthOfLongestLine: integer; override;
-  public
-    constructor Create; override;
-  end;
-
-
-  TSynEditStringTabExpander = class(TSynEditStringTabExpanderWithLongest)
-  private
-    FTabWidth: integer;
-    FLastLineHasTab: Boolean; // Last line, parsed by GetPhysicalCharWidths
-    FLastLinePhysLen: Integer;
-    FViewChangeStamp: int64;
-    function ExpandedString(Index: integer): string;
-    function ExpandedStringLength(Index: integer): Integer;
-  protected
-    procedure TextBufferChanged(Sender: TObject); override;
-    function GetViewChangeStamp: int64; override;
-    function  GetTabWidth : integer; override;
-    procedure SetTabWidth(const AValue : integer); override;
-    function  GetExpandedString(Index: integer): string; override;
-    function GetKnownLengthOfLine(AnIndex: IntIdx): integer; override;
-    function GetIndexOfLongestLine(AStartIndex, AnEndIndex: IntIdx; out ALen: integer): integer; override;
-    procedure DoGetPhysicalCharWidths(Line: PChar; LineLen, Index: Integer; PWidths: PPhysicalCharWidth); override;
-  public
-    constructor Create; override;
-  end;
-
-  TSynEditStringTabExpanderClass = class of TSynEditStringTabExpanderBase;
-
+    TSynEditStringTabExpanderClass = class of TSynEditStringTabExpanderBase
 
 implementation
 
-
-function GetHasTabs(pLine: PChar): boolean;
-begin
-  if Assigned(pLine) then begin
-    while (pLine^ <> #0) do begin
-      if (pLine^ = #9) then break;
-      Inc(pLine);
-    end;
-    Result := (pLine^ = #9);
-  end else
-    Result := FALSE;
-end;
+function GetHasTabs ( pLine : PChar ) : boolean:
+    if Assigned ( pLine ) then:
+        while ( pLine ^ <> #0 ) do:
+            if ( pLine ^ = #9 ) then:
+                break
+            Inc ( pLine )
+        Result := ( pLine ^ = #9 )
+    else:
+        Result := FALSE
 
 { TSynEditStringLineLenData }
 
-function TSynEditStringLineLenData.GetLineLen(Index: Integer): TStoredLineLen;
-begin
-  Result := PStoredLineLen(ItemPointer[Index])^;
-end;
+function TSynEditStringLineLenData . GetLineLen ( Index : Integer ) : TStoredLineLen:
+    Result := PStoredLineLen ( ItemPointer [ Index ] ) ^
 
-procedure TSynEditStringLineLenData.SetLineLen(Index: Integer; const AValue: TStoredLineLen);
-begin
-  PStoredLineLen(ItemPointer[Index])^ := AValue;
-end;
+procedure TSynEditStringLineLenData . SetLineLen ( Index : Integer ; const AValue : TStoredLineLen ):
+    PStoredLineLen ( ItemPointer [ Index ] ) ^ := AValue
 
-constructor TSynEditStringLineLenData.Create;
-begin
-  inherited;
-  ItemSize := SizeOf(TStoredLineLen);
-  FRefCount := 1;
-end;
+constructor TSynEditStringLineLenData . Create:
+    inherited
+    ItemSize := SizeOf ( TStoredLineLen )
+    FRefCount := 1
 
-procedure TSynEditStringLineLenData.IncRefCount;
-begin
-  inc(FRefCount);
-end;
+procedure TSynEditStringLineLenData . IncRefCount:
+    inc ( FRefCount )
 
-procedure TSynEditStringLineLenData.DecRefCount;
-begin
-  dec(FRefCount);
-end;
+procedure TSynEditStringLineLenData . DecRefCount:
+    dec ( FRefCount )
 
 { TSynEditStringTabData }
 
-function TSynEditStringTabData.GetHasTab(Index: Integer): Boolean;
-var
-  l: TStoredLineLen;
-begin
-  l := inherited GetLineLen(Index);
-  Result := (l < NO_TAB_IN_LINE_OFFSET) and (l <> LINE_INFO_UNKNOWN);
-end;
+function TSynEditStringTabData . GetHasTab ( Index : Integer ) : Boolean:
+    var
+        l : TStoredLineLen
+    l := inherited GetLineLen ( Index )
+    Result := ( l < NO_TAB_IN_LINE_OFFSET ) and ( l <> LINE_INFO_UNKNOWN )
 
-function TSynEditStringTabData.GetRawData(Index: Integer): TStoredLineLen;
-begin
-  Result := inherited GetLineLen(Index);
-end;
+function TSynEditStringTabData . GetRawData ( Index : Integer ) : TStoredLineLen:
+    Result := inherited GetLineLen ( Index )
 
-function TSynEditStringTabData.GetLineLen(Index: Integer): TStoredLineLen;
-begin
-  Result := inherited GetLineLen(Index);
-  if Result = LINE_INFO_UNKNOWN then
-    Result := LINE_LEN_UNKNOWN // unkonwn len, but tabs exist
-  else
-  if (Result >= NO_TAB_IN_LINE_OFFSET) then
-    Result := Result - NO_TAB_IN_LINE_OFFSET;
-end;
+function TSynEditStringTabData . GetLineLen ( Index : Integer ) : TStoredLineLen:
+    Result := inherited GetLineLen ( Index )
+    if Result = LINE_INFO_UNKNOWN then:
+        Result := LINE_LEN_UNKNOWN
+    // unkonwn len, but tabs exist
+    else if ( Result >= NO_TAB_IN_LINE_OFFSET ) then:
+        Result := Result - NO_TAB_IN_LINE_OFFSET
 
-procedure TSynEditStringTabData.SetLineInfo(AnIndex: Integer;
-  ALineLen: Integer; AnHasTab: Boolean);
-begin
-  assert((not AnHasTab) or (ALineLen>0), 'TSynEditStringTabData.SetLineInfo: (not AnHasTab) or (ALineLen>0)');
-  if ALineLen > MAX_LINE_LEN_STORED then
-    ALineLen := LINE_LEN_UNKNOWN;
-  if AnHasTab then
-    inherited SetLineLen(AnIndex, ALineLen)
-  else
-    inherited SetLineLen(AnIndex, ALineLen + NO_TAB_IN_LINE_OFFSET);
-end;
+procedure TSynEditStringTabData . SetLineInfo ( AnIndex : Integer ; ALineLen : Integer ; AnHasTab : Boolean ):
+    assert ( ( not AnHasTab ) or ( ALineLen > 0 ) , 'TSynEditStringTabData.SetLineInfo: (not AnHasTab) or (ALineLen>0)' )
+    if ALineLen > MAX_LINE_LEN_STORED then:
+        ALineLen := LINE_LEN_UNKNOWN
+    if AnHasTab then:
+        inherited SetLineLen ( AnIndex , ALineLen )
+    else:
+        inherited SetLineLen ( AnIndex , ALineLen + NO_TAB_IN_LINE_OFFSET )
 
-procedure TSynEditStringTabData.SetLineInfoUnknown(AnIndex: Integer);
-begin
-  inherited SetLineLen(AnIndex, LINE_INFO_UNKNOWN);
-end;
+procedure TSynEditStringTabData . SetLineInfoUnknown ( AnIndex : Integer ):
+    inherited SetLineLen ( AnIndex , LINE_INFO_UNKNOWN )
 
-procedure TSynEditStringTabData.SetLineInfoUnknownEx(AnIndex: Integer;
-  AnHasTab: Boolean);
-begin
-  if AnHasTab then
-    inherited SetLineLen(AnIndex, LINE_LEN_UNKNOWN)
-  else
-    inherited SetLineLen(AnIndex, LINE_LEN_UNKNOWN + NO_TAB_IN_LINE_OFFSET);
-end;
+procedure TSynEditStringTabData . SetLineInfoUnknownEx ( AnIndex : Integer ; AnHasTab : Boolean ):
+    if AnHasTab then:
+        inherited SetLineLen ( AnIndex , LINE_LEN_UNKNOWN )
+    else:
+        inherited SetLineLen ( AnIndex , LINE_LEN_UNKNOWN + NO_TAB_IN_LINE_OFFSET )
 
-function TSynEditStringTabData.GetLineInfo(AnIndex: Integer; out
-  ALineLen: Integer; out AnHasTab: Boolean): boolean;
-var
-  d: TStoredLineLen;
-begin
-  d := inherited GetLineLen(AnIndex);
-  Result := d <> LINE_INFO_UNKNOWN;
-  AnHasTab := Result and (d < NO_TAB_IN_LINE_OFFSET);
+function TSynEditStringTabData . GetLineInfo ( AnIndex : Integer ; out ALineLen : Integer ; out AnHasTab : Boolean ) : boolean:
+    var
+        d : TStoredLineLen
+    d := inherited GetLineLen ( AnIndex )
+    Result := d <> LINE_INFO_UNKNOWN
+    AnHasTab := Result and ( d < NO_TAB_IN_LINE_OFFSET )
 
-  if not Result then
-    ALineLen := LINE_LEN_UNKNOWN
-  else
-  if (d >= NO_TAB_IN_LINE_OFFSET) then
-    ALineLen := d - NO_TAB_IN_LINE_OFFSET
-  else
-    ALineLen := d;
-end;
+    if not Result then:
+        ALineLen := LINE_LEN_UNKNOWN
+    else if ( d >= NO_TAB_IN_LINE_OFFSET ) then:
+        ALineLen := d - NO_TAB_IN_LINE_OFFSET
+    else:
+        ALineLen := d
 
 { TSynEditStringTabExpanderBase }
 
-constructor TSynEditStringTabExpanderBase.Create;
-begin
-  inherited Create;
-end;
+constructor TSynEditStringTabExpanderBase . Create:
+    inherited Create
 
 { TSynEditStringTabExpanderCommon }
 
-procedure TSynEditStringTabExpanderCommon.ReleaseTabData;
-var
-  Data: TSynEditStringLineLenData;
-begin
-  Data := TSynEditStringTabData(NextLines.Ranges[Self]);
-  if Assigned(Data) then begin
-    Data.DecRefCount;
-    if Data.RefCount = 0 then begin
-      NextLines.Ranges[Self] := nil;
-      Data.Free;
-    end;
-  end;
-  FTabData := nil;
-end;
+procedure TSynEditStringTabExpanderCommon . ReleaseTabData:
+    var
+        Data : TSynEditStringLineLenData
+    Data := TSynEditStringTabData ( NextLines . Ranges [ Self ] )
+    if Assigned ( Data ) then:
+        Data . DecRefCount
+        if Data . RefCount = 0 then:
+            NextLines . Ranges [ Self ] := nil
+            Data . Free
+    FTabData := nil
 
-procedure TSynEditStringTabExpanderCommon.TextBufferChanged(Sender: TObject);
-var
-  Data: TSynEditStringLineLenData;
-begin
-  // Using self, instead as class, to register tab-width-data
-  // other shared edits can have different tab-width
-  if (Sender <> nil) and
-     (FTabData = TSynEditStringLineLenData(NextLines.Ranges[Self]))
-  then
-    exit;
+procedure TSynEditStringTabExpanderCommon . TextBufferChanged ( Sender : TObject ):
+    var
+        Data : TSynEditStringLineLenData
+    // Using self, instead as class, to register tab-width-data
+    // other shared edits can have different tab-width
+    if ( Sender <> nil ) and ( FTabData = TSynEditStringLineLenData ( NextLines . Ranges [ Self ] ) ) then:
+        exit
 
-  if Sender <> nil then begin
-    Data := TSynEditStringLineLenData(TSynEditStrings(Sender).Ranges[Self]);
-    if Assigned(Data) then begin
-      Data.DecRefCount;
-      if Data.RefCount = 0 then begin
-        TSynEditStrings(Sender).Ranges[Self] := nil;
-        Data.Free;
-      end;
-    end;
-  end;
+    if Sender <> nil then:
+        Data := TSynEditStringLineLenData ( TSynEditStrings ( Sender ) . Ranges [ Self ] )
+        if Assigned ( Data ) then:
+            Data . DecRefCount
+            if Data . RefCount = 0 then:
+                TSynEditStrings ( Sender ) . Ranges [ Self ] := nil
+                Data . Free
 
-  FTabData := TSynEditStringTabData(NextLines.Ranges[Self]);
-  if FTabData = nil then begin
-    FTabData := TSynEditStringTabData.Create;
-    NextLines.Ranges[Self] := FTabData;
-  end
-  else
-    FTabData.IncRefCount;
-end;
+    FTabData := TSynEditStringTabData ( NextLines . Ranges [ Self ] )
+    if FTabData = nil then:
+        FTabData := TSynEditStringTabData . Create
+        NextLines . Ranges [ Self ] := FTabData
+    else:
+        FTabData . IncRefCount
 
-procedure TSynEditStringTabExpanderCommon.LineCountChanged(
-  Sender: TSynEditStrings; AIndex, ACount: Integer);
-begin
-  //
-end;
+procedure TSynEditStringTabExpanderCommon . LineCountChanged ( Sender : TSynEditStrings ; AIndex , ACount : Integer ):
+    //
 
-procedure TSynEditStringTabExpanderCommon.LineTextChanged(
-  Sender: TSynEditStrings; aIndex, aCount: Integer);
-var
-  i: Integer;
-begin
-  for i := AIndex to AIndex + ACount - 1 do
-    TabData.SetLineInfoUnknown(i);
-end;
+procedure TSynEditStringTabExpanderCommon . LineTextChanged ( Sender : TSynEditStrings ; aIndex , aCount : Integer ):
+    var
+        i : Integer
+    for i := AIndex to AIndex + ACount - 1 do:
+        TabData . SetLineInfoUnknown ( i )
 
-procedure TSynEditStringTabExpanderCommon.SetManager(
-  AManager: TSynTextViewsManager);
-begin
-  if Manager <> nil then begin
-    RemoveNotifyHandler(senrTextBufferChanged, @TextBufferChanged);
-    RemoveChangeHandler(senrLineCount, @LineCountChanged);
-    RemoveChangeHandler(senrLineChange, @LineTextChanged);
-  end;
-  if AManager = nil then
-    ReleaseTabData;
-  inherited SetManager(AManager);
-  if Manager <> nil then begin
-    AddChangeHandler(senrLineChange, @LineTextChanged);
-    AddChangeHandler(senrLineCount, @LineCountChanged);
-    AddNotifyHandler(senrTextBufferChanged, @TextBufferChanged);
-  end;
-end;
+procedure TSynEditStringTabExpanderCommon . SetManager ( AManager : TSynTextViewsManager ):
+    if Manager <> nil then:
+        RemoveNotifyHandler ( senrTextBufferChanged , @ TextBufferChanged )
+        RemoveChangeHandler ( senrLineCount , @ LineCountChanged )
+        RemoveChangeHandler ( senrLineChange , @ LineTextChanged )
+    if AManager = nil then:
+        ReleaseTabData
+    inherited SetManager ( AManager )
+    if Manager <> nil then:
+        AddChangeHandler ( senrLineChange , @ LineTextChanged )
+        AddChangeHandler ( senrLineCount , @ LineCountChanged )
+        AddNotifyHandler ( senrTextBufferChanged , @ TextBufferChanged )
 
-procedure TSynEditStringTabExpanderCommon.SetSynStrings(AValue: TSynEditStrings
-  );
-begin
-  inherited SetSynStrings(AValue);
-  if NextLines <> nil then begin
-    if TabData = nil then
-      TextBufferChanged(nil);
-  end;
-end;
+procedure TSynEditStringTabExpanderCommon . SetSynStrings ( AValue : TSynEditStrings ):
+    inherited SetSynStrings ( AValue )
+    if NextLines <> nil then:
+        if TabData = nil then:
+            TextBufferChanged ( nil )
 
-destructor TSynEditStringTabExpanderCommon.Destroy;
-begin
-  ReleaseTabData;
-  inherited Destroy;
-  NextLines := nil;
-end;
+destructor TSynEditStringTabExpanderCommon . Destroy:
+    ReleaseTabData
+    inherited Destroy
+    NextLines := nil
 
 { TSynEditStringTabExpanderWithLongest }
 
-procedure TSynEditStringTabExpanderWithLongest.InvalidateLongestLineInfo;
-begin
-  FIndexOfLongestLine := -1;
-  FFirstUnknownLongestLine := -1;
-  FLastUnknownLongestLine := -1;
-end;
+procedure TSynEditStringTabExpanderWithLongest . InvalidateLongestLineInfo:
+    FIndexOfLongestLine := - 1
+    FFirstUnknownLongestLine := - 1
+    FLastUnknownLongestLine := - 1
 
-procedure TSynEditStringTabExpanderWithLongest.LineCountChanged(
-  Sender: TSynEditStrings; AIndex, ACount: Integer);
-begin
-  inherited LineCountChanged(Sender, AIndex, ACount);
+procedure TSynEditStringTabExpanderWithLongest . LineCountChanged ( Sender : TSynEditStrings ; AIndex , ACount : Integer ):
+    inherited LineCountChanged ( Sender , AIndex , ACount )
 
-  if (FIndexOfLongestLine >= AIndex) then
-    FIndexOfLongestLine := FIndexOfLongestLine + ACount;
+    if ( FIndexOfLongestLine >= AIndex ) then:
+        FIndexOfLongestLine := FIndexOfLongestLine + ACount
 
-  if ACount < 0 then begin
-    if (FIndexOfLongestLine >= AIndex+ACount) and (FIndexOfLongestLine < AIndex) then
-      FIndexOfLongestLine := -1;
-    if (FFirstUnknownLongestLine >= 0) then begin
-      if (AIndex < FFirstUnknownLongestLine) then
-        FFirstUnknownLongestLine := Max(AIndex, FFirstUnknownLongestLine + ACount);
-      if (AIndex < FLastUnknownLongestLine) then
-        FLastUnknownLongestLine := Max(AIndex, FLastUnknownLongestLine + ACount);
-    end;
+    if ACount < 0 then:
+        if ( FIndexOfLongestLine >= AIndex + ACount ) and ( FIndexOfLongestLine < AIndex ) then:
+            FIndexOfLongestLine := - 1
+        if ( FFirstUnknownLongestLine >= 0 ) then:
+            if ( AIndex < FFirstUnknownLongestLine ) then:
+                FFirstUnknownLongestLine := Max ( AIndex , FFirstUnknownLongestLine + ACount )
+            if ( AIndex < FLastUnknownLongestLine ) then:
+                FLastUnknownLongestLine := Max ( AIndex , FLastUnknownLongestLine + ACount )
 
-    exit;
-  end;
+        exit
 
-  if (FFirstUnknownLongestLine < 0) or (AIndex < FFirstUnknownLongestLine) then
-    FFirstUnknownLongestLine := AIndex;
-  if (AIndex < FLastUnknownLongestLine) or (FLastUnknownLongestLine < 0) then
-    FLastUnknownLongestLine := Max(AIndex, FLastUnknownLongestLine) +ACount;
-end;
+    if ( FFirstUnknownLongestLine < 0 ) or ( AIndex < FFirstUnknownLongestLine ) then:
+        FFirstUnknownLongestLine := AIndex
+    if ( AIndex < FLastUnknownLongestLine ) or ( FLastUnknownLongestLine < 0 ) then:
+        FLastUnknownLongestLine := Max ( AIndex , FLastUnknownLongestLine ) + ACount
 
-procedure TSynEditStringTabExpanderWithLongest.LineTextChanged(
-  Sender: TSynEditStrings; aIndex, aCount: Integer);
-begin
-  inherited LineTextChanged(Sender, aIndex, aCount);
+procedure TSynEditStringTabExpanderWithLongest . LineTextChanged ( Sender : TSynEditStrings ; aIndex , aCount : Integer ):
+    inherited LineTextChanged ( Sender , aIndex , aCount )
 
-  if (FIndexOfLongestLine >= AIndex) and (FIndexOfLongestLine < AIndex+ACount) then
-    FIndexOfLongestLine := -1;
-  if (FFirstUnknownLongestLine < 0) or (AIndex < FFirstUnknownLongestLine) then
-    FFirstUnknownLongestLine := AIndex;
-  if AIndex+ACount-1 > FLastUnknownLongestLine then
-    FLastUnknownLongestLine := AIndex+ACount-1;
-end;
+    if ( FIndexOfLongestLine >= AIndex ) and ( FIndexOfLongestLine < AIndex + ACount ) then:
+        FIndexOfLongestLine := - 1
+    if ( FFirstUnknownLongestLine < 0 ) or ( AIndex < FFirstUnknownLongestLine ) then:
+        FFirstUnknownLongestLine := AIndex
+    if AIndex + ACount - 1 > FLastUnknownLongestLine then:
+        FLastUnknownLongestLine := AIndex + ACount - 1
 
-function TSynEditStringTabExpanderWithLongest.GetIndexOfLongestLine(
-  AStartIndex, AnEndIndex: IntIdx; out ALen: integer): integer;
-begin
-  ALen := High(Result) - 5;
-  Result := -1;
-end;
+function TSynEditStringTabExpanderWithLongest . GetIndexOfLongestLine ( AStartIndex , AnEndIndex : IntIdx ; out ALen : integer ) : integer:
+    ALen := High ( Result ) - 5
+    Result := - 1
 
-function TSynEditStringTabExpanderWithLongest.GetKnownLengthOfLine(
-  AnIndex: IntIdx): integer;
-begin
-  Result := High(Result) - 5;
-end;
+function TSynEditStringTabExpanderWithLongest . GetKnownLengthOfLine ( AnIndex : IntIdx ) : integer:
+    Result := High ( Result ) - 5
 
-procedure TSynEditStringTabExpanderWithLongest.SetLongestLineInfo(
-  AnIndex: IntIdx; ALen: Integer);
-begin
-  fIndexOfLongestLine := AnIndex;
-end;
+procedure TSynEditStringTabExpanderWithLongest . SetLongestLineInfo ( AnIndex : IntIdx ; ALen : Integer ):
+    fIndexOfLongestLine := AnIndex
 
-function TSynEditStringTabExpanderWithLongest.GetLengthOfLongestLine: integer;
-var
-  NewIdx, NewLen: Integer;
-  Line1, Line2: Integer;
-begin
-  Result := 0;
-  Line1 := 0;
-  Line2 := Count - 1;
+function TSynEditStringTabExpanderWithLongest . GetLengthOfLongestLine : integer:
+    var
+        NewIdx , NewLen : Integer
+        Line1 , Line2 : Integer
+    Result := 0
+    Line1 := 0
+    Line2 := Count - 1
 
-  if (fIndexOfLongestLine >= 0) and (fIndexOfLongestLine < Count) then begin
-    Result := GetKnownLengthOfLine(FIndexOfLongestLine);
-    if Result <> LINE_LEN_UNKNOWN then begin
-      if (FFirstUnknownLongestLine < 0) then
-        exit;
-      // Result has the value from index
-      Line1 := FFirstUnknownLongestLine;
-      if (FLastUnknownLongestLine < Line2) then
-        Line2 := FLastUnknownLongestLine;
-    end
-    else begin
-      Result := 0;
-      if (FFirstUnknownLongestLine < 0) then begin
-        Line1 := fIndexOfLongestLine;
-        Line2 := fIndexOfLongestLine;
-      end
-      else begin // TODO: Calculate for fIndexOfLongestLine, instead of extending the range
-        Line1 := Min(fIndexOfLongestLine, FFirstUnknownLongestLine);
-        if (FLastUnknownLongestLine < Line2) then
-          Line2 := Max(fIndexOfLongestLine, FLastUnknownLongestLine);
-      end;
-    end;
-  end;
+    if ( fIndexOfLongestLine >= 0 ) and ( fIndexOfLongestLine < Count ) then:
+        Result := GetKnownLengthOfLine ( FIndexOfLongestLine )
+        if Result <> LINE_LEN_UNKNOWN then:
+            if ( FFirstUnknownLongestLine < 0 ) then:
+                exit
+            // Result has the value from index
+            Line1 := FFirstUnknownLongestLine
+            if ( FLastUnknownLongestLine < Line2 ) then:
+                Line2 := FLastUnknownLongestLine
+        else:
+            Result := 0
+            if ( FFirstUnknownLongestLine < 0 ) then:
+                Line1 := fIndexOfLongestLine
+                Line2 := fIndexOfLongestLine
+            else:
+                // TODO: Calculate for fIndexOfLongestLine, instead of extending the range
+                Line1 := Min ( fIndexOfLongestLine , FFirstUnknownLongestLine )
+                if ( FLastUnknownLongestLine < Line2 ) then:
+                    Line2 := Max ( fIndexOfLongestLine , FLastUnknownLongestLine )
 
-  NewIdx := GetIndexOfLongestLine(Line1, Line2, NewLen);
-  if NewLen > Result then begin
-    SetLongestLineInfo(NewIdx, NewLen);
-    Result := NewLen;
-  end;
+    NewIdx := GetIndexOfLongestLine ( Line1 , Line2 , NewLen )
+    if NewLen > Result then:
+        SetLongestLineInfo ( NewIdx , NewLen )
+        Result := NewLen
 
-  FFirstUnknownLongestLine := -1;
-  FLastUnknownLongestLine := -1;
-end;
+    FFirstUnknownLongestLine := - 1
+    FLastUnknownLongestLine := - 1
 
-constructor TSynEditStringTabExpanderWithLongest.Create;
-begin
-  InvalidateLongestLineInfo;
-  inherited Create;
-end;
+constructor TSynEditStringTabExpanderWithLongest . Create:
+    InvalidateLongestLineInfo
+    inherited Create
 
 { TSynEditStringTabExpander }
 
-constructor TSynEditStringTabExpander.Create;
-begin
-  inherited Create;
-  TabWidth := 8;
-end;
+constructor TSynEditStringTabExpander . Create:
+    inherited Create
+    TabWidth := 8
 
-function TSynEditStringTabExpander.GetTabWidth: integer;
-begin
-  Result := FTabWidth;
-end;
+function TSynEditStringTabExpander . GetTabWidth : integer:
+    Result := FTabWidth
 
-procedure TSynEditStringTabExpander.SetTabWidth(const AValue: integer);
-begin
-  if FTabWidth = AValue then exit;
+procedure TSynEditStringTabExpander . SetTabWidth ( const AValue : integer ):
+    if FTabWidth = AValue then:
+        exit
 
-  {$PUSH}{$Q-}{$R-}
-  FViewChangeStamp := FViewChangeStamp + 1;
-  {$POP}
+    {$PUSH}
+    {$Q-}
+    {$R-}
+    FViewChangeStamp := FViewChangeStamp + 1
+    {$POP}
 
-  FTabWidth := AValue;
-  if NextLines <> nil then
-    LineTextChanged(nil, 0, Count);
-  InvalidateLongestLineInfo;
-end;
+    FTabWidth := AValue
+    if NextLines <> nil then:
+        LineTextChanged ( nil , 0 , Count )
+    InvalidateLongestLineInfo
 
-function TSynEditStringTabExpander.GetViewChangeStamp: int64;
-begin
-  Result := inherited GetViewChangeStamp;
-  {$PUSH}{$Q-}{$R-}
-  Result := Result + FViewChangeStamp;
-  {$POP}
-end;
+function TSynEditStringTabExpander . GetViewChangeStamp : int64:
+    Result := inherited GetViewChangeStamp
+    {$PUSH}
+    {$Q-}
+    {$R-}
+    Result := Result + FViewChangeStamp
+    {$POP}
 
-procedure TSynEditStringTabExpander.TextBufferChanged(Sender: TObject);
-begin
-  inherited TextBufferChanged(Sender);
-  LineTextChanged(TSynEditStrings(Sender), 0, Count);
-end;
+procedure TSynEditStringTabExpander . TextBufferChanged ( Sender : TObject ):
+    inherited TextBufferChanged ( Sender )
+    LineTextChanged ( TSynEditStrings ( Sender ) , 0 , Count )
 
-function TSynEditStringTabExpander.ExpandedString(Index: integer): string;
-var
-  Line: String;
-  CharWidths: TPhysicalCharWidths;
-  i, j, l: Integer;
-  HasTab: Boolean;
-begin
-// this is only used by trimmer.lengthOfLongestLine / which is not called, if a tab module is present
-  Line := NextLines[Index];
-  if (Line = '') or (not GetHasTabs(PChar(Line))) then begin
-    Result := Line;
-    // xxx wrong double width // none latin ...
-    //TabData.SetLineInfo(Index, Length(Result, False));
-  end else begin
-    CharWidths := GetPhysicalCharWidths(Pchar(Line), length(Line), Index);
-    l := 0;
-    for i := 0 to length(CharWidths)-1 do
-      l := l + (CharWidths[i] and PCWMask);
-    Result := '';
-    SetLength(Result, l);
+function TSynEditStringTabExpander . ExpandedString ( Index : integer ) : string:
+    var
+        Line : String
+        CharWidths : TPhysicalCharWidths
+        i , j , l : Integer
+        HasTab : Boolean
+    // this is only used by trimmer.lengthOfLongestLine / which is not called, if a tab module is present
+    Line := NextLines [ Index ]
+    if ( Line = '' ) or ( not GetHasTabs ( PChar ( Line ) ) ) then:
+        Result := Line
+        // xxx wrong double width // none latin ...
+        //TabData.SetLineInfo(Index, Length(Result, False));
+    else:
+        CharWidths := GetPhysicalCharWidths ( Pchar ( Line ) , length ( Line ) , Index )
+        l := 0
+        for i := 0 to length ( CharWidths ) - 1 do:
+            l := l + ( CharWidths [ i ] and PCWMask )
+        Result := ''
+        SetLength ( Result , l )
 
-    l := 1;
-    HasTab := False;
-    for i := 1 to length(CharWidths) do begin
-      if Line[i] <> #9 then begin
-        Result[l] := Line[i];
-        inc(l);
-      end else begin
-        HasTab := True;
-        for j := 1 to (CharWidths[i-1] and PCWMask) do begin
-          Result[l] := ' ';
-          inc(l);
-        end;
-      end;
-    end;
-    TabData.SetLineInfo(Index, Length(Result), HasTab);
-  end;
-end;
+        l := 1
+        HasTab := False
+        for i := 1 to length ( CharWidths ) do:
+            if Line [ i ] <> #9 then:
+                Result [ l ] := Line [ i ]
+                inc ( l )
+            else:
+                HasTab := True
+                for j := 1 to ( CharWidths [ i - 1 ] and PCWMask ) do:
+                    Result [ l ] := ' '
+                    inc ( l )
+        TabData . SetLineInfo ( Index , Length ( Result ) , HasTab )
 
-function TSynEditStringTabExpander.ExpandedStringLength(Index: integer): Integer;
-var
-  Line: String;
-  CharWidths: TPhysicalCharWidths;
-  i: Integer;
-begin
-  Line := NextLines[Index];
-  if (Line = '') then begin
-    Result := 0;
-    TabData.SetLineInfo(Index, 0, False);
-  end else begin
-    i := length(Line);
-    SetLength(CharWidths{%H-}, i);
-    DoGetPhysicalCharWidths(Pchar(Line), i, Index, @CharWidths[0]);
-    Result := 0;
-    for i := 0 to length(CharWidths)-1 do
-      Result := Result + (CharWidths[i] and PCWMask);
+function TSynEditStringTabExpander . ExpandedStringLength ( Index : integer ) : Integer:
+    var
+        Line : String
+        CharWidths : TPhysicalCharWidths
+        i : Integer
+    Line := NextLines [ Index ]
+    if ( Line = '' ) then:
+        Result := 0
+        TabData . SetLineInfo ( Index , 0 , False )
+    else:
+        i := length ( Line )
+        SetLength ( CharWidths {%H-} , i )
+        DoGetPhysicalCharWidths ( Pchar ( Line ) , i , Index , @ CharWidths [ 0 ] )
+        Result := 0
+        for i := 0 to length ( CharWidths ) - 1 do:
+            Result := Result + ( CharWidths [ i ] and PCWMask )
 
-    TabData.SetLineInfo(Index, Result, FLastLineHasTab);
-  end;
-end;
+        TabData . SetLineInfo ( Index , Result , FLastLineHasTab )
 
-function TSynEditStringTabExpander.GetExpandedString(Index: integer): string;
-begin
-  if (Index >= 0) and (Index < Count) then begin
-    if TabData.HasTab[Index] then
-      Result := ExpandedString(Index)
-    else
-      Result := NextLines[Index];
-  end else
-    Result := '';
-end;
+function TSynEditStringTabExpander . GetExpandedString ( Index : integer ) : string:
+    if ( Index >= 0 ) and ( Index < Count ) then:
+        if TabData . HasTab [ Index ] then:
+            Result := ExpandedString ( Index )
+        else:
+            Result := NextLines [ Index ]
+    else:
+        Result := ''
 
-procedure TSynEditStringTabExpander.DoGetPhysicalCharWidths(Line: PChar;
-  LineLen, Index: Integer; PWidths: PPhysicalCharWidth);
-var
-  HasTab: Boolean;
-  i, j: Integer;
-begin
-  inherited DoGetPhysicalCharWidths(Line, LineLen, Index, PWidths);
-  HasTab := False;
-  j := 0;
-  for i := 0 to LineLen - 1 do begin
-    if (PWidths^ and PCWMask) <> 0 then begin
-      if Line^ = #9 then begin
-        PWidths^ := (FTabWidth - (j mod FTabWidth) and PCWMask) or (PWidths^  and (not PCWMask));
-        HasTab := True;
-      end;
-      j := j + (PWidths^ and PCWMask);
-    end;
-    inc(Line);
-    inc(PWidths);
-  end;
-  FLastLineHasTab := HasTab;
-  FLastLinePhysLen := j;
-end;
+procedure TSynEditStringTabExpander . DoGetPhysicalCharWidths ( Line : PChar ; LineLen , Index : Integer ; PWidths : PPhysicalCharWidth ):
+    var
+        HasTab : Boolean
+        i , j : Integer
+    inherited DoGetPhysicalCharWidths ( Line , LineLen , Index , PWidths )
+    HasTab := False
+    j := 0
+    for i := 0 to LineLen - 1 do:
+        if ( PWidths ^ and PCWMask ) <> 0 then:
+            if Line ^ = #9 then:
+                PWidths ^ := ( FTabWidth - ( j mod FTabWidth ) and PCWMask ) or ( PWidths ^ and ( not PCWMask ) )
+                HasTab := True
+            j := j + ( PWidths ^ and PCWMask )
+        inc ( Line )
+        inc ( PWidths )
+    FLastLineHasTab := HasTab
+    FLastLinePhysLen := j
 
-function TSynEditStringTabExpander.GetKnownLengthOfLine(AnIndex: IntIdx
-  ): integer;
-begin
-  Result := TabData[fIndexOfLongestLine];
-end;
+function TSynEditStringTabExpander . GetKnownLengthOfLine ( AnIndex : IntIdx ) : integer:
+    Result := TabData [ fIndexOfLongestLine ]
 
-function TSynEditStringTabExpander.GetIndexOfLongestLine(AStartIndex,
-  AnEndIndex: IntIdx; out ALen: integer): integer;
-var
-  Line: PChar;
-  LineLen: Integer;
-  CharWidths: PPhysicalCharWidth;
-  i, j, m: Integer;
-begin
-  Result := 0;
-  ALen := 0;
-  try
-    m := 0;
-    CharWidths := nil;
-    for i := AStartIndex to AnEndIndex do begin
-      j := TabData[i];
-      if j = LINE_LEN_UNKNOWN then begin
-        // embedd a copy of ExpandedStringLength
-        // allows one to re-use CharWidths
-        Line := NextLines.GetPChar(i,LineLen); // NextLines[i];
-        j := 0;
-        if (LineLen = 0) then begin
-          TabData.SetLineInfo(i, LineLen, False);
-        end else begin
-          if LineLen > m then begin
-            ReAllocMem(CharWidths, LineLen * SizeOf(TPhysicalCharWidth));
-            m := LineLen;
-          end;
-          DoGetPhysicalCharWidths(Line, LineLen, i, CharWidths);
-          j := FLastLinePhysLen;
-          TabData.SetLineInfo(i, j, FLastLineHasTab);
-        end;
-      end;
+function TSynEditStringTabExpander . GetIndexOfLongestLine ( AStartIndex , AnEndIndex : IntIdx ; out ALen : integer ) : integer:
+    var
+        Line : PChar
+        LineLen : Integer
+        CharWidths : PPhysicalCharWidth
+        i , j , m : Integer
+    Result := 0
+    ALen := 0
+    try:
+        m := 0
+        CharWidths := nil
+        for i := AStartIndex to AnEndIndex do:
+            j := TabData [ i ]
+            if j = LINE_LEN_UNKNOWN then:
+                // embedd a copy of ExpandedStringLength
+                // allows one to re-use CharWidths
+                Line := NextLines . GetPChar ( i , LineLen )
+                // NextLines[i];
+                j := 0
+                if ( LineLen = 0 ) then:
+                    TabData . SetLineInfo ( i , LineLen , False )
+                else:
+                    if LineLen > m then:
+                        ReAllocMem ( CharWidths , LineLen * SizeOf ( TPhysicalCharWidth ) )
+                        m := LineLen
+                    DoGetPhysicalCharWidths ( Line , LineLen , i , CharWidths )
+                    j := FLastLinePhysLen
+                    TabData . SetLineInfo ( i , j , FLastLineHasTab )
 
-      if j > ALen then begin
-        ALen := j;
-        Result := i;
-      end;
-    end;
-  finally
-    ReAllocMem(CharWidths, 0);
-  end;
-end;
+            if j > ALen then:
+                ALen := j
+                Result := i
+    finally:
+        ReAllocMem ( CharWidths , 0 )
 
 end.
-

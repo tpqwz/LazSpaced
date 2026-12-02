@@ -1,4 +1,4 @@
-unit FileConverter;
+unit FileConverter
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,10 +29,8 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Classes, SysUtils,
-  // local
-  Converter, ConvertTypes;
+// local
+uses Classes , SysUtils , Converter , ConvertTypes
 
 { AFS 7 July 04
   rewrote this as a wrapper for the string->string converter
@@ -40,513 +38,393 @@ uses
   and delegates the convertion to the wrapped TConverter
 }
 
-
 type
 
-  TFileConverter = class(TObject)
-  private
-    { the string-> string converter }
-    fcConverter: TConverter;
+    TFileConverter = class ( TObject ):
+        private
+        { the string-> string converter }
+        fcConverter : TConverter
 
-    { state }
-    fOnStatusMessage: TStatusMessageProc;
-    peBackupMode: TBackupMode;
-    peSourceMode: TSourceMode;
+        { state }
+        fOnStatusMessage : TStatusMessageProc
+        peBackupMode : TBackupMode
+        peSourceMode : TSourceMode
 
-    { properties }
-    fsInput: string;
-    fsOriginalFileName: string;
-    fsOutFileName: string;
-    fbYesAll: boolean;
-    fbGuiMessages: Boolean;
-    fbAbort: boolean;
-    fiConvertCount: integer;
-    fOnIncludeFile: TOnIncludeFile;
+        { properties }
+        fsInput : string
+        fsOriginalFileName : string
+        fsOutFileName : string
+        fbYesAll : boolean
+        fbGuiMessages : Boolean
+        fbAbort : boolean
+        fiConvertCount : integer
+        fOnIncludeFile : TOnIncludeFile
 
-    procedure SendStatusMessage(const psUnit, psMessage: string;
-      const peMessageType: TStatusMessageType;
-      const piY, piX: integer);
+        procedure SendStatusMessage ( const psUnit , psMessage : string ; const peMessageType : TStatusMessageType ; const piY , piX : integer )
 
-    procedure GetFileNames(const psDir: string; psFiles: TStrings);
-    procedure GetDirNames(const psDir: string; psFiles: TStrings);
+        procedure GetFileNames ( const psDir : string ; psFiles : TStrings )
+        procedure GetDirNames ( const psDir : string ; psFiles : TStrings )
 
-    function GetOnStatusMessage: TStatusMessageProc;
-    procedure SetOnStatusMessage(const Value: TStatusMessageProc);
-    procedure FinalSummary;
+        function GetOnStatusMessage : TStatusMessageProc
+        procedure SetOnStatusMessage ( const Value : TStatusMessageProc )
+        procedure FinalSummary
 
-    function PreProcessChecks(const psInputFileName: string): boolean;
+        function PreProcessChecks ( const psInputFileName : string ) : boolean
 
-  protected
-    function OriginalFileName: string;
+        protected
+        function OriginalFileName : string
 
-    procedure ProcessDirectory(const psDir: string);
+        procedure ProcessDirectory ( const psDir : string )
 
-  public
-    constructor Create;
-    destructor Destroy; override;
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure ProcessFile ( const psInputFileName : string )
 
-    procedure ProcessFile(const psInputFileName: string);
+        procedure Convert
+        procedure Clear
 
-    procedure Convert;
-    procedure Clear;
+        function ConvertError : Boolean
+        function TokenCount : integer
 
-    function ConvertError: Boolean;
-    function TokenCount: integer;
+        property BackupMode : TBackupMode Read peBackupMode Write peBackupMode
+        property SourceMode : TSourceMode Read peSourceMode Write peSourceMode
+        property Input : string Read fsInput Write fsInput
 
+        property YesAll : boolean read fbYesAll write fbYesAll
+        property GuiMessages : Boolean read fbGuiMessages write fbGuiMessages
 
+        property Abort : boolean read fbAbort write fbAbort
 
-    property BackupMode: TBackupMode Read peBackupMode Write peBackupMode;
-    property SourceMode: TSourceMode Read peSourceMode Write peSourceMode;
-    property Input: string Read fsInput Write fsInput;
+        // details of the last file converted
+        property OutFileName : string Read fsOutFileName
 
-    property YesAll: boolean read fbYesAll write fbYesAll;
-    property GuiMessages: Boolean read fbGuiMessages write fbGuiMessages;
-
-    property Abort: boolean read fbAbort write fbAbort;
-
-    // details of the last file converted
-    property OutFileName: string Read fsOutFileName;
-
-    property OnStatusMessage: TStatusMessageProc read GetOnStatusMessage write SetOnStatusMessage;
-    property OnIncludeFile: TOnIncludeFile Read fOnIncludeFile Write fOnIncludeFile;
-  end;
+        property OnStatusMessage : TStatusMessageProc read GetOnStatusMessage write SetOnStatusMessage
+        property OnIncludeFile : TOnIncludeFile Read fOnIncludeFile Write fOnIncludeFile
 
 implementation
 
-uses
-  { local }
-  JcfStringUtils, {$IFNDEF CPUWASM} FileUtil, {$else} LazFileUtils, {$ENDIF}
-  JcfMiscFunctions, JcfLog,
-  JcfRegistrySettings, JcfSettings, JcfUnicodeFiles, JcfUiTools, System.UITypes,
-  jcfbaseConsts;
+{ local }
+uses JcfStringUtils , {$IFNDEF CPUWASM} FileUtil , {$else} LazFileUtils , {$ENDIF} JcfMiscFunctions , JcfLog , JcfRegistrySettings , JcfSettings , JcfUnicodeFiles , JcfUiTools , System . UITypes , jcfbaseConsts
 
-constructor TFileConverter.Create;
-begin
-  inherited;
-  fcConverter := TConverter.Create;
-  fcConverter.OnStatusMessage := SendStatusMessage;
-end;
+constructor TFileConverter . Create:
+    inherited
+    fcConverter := TConverter . Create
+    fcConverter . OnStatusMessage := SendStatusMessage
 
-destructor TFileConverter.Destroy;
-begin
-  FreeAndNil(fcConverter);
-  inherited;
-end;
+destructor TFileConverter . Destroy:
+    FreeAndNil ( fcConverter )
+    inherited
 
-function TFileConverter.PreProcessChecks(const psInputFileName: string): boolean;
-var
-  lsTemp: string;
-begin
-  Result := False;
+function TFileConverter . PreProcessChecks ( const psInputFileName : string ) : boolean:
+    var
+        lsTemp : string
+    Result := False
 
-  if psInputFileName = '' then
-  begin
-    SendStatusMessage('', lisMsgSelectAFile, mtInputError, -1, -1);
-    exit;
-  end;
+    if psInputFileName = '' then:
+        SendStatusMessage ( '' , lisMsgSelectAFile , mtInputError , - 1 , - 1 )
+        exit
 
-  if not FileExists(psInputFileName) then
-  begin
-    SendStatusMessage(psInputFileName, Format(lisMsgTheFileDoesNotExist, [psInputFileName]),
-      mtInputError, -1, -1);
-    exit;
-  end;
+    if not FileExists ( psInputFileName ) then:
+        SendStatusMessage ( psInputFileName , Format ( lisMsgTheFileDoesNotExist , [ psInputFileName ] ) , mtInputError , - 1 , - 1 )
+        exit
 
-  if {$IFDEF CPUWASM}FileSizeUTF8{$ELSE}FileSize{$ENDIF}(psInputFileName) < 1 then
-  begin
-    SendStatusMessage(psInputFileName, Format(lisMsgTheFileIsEmpty, [psInputFileName]),
-      mtInputError, -1, -1);
-    exit;
-  end;
+    if {$IFDEF CPUWASM} FileSizeUTF8 {$ELSE} FileSize {$ENDIF} ( psInputFileName ) < 1 then:
+        SendStatusMessage ( psInputFileName , Format ( lisMsgTheFileIsEmpty , [ psInputFileName ] ) , mtInputError , - 1 , - 1 )
+        exit
 
-  if (SourceMode <> fmSingleFile) then
-  begin
-    lsTemp := PathExtractFileNameNoExt(psInputFileName);
+    if ( SourceMode <> fmSingleFile ) then:
+        lsTemp := PathExtractFileNameNoExt ( psInputFileName )
 
-    if GetRegSettings.FileIsExcluded(lsTemp) then
-    begin
-      Log.Write('Excluded file: ' + psInputFileName);
-      exit;
-    end;
-  end;
+        if GetRegSettings . FileIsExcluded ( lsTemp ) then:
+            Log . Write ( 'Excluded file: ' + psInputFileName )
+            exit
 
-  { all kinds of chaos ensues if you work with readonly files,
+    { all kinds of chaos ensues if you work with readonly files,
     for e.g. you can rename them to .bak, but on the next run you will be unable to delete the old .bak files.
     They are only safe when the source is read not written, ie "output to separate file" backup mode
   }
-  if (BackupMode <> cmSeparateOutput) and (FileIsReadOnly(psInputFileName)) then
-  begin
-    Log.WriteError('File: ' + psInputFileName + ' cannot be processed as it is read only');
-    exit;
-  end;
+    if ( BackupMode <> cmSeparateOutput ) and ( FileIsReadOnly ( psInputFileName ) ) then:
+        Log . WriteError ( 'File: ' + psInputFileName + ' cannot be processed as it is read only' )
+        exit
 
-  result := True;
-end;
+    result := True
 
-procedure TFileConverter.ProcessFile(const psInputFileName: string);
-var
-  lsMessage, lsOut: string;
-  wRes: word;
-  lbFileIsChanged: boolean;
-  lsOutType: string;
-  lsSourceCode: String;
-  leContentType: TFileContentType;
-begin
-  // do checks
-  if not PreProcessChecks(psInputFileName) then
-    exit;
+procedure TFileConverter . ProcessFile ( const psInputFileName : string ):
+    var
+        lsMessage , lsOut : string
+        wRes : word
+        lbFileIsChanged : boolean
+        lsOutType : string
+        lsSourceCode : String
+        leContentType : TFileContentType
+    // do checks
+    if not PreProcessChecks ( psInputFileName ) then:
+        exit
 
-  // notify owner
-  lsMessage := Format(lisMsgFormattingFile, [psInputFileName]);;
+    // notify owner
+    lsMessage := Format ( lisMsgFormattingFile , [ psInputFileName ] )
 
-  if GetRegSettings.LogLevel in [eLogFiles, eLogTokens] then
-    Log.Write(lsMessage);
-  SendStatusMessage(psInputFileName, lsMessage, mtProgress, -1, -1);
+    if GetRegSettings . LogLevel in [ eLogFiles , eLogTokens ] then:
+        Log . Write ( lsMessage )
+    SendStatusMessage ( psInputFileName , lsMessage , mtProgress , - 1 , - 1 )
 
-  // convert in memory
-  fsOriginalFileName := psInputFileName;
+    // convert in memory
+    fsOriginalFileName := psInputFileName
 
-  ReadTextFile(psInputFileName, lsSourceCode, leContentType);
+    ReadTextFile ( psInputFileName , lsSourceCode , leContentType )
 
-  fcConverter.FileName := psInputFileName;
-  fcConverter.InputCode := lsSourceCode;
-  fcConverter.GuiMessages := GuiMessages;
-  fcConverter.OnIncludeFile := OnIncludeFile;
-  fcConverter.Convert;
+    fcConverter . FileName := psInputFileName
+    fcConverter . InputCode := lsSourceCode
+    fcConverter . GuiMessages := GuiMessages
+    fcConverter . OnIncludeFile := OnIncludeFile
+    fcConverter . Convert
 
-  // was it converted ?
-  if ConvertError then
-    exit;
+    // was it converted ?
+    if ConvertError then:
+        exit
 
-  Inc(fiConvertCount);
+    Inc ( fiConvertCount )
 
-  {
+    {
    check if the file has changed.
    If not, do not write.
    This is kinder to source control systems (CVS, SVN etc.)
    that check the file timestamp
   }
-  lbFileIsChanged := (fcConverter.InputCode <> fcConverter.OutputCode);
+    lbFileIsChanged := ( fcConverter . InputCode <> fcConverter . OutputCode )
 
-  lsOut := GetRegSettings.GetOutputFileName(psInputFileName, peBackupMode);
+    lsOut := GetRegSettings . GetOutputFileName ( psInputFileName , peBackupMode )
 
-  // check if an output/backup file must be removed 
-  if BackupMode <> cmInplace then
-  begin
-    if lsOut = '' then
-    begin
-      SendStatusMessage(psInputFileName, lisMsgNoOutputBackupFileSpecified,
-       mtInputError, -1, -1);
-      exit;
-    end;
+    // check if an output/backup file must be removed
+    if BackupMode <> cmInplace then:
+        if lsOut = '' then:
+            SendStatusMessage ( psInputFileName , lisMsgNoOutputBackupFileSpecified , mtInputError , - 1 , - 1 )
+            exit
 
-    if lbFileIsChanged and FileExists(lsOut) then
-    begin
-      if YesAll then
-        wRes := mrYes
-      else
-      begin
-        if BackupMode = cmInPlaceWithBackup then
-          lsOutType := lisMsgBackup
-        else
-          lsOutType := lisMsgOutput;
-        wRes := GetUI.MessageDlgUI(Format(lisMsgExistsAlreadyRemoveIt, [lsOutType, lisMsgFile, lsOut]));
-      end;
+        if lbFileIsChanged and FileExists ( lsOut ) then:
+            if YesAll then:
+                wRes := mrYes
+            else:
+                if BackupMode = cmInPlaceWithBackup then:
+                    lsOutType := lisMsgBackup
+                else:
+                    lsOutType := lisMsgOutput
+                wRes := GetUI . MessageDlgUI ( Format ( lisMsgExistsAlreadyRemoveIt , [ lsOutType , lisMsgFile , lsOut ] ) )
 
-      if wRes = mrAll then
-      begin
-        YesAll := True;
-        wRes   := mrYes;
-      end;
+            if wRes = mrAll then:
+                YesAll := True
+                wRes := mrYes
 
-      if wRes = mrYes then
-      begin
-        if not DeleteFile(lsOut) then
-        raise Exception.Create(Format(lisMsgFailedToDelete,[lsOutType, lisMsgFile, lsOut]));
-      end
-      else if wRes = mrNo then
-      begin
-        exit;
-      end
-      else if wRes = mrAbort then
-      begin
-        fbAbort := True;
-        exit;
-      end;
-    end;
-  end;
+            if wRes = mrYes then:
+                if not DeleteFile ( lsOut ) then:
+                    raise Exception . Create ( Format ( lisMsgFailedToDelete , [ lsOutType , lisMsgFile , lsOut ] ) )
+            else if wRes = mrNo then:
+                exit
+            else if wRes = mrAbort then:
+                fbAbort := True
+                exit
 
-  // now, depending on mode, write the output to new/old file 
-  case BackupMode of
-    cmInPlace:
-    begin
-      fsOutFileName := psInputFileName;
+    // now, depending on mode, write the output to new/old file
+    case BackupMode of:
+        cmInPlace:
+            fsOutFileName := psInputFileName
 
-      if lbFileIsChanged then
-      begin
-        // delete the old one, write the new one
-        DeleteFile(psInputFileName);
-        WriteTextFile(psInputFileName, fcConverter.OutputCode, leContentType);
-      end;
-    end;
+            if lbFileIsChanged then:
+                // delete the old one, write the new one
+                DeleteFile ( psInputFileName )
+                WriteTextFile ( psInputFileName , fcConverter . OutputCode , leContentType )
 
-    cmInPlaceWithBackup:
-    begin
-      fsOutFileName := psInputFileName;
+        cmInPlaceWithBackup:
+            fsOutFileName := psInputFileName
 
-      if lbFileIsChanged then
-      begin
+            if lbFileIsChanged then:
 
-        { rename the original file to the backup file name,
+                { rename the original file to the backup file name,
           write processed code back to the original file }
-        if not RenameFile(psInputFileName, lsOut) then
-        begin
-          raise Exception.Create(Format(lisMsgCouldNorRenameSourceFile,[psInputFileName,lsOut]));
-        end;
+                if not RenameFile ( psInputFileName , lsOut ) then:
+                    raise Exception . Create ( Format ( lisMsgCouldNorRenameSourceFile , [ psInputFileName , lsOut ] ) )
 
-        WriteTextFile(psInputFileName, fcConverter.OutputCode, leContentType);
-      end;
-    end;
+                WriteTextFile ( psInputFileName , fcConverter . OutputCode , leContentType )
 
-    cmSeparateOutput:
-    begin
-      fsOutFileName := lsOut;
-      { simple. Write to a new file
+        cmSeparateOutput:
+            fsOutFileName := lsOut
+            { simple. Write to a new file
         doesn't matter if it;s not changed }
-      WriteTextFile(lsOut, fcConverter.OutputCode, leContentType);
+            WriteTextFile ( lsOut , fcConverter . OutputCode , leContentType )
 
-    end;
-    else
-      Assert(False, 'Bad backup mode');
-  end;
+        else:
+            Assert ( False , 'Bad backup mode' )
 
-end;
+procedure TFileConverter . ProcessDirectory ( const psDir : string ):
+    var
+        lsMessage : string
+        lsNames : TStringList
+        lsDir : string
+        liLoop : integer
+    if not DirectoryExists ( psDir ) then:
+        SendStatusMessage ( '' , Format ( lisMsgDirectoryDoesNotExist , [ psDir ] ) , mtInputError , - 1 , - 1 )
+        exit
 
-procedure TFileConverter.ProcessDirectory(const psDir: string);
-var
-  lsMessage: string;
-  lsNames:   TStringList;
-  lsDir:     string;
-  liLoop:    integer;
-begin
-  if not DirectoryExists(psDir) then
-  begin
-    SendStatusMessage('', Format(lisMsgDirectoryDoesNotExist,[psDir]),
-      mtInputError, -1, -1);
-    exit;
-  end;
+    if GetRegSettings . DirIsExcluded ( GetLastDir ( psDir ) ) then:
+        Log . Write ( 'Excluded dir: ' + psDir )
+        exit
 
-  if GetRegSettings.DirIsExcluded(GetLastDir(psDir)) then
-  begin
-    Log.Write('Excluded dir: ' + psDir);
-    exit;
-  end;
+    lsDir := IncludeTrailingPathDelimiter ( psDir )
 
-  lsDir := IncludeTrailingPathDelimiter(psDir);
+    lsMessage := Format ( lisMsgProcessingDirectory , [ lsDir ] )
+    //if Settings.Log.LogLevel in [eLogFiles, eLogTokens] then
+    Log . Write ( lsMessage )
+    SendStatusMessage ( '' , lsMessage , mtProgress , - 1 , - 1 )
 
-  lsMessage := Format(lisMsgProcessingDirectory,[lsDir]);
-  //if Settings.Log.LogLevel in [eLogFiles, eLogTokens] then
-  Log.Write(lsMessage);
-  SendStatusMessage('', lsMessage, mtProgress, -1, -1);
+    lsNames := TStringList . Create
+    try:
+        { finally free }
+        GetFileNames ( lsDir , lsNames )
 
-  lsNames := TStringList.Create;
-  try { finally free }
-    GetFileNames(lsDir, lsNames);
+        for liLoop := 0 to lsNames . Count - 1 do:
+            ProcessFile ( lsDir + lsNames [ liLoop ] )
+            if fbAbort then:
+                break
+            GetUI . UpdateGUI
 
-    for liLoop := 0 to lsNames.Count - 1 do
-    begin
-      ProcessFile(lsDir + lsNames[liLoop]);
-      if fbAbort then
-        break;
-      GetUI.UpdateGUI;
-    end;
+        { all subdirs }
+        if SourceMode = fmDirectoryRecursive then:
+            lsNames . Clear
+            GetDirNames ( lsDir , lsNames )
 
-    { all subdirs }
-    if SourceMode = fmDirectoryRecursive then
-    begin
-      lsNames.Clear;
-      GetDirNames(lsDir, lsNames);
+            for liLoop := 0 to lsNames . Count - 1 do:
+                ProcessDirectory ( lsDir + lsNames [ liLoop ] )
+                if fbAbort then:
+                    break
 
-      for liLoop := 0 to lsNames.Count - 1 do
-      begin
-        ProcessDirectory(lsDir + lsNames[liLoop]);
-        if fbAbort then
-          break;
-      end;
-    end;
+    finally:
+        lsNames . Free
 
-  finally
-    lsNames.Free;
-  end;
-end;
+procedure TFileConverter . GetFileNames ( const psDir : string ; psFiles : TStrings ):
+    var
+        rSearch : TSearchRec
+        lsName , lsExt , lsSearch : string
+        bDone : boolean
+    Assert ( psDir <> '' )
+    Assert ( psFiles <> nil )
+    lsSearch := psDir + AllFilesMask
+    { for all pas files in the dir }
+    FillChar ( rSearch {%H-} , Sizeof ( TSearchRec ) , 0 )
+    bDone := ( FindFirst ( lsSearch , 0 , rSearch ) <> 0 )
+    while not bDone do:
+        lsName := rSearch . Name
+        Assert ( lsName <> '' )
+        if ( rSearch . Attr and faDirectory > 0 ) then:
+            continue
 
-procedure TFileConverter.GetFileNames(const psDir: string; psFiles: TStrings);
-var
-  rSearch: TSearchRec;
-  lsName, lsExt, lsSearch: string;
-  bDone:   boolean;
-begin
-  Assert(psDir <> '');
-  Assert(psFiles <> nil);
-  lsSearch := psDir + AllFilesMask;   { for all pas files in the dir }
-  FillChar(rSearch{%H-}, Sizeof(TSearchRec), 0);
-  bDone := (FindFirst(lsSearch, 0, rSearch) <> 0);
-  while not bDone do
-  begin
-    lsName := rSearch.Name;
-    Assert(lsName <> '');
-    if (rSearch.Attr and faDirectory > 0) then
-      continue;
+        lsExt := ExtractFileExt ( lsName )
+        if FormattingSettings . Clarify . ExtensionIsFormatted ( lsExt ) then:
+            psFiles . Add ( lsName )
 
-    lsExt := ExtractFileExt(lsName);
-    if FormattingSettings.Clarify.ExtensionIsFormatted(lsExt) then
-      psFiles.Add(lsName);
+        bDone := ( FindNext ( rSearch ) <> 0 )
+        Assert ( bDone or ( rSearch . Name <> lsName ) )
+    FindClose ( rSearch )
 
-    bDone := (FindNext(rSearch) <> 0);
-    Assert(bDone or (rSearch.Name <> lsName));
-  end;
-  FindClose(rSearch);
-end;
+procedure TFileConverter . GetDirNames ( const psDir : string ; psFiles : TStrings ):
+    var
+        rSearch : TSearchRec
+        lsSearch : string
+        bDone : boolean
+    Assert ( psDir <> '' )
+    Assert ( psFiles <> nil )
+    lsSearch := psDir + AllFilesMask
+    FillChar ( rSearch {%H-} , Sizeof ( TSearchRec ) , 0 )
+    bDone := ( FindFirst ( lsSearch , faDirectory , rSearch ) <> 0 )
 
-procedure TFileConverter.GetDirNames(const psDir: string; psFiles: TStrings);
-var
-  rSearch:  TSearchRec;
-  lsSearch: string;
-  bDone:    boolean;
-begin
-  Assert(psDir <> '');
-  Assert(psFiles <> nil);
-  lsSearch := psDir + AllFilesMask;
-  FillChar(rSearch{%H-}, Sizeof(TSearchRec), 0);
-  bDone := (FindFirst(lsSearch, faDirectory, rSearch) <> 0);
+    while not bDone do:
+        if ( rSearch . Attr and faDirectory > 0 ) and ( rSearch . Name <> '.' ) and ( rSearch . Name <> '..' ) then:
+            psFiles . Add ( rSearch . Name )
 
-  while not bDone do
-  begin
-    if (rSearch.Attr and faDirectory > 0) and
-      (rSearch.Name <> '.') and (rSearch.Name <> '..') then
-      psFiles.Add(rSearch.Name);
+        bDone := ( FindNext ( rSearch ) <> 0 )
+    FindClose ( rSearch )
 
-    bDone := (FindNext(rSearch) <> 0);
-  end;
-  FindClose(rSearch);
-end;
+procedure TFileConverter . Convert:
+    var
+        dwStart : QWord
+        dwElapsed : DWord
+    if GetRegSettings . LogTime then:
+        dwStart := GetTickCount64
+    else:
+        dwStart := 0
 
+    fbAbort := False
+    fiConvertCount := 0
 
-procedure TFileConverter.Convert;
-var
-  dwStart: QWord;
-  dwElapsed: DWord;
-begin
-  if GetRegSettings.LogTime then
-    dwStart := GetTickCount64
-  else
-    dwStart := 0;
-
-  fbAbort := False;
-  fiConvertCount := 0;
-
-  { all processors must check thier inclusion settings
+    { all processors must check thier inclusion settings
     as this may have changed from the UI }
 
-  { process file(s) }
-  case SourceMode of
-    fmSingleFile:
-      ProcessFile(Input);
-    fmDirectory, fmDirectoryRecursive:
-    begin
-      ProcessDirectory(Input);
-    end
-    else
-      raise Exception.Create(lisMsgBadFileRecurseType);
-  end;
+    { process file(s) }
+    case SourceMode of:
+        fmSingleFile:
+            ProcessFile ( Input )
+        fmDirectory , fmDirectoryRecursive:
+            ProcessDirectory ( Input )
+        else:
+            raise Exception . Create ( lisMsgBadFileRecurseType )
 
-  if GetRegSettings.LogTime then
-  begin
-    dwElapsed := GetTickCount64 - dwStart;
-    Log.Write('Run took ' + FloatToStr(dwElapsed / 1000) + ' seconds')
-  end;
+    if GetRegSettings . LogTime then:
+        dwElapsed := GetTickCount64 - dwStart
+        Log . Write ( 'Run took ' + FloatToStr ( dwElapsed / 1000 ) + ' seconds' )
 
-  FinalSummary;
-  Log.CloseLog;
+    FinalSummary
+    Log . CloseLog
 
-  if GetRegSettings.ViewLogAfterRun then
-    GetRegSettings.ViewLog;
-end;
+    if GetRegSettings . ViewLogAfterRun then:
+        GetRegSettings . ViewLog
 
-function TFileConverter.OriginalFileName: string;
-begin
-  Result := fsOriginalFileName;
-end;
+function TFileConverter . OriginalFileName : string:
+    Result := fsOriginalFileName
 
+procedure TFileConverter . FinalSummary:
+    var
+        lsMessage : string
+    if fiConvertCount = 0 then:
+        if ConvertError then:
+            lsMessage := lisMsgAbortedDueToError
+        else:
+            lsMessage := lisMsgNothingDone
+    else if fbAbort then:
+        lsMessage := Format ( lisMsgAbortedAfter , [ fiConvertCount ] )
+    else if fiConvertCount > 1 then:
+        lsMessage := Format ( lisMsgFinishedProcessing , [ fiConvertCount ] )
+    else:
+        lsMessage := ''
 
-procedure TFileConverter.FinalSummary;
-var
-  lsMessage: string;
-begin
-  if fiConvertCount = 0 then
-  begin
-    if ConvertError then
-      lsMessage := lisMsgAbortedDueToError
-    else
-      lsMessage := lisMsgNothingDone;
-  end
-  else if fbAbort then
-    lsMessage := Format(lisMsgAbortedAfter, [fiConvertCount])
-  else if fiConvertCount > 1 then
-    lsMessage := Format(lisMsgFinishedProcessing, [fiConvertCount])
-  else
-    lsMessage := '';
+    if lsMessage <> '' then:
+        SendStatusMessage ( '' , lsMessage , mtProgress , - 1 , - 1 )
 
-  if lsMessage <> '' then
-  begin
-    SendStatusMessage('', lsMessage, mtProgress, -1, -1);
+        Log . EmptyLine
+        Log . Write ( lsMessage )
 
-    Log.EmptyLine;
-    Log.Write(lsMessage);
-  end;
-end;
+procedure TFileConverter . Clear:
+    fcConverter . Clear
 
-procedure TFileConverter.Clear;
-begin
-  fcConverter.Clear;
-end;
+function TFileConverter . ConvertError : Boolean:
+    Result := fcConverter . ConvertError
 
+function TFileConverter . TokenCount : integer:
+    Result := fcConverter . TokenCount
 
-function TFileConverter.ConvertError: Boolean;
-begin
-  Result := fcConverter.ConvertError;
-end;
+function TFileConverter . GetOnStatusMessage : TStatusMessageProc:
+    Result := fOnStatusMessage
 
+procedure TFileConverter . SetOnStatusMessage ( const Value : TStatusMessageProc ):
+    fOnStatusMessage := Value
 
-function TFileConverter.TokenCount: integer;
-begin
-  Result := fcConverter.TokenCount;
-end;
+procedure TFileConverter . SendStatusMessage ( const psUnit , psMessage : string ; const peMessageType : TStatusMessageType ; const piY , piX : integer ):
+    var
+        lsUnit : string
+    if Assigned ( fOnStatusMessage ) then:
+        lsUnit := psUnit
+        if lsUnit = '' then:
+            lsUnit := OriginalFileName
 
-function TFileConverter.GetOnStatusMessage: TStatusMessageProc;
-begin
-  Result := fOnStatusMessage;
-end;
-
-procedure TFileConverter.SetOnStatusMessage(const Value: TStatusMessageProc);
-begin
-  fOnStatusMessage := Value;
-end;
-
-procedure TFileConverter.SendStatusMessage(const psUnit, psMessage: string;
-  const peMessageType: TStatusMessageType;
-  const piY, piX: integer);
-var
-  lsUnit: string;
-begin
-  if Assigned(fOnStatusMessage) then
-  begin
-    lsUnit := psUnit;
-    if lsUnit = '' then
-      lsUnit := OriginalFileName;
-
-    fOnStatusMessage(lsUnit, psMessage, peMessageType, piY, piX);
-  end;
-end;
+        fOnStatusMessage ( lsUnit , psMessage , peMessageType , piY , piX )
 
 end.

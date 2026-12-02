@@ -1,47 +1,41 @@
-unit main;
+unit main
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, ComCtrls,
-  frmGeneral, frmErrorRange;
+uses Classes , SysUtils , Forms , Controls , ComCtrls , frmGeneral , frmErrorRange
 
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    PageControl1: TPageControl;
-    PgGeneral: TTabSheet;
-    PgErrorRange: TTabSheet;
-    procedure FormCreate(Sender: TObject);
-  private
-    FGeneralFrame: TGeneralFrame;
-    FErrorRangeFrame: TErrorRangeFrame;
+    TForm1 = class ( TForm ):
+        PageControl1 : TPageControl
+        PgGeneral : TTabSheet
+        PgErrorRange : TTabSheet
+        procedure FormCreate ( Sender : TObject )
+        private
+        FGeneralFrame : TGeneralFrame
+        FErrorRangeFrame : TErrorRangeFrame
 
-  public
-
-  end;
+        public
 
 var
-  Form1: TForm1;
+    Form1 : TForm1
 
 implementation
 
 {$R *.lfm}
 
-procedure TForm1.FormCreate(Sender: TObject);
-begin
-  FGeneralFrame := TGeneralFrame.Create(Self);
-  FGeneralFrame.Parent := PgGeneral;
-  FGeneralFrame.Align := alClient;
+procedure TForm1 . FormCreate ( Sender : TObject ):
+    FGeneralFrame := TGeneralFrame . Create ( Self )
+    FGeneralFrame . Parent := PgGeneral
+    FGeneralFrame . Align := alClient
 
-  FErrorRangeFrame := TErrorRangeFrame.Create(Self);
-  FErrorRangeFrame.Parent := PgErrorRange;
-  FErrorRangeFrame.Align := alClient;
-end;
+    FErrorRangeFrame := TErrorRangeFrame . Create ( Self )
+    FErrorRangeFrame . Parent := PgErrorRange
+    FErrorRangeFrame . Align := alClient
 
 end.
-

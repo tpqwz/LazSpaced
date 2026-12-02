@@ -13,88 +13,76 @@
   for details about the license.
  *****************************************************************************
 }
-unit CustomDrawnWSDialogs;
+unit CustomDrawnWSDialogs
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$I customdrawndefines.inc}
 
 interface
 
-uses
-  // RTL
-  SysUtils, Classes, Types,
+// RTL
 //  {$ifdef CD_Windows}Windows, customdrawn_WinProc,{$endif}
 //  {$ifdef CD_Cocoa}MacOSAll, CocoaAll, customdrawn_cocoaproc, CocoaGDIObjects,{$endif}
 //  {$ifdef CD_X11}X, XLib, XUtil, BaseUnix, customdrawn_x11proc,{$ifdef CD_UseNativeText}xft, fontconfig,{$endif}{$endif}
 //  {$ifdef CD_Android}customdrawn_androidproc, jni, bitmap, log, keycodes,{$endif}
-  // LCL
-  // RTL + LCL
-  LCLType, LCLProc, Dialogs, Controls, Forms, Graphics,
-  // Widgetset
-  WSDialogs, WSLCLClasses,
-  customdrawncontrols, customdrawnwscontrols, customdrawnproc;
+// LCL
+// RTL + LCL
+// Widgetset
+uses SysUtils , Classes , Types , LCLType , LCLProc , Dialogs , Controls , Forms , Graphics , WSDialogs , WSLCLClasses , customdrawncontrols , customdrawnwscontrols , customdrawnproc
 
 type
 
-  { TCDWSCommonDialog }
+    { TCDWSCommonDialog }
 
-  TCDWSCommonDialog = class(TWSCommonDialog)
-  published
-{    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
+    TCDWSCommonDialog = class ( TWSCommonDialog ):
+        published
+        {    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
     class procedure DestroyHandle(const ACommonDialog: TCommonDialog); override;
     class procedure ShowModal(const ACommonDialog: TCommonDialog); override;}
-  end;
 
-  { TCDWSFileDialog }
+    { TCDWSFileDialog }
 
-  TCDWSFileDialog = class(TWSFileDialog)
-  published
-{    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
+    TCDWSFileDialog = class ( TWSFileDialog ):
+        published
+        {    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
     class procedure ShowModal(const ACommonDialog: TCommonDialog); override;}
-  end;
 
-  { TCDWSOpenDialog }
+    { TCDWSOpenDialog }
 
-  TCDWSOpenDialog = class(TWSOpenDialog)
-  published
-  end;
+    TCDWSOpenDialog = class ( TWSOpenDialog ):
+        published
 
-  { TCDWSSaveDialog }
+    { TCDWSSaveDialog }
 
-  TCDWSSaveDialog = class(TWSSaveDialog)
-  published
-  end;
+    TCDWSSaveDialog = class ( TWSSaveDialog ):
+        published
 
-  { TCDWSSelectDirectoryDialog }
+    { TCDWSSelectDirectoryDialog }
 
-  TCDWSSelectDirectoryDialog = class(TWSSelectDirectoryDialog)
-  published
-{    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
+    TCDWSSelectDirectoryDialog = class ( TWSSelectDirectoryDialog ):
+        published
+        {    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
     class procedure ShowModal(const ACommonDialog: TCommonDialog); override;}
-  end;
 
-  { TCDWSColorDialog }
+    { TCDWSColorDialog }
 
-  TCDWSColorDialog = class(TWSColorDialog)
-  published
-{    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
+    TCDWSColorDialog = class ( TWSColorDialog ):
+        published
+        {    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
     class procedure ShowModal(const ACommonDialog: TCommonDialog); override;}
-  end;
 
-  { TCDWSColorButton }
+    { TCDWSColorButton }
 
-  TCDWSColorButton = class(TWSColorButton)
-  published
-  end;
+    TCDWSColorButton = class ( TWSColorButton ):
+        published
 
-  { TCDWSFontDialog }
+    { TCDWSFontDialog }
 
-  TCDWSFontDialog = class(TWSFontDialog)
-  published
-{    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
+    TCDWSFontDialog = class ( TWSFontDialog ):
+        published
+        {    class function CreateHandle(const ACommonDialog: TCommonDialog): TLCLHandle; override;
     class procedure ShowModal(const ACommonDialog: TCommonDialog); override;}
-  end;
-
 
 implementation
 

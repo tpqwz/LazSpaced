@@ -1,36 +1,33 @@
-unit uchlp12;
+unit uchlp12
 
 {$ifdef fpc}
-  {$mode delphi}
+{$mode delphi}
 {$endif}
 
 interface
 
 type
-{$M+}
-  TTest = class
-  private
-    function GetTest6: Integer;
-  strict private
-    Test1: Integer;
-  private
-    Test2: Integer;
-  strict protected
-    Test3: Integer;
-  protected
-    Test4: Integer;
-  public
-    Test5: Integer;
-  published
-    property Test6: Integer read GetTest6;
-  end;
-{$M-}
+    {$M+}
+    TTest = class:
+        private
+        function GetTest6 : Integer
+        strict private
+        Test1 : Integer
+        private
+        Test2 : Integer
+        strict protected
+        Test3 : Integer
+        protected
+        Test4 : Integer
+        public
+        Test5 : Integer
+        published
+        property Test6 : Integer read GetTest6
+    {$M-}
 
 implementation
 
-function TTest.GetTest6: Integer;
-begin
-  Result := 0;
-end;
+function TTest . GetTest6 : Integer:
+    Result := 0
 
 end.

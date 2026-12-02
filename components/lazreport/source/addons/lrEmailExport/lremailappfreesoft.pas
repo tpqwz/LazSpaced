@@ -1,73 +1,61 @@
-unit lrEmailAppFreeSoft;
+unit lrEmailAppFreeSoft
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, lrEmailExportFilter;
+uses Classes , SysUtils , lrEmailExportFilter
 type
-  { TEmailAppThunderbird }
+    { TEmailAppThunderbird }
 
-  TEmailAppThunderbird = class(TEmailApp)
-  protected
-    class function AppFileName:string;override;
-    function MakeParams:string;override;
-  public
-    class function AppName:string;override;
-  end;
+    TEmailAppThunderbird = class ( TEmailApp ):
+        protected
+        class function AppFileName : string; override;
+        function MakeParams : string; override;
+        public
+        class function AppName : string; override;
 
-  { TEmailAppEvolution }
+    { TEmailAppEvolution }
 
-  TEmailAppEvolution = class(TEmailApp)
-  protected
-    class function AppFileName:string;override;
-    function MakeParams:string;override;
-  public
-    class function AppName:string;override;
-  end;
+    TEmailAppEvolution = class ( TEmailApp ):
+        protected
+        class function AppFileName : string; override;
+        function MakeParams : string; override;
+        public
+        class function AppName : string; override;
 
-  { TEmailAppKMail }
+    { TEmailAppKMail }
 
-  TEmailAppKMail = class(TEmailApp)
-  protected
-    class function AppFileName:string;override;
-    function MakeParams:string;override;
-  public
-    class function AppName:string;override;
-  end;
+    TEmailAppKMail = class ( TEmailApp ):
+        protected
+        class function AppFileName : string; override;
+        function MakeParams : string; override;
+        public
+        class function AppName : string; override;
 
 implementation
-uses
-  {$IFDEF WINDOWS}
-  registry,
-  {$ENDIF}
-  UTF8Process;
+uses {$IFDEF WINDOWS} registry , {$ENDIF} UTF8Process
 
 { TEmailAppKMail }
 
-class function TEmailAppKMail.AppFileName: string;
-begin
-  {$IFDEF LINUX}
-  Result:=FindFilenameOfCmd('kmail');
-  {$ELSE}
-  {$IFDEF WINDOWS}
-  Result:='';
-  {$ENDIF}
-  {$ENDIF}
-end;
+class function TEmailAppKMail . AppFileName : string:
+    {$IFDEF LINUX}
+    Result := FindFilenameOfCmd ( 'kmail' )
+    {$ELSE}
+    {$IFDEF WINDOWS}
+    Result := ''
+    {$ENDIF}
+    {$ENDIF}
 
-function TEmailAppKMail.MakeParams: string;
-begin
-  Result:='--composer '+
-     '--subject '+FFilter.MessageSubject+' '+
-     '--attach file://'+FFilter.EmailAttachFileName+' ';
+function TEmailAppKMail . MakeParams : string:
+    Result := '--composer ' + '--subject ' + FFilter . MessageSubject + ' ' + '--attach file://' + FFilter . EmailAttachFileName + ' '
 
-  if Trim(FFilter.MessageBody.Text)<>'' then
-    Result:=Result + '--body "'+Trim(FFilter.MessageBody.Text)+'" ';
-  Result:=Result + FFilter.Email;
+    if Trim ( FFilter . MessageBody . Text ) <> '' then:
+        Result := Result + '--body "' + Trim ( FFilter . MessageBody . Text ) + '" '
+    Result := Result + FFilter . Email
 
-{
+    {
   Usage: kmail [Qt-options] [KDE-options] [options] [address|URL]
 
   KDE Email Client
@@ -98,78 +86,56 @@ begin
   Arguments:
     address|URL               Send message to 'address' or attach the file the 'URL' points to
 }
-end;
 
-
-class function TEmailAppKMail.AppName: string;
-begin
-  Result:='KDE Mail App (KMail)';
-end;
+class function TEmailAppKMail . AppName : string:
+    Result := 'KDE Mail App (KMail)'
 
 { TEmailAppEvolution }
 
-class function TEmailAppEvolution.AppFileName: string;
-begin
-  Result:=FindFilenameOfCmd('evolution');
-end;
+class function TEmailAppEvolution . AppFileName : string:
+    Result := FindFilenameOfCmd ( 'evolution' )
 
-function TEmailAppEvolution.MakeParams: string;
-begin
-  Result:='"mailto:' + FFilter.Email +
-     '?subject='+FFilter.MessageSubject;
-  if Trim(FFilter.MessageBody.Text)<>'' then
-    Result:=Result + '&body='+Trim(FFilter.MessageBody.Text);
-  Result:=Result + '&attach=file://'+FFilter.EmailAttachFileName+'"';
-end;
+function TEmailAppEvolution . MakeParams : string:
+    Result := '"mailto:' + FFilter . Email + '?subject=' + FFilter . MessageSubject
+    if Trim ( FFilter . MessageBody . Text ) <> '' then:
+        Result := Result + '&body=' + Trim ( FFilter . MessageBody . Text )
+    Result := Result + '&attach=file://' + FFilter . EmailAttachFileName + '"'
 
-class function TEmailAppEvolution.AppName: string;
-begin
-  Result:='Gnome Evolution';
-end;
+class function TEmailAppEvolution . AppName : string:
+    Result := 'Gnome Evolution'
 
 { TEmailAppThunderbird }
 
-class function TEmailAppThunderbird.AppFileName: string;
-{$IFDEF WINDOWS}
-var
-  R:TRegistry;
-  S: String;
-{$ENDIF}
-begin
-  {$IFDEF LINUX}
-  Result:=FindFilenameOfCmd('thunderbird');
-  {$ELSE}
-  {$IFDEF WINDOWS}
-  R:=TRegistry.Create;
-  R.Access     := KEY_READ;
-  R.RootKey    := HKEY_LOCAL_MACHINE;
-  S:='';
-  Result:='';
-  try
-    if R.OpenKeyReadOnly('SOFTWARE\Mozilla\Mozilla Thunderbird') then
-      S:=R.ReadString('CurrentVersion');
-    R.CloseKey;
-    if S<>'' then
-    begin
-      S:='SOFTWARE\Mozilla\Mozilla Thunderbird\'+S+'\Main';
-      if R.OpenKeyReadOnly(S) then
-        Result:=R.ReadString('PathToExe');
-      R.CloseKey;
-    end;
-  finally
-    R.Free;
-  end;
-  {$ENDIF}
-  {$ENDIF}
-end;
+class function TEmailAppThunderbird . AppFileName : string:
+    {$IFDEF WINDOWS}
+    var
+        R : TRegistry
+        S : String
+        {$ENDIF}
+    {$IFDEF LINUX}
+    Result := FindFilenameOfCmd ( 'thunderbird' )
+    {$ELSE}
+    {$IFDEF WINDOWS}
+    R := TRegistry . Create ; R . Access := KEY_READ ; R . RootKey := HKEY_LOCAL_MACHINE
+    S := ''
+    Result := ''
+    try:
+        if R . OpenKeyReadOnly ( 'SOFTWARE\Mozilla\Mozilla Thunderbird' ) then:
+            S := R . ReadString ( 'CurrentVersion' )
+        R . CloseKey
+        if S <> '' then:
+            S := 'SOFTWARE\Mozilla\Mozilla Thunderbird\' + S + '\Main'
+            if R . OpenKeyReadOnly ( S ) then:
+                Result := R . ReadString ( 'PathToExe' )
+            R . CloseKey
+    finally:
+        R . Free
+    {$ENDIF}
+    {$ENDIF}
 
-function TEmailAppThunderbird.MakeParams: string;
-begin
-  Result:='-compose "to='+FFilter.Email+','+
-     'subject='+FFilter.MessageSubject+','+
-     'attachment='+FFilter.EmailAttachFileName+','+
-     'body='''+Trim(FFilter.MessageBody.Text)+'''"';
-  {
+function TEmailAppThunderbird . MakeParams : string:
+    Result := '-compose "to=' + FFilter . Email + ',' + 'subject=' + FFilter . MessageSubject + ',' + 'attachment=' + FFilter . EmailAttachFileName + ',' + 'body=''' + Trim ( FFilter . MessageBody . Text ) + '''"'
+    {
     Each message option follows the syntax field=value, for example:
 
         to=foo@nowhere.net
@@ -180,16 +146,12 @@ begin
 
     Multiple message options are separated by comma (,), for example: "to=foo@nowhere.net,subject=cool page" . Comma separators must not follow or precede spaces ( ). To assign multiple values to a field, enclose the values in single quotes ('), for example: "to='foo@nowhere.net,foo@foo.de',subject=cool page" .
   }
-end;
 
-class function TEmailAppThunderbird.AppName: string;
-begin
-  Result:='Mozilla Thunderbird'
-end;
+class function TEmailAppThunderbird . AppName : string:
+    Result := 'Mozilla Thunderbird'
 
 initialization
-  RegisterEmailApp(TEmailAppThunderbird);
-  RegisterEmailApp(TEmailAppEvolution);
-  RegisterEmailApp(TEmailAppKMail);
+RegisterEmailApp ( TEmailAppThunderbird )
+RegisterEmailApp ( TEmailAppEvolution )
+RegisterEmailApp ( TEmailAppKMail )
 end.
-

@@ -2,41 +2,37 @@
 
   Author: Mattias Gaertner
 }
-unit PrjGrpOptionsFrm;
+unit PrjGrpOptionsFrm
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, ProjectGroupStrConst,
-  // LCL
-  Forms, StdCtrls, Dialogs,
-  // LazUtils
-  LazFileCache, LazFileUtils, LazLoggerBase,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf, ProjectGroup;
+// LCL
+// LazUtils
+// IdeIntf
+uses Classes , SysUtils , ProjectGroupStrConst , Forms , StdCtrls , Dialogs , LazFileCache , LazFileUtils , LazLoggerBase , IDEOptionsIntf , IDEOptEditorIntf , ProjectGroup
 
 type
 
-  { TProjGrpOptionsFrame }
+    { TProjGrpOptionsFrame }
 
-  TProjGrpOptionsFrame = class(TAbstractIDEOptionsEditor)
-    BuildCommandToCompileTargetCheckBox: TCheckBox;
-    OpenLastGroupOnStartCheckBox: TCheckBox;
-    ShowTargetPathsCheckBox: TCheckBox;
-  private
-    FLastOpenLastGroupOnStart: Boolean;
-    FLastShowTargetPaths: Boolean;
-    FLastBuildCommandToCompileTarget: Boolean;
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure RestoreSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TProjGrpOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        BuildCommandToCompileTargetCheckBox : TCheckBox
+        OpenLastGroupOnStartCheckBox : TCheckBox
+        ShowTargetPathsCheckBox : TCheckBox
+        private
+        FLastOpenLastGroupOnStart : Boolean
+        FLastShowTargetPaths : Boolean
+        FLastBuildCommandToCompileTarget : Boolean
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure RestoreSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -44,64 +40,49 @@ implementation
 
 { TProjGrpOptionsFrame }
 
-function TProjGrpOptionsFrame.GetTitle: String;
-begin
-  Result:=lisProjectGroups;
-end;
+function TProjGrpOptionsFrame . GetTitle : String:
+    Result := lisProjectGroups
 
-procedure TProjGrpOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-begin
-  OpenLastGroupOnStartCheckBox.Caption:=lisOpenLastGroupOnStart;
-  OpenLastGroupOnStartCheckBox.Hint:=lisOnIDEStartReopenLastOpenGroup;
+procedure TProjGrpOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    OpenLastGroupOnStartCheckBox . Caption := lisOpenLastGroupOnStart
+    OpenLastGroupOnStartCheckBox . Hint := lisOnIDEStartReopenLastOpenGroup
 
-  ShowTargetPathsCheckBox.Caption:=lisShowTargetPaths;
-  ShowTargetPathsCheckBox.Hint:=lisEnableToShowTargetFilenamesWithPaths;
+    ShowTargetPathsCheckBox . Caption := lisShowTargetPaths
+    ShowTargetPathsCheckBox . Hint := lisEnableToShowTargetFilenamesWithPaths
 
-  BuildCommandToCompileTargetCheckBox.Caption:=lisCompileAndBuildCompileTarget;
-  BuildCommandToCompileTargetCheckBox.Hint:=
-    lisIDECommandsCompileAndBuildInvokeCompileBuildSelect;
-end;
+    BuildCommandToCompileTargetCheckBox . Caption := lisCompileAndBuildCompileTarget
+    BuildCommandToCompileTargetCheckBox . Hint := lisIDECommandsCompileAndBuildInvokeCompileBuildSelect
 
-procedure TProjGrpOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
-var
-  Opts: TIDEProjectGroupOptions;
-begin
-  Opts:=IDEProjectGroupManager.Options;
+procedure TProjGrpOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        Opts : TIDEProjectGroupOptions
+    Opts := IDEProjectGroupManager . Options
 
-  FLastOpenLastGroupOnStart:=Opts.OpenLastGroupOnStart;
-  OpenLastGroupOnStartCheckBox.Checked:=FLastOpenLastGroupOnStart;
-  FLastShowTargetPaths:=Opts.ShowTargetPaths;
-  ShowTargetPathsCheckBox.Checked:=FLastShowTargetPaths;
-  FLastBuildCommandToCompileTarget:=Opts.BuildCommandToCompileTarget;
-  BuildCommandToCompileTargetCheckBox.Checked:=FLastBuildCommandToCompileTarget;
-end;
+    FLastOpenLastGroupOnStart := Opts . OpenLastGroupOnStart
+    OpenLastGroupOnStartCheckBox . Checked := FLastOpenLastGroupOnStart
+    FLastShowTargetPaths := Opts . ShowTargetPaths
+    ShowTargetPathsCheckBox . Checked := FLastShowTargetPaths
+    FLastBuildCommandToCompileTarget := Opts . BuildCommandToCompileTarget
+    BuildCommandToCompileTargetCheckBox . Checked := FLastBuildCommandToCompileTarget
 
-procedure TProjGrpOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
-var
-  Opts: TIDEProjectGroupOptions;
-begin
-  Opts:=IDEProjectGroupManager.Options;
-  Opts.OpenLastGroupOnStart:=OpenLastGroupOnStartCheckBox.Checked;
-  Opts.ShowTargetPaths:=ShowTargetPathsCheckBox.Checked;
-  Opts.BuildCommandToCompileTarget:=BuildCommandToCompileTargetCheckBox.Checked;
+procedure TProjGrpOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    var
+        Opts : TIDEProjectGroupOptions
+    Opts := IDEProjectGroupManager . Options
+    Opts . OpenLastGroupOnStart := OpenLastGroupOnStartCheckBox . Checked
+    Opts . ShowTargetPaths := ShowTargetPathsCheckBox . Checked
+    Opts . BuildCommandToCompileTarget := BuildCommandToCompileTargetCheckBox . Checked
 
-  if Opts.Modified then begin
-    Opts.SaveSafe;
-    if IDEProjectGroupManager.OnEditorOptionsChanged<>nil then
-      IDEProjectGroupManager.OnEditorOptionsChanged(Self);
-  end;
-end;
+    if Opts . Modified then:
+        Opts . SaveSafe
+        if IDEProjectGroupManager . OnEditorOptionsChanged <> nil then:
+            IDEProjectGroupManager . OnEditorOptionsChanged ( Self )
 
-procedure TProjGrpOptionsFrame.RestoreSettings(AOptions: TAbstractIDEOptions);
-begin
-  OpenLastGroupOnStartCheckBox.Checked:=FLastOpenLastGroupOnStart;
-  ShowTargetPathsCheckBox.Checked:=FLastShowTargetPaths;
-end;
+procedure TProjGrpOptionsFrame . RestoreSettings ( AOptions : TAbstractIDEOptions ):
+    OpenLastGroupOnStartCheckBox . Checked := FLastOpenLastGroupOnStart
+    ShowTargetPathsCheckBox . Checked := FLastShowTargetPaths
 
-class function TProjGrpOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result:=IDEEditorGroups.GetByIndex(GroupEnvironment)^.GroupClass;
-end;
+class function TProjGrpOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := IDEEditorGroups . GetByIndex ( GroupEnvironment ) ^ . GroupClass
 
 end.
-

@@ -28,22 +28,16 @@
 }
 {For Linux specific implementations.
  General unix implementations are in ../unix/lazbaseconf.inc}
-uses
-  Unix;
+uses Unix
 
-procedure IfDirectoryExistsAdd(const Directory: string; List: TStrings);
-begin
-  if DirPathExists(Directory) then List.Add(Directory);
-end;
+procedure IfDirectoryExistsAdd ( const Directory : string ; List : TStrings ):
+    if DirPathExists ( Directory ) then:
+        List . Add ( Directory )
 
-procedure GetDefaultLCLLibPaths(List: TStrings);
-begin
-  // for SuSE
-  IfDirectoryExistsAdd('/opt/gnome/lib',List);
-end;
+procedure GetDefaultLCLLibPaths ( List : TStrings ):
+    // for SuSE
+    IfDirectoryExistsAdd ( '/opt/gnome/lib' , List )
 
 {$I ../unix/lazbaseconf.inc}
 
 // included by lazconf.pp
-
-

@@ -1,32 +1,28 @@
-unit IdeInspectKeyGrapper;
+unit IdeInspectKeyGrapper
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LazUtils
-  FileUtil,
-  // LCL
-  Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  // IdeIntf
-  PropEdits;
+// LazUtils
+// LCL
+// IdeIntf
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , PropEdits
 
 type
 
-  { TIdeInspectKeyGrabForm }
+    { TIdeInspectKeyGrabForm }
 
-  TIdeInspectKeyGrabForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    procedure CancelButtonClick(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-    procedure OKButtonClick(Sender: TObject);
-  private
-    FKeyBox: TShortCutGrabBox;
-  public
-    property KeyBox: TShortCutGrabBox read FKeyBox;
-  end;
+    TIdeInspectKeyGrabForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        procedure CancelButtonClick ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        procedure OKButtonClick ( Sender : TObject )
+        private
+        FKeyBox : TShortCutGrabBox
+        public
+        property KeyBox : TShortCutGrabBox read FKeyBox
 
 implementation
 
@@ -34,28 +30,20 @@ implementation
 
 { TIdeInspectKeyGrabForm }
 
-procedure TIdeInspectKeyGrabForm.FormCreate(Sender: TObject);
-begin
-  FKeyBox:=TShortCutGrabBox.Create(Self);
-  with FKeyBox do begin
-    Name:='FKeyBox';
-    Align:=alClient;
-    AutoSize:=true;
-    BorderSpacing.Around:=6;
-    Parent:=self;
-  end;
-  AutoSize := True;
-end;
+procedure TIdeInspectKeyGrabForm . FormCreate ( Sender : TObject ):
+    FKeyBox := TShortCutGrabBox . Create ( Self )
+    with FKeyBox do:
+        Name := 'FKeyBox'
+        Align := alClient
+        AutoSize := true
+        BorderSpacing . Around := 6
+        Parent := self
+    AutoSize := True
 
-procedure TIdeInspectKeyGrabForm.OKButtonClick(Sender: TObject);
-begin
-  ModalResult := mrOK;
-end;
+procedure TIdeInspectKeyGrabForm . OKButtonClick ( Sender : TObject ):
+    ModalResult := mrOK
 
-procedure TIdeInspectKeyGrabForm.CancelButtonClick(Sender: TObject);
-begin
-  ModalResult := mrCancel;
-end;
+procedure TIdeInspectKeyGrabForm . CancelButtonClick ( Sender : TObject ):
+    ModalResult := mrCancel
 
 end.
-

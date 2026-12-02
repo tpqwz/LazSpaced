@@ -4,218 +4,174 @@
 //
 // Paths: src;src\ctrl;src\svg;src\util;src\platform\win;expat-wrap
 //
-program rasterizers ;
+program rasterizers:
 
-{$IFDEF FPC}
- {$MODE Delphi}
-{$ENDIF}
+    {$IFDEF FPC}
+    {$MODE Delphi}
+    {$ENDIF}
 
-{$DEFINE AGG_BGR24 }
+    {$DEFINE AGG_BGR24 }
 
-uses
- SysUtils ,
+    uses SysUtils , agg_basics , agg_platform_support , agg_math , agg_ctrl , agg_slider_ctrl , agg_cbox_ctrl , agg_rasterizer_scanline_aa , agg_rasterizer_outline , agg_scanline , agg_scanline_p , agg_scanline_bin , agg_renderer_base , agg_renderer_scanline , agg_renderer_primitives , agg_render_scanlines , agg_path_storage , agg_gamma_functions {$I pixel_formats.inc } {$I agg_mode.inc } const flip_y = true
 
- agg_basics ,
- agg_platform_support ,
- agg_math ,
+    type
+        the_application = object ( platform_support ):
+            m_x , m_y : array [ 0 .. 2 ] of double
 
- agg_ctrl ,
- agg_slider_ctrl ,
- agg_cbox_ctrl ,
+            m_dx , m_dy : double
 
- agg_rasterizer_scanline_aa ,
- agg_rasterizer_outline ,
- agg_scanline ,
- agg_scanline_p ,
- agg_scanline_bin ,
+            m_idx : int
 
- agg_renderer_base ,
- agg_renderer_scanline ,
- agg_renderer_primitives ,
- agg_render_scanlines ,
+            m_gamma , m_alpha : slider_ctrl
+            m_test : cbox_ctrl
 
- agg_path_storage ,
- agg_gamma_functions
+            m_ras : rasterizer_scanline_aa
+            m_sl_p8 : scanline_p8
+            m_sl_bin : scanline_bin
 
-{$I pixel_formats.inc }
-{$I agg_mode.inc }
+            constructor Construct ( format_ : pix_format_e ; flip_y_ : boolean )
+            destructor Destruct
 
-const
- flip_y = true;
+            procedure draw_anti_aliased
+            procedure draw_aliased
 
-type
- the_application = object(platform_support )
-   m_x ,
-   m_y : array[0..2 ] of double;
+            procedure on_draw; virtual;
+            procedure on_mouse_move ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_down ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_mouse_button_up ( x , y : int ; flags : unsigned ); virtual;
+            procedure on_key ( x , y : int ; key , flags : unsigned ); virtual;
+            procedure on_ctrl_change; virtual;
 
-   m_dx ,
-   m_dy : double;
+        { CONSTRUCT }
+    constructor the_application . Construct:
+        inherited Construct ( format_ , flip_y_ )
 
-   m_idx : int;
+        m_ras . Construct
+        m_sl_p8 . Construct
+        m_sl_bin . Construct
 
-   m_gamma ,
-   m_alpha : slider_ctrl;
-   m_test  : cbox_ctrl;
+        m_idx := - 1
 
-   m_ras    : rasterizer_scanline_aa;
-   m_sl_p8  : scanline_p8;
-   m_sl_bin : scanline_bin;
+        m_x [ 0 ] := 100 + 120
+        m_y [ 0 ] := 60
+        m_x [ 1 ] := 369 + 120
+        m_y [ 1 ] := 170
+        m_x [ 2 ] := 143 + 120
+        m_y [ 2 ] := 310
 
-   constructor Construct(format_ : pix_format_e; flip_y_ : boolean );
-   destructor  Destruct;
+        m_gamma . Construct ( 130 + 10 , 10 + 4 , 130 + 150 , 10 + 8 + 4 , not flip_y )
 
-   procedure draw_anti_aliased;
-   procedure draw_aliased;
+        add_ctrl ( @ m_gamma )
 
-   procedure on_draw; virtual;
+        m_gamma . range_ ( 0 , 1 )
+        m_gamma . value_ ( 0.5 )
+        m_gamma . label_ ( 'Gamma=%1.2f' )
+        m_gamma . no_transform
 
-   procedure on_mouse_move(x ,y : int; flags : unsigned ); virtual;
+        m_alpha . Construct ( 130 + 150 + 10 , 10 + 4 , 500 - 10 , 10 + 8 + 4 , not flip_y )
 
-   procedure on_mouse_button_down(x ,y : int; flags : unsigned ); virtual;
-   procedure on_mouse_button_up  (x ,y : int; flags : unsigned ); virtual;
+        add_ctrl ( @ m_alpha )
 
-   procedure on_key(x ,y : int; key ,flags : unsigned ); virtual;
-   procedure on_ctrl_change; virtual;
+        m_alpha . range_ ( 0 , 1 )
+        m_alpha . value_ ( 1 )
+        m_alpha . label_ ( 'Alpha=%1.2f' )
+        m_alpha . no_transform
 
-  end;
+        m_test . Construct ( 130 + 10.0 , 10.0 + 4.0 + 16.0 , 'Test Performance' , not flip_y )
 
-{ CONSTRUCT }
-constructor the_application.Construct;
-begin
- inherited Construct(format_ ,flip_y_ );
+        add_ctrl ( @ m_test )
 
- m_ras.Construct;
- m_sl_p8.Construct;
- m_sl_bin.Construct;
+        m_test . no_transform
 
- m_idx:=-1;
+    { DESTRUCT }
+    destructor the_application . Destruct:
+        inherited Destruct
 
- m_x[0 ]:=100 + 120; m_y[0 ]:=60;
- m_x[1 ]:=369 + 120; m_y[1 ]:=170;
- m_x[2 ]:=143 + 120; m_y[2 ]:=310;
+        m_alpha . Destruct
+        m_gamma . Destruct
+        m_test . Destruct
 
- m_gamma.Construct(130 + 10 ,10 + 4 ,130 + 150 ,10 + 8 + 4 ,not flip_y );
+        m_ras . Destruct
+        m_sl_p8 . Destruct
+        m_sl_bin . Destruct
 
- add_ctrl(@m_gamma );
+    { DRAW_ANTI_ALIASED }
+    procedure the_application . draw_anti_aliased:
+        var
+            pixf : pixel_formats
+            rb : renderer_base
+            ren_aa : renderer_scanline_aa_solid
 
- m_gamma.range_(0 ,1 );
- m_gamma.value_(0.5 );
- m_gamma.label_('Gamma=%1.2f' );
- m_gamma.no_transform;
+            path : path_storage
+            rgba : aggclr
 
- m_alpha.Construct(130 + 150 + 10 ,10 + 4 ,500 - 10 ,10 + 8 + 4 ,not flip_y );
+            gamma : gamma_power
 
- add_ctrl(@m_alpha );
+        pixfmt ( pixf , rbuf_window )
 
- m_alpha.range_(0 ,1 );
- m_alpha.value_(1 );
- m_alpha.label_('Alpha=%1.2f' );
- m_alpha.no_transform;
+        rb . Construct ( @ pixf )
+        ren_aa . Construct ( @ rb )
 
- m_test.Construct(130 + 10.0 ,10.0 + 4.0 + 16.0 ,'Test Performance' ,not flip_y );
+        // Path & Color
+        path . Construct
 
- add_ctrl(@m_test );
+        path . move_to ( m_x [ 0 ] , m_y [ 0 ] )
+        path . line_to ( m_x [ 1 ] , m_y [ 1 ] )
+        path . line_to ( m_x [ 2 ] , m_y [ 2 ] )
+        path . close_polygon
 
- m_test.no_transform;
+        rgba . ConstrDbl ( 0.7 , 0.5 , 0.1 , m_alpha . _value )
+        ren_aa . color_ ( @ rgba )
 
-end;
+        // Draw
+        gamma . Construct ( m_gamma . _value * 2.0 )
 
-{ DESTRUCT }
-destructor the_application.Destruct;
-begin
- inherited Destruct;
+        m_ras . gamma ( @ gamma )
+        m_ras . add_path ( @ path )
 
- m_alpha.Destruct;
- m_gamma.Destruct;
- m_test.Destruct;
+        render_scanlines ( @ m_ras , @ m_sl_p8 , @ ren_aa )
 
- m_ras.Destruct;
- m_sl_p8.Destruct;
- m_sl_bin.Destruct;
+        // Free
+        path . Destruct
 
-end;
+    { DRAW_ALIASED }
+    procedure the_application . draw_aliased:
+        var
+            pixf : pixel_formats
+            rb : renderer_base
+            ren_bin : renderer_scanline_bin_solid
 
-{ DRAW_ANTI_ALIASED }
-procedure the_application.draw_anti_aliased;
-var
- pixf   : pixel_formats;
- rb     : renderer_base;
- ren_aa : renderer_scanline_aa_solid;
+            path : path_storage
+            rgba : aggclr
 
- path : path_storage;
- rgba : aggclr;
+            gamma : gamma_threshold
 
- gamma : gamma_power;
+            ren_pr : renderer_primitives
+            ras_line : rasterizer_outline
 
-begin
- pixfmt(pixf ,rbuf_window );
+        pixfmt ( pixf , rbuf_window )
 
- rb.Construct    (@pixf );
- ren_aa.Construct(@rb );
+        rb . Construct ( @ pixf )
+        ren_bin . Construct ( @ rb )
 
-// Path & Color
- path.Construct;
+        // Path & Color
+        path . Construct
 
- path.move_to(m_x[0 ] ,m_y[0 ] );
- path.line_to(m_x[1 ] ,m_y[1 ] );
- path.line_to(m_x[2 ] ,m_y[2 ] );
- path.close_polygon;
+        path . move_to ( m_x [ 0 ] - 200 , m_y [ 0 ] )
+        path . line_to ( m_x [ 1 ] - 200 , m_y [ 1 ] )
+        path . line_to ( m_x [ 2 ] - 200 , m_y [ 2 ] )
+        path . close_polygon
 
- rgba.ConstrDbl(0.7 ,0.5 ,0.1 ,m_alpha._value );
- ren_aa.color_ (@rgba );
+        rgba . ConstrDbl ( 0.1 , 0.5 , 0.7 , m_alpha . _value )
+        ren_bin . color_ ( @ rgba )
 
-// Draw
- gamma.Construct(m_gamma._value * 2.0 );
+        // Draw
+        gamma . Construct ( m_gamma . _value )
 
- m_ras.gamma   (@gamma );
- m_ras.add_path(@path );
+        m_ras . gamma ( @ gamma )
+        m_ras . add_path ( @ path )
 
- render_scanlines(@m_ras ,@m_sl_p8 ,@ren_aa );
-
-// Free
- path.Destruct;
-
-end;
-
-{ DRAW_ALIASED }
-procedure the_application.draw_aliased;
-var
- pixf    : pixel_formats;
- rb      : renderer_base;
- ren_bin : renderer_scanline_bin_solid;
-
- path : path_storage;
- rgba : aggclr;
-
- gamma : gamma_threshold;
-
- ren_pr   : renderer_primitives;
- ras_line : rasterizer_outline;
-
-begin
- pixfmt(pixf ,rbuf_window );
-
- rb.Construct     (@pixf );
- ren_bin.Construct(@rb );
-
-// Path & Color
- path.Construct;
-
- path.move_to(m_x[0 ] - 200 ,m_y[0 ] );
- path.line_to(m_x[1 ] - 200 ,m_y[1 ] );
- path.line_to(m_x[2 ] - 200 ,m_y[2 ] );
- path.close_polygon;
-
- rgba.ConstrDbl(0.1 ,0.5 ,0.7 ,m_alpha._value );
- ren_bin.color_(@rgba );
-
-// Draw
- gamma.Construct(m_gamma._value );
-
- m_ras.gamma   (@gamma );
- m_ras.add_path(@path );
-
- render_scanlines(@m_ras ,@m_sl_bin ,@ren_bin );
+        render_scanlines ( @ m_ras , @ m_sl_bin , @ ren_bin )
 
 //-- Drawing an outline with subpixel accuracy (aliased)
 (* ren_pr.Construct  (@rb );

@@ -32,100 +32,93 @@
  Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1335, USA.
 }
 
-unit le_e_spreadsheet_params;
+unit le_e_spreadsheet_params
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, ButtonPanel,
-  ComCtrls, ExtCtrls, StdCtrls, Spin;
+uses Classes , SysUtils , FileUtil , Forms , Controls , Graphics , Dialogs , ButtonPanel , ComCtrls , ExtCtrls , StdCtrls , Spin
 
 type
 
-  { TleSpreadsheetParamsForm }
+    { TleSpreadsheetParamsForm }
 
-  TleSpreadsheetParamsForm = class(TForm)
-    ButtonPanel1: TButtonPanel;
-    ExportPageFooterCheckBox: TCheckBox;
-    ExportPageHeaderCheckBox: TCheckBox;
-    ExportReportTitleCheckBox: TCheckBox;
-    ExportPicturesCheckBox: TCheckBox;
-    ExportReportSummaryCheckBox: TCheckBox;
-    Label2: TLabel;
-    MergeCellsCheckBox: TCheckBox;
-    PageBreaksCheckBox: TCheckBox;
-    OpenAfterExportCheckBox: TCheckBox;
-    AutoCreateFileCheckBox: TCheckBox;
-    ExportURLCheckBox: TCheckBox;
-    ExportPrintRangeCheckBox: TCheckBox;
-    DeleteEmptyRowsCheckBox: TCheckBox;
-    PagesEdit: TEdit;
-    GroupBox1: TGroupBox;
-    GroupBox2: TGroupBox;
-    Label1: TLabel;
-    PageControl1: TPageControl;
-    AllPagesRadioButton: TRadioButton;
-    CurrentPageRadioButton: TRadioButton;
-    PagesRadioButton: TRadioButton;
-    LikeReportRadioButton: TRadioButton;
-    AllInOnePageRadioButton: TRadioButton;
-    RowsPerChunkRadioButton: TRadioButton;
-    RowsPerChunkEdit: TSpinEdit;
-    TabSheet1: TTabSheet;
-    TabSheet2: TTabSheet;
-    procedure FormCreate(Sender: TObject);
-  private
-    procedure Localize;
-  public
-    { public declarations }
-  end;
+    TleSpreadsheetParamsForm = class ( TForm ):
+        ButtonPanel1 : TButtonPanel
+        ExportPageFooterCheckBox : TCheckBox
+        ExportPageHeaderCheckBox : TCheckBox
+        ExportReportTitleCheckBox : TCheckBox
+        ExportPicturesCheckBox : TCheckBox
+        ExportReportSummaryCheckBox : TCheckBox
+        Label2 : TLabel
+        MergeCellsCheckBox : TCheckBox
+        PageBreaksCheckBox : TCheckBox
+        OpenAfterExportCheckBox : TCheckBox
+        AutoCreateFileCheckBox : TCheckBox
+        ExportURLCheckBox : TCheckBox
+        ExportPrintRangeCheckBox : TCheckBox
+        DeleteEmptyRowsCheckBox : TCheckBox
+        PagesEdit : TEdit
+        GroupBox1 : TGroupBox
+        GroupBox2 : TGroupBox
+        Label1 : TLabel
+        PageControl1 : TPageControl
+        AllPagesRadioButton : TRadioButton
+        CurrentPageRadioButton : TRadioButton
+        PagesRadioButton : TRadioButton
+        LikeReportRadioButton : TRadioButton
+        AllInOnePageRadioButton : TRadioButton
+        RowsPerChunkRadioButton : TRadioButton
+        RowsPerChunkEdit : TSpinEdit
+        TabSheet1 : TTabSheet
+        TabSheet2 : TTabSheet
+        procedure FormCreate ( Sender : TObject )
+        private
+        procedure Localize
+        public
+        { public declarations }
 
 var
-  leSpreadsheetParamsForm: TleSpreadsheetParamsForm;
+    leSpreadsheetParamsForm : TleSpreadsheetParamsForm
 
 implementation
-uses le_e_spreadsheet_consts;
+uses le_e_spreadsheet_consts
 
 {$R *.lfm}
 
 { TleSpreadsheetParamsForm }
 
-procedure TleSpreadsheetParamsForm.FormCreate(Sender: TObject);
-begin
-  PageControl1.ActivePageIndex:=0;
-  Localize;
-end;
+procedure TleSpreadsheetParamsForm . FormCreate ( Sender : TObject ):
+    PageControl1 . ActivePageIndex := 0
+    Localize
 
-procedure TleSpreadsheetParamsForm.Localize;
-begin
-  Caption:=sExportToSpreadsheet;
-  TabSheet1.Caption:=sGeneral;
-  TabSheet2.Caption:=sExportSettings;
-  GroupBox2.Caption:=sDataGrouping;
-  LikeReportRadioButton.Caption:=sLikeTheReport;
-  AllInOnePageRadioButton.Caption:=sAllInOnePage;
-  RowsPerChunkRadioButton.Caption:=sChunksEach;
-  OpenAfterExportCheckBox.Caption:=sOpenAfterExport;
-  AutoCreateFileCheckBox.Caption:=sAutoCreateFile;
-  GroupBox1.Caption:=sPageRange;
-  AllPagesRadioButton.Caption:=sAllPages;
-  CurrentPageRadioButton.Caption:=sCurrentPage;
-  PagesRadioButton.Caption:=sPages;
-  Label1.Caption:=sEnterPageNumbers;
+procedure TleSpreadsheetParamsForm . Localize:
+    Caption := sExportToSpreadsheet
+    TabSheet1 . Caption := sGeneral
+    TabSheet2 . Caption := sExportSettings
+    GroupBox2 . Caption := sDataGrouping
+    LikeReportRadioButton . Caption := sLikeTheReport
+    AllInOnePageRadioButton . Caption := sAllInOnePage
+    RowsPerChunkRadioButton . Caption := sChunksEach
+    OpenAfterExportCheckBox . Caption := sOpenAfterExport
+    AutoCreateFileCheckBox . Caption := sAutoCreateFile
+    GroupBox1 . Caption := sPageRange
+    AllPagesRadioButton . Caption := sAllPages
+    CurrentPageRadioButton . Caption := sCurrentPage
+    PagesRadioButton . Caption := sPages
+    Label1 . Caption := sEnterPageNumbers
 
-  ExportPicturesCheckBox.Caption:=sExportPictures;
-  MergeCellsCheckBox.Caption:=sMergeCells;
-  PageBreaksCheckBox.Caption:=sPageBreaks;
-  DeleteEmptyRowsCheckBox.Caption:=sDeleteEmptyRows;
-  ExportURLCheckBox.Caption:=sExportURL;
-  ExportPrintRangeCheckBox.Caption:=sExportPrintRange;
-  ExportReportTitleCheckBox.Caption:=sExportReportTitle;
-  ExportReportSummaryCheckBox.Caption:=sExportReportSummary;
-  ExportPageHeaderCheckBox.Caption:=sExportPageHeader;
-  ExportPageFooterCheckBox.Caption:=sExportPageFooter;
-end;
+    ExportPicturesCheckBox . Caption := sExportPictures
+    MergeCellsCheckBox . Caption := sMergeCells
+    PageBreaksCheckBox . Caption := sPageBreaks
+    DeleteEmptyRowsCheckBox . Caption := sDeleteEmptyRows
+    ExportURLCheckBox . Caption := sExportURL
+    ExportPrintRangeCheckBox . Caption := sExportPrintRange
+    ExportReportTitleCheckBox . Caption := sExportReportTitle
+    ExportReportSummaryCheckBox . Caption := sExportReportSummary
+    ExportPageHeaderCheckBox . Caption := sExportPageHeader
+    ExportPageFooterCheckBox . Caption := sExportPageFooter
 
 end.
-

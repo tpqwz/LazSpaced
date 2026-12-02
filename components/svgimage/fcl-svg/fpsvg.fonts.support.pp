@@ -12,113 +12,95 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
  **********************************************************************}
-unit fpsvg.fonts.support;
+unit fpsvg . fonts . support
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 {$IFDEF UNICODERTL}
 {$modeswitch unicodestrings}
 {$ENDIF}
 
 interface
 
-uses fpsvg.types
-{$IF defined(DARWIN)}
-  , fpsvg.fonts.macos
-{$ELSEIF defined(WINDOWS)}
-  , fpsvg.fonts.windows
-{$ELSEIF defined(UNIX)}
-  , fpsvg.fonts.unix
-{$ENDIF}
-  ;
+uses fpsvg . types {$IF defined(DARWIN)} , fpsvg . fonts . macos {$ELSEIF defined(WINDOWS)} , fpsvg . fonts . windows {$ELSEIF defined(UNIX)} , fpsvg . fonts . unix {$ENDIF}
 
 {$IF defined(DARWIN)}
 type
-  TSVGPlatformCoverage = TSVGCoreTextCoverage;
-{$ELSEIF defined(WINDOWS)}
+    TSVGPlatformCoverage = TSVGCoreTextCoverage
+    {$ELSEIF defined(WINDOWS)}
 type
-  TSVGPlatformCoverage = TSVGWindowsCoverage;
-{$ELSEIF defined(UNIX)}
+    TSVGPlatformCoverage = TSVGWindowsCoverage
+    {$ELSEIF defined(UNIX)}
 type
-  TSVGPlatformCoverage = TSVGFontConfigCoverage;
-{$ENDIF}
+    TSVGPlatformCoverage = TSVGFontConfigCoverage
+    {$ENDIF}
 
-// True when this build has a coverage source for its platform.
-function SVGHasPlatformCoverage: Boolean;
+    // True when this build has a coverage source for its platform.
+function SVGHasPlatformCoverage : Boolean
 // The system the coverage source asks: Core Text, the GDI font tables or
 // fontconfig. Empty when this build has none.
-function SVGPlatformCoverageName: String;
+function SVGPlatformCoverageName : String
 // The coverage source of this platform, created on first use and owned by
 // this unit. Nil when the build has none, or when the system it needs
 // cannot answer.
-function SVGPlatformCoverage: ISVGFontCoverage;
+function SVGPlatformCoverage : ISVGFontCoverage
 
 implementation
 
 {$IFDEF FPC_DOTTEDUNITS}
-uses System.SysUtils;
+uses System . SysUtils
 {$ELSE FPC_DOTTEDUNITS}
-uses sysutils;
+uses sysutils
 {$ENDIF FPC_DOTTEDUNITS}
 
 {$IF defined(DARWIN) or defined(WINDOWS) or defined(UNIX)}
-  {$DEFINE HASPLATFORMCOVERAGE}
+{$DEFINE HASPLATFORMCOVERAGE}
 {$ENDIF}
 
 {$IFDEF HASPLATFORMCOVERAGE}
 var
-  GInstance: TSVGPlatformCoverage = nil;
-  GCoverage: ISVGFontCoverage = nil;
-  GCreated: Boolean = False;
-{$ENDIF}
+    GInstance : TSVGPlatformCoverage = nil
+    GCoverage : ISVGFontCoverage = nil
+    GCreated : Boolean = False
+    {$ENDIF}
 
-function SVGHasPlatformCoverage: Boolean;
+function SVGHasPlatformCoverage : Boolean:
 
-begin
-  {$IFDEF HASPLATFORMCOVERAGE}
-  Result := True;
-  {$ELSE}
-  Result := False;
-  {$ENDIF}
-end;
+    {$IFDEF HASPLATFORMCOVERAGE}
+    Result := True
+    {$ELSE}
+    Result := False
+    {$ENDIF}
 
+function SVGPlatformCoverageName : String:
 
-function SVGPlatformCoverageName: String;
+    {$IF defined(DARWIN)}
+    Result := 'Core Text'
+    {$ELSEIF defined(WINDOWS)}
+    Result := 'the GDI font tables'
+    {$ELSEIF defined(UNIX)}
+    Result := 'fontconfig'
+    {$ELSE}
+    Result := ''
+    {$ENDIF}
 
-begin
-  {$IF defined(DARWIN)}
-  Result := 'Core Text';
-  {$ELSEIF defined(WINDOWS)}
-  Result := 'the GDI font tables';
-  {$ELSEIF defined(UNIX)}
-  Result := 'fontconfig';
-  {$ELSE}
-  Result := '';
-  {$ENDIF}
-end;
+function SVGPlatformCoverage : ISVGFontCoverage:
 
-
-function SVGPlatformCoverage: ISVGFontCoverage;
-
-begin
-  Result := nil;
-  {$IFDEF HASPLATFORMCOVERAGE}
-  if not GCreated then
-    begin
-    GCreated := True;
-    GInstance := TSVGPlatformCoverage.Create;
-    if GInstance.Available then
-      GCoverage := GInstance
-    else
-      FreeAndNil(GInstance);
-    end;
-  Result := GCoverage;
-  {$ENDIF}
-end;
-
+    Result := nil
+    {$IFDEF HASPLATFORMCOVERAGE}
+    if not GCreated then:
+        GCreated := True
+        GInstance := TSVGPlatformCoverage . Create
+        if GInstance . Available then:
+            GCoverage := GInstance
+        else:
+            FreeAndNil ( GInstance )
+    Result := GCoverage
+    {$ENDIF}
 
 {$IFDEF HASPLATFORMCOVERAGE}
 finalization
-  GCoverage := nil;
-  GInstance.Free;
+GCoverage := nil
+GInstance . Free
 {$ENDIF}
 end.

@@ -27,181 +27,137 @@
 // 18.12.2005-Milano: Unit port establishment
 //
 { agg_ellipse.pas }
-unit
- agg_ellipse ;
+unit agg_ellipse
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- Math ,
- agg_basics ,
- agg_vertex_source ;
+uses Math , agg_basics , agg_vertex_source
 
 { TYPES DEFINITION }
 type
- ellipse_ptr = ^ellipse;
- ellipse = object(vertex_source )
-   m_x  ,
-   m_y  ,
-   m_rx ,
-   m_ry ,
+    ellipse_ptr = ^ ellipse
+    ellipse = object ( vertex_source ):
+        m_x , m_y , m_rx , m_ry , m_scale : double
 
-   m_scale : double;
+        m_num , m_step : unsigned
+        m_cw : boolean
 
-   m_num  ,
-   m_step : unsigned;
-   m_cw   : boolean;
+        constructor Construct; overload;
+        constructor Construct ( x , y , rx , ry : double ; num_steps : unsigned = 0 ; cw : boolean = false ); overload;
+        procedure init ( x , y , rx , ry : double ; num_steps : unsigned = 0 ; cw : boolean = false )
 
-   constructor Construct; overload;
-   constructor Construct(x ,y ,rx ,ry : double; num_steps : unsigned = 0; cw : boolean = false ); overload;
+        procedure approximation_scale_ ( scale : double )
 
-   procedure init(x ,y ,rx ,ry : double; num_steps : unsigned = 0; cw : boolean = false );
+        procedure rewind ( path_id : unsigned ); virtual;
+        function vertex ( x , y : double_ptr ) : unsigned; virtual;
+        procedure calc_num_steps
 
-   procedure approximation_scale_(scale : double );
+    { GLOBAL PROCEDURES }
 
-   procedure rewind(path_id : unsigned ); virtual;
-   function  vertex(x ,y : double_ptr ) : unsigned; virtual;
-
-   procedure calc_num_steps;
-
-  end;
-
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor ellipse.Construct;
-begin
- inherited Construct;
+constructor ellipse . Construct:
+    inherited Construct
 
- m_x :=0.0;
- m_y :=0.0;
- m_rx:=1.0;
- m_ry:=1.0;
+    m_x := 0.0
+    m_y := 0.0
+    m_rx := 1.0
+    m_ry := 1.0
 
- m_scale:=1.0;
+    m_scale := 1.0
 
- m_num :=4;
- m_step:=0;
- m_cw  :=false;
-
-end;
+    m_num := 4
+    m_step := 0
+    m_cw := false
 
 { CONSTRUCT }
-constructor ellipse.Construct(x ,y ,rx ,ry : double; num_steps : unsigned = 0; cw : boolean = false );
-begin
- inherited Construct;
+constructor ellipse . Construct ( x , y , rx , ry : double ; num_steps : unsigned = 0 ; cw : boolean = false ):
+    inherited Construct
 
- m_x :=x;
- m_y :=y;
- m_rx:=rx;
- m_ry:=ry;
+    m_x := x
+    m_y := y
+    m_rx := rx
+    m_ry := ry
 
- m_scale:=1.0;
+    m_scale := 1.0
 
- m_num :=num_steps;
- m_step:=0;
- m_cw  :=cw;
+    m_num := num_steps
+    m_step := 0
+    m_cw := cw
 
- if m_num = 0 then
-  calc_num_steps;
-
-end;
+    if m_num = 0 then:
+        calc_num_steps
 
 { INIT }
-procedure ellipse.init;
-begin
- m_x :=x;
- m_y :=y;
- m_rx:=rx;
- m_ry:=ry;
+procedure ellipse . init:
+    m_x := x
+    m_y := y
+    m_rx := rx
+    m_ry := ry
 
- m_num :=num_steps;
- m_step:=0;
- m_cw  :=cw;
+    m_num := num_steps
+    m_step := 0
+    m_cw := cw
 
- if m_num = 0 then
-  calc_num_steps;
-
-end;
+    if m_num = 0 then:
+        calc_num_steps
 
 { APPROXIMATION_SCALE_ }
-procedure ellipse.approximation_scale_;
-begin
- m_scale:=scale;
+procedure ellipse . approximation_scale_:
+    m_scale := scale
 
- calc_num_steps;
-
-end;
+    calc_num_steps
 
 { REWIND }
-procedure ellipse.rewind;
-begin
- m_step:=0;
-
-end;
+procedure ellipse . rewind:
+    m_step := 0
 
 { VERTEX }
-function ellipse.vertex;
-var
- angle : double;
- sinangle, cosangle: double;
+function ellipse . vertex:
+    var
+        angle : double
+        sinangle , cosangle : double
 
-begin
- if m_step = m_num then
-  begin
-   inc(m_step );
+    if m_step = m_num then:
+        inc ( m_step )
 
-   result:=path_cmd_end_poly or path_flags_close or path_flags_ccw;
+        result := path_cmd_end_poly or path_flags_close or path_flags_ccw
 
-   exit;
+        exit
 
-  end;
+    if m_step > m_num then:
+        result := path_cmd_stop
 
- if m_step > m_num then
-  begin
-   result:=path_cmd_stop;
+        exit
 
-   exit;
+    angle := m_step / m_num * 2.0 * pi
 
-  end;
+    if m_cw then:
+        angle := 2.0 * pi - angle
 
- angle:=m_step / m_num * 2.0 * pi;
+    sincos ( angle , sinangle , cosangle )
+    x ^ := m_x + cosangle * m_rx
+    y ^ := m_y + sinangle * m_ry
 
- if m_cw then
-  angle:=2.0 * pi - angle;
+    inc ( m_step )
 
- sincos(angle, sinangle, cosangle);
- x^:=m_x + cosangle * m_rx;
- y^:=m_y + sinangle * m_ry;
-
- inc(m_step );
-
- if m_step = 1 then
-  result:=path_cmd_move_to
- else
-  result:=path_cmd_line_to;
-
-end;
+    if m_step = 1 then:
+        result := path_cmd_move_to
+    else:
+        result := path_cmd_line_to
 
 { CALC_NUM_STEPS }
-procedure ellipse.calc_num_steps;
-var
- ra ,
- da : double;
+procedure ellipse . calc_num_steps:
+    var
+        ra , da : double
 
-begin
- ra:=(Abs(m_rx ) + Abs(m_ry ) ) / 2;
- da:=ArcCos(ra / (ra + 0.125 / m_scale ) ) * 2;
+    ra := ( Abs ( m_rx ) + Abs ( m_ry ) ) / 2
+    da := ArcCos ( ra / ( ra + 0.125 / m_scale ) ) * 2
 
- m_num:=trunc(2 * pi / da );
+    m_num := trunc ( 2 * pi / da )
 
-end;
-
-END.
-
+end.

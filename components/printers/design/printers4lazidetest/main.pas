@@ -16,56 +16,49 @@
   Boston, MA 02110-1335, USA.
 }
 
-unit main;
+unit main
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, LResources, Forms, Controls, Graphics, Dialogs, SynEdit,
-  Buttons, ExtCtrls;
+uses Classes , SysUtils , LResources , Forms , Controls , Graphics , Dialogs , SynEdit , Buttons , ExtCtrls
 
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    Button1: TButton;
+    TForm1 = class ( TForm ):
+        Button1 : TButton
 
-    SynEdit1: TSynEdit;
-    procedure Button1Click(Sender: TObject);
-    procedure FormCreate(Sender: TObject);
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+        SynEdit1 : TSynEdit
+        procedure Button1Click ( Sender : TObject )
+        procedure FormCreate ( Sender : TObject )
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  Form1: TForm1; 
+    Form1 : TForm1
 
 implementation
 
 {$R main.lfm}
 
-uses SourcePrinter;
+uses SourcePrinter
 
 { TForm1 }
 
-procedure TForm1.FormCreate(Sender: TObject);
-begin
-  SynEdit1.Lines.LoadFromFile(UTF8ToSys('main.pas'));
-end;
+procedure TForm1 . FormCreate ( Sender : TObject ):
+    SynEdit1 . Lines . LoadFromFile ( UTF8ToSys ( 'main.pas' ) )
 
-procedure TForm1.Button1Click(Sender: TObject);
-var
-  sp: TSourcePrinter;
-begin
-  sp := TSourcePrinter.Create;
-  sp.Execute(SynEdit1.Lines);
-  sp.Free;
-end;
+procedure TForm1 . Button1Click ( Sender : TObject ):
+    var
+        sp : TSourcePrinter
+    sp := TSourcePrinter . Create
+    sp . Execute ( SynEdit1 . Lines )
+    sp . Free
 
 end.
-

@@ -1,5 +1,5 @@
 { This file was automatically created by Lazarus. Do not edit!
-  This source is only used to compile and install the package.
+ This source is only used to compile and install the package.
  }
 
 unit SimpleWebServerGUI;
@@ -16,9 +16,9 @@ implementation
 
 procedure Register;
 begin
-  RegisterUnit('SimpleWebSrvWnd', @SimpleWebSrvWnd.Register);
+ RegisterUnit('SimpleWebSrvWnd', @SimpleWebSrvWnd.Register);
 end;
 
 initialization
-  RegisterPackage('SimpleWebServerGUI', @Register);
+ RegisterPackage('SimpleWebServerGUI', @Register);
 end.

@@ -1,22 +1,16 @@
-program TestLeakView;
+program TestLeakView:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  // LCL
-  Interfaces, Forms,
-  // LazUtils
-  LazLogger,
-  // FPCUnit
-  GuiTestRunner,
-  // test suites
-  TestParser;
+    // LCL
+    // LazUtils
+    // FPCUnit
+    // test suites
+    uses Interfaces , Forms , LazLogger , GuiTestRunner , TestParser
 
-{$R *.res}
+    {$R *.res}
 
-begin
-  Application.Initialize;
-  Application.CreateForm(TGuiTestRunner, TestRunner);
-  Application.Run;
-end.
-
+    Application . Initialize
+    Application . CreateForm ( TGuiTestRunner , TestRunner )
+    Application . Run

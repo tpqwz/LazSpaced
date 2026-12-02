@@ -2,20 +2,17 @@
   This source is only used to compile and install the package.
  }
 
-unit fpvectorial2aggpaspkg;
+unit fpvectorial2aggpaspkg
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  fpvectorial2aggpas, LazarusPackageIntf;
+uses fpvectorial2aggpas , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
-  RegisterPackage('fpvectorial2aggpaspkg', @Register);
+RegisterPackage ( 'fpvectorial2aggpaspkg' , @ Register )
 end.

@@ -29,62 +29,51 @@
  *                                                                         *
  ***************************************************************************
 }
-unit DbgIntfDebuggerBase;
+unit DbgIntfDebuggerBase
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 {$ifndef VER2}
-  {$define disassemblernestedproc}
+{$define disassemblernestedproc}
 {$endif VER2}
 
 {$ifdef disassemblernestedproc}
-  {$modeswitch nestedprocvars}
+{$modeswitch nestedprocvars}
 {$endif disassemblernestedproc}
 
 interface
 
-uses
-  Classes, sysutils, math, contnrs,
-  // LazUtils
-  LazClasses, {$ifdef FORCE_LAZLOGGER_DUMMY} LazLoggerDummy {$else} LazLoggerBase {$endif},
-  LazFileUtils, LazStringUtils, Maps, LazMethodList,
-  // DebuggerIntf
-  DbgIntfBaseTypes, DbgIntfMiscClasses, DbgIntfPseudoTerminal,
-  DbgIntfCommonStrings, LazDebuggerIntf, LazDebuggerTemplate,
-  LazDebuggerIntfBaseTypes, LazDebuggerIntfExcludedRoutines, LazDebuggerIntfExceptions;
+// LazUtils
+// DebuggerIntf
+uses Classes , sysutils , math , contnrs , LazClasses , {$ifdef FORCE_LAZLOGGER_DUMMY} LazLoggerDummy {$else} LazLoggerBase {$endif} , LazFileUtils , LazStringUtils , Maps , LazMethodList , DbgIntfBaseTypes , DbgIntfMiscClasses , DbgIntfPseudoTerminal , DbgIntfCommonStrings , LazDebuggerIntf , LazDebuggerTemplate , LazDebuggerIntfBaseTypes , LazDebuggerIntfExcludedRoutines , LazDebuggerIntfExceptions
 
 const
-  DebuggerIntfVersion = 0;
+    DebuggerIntfVersion = 0
 
 type
-  EDebuggerException = class(Exception);
-  EDBGExceptions = class(EDebuggerException);
+    EDebuggerException = class ( Exception )
+    EDBGExceptions = class ( EDebuggerException )
 
-  TDBGFeature = (
-    dfEvalFunctionCalls,   // The debugger supports calling functions in watches/expressions. defAllowFunctionCall in TWatcheEvaluateFlags
-    dfThreadSuspension,
-    dfConsoleWinPos,        // Able to set position of console Window
-    dfStdInOutRedirect,     // Able to redirect StdIn/Out
-    dfAttachToExecStarter,  // Can attach to a starter, that will then execv the actual target app
-
+    // The debugger supports calling functions in watches/expressions. defAllowFunctionCall in TWatcheEvaluateFlags
+    // Able to set position of console Window
+    // Able to redirect StdIn/Out
+    // Can attach to a starter, that will then execv the actual target app
     (* dfStdInOutCapture:
     Able to capture the debuggee's standard streams into the IDE, i.e. to
     honour diomCaptureInternal. Whether that is on offer is a property of the
     backend and not of the platform: on Windows FpDebug can, and a backend
     driving an external debugger may not. The frontend must ask rather than
     assume, or it will select a destination that silently receives nothing. *)
-    dfStdInOutCapture,
-    dfStdInOutCaptureDefault, // There is no other default console, capture is on, even without diomCaptureInternal
-
+    // There is no other default console, capture is on, even without diomCaptureInternal
     (* dfNotSuitableForOsArch:
        If this is set, then this debugger can not be used on the current
        architecture and/or OS
     *)
-    dfNotSuitableForOsArch
-  );
-  TDBGFeatures = set of TDBGFeature;
+    TDBGFeature = ( dfEvalFunctionCalls , dfThreadSuspension , dfConsoleWinPos , dfStdInOutRedirect , dfAttachToExecStarter , dfStdInOutCapture , dfStdInOutCaptureDefault , dfNotSuitableForOsArch )
+    TDBGFeatures = set of TDBGFeature
 
-  (* What is to become of one of the debuggee's standard streams.
+    (* What is to become of one of the debuggee's standard streams.
 
      diomDefault is NOT "no redirection". It is whatever this OS and this
      backend already do when nothing is asked for -- on Windows that means the
@@ -93,536 +82,475 @@ type
 
      diomCaptureInternal means captured into the IDE process (the debug
      terminal), as opposed to a destination outside it. *)
-  TLzDbgTargetIoMode = (
-    diomDefault,
-    diomRedirectFileOverwrite,
-    diomRedirectFileAppend,
-    diomCaptureInternal
-  );
+    TLzDbgTargetIoMode = ( diomDefault , diomRedirectFileOverwrite , diomRedirectFileAppend , diomCaptureInternal )
 
-  TDBGCommand = (
-    dcRun,
-    dcPause,
-    dcStop,
-    dcStepOver,
-    dcStepInto,
-    dcStepOut,
-    dcStepTo,
-    dcContinueLastStep,
-    dcRunTo,
-    dcJumpto,
-    dcAttach,
-    dcAttachToTargetStarter, // wait for execv event
-    dcDetach,
-    dcBreak,
-    dcWatch,
-    dcLocal,
-    dcEvaluate,
-    dcModify,
-    dcEnvironment,
-    dcSetStackFrame,
-    dcDisassemble,
-    dcStepOverInstr,
-    dcStepIntoInstr,
-    dcSendConsoleInput
+    // wait for execv event
     //, dcSendSignal
-    );
-  TDBGCommands = set of TDBGCommand;
+    TDBGCommand = ( dcRun , dcPause , dcStop , dcStepOver , dcStepInto , dcStepOut , dcStepTo , dcContinueLastStep , dcRunTo , dcJumpto , dcAttach , dcAttachToTargetStarter , dcDetach , dcBreak , dcWatch , dcLocal , dcEvaluate , dcModify , dcEnvironment , dcSetStackFrame , dcDisassemble , dcStepOverInstr , dcStepIntoInstr , dcSendConsoleInput )
+    TDBGCommands = set of TDBGCommand
 
-  TDBGLocationRec = record
-    Address: TDBGPtr;
-    FuncName: String;
-    SrcFile: String;
-    SrcFullName: String;
-    SrcLine: Integer;
-    StackIndex: integer; // only if SrcLine = -3
-  end;
+    TDBGLocationRec = record:
+        Address : TDBGPtr
+        FuncName : String
+        SrcFile : String
+        SrcFullName : String
+        SrcLine : Integer
+        StackIndex : integer
+        // only if SrcLine = -3
 
-  TDBGExceptionType = (
-    deInternal,
-    deExternal,
-    deRunError
-  );
+    TDBGExceptionType = ( deInternal , deExternal , deRunError )
 
-  (* TValidState: State for breakpoints *)
-  TValidState = (vsUnknown, vsValid, vsInvalid, vsPending);
+    (* TValidState: State for breakpoints *)
+    TValidState = ( vsUnknown , vsValid , vsInvalid , vsPending )
 
 const
-  DebuggerDataStateStr : array[TDebuggerDataState] of string = (
-    'Unknown',
-    'Requested',
-    'Evaluating',
-    'Valid',
-    'Invalid',
-    'Error');
+    DebuggerDataStateStr : array [ TDebuggerDataState ] of string = ( 'Unknown' , 'Requested' , 'Evaluating' , 'Valid' , 'Invalid' , 'Error' )
 
 type
-  { TRunningProcessInfo
+    { TRunningProcessInfo
     Used to enumerate running processes.
   }
 
-  TRunningProcessInfo = class
-  public
-    PID: Cardinal;
-    ImageName: string;
-    constructor Create(APID: Cardinal; const AImageName: string);
-  end;
+    TRunningProcessInfo = class:
+        public
+        PID : Cardinal
+        ImageName : string
+        constructor Create ( APID : Cardinal ; const AImageName : string )
 
-  TRunningProcessInfoList = TObjectList;
+    TRunningProcessInfoList = TObjectList
 
-  (* TDebuggerDataMonitor / TDebuggerDataSupplier
+    (* TDebuggerDataMonitor / TDebuggerDataSupplier
      - TDebuggerDataMonitor
        used by the IDE to receive/request updates on all data objects
      - TDebuggerDataSupplier
        used by the debugger to provide updates on all data objects
   *)
 
-  TDebuggerIntf = class;
-  TDebuggerClass = class of TDebuggerIntf;
-  TDebuggerDataSupplier = class;
+    TDebuggerIntf = class
+    TDebuggerClass = class of TDebuggerIntf
+    TDebuggerDataSupplier = class
 
-  { TDebuggerDataHandler }
+    { TDebuggerDataHandler }
 
-  TDebuggerDataHandler = class
-  private
-    FNotifiedState: TDBGState;
-    FOldState: TDBGState;
-  protected
-    procedure DoStateEnterPause; virtual;
-    procedure DoStateLeavePause; virtual;
-    procedure DoStateLeavePauseClean; virtual;
-    procedure DoStateChangeEx(const AOldState, ANewState: TDBGState); virtual;
-//    property  NotifiedState: TDBGState read FNotifiedState;                     // The last state seen by DoStateChange
-    property  OldState: TDBGState read FOldState;                               // The state before last DoStateChange
-  public
-  end;
+    TDebuggerDataHandler = class:
+        private
+        FNotifiedState : TDBGState
+        FOldState : TDBGState
+        protected
+        procedure DoStateEnterPause; virtual;
+        procedure DoStateLeavePause; virtual;
+        procedure DoStateLeavePauseClean; virtual;
+        //    property  NotifiedState: TDBGState read FNotifiedState;                     // The last state seen by DoStateChange
+        procedure DoStateChangeEx ( const AOldState , ANewState : TDBGState ); virtual;
+        property OldState : TDBGState read FOldState
+        // The state before last DoStateChange
+        public
 
-  { TDebuggerDataMonitor }
+    { TDebuggerDataMonitor }
 
-  TDebuggerDataMonitor = class(TDebuggerDataHandler)
-  private
-    FUpdateCount: Integer;
-    FSupplier: TDebuggerDataSupplier;
-    procedure SetSupplier(const AValue: TDebuggerDataSupplier);
-  protected
-    procedure DoModified; virtual;                                              // user-modified / xml-storable data modified
-    procedure DoNewSupplier; virtual;
-    procedure DoBeginUpdate; virtual;
-    procedure DoEndUpdate; virtual;
+    TDebuggerDataMonitor = class ( TDebuggerDataHandler ):
+        private
+        FUpdateCount : Integer
+        FSupplier : TDebuggerDataSupplier
+        procedure SetSupplier ( const AValue : TDebuggerDataSupplier )
+        protected
+        // user-modified / xml-storable data modified
+        procedure DoModified; virtual;
+        procedure DoNewSupplier; virtual;
+        procedure DoBeginUpdate; virtual;
+        procedure DoEndUpdate; virtual;
+        property Supplier : TDebuggerDataSupplier read FSupplier write SetSupplier
+        public
+        destructor Destroy; override;
+        procedure BeginUpdate
+        procedure EndUpdate
+        function IsUpdating : Boolean
 
-    property  Supplier: TDebuggerDataSupplier read FSupplier write SetSupplier;
-  public
-    destructor Destroy; override;
+    { TDebuggerDataSupplierBase }
 
-    procedure BeginUpdate;
-    procedure EndUpdate;
-    function  IsUpdating: Boolean;
-  end;
+    TDebuggerDataSupplierBase = class ( TDebuggerDataHandler ):
+        private
+        FDebugger : TDebuggerIntf
+        protected
+        procedure DoStateLeavePauseClean; override;
+        property Debugger : TDebuggerIntf read FDebugger write FDebugger
+        public
+        constructor Create ( const ADebugger : TDebuggerIntf )
 
+    { TDebuggerDataSupplier }
 
-  { TDebuggerDataSupplierBase }
+    TDebuggerDataSupplier = class ( TDebuggerDataSupplierBase ):
+        private
+        FUpdateCount : Integer
+        FMonitor : TDebuggerDataMonitor
+        procedure SetMonitor ( const AValue : TDebuggerDataMonitor )
+        property Monitor : TDebuggerDataMonitor read FMonitor write SetMonitor
+        protected
+        procedure DoNewMonitor; virtual;
+        protected
 
-  TDebuggerDataSupplierBase = class(TDebuggerDataHandler)
-  private
-    FDebugger: TDebuggerIntf;
-  protected
-    procedure DoStateLeavePauseClean; override;
+        procedure DoStateChange ( const AOldState : TDBGState ); virtual;
+        procedure DoBeginUpdate; virtual;
+        procedure DoEndUpdate; virtual;
+        public
+        destructor Destroy; override;
+        procedure BeginUpdate
+        procedure EndUpdate
+        function IsUpdating : Boolean
 
-    property  Debugger: TDebuggerIntf read FDebugger write FDebugger;
-  public
-    constructor Create(const ADebugger: TDebuggerIntf);
-  end;
+    {$region Breakpoints **********************************************************}
+    (******************************************************************************)
+    (**                                                                          **)
+    (**   B R E A K P O I N T S                                                  **)
+    (**                                                                          **)
+    (** Note: This part of the interface may/will still change to the            **)
+    (**       monitor/supplier concept                                         **)
+    (**                                                                          **)
+    (******************************************************************************)
+    (******************************************************************************)
 
-  { TDebuggerDataSupplier }
+    // source breakpoint
+    // address breakpoint
+    // data/watchpoint
+    TDBGBreakPointKind = ( bpkSource , bpkAddress , bpkData , bpkException )
+    TDBGBreakPointKinds = set of TDBGBreakPointKind
 
-  TDebuggerDataSupplier = class(TDebuggerDataSupplierBase)
-  private
-    FUpdateCount: Integer;
-    FMonitor: TDebuggerDataMonitor;
-    procedure SetMonitor(const AValue: TDebuggerDataMonitor);
-    property  Monitor: TDebuggerDataMonitor read FMonitor write SetMonitor;
-  protected
-    procedure DoNewMonitor; virtual;
-  protected
+    TDBGWatchPointScope = ( wpsLocal , wpsGlobal )
 
-    procedure DoStateChange(const AOldState: TDBGState); virtual;
+    TDBGWatchPointKind = ( wpkWrite , wpkWriteChange , wpkRead , wpkReadWrite , wkpExec )
 
-    procedure DoBeginUpdate; virtual;
-    procedure DoEndUpdate; virtual;
-  public
-    destructor  Destroy; override;
+    { TBaseBreakPoint }
 
-    procedure BeginUpdate;
-    procedure EndUpdate;
-    function  IsUpdating: Boolean;
-  end;
-
-{$region Breakpoints **********************************************************}
-(******************************************************************************)
-(**                                                                          **)
-(**   B R E A K P O I N T S                                                  **)
-(**                                                                          **)
-(** Note: This part of the interface may/will still change to the            **)
-(**       monitor/supplier concept                                         **)
-(**                                                                          **)
-(******************************************************************************)
-(******************************************************************************)
-
-  TDBGBreakPointKind = (
-    bpkSource,  // source breakpoint
-    bpkAddress, // address breakpoint
-    bpkData,     // data/watchpoint
-    bpkException
-  );
-  TDBGBreakPointKinds = set of TDBGBreakPointKind;
-
-  TDBGWatchPointScope = (
-    wpsLocal,
-    wpsGlobal
-  );
-
-  TDBGWatchPointKind = (
-    wpkWrite,
-    wpkWriteChange,
-    wpkRead,
-    wpkReadWrite,
-    wkpExec
-  );
-
-  { TBaseBreakPoint }
-
-  TBaseBreakPoint = class(TRefCountedColectionItem)
-  private
-    FAddress: TDBGPtr;
-    FEnabled: Boolean;
-    FInitialEnabled: Boolean;
-    FExpression: String;
-    FHitCount: Integer;      // Current counter
-    FBreakHitCount: Integer; // The user configurable value
-    FKind: TDBGBreakPointKind;
-  protected  // TODO: private
-    FWatchData: String;
-    FWatchScope: TDBGWatchPointScope;
-    FWatchKind: TDBGWatchPointKind;
-    FSource: String;
-    FLine: Integer;
-    FValid: TValidState;
-  protected
-    type
-      (* ciCreated  will be called, as soon as any other property is set the first time (or at EndUpdate)
+    TBaseBreakPoint = class ( TRefCountedColectionItem ):
+        private
+        FAddress : TDBGPtr
+        FEnabled : Boolean
+        FInitialEnabled : Boolean
+        FExpression : String
+        FHitCount : Integer
+        // Current counter
+        FBreakHitCount : Integer
+        // The user configurable value
+        FKind : TDBGBreakPointKind
+        protected
+        // TODO: private
+        FWatchData : String
+        FWatchScope : TDBGWatchPointScope
+        FWatchKind : TDBGWatchPointKind
+        FSource : String
+        FLine : Integer
+        FValid : TValidState
+        protected
+        type
+            (* ciCreated  will be called, as soon as any other property is set the first time (or at EndUpdate)
          ciLocation includes Address, WatchData,Watch....
       *)
-      TDbgBpChangeIndicator = (ciCreated, ciDestroy, ciKind, ciLocation, ciEnabled, ciCondition, ciHitCount);
-      TDbgBpChangeIndicators = set of TDbgBpChangeIndicator;
-    // For the debugger backend to override
-  private
-    FPropertiesChanged: TDbgBpChangeIndicators;
-    FInPropertiesChanged: Boolean;
-  protected
-    procedure MarkPropertyChanged(AChanged: TDbgBpChangeIndicator);
-    procedure MarkPropertiesChanged(AChanged: TDbgBpChangeIndicators);
-    procedure DoPropertiesChanged(AChanged: TDbgBpChangeIndicators); virtual;
-    procedure DoExpressionChange; virtual;
-    procedure DoEnableChange; virtual;
-    // TODO: ClearPropertiesChanged, if needed inside DoPropertiesChanged
-  protected
-    procedure AssignLocationTo(Dest: TPersistent); virtual;
-    procedure AssignTo(Dest: TPersistent); override;
-    procedure DoHit(const ACount: Integer; var {%H-}AContinue, ANeedInternalPause: Boolean); virtual;
-    procedure SetHitCount(const AValue: Integer);
-    procedure SetValid(const AValue: TValidState);
-  protected
-    // virtual properties
-    function GetAddress: TDBGPtr; virtual;
-    function GetBreakHitCount: Integer; virtual;
-    function GetEnabled: Boolean; virtual;
-    function GetExpression: String; virtual;
-    function GetHitCount: Integer; virtual;
-    function GetKind: TDBGBreakPointKind; virtual;
-    function GetLine: Integer; virtual;
-    function GetSource: String; virtual;
-    function GetWatchData: String; virtual;
-    function GetWatchScope: TDBGWatchPointScope; virtual;
-    function GetWatchKind: TDBGWatchPointKind; virtual;
-    function GetValid: TValidState; virtual;
-    procedure DoEndUpdate; override;
+            TDbgBpChangeIndicator = ( ciCreated , ciDestroy , ciKind , ciLocation , ciEnabled , ciCondition , ciHitCount )
+            TDbgBpChangeIndicators = set of TDbgBpChangeIndicator
+            // For the debugger backend to override
+        private
+        FPropertiesChanged : TDbgBpChangeIndicators
+        FInPropertiesChanged : Boolean
+        protected
+        procedure MarkPropertyChanged ( AChanged : TDbgBpChangeIndicator )
+        procedure MarkPropertiesChanged ( AChanged : TDbgBpChangeIndicators )
+        procedure DoPropertiesChanged ( AChanged : TDbgBpChangeIndicators ); virtual;
+        procedure DoExpressionChange; virtual;
+        // TODO: ClearPropertiesChanged, if needed inside DoPropertiesChanged
+        procedure DoEnableChange; virtual;
+        protected
+        procedure AssignLocationTo ( Dest : TPersistent ); virtual;
+        procedure AssignTo ( Dest : TPersistent ); override;
+        procedure DoHit ( const ACount : Integer ; var {%H-} AContinue , ANeedInternalPause : Boolean ); virtual;
+        procedure SetHitCount ( const AValue : Integer )
+        procedure SetValid ( const AValue : TValidState )
+        protected
+        // virtual properties
+        function GetAddress : TDBGPtr; virtual;
+        function GetBreakHitCount : Integer; virtual;
+        function GetEnabled : Boolean; virtual;
+        function GetExpression : String; virtual;
+        function GetHitCount : Integer; virtual;
+        function GetKind : TDBGBreakPointKind; virtual;
+        function GetLine : Integer; virtual;
+        function GetSource : String; virtual;
+        function GetWatchData : String; virtual;
+        function GetWatchScope : TDBGWatchPointScope; virtual;
+        function GetWatchKind : TDBGWatchPointKind; virtual;
+        function GetValid : TValidState; virtual;
+        procedure DoEndUpdate; override;
+        procedure SetBreakHitCount ( const AValue : Integer ); virtual;
+        procedure SetEnabled ( const AValue : Boolean ); virtual;
+        procedure SetExpression ( const AValue : String ); virtual;
+        procedure SetInitialEnabled ( const AValue : Boolean ); virtual;
+        procedure SetKind ( const AValue : TDBGBreakPointKind )
+        public
+        constructor Create ( ACollection : TCollection ); override;
+        destructor Destroy; override;
+        procedure SetPendingToValid ( const AValue : TValidState )
+        // PublicProtectedFix ide/debugmanager.pas(867,32) Error: identifier idents no member "SetLocation"
+        property BreakHitCount : Integer read GetBreakHitCount write SetBreakHitCount
+        property Enabled : Boolean read GetEnabled write SetEnabled
+        property Expression : String read GetExpression write SetExpression
+        property HitCount : Integer read GetHitCount
+        property InitialEnabled : Boolean read FInitialEnabled write SetInitialEnabled
+        property Kind : TDBGBreakPointKind read GetKind
+        property Valid : TValidState read GetValid
+        public
+        procedure SetAddress ( const AValue : TDBGPtr ); virtual;
+        procedure SetLocation ( const ASource : String ; const ALine : Integer ); virtual;
+        procedure SetWatch ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ); virtual;
+        // bpkAddress
+        procedure SetName ( const AValue : String ); virtual;
+        property Address : TDBGPtr read GetAddress write SetAddress
+        // bpkSource
+        //   TDBGBreakPoint: Line is the line-number as stored in the debug info
+        //   TIDEBreakPoint: Line is the location in the Source (potentially modified Source)
+        property Line : Integer read GetLine
+        property Source : String read GetSource
+        // bpkData
+        property WatchData : String read GetWatchData
+        property WatchScope : TDBGWatchPointScope read GetWatchScope
+        property WatchKind : TDBGWatchPointKind read GetWatchKind
+    TBaseBreakPointClass = class of TBaseBreakPoint
 
-    procedure SetBreakHitCount(const AValue: Integer); virtual;
-    procedure SetEnabled(const AValue: Boolean); virtual;
-    procedure SetExpression(const AValue: String); virtual;
-    procedure SetInitialEnabled(const AValue: Boolean); virtual;
-    procedure SetKind(const AValue: TDBGBreakPointKind);
-  public
-    constructor Create(ACollection: TCollection); override;
-    destructor Destroy; override;
-    procedure SetPendingToValid(const AValue: TValidState);
-    // PublicProtectedFix ide/debugmanager.pas(867,32) Error: identifier idents no member "SetLocation"
-    property BreakHitCount: Integer read GetBreakHitCount write SetBreakHitCount;
-    property Enabled: Boolean read GetEnabled write SetEnabled;
-    property Expression: String read GetExpression write SetExpression;
-    property HitCount: Integer read GetHitCount;
-    property InitialEnabled: Boolean read FInitialEnabled write SetInitialEnabled;
-    property Kind: TDBGBreakPointKind read GetKind;
-    property Valid: TValidState read GetValid;
-  public
-    procedure SetAddress(const AValue: TDBGPtr); virtual;
-    procedure SetLocation(const ASource: String; const ALine: Integer); virtual;
-    procedure SetWatch(const AData: String; const AScope: TDBGWatchPointScope;
-                       const AKind: TDBGWatchPointKind); virtual;
-    procedure SetName(const AValue: String); virtual;
-    // bpkAddress
-    property Address: TDBGPtr read GetAddress write SetAddress;
-    // bpkSource
-    //   TDBGBreakPoint: Line is the line-number as stored in the debug info
-    //   TIDEBreakPoint: Line is the location in the Source (potentially modified Source)
-    property Line: Integer read GetLine;
-    property Source: String read GetSource;
-    // bpkData
-    property WatchData: String read GetWatchData;
-    property WatchScope: TDBGWatchPointScope read GetWatchScope;
-    property WatchKind: TDBGWatchPointKind read GetWatchKind;
-  end;
-  TBaseBreakPointClass = class of TBaseBreakPoint;
+    { TDBGBreakPoint }
 
-  { TDBGBreakPoint }
+    TDBGBreakPoint = class ( TBaseBreakPoint ):
+        private
+        FSlave : TBaseBreakPoint
+        function GetDebugger : TDebuggerIntf
+        function GetDebuggerState : TDBGState
+        procedure SetSlave ( const ASlave : TBaseBreakPoint )
+        protected
+        procedure DoChanged; override;
+        procedure DoStateChange ( const AOldState : TDBGState ); virtual;
+        property Debugger : TDebuggerIntf read GetDebugger
+        property DebuggerState : TDBGState read GetDebuggerState
+        public
+        constructor Create ( ACollection : TCollection ); override;
+        destructor Destroy; override;
+        procedure Hit ( var ACanContinue : Boolean )
+        procedure Hit ( var ACanContinue , ANeedInternalPause : Boolean )
+        procedure MakeDisabled
+        property Slave : TBaseBreakPoint read FSlave write SetSlave
+        property Kind : TDBGBreakPointKind read GetKind write SetKind
+        // TODO: remove, used by TIDEBreakPoint.SetKind
 
-  TDBGBreakPoint = class(TBaseBreakPoint)
-  private
-    FSlave: TBaseBreakPoint;
-    function GetDebugger: TDebuggerIntf;
-    function GetDebuggerState: TDBGState;
-    procedure SetSlave(const ASlave : TBaseBreakPoint);
-  protected
-    procedure DoChanged; override;
-    procedure DoStateChange(const AOldState: TDBGState); virtual;
-    property  Debugger: TDebuggerIntf read GetDebugger;
-    property  DebuggerState: TDBGState read GetDebuggerState;
-  public
-    constructor Create(ACollection: TCollection); override;
-    destructor Destroy; override;
-    procedure Hit(var ACanContinue: Boolean);
-    procedure Hit(var ACanContinue, ANeedInternalPause: Boolean);
-    procedure MakeDisabled;
-    property Slave: TBaseBreakPoint read FSlave write SetSlave;
-    property Kind: TDBGBreakPointKind read GetKind write SetKind; // TODO: remove, used by TIDEBreakPoint.SetKind
+        procedure DoLogMessage ( const AMessage : String ); virtual;
+        procedure DoLogCallStack ( const {%H-} Limit : Integer ); virtual;
+        // implemented in TGDBMIBreakpoint
+        procedure DoLogExpression ( const {%H-} AnExpression : String ); virtual;
+    TDBGBreakPointClass = class of TDBGBreakPoint
 
-    procedure DoLogMessage(const AMessage: String); virtual;
-    procedure DoLogCallStack(const {%H-}Limit: Integer); virtual;
-    procedure DoLogExpression(const {%H-}AnExpression: String); virtual; // implemented in TGDBMIBreakpoint
-  end;
-  TDBGBreakPointClass = class of TDBGBreakPoint;
+    { TIdeBreakPointBase }
 
-  { TIdeBreakPointBase }
+    TIdeBreakPointBase = class ( TBaseBreakPoint ):
+        private
+        FMaster : TDBGBreakPoint
+        procedure SetMaster ( AValue : TDBGBreakPoint )
+        protected
+        procedure DoEndUpdate; override;
+        procedure ReleaseMaster
+        property Master : TDBGBreakPoint read FMaster write SetMaster
+        // TODO: move TBaseBreakPoint properties from IDE te IDEBase
+        public
+        destructor Destroy; override;
+        procedure BeginUpdate; override;
+        property Enabled : Boolean read GetEnabled write SetEnabled
+    deprecated 'to be removed in 5.99'
 
-  TIdeBreakPointBase = class(TBaseBreakPoint)
-  private
-    FMaster: TDBGBreakPoint;
-    procedure SetMaster(AValue: TDBGBreakPoint);
-  protected
-    procedure DoEndUpdate; override;
-    procedure ReleaseMaster;
-    property Master: TDBGBreakPoint read FMaster write SetMaster;
-    // TODO: move TBaseBreakPoint properties from IDE te IDEBase
-  public
-    destructor Destroy; override;
-    procedure BeginUpdate; override;
-    property Enabled: Boolean read GetEnabled write SetEnabled;
-  end deprecated 'to be removed in 5.99';
+    { TBaseBreakPoints }
 
-  { TBaseBreakPoints }
+    TBaseBreakPoints = class ( TCollection ):
+        private
+        FIgnoreUpdate : boolean
+        FAutoBeginUpdate : boolean
+        protected
+        procedure Update ( Item : TCollectionItem ); override;
+        property IgnoreUpdate : boolean read FIgnoreUpdate
+        property AutoBeginUpdate : boolean read FAutoBeginUpdate
+        public
+        constructor Create ( const ABreakPointClass : TBaseBreakPointClass )
+        destructor Destroy; override;
+        procedure Clear; reintroduce; virtual;
+        function Add ( AnUpdating : Boolean = False ) : TBaseBreakPoint; reintroduce; overload;
+        function Add ( const ASource : String ; const ALine : Integer ; AnUpdating : Boolean = False ) : TBaseBreakPoint; overload;
+        function Add ( const AAddress : TDBGPtr ; AnUpdating : Boolean = False ) : TBaseBreakPoint; overload;
+        function Add ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ; AnUpdating : Boolean = False ) : TBaseBreakPoint; overload;
+        function Find ( const ASource : String ; const ALine : Integer ) : TBaseBreakPoint; overload;
+        function Find ( const ASource : String ; const ALine : Integer ; const AIgnore : TBaseBreakPoint ) : TBaseBreakPoint; overload;
+        function Find ( const AAddress : TDBGPtr ) : TBaseBreakPoint; overload;
+        function Find ( const AAddress : TDBGPtr ; const AIgnore : TBaseBreakPoint ) : TBaseBreakPoint; overload;
+        function Find ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ) : TBaseBreakPoint; overload;
+        // no items property needed, it is "overridden" anyhow
+        function Find ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ; const AIgnore : TBaseBreakPoint ) : TBaseBreakPoint; overload;
 
-  TBaseBreakPoints = class(TCollection)
-  private
-    FIgnoreUpdate: boolean;
-    FAutoBeginUpdate: boolean;
-  protected
-    procedure Update(Item: TCollectionItem); override;
-    property IgnoreUpdate: boolean read FIgnoreUpdate;
-    property AutoBeginUpdate: boolean read FAutoBeginUpdate;
-  public
-    constructor Create(const ABreakPointClass: TBaseBreakPointClass);
-    destructor Destroy; override;
-    procedure Clear; reintroduce; virtual;
-    function Add(AnUpdating: Boolean = False): TBaseBreakPoint; reintroduce; overload;
-    function Add(const ASource: String; const ALine: Integer; AnUpdating: Boolean = False): TBaseBreakPoint; overload;
-    function Add(const AAddress: TDBGPtr; AnUpdating: Boolean = False): TBaseBreakPoint; overload;
-    function Add(const AData: String; const AScope: TDBGWatchPointScope;
-                 const AKind: TDBGWatchPointKind; AnUpdating: Boolean = False): TBaseBreakPoint; overload;
-    function Find(const ASource: String; const ALine: Integer): TBaseBreakPoint; overload;
-    function Find(const ASource: String; const ALine: Integer; const AIgnore: TBaseBreakPoint): TBaseBreakPoint; overload;
-    function Find(const AAddress: TDBGPtr): TBaseBreakPoint; overload;
-    function Find(const AAddress: TDBGPtr; const AIgnore: TBaseBreakPoint): TBaseBreakPoint; overload;
-    function Find(const AData: String; const AScope: TDBGWatchPointScope;
-                  const AKind: TDBGWatchPointKind): TBaseBreakPoint; overload;
-    function Find(const AData: String; const AScope: TDBGWatchPointScope;
-                  const AKind: TDBGWatchPointKind; const AIgnore: TBaseBreakPoint): TBaseBreakPoint; overload;
-    // no items property needed, it is "overridden" anyhow
-  end;
+    { TDBGBreakPoints }
 
-  { TDBGBreakPoints }
+    TDBGBreakPoints = class ( TBaseBreakPoints ):
+        private
+        FDebugger : TDebuggerIntf
+        // reference to our debugger
+        FIgnoreAll : boolean
+        function GetItem ( const AnIndex : Integer ) : TDBGBreakPoint
+        procedure SetItem ( const AnIndex : Integer ; const AValue : TDBGBreakPoint )
+        protected
+        procedure DoStateChange ( const AOldState : TDBGState ); virtual;
+        property Debugger : TDebuggerIntf read FDebugger write FDebugger
+        public
+        constructor Create ( const ADebugger : TDebuggerIntf ; const ABreakPointClass : TDBGBreakPointClass )
+        function Add ( const ASource : String ; const ALine : Integer ; AnUpdating : Boolean = False ) : TDBGBreakPoint; overload; reintroduce;
+        function Add ( const AAddress : TDBGPtr ; AnUpdating : Boolean = False ) : TDBGBreakPoint; overload; reintroduce;
+        function Add ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ; AnUpdating : Boolean = False ) : TDBGBreakPoint; overload; reintroduce;
+        function Find ( const ASource : String ; const ALine : Integer ) : TDBGBreakPoint; overload;
+        function Find ( const ASource : String ; const ALine : Integer ; const AIgnore : TDBGBreakPoint ) : TDBGBreakPoint; overload;
+        function Find ( const AAddress : TDBGPtr ) : TDBGBreakPoint; overload;
+        function Find ( const AAddress : TDBGPtr ; const {%H-} AIgnore : TDBGBreakPoint ) : TDBGBreakPoint; overload;
+        function Find ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ) : TDBGBreakPoint; overload;
+        function Find ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ; const AIgnore : TDBGBreakPoint ) : TDBGBreakPoint; overload;
+        property Items [ const AnIndex : Integer ] : TDBGBreakPoint read GetItem write SetItem
+        default
+        property IgnoreAll : boolean read FIgnoreAll write FIgnoreAll
 
-  TDBGBreakPoints = class(TBaseBreakPoints)
-  private
-    FDebugger: TDebuggerIntf;  // reference to our debugger
-    FIgnoreAll: boolean;
-    function GetItem(const AnIndex: Integer): TDBGBreakPoint;
-    procedure SetItem(const AnIndex: Integer; const AValue: TDBGBreakPoint);
-  protected
-    procedure DoStateChange(const AOldState: TDBGState); virtual;
-    property  Debugger: TDebuggerIntf read FDebugger write FDebugger;
-  public
-    constructor Create(const ADebugger: TDebuggerIntf;
-                       const ABreakPointClass: TDBGBreakPointClass);
-    function Add(const ASource: String; const ALine: Integer; AnUpdating: Boolean = False): TDBGBreakPoint; overload; reintroduce;
-    function Add(const AAddress: TDBGPtr; AnUpdating: Boolean = False): TDBGBreakPoint; overload; reintroduce;
-    function Add(const AData: String; const AScope: TDBGWatchPointScope;
-                 const AKind: TDBGWatchPointKind; AnUpdating: Boolean = False): TDBGBreakPoint; overload; reintroduce;
-    function Find(const ASource: String; const ALine: Integer): TDBGBreakPoint; overload;
-    function Find(const ASource: String; const ALine: Integer; const AIgnore: TDBGBreakPoint): TDBGBreakPoint; overload;
-    function Find(const AAddress: TDBGPtr): TDBGBreakPoint; overload;
-    function Find(const AAddress: TDBGPtr; const {%H-}AIgnore: TDBGBreakPoint): TDBGBreakPoint; overload;
-    function Find(const AData: String; const AScope: TDBGWatchPointScope;
-                  const AKind: TDBGWatchPointKind): TDBGBreakPoint; overload;
-    function Find(const AData: String; const AScope: TDBGWatchPointScope;
-                  const AKind: TDBGWatchPointKind; const AIgnore: TDBGBreakPoint): TDBGBreakPoint; overload;
+    {%endregion   ^^^^^  Breakpoints  ^^^^^   }
 
-    property Items[const AnIndex: Integer]: TDBGBreakPoint read GetItem write SetItem; default;
-    property IgnoreAll: boolean read FIgnoreAll write FIgnoreAll;
-  end;
+    {$region Debug Info ***********************************************************}
+    (******************************************************************************)
+    (**                                                                          **)
+    (**   D E B U G   I N F O R M A T I O N                                      **)
+    (**                                                                          **)
+    (** Note: This part of the interface may/will still change.                  **)
+    (**                                                                          **)
+    (******************************************************************************)
+    (******************************************************************************)
 
-{%endregion   ^^^^^  Breakpoints  ^^^^^   }
+    // var, const, constref passed by reference
+    // PointerToObject
+    TDBGSymbolAttribute = ( saRefParam , saInternalPointer , saArray , saDynArray )
+    TDBGSymbolAttributes = set of TDBGSymbolAttribute
+    TDBGFieldLocation = ( flPrivate , flProtected , flPublic , flPublished ) deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99'
+    TDBGFieldFlag = ( ffVirtual , ffConstructor , ffDestructor ) deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99'
+    TDBGFieldFlags = set of TDBGFieldFlag deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99'
 
-{$region Debug Info ***********************************************************}
-(******************************************************************************)
-(**                                                                          **)
-(**   D E B U G   I N F O R M A T I O N                                      **)
-(**                                                                          **)
-(** Note: This part of the interface may/will still change.                  **)
-(**                                                                          **)
-(******************************************************************************)
-(******************************************************************************)
+    TDBGType = class
 
-  TDBGSymbolAttribute = (saRefParam,        // var, const, constref passed by reference
-                         saInternalPointer, // PointerToObject
-                         saArray, saDynArray
-                        );
-  TDBGSymbolAttributes = set of TDBGSymbolAttribute;
-  TDBGFieldLocation = (flPrivate, flProtected, flPublic, flPublished) deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99';
-  TDBGFieldFlag = (ffVirtual,ffConstructor,ffDestructor) deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99';
-  TDBGFieldFlags = set of TDBGFieldFlag deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99';
+    TDBGValue = record:
+        AsString : ansistring
+        case integer of 0 : ( As8Bits : BYTE )
+        1 : ( As16Bits : WORD )
+        2 : ( As32Bits : DWORD )
+        3 : ( As64Bits : QWORD )
+        4 : ( AsSingle : Single )
+        5 : ( AsDouble : Double )
+        6 : ( AsPointer : Pointer )
+    deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99'
 
-  TDBGType = class;
+    { TDBGField }
 
-  TDBGValue = record
-    AsString: ansistring;
-    case integer of
-      0: (As8Bits: BYTE);
-      1: (As16Bits: WORD);
-      2: (As32Bits: DWORD);
-      3: (As64Bits: QWORD);
-      4: (AsSingle: Single);
-      5: (AsDouble: Double);
-      6: (AsPointer: Pointer);
-  end deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99';
+    TDBGField = class ( TObject ):
+        private
+        FRefCount : Integer
+        protected
+        FName : String
+        FFlags : TDBGFieldFlags
+        FLocation : TDBGFieldLocation
+        FDBGType : TDBGType
+        FClassName : String
+        procedure IncRefCount
+        procedure DecRefCount
+        property RefCount : Integer read FRefCount
+        public
+        constructor Create ( const AName : String ; ADBGType : TDBGType ; ALocation : TDBGFieldLocation ; AFlags : TDBGFieldFlags = [ ] ; AClassName : String = '' )
+        destructor Destroy; override;
+        property Name : String read FName write FName
+        property DBGType : TDBGType read FDBGType
+        property Location : TDBGFieldLocation read FLocation
+        property Flags : TDBGFieldFlags read FFlags
+        property ClassName : String read FClassName write FClassName
+        // the class in which the field was declared
+    deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99'
 
-  { TDBGField }
+    { TDBGFields }
 
-  TDBGField = class(TObject)
-  private
-    FRefCount: Integer;
-  protected
-    FName: String;
-    FFlags: TDBGFieldFlags;
-    FLocation: TDBGFieldLocation;
-    FDBGType: TDBGType;
-    FClassName: String;
-    procedure IncRefCount;
-    procedure DecRefCount;
-    property RefCount: Integer read FRefCount;
-  public
-    constructor Create(const AName: String; ADBGType: TDBGType;
-                       ALocation: TDBGFieldLocation; AFlags: TDBGFieldFlags = [];
-                       AClassName: String = '');
-    destructor Destroy; override;
-    property Name: String read FName write FName;
-    property DBGType: TDBGType read FDBGType;
-    property Location: TDBGFieldLocation read FLocation;
-    property Flags: TDBGFieldFlags read FFlags;
-    property ClassName: String read FClassName write FClassName; // the class in which the field was declared
-  end deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99';
+    TDBGFields = class ( TObject ):
+        private
+        FList : TList
+        function GetField ( const AIndex : Integer ) : TDBGField
+        function GetCount : Integer
+        protected
+        public
+        constructor Create
+        destructor Destroy; override;
+        property Count : Integer read GetCount
+        property Items [ const AIndex : Integer ] : TDBGField read GetField
+        default
+        procedure Add ( const AField : TDBGField )
+    deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99'
 
-  { TDBGFields }
+    TDBGTypes = class ( TObject ):
+        private
+        function GetType ( const AIndex : Integer ) : TDBGType
+        function GetCount : Integer
+        protected
+        FList : TList
+        public
+        constructor Create
+        destructor Destroy; override;
+        property Count : Integer read GetCount
+        property Items [ const AIndex : Integer ] : TDBGType read GetType
+        default
+    deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99'
 
-  TDBGFields = class(TObject)
-  private
-    FList: TList;
-    function GetField(const AIndex: Integer): TDBGField;
-    function GetCount: Integer;
-  protected
-  public
-    constructor Create;
-    destructor Destroy; override;
-    property Count: Integer read GetCount;
-    property Items[const AIndex: Integer]: TDBGField read GetField; default;
-    procedure Add(const AField: TDBGField);
-  end deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99';
+    { TDBGType }
 
-  TDBGTypes = class(TObject)
-  private
-    function GetType(const AIndex: Integer): TDBGType;
-    function GetCount: Integer;
-  protected
-    FList: TList;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    property Count: Integer read GetCount;
-    property Items[const AIndex: Integer]: TDBGType read GetType; default;
-  end deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99';
+    TDBGType = class ( TDBGTypeBase ):
+        private
+        function GetFields : TDBGFields
+        protected
+        FAncestor : String
+        FResult : TDBGType
+        FResultString : String
+        FArguments : TDBGTypes
+        FAttributes : TDBGSymbolAttributes
+        FFields : TDBGFields
+        FKind : TDBGSymbolKind
+        FMembers : TStrings
+        FTypeName : String
+        FTypeDeclaration : String
+        FDBGValue : TDBGValue
+        FBoundHigh : Integer
+        FBoundLow : Integer
+        FLen : Integer
+        procedure Init; virtual;
+        public
+        Value : TDBGValue
+        constructor Create ( AKind : TDBGSymbolKind ; const ATypeName : String )
+        constructor Create ( AKind : TDBGSymbolKind ; const AArguments : TDBGTypes ; AResult : TDBGType = nil )
+        destructor Destroy; override;
+        property Ancestor : String read FAncestor write FAncestor
+        property Arguments : TDBGTypes read FArguments
+        property Fields : TDBGFields read GetFields
+        property Kind : TDBGSymbolKind read FKind
+        property Attributes : TDBGSymbolAttributes read FAttributes
+        property TypeName : String read FTypeName
+        // Name/Alias as in type section. One pascal token, or empty
+        property TypeDeclaration : String read FTypeDeclaration
+        // Declaration (for array, set, enum, ..)
+        property Members : TStrings read FMembers
+        // Set & ENUM
+        property Len : Integer read FLen
+        // Array
+        property BoundLow : Integer read FBoundLow
+        // Array
+        property BoundHigh : Integer read FBoundHigh
+        // Array
+        property Result : TDBGType read FResult
+    deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99'
 
-  { TDBGType }
+    {%endregion   ^^^^^  Debug Info  ^^^^^   }
 
-  TDBGType = class(TDBGTypeBase)
-  private
-    function GetFields: TDBGFields;
-  protected
-    FAncestor: String;
-    FResult: TDBGType;
-    FResultString: String;
-    FArguments: TDBGTypes;
-    FAttributes: TDBGSymbolAttributes;
-    FFields: TDBGFields;
-    FKind: TDBGSymbolKind;
-    FMembers: TStrings;
-    FTypeName: String;
-    FTypeDeclaration: String;
-    FDBGValue: TDBGValue;
-    FBoundHigh: Integer;
-    FBoundLow: Integer;
-    FLen: Integer;
-    procedure Init; virtual;
-  public
-    Value: TDBGValue;
-    constructor Create(AKind: TDBGSymbolKind; const ATypeName: String);
-    constructor Create(AKind: TDBGSymbolKind; const AArguments: TDBGTypes; AResult: TDBGType = nil);
-    destructor Destroy; override;
-    property Ancestor: String read FAncestor write FAncestor;
-    property Arguments: TDBGTypes read FArguments;
-    property Fields: TDBGFields read GetFields;
-    property Kind: TDBGSymbolKind read FKind;
-    property Attributes: TDBGSymbolAttributes read FAttributes;
-    property TypeName: String read FTypeName;               // Name/Alias as in type section. One pascal token, or empty
-    property TypeDeclaration: String read FTypeDeclaration; // Declaration (for array, set, enum, ..)
-    property Members: TStrings read FMembers;               // Set & ENUM
-    property Len: Integer read FLen;                        // Array
-    property BoundLow: Integer read FBoundLow;              // Array
-    property BoundHigh: Integer read FBoundHigh;            // Array
-    property Result: TDBGType read FResult;
-  end deprecated 'to be removed / use IDbgWatchDataIntf / to be removed in 5.99';
-
-{%endregion   ^^^^^  Debug Info  ^^^^^   }
-
-{%region Watches **************************************************************
+    {%region Watches **************************************************************
  ******************************************************************************
  **                                                                          **
  **   W A T C H E S                                                          **
@@ -630,21 +558,20 @@ type
  ******************************************************************************
  ******************************************************************************}
 
-  { TWatchesSupplier }
+    { TWatchesSupplier }
 
-  TWatchesSupplier = class(specialize TWatchesSupplierClassTemplate<TDebuggerDataSupplierBase>, IDbgWatchesSupplierIntf)
-  protected
-    procedure DoStateChange(const AOldState: TDBGState); virtual;
-    procedure InternalRequestData(AWatchValue: IDbgWatchValueIntf); virtual;
-  public
-    constructor Create(const ADebugger: TDebuggerIntf);
-    destructor Destroy; override;
-    procedure RequestData(AWatchValue: IDbgWatchValueIntf); reintroduce;
-  end;
+    TWatchesSupplier = class ( specialize TWatchesSupplierClassTemplate < TDebuggerDataSupplierBase > , IDbgWatchesSupplierIntf ):
+        protected
+        procedure DoStateChange ( const AOldState : TDBGState ); virtual;
+        procedure InternalRequestData ( AWatchValue : IDbgWatchValueIntf ); virtual;
+        public
+        constructor Create ( const ADebugger : TDebuggerIntf )
+        destructor Destroy; override;
+        procedure RequestData ( AWatchValue : IDbgWatchValueIntf ); reintroduce;
 
-{%endregion   ^^^^^  Watches  ^^^^^   }
+    {%endregion   ^^^^^  Watches  ^^^^^   }
 
-{%region Locals ***************************************************************
+    {%region Locals ***************************************************************
  ******************************************************************************
  **                                                                          **
  **   L O C A L S                                                            **
@@ -652,19 +579,18 @@ type
  ******************************************************************************
  ******************************************************************************}
 
-  { TLocalsSupplier }
+    { TLocalsSupplier }
 
-  TLocalsSupplier = class(specialize TLocalsSupplierClassTemplate<TDebuggerDataSupplierBase>, IDbgLocalsSupplierIntf)
-  protected
-    procedure DoStateChange(const AOldState: TDBGState); virtual;
-  public
-    destructor Destroy; override;
-    procedure RequestData(ALocalsList: IDbgLocalsListIntf); virtual;
-  end;
+    TLocalsSupplier = class ( specialize TLocalsSupplierClassTemplate < TDebuggerDataSupplierBase > , IDbgLocalsSupplierIntf ):
+        protected
+        procedure DoStateChange ( const AOldState : TDBGState ); virtual;
+        public
+        destructor Destroy; override;
+        procedure RequestData ( ALocalsList : IDbgLocalsListIntf ); virtual;
 
-{%endregion   ^^^^^  Locals  ^^^^^   }
+    {%endregion   ^^^^^  Locals  ^^^^^   }
 
-{%region Line Info ************************************************************
+    {%region Line Info ************************************************************
  ******************************************************************************
  **                                                                          **
  **   L I N E   I N F O                                                      **
@@ -672,45 +598,44 @@ type
  ******************************************************************************
  ******************************************************************************}
 
-  TIDELineInfoEvent = procedure(const ASender: TObject; const ASource: String) of object;
+    TIDELineInfoEvent = procedure ( const ASender : TObject ; const ASource : String ) of object
 
-  { TBaseLineInfo }
+    { TBaseLineInfo }
 
-  TBaseLineInfo = class(TObject)
-  protected
-    function GetSource(const {%H-}AnIndex: integer): String; virtual;
-  public
-    constructor Create;
-    function Count: Integer; virtual;
-    function HasAddress(const AIndex: Integer; const ALine: Integer): Boolean; virtual;
-    function HasAddress(const ASource: String; const ALine: Integer): Boolean;
-    function GetInfo({%H-}AAddress: TDbgPtr; out {%H-}ASource, {%H-}ALine, {%H-}AOffset: Integer): Boolean; virtual;
-    function IndexOf(const {%H-}ASource: String): integer; virtual;
-    procedure Request(const {%H-}ASource: String); virtual;
-    procedure Cancel(const {%H-}ASource: String); virtual;
-  public
-    property Sources[const AnIndex: Integer]: String read GetSource;
-  end;
+    TBaseLineInfo = class ( TObject ):
+        protected
+        function GetSource ( const {%H-} AnIndex : integer ) : String; virtual;
+        public
+        constructor Create
+        function Count : Integer; virtual;
+        function HasAddress ( const AIndex : Integer ; const ALine : Integer ) : Boolean; virtual;
+        function HasAddress ( const ASource : String ; const ALine : Integer ) : Boolean
+        function GetInfo ( {%H-} AAddress : TDbgPtr ; out {%H-} ASource , {%H-} ALine , {%H-} AOffset : Integer ) : Boolean; virtual;
+        function IndexOf ( const {%H-} ASource : String ) : integer; virtual;
+        procedure Request ( const {%H-} ASource : String ); virtual;
+        procedure Cancel ( const {%H-} ASource : String ); virtual;
+        public
+        property Sources [ const AnIndex : Integer ] : String read GetSource
 
-  { TDBGLineInfo }
+    { TDBGLineInfo }
 
-  TDBGLineInfo = class(TBaseLineInfo)
-  private
-    FDebugger: TDebuggerIntf;  // reference to our debugger
-    FOnChange: TIDELineInfoEvent;
-  protected
-    procedure Changed(ASource: String); virtual;
-    procedure DoChange(ASource: String);
-    procedure DoStateChange(const {%H-}AOldState: TDBGState); virtual;
-    property Debugger: TDebuggerIntf read FDebugger write FDebugger;
-  public
-    constructor Create(const ADebugger: TDebuggerIntf);
-    property OnChange: TIDELineInfoEvent read FOnChange write FOnChange;
-  end;
+    TDBGLineInfo = class ( TBaseLineInfo ):
+        private
+        FDebugger : TDebuggerIntf
+        // reference to our debugger
+        FOnChange : TIDELineInfoEvent
+        protected
+        procedure Changed ( ASource : String ); virtual;
+        procedure DoChange ( ASource : String )
+        procedure DoStateChange ( const {%H-} AOldState : TDBGState ); virtual;
+        property Debugger : TDebuggerIntf read FDebugger write FDebugger
+        public
+        constructor Create ( const ADebugger : TDebuggerIntf )
+        property OnChange : TIDELineInfoEvent read FOnChange write FOnChange
 
-{%endregion   ^^^^^  Line Info  ^^^^^   }
+    {%endregion   ^^^^^  Line Info  ^^^^^   }
 
-{%region Register *************************************************************
+    {%region Register *************************************************************
  ******************************************************************************
  **                                                                          **
  **   R E G I S T E R S                                                      **
@@ -718,137 +643,140 @@ type
  ******************************************************************************
  ******************************************************************************}
 
-  TRegisterDisplayFormat = (rdDefault, rdHex, rdBinary, rdOctal, rdDecimal, rdRaw);
-  TRegisterDisplayFormats = set of TRegisterDisplayFormat;
-  TRegistersMonitor = class;
+    TRegisterDisplayFormat = ( rdDefault , rdHex , rdBinary , rdOctal , rdDecimal , rdRaw )
+    TRegisterDisplayFormats = set of TRegisterDisplayFormat
+    TRegistersMonitor = class
 
-   { TRegisterDisplayValue }
+    { TRegisterDisplayValue }
 
-   TRegisterDisplayValue = class // Only created if ddsValid
-   private
-     FStringValue: String; // default, rdRaw is always in FStringValue
-     FNumValue: QWord;
-     FSize: Integer;   // 2, 4 or 8 bytes
-     FFlags: set of (rdvHasNum); // Calculate numeric values.
-     FSupportedDispFormats: TRegisterDisplayFormats;
-     function  GetValue(ADispFormat: TRegisterDisplayFormat): String;
-   public
-     procedure Assign(AnOther: TRegisterDisplayValue);
-     procedure SetAsNum(AValue: QWord; ASize: Integer);
-     procedure SetAsText(AValue: String);
-     procedure AddFormats(AFormats: TRegisterDisplayFormats);
-     property SupportedDispFormats: TRegisterDisplayFormats read FSupportedDispFormats;
-     property Value[ADispFormat: TRegisterDisplayFormat]: String read GetValue;
-   end;
+    // Only created if ddsValid
+    TRegisterDisplayValue = class:
+        private
+        FStringValue : String
+        // default, rdRaw is always in FStringValue
+        FNumValue : QWord
+        FSize : Integer
+        // 2, 4 or 8 bytes
+        FFlags : set of ( rdvHasNum )
+        // Calculate numeric values.
+        FSupportedDispFormats : TRegisterDisplayFormats
+        function GetValue ( ADispFormat : TRegisterDisplayFormat ) : String
+        public
+        procedure Assign ( AnOther : TRegisterDisplayValue )
+        procedure SetAsNum ( AValue : QWord ; ASize : Integer )
+        procedure SetAsText ( AValue : String )
+        procedure AddFormats ( AFormats : TRegisterDisplayFormats )
+        property SupportedDispFormats : TRegisterDisplayFormats read FSupportedDispFormats
+        property Value [ ADispFormat : TRegisterDisplayFormat ] : String read GetValue
 
-   { TRegisterValue }
+    { TRegisterValue }
 
-   TRegisterValue = class(TDbgEntityValue)
-   private
-     FDataValidity: TDebuggerDataState;
-     FDisplayFormat: TRegisterDisplayFormat;
-     FModified: Boolean;
-     FName: String;
-     FValues: Array of TRegisterDisplayValue;
-     function GetHasValue: Boolean;
-     function GetHasValueFormat(ADispFormat: TRegisterDisplayFormat): Boolean;
-     function GetValue: String;
-     function GetValueObj: TRegisterDisplayValue;
-     function GetValueObjFormat(ADispFormat: TRegisterDisplayFormat): TRegisterDisplayValue;
-     procedure SetDisplayFormat(AValue: TRegisterDisplayFormat);
-     procedure SetValue(AValue: String);
-     function GetValueObject(ACreateNew: Boolean = False): TRegisterDisplayValue;
-     function GetValueObject(ADispFormat: TRegisterDisplayFormat; ACreateNew: Boolean = False): TRegisterDisplayValue;
-     procedure SetDataValidity(AValidity: TDebuggerDataState);
-     procedure ClearDispValues;
-   protected
-     procedure DoAssign(AnOther: TDbgEntityValue); override;
-     procedure DoDataValidityChanged({%H-}AnOldValidity: TDebuggerDataState); virtual;
-     procedure DoDisplayFormatChanged({%H-}AnOldFormat: TRegisterDisplayFormat); virtual;
-     procedure DoValueNotEvaluated; virtual;
-   public
-     destructor Destroy; override;
-     property Name: String read FName;
-     property Value: String read GetValue write SetValue;
-     // TODO: DisplayFormat => does each thread/stackframe need to store a separet setting // InvalidateItems (soleved issue 62591) therefore must keep all of them
-     property DisplayFormat: TRegisterDisplayFormat read FDisplayFormat write SetDisplayFormat;
-     property Modified: Boolean read FModified write FModified;
-     property DataValidity: TDebuggerDataState read FDataValidity write SetDataValidity;
-     property ValueObj: TRegisterDisplayValue read GetValueObj; // Will create the object for current DispFormat. Only use for setting data.
-     property HasValue: Boolean read GetHasValue;
-     property ValueObjFormat[ADispFormat: TRegisterDisplayFormat]: TRegisterDisplayValue read GetValueObjFormat; // Will create the object for current DispFormat. Only use for setting data.
-     property HasValueFormat[ADispFormat: TRegisterDisplayFormat]: Boolean read GetHasValueFormat;
-   end;
+    TRegisterValue = class ( TDbgEntityValue ):
+        private
+        FDataValidity : TDebuggerDataState
+        FDisplayFormat : TRegisterDisplayFormat
+        FModified : Boolean
+        FName : String
+        FValues : Array of TRegisterDisplayValue
+        function GetHasValue : Boolean
+        function GetHasValueFormat ( ADispFormat : TRegisterDisplayFormat ) : Boolean
+        function GetValue : String
+        function GetValueObj : TRegisterDisplayValue
+        function GetValueObjFormat ( ADispFormat : TRegisterDisplayFormat ) : TRegisterDisplayValue
+        procedure SetDisplayFormat ( AValue : TRegisterDisplayFormat )
+        procedure SetValue ( AValue : String )
+        function GetValueObject ( ACreateNew : Boolean = False ) : TRegisterDisplayValue
+        function GetValueObject ( ADispFormat : TRegisterDisplayFormat ; ACreateNew : Boolean = False ) : TRegisterDisplayValue
+        procedure SetDataValidity ( AValidity : TDebuggerDataState )
+        procedure ClearDispValues
+        protected
+        procedure DoAssign ( AnOther : TDbgEntityValue ); override;
+        procedure DoDataValidityChanged ( {%H-} AnOldValidity : TDebuggerDataState ); virtual;
+        procedure DoDisplayFormatChanged ( {%H-} AnOldFormat : TRegisterDisplayFormat ); virtual;
+        procedure DoValueNotEvaluated; virtual;
+        public
+        destructor Destroy; override;
+        property Name : String read FName
+        property Value : String read GetValue write SetValue
+        // TODO: DisplayFormat => does each thread/stackframe need to store a separet setting // InvalidateItems (soleved issue 62591) therefore must keep all of them
+        property DisplayFormat : TRegisterDisplayFormat read FDisplayFormat write SetDisplayFormat
+        property Modified : Boolean read FModified write FModified
+        property DataValidity : TDebuggerDataState read FDataValidity write SetDataValidity
+        property ValueObj : TRegisterDisplayValue read GetValueObj
+        // Will create the object for current DispFormat. Only use for setting data.
+        property HasValue : Boolean read GetHasValue
+        property ValueObjFormat [ ADispFormat : TRegisterDisplayFormat ] : TRegisterDisplayValue read GetValueObjFormat
+        // Will create the object for current DispFormat. Only use for setting data.
+        property HasValueFormat [ ADispFormat : TRegisterDisplayFormat ] : Boolean read GetHasValueFormat
 
-  { TRegisters }
+    { TRegisters }
 
-  TRegisters = class(TDbgEntityValuesList)
-  private
-    FDataValidity: TDebuggerDataState;
-    function GetEntry(AnIndex: Integer): TRegisterValue;
-    function GetEntryByName(const AName: String): TRegisterValue;
-    // TODO: setting to requested will not affect TRegisterValue
-    // TODO: since TRegisterValue are kept, any registers that are no longer avail, must be removed at some point (i.e. when this is set valid, and some TRegisterValue are still unknown/requested)
-    procedure SetDataValidity(AValue: TDebuggerDataState);
-  protected
-    function CreateEntry: TDbgEntityValue; override;
-     procedure DoDataValidityChanged({%H-}AnOldValidity: TDebuggerDataState); virtual;
-  public
-    procedure InvalidateItems;
-    function Count: Integer; reintroduce; virtual;
-    property Entries[AnIndex: Integer]: TRegisterValue read GetEntry; default;
-    property EntriesByName[const AName: String]: TRegisterValue read GetEntryByName; // autocreate
-    property DataValidity: TDebuggerDataState read FDataValidity write SetDataValidity;
-  end;
+    TRegisters = class ( TDbgEntityValuesList ):
+        private
+        FDataValidity : TDebuggerDataState
+        function GetEntry ( AnIndex : Integer ) : TRegisterValue
+        function GetEntryByName ( const AName : String ) : TRegisterValue
+        // TODO: setting to requested will not affect TRegisterValue
+        // TODO: since TRegisterValue are kept, any registers that are no longer avail, must be removed at some point (i.e. when this is set valid, and some TRegisterValue are still unknown/requested)
+        procedure SetDataValidity ( AValue : TDebuggerDataState )
+        protected
+        function CreateEntry : TDbgEntityValue; override;
+        procedure DoDataValidityChanged ( {%H-} AnOldValidity : TDebuggerDataState ); virtual;
+        public
+        procedure InvalidateItems
+        function Count : Integer; reintroduce; virtual;
+        property Entries [ AnIndex : Integer ] : TRegisterValue read GetEntry
+        default
+        property EntriesByName [ const AName : String ] : TRegisterValue read GetEntryByName
+        // autocreate
+        property DataValidity : TDebuggerDataState read FDataValidity write SetDataValidity
 
-  { TRegistersList }
+    { TRegistersList }
 
-  TRegistersList = class(TDbgEntitiesThreadStackList)
-  private
-    function GetEntry(AThreadId, AStackFrame: Integer): TRegisters;
-    function GetEntryByIdx(AnIndex: Integer): TRegisters;
-  protected
-  public
-    procedure InvalidateItems;
-    property EntriesByIdx[AnIndex: Integer]: TRegisters read GetEntryByIdx;
-    property Entries[AThreadId, AStackFrame: Integer]: TRegisters read GetEntry; default;
-  end;
+    TRegistersList = class ( TDbgEntitiesThreadStackList ):
+        private
+        function GetEntry ( AThreadId , AStackFrame : Integer ) : TRegisters
+        function GetEntryByIdx ( AnIndex : Integer ) : TRegisters
+        protected
+        public
+        procedure InvalidateItems
+        property EntriesByIdx [ AnIndex : Integer ] : TRegisters read GetEntryByIdx
+        property Entries [ AThreadId , AStackFrame : Integer ] : TRegisters read GetEntry
+        default
 
-  { TRegisterSupplier }
+    { TRegisterSupplier }
 
-  TRegisterSupplier = class(TDebuggerDataSupplier)
-  private
-    function GetCurrentRegistersList: TRegistersList;
-    function GetMonitor: TRegistersMonitor;
-    procedure SetMonitor(AValue: TRegistersMonitor);
-  protected
-  public
-    procedure RequestData(ARegisters: TRegisters); virtual;
-    procedure TriggerInvalidateRegisterValues;
-    property  CurrentRegistersList: TRegistersList read GetCurrentRegistersList;
-    property  Monitor: TRegistersMonitor read GetMonitor write SetMonitor;
-  end;
+    TRegisterSupplier = class ( TDebuggerDataSupplier ):
+        private
+        function GetCurrentRegistersList : TRegistersList
+        function GetMonitor : TRegistersMonitor
+        procedure SetMonitor ( AValue : TRegistersMonitor )
+        protected
+        public
+        procedure RequestData ( ARegisters : TRegisters ); virtual;
+        procedure TriggerInvalidateRegisterValues
+        property CurrentRegistersList : TRegistersList read GetCurrentRegistersList
+        property Monitor : TRegistersMonitor read GetMonitor write SetMonitor
 
-  { TRegistersMonitor }
+    { TRegistersMonitor }
 
-  TRegistersMonitor = class(TDebuggerDataMonitor)
-  private
-    FRegistersList: TRegistersList;
-    function GetSupplier: TRegisterSupplier;
-    procedure SetSupplier(AValue: TRegisterSupplier);
-  protected
-    function CreateRegistersList: TRegistersList; virtual;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure InvalidateRegisterValues; virtual;
-    property RegistersList: TRegistersList read FRegistersList;
-    property Supplier: TRegisterSupplier read GetSupplier write SetSupplier;
-  end;
+    TRegistersMonitor = class ( TDebuggerDataMonitor ):
+        private
+        FRegistersList : TRegistersList
+        function GetSupplier : TRegisterSupplier
+        procedure SetSupplier ( AValue : TRegisterSupplier )
+        protected
+        function CreateRegistersList : TRegistersList; virtual;
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure InvalidateRegisterValues; virtual;
+        property RegistersList : TRegistersList read FRegistersList
+        property Supplier : TRegisterSupplier read GetSupplier write SetSupplier
 
-{%endregion   ^^^^^  Register  ^^^^^   }
+    {%endregion   ^^^^^  Register  ^^^^^   }
 
-{%region Callstack ************************************************************
+    {%region Callstack ************************************************************
  ******************************************************************************
  **                                                                          **
  **   C A L L S T A C K                                                      **
@@ -861,393 +789,378 @@ type
  * TCallStackEntry needs to stay a readonly object so its data can be shared  *
  ******************************************************************************}
 
-  TCallStackMonitor = class;
+    TCallStackMonitor = class
 
-  { TCallStackEntryBase }
+    { TCallStackEntryBase }
 
-  TCallStackEntry = class(TFreeNotifyingObject)
-  private
-    FValidity: TDebuggerDataState;
-    FIndex: Integer;
-    FAddress: TDbgPtr;
-    FFunctionName: String;
-    FLine: Integer;
-    FArguments: TStrings;
-  protected
-    //// for use in TThreadEntry ONLY
-    //function GetThreadId: Integer; virtual; abstract;
-    //function GetThreadName: String; virtual; abstract;
-    //function GetThreadState: String; virtual; abstract;
-    //procedure SetThreadState(AValue: String); virtual; abstract;
-    function GetArgumentCount: Integer;
-    function GetArgumentName(const AnIndex: Integer): String;
-    function GetArgumentValue(const AnIndex: Integer): String;
-  protected
-    property Arguments: TStrings read FArguments;
-    function GetFunctionName: String; virtual;
-    function GetSource: String; virtual;
-    function GetValidity: TDebuggerDataState; virtual;
-    procedure SetValidity(AValue: TDebuggerDataState); virtual;
-    procedure InitFields(const AIndex:Integer; const AnAddress: TDbgPtr;
-                         const AnArguments: TStrings; const AFunctionName: String;
-                         const ALine: Integer; AValidity: TDebuggerDataState);
-  public
-    constructor Create;
-    function CreateCopy: TCallStackEntry; virtual;
-    destructor Destroy; override;
-    procedure Assign(AnOther: TCallStackEntry); virtual;
-    procedure Init(const AnAddress: TDbgPtr;
-                   const AnArguments: TStrings; const AFunctionName: String;
-                   const {%H-}AUnitName, {%H-}AClassName, {%H-}AProcName, {%H-}AFunctionArgs: String;
-                   const ALine: Integer; AState: TDebuggerDataState = ddsValid); virtual;
-    procedure Init(const AnAddress: TDbgPtr;
-                   const AnArguments: TStrings; const AFunctionName: String;
-                   const {%H-}FileName, {%H-}FullName: String;
-                   const ALine: Integer; AState: TDebuggerDataState = ddsValid); virtual;
-    procedure ClearLocation; virtual; // TODO need a way to call Changed on TCallStack or TThreads // corrently done in SetThreadState
-    function GetFunctionWithArg: String;
-    //function IsCurrent: Boolean;
-    //procedure MakeCurrent;
-    property Address: TDbgPtr read FAddress;
-    property ArgumentCount: Integer read GetArgumentCount;
-    property ArgumentNames[const AnIndex: Integer]: String read GetArgumentName;
-    property ArgumentValues[const AnIndex: Integer]: String read GetArgumentValue;
-    property FunctionName: String read FFunctionName;
-    property Index: Integer read FIndex;
-    property Line: Integer read FLine;
-    property Source: String read GetSource;
-    property Validity: TDebuggerDataState read GetValidity write SetValidity;
-  public
-    //// for use in TThreadEntry ONLY
-    //property ThreadId: Integer read GetThreadId;
-    //property ThreadName: String read GetThreadName;
-    //property ThreadState: String read GetThreadState write SetThreadState;
-  end;
+    TCallStackEntry = class ( TFreeNotifyingObject ):
+        private
+        FValidity : TDebuggerDataState
+        FIndex : Integer
+        FAddress : TDbgPtr
+        FFunctionName : String
+        FLine : Integer
+        FArguments : TStrings
+        protected
+        //// for use in TThreadEntry ONLY
+        //function GetThreadId: Integer; virtual; abstract;
+        //function GetThreadName: String; virtual; abstract;
+        //function GetThreadState: String; virtual; abstract;
+        //procedure SetThreadState(AValue: String); virtual; abstract;
+        function GetArgumentCount : Integer
+        function GetArgumentName ( const AnIndex : Integer ) : String
+        function GetArgumentValue ( const AnIndex : Integer ) : String
+        protected
+        property Arguments : TStrings read FArguments
+        function GetFunctionName : String; virtual;
+        function GetSource : String; virtual;
+        function GetValidity : TDebuggerDataState; virtual;
+        procedure SetValidity ( AValue : TDebuggerDataState ); virtual;
+        procedure InitFields ( const AIndex : Integer ; const AnAddress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const ALine : Integer ; AValidity : TDebuggerDataState )
+        public
+        constructor Create
+        function CreateCopy : TCallStackEntry; virtual;
+        destructor Destroy; override;
+        procedure Assign ( AnOther : TCallStackEntry ); virtual;
+        procedure Init ( const AnAddress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const {%H-} AUnitName , {%H-} AClassName , {%H-} AProcName , {%H-} AFunctionArgs : String ; const ALine : Integer ; AState : TDebuggerDataState = ddsValid ); virtual;
+        procedure Init ( const AnAddress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const {%H-} FileName , {%H-} FullName : String ; const ALine : Integer ; AState : TDebuggerDataState = ddsValid ); virtual;
+        // TODO need a way to call Changed on TCallStack or TThreads // corrently done in SetThreadState
+        procedure ClearLocation; virtual;
+        function GetFunctionWithArg : String
+        //function IsCurrent: Boolean;
+        //procedure MakeCurrent;
+        property Address : TDbgPtr read FAddress
+        property ArgumentCount : Integer read GetArgumentCount
+        property ArgumentNames [ const AnIndex : Integer ] : String read GetArgumentName
+        property ArgumentValues [ const AnIndex : Integer ] : String read GetArgumentValue
+        property FunctionName : String read FFunctionName
+        property Index : Integer read FIndex
+        property Line : Integer read FLine
+        property Source : String read GetSource
+        property Validity : TDebuggerDataState read GetValidity write SetValidity
+        public
+        //// for use in TThreadEntry ONLY
+        //property ThreadId: Integer read GetThreadId;
+        //property ThreadName: String read GetThreadName;
+        //property ThreadState: String read GetThreadState write SetThreadState;
 
-  { TCallStackBase }
+    { TCallStackBase }
 
-  TCallStackBase = class(TFreeNotifyingObject)
-  protected
-    FCurrent: Integer;
-    FThreadId: Integer;
-    function GetNewCurrentIndex: Integer; virtual;
-    function GetEntryBase(AIndex: Integer): TCallStackEntry; virtual; abstract;
-    function GetCount: Integer; virtual;
-    procedure SetCount(AValue: Integer); virtual; abstract;
-    function GetCurrent: Integer; virtual;
-    procedure SetCurrent(AValue: Integer); virtual;
-    function GetHighestUnknown: Integer; virtual;
-    function GetLowestUnknown: Integer; virtual;
-    function GetRawEntries: TMap; virtual; abstract;
-  public
-    constructor Create;
-    function CreateCopy: TCallStackBase; virtual;
-    procedure Assign(AnOther: TCallStackBase); virtual;
+    TCallStackBase = class ( TFreeNotifyingObject ):
+        protected
+        FCurrent : Integer
+        FThreadId : Integer
+        function GetNewCurrentIndex : Integer; virtual;
+        function GetEntryBase ( AIndex : Integer ) : TCallStackEntry; virtual; abstract;
+        function GetCount : Integer; virtual;
+        procedure SetCount ( AValue : Integer ); virtual; abstract;
+        function GetCurrent : Integer; virtual;
+        procedure SetCurrent ( AValue : Integer ); virtual;
+        function GetHighestUnknown : Integer; virtual;
+        function GetLowestUnknown : Integer; virtual;
+        function GetRawEntries : TMap; virtual; abstract;
+        public
+        constructor Create
+        function CreateCopy : TCallStackBase; virtual;
+        procedure Assign ( AnOther : TCallStackBase ); virtual;
+        procedure PrepareRange ( {%H-} AIndex , {%H-} ACount : Integer ); virtual; abstract;
+        procedure DoEntriesCreated; virtual; abstract;
+        procedure DoEntriesUpdated; virtual; abstract;
+        procedure SetCountValidity ( {%H-} AValidity : TDebuggerDataState ); virtual;
+        procedure SetHasAtLeastCountInfo ( {%H-} AValidity : TDebuggerDataState ; {%H-} AMinCount : Integer = - 1 ); virtual;
+        procedure SetCurrentValidity ( {%H-} AValidity : TDebuggerDataState ); virtual;
+        function CountLimited ( ALimit : Integer ) : Integer; virtual; abstract;
+        property Count : Integer read GetCount write SetCount
+        property CurrentIndex : Integer read GetCurrent write SetCurrent
+        property Entries [ AIndex : Integer ] : TCallStackEntry read GetEntryBase
+        property ThreadId : Integer read FThreadId write FThreadId
+        property NewCurrentIndex : Integer read GetNewCurrentIndex
 
-    procedure PrepareRange({%H-}AIndex, {%H-}ACount: Integer); virtual; abstract;
-    procedure DoEntriesCreated; virtual; abstract;
-    procedure DoEntriesUpdated; virtual; abstract;
-    procedure SetCountValidity({%H-}AValidity: TDebuggerDataState); virtual;
-    procedure SetHasAtLeastCountInfo({%H-}AValidity: TDebuggerDataState; {%H-}AMinCount: Integer = -1); virtual;
-    procedure SetCurrentValidity({%H-}AValidity: TDebuggerDataState); virtual;
-    function CountLimited(ALimit: Integer): Integer; virtual; abstract;
-    property Count: Integer read GetCount write SetCount;
-    property CurrentIndex: Integer read GetCurrent write SetCurrent;
-    property Entries[AIndex: Integer]: TCallStackEntry read GetEntryBase;
-    property ThreadId: Integer read FThreadId write FThreadId;
-    property NewCurrentIndex: Integer read GetNewCurrentIndex;
+        property RawEntries : TMap read GetRawEntries
+        property LowestUnknown : Integer read GetLowestUnknown
+        property HighestUnknown : Integer read GetHighestUnknown
 
-    property RawEntries: TMap read GetRawEntries;
-    property LowestUnknown: Integer read GetLowestUnknown;
-    property HighestUnknown: Integer read GetHighestUnknown;
-  end;
+    { TCallStackListBase }
 
-  { TCallStackListBase }
+    TCallStackList = class:
+        private
+        FList : TList
+        function GetEntry ( const AIndex : Integer ) : TCallStackBase
+        function GetEntryForThread ( const AThreadId : Integer ) : TCallStackBase
+        protected
+        function NewEntryForThread ( const {%H-} AThreadId : Integer ) : TCallStackBase; virtual;
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Assign ( AnOther : TCallStackList ); virtual;
+        procedure Add ( ACallStack : TCallStackBase )
+        procedure Clear; virtual;
+        // Count of already requested CallStacks (via ThreadId)
+        function Count : Integer; virtual;
+        property Entries [ const AIndex : Integer ] : TCallStackBase read GetEntry
+        default
+        property EntriesForThreads [ const AThreadId : Integer ] : TCallStackBase read GetEntryForThread
 
-  TCallStackList = class
-  private
-    FList: TList;
-    function GetEntry(const AIndex: Integer): TCallStackBase;
-    function GetEntryForThread(const AThreadId: Integer): TCallStackBase;
-  protected
-    function NewEntryForThread(const {%H-}AThreadId: Integer): TCallStackBase; virtual;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Assign(AnOther: TCallStackList); virtual;
-    procedure Add(ACallStack: TCallStackBase);
-    procedure Clear; virtual;
-    function Count: Integer; virtual;    // Count of already requested CallStacks (via ThreadId)
-    property Entries[const AIndex: Integer]: TCallStackBase read GetEntry; default;
-    property EntriesForThreads[const AThreadId: Integer]: TCallStackBase read GetEntryForThread;
-  end;
+    { TCallStackSupplier }
 
-  { TCallStackSupplier }
+    TCallStackSupplier = class ( TDebuggerDataSupplier ):
+        private
+        function GetCurrentCallStackList : TCallStackList
+        function GetMonitor : TCallStackMonitor
+        procedure SetMonitor ( AValue : TCallStackMonitor )
+        property Monitor : TCallStackMonitor read GetMonitor write SetMonitor
+        protected
+        //procedure CurrentChanged;
+        procedure Changed
+        public
+        procedure RequestCount ( ACallstack : TCallStackBase ); virtual;
+        procedure RequestAtLeastCount ( ACallstack : TCallStackBase ; {%H-} ARequiredMinCount : Integer ); virtual;
+        procedure RequestCurrent ( ACallstack : TCallStackBase ); virtual;
+        procedure RequestEntries ( ACallstack : TCallStackBase ); virtual;
+        procedure UpdateCurrentIndex; virtual;
+        property CurrentCallStackList : TCallStackList read GetCurrentCallStackList
 
-  TCallStackSupplier = class(TDebuggerDataSupplier)
-  private
-    function GetCurrentCallStackList: TCallStackList;
-    function GetMonitor: TCallStackMonitor;
-    procedure SetMonitor(AValue: TCallStackMonitor);
-    property Monitor: TCallStackMonitor read GetMonitor write SetMonitor;
-  protected
-    //procedure CurrentChanged;
-    procedure Changed;
-  public
-    procedure RequestCount(ACallstack: TCallStackBase); virtual;
-    procedure RequestAtLeastCount(ACallstack: TCallStackBase; {%H-}ARequiredMinCount: Integer); virtual;
-    procedure RequestCurrent(ACallstack: TCallStackBase); virtual;
-    procedure RequestEntries(ACallstack: TCallStackBase); virtual;
-    procedure UpdateCurrentIndex; virtual;
-    property CurrentCallStackList: TCallStackList read GetCurrentCallStackList;
-  end;
+    { TCallStackMonitor }
 
-  { TCallStackMonitor }
+    TCallStackMonitor = class ( TDebuggerDataMonitor ):
+        private
+        FCallStackList : TCallStackList
+        function GetSupplier : TCallStackSupplier
+        procedure SetSupplier ( AValue : TCallStackSupplier )
+        protected
+        function CreateCallStackList : TCallStackList; virtual;
+        public
+        constructor Create
+        destructor Destroy; override;
+        property CallStackList : TCallStackList read FCallStackList
+        property Supplier : TCallStackSupplier read GetSupplier write SetSupplier
 
-  TCallStackMonitor = class(TDebuggerDataMonitor)
-  private
-    FCallStackList: TCallStackList;
-    function GetSupplier: TCallStackSupplier;
-    procedure SetSupplier(AValue: TCallStackSupplier);
-  protected
-    function CreateCallStackList: TCallStackList; virtual;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    property CallStackList: TCallStackList read FCallStackList;
-    property Supplier: TCallStackSupplier read GetSupplier write SetSupplier;
-  end;
+    {%endregion   ^^^^^  Callstack  ^^^^^   }
 
-{%endregion   ^^^^^  Callstack  ^^^^^   }
+    {%region      *****  Disassembler  *****   }
+    (******************************************************************************)
+    (******************************************************************************)
+    (**                                                                          **)
+    (**   D I S A S S E M B L E R                                                **)
+    (**                                                                          **)
+    (******************************************************************************)
+    (******************************************************************************)
 
-{%region      *****  Disassembler  *****   }
-(******************************************************************************)
-(******************************************************************************)
-(**                                                                          **)
-(**   D I S A S S E M B L E R                                                **)
-(**                                                                          **)
-(******************************************************************************)
-(******************************************************************************)
-
-(*  Some values to calculate how many bytes to disassemble for a given amount of lines
+    (*  Some values to calculate how many bytes to disassemble for a given amount of lines
     Those values are only guesses *)
 const
-  // DAssBytesPerCommandAvg: Average len: Used for LinesBefore/LinesAfter.
-  // (should rather be to big than to small)
-  DAssBytesPerCommandAvg = 8;
-  // If we have a range with more then DAssRangeOverFuncTreshold * DAssBytesPerCommandAvg
-  //  then prefer the Range-end as start, rather than the known func start
-  //  (otherwhise re-dissassemble the whole function, including the part already known)
-  // The assumption is, that no single *source* statement starting before this range,
-  //  will ever reach into the next statement (where the next statement already started / mixed addresses)
-  DAssRangeOverFuncTreshold = 15;
-  // Never dis-assemble more bytes in a single go (actually, max-offset before requested addr)
-  DAssMaxRangeSize = 4096;
+    // DAssBytesPerCommandAvg: Average len: Used for LinesBefore/LinesAfter.
+    // (should rather be to big than to small)
+    DAssBytesPerCommandAvg = 8
+    // If we have a range with more then DAssRangeOverFuncTreshold * DAssBytesPerCommandAvg
+    //  then prefer the Range-end as start, rather than the known func start
+    //  (otherwhise re-dissassemble the whole function, including the part already known)
+    // The assumption is, that no single *source* statement starting before this range,
+    //  will ever reach into the next statement (where the next statement already started / mixed addresses)
+    DAssRangeOverFuncTreshold = 15
+    // Never dis-assemble more bytes in a single go (actually, max-offset before requested addr)
+    DAssMaxRangeSize = 4096
 
 type
-  PDisassemblerEntry = ^TDisassemblerEntry;
-  TDisassemblerEntry = record
-    Addr: TDbgPtr;                   // Address
-    Dump: String;                    // Raw Data
-    Statement: String;               // Asm
-    FuncName: String;                // Function, if avail
-    Offset: Integer;                 // Byte-Offest in Fonction
-    SrcFileName: String;             // SrcFile if avail
-    SrcFileLine: Integer;            // Line in SrcFile
-    SrcStatementIndex: SmallInt;     // Index of Statement, within list of Stmnt of the same SrcLine
-    SrcStatementCount: SmallInt;     // Count of Statements for this SrcLine
-    TargetAddr: TDbgPtr;             // Absolute Addr for relative jump/call
-    TargetName, TargetFile: String;
-    TargetLine: Integer;
-    IsJump: boolean;
-  end;
+    PDisassemblerEntry = ^ TDisassemblerEntry
+    TDisassemblerEntry = record:
+        Addr : TDbgPtr
+        // Address
+        Dump : String
+        // Raw Data
+        Statement : String
+        // Asm
+        FuncName : String
+        // Function, if avail
+        Offset : Integer
+        // Byte-Offest in Fonction
+        SrcFileName : String
+        // SrcFile if avail
+        SrcFileLine : Integer
+        // Line in SrcFile
+        SrcStatementIndex : SmallInt
+        // Index of Statement, within list of Stmnt of the same SrcLine
+        SrcStatementCount : SmallInt
+        // Count of Statements for this SrcLine
+        TargetAddr : TDbgPtr
+        // Absolute Addr for relative jump/call
+        TargetName , TargetFile : String
+        TargetLine : Integer
+        IsJump : boolean
 
-  TDisassemblerAddressValidity =
-    (avFoundFunction, avFoundRange, avFoundStatement,  // known address
-     avGuessed,                                        // guessed
-     avExternRequest,                                  // As requested by external caller
-     avPadded                                          // Padded, because address was not known for sure
-    );
-  TDisassemblerAddress = record
-    Value, GuessedValue: TDBGPtr;
-    Offset: Integer;
-    Validity: TDisassemblerAddressValidity;
-  end;
+    // known address
+    // guessed
+    // As requested by external caller
+    // Padded, because address was not known for sure
+    TDisassemblerAddressValidity = ( avFoundFunction , avFoundRange , avFoundStatement , avGuessed , avExternRequest , avPadded )
+    TDisassemblerAddress = record:
+        Value , GuessedValue : TDBGPtr
+        Offset : Integer
+        Validity : TDisassemblerAddressValidity
 
+    { TBaseDisassembler }
 
-  { TBaseDisassembler }
+    TBaseDisassembler = class ( TObject ):
+        private
+        FBaseAddr : TDbgPtr
+        FCountAfter : Integer
+        FCountBefore : Integer
+        FChangedLockCount : Integer
+        FIsChanged : Boolean
+        function GetEntryPtr ( AIndex : Integer ) : PDisassemblerEntry
+        procedure IndexError ( AIndex : Integer )
+        function GetEntry ( AIndex : Integer ) : TDisassemblerEntry
+        protected
+        function InternalGetEntry ( {%H-} AIndex : Integer ) : TDisassemblerEntry; virtual;
+        function InternalGetEntryPtr ( {%H-} AIndex : Integer ) : PDisassemblerEntry; virtual;
+        procedure DoChanged; virtual;
+        procedure Changed
+        procedure LockChanged
+        procedure UnlockChanged
+        procedure InternalIncreaseCountBefore ( ACount : Integer )
+        procedure InternalIncreaseCountAfter ( ACount : Integer )
+        procedure SetCountBefore ( ACount : Integer )
+        procedure SetCountAfter ( ACount : Integer )
+        procedure SetBaseAddr ( AnAddr : TDbgPtr )
+        public
+        constructor Create
+        destructor Destroy; override;
+        // Returns "True", if the range is valid, if not a ChangeNotification will be triggered later
+        procedure Clear; virtual;
+        function PrepareRange ( {%H-} AnAddr : TDbgPtr ; {%H-} ALinesBefore , {%H-} ALinesAfter : Integer ) : Boolean; virtual;
+        property BaseAddr : TDbgPtr read FBaseAddr
+        property CountAfter : Integer read FCountAfter
+        // Includes the line at BaseAddr, as set by PrepareRange(AnAddr, ...)
+        property CountBefore : Integer read FCountBefore
+        property Entries [ AIndex : Integer ] : TDisassemblerEntry read GetEntry
+        property EntriesPtr [ Index : Integer ] : PDisassemblerEntry read GetEntryPtr
 
-  TBaseDisassembler = class(TObject)
-  private
-    FBaseAddr: TDbgPtr;
-    FCountAfter: Integer;
-    FCountBefore: Integer;
-    FChangedLockCount: Integer;
-    FIsChanged: Boolean;
-    function GetEntryPtr(AIndex: Integer): PDisassemblerEntry;
-    procedure IndexError(AIndex: Integer);
-    function GetEntry(AIndex: Integer): TDisassemblerEntry;
-  protected
-    function  InternalGetEntry({%H-}AIndex: Integer): TDisassemblerEntry; virtual;
-    function  InternalGetEntryPtr({%H-}AIndex: Integer): PDisassemblerEntry; virtual;
-    procedure DoChanged; virtual;
-    procedure Changed;
-    procedure LockChanged;
-    procedure UnlockChanged;
-    procedure InternalIncreaseCountBefore(ACount: Integer);
-    procedure InternalIncreaseCountAfter(ACount: Integer);
-    procedure SetCountBefore(ACount: Integer);
-    procedure SetCountAfter(ACount: Integer);
-    procedure SetBaseAddr(AnAddr: TDbgPtr);
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear; virtual;
-    // Returns "True", if the range is valid, if not a ChangeNotification will be triggered later
-    function PrepareRange({%H-}AnAddr: TDbgPtr; {%H-}ALinesBefore, {%H-}ALinesAfter: Integer): Boolean; virtual;
-    property BaseAddr: TDbgPtr read FBaseAddr;
-    property CountAfter: Integer read FCountAfter; // Includes the line at BaseAddr, as set by PrepareRange(AnAddr, ...)
-    property CountBefore: Integer read FCountBefore;
-    property Entries[AIndex: Integer]: TDisassemblerEntry read GetEntry;
-    property EntriesPtr[Index: Integer]: PDisassemblerEntry read GetEntryPtr;
-  end;
+    { TDBGDisassemblerEntryRange }
 
-  { TDBGDisassemblerEntryRange }
+    TDBGDisassemblerEntryRange = class:
+        private
+        FCount : Integer
+        FEntries : array of TDisassemblerEntry
+        FLastEntryEndAddr : TDBGPtr
+        FRangeEndAddr : TDBGPtr
+        FRangeStartAddr : TDBGPtr
+        function GetCapacity : Integer
+        function GetEntry ( Index : Integer ) : TDisassemblerEntry
+        function GetEntryPtr ( Index : Integer ) : PDisassemblerEntry
+        procedure SetCapacity ( const AValue : Integer )
+        procedure SetCount ( const AValue : Integer )
+        public
+        procedure Clear
+        function Append ( const AnEntryPtr : PDisassemblerEntry ) : Integer
+        procedure Merge ( const AnotherRange : TDBGDisassemblerEntryRange )
+        // Actual addresses on the ranges
+        function FirstAddr : TDbgPtr
+        function LastAddr : TDbgPtr
+        function ContainsAddr ( const AnAddr : TDbgPtr ; IncludeNextAddr : Boolean = False ) : Boolean
+        function IndexOfAddr ( const AnAddr : TDbgPtr ) : Integer
+        function IndexOfAddrWithOffs ( const AnAddr : TDbgPtr ) : Integer
+        function IndexOfAddrWithOffs ( const AnAddr : TDbgPtr ; out AOffs : Integer ) : Integer
+        property Count : Integer read FCount write SetCount
+        property Capacity : Integer read GetCapacity write SetCapacity
+        property Entries [ Index : Integer ] : TDisassemblerEntry read GetEntry
+        property EntriesPtr [ Index : Integer ] : PDisassemblerEntry read GetEntryPtr
+        // The first address behind last entry
+        property LastEntryEndAddr : TDBGPtr read FLastEntryEndAddr write FLastEntryEndAddr
+        // The addresses for which the range was requested
+        // The range may bo more, than the entries, if there a gaps that cannot be retrieved.
+        property RangeStartAddr : TDBGPtr read FRangeStartAddr write FRangeStartAddr
+        property RangeEndAddr : TDBGPtr read FRangeEndAddr write FRangeEndAddr
 
-  TDBGDisassemblerEntryRange = class
-  private
-    FCount: Integer;
-    FEntries: array of TDisassemblerEntry;
-    FLastEntryEndAddr: TDBGPtr;
-    FRangeEndAddr: TDBGPtr;
-    FRangeStartAddr: TDBGPtr;
-    function GetCapacity: Integer;
-    function GetEntry(Index: Integer): TDisassemblerEntry;
-    function GetEntryPtr(Index: Integer): PDisassemblerEntry;
-    procedure SetCapacity(const AValue: Integer);
-    procedure SetCount(const AValue: Integer);
-  public
-    procedure Clear;
-    function Append(const AnEntryPtr: PDisassemblerEntry): Integer;
-    procedure Merge(const AnotherRange: TDBGDisassemblerEntryRange);
-    // Actual addresses on the ranges
-    function FirstAddr: TDbgPtr;
-    function LastAddr: TDbgPtr;
-    function ContainsAddr(const AnAddr: TDbgPtr; IncludeNextAddr: Boolean = False): Boolean;
-    function IndexOfAddr(const AnAddr: TDbgPtr): Integer;
-    function IndexOfAddrWithOffs(const AnAddr: TDbgPtr): Integer;
-    function IndexOfAddrWithOffs(const AnAddr: TDbgPtr; out AOffs: Integer): Integer;
-    property Count: Integer read FCount write SetCount;
-    property Capacity: Integer read GetCapacity write SetCapacity;
-    property Entries[Index: Integer]: TDisassemblerEntry read GetEntry;
-    property EntriesPtr[Index: Integer]: PDisassemblerEntry read GetEntryPtr;
-    // The first address behind last entry
-    property LastEntryEndAddr: TDBGPtr read FLastEntryEndAddr write FLastEntryEndAddr;
-    // The addresses for which the range was requested
-    // The range may bo more, than the entries, if there a gaps that cannot be retrieved.
-    property RangeStartAddr: TDBGPtr read FRangeStartAddr write FRangeStartAddr;
-    property RangeEndAddr: TDBGPtr read FRangeEndAddr write FRangeEndAddr;
-  end;
+    { TDBGDisassemblerEntryMap }
 
-  { TDBGDisassemblerEntryMap }
+    TDBGDisassemblerEntryMapMergeEvent = procedure ( MergeReceiver , MergeGiver : TDBGDisassemblerEntryRange ) of object
 
-  TDBGDisassemblerEntryMapMergeEvent
-    = procedure(MergeReceiver, MergeGiver: TDBGDisassemblerEntryRange) of object;
+    { TDBGDisassemblerEntryMapIterator }
+    TDBGDisassemblerEntryMap = class
 
-  { TDBGDisassemblerEntryMapIterator }
-  TDBGDisassemblerEntryMap = class;
+    TDBGDisassemblerEntryMapIterator = class ( TMapIterator ):
+        public
+        function GetRangeForAddr ( AnAddr : TDbgPtr ; IncludeNextAddr : Boolean = False ) : TDBGDisassemblerEntryRange
+        function NextRange : TDBGDisassemblerEntryRange
+        function PreviousRange : TDBGDisassemblerEntryRange
 
-  TDBGDisassemblerEntryMapIterator = class(TMapIterator)
-  public
-    function GetRangeForAddr(AnAddr: TDbgPtr; IncludeNextAddr: Boolean = False): TDBGDisassemblerEntryRange;
-    function NextRange: TDBGDisassemblerEntryRange;
-    function PreviousRange: TDBGDisassemblerEntryRange;
-  end;
+    TDBGDisassemblerEntryMap = class ( TMap ):
+        private
+        FIterator : TDBGDisassemblerEntryMapIterator
+        FOnDelete : TNotifyEvent
+        FOnMerge : TDBGDisassemblerEntryMapMergeEvent
+        FFreeItemLock : Boolean
+        protected
+        procedure ReleaseData ( ADataPtr : Pointer ); override;
+        public
+        constructor Create ( AIdType : TMapIdType ; ADataSize : Cardinal )
+        // AddRange, may destroy the object
+        destructor Destroy; override;
+        procedure AddRange ( const ARange : TDBGDisassemblerEntryRange )
+        // Arange may be freed
+        function GetRangeForAddr ( AnAddr : TDbgPtr ; IncludeNextAddr : Boolean = False ) : TDBGDisassemblerEntryRange
+        property OnDelete : TNotifyEvent read FOnDelete write FOnDelete
+        property OnMerge : TDBGDisassemblerEntryMapMergeEvent read FOnMerge write FOnMerge
 
-  TDBGDisassemblerEntryMap = class(TMap)
-  private
-    FIterator: TDBGDisassemblerEntryMapIterator;
-    FOnDelete: TNotifyEvent;
-    FOnMerge: TDBGDisassemblerEntryMapMergeEvent;
-    FFreeItemLock: Boolean;
-  protected
-    procedure ReleaseData(ADataPtr: Pointer); override;
-  public
-    constructor Create(AIdType: TMapIdType; ADataSize: Cardinal);
-    destructor Destroy; override;
-    // AddRange, may destroy the object
-    procedure AddRange(const ARange: TDBGDisassemblerEntryRange); // Arange may be freed
-    function GetRangeForAddr(AnAddr: TDbgPtr; IncludeNextAddr: Boolean = False): TDBGDisassemblerEntryRange;
-    property OnDelete: TNotifyEvent read FOnDelete write FOnDelete;
-    property OnMerge: TDBGDisassemblerEntryMapMergeEvent
-             read FOnMerge write FOnMerge;
-  end;
+    { TDBGDisassemblerRangeExtender }
 
-  { TDBGDisassemblerRangeExtender }
+    TDoDisassembleRangeProc = function ( AnEntryRanges : TDBGDisassemblerEntryMap ; AFirstAddr , ALastAddr : TDisassemblerAddress ; StopAfterAddress : TDBGPtr ; StopAfterNumLines : Integer ) : Boolean {$ifdef disassemblernestedproc} is nested {$else} of object {$endif}
+    TDisassembleCancelProc = function ( ) : Boolean {$ifdef disassemblernestedproc} is nested {$else} of object {$endif}
+    TDisassembleAdjustToKnowFunctionStart = function ( var AStartAddr : TDisassemblerAddress ) : Boolean {$ifdef disassemblernestedproc} is nested {$else} of object {$endif}
 
-  TDoDisassembleRangeProc = function(AnEntryRanges: TDBGDisassemblerEntryMap; AFirstAddr, ALastAddr: TDisassemblerAddress; StopAfterAddress: TDBGPtr; StopAfterNumLines: Integer): Boolean {$ifdef disassemblernestedproc} is nested {$else} of object{$endif};
-  TDisassembleCancelProc = function(): Boolean {$ifdef disassemblernestedproc} is nested {$else} of object {$endif};
-  TDisassembleAdjustToKnowFunctionStart = function (var AStartAddr: TDisassemblerAddress): Boolean {$ifdef disassemblernestedproc} is nested {$else} of object {$endif};
+    TDBGDisassemblerRangeExtender = class:
+        private
+        FOnAdjustToKnowFunctionStart : TDisassembleAdjustToKnowFunctionStart
+        FOnCheckCancel : TDisassembleCancelProc
+        FOnDoDisassembleRange : TDoDisassembleRangeProc
 
-  TDBGDisassemblerRangeExtender = class
-  private
-    FOnAdjustToKnowFunctionStart: TDisassembleAdjustToKnowFunctionStart;
-    FOnCheckCancel: TDisassembleCancelProc;
-    FOnDoDisassembleRange: TDoDisassembleRangeProc;
+        FEntryRangeMap : TDBGDisassemblerEntryMap
+        FRangeIterator : TDBGDisassemblerEntryMapIterator
+        function CheckIfCancelled : boolean
+        function AdjustToRangeOrKnowFunctionStart ( var AStartAddr : TDisassemblerAddress ; ARangeBefore : TDBGDisassemblerEntryRange ) : Boolean
+        function InitAddress ( AValue : TDBGPtr ; AValidity : TDisassemblerAddressValidity ; AnOffset : Integer = - 1 ) : TDisassemblerAddress
+        public
+        constructor Create ( AnEntryRangeMap : TDBGDisassemblerEntryMap )
+        destructor Destroy; override;
+        function DisassembleRange ( ALinesBefore , ALinesAfter : integer ; AStartAddr : TDBGPtr ; AnEndAddr : TDBGPtr ) : boolean
+        property OnDoDisassembleRange : TDoDisassembleRangeProc read FOnDoDisassembleRange write FOnDoDisassembleRange
+        property OnCheckCancel : TDisassembleCancelProc read FOnCheckCancel write FOnCheckCancel
+        property OnAdjustToKnowFunctionStart : TDisassembleAdjustToKnowFunctionStart read FOnAdjustToKnowFunctionStart write FOnAdjustToKnowFunctionStart
 
-    FEntryRangeMap: TDBGDisassemblerEntryMap;
-    FRangeIterator: TDBGDisassemblerEntryMapIterator;
-    function CheckIfCancelled: boolean;
-    function AdjustToRangeOrKnowFunctionStart(var AStartAddr: TDisassemblerAddress;
-      ARangeBefore: TDBGDisassemblerEntryRange): Boolean;
-    function InitAddress(AValue: TDBGPtr; AValidity: TDisassemblerAddressValidity;
-      AnOffset: Integer = -1): TDisassemblerAddress;
-  public
-    constructor Create(AnEntryRangeMap: TDBGDisassemblerEntryMap);
-    destructor Destroy; override;
-    function DisassembleRange(ALinesBefore,
-      ALinesAfter: integer; AStartAddr: TDBGPtr; AnEndAddr: TDBGPtr): boolean;
-    property OnDoDisassembleRange: TDoDisassembleRangeProc read FOnDoDisassembleRange write FOnDoDisassembleRange;
-    property OnCheckCancel: TDisassembleCancelProc read FOnCheckCancel write FOnCheckCancel;
-    property OnAdjustToKnowFunctionStart: TDisassembleAdjustToKnowFunctionStart read FOnAdjustToKnowFunctionStart write FOnAdjustToKnowFunctionStart;
-  end;
+    { TDBGDisassembler }
 
-  { TDBGDisassembler }
+    TDBGDisassembler = class ( TBaseDisassembler ):
+        private
+        FDebugger : TDebuggerIntf
+        FOnChange : TNotifyEvent
 
-  TDBGDisassembler = class(TBaseDisassembler)
-  private
-    FDebugger: TDebuggerIntf;
-    FOnChange: TNotifyEvent;
+        FEntryRanges : TDBGDisassemblerEntryMap
+        FCurrentRange : TDBGDisassemblerEntryRange
+        FPreparingBefore , FPreparingAfter : Integer
+        FPreparingAddr : TDbgPtr
+        procedure EntryRangesOnDelete ( Sender : TObject )
+        procedure EntryRangesOnMerge ( MergeReceiver , MergeGiver : TDBGDisassemblerEntryRange )
+        function FindRange ( AnAddr : TDbgPtr ; ALinesBefore , ALinesAfter : Integer ) : Boolean
+        protected
+        procedure DoChanged; override;
+        procedure DoStateChange ( const AOldState : TDBGState ); virtual;
+        function InternalGetEntry ( AIndex : Integer ) : TDisassemblerEntry; override;
+        // PrepareEntries returns True, if it already added some entries
+        function InternalGetEntryPtr ( AIndex : Integer ) : PDisassemblerEntry; override;
+        function PrepareEntries ( {%H-} AnAddr : TDbgPtr ; {%H-} ALinesBefore , {%H-} ALinesAfter : Integer ) : boolean; virtual;
+        function HandleRangeWithInvalidAddr ( ARange : TDBGDisassemblerEntryRange ; {%H-} AnAddr : TDbgPtr ; var {%H-} ALinesBefore , {%H-} ALinesAfter : Integer ) : boolean; virtual;
+        property Debugger : TDebuggerIntf read FDebugger write FDebugger
+        property EntryRanges : TDBGDisassemblerEntryMap read FEntryRanges
+        public
+        constructor Create ( const ADebugger : TDebuggerIntf )
+        destructor Destroy; override;
+        procedure Clear; override;
+        function PrepareRange ( AnAddr : TDbgPtr ; ALinesBefore , ALinesAfter : Integer ) : Boolean; override;
+        property OnChange : TNotifyEvent read FOnChange write FOnChange
 
-    FEntryRanges: TDBGDisassemblerEntryMap;
-    FCurrentRange: TDBGDisassemblerEntryRange;
-    FPreparingBefore, FPreparingAfter: Integer;
-    FPreparingAddr: TDbgPtr;
-    procedure EntryRangesOnDelete(Sender: TObject);
-    procedure EntryRangesOnMerge(MergeReceiver, MergeGiver: TDBGDisassemblerEntryRange);
-    function FindRange(AnAddr: TDbgPtr; ALinesBefore, ALinesAfter: Integer): Boolean;
-  protected
-    procedure DoChanged; override;
-    procedure DoStateChange(const AOldState: TDBGState); virtual;
-    function  InternalGetEntry(AIndex: Integer): TDisassemblerEntry; override;
-    function  InternalGetEntryPtr(AIndex: Integer): PDisassemblerEntry; override;
-    // PrepareEntries returns True, if it already added some entries
-    function  PrepareEntries({%H-}AnAddr: TDbgPtr; {%H-}ALinesBefore, {%H-}ALinesAfter: Integer): boolean; virtual;
-    function  HandleRangeWithInvalidAddr(ARange: TDBGDisassemblerEntryRange;{%H-}AnAddr:
-                 TDbgPtr; var {%H-}ALinesBefore, {%H-}ALinesAfter: Integer): boolean; virtual;
-    property Debugger: TDebuggerIntf read FDebugger write FDebugger;
-    property EntryRanges: TDBGDisassemblerEntryMap read FEntryRanges;
-  public
-    constructor Create(const ADebugger: TDebuggerIntf);
-    destructor Destroy; override;
-    procedure Clear; override;
-    function PrepareRange(AnAddr: TDbgPtr; ALinesBefore, ALinesAfter: Integer): Boolean; override;
-    property OnChange: TNotifyEvent read FOnChange write FOnChange;
-  end;
+    {%endregion   ^^^^^  Disassembler  ^^^^^   }
 
-{%endregion   ^^^^^  Disassembler  ^^^^^   }
-
-{%region Threads **************************************************************
+    {%region Threads **************************************************************
  ******************************************************************************
  **                                                                          **
  **   T H R E A D S                                                          **
@@ -1255,3068 +1168,2389 @@ type
  ******************************************************************************
  ******************************************************************************}
 
- TThreadsMonitor = class;
+    TThreadsMonitor = class
 
-  { TThreadEntry }
+    { TThreadEntry }
 
-  TThreadEntry = class(TObject)
-  private
-    FTopFrame: TCallStackEntry;
-  protected
-    FThreadId: Integer;
-    FThreadTargetId: Int64;
-    FThreadNum: Integer;
-    FThreadName: String;
-    FThreadState: TDbgThreadState;
-    procedure SetThreadState(AValue: TDbgThreadState); virtual;
-    function CreateStackEntry: TCallStackEntry; virtual;
-  public
-    constructor Create;
-    constructor Create(const AnAdress: TDbgPtr;
-                       const AnArguments: TStrings; const AFunctionName: String;
-                       const FileName, FullName: String;
-                       const ALine: Integer;
-                       const AThreadId, AThreadTargetId: Integer; const AThreadName: String;
-                       const AThreadState: TDbgThreadState;
-                       AState: TDebuggerDataState = ddsValid;
-                       AThreadNum: Integer = 0);
-    procedure Init(const AnAdress: TDbgPtr;
-                       const AnArguments: TStrings; const AFunctionName: String;
-                       const FileName, FullName: String;
-                       const ALine: Integer;
-                       const AThreadId, AThreadTargetId: Integer; const AThreadName: String;
-                       const AThreadState: TDbgThreadState;
-                       AState: TDebuggerDataState = ddsValid;
-                       AThreadNum: Integer = 0);
-    procedure SetThreadStateOnly(AValue: TDbgThreadState); virtual;
-    function CreateCopy: TThreadEntry; virtual;
-    destructor Destroy; override;
-    procedure Assign(AnOther: TThreadEntry); virtual;
-  published
-    property ThreadId: Integer read FThreadId;           // Internal ID, used to select thread, depends on backend. Usually either TargetId or Num
-    property ThreadTargetId: Int64 read FThreadTargetId; // Thread-ID as identified by OS
-    property ThreadNum: Integer read FThreadNum;
-    property ThreadName: String read FThreadName;
-    property ThreadState: TDbgThreadState read FThreadState write SetThreadState;
-    property TopFrame: TCallStackEntry read FTopFrame;
- end;
+    TThreadEntry = class ( TObject ):
+        private
+        FTopFrame : TCallStackEntry
+        protected
+        FThreadId : Integer
+        FThreadTargetId : Int64
+        FThreadNum : Integer
+        FThreadName : String
+        FThreadState : TDbgThreadState
+        procedure SetThreadState ( AValue : TDbgThreadState ); virtual;
+        function CreateStackEntry : TCallStackEntry; virtual;
+        public
+        constructor Create
+        constructor Create ( const AnAdress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const FileName , FullName : String ; const ALine : Integer ; const AThreadId , AThreadTargetId : Integer ; const AThreadName : String ; const AThreadState : TDbgThreadState ; AState : TDebuggerDataState = ddsValid ; AThreadNum : Integer = 0 )
+        procedure Init ( const AnAdress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const FileName , FullName : String ; const ALine : Integer ; const AThreadId , AThreadTargetId : Integer ; const AThreadName : String ; const AThreadState : TDbgThreadState ; AState : TDebuggerDataState = ddsValid ; AThreadNum : Integer = 0 )
+        procedure SetThreadStateOnly ( AValue : TDbgThreadState ); virtual;
+        function CreateCopy : TThreadEntry; virtual;
+        destructor Destroy; override;
+        procedure Assign ( AnOther : TThreadEntry ); virtual;
+        published
+        property ThreadId : Integer read FThreadId
+        // Internal ID, used to select thread, depends on backend. Usually either TargetId or Num
+        property ThreadTargetId : Int64 read FThreadTargetId
+        // Thread-ID as identified by OS
+        property ThreadNum : Integer read FThreadNum
+        property ThreadName : String read FThreadName
+        property ThreadState : TDbgThreadState read FThreadState write SetThreadState
+        property TopFrame : TCallStackEntry read FTopFrame
 
-  { TThreadsBase }
+    { TThreadsBase }
 
-  TThreads = class(TObject)
-  private
-    FCurrentThreadId: Integer;
-    FList: TList;
-    function GetEntry(const AnIndex: Integer): TThreadEntry;
-    function GetEntryById(const AnID: Integer): TThreadEntry;
-  protected
-    procedure SetCurrentThreadId(AValue: Integer); virtual;
-    property List: TList read FList;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Assign(AnOther: TThreads); virtual;
-    function Count: Integer; virtual;
-    procedure Clear; virtual;
-    procedure Add(AThread: TThreadEntry); virtual;
-    procedure Remove(AThread: TThreadEntry); virtual;
-    function  CreateEntry(const AnAdress: TDbgPtr;
-                       const AnArguments: TStrings; const AFunctionName: String;
-                       const FileName, FullName: String;
-                       const ALine: Integer;
-                       const AThreadId, AThreadTargetId: Integer; const AThreadName: String;
-                       const AThreadState: TDbgThreadState;
-                       AState: TDebuggerDataState = ddsValid;
-                       AThreadNum: Integer = 0): TThreadEntry; virtual;
-    procedure SetValidity({%H-}AValidity: TDebuggerDataState); virtual;
-    property Entries[const AnIndex: Integer]: TThreadEntry read GetEntry; default;
-    property EntryById[const AnID: Integer]: TThreadEntry read GetEntryById;
-    property CurrentThreadId: Integer read FCurrentThreadId write SetCurrentThreadId;
-  end;
+    TThreads = class ( TObject ):
+        private
+        FCurrentThreadId : Integer
+        FList : TList
+        function GetEntry ( const AnIndex : Integer ) : TThreadEntry
+        function GetEntryById ( const AnID : Integer ) : TThreadEntry
+        protected
+        procedure SetCurrentThreadId ( AValue : Integer ); virtual;
+        property List : TList read FList
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure Assign ( AnOther : TThreads ); virtual;
+        function Count : Integer; virtual;
+        procedure Clear; virtual;
+        procedure Add ( AThread : TThreadEntry ); virtual;
+        procedure Remove ( AThread : TThreadEntry ); virtual;
+        function CreateEntry ( const AnAdress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const FileName , FullName : String ; const ALine : Integer ; const AThreadId , AThreadTargetId : Integer ; const AThreadName : String ; const AThreadState : TDbgThreadState ; AState : TDebuggerDataState = ddsValid ; AThreadNum : Integer = 0 ) : TThreadEntry; virtual;
+        procedure SetValidity ( {%H-} AValidity : TDebuggerDataState ); virtual;
+        property Entries [ const AnIndex : Integer ] : TThreadEntry read GetEntry
+        default
+        property EntryById [ const AnID : Integer ] : TThreadEntry read GetEntryById
+        property CurrentThreadId : Integer read FCurrentThreadId write SetCurrentThreadId
 
-  { TThreadsSupplier }
+    { TThreadsSupplier }
 
-  TThreadsSupplier = class(TDebuggerDataSupplier)
-  private
-    function GetCurrentThreads: TThreads;
-    function GetMonitor: TThreadsMonitor;
-    procedure SetMonitor(AValue: TThreadsMonitor);
-    property  Monitor: TThreadsMonitor read GetMonitor write SetMonitor;
-  protected
-    procedure DoStateChange(const AOldState: TDBGState); override;
-    procedure DoStateLeavePauseClean; override;
-    procedure DoCleanAfterPause; virtual;
-  public
-    procedure RequestMasterData; virtual;
-    procedure SetSuspended(AThread: TThreadEntry; ASuspended: Boolean); virtual;
-    procedure ChangeCurrentThread({%H-}ANewId: Integer); virtual;
-    procedure Changed; // TODO: needed because entries can not notify the monitor
-    property  CurrentThreads: TThreads read GetCurrentThreads;
-  end;
+    TThreadsSupplier = class ( TDebuggerDataSupplier ):
+        private
+        function GetCurrentThreads : TThreads
+        function GetMonitor : TThreadsMonitor
+        procedure SetMonitor ( AValue : TThreadsMonitor )
+        property Monitor : TThreadsMonitor read GetMonitor write SetMonitor
+        protected
+        procedure DoStateChange ( const AOldState : TDBGState ); override;
+        procedure DoStateLeavePauseClean; override;
+        procedure DoCleanAfterPause; virtual;
+        public
+        procedure RequestMasterData; virtual;
+        procedure SetSuspended ( AThread : TThreadEntry ; ASuspended : Boolean ); virtual;
+        procedure ChangeCurrentThread ( {%H-} ANewId : Integer ); virtual;
+        procedure Changed
+        // TODO: needed because entries can not notify the monitor
+        property CurrentThreads : TThreads read GetCurrentThreads
 
-  { TThreadsMonitor }
+    { TThreadsMonitor }
 
-  TThreadsMonitor = class(TDebuggerDataMonitor)
-  private
-    FThreads: TThreads;
-    function GetSupplier: TThreadsSupplier;
-    procedure SetSupplier(AValue: TThreadsSupplier);
-  protected
-    function CreateThreads: TThreads; virtual;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure SetSuspended(AThread: TThreadEntry; ASuspended: Boolean);
-    property Threads: TThreads read FThreads;
-    property Supplier: TThreadsSupplier read GetSupplier write SetSupplier;
-  end;
+    TThreadsMonitor = class ( TDebuggerDataMonitor ):
+        private
+        FThreads : TThreads
+        function GetSupplier : TThreadsSupplier
+        procedure SetSupplier ( AValue : TThreadsSupplier )
+        protected
+        function CreateThreads : TThreads; virtual;
+        public
+        constructor Create
+        destructor Destroy; override;
+        procedure SetSuspended ( AThread : TThreadEntry ; ASuspended : Boolean )
+        property Threads : TThreads read FThreads
+        property Supplier : TThreadsSupplier read GetSupplier write SetSupplier
 
-{%endregion   ^^^^^  Threads  ^^^^^   }
+    {%endregion   ^^^^^  Threads  ^^^^^   }
 
-{%region Signals / Exceptions *************************************************}
-(******************************************************************************)
-(**                                                                          **)
-(**   S I G N A L S  and  E X C E P T I O N S                                **)
-(**                                                                          **)
-(******************************************************************************)
-(******************************************************************************)
+    {%region Signals / Exceptions *************************************************}
+    (******************************************************************************)
+    (**                                                                          **)
+    (**   S I G N A L S  and  E X C E P T I O N S                                **)
+    (**                                                                          **)
+    (******************************************************************************)
+    (******************************************************************************)
 
-  { TBaseSignal }
+    { TBaseSignal }
 
-  TBaseSignal = class(TDelayedUdateItem)
-  private
-    FHandledByDebugger: Boolean;
-    FID: Integer;
-    FName: String;
-    FResumeHandled: Boolean;
-  protected
-    procedure AssignTo(Dest: TPersistent); override;
-    procedure SetHandledByDebugger(const AValue: Boolean); virtual;
-    procedure SetID(const AValue: Integer); virtual;
-    procedure SetName(const AValue: String); virtual;
-    procedure SetResumeHandled(const AValue: Boolean); virtual;
-  public
-    constructor Create(ACollection: TCollection); override;
-    property ID: Integer read FID write SetID;
-    property Name: String read FName write SetName;
-    property HandledByDebugger: Boolean read FHandledByDebugger write SetHandledByDebugger;
-    property ResumeHandled: Boolean read FResumeHandled write SetResumeHandled;
-  end deprecated 'To be removed in 5.99';
-  TBaseSignalClass = class of TBaseSignal  deprecated 'To be removed in 5.99';
+    TBaseSignal = class ( TDelayedUdateItem ):
+        private
+        FHandledByDebugger : Boolean
+        FID : Integer
+        FName : String
+        FResumeHandled : Boolean
+        protected
+        procedure AssignTo ( Dest : TPersistent ); override;
+        procedure SetHandledByDebugger ( const AValue : Boolean ); virtual;
+        procedure SetID ( const AValue : Integer ); virtual;
+        procedure SetName ( const AValue : String ); virtual;
+        procedure SetResumeHandled ( const AValue : Boolean ); virtual;
+        public
+        constructor Create ( ACollection : TCollection ); override;
+        property ID : Integer read FID write SetID
+        property Name : String read FName write SetName
+        property HandledByDebugger : Boolean read FHandledByDebugger write SetHandledByDebugger
+        property ResumeHandled : Boolean read FResumeHandled write SetResumeHandled
+    deprecated 'To be removed in 5.99'
+    TBaseSignalClass = class of TBaseSignal deprecated 'To be removed in 5.99'
 
-  { TDBGSignal }
+    { TDBGSignal }
 
-  TDBGSignal = class(TBaseSignal)
-  private
-    function GetDebugger: TDebuggerIntf;
-  protected
-    property Debugger: TDebuggerIntf read GetDebugger;
-  public
-  end deprecated 'To be removed in 5.99';
-  TDBGSignalClass = class of TDBGSignal deprecated 'To be removed in 5.99';
+    TDBGSignal = class ( TBaseSignal ):
+        private
+        function GetDebugger : TDebuggerIntf
+        protected
+        property Debugger : TDebuggerIntf read GetDebugger
+        public
+    deprecated 'To be removed in 5.99'
+    TDBGSignalClass = class of TDBGSignal deprecated 'To be removed in 5.99'
 
-  { TBaseSignals }
-  TBaseSignals = class(TCollection)
-  private
-  protected
-  public
-    constructor Create(const AItemClass: TBaseSignalClass);
-    procedure Reset; virtual;
-    function Add(const AName: String; AID: Integer): TBaseSignal;
-    function Find(const AName: String): TBaseSignal;
-  end;
+    { TBaseSignals }
+    TBaseSignals = class ( TCollection ):
+        private
+        protected
+        public
+        constructor Create ( const AItemClass : TBaseSignalClass )
+        procedure Reset; virtual;
+        function Add ( const AName : String ; AID : Integer ) : TBaseSignal
+        function Find ( const AName : String ) : TBaseSignal
 
-  { TDBGSignals }
+    { TDBGSignals }
 
-  TDBGSignals = class(TBaseSignals)
-  private
-    FDebugger: TDebuggerIntf;  // reference to our debugger
-    function GetItem(const AIndex: Integer): TDBGSignal;
-    procedure SetItem(const AIndex: Integer; const AValue: TDBGSignal);
-  protected
-  public
-    constructor Create(const ADebugger: TDebuggerIntf;
-                       const ASignalClass: TDBGSignalClass);
-    function Add(const AName: String; AID: Integer): TDBGSignal;
-    function Find(const AName: String): TDBGSignal;
-  public
-    property Items[const AIndex: Integer]: TDBGSignal read GetItem
-                                                      write SetItem; default;
-  end deprecated 'To be removed in 5.99';
+    TDBGSignals = class ( TBaseSignals ):
+        private
+        FDebugger : TDebuggerIntf
+        // reference to our debugger
+        function GetItem ( const AIndex : Integer ) : TDBGSignal
+        procedure SetItem ( const AIndex : Integer ; const AValue : TDBGSignal )
+        protected
+        public
+        constructor Create ( const ADebugger : TDebuggerIntf ; const ASignalClass : TDBGSignalClass )
+        function Add ( const AName : String ; AID : Integer ) : TDBGSignal
+        function Find ( const AName : String ) : TDBGSignal
+        public
+        property Items [ const AIndex : Integer ] : TDBGSignal read GetItem write SetItem
+        default
+    deprecated 'To be removed in 5.99'
 
+    TBaseException = IDbgExceptionHandler deprecated 'To be removed in 5.99/ Use IDbgExceptionHandler'
+    TBaseExceptions = IDbgExceptionHandlerList deprecated 'To be removed in 5.99 / Use IDbgExceptionHandlerList'
 
+    {%endregion   ^^^^^  Signals / Exceptions  ^^^^^   }
 
-  TBaseException = IDbgExceptionHandler  deprecated 'To be removed in 5.99/ Use IDbgExceptionHandler';
-  TBaseExceptions = IDbgExceptionHandlerList  deprecated 'To be removed in 5.99 / Use IDbgExceptionHandlerList';
+    (******************************************************************************)
+    (******************************************************************************)
+    (**                                                                          **)
+    (**   D E B U G G E R                                                        **)
+    (**                                                                          **)
+    (******************************************************************************)
+    (******************************************************************************)
 
-{%endregion   ^^^^^  Signals / Exceptions  ^^^^^   }
+    // Breakpoint hit
+    // Process start, process stop
+    // Thread creation, destruction, start, etc.
+    // Library load and unload
+    // DebugOutput calls
+    // Windows events
+    TDBGEventCategory = ( ecBreakpoint , ecProcess , ecThread , ecModule , ecOutput , ecWindows , ecDebugger )
+    // debugger errors and warnings
+    TDBGEventCategories = set of TDBGEventCategory
 
-(******************************************************************************)
-(******************************************************************************)
-(**                                                                          **)
-(**   D E B U G G E R                                                        **)
-(**                                                                          **)
-(******************************************************************************)
-(******************************************************************************)
-
-  TDBGEventCategory = (
-    ecBreakpoint, // Breakpoint hit
-    ecProcess,    // Process start, process stop
-    ecThread,     // Thread creation, destruction, start, etc.
-    ecModule,     // Library load and unload
-    ecOutput,     // DebugOutput calls
-    ecWindows,    // Windows events
-    ecDebugger);  // debugger errors and warnings
-  TDBGEventCategories = set of TDBGEventCategory;
-
-  TDBGEventType = (
-    etDefault,
     // ecBreakpoint category
-    etBreakpointEvaluation,
-    etBreakpointHit,
-    etBreakpointMessage,
-    etBreakpointStackDump,
-    etExceptionRaised,
     // ecModule category
-    etModuleLoad,
-    etModuleUnload,
     // ecOutput category
-    etOutputDebugString,
     // ecProcess category
-    etProcessExit,
-    etProcessStart,
     // ecThread category
-    etThreadExit,
-    etThreadStart,
     // ecWindows category
-    etWindowsMessagePosted,
-    etWindowsMessageSent
-  );
-
-  TDebugCompilerRequirement = (
-    dcrNoExternalDbgInfo,
-    dcrExternalDbgInfoOnly,
-    dcrDwarfOnly,
+    TDBGEventType = ( etDefault , etBreakpointEvaluation , etBreakpointHit , etBreakpointMessage , etBreakpointStackDump , etExceptionRaised , etModuleLoad , etModuleUnload , etOutputDebugString , etProcessExit , etProcessStart , etThreadExit , etThreadStart , etWindowsMessagePosted , etWindowsMessageSent )
 
     // preferred defaults
-    dcrPreferDwarf2Sets,
-    dcrPreferDwarf3
-  );
-  TDebugCompilerRequirements = set of TDebugCompilerRequirement;
+    TDebugCompilerRequirement = ( dcrNoExternalDbgInfo , dcrExternalDbgInfoOnly , dcrDwarfOnly , dcrPreferDwarf2Sets , dcrPreferDwarf3 )
+    TDebugCompilerRequirements = set of TDebugCompilerRequirement
 
-  TDBGFeedbackType = (ftInformation, ftWarning, ftError);
-  TDBGFeedbackResult = (frOk, frStop);
-  TDBGFeedbackResults = set of TDBGFeedbackResult;
+    TDBGFeedbackType = ( ftInformation , ftWarning , ftError )
+    TDBGFeedbackResult = ( frOk , frStop )
+    TDBGFeedbackResults = set of TDBGFeedbackResult
 
-  TDBGEventNotify = procedure(Sender: TObject;
-                              const ACategory: TDBGEventCategory;
-                              const AEventType: TDBGEventType;
-                              const AText: String) of object;
+    TDBGEventNotify = procedure ( Sender : TObject ; const ACategory : TDBGEventCategory ; const AEventType : TDBGEventType ; const AText : String ) of object
 
-  TDebuggerStateChangedEvent = procedure(ADebugger: TDebuggerIntf;
-                                         AOldState: TDBGState) of object;
-  TDebuggerBreakPointHitEvent = procedure(ADebugger: TDebuggerIntf; ABreakPoint: TBaseBreakPoint;
-                                          var ACanContinue: Boolean) of object;
-  TDBGOutputEvent = procedure(Sender: TObject; const AText: String) of object;
-  TDBGCurrentLineEvent = procedure(Sender: TObject;
-                                   const ALocation: TDBGLocationRec) of object;
-  TDBGExceptionEvent = procedure(Sender: TObject; const AExceptionType: TDBGExceptionType;
-                                 const AExceptionClass: String;
-                                 const AExceptionLocation: TDBGLocationRec;
-                                 const AExceptionText: String;
-                                 out AContinue: Boolean) of object;
+    TDebuggerStateChangedEvent = procedure ( ADebugger : TDebuggerIntf ; AOldState : TDBGState ) of object
+    TDebuggerBreakPointHitEvent = procedure ( ADebugger : TDebuggerIntf ; ABreakPoint : TBaseBreakPoint ; var ACanContinue : Boolean ) of object
+    TDBGOutputEvent = procedure ( Sender : TObject ; const AText : String ) of object
+    TDBGCurrentLineEvent = procedure ( Sender : TObject ; const ALocation : TDBGLocationRec ) of object
+    TDBGExceptionEvent = procedure ( Sender : TObject ; const AExceptionType : TDBGExceptionType ; const AExceptionClass : String ; const AExceptionLocation : TDBGLocationRec ; const AExceptionText : String ; out AContinue : Boolean ) of object
 
-  TDBGFeedbackEvent = function(Sender: TObject; const AText, AInfo: String;
-                               AType: TDBGFeedbackType; AButtons: TDBGFeedbackResults
-                              ): TDBGFeedbackResult of object;
+    TDBGFeedbackEvent = function ( Sender : TObject ; const AText , AInfo : String ; AType : TDBGFeedbackType ; AButtons : TDBGFeedbackResults ) : TDBGFeedbackResult of object
 
-  TDBGEvaluateResultCallback = procedure(Sender: TObject; ASuccess: Boolean; ResultText: String;
-    ResultDBGType: TDBGType) of object;
+    TDBGEvaluateResultCallback = procedure ( Sender : TObject ; ASuccess : Boolean ; ResultText : String ; ResultDBGType : TDBGType ) of object
 
-  TDebuggerNotifyReason = (dnrDestroy);
+    TDebuggerNotifyReason = ( dnrDestroy )
 
-  { TDebuggerProperties }
+    { TDebuggerProperties }
 
-  TDebuggerProperties = class(TPersistent)
-  private
-  public
-    constructor Create; virtual;
-    procedure Assign({%H-}Source: TPersistent); override;
-  published
-  end;
-  TDebuggerPropertiesClass= class of TDebuggerProperties;
+    TDebuggerProperties = class ( TPersistent ):
+        private
+        public
+        constructor Create; virtual;
+        procedure Assign ( {%H-} Source : TPersistent ); override;
+        published
+    TDebuggerPropertiesClass = class of TDebuggerProperties
 
-  { TCommonDebuggerProperties
+    { TCommonDebuggerProperties
     properties that all debuggers should/could implement
   }
 
-  TInternalExceptionBreakPoint = (ieRaiseBreakPoint, ieRunErrorBreakPoint, ieBreakErrorBreakPoint);
-  TInternalExceptionBreakPoints = set of TInternalExceptionBreakPoint;
+    TInternalExceptionBreakPoint = ( ieRaiseBreakPoint , ieRunErrorBreakPoint , ieBreakErrorBreakPoint )
+    TInternalExceptionBreakPoints = set of TInternalExceptionBreakPoint
 
-  TCommonDebuggerProperties = class(TDebuggerProperties)
-  private
-    FInternalExceptionBreakPoints: TInternalExceptionBreakPoints;
-  protected const
-    INTERNALEXCEPTIONBREAKPOINTS_DEFAULT = [ieRaiseBreakPoint, ieRunErrorBreakPoint, ieBreakErrorBreakPoint];
-  protected
-    property InternalExceptionBreakPoints: TInternalExceptionBreakPoints
-      read FInternalExceptionBreakPoints write FInternalExceptionBreakPoints default INTERNALEXCEPTIONBREAKPOINTS_DEFAULT;
-  public
-    constructor Create; override;
-    procedure Assign({%H-}Source: TPersistent); override;
-  end;
+    TCommonDebuggerProperties = class ( TDebuggerProperties ):
+        private
+        FInternalExceptionBreakPoints : TInternalExceptionBreakPoints
+        protected
+        const INTERNALEXCEPTIONBREAKPOINTS_DEFAULT = [ ieRaiseBreakPoint , ieRunErrorBreakPoint , ieBreakErrorBreakPoint ]
+        protected
+        property InternalExceptionBreakPoints : TInternalExceptionBreakPoints read FInternalExceptionBreakPoints write FInternalExceptionBreakPoints default INTERNALEXCEPTIONBREAKPOINTS_DEFAULT
+        public
+        constructor Create; override;
+        procedure Assign ( {%H-} Source : TPersistent ); override;
 
-  {$INTERFACES CORBA} // no ref counting needed
+    {$INTERFACES CORBA}
+    // no ref counting needed
 
-  { TDebuggerEventLogInterface
+    { TDebuggerEventLogInterface
     Methods for the EventLogger that a debugger may call
   }
-  //TODO: remove TDebuggerIntf.OnEvent
+    //TODO: remove TDebuggerIntf.OnEvent
 
-  TDebuggerEventLogInterface = interface ['{92C1E508-E6EB-444E-8E75-566D3C8E49B0}']
-    procedure LogCustomEvent(const ACategory: TDBGEventCategory;
-                const AEventType: TDBGEventType; const AText: String);
-    procedure LogEventBreakPointHit(const ABreakpoint: TDBGBreakPoint; const ALocation: TDBGLocationRec);
-    procedure LogEventWatchPointTriggered(const ABreakpoint: TDBGBreakPoint;
-                const ALocation: TDBGLocationRec; const AOldWatchedVal, ANewWatchedVal: String);
-    procedure LogEventWatchPointScope(const ABreakpoint: TDBGBreakPoint;
-                const ALocation: TDBGLocationRec);
-  end;
+    TDebuggerEventLogInterface = interface:
+        [ '{92C1E508-E6EB-444E-8E75-566D3C8E49B0}' ] procedure LogCustomEvent ( const ACategory : TDBGEventCategory ; const AEventType : TDBGEventType ; const AText : String )
+        procedure LogEventBreakPointHit ( const ABreakpoint : TDBGBreakPoint ; const ALocation : TDBGLocationRec )
+        procedure LogEventWatchPointTriggered ( const ABreakpoint : TDBGBreakPoint ; const ALocation : TDBGLocationRec ; const AOldWatchedVal , ANewWatchedVal : String )
+        procedure LogEventWatchPointScope ( const ABreakpoint : TDBGBreakPoint ; const ALocation : TDBGLocationRec )
 
-  //TDebuggerActionInterface = interface
-  //  // prompt user
-  //end;
+    //TDebuggerActionInterface = interface
+    //  // prompt user
+    //end;
 
-  { TDebuggerIntf }
+    { TDebuggerIntf }
 
-  TDebuggerIntf = class
-  private
-    FArguments: String;
-    FBreakPoints: TDBGBreakPoints;
-    FDebuggerEnvironment: TStrings;
-    FCurEnvironment: TStrings;
-    FDisassembler: TDBGDisassembler;
-    FEnabledFeatures: TDBGFeatures;
-    FEnvironment: TStrings;
-    FErrorStateInfo: String;
-    FErrorStateMessage: String;
-    FExceptions: IDbgExceptionHandlerList;
-    FExcludedRoutines: IDbgExcludedRoutinesIntf;
-    FExitCode: Integer;
-    FExternalDebugger: String;
-    FFileName: String;
-    FTargetIoStdErrFileName: String;
-    FTargetIoStdInFileName: String;
-    FTargetIoStdOutFileName: String;
-    FTargetIoStdErrMode: TLzDbgTargetIoMode;
-    FTargetIoStdInMode: TLzDbgTargetIoMode;
-    FTargetIoStdOutMode: TLzDbgTargetIoMode;
-    FIsInReset: Boolean;
-    FLocals: TLocalsSupplier;
-    FLineInfo: TDBGLineInfo;
-    //FUnitInfoProvider, FInternalUnitInfoProvider: TDebuggerUnitInfoProvider;
-    FOnBeforeState: TDebuggerStateChangedEvent;
-    FOnConsoleOutput: TDBGOutputEvent;
-    FOnFeedback: TDBGFeedbackEvent;
-    FOnIdle: TNotifyEvent;
-    FRegisters: TRegisterSupplier;
-    FShowConsole: Boolean;
-    FSignals: TDBGSignals;
-    FSkipStopMessage: Boolean;
-    FState: TDBGState;
-    FCallStack: TCallStackSupplier;
-    FWatches: TWatchesSupplier;
-    FThreads: TThreadsSupplier;
-    FEventLogHandler: TDebuggerEventLogInterface;
-    FOnCurrent: TDBGCurrentLineEvent;
-    FOnException: TDBGExceptionEvent;
-    FOnOutput: TDBGOutputEvent;
-    FOnDbgOutput: TDBGOutputEvent;
-    FOnDbgEvent: TDBGEventNotify;
-    FOnState: TDebuggerStateChangedEvent;
-    FOnBreakPointHit: TDebuggerBreakPointHitEvent;
-    FWorkingDir: String;
-    FDestroyNotificationList: array [TDebuggerNotifyReason] of TMethodList;
-    FReleaseLock: Integer;
-    procedure DebuggerEnvironmentChanged(Sender: TObject);
-    procedure EnvironmentChanged(Sender: TObject);
-    function GetRunErrorText(ARunError: Integer): string;
-    //function GetUnitInfoProvider: TDebuggerUnitInfoProvider;
-    function  GetState: TDBGState;
-    function GetWatches: IDbgWatchesSupplierIntf;
-    function  ReqCmd(const ACommand: TDBGCommand;
-                     const AParams: array of const): Boolean; overload;
-    function  ReqCmd(const ACommand: TDBGCommand;
-                     const AParams: array of const;
-                     const ACallback: TMethod): Boolean;
-    procedure SetDebuggerEnvironment (const AValue: TStrings ); overload;
-    procedure SetEnabledFeatures(AValue: TDBGFeatures);
-    procedure SetEnvironment(const AValue: TStrings);
-    procedure SetExcludedRoutines(AValue: IDbgExcludedRoutinesIntf);
-    procedure SetFileName(const AValue: String);
-  protected
-    procedure ResetStateToIdle; virtual;
-    function  CreateBreakPoints: TDBGBreakPoints; virtual;
-    function  CreateLocals: TLocalsSupplier; virtual;
-    function  CreateLineInfo: TDBGLineInfo; virtual;
-    function  CreateRegisters: TRegisterSupplier; virtual;
-    function  CreateCallStack: TCallStackSupplier; virtual;
-    function  CreateDisassembler: TDBGDisassembler; virtual;
-    function  CreateWatches: TWatchesSupplier; virtual;
-    function  CreateThreads: TThreadsSupplier; virtual;
-    function  CreateSignals: TDBGSignals; virtual;
-    procedure DoExcludedRoutinesChanged; virtual;
-    procedure DoCurrent(const ALocation: TDBGLocationRec);
-    procedure DoDbgOutput(const AText: String);
-    procedure DoDbgEvent(const ACategory: TDBGEventCategory; const AEventType: TDBGEventType; const AText: String);
-      deprecated 'switch to EventLogHandler';
-    procedure DoException(const AExceptionType: TDBGExceptionType;
-                          const AExceptionClass: String;
-                          const AExceptionLocation: TDBGLocationRec;
-                          const AExceptionText: String;
-                          out AContinue: Boolean);
-    procedure DoOutput(const AText: String);
-    procedure DoBreakpointHit(const ABreakPoint: TBaseBreakPoint; var ACanContinue: Boolean);
-    procedure DoBeforeState(const OldState: TDBGState); virtual;
-    procedure DoState(const OldState: TDBGState); virtual;
-    function  ChangeFileName: Boolean; virtual;
-    function  GetCommands: TDBGCommands; virtual;
-    class function  GetSupportedCommands: TDBGCommands; virtual;
-    function  GetTargetWidth: Byte; virtual;
-    function  GetWaiting: Boolean; virtual;
-    function  GetIsIdle: Boolean; virtual;
-    function  RequestCommand(const ACommand: TDBGCommand;
-                             const AParams: array of const;
-                             const ACallback: TMethod): Boolean;
-                             virtual; abstract; // True if succesful
-    procedure SetExitCode(const AValue: Integer);
-    procedure SetState(const AValue: TDBGState);
-    procedure SetErrorState(const AMsg: String; const AInfo: String = '');
-    procedure DoRelease; virtual;
-    // prevent destruction while nested in any call
-    procedure LockRelease; virtual;
-    procedure UnlockRelease; virtual;
-    function GetPseudoTerminal: TPseudoTerminal; virtual;
-    property InternalFilename: string read FFileName write FFileName; //experimental
-  public
-    class function Caption: String; virtual;         // The name of the debugger as shown in the debuggeroptions
-    class function ExePaths: String; virtual;        // The default locations of the exe
-    class function ExeBaseName: String; virtual;        // The default locations of the exe
-    class function ExePathsMruGroup: TDebuggerClass; virtual;        // The default locations of the exe
-    class function HasExePath: boolean; virtual; deprecated; // use NeedsExePath instead
-    class function NeedsExePath: boolean; virtual;        // If the debugger needs to have an exe path
-    class function RequiredCompilerOpts(ATargetCPU, ATargetOS: String): TDebugCompilerRequirements; virtual;
-    class function SupportedFeatures: TDBGFeatures; virtual;
+    TDebuggerIntf = class:
+        private
+        FArguments : String
+        FBreakPoints : TDBGBreakPoints
+        FDebuggerEnvironment : TStrings
+        FCurEnvironment : TStrings
+        FDisassembler : TDBGDisassembler
+        FEnabledFeatures : TDBGFeatures
+        FEnvironment : TStrings
+        FErrorStateInfo : String
+        FErrorStateMessage : String
+        FExceptions : IDbgExceptionHandlerList
+        FExcludedRoutines : IDbgExcludedRoutinesIntf
+        FExitCode : Integer
+        FExternalDebugger : String
+        FFileName : String
+        FTargetIoStdErrFileName : String
+        FTargetIoStdInFileName : String
+        FTargetIoStdOutFileName : String
+        FTargetIoStdErrMode : TLzDbgTargetIoMode
+        FTargetIoStdInMode : TLzDbgTargetIoMode
+        FTargetIoStdOutMode : TLzDbgTargetIoMode
+        FIsInReset : Boolean
+        FLocals : TLocalsSupplier
+        FLineInfo : TDBGLineInfo
+        //FUnitInfoProvider, FInternalUnitInfoProvider: TDebuggerUnitInfoProvider;
+        FOnBeforeState : TDebuggerStateChangedEvent
+        FOnConsoleOutput : TDBGOutputEvent
+        FOnFeedback : TDBGFeedbackEvent
+        FOnIdle : TNotifyEvent
+        FRegisters : TRegisterSupplier
+        FShowConsole : Boolean
+        FSignals : TDBGSignals
+        FSkipStopMessage : Boolean
+        FState : TDBGState
+        FCallStack : TCallStackSupplier
+        FWatches : TWatchesSupplier
+        FThreads : TThreadsSupplier
+        FEventLogHandler : TDebuggerEventLogInterface
+        FOnCurrent : TDBGCurrentLineEvent
+        FOnException : TDBGExceptionEvent
+        FOnOutput : TDBGOutputEvent
+        FOnDbgOutput : TDBGOutputEvent
+        FOnDbgEvent : TDBGEventNotify
+        FOnState : TDebuggerStateChangedEvent
+        FOnBreakPointHit : TDebuggerBreakPointHitEvent
+        FWorkingDir : String
+        FDestroyNotificationList : array [ TDebuggerNotifyReason ] of TMethodList
+        FReleaseLock : Integer
+        procedure DebuggerEnvironmentChanged ( Sender : TObject )
+        procedure EnvironmentChanged ( Sender : TObject )
+        function GetRunErrorText ( ARunError : Integer ) : string
+        //function GetUnitInfoProvider: TDebuggerUnitInfoProvider;
+        function GetState : TDBGState
+        function GetWatches : IDbgWatchesSupplierIntf
+        function ReqCmd ( const ACommand : TDBGCommand ; const AParams : array of const ) : Boolean; overload;
+        function ReqCmd ( const ACommand : TDBGCommand ; const AParams : array of const ; const ACallback : TMethod ) : Boolean
+        procedure SetDebuggerEnvironment ( const AValue : TStrings ); overload;
+        procedure SetEnabledFeatures ( AValue : TDBGFeatures )
+        procedure SetEnvironment ( const AValue : TStrings )
+        procedure SetExcludedRoutines ( AValue : IDbgExcludedRoutinesIntf )
+        procedure SetFileName ( const AValue : String )
+        protected
+        procedure ResetStateToIdle; virtual;
+        function CreateBreakPoints : TDBGBreakPoints; virtual;
+        function CreateLocals : TLocalsSupplier; virtual;
+        function CreateLineInfo : TDBGLineInfo; virtual;
+        function CreateRegisters : TRegisterSupplier; virtual;
+        function CreateCallStack : TCallStackSupplier; virtual;
+        function CreateDisassembler : TDBGDisassembler; virtual;
+        function CreateWatches : TWatchesSupplier; virtual;
+        function CreateThreads : TThreadsSupplier; virtual;
+        function CreateSignals : TDBGSignals; virtual;
+        procedure DoExcludedRoutinesChanged; virtual;
+        procedure DoCurrent ( const ALocation : TDBGLocationRec )
+        procedure DoDbgOutput ( const AText : String )
+        procedure DoDbgEvent ( const ACategory : TDBGEventCategory ; const AEventType : TDBGEventType ; const AText : String ); deprecated 'switch to EventLogHandler';
+        procedure DoException ( const AExceptionType : TDBGExceptionType ; const AExceptionClass : String ; const AExceptionLocation : TDBGLocationRec ; const AExceptionText : String ; out AContinue : Boolean )
+        procedure DoOutput ( const AText : String )
+        procedure DoBreakpointHit ( const ABreakPoint : TBaseBreakPoint ; var ACanContinue : Boolean )
+        procedure DoBeforeState ( const OldState : TDBGState ); virtual;
+        procedure DoState ( const OldState : TDBGState ); virtual;
+        function ChangeFileName : Boolean; virtual;
+        function GetCommands : TDBGCommands; virtual;
+        class function GetSupportedCommands : TDBGCommands; virtual;
+        function GetTargetWidth : Byte; virtual;
+        function GetWaiting : Boolean; virtual;
+        function GetIsIdle : Boolean; virtual;
+        // True if succesful
+        function RequestCommand ( const ACommand : TDBGCommand ; const AParams : array of const ; const ACallback : TMethod ) : Boolean; virtual; abstract;
+        procedure SetExitCode ( const AValue : Integer )
+        procedure SetState ( const AValue : TDBGState )
+        procedure SetErrorState ( const AMsg : String ; const AInfo : String = '' )
+        // prevent destruction while nested in any call
+        procedure DoRelease; virtual;
+        procedure LockRelease; virtual;
+        procedure UnlockRelease; virtual;
+        function GetPseudoTerminal : TPseudoTerminal; virtual;
+        property InternalFilename : string read FFileName write FFileName
+        //experimental
+        public
+        // The name of the debugger as shown in the debuggeroptions
+        class function Caption : String; virtual;
+        // The default locations of the exe
+        class function ExePaths : String; virtual;
+        // The default locations of the exe
+        class function ExeBaseName : String; virtual;
+        // The default locations of the exe
+        class function ExePathsMruGroup : TDebuggerClass; virtual;
+        // use NeedsExePath instead
+        class function HasExePath : boolean; virtual; deprecated;
+        // If the debugger needs to have an exe path
+        class function NeedsExePath : boolean; virtual;
+        class function RequiredCompilerOpts ( ATargetCPU , ATargetOS : String ) : TDebugCompilerRequirements; virtual;
+        // debugger properties
+        class function SupportedFeatures : TDBGFeatures; virtual;
+        // Creates debuggerproperties
+        class function CreateProperties : TDebuggerProperties; virtual;
+        class function GetProperties : TDebuggerProperties
+        // Get the current properties
+        //class procedure SetProperties(const AProperties: TDebuggerProperties); // Set the current properties
 
-    // debugger properties
-    class function CreateProperties: TDebuggerProperties; virtual;         // Creates debuggerproperties
-    class function GetProperties: TDebuggerProperties;                     // Get the current properties
-    //class procedure SetProperties(const AProperties: TDebuggerProperties); // Set the current properties
-
-    (* TODO:
+        (* TODO:
        This method is a workaround for http://bugs.freepascal.org/view.php?id=21834
        See main.pp 12188 function TMainIDE.DoInitProjectRun: TModalResult;
        See debugmanager function TDebugManager.InitDebugger: Boolean;
        Checks could be performed in SetFileName, invalidating debuggerstate
        Errors should also be reported by debugger
     *)
-    class function  RequiresLocalExecutable: Boolean; virtual;
-    procedure TestCmd(const ACommand: String); virtual;// For internal debugging purposes
-  public
-    constructor Create(const AExternalDebugger: String); virtual;
-    destructor Destroy; override;
+        class function RequiresLocalExecutable : Boolean; virtual;
+        // For internal debugging purposes
+        procedure TestCmd ( const ACommand : String ); virtual;
+        public
+        constructor Create ( const AExternalDebugger : String ); virtual;
+        destructor Destroy; override;
+        // Initializes the debugger
+        procedure Init; virtual;
+        // Kills the debugger
+        procedure Done; virtual;
+        procedure Release
+        // Free/Destroy self
+        procedure Run
+        // Starts / continues debugging
+        procedure Pause
+        // Stops running
+        procedure Stop
+        // quit debugging
+        procedure StepOver
+        procedure StepInto
+        procedure StepOverInstr
+        procedure StepIntoInstr
+        procedure StepOut
+        procedure ContinueLastStep
+        procedure StepTo ( const ASource : String ; const ALine : Integer )
+        // Executes til a certain point
+        procedure RunTo ( const ASource : String ; const ALine : Integer )
+        // Executes til a certain point
+        procedure JumpTo ( const ASource : String ; const ALine : Integer )
+        // No execute, only set exec point
+        procedure Attach ( AProcessID : String )
+        procedure AttachToTargetStarter ( AProcessID : String )
+        procedure Detach
+        procedure SendConsoleInput ( AText : String )
+        function Evaluate ( const AExpression : String ; ACallback : TDBGEvaluateResultCallback ; EvalFlags : TWatcheEvaluateFlags = [ ] ) : Boolean
+        // Evaluates the given expression, returns true if valid
+        function GetProcessList ( {%H-} AList : TRunningProcessInfoList ) : boolean; virtual;
+        function Modify ( const AExpression , AValue : String ) : Boolean
+        // Modifies the given expression, returns true if valid
+        function Disassemble ( AAddr : TDbgPtr ; ABackward : Boolean ; out ANextAddr : TDbgPtr ; out ADump , AStatement , AFile : String ; out ALine : Integer ) : Boolean; deprecated;
+        function GetLocation : TDBGLocationRec; virtual;
+        procedure LockCommandProcessing; virtual;
+        procedure UnLockCommandProcessing; virtual;
+        procedure BeginReset; virtual;
+        function NeedReset : Boolean; virtual;
+        property IsInReset : Boolean read FIsInReset
+        procedure AddNotifyEvent ( AReason : TDebuggerNotifyReason ; AnEvent : TNotifyEvent )
+        procedure RemoveNotifyEvent ( AReason : TDebuggerNotifyReason ; AnEvent : TNotifyEvent )
+        procedure SetSkipStopMessage
+        public
+        procedure SetConsoleWinPos ( ALeft , ATop : Integer ); virtual;
+        procedure UnSetConsoleWinPos; virtual;
+        procedure SetConsoleWinSize ( AWidth , AHeight : Integer ); virtual;
+        procedure UnSetConsoleWinSize; virtual;
+        procedure SetConsoleWinBuffer ( AColumns , ARows : Integer ); virtual;
+        procedure UnSetConsoleWinBuffer; virtual;
+        property TargetIoStdInMode : TLzDbgTargetIoMode read FTargetIoStdInMode write FTargetIoStdInMode
+        property TargetIoStdOutMode : TLzDbgTargetIoMode read FTargetIoStdOutMode write FTargetIoStdOutMode
+        property TargetIoStdErrMode : TLzDbgTargetIoMode read FTargetIoStdErrMode write FTargetIoStdErrMode
+        property TargetIoStdInFileName : String read FTargetIoStdInFileName write FTargetIoStdInFileName
+        property TargetIoStdOutFileName : String read FTargetIoStdOutFileName write FTargetIoStdOutFileName
+        property TargetIoStdErrFileName : String read FTargetIoStdErrFileName write FTargetIoStdErrFileName
 
-    procedure Init; virtual;                         // Initializes the debugger
-    procedure Done; virtual;                         // Kills the debugger
-    procedure Release;                               // Free/Destroy self
-    procedure Run;                                   // Starts / continues debugging
-    procedure Pause;                                 // Stops running
-    procedure Stop;                                  // quit debugging
-    procedure StepOver;
-    procedure StepInto;
-    procedure StepOverInstr;
-    procedure StepIntoInstr;
-    procedure StepOut;
-    procedure ContinueLastStep;
-    procedure StepTo(const ASource: String; const ALine: Integer);                // Executes til a certain point
-    procedure RunTo(const ASource: String; const ALine: Integer);                // Executes til a certain point
-    procedure JumpTo(const ASource: String; const ALine: Integer);               // No execute, only set exec point
-    procedure Attach(AProcessID: String);
-    procedure AttachToTargetStarter(AProcessID: String);
-    procedure Detach;
-    procedure SendConsoleInput(AText: String);
-    function  Evaluate(const AExpression: String; ACallback: TDBGEvaluateResultCallback;
-                       EvalFlags: TWatcheEvaluateFlags = []): Boolean;                     // Evaluates the given expression, returns true if valid
-    function GetProcessList({%H-}AList: TRunningProcessInfoList): boolean; virtual;
-    function  Modify(const AExpression, AValue: String): Boolean;                // Modifies the given expression, returns true if valid
-    function  Disassemble(AAddr: TDbgPtr; ABackward: Boolean; out ANextAddr: TDbgPtr;
-                          out ADump, AStatement, AFile: String; out ALine: Integer): Boolean; deprecated;
-    function GetLocation: TDBGLocationRec; virtual;
-    procedure LockCommandProcessing; virtual;
-    procedure UnLockCommandProcessing; virtual;
-    procedure BeginReset; virtual;
-    function  NeedReset: Boolean; virtual;
-    property  IsInReset: Boolean read FIsInReset;
-    procedure AddNotifyEvent(AReason: TDebuggerNotifyReason; AnEvent: TNotifyEvent);
-    procedure RemoveNotifyEvent(AReason: TDebuggerNotifyReason; AnEvent: TNotifyEvent);
-    procedure SetSkipStopMessage;
-  public
-    procedure SetConsoleWinPos(ALeft, ATop: Integer); virtual;
-    procedure UnSetConsoleWinPos; virtual;
-    procedure SetConsoleWinSize(AWidth, AHeight: Integer); virtual;
-    procedure UnSetConsoleWinSize; virtual;
-    procedure SetConsoleWinBuffer(AColumns, ARows: Integer); virtual;
-    procedure UnSetConsoleWinBuffer; virtual;
+        property Arguments : String read FArguments write FArguments
+        // Arguments feed to the program
+        property BreakPoints : TDBGBreakPoints read FBreakPoints
+        // list of all breakpoints
+        property CallStack : TCallStackSupplier read FCallStack
+        property Disassembler : TDBGDisassembler read FDisassembler
+        property Commands : TDBGCommands read GetCommands
+        // All current available commands of the debugger
+        property DebuggerEnvironment : TStrings read FDebuggerEnvironment write SetDebuggerEnvironment
+        // The environment passed to the debugger process
+        property Environment : TStrings read FEnvironment write SetEnvironment
+        // The environment passed to the debuggee
+        property Exceptions : IDbgExceptionHandlerList read FExceptions write FExceptions
+        // A list of exceptions we should ignore
+        property RunErrorText [ ARunError : Integer ] : string read GetRunErrorText
+        property ExitCode : Integer read FExitCode
+        property ExternalDebugger : String read FExternalDebugger
+        // The name of the debugger executable
+        property FileName : String read FFileName write SetFileName
+        // The name of the exe to be debugged
+        property Locals : TLocalsSupplier read FLocals
+        // list of all localvars etc
+        property LineInfo : TDBGLineInfo read FLineInfo
+        // list of all source LineInfo
+        property Registers : TRegisterSupplier read FRegisters
+        // list of all registers
+        property Signals : TDBGSignals read FSignals
+        // A list of actions for signals we know
+        property ExcludedRoutines : IDbgExcludedRoutinesIntf read FExcludedRoutines write SetExcludedRoutines
+        property ShowConsole : Boolean read FShowConsole write FShowConsole
+        // Indicates if the debugger should create a console for the debuggee
+        property PseudoTerminal : TPseudoTerminal read GetPseudoTerminal
+        experimental
+        // 'may be replaced with a more general API';
+        property State : TDBGState read FState
+        // The current state of the debugger
+        property SupportedCommands : TDBGCommands read GetSupportedCommands
+        // All available commands of the debugger
+        class function SupportedCommandsFor ( AState : TDBGState ) : TDBGCommands; virtual;
+        property TargetWidth : Byte read GetTargetWidth
+        // Currently only 32 or 64
+        //property Waiting: Boolean read GetWaiting;                                   // Set when the debugger is wating for a command to complete
+        property WatchSupplier : IDbgWatchesSupplierIntf read GetWatches
+        // list of all watches etc
+        property Watches : TWatchesSupplier read FWatches
+        // list of all watches etc
+        property Threads : TThreadsSupplier read FThreads
+        property WorkingDir : String read FWorkingDir write FWorkingDir
+        // The working dir of the exe being debugged
+        property IsIdle : Boolean read GetIsIdle
+        // Nothing queued
+        property ErrorStateMessage : String read FErrorStateMessage
+        property ErrorStateInfo : String read FErrorStateInfo
+        property SkipStopMessage : Boolean read FSkipStopMessage
+        property EnabledFeatures : TDBGFeatures read FEnabledFeatures write SetEnabledFeatures
+        //property UnitInfoProvider: TDebuggerUnitInfoProvider                        // Provided by DebugBoss, to map files to packages or project
+        //         read GetUnitInfoProvider write FUnitInfoProvider;
+        // Events
+        property EventLogHandler : TDebuggerEventLogInterface read FEventLogHandler write FEventLogHandler
+        property OnCurrent : TDBGCurrentLineEvent read FOnCurrent write FOnCurrent
+        // Passes info about the current line being debugged
+        property OnDbgOutput : TDBGOutputEvent read FOnDbgOutput write FOnDbgOutput
+        // Passes all debuggeroutput
+        property OnDbgEvent : TDBGEventNotify read FOnDbgEvent write FOnDbgEvent
+        // Passes recognized debugger events, like library load or unload
+        deprecated 'switch to EventLogHandler'
+        property OnException : TDBGExceptionEvent read FOnException write FOnException
+        // Fires when the debugger received an ecxeption
+        property OnOutput : TDBGOutputEvent read FOnOutput write FOnOutput
+        // Passes all output of the debugged target
+        property OnBeforeState : TDebuggerStateChangedEvent read FOnBeforeState write FOnBeforeState
+        // Fires when the current state of the debugger changes
+        property OnState : TDebuggerStateChangedEvent read FOnState write FOnState
+        // Fires when the current state of the debugger changes
+        property OnBreakPointHit : TDebuggerBreakPointHitEvent read FOnBreakPointHit write FOnBreakPointHit
+        // Fires when the program is paused at a breakpoint
+        property OnConsoleOutput : TDBGOutputEvent read FOnConsoleOutput write FOnConsoleOutput
+        // Passes Application Console Output
+        property OnFeedback : TDBGFeedbackEvent read FOnFeedback write FOnFeedback
+        property OnIdle : TNotifyEvent read FOnIdle write FOnIdle
+        // Called if all outstanding requests are processed (queue empty)
 
-    property TargetIoStdInMode:  TLzDbgTargetIoMode read FTargetIoStdInMode  write FTargetIoStdInMode;
-    property TargetIoStdOutMode: TLzDbgTargetIoMode read FTargetIoStdOutMode write FTargetIoStdOutMode;
-    property TargetIoStdErrMode: TLzDbgTargetIoMode read FTargetIoStdErrMode write FTargetIoStdErrMode;
-    property TargetIoStdInFileName:  String read FTargetIoStdInFileName  write FTargetIoStdInFileName;
-    property TargetIoStdOutFileName: String read FTargetIoStdOutFileName write FTargetIoStdOutFileName;
-    property TargetIoStdErrFileName: String read FTargetIoStdErrFileName write FTargetIoStdErrFileName;
+    { TBaseDebugManagerIntf }
 
-    property Arguments: String read FArguments write FArguments;                 // Arguments feed to the program
-    property BreakPoints: TDBGBreakPoints read FBreakPoints;                     // list of all breakpoints
-    property CallStack: TCallStackSupplier read FCallStack;
-    property Disassembler: TDBGDisassembler read FDisassembler;
-    property Commands: TDBGCommands read GetCommands;                            // All current available commands of the debugger
-    property DebuggerEnvironment: TStrings read FDebuggerEnvironment
-                                           write SetDebuggerEnvironment;         // The environment passed to the debugger process
-    property Environment: TStrings read FEnvironment write SetEnvironment;       // The environment passed to the debuggee
-    property Exceptions: IDbgExceptionHandlerList read FExceptions write FExceptions;      // A list of exceptions we should ignore
-    property RunErrorText [ARunError: Integer]: string read GetRunErrorText;
-    property ExitCode: Integer read FExitCode;
-    property ExternalDebugger: String read FExternalDebugger;                    // The name of the debugger executable
-    property FileName: String read FFileName write SetFileName;                  // The name of the exe to be debugged
-    property Locals: TLocalsSupplier read FLocals;                                    // list of all localvars etc
-    property LineInfo: TDBGLineInfo read FLineInfo;                              // list of all source LineInfo
-    property Registers: TRegisterSupplier read FRegisters;                           // list of all registers
-    property Signals: TDBGSignals read FSignals;                                 // A list of actions for signals we know
-    property ExcludedRoutines: IDbgExcludedRoutinesIntf read FExcludedRoutines write SetExcludedRoutines;
-    property ShowConsole: Boolean read FShowConsole write FShowConsole;          // Indicates if the debugger should create a console for the debuggee
-    property PseudoTerminal: TPseudoTerminal read GetPseudoTerminal; experimental; // 'may be replaced with a more general API';
-    property State: TDBGState read FState;                                       // The current state of the debugger
-    property SupportedCommands: TDBGCommands read GetSupportedCommands;          // All available commands of the debugger
-    class function SupportedCommandsFor(AState: TDBGState): TDBGCommands; virtual;
-    property TargetWidth: Byte read GetTargetWidth;                              // Currently only 32 or 64
-    //property Waiting: Boolean read GetWaiting;                                   // Set when the debugger is wating for a command to complete
-    property WatchSupplier: IDbgWatchesSupplierIntf read GetWatches;                                 // list of all watches etc
-    property Watches: TWatchesSupplier read FWatches;                                 // list of all watches etc
-    property Threads: TThreadsSupplier read FThreads;
-    property WorkingDir: String read FWorkingDir write FWorkingDir;              // The working dir of the exe being debugged
-    property IsIdle: Boolean read GetIsIdle;                                     // Nothing queued
-    property ErrorStateMessage: String read FErrorStateMessage;
-    property ErrorStateInfo: String read FErrorStateInfo;
-    property SkipStopMessage: Boolean read FSkipStopMessage;
-    property EnabledFeatures: TDBGFeatures read FEnabledFeatures write SetEnabledFeatures;
-    //property UnitInfoProvider: TDebuggerUnitInfoProvider                        // Provided by DebugBoss, to map files to packages or project
-    //         read GetUnitInfoProvider write FUnitInfoProvider;
-    // Events
-    property EventLogHandler: TDebuggerEventLogInterface read FEventLogHandler write FEventLogHandler;
-    property OnCurrent: TDBGCurrentLineEvent read FOnCurrent write FOnCurrent;   // Passes info about the current line being debugged
-    property OnDbgOutput: TDBGOutputEvent read FOnDbgOutput write FOnDbgOutput;  // Passes all debuggeroutput
-    property OnDbgEvent: TDBGEventNotify read FOnDbgEvent write FOnDbgEvent;     // Passes recognized debugger events, like library load or unload
-      deprecated 'switch to EventLogHandler';
-    property OnException: TDBGExceptionEvent read FOnException write FOnException;  // Fires when the debugger received an ecxeption
-    property OnOutput: TDBGOutputEvent read FOnOutput write FOnOutput;           // Passes all output of the debugged target
-    property OnBeforeState: TDebuggerStateChangedEvent read FOnBeforeState write FOnBeforeState;   // Fires when the current state of the debugger changes
-    property OnState: TDebuggerStateChangedEvent read FOnState write FOnState;   // Fires when the current state of the debugger changes
-    property OnBreakPointHit: TDebuggerBreakPointHitEvent read FOnBreakPointHit write FOnBreakPointHit;   // Fires when the program is paused at a breakpoint
-    property OnConsoleOutput: TDBGOutputEvent read FOnConsoleOutput write FOnConsoleOutput;  // Passes Application Console Output
-    property OnFeedback: TDBGFeedbackEvent read FOnFeedback write FOnFeedback;
-    property OnIdle: TNotifyEvent read FOnIdle write FOnIdle;                    // Called if all outstanding requests are processed (queue empty)
-  end;
+    TBaseDebugManagerIntf = class ( TComponent ):
+        public
+        type
+            TStringFunction = function ( const aValue : string ) : string
 
-  { TBaseDebugManagerIntf }
+        protected
+        class function GetDebuggerClass ( const AIndex : Integer ) : TDebuggerClass; static;
+        class function GetDebuggerClassByName ( const AIndex : String ) : TDebuggerClass; static;
+        function FindDebuggerClass ( const Astring : String ) : TDebuggerClass
+        public
+        procedure RequestWatchData ( AWatchValue : IDbgWatchValueIntf ); virtual; abstract;
+        public
+        class function DebuggerCount : Integer
 
-  TBaseDebugManagerIntf = class(TComponent)
-  public type
-    TStringFunction = function(const aValue: string): string;
+        class property
+        Debuggers [ const AIndex : Integer ] : TDebuggerClass read GetDebuggerClass
+        class property
+        DebuggersByClassName [ const AIndex : String ] : TDebuggerClass read GetDebuggerClassByName
 
-  protected
-    class function GetDebuggerClass(const AIndex: Integer): TDebuggerClass;static;
-    class function GetDebuggerClassByName(const AIndex: String): TDebuggerClass; static;
-    function FindDebuggerClass(const Astring: String): TDebuggerClass;
-  public
-    procedure RequestWatchData(AWatchValue: IDbgWatchValueIntf); virtual; abstract;
-  public
-    class function DebuggerCount: Integer;
-
-    class property Debuggers[const AIndex: Integer]: TDebuggerClass read GetDebuggerClass;
-    class property DebuggersByClassName[const AIndex: String]: TDebuggerClass read GetDebuggerClassByName;
-  end;
-
-(* RegisterDebugger
+    (* RegisterDebugger
    Should be run in the initialization section of one of the units of the package.
    The PackageManager's call to "Register()" (as part of RegisterPackage / RegisterUnit is to late.
 *)
-procedure RegisterDebugger(const ADebuggerClass: TDebuggerClass);
-function MinDbgPtr(a, b: TDBGPtr): TDBGPtr;inline; overload;
-
-function dbgs(AState: TDBGState): String; overload;
-function dbgs(ADataState: TDebuggerDataState): String; overload;
-function dbgs(AKind: TDBGSymbolKind): String; overload;
-function dbgs(AnAttribute: TDBGSymbolAttribute): String; overload;
-function dbgs(AnAttributes: TDBGSymbolAttributes): String; overload;
-function dbgs(ADisassRange: TDBGDisassemblerEntryRange): String; overload;
-function dbgs(const AnAddr: TDisassemblerAddress): string; overload;
-function dbgs(ACategory: TDBGEventCategory): String; overload;
-function dbgs(AFlag: TWatcheEvaluateFlag): String; overload;
-function dbgs(AFlags: TWatcheEvaluateFlags): String; overload;
-function dbgs(AName: TDBGCommand): String; overload;
-
+procedure RegisterDebugger ( const ADebuggerClass : TDebuggerClass )
+function MinDbgPtr ( a , b : TDBGPtr ) : TDBGPtr; inline; overload;
+function dbgs ( AState : TDBGState ) : String; overload;
+function dbgs ( ADataState : TDebuggerDataState ) : String; overload;
+function dbgs ( AKind : TDBGSymbolKind ) : String; overload;
+function dbgs ( AnAttribute : TDBGSymbolAttribute ) : String; overload;
+function dbgs ( AnAttributes : TDBGSymbolAttributes ) : String; overload;
+function dbgs ( ADisassRange : TDBGDisassemblerEntryRange ) : String; overload;
+function dbgs ( const AnAddr : TDisassemblerAddress ) : string; overload;
+function dbgs ( ACategory : TDBGEventCategory ) : String; overload;
+function dbgs ( AFlag : TWatcheEvaluateFlag ) : String; overload;
+function dbgs ( AFlags : TWatcheEvaluateFlags ) : String; overload;
+function dbgs ( AName : TDBGCommand ) : String; overload;
 var
-  DbgStateChangeCounter: Integer = 0;  // workaround for state changes during TWatchValue.GetValue
-  DebugBossManager: TBaseDebugManagerIntf;
+    DbgStateChangeCounter : Integer = 0
+    // workaround for state changes during TWatchValue.GetValue
+    DebugBossManager : TBaseDebugManagerIntf
 
 implementation
 
 var
-  DBG_STATE, DBG_EVENTS, DBG_STATE_EVENT, DBG_DATA_MONITORS,
-  DBG_VERBOSE, DBG_WARNINGS, DBG_DISASSEMBLER: PLazLoggerLogGroup;
+    DBG_STATE , DBG_EVENTS , DBG_STATE_EVENT , DBG_DATA_MONITORS , DBG_VERBOSE , DBG_WARNINGS , DBG_DISASSEMBLER : PLazLoggerLogGroup
 
 const
-  COMMANDMAP: array[TDBGState] of TDBGCommands = (
-  {dsNone } [],
-  {dsIdle } [dcRun, dcStepOver, dcStepInto, dcStepOverInstr, dcStepIntoInstr, dcRunTo,
-             dcAttach, dcAttachToTargetStarter, dcBreak, dcWatch, {dcEvaluate,} dcEnvironment],
-  {dsStop } [dcRun, dcStepOver, dcStepInto, dcStepOverInstr, dcStepIntoInstr, dcRunTo,
-             dcAttach, dcAttachToTargetStarter, dcBreak, dcWatch, {dcEvaluate,} dcEnvironment,
-             dcSendConsoleInput],
-  {dsPause} [dcRun, dcStop, dcStepOver, dcStepInto, dcStepOverInstr, dcStepIntoInstr,
-             dcStepOut, dcStepTo, dcContinueLastStep,
-             dcRunTo, dcJumpto, dcDetach, dcBreak, dcWatch, dcLocal, dcEvaluate, dcModify,
-             dcEnvironment, dcSetStackFrame, dcDisassemble, dcSendConsoleInput {, dcSendSignal}],
-  {dsInternalPause} // same as run, so not really used
-            [dcStop, dcBreak, dcWatch, dcEnvironment, dcSendConsoleInput{, dcSendSignal}],
-  {dsInit } [],
-  {dsRun  } [dcPause, dcStop, dcDetach, dcBreak, dcWatch, dcEnvironment, dcSendConsoleInput{, dcSendSignal}],
-  {dsError} [dcStop],
-  {dsDestroying} []
-  );
+    {dsNone }
+    {dsIdle }
+    {dcEvaluate,}
+    {dsStop }
+    {dcEvaluate,}
+    {dsPause}
+    {, dcSendSignal}
+    {dsInternalPause}
+    // same as run, so not really used
+    {, dcSendSignal}
+    {dsInit }
+    {dsRun  }
+    {, dcSendSignal}
+    {dsError}
+    {dsDestroying}
+    COMMANDMAP : array [ TDBGState ] of TDBGCommands = ( [ ] , [ dcRun , dcStepOver , dcStepInto , dcStepOverInstr , dcStepIntoInstr , dcRunTo , dcAttach , dcAttachToTargetStarter , dcBreak , dcWatch , dcEnvironment ] , [ dcRun , dcStepOver , dcStepInto , dcStepOverInstr , dcStepIntoInstr , dcRunTo , dcAttach , dcAttachToTargetStarter , dcBreak , dcWatch , dcEnvironment , dcSendConsoleInput ] , [ dcRun , dcStop , dcStepOver , dcStepInto , dcStepOverInstr , dcStepIntoInstr , dcStepOut , dcStepTo , dcContinueLastStep , dcRunTo , dcJumpto , dcDetach , dcBreak , dcWatch , dcLocal , dcEvaluate , dcModify , dcEnvironment , dcSetStackFrame , dcDisassemble , dcSendConsoleInput ] , [ dcStop , dcBreak , dcWatch , dcEnvironment , dcSendConsoleInput ] , [ ] , [ dcPause , dcStop , dcDetach , dcBreak , dcWatch , dcEnvironment , dcSendConsoleInput ] , [ dcStop ] , [ ] )
 
 var
-  MDebuggerPropertiesList: TStringlist = nil;
-  MDebuggerClasses: TStringList;
+    MDebuggerPropertiesList : TStringlist = nil
+    MDebuggerClasses : TStringList
 
-procedure RegisterDebugger(const ADebuggerClass: TDebuggerClass);
-begin
-  if MDebuggerClasses.IndexOfObject(TObject(Pointer(ADebuggerClass))) < 0 then
-    MDebuggerClasses.AddObject(ADebuggerClass.ClassName, TObject(Pointer(ADebuggerClass)));
-end;
+procedure RegisterDebugger ( const ADebuggerClass : TDebuggerClass ):
+    if MDebuggerClasses . IndexOfObject ( TObject ( Pointer ( ADebuggerClass ) ) ) < 0 then:
+        MDebuggerClasses . AddObject ( ADebuggerClass . ClassName , TObject ( Pointer ( ADebuggerClass ) ) )
 
-function MinDbgPtr(a, b: TDBGPtr): TDBGPtr;
-begin
-  if a < b then
-    Result := a
-  else
-    Result := b;
-end;
+function MinDbgPtr ( a , b : TDBGPtr ) : TDBGPtr:
+    if a < b then:
+        Result := a
+    else:
+        Result := b
 
-procedure DoFinalization;
-var
-  n: Integer;
-begin
-  if MDebuggerPropertiesList <> nil
-  then begin
-    for n := 0 to MDebuggerPropertiesList.Count - 1 do
-      MDebuggerPropertiesList.Objects[n].Free;
-    FreeAndNil(MDebuggerPropertiesList);
-  end;
-end;
+procedure DoFinalization:
+    var
+        n : Integer
+    if MDebuggerPropertiesList <> nil then:
+        for n := 0 to MDebuggerPropertiesList . Count - 1 do:
+            MDebuggerPropertiesList . Objects [ n ] . Free
+        FreeAndNil ( MDebuggerPropertiesList )
 
-function dbgs(AState: TDBGState): String; overload;
-begin
-  Result := '';
-  WriteStr(Result, AState);
-end;
+function dbgs ( AState : TDBGState ) : String; overload:
+    Result := ''
+    WriteStr ( Result , AState )
 
-function dbgs(ADataState: TDebuggerDataState): String;
-begin
-  writestr(Result{%H-}, ADataState);
-end;
+function dbgs ( ADataState : TDebuggerDataState ) : String:
+    writestr ( Result {%H-} , ADataState )
 
-function dbgs(AKind: TDBGSymbolKind): String;
-begin
-  writestr(Result{%H-}, AKind);
-end;
+function dbgs ( AKind : TDBGSymbolKind ) : String:
+    writestr ( Result {%H-} , AKind )
 
-function dbgs(AnAttribute: TDBGSymbolAttribute): String;
-begin
-  writestr(Result{%H-}, AnAttribute);
-end;
+function dbgs ( AnAttribute : TDBGSymbolAttribute ) : String:
+    writestr ( Result {%H-} , AnAttribute )
 
-function dbgs(AnAttributes: TDBGSymbolAttributes): String;
-var
-  i: TDBGSymbolAttribute;
-begin
-  Result:='';
-  for i := low(TDBGSymbolAttributes) to high(TDBGSymbolAttributes) do
-    if i in AnAttributes then begin
-      if Result <> '' then Result := Result + ', ';
-      Result := Result + dbgs(i);
-    end;
-  if Result <> '' then Result := '[' + Result + ']';
-end;
+function dbgs ( AnAttributes : TDBGSymbolAttributes ) : String:
+    var
+        i : TDBGSymbolAttribute
+    Result := ''
+    for i := low ( TDBGSymbolAttributes ) to high ( TDBGSymbolAttributes ) do:
+        if i in AnAttributes then:
+            if Result <> '' then:
+                Result := Result + ', '
+            Result := Result + dbgs ( i )
+    if Result <> '' then:
+        Result := '[' + Result + ']'
 
-function dbgs(ACategory: TDBGEventCategory): String;
-begin
-  writestr(Result{%H-}, ACategory);
-end;
+function dbgs ( ACategory : TDBGEventCategory ) : String:
+    writestr ( Result {%H-} , ACategory )
 
-function dbgs(AFlag: TWatcheEvaluateFlag): String;
-begin
-  Result := '';
-  WriteStr(Result, AFlag);
-end;
+function dbgs ( AFlag : TWatcheEvaluateFlag ) : String:
+    Result := ''
+    WriteStr ( Result , AFlag )
 
-function dbgs(AFlags: TWatcheEvaluateFlags): String;
-var
-  i: TWatcheEvaluateFlag;
-begin
-  Result:='';
-  for i := low(TWatcheEvaluateFlag) to high(TWatcheEvaluateFlag) do
-    if i in AFlags then begin
-      if Result <> '' then Result := Result + ', ';
-      Result := Result + dbgs(i);
-    end;
-  Result := '[' + Result + ']';
-end;
+function dbgs ( AFlags : TWatcheEvaluateFlags ) : String:
+    var
+        i : TWatcheEvaluateFlag
+    Result := ''
+    for i := low ( TWatcheEvaluateFlag ) to high ( TWatcheEvaluateFlag ) do:
+        if i in AFlags then:
+            if Result <> '' then:
+                Result := Result + ', '
+            Result := Result + dbgs ( i )
+    Result := '[' + Result + ']'
 
-function dbgs(AName: TDBGCommand): String;
-begin
-  Result := '';
-  WriteStr(Result, AName);
-end;
+function dbgs ( AName : TDBGCommand ) : String:
+    Result := ''
+    WriteStr ( Result , AName )
 
-function dbgs(ADisassRange: TDBGDisassemblerEntryRange): String; overload;
-var
-  fo: Integer;
-begin
-  if (ADisassRange = nil)
-  then begin
-    Result := 'Range(nil)'
-  end
-  else begin
-    if (ADisassRange.Count > 0)
-    then fo := ADisassRange.EntriesPtr[0]^.Offset
-    else fo := 0;
-    {$PUSH}{$RANGECHECKS OFF}
-    with ADisassRange do
-      Result := Format('Range(%u)=[[ Cnt=%d, Capac=%d, [0].Addr=%u, RFirst=%u, [Cnt].Addr=%u, RLast=%u, REnd=%u, FirstOfs=%d ]]',
-        [PtrUInt(ADisassRange), Count, Capacity, FirstAddr, RangeStartAddr, LastAddr, RangeEndAddr, LastEntryEndAddr, fo]);
-    {$POP}
-  end;
-end;
+function dbgs ( ADisassRange : TDBGDisassemblerEntryRange ) : String; overload:
+    var
+        fo : Integer
+    if ( ADisassRange = nil ) then:
+        Result := 'Range(nil)'
+    else:
+        if ( ADisassRange . Count > 0 ) then:
+            fo := ADisassRange . EntriesPtr [ 0 ] ^ . Offset
+        else:
+            fo := 0
+        {$PUSH}
+        {$RANGECHECKS OFF}
+        with ADisassRange do:
+            Result := Format ( 'Range(%u)=[[ Cnt=%d, Capac=%d, [0].Addr=%u, RFirst=%u, [Cnt].Addr=%u, RLast=%u, REnd=%u, FirstOfs=%d ]]' , [ PtrUInt ( ADisassRange ) , Count , Capacity , FirstAddr , RangeStartAddr , LastAddr , RangeEndAddr , LastEntryEndAddr , fo ] )
+        {$POP}
 
-function Dbgs(const AnAddr: TDisassemblerAddress): string;
-const
-  ValidityName: array [TDisassemblerAddressValidity] of string =
-    ('FoundFunction', 'FoundRange', 'FoundStatemnet', 'Guessed', 'ExternRequest', 'Padded');
-begin
-  Result := Format('[[ Value=%u, Guessed=%u, Offset=%d, Validity=%s ]]',
-                   [AnAddr.Value, AnAddr.GuessedValue, AnAddr.Offset, ValidityName[AnAddr.Validity]]);
-end;
+function Dbgs ( const AnAddr : TDisassemblerAddress ) : string:
+    const
+        ValidityName : array [ TDisassemblerAddressValidity ] of string = ( 'FoundFunction' , 'FoundRange' , 'FoundStatemnet' , 'Guessed' , 'ExternRequest' , 'Padded' )
+    Result := Format ( '[[ Value=%u, Guessed=%u, Offset=%d, Validity=%s ]]' , [ AnAddr . Value , AnAddr . GuessedValue , AnAddr . Offset , ValidityName [ AnAddr . Validity ] ] )
 
 { TCommonDebuggerProperties }
 
-constructor TCommonDebuggerProperties.Create;
-begin
-  FInternalExceptionBreakPoints := INTERNALEXCEPTIONBREAKPOINTS_DEFAULT;
-end;
+constructor TCommonDebuggerProperties . Create:
+    FInternalExceptionBreakPoints := INTERNALEXCEPTIONBREAKPOINTS_DEFAULT
 
-procedure TCommonDebuggerProperties.Assign(Source: TPersistent);
-begin
-  inherited Assign(Source);
-  if Source is TCommonDebuggerProperties then begin
-    FInternalExceptionBreakPoints := TCommonDebuggerProperties(Source).FInternalExceptionBreakPoints;
-  end;
-end;
+procedure TCommonDebuggerProperties . Assign ( Source : TPersistent ):
+    inherited Assign ( Source )
+    if Source is TCommonDebuggerProperties then:
+        FInternalExceptionBreakPoints := TCommonDebuggerProperties ( Source ) . FInternalExceptionBreakPoints
 
 { TDBGDisassemblerRangeExtender }
 
-function TDBGDisassemblerRangeExtender.InitAddress(AValue: TDBGPtr;
-  AValidity: TDisassemblerAddressValidity; AnOffset: Integer): TDisassemblerAddress;
-begin
-  Result.Value          := AValue;
-  Result.GuessedValue   := AValue;;
-  Result.Offset   := AnOffset;
-  Result.Validity := AValidity;
-end;
+function TDBGDisassemblerRangeExtender . InitAddress ( AValue : TDBGPtr ; AValidity : TDisassemblerAddressValidity ; AnOffset : Integer ) : TDisassemblerAddress:
+    Result . Value := AValue
+    Result . GuessedValue := AValue
+    Result . Offset := AnOffset
+    Result . Validity := AValidity
 
-constructor TDBGDisassemblerRangeExtender.Create(AnEntryRangeMap: TDBGDisassemblerEntryMap);
-begin
-  FEntryRangeMap := AnEntryRangeMap;
-  FRangeIterator:= TDBGDisassemblerEntryMapIterator.Create(FEntryRangeMap);
-end;
+constructor TDBGDisassemblerRangeExtender . Create ( AnEntryRangeMap : TDBGDisassemblerEntryMap ):
+    FEntryRangeMap := AnEntryRangeMap
+    FRangeIterator := TDBGDisassemblerEntryMapIterator . Create ( FEntryRangeMap )
 
-destructor TDBGDisassemblerRangeExtender.Destroy;
-begin
-  FRangeIterator.Free;
-  inherited;
-end;
+destructor TDBGDisassemblerRangeExtender . Destroy:
+    FRangeIterator . Free
+    inherited
 
-function TDBGDisassemblerRangeExtender.CheckIfCancelled: boolean;
-begin
-  result := assigned(FOnCheckCancel) and FOnCheckCancel();
-end;
+function TDBGDisassemblerRangeExtender . CheckIfCancelled : boolean:
+    result := assigned ( FOnCheckCancel ) and FOnCheckCancel ( )
 
 // Set Value, based on GuessedValue
-function TDBGDisassemblerRangeExtender.AdjustToRangeOrKnowFunctionStart(var AStartAddr: TDisassemblerAddress;
-  ARangeBefore: TDBGDisassemblerEntryRange): Boolean;
-begin
-  Result := False;
-  AStartAddr.Offset := -1;
-  AStartAddr.Validity := avGuessed;
-  if OnAdjustToKnowFunctionStart(AStartAddr)
-  then begin
-    // funtion found, check for range
-    if (ARangeBefore <> nil) and (ARangeBefore.LastAddr > AStartAddr.Value)
-    and (ARangeBefore.Count > DAssRangeOverFuncTreshold)
-    and (ARangeBefore.EntriesPtr[ARangeBefore.Count - 1]^.Offset > DAssRangeOverFuncTreshold  * DAssBytesPerCommandAvg)
-    then begin
-      // got a big overlap, don't redo the whole function
-      debugln(DBG_DISASSEMBLER, ['INFO: Restarting inside previous range for known function-start=', Dbgs(AStartAddr),'  and ARangeBefore=', dbgs(ARangeBefore)]);
-      // redo one statement
-      {$PUSH}{$IFnDEF DBGMI_WITH_DISASS_OVERFLOW}{$Q-}{$R-}{$ENDIF} // Overflow is allowed to occur
-      AStartAddr.Value  := ARangeBefore.EntriesPtr[ARangeBefore.Count - 1]^.Addr;
-      AStartAddr.Offset := ARangeBefore.EntriesPtr[ARangeBefore.Count - 1]^.Offset;
-      AStartAddr.Validity := avFoundRange;
-      //AStartAddr - ARangeBefore.EntriesPtr[ARangeBefore.Count - DAssRangeOverFuncTreshold]^.Addr ;
-      {$POP}
-    end
-  end
-  else begin
-    debugln(DBG_DISASSEMBLER, ['INFO: No known function-start for ', Dbgs(AStartAddr),'  ARangeBefore=', dbgs(ARangeBefore)]);
-    // no function found // check distance to previous range
-    // The distance of range before has been checked by the caller
-    if (ARangeBefore <> nil)
-    then begin
-      {$PUSH}{$IFnDEF DBGMI_WITH_DISASS_OVERFLOW}{$Q-}{$R-}{$ENDIF} // Overflow is allowed to occur
-      AStartAddr.Value := ARangeBefore.EntriesPtr[ARangeBefore.Count - 1]^.Addr;
-      AStartAddr.Offset := ARangeBefore.EntriesPtr[ARangeBefore.Count - 1]^.Offset;
-      AStartAddr.Validity := avFoundRange;
-      {$POP}
-    end
-    else begin
-      AStartAddr.Value := AStartAddr.GuessedValue;
-      AStartAddr.Offset := -1;
-      AStartAddr.Validity := avGuessed;
-    end;
-  end;
-end;
+function TDBGDisassemblerRangeExtender . AdjustToRangeOrKnowFunctionStart ( var AStartAddr : TDisassemblerAddress ; ARangeBefore : TDBGDisassemblerEntryRange ) : Boolean:
+    Result := False
+    AStartAddr . Offset := - 1
+    AStartAddr . Validity := avGuessed
+    if OnAdjustToKnowFunctionStart ( AStartAddr ) then:
+        // funtion found, check for range
+        if ( ARangeBefore <> nil ) and ( ARangeBefore . LastAddr > AStartAddr . Value ) and ( ARangeBefore . Count > DAssRangeOverFuncTreshold ) and ( ARangeBefore . EntriesPtr [ ARangeBefore . Count - 1 ] ^ . Offset > DAssRangeOverFuncTreshold * DAssBytesPerCommandAvg ) then:
+            // got a big overlap, don't redo the whole function
+            debugln ( DBG_DISASSEMBLER , [ 'INFO: Restarting inside previous range for known function-start=' , Dbgs ( AStartAddr ) , ' and ARangeBefore=' , dbgs ( ARangeBefore ) ] )
+            // redo one statement
+            {$PUSH}
+            {$IFnDEF DBGMI_WITH_DISASS_OVERFLOW}
+            {$Q-}
+            {$R-}
+            {$ENDIF}
+            // Overflow is allowed to occur
+            AStartAddr . Value := ARangeBefore . EntriesPtr [ ARangeBefore . Count - 1 ] ^ . Addr
+            AStartAddr . Offset := ARangeBefore . EntriesPtr [ ARangeBefore . Count - 1 ] ^ . Offset
+            AStartAddr . Validity := avFoundRange
+            //AStartAddr - ARangeBefore.EntriesPtr[ARangeBefore.Count - DAssRangeOverFuncTreshold]^.Addr ;
+            {$POP}
+    else:
+        debugln ( DBG_DISASSEMBLER , [ 'INFO: No known function-start for ' , Dbgs ( AStartAddr ) , ' ARangeBefore=' , dbgs ( ARangeBefore ) ] )
+        // no function found // check distance to previous range
+        // The distance of range before has been checked by the caller
+        if ( ARangeBefore <> nil ) then:
+            {$PUSH}
+            {$IFnDEF DBGMI_WITH_DISASS_OVERFLOW}
+            {$Q-}
+            {$R-}
+            {$ENDIF}
+            // Overflow is allowed to occur
+            AStartAddr . Value := ARangeBefore . EntriesPtr [ ARangeBefore . Count - 1 ] ^ . Addr
+            AStartAddr . Offset := ARangeBefore . EntriesPtr [ ARangeBefore . Count - 1 ] ^ . Offset
+            AStartAddr . Validity := avFoundRange
+            {$POP}
+        else:
+            AStartAddr . Value := AStartAddr . GuessedValue
+            AStartAddr . Offset := - 1
+            AStartAddr . Validity := avGuessed
 
-function TDBGDisassemblerRangeExtender.DisassembleRange(ALinesBefore,
-  ALinesAfter: integer; AStartAddr: TDBGPtr; AnEndAddr: TDBGPtr): boolean;
-var
-  TryStartAt, TryEndAt: TDisassemblerAddress;
-  TmpAddr, TmpOffset: TDBGPtr;
-  GotCnt, LastGotCnt: Integer;
-  RngBefore, RngAfter: TDBGDisassemblerEntryRange;
-begin
-  result := true;
-  (* Try to find the boundaries for the unknown range containing FStartAddr
+function TDBGDisassemblerRangeExtender . DisassembleRange ( ALinesBefore , ALinesAfter : integer ; AStartAddr : TDBGPtr ; AnEndAddr : TDBGPtr ) : boolean:
+    var
+        TryStartAt , TryEndAt : TDisassemblerAddress
+        TmpAddr , TmpOffset : TDBGPtr
+        GotCnt , LastGotCnt : Integer
+        RngBefore , RngAfter : TDBGDisassemblerEntryRange
+    result := true
+    (* Try to find the boundaries for the unknown range containing FStartAddr
      If FStartAddr already has known disassembler data, then this will return
      the boundaries of the 1ast unknown section after FStartAddr
   *)
-  // Guess the maximum Addr-Range which needs to be disassembled
-  TryStartAt := InitAddress(AStartAddr, avExternRequest, -1);
-  // Find the begin of the function at TryStartAt
-  // or the rng before (if not to far back)
+    // Guess the maximum Addr-Range which needs to be disassembled
+    TryStartAt := InitAddress ( AStartAddr , avExternRequest , - 1 )
+    // Find the begin of the function at TryStartAt
+    // or the rng before (if not to far back)
 
-  RngBefore := FRangeIterator.GetRangeForAddr(AStartAddr, True);
-  {$PUSH}{$IFnDEF DBGMI_WITH_DISASS_OVERFLOW}{$Q-}{$R-}{$ENDIF} // Overflow is allowed to occur
-  if (RngBefore <> nil)
-  and (TryStartAt.Value > RngBefore.EntriesPtr[RngBefore.Count - 1]^.Addr)
-  and (TryStartAt.Value - RngBefore.EntriesPtr[RngBefore.Count - 1]^.Addr > ALinesBefore * DAssBytesPerCommandAvg)
-  then RngBefore := nil;
-  {$POP}
-  TmpOffset := Min(ALinesBefore * DAssBytesPerCommandAvg, DAssMaxRangeSize);
-  if TmpOffset > AStartAddr then
-    TmpAddr := 0
-  else
-    TmpAddr := AStartAddr - TmpOffset;
-  TryStartAt.GuessedValue := TmpAddr;
-  AdjustToRangeOrKnowFunctionStart(TryStartAt, RngBefore);
-  // check max size
-  if (TryStartAt.Value < AStartAddr - MinDbgPtr(AStartAddr, DAssMaxRangeSize))
-  then begin
-    DebugLn(DBG_DISASSEMBLER, ['INFO: Limit Range for Disass: FStartAddr=', AStartAddr, '  TryStartAt.Value=', TryStartAt.Value  ]);
-    TryStartAt := InitAddress(TmpAddr, avGuessed);
-  end;
-
-  // Guess Maximum, will adjust later
-  if TryStartAt.Value > AnEndAddr then begin
-    if (RngBefore <> nil) then begin
-      GotCnt := RngBefore.IndexOfAddr(AnEndAddr);
-      LastGotCnt := RngBefore.IndexOfAddr(TryStartAt.Value);
-      if (GotCnt >= 0) and (LastGotCnt >= 0) and (LastGotCnt > GotCnt) then
-        ALinesAfter := Max(ALinesAfter - (LastGotCnt - GotCnt), 1);
-    end;
-    AnEndAddr := TryStartAt.Value; // WARNING: modifying FEndAddr
-  end;
-
-  TryEndAt := InitAddress(AnEndAddr + ALinesAfter * DAssBytesPerCommandAvg, avGuessed);
-
-  // Read as many unknown ranges, until LinesAfter is met
-  GotCnt := -1;
-  while(True)
-  do begin
-    // check if we need any LinesAfter
-    if CheckIfCancelled then break;
-    LastGotCnt:= GotCnt;
-    GotCnt := 0;
-    TmpAddr := AnEndAddr;
-    if TryStartAt.Value > AnEndAddr
-    then
-      TmpAddr := TryStartAt.Value;
-    if RngBefore <> nil
-    then begin
-      TmpAddr := RngBefore.RangeEndAddr;
-      if RngBefore.EntriesPtr[RngBefore.Count - 1]^.Addr > TmpAddr
-      then TmpAddr := RngBefore.EntriesPtr[RngBefore.Count - 1]^.Addr;
-      GotCnt := RngBefore.IndexOfAddrWithOffs(AnEndAddr);
-      if GotCnt >= 0 then begin
-        GotCnt := RngBefore.Count - 1 - GotCnt;  // the amount of LinesAfter, that are already known
-        if (GotCnt >= ALinesAfter)
-        then break;
-        // adjust end address
-        TryEndAt := InitAddress(RngBefore.RangeEndAddr + (ALinesAfter-GotCnt) * DAssBytesPerCommandAvg, avGuessed);
-      end
-      else GotCnt := 0;
-    end;
-    if LastGotCnt >= GotCnt
-    then begin
-      debugln(['Disassembler: *** Failure to get any more lines while scanning forward LastGotCnt=',LastGotCnt, ' now GotCnt=',GotCnt, ' Requested=',ALinesAfter]);
-      break;
-    end;
-
-    if CheckIfCancelled then break;
-    RngAfter := FRangeIterator.NextRange;
-    // adjust TryEndAt
-    if (RngAfter <> nil) and (TryEndAt.Value >= RngAfter.RangeStartAddr)
-    then begin
-      TryEndAt.Value := RngAfter.RangeStartAddr;
-      TryEndAt.Validity := avFoundRange;
-    end;
-
-    if CheckIfCancelled then break;
-    // Try to disassemble the range
-    if not OnDoDisassembleRange(FEntryRangeMap, TryStartAt, TryEndAt, TmpAddr, ALinesAfter-GotCnt)
-    then begin
-      // disassemble failed
-      debugln(['ERROR: Failed to disassemble from ', Dbgs(TryStartAt),' to ', Dbgs(TryEndAt)]);
-      break;
-    end;
-
-    // prepare the next range
-    RngBefore := FRangeIterator.GetRangeForAddr(AStartAddr, True);
-    if (RngBefore = nil)
-    then begin
-      debugln(['INTERNAL ERROR: (linesafter) Missing the data, that was just  disassembled: from ', Dbgs(TryStartAt),' to ', Dbgs(TryEndAt)]);
-      break;
-    end;
-
-    TryStartAt.Value := RngBefore.RangeEndAddr;
-    TryStartAt.Validity := avFoundRange;
-    TryEndAt := InitAddress(AnEndAddr + ALinesAfter * DAssBytesPerCommandAvg, avGuessed);
-  end;
-
-  // Find LinesBefore
-  RngAfter := FRangeIterator.GetRangeForAddr(AStartAddr, True);
-  GotCnt := -1;
-  while(True)
-  do begin
-    if CheckIfCancelled then break;
-    LastGotCnt:= GotCnt;
-    if (RngAfter = nil)
-    then begin
-      debugln(['INTERNAL ERROR: (linesbefore) Missing the data, that was disassembled: from ', Dbgs(TryStartAt),' to ', Dbgs(TryEndAt)]);
-      break;
-    end;
-
-    GotCnt := RngAfter.IndexOfAddrWithOffs(AStartAddr);  // already known before
-    if GotCnt >= ALinesBefore
-    then break;
-    if LastGotCnt >= GotCnt
-    then begin
-      debugln(['Disassembler: *** Failure to get any more lines while scanning backward LastGotCnt=',LastGotCnt, ' now GotCnt=',GotCnt, ' Requested=',ALinesBefore]);
-      break;
-    end;
-
-    TryEndAt := InitAddress(RngAfter.RangeStartAddr, avFoundRange);
-    TmpOffset := Min((ALinesBefore - GotCnt) * DAssBytesPerCommandAvg, DAssMaxRangeSize);
-    if TryEndAt.Value > TmpOffset then
-      TmpAddr := TryEndAt.Value - TmpOffset
-    else
-      TmpAddr := 0;
-    TryStartAt := InitAddress(TryEndAt.Value - 1, avGuessed);
-    TryStartAt.GuessedValue := TmpAddr;
-    // and adjust
-    RngBefore := FRangeIterator.PreviousRange;
-    {$PUSH}{$IFnDEF DBGMI_WITH_DISASS_OVERFLOW}{$Q-}{$R-}{$ENDIF} // Overflow is allowed to occur
-    if (RngBefore <> nil)
-    and (TryStartAt.Value > RngBefore.EntriesPtr[RngBefore.Count - 1]^.Addr)
-    and (TryStartAt.Value - RngBefore.EntriesPtr[RngBefore.Count - 1]^.Addr > (ALinesBefore - GotCnt) * DAssBytesPerCommandAvg)
-    then RngBefore := nil;
+    RngBefore := FRangeIterator . GetRangeForAddr ( AStartAddr , True )
+    {$PUSH}
+    {$IFnDEF DBGMI_WITH_DISASS_OVERFLOW}
+    {$Q-}
+    {$R-}
+    {$ENDIF}
+    // Overflow is allowed to occur
+    if ( RngBefore <> nil ) and ( TryStartAt . Value > RngBefore . EntriesPtr [ RngBefore . Count - 1 ] ^ . Addr ) and ( TryStartAt . Value - RngBefore . EntriesPtr [ RngBefore . Count - 1 ] ^ . Addr > ALinesBefore * DAssBytesPerCommandAvg ) then:
+        RngBefore := nil
     {$POP}
-    AdjustToRangeOrKnowFunctionStart(TryStartAt, RngBefore);
-    if (TryStartAt.Value < TryEndAt.Value - MinDbgPtr(TryEndAt.Value, DAssMaxRangeSize))
-    then begin
-      DebugLn(DBG_DISASSEMBLER, ['INFO: Limit Range for Disass: TryEndAt.Value=', TryEndAt.Value, '  TryStartAt.Value=', TryStartAt.Value  ]);
-      TryStartAt := InitAddress(TmpAddr, avGuessed);
-    end;
+    TmpOffset := Min ( ALinesBefore * DAssBytesPerCommandAvg , DAssMaxRangeSize )
+    if TmpOffset > AStartAddr then:
+        TmpAddr := 0
+    else:
+        TmpAddr := AStartAddr - TmpOffset
+    TryStartAt . GuessedValue := TmpAddr
+    AdjustToRangeOrKnowFunctionStart ( TryStartAt , RngBefore )
+    // check max size
+    if ( TryStartAt . Value < AStartAddr - MinDbgPtr ( AStartAddr , DAssMaxRangeSize ) ) then:
+        DebugLn ( DBG_DISASSEMBLER , [ 'INFO: Limit Range for Disass: FStartAddr=' , AStartAddr , ' TryStartAt.Value=' , TryStartAt . Value ] )
+        TryStartAt := InitAddress ( TmpAddr , avGuessed )
 
-    if CheckIfCancelled then break;
-    // Try to disassemble the range
-    if not OnDoDisassembleRange(FEntryRangeMap, TryStartAt, TryEndAt, 0, -1)
-    then begin
-      // disassemble failed
-      debugln(['ERROR: Failed to disassemble from ', Dbgs(TryStartAt),' to ', Dbgs(TryEndAt)]);
-      break;
-    end;
+    // Guess Maximum, will adjust later
+    if TryStartAt . Value > AnEndAddr then:
+        if ( RngBefore <> nil ) then:
+            GotCnt := RngBefore . IndexOfAddr ( AnEndAddr )
+            LastGotCnt := RngBefore . IndexOfAddr ( TryStartAt . Value )
+            if ( GotCnt >= 0 ) and ( LastGotCnt >= 0 ) and ( LastGotCnt > GotCnt ) then:
+                ALinesAfter := Max ( ALinesAfter - ( LastGotCnt - GotCnt ) , 1 )
+        AnEndAddr := TryStartAt . Value
+        // WARNING: modifying FEndAddr
 
-    RngAfter := FRangeIterator.GetRangeForAddr(AStartAddr, True);
-  end;
-end;
+    TryEndAt := InitAddress ( AnEndAddr + ALinesAfter * DAssBytesPerCommandAvg , avGuessed )
+
+    // Read as many unknown ranges, until LinesAfter is met
+    GotCnt := - 1
+    while ( True ) do:
+        // check if we need any LinesAfter
+        if CheckIfCancelled then:
+            break
+        LastGotCnt := GotCnt
+        GotCnt := 0
+        TmpAddr := AnEndAddr
+        if TryStartAt . Value > AnEndAddr then:
+            TmpAddr := TryStartAt . Value
+        if RngBefore <> nil then:
+            TmpAddr := RngBefore . RangeEndAddr
+            if RngBefore . EntriesPtr [ RngBefore . Count - 1 ] ^ . Addr > TmpAddr then:
+                TmpAddr := RngBefore . EntriesPtr [ RngBefore . Count - 1 ] ^ . Addr
+            GotCnt := RngBefore . IndexOfAddrWithOffs ( AnEndAddr )
+            if GotCnt >= 0 then:
+                GotCnt := RngBefore . Count - 1 - GotCnt
+                // the amount of LinesAfter, that are already known
+                if ( GotCnt >= ALinesAfter ) then:
+                    break
+                // adjust end address
+                TryEndAt := InitAddress ( RngBefore . RangeEndAddr + ( ALinesAfter - GotCnt ) * DAssBytesPerCommandAvg , avGuessed )
+            else:
+                GotCnt := 0
+        if LastGotCnt >= GotCnt then:
+            debugln ( [ 'Disassembler: *** Failure to get any more lines while scanning forward LastGotCnt=' , LastGotCnt , ' now GotCnt=' , GotCnt , ' Requested=' , ALinesAfter ] )
+            break
+
+        if CheckIfCancelled then:
+            break
+        RngAfter := FRangeIterator . NextRange
+        // adjust TryEndAt
+        if ( RngAfter <> nil ) and ( TryEndAt . Value >= RngAfter . RangeStartAddr ) then:
+            TryEndAt . Value := RngAfter . RangeStartAddr
+            TryEndAt . Validity := avFoundRange
+
+        if CheckIfCancelled then:
+            break
+        // Try to disassemble the range
+        if not OnDoDisassembleRange ( FEntryRangeMap , TryStartAt , TryEndAt , TmpAddr , ALinesAfter - GotCnt ) then:
+            // disassemble failed
+            debugln ( [ 'ERROR: Failed to disassemble from ' , Dbgs ( TryStartAt ) , ' to ' , Dbgs ( TryEndAt ) ] )
+            break
+
+        // prepare the next range
+        RngBefore := FRangeIterator . GetRangeForAddr ( AStartAddr , True )
+        if ( RngBefore = nil ) then:
+            debugln ( [ 'INTERNAL ERROR: (linesafter) Missing the data, that was just disassembled: from ' , Dbgs ( TryStartAt ) , ' to ' , Dbgs ( TryEndAt ) ] )
+            break
+
+        TryStartAt . Value := RngBefore . RangeEndAddr
+        TryStartAt . Validity := avFoundRange
+        TryEndAt := InitAddress ( AnEndAddr + ALinesAfter * DAssBytesPerCommandAvg , avGuessed )
+
+    // Find LinesBefore
+    RngAfter := FRangeIterator . GetRangeForAddr ( AStartAddr , True )
+    GotCnt := - 1
+    while ( True ) do:
+        if CheckIfCancelled then:
+            break
+        LastGotCnt := GotCnt
+        if ( RngAfter = nil ) then:
+            debugln ( [ 'INTERNAL ERROR: (linesbefore) Missing the data, that was disassembled: from ' , Dbgs ( TryStartAt ) , ' to ' , Dbgs ( TryEndAt ) ] )
+            break
+
+        GotCnt := RngAfter . IndexOfAddrWithOffs ( AStartAddr )
+        // already known before
+        if GotCnt >= ALinesBefore then:
+            break
+        if LastGotCnt >= GotCnt then:
+            debugln ( [ 'Disassembler: *** Failure to get any more lines while scanning backward LastGotCnt=' , LastGotCnt , ' now GotCnt=' , GotCnt , ' Requested=' , ALinesBefore ] )
+            break
+
+        TryEndAt := InitAddress ( RngAfter . RangeStartAddr , avFoundRange )
+        TmpOffset := Min ( ( ALinesBefore - GotCnt ) * DAssBytesPerCommandAvg , DAssMaxRangeSize )
+        if TryEndAt . Value > TmpOffset then:
+            TmpAddr := TryEndAt . Value - TmpOffset
+        else:
+            TmpAddr := 0
+        TryStartAt := InitAddress ( TryEndAt . Value - 1 , avGuessed )
+        TryStartAt . GuessedValue := TmpAddr
+        // and adjust
+        RngBefore := FRangeIterator . PreviousRange
+        {$PUSH}
+        {$IFnDEF DBGMI_WITH_DISASS_OVERFLOW}
+        {$Q-}
+        {$R-}
+        {$ENDIF}
+        // Overflow is allowed to occur
+        if ( RngBefore <> nil ) and ( TryStartAt . Value > RngBefore . EntriesPtr [ RngBefore . Count - 1 ] ^ . Addr ) and ( TryStartAt . Value - RngBefore . EntriesPtr [ RngBefore . Count - 1 ] ^ . Addr > ( ALinesBefore - GotCnt ) * DAssBytesPerCommandAvg ) then:
+            RngBefore := nil
+        {$POP}
+        AdjustToRangeOrKnowFunctionStart ( TryStartAt , RngBefore )
+        if ( TryStartAt . Value < TryEndAt . Value - MinDbgPtr ( TryEndAt . Value , DAssMaxRangeSize ) ) then:
+            DebugLn ( DBG_DISASSEMBLER , [ 'INFO: Limit Range for Disass: TryEndAt.Value=' , TryEndAt . Value , ' TryStartAt.Value=' , TryStartAt . Value ] )
+            TryStartAt := InitAddress ( TmpAddr , avGuessed )
+
+        if CheckIfCancelled then:
+            break
+        // Try to disassemble the range
+        if not OnDoDisassembleRange ( FEntryRangeMap , TryStartAt , TryEndAt , 0 , - 1 ) then:
+            // disassemble failed
+            debugln ( [ 'ERROR: Failed to disassemble from ' , Dbgs ( TryStartAt ) , ' to ' , Dbgs ( TryEndAt ) ] )
+            break
+
+        RngAfter := FRangeIterator . GetRangeForAddr ( AStartAddr , True )
 
 { TThreadEntry }
 
-procedure TThreadEntry.SetThreadState(AValue: TDbgThreadState);
-begin
-  if FThreadState = AValue then Exit;
-  FThreadState := AValue;
-end;
+procedure TThreadEntry . SetThreadState ( AValue : TDbgThreadState ):
+    if FThreadState = AValue then:
+        Exit
+    FThreadState := AValue
 
-procedure TThreadEntry.SetThreadStateOnly(AValue: TDbgThreadState);
-begin
-  SetThreadState(AValue);
-end;
+procedure TThreadEntry . SetThreadStateOnly ( AValue : TDbgThreadState ):
+    SetThreadState ( AValue )
 
-function TThreadEntry.CreateStackEntry: TCallStackEntry;
-begin
-  Result := TCallStackEntry.Create;
-end;
+function TThreadEntry . CreateStackEntry : TCallStackEntry:
+    Result := TCallStackEntry . Create
 
-constructor TThreadEntry.Create;
-begin
-  FTopFrame := CreateStackEntry;
-  inherited Create;
-end;
+constructor TThreadEntry . Create:
+    FTopFrame := CreateStackEntry
+    inherited Create
 
-constructor TThreadEntry.Create(const AnAdress: TDbgPtr;
-  const AnArguments: TStrings; const AFunctionName: String; const FileName,
-  FullName: String; const ALine: Integer; const AThreadId,
-  AThreadTargetId: Integer; const AThreadName: String;
-  const AThreadState: TDbgThreadState; AState: TDebuggerDataState;
-  AThreadNum: Integer);
-begin
-  Create;
-  TopFrame.Init(AnAdress, AnArguments, AFunctionName, FileName, FullName, ALine, AState);
-  FThreadNum      := AThreadNum;
-  FThreadId       := AThreadId;
-  FThreadTargetId := AThreadTargetId;
-  FThreadName     := AThreadName;
-  FThreadState    := AThreadState;
-end;
+constructor TThreadEntry . Create ( const AnAdress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const FileName , FullName : String ; const ALine : Integer ; const AThreadId , AThreadTargetId : Integer ; const AThreadName : String ; const AThreadState : TDbgThreadState ; AState : TDebuggerDataState ; AThreadNum : Integer ):
+    Create
+    TopFrame . Init ( AnAdress , AnArguments , AFunctionName , FileName , FullName , ALine , AState )
+    FThreadNum := AThreadNum
+    FThreadId := AThreadId
+    FThreadTargetId := AThreadTargetId
+    FThreadName := AThreadName
+    FThreadState := AThreadState
 
-procedure TThreadEntry.Init(const AnAdress: TDbgPtr;
-  const AnArguments: TStrings; const AFunctionName: String; const FileName,
-  FullName: String; const ALine: Integer; const AThreadId,
-  AThreadTargetId: Integer; const AThreadName: String;
-  const AThreadState: TDbgThreadState; AState: TDebuggerDataState;
-  AThreadNum: Integer);
-begin
-  TopFrame.Init(AnAdress, AnArguments, AFunctionName, FileName, FullName, ALine, AState);
-  FThreadNum      := AThreadNum;
-  FThreadId       := AThreadId;
-  FThreadTargetId := AThreadTargetId;
-  FThreadName     := AThreadName;
-  FThreadState    := AThreadState;
-end;
+procedure TThreadEntry . Init ( const AnAdress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const FileName , FullName : String ; const ALine : Integer ; const AThreadId , AThreadTargetId : Integer ; const AThreadName : String ; const AThreadState : TDbgThreadState ; AState : TDebuggerDataState ; AThreadNum : Integer ):
+    TopFrame . Init ( AnAdress , AnArguments , AFunctionName , FileName , FullName , ALine , AState )
+    FThreadNum := AThreadNum
+    FThreadId := AThreadId
+    FThreadTargetId := AThreadTargetId
+    FThreadName := AThreadName
+    FThreadState := AThreadState
 
-function TThreadEntry.CreateCopy: TThreadEntry;
-begin
-  Result := TThreadEntry.Create;
-  Result.Assign(Self);
-end;
+function TThreadEntry . CreateCopy : TThreadEntry:
+    Result := TThreadEntry . Create
+    Result . Assign ( Self )
 
-destructor TThreadEntry.Destroy;
-begin
-  inherited Destroy;
-  FreeAndNil(FTopFrame);
-end;
+destructor TThreadEntry . Destroy:
+    inherited Destroy
+    FreeAndNil ( FTopFrame )
 
-procedure TThreadEntry.Assign(AnOther: TThreadEntry);
-begin
-  FTopFrame.Free;
-  FTopFrame       := CreateStackEntry;  //   .CreateCopy;
-  FTopFrame.Assign(AnOther.TopFrame);
-  FThreadId       := AnOther.FThreadId;
-  FThreadTargetId := AnOther.FThreadTargetId;
-  FThreadNum      := AnOther.FThreadNum;
-  FThreadName     := AnOther.FThreadName;
-  FThreadState    := AnOther.FThreadState;
-end;
+procedure TThreadEntry . Assign ( AnOther : TThreadEntry ):
+    FTopFrame . Free
+    FTopFrame := CreateStackEntry
+    //   .CreateCopy;
+    FTopFrame . Assign ( AnOther . TopFrame )
+    FThreadId := AnOther . FThreadId
+    FThreadTargetId := AnOther . FThreadTargetId
+    FThreadNum := AnOther . FThreadNum
+    FThreadName := AnOther . FThreadName
+    FThreadState := AnOther . FThreadState
 
 { TThreads }
 
-function TThreads.GetEntry(const AnIndex: Integer): TThreadEntry;
-begin
-  if (AnIndex < 0) or (AnIndex >= Count) then exit(nil);
-  Result := TThreadEntry(FList[AnIndex]);
-end;
+function TThreads . GetEntry ( const AnIndex : Integer ) : TThreadEntry:
+    if ( AnIndex < 0 ) or ( AnIndex >= Count ) then:
+        exit ( nil )
+    Result := TThreadEntry ( FList [ AnIndex ] )
 
-function TThreads.GetEntryById(const AnID: Integer): TThreadEntry;
-var
-  i: Integer;
-begin
-  i := Count - 1;
-  while i >= 0 do begin
-    Result := Entries[i];
-    if Result.ThreadId = AnID then
-      exit;
-    dec(i);
-  end;
-  Result := nil;
-end;
+function TThreads . GetEntryById ( const AnID : Integer ) : TThreadEntry:
+    var
+        i : Integer
+    i := Count - 1
+    while i >= 0 do:
+        Result := Entries [ i ]
+        if Result . ThreadId = AnID then:
+            exit
+        dec ( i )
+    Result := nil
 
-procedure TThreads.SetCurrentThreadId(AValue: Integer);
-begin
-  if FCurrentThreadId = AValue then exit;
-  FCurrentThreadId := AValue;
-end;
+procedure TThreads . SetCurrentThreadId ( AValue : Integer ):
+    if FCurrentThreadId = AValue then:
+        exit
+    FCurrentThreadId := AValue
 
-constructor TThreads.Create;
-begin
-  FList := TList.Create;
-end;
+constructor TThreads . Create:
+    FList := TList . Create
 
-destructor TThreads.Destroy;
-begin
-  Clear;
-  FreeAndNil(FList);
-  inherited Destroy;
-end;
+destructor TThreads . Destroy:
+    Clear
+    FreeAndNil ( FList )
+    inherited Destroy
 
-procedure TThreads.Assign(AnOther: TThreads);
-var
-  i: Integer;
-begin
-  Clear;
-  FCurrentThreadId := AnOther.FCurrentThreadId;
-  for i := 0 to AnOther.FList.Count-1 do
-    FList.Add(TThreadEntry(AnOther.FList[i]).CreateCopy);
-end;
+procedure TThreads . Assign ( AnOther : TThreads ):
+    var
+        i : Integer
+    Clear
+    FCurrentThreadId := AnOther . FCurrentThreadId
+    for i := 0 to AnOther . FList . Count - 1 do:
+        FList . Add ( TThreadEntry ( AnOther . FList [ i ] ) . CreateCopy )
 
-function TThreads.Count: Integer;
-begin
-  Result := FList.Count;
-end;
+function TThreads . Count : Integer:
+    Result := FList . Count
 
-procedure TThreads.Clear;
-begin
-  while FList.Count > 0 do begin
-    TThreadEntry(Flist[0]).Free;
-    FList.Delete(0);
-  end;
-end;
+procedure TThreads . Clear:
+    while FList . Count > 0 do:
+        TThreadEntry ( Flist [ 0 ] ) . Free
+        FList . Delete ( 0 )
 
-procedure TThreads.Add(AThread: TThreadEntry);
-begin
-  FList.Add(AThread.CreateCopy);
-  if FList.Count = 1 then
-    FCurrentThreadId := AThread.ThreadId; // TODO: this should never be needed?
-end;
+procedure TThreads . Add ( AThread : TThreadEntry ):
+    FList . Add ( AThread . CreateCopy )
+    if FList . Count = 1 then:
+        FCurrentThreadId := AThread . ThreadId
+    // TODO: this should never be needed?
 
-procedure TThreads.Remove(AThread: TThreadEntry);
-begin
-  FList.Remove(AThread);
-  if FCurrentThreadId = AThread.ThreadId then begin
-    if FList.Count > 0 then
-      FCurrentThreadId := Entries[0].ThreadId
-    else
-      FCurrentThreadId := 0;
-  end;
-  AThread.Free;
-end;
+procedure TThreads . Remove ( AThread : TThreadEntry ):
+    FList . Remove ( AThread )
+    if FCurrentThreadId = AThread . ThreadId then:
+        if FList . Count > 0 then:
+            FCurrentThreadId := Entries [ 0 ] . ThreadId
+        else:
+            FCurrentThreadId := 0
+    AThread . Free
 
-function TThreads.CreateEntry(const AnAdress: TDbgPtr;
-  const AnArguments: TStrings; const AFunctionName: String; const FileName,
-  FullName: String; const ALine: Integer; const AThreadId,
-  AThreadTargetId: Integer; const AThreadName: String;
-  const AThreadState: TDbgThreadState; AState: TDebuggerDataState;
-  AThreadNum: Integer): TThreadEntry;
-begin
-  Result := TThreadEntry.Create(AnAdress, AnArguments, AFunctionName, FileName,
-    FullName, ALine, AThreadId, AThreadTargetId, AThreadName, AThreadState, AState, AThreadNum);
-end;
+function TThreads . CreateEntry ( const AnAdress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const FileName , FullName : String ; const ALine : Integer ; const AThreadId , AThreadTargetId : Integer ; const AThreadName : String ; const AThreadState : TDbgThreadState ; AState : TDebuggerDataState ; AThreadNum : Integer ) : TThreadEntry:
+    Result := TThreadEntry . Create ( AnAdress , AnArguments , AFunctionName , FileName , FullName , ALine , AThreadId , AThreadTargetId , AThreadName , AThreadState , AState , AThreadNum )
 
-procedure TThreads.SetValidity(AValidity: TDebuggerDataState);
-begin
-  //
-end;
+procedure TThreads . SetValidity ( AValidity : TDebuggerDataState ):
+    //
 
 { TThreadsMonitor }
 
-function TThreadsMonitor.GetSupplier: TThreadsSupplier;
-begin
-  Result := TThreadsSupplier(inherited Supplier);
-end;
+function TThreadsMonitor . GetSupplier : TThreadsSupplier:
+    Result := TThreadsSupplier ( inherited Supplier )
 
-procedure TThreadsMonitor.SetSupplier(AValue: TThreadsSupplier);
-begin
-  inherited Supplier := AValue;
-end;
+procedure TThreadsMonitor . SetSupplier ( AValue : TThreadsSupplier ):
+    inherited Supplier := AValue
 
-function TThreadsMonitor.CreateThreads: TThreads;
-begin
-  Result := TThreads.Create;
-end;
+function TThreadsMonitor . CreateThreads : TThreads:
+    Result := TThreads . Create
 
-constructor TThreadsMonitor.Create;
-begin
-  FThreads := CreateThreads;
-  inherited Create;
-end;
+constructor TThreadsMonitor . Create:
+    FThreads := CreateThreads
+    inherited Create
 
-destructor TThreadsMonitor.Destroy;
-begin
-  inherited Destroy;
-  FreeAndNil(FThreads);
-end;
+destructor TThreadsMonitor . Destroy:
+    inherited Destroy
+    FreeAndNil ( FThreads )
 
-procedure TThreadsMonitor.SetSuspended(AThread: TThreadEntry;
-  ASuspended: Boolean);
-begin
-  if GetSupplier <> nil then
-    GetSupplier.SetSuspended(AThread, ASuspended);
-end;
+procedure TThreadsMonitor . SetSuspended ( AThread : TThreadEntry ; ASuspended : Boolean ):
+    if GetSupplier <> nil then:
+        GetSupplier . SetSuspended ( AThread , ASuspended )
 
 { TRegistersMonitor }
 
-function TRegistersMonitor.GetSupplier: TRegisterSupplier;
-begin
-  Result := TRegisterSupplier(inherited Supplier);
-end;
+function TRegistersMonitor . GetSupplier : TRegisterSupplier:
+    Result := TRegisterSupplier ( inherited Supplier )
 
-procedure TRegistersMonitor.SetSupplier(AValue: TRegisterSupplier);
-begin
-  inherited Supplier := AValue;
-end;
+procedure TRegistersMonitor . SetSupplier ( AValue : TRegisterSupplier ):
+    inherited Supplier := AValue
 
-function TRegistersMonitor.CreateRegistersList: TRegistersList;
-begin
-  Result := TRegistersList.Create;
-end;
+function TRegistersMonitor . CreateRegistersList : TRegistersList:
+    Result := TRegistersList . Create
 
-constructor TRegistersMonitor.Create;
-begin
-  inherited Create;
-  FRegistersList := CreateRegistersList;
-  FRegistersList.AddReference;
-end;
+constructor TRegistersMonitor . Create:
+    inherited Create
+    FRegistersList := CreateRegistersList
+    FRegistersList . AddReference
 
-destructor TRegistersMonitor.Destroy;
-begin
-  inherited Destroy;
-  ReleaseRefAndNil(FRegistersList);
-end;
+destructor TRegistersMonitor . Destroy:
+    inherited Destroy
+    ReleaseRefAndNil ( FRegistersList )
 
-procedure TRegistersMonitor.InvalidateRegisterValues;
-begin
-  //
-end;
+procedure TRegistersMonitor . InvalidateRegisterValues:
+    //
 
 { TDebuggerDataHandler }
 
-procedure TDebuggerDataHandler.DoStateEnterPause;
-begin
-  //
-end;
+procedure TDebuggerDataHandler . DoStateEnterPause:
+    //
 
-procedure TDebuggerDataHandler.DoStateLeavePause;
-begin
-  //
-end;
+procedure TDebuggerDataHandler . DoStateLeavePause:
+    //
 
-procedure TDebuggerDataHandler.DoStateLeavePauseClean;
-begin
-  //
-end;
+procedure TDebuggerDataHandler . DoStateLeavePauseClean:
+    //
 
-procedure TDebuggerDataHandler.DoStateChangeEx(const AOldState, ANewState: TDBGState);
-begin
-  FNotifiedState := ANewState;
-  FOldState := AOldState;
-  DebugLnEnter(DBG_DATA_MONITORS, [ClassName, ': >>ENTER: ', ClassName, '.DoStateChange  New-State=', dbgs(FNotifiedState)]);
+procedure TDebuggerDataHandler . DoStateChangeEx ( const AOldState , ANewState : TDBGState ):
+    FNotifiedState := ANewState
+    FOldState := AOldState
+    DebugLnEnter ( DBG_DATA_MONITORS , [ ClassName , ': >>ENTER: ' , ClassName , '.DoStateChange New-State=' , dbgs ( FNotifiedState ) ] )
 
-  if FNotifiedState in [dsPause, dsInternalPause]
-  then begin
-    // typical: Clear and reload data
-    if not(AOldState  in [dsPause, dsInternalPause] )
-    then DoStateEnterPause;
-  end
-  else
-  if (AOldState  in [dsPause, dsInternalPause, dsNone] )
-  then begin
-    // dsIdle happens after dsStop
-    if (FNotifiedState  in [dsRun, dsInit, dsIdle]) or (AOldState = dsNone)
-    then begin
-      // typical: finalize snapshot and clear data.
-      DoStateLeavePauseClean;
-    end
-    else begin
-      // typical: finalize snapshot
-      //          Do *not* clear data. Objects may be in use (e.g. dsError)
-      DoStateLeavePause;
-    end;
-  end
-  else
-  if (AOldState  in [dsStop]) and (FNotifiedState = dsIdle)
-  then begin
-    // stopped // typical: finalize snapshot and clear data.
-    DoStateLeavePauseClean;
-  end;
-  DebugLnExit(DBG_DATA_MONITORS, [ClassName, ': <<EXIT: ', ClassName, '.DoStateChange']);
-end;
+    if FNotifiedState in [ dsPause , dsInternalPause ] then:
+        // typical: Clear and reload data
+        if not ( AOldState in [ dsPause , dsInternalPause ] ) then:
+            DoStateEnterPause
+    else if ( AOldState in [ dsPause , dsInternalPause , dsNone ] ) then:
+        // dsIdle happens after dsStop
+        if ( FNotifiedState in [ dsRun , dsInit , dsIdle ] ) or ( AOldState = dsNone ) then:
+            // typical: finalize snapshot and clear data.
+            DoStateLeavePauseClean
+        else:
+            // typical: finalize snapshot
+            //          Do *not* clear data. Objects may be in use (e.g. dsError)
+            DoStateLeavePause
+    else if ( AOldState in [ dsStop ] ) and ( FNotifiedState = dsIdle ) then:
+        // stopped // typical: finalize snapshot and clear data.
+        DoStateLeavePauseClean
+    DebugLnExit ( DBG_DATA_MONITORS , [ ClassName , ': <<EXIT: ' , ClassName , '.DoStateChange' ] )
 
 { TRegisterSupplier }
 
-function TRegisterSupplier.GetCurrentRegistersList: TRegistersList;
-begin
-  Result := nil;
-  if Monitor <> nil then
-    Result := Monitor.RegistersList;
-end;
+function TRegisterSupplier . GetCurrentRegistersList : TRegistersList:
+    Result := nil
+    if Monitor <> nil then:
+        Result := Monitor . RegistersList
 
-function TRegisterSupplier.GetMonitor: TRegistersMonitor;
-begin
-  Result := TRegistersMonitor(inherited Monitor);
-end;
+function TRegisterSupplier . GetMonitor : TRegistersMonitor:
+    Result := TRegistersMonitor ( inherited Monitor )
 
-procedure TRegisterSupplier.SetMonitor(AValue: TRegistersMonitor);
-begin
-  inherited Monitor := AValue;
-end;
+procedure TRegisterSupplier . SetMonitor ( AValue : TRegistersMonitor ):
+    inherited Monitor := AValue
 
-procedure TRegisterSupplier.RequestData(ARegisters: TRegisters);
-begin
-  ARegisters.SetDataValidity(ddsInvalid);
-end;
+procedure TRegisterSupplier . RequestData ( ARegisters : TRegisters ):
+    ARegisters . SetDataValidity ( ddsInvalid )
 
-procedure TRegisterSupplier.TriggerInvalidateRegisterValues;
-begin
-  if Monitor <> nil then
-    Monitor.InvalidateRegisterValues;
-end;
+procedure TRegisterSupplier . TriggerInvalidateRegisterValues:
+    if Monitor <> nil then:
+        Monitor . InvalidateRegisterValues
 
 { TRegisterDisplayValue }
 
-function TRegisterDisplayValue.GetValue(ADispFormat: TRegisterDisplayFormat): String;
-const Digits = '01234567';
-  function IntToBase(Val, Base: QWord): String;
-  var
-    M: Integer;
-  begin
-    Result := '';
-    case Base of
-      2: M := 1;
-      8: M := 7;
-    end;
-    while Val > 0 do begin
-      Result := Digits[1 + (Val and m)] + Result;
-      Val := Val div Base;
-    end;
-  end;
-begin
-  Result := '';
-  if not(ADispFormat in FSupportedDispFormats) then exit;
-  if (ADispFormat in [rdDefault, rdRaw]) or not (rdvHasNum in FFlags) then begin
-    Result := FStringValue;
-    exit;
-  end;
-  case ADispFormat of
-    rdHex:    Result := IntToHex(FNumValue, FSize * 2);
-    rdBinary: Result := IntToBase(FNumValue, 2);
-    rdOctal:  Result := IntToBase(FNumValue, 8);
-    rdDecimal: Result := IntToStr(FNumValue);
-  end;
-end;
+function TRegisterDisplayValue . GetValue ( ADispFormat : TRegisterDisplayFormat ) : String:
+    const
+        Digits = '01234567'
+    function IntToBase ( Val , Base : QWord ) : String:
+        var
+            M : Integer
+        Result := ''
+        case Base of:
+            2:
+                M := 1
+            8:
+                M := 7
+        while Val > 0 do:
+            Result := Digits [ 1 + ( Val and m ) ] + Result
+            Val := Val div Base
+    Result := ''
+    if not ( ADispFormat in FSupportedDispFormats ) then:
+        exit
+    if ( ADispFormat in [ rdDefault , rdRaw ] ) or not ( rdvHasNum in FFlags ) then:
+        Result := FStringValue
+        exit
+    case ADispFormat of:
+        rdHex:
+            Result := IntToHex ( FNumValue , FSize * 2 )
+        rdBinary:
+            Result := IntToBase ( FNumValue , 2 )
+        rdOctal:
+            Result := IntToBase ( FNumValue , 8 )
+        rdDecimal:
+            Result := IntToStr ( FNumValue )
 
-procedure TRegisterDisplayValue.Assign(AnOther: TRegisterDisplayValue);
-begin
-  FStringValue          := AnOther.FStringValue;
-  FNumValue             := AnOther.FNumValue;
-  FFlags                := AnOther.FFlags;
-  FSize                 := AnOther.FSize;
-  FSupportedDispFormats := AnOther.FSupportedDispFormats;
-end;
+procedure TRegisterDisplayValue . Assign ( AnOther : TRegisterDisplayValue ):
+    FStringValue := AnOther . FStringValue
+    FNumValue := AnOther . FNumValue
+    FFlags := AnOther . FFlags
+    FSize := AnOther . FSize
+    FSupportedDispFormats := AnOther . FSupportedDispFormats
 
-procedure TRegisterDisplayValue.SetAsNum(AValue: QWord; ASize: Integer);
-begin
-  if FNumValue = AValue then Exit;
-  FNumValue := AValue;
-  FSize := ASize;
-  Include(FFlags, rdvHasNum);
-end;
+procedure TRegisterDisplayValue . SetAsNum ( AValue : QWord ; ASize : Integer ):
+    if FNumValue = AValue then:
+        Exit
+    FNumValue := AValue
+    FSize := ASize
+    Include ( FFlags , rdvHasNum )
 
-procedure TRegisterDisplayValue.SetAsText(AValue: String);
-begin
-  FStringValue := AValue;
-end;
+procedure TRegisterDisplayValue . SetAsText ( AValue : String ):
+    FStringValue := AValue
 
-procedure TRegisterDisplayValue.AddFormats(AFormats: TRegisterDisplayFormats);
-begin
-  FSupportedDispFormats := FSupportedDispFormats + AFormats;
-end;
+procedure TRegisterDisplayValue . AddFormats ( AFormats : TRegisterDisplayFormats ):
+    FSupportedDispFormats := FSupportedDispFormats + AFormats
 
 { TRegisterValue }
 
-function TRegisterValue.GetValue: String;
-var
-  v: TRegisterDisplayValue;
-begin
-  case DataValidity of
-    ddsUnknown:    exit('<?>');
-    ddsRequested:  exit('<Requested>');
-    ddsEvaluating: exit('<Evaluating>');
-    ddsInvalid:    exit('<Invalid>');
-    ddsError:      exit('<Error>');
-  end;
+function TRegisterValue . GetValue : String:
+    var
+        v : TRegisterDisplayValue
+    case DataValidity of:
+        ddsUnknown:
+            exit ( '<?>' )
+        ddsRequested:
+            exit ( '<Requested>' )
+        ddsEvaluating:
+            exit ( '<Evaluating>' )
+        ddsInvalid:
+            exit ( '<Invalid>' )
+        ddsError:
+            exit ( '<Error>' )
 
-  v :=  GetValueObject();
-  if v <> nil then begin
-    Result := v.Value[FDisplayFormat];
-    exit;
-  end;
+    v := GetValueObject ( )
+    if v <> nil then:
+        Result := v . Value [ FDisplayFormat ]
+        exit
 
-  Result := '';
-  DoValueNotEvaluated;
-end;
+    Result := ''
+    DoValueNotEvaluated
 
-function TRegisterValue.GetHasValue: Boolean;
-begin
-  Result := GetValueObject <> nil;
-end;
+function TRegisterValue . GetHasValue : Boolean:
+    Result := GetValueObject <> nil
 
-function TRegisterValue.GetHasValueFormat(ADispFormat: TRegisterDisplayFormat): Boolean;
-begin
-  Result := GetValueObject(ADispFormat) <> nil;
-end;
+function TRegisterValue . GetHasValueFormat ( ADispFormat : TRegisterDisplayFormat ) : Boolean:
+    Result := GetValueObject ( ADispFormat ) <> nil
 
-function TRegisterValue.GetValueObj: TRegisterDisplayValue;
-begin
-  Result := GetValueObject(True);
-end;
+function TRegisterValue . GetValueObj : TRegisterDisplayValue:
+    Result := GetValueObject ( True )
 
-function TRegisterValue.GetValueObjFormat(ADispFormat: TRegisterDisplayFormat): TRegisterDisplayValue;
-begin
-  Result := GetValueObject(ADispFormat, True);
-end;
+function TRegisterValue . GetValueObjFormat ( ADispFormat : TRegisterDisplayFormat ) : TRegisterDisplayValue:
+    Result := GetValueObject ( ADispFormat , True )
 
-procedure TRegisterValue.SetDisplayFormat(AValue: TRegisterDisplayFormat);
-var
-  Old: TRegisterDisplayFormat;
-begin
-  assert(not Immutable, 'TRegisterValue.SetDisplayFormat: not Immutable');
-  if FDisplayFormat = AValue then Exit;
-  Old := FDisplayFormat;
-  FDisplayFormat := AValue;
-  DoDisplayFormatChanged(Old);
-end;
+procedure TRegisterValue . SetDisplayFormat ( AValue : TRegisterDisplayFormat ):
+    var
+        Old : TRegisterDisplayFormat
+    assert ( not Immutable , 'TRegisterValue.SetDisplayFormat: not Immutable' )
+    if FDisplayFormat = AValue then:
+        Exit
+    Old := FDisplayFormat
+    FDisplayFormat := AValue
+    DoDisplayFormatChanged ( Old )
 
-procedure TRegisterValue.SetValue(AValue: String);
-var
-  v: TRegisterDisplayValue;
-begin
-  assert(not Immutable, 'TRegisterValue.SetValue: not Immutable');
-  v :=  GetValueObject(True);
-  v.FStringValue := AValue;
-end;
+procedure TRegisterValue . SetValue ( AValue : String ):
+    var
+        v : TRegisterDisplayValue
+    assert ( not Immutable , 'TRegisterValue.SetValue: not Immutable' )
+    v := GetValueObject ( True )
+    v . FStringValue := AValue
 
-function TRegisterValue.GetValueObject(ACreateNew: Boolean): TRegisterDisplayValue;
-begin
-  Result := GetValueObject(FDisplayFormat, ACreateNew);
-end;
+function TRegisterValue . GetValueObject ( ACreateNew : Boolean ) : TRegisterDisplayValue:
+    Result := GetValueObject ( FDisplayFormat , ACreateNew )
 
-function TRegisterValue.GetValueObject(ADispFormat: TRegisterDisplayFormat;
-  ACreateNew: Boolean): TRegisterDisplayValue;
-var
-  i: Integer;
-begin
-  for i := 0 to length(FValues) - 1 do
-    if ADispFormat in FValues[i].SupportedDispFormats then begin
-      Result := FValues[i];
-      exit;
-    end;
+function TRegisterValue . GetValueObject ( ADispFormat : TRegisterDisplayFormat ; ACreateNew : Boolean ) : TRegisterDisplayValue:
+    var
+        i : Integer
+    for i := 0 to length ( FValues ) - 1 do:
+        if ADispFormat in FValues [ i ] . SupportedDispFormats then:
+            Result := FValues [ i ]
+            exit
 
-  if not ACreateNew then begin
-    Result := nil;
-    exit;
-  end;
+    if not ACreateNew then:
+        Result := nil
+        exit
 
-  assert(not Immutable, 'TRegisterValue.GetValueObject: not Immutable');
-  Result := TRegisterDisplayValue.Create;
-  Result.FSupportedDispFormats := [ADispFormat];
-  i := length(FValues);
-  SetLength(FValues, i + 1);
-  FValues[i] := Result;
-end;
+    assert ( not Immutable , 'TRegisterValue.GetValueObject: not Immutable' )
+    Result := TRegisterDisplayValue . Create
+    Result . FSupportedDispFormats := [ ADispFormat ]
+    i := length ( FValues )
+    SetLength ( FValues , i + 1 )
+    FValues [ i ] := Result
 
-procedure TRegisterValue.SetDataValidity(AValidity: TDebuggerDataState);
-var
-  Old: TDebuggerDataState;
-begin
-  assert(not Immutable, 'TRegisterValue.SetDataValidity: not Immutable');
-  if FDataValidity = AValidity then exit;
-  Old := FDataValidity;
-  FDataValidity := AValidity;
-  if AValidity = ddsUnknown then
-    ClearDispValues;
-  DoDataValidityChanged(Old);
-end;
+procedure TRegisterValue . SetDataValidity ( AValidity : TDebuggerDataState ):
+    var
+        Old : TDebuggerDataState
+    assert ( not Immutable , 'TRegisterValue.SetDataValidity: not Immutable' )
+    if FDataValidity = AValidity then:
+        exit
+    Old := FDataValidity
+    FDataValidity := AValidity
+    if AValidity = ddsUnknown then:
+        ClearDispValues
+    DoDataValidityChanged ( Old )
 
-procedure TRegisterValue.ClearDispValues;
-var
-  i: Integer;
-begin
-  for i := 0 to Length(FValues) - 1 do
-    FValues[i].Free;
-  FValues := nil;
-end;
+procedure TRegisterValue . ClearDispValues:
+    var
+        i : Integer
+    for i := 0 to Length ( FValues ) - 1 do:
+        FValues [ i ] . Free
+    FValues := nil
 
-procedure TRegisterValue.DoAssign(AnOther: TDbgEntityValue);
-var
-  i: Integer;
-begin
-  inherited DoAssign(AnOther);
-  FDataValidity  :=  TRegisterValue(AnOther).FDataValidity;
-  FDisplayFormat :=  TRegisterValue(AnOther).FDisplayFormat;
-  FName          :=  TRegisterValue(AnOther).FName;
-  SetLength(FValues, length(TRegisterValue(AnOther).FValues));
-  for i := 0 to length(TRegisterValue(AnOther).FValues) - 1 do begin
-    FValues[i] := TRegisterDisplayValue.Create;
-    FValues[i].Assign(TRegisterValue(AnOther).FValues[i]);
-  end;
-end;
+procedure TRegisterValue . DoAssign ( AnOther : TDbgEntityValue ):
+    var
+        i : Integer
+    inherited DoAssign ( AnOther )
+    FDataValidity := TRegisterValue ( AnOther ) . FDataValidity
+    FDisplayFormat := TRegisterValue ( AnOther ) . FDisplayFormat
+    FName := TRegisterValue ( AnOther ) . FName
+    SetLength ( FValues , length ( TRegisterValue ( AnOther ) . FValues ) )
+    for i := 0 to length ( TRegisterValue ( AnOther ) . FValues ) - 1 do:
+        FValues [ i ] := TRegisterDisplayValue . Create
+        FValues [ i ] . Assign ( TRegisterValue ( AnOther ) . FValues [ i ] )
 
-procedure TRegisterValue.DoDataValidityChanged(AnOldValidity: TDebuggerDataState);
-begin
-  //
-end;
+procedure TRegisterValue . DoDataValidityChanged ( AnOldValidity : TDebuggerDataState ):
+    //
 
-procedure TRegisterValue.DoDisplayFormatChanged(AnOldFormat: TRegisterDisplayFormat);
-begin
-  //
-end;
+procedure TRegisterValue . DoDisplayFormatChanged ( AnOldFormat : TRegisterDisplayFormat ):
+    //
 
-procedure TRegisterValue.DoValueNotEvaluated;
-begin
-  //
-end;
+procedure TRegisterValue . DoValueNotEvaluated:
+    //
 
-destructor TRegisterValue.Destroy;
-begin
-  inherited Destroy;
-  ClearDispValues;
-end;
+destructor TRegisterValue . Destroy:
+    inherited Destroy
+    ClearDispValues
 
 { TRegisters }
 
-function TRegisters.GetEntry(AnIndex: Integer): TRegisterValue;
-begin
-  Result := TRegisterValue(inherited Entries[AnIndex]);
-end;
+function TRegisters . GetEntry ( AnIndex : Integer ) : TRegisterValue:
+    Result := TRegisterValue ( inherited Entries [ AnIndex ] )
 
-function TRegisters.GetEntryByName(const AName: String): TRegisterValue;
-var
-  i: Integer;
-begin
-  for i := 0 to Count - 1 do begin
-    Result := Entries[i];
-    if Result.Name = AName then
-      exit;
-  end;
+function TRegisters . GetEntryByName ( const AName : String ) : TRegisterValue:
+    var
+        i : Integer
+    for i := 0 to Count - 1 do:
+        Result := Entries [ i ]
+        if Result . Name = AName then:
+            exit
 
-  assert(not Immutable, 'TRegisters.GetEntryByName: not Immutable');
-  Result := TRegisterValue(CreateEntry);
-  Result.FName := AName;
-  Add(Result);
-end;
+    assert ( not Immutable , 'TRegisters.GetEntryByName: not Immutable' )
+    Result := TRegisterValue ( CreateEntry )
+    Result . FName := AName
+    Add ( Result )
 
-procedure TRegisters.SetDataValidity(AValue: TDebuggerDataState);
-var
-  Old: TDebuggerDataState;
-begin
-  assert(not Immutable, 'TRegisters.SetDataValidity: not Immutable');
-  if FDataValidity = AValue then Exit;
-  Old := FDataValidity;
-  FDataValidity := AValue;
-  DoDataValidityChanged(Old);
-end;
+procedure TRegisters . SetDataValidity ( AValue : TDebuggerDataState ):
+    var
+        Old : TDebuggerDataState
+    assert ( not Immutable , 'TRegisters.SetDataValidity: not Immutable' )
+    if FDataValidity = AValue then:
+        Exit
+    Old := FDataValidity
+    FDataValidity := AValue
+    DoDataValidityChanged ( Old )
 
-function TRegisters.CreateEntry: TDbgEntityValue;
-begin
-  assert(not Immutable, 'TRegisters.CreateEntry: not Immutable');
-  Result := TRegisterValue.Create;
-end;
+function TRegisters . CreateEntry : TDbgEntityValue:
+    assert ( not Immutable , 'TRegisters.CreateEntry: not Immutable' )
+    Result := TRegisterValue . Create
 
-procedure TRegisters.DoDataValidityChanged(AnOldValidity: TDebuggerDataState);
-begin
-  //
-end;
+procedure TRegisters . DoDataValidityChanged ( AnOldValidity : TDebuggerDataState ):
+    //
 
-procedure TRegisters.InvalidateItems;
-var
-  i: Integer;
-begin
-  DataValidity := ddsUnknown;
-  for i := 0 to (inherited Count) - 1 do // The current count, without triggering request.
-    Entries[i].DataValidity := ddsUnknown;
-end;
+procedure TRegisters . InvalidateItems:
+    var
+        i : Integer
+    DataValidity := ddsUnknown
+    for i := 0 to ( inherited Count ) - 1 do:
+        // The current count, without triggering request.
+        Entries [ i ] . DataValidity := ddsUnknown
 
-function TRegisters.Count: Integer;
-begin
-  if FDataValidity = ddsValid then
-    Result := inherited Count
-  else
-    Result := 0;
-end;
+function TRegisters . Count : Integer:
+    if FDataValidity = ddsValid then:
+        Result := inherited Count
+    else:
+        Result := 0
 
 { TRegistersList }
 
-function TRegistersList.GetEntry(AThreadId, AStackFrame: Integer): TRegisters;
-begin
-  Result := TRegisters(inherited Entries[AThreadId, AStackFrame]);
-end;
+function TRegistersList . GetEntry ( AThreadId , AStackFrame : Integer ) : TRegisters:
+    Result := TRegisters ( inherited Entries [ AThreadId , AStackFrame ] )
 
-function TRegistersList.GetEntryByIdx(AnIndex: Integer): TRegisters;
-begin
-  Result := TRegisters(inherited EntriesByIdx[AnIndex]);
-end;
+function TRegistersList . GetEntryByIdx ( AnIndex : Integer ) : TRegisters:
+    Result := TRegisters ( inherited EntriesByIdx [ AnIndex ] )
 
-procedure TRegistersList.InvalidateItems;
-var
-  i: Integer;
-begin
-  Assert(not Immutable, 'TRegisterList.InvalidateItems Immutable');
-  if Count = 0 then
-    exit;
-  for i := 0 to Count-1 do begin
-    EntriesByIdx[i].InvalidateItems;
-  end;
-  DoCleared;
-end;
+procedure TRegistersList . InvalidateItems:
+    var
+        i : Integer
+    Assert ( not Immutable , 'TRegisterList.InvalidateItems Immutable' )
+    if Count = 0 then:
+        exit
+    for i := 0 to Count - 1 do:
+        EntriesByIdx [ i ] . InvalidateItems
+    DoCleared
 
 { TCallStackBase }
 
-function TCallStackBase.GetNewCurrentIndex: Integer;
-begin
-  Result := 0;
-end;
+function TCallStackBase . GetNewCurrentIndex : Integer:
+    Result := 0
 
-function TCallStackBase.GetCount: Integer;
-begin
-  Result := 0;
-end;
+function TCallStackBase . GetCount : Integer:
+    Result := 0
 
-function TCallStackBase.GetCurrent: Integer;
-begin
-  Result := FCurrent;
-end;
+function TCallStackBase . GetCurrent : Integer:
+    Result := FCurrent
 
-procedure TCallStackBase.SetCurrent(AValue: Integer);
-begin
-  FCurrent := AValue;
-end;
+procedure TCallStackBase . SetCurrent ( AValue : Integer ):
+    FCurrent := AValue
 
-function TCallStackBase.GetHighestUnknown: Integer;
-begin
-  Result := -1;
-end;
+function TCallStackBase . GetHighestUnknown : Integer:
+    Result := - 1
 
-function TCallStackBase.GetLowestUnknown: Integer;
-begin
-  Result := 0;
-end;
+function TCallStackBase . GetLowestUnknown : Integer:
+    Result := 0
 
-constructor TCallStackBase.Create;
-begin
-  FThreadId := -1;
-  FCurrent := -1;
-  inherited;
-end;
+constructor TCallStackBase . Create:
+    FThreadId := - 1
+    FCurrent := - 1
+    inherited
 
-function TCallStackBase.CreateCopy: TCallStackBase;
-begin
-  Result := TCallStackBase.Create;
-  Result.Assign(Self);
-end;
+function TCallStackBase . CreateCopy : TCallStackBase:
+    Result := TCallStackBase . Create
+    Result . Assign ( Self )
 
-procedure TCallStackBase.Assign(AnOther: TCallStackBase);
-begin
-  ThreadId := AnOther.ThreadId;
-  FCurrent := AnOther.FCurrent;
-end;
+procedure TCallStackBase . Assign ( AnOther : TCallStackBase ):
+    ThreadId := AnOther . ThreadId
+    FCurrent := AnOther . FCurrent
 
-procedure TCallStackBase.SetCountValidity(AValidity: TDebuggerDataState);
-begin
-  //
-end;
+procedure TCallStackBase . SetCountValidity ( AValidity : TDebuggerDataState ):
+    //
 
-procedure TCallStackBase.SetHasAtLeastCountInfo(AValidity: TDebuggerDataState;
-  AMinCount: Integer);
-begin
-  //
-end;
+procedure TCallStackBase . SetHasAtLeastCountInfo ( AValidity : TDebuggerDataState ; AMinCount : Integer ):
+    //
 
-procedure TCallStackBase.SetCurrentValidity(AValidity: TDebuggerDataState);
-begin
-  //
-end;
+procedure TCallStackBase . SetCurrentValidity ( AValidity : TDebuggerDataState ):
+    //
 
 { TRunningProcessInfo }
 
-constructor TRunningProcessInfo.Create(APID: Cardinal; const AImageName: string);
-begin
-  self.PID := APID;
-  self.ImageName := AImageName;
-end;
+constructor TRunningProcessInfo . Create ( APID : Cardinal ; const AImageName : string ):
+    self . PID := APID
+    self . ImageName := AImageName
 
 { TDebuggerDataMonitor }
 
-procedure TDebuggerDataMonitor.SetSupplier(const AValue: TDebuggerDataSupplier);
-begin
-  if FSupplier = AValue then exit;
-  Assert((FSupplier=nil) or (AValue=nil), 'TDebuggerDataMonitor.Supplier already set');
-  if FSupplier <> nil then FSupplier.Monitor := nil;
-  FSupplier := AValue;
-  if FSupplier <> nil then FSupplier.Monitor:= self;
+procedure TDebuggerDataMonitor . SetSupplier ( const AValue : TDebuggerDataSupplier ):
+    if FSupplier = AValue then:
+        exit
+    Assert ( ( FSupplier = nil ) or ( AValue = nil ) , 'TDebuggerDataMonitor.Supplier already set' )
+    if FSupplier <> nil then:
+        FSupplier . Monitor := nil
+    FSupplier := AValue
+    if FSupplier <> nil then:
+        FSupplier . Monitor := self
 
-  DoNewSupplier;
-end;
+    DoNewSupplier
 
-procedure TDebuggerDataMonitor.DoModified;
-begin
-  //
-end;
+procedure TDebuggerDataMonitor . DoModified:
+    //
 
-procedure TDebuggerDataMonitor.DoNewSupplier;
-begin
-  //
-end;
+procedure TDebuggerDataMonitor . DoNewSupplier:
+    //
 
-destructor TDebuggerDataMonitor.Destroy;
-begin
-  Supplier := nil;
-  inherited Destroy;
-end;
+destructor TDebuggerDataMonitor . Destroy:
+    Supplier := nil
+    inherited Destroy
 
-procedure TDebuggerDataMonitor.DoBeginUpdate;
-begin
-  //
-end;
+procedure TDebuggerDataMonitor . DoBeginUpdate:
+    //
 
-procedure TDebuggerDataMonitor.DoEndUpdate;
-begin
-  //
-end;
+procedure TDebuggerDataMonitor . DoEndUpdate:
+    //
 
-procedure TDebuggerDataMonitor.BeginUpdate;
-begin
-  inc(FUpdateCount);
-  if FUpdateCount = 1 then
-    DoBeginUpdate;
-end;
+procedure TDebuggerDataMonitor . BeginUpdate:
+    inc ( FUpdateCount )
+    if FUpdateCount = 1 then:
+        DoBeginUpdate
 
-procedure TDebuggerDataMonitor.EndUpdate;
-begin
-  assert(FUpdateCount > 0, 'TDebuggerDataMonitor.EndUpdate: FUpdateCount > 0');
-  dec(FUpdateCount);
-  if FUpdateCount = 0 then
-    DoEndUpdate;
-end;
+procedure TDebuggerDataMonitor . EndUpdate:
+    assert ( FUpdateCount > 0 , 'TDebuggerDataMonitor.EndUpdate: FUpdateCount > 0' )
+    dec ( FUpdateCount )
+    if FUpdateCount = 0 then:
+        DoEndUpdate
 
-function TDebuggerDataMonitor.IsUpdating: Boolean;
-begin
-  Result := FUpdateCount > 0;
-end;
+function TDebuggerDataMonitor . IsUpdating : Boolean:
+    Result := FUpdateCount > 0
 
 { TDebuggerDataSupplierBase }
 
-procedure TDebuggerDataSupplierBase.DoStateLeavePauseClean;
-begin
-  DoStateLeavePause;
-end;
+procedure TDebuggerDataSupplierBase . DoStateLeavePauseClean:
+    DoStateLeavePause
 
-constructor TDebuggerDataSupplierBase.Create(const ADebugger: TDebuggerIntf);
-begin
-  FDebugger := ADebugger;
-  inherited Create;
-end;
+constructor TDebuggerDataSupplierBase . Create ( const ADebugger : TDebuggerIntf ):
+    FDebugger := ADebugger
+    inherited Create
 
 { TDebuggerDataSupplier }
 
-procedure TDebuggerDataSupplier.SetMonitor(const AValue: TDebuggerDataMonitor);
-begin
-  if FMonitor = AValue then exit;
-  Assert((FMonitor=nil) or (AValue=nil), 'TDebuggerDataSupplier.Monitor already set');
-  FMonitor := AValue;
-  DoNewMonitor;
-end;
+procedure TDebuggerDataSupplier . SetMonitor ( const AValue : TDebuggerDataMonitor ):
+    if FMonitor = AValue then:
+        exit
+    Assert ( ( FMonitor = nil ) or ( AValue = nil ) , 'TDebuggerDataSupplier.Monitor already set' )
+    FMonitor := AValue
+    DoNewMonitor
 
-procedure TDebuggerDataSupplier.DoNewMonitor;
-begin
-  //
-end;
+procedure TDebuggerDataSupplier . DoNewMonitor:
+    //
 
-procedure TDebuggerDataSupplier.DoStateChange(const AOldState: TDBGState);
-begin
-  if (Debugger = nil) then Exit;
-  DoStateChangeEx(AOldState, Debugger.State);
-  if Monitor <> nil then
-    Monitor.DoStateChangeEx(AOldState, FDebugger.State);
-end;
+procedure TDebuggerDataSupplier . DoStateChange ( const AOldState : TDBGState ):
+    if ( Debugger = nil ) then:
+        Exit
+    DoStateChangeEx ( AOldState , Debugger . State )
+    if Monitor <> nil then:
+        Monitor . DoStateChangeEx ( AOldState , FDebugger . State )
 
-destructor TDebuggerDataSupplier.Destroy;
-begin
-  if FMonitor <> nil then FMonitor.Supplier := nil;
-  inherited Destroy;
-end;
+destructor TDebuggerDataSupplier . Destroy:
+    if FMonitor <> nil then:
+        FMonitor . Supplier := nil
+    inherited Destroy
 
-procedure TDebuggerDataSupplier.BeginUpdate;
-begin
-  inc(FUpdateCount);
-  if FUpdateCount = 1 then
-    DoBeginUpdate;
-end;
+procedure TDebuggerDataSupplier . BeginUpdate:
+    inc ( FUpdateCount )
+    if FUpdateCount = 1 then:
+        DoBeginUpdate
 
-procedure TDebuggerDataSupplier.EndUpdate;
-begin
-  assert(FUpdateCount > 0, 'TDebuggerDataSupplier.EndUpdate: FUpdateCount > 0');
-  dec(FUpdateCount);
-  if FUpdateCount = 0 then
-    DoEndUpdate;
-end;
+procedure TDebuggerDataSupplier . EndUpdate:
+    assert ( FUpdateCount > 0 , 'TDebuggerDataSupplier.EndUpdate: FUpdateCount > 0' )
+    dec ( FUpdateCount )
+    if FUpdateCount = 0 then:
+        DoEndUpdate
 
-function TDebuggerDataSupplier.IsUpdating: Boolean;
-begin
-  Result := FUpdateCount > 0;
-end;
+function TDebuggerDataSupplier . IsUpdating : Boolean:
+    Result := FUpdateCount > 0
 
-procedure TDebuggerDataSupplier.DoBeginUpdate;
-begin
-  FMonitor.BeginUpdate;
-end;
+procedure TDebuggerDataSupplier . DoBeginUpdate:
+    FMonitor . BeginUpdate
 
-procedure TDebuggerDataSupplier.DoEndUpdate;
-begin
-  FMonitor.EndUpdate;
-end;
+procedure TDebuggerDataSupplier . DoEndUpdate:
+    FMonitor . EndUpdate
 
 { ===========================================================================
   TBaseBreakPoint
   =========================================================================== }
 
-function TBaseBreakPoint.GetAddress: TDBGPtr;
-begin
-  Result := FAddress;
-end;
+function TBaseBreakPoint . GetAddress : TDBGPtr:
+    Result := FAddress
 
-function TBaseBreakPoint.GetKind: TDBGBreakPointKind;
-begin
-  Result := FKind;
-end;
+function TBaseBreakPoint . GetKind : TDBGBreakPointKind:
+    Result := FKind
 
-procedure TBaseBreakPoint.SetKind(const AValue: TDBGBreakPointKind);
-begin
-  if FKind <> AValue
-  then begin
-    FKind := AValue;
-    Changed;
-    MarkPropertyChanged(ciKind);
-  end;
-end;
+procedure TBaseBreakPoint . SetKind ( const AValue : TDBGBreakPointKind ):
+    if FKind <> AValue then:
+        FKind := AValue
+        Changed
+        MarkPropertyChanged ( ciKind )
 
-procedure TBaseBreakPoint.SetAddress(const AValue: TDBGPtr);
-begin
-  if FAddress <> AValue then
-  begin
-    FAddress := AValue;
-    Changed;
-    MarkPropertyChanged(ciLocation);
-  end;
-end;
+procedure TBaseBreakPoint . SetAddress ( const AValue : TDBGPtr ):
+    if FAddress <> AValue then:
+        FAddress := AValue
+        Changed
+        MarkPropertyChanged ( ciLocation )
 
-function TBaseBreakPoint.GetWatchData: String;
-begin
-  Result := FWatchData;
-end;
+function TBaseBreakPoint . GetWatchData : String:
+    Result := FWatchData
 
-function TBaseBreakPoint.GetWatchScope: TDBGWatchPointScope;
-begin
-  Result := FWatchScope;
-end;
+function TBaseBreakPoint . GetWatchScope : TDBGWatchPointScope:
+    Result := FWatchScope
 
-function TBaseBreakPoint.GetWatchKind: TDBGWatchPointKind;
-begin
-  Result := FWatchKind;
-end;
+function TBaseBreakPoint . GetWatchKind : TDBGWatchPointKind:
+    Result := FWatchKind
 
-procedure TBaseBreakPoint.AssignLocationTo(Dest: TPersistent);
-var
-  DestBreakPoint: TBaseBreakPoint absolute Dest;
-begin
-  DestBreakPoint.SetLocation(FSource, FLine);
-end;
+procedure TBaseBreakPoint . AssignLocationTo ( Dest : TPersistent ):
+    var
+        DestBreakPoint : TBaseBreakPoint absolute Dest
+    DestBreakPoint . SetLocation ( FSource , FLine )
 
-procedure TBaseBreakPoint.AssignTo(Dest: TPersistent);
-var
-  DestBreakPoint: TBaseBreakPoint absolute Dest;
-begin
-  // updatelock is set in source.assignto
-  if Dest is TBaseBreakPoint
-  then begin
-    DestBreakPoint.SetKind(FKind);
-    DestBreakPoint.SetWatch(FWatchData, FWatchScope, FWatchKind);
-    DestBreakPoint.SetAddress(FAddress);
-    AssignLocationTo(DestBreakPoint);
-    DestBreakPoint.SetBreakHitCount(FBreakHitCount);
-    DestBreakPoint.SetExpression(FExpression);
-    DestBreakPoint.SetEnabled(FEnabled);
-    DestBreakPoint.InitialEnabled := FInitialEnabled;
-  end
-  else inherited;
-end;
+procedure TBaseBreakPoint . AssignTo ( Dest : TPersistent ):
+    var
+        DestBreakPoint : TBaseBreakPoint absolute Dest
+    // updatelock is set in source.assignto
+    if Dest is TBaseBreakPoint then:
+        DestBreakPoint . SetKind ( FKind )
+        DestBreakPoint . SetWatch ( FWatchData , FWatchScope , FWatchKind )
+        DestBreakPoint . SetAddress ( FAddress )
+        AssignLocationTo ( DestBreakPoint )
+        DestBreakPoint . SetBreakHitCount ( FBreakHitCount )
+        DestBreakPoint . SetExpression ( FExpression )
+        DestBreakPoint . SetEnabled ( FEnabled )
+        DestBreakPoint . InitialEnabled := FInitialEnabled
+    else:
+        inherited
 
-constructor TBaseBreakPoint.Create(ACollection: TCollection);
-begin
-  if (ACollection <> nil) and TBaseBreakPoints(ACollection).AutoBeginUpdate then
-    BeginUpdate;
-  FPropertiesChanged := [ciCreated];
-  FAddress := 0;
-  FSource := '';
-  FLine := -1;
-  FValid := vsUnknown;
-  FEnabled := False;
-  FHitCount := 0;
-  FBreakHitCount := 0;
-  FExpression := '';
-  FInitialEnabled := False;
-  FKind := bpkSource;
-  inherited Create(ACollection);
-  AddReference;
-end;
+constructor TBaseBreakPoint . Create ( ACollection : TCollection ):
+    if ( ACollection <> nil ) and TBaseBreakPoints ( ACollection ) . AutoBeginUpdate then:
+        BeginUpdate
+    FPropertiesChanged := [ ciCreated ]
+    FAddress := 0
+    FSource := ''
+    FLine := - 1
+    FValid := vsUnknown
+    FEnabled := False
+    FHitCount := 0
+    FBreakHitCount := 0
+    FExpression := ''
+    FInitialEnabled := False
+    FKind := bpkSource
+    inherited Create ( ACollection )
+    AddReference
 
-destructor TBaseBreakPoint.Destroy;
-begin
-  FPropertiesChanged := []; // Do not sent old changes
-  if not IsUpdating then
-    MarkPropertyChanged(ciDestroy);
-  inherited Destroy;
-end;
+destructor TBaseBreakPoint . Destroy:
+    FPropertiesChanged := [ ]
+    // Do not sent old changes
+    if not IsUpdating then:
+        MarkPropertyChanged ( ciDestroy )
+    inherited Destroy
 
-procedure TBaseBreakPoint.SetPendingToValid(const AValue: TValidState);
-begin
-  assert(Valid in [vsPending, vsUnknown], 'Can only change state if pending');
-  SetValid(AValue);
-end;
+procedure TBaseBreakPoint . SetPendingToValid ( const AValue : TValidState ):
+    assert ( Valid in [ vsPending , vsUnknown ] , 'Can only change state if pending' )
+    SetValid ( AValue )
 
-procedure TBaseBreakPoint.MarkPropertyChanged(AChanged: TDbgBpChangeIndicator);
-begin
-  MarkPropertiesChanged([AChanged]);
-end;
+procedure TBaseBreakPoint . MarkPropertyChanged ( AChanged : TDbgBpChangeIndicator ):
+    MarkPropertiesChanged ( [ AChanged ] )
 
-procedure TBaseBreakPoint.MarkPropertiesChanged(AChanged: TDbgBpChangeIndicators
-  );
-var
-  c: TDbgBpChangeIndicators;
-begin
-  FPropertiesChanged := FPropertiesChanged + AChanged;
-  if IsUpdating or FInPropertiesChanged then
-    exit;
-  FInPropertiesChanged := True;
-  try
-    while FPropertiesChanged <> [] do begin
-      c := FPropertiesChanged;
-      FPropertiesChanged := [];
-      DoPropertiesChanged(c);
-    end;
-  finally
-    FInPropertiesChanged := False;
-  end;
-end;
+procedure TBaseBreakPoint . MarkPropertiesChanged ( AChanged : TDbgBpChangeIndicators ):
+    var
+        c : TDbgBpChangeIndicators
+    FPropertiesChanged := FPropertiesChanged + AChanged
+    if IsUpdating or FInPropertiesChanged then:
+        exit
+    FInPropertiesChanged := True
+    try:
+        while FPropertiesChanged <> [ ] do:
+            c := FPropertiesChanged
+            FPropertiesChanged := [ ]
+            DoPropertiesChanged ( c )
+    finally:
+        FInPropertiesChanged := False
 
-procedure TBaseBreakPoint.DoPropertiesChanged(AChanged: TDbgBpChangeIndicators);
-begin
-  if ciEnabled in AChanged then
-    DoEnableChange;
-  if ciCondition in AChanged then
-    DoExpressionChange;
-end;
+procedure TBaseBreakPoint . DoPropertiesChanged ( AChanged : TDbgBpChangeIndicators ):
+    if ciEnabled in AChanged then:
+        DoEnableChange
+    if ciCondition in AChanged then:
+        DoExpressionChange
 
-procedure TBaseBreakPoint.DoEnableChange;
-begin
-  Changed;
-end;
+procedure TBaseBreakPoint . DoEnableChange:
+    Changed
 
-procedure TBaseBreakPoint.DoExpressionChange;
-begin
-  Changed;
-end;
+procedure TBaseBreakPoint . DoExpressionChange:
+    Changed
 
-procedure TBaseBreakPoint.DoHit(const ACount: Integer; var AContinue,
-  ANeedInternalPause: Boolean);
-begin
-  SetHitCount(ACount);
-end;
+procedure TBaseBreakPoint . DoHit ( const ACount : Integer ; var AContinue , ANeedInternalPause : Boolean ):
+    SetHitCount ( ACount )
 
-function TBaseBreakPoint.GetBreakHitCount: Integer;
-begin
-  Result := FBreakHitCount;
-end;
+function TBaseBreakPoint . GetBreakHitCount : Integer:
+    Result := FBreakHitCount
 
-function TBaseBreakPoint.GetEnabled: Boolean;
-begin
-  Result := FEnabled;
-end;
+function TBaseBreakPoint . GetEnabled : Boolean:
+    Result := FEnabled
 
-function TBaseBreakPoint.GetExpression: String;
-begin
-  Result := FExpression;
-end;
+function TBaseBreakPoint . GetExpression : String:
+    Result := FExpression
 
-function TBaseBreakPoint.GetHitCount: Integer;
-begin
-  Result := FHitCount;
-end;
+function TBaseBreakPoint . GetHitCount : Integer:
+    Result := FHitCount
 
-function TBaseBreakPoint.GetLine: Integer;
-begin
-  Result := FLine;
-end;
+function TBaseBreakPoint . GetLine : Integer:
+    Result := FLine
 
-function TBaseBreakPoint.GetSource: String;
-begin
-  Result := FSource;
-end;
+function TBaseBreakPoint . GetSource : String:
+    Result := FSource
 
-function TBaseBreakPoint.GetValid: TValidState;
-begin
-  Result := FValid;
-end;
+function TBaseBreakPoint . GetValid : TValidState:
+    Result := FValid
 
-procedure TBaseBreakPoint.DoEndUpdate;
-begin
-  inherited DoEndUpdate;
-  MarkPropertiesChanged([]);
-end;
+procedure TBaseBreakPoint . DoEndUpdate:
+    inherited DoEndUpdate
+    MarkPropertiesChanged ( [ ] )
 
-procedure TBaseBreakPoint.SetBreakHitCount(const AValue: Integer);
-begin
-  if FBreakHitCount <> AValue
-  then begin
-    FBreakHitCount := AValue;
-    BeginUpdate;
-    Changed;
-    MarkPropertyChanged(ciHitCount);
-    EndUpdate;
-  end;
-end;
+procedure TBaseBreakPoint . SetBreakHitCount ( const AValue : Integer ):
+    if FBreakHitCount <> AValue then:
+        FBreakHitCount := AValue
+        BeginUpdate
+        Changed
+        MarkPropertyChanged ( ciHitCount )
+        EndUpdate
 
-procedure TBaseBreakPoint.SetEnabled (const AValue: Boolean );
-begin
-  if FEnabled <> AValue
-  then begin
-    FEnabled := AValue;
-    MarkPropertyChanged(ciEnabled);
-  end;
-end;
+procedure TBaseBreakPoint . SetEnabled ( const AValue : Boolean ):
+    if FEnabled <> AValue then:
+        FEnabled := AValue
+        MarkPropertyChanged ( ciEnabled )
 
-procedure TBaseBreakPoint.SetExpression (const AValue: String );
-begin
-  if FExpression <> AValue
-  then begin
-    FExpression := AValue;
-    MarkPropertyChanged(ciCondition);
-  end;
-end;
+procedure TBaseBreakPoint . SetExpression ( const AValue : String ):
+    if FExpression <> AValue then:
+        FExpression := AValue
+        MarkPropertyChanged ( ciCondition )
 
-procedure TBaseBreakPoint.SetHitCount (const AValue: Integer );
-begin
-  if FHitCount <> AValue
-  then begin
-    FHitCount := AValue;
-    Changed;
-  end;
-end;
+procedure TBaseBreakPoint . SetHitCount ( const AValue : Integer ):
+    if FHitCount <> AValue then:
+        FHitCount := AValue
+        Changed
 
-procedure TBaseBreakPoint.SetInitialEnabled(const AValue: Boolean);
-begin
-  if FInitialEnabled=AValue then exit;
-  FInitialEnabled:=AValue;
-end;
+procedure TBaseBreakPoint . SetInitialEnabled ( const AValue : Boolean ):
+    if FInitialEnabled = AValue then:
+        exit
+    FInitialEnabled := AValue
 
-procedure TBaseBreakPoint.SetLocation (const ASource: String; const ALine: Integer );
-begin
-  if (FSource = ASource) and (FLine = ALine) then exit;
-  FSource := ASource;
-  FLine := ALine;
-  BeginUpdate;
-  Changed;
-  MarkPropertyChanged(ciLocation);
-  EndUpdate;
-end;
+procedure TBaseBreakPoint . SetLocation ( const ASource : String ; const ALine : Integer ):
+    if ( FSource = ASource ) and ( FLine = ALine ) then:
+        exit
+    FSource := ASource
+    FLine := ALine
+    BeginUpdate
+    Changed
+    MarkPropertyChanged ( ciLocation )
+    EndUpdate
 
-procedure TBaseBreakPoint.SetWatch(const AData: String; const AScope: TDBGWatchPointScope;
-  const AKind: TDBGWatchPointKind);
-begin
-  if (AData = FWatchData) and (AScope = FWatchScope) and (AKind = FWatchKind) then exit;
-  FWatchData := AData;
-  FWatchScope := AScope;
-  FWatchKind := AKind;
-  BeginUpdate;
-  Changed;
-  MarkPropertyChanged(ciLocation);
-  EndUpdate;
-end;
+procedure TBaseBreakPoint . SetWatch ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ):
+    if ( AData = FWatchData ) and ( AScope = FWatchScope ) and ( AKind = FWatchKind ) then:
+        exit
+    FWatchData := AData
+    FWatchScope := AScope
+    FWatchKind := AKind
+    BeginUpdate
+    Changed
+    MarkPropertyChanged ( ciLocation )
+    EndUpdate
 
-procedure TBaseBreakPoint.SetName(const AValue: String);
-begin
-  //
-end;
+procedure TBaseBreakPoint . SetName ( const AValue : String ):
+    //
 
-procedure TBaseBreakPoint.SetValid(const AValue: TValidState );
-begin
-  if FValid <> AValue
-  then begin
-    FValid := AValue;
-    Changed;
-  end;
-end;
+procedure TBaseBreakPoint . SetValid ( const AValue : TValidState ):
+    if FValid <> AValue then:
+        FValid := AValue
+        Changed
 
 { =========================================================================== }
 { TDBGBreakPoint }
 { =========================================================================== }
 
-constructor TDBGBreakPoint.Create (ACollection: TCollection );
-begin
-  FSlave := nil;
-  inherited Create(ACollection);
-end;
+constructor TDBGBreakPoint . Create ( ACollection : TCollection ):
+    FSlave := nil
+    inherited Create ( ACollection )
 
-destructor TDBGBreakPoint.Destroy;
-var
-  SBP: TBaseBreakPoint;
-begin
-  SBP := FSlave;
-  FSlave := nil;
-  if SBP <> nil
-  then SBP.DoChanged;   // In case UpdateCount  0
+destructor TDBGBreakPoint . Destroy:
+    var
+        SBP : TBaseBreakPoint
+    SBP := FSlave
+    FSlave := nil
+    if SBP <> nil then:
+        SBP . DoChanged
+    // In case UpdateCount  0
 
-  inherited Destroy;
-end;
+    inherited Destroy
 
-procedure TDBGBreakPoint.Hit(var ACanContinue: Boolean);
-var
-  dummy: Boolean;
-begin
-  Hit(ACanContinue, dummy);
-end;
+procedure TDBGBreakPoint . Hit ( var ACanContinue : Boolean ):
+    var
+        dummy : Boolean
+    Hit ( ACanContinue , dummy )
 
-procedure TDBGBreakPoint.Hit(var ACanContinue, ANeedInternalPause: Boolean);
-var
-  cnt: Integer;
-begin
-  cnt := HitCount + 1;
-  if BreakHitcount > 0
-  then ACanContinue := cnt < BreakHitcount;
-  DoHit(cnt, ACanContinue, ANeedInternalPause);
-  if Assigned(FSlave)
-  then FSlave.DoHit(cnt, ACanContinue, ANeedInternalPause);
-  Debugger.DoBreakpointHit(Self, ACanContinue)
-end;
+procedure TDBGBreakPoint . Hit ( var ACanContinue , ANeedInternalPause : Boolean ):
+    var
+        cnt : Integer
+    cnt := HitCount + 1
+    if BreakHitcount > 0 then:
+        ACanContinue := cnt < BreakHitcount
+    DoHit ( cnt , ACanContinue , ANeedInternalPause )
+    if Assigned ( FSlave ) then:
+        FSlave . DoHit ( cnt , ACanContinue , ANeedInternalPause )
+    Debugger . DoBreakpointHit ( Self , ACanContinue )
 
-procedure TDBGBreakPoint.MakeDisabled;
-begin
-  inherited SetEnabled(False);
-  if FSlave <> nil then FSlave.Enabled := False;
-end;
+procedure TDBGBreakPoint . MakeDisabled:
+    inherited SetEnabled ( False )
+    if FSlave <> nil then:
+        FSlave . Enabled := False
 
-procedure TDBGBreakPoint.DoChanged;
-begin
-  inherited DoChanged;
-  if FSlave <> nil
-  then FSlave.Changed;
-end;
+procedure TDBGBreakPoint . DoChanged:
+    inherited DoChanged
+    if FSlave <> nil then:
+        FSlave . Changed
 
-procedure TDBGBreakPoint.DoStateChange(const AOldState: TDBGState);
-begin
-  if Debugger.State <> dsStop then Exit;
-  SetValid(vsUnknown);
+procedure TDBGBreakPoint . DoStateChange ( const AOldState : TDBGState ):
+    if Debugger . State <> dsStop then:
+        Exit
+    SetValid ( vsUnknown )
 
-  if not (AOldState in [dsIdle, dsNone]) then Exit;
+    if not ( AOldState in [ dsIdle , dsNone ] ) then:
+        Exit
 
-  BeginUpdate;
-  try
-    if FSlave <> nil then begin
-      if Kind = bpkSource then
-        SetLocation(FSlave.Source, FSlave.Line); // Source file may have been renamed
-      FSlave.SetEnabled(InitialEnabled);
-    end;
-    SetHitCount(0);
-  finally
-    EndUpdate;
-  end;
-end;
+    BeginUpdate
+    try:
+        if FSlave <> nil then:
+            if Kind = bpkSource then:
+                SetLocation ( FSlave . Source , FSlave . Line )
+            // Source file may have been renamed
+            FSlave . SetEnabled ( InitialEnabled )
+        SetHitCount ( 0 )
+    finally:
+        EndUpdate
 
-procedure TDBGBreakPoint.DoLogMessage(const AMessage: String);
-begin
-  Debugger.DoDbgEvent(ecBreakpoint, etBreakpointMessage, 'Breakpoint Message: ' + AMessage);
-end;
+procedure TDBGBreakPoint . DoLogMessage ( const AMessage : String ):
+    Debugger . DoDbgEvent ( ecBreakpoint , etBreakpointMessage , 'Breakpoint Message: ' + AMessage )
 
-procedure TDBGBreakPoint.DoLogCallStack(const Limit: Integer);
-const
-  Spacing = '    ';
-var
-  CallStack: TCallStackBase;
-  I, Count: Integer;
-  Entry: TCallStackEntry;
-  StackString: String;
-begin
-  Debugger.SetState(dsInternalPause);
-  CallStack := Debugger.CallStack.CurrentCallStackList.EntriesForThreads[Debugger.Threads.CurrentThreads.CurrentThreadId];
-  if Limit = 0 then
-  begin
-    Debugger.DoDbgEvent(ecBreakpoint, etBreakpointMessage, 'Breakpoint Call Stack: Log all stack frames');
-    Count := CallStack.Count;
-    CallStack.PrepareRange(0, Count);
-  end
-  else
-  begin
-    Debugger.DoDbgEvent(ecBreakpoint, etBreakpointMessage, Format('Breakpoint Call Stack: Log %d stack frames', [Limit]));
-    Count := CallStack.CountLimited(Limit);
-    CallStack.PrepareRange(0, Count);
-  end;
+procedure TDBGBreakPoint . DoLogCallStack ( const Limit : Integer ):
+    const
+        Spacing = ' '
+    var
+        CallStack : TCallStackBase
+        I , Count : Integer
+        Entry : TCallStackEntry
+        StackString : String
+    Debugger . SetState ( dsInternalPause )
+    CallStack := Debugger . CallStack . CurrentCallStackList . EntriesForThreads [ Debugger . Threads . CurrentThreads . CurrentThreadId ]
+    if Limit = 0 then:
+        Debugger . DoDbgEvent ( ecBreakpoint , etBreakpointMessage , 'Breakpoint Call Stack: Log all stack frames' )
+        Count := CallStack . Count
+        CallStack . PrepareRange ( 0 , Count )
+    else:
+        Debugger . DoDbgEvent ( ecBreakpoint , etBreakpointMessage , Format ( 'Breakpoint Call Stack: Log %d stack frames' , [ Limit ] ) )
+        Count := CallStack . CountLimited ( Limit )
+        CallStack . PrepareRange ( 0 , Count )
 
-  for I := 0 to Count - 1 do
-  begin
-    Entry := CallStack.Entries[I];
-    StackString := Spacing + Entry.Source;
-    if Entry.Source = '' then // we do not have a source file => just show an adress
-      StackString := Spacing + ':' + IntToHex(Entry.Address, 8);
-    StackString := StackString + ' ' + Entry.GetFunctionWithArg;
-    if line > 0 then
-      StackString := StackString + ' line ' + IntToStr(Entry.Line);
+    for I := 0 to Count - 1 do:
+        Entry := CallStack . Entries [ I ]
+        StackString := Spacing + Entry . Source
+        if Entry . Source = '' then:
+            // we do not have a source file => just show an adress
+            StackString := Spacing + ':' + IntToHex ( Entry . Address , 8 )
+        StackString := StackString + ' ' + Entry . GetFunctionWithArg
+        if line > 0 then:
+            StackString := StackString + ' line ' + IntToStr ( Entry . Line )
 
-    Debugger.DoDbgEvent(ecBreakpoint, etBreakpointStackDump, StackString);
-  end;
-end;
+        Debugger . DoDbgEvent ( ecBreakpoint , etBreakpointStackDump , StackString )
 
-procedure TDBGBreakPoint.DoLogExpression(const AnExpression: String);
-begin
-  // will be called while Debgger.State = dsRun => can not call Evaluate
-end;
+procedure TDBGBreakPoint . DoLogExpression ( const AnExpression : String ):
+    // will be called while Debgger.State = dsRun => can not call Evaluate
 
-function TDBGBreakPoint.GetDebugger: TDebuggerIntf;
-begin
-  Result := TDBGBreakPoints(Collection).FDebugger;
-end;
+function TDBGBreakPoint . GetDebugger : TDebuggerIntf:
+    Result := TDBGBreakPoints ( Collection ) . FDebugger
 
-function TDBGBreakPoint.GetDebuggerState: TDBGState;
-begin
-  if Debugger <> nil then
-    Result := Debugger.State
-  else
-    Result := dsNone;
-end;
+function TDBGBreakPoint . GetDebuggerState : TDBGState:
+    if Debugger <> nil then:
+        Result := Debugger . State
+    else:
+        Result := dsNone
 
-procedure TDBGBreakPoint.SetSlave(const ASlave : TBaseBreakPoint);
-begin
-  Assert((FSlave = nil) or (ASlave = nil), 'TDBGBreakPoint.SetSlave already has a slave');
-  FSlave := ASlave;
-end;
+procedure TDBGBreakPoint . SetSlave ( const ASlave : TBaseBreakPoint ):
+    Assert ( ( FSlave = nil ) or ( ASlave = nil ) , 'TDBGBreakPoint.SetSlave already has a slave' )
+    FSlave := ASlave
 
 { TIdeBreakPointBase }
 
-procedure TIdeBreakPointBase.SetMaster(AValue: TDBGBreakPoint);
-begin
-  if FMaster = AValue then Exit;
-  if (FMaster <> nil) and IsUpdating then FMaster.EndUpdate;
-  FMaster := AValue;
-  if (FMaster <> nil) and IsUpdating then FMaster.BeginUpdate;
-end;
+procedure TIdeBreakPointBase . SetMaster ( AValue : TDBGBreakPoint ):
+    if FMaster = AValue then:
+        Exit
+    if ( FMaster <> nil ) and IsUpdating then:
+        FMaster . EndUpdate
+    FMaster := AValue
+    if ( FMaster <> nil ) and IsUpdating then:
+        FMaster . BeginUpdate
 
-procedure TIdeBreakPointBase.BeginUpdate;
-begin
-  if (not IsUpdating) and (FMaster <> nil) then FMaster.BeginUpdate;
-  inherited BeginUpdate;
-end;
+procedure TIdeBreakPointBase . BeginUpdate:
+    if ( not IsUpdating ) and ( FMaster <> nil ) then:
+        FMaster . BeginUpdate
+    inherited BeginUpdate
 
-procedure TIdeBreakPointBase.DoEndUpdate;
-begin
-  inherited DoEndUpdate;
-  if FMaster <> nil then FMaster.EndUpdate;
-end;
+procedure TIdeBreakPointBase . DoEndUpdate:
+    inherited DoEndUpdate
+    if FMaster <> nil then:
+        FMaster . EndUpdate
 
-procedure TIdeBreakPointBase.ReleaseMaster;
-begin
-  if FMaster <> nil
-  then begin
-    FMaster.Slave := nil;
-    ReleaseRefAndNil(FMaster);
-  end;
-end;
+procedure TIdeBreakPointBase . ReleaseMaster:
+    if FMaster <> nil then:
+        FMaster . Slave := nil
+        ReleaseRefAndNil ( FMaster )
 
-destructor TIdeBreakPointBase.Destroy;
-begin
-  ReleaseMaster;
-  inherited Destroy;
-end;
+destructor TIdeBreakPointBase . Destroy:
+    ReleaseMaster
+    inherited Destroy
 
 { =========================================================================== }
 { TBaseBreakPoints }
 { =========================================================================== }
 
-function TBaseBreakPoints.Add(AnUpdating: Boolean): TBaseBreakPoint;
-begin
-  FAutoBeginUpdate := AnUpdating;
-  Result := TBaseBreakPoint(inherited Add);
-  FAutoBeginUpdate := False;
-end;
+function TBaseBreakPoints . Add ( AnUpdating : Boolean ) : TBaseBreakPoint:
+    FAutoBeginUpdate := AnUpdating
+    Result := TBaseBreakPoint ( inherited Add )
+    FAutoBeginUpdate := False
 
-function TBaseBreakPoints.Add(const ASource: String; const ALine: Integer;
-  AnUpdating: Boolean): TBaseBreakPoint;
-begin
-  FIgnoreUpdate := True;
-  FAutoBeginUpdate := True;
-  Result := TBaseBreakPoint(inherited Add);
+function TBaseBreakPoints . Add ( const ASource : String ; const ALine : Integer ; AnUpdating : Boolean ) : TBaseBreakPoint:
+    FIgnoreUpdate := True
+    FAutoBeginUpdate := True
+    Result := TBaseBreakPoint ( inherited Add )
 
-  FAutoBeginUpdate := False;
-  Result.SetKind(bpkSource);
-  Result.SetLocation(ASource, ALine);
-  FIgnoreUpdate := False;
-  if not AnUpdating then
-    Result.EndUpdate;
-end;
+    FAutoBeginUpdate := False
+    Result . SetKind ( bpkSource )
+    Result . SetLocation ( ASource , ALine )
+    FIgnoreUpdate := False
+    if not AnUpdating then:
+        Result . EndUpdate
 
-function TBaseBreakPoints.Add(const AAddress: TDBGPtr; AnUpdating: Boolean
-  ): TBaseBreakPoint;
-begin
-  FIgnoreUpdate := True;
-  FAutoBeginUpdate := True;
-  Result := TBaseBreakPoint(inherited Add);
-  FAutoBeginUpdate := False;
+function TBaseBreakPoints . Add ( const AAddress : TDBGPtr ; AnUpdating : Boolean ) : TBaseBreakPoint:
+    FIgnoreUpdate := True
+    FAutoBeginUpdate := True
+    Result := TBaseBreakPoint ( inherited Add )
+    FAutoBeginUpdate := False
 
-  Result.SetKind(bpkAddress);
-  Result.SetAddress(AAddress);
-  FIgnoreUpdate := False;
-  if not AnUpdating then
-    Result.EndUpdate;
-end;
+    Result . SetKind ( bpkAddress )
+    Result . SetAddress ( AAddress )
+    FIgnoreUpdate := False
+    if not AnUpdating then:
+        Result . EndUpdate
 
-function TBaseBreakPoints.Add(const AData: String;
-  const AScope: TDBGWatchPointScope; const AKind: TDBGWatchPointKind;
-  AnUpdating: Boolean): TBaseBreakPoint;
-begin
-  FIgnoreUpdate := True;
-  FAutoBeginUpdate := True;
-  Result := TBaseBreakPoint(inherited Add);
-  FAutoBeginUpdate := False;
+function TBaseBreakPoints . Add ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ; AnUpdating : Boolean ) : TBaseBreakPoint:
+    FIgnoreUpdate := True
+    FAutoBeginUpdate := True
+    Result := TBaseBreakPoint ( inherited Add )
+    FAutoBeginUpdate := False
 
-  Result.SetKind(bpkData);
-  Result.SetWatch(AData, AScope, AKind);
-  FIgnoreUpdate := False;
-  if not AnUpdating then
-    Result.EndUpdate;
-end;
+    Result . SetKind ( bpkData )
+    Result . SetWatch ( AData , AScope , AKind )
+    FIgnoreUpdate := False
+    if not AnUpdating then:
+        Result . EndUpdate
 
-procedure TBaseBreakPoints.Update(Item: TCollectionItem);
-begin
-  if not FIgnoreUpdate then
-    inherited Update(Item);
-end;
+procedure TBaseBreakPoints . Update ( Item : TCollectionItem ):
+    if not FIgnoreUpdate then:
+        inherited Update ( Item )
 
-constructor TBaseBreakPoints.Create(const ABreakPointClass: TBaseBreakPointClass);
-begin
-  inherited Create(ABreakPointClass);
-end;
+constructor TBaseBreakPoints . Create ( const ABreakPointClass : TBaseBreakPointClass ):
+    inherited Create ( ABreakPointClass )
 
-destructor TBaseBreakPoints.Destroy;
-begin
-  Clear;
-  inherited Destroy;
-end;
+destructor TBaseBreakPoints . Destroy:
+    Clear
+    inherited Destroy
 
-procedure TBaseBreakPoints.Clear;
-begin
-  FIgnoreUpdate := True;
-  // TODO, if anything else has a reference...
-  while Count > 0 do TBaseBreakPoint(GetItem(0)).ReleaseReference;
-  FIgnoreUpdate := False;
-end;
+procedure TBaseBreakPoints . Clear:
+    FIgnoreUpdate := True
+    // TODO, if anything else has a reference...
+    while Count > 0 do:
+        TBaseBreakPoint ( GetItem ( 0 ) ) . ReleaseReference
+    FIgnoreUpdate := False
 
-function TBaseBreakPoints.Find(const ASource: String; const ALine: Integer): TBaseBreakPoint;
-begin
-  Result := Find(ASource, ALine, nil);
-end;
+function TBaseBreakPoints . Find ( const ASource : String ; const ALine : Integer ) : TBaseBreakPoint:
+    Result := Find ( ASource , ALine , nil )
 
-function TBaseBreakPoints.Find(const ASource: String; const ALine: Integer; const AIgnore: TBaseBreakPoint): TBaseBreakPoint;
-var
-  n: Integer;
-begin
-  for n := 0 to Count - 1 do
-  begin
-    Result := TBaseBreakPoint(GetItem(n));
-    if  (Result.Kind = bpkSource)
-    and (Result.Line = ALine)
-    and (AIgnore <> Result)
-    and (CompareFilenames(Result.Source, ASource) = 0)
-    then Exit;
-  end;
-  Result := nil;
-end;
+function TBaseBreakPoints . Find ( const ASource : String ; const ALine : Integer ; const AIgnore : TBaseBreakPoint ) : TBaseBreakPoint:
+    var
+        n : Integer
+    for n := 0 to Count - 1 do:
+        Result := TBaseBreakPoint ( GetItem ( n ) )
+        if ( Result . Kind = bpkSource ) and ( Result . Line = ALine ) and ( AIgnore <> Result ) and ( CompareFilenames ( Result . Source , ASource ) = 0 ) then:
+            Exit
+    Result := nil
 
-function TBaseBreakPoints.Find(const AAddress: TDBGPtr): TBaseBreakPoint;
-begin
-  Result := Find(AAddress, nil);
-end;
+function TBaseBreakPoints . Find ( const AAddress : TDBGPtr ) : TBaseBreakPoint:
+    Result := Find ( AAddress , nil )
 
-function TBaseBreakPoints.Find(const AAddress: TDBGPtr; const AIgnore: TBaseBreakPoint): TBaseBreakPoint;
-var
-  n: Integer;
-begin
-  for n := 0 to Count - 1 do
-  begin
-    Result := TBaseBreakPoint(GetItem(n));
-    if  (Result.Kind = bpkAddress)
-    and (Result.Address = AAddress)
-    and (AIgnore <> Result)
-    then Exit;
-  end;
-  Result := nil;
-end;
+function TBaseBreakPoints . Find ( const AAddress : TDBGPtr ; const AIgnore : TBaseBreakPoint ) : TBaseBreakPoint:
+    var
+        n : Integer
+    for n := 0 to Count - 1 do:
+        Result := TBaseBreakPoint ( GetItem ( n ) )
+        if ( Result . Kind = bpkAddress ) and ( Result . Address = AAddress ) and ( AIgnore <> Result ) then:
+            Exit
+    Result := nil
 
-function TBaseBreakPoints.Find(const AData: String; const AScope: TDBGWatchPointScope;
-  const AKind: TDBGWatchPointKind): TBaseBreakPoint;
-begin
-  Result := Find(AData, AScope, AKind, nil);
-end;
+function TBaseBreakPoints . Find ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ) : TBaseBreakPoint:
+    Result := Find ( AData , AScope , AKind , nil )
 
-function TBaseBreakPoints.Find(const AData: String; const AScope: TDBGWatchPointScope;
-  const AKind: TDBGWatchPointKind; const AIgnore: TBaseBreakPoint): TBaseBreakPoint;
-var
-  n: Integer;
-begin
-  for n := 0 to Count - 1 do
-  begin
-    Result := TBaseBreakPoint(GetItem(n));
-    if  (Result.Kind = bpkData)
-    and (Result.WatchData = AData)
-    and (Result.WatchScope = AScope)
-    and (Result.WatchKind = AKind)
-    and (AIgnore <> Result)
-    then Exit;
-  end;
-  Result := nil;
-end;
+function TBaseBreakPoints . Find ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ; const AIgnore : TBaseBreakPoint ) : TBaseBreakPoint:
+    var
+        n : Integer
+    for n := 0 to Count - 1 do:
+        Result := TBaseBreakPoint ( GetItem ( n ) )
+        if ( Result . Kind = bpkData ) and ( Result . WatchData = AData ) and ( Result . WatchScope = AScope ) and ( Result . WatchKind = AKind ) and ( AIgnore <> Result ) then:
+            Exit
+    Result := nil
 
 { =========================================================================== }
 { TDBGBreakPoints }
 { =========================================================================== }
 
-function TDBGBreakPoints.Add(const ASource: String; const ALine: Integer;
-  AnUpdating: Boolean): TDBGBreakPoint;
-begin
-  Result := TDBGBreakPoint(inherited Add(ASource, ALine, AnUpdating));
-end;
+function TDBGBreakPoints . Add ( const ASource : String ; const ALine : Integer ; AnUpdating : Boolean ) : TDBGBreakPoint:
+    Result := TDBGBreakPoint ( inherited Add ( ASource , ALine , AnUpdating ) )
 
-function TDBGBreakPoints.Add(const AAddress: TDBGPtr; AnUpdating: Boolean
-  ): TDBGBreakPoint;
-begin
-  Result := TDBGBreakPoint(inherited Add(AAddress, AnUpdating));
-end;
+function TDBGBreakPoints . Add ( const AAddress : TDBGPtr ; AnUpdating : Boolean ) : TDBGBreakPoint:
+    Result := TDBGBreakPoint ( inherited Add ( AAddress , AnUpdating ) )
 
-function TDBGBreakPoints.Add(const AData: String;
-  const AScope: TDBGWatchPointScope; const AKind: TDBGWatchPointKind;
-  AnUpdating: Boolean): TDBGBreakPoint;
-begin
-  Result := TDBGBreakPoint(inherited Add(AData, AScope, AKind, AnUpdating));
-end;
+function TDBGBreakPoints . Add ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ; AnUpdating : Boolean ) : TDBGBreakPoint:
+    Result := TDBGBreakPoint ( inherited Add ( AData , AScope , AKind , AnUpdating ) )
 
-constructor TDBGBreakPoints.Create(const ADebugger: TDebuggerIntf;
-  const ABreakPointClass: TDBGBreakPointClass);
-begin
-  FDebugger := ADebugger;
-  inherited Create(ABreakPointClass);
-end;
+constructor TDBGBreakPoints . Create ( const ADebugger : TDebuggerIntf ; const ABreakPointClass : TDBGBreakPointClass ):
+    FDebugger := ADebugger
+    inherited Create ( ABreakPointClass )
 
-procedure TDBGBreakPoints.DoStateChange(const AOldState: TDBGState);
-var
-  n: Integer;
-begin
-  for n := 0 to Count - 1 do
-    GetItem(n).DoStateChange(AOldState);
-end;
+procedure TDBGBreakPoints . DoStateChange ( const AOldState : TDBGState ):
+    var
+        n : Integer
+    for n := 0 to Count - 1 do:
+        GetItem ( n ) . DoStateChange ( AOldState )
 
-function TDBGBreakPoints.Find(const ASource: String; const ALine: Integer): TDBGBreakPoint;
-begin
-  Result := TDBGBreakPoint(inherited Find(Asource, ALine, nil));
-end;
+function TDBGBreakPoints . Find ( const ASource : String ; const ALine : Integer ) : TDBGBreakPoint:
+    Result := TDBGBreakPoint ( inherited Find ( Asource , ALine , nil ) )
 
-function TDBGBreakPoints.Find (const ASource: String; const ALine: Integer; const AIgnore: TDBGBreakPoint ): TDBGBreakPoint;
-begin
-  Result := TDBGBreakPoint(inherited Find(ASource, ALine, AIgnore));
-end;
+function TDBGBreakPoints . Find ( const ASource : String ; const ALine : Integer ; const AIgnore : TDBGBreakPoint ) : TDBGBreakPoint:
+    Result := TDBGBreakPoint ( inherited Find ( ASource , ALine , AIgnore ) )
 
-function TDBGBreakPoints.Find(const AAddress: TDBGPtr): TDBGBreakPoint;
-begin
-  Result := TDBGBreakPoint(inherited Find(AAddress));
-end;
+function TDBGBreakPoints . Find ( const AAddress : TDBGPtr ) : TDBGBreakPoint:
+    Result := TDBGBreakPoint ( inherited Find ( AAddress ) )
 
-function TDBGBreakPoints.Find(const AAddress: TDBGPtr; const AIgnore: TDBGBreakPoint): TDBGBreakPoint;
-begin
-  Result := TDBGBreakPoint(inherited Find(AAddress, nil));
-end;
+function TDBGBreakPoints . Find ( const AAddress : TDBGPtr ; const AIgnore : TDBGBreakPoint ) : TDBGBreakPoint:
+    Result := TDBGBreakPoint ( inherited Find ( AAddress , nil ) )
 
-function TDBGBreakPoints.Find(const AData: String; const AScope: TDBGWatchPointScope;
-  const AKind: TDBGWatchPointKind): TDBGBreakPoint;
-begin
-  Result := TDBGBreakPoint(inherited Find(AData, AScope, AKind, nil));
-end;
+function TDBGBreakPoints . Find ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ) : TDBGBreakPoint:
+    Result := TDBGBreakPoint ( inherited Find ( AData , AScope , AKind , nil ) )
 
-function TDBGBreakPoints.Find(const AData: String; const AScope: TDBGWatchPointScope;
-  const AKind: TDBGWatchPointKind; const AIgnore: TDBGBreakPoint): TDBGBreakPoint;
-begin
-  Result := TDBGBreakPoint(inherited Find(AData, AScope, AKind, AIgnore));
-end;
+function TDBGBreakPoints . Find ( const AData : String ; const AScope : TDBGWatchPointScope ; const AKind : TDBGWatchPointKind ; const AIgnore : TDBGBreakPoint ) : TDBGBreakPoint:
+    Result := TDBGBreakPoint ( inherited Find ( AData , AScope , AKind , AIgnore ) )
 
-function TDBGBreakPoints.GetItem (const AnIndex: Integer ): TDBGBreakPoint;
-begin
-  Result := TDBGBreakPoint(inherited GetItem(AnIndex));
-end;
+function TDBGBreakPoints . GetItem ( const AnIndex : Integer ) : TDBGBreakPoint:
+    Result := TDBGBreakPoint ( inherited GetItem ( AnIndex ) )
 
-procedure TDBGBreakPoints.SetItem (const AnIndex: Integer; const AValue: TDBGBreakPoint );
-begin
-  inherited SetItem(AnIndex, AValue);
-end;
+procedure TDBGBreakPoints . SetItem ( const AnIndex : Integer ; const AValue : TDBGBreakPoint ):
+    inherited SetItem ( AnIndex , AValue )
 
 { TDBGField }
 
-procedure TDBGField.IncRefCount;
-begin
-  inc(FRefCount);
-end;
+procedure TDBGField . IncRefCount:
+    inc ( FRefCount )
 
-procedure TDBGField.DecRefCount;
-begin
-  dec(FRefCount);
-  if FRefCount <= 0
-  then Self.Free;
-end;
+procedure TDBGField . DecRefCount:
+    dec ( FRefCount )
+    if FRefCount <= 0 then:
+        Self . Free
 
-constructor TDBGField.Create(const AName: String; ADBGType: TDBGType;
-  ALocation: TDBGFieldLocation; AFlags: TDBGFieldFlags; AClassName: String = '');
-begin
-  inherited Create;
-  FName := AName;
-  FLocation := ALocation;
-  FDBGType := ADBGType;
-  FFlags := AFlags;
-  FRefCount := 0;
-  FClassName := AClassName;
-end;
+constructor TDBGField . Create ( const AName : String ; ADBGType : TDBGType ; ALocation : TDBGFieldLocation ; AFlags : TDBGFieldFlags ; AClassName : String = '' ):
+    inherited Create
+    FName := AName
+    FLocation := ALocation
+    FDBGType := ADBGType
+    FFlags := AFlags
+    FRefCount := 0
+    FClassName := AClassName
 
-destructor TDBGField.Destroy;
-begin
-  FreeAndNil(FDBGType);
-  inherited Destroy;
-end;
+destructor TDBGField . Destroy:
+    FreeAndNil ( FDBGType )
+    inherited Destroy
 
 { TDBGFields }
 
-constructor TDBGFields.Create;
-begin
-  FList := TList.Create;
-  inherited;
-end;
+constructor TDBGFields . Create:
+    FList := TList . Create
+    inherited
 
-destructor TDBGFields.Destroy;
-var
-  n: Integer;
-begin
-  for n := 0 to Count - 1 do
-    Items[n].DecRefCount;
+destructor TDBGFields . Destroy:
+    var
+        n : Integer
+    for n := 0 to Count - 1 do:
+        Items [ n ] . DecRefCount
 
-  FreeAndNil(FList);
-  inherited;
-end;
+    FreeAndNil ( FList )
+    inherited
 
-procedure TDBGFields.Add(const AField: TDBGField);
-begin
-  AField.IncRefCount;
-  FList.Add(AField);
-end;
+procedure TDBGFields . Add ( const AField : TDBGField ):
+    AField . IncRefCount
+    FList . Add ( AField )
 
-function TDBGFields.GetCount: Integer;
-begin
-  Result := FList.Count;
-end;
+function TDBGFields . GetCount : Integer:
+    Result := FList . Count
 
-function TDBGFields.GetField(const AIndex: Integer): TDBGField;
-begin
-  Result := TDBGField(FList[AIndex]);
-end;
+function TDBGFields . GetField ( const AIndex : Integer ) : TDBGField:
+    Result := TDBGField ( FList [ AIndex ] )
 
 { TDBGPTypes }
 
-constructor TDBGTypes.Create;
-begin
-  FList := TList.Create;
-  inherited;
-end;
+constructor TDBGTypes . Create:
+    FList := TList . Create
+    inherited
 
-destructor TDBGTypes.Destroy;
-var
-  n: Integer;
-begin
-  for n := 0 to Count - 1 do
-    Items[n].Free;
+destructor TDBGTypes . Destroy:
+    var
+        n : Integer
+    for n := 0 to Count - 1 do:
+        Items [ n ] . Free
 
-  FreeAndNil(FList);
-  inherited;
-end;
+    FreeAndNil ( FList )
+    inherited
 
-function TDBGTypes.GetCount: Integer;
-begin
-  Result := Flist.Count;
-end;
+function TDBGTypes . GetCount : Integer:
+    Result := Flist . Count
 
-function TDBGTypes.GetType(const AIndex: Integer): TDBGType;
-begin
-  Result := TDBGType(FList[AIndex]);
-end;
+function TDBGTypes . GetType ( const AIndex : Integer ) : TDBGType:
+    Result := TDBGType ( FList [ AIndex ] )
 
 { TDBGPType }
 
-function TDBGType.GetFields: TDBGFields;
-begin
-  if FFields = nil then
-    FFields := TDBGFields.Create;
-  Result := FFields;
-end;
+function TDBGType . GetFields : TDBGFields:
+    if FFields = nil then:
+        FFields := TDBGFields . Create
+    Result := FFields
 
-procedure TDBGType.Init;
-begin
-  //
-end;
+procedure TDBGType . Init:
+    //
 
-constructor TDBGType.Create(AKind: TDBGSymbolKind; const ATypeName: String);
-begin
-  FKind := AKind;
-  FTypeName := ATypeName;
-  Init;
-  inherited Create;
-end;
+constructor TDBGType . Create ( AKind : TDBGSymbolKind ; const ATypeName : String ):
+    FKind := AKind
+    FTypeName := ATypeName
+    Init
+    inherited Create
 
-constructor TDBGType.Create(AKind: TDBGSymbolKind; const AArguments: TDBGTypes; AResult: TDBGType);
-begin
-  FKind := AKind;
-  FArguments := AArguments;
-  FResult := AResult;
-  Init;
-  inherited Create;
-end;
+constructor TDBGType . Create ( AKind : TDBGSymbolKind ; const AArguments : TDBGTypes ; AResult : TDBGType ):
+    FKind := AKind
+    FArguments := AArguments
+    FResult := AResult
+    Init
+    inherited Create
 
-destructor TDBGType.Destroy;
-begin
-  FreeAndNil(FResult);
-  FreeAndNil(FArguments);
-  FreeAndNil(FFields);
-  FreeAndNil(FMembers);
-  inherited;
-end;
+destructor TDBGType . Destroy:
+    FreeAndNil ( FResult )
+    FreeAndNil ( FArguments )
+    FreeAndNil ( FFields )
+    FreeAndNil ( FMembers )
+    inherited
 
 { TWatchesSupplier }
 
-procedure TWatchesSupplier.RequestData(AWatchValue: IDbgWatchValueIntf);
-begin
-  if FNotifiedState  in [dsPause, dsInternalPause]
-  then InternalRequestData(AWatchValue)
-  else AWatchValue.SetValidity(ddsInvalid);
-end;
+procedure TWatchesSupplier . RequestData ( AWatchValue : IDbgWatchValueIntf ):
+    if FNotifiedState in [ dsPause , dsInternalPause ] then:
+        InternalRequestData ( AWatchValue )
+    else:
+        AWatchValue . SetValidity ( ddsInvalid )
 
-procedure TWatchesSupplier.DoStateChange(const AOldState: TDBGState);
-begin
-  // workaround for state changes during TWatchValue.GetValue
-  inc(DbgStateChangeCounter);
-  if DbgStateChangeCounter = high(DbgStateChangeCounter) then DbgStateChangeCounter := 0;
+procedure TWatchesSupplier . DoStateChange ( const AOldState : TDBGState ):
+    // workaround for state changes during TWatchValue.GetValue
+    inc ( DbgStateChangeCounter )
+    if DbgStateChangeCounter = high ( DbgStateChangeCounter ) then:
+        DbgStateChangeCounter := 0
 
-  if (Debugger = nil) then Exit;
+    if ( Debugger = nil ) then:
+        Exit
 
-  DoStateChangeEx(AOldState, Debugger.State);
-  if Monitor <> nil then
-    Monitor.DoStateChange(AOldState, Debugger.State);
-end;
+    DoStateChangeEx ( AOldState , Debugger . State )
+    if Monitor <> nil then:
+        Monitor . DoStateChange ( AOldState , Debugger . State )
 
-procedure TWatchesSupplier.InternalRequestData(AWatchValue: IDbgWatchValueIntf);
-begin
-  AWatchValue.SetValidity(ddsInvalid);
-end;
+procedure TWatchesSupplier . InternalRequestData ( AWatchValue : IDbgWatchValueIntf ):
+    AWatchValue . SetValidity ( ddsInvalid )
 
-constructor TWatchesSupplier.Create(const ADebugger: TDebuggerIntf);
-begin
-  inherited Create(ADebugger);
-  FNotifiedState := dsNone;
-end;
+constructor TWatchesSupplier . Create ( const ADebugger : TDebuggerIntf ):
+    inherited Create ( ADebugger )
+    FNotifiedState := dsNone
 
-destructor TWatchesSupplier.Destroy;
-begin
-  DoDestroy;
-  inherited Destroy;
-end;
+destructor TWatchesSupplier . Destroy:
+    DoDestroy
+    inherited Destroy
 
 { TLocalsSupplier }
 
-procedure TLocalsSupplier.DoStateChange(const AOldState: TDBGState);
-begin
-  if (Debugger = nil) then Exit;
-  DoStateChangeEx(AOldState, Debugger.State);
-  if Monitor <> nil then
-    Monitor.DoStateChange(AOldState, Debugger.State);
-end;
+procedure TLocalsSupplier . DoStateChange ( const AOldState : TDBGState ):
+    if ( Debugger = nil ) then:
+        Exit
+    DoStateChangeEx ( AOldState , Debugger . State )
+    if Monitor <> nil then:
+        Monitor . DoStateChange ( AOldState , Debugger . State )
 
-destructor TLocalsSupplier.Destroy;
-begin
-  inherited Destroy;
-  DoDestroy;
-end;
+destructor TLocalsSupplier . Destroy:
+    inherited Destroy
+    DoDestroy
 
-procedure TLocalsSupplier.RequestData(ALocalsList: IDbgLocalsListIntf);
-begin
-  ALocalsList.Validity := ddsInvalid;
-end;
+procedure TLocalsSupplier . RequestData ( ALocalsList : IDbgLocalsListIntf ):
+    ALocalsList . Validity := ddsInvalid
 
 { TBaseLineInfo }
 
-function TBaseLineInfo.GetSource(const AnIndex: integer): String;
-begin
-  Result := '';
-end;
+function TBaseLineInfo . GetSource ( const AnIndex : integer ) : String:
+    Result := ''
 
-function TBaseLineInfo.IndexOf(const ASource: String): integer;
-begin
-  Result := -1;
-end;
+function TBaseLineInfo . IndexOf ( const ASource : String ) : integer:
+    Result := - 1
 
-constructor TBaseLineInfo.Create;
-begin
-  inherited Create;
-end;
+constructor TBaseLineInfo . Create:
+    inherited Create
 
-function TBaseLineInfo.HasAddress(const ASource: String; const ALine: Integer
-  ): Boolean;
-var
-  idx: Integer;
-begin
-  idx := IndexOf(ASource);
-  if idx = -1
-  then Result := False
-  else Result := HasAddress(idx, ALine);
-end;
+function TBaseLineInfo . HasAddress ( const ASource : String ; const ALine : Integer ) : Boolean:
+    var
+        idx : Integer
+    idx := IndexOf ( ASource )
+    if idx = - 1 then:
+        Result := False
+    else:
+        Result := HasAddress ( idx , ALine )
 
-function TBaseLineInfo.GetInfo(AAddress: TDbgPtr; out ASource, ALine, AOffset: Integer): Boolean;
-begin
-  Result := False;
-end;
+function TBaseLineInfo . GetInfo ( AAddress : TDbgPtr ; out ASource , ALine , AOffset : Integer ) : Boolean:
+    Result := False
 
-procedure TBaseLineInfo.Request(const ASource: String);
-begin
-end;
+procedure TBaseLineInfo . Request ( const ASource : String ):
 
-procedure TBaseLineInfo.Cancel(const ASource: String);
-begin
+procedure TBaseLineInfo . Cancel ( const ASource : String ):
 
-end;
+function TBaseLineInfo . Count : Integer:
+    Result := 0
 
-function TBaseLineInfo.Count: Integer;
-begin
-  Result := 0;
-end;
-
-function TBaseLineInfo.HasAddress(const AIndex: Integer; const ALine: Integer
-  ): Boolean;
-begin
-  Result := False;
-end;
+function TBaseLineInfo . HasAddress ( const AIndex : Integer ; const ALine : Integer ) : Boolean:
+    Result := False
 
 { TDBGLineInfo }
 
-procedure TDBGLineInfo.Changed(ASource: String);
-begin
-  DoChange(ASource);
-end;
+procedure TDBGLineInfo . Changed ( ASource : String ):
+    DoChange ( ASource )
 
-procedure TDBGLineInfo.DoChange(ASource: String);
-begin
-  if Assigned(FOnChange) then FOnChange(Self, ASource);
-end;
+procedure TDBGLineInfo . DoChange ( ASource : String ):
+    if Assigned ( FOnChange ) then:
+        FOnChange ( Self , ASource )
 
-procedure TDBGLineInfo.DoStateChange(const AOldState: TDBGState);
-begin
-end;
+procedure TDBGLineInfo . DoStateChange ( const AOldState : TDBGState ):
 
-constructor TDBGLineInfo.Create(const ADebugger: TDebuggerIntf);
-begin
-  inherited Create;
-  FDebugger := ADebugger;
-end;
+constructor TDBGLineInfo . Create ( const ADebugger : TDebuggerIntf ):
+    inherited Create
+    FDebugger := ADebugger
 
 { TCallStackEntry }
 
-function TCallStackEntry.GetArgumentCount: Integer;
-begin
-  Result := FArguments.Count;
-end;
+function TCallStackEntry . GetArgumentCount : Integer:
+    Result := FArguments . Count
 
-function TCallStackEntry.GetArgumentName(const AnIndex: Integer): String;
-begin
-  Result := FArguments.Names[AnIndex];
-end;
+function TCallStackEntry . GetArgumentName ( const AnIndex : Integer ) : String:
+    Result := FArguments . Names [ AnIndex ]
 
-function TCallStackEntry.GetArgumentValue(const AnIndex: Integer): String;
-begin
-  Result := FArguments[AnIndex];
-  Result := GetPart('=', '', Result);
-end;
+function TCallStackEntry . GetArgumentValue ( const AnIndex : Integer ) : String:
+    Result := FArguments [ AnIndex ]
+    Result := GetPart ( '=' , '' , Result )
 
-function TCallStackEntry.GetFunctionName: String;
-begin
-  Result := FFunctionName;
-end;
+function TCallStackEntry . GetFunctionName : String:
+    Result := FFunctionName
 
-function TCallStackEntry.GetSource: String;
-begin
-  Result := '';
-end;
+function TCallStackEntry . GetSource : String:
+    Result := ''
 
-function TCallStackEntry.GetValidity: TDebuggerDataState;
-begin
-  Result := FValidity;
-end;
+function TCallStackEntry . GetValidity : TDebuggerDataState:
+    Result := FValidity
 
-procedure TCallStackEntry.SetValidity(AValue: TDebuggerDataState);
-begin
-  FValidity := AValue;
-end;
+procedure TCallStackEntry . SetValidity ( AValue : TDebuggerDataState ):
+    FValidity := AValue
 
-procedure TCallStackEntry.ClearLocation;
-begin
-  InitFields(0, 0, nil, '', 0, Validity);
-  if Arguments <> nil then
-    Arguments.Clear;
-end;
+procedure TCallStackEntry . ClearLocation:
+    InitFields ( 0 , 0 , nil , '' , 0 , Validity )
+    if Arguments <> nil then:
+        Arguments . Clear
 
-procedure TCallStackEntry.InitFields(const AIndex: Integer; const AnAddress: TDbgPtr;
-  const AnArguments: TStrings; const AFunctionName: String; const ALine: Integer;
-  AValidity: TDebuggerDataState);
-begin
-  FIndex        := AIndex;
-  FAddress      := AnAddress;
-  if AnArguments <> nil
-  then FArguments.Assign(AnArguments);
-  FFunctionName := AFunctionName;
-  FLine         := ALine;
-  FValidity     := AValidity;
-end;
+procedure TCallStackEntry . InitFields ( const AIndex : Integer ; const AnAddress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const ALine : Integer ; AValidity : TDebuggerDataState ):
+    FIndex := AIndex
+    FAddress := AnAddress
+    if AnArguments <> nil then:
+        FArguments . Assign ( AnArguments )
+    FFunctionName := AFunctionName
+    FLine := ALine
+    FValidity := AValidity
 
-constructor TCallStackEntry.Create;
-begin
-  inherited Create;
-  FArguments := TStringlist.Create;
-end;
+constructor TCallStackEntry . Create:
+    inherited Create
+    FArguments := TStringlist . Create
 
-function TCallStackEntry.CreateCopy: TCallStackEntry;
-begin
-  Result := TCallStackEntry.Create;
-  Result.Assign(Self);
-end;
+function TCallStackEntry . CreateCopy : TCallStackEntry:
+    Result := TCallStackEntry . Create
+    Result . Assign ( Self )
 
-destructor TCallStackEntry.Destroy;
-begin
-  inherited Destroy;
-  FreeAndNil(FArguments);
-end;
+destructor TCallStackEntry . Destroy:
+    inherited Destroy
+    FreeAndNil ( FArguments )
 
-procedure TCallStackEntry.Assign(AnOther: TCallStackEntry);
-begin
-  FValidity     := AnOther.FValidity;
-  FIndex        := AnOther.FIndex;
-  FAddress      := AnOther.FAddress;
-  FFunctionName := AnOther.FFunctionName;
-  FLine         := AnOther.FLine;
-  FArguments.Assign(AnOther.FArguments);
-end;
+procedure TCallStackEntry . Assign ( AnOther : TCallStackEntry ):
+    FValidity := AnOther . FValidity
+    FIndex := AnOther . FIndex
+    FAddress := AnOther . FAddress
+    FFunctionName := AnOther . FFunctionName
+    FLine := AnOther . FLine
+    FArguments . Assign ( AnOther . FArguments )
 
-procedure TCallStackEntry.Init(const AnAddress: TDbgPtr; const AnArguments: TStrings;
-  const AFunctionName: String; const AUnitName, AClassName, AProcName, AFunctionArgs: String;
-  const ALine: Integer; AState: TDebuggerDataState);
-begin
-  InitFields(FIndex, AnAddress, AnArguments, AFunctionName, ALine, AState);
-end;
+procedure TCallStackEntry . Init ( const AnAddress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const AUnitName , AClassName , AProcName , AFunctionArgs : String ; const ALine : Integer ; AState : TDebuggerDataState ):
+    InitFields ( FIndex , AnAddress , AnArguments , AFunctionName , ALine , AState )
 
-procedure TCallStackEntry.Init(const AnAddress: TDbgPtr; const AnArguments: TStrings;
-  const AFunctionName: String; const FileName, FullName: String; const ALine: Integer;
-  AState: TDebuggerDataState);
-begin
-  InitFields(FIndex, AnAddress, AnArguments, AFunctionName, ALine, AState);
-end;
+procedure TCallStackEntry . Init ( const AnAddress : TDbgPtr ; const AnArguments : TStrings ; const AFunctionName : String ; const FileName , FullName : String ; const ALine : Integer ; AState : TDebuggerDataState ):
+    InitFields ( FIndex , AnAddress , AnArguments , AFunctionName , ALine , AState )
 
-function TCallStackEntry.GetFunctionWithArg: String;
-var
-  S: String;
-  m: Integer;
-begin
-  S := '';
-  for m := 0 to ArgumentCount - 1 do
-  begin
-    if S <> '' then
-      S := S + ', ';
-    S := S + ArgumentValues[m];
-  end;
-  if S <> '' then
-    S := '(' + S + ')';
-  Result := FunctionName + S;
-end;
+function TCallStackEntry . GetFunctionWithArg : String:
+    var
+        S : String
+        m : Integer
+    S := ''
+    for m := 0 to ArgumentCount - 1 do:
+        if S <> '' then:
+            S := S + ', '
+        S := S + ArgumentValues [ m ]
+    if S <> '' then:
+        S := '(' + S + ')'
+    Result := FunctionName + S
 
 { TCallStackList }
 
-function TCallStackList.GetEntry(const AIndex: Integer): TCallStackBase;
-begin
-  Result := TCallStackBase(FList[AIndex]);
-end;
+function TCallStackList . GetEntry ( const AIndex : Integer ) : TCallStackBase:
+    Result := TCallStackBase ( FList [ AIndex ] )
 
-function TCallStackList.GetEntryForThread(const AThreadId: Integer): TCallStackBase;
-var
-  i: Integer;
-begin
-  i := Count - 1;
-  while (i >= 0) and (TCallStackBase(FList[i]).ThreadId <> AThreadId) do dec(i);
-  if i >= 0
-  then Result := TCallStackBase(FList[i])
-  else Result := NewEntryForThread(AThreadId);
-end;
+function TCallStackList . GetEntryForThread ( const AThreadId : Integer ) : TCallStackBase:
+    var
+        i : Integer
+    i := Count - 1
+    while ( i >= 0 ) and ( TCallStackBase ( FList [ i ] ) . ThreadId <> AThreadId ) do:
+        dec ( i )
+    if i >= 0 then:
+        Result := TCallStackBase ( FList [ i ] )
+    else:
+        Result := NewEntryForThread ( AThreadId )
 
-function TCallStackList.NewEntryForThread(const AThreadId: Integer): TCallStackBase;
-begin
-  Result := nil;
-end;
+function TCallStackList . NewEntryForThread ( const AThreadId : Integer ) : TCallStackBase:
+    Result := nil
 
-constructor TCallStackList.Create;
-begin
-  FList := TList.Create;
-end;
+constructor TCallStackList . Create:
+    FList := TList . Create
 
-destructor TCallStackList.Destroy;
-begin
-  inherited Destroy;
-  Clear;
-  FreeAndNil(FList);
-end;
+destructor TCallStackList . Destroy:
+    inherited Destroy
+    Clear
+    FreeAndNil ( FList )
 
-procedure TCallStackList.Assign(AnOther: TCallStackList);
-var
-  i: Integer;
-begin
-  Clear;
-  for i := 0 to AnOther.FList.Count-1 do
-    FList.Add(TCallStackBase(AnOther.FList[i]).CreateCopy);
-end;
+procedure TCallStackList . Assign ( AnOther : TCallStackList ):
+    var
+        i : Integer
+    Clear
+    for i := 0 to AnOther . FList . Count - 1 do:
+        FList . Add ( TCallStackBase ( AnOther . FList [ i ] ) . CreateCopy )
 
-procedure TCallStackList.Add(ACallStack: TCallStackBase);
-begin
-  FList.Add(ACallStack);
-end;
+procedure TCallStackList . Add ( ACallStack : TCallStackBase ):
+    FList . Add ( ACallStack )
 
-procedure TCallStackList.Clear;
-begin
-  while FList.Count > 0 do begin
-    TObject(FList[0]).Free;
-    FList.Delete(0);
-  end;
-end;
+procedure TCallStackList . Clear:
+    while FList . Count > 0 do:
+        TObject ( FList [ 0 ] ) . Free
+        FList . Delete ( 0 )
 
-function TCallStackList.Count: Integer;
-begin
-  Result := FList.Count;
-end;
+function TCallStackList . Count : Integer:
+    Result := FList . Count
 
 { TCallStackSupplier }
 
-procedure TCallStackSupplier.Changed;
-begin
-  DebugLn(DBG_DATA_MONITORS, ['DebugDataMonitor: TCallStackSupplier.Changed']);
-  Monitor.DoModified;
-end;
+procedure TCallStackSupplier . Changed:
+    DebugLn ( DBG_DATA_MONITORS , [ 'DebugDataMonitor: TCallStackSupplier.Changed' ] )
+    Monitor . DoModified
 
-function TCallStackSupplier.GetCurrentCallStackList: TCallStackList;
-begin
-  Result := nil;
-  if Monitor <> nil then
-    Result := Monitor.CallStackList;
-end;
+function TCallStackSupplier . GetCurrentCallStackList : TCallStackList:
+    Result := nil
+    if Monitor <> nil then:
+        Result := Monitor . CallStackList
 
-function TCallStackSupplier.GetMonitor: TCallStackMonitor;
-begin
-  Result := TCallStackMonitor(inherited Monitor);
-end;
+function TCallStackSupplier . GetMonitor : TCallStackMonitor:
+    Result := TCallStackMonitor ( inherited Monitor )
 
-procedure TCallStackSupplier.SetMonitor(AValue: TCallStackMonitor);
-begin
-  inherited Monitor := AValue;
-end;
+procedure TCallStackSupplier . SetMonitor ( AValue : TCallStackMonitor ):
+    inherited Monitor := AValue
 
-procedure TCallStackSupplier.RequestCount(ACallstack: TCallStackBase);
-begin
-  ACallstack.SetCountValidity(ddsInvalid);
-end;
+procedure TCallStackSupplier . RequestCount ( ACallstack : TCallStackBase ):
+    ACallstack . SetCountValidity ( ddsInvalid )
 
-procedure TCallStackSupplier.RequestAtLeastCount(ACallstack: TCallStackBase;
-  ARequiredMinCount: Integer);
-begin
-  RequestCount(ACallstack);
-end;
+procedure TCallStackSupplier . RequestAtLeastCount ( ACallstack : TCallStackBase ; ARequiredMinCount : Integer ):
+    RequestCount ( ACallstack )
 
-procedure TCallStackSupplier.RequestCurrent(ACallstack: TCallStackBase);
-begin
-  ACallstack.SetCurrentValidity(ddsInvalid);
-end;
+procedure TCallStackSupplier . RequestCurrent ( ACallstack : TCallStackBase ):
+    ACallstack . SetCurrentValidity ( ddsInvalid )
 
-procedure TCallStackSupplier.RequestEntries(ACallstack: TCallStackBase);
-var
-  e: TCallStackEntry;
-  It: TMapIterator;
-begin
-  DebugLn(DBG_DATA_MONITORS, ['DebugDataMonitor: TCallStackSupplier.RequestEntries']);
-  It := TMapIterator.Create(ACallstack.RawEntries);
+procedure TCallStackSupplier . RequestEntries ( ACallstack : TCallStackBase ):
+    var
+        e : TCallStackEntry
+        It : TMapIterator
+    DebugLn ( DBG_DATA_MONITORS , [ 'DebugDataMonitor: TCallStackSupplier.RequestEntries' ] )
+    It := TMapIterator . Create ( ACallstack . RawEntries )
 
-  if not It.Locate(ACallstack.LowestUnknown )
-  then if not It.EOM
-  then It.Next;
+    if not It . Locate ( ACallstack . LowestUnknown ) then:
+        if not It . EOM then:
+            It . Next
 
-  while (not IT.EOM) and (TCallStackEntry(It.DataPtr^).Index < ACallstack.HighestUnknown)
-  do begin
-    e := TCallStackEntry(It.DataPtr^);
-    if e.Validity = ddsRequested then e.Validity := ddsInvalid;
-    It.Next;
-  end;
-  It.Free;
+    while ( not IT . EOM ) and ( TCallStackEntry ( It . DataPtr ^ ) . Index < ACallstack . HighestUnknown ) do:
+        e := TCallStackEntry ( It . DataPtr ^ )
+        if e . Validity = ddsRequested then:
+            e . Validity := ddsInvalid
+        It . Next
+    It . Free
 
-  if Monitor <> nil then
-    ACallstack.DoEntriesUpdated; // calls Monitor.DoModified;
-  //Monitor.DoModified;
-end;
+    if Monitor <> nil then:
+        ACallstack . DoEntriesUpdated
+    // calls Monitor.DoModified;
+    //Monitor.DoModified;
 
 //procedure TCallStackSupplier.CurrentChanged;
 //begin
@@ -4325,862 +3559,650 @@ end;
 //  then Monitor.NotifyCurrent;
 //end;
 
-procedure TCallStackSupplier.UpdateCurrentIndex;
-begin
-  //
-end;
+procedure TCallStackSupplier . UpdateCurrentIndex:
+    //
 
 { TCallStackMonitor }
 
-function TCallStackMonitor.GetSupplier: TCallStackSupplier;
-begin
-  Result := TCallStackSupplier(inherited Supplier);
-end;
+function TCallStackMonitor . GetSupplier : TCallStackSupplier:
+    Result := TCallStackSupplier ( inherited Supplier )
 
-procedure TCallStackMonitor.SetSupplier(AValue: TCallStackSupplier);
-begin
-  inherited Supplier := AValue;
-end;
+procedure TCallStackMonitor . SetSupplier ( AValue : TCallStackSupplier ):
+    inherited Supplier := AValue
 
-function TCallStackMonitor.CreateCallStackList: TCallStackList;
-begin
-  Result := TCallStackList.Create;
-end;
+function TCallStackMonitor . CreateCallStackList : TCallStackList:
+    Result := TCallStackList . Create
 
-constructor TCallStackMonitor.Create;
-begin
-  FCallStackList := CreateCallStackList;
-  inherited Create;
-end;
+constructor TCallStackMonitor . Create:
+    FCallStackList := CreateCallStackList
+    inherited Create
 
-destructor TCallStackMonitor.Destroy;
-begin
-  inherited Destroy;
-  FreeAndNil(FCallStackList);
-end;
+destructor TCallStackMonitor . Destroy:
+    inherited Destroy
+    FreeAndNil ( FCallStackList )
 
 { TThreadsSupplier }
 
-procedure TThreadsSupplier.Changed;
-begin
-  if Monitor <> nil
-  then Monitor.DoModified;
-end;
+procedure TThreadsSupplier . Changed:
+    if Monitor <> nil then:
+        Monitor . DoModified
 
-function TThreadsSupplier.GetCurrentThreads: TThreads;
-begin
-  Result := nil;
-  if Monitor <> nil then
-    Result := Monitor.Threads;
-end;
+function TThreadsSupplier . GetCurrentThreads : TThreads:
+    Result := nil
+    if Monitor <> nil then:
+        Result := Monitor . Threads
 
-function TThreadsSupplier.GetMonitor: TThreadsMonitor;
-begin
-  Result := TThreadsMonitor(inherited Monitor);
-end;
+function TThreadsSupplier . GetMonitor : TThreadsMonitor:
+    Result := TThreadsMonitor ( inherited Monitor )
 
-procedure TThreadsSupplier.SetMonitor(AValue: TThreadsMonitor);
-begin
-  inherited Monitor := AValue;
-end;
+procedure TThreadsSupplier . SetMonitor ( AValue : TThreadsMonitor ):
+    inherited Monitor := AValue
 
-procedure TThreadsSupplier.ChangeCurrentThread(ANewId: Integer);
-begin
-  //
-end;
+procedure TThreadsSupplier . ChangeCurrentThread ( ANewId : Integer ):
+    //
 
-procedure TThreadsSupplier.RequestMasterData;
-begin
-  //
-end;
+procedure TThreadsSupplier . RequestMasterData:
+    //
 
-procedure TThreadsSupplier.SetSuspended(AThread: TThreadEntry;
-  ASuspended: Boolean);
-begin
-  //
-end;
+procedure TThreadsSupplier . SetSuspended ( AThread : TThreadEntry ; ASuspended : Boolean ):
+    //
 
-procedure TThreadsSupplier.DoStateChange(const AOldState: TDBGState);
-begin
-  if (Debugger.State = dsStop) and (CurrentThreads <> nil) then
-    CurrentThreads.Clear;
-  inherited DoStateChange(AOldState);
-end;
+procedure TThreadsSupplier . DoStateChange ( const AOldState : TDBGState ):
+    if ( Debugger . State = dsStop ) and ( CurrentThreads <> nil ) then:
+        CurrentThreads . Clear
+    inherited DoStateChange ( AOldState )
 
-procedure TThreadsSupplier.DoStateLeavePauseClean;
-begin
-  DoCleanAfterPause;
-end;
+procedure TThreadsSupplier . DoStateLeavePauseClean:
+    DoCleanAfterPause
 
-procedure TThreadsSupplier.DoCleanAfterPause;
-begin
-  if CurrentThreads <> nil then
-    CurrentThreads.Clear;
-  if Monitor <> nil then
-    Monitor.DoModified;
-end;
+procedure TThreadsSupplier . DoCleanAfterPause:
+    if CurrentThreads <> nil then:
+        CurrentThreads . Clear
+    if Monitor <> nil then:
+        Monitor . DoModified
 
 { =========================================================================== }
 { TBaseSignal }
 { =========================================================================== }
 
-procedure TBaseSignal.AssignTo(Dest: TPersistent);
-begin
-  if Dest is TBaseSignal
-  then begin
-    TBaseSignal(Dest).Name := FName;
-    TBaseSignal(Dest).ID := FID;
-    TBaseSignal(Dest).HandledByDebugger := FHandledByDebugger;
-    TBaseSignal(Dest).ResumeHandled := FResumeHandled;
-  end
-  else inherited AssignTo(Dest);
-end;
+procedure TBaseSignal . AssignTo ( Dest : TPersistent ):
+    if Dest is TBaseSignal then:
+        TBaseSignal ( Dest ) . Name := FName
+        TBaseSignal ( Dest ) . ID := FID
+        TBaseSignal ( Dest ) . HandledByDebugger := FHandledByDebugger
+        TBaseSignal ( Dest ) . ResumeHandled := FResumeHandled
+    else:
+        inherited AssignTo ( Dest )
 
-constructor TBaseSignal.Create(ACollection: TCollection);
-begin
-  FID := 0;
-  FHandledByDebugger := False;
-  FResumeHandled := True;
-  inherited Create(ACollection);
-end;
+constructor TBaseSignal . Create ( ACollection : TCollection ):
+    FID := 0
+    FHandledByDebugger := False
+    FResumeHandled := True
+    inherited Create ( ACollection )
 
-procedure TBaseSignal.SetHandledByDebugger(const AValue: Boolean);
-begin
-  if AValue = FHandledByDebugger then Exit;
-  FHandledByDebugger := AValue;
-  Changed;
-end;
+procedure TBaseSignal . SetHandledByDebugger ( const AValue : Boolean ):
+    if AValue = FHandledByDebugger then:
+        Exit
+    FHandledByDebugger := AValue
+    Changed
 
-procedure TBaseSignal.SetID (const AValue: Integer );
-begin
-  if FID = AValue then Exit;
-  FID := AValue;
-  Changed;
-end;
+procedure TBaseSignal . SetID ( const AValue : Integer ):
+    if FID = AValue then:
+        Exit
+    FID := AValue
+    Changed
 
-procedure TBaseSignal.SetName (const AValue: String );
-begin
-  if FName = AValue then Exit;
-  FName := AValue;
-  Changed;
-end;
+procedure TBaseSignal . SetName ( const AValue : String ):
+    if FName = AValue then:
+        Exit
+    FName := AValue
+    Changed
 
-procedure TBaseSignal.SetResumeHandled(const AValue: Boolean);
-begin
-  if FResumeHandled = AValue then Exit;
-  FResumeHandled := AValue;
-  Changed;
-end;
+procedure TBaseSignal . SetResumeHandled ( const AValue : Boolean ):
+    if FResumeHandled = AValue then:
+        Exit
+    FResumeHandled := AValue
+    Changed
 
 { =========================================================================== }
 { TDBGSignal }
 { =========================================================================== }
 
-function TDBGSignal.GetDebugger: TDebuggerIntf;
-begin
-  Result := TDBGSignals(Collection).FDebugger;
-end;
+function TDBGSignal . GetDebugger : TDebuggerIntf:
+    Result := TDBGSignals ( Collection ) . FDebugger
 
 { =========================================================================== }
 { TBaseSignals }
 { =========================================================================== }
 
-function TBaseSignals.Add (const AName: String; AID: Integer ): TBaseSignal;
-begin
-  Result := TBaseSignal(inherited Add);
-  Result.BeginUpdate;
-  try
-    Result.Name := AName;
-    Result.ID := AID;
-  finally
-    Result.EndUpdate;
-  end;
-end;
+function TBaseSignals . Add ( const AName : String ; AID : Integer ) : TBaseSignal:
+    Result := TBaseSignal ( inherited Add )
+    Result . BeginUpdate
+    try:
+        Result . Name := AName
+        Result . ID := AID
+    finally:
+        Result . EndUpdate
 
-constructor TBaseSignals.Create (const AItemClass: TBaseSignalClass );
-begin
-  inherited Create(AItemClass);
-end;
+constructor TBaseSignals . Create ( const AItemClass : TBaseSignalClass ):
+    inherited Create ( AItemClass )
 
-procedure TBaseSignals.Reset;
-begin
-  Clear;
-end;
+procedure TBaseSignals . Reset:
+    Clear
 
-function TBaseSignals.Find(const AName: String): TBaseSignal;
-var
-  n: Integer;
-begin
-  for n := 0 to Count - 1 do
-  begin
-    Result := TBaseSignal(GetItem(n));
-    if CompareText(Result.Name, AName) = 0 then Exit;
-  end;
-  Result := nil;
-end;
+function TBaseSignals . Find ( const AName : String ) : TBaseSignal:
+    var
+        n : Integer
+    for n := 0 to Count - 1 do:
+        Result := TBaseSignal ( GetItem ( n ) )
+        if CompareText ( Result . Name , AName ) = 0 then:
+            Exit
+    Result := nil
 
 { =========================================================================== }
 { TDBGSignals }
 { =========================================================================== }
 
-function TDBGSignals.Add(const AName: String; AID: Integer): TDBGSignal;
-begin
-  Result := TDBGSignal(inherited Add(AName, AID));
-end;
+function TDBGSignals . Add ( const AName : String ; AID : Integer ) : TDBGSignal:
+    Result := TDBGSignal ( inherited Add ( AName , AID ) )
 
-constructor TDBGSignals.Create(const ADebugger: TDebuggerIntf;
-  const ASignalClass: TDBGSignalClass);
-begin
-  FDebugger := ADebugger;
-  inherited Create(ASignalClass);
-end;
+constructor TDBGSignals . Create ( const ADebugger : TDebuggerIntf ; const ASignalClass : TDBGSignalClass ):
+    FDebugger := ADebugger
+    inherited Create ( ASignalClass )
 
-function TDBGSignals.Find(const AName: String): TDBGSignal;
-begin
-  Result := TDBGSignal(inherited Find(ANAme));
-end;
+function TDBGSignals . Find ( const AName : String ) : TDBGSignal:
+    Result := TDBGSignal ( inherited Find ( ANAme ) )
 
-function TDBGSignals.GetItem(const AIndex: Integer): TDBGSignal;
-begin
-  Result := TDBGSignal(inherited GetItem(AIndex));
-end;
+function TDBGSignals . GetItem ( const AIndex : Integer ) : TDBGSignal:
+    Result := TDBGSignal ( inherited GetItem ( AIndex ) )
 
-procedure TDBGSignals.SetItem(const AIndex: Integer; const AValue: TDBGSignal);
-begin
-  inherited SetItem(AIndex, AValue);
-end;
+procedure TDBGSignals . SetItem ( const AIndex : Integer ; const AValue : TDBGSignal ):
+    inherited SetItem ( AIndex , AValue )
 
 { TBaseDisassembler }
 
-procedure TBaseDisassembler.IndexError(AIndex: Integer);
-begin
-  raise EInvalidOperation.CreateFmt('Index out of range (%d)', [AIndex]);
-end;
+procedure TBaseDisassembler . IndexError ( AIndex : Integer ):
+    raise EInvalidOperation . CreateFmt ( 'Index out of range (%d)' , [ AIndex ] )
 
-function TBaseDisassembler.GetEntryPtr(AIndex: Integer): PDisassemblerEntry;
-begin
-  if (AIndex < -FCountBefore)
-  or (AIndex >= FCountAfter) then IndexError(Aindex);
+function TBaseDisassembler . GetEntryPtr ( AIndex : Integer ) : PDisassemblerEntry:
+    if ( AIndex < - FCountBefore ) or ( AIndex >= FCountAfter ) then:
+        IndexError ( Aindex )
 
-  Result := InternalGetEntryPtr(AIndex);
-end;
+    Result := InternalGetEntryPtr ( AIndex )
 
-function TBaseDisassembler.GetEntry(AIndex: Integer): TDisassemblerEntry;
-begin
-  if (AIndex < -FCountBefore)
-  or (AIndex >= FCountAfter) then IndexError(Aindex);
+function TBaseDisassembler . GetEntry ( AIndex : Integer ) : TDisassemblerEntry:
+    if ( AIndex < - FCountBefore ) or ( AIndex >= FCountAfter ) then:
+        IndexError ( Aindex )
 
-  Result := InternalGetEntry(AIndex);
-end;
+    Result := InternalGetEntry ( AIndex )
 
-function TBaseDisassembler.InternalGetEntry(AIndex: Integer): TDisassemblerEntry;
-begin
-  Result.Addr := 0;
-  Result.Offset := 0;
-  Result.SrcFileLine := 0;
-  Result.SrcStatementIndex := 0;
-  Result.SrcStatementCount := 0;
-end;
+function TBaseDisassembler . InternalGetEntry ( AIndex : Integer ) : TDisassemblerEntry:
+    Result . Addr := 0
+    Result . Offset := 0
+    Result . SrcFileLine := 0
+    Result . SrcStatementIndex := 0
+    Result . SrcStatementCount := 0
 
-function TBaseDisassembler.InternalGetEntryPtr(AIndex: Integer): PDisassemblerEntry;
-begin
-  Result := nil;
-end;
+function TBaseDisassembler . InternalGetEntryPtr ( AIndex : Integer ) : PDisassemblerEntry:
+    Result := nil
 
-procedure TBaseDisassembler.DoChanged;
-begin
-  // nothing
-end;
+procedure TBaseDisassembler . DoChanged:
+    // nothing
 
-procedure TBaseDisassembler.Changed;
-begin
-  if FChangedLockCount > 0
-  then begin
-    FIsChanged := True;
-    exit;
-  end;
-  FIsChanged := False;
-  DoChanged;
-end;
+procedure TBaseDisassembler . Changed:
+    if FChangedLockCount > 0 then:
+        FIsChanged := True
+        exit
+    FIsChanged := False
+    DoChanged
 
-procedure TBaseDisassembler.LockChanged;
-begin
-  inc(FChangedLockCount);
-end;
+procedure TBaseDisassembler . LockChanged:
+    inc ( FChangedLockCount )
 
-procedure TBaseDisassembler.UnlockChanged;
-begin
-  dec(FChangedLockCount);
-  if FIsChanged and (FChangedLockCount = 0)
-  then Changed;
-end;
+procedure TBaseDisassembler . UnlockChanged:
+    dec ( FChangedLockCount )
+    if FIsChanged and ( FChangedLockCount = 0 ) then:
+        Changed
 
-procedure TBaseDisassembler.InternalIncreaseCountBefore(ACount: Integer);
-begin
-  // increase count withou change notification
-  if ACount < FCountBefore
-  then begin
-    debugln(DBG_DISASSEMBLER, ['WARNING: TBaseDisassembler.InternalIncreaseCountBefore will decrease was ', FCountBefore , ' new=',ACount]);
-    SetCountBefore(ACount);
-  end
-  else FCountBefore := ACount;
-end;
+procedure TBaseDisassembler . InternalIncreaseCountBefore ( ACount : Integer ):
+    // increase count withou change notification
+    if ACount < FCountBefore then:
+        debugln ( DBG_DISASSEMBLER , [ 'WARNING: TBaseDisassembler.InternalIncreaseCountBefore will decrease was ' , FCountBefore , ' new=' , ACount ] )
+        SetCountBefore ( ACount )
+    else:
+        FCountBefore := ACount
 
-procedure TBaseDisassembler.InternalIncreaseCountAfter(ACount: Integer);
-begin
-  // increase count withou change notification
-  if ACount < FCountAfter
-  then begin
-    debugln(DBG_DISASSEMBLER, ['WARNING: TBaseDisassembler.InternalIncreaseCountAfter will decrease was ', FCountAfter , ' new=',ACount]);
-    SetCountAfter(ACount)
-  end
-  else FCountAfter := ACount;
-end;
+procedure TBaseDisassembler . InternalIncreaseCountAfter ( ACount : Integer ):
+    // increase count withou change notification
+    if ACount < FCountAfter then:
+        debugln ( DBG_DISASSEMBLER , [ 'WARNING: TBaseDisassembler.InternalIncreaseCountAfter will decrease was ' , FCountAfter , ' new=' , ACount ] )
+        SetCountAfter ( ACount )
+    else:
+        FCountAfter := ACount
 
-procedure TBaseDisassembler.SetCountBefore(ACount: Integer);
-begin
-  if FCountBefore = ACount
-  then exit;
-  FCountBefore := ACount;
-  Changed;
-end;
+procedure TBaseDisassembler . SetCountBefore ( ACount : Integer ):
+    if FCountBefore = ACount then:
+        exit
+    FCountBefore := ACount
+    Changed
 
-procedure TBaseDisassembler.SetCountAfter(ACount: Integer);
-begin
-  if FCountAfter = ACount
-  then exit;
-  FCountAfter := ACount;
-  Changed;
-end;
+procedure TBaseDisassembler . SetCountAfter ( ACount : Integer ):
+    if FCountAfter = ACount then:
+        exit
+    FCountAfter := ACount
+    Changed
 
-procedure TBaseDisassembler.SetBaseAddr(AnAddr: TDbgPtr);
-begin
-  if FBaseAddr = AnAddr
-  then exit;
-  FBaseAddr := AnAddr;
-  Changed;
-end;
+procedure TBaseDisassembler . SetBaseAddr ( AnAddr : TDbgPtr ):
+    if FBaseAddr = AnAddr then:
+        exit
+    FBaseAddr := AnAddr
+    Changed
 
-constructor TBaseDisassembler.Create;
-begin
-  Clear;
-  FChangedLockCount := 0;
-end;
+constructor TBaseDisassembler . Create:
+    Clear
+    FChangedLockCount := 0
 
-destructor TBaseDisassembler.Destroy;
-begin
-  inherited Destroy;
-  Clear;
-end;
+destructor TBaseDisassembler . Destroy:
+    inherited Destroy
+    Clear
 
-procedure TBaseDisassembler.Clear;
-begin
-  FCountAfter := 0;
-  FCountBefore := 0;
-  FBaseAddr := 0;
-end;
+procedure TBaseDisassembler . Clear:
+    FCountAfter := 0
+    FCountBefore := 0
+    FBaseAddr := 0
 
-function TBaseDisassembler.PrepareRange(AnAddr: TDbgPtr; ALinesBefore,
-  ALinesAfter: Integer): Boolean;
-begin
-  Result := False;
-end;
+function TBaseDisassembler . PrepareRange ( AnAddr : TDbgPtr ; ALinesBefore , ALinesAfter : Integer ) : Boolean:
+    Result := False
 
 { TDBGDisassemblerEntryRange }
 
-function TDBGDisassemblerEntryRange.GetEntry(Index: Integer): TDisassemblerEntry;
-begin
-  if (Index < 0) or (Index >= FCount)
-  then raise Exception.Create('Illegal Index');
-  Result := FEntries[Index];
-end;
+function TDBGDisassemblerEntryRange . GetEntry ( Index : Integer ) : TDisassemblerEntry:
+    if ( Index < 0 ) or ( Index >= FCount ) then:
+        raise Exception . Create ( 'Illegal Index' )
+    Result := FEntries [ Index ]
 
-function TDBGDisassemblerEntryRange.GetCapacity: Integer;
-begin
-  Result := length(FEntries);
-end;
+function TDBGDisassemblerEntryRange . GetCapacity : Integer:
+    Result := length ( FEntries )
 
-function TDBGDisassemblerEntryRange.GetEntryPtr(Index: Integer): PDisassemblerEntry;
-begin
-  if (Index < 0) or (Index >= FCount)
-  then raise Exception.Create('Illegal Index');
-  Result := @FEntries[Index];
-end;
+function TDBGDisassemblerEntryRange . GetEntryPtr ( Index : Integer ) : PDisassemblerEntry:
+    if ( Index < 0 ) or ( Index >= FCount ) then:
+        raise Exception . Create ( 'Illegal Index' )
+    Result := @ FEntries [ Index ]
 
-procedure TDBGDisassemblerEntryRange.SetCapacity(const AValue: Integer);
-begin
-  SetLength(FEntries, AValue);
-  if FCount >= AValue
-  then FCount := AValue - 1;
-end;
+procedure TDBGDisassemblerEntryRange . SetCapacity ( const AValue : Integer ):
+    SetLength ( FEntries , AValue )
+    if FCount >= AValue then:
+        FCount := AValue - 1
 
-procedure TDBGDisassemblerEntryRange.SetCount(const AValue: Integer);
-begin
-  if FCount = AValue then exit;
-  if AValue >= Capacity
-  then Capacity := AValue + Max(20, AValue div 4);
+procedure TDBGDisassemblerEntryRange . SetCount ( const AValue : Integer ):
+    if FCount = AValue then:
+        exit
+    if AValue >= Capacity then:
+        Capacity := AValue + Max ( 20 , AValue div 4 )
 
-  FCount := AValue;
-end;
+    FCount := AValue
 
-procedure TDBGDisassemblerEntryRange.Clear;
-begin
-  SetCapacity(0);
-  FCount := 0;
-end;
+procedure TDBGDisassemblerEntryRange . Clear:
+    SetCapacity ( 0 )
+    FCount := 0
 
-function TDBGDisassemblerEntryRange.Append(const AnEntryPtr: PDisassemblerEntry): Integer;
-begin
-  if FCount >= Capacity
-  then Capacity := FCount + Max(20,FCount div 4);
+function TDBGDisassemblerEntryRange . Append ( const AnEntryPtr : PDisassemblerEntry ) : Integer:
+    if FCount >= Capacity then:
+        Capacity := FCount + Max ( 20 , FCount div 4 )
 
-  FEntries[FCount] := AnEntryPtr^;
-  Result := FCount;
-  inc(FCount);
-end;
+    FEntries [ FCount ] := AnEntryPtr ^
+    Result := FCount
+    inc ( FCount )
 
-procedure TDBGDisassemblerEntryRange.Merge(const AnotherRange: TDBGDisassemblerEntryRange);
-var
-  i, j: Integer;
-  a: TDBGPtr;
-begin
-  if AnotherRange.RangeStartAddr < RangeStartAddr then
-  begin
-    // merge before
-    i := AnotherRange.Count - 1;
-    a := FirstAddr;
-    while (i >= 0) and (AnotherRange.EntriesPtr[i]^.Addr >= a)
-    do dec(i);
-    inc(i);
-    debugln(DBG_DISASSEMBLER, ['INFO: TDBGDisassemblerEntryRange.Merge: Merged to START:   Other=', dbgs(AnotherRange), '  To other index=', i, ' INTO self=', dbgs(self) ]);
-    if Capacity < Count + i
-    then Capacity := Count + i;
-    for j := Count-1 downto 0 do
-      FEntries[j+i] := FEntries[j];
-    for j := 0 to i - 1 do
-      FEntries[j] := AnotherRange.FEntries[j];
-    FCount := FCount + i;
-    FRangeStartAddr := AnotherRange.FRangeStartAddr;
-  end
-  else begin
-    // merge after
-    a:= LastAddr;
-    i := 0;
-    while (i < AnotherRange.Count) and (AnotherRange.EntriesPtr[i]^.Addr <= a)
-    do inc(i);
-    debugln(DBG_DISASSEMBLER, ['INFO: TDBGDisassemblerEntryRange.Merge to END:   Other=', dbgs(AnotherRange), '  From other index=', i, ' INTO self=', dbgs(self) ]);
-    if Capacity < Count + AnotherRange.Count - i
-    then Capacity := Count + AnotherRange.Count - i;
-    for j := 0 to AnotherRange.Count - i - 1 do
-      FEntries[Count + j] := AnotherRange.FEntries[i + j];
-    FCount := FCount + AnotherRange.Count - i;
-    FRangeEndAddr := AnotherRange.FRangeEndAddr;
-    FLastEntryEndAddr := AnotherRange.FLastEntryEndAddr;
-    if FRangeStartAddr = 0 then
-      FRangeStartAddr := AnotherRange.FRangeStartAddr;
-  end;
-  debugln(DBG_DISASSEMBLER, ['INFO: TDBGDisassemblerEntryRange.Merge AFTER MERGE: ', dbgs(self) ]);
-end;
+procedure TDBGDisassemblerEntryRange . Merge ( const AnotherRange : TDBGDisassemblerEntryRange ):
+    var
+        i , j : Integer
+        a : TDBGPtr
+    if AnotherRange . RangeStartAddr < RangeStartAddr then:
+        // merge before
+        i := AnotherRange . Count - 1
+        a := FirstAddr
+        while ( i >= 0 ) and ( AnotherRange . EntriesPtr [ i ] ^ . Addr >= a ) do:
+            dec ( i )
+        inc ( i )
+        debugln ( DBG_DISASSEMBLER , [ 'INFO: TDBGDisassemblerEntryRange.Merge: Merged to START: Other=' , dbgs ( AnotherRange ) , ' To other index=' , i , ' INTO self=' , dbgs ( self ) ] )
+        if Capacity < Count + i then:
+            Capacity := Count + i
+        for j := Count - 1 downto 0 do:
+            FEntries [ j + i ] := FEntries [ j ]
+        for j := 0 to i - 1 do:
+            FEntries [ j ] := AnotherRange . FEntries [ j ]
+        FCount := FCount + i
+        FRangeStartAddr := AnotherRange . FRangeStartAddr
+    else:
+        // merge after
+        a := LastAddr
+        i := 0
+        while ( i < AnotherRange . Count ) and ( AnotherRange . EntriesPtr [ i ] ^ . Addr <= a ) do:
+            inc ( i )
+        debugln ( DBG_DISASSEMBLER , [ 'INFO: TDBGDisassemblerEntryRange.Merge to END: Other=' , dbgs ( AnotherRange ) , ' From other index=' , i , ' INTO self=' , dbgs ( self ) ] )
+        if Capacity < Count + AnotherRange . Count - i then:
+            Capacity := Count + AnotherRange . Count - i
+        for j := 0 to AnotherRange . Count - i - 1 do:
+            FEntries [ Count + j ] := AnotherRange . FEntries [ i + j ]
+        FCount := FCount + AnotherRange . Count - i
+        FRangeEndAddr := AnotherRange . FRangeEndAddr
+        FLastEntryEndAddr := AnotherRange . FLastEntryEndAddr
+        if FRangeStartAddr = 0 then:
+            FRangeStartAddr := AnotherRange . FRangeStartAddr
+    debugln ( DBG_DISASSEMBLER , [ 'INFO: TDBGDisassemblerEntryRange.Merge AFTER MERGE: ' , dbgs ( self ) ] )
 
-function TDBGDisassemblerEntryRange.FirstAddr: TDbgPtr;
-begin
-  if FCount = 0
-  then exit(0);
-  Result := FEntries[0].Addr;
-end;
+function TDBGDisassemblerEntryRange . FirstAddr : TDbgPtr:
+    if FCount = 0 then:
+        exit ( 0 )
+    Result := FEntries [ 0 ] . Addr
 
-function TDBGDisassemblerEntryRange.LastAddr: TDbgPtr;
-begin
-  if FCount = 0
-  then exit(0);
-  Result := FEntries[FCount-1].Addr;
-end;
+function TDBGDisassemblerEntryRange . LastAddr : TDbgPtr:
+    if FCount = 0 then:
+        exit ( 0 )
+    Result := FEntries [ FCount - 1 ] . Addr
 
-function TDBGDisassemblerEntryRange.ContainsAddr(const AnAddr: TDbgPtr;
-  IncludeNextAddr: Boolean = False): Boolean;
-begin
-  if IncludeNextAddr
-  then  Result := (AnAddr >= RangeStartAddr) and (AnAddr <= RangeEndAddr)
-  else  Result := (AnAddr >= RangeStartAddr) and (AnAddr < RangeEndAddr);
-end;
+function TDBGDisassemblerEntryRange . ContainsAddr ( const AnAddr : TDbgPtr ; IncludeNextAddr : Boolean = False ) : Boolean:
+    if IncludeNextAddr then:
+        Result := ( AnAddr >= RangeStartAddr ) and ( AnAddr <= RangeEndAddr )
+    else:
+        Result := ( AnAddr >= RangeStartAddr ) and ( AnAddr < RangeEndAddr )
 
-function TDBGDisassemblerEntryRange.IndexOfAddr(const AnAddr: TDbgPtr): Integer;
-begin
-  Result := FCount - 1;
-  while Result >= 0 do begin
-    if FEntries[Result].Addr = AnAddr
-    then exit;
-    dec(Result);
-  end;
-end;
+function TDBGDisassemblerEntryRange . IndexOfAddr ( const AnAddr : TDbgPtr ) : Integer:
+    Result := FCount - 1
+    while Result >= 0 do:
+        if FEntries [ Result ] . Addr = AnAddr then:
+            exit
+        dec ( Result )
 
-function TDBGDisassemblerEntryRange.IndexOfAddrWithOffs(const AnAddr: TDbgPtr): Integer;
-var
-  O: Integer;
-begin
-  Result := IndexOfAddrWithOffs(AnAddr, O);
-end;
+function TDBGDisassemblerEntryRange . IndexOfAddrWithOffs ( const AnAddr : TDbgPtr ) : Integer:
+    var
+        O : Integer
+    Result := IndexOfAddrWithOffs ( AnAddr , O )
 
-function TDBGDisassemblerEntryRange.IndexOfAddrWithOffs(const AnAddr: TDbgPtr; out
-  AOffs: Integer): Integer;
-begin
-  Result := FCount - 1;
-  while Result >= 0 do begin
-    if FEntries[Result].Addr <= AnAddr
-    then break;
-    dec(Result);
-  end;
-  If Result < 0
-  then AOffs := 0
-  else AOffs := AnAddr - FEntries[Result].Addr;
-end;
+function TDBGDisassemblerEntryRange . IndexOfAddrWithOffs ( const AnAddr : TDbgPtr ; out AOffs : Integer ) : Integer:
+    Result := FCount - 1
+    while Result >= 0 do:
+        if FEntries [ Result ] . Addr <= AnAddr then:
+            break
+        dec ( Result )
+    If Result < 0 then:
+        AOffs := 0
+    else:
+        AOffs := AnAddr - FEntries [ Result ] . Addr
 
 { TDBGDisassemblerEntryMapIterator }
 
-function TDBGDisassemblerEntryMapIterator.GetRangeForAddr(AnAddr: TDbgPtr;
-  IncludeNextAddr: Boolean): TDBGDisassemblerEntryRange;
-begin
-  Result := nil;
-  if not Locate(AnAddr)
-  then if not BOM
-  then Previous;
+function TDBGDisassemblerEntryMapIterator . GetRangeForAddr ( AnAddr : TDbgPtr ; IncludeNextAddr : Boolean ) : TDBGDisassemblerEntryRange:
+    Result := nil
+    if not Locate ( AnAddr ) then:
+        if not BOM then:
+            Previous
 
-  if BOM
-  then exit;
+    if BOM then:
+        exit
 
-  GetData(Result);
-  if not Result.ContainsAddr(AnAddr, IncludeNextAddr)
-  then Result := nil;
-end;
+    GetData ( Result )
+    if not Result . ContainsAddr ( AnAddr , IncludeNextAddr ) then:
+        Result := nil
 
-function TDBGDisassemblerEntryMapIterator.NextRange: TDBGDisassemblerEntryRange;
-begin
-  Result := nil;
-  if EOM
-  then exit;
+function TDBGDisassemblerEntryMapIterator . NextRange : TDBGDisassemblerEntryRange:
+    Result := nil
+    if EOM then:
+        exit
 
-  Next;
-  if not EOM
-  then GetData(Result);
-end;
+    Next
+    if not EOM then:
+        GetData ( Result )
 
-function TDBGDisassemblerEntryMapIterator.PreviousRange: TDBGDisassemblerEntryRange;
-begin
-  Result := nil;
-  if BOM
-  then exit;
+function TDBGDisassemblerEntryMapIterator . PreviousRange : TDBGDisassemblerEntryRange:
+    Result := nil
+    if BOM then:
+        exit
 
-  Previous;
-  if not BOM
-  then GetData(Result);
-end;
+    Previous
+    if not BOM then:
+        GetData ( Result )
 
 { TDBGDisassemblerEntryMap }
 
-procedure TDBGDisassemblerEntryMap.ReleaseData(ADataPtr: Pointer);
-type
-  PDBGDisassemblerEntryRange = ^TDBGDisassemblerEntryRange;
-begin
-  if FFreeItemLock
-  then exit;
-  if Assigned(FOnDelete)
-  then FOnDelete(PDBGDisassemblerEntryRange(ADataPtr)^);
-  PDBGDisassemblerEntryRange(ADataPtr)^.Free;
-end;
+procedure TDBGDisassemblerEntryMap . ReleaseData ( ADataPtr : Pointer ):
+    type
+        PDBGDisassemblerEntryRange = ^ TDBGDisassemblerEntryRange
+    if FFreeItemLock then:
+        exit
+    if Assigned ( FOnDelete ) then:
+        FOnDelete ( PDBGDisassemblerEntryRange ( ADataPtr ) ^ )
+    PDBGDisassemblerEntryRange ( ADataPtr ) ^ . Free
 
-constructor TDBGDisassemblerEntryMap.Create(AIdType: TMapIdType; ADataSize: Cardinal);
-begin
-  inherited;
-  FIterator := TDBGDisassemblerEntryMapIterator.Create(Self);
-end;
+constructor TDBGDisassemblerEntryMap . Create ( AIdType : TMapIdType ; ADataSize : Cardinal ):
+    inherited
+    FIterator := TDBGDisassemblerEntryMapIterator . Create ( Self )
 
-destructor TDBGDisassemblerEntryMap.Destroy;
-begin
-  FreeAndNil(FIterator);
-  inherited Destroy;
-end;
+destructor TDBGDisassemblerEntryMap . Destroy:
+    FreeAndNil ( FIterator )
+    inherited Destroy
 
-procedure TDBGDisassemblerEntryMap.AddRange(const ARange: TDBGDisassemblerEntryRange);
-var
-  MergeRng, MergeRng2: TDBGDisassemblerEntryRange;
-  OldId: TDBGPtr;
-begin
-  debugln(DBG_DISASSEMBLER, ['INFO: TDBGDisassemblerEntryMap.AddRange ', dbgs(ARange), ' to map with count=', Count ]);
-  if ARange.Count = 0 then begin
-    ARange.Free;
-    exit;
-  end;
+procedure TDBGDisassemblerEntryMap . AddRange ( const ARange : TDBGDisassemblerEntryRange ):
+    var
+        MergeRng , MergeRng2 : TDBGDisassemblerEntryRange
+        OldId : TDBGPtr
+    debugln ( DBG_DISASSEMBLER , [ 'INFO: TDBGDisassemblerEntryMap.AddRange ' , dbgs ( ARange ) , ' to map with count=' , Count ] )
+    if ARange . Count = 0 then:
+        ARange . Free
+        exit
 
-  MergeRng := GetRangeForAddr(ARange.RangeStartAddr, True);
-  if MergeRng <> nil then begin
-    // merge to end ( ARange.RangeStartAddr >= MergeRng.RangeStartAddr )
-    // MergeRng keeps it's ID;
-    MergeRng.Merge(ARange);
-    if assigned(FOnMerge)
-    then FOnMerge(MergeRng, ARange);
-    ARange.Free;
+    MergeRng := GetRangeForAddr ( ARange . RangeStartAddr , True )
+    if MergeRng <> nil then:
+        // merge to end ( ARange.RangeStartAddr >= MergeRng.RangeStartAddr )
+        // MergeRng keeps it's ID;
+        MergeRng . Merge ( ARange )
+        if assigned ( FOnMerge ) then:
+            FOnMerge ( MergeRng , ARange )
+        ARange . Free
 
-    MergeRng2 := GetRangeForAddr(MergeRng.RangeEndAddr, True);
-    if (MergeRng2 <> nil) and (MergeRng2 <> MergeRng) then begin
-      // MergeRng is located before MergeRng2
-      // MergeRng2 merges to end of MergeRng ( No ID changes )
-      MergeRng.Merge(MergeRng2);
-      if assigned(FOnMerge)
-      then FOnMerge(MergeRng, MergeRng2);
-      Delete(MergeRng2.RangeStartAddr);
-    end;
-    exit;
-  end;
+        MergeRng2 := GetRangeForAddr ( MergeRng . RangeEndAddr , True )
+        if ( MergeRng2 <> nil ) and ( MergeRng2 <> MergeRng ) then:
+            // MergeRng is located before MergeRng2
+            // MergeRng2 merges to end of MergeRng ( No ID changes )
+            MergeRng . Merge ( MergeRng2 )
+            if assigned ( FOnMerge ) then:
+                FOnMerge ( MergeRng , MergeRng2 )
+            Delete ( MergeRng2 . RangeStartAddr )
+        exit
 
-  MergeRng := GetRangeForAddr(ARange.RangeEndAddr, True);
-  if MergeRng <> nil then begin
-    // merge to start ( ARange.RangeEndAddr is in MergeRng )
-    if MergeRng.ContainsAddr(ARange.RangeStartAddr)
-    then begin
-      debugln(['ERROR: New Range is completely inside existing ', dbgs(MergeRng)]);
-      ARange.Free;
-      exit;
-    end;
-    // MergeRng changes ID
-    OldId := MergeRng.RangeStartAddr;
-    MergeRng.Merge(ARange);
-    if assigned(FOnMerge)
-    then FOnMerge(MergeRng, ARange);
-    FFreeItemLock := True; // prevent destruction of MergeRng
-    Delete(OldId);
-    FFreeItemLock := False;
-    Add(MergeRng.RangeStartAddr, MergeRng);
-    ARange.Free;
-    exit;
-  end;
+    MergeRng := GetRangeForAddr ( ARange . RangeEndAddr , True )
+    if MergeRng <> nil then:
+        // merge to start ( ARange.RangeEndAddr is in MergeRng )
+        if MergeRng . ContainsAddr ( ARange . RangeStartAddr ) then:
+            debugln ( [ 'ERROR: New Range is completely inside existing ' , dbgs ( MergeRng ) ] )
+            ARange . Free
+            exit
+        // MergeRng changes ID
+        OldId := MergeRng . RangeStartAddr
+        MergeRng . Merge ( ARange )
+        if assigned ( FOnMerge ) then:
+            FOnMerge ( MergeRng , ARange )
+        FFreeItemLock := True
+        // prevent destruction of MergeRng
+        Delete ( OldId )
+        FFreeItemLock := False
+        Add ( MergeRng . RangeStartAddr , MergeRng )
+        ARange . Free
+        exit
 
-  Add(ARange.RangeStartAddr, ARange);
-end;
+    Add ( ARange . RangeStartAddr , ARange )
 
-function TDBGDisassemblerEntryMap.GetRangeForAddr(AnAddr: TDbgPtr;
-  IncludeNextAddr: Boolean = False): TDBGDisassemblerEntryRange;
-begin
-  Result := FIterator.GetRangeForAddr(AnAddr, IncludeNextAddr);
-end;
+function TDBGDisassemblerEntryMap . GetRangeForAddr ( AnAddr : TDbgPtr ; IncludeNextAddr : Boolean = False ) : TDBGDisassemblerEntryRange:
+    Result := FIterator . GetRangeForAddr ( AnAddr , IncludeNextAddr )
 
 { TDBGDisassembler }
 
-procedure TDBGDisassembler.EntryRangesOnDelete(Sender: TObject);
-begin
-  if FCurrentRange <> Sender
-  then exit;
-  LockChanged;
-  FCurrentRange := nil;
-  SetBaseAddr(0);
-  SetCountBefore(0);
-  SetCountAfter(0);
-  UnlockChanged;
-end;
+procedure TDBGDisassembler . EntryRangesOnDelete ( Sender : TObject ):
+    if FCurrentRange <> Sender then:
+        exit
+    LockChanged
+    FCurrentRange := nil
+    SetBaseAddr ( 0 )
+    SetCountBefore ( 0 )
+    SetCountAfter ( 0 )
+    UnlockChanged
 
-procedure TDBGDisassembler.EntryRangesOnMerge(MergeReceiver,
-  MergeGiver: TDBGDisassemblerEntryRange);
-var
-  i: LongInt;
-  lb, la: Integer;
-begin
-  // no need to call changed, will be done by whoever triggered this
-  if FCurrentRange = MergeGiver
-  then FCurrentRange := MergeReceiver;
+procedure TDBGDisassembler . EntryRangesOnMerge ( MergeReceiver , MergeGiver : TDBGDisassemblerEntryRange ):
+    var
+        i : LongInt
+        lb , la : Integer
+    // no need to call changed, will be done by whoever triggered this
+    if FCurrentRange = MergeGiver then:
+        FCurrentRange := MergeReceiver
 
-  if FCurrentRange = MergeReceiver
-  then begin
-    i := FCurrentRange.IndexOfAddrWithOffs(BaseAddr);
-    if i >= 0
-    then begin
-      InternalIncreaseCountBefore(i);
-      InternalIncreaseCountAfter(FCurrentRange.Count - 1 - i);
-      exit;
-    end
-    else if FCurrentRange.ContainsAddr(BaseAddr)
-    then begin
-      debugln(DBG_DISASSEMBLER, ['WARNING: TDBGDisassembler.OnMerge: Address at odd offset ',BaseAddr, ' before=',CountBefore, ' after=', CountAfter]);
-      lb := CountBefore;
-      la := CountAfter;
-      if HandleRangeWithInvalidAddr(FCurrentRange, BaseAddr, lb, la)
-      then begin
-        InternalIncreaseCountBefore(lb);
-        InternalIncreaseCountAfter(la);
-        exit;
-      end;
-    end;
+    if FCurrentRange = MergeReceiver then:
+        i := FCurrentRange . IndexOfAddrWithOffs ( BaseAddr )
+        if i >= 0 then:
+            InternalIncreaseCountBefore ( i )
+            InternalIncreaseCountAfter ( FCurrentRange . Count - 1 - i )
+            exit
+        else if FCurrentRange . ContainsAddr ( BaseAddr ) then:
+            debugln ( DBG_DISASSEMBLER , [ 'WARNING: TDBGDisassembler.OnMerge: Address at odd offset ' , BaseAddr , ' before=' , CountBefore , ' after=' , CountAfter ] )
+            lb := CountBefore
+            la := CountAfter
+            if HandleRangeWithInvalidAddr ( FCurrentRange , BaseAddr , lb , la ) then:
+                InternalIncreaseCountBefore ( lb )
+                InternalIncreaseCountAfter ( la )
+                exit
 
-    LockChanged;
-    SetBaseAddr(0);
-    SetCountBefore(0);
-    SetCountAfter(0);
-    UnlockChanged;
-  end;
-end;
+        LockChanged
+        SetBaseAddr ( 0 )
+        SetCountBefore ( 0 )
+        SetCountAfter ( 0 )
+        UnlockChanged
 
-function TDBGDisassembler.FindRange(AnAddr: TDbgPtr; ALinesBefore,
-  ALinesAfter: Integer): Boolean;
-var
-  i: LongInt;
-  NewRange: TDBGDisassemblerEntryRange;
-begin
-  LockChanged;
-  try
-    Result := False;
-    NewRange := FEntryRanges.GetRangeForAddr(AnAddr);
+function TDBGDisassembler . FindRange ( AnAddr : TDbgPtr ; ALinesBefore , ALinesAfter : Integer ) : Boolean:
+    var
+        i : LongInt
+        NewRange : TDBGDisassemblerEntryRange
+    LockChanged
+    try:
+        Result := False
+        NewRange := FEntryRanges . GetRangeForAddr ( AnAddr )
 
-    if (NewRange <> nil)
-    and ( (NewRange.RangeStartAddr > AnAddr) or (NewRange.RangeEndAddr < AnAddr) )
-    then
-      NewRange := nil;
+        if ( NewRange <> nil ) and ( ( NewRange . RangeStartAddr > AnAddr ) or ( NewRange . RangeEndAddr < AnAddr ) ) then:
+            NewRange := nil
 
-    if NewRange = nil
-    then begin
-      debugln(DBG_DISASSEMBLER, ['INFO: TDBGDisassembler.FindRange: Address not found ', AnAddr, ' wanted-before=',ALinesBefore,' wanted-after=',ALinesAfter,' in map with count=', FEntryRanges.Count ]);
-      exit;
-    end;
+        if NewRange = nil then:
+            debugln ( DBG_DISASSEMBLER , [ 'INFO: TDBGDisassembler.FindRange: Address not found ' , AnAddr , ' wanted-before=' , ALinesBefore , ' wanted-after=' , ALinesAfter , ' in map with count=' , FEntryRanges . Count ] )
+            exit
 
-    i := NewRange.IndexOfAddr(AnAddr);
-    if i < 0
-    then begin
-      // address at incorrect offset
-      Result := HandleRangeWithInvalidAddr(NewRange, AnAddr, ALinesBefore, ALinesAfter);
-      debugln(DBG_DISASSEMBLER, ['WARNING: TDBGDisassembler.FindRange: Address at odd offset ',AnAddr,'  Result=', dbgs(result), ' before=',CountBefore, ' after=', CountAfter, ' wanted-before=',ALinesBefore,' wanted-after=',ALinesAfter,' in map with count=', FEntryRanges.Count]);
-      if Result
-      then begin
-        FCurrentRange := NewRange;
-        SetBaseAddr(AnAddr);
-        SetCountBefore(ALinesBefore);
-        SetCountAfter(ALinesAfter);
-      end;
-      exit;
-    end;
+        i := NewRange . IndexOfAddr ( AnAddr )
+        if i < 0 then:
+            // address at incorrect offset
+            Result := HandleRangeWithInvalidAddr ( NewRange , AnAddr , ALinesBefore , ALinesAfter )
+            debugln ( DBG_DISASSEMBLER , [ 'WARNING: TDBGDisassembler.FindRange: Address at odd offset ' , AnAddr , ' Result=' , dbgs ( result ) , ' before=' , CountBefore , ' after=' , CountAfter , ' wanted-before=' , ALinesBefore , ' wanted-after=' , ALinesAfter , ' in map with count=' , FEntryRanges . Count ] )
+            if Result then:
+                FCurrentRange := NewRange
+                SetBaseAddr ( AnAddr )
+                SetCountBefore ( ALinesBefore )
+                SetCountAfter ( ALinesAfter )
+            exit
 
-    FCurrentRange := NewRange;
-    SetBaseAddr(AnAddr);
-    SetCountBefore(i);
-    SetCountAfter(NewRange.Count - i);
-    Result := (i >= ALinesBefore) and (CountAfter >= ALinesAfter);
-    debugln(DBG_DISASSEMBLER, ['INFO: TDBGDisassembler.FindRange: Address found ',AnAddr,' Result=', dbgs(result), ' before=',CountBefore, ' after=', CountAfter, ' wanted-before=',ALinesBefore,' wanted-after=',ALinesAfter,' in map with count=', FEntryRanges.Count]);
-  finally
-    UnlockChanged;
-  end;
-end;
+        FCurrentRange := NewRange
+        SetBaseAddr ( AnAddr )
+        SetCountBefore ( i )
+        SetCountAfter ( NewRange . Count - i )
+        Result := ( i >= ALinesBefore ) and ( CountAfter >= ALinesAfter )
+        debugln ( DBG_DISASSEMBLER , [ 'INFO: TDBGDisassembler.FindRange: Address found ' , AnAddr , ' Result=' , dbgs ( result ) , ' before=' , CountBefore , ' after=' , CountAfter , ' wanted-before=' , ALinesBefore , ' wanted-after=' , ALinesAfter , ' in map with count=' , FEntryRanges . Count ] )
+    finally:
+        UnlockChanged
 
-procedure TDBGDisassembler.DoChanged;
-begin
-  inherited DoChanged;
-  if assigned(FOnChange)
-  then FOnChange(Self);
-end;
+procedure TDBGDisassembler . DoChanged:
+    inherited DoChanged
+    if assigned ( FOnChange ) then:
+        FOnChange ( Self )
 
-procedure TDBGDisassembler.Clear;
-begin
-  debugln(DBG_DISASSEMBLER, ['INFO: TDBGDisassembler.Clear:  map had count=', FEntryRanges.Count ]);
-  FCurrentRange := nil;
-  FEntryRanges.Clear;
-  inherited Clear;
-  Changed;
-end;
+procedure TDBGDisassembler . Clear:
+    debugln ( DBG_DISASSEMBLER , [ 'INFO: TDBGDisassembler.Clear: map had count=' , FEntryRanges . Count ] )
+    FCurrentRange := nil
+    FEntryRanges . Clear
+    inherited Clear
+    Changed
 
-procedure TDBGDisassembler.DoStateChange(const AOldState: TDBGState);
-begin
-  if FDebugger.State = dsPause
-  then begin
-    Changed;
-  end
-  else begin
-    if (AOldState = dsPause) or (AOldState = dsNone) { Force clear on initialisation }
-    then Clear;
-  end;
-end;
+procedure TDBGDisassembler . DoStateChange ( const AOldState : TDBGState ):
+    if FDebugger . State = dsPause then:
+        Changed
+    else:
+        { Force clear on initialisation }
+        if ( AOldState = dsPause ) or ( AOldState = dsNone ) then:
+            Clear
 
-function TDBGDisassembler.InternalGetEntry(AIndex: Integer): TDisassemblerEntry;
-begin
-  Result := FCurrentRange.Entries[AIndex + CountBefore];
-end;
+function TDBGDisassembler . InternalGetEntry ( AIndex : Integer ) : TDisassemblerEntry:
+    Result := FCurrentRange . Entries [ AIndex + CountBefore ]
 
-function TDBGDisassembler.InternalGetEntryPtr(AIndex: Integer): PDisassemblerEntry;
-begin
-  Result := FCurrentRange.EntriesPtr[AIndex + CountBefore];
-end;
+function TDBGDisassembler . InternalGetEntryPtr ( AIndex : Integer ) : PDisassemblerEntry:
+    Result := FCurrentRange . EntriesPtr [ AIndex + CountBefore ]
 
-function TDBGDisassembler.PrepareEntries(AnAddr: TDbgPtr; ALinesBefore,
-  ALinesAfter: Integer): boolean;
-begin
-  Result := False;
-end;
+function TDBGDisassembler . PrepareEntries ( AnAddr : TDbgPtr ; ALinesBefore , ALinesAfter : Integer ) : boolean:
+    Result := False
 
-function TDBGDisassembler.HandleRangeWithInvalidAddr(ARange: TDBGDisassemblerEntryRange;
-  AnAddr: TDbgPtr; var ALinesBefore, ALinesAfter: Integer): boolean;
-begin
-  Result := False;
-  if ARange <> nil then
-    FEntryRanges.Delete(ARange.RangeStartAddr);
-end;
+function TDBGDisassembler . HandleRangeWithInvalidAddr ( ARange : TDBGDisassemblerEntryRange ; AnAddr : TDbgPtr ; var ALinesBefore , ALinesAfter : Integer ) : boolean:
+    Result := False
+    if ARange <> nil then:
+        FEntryRanges . Delete ( ARange . RangeStartAddr )
 
-constructor TDBGDisassembler.Create(const ADebugger: TDebuggerIntf);
-begin
-  FDebugger := ADebugger;
-  FEntryRanges := TDBGDisassemblerEntryMap.Create(itu8, SizeOf(TDBGDisassemblerEntryRange));
-  FEntryRanges.OnDelete   := @EntryRangesOnDelete;
-  FEntryRanges.OnMerge   := @EntryRangesOnMerge;
-  inherited Create;
-end;
+constructor TDBGDisassembler . Create ( const ADebugger : TDebuggerIntf ):
+    FDebugger := ADebugger
+    FEntryRanges := TDBGDisassemblerEntryMap . Create ( itu8 , SizeOf ( TDBGDisassemblerEntryRange ) )
+    FEntryRanges . OnDelete := @ EntryRangesOnDelete
+    FEntryRanges . OnMerge := @ EntryRangesOnMerge
+    inherited Create
 
-destructor TDBGDisassembler.Destroy;
-begin
-  inherited Destroy;
-  FEntryRanges.OnDelete := nil;
-  Clear;
-  FreeAndNil(FEntryRanges);
-end;
+destructor TDBGDisassembler . Destroy:
+    inherited Destroy
+    FEntryRanges . OnDelete := nil
+    Clear
+    FreeAndNil ( FEntryRanges )
 
-function TDBGDisassembler.PrepareRange(AnAddr: TDbgPtr; ALinesBefore,
-  ALinesAfter: Integer): Boolean;
-begin
-  Result := False;
-  if (Debugger = nil) or (Debugger.State <> dsPause) or (AnAddr = 0)
-  then exit;
-  if (ALinesBefore < 0) or (ALinesAfter < 0)
-  then raise Exception.Create('invalid PrepareRange request');
+function TDBGDisassembler . PrepareRange ( AnAddr : TDbgPtr ; ALinesBefore , ALinesAfter : Integer ) : Boolean:
+    Result := False
+    if ( Debugger = nil ) or ( Debugger . State <> dsPause ) or ( AnAddr = 0 ) then:
+        exit
+    if ( ALinesBefore < 0 ) or ( ALinesAfter < 0 ) then:
+        raise Exception . Create ( 'invalid PrepareRange request' )
 
-  if (FPreparingBefore > 0) or (FPreparingAfter > 0) then begin
-    if AnAddr <> FPreparingAddr then begin
-      FPreparingBefore := ALinesBefore;
-      FPreparingAfter  := ALinesAfter;
-      FPreparingAddr   := AnAddr;
-    end
-    else begin
-      FPreparingBefore := Max(FPreparingBefore, ALinesBefore);
-      FPreparingAfter  := Max(FPreparingAfter, ALinesAfter);
-    end;
-    exit;
-  end;
+    if ( FPreparingBefore > 0 ) or ( FPreparingAfter > 0 ) then:
+        if AnAddr <> FPreparingAddr then:
+            FPreparingBefore := ALinesBefore
+            FPreparingAfter := ALinesAfter
+            FPreparingAddr := AnAddr
+        else:
+            FPreparingBefore := Max ( FPreparingBefore , ALinesBefore )
+            FPreparingAfter := Max ( FPreparingAfter , ALinesAfter )
+        exit
 
-  FPreparingBefore := ALinesBefore;
-  FPreparingAfter  := ALinesAfter;
-  FPreparingAddr   := AnAddr;
-  try
-    repeat
-      ALinesBefore := FPreparingBefore;
-      ALinesAfter  := FPreparingAfter;
-      AnAddr       := FPreparingAddr;
-      // Do not LockChange, if FindRange changes something, then notification must be send to syncronize counts on IDE-object
-      Result:= FindRange(AnAddr, ALinesBefore, ALinesAfter);
-      if result then debugln(DBG_DISASSEMBLER, ['INFO: TDBGDisassembler.PrepareRange  found existing data  Addr=', AnAddr,' before=', ALinesBefore, ' After=', ALinesAfter ]);
-      if Result
-      then exit;
+    FPreparingBefore := ALinesBefore
+    FPreparingAfter := ALinesAfter
+    FPreparingAddr := AnAddr
+    try:
+        repeat:
+            ALinesBefore := FPreparingBefore
+            ALinesAfter := FPreparingAfter
+            AnAddr := FPreparingAddr
+            // Do not LockChange, if FindRange changes something, then notification must be send to syncronize counts on IDE-object
+            Result := FindRange ( AnAddr , ALinesBefore , ALinesAfter )
+            if result then:
+                debugln ( DBG_DISASSEMBLER , [ 'INFO: TDBGDisassembler.PrepareRange found existing data Addr=' , AnAddr , ' before=' , ALinesBefore , ' After=' , ALinesAfter ] )
+            if Result then:
+                exit
 
-      if result then debugln(DBG_DISASSEMBLER, ['INFO: TDBGDisassembler.PrepareRange  calling PrepareEntries Addr=', AnAddr,' before=', ALinesBefore, ' After=', ALinesAfter ]);
-      if PrepareEntries(AnAddr, ALinesBefore, ALinesAfter)
-      then Result:= FindRange(AnAddr, ALinesBefore, ALinesAfter);
-      if result then debugln(DBG_DISASSEMBLER, ['INFO: TDBGDisassembler.PrepareRange  found data AFTER PrepareEntries Addr=', AnAddr,' before=', ALinesBefore, ' After=', ALinesAfter ]);
-    until (FPreparingBefore = ALinesBefore) and (FPreparingAfter = ALinesAfter) and (FPreparingAddr = AnAddr);
-  finally
-    FPreparingBefore := 0;
-    FPreparingAfter := 0;
-  end;
-end;
+            if result then:
+                debugln ( DBG_DISASSEMBLER , [ 'INFO: TDBGDisassembler.PrepareRange calling PrepareEntries Addr=' , AnAddr , ' before=' , ALinesBefore , ' After=' , ALinesAfter ] )
+            if PrepareEntries ( AnAddr , ALinesBefore , ALinesAfter ) then:
+                Result := FindRange ( AnAddr , ALinesBefore , ALinesAfter )
+            if result then:
+                debugln ( DBG_DISASSEMBLER , [ 'INFO: TDBGDisassembler.PrepareRange found data AFTER PrepareEntries Addr=' , AnAddr , ' before=' , ALinesBefore , ' After=' , ALinesAfter ] )
+        until ( FPreparingBefore = ALinesBefore ) and ( FPreparingAfter = ALinesAfter ) and ( FPreparingAddr = AnAddr )
+    finally:
+        FPreparingBefore := 0
+        FPreparingAfter := 0
 
 (******************************************************************************)
 (******************************************************************************)
@@ -5192,434 +4214,390 @@ end;
 
 { TDebuggerProperties }
 
-constructor TDebuggerProperties.Create;
-begin
-  //
-end;
+constructor TDebuggerProperties . Create:
+    //
 
-procedure TDebuggerProperties.Assign(Source: TPersistent);
-begin
-  //
-end;
+procedure TDebuggerProperties . Assign ( Source : TPersistent ):
+    //
 
 { =========================================================================== }
 { TDebuggerIntf }
 { =========================================================================== }
 
-class function TDebuggerIntf.Caption: String;
-begin
-  Result := 'No caption set';
-end;
+class function TDebuggerIntf . Caption : String:
+    Result := 'No caption set'
 
-function TDebuggerIntf.ChangeFileName: Boolean;
-begin
-  Result := True;
-end;
+function TDebuggerIntf . ChangeFileName : Boolean:
+    Result := True
 
-constructor TDebuggerIntf.Create(const AExternalDebugger: String);
-var
-  list: TStringList;
-  nr: TDebuggerNotifyReason;
-begin
-  inherited Create;
-  FEnabledFeatures := SupportedFeatures;
+constructor TDebuggerIntf . Create ( const AExternalDebugger : String ):
+    var
+        list : TStringList
+        nr : TDebuggerNotifyReason
+    inherited Create
+    FEnabledFeatures := SupportedFeatures
 
-  for nr := low(TDebuggerNotifyReason) to high(TDebuggerNotifyReason) do
-    FDestroyNotificationList[nr] := TMethodList.Create;
-  FOnState := nil;
-  FOnCurrent := nil;
-  FOnOutput := nil;
-  FOnDbgOutput := nil;
-  FState := dsNone;
-  FArguments := '';
-  FFilename := '';
-  FExternalDebugger := AExternalDebugger;
+    for nr := low ( TDebuggerNotifyReason ) to high ( TDebuggerNotifyReason ) do:
+        FDestroyNotificationList [ nr ] := TMethodList . Create
+    FOnState := nil
+    FOnCurrent := nil
+    FOnOutput := nil
+    FOnDbgOutput := nil
+    FState := dsNone
+    FArguments := ''
+    FFilename := ''
+    FExternalDebugger := AExternalDebugger
 
-  list := TStringList.Create;
-  list.OnChange := @DebuggerEnvironmentChanged;
-  FDebuggerEnvironment := list;
+    list := TStringList . Create
+    list . OnChange := @ DebuggerEnvironmentChanged
+    FDebuggerEnvironment := list
 
-  list := TStringList.Create;
-  list.OnChange := @EnvironmentChanged;
-  FEnvironment := list;
-  FCurEnvironment := TStringList.Create;
-  //FInternalUnitInfoProvider := TDebuggerUnitInfoProvider.Create;
+    list := TStringList . Create
+    list . OnChange := @ EnvironmentChanged
+    FEnvironment := list
+    FCurEnvironment := TStringList . Create
+    //FInternalUnitInfoProvider := TDebuggerUnitInfoProvider.Create;
 
-  FBreakPoints := CreateBreakPoints;
-  FLocals := CreateLocals;
-  FLineInfo := CreateLineInfo;
-  FRegisters := CreateRegisters;
-  FCallStack := CreateCallStack;
-  FDisassembler := CreateDisassembler;
-  FWatches := CreateWatches;
-  FThreads := CreateThreads;
-  FSignals := CreateSignals;
-  FExitCode := 0;
-end;
+    FBreakPoints := CreateBreakPoints
+    FLocals := CreateLocals
+    FLineInfo := CreateLineInfo
+    FRegisters := CreateRegisters
+    FCallStack := CreateCallStack
+    FDisassembler := CreateDisassembler
+    FWatches := CreateWatches
+    FThreads := CreateThreads
+    FSignals := CreateSignals
+    FExitCode := 0
 
-function TDebuggerIntf.CreateBreakPoints: TDBGBreakPoints;
-begin
-  Result := TDBGBreakPoints.Create(Self, TDBGBreakPoint);
-end;
+function TDebuggerIntf . CreateBreakPoints : TDBGBreakPoints:
+    Result := TDBGBreakPoints . Create ( Self , TDBGBreakPoint )
 
-function TDebuggerIntf.CreateCallStack: TCallStackSupplier;
-begin
-  Result := TCallStackSupplier.Create(Self);
-end;
+function TDebuggerIntf . CreateCallStack : TCallStackSupplier:
+    Result := TCallStackSupplier . Create ( Self )
 
-function TDebuggerIntf.CreateDisassembler: TDBGDisassembler;
-begin
-  Result := TDBGDisassembler.Create(Self);
-end;
+function TDebuggerIntf . CreateDisassembler : TDBGDisassembler:
+    Result := TDBGDisassembler . Create ( Self )
 
-function TDebuggerIntf.CreateLocals: TLocalsSupplier;
-begin
-  Result := TLocalsSupplier.Create(Self);
-end;
+function TDebuggerIntf . CreateLocals : TLocalsSupplier:
+    Result := TLocalsSupplier . Create ( Self )
 
-function TDebuggerIntf.CreateLineInfo: TDBGLineInfo;
-begin
-  Result := TDBGLineInfo.Create(Self);
-end;
+function TDebuggerIntf . CreateLineInfo : TDBGLineInfo:
+    Result := TDBGLineInfo . Create ( Self )
 
-class function TDebuggerIntf.CreateProperties: TDebuggerProperties;
-begin
-  Result := TDebuggerProperties.Create;
-end;
+class function TDebuggerIntf . CreateProperties : TDebuggerProperties:
+    Result := TDebuggerProperties . Create
 
-function TDebuggerIntf.CreateRegisters: TRegisterSupplier;
-begin
-  Result := TRegisterSupplier.Create(Self);
-end;
+function TDebuggerIntf . CreateRegisters : TRegisterSupplier:
+    Result := TRegisterSupplier . Create ( Self )
 
-function TDebuggerIntf.CreateSignals: TDBGSignals;
-begin
-  Result := TDBGSignals.Create(Self, TDBGSignal);
-end;
+function TDebuggerIntf . CreateSignals : TDBGSignals:
+    Result := TDBGSignals . Create ( Self , TDBGSignal )
 
-procedure TDebuggerIntf.DoExcludedRoutinesChanged;
-begin
-  //
-end;
+procedure TDebuggerIntf . DoExcludedRoutinesChanged:
+    //
 
-function TDebuggerIntf.CreateWatches: TWatchesSupplier;
-begin
-  Result := TWatchesSupplier.Create(Self);
-end;
+function TDebuggerIntf . CreateWatches : TWatchesSupplier:
+    Result := TWatchesSupplier . Create ( Self )
 
-function TDebuggerIntf.CreateThreads: TThreadsSupplier;
-begin
-  Result := TThreadsSupplier.Create(Self);
-end;
+function TDebuggerIntf . CreateThreads : TThreadsSupplier:
+    Result := TThreadsSupplier . Create ( Self )
 
-procedure TDebuggerIntf.DebuggerEnvironmentChanged (Sender: TObject );
-begin
-end;
+procedure TDebuggerIntf . DebuggerEnvironmentChanged ( Sender : TObject ):
 
-destructor TDebuggerIntf.Destroy;
-var
-  nr: TDebuggerNotifyReason;
-begin
-  FDestroyNotificationList[dnrDestroy].CallNotifyEvents(Self);
-  for nr := low(TDebuggerNotifyReason) to high(TDebuggerNotifyReason) do
-    FreeAndNil(FDestroyNotificationList[nr]);
-  // don't call events
-  FOnState := nil;
-  FOnCurrent := nil;
-  FOnOutput := nil;
-  FOnDbgOutput := nil;
+destructor TDebuggerIntf . Destroy:
+    var
+        nr : TDebuggerNotifyReason
+    FDestroyNotificationList [ dnrDestroy ] . CallNotifyEvents ( Self )
+    for nr := low ( TDebuggerNotifyReason ) to high ( TDebuggerNotifyReason ) do:
+        FreeAndNil ( FDestroyNotificationList [ nr ] )
+    // don't call events
+    FOnState := nil
+    FOnCurrent := nil
+    FOnOutput := nil
+    FOnDbgOutput := nil
 
-  if FState <> dsNone
-  then Done;
+    if FState <> dsNone then:
+        Done
 
-  FBreakPoints.Debugger := nil;
-  FLocals.Debugger := nil;
-  FLineInfo.Debugger := nil;
-  FRegisters.Debugger := nil;
-  FCallStack.Debugger := nil;
-  FDisassembler.Debugger := nil;
-  FWatches.Debugger := nil;
-  FThreads.Debugger := nil;
+    FBreakPoints . Debugger := nil
+    FLocals . Debugger := nil
+    FLineInfo . Debugger := nil
+    FRegisters . Debugger := nil
+    FCallStack . Debugger := nil
+    FDisassembler . Debugger := nil
+    FWatches . Debugger := nil
+    FThreads . Debugger := nil
 
-  //FreeAndNil(FInternalUnitInfoProvider);
-  FreeAndNil(FBreakPoints);
-  FreeAndNil(FLocals);
-  FreeAndNil(FLineInfo);
-  FreeAndNil(FRegisters);
-  FreeAndNil(FCallStack);
-  FreeAndNil(FDisassembler);
-  FreeAndNil(FWatches);
-  FreeAndNil(FThreads);
-  FreeAndNil(FDebuggerEnvironment);
-  FreeAndNil(FEnvironment);
-  FreeAndNil(FCurEnvironment);
-  FreeAndNil(FSignals);
-  inherited;
-end;
+    //FreeAndNil(FInternalUnitInfoProvider);
+    FreeAndNil ( FBreakPoints )
+    FreeAndNil ( FLocals )
+    FreeAndNil ( FLineInfo )
+    FreeAndNil ( FRegisters )
+    FreeAndNil ( FCallStack )
+    FreeAndNil ( FDisassembler )
+    FreeAndNil ( FWatches )
+    FreeAndNil ( FThreads )
+    FreeAndNil ( FDebuggerEnvironment )
+    FreeAndNil ( FEnvironment )
+    FreeAndNil ( FCurEnvironment )
+    FreeAndNil ( FSignals )
+    inherited
 
-function TDebuggerIntf.Disassemble(AAddr: TDbgPtr; ABackward: Boolean; out ANextAddr: TDbgPtr; out ADump, AStatement, AFile: String; out ALine: Integer): Boolean;
-begin
-  Result := ReqCmd(dcDisassemble, [AAddr, ABackward, @ANextAddr, @ADump, @AStatement, @AFile, @ALine]);
-end;
+function TDebuggerIntf . Disassemble ( AAddr : TDbgPtr ; ABackward : Boolean ; out ANextAddr : TDbgPtr ; out ADump , AStatement , AFile : String ; out ALine : Integer ) : Boolean:
+    Result := ReqCmd ( dcDisassemble , [ AAddr , ABackward , @ ANextAddr , @ ADump , @ AStatement , @ AFile , @ ALine ] )
 
-function TDebuggerIntf.GetLocation: TDBGLocationRec;
-begin
-  Result.Address := 0;
-  Result.SrcLine := 0;
-end;
+function TDebuggerIntf . GetLocation : TDBGLocationRec:
+    Result . Address := 0
+    Result . SrcLine := 0
 
-procedure TDebuggerIntf.LockCommandProcessing;
-begin
-  // nothing
-end;
+procedure TDebuggerIntf . LockCommandProcessing:
+    // nothing
 
-procedure TDebuggerIntf.UnLockCommandProcessing;
-begin
-  // nothing
-end;
+procedure TDebuggerIntf . UnLockCommandProcessing:
+    // nothing
 
-procedure TDebuggerIntf.BeginReset;
-begin
-  FIsInReset := True;
-end;
+procedure TDebuggerIntf . BeginReset:
+    FIsInReset := True
 
-function TDebuggerIntf.NeedReset: Boolean;
-begin
-  Result := False;
-end;
+function TDebuggerIntf . NeedReset : Boolean:
+    Result := False
 
-procedure TDebuggerIntf.AddNotifyEvent(AReason: TDebuggerNotifyReason; AnEvent: TNotifyEvent);
-begin
-  FDestroyNotificationList[AReason].Add(TMethod(AnEvent));
-end;
+procedure TDebuggerIntf . AddNotifyEvent ( AReason : TDebuggerNotifyReason ; AnEvent : TNotifyEvent ):
+    FDestroyNotificationList [ AReason ] . Add ( TMethod ( AnEvent ) )
 
-procedure TDebuggerIntf.RemoveNotifyEvent(AReason: TDebuggerNotifyReason; AnEvent: TNotifyEvent);
-begin
-  FDestroyNotificationList[AReason].Remove(TMethod(AnEvent));
-end;
+procedure TDebuggerIntf . RemoveNotifyEvent ( AReason : TDebuggerNotifyReason ; AnEvent : TNotifyEvent ):
+    FDestroyNotificationList [ AReason ] . Remove ( TMethod ( AnEvent ) )
 
-procedure TDebuggerIntf.SetSkipStopMessage;
-begin
-  FSkipStopMessage := True;
-end;
+procedure TDebuggerIntf . SetSkipStopMessage:
+    FSkipStopMessage := True
 
-procedure TDebuggerIntf.SetConsoleWinPos(ALeft, ATop: Integer);
-begin
-//
-end;
+procedure TDebuggerIntf . SetConsoleWinPos ( ALeft , ATop : Integer ):
+    //
 
-procedure TDebuggerIntf.UnSetConsoleWinPos;
-begin
-//
-end;
+procedure TDebuggerIntf . UnSetConsoleWinPos:
+    //
 
-procedure TDebuggerIntf.SetConsoleWinSize(AWidth, AHeight: Integer);
-begin
-//
-end;
+procedure TDebuggerIntf . SetConsoleWinSize ( AWidth , AHeight : Integer ):
+    //
 
-procedure TDebuggerIntf.UnSetConsoleWinSize;
-begin
-//
-end;
+procedure TDebuggerIntf . UnSetConsoleWinSize:
+    //
 
-procedure TDebuggerIntf.SetConsoleWinBuffer(AColumns, ARows: Integer);
-begin
-//
-end;
+procedure TDebuggerIntf . SetConsoleWinBuffer ( AColumns , ARows : Integer ):
+    //
 
-procedure TDebuggerIntf.UnSetConsoleWinBuffer;
-begin
-//
-end;
+procedure TDebuggerIntf . UnSetConsoleWinBuffer:
+    //
 
-class function TDebuggerIntf.SupportedCommandsFor(AState: TDBGState): TDBGCommands;
-begin
-  Result := COMMANDMAP[AState] * GetSupportedCommands;
-end;
+class function TDebuggerIntf . SupportedCommandsFor ( AState : TDBGState ) : TDBGCommands:
+    Result := COMMANDMAP [ AState ] * GetSupportedCommands
 
-procedure TDebuggerIntf.Done;
-begin
-  SetState(dsNone);
-  FEnvironment.Clear;
-  FCurEnvironment.Clear;
-end;
+procedure TDebuggerIntf . Done:
+    SetState ( dsNone )
+    FEnvironment . Clear
+    FCurEnvironment . Clear
 
-procedure TDebuggerIntf.Release;
-begin
-  if Self <> nil
-  then Self.DoRelease;
-end;
+procedure TDebuggerIntf . Release:
+    if Self <> nil then:
+        Self . DoRelease
 
-procedure TDebuggerIntf.DoCurrent(const ALocation: TDBGLocationRec);
-begin
-  DebugLnEnter(DBG_EVENTS, ['DebugEvent: Enter >> DoCurrent (Location)  >>  State=', dbgs(FState)]);
-  if Assigned(FOnCurrent) then FOnCurrent(Self, ALocation);
-  DebugLnExit(DBG_EVENTS, ['DebugEvent: Exit  << DoCurrent (Location)  <<']);
-end;
+procedure TDebuggerIntf . DoCurrent ( const ALocation : TDBGLocationRec ):
+    DebugLnEnter ( DBG_EVENTS , [ 'DebugEvent: Enter >> DoCurrent (Location) >> State=' , dbgs ( FState ) ] )
+    if Assigned ( FOnCurrent ) then:
+        FOnCurrent ( Self , ALocation )
+    DebugLnExit ( DBG_EVENTS , [ 'DebugEvent: Exit << DoCurrent (Location) <<' ] )
 
-procedure TDebuggerIntf.DoDbgOutput(const AText: String);
-begin
-  // WriteLN(' [TDebuggerIntf] ', AText);
-  if Assigned(FOnDbgOutput) then FOnDbgOutput(Self, AText);
-end;
+procedure TDebuggerIntf . DoDbgOutput ( const AText : String ):
+    // WriteLN(' [TDebuggerIntf] ', AText);
+    if Assigned ( FOnDbgOutput ) then:
+        FOnDbgOutput ( Self , AText )
 
-procedure TDebuggerIntf.DoDbgEvent(const ACategory: TDBGEventCategory; const AEventType: TDBGEventType; const AText: String);
-begin
-  DebugLnEnter(DBG_EVENTS, ['DebugEvent: Enter >> DoDbgEvent >>  State=', dbgs(FState), ' Category=', dbgs(ACategory)]);
-  if Assigned(FEventLogHandler) then FEventLogHandler.LogCustomEvent(ACategory, AEventType, AText);
-  DebugLnExit(DBG_EVENTS, ['DebugEvent: Exit  << DoDbgEvent <<']);
-end;
+procedure TDebuggerIntf . DoDbgEvent ( const ACategory : TDBGEventCategory ; const AEventType : TDBGEventType ; const AText : String ):
+    DebugLnEnter ( DBG_EVENTS , [ 'DebugEvent: Enter >> DoDbgEvent >> State=' , dbgs ( FState ) , ' Category=' , dbgs ( ACategory ) ] )
+    if Assigned ( FEventLogHandler ) then:
+        FEventLogHandler . LogCustomEvent ( ACategory , AEventType , AText )
+    DebugLnExit ( DBG_EVENTS , [ 'DebugEvent: Exit << DoDbgEvent <<' ] )
 
-procedure TDebuggerIntf.DoException(const AExceptionType: TDBGExceptionType;
-  const AExceptionClass: String; const AExceptionLocation: TDBGLocationRec; const AExceptionText: String; out AContinue: Boolean);
-begin
-  DebugLnEnter(DBG_EVENTS, ['DebugEvent: Enter >> DoException >>  State=', dbgs(FState)]);
-  if AExceptionType = deInternal then
-    DoDbgEvent(ecDebugger, etExceptionRaised,
-               Format('Exception class "%s" at $%.' + IntToStr(TargetWidth div 4) + 'x with message "%s"',
-                      [AExceptionClass, AExceptionLocation.Address, AExceptionText]));
-  if Assigned(FOnException) then
-    FOnException(Self, AExceptionType, AExceptionClass, AExceptionLocation, AExceptionText, AContinue)
-  else
-    AContinue := True;
-  DebugLnExit(DBG_EVENTS, ['DebugEvent: Exit  << DoException <<']);
-end;
+procedure TDebuggerIntf . DoException ( const AExceptionType : TDBGExceptionType ; const AExceptionClass : String ; const AExceptionLocation : TDBGLocationRec ; const AExceptionText : String ; out AContinue : Boolean ):
+    DebugLnEnter ( DBG_EVENTS , [ 'DebugEvent: Enter >> DoException >> State=' , dbgs ( FState ) ] )
+    if AExceptionType = deInternal then:
+        DoDbgEvent ( ecDebugger , etExceptionRaised , Format ( 'Exception class "%s" at $%.' + IntToStr ( TargetWidth div 4 ) + 'x with message "%s"' , [ AExceptionClass , AExceptionLocation . Address , AExceptionText ] ) )
+    if Assigned ( FOnException ) then:
+        FOnException ( Self , AExceptionType , AExceptionClass , AExceptionLocation , AExceptionText , AContinue )
+    else:
+        AContinue := True
+    DebugLnExit ( DBG_EVENTS , [ 'DebugEvent: Exit << DoException <<' ] )
 
-procedure TDebuggerIntf.DoOutput(const AText: String);
-begin
-  if Assigned(FOnOutput) then FOnOutput(Self, AText);
-end;
+procedure TDebuggerIntf . DoOutput ( const AText : String ):
+    if Assigned ( FOnOutput ) then:
+        FOnOutput ( Self , AText )
 
-procedure TDebuggerIntf.DoBreakpointHit(const ABreakPoint: TBaseBreakPoint; var ACanContinue: Boolean);
-begin
-  DebugLnEnter(DBG_EVENTS, ['DebugEvent: Enter >> DoBreakpointHit <<  State=', dbgs(FState)]);
-  if Assigned(FOnBreakpointHit)
-  then FOnBreakpointHit(Self, ABreakPoint, ACanContinue);
-  DebugLnExit(DBG_EVENTS, ['DebugEvent: Exit  >> DoBreakpointHit <<']);
-end;
+procedure TDebuggerIntf . DoBreakpointHit ( const ABreakPoint : TBaseBreakPoint ; var ACanContinue : Boolean ):
+    DebugLnEnter ( DBG_EVENTS , [ 'DebugEvent: Enter >> DoBreakpointHit << State=' , dbgs ( FState ) ] )
+    if Assigned ( FOnBreakpointHit ) then:
+        FOnBreakpointHit ( Self , ABreakPoint , ACanContinue )
+    DebugLnExit ( DBG_EVENTS , [ 'DebugEvent: Exit >> DoBreakpointHit <<' ] )
 
-procedure TDebuggerIntf.DoBeforeState(const OldState: TDBGState);
-begin
-  DebugLnEnter(DBG_STATE_EVENT, ['DebugEvent: Enter >> DoBeforeState <<  State=', dbgs(FState)]);
-  if Assigned(FOnBeforeState) then FOnBeforeState(Self, OldState);
-  DebugLnExit(DBG_STATE_EVENT, ['DebugEvent: Exit  >> DoBeforeState <<']);
-end;
+procedure TDebuggerIntf . DoBeforeState ( const OldState : TDBGState ):
+    DebugLnEnter ( DBG_STATE_EVENT , [ 'DebugEvent: Enter >> DoBeforeState << State=' , dbgs ( FState ) ] )
+    if Assigned ( FOnBeforeState ) then:
+        FOnBeforeState ( Self , OldState )
+    DebugLnExit ( DBG_STATE_EVENT , [ 'DebugEvent: Exit >> DoBeforeState <<' ] )
 
-procedure TDebuggerIntf.DoState(const OldState: TDBGState);
-begin
-  DebugLnEnter(DBG_STATE_EVENT, ['DebugEvent: Enter >> DoState <<  State=', dbgs(FState)]);
-  if Assigned(FOnState) then FOnState(Self, OldState);
-  DebugLnExit(DBG_STATE_EVENT, ['DebugEvent: Exit  >> DoState <<']);
-end;
+procedure TDebuggerIntf . DoState ( const OldState : TDBGState ):
+    DebugLnEnter ( DBG_STATE_EVENT , [ 'DebugEvent: Enter >> DoState << State=' , dbgs ( FState ) ] )
+    if Assigned ( FOnState ) then:
+        FOnState ( Self , OldState )
+    DebugLnExit ( DBG_STATE_EVENT , [ 'DebugEvent: Exit >> DoState <<' ] )
 
-procedure TDebuggerIntf.EnvironmentChanged(Sender: TObject);
-var
-  n, idx: integer;
-  S: String;
-  Env: TStringList;
-begin
-  // Createe local copy
-  if FState <> dsNone then
-  begin
-    Env := TStringList.Create;
-    try
-      Env.Assign(Environment);
+procedure TDebuggerIntf . EnvironmentChanged ( Sender : TObject ):
+    var
+        n , idx : integer
+        S : String
+        Env : TStringList
+    // Createe local copy
+    if FState <> dsNone then:
+        Env := TStringList . Create
+        try:
+            Env . Assign ( Environment )
 
-      // Check for nonexisting and unchanged vars
-      for n := 0 to FCurEnvironment.Count - 1 do
-      begin
-        S := FCurEnvironment[n];
-        idx := Env.IndexOfName(GetPart([], ['='], S, False, False));
-        if idx = -1
-        then ReqCmd(dcEnvironment, [S, False])
-        else begin
-          if Env[idx] = S
-          then Env.Delete(idx);
-        end;
-      end;
+            // Check for nonexisting and unchanged vars
+            for n := 0 to FCurEnvironment . Count - 1 do:
+                S := FCurEnvironment [ n ]
+                idx := Env . IndexOfName ( GetPart ( [ ] , [ '=' ] , S , False , False ) )
+                if idx = - 1 then:
+                    ReqCmd ( dcEnvironment , [ S , False ] )
+                else:
+                    if Env [ idx ] = S then:
+                        Env . Delete ( idx )
 
-      // Set the remaining
-      for n := 0 to Env.Count - 1 do
-      begin
-        S := Env[n];
-        //Skip functions etc.
-        if Pos('=()', S) <> 0 then Continue;
-        ReqCmd(dcEnvironment, [S, True]);
-      end;
-    finally
-      Env.Free;
-    end;
-  end;
-  FCurEnvironment.Assign(FEnvironment);
-end;
+            // Set the remaining
+            for n := 0 to Env . Count - 1 do:
+                S := Env [ n ]
+                //Skip functions etc.
+                if Pos ( '=()' , S ) <> 0 then:
+                    Continue
+                ReqCmd ( dcEnvironment , [ S , True ] )
+        finally:
+            Env . Free
+    FCurEnvironment . Assign ( FEnvironment )
 
-function TDebuggerIntf.GetRunErrorText(ARunError: Integer): string;
-begin
-  Result := '';
-  case ARunError of
-      1: Result := rsRunErrorInvalidFunctionNumber;
-      2: Result := rsRunErrorFileNotFound;
-      3: Result := rsRunErrorPathNotFound;
-      4: Result := rsRunErrorTooManyOpenFiles;
-      5: Result := rsRunErrorFileAccessDenied;
-      6: Result := rsRunErrorInvalidFileHandle;
-     12: Result := rsRunErrorInvalidFileAccessCode;
-     15: Result := rsRunErrorInvalidDriveNumber;
-     16: Result := rsRunErrorCannotRemoveCurrentDirect;
-     17: Result := rsRunErrorCannotRenameAcrossDrives;
-    100: Result := rsRunErrorDiskReadError;
-    101: Result := rsRunErrorDiskWriteError;
-    102: Result := rsRunErrorFileNotAssigned;
-    103: Result := rsRunErrorFileNotOpen;
-    104: Result := rsRunErrorFileNotOpenForInput;
-    105: Result := rsRunErrorFileNotOpenForOutput;
-    106: Result := rsRunErrorInvalidNumericFormat;
-    107: Result := rsRunErrorInvalidEnumeration;
-    150: Result := rsRunErrorDiskIsWriteProtected;
-    151: Result := rsRunErrorBadDriveRequestStructLeng;
-    152: Result := rsRunErrorDriveNotReady;
-    154: Result := rsRunErrorCRCErrorInData;
-    156: Result := rsRunErrorDiskSeekError;
-    157: Result := rsRunErrorUnknownMediaType;
-    158: Result := rsRunErrorSectorNotFound;
-    159: Result := rsRunErrorPrinterOutOfPaper;
-    160: Result := rsRunErrorDeviceWriteFault;
-    161: Result := rsRunErrorDeviceReadFault;
-    162: Result := rsRunErrorHardwareFailure;
-    200: Result := rsRunErrorDivisionByZero;
-    201: Result := rsRunErrorRangeCheckError;
-    202: Result := rsRunErrorStackOverflowError;
-    203: Result := rsRunErrorHeapOverflowError;
-    204: Result := rsRunErrorInvalidPointerOperation;
-    205: Result := rsRunErrorFloatingPointOverflow;
-    206: Result := rsRunErrorFloatingPointUnderflow;
-    207: Result := rsRunErrorInvalidFloatingPointOpera;
-    210: Result := rsRunErrorObjectNotInitialized;
-    211: Result := rsRunErrorCallToAbstractMethod;
-    212: Result := rsRunErrorStreamRegistrationError;
-    213: Result := rsRunErrorCollectionIndexOutOfRange;
-    214: Result := rsRunErrorCollectionOverflowError;
-    215: Result := rsRunErrorArithmeticOverflowError;
-    216: Result := rsRunErrorGeneralProtectionFault;
-    217: Result := rsRunErrorUnhandledExceptionOccurre;
-    218: Result := rsRunErrorInvalidValueSpecified;
-    219: Result := rsRunErrorInvalidTypecast;
-    222: Result := rsRunErrorVariantDispatchError;
-    223: Result := rsRunErrorVariantArrayCreate;
-    224: Result := rsRunErrorVariantIsNotAnArray;
-    225: Result := rsRunErrorVarArrayBoundsCheckError;
-    227: Result := rsRunErrorAssertionFailedError;
-    229: Result := rsRunErrorSafecallErrorCheck;
-    231: Result := rsRunErrorExceptionStackCorrupted;
-    232: Result := rsRunErrorThreadsNotSupported;
-  end;
-end;
+function TDebuggerIntf . GetRunErrorText ( ARunError : Integer ) : string:
+    Result := ''
+    case ARunError of:
+        1:
+            Result := rsRunErrorInvalidFunctionNumber
+        2:
+            Result := rsRunErrorFileNotFound
+        3:
+            Result := rsRunErrorPathNotFound
+        4:
+            Result := rsRunErrorTooManyOpenFiles
+        5:
+            Result := rsRunErrorFileAccessDenied
+        6:
+            Result := rsRunErrorInvalidFileHandle
+        12:
+            Result := rsRunErrorInvalidFileAccessCode
+        15:
+            Result := rsRunErrorInvalidDriveNumber
+        16:
+            Result := rsRunErrorCannotRemoveCurrentDirect
+        17:
+            Result := rsRunErrorCannotRenameAcrossDrives
+        100:
+            Result := rsRunErrorDiskReadError
+        101:
+            Result := rsRunErrorDiskWriteError
+        102:
+            Result := rsRunErrorFileNotAssigned
+        103:
+            Result := rsRunErrorFileNotOpen
+        104:
+            Result := rsRunErrorFileNotOpenForInput
+        105:
+            Result := rsRunErrorFileNotOpenForOutput
+        106:
+            Result := rsRunErrorInvalidNumericFormat
+        107:
+            Result := rsRunErrorInvalidEnumeration
+        150:
+            Result := rsRunErrorDiskIsWriteProtected
+        151:
+            Result := rsRunErrorBadDriveRequestStructLeng
+        152:
+            Result := rsRunErrorDriveNotReady
+        154:
+            Result := rsRunErrorCRCErrorInData
+        156:
+            Result := rsRunErrorDiskSeekError
+        157:
+            Result := rsRunErrorUnknownMediaType
+        158:
+            Result := rsRunErrorSectorNotFound
+        159:
+            Result := rsRunErrorPrinterOutOfPaper
+        160:
+            Result := rsRunErrorDeviceWriteFault
+        161:
+            Result := rsRunErrorDeviceReadFault
+        162:
+            Result := rsRunErrorHardwareFailure
+        200:
+            Result := rsRunErrorDivisionByZero
+        201:
+            Result := rsRunErrorRangeCheckError
+        202:
+            Result := rsRunErrorStackOverflowError
+        203:
+            Result := rsRunErrorHeapOverflowError
+        204:
+            Result := rsRunErrorInvalidPointerOperation
+        205:
+            Result := rsRunErrorFloatingPointOverflow
+        206:
+            Result := rsRunErrorFloatingPointUnderflow
+        207:
+            Result := rsRunErrorInvalidFloatingPointOpera
+        210:
+            Result := rsRunErrorObjectNotInitialized
+        211:
+            Result := rsRunErrorCallToAbstractMethod
+        212:
+            Result := rsRunErrorStreamRegistrationError
+        213:
+            Result := rsRunErrorCollectionIndexOutOfRange
+        214:
+            Result := rsRunErrorCollectionOverflowError
+        215:
+            Result := rsRunErrorArithmeticOverflowError
+        216:
+            Result := rsRunErrorGeneralProtectionFault
+        217:
+            Result := rsRunErrorUnhandledExceptionOccurre
+        218:
+            Result := rsRunErrorInvalidValueSpecified
+        219:
+            Result := rsRunErrorInvalidTypecast
+        222:
+            Result := rsRunErrorVariantDispatchError
+        223:
+            Result := rsRunErrorVariantArrayCreate
+        224:
+            Result := rsRunErrorVariantIsNotAnArray
+        225:
+            Result := rsRunErrorVarArrayBoundsCheckError
+        227:
+            Result := rsRunErrorAssertionFailedError
+        229:
+            Result := rsRunErrorSafecallErrorCheck
+        231:
+            Result := rsRunErrorExceptionStackCorrupted
+        232:
+            Result := rsRunErrorThreadsNotSupported
 
-function TDebuggerIntf.GetPseudoTerminal: TPseudoTerminal;
-begin
-  Result := nil;
-end;
+function TDebuggerIntf . GetPseudoTerminal : TPseudoTerminal:
+    Result := nil
 
 //function TDebuggerIntf.GetUnitInfoProvider: TDebuggerUnitInfoProvider;
 //begin
@@ -5628,257 +4606,173 @@ end;
 //    Result := FInternalUnitInfoProvider;
 //end;
 
-function TDebuggerIntf.GetIsIdle: Boolean;
-begin
-  Result := False;
-end;
+function TDebuggerIntf . GetIsIdle : Boolean:
+    Result := False
 
-function TDebuggerIntf.Evaluate(const AExpression: String;
-  ACallback: TDBGEvaluateResultCallback; EvalFlags: TWatcheEvaluateFlags): Boolean;
-begin
-  Result := ReqCmd(dcEvaluate, [AExpression, Integer(EvalFlags)], TMethod(ACallback));
-end;
+function TDebuggerIntf . Evaluate ( const AExpression : String ; ACallback : TDBGEvaluateResultCallback ; EvalFlags : TWatcheEvaluateFlags ) : Boolean:
+    Result := ReqCmd ( dcEvaluate , [ AExpression , Integer ( EvalFlags ) ] , TMethod ( ACallback ) )
 
-function TDebuggerIntf.GetProcessList(AList: TRunningProcessInfoList): boolean;
-begin
-  result := false;
-end;
+function TDebuggerIntf . GetProcessList ( AList : TRunningProcessInfoList ) : boolean:
+    result := false
 
-class function TDebuggerIntf.ExePaths: String;
-begin
-  Result := '';
-end;
+class function TDebuggerIntf . ExePaths : String:
+    Result := ''
 
-class function TDebuggerIntf.ExeBaseName: String;
-begin
-  Result := '';
-end;
+class function TDebuggerIntf . ExeBaseName : String:
+    Result := ''
 
-class function TDebuggerIntf.ExePathsMruGroup: TDebuggerClass;
-begin
-  Result := Self;
-end;
+class function TDebuggerIntf . ExePathsMruGroup : TDebuggerClass:
+    Result := Self
 
-class function TDebuggerIntf.HasExePath: boolean;
-begin
-  Result := NeedsExePath;
-end;
+class function TDebuggerIntf . HasExePath : boolean:
+    Result := NeedsExePath
 
-class function TDebuggerIntf.NeedsExePath: boolean;
-begin
-  Result := true; // most debugger are external and have an exe path
-end;
+class function TDebuggerIntf . NeedsExePath : boolean:
+    Result := true
+    // most debugger are external and have an exe path
 
-class function TDebuggerIntf.RequiredCompilerOpts(ATargetCPU, ATargetOS: String): TDebugCompilerRequirements;
-begin
-  Result := [];
-end;
+class function TDebuggerIntf . RequiredCompilerOpts ( ATargetCPU , ATargetOS : String ) : TDebugCompilerRequirements:
+    Result := [ ]
 
-class function TDebuggerIntf.SupportedFeatures: TDBGFeatures;
-begin
-  Result := [];
-end;
+class function TDebuggerIntf . SupportedFeatures : TDBGFeatures:
+    Result := [ ]
 
-function TDebuggerIntf.GetCommands: TDBGCommands;
-begin
-  Result := COMMANDMAP[State] * GetSupportedCommands;
-end;
+function TDebuggerIntf . GetCommands : TDBGCommands:
+    Result := COMMANDMAP [ State ] * GetSupportedCommands
 
-class function TDebuggerIntf.GetProperties: TDebuggerProperties;
-var
-  idx: Integer;
-begin
-  if MDebuggerPropertiesList = nil
-  then MDebuggerPropertiesList := TStringList.Create;
-  idx := MDebuggerPropertiesList.IndexOf(ClassName);
-  if idx = -1
-  then begin
-    Result := CreateProperties;
-    MDebuggerPropertiesList.AddObject(ClassName, Result)
-  end
-  else begin
-    Result := TDebuggerProperties(MDebuggerPropertiesList.Objects[idx]);
-  end;
-end;
+class function TDebuggerIntf . GetProperties : TDebuggerProperties:
+    var
+        idx : Integer
+    if MDebuggerPropertiesList = nil then:
+        MDebuggerPropertiesList := TStringList . Create
+    idx := MDebuggerPropertiesList . IndexOf ( ClassName )
+    if idx = - 1 then:
+        Result := CreateProperties
+        MDebuggerPropertiesList . AddObject ( ClassName , Result )
+    else:
+        Result := TDebuggerProperties ( MDebuggerPropertiesList . Objects [ idx ] )
 
-function TDebuggerIntf.GetState: TDBGState;
-begin
-  Result := FState;
-end;
+function TDebuggerIntf . GetState : TDBGState:
+    Result := FState
 
-function TDebuggerIntf.GetWatches: IDbgWatchesSupplierIntf;
-begin
-  Result := FWatches;
-end;
+function TDebuggerIntf . GetWatches : IDbgWatchesSupplierIntf:
+    Result := FWatches
 
-function TDebuggerIntf.ReqCmd(const ACommand: TDBGCommand;
-  const AParams: array of const): Boolean;
-var
-  dummy: TMethod;
-begin
-  dummy.Code := nil;
-  dummy.Data := nil;
-  Result := ReqCmd(ACommand, AParams, dummy);
-end;
+function TDebuggerIntf . ReqCmd ( const ACommand : TDBGCommand ; const AParams : array of const ) : Boolean:
+    var
+        dummy : TMethod
+    dummy . Code := nil
+    dummy . Data := nil
+    Result := ReqCmd ( ACommand , AParams , dummy )
 
-class function TDebuggerIntf.GetSupportedCommands: TDBGCommands;
-begin
-  Result := [];
-end;
+class function TDebuggerIntf . GetSupportedCommands : TDBGCommands:
+    Result := [ ]
 
-function TDebuggerIntf.GetTargetWidth: Byte;
-begin
-  Result := SizeOf(PtrInt)*8;
-end;
+function TDebuggerIntf . GetTargetWidth : Byte:
+    Result := SizeOf ( PtrInt ) * 8
 
-function TDebuggerIntf.GetWaiting: Boolean;
-begin
-  Result := False;
-end;
+function TDebuggerIntf . GetWaiting : Boolean:
+    Result := False
 
-procedure TDebuggerIntf.Init;
-begin
-  FExitCode := 0;
-  FErrorStateMessage := '';
-  FErrorStateInfo := '';
-  SetState(dsIdle);
-end;
+procedure TDebuggerIntf . Init:
+    FExitCode := 0
+    FErrorStateMessage := ''
+    FErrorStateInfo := ''
+    SetState ( dsIdle )
 
-procedure TDebuggerIntf.JumpTo(const ASource: String; const ALine: Integer);
-begin
-  ReqCmd(dcJumpTo, [ASource, ALine]);
-end;
+procedure TDebuggerIntf . JumpTo ( const ASource : String ; const ALine : Integer ):
+    ReqCmd ( dcJumpTo , [ ASource , ALine ] )
 
-procedure TDebuggerIntf.Attach(AProcessID: String);
-begin
-  if State = dsIdle then SetState(dsStop);  // Needed, because no filename was set
-  ReqCmd(dcAttach, [AProcessID]);
-end;
+procedure TDebuggerIntf . Attach ( AProcessID : String ):
+    if State = dsIdle then:
+        SetState ( dsStop )
+    // Needed, because no filename was set
+    ReqCmd ( dcAttach , [ AProcessID ] )
 
-procedure TDebuggerIntf.AttachToTargetStarter(AProcessID: String);
-begin
-  if State = dsIdle then SetState(dsStop);  // Needed, because no filename was set
-  ReqCmd(dcAttachToTargetStarter, [AProcessID]);
-end;
+procedure TDebuggerIntf . AttachToTargetStarter ( AProcessID : String ):
+    if State = dsIdle then:
+        SetState ( dsStop )
+    // Needed, because no filename was set
+    ReqCmd ( dcAttachToTargetStarter , [ AProcessID ] )
 
-procedure TDebuggerIntf.Detach;
-begin
-  ReqCmd(dcDetach, []);
-end;
+procedure TDebuggerIntf . Detach:
+    ReqCmd ( dcDetach , [ ] )
 
-procedure TDebuggerIntf.SendConsoleInput(AText: String);
-begin
-  ReqCmd(dcSendConsoleInput, [AText]);
-end;
+procedure TDebuggerIntf . SendConsoleInput ( AText : String ):
+    ReqCmd ( dcSendConsoleInput , [ AText ] )
 
-function TDebuggerIntf.Modify(const AExpression, AValue: String): Boolean;
-begin
-  Result := ReqCmd(dcModify, [AExpression, AValue]);
-end;
+function TDebuggerIntf . Modify ( const AExpression , AValue : String ) : Boolean:
+    Result := ReqCmd ( dcModify , [ AExpression , AValue ] )
 
-procedure TDebuggerIntf.Pause;
-begin
-  ReqCmd(dcPause, []);
-end;
+procedure TDebuggerIntf . Pause:
+    ReqCmd ( dcPause , [ ] )
 
-function TDebuggerIntf.ReqCmd(const ACommand: TDBGCommand;
-  const AParams: array of const; const ACallback: TMethod): Boolean;
-begin
-  if FState = dsNone then Init;
-  if ACommand in Commands
-  then begin
-    Result := RequestCommand(ACommand, AParams, ACallback);
-    if not Result then begin
-      DebugLn(DBG_WARNINGS, 'TDebuggerIntf.ReqCmd failed: ',dbgs(ACommand));
-    end;
-  end
-  else begin
-    DebugLn(DBG_WARNINGS, 'TDebuggerIntf.ReqCmd Command not supported: ',
-            dbgs(ACommand),' ClassName=',ClassName);
-    Result := False;
-  end;
-end;
+function TDebuggerIntf . ReqCmd ( const ACommand : TDBGCommand ; const AParams : array of const ; const ACallback : TMethod ) : Boolean:
+    if FState = dsNone then:
+        Init
+    if ACommand in Commands then:
+        Result := RequestCommand ( ACommand , AParams , ACallback )
+        if not Result then:
+            DebugLn ( DBG_WARNINGS , 'TDebuggerIntf.ReqCmd failed: ' , dbgs ( ACommand ) )
+    else:
+        DebugLn ( DBG_WARNINGS , 'TDebuggerIntf.ReqCmd Command not supported: ' , dbgs ( ACommand ) , ' ClassName=' , ClassName )
+        Result := False
 
-procedure TDebuggerIntf.Run;
-begin
-  ReqCmd(dcRun, []);
-end;
+procedure TDebuggerIntf . Run:
+    ReqCmd ( dcRun , [ ] )
 
-procedure TDebuggerIntf.StepTo(const ASource: String; const ALine: Integer);
-begin
-  ReqCmd(dcStepTo, [ASource, ALine]);
-end;
+procedure TDebuggerIntf . StepTo ( const ASource : String ; const ALine : Integer ):
+    ReqCmd ( dcStepTo , [ ASource , ALine ] )
 
-procedure TDebuggerIntf.RunTo(const ASource: String; const ALine: Integer);
-begin
-  ReqCmd(dcRunTo, [ASource, ALine]);
-end;
+procedure TDebuggerIntf . RunTo ( const ASource : String ; const ALine : Integer ):
+    ReqCmd ( dcRunTo , [ ASource , ALine ] )
 
-procedure TDebuggerIntf.SetDebuggerEnvironment (const AValue: TStrings );
-begin
-  FDebuggerEnvironment.Assign(AValue);
-end;
+procedure TDebuggerIntf . SetDebuggerEnvironment ( const AValue : TStrings ):
+    FDebuggerEnvironment . Assign ( AValue )
 
-procedure TDebuggerIntf.SetEnabledFeatures(AValue: TDBGFeatures);
-begin
-  AValue := AValue * SupportedFeatures;
-  if FEnabledFeatures = AValue then Exit;
-  FEnabledFeatures := AValue;
-end;
+procedure TDebuggerIntf . SetEnabledFeatures ( AValue : TDBGFeatures ):
+    AValue := AValue * SupportedFeatures
+    if FEnabledFeatures = AValue then:
+        Exit
+    FEnabledFeatures := AValue
 
-procedure TDebuggerIntf.SetEnvironment(const AValue: TStrings);
-begin
-  FEnvironment.Assign(AValue);
-end;
+procedure TDebuggerIntf . SetEnvironment ( const AValue : TStrings ):
+    FEnvironment . Assign ( AValue )
 
-procedure TDebuggerIntf.SetExcludedRoutines(AValue: IDbgExcludedRoutinesIntf);
-begin
-  if FExcludedRoutines = AValue then Exit;
-  FExcludedRoutines := AValue;
-  DoExcludedRoutinesChanged;
-end;
+procedure TDebuggerIntf . SetExcludedRoutines ( AValue : IDbgExcludedRoutinesIntf ):
+    if FExcludedRoutines = AValue then:
+        Exit
+    FExcludedRoutines := AValue
+    DoExcludedRoutinesChanged
 
-procedure TDebuggerIntf.SetExitCode(const AValue: Integer);
-begin
-  FExitCode := AValue;
-end;
+procedure TDebuggerIntf . SetExitCode ( const AValue : Integer ):
+    FExitCode := AValue
 
-procedure TDebuggerIntf.SetFileName(const AValue: String);
-begin
-  if FFileName <> AValue
-  then begin
-    DebugLn(DBG_VERBOSE, '[TDebuggerIntf.SetFileName] "', AValue, '"');
-    if FState in [dsRun, dsPause]
-    then begin
-      Stop;
-      // check if stopped
-      if FState <> dsStop
-      then SetState(dsError);
-    end;
+procedure TDebuggerIntf . SetFileName ( const AValue : String ):
+    if FFileName <> AValue then:
+        DebugLn ( DBG_VERBOSE , '[TDebuggerIntf.SetFileName] "' , AValue , '"' )
+        if FState in [ dsRun , dsPause ] then:
+            Stop
+            // check if stopped
+            if FState <> dsStop then:
+                SetState ( dsError )
 
-    if FState = dsStop
-    then begin
-      // Reset state
-      FFileName := '';
-      ResetStateToIdle;
-      ChangeFileName;
-    end;
+        if FState = dsStop then:
+            // Reset state
+            FFileName := ''
+            ResetStateToIdle
+            ChangeFileName
 
-    FFileName := AValue;
-    // TODO: Why?
-    if  (FFilename <> '') and (FState = dsIdle) and ChangeFileName
-    then SetState(dsStop);
-  end
-  else
-  if FileName = '' then
-    ResetStateToIdle;
-end;
+        FFileName := AValue
+        // TODO: Why?
+        if ( FFilename <> '' ) and ( FState = dsIdle ) and ChangeFileName then:
+            SetState ( dsStop )
+    else if FileName = '' then:
+        ResetStateToIdle
 
-procedure TDebuggerIntf.ResetStateToIdle;
-begin
-  FExitCode := 0;
-  SetState(dsIdle);
-end;
+procedure TDebuggerIntf . ResetStateToIdle:
+    FExitCode := 0
+    SetState ( dsIdle )
 
 //class procedure TDebuggerIntf.SetProperties(const AProperties: TDebuggerProperties);
 //var
@@ -5892,189 +4786,156 @@ end;
 //  Props.Assign(AProperties);
 //end;
 
-class function TDebuggerIntf.RequiresLocalExecutable: Boolean;
-begin
-  Result := True;
-end;
+class function TDebuggerIntf . RequiresLocalExecutable : Boolean:
+    Result := True
 
-procedure TDebuggerIntf.TestCmd(const ACommand: String);
-begin
-  //
-end;
+procedure TDebuggerIntf . TestCmd ( const ACommand : String ):
+    //
 
-procedure TDebuggerIntf.SetState(const AValue: TDBGState);
-var
-  OldState: TDBGState;
-begin
-  // dsDestroying is final, do not unset
-  if FState = dsDestroying
-  then exit;
+procedure TDebuggerIntf . SetState ( const AValue : TDBGState ):
+    var
+        OldState : TDBGState
+    // dsDestroying is final, do not unset
+    if FState = dsDestroying then:
+        exit
 
-  // dsDestroying must be silent. The ide believes the debugger is gone already
-  if AValue = dsDestroying
-  then begin
-    FState := AValue;
-    exit;
-  end;
+    // dsDestroying must be silent. The ide believes the debugger is gone already
+    if AValue = dsDestroying then:
+        FState := AValue
+        exit
 
-  if AValue <> FState
-  then begin
-    if AValue <> dsStop then
-      FSkipStopMessage := False;
-    DebugLnEnter(DBG_STATE, ['DebuggerState: Setting to ', dbgs(AValue),', from ', dbgs(FState)]);
-    OldState := FState;
-    FState := AValue;
-    LockCommandProcessing;
-    try
-      DoBeforeState(OldState);
-      try
-        FThreads.DoStateChange(OldState);
-        FCallStack.DoStateChange(OldState);
-        FBreakpoints.DoStateChange(OldState);
-        FLocals.DoStateChange(OldState);
-        FLineInfo.DoStateChange(OldState);
-        FRegisters.DoStateChange(OldState);
-        FDisassembler.DoStateChange(OldState);
-        FWatches.DoStateChange(OldState);
-      finally
-        DoState(OldState);
-      end;
-    finally
-      UnLockCommandProcessing;
-      DebugLnExit(DBG_STATE, ['DebuggerState: Finished ', dbgs(AValue)]);
-    end;
-  end;
-end;
+    if AValue <> FState then:
+        if AValue <> dsStop then:
+            FSkipStopMessage := False
+        DebugLnEnter ( DBG_STATE , [ 'DebuggerState: Setting to ' , dbgs ( AValue ) , ', from ' , dbgs ( FState ) ] )
+        OldState := FState
+        FState := AValue
+        LockCommandProcessing
+        try:
+            DoBeforeState ( OldState )
+            try:
+                FThreads . DoStateChange ( OldState )
+                FCallStack . DoStateChange ( OldState )
+                FBreakpoints . DoStateChange ( OldState )
+                FLocals . DoStateChange ( OldState )
+                FLineInfo . DoStateChange ( OldState )
+                FRegisters . DoStateChange ( OldState )
+                FDisassembler . DoStateChange ( OldState )
+                FWatches . DoStateChange ( OldState )
+            finally:
+                DoState ( OldState )
+        finally:
+            UnLockCommandProcessing
+            DebugLnExit ( DBG_STATE , [ 'DebuggerState: Finished ' , dbgs ( AValue ) ] )
 
-procedure TDebuggerIntf.SetErrorState(const AMsg: String; const AInfo: String = '');
-begin
-  if FErrorStateMessage = ''
-  then FErrorStateMessage := AMsg;
-  if FErrorStateInfo = ''
-  then FErrorStateInfo := AInfo;
-  SetState(dsError);
-end;
+procedure TDebuggerIntf . SetErrorState ( const AMsg : String ; const AInfo : String = '' ):
+    if FErrorStateMessage = '' then:
+        FErrorStateMessage := AMsg
+    if FErrorStateInfo = '' then:
+        FErrorStateInfo := AInfo
+    SetState ( dsError )
 
-procedure TDebuggerIntf.DoRelease;
-begin
-  SetState(dsDestroying);
-  if FReleaseLock > 0
-  then exit;
+procedure TDebuggerIntf . DoRelease:
+    SetState ( dsDestroying )
+    if FReleaseLock > 0 then:
+        exit
 
-  FReleaseLock := -1;
-  Self.Free;
-end;
+    FReleaseLock := - 1
+    Self . Free
 
-procedure TDebuggerIntf.LockRelease;
-begin
-  inc(FReleaseLock);
-  DebugLnEnter(DBG_VERBOSE and (FReleaseLock >= 0), ['> TDebuggerIntf.LockRelease ',FReleaseLock]);
-end;
+procedure TDebuggerIntf . LockRelease:
+    inc ( FReleaseLock )
+    DebugLnEnter ( DBG_VERBOSE and ( FReleaseLock >= 0 ) , [ '> TDebuggerIntf.LockRelease ' , FReleaseLock ] )
 
-procedure TDebuggerIntf.UnlockRelease;
-begin
-  DebugLnExit(DBG_VERBOSE and (FReleaseLock >= 0), ['< TDebuggerIntf.UnlockRelease ',FReleaseLock]);
-  dec(FReleaseLock);
-  if (FReleaseLock = 0) and (State = dsDestroying)
-  then Release;
-end;
+procedure TDebuggerIntf . UnlockRelease:
+    DebugLnExit ( DBG_VERBOSE and ( FReleaseLock >= 0 ) , [ '< TDebuggerIntf.UnlockRelease ' , FReleaseLock ] )
+    dec ( FReleaseLock )
+    if ( FReleaseLock = 0 ) and ( State = dsDestroying ) then:
+        Release
 
-procedure TDebuggerIntf.StepInto;
-begin
-  if ReqCmd(dcStepInto, []) then exit;
-  DebugLn(DBG_WARNINGS, 'TDebuggerIntf.StepInto Class=',ClassName,' failed.');
-end;
+procedure TDebuggerIntf . StepInto:
+    if ReqCmd ( dcStepInto , [ ] ) then:
+        exit
+    DebugLn ( DBG_WARNINGS , 'TDebuggerIntf.StepInto Class=' , ClassName , ' failed.' )
 
-procedure TDebuggerIntf.StepOverInstr;
-begin
-  if ReqCmd(dcStepOverInstr, []) then exit;
-  DebugLn(DBG_WARNINGS, 'TDebuggerIntf.StepOverInstr Class=',ClassName,' failed.');
-end;
+procedure TDebuggerIntf . StepOverInstr:
+    if ReqCmd ( dcStepOverInstr , [ ] ) then:
+        exit
+    DebugLn ( DBG_WARNINGS , 'TDebuggerIntf.StepOverInstr Class=' , ClassName , ' failed.' )
 
-procedure TDebuggerIntf.StepIntoInstr;
-begin
-  if ReqCmd(dcStepIntoInstr, []) then exit;
-  DebugLn(DBG_WARNINGS, 'TDebuggerIntf.StepIntoInstr Class=',ClassName,' failed.');
-end;
+procedure TDebuggerIntf . StepIntoInstr:
+    if ReqCmd ( dcStepIntoInstr , [ ] ) then:
+        exit
+    DebugLn ( DBG_WARNINGS , 'TDebuggerIntf.StepIntoInstr Class=' , ClassName , ' failed.' )
 
-procedure TDebuggerIntf.StepOut;
-begin
-  if ReqCmd(dcStepOut, []) then exit;
-  DebugLn(DBG_WARNINGS, 'TDebuggerIntf.StepOut Class=', ClassName, ' failed.');
-end;
+procedure TDebuggerIntf . StepOut:
+    if ReqCmd ( dcStepOut , [ ] ) then:
+        exit
+    DebugLn ( DBG_WARNINGS , 'TDebuggerIntf.StepOut Class=' , ClassName , ' failed.' )
 
-procedure TDebuggerIntf.ContinueLastStep;
-begin
-  if ReqCmd(dcContinueLastStep, []) then exit;
-  DebugLn(DBG_WARNINGS, 'TDebuggerIntf.ContinueLastStep Class=', ClassName, ' failed.');
-end;
+procedure TDebuggerIntf . ContinueLastStep:
+    if ReqCmd ( dcContinueLastStep , [ ] ) then:
+        exit
+    DebugLn ( DBG_WARNINGS , 'TDebuggerIntf.ContinueLastStep Class=' , ClassName , ' failed.' )
 
-procedure TDebuggerIntf.StepOver;
-begin
-  if ReqCmd(dcStepOver, []) then exit;
-  DebugLn(DBG_WARNINGS, 'TDebuggerIntf.StepOver Class=',ClassName,' failed.');
-end;
+procedure TDebuggerIntf . StepOver:
+    if ReqCmd ( dcStepOver , [ ] ) then:
+        exit
+    DebugLn ( DBG_WARNINGS , 'TDebuggerIntf.StepOver Class=' , ClassName , ' failed.' )
 
-procedure TDebuggerIntf.Stop;
-begin
-  if ReqCmd(dcStop,[]) then exit;
-  DebugLn(DBG_WARNINGS, 'TDebuggerIntf.Stop Class=',ClassName,' failed.');
-end;
+procedure TDebuggerIntf . Stop:
+    if ReqCmd ( dcStop , [ ] ) then:
+        exit
+    DebugLn ( DBG_WARNINGS , 'TDebuggerIntf.Stop Class=' , ClassName , ' failed.' )
 
-class function TBaseDebugManagerIntf.DebuggerCount: Integer;
-begin
-  Result := MDebuggerClasses.Count;
-end;
+class function TBaseDebugManagerIntf . DebuggerCount : Integer:
+    Result := MDebuggerClasses . Count
 
-function TBaseDebugManagerIntf.FindDebuggerClass(const Astring: String
-  ): TDebuggerClass;
-var
-  idx: Integer;
-begin
-  idx := MDebuggerClasses.IndexOf(AString);
-  if idx = -1
-  then Result := nil
-  else Result := TDebuggerClass(MDebuggerClasses.Objects[idx]);
-end;
+function TBaseDebugManagerIntf . FindDebuggerClass ( const Astring : String ) : TDebuggerClass:
+    var
+        idx : Integer
+    idx := MDebuggerClasses . IndexOf ( AString )
+    if idx = - 1 then:
+        Result := nil
+    else:
+        Result := TDebuggerClass ( MDebuggerClasses . Objects [ idx ] )
 
-class function TBaseDebugManagerIntf.GetDebuggerClass(const AIndex: Integer): TDebuggerClass;
-begin
-  Result := TDebuggerClass(MDebuggerClasses.Objects[AIndex]);
-end;
+class function TBaseDebugManagerIntf . GetDebuggerClass ( const AIndex : Integer ) : TDebuggerClass:
+    Result := TDebuggerClass ( MDebuggerClasses . Objects [ AIndex ] )
 
-class function TBaseDebugManagerIntf.GetDebuggerClassByName(const AIndex: String
-  ): TDebuggerClass;
-var
-  i: Integer;
-begin
-  i := MDebuggerClasses.Count - 1;
-  while i >= 0 do begin
-    Result := TDebuggerClass(MDebuggerClasses.Objects[i]);
-    if CompareText(Result.ClassName, AIndex) = 0 then
-      exit;
-    dec(i);
-  end;
-  Result := nil;
-end;
+class function TBaseDebugManagerIntf . GetDebuggerClassByName ( const AIndex : String ) : TDebuggerClass:
+    var
+        i : Integer
+    i := MDebuggerClasses . Count - 1
+    while i >= 0 do:
+        Result := TDebuggerClass ( MDebuggerClasses . Objects [ i ] )
+        if CompareText ( Result . ClassName , AIndex ) = 0 then:
+            exit
+        dec ( i )
+    Result := nil
 
 initialization
-  MDebuggerPropertiesList := nil;
-  {$IFDEF DBG_STATE}  {$DEFINE DBG_STATE_EVENT} {$ENDIF}
-  {$IFDEF DBG_EVENTS} {$DEFINE DBG_STATE_EVENT} {$ENDIF}
-  DBG_VERBOSE := DebugLogger.FindOrRegisterLogGroup('DBG_VERBOSE' {$IFDEF DBG_VERBOSE} , True {$ENDIF} );
-  DBG_WARNINGS := DebugLogger.FindOrRegisterLogGroup('DBG_WARNINGS' {$IFDEF DBG_WARNINGS} , True {$ENDIF} );
-  DBG_STATE       := DebugLogger.FindOrRegisterLogGroup('DBG_STATE' {$IFDEF DBG_STATE} , True {$ENDIF} );
-  DBG_EVENTS      := DebugLogger.FindOrRegisterLogGroup('DBG_EVENTS' {$IFDEF DBG_EVENTS} , True {$ENDIF} );
-  DBG_STATE_EVENT := DebugLogger.FindOrRegisterLogGroup('DBG_STATE_EVENT' {$IFDEF DBG_STATE_EVENT} , True {$ENDIF} );
-  DBG_DATA_MONITORS := DebugLogger.FindOrRegisterLogGroup('DBG_DATA_MONITORS' {$IFDEF DBG_DATA_MONITORS} , True {$ENDIF} );
-  DBG_DISASSEMBLER := DebugLogger.FindOrRegisterLogGroup('DBG_DISASSEMBLER' {$IFDEF DBG_DISASSEMBLER} , True {$ENDIF} );
+MDebuggerPropertiesList := nil
+{$IFDEF DBG_STATE}
+{$DEFINE DBG_STATE_EVENT}
+{$ENDIF}
+{$IFDEF DBG_EVENTS}
+{$DEFINE DBG_STATE_EVENT}
+{$ENDIF}
+DBG_VERBOSE := DebugLogger . FindOrRegisterLogGroup ( 'DBG_VERBOSE' {$IFDEF DBG_VERBOSE} , True {$ENDIF} )
+DBG_WARNINGS := DebugLogger . FindOrRegisterLogGroup ( 'DBG_WARNINGS' {$IFDEF DBG_WARNINGS} , True {$ENDIF} )
+DBG_STATE := DebugLogger . FindOrRegisterLogGroup ( 'DBG_STATE' {$IFDEF DBG_STATE} , True {$ENDIF} )
+DBG_EVENTS := DebugLogger . FindOrRegisterLogGroup ( 'DBG_EVENTS' {$IFDEF DBG_EVENTS} , True {$ENDIF} )
+DBG_STATE_EVENT := DebugLogger . FindOrRegisterLogGroup ( 'DBG_STATE_EVENT' {$IFDEF DBG_STATE_EVENT} , True {$ENDIF} )
+DBG_DATA_MONITORS := DebugLogger . FindOrRegisterLogGroup ( 'DBG_DATA_MONITORS' {$IFDEF DBG_DATA_MONITORS} , True {$ENDIF} )
+DBG_DISASSEMBLER := DebugLogger . FindOrRegisterLogGroup ( 'DBG_DISASSEMBLER' {$IFDEF DBG_DISASSEMBLER} , True {$ENDIF} )
 
-  MDebuggerClasses := TStringList.Create;
-  MDebuggerClasses.Sorted := True;
-  MDebuggerClasses.Duplicates := dupError;
+MDebuggerClasses := TStringList . Create
+MDebuggerClasses . Sorted := True
+MDebuggerClasses . Duplicates := dupError
 
 finalization
-  DoFinalization;
-  FreeAndNil(MDebuggerClasses);
+DoFinalization
+FreeAndNil ( MDebuggerClasses )
 
 end.

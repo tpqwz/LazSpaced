@@ -23,141 +23,106 @@
   Abstract:
     TCustomNonFormDesignerForm is a base designer form for non form components (TDataModule, TFrame).
 }
-unit CustomNonFormDesigner;
+unit CustomNonFormDesigner
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LazUtils
-  LazUtilities,
-  // IdeIntf
-  FormEditingIntf;
-  
+// LazUtils
+// IdeIntf
+uses Classes , SysUtils , LazUtilities , FormEditingIntf
+
 type
 
-  { TCustomNonFormDesignerForm }
+    { TCustomNonFormDesignerForm }
 
-  TCustomNonFormDesignerForm = class(TInterfacedObject, INonFormDesigner)
-  private
-    FNonFormProxyDesignerForm: TNonFormProxyDesignerForm;
-    FOnLoadBounds: TNotifyEvent;
-    FOnSaveBounds: TNotifyEvent;
-  protected
-    function GetLookupRoot: TComponent; virtual;
-    procedure SetLookupRoot(const AValue: TComponent); virtual;
-    procedure Notification(AComponent: TComponent; Operation: TOperation); virtual;
-  public
-    procedure Create; virtual; overload;
-    constructor Create(ANonFormProxyDesignerForm: TNonFormProxyDesignerForm); virtual; overload;
-    destructor Destroy; override;
-    procedure DoLoadBounds; virtual;
-    procedure DoSaveBounds; virtual;
-    procedure SetBounds({%H-}ALeft, {%H-}ATop, {%H-}AWidth, {%H-}AHeight: integer); virtual;
-    procedure Paint; virtual;
-  public
-    property LookupRoot: TComponent read GetLookupRoot write SetLookupRoot;
-    property NonFormProxyDesignerForm: TNonFormProxyDesignerForm read FNonFormProxyDesignerForm;
-    property OnLoadBounds: TNotifyEvent read FOnLoadBounds write FOnLoadBounds;
-    property OnSaveBounds: TNotifyEvent read FOnSaveBounds write FOnSaveBounds;
-  end;
-  
-  
-function CompareNonFormDesignerForms(Data1, Data2: Pointer): integer;
-function CompareLookupRootAndNonFormDesignerForm(Key, Data: Pointer): integer;
+    TCustomNonFormDesignerForm = class ( TInterfacedObject , INonFormDesigner ):
+        private
+        FNonFormProxyDesignerForm : TNonFormProxyDesignerForm
+        FOnLoadBounds : TNotifyEvent
+        FOnSaveBounds : TNotifyEvent
+        protected
+        function GetLookupRoot : TComponent; virtual;
+        procedure SetLookupRoot ( const AValue : TComponent ); virtual;
+        procedure Notification ( AComponent : TComponent ; Operation : TOperation ); virtual;
+        public
+        procedure Create; virtual; overload;
+        constructor Create ( ANonFormProxyDesignerForm : TNonFormProxyDesignerForm ); virtual; overload;
+        destructor Destroy; override;
+        procedure DoLoadBounds; virtual;
+        procedure DoSaveBounds; virtual;
+        procedure SetBounds ( {%H-} ALeft , {%H-} ATop , {%H-} AWidth , {%H-} AHeight : integer ); virtual;
+        procedure Paint; virtual;
+        public
+        property LookupRoot : TComponent read GetLookupRoot write SetLookupRoot
+        property NonFormProxyDesignerForm : TNonFormProxyDesignerForm read FNonFormProxyDesignerForm
+        property OnLoadBounds : TNotifyEvent read FOnLoadBounds write FOnLoadBounds
+        property OnSaveBounds : TNotifyEvent read FOnSaveBounds write FOnSaveBounds
+
+function CompareNonFormDesignerForms ( Data1 , Data2 : Pointer ) : integer
+function CompareLookupRootAndNonFormDesignerForm ( Key , Data : Pointer ) : integer
 
 implementation
 
+function CompareNonFormDesignerForms ( Data1 , Data2 : Pointer ) : integer:
+    var
+        Form1 : INonFormDesigner
+        Form2 : INonFormDesigner
+    Form1 := TNonFormProxyDesignerForm ( Data1 ) as INonFormDesigner
+    Form2 := TNonFormProxyDesignerForm ( Data2 ) as INonFormDesigner
+    Result := ComparePointers ( Pointer ( Form1 . LookupRoot ) , Pointer ( Form2 . LookupRoot ) )
 
-function CompareNonFormDesignerForms(Data1, Data2: Pointer): integer;
-var
-  Form1: INonFormDesigner;
-  Form2: INonFormDesigner;
-begin
-  Form1 := TNonFormProxyDesignerForm(Data1) as INonFormDesigner;
-  Form2 := TNonFormProxyDesignerForm(Data2) as INonFormDesigner;
-  Result := ComparePointers(Pointer(Form1.LookupRoot), Pointer(Form2.LookupRoot));
-end;
-
-function CompareLookupRootAndNonFormDesignerForm(Key, Data: Pointer): integer;
-var
-  LookupRoot: TComponent;
-  Form: INonFormDesigner;
-begin
-  LookupRoot := TComponent(Key);
-  Form := TNonFormProxyDesignerForm(Data) as INonFormDesigner;
-  Result := ComparePointers(Pointer(LookupRoot), Pointer(Form.LookupRoot));
-end;
+function CompareLookupRootAndNonFormDesignerForm ( Key , Data : Pointer ) : integer:
+    var
+        LookupRoot : TComponent
+        Form : INonFormDesigner
+    LookupRoot := TComponent ( Key )
+    Form := TNonFormProxyDesignerForm ( Data ) as INonFormDesigner
+    Result := ComparePointers ( Pointer ( LookupRoot ) , Pointer ( Form . LookupRoot ) )
 
 { TCustomNonFormDesignerForm }
 
-procedure TCustomNonFormDesignerForm.Create;
-begin
-  inherited Create;
-end;
+procedure TCustomNonFormDesignerForm . Create:
+    inherited Create
 
-constructor TCustomNonFormDesignerForm.Create(
-  ANonFormProxyDesignerForm: TNonFormProxyDesignerForm);
-begin
-  FNonFormProxyDesignerForm := ANonFormProxyDesignerForm;
-end;
+constructor TCustomNonFormDesignerForm . Create ( ANonFormProxyDesignerForm : TNonFormProxyDesignerForm ):
+    FNonFormProxyDesignerForm := ANonFormProxyDesignerForm
 
-destructor TCustomNonFormDesignerForm.Destroy;
-begin
-  inherited Destroy;
-end;
+destructor TCustomNonFormDesignerForm . Destroy:
+    inherited Destroy
 
-function TCustomNonFormDesignerForm.GetLookupRoot: TComponent;
-begin
-  Result := FNonFormProxyDesignerForm.LookupRoot;
-end;
+function TCustomNonFormDesignerForm . GetLookupRoot : TComponent:
+    Result := FNonFormProxyDesignerForm . LookupRoot
 
-procedure TCustomNonFormDesignerForm.SetLookupRoot(const AValue: TComponent);
-begin
-  if FNonFormProxyDesignerForm.LookupRoot = AValue then
-    Exit;
-  if FNonFormProxyDesignerForm.LookupRoot<>nil then
-    FNonFormProxyDesignerForm.LookupRoot.RemoveFreeNotification(FNonFormProxyDesignerForm);
-  DoSaveBounds;
-  FNonFormProxyDesignerForm.LookupRoot := AValue;
-  if FNonFormProxyDesignerForm.LookupRoot <> nil then begin
-    FNonFormProxyDesignerForm.LookupRoot.FreeNotification(FNonFormProxyDesignerForm);
-    FNonFormProxyDesignerForm.Caption := FNonFormProxyDesignerForm.LookupRoot.Name;
-  end;
-  DoLoadBounds;
-end;
+procedure TCustomNonFormDesignerForm . SetLookupRoot ( const AValue : TComponent ):
+    if FNonFormProxyDesignerForm . LookupRoot = AValue then:
+        Exit
+    if FNonFormProxyDesignerForm . LookupRoot <> nil then:
+        FNonFormProxyDesignerForm . LookupRoot . RemoveFreeNotification ( FNonFormProxyDesignerForm )
+    DoSaveBounds
+    FNonFormProxyDesignerForm . LookupRoot := AValue
+    if FNonFormProxyDesignerForm . LookupRoot <> nil then:
+        FNonFormProxyDesignerForm . LookupRoot . FreeNotification ( FNonFormProxyDesignerForm )
+        FNonFormProxyDesignerForm . Caption := FNonFormProxyDesignerForm . LookupRoot . Name
+    DoLoadBounds
 
-procedure TCustomNonFormDesignerForm.Notification(AComponent: TComponent;
-  Operation: TOperation);
-begin
-  if Operation=opRemove then begin
-    if AComponent=FNonFormProxyDesignerForm.LookupRoot then FNonFormProxyDesignerForm.LookupRoot:=nil;
-  end;
-end;
+procedure TCustomNonFormDesignerForm . Notification ( AComponent : TComponent ; Operation : TOperation ):
+    if Operation = opRemove then:
+        if AComponent = FNonFormProxyDesignerForm . LookupRoot then:
+            FNonFormProxyDesignerForm . LookupRoot := nil
 
-procedure TCustomNonFormDesignerForm.DoLoadBounds;
-begin
-  if Assigned(OnLoadBounds) then
-    OnLoadBounds(Self);
-end;
+procedure TCustomNonFormDesignerForm . DoLoadBounds:
+    if Assigned ( OnLoadBounds ) then:
+        OnLoadBounds ( Self )
 
-procedure TCustomNonFormDesignerForm.DoSaveBounds;
-begin
-  if Assigned(OnSaveBounds) then
-    OnSaveBounds(Self);
-end;
+procedure TCustomNonFormDesignerForm . DoSaveBounds:
+    if Assigned ( OnSaveBounds ) then:
+        OnSaveBounds ( Self )
 
-procedure TCustomNonFormDesignerForm.SetBounds(ALeft, ATop, AWidth,
-  AHeight: integer);
-begin
-end;
+procedure TCustomNonFormDesignerForm . SetBounds ( ALeft , ATop , AWidth , AHeight : integer ):
 
-procedure TCustomNonFormDesignerForm.Paint;
-begin
-
-end;
+procedure TCustomNonFormDesignerForm . Paint:
 
 end.
-

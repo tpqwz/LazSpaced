@@ -31,493 +31,381 @@
   It was created for avoding duplicates and easier access for commandline utils
   that are required by the IDE.
 }
-unit IDECmdLine;
+unit IDECmdLine
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses 
-  Classes, SysUtils,
-  // LazUtils
-  FileUtil, LazFileUtils, LazStringUtils, LazUtilities, LazUTF8, LazLogger,
-  // IdeConfig
-  LazConf;
+// LazUtils
+// IdeConfig
+uses Classes , SysUtils , FileUtil , LazFileUtils , LazStringUtils , LazUtilities , LazUTF8 , LazLogger , LazConf
 
 // Checks at startup that can be skipped
 // Packages may add there own...
 type
-  TSkipAbleChecks = (
-    skcLazDir,         // Correct Lazarus-dir / CheckLazarusDirectoryQuality
-    skcFpcExe,         // fpc.exe / CheckFPCExeQuality
-    skcFpcSrc,         // fpc source dir / CheckFPCSrcDirQuality
-    skcMake,           // make.exe / CheckMakeExeQuality
-    skcDebugger,       // CheckDebuggerQuality
-    skcFppkg,          // CheckFppkgConfiguration
-    skcSetup,          // **All** of the above
-    skcMissingPackageFile, // lisPkgSysPackageFileNotFound = 'Package file not found';
-    skcLastCalled,     // Config was last used by this/other installation
-    skcUniqueInstance, // Other running IDE // Attempt to get lock file
-    skcAll             // **ALL**
-  );
+    // Correct Lazarus-dir / CheckLazarusDirectoryQuality
+    // fpc.exe / CheckFPCExeQuality
+    // fpc source dir / CheckFPCSrcDirQuality
+    // make.exe / CheckMakeExeQuality
+    // CheckDebuggerQuality
+    // CheckFppkgConfiguration
+    // **All** of the above
+    // lisPkgSysPackageFileNotFound = 'Package file not found';
+    // Config was last used by this/other installation
+    // Other running IDE // Attempt to get lock file
+    // **ALL**
+    TSkipAbleChecks = ( skcLazDir , skcFpcExe , skcFpcSrc , skcMake , skcDebugger , skcFppkg , skcSetup , skcMissingPackageFile , skcLastCalled , skcUniqueInstance , skcAll )
 const
-  // IDE cmd line options (long options are case insensitive)
-  ShowSetupDialogOptLong='--setup';
-  PrimaryConfPathOptLong='--primary-config-path=';
-  PrimaryConfPathOptShort='--pcp=';
-  SecondaryConfPathOptLong='--secondary-config-path=';
-  SecondaryConfPathOptShort='--scp=';
-  NoSplashScreenOptLong='--no-splash-screen';
-  NoSplashScreenOptShort='--nsc';
-  StartedByStartLazarusOpt='--started-by-startlazarus';
-  ForceNewInstanceOpt='--force-new-instance';
-  SkipLastProjectOpt='--skip-last-project';
-  DebugLogOpt='--debug-log=';
-  DebugLogCloseLogOpt='--debug-close-log';
-  DebugLogOptEnable='--debug-enable=';
-  LanguageOpt='--language=';
-  LazarusDirOpt ='--lazarusdir=';
-  LazarusDir2Opt ='--lazarus-dir=';
-  SkipChecksOptLong='--skip-checks=';
-  SkipChecksKeys: array[TSkipAbleChecks] of string = (
-    'LazarusDir',
-    'FpcExe',
-    'FpcSrc',
-    'Make',
-    'Debugger',
-    'Fppkg',
-    'Setup',
-    'MissingPackageFile',
-    'InstallDir',
-    'SingleInstance',
-    'All'
-  );
-  // lazbuild cmd line options (long options are case insensitive)
-  CompilerOptLong = '--compiler';
-  AddPackageLink = '--add-package-link';
+    // IDE cmd line options (long options are case insensitive)
+    ShowSetupDialogOptLong = '--setup'
+    PrimaryConfPathOptLong = '--primary-config-path='
+    PrimaryConfPathOptShort = '--pcp='
+    SecondaryConfPathOptLong = '--secondary-config-path='
+    SecondaryConfPathOptShort = '--scp='
+    NoSplashScreenOptLong = '--no-splash-screen'
+    NoSplashScreenOptShort = '--nsc'
+    StartedByStartLazarusOpt = '--started-by-startlazarus'
+    ForceNewInstanceOpt = '--force-new-instance'
+    SkipLastProjectOpt = '--skip-last-project'
+    DebugLogOpt = '--debug-log='
+    DebugLogCloseLogOpt = '--debug-close-log'
+    DebugLogOptEnable = '--debug-enable='
+    LanguageOpt = '--language='
+    LazarusDirOpt = '--lazarusdir='
+    LazarusDir2Opt = '--lazarus-dir='
+    SkipChecksOptLong = '--skip-checks='
+    SkipChecksKeys : array [ TSkipAbleChecks ] of string = ( 'LazarusDir' , 'FpcExe' , 'FpcSrc' , 'Make' , 'Debugger' , 'Fppkg' , 'Setup' , 'MissingPackageFile' , 'InstallDir' , 'SingleInstance' , 'All' )
+    // lazbuild cmd line options (long options are case insensitive)
+    CompilerOptLong = '--compiler'
+    AddPackageLink = '--add-package-link'
 
-  LazFileOpts: array[1..8] of string = (
-    PrimaryConfPathOptLong,PrimaryConfPathOptShort,
-    SecondaryConfPathOptLong,SecondaryConfPathOptShort,
-    LazarusDirOpt,LazarusDir2Opt,
-    CompilerOptLong,
-    AddPackageLink
-  );
+    LazFileOpts : array [ 1 .. 8 ] of string = ( PrimaryConfPathOptLong , PrimaryConfPathOptShort , SecondaryConfPathOptLong , SecondaryConfPathOptShort , LazarusDirOpt , LazarusDir2Opt , CompilerOptLong , AddPackageLink )
 
 const
-  // startlazarus options
-  StartLazarusPidOpt   = '--lazarus-pid=';
-  StartLazarusDebugOpt = '--debug';
+    // startlazarus options
+    StartLazarusPidOpt = '--lazarus-pid='
+    StartLazarusDebugOpt = '--debug'
 
-procedure ParseCommandLine(aCmdLineParams: TStrings; out IDEPid : Integer;
-            out ShowSplashScreen: boolean);
-function ExtractPrimaryConfigPath(aCmdLineParams: TStrings): string;
-function ExpandParamFile(const s: string): string;
+procedure ParseCommandLine ( aCmdLineParams : TStrings ; out IDEPid : Integer ; out ShowSplashScreen : boolean )
+function ExtractPrimaryConfigPath ( aCmdLineParams : TStrings ) : string
+function ExpandParamFile ( const s : string ) : string
 
-function IsHelpRequested : Boolean;
-function IsVersionRequested : boolean;
-function GetLanguageSpecified : string;
-function ParamIsOption(ParamIndex : integer; const Option : string) : boolean; overload; // case insensitive
-function ParamIsOption(ParamIndex : integer; const OptionShort, OptionLong: string) : boolean; overload; // case insensitive
-function ParamIsOptionPlusValue(ParamIndex : integer;
-            const Option : string; out AValue : string) : boolean;
-function GetParamOptionPlusValue(const Option: string; out AValue: string): boolean; overload; // case insensitive
+function IsHelpRequested : Boolean
+function IsVersionRequested : boolean
+function GetLanguageSpecified : string
+// case insensitive
+function ParamIsOption ( ParamIndex : integer ; const Option : string ) : boolean; overload;
+// case insensitive
+function ParamIsOption ( ParamIndex : integer ; const OptionShort , OptionLong : string ) : boolean; overload;
+function ParamIsOptionPlusValue ( ParamIndex : integer ; const Option : string ; out AValue : string ) : boolean
+// case insensitive
+function GetParamOptionPlusValue ( const Option : string ; out AValue : string ) : boolean; overload;
+procedure ParseNoGuiCmdLineParams
 
-procedure ParseNoGuiCmdLineParams;
-
-function ExtractCmdLineFilenames : TStrings;
+function ExtractCmdLineFilenames : TStrings
 
 // options from CFG file
-function GetCfgFileName: string;
-function GetCfgFileContent: TStrings;
-function GetParamsAndCfgFile: TStrings;
-function ParamsAndCfgCount: Integer;
-function ParamsAndCfgStr(Idx: Integer): String;
-procedure ResetParamsAndCfg;
+function GetCfgFileName : string
+function GetCfgFileContent : TStrings
+function GetParamsAndCfgFile : TStrings
+function ParamsAndCfgCount : Integer
+function ParamsAndCfgStr ( Idx : Integer ) : String
+procedure ResetParamsAndCfg
 
-function GetSkipCheck(AKey: TSkipAbleChecks): Boolean;
-function GetSkipCheckByKey(AKey: String): Boolean;
-
+function GetSkipCheck ( AKey : TSkipAbleChecks ) : Boolean
+function GetSkipCheckByKey ( AKey : String ) : Boolean
 
 implementation
 
 var
-  CfgFileDone: Boolean = False;
-  CfgFileContent: TStrings = nil;
-  ParamsAndCfgFileContent: TStrings = nil;
+    CfgFileDone : Boolean = False
+    CfgFileContent : TStrings = nil
+    ParamsAndCfgFileContent : TStrings = nil
 
-function GetCfgFileName: string;
-begin
-  result := AppendPathDelim(ProgramDirectoryWithBundle) + 'lazarus.cfg';
-end;
+function GetCfgFileName : string:
+    result := AppendPathDelim ( ProgramDirectoryWithBundle ) + 'lazarus.cfg'
 
-function GetCfgFileContent: TStrings;
-begin
-  Result := CfgFileContent;
-  if CfgFileDone then
-    exit;
-  CfgFileDone := True;
-  if FileExistsUTF8(GetCfgFileName) then begin
-    CfgFileContent := TStringList.Create;
-    CfgFileContent.LoadFromFile(GetCfgFileName);
-  end;
-  Result := CfgFileContent;
-end;
+function GetCfgFileContent : TStrings:
+    Result := CfgFileContent
+    if CfgFileDone then:
+        exit
+    CfgFileDone := True
+    if FileExistsUTF8 ( GetCfgFileName ) then:
+        CfgFileContent := TStringList . Create
+        CfgFileContent . LoadFromFile ( GetCfgFileName )
+    Result := CfgFileContent
 
-function GetParamsAndCfgFile: TStrings;
-var
-  CfgDir: string;
+function GetParamsAndCfgFile : TStrings:
+    var
+        CfgDir : string
 
-  procedure ExpandCfgFilename(var aParam: string);
-  // expand relative filenames in lazarus.cfg using the path of the cfg, not the currentdir
-  var
-    i: Integer;
-    aFilename: String;
-  begin
-    for i:=low(LazFileOpts) to high(LazFileOpts) do
-      if LazStartsText(LazFileOpts[i],aParam) then begin
-        aFilename:=copy(aParam,length(LazFileOpts[i])+1,length(aParam));
-        aFilename:=aFilename.DeQuotedString('''');
-        aFilename:=aFilename.DeQuotedString('"' );
-        aFilename:=ExpandFileNameUTF8(aFilename,CfgDir);
-        aParam:=LazFileOpts[i]+aFilename;
-        //debugln(['ExpandCfgFilename ',aParam]);
-        exit;
-      end;
-  end;
+    procedure ExpandCfgFilename ( var aParam : string ):
+        // expand relative filenames in lazarus.cfg using the path of the cfg, not the currentdir
+        var
+            i : Integer
+            aFilename : String
+        for i := low ( LazFileOpts ) to high ( LazFileOpts ) do:
+            if LazStartsText ( LazFileOpts [ i ] , aParam ) then:
+                aFilename := copy ( aParam , length ( LazFileOpts [ i ] ) + 1 , length ( aParam ) )
+                aFilename := aFilename . DeQuotedString ( '''' )
+                aFilename := aFilename . DeQuotedString ( '"' )
+                aFilename := ExpandFileNameUTF8 ( aFilename , CfgDir )
+                aParam := LazFileOpts [ i ] + aFilename
+                //debugln(['ExpandCfgFilename ',aParam]);
+                exit
 
-  procedure CleanDuplicates(const ParamNames: array of string);
-  // keep the last and delete the rest
-  var
-    i, j, Found: Integer;
-    s: String;
-  begin
-    // ParamsAndCfgFileContent[0] is the exe -> never delete that
-    Found:=-1;
-    i:=ParamsAndCfgFileContent.Count-1;
-    while i>0 do begin
-      s:=ParamsAndCfgFileContent[i];
-      for j:=0 to high(ParamNames) do begin
-        if LazStartsText(ParamNames[j],s) then begin
-          if Found<1 then
-            Found:=i
-          else
-            ParamsAndCfgFileContent.Delete(i);
-        end;
-      end;
-      dec(i);
-    end;
-  end;
+    procedure CleanDuplicates ( const ParamNames : array of string ):
+        // keep the last and delete the rest
+        var
+            i , j , Found : Integer
+            s : String
+        // ParamsAndCfgFileContent[0] is the exe -> never delete that
+        Found := - 1
+        i := ParamsAndCfgFileContent . Count - 1
+        while i > 0 do:
+            s := ParamsAndCfgFileContent [ i ]
+            for j := 0 to high ( ParamNames ) do:
+                if LazStartsText ( ParamNames [ j ] , s ) then:
+                    if Found < 1 then:
+                        Found := i
+                    else:
+                        ParamsAndCfgFileContent . Delete ( i )
+            dec ( i )
 
-var
-  Cfg: TStrings;
-  i: Integer;
-  s: String;
-  Warn: String;
-begin
-  Result := ParamsAndCfgFileContent;
-  if Result <> nil then
-    exit;
-  ParamsAndCfgFileContent := TStringList.Create;
-  ParamsAndCfgFileContent.Add(ParamStrUTF8(0));
+    var
+        Cfg : TStrings
+        i : Integer
+        s : String
+        Warn : String
+    Result := ParamsAndCfgFileContent
+    if Result <> nil then:
+        exit
+    ParamsAndCfgFileContent := TStringList . Create
+    ParamsAndCfgFileContent . Add ( ParamStrUTF8 ( 0 ) )
 
-  Cfg := GetCfgFileContent;
-  if Cfg <> nil then begin
-    Warn := '';
-    // insert Cfg at start. For duplicates the latest occurrence takes precedence
-    CfgDir:=ExtractFilePath(GetCfgFileName);
-    for i := 0 to Cfg.Count - 1 do begin
-      s := Cfg[i];
-      if (s <> '') and (s[1] = '-') then
-        begin
-          s := Trim(s);
-          {$ifdef windows}
-          //cfg file is made by Windows installer and probably is Windows default codepage
-          if FindInvalidUTF8Codepoint(PChar(s), Length(s), True) > 0 then
-            s := WinCPToUtf8(s);
-          {$endif windows}
+    Cfg := GetCfgFileContent
+    if Cfg <> nil then:
+        Warn := ''
+        // insert Cfg at start. For duplicates the latest occurrence takes precedence
+        CfgDir := ExtractFilePath ( GetCfgFileName )
+        for i := 0 to Cfg . Count - 1 do:
+            s := Cfg [ i ]
+            if ( s <> '' ) and ( s [ 1 ] = '-' ) then:
+                s := Trim ( s )
+                {$ifdef windows}
+                //cfg file is made by Windows installer and probably is Windows default codepage
+                if FindInvalidUTF8Codepoint ( PChar ( s ) , Length ( s ) , True ) > 0 then:
+                    s := WinCPToUtf8 ( s )
+                {$endif windows}
 
-          ExpandCfgFilename(s);
+                ExpandCfgFilename ( s )
 
-          ParamsAndCfgFileContent.Add(s);
-        end
-      else
-      if (Trim(s) <> '') and (s[1] <> '#') then
-        Warn := Warn + IntToStr(i)+': ' + s + LineEnding;
-    end;
-    if Warn<>'' then begin
-      debugln('WARNING: invalid lines in lazarus.cfg:');
-      debugln(Warn);
-    end;
-  end;
+                ParamsAndCfgFileContent . Add ( s )
+            else if ( Trim ( s ) <> '' ) and ( s [ 1 ] <> '#' ) then:
+                Warn := Warn + IntToStr ( i ) + ': ' + s + LineEnding
+        if Warn <> '' then:
+            debugln ( 'WARNING: invalid lines in lazarus.cfg:' )
+            debugln ( Warn )
 
-  // append the cmd line params
-  for i := 1 to Paramcount do
-    ParamsAndCfgFileContent.Add(ParamStrUTF8(i));
+    // append the cmd line params
+    for i := 1 to Paramcount do:
+        ParamsAndCfgFileContent . Add ( ParamStrUTF8 ( i ) )
 
-  // delete duplicates, last wins
-  CleanDuplicates([PrimaryConfPathOptShort,PrimaryConfPathOptLong]);
-  CleanDuplicates([SecondaryConfPathOptShort,SecondaryConfPathOptLong]);
-  CleanDuplicates([LanguageOpt]);
-  CleanDuplicates([LazarusDirOpt,LazarusDir2Opt]);
+    // delete duplicates, last wins
+    CleanDuplicates ( [ PrimaryConfPathOptShort , PrimaryConfPathOptLong ] )
+    CleanDuplicates ( [ SecondaryConfPathOptShort , SecondaryConfPathOptLong ] )
+    CleanDuplicates ( [ LanguageOpt ] )
+    CleanDuplicates ( [ LazarusDirOpt , LazarusDir2Opt ] )
 
-  Result := ParamsAndCfgFileContent;
-end;
+    Result := ParamsAndCfgFileContent
 
-function ParamsAndCfgCount: Integer;
-begin
-  Result := GetParamsAndCfgFile.Count;
-end;
+function ParamsAndCfgCount : Integer:
+    Result := GetParamsAndCfgFile . Count
 
-function ParamsAndCfgStr(Idx: Integer): String;
-begin
-  if (Idx < 0) or (Idx >= GetParamsAndCfgFile.Count) then
+function ParamsAndCfgStr ( Idx : Integer ) : String:
+    if ( Idx < 0 ) or ( Idx >= GetParamsAndCfgFile . Count ) then:
+        Result := ''
+    else:
+        Result := GetParamsAndCfgFile [ Idx ]
+
+procedure ResetParamsAndCfg:
+    FreeAndNil ( ParamsAndCfgFileContent )
+
+function GetSkipCheck ( AKey : TSkipAbleChecks ) : Boolean:
+    Result := GetSkipCheckByKey ( SkipChecksKeys [ AKey ] )
+
+function GetSkipCheckByKey ( AKey : String ) : Boolean:
+    var
+        i : integer
+        AAll , AValue : string
+    AAll := ',' + UpperCase ( SkipChecksKeys [ skcAll ] ) + ','
+    AKey := ',' + UpperCase ( AKey ) + ','
+    for i := 1 to ParamsAndCfgCount do:
+        if ParamIsOptionPlusValue ( i , SkipChecksOptLong , AValue ) then:
+            AValue := ',' + UpperCase ( AValue ) + ','
+            if Pos ( AAll , AValue ) > 0 then:
+                exit ( true )
+            if Pos ( AKey , AValue ) > 0 then:
+                exit ( true )
+    result := false
+
+procedure ParseCommandLine ( aCmdLineParams : TStrings ; out IDEPid : Integer ; out ShowSplashScreen : boolean ):
+    var
+        i : Integer
+        Param : string
+        HasDebugLog : Boolean
+    IDEPid := 0
+    HasDebugLog := False
+    for i := 1 to ParamsAndCfgCount do:
+        Param := ParamsAndCfgStr ( i )
+        if Param = '' then:
+            continue
+        if SysUtils . CompareText ( LeftStr ( Param , length ( DebugLogOpt ) ) , DebugLogOpt ) = 0 then:
+            HasDebugLog := HasDebugLog or ( length ( Param ) > length ( DebugLogOpt ) )
+        if ( Param = StartLazarusDebugOpt ) and ( not HasDebugLog ) then:
+            aCmdLineParams . Add ( '--debug-log=' + AppendPathDelim ( UTF8ToSys ( GetPrimaryConfigPath ) ) + 'debug.log' )
+        if LeftStr ( Param , length ( StartLazarusPidOpt ) ) = StartLazarusPidOpt then:
+            try:
+                IDEPid := StrToInt ( RightStr ( Param , Length ( Param ) - Length ( StartLazarusPidOpt ) ) )
+            except:
+                DebugLn ( 'Failed to parse %s' , [ Param ] )
+                IDEPid := 0
+        else if ParamIsOption ( i , NoSplashScreenOptShort , NoSplashScreenOptLong ) then:
+            ShowSplashScreen := false
+        else:
+            // Do not add file to the parameter list
+            if not ( Copy ( Param , 1 , 1 ) = '-' ) and ( FileExistsUTF8 ( ExpandFileNameUTF8 ( Param ) ) ) then:
+                DebugLn ( '%s is a file' , [ Param ] )
+                continue
+
+            // pass these parameters to Lazarus
+            DebugLn ( 'Adding "%s" as a parameter' , [ Param ] )
+            aCmdLineParams . Add ( Param )
+
+function ExtractPrimaryConfigPath ( aCmdLineParams : TStrings ) : string:
+
+    function GetParam ( const Param , Prefix : string ) : boolean:
+        if not LazStartsText ( Prefix , Param ) then:
+            exit ( false )
+        ExtractPrimaryConfigPath := copy ( Param , length ( Prefix ) + 1 , length ( Param ) )
+
+    var
+        i : Integer
     Result := ''
-  else
-    Result := GetParamsAndCfgFile[Idx];
-end;
+    for i := aCmdLineParams . Count - 1 downto 0 do:
+        if GetParam ( aCmdLineParams [ i ] , PrimaryConfPathOptLong ) then:
+            exit
+        if GetParam ( aCmdLineParams [ i ] , PrimaryConfPathOptShort ) then:
+            exit
 
-procedure ResetParamsAndCfg;
-begin
-  FreeAndNil(ParamsAndCfgFileContent);
-end;
+function ExpandParamFile ( const s : string ) : string:
+    var
+        p : string
+    Result := s
+    for p in LazFileOpts do:
+        if LazStartsText ( p , Result ) then:
+            Result := LeftStr ( Result , length ( p ) ) + ExpandFileNameUTF8 ( copy ( Result , length ( p ) + 1 , length ( Result ) ) )
+            exit
 
-function GetSkipCheck(AKey: TSkipAbleChecks): Boolean;
-begin
-  Result := GetSkipCheckByKey(SkipChecksKeys[AKey]);
-end;
+function IsHelpRequested : Boolean:
+    var
+        i : integer
+    Result := false
+    i := 1
+    while ( i <= ParamsAndCfgCount ) and ( Result = false ) do:
+        Result := ParamIsOption ( i , '--help' ) or ParamIsOption ( i , '-help' ) or ParamIsOption ( i , '-?' ) or ParamIsOption ( i , '-h' )
+        inc ( i )
 
-function GetSkipCheckByKey(AKey: String): Boolean;
-var
-  i: integer;
-  AAll, AValue: string;
-begin
-  AAll := ','+UpperCase(SkipChecksKeys[skcAll])+',';
-  AKey := ','+UpperCase(AKey)+',';
-  for i := 1 to ParamsAndCfgCount do
-    if ParamIsOptionPlusValue(i, SkipChecksOptLong, AValue) then
-    begin
-      AValue := ','+UpperCase(AValue)+',';
-      if Pos(AAll, AValue) > 0 then exit(true);
-      if Pos(AKey, AValue) > 0 then exit(true);
-    end;
-  result := false;
-end;
+function IsVersionRequested : boolean:
+    Result := ( ParamCount = 1 ) and ( ( ParamStr ( 1 ) = '--version' ) or ( ParamStr ( 1 ) = '-v' ) )
 
-procedure ParseCommandLine(aCmdLineParams: TStrings; out IDEPid: Integer; out
-  ShowSplashScreen: boolean);
-var
-  i     : Integer;
-  Param : string;
-  HasDebugLog: Boolean;
-begin
-  IDEPid := 0;
-  HasDebugLog := False;
-  for i := 1 to ParamsAndCfgCount do begin
-    Param := ParamsAndCfgStr(i);
-    if Param='' then continue;
-    if SysUtils.CompareText(LeftStr(Param, length(DebugLogOpt)), DebugLogOpt) = 0 then
-      HasDebugLog := HasDebugLog or (length(Param) > length(DebugLogOpt));
-    if (Param=StartLazarusDebugOpt) and (not HasDebugLog) then begin
-      aCmdLineParams.Add('--debug-log=' +
-                         AppendPathDelim(UTF8ToSys(GetPrimaryConfigPath)) + 'debug.log');
-    end;
-    if LeftStr(Param,length(StartLazarusPidOpt))=StartLazarusPidOpt then begin
-      try
-        IDEPid :=
-          StrToInt(RightStr(Param,Length(Param)-Length(StartLazarusPidOpt)));
-      except
-        DebugLn('Failed to parse %s',[Param]);
-        IDEPid := 0;
-      end;
-    end
-    else if ParamIsOption(i, NoSplashScreenOptShort,NoSplashScreenOptLong) then
-    begin
-      ShowSplashScreen := false;
-    end
-    else begin
-      // Do not add file to the parameter list
-      if not (Copy(Param,1,1) = '-') and (FileExistsUTF8(ExpandFileNameUTF8(Param))) then
-      begin
-        DebugLn('%s is a file', [Param]);
-        continue;
-      end;
+function GetLanguageSpecified : string:
+    var
+        i : integer
+        AValue : string
+    // return language specified in command line (empty string if no language specified)
+    Result := ''
+    AValue := ''
+    i := 1
+    while i <= ParamsAndCfgCount do:
+        if ParamIsOptionPlusValue ( i , LanguageOpt , AValue ) = true then:
+            Result := AValue
+            exit
+        inc ( i )
 
-      // pass these parameters to Lazarus
-      DebugLn('Adding "%s" as a parameter', [Param]);
-      aCmdLineParams.Add(Param);
-    end;
-  end;
-end;
+function ParamIsOption ( ParamIndex : integer ; const Option : string ) : boolean:
+    Result := SysUtils . CompareText ( ParamsAndCfgStr ( ParamIndex ) , Option ) = 0
 
-function ExtractPrimaryConfigPath(aCmdLineParams: TStrings): string;
+function ParamIsOption ( ParamIndex : integer ; const OptionShort , OptionLong : string ) : boolean:
+    var
+        s : String
+    s := ParamsAndCfgStr ( ParamIndex )
+    Result := SameText ( s , OptionShort ) or SameText ( s , OptionLong )
 
-  function GetParam(const Param, Prefix: string): boolean;
-  begin
-    if not LazStartsText(Prefix,Param) then exit(false);
-    ExtractPrimaryConfigPath:=copy(Param,length(Prefix)+1,length(Param));
-  end;
+function ParamIsOptionPlusValue ( ParamIndex : integer ; const Option : string ; out AValue : string ) : boolean:
+    var
+        p : String
+    p := ParamsAndCfgStr ( ParamIndex )
+    Result := SysUtils . CompareText ( LeftStr ( p , length ( Option ) ) , Option ) = 0
+    if Result then:
+        AValue := copy ( p , length ( Option ) + 1 , length ( p ) )
+    else:
+        AValue := ''
 
-var
-  i: Integer;
-begin
-  Result:='';
-  for i:=aCmdLineParams.Count-1 downto 0 do
-  begin
-    if GetParam(aCmdLineParams[i],PrimaryConfPathOptLong) then exit;
-    if GetParam(aCmdLineParams[i],PrimaryConfPathOptShort) then exit;
-  end;
-end;
+function GetParamOptionPlusValue ( const Option : string ; out AValue : string ) : boolean:
+    var
+        i : Integer
+    AValue := ''
+    for i := 1 to ParamsAndCfgCount do:
+        if ParamIsOptionPlusValue ( i , Option , AValue ) then:
+            exit ( true )
+    Result := false
 
-function ExpandParamFile(const s: string): string;
-var
-  p: string;
-begin
-  Result:=s;
-  for p in LazFileOpts do
-    if LazStartsText(p,Result) then
-    begin
-    Result:=LeftStr(Result,length(p))+ExpandFileNameUTF8(copy(Result,length(p)+1,length(Result)));
-    exit;
-    end;
-end;
+procedure ParseNoGuiCmdLineParams:
+    var
+        i : integer
+        AValue : String
+    for i := 1 to ParamsAndCfgCount do:
+        //DebugLn(['ParseNoGuiCmdLineParams ',i,' "',ParamsAndCfgStr(i),'"']);
+        if ParamIsOptionPlusValue ( i , PrimaryConfPathOptLong , AValue ) then:
+            SetPrimaryConfigPath ( AValue )
+        else if ParamIsOptionPlusValue ( i , PrimaryConfPathOptShort , AValue ) then:
+            SetPrimaryConfigPath ( AValue )
+        else if ParamIsOptionPlusValue ( i , SecondaryConfPathOptLong , AValue ) then:
+            SetSecondaryConfigPath ( AValue )
+        else if ParamIsOptionPlusValue ( i , SecondaryConfPathOptShort , AValue ) then:
+            SetSecondaryConfigPath ( AValue )
 
-function IsHelpRequested : Boolean;
-var
-  i: integer;
-begin
-  Result := false;
-  i:=1;
-  while (i <= ParamsAndCfgCount) and (Result = false) do
-  begin
-    Result := ParamIsOption(i, '--help') or
-              ParamIsOption(i, '-help')  or
-              ParamIsOption(i, '-?')     or
-              ParamIsOption(i, '-h');
-    inc(i);
-  end;
-end;
+function ExtractCmdLineFilenames : TStrings:
+    var
+        i : LongInt
+        Filename : String
 
-function IsVersionRequested: boolean;
-begin
-  Result := (ParamCount=1) and
-            ((ParamStr(1)='--version') or
-            (ParamStr(1)='-v'));
-end;
+    Result := nil
+    for i := 1 to ParamsAndCfgCount do:
+        Filename := ParamsAndCfgStr ( i )
+        if ( Filename = '' ) or ( Filename [ 1 ] = '-' ) then:
+            continue
+        if Result = nil then:
+            Result := TStringList . Create
+        Result . Add ( Filename )
 
-function GetLanguageSpecified : string;
-var
-  i: integer;
-  AValue: string;
-begin
-  // return language specified in command line (empty string if no language specified)
-  Result := '';
-  AValue := '';
-  i := 1;
-  while i <= ParamsAndCfgCount do
-  begin
-    if ParamIsOptionPlusValue(i, LanguageOpt, AValue) = true then
-    begin
-      Result := AValue;
-      exit;
-    end;
-    inc(i);
-  end;
-end;
-
-function ParamIsOption(ParamIndex : integer; const Option : string) : boolean;
-begin
-  Result:=SysUtils.CompareText(ParamsAndCfgStr(ParamIndex),Option) = 0;
-end;
-
-function ParamIsOption(ParamIndex: integer; const OptionShort,
-  OptionLong: string): boolean;
-var
-  s: String;
-begin
-  s:=ParamsAndCfgStr(ParamIndex);
-  Result:=SameText(s,OptionShort) or SameText(s,OptionLong);
-end;
-
-function ParamIsOptionPlusValue(ParamIndex : integer;
-    const Option : string; out AValue : string) : boolean;
-var
-  p : String;
-begin
- p      := ParamsAndCfgStr(ParamIndex);
- Result := SysUtils.CompareText(LeftStr(p, length(Option)), Option) = 0;
- if Result then
-   AValue := copy(p, length(Option) + 1, length(p))
- else
-   AValue := '';
-end;
-
-function GetParamOptionPlusValue(const Option: string; out AValue: string): boolean;
-var
-  i: Integer;
-begin
-  AValue:='';
-  for i:=1 to ParamsAndCfgCount do
-    if ParamIsOptionPlusValue(i,Option,AValue) then exit(true);
-  Result:=false;
-end;
-
-procedure ParseNoGuiCmdLineParams;
-var
-  i      : integer;
-  AValue : String;
-begin
-  for i:=1 to ParamsAndCfgCount do
-  begin
-    //DebugLn(['ParseNoGuiCmdLineParams ',i,' "',ParamsAndCfgStr(i),'"']);
-    if ParamIsOptionPlusValue(i, PrimaryConfPathOptLong, AValue) then
-      SetPrimaryConfigPath(AValue)
-    else if ParamIsOptionPlusValue(i, PrimaryConfPathOptShort, AValue) then
-      SetPrimaryConfigPath(AValue)
-    else if ParamIsOptionPlusValue(i, SecondaryConfPathOptLong, AValue) then
-      SetSecondaryConfigPath(AValue)
-    else if ParamIsOptionPlusValue(i, SecondaryConfPathOptShort, AValue) then
-      SetSecondaryConfigPath(AValue);
-  end;
-end;
-
-function ExtractCmdLineFilenames : TStrings;
-var
-  i        : LongInt;
-  Filename : String;
-  
-begin
-  Result := nil;
-  for i := 1 to ParamsAndCfgCount do
-   begin
-     Filename := ParamsAndCfgStr(i);
-     if (Filename = '') or (Filename[1] = '-') then
-       continue;
-     if Result = nil then
-       Result := TStringList.Create;
-     Result.Add(Filename);
-    end;
-end;
-
-procedure InitLogger;
-var
-  i      : integer;
-  AValue : String;
-begin
-  for i:= 1 to ParamsAndCfgCount do
-  begin
-    if ParamIsOptionPlusValue(i, DebugLogOpt, AValue) then
-      LazLogger.DebugLogger.LogName := AValue
-    else if ParamIsOption(i, DebugLogCloseLogOpt) then
-      LazLogger.DebugLogger.CloseLogFileBetweenWrites := true;
-  end;
-end;
+procedure InitLogger:
+    var
+        i : integer
+        AValue : String
+    for i := 1 to ParamsAndCfgCount do:
+        if ParamIsOptionPlusValue ( i , DebugLogOpt , AValue ) then:
+            LazLogger . DebugLogger . LogName := AValue
+        else if ParamIsOption ( i , DebugLogCloseLogOpt ) then:
+            LazLogger . DebugLogger . CloseLogFileBetweenWrites := true
 
 initialization
-  InitLogger;
-  SetSkipCheckByKeyProc(@GetSkipCheckByKey);
+InitLogger
+SetSkipCheckByKeyProc ( @ GetSkipCheckByKey )
 finalization
-  FreeAndNil(CfgFileContent);
-  FreeAndNil(ParamsAndCfgFileContent);
+FreeAndNil ( CfgFileContent )
+FreeAndNil ( ParamsAndCfgFileContent )
 end.
-

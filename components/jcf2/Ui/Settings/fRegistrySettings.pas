@@ -1,4 +1,4 @@
-unit fRegistrySettings;
+unit fRegistrySettings
 
 { settings form for JCF notepad registy options }
 
@@ -31,311 +31,269 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils, Classes, Controls, Forms,
-  Dialogs, StdCtrls, Buttons, ExtCtrls, ComCtrls, Spin, ButtonPanel;
+uses SysUtils , Classes , Controls , Forms , Dialogs , StdCtrls , Buttons , ExtCtrls , ComCtrls , Spin , ButtonPanel
 
 type
 
-  { TfmRegistrySettings }
+    { TfmRegistrySettings }
 
-  TfmRegistrySettings = class(TForm)
-    ButtonPanel: TButtonPanel;
-    dlgOpen:         TOpenDialog;
-    pgPages:         TPageControl;
-    dlgSelectDirectory: TSelectDirectoryDialog;
-    eMRUMaxItems:    TSpinEdit;
-    tsGeneral:       TTabSheet;
-    tsLogFile:       TTabSheet;
-    eSettingsFile:   TEdit;
-    sbFile:          TSpeedButton;
-    Label1:          TLabel;
-    btnClearMRU:     TButton;
-    Label2:          TLabel;
-    rgShowParseTree: TRadioGroup;
-    sbSpecifedDir:   TSpeedButton;
-    Label3:          TLabel;
-    lblBackupFileExt: TLabel;
-    lblOutputFileExt: TLabel;
-    rgLogLevel:      TRadioGroup;
-    rgLogDir:        TRadioGroup;
-    btnViewLog:      TButton;
-    cbViewLog:       TCheckBox;
-    edtBackupExt:    TEdit;
-    edtOutputExt:    TEdit;
-    cbLogTime:       TCheckBox;
-    tsExclusions:    TTabSheet;
-    lblFilesCaption: TLabel;
-    lblDirsCaption:  TLabel;
-    mFiles:          TMemo;
-    mDirs:           TMemo;
-    rgWriteSettingsFile: TRadioGroup;
-    cbCheckMultibyteChars: TCheckBox;
-    tsIde:           TTabSheet;
-    cbEditorIntegration: TCheckBox;
-    cbFormatBeforeSave: TCheckBox;
-    cbFormatAfterLoad: TCheckBox;
-    procedure btnClearMRUClick(Sender: TObject);
-    {$push}{$warn 5024 off}
-    procedure eSettingsFileKeyUp(Sender: TObject; var Key: word;
-      Shift: TShiftState);
-    {$pop}
-    procedure FormCreate(Sender: TObject);
-    procedure OKButtonClick(Sender: TObject);
-    procedure sbFileClick(Sender: TObject);
-    procedure FormResize(Sender: TObject);
-    procedure sbSpecifedDirClick(Sender: TObject);
-    procedure btnViewLogClick(Sender: TObject);
-    procedure tsExclusionsResize(Sender: TObject);
-    procedure cbFormatAfterLoadClick(Sender: TObject);
-    procedure cbFormatBeforeSaveClick(Sender: TObject);
-  private
-    fsSpecifiedDirectory: string;
-    procedure ShowDirs;
-    procedure ReadSettings;
-    procedure WriteSettings;
-  public
-    procedure Execute;
-  end;
+    TfmRegistrySettings = class ( TForm ):
+        ButtonPanel : TButtonPanel
+        dlgOpen : TOpenDialog
+        pgPages : TPageControl
+        dlgSelectDirectory : TSelectDirectoryDialog
+        eMRUMaxItems : TSpinEdit
+        tsGeneral : TTabSheet
+        tsLogFile : TTabSheet
+        eSettingsFile : TEdit
+        sbFile : TSpeedButton
+        Label1 : TLabel
+        btnClearMRU : TButton
+        Label2 : TLabel
+        rgShowParseTree : TRadioGroup
+        sbSpecifedDir : TSpeedButton
+        Label3 : TLabel
+        lblBackupFileExt : TLabel
+        lblOutputFileExt : TLabel
+        rgLogLevel : TRadioGroup
+        rgLogDir : TRadioGroup
+        btnViewLog : TButton
+        cbViewLog : TCheckBox
+        edtBackupExt : TEdit
+        edtOutputExt : TEdit
+        cbLogTime : TCheckBox
+        tsExclusions : TTabSheet
+        lblFilesCaption : TLabel
+        lblDirsCaption : TLabel
+        mFiles : TMemo
+        mDirs : TMemo
+        rgWriteSettingsFile : TRadioGroup
+        cbCheckMultibyteChars : TCheckBox
+        tsIde : TTabSheet
+        cbEditorIntegration : TCheckBox
+        cbFormatBeforeSave : TCheckBox
+        cbFormatAfterLoad : TCheckBox
+        procedure btnClearMRUClick ( Sender : TObject )
+        {$push}
+        {$warn 5024 off}
+        procedure eSettingsFileKeyUp ( Sender : TObject ; var Key : word ; Shift : TShiftState )
+        {$pop}
+        procedure FormCreate ( Sender : TObject )
+        procedure OKButtonClick ( Sender : TObject )
+        procedure sbFileClick ( Sender : TObject )
+        procedure FormResize ( Sender : TObject )
+        procedure sbSpecifedDirClick ( Sender : TObject )
+        procedure btnViewLogClick ( Sender : TObject )
+        procedure tsExclusionsResize ( Sender : TObject )
+        procedure cbFormatAfterLoadClick ( Sender : TObject )
+        procedure cbFormatBeforeSaveClick ( Sender : TObject )
+        private
+        fsSpecifiedDirectory : string
+        procedure ShowDirs
+        procedure ReadSettings
+        procedure WriteSettings
+        public
+        procedure Execute
 
 implementation
 
-uses
-  LCLType, ConvertTypes, JcfRegistrySettings, JcfSettings, JcfUIConsts;
+uses LCLType , ConvertTypes , JcfRegistrySettings , JcfSettings , JcfUIConsts
 
-  {$R *.lfm}
+{$R *.lfm}
 
-procedure TfmRegistrySettings.ReadSettings;
-var
-  lcSet: TJCFRegistrySettings;
-begin
-  lcSet := GetRegSettings;
-  Assert(lcSet <> nil);
+procedure TfmRegistrySettings . ReadSettings:
+    var
+        lcSet : TJCFRegistrySettings
+    lcSet := GetRegSettings
+    Assert ( lcSet <> nil )
 
-  { general }
-  eSettingsFile.TextHint := lisHintApplicationDefault + lcSet.FormatConfigFileName;
-  if lcSet.FormatConfigNameSpecified then
-    eSettingsFile.Text := lcSet.FormatConfigFileName
-  else
-    eSettingsFile.Text := '';
+    { general }
+    eSettingsFile . TextHint := lisHintApplicationDefault + lcSet . FormatConfigFileName
+    if lcSet . FormatConfigNameSpecified then:
+        eSettingsFile . Text := lcSet . FormatConfigFileName
+    else:
+        eSettingsFile . Text := ''
 
-  rgWriteSettingsFile.ItemIndex := Ord(lcSet.FormatFileWriteOption);
+    rgWriteSettingsFile . ItemIndex := Ord ( lcSet . FormatFileWriteOption )
 
-  eMRUMaxItems.Value := lcSet.MRUMaxItems;
-  rgShowParseTree.ItemIndex := Ord(lcSet.ShowParseTreeOption);
+    eMRUMaxItems . Value := lcSet . MRUMaxItems
+    rgShowParseTree . ItemIndex := Ord ( lcSet . ShowParseTreeOption )
 
-  cbCheckMultibyteChars.Checked := lcSet.CheckMultiByteChars;
+    cbCheckMultibyteChars . Checked := lcSet . CheckMultiByteChars
 
-  { mru }
-  btnClearMRU.Enabled := GetRegSettings.CanClearMRU;
+    { mru }
+    btnClearMRU . Enabled := GetRegSettings . CanClearMRU
 
-  { log }
-  rgLogLevel.ItemIndex := Ord(lcSet.LogLevel);
-  rgLogDir.ItemIndex := Ord(lcSet.LogPlace);
-  fsSpecifiedDirectory := lcSet.SpecifiedDirectory;
-  cbViewLog.Checked  := lcSet.ViewLogAfterRun;
-  cbLogTime.Checked  := lcSet.LogTime;
+    { log }
+    rgLogLevel . ItemIndex := Ord ( lcSet . LogLevel )
+    rgLogDir . ItemIndex := Ord ( lcSet . LogPlace )
+    fsSpecifiedDirectory := lcSet . SpecifiedDirectory
+    cbViewLog . Checked := lcSet . ViewLogAfterRun
+    cbLogTime . Checked := lcSet . LogTime
 
-  edtBackupExt.Text := lcSet.BackupExtension;
-  edtOutputExt.Text := lcSet.OutputExtension;
+    edtBackupExt . Text := lcSet . BackupExtension
+    edtOutputExt . Text := lcSet . OutputExtension
 
-  { exclusions}
-  mFiles.Lines.Assign(lcSet.ExclusionsFiles);
-  mDirs.Lines.Assign(lcSet.ExclusionsDirs);
+    { exclusions}
+    mFiles . Lines . Assign ( lcSet . ExclusionsFiles )
+    mDirs . Lines . Assign ( lcSet . ExclusionsDirs )
 
-  ShowDirs;
+    ShowDirs
 
-  { IDE }
-  cbEditorIntegration.Checked := lcSet.EditorIntegration;
-  cbFormatAfterLoad.Checked  := lcSet.FormatAfterLoad;
-  cbFormatBeforeSave.Checked := lcSet.FormatBeforeSave;
+    { IDE }
+    cbEditorIntegration . Checked := lcSet . EditorIntegration
+    cbFormatAfterLoad . Checked := lcSet . FormatAfterLoad
+    cbFormatBeforeSave . Checked := lcSet . FormatBeforeSave
 
-end;
+procedure TfmRegistrySettings . WriteSettings:
+    var
+        lcSet : TJCFRegistrySettings
+        lsSettingsFile : string
+    lcSet := GetRegSettings
+    Assert ( lcSet <> nil )
 
-procedure TfmRegistrySettings.WriteSettings;
-var
-  lcSet: TJCFRegistrySettings;
-  lsSettingsFile:string;
-begin
-  lcSet := GetRegSettings;
-  Assert(lcSet <> nil);
+    lsSettingsFile := TrimRight ( eSettingsFile . Text )
+    if lcSet . FormatConfigFileName <> lsSettingsFile then:
+        lcSet . FormatConfigFileName := lsSettingsFile
+        if lsSettingsFile <> '' then:
+            FormattingSettings . ReadFromFile ( lsSettingsFile , True )
 
-  lsSettingsFile:=TrimRight(eSettingsFile.Text);
-  if lcSet.FormatConfigFileName <> lsSettingsFile then
-  begin
-    lcSet.FormatConfigFileName := lsSettingsFile;
-    if lsSettingsFile <> '' then
-      FormattingSettings.ReadFromFile(lsSettingsFile, True);
-  end;
+    lcSet . FormatFileWriteOption := TFormatFileWriteOption ( rgWriteSettingsFile . ItemIndex )
 
-  lcSet.FormatFileWriteOption := TFormatFileWriteOption(rgWriteSettingsFile.ItemIndex);
+    lcSet . MRUMaxItems := eMRUMaxItems . Value
+    lcSet . ShowParseTreeOption := TShowParseTreeOption ( rgShowParseTree . ItemIndex )
 
-  lcSet.MRUMaxItems := eMRUMaxItems.Value;
-  lcSet.ShowParseTreeOption := TShowParseTreeOption(rgShowParseTree.ItemIndex);
+    lcSet . CheckMultiByteChars := cbCheckMultibyteChars . Checked
 
-  lcSet.CheckMultiByteChars := cbCheckMultibyteChars.Checked;
+    { log files }
+    lcSet . LogLevel := TLogLevel ( rgLogLevel . ItemIndex )
+    lcSet . LogPlace := TLogPlace ( rgLogDir . ItemIndex )
+    lcSet . SpecifiedDirectory := fsSpecifiedDirectory
+    lcSet . ViewLogAfterRun := cbViewLog . Checked
+    lcSet . LogTime := cbLogTime . Checked
 
-  { log files }
-  lcSet.LogLevel := TLogLevel(rgLogLevel.ItemIndex);
-  lcSet.LogPlace := TLogPlace(rgLogDir.ItemIndex);
-  lcSet.SpecifiedDirectory := fsSpecifiedDirectory;
-  lcSet.ViewLogAfterRun := cbViewLog.Checked;
-  lcSet.LogTime  := cbLogTime.Checked;
+    lcSet . BackupExtension := edtBackupExt . Text
+    lcSet . OutputExtension := edtOutputExt . Text
 
-  lcSet.BackupExtension := edtBackupExt.Text;
-  lcSet.OutputExtension := edtOutputExt.Text;
+    { exclusions }
+    lcSet . ExclusionsFiles . Assign ( mFiles . Lines )
+    lcSet . ExclusionsDirs . Assign ( mDirs . Lines )
 
-  { exclusions }
-  lcSet.ExclusionsFiles.Assign(mFiles.Lines);
-  lcSet.ExclusionsDirs.Assign(mDirs.Lines);
+    { IDE }
+    lcSet . EditorIntegration := cbEditorIntegration . Checked
+    lcSet . FormatAfterLoad := cbFormatAfterLoad . Checked
+    lcSet . FormatBeforeSave := cbFormatBeforeSave . Checked
 
-  { IDE }
-  lcSet.EditorIntegration := cbEditorIntegration.Checked;
-  lcSet.FormatAfterLoad  := cbFormatAfterLoad.Checked;
-  lcSet.FormatBeforeSave := cbFormatBeforeSave.Checked;
+    lcSet . WriteAll
 
-  lcSet.WriteAll;
-end;
+procedure TfmRegistrySettings . Execute:
+    ReadSettings
+    FormResize ( nil )
 
-procedure TfmRegistrySettings.Execute;
-begin
-  ReadSettings;
-  FormResize(nil);
+    pgPages . ActivePage := tsGeneral
 
-  pgPages.ActivePage := tsGeneral;
+    ShowModal
 
-  ShowModal;
-end;
+procedure TfmRegistrySettings . btnClearMRUClick ( Sender : TObject ):
+    GetRegSettings . ClearMRU
+    btnClearMRU . Enabled := False
 
-procedure TfmRegistrySettings.btnClearMRUClick(Sender: TObject);
-begin
-  GetRegSettings.ClearMRU;
-  btnClearMRU.Enabled := False;
-end;
-
-{$push}{$warn 5024 off}
-procedure TfmRegistrySettings.eSettingsFileKeyUp(Sender: TObject;
-  var Key: word; Shift: TShiftState);
-begin
-  if Key = VK_RETURN then
-    sbFileClick(Sender);
-end;
+{$push}
+{$warn 5024 off}
+procedure TfmRegistrySettings . eSettingsFileKeyUp ( Sender : TObject ; var Key : word ; Shift : TShiftState ):
+    if Key = VK_RETURN then:
+        sbFileClick ( Sender )
 {$pop}
 
-procedure TfmRegistrySettings.FormCreate(Sender: TObject);
-begin
-  Caption := lisCnfCaption;
-  tsGeneral.Caption := lisCnfTabGeneral;
-  tsLogFile.Caption := lisCnfTabLogFile;
-  tsExclusions.Caption := lisCnfTabExclusions;
-  //tsIde.Caption := lisCnfDelphiIDE;
-  label1.Caption := lisCnfGenConvertSettingsFile;
-  rgWriteSettingsFile.Caption := lisCnfGenWriteSettings;
-  rgWriteSettingsFile.Items[0] := lisCnfGenAlways;
-  rgWriteSettingsFile.Items[1] := lisCnfGenFail;
-  rgWriteSettingsFile.Items[2] := lisCnfGenNever;
-  rgShowParseTree.Caption := lisCnfGenShowParseTree;
-  rgShowParseTree.Items[0] := lisCnfGenAlways;
-  rgShowParseTree.Items[1] := lisCnfGenOnParseError;
-  rgShowParseTree.Items[2] := lisCnfGenNever;
-  //label2.Caption := lisCnfGenMru;
-  //btnClearMRU.Caption := lisCnfGenClearMru;
-  //cbCheckMultibyteChars.Caption := lisCnfGenCheckMultibyte;
+procedure TfmRegistrySettings . FormCreate ( Sender : TObject ):
+    Caption := lisCnfCaption
+    tsGeneral . Caption := lisCnfTabGeneral
+    tsLogFile . Caption := lisCnfTabLogFile
+    tsExclusions . Caption := lisCnfTabExclusions
+    //tsIde.Caption := lisCnfDelphiIDE;
+    label1 . Caption := lisCnfGenConvertSettingsFile
+    rgWriteSettingsFile . Caption := lisCnfGenWriteSettings
+    rgWriteSettingsFile . Items [ 0 ] := lisCnfGenAlways
+    rgWriteSettingsFile . Items [ 1 ] := lisCnfGenFail
+    rgWriteSettingsFile . Items [ 2 ] := lisCnfGenNever
+    rgShowParseTree . Caption := lisCnfGenShowParseTree
+    rgShowParseTree . Items [ 0 ] := lisCnfGenAlways
+    rgShowParseTree . Items [ 1 ] := lisCnfGenOnParseError
+    rgShowParseTree . Items [ 2 ] := lisCnfGenNever
+    //label2.Caption := lisCnfGenMru;
+    //btnClearMRU.Caption := lisCnfGenClearMru;
+    //cbCheckMultibyteChars.Caption := lisCnfGenCheckMultibyte;
 
-  rgLogLevel.Caption := lisCnfLogDetailLevel;
-  rgLogLevel.Items[0] := lisCnfLogErrorsOnly;
-  rgLogLevel.Items[1] := lisCnfLogFile;
-  rgLogLevel.Items[2] := lisCnfLogToken;
-  rgLogDir.Caption := lisCnfLogFileDir;
-  Label3.Caption := lisCnfLogSelectDir;
+    rgLogLevel . Caption := lisCnfLogDetailLevel
+    rgLogLevel . Items [ 0 ] := lisCnfLogErrorsOnly
+    rgLogLevel . Items [ 1 ] := lisCnfLogFile
+    rgLogLevel . Items [ 2 ] := lisCnfLogToken
+    rgLogDir . Caption := lisCnfLogFileDir
+    Label3 . Caption := lisCnfLogSelectDir
 
-  cbViewLog.Caption := lisCnfLogViewLog;
-  cbLogTime.Caption := lisCnfLogTime;
-  btnViewLog.Caption := lisCnfLogViewLogNow;
-  lblBackupFileExt.Caption := lisCnfLogBackupFileExt;
-  lblOutputFileExt.Caption := lisCnfLogOutputFileExt;
+    cbViewLog . Caption := lisCnfLogViewLog
+    cbLogTime . Caption := lisCnfLogTime
+    btnViewLog . Caption := lisCnfLogViewLogNow
+    lblBackupFileExt . Caption := lisCnfLogBackupFileExt
+    lblOutputFileExt . Caption := lisCnfLogOutputFileExt
 
-  lblFilesCaption.Caption := lisCnfExcludeFiles;
-  lblDirsCaption.Caption := lisCnfExcludeDirs;
+    lblFilesCaption . Caption := lisCnfExcludeFiles
+    lblDirsCaption . Caption := lisCnfExcludeDirs
 
-  //cbEditorIntegration.Caption := lisCnfIdeIntegration;
-  //cbFormatAfterLoad.Caption := lisCnfIdeFormatAfterLoad;
-  //cbFormatBeforeSave.Caption := lisCnfIdeFormatBeforeSave;
-end;
+    //cbEditorIntegration.Caption := lisCnfIdeIntegration;
+    //cbFormatAfterLoad.Caption := lisCnfIdeFormatAfterLoad;
+    //cbFormatBeforeSave.Caption := lisCnfIdeFormatBeforeSave;
 
-procedure TfmRegistrySettings.OKButtonClick(Sender: TObject);
-begin
-  WriteSettings;
-end;
+procedure TfmRegistrySettings . OKButtonClick ( Sender : TObject ):
+    WriteSettings
 
-procedure TfmRegistrySettings.sbFileClick(Sender: TObject);
-begin
-  dlgOpen.Filter := CONFIG_FILE_FILTERS;
-  dlgOpen.InitialDir := ExtractFilePath(eSettingsFile.Text);
-  dlgOpen.FileName := ExtractFileName(eSettingsFile.Text);
-  if dlgOpen.Execute then
-    eSettingsFile.Text := dlgOpen.FileName;
-end;
+procedure TfmRegistrySettings . sbFileClick ( Sender : TObject ):
+    dlgOpen . Filter := CONFIG_FILE_FILTERS
+    dlgOpen . InitialDir := ExtractFilePath ( eSettingsFile . Text )
+    dlgOpen . FileName := ExtractFileName ( eSettingsFile . Text )
+    if dlgOpen . Execute then:
+        eSettingsFile . Text := dlgOpen . FileName
 
-procedure TfmRegistrySettings.FormResize(Sender: TObject);
-const
-  SPACING = 8;
-  SMALL_SPACE = 4;
-begin
-  sbFile.Left := tsGeneral.ClientWidth - (sbFile.Width + SPACING);
-  eSettingsFile.Width := tsGeneral.ClientWidth -
-    (eSettingsFile.Left + sbFile.Width + SPACING + SMALL_SPACE);
+procedure TfmRegistrySettings . FormResize ( Sender : TObject ):
+    const
+        SPACING = 8
+        SMALL_SPACE = 4
+    sbFile . Left := tsGeneral . ClientWidth - ( sbFile . Width + SPACING )
+    eSettingsFile . Width := tsGeneral . ClientWidth - ( eSettingsFile . Left + sbFile . Width + SPACING + SMALL_SPACE )
 
-  rgLogDir.Width := tsGeneral.ClientWidth - (rgLogDir.Left + SPACING);
+    rgLogDir . Width := tsGeneral . ClientWidth - ( rgLogDir . Left + SPACING )
 
-  btnViewLog.Left := tsGeneral.ClientWidth - (btnViewLog.Width + SPACING);
-end;
+    btnViewLog . Left := tsGeneral . ClientWidth - ( btnViewLog . Width + SPACING )
 
-procedure TfmRegistrySettings.sbSpecifedDirClick(Sender: TObject);
-begin
-  dlgSelectDirectory.InitialDir := fsSpecifiedDirectory;
-  if (dlgSelectDirectory.Execute) then
-  begin
-    fsSpecifiedDirectory := IncludeTrailingPathDelimiter(
-      dlgSelectDirectory.FileName);
-    ShowDirs;
-  end;
-end;
+procedure TfmRegistrySettings . sbSpecifedDirClick ( Sender : TObject ):
+    dlgSelectDirectory . InitialDir := fsSpecifiedDirectory
+    if ( dlgSelectDirectory . Execute ) then:
+        fsSpecifiedDirectory := IncludeTrailingPathDelimiter ( dlgSelectDirectory . FileName )
+        ShowDirs
 
-procedure TfmRegistrySettings.btnViewLogClick(Sender: TObject);
-begin
-  GetRegSettings.ViewLog;
-end;
+procedure TfmRegistrySettings . btnViewLogClick ( Sender : TObject ):
+    GetRegSettings . ViewLog
 
-procedure TfmRegistrySettings.ShowDirs;
-begin
-  rgLogDir.Items[0] := Format(lisCnfLogTemp, [GetTempDir]);
-  rgLogDir.Items[1] := Format(lisCnfLogApplication, [IncludeTrailingPathDelimiter(
-    ExtractFileDir(ParamStr(0)))]);
-  rgLogDir.Items[2] := Format(lisCnfLogSpecified, [fsSpecifiedDirectory]);
-end;
+procedure TfmRegistrySettings . ShowDirs:
+    rgLogDir . Items [ 0 ] := Format ( lisCnfLogTemp , [ GetTempDir ] )
+    rgLogDir . Items [ 1 ] := Format ( lisCnfLogApplication , [ IncludeTrailingPathDelimiter ( ExtractFileDir ( ParamStr ( 0 ) ) ) ] )
+    rgLogDir . Items [ 2 ] := Format ( lisCnfLogSpecified , [ fsSpecifiedDirectory ] )
 
-procedure TfmRegistrySettings.tsExclusionsResize(Sender: TObject);
-const
-  SPACING = 8;
-begin
-  mFiles.Left  := SPACING;
-  mFiles.Width := tsExclusions.ClientWidth - (SPACING * 2);
+procedure TfmRegistrySettings . tsExclusionsResize ( Sender : TObject ):
+    const
+        SPACING = 8
+    mFiles . Left := SPACING
+    mFiles . Width := tsExclusions . ClientWidth - ( SPACING * 2 )
 
-  mDirs.Left  := SPACING;
-  mDirs.Width := tsExclusions.ClientWidth - (SPACING * 2);
-end;
+    mDirs . Left := SPACING
+    mDirs . Width := tsExclusions . ClientWidth - ( SPACING * 2 )
 
-procedure TfmRegistrySettings.cbFormatAfterLoadClick(Sender: TObject);
-begin
-  if cbFormatAfterLoad.Checked then
-    cbEditorIntegration.Checked := True;
-end;
+procedure TfmRegistrySettings . cbFormatAfterLoadClick ( Sender : TObject ):
+    if cbFormatAfterLoad . Checked then:
+        cbEditorIntegration . Checked := True
 
-procedure TfmRegistrySettings.cbFormatBeforeSaveClick(Sender: TObject);
-begin
-  if cbFormatBeforeSave.Checked then
-    cbEditorIntegration.Checked := True;
-end;
+procedure TfmRegistrySettings . cbFormatBeforeSaveClick ( Sender : TObject ):
+    if cbFormatBeforeSave . Checked then:
+        cbEditorIntegration . Checked := True
 
 end.

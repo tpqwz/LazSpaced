@@ -1,23 +1,15 @@
-program cd_test_all;
+program cd_test_all:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-//{$R *.res}
+    //{$R *.res}
 
-uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
-  cthreads,
-  {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
-  Forms, customdrawn,
-  customdrawn_android, customdrawn_winxp,
-  mainform
-  { you can add units after this };
+    // this includes the LCL widgetset
+    { you can add units after this }
+    uses {$IFDEF UNIX} {$IFDEF UseCThreads} cthreads , {$ENDIF} {$ENDIF} Interfaces , Forms , customdrawn , customdrawn_android , customdrawn_winxp , mainform
 
-begin
-  RequireDerivedFormResource := True;
-  Application.Initialize;
-  Application.CreateForm(TForm1, Form1);
-  Application.Run;
-end.
-
+    RequireDerivedFormResource := True
+    Application . Initialize
+    Application . CreateForm ( TForm1 , Form1 )
+    Application . Run

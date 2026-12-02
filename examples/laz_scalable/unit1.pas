@@ -1,30 +1,28 @@
-unit Unit1;
+unit Unit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls
 
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    ButtonHello: TButton;
-    ButtonClose: TButton;
-    Memo1: TMemo;
-    procedure ButtonCloseClick(Sender: TObject);
-    procedure ButtonHelloClick(Sender: TObject);
-  private
+    TForm1 = class ( TForm ):
+        ButtonHello : TButton
+        ButtonClose : TButton
+        Memo1 : TMemo
+        procedure ButtonCloseClick ( Sender : TObject )
+        procedure ButtonHelloClick ( Sender : TObject )
+        private
 
-  public
-
-  end;
+        public
 
 var
-  Form1: TForm1;
+    Form1 : TForm1
 
 implementation
 
@@ -32,15 +30,10 @@ implementation
 
 { TForm1 }
 
-procedure TForm1.ButtonHelloClick(Sender: TObject);
-begin
-  Memo1.Append('Hello');
-end;
+procedure TForm1 . ButtonHelloClick ( Sender : TObject ):
+    Memo1 . Append ( 'Hello' )
 
-procedure TForm1.ButtonCloseClick(Sender: TObject);
-begin
-  Close;
-end;
+procedure TForm1 . ButtonCloseClick ( Sender : TObject ):
+    Close
 
 end.
-

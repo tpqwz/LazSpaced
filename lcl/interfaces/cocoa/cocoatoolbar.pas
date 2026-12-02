@@ -1,4 +1,4 @@
-unit CocoaToolBar;
+unit CocoaToolBar
 
 {$if NOT defined(DisableCocoaModernForm)}
 
@@ -11,4 +11,3 @@ implementation
 end.
 
 {$endif}
-

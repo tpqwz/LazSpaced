@@ -18,224 +18,190 @@
  *                                                                         *
  ***************************************************************************
 }
-unit ProjPackCommon;
+unit ProjPackCommon
 
-{$mode objfpc}{$H+}
-{.$INTERFACES CORBA}   // No reference counting for IProjPack. (does not work)
+{$mode objfpc}
+{$H+}
+{.$INTERFACES CORBA}
+// No reference counting for IProjPack. (does not work)
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LazUtils
-  LazTracer, FileReferenceList,
-  // Codetools
-  DefineTemplates, CodeToolManager,
-  // IdeConfig
-  CompilerOptions;
+// LazUtils
+// Codetools
+// IdeConfig
+uses Classes , SysUtils , LazTracer , FileReferenceList , DefineTemplates , CodeToolManager , CompilerOptions
 
 type
 
-  TProjPackDefineTemplates = class;
+    TProjPackDefineTemplates = class
 
-  { IProjPack }
+    { IProjPack }
 
-  IProjPack = interface
-    function GetIDAsString: string;
-    function GetIDAsWord: string;
-    function GetBaseCompilerOptions: TBaseCompilerOptions;
-    function GetDefineTemplates: TProjPackDefineTemplates;
-    function GetSourceDirectories: TFileReferenceList;
-    function GetModified: boolean;
-    //function GetOutputDirectory: string;  // Proj/Pack have different params.
-    function NeedsDefineTemplates: boolean;
-    procedure AddPackageDependency(const PackageName: string);
-    //function FindDependencyByName(const PackageName: string): TPkgDependency;
-    function RemoveNonExistingFiles(RemoveFromUsesSection: boolean = true): boolean;
-    procedure SetModified(const AValue: boolean);
+    IProjPack = interface:
+        function GetIDAsString : string
+        function GetIDAsWord : string
+        function GetBaseCompilerOptions : TBaseCompilerOptions
+        function GetDefineTemplates : TProjPackDefineTemplates
+        function GetSourceDirectories : TFileReferenceList
+        function GetModified : boolean
+        //function GetOutputDirectory: string;  // Proj/Pack have different params.
+        function NeedsDefineTemplates : boolean
+        procedure AddPackageDependency ( const PackageName : string )
+        //function FindDependencyByName(const PackageName: string): TPkgDependency;
+        function RemoveNonExistingFiles ( RemoveFromUsesSection : boolean = true ) : boolean
+        procedure SetModified ( const AValue : boolean )
 
-    property IDAsString: string read GetIDAsString;
-    property IDAsWord: string read GetIDAsWord;
-    property BaseCompilerOptions: TBaseCompilerOptions read GetBaseCompilerOptions;
-    property DefineTemplates: TProjPackDefineTemplates read GetDefineTemplates;
-    property SourceDirectories: TFileReferenceList read GetSourceDirectories;
-  end;
+        property IDAsString : string read GetIDAsString
+        property IDAsWord : string read GetIDAsWord
+        property BaseCompilerOptions : TBaseCompilerOptions read GetBaseCompilerOptions
+        property DefineTemplates : TProjPackDefineTemplates read GetDefineTemplates
+        property SourceDirectories : TFileReferenceList read GetSourceDirectories
 
-  { TProjPackDefineTemplates }
+    { TProjPackDefineTemplates }
 
-  TProjPackDefineTemplatesFlag = (
-    ptfLoading,
-    ptfIsPackageTemplate,
-    ptfIDChanged,
-    ptfSourceDirsChanged,
-    ptfOutputDirChanged,
-    ptfCustomDefinesChanged
-    );
-  TProjPackDefineTemplatesFlags = set of TProjPackDefineTemplatesFlag;
+    TProjPackDefineTemplatesFlag = ( ptfLoading , ptfIsPackageTemplate , ptfIDChanged , ptfSourceDirsChanged , ptfOutputDirChanged , ptfCustomDefinesChanged )
+    TProjPackDefineTemplatesFlags = set of TProjPackDefineTemplatesFlag
 
-  TProjPackDefineTemplates = class
-  private
-    FOwner: IProjPack;
-    procedure InternalIDChanged;
-  protected
-    FActive: boolean;
-    FSrcDirectories: TDefineTemplate;
-    FSrcDirIf: TDefineTemplate;
-    FFlags: TProjPackDefineTemplatesFlags;
-    FMain: TDefineTemplate;
-    FOutputDir: TDefineTemplate;
-    FOutPutSrcPath: TDefineTemplate;
-    FUpdateLock: integer;
-    fLastSourceDirectories: TStringList;
-    fLastOutputDirSrcPathIDAsString: string;
-    fLastSourceDirsIDAsString: string;
-    fLastSourceDirStamp: integer;
-    FLastCustomOptions: string;
-    fLastUnitPath: string;
-    procedure SetActive(const AValue: boolean);
-    procedure UpdateMain; virtual; abstract;
-    function UpdateSrcDirIfDef: Boolean; virtual; abstract;
-    procedure UpdateSourceDirectories; virtual; abstract;
-    procedure UpdateOutputDirectory; virtual; abstract;
-    procedure UpdateDefinesForCustomDefines; virtual; abstract;
-    procedure ClearFlags; virtual; abstract;
-  public
-    constructor Create(AOwner: IProjPack);
-    destructor Destroy; override;
-    procedure Clear;
-    procedure BeginUpdate;
-    procedure EndUpdate;
-    procedure AllChanged(AActivating: boolean); virtual; abstract;
-    procedure IDChanged;
-    procedure SourceDirectoriesChanged;// a source directory was added/deleted
-    procedure OutputDirectoryChanged;// the path or the defines of the output dir changed
-    procedure CustomDefinesChanged;    // the defines of the source dirs changed
-  public
-    property Owner: IProjPack read FOwner;
-    property Main: TDefineTemplate read FMain;
-    property SrcDirectories: TDefineTemplate read FSrcDirectories;
-    property OutputDir: TDefineTemplate read FOutputDir;
-    property OutPutSrcPath: TDefineTemplate read FOutPutSrcPath;
-    property CustomDefines: TDefineTemplate read FSrcDirIf;
-    property Active: boolean read FActive write SetActive;
-  end;
-
+    TProjPackDefineTemplates = class:
+        private
+        FOwner : IProjPack
+        procedure InternalIDChanged
+        protected
+        FActive : boolean
+        FSrcDirectories : TDefineTemplate
+        FSrcDirIf : TDefineTemplate
+        FFlags : TProjPackDefineTemplatesFlags
+        FMain : TDefineTemplate
+        FOutputDir : TDefineTemplate
+        FOutPutSrcPath : TDefineTemplate
+        FUpdateLock : integer
+        fLastSourceDirectories : TStringList
+        fLastOutputDirSrcPathIDAsString : string
+        fLastSourceDirsIDAsString : string
+        fLastSourceDirStamp : integer
+        FLastCustomOptions : string
+        fLastUnitPath : string
+        procedure SetActive ( const AValue : boolean )
+        procedure UpdateMain; virtual; abstract;
+        function UpdateSrcDirIfDef : Boolean; virtual; abstract;
+        procedure UpdateSourceDirectories; virtual; abstract;
+        procedure UpdateOutputDirectory; virtual; abstract;
+        procedure UpdateDefinesForCustomDefines; virtual; abstract;
+        procedure ClearFlags; virtual; abstract;
+        public
+        constructor Create ( AOwner : IProjPack )
+        destructor Destroy; override;
+        procedure Clear
+        procedure BeginUpdate
+        procedure EndUpdate
+        procedure AllChanged ( AActivating : boolean ); virtual; abstract;
+        procedure IDChanged
+        procedure SourceDirectoriesChanged
+        // a source directory was added/deleted
+        procedure OutputDirectoryChanged
+        // the path or the defines of the output dir changed
+        procedure CustomDefinesChanged
+        // the defines of the source dirs changed
+        public
+        property Owner : IProjPack read FOwner
+        property Main : TDefineTemplate read FMain
+        property SrcDirectories : TDefineTemplate read FSrcDirectories
+        property OutputDir : TDefineTemplate read FOutputDir
+        property OutPutSrcPath : TDefineTemplate read FOutPutSrcPath
+        property CustomDefines : TDefineTemplate read FSrcDirIf
+        property Active : boolean read FActive write SetActive
 
 implementation
 
-constructor TProjPackDefineTemplates.Create(AOwner: IProjPack);
-begin
-  inherited Create;
-  FOwner:=AOwner;
-end;
+constructor TProjPackDefineTemplates . Create ( AOwner : IProjPack ):
+    inherited Create
+    FOwner := AOwner
 
-destructor TProjPackDefineTemplates.Destroy;
-begin
-  Clear;
-  FreeAndNil(fLastSourceDirectories);
-  inherited Destroy;
-end;
+destructor TProjPackDefineTemplates . Destroy:
+    Clear
+    FreeAndNil ( fLastSourceDirectories )
+    inherited Destroy
 
-procedure TProjPackDefineTemplates.Clear;
-begin
-  if FMain<>nil then begin
-    if (CodeToolBoss<>nil) then
-      CodeToolBoss.DefineTree.RemoveDefineTemplate(FMain);
-    FMain:=nil;
-    FSrcDirIf:=nil;
-    FSrcDirectories:=nil;
-    FOutputDir:=nil;
-    FOutPutSrcPath:=nil;
-    fLastOutputDirSrcPathIDAsString:='';
-    FLastCustomOptions:='';
-    fLastUnitPath:='';
-    fLastSourceDirsIDAsString:='';
-    if fLastSourceDirectories<>nil then
-      fLastSourceDirectories.Clear;
-    ClearFlags;
-  end;
-end;
+procedure TProjPackDefineTemplates . Clear:
+    if FMain <> nil then:
+        if ( CodeToolBoss <> nil ) then:
+            CodeToolBoss . DefineTree . RemoveDefineTemplate ( FMain )
+        FMain := nil
+        FSrcDirIf := nil
+        FSrcDirectories := nil
+        FOutputDir := nil
+        FOutPutSrcPath := nil
+        fLastOutputDirSrcPathIDAsString := ''
+        FLastCustomOptions := ''
+        fLastUnitPath := ''
+        fLastSourceDirsIDAsString := ''
+        if fLastSourceDirectories <> nil then:
+            fLastSourceDirectories . Clear
+        ClearFlags
 
-procedure TProjPackDefineTemplates.BeginUpdate;
-begin
-  inc(FUpdateLock);
-end;
+procedure TProjPackDefineTemplates . BeginUpdate:
+    inc ( FUpdateLock )
 
-procedure TProjPackDefineTemplates.EndUpdate;
-begin
-  if FUpdateLock=0 then RaiseGDBException('TProjPackDefineTemplates.EndUpdate');
-  dec(FUpdateLock);
-  if FUpdateLock=0 then begin
-    if FFlags * [ptfIsPackageTemplate,ptfIDChanged]  // AND
-              = [ptfIsPackageTemplate,ptfIDChanged] then
-      InternalIDChanged;
-    if ptfSourceDirsChanged in FFlags then SourceDirectoriesChanged;
-    if ptfOutputDirChanged in FFlags then OutputDirectoryChanged;
-    if ptfCustomDefinesChanged in FFlags then CustomDefinesChanged;
-  end;
-end;
+procedure TProjPackDefineTemplates . EndUpdate:
+    if FUpdateLock = 0 then:
+        RaiseGDBException ( 'TProjPackDefineTemplates.EndUpdate' )
+    dec ( FUpdateLock )
+    if FUpdateLock = 0 then:
+        // AND
+        if FFlags * [ ptfIsPackageTemplate , ptfIDChanged ] = [ ptfIsPackageTemplate , ptfIDChanged ] then:
+            InternalIDChanged
+        if ptfSourceDirsChanged in FFlags then:
+            SourceDirectoriesChanged
+        if ptfOutputDirChanged in FFlags then:
+            OutputDirectoryChanged
+        if ptfCustomDefinesChanged in FFlags then:
+            CustomDefinesChanged
 
-procedure TProjPackDefineTemplates.SetActive(const AValue: boolean);
-begin
-  if FActive=AValue then exit;
-  FActive:=AValue;
-  if FActive then
-    AllChanged(true)
-  else
-    Clear;
-end;
+procedure TProjPackDefineTemplates . SetActive ( const AValue : boolean ):
+    if FActive = AValue then:
+        exit
+    FActive := AValue
+    if FActive then:
+        AllChanged ( true )
+    else:
+        Clear
 
-procedure TProjPackDefineTemplates.InternalIDChanged;
-// Called only from EndUpdate.
-begin
-  Exclude(FFlags,ptfIDChanged);
-  UpdateMain;
-end;
+procedure TProjPackDefineTemplates . InternalIDChanged:
+    // Called only from EndUpdate.
+    Exclude ( FFlags , ptfIDChanged )
+    UpdateMain
 
-procedure TProjPackDefineTemplates.IDChanged;
-begin
-  if FUpdateLock>0 then begin
-    FFlags:=FFlags+[ptfIDChanged, ptfSourceDirsChanged, ptfOutputDirChanged,
-                    ptfCustomDefinesChanged];
-    exit;
-  end;
-  Exclude(FFlags,ptfIDChanged);
-  UpdateMain;
-  SourceDirectoriesChanged;
-  OutputDirectoryChanged;
-  CustomDefinesChanged;
-end;
+procedure TProjPackDefineTemplates . IDChanged:
+    if FUpdateLock > 0 then:
+        FFlags := FFlags + [ ptfIDChanged , ptfSourceDirsChanged , ptfOutputDirChanged , ptfCustomDefinesChanged ]
+        exit
+    Exclude ( FFlags , ptfIDChanged )
+    UpdateMain
+    SourceDirectoriesChanged
+    OutputDirectoryChanged
+    CustomDefinesChanged
 
-procedure TProjPackDefineTemplates.SourceDirectoriesChanged;
-begin
-  if FUpdateLock>0 then begin
-    Include(FFlags,ptfSourceDirsChanged);
-    exit;
-  end;
-  Exclude(FFlags,ptfSourceDirsChanged);
-  UpdateSourceDirectories;
-end;
+procedure TProjPackDefineTemplates . SourceDirectoriesChanged:
+    if FUpdateLock > 0 then:
+        Include ( FFlags , ptfSourceDirsChanged )
+        exit
+    Exclude ( FFlags , ptfSourceDirsChanged )
+    UpdateSourceDirectories
 
-procedure TProjPackDefineTemplates.OutputDirectoryChanged;
-begin
-  if FUpdateLock>0 then begin
-    Include(FFlags,ptfOutputDirChanged);
-    exit;
-  end;
-  Exclude(FFlags,ptfOutputDirChanged);
-  UpdateOutputDirectory;
-end;
+procedure TProjPackDefineTemplates . OutputDirectoryChanged:
+    if FUpdateLock > 0 then:
+        Include ( FFlags , ptfOutputDirChanged )
+        exit
+    Exclude ( FFlags , ptfOutputDirChanged )
+    UpdateOutputDirectory
 
-procedure TProjPackDefineTemplates.CustomDefinesChanged;
-begin
-  if FUpdateLock>0 then begin
-    Include(FFlags,ptfCustomDefinesChanged);
-    exit;
-  end;
-  Exclude(FFlags,ptfCustomDefinesChanged);
-  UpdateDefinesForCustomDefines; // maybe custom defines changed
-end;
-
+procedure TProjPackDefineTemplates . CustomDefinesChanged:
+    if FUpdateLock > 0 then:
+        Include ( FFlags , ptfCustomDefinesChanged )
+        exit
+    Exclude ( FFlags , ptfCustomDefinesChanged )
+    UpdateDefinesForCustomDefines
+    // maybe custom defines changed
 
 end.
-

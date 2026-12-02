@@ -18,41 +18,36 @@
  *                                                                         *
  ***************************************************************************
 }
-unit codetools_wordpolicy_options;
+unit codetools_wordpolicy_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  SysUtils,
-  // LCL
-  ExtCtrls, StdCtrls,
-  // CodeTools
-  SourceChanger,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf,
-  // IDE
-  CodeToolsOptions, LazarusIDEStrConsts;
+// LCL
+// CodeTools
+// IdeIntf
+// IDE
+uses SysUtils , ExtCtrls , StdCtrls , SourceChanger , IDEOptionsIntf , IDEOptEditorIntf , CodeToolsOptions , LazarusIDEStrConsts
 
 type
 
-  { TCodetoolsWordPolicyOptionsFrame }
+    { TCodetoolsWordPolicyOptionsFrame }
 
-  TCodetoolsWordPolicyOptionsFrame = class(TAbstractIDEOptionsEditor)
-    WordExceptionsMemo: TMemo;
-    WordExceptionsGroupBox: TGroupBox;
-    IdentifierPolicyRadioGroup: TRadioGroup;
-    KeyWordPolicyRadioGroup: TRadioGroup;
-  private
-    { private declarations }
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings(AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings(AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TCodetoolsWordPolicyOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        WordExceptionsMemo : TMemo
+        WordExceptionsGroupBox : TGroupBox
+        IdentifierPolicyRadioGroup : TRadioGroup
+        KeyWordPolicyRadioGroup : TRadioGroup
+        private
+        { private declarations }
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
@@ -60,99 +55,81 @@ implementation
 
 { TCodetoolsWordPolicyOptionsFrame }
 
-function TCodetoolsWordPolicyOptionsFrame.GetTitle: String;
-begin
-  Result := dlgWordsPolicies;
-end;
+function TCodetoolsWordPolicyOptionsFrame . GetTitle : String:
+    Result := dlgWordsPolicies
 
-procedure TCodetoolsWordPolicyOptionsFrame.Setup(
-  ADialog: TAbstractOptionsEditorDialog);
-begin
-  with KeyWordPolicyRadioGroup do begin
-    Caption:=dlgKeywordPolicy ;
-    with Items do begin
-      BeginUpdate;
-      Add(dlgEnvNone);
-      Add(dlgCDTLower);
-      Add(dlgCDTUPPERCASE);
-      Add(dlg1UP2low);
-      EndUpdate;
-    end;
-  end;
+procedure TCodetoolsWordPolicyOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    with KeyWordPolicyRadioGroup do:
+        Caption := dlgKeywordPolicy
+        with Items do:
+            BeginUpdate
+            Add ( dlgEnvNone )
+            Add ( dlgCDTLower )
+            Add ( dlgCDTUPPERCASE )
+            Add ( dlg1UP2low )
+            EndUpdate
 
-  with IdentifierPolicyRadioGroup do begin
-    Caption:=dlgIdentifierPolicy;
-    with Items do begin
-      BeginUpdate;
-      Add(dlgEnvNone);
-      Add(dlgCDTLower);
-      Add(dlgCDTUPPERCASE);
-      Add(dlg1UP2low);
-      EndUpdate;
-    end;
-  end;
+    with IdentifierPolicyRadioGroup do:
+        Caption := dlgIdentifierPolicy
+        with Items do:
+            BeginUpdate
+            Add ( dlgEnvNone )
+            Add ( dlgCDTLower )
+            Add ( dlgCDTUPPERCASE )
+            Add ( dlg1UP2low )
+            EndUpdate
 
-  WordExceptionsGroupBox.Caption := dlgWordExceptions;
-end;
+    WordExceptionsGroupBox . Caption := dlgWordExceptions
 
-procedure TCodetoolsWordPolicyOptionsFrame.ReadSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TCodetoolsOptions do
-  begin
-    case KeyWordPolicy of
-      wpLowerCase:
-        KeyWordPolicyRadioGroup.ItemIndex:=1;
-      wpUpperCase:
-        KeyWordPolicyRadioGroup.ItemIndex:=2;
-      wpLowerCaseFirstLetterUp:
-        KeyWordPolicyRadioGroup.ItemIndex:=3;
-    else
-      // wpNone
-      KeyWordPolicyRadioGroup.ItemIndex:=0;
-    end;
-    case IdentifierPolicy of
-      wpLowerCase:
-        IdentifierPolicyRadioGroup.ItemIndex:=1;
-      wpUpperCase:
-        IdentifierPolicyRadioGroup.ItemIndex:=2;
-      wpLowerCaseFirstLetterUp:
-        IdentifierPolicyRadioGroup.ItemIndex:=3;
-    else
-      // wpNone
-      IdentifierPolicyRadioGroup.ItemIndex:=0;
-    end;
-    WordExceptionsMemo.Lines.Assign(WordPolicyExceptions);
-  end;
-end;
+procedure TCodetoolsWordPolicyOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TCodetoolsOptions do:
+        case KeyWordPolicy of:
+            wpLowerCase:
+                KeyWordPolicyRadioGroup . ItemIndex := 1
+            wpUpperCase:
+                KeyWordPolicyRadioGroup . ItemIndex := 2
+            wpLowerCaseFirstLetterUp:
+                KeyWordPolicyRadioGroup . ItemIndex := 3
+            else:
+                // wpNone
+                KeyWordPolicyRadioGroup . ItemIndex := 0
+        case IdentifierPolicy of:
+            wpLowerCase:
+                IdentifierPolicyRadioGroup . ItemIndex := 1
+            wpUpperCase:
+                IdentifierPolicyRadioGroup . ItemIndex := 2
+            wpLowerCaseFirstLetterUp:
+                IdentifierPolicyRadioGroup . ItemIndex := 3
+            else:
+                // wpNone
+                IdentifierPolicyRadioGroup . ItemIndex := 0
+        WordExceptionsMemo . Lines . Assign ( WordPolicyExceptions )
 
-procedure TCodetoolsWordPolicyOptionsFrame.WriteSettings(
-  AOptions: TAbstractIDEOptions);
-begin
-  with AOptions as TCodetoolsOptions do
-  begin
-    case KeyWordPolicyRadioGroup.ItemIndex of
-      0: KeyWordPolicy:=wpNone;
-      1: KeyWordPolicy:=wpLowerCase;
-      2: KeyWordPolicy:=wpUpperCase;
-      3: KeyWordPolicy:=wpLowerCaseFirstLetterUp;
-    end;
-    case IdentifierPolicyRadioGroup.ItemIndex of
-      0: IdentifierPolicy:=wpNone;
-      1: IdentifierPolicy:=wpLowerCase;
-      2: IdentifierPolicy:=wpUpperCase;
-      3: IdentifierPolicy:=wpLowerCaseFirstLetterUp;
-    end;
-    WordPolicyExceptions.Assign(WordExceptionsMemo.Lines);
-  end;
-end;
+procedure TCodetoolsWordPolicyOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
+    with AOptions as TCodetoolsOptions do:
+        case KeyWordPolicyRadioGroup . ItemIndex of:
+            0:
+                KeyWordPolicy := wpNone
+            1:
+                KeyWordPolicy := wpLowerCase
+            2:
+                KeyWordPolicy := wpUpperCase
+            3:
+                KeyWordPolicy := wpLowerCaseFirstLetterUp
+        case IdentifierPolicyRadioGroup . ItemIndex of:
+            0:
+                IdentifierPolicy := wpNone
+            1:
+                IdentifierPolicy := wpLowerCase
+            2:
+                IdentifierPolicy := wpUpperCase
+            3:
+                IdentifierPolicy := wpLowerCaseFirstLetterUp
+        WordPolicyExceptions . Assign ( WordExceptionsMemo . Lines )
 
-class function TCodetoolsWordPolicyOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TCodetoolsOptions;
-end;
+class function TCodetoolsWordPolicyOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TCodetoolsOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupCodetools, TCodetoolsWordPolicyOptionsFrame, CdtOptionsWords);
+RegisterIDEOptionsEditor ( GroupCodetools , TCodetoolsWordPolicyOptionsFrame , CdtOptionsWords )
 end.
-

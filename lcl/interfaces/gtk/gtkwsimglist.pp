@@ -14,23 +14,21 @@
   for details about the license.
  *****************************************************************************
 }
-unit GtkWSImgList;
+unit GtkWSImgList
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  ImgList, WSImgList, WSLCLClasses;
+uses ImgList , WSImgList , WSLCLClasses
 
 type
 
-  { TGtkWSCustomImageList }
+    { TGtkWSCustomImageList }
 
-  TGtkWSCustomImageListResolution = class(TWSCustomImageListResolution)
-  published
-  end;
-
+    TGtkWSCustomImageListResolution = class ( TWSCustomImageListResolution ):
+        published
 
 implementation
 

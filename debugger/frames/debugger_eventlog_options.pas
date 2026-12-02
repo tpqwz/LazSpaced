@@ -18,293 +18,245 @@
  *                                                                         *
  ***************************************************************************
 }
-unit debugger_eventlog_options;
+unit debugger_eventlog_options
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils,
-  // LCL
-  LCLType, LCLIntf, Forms, StdCtrls, Spin, CheckLst, ComCtrls, ColorBox, Graphics,
-  // DebuggerIntf
-  DbgIntfDebuggerBase,
-  // IdeIntf
-  IDEOptionsIntf, IDEOptEditorIntf,
-  // IdeDebugger
-  Debugger, IdeDebuggerOpts, EnvDebuggerOptions,
-  // IDE
-  LazarusIDEStrConsts;
+// LCL
+// DebuggerIntf
+// IdeIntf
+// IdeDebugger
+// IDE
+uses Classes , SysUtils , LCLType , LCLIntf , Forms , StdCtrls , Spin , CheckLst , ComCtrls , ColorBox , Graphics , DbgIntfDebuggerBase , IDEOptionsIntf , IDEOptEditorIntf , Debugger , IdeDebuggerOpts , EnvDebuggerOptions , LazarusIDEStrConsts
 
 type
-  { TDebuggerEventLogOptionsFrame }
+    { TDebuggerEventLogOptionsFrame }
 
-  TDebuggerEventLogOptionsFrame = class(TAbstractIDEOptionsEditor)
-    BackGroundColorBox: TColorBox;
-    BackGroundLabel: TLabel;
-    cbMessages: TCheckListBox;
-    chkUseEventLogColors: TCheckBox;
-    chkClearLogOnRun: TCheckBox;
-    chkLimitLinecount: TCheckBox;
-    ColorTree: TTreeView;
-    ForegroundColorBox: TColorBox;
-    ForeGroundLabel: TLabel;
-    gbGeneral: TGroupBox;
-    gbMessages: TGroupBox;
-    gbColors: TGroupBox;
-    seLimitLinecount: TSpinEdit;
-    procedure chkLimitLinecountChange(Sender: TObject);
-    procedure chkUseEventLogColorsChange(Sender: TObject);
-    procedure ColorTreeAdvancedCustomDrawItem(Sender: TCustomTreeView;
-      Node: TTreeNode; State: TCustomDrawState; Stage: TCustomDrawStage;
-      var {%H-}PaintImages, DefaultDraw: Boolean);
-    procedure ColorTreeChange(Sender: TObject; {%H-}Node: TTreeNode);
-    procedure ColorTreeClick(Sender: TObject);
-    procedure GeneralColorBoxOnChange(Sender: TObject);
-  private
-    FColors: array[TDBGEventType] of TDebuggerEventLogColor;
-    class function GetCategoryStr(ACategory: TDBGEventCategory): String;
-    procedure UpdateSelectedColor;
-  public
-    function GetTitle: String; override;
-    procedure Setup({%H-}ADialog: TAbstractOptionsEditorDialog); override;
-    procedure ReadSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    procedure WriteSettings({%H-}AOptions: TAbstractIDEOptions); override;
-    class function SupportedOptionsClass: TAbstractIDEOptionsClass; override;
-  end;
+    TDebuggerEventLogOptionsFrame = class ( TAbstractIDEOptionsEditor ):
+        BackGroundColorBox : TColorBox
+        BackGroundLabel : TLabel
+        cbMessages : TCheckListBox
+        chkUseEventLogColors : TCheckBox
+        chkClearLogOnRun : TCheckBox
+        chkLimitLinecount : TCheckBox
+        ColorTree : TTreeView
+        ForegroundColorBox : TColorBox
+        ForeGroundLabel : TLabel
+        gbGeneral : TGroupBox
+        gbMessages : TGroupBox
+        gbColors : TGroupBox
+        seLimitLinecount : TSpinEdit
+        procedure chkLimitLinecountChange ( Sender : TObject )
+        procedure chkUseEventLogColorsChange ( Sender : TObject )
+        procedure ColorTreeAdvancedCustomDrawItem ( Sender : TCustomTreeView ; Node : TTreeNode ; State : TCustomDrawState ; Stage : TCustomDrawStage ; var {%H-} PaintImages , DefaultDraw : Boolean )
+        procedure ColorTreeChange ( Sender : TObject ; {%H-} Node : TTreeNode )
+        procedure ColorTreeClick ( Sender : TObject )
+        procedure GeneralColorBoxOnChange ( Sender : TObject )
+        private
+        FColors : array [ TDBGEventType ] of TDebuggerEventLogColor
+        class function GetCategoryStr ( ACategory : TDBGEventCategory ) : String
+        procedure UpdateSelectedColor
+        public
+        function GetTitle : String; override;
+        procedure Setup ( {%H-} ADialog : TAbstractOptionsEditorDialog ); override;
+        procedure ReadSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        procedure WriteSettings ( {%H-} AOptions : TAbstractIDEOptions ); override;
+        class function SupportedOptionsClass : TAbstractIDEOptionsClass; override;
 
 implementation
 
 {$R *.lfm}
 
 const
-  COLOR_NODE_PREFIX = ' abc  ';
+    COLOR_NODE_PREFIX = ' abc '
 
-{ TDebuggerEventLogOptionsFrame }
+    { TDebuggerEventLogOptionsFrame }
 
-procedure TDebuggerEventLogOptionsFrame.ColorTreeAdvancedCustomDrawItem(
-  Sender: TCustomTreeView; Node: TTreeNode; State: TCustomDrawState;
-  Stage: TCustomDrawStage; var PaintImages, DefaultDraw: Boolean);
-var
-  NodeRect: TRect;
-  FullAbcWidth, AbcWidth: Integer;
-  TextY, OldHeight: Integer;
-  s: String;
-begin
-  DefaultDraw := Stage <> cdPostPaint;
-  if DefaultDraw then
-    Exit;
+procedure TDebuggerEventLogOptionsFrame . ColorTreeAdvancedCustomDrawItem ( Sender : TCustomTreeView ; Node : TTreeNode ; State : TCustomDrawState ; Stage : TCustomDrawStage ; var PaintImages , DefaultDraw : Boolean ):
+    var
+        NodeRect : TRect
+        FullAbcWidth , AbcWidth : Integer
+        TextY , OldHeight : Integer
+        s : String
+    DefaultDraw := Stage <> cdPostPaint
+    if DefaultDraw then:
+        Exit
 
-  // Draw node background and name
-  if cdsSelected in State then
-  begin
-    Sender.Canvas.Brush.Color := Sender.SelectionColor;
-    Sender.Canvas.Font.Color := InvertColor(Sender.SelectionColor);
-  end
-  else
-  begin
-    Sender.Canvas.Brush.Color := Sender.Color;
-    Sender.Canvas.Font.Color := Sender.Font.Color;
-  end;
-  NodeRect := Node.DisplayRect(True);
-  FullAbcWidth := Sender.Canvas.TextExtent(COLOR_NODE_PREFIX).cx;
-  Inc(NodeRect.Right, FullAbcWidth);
-  TextY := (NodeRect.Top + NodeRect.Bottom - Sender.Canvas.TextHeight(Node.Text)) div 2;
-  Sender.Canvas.FillRect(NodeRect);
-  Sender.Canvas.TextOut(NodeRect.Left + FullAbcWidth, TextY, Node.Text);
+    // Draw node background and name
+    if cdsSelected in State then:
+        Sender . Canvas . Brush . Color := Sender . SelectionColor
+        Sender . Canvas . Font . Color := InvertColor ( Sender . SelectionColor )
+    else:
+        Sender . Canvas . Brush . Color := Sender . Color
+        Sender . Canvas . Font . Color := Sender . Font . Color
+    NodeRect := Node . DisplayRect ( True )
+    FullAbcWidth := Sender . Canvas . TextExtent ( COLOR_NODE_PREFIX ) . cx
+    Inc ( NodeRect . Right , FullAbcWidth )
+    TextY := ( NodeRect . Top + NodeRect . Bottom - Sender . Canvas . TextHeight ( Node . Text ) ) div 2
+    Sender . Canvas . FillRect ( NodeRect )
+    Sender . Canvas . TextOut ( NodeRect . Left + FullAbcWidth , TextY , Node . Text )
 
-  // Draw preview box - Background
-  Sender.Canvas.Brush.Color := FColors[TDBGEventType(Node.Index)].Background;
-  Sender.Canvas.FillRect(NodeRect.Left + 2, NodeRect.Top + 2, NodeRect.Left+FullAbcWidth - 2, NodeRect.Bottom - 2);
+    // Draw preview box - Background
+    Sender . Canvas . Brush . Color := FColors [ TDBGEventType ( Node . Index ) ] . Background
+    Sender . Canvas . FillRect ( NodeRect . Left + 2 , NodeRect . Top + 2 , NodeRect . Left + FullAbcWidth - 2 , NodeRect . Bottom - 2 )
 
-  s := 'abc';
-  Sender.Canvas.Font.Color := FColors[TDBGEventType(Node.Index)].Foreground;
-  OldHeight := Sender.Canvas.Font.Height;
-  Sender.Canvas.Font.Height := -(NodeRect.Bottom - NodeRect.Top - 7);
-  TextY := (NodeRect.Top + NodeRect.Bottom - canvas.TextHeight(s)) div 2;
-  AbcWidth := Sender.Canvas.TextExtent(s).cx;
-  SetBkMode(Sender.Canvas.Handle, TRANSPARENT);
-  Sender.Canvas.TextOut(NodeRect.Left+(FullAbcWidth - AbcWidth) div 2, TextY, s);
-  SetBkMode(Sender.Canvas.Handle, OPAQUE);
-  Sender.Canvas.Font.Height := OldHeight;
-end;
+    s := 'abc'
+    Sender . Canvas . Font . Color := FColors [ TDBGEventType ( Node . Index ) ] . Foreground
+    OldHeight := Sender . Canvas . Font . Height
+    Sender . Canvas . Font . Height := - ( NodeRect . Bottom - NodeRect . Top - 7 )
+    TextY := ( NodeRect . Top + NodeRect . Bottom - canvas . TextHeight ( s ) ) div 2
+    AbcWidth := Sender . Canvas . TextExtent ( s ) . cx
+    SetBkMode ( Sender . Canvas . Handle , TRANSPARENT )
+    Sender . Canvas . TextOut ( NodeRect . Left + ( FullAbcWidth - AbcWidth ) div 2 , TextY , s )
+    SetBkMode ( Sender . Canvas . Handle , OPAQUE )
+    Sender . Canvas . Font . Height := OldHeight
 
-procedure TDebuggerEventLogOptionsFrame.ColorTreeChange(Sender: TObject;
-  Node: TTreeNode);
-begin
-  UpdateSelectedColor;
-end;
+procedure TDebuggerEventLogOptionsFrame . ColorTreeChange ( Sender : TObject ; Node : TTreeNode ):
+    UpdateSelectedColor
 
-procedure TDebuggerEventLogOptionsFrame.ColorTreeClick(Sender: TObject);
-begin
-  UpdateSelectedColor;
-end;
+procedure TDebuggerEventLogOptionsFrame . ColorTreeClick ( Sender : TObject ):
+    UpdateSelectedColor
 
-procedure TDebuggerEventLogOptionsFrame.GeneralColorBoxOnChange(Sender: TObject);
-begin
-  if Assigned(ColorTree.Selected) then
-  begin
-    if (Sender = ForegroundColorBox) then
-      FColors[TDBGEventType(ColorTree.Selected.Index)].Foreground := ForeGroundColorBox.Selected;
-    if Sender = BackGroundColorBox then
-      FColors[TDBGEventType(ColorTree.Selected.Index)].Background := BackGroundColorBox.Selected;
-    ColorTree.Invalidate;
-  end;
-end;
+procedure TDebuggerEventLogOptionsFrame . GeneralColorBoxOnChange ( Sender : TObject ):
+    if Assigned ( ColorTree . Selected ) then:
+        if ( Sender = ForegroundColorBox ) then:
+            FColors [ TDBGEventType ( ColorTree . Selected . Index ) ] . Foreground := ForeGroundColorBox . Selected
+        if Sender = BackGroundColorBox then:
+            FColors [ TDBGEventType ( ColorTree . Selected . Index ) ] . Background := BackGroundColorBox . Selected
+        ColorTree . Invalidate
 
-procedure TDebuggerEventLogOptionsFrame.chkUseEventLogColorsChange(Sender: TObject);
-begin
-  ColorTree.Enabled := chkUseEventLogColors.Checked;
-  ForeGroundLabel.Enabled := chkUseEventLogColors.Checked;
-  BackGroundLabel.Enabled := chkUseEventLogColors.Checked;
-  ForegroundColorBox.Enabled := chkUseEventLogColors.Checked;
-  BackGroundColorBox.Enabled := chkUseEventLogColors.Checked;
-end;
+procedure TDebuggerEventLogOptionsFrame . chkUseEventLogColorsChange ( Sender : TObject ):
+    ColorTree . Enabled := chkUseEventLogColors . Checked
+    ForeGroundLabel . Enabled := chkUseEventLogColors . Checked
+    BackGroundLabel . Enabled := chkUseEventLogColors . Checked
+    ForegroundColorBox . Enabled := chkUseEventLogColors . Checked
+    BackGroundColorBox . Enabled := chkUseEventLogColors . Checked
 
-procedure TDebuggerEventLogOptionsFrame.chkLimitLinecountChange(Sender: TObject);
-begin
-  seLimitLinecount.Enabled := (Sender as TCheckBox).Checked;
-end;
+procedure TDebuggerEventLogOptionsFrame . chkLimitLinecountChange ( Sender : TObject ):
+    seLimitLinecount . Enabled := ( Sender as TCheckBox ) . Checked
 
-class function TDebuggerEventLogOptionsFrame.GetCategoryStr(ACategory: TDBGEventCategory): String;
-begin
-  case ACategory of
-    ecBreakpoint: Result := lisDebugOptionsFrmBreakpoint;
-    ecProcess: Result := lisDebugOptionsFrmProcess;
-    ecThread: Result := lisDebugOptionsFrmThread;
-    ecModule: Result := lisDebugOptionsFrmModule;
-    ecOutput: Result := lisDebugOptionsFrmOutput;
-    ecWindows: Result := lisDebugOptionsFrmWindows;
-    ecDebugger: Result := lisDebugOptionsFrmDebugger;
-  else
-    Result := '???';
-  end;
-end;
+class function TDebuggerEventLogOptionsFrame . GetCategoryStr ( ACategory : TDBGEventCategory ) : String:
+    case ACategory of:
+        ecBreakpoint:
+            Result := lisDebugOptionsFrmBreakpoint
+        ecProcess:
+            Result := lisDebugOptionsFrmProcess
+        ecThread:
+            Result := lisDebugOptionsFrmThread
+        ecModule:
+            Result := lisDebugOptionsFrmModule
+        ecOutput:
+            Result := lisDebugOptionsFrmOutput
+        ecWindows:
+            Result := lisDebugOptionsFrmWindows
+        ecDebugger:
+            Result := lisDebugOptionsFrmDebugger
+        else:
+            Result := '???'
 
-procedure TDebuggerEventLogOptionsFrame.UpdateSelectedColor;
-begin
-  ForegroundColorBox.Enabled := Assigned(ColorTree.Selected);
-  BackGroundColorBox.Enabled := Assigned(ColorTree.Selected);
-  if Assigned(ColorTree.Selected) then
-  begin
-    ForegroundColorBox.Selected := FColors[TDBGEventType(ColorTree.Selected.Index)].Foreground;
-    BackgroundColorBox.Selected := FColors[TDBGEventType(ColorTree.Selected.Index)].Background;
-  end;
-end;
+procedure TDebuggerEventLogOptionsFrame . UpdateSelectedColor:
+    ForegroundColorBox . Enabled := Assigned ( ColorTree . Selected )
+    BackGroundColorBox . Enabled := Assigned ( ColorTree . Selected )
+    if Assigned ( ColorTree . Selected ) then:
+        ForegroundColorBox . Selected := FColors [ TDBGEventType ( ColorTree . Selected . Index ) ] . Foreground
+        BackgroundColorBox . Selected := FColors [ TDBGEventType ( ColorTree . Selected . Index ) ] . Background
 
-function TDebuggerEventLogOptionsFrame.GetTitle: String;
-begin
-  Result := lisDebugOptionsFrmEventLog;
-end;
+function TDebuggerEventLogOptionsFrame . GetTitle : String:
+    Result := lisDebugOptionsFrmEventLog
 
-procedure TDebuggerEventLogOptionsFrame.Setup(ADialog: TAbstractOptionsEditorDialog);
-var
-  Category: TDBGEventCategory;
-  i: TDBGEventType;
-  DBGEventNames: array[TDBGEventType] of string;
-begin
-  // general
-  gbGeneral.Caption := lisGeneral;
-  chkClearLogOnRun.Caption := lisDebugOptionsFrmClearLogOnRun;
-  chkLimitLinecount.Caption := lisDebugOptionsFrmLimitLinecountTo;
+procedure TDebuggerEventLogOptionsFrame . Setup ( ADialog : TAbstractOptionsEditorDialog ):
+    var
+        Category : TDBGEventCategory
+        i : TDBGEventType
+        DBGEventNames : array [ TDBGEventType ] of string
+    // general
+    gbGeneral . Caption := lisGeneral
+    chkClearLogOnRun . Caption := lisDebugOptionsFrmClearLogOnRun
+    chkLimitLinecount . Caption := lisDebugOptionsFrmLimitLinecountTo
 
-  // messages
-  gbMessages.Caption := lisMenuViewMessages;
-  for Category := Low(TDBGEventCategory) to High(TDBGEventCategory) do
-    cbMessages.Items.Add(GetCategoryStr(Category));
+    // messages
+    gbMessages . Caption := lisMenuViewMessages
+    for Category := Low ( TDBGEventCategory ) to High ( TDBGEventCategory ) do:
+        cbMessages . Items . Add ( GetCategoryStr ( Category ) )
 
-  // colors
-  gbColors.Caption := dlgColors;
-  chkUseEventLogColors.Caption := lisDebugOptionsFrmUseEventLogColors;
-  ForeGroundLabel.Caption := dlgForecolor;
-  BackGroundLabel.Caption := dlgBackColor;
+    // colors
+    gbColors . Caption := dlgColors
+    chkUseEventLogColors . Caption := lisDebugOptionsFrmUseEventLogColors
+    ForeGroundLabel . Caption := dlgForecolor
+    BackGroundLabel . Caption := dlgBackColor
 
-  DBGEventNames[etDefault             ] := lisDBGENDefaultColor;
-  DBGEventNames[etBreakpointEvaluation] := lisDBGENBreakpointEvaluation;
-  DBGEventNames[etBreakpointHit       ] := lisDBGENBreakpointHit;
-  DBGEventNames[etBreakpointMessage   ] := lisDBGENBreakpointMessage;
-  DBGEventNames[etBreakpointStackDump ] := lisDBGENBreakpointStackDump;
-  DBGEventNames[etExceptionRaised     ] := lisDBGENExceptionRaised;
-  DBGEventNames[etModuleLoad          ] := lisDBGENModuleLoad;
-  DBGEventNames[etModuleUnload        ] := lisDBGENModuleUnload;
-  DBGEventNames[etOutputDebugString   ] := lisDBGENOutputDebugString;
-  DBGEventNames[etProcessExit         ] := lisDBGENProcessExit;
-  DBGEventNames[etProcessStart        ] := lisDBGENProcessStart;
-  DBGEventNames[etThreadExit          ] := lisDBGENThreadExit;
-  DBGEventNames[etThreadStart         ] := lisDBGENThreadStart;
-  DBGEventNames[etWindowsMessagePosted] := lisDBGENWindowsMessagePosted;
-  DBGEventNames[etWindowsMessageSent  ] := lisDBGENWindowsMessageSent;
+    DBGEventNames [ etDefault ] := lisDBGENDefaultColor
+    DBGEventNames [ etBreakpointEvaluation ] := lisDBGENBreakpointEvaluation
+    DBGEventNames [ etBreakpointHit ] := lisDBGENBreakpointHit
+    DBGEventNames [ etBreakpointMessage ] := lisDBGENBreakpointMessage
+    DBGEventNames [ etBreakpointStackDump ] := lisDBGENBreakpointStackDump
+    DBGEventNames [ etExceptionRaised ] := lisDBGENExceptionRaised
+    DBGEventNames [ etModuleLoad ] := lisDBGENModuleLoad
+    DBGEventNames [ etModuleUnload ] := lisDBGENModuleUnload
+    DBGEventNames [ etOutputDebugString ] := lisDBGENOutputDebugString
+    DBGEventNames [ etProcessExit ] := lisDBGENProcessExit
+    DBGEventNames [ etProcessStart ] := lisDBGENProcessStart
+    DBGEventNames [ etThreadExit ] := lisDBGENThreadExit
+    DBGEventNames [ etThreadStart ] := lisDBGENThreadStart
+    DBGEventNames [ etWindowsMessagePosted ] := lisDBGENWindowsMessagePosted
+    DBGEventNames [ etWindowsMessageSent ] := lisDBGENWindowsMessageSent
 
-  for i := Low(DebuggerDefaultColors) to High(DebuggerDefaultColors) do
-    ColorTree.Items.Add(nil, DBGEventNames[i]);
+    for i := Low ( DebuggerDefaultColors ) to High ( DebuggerDefaultColors ) do:
+        ColorTree . Items . Add ( nil , DBGEventNames [ i ] )
 
-  chkLimitLinecountChange(chkLimitLinecount);
-  chkUseEventLogColorsChange(chkUseEventLogColors);
-end;
+    chkLimitLinecountChange ( chkLimitLinecount )
+    chkUseEventLogColorsChange ( chkUseEventLogColors )
 
-procedure TDebuggerEventLogOptionsFrame.ReadSettings(AOptions: TAbstractIDEOptions);
+procedure TDebuggerEventLogOptionsFrame . ReadSettings ( AOptions : TAbstractIDEOptions ):
 
-  procedure SetChecked(ACategory: TDBGEventCategory; AChecked: Boolean); inline;
-  begin
-    cbMessages.Checked[Ord(ACategory)] := AChecked;
-  end;
+    procedure SetChecked ( ACategory : TDBGEventCategory ; AChecked : Boolean ); inline:
+        cbMessages . Checked [ Ord ( ACategory ) ] := AChecked
 
-var
-  EventType: TDBGEventType;
-begin
-  with EnvironmentDebugOpts do
-  begin
-    chkClearLogOnRun.Checked := DebuggerEventLogClearOnRun;
-    chkLimitLinecount.Checked := DebuggerEventLogCheckLineLimit;
-    seLimitLinecount.Value := DebuggerEventLogLineLimit;
-    SetChecked(ecBreakpoint, DebuggerEventLogShowBreakpoint);
-    SetChecked(ecProcess, DebuggerEventLogShowProcess);
-    SetChecked(ecThread, DebuggerEventLogShowThread);
-    SetChecked(ecModule, DebuggerEventLogShowModule);
-    SetChecked(ecOutput, DebuggerEventLogShowOutput);
-    SetChecked(ecWindows, DebuggerEventLogShowWindows);
-    SetChecked(ecDebugger, DebuggerEventLogShowDebugger);
-    chkUseEventLogColors.Checked := DebuggerEventLogUseColors;
-    for EventType := Low(TDBGEventType) to High(TDBGEventType) do
-      FColors[EventType] := DebuggerEventLogColors[EventType];
-  end;
-end;
+    var
+        EventType : TDBGEventType
+    with EnvironmentDebugOpts do:
+        chkClearLogOnRun . Checked := DebuggerEventLogClearOnRun
+        chkLimitLinecount . Checked := DebuggerEventLogCheckLineLimit
+        seLimitLinecount . Value := DebuggerEventLogLineLimit
+        SetChecked ( ecBreakpoint , DebuggerEventLogShowBreakpoint )
+        SetChecked ( ecProcess , DebuggerEventLogShowProcess )
+        SetChecked ( ecThread , DebuggerEventLogShowThread )
+        SetChecked ( ecModule , DebuggerEventLogShowModule )
+        SetChecked ( ecOutput , DebuggerEventLogShowOutput )
+        SetChecked ( ecWindows , DebuggerEventLogShowWindows )
+        SetChecked ( ecDebugger , DebuggerEventLogShowDebugger )
+        chkUseEventLogColors . Checked := DebuggerEventLogUseColors
+        for EventType := Low ( TDBGEventType ) to High ( TDBGEventType ) do:
+            FColors [ EventType ] := DebuggerEventLogColors [ EventType ]
 
-procedure TDebuggerEventLogOptionsFrame.WriteSettings(AOptions: TAbstractIDEOptions);
+procedure TDebuggerEventLogOptionsFrame . WriteSettings ( AOptions : TAbstractIDEOptions ):
 
-  function GetChecked(ACategory: TDBGEventCategory): Boolean; inline;
-  begin
-    Result := cbMessages.Checked[Ord(ACategory)];
-  end;
+    function GetChecked ( ACategory : TDBGEventCategory ) : Boolean; inline:
+        Result := cbMessages . Checked [ Ord ( ACategory ) ]
 
-var
-  EventType: TDBGEventType;
-begin
-  with EnvironmentDebugOpts do
-  begin
-    DebuggerEventLogClearOnRun := chkClearLogOnRun.Checked;
-    DebuggerEventLogCheckLineLimit := chkLimitLinecount.Checked;
-    DebuggerEventLogLineLimit := seLimitLinecount.Value;
-    DebuggerEventLogShowBreakpoint := GetChecked(ecBreakpoint);
-    DebuggerEventLogShowProcess := GetChecked(ecProcess);
-    DebuggerEventLogShowThread := GetChecked(ecThread);
-    DebuggerEventLogShowModule := GetChecked(ecModule);
-    DebuggerEventLogShowOutput := GetChecked(ecOutput);
-    DebuggerEventLogShowWindows := GetChecked(ecWindows);
-    DebuggerEventLogShowDebugger := GetChecked(ecDebugger);
-    DebuggerEventLogUseColors := chkUseEventLogColors.Checked;
-    for EventType := Low(TDBGEventType) to High(TDBGEventType) do
-      DebuggerEventLogColors[EventType] := FColors[EventType];
-  end;
-end;
+    var
+        EventType : TDBGEventType
+    with EnvironmentDebugOpts do:
+        DebuggerEventLogClearOnRun := chkClearLogOnRun . Checked
+        DebuggerEventLogCheckLineLimit := chkLimitLinecount . Checked
+        DebuggerEventLogLineLimit := seLimitLinecount . Value
+        DebuggerEventLogShowBreakpoint := GetChecked ( ecBreakpoint )
+        DebuggerEventLogShowProcess := GetChecked ( ecProcess )
+        DebuggerEventLogShowThread := GetChecked ( ecThread )
+        DebuggerEventLogShowModule := GetChecked ( ecModule )
+        DebuggerEventLogShowOutput := GetChecked ( ecOutput )
+        DebuggerEventLogShowWindows := GetChecked ( ecWindows )
+        DebuggerEventLogShowDebugger := GetChecked ( ecDebugger )
+        DebuggerEventLogUseColors := chkUseEventLogColors . Checked
+        for EventType := Low ( TDBGEventType ) to High ( TDBGEventType ) do:
+            DebuggerEventLogColors [ EventType ] := FColors [ EventType ]
 
-class function TDebuggerEventLogOptionsFrame.SupportedOptionsClass: TAbstractIDEOptionsClass;
-begin
-  Result := TDebuggerOptions;
-end;
+class function TDebuggerEventLogOptionsFrame . SupportedOptionsClass : TAbstractIDEOptionsClass:
+    Result := TDebuggerOptions
 
 initialization
-  RegisterIDEOptionsEditor(GroupDebugger, TDebuggerEventLogOptionsFrame, DbgOptionsEventLog);
+RegisterIDEOptionsEditor ( GroupDebugger , TDebuggerEventLogOptionsFrame , DbgOptionsEventLog )
 end.
-

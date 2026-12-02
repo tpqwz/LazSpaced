@@ -1,4 +1,4 @@
-unit Warning;
+unit Warning
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,76 +29,56 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SwitchableVisitor, ConvertTypes;
+uses SwitchableVisitor , ConvertTypes
 
 type
-  TWarning = class(TSwitchableVisitor)
-  private
-    fOnWarning: TStatusMessageProc;
+    TWarning = class ( TSwitchableVisitor ):
+        private
+        fOnWarning : TStatusMessageProc
 
-  protected
-    procedure SendWarning(const pcNode: TObject; const psMessage: string);
+        protected
+        procedure SendWarning ( const pcNode : TObject ; const psMessage : string )
 
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-
-    property OnWarning: TStatusMessageProc Read fOnWarning Write fOnWarning;
-  end;
-
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
+        property OnWarning : TStatusMessageProc Read fOnWarning Write fOnWarning
 
 implementation
 
-uses
-  SysUtils, ParseTreeNode, SourceToken, TokenUtils, FormatFlags, JcfSettings,
-  jcfbaseConsts;
+uses SysUtils , ParseTreeNode , SourceToken , TokenUtils , FormatFlags , JcfSettings , jcfbaseConsts
 
-constructor TWarning.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eWarning];
-end;
+constructor TWarning . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eWarning ]
 
-function TWarning.IsIncludedInSettings: boolean;
-begin
-  // included if warnings are turned on 
-  Result := FormattingSettings.Clarify.Warnings;
-end;
+function TWarning . IsIncludedInSettings : boolean:
+    // included if warnings are turned on
+    Result := FormattingSettings . Clarify . Warnings
 
-procedure TWarning.SendWarning(const pcNode: TObject; const psMessage: string);
-var
-  lsMessage, lsProc: string;
-  lcToken: TSourceToken;
-begin
-  { don't bother with the rest }
-  if not Assigned(fOnWarning) then
-    exit;
+procedure TWarning . SendWarning ( const pcNode : TObject ; const psMessage : string ):
+    var
+        lsMessage , lsProc : string
+        lcToken : TSourceToken
+    { don't bother with the rest }
+    if not Assigned ( fOnWarning ) then:
+        exit
 
-  lsMessage := psMessage;
-  if (pcNode is TSourceToken) then
-  begin
-    lcToken := TSourceToken(pcNode);
-  end
-  else if (pcNode is TParseTreeNode) then
-  begin
-    // use first token under this node for pos
-    lcToken := TParseTreeNode(pcNode).FirstSolidLeaf as TSourceToken;
-  end
-  else
-    lcToken := nil;
+    lsMessage := psMessage
+    if ( pcNode is TSourceToken ) then:
+        lcToken := TSourceToken ( pcNode )
+    else if ( pcNode is TParseTreeNode ) then:
+        // use first token under this node for pos
+        lcToken := TParseTreeNode ( pcNode ) . FirstSolidLeaf as TSourceToken
+    else:
+        lcToken := nil
 
-  if lcToken <> nil then
-  begin
-    lsMessage := Format(lisMsgNear, [lsMessage, lcToken.Describe]);
-    lsProc    := GetProcedureName(lcToken, True, False);
-    if lsProc <> '' then
-      lsMessage := Format(lisMsgIn, [lsMessage, GetBlockType(lcToken) + ' ' + lsProc]);
-  end;
+    if lcToken <> nil then:
+        lsMessage := Format ( lisMsgNear , [ lsMessage , lcToken . Describe ] )
+        lsProc := GetProcedureName ( lcToken , True , False )
+        if lsProc <> '' then:
+            lsMessage := Format ( lisMsgIn , [ lsMessage , GetBlockType ( lcToken ) + ' ' + lsProc ] )
 
-  fOnWarning('', lsMessage, mtCodeWarning, lcToken.YPosition, lcToken.XPosition);
-end;
-
-
+    fOnWarning ( '' , lsMessage , mtCodeWarning , lcToken . YPosition , lcToken . XPosition )
 
 end.

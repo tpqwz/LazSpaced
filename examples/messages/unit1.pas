@@ -1,34 +1,31 @@
-unit Unit1; 
+unit Unit1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  LMessages, LCLIntf;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , StdCtrls , LMessages , LCLIntf
 
 const
-  LM_MY_MESSAGE = LM_USER + 1;
-  
+    LM_MY_MESSAGE = LM_USER + 1
+
 type
 
-  { TForm1 }
+    { TForm1 }
 
-  TForm1 = class(TForm)
-    Button1: TButton;
-    Button2: TButton;
-    Memo1: TMemo;
-    procedure Button1Click(Sender: TObject);
-    procedure Button2Click(Sender: TObject);
-  private
-    procedure MyMessageHandler(var Message: TLMessage); message LM_MY_MESSAGE;
-  public
-
-  end; 
+    TForm1 = class ( TForm ):
+        Button1 : TButton
+        Button2 : TButton
+        Memo1 : TMemo
+        procedure Button1Click ( Sender : TObject )
+        procedure Button2Click ( Sender : TObject )
+        private
+        procedure MyMessageHandler ( var Message : TLMessage ); message LM_MY_MESSAGE;
+        public
 
 var
-  Form1: TForm1; 
+    Form1 : TForm1
 
 implementation
 
@@ -36,9 +33,8 @@ implementation
 
 { TForm1 }
 
-procedure TForm1.Button1Click(Sender: TObject);
-begin
-  {
+procedure TForm1 . Button1Click ( Sender : TObject ):
+    {
    SendMessage sends it directly to control without waiting while other events
    become processed. So SendMessage acts as Control.Perform()
 
@@ -47,15 +43,13 @@ begin
      2. Got message
      3. Exiting Button.Click()
   }
-  Memo1.Lines.Add('--------------------------------');
-  Memo1.Lines.Add('Sending message by <SendMessage>');
-  SendMessage(Handle, LM_MY_MESSAGE, 1, 0);
-  Memo1.Lines.Add('Exiting Button.Click()');
-end;
+    Memo1 . Lines . Add ( '--------------------------------' )
+    Memo1 . Lines . Add ( 'Sending message by <SendMessage>' )
+    SendMessage ( Handle , LM_MY_MESSAGE , 1 , 0 )
+    Memo1 . Lines . Add ( 'Exiting Button.Click()' )
 
-procedure TForm1.Button2Click(Sender: TObject);
-begin
-  {
+procedure TForm1 . Button2Click ( Sender : TObject ):
+    {
    PostMessage add message at the bottom of message queue, so you will get it only
    after other events become processed. You can use PostMessage to postpone some
    operations.
@@ -65,27 +59,24 @@ begin
      2. Exiting Button.Click()
      3. Got message
   }
-  Memo1.Lines.Add('--------------------------------');
-  Memo1.Lines.Add('Sending message by <PostMessage>');
-  PostMessage(Handle, LM_MY_MESSAGE, 2, 0);
-  Memo1.Lines.Add('Exiting Button.Click()');
-end;
+    Memo1 . Lines . Add ( '--------------------------------' )
+    Memo1 . Lines . Add ( 'Sending message by <PostMessage>' )
+    PostMessage ( Handle , LM_MY_MESSAGE , 2 , 0 )
+    Memo1 . Lines . Add ( 'Exiting Button.Click()' )
 
-procedure TForm1.MyMessageHandler(var Message: TLMessage);
-var
-  S: String;
-begin
-  {
+procedure TForm1 . MyMessageHandler ( var Message : TLMessage ):
+    var
+        S : String
+    {
    Message handler
   }
-  case Message.wParam of
-    1: S := '<SendMessage>';
-    2: S := '<PostMessage>';
-  else
-    S := '<unknown>'
-  end;
-  Memo1.Lines.Add('got message from: ' + S);
-end;
+    case Message . wParam of:
+        1:
+            S := '<SendMessage>'
+        2:
+            S := '<PostMessage>'
+        else:
+            S := '<unknown>'
+    Memo1 . Lines . Add ( 'got message from: ' + S )
 
 end.
-

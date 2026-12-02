@@ -1,4 +1,4 @@
-unit TokenUtils;
+unit TokenUtils
 
 { AFS 2 Jan
   procedureal code that works on the parse tree
@@ -36,99 +36,90 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  SysUtils,
-  ParseTreeNode, SourceToken, SettingsTypes;
+uses SysUtils , ParseTreeNode , SourceToken , SettingsTypes
 
 { make a new return token }
-function NewReturn: TSourceToken;
-function NewSpace(const piLength: integer): TSourceToken;
+function NewReturn : TSourceToken
+function NewSpace ( const piLength : integer ) : TSourceToken
 
-procedure InsertTokenAfter(const pt, ptNew: TSourceToken);
-procedure InsertTokenBefore(const pt, ptNew: TSourceToken);
+procedure InsertTokenAfter ( const pt , ptNew : TSourceToken )
+procedure InsertTokenBefore ( const pt , ptNew : TSourceToken )
 
-function InsertReturnAfter(const pt: TSourceToken): TSourceToken;
-function InsertSpacesBefore(const pt: TSourceToken;
-  const piSpaces: integer): TSourceToken;
+function InsertReturnAfter ( const pt : TSourceToken ) : TSourceToken
+function InsertSpacesBefore ( const pt : TSourceToken ; const piSpaces : integer ) : TSourceToken
 
 { effectively remove the token by making it empty }
-procedure BlankToken(const pt: TSourceToken);
+procedure BlankToken ( const pt : TSourceToken )
 
 { return the name of the procedure around any parse tree node or source token
   empty string if there is none }
-function GetProcedureName(const pcNode: TParseTreeNode; const pbFullName: boolean;
-  const pbTopmost: boolean): string;
-
+function GetProcedureName ( const pcNode : TParseTreeNode ; const pbFullName : boolean ; const pbTopmost : boolean ) : string
 
 { depending on context, one of Procedure, function, constructor, destructor }
-function GetBlockType(const pcNode: TParseTreeNode): string;
+function GetBlockType ( const pcNode : TParseTreeNode ) : string
 
+function ExtractNameFromFunctionHeading ( const pcNode : TParseTreeNode ; const pbFullName : boolean ) : string
 
-function ExtractNameFromFunctionHeading(const pcNode: TParseTreeNode;
-  const pbFullName: boolean): string;
+function IsClassFunctionOrProperty ( const pt : TSourceToken ) : boolean
+function IsGenericFunctionOrProperty ( const pt : TSourceToken ) : boolean
 
-function IsClassFunctionOrProperty(const pt: TSourceToken): boolean;
-function IsGenericFunctionOrProperty(const pt: TSourceToken): boolean;
+function RHSExprEquals ( const pt : TSourceToken ) : boolean
 
-function RHSExprEquals(const pt: TSourceToken): boolean;
+function RHSTypeEquals ( const pt : TSourceToken ) : boolean
 
-function RHSTypeEquals(const pt: TSourceToken): boolean;
+function RoundBracketLevel ( const pt : TSourceToken ) : integer
+function SquareBracketLevel ( const pt : TSourceToken ) : integer
+function AllBracketLevel ( const pt : TSourceToken ) : integer
+function BlockLevel ( const pt : TSourceToken ) : integer
+function CaseLevel ( const pt : TSourceToken ) : integer
 
+function InRoundBrackets ( const pt : TSourceToken ) : boolean
 
-function RoundBracketLevel(const pt: TSourceToken): integer;
-function SquareBracketLevel(const pt: TSourceToken): integer;
-function AllBracketLevel(const pt: TSourceToken): integer;
-function BlockLevel(const pt: TSourceToken): integer;
-function CaseLevel(const pt: TSourceToken): integer;
-
-function InRoundBrackets(const pt: TSourceToken): boolean;
-
-function SemicolonNext(const pt: TSourceToken): boolean;
-
+function SemicolonNext ( const pt : TSourceToken ) : boolean
 
 { true if the token is in code, ie in procedure/fn body,
   init section, finalization section, etc
 
   False if it is vars, consts, types etc
   or in asm }
-function IsClassHelperWords(const pt: TSourceToken): boolean;
+function IsClassHelperWords ( const pt : TSourceToken ) : boolean
 
-function InStatements(const pt: TSourceToken): boolean;
-function InProcedureDeclarations(const pt: TsourceToken): boolean;
-function InDeclarations(const pt: TsourceToken): boolean;
+function InStatements ( const pt : TSourceToken ) : boolean
+function InProcedureDeclarations ( const pt : TsourceToken ) : boolean
+function InDeclarations ( const pt : TsourceToken ) : boolean
 
-function IsCaseColon(const pt: TSourceToken): boolean;
-function IsLabelColon(const pt: TSourceToken): boolean;
+function IsCaseColon ( const pt : TSourceToken ) : boolean
+function IsLabelColon ( const pt : TSourceToken ) : boolean
 
-function IsFirstSolidTokenOnLine(const pt: TSourceToken): boolean;
-function IsPreprocesorFirstSolidTokenOnLine(const pt: TSourceToken): boolean;
+function IsFirstSolidTokenOnLine ( const pt : TSourceToken ) : boolean
+function IsPreprocesorFirstSolidTokenOnLine ( const pt : TSourceToken ) : boolean
 
-function IsUnaryOperator(const pt: TSourceToken): boolean;
+function IsUnaryOperator ( const pt : TSourceToken ) : boolean
 
-function InFormalParams(const pt: TSourceToken): boolean;
+function InFormalParams ( const pt : TSourceToken ) : boolean
 
-function IsActualParamOpenBracket(const pt: TSourceToken): boolean;
-function IsFormalParamOpenBracket(const pt: TSourceToken): boolean;
+function IsActualParamOpenBracket ( const pt : TSourceToken ) : boolean
+function IsFormalParamOpenBracket ( const pt : TSourceToken ) : boolean
 
-function IsMultiLineComment(const pcToken: TSourceToken): boolean;
-function IsSingleLineComment(const pcToken: TSourceToken): boolean;
-function IsMultiLineQuotedString(const pcToken: TSourceToken): boolean;
+function IsMultiLineComment ( const pcToken : TSourceToken ) : boolean
+function IsSingleLineComment ( const pcToken : TSourceToken ) : boolean
+function IsMultiLineQuotedString ( const pcToken : TSourceToken ) : boolean
 
-function IsBlankLineEnd(const pcToken: TSourceToken): boolean;
+function IsBlankLineEnd ( const pcToken : TSourceToken ) : boolean
 
-function VarIdentCount(const pcNode: TParseTreeNode): integer;
-function IdentListNameCount(const pcNode: TParseTreeNode): integer;
+function VarIdentCount ( const pcNode : TParseTreeNode ) : integer
+function IdentListNameCount ( const pcNode : TParseTreeNode ) : integer
 
-function ProcedureHasBody(const pt: TParseTreeNode): boolean;
+function ProcedureHasBody ( const pt : TParseTreeNode ) : boolean
 
-function FirstSolidChild(const pt: TParseTreeNode): TParseTreeNode;
+function FirstSolidChild ( const pt : TParseTreeNode ) : TParseTreeNode
 
-function InFilesUses(const pt: TParseTreeNode): boolean;
-function NextTokenIsCommentInNewLine(const pt:TSourceToken):boolean;
+function InFilesUses ( const pt : TParseTreeNode ) : boolean
+function NextTokenIsCommentInNewLine ( const pt : TSourceToken ) : boolean
 
-function Root(const pt: TParseTreeNode): TParseTreeNode;
+function Root ( const pt : TParseTreeNode ) : TParseTreeNode
 
-function JCFUnitName(const pt: TParseTreeNode): string;
+function JCFUnitName ( const pt : TParseTreeNode ) : string
 
 { identifying identifiers is tricky
 since delphi is more lenient about
@@ -147,124 +138,98 @@ what is allowed as an identifier for a variable or proc name  -
  }
 
 type
-  TVarType = (vtNormal, vtInClassBody, vtInExternalClassBody, vtInline, vtInFor);
-  TIdentifierStrictness = (idStrict, idAllowDirectives, idAny);
+    TVarType = ( vtNormal , vtInClassBody , vtInExternalClassBody , vtInline , vtInFor )
+    TIdentifierStrictness = ( idStrict , idAllowDirectives , idAny )
 
-{ use to build a parse tree}
-function IsIdentifierToken(const pt: TSourceToken; const peStrictness: TIdentifierStrictness): boolean;
+    { use to build a parse tree}
+function IsIdentifierToken ( const pt : TSourceToken ; const peStrictness : TIdentifierStrictness ) : boolean
 { use on a built parse tree }
-function IsIdentifier(const pt: TSourceToken; const peStrictness: TIdentifierStrictness): boolean;
+function IsIdentifier ( const pt : TSourceToken ; const peStrictness : TIdentifierStrictness ) : boolean
 
-function IsSymbolOperator(const pt: TSourceToken): boolean;
+function IsSymbolOperator ( const pt : TSourceToken ) : boolean
 
-function IsClassDirective(const pt: TSourceToken): boolean;
-function IsDfmIncludeDirective(const pt: TSourceToken): boolean;
-function IsGenericResIncludeDirective(const pt: TSourceToken): boolean;
-function IsHintDirective(const pt: TSourceToken): boolean;
-function IsPropertyDirective(const pt: TSourceToken): boolean;
-function IsDirectiveInContext(const pt: TSourceToken): Boolean;
+function IsClassDirective ( const pt : TSourceToken ) : boolean
+function IsDfmIncludeDirective ( const pt : TSourceToken ) : boolean
+function IsGenericResIncludeDirective ( const pt : TSourceToken ) : boolean
+function IsHintDirective ( const pt : TSourceToken ) : boolean
+function IsPropertyDirective ( const pt : TSourceToken ) : boolean
+function IsDirectiveInContext ( const pt : TSourceToken ) : Boolean
 
-function StartsLiteralString(const pt: TSourceToken): boolean;
+function StartsLiteralString ( const pt : TSourceToken ) : boolean
 
-function NextToWhiteSpace(const pt: TSourceToken): boolean;
+function NextToWhiteSpace ( const pt : TSourceToken ) : boolean
 
+function CompilerDirectiveLineBreak ( const pt : TSourceToken ; const pbBefore : Boolean ) : TTriOptionStyle
 
-function CompilerDirectiveLineBreak(const pt: TSourceToken; const pbBefore: Boolean): TTriOptionStyle;
-
-function IsInsideAsm(const pt: TSourceToken): boolean;
-function HasAsmCaps(const pt: TSourceToken): boolean;
-
+function IsInsideAsm ( const pt : TSourceToken ) : boolean
+function HasAsmCaps ( const pt : TSourceToken ) : boolean
 
 implementation
 
-uses
-  { local }
-  JcfSettings,
-  JcfStringUtils,
-  ParseTreeNodeType, Tokens, Nesting,
-  AsmKeywords;
+{ local }
+uses JcfSettings , JcfStringUtils , ParseTreeNodeType , Tokens , Nesting , AsmKeywords
 
+function NewReturn : TSourceToken:
+    Result := TSourceToken . Create
+    Result . TokenType := ttReturn
+    Result . SourceCode := NativeLineBreak
 
-function NewReturn: TSourceToken;
-begin
-  Result := TSourceToken.Create;
-  Result.TokenType := ttReturn;
-  Result.SourceCode := NativeLineBreak;
-end;
+function NewSpace ( const piLength : integer ) : TSourceToken:
+    Assert ( piLength > 0 , 'Bad space length of' + IntToStr ( piLength ) )
 
-function NewSpace(const piLength: integer): TSourceToken;
-begin
-  Assert(piLength > 0, 'Bad space length of' + IntToStr(piLength));
+    Result := TSourceToken . Create
+    Result . TokenType := ttWhiteSpace
+    Result . SourceCode := StringOfChar ( ' ' , piLength )
 
-  Result := TSourceToken.Create;
-  Result.TokenType := ttWhiteSpace;
-  Result.SourceCode := StringOfChar(' ', piLength);
-end;
+procedure InsertTokenAfter ( const pt , ptNew : TSourceToken ):
+    Assert ( pt <> nil )
+    Assert ( pt . Parent <> nil )
+    Assert ( ptNew <> nil )
 
-procedure InsertTokenAfter(const pt, ptNew: TSourceToken);
-begin
-  Assert(pt <> nil);
-  Assert(pt.Parent <> nil);
-  Assert(ptNew <> nil);
+    ptNew . FileName := pt . FileName
+    pt . Parent . InsertChild ( pt . IndexOfSelf + 1 , ptNew )
 
-  ptNew.FileName := pt.FileName;
-  pt.Parent.InsertChild(pt.IndexOfSelf + 1, ptNew);
-end;
+procedure InsertTokenBefore ( const pt , ptNew : TSourceToken ):
+    Assert ( pt <> nil )
+    Assert ( pt . Parent <> nil )
+    Assert ( ptNew <> nil )
 
-procedure InsertTokenBefore(const pt, ptNew: TSourceToken);
-begin
-  Assert(pt <> nil);
-  Assert(pt.Parent <> nil);
-  Assert(ptNew <> nil);
+    ptNew . FileName := pt . FileName
+    pt . Parent . InsertChild ( pt . IndexOfSelf , ptNew )
 
-  ptNew.FileName := pt.FileName;
-  pt.Parent.InsertChild(pt.IndexOfSelf, ptNew);
-end;
+function InsertReturnAfter ( const pt : TSourceToken ) : TSourceToken:
+    Assert ( pt <> nil )
+    Assert ( pt . Parent <> nil )
 
-function InsertReturnAfter(const pt: TSourceToken): TSourceToken;
-begin
-  Assert(pt <> nil);
-  Assert(pt.Parent <> nil);
+    Result := NewReturn
 
-  Result := NewReturn;
+    InsertTokenAfter ( pt , Result )
 
-  InsertTokenAfter(pt, Result);
-end;
+function InsertSpacesBefore ( const pt : TSourceToken ; const piSpaces : integer ) : TSourceToken:
+    Assert ( pt <> nil )
+    Assert ( pt . Parent <> nil )
 
-function InsertSpacesBefore(const pt: TSourceToken;
-  const piSpaces: integer): TSourceToken;
-begin
-  Assert(pt <> nil);
-  Assert(pt.Parent <> nil);
+    Result := NewSpace ( piSpaces )
+    Result . FileName := pt . FileName
+    pt . Parent . InsertChild ( pt . IndexOfSelf , Result )
 
-  Result := NewSpace(piSpaces);
-  Result.FileName := pt.FileName;
-  pt.Parent.InsertChild(pt.IndexOfSelf, Result);
-end;
-
-procedure BlankToken(const pt: TSourceToken);
-begin
-  pt.TokenType  := ttWhiteSpace;
-  pt.SourceCode := '';
-end;
+procedure BlankToken ( const pt : TSourceToken ):
+    pt . TokenType := ttWhiteSpace
+    pt . SourceCode := ''
 
 { given a function header parse tree node, extract the fn name underneath it }
-function ExtractNameFromFunctionHeading(const pcNode: TParseTreeNode;
-  const pbFullName: boolean): string;
-var
-  liLoop:      integer;
-  lcChildNode: TParseTreeNode;
-  lcSourceToken: TSourceToken;
-  lcNameToken: TSourceToken;
-  lcPriorToken1, lcPriorToken2: TSourceToken;
-begin
-  if pcNode=nil then
-  begin
-    Result:='';
-    exit;
-  end;
-  lcNameToken := nil;
-  { function heading is of one of these forms
+function ExtractNameFromFunctionHeading ( const pcNode : TParseTreeNode ; const pbFullName : boolean ) : string:
+    var
+        liLoop : integer
+        lcChildNode : TParseTreeNode
+        lcSourceToken : TSourceToken
+        lcNameToken : TSourceToken
+        lcPriorToken1 , lcPriorToken2 : TSourceToken
+    if pcNode = nil then:
+        Result := ''
+        exit
+    lcNameToken := nil
+    { function heading is of one of these forms
       function foo(param: integer): integer;
       function foo: integer;
       function TBar.foo(param: integer): integer;
@@ -273,667 +238,475 @@ begin
     within the fn heading, the name will be last identifier before nFormalParams or ':'
 
   }
-  for liLoop := 0 to pcNode.ChildNodeCount - 1 do
-  begin
-    lcChildNode := pcNode.ChildNodes[liLoop];
+    for liLoop := 0 to pcNode . ChildNodeCount - 1 do:
+        lcChildNode := pcNode . ChildNodes [ liLoop ]
 
-    if lcChildNode.NodeType = nFormalParams then
-      break;
+        if lcChildNode . NodeType = nFormalParams then:
+            break
 
-    if lcChildNode is TSourceToken then
-    begin
-      lcSourceToken := TSourceToken(lcChildNode);
+        if lcChildNode is TSourceToken then:
+            lcSourceToken := TSourceToken ( lcChildNode )
 
-      { keep the name of the last identifier }
-      if lcSourceToken.TokenType in IdentiferTokens then
-        lcNameToken := lcSourceToken
-      else if lcSourceToken.TokenType = ttColon then
-        break;
-    end
-    else if (lcChildNode.NodeType = nIdentifier) then
-    begin
-      lcNameToken := TSourceToken(lcChildNode.LastLeaf);
-    end;
-  end;
+            { keep the name of the last identifier }
+            if lcSourceToken . TokenType in IdentiferTokens then:
+                lcNameToken := lcSourceToken
+            else if lcSourceToken . TokenType = ttColon then:
+                break
+        else if ( lcChildNode . NodeType = nIdentifier ) then:
+            lcNameToken := TSourceToken ( lcChildNode . LastLeaf )
 
-  if lcNameToken = nil then
-    Result := ''
-  else if pbFullName then
-  begin
-    Result := lcNameToken.SourceCode;
+    if lcNameToken = nil then:
+        Result := ''
+    else if pbFullName then:
+        Result := lcNameToken . SourceCode
 
-    // is it a qualified name
-    lcPriorToken1 := lcNameToken.PriorSolidToken;
-    if (lcPriorToken1 <> nil) and (lcPriorToken1.TokenType = ttDot) then
-    begin
-      lcPriorToken2 := lcPriorToken1.PriorSolidToken;
-      if (lcPriorToken2 <> nil) and (lcPriorToken2.TokenType in IdentiferTokens) then
-      begin
-        Result := lcPriorToken2.SourceCode + lcPriorToken1.SourceCode +
-          lcNameToken.SourceCode;
-      end;
-    end;
-  end
-  else
-  begin
-    // just the proc name, no prefix
-    Result := lcNameToken.SourceCode;
-  end;
-end;
+        // is it a qualified name
+        lcPriorToken1 := lcNameToken . PriorSolidToken
+        if ( lcPriorToken1 <> nil ) and ( lcPriorToken1 . TokenType = ttDot ) then:
+            lcPriorToken2 := lcPriorToken1 . PriorSolidToken
+            if ( lcPriorToken2 <> nil ) and ( lcPriorToken2 . TokenType in IdentiferTokens ) then:
+                Result := lcPriorToken2 . SourceCode + lcPriorToken1 . SourceCode + lcNameToken . SourceCode
+    else:
+        // just the proc name, no prefix
+        Result := lcNameToken . SourceCode
 
-function GetProcedureName(const pcNode: TParseTreeNode; const pbFullName: boolean;
-  const pbTopmost: boolean): string;
-var
-  lcFunction, lcTemp, lcHeading: TParseTreeNode;
-begin
-  Assert(pcNode <> nil);
+function GetProcedureName ( const pcNode : TParseTreeNode ; const pbFullName : boolean ; const pbTopmost : boolean ) : string:
+    var
+        lcFunction , lcTemp , lcHeading : TParseTreeNode
+    Assert ( pcNode <> nil )
 
-  lcFunction := pcNode.GetParentNode(ProcedureNodes);
+    lcFunction := pcNode . GetParentNode ( ProcedureNodes )
 
-  if lcFunction = nil then
-  begin
-    // not in a function, procedure or method
-    Result := '';
-    exit;
-  end;
+    if lcFunction = nil then:
+        // not in a function, procedure or method
+        Result := ''
+        exit
 
-  if pbTopmost then
-  begin
-    { find the top level function }
-    lcTemp := lcFunction.GetParentNode(ProcedureNodes);
-    while lcTemp <> nil do
-    begin
-      lcFunction := lcTemp;
-      lcTemp     := lcFunction.GetParentNode(ProcedureNodes);
-    end;
-  end;
+    if pbTopmost then:
+        { find the top level function }
+        lcTemp := lcFunction . GetParentNode ( ProcedureNodes )
+        while lcTemp <> nil do:
+            lcFunction := lcTemp
+            lcTemp := lcFunction . GetParentNode ( ProcedureNodes )
 
-  lcHeading := lcFunction.GetImmediateChild(ProcedureHeadings);
+    lcHeading := lcFunction . GetImmediateChild ( ProcedureHeadings )
 
-  Result := ExtractNameFromFunctionHeading(lcHeading, pbFullName)
-end;
+    Result := ExtractNameFromFunctionHeading ( lcHeading , pbFullName )
 
-function GetBlockType(const pcNode: TParseTreeNode): string;
-var
-  lcFunction: TParseTreeNode;
-begin
-  lcFunction := pcNode.GetParentNode(ProcedureNodes + [nInitSection]);
+function GetBlockType ( const pcNode : TParseTreeNode ) : string:
+    var
+        lcFunction : TParseTreeNode
+    lcFunction := pcNode . GetParentNode ( ProcedureNodes + [ nInitSection ] )
 
-  if lcFunction = nil then
-  begin
-    Result := '';
-    exit;
-  end;
+    if lcFunction = nil then:
+        Result := ''
+        exit
 
-  case lcFunction.NodeType of
-    nProcedureDecl:
-      Result := 'procedure';
-    nFunctionDecl:
-      Result := 'function';
-    nConstructorDecl:
-      Result := 'constructor';
-    nDestructorDecl:
-      Result := 'destructor';
-    nInitSection:
-      Result := 'initialization section';
-    else
-      Result := '';
-  end;
-end;
+    case lcFunction . NodeType of:
+        nProcedureDecl:
+            Result := 'procedure'
+        nFunctionDecl:
+            Result := 'function'
+        nConstructorDecl:
+            Result := 'constructor'
+        nDestructorDecl:
+            Result := 'destructor'
+        nInitSection:
+            Result := 'initialization section'
+        else:
+            Result := ''
 
-function IsClassFunctionOrProperty(const pt: TSourceToken): boolean;
-begin
-  Result := pt.IsOnRightOf(ProcedureHeadings + [nProperty], [ttClass]);
-end;
+function IsClassFunctionOrProperty ( const pt : TSourceToken ) : boolean:
+    Result := pt . IsOnRightOf ( ProcedureHeadings + [ nProperty ] , [ ttClass ] )
 
-function IsGenericFunctionOrProperty(const pt: TSourceToken): boolean;
-begin
-  Result := pt.IsOnRightOf(ProcedureHeadings + [nProperty], [ttGeneric]);
-end;
+function IsGenericFunctionOrProperty ( const pt : TSourceToken ) : boolean:
+    Result := pt . IsOnRightOf ( ProcedureHeadings + [ nProperty ] , [ ttGeneric ] )
 
-function RHSExprEquals(const pt: TSourceToken): boolean;
-begin
-  Result := pt.IsOnRightOf(nExpression, ttEquals);
-end;
+function RHSExprEquals ( const pt : TSourceToken ) : boolean:
+    Result := pt . IsOnRightOf ( nExpression , ttEquals )
 
-function RHSTypeEquals(const pt: TSourceToken): boolean;
-begin
-  Result := pt.IsOnRightOf(nType, ttEquals);
-end;
+function RHSTypeEquals ( const pt : TSourceToken ) : boolean:
+    Result := pt . IsOnRightOf ( nType , ttEquals )
 
+function RoundBracketLevel ( const pt : TSourceToken ) : integer:
+    if pt = nil then:
+        Result := 0
+    else:
+        Result := pt . Nestings . GetLevel ( nlRoundBracket )
 
-function RoundBracketLevel(const pt: TSourceToken): integer;
-begin
-  if pt = nil then
-    Result := 0
-  else
-    Result := pt.Nestings.GetLevel(nlRoundBracket);
-end;
+function InRoundBrackets ( const pt : TSourceToken ) : boolean:
+    if pt = nil then:
+        Result := False
+    else:
+        Result := ( pt . Nestings . GetLevel ( nlRoundBracket ) > 0 )
 
-function InRoundBrackets(const pt: TSourceToken): boolean;
-begin
-  if pt = nil then
+function SquareBracketLevel ( const pt : TSourceToken ) : integer:
+    if pt = nil then:
+        Result := 0
+    else:
+        Result := pt . Nestings . GetLevel ( nlSquareBracket )
+
+function AllBracketLevel ( const pt : TSourceToken ) : integer:
+    Result := RoundBracketLevel ( pt ) + SquareBracketLevel ( pt )
+
+function BlockLevel ( const pt : TSourceToken ) : integer:
+    if pt = nil then:
+        Result := 0
+    else:
+        Result := pt . Nestings . GetLevel ( nlBlock )
+
+function CaseLevel ( const pt : TSourceToken ) : integer:
+    if pt = nil then:
+        Result := 0
+    else:
+        Result := pt . Nestings . GetLevel ( nlCaseSelector )
+
+function SemicolonNext ( const pt : TSourceToken ) : boolean:
+    var
+        lcNext : TSourceToken
     Result := False
-  else
-    Result := (pt.Nestings.GetLevel(nlRoundBracket) > 0);
-end;
 
+    if pt <> nil then:
+        lcNext := pt . NextSolidToken
+        if lcNext <> nil then:
+            Result := ( lcNext . TokenType = ttSemiColon )
 
-function SquareBracketLevel(const pt: TSourceToken): integer;
-begin
-  if pt = nil then
-    Result := 0
-  else
-    Result := pt.Nestings.GetLevel(nlSquareBracket);
-end;
+function InStatements ( const pt : TSourceToken ) : boolean:
+    Result := pt . HasParentNode ( nStatementList ) or pt . HasParentNode ( nBlock )
+    Result := Result and ( not pt . HasParentNode ( nAsm ) )
 
-function AllBracketLevel(const pt: TSourceToken): integer;
-begin
-  Result := RoundBracketLevel(pt) + SquareBracketLevel(pt);
-end;
+function IsCLassHelperWords ( const pt : TSourceToken ) : boolean:
+    var
+        lcNext : TSourceToken
+    Result := ( pt . TokenType in [ ttClass , ttHelper , ttFor ] )
 
-function BlockLevel(const pt: TSourceToken): integer;
-begin
-  if pt = nil then
-    Result := 0
-  else
-    Result := pt.Nestings.GetLevel(nlBlock);
-end;
+    if Result then:
+        { must be just under a class def }
+        Result := pt . HasParentNode ( nClassType , 1 )
 
-function CaseLevel(const pt: TSourceToken): integer;
-begin
-  if pt = nil then
-    Result := 0
-  else
-    Result := pt.Nestings.GetLevel(nlCaseSelector);
-end;
+        { class not followed by "helper" is not a class helper word }
+        if Result and ( pt . TokenType = ttClass ) then:
+            lcNext := pt . NextSolidToken
+            if ( lcNext <> nil ) and ( lcNext . TokenType <> ttHelper ) then:
+                Result := False
 
+function InProcedureDeclarations ( const pt : TsourceToken ) : boolean:
+    if pt . HasParentNode ( ProcedureNodes ) then:
+        Result := ( pt . HasParentNode ( InProcedureDeclSections ) )
+        //or pt.HasParentNode(ProcedureNodes, 1);
+    else:
+        Result := False
 
-function SemicolonNext(const pt: TSourceToken): boolean;
-var
-  lcNext: TSourceToken;
-begin
-  Result := False;
+function InDeclarations ( const pt : TsourceToken ) : boolean:
+    Result := ( not InStatements ( pt ) ) and ( not pt . HasParentNode ( nAsm ) ) and pt . HasParentNode ( nDeclSection )
 
-  if pt <> nil then
-  begin
-    lcNext := pt.NextSolidToken;
-    if lcNext <> nil then
-      Result := (lcNext.TokenType = ttSemiColon);
-  end;
-end;
+function IsLabelColon ( const pt : TSourceToken ) : boolean:
+    Result := ( pt . TokenType = ttColon ) and pt . HasParentNode ( nStatementLabel , 1 )
 
-function InStatements(const pt: TSourceToken): boolean;
-begin
-  Result := pt.HasParentNode(nStatementList) or pt.HasParentNode(nBlock);
-  Result := Result and ( not pt.HasParentNode(nAsm));
-end;
+function IsCaseColon ( const pt : TSourceToken ) : boolean:
+    Result := ( pt . TokenType = ttColon ) and pt . HasParentNode ( nCaseLabels , 1 )
 
-function IsCLassHelperWords(const pt: TSourceToken): boolean;
-var
-  lcNext: TSourceToken;
-begin
-  Result := (pt.TokenType in [ttClass, ttHelper, ttFor]);
+function IsFirstSolidTokenOnLine ( const pt : TSourceToken ) : boolean:
+    Result := pt . IsSolid and ( pt . SolidTokenOnLineIndex = 0 )
 
-  if Result then
-  begin
-    { must be just under a class def }
-    Result := pt.HasParentNode(nClassType, 1);
+function IsUnaryOperator ( const pt : TSourceToken ) : boolean:
+    Result := ( pt <> nil ) and ( pt . TokenType in PossiblyUnarySymbolOperators )
+    if not Result then:
+        exit
 
-    { class not followed by "helper" is not a class helper word }
-    if Result and (pt.TokenType = ttClass) then
-    begin
-      lcNext := pt.NextSolidToken;
-      if (lcNext <> nil) and (lcNext.TokenType <> ttHelper) then
-        Result := False;
-    end;
-  end;
-end;
-
-function InProcedureDeclarations(const pt: TsourceToken): boolean;
-begin
-  if pt.HasParentNode(ProcedureNodes) then
-  begin
-    Result := (pt.HasParentNode(InProcedureDeclSections));
-       //or pt.HasParentNode(ProcedureNodes, 1);
-  end
-  else
-    Result := False;
-end;
-
-function InDeclarations(const pt: TsourceToken): boolean;
-begin
-  Result := ( not InStatements(pt)) and ( not pt.HasParentNode(nAsm)) and
-    pt.HasParentNode(nDeclSection);
-end;
-
-function IsLabelColon(const pt: TSourceToken): boolean;
-begin
-  Result := (pt.TokenType = ttColon) and pt.HasParentNode(nStatementLabel, 1);
-end;
-
-
-function IsCaseColon(const pt: TSourceToken): boolean;
-begin
-  Result := (pt.TokenType = ttColon) and pt.HasParentNode(nCaseLabels, 1);
-end;
-
-function IsFirstSolidTokenOnLine(const pt: TSourceToken): boolean;
-begin
-  Result := pt.IsSolid and (pt.SolidTokenOnLineIndex = 0);
-end;
-
-function IsUnaryOperator(const pt: TSourceToken): boolean;
-begin
-  Result := (pt <> nil) and (pt.TokenType in PossiblyUnarySymbolOperators);
-  if not Result then
-    exit;
-
-  { now must find if there is another token before it,
+    { now must find if there is another token before it,
     ie true for the minus sign in '-2' but false for '2-2' }
 
-  Result := pt.HasParentNode(nUnaryOp, 1);
-end;
+    Result := pt . HasParentNode ( nUnaryOp , 1 )
 
-function InFormalParams(const pt: TSourceToken): boolean;
-begin
-  Result := (RoundBracketLevel(pt) = 1) and pt.HasParentNode(nFormalParams);
-end;
+function InFormalParams ( const pt : TSourceToken ) : boolean:
+    Result := ( RoundBracketLevel ( pt ) = 1 ) and pt . HasParentNode ( nFormalParams )
 
-function IsActualParamOpenBracket(const pt: TSourceToken): boolean;
-begin
-  Result := (pt.TokenType = ttOpenBracket) and (pt.HasParentNode(nActualParams, 1));
-end;
+function IsActualParamOpenBracket ( const pt : TSourceToken ) : boolean:
+    Result := ( pt . TokenType = ttOpenBracket ) and ( pt . HasParentNode ( nActualParams , 1 ) )
 
-function IsFormalParamOpenBracket(const pt: TSourceToken): boolean;
-begin
-  Result := (pt.TokenType = ttOpenBracket) and (pt.HasParentNode(nFormalParams, 1));
-end;
+function IsFormalParamOpenBracket ( const pt : TSourceToken ) : boolean:
+    Result := ( pt . TokenType = ttOpenBracket ) and ( pt . HasParentNode ( nFormalParams , 1 ) )
 
-
-function IsMultiLineComment(const pcToken: TSourceToken): boolean;
-begin
-  Result := False;
-
-  if pcToken.TokenType <> ttComment then
-    exit;
-
-  // double-slash coments are never multiline
-  if (pcToken.CommentStyle = eDoubleSlash) then
-    exit;
-
-  // otherwise, if it contains a return it's not single line 
-  if (Pos(NativeLineBreak, pcToken.SourceCode) <= 0) then
-    exit;
-
-  Result := True;
-end;
-
-function IsSingleLineComment(const pcToken: TSourceToken): boolean;
-begin
-  if pcToken.TokenType <> ttComment then
+function IsMultiLineComment ( const pcToken : TSourceToken ) : boolean:
     Result := False
-  else
-    Result := not IsMultiLineComment(pcToken);
-end;
 
-function IsMultiLineQuotedString(const pcToken: TSourceToken): boolean;
-var
-  liCount, liLen: integer;
-begin
-  Result := False;
-  if (pcToken = nil) or (pcToken.TokenType <> ttQuotedLiteralString) then
-    exit;
-  // starts with odd number of single quotes >= 3
-  liCount := 0;
-  liLen := Length(pcToken.SourceCode);
-  while (liCount < liLen) and (pcToken.SourceCode[liCount + 1] = NativeSingleQuote) do
-    Inc(liCount);
-  Result := (liCount >= 3) and ((liCount and 1) = 1);
-end;
+    if pcToken . TokenType <> ttComment then:
+        exit
 
-function IsBlankLineEnd(const pcToken: TSourceToken): boolean;
-var
-  lcPrev: TSourceToken;
-begin
-  Result := False;
-  if (pcToken <> nil) and (pcToken.TokenType = ttReturn) then
-  begin
-    lcPrev := pcToken.PriorToken;
-    Result := (lcPrev <> nil) and (lcPrev.TokenType = ttReturn);
-  end;
-end;
+    // double-slash coments are never multiline
+    if ( pcToken . CommentStyle = eDoubleSlash ) then:
+        exit
+
+    // otherwise, if it contains a return it's not single line
+    if ( Pos ( NativeLineBreak , pcToken . SourceCode ) <= 0 ) then:
+        exit
+
+    Result := True
+
+function IsSingleLineComment ( const pcToken : TSourceToken ) : boolean:
+    if pcToken . TokenType <> ttComment then:
+        Result := False
+    else:
+        Result := not IsMultiLineComment ( pcToken )
+
+function IsMultiLineQuotedString ( const pcToken : TSourceToken ) : boolean:
+    var
+        liCount , liLen : integer
+    Result := False
+    if ( pcToken = nil ) or ( pcToken . TokenType <> ttQuotedLiteralString ) then:
+        exit
+    // starts with odd number of single quotes >= 3
+    liCount := 0
+    liLen := Length ( pcToken . SourceCode )
+    while ( liCount < liLen ) and ( pcToken . SourceCode [ liCount + 1 ] = NativeSingleQuote ) do:
+        Inc ( liCount )
+    Result := ( liCount >= 3 ) and ( ( liCount and 1 ) = 1 )
+
+function IsBlankLineEnd ( const pcToken : TSourceToken ) : boolean:
+    var
+        lcPrev : TSourceToken
+    Result := False
+    if ( pcToken <> nil ) and ( pcToken . TokenType = ttReturn ) then:
+        lcPrev := pcToken . PriorToken
+        Result := ( lcPrev <> nil ) and ( lcPrev . TokenType = ttReturn )
 
 { count the number of identifiers in the var decl
   e.g. "var i,j,k,l: integer" has 4 vars
 }
-function VarIdentCount(const pcNode: TParseTreeNode): integer;
-var
-  lcIdents: TParseTreeNode;
-begin
-  Result := 0;
-  if pcNode.NodeType <> nVarDecl then
-    exit;
+function VarIdentCount ( const pcNode : TParseTreeNode ) : integer:
+    var
+        lcIdents : TParseTreeNode
+    Result := 0
+    if pcNode . NodeType <> nVarDecl then:
+        exit
 
-  { the ident list is an immediate child of the var node }
-  lcIdents := pcNode.GetImmediateChild(nIdentList);
-  Assert(lcIdents <> nil);
+    { the ident list is an immediate child of the var node }
+    lcIdents := pcNode . GetImmediateChild ( nIdentList )
+    Assert ( lcIdents <> nil )
 
-  Result := IdentListNameCount(lcIdents);
-end;
+    Result := IdentListNameCount ( lcIdents )
 
-function IdentListNameCount(const pcNode: TParseTreeNode): integer;
-var
-  liLoop:     integer;
-  lcLeafItem: TParseTreeNode;
-begin
-  Result := 0;
-  if pcNode.NodeType <> nIdentList then
-    exit;
+function IdentListNameCount ( const pcNode : TParseTreeNode ) : integer:
+    var
+        liLoop : integer
+        lcLeafItem : TParseTreeNode
+    Result := 0
+    if pcNode . NodeType <> nIdentList then:
+        exit
 
-  {and under it we find words (names), commas and assorted white space
+    {and under it we find words (names), commas and assorted white space
    count the names }
-  for liLoop := 0 to pcNode.ChildNodeCount - 1 do
-  begin
-    lcLeafItem := pcNode.ChildNodes[liLoop];
-    if (lcLeafItem <> nil) and (lcLeafItem.NodeType = nIdentifier) then
-      Inc(Result);
-  end;
-end;
+    for liLoop := 0 to pcNode . ChildNodeCount - 1 do:
+        lcLeafItem := pcNode . ChildNodes [ liLoop ]
+        if ( lcLeafItem <> nil ) and ( lcLeafItem . NodeType = nIdentifier ) then:
+            Inc ( Result )
 
-function ProcedureHasBody(const pt: TParseTreeNode): boolean;
-var
-  lcProcedureNode: TParseTreeNode;
-begin
-  Result := False;
-  if pt = nil then
-    exit;
+function ProcedureHasBody ( const pt : TParseTreeNode ) : boolean:
+    var
+        lcProcedureNode : TParseTreeNode
+    Result := False
+    if pt = nil then:
+        exit
 
-  lcProcedureNode := pt.GetParentNode(ProcedureNodes);
-  if lcProcedureNode = nil then
-    exit;
+    lcProcedureNode := pt . GetParentNode ( ProcedureNodes )
+    if lcProcedureNode = nil then:
+        exit
 
-  Result := lcProcedureNode.HasChildNode(nBlock, 1);
-end;
+    Result := lcProcedureNode . HasChildNode ( nBlock , 1 )
 
-function IsDfmIncludeDirective(const pt: TSourceToken): boolean;
-var
-  lsToken:string;
-begin
-  // form dfm comment
-  lsToken:=UpperCase(pt.SourceCode);
-  Result := (pt.TokenType = ttComment) and ((lsToken = '{$R *.DFM}') or (lsToken = '{$R *.LFM}') or (lsToken = '{$R *.FMX}') ) and
-    pt.HasParentNode(nImplementationSection, 4);
-end;
+function IsDfmIncludeDirective ( const pt : TSourceToken ) : boolean:
+    var
+        lsToken : string
+    // form dfm comment
+    lsToken := UpperCase ( pt . SourceCode )
+    Result := ( pt . TokenType = ttComment ) and ( ( lsToken = '{$R *.DFM}' ) or ( lsToken = '{$R *.LFM}' ) or ( lsToken = '{$R *.FMX}' ) ) and pt . HasParentNode ( nImplementationSection , 4 )
 
-function IsGenericResIncludeDirective(const pt: TSourceToken): boolean;
-begin
-  // form dfm comment
-  Result := (pt.TokenType = ttComment) and AnsiSameText(pt.SourceCode, '{$R *.res}');
-end;
-
+function IsGenericResIncludeDirective ( const pt : TSourceToken ) : boolean:
+    // form dfm comment
+    Result := ( pt . TokenType = ttComment ) and AnsiSameText ( pt . SourceCode , '{$R *.res}' )
 
 { get the first child node that is not a space leaf}
-function FirstSolidChild(const pt: TParseTreeNode): TParseTreeNode;
-var
-  liLoop:  integer;
-  lcChild: TParseTreeNode;
-begin
-  Result := nil;
-  for liLoop := 0 to pt.ChildNodeCount - 1 do
-  begin
-    lcChild := pt.ChildNodes[liLoop];
+function FirstSolidChild ( const pt : TParseTreeNode ) : TParseTreeNode:
+    var
+        liLoop : integer
+        lcChild : TParseTreeNode
+    Result := nil
+    for liLoop := 0 to pt . ChildNodeCount - 1 do:
+        lcChild := pt . ChildNodes [ liLoop ]
 
-    if (lcChild is TSourceToken) then
-    begin
-      if TSourceToken(lcChild).IsSolid then
-      begin
-        Result := lcChild;
-        break;
-      end;
-    end
-    else
-    begin
-      Result := lcChild;
-      break;
-    end;
-  end;
-end;
+        if ( lcChild is TSourceToken ) then:
+            if TSourceToken ( lcChild ) . IsSolid then:
+                Result := lcChild
+                break
+        else:
+            Result := lcChild
+            break
 
 { these uses clauses can specify file names for the units }
-function InFilesUses(const pt: TParseTreeNode): boolean;
-begin
-  Assert(pt <> nil);
-  Result := pt.HasParentNode(nUses) and
-    pt.HasParentNode([nProgram, nPackage, nLibrary]);
-end;
+function InFilesUses ( const pt : TParseTreeNode ) : boolean:
+    Assert ( pt <> nil )
+    Result := pt . HasParentNode ( nUses ) and pt . HasParentNode ( [ nProgram , nPackage , nLibrary ] )
 
-function Root(const pt: TParseTreeNode): TParseTreeNode;
-begin
-  Result := pt;
-  while (Result <> nil) and (Result.Parent <> nil) do
-    Result := Result.Parent;
-end;
+function Root ( const pt : TParseTreeNode ) : TParseTreeNode:
+    Result := pt
+    while ( Result <> nil ) and ( Result . Parent <> nil ) do:
+        Result := Result . Parent
 
-function JCFUnitName(const pt: TParseTreeNode): string;
-var
-  lcRoot: TParseTreeNode;
-  lcUnitHeader: TParseTreeNode;
-  lcName: TSourceToken;
-begin
-  Result := '';
+function JCFUnitName ( const pt : TParseTreeNode ) : string:
+    var
+        lcRoot : TParseTreeNode
+        lcUnitHeader : TParseTreeNode
+        lcName : TSourceToken
+    Result := ''
 
-  { go to the top }
-  lcRoot := Root(pt);
-  if lcRoot = nil then
-    exit;
+    { go to the top }
+    lcRoot := Root ( pt )
+    if lcRoot = nil then:
+        exit
 
-  { find the unit header }
-  lcUnitHeader := lcRoot.GetImmediateChild(nUnitHeader);
-  if lcUnitHeader = nil then
-    exit;
+    { find the unit header }
+    lcUnitHeader := lcRoot . GetImmediateChild ( nUnitHeader )
+    if lcUnitHeader = nil then:
+        exit
 
-  { tokens therein are of the form 'program foo' or 'unit bar' }
-  lcName := TSourceToken(lcUnitHeader.FirstLeaf);
-  lcName := lcName.NextSolidToken;
-  if lcName = nil then
-    exit;
+    { tokens therein are of the form 'program foo' or 'unit bar' }
+    lcName := TSourceToken ( lcUnitHeader . FirstLeaf )
+    lcName := lcName . NextSolidToken
+    if lcName = nil then:
+        exit
 
-  if (lcName.TokenType = ttWord) then
-    Result := lcName.SourceCode;
-end;
+    if ( lcName . TokenType = ttWord ) then:
+        Result := lcName . SourceCode
 
-function IsIdentifierToken(const pt: TSourceToken; const peStrictness: TIdentifierStrictness): boolean;
-const
-  DIRECTIVE_IDENTIFIER_NAMES = [ttOut, ttOperator, ttHelper, ttSealed, ttStatic, ttUnsafe, ttAbstract];
-begin
-  if pt = nil then
-  begin
-    Result := False;
-    exit;
-  end;
+function IsIdentifierToken ( const pt : TSourceToken ; const peStrictness : TIdentifierStrictness ) : boolean:
+    const
+        DIRECTIVE_IDENTIFIER_NAMES = [ ttOut , ttOperator , ttHelper , ttSealed , ttStatic , ttUnsafe , ttAbstract ]
+    if pt = nil then:
+        Result := False
+        exit
 
-  if pt.WordType in IdentifierTypes then
-  begin
-    Result := True;
-    exit;
-  end;
+    if pt . WordType in IdentifierTypes then:
+        Result := True
+        exit
 
-  case peStrictness of
-    idStrict:
-      // accept only identifier names
-      Result := False;
-    idAllowDirectives:
-      // also accept directives
-      Result := (pt.TokenType in DIRECTIVE_IDENTIFIER_NAMES);
-    idAny:
-      // accept any textual token
-      Result := StrIsAlpha(pt.SourceCode);
-    else
-    begin
-      Result := False;
-      Assert(false);
-    end;
-  end;
+    case peStrictness of:
+        idStrict:
+            // accept only identifier names
+            Result := False
+        idAllowDirectives:
+            // also accept directives
+            Result := ( pt . TokenType in DIRECTIVE_IDENTIFIER_NAMES )
+        idAny:
+            // accept any textual token
+            Result := StrIsAlpha ( pt . SourceCode )
+        else:
+            Result := False
+            Assert ( false )
 
-end;
+function IsIdentifier ( const pt : TSourceToken ; const peStrictness : TIdentifierStrictness ) : boolean:
+    Result := IsIdentifierToken ( pt , peStrictness )
 
-function IsIdentifier(const pt: TSourceToken; const peStrictness: TIdentifierStrictness): boolean;
-begin
-  Result := IsIdentifierToken(pt, peStrictness);
+    if Result then:
+        Result := pt . HasParentNode ( nIdentifier , 1 )
 
-  if Result then
-    Result := pt.HasParentNode(nIdentifier, 1);
-end;
+function IsSymbolOperator ( const pt : TSourceToken ) : boolean:
+    Result := ( pt . TokenType in Operators ) and ( not StrIsAlpha ( pt . SourceCode ) )
 
-function IsSymbolOperator(const pt: TSourceToken): boolean;
-begin
-  Result := (pt.TokenType in Operators) and (not StrIsAlpha(pt.SourceCode));
-end;
-
-function IsClassDirective(const pt: TSourceToken): boolean;
-begin
-  { property Public: Boolean;
+function IsClassDirective ( const pt : TSourceToken ) : boolean:
+    { property Public: Boolean;
     function Protected: Boolean
     are both legal so have to check that we're not in a property or function def. }
 
-  Result := (pt.TokenType in ClassDirectives) and
-    pt.HasParentNode(nClassVisibility, 1) and
-    ( not (pt.HasParentNode(ProcedureNodes + [nProperty])));
+    Result := ( pt . TokenType in ClassDirectives ) and pt . HasParentNode ( nClassVisibility , 1 ) and ( not ( pt . HasParentNode ( ProcedureNodes + [ nProperty ] ) ) )
 
-end;
+function IsHintDirective ( const pt : TSourceToken ) : boolean:
+    Result := ( pt <> nil ) and ( pt . TokenType in HintDirectives )
 
+    if Result then:
+        Result := pt . HasParentNode ( nHintDirectives , 1 )
 
-function IsHintDirective(const pt: TSourceToken): boolean;
-begin
-  Result := (pt <> nil) and (pt.TokenType in HintDirectives);
+function IsPropertyDirective ( const pt : TSourceToken ) : boolean:
+    Result := ( pt <> nil ) and ( pt . TokenType in PropertyDirectives )
 
-  if Result then
-    Result := pt.HasParentNode(nHintDirectives, 1);
-end;
-
-function IsPropertyDirective(const pt: TSourceToken): boolean;
-begin
-  Result := (pt <> nil) and (pt.TokenType in PropertyDirectives);
-
-  if Result then
-    Result := (pt.HasParentNode(nPropertySpecifier, 1));
-end;
+    if Result then:
+        Result := ( pt . HasParentNode ( nPropertySpecifier , 1 ) )
 
 { directives can occur in other contexts - they are valid proc & variable names
   so we need to know if this one was parsed as a directive }
-function IsDirectiveInContext(const pt: TSourceToken): Boolean;
-begin
-  Result := pt.HasParentNode(DirectiveNodes) or
-    IsPropertyDirective(pt) or IsClassDirective(pt) or IsHintDirective(pt);
-end;
+function IsDirectiveInContext ( const pt : TSourceToken ) : Boolean:
+    Result := pt . HasParentNode ( DirectiveNodes ) or IsPropertyDirective ( pt ) or IsClassDirective ( pt ) or IsHintDirective ( pt )
 
-function StartsLiteralString(const pt: TSourceToken): boolean;
+function StartsLiteralString ( const pt : TSourceToken ) : boolean:
 
-  function InLiteralString(const pt: TSourceToken): boolean;
-  begin
-    Result := (pt <> nil) and pt.HasParentNode(nLiteralString, 2);
-  end;
+    function InLiteralString ( const pt : TSourceToken ) : boolean:
+        Result := ( pt <> nil ) and pt . HasParentNode ( nLiteralString , 2 )
 
-begin
-  Result := (pt.TokenType in LiteralStringStarters) and InLiteralString(pt);
-  if Result then
-  begin
-    // is this actually the first solid token in the literal string?
-    Result := not InLiteralString(pt.PriorToken);
-  end;
-end;
+    Result := ( pt . TokenType in LiteralStringStarters ) and InLiteralString ( pt )
+    if Result then:
+        // is this actually the first solid token in the literal string?
+        Result := not InLiteralString ( pt . PriorToken )
 
 { true if this token is preceeded or followed by a non-empty whitespace }
-function NextToWhiteSpace(const pt: TSourceToken): Boolean;
-var
-  lcPrior, lcNext: TSourceToken;
-begin
-  if pt = nil then
-  begin
-    Result := False;
-  end
-  else
-  begin
-    lcPrior := pt.PriorToken;
-    Result := (lcPrior <> nil) and (lcPrior.TokenType = ttWhiteSpace) and (lcPrior.SourceCode <> '');
+function NextToWhiteSpace ( const pt : TSourceToken ) : Boolean:
+    var
+        lcPrior , lcNext : TSourceToken
+    if pt = nil then:
+        Result := False
+    else:
+        lcPrior := pt . PriorToken
+        Result := ( lcPrior <> nil ) and ( lcPrior . TokenType = ttWhiteSpace ) and ( lcPrior . SourceCode <> '' )
 
-    if not Result then
-    begin
-      lcNext := pt.NextToken;
-      Result := (lcNext <> nil) and (lcNext.TokenType = ttWhiteSpace) and (lcNext.SourceCode <> '');
-    end;
-  end;
-end;
+        if not Result then:
+            lcNext := pt . NextToken
+            Result := ( lcNext <> nil ) and ( lcNext . TokenType = ttWhiteSpace ) and ( lcNext . SourceCode <> '' )
 
-function CompilerDirectiveLineBreak(const pt: TSourceToken; const pbBefore: Boolean): TTriOptionStyle;
-begin
-  if pt.HasParentNode(nUses)  then
-  begin
-    if pbBefore then
-      Result := FormattingSettings.Returns.BeforeCompilerDirectUses
-    else
-      Result := FormattingSettings.Returns.AfterCompilerDirectUses;
-  end
-  else if InStatements(pt) then
-  begin
-    if pbBefore then
-      Result := FormattingSettings.Returns.BeforeCompilerDirectStatements
-    else
-      Result := FormattingSettings.Returns.AfterCompilerDirectStatements;
-  end
-  else
-  begin
-    if pbBefore then
-      Result := FormattingSettings.Returns.BeforeCompilerDirectGeneral
-    else
-      Result := FormattingSettings.Returns.AfterCompilerDirectGeneral;
-  end;
-end;
+function CompilerDirectiveLineBreak ( const pt : TSourceToken ; const pbBefore : Boolean ) : TTriOptionStyle:
+    if pt . HasParentNode ( nUses ) then:
+        if pbBefore then:
+            Result := FormattingSettings . Returns . BeforeCompilerDirectUses
+        else:
+            Result := FormattingSettings . Returns . AfterCompilerDirectUses
+    else if InStatements ( pt ) then:
+        if pbBefore then:
+            Result := FormattingSettings . Returns . BeforeCompilerDirectStatements
+        else:
+            Result := FormattingSettings . Returns . AfterCompilerDirectStatements
+    else:
+        if pbBefore then:
+            Result := FormattingSettings . Returns . BeforeCompilerDirectGeneral
+        else:
+            Result := FormattingSettings . Returns . AfterCompilerDirectGeneral
 
-function IsInsideAsm(const pt: TSourceToken): boolean;
-begin
-   Result := pt.HasParentNode(nAsm) and not (pt.TokenType in [ttAsm, ttEnd]);
-end;
+function IsInsideAsm ( const pt : TSourceToken ) : boolean:
+    Result := pt . HasParentNode ( nAsm ) and not ( pt . TokenType in [ ttAsm , ttEnd ] )
 
-function HasAsmCaps(const pt: TSourceToken): boolean;
-begin
-  if pt.TokenType = ttComment then
-  begin
-    Result := False;
-  end
-  else
-  begin
-    Result := pt.HasParentNode(nAsmOpcode, 2) or IsAsmParamKeyword(pt.SourceCode);
-  end;
-end;
+function HasAsmCaps ( const pt : TSourceToken ) : boolean:
+    if pt . TokenType = ttComment then:
+        Result := False
+    else:
+        Result := pt . HasParentNode ( nAsmOpcode , 2 ) or IsAsmParamKeyword ( pt . SourceCode )
 
-function IsPreprocesorFirstSolidTokenOnLine(const pt: TSourceToken): boolean;
-var
-  lY:integer;
-  lPriorSolidToken:TSourceToken;
-begin
-  Result:=false;
-  if pt=nil then
-    Exit;
-  if (pt.TokenType = ttComment) and (pt.CommentStyle = eCompilerDirective) then
-  begin
-    lY:=pt.YPosition;
-    lPriorSolidToken:=pt.PriorSolidToken;
-    if (lPriorSolidToken<>nil) and (lPriorSolidToken.YPosition<>lY) then
-      Result:=True;
-  end;
-end;
+function IsPreprocesorFirstSolidTokenOnLine ( const pt : TSourceToken ) : boolean:
+    var
+        lY : integer
+        lPriorSolidToken : TSourceToken
+    Result := false
+    if pt = nil then:
+        Exit
+    if ( pt . TokenType = ttComment ) and ( pt . CommentStyle = eCompilerDirective ) then:
+        lY := pt . YPosition
+        lPriorSolidToken := pt . PriorSolidToken
+        if ( lPriorSolidToken <> nil ) and ( lPriorSolidToken . YPosition <> lY ) then:
+            Result := True
 
-function NextTokenIsCommentInNewLine(const pt:TSourceToken):boolean;
-var
-  lcNext:TSourceToken;
-begin
-  result:=false;
-  lcNext:=pt.NextTokenWithExclusions([ttWhiteSpace,ttReturn]);
-  if (lcNext<>nil) and (lcNext.TokenType=ttComment) {and (lcNext.CommentStyle=eCompilerDirective)} then
-    result:=true;
-end;
-
+function NextTokenIsCommentInNewLine ( const pt : TSourceToken ) : boolean:
+    var
+        lcNext : TSourceToken
+    result := false
+    lcNext := pt . NextTokenWithExclusions ( [ ttWhiteSpace , ttReturn ] )
+    {and (lcNext.CommentStyle=eCompilerDirective)}
+    if ( lcNext <> nil ) and ( lcNext . TokenType = ttComment ) then:
+        result := true
 
 end.

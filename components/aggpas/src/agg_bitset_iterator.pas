@@ -24,65 +24,47 @@
 // 17.02.2006-Milano: Unit port establishment
 //
 { agg_bitset_iterator.pas }
-unit
- agg_bitset_iterator ;
+unit agg_bitset_iterator
 
-INTERFACE
+interface
 
 {$I agg_mode.inc }
 
-uses
- agg_basics ;
+uses agg_basics
 
 { TYPES DEFINITION }
 type
- bitset_iterator = object
-   m_bits : int8u_ptr;
-   m_mask : int8u;
+    bitset_iterator = object:
+        m_bits : int8u_ptr
+        m_mask : int8u
 
-   constructor Construct(bits : int8u_ptr; offset : unsigned = 0 );
+        constructor Construct ( bits : int8u_ptr ; offset : unsigned = 0 )
 
-   procedure inc_operator;
+        procedure inc_operator
 
-   function  bit : unsigned;
+        function bit : unsigned
 
-  end;
+    { GLOBAL PROCEDURES }
 
-{ GLOBAL PROCEDURES }
-
-
-IMPLEMENTATION
+implementation
 { LOCAL VARIABLES & CONSTANTS }
 { UNIT IMPLEMENTATION }
 { CONSTRUCT }
-constructor bitset_iterator.Construct;
-begin
- m_bits:=int8u_ptr(ptrcomp(bits ) + (offset shr 3) * sizeof(int8u ) );
- m_mask:=($80 shr (offset and 7 ) );
-
-end;
+constructor bitset_iterator . Construct:
+    m_bits := int8u_ptr ( ptrcomp ( bits ) + ( offset shr 3 ) * sizeof ( int8u ) )
+    m_mask := ( $80 shr ( offset and 7 ) )
 
 { INC_OPERATOR }
-procedure bitset_iterator.inc_operator;
-begin
- m_mask:=m_mask shr 1;
+procedure bitset_iterator . inc_operator:
+    m_mask := m_mask shr 1
 
- if m_mask = 0 then
-  begin
-   inc(ptrcomp(m_bits ) ,sizeof(int8u ) );
+    if m_mask = 0 then:
+        inc ( ptrcomp ( m_bits ) , sizeof ( int8u ) )
 
-   m_mask:=$80;
-
-  end;
-
-end;
+        m_mask := $80
 
 { BIT }
-function bitset_iterator.bit;
-begin
- result:=m_bits^ and m_mask;
+function bitset_iterator . bit:
+    result := m_bits ^ and m_mask
 
-end;
-
-END.
-
+end.

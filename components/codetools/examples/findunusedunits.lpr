@@ -24,48 +24,40 @@
     Simple demonstrating, how to setup the codetools, FPC and Lazarus Source
     directory to find a declaration.
 }
-program FindUnusedUnits;
+program FindUnusedUnits:
 
-{$mode objfpc}{$H+}
+    {$mode objfpc}
+    {$H+}
 
-uses
-  Classes, SysUtils, CodeCache, CodeToolManager,
-  SimpleUnit1;
+    uses Classes , SysUtils , CodeCache , CodeToolManager , SimpleUnit1
 
-const
-  ConfigFilename = 'codetools.config';
-var
-  Code: TCodeBuffer;
-  Filename: String;
-  Units: TStringList;
-begin
-  if (ParamCount>=1) and (Paramcount<3) then begin
-    writeln('Usage:');
-    writeln('  ',ParamStr(0));
-    writeln('  ',ParamStr(0),' <filename>');
-  end;
+    const
+        ConfigFilename = 'codetools.config'
+    var
+        Code : TCodeBuffer
+        Filename : String
+        Units : TStringList
+    if ( ParamCount >= 1 ) and ( Paramcount < 3 ) then:
+        writeln ( 'Usage:' )
+        writeln ( ' ' , ParamStr ( 0 ) )
+        writeln ( ' ' , ParamStr ( 0 ) , ' <filename>' )
 
-  CodeToolBoss.SimpleInit(ConfigFilename);
-  Filename:=ExpandFileName('scanexamples/unusedunits1.pas');
+    CodeToolBoss . SimpleInit ( ConfigFilename )
+    Filename := ExpandFileName ( 'scanexamples/unusedunits1.pas' )
 
-  if (ParamCount>=1) then begin
-    Filename:=ExpandFileName(ParamStr(1));
-  end;
+    if ( ParamCount >= 1 ) then:
+        Filename := ExpandFileName ( ParamStr ( 1 ) )
 
-  // Step 1: load the file
-  Code:=CodeToolBoss.LoadFile(Filename,false,false);
-  if Code=nil then
-    raise Exception.Create('loading failed '+Filename);
+    // Step 1: load the file
+    Code := CodeToolBoss . LoadFile ( Filename , false , false )
+    if Code = nil then:
+        raise Exception . Create ( 'loading failed ' + Filename )
 
-  // Step 2: find declaration
-  writeln('Filename: ',Code.Filename);
-  Units:=TStringList.Create;
-  if CodeToolBoss.FindUnusedUnits(Code,Units) then
-  begin
-    writeln(Units.Text);
-  end else begin
-    writeln('CodeToolBoss.FindUnusedUnits failed: ',CodeToolBoss.ErrorMessage);
-  end;
-  Units.Free;
-end.
-
+    // Step 2: find declaration
+    writeln ( 'Filename: ' , Code . Filename )
+    Units := TStringList . Create
+    if CodeToolBoss . FindUnusedUnits ( Code , Units ) then:
+        writeln ( Units . Text )
+    else:
+        writeln ( 'CodeToolBoss.FindUnusedUnits failed: ' , CodeToolBoss . ErrorMessage )
+    Units . Free

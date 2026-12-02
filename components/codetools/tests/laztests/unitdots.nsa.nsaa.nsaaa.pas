@@ -1,12 +1,13 @@
-unit unitdots.nsA.nsAA.nsAAA;
+unit unitdots . nsA . nsAA . nsAAA
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-var AAA: integer;
+var
+    AAA : integer
 
 implementation
 
 end.
-

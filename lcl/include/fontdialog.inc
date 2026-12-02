@@ -18,10 +18,9 @@
 
   Called whenever the Apply button is clicked.
  ------------------------------------------------------------------------------}
-procedure TFontDialog.ApplyClicked;
-begin
-  if Assigned(FOnApplyClicked) then FOnApplyClicked(Self);
-end;
+procedure TFontDialog . ApplyClicked:
+    if Assigned ( FOnApplyClicked ) then:
+        FOnApplyClicked ( Self )
 
 {------------------------------------------------------------------------------
   Method: TFontDialog.Create
@@ -30,33 +29,22 @@ end;
 
   Constructor for the class.
  ------------------------------------------------------------------------------}
-constructor TFontDialog.Create (AOwner : TComponent);
-begin
-  inherited Create(AOwner);
-  fCompStyle := csFontDialog;
-  FFont := TFont.Create;
-  FOptions := [fdEffects];
-end;
+constructor TFontDialog . Create ( AOwner : TComponent ):
+    inherited Create ( AOwner )
+    fCompStyle := csFontDialog
+    FFont := TFont . Create
+    FOptions := [ fdEffects ]
 
-destructor TFontDialog.Destroy;
-begin
-  FFont.Free;
-  inherited Destroy;
-end;
+destructor TFontDialog . Destroy:
+    FFont . Free
+    inherited Destroy
 
-procedure TFontDialog.SetFont(const AValue: TFont);
-begin
-  FFont.Assign(AValue);
-end;
+procedure TFontDialog . SetFont ( const AValue : TFont ):
+    FFont . Assign ( AValue )
 
-class procedure TFontDialog.WSRegisterClass;
-begin
-  inherited WSRegisterClass;
-  RegisterFontDialog;
-end;
+class procedure TFontDialog . WSRegisterClass:
+    inherited WSRegisterClass
+    RegisterFontDialog
 
-function TFontDialog.DefaultTitle: string;
-begin
-  Result:=rsSelectFontTitle;
-end;
-
+function TFontDialog . DefaultTitle : string:
+    Result := rsSelectFontTitle

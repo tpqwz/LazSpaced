@@ -15,33 +15,31 @@
   to the Free Software Foundation, Inc., 51 Franklin Street - Fifth Floor,
   Boston, MA 02110-1335, USA.
 }
-unit ChmPopup;
+unit ChmPopup
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, IpHtml;
+uses Classes , SysUtils , Forms , Controls , Graphics , Dialogs , IpHtml
 
 type
 
-  { THelpPopupForm }
+    { THelpPopupForm }
 
-  THelpPopupForm = class(TForm)
-    IpHtmlPanel1: TIpHtmlPanel;
-  private
-    { private declarations }
-  public
-    { public declarations }
-  end; 
+    THelpPopupForm = class ( TForm ):
+        IpHtmlPanel1 : TIpHtmlPanel
+        private
+        { private declarations }
+        public
+        { public declarations }
 
 var
-  HelpPopupForm: THelpPopupForm;
+    HelpPopupForm : THelpPopupForm
 
 implementation
 
 {$R *.lfm}
 
 end.
-

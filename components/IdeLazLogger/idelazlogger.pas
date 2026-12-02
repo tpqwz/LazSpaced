@@ -2,21 +2,18 @@
   This source is only used to compile and install the package.
  }
 
-unit IdeLazLogger;
+unit IdeLazLogger
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  idelogger, LazarusPackageIntf;
+uses idelogger , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-  RegisterUnit('idelogger', @idelogger.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'idelogger' , @ idelogger . Register )
 
 initialization
-  RegisterPackage('IdeLazLogger', @Register);
+RegisterPackage ( 'IdeLazLogger' , @ Register )
 end.

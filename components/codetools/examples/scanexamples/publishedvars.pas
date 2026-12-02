@@ -1,22 +1,20 @@
-unit publishedvars; 
+unit publishedvars
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
-  TForm1 = class(TForm)
-    Button1: TButton;
-    Button2: TExButton;
-    Button3: TExButton;
-    Edit1: TExEdit;
-  public
-  end;
+    TForm1 = class ( TForm ):
+        Button1 : TButton
+        Button2 : TExButton
+        Button3 : TExButton
+        Edit1 : TExEdit
+        public
 
 implementation
 
 end.
-

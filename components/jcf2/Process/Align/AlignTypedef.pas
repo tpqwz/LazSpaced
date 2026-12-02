@@ -1,4 +1,4 @@
-unit AlignTypedef;
+unit AlignTypedef
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,82 +29,56 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SourceToken, AlignBase;
+uses SourceToken , AlignBase
 
 type
 
-  TAlignTypedef = class(TAlignBase)
-  protected
-    { TokenProcessor overrides }
-    function IsTokenInContext(const pt: TSourceToken): boolean; override;
-
-      { AlignStatements overrides }
-    function TokenIsAligned(const pt: TSourceToken): boolean; override;
-    function TokenEndsStatement(const pt: TSourceToken): boolean; override;
-    function TokenEndsAlignment(const pt: TSourceToken): boolean; override;
-
-  public
-    constructor Create; override;
-
-    function IsIncludedInSettings: boolean; override;
-  end;
+    TAlignTypedef = class ( TAlignBase ):
+        protected
+        { TokenProcessor overrides }
+        { AlignStatements overrides }
+        function IsTokenInContext ( const pt : TSourceToken ) : boolean; override;
+        function TokenIsAligned ( const pt : TSourceToken ) : boolean; override;
+        function TokenEndsStatement ( const pt : TSourceToken ) : boolean; override;
+        function TokenEndsAlignment ( const pt : TSourceToken ) : boolean; override;
+        public
+        constructor Create; override;
+        function IsIncludedInSettings : boolean; override;
 
 implementation
 
-uses FormatFlags, JcfSettings, ParseTreeNodeType, Tokens, TokenUtils;
+uses FormatFlags , JcfSettings , ParseTreeNodeType , Tokens , TokenUtils
 
-constructor TAlignTypedef.Create;
-begin
-  inherited;
-  FormatFlags := FormatFlags + [eAlignTypedef];
-end;
+constructor TAlignTypedef . Create:
+    inherited
+    FormatFlags := FormatFlags + [ eAlignTypedef ]
 
-function TAlignTypedef.IsIncludedInSettings: boolean;
-begin
-  Result := (not FormattingSettings.Obfuscate.Enabled) and FormattingSettings.Align.AlignTypedef;
-end;
+function TAlignTypedef . IsIncludedInSettings : boolean:
+    Result := ( not FormattingSettings . Obfuscate . Enabled ) and FormattingSettings . Align . AlignTypedef
 
-function TAlignTypedef.IsTokenInContext(const pt: TSourceToken): boolean;
-begin
-  Result := pt.HasParentNode(nTypeDecl) and ( not pt.HasParentNode(ObjectTypes)) and
-    ((not FormattingSettings.Align.InterfaceOnly) or (pt.HasParentNode(nInterfaceSection)));
-end;
+function TAlignTypedef . IsTokenInContext ( const pt : TSourceToken ) : boolean:
+    Result := pt . HasParentNode ( nTypeDecl ) and ( not pt . HasParentNode ( ObjectTypes ) ) and ( ( not FormattingSettings . Align . InterfaceOnly ) or ( pt . HasParentNode ( nInterfaceSection ) ) )
 
-function TAlignTypedef.TokenEndsAlignment(const pt: TSourceToken): boolean;
-begin
-  // alignment block ended by a blank line
-  Result := IsBlankLineEnd(pt);
-end;
+function TAlignTypedef . TokenEndsAlignment ( const pt : TSourceToken ) : boolean:
+    // alignment block ended by a blank line
+    Result := IsBlankLineEnd ( pt )
 
-function InStructuredTypeBody(const pt: TSourceToken): boolean;
-begin
-  Result := pt.HasParentNode(ObjectTypes + [nRecordType]);
-  if Result then
-  begin
-    // exclude the starting word
-    Result := not (pt.TokenType in StructuredTypeWords + [ttObject]);
-  end;
-end;
+function InStructuredTypeBody ( const pt : TSourceToken ) : boolean:
+    Result := pt . HasParentNode ( ObjectTypes + [ nRecordType ] )
+    if Result then:
+        // exclude the starting word
+        Result := not ( pt . TokenType in StructuredTypeWords + [ ttObject ] )
 
-function TAlignTypedef.TokenEndsStatement(const pt: TSourceToken): boolean;
-begin
-  if pt = nil then
-    Result := True
-  { only look at solid tokens }
-  else if (pt.TokenType in [ttReturn, ttWhiteSpace]) then
-  begin
-    Result := False;
-  end
-  else
-  begin
-    Result := ( not pt.HasParentNode(nTypeDecl)) or
-      (pt.TokenType in [ttSemiColon]) or InStructuredTypeBody(pt);
-  end;
-end;
+function TAlignTypedef . TokenEndsStatement ( const pt : TSourceToken ) : boolean:
+    if pt = nil then:
+        Result := True
+    { only look at solid tokens }
+    else if ( pt . TokenType in [ ttReturn , ttWhiteSpace ] ) then:
+        Result := False
+    else:
+        Result := ( not pt . HasParentNode ( nTypeDecl ) ) or ( pt . TokenType in [ ttSemiColon ] ) or InStructuredTypeBody ( pt )
 
-function TAlignTypedef.TokenIsAligned(const pt: TSourceToken): boolean;
-begin
-  Result := (pt.TokenType = ttEquals);
-end;
+function TAlignTypedef . TokenIsAligned ( const pt : TSourceToken ) : boolean:
+    Result := ( pt . TokenType = ttEquals )
 
 end.

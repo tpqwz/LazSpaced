@@ -1,31 +1,27 @@
-unit customdrawn_extra1;
+unit customdrawn_extra1
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // RTL
-  Classes, SysUtils, Types,
-  // LCL -> Use only TForm, TWinControl, TCanvas and TLazIntfImage
-  Graphics, Controls, LCLType,
-  //
-  customdrawndrawers, customdrawn_common;
+// RTL
+// LCL -> Use only TForm, TWinControl, TCanvas and TLazIntfImage
+//
+uses Classes , SysUtils , Types , Graphics , Controls , LCLType , customdrawndrawers , customdrawn_common
 
 type
 
-  { TCDDrawerExtra1 }
+    { TCDDrawerExtra1 }
 
-  TCDDrawerExtra1 = class(TCDDrawerCommon)
-  public
-    function GetMeasures(AMeasureID: Integer): Integer; override;
-    // ===================================
-    // Common Controls Tab
-    // ===================================
-    procedure DrawTrackBar(ADest: TCanvas; ASize: TSize;
-      AState: TCDControlState; AStateEx: TCDPositionedCStateEx); override;
-  end;
-{  TCDButtonDrawerGrad = class(TCDButtonDrawer)
+    TCDDrawerExtra1 = class ( TCDDrawerCommon ):
+        public
+        // ===================================
+        // Common Controls Tab
+        // ===================================
+        function GetMeasures ( AMeasureID : Integer ) : Integer; override;
+        procedure DrawTrackBar ( ADest : TCanvas ; ASize : TSize ; AState : TCDControlState ; AStateEx : TCDPositionedCStateEx ); override;
+    {  TCDButtonDrawerGrad = class(TCDButtonDrawer)
   public
     procedure DrawToIntfImage(ADest: TFPImageCanvas; CDButton: TCDButton); override;
     procedure DrawToCanvas(ADest: TCanvas; CDButton: TCDButton); override;
@@ -111,116 +107,103 @@ end;
 
 { TCDDrawerExtra1 }
 
-function TCDDrawerExtra1.GetMeasures(AMeasureID: Integer): Integer;
-begin
-  case AMeasureId of
-  TCDTRACKBAR_LEFT_SPACING:  Result := 9;
-  TCDTRACKBAR_RIGHT_SPACING: Result := 9;
-  else
-    Result:=inherited GetMeasures(AMeasureID);
-  end;
-end;
+function TCDDrawerExtra1 . GetMeasures ( AMeasureID : Integer ) : Integer:
+    case AMeasureId of:
+        TCDTRACKBAR_LEFT_SPACING:
+            Result := 9
+        TCDTRACKBAR_RIGHT_SPACING:
+            Result := 9
+        else:
+            Result := inherited GetMeasures ( AMeasureID )
 
-procedure TCDDrawerExtra1.DrawTrackBar(ADest: TCanvas;
-  ASize: TSize; AState: TCDControlState; AStateEx: TCDPositionedCStateEx);
-var
-  lDrawingBottom, StepsCount, i: Integer;
-  pStart: integer; // for drawing the decorative bars
-  dRect: TRect;
-  pStepWidth, pHalfStepWidth: Integer;
-  CDBarEdge: Integer;
-begin
-  CDBarEdge := GetMeasures(TCDTRACKBAR_LEFT_SPACING)
-    + GetMeasures(TCDTRACKBAR_RIGHT_SPACING);
+procedure TCDDrawerExtra1 . DrawTrackBar ( ADest : TCanvas ; ASize : TSize ; AState : TCDControlState ; AStateEx : TCDPositionedCStateEx ):
+    var
+        lDrawingBottom , StepsCount , i : Integer
+        pStart : integer
+        // for drawing the decorative bars
+        dRect : TRect
+        pStepWidth , pHalfStepWidth : Integer
+        CDBarEdge : Integer
+    CDBarEdge := GetMeasures ( TCDTRACKBAR_LEFT_SPACING ) + GetMeasures ( TCDTRACKBAR_RIGHT_SPACING )
 
-  // Preparations
-  StepsCount := AStateEx.PosCount;
-  pStepWidth := (ASize.cx - CDBarEdge) div StepsCount;
-  pHalfStepWidth := (ASize.cx - CDBarEdge) div (StepsCount * 2);
+    // Preparations
+    StepsCount := AStateEx . PosCount
+    pStepWidth := ( ASize . cx - CDBarEdge ) div StepsCount
+    pHalfStepWidth := ( ASize . cx - CDBarEdge ) div ( StepsCount * 2 )
 
-  // The bottom part of the drawing
-  lDrawingBottom := ASize.cy - 10;
+    // The bottom part of the drawing
+    lDrawingBottom := ASize . cy - 10
 
-  // Background
+    // Background
 
-  ADest.Brush.Color := AStateEx.ParentRGBColor;
-  ADest.Brush.Style := bsSolid;
-  ADest.Pen.Style := psSolid;
-  ADest.Pen.Color := AStateEx.ParentRGBColor;
-  ADest.Rectangle(0, 0, ASize.cx, ASize.cy);
+    ADest . Brush . Color := AStateEx . ParentRGBColor
+    ADest . Brush . Style := bsSolid
+    ADest . Pen . Style := psSolid
+    ADest . Pen . Color := AStateEx . ParentRGBColor
+    ADest . Rectangle ( 0 , 0 , ASize . cx , ASize . cy )
 
-  // Draws the double-sided arrow in the center of the slider
+    // Draws the double-sided arrow in the center of the slider
 
-  ADest.Brush.Color := ColorToRGB($006BB6E6);
-  ADest.Pen.Style := psSolid;
-  ADest.Pen.Color := ColorToRGB($006BB6E6);
-  ADest.Line(0, lDrawingBottom, ASize.cx, lDrawingBottom);
-  ADest.Line(3, lDrawingBottom - 1, 6, lDrawingBottom - 1);
-  ADest.Line(5, lDrawingBottom - 2, 6, lDrawingBottom - 2);
-  ADest.Line(3, lDrawingBottom + 1, 6, lDrawingBottom + 1);
-  ADest.Line(5, lDrawingBottom + 2, 6, lDrawingBottom + 2);
-  ADest.Line(ASize.cx - 1 - 3, lDrawingBottom - 1, ASize.cx - 1 - 6, lDrawingBottom - 1);
-  ADest.Line(ASize.cx - 1 - 5, lDrawingBottom - 2, ASize.cx - 1 - 6, lDrawingBottom - 2);
-  ADest.Line(ASize.cx - 1 - 3, lDrawingBottom + 1, ASize.cx - 1 - 6, lDrawingBottom + 1);
-  ADest.Line(ASize.cx - 1 - 5, lDrawingBottom + 2, ASize.cx - 1 - 6, lDrawingBottom + 2);
-  ADest.Pen.Color := ColorToRGB(clGray);
-  ADest.Brush.Color := ColorToRGB($00F0F0F0);
+    ADest . Brush . Color := ColorToRGB ( $006BB6E6 )
+    ADest . Pen . Style := psSolid
+    ADest . Pen . Color := ColorToRGB ( $006BB6E6 )
+    ADest . Line ( 0 , lDrawingBottom , ASize . cx , lDrawingBottom )
+    ADest . Line ( 3 , lDrawingBottom - 1 , 6 , lDrawingBottom - 1 )
+    ADest . Line ( 5 , lDrawingBottom - 2 , 6 , lDrawingBottom - 2 )
+    ADest . Line ( 3 , lDrawingBottom + 1 , 6 , lDrawingBottom + 1 )
+    ADest . Line ( 5 , lDrawingBottom + 2 , 6 , lDrawingBottom + 2 )
+    ADest . Line ( ASize . cx - 1 - 3 , lDrawingBottom - 1 , ASize . cx - 1 - 6 , lDrawingBottom - 1 )
+    ADest . Line ( ASize . cx - 1 - 5 , lDrawingBottom - 2 , ASize . cx - 1 - 6 , lDrawingBottom - 2 )
+    ADest . Line ( ASize . cx - 1 - 3 , lDrawingBottom + 1 , ASize . cx - 1 - 6 , lDrawingBottom + 1 )
+    ADest . Line ( ASize . cx - 1 - 5 , lDrawingBottom + 2 , ASize . cx - 1 - 6 , lDrawingBottom + 2 )
+    ADest . Pen . Color := ColorToRGB ( clGray )
+    ADest . Brush . Color := ColorToRGB ( $00F0F0F0 )
 
-  // Draws the decorative bars and also the slider button
+    // Draws the decorative bars and also the slider button
 
-  pStart := 10 - 1;
-  for i := 0 to StepsCount - 1 do
-  begin
-    // Draw the decorative bars
-    dRect := Bounds(
-      pStart + pHalfStepWidth,
-      lDrawingBottom - 5 - i,
-      Round(pStepWidth)-3,
-      4 + i);
+    pStart := 10 - 1
+    for i := 0 to StepsCount - 1 do:
+        // Draw the decorative bars
+        dRect := Bounds ( pStart + pHalfStepWidth , lDrawingBottom - 5 - i , Round ( pStepWidth ) - 3 , 4 + i )
 
-    ADest.Brush.Style := bsSolid;
-    ADest.Pen.Style := psSolid;
-    ADest.Pen.Color := clBlack;
-    if i <= AStateEx.Position then
-      ADest.Brush.Color := clDkGray
-    else
-      ADest.Brush.Color := clWhite;
+        ADest . Brush . Style := bsSolid
+        ADest . Pen . Style := psSolid
+        ADest . Pen . Color := clBlack
+        if i <= AStateEx . Position then:
+            ADest . Brush . Color := clDkGray
+        else:
+            ADest . Brush . Color := clWhite
 
-    ADest.Rectangle(dRect);
+        ADest . Rectangle ( dRect )
 
-    // Draw the slider
+        // Draw the slider
 
-    if i = AStateEx.Position then
-    begin
-      ADest.Brush.FPColor := TColorToFPColor(ColorToRGB($006BB6E6));
-      ADest.Brush.Style := bsSolid;
-      ADest.Rectangle(pStart, lDrawingBottom + 1, pStart + 10, lDrawingBottom + 6);
-      ADest.Pen.Color := ColorToRGB($005BA6C6);
-      ADest.RecTangle(pStart, lDrawingBottom + 2, pStart + 10, lDrawingBottom + 7);
-      ADest.Pen.Color := ColorToRGB($006BB6E6);
-      ADest.RecTangle(pStart, lDrawingBottom, pStart + 10, lDrawingBottom + 2);
-    end;
-    pStart := pStart + pStepWidth;
-  end;
+        if i = AStateEx . Position then:
+            ADest . Brush . FPColor := TColorToFPColor ( ColorToRGB ( $006BB6E6 ) )
+            ADest . Brush . Style := bsSolid
+            ADest . Rectangle ( pStart , lDrawingBottom + 1 , pStart + 10 , lDrawingBottom + 6 )
+            ADest . Pen . Color := ColorToRGB ( $005BA6C6 )
+            ADest . RecTangle ( pStart , lDrawingBottom + 2 , pStart + 10 , lDrawingBottom + 7 )
+            ADest . Pen . Color := ColorToRGB ( $006BB6E6 )
+            ADest . RecTangle ( pStart , lDrawingBottom , pStart + 10 , lDrawingBottom + 2 )
+        pStart := pStart + pStepWidth
 
-  ADest.Pen.Color := ColorToRGB($007BC6F6);
-  ADest.Line(7, lDrawingBottom - 1, ASize.cx - 8, lDrawingBottom - 1);
-  ADest.Line(7, lDrawingBottom + 1, ASize.cx - 8, lDrawingBottom + 1);
-  ADest.Pixels[2, lDrawingBottom - 1] := ADest.Pen.Color;
-  ADest.Pixels[4, lDrawingBottom - 2] := ADest.Pen.Color;
-  ADest.Pixels[2, lDrawingBottom + 1] := ADest.Pen.Color;
-  ADest.Pixels[4, lDrawingBottom + 2] := ADest.Pen.Color;
-  ADest.Pixels[6, lDrawingBottom - 3] := ADest.Pen.Color;
-  ADest.Pixels[6, lDrawingBottom + 3] := ADest.Pen.Color;
-  ADest.Pixels[ASize.cx - 1 - 2, lDrawingBottom - 1] := ADest.Pen.Color;
-  ADest.Pixels[ASize.cx - 1 - 4, lDrawingBottom - 2] := ADest.Pen.Color;
-  ADest.Pixels[ASize.cx - 1 - 2, lDrawingBottom + 1] := ADest.Pen.Color;
-  ADest.Pixels[ASize.cx - 1 - 4, lDrawingBottom + 2] := ADest.Pen.Color;
-  ADest.Pixels[ASize.cx - 1 - 6, lDrawingBottom - 3] := ADest.Pen.Color;
-  ADest.Pixels[ASize.cx - 1 - 6, lDrawingBottom + 3] := ADest.Pen.Color;
-end;
+    ADest . Pen . Color := ColorToRGB ( $007BC6F6 )
+    ADest . Line ( 7 , lDrawingBottom - 1 , ASize . cx - 8 , lDrawingBottom - 1 )
+    ADest . Line ( 7 , lDrawingBottom + 1 , ASize . cx - 8 , lDrawingBottom + 1 )
+    ADest . Pixels [ 2 , lDrawingBottom - 1 ] := ADest . Pen . Color
+    ADest . Pixels [ 4 , lDrawingBottom - 2 ] := ADest . Pen . Color
+    ADest . Pixels [ 2 , lDrawingBottom + 1 ] := ADest . Pen . Color
+    ADest . Pixels [ 4 , lDrawingBottom + 2 ] := ADest . Pen . Color
+    ADest . Pixels [ 6 , lDrawingBottom - 3 ] := ADest . Pen . Color
+    ADest . Pixels [ 6 , lDrawingBottom + 3 ] := ADest . Pen . Color
+    ADest . Pixels [ ASize . cx - 1 - 2 , lDrawingBottom - 1 ] := ADest . Pen . Color
+    ADest . Pixels [ ASize . cx - 1 - 4 , lDrawingBottom - 2 ] := ADest . Pen . Color
+    ADest . Pixels [ ASize . cx - 1 - 2 , lDrawingBottom + 1 ] := ADest . Pen . Color
+    ADest . Pixels [ ASize . cx - 1 - 4 , lDrawingBottom + 2 ] := ADest . Pen . Color
+    ADest . Pixels [ ASize . cx - 1 - 6 , lDrawingBottom - 3 ] := ADest . Pen . Color
+    ADest . Pixels [ ASize . cx - 1 - 6 , lDrawingBottom + 3 ] := ADest . Pen . Color
 
 initialization
-  RegisterDrawer(TCDDrawerExtra1.Create, dsExtra1);
+RegisterDrawer ( TCDDrawerExtra1 . Create , dsExtra1 )
 end.
-

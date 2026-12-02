@@ -1,18 +1,17 @@
-unit unitdots;
+unit unitdots
 
-{$mode objfpc}{$H+}
+{$mode objfpc}
+{$H+}
 
 interface
 
 type
-  dots = record
-    test: char;
-    bar: char;
-  end;
+    dots = record:
+        test : char
+        bar : char
 var
-  my: boolean;
+    my : boolean
 
 implementation
 
 end.
-

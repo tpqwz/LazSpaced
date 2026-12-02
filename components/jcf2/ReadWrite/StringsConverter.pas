@@ -1,4 +1,4 @@
-unit StringsConverter;
+unit StringsConverter
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,82 +29,62 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses
-  Classes, SysUtils;
+uses Classes , SysUtils
 
 type
-  TStringsConverter = class(TObject)
-  private
-    fcMessageStrings: TStrings;
+    TStringsConverter = class ( TObject ):
+        private
+        fcMessageStrings : TStrings
 
-    procedure SetMessageStrings(const pcStrings: TStrings);
-    function GetMessageStrings: TStrings;
+        procedure SetMessageStrings ( const pcStrings : TStrings )
+        function GetMessageStrings : TStrings
 
-  protected
-    function OriginalFileName: string;
-    {$push}{$warn 5024 off}
-    procedure SendStatusMessage(const psFile, psMessage: string;
-      const piY, piX: integer);
-    {$pop}
-  public
-    constructor Create;
+        protected
+        function OriginalFileName : string
+        {$push}
+        {$warn 5024 off}
+        procedure SendStatusMessage ( const psFile , psMessage : string ; const piY , piX : integer )
+        {$pop}
+        public
+        constructor Create
 
-    procedure Convert;
+        procedure Convert
 
-    property MessageStrings: TStrings Read GetMessageStrings Write SetMessageStrings;
-  end;
-
+        property MessageStrings : TStrings Read GetMessageStrings Write SetMessageStrings
 
 implementation
 
-uses
-  jcfbaseConsts;
+uses jcfbaseConsts
 
-constructor TStringsConverter.Create;
-begin
-  inherited;
-  fcMessageStrings := nil;
-end;
+constructor TStringsConverter . Create:
+    inherited
+    fcMessageStrings := nil
 
+procedure TStringsConverter . Convert:
+    // show message on popup if there is no message output
+    //GuiMessages := (fcMessageStrings = nil);
 
-procedure TStringsConverter.Convert;
-begin
-  // show message on popup if there is no message output
-  //GuiMessages := (fcMessageStrings = nil);
+    //DoConvertUnit;
 
-  //DoConvertUnit;
-end;
+function TStringsConverter . GetMessageStrings : TStrings:
+    Result := fcMessageStrings
 
-function TStringsConverter.GetMessageStrings: TStrings;
-begin
-  Result := fcMessageStrings;
-end;
+function TStringsConverter . OriginalFileName : string:
+    Result := 'text'
 
+procedure TStringsConverter . SetMessageStrings ( const pcStrings : TStrings ):
+    fcMessageStrings := pcStrings
 
-function TStringsConverter.OriginalFileName: string;
-begin
-  Result := 'text';
-end;
-
-procedure TStringsConverter.SetMessageStrings(const pcStrings: TStrings);
-begin
-  fcMessageStrings := pcStrings;
-end;
-
-{$push}{$warn 5024 off}
-procedure TStringsConverter.SendStatusMessage(const psFile, psMessage: string;
-  const piY, piX: integer);
-var
-  lsWholeMessage: string;
-begin
-  if fcMessageStrings <> nil then
-  begin
-    lsWholeMessage := psMessage;
-    if (piY >= 0) and (piX >= 0) then
-      lsWholeMessage := Format( lisMsgAtLineCol, [lsWholeMessage, piY, piX]);
-    fcMessageStrings.Add(lsWholeMessage);
-  end;
-end;
+{$push}
+{$warn 5024 off}
+procedure TStringsConverter . SendStatusMessage ( const psFile , psMessage : string ; const piY , piX : integer ):
+    var
+        lsWholeMessage : string
+    if fcMessageStrings <> nil then:
+        lsWholeMessage := psMessage
+        if ( piY >= 0 ) and ( piX >= 0 ) then:
+            lsWholeMessage := Format ( lisMsgAtLineCol , [ lsWholeMessage , piY , piX ] )
+        fcMessageStrings . Add ( lsWholeMessage )
 {$pop}
 
 end.

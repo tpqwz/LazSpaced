@@ -19,105 +19,86 @@
  *****************************************************************************
 }
 
-unit Gtk1WSPrivate;
-{$mode objfpc}{$H+}
+unit Gtk1WSPrivate
+{$mode objfpc}
+{$H+}
 
 interface
 
-uses
-  // libs
-  Gtk, Glib, Gdk,
-  // LCL
-  LCLType, LMessages, LCLProc, Controls, Classes, SysUtils, Forms,
-  // widgetset
-  WSControls, WSLCLClasses, WSProc,
-  // interface
-  GtkDef, GtkProc, GtkWSPrivate, GtkWsControls, GtkInt;
-
+// libs
+// LCL
+// widgetset
+// interface
+uses Gtk , Glib , Gdk , LCLType , LMessages , LCLProc , Controls , Classes , SysUtils , Forms , WSControls , WSLCLClasses , WSProc , GtkDef , GtkProc , GtkWSPrivate , GtkWsControls , GtkInt
 
 type
-  { TGtk1PrivateWidget }
-  { Private class for gtkwidgets }
+    { TGtk1PrivateWidget }
+    { Private class for gtkwidgets }
 
-  TGtk1PrivateWidget = class(TGtkPrivateWidget)
-  private
-  protected
-  public
-  end;
-  
-  
-  { TGtk1PrivateContainer }
-  { Private class for gtkcontainers }
+    TGtk1PrivateWidget = class ( TGtkPrivateWidget ):
+        private
+        protected
+        public
 
-  TGtk1PrivateContainer = class(TGtkPrivateContainer)
-  private
-  protected
-  public
-  end;
-  
-  
-  { TGtk1PrivateBin }
-  { Private class for gtkbins }
+    { TGtk1PrivateContainer }
+    { Private class for gtkcontainers }
 
-  TGtk1PrivateBin = class(TGtkPrivateBin)
-  private
-  protected
-  public
-  end;
+    TGtk1PrivateContainer = class ( TGtkPrivateContainer ):
+        private
+        protected
+        public
 
+    { TGtk1PrivateBin }
+    { Private class for gtkbins }
 
-  { TGtk1PrivateWindow }
-  { Private class for gtkwindows }
-  
-  TGtk1PrivateWindow = class(TGtkPrivateWindow)
-  private
-  protected
-  public
-  end;
+    TGtk1PrivateBin = class ( TGtkPrivateBin ):
+        private
+        protected
+        public
 
-  
-  { TGtk1PrivateDialog }
-  { Private class for gtkdialogs }
+    { TGtk1PrivateWindow }
+    { Private class for gtkwindows }
 
-  TGtk1PrivateDialog = class(TGtkPrivateDialog)
-  private
-  protected
-  public
-  end;
+    TGtk1PrivateWindow = class ( TGtkPrivateWindow ):
+        private
+        protected
+        public
 
+    { TGtk1PrivateDialog }
+    { Private class for gtkdialogs }
 
-  { TGtk1PrivateButton }
-  { Private class for gtkbuttons }
-  
-  TGtk1PrivateButton = class(TGtkPrivateButton)
-  private
-  protected
-  public
-  end;
+    TGtk1PrivateDialog = class ( TGtkPrivateDialog ):
+        private
+        protected
+        public
 
+    { TGtk1PrivateButton }
+    { Private class for gtkbuttons }
 
-  { TGtk1PrivateList }
-  { Private class for gtklists }
+    TGtk1PrivateButton = class ( TGtkPrivateButton ):
+        private
+        protected
+        public
 
-  TGtk1PrivateList = class(TGtkPrivateList)
-  private
-  protected
-  public
-    class procedure SetCallbacks(const AGtkWidget: PGtkWidget; const AWidgetInfo: PWidgetInfo); override;
-  end;
+    { TGtk1PrivateList }
+    { Private class for gtklists }
 
-  { TGtk1PrivateNotebook }
-  { Private class for gtknotebooks }
+    TGtk1PrivateList = class ( TGtkPrivateList ):
+        private
+        protected
+        public
+        class procedure SetCallbacks ( const AGtkWidget : PGtkWidget ; const AWidgetInfo : PWidgetInfo ); override;
 
-  TGtk1PrivateNotebook = class(TGtkPrivateNotebook)
-  private
-  protected
-  public
-  end;
-  
+    { TGtk1PrivateNotebook }
+    { Private class for gtknotebooks }
+
+    TGtk1PrivateNotebook = class ( TGtkPrivateNotebook ):
+        private
+        protected
+        public
+
 implementation
 // {$I Gtk1PrivateWidget.inc}
- {$I Gtk1PrivateList.inc}
+{$I Gtk1PrivateList.inc}
 
 end.
-  

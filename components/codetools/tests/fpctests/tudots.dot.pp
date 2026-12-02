@@ -1,11 +1,11 @@
-unit tudots.dot;
+unit tudots . dot
 
 interface
 
 var
-  test: char;
+    test : char
 
-procedure t;
+procedure t
 
 implementation
 
@@ -26,4 +26,3 @@ end;
 
 *)
 end.
-
